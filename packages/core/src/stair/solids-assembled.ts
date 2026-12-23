@@ -22,6 +22,8 @@ const ABOVE = 60;
 export const SIDE_ABOVE = ABOVE;
 /** Výška obvodového rámu podesty (mm). */
 const FRAME = 150;
+/** Pevné míry skládaného schodiště bez skladby (rozklad na díly: parts/from-type.ts). */
+export const ASSEMBLED_DEFAULTS = { tread: DEFAULT_TREAD, riser: RISER, above: ABOVE } as const;
 
 type Sec = [number, number][];
 

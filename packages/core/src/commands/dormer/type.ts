@@ -3,8 +3,7 @@
 // typu přestaví všechny vikýře typu. Smazat jde jen nepoužitý typ.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { omitIds } from '../../model/update.ts';
-import { dormerTypeUsage, nextDormerMark, putDormerType } from '../../dormer/dormer-type.ts';
+import { nextDormerMark, putDormerType } from '../../dormer/dormer-type.ts';
 import { generateDormer } from '../../dormer/generate.ts';
 import { DORMER_KINDS, type DormerKind, type DormerType } from '../../dormer/types.ts';
 import type { IdGenerator } from '../../ids/index.ts';
@@ -20,6 +19,7 @@ export const dormerTypeOf = (m: Model, id: Id): DormerType =>
 interface TypeFields {
   name?: string;
   mark?: string;
+  description?: string;
   kind?: DormerKind;
   frontWallTypeId?: Id;
   cheekWallTypeId?: Id;
@@ -29,6 +29,7 @@ interface TypeFields {
 const FIELDS = {
   name: { type: 'string' as const, description: 'název typu' },
   mark: { type: 'string' as const, description: 'značka typu (např. V2)' },
+  description: { type: 'string' as const, description: 'popis do výpisu (prázdný = název typu)' },
   kind: S.enumOf(DORMER_KINDS, 'tvar vikýře: shed = pultový (sedlový a valbový přibudou)'),
   frontWallTypeId: { ...S.id, description: 'typ stěny (skladba) čela' },
   cheekWallTypeId: { ...S.id, description: 'typ stěny (skladba) bočnic' },
@@ -45,11 +46,13 @@ function checked(m: Model, t: DormerType): DormerType {
     if (!m.wallTypes[id]) fail('not-found', `Typ stěny ${id} neexistuje`);
   if (t.roofTypeId !== null && !m.roofTypes[t.roofTypeId])
     fail('not-found', `Typ střechy ${t.roofTypeId} neexistuje`);
-  return { ...t, name: t.name.trim() || 'Vikýř' };
+  const { description, ...rest } = t;
+  const text = description?.trim();
+  return { ...rest, ...(text && { description: text }), name: t.name.trim() || 'Vikýř' };
 }
 
 /** Přepočítá vikýře typu (díly dostanou nové skladby). */
-function rebuild(m: Model, typeId: Id, newId: IdGenerator): Model {
+export function rebuild(m: Model, typeId: Id, newId: IdGenerator): Model {
   let out = m;
   for (const d of Object.values(m.dormers ?? {}))
     if (d.settings.typeId === typeId) out = generateDormer(out, d, newId);
@@ -104,41 +107,4 @@ export const dormerTypeUpdate = defineCommand<TypeFields & { typeId: Id }>({
   },
 });
 
-export const dormerTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
-  name: 'dormerType.duplicate',
-  label: 'Duplikovat typ vikýře',
-  description: 'Zkopíruje typ vikýře (nový název a další volná značka); vrací id kopie.',
-  group: GROUP,
-  params: S.object({ typeId: S.id, name: { type: 'string', description: 'název kopie' } }, ['typeId']),
-  run(model, p, ctx) {
-    const { source: _s, ...rest } = dormerTypeOf(model, p.typeId);
-    const copy: DormerType = {
-      ...rest,
-      id: ctx.newId(),
-      name: p.name ?? `${rest.name} (kopie)`,
-      mark: nextDormerMark(model),
-    };
-    return { model: putDormerType(model, copy), created: [copy.id] };
-  },
-});
-
-export const dormerTypeDelete = defineCommand<{ typeId: Id }>({
-  name: 'dormerType.delete',
-  label: 'Smazat typ vikýře',
-  description: 'Smaže typ vikýře, který žádný vikýř nepoužívá.',
-  group: GROUP,
-  params: S.object({ typeId: S.id }, ['typeId']),
-  run(model, p) {
-    dormerTypeOf(model, p.typeId);
-    const n = dormerTypeUsage(model, p.typeId);
-    if (n) fail('invalid', `Typ používá ${n} vikýřů – nejdřív jim změň typ`);
-    return { model: { ...model, dormerTypes: omitIds(model.dormerTypes, [p.typeId]) } };
-  },
-});
-
-export const DORMER_TYPE_COMMANDS = [
-  dormerTypeCreate,
-  dormerTypeUpdate,
-  dormerTypeDuplicate,
-  dormerTypeDelete,
-] as const;
+export const DORMER_TYPE_COMMANDS = [dormerTypeCreate, dormerTypeUpdate] as const;

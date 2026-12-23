@@ -27,6 +27,7 @@ export * from './solids-all.ts';
 export * from './solid-edges.ts';
 export * from './parts/types.ts';
 export { STAIR_ASSEMBLY_LIBRARY, assemblyFromLibrary } from './parts/library.ts';
+export { freePartId, hasAssembly, partsOfType, typeParts } from './parts/from-type.ts';
 export * from './supports.ts';
 export * from './library.ts';
 export * from './project.ts';

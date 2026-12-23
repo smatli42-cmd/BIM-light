@@ -75,7 +75,7 @@ export const dormerTypeList = defineQuery<{ typeId?: string }, unknown>({
   description:
     'Typy vikýřů: id, název, značka, tvar kind (shed = pultový), typ stěny čela frontWallType a bočnic ' +
     'cheekWallType (id, název, tloušťka mm), typ střechy vikýře roofTypeId (null = jako hlavní střecha) ' +
-    'a počet vikýřů used. Prázdný seznam = výchozí typ se zkopíruje s prvním vikýřem.',
+    'popis do výpisu description (null = název) a počet vikýřů used. Prázdný seznam = výchozí typ se zkopíruje s prvním vikýřem.',
   group: 'Střecha',
   params: S.object({ typeId: S.id }, []),
   run: (m: Model, p) =>
@@ -89,6 +89,7 @@ export const dormerTypeList = defineQuery<{ typeId?: string }, unknown>({
         frontWallType: wallInfo(m, t.frontWallTypeId),
         cheekWallType: wallInfo(m, t.cheekWallTypeId),
         roofTypeId: t.roofTypeId,
+        description: t.description ?? null,
         used: dormerTypeUsage(m, t.id),
       })),
 });
