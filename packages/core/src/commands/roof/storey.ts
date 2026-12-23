@@ -7,6 +7,7 @@ import { groupOf } from '../../group/members.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
+import { keptFrame, keptFrontBase } from '../project/storey-keep.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { ROOF_IDS, roofOf } from './shared.ts';
@@ -17,18 +18,20 @@ export interface RoofSetStoreyParams {
   keepElevation?: boolean;
 }
 
-/** Krov střechy: výška kleštin nad podlažím se posune o rozdíl podlaží (stejná absolutní výška). */
-function shiftFrames(m: Model, roofId: Id, delta: number): Model {
-  if (!delta || !m.roofFrames) return m;
-  const frames = Object.fromEntries(
-    Object.entries(m.roofFrames).map(([id, f]) => [
-      id,
-      f.roofId === roofId
-        ? { ...f, settings: { ...f.settings, collarHeight: f.settings.collarHeight - delta } }
-        : f,
-    ]),
-  );
-  return { ...m, roofFrames: frames };
+/** Krov a vikýře střechy ve stejné skutečné výšce (výšky nad podlažím se změní o rozdíl podlaží). */
+function shiftHeights(m: Model, roofId: Id, delta: number): Model {
+  if (!delta) return m;
+  const map = <T extends { readonly roofId: Id }>(rec: Readonly<Record<Id, T>>, fn: (x: T) => T) =>
+    Object.fromEntries(Object.entries(rec).map(([id, x]) => [id, x.roofId === roofId ? fn(x) : x]));
+  return {
+    ...m,
+    roofFrames: map(m.roofFrames, (f) => keptFrame(f, delta)),
+    dormers: map(m.dormers, (x) =>
+      x.settings.front === 'facade'
+        ? { ...x, settings: { ...x.settings, frontBase: keptFrontBase(x.settings.frontBase - delta) } }
+        : x,
+    ),
+  };
 }
 
 export const roofSetStorey = defineCommand<RoofSetStoreyParams>({
@@ -62,7 +65,7 @@ export const roofSetStorey = defineCommand<RoofSetStoreyParams>({
       if (r.storeyId === p.storeyId) continue;
       const d = keep ? target.elevation - (model.storeys[r.storeyId]?.elevation ?? 0) : 0;
       m = putElements(m, [{ ...r, storeyId: p.storeyId, refOffset: r.refOffset - d }]);
-      m = shiftFrames(m, id, d);
+      m = shiftHeights(m, id, d);
     }
     return { model: m };
   },

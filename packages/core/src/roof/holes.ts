@@ -7,16 +7,21 @@ import { cross, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea } from '../slab/geometry.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
 import { convexHull } from '../wall-roof/section.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { RoofSolid } from './solids.ts';
 
 /** Obrysy svislých otvorů ve střeše v půdorysu (konvexní, proti směru hodin); kolmé – roof-window/cut.ts. */
-export function roofHoles(model: Model, roofId: Id): Vec2[][] {
+export const roofHoles = (model: Model, roofId: Id): Vec2[][] =>
+  roofHoleList(model, roofId).map((h) => h.outline);
+
+/** Svislé otvory střechy i s otvorem, ze kterého jsou. */
+export function roofHoleList(model: Model, roofId: Id): { opening: SlabOpening; outline: Vec2[] }[] {
   return Object.values(model.slabOpenings ?? {})
     .filter((o) => !o.roofPlace && o.hostIds.includes(roofId) && o.outline.length >= 3)
-    .map((o) => convexHull(o.outline))
-    .filter((h) => h.length >= 3 && Math.abs(signedArea(h)) > 1);
+    .map((opening) => ({ opening, outline: convexHull(opening.outline) }))
+    .filter(({ outline: h }) => h.length >= 3 && Math.abs(signedArea(h)) > 1);
 }
 
 /** Rovina řezu: ponechá se strana n·p ≥ c (svislá rovina z půdorysu má n.z = 0, kolmý otvor obecnou). */

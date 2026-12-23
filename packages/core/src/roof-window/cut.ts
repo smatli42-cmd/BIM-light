@@ -35,5 +35,11 @@ export function cutRoofWindows<T extends Pick<RoofSolid, 'bottom' | 'top' | 'pla
 }
 
 /** Půdorysné obrysy otvorů kolmo ke střeše v úrovni krokví (výměny, přerušení čar v půdorysu). */
+export const roofWindowHoleList = (model: Model, roofId: Id): { opening: SlabOpening; outline: Vec2[] }[] =>
+  roofNormalOpenings(model, roofId).flatMap((opening) => {
+    const body = roofOpeningBody(model, opening);
+    return body ? [{ opening, outline: coreOutline(body) }] : [];
+  });
+
 export const roofWindowHoles = (model: Model, roofId: Id): Vec2[][] =>
   roofOpeningBodies(model, roofId).map(coreOutline);

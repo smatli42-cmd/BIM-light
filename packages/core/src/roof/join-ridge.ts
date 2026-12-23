@@ -8,6 +8,7 @@
 // Jen výpočet.
 import type { Model } from '../model/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
+import { cutRoofWindows } from '../roof-window/cut.ts';
 import { convexHull } from '../wall-roof/section.ts';
 import { clipSolid, cutRoofSolids } from './holes.ts';
 import { clipByPlane } from './join-cut.ts';
@@ -56,7 +57,7 @@ const ridgeBound =
 /** Otvory hlavní střechy kromě otvoru vikýře na hřeben (ten končí v hřebeni, pokos za něj přesahuje). */
 const otherHoles = (model: Model, roof: Roof, dormer: Roof) =>
   Object.values(model.slabOpenings ?? {})
-    .filter((o) => o.hostIds.includes(roof.id) && o.outline.length >= 3)
+    .filter((o) => !o.roofPlace && o.hostIds.includes(roof.id) && o.outline.length >= 3)
     .filter((o) => !o.generator || o.generator.generatorId !== dormer.generator?.generatorId)
     .map((o) => convexHull(o.outline));
 
@@ -73,10 +74,12 @@ export function cutAtRidgeJoins<T extends RoofSolid>(
     const under = j?.under ?? null;
     if (!j || under === null) continue;
     const z = stripOf(j, dormer, under);
-    const alt = cutRoofSolids(
+    const back0 = cutRoofSolids(
       rebuild(ridgeBound(j, under)).filter((s) => s.plane === j.main.plane),
       otherHoles(model, roof, dormer),
     );
+    // Střešní okna se vyříznou kolmo ke střeše i s ostěním, ne svisle podle obrysu.
+    const alt = cutRoofWindows(model, roof.id, back0);
     const bottom = faceAt(j.dormer, j.dormer.bottom);
     const below = { n: { x: -bottom.n.x, y: -bottom.n.y, z: -bottom.n.z }, k: -bottom.k };
     out = out.flatMap((s): T[] => {

@@ -13,6 +13,7 @@ import type { Element, Model, Storey } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { frameBeams, generateFrame } from '../../roof-frame/generate.ts';
 import { trussSettings } from '../../roof-frame/truss-settings.ts';
+import type { RoofFrame } from '../../roof-frame/types.ts';
 import { storeyFixProblem } from '../../model/storey-use.ts';
 import { fail } from '../types.ts';
 
@@ -67,11 +68,23 @@ const mapValues = <T>(rec: Readonly<Record<Id, T>>, fn: (x: T) => T): Record<Id,
 const keptLevel = (z: number, used: boolean): number => (used ? z : Math.max(0, z));
 
 /** Spodek čela vikýře v líci fasády nad novou podlahou; mimo meze by vikýř dál nešel upravit. */
-function keptFrontBase(z: number): number {
+export function keptFrontBase(z: number): number {
   const [lo, hi] = DORMER_LIMITS.frontBase;
   if (z < lo || z > hi)
     fail('invalid', `Čelo vikýře by začínalo ${Math.round(z)} mm od nové podlahy (jde ${lo} až ${hi})`);
   return z;
+}
+
+/** Krov, jehož podlaží je o `d` výš: výšky dílů nad podlažím klesnou, skutečné zůstanou. */
+export function keptFrame(f: RoofFrame, d: number): RoofFrame {
+  const t = trussSettings(f.settings);
+  const levels = {
+    purlinHeight: keptLevel(t.purlinHeight - d, true),
+    lowerCollarHeight: keptLevel(t.lowerCollarHeight - d, t.lowerCollars),
+    braceHeight: keptLevel(t.braceHeight - d, t.braces),
+  };
+  const collarHeight = keptLevel(f.settings.collarHeight - d, f.settings.collars);
+  return { ...f, settings: { ...f.settings, collarHeight, ...(t.trusses && levels) } };
 }
 
 /** Prvky, schodiště, zábradlí, střešní okna a nastavení krovů a vikýřů ve stejné skutečné výšce. */
@@ -110,15 +123,7 @@ function keepLevels(before: Model, m: Model, storeyId: Id, d: number): Model {
         : x,
     ),
     roofFrames: mapValues(m.roofFrames, (f) => {
-      if (!onStorey(f.roofId)) return f;
-      const t = trussSettings(f.settings);
-      const levels = {
-        purlinHeight: keptLevel(t.purlinHeight - d, true),
-        lowerCollarHeight: keptLevel(t.lowerCollarHeight - d, t.lowerCollars),
-        braceHeight: keptLevel(t.braceHeight - d, t.braces),
-      };
-      const collarHeight = keptLevel(f.settings.collarHeight - d, f.settings.collars);
-      return { ...f, settings: { ...f.settings, collarHeight, ...(t.trusses && levels) } };
+      return onStorey(f.roofId) ? keptFrame(f, d) : f;
     }),
   };
 }
