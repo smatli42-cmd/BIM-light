@@ -12,6 +12,8 @@ interface InputProps {
   readonly type?: 'text' | 'number' | 'date';
   /** Prázdné číselné pole má vlastní význam (výchozí, neomezené) – předá se volajícímu. */
   readonly empty?: boolean;
+  /** Pole patří víc prvkům s různou hodnotou: Enter zapíše i hodnotu, kterou pole už ukazuje. */
+  readonly mixed?: boolean;
   /** Pole otevřené k psaní: kurzor si vezme jednou, ne při každém překreslení. */
   readonly focusOnOpen?: boolean;
   readonly 'data-testid'?: string | undefined;
@@ -28,7 +30,7 @@ interface InputProps {
   readonly style?: CSSProperties;
 }
 
-export function Input({ value, empty, focusOnOpen, onChange, ...rest }: InputProps) {
+export function Input({ value, empty, mixed, focusOnOpen, onChange, ...rest }: InputProps) {
   const el = useRef<HTMLInputElement>(null);
   const text = String(value);
   const shown = useRef(text);
@@ -61,8 +63,11 @@ export function Input({ value, empty, focusOnOpen, onChange, ...rest }: InputPro
       }}
       onBlur={endTyping}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') endTyping(e);
-        else if (rest.type === 'date' && /^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(e.key))
+        if (e.key === 'Enter') {
+          endTyping(e);
+          if (mixed && e.currentTarget.value === shown.current) onChange(e);
+        }
+        if (rest.type === 'date' && /^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(e.key))
           typing.current = true;
         if (e.key !== 'Escape' || e.currentTarget.value === shown.current) return;
         // První Esc vrátí hodnotu, okno zavře až další.

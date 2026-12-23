@@ -13,6 +13,7 @@ import { openSelectedSettings } from '../session/frame-dialog.ts';
 import { groupKey, selectedGroups, toggleSuspend } from '../session/groups.ts';
 import { excludeSelected } from '../session/group-actions.ts';
 import { planSurface, zoomPlan, type Surface } from './surface.ts';
+import { NEEDS_SELECTION } from './tools/index.ts';
 import type { KeyInfo, ToolId } from './types.ts';
 import { SHIFT_TOOL_KEYS, TOOL_KEYS } from '../keys/key-table.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
@@ -106,8 +107,15 @@ export function editKey(s: Session, k: KeyInfo): boolean {
   if (terrainKey(s, k.key)) return true;
   if (k.key !== 'Delete' && k.key !== 'Backspace') return false;
   if (excludeSelected(s)) return true;
-  if (!s.selection.empty) s.run('selection.delete', s.selection.byKind());
+  deleteSelected(s);
   return true;
+}
+
+/** Smaže výběr; rozdělaný příkaz nad ním (Přesunout, Otočit…) tím končí, nemá už s čím pracovat. */
+function deleteSelected(s: Session) {
+  if (s.selection.empty) return;
+  s.run('selection.delete', s.selection.byKind());
+  if (s.selection.empty && NEEDS_SELECTION.includes(s.tool.id)) s.setTool('select');
 }
 
 /** Shift+F2: trasování zapnout / vypnout (koncepce rozhraní 2 G / 3); volba se zapamatuje. */
@@ -152,7 +160,7 @@ export function handleKey(s: Session, k: KeyInfo, on: Surface = planSurface(s)):
   if ((k.key === 'Delete' || k.key === 'Backspace') && on.tool.id === 'select' && excludeSelected(s))
     return true;
   if (k.key === 'Delete' || (k.key === 'Backspace' && on.tool.id === 'select')) {
-    if (!s.selection.empty) s.run('selection.delete', s.selection.byKind());
+    deleteSelected(s);
     return true;
   }
   if (k.ctrl || k.alt) return false;

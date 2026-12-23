@@ -83,7 +83,10 @@ export function NewWallInfo({ s }: { s: Session }) {
 
 function Construction({ s, walls }: { s: Session; walls: Wall[] }) {
   const first = walls[0] as Wall;
-  const band = s.model.wallTypes[first.typeId]?.bands[0];
+  const thicknesses = walls.map((w) => {
+    const band = s.model.wallTypes[w.typeId]?.bands[0];
+    return band ? String(bandThickness(band)) : '';
+  });
   const setThickness = (text: string) => {
     const t = parseNumber(text);
     if (t > 0) s.run('wall.setThickness', { wallIds: walls.map((w) => w.id), thickness: t });
@@ -98,7 +101,8 @@ function Construction({ s, walls }: { s: Session; walls: Wall[] }) {
         <Input
           data-testid="sel-thickness"
           key={first.id}
-          value={band ? String(bandThickness(band)) : ''}
+          value={thicknesses[0] ?? ''}
+          mixed={new Set(thicknesses).size > 1}
           onChange={(e) => setThickness(e.currentTarget.value)}
         />
       </label>

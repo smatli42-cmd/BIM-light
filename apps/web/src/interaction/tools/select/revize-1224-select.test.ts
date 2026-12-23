@@ -273,3 +273,21 @@ describe('revize rozhraní 2026-12-24: 2D kresba a kóty', () => {
     expect(s.selection.face?.region).toBeUndefined();
   });
 });
+
+describe('revize rozhraní 2026-12-24: Delete uprostřed příkazu nad výběrem', () => {
+  it.each(['move', 'copy', 'rotate', 'mirror', 'array'] as const)(
+    `${I}: Delete při nástroji %s prvek smaže a nástroj skončí, pohyb myši nespadne (RR-115)`,
+    (tool) => {
+      const t = plan();
+      const id = t.wall(pt(0, 0), pt(4000, 0));
+      t.s.selection.only('wallIds', [id]);
+      t.s.setTool(tool);
+      t.click(pt(1000, 1000));
+      t.move(pt(1500, 1200));
+      t.key('Delete');
+      expect(findWall(t.s.model, id)).toBeFalsy();
+      expect(() => (t.move(pt(2000, 1500)), t.s.tool.overlay())).not.toThrow();
+      expect(t.s.tool.id).toBe('select');
+    },
+  );
+});

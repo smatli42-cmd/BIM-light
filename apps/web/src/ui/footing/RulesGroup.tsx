@@ -3,6 +3,7 @@
 import { foundationRules, type FoundationRules } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Group, Row } from '../infopanel/parts.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const FIELDS: readonly (readonly [keyof FoundationRules, string])[] = [
   ['depthOuter', 'Hloubka'],
@@ -15,20 +16,12 @@ function Limit({ s, field, label }: { s: Session; field: keyof FoundationRules; 
   return (
     <Row label={label}>
       <span class="ib5-unit" data-unit="mm">
-        <input
-          key={value}
+        <Input
           type="number"
-          min="0"
+          min={0}
           data-testid={`foundation-rule-${field}`}
-          defaultValue={value}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          onBlur={(e) => {
-            const el = e.currentTarget;
-            const v = el.valueAsNumber;
-            if (v === value) return;
-            if (!Number.isFinite(v) || !s.run('project.setFoundationRules', { [field]: v }).ok)
-              el.value = String(value);
-          }}
+          value={value}
+          onChange={(e) => s.run('project.setFoundationRules', { [field]: e.currentTarget.valueAsNumber })}
         />
       </span>
     </Row>

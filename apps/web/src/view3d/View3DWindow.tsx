@@ -96,8 +96,8 @@ function useKeys3D(s: Session, toggleWalk: () => void) {
         return (e.preventDefault(), s.changed());
       if (e.key === 'Escape' && is3DFocused(s) && beam3DEscape(s)) return (e.preventDefault(), s.changed());
       // 3D místo jediného okna nebo vedle výkresu a výkazu: půdorys klávesy nepřijímá, Esc / Del / Backspace / Ctrl+Z zpracuje 3D okno samo.
-      if ((view3d(s).solo || noPlanKeys(s)) && is3DFocused(s) && !fieldKeepsKey(e) && soloKey(s, e))
-        return e.preventDefault();
+      const alone = (view3d(s).solo || noPlanKeys(s)) && is3DFocused(s);
+      if (alone && !e.defaultPrevented && !fieldKeepsKey(e) && soloKey(s, e)) return e.preventDefault();
       if (e.key !== 'F3' || !e.shiftKey) return;
       e.preventDefault();
       walk.current();

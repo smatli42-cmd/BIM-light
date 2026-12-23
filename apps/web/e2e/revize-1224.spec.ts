@@ -242,3 +242,61 @@ test('prirucka-vzhledu 6: rozepsaná tloušťka platí stěně, u které se psal
   expect([await thick(b), await thick(c)]).toEqual([old, old]);
   await expect(field).toHaveValue(String(old));
 });
+
+test('prirucka-vzhledu 6: Esc v zadané mezi základů vrátí číslo a odchod z pole nic nezapíše (RR-114)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=zaklady-kontrola');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByRole('tab', { name: 'Pohledy' }).click();
+  await page.getByRole('button', { name: 'Základy 1:50 · Projekt' }).click();
+  await page.getByTestId('ib-group-zaklady-meze-head').click();
+  const field = page.getByTestId('foundation-rule-depthOuter');
+  const old = await field.inputValue();
+  const before = await page.evaluate(() => JSON.stringify(window.__bim!.model()));
+  await field.fill('555');
+  await field.press('Escape');
+  await expect(field).toHaveValue(old);
+  await field.blur();
+  expect(await page.evaluate(() => JSON.stringify(window.__bim!.model()))).toBe(before);
+});
+
+test('prirucka-vzhledu 6: Enter v tloušťce první z vybraných stěn sjednotí i ostatní (dodatek k RR-16)', async ({
+  page,
+}) => {
+  await open(page);
+  const a = await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
+  const b = await wall(page, { x: 0, y: 2000 }, { x: 4000, y: 2000 });
+  await run(page, 'wall.setThickness', { wallIds: [b], thickness: 365 });
+  const types = async () => {
+    const m = await model(page);
+    return [a, b].map((id) => m.elements[id]!.typeId);
+  };
+  expect(new Set(await types()).size).toBe(2);
+  await page.keyboard.press('Escape');
+  await clickAt(page, 700, 0);
+  await clickAt(page, 700, 2000, 'Shift');
+  await page.getByTestId('sel-thickness').press('Enter');
+  await expect.poll(async () => new Set(await types()).size).toBe(1);
+});
+
+test('základ 6: 3D vedle výkazu vrátí na Ctrl+Z jeden krok, ne dva (dodatek k RR-31 a RR-88)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await page.goto('./?ukazka=dum&3d');
+  await page.waitForFunction(() => !!window.__bim3d?.drawn(), undefined, { timeout: 30_000 });
+  await page.getByTestId('ct-project').click();
+  await page.getByTestId('open-schedule-Výkaz stěn').click();
+  const names = () => page.evaluate(() => Object.values(window.__bim!.model().storeys).map((x) => x.name));
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  await run(page, 'storey.update', { storeyId, name: 'První' });
+  await run(page, 'storey.update', { storeyId, name: 'Druhý' });
+  const box = (await page.getByTestId('window-3d').locator('canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + 20, box.y + box.height - 20);
+  await page.keyboard.press('Control+z');
+  await expect.poll(names).toContain('První');
+  await page.waitForTimeout(100);
+  expect(await names()).toContain('První');
+});
