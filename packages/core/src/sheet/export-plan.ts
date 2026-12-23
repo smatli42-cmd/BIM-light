@@ -62,12 +62,15 @@ export function fileName(text: string): string {
 
 /** Stejné názvy rozliší pořadím: „… (2).pdf“ (Windows nerozlišuje velikost písmen). */
 function unique(names: readonly string[]): string[] {
-  const seen = new Map<string, number>();
+  const used = new Set<string>();
+  // Vlastní název výkresu má přednost: pořadí nesmí vyjít na název, který už některý výkres má.
+  const own = new Set(names.map((n) => n.toLowerCase()));
   return names.map((n) => {
-    const key = n.toLowerCase();
-    const k = (seen.get(key) ?? 0) + 1;
-    seen.set(key, k);
-    return `${k > 1 ? `${n} (${k})` : n}.pdf`;
+    let name = n;
+    for (let k = 2; used.has(name.toLowerCase()) || (k > 2 && own.has(name.toLowerCase())); k++)
+      name = `${n} (${k})`;
+    used.add(name.toLowerCase());
+    return `${name}.pdf`;
   });
 }
 

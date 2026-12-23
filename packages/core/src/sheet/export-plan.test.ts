@@ -48,4 +48,16 @@ describe('export PDF 1: plán exportu', () => {
     expect(fileName('…')).toBe('…');
     expect(fileName(' . ')).toBe('Výkres');
   });
+
+  it('rozlišený název se nesrazí s výkresem, který se tak už jmenuje (revize 2026-12-24 RV-3)', () => {
+    const sheets = orderedSheets(m).slice(0, 3);
+    const names = ['Stejný', 'Stejný', 'Stejný (2)'];
+    const same = {
+      ...m,
+      sheets: Object.fromEntries(sheets.map((s, i) => [s.id, { ...s, name: names[i]!, number: 'X' }])),
+    };
+    const files = pdfExportPlan(same, { files: 'each' }).files.map((f) => f.name.toLowerCase());
+    expect(files).toHaveLength(3);
+    expect(new Set(files).size).toBe(3);
+  });
 });
