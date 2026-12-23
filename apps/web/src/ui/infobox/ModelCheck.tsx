@@ -2,35 +2,13 @@
 // varování podlaží (překryv, nenapojený konec, krátká stěna); klik na varování vybere dotčené stěny. Stejný
 // dotaz model.check má AI. „Zkontrolovat celý model“ je kontrola celistvosti (revize 41-1, 02-1; dotaz
 // model.integrity): odkazy na neexistující prvky, typy, podlaží, zdvojená id a označení. Nic nemění.
-import type { CheckIssue, Id, IntegrityIssue } from '@bim-light/core';
+import type { CheckIssue, IntegrityIssue } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { storeyIssues } from '../../session/check-issues.ts';
 import { selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
+import { IssueList } from './IssueList.tsx';
 import { Section } from './Section.tsx';
-
-export const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
-  overlap: '⧉',
-  unconnected: '⊸',
-  short: '↔',
-  parapet: '▔',
-  fallGuard: '⚠',
-  drainCount: '◎',
-  drainEdge: '◎',
-  drainArea: '◎',
-  slope: '↘',
-  valley: '↘',
-  scupper: '⤳',
-  levelShort: '⇅',
-  dimText: '✎',
-  roofWindowGap: '◫',
-  furnitureWall: '▣',
-  furnitureClash: '▣',
-  partClash: '▣',
-  seatingClash: '▣',
-  footingMissing: '⚠',
-  footingShallow: '⚠',
-  footingOffset: '⚠',
-};
 
 export interface IntegrityResult {
   errors: number;
@@ -78,19 +56,7 @@ function IntegrityList({ s }: { s: Session }) {
 
 export function ModelCheckSection({ s }: { s: Session }) {
   const [issues, setIssues] = useState<CheckIssue[] | null>(null);
-  const run = () => {
-    const r = s.editor.query('model.check', { storeyId: s.storeyId });
-    setIssues(r.ok ? (r.data as CheckIssue[]) : []);
-  };
-  const pick = (ids: readonly Id[]) => {
-    selectIds(
-      s,
-      ids.filter(
-        (id) => s.model.elements[id] ?? s.model.items[id] ?? s.model.cabinets[id] ?? s.model.slabOpenings[id],
-      ),
-    );
-    s.changed();
-  };
+  const run = () => setIssues(storeyIssues(s));
   return (
     <Section
       title="Kontrola"
@@ -105,29 +71,7 @@ export function ModelCheckSection({ s }: { s: Session }) {
           {issues.length === 0 ? 'Bez varování.' : `Varování: ${issues.length}`}
         </p>
       )}
-      {issues && issues.length > 0 && (
-        <ul class="check-list">
-          {issues.map((i, k) => (
-            <li key={k}>
-              <button data-testid="check-issue" onClick={() => pick(i.wallIds)}>
-                <span aria-hidden="true">{ICON[i.kind]}</span> {i.message}
-              </button>
-              {i.draftIds?.length ? (
-                <button
-                  data-testid="check-dim-restore"
-                  title="Vrátí kótě skutečnou hodnotu místo přepsaného textu (standard 2.21)"
-                  onClick={() => (
-                    i.draftIds?.forEach((id) => s.run('draft.setDimText', { id, text: null })),
-                    run()
-                  )}
-                >
-                  Vrátit skutečnou hodnotu
-                </button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
+      {issues && issues.length > 0 && <IssueList s={s} issues={issues} rerun={run} />}
       <IntegrityList s={s} />
     </Section>
   );

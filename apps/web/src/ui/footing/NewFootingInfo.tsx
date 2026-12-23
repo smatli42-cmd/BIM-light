@@ -2,6 +2,7 @@
 import { groundLevel } from '@bim-light/core';
 import {
   footingDefaults,
+  newFootingTop,
   newFootingType,
   openUnderWalls,
   type FootingDefaults,
@@ -54,7 +55,7 @@ function LevelSection({ s }: { s: Session }) {
   return (
     <Section title="Výšky" info="Základová spára je úroveň, na které pas stojí.">
       <TopFields
-        value={d.top}
+        value={newFootingTop(s)}
         floor={floor}
         current={floor + EXPECTED_TOP}
         testid="footing-new"

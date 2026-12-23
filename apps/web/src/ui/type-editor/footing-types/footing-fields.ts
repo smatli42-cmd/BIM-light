@@ -1,0 +1,159 @@
+// Základy: číselná pole, souhrny sekcí a věty pod náhledem (docs/maketa-zaklady.md, typy.mjs).
+import type { FootingAxis, FootingPart, FootingType, FootingWidth, Model } from '@bim-light/core';
+import type { FieldHint } from '../../field-picture/active-field.ts';
+import { mm } from '../../field-picture/drawing.ts';
+import {
+  fixedKey,
+  leftKey,
+  overKey,
+  partKey,
+  rightKey,
+  stepKey,
+  widthKey,
+} from '../../footing-picture/index.ts';
+import type { FieldDef } from '../shell/kind.ts';
+import { mainPart, partWidth, patched, withModule } from './parts-edit.ts';
+
+export const partField = (i: number, field: string): string => `footing-part-${i + 1}-${field}`;
+
+/** Šířka jako číselná pole: přesahy a nejmenší šířka, nebo pevná. `k` = klíč kóty, `name` = začátek jména pole. */
+function widthDefs(
+  t: FootingType,
+  i: number,
+  field: 'width' | 'topWidth',
+  w: FootingWidth,
+): Omit<FieldDef, 'command'>[] {
+  const step = field === 'topWidth';
+  const name = (x: string) => partField(i, step ? `top-${x}` : x);
+  const over = step ? stepKey(i) : overKey(i);
+  const own = step ? stepKey(i) : widthKey(i);
+  const def = (id: string, label: string, k: string, value: number, make: (v: number) => FootingWidth) => ({
+    ...{ id: name(id), label, k, v: 're', value },
+    params: (v: number) => ({ parts: patched(t, i, { [field]: make(v) }) }),
+  });
+  if ('fixed' in w)
+    return [
+      def('fixed', step ? 'Šířka stupně' : 'Pevná šířka', `${fixedKey(own)} ${own}`, w.fixed, (fixed) => ({
+        fixed,
+      })),
+    ];
+  return [
+    def('left', 'Přesah vlevo', leftKey(over), w.left, (left) => ({ ...w, left })),
+    def('right', 'Přesah vpravo', rightKey(over), w.right, (right) => ({ ...w, right })),
+    def('min', 'Nejmenší šířka', `${own}min`, w.min, (min) => ({ ...w, min })),
+  ];
+}
+
+function partDefs(t: FootingType, p: FootingPart, i: number): Omit<FieldDef, 'command'>[] {
+  return [
+    ...(p.height === 'rest'
+      ? []
+      : [
+          {
+            ...{ id: partField(i, 'height'), label: 'Výška', k: partKey(i), v: 're', value: p.height },
+            params: (v: number) => ({ parts: patched(t, i, { height: v }) }),
+          },
+        ]),
+    ...widthDefs(t, i, 'width', p.width),
+    ...(p.profile === 'step' && p.topWidth ? widthDefs(t, i, 'topWidth', p.topWidth) : []),
+  ];
+}
+
+export function footingDefs(m: Model, id: string): FieldDef[] {
+  const t = m.footingTypes[id];
+  if (!t) return [];
+  const rest = t.parts.findIndex((p) => p.height === 'rest');
+  const list: Omit<FieldDef, 'command'>[] = [
+    ...(rest < 0
+      ? []
+      : [
+          {
+            ...{ id: 'footing-type-module', label: 'Modul výšky', k: 'mod', v: 're' },
+            value: t.parts[rest]?.module ?? 0,
+            params: (v: number) => ({ parts: withModule(t, rest, v) }),
+          },
+        ]),
+    ...t.parts.flatMap((p, i) => partDefs(t, p, i)),
+    {
+      ...{ id: 'footing-type-end', label: 'Přesah volného konce', k: 'end', v: 'pu', value: t.endExtension },
+      params: (v: number) => ({ endExtension: v }),
+    },
+  ];
+  return list.map((d) => ({
+    ...d,
+    command: 'footingType.update',
+    params: (v) => ({ typeId: t.id, ...d.params(v) }),
+  }));
+}
+
+/** „600 × 500 + 300“, „800 / 500 + 300“; typ, jehož širší část bere zbytek: „400 × zbytek výšky“. */
+export function footingSize(t: FootingType): string {
+  const i = mainPart(t);
+  const main = t.parts[i];
+  if (!main) return '';
+  const height = main.height === 'rest' ? 'zbytek výšky' : mm(main.height);
+  const top = main.profile === 'step' && main.topWidth ? partWidth({ width: main.topWidth }) : null;
+  const base = top === null ? `${mm(partWidth(main))} × ${height}` : `${mm(partWidth(main))} / ${mm(top)}`;
+  const others = t.parts.filter((_, n) => n !== i).map((p) => mm(partWidth(p)));
+  return [base, ...others].join(' + ');
+}
+
+export const AXIS_NAMES: Readonly<Record<FootingAxis, string>> = {
+  center: 'střed zdiva',
+  outer: 'vnější líc',
+  inner: 'vnitřní líc',
+};
+const AXIS_SUM: Readonly<Record<FootingAxis, string>> = {
+  center: 'na střed zdiva',
+  outer: 'u vnějšího líce',
+  inner: 'u vnitřního líce',
+};
+
+const lower = (s: string) => s.charAt(0).toLocaleLowerCase('cs') + s.slice(1);
+
+export function footingSums(t: FootingType) {
+  const part = (p: FootingPart) =>
+    `${lower(p.name)} ${mm(partWidth(p))}${p.height === 'rest' ? '' : ` × ${mm(p.height)}`}`;
+  const module = t.parts.find((p) => p.height === 'rest')?.module;
+  return {
+    parts: t.parts.map(part).join(' · '),
+    axis: `${AXIS_SUM[t.axis]} · přesah konce ${mm(t.endExtension)}`,
+    levels: `${t.top === 'host' ? 'pod stěnou' : 'pod deskou'}${module ? ` · modul ${mm(module)}` : ''}`,
+    props: `${t.concreteClass} · IfcFooting`,
+  };
+}
+
+const partHint = (m: Model, p: FootingPart): FieldHint => {
+  const material = lower(m.materials[p.materialId]?.name ?? 'bez materiálu');
+  if (p.height !== 'rest') return [p.name, `${material}, výška je pevná.`];
+  return [
+    p.name,
+    p.module
+      ? `${material}, dorovná výšku mezi pevnými částmi po ${mm(p.module)} mm.`
+      : `${material}, vyplní zbytek výšky mezi horním lícem a základovou spárou.`,
+  ];
+};
+
+export function footingHelp(m: Model, id: string): Record<string, FieldHint> {
+  const t = m.footingTypes[id];
+  const parts = t?.parts.flatMap((p, i): [string, FieldHint][] => [
+    [partKey(i), partHint(m, p)],
+    [
+      widthKey(i),
+      [
+        'Šířka',
+        'fixed' in p.width ? 'pevná, na stěně nezávisí.' : 'nosná vrstva stěny a přesah na obě strany.',
+      ],
+    ],
+    [overKey(i), ['Přesah', 'o kolik je pas širší než nosná vrstva stěny.']],
+    [stepKey(i), ['Horní stupeň', 'užší horní polovina výšky části.']],
+  ]);
+  return {
+    ...Object.fromEntries(parts ?? []),
+    mod: ['Modul', 'výška tvárnice; co na celé tvárnice nevyjde, dostane část pod ní.'],
+    ax: ['Osa pasu', 'drží se nosné vrstvy stěny i po její změně.'],
+    end: ['Volný konec', 'pas přesahuje konec stěny.'],
+    join: ['Roh a T', 'pasy se spojí samy, beton se počítá jednou.'],
+    top: ['Horní líc', t?.top === 'host' ? 'sleduje spodek stěny.' : 'sleduje spodek základové desky.'],
+  };
+}

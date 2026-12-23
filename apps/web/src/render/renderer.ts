@@ -1,4 +1,5 @@
 // Jeden snímek výkresu: kresba pohledu z jádra (základ 4), výběr, náhledy a pomocné značky.
+import { drawIssueMarks } from './footing-marks.ts';
 import { drawRoofLabels } from './roof-labels.ts';
 import { drawFrameLocks } from './frame-locks.ts';
 import {
@@ -86,6 +87,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   if (s.screen.trace.over) drawTrace(r, s, model);
   const sel = s.selection;
   drawFootingSelection(ctx, s, sel.of('footingIds'), model);
+  drawIssueMarks(ctx, s);
   drawWallOutlines(ctx, s, outlined(sel), SELECT, 2, model);
   drawRoofLabels(ctx, s, model);
   drawFrameLocks(ctx, s, model);

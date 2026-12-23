@@ -13,8 +13,10 @@ import {
   type FootingSolved,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
+import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { BottomField, dec, Info, mm, MmField, TopFields, TypeField } from './fields.tsx';
 
 type Update = (p: Record<string, unknown>) => void;
@@ -140,8 +142,8 @@ function ResultSection({ list }: { list: readonly FootingSolved[] }) {
   );
 }
 
-/** Záložka Typ: části pasu ke čtení (karta v Editoru typů přijde v kroku 1c). */
-function TypeTab({ f }: { f: FootingSolved }) {
+/** Záložka Typ: části pasu ke čtení a odkaz na jejich úpravu. */
+function TypeTab({ s, f }: { s: Session; f: FootingSolved }) {
   return (
     <Section title="Skladba pasu" info="Části shora dolů; platí pro všechny pasy typu.">
       <div class="ib-composition" data-testid="footing-parts">
@@ -151,6 +153,11 @@ function TypeTab({ f }: { f: FootingSolved }) {
         <Info label="Beton" value={f.type.concreteClass} />
       </div>
       <p class="muted">Šířka × výška v mm.</p>
+      {flag('zaklady-typy') && (
+        <button data-testid="open-footing-type-editor" onClick={() => openTypeEditor(s, f.type.id)}>
+          Upravit v editoru typů…
+        </button>
+      )}
     </Section>
   );
 }
@@ -194,7 +201,7 @@ export function SelectedFootingsInfo({ s, footings }: { s: Session; footings: re
         onPick={(typeId) => s.run('footing.setType', { footingIds, typeId })}
       />
       {tab === 'type' ? (
-        oneType && <TypeTab f={first} />
+        oneType && <TypeTab s={s} f={first} />
       ) : (
         <>
           <HostSection s={s} list={list} update={update} />

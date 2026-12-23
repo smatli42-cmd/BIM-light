@@ -1,12 +1,13 @@
 // Okno Editor typů (rozhodnutí uživatele 2026-11-26, krok 1): jedno okno pro typy všech prvků –
 // vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy, trámy, okna
-// a dveře, vikýře, schodiště. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
+// a dveře, vikýře, schodiště, základy. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
 import { useSession } from '../use-session.ts';
 import { DORMER_KIND } from './dormer-types/dormer-kind.tsx';
+import { FOOTING_KIND } from './footing-types/footing-kind.tsx';
 import { STAIR_KIND } from './stair-types/stair-kind.tsx';
 import { firstOf, kindOf, type Kind } from './type-kinds.ts';
 import { KindTabs } from './KindTabs.tsx';
@@ -53,6 +54,7 @@ const LAYERED: Partial<Record<Kind, LayerKind>> = {
 };
 
 const MEMBERS: Partial<Record<Kind, MemberEditor>> = {
+  footings: FOOTING_KIND,
   beams: BEAM_KIND,
   railings: RAILING_KIND,
   stairs: STAIR_KIND,

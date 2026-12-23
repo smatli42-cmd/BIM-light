@@ -67,8 +67,8 @@ export function Check(
   );
 }
 
-/** Volba; `off` = zatím nejde vybrat (šedě). */
-export type Tile = readonly [value: string, label: string, svg: string, off?: boolean];
+/** Volba; `off` = zatím nejde vybrat (šedě), text = proč. */
+export type Tile = readonly [value: string, label: string, svg: string, off?: boolean | string];
 
 /** Skupina obrázkových voleb: klik na dlaždici volbu nastaví. */
 export function Tiles(
@@ -92,7 +92,8 @@ export function Tiles(
             on={v === p.value}
             label={label}
             svg={svg}
-            disabled={off ?? false}
+            disabled={!!off}
+            {...(typeof off === 'string' ? { title: off } : {})}
             onClick={() => v !== p.value && p.onPick(v)}
           />
         ))}

@@ -140,7 +140,7 @@ export const DEV_STEPS: Migrations = {
   // 154 → 155 (bez převodu): základy – části `footings` a `footingTypes`, vztah `foundation` a pohled druhu
   // `foundation` (půdorys základů); starší projekt základy nemá.
   154: withFootings,
-  // 155 → 156 (bez převodu): základy – typ má volitelný výchozí horní líc `top` a popis `description`, projekt
+  // 155 → 156 (bez převodu): základy – typ má volitelný výchozí horní líc `top`, projekt
   // volitelné meze kontroly `foundationRules`, výkaz nový zdroj `footings`. Chybí = výchozí.
   155: (data) => data,
 };

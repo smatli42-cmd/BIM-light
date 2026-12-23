@@ -27,7 +27,8 @@ export interface FootingDefaults {
   offset: number;
   /** Přesah volného konce; null = podle typu. */
   extension: number | null;
-  top: FootingTop;
+  /** null = podle typu. */
+  top: FootingTop | null;
   /** Základová spára od podlahy podlaží (mm). */
   bottom: number;
 }
@@ -42,7 +43,7 @@ export function footingDefaults(s: Session): FootingDefaults {
       axis: null,
       offset: 0,
       extension: null,
-      top: { at: 'slab', offset: 0 },
+      top: null,
       bottom: DEFAULT_FOOTING_BOTTOM,
     };
     defaults.set(s, d);
@@ -54,12 +55,16 @@ export function footingDefaults(s: Session): FootingDefaults {
 export const newFootingType = (s: Session) => footingTypeOption(s.model, footingDefaults(s).typeRef);
 
 const placeParams = (d: FootingDefaults) => ({
-  top: { ...d.top },
+  ...(d.top && { top: { ...d.top } }),
   bottom: d.bottom,
   ...(d.axis && { axis: d.axis }),
   ...(d.offset && { offset: d.offset }),
   ...(d.extension !== null && { extension: d.extension }),
 });
+
+/** Horní líc nových pasů: vlastní volba, jinak podle typu. */
+export const newFootingTop = (s: Session): FootingTop =>
+  footingDefaults(s).top ?? { at: newFootingType(s)?.top ?? 'slab', offset: 0 };
 
 /** Parametry footing.create pro jednu stěnu. */
 export const footingParams = (s: Session, wallId: Id) => ({

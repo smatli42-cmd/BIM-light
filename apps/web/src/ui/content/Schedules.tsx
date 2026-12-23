@@ -2,14 +2,22 @@
 // klik otevře výkaz v okně, ve kterém se pracuje (záložka okna), „+ Nový výkaz“ vytvoří výkaz ze zvoleného zdroje.
 import { SCHEDULE_SOURCE_DEFS, SCHEDULE_SOURCES, type ScheduleSource } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { activeTabOf, openSchedule } from '../../session/section-windows.ts';
 
+/** Názvy výkazů, které mají zavedené jméno. */
+const NAMES: Partial<Record<ScheduleSource, string>> = {
+  furniture: 'Výpis nábytku',
+  footings: 'Výkaz základů',
+};
+const SOURCES = SCHEDULE_SOURCES.filter((k) => k !== 'footings' || flag('zaklady-typy'));
+
 export function Schedules({ s }: { s: Session }) {
   const [source, setSource] = useState<ScheduleSource>('walls');
   const create = () => {
-    const name = source === 'furniture' ? 'Výpis nábytku' : 'Nový výkaz';
+    const name = NAMES[source] ?? 'Nový výkaz';
     const r = s.run('schedule.create', { name, source });
     if (r.ok && r.created[0]) openSchedule(s, r.created[0]);
   };
@@ -36,7 +44,7 @@ export function Schedules({ s }: { s: Session }) {
           value={source}
           onChange={(e) => setSource(e.currentTarget.value as ScheduleSource)}
         >
-          {SCHEDULE_SOURCES.map((k) => (
+          {SOURCES.map((k) => (
             <option key={k} value={k}>
               {SCHEDULE_SOURCE_DEFS[k].label}
             </option>

@@ -3,6 +3,7 @@
 import type { Id, Model } from '@bim-light/core';
 import type { KindCtx } from '../shell/kind.ts';
 import type { TypeGroup } from '../shell/types.ts';
+import type { PieceWords } from '../shell/UseStrip.tsx';
 
 export interface MemberType {
   readonly id: Id;
@@ -12,9 +13,9 @@ export interface MemberType {
 
 /** Druh typu: předpona příkazů, kusy a seznam. */
 export interface MemberKind {
-  readonly command: 'beamType' | 'railingType' | 'stairType' | 'dormerType';
+  readonly command: 'beamType' | 'railingType' | 'stairType' | 'dormerType' | 'footingType';
   /** Parametr kopie s kusy, které na ni přejdou. */
-  readonly ids: 'beamIds' | 'railingIds' | 'stairIds' | 'dormerIds';
+  readonly ids: 'beamIds' | 'railingIds' | 'stairIds' | 'dormerIds' | 'footingIds';
   /** Hodnota s.typeEditor, když projekt žádný typ nemá. */
   readonly tab: string;
   readonly types: (m: Model) => Readonly<Record<Id, MemberType>>;
@@ -24,6 +25,8 @@ export interface MemberKind {
   /** Kdo typ drží kromě kusů („nastavení krovu“); prázdné = nikdo. */
   readonly holders: (m: Model, id: Id) => string;
   readonly groups: (m: Model) => TypeGroup[];
+  /** Jméno kusů v pruhu nad náhledem („5 pasů“); chybí = kusy. */
+  readonly words?: PieceWords;
 }
 
 export interface MemberCtx extends KindCtx {

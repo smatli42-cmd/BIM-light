@@ -11,11 +11,11 @@ export interface RowDrag {
   readonly slot: number | null;
 }
 
-export const RowsHead = ({ title }: { title: string }) => (
+export const RowsHead = ({ title, measure = 'tloušťka' }: { title: string; measure?: string }) => (
   <div class="lt-head">
     <span />
     <span>{title}</span>
-    <span>tloušťka</span>
+    <span>{measure}</span>
   </div>
 );
 

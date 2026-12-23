@@ -1,13 +1,14 @@
 // Druhy typů v okně Editor typů (záložky): pořadí, popisky, první typ druhu a druh podle id typu.
 // Vyčleněno z TypeEditorDialog.tsx (základ 33).
 import { defaultLabelType } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { MATERIALS_TAB } from '../../session/material-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
 import { COVERINGS_TAB } from './covering-tab.ts';
-import { BEAMS_TAB, DORMERS_TAB, RAILINGS_TAB, STAIRS_TAB } from './member-types/tabs.ts';
+import { BEAMS_TAB, DORMERS_TAB, FOOTINGS_TAB, RAILINGS_TAB, STAIRS_TAB } from './member-types/tabs.ts';
 
 /** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě žádný typ okna nemá). */
 export const WINDOWS_TAB = '#okna';
@@ -18,6 +19,7 @@ export const ROOFS_TAB = '#strechy';
 export type Kind =
   | 'walls'
   | 'slabs'
+  | 'footings'
   | 'roofs'
   | 'beams'
   | 'openings'
@@ -33,6 +35,7 @@ export type Kind =
 export const KINDS: [string, string, boolean][] = [
   ['walls', 'Stěny', true],
   ['slabs', 'Desky', true],
+  ...(flag('zaklady-typy') ? ([['footings', 'Základy', true]] as [string, string, boolean][]) : []),
   ['roofs', 'Střechy', true],
   ['beams', 'Trámy', true],
   ['openings', 'Okna a dveře', true],
@@ -51,6 +54,7 @@ export const KINDS: [string, string, boolean][] = [
 export function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'openings') return Object.keys(s.model.windowTypes)[0] ?? WINDOWS_TAB;
   if (kind === 'dormers') return Object.keys(s.model.dormerTypes)[0] ?? DORMERS_TAB;
+  if (kind === 'footings') return Object.keys(s.model.footingTypes)[0] ?? FOOTINGS_TAB;
   if (kind === 'stairs') return Object.keys(s.model.stairTypes)[0] ?? STAIRS_TAB;
   if (kind === 'railings') return Object.keys(s.model.railingTypes)[0] ?? RAILINGS_TAB;
   if (kind === 'coverings') return Object.keys(s.model.coveringTypes)[0] ?? COVERINGS_TAB;
@@ -69,6 +73,7 @@ export function kindOf(s: Session, id: string): Kind {
   if (isLabelTab(s, id)) return 'labels';
   if (id === WINDOWS_TAB || s.model.windowTypes[id]) return 'openings';
   if (id === DORMERS_TAB || s.model.dormerTypes[id]) return 'dormers';
+  if (id === FOOTINGS_TAB || s.model.footingTypes[id]) return 'footings';
   if (id === STAIRS_TAB || s.model.stairTypes[id]) return 'stairs';
   if (id === RAILINGS_TAB || s.model.railingTypes[id]) return 'railings';
   if (id === COVERINGS_TAB || s.model.coveringTypes[id]) return 'coverings';

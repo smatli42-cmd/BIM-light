@@ -2,7 +2,7 @@
 // použije (základ 21) – projekt bez základů tak zůstane beze změny.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import type { FootingAxis, FootingPart, FootingType, FootingWidth } from './types.ts';
+import type { FootingAxis, FootingPart, FootingType, FootingTypeTop, FootingWidth } from './types.ts';
 
 export const FOOTING_LIBRARY_ID = 'bim-light-footing-types';
 
@@ -88,6 +88,8 @@ export interface FootingTypeOption {
   readonly name: string;
   readonly axis: FootingAxis;
   readonly endExtension: number;
+  /** Výchozí horní líc nových pasů. */
+  readonly top: FootingTypeTop;
 }
 
 export function footingTypeOptions(m: Model): FootingTypeOption[] {
@@ -95,8 +97,11 @@ export function footingTypeOptions(m: Model): FootingTypeOption[] {
   const used = new Set(own.map((t) => t.source?.itemId));
   const fresh = FOOTING_LIBRARY.filter((t) => !used.has(t.key));
   return [
-    ...own.map(({ id, mark, name, axis, endExtension }) => ({ ref: id, mark, name, axis, endExtension })),
-    ...fresh.map(({ key, mark, name }) => ({ ref: key, mark, name, ...LIBRARY_PLACE })),
+    ...own.map(({ id, mark, name, axis, endExtension, top }) => ({
+      ...{ ref: id, mark, name, axis, endExtension },
+      top: top ?? 'slab',
+    })),
+    ...fresh.map(({ key, mark, name }) => ({ ref: key, mark, name, ...LIBRARY_PLACE, top: 'slab' as const })),
   ];
 }
 

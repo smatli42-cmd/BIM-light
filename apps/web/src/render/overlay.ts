@@ -21,6 +21,8 @@ export const AUX = '#2b8cff';
 export const AUX_LIGHT = '#8cc6ff';
 export const SELECT = '#1565c0';
 export const FLASH = '#c62828';
+/** Varování kontroly. */
+export const WARN = '#d32f2f';
 
 export type Ctx = CanvasRenderingContext2D;
 
@@ -31,7 +33,7 @@ export function seg(ctx: Ctx, a: Vec2, b: Vec2) {
   ctx.stroke();
 }
 
-function poly(ctx: Ctx, v: Viewport, pts: readonly Vec2[], closed = true) {
+export function poly(ctx: Ctx, v: Viewport, pts: readonly Vec2[], closed = true) {
   ctx.beginPath();
   pts.forEach((p, i) => {
     const q = v.toScreen(p);
