@@ -1,0 +1,119 @@
+// Spuštění exportu do PDF: připraví písma a logo (jdou číst jen ze stránky), pustí vedlejší vlákno a hlásí průběh.
+import { infoValue, type Model, type PdfExportPlan } from '@bim-light/core';
+import type { PdfFontFile } from '@bim-light/core/pdf';
+import osifontUrl from '../assets/fonts/osifont.ttf?url';
+import { browserPlatform } from './browser.ts';
+import type { PdfFileOut, PdfMessage, PdfRequest } from './pdf-worker.ts';
+
+export interface PdfRunProgress {
+  readonly done: number;
+  readonly total: number;
+  readonly label: string;
+}
+
+export interface PdfRun {
+  /** Hotové soubory; po zrušení null. */
+  readonly result: Promise<readonly PdfFileOut[] | null>;
+  cancel(): void;
+}
+
+/** Písma, která výkresy chtějí: písmo výkresu a kót ve stylech, písma textů. */
+function families(m: Model): string[] {
+  const out = new Set<string>();
+  const walk = (v: unknown): void => {
+    if (!v || typeof v !== 'object') return;
+    for (const [k, x] of Object.entries(v)) {
+      if (typeof x === 'string') {
+        if ((k === 'font' || k === 'drawingFont') && x.trim()) out.add(x.trim());
+      } else walk(x);
+    }
+  };
+  walk(m.display);
+  walk(m.drafts);
+  walk(m.views);
+  return [...out];
+}
+
+let osifont: Promise<Uint8Array> | null = null;
+const loadOsifont = () =>
+  (osifont ??= fetch(osifontUrl)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('Písmo výkresu se nestáhlo'))))
+    .then((b) => new Uint8Array(b))
+    .catch((e: unknown) => {
+      osifont = null;
+      throw e;
+    }));
+
+async function fontFiles(m: Model): Promise<PdfFontFile[]> {
+  const out: PdfFontFile[] = [{ family: '', data: await loadOsifont() }];
+  for (const family of families(m))
+    for (const f of await browserPlatform.readFont(family)) out.push({ family, ...f });
+  return out;
+}
+
+/** Delší strana převedeného loga (px): 60 mm při 600 dpi a rezerva. */
+const LOGO_PX = 2000;
+
+/** Logo SVG jako PNG pro případ, že ho PDF neumí zapsat vektorově (text, přechody). */
+async function logoPng(m: Model): Promise<Map<string, Uint8Array>> {
+  const src = infoValue(m, 'officeLogo');
+  const out = new Map<string, Uint8Array>();
+  if (!src.startsWith('data:image/svg')) return out;
+  try {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const k = LOGO_PX / Math.max(img.naturalWidth, img.naturalHeight, 1);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * k));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * k));
+    canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+    if (blob) out.set(src, new Uint8Array(await blob.arrayBuffer()));
+  } catch (e) {
+    console.warn('[export PDF] logo', e);
+  }
+  return out;
+}
+
+export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProgress) => void): PdfRun {
+  let worker: Worker | null = null;
+  let stopped = false;
+  let stop: (v: null) => void = () => {};
+  const cancelled = new Promise<null>((done) => (stop = done));
+  const work = async (): Promise<readonly PdfFileOut[] | null> => {
+    const [fonts, images] = await Promise.all([fontFiles(m), logoPng(m)]);
+    if (stopped) return null;
+    const { title, files, colors, layers } = plan;
+    const request: PdfRequest = {
+      model: m,
+      title,
+      files: files.map((f) => ({ name: f.name, sheetIds: f.sheetIds })),
+      options: { colors, layers },
+      fonts,
+      images,
+      now: browserPlatform.now(),
+    };
+    worker = new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module' });
+    return finished(worker, request, tell);
+  };
+  return {
+    result: Promise.race([work(), cancelled]).finally(() => worker?.terminate()),
+    cancel: () => {
+      stopped = true;
+      stop(null);
+    },
+  };
+}
+
+function finished(w: Worker, r: PdfRequest, tell: (p: PdfRunProgress) => void) {
+  return new Promise<readonly PdfFileOut[]>((done, fail) => {
+    w.onerror = (e) => fail(new Error(e.message || 'Export PDF se nepodařilo spustit'));
+    w.onmessage = ({ data }: MessageEvent<PdfMessage>) => {
+      if (data.kind === 'progress') tell(data);
+      else if (data.kind === 'done') done(data.files);
+      else fail(new Error(data.message));
+    };
+    w.postMessage(r);
+  });
+}

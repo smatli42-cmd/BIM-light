@@ -33,3 +33,4 @@ export * from './block-dims.ts';
 export * from './block-dim-pick.ts';
 export * from './paper-align.ts';
 export * from './schedule-drawing.ts';
+export * from './export-plan.ts';

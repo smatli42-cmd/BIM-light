@@ -8,7 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { sheetsOf } from './folders.ts';
 import { frameRect, paperSize, sheetFrame, type Rect, type Size } from './formats.ts';
-import { drawingRect } from './layout.ts';
+import { drawingRect, MISSING_SIZE } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { drawPaperDraft, paperDrafts, paperEffect } from './paper-drafts.ts';
 import { drawSheetSymbols } from '../symbol/draw.ts';
@@ -109,33 +109,67 @@ function missing(p: PlacedDrawing, look: SheetLook): Primitive[] {
   const at = { x: r.x + 2, y: r.y + r.h / 2 };
   return [
     rectLine(r, look.grid, 'missingView', p.drawing.id),
-    text(at, 'chybí pohled', look.g.valueHeight, look, 'missingView'),
+    text(
+      at,
+      p.failed ? 'kresbu se nepodařilo spočítat' : 'chybí pohled',
+      look.g.valueHeight,
+      look,
+      'missingView',
+    ),
   ];
 }
 
-/** Složený výkres; neexistující výkres = null. */
-export function composeSheet(m: Model, sheetId: Id): ComposedSheet | null {
+/** Kresba, jejíž výpočet spadl: výkres se složí bez ní, na jejím místě je náhradní obdélník. */
+const brokenDrawing = (d: SheetDrawing, i: number): PlacedDrawing => ({
+  drawing: d,
+  content: null,
+  pending: false,
+  failed: true,
+  scale: 1,
+  rect: { x: d.at.x - MISSING_SIZE.w / 2, y: d.at.y - MISSING_SIZE.h / 2, ...MISSING_SIZE },
+  index: i + 1,
+  title: null,
+});
+
+function placeDrawing(m: Model, sheet: Sheet, look: SheetLook, d: SheetDrawing, i: number): PlacedDrawing {
+  const rect = drawingRect(m, d);
+  const label = titleText(m, d, i + 1, titleTemplate(m, sheet, d));
+  const title = d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
+  return {
+    drawing: d,
+    content: sourceDrawing(m, d.source),
+    pending: sourcePending(m, d.source),
+    failed: sourceFailed(m, d.source),
+    scale: sourceInfo(m, d.source)?.scale ?? 1,
+    rect,
+    index: i + 1,
+    title,
+  };
+}
+
+/**
+ * Složený výkres; neexistující výkres = null. S `onError` (export) chyba jedné kresby nezruší výkres: nahlásí se
+ * a kresbu nahradí obdélník.
+ */
+export function composeSheet(
+  m: Model,
+  sheetId: Id,
+  onError?: (d: SheetDrawing, error: unknown) => void,
+): ComposedSheet | null {
   const sheet: Sheet | undefined = sheetsOf(m)[sheetId];
   if (!sheet) return null;
   const look = sheetLook(m.display);
   const size = paperSize(sheet.format);
   const fr = sheetFrame(sheet);
   const frame = frameRect(sheet.format, fr);
-  const drawings: PlacedDrawing[] = sheet.drawings.map((d, i) => {
-    const rect = drawingRect(m, d);
-    const label = titleText(m, d, i + 1, titleTemplate(m, sheet, d));
-    const title =
-      d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
-    return {
-      drawing: d,
-      content: sourceDrawing(m, d.source),
-      pending: sourcePending(m, d.source),
-      failed: sourceFailed(m, d.source),
-      scale: sourceInfo(m, d.source)?.scale ?? 1,
-      rect,
-      index: i + 1,
-      title,
-    };
+  const drawings = sheet.drawings.map((d, i) => {
+    try {
+      return placeDrawing(m, sheet, look, d, i);
+    } catch (e) {
+      if (!onError) throw e;
+      onError(d, e);
+      return brokenDrawing(d, i);
+    }
   });
   const prims: Primitive[] = [
     ...(fr.trimMarks ? [rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim')] : []),

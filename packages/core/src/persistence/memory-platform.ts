@@ -1,11 +1,12 @@
 // Platforma v paměti: pro testy a jako vzor pro skutečné implementace.
-import type { Platform } from './platform.ts';
+import type { Platform, PlatformFont } from './platform.ts';
 
 const dirOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf('/')));
 const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 
 export class MemoryPlatform implements Platform {
   readonly files = new Map<string, string>();
+  readonly binary = new Map<string, Uint8Array>();
   /** Záznam operací (testy ověřují pořadí: dočasný soubor → nahrazení). */
   readonly log: string[] = [];
   /** Písma „nainstalovaná“ v testu. */
@@ -32,8 +33,16 @@ export class MemoryPlatform implements Platform {
     this.log.push(`rename ${tmp} -> ${path}`);
   }
 
+  async writeBytes(path: string, bytes: Uint8Array): Promise<void> {
+    this.binary.set(path, bytes);
+  }
+
+  async readFont(): Promise<readonly PlatformFont[]> {
+    return [];
+  }
+
   async exists(path: string): Promise<boolean> {
-    return this.files.has(path);
+    return this.files.has(path) || this.binary.has(path);
   }
 
   async list(dir: string): Promise<string[]> {

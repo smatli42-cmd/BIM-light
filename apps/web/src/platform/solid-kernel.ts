@@ -5,7 +5,8 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 
 let started = false;
 
-async function load() {
+/** Načte knihovnu hned (export do PDF počítá na jeden průchod). */
+export async function loadSolidKernel() {
   const { default: Module } = await import('manifold-3d');
   const m = await Module({ locateFile: () => wasmUrl });
   m.setup();
@@ -19,7 +20,7 @@ export function watchSolidKernel(ready: () => void, failed: () => void, loading 
     if (started) return;
     started = true;
     loading();
-    load().then(ready, (e: unknown) => {
+    loadSolidKernel().then(ready, (e: unknown) => {
       console.error('[odečítání těles]', e);
       failed();
     });

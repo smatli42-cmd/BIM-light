@@ -24,6 +24,7 @@ import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { roofWindowList } from './roof-windows.ts';
 import { projectInfo, projectInfoStandard } from './project.ts';
 import { sheetDrawings, sheetList } from './sheet.ts';
+import { sheetExportPdf } from './sheet-export.ts';
 import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
 import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
@@ -174,6 +175,7 @@ export const CORE_QUERIES = [
   projectInfoStandard,
   sheetList,
   sheetDrawings,
+  sheetExportPdf,
   titleBlockList,
   titleBlockFields,
   blockList,

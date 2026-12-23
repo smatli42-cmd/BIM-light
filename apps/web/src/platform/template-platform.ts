@@ -15,6 +15,7 @@ export const idbTemplatePlatform: Platform = {
   },
   // Jeden zápis v jedné transakci: buď je celý, nebo vůbec (IndexedDB je atomická).
   writeTextAtomic: async (path, text) => void (await tx(store, 'readwrite', (s) => s.put(text, path))),
+  writeBytes: () => Promise.reject(new Error('Šablony jsou textové soubory')),
   exists: async (path) =>
     (await tx<IDBValidKey | undefined>(store, 'readonly', (s) => s.getKey(path))) !== undefined,
   async list(dir) {
@@ -28,6 +29,7 @@ export const idbTemplatePlatform: Platform = {
   remove: async (path) => void (await tx(store, 'readwrite', (s) => s.delete(path))),
   now: () => new Date(),
   listFonts: () => localFonts(),
+  readFont: () => Promise.resolve([]),
 };
 
 /** Šablony uložené v tomto prohlížeči. */

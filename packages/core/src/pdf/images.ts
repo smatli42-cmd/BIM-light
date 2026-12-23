@@ -1,0 +1,115 @@
+// Obrázky na výkrese (logo kanceláře): PNG a JPEG se vloží beze změny, jednoduché SVG se zapíše vektorově (svg.ts)
+// a složitější (s textem, přechody) převede na PNG hostitel. Obrázek drží poměr stran a stojí uprostřed obdélníku.
+import { JpegEmbedder, PngEmbedder, type PDFContext, type PDFRef } from 'pdf-lib';
+import type { PaperImage } from '../sheet/title-block.ts';
+import type { PdfPalette } from './colors.ts';
+import { num, type Content } from './content.ts';
+import type { PageResources } from './resources.ts';
+import { parseSvg, svgOps } from './svg.ts';
+
+interface Picture {
+  readonly w: number;
+  readonly h: number;
+  readonly ref: PDFRef;
+  readonly name: string;
+  readonly vector: boolean;
+}
+
+/** Data URL → druh, bajty a text (SVG); jiný zápis = null. */
+export function readDataUrl(src: string): { type: string; bytes: Uint8Array; text: () => string } | null {
+  const m = /^data:([^;,]+)[^,]*?(;base64)?,(.*)$/s.exec(src);
+  if (!m) return null;
+  const [type, body] = [(m[1] as string).toLowerCase(), m[3] as string];
+  if (!m[2]) return { type, bytes: new Uint8Array(0), text: () => decodeURIComponent(body) };
+  const bytes = fromBase64(body);
+  // Bajty UTF-8 na text: jádro nemá TextDecoder (základ 9).
+  const text = () =>
+    decodeURIComponent([...bytes].map((b) => `%${(b | 0x100).toString(16).slice(1)}`).join(''));
+  return { type, bytes, text };
+}
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function fromBase64(text: string): Uint8Array {
+  const out: number[] = [];
+  let [bits, n] = [0, 0];
+  for (const c of text) {
+    const v = ALPHABET.indexOf(c);
+    if (v < 0) continue;
+    bits = ((bits << 6) | v) & 0xffffff;
+    n += 6;
+    if (n >= 8) {
+      n -= 8;
+      out.push((bits >> n) & 255);
+    }
+  }
+  return Uint8Array.from(out);
+}
+
+export class PdfImages {
+  private readonly done = new Map<string, Picture | null>();
+
+  constructor(
+    private readonly ctx: PDFContext,
+    private readonly palette: PdfPalette,
+    private readonly mono: boolean,
+    private readonly notes: Set<string>,
+    private readonly converted: ReadonlyMap<string, Uint8Array> | undefined,
+  ) {}
+
+  private async load(src: string): Promise<Picture | null> {
+    const data = readDataUrl(src);
+    const name = `I${this.done.size + 1}`;
+    if (data?.type === 'image/svg+xml') {
+      const svg = parseSvg(data.text());
+      if (svg) {
+        const dict = { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, svg.w, svg.h], Resources: {} };
+        const ref = this.ctx.register(this.ctx.flateStream(svgOps(svg, this.palette), dict));
+        return { w: svg.w, h: svg.h, ref, name, vector: true };
+      }
+    }
+    const png = this.converted?.get(src) ?? (data?.type === 'image/png' ? data.bytes : null);
+    const jpeg = data?.type === 'image/jpeg' ? data.bytes : null;
+    if (!png && !jpeg) throw new Error('druh obrázku export neumí');
+    const e = png ? await PngEmbedder.for(png) : await JpegEmbedder.for(jpeg as Uint8Array);
+    return { w: e.width, h: e.height, ref: await e.embedIntoContext(this.ctx), name, vector: false };
+  }
+
+  private async picture(src: string): Promise<Picture | null> {
+    const hit = this.done.get(src);
+    if (hit !== undefined) return hit;
+    const own = await this.load(src).catch((e: unknown) => {
+      this.notes.add(`Logo v razítku se nepodařilo vložit (${e instanceof Error ? e.message : String(e)})`);
+      return null;
+    });
+    this.done.set(src, own);
+    return own;
+  }
+
+  /** Nakreslí obrázek do obdélníku papíru; černobíle se barvy bitmapy odbarví překrytím. */
+  async paint(out: Content, page: PageResources, i: PaperImage, height: number): Promise<void> {
+    const p = await this.picture(i.src);
+    if (!p) return;
+    const k = Math.min(i.rect.w / p.w, i.rect.h / p.h);
+    const [w, h] = [p.w * k, p.h * k];
+    const x = i.rect.x + (i.rect.w - w) / 2;
+    const y = height - i.rect.y - i.rect.h + (i.rect.h - h) / 2;
+    page.add('XObject', p.name, p.ref);
+    out.save();
+    // Bitmapa má jednotkový čtverec s osou y nahoru, vektorové logo vlastní jednotky s osou y dolů.
+    const m = p.vector ? [k, 0, 0, k, x, y] : [w, 0, 0, -h, x, y + h];
+    out.raw(`${m.map((v) => (Math.abs(v) < 1 ? v.toFixed(6) : num(v))).join(' ')} cm /${p.name} Do`);
+    out.restore();
+    if (this.mono && !p.vector) this.desaturate(out, page, x, y, w, h);
+  }
+
+  private desaturate(out: Content, page: PageResources, x: number, y: number, w: number, h: number): void {
+    const ref = this.ctx.register(this.ctx.obj({ Type: 'ExtGState', BM: 'Saturation' }));
+    out.save();
+    out.raw(`/${page.add('ExtGState', 'BW', ref)} gs`);
+    out.fill('#808080');
+    out.rect(x, y, w, h);
+    out.raw('f');
+    out.restore();
+  }
+}

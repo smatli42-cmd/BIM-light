@@ -4,7 +4,15 @@
 import type { Vec2 } from '../geometry/index.ts';
 import { coilCurve } from './band.ts';
 import { motifStrokes } from './motif.ts';
-import type { BandFamily, Hatch, HatchFamily, LineFamily, MarkFamily, MotifFamily, WaveFamily } from './types.ts';
+import type {
+  BandFamily,
+  Hatch,
+  HatchFamily,
+  LineFamily,
+  MarkFamily,
+  MotifFamily,
+  WaveFamily,
+} from './types.ts';
 
 /** Kreslicí plocha šrafy: část plátna canvas, kterou má i pero PDF (osa y dolů). */
 export interface HatchPen {
