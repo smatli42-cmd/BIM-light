@@ -534,4 +534,4 @@ Vyzkoušej ve scénách [Popiska v kolečku](ukazka:popiska-nabytku),
 
 ## Související
 
-[Materiály](napoveda:materialy) · [Okna a dveře](napoveda:okna-dvere)
+[Materiály](napoveda:materialy) · [Okna a dveře](napoveda:okna-dvere) · [Čalounění desky](napoveda:calouneni)

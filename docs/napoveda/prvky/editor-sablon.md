@@ -27,6 +27,8 @@ ho vymění za hlavní), vpravo panel se sekcemi **Míry, Díly, Materiály, Vzt
 
 ## Díly
 
+Měkký prošívaný díl popisuje stránka [Čalounění desky](napoveda:calouneni).
+
 Díl přidáš v paletě nebo tlačítkem **Přidat díl**; vybereš ho v kresbě nebo v seznamu. Do pole polohy
 a rozměru patří číslo, míra nebo vzorec (`výška - deska`); pod polem je výsledek v mm.
 

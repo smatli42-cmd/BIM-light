@@ -76,4 +76,4 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 
 ## Související
 
-[Nábytek na míru (skříň)](napoveda:nabytek) · [Stůl na míru](napoveda:stoly)
+[Nábytek na míru (skříň)](napoveda:nabytek) · [Čalounění a vzory sedáku](napoveda:calouneni) · [Stůl na míru](napoveda:stoly)
