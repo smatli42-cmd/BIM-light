@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
+import { checkIntegrity } from '../integrity/check.ts';
 import { createEmptyProject } from '../model/create.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
@@ -204,4 +205,25 @@ describe(`${P}: přerušení nadezdívky pod čelem v líci fasády`, () => {
     });
     expect(projectV60toV61(out)).toEqual(out);
   });
+});
+
+describe('revize 2026-12-24 / RD-49: ponechaný díl vikýře', () => {
+  it.each(['dormer.delete', 'selection.delete'])(
+    'RD-49: %s – ručně upravená bočnice zůstane, ale už se nedrží střechy vikýře, která zmizela',
+    (command) => {
+      const { e, run, roofId } = setup();
+      const [id = ''] = run('dormer.create', { roofId, edge: 0, along: 5000, eaveDistance: 600 });
+      const cheek = partsOf(e.model, id)['cheekA'] as Wall;
+      expect(cheek.roofAttach).toBeDefined();
+      run('wall.setCoping', { wallIds: [cheek.id], coping: {} });
+      run(
+        command,
+        command === 'dormer.delete' ? { dormerIds: [id], keepLocked: true } : { roofIds: [roofId] },
+      );
+      const kept = e.model.elements[cheek.id] as Wall;
+      expect(kept.generator).toBeUndefined();
+      expect(kept.roofAttach).toBeUndefined();
+      expect(checkIntegrity(e.model)).toEqual([]);
+    },
+  );
 });

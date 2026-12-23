@@ -49,17 +49,16 @@ function putParts(m: Model, parts: readonly Part[]): Model {
 export function dropDormer(m: Model, d: Dormer): Model {
   const parts = partsOf(m, d.id);
   const loose = parts.filter((p) => !p.generator?.locked).map((p) => p.id);
-  const kept = parts.filter((p) => p.generator?.locked).map(unlink);
   const gone = new Set(loose);
   // Okna v mazaném čele zaniknou s ním (jako při smazání stěny), napojení rohů také.
   const hosted = Object.values(m.openings)
     .filter((o) => gone.has(o.hostId) || gone.has(o.id))
     .map((o) => o.id);
   const unjoined = withoutJoinsOf(m, loose);
-  const out = putParts(
-    removeOpenings(removeSlabOpenings(deleteElements(unjoined, loose), loose), hosted),
-    kept,
-  );
+  const rest = removeOpenings(removeSlabOpenings(deleteElements(unjoined, loose), loose), hosted);
+  // Ponechané díly ve stavu po smazání ostatních: stěna už není přichycená ke střeše, která zmizela (RD-49).
+  const kept = parts.flatMap((p) => (p.generator?.locked ? (current(rest, p.id) ?? []) : []));
+  const out = putParts(rest, kept.map(unlink));
   return { ...out, dormers: omitIds(out.dormers, [d.id]) };
 }
 
