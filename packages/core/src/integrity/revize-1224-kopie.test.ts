@@ -6,6 +6,7 @@ import { Editor } from '../commands/editor.ts';
 import { vec } from '../geometry/index.ts';
 import { isExcluded } from '../group/index.ts';
 import { sequentialIds, type Id } from '../ids/index.ts';
+import { heightError } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { itemStorey, allItems } from '../rules/items.ts';
 import { buildSample, SAMPLES } from '../samples/index.ts';
@@ -75,6 +76,17 @@ describe('revize 2026-12-24: mazání a kopie bez odkazů do prázdna', () => {
     f.run('storey.duplicate', { storeyId: f.storeyId });
     const copy = Object.values(f.model.stairs).find((s) => s.id !== st);
     expect(copy?.height.top).toEqual(was);
+  });
+
+  it('RD-34: dvě podlaží ve stejné výšce – schodiště na duplikátu má výšku, která jde spočítat', () => {
+    const f = fixture();
+    const [up = ''] = f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    f.run('stair.createPreset', { storeyId: up, shape: 'straight', origin: vec(0, 0) });
+    f.run('storey.create', { name: 'Mezipatro', elevation: 3000, height: 3000 });
+    f.run('storey.duplicate', { storeyId: up });
+    const stairs = Object.values(f.model.stairs);
+    expect(stairs).toHaveLength(2);
+    expect(stairs.map((s) => heightError(f.model, s.height))).toEqual([null, null]);
   });
 
   it('RD-34: místnost až ke stropu z jiného podlaží duplikaci nezastaví, kopie drží svou výšku', () => {
