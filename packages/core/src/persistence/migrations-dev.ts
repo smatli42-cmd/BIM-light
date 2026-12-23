@@ -122,4 +122,7 @@ export const DEV_STEPS: Migrations = {
   // 148 → 149 (bez převodu): 3D pohled na výkrese – `View3d` má volitelné `camera`, `scale`, `paperWidth`,
   // `openCabinets` a `inViews`; kresba výkresu smí mít zdroj `view3d`.
   148: (data) => data,
+  // 149 → 150 (bez převodu): čalounění – tvar dílu šablony `cushion`, uložení `upholstery`, kování `fittings[]`
+  // druhu `upholstery` s volitelnými `side`, `inset`, `cols`, `rows`, `gap`, `thickness` a `params`.
+  149: (data) => data,
 };

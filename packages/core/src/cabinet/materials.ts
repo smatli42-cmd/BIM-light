@@ -4,7 +4,7 @@ import type { Model } from '../model/types.ts';
 import { frontStyleMaterialIds } from './front-style.ts';
 import type { Board, Cabinet } from './types.ts';
 
-/** Typy vlastních dílů skříně: podnož stolu a podpěry polic (úchytky mají pravidla čel). */
+/** Typy vlastních dílů skříně: podnož stolu, podpěry polic a čalounění (úchytky mají pravidla čel). */
 export const partTypeIds = (c: Pick<Cabinet, 'table' | 'fittings'>): Id[] =>
   [c.table?.baseTypeId, ...(c.fittings ?? []).map((f) => f.typeId)].filter((x): x is Id => !!x);
 

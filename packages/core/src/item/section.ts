@@ -54,6 +54,7 @@ export function itemSectionCut(m: Model, it: Item, f: SectionFrame, s: Section):
 /** Tělesa předmětu za rovinou promítnutá na výkres (plocha na těleso, u sítě i vyznačené hrany). */
 export const itemSectionProjection = (m: Model, it: Item, f: SectionFrame, s: Section): MarkedProjection[] =>
   itemSolids(m, it).flatMap((x) => {
+    if (x.inside) return [];
     const mesh = meshOf(x);
     return mesh ? meshProjection(it.id, mesh, f, s.range) : convexProjection(it.id, [x], f, s.range);
   });

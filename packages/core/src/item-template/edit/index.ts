@@ -1,5 +1,6 @@
 // Editor šablon (PS6): jemné úpravy definice – cesty ke vzorcům, umístění dílů, druhy dílů, zkouška rozsahů.
 export * from './paths.ts';
+export { CUSHION_FIELDS, type CushionField } from './cushion-paths.ts';
 export { formulaNames, usesOfKey, useText } from './map-formulas.ts';
 export * from './formula-problem.ts';
 export { sameFormula } from './expr.ts';

@@ -2,6 +2,7 @@
 // `parts.n.when`, `parts.n.repeat.count`, `parts.n.shape.r`, `derived.z_police`, `checks[0].formula`,
 // `seating.above`. Stejné cesty
 // vrací výpočet v chybách (`parts[2].dx: …`), takže AI i editor adresují vzorec týmž textem.
+import { CUSHION_FIELDS, cushionFormula, withCushionFormula, type CushionField } from './cushion-paths.ts';
 import type { CustomTemplateDef, Formula, PartDef } from '../custom-types.ts';
 import { SEATING_FIELDS, type SeatingField } from '../seating.ts';
 
@@ -15,6 +16,7 @@ export type FormulaPath =
   | { readonly at: 'part'; readonly index: number; readonly field: PartField }
   | { readonly at: 'repeat'; readonly index: number; readonly field: RepeatField }
   | { readonly at: 'radius'; readonly index: number }
+  | { readonly at: 'cushion'; readonly index: number; readonly field: CushionField }
   | { readonly at: 'derived'; readonly index: number }
   | { readonly at: 'check'; readonly index: number }
   | { readonly at: 'seating'; readonly field: SeatingField };
@@ -26,6 +28,9 @@ function partPath(d: CustomTemplateDef, who: string, rest: string): FormulaPath 
   if (!d.parts[index]) return null;
   if (has(PART_FIELDS, rest)) return { at: 'part', index, field: rest };
   if (rest === 'shape.r') return { at: 'radius', index };
+  const soft = rest.startsWith('shape.') ? rest.slice(6) : '';
+  if (d.parts[index]?.shape.kind === 'cushion' && has(CUSHION_FIELDS, soft))
+    return { at: 'cushion', index, field: soft };
   const field = rest.startsWith('repeat.') ? rest.slice(7) : '';
   return has(REPEAT_FIELDS, field) ? { at: 'repeat', index, field } : null;
 }
@@ -56,6 +61,7 @@ export function formulaAt(d: CustomTemplateDef, p: FormulaPath): Formula | undef
   const part = d.parts[p.index];
   if (p.at === 'part') return part?.[p.field];
   if (p.at === 'repeat') return part?.repeat?.[p.field];
+  if (p.at === 'cushion') return cushionFormula(part?.shape, p.field);
   return part?.shape.kind === 'roundedBox' ? part.shape.r : undefined;
 }
 
@@ -69,6 +75,7 @@ const put = <T extends object>(o: T, key: string, f: Formula | null): T =>
 /** Díl s novým vzorcem; null pole zruší (podmínka, krok opakování). */
 function withPartFormula(part: PartDef, p: FormulaPath, f: Formula | null): PartDef {
   if (p.at === 'radius') return { ...part, shape: { kind: 'roundedBox', r: f ?? '0' } };
+  if (p.at === 'cushion') return { ...part, shape: withCushionFormula(part.shape, p.field, f) };
   if (p.at === 'repeat') {
     if (f === null && p.field === 'count') {
       const { repeat: _gone, ...rest } = part;
@@ -109,7 +116,8 @@ const partEntries = (p: PartDef): FormulaEntry[] => {
   const own = PART_FIELDS.map((k) => [k, p[k]] as const);
   const repeat = REPEAT_FIELDS.map((k) => [`repeat.${k}`, p.repeat?.[k]] as const);
   const radius = [['shape.r', p.shape.kind === 'roundedBox' ? p.shape.r : undefined] as const];
-  return [...own, ...repeat, ...radius].flatMap(([k, formula]) =>
+  const soft = CUSHION_FIELDS.map((k) => [`shape.${k}`, cushionFormula(p.shape, k)] as const);
+  return [...own, ...repeat, ...radius, ...soft].flatMap(([k, formula]) =>
     formula === undefined ? [] : [{ path: `${at}.${k}`, formula, partId: p.id }],
   );
 };

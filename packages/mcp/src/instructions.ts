@@ -26,7 +26,9 @@ export const PART_GUIDE =
   'lichoběžníkový rám, ohýbaná konzole); novou slož podle itemTemplate.language › furnitureParts (mounts ' +
   '["tableBase"] / ["shelfSupport"], takes = převzaté míry) → cabinet.setTable { basePart: { template }, ' +
   'baseCount } nebo cabinet.addFitting / updateFitting { part: { template } }; náraz do dílců hlásí ' +
-  'cabinet.check (partClash).';
+  'cabinet.check (partClash). Čalounění na desku (sedák, opěrák, čelo postele, dvířka, stěnový panel): ' +
+  'cabinet.addFitting { kind: "upholstery", host: dílec, part: { template: "upholstery-diamonds" }, side, inset, ' +
+  'cols, rows }; vlastní vzor = šablona s mounts ["upholstery"] a tvarem cushion.';
 
 /** Obecný přístup k registru – hlídá ho test mostu (command-tools.test.ts). */
 export const REGISTRY_GUIDE =

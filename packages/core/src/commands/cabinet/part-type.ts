@@ -1,15 +1,15 @@
 // Typ vlastního dílu nábytku v parametru příkazu (STAV-tvary-3d D; stejně úchytka čela KOV): typeId = hotový typ,
 // nebo template + params = typ téže šablony se stejnými mírami, jinak nový. Nový typ podnože a podpěry dostane
-// u rolí bez materiálu kov podnože, ať má výpis i 3D materiál.
+// u rolí bez materiálu kov podnože (čalounění potahovou látku), ať má výpis i 3D materiál.
 import { isPartType, libraryInProject } from '../../cabinet/custom-part.ts';
 import { ROLE_MATERIAL_KEYS } from '../../cabinet/roles.ts';
 import type { Id } from '../../ids/index.ts';
 import { PART_LIBRARY } from '../../item-template/example-parts.ts';
 import { PART_MOUNT_NAMES, type PartMount } from '../../item-template/furniture-part.ts';
-import { templateFor } from '../../item/template-for.ts';
-import type { ItemParams } from '../../item/types.ts';
+import { sourceKey, templateFor } from '../../item/template-for.ts';
+import type { ItemParams, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
-import { checkedParams, PARAMS_SCHEMA, putItemType } from '../item/shared.ts';
+import { checkedParams, nextMark, PARAMS_SCHEMA, putItemType } from '../item/shared.ts';
 import { addTemplate } from '../item/template.ts';
 import { newItemType } from '../item/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -21,6 +21,8 @@ export interface PartParam {
   readonly typeId?: Id;
   readonly template?: string;
   readonly params?: ItemParams;
+  /** Materiály rolí jiné než u typu (role → id materiálu); vznikne nebo se najde typ s nimi. */
+  readonly materials?: Readonly<Record<string, Id>>;
 }
 
 export const partSchema = (description: string): JsonSchema => ({
@@ -32,6 +34,13 @@ export const partSchema = (description: string): JsonSchema => ({
         description: 'id vlastní šablony dílu nebo klíč vzoru z cabinet.partTemplates',
       },
       params: PARAMS_SCHEMA,
+      materials: {
+        type: 'object',
+        additionalProperties: true,
+        description:
+          'materiály rolí { role: id materiálu } (čalounění: foam = pěna, board = podklad, fabric = potah, ' +
+          'button, cord); najde nebo založí se typ s nimi, ostatní kusy zůstanou',
+      },
     },
     [],
   ),
@@ -84,15 +93,60 @@ export function partTypeOfTemplate(
   if (have) return { model, typeId: have.id };
   const got = newItemType(model, ctx, id, { params });
   if (mount === 'front') return { model: got.model, typeId: got.type.id };
-  const metal = ensureMaterial(got.model, ROLE_MATERIAL_KEYS.base, ctx.newId);
+  const metal = ensureMaterial(
+    got.model,
+    mount === 'upholstery' ? 'fabric' : ROLE_MATERIAL_KEYS.base,
+    ctx.newId,
+  );
   const materials = Object.fromEntries(
     Object.entries(got.type.materials).map(([k, id]) => [k, id ?? metal.id]),
   );
   return { model: putItemType(metal.model, { ...got.type, materials }), typeId: got.type.id };
 }
 
-/** Typ dílu parametru: zadaný, nalezený nebo nový (model s ním). */
+/** Typ stejného tvaru s materiály `want`: tentýž, nalezený, nebo nový vedle původního. */
+function typeWithMaterials(
+  model: Model,
+  ctx: CommandContext,
+  typeId: Id,
+  want: Readonly<Record<string, Id>>,
+  path: string,
+): { model: Model; typeId: Id } {
+  const type = model.itemTypes[typeId] as ItemType;
+  const tpl = templateFor(model, type.source);
+  for (const [role, id] of Object.entries(want)) {
+    if (!tpl.roles.some((r) => r.key === role))
+      fail(
+        'invalid-params',
+        `${path}.materials: role ${role} v díle ${type.name} není (${tpl.roles.map((r) => r.key).join(', ')})`,
+      );
+    if (!model.materials[id]) fail('not-found', `${path}.materials.${role}: materiál ${id} neexistuje`);
+  }
+  const materials = { ...type.materials, ...want };
+  const same = (t: ItemType) =>
+    sourceKey(t.source) === sourceKey(type.source) &&
+    sameParams(t.params, type.params) &&
+    tpl.roles.every((r) => (t.materials[r.key] ?? null) === (materials[r.key] ?? null));
+  if (same(type)) return { model, typeId };
+  const have = Object.values(model.itemTypes).find(same);
+  if (have) return { model, typeId: have.id };
+  const next: ItemType = { ...type, id: ctx.newId(), mark: nextMark(model, tpl), materials };
+  return { model: putItemType(model, next), typeId: next.id };
+}
+
+/** Typ dílu parametru: zadaný, nalezený nebo nový (model s ním), s materiály rolí. */
 export function partTypeFor(
+  model: Model,
+  ctx: CommandContext,
+  mount: PartMount,
+  p: PartParam,
+  path: string,
+): { model: Model; typeId: Id } {
+  const got = shapeTypeFor(model, ctx, mount, p, path);
+  return p.materials ? typeWithMaterials(got.model, ctx, got.typeId, p.materials, path) : got;
+}
+
+function shapeTypeFor(
   model: Model,
   ctx: CommandContext,
   mount: PartMount,

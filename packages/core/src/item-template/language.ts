@@ -9,6 +9,8 @@ import {
   PART_SHAPE_KINDS,
   VOID_ROLE,
 } from './custom-types.ts';
+import { CUSHION_HELP } from './cushion-types.ts';
+import { BUTTON_DIAMONDS } from './example-upholstery.ts';
 import { COFFEE_TABLE } from './example.ts';
 import { BENT_BRACKET, X_FRAME } from './example-parts.ts';
 import { ROUND_STIRRUP } from './example-handles.ts';
@@ -85,6 +87,7 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe. ' +
     'edge u obrysu: chybí = hrana, jen když je zlom ostrý; true = v půdorysu a pohledu vždy, ve 3D jen tam, kde se ' +
     'povrch opravdu láme (zaoblené dno a spáry dílů téhož materiálu 3D samo vynechá); "always" = vždy i ve 3D; false = nikde',
+  cushion: CUSHION_HELP,
 };
 
 /** Obrysy (vytažení, profil rotace, přechod) – klíče funkcí z contour-functions.ts. */
@@ -162,21 +165,26 @@ const FRONT_HANDLE = {
 /** Podnož stolu a podpěra police (STAV-tvary-3d D): uložení, osy, převzaté míry a postup. */
 const FURNITURE_PARTS = {
   mounts:
-    'mounts ["tableBase"] = podnož stolu, ["shelfSupport"] = podpěra (konzole) police; jediné uložení, function ' +
+    'mounts ["tableBase"] = podnož stolu, ["shelfSupport"] = podpěra (konzole) police, ["upholstery"] = čalounění ' +
+    'desky; jediné uložení, function ' +
     '"hardware"; kus se nevkládá (item.place = chyba)',
   takes:
     'takes { width, depth, height } = klíče měr, které díl převezme od nábytku: podnož šířku, hloubku a výšku pod ' +
     'desku, podpěra jen depth (vyložení); vynechaná strana drží míru šablony (pevná výška podnože určí výšku ' +
-    'stolu). Bez takes se berou míry pojmenované šířka, hloubka / vyložení, výška. count 2 = na stůl patří dvě',
+    'stolu). Bez takes se berou míry pojmenované šířka, hloubka / vyložení, výška. count 2 = na stůl patří dvě. Čalounění ' +
+    'převezme šířku a výšku plochy desky; depth = míra tloušťky pěny, kterou jde u kusu změnit, jinak drží svou',
   axes:
     'x podél stolu / police, y od zad dopředu, z nahoru; vršek obálky dosedne pod desku nebo polici, zadní ' +
-    'rovina podpěry (y = 0) na stěnu nebo záda. Převzaté míry musí být skutečné rozměry obálky',
+    'rovina podpěry (y = 0) na stěnu nebo záda. Převzaté míry musí být skutečné rozměry obálky. ' +
+    'Čalounění: x po šířce plochy, z nahoru po ploše, y od desky ven – zadní rovina (y = 0) leží na desce, měkký tvar ' +
+    'cushion má proto axis y',
   workflow:
     'cabinet.partTemplates (hotové a vzorové díly) → jinak ai_batch begin → itemTemplate.create { definition } → ' +
     'cabinet.setTable { basePart: { template }, baseCount } nebo cabinet.addFitting { kind: "bracket", host, part: ' +
-    '{ template } } → commit; tvar změní itemTemplate.update všude',
+    '{ template } } (čalounění kind "upholstery", host = dílec, side, inset, cols, rows) → commit; tvar změní itemTemplate.update všude',
   exampleBase: X_FRAME,
   exampleSupport: BENT_BRACKET,
+  exampleUpholstery: BUTTON_DIAMONDS,
 };
 
 /** Popis jazyka pro AI – výsledek dotazu itemTemplate.language. */

@@ -1,5 +1,5 @@
 // Vlastní díl nábytku (STAV-tvary-3d D): typ vlastní šablony, kterou nábytek použije jako úchytku čela, podnož
-// stolu nebo podpěru police. Společné pro všechny tři: které šablony projektu díl nabízejí, je-li typ dílem,
+// stolu, podpěru police nebo čalounění desky. Společné pro všechny: které šablony projektu díl nabízejí, je-li typ dílem,
 // tvar pro daný prostor a usazení (osy předmětu: x podél nábytku, y od zad dopředu, z nahoru).
 import type { Id } from '../ids/index.ts';
 import { PART_LIBRARY } from '../item-template/example-parts.ts';
@@ -59,17 +59,18 @@ export interface FittedPart {
   readonly shape: ItemShape;
 }
 
-/** Díl typu `typeId` v prostoru `want`; null = typ chybí nebo není dílem `mount`. */
+/** Díl typu `typeId` v prostoru `want` s mírami `change` jen pro toto místo; null = typ chybí nebo není dílem `mount`. */
 export function fittedPart(
   m: PartModel,
   typeId: Id | undefined,
   mount: PartMount,
   want: Partial<Record<TakeSide, number>>,
+  change: ItemParams = {},
 ): FittedPart | null {
   const type = typeId ? m.itemTypes[typeId] : undefined;
   if (!type || !isPartType(m, type, mount)) return null;
   const template = typeTemplate(m, type);
-  const own = fullParams(template, type.params);
+  const own = { ...fullParams(template, type.params), ...change };
   const params = template.part?.fit(own, want) ?? own;
   return { type, template, params, shape: template.build(params) };
 }
@@ -79,7 +80,7 @@ export const fittedProblem = (x: FittedPart): string | null => paramsProblem(x.t
 
 /** Díl usazený ve skříni nebo u stolu. */
 export interface PlacedPart {
-  /** Id tělesa a výběru: `base:1`, `fit:k1:0`. */
+  /** Id tělesa a výběru: `base:1`, `fit:k1:0` (kus podpěry, pole čalounění). */
   readonly id: string;
   readonly mount: PartMount;
   readonly type: ItemType;

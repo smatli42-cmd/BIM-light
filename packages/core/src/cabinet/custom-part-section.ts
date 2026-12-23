@@ -18,6 +18,7 @@ import { cabinetCustomParts } from './custom-parts.ts';
 import { boardBox } from './frame.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
+import { upholsteryPlan } from './upholstery-section.ts';
 
 /** Klíč tělesa šablony bez pořadí kusu (`base:1:0#2` → `base:1:0`). */
 export const partBodyKey = (key: string): string => key.split('#')[0] as string;
@@ -74,6 +75,11 @@ export function drawCustomPartsPlan(m: Model, c: Cabinet, gx: ElementGraphics): 
   if (!seen && !hidden) return [];
   return cabinetCustomParts(m, c).flatMap((p) => {
     const covered = underBoard(c, p);
+    if (p.mount === 'upholstery') {
+      const line = covered ? hidden : seen;
+      const seams = covered ? undefined : gx.item('cabinet.upholsterySeams')?.stroke;
+      return line ? upholsteryPlan(c.id, p, { line, ...(seams && { seams }) }) : [];
+    }
     // Zakrytý díl jen viditelnými hranami, ať se pod deskou čáry nevrší.
     return p.shape.plan.medium.flatMap((l): Primitive[] => {
       // Půdorys vlastní šablony jsou jen lomené čáry (item-template/plan.ts).

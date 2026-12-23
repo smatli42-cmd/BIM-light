@@ -13,8 +13,8 @@ export const cabinetCheckQuery = defineQuery<{ cabinetId?: Id; storeyId?: Id }, 
     'Kolize skříní: kind furnitureWall (skříň zasahuje do stěny) / furnitureClash (dvě skříně se překrývají ' +
     've stejné výšce; horní skříňka nad spodní není kolize), cabinetId, otherId (stěna / skříň), depth = ' +
     'hloubka průniku (mm), at, message a fix = oprava {command: cabinet.update, args: {cabinetId, position}} ' +
-    '(posun ven o hloubku průniku; u partClash = podnož nebo podpěra police z 3D předmětu naráží do dílce ' +
-    'téhož kusu, fix není – změň díl, počet nebo dílec; spusť command_run se stejným name a args). Volitelně jen skříň cabinetId ' +
+    '(posun ven o hloubku průniku; u partClash = podnož, podpěra police nebo čalounění z 3D předmětu naráží do dílce ' +
+    'téhož kusu nebo je úchytka na čalouněné ploše, fix není – změň díl, počet nebo dílec; spusť command_run se stejným name a args). Volitelně jen skříň cabinetId ' +
     '(i jako druhá strana) nebo podlaží storeyId. Prázdné = bez kolizí.',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, storeyId: S.id }, []),

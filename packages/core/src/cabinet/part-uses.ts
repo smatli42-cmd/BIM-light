@@ -1,4 +1,4 @@
-// Kde se typy vlastních dílů používají (STAV-tvary-3d D 7): úchytky čel, podnože a podpěry polic skříní, stolů
+// Kde se typy vlastních dílů používají (STAV-tvary-3d D 7): úchytky čel, podnože, podpěry polic a čalounění skříní, stolů
 // i typů v knihovně. Podle toho jdou smazat a přepočítat.
 import type { Id } from '../ids/index.ts';
 import { PART_MOUNT_NAMES, type PartMount } from '../item-template/furniture-part.ts';
@@ -19,7 +19,11 @@ const uses = (c: CabinetBody, ids: ReadonlySet<Id>): PartMount[] => [
     ? (['front'] as const)
     : []),
   ...(c.table?.baseTypeId && ids.has(c.table.baseTypeId) ? (['tableBase'] as const) : []),
-  ...(c.fittings?.some((f) => f.typeId && ids.has(f.typeId)) ? (['shelfSupport'] as const) : []),
+  ...(['shelfSupport', 'upholstery'] as const).filter((mount) =>
+    c.fittings?.some(
+      (f) => f.typeId && ids.has(f.typeId) && (f.kind === 'upholstery') === (mount === 'upholstery'),
+    ),
+  ),
 ];
 
 export function partUses(m: Model, typeIds: Iterable<Id>): PartUse[] {

@@ -1,5 +1,6 @@
 // Skupiny materiálu vlastní šablony (role dílů): založit, přejmenovat, zrušit. Materiál samotný patří typu předmětu.
 import type { Id } from '../../ids/index.ts';
+import { rolesOfPart } from '../../item-template/cushion-types.ts';
 import type { CustomTemplateDef } from '../../item-template/custom-types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -55,7 +56,7 @@ export const itemTemplateRemoveRole = defineCommand<{ id: Id; key: string }>({
   params: S.object({ id: S.id, key: { type: 'string' } }, ['id', 'key']),
   run: (model, p) =>
     editTemplate(model, p.id, (t) => {
-      const used = t.parts.filter((x) => x.role === p.key).map((x) => x.name);
+      const used = t.parts.filter((x) => rolesOfPart(x).includes(p.key)).map((x) => x.name);
       if (used.length)
         fail('invalid-params', `Skupinu používají díly ${used.join(', ')} – nejdřív je přeřaď`);
       return { ...t, roles: t.roles.filter((r) => r.key !== p.key) };

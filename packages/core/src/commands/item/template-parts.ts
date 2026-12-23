@@ -110,7 +110,7 @@ function withKind(m: Model, d0: CustomTemplateDef, p: PartDef, key: string, prof
   const id = profileFor(m, k.needsProfile, profileId);
   const now = evaluateDraft(d, {}, m.profiles).solids.find((x) => x.part === p.id);
   // Obrys začíná obdélníkem ve skutečné velikosti dílu, aby seděl i po volbě Držet přesný tvar.
-  const size = now && { dx: now.dx, dy: now.dy };
+  const size = now && { dx: now.dx, dy: now.dy, dz: now.dz };
   const made = newPart(d, k, { role: p.role, ...(id && { profileId: id }), ...(size && { size }) });
   const part: PartDef = {
     ...p,

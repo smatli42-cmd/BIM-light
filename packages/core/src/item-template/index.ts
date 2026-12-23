@@ -20,6 +20,9 @@ export { COFFEE_TABLE } from './example.ts';
 // STAV-tvary-3d D: díly nábytku (podnož stolu, podpěra police, úchytka) a jejich vzory.
 export { PART_LIBRARY } from './example-parts.ts';
 export * from './furniture-part.ts';
+// STAV-calouneni 4: měkký prošívaný povrch.
+export { CUSHION_PATTERN_NAMES, CUSHION_PATTERNS, type CushionShape } from './cushion-types.ts';
+export { wholeSolids } from './part-layers.ts';
 // PS8: sdílení šablony souborem .json.
 export { TEMPLATE_FILE_EXTENSION } from './file.ts';
 export { FUNCTION_HELP, templateLanguage } from './language.ts';

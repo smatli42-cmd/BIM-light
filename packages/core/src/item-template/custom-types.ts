@@ -7,6 +7,7 @@ import type { SeatingKind } from '../item/seating/types.ts';
 import type { ItemIfcClass } from '../item/types.ts';
 import type { ParamDef } from './measures.ts';
 import type { CheckDef, DerivedDef } from './relations.ts';
+import type { CushionShape } from './cushion-types.ts';
 import type { LoftShape } from './loft-types.ts';
 
 export {
@@ -120,7 +121,8 @@ export type PartShape =
       /** Dílků obvodu (výchozí 24). */
       readonly segments?: number;
     }
-  | LoftShape;
+  | LoftShape
+  | CushionShape;
 
 /** Hrana v bodě profilu rotace: index bodu a způsob kreslení. */
 export interface ProfileEdge {
@@ -138,9 +140,10 @@ export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
   'revolve',
   'tube',
   'loft',
+  'cushion',
 ];
-/** Tvary, které jsou síť trojúhelníků – rozměry dílu se nezadávají a výřez je neumí. */
-export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = ['revolve', 'tube', 'loft'];
+/** Tvary, které jsou síť trojúhelníků – výřez je neumí a rozměry dílu se nezadávají (kromě `cushion`). */
+export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = ['revolve', 'tube', 'loft', 'cushion'];
 
 /** Role dílu, který se nekreslí jako těleso, ale vyřízne otvor v hostiteli (J6). */
 export const CUT_ROLE = 'výřez';
@@ -182,7 +185,7 @@ export { ITEM_FUNCTIONS, type ItemFunction } from '../item/functions.ts';
 /**
  * Povolená uložení kusu (navrh-jednotny-predmet 3.2); `slot` = v přihrádce skříně; `front` = úchytka čela
  * skříně (KOV): kus se nevkládá, typ vybírá pravidlo pole čel (cabinet.setSpace › handle); `tableBase` = podnož
- * stolu, `shelfSupport` = podpěra police (STAV-tvary-3d D, furniture-part.ts).
+ * stolu, `shelfSupport` = podpěra police (STAV-tvary-3d D, furniture-part.ts), `upholstery` = čalounění desky.
  */
 export const ITEM_MOUNT_KINDS = [
   'free',
@@ -193,6 +196,7 @@ export const ITEM_MOUNT_KINDS = [
   'front',
   'tableBase',
   'shelfSupport',
+  'upholstery',
 ] as const;
 export type ItemMountKind = (typeof ITEM_MOUNT_KINDS)[number];
 
@@ -206,9 +210,10 @@ export interface TemplateSeating {
   readonly rim?: Formula;
 }
 
-/** Míry (klíče), které díl nábytku převezme od stolu nebo police; prázdné = vše pevné (furniture-part.ts). */
+/** Míry (klíče), které díl nábytku převezme od stolu, police nebo desky; prázdné = vše pevné (furniture-part.ts). */
 export interface TemplateTakes {
   readonly width?: string;
+  /** U čalounění tloušťka: sama se nepřebírá, zadat ji jde v editoru nábytku. */
   readonly depth?: string;
   readonly height?: string;
   /** Podnož: doporučený počet pod jedním stolem (chybí = 1). */

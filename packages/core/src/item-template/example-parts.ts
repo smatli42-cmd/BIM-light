@@ -1,6 +1,7 @@
 // Vzorové díly nábytku (STAV-tvary-3d D 9): podnože stolu a podpěra police, které nabízejí panely i bez vlastní
 // šablony. Výběr vzoru ho přidá do projektu (jako profil z knihovny) a dál se upravuje jako každá vlastní
 // šablona. Osy: x po šířce, y od zad dopředu, z nahoru; horní líc výšky dosedne pod desku nebo polici.
+import { UPHOLSTERY_LIBRARY } from './example-upholstery.ts';
 import type { PartMount } from './furniture-part.ts';
 import type { CustomTemplateDef } from './custom-types.ts';
 
@@ -213,4 +214,7 @@ export const PART_LIBRARY: Readonly<Record<string, { mount: PartMount; def: Cust
   'x-frame': { mount: 'tableBase', def: X_FRAME },
   'trapezoid-frame': { mount: 'tableBase', def: TRAPEZOID_FRAME },
   'bent-bracket': { mount: 'shelfSupport', def: BENT_BRACKET },
+  ...Object.fromEntries(
+    Object.entries(UPHOLSTERY_LIBRARY).map(([key, def]) => [key, { mount: 'upholstery' as const, def }]),
+  ),
 };

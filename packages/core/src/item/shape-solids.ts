@@ -38,6 +38,7 @@ export function shapeSolids(shape: ItemShape, place: MeshPlacement, o: ShapeOwne
       clipped: false,
       role: b.role,
       ...(o.part && { part: o.part }),
+      ...(b.inside && { inside: b.inside }),
     };
     const key = `${o.key}:${i}`;
     const local = b.mesh;

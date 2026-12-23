@@ -19,8 +19,7 @@ import {
   type SolidPlan,
 } from '../stair/clash-geom.ts';
 import type { PlacedPart } from './custom-part.ts';
-import { cabinetCustomParts } from './custom-parts.ts';
-import { supportParts, supportProblem } from './custom-support.ts';
+import { cabinetCustomParts, fittingParts, fittingProblem } from './custom-parts.ts';
 import { cabinetFrame, type CabinetFrame } from './frame.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -106,14 +105,22 @@ export function partHits(m: Model, c: Cabinet): PartHit[] {
   const parts = cabinetCustomParts(m, c);
   if (!parts.length) return [];
   const f = cabinetFrame(m, c);
-  const plans = cabinetSolids(m, c).flatMap(cabinetSolidPlans);
+  // Pěna a podklad jsou celé v potahu – stačí jeho obrys.
+  const plans = cabinetSolids(m, c)
+    .filter((s) => !s.inside)
+    .flatMap(cabinetSolidPlans);
   const idOf = (p: SolidPlan) => (p.solid as CabinetSolid).boardId;
   const own = new Set(parts.map((p) => p.id));
   const boards = plans.filter((p) => !own.has(idOf(p)));
-  return parts.flatMap((part) => {
+  return parts.flatMap((part, i) => {
     const by = new Map<string, Overlap>();
+    // Čalounění se hlídá i proti ostatním vlastním dílům (sedák × opěrák), každá dvojice jednou.
+    const before = new Set(parts.slice(0, i).map((p) => p.id));
+    const soft = parts.filter((p) => p !== part && (p.mount !== 'upholstery' || before.has(p.id)));
+    const others = part.mount === 'upholstery' ? new Set(soft.map((p) => p.id)) : null;
+    const against = others ? [...boards, ...plans.filter((p) => others.has(idOf(p)))] : boards;
     for (const a of plans.filter((p) => idOf(p) === part.id))
-      for (const b of boards) {
+      for (const b of against) {
         const boardId = idOf(b);
         const hit = boardId === part.hostId ? null : overlap(f, a, b);
         if (hit) by.set(boardId, joined(by.get(boardId), hit));
@@ -135,26 +142,43 @@ export interface PartClash {
   readonly message: string;
 }
 
-/** Podpěry, které se po změně police nebo šablony pod polici nevejdou (příkaz kování takové nezaloží). */
-function badSupports(m: Model, c: Cabinet): PartClash[] {
+/** Podpěry a čalounění, které po změně desky nebo šablony nesedí (příkaz kování takové nezaloží). */
+function badFittings(m: Model, c: Cabinet): PartClash[] {
   return (c.fittings ?? []).flatMap((x) => {
-    const why = supportProblem(m, c, x);
-    const part = why && supportParts(m, c, cabinetFrame(m, c), x)[0];
+    const why = fittingProblem(m, c, x);
+    if (!why) return [];
+    const f = cabinetFrame(m, c);
     const ids = { cabinetId: c.id, otherId: c.id };
-    if (!part) return [];
-    const { origin } = part.frame;
+    const part = fittingParts(m, c, f, x)[0];
+    const origin = part?.frame.origin ?? f.origin;
     return [
       {
         ...{ kind: 'partClash' as const, ...ids, at: { x: origin.x, y: origin.y } },
-        depth: Math.round(part.box.dy),
+        depth: Math.round(part?.box.dy ?? 0),
         message: `${c.mark || c.name}: ${why}`,
       },
     ];
   });
 }
 
+/** Do čeho díl naráží: dílec, jiný vlastní díl, úchytka na čalounění nebo jiné kování. */
+function hitText(c: Cabinet, all: readonly PlacedPart[], h: PartHit, what: string): string {
+  const front = h.boardId.startsWith('handle:') ? h.boardId.slice('handle:'.length) : null;
+  if (front && h.part.mount === 'upholstery') {
+    const name = c.boards.find((b) => b.id === front)?.name ?? '';
+    return `úchytka na dílci ${name} je na čalouněné ploše – zmenši čalounění odsazením, nebo úchytku posuň či odeber`;
+  }
+  const other = all.find((p) => p.id === h.boardId);
+  const board =
+    c.boards.find((b) => b.id === h.boardId)?.name ??
+    (other && `${PART_MOUNT_NAMES[other.mount]} ${other.type.name}`) ??
+    'kování';
+  return `${what} naráží do dílce ${board} o ${Math.round(h.depth)} mm`;
+}
+
 /** Hlášky nárazů jednoho kusu; stejné kusy podpěr dohromady. */
 export function partClashes(m: Model, c: Cabinet): PartClash[] {
+  const all = cabinetCustomParts(m, c);
   const by = new Map<string, PartHit[]>();
   for (const h of partHits(m, c)) {
     const key = `${h.part.type.id}|${h.boardId}`;
@@ -162,7 +186,6 @@ export function partClashes(m: Model, c: Cabinet): PartClash[] {
   }
   const hits = [...by.values()].flatMap((hits) => {
     const worst = hits.reduce((a, b) => (b.depth > a.depth ? b : a));
-    const board = c.boards.find((b) => b.id === worst.boardId)?.name ?? 'kování';
     const what = `${PART_MOUNT_NAMES[worst.part.mount]} ${worst.part.type.name}`;
     const n = hits.length > 1 ? ` (${hits.length} ks)` : '';
     return [
@@ -172,9 +195,9 @@ export function partClashes(m: Model, c: Cabinet): PartClash[] {
         otherId: c.id,
         depth: Math.round(worst.depth),
         at: worst.at,
-        message: `${c.mark || c.name}: ${what}${n} naráží do dílce ${board} o ${Math.round(worst.depth)} mm`,
+        message: `${c.mark || c.name}: ${hitText(c, all, worst, `${what}${n}`)}`,
       },
     ];
   });
-  return [...hits, ...badSupports(m, c)];
+  return [...hits, ...badFittings(m, c)];
 }

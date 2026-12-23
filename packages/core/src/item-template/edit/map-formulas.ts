@@ -8,7 +8,10 @@ import { namesIn } from '../formula/evaluate.ts';
 import { parseFormula } from '../formula/parser.ts';
 
 /** Texty ve tvaru, které nejsou vzorec. */
-const NOT_FORMULA = new Set(['kind', 'axis', 'fit', 'profileId', 'plane', 'mode', 'edge', 'open']);
+const NOT_FORMULA = new Set([
+  ...['kind', 'axis', 'fit', 'profileId', 'plane', 'mode', 'edge', 'open'],
+  ...['pattern', 'role'],
+]);
 
 type Map1 = (f: string | number) => string | number;
 

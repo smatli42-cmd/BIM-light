@@ -24,7 +24,9 @@ const sentence = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 export function namesFor(d: CustomTemplateDef, at?: FormulaPath): string[] {
   const own = at?.at === 'derived' ? d.derived?.[at.index]?.key : undefined;
   const part =
-    at && (at.at === 'part' || at.at === 'repeat' || at.at === 'radius') ? d.parts[at.index] : undefined;
+    at && ['part', 'repeat', 'radius', 'cushion'].includes(at.at) && 'index' in at
+      ? d.parts[at.index]
+      : undefined;
   return [
     ...d.params.map((p) => p.key),
     ...(d.derived ?? []).map((x) => x.key).filter((k) => k !== own),

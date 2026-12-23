@@ -5,6 +5,7 @@
 import { sameIn, type DrawItem, type ItemDetail, type ItemValue } from '../style/items/types.ts';
 import { LEG_ITEMS } from './items-legs.ts';
 import { SLIDING_ITEMS } from './items-sliding.ts';
+import { UPHOLSTERY_ITEMS } from './items-upholstery.ts';
 
 const IN = (...ds: ItemDetail[]): Readonly<Record<ItemDetail, ItemValue>> => ({
   coarse: { visible: ds.includes('coarse') },
@@ -257,4 +258,5 @@ export const CABINET_ITEMS = [
   },
   ...SLIDING_ITEMS,
   ...LEG_ITEMS,
+  ...UPHOLSTERY_ITEMS,
 ] as const satisfies readonly DrawItem[];

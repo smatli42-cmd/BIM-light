@@ -13,6 +13,7 @@ import {
   type PartDef,
   type PartShape,
 } from './custom-types.ts';
+import { cushionIssues } from './validate-cushion.ts';
 import { contourIssues, EDGE_HELP, isFormula, LOFT_SEGMENTS_RANGE, loftIssues } from './validate-loft.ts';
 
 export { isFormula };
@@ -124,7 +125,7 @@ function kindIssues(s: PartShape, path: string, out: Out): void {
 }
 
 /** Chyby tvaru dílu s cestou `parts[i].shape…`. */
-export function shapeIssues(p: PartDef, path: string): FormulaIssue[] {
+export function shapeIssues(p: PartDef, path: string, roles: readonly string[]): FormulaIssue[] {
   const out: Out = [];
   const s = p.shape;
   const at = `${path}.shape`;
@@ -133,6 +134,10 @@ export function shapeIssues(p: PartDef, path: string): FormulaIssue[] {
     return out;
   }
   kindIssues(s, at, out);
+  if (s.kind === 'cushion') {
+    axisIssue(s, at, out);
+    cushionIssues(s, at, roles, out);
+  }
   const flat = s.kind !== 'pathProfile' && !MESH_SHAPE_KINDS.includes(s.kind);
   if (p.role === CUT_ROLE && (!flat || ('axis' in s && s.axis !== 'z')))
     out.push({ path: `${at}.kind`, message: 'výřez umí kvádr, válec a obrys s osou z' });
