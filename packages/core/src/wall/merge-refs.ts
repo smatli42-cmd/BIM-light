@@ -7,12 +7,13 @@ import { hostOnWall } from '../electro/follow.ts';
 import { mergedFooting } from '../footing/rehost.ts';
 import type { Id } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
+import { sameContent } from '../model/unchanged.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
 import { wallSection } from './queries.ts';
 import type { Slab } from '../slab/types.ts';
 import type { Wall } from './types.ts';
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const same = (a: unknown, b: unknown) => sameContent(a ?? null, b ?? null);
 
 /** Hranice vrstev vůči referenční čáře (po normále, seřazené); stěna v opačném směru s obráceným znaménkem. */
 function body(model: Model, w: Wall, flip: boolean) {

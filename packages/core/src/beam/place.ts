@@ -3,6 +3,7 @@
 // Uložené umístění (`Beam.place`) se po každém příkazu přepočítá – posun nebo změna výšky zdi či sklonu
 // střechy trám posune (jako vázané desky, základ 16 / 24).
 import { union } from '../covering/polygon.ts';
+import { usableModel } from '../draw-guard/drawable.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
@@ -11,6 +12,7 @@ import { roofGeometry, planeZ } from '../roof/planes.ts';
 import type { Roof } from '../roof/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { wallGeometry } from '../wall/geometry.ts';
+import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { plateEnd } from '../wall-roof/plate-ends.ts';
@@ -29,8 +31,10 @@ const roofOf = (m: Model, id: string): Roof | undefined => {
 const outerRings = modelMemo(
   (storeyId: string) => storeyId,
   (m: Model, storeyId: string): readonly (readonly Vec2[])[] => {
-    const ws = Object.values(m.elements).filter((e) => e.category === 'wall' && e.storeyId === storeyId);
-    return union([], wallSolids(m, ws as Wall[])).map((p) => p.outer);
+    // Vadná stěna (chybí typ) přepočet trámů nezastaví.
+    const ok = usableModel(m);
+    const ws = allWalls(ok).filter((w) => w.storeyId === storeyId);
+    return union([], wallSolids(ok, ws)).map((p) => p.outer);
   },
 );
 

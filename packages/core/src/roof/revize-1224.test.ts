@@ -1,6 +1,7 @@
 // Nálezy revize 2026-12-24 u střech a krovů (docs/revize/2026-12-24-vykresy-stavba.md).
 import { describe, expect, it } from 'vitest';
 import { type Beam } from '../beam/types.ts';
+import { roofWindowHoles } from '../roof-window/cut.ts';
 import { vec } from '../geometry/index.ts';
 import { roofPlaneAreas } from '../roof-edge/report.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -100,4 +101,38 @@ describe('RV-66', () => {
     );
     expect(through.map((b) => [b.generator?.key, b.start.y, b.end.y])).toEqual([]);
   });
+});
+
+it('revize 12-24 RV-66: menší okno těsně vedle většího: krokev mezi nimi nezačíná uvnitř většího', () => {
+  const f = fixture();
+  const [roofId] = f.run('roof.create', {
+    storeyId: f.storeyId,
+    typeId: 'roof-type-tiles-240',
+    rect: { a: vec(0, 0), b: vec(12000, 8000) },
+    shape: 'gable',
+    slope: 45,
+    overhang: 500,
+    refOffset: 1000,
+  });
+  f.run('roofFrame.create', { roofId, collars: false });
+  const place = (template: string, s: number, sill: number) =>
+    f.run('roofWindow.place', { roofId, edge: 0, s, sill, template });
+  place('stresni-vyklopne-94x140', 5000, 2500);
+  place('stresni-vylez-55x78', 5830, 2700);
+  const box = (h: readonly { x: number; y: number }[]) => {
+    const [xs, ys] = [h.map((p) => p.x), h.map((p) => p.y)];
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  };
+  const [big, small] = roofWindowHoles(f.model, roofId!)
+    .map(box)
+    .sort((a, b) => a.x0 - b.x0) as [ReturnType<typeof box>, ReturnType<typeof box>];
+  // Mezera je užší než krokev a menší okno leží po spádu celé ve výšce většího.
+  expect(small.x0 - big.x1).toBeGreaterThan(0);
+  expect(small.x0 - big.x1).toBeLessThan(80);
+  expect(small.y1).toBeLessThan(big.y1 - 200);
+  const mid = (small.x0 + big.x1) / 2;
+  const upper = Object.values(f.model.elements)
+    .filter((e): e is Beam => e.category === 'beam' && e.role === 'rafter')
+    .filter((b) => Math.abs(b.start.x - mid) < 60 && b.start.y > big.y0 && b.start.y < 4000);
+  expect(upper.map((b) => b.start.y > big.y1)).toEqual([true]);
 });

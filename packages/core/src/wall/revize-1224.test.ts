@@ -153,3 +153,16 @@ describe('RV-57', () => {
     expect(Math.min(...ys)).toBeCloseTo(3000, 3);
   });
 });
+
+it('revize 12-24 RV-46: stejné vlastnosti zadané v jiném pořadí stěny nerozdělí', () => {
+  const f = fixture();
+  const a = f.line(vec(0, 0), vec(4000, 0));
+  const b = f.line(vec(4000, 0), vec(8000, 0));
+  f.run('wall.connect', { wallId: a, end: 'end', toWallId: b, at: 'ATSTART' });
+  const set = (id: string, properties: object) => f.run('wall.setProperties', { wallIds: [id], properties });
+  set(a, { fireRating: 'REI 90 DP1' });
+  set(a, { loadBearing: true });
+  set(b, { loadBearing: true });
+  set(b, { fireRating: 'REI 90 DP1' });
+  expect(f.editor.execute('wall.deleteNode', { wallId: a, end: 'end' })).toMatchObject({ ok: true });
+});

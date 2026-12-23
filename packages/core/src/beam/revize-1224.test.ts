@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../testing/fixture.ts';
 import { beamSolid } from './geometry.ts';
+import { type Wall } from '../wall/types.ts';
+import { wallPlateAxis } from './place.ts';
 import { type Beam } from './types.ts';
 
 type F = ReturnType<typeof fixture>;
@@ -251,4 +253,13 @@ describe('RV-102', () => {
       run('selection.copy', (id) => ({ beamIds: [id], vector })),
     );
   });
+});
+
+it('revize 12-24 RV-93: vadná cizí stěna v podlaží nezastaví přepočet pozednice', () => {
+  const f = fixture();
+  const w = f.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
+  const bad = f.line({ x: 0, y: 9000 }, { x: 6000, y: 9000 });
+  const broken = { ...f.model.elements[bad]!, typeId: 'neexistuje' } as Wall;
+  const m = { ...f.model, elements: { ...f.model.elements, [bad]: broken } };
+  expect(() => wallPlateAxis(m, w, 'outer', 140)).not.toThrow();
 });

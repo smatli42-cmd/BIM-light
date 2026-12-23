@@ -31,6 +31,8 @@ export interface PlanCut {
   readonly footprint: readonly Vec2[];
   readonly bottom: number;
   readonly top: number;
+  /** Prvek, který řeže (deska ve stěně, stěna v desce). */
+  readonly by: Id;
 }
 
 export interface SlabWallCuts {
@@ -130,9 +132,9 @@ function pairCuts(
   const { far } = layerSides(g.layers, plan);
   g.layers.forEach((layer, i) => {
     if (wins && !far.has(i)) {
-      const cuts = plan.flatMap(simplePieces).map((footprint) => ({ footprint, ...z }));
+      const cuts = plan.flatMap(simplePieces).map((footprint) => ({ footprint, ...z, by: s.id }));
       out.wall.set(i, [...(out.wall.get(i) ?? []), ...cuts]);
-    } else for (const p of layer.polygons) out.slab.push({ footprint: p, ...z });
+    } else for (const p of layer.polygons) out.slab.push({ footprint: p, ...z, by: w.id });
   });
 }
 

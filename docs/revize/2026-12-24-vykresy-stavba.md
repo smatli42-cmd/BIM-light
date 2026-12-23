@@ -96,7 +96,7 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-86 | `commands/roof/storey.ts` | Změna podlaží střechy se zachovanou výškou: zmizely středové vaznice, dolní kleštiny vyskočily | opraveno |
 | RV-87 | `commands/roof/storey.ts` | Tatáž změna posunula čelo vikýře ve fasádě a jeho střechu o rozdíl podlaží | opraveno |
 | RV-88 | `roof-frame/generate.ts` | Zamčená krokev nebo pozednice dostala po vložení okna či vikýře druhé dřevo přes sebe, smazaná se vrátila | opraveno |
-| RV-89 | `roof-frame/trimmers.ts` | Po smazání jednoho okna platil zámek krokve u jiného okna | opraveno (starší zámky krokví u otvorů se jednou přepočítají) |
+| RV-89 | `roof-frame/trimmers.ts` | Po smazání jednoho okna platil zámek krokve u jiného okna | opraveno (jen projekty uložené dřív: ručně zamčené krokve a výměny u otvorů je třeba jednou odemknout nebo smazat, jinak leží dvakrát) |
 | RV-90 | `commands/beam/member-edit.ts` | Výška horních kleštin změnila jednu horní a jednu dolní fošnu | opraveno |
 | RV-91 | `commands/beam/in-section.ts` | Kleština tažená v řezu vznikla o výšku podlaží jinde, když krokve patří jinému podlaží | opraveno |
 | RV-92 | `beam/members.ts` | Ruční výměna, kleština a pásek spadly o výšku podlaží, když jsou jejich krokve na jiném podlaží | opraveno |
@@ -147,3 +147,6 @@ Stavební prvky: `wall*`, `junction`, `opening`, `window`, `roof-window`, `divis
 - RV-71 (strop do L pod valbovou střechou do L) jako samostatný úkol.
 - Nálezy v souborech, které mění čekající náhledy: RV-19, RV-37, RV-74.
 - `material/library/*` jsou jen data knihovny, kontrolovala se namátkou.
+- Závěrečná kontrola rozdílu našla šest míst v opravách (RV-41, 46, 66, 67, 89, 93); pět je opravených s testem. RV-67: panel dveří
+  (`apps/web/src/ui/window-panel/sections-more.tsx:124`) nabízí podlahu v otvoru jen při uloženém parapetu 0, u stěny s patou
+  pod podlahou ji neukáže – patří rozhraní, neopraveno.

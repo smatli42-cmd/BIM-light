@@ -5,6 +5,7 @@ import * as WebIFC from 'web-ifc';
 import { slabCutsByWalls, wallLayerSlabCuts, type Model, type Slab } from '@bim-light/core';
 import { vec } from '../../core/src/geometry/index.ts';
 import { wallQuantities } from '../../core/src/schedule/quantities.ts';
+import { withoutExcluded } from '../../core/src/group/excluded.ts';
 import { ceilingMeasures } from '../../core/src/slab-roof/solids.ts';
 import { slabArea } from '../../core/src/slab/geometry.ts';
 import { fixture } from '../../core/src/testing/fixture.ts';
@@ -104,4 +105,14 @@ it('revize 12-24 RV-75: okno v obloukové stěně ubere ve výkazu výseč, stej
     const want = wanted(f, w);
     expect.soft(Math.abs(wall(w) - want) / want, referenceLine).toBeLessThan(0.005);
   }
+});
+
+it('revize 12-24 RV-41: vyloučený strop nenechá ve stěně díru, vyloučená stěna neořízne strop', async () => {
+  const { f, walls, slab } = house();
+  const other = f.line(vec(9000, 0), vec(9000, 4000));
+  const [g] = f.run('group.create', { memberIds: [slab, other], name: 'Strop' });
+  f.run('group.exclude', { groupId: g, memberIds: [slab] });
+  const wall = await volumes(f.model, WebIFC.IFCWALL);
+  const full = withoutExcluded(f.model);
+  for (const w of walls) expect.soft(wall(w)).toBeCloseTo(wallQuantities(full, f.wall(w), 0).volume, 2);
 });

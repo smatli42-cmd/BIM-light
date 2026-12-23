@@ -9,6 +9,7 @@ import { openingName } from '../opening/name.ts';
 import { openingWarnings } from '../opening/warnings.ts';
 import { DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
 import { getWall } from '../wall/queries.ts';
+import { atFloor } from '../room/bounding.ts';
 import { sillShapeOf } from '../window/sill.ts';
 import { tagOf } from '../window/tags.ts';
 import { defineQuery } from './types.ts';
@@ -42,7 +43,7 @@ function summary(m: Model, o: Opening, cutPlane: number) {
     sill: r1(sillAboveStorey(m, o, host)),
     ...(o.kind === 'niche' ? { depth: o.depth, side: o.side } : {}),
     // Podlaha v otvoru až k podlaze (split / ref / opp / none).
-    ...(o.kind === 'through' && o.sill <= 1 ? { floorSplit: o.floorSplit ?? 'split' } : {}),
+    ...(o.kind === 'through' && atFloor(m, o, o.storeyId) ? { floorSplit: o.floorSplit ?? 'split' } : {}),
     status: o.status,
     ...(o.jambs === 'parallel' ? { jambs: o.jambs } : {}),
     // Okno / dveře v otvoru (window.list má podrobnosti).

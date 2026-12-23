@@ -145,7 +145,8 @@ function pieces(lo: End, hi: End, holes: readonly PlaneHole[], w: number): [End,
     // Kus pod prvním otvorem .d, nad posledním .h, mezi dvěma otvory .m1, .m2…
     if (h.t0 - w > from.t)
       out.push([from, { t: h.t0 - w, cut: { kind: 'to', key: `${h.key}t0` } }, i ? `.m${i}` : '.d']);
-    from = { t: h.t1 + w, cut: { kind: 'to', key: `${h.key}t1` } };
+    // Otvor, který končí níž než předchozí (komín vedle okna), horní kus nevrátí dovnitř okna.
+    if (h.t1 + w > from.t) from = { t: h.t1 + w, cut: { kind: 'to', key: `${h.key}t1` } };
   });
   if (from.t < hi.t) out.push([from, hi, '.h']);
   return out;

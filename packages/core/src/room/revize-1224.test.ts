@@ -142,3 +142,11 @@ describe('RV-67', () => {
     expect(plain.area).toBeCloseTo(info(f, up, r!).area, 3);
   });
 });
+
+it('revize 12-24 RV-67: dveře zvednuté na podlahu ve stěně s nižší patou hlásí podlahu v otvoru', () => {
+  const f = fixture();
+  const height = { baseStoreyId: f.storeyId, baseOffset: -150, top: { kind: 'height', value: 3000 } };
+  const w = f.line(vec(0, 0), vec(4000, 0), { height });
+  f.run('opening.create', { wallId: w, offset: 1000, width: 900, height: 2000, sill: 0 });
+  expect(f.editor.query('opening.list', {})).toMatchObject({ ok: true, data: [{ floorSplit: 'split' }] });
+});

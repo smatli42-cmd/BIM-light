@@ -1,10 +1,12 @@
 // Uložení stropu ve stěně v IFC: stejné výřezy jako 3D, řez a výkazy (jádro junction/slab-wall.ts). Strop
 // vyřízne ze stěny jádro a vrstvy na své straně, zateplení přes čelo naopak ořízne strop – beton v uložení je
-// tak v souboru jen jednou.
+// tak v souboru jen jednou. Prvek vyloučený z instance skupiny v souboru není, proto ani nic nevyřízne (jako
+// ve výkazech).
 import {
   capPrisms,
   difference,
   flatPlane,
+  isExcluded,
   planePolygon,
   simplePieces,
   slabCutsByWalls,
@@ -45,7 +47,7 @@ const solid = (ps: readonly PlanePolygon[]) => ps.filter((p) => area(p.outer) > 
 export function wallParts(m: Model, w: Wall, h: WallHeight): WallPart[] {
   const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
   const whole = g.outlines.filter((o) => o.length >= 3).map((outer) => ({ outer, holes: [] }));
-  const cuts = g.layers.map((_, i) => wallLayerSlabCuts(m, w.id, i));
+  const cuts = g.layers.map((_, i) => wallLayerSlabCuts(m, w.id, i).filter((c) => !isExcluded(m, c.by)));
   const inner = cuts.flat().flatMap((c) => [c.bottom, c.top]);
   const zs = [h.bottom, ...inner.filter((z) => z > h.bottom + 0.01 && z < h.top - 0.01), h.top];
   const levels = [...new Set(zs)].sort((a, b) => a - b);
@@ -84,7 +86,7 @@ export function roofedParts(m: Model, w: Wall, h: WallHeight): Prism[] | null {
 /** Půdorys desky bez vrstev stěn, které jdou přes její čelo (a bez ostrovů). */
 export function slabPolygons(m: Model, s: Slab): PlanePolygon[] {
   const whole = [{ outer: s.outline, holes: s.holes ?? [] }];
-  const walls = slabCutsByWalls(m, s.id).map((c) => c.footprint);
+  const walls = slabCutsByWalls(m, s.id).flatMap((c) => (isExcluded(m, c.by) ? [] : [c.footprint]));
   if (!walls.length) return whole;
   const left = solid(difference(planePolygon(s.outline), [...(s.holes ?? []), ...walls]));
   return left.length ? left : whole;
