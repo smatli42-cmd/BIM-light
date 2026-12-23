@@ -4,10 +4,11 @@
 // nášlapy a podstupnice po obrysu stupňů, schodnice jako desky po okraji / ose ramene s horní hranou po
 // stupních (zubová schodnice se na zabíhavém rameni kreslí rovná – Rozhodl Code).
 import { dot, leftNormal, mul, norm, sub, add, type Vec2 } from '../geometry/index.ts';
-import { offsetPolyline } from '../railing/offset.ts';
+import { offsetRim } from '../railing/offset.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
-import { convexParts, lineHits, subPolyline } from './polyline.ts';
+import { stationsOn } from './plan-winders.ts';
+import { convexParts, subPolyline } from './polyline.ts';
 import { p3, prism } from './prism.ts';
 import { treadTop } from './run-steps.ts';
 import { endLanding, planeKnee } from './solids-knee.ts';
@@ -121,7 +122,7 @@ function winderStringers(
   const sideAt = s.inset + s.width / 2;
   const lines =
     kind === 'stringers' || s.layout === 'sides'
-      ? [offsetPolyline(run.left, -sideAt), offsetPolyline(run.right, sideAt)]
+      ? [offsetRim(run.left, 'left', sideAt).flat(), offsetRim(run.right, 'right', sideAt).flat()]
       : [run.edges.map(([a, c]) => mul(add(a, c), 0.5))];
   const top =
     kind === 'stringers'
@@ -164,12 +165,9 @@ export function segPlates(
   j: number,
   w: number,
 ): { ring: Vec2[]; z: (p: Vec2) => number }[] {
-  const at = (e: readonly [Vec2, Vec2]) => {
-    const hits = lineHits(line, e[0], norm(sub(e[1], e[0])));
-    return hits.sort((x, y) => Math.abs(x.t) - Math.abs(y.t))[0]?.s ?? 0;
-  };
-  const s0 = at(run.edges[j] as readonly [Vec2, Vec2]);
-  const s1 = at(run.edges[j + 1] as readonly [Vec2, Vec2]);
+  // Čára u vnitřního okraje U se vrací: staničení hran jdou po čáře pořád dopředu.
+  const st = stationsOn(run, line);
+  const [s0, s1] = [st[j] ?? 0, st[j + 1] ?? 0];
   const pts = subPolyline(line, s0, s1);
   const zAt = (s: number) => top(j) + ((s - s0) / Math.max(1e-6, s1 - s0)) * (top(j + 1) - top(j));
   const out: { ring: Vec2[]; z: (p: Vec2) => number }[] = [];

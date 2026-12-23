@@ -56,7 +56,7 @@ export function stairCutIn(
  * Rovina řezu podlaží nástupu pro kresbu v podlaží nad (E12): z pohledu, který podlaží nástupu kreslí stejným
  * stylem, jinak z jeho prvního pohledu – zlom je v obou půdorysech na stejném stupni (fronta K5b-4).
  */
-function upperCut(model: Model, s: Stair, view: View): number | undefined {
+export function upperCut(model: Model, s: Stair, view: View): number | undefined {
   const base = model.storeys[s.storeyId];
   if (!base) return undefined;
   const own = Object.values(model.views).filter((v) => v.storeyId === s.storeyId);

@@ -30,7 +30,8 @@ function zOnSegment(g: StairGeometry, i: number): { z: (t: number) => number; br
   if (!b) return { z: (t) => (t < from - 0.5 ? z0 : z1), breaks: [from] };
   return {
     z: (t) => Math.max(z0, Math.min(z1, z0 + h + ((t - from) * h) / b)),
-    breaks: [from - b, from + run.treads * b],
+    // Úrovně výstupu dosáhne o výšku dřív, když je poslední stupeň v úrovni podlahy (flush).
+    breaks: [from - b, from + (run.risers - 1) * b, from + run.treads * b],
   };
 }
 

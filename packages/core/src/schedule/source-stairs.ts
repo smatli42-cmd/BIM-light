@@ -93,7 +93,8 @@ export const STAIR_PARTS_SOURCE: ScheduleSourceDef = {
   rows: (m, def) =>
     filteredStairs(m, def).flatMap((s): ScheduleRow[] => {
       const g = stairGeometryOf(m, s);
-      const parts = m.stairTypes[s.typeId]?.assembly?.parts ?? [];
+      const type = m.stairTypes[s.typeId];
+      const parts = type?.assembly?.parts ?? [];
       if (typeof g === 'string' || !parts.length) return [];
       const solids = stairSolids(g);
       return parts.map((p) => {
@@ -102,7 +103,7 @@ export const STAIR_PARTS_SOURCE: ScheduleSourceDef = {
           ...common(m, s),
           part: p.name,
           kind: STAIR_PART_KIND_NAMES[p.kind],
-          material: (p.materialId && m.materials[p.materialId]?.name) || '',
+          material: m.materials[p.materialId ?? type?.materialId ?? '']?.name ?? '',
           pieces: own.length,
           volume: own.reduce((a, x) => a + convexVolume(x.faces), 0) / 1e9,
         };

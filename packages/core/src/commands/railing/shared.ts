@@ -24,8 +24,8 @@ export const SEGMENT: JsonSchema = {
       {
         kind: S.enumOf(['slab-edge'], 'hrana desky'),
         slabId: S.id,
-        from: S.number('první vrchol obrysu (index)', { minimum: 0 }),
-        to: S.number('poslední vrchol obrysu (index); = from → dokola', { minimum: 0 }),
+        from: { type: 'integer', minimum: 0, description: 'první vrchol obrysu (index)' },
+        to: { type: 'integer', minimum: 0, description: 'poslední vrchol obrysu (index); = from → dokola' },
       },
       ['kind', 'slabId', 'from', 'to'],
     ),

@@ -38,6 +38,16 @@ export const STAIR_STEP_FIELDS = {
   round: S.number('poloměr zaoblení předních rohů (mm)', { minimum: 0 }),
 };
 
+/** Chyba, když schodiště výšku `n` nemá (přední hranu má každá výška, i ta bez stupnice). */
+function knownStep(m: Model, s: Stair, n: number): void {
+  const g = stairGeometry(m, s);
+  if (typeof g !== 'string' && !g.skeleton.steps.some((q) => q.number === n))
+    unknownStep(n, g.skeleton.risers);
+}
+
+const unknownStep = (n: number, risers: number): never =>
+  fail('invalid-params', `Stupeň ${n} neexistuje – schodiště má ${risers} výšek (stair.get)`);
+
 /** Stupeň v kostře schodiště `s` (bez vlastního obrysu = `plain`), nebo chyba. */
 function stepOf(m: Model, s: Stair, n: number, plain: boolean): SkeletonStep {
   const key = String(n);
@@ -46,8 +56,7 @@ function stepOf(m: Model, s: Stair, n: number, plain: boolean): SkeletonStep {
   const g = stairGeometry(m, x);
   if (typeof g === 'string') fail('invalid', g);
   const st = g.skeleton.steps.find((q) => q.number === n);
-  if (!st)
-    fail('invalid-params', `Stupeň ${n} neexistuje – schodiště má ${g.skeleton.risers} výšek (stair.get)`);
+  if (!st) return unknownStep(n, g.skeleton.risers);
   if (!st.outline)
     fail('invalid', `Stupeň ${n} nemá stupnici (nášlap je podesta nebo podlaha) – obrys nejde zadat`);
   return st;
@@ -144,6 +153,7 @@ export const stairSetStep = defineCommand<StepParams>({
   ),
   run(model, p) {
     const old = stairOf(model, p.stairId);
+    if (p.riserLine) knownStep(model, old, p.step);
     const key = String(p.step);
     const prev: StairStepOverride = old.steps[key] ?? EMPTY;
     const line = p.riserLine === undefined ? prev.riserLine : p.riserLine;

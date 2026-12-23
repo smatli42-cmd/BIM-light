@@ -4,7 +4,7 @@
 // okrajích, pod stupni v poměrné poloze mezi okraji); vřeteno ve středu oblouku (member.ts). Tvar zakončení
 // a přesah stupnice se na obecném rameni nepoužijí – dole jen nosná úroveň (Rozhodl Code 134).
 import { add, leftNormal, mul, norm, sub, type Vec2 } from '../../geometry/index.ts';
-import { offsetPolyline } from '../../railing/offset.ts';
+import { offsetRim } from '../../railing/offset.ts';
 import { arcPolyline } from '../arc-zone.ts';
 import type { StairGeometry } from '../geometry.ts';
 import type { StairRun } from '../layout.ts';
@@ -34,8 +34,8 @@ function stringerLines(run: StairRun, s: StairStringerPart): Vec2[][] {
   if (s.position === 'side') {
     const at = s.offset + s.width / 2;
     return [
-      ...(s.sides !== 'right' ? [offsetPolyline(run.left, -at)] : []),
-      ...(s.sides !== 'left' ? [offsetPolyline(run.right, at)] : []),
+      ...(s.sides !== 'right' ? [offsetRim(run.left, 'left', at).flat()] : []),
+      ...(s.sides !== 'left' ? [offsetRim(run.right, 'right', at).flat()] : []),
     ];
   }
   return stringerLats(s, run.width).map((lat) => {

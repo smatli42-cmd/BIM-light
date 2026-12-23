@@ -28,6 +28,17 @@ function followEdge(before: Model, after: Model, s: RailingSegment, was?: Railin
   return span.from === s.from && span.to === s.to ? s : { ...s, ...span };
 }
 
+/** Podlaží zábradlí: přesune-li se hostitel (schodiště, deska) na jiné, zábradlí na jeho podlaží jde s ním. */
+function followStorey(before: Model, after: Model, r: Railing): Railing {
+  for (const s of r.segments) {
+    const at = (m: Model) =>
+      s.kind === 'stair' ? m.stairs?.[s.stairId] : s.kind === 'slab-edge' ? m.elements[s.slabId] : undefined;
+    const [was, now] = [at(before)?.storeyId, at(after)?.storeyId];
+    if (was && now && was !== now && r.storeyId === was) return { ...r, storeyId: now };
+  }
+  return r;
+}
+
 /** `notes` = upozornění příkazu: úsek nebo celé zábradlí, které zaniklo s hranou desky. */
 export function followRailings(before: Model, after: Model, notes?: string[]): Model {
   const list = Object.values(after.railings ?? {});
@@ -36,7 +47,9 @@ export function followRailings(before: Model, after: Model, notes?: string[]): M
   let changed = false;
   const lost = { railings: 0, segments: 0 };
   const railings: Record<string, Railing> = {};
-  for (const r of list) {
+  for (const r0 of list) {
+    const r = followStorey(before, after, r0);
+    changed ||= r !== r0;
     const was = before.railings?.[r.id]?.segments;
     let edgeGone = false;
     const segments = r.segments.flatMap((s, i) => {

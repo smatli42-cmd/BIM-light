@@ -2,6 +2,7 @@
 // pravidla, podlaží nebo desky, otvory ve stropě se přepočítají. Otvor, který příkaz změnil sám (ruční úprava
 // obrysu), se zamkne – generátor ho dál nepřepíše a jen kontrola hlásí podchodnou výšku. Smazané schodiště
 // smaže své odemčené otvory, zamčené zůstanou jako běžné otvory.
+import type { Vec2 } from '../geometry/index.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putSlabOpenings, removeSlabOpenings } from '../model/update.ts';
@@ -78,7 +79,29 @@ export function dropOrphanStairHoles(m: Model): Model {
   );
 }
 
-/** Otvory, které příkaz změnil sám (schodiště se nezměnilo) → zámek. */
+/** Posun obrysu o vektor, nebo null (obrys se změnil jinak). */
+function shiftOf(a: readonly Vec2[], b: readonly Vec2[]): Vec2 | null {
+  const [p, q] = [a[0], b[0]];
+  if (!p || !q) return null;
+  const d = { x: q.x - p.x, y: q.y - p.y };
+  const moved = a.map((v) => ({ x: v.x + d.x, y: v.y + d.y }));
+  return same(moved, b) ? d : null;
+}
+
+/** Změnil otvor jen jeho hostitel (deska zanikla nebo se posunula i s otvorem)? To není ruční úprava obrysu. */
+function movedByHost(before: Model, after: Model, was: SlabOpening, now: SlabOpening): boolean {
+  if (same(was.outline, now.outline)) return was.hostIds.join() !== now.hostIds.join();
+  const d = shiftOf(was.outline, now.outline);
+  if (!d) return false;
+  return was.hostIds.some((id) => {
+    const [a, b] = [before.elements[id], after.elements[id]];
+    if (a?.category !== 'slab' || b?.category !== 'slab') return false;
+    const h = shiftOf(a.outline, b.outline);
+    return !!h && Math.abs(h.x - d.x) < 0.05 && Math.abs(h.y - d.y) < 0.05;
+  });
+}
+
+/** Otvory, které příkaz změnil sám (schodiště ani deska se nezměnily) → zámek. */
 function lockEdited(before: Model, after: Model): Model {
   const edited = Object.values(after.slabOpenings).filter((o) => {
     const prev = before.slabOpenings[o.id];
@@ -88,6 +111,7 @@ function lockEdited(before: Model, after: Model): Model {
       !gen.locked &&
       prev &&
       prev !== o &&
+      !movedByHost(before, after, prev, o) &&
       after.stairs[gen.generatorId] &&
       before.stairs[gen.generatorId] === after.stairs[gen.generatorId]
     );

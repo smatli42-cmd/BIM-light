@@ -11,6 +11,7 @@ import type { RailPiece } from './path.ts';
 import type { RailingRules } from './types.ts';
 
 const AWAY = 300;
+const STEP = 100;
 
 function inside(p: Vec2, poly: readonly Vec2[]): boolean {
   let r = false;
@@ -22,19 +23,45 @@ function inside(p: Vec2, poly: readonly Vec2[]): boolean {
   return r;
 }
 
-/** Nejvyšší horní líc desky pod bodem p níž než z (bez otvorů v desce); null = žádná. */
-function floorBelow(m: Model, p: Vec2, z: number): number | null {
-  let best: number | null = null;
-  const holes = Object.values(m.slabOpenings ?? {});
-  for (const e of Object.values(m.elements)) {
-    if (e.category !== 'slab' || e.variant.kind !== 'main') continue;
+interface Floor {
+  readonly outline: readonly Vec2[];
+  /** Otvory desky (vlastní i vyříznuté). */
+  readonly holes: readonly (readonly Vec2[])[];
+  readonly top: number;
+}
+
+function floorsOf(m: Model): Floor[] {
+  const cuts = Object.values(m.slabOpenings ?? {});
+  return Object.values(m.elements).flatMap((e): Floor[] => {
+    if (e.category !== 'slab' || e.variant.kind !== 'main') return [];
     const s = e as Slab;
-    if (!inside(p, s.outline) || (s.holes ?? []).some((h) => inside(p, h))) continue;
-    if (holes.some((o) => o.hostIds.includes(s.id) && inside(p, o.outline))) continue;
-    const top = slabLevels(m, s).top;
-    if (top < z - 1 && (best === null || top > best)) best = top;
+    const holes = [...(s.holes ?? []), ...cuts.flatMap((o) => (o.hostIds.includes(s.id) ? [o.outline] : []))];
+    return [{ outline: s.outline, holes, top: slabLevels(m, s).top }];
+  });
+}
+
+/** Nejvyšší horní líc desky pod bodem p, nejvýš v úrovni z (bez otvorů v desce); null = žádná. */
+function floorBelow(floors: readonly Floor[], p: Vec2, z: number): number | null {
+  let best: number | null = null;
+  for (const f of floors) {
+    if (f.top > z + 1 || (best !== null && f.top <= best)) continue;
+    if (inside(p, f.outline) && !f.holes.some((h) => inside(p, h))) best = f.top;
   }
   return best;
+}
+
+/**
+ * Body úseku a–b, ve kterých se hloubka měří (konce a místa po nejvýš 100 mm mezi nimi). Koncový bod se
+ * v půdorysu bere 1 mm před koncem: výstup schodiště končí přesně na hraně otvoru, hloubka těsně před ní je celá.
+ */
+function samples(a: Vec3, b: Vec3): Vec3[] {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const n = Math.max(1, Math.ceil(len / STEP));
+  const inset = Math.min(1 / len, 0.5);
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const k = Math.min(1 - inset, Math.max(inset, i / n));
+    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + ((b.z - a.z) * i) / n };
+  });
 }
 
 const ground = (m: Model, z: number): number =>
@@ -43,20 +70,19 @@ const ground = (m: Model, z: number): number =>
 /** Největší volná hloubka pod trasou (mm). */
 export function freeDepth(m: Model, pieces: readonly RailPiece[]): number {
   let depth = 0;
+  const floors = floorsOf(m);
   for (const pc of pieces) {
     const sides = pc.freeSide === 'both' ? [1, -1] : pc.freeSide === 'left' ? [1] : [-1];
     const pts = pc.points;
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[Math.max(0, i - 1)] as Vec3;
-      const b = pts[Math.min(pts.length - 1, i + 1)] as Vec3;
-      const d = norm(sub(b, a));
-      if (!Number.isFinite(d.x)) continue;
-      const q = pts[i] as Vec3;
-      for (const k of sides) {
-        const p = add(q, mul(leftNormal(d), k * AWAY));
-        const below = floorBelow(m, p, q.z) ?? ground(m, q.z);
-        depth = Math.max(depth, q.z - below);
-      }
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1] as Vec3, pts[i] as Vec3];
+      if (Math.hypot(b.x - a.x, b.y - a.y) < 1e-6) continue;
+      const n = leftNormal(norm(sub(b, a)));
+      for (const q of samples(a, b))
+        for (const k of sides) {
+          const below = floorBelow(floors, add(q, mul(n, k * AWAY)), q.z) ?? ground(m, q.z);
+          depth = Math.max(depth, q.z - below);
+        }
     }
   }
   return depth;

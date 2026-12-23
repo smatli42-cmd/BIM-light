@@ -74,7 +74,7 @@ export function stationsOn(run: StairRun, line: readonly Vec2[]): number[] {
     const hits = lineHits(line, a, norm(sub(c, a)), 20).map((h) => ({ s: h.s, d: dist(h.p, m) }));
     const best = Math.min(...hits.map((h) => h.d));
     const ties = hits.filter((h) => h.d < best + 1).sort((x, y) => x.s - y.s);
-    last = (ties.find((h) => h.s >= last - 0.5) ?? ties[0])?.s ?? 0;
+    last = (ties.find((h) => h.s >= last - 0.5) ?? ties[0])?.s ?? Math.max(0, last);
     return last;
   });
 }

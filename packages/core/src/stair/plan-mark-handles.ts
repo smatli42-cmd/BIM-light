@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { View } from '../view/types.ts';
 import { planBreak } from './draw.ts';
-import { stairCutIn, stairFacts } from './draw-view.ts';
+import { stairCutIn, stairFacts, upperCut } from './draw-view.ts';
 import { stairGeometryOf } from './geometry.ts';
 import { labelPlace, treadAt } from './plan-mark.ts';
 import { breakMarkOf, stairSymbolOf } from './symbol.ts';
@@ -35,8 +35,7 @@ export function stairMarkHandles(model: Model, s: Stair, view: View): StairMarkH
   const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
   if (cutZ === undefined) return null;
   const symbol = stairSymbolOf(resolveGraphics(model.display, view, stairFacts(model, s)));
-  const base = model.storeys[s.storeyId];
-  const upperCutZ = cutZ === null && base ? base.elevation + view.cutPlane : undefined;
+  const upperCutZ = cutZ === null ? upperCut(model, s, view) : undefined;
   const ctx = {
     cutZ,
     ...(s.planMark && { mark: s.planMark }),

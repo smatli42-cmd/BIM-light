@@ -17,7 +17,7 @@ const mm = (v: number) => `${Math.round(v)} mm`;
 export function infillGap(g: RailingGeometry): number {
   const f = g.type.infill;
   if (f.kind === 'glass' || f.kind === 'panel') return 0;
-  if (f.kind === 'none') return g.height - g.type.topRail.depth - f.bottomGap;
+  if (f.kind === 'none') return g.height - g.type.topRail.depth;
   if (f.kind === 'cables') {
     const top = g.height - g.type.topRail.depth - f.bottomGap;
     const n = Math.max(1, Math.ceil(top / Math.max(10, f.spacing) - 1e-6));

@@ -5,7 +5,7 @@
 import { add, leftNormal, mul, nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { wallThicknesses } from '../wall/taper.ts';
+import { wallLine, wallThicknesses } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { Stair } from './types.ts';
@@ -26,9 +26,15 @@ function sidePoints(g: StairGeometry, width: number): Record<'left' | 'right', V
 
 /** Vzdálenost okraje ramene od líce stěny (mm); Infinity = stěna jinde. */
 function gapTo(model: Model, w: Wall, pts: readonly Vec2[]): number {
-  const t = wallThicknesses(model, w);
-  const half = Math.max(t.start, t.end) / 2;
-  return Math.max(...pts.map((p) => nearestOnPath(w.path, p).distance - half));
+  const faces = (['ref', 'opp'] as const).map((k) => wallLine(model, w, (s) => s.faces[k]));
+  const t = Math.max(...Object.values(wallThicknesses(model, w)));
+  return Math.max(
+    ...pts.map((p) => {
+      const [a, b] = faces.map((f) => nearestOnPath(f, p).distance) as [number, number];
+      // Bod mezi líci (okraj ramene zapuštěný do stěny) má mezeru zápornou.
+      return Math.max(a, b) <= t + 0.5 ? -Math.min(a, b) : Math.min(a, b);
+    }),
+  );
 }
 
 /** Stěna u strany schodiště a strana (vetknutí); null = žádná v dosahu. */
