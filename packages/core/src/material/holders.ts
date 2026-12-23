@@ -129,12 +129,12 @@ function cabinetMaterials<T extends CabinetBody>(c: T, f: MaterialSwap): T {
 
 const PARTS = Object.keys(HOLDERS) as Part[];
 
-function mapPart<K extends Part>(model: Model, part: K, f: MaterialSwap): Model[K] {
+function mapPart<K extends Part>(model: Model, part: K, f: MaterialSwap, only?: ReadonlySet<Id>): Model[K] {
   const rec = model[part] as Readonly<Record<Id, Rec<K>>>;
   let changed = false;
   const out = Object.fromEntries(
     Object.entries(rec).map(([id, x]) => {
-      const next = HOLDERS[part](x, f);
+      const next = !only || only.has(id) ? HOLDERS[part](x, f) : x;
       if (next !== x) changed = true;
       return [id, next];
     }),
@@ -142,9 +142,9 @@ function mapPart<K extends Part>(model: Model, part: K, f: MaterialSwap): Model[
   return (changed ? out : rec) as Model[K];
 }
 
-/** Model s odkazy na materiál přepsanými ve všech skladbách a typech. */
-export function mapMaterials(model: Model, f: MaterialSwap): Model {
-  const next = Object.fromEntries(PARTS.map((part) => [part, mapPart(model, part, f)]));
+/** Model s odkazy na materiál přepsanými ve všech skladbách a typech, nebo jen v záznamech `only`. */
+export function mapMaterials(model: Model, f: MaterialSwap, only?: ReadonlySet<Id>): Model {
+  const next = Object.fromEntries(PARTS.map((part) => [part, mapPart(model, part, f, only)]));
   return PARTS.every((part) => next[part] === model[part]) ? model : { ...model, ...next };
 }
 

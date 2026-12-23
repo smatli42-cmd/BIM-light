@@ -79,4 +79,21 @@ describe('maketa-editor-typu-ostatni / 1: kopie a úklid typů úprav, povrchů 
     expect([!!f.model.materials[keep], !!f.model.materials[free as string]]).toEqual([true, false]);
     expect(error(f, 'material.purgeUnused', {})).toMatch(/Žádný nepoužitý/);
   });
+
+  it('maketa-editor-typu-ostatni / 2.10: kopie materiálu přejde jen vybraným typům, i desce přes skladbu', () => {
+    const f = fixture();
+    const wall = Object.values(f.model.wallTypes).find((t) => t.name === 'Zdivo 300');
+    const materialId = wall?.bands[0]?.layers[0]?.materialId as string;
+    const others = Object.values(f.model.wallTypes).filter((t) => t.id !== wall?.id);
+    const before = others.map((t) => t.bands);
+    const [copy] = f.run('material.duplicate', { materialId, name: 'Zdivo nové', typeIds: [wall?.id] });
+    expect(f.model.wallTypes[wall?.id as string]?.bands[0]?.layers[0]?.materialId).toBe(copy);
+    expect(others.map((t) => f.model.wallTypes[t.id]?.bands)).toEqual(before);
+    expect(f.model.materials[copy as string]?.name).toBe('Zdivo nové');
+    const slab = Object.values(f.model.slabTypes)[0];
+    const layer = () => f.model.compositions[slab?.compositionId as string]?.layers[0]?.materialId;
+    const [own] = f.run('material.duplicate', { materialId: layer(), typeIds: [slab?.id] });
+    expect(layer()).toBe(own);
+    expect(error(f, 'material.duplicate', { materialId, typeIds: [wall?.id] })).toMatch(/nepoužívají/);
+  });
 });

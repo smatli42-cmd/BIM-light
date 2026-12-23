@@ -1,5 +1,7 @@
 // Příkazy materiálu (katalog šraf a materiálů): vytvoř, duplikuj, uprav, smaž (s náhradou).
 // Každý je jeden krok Undo (základ 6). Šrafu materiál jen odkazuje (základ 34).
+import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
 import { NO_PHYSICS, type Material, type MaterialCategory } from '../../material/types.ts';
 import { mapMaterials, materialHolders } from '../../material/holders.ts';
 import { materialUsage } from '../../material/usage.ts';
@@ -39,16 +41,34 @@ export const materialCreate = defineCommand<
   },
 });
 
-export const materialDuplicate = defineCommand<{ materialId: string }>({
+/** Záznamy, které materiál typu drží: typ sám, u desky a střechy jeho skladba, u stěny i skladby pásů. */
+const recordsOf = (m: Model, id: Id): Id[] => [
+  id,
+  ...(m.wallTypes[id]?.bands.flatMap((b) => (b.compositionId ? [b.compositionId] : [])) ?? []),
+  ...[m.slabTypes[id], m.roofTypes[id]].flatMap((t) => (t ? [t.compositionId] : [])),
+];
+
+export const materialDuplicate = defineCommand<{ materialId: Id; name?: string; typeIds?: Id[] }>({
   name: 'material.duplicate',
   label: 'Duplikovat materiál',
-  description: 'Vytvoří kopii materiálu s názvem „… (kopie)“; šrafa zůstane sdílená, ne zkopírovaná.',
+  description:
+    'Vytvoří kopii materiálu (název name, jinak „… (kopie)“); šrafa zůstane sdílená, ne zkopírovaná. ' +
+    'typeIds = typy a skladby, které přejdou na kopii (stěna, deska, střecha, trám, úprava povrchu…); ' +
+    'ostatní zůstanou na původním materiálu. Vrací id kopie.',
   group: 'Materiál',
-  params: S.object({ materialId: S.id }, ['materialId']),
+  params: S.object(
+    { materialId: S.id, name: { type: 'string' }, typeIds: { type: 'array', items: S.id, minItems: 1 } },
+    ['materialId'],
+  ),
   run(model, p, ctx) {
     const { source: _s, ...src } = materialOf(model, p.materialId);
-    const m: Material = { ...src, id: ctx.newId(), name: freeName(model, src.name) };
-    return { model: putMaterial(model, m), created: [m.id] };
+    const m: Material = { ...src, id: ctx.newId(), name: p.name?.trim() || freeName(model, src.name) };
+    const next = putMaterial(model, m);
+    if (!p.typeIds) return { model: next, created: [m.id] };
+    const only = new Set(p.typeIds.flatMap((id) => recordsOf(model, id)));
+    const moved = mapMaterials(next, (id) => (id === p.materialId ? m.id : id), only);
+    if (moved === next) fail('invalid', `Zadané typy materiál „${src.name}“ nepoužívají`);
+    return { model: moved, created: [m.id] };
   },
 });
 

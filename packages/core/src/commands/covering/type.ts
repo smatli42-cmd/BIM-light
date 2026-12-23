@@ -105,7 +105,7 @@ function build(m: Model, base: CoveringType, p: Editable): Model {
 }
 
 /** Výchozí povrch nového typu, který formát potřebuje (Rozhodl Code 24): obklad, dlažba, sokl z knihovny. */
-const DEFAULT_LOOK: Partial<Record<CoveringKind, string>> = {
+export const COVERING_DEFAULT_LOOKS: Partial<Record<CoveringKind, string>> = {
   tiling: 'povrch.obklad-300x600-bily',
   'floor-tiles': 'povrch.dlazba-600-seda',
   skirting: 'povrch.sokl-600x80-sedy',
@@ -122,7 +122,7 @@ export const coveringTypeCreate = defineCommand<Editable & { name: string; kind:
   params: S.object(COVERING_TYPE_FIELDS, ['name', 'kind']),
   run(model, p, ctx) {
     const base: CoveringType = { id: ctx.newId(), name: p.name, kind: p.kind, materialId: null };
-    const look = p.appearanceId === undefined ? DEFAULT_LOOK[p.kind] : p.appearanceId;
+    const look = p.appearanceId === undefined ? COVERING_DEFAULT_LOOKS[p.kind] : p.appearanceId;
     return { model: build(model, base, { ...p, appearanceId: look ?? null }), created: [base.id] };
   },
 });
