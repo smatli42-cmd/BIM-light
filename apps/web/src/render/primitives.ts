@@ -13,6 +13,7 @@ import {
 import type { Viewport } from '../canvas/viewport.ts';
 import { capRatio, drawingFont, fitCapHeight } from './drawing-font.ts';
 import { drawHatch } from './hatch.ts';
+import { pictureOf } from './image-cache.ts';
 import { screenDash } from './line-dash.ts';
 import { canvasDpr, screenLineWidth } from './line-width.ts';
 import { forPaper, PAPER_BG, type Paper } from './paper.ts';
@@ -106,6 +107,18 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.restore();
 }
 
+/** Obrázek na obálku rohů; dokud se nenačte, nekreslí se nic a po načtení se plátno překreslí. */
+function image(r: RenderContext, p: Extract<Primitive, { kind: 'image' }>) {
+  const img = pictureOf(p.src);
+  if (!img || p.transparency >= 100) return;
+  const pts = p.polygon.map((q) => r.v.toScreen(q));
+  const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  r.ctx.globalAlpha = 1 - p.transparency / 100;
+  r.ctx.drawImage(img, x, y, Math.max(...xs) - x, Math.max(...ys) - y);
+  r.ctx.globalAlpha = 1;
+}
+
 /**
  * Vykreslí jedno primitivum; `color` přebarví (výběr, zvýraznění), `extra` ztlustí čáry a text o px obrazovky
  * (grafika výběru, ne kresby – render/highlight.ts).
@@ -114,6 +127,7 @@ export function drawPrimitive(r: RenderContext, p: Primitive, color?: string, ex
   const { ctx } = r;
   if (p.kind === 'line') return line(r, p, color, extra);
   if (p.kind === 'text') return text(r, p, color, extra);
+  if (p.kind === 'image') return image(r, p);
   if (p.kind === 'fill') {
     pathOf(r, p.polygon, true);
     ctx.globalAlpha = 1 - p.transparency / 100;

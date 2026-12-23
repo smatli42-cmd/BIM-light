@@ -4,7 +4,7 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import type { BlockInput } from './block-input.ts';
 import { paintBlock } from './block-paint.ts';
-import { onImageLoaded } from './paper-images.ts';
+import { onImageLoaded } from '../../render/image-cache.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 

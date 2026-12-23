@@ -13,7 +13,7 @@ export interface TraceLook {
 function grey(p: Primitive, look: TraceLook): Primitive | null {
   if (p.kind === 'line') return { ...p, stroke: { ...p.stroke, color: look.line } };
   if (p.kind === 'text') return { ...p, color: look.line };
-  if (!look.fill) return null;
+  if (!look.fill || p.kind === 'image') return null;
   if (p.kind === 'fill') return { ...p, color: look.fill, transparency: 0 };
   return { kind: 'fill', polygon: p.polygon, color: look.fill, transparency: 0, source: p.source };
 }

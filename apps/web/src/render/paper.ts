@@ -51,6 +51,7 @@ export function forPaper(p: Primitive, paper: Paper): Primitive {
   if (p.kind === 'line') return { ...p, stroke: { ...p.stroke, color: inkColor(p.stroke.color, paper) } };
   if (p.kind === 'text') return { ...p, color: inkColor(p.color, paper) };
   if (p.kind === 'fill') return { ...p, color: fillColor(p.color, paper) };
+  if (p.kind === 'image') return p;
   return {
     ...p,
     lineColor: inkColor(p.lineColor, paper),

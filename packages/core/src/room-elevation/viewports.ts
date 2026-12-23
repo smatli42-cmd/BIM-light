@@ -97,7 +97,7 @@ export function movePrimitives(prims: readonly Primitive[], o: Vec2): Primitive[
   return prims.map((p): Primitive => {
     if (p.kind === 'text') return { ...p, at: m(p.at) };
     if (p.kind === 'line') return { ...p, points: p.points.map(m) };
-    if (p.kind === 'fill') return { ...p, polygon: p.polygon.map(m) };
+    if (p.kind === 'fill' || p.kind === 'image') return { ...p, polygon: p.polygon.map(m) };
     const curves = p.curves?.map((c) => c.map(m));
     return { ...p, polygon: p.polygon.map(m), origin: m(p.origin), ...(curves && { curves }) };
   });

@@ -8,7 +8,7 @@ import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { SheetDrafts } from './sheet-drafts.ts';
 import { SheetInput } from './sheet-input.ts';
-import { onImageLoaded } from './paper-images.ts';
+import { onImageLoaded } from '../../render/image-cache.ts';
 import { titleRect } from './sheet-title.ts';
 import { offerPick, selectedDrawing } from './sheet-ui.ts';
 

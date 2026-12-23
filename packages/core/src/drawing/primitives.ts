@@ -52,6 +52,15 @@ export type Primitive =
       readonly source: PrimitiveSource;
     }
   | {
+      /** Obrázek položený do kresby (letecký snímek v situaci); kreslí se po obálce rohů, strany v osách. */
+      readonly kind: 'image';
+      readonly polygon: readonly Vec2[];
+      /** `data:` adresa JPEG nebo PNG. */
+      readonly src: string;
+      readonly transparency: number;
+      readonly source: PrimitiveSource;
+    }
+  | {
       readonly kind: 'text';
       readonly at: Vec2;
       readonly text: string;
@@ -81,6 +90,9 @@ export interface SkippedItem {
   /** Důvod – text chyby, která kresbu prvku zastavila. */
   readonly reason: string;
 }
+
+/** Role výplně, která zakryje vše nakreslené před ní i s čarami (podklad čísla, stavba v situaci). */
+export const COVER_ROLE = 'podklad';
 
 /** Kresba pohledu: primitiva + měřítko, se kterým byla spočítána. */
 export interface Drawing {
