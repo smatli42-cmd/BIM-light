@@ -93,6 +93,15 @@ const polygons = (g: unknown): unknown[] => {
   return g['type'] === 'MultiPolygon' ? (g['coordinates'] as unknown[]) : [];
 };
 
+/**
+ * Číslo parcely, jak ho píše katastr. Služba dává jen číslo; kde má území dvě řady, pozná se stavební parcela
+ * podle `druhcislovanikod` = 1 a píše se „st. 882“ (navrh-situace 3.3).
+ */
+const parcelNumber = (p: Rec | null) => {
+  const n = p && typeof p['cisloparcely'] === 'string' ? p['cisloparcely'].trim().slice(0, 30) : '';
+  return n && p?.['druhcislovanikod'] === 1 && !/^st\b/i.test(n) ? `st. ${n}` : n;
+};
+
 /** Parcely ve výřezu (bez id). Poškozená parcela se vynechá, celá špatná odpověď je chyba. */
 export function readParcels(bytes: Uint8Array): Omit<Parcel, 'id'>[] {
   const v = json(bytes);
@@ -103,7 +112,7 @@ export function readParcels(bytes: Uint8Array): Omit<Parcel, 'id'>[] {
   let points = 0;
   return (list as unknown[]).flatMap((f) => {
     const p = isRec(f) && isRec(f['properties']) ? f['properties'] : null;
-    const number = p && typeof p['cisloparcely'] === 'string' ? p['cisloparcely'].trim().slice(0, 30) : '';
+    const number = parcelNumber(p);
     const cadastre = num(p?.['katastralniuzemi']);
     if (!isRec(f) || !number || cadastre === null) return [];
     return polygons(f['geometry']).flatMap((poly) => {
