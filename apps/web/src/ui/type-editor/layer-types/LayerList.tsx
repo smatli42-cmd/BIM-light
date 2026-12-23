@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { Btn } from '../../field-picture/parts.tsx';
 import { Icon } from '../../icons/Icon.tsx';
 import { comma, layerViews, totalOf, type LayerView } from '../../layer-picture/index.ts';
+import { OrderButtons, OrderRow, RowsHead, type RowDrag } from '../shell/rows.tsx';
 import { MaterialSelect, NumBox } from './controls.tsx';
 import { runLayer, updateLayer, type LayerCtx } from './ctx.ts';
 import { thicknessId } from './fields.ts';
@@ -39,20 +40,6 @@ function move(c: LayerCtx, from: number, to: number) {
 
 function Tools({ c, i }: { c: LayerCtx; i: number }) {
   const n = c.layers.length;
-  const [up, down] = MOVES[c.kind];
-  const step = (d: 1 | -1, title: string, icon: 'chevron-up' | 'chevron-down', testid: string) => (
-    <button
-      type="button"
-      class="fp-lt-step"
-      title={title}
-      aria-label={title}
-      data-testid={testid}
-      disabled={i + d < 0 || i + d >= n}
-      onClick={() => move(c, i, i + d)}
-    >
-      <Icon name={icon} size={16} />
-    </button>
-  );
   const split = () => {
     if (c.s.run('composition.splitLayer', { compositionId: c.c.id, layerIndex: i }).ok) c.select(i + 1);
   };
@@ -64,8 +51,13 @@ function Tools({ c, i }: { c: LayerCtx; i: number }) {
   };
   return (
     <div class="lt-tools">
-      {step(1, up, 'chevron-up', 'layer-up')}
-      {step(-1, down, 'chevron-down', 'layer-down')}
+      <OrderButtons
+        testid="layer"
+        titles={MOVES[c.kind]}
+        no={n - i}
+        count={n}
+        onMove={(by) => move(c, i, i - by)}
+      />
       <Btn testid="layer-split" title="Dvě vrstvy stejného materiálu s poloviční tloušťkou" onClick={split}>
         <Icon name="split" size={14} />
         Rozdělit
@@ -87,57 +79,22 @@ function Tools({ c, i }: { c: LayerCtx; i: number }) {
   );
 }
 
-interface Drag {
-  readonly from: number;
-  /** Mezera ve výpisu, kam vrstva spadne (0 = nad první). */
-  readonly slot: number | null;
-}
-
 function LayerLine(p: {
   c: LayerCtx;
   l: LayerView;
-  drag: Drag | null;
-  onDrag: (d: Drag | null) => void;
+  drag: RowDrag | null;
+  onDrag: (d: RowDrag | null) => void;
   onDrop: () => void;
 }) {
-  const { c, l, drag } = p;
+  const { c, l } = p;
   const on = c.selected === l.index;
   const tag = tagOf(l);
-  const slotAt = (e: DragEvent) => {
-    const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    return l.no - 1 + (e.clientY > b.top + b.height / 2 ? 1 : 0);
-  };
-  const mark = drag?.slot === l.no - 1 ? ' drop-above' : drag?.slot === l.no ? ' drop-below' : '';
   return (
-    <div
-      class={`fp-row lt-row${on ? ' on' : ''}${mark}`}
-      data-k={l.k}
-      data-v="sc"
-      data-testid={`layer-row-${l.no}`}
-      onDragOver={(e) => {
-        if (!drag) return;
-        e.preventDefault();
-        const slot = slotAt(e);
-        if (slot !== drag.slot) p.onDrag({ ...drag, slot });
-      }}
-      onDrop={(e) => (e.preventDefault(), p.onDrop())}
+    <OrderRow
+      {...{ no: l.no, index: l.index, on, name: l.name, k: l.k, v: 'sc', testid: 'layer' }}
+      {...{ drag: p.drag, onDrag: p.onDrag, onDrop: p.onDrop }}
+      onSelect={() => c.select(on ? null : l.index)}
     >
-      <button
-        type="button"
-        class="fp-lt-no"
-        draggable
-        aria-pressed={on}
-        title="Klik = podrobnosti, táhnout = změnit pořadí"
-        data-testid={`layer-no-${l.no}`}
-        onClick={() => c.select(on ? null : l.index)}
-        onDragStart={(e) => {
-          e.dataTransfer?.setData('text/plain', l.name);
-          p.onDrag({ from: l.index, slot: null });
-        }}
-        onDragEnd={() => p.onDrag(null)}
-      >
-        {l.no}
-      </button>
       <MaterialSelect
         s={c.s}
         testid={`layer-material-${l.no}`}
@@ -147,7 +104,7 @@ function LayerLine(p: {
         onPick={(materialId) => (updateLayer(c, l.index, { materialId }), c.select(l.index))}
       />
       <NumBox c={c} id={thicknessId(l.index)} />
-    </div>
+    </OrderRow>
   );
 }
 
@@ -183,7 +140,7 @@ export function LayerList(p: {
   extra?: ComponentChildren;
 }) {
   const { c } = p;
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const [drag, setDrag] = useState<RowDrag | null>(null);
   const drop = () => {
     const to = drag && drag.slot !== null ? dropTarget(drag.from, drag.slot, c.layers.length) : null;
     if (drag && to !== null) move(c, drag.from, to);
@@ -192,11 +149,7 @@ export function LayerList(p: {
   return (
     <>
       <div class="lt-list" data-testid="layer-list">
-        <div class="lt-head">
-          <span />
-          <span>{HEADS[c.kind]}</span>
-          <span>tloušťka</span>
-        </div>
+        <RowsHead title={HEADS[c.kind]} />
         {layerViews(c.m, c.layers, c.kind === 'slabType').map((l) => (
           <div key={l.no} class="lt-item">
             <LayerLine c={c} l={l} drag={drag} onDrag={setDrag} onDrop={drop} />

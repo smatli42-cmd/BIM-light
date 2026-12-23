@@ -2,7 +2,7 @@
 // (railingSolids – stejná jako ve 3D pohledu a IFC).
 import { railingSolids, SIDE_GAP, type RailingType } from '@bim-light/core';
 import { renderSolids } from '../field-picture/render-solids.ts';
-import { box, cross, norm, sub, type P3, type Solid } from '../field-picture/solids.ts';
+import { box, solidOf, type Solid } from '../field-picture/solids.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
 import { twoFields } from './elevation.ts';
 
@@ -12,16 +12,11 @@ function solids(t: RailingType): Solid[] {
   const y = t.posts.mount === 'side' ? -(t.posts.depth / 2 + SIDE_GAP) : 60;
   return railingSolids(twoFields(t, y)).map((x) => {
     const kind = x.key.split(':')[0] ?? '';
-    const faces = x.faces.map((f) => {
-      const pts = f.map((p): P3 => [p.x, p.y, p.z]);
-      const [a, b, c] = pts as [P3, P3, P3];
-      return { pts, n: norm(cross(sub(b, a), sub(c, a))) };
-    });
-    return {
-      ...{ faces, k: KEY[kind] ?? 'fill', g: kind === 'glass' ? ('g' as const) : ('a' as const) },
+    return solidOf(x.faces, kind === 'glass' ? 'g' : 'a', {
+      k: KEY[kind] ?? 'fill',
       // Sloupky stojí před výplní, madlo přes oboje.
       bias: kind === 'rail' ? 400 : kind === 'post' ? 0 : -150,
-    };
+    });
   });
 }
 

@@ -121,6 +121,14 @@
   color: var(--accent);
   font-weight: 600;
 }
+.fp-tile:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  cursor: default;
+}
+.fp-tile:disabled .fp-tile-pic {
+  opacity: 0.45;
+}
 .fp-tile-pic {
   display: grid;
   max-width: 100%;
