@@ -5,6 +5,7 @@
 import {
   AiSession,
   callReadsOnly,
+  isPdfExport,
   LIVE_PAGE_TOOLS,
   STAIR_TOOLSET,
   STANDARDS_CORE_TOOLS,
@@ -19,6 +20,7 @@ import { liveAppState } from './live-state.ts';
 import { liveSelection, liveView } from './live-view.ts';
 import { liveEditor } from './live-editor.ts';
 import { liveOsnap } from './live-osnap.ts';
+import { livePdf } from './live-pdf.ts';
 
 /** Hláška zámku ručních úprav během dávky AI. */
 export const LIVE_LOCK =
@@ -61,10 +63,10 @@ const UI_TOOLS: Record<string, (s: Session, a: Record<string, unknown>) => ToolR
 /** Názvy nástrojů rozhraní, které stránka obsluhuje (hlídá tools/ui-commands.test.mjs). */
 export const LIVE_UI_TOOLS: readonly string[] = Object.keys(UI_TOOLS);
 
-/** Nástroj rozhraní; výjimka (i asynchronní) jde AI zpět jako chyba. */
-async function runUiTool(s: Session, tool: string, args: Record<string, unknown>): Promise<ToolReply> {
+/** Výjimka (i asynchronní) jde AI zpět jako chyba. */
+async function guarded(run: () => ToolReply | Promise<ToolReply>): Promise<ToolReply> {
   try {
-    return await (UI_TOOLS[tool] as (typeof UI_TOOLS)[string])(s, args);
+    return await run();
   } catch (e) {
     return fail('exception', e instanceof Error ? e.message : String(e));
   }
@@ -76,8 +78,10 @@ export function runLiveCall(
   tool: string,
   args: Record<string, unknown>,
 ): ToolReply | Promise<ToolReply> {
-  if (LIVE_PAGE_TOOLS.has(tool) && tool !== 'app.state' && UI_TOOLS[tool]) return runUiTool(s, tool, args);
-  return runLiveTool(s, tool, args);
+  if (LIVE_PAGE_TOOLS.has(tool) && tool !== 'app.state' && UI_TOOLS[tool])
+    return guarded(() => (UI_TOOLS[tool] as (typeof UI_TOOLS)[string])(s, args));
+  const r = runLiveTool(s, tool, args);
+  return isPdfExport(tool, args) ? guarded(() => livePdf(s, tool, args, r)) : r;
 }
 
 /** Zavolá nástroj sady od mostu; výjimka programu jde AI zpět jako chyba, ne jako pád stránky. */

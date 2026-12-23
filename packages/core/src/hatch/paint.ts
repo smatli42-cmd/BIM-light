@@ -4,6 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import { coilCurve } from './band.ts';
 import { motifStrokes } from './motif.ts';
+import type { HatchPen } from './pen.ts';
 import type {
   BandFamily,
   Hatch,
@@ -13,22 +14,6 @@ import type {
   MotifFamily,
   WaveFamily,
 } from './types.ts';
-
-/** Kreslicí plocha šrafy: část plátna canvas, kterou má i pero PDF (osa y dolů). */
-export interface HatchPen {
-  strokeStyle: unknown;
-  fillStyle: unknown;
-  lineDashOffset: number;
-  setLineDash(dash: number[]): void;
-  beginPath(): void;
-  moveTo(x: number, y: number): void;
-  lineTo(x: number, y: number): void;
-  closePath(): void;
-  arc(x: number, y: number, r: number, from: number, to: number): void;
-  stroke(): void;
-  fill(): void;
-  fillRect(x: number, y: number, w: number, h: number): void;
-}
 
 /** Souřadnice ve středu pixelu obrazovky (pro vodorovné a svislé čáry tloušťky 1 pixel). */
 export function snapToPixel(x: number, dpr: number): number {

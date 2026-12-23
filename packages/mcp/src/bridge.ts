@@ -113,6 +113,11 @@ export class Bridge {
     return this.session?.model.project.id ?? null;
   }
 
+  /** Sezení nad otevřeným souborem (export PDF sestavuje most sám). */
+  get fileSession(): AiSession | null {
+    return this.session;
+  }
+
   /** Popis nástroje k jménu z MCP (stair_create → stair.create). */
   tool(mcpName: string): ToolDescription | undefined {
     return this.byMcp.get(mcpName);

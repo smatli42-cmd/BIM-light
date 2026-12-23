@@ -6,7 +6,8 @@ import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool }
 import { DXF_TOOL, dxfRunArgs } from './dxf-tools.ts';
 import { FileError } from './files.ts';
 import type { LivePages } from './live-pages.ts';
-import { RefQueryError } from '@bim-light/core';
+import { isPdfExport, RefQueryError } from '@bim-light/core';
+import { exportFromApp, exportFromFile, PDF_TIMEOUT_MS } from './pdf-export/tool.ts';
 import { hasSheetRef } from './pdf/sheet-ref.ts';
 import { unverified, type ModelOutlines } from './pdf/compare-tool.ts';
 import { PDF_TOOL_NAMES } from './pdf/tools.ts';
@@ -91,6 +92,8 @@ export class Router {
     if (this.mode === 'file') {
       if (t.name === 'project.save') return this.save(mcpName, args);
       if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args);
+      const session = isPdfExport(t.name, args) ? this.bridge.fileSession : null;
+      if (session) return exportFromFile(session, t.name, args);
       return TEMPLATE_TOOL_NAMES.has(t.name)
         ? this.bridge.templateTool(t.name, args)
         : this.bridge.callTool(mcpName, args);
@@ -99,6 +102,7 @@ export class Router {
     if (hint) return error('live', hint);
     // Převzetí nastavení v programu: zdroj přečte most z disku, sloučení udělá jádro ve stránce.
     if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args, this.liveCall());
+    if (isPdfExport(t.name, args)) return exportFromApp(this.liveCall(PDF_TIMEOUT_MS), t.name, args);
     return this.forward(t.name, args);
   }
 
@@ -203,9 +207,9 @@ export class Router {
     return text({ using: app.appId, project: app.projectName, url: app.url, busy: app.busy });
   }
 
-  private liveCall(): CoreCall {
+  private liveCall(timeoutMs?: number): CoreCall {
     return async (name, args) => {
-      const r = await this.pages.call(this.appId as string, name, args);
+      const r = await this.pages.call(this.appId as string, name, args, timeoutMs);
       if (!r.ok && r.error?.code === 'disconnected') this.appId = null;
       return r;
     };

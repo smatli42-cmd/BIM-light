@@ -1,5 +1,5 @@
 // Organizátor (návrh výkresových listů 3.3, vzor Arditu a Archicadu): sloupce Projekt → Pohledy → Výkresy
-// → Export (připravujeme); výkazy a legendy s přepínačem v3. Tažení: místo → Pohledy uloží pohled; místo
+// → Export (PDF); výkazy a legendy s přepínačem v3. Tažení: místo → Pohledy uloží pohled; místo
 // nebo pohled → výkres / složku / prázdno umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres
 // a Umístit na výkres.
 import {
@@ -28,6 +28,8 @@ import {
   SOURCE_MIME,
   type PlaceSource,
 } from './organizer-actions.ts';
+import { flag } from '../../flags.ts';
+import { PdfExportPanel } from '../pdf-export/PdfExportPanel.tsx';
 import { SheetTree } from './SheetTree.tsx';
 import { renameSource } from './rename.ts';
 import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
@@ -292,7 +294,7 @@ export function Organizer({ s }: { s: Session }) {
           />,
           'kreseb',
         )}
-        {col('Export', <p class="muted">(připravujeme)</p>)}
+        {col('Export', flag('export-pdf') ? <PdfExportPanel s={s} /> : <p class="muted">(připravujeme)</p>)}
       </div>
     </Dialog>
   );

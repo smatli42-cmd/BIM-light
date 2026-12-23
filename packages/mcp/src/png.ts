@@ -2,10 +2,11 @@
 // s hotovou binárkou pro danou platformu (bez kompilace). Písmo ze systému; bez něj se texty vynechají.
 import { Resvg } from '@resvg/resvg-js';
 
-export function svgToPng(svg: string): Buffer {
+/** `width` = šířka v bodech a průhledné pozadí (logo do PDF); bez ní velikost podle SVG na bílé. */
+export function svgToPng(svg: string, width?: number): Buffer {
   const r = new Resvg(svg, {
     font: { loadSystemFonts: true, defaultFontFamily: 'Arial' },
-    background: '#ffffff',
+    ...(width ? { fitTo: { mode: 'width' as const, value: width } } : { background: '#ffffff' }),
   });
   return r.render().asPng();
 }

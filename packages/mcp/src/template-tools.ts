@@ -111,11 +111,13 @@ export function diskPlatform(root: string): Platform {
       }
       return Promise.resolve();
     },
+    writeBytes: () => Promise.reject(new Error('Šablony jsou textové soubory')),
     exists: (p) => Promise.resolve(existsSync(at(p))),
     list: () => Promise.resolve(existsSync(root) ? readdirSync(root) : []),
     remove: (p) => Promise.resolve(rmSync(at(p), { force: true })),
     now: () => new Date(),
     listFonts: () => Promise.resolve([]),
+    readFont: () => Promise.resolve([]),
   };
 }
 

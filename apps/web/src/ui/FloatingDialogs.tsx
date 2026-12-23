@@ -12,6 +12,7 @@ import { ScaleDialog } from './ScaleDialog.tsx';
 import { StoreySettingsDialog } from './storeys/StoreySettingsDialog.tsx';
 import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { useSession } from './use-session.ts';
+import { PdfExportDialog } from './pdf-export/PdfExportDialog.tsx';
 import { Organizer } from './sheet/Organizer.tsx';
 import { DxfImportDialog } from './library/dxf/DxfImportDialog.tsx';
 import { LibraryDialog } from './library/LibraryDialog.tsx';
@@ -50,6 +51,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Organizátor" floating>
         <Organizer s={s} />
+      </Guard>
+      <Guard name="Export PDF" floating>
+        <PdfExportDialog s={s} />
       </Guard>
     </>
   );

@@ -45,7 +45,8 @@ export class PdfText {
     const choice = this.res.choose(p.font, !!p.bold, !!p.italic);
     const shaped = choice.font.shape(p.text);
     if (!shaped.glyphs.length || !(p.heightMm > 0)) return null;
-    const size = p.heightMm / choice.font.capRatio;
+    // Zadaná výška platí i s obtahem tučného písma (tak ji měří i obrazovka).
+    const size = p.heightMm / (choice.font.capRatio + (choice.synthBold ? BOLD / 2 : 0));
     const width = shaped.width * size;
     const x0 = p.align === 'left' ? 0 : p.align === 'right' ? -width : -width / 2;
     // Osa y papíru jde dolů: směr textu (c, −s), nahoru (−s, −c).

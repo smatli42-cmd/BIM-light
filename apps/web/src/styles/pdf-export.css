@@ -1,0 +1,57 @@
+/* Export výkresů do PDF: seznam výkresů po složkách, volby a průběh; stejný panel v okně, Obsahu i Organizátoru. */
+.pdf-export {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+  min-width: 0;
+}
+.pdf-sheets {
+  max-height: 45vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: var(--gap-2);
+}
+.pdf-check {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  min-width: 0;
+}
+.pdf-folder,
+.pdf-sheet {
+  padding-left: 1.2rem;
+}
+.pdf-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdf-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+}
+.pdf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}
+.pdf-row > span {
+  width: 4.5rem;
+}
+.pdf-running {
+  display: grid;
+  gap: var(--gap-2);
+}
+.pdf-running progress {
+  width: 100%;
+}
+.pdf-outcome.bad strong {
+  color: var(--danger);
+}
+.pdf-outcome ul {
+  margin: var(--gap-2) 0 0;
+  padding-left: 1.2rem;
+}

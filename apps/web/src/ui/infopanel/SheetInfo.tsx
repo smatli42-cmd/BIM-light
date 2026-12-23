@@ -11,6 +11,8 @@ import {
   type Sheet,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { flag } from '../../flags.ts';
+import { openPdfExport } from '../../session/pdf-export.ts';
 import { Button } from '../kit/Button.tsx';
 import { NumberInput } from '../NumberInput.tsx';
 import { blockOn, selectedDrawing } from '../sheet/sheet-ui.ts';
@@ -136,7 +138,13 @@ export function SheetInfo({ s, sh }: { s: Session; sh: Sheet }) {
         icon="sheet"
         title={`${n ? `${n} ` : ''}${sheetName(s.model, sh)}`}
         sub={d ? 'výkres · vybraná kresba' : 'výkres · nic nevybráno'}
-      />
+      >
+        {flag('export-pdf') && (
+          <Button testid="sheet-export-pdf" onClick={() => openPdfExport(s, [sh.id])}>
+            Exportovat PDF…
+          </Button>
+        )}
+      </InfoHead>
       <Groups>
         {d && <DrawingGroup s={s} sh={sh} d={d} />}
         <SheetGroup s={s} sh={sh} />

@@ -11,7 +11,8 @@ function download(path: string, data: BlobPart, type: string) {
   a.href = url;
   a.download = path.split('/').pop() ?? path;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // Odkaz drží déle: u víc souborů najednou se prohlížeč nejdřív zeptá na povolení.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export const browserPlatform: Platform = {

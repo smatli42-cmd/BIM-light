@@ -1,12 +1,20 @@
 // Obsah projektu (koncepce rozhraní, část 4): záložky Projekt / Pohledy / Výkresy (výkresy V2);
-// Export přijde později (je vidět zašedlý, aby bylo jasné, kam patří).
+// Export = PDF výkresů (přepínač export-pdf; vypnutý je záložka zašedlá).
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { ProjectTab } from './ProjectTab.tsx';
 import { ViewsTab } from './ViewsTab.tsx';
 import { SheetsTab } from './SheetsTab.tsx';
+import { flag } from '../../flags.ts';
+import { PdfExportPanel } from '../pdf-export/PdfExportPanel.tsx';
 
-type Tab = 'project' | 'views' | 'sheets';
+type Tab = 'project' | 'views' | 'sheets' | 'export';
+
+function TabBody({ s, tab }: { s: Session; tab: Tab }) {
+  if (tab === 'project') return <ProjectTab s={s} />;
+  if (tab === 'views') return <ViewsTab s={s} />;
+  return tab === 'sheets' ? <SheetsTab s={s} /> : <PdfExportPanel s={s} />;
+}
 
 export function Contents({ s }: { s: Session }) {
   const [tab, setTab] = useState<Tab>('project');
@@ -38,11 +46,18 @@ export function Contents({ s }: { s: Session }) {
         >
           Výkresy
         </button>
-        <button role="tab" disabled title="Export sad přijde s etapou 7">
+        <button
+          role="tab"
+          data-testid="ct-export"
+          disabled={!flag('export-pdf')}
+          title={flag('export-pdf') ? 'Export výkresů do PDF' : 'Export sad přijde s etapou 7'}
+          aria-selected={tab === 'export'}
+          onClick={() => setTab('export')}
+        >
           Export
         </button>
       </nav>
-      {tab === 'project' ? <ProjectTab s={s} /> : tab === 'views' ? <ViewsTab s={s} /> : <SheetsTab s={s} />}
+      <TabBody s={s} tab={tab} />
     </div>
   );
 }

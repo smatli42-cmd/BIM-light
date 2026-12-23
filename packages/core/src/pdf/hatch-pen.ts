@@ -1,7 +1,7 @@
 // Pero šrafy pro PDF: tvary šrafy jsou ze společného kreslení (hatch/paint.ts), tady se zapíšou jen části, které
 // zasahují do plochy vrstvy. Úsečky se zkrátí na plochu, takže soubor nemá tisíce čar schovaných za ořezem.
 import type { Vec2 } from '../geometry/index.ts';
-import type { HatchPen } from '../hatch/paint.ts';
+import type { HatchPen } from '../hatch/pen.ts';
 import type { Content } from './content.ts';
 
 interface Sub {

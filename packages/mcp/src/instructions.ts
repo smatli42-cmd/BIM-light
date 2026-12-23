@@ -63,6 +63,8 @@ export const INSTRUCTIONS = [
   'Obrázek bez programu: drawing_render {viewId} nakreslí libovolný pohled – půdorys podlaží, řez / pohled,',
   'výkres místnosti, výkaz / legenda; u nábytku pohledy z cabinet.createDrawingViews (id vrátí cabinet.drawing);',
   'path = úplná cesta .png / .svg pro uložení. Obrázkem zkontroluj tvar, čísla ber z dotazů.',
+  'Výkresy do PDF: command_run sheet.exportPdf {path: složka} – všechny, sheetIds nebo folderId; files, colors,',
+  'layers. V připojeném programu bez path PDF stáhne prohlížeč uživatele. Poznámky (notes) řekni uživateli.',
   'Výkres PDF od uživatele (podklad, např. nábytek): pdf_open {path} vrátí hladiny, oblasti R1… (půdorys,',
   'pohled, řez, razítko) s měřítkem („1:25 z kót · 12 souhlasí“) a zprávu čištění; pdf_dims {region} ukáže',
   'kóty, ověření měřítkem (odchylka do 1 % nebo 5 mm), kandidáty měřítka s důkazy a otázky; měřítko volíš ty',

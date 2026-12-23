@@ -97,7 +97,7 @@ Náhled 2 – obsah výkresu:
 
 ## Odloženo
 
-- Export výkresu do PDF; 3D pohled na výkrese je hotový (konec dokumentu).
+- Tisk rovnou na tiskárnu. Export do PDF a 3D pohled na výkrese jsou na konci dokumentu.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -225,7 +225,7 @@ V2 zvedá `SCHEMA_VERSION` na 89. Náhled nábytku (`nahledy/nabytek`) také zvy
 
 Kamera v uloženém 3D pohledu, zdroj kresby `view3d`, čárová vektorová kresba (`packages/core/src/hidden-lines/` =
 viditelné čáry a plochy z trojúhelníků, `view-3d-drawing/` = tělesa pohledu, pera a barvy). Formát 149.
-Ukázka `?ukazka=3d-na-vykrese`, nápověda `anotace/3d-na-vykrese`. Rozložený pohled a PDF zatím ne; tělesa jdou do
+Ukázka `?ukazka=3d-na-vykrese`, nápověda `anotace/3d-na-vykrese`. Rozložený pohled zatím ne; tělesa jdou do
 kresby jako seznam, takže je půjde před výpočtem posunout.
 
 Rozhodl Code (k potvrzení):
@@ -248,3 +248,45 @@ Rozhodl Code (k potvrzení):
     kameře; při shodě (izometrie) ten, který je blíž jako celek. Hranu jen jednoho prvku (skříň na podlaze) drží on.
     Co je vidět přes sklo, má v ploše barvu okna, čáry za ním patří svým prvkům. Barva stěny v místnosti (`povrch`)
     nese místnost, ne stěnu.
+
+## Export výkresů do PDF (2026-12-23, náhled `nahledy/export-pdf`, přepínač `export-pdf`, čeká na schválení)
+
+Hotový výkres (`composeSheet`) → PDF v jádře (`packages/core/src/pdf/`, vstup `@bim-light/core/pdf`), web ho počítá ve
+vedlejším vlákně (`platform/pdf-worker.ts`), most k AI v Node (`packages/mcp/src/pdf-export/`). Formát dat beze změny.
+Ukázka `?flags=export-pdf&ukazka=export-pdf`, nápověda `anotace/export-pdf`.
+
+Akceptační list (zadání 2026-12-22):
+
+1. Jeden výkres, vybrané, složka i všechny; jeden soubor, nebo každý zvlášť; názvy z čísla a názvu; tlačítko i na
+   výkresu. → `sheet/export-plan.test.ts`, e2e `export-pdf.spec.ts`.
+2. Skutečná velikost stránky, měřítko, pera v mm, typy čar, průhlednost, ořez a pořadí. → `pdf-export/geometry.test.ts`.
+3. Vše vektorově, obrázek jen tam, kde je obrázkem zdroj. → `pdf-export/geometry.test.ts`, `pdf/svg.test.ts`.
+4. Texty s diakritikou jdou hledat, písmo jen v použitých znacích. → `pdf-export/text-layers.test.ts`.
+5. Vrstvy podle Vrstev programu bez zdvojení a bez prázdných; skrytá v PDF není. → `pdf-export/text-layers.test.ts`.
+6. Barevně, nebo černobíle. → `pdf-export/geometry.test.ts`.
+7. Záložky podle složek, v údajích jen název projektu. → `pdf-export/text-layers.test.ts`.
+8. Průběh, zrušení, okno se nezasekne; vadná kresba se ohlásí jménem. → e2e, `pdf-export/geometry.test.ts`.
+9. Příkaz `sheet.exportPdf` se stejnými volbami, volby se pamatují. → `ai/scenario-export-pdf.test.ts`,
+   `pdf-export/tool.test.ts`, e2e.
+
+Rozhodl Code (k potvrzení):
+
+1. Knihovna **pdf-lib** (MIT) drží jen stavbu souboru; obsah stránek, vrstvy i vložení písma zapisuje jádro. jsPDF
+   a PDFKit vrstvy neumí, MuPDF má licenci AGPL. Knihovna se stahuje až při exportu.
+2. Písmo výkresu osifont smí být vložené (LGPL s výjimkou pro písma, příznak vložení 0). Jiné písmo z počítače se
+   vloží, když ho prohlížeč dovolí přečíst a písmo vložení nezakazuje; jinak osifont a poznámka v okně.
+3. Vrstva = hlavní vrstva stromu, u anotací druhá úroveň (Kóty, Popisky, Značky řezů…). Výplň nebo šrafa je vidět,
+   jen když jsou zapnuté obě vrstvy: prvku i *Šrafy a výplně*; popisek prvku stejně s *Popisky*. Barva stěny v místnosti
+   patří ke stěnám. Přejmenovaná vrstva má v PDF své jméno.
+4. Černobíle: čáry a texty černé (i šedě potlačené), bílá zůstane bílá, ostatní výplně šedé podle světlosti.
+5. Texty mají jako na obrazovce bílý okraj, tady v mm papíru (0,5 mm). Tučné = zesílený obrys, kurzíva = zkosení
+   (písmo výkresu má jen obyčejný řez).
+6. Sousední výplně mají přesah 0,05 mm ve své barvě, aby mezi nimi prohlížeč neukázal bílou vlásenku.
+7. Název jednoho výkresu je číslo a název, složky a celku *Projekt – složka* a *Projekt – výkresy*. Výkresy bez složky
+   jsou poslední. Soubor žádá tisk bez zmenšení.
+8. Logo SVG z jednoduchých tvarů je vektorové; s textem nebo přechodem se převede na obrázek v tiskové jemnosti.
+9. Zavření okna export nezruší; výsledek pak řekne hláška.
+10. Okno AI v aplikaci umí jen schodiště, takže export přes AI jde z Claude Code (most).
+
+Od obrazovky se PDF liší jen: tenké čáry mají skutečnou tloušťku i při přiblížení, chybí pomůcky editoru (žlutá
+prázdná pole, podtržení přepsaných kót, štítek *počítá se*).

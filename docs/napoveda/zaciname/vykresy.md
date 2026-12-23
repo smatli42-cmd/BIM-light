@@ -81,6 +81,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   název výkazu nad tabulkou.
 - **Seznam výkresů:** nový výkaz se zdrojem *Výkresy (seznam výkresů)* – číslo, název, formát a měřítko v pořadí
   Organizátoru. Dej ho na titulní list jako každý výkaz.
+- **Export do PDF**: *Soubor › Exportovat PDF…* nebo tlačítko na otevřeném výkresu – [podrobně](napoveda:export-pdf).
 - **Nejmenší** (vedle formátu v záhlaví): zvolí nejmenší formát (A4 → A0, pak A4×n), do kterého se
   vejdou kresby, texty a razítko. Obsah zůstane na místě vůči razítku vpravo dole.
 
@@ -100,4 +101,4 @@ i *texts* a *smallestFormat*.
 
 ## Zatím ne
 
-Výkres atypu skříně tlačítkem (N2b); typy textu (TX); razítko v šabloně a kancelářském standardu; export do PDF a tisk.
+Výkres atypu skříně tlačítkem (N2b); typy textu (TX); razítko v šabloně a kancelářském standardu; tisk rovnou na tiskárnu.
