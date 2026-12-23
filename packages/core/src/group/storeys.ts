@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import { resolveHeight, type HeightBinding } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { moveSelection, selectionSize } from '../transform/registry.ts';
+import { fitTops, spansOf } from '../transform/storey-copy.ts';
 import { copyGroupContent, translation } from './copy.ts';
 import { compose, placed, type Similarity } from './placement.ts';
 import { expandMember, leafMembers } from './members.ts';
@@ -94,7 +95,9 @@ export function copyContentToStorey(
     r.model.groups[id] ? leafMembers(r.model, id) : expandMember(r.model, id),
   );
   const copies = new Set(leaves);
-  const out = returnFromFar(retarget(r.model, copies, storeyId), leaves, ctx);
+  // Vršek, který na cílovém podlaží neplatí („podlaží + 2“ v nejvyšším patře), = stejná výška pevně (RD-50).
+  const fitted = fitTops(retarget(r.model, copies, storeyId), spansOf(r.model, leaves), []);
+  const out = returnFromFar(fitted, leaves, ctx);
   const back = translation(BACK);
   const groups = { ...out.groups };
   for (const g of fresh) groups[g.id] = { ...g, storeyId, placement: placed(back, g.placement) };
