@@ -197,6 +197,10 @@ export interface ItemBox {
   readonly inside?: true;
   /** Údaje čalounění pro výpis (nese je pěna). */
   readonly cushion?: CushionInfo;
+  /** Vrstva měkkého povrchu (podklad, potah, knoflíky, lem). */
+  readonly layer?: true;
+  /** Díl čalounění ze skořepiny: povrch bez dutiny pro plochu potahu. */
+  readonly skin?: TriMesh;
 }
 
 /**

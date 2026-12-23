@@ -14,6 +14,7 @@ export function withLayers(main: PartSolid, g: ShapeGeometry): readonly PartSoli
     { ...main, cushion: all.info, ...(soft?.inside && { inside: true as const }) },
     ...rest.map((x): PartSolid => ({
       ...base,
+      layer: true,
       role: x.role ?? main.role,
       name: x.name ? `${main.name} – ${x.name}` : main.name,
       ...pointsBox(x.mesh?.points ?? [...(x.piece?.a ?? []), ...(x.piece?.b ?? [])]),

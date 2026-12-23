@@ -17,7 +17,9 @@ function fabricRoles(m: Model, t: ItemType): { cover: string | undefined; trims:
   if (!def) return { cover: undefined, trims: [] };
   const covers = def.parts.flatMap(({ shape: s }) => (s.kind === 'cushion' && s.cover ? [s.cover.role] : []));
   const fabric = def.roles.map((r) => r.key).filter((k) => cushionMaterial(def, k).material === 'fabric');
-  return { cover: covers[0], trims: fabric.filter((k) => !covers.includes(k)) };
+  // Vlastní tvar bez vrstvy potahu: potahuje se jeho první díl.
+  const body = def.parts.find((p) => def.roles.some((r) => r.key === p.role))?.role;
+  return { cover: covers[0] ?? body, trims: fabric.filter((k) => !covers.includes(k)) };
 }
 
 /** Materiály nového typu: zadané, z předchozího typu a doplňky podle potahu. */
@@ -32,7 +34,10 @@ function materialsFor(
   );
   const out: Record<string, Id> = { ...Object.fromEntries(kept), ...given };
   const { cover, trims } = fabricRoles(m, type);
-  const [now, was] = [cover && out[cover], cover && old?.materials[cover]];
+  const before = old && fabricRoles(m, old).cover;
+  const was = before && old.materials[before];
+  if (cover && was && before !== cover && !given?.[cover]) out[cover] = was;
+  const now = cover && out[cover];
   for (const k of trims)
     if (now && !given?.[k] && (!old?.materials[k] || old.materials[k] === was)) out[k] = now;
   return out;

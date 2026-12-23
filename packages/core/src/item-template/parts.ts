@@ -54,6 +54,10 @@ export interface PartSolid {
   readonly inside?: true;
   /** Údaje čalounění pro výpis (nese je pěna). */
   readonly cushion?: CushionInfo;
+  /** Vrstva měkkého povrchu (podklad, potah, knoflíky, lem) – patří k předchozí pěně. */
+  readonly layer?: true;
+  /** Skořepina bez dutiny: povrch, který se potahuje (STAV-calouneni 10). */
+  readonly skin?: TriMesh;
 }
 
 export interface PartsResult {

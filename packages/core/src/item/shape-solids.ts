@@ -23,7 +23,7 @@ export interface ShapeOwner {
 export type ShapeSolid = CabinetSolid & { readonly role: string };
 
 /** Hranoly jednoho dílu v soustavě šablony. */
-function prismsOf(b: ItemBox): { a: readonly Vec3[]; b: readonly Vec3[] }[] {
+export function prismsOf(b: ItemBox): { a: readonly Vec3[]; b: readonly Vec3[] }[] {
   if (b.pieces) return b.pieces.map((p) => ({ a: p.a, b: p.b }));
   if (b.dx <= 0 || b.dy <= 0 || b.dz <= 0) return [];
   const ring: Vec2[] = b.round ? roundRing(b) : rectRing(b);

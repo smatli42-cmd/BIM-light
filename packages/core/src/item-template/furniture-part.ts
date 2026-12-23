@@ -45,8 +45,8 @@ const GUESS: Readonly<Record<TakeSide, readonly string[]>> = {
   depth: ['hloubka', 'depth', 'vylozeni'],
   height: ['vyska', 'height'],
 };
-/** Tloušťka čalounění podle názvu míry. */
-const GUESS_THICKNESS = ['tloustka', 'pena', 'tloustka peny'];
+/** Tloušťka čalounění podle názvu míry; nová šablona ji má jako hloubku. */
+const GUESS_THICKNESS = ['pena', 'tloustka peny', 'tloustka', 'hloubka'];
 const plain = (s: string) =>
   s
     .normalize('NFD')
@@ -60,8 +60,11 @@ export function takesOf(d: Pick<CustomTemplateDef, 'mounts' | 'takes' | 'params'
   if (!mount) return {};
   if (d.takes) return d.takes;
   const named = (side: TakeSide) => {
-    const names = mount === 'upholstery' && side === 'depth' ? GUESS_THICKNESS : GUESS[side];
-    return d.params.find((p) => isTakeable(p) && [p.key, p.label].some((x) => names.includes(plain(x))))?.key;
+    const soft = mount === 'upholstery' && side === 'depth';
+    const find = (names: readonly string[]) =>
+      d.params.find((p) => isTakeable(p) && [p.key, p.label].some((x) => names.includes(plain(x))))?.key;
+    // Tloušťka pěny má přednost před tloušťkou podkladu i hloubkou předmětu.
+    return soft ? GUESS_THICKNESS.map((x) => find([x])).find(Boolean) : find(GUESS[side]);
   };
   return Object.fromEntries(
     TAKES_OF[mount].flatMap((side) => {

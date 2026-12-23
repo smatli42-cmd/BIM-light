@@ -120,7 +120,11 @@ export function upholsteryParts(m: Model, c: Cabinet, f: CabinetFrame, x: Cabine
   const got = g.size.w > 0 && g.size.h > 0 ? upholsteryShape(m, x, g.size) : null;
   if (!got) return [];
   const { width, depth, height } = got.shape;
-  return g.at.map((at, i): PlacedPart => {
+  // Míra, kterou tvar nepřevzal, je pevná – sedí na středu pole.
+  const { takes } = got.template.part ?? {};
+  const [dx, dz] = [takes?.width ? 0 : (g.size.w - width) / 2, takes?.height ? 0 : (g.size.h - height) / 2];
+  return g.at.map((corner, i): PlacedPart => {
+    const at = add(add(corner, g.face.right, dx), g.face.up, dz);
     const box = boxOf(g.face, at, width, depth, height);
     const frame: ItemFrame = {
       origin: toPlan(f, box.x + box.dx / 2, box.y + box.dy / 2),
@@ -153,7 +157,12 @@ export function upholsteryProblem(m: Model, c: Cabinet, x: CabinetFitting): stri
     return `Čalounění ${got.type.name} nejde udělat s pěnou ${mm(x.thickness)} mm – ${
       key ? `šablona dovolí jen ${mm(Number(got.params[key]))} mm` : 'šablona nemá míru tloušťky'
     }`;
-  const { width, height } = got.shape;
+  // Převzatá míra musí vyjít; skutečný tvar smí být menší i větší (křídla přes hranu), pevná míra zůstane.
+  const taken = (side: 'width' | 'height', want: number) => {
+    const k = got.template.part?.takes[side];
+    return k ? Number(got.params[k]) : want;
+  };
+  const [width, height] = [taken('width', size.w), taken('height', size.h)];
   if (Math.abs(width - size.w) <= 1 && Math.abs(height - size.h) <= 1) return null;
   return (
     `Čalounění ${got.type.name} má pole ${mm(width)} × ${mm(height)} mm, na dílci ${host.name} je pro něj ` +
