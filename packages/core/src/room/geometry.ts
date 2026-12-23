@@ -72,7 +72,7 @@ function spaces(model: Model, r: Room): Spaces {
   cache.set(model, m);
   const hit = m.get(key);
   if (hit) return hit;
-  const shapes = boundingShapes(model, boundingWalls(model, r.storeyId, r.status, r.variant));
+  const shapes = boundingShapes(model, boundingWalls(model, r.storeyId, r.status, r.variant), r.storeyId);
   const s = {
     voids: shapes.voids,
     niches: shapes.niches,

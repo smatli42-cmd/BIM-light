@@ -7,7 +7,7 @@ import { loopRuns } from '../covering/faces.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { freeSpaceLoops } from '../room/arrangement.ts';
-import { boundingShapes, boundingWalls } from '../room/bounding.ts';
+import { boundingWalls, wallSolids } from '../room/bounding.ts';
 import { signedArea } from './geometry.ts';
 
 export interface WallLoop {
@@ -27,8 +27,7 @@ const distToLoop = (p: Vec2, loop: readonly Vec2[]) =>
 
 /** Všechny prostory, které stěny `walls` uzavírají. */
 function loopsOf(model: Model, walls: readonly Wall[]): WallLoop[] {
-  const shapes = boundingShapes(model, walls);
-  return freeSpaceLoops(shapes.solids)
+  return freeSpaceLoops(wallSolids(model, walls))
     .filter((loop) => signedArea(loop) > 0)
     .map((outline) => ({
       outline,

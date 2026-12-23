@@ -4,7 +4,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putSlabOpenings } from '../../model/update.ts';
-import { polygonsOverlap, slabsUnder } from '../../slab-opening/geometry.ts';
+import { cutsSlab, slabsUnder } from '../../slab-opening/geometry.ts';
 import type { SlabOpening } from '../../slab-opening/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -49,7 +49,7 @@ export const slabOpeningCreate = defineCommand<SlabOpeningCreateParams>({
       (id) => storeyOf(model, slabOf(model, id).storeyId).buildingId !== storey.buildingId,
     );
     if (foreign) fail('invalid', `Deska ${foreign} je v jiné budově než otvor`);
-    const missed = hostIds.find((id) => !polygonsOverlap(slabOf(model, id).outline, outline));
+    const missed = hostIds.find((id) => !cutsSlab(slabOf(model, id), outline));
     if (missed) fail('invalid', `Otvor nezasahuje do desky ${missed}`);
     const o: SlabOpening = {
       id: ctx.newId(),

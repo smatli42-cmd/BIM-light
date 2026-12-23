@@ -75,12 +75,28 @@ function contour(polys: readonly PlanePolygon[], p: ZPlane, level: number): [Vec
   ).map(([u0, u1]) => [at(u0), at(u1)]);
 }
 
+/** Část plochy, kde je líc `f` nejníž ze všech překrytých střech (stejná výška = platí první). */
+function lowest(region: PlanePolygon[], f: RoofFace, faces: readonly RoofFace[], i: number): PlanePolygon[] {
+  return faces.reduce((left, g, k) => {
+    if (k === i || !left.length) return left;
+    const both = clipRect(left, g.polygon);
+    if (polygonsArea(both) < 1) return left;
+    // Druhý líc je níž tam, kde je f − g kladné (u stejné výšky rozhodne pořadí).
+    const diff = { a: f.a - g.a, b: f.b - g.b, c: f.c - g.c };
+    const under = aboveLevel(both, diff, k < i ? -1e-6 : 1e-6);
+    return difference(
+      left,
+      under.flatMap((q) => [q.outer]),
+    );
+  }, region);
+}
+
 /** Části místnosti pod jednotlivými plochami střechy, které jsou pod vrškem místnosti. */
 function pieces(faces: readonly RoofFace[], base: PlanePolygon[], floor: number, top: number) {
   const out: { region: PlanePolygon[]; plane: ZPlane }[] = [];
-  for (const f of faces) {
-    const region = clipRect(base, f.polygon);
-    if (!region.length) continue;
+  faces.forEach((f, i) => {
+    const region = lowest(clipRect(base, f.polygon), f, faces, i);
+    if (!region.length) return;
     // Pod vrškem místnosti (jinak rovný strop) a nad podlahou (střecha pod podlahou se nepočítá).
     const above = aboveLevel(region, f, top);
     const under = difference(
@@ -89,7 +105,7 @@ function pieces(faces: readonly RoofFace[], base: PlanePolygon[], floor: number,
     );
     if (under.length) out.push({ region: aboveLevel(under, f, floor), plane: f });
     if (above.length) out.push({ region: above, plane: flatPlane(top) });
-  }
+  });
   const rest = difference(
     base,
     faces.map((f) => f.polygon),
@@ -116,7 +132,9 @@ export function atticArea(
   // Jen plochy nad místností, které jsou aspoň zčásti pod jejím vrškem.
   const faces = buildingUnderside(model, room.storeyId).filter((f) => {
     const r = clipRect(base, f.polygon);
-    return r.length > 0 && polygonsArea(aboveLevel(r, f, top)) < polygonsArea(r) - 1;
+    if (!r.length || polygonsArea(aboveLevel(r, f, top)) >= polygonsArea(r) - 1) return false;
+    // Střecha nižšího přístavku celá pod podlahou místnosti ji nezmenšuje.
+    return polygonsArea(aboveLevel(r, f, floor)) > 1;
   });
   if (!faces.length) return null;
   const limit = floor + atticLimit(model);

@@ -16,6 +16,7 @@ import { roofHoles } from '../roof/holes.ts';
 import type { Roof } from '../roof/types.ts';
 import { roofPlaneBases } from '../section/surface-faces.ts';
 import { slabLayers } from '../slab-roof/layers.ts';
+import { slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
@@ -119,7 +120,7 @@ function slabTop(model: Model, s: Slab): Draft {
     n: v3(0, 0, 1),
     region: difference(
       [{ outer: s.outline.map(to), holes: [] }],
-      (s.holes ?? []).map((h) => h.map(to)),
+      [...(s.holes ?? []), ...slabOpeningsOf(model, s.id).map((o) => o.outline)].map((h) => h.map(to)),
     ),
   };
 }

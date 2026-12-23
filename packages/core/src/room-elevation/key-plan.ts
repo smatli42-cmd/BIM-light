@@ -57,7 +57,7 @@ export function keyPlanGeometry(c: PanelCtx, panels: readonly RoomElevationPanel
     Math.max(...xs) + m,
     Math.max(...ys) + m,
   ];
-  const sh = boundingShapes(c.model, walls);
+  const sh = boundingShapes(c.model, walls, c.room.storeyId);
   const clipped = clipRect(union([], sh.solids), rect(x0, y0, x1, y1));
   return { walls: difference(clipped, sh.voids), x0, y0, x1, y1 };
 }

@@ -9,15 +9,17 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { union, type PlanePolygon } from '../covering/polygon.ts';
-import { boundingStatuses, boundingWalls, subPath } from './bounding.ts';
+import { atFloor, boundingStatuses, boundingWalls, subPath } from './bounding.ts';
 import type { RoomGeometry } from './geometry.ts';
 import type { Room } from './types.ts';
 import { fracAt } from '../wall/taper.ts';
 import { wallSection } from '../wall/queries.ts';
 
 /** Otvor, pod kterým vede podlaha: průchozí, až k podlaze, ve stavu, který místnost vidí. */
-export const floorOpening = (o: Opening, room: Room): boolean =>
-  o.kind === 'through' && o.sill <= 1 && boundingStatuses(room.status).includes(o.status);
+export const floorOpening = (model: Model, o: Opening, room: Room): boolean =>
+  o.kind === 'through' &&
+  atFloor(model, o, room.storeyId) &&
+  boundingStatuses(room.status).includes(o.status);
 
 /**
  * Dělicí linie podlahy v otvoru jako odsazení od referenční čáry stěny (mm). Dnes osa stěny; až budou
@@ -57,7 +59,7 @@ export function floorStrips(model: Model, room: Room, g: RoomGeometry): Vec2[][]
   for (const w of boundingWalls(model, room.storeyId, room.status, room.variant)) {
     const len = pathLength(w.path) || 1;
     for (const o of Object.values(model.openings)) {
-      if (o.hostId !== w.id || !floorOpening(o, room)) continue;
+      if (o.hostId !== w.id || !floorOpening(model, o, room)) continue;
       const faces = facesAt(model, w, o);
       for (const side of ['ref', 'opp'] as const) {
         const away = Math.sign(faces[side] - faces.axis) || 1;

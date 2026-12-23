@@ -5,7 +5,7 @@
 import { difference, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { boundingShapes, boundingWalls } from '../room/bounding.ts';
+import { boundingWalls, wallSolids } from '../room/bounding.ts';
 import { slabArea } from './geometry.ts';
 import type { Slab } from './types.ts';
 
@@ -13,7 +13,7 @@ import type { Slab } from './types.ts';
 export function slabWallShapes(model: Model, s: Slab): readonly (readonly Vec2[])[] {
   if (s.slabFunction !== 'floor' || s.link?.kind === 'room') return [];
   const walls = boundingWalls(model, s.storeyId, s.status, s.variant);
-  return walls.length ? boundingShapes(model, walls).solids : [];
+  return wallSolids(model, walls);
 }
 
 /** Plocha desky pro výkaz (mm²): u ruční podlahy bez půdorysu stěn, jinak plocha obrysu minus ostrovy. */

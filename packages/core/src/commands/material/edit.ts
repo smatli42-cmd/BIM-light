@@ -92,7 +92,8 @@ export const materialDelete = defineCommand<{ materialId: string; replacementId?
     materialOf(model, p.materialId);
     const use = materialUsage(model, p.materialId);
     let m = model;
-    if (use.types > 0) {
+    // Oplechování stěny a pás desky drží materiál přímo prvek, ne typ.
+    if (use.types > 0 || use.elements > 0) {
       if (!p.replacementId)
         fail('invalid', `Materiál používá ${use.elements} prvků a ${use.types} skladeb; zvol náhradu`);
       if (p.replacementId === p.materialId) fail('invalid', 'Náhrada musí být jiný materiál');

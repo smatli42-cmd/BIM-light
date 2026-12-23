@@ -25,10 +25,14 @@ export function polygonsOverlap(p: readonly Vec2[], q: readonly Vec2[]): boolean
   return edges(p).some(([a, b]) => edges(q).some(([c, d]) => properCross(a, b, c, d)));
 }
 
+/** Prořízne otvor desku? Pouhý dotyk hranou se nepočítá (na žádné straně desky). */
+export const cutsSlab = (s: Slab, outline: readonly Vec2[]): boolean =>
+  polygonsOverlap(s.outline, outline) && polygonsArea(clipRect(planePolygon(s.outline), outline)) > 1;
+
 /** Desky podlaží (hlavní model), které obrys otvoru zasáhne – nosná deska i podlaha. */
 export function slabsUnder(model: Model, storeyId: Id, outline: readonly Vec2[]): Slab[] {
   return allSlabs(model).filter(
-    (s) => s.storeyId === storeyId && s.variant.kind === 'main' && polygonsOverlap(s.outline, outline),
+    (s) => s.storeyId === storeyId && s.variant.kind === 'main' && cutsSlab(s, outline),
   );
 }
 

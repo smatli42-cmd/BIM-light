@@ -1,4 +1,5 @@
 // Společné části příkazů desky: načtení, kontrola obrysu a schémata parametrů.
+import { clipRect, planePolygon, polygonsArea } from '../../covering/polygon.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -55,5 +56,12 @@ export function reshaped(
   detached: readonly [Vec2, Vec2][] = detachedSegments(s),
 ): Slab {
   const { link: _l, ...rest } = s;
-  return relinkByContact(model, { ...rest, outline: [...outline] }, detached);
+  // Ostrov (šachta v místnosti) mimo nový obrys zanikne, přesahující se ořízne.
+  const holes = rest.holes?.flatMap((h) => {
+    const inside = clipRect(planePolygon(h), outline);
+    const lost = polygonsArea(planePolygon(h)) - polygonsArea(inside);
+    return lost < 1 ? [h] : inside.filter((q) => polygonsArea([q]) > 1).map((q) => q.outer);
+  });
+  const next = { ...rest, outline: [...outline], ...(holes && { holes }) };
+  return relinkByContact(model, next, detached);
 }
