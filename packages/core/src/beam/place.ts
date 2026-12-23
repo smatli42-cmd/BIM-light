@@ -2,8 +2,11 @@
 // referenční osa trámu): pozednice na koruně zdi, vaznice pod krokvemi, krokev ve spádnici roviny střechy.
 // Uložené umístění (`Beam.place`) se po každém příkazu přepočítá – posun nebo změna výšky zdi či sklonu
 // střechy trám posune (jako vázané desky, základ 16 / 24).
+import { union } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
+import { wallSolids } from '../room/bounding.ts';
 import { roofGeometry, planeZ } from '../roof/planes.ts';
 import type { Roof } from '../roof/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
@@ -21,6 +24,31 @@ const roofOf = (m: Model, id: string): Roof | undefined => {
   const el = m.elements[id];
   return el?.category === 'roof' ? el : undefined;
 };
+
+/** Vnější obvody stěn podlaží (sjednocení půdorysů bez děr – uzavřené místnosti jsou uvnitř). */
+const outerRings = modelMemo(
+  (storeyId: string) => storeyId,
+  (m: Model, storeyId: string): readonly (readonly Vec2[])[] => {
+    const ws = Object.values(m.elements).filter((e) => e.category === 'wall' && e.storeyId === storeyId);
+    return union([], wallSolids(m, ws as Wall[])).map((p) => p.outer);
+  },
+);
+
+/** Leží vnější strana zdi u líce se středem `a`? Těsně za vnějším lícem je bod mimo obvod domu. */
+function refIsOuter(m: Model, storeyId: string, a: Vec2, b: Vec2): boolean {
+  const t = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  const beyond = (p: Vec2, k: number) => ({
+    x: p.x + ((a.x - b.x) / t) * k,
+    y: p.y + ((a.y - b.y) / t) * k,
+  });
+  const inside = (p: Vec2) => outerRings(m, storeyId).some((r) => pointInPolygon(p, r));
+  const [ia, ib] = [inside(beyond(a, 20)), inside(beyond(b, -20))];
+  if (ia !== ib) return !ia;
+  // Neuzavřený obvod nebo vnitřní zeď: vnější líc je dál od těžiště stěn.
+  const c = storeyCentre(m, storeyId);
+  const d2 = (p: Vec2) => (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
+  return d2(a) >= d2(b);
+}
 
 /** Těžiště stěn podlaží (vnější líc = ten dál od něj). */
 function storeyCentre(m: Model, storeyId: string): Vec2 {
@@ -52,9 +80,7 @@ export function wallPlateAxis(
     x: (p.start.x + p.end.x) / 2,
     y: (p.start.y + p.end.y) / 2,
   });
-  const c = storeyCentre(m, w.storeyId);
-  const d2 = (p: Vec2) => (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
-  const [outer, inner] = d2(mid(fa)) >= d2(mid(fb)) ? [fa, fb] : [fb, fa];
+  const [outer, inner] = refIsOuter(m, w.storeyId, mid(fa), mid(fb)) ? [fa, fb] : [fb, fa];
   const io = { x: mid(inner).x - mid(outer).x, y: mid(inner).y - mid(outer).y };
   const t = Math.hypot(io.x, io.y) || 1;
   const n = { x: io.x / t, y: io.y / t };

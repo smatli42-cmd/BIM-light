@@ -44,8 +44,12 @@ export function trussCut(m: Model, roof: Roof): TrussCut | null {
       : null;
   if (!at) return null;
   const n = { x: -d.y, y: d.x };
-  const pts = roof.outline.flatMap((p) => [p.x * n.x + p.y * n.y - (at.x * n.x + at.y * n.y)]);
-  const [lo, hi] = [Math.min(...pts) - 1500, Math.max(...pts) + 1500];
+  const across = (p: Vec2) => p.x * n.x + p.y * n.y - (at.x * n.x + at.y * n.y);
+  const pts = roof.outline.map(across);
+  // Velký přesah: čára řezu vede až za okap.
+  const eaves = g.planes.flatMap((p) => p.polygon.map(across));
+  const lo = Math.min(Math.min(...pts) - 1500, Math.min(...eaves) - 500);
+  const hi = Math.max(Math.max(...pts) + 1500, Math.max(...eaves) + 500);
   const plates = beams.filter((b) => {
     if (b.role !== 'wallplate' && b.role !== 'purlin') return false;
     const v = unit({ x: b.end.x - b.start.x, y: b.end.y - b.start.y });

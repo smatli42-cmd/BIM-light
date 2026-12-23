@@ -65,6 +65,22 @@ function toBeam(
   };
 }
 
+/**
+ * Kus trámu, který rozdělil otvor (krokev `.d` / `.m1` / `.h`, pozednice `.0` / `.1`), se nestaví, když celý
+ * trám uživatel zamkl nebo smazal – jinak by dřevo leželo dvakrát, nebo se smazaný trám vrátil. Střední kus se
+ * nestaví ani přes zamčený krajní kus, který v tom místě byl dřív než druhý otvor.
+ */
+function coveredBy(existing: readonly Beam[], removed: ReadonlySet<string>) {
+  const locked = new Set(existing.flatMap((b) => (b.generator?.locked ? (b.generator.key ?? []) : [])));
+  return ({ role, key }: MemberSpec, built: boolean): boolean => {
+    const part = role === 'rafter' ? /\.(d|h|m\d+)$/ : role === 'wallplate' ? /(\.[01])+$/ : null;
+    const base = part ? key.replace(part, '') : key;
+    if (base === key) return false;
+    if (locked.has(base) || removed.has(base)) return true;
+    return !built && /\.m\d+$/.test(key) && (locked.has(`${base}.d`) || locked.has(`${base}.h`));
+  };
+}
+
 /** Přepočítá trámy generátoru z aktuální střechy (střecha chybí = model beze změny). */
 export function generateFrame(model: Model, frame: RoofFrame, newId: IdGenerator): Model {
   const roof = findRoof(model, frame.roofId);
@@ -73,7 +89,10 @@ export function generateFrame(model: Model, frame: RoofFrame, newId: IdGenerator
   const existing = frameBeams(model, frame.id);
   const byKey = new Map(existing.map((b) => [b.generator?.key ?? b.id, b] as const));
   const removed = new Set(frame.removed);
-  const specs = frameMembers(model, roof, frame.settings).filter((x) => !removed.has(x.key));
+  const covered = coveredBy(existing, removed);
+  const specs = frameMembers(model, roof, frame.settings).filter(
+    (x) => !removed.has(x.key) && !covered(x, byKey.has(x.key)),
+  );
   const ids = new Map<string, Id>();
   for (const b of existing) if (b.generator?.locked && b.generator.key) ids.set(b.generator.key, b.id);
   for (const m of specs) if (!ids.has(m.key)) ids.set(m.key, byKey.get(m.key)?.id ?? newId());

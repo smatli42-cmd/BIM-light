@@ -64,6 +64,15 @@ const beamIn = (m: Model, id: string): Beam | undefined => {
   return el?.category === 'beam' ? el : undefined;
 };
 
+/** Osa nad podlažím hostitele (sloupek, první krokev) převedená na podlaží trámu – mohou se lišit. */
+export function inStorey(m: Model, ax: MemberAxis, host: Beam, b: Beam): MemberAxis {
+  const level = (x: Beam) => m.storeys[x.storeyId]?.elevation ?? 0;
+  const d = level(host) - level(b);
+  if (typeof ax === 'string' || !d) return ax;
+  const up = (p: BeamPoint): BeamPoint => ({ ...p, z: r1(p.z + d) });
+  return { start: up(ax.start), end: up(ax.end) };
+}
+
 /**
  * Osa trámu podle uloženého umístění pásku / kleštiny / výměny; `missing` = hostitel zmizel (umístění se
  * zruší), null = trám nemá takové umístění.
@@ -73,10 +82,12 @@ export function memberAxis(m: Model, b: Beam): MemberAxis | 'missing' | null {
   if (!p || (p.kind !== 'brace' && p.kind !== 'collar' && p.kind !== 'trimmer')) return null;
   if (p.kind === 'brace') {
     const [post, purlin] = [beamIn(m, p.postId), beamIn(m, p.purlinId)];
-    return post && purlin ? braceAxis(m, post, purlin, p, beamSection(m, b).height) : 'missing';
+    return post && purlin
+      ? inStorey(m, braceAxis(m, post, purlin, p, beamSection(m, b).height), post, b)
+      : 'missing';
   }
   const [a, c] = [beamIn(m, p.rafterIds[0]), beamIn(m, p.rafterIds[1])];
   if (!a || !c) return 'missing';
-  if (p.kind === 'trimmer') return trimmerAxis(m, a, c, p.at);
-  return collarAxis(m, a, c, p.z, p.side, beamSection(m, b).width);
+  if (p.kind === 'trimmer') return inStorey(m, trimmerAxis(m, a, c, p.at), a, b);
+  return inStorey(m, collarAxis(m, a, c, p.z, p.side, beamSection(m, b).width), a, b);
 }

@@ -8,8 +8,9 @@
 // přetne, rozdělí na dva kusy. Počítá se v souřadnicích okapu roviny (s podél okapu, t kolmo).
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
-import { roofHoles } from '../roof/holes.ts';
-import { roofWindowHoles } from '../roof-window/cut.ts';
+import { roofHoleList } from '../roof/holes.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
+import { roofWindowHoleList } from '../roof-window/cut.ts';
 import type { RoofPlane } from '../roof/planes.ts';
 import { insidePoly, section, type FrameCtx, type MemberSpec } from './spec.ts';
 
@@ -28,17 +29,23 @@ const centroid = (p: readonly Vec2[]): Vec2 => ({
   y: p.reduce((s, q) => s + q.y, 0) / p.length,
 });
 
+/**
+ * Označení otvoru v klíči krokví a výměn: podle otvoru, ne podle pořadí – zámek a smazání trámu tak zůstanou
+ * u svého otvoru. Otvor vikýře se při úpravě staví znovu, platí jeho vikýř.
+ */
+const holeRef = (o: SlabOpening): string =>
+  (o.generator ? `${o.generator.generatorId}-${o.generator.key ?? ''}` : o.id).replace(/[^\w-]/g, '_');
+
 /** Otvory ve střeše, jejichž střed leží v rovině p (obdélník v souřadnicích okapu). */
 export function planeHoles(ctx: FrameCtx, p: RoofPlane, e: EdgeLine): PlaneHole[] {
   if (!ctx.s.trimmers) return [];
-  return [...roofHoles(ctx.model, ctx.roof.id), ...roofWindowHoles(ctx.model, ctx.roof.id)]
-    .map((h, i) => ({ h, i }))
-    .filter(({ h }) => insidePoly(centroid(h), p.polygon))
-    .map(({ h, i }) => {
+  return [...roofHoleList(ctx.model, ctx.roof.id), ...roofWindowHoleList(ctx.model, ctx.roof.id)]
+    .filter(({ outline: h }) => insidePoly(centroid(h), p.polygon))
+    .map(({ opening, outline: h }) => {
       const ss = h.map((q) => dot(e.d, q));
       const ts = h.map((q) => dot(e.n, q));
       return {
-        key: `x${p.edge}.${i}`,
+        key: `x${p.edge}.${holeRef(opening)}`,
         edge: p.edge,
         s0: Math.min(...ss),
         s1: Math.max(...ss),

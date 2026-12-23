@@ -1,15 +1,7 @@
 // Změna zarovnání osy hotového trámu (hlášení uživatele 2026-11-28): výchozí je „posunout osu“ – těleso
 // zůstane na místě a posune se jen osa (body start / end); `keepAxis` = osa stojí a těleso se posune
 // (Revit: změna Justification posune nosník). Zakončení konců a schéma jejich parametrů.
-import { beamFrame, beamSection } from '../../beam/geometry.ts';
-import {
-  BEAM_END_CUTS,
-  type Beam,
-  type BeamEndCut,
-  type BeamHAlign,
-  type BeamVAlign,
-} from '../../beam/types.ts';
-import { add3, mul3 } from '../../beam/vec3.ts';
+import { BEAM_END_CUTS, type Beam, type BeamEndCut } from '../../beam/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -51,20 +43,4 @@ export function checkCut(m: Model, b: Pick<Beam, 'id'>, c: BeamEndCut): BeamEndC
     return { kind: 'miter', elementId: c.elementId };
   }
   return { kind: c.kind };
-}
-
-const hOff = (v: BeamVAlign, h: number) => (v === 'top' ? -h / 2 : v === 'bottom' ? h / 2 : 0);
-const lOff = (a: BeamHAlign, w: number) => (a === 'left' ? -w / 2 : a === 'right' ? w / 2 : 0);
-
-/** Nové zarovnání se stejnou polohou tělesa: osa se posune o rozdíl středu průřezu. */
-export function realign(m: Model, b: Beam, vAlign: BeamVAlign, hAlign: BeamHAlign): Beam {
-  const { width, height } = beamSection(m, b);
-  const f = beamFrame(b.start, b.end, b.rotation);
-  const d = add3(
-    mul3(f.up, hOff(b.vAlign, height) - hOff(vAlign, height)),
-    mul3(f.left, lOff(b.hAlign, width) - lOff(hAlign, width)),
-  );
-  const r = (v: number) => Math.round(v * 10) / 10;
-  const move = (p: Beam['start']) => ({ x: r(p.x + d.x), y: r(p.y + d.y), z: r(p.z + d.z) });
-  return { ...b, vAlign, hAlign, start: move(b.start), end: move(b.end) };
 }

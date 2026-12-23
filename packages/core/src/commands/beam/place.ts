@@ -14,6 +14,7 @@ import {
 import type { Vec2 } from '../../geometry/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
+import { slabLevels } from '../../slab/geometry.ts';
 import { pointInPolygon } from '../../selection/pick.ts';
 import type { CommandContext } from '../types.ts';
 import { S } from '../schema.ts';
@@ -99,12 +100,15 @@ export const beamOnWall = defineCommand<{
   },
 });
 
-/** Deska podlaží, jejíž obrys obsahuje bod (spodek sloupku na ní). */
-function slabUnder(m: Model, storeyId: string, p: Vec2): string | null {
-  const s = Object.values(m.elements).find(
-    (e) => e.category === 'slab' && e.storeyId === storeyId && pointInPolygon(p, e.outline),
-  );
-  return s?.id ?? null;
+/** Deska podlaží, na které sloupek stojí: nejvyšší pod bodem, která není nad jeho vrškem ani strop podkroví. */
+function slabUnder(m: Model, storeyId: string, p: Vec2, top: number): string | null {
+  const z = top + (m.storeys[storeyId]?.elevation ?? 0);
+  const under = Object.values(m.elements)
+    .filter((e) => e.category === 'slab')
+    .filter((s) => s.storeyId === storeyId && s.slabFunction !== 'ceiling' && s.variant.kind === 'main')
+    .filter((s) => pointInPolygon(p, s.outline) && slabLevels(m, s).top < z - 1)
+    .sort((a, b) => slabLevels(m, b).top - slabLevels(m, a).top);
+  return under[0]?.id ?? null;
 }
 
 export const beamPost = defineCommand<{
@@ -138,8 +142,8 @@ export const beamPost = defineCommand<{
     const top = p.topId ? model.elements[p.topId] : undefined;
     if (p.topId && (!top || top.id === undefined || !['beam', 'slab'].includes(top.category)))
       fail('invalid', 'Vršek jde připojit jen k trámu nebo desce');
-    const slab = slabUnder(model, p.storeyId, p.point);
     const h = p.height ?? 2400;
+    const slab = slabUnder(model, p.storeyId, p.point, h);
     const post = newBeam(
       model,
       ctx,

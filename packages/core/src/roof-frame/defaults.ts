@@ -14,11 +14,11 @@ export function coreThickness(model: Model, roof: Roof): number {
   return roofLayers(model, roof).find((l) => l.function === 'core')?.thickness ?? 0;
 }
 
-/** Typ krokví: výška = tloušťka nosné vrstvy (nejužší takový), jinak výchozí krokev 80/160. */
+/** Typ krokví: výška = tloušťka nosné vrstvy (nejužší takové řezivo), jinak výchozí krokev 80/160. */
 export function rafterTypeFor(model: Model, roof: Roof): string {
   const core = coreThickness(model, roof);
   const fit = Object.values(model.beamTypes)
-    .filter((t) => t.height === core)
+    .filter((t) => t.height === core && t.profile.kind === 'rect')
     .sort((a, b) => a.width - b.width)[0];
   return fit?.id ?? defaultBeamTypeId(model, 'rafter');
 }

@@ -3,7 +3,7 @@
 // stejnou funkcí jako při vytvoření (beam/members.ts). Pásek bez uloženého umístění (starší projekt) ho
 // dostane ze zakončení konců (sloupek, vaznice). Kleština mění výšku obou fošen páru najednou.
 import { braceAxis, inferBracePlace } from '../../beam/brace.ts';
-import { collarAxis } from '../../beam/members.ts';
+import { collarAxis, inStorey } from '../../beam/members.ts';
 import { beamSection } from '../../beam/geometry.ts';
 import type { Beam } from '../../beam/types.ts';
 import type { Model } from '../../model/types.ts';
@@ -52,7 +52,9 @@ export const beamSetBrace = defineCommand<{
         ...(p.side !== undefined && { side: p.side >= 0 ? (1 as const) : (-1 as const) }),
       };
       const [post, purlin] = [beamIn(model, place.postId), beamIn(model, place.purlinId)];
-      const ax = axisOrFail(braceAxis(model, post, purlin, place, beamSection(model, b).height));
+      const ax = axisOrFail(
+        inStorey(model, braceAxis(model, post, purlin, place, beamSection(model, b).height), post, b),
+      );
       return lockIfGenerated({ ...b, ...ax, place });
     });
     return { model: putElements(model, out) };
@@ -69,6 +71,7 @@ function partner(m: Model, b: Beam): Beam | undefined {
       e.id !== b.id &&
       e.place?.kind === 'collar' &&
       e.place.side !== p.side &&
+      Math.abs(e.place.z - p.z) < 1 &&
       e.place.rafterIds[0] === p.rafterIds[0] &&
       e.place.rafterIds[1] === p.rafterIds[1],
   );
@@ -94,7 +97,9 @@ export const beamSetCollar = defineCommand<{ beamIds: string[]; z: number }>({
       const pl = b.place;
       if (pl?.kind !== 'collar') return fail('invalid', 'Trám není fošna párové kleštiny');
       const [a, c] = [beamIn(model, pl.rafterIds[0]), beamIn(model, pl.rafterIds[1])];
-      const ax = axisOrFail(collarAxis(model, a, c, p.z, pl.side, beamSection(model, b).width));
+      const ax = axisOrFail(
+        inStorey(model, collarAxis(model, a, c, p.z, pl.side, beamSection(model, b).width), a, b),
+      );
       return lockIfGenerated({ ...b, ...ax, place: { ...pl, z: p.z } });
     });
     return { model: putElements(model, out) };

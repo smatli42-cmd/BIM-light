@@ -3,6 +3,7 @@
 // ostatních položek) – do projektu se zkopíruje s prvním typem vikýře, jako šablona okna. Vrstvy zevnitř ven
 // jako v celé knihovně typů stěn (wall-type/library.ts). Materiály jsou z knihovny projektu: OSB = Dřevo,
 // KVH 60/160 s minerální vatou = Minerální vata (sloupky zatím jen ve skladbě – otázka 2, rozhodne etapa 2).
+import { freeMark } from '../commands/wall-type/shared.ts';
 import { storeTypeCompositions } from '../composition/store.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -43,6 +44,5 @@ export function dormerWallType(model: Model, newId: IdGenerator): { model: Model
     (mats.find((m) => m.source?.itemId === key) ?? mats.find((m) => m.name === BY_NAME[key]))?.id ?? '';
   const item = { ...DORMER_WALL_TYPE, layers: DORMER_WALL_TYPE.layers.filter((l) => byKey(l.material)) };
   const t = wallTypeFromLibrary(item, byKey, newId);
-  const mark = `S${Object.keys(model.wallTypes).length + 1}`;
-  return stored(model, { ...t, mark });
+  return stored(model, { ...t, mark: freeMark(model) });
 }

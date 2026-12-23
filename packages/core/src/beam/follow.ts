@@ -7,6 +7,7 @@ import { putElements } from '../model/update.ts';
 import { beamSection } from './geometry.ts';
 import { memberAxis } from './members.ts';
 import { underRoofZ, wallPlateAxis } from './place.ts';
+import { realign } from './realign.ts';
 import type { Beam } from './types.ts';
 
 const same = (a: Beam['start'], b: Beam['start']) =>
@@ -16,25 +17,44 @@ const same = (a: Beam['start'], b: Beam['start']) =>
 const onAxis = (b: Beam, s: Beam['start'], e: Beam['start']): Beam | null =>
   same(s, b.start) && same(e, b.end) ? null : { ...b, start: s, end: e };
 
+/** Trám na ose spočítané pro výchozí zarovnání (`v`, střed šířky); jiné zarovnání osu posune, těleso ne. */
+function aligned(m: Model, b: Beam, ax: Pick<Beam, 'start' | 'end'>, v: Beam['vAlign']): Beam | null {
+  const r = realign(
+    m,
+    { ...b, start: ax.start, end: ax.end, vAlign: v, hAlign: 'center' },
+    b.vAlign,
+    b.hAlign,
+  );
+  return onAxis(b, r.start, r.end);
+}
+
+/** Výměna leží na osách krokví, proto přebírá zarovnání první z nich. */
+function trimmerAlign(m: Model, b: Beam): Beam['vAlign'] {
+  const a = b.place?.kind === 'trimmer' ? m.elements[b.place.rafterIds[0]] : undefined;
+  return a?.category === 'beam' ? a.vAlign : 'bottom';
+}
+
 function placed(m: Model, b: Beam): Beam | null {
   const p = b.place;
   if (!p) return null;
   const member = memberAxis(m, b);
   if (member === 'missing') return dropPlace(b);
-  if (member !== null) return typeof member === 'string' ? null : onAxis(b, member.start, member.end);
+  if (member !== null) {
+    if (typeof member === 'string') return null;
+    const v = p.kind === 'trimmer' ? trimmerAlign(m, b) : 'center';
+    return aligned(m, b, member, v);
+  }
   const { width, height } = beamSection(m, b);
-  // Osa podle zarovnání: spodní líc na koruně zdi, horní líc pod krokvemi.
-  const lift = { bottom: 0, center: height / 2, top: height }[b.vAlign];
   if (p.kind === 'wall') {
     const ax = wallPlateAxis(m, p.wallId, p.align, width, p.overhang ?? 0);
     if (!ax) return dropPlace(b);
-    const up = (q: Beam['start']) => ({ ...q, z: q.z + lift });
-    return onAxis(b, up(ax.start), up(ax.end));
+    return aligned(m, b, ax, 'bottom');
   }
   if (p.kind !== 'underRoof') return null;
   const roofZ = underRoofZ(m, p.roofId, b.start, b.end, b.storeyId);
   if (roofZ === null) return dropPlace(b);
-  const z = roofZ - (height - lift);
+  // Horní líc pod krokvemi.
+  const z = roofZ - (height - { bottom: 0, center: height / 2, top: height }[b.vAlign]);
   if (Math.abs(z - b.start.z) < 0.05 && Math.abs(z - b.end.z) < 0.05) return null;
   return { ...b, start: { ...b.start, z }, end: { ...b.end, z } };
 }

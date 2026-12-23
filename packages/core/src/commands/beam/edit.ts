@@ -11,9 +11,11 @@ import {
 } from '../../beam/types.ts';
 import type { Model } from '../../model/types.ts';
 import { dropPlace } from '../../beam/follow.ts';
-import { checkCut, END_CUT_SCHEMA, realign } from './align.ts';
+import { realign } from '../../beam/realign.ts';
+import { checkCut, END_CUT_SCHEMA } from './align.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
+import { relinked } from '../../transform/movers-beam.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -69,7 +71,9 @@ function updated(m: Model, old: Beam, p: BeamUpdateParams): Beam {
     ...(p.status && { status: p.status }),
   };
   checkAxis(next.start, next.end);
-  return lockIfGenerated(p.start || p.end ? dropPlace(next) : next);
+  // Osa zadaná rukou nebo těleso posunuté zarovnáním (keepAxis) už neleží podle zdi, střechy ani krokví.
+  const free = p.start || p.end || ((p.vAlign || p.hAlign) && p.keepAxis);
+  return lockIfGenerated(free ? dropPlace(next) : next);
 }
 
 export const beamUpdate = defineCommand<BeamUpdateParams>({
@@ -147,8 +151,13 @@ export const beamMove = defineCommand<{
   ]),
   run(model, p, ctx) {
     const beams = p.beamIds.map((id) => beamOf(model, id));
-    const out = movedBeams(beams, p.vector, p.copy ? ctx.newId : undefined);
-    return { model: putElements(model, out), created: p.copy ? out.map((b) => b.id) : [] };
+    if (!p.copy) return { model: putElements(model, movedBeams(beams, p.vector)), created: [] };
+    // Zakončení a umístění kopie se v cíli přepojí, nebo uvolní (pravidla-interakce, přesun a kopie 7).
+    const copies = movedBeams(beams, p.vector, ctx.newId);
+    const map = new Map(copies.map((c, i) => [p.beamIds[i] as string, c.id]));
+    const r = { m: putElements(model, copies), map, copied: new Set(p.beamIds) };
+    const out = beams.map((b, i) => relinked(b, copies[i] as Beam, r));
+    return { model: putElements(model, out), created: out.map((b) => b.id) };
   },
 });
 

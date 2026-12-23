@@ -5,7 +5,7 @@
 // po změně modelu (members.ts → follow) i generátor krovu (plné vazby).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { beamAxis, beamSection, beamSolid } from './geometry.ts';
+import { beamFrame, beamAxis, beamSection, beamSolid } from './geometry.ts';
 import type { Beam, BeamPoint } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -83,6 +83,22 @@ export const bottomZ = (m: Model, b: Beam) =>
       .map((p) => p.z),
   );
 
+/**
+ * Vzdálenost líce sloupku od osy ve směru `dir` (půdorys). Obdélníkový sloupek 100/200 má napříč jiný rozměr
+ * než podél; čtvercový bere vždy půl šířky.
+ */
+export function postHalf(
+  size: { readonly width: number; readonly height: number },
+  rotation: number,
+  dir: Vec2,
+): number {
+  if (Math.abs(size.width - size.height) < 0.1) return size.width / 2;
+  const f = beamFrame({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, rotation);
+  const along = (v: { x: number; y: number }) => Math.abs(v.x * dir.x + v.y * dir.y);
+  const [l, u] = [along(f.left), along(f.up)];
+  return Math.min(size.width / 2 / Math.max(l, 1e-9), size.height / 2 / Math.max(u, 1e-9));
+}
+
 /** Vstup pásku ze sloupku a vaznice v modelu; text = chyba. */
 function braceInput(
   m: Model,
@@ -102,7 +118,7 @@ function braceInput(
   return {
     origin: post.start,
     dir,
-    half: beamSection(m, post).width / 2,
+    half: postHalf(beamSection(m, post), post.rotation, dir),
     floorZ,
     postBottomZ: floorZ + Math.min(post.start.z, post.end.z),
     purlinBottomZ: bottomZ(m, purlin),
@@ -148,12 +164,13 @@ export function inferBracePlace(m: Model, b: Beam): Extract<Beam['place'], { kin
   if (!post || !purlin) return null;
   const d = { x: purlin.end.x - purlin.start.x, y: purlin.end.y - purlin.start.y };
   const v = { x: b.end.x - post.start.x, y: b.end.y - post.start.y };
+  const arm = Math.hypot(v.x, v.y) || 1;
   const run = Math.hypot(b.end.x - b.start.x, b.end.y - b.start.y);
   if (run < 1) return null;
   const angle = Math.atan2(Math.abs(b.end.z - b.start.z), run) / RAD;
   // Osa na líci sloupku (prodloužení / zkrácení od uloženého začátku), pak o půl průřezu níž.
   const ds = Math.hypot(b.start.x - post.start.x, b.start.y - post.start.y);
-  const half = beamSection(m, post).width / 2;
+  const half = postHalf(beamSection(m, post), post.rotation, { x: v.x / arm, y: v.y / arm });
   const zFace = b.start.z + (half - ds) * Math.tan(angle * RAD);
   const eB = m.storeys[b.storeyId]?.elevation ?? 0;
   const eP = m.storeys[post.storeyId]?.elevation ?? 0;

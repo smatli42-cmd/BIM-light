@@ -66,8 +66,11 @@ function collarFromDrag(m: Model, b: Beam, ctx: CommandContext, p: BeamInSection
   const rafters = ids.map((id) => (id ? m.elements[id] : undefined));
   const ok = rafters.every((r) => r?.category === 'beam' && ['rafter', 'hip', 'valley'].includes(r.role));
   if (!ok) return null;
-  const z = (b.start.z + b.end.z) / 2;
-  return collarPairBeams(m, ctx, rafters[0] as Beam, rafters[1] as Beam, r1(z), p);
+  // Výška kleštiny se zadává nad podlažím první krokve, ne nad podlažím, ve kterém se kreslí.
+  const level = (id: string) => m.storeys[id]?.elevation ?? 0;
+  const first = rafters[0] as Beam;
+  const z = (b.start.z + b.end.z) / 2 + level(b.storeyId) - level(first.storeyId);
+  return collarPairBeams(m, ctx, first, rafters[1] as Beam, r1(z), p);
 }
 
 export const beamInSection = defineCommand<BeamInSectionParams>({
