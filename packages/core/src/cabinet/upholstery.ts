@@ -7,8 +7,9 @@ import type { MeshPlacement } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { fittedPart, fittedProblem, isPartType, type FittedPart, type PlacedPart } from './custom-part.ts';
 import { FITTING_PREFIX, type CabinetFitting } from './fittings.ts';
-import { boardBox, cabinetBox, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
+import { boardBox, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
+import { hardFace, upholsterySide } from './upholstery-side.ts';
 import { FIELD_GAP, type UpholsterySide } from './upholstery-types.ts';
 
 /** Směry plochy v soustavě skříně při pohledu zvenku: vpravo, nahoru, ven. */
@@ -29,31 +30,6 @@ const FACES: Readonly<Record<UpholsterySide, Face>> = {
 
 const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
 const add = (a: Vec3, b: Vec3, k: number): Vec3 => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
-
-/** Strany, na které jde čalounění dílce dát (široké plochy desky). */
-export const sidesOf = (b: Pick<Board, 'orientation'>): readonly UpholsterySide[] =>
-  b.orientation === 'flat'
-    ? ['top', 'bottom']
-    : b.orientation === 'front'
-      ? ['front', 'back']
-      : ['left', 'right'];
-
-/** Strana čalounění: zadaná, jinak nahoře, vpředu a u boku dovnitř kusu. */
-export function upholsterySide(c: Cabinet, b: Board, side: UpholsterySide | undefined): UpholsterySide {
-  const sides = sidesOf(b);
-  if (side && sides.includes(side)) return side;
-  if (b.orientation !== 'side') return sides[0] as UpholsterySide;
-  const [k, all] = [boardBox(b), cabinetBox(c)];
-  return k.x + k.dx / 2 > all.x + all.dx / 2 ? 'left' : 'right';
-}
-
-/** Strana nového čalounění bez zadané strany: výchozí, a když už čalounění má, ta druhá; null = obě plné. */
-export function freeUpholsterySide(c: Cabinet, b: Board): UpholsterySide | null {
-  const own = (c.fittings ?? []).filter((f) => f.kind === 'upholstery' && f.host === b.id);
-  const taken = new Set(own.map((f) => upholsterySide(c, b, f.side)));
-  const first = upholsterySide(c, b, undefined);
-  return [first, ...sidesOf(b)].find((k) => !taken.has(k)) ?? null;
-}
 
 /** Rozměr plochy a její levý spodní roh. */
 function faceOf(k: LocalBox, side: UpholsterySide) {
@@ -164,6 +140,7 @@ const mm = (n: number) => String(Math.round(n));
 export function upholsteryProblem(m: Model, c: Cabinet, x: CabinetFitting): string | null {
   const host = x.kind === 'upholstery' ? c.boards.find((b) => b.id === x.host) : undefined;
   if (!host || !isPartType(m, x.typeId ? m.itemTypes[x.typeId] : undefined, 'upholstery')) return null;
+  if (hardFace(host)) return `Čalounění na dílci ${host.name} je na skle nebo zrcadle – odeber ho`;
   const { size } = upholsteryGrid(c, host, x);
   if (size.w <= 0 || size.h <= 0)
     return `Na čalounění dílce ${host.name} nezbylo místo – zmenši odsazení, spáru nebo počet polí`;

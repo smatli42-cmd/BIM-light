@@ -7,7 +7,7 @@ import {
   type InsetEdge,
   type UpholsteryFields,
 } from '../../cabinet/upholstery-types.ts';
-import { freeUpholsterySide, sidesOf, upholsterySide } from '../../cabinet/upholstery.ts';
+import { freeUpholsterySide, sidesOf, upholsterySide } from '../../cabinet/upholstery-side.ts';
 import type { Board, Cabinet } from '../../cabinet/types.ts';
 import type { ItemParams } from '../../item/types.ts';
 import { PARAMS_SCHEMA } from '../item/shared.ts';
@@ -119,4 +119,16 @@ export function onFreeSide(c: Cabinet, f: CabinetFitting): CabinetFitting {
     freeUpholsterySide(c, b) ??
     fail('invalid-params', `dílec ${b.id} už má čalounění z obou stran – zadej side a odsazení inset`);
   return side === upholsterySide(c, b, undefined) ? f : { ...f, side };
+}
+
+/** Na jinak otočeném dílci dosavadní strana neplatí – čalounění vezme jeho výchozí nebo volnou. */
+export function onNewHost(
+  c: Cabinet,
+  f: CabinetFitting,
+  p: UpholsteryInput & { host?: string },
+): CabinetFitting {
+  const b = f.kind === 'upholstery' && p.host && !p.side && c.boards.find((x) => x.id === p.host);
+  if (!b || !f.side || sidesOf(b).includes(f.side)) return f;
+  const { side: _old, ...rest } = f;
+  return onFreeSide(c, rest);
 }

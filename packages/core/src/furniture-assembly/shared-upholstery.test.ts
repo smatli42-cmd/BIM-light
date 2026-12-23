@@ -43,6 +43,23 @@ describe(`${P}: společné čalounění se vzorem`, () => {
     expect([s.foam().length, s.parts().length]).toEqual([1, 0]);
   });
 
+  it(`${P}: vzor, který se na sedák nevejde, příkaz odmítne a hladká pěna zůstane`, () => {
+    const s = bench();
+    const err = (p: object) => {
+      const r = s.f.editor.execute('assembly.updateSharedPart', { id: s.id, ...p });
+      return r.ok ? '' : r.error.message;
+    };
+    const plain = { template: 'upholstery-plain' };
+    expect(err({ upholstery: { ...plain, cols: 5, gap: 500 } })).toMatch(/nezbylo místo/);
+    expect(err({ foam: 8, upholstery: plain })).toMatch(/pěnou 8 mm/);
+    expect([s.foam().length, s.parts().length]).toEqual([1, 0]);
+    s.set({ upholstery: plain });
+    expect(err({ foam: 200 })).toMatch(/pěnou 200 mm/);
+    expect(err({ upholstery: { cols: 20, gap: 100 } })).toMatch(/nezbylo místo/);
+    expect(err({ name: 'Sedák u okna' })).toBe('');
+    expect(s.parts()).toHaveLength(1);
+  });
+
   it(`${P}: širší kus sedák prodlouží, pěna dílu a tloušťka čalounění jsou jedno číslo`, () => {
     const s = bench();
     s.set({ upholstery: { template: 'upholstery-squares', cols: 3 } });

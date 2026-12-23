@@ -2,14 +2,12 @@
 // háčky, věšákovou lištu a úchyt zrcadla; tabulka rozpětí polic projektu (hláška průhybu). Jeden krok Zpět.
 import {
   FITTING_KINDS,
-  FITTING_NAMES,
   nextFittingId,
   type CabinetFitting,
   type FittingKind,
 } from '../../cabinet/fittings.ts';
 import { fittingProblem } from '../../cabinet/custom-parts.ts';
 import { SHELF_MATERIALS, type ShelfSpanRule } from '../../cabinet/spans.ts';
-import type { Board } from '../../cabinet/types.ts';
 import { sharedFoam, withoutPattern } from '../../furniture-assembly/shared-upholstery.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -22,10 +20,12 @@ import {
   checkUpholsteryKeys,
   mergedUpholstery,
   onFreeSide,
+  onNewHost,
   UPHOLSTERY_SCHEMA,
 } from './upholstery-fields.ts';
-import { withPattern } from './upholstery-pattern.ts';
+import { checkPatternParams, withPattern } from './upholstery-pattern.ts';
 import type { UpholsteryInput } from './upholstery-fields.ts';
+import { checkHost } from './fitting-hosts.ts';
 
 type Fields = Partial<Omit<CabinetFitting, 'id' | 'kind' | 'typeId' | keyof UpholsteryInput>> &
   UpholsteryInput & { part?: PartParam | null };
@@ -66,7 +66,13 @@ const FIELDS: Record<string, JsonSchema> = {
 const KEYS = ['count', 'x', 'z', 'spacing', 'length', 'height'] as const;
 
 /** Podpěra nebo čalounění, které na dílec nejde, se nezaloží – jinak by čnělo do vzduchu bez hlášky. */
-function checkPart(m: Model, c: ReturnType<typeof cabinetOf>, f: CabinetFitting): void {
+function checkPart(
+  m: Model,
+  c: ReturnType<typeof cabinetOf>,
+  f: CabinetFitting,
+  params?: UpholsteryInput['params'],
+): void {
+  checkPatternParams(m, f, params);
   const why = fittingProblem(m, c, f);
   if (why) fail('invalid', why);
 }
@@ -95,25 +101,6 @@ function merged(f: CabinetFitting, p: Fields & Record<string, unknown>): Cabinet
     if (typeof v === 'number') out[k] = Math.round(v);
   }
   return out as unknown as CabinetFitting;
-}
-
-const HOSTS: Record<FittingKind, [(b: Board) => boolean, string]> = {
-  bracket: [(b) => b.orientation === 'flat', 'vodorovnou polici'],
-  pin: [(b) => b.orientation === 'flat', 'vodorovnou polici'],
-  hook: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
-  hangerRail: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
-  mirrorClip: [(b) => b.role === 'mirror', 'zrcadlo'],
-  caster: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],
-  foot: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],
-  upholstery: [(b) => b.role !== 'glass' && b.role !== 'mirror', 'desku (ne na sklo ani zrcadlo)'],
-};
-
-/** Hostitel musí existovat a sedět k druhu kování (konzole na polici, háček na desku, úchyt na zrcadlo). */
-function checkHost(c: ReturnType<typeof cabinetOf>, kind: FittingKind, host: string | undefined): void {
-  if (host === undefined) return;
-  const b = c.boards.find((x) => x.id === host) ?? fail('not-found', `Dílec ${host} ve skříni není`);
-  const [ok, what] = HOSTS[kind];
-  if (!ok(b)) fail('invalid', `${FITTING_NAMES[kind]} patří na ${what}, dílec ${b.name} to není`);
 }
 
 function checkFace(c: ReturnType<typeof cabinetOf>, f: CabinetFitting): void {
@@ -162,7 +149,7 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     const f = onFreeSide(c, merged({ id: nextFittingId(c.fittings), kind, host: p.host }, p));
     checkFace(c, f);
     const got = withPart(model, ctx, f, part);
-    checkPart(got.model, c, got.fitting);
+    checkPart(got.model, c, got.fitting, p.params);
     return { model: putCabinet(got.model, { ...c, fittings: [...(c.fittings ?? []), got.fitting] }) };
   },
 });
@@ -186,10 +173,10 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
       c.fittings?.find((x) => x.id === fittingId) ?? fail('not-found', `Kování ${fittingId} ve skříni není`);
     checkHost(c, f.kind, p.host);
     checkUpholsteryKeys(f.kind, p);
-    const next = merged(f, p);
+    const next = onNewHost(c, merged(f, p), p);
     if (p.side || p.host) checkFace(c, next);
     const got = withPart(model, ctx, next, part);
-    if (part || p.host || f.kind === 'upholstery') checkPart(got.model, c, got.fitting);
+    if (part || p.host || f.kind === 'upholstery') checkPart(got.model, c, got.fitting, p.params);
     const fittings = (c.fittings ?? []).map((x) => (x.id === fittingId ? got.fitting : x));
     return { model: putCabinet(got.model, sharedFoam({ ...c, fittings }, got.fitting)) };
   },

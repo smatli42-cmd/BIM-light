@@ -22,7 +22,7 @@ function Shape({ p, run }: PartProps & { run: Run }) {
         onChange={(e) => run({ kind: e.currentTarget.value })}
       >
         {!kind && <option value="">{partShapeName(p)}</option>}
-        {shownKinds().map((k) => (
+        {shownKinds(kind?.key).map((k) => (
           <option key={k.key} value={k.key}>
             {k.label}
           </option>

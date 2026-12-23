@@ -72,6 +72,12 @@ Testy: `item-template/cushion.test.ts`, `example-upholstery.test.ts`, `cabinet/u
 - Švy v pohledu od podrobnosti Projekt, v půdorysu až v podrobnosti Vše. Styl pohledu je umí vypnout (dvě nové
   položky kresby skříně).
 - Řez v hrubé podrobnosti je jedna plocha s materiálem pěny.
+- Šrafa řezu se řídí stylem jako u desek: dnešní styly ji u nábytku vypínají, takže ani pěna šrafu nemá. Materiály ji
+  nesou (pěna, překližka) a styl, který ji u nábytku zapne, ji ukáže i u čalounění.
+- Vzor, který se na společný sedák nebo opěrák nevejde (záporné pole, pěna mimo meze šablony), příkaz odmítne; hladká
+  pěna zůstane. Neznámá míra vzoru v `params` je chyba s výčtem měr, které vzor má.
+- Dvířka změněná na sklo: čalounění samo nezmizí, kontrola ho nahlásí. Přesun na jinak otočený dílec vezme jeho
+  výchozí stranu.
 - Knoflík má okraj nad potahem, aby byl v pohledu celý.
 
 **Společný sedák a opěrák**

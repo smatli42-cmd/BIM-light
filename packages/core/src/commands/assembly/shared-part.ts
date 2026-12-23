@@ -206,7 +206,7 @@ export const assemblyUpdateSharedPart = defineCommand<Fields & { id: Id }>({
       ...(p.name?.trim() && { name: p.name.trim() }),
       shared: bound(model, a, c.shared, p),
     };
-    const out = withSharedUpholstery(model, ctx, placed(model, next, null, p.materialId), p.upholstery);
+    const out = withSharedUpholstery(model, ctx, placed(model, next, null, p.materialId), p.upholstery, c);
     return { model: putCabinet(out.model, out.cabinet) };
   },
 });
