@@ -63,15 +63,16 @@ export const sheetPlace = defineCommand<{
   name: 'sheet.place',
   label: 'Umístit na výkres',
   description:
-    'Umístí pohled na výkres jako živou kresbu (měřítko a výřez patří pohledu). Bez sheetId vytvoří nový ' +
-    'výkres ve složce folderId. source.kind storey = podlaží: nejdřív se uloží jako pohled. at = střed kresby ' +
-    'na papíře (mm od levého dolního rohu); bez něj volné místo nad razítkem. Jeden krok Zpět.',
+    'Umístí pohled na výkres jako živou kresbu (měřítko a výřez patří pohledu): půdorys, řez, výkres místnosti, ' +
+    'výkaz i 3D pohled (perspektivu, view3d). Bez sheetId vytvoří nový výkres ve složce folderId. source.kind ' +
+    'storey = podlaží: nejdřív se uloží jako pohled. at = střed kresby na papíře (mm od levého dolního rohu); bez něj volné místo nad razítkem. Jeden krok Zpět.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id, folderId: S.id, source: SOURCE, at: S.point }, ['source']),
   examples: [
     { sheetId: 'SHEET_ID', source: { kind: 'view', id: 'VIEW_ID' } },
     { folderId: 'FOLDER_ID', source: { kind: 'storey', id: 'STOREY_ID' } },
     { sheetId: 'SHEET_ID', source: { kind: 'section', id: 'SECTION_ID' }, at: { x: 300, y: 150 } },
+    { sheetId: 'SHEET_ID', source: { kind: 'view3d', id: 'VIEW3D_ID' } },
   ],
   run(model, p, ctx) {
     let m = model;

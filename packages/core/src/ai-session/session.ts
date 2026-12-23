@@ -11,6 +11,8 @@ import type { Model, VariantRef } from '../model/types.ts';
 import { stepsLabel } from '../stair/calc.ts';
 import { stairGeometry } from '../stair/geometry.ts';
 import { toToolName } from './api-tools.ts';
+import { canonicalName } from './command-search.ts';
+import { resultShape, shapeResult } from './command-shape.ts';
 import { COMMAND_TOOLS, findCommands, similarNames } from './command-tools.ts';
 import { findingsDelta, modelDiff } from './diff.ts';
 import { SESSION_TOOLS, STAIR_TOOLSET, withDryRun } from './toolset.ts';
@@ -44,6 +46,9 @@ export type AiChanges = ReturnType<AiSession['changes']>;
 type StairLine = { id: string; error: string } | { id: string; label: string; perFlight: number[] };
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
+
+/** Zápis prošel, ale model zůstal stejný (např. posun stěny podél její osy) – AI to nesmí hlásit jako hotové. */
+const UNCHANGED = 'Příkaz proběhl, ale nic nezměnil – ověř současný stav dotazem a zkontroluj parametry.';
 
 /** Nástroje sezení: dávka, krok zpět a obecný přístup k registru (command.find / command.run). */
 const OWN_TOOLS: readonly ToolDescription[] = [...SESSION_TOOLS, ...COMMAND_TOOLS];
@@ -151,17 +156,24 @@ export class AiSession {
 
   /** command.run: libovolný příkaz nebo dotaz registru stejnou cestou jako nástroje sady. */
   private run(p: Record<string, unknown>): ToolReply {
-    const { name, args = {}, dryRun, ...extra } = p;
+    const { name: given, args = {}, dryRun, fields: _f, limit: _l, offset: _o, ...extra } = p;
     const bad = Object.keys(extra);
-    if (bad.length) return fail('invalid-params', `${bad.join(', ')}: neznámý parametr (name, args, dryRun)`);
-    if (typeof name !== 'string' || !name) return fail('invalid-params', 'name: chybí jméno příkazu');
+    if (bad.length)
+      return fail('invalid-params', `${bad.join(', ')}: neznámý parametr (parametry příkazu patří do args)`);
+    if (typeof given !== 'string' || !given) return fail('invalid-params', 'name: chybí jméno příkazu');
+    const name = canonicalName(this.registry, given);
     if (!args || typeof args !== 'object' || Array.isArray(args))
       return fail('invalid-params', 'args: má být objekt s parametry příkazu');
     if (dryRun !== undefined && typeof dryRun !== 'boolean')
       return fail('invalid-params', 'dryRun: má být true / false');
     if (OWN_TOOLS.some((t) => t.name === name))
       return fail('invalid', `${name} je samostatný nástroj – volej ${toToolName(name)} přímo`);
-    if (this.registry.getQuery(name)) return this.query(name, args as Record<string, unknown>);
+    const shape = resultShape(p);
+    if (typeof shape === 'string') return fail('invalid-params', shape);
+    if (this.registry.getQuery(name)) {
+      const r = this.query(name, args as Record<string, unknown>);
+      return r.ok && shape ? shapeResult(r.data, shape) : r;
+    }
     if (!this.registry.get(name))
       return fail(
         'unknown-tool',
@@ -195,6 +207,7 @@ export class AiSession {
         ...r.output,
         ...(mark ? { dryRun: true } : {}),
         ...this.changes(before, after),
+        ...(after === before ? { unchanged: UNCHANGED } : {}),
         ...(r.notes ? { notes: r.notes } : {}),
         ...(this.batch ? { batch: this.batch.label } : {}),
       },
