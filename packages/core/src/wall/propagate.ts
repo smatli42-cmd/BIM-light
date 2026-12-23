@@ -12,7 +12,7 @@ import {
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds } from '../model/update.ts';
-import { connectionsOf, findWall, sidesFor, typeToEnd } from './queries.ts';
+import { connectionsOf, findWall, getWall, sidesFor, typeToEnd } from './queries.ts';
 import type { Wall } from './types.ts';
 
 /**
@@ -31,9 +31,7 @@ class Draft {
   readonly removedRelations = new Set<Id>();
   constructor(readonly model: Model) {}
   wall(id: Id): Wall {
-    const w = this.walls.get(id) ?? findWall(this.model, id);
-    if (!w) throw new Error(`Stěna ${id} neexistuje`);
-    return w;
+    return this.walls.get(id) ?? getWall(this.model, id);
   }
   setEnd(id: Id, end: PathEnd, p: { x: number; y: number }) {
     const w = this.wall(id);
@@ -60,7 +58,8 @@ function follow(d: Draft, id: Id, motion: WallMotion, connId: Id, fixed: Set<Id>
   const conn = d.model.relations[connId];
   if (conn?.kind !== 'wall-connection') return null;
   const { own, other } = sidesFor(conn, id);
-  if (fixed.has(other.wallId)) return null;
+  // Visící napojení (vadný soubor) se přeskočí, jako v kresbě uzlů (junction/nodes.ts).
+  if (fixed.has(other.wallId) || !findWall(d.model, other.wallId)) return null;
   const ownEnd = typeToEnd(own.at);
   const otherEnd = typeToEnd(other.at);
   const w = d.wall(id);

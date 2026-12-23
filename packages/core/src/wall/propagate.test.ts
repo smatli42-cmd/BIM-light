@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
+import { CommandFailure } from '../commands/types.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { omitIds } from '../model/update.ts';
 import { fixture, near, room } from '../testing/fixture.ts';
+import { getWall, wallSection } from './queries.ts';
 
 describe('katalog-kresleni / část 7 a základ 25: pohne se vybraná, napojené se natáhnou, ostatní stojí', () => {
   it('část 7: odsazení stěny natáhne obě navazující stěny v rozích, protější stojí', () => {
@@ -88,5 +94,23 @@ describe('katalog-kresleni / část 7 a základ 25: pohne se vybraná, napojené
     f.run('wall.disconnect', { wallId: left, end: 'end' });
     f.run('wall.offset', { wallId: top, distance: 500 });
     expect(f.wall(left).path.end).toEqual({ x: 0, y: 3000 });
+  });
+
+  it('fronta 10-3: visící napojení na neexistující stěnu posun nezastaví', () => {
+    const f = fixture();
+    const [left, top] = room(f);
+    const m = { ...f.model, elements: omitIds(f.model.elements, [left]) };
+    const editor = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds(9) });
+    const r = editor.execute('wall.move', { wallIds: [top], vector: { x: 0, y: 500 } });
+    expect(r.ok ? '' : r.error.message).toBe('');
+    expect(getWall(editor.model, top).path.start.y).toBe(3500);
+  });
+
+  it('fronta 10-3: stěna s neexistujícím typem = odmítnutí, ne pád programu', () => {
+    const f = fixture();
+    const w = f.line({ x: 0, y: 0 }, { x: 3000, y: 0 });
+    const model = { ...f.model, wallTypes: {} };
+    expect(() => getWall(model, 'neni')).toThrow(CommandFailure);
+    expect(() => wallSection(model, getWall(model, w))).toThrow(CommandFailure);
   });
 });

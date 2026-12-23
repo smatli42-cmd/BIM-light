@@ -1,4 +1,5 @@
 // Dotazy nad stěnami v modelu (bez změn dat).
+import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { PathEnd } from '../geometry/index.ts';
 import { countWork } from '../memo/work-counts.ts';
@@ -9,7 +10,7 @@ import type { Wall, WallType } from './types.ts';
 
 export function getWall(model: Model, id: Id): Wall {
   const el = model.elements[id];
-  if (!el || el.category !== 'wall') throw new Error(`Stěna ${id} neexistuje`);
+  if (!el || el.category !== 'wall') fail('not-found', `Stěna ${id} neexistuje`);
   return el;
 }
 
@@ -21,7 +22,7 @@ export function findWall(model: Model, id: Id | null | undefined): Wall | undefi
 
 export function getWallType(model: Model, id: Id): WallType {
   const t = model.wallTypes[id];
-  if (!t) throw new Error(`Typ stěny ${id} neexistuje`);
+  if (!t) fail('not-found', `Typ stěny ${id} neexistuje`);
   return t;
 }
 

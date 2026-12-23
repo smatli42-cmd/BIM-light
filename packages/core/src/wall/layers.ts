@@ -1,5 +1,6 @@
 // Vrstvy stěny v příčném řezu: kde leží líce a hranice vrstev vůči referenční čáře.
 // Offset = vzdálenost v mm doleva od směru kreslení (záporná = doprava).
+import { fail } from '../commands/types.ts';
 import { variableLayerIndex } from '../wall-type/composition.ts';
 import type { HeightBand, ReferenceLine, Wall, WallFace, WallLayer, WallTaper, WallType } from './types.ts';
 
@@ -15,7 +16,7 @@ export function bandAt(type: WallType, heightAboveBase: number): HeightBand {
     if (heightAboveBase < top) return band;
   }
   const last = type.bands[type.bands.length - 1];
-  if (!last) throw new Error(`Typ stěny ${type.name} nemá žádný pás`);
+  if (!last) fail('invalid', `Typ stěny ${type.name} nemá žádný pás`);
   return last;
 }
 
