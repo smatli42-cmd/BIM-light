@@ -6,6 +6,7 @@ import { labelTypeUsage } from '../label/usage.ts';
 import { labelList } from '../queries/label-list.ts';
 import { drawSection } from '../section/draw.ts';
 import { PdfLayers } from '../pdf/layers.ts';
+import { SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { drawView } from '../view/draw-view.ts';
 import { sectionLabelAt, sectionLabelsOf } from './pick.ts';
 import { house, prims, texts } from './testing.ts';
@@ -46,6 +47,21 @@ describe(`${P}/2: okna, dveře a stěny v řezu a pohledu`, () => {
     expect(texts(f, facade, w1)).toEqual(['O01', '900']);
     f.run('opening.setTag', { openingId: door, tag: 'D12' });
     expect(texts(f, facade, door)).toEqual(['D12']);
+  });
+
+  it(`${P}/6: popiska na okně zakryje rám a značku otevírání, i když typ výplň nemá; půdorys bez podkladu`, () => {
+    const { f, facade, show, w1 } = house();
+    show(facade);
+    const all = prims(f, facade, w1);
+    const mask = all.findIndex((p) => p.kind === 'fill' && p.source.role === SYMBOL_MASK_ROLE);
+    expect(mask).toBeGreaterThan(-1);
+    // Kresba okna je pod podkladem, obrys a text popisky nad ním.
+    expect(all.slice(mask + 1).map((p) => p.kind)).toEqual(['line', 'text']);
+    const plan = drawView(f.model, f.viewId).primitives;
+    expect(plan.some((p) => p.source.elementId === w1 && p.source.role === SYMBOL_MASK_ROLE)).toBe(false);
+    // Text bez obrysu podklad nedostane.
+    f.run('labelType.update', { target: 'window', shape: 'none' });
+    expect(prims(f, facade, w1).some((p) => p.source.role === SYMBOL_MASK_ROLE)).toBe(false);
   });
 
   it(`${P}/2: dveře v pohledu umí i šířku a výšku, obě popiskami přes sebe nejdou`, () => {

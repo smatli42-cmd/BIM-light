@@ -461,9 +461,9 @@ Maketa vlastní obrázek stěny nemá; vzorem jsou obrázky 1, 8 a 10.
 8. **Vrstva se jmenuje „Popisky nábytku“**, protože „Nábytek“ už ve stromu je. Značky a popisy stěn ve větvi Popisky jsou.
    Popisky oken a dveří dál zapíná styl pohledu, vlastní vrstvu nemají. Starší projekt větev nedostane (bez převodu).
 
-## Editor popisek P5 – řezy, pohledy, podmínka, přepis označení (2026-12-23, čeká na schválení)
+## Editor popisek P5 – řezy, pohledy, podmínka, přepis označení (schváleno uživatelem 23. 12. 2026)
 
-Scéna `?ukazka=popisky-rezy&flags=popisky-rezy`. Formát dat 152 (posun popisky ve výkrese), bez převodu. Dosavadní zlaté
+Scéna `?ukazka=popisky-rezy`. Formát dat 152 (posun popisky ve výkrese), bez převodu. Dosavadní zlaté
 snímky beze změny.
 
 | Akceptační list | Test |
@@ -476,7 +476,7 @@ snímky beze změny.
 | 6 výkres a PDF ve vrstvě Popisky | `section-label.test.ts`, `samples/popisky-rezy-sample.test.ts` |
 | 7 AI | `ai/scenario-section-labels.test.ts` |
 
-### Rozhodl Code (Editor popisek P5, k potvrzení)
+### Rozhodl Code (Editor popisek P5, schváleno uživatelem 23. 12. 2026)
 
 1. **Výchozí vypnuté.** Revit kreslí popisky v každém pohledu zvlášť a přidává je příkaz Tag All, Archicad půdorysné
    značky v řezu nekreslí vůbec. Český předpis pro popisky oken v pohledu jsem nenašel (neověřeno); označení v kroužku
@@ -493,3 +493,5 @@ snímky beze změny.
 7. **Dvojklik na značku stěny** mění značku typu, tedy všechny stěny typu. U oken, dveří a nábytku prázdné
    označení vrátí číslo podle pořadí, značka stěny prázdná být nesmí.
 8. **Mimo P5:** rozvinuté pohledy místnosti, 3D pohledy na výkrese, střešní okna.
+9. **Podklad** (doplněno při zapnutí podle PDF): popiska okna a dveří s obrysem má v řezu a pohledu vždy bílý podklad, i když
+   typ výplň nemá; O03 na sloupku jinak nešlo přečíst. Půdorys beze změny.

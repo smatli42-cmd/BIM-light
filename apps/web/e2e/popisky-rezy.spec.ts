@@ -1,7 +1,7 @@
-// Prohlížečové testy popisek v řezech a pohledech (docs/navrh-editor-popisek.md, etapa P5; scéna popisky-rezy,
-// přepínač popisky-rezy): zapnutí v info boxu, tažení, dvojklik na označení a popsání s podmínkou.
+// Prohlížečové testy popisek v řezech a pohledech (docs/navrh-editor-popisek.md, etapa P5; scéna
+// popisky-rezy): zapnutí v info boxu, tažení, dvojklik na označení a popsání s podmínkou.
 import { expect, test, type Page } from './base.ts';
-import { px, run } from './helpers.ts';
+import { px, run, typeKind, typeSection } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const P = 'navrh-editor-popisek P5';
@@ -29,7 +29,7 @@ const labelOf = async (page: Page, row: string, section?: string) =>
   (await labels(page, section)).find((l) => l.rows[0] === row)!;
 
 async function openSection(page: Page, name: string) {
-  await openFlag(page, '&ukazka=popisky-rezy&flags=popisky-rezy');
+  await openFlag(page, '&ukazka=popisky-rezy');
   await page.getByTestId('ct-project').click();
   await page.getByTestId(`open-section-${name}`).click();
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
@@ -103,7 +103,7 @@ test(`${P}/5 / dvojklik přepíše označení okna v pohledu a skříně v řezu
 });
 
 test(`${P}/5 / u vypočteného údaje se přepis nenabídne`, async ({ page }) => {
-  await openFlag(page, '&ukazka=popisky-rezy&flags=popisky-rezy');
+  await openFlag(page, '&ukazka=popisky-rezy');
   await run(page, 'labelType.update', { target: 'furniture', rows: ['{Šířka}'] });
   const width = (await labels(page)).find((l) => l.rows[0] === '700')!;
   const p = await px(page, width.at.x, width.at.y);
@@ -112,7 +112,7 @@ test(`${P}/5 / u vypočteného údaje se přepis nenabídne`, async ({ page }) =
 });
 
 test(`${P}/4 / Popsat jen některý nábytek: jen skříně vyšší než 2 m, podruhé nic`, async ({ page }) => {
-  await openFlag(page, '&ukazka=popisky-rezy&flags=popisky-rezy');
+  await openFlag(page, '&ukazka=popisky-rezy');
   const drop = await page.evaluate(() =>
     Object.values(window.__bim!.model().drafts)
       .filter((d) => d.owner.kind === 'storey')
@@ -139,9 +139,31 @@ test(`${P}/4 / Popsat jen některý nábytek: jen skříně vyšší než 2 m, p
   expect(await count()).toBe(start + 3);
 });
 
-test(`${P} / bez přepínače okno řezu vypadá jako dřív`, async ({ page }) => {
-  await openFlag(page, '&ukazka=popisky-rezy');
-  await page.getByTestId('ib-group-popis-head').click();
-  await expect(page.getByTestId('storey-furniture-labels')).toBeVisible();
-  await expect(page.getByTestId('label-where')).toHaveCount(0);
+test(`${P} a maketa-editor-typu-ostatni 2.10 / typ v Editoru typů: podmínka „Jen když…“ a nový řádek se projeví v řezu i pohledu`, async ({
+  page,
+}) => {
+  await openSection(page, 'Jižní');
+  await page.getByTestId('tab-types').click();
+  await typeKind(page, 'labels');
+  // Okna: druhý řádek s výškou otvoru jen u širokých oken.
+  await page.getByTestId('window-type-label-window-circle').click();
+  await typeSection(page, 'rows');
+  await page.getByTestId('label-row-new').click();
+  await page.getByTestId('label-row-1-add').click();
+  await page.getByTestId('label-field-width').click();
+  await page.getByTestId('label-row-when').click();
+  await expect(page.getByTestId('label-when-set')).toBeDisabled();
+  await page.getByTestId('label-when-value').fill('1000');
+  await expect(page.getByTestId('label-when-set')).toBeInViewport({ ratio: 1 });
+  await page.getByTestId('label-when-set').click();
+  const rows = async (view: string) =>
+    Object.fromEntries((await labels(page, view)).map((l) => [l.rows[0], l.rows.length]));
+  await expect.poll(() => rows('Jižní')).toEqual({ D01: 1, O01: 1, O02: 1, O03: 2 });
+  // Skříně v řezu: druhý řádek jejich typu.
+  await page.getByTestId('window-type-label-furniture-circle').click();
+  await typeSection(page, 'rows');
+  await page.getByTestId('label-row-new').click();
+  await page.getByTestId('label-row-1-add').click();
+  await page.getByTestId('label-field-height').click();
+  await expect.poll(() => rows('Řez A')).toMatchObject({ A03: 2, A05: 2 });
 });

@@ -78,6 +78,7 @@ Popiska v řezu a pohledu má stejný typ, a tedy stejný obsah, tvar a velikost
   (*Popiska okna v řezu a pohledu* a další). Nové výkresy je mají vypnuté.
 - **Kde stojí:** u okna a dveří viděných zepředu na jejich středu, u okna v rovině řezu vedle vnějšího líce s čarou,
   u řezané stěny vedle líce. Když je místo obsazené kótou nebo textem, popiska uhne.
+  Kolečko a rámeček na okně mají bílý podklad, aby se text četl.
 - **Co je zakryté**, popisku nemá – okno na odvrácené straně domu ani skříň za příčkou.
 - **Posun:** popisku chyť a táhni. Platí jen v tomto výkrese a popiska jde dál s prvkem. Zpátky ji dá *Popsat
   najednou › Vrátit posunuté popisky*.

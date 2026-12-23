@@ -19,11 +19,20 @@ function wallPrims(m: Model, s: Section, l: SectionLabel): Primitive[] {
   return g.visible ? wallLabelPrims(l.elementId, l, s.scale, g) : [];
 }
 
+/**
+ * V půdorysu stojí popiska okna mimo kresbu a výplň nepotřebuje, v řezu a pohledu leží přímo na okně: tvar s obrysem
+ * tu má vždy podklad v barvě papíru, jinak by text přeškrtl rám a značka otevírání.
+ */
+const onPaper = (l: SectionLabel): SectionLabel =>
+  l.type.shape.fill === null && l.layout.outline
+    ? { ...l, type: { ...l.type, shape: { ...l.type.shape, fill: 'paper' } } }
+    : l;
+
 export function drawSectionLabel(m: Model, s: Section, l: SectionLabel): Primitive[] {
   if (l.spot === 'wall') return wallPrims(m, s, l);
   const o = m.openings[l.elementId];
   if (!o) return [];
   const g = resolveGraphics(m.display, s, openingFacts(m, o)).effect;
   const thin = { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
-  return openingLabelPrims({ id: o.id, thin }, l, l.spot, s.scale);
+  return openingLabelPrims({ id: o.id, thin }, onPaper(l), l.spot, s.scale);
 }

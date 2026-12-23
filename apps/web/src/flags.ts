@@ -36,13 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'popisky-rezy',
-    description:
-      'popisky oken, dveří a stěn v řezu a pohledu, popsat jen prvky podle podmínky, přepis označení dvojklikem (P5)',
-    owner: 'popisky',
-    until: '2027-01-06',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

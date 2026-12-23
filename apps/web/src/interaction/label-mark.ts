@@ -21,7 +21,6 @@ import {
   type MarkEdit,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import type { SectionDrafts } from './section/drafts.ts';
 import type { SectionSpace } from './section/space.ts';
@@ -98,7 +97,7 @@ export function openMarkEdit(
   toScreen: (p: Vec2) => Vec2,
   surface?: string,
 ): boolean {
-  if (!e || !flag('popisky-rezy')) return false;
+  if (!e) return false;
   s.valueEdit = {
     ...(surface && { surface }),
     at: toScreen(e.at),
