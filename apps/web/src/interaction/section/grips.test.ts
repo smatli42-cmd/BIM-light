@@ -113,6 +113,24 @@ describe(`${T}: konec trámu`, () => {
     d.release();
     expect(d.names()).toEqual([]);
   });
+
+  it('standard-rucni-kresleni 2.4: číslo napsané při posunu konce trámu je jeho délka v řezu (RR-101)', async () => {
+    const { s, d, sec, beam } = rafter();
+    const { beamEndsInSection } = await import('@bim-light/core');
+    if (beam.category !== 'beam') return;
+    const ends = () => beamEndsInSection(s.model, sec, s.model.elements[beam.id] as typeof beam);
+    const [, b] = ends();
+    d.move(b!.u, b!.z);
+    d.press();
+    d.move(b!.u - 300, b!.z - 300, { alt: true });
+    [...'3000'].forEach((k) => d.key(k));
+    expect(d.tracker()[0]).toContain('3000');
+    d.key('Enter');
+    d.release();
+    const [p, q] = ends();
+    expect(Math.hypot(p!.u - q!.u, p!.z - q!.z)).toBeCloseTo(3000, 0);
+    expect(s.typed.len).toBe('');
+  });
 });
 
 describe(`${T}: úrovně podlaží`, () => {

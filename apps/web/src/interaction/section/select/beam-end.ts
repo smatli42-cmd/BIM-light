@@ -2,14 +2,21 @@
 // konec v jeho hloubce za rovinou řezu (beam.moveEnd). Přichytává se jako kreslení, Alt vypne, Shift
 // vodorovně / svisle od druhého konce; Esc zruší.
 import {
+  add,
   beamEndsInSection,
+  dist,
   findBeam,
+  mul,
+  parseNumber,
   sectionBeamPoint,
+  sub,
   type Id,
   type Primitive,
   type SectionSnapResult,
   type Vec2,
 } from '@bim-light/core';
+import { clearTyped, editTyped } from '../../../session/ui-state.ts';
+import { typedText } from '../../tools/select/click-or-drag.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { KeyInfo, PointerInfo, TrackerField } from '../../types.ts';
 import { lineOf, type SectionOverlay } from '../prims.ts';
@@ -68,6 +75,7 @@ export class BeamEndMode implements Mode {
   private snap: SectionSnapResult | null = null;
   private moved = false;
   private clicked = false;
+  private last: PointerInfo;
 
   constructor(
     private readonly sp: SectionSpace,
@@ -75,15 +83,25 @@ export class BeamEndMode implements Mode {
     private readonly start: PointerInfo,
   ) {
     this.cur = grip.at;
+    this.last = start;
   }
 
   move(p: PointerInfo) {
+    this.last = p;
     const { screen: a } = this.start;
     this.moved ||= Math.hypot(p.screen.x - a.x, p.screen.y - a.y) > DRAG_PX;
     if (!this.moved && !this.clicked) return;
     const { other: from, beamId: exclude } = this.grip;
     this.snap = this.sp.snap(p.world, { from, shift: p.shift, alt: p.alt, exclude });
-    this.cur = this.snap.point;
+    this.cur = this.byNumber(from, this.snap.point);
+  }
+
+  /** Napsaná délka trámu má přednost před myší (standard 2.4). */
+  private byNumber(from: Vec2, to: Vec2): Vec2 {
+    const { len } = this.sp.s.typed;
+    const v = parseNumber(len);
+    const d = dist(from, to);
+    return len === '' || !Number.isFinite(v) || d < 1e-6 ? to : add(from, mul(sub(to, from), v / d));
   }
 
   up() {
@@ -101,7 +119,7 @@ export class BeamEndMode implements Mode {
   }
 
   private finish() {
-    this.active = false;
+    this.escape();
     const { s, sec } = this.sp;
     const b = findBeam(s.model, this.grip.beamId);
     if (!sec || !b) return;
@@ -110,20 +128,25 @@ export class BeamEndMode implements Mode {
   }
 
   key(k: KeyInfo): boolean {
-    if (k.key !== 'Enter') return false;
-    this.finish();
+    if (k.key === 'Enter') this.finish();
+    else if (!editTyped(this.sp.s.typed, k.key, false)) return false;
+    else {
+      this.moved = true;
+      this.move(this.last);
+    }
     return true;
   }
 
   escape() {
     this.active = false;
+    clearTyped(this.sp.s.typed);
   }
 
   tracker(): TrackerField[] | null {
     if (!this.moved && !this.clicked) return null;
     const { other: o } = this.grip;
     const len = Math.round(Math.hypot(this.cur.x - o.x, this.cur.y - o.y));
-    return [{ label: 'Délka', value: String(len), active: true }];
+    return [{ label: 'Délka', value: typedText(this.sp.s, String(len)), active: true }];
   }
 
   overlay(): SectionOverlay {
