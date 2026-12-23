@@ -78,6 +78,7 @@ export const DISPLAY_STAIRS_SCENE: Sample = {
     const post = outdoor(c);
     frame(c, upper);
     c.run('view.setStyle', { viewId: c.viewId, styleId: projekt });
+    for (const v of Object.values(c.model.views)) c.run('view.setScale', { viewId: v.id, scale: 50 });
     views(c, projekt, upper);
     sections(c, projekt, post);
   },
