@@ -35,7 +35,9 @@ export const furnitureInSection = modelMemo(
     const s = m.sections[sectionId];
     if (!s) return [];
     const { sight } = sectionLabeling(m, sectionId);
-    return allFurnitureFacts(m).flatMap((f) => (sight.has(f.id) && pieceSeen(m, s, f.id, sight) ? [f.id] : []));
+    return allFurnitureFacts(m).flatMap((f) =>
+      sight.has(f.id) && pieceSeen(m, s, f.id, sight) ? [f.id] : [],
+    );
   },
 );
 
