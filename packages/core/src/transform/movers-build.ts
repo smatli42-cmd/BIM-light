@@ -9,7 +9,7 @@ import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
 import { wallOf } from '../commands/lookup.ts';
 import { transformWalls } from '../commands/wall/move.ts';
-import { wallCopy } from '../commands/wall/copy.ts';
+import { copyWalls } from '../commands/wall/copy.ts';
 import { slabMove } from '../commands/slab/edit.ts';
 import { slabOf } from '../commands/slab/shared.ts';
 import { followsWalls } from '../slab/edge-path.ts';
@@ -63,12 +63,9 @@ export const wallMover: Mover = {
     let m = model;
     const created: Id[] = [];
     vs.forEach((v, i) => {
-      const r = wallCopy.run(
-        m,
-        { wallIds: [...ids], transforms: [{ kind: 'translate', vector: flat(v) }] },
-        ctx,
-      );
-      const made = [...(r.created ?? [])];
+      const transforms = [{ kind: 'translate' as const, vector: flat(v) }];
+      const r = copyWalls(m, { wallIds: [...ids], transforms }, ctx);
+      const made = r.created;
       m = liftWalls(r.model, made, v.z);
       const map = maps[i] as Map<Id, Id>;
       ids.forEach((id, k) => {

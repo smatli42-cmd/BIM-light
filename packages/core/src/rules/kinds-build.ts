@@ -50,6 +50,7 @@ export const BUILD_KINDS = {
     groupMember: 'roof',
     viewHide: 'self',
     snaps: ['endpoint', 'midpoint'],
+    onDelete: ['openings'],
     hosts: ['slabOpening', 'roofFrame', 'dormer'],
   },
   /** Trám krovu (rozhodnutí 11, S4a): body osy se přichytávají. */

@@ -20,6 +20,7 @@ import { dimensionMover, planLevelDimMover, sectionMover } from './movers-annot.
 import { drainMover } from './movers-drain.ts';
 import { draftMover } from './movers-draft.ts';
 import { symbolMover } from './movers-symbol.ts';
+import { relinkCopies } from './relink-copies.ts';
 import type { CopyMaps, Mover, SelectionIds, SelectionKey, Vec3 } from './types.ts';
 
 export const MOVERS: readonly Mover[] = [
@@ -89,7 +90,7 @@ export function copySelection(
         : 'Vybrané prvky se kopírovat nedají (řez se jen posouvá).',
     );
   // Kopie skříně a předmětu dostane nové označení (I1c, STAV-celistvost 8).
-  return { model: copyAssemblies(renumberCopies(m, created), maps, ctx), created, maps };
+  return { model: copyAssemblies(renumberCopies(relinkCopies(m, maps), created), maps, ctx), created, maps };
 }
 
 export interface SelectionGrip {

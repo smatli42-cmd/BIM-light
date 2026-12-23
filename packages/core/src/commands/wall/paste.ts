@@ -12,6 +12,8 @@ import { transformSpec } from './copy.ts';
 import { PROFILE_SCHEMA } from './height.ts';
 import { instantiateWalls, type SpecConnection, type WallSpec } from './instantiate.ts';
 import { fillTypeError, OPENING_SCHEMA, withoutGenerators } from './paste-openings.ts';
+import { dropFarRoofs } from './carried.ts';
+import { CARRIED_PROPS } from './paste-carried.ts';
 import { HEIGHT_SCHEMA } from './shared.ts';
 
 const mm = (what: string) => S.number(what, { exclusiveMinimum: 0 });
@@ -44,6 +46,7 @@ const SPEC_SCHEMA = S.object(
       ['start', 'end'],
     ),
     outline: LOCAL_OUTLINE_SCHEMA,
+    ...CARRIED_PROPS,
   },
   ['typeId', 'path', 'side', 'referenceLine'],
 );
@@ -76,7 +79,8 @@ export const wallPaste = defineCommand<PasteParams>({
   label: 'Vložit',
   description:
     'Vloží stěny ze schránky (popis stěn a jejich napojení), posunuté o vektor. Popis nese i otvory, ' +
-    'lichoběžník (taper) a obrys stěny z obrysu (outline, místní souřadnice referenční čáry).',
+    'lichoběžník (taper), obrys stěny z obrysu (outline, místní souřadnice referenční čáry), přepisy ' +
+    'vlastností, přetření, oplechování a vazbu na střechu (jen leží-li stěna pod ní).',
   group: 'Úpravy',
   shortcut: 'Ctrl+V',
   params: S.object(
@@ -106,7 +110,7 @@ export const wallPaste = defineCommand<PasteParams>({
       .map((s) => transformSpec(s, { kind: 'translate', vector: v }));
     const r = instantiateWalls(model, p.storeyId, specs, p.connections ?? [], ctx);
     // Typ popisky, který mezitím zmizel, nahradí výchozí.
-    const m = withKnownOpeningTypes(r.model, new Set(Object.keys(r.model.openings)));
+    const m = withKnownOpeningTypes(dropFarRoofs(r.model, r.ids), new Set(Object.keys(r.model.openings)));
     return { model: m, created: r.ids };
   },
 });

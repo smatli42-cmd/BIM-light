@@ -132,9 +132,9 @@ export function copySelectionToStorey(
   const spans = spansOf(r.model, r.created);
   const mapped = new Set(r.maps.flatMap((map) => [...map.values()]));
   let m = r.model;
-  for (const map of r.maps) m = retarget(m, new Set(map.values()), map, storeyId);
+  for (const map of r.maps) m = retarget(m, new Set(map.values()), storeyId);
   const rest = r.created.filter((id) => !mapped.has(id));
-  m = fitTops(retarget(m, new Set(rest), new Map(), storeyId), spans, r.maps);
+  m = fitTops(retarget(m, new Set(rest), storeyId), spans, r.maps);
   m = settle(returnFromFar(m, r.created, ctx), r.created, r.maps, storeyId);
   m = relinkToStorey(m, r.created, r.maps, storeyId);
   const walls = r.created.filter((id) => m.elements[id]?.category === 'wall');

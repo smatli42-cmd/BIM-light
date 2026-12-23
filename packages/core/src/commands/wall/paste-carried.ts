@@ -1,0 +1,32 @@
+// Schéma toho, co stěna ze schránky nese navíc k tvaru (carried.ts): neúplné oplechování, neznámá vlastnost
+// ani cizí pole se do modelu nepustí.
+import { MAX_COPING_OVERHANG, MAX_COPING_SLOPE } from '../../parapet/types.ts';
+import { TYPE_PROPERTIES_SCHEMA } from '../../wall-props/params.ts';
+import { S, type JsonSchema } from '../schema.ts';
+
+const overhang = (what: string) => S.number(what, { minimum: 0, maximum: MAX_COPING_OVERHANG });
+const roofLink = (description: string): JsonSchema => ({
+  ...S.object({ roofId: S.id, offset: S.number('odsazení od líce střechy (mm)') }, ['roofId', 'offset']),
+  description,
+});
+const FACE = S.object(
+  { appearanceId: S.id, origin: S.point, angle: S.number('natočení vzoru navíc (°)') },
+  [],
+);
+
+export const CARRIED_PROPS: Record<string, JsonSchema> = {
+  properties: { ...TYPE_PROPERTIES_SCHEMA, description: 'přepisy vlastností stěny' },
+  graphicOverride: { type: 'object', description: 'přepis grafiky ve všech pohledech' },
+  surfaces: { ...S.object({ ref: FACE, opp: FACE }, []), description: 'přepisy líců (přetření, vzor)' },
+  coping: S.object(
+    {
+      materialId: S.id,
+      outside: overhang('přesah za vnější líc (mm)'),
+      inside: overhang('přesah za vnitřní líc (mm)'),
+      slope: S.number('spád koruny (°)', { minimum: 0, maximum: MAX_COPING_SLOPE }),
+    },
+    ['materialId', 'outside', 'inside', 'slope'],
+  ),
+  roofAttach: roofLink('vršek připojený ke střeše'),
+  roofBase: roofLink('spodek připojený ke střeše'),
+};

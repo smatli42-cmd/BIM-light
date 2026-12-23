@@ -2,7 +2,7 @@
 // a točité / vřetenové (jedna zóna po oblouku; vřetenové s typem se skladbou s vřetenem). Výška z podlaží, stupně se dopočítají; zápis přes createStair.
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
-import { resolveHeight } from '../../model/height.ts';
+import { heightError, resolveHeight } from '../../model/height.ts';
 import type { Model, VariantRef } from '../../model/types.ts';
 import { requiredHeadroom, stairSteps, type StairSteps } from '../../stair/calc.ts';
 import { spindleOf, treadDepth } from '../../stair/checks-spindle.ts';
@@ -101,6 +101,8 @@ export const stairCreatePreset = defineCommand<PresetParams>({
         : defaultStairType(model, ctx.newId);
     const type = t.model.stairTypes[t.typeId] ?? fail('not-found', `Typ schodiště ${t.typeId} neexistuje`);
     if (!t.model.storeys[p.storeyId]) fail('not-found', `Podlaží ${p.storeyId} neexistuje`);
+    const wrong = heightError(t.model, heightFrom(p.storeyId, p));
+    if (wrong) fail('invalid', wrong);
     const h = resolveHeight(t.model, heightFrom(p.storeyId, p));
     const rules = t.model.stairRules[type.rulesId];
     const steps = stairSteps(h.top - h.bottom, type.riserMax, type.treadMin, rules?.stepTarget);

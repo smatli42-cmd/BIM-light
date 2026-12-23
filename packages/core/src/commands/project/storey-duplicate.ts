@@ -3,12 +3,14 @@
 // výšky vůči podlaží stejné (služba přesunu a kopie K1 + převázání jako u kopie skupiny na podlaží).
 // Kopie se dělá daleko mimo výkres a pak vrátí na místo, aby se nenapojila na originál.
 import { FAR, retarget, returnFromFar } from '../../group/storeys.ts';
+import { isExcluded } from '../../group/excluded.ts';
 import type { Id } from '../../ids/index.ts';
 import { isAutoStoreyName } from '../../model/storey-names.ts';
 import type { Model } from '../../model/types.ts';
 import { rulesFor } from '../../rules/cross-rules.ts';
 import { selectionByKind, storeyItems } from '../../rules/items.ts';
 import { copySelection, MOVERS, selectionSize } from '../../transform/registry.ts';
+import { relinkToStorey } from '../../transform/storey-relink.ts';
 import type { SelectionKey } from '../../transform/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { nextRoomNumber } from '../../room/queries.ts';
@@ -34,16 +36,21 @@ export function storeyContent(m: Model, storeyId: Id): Id[] {
 function keepTops(m: Model, before: Model, map: ReadonlyMap<Id, Id>): Model {
   const elements = { ...m.elements };
   const rooms = { ...m.rooms };
+  const stairs = { ...m.stairs };
   for (const [from, to] of map) {
     const a = before.elements[from];
     const b = elements[to];
     if (a?.category === 'wall' && b?.category === 'wall' && a.height.top.kind === 'storey')
       elements[to] = { ...b, height: { ...b.height, top: a.height.top } };
+    const sa = before.stairs[from];
+    const sb = stairs[to];
+    if (sa && sb && sa.height.top.kind === 'storey')
+      stairs[to] = { ...sb, height: { ...sb.height, top: sa.height.top } };
     const ra = before.rooms[from];
     const rb = rooms[to];
     if (ra && rb && ra.top.kind === 'storey') rooms[to] = { ...rb, top: ra.top };
   }
-  return { ...m, elements, rooms };
+  return { ...m, elements, rooms, stairs };
 }
 
 /** Kopie místností s automatickým číslem („1.02“) dostanou číslo nového podlaží (fronta K7-3). */
@@ -60,13 +67,17 @@ function renumberRooms(m: Model, created: readonly Id[], storeyId: Id): Model {
 
 /** Zkopíruje obsah podlaží `fromId` na podlaží `toId` (na stejné místo). Vrací model a id kopií. */
 function copyContent(m: Model, before: Model, fromId: Id, toId: Id, ctx: CommandContext) {
-  const sel = selectionByKind(m, storeyContent(m, fromId));
+  // Prvek vyloučený z instance skupiny není vidět – kopie (samostatné prvky) by ho ukázala (RD-35).
+  const ids = storeyContent(m, fromId).filter((id) => !isExcluded(m, id));
+  const sel = selectionByKind(m, ids);
   if (!selectionSize(sel)) return { model: m, created: [] as Id[] };
   const r = copySelection(m, sel, [FAR], ctx);
   const map = r.maps[0] ?? new Map<Id, Id>();
-  const out = keepTops(retarget(r.model, new Set(r.created), map, toId), before, map);
+  const out = keepTops(retarget(r.model, new Set(r.created), toId), before, map);
   const back = returnFromFar(out, r.created, ctx);
-  return { model: renumberRooms(back, r.created, toId), created: r.created };
+  // Vazba na prvek jiného podlaží (deska na stěnách pod ní) by kopii táhla za originálem (RD-34).
+  const own = relinkToStorey(back, r.created, r.maps, toId);
+  return { model: renumberRooms(own, r.created, toId), created: r.created };
 }
 
 export const storeyDuplicate = defineCommand<{ storeyId: Id; withElements?: boolean; name?: string }>({

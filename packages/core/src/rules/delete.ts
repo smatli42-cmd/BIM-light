@@ -14,6 +14,7 @@ import {
   removeSlabOpenings,
 } from '../model/update.ts';
 import { rulesFor } from './cross-rules.ts';
+import { unjoinFromRoofs } from './roof-links.ts';
 import { allConnections } from '../wall/queries.ts';
 import { detachWallsFrom } from '../wall-height/attach.ts';
 import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
@@ -88,7 +89,10 @@ export function deleteElements(input: Model, ids: readonly Id[]): Model {
   );
   // Stěny připojené vrškem k mazané desce se odpojí se stejnou výškou (desky D4, Revit).
   // Stěny připojené ke střeše se vrátí na svou výšku (střechy S3).
-  let m = removeElements(detachWallsFromRoofs(detachWallsFrom(model, gone), gone), gone);
+  let m = removeElements(
+    unjoinFromRoofs(detachWallsFromRoofs(detachWallsFrom(model, gone), gone), gone),
+    gone,
+  );
   if (cascade.has('openings')) {
     const ops = Object.values(m.openings).filter((o) => gone.has(o.hostId));
     m = deleteOpenings(

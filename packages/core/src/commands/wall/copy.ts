@@ -18,6 +18,7 @@ import { wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
+import { dropFarRoofs } from './carried.ts';
 import { connectionsWithin, instantiateWalls, specOf, type WallSpec } from './instantiate.ts';
 import { WALL_IDS } from './shared.ts';
 
@@ -84,6 +85,23 @@ export interface CopyParams {
   replace?: boolean;
 }
 
+/** Kopie stěn; vazbu na střechu si nechají (střecha se může kopírovat s nimi – uklidí ji volající). */
+export function copyWalls(model: Model, p: CopyParams, ctx: CommandContext): { model: Model; created: Id[] } {
+  const walls = p.wallIds.map((id) => wallOf(model, id));
+  const storeyId = (walls[0] ?? fail('invalid', 'Nic není vybráno')).storeyId;
+  const specs = walls.map((w) => specOf(w, model));
+  const conns = connectionsWithin(model, p.wallIds);
+  let m = p.replace ? deleteElements(model, p.wallIds) : model;
+  const created: Id[] = [];
+  for (const t of p.transforms) {
+    const moved = specs.map((s) => transformSpec(s, t));
+    const r = instantiateWalls(m, storeyId, moved, conns, ctx);
+    m = r.model;
+    created.push(...r.ids);
+  }
+  return { model: m, created };
+}
+
 export const wallCopy = defineCommand<CopyParams>({
   name: 'wall.copy',
   label: 'Kopírovat',
@@ -102,23 +120,7 @@ export const wallCopy = defineCommand<CopyParams>({
     ['wallIds', 'transforms'],
   ),
   run(model, p, ctx) {
-    const walls = p.wallIds.map((id) => wallOf(model, id));
-    const storeyId = (walls[0] ?? fail('invalid', 'Nic není vybráno')).storeyId;
-    const specs = walls.map((w) => specOf(w, model));
-    const conns = connectionsWithin(model, p.wallIds);
-    let m = p.replace ? deleteElements(model, p.wallIds) : model;
-    const created: Id[] = [];
-    for (const t of p.transforms) {
-      const r = instantiateWalls(
-        m,
-        storeyId,
-        specs.map((s) => transformSpec(s, t)),
-        conns,
-        ctx,
-      );
-      m = r.model;
-      created.push(...r.ids);
-    }
-    return { model: m, created };
+    const r = copyWalls(model, p, ctx);
+    return { model: dropFarRoofs(r.model, r.created), created: r.created };
   },
 });

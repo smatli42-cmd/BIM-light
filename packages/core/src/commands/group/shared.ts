@@ -2,7 +2,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import type { Group, GroupType } from '../../group/types.ts';
-import { copyGroupContent } from '../../group/copy.ts';
+import { copyGroupContent, withCopiedExcluded } from '../../group/copy.ts';
 import { placed, type Similarity } from '../../group/placement.ts';
 import type { CommandContext } from '../types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -64,7 +64,7 @@ export function placeInstance(
   if (!r.memberIds.length) fail('invalid', 'Skupina nemá prvky, které jde kopírovat');
   const type = typeFor(r.model, src, linked, ctx);
   const g: Group = {
-    ...src,
+    ...withCopiedExcluded(src, r.map),
     id: ctx.newId(),
     typeId: type?.id ?? src.typeId,
     placement: placed(t, src.placement),

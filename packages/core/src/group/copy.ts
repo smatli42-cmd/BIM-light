@@ -63,6 +63,13 @@ export function withAssemblyCopies(
   return out;
 }
 
+/** Záznam skupiny pro kopii: vyloučené prvky jsou kopie vyloučených (RD-35), ne prvky originálu. */
+export function withCopiedExcluded(g: Group, map: ReadonlyMap<Id, Id>): Group {
+  const { excluded, ...rest } = g;
+  const copies = (excluded ?? []).flatMap((id) => map.get(id) ?? []);
+  return copies.length ? { ...rest, excluded: copies } : rest;
+}
+
 /** Nové záznamy skupin pro kopii: členové přes mapu, vnořené skupiny jako nové instance téhož typu. */
 export function rebuildMembers(
   m: Model,
@@ -76,7 +83,7 @@ export function rebuildMembers(
     const nested = m.groups[id];
     if (!nested) return map.has(id) ? [map.get(id) as Id] : [];
     const copy: Group = {
-      ...nested,
+      ...withCopiedExcluded(nested, map),
       id: ctx.newId(),
       placement: placed(t, nested.placement),
       memberIds: rebuildMembers(m, nested, map, t, ctx, out),
@@ -96,7 +103,7 @@ export function copyGroupContent(
   t: Similarity,
   ctx: CommandContext,
   copier: GroupContentCopier = copyBySimilarity,
-): { model: Model; memberIds: Id[] } {
+): { model: Model; memberIds: Id[]; map: ReadonlyMap<Id, Id> } {
   const r = copier(model, copyableMembers(model, groupId), t, ctx);
   const groups: Group[] = [];
   const src = model.groups[groupId];
@@ -104,5 +111,5 @@ export function copyGroupContent(
   const memberIds = src ? rebuildMembers(model, src, map, t, ctx, groups) : [];
   const out = { ...r.model.groups };
   for (const g of groups) out[g.id] = g;
-  return { model: { ...r.model, groups: out }, memberIds };
+  return { model: { ...r.model, groups: out }, memberIds, map };
 }

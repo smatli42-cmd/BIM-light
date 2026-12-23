@@ -8,6 +8,7 @@ import { followRailings } from '../railing/follow.ts';
 import { refreshStairHoles } from '../stair/follow.ts';
 import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
+import { keepHosted, withOpenings } from './keep-hosted.ts';
 import { keepItemMarks } from './keep-marks.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
@@ -212,7 +213,7 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
 /**
  * Popisky nábytku a předměty uložené na kusech cílové instance patří po přenosu novým kusům na stejném místě obsahu: `was` = členové
  * zdroje před příkazem, `order` = členové cíle před přenosem (stejné pořadí jako typ). Volné předměty si z modelu
- * před přenosem `prev` nechají i číslo.
+ * před přenosem `prev` nechají i číslo. Co na prvcích cíle viselo zvenku, přejde na nástupce (keep-hosted.ts).
  */
 export function keepLabels(
   m: Model,
@@ -221,18 +222,20 @@ export function keepLabels(
   source: Id,
   target: Id,
   prev: Model = m,
+  before: Model = prev,
 ): Model {
   if (was.length !== order.length) return m;
   const now = leafMembers(m, source);
   const fresh = leafMembers(m, target);
   // Přenos selhal (instance dostala vlastní typ): členové zůstali, popisky na nich také.
   if (order.some((id) => fresh.includes(id))) return m;
-  const map = new Map<Id, Id>();
-  order.forEach((id, i) => {
+  const pairs = order.flatMap((id, i) => {
     const to = fresh[now.indexOf(was[i] as Id)];
-    if (to) map.set(id, to);
+    return to ? [[was[i] as Id, id, to] as const] : [];
   });
-  return relinkMounts(relinkPieces(keepItemMarks(m, prev, map, fresh), map), map);
+  const map = new Map<Id, Id>(pairs.map(([, id, to]) => [id, to]));
+  const held = keepHosted(prev, m, target, withOpenings(before, prev, m, pairs));
+  return relinkMounts(relinkPieces(keepItemMarks(held, prev, map, fresh), map), map);
 }
 
 /** Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. */
@@ -259,7 +262,7 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
       const order = leafMembers(m, target.id);
       for (const id of order) replaced.add(id);
       const was = leafMembers(before, src.id);
-      m = keepLabels(propagate(m, src, target, ctx), was, order, src.id, target.id, m);
+      m = keepLabels(propagate(m, src, target, ctx), was, order, src.id, target.id, m, before);
     }
   }
   // Kóty a značky, které na nahrazených prvcích visely a nebyly členy skupiny, zanikly – nikdy potichu (08-2).

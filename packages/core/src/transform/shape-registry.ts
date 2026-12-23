@@ -30,6 +30,7 @@ import { itemShaper } from './movers-item.ts';
 import { drainShaper } from './movers-drain.ts';
 import { draftShaper } from './movers-draft.ts';
 import { symbolShaper } from './movers-symbol.ts';
+import { relinkCopies } from './relink-copies.ts';
 import type { CopyMaps, SelectionIds, SelectionKey } from './types.ts';
 
 export const SHAPERS: readonly Shaper[] = [
@@ -95,5 +96,10 @@ export function copySelectionBy(
   }
   if (!created.length) fail('invalid', 'Vybrané prvky se kopírovat nedají (řez se jen otáčí na místě).');
   // Označení kopie stejně jako u posunuté kopie (registry.ts).
-  return { model: copyAssemblies(renumberCopies(m, created), maps, ctx, ts), created, maps };
+  const linked = relinkCopies(
+    m,
+    maps,
+    ts.map((t) => t.mirrored),
+  );
+  return { model: copyAssemblies(renumberCopies(linked, created), maps, ctx, ts), created, maps };
 }

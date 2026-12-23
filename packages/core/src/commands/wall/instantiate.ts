@@ -14,11 +14,12 @@ import { connectionsOf, endToType } from '../../wall/queries.ts';
 import { putOpeningCopies } from '../../window/tags.ts';
 import type { ReferenceLine, Wall, WallOutline, WallSide, WallTaper } from '../../wall/types.ts';
 import { storeyOf, wallTypeOf } from '../lookup.ts';
+import { carriedInto, carriedOf, type CarriedFields } from './carried.ts';
 import { assertPath, placedHeight } from './shared.ts';
 import { withCrossings } from './create.ts';
 
 /** Popis stěny bez id (obsah schránky). */
-export interface WallSpec {
+export interface WallSpec extends CarriedFields {
   typeId: Id;
   path: Path;
   side: WallSide;
@@ -55,6 +56,7 @@ export function specOf(w: Wall, model?: Model): WallSpec {
     discipline: w.discipline,
     ...(w.taper ? { taper: w.taper } : {}),
     ...(w.outline ? { outline: w.outline } : {}),
+    ...carriedOf(w),
   };
 }
 
@@ -129,6 +131,7 @@ export function instantiateWalls(
       topProfile: s.topProfile ?? FLAT_TOP,
       ...(s.taper ? { taper: s.taper } : {}),
       ...(s.outline ? { outline: s.outline } : {}),
+      ...carriedInto(model, s),
     };
   });
   const id = (i: number) => (walls[i] as Wall).id;

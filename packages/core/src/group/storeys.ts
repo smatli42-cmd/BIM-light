@@ -33,11 +33,12 @@ export function returnFromFar(m: Model, ids: readonly Id[], ctx: CommandContext)
 }
 
 /** Vazba výšky na cílovém podlaží: vršek k desce mimo kopie se převede na pevnou výšku. */
-function heightOn(m: Model, h: HeightBinding, map: ReadonlyMap<Id, Id>, storeyId: Id): HeightBinding {
+function heightOn(m: Model, h: HeightBinding, copies: ReadonlySet<Id>, storeyId: Id): HeightBinding {
   if (h.top.kind !== 'slab') return { ...h, baseStoreyId: storeyId };
-  const slab = map.get(h.top.slabId);
+  // Vršek k desce kopírované zároveň už míří na její kopii (transform/relink-copies.ts, RD-31).
+  if (copies.has(h.top.slabId)) return { ...h, baseStoreyId: storeyId };
   const r = resolveHeight(m, h);
-  const top = slab ? { ...h.top, slabId: slab } : { kind: 'height' as const, value: r.top - r.bottom };
+  const top = { kind: 'height' as const, value: r.top - r.bottom };
   return { ...h, baseStoreyId: storeyId, top };
 }
 
@@ -46,7 +47,7 @@ function heightOn(m: Model, h: HeightBinding, map: ReadonlyMap<Id, Id>, storeyId
  * s vazbou výšky (stěna, schodiště) dostanou i spodek výšky, vršek k desce mimo kopie = pevná výška.
  * S hostitelem jdou otvory ve stěnách, vpusti a zábradlí, která jsou jen na kopírovaných schodištích (revize 08-1).
  */
-export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id>, storeyId: Id): Model {
+export function retarget(m: Model, ids: ReadonlySet<Id>, storeyId: Id): Model {
   const stairs = new Set([...ids].filter((id) => m.stairs[id]));
   const carried = [
     ...Object.values(m.openings).filter((o) => ids.has(o.hostId)),
@@ -59,7 +60,7 @@ export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id
     if (r.home !== 'storey') return it.record;
     const rec = { ...it.record, storeyId };
     const h = r.heightBound ? (it.record as { height: HeightBinding }).height : null;
-    return (h ? { ...rec, height: heightOn(m, h, map, storeyId) } : rec) as typeof it.record;
+    return (h ? { ...rec, height: heightOn(m, h, ids, storeyId) } : rec) as typeof it.record;
   });
   return withAssemblyStorey(out, ids, storeyId);
 }
@@ -93,7 +94,7 @@ export function copyContentToStorey(
     r.model.groups[id] ? leafMembers(r.model, id) : expandMember(r.model, id),
   );
   const copies = new Set(leaves);
-  const out = returnFromFar(retarget(r.model, copies, new Map(), storeyId), leaves, ctx);
+  const out = returnFromFar(retarget(r.model, copies, storeyId), leaves, ctx);
   const back = translation(BACK);
   const groups = { ...out.groups };
   for (const g of fresh) groups[g.id] = { ...g, storeyId, placement: placed(back, g.placement) };

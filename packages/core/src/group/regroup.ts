@@ -4,7 +4,7 @@ import type { CommandContext } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CopyMaps } from '../transform/types.ts';
-import { rebuildMembers, withAssemblyCopies } from './copy.ts';
+import { rebuildMembers, withAssemblyCopies, withCopiedExcluded } from './copy.ts';
 import { groupOf, leafMembers } from './members.ts';
 import { placed, type Similarity } from './placement.ts';
 import type { Group, GroupType } from './types.ts';
@@ -49,7 +49,7 @@ export function regroupCopies(
         mode === 'independent' ? { id: ctx.newId(), name: nextName(types, own?.name ?? 'Skupina') } : null;
       if (type) types[type.id] = type;
       const copy: Group = {
-        ...g,
+        ...withCopiedExcluded(g, map),
         id: ctx.newId(),
         typeId: type?.id ?? g.typeId,
         placement: placed(t, g.placement),
