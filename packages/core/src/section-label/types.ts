@@ -35,6 +35,10 @@ export interface SectionLabel {
   readonly anchor: Vec2;
   /** Popisku někdo posunul (label.move). */
   readonly moved: boolean;
+  /** Značka stěny v zamčené skupině anotací: kreslí se, myší ji chytit nejde (jako v půdorysu). */
+  readonly locked: boolean;
+  /** Odkazová čára po odtažení: vlastní volba prvku; chybí = podle typu. */
+  readonly leader?: boolean | undefined;
   readonly layout: LabelLayout;
   readonly piece: PieceOutline;
 }

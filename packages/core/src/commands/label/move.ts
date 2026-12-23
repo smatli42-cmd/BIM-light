@@ -87,10 +87,8 @@ export const labelMove = defineCommand<MoveParams>({
     const pieces = spots.flatMap(([id, all]) => (all.length ? [] : [id]));
     const m = moveOwn(model, p, own);
     if (!p.labelIds && !pieces.length) return { model: m };
-    const here = targets(m, p.labelIds ? { labelIds: p.labelIds } : { elementIds: pieces }).filter(
-      ({ owner }) => !p.sectionId || (owner.kind === 'section' && owner.sectionId === p.sectionId),
-    );
-    if (!here.length) fail('not-found', 'Prvky v tom výkresu popisku nemají (label.add)');
+    const pick = p.labelIds ? { labelIds: p.labelIds } : { elementIds: pieces };
+    const here = targets(m, { ...pick, sectionId: p.sectionId });
     return { model: here.reduce((x, d) => movePiece(x, d, p.offset), m) };
   },
 });

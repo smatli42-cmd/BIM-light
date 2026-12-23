@@ -23,9 +23,16 @@ export function linkedLabels(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }
   return all;
 }
 
-/** Popisky, které se mají pohnout nebo změnit čáru: zamčená ne. */
-export function targets(m: Model, p: { labelIds?: Id[]; elementIds?: Id[] }): LinkedLabel[] {
-  const all = linkedLabels(m, p);
+/** Popisky, které se mají pohnout nebo změnit čáru: zamčená ne. Se `sectionId` jen ty v tomto řezu / pohledu. */
+export function targets(
+  m: Model,
+  p: { labelIds?: Id[]; elementIds?: Id[]; sectionId?: Id | undefined },
+): LinkedLabel[] {
+  const { sectionId, ...pick } = p;
+  const all = linkedLabels(m, pick).filter(
+    ({ owner }) => !sectionId || (owner.kind === 'section' && owner.sectionId === sectionId),
+  );
+  if (!all.length) fail('not-found', 'Prvky v tom výkresu popisku nemají (label.add)');
   if (all.some((d) => d.locked)) fail('lock-violation', 'Popiska je zamčená');
   return all;
 }

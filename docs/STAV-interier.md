@@ -490,5 +490,6 @@ snímky beze změny.
    šířku / výšku zapíná Nastavení zobrazení.
 6. **Hromadné popsání** bere seznam podmínek, platit musí všechny. Jen skříně = *Druh je atyp*. Podmínka na označení
    kusy nepřečísluje.
-7. **Dvojklik na značku stěny** mění značku typu, tedy všechny stěny typu. Prázdné označení vrátí číslo podle pořadí.
+7. **Dvojklik na značku stěny** mění značku typu, tedy všechny stěny typu. U oken, dveří a nábytku prázdné
+   označení vrátí číslo podle pořadí, značka stěny prázdná být nesmí.
 8. **Mimo P5:** rozvinuté pohledy místnosti, 3D pohledy na výkrese, střešní okna.

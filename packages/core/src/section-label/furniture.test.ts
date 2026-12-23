@@ -69,6 +69,19 @@ describe(`${P}/1: popiska nábytku v řezu a pohledu`, () => {
     expect(isTagShape(s) && furnitureTagLayout(s, 100).leader).toMatchObject({ end: 'dot' });
   });
 
+  it(`${P}/3: zamčená popiska v půdorysu nebrání posunu v řezu`, () => {
+    const { f, tall, look } = rooms();
+    const [inPlan] = f.run('label.add', { elementIds: [tall] }) as Id[];
+    const [inCut] = f.run('label.add', { elementIds: [tall], sectionId: look }) as Id[];
+    f.run('draft.update', { draftIds: [inPlan], locked: true });
+    const before = f.model.drafts[inPlan!];
+    f.run('label.move', { elementIds: [tall], sectionId: look, offset: vec(0, 1500) });
+    expect(f.model.drafts[inPlan!]).toEqual(before);
+    f.run('draft.update', { draftIds: [inCut], locked: true });
+    const moved = f.editor.execute('label.move', { elementIds: [tall], sectionId: look, offset: null });
+    expect(moved.ok).toBe(false);
+  });
+
   it(`${P}/3: zakrytá skříň se nepopisuje a její popiska se nekreslí ani netrefí`, () => {
     const { f, tall, look } = rooms();
     const [id] = f.run('label.add', { elementIds: [tall], sectionId: look }) as Id[];

@@ -92,7 +92,7 @@ to můžeš spustit znovu po každé změně. **Jen jednou za stejné označení
 
 **Dvojklik na označení v popisce** (O01, A12, S1) otevře pole; Enter přepíše označení prvku ve všech výkresech
 a výkazech. Obsazené označení program odmítne, prázdné pole vrátí číslo podle pořadí. U stěny se mění značka jejího typu, tedy
-u všech stěn toho typu. Vypočtený údaj (rozměr, plocha) se přepsat nedá.
+u všech stěn toho typu, a prázdná být nesmí. Vypočtený údaj (rozměr, plocha) se přepsat nedá.
 
 ## Vrstvy a jiný projekt
 
