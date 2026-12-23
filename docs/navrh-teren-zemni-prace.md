@@ -193,7 +193,7 @@ earthwork: { id, globalId, layerId, status, variant, mark: 'J1',
   shape: { from: 'manual', ring | path + width | point + size }
        | { from: 'walls', wallIds, offset: 600 }
        | { from: 'foundations', foundationIds, offset: 600 },      // až V4
-  bottom: { z, slope?, under: { blinding: 0, cushion: 0 } },       // podkladní beton, polštář
+  bottom: { z, slope?, steps?, under: { blinding: 0, cushion: 0 } },       // podkladní beton, polštář
   sides: { default: { kind: 'slope', n: 0.5 } | { kind: 'vertical', shoring? }, perEdge? },
   start: 'auto' | 'natural' | earthworkId,                         // pracovní plocha
   soil: { class: 1, group: 3, swell: 22 }, backfill: 'auto' | 'none' }
@@ -235,15 +235,17 @@ Samostatný prvek přežije i výměnu orientačních dat ČÚZK za zaměření:
 
 ## 5. Rozhraní na základy
 
-Základy mají vlastní návrh. Výkop od nich potřebuje jen pět věcí:
+Základy mají vlastní návrh `navrh-zaklady.md`. Všechno potřebné vrátí jediný dotaz `foundation.excavation` (tamtéž
+kap. 5). Výkop z něj bere:
 
 | Co základ poskytne | K čemu | Než základy budou |
 | --- | --- | --- |
 | Obrys v půdorysu (pas = čára a šířka, patka, deska) | tvar rýhy, patky a jámy | nakreslíš, nebo z obvodu domu |
-| Úroveň základové spáry (spodek základu) | výška dna | napíšeš číslo |
-| Podkladní beton, tloušťka | dno klesne o ni; výchozí 100 mm u železobetonu, 0 u prostého | číslo u výkopu, výchozí 0 |
+| Úroveň základové spáry, v odskocích po úsecích | výška dna; rýha má dno po stejných úsecích | napíšeš číslo |
+| Podkladní beton, tloušťka | dno klesne o ni; výchozí stav určuje typ základu (vypnuto) | číslo u výkopu, výchozí 0 |
 | Štěrkový polštář, tloušťka | dno klesne o ni; výchozí 0 | číslo u výkopu, výchozí 0 |
-| Pracovní prostor (bedněný ano / ne) | šířka rýhy a jámy | číslo u výkopu |
+| Pracovní prostor po stranách | šířka rýhy a jámy; 0 při betonáži do výkopu, jinak 600 mm | číslo u výkopu |
+| Objem konstrukcí | odečte se ze zásypu | výkaz napíše „bez objemu základů“ |
 
 **Dno výkopu = základová spára − podkladní beton − polštář.** Základ o výkopu nic neví, vztah vede jen jedním směrem.
 Základy tedy nemusejí na výkopy čekat ani se kvůli nim měnit. Podkladní beton a polštář patří základu (jsou to vrstvy s
@@ -289,12 +291,13 @@ Potřebuje T3. Formát dat: ruční násyp a síť schématu (+1).
 4. Žádná zemina není ve výkazu dvakrát (součet fází = rozdíl rostlého terénu a dna výkopů).
 
 ### V4 Výkopy ze základů
-Až po základech. Formát dat: zdroj obrysu `foundations` (+1).
+Až po základech, stačí jejich etapa Z1. Formát dat: zdroj obrysu `foundations` (+1).
 1. Z pasu 0,5 m vznikne rýha s pracovním prostorem podle nastavení.
 2. Snížím základovou spáru o 100 mm: dno klesne o 100 mm.
 3. Přidám podkladní beton 100 mm: dno klesne o dalších 100 mm, základ se nehne.
 4. Zásyp odečte objem základů.
-5. Ruční výkop jde na základ navázat a zase odpojit.
+5. Pas se dvěma odskoky dá rýhu se třemi úrovněmi dna.
+6. Ruční výkop jde na základ navázat a zase odpojit.
 
 **Odhad:** V1 a V2 velké, V3 střední, V4 malá.
 
