@@ -35,8 +35,12 @@ function fromParts(model: Model, c: Cabinet, t: CabinetTemplate, newId: IdGenera
   }
   const boards = (t.parts ?? []).map((p, i) => ({ id: `d${i + 1}`, ...p }));
   const fittings = (t.fittings ?? []).map((f, i) => ({ ...f, id: `k${i + 1}`, host: `d${f.host + 1}` }));
-  const { corpus: _c, spaces: _s, ...rest } = cab;
-  const out: Cabinet = { ...rest, boards, fittings, removed: [], elevation: t.elevation ?? 0 };
+  // S korpusem mizí i to, co na jeho dílcích a přihrádkách stálo (čela, posuv, lišty, ohýbané desky, kóty k dílcům).
+  const { corpus: _c, spaces: _s, fronts: _f, sliding: _sl, ...body } = cab;
+  const { profileParts: _p, bentBoards: _b, slatClads: _l, dims: old, ...rest } = body;
+  const free = old?.filter((d) => !d.anchors?.some(Boolean));
+  const dims = free?.length ? { dims: free } : {};
+  const out: Cabinet = { ...rest, ...dims, boards, fittings, removed: [], elevation: t.elevation ?? 0 };
   return { model: putCabinet(m, out) };
 }
 

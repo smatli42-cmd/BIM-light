@@ -21,6 +21,12 @@ function local(b: Board, p: Vec2, w: number): Vec3 {
   return { x: b.x + p.x, y: b.y + p.y, z: b.z + w };
 }
 
+/** Výřezy dílce po posunu jeho rohu o (du, dv) v rovině dílce: na dílci zůstanou, kde byly. */
+export function withShiftedCutouts(b: Board, du: number, dv: number): Pick<Board, 'cutouts'> {
+  if (!b.cutouts?.length || (!du && !dv)) return {};
+  return { cutouts: b.cutouts.map((c) => ({ ...c, x: c.x - du, y: c.y - dv })) };
+}
+
 /** Konvexní mnohoúhelníky dílce bez výřezů (a bez pásů profilů hran) v rovině dílce (u, v). */
 export function boardFaces(b: Board, m?: Model): Vec2[][] {
   const strips = m ? edgeStrips(m, b).map((x) => x.quad) : [];

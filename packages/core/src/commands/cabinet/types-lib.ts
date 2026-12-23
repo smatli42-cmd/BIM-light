@@ -6,6 +6,7 @@ import {
   CABINET_CATEGORY_KEYS,
   DEFAULT_CABINET_CATEGORY,
 } from '../../cabinet/catalog.ts';
+import { withOwnPlinth } from '../../furniture-assembly/shared-follow.ts';
 import { nextFurnitureMark } from '../../furniture/marks.ts';
 import { cabinetBox } from '../../cabinet/frame.ts';
 import { againstWall } from '../../cabinet/place.ts';
@@ -21,9 +22,16 @@ import { cabinetOf, GROUP, putCabinet } from './shared.ts';
 const typeOf = (m: Model, id: Id): CabinetType =>
   m.cabinetTypes[id] ?? fail('not-found', `Typ skříně ${id} v knihovně skříní není`);
 
-/** Tělo skříně bez umístění a stavu. */
+/** Bez vazeb na tento projekt: sestava a její společný sokl, pohledy výkresu, ruční číslo. */
+function freeBody<T extends CabinetBody>(c: T): T {
+  const { shared: _s, drawing: _d, manualMark: _m, ...body } = c;
+  return body as T;
+}
+
+/** Tělo skříně bez umístění, stavu a vazeb; skříň ze sestavy má zase vlastní sokl. */
 function bodyOf(c: Cabinet): CabinetBody {
-  const { id: _i, ifcClass: _c, category: _k, discipline: _d, status: _s, variant: _v, ...rest } = c;
+  const own = freeBody(withOwnPlinth(c));
+  const { id: _i, ifcClass: _c, category: _k, discipline: _d, status: _s, variant: _v, ...rest } = own;
   const { storeyId: _st, position: _p, angle: _a, ...body } = rest;
   return body;
 }
@@ -106,7 +114,7 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
     } as const;
     const free: Cabinet = {
       ...head,
-      ...t.body,
+      ...freeBody(t.body),
       // Označení atypu je jedinečné pro skříň – vložená skříň dostane nejmenší volné (I1c).
       mark: nextFurnitureMark(model, 'cabinet'),
       status: p.status ?? 'new',

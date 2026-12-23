@@ -4,12 +4,14 @@ import { BOX_EDGES, boxRange, type BoxEdge, type LocalAxis } from '../../cabinet
 import {
   addedOrientation,
   addedRole,
+  boardPlaneAxes,
   boardOfBox,
   boxAtFace,
   inwardFace,
   NORMAL_AXIS,
   splitBoardAt,
 } from '../../cabinet/face-tool.ts';
+import { withShiftedCutouts } from '../../cabinet/board-cutouts.ts';
 import { dimsAfterSplit } from '../../cabinet/dim-keep.ts';
 import { faceEdgeTree } from '../../cabinet/front-edge.ts';
 import { boardBox, boardFromBox, type LocalBox } from '../../cabinet/frame.ts';
@@ -64,7 +66,15 @@ export const cabinetSetBoardEdge = defineCommand<{
     const nb = boardFromBox(b, { ...k, [a]: n0, [SIZE[a]]: n1 - n0 } as LocalBox);
     const { x, y, z, length, width, thickness } = nb;
     const p = { cabinetId, boardId, x, y, z, length, width, thickness };
-    return cabinetSetBoard.run(model, p, ctx);
+    const out = cabinetSetBoard.run(model, p, ctx);
+    // Hýbe se jen hrana (základ 25): výřez se měří od rohu dílce, takže při posunu rohu dostane protiposun.
+    const [u, v] = boardPlaneAxes(b.orientation);
+    const by = edge[1] === '0' && !b.outline ? value - lo : 0;
+    const moved = withShiftedCutouts(b, a === u ? by : 0, a === v ? by : 0);
+    if (!moved.cutouts) return out;
+    const next = cabinetOf(out.model, cabinetId);
+    const boards = next.boards.map((x) => (x.id === boardId ? { ...x, ...moved } : x));
+    return { ...out, model: putCabinet(out.model, { ...next, boards }) };
   },
 });
 
