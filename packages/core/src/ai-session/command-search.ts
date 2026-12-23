@@ -73,7 +73,10 @@ interface Token {
 
 function token(raw: string, all: readonly Entry[]): Token {
   const s = stem(raw);
-  const starts = (w: string) => raw.startsWith(w) && (w.length > 3 || raw.length <= w.length + 3);
+  const fits = (w: string) => raw.startsWith(w) && (w.length > 3 || raw.length <= w.length + 3);
+  // Nejdelší kmen: „tiskárna“ je předmět, ne tisk.
+  const longest = Math.max(0, ...[...AREA_WORDS, ...ACTION_WORDS].map(([w]) => (fits(w) ? w.length : 0)));
+  const starts = (w: string) => w.length === longest && fits(w);
   const areas = new Map<string, number>();
   for (const [w, list] of AREA_WORDS)
     if (starts(w)) list.forEach((a, i) => areas.set(a, Math.max(areas.get(a) ?? 0, i ? 1.5 : 3)));

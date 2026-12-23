@@ -1,4 +1,6 @@
 // Zastaralý most (kontrola mostu 2026-12-23): složka mostu byla 116 změn za programem a nikdo se to nedozvěděl.
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { SCHEMA_VERSION } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
@@ -55,7 +57,9 @@ describe(P, () => {
     const updates = { notice: () => Promise.resolve(folderNotice(state({ mainSchema: 152 }), 'D:/most/')) };
     const router = new Router(new Bridge(), pages, undefined, updates);
     expect(json(await router.callTool('app_list'))['update']).toMatchObject({ problem: expect.any(String) });
-    const bad = json(await router.callTool('project_open', { path: 'D:/neni/tu.bim' }))['error'];
+    const bad = json(await router.callTool('project_open', { path: join(tmpdir(), 'neni-tu', 'dum.bim') }))[
+      'error'
+    ];
     expect(bad).toMatchObject({
       code: 'file',
       message: expect.stringMatching(/neexistuje.*Upozornění: Most k AI/),

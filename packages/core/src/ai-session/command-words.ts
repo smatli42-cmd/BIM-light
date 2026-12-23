@@ -1,5 +1,6 @@
 // Česká slova pro hledání v registru (command.find): kmen slova → oblast nebo sloveso jména příkazu. Kmeny jsou bez
-// diakritiky a porovnávají se se začátkem slova dotazu („stěnami“ → sten). Hlídá command-search.test.ts.
+// diakritiky a porovnávají se se začátkem slova dotazu („stěnami“ → sten). Hodí-li se
+// víc kmenů, platí nejdelší (tiskárna není tisk). Hlídá command-search.test.ts.
 
 /** Kmen → oblasti registru (část jména před tečkou); „*Type“ = všechny oblasti typů. */
 export const AREA_WORDS: readonly (readonly [string, readonly string[]])[] = [
@@ -68,7 +69,7 @@ export const AREA_WORDS: readonly (readonly [string, readonly string[]])[] = [
   ['elektr', ['electro', 'electroType']],
   ['vykres', ['sheet']],
   ['tisk', ['sheet']],
-  ['tisknout', ['sheet']],
+  ['tiskarn', ['item', 'itemTemplate']],
   ['vytisk', ['sheet']],
   ['pdf', ['sheet']],
   ['razitk', ['titleBlock', 'sheet']],
