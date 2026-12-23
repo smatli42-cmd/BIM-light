@@ -5,7 +5,6 @@ import {
   DEFAULT_FOOTING_KEY,
   footingCandidates,
   footingTypeOption,
-  foundation,
   hasBaseSlab,
   workingViewOf,
   type FootingAxis,
@@ -14,7 +13,9 @@ import {
   type FootingTop,
   type Id,
   type Model,
+  type Vec2,
 } from '@bim-light/core';
+import { addedFootings, addedOutlines } from './footing-outlines.ts';
 import type { Session } from './session.ts';
 import { openInActive } from './windows.ts';
 
@@ -176,7 +177,13 @@ export function underWallsParams(s: Session, u: UnderWalls) {
 /** Pasy, které by příkaz založil. Náhled příkazu i výpočet základů si pamatuje jádro, ptát se jde při každém pohybu. */
 export function plannedFootings(s: Session, command: string, params: object | null): FootingSolved[] {
   const preview = params && s.editor.preview(command, params);
-  return preview ? foundation(preview).filter((f) => !s.model.footings[f.footing.id]) : [];
+  return preview ? addedFootings(s.model, preview) : [];
+}
+
+/** Obrysy těchto pasů pro náhled v půdorysu. */
+export function plannedOutlines(s: Session, command: string, params: object | null): Vec2[][] {
+  const preview = params && s.editor.preview(command, params);
+  return preview ? addedOutlines(s.model, preview) : [];
 }
 
 /** Založí podle okna, zavře ho a otevře půdorys základů – v půdorysu podlaží se základy nekreslí. */

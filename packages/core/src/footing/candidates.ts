@@ -3,6 +3,7 @@
 import { insidePolygons } from '../covering/clip-line.ts';
 import { cross, pathLength, pointAt, sub, tangentAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
@@ -109,8 +110,7 @@ export function footingCandidate(m: Model, w: Wall): FootingCandidate {
   };
 }
 
-/** Stěny podlaží bez základu; bez zadaného podlaží nejnižší s nosnými stěnami. */
-export function footingCandidates(m: Model, storeyId?: Id): FootingCandidates | null {
+function build(m: Model, storeyId?: Id): FootingCandidates | null {
   const at = storeyId ?? lowestBearingStorey(m);
   if (!at) return null;
   const bearing = allWalls(m).filter((w) => isMain(w) && isBearing(m, w));
@@ -122,3 +122,12 @@ export function footingCandidates(m: Model, storeyId?: Id): FootingCandidates | 
     list.map((w) => footingCandidate(m, w)).sort((a, b) => order.indexOf(a.place) - order.indexOf(b.place));
   return { storeyId: at, bearing: rows(own), others: rows(rest) };
 }
+
+/**
+ * Stěny podlaží bez základu; bez zadaného podlaží nejnižší s nosnými stěnami. Drží se podle modelu – otevřené
+ * okno se ptá při každém pohybu myši.
+ */
+export const footingCandidates: (m: Model, storeyId?: Id) => FootingCandidates | null = modelMemo(
+  (storeyId?: Id) => storeyId ?? '',
+  build,
+);

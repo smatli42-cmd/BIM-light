@@ -84,9 +84,12 @@ function withBaseSlab(m: Model, storeyId: Id, ctx: CommandContext): { model: Mod
 
 /** Stěny příkazu: vybrané, nebo všechny nosné bez základu. */
 function chosenWalls(m: Model, p: Params): { wall: Wall; typeId?: string }[] {
+  const seen = new Set<Id>();
   if (p.walls)
     return p.walls.map((x) => {
       const wall = wallOf(m, x.wallId);
+      if (seen.has(wall.id)) fail('invalid', `Stěna ${wall.id} je v seznamu dvakrát`);
+      seen.add(wall.id);
       if (footingUnder(m, wall.id)) fail('invalid', `Stěna ${wall.id} už základ má`);
       return { wall, ...(x.typeId && { typeId: x.typeId }) };
     });

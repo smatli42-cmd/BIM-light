@@ -1,5 +1,5 @@
 // Skupina vrstev Základy (návrh základů 3.11): kořen a podkategorie Pasy. Patky, podkladní vrstvy, prostupy
-// a zemnič přibudou se svými prvky (Z2, Z3). Stálá id – doplnění do každého projektu dá stejný výsledek.
+// a zemnič přibudou se svými prvky (Z2, Z3). Skupina přijde s prvním základem (footing/follow.ts). Stálá id – doplnění do každého projektu dá stejný výsledek.
 import type { Id } from '../../ids/index.ts';
 import type { DisplaySettings, Layer } from '../types.ts';
 import { treeLayerId } from './layer-tree.ts';

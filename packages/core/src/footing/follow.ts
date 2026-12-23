@@ -1,8 +1,10 @@
 // Základy po příkazu (základ 4, návrh základů 3.4): pas jde za stěnou sám (počítá se z ní), tady se řeší jen
 // vztahy. Smazaná stěna vezme svůj pas s sebou; ručně upravený pas zůstane samostatně na svém místě. Stěna se
 // od základu nikdy nehne.
+import { dimensionOutlineIds } from '../dimension/outline-ref.ts';
 import type { Model } from '../model/types.ts';
-import { omitIds } from '../model/update.ts';
+import { omitIds, removeDimensions } from '../model/update.ts';
+import { withFoundationLayer } from '../style/presets/foundation-layer.ts';
 import { withDetached } from './detach.ts';
 import { solvedFooting } from './foundation.ts';
 import { footingMark, foundationRelations } from './resolve.ts';
@@ -30,10 +32,30 @@ function lostHost(before: Model, m: Model, f: Footing, notes?: string[]): Model 
   };
 }
 
+/** Kóty zaniklých základů zaniknou s nimi. */
+function withoutGoneDims(before: Model, m: Model): Model {
+  const gone = new Set(Object.keys(before.footings).filter((id) => !m.footings[id]));
+  if (!gone.size) return m;
+  const dims = Object.values(m.dimensions).filter((d) => dimensionOutlineIds(d).some((id) => gone.has(id)));
+  return dims.length
+    ? removeDimensions(
+        m,
+        dims.map((d) => d.id),
+      )
+    : m;
+}
+
+/** Skupina vrstev Základy přijde do projektu až s prvním základem (projekt bez základů se nemění). */
+function withLayer(m: Model): Model {
+  if (!Object.keys(m.footings).length) return m;
+  const display = withFoundationLayer(m.display);
+  return display === m.display ? m : { ...m, display };
+}
+
 export function followFootings(before: Model, m: Model, notes?: string[]): Model {
   const same =
     before.elements === m.elements && before.footings === m.footings && before.relations === m.relations;
-  if (same || !(Object.keys(m.footings).length || foundationRelations(m).length)) return m;
+  if (same) return m;
   let out = m;
   for (const r of foundationRelations(m)) {
     const f = out.footings[r.footingId];
@@ -43,5 +65,5 @@ export function followFootings(before: Model, m: Model, notes?: string[]): Model
     else if (f.storeyId !== wall.storeyId)
       out = { ...out, footings: { ...out.footings, [f.id]: { ...f, storeyId: wall.storeyId } } };
   }
-  return out;
+  return withLayer(withoutGoneDims(before, out));
 }

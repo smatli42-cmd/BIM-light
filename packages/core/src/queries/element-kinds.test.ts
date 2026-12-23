@@ -15,6 +15,8 @@ const house = (() => {
     if (e) return e;
     const newId = sequentialIds(7);
     e = new Editor(buildSample(findSample('dum')!, newId), { registry: createCoreRegistry(), newId });
+    // Základy ukázkový dům zatím nemá (jsou za přepínačem), pro test se založí.
+    e.execute('foundation.createUnderWalls', { slab: false });
     return e;
   };
 })();
@@ -25,7 +27,10 @@ const some = (kind: ElementKind): ModelItem[] =>
 function viewOf(it: ModelItem): Id {
   const m = house().model;
   const storeyId = itemStorey(m, it);
-  const plan = Object.values(m.views).find((v) => v.storeyId === storeyId) ?? Object.values(m.views)[0]!;
+  const plan =
+    Object.values(m.views).find(
+      (v) => v.storeyId === storeyId && (v.kind === 'foundation') === (it.kind === 'footing'),
+    ) ?? Object.values(m.views)[0]!;
   return itemSection(it) ?? plan.id;
 }
 const KINDS_WITHOUT_GRAPHICS = ['roofFrame', 'dormer', 'group'];

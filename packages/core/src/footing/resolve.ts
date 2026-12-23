@@ -82,7 +82,8 @@ export interface FootingBase {
 
 /** Střed a šířka, ze kterých se počítají části; null = základ nemá pod čím stát. */
 export function footingBase(m: Model, f: Footing, wall: Wall | null): FootingBase | null {
-  if (f.place.on === 'line') return { path: f.place.path, width: f.place.width, outward: 1 };
+  if (f.place.on === 'line')
+    return { path: f.place.path, width: f.place.width, outward: f.place.outward ?? 1 };
   if (!wall) return null;
   const { inner, outer } = bearingSpan(m, wall);
   return {

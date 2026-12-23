@@ -36,6 +36,8 @@ export interface FootingSolved {
   readonly wall: Wall | null;
   /** Šířka nosné vrstvy, ze které se počítají části (mm). */
   readonly hostWidth: number;
+  /** Čára středu nosné vrstvy, od které se měří osa a odsazení částí. */
+  readonly base: Path;
   /** Na které straně osy je vnější líc stěny: 1 = vlevo, −1 = vpravo. */
   readonly outward: 1 | -1;
   /** Podlaha podlaží nad ±0,000 (mm). */
@@ -128,6 +130,7 @@ function build(m: Model): FootingSolved[] {
       values,
       wall,
       hostWidth: base.width,
+      base: base.path,
       outward: base.outward,
       floor: m.storeys[p.footing.storeyId]?.elevation ?? 0,
       range: p.range,

@@ -3,6 +3,9 @@
 // hlásí každý odkaz „do prázdna“ (typ, skladba, materiál, sada pravidel, skupina anotací…) a ten se doplní ze
 // zdrojového projektu, dokud balíček není celistvý. Šrafy jsou v nastavení zobrazení (i s kopií z knihovny).
 import { fail } from '../commands/types.ts';
+import { detachedFooting } from '../footing/detach.ts';
+import { solvedFooting } from '../footing/foundation.ts';
+import type { Footing } from '../footing/types.ts';
 import { leafMembers } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
@@ -70,13 +73,23 @@ function withDependents(model: Model, ids: readonly Id[]): Set<Id> {
   return set;
 }
 
+/** Pas bez své stěny ve výběru jde do balíčku jako samostatný – stejně jako kopie v projektu. */
+function aloneFooting(source: Model, items: ReadonlySet<Id>, f: Footing): Footing {
+  const s = solvedFooting(source, f.id);
+  return s?.wall && !items.has(s.wall.id) ? detachedFooting(s) : f;
+}
+
 /** Prvky, skupiny, podlaží jejich budov a napojení stěn uvnitř výběru. */
 function seed(source: Model, items: ReadonlySet<Id>): Model {
   let m = skeleton(source);
   const buildings = new Set<Id>();
   for (const id of items) {
     const it = itemOf(source, id) as ModelItem;
-    m = put(m, CROSS_RULES[it.kind].part, it.record);
+    m = put(
+      m,
+      CROSS_RULES[it.kind].part,
+      it.kind === 'footing' ? aloneFooting(source, items, it.record) : it.record,
+    );
     const storey = itemStorey(source, it);
     if (storey) buildings.add(source.storeys[storey]?.buildingId ?? '');
   }

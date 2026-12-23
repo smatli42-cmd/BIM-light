@@ -20,13 +20,16 @@ export function slabCoreBottom(m: Model, s: Slab): number {
   return slabLevels(m, s).bottom + below;
 }
 
+/** Nosná deska na úrovni podlahy nebo pod ní; strop vedený v tomtéž podlaží (kladné odsazení) to není. */
+export const isFloorSlab = (m: Model, s: Slab): boolean =>
+  s.slabFunction === 'structure' && s.topOffset <= 0 && !!m.slabTypes[s.typeId]?.loadBearing;
+
 /** Nejnižší nosná deska podlaží nad bodem základu; null = žádná tam není. */
 export function slabOver(m: Model, f: Footing, at: Vec2): Slab | null {
   const over = allSlabs(m).filter(
     (s) =>
       s.storeyId === f.storeyId &&
-      m.slabTypes[s.typeId]?.loadBearing &&
-      s.slabFunction === 'structure' &&
+      isFloorSlab(m, s) &&
       insidePolygons(at, [{ outer: s.outline, holes: s.holes ?? [] }]),
   );
   return over.sort((a, b) => slabCoreBottom(m, a) - slabCoreBottom(m, b))[0] ?? null;

@@ -8,7 +8,7 @@ import { allSlabs } from '../slab/queries.ts';
 import { foundation, mergedOutline } from './foundation.ts';
 import { groundPads } from './stair-pads.ts';
 import { bodyVolume } from './quantities.ts';
-import { slabCoreBottom } from './levels.ts';
+import { isFloorSlab, slabCoreBottom } from './levels.ts';
 import { cleanRing, snapRing } from './rings.ts';
 
 export type ExcavationKind = 'trench' | 'pit' | 'pad';
@@ -67,13 +67,13 @@ function slabPits(m: Model, storeyId: Id | undefined): Excavation[] {
   const bodies = foundation(m).flatMap((s) => s.bodies);
   return allSlabs(m).flatMap((slab): Excavation[] => {
     if (storeyId && slab.storeyId !== storeyId) return [];
-    if (slab.variant.kind !== 'main' || slab.slabFunction !== 'structure') return [];
+    if (slab.variant.kind !== 'main' || !isFloorSlab(m, slab)) return [];
     const type = m.slabTypes[slab.typeId];
     const { bottom, top } = slabLevels(m, slab);
     const layers = (type && m.compositions[type.compositionId]?.layers) || [];
     const under = foundation(m).some((s) => s.footing.storeyId === slab.storeyId && s.range.bottom < top);
     // Jen deska na zemi: pod ní jsou základy, nebo má podsyp pod nosnou vrstvou.
-    if (!type?.loadBearing || !under) return [];
+    if (!under) return [];
     const outer = cleanRing(snapRing(slab.outline));
     const area = polygonsArea([{ outer, holes: slab.holes ?? [] }]);
     let z = bottom;

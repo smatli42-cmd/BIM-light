@@ -112,7 +112,9 @@ function followed(m: Model, id: Id, on: boolean, ctx: CommandContext): Model {
   const s = solvedFooting(m, id) ?? fail('not-found', `Základ ${id} nemá stěnu`);
   if (!on) return withDetached(m, s);
   const wall = candidateUnderAxis(m, s) ?? fail('invalid', 'Nad pasem není nosná stěna bez základu');
-  const { axis: _a, offset: _o, ends: _e, ...manual } = f.manual ?? {};
+  const { axis, offset: _o, ends: _e, ...rest } = f.manual ?? {};
+  // Osa se drží, jen když se liší od typu (samostatný pas ji má zapsanou vždy).
+  const manual = { ...rest, ...(axis && axis !== s.type.axis && { axis }) };
   const rel = ctx.newId();
   const back = putFootings(m, [withManual({ ...f, place: { on: 'host' } }, manual)]);
   return {
@@ -206,7 +208,7 @@ export const footingResetManual = defineCommand<{ footingIds: Id[] }>({
     const list = p.footingIds.map((id): Footing => {
       const f = footingOf(model, id);
       // Samostatný pas: konce a osa jsou součást jeho čáry, ne ruční úprava.
-      return withManual(f, f.place.on === 'line' ? { axis: 'center', ends: [0, 0] } : {});
+      return withManual(f, f.place.on === 'line' ? { axis: f.manual?.axis ?? 'center', ends: [0, 0] } : {});
     });
     return { model: putFootings(model, list) };
   },

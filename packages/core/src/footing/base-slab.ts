@@ -6,6 +6,7 @@ import type { LibrarySlabType } from '../slab/library.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { allWalls } from '../wall/queries.ts';
 import { isBearing, wallPlace } from './candidates.ts';
+import { isFloorSlab } from './levels.ts';
 
 export const BASE_SLAB: LibrarySlabType = {
   key: 'rc-base-150',
@@ -21,14 +22,7 @@ export const BASE_SLAB: LibrarySlabType = {
 
 /** Má podlaží nosnou desku pod sebou (u základů)? Pak se nová nezakládá. */
 export const hasBaseSlab = (m: Model, storeyId: Id): boolean =>
-  allSlabs(m).some(
-    (s) =>
-      s.storeyId === storeyId &&
-      s.variant.kind === 'main' &&
-      s.slabFunction === 'structure' &&
-      s.topOffset <= 0 &&
-      !!m.slabTypes[s.typeId]?.loadBearing,
-  );
+  allSlabs(m).some((s) => s.storeyId === storeyId && s.variant.kind === 'main' && isFloorSlab(m, s));
 
 /** Obvodové nosné stěny podlaží, po kterých deska vede. */
 export const outerWallIds = (m: Model, storeyId: Id): Id[] =>
