@@ -285,10 +285,14 @@ test('základ 6: 3D vedle výkazu vrátí na Ctrl+Z jeden krok, ne dva (dodatek 
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?ukazka=dum&3d');
-  await page.waitForFunction(() => !!window.__bim3d?.drawn(), undefined, { timeout: 30_000 });
+  await page.goto('./?ukazka=dum');
+  await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-schedule-Výkaz stěn').click();
+  await expect(page.getByTestId('schedule-dialog')).toBeVisible();
+  await viewMore(page);
+  await page.getByTestId('show-3d-all').click();
+  await page.waitForFunction(() => !!window.__bim3d?.drawn(), undefined, { timeout: 30_000 });
   const names = () => page.evaluate(() => Object.values(window.__bim!.model().storeys).map((x) => x.name));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   await run(page, 'storey.update', { storeyId, name: 'První' });
