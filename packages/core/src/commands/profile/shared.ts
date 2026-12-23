@@ -52,10 +52,15 @@ export const CONTOUR: JsonSchema = S.object(
 type RingIn = { points: Vec2[]; bulges?: number[] };
 export type ContourIn = RingIn & { holes?: RingIn[] };
 
-const ringIn = (r: RingIn): Contour => ({
-  points: r.points.map((p) => ({ x: p.x, y: p.y })),
-  bulges: r.points.map((_, i) => r.bulges?.[i] ?? 0),
-});
+/** Vyboulení oblouku 350° – víc než skoro celý kruh je omyl (stejná mez jako u stěny, wall/shape.ts). */
+const MAX_BULGE = Math.tan((350 * Math.PI) / 180 / 4);
+
+function ringIn(r: RingIn): Contour {
+  const bulges = r.points.map((_, i) => r.bulges?.[i] ?? 0);
+  if (bulges.some((b) => Math.abs(b) > MAX_BULGE))
+    fail('invalid', 'Oblouk obrysu smí mít nejvýš 350° (kruh zadej ze dvou oblouků)');
+  return { points: r.points.map((p) => ({ x: p.x, y: p.y })), bulges };
+}
 
 export const contourIn = (c: ContourIn): Contour => {
   const holes = (c.holes ?? []).map(ringIn);

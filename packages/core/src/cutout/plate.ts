@@ -40,18 +40,39 @@ function joined(p: readonly Vec2[], q: readonly Vec2[]): Vec2[] | null {
   return null;
 }
 
-/** Trojúhelníky sloučené do konvexních mnohoúhelníků, dokud to jde. */
+/** Konvexní spojení dvou kusů, nebo null. */
+function merged(p: readonly Vec2[], q: readonly Vec2[]): Vec2[] | null {
+  const u = joined(p, q);
+  return u && isConvex(u) ? u : null;
+}
+
+/**
+ * Trojúhelníky sloučené do konvexních mnohoúhelníků, dokud to jde. Po spojení se znovu zkouší jen dvojice se
+ * změněným kusem (ostatní už jednou neprošly) – stejný výsledek jako hledání od začátku, ale u desky s dlouhým
+ * obloukem za zlomek času (RD-43).
+ */
 export function mergeConvex(parts: readonly (readonly Vec2[])[]): Vec2[][] {
   const out = parts.map((p) => [...p]);
-  for (let changed = true; changed;) {
-    changed = false;
-    for (let i = 0; i < out.length && !changed; i++)
-      for (let j = i + 1; j < out.length && !changed; j++) {
-        const u = joined(out[i] as Vec2[], out[j] as Vec2[]);
-        if (!u || !isConvex(u)) continue;
-        out[i] = u;
-        out.splice(j, 1);
-        changed = true;
+  const put = (i: number, j: number): boolean => {
+    const u = merged(out[i] as Vec2[], out[j] as Vec2[]);
+    if (!u) return false;
+    out[i] = u;
+    out.splice(j, 1);
+    return true;
+  };
+  let i = 0;
+  while (i < out.length) {
+    let j = i + 1;
+    while (j < out.length && !put(i, j)) j++;
+    if (j >= out.length) {
+      i++;
+      continue;
+    }
+    // Kus `i` se změnil: nejdřív ho zkusí předchozí kusy.
+    for (let k = 0; k < i; k++)
+      if (put(k, i)) {
+        i = k;
+        k = -1;
       }
   }
   return out;
