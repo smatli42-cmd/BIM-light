@@ -6,9 +6,9 @@ import { SIZES, type Job } from './wizard-data.ts';
 import type { TerrainWizard } from './wizard.ts';
 
 const JOBS: readonly (readonly [Job['key'], string])[] = [
-  ['heights', 'Výšky terénu'],
   ['parcels', 'Hranice a čísla parcel'],
   ['photo', 'Ortofoto'],
+  ['heights', 'Výšky terénu'],
 ];
 
 function Search({ w }: { w: TerrainWizard }) {

@@ -105,6 +105,8 @@ test('navrh-teren T1a 4: výpadek výšek ohlásí česky, projekt se nezmění,
   await page.getByTestId('terrain-search').fill('Riegrovy sady, Praha');
   await page.getByTestId('terrain-search').press('Enter');
   await expect(page.getByTestId('terrain-error')).toContainText('Projekt se nezměnil');
+  // Maketa PR4: při výpadku jen mapa a Zkusit znovu.
+  await expect(page.getByTestId('terrain-download')).toHaveCount(0);
   state.down = false;
   await page.getByTestId('terrain-retry').click();
   await expect(page.getByTestId('terrain-count')).toHaveText(/10.201/);
