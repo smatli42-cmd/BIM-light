@@ -40,6 +40,9 @@ class Welder {
   }
 }
 
+/** Víc polí mřížky už se pro jednu hranu neprochází. */
+const MANY_CELLS = 10_000;
+
 /** Mřížka bodů pro rychlé hledání bodů ležících na hraně. */
 class PointGrid {
   private readonly cells = new Map<string, number[]>();
@@ -53,19 +56,14 @@ class PointGrid {
     });
   }
   near(a: Vec2, b: Vec2): number[] {
-    const s = this.size;
+    const cell = (v: number) => Math.floor(v / this.size);
+    const [x0, x1] = [cell(Math.min(a.x, b.x) - WELD), cell(Math.max(a.x, b.x) + WELD)];
+    const [y0, y1] = [cell(Math.min(a.y, b.y) - WELD), cell(Math.max(a.y, b.y) + WELD)];
+    // Obří hrana (tloušťka stěny omylem v kilometrech) by prošla miliony prázdných polí – rychlejší jsou body.
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > MANY_CELLS) return this.pts.map((_, i) => i);
     const out: number[] = [];
-    for (
-      let x = Math.floor((Math.min(a.x, b.x) - WELD) / s);
-      x <= Math.floor((Math.max(a.x, b.x) + WELD) / s);
-      x++
-    )
-      for (
-        let y = Math.floor((Math.min(a.y, b.y) - WELD) / s);
-        y <= Math.floor((Math.max(a.y, b.y) + WELD) / s);
-        y++
-      )
-        out.push(...(this.cells.get(`${x},${y}`) ?? []));
+    for (let x = x0; x <= x1; x++)
+      for (let y = y0; y <= y1; y++) out.push(...(this.cells.get(`${x},${y}`) ?? []));
     return out;
   }
 }
