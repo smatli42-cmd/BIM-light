@@ -207,6 +207,7 @@ export const titleBlockDuplicate = defineCommand<{ sourceId: string; name?: stri
       name: freeName(model, p.name?.trim() || `${titleBlockName(model, p.sourceId)} – kopie`),
       ...size,
       ...(logo ? { logo } : {}),
+      ...(src?.offset ? { offset: src.offset } : {}),
     };
     let m = putBlock(model, b);
     const ids = new Map<string, string>();

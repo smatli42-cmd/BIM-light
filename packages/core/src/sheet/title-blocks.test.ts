@@ -128,4 +128,12 @@ describe('výkresy V3 – razítko', () => {
     const broken = { ...m, sheets: { ...m.sheets, [s.sheetId]: { ...sheet, titleBlockId: 'ztracene' } } };
     expect(checkIntegrity(broken).map((x) => x.field)).toContain('titleBlockId');
   });
+
+  it(`${T} / revize 2026-12-24 RV-4: kopie vlastního razítka drží posun od rohu rámečku`, () => {
+    const s = setup();
+    const [src] = s.run('titleBlock.create', { name: 'Moje', width: 120, height: 30 });
+    s.run('titleBlock.update', { titleBlockId: src, offset: { x: -20, y: 5 } });
+    const [copy] = s.run('titleBlock.duplicate', { sourceId: src });
+    expect(s.m().titleBlocks[copy as string]?.offset).toEqual({ x: -20, y: 5 });
+  });
 });
