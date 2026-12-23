@@ -65,6 +65,15 @@ function freeKey(gen: string | undefined, used: ReadonlySet<string | undefined>)
   return key;
 }
 
+const isFoamKey = (gen: string | undefined) => !!gen?.endsWith('-foam');
+
+/** Materiál, který mají všechny dosavadní dílce dílu kromě pěny (dostane ho i nově přidaný kus). */
+function commonMaterial(old: readonly Board[]): Board['materialId'] {
+  const own = old.filter((b) => isGen(b) && !isFoamKey(b.gen));
+  const first = own[0]?.materialId ?? null;
+  return own.every((b) => (b.materialId ?? null) === first) ? first : null;
+}
+
 /** Nové dílce s id, materiálem a úpravami (výřezy, hrany) dosavadních dílců téhož místa. */
 export function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[] {
   const out: Board[] = old.filter((b) => !isGen(b) || b.locked);
@@ -76,14 +85,16 @@ export function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[
     live,
   );
   const used = new Set(locked.map((b) => b.gen));
+  const common = commonMaterial(old);
   for (const g of live) {
     // Pokos je vždy podle dnešního rohu, z dosavadního dílce nezůstane.
     const { miter: _, ...prev } = own.get(g) ?? { miter: undefined };
     const id = own.get(g)?.id ?? nextBoardId([...old, ...out]);
     const materialId = own.get(g)?.materialId ?? g.materialId ?? null;
+    const added = !own.has(g) && common && !isFoamKey(g.gen) ? { materialId: common } : null;
     const gen = freeKey(g.gen, used);
     const next = { ...prev, ...g, id, ...(gen ? { gen } : {}) };
-    out.push(own.has(g) ? { ...next, materialId } : next);
+    out.push(own.has(g) ? { ...next, materialId } : { ...next, ...added });
   }
   return out;
 }

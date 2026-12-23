@@ -119,6 +119,14 @@ function checkGroups(r: Report): void {
   });
 }
 
+/** Sestavy nábytku: podlaží, varianta a členové. */
+function checkAssemblies(r: Report): void {
+  each(r, 'furnitureAssemblies', (a, o) => {
+    checkPlaced(r, o, a);
+    a.memberIds.forEach((id, i) => r.ref(o, `memberIds[${i}]`, 'cabinets', id));
+  });
+}
+
 export function checkHosted(r: Report): void {
   each(r, 'rooms', (room, o) => checkRoom(r, o, room));
   each(r, 'stairs', (s, o) => {
@@ -139,6 +147,7 @@ export function checkHosted(r: Report): void {
   });
   each(r, 'cabinets', (c, o) => cabinetRefs(r, o, c));
   checkFrontStyles(r);
+  checkAssemblies(r);
   each(r, 'worktops', (w, o) => {
     checkPlaced(r, o, w);
     r.ref(o, 'materialId', 'materials', w.materialId ?? undefined);

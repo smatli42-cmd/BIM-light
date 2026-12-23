@@ -13,7 +13,7 @@ import { plinthGap } from './plinth-gap.ts';
 import { foreignRows, frontInset } from './plinth-foreign.ts';
 import type { RowEnd } from './row-links.ts';
 import { rowOutline, type OutlineEdge } from './row-outline.ts';
-import { across, reach, withReach, type Rect, type Side } from './row-sides.ts';
+import { across, opposite, reach, withReach, type Rect, type Side } from './row-sides.ts';
 import { endSide, rectIn, type AssemblyRow, type AssemblyRows } from './rows.ts';
 import { paramsOf, plinthOverhang } from './shared-params.ts';
 import { memberBox } from './shared-box.ts';
@@ -49,6 +49,20 @@ const sideInset = (s: SharedBinding, r: AssemblyRow): number => {
   return Math.max(0, st === 'legs' || st === 'flush' ? frontInset(s, r) : plinthOverhang(s, r.box));
 };
 
+/** Nejkratší díl (jako MIN_SHARED_LENGTH u tahu za konec dílu). */
+const MIN_LENGTH = 50;
+const lengthAlong = (r: Rect, d: Side) => reach(r, d) + reach(r, opposite(d));
+
+/** Zkrátí záporné odsazení konců některou krajní řadu pod nejmenší délku? */
+export function offsetsTooShort(s: SharedBinding, rs: AssemblyRows): boolean {
+  const left = (i: number) => {
+    const r = rs.rows[i];
+    const by = (i === rs.start ? s.startOffset : 0) + (i === rs.end ? s.endOffset : 0);
+    return !r || by >= 0 || lengthAlong(r.rect, endSide(r, 'left')) + by >= MIN_LENGTH;
+  };
+  return !left(rs.start) || !left(rs.end);
+}
+
 /** Obdélníky s odsazením začátku a konce; protější řada ostrůvku se stejným koncem jde s ním. */
 export function offsetRects(s: SharedBinding, rs: AssemblyRows): Rect[] {
   const rects = rs.rows.map((r) => r.rect);
@@ -57,9 +71,12 @@ export function offsetRects(s: SharedBinding, rs: AssemblyRows): Rect[] {
     if (!r || !by || r.corner[end]) return;
     const d = endSide(r, end);
     const at = reach(r.rect, d);
+    // Kusy pod dílem se zúžily: odsazení nesmí díl obrátit do záporné délky.
+    const least = Math.min(0, MIN_LENGTH - lengthAlong(rects[index] as Rect, d));
+    const shift = Math.max(by, least);
     rs.rows.forEach((q, i) => {
       const twin = r.backed && q.backed && q.cluster === r.cluster && Math.abs(reach(q.rect, d) - at) < 1;
-      if (i === index || twin) rects[i] = withReach(rects[i] as Rect, d, at + by);
+      if (i === index || twin) rects[i] = withReach(rects[i] as Rect, d, at + shift);
     });
   };
   move(rs.start, 'left', s.startOffset);

@@ -5,6 +5,7 @@ import { withMemberMarks } from '../../furniture-assembly/follow.ts';
 import { pieceAssembly } from '../../furniture-assembly/members.ts';
 import { rangeMembers } from '../../furniture-assembly/shared-range.ts';
 import { sharedParts } from '../../furniture-assembly/shared-follow.ts';
+import type { Cabinet } from '../../cabinet/types.ts';
 import type { FurnitureAssembly } from '../../furniture-assembly/types.ts';
 import { assemblyWorktops, swapMembers } from '../../group/assembly-slot.ts';
 import { groupOf } from '../../group/members.ts';
@@ -58,6 +59,21 @@ function adoptShared(m: Model, from: FurnitureAssembly, to: FurnitureAssembly): 
   return { ...m, cabinets };
 }
 
+/** Díly cílové sestavy, které by se překryly se stejným dílem vlité, zůstanou jen na dosavadních kusech. */
+function keepRanges(m: Model, target: FurnitureAssembly, others: readonly FurnitureAssembly[]): Model {
+  const same = (a: Cabinet, b: Cabinet) =>
+    (['kind', 'face', 'row'] as const).every((k) => a.shared?.[k] === b.shared?.[k]);
+  const theirs = others.flatMap((o) => sharedParts(m, o.id));
+  const cabinets = { ...m.cabinets };
+  for (const c of sharedParts(m, target.id)) {
+    const row = c.shared && theirs.some((x) => same(x, c)) ? rangeMembers(m, target, c.shared) : [];
+    const [first, last] = [row[0], row[row.length - 1]];
+    if (c.shared && first && last)
+      cabinets[c.id] = { ...c, shared: { ...c.shared, from: first.id, to: last.id } };
+  }
+  return { ...m, cabinets };
+}
+
 /** Sloučí sestavy `others` a volné kusy `loose` do sestavy `target`. */
 export function mergeInto(
   model: Model,
@@ -70,7 +86,7 @@ export function mergeInto(
     fail('invalid-params', 'memberIds: sestavy jsou na různých podlažích – sloučit je nejde');
   const parent = commonGroup(model, [target.id, ...others.map((a) => a.id), ...loose]);
   const ids = loose.length ? checkedMembers(model, loose, target.storeyId).ids : [];
-  let m = others.reduce((acc, o) => adoptShared(acc, o, target), model);
+  let m = others.reduce((acc, o) => adoptShared(acc, o, target), keepRanges(model, target, others));
   const memberIds = [...target.memberIds, ...others.flatMap((a) => a.memberIds), ...ids];
   const gone = new Set(others.map((a) => a.id));
   const furnitureAssemblies = Object.fromEntries(

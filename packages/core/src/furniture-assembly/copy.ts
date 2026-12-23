@@ -2,12 +2,15 @@
 // obsahuje kopie všech členů, vznikne i kopie sestavy (označení má stejné jako originál) a společné díly kopie patří jí
 // (A5c); kopie společného dílu bez celé sestavy se stane samostatným atypem.
 import type { CommandContext } from '../commands/types.ts';
+import type { Similarity } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { withMemberMarks } from './follow.ts';
 import { followSharedParts } from './shared-follow.ts';
-import type { FurnitureAssembly } from './types.ts';
+import { mirroredAssembly } from './mirror.ts';
+import { assemblyAxis } from './shared-range.ts';
+import type { AssemblyDim, FurnitureAssembly } from './types.ts';
 
 /** Kopie společných dílů: patří kopii sestavy (bez vlastního čísla, dostane A11.S1), jinak samostatný atyp. */
 function sharedCopies(m: Model, map: Map<Id, Id>, remap: Map<Id, Id>): Model {
@@ -30,7 +33,19 @@ function sharedCopies(m: Model, map: Map<Id, Id>, remap: Map<Id, Id>): Model {
   return { ...m, cabinets };
 }
 
-function copyOne(m: Model, map: Map<Id, Id>, ctx: CommandContext): Model {
+/** Vlastní kóty s odkazy na kopie kusů (kóta na kus, který kopii nemá, zmizí). */
+export function dimsOnCopies(a: FurnitureAssembly, copies: ReadonlyMap<Id, Id>): AssemblyDim[] | undefined {
+  if (!a.dims) return undefined;
+  const out: AssemblyDim[] = [];
+  for (const d of a.dims) {
+    const refs = d.refs?.map((r) => (r ? { ...r, piece: copies.get(r.piece) ?? '' } : null));
+    if (refs?.some((r) => r && !r.piece)) continue;
+    out.push({ ...d, ...(refs && { refs }) });
+  }
+  return out;
+}
+
+function copyOne(m: Model, map: Map<Id, Id>, ctx: CommandContext, t?: Similarity): Model {
   const remap = new Map<Id, Id>();
   for (const a of Object.values(m.furnitureAssemblies)) {
     if (a.memberIds.every((id) => map.has(id))) remap.set(a.id, ctx.newId());
@@ -39,20 +54,30 @@ function copyOne(m: Model, map: Map<Id, Id>, ctx: CommandContext): Model {
   for (const [from, id] of remap) {
     const a = m.furnitureAssemblies[from];
     if (!a) continue;
+    // Výkres patří originálu – kopie dostane vlastní pohledy příkazem assembly.createDrawingViews.
+    const { drawing: _drawing, dims: _dims, ...rest } = a;
+    const dims = dimsOnCopies(a, map);
     const copy: FurnitureAssembly = {
-      ...a,
+      ...rest,
+      ...(dims?.length && { dims }),
       id,
       // Označení dostane podle stejných sestav projektu v posledním kroku po příkazu (type-marks.ts).
       mark: '',
       memberIds: a.memberIds.map((x) => map.get(x) ?? x),
     };
     out = { ...out, furnitureAssemblies: { ...out.furnitureAssemblies, [id]: copy } };
+    if (t?.mirrored) out = mirroredAssembly(out, id, t, assemblyAxis(m, a));
   }
   return out;
 }
 
 /** Po kopii výběru: kopie sestav, jejichž všichni členové se zkopírovali (pro každou mapu kopie). */
-export function copyAssemblies(m: Model, maps: readonly Map<Id, Id>[], ctx: CommandContext): Model {
+export function copyAssemblies(
+  m: Model,
+  maps: readonly Map<Id, Id>[],
+  ctx: CommandContext,
+  ts: readonly Similarity[] = [],
+): Model {
   if (!Object.keys(m.furnitureAssemblies ?? {}).length) return m;
-  return followSharedParts(withMemberMarks(maps.reduce((acc, map) => copyOne(acc, map, ctx), m)));
+  return followSharedParts(withMemberMarks(maps.reduce((acc, map, i) => copyOne(acc, map, ctx, ts[i]), m)));
 }

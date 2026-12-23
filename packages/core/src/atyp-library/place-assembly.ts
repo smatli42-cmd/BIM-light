@@ -7,9 +7,10 @@ import type { Cabinet } from '../cabinet/types.ts';
 import { pastePackage } from '../clipboard/paste.ts';
 import type { ClipPackage } from '../clipboard/types.ts';
 import { fail, type CommandContext } from '../commands/types.ts';
+import { dimsOnCopies } from '../furniture-assembly/copy.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
-import type { AssemblyDim, FurnitureAssembly } from '../furniture-assembly/types.ts';
+import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import { nextFurnitureMark } from '../furniture/marks.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { rotationAbout, type Similarity } from '../group/placement.ts';
@@ -57,18 +58,6 @@ function turned(p: Pasted, t: Similarity, ctx: CommandContext): Model {
   return transformSelection(p.model, { cabinetIds }, t, ctx);
 }
 
-/** Kóty sestavy s odkazy přepojenými na kopie (kóta na kus, který nevznikl, zmizí). */
-function dimsOf(a: FurnitureAssembly, copies: ReadonlyMap<Id, Id>): AssemblyDim[] | undefined {
-  if (!a.dims) return undefined;
-  const out: AssemblyDim[] = [];
-  for (const d of a.dims) {
-    const refs = d.refs?.map((r) => (r ? { ...r, piece: copies.get(r.piece) ?? '' } : null));
-    if (refs?.some((r) => r && !r.piece)) continue;
-    out.push({ ...d, ...(refs && { refs }) });
-  }
-  return out;
-}
-
 interface Attach {
   readonly id: Id;
   readonly mark: string;
@@ -103,7 +92,7 @@ function attach(m: Model, pkg: ClipPackage, p: Pasted, o: Attach, meta: Meta): M
     const w = worktops[id];
     if (w) worktops[id] = { ...w, status: o.status, variant: o.variant };
   }
-  const dims = dimsOf(src, map);
+  const dims = dimsOnCopies(src, map);
   const a: FurnitureAssembly = {
     ...src,
     id: o.id,

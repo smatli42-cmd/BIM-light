@@ -3,7 +3,7 @@
 // počítají z kusů sestavy (furniture-assembly/shared-*.ts), v editoru atypu se upravuje jako každý jiný.
 import type { Cabinet } from '../../cabinet/types.ts';
 import { placeShared } from '../../furniture-assembly/shared-place.ts';
-import { rowMembers } from '../../furniture-assembly/shared-range.ts';
+import { partRows, rowMembers } from '../../furniture-assembly/shared-range.ts';
 import {
   PLINTH_ENDS,
   PLINTH_RETURNS,
@@ -19,6 +19,8 @@ import {
   type SharedPartKind,
   type SharedRow,
 } from '../../furniture-assembly/types.ts';
+import { MIN_SHARED_LENGTH } from '../../furniture-assembly/shared-ends.ts';
+import { offsetsTooShort } from '../../furniture-assembly/plinth-layout.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
@@ -50,8 +52,9 @@ const FIELDS: Record<string, JsonSchema> = {
   startOffset: S.number('odsazení začátku (mm, + = díl delší, − = kratší); u boku vpředu'),
   endOffset: S.number('odsazení konce (mm, + = delší); u boku vzadu'),
   thickness: mm('tloušťka desky / podkladu čalounění (mm)', 1),
-  overhang: mm(
-    'přesah vpředu (krycí deska 20, sedák) nebo zapuštění soklu za líc korpusu v mm (bez zadání jako vlastní sokl kusů)',
+  overhang: S.number(
+    'přesah vpředu (krycí deska 20, sedák) nebo zapuštění soklu za líc korpusu v mm (bez zadání jako vlastní sokl kusů); záporné zapuštění = sokl až k líci čel',
+    { minimum: -100 },
   ),
   height: mm('výška soklu (0 = podle nožek / soklu kusů), lišty (40), opěráku (400) v mm'),
   foam: mm('pěna čalounění (sedák 60, opěrák 40) v mm'),
@@ -114,8 +117,17 @@ function bound(m: Model, a: FurnitureAssembly, s: SharedBinding, p: Fields): Sha
   };
 }
 
+/** Odsazení konců by díl zkrátilo pod nejmenší délku (stejná mez jako u tahu za konec dílu). */
+function tooShort(m: Model, s: SharedBinding | undefined): boolean {
+  const a = s && m.furnitureAssemblies[s.assemblyId];
+  const rows = a && s.face !== 'left' && s.face !== 'right' ? partRows(m, a, s) : null;
+  return !!s && !!rows && offsetsTooShort(s, rows);
+}
+
 /** Díl přepočtený z kusů; materiál (zadaný) dostanou všechny dílce kromě pěny. */
 function placed(m: Model, c: Cabinet, foamId: Id | null, materialId?: Id | null): Cabinet {
+  if (tooShort(m, c.shared))
+    fail('invalid', `Díl by byl kratší než ${MIN_SHARED_LENGTH} mm – zmenši odsazení konců`);
   const out =
     placeShared(m, c, { foamId }) ?? fail('invalid', 'Společný díl nemá pod sebou žádný kus sestavy');
   if (materialId === undefined) return out;

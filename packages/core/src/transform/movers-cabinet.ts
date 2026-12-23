@@ -49,7 +49,9 @@ function copies<T>(
 ) {
   const out = list.flatMap((x, i) =>
     ids.map((id) => {
-      const c = { ...f(cabinetOf(model, id), x), id: newId() };
+      // Výkres patří originálu; vlastní pohledy kopie založí cabinet.createDrawingViews.
+      const { drawing: _, ...own } = f(cabinetOf(model, id), x);
+      const c: Cabinet = { ...own, id: newId() };
       maps[i]?.set(id, c.id);
       return c;
     }),

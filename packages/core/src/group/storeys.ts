@@ -53,7 +53,7 @@ export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id
     ...Object.values(m.drains).filter((d) => ids.has(d.hostId)),
     ...railingsOnStairs(m, stairs),
   ].map((x) => x.id);
-  return updateItems(m, [...ids, ...carried], (it) => {
+  const out = updateItems(m, [...ids, ...carried], (it) => {
     const r = rulesFor(it.kind);
     if (r.home === 'owner') return { ...it.record, owner: { kind: 'storey', storeyId } } as typeof it.record;
     if (r.home !== 'storey') return it.record;
@@ -61,6 +61,7 @@ export function retarget(m: Model, ids: ReadonlySet<Id>, map: ReadonlyMap<Id, Id
     const h = r.heightBound ? (it.record as { height: HeightBinding }).height : null;
     return (h ? { ...rec, height: heightOn(m, h, map, storeyId) } : rec) as typeof it.record;
   });
+  return withAssemblyStorey(out, ids, storeyId);
 }
 
 /** Sestavy, jejichž členové jsou mezi kopiemi, patří cílovému podlaží (S2 – sestava ve skupině). */
@@ -92,11 +93,7 @@ export function copyContentToStorey(
     r.model.groups[id] ? leafMembers(r.model, id) : expandMember(r.model, id),
   );
   const copies = new Set(leaves);
-  const out = returnFromFar(
-    withAssemblyStorey(retarget(r.model, copies, new Map(), storeyId), copies, storeyId),
-    leaves,
-    ctx,
-  );
+  const out = returnFromFar(retarget(r.model, copies, new Map(), storeyId), leaves, ctx);
   const back = translation(BACK);
   const groups = { ...out.groups };
   for (const g of fresh) groups[g.id] = { ...g, storeyId, placement: placed(back, g.placement) };

@@ -4,6 +4,7 @@
 import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
 import { copyAssemblies } from '../furniture-assembly/copy.ts';
+import { mirrorAssemblies } from '../furniture-assembly/mirror.ts';
 import { isTranslation } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -65,10 +66,11 @@ export function transformSelection(
 ): Model {
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   if (isTranslation(t)) return moveSelection(model, sel, vec(t), ctx);
-  return SHAPERS.reduce((m, sh) => {
+  const out = SHAPERS.reduce((m, sh) => {
     const ids = idsOf(sel, sh.key);
     return ids.length ? sh.transform(m, ids, t, ctx, sel) : m;
   }, model);
+  return mirrorAssemblies(model, out, t, idsOf(sel, 'cabinetIds'));
 }
 
 /** Kopie výběru pro každou shodnost; vrací model, id kopií a mapy původní → kopie (po shodnostech). */
@@ -91,5 +93,5 @@ export function copySelectionBy(
     created.push(...r.created);
   }
   if (!created.length) fail('invalid', 'Vybrané prvky se kopírovat nedají (řez se jen otáčí na místě).');
-  return { model: copyAssemblies(m, maps, ctx), created, maps };
+  return { model: copyAssemblies(m, maps, ctx, ts), created, maps };
 }
