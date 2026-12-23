@@ -1,5 +1,5 @@
 // Kdy klávesa patří poli formuláře, a ne výkresu. V textovém a číselném poli zůstává i Ctrl+Z (vrací psaný
-// text); zaškrtávátko a přepínač nic nevracejí, takže Ctrl+Z / Ctrl+Y z nich jde do programu.
+// text); zaškrtávátko, přepínač a rozbalovací výběr nic nevracejí, takže Ctrl+Z / Ctrl+Y z nich jde do programu.
 
 interface KeyLike {
   readonly target: unknown;
@@ -16,5 +16,6 @@ export function fieldKeepsKey(e: KeyLike): boolean {
   const t = e.target as { tagName?: string; type?: string } | null;
   if (!t?.tagName || !FIELDS.has(t.tagName)) return false;
   const history = (e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key);
-  return !(history && t.tagName === 'INPUT' && TOGGLES.has(t.type ?? ''));
+  const plain = t.tagName === 'SELECT' || (t.tagName === 'INPUT' && TOGGLES.has(t.type ?? ''));
+  return !(history && plain);
 }

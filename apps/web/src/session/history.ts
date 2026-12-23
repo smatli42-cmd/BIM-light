@@ -71,13 +71,27 @@ export function historyChanged(s: Session) {
   s.menu = null;
   s.pet = null;
   s.valueEdit = null;
-  // Výchozí chování: nástroj se vytvoří znovu (zůstává zvolený, jen bez rozdělaného stavu). Příkaz nad
-  // výběrem, kterému krok zpět výběr vzal, končí návratem k Výběru.
-  const id = s.tool.id;
   if (s.tool.modelChanged) s.tool.modelChanged();
-  else s.setTool(NEEDS_SELECTION.includes(id) && s.selection.empty ? 'select' : id);
+  else restartTool(s);
   for (const fn of ui(s).watchers) fn();
   s.changed();
+}
+
+/**
+ * Nástroj se vytvoří znovu: zůstává zvolený, jen bez rozdělaného stavu. Příkaz nad výběrem, kterému výběr
+ * zmizel, končí návratem k Výběru. Po kroku historie i po přechodu na jiné podlaží (rozkreslená stěna by se
+ * jinak dokreslila tam).
+ */
+export function restartTool(s: Session) {
+  const id = s.tool.id;
+  s.setTool(NEEDS_SELECTION.includes(id) && s.selection.empty ? 'select' : id);
+}
+
+/** Víc příkazů jedné akce rozhraní jako jeden krok Zpět; jediný příkaz si nechá svůj název. */
+export function oneStep(s: Session, label: string, run: () => void) {
+  const mark = s.editor.mark();
+  run();
+  if (s.editor.mark().seq - mark.seq > 1) s.editor.squash(mark, label);
 }
 
 function step(s: Session, dir: 'undo' | 'redo'): boolean {

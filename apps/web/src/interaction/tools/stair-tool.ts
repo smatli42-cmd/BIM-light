@@ -135,13 +135,15 @@ export class StairTool implements Tool {
       else this.finish(!!this.draw.cur);
       return true;
     }
-    if (k.key === 'Backspace' && this.started) {
+    // Předvolba píše jen úhel (délku dává typ a tvar).
+    if (this.preset) this.s.typed.field = 'ang';
+    if (k.key === 'Backspace' && this.started && this.s.typed[this.s.typed.field] === '') {
       if (this.preset) this.origin = null;
       else this.draw.undo();
       if (this.last) this.move(this.last);
       return true;
     }
-    if (this.started && editTyped(this.s.typed, k.key, true)) {
+    if (this.started && editTyped(this.s.typed, k.key, !this.preset)) {
       if (this.last) this.move(this.last);
       return true;
     }
@@ -188,6 +190,7 @@ export class StairTool implements Tool {
     if (!this.preset) return this.draw.tracker(this.s.typed.len);
     if (!this.origin || !this.end) return null;
     const ang = String(Math.round(deg(this.origin, this.end) * 10) / 10).replace('.', ',');
-    return [{ label: 'Úhel', value: `${ang}°`, active: true }];
+    const typed = this.s.typed.ang;
+    return [{ label: 'Úhel', value: typed ? `${typed}▏` : `${ang}°`, active: true }];
   }
 }

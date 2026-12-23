@@ -5,6 +5,7 @@ import type { WindowState } from './screen.ts';
 import type { Session } from './session.ts';
 import { blur3D, close3D, is3DFocused, view3d } from '../view3d/state.ts';
 import { showPlanTab } from './tabs.ts';
+import { restartTool } from './history.ts';
 
 /** Jedno okno, nebo dvě vedle sebe (druhé začne se stejným pohledem a výřezem). */
 export function setLayout(s: Session, n: 1 | 2) {
@@ -25,9 +26,10 @@ export function activate(s: Session, i: number) {
   if (i === s.active || !s.windows[i]) return;
   const storey = s.storeyId;
   s.active = i;
-  if (s.storeyId !== storey) s.selection.clear();
   s.menu = null;
-  s.changed();
+  if (s.storeyId === storey) return s.changed();
+  s.selection.clear();
+  restartTool(s);
 }
 
 /**

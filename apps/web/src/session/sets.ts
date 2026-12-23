@@ -1,5 +1,6 @@
 // Sady zobrazení a pracovní okno podlaží (koncepce rozhraní, část 4): přepínač sad nahoře překreslí
 // pracovní okno (u otevřeného řezu změní styl řezu, okno zůstane) a filtruje Obsah; uložené pohledy se nemění. Vše přes příkazy jádra.
+import { oneStep } from './history.ts';
 import { openInActive } from './windows.ts';
 import { windowSection } from './section-windows.ts';
 import { currentTab } from './tabs.ts';
@@ -31,6 +32,11 @@ export function openStorey(s: Session, storeyId: Id): void {
  */
 export function switchSet(s: Session, styleId: Id): void {
   s.setStyleId = styleId;
+  oneStep(s, 'Přepnout sadu', () => applySet(s, styleId));
+  s.changed();
+}
+
+function applySet(s: Session, styleId: Id) {
   // Okno s řezem / výkazem zůstane, jak je (hlášení uživatele 2026-11-27): řez dostane styl sady,
   // pracovní okna podlaží níže také; jen okno s půdorysem se přepne na pracovní okno podlaží.
   const w = s.windows[s.active];
@@ -43,5 +49,4 @@ export function switchSet(s: Session, styleId: Id): void {
     const v = s.model.views[id];
     if (v && !v.saved && v.styleId !== styleId) s.run('view.setStyle', { viewId: id, styleId });
   }
-  s.changed();
 }

@@ -24,7 +24,7 @@ import { createTool } from '../interaction/tools/index.ts';
 import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
-import { redoStep, undoStep } from './history.ts';
+import { oneStep, redoStep, restartTool, undoStep } from './history.ts';
 import { editLocked } from './edit-lock.ts';
 import { Selection } from './selection.ts';
 import { SnapCache, snapPoint, type SnapRequest } from './snap-cache.ts';
@@ -165,9 +165,12 @@ export class Session {
   /** Přepne aktivní pohled (výběr se zruší, jiný pohled může mít jiné podlaží). */
   setView(id: Id) {
     if (!this.model.views[id] || id === this.viewId) return;
+    const storey = this.storeyId;
     this.viewId = id;
     this.selection.clear();
-    this.changed();
+    // Nový nástroj změnu oznámí sám.
+    if (this.storeyId !== storey) restartTool(this);
+    else this.changed();
   }
 
   subscribe(fn: ChangeListener): () => void {
@@ -216,7 +219,9 @@ export class Session {
 
   /** Odemkne kóty, které bránily změně (katalog kreslení 4: nabídne se odemknutí). */
   private unlock(ids: readonly Id[]) {
-    for (const id of ids) this.run('dimension.setLocked', { dimensionId: id, locked: false });
+    oneStep(this, 'Odemknout kóty', () => {
+      for (const id of ids) this.run('dimension.setLocked', { dimensionId: id, locked: false });
+    });
     this.flashDims = [];
     this.toasts = [];
     this.changed();
