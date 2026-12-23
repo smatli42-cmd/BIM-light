@@ -10,6 +10,7 @@ import { FURNITURE_DISTANCE_COMMANDS } from './furniture/distance.ts';
 import { ELEMENT_DISTANCE_COMMANDS } from './edit/element-distance.ts';
 import { ATYP_LIBRARY_COMMANDS } from './furniture/atyp-library.ts';
 import { ITEM_COMMANDS } from './item/all.ts';
+import { FOOTING_COMMANDS } from './footing/all.ts';
 import { WORKTOP_COMMANDS } from './worktop/all.ts';
 import { ASSEMBLY_COMMANDS } from './assembly/all.ts';
 import { CUTOUT_COMMANDS } from './cutout/cutout.ts';
@@ -196,6 +197,7 @@ export const CORE_COMMANDS = [
   ...ELEMENT_DISTANCE_COMMANDS,
   ...ATYP_LIBRARY_COMMANDS,
   ...WORKTOP_COMMANDS,
+  ...FOOTING_COMMANDS,
   ...ASSEMBLY_COMMANDS,
   ...CUTOUT_COMMANDS,
   cutoutAddShape,

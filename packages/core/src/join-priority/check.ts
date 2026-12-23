@@ -3,6 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import { materialUsage } from '../material/usage.ts';
 import type { Model } from '../model/types.ts';
+import { allConnections } from '../wall/queries.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { joinRank, materialLevel } from './rank.ts';
 
@@ -71,7 +72,7 @@ function sameLevelJoins(model: Model): PriorityIssue[] {
     return w?.category === 'wall' ? (model.wallTypes[w.typeId]?.bands.flatMap((b) => b.layers) ?? []) : [];
   };
   const seen = new Map<string, PriorityIssue>();
-  for (const r of Object.values(model.relations)) {
+  for (const r of allConnections(model)) {
     if (r.noJoin) continue;
     for (const a of layersOf(r.relating.wallId))
       for (const b of layersOf(r.related.wallId)) {

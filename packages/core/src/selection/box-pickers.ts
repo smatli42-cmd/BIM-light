@@ -1,6 +1,7 @@
 // „Obrys pro výběr“ každého druhu, který jde v půdorysu vybrat rámečkem (revize 07-4): registr podle klíče
 // výběru – nový klíč v `SELECTION_KEYS` bez řádku zde neprojde překladem. Co jde vybrat (podlaží pohledu,
 // vrstva viditelná a nezamčená, neskryté v pohledu), říká `isSelectable` nad registrem druhů.
+import { footingOutlines } from '../footing/pick.ts';
 import { itemOutline } from '../item/frame.ts';
 import { cabinetFootprint } from '../cabinet/pick.ts';
 import { worktopOutlines } from '../worktop/pick.ts';
@@ -103,6 +104,8 @@ export const BOX_PICKERS: Readonly<Record<SelectionKey, BoxPicker>> = {
   cabinetIds: (c) => pickKind(c, 'cabinet', (k) => [cabinetFootprint(c.model, k)]),
   itemIds: (c) => pickKind(c, 'item', (it) => [itemOutline(c.model, it)]),
   worktopIds: (c) => pickKind(c, 'worktop', (w) => worktopOutlines(c.model, w)),
+  // Základ: jen v půdorysu základů (isSelectable).
+  footingIds: (c) => pickKind(c, 'footing', (f) => footingOutlines(c.model, f.id)),
   slabOpeningIds: (c) =>
     selectableSlabOpenings(c.model, c.view)
       .filter((o) => c.take(o.outline))

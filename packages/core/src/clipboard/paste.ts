@@ -65,8 +65,10 @@ function withoutTemporary(m: Model, temp: ReadonlySet<Id>): Model {
   ]);
   const out = { ...m, ...Object.fromEntries(parts) } as Model;
   const relations = Object.fromEntries(
-    Object.entries(out.relations).filter(
-      ([, r]) => out.elements[r.relating.wallId] && out.elements[r.related.wallId],
+    Object.entries(out.relations).filter(([, r]) =>
+      r.kind === 'foundation'
+        ? out.footings[r.footingId] && out.elements[r.hostId]
+        : out.elements[r.relating.wallId] && out.elements[r.related.wallId],
     ),
   );
   return { ...out, relations };

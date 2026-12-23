@@ -1,5 +1,6 @@
 // Vztahy jako samostatné uložené objekty (základ 1).
 // Napojení stěn (základ 24): IFC IfcRelConnectsPathElements s typem ATSTART / ATEND / ATPATH.
+import type { FoundationRelation } from '../footing/types.ts';
 import type { Id } from '../ids/index.ts';
 
 /** Místo napojení na stěně: začátek, konec, nebo kdekoli po délce (hostitel u T napojení). */
@@ -35,5 +36,5 @@ export interface WallConnection {
 /** Uložený styl rohu (bez „automaticky“ – to je chybějící pole). */
 export type JoinStyle = 'miter' | 'butt';
 
-/** Všechny druhy vztahů (přibudou otvor–stěna, výplň–otvor, prvek–hostitel…). */
-export type Relation = WallConnection;
+/** Všechny druhy vztahů: napojení stěn a základ – stěna (přibudou otvor–stěna, výplň–otvor…). */
+export type Relation = WallConnection | FoundationRelation;

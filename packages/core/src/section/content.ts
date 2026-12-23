@@ -1,6 +1,7 @@
 // Obsah řezu jako data (pro AI a budoucí panel): které prvky rovina řezu protíná (rozsah na výkrese u, z
 // a materiály vrstev) a které jsou vidět za ní do hloubky pohledu (nejbližší hloubka). Stejný výpočet jako
 // kresba (cut.ts, projection.ts) – AI vidí totéž co výkres.
+import { footingCut } from '../footing/section.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CutPiece } from './cut.ts';
@@ -184,6 +185,11 @@ export function sectionContent(
             elementId: beam.id,
             cat: 'beam',
             pieces: beamCut(m, beam, f, s.range),
+          })),
+          ...els.footings.map((x) => ({
+            elementId: x.s.footing.id,
+            cat: 'footing',
+            pieces: footingCut(x.s, f, s.range),
           })),
           ...furnitureCuts(m, s, f, cabs, items),
         ]).flatMap((it) => cutRow(it.elementId, it.cat, it.pieces))

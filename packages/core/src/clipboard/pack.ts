@@ -89,8 +89,11 @@ function seed(source: Model, items: ReadonlySet<Id>): Model {
   for (const s of Object.values(source.storeys)) if (buildings.has(s.buildingId)) m = put(m, 'storeys', s);
   for (const b of buildings) if (source.buildings[b]) m = put(m, 'buildings', source.buildings[b]);
   for (const r of Object.values(source.relations)) {
-    const walls = [r.relating.wallId, r.related.wallId, ...(r.throughWallId ? [r.throughWallId] : [])];
-    if (walls.every((w) => items.has(w))) m = put(m, 'relations', r);
+    const ends =
+      r.kind === 'foundation'
+        ? [r.footingId, r.hostId]
+        : [r.relating.wallId, r.related.wallId, ...(r.throughWallId ? [r.throughWallId] : [])];
+    if (ends.every((w) => items.has(w))) m = put(m, 'relations', r);
   }
   return m;
 }

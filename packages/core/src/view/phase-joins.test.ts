@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
-import { getWall } from '../wall/queries.ts';
+import { allConnections, getWall } from '../wall/queries.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { visibleWalls } from './visible-walls.ts';
@@ -44,8 +44,8 @@ describe('hlášení uživatele 2026-11-26: nová stěna místo vybouraného ús
   it('model se nemění: napojení se doplní jen v kresbě', () => {
     const { f, n } = replaced();
     f.run('view.setPhaseFilter', { viewId: f.viewId, filterId: phase(f, 'Fáze – plánovaný stav') });
-    expect(
-      Object.values(f.model.relations).some((r) => [r.relating.wallId, r.related.wallId].includes(n)),
-    ).toBe(false);
+    expect(allConnections(f.model).some((r) => [r.relating.wallId, r.related.wallId].includes(n))).toBe(
+      false,
+    );
   });
 });

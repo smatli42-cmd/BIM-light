@@ -112,7 +112,7 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
           ];
     const m = rehostOpenings(putRelations(putElements(model, [a, b]), [...moved, ...join]), rehosted);
     // Skupina, kóty, značky a opřené prvky u správné části (revize 09-3).
-    const moved2 = rehostAfterSplit(model, m, { w, a, b, sMid: sSplit });
+    const moved2 = rehostAfterSplit(model, m, { w, a, b, sMid: sSplit, newId: ctx.newId });
     // Plochy na líci zůstanou na svém místě (krok C 2026-12-07).
     const out = splitFaceRegions(model, moved2, w.id, [a.id, b.id]);
     return { model: out, created: [b.id, ...join.map((j) => j.id)] };

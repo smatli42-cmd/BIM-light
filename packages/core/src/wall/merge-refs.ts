@@ -4,6 +4,7 @@
 import { pathLength } from '../geometry/index.ts';
 import { electroFrame } from '../electro/place.ts';
 import { hostOnWall } from '../electro/follow.ts';
+import { mergedFooting } from '../footing/rehost.ts';
 import type { Id } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
@@ -129,14 +130,14 @@ export function rehostToMerged(
     const at = electroFrame(before, el)?.origin;
     return at ? [hostOnWall(m, el, merged, at)] : [];
   });
-  const out = annotations(before, m, b, merged, sameDirection);
+  const out = mergedFooting(annotations(before, m, b, merged, sameDirection), b.id, merged.id);
   return {
     ...out,
     electroElements: { ...out.electroElements, ...Object.fromEntries(electro.map((el) => [el.id, el])) },
     elements: mapRec(out.elements, (el) => leaning(el, b.id, merged.id, sameDirection)),
     stairs: mapRec(out.stairs, (s) => (s.wallId === b.id ? { ...s, wallId: merged.id } : s)),
     relations: mapRec(out.relations, (r) =>
-      r.throughWallId === b.id ? { ...r, throughWallId: merged.id } : r,
+      r.kind === 'wall-connection' && r.throughWallId === b.id ? { ...r, throughWallId: merged.id } : r,
     ),
   };
 }

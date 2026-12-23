@@ -10,7 +10,7 @@ import type { Model } from '../model/types.ts';
 import type { ElementKind } from '../rules/cross-rules.ts';
 import { itemOf, itemStorey, selectionByKind, storeyItems } from '../rules/items.ts';
 import { fixture, room, type Fixture } from '../testing/fixture.ts';
-import { getWall } from '../wall/queries.ts';
+import { allConnections, getWall } from '../wall/queries.ts';
 
 /** Počty podle druhu bez dílů generátorů (otvor, který schodiště vyřízne do stropu, není kopie). */
 const counts = (m: Model, storeyId: Id): Partial<Record<ElementKind, number>> => {
@@ -160,7 +160,7 @@ describe('revize 50-1: selection.copy se storeyId vloží výběr do cílového 
     const lone = f.line(vec(0, -2000), vec(0, -5000));
     const sel = { wallIds: [...walls, lone], roomIds: Object.keys(f.model.rooms) };
     const created = f.run('selection.copy', { ...sel, vector: { x: 0, y: 0 }, storeyId: s2 });
-    const links = Object.values(f.model.relations).filter(
+    const links = allConnections(f.model).filter(
       (r) => r.relating.wallId === upper || r.related.wallId === upper,
     );
     expect(links).toHaveLength(1);

@@ -43,6 +43,9 @@ const CASES: readonly (readonly [string, string])[] = [
   ['razítko', 'titleBlock.create'],
   ['zaoblit roh pracovní desky', 'worktop.setCorners'],
   ['výkaz místností', 'schedule.create'],
+  ['založ dům na pasech', 'foundation.createUnderWalls'],
+  ['základový pas', 'footing.create'],
+  ['obrys základů pro výkop', 'foundation.excavation'],
 ];
 
 describe(P, () => {

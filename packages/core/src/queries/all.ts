@@ -140,6 +140,7 @@ import { itemTemplateFlexMatrix, itemTemplatePlacements } from './item-template-
 import { itemTemplateExport } from './item-template-file.ts';
 import { itemSchedule } from './item-schedule.ts';
 import { applianceList } from './appliances.ts';
+import { FOUNDATION_QUERIES } from './foundation.ts';
 import { worktopList } from './worktops.ts';
 import { assemblyList } from './assemblies.ts';
 import { cutoutGapsQuery } from './cutout-gaps.ts';
@@ -279,6 +280,7 @@ export const CORE_QUERIES = [
   itemSymbol,
   applianceList,
   worktopList,
+  ...FOUNDATION_QUERIES,
   assemblyList,
   cutoutGapsQuery,
   roofFramePreview,

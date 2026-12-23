@@ -30,6 +30,7 @@ export const DEFINITION_PARTS = [
   // vlastní šablony předmětů jako data (P2b PS2)
   'itemTemplates',
   'drainTypes',
+  'footingTypes',
   // knihovna profilů (atyp A3a)
   'profiles',
   // styly čel skříní (atyp A3c)

@@ -1,0 +1,139 @@
+// Dotazy na základy (návrh základů kap. 7): seznam základů s vazbou, výškami a objemem, sloučený obrys po úrovních
+// a podklad pro výkopy. Vše ze společného výpočtu footing/foundation.ts – totéž vidí kresba, řez i 3D.
+import { S } from '../commands/schema.ts';
+import { polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+import { footingCandidates, wallPlace } from '../footing/candidates.ts';
+import { groundLevel } from '../footing/depth.ts';
+import { excavations } from '../footing/excavation.ts';
+import { foundation, mergedOutline, type FootingBody } from '../footing/foundation.ts';
+import { footingLength, footingQuantities, round2, totalQuantities } from '../footing/quantities.ts';
+import { footingLocks, footingMark } from '../footing/resolve.ts';
+import type { Model } from '../model/types.ts';
+import { defineQuery } from './types.ts';
+
+const r = (v: number) => Math.round(v);
+const pts = (polys: readonly PlanePolygon[]) =>
+  polys.map((p) => ({
+    outer: p.outer.map((q) => ({ x: r(q.x), y: r(q.y) })),
+    holes: p.holes.map((h) => h.map((q) => ({ x: r(q.x), y: r(q.y) }))),
+  }));
+const area = (polys: readonly PlanePolygon[]) => round2(polygonsArea(polys) / 1e6);
+
+const STOREY = S.object({ storeyId: S.id }, []);
+
+const list = defineQuery<{ storeyId?: string }, unknown>({
+  name: 'foundation.list',
+  label: 'Základy',
+  description:
+    'Základy projektu: id, mark, typ, stěna nad základem (wallId, wallPlace = světová strana nebo střední; null = samostatný), ' +
+    'top / bottom = horní líc a základová spára nad ±0,000 (mm), belowGround = hloubka pod upraveným terénem, axis, ' +
+    'offset, ends = volný (free) nebo spojený (joined) konec, length = délka osy, parts = části shora dolů (name, ' +
+    'materiál, width, bottom, top), concrete m³, formwork m², locks = ruční úpravy. total = součty (průnik v rohu ' +
+    'jednou). free = nosné stěny nejnižšího podlaží bez základu, partitions = příčky. types = typy základů v projektu.',
+  group: 'Základy',
+  params: STOREY,
+  run: (m: Model, p) => {
+    const own = foundation(m).filter((s) => !p.storeyId || s.footing.storeyId === p.storeyId);
+    const c = footingCandidates(m, p.storeyId);
+    const total = totalQuantities(own);
+    return {
+      footings: own.map((s) => {
+        const q = footingQuantities(s);
+        return {
+          id: s.footing.id,
+          mark: footingMark(m, s.footing),
+          storeyId: s.footing.storeyId,
+          typeId: s.type.id,
+          typeName: s.type.name,
+          wallId: s.wall?.id ?? null,
+          wallPlace: s.wall ? wallPlace(m, s.wall) : null,
+          top: r(s.range.top),
+          bottom: r(s.range.bottom),
+          belowGround: r(groundLevel(m, s.footing.storeyId) - s.range.bottom),
+          axis: s.values.axis,
+          offset: s.values.offset,
+          ends: [s.ends.start, s.ends.end],
+          length: r(footingLength(s)),
+          parts: s.parts.map((x) => ({
+            name: x.part.name,
+            material: m.materials[x.part.materialId]?.name ?? null,
+            width: r(s.widths[x.part.id] ?? 0),
+            bottom: r(x.z0),
+            top: r(x.z1),
+          })),
+          concrete: round2(q.concrete),
+          formwork: round2(q.formwork),
+          locks: footingLocks(s.footing),
+        };
+      }),
+      total: { concrete: round2(total.concrete), formwork: round2(total.formwork) },
+      free: c?.bearing ?? [],
+      partitions: c?.others ?? [],
+      types: Object.values(m.footingTypes).map(({ id, mark, name }) => ({ id, mark, name })),
+    };
+  },
+});
+
+/** Výškové úrovně, ve kterých se obrys mění (shora dolů). */
+function levels(bodies: readonly FootingBody[]) {
+  const zs = [...new Set(bodies.flatMap((b) => [b.z0, b.z1]))].sort((a, b) => b - a);
+  return zs.slice(1).map((z0, i) => {
+    const z1 = zs[i] as number;
+    return { z0, z1, in: bodies.filter((b) => b.z0 < z1 - 0.5 && b.z1 > z0 + 0.5) };
+  });
+}
+
+const outline = defineQuery<{ storeyId?: string }, unknown>({
+  name: 'foundation.outline',
+  label: 'Obrys základů',
+  description:
+    'Sloučený obrys základů po výškových úrovních shora dolů: bottom / top nad ±0,000 (mm), polygons = plochy s dírami ' +
+    '(mm, spojené pasy bez dělicích čar), area m², volume m³. Ze stejného obrysu je půdorys základů, řez, 3D i objem.',
+  group: 'Základy',
+  params: STOREY,
+  run: (m: Model, p) => {
+    const own = foundation(m).filter((s) => !p.storeyId || s.footing.storeyId === p.storeyId);
+    return levels(own.flatMap((s) => s.bodies)).flatMap((l) => {
+      const polys = mergedOutline(l.in);
+      const a = polygonsArea(polys);
+      return a
+        ? [
+            {
+              bottom: r(l.z0),
+              top: r(l.z1),
+              polygons: pts(polys),
+              area: area(polys),
+              volume: round2((a * (l.z1 - l.z0)) / 1e9),
+            },
+          ]
+        : [];
+    });
+  },
+});
+
+const excavation = defineQuery<{ storeyId?: string }, unknown>({
+  name: 'foundation.excavation',
+  label: 'Podklad pro výkopy',
+  description:
+    'Co se musí vykopat pro základy, po úrovních dna: kind = trench (rýha pasů), pit (jáma pod deskou), pad (patka ' +
+    'schodiště), level = dno nad ±0,000 (mm) = spodní líc nejnižší vrstvy, polygons = sloučený obrys konstrukce na dně ' +
+    '(bez pracovního prostoru), area m², workspace = pracovní prostor po stranách (0 při betonáži do výkopu, jinak 600), ' +
+    'layers = podkladní vrstvy (materiál, tloušťka, m³), structures = objem konstrukcí m³ pro zásyp, sourceIds.',
+  group: 'Základy',
+  params: STOREY,
+  run: (m: Model, p) =>
+    excavations(m, p.storeyId).map((e) => ({
+      ...e,
+      outline: undefined,
+      polygons: pts(e.outline),
+      area: round2(e.area / 1e6),
+      layers: e.layers.map((l) => ({
+        ...l,
+        material: m.materials[l.materialId]?.name ?? null,
+        volume: round2(l.volume),
+      })),
+      structures: round2(e.structures),
+    })),
+});
+
+export const FOUNDATION_QUERIES = [list, outline, excavation] as const;

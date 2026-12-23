@@ -5,7 +5,7 @@ import { drawFloorParts } from '../covering/draw-floor-parts.ts';
 import { drawDimension } from '../dimension/draw.ts';
 import { dimensionProblem } from '../dimension/measure.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
-import type { Dimension } from '../dimension/types.ts';
+import { isFootingDimension, type Dimension } from '../dimension/types.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -53,6 +53,7 @@ import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { each, group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { ElementKind } from '../rules/kind-types.ts';
+import { drawFoundationPlan } from './draw-foundation.ts';
 import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
 /** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
@@ -76,6 +77,8 @@ export function dimensionFacts(d: Dimension): ElementFacts {
  */
 export const isDimensionVisible = (model: Model, view: View, d: Dimension): boolean =>
   d.storeyId === view.storeyId &&
+  // Kóty základů patří do půdorysu základů, ostatní do běžného (návrh základů 3.10).
+  isFootingDimension(d) === (view.kind === 'foundation') &&
   annotationState(model.display, view, { kind: 'dimension' }, d.annotationLayerId).visible &&
   viewShows(model, view, d.id);
 
@@ -201,9 +204,16 @@ export function drawView(input: Model, viewId: Id): Drawing {
   const log = new SkipLog();
   const model = drawableModel(input, log);
   const part = (kind: ElementKind, draw: () => Primitive[]) => group(log, kind, draw);
+  const finish = (out: Primitive[]): Drawing => {
+    const font = styleDrawingFont(model.display.styles[view.styleId]);
+    const primitives = withDrawingFont(withoutHidden(model, view, out), font);
+    return { scale: view.scale, primitives, skipped: log.items };
+  };
+  if (view.kind === 'foundation')
+    return finish(drawFoundationPlan(model, view, log, () => drawDimensions(model, view, log)));
   // Popis střešního okna leží u okapu přes zeď – kreslí se s popisky nad stěnami (fronta-nalezu-2 DP-14).
   const holes = part('slabOpening', () => drawSlabOpenings(model, view, log));
-  const out = [
+  return finish([
     ...part('slab', () => drawSlabs(model, view, log)),
     ...holes.filter((p) => p.kind !== 'text'),
     ...part('room', () => drawFloorFills(model, view, log)),
@@ -238,10 +248,7 @@ export function drawView(input: Model, viewId: Id): Drawing {
     ...part('section', () => drawSectionMarks(model, view, log)),
     ...part('planLevelDim', () => drawPlanLevels(model, view, log)),
     ...part('draft', () => drawDrafts(model, view, { kind: 'storey', storeyId: view.storeyId }, log)),
-  ];
-  const primitives = withoutHidden(model, view, out);
-  const font = styleDrawingFont(model.display.styles[view.styleId]);
-  return { scale: view.scale, primitives: withDrawingFont(primitives, font), skipped: log.items };
+  ]);
 }
 
 export { isSelectable } from './selectable.ts';

@@ -7,6 +7,7 @@ import { followCutouts } from '../cutout/follow.ts';
 import { followDims } from '../drafting/dim2d-follow.ts';
 import { followWorktops } from '../worktop/follow.ts';
 import { followAssemblies } from '../furniture-assembly/follow.ts';
+import { followFootings } from '../footing/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followLabels } from '../furniture/label-follow.ts';
@@ -65,7 +66,9 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   // Přenos mezi instancemi skupin maže a kopíruje prvky – zakončení se zkontrolují ještě jednou.
   // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.
   // Kóty 2D: vazba na zmizelou nebo přečíslovanou kresbu se odpojí (kontrola rozdílu ED3/ED4).
-  const done = followDims(b, followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped)));
+  const done0 = followDims(b, followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped)));
+  // Základy až po stěnách a deskách (návrh základů, kap. 8); stěnami nehýbou.
+  const done = followFootings(b, done0, notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
   return pruneLabelOffsets(followLabels(cut, followTypeMarks(b, done)));

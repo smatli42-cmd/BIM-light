@@ -14,6 +14,7 @@ import {
   removeSlabOpenings,
 } from '../model/update.ts';
 import { rulesFor } from './cross-rules.ts';
+import { allConnections } from '../wall/queries.ts';
 import { detachWallsFrom } from '../wall-height/attach.ts';
 import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
 
@@ -105,9 +106,7 @@ export function deleteElements(input: Model, ids: readonly Id[]): Model {
         .map((d) => d.id),
     );
   if (cascade.has('connections')) {
-    const rels = Object.values(m.relations).filter(
-      (r) => gone.has(r.relating.wallId) || gone.has(r.related.wallId),
-    );
+    const rels = allConnections(m).filter((r) => gone.has(r.relating.wallId) || gone.has(r.related.wallId));
     m = removeRelations(
       m,
       rels.map((r) => r.id),

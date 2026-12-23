@@ -38,6 +38,11 @@ export interface View {
   readonly id: Id;
   readonly name: string;
   readonly storeyId: Id;
+  /**
+   * Druh půdorysu: chybí = běžný půdorys podlaží; `foundation` = půdorys základů pod podlažím (návrh základů
+   * 3.10): pohled shora jen na základy, bez stěn, šraf a nábytku.
+   */
+  readonly kind?: 'foundation';
   /** Výřez v mm modelu; null = celé podlaží. */
   readonly crop: { readonly min: Vec2; readonly max: Vec2 } | null;
   /** Měřítko (jmenovatel: 50 = 1:50). Mění jen tloušťky čar (základ 29). */

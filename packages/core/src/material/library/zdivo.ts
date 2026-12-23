@@ -23,6 +23,9 @@ export const ZDIVO: readonly LibraryMaterial[] = [
   lib('aerated-concrete', 'Pórobeton', 'Zdivo', 'hatch.zdivo', '#e3e0d8', [0.15, 500, 1000, 8], {
     appearanceId: 'povrch.porobeton',
   }),
+  lib('lost-formwork', 'Ztracené bednění', 'Zdivo', 'hatch.zdivo', '#b4b8be', [1.4, 2200, 1020, 23], {
+    appearanceId: 'povrch.beton-prosty',
+  }),
   lib('sand-lime', 'Zdivo vápenopískové', 'Zdivo', 'hatch.zdivo-mrizka', '#dcd8cc', [0.97, 1800, 1000, 15], {
     appearanceId: 'povrch.zdivo-vapenopiskove',
   }),

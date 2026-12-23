@@ -41,6 +41,7 @@ type Part =
   | 'frontStyles'
   | 'itemTypes'
   | 'worktops'
+  | 'footingTypes'
   | 'elements';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
@@ -98,6 +99,11 @@ const HOLDERS: Holders = {
   },
   // Pracovní deska kuchyně nemá typ, materiál drží sama.
   worktops: one,
+  // Části základu (ztracené bednění, pas).
+  footingTypes: (t, f) => {
+    const parts = t.parts.map((p) => one(p, f));
+    return parts.some((p, i) => p !== t.parts[i]) ? { ...t, parts } : t;
+  },
   // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
   // drží materiál přes typ.
   elements: (e, f) =>

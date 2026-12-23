@@ -20,6 +20,7 @@ import { minus } from './cut-minus.ts';
 function kindOf(model: Model, id: Id): ElementKind | null {
   if (model.stairs?.[id]) return 'stair';
   if (model.railings?.[id]) return 'railing';
+  if (model.footings[id]) return 'footing';
   const cat = model.elements[id]?.category;
   return cat === 'wall' || cat === 'slab' || cat === 'roof' || cat === 'beam' ? cat : null;
 }

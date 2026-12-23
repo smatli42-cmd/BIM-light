@@ -2,6 +2,8 @@
 // přednost (jako koncový bod při přichytávání), pak nejbližší hrana. Jen prvky, které jde v pohledu vybrat.
 // Také 2D kresba podlaží (hrany = úseky i oblouky, body = úchyty; připomínka uživatele 2026-12-01).
 import { dist, nearestOnPath, type Path, type Vec2 } from '../geometry/index.ts';
+import { footingDimEdges } from '../footing/dim-edges.ts';
+import { foundation } from '../footing/foundation.ts';
 import { visibleDrafts } from '../drafting/draw.ts';
 import { draftDimEdges, draftDimPoints } from '../drafting/dim-points.ts';
 import type { Model } from '../model/types.ts';
@@ -13,6 +15,7 @@ import type { View } from '../view/types.ts';
 import { stairDimEdges } from '../stair/dim-edges.ts';
 import { allStairs } from '../stair/geometry.ts';
 import { categoryState, subjectState } from '../view/effective.ts';
+import { isSelectable } from '../view/selectable.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { OutlineRef } from './types.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
@@ -91,7 +94,19 @@ function cabinetOwners(model: Model, view: View, p: Vec2, tol: number): Owner[] 
   );
 }
 
+/** Půdorys základů: jen boky, čela a osy pasů. */
+const footingOwners = (model: Model, view: View): Owner[] =>
+  foundation(model)
+    .filter((s) => isSelectable(model, view, s.footing.id))
+    .map((s) => ({
+      outline: 'footing' as const,
+      id: s.footing.id,
+      pts: [],
+      edges: footingDimEdges(model, s.footing.id),
+    }));
+
 function owners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
+  if (view.kind === 'foundation') return footingOwners(model, view);
   return [
     ...stairOwners(model, view),
     ...selectableSlabOpenings(model, view).map((o) => ({

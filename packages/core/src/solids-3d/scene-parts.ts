@@ -11,6 +11,7 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import { wallGeometryBands } from '../wall/geometry-bands.ts';
 import type { Wall } from '../wall/types.ts';
 import { copingSolids } from './coping-solids.ts';
+import { footingCutters } from './footing-solids.ts';
 import { patchLook, patchSolid } from './patches.ts';
 import { keepItems, sameData } from './same-data.ts';
 import { openingsOn } from './scene-inputs.ts';
@@ -108,6 +109,7 @@ export function slabKey(m: Model, view: GraphicView, d: SlabElement, stamp: Stam
     slabLevels(m, d),
     slabHoles(m, view, d.id),
     slabCutsByWalls(m, d.id),
+    footingCutters(m, d, null),
     type && m.compositions[type.compositionId],
     m.materials,
   ];

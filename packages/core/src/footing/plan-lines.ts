@@ -1,0 +1,130 @@
+// Čáry půdorysu základů (návrh 3.10): pohled shora na pasy bez dělicích čar mezi nimi. Obrys v základové spáře,
+// horní hrany (bednění, stupeň) a hrany zakryté vyšším základem; kryjící se čáry jednou, silnější má přednost.
+import { insidePolygons } from '../covering/clip-line.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import type { Model } from '../model/types.ts';
+import { foundation, type FootingBody } from './foundation.ts';
+
+export type FootingLineRole = 'outline' | 'top' | 'hidden';
+
+export interface FootingLine {
+  readonly footingId: Id;
+  readonly role: FootingLineRole;
+  readonly points: readonly Vec2[];
+  readonly closed: boolean;
+}
+
+/** Základ stojí spodní hranou tělesa na základové spáře (těleso dna). */
+type Body = FootingBody & { readonly low: boolean };
+interface Piece {
+  readonly a: Vec2;
+  readonly b: Vec2;
+  readonly role: FootingLineRole;
+}
+
+const TOL = 0.05;
+/** Jak daleko od hrany se zkouší, co je na její levé a pravé straně (mm). */
+const SIDE = 0.5;
+
+const rings = (b: Pick<FootingBody, 'shape'>) => b.shape.flatMap((p) => [p.outer, ...p.holes]);
+
+/** Kde se na úsečce a → b mění okolí: průsečíky s hranami a vrcholy ostatních obrysů na ní (parametr 0–1). */
+function cuts(a: Vec2, b: Vec2, others: readonly (readonly Vec2[])[]): number[] {
+  const d = { x: b.x - a.x, y: b.y - a.y };
+  const len = Math.hypot(d.x, d.y);
+  const out = [0, 1];
+  const off = (p: Vec2) => ((p.x - a.x) * d.y - (p.y - a.y) * d.x) / len;
+  const along = (p: Vec2) => ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / (len * len);
+  for (const r of others)
+    r.forEach((p, i) => {
+      const q = r[(i + 1) % r.length] as Vec2;
+      const [op, oq] = [off(p), off(q)];
+      if (Math.abs(op) < TOL) out.push(along(p));
+      if (op * oq < 0) out.push(along(p) + ((along(q) - along(p)) * op) / (op - oq));
+    });
+  return [...new Set(out.filter((t) => t >= 0 && t <= 1))].sort((x, y) => x - y);
+}
+
+/** Úseky hrany a → b tělesa `body`, které se kreslí. */
+function edgePieces(a: Vec2, b: Vec2, body: Body, near: readonly Body[]): Piece[] {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  if (len < TOL) return [];
+  const n = { x: (-(b.y - a.y) / len) * SIDE, y: ((b.x - a.x) / len) * SIDE };
+  const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const ts = cuts(a, b, near.flatMap(rings));
+  const polys = (f: (o: Body) => boolean): PlanePolygon[] => near.filter(f).flatMap((o) => o.shape);
+  // I s vlastním tělesem: spára má po jedné straně jeho a po druhé souseda.
+  const same = (o: Body) => Math.abs(o.z1 - body.z1) < TOL && o.part.materialId === body.part.materialId;
+  const level = [...body.shape, ...polys(same)];
+  const above = polys((o) => o.z0 >= body.z1 - TOL);
+  const low = body.low ? [] : polys((o) => o.low);
+  return ts.slice(1).flatMap((t1, i): Piece[] => {
+    const t0 = ts[i] as number;
+    if ((t1 - t0) * len < TOL * 2) return [];
+    const m = at((t0 + t1) / 2);
+    const [l, r] = [
+      { x: m.x + n.x, y: m.y + n.y },
+      { x: m.x - n.x, y: m.y - n.y },
+    ];
+    const both = (set: readonly PlanePolygon[]) => insidePolygons(l, set) && insidePolygons(r, set);
+    const edgeOf = (set: readonly PlanePolygon[]) => insidePolygons(l, set) !== insidePolygons(r, set);
+    // Spára mezi spojenými pasy; hrana nad obrysem dna.
+    if (both(level) || edgeOf(low)) return [];
+    return [{ a: at(t0), b: at(t1), role: both(above) ? 'hidden' : body.low ? 'outline' : 'top' }];
+  });
+}
+
+const near2 = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y) < TOL;
+const straight = (a: Vec2, b: Vec2, c: Vec2) =>
+  Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) <
+  TOL * (Math.hypot(c.x - a.x, c.y - a.y) || 1);
+
+/** Navazující úseky stejné role jako jedna lomená čára. */
+function chained(footingId: Id, pieces: readonly Piece[]): FootingLine[] {
+  const lines: { role: FootingLineRole; pts: Vec2[] }[] = [];
+  for (const p of pieces) {
+    const last = lines[lines.length - 1];
+    const end = last?.pts[last.pts.length - 1];
+    if (!last || !end || last.role !== p.role || !near2(end, p.a))
+      lines.push({ role: p.role, pts: [p.a, p.b] });
+    else {
+      const prev = last.pts[last.pts.length - 2] as Vec2;
+      if (straight(prev, end, p.b)) last.pts.pop();
+      last.pts.push(p.b);
+    }
+  }
+  // Obrys začal uprostřed čáry: konec se napojí na začátek.
+  const [first, last] = [lines[0], lines[lines.length - 1]];
+  if (first && last && first !== last && first.role === last.role) {
+    if (near2(last.pts[last.pts.length - 1] as Vec2, first.pts[0] as Vec2)) {
+      first.pts.unshift(...last.pts.slice(0, -1));
+      lines.pop();
+    }
+  }
+  return lines.map(({ role, pts }) => {
+    const closed = pts.length > 3 && near2(pts[0] as Vec2, pts[pts.length - 1] as Vec2);
+    return { footingId, role, points: closed ? pts.slice(0, -1) : pts, closed };
+  });
+}
+
+/** Čáry všech základů; drží se podle modelu. */
+export const footingLines = modelMemo(
+  () => '',
+  (m: Model): FootingLine[] => {
+    const all: Body[] = foundation(m).flatMap((s) =>
+      s.bodies.map((b, i) => ({ ...b, low: i === s.bodies.length - 1 })),
+    );
+    return all.flatMap((body) => {
+      const near = all.filter((o) => o !== body);
+      return rings(body).flatMap((r) =>
+        chained(
+          body.footingId,
+          r.flatMap((a, i) => edgePieces(a, r[(i + 1) % r.length] as Vec2, body, near)),
+        ),
+      );
+    });
+  },
+);

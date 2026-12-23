@@ -127,6 +127,21 @@ export const BUILD_KINDS = {
     groupMember: 'worktop',
     viewHide: 'self',
   },
+  /**
+   * Základ (návrh základů, etapa Z1): obrys se počítá ze stěny a jejích napojení, posun ho osamostatní
+   * (movers-footing.ts). V řezu má přednost před štěrkem pod deskou (návrh 3.7).
+   */
+  footing: {
+    ...PLAIN_RULES,
+    sectionJoin: { order: 5, resolve: true },
+    part: 'footings',
+    category: 'footing',
+    home: 'storey',
+    typePart: 'footingTypes',
+    selectionKey: 'footingIds',
+    viewHide: 'self',
+    snaps: ['endpoint', 'midpoint'],
+  },
   /** Krov (S4b): nastavení generátoru na střeše; kreslí, vybírají a posouvají se jeho trámy, ne on. */
   roofFrame: {
     ...PLAIN_RULES,
