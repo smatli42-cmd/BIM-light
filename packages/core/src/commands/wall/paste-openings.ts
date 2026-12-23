@@ -3,6 +3,7 @@
 import type { Model } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
 import { FLOOR_SPLITS, PLAN_DISPLAYS } from '../../opening/types.ts';
+import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import type { WallSpec } from './instantiate.ts';
 
@@ -51,7 +52,7 @@ export const OPENING_SCHEMA: JsonSchema = S.object(
     floorSplit: S.enumOf(FLOOR_SPLITS, 'podlaha v otvoru'),
     jambs: S.enumOf(['radial', 'parallel'], 'ostění v obloukové stěně'),
     planDisplay: S.enumOf(PLAN_DISPLAYS, 'zobrazení v půdorysu'),
-    graphicOverride: { type: 'object' },
+    graphicOverride: EFFECT_SCHEMA,
     fill: FILL,
     generator: { type: 'object', description: 'značka generátoru – vložená kopie ji nedostane' },
     scupper: S.object({ projection: S.number('vyložení chrliče (mm)') }, ['projection']),

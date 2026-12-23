@@ -86,4 +86,11 @@ describe('revize 2026-12-24 RD-30: kopie stěny nese všechno, co má originál'
     expect(r.ok).toBe(true);
     expect(checkIntegrity(f.model)).toEqual([]);
   });
+
+  it('RD-44: vložení stěny s nesmyslným přepisem vzhledu se odmítne', () => {
+    const { f, w } = dressed();
+    const spec = { ...specOf(f.wall(w)), graphicOverride: { barva: 5 } };
+    const r = f.editor.execute('wall.paste', { storeyId: f.storeyId, walls: [spec], vector: vec(0, 2000) });
+    expect(r).toMatchObject({ ok: false, error: { code: 'invalid-params' } });
+  });
 });

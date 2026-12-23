@@ -1,6 +1,7 @@
 // Schéma toho, co stěna ze schránky nese navíc k tvaru (carried.ts): neúplné oplechování, neznámá vlastnost
 // ani cizí pole se do modelu nepustí.
 import { MAX_COPING_OVERHANG, MAX_COPING_SLOPE } from '../../parapet/types.ts';
+import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
 import { TYPE_PROPERTIES_SCHEMA } from '../../wall-props/params.ts';
 import { S, type JsonSchema } from '../schema.ts';
 
@@ -16,7 +17,7 @@ const FACE = S.object(
 
 export const CARRIED_PROPS: Record<string, JsonSchema> = {
   properties: { ...TYPE_PROPERTIES_SCHEMA, description: 'přepisy vlastností stěny' },
-  graphicOverride: { type: 'object', description: 'přepis grafiky ve všech pohledech' },
+  graphicOverride: { ...EFFECT_SCHEMA, description: 'přepis grafiky ve všech pohledech' },
   surfaces: { ...S.object({ ref: FACE, opp: FACE }, []), description: 'přepisy líců (přetření, vzor)' },
   coping: S.object(
     {
