@@ -64,6 +64,16 @@ export const DREVO: readonly LibraryMaterial[] = [
   lib('foam-pu', 'Pěna PUR čalounická', 'Ostatní', 'hatch.tepelna-izolace', '#e9dfb8', [0.04, 35, 1400, 5], {
     appearanceId: 'povrch.pena-pur',
   }),
+  // Podklad a potahy čalounění desek (STAV-calouneni; obecné druhy, orientační hodnoty).
+  lib('plywood', 'Překližka', 'Dřevo', 'hatch.drevo', '#cfae7b', [0.13, 500, 1600, 70], {
+    appearanceId: 'povrch.preklizka-podklad',
+  }),
+  lib('fabric', 'Látka potahová', 'Ostatní', 'hatch.bez-srafy', '#7d8a86', [0.06, 400, 1400, 5], {
+    appearanceId: 'povrch.latka-potahova',
+  }),
+  lib('leather', 'Kůže potahová', 'Ostatní', 'hatch.bez-srafy', '#7a4a30', [0.16, 900, 1500, 50], {
+    appearanceId: 'povrch.kuze-potahova',
+  }),
   // Povrchová šrafa (navrh-povrchove-srafy 4.2): obklad a terasa – vzor prken v mm skutečnosti.
   lib('cladding-wood', 'Obklad dřevěný fasádní', 'Dřevo', 'hatch.drevo', '#b48a55', [0.18, 450, 2510, 157], {
     appearanceId: 'povrch.modrin-prkna-svisle',
