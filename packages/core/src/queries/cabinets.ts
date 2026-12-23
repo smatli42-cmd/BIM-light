@@ -11,6 +11,7 @@ import { autoDimLength, editorAutoDims } from '../cabinet/editor-auto-dims.ts';
 import { CABINET_EDITOR_VIEWS } from '../cabinet/editor-view.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { S } from '../commands/schema.ts';
+import { CommandFailure } from '../commands/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
@@ -46,7 +47,7 @@ export const cabinetGet = defineQuery<{ cabinetId: string }, unknown>({
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
   run: (m: Model, p) => {
     const c = allCabinets(m).find((x) => x.id === p.cabinetId);
-    if (!c) throw new Error(`Skříň ${p.cabinetId} neexistuje`);
+    if (!c) throw new CommandFailure('not-found', `Skříň ${p.cabinetId} neexistuje`);
     return cabinetRow(m, c);
   },
 });

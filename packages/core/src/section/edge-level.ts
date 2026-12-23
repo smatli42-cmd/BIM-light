@@ -7,6 +7,7 @@
 //   podlažím (Revit „Height Offset From Level“, Archicad „odsazení od podlaží“);
 // - otvor: spodní hrana = parapet (nadpraží stojí, výška se dopočte), horní hrana = výška otvoru;
 // - střecha: jediný úchop = referenční čára (Archicad „výška ref. čáry“), posune celou střechu (roof.update).
+import { CommandFailure } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight, type HeightTop } from '../model/height.ts';
 import { storeyLevel } from '../model/storeys.ts';
@@ -48,7 +49,7 @@ function targetOf(m: Model, id: Id): Target {
   const o = m.openings[id];
   const host = o ? m.elements[o.hostId] : undefined;
   if (o && host?.category === 'wall') return { kind: 'opening', id, host };
-  throw new Error(`Prvek ${id} nemá vodorovné hrany (stěna, deska, otvor, střecha)`);
+  throw new CommandFailure('invalid', `Prvek ${id} nemá vodorovné hrany (stěna, deska, otvor, střecha)`);
 }
 
 /** Hrany prvku s úchopem: střecha jen referenční čáru (bottom), ostatní horní i spodní. */
