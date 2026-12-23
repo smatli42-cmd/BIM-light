@@ -1,5 +1,6 @@
 // Zátěžová zkouška: co musí platit po každém příkazu a na konci posloupnosti (zmrazený model, celistvost,
 // uložení a otevření, výstupy – půdorysy, řezy, výkazy, výkresy, 3D).
+import { dropUnusedOutlines } from '../../cabinet/board-outline-block.ts';
 import { checkIntegrity } from '../../integrity/check.ts';
 import type { IntegrityIssue } from '../../integrity/types.ts';
 import { nonFinitePath } from '../../model/non-finite.ts';
@@ -85,7 +86,8 @@ export function soundness(before: ReadonlySet<string>, m: Model): Sound {
       issues,
       problem: { kind: 'celistvost', message: `${hit.kind} ${hit.part}.${hit.field}: ${hit.message}` },
     };
-  const diff = firstDiff(m, r.model);
+  // Opuštěná pracovní kresba obrysu dílce se při otevření zahazuje schválně (board-outline-block.ts).
+  const diff = firstDiff(dropUnusedOutlines(m), r.model);
   return { issues, problem: diff ? { kind: 'uložení', message: `po otevření se liší ${diff}` } : null };
 }
 

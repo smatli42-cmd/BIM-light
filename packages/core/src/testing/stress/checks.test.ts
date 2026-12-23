@@ -1,0 +1,64 @@
+// Zkouška zkoušky: poškozený model a špatný výstup zátěžová zkouška opravdu pozná (docs/zatezova-zkouska.md).
+import { describe, expect, it } from 'vitest';
+import { vec } from '../../geometry/index.ts';
+import type { Model } from '../../model/types.ts';
+import { fixture } from '../fixture.ts';
+import { freezer, integrityOf, outputProblems, sameData, signature, soundness } from './checks.ts';
+import { stressRun } from './run.ts';
+
+const P = 'zatezova-zkouska / Co se kontroluje';
+
+function house() {
+  const f = fixture();
+  f.line(vec(0, 0), vec(5000, 0));
+  const wall = Object.values(f.model.elements)[0];
+  if (!wall) throw new Error('stěna chybí');
+  return { model: f.model, wall };
+}
+
+const withWall = (m: Model, patch: object): Model => {
+  const w = Object.values(m.elements)[0];
+  return { ...m, elements: { [w?.id ?? '']: { ...w, ...patch } } } as unknown as Model;
+};
+
+describe(P, () => {
+  it(`${P}: odkaz do prázdna a nečíslo jsou porušení, zdravý model ne`, () => {
+    const { model } = house();
+    const before = integrityOf(model);
+    expect(soundness(before, model).problem).toBeNull();
+    expect(soundness(before, withWall(model, { storeyId: 'neexistuje' })).problem?.kind).toBe('celistvost');
+    const path = { kind: 'line', start: vec(NaN, 0), end: vec(5000, 0) };
+    // Uložení nečíslo odmítne výjimkou; průběh ji zapíše jako pád kroku.
+    expect(() => soundness(before, withWall(model, { path }))).toThrow(/Neplatné číslo/);
+  });
+
+  it(`${P}: co se uložením ztratí, je nález`, () => {
+    const { model } = house();
+    const lost = { ...model, project: { ...model.project, name: () => 'funkce se do JSON neuloží' } };
+    expect(soundness(integrityOf(model), lost as unknown as Model).problem?.kind).toBe('uložení');
+    expect(sameData({ a: 1 }, { a: 1, b: undefined })).toBe(true);
+    expect(sameData({ a: [1, 2] }, { a: [2, 1] })).toBe(false);
+  });
+
+  it(`${P}: změna modelu na místě spadne`, () => {
+    const { model } = house();
+    freezer()(model);
+    expect(() => Object.assign(model.project, { name: 'jinak' })).toThrow(TypeError);
+  });
+
+  it(`${P}: pád, nečíslo a vynechaný prvek ve výstupu jsou nálezy`, () => {
+    const { model } = house();
+    const kinds = (run: (m: Model) => unknown) => outputProblems(model, [['X', run]]).map((p) => p.message);
+    expect(kinds(() => ({ ok: 1 }))).toEqual([]);
+    expect(kinds(() => ({ x: NaN }))).toHaveLength(1);
+    expect(kinds(() => ({ skipped: [{ kind: 'wall', reason: 'vada' }] }))).toHaveLength(1);
+    expect(kinds(() => (null as unknown as { x: number }).x)).toHaveLength(1);
+  });
+
+  it(`${P}: stejné semínko dá stejný průběh, otisk nálezu nezávisí na id`, () => {
+    const run = () => stressRun({ base: house().model, corpus: new Map(), seed: 7, steps: 15 });
+    expect(run().steps).toEqual(run().steps);
+    const a = signature({ kind: 'x', message: 'Stěna 020000000000007m000001: 12,5 mm' });
+    expect(a).toBe(signature({ kind: 'x', message: 'Stěna 020000000000003G000004: 7,1 mm' }));
+  });
+});

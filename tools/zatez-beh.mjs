@@ -32,47 +32,32 @@ export async function serve(inputs, skip) {
   const outputs = [['IFC', (m) => exportIfcReport(m)]];
   const corpus = new Map(inputs.corpus);
   const known = new Set();
+  /** Nález s nejmenším příkladem (jen u prvního toho druhu, zkracování je pomalé). */
+  const describe = (f, where, shorten) => {
+    const sig = signature(f);
+    const small = known.has(sig) ? undefined : (shorten() ?? undefined);
+    known.add(sig);
+    return { signature: sig, message: f.message, stack: f.stack, ...where, steps: small };
+  };
   process.on('message', ({ seed, steps }) => {
     // Ukázku vybírá semínko; „druhy“ (od každého druhu jeden prvek) jsou v seznamu víckrát schválně.
     const { key, model } = inputs.bases[(seed * 7919) % inputs.bases.length];
     const onStep = (step) => process.send({ seed, base: key, step });
-    const r = stressRun({
-      base: model,
-      corpus,
-      seed,
-      steps,
-      outputs,
-      drawEvery: 0,
-      skip: new Set(skip),
-      onStep,
-    });
-    const found = [];
-    for (const f of r.found) {
-      const sig = signature(f);
-      const small = known.has(sig)
-        ? null
-        : f.kind === 'pád dotazu'
-          ? [f.step]
-          : shrink(model, r.steps, f, outputs);
-      known.add(sig);
-      found.push({
-        signature: sig,
-        message: f.message,
-        stack: f.stack,
-        seed,
-        base: key,
-        steps: small ?? undefined,
-      });
-    }
+    const options = { corpus, seed, steps, outputs, drawEvery: 0, skip: new Set(skip), onStep };
+    const r = stressRun({ base: model, ...options });
+    const found = r.found.map((f) =>
+      describe(f, { seed, base: key }, () =>
+        f.kind === 'pád dotazu' ? [f.step] : shrink(model, r.steps, f, outputs),
+      ),
+    );
     onStep({ n: 0, name: 'mezi projekty' });
     const other = inputs.bases[(seed * 104729) % inputs.bases.length];
-    for (const p of r.found.length ? [] : crossProblems(r.model, other.model, r.steps, seed)) {
-      const sig = signature(p);
-      const small = known.has(sig) ? null : shrinkCross(model, other.model, r.steps, p, seed);
-      known.add(sig);
-      const where = { seed, base: `${key} → ${other.key}` };
-      found.push({ signature: sig, ...p, ...where, steps: small ?? undefined });
-    }
+    for (const p of r.found.length ? [] : crossProblems(r.model, other.model, r.steps, seed))
+      found.push(
+        describe(p, { seed, base: `${key} → ${other.key}` }, () =>
+          shrinkCross(model, other.model, r.steps, p, seed),
+        ),
+      );
     process.send({ found, tally: [...r.tally] });
   });
   process.send({ ready: true });

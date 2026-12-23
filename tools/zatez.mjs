@@ -40,78 +40,85 @@ function report(all, tally) {
   writeFileSync(`${CACHE}nalezy.json`, JSON.stringify(groups, null, 1));
 }
 
+/** Sběr výsledků: různé nálezy (průběžně na disk – přerušený běh o ně nepřijde) a počty volání příkazů. */
+function collector() {
+  const [all, tally] = [new Map(), new Map()];
+  return {
+    all,
+    tally,
+    done: 0,
+    add(f) {
+      const old = all.get(f.signature);
+      if (old) return void old.count++;
+      all.set(f.signature, { ...f, count: 1 });
+      console.log(`semínko ${f.seed}: ${f.signature}`);
+      writeFileSync(`${CACHE}nalezy.json`, JSON.stringify([...all.values()], null, 1));
+    },
+    count(counts) {
+      for (const [n, t] of counts) {
+        const old = tally.get(n) ?? [0, 0];
+        tally.set(n, [old[0] + t[0], old[1] + t[1]]);
+      }
+    },
+  };
+}
+
+/** Jeden vedlejší proces: bere semínka z `queue`; když krok neskončí nebo proces spadne, začne nový. */
+function runWorker(queue, results, inputs, steps) {
+  const skip = process.argv.includes('--bez') ? ['--bez', arg('bez')] : [];
+  return new Promise((resolve) => {
+    let [child, now, timer] = [null, null, null];
+    const hung = () => {
+      const { seed, step, base } = now ?? {};
+      const signature = `zacyklení | ${step?.name ?? 'výstupy'}`;
+      results.add({ signature, message: 'krok neskončil', seed, base, steps: step ? [step] : [] });
+      child.kill();
+    };
+    const watch = () => {
+      clearTimeout(timer);
+      timer = setTimeout(hung, HANG_MS);
+    };
+    const give = () => {
+      if (queue.empty()) return child.disconnect();
+      child.send({ seed: queue.next(), steps });
+      watch();
+    };
+    const start = () => {
+      child = fork(HERE, ['--dite', inputs, ...skip]);
+      child.on('message', (m) => {
+        if (m.step) {
+          now = m;
+          return watch();
+        }
+        if (m.found) {
+          m.found.forEach(results.add);
+          results.count(m.tally);
+          results.done++;
+        }
+        give();
+      });
+      child.on('exit', () => {
+        clearTimeout(timer);
+        if (queue.empty()) resolve();
+        else start();
+      });
+    };
+    start();
+  });
+}
+
 async function main() {
   const [from, to, steps, jobs] = [arg('od', 1), arg('do', 200), arg('kroku', 60), arg('jader', 2)].map(
     Number,
   );
   const deadline = Date.now() + Number(arg('minut', 600)) * 60_000;
   const inputs = await prepare();
-  const [all, tally] = [new Map(), new Map()];
-  let next = from;
-  let done = 0;
-  const add = (f) => {
-    const old = all.get(f.signature);
-    if (old) old.count++;
-    else {
-      all.set(f.signature, { ...f, count: 1 });
-      console.log(`semínko ${f.seed}: ${f.signature}`);
-      // Průběžně: přerušený běh o nálezy nepřijde.
-      writeFileSync(`${CACHE}nalezy.json`, JSON.stringify([...all.values()], null, 1));
-    }
-  };
-  const worker = () =>
-    new Promise((resolve) => {
-      let [child, now, timer] = [null, null, null];
-      const watch = () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          const { seed, step, base } = now ?? {};
-          const name = step?.name ?? 'výstupy';
-          add({
-            signature: `zacyklení | ${name}`,
-            message: 'krok neskončil',
-            seed,
-            base,
-            steps: step ? [step] : [],
-          });
-          child.kill();
-        }, HANG_MS);
-      };
-      const give = () => {
-        if (next > to || Date.now() > deadline) return child.disconnect();
-        child.send({ seed: next++, steps });
-        watch();
-      };
-      const start = () => {
-        child = fork(HERE, [
-          '--dite',
-          inputs,
-          ...(process.argv.includes('--bez') ? ['--bez', arg('bez')] : []),
-        ]);
-        child.on('message', (m) => {
-          if (m.step) now = m;
-          else if (m.found) {
-            m.found.forEach(add);
-            for (const [n, t] of m.tally) {
-              const old = tally.get(n) ?? [0, 0];
-              tally.set(n, [old[0] + t[0], old[1] + t[1]]);
-            }
-            done++;
-          }
-          if (m.step) watch();
-          else give();
-        });
-        child.on('exit', () => {
-          clearTimeout(timer);
-          if (next > to || Date.now() > deadline) resolve();
-          else start();
-        });
-      };
-      start();
-    });
-  await Promise.all(Array.from({ length: jobs }, worker));
-  report(all, tally);
-  console.log(`Semínek hotovo: ${done}`);
+  let seed = from;
+  const queue = { empty: () => seed > to || Date.now() > deadline, next: () => seed++ };
+  const results = collector();
+  await Promise.all(Array.from({ length: jobs }, () => runWorker(queue, results, inputs, steps)));
+  report(results.all, results.tally);
+  console.log(`Semínek hotovo: ${results.done}`);
 }
 
 if (process.argv.includes('--dite')) {

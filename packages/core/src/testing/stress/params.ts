@@ -17,6 +17,7 @@ interface Ctx {
 const LENGTHS = [0, 1, 50, 100, 150, 300, 600, 900, 1000, 1250, 2100, 2800, 4000, 6000, -300, -1500, 12000];
 const ODD = [0.001, 0.4999, 1e6, -1e6, 33333.333];
 const COORDS = [0, 1000, 2000, 3000, 4500, 6000, 9000, -1000, 12000];
+const MANY = 6;
 const TEXTS = ['Zkouška', 'A1', 'Zdivo 300', '', '1.NP', 'Ž/ß „x“', '#ff8800', '=1+1', 'main'];
 
 const chance = (r: Rng, p: number) => r() < p;
@@ -37,6 +38,8 @@ function numberFor(c: Ctx, s: JsonSchema, key: string): number {
   if (lo !== undefined && v < lo) v = lo + Math.abs(v);
   if (s.exclusiveMinimum !== undefined && v <= s.exclusiveMinimum) v = s.exclusiveMinimum + 1;
   if (s.maximum !== undefined && v > s.maximum) v = s.maximum;
+  // Stovky kopií nic nového nezkusí, jen by další kroky trvaly minuty.
+  if (/count/i.test(key) && v > MANY && MANY >= (lo ?? 0)) v = MANY;
   return whole ? Math.round(v) : v;
 }
 
