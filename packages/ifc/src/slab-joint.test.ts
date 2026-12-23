@@ -1,0 +1,107 @@
+// Objem stěn a stropů v IFC = výkaz (základ 4): uložení stropu ve stěně, ostrov napojeného stropu, otvor
+// v obloukové stěně – revize 2026-12-24 RV-41, RV-64, RV-75.
+import { expect, it } from 'vitest';
+import * as WebIFC from 'web-ifc';
+import { slabCutsByWalls, wallLayerSlabCuts, type Model, type Slab } from '@bim-light/core';
+import { vec } from '../../core/src/geometry/index.ts';
+import { wallQuantities } from '../../core/src/schedule/quantities.ts';
+import { ceilingMeasures } from '../../core/src/slab-roof/solids.ts';
+import { slabArea } from '../../core/src/slab/geometry.ts';
+import { fixture } from '../../core/src/testing/fixture.ts';
+import { exportIfc } from './export.ts';
+import { ifcReader } from './testing.ts';
+
+type Fixture = ReturnType<typeof fixture>;
+
+async function volumes(m: Model, type: number): Promise<(id: string) => number> {
+  const ifc = (await ifcReader())(exportIfc(m));
+  const by = ifc.byGlobalId(type);
+  const out = new Map([...by].map(([id, e]) => [id, ifc.body(Number(e.expressID)).volume / 1e9]));
+  ifc.close();
+  return (id) => out.get(id) ?? Number.NaN;
+}
+const wanted = (f: Fixture, id: string) => wallQuantities(f.model, f.wall(id), 0).volume;
+
+/** Dům 6 × 4 m ze zateplených stěn 6 m vysokých; strop leží uvnitř výšky stěn. */
+function house() {
+  const f = fixture();
+  const c = [vec(0, 0), vec(6000, 0), vec(6000, 4000), vec(0, 4000)];
+  const height = { baseStoreyId: f.storeyId, baseOffset: 0, top: { kind: 'height', value: 6000 } };
+  const typeId = f.type('Obvodová zateplená 465');
+  const walls = f.run('wall.chain', { storeyId: f.storeyId, typeId, points: c, closed: true, height });
+  const slabType = Object.values(f.model.slabTypes).find((t) => t.name === 'ŽB strop 250')!.id;
+  const rect = { a: vec(0, 0), b: vec(6000, 4000) };
+  const [slab = ''] = f.run('slab.create', { storeyId: f.storeyId, typeId: slabType, rect, topOffset: 3000 });
+  return { f, walls, slab };
+}
+
+it('revize 12-24 RV-41: strop uložený ve stěně není v IFC stěny podruhé', async () => {
+  const { f, walls, slab } = house();
+  const cut = walls.some((w) => [0, 1, 2].some((i) => wallLayerSlabCuts(f.model, w, i).length));
+  expect(cut, 'strop je ve stěně uložený').toBe(true);
+  const wall = await volumes(f.model, WebIFC.IFCWALL);
+  for (const w of walls) expect.soft(wall(w)).toBeCloseTo(wanted(f, w), 2);
+  const slabs = await volumes(f.model, WebIFC.IFCSLAB);
+  const s = f.model.elements[slab] as Slab;
+  expect(slabs(slab)).toBeLessThanOrEqual((slabArea(s) * 250) / 1e9 + 0.001);
+  if (!slabCutsByWalls(f.model, slab).length) expect(slabs(slab)).toBeCloseTo((slabArea(s) * 250) / 1e9, 2);
+});
+
+it('revize 12-24 RV-41: i stěna připojená ke střeše je v IFC bez uloženého stropu', async () => {
+  const { f, walls } = house();
+  const [roofId] = f.run('roof.create', {
+    storeyId: f.storeyId,
+    typeId: 'roof-type-tiles-240',
+    rect: { a: vec(0, 0), b: vec(6000, 4000) },
+    shape: 'gable',
+    slope: 35,
+    refOffset: 4500,
+  });
+  f.run('wall.attachRoof', { wallIds: walls, roofId });
+  expect(f.wall(walls[0]!).roofAttach).toBeTruthy();
+  const wall = await volumes(f.model, WebIFC.IFCWALL);
+  for (const w of walls) expect.soft(wall(w)).toBeCloseTo(wanted(f, w), 2);
+});
+
+it('revize 12-24 RV-64: ostrov ve stropu napojeném na střechu je díra i v IFC', async () => {
+  const f = fixture();
+  const box = (x0: number, y0: number, x1: number, y1: number) => {
+    const c = [vec(x0, y0), vec(x1, y0), vec(x1, y1), vec(x0, y1)];
+    c.forEach((a, i) => f.line(a, c[(i + 1) % 4]!));
+  };
+  box(0, 0, 10000, 8000);
+  box(4000, 3000, 6000, 5000);
+  const [roomId] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 2000) });
+  const typeId = 'slab-type-ceiling-attic';
+  const slab = { storeyId: f.storeyId, typeId, roomId, topOffset: 2000, slabFunction: 'ceiling' };
+  const [slabId = ''] = f.run('slab.create', slab);
+  const [roofId] = f.run('roof.create', {
+    storeyId: f.storeyId,
+    typeId: 'roof-type-tiles-240',
+    rect: { a: vec(0, 0), b: vec(10000, 8000) },
+    shape: 'gable',
+    slope: 45,
+    overhang: 0,
+    refOffset: 0,
+  });
+  f.run('slab.joinRoof', { slabId, roofId });
+  const slabs = await volumes(f.model, WebIFC.IFCSLAB);
+  const want = ceilingMeasures(f.model, f.model.elements[slabId] as Slab)!.volume / 1e9;
+  expect(slabs(slabId)).toBeCloseTo(want, 2);
+});
+
+it('revize 12-24 RV-75: okno v obloukové stěně ubere ve výkazu výseč, stejně jako v IFC', async () => {
+  for (const referenceLine of ['face', 'axis', 'opp-face']) {
+    const f = fixture();
+    const [w = ''] = f.run('wall.create', {
+      storeyId: f.storeyId,
+      typeId: f.type('Obvodová zateplená 465'),
+      path: { kind: 'arc', start: vec(6000, 0), end: vec(0, 0), bulge: 1 },
+      referenceLine,
+    });
+    f.run('opening.create', { wallId: w, offset: 1500, width: 1500, height: 1500, sill: 900 });
+    const wall = await volumes(f.model, WebIFC.IFCWALL);
+    const want = wanted(f, w);
+    expect.soft(Math.abs(wall(w) - want) / want, referenceLine).toBeLessThan(0.005);
+  }
+});

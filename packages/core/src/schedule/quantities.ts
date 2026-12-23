@@ -1,7 +1,7 @@
 // Výměry stěny pro výkazy (plán stěn Z8): délka osy, výška, plochy boku a objemy po vrstvách.
 // Vše z geometrie po napojení (základ 4): objem vrstvy = plocha jejího obrysu v půdorysu × výška − otvory.
 import { clipRect, planePolygon } from '../covering/polygon.ts';
-import { pathLength, type Vec2 } from '../geometry/index.ts';
+import { offsetPath, pathLength, type Vec2 } from '../geometry/index.ts';
 import { overlapArea, wallLayerSlabCuts } from '../junction/slab-wall.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import type { Model } from '../model/types.ts';
@@ -43,14 +43,22 @@ export interface WallQuantities {
 const M2 = 1e6;
 const M3 = 1e9;
 
-/** Hloubka, kterou nika zasahuje do vrstvy (mm): průnik intervalu niky s intervalem vrstvy. */
-function nicheDepthIn(o: Opening, span: LayerSpan, faces: { ref: number; opp: number }): number {
+/**
+ * Šířka otvoru se měří po referenční čáře; u oblouku je ve vzdálenosti `off` od ní širší nebo užší (výseč).
+ * Vrací poměr délek (přímá stěna = 1).
+ */
+const widthAt = (w: Wall, off: number): number =>
+  w.path.kind === 'arc' ? pathLength(offsetPath(w.path, off)) / (pathLength(w.path) || 1) : 1;
+
+/** Plocha niky ve vrstvě v půdorysu na 1 mm šířky (mm): průnik intervalu niky s intervalem vrstvy. */
+function nicheDepthIn(w: Wall, o: Opening, span: LayerSpan, faces: { ref: number; opp: number }): number {
   const start = o.side === 'ref' ? faces.ref : faces.opp;
   const other = o.side === 'ref' ? faces.opp : faces.ref;
   const end = start + Math.sign(other - start) * o.depth;
   const [a, b] = [Math.min(start, end), Math.max(start, end)];
   const [c, d] = [Math.min(span.from, span.to), Math.max(span.from, span.to)];
-  return Math.max(0, Math.min(b, d) - Math.max(a, c));
+  const [from, to] = [Math.max(a, c), Math.min(b, d)];
+  return to > from ? (to - from) * widthAt(w, (from + to) / 2) : 0;
 }
 
 type Rings = readonly (readonly Vec2[])[];
@@ -115,25 +123,28 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const deducted = through.filter((o) => (o.width * o.height) / M2 > minOpeningArea);
   const shares = new Map(through.map((o) => [o.id, openingShare(m, w, o, wh, geom.outlines)]));
   const holeMm2 = (o: Opening) => o.width * o.height * (shares.get(o.id) ?? 1);
-  const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0);
   const lengthMm = pathLength(geom.faces.axis);
   const faces = { ref: geom.section.faces.ref, opp: geom.section.faces.opp };
+  const deductAt = (off: number) => deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, off);
+  const deductMm2 = deductAt(geom.section.faces.axis);
   // Lichoběžníková stěna: tloušťka vrstvy v místě otvoru, plocha líce z průměrné tloušťky (STAV-steny-tvar).
   const spanAt = (i: number, s: number) => wallSection(m, w, undefined, fracAt(w, s)).layers[i];
   const thick = (sp: { from: number; to: number } | undefined) => (sp ? Math.abs(sp.to - sp.from) : 0);
   const layers = geom.layers.map((l, i) => {
     const t = (thick(spanAt(i, 0)) + thick(spanAt(i, pathLength(w.path)))) / 2;
     const plan = l.polygons.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
-    const holes = through.reduce((s, o) => s + holeMm2(o) * thick(spanAt(i, o.offset + o.width / 2)), 0);
+    const mid = (l.span.from + l.span.to) / 2;
+    const cut = through.reduce((s, o) => s + holeMm2(o) * thick(spanAt(i, o.offset + o.width / 2)), 0);
+    const holes = cut * widthAt(w, mid);
     const niches = openings
       .filter((o) => o.kind === 'niche')
-      .reduce((s, o) => s + o.width * o.height * nicheDepthIn(o, l.span, faces), 0);
+      .reduce((s, o) => s + o.width * o.height * nicheDepthIn(w, o, l.span, faces), 0);
     const lr = layerRange(wh, i);
     const gross = roofed(l.polygons, lr) ?? plan * (lr.top - lr.bottom);
     const faceMm2 = t > 0 ? gross / t : 0;
     return {
       span: l.span,
-      area: Math.max(0, faceMm2 - deductMm2) / M2,
+      area: Math.max(0, faceMm2 - deductAt(mid)) / M2,
       volume: Math.max(0, gross - holes - niches - slabVolume(m, w, i, l.polygons, lr, through)) / M3,
     };
   });

@@ -12,14 +12,15 @@ import {
   type RoofSolid,
   type Slab,
 } from '@bim-light/core';
-import { facetedBrep, type BrepPoint } from './brep.ts';
+import { ceilingLayerMesh } from '@bim-light/core/solids-3d';
+import { facetedBrep, meshFaceSet, type BrepPoint } from './brep.ts';
 import type { IfcContext } from './context.ts';
 import { str, type Raw } from './step.ts';
 
 const shift = (dz: number) => (p: BrepPoint) => ({ x: p.x, y: p.y, z: p.z - dz });
 
-function shape(c: IfcContext, items: Raw[]): Raw {
-  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), items]);
+function shape(c: IfcContext, items: Raw[], type = 'Brep'): Raw {
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str(type), items]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
@@ -29,6 +30,14 @@ export function joinedSlabBody(c: IfcContext, m: Model, s: Slab, z0: number): Ra
   const solids = ceilingSolids(m, s);
   if (!solids.length) return null;
   const f = shift(z0);
+  const islands = s.holes ?? [];
+  // Ostrov (šachta v místnosti) vyřízne stejná síť jako ve 3D.
+  if (islands.length)
+    return shape(
+      c,
+      solids.map((x) => meshFaceSet(c, ceilingLayerMesh(x.bottom, x.top, islands), z0)),
+      'Tessellation',
+    );
   return shape(
     c,
     solids.map((x) => facetedBrep(c, { bottom: x.bottom.map(f), top: x.top.map(f) })),

@@ -3,6 +3,7 @@
 // spodního po horní líc oříznutý pokosem (joint.ts). Střecha: společné vrstvy roviny se oříznou pokosem,
 // nad stropem zůstanou jen zbylé vrstvy. Čte 3D, řez, výkazy i IFC – jeden výpočet.
 import type { Vec3 } from '../covering/frame.ts';
+import { intersectPolys, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -104,5 +105,14 @@ export function ceilingMeasures(model: Model, slab: Slab): { area: number; volum
       v + ((area2(s.bottom) + area2(s.top)) / 2) * Math.abs((s.top[0]?.z ?? 0) - (s.bottom[0]?.z ?? 0)),
     0,
   );
-  return { area: area2(first.bottom), volume };
+  // Ostrovy (šachta v místnosti) ve stropu nejsou; otvory odečítá výkaz.
+  const hole = (pts: readonly Vec3[]) =>
+    slab.holes?.length
+      ? polygonsArea(intersectPolys(planePolygon(pts), slab.holes.flatMap(planePolygon)))
+      : 0;
+  const lost = solids.reduce(
+    (v, s) => v + ((hole(s.bottom) + hole(s.top)) / 2) * Math.abs((s.top[0]?.z ?? 0) - (s.bottom[0]?.z ?? 0)),
+    0,
+  );
+  return { area: area2(first.bottom) - hole(first.bottom), volume: volume - lost };
 }

@@ -1,0 +1,103 @@
+// Uložení stropu ve stěně v IFC: stejné výřezy jako 3D, řez a výkazy (jádro junction/slab-wall.ts). Strop
+// vyřízne ze stěny jádro a vrstvy na své straně, zateplení přes čelo naopak ořízne strop – beton v uložení je
+// tak v souboru jen jednou.
+import {
+  capPrisms,
+  difference,
+  flatPlane,
+  planePolygon,
+  simplePieces,
+  slabCutsByWalls,
+  unionAll,
+  wallGeometry,
+  wallLayerPrisms,
+  wallLayerSlabCuts,
+  type Model,
+  type PlanePolygon,
+  type Prism,
+  type Slab,
+  type Vec2,
+  type Wall,
+  type WallHeight,
+} from '@bim-light/core';
+import type { IfcContext } from './context.ts';
+import { en, type Raw } from './step.ts';
+
+/** Část těla stěny se stejným půdorysem od `z0` do `z1` (mm nad ±0,000). */
+export interface WallPart {
+  readonly z0: number;
+  readonly z1: number;
+  readonly polygons: readonly PlanePolygon[];
+}
+
+/** Tenčí zbytek po odečtu obrysů je jen zaokrouhlení (mm²). */
+const CRUMB = 100;
+const area = (r: readonly Vec2[]) =>
+  Math.abs(
+    r.reduce((s, p, i) => {
+      const q = r[(i + 1) % r.length] as Vec2;
+      return s + p.x * q.y - q.x * p.y;
+    }, 0),
+  ) / 2;
+const solid = (ps: readonly PlanePolygon[]) => ps.filter((p) => area(p.outer) > CRUMB);
+
+/** Tělo stěny po výškách; bez uloženého stropu jediná část = obrys po napojení. */
+export function wallParts(m: Model, w: Wall, h: WallHeight): WallPart[] {
+  const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
+  const whole = g.outlines.filter((o) => o.length >= 3).map((outer) => ({ outer, holes: [] }));
+  const cuts = g.layers.map((_, i) => wallLayerSlabCuts(m, w.id, i));
+  const inner = cuts.flat().flatMap((c) => [c.bottom, c.top]);
+  const zs = [h.bottom, ...inner.filter((z) => z > h.bottom + 0.01 && z < h.top - 0.01), h.top];
+  const levels = [...new Set(zs)].sort((a, b) => a - b);
+  return levels.slice(1).flatMap((z1, k): WallPart[] => {
+    const z0 = levels[k] as number;
+    const at = cuts.map((cs) => cs.filter((c) => c.bottom <= z0 + 0.01 && c.top >= z1 - 0.01));
+    if (at.every((cs) => !cs.length)) return [{ z0, z1, polygons: whole }];
+    const left = g.layers.map((l, i) =>
+      difference(
+        l.polygons.flatMap(planePolygon),
+        (at[i] ?? []).map((c) => c.footprint),
+      ),
+    );
+    const polygons = solid(left.reduce((a, b) => unionAll(a, b), []));
+    return polygons.length ? [{ z0, z1, polygons }] : [];
+  });
+}
+
+/** Tělesa stěny pod střechou po výškách; null = stěna připojená není. */
+export function roofedParts(m: Model, w: Wall, h: WallHeight): Prism[] | null {
+  const parts = wallParts(m, w, h);
+  const cut = parts.length > 1;
+  const out: Prism[] = [];
+  for (const { z0, z1, polygons } of parts) {
+    const rings = polygons.flatMap(simplePieces);
+    const prisms = wallLayerPrisms(m, w, rings, z0, Math.min(z1, h.flatTop));
+    if (!prisms) return null;
+    if (!cut) return prisms;
+    const cap = capPrisms(prisms, z1);
+    const top = flatPlane(z1);
+    out.push(...cap.flat.map((polygon) => ({ polygon, bottom: z0, top })), ...cap.sloped);
+  }
+  return out;
+}
+
+/** Půdorys desky bez vrstev stěn, které jdou přes její čelo (a bez ostrovů). */
+export function slabPolygons(m: Model, s: Slab): PlanePolygon[] {
+  const whole = [{ outer: s.outline, holes: s.holes ?? [] }];
+  const walls = slabCutsByWalls(m, s.id).map((c) => c.footprint);
+  if (!walls.length) return whole;
+  const left = solid(difference(planePolygon(s.outline), [...(s.holes ?? []), ...walls]));
+  return left.length ? left : whole;
+}
+
+/** Profil z obrysu s dírami; `point` zapíše bod půdorysu. */
+export function profileOf(c: IfcContext, p: PlanePolygon, point: (q: Vec2) => Raw): Raw {
+  const loop = (ring: readonly Vec2[]) => {
+    const pts = ring.map(point);
+    return c.w.add('IfcPolyline', [[...pts, pts[0] as Raw]]);
+  };
+  const outer = loop(p.outer);
+  return p.holes.length
+    ? c.w.add('IfcArbitraryProfileDefWithVoids', [en('AREA'), null, outer, p.holes.map(loop)])
+    : c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, outer]);
+}

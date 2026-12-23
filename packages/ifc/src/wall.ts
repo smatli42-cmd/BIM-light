@@ -9,9 +9,7 @@ import {
   referenceDepth,
   sub,
   tessellate,
-  wallGeometry,
   wallHeight,
-  wallLayerPrisms,
   zAt,
   baseAt,
   type Model,
@@ -25,6 +23,7 @@ import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { exportBand, type TypeRefs } from './materials.ts';
 import { writeOpenings, type WrittenOpenings } from './opening.ts';
 import { predefined, writeOccurrencePset } from './pset.ts';
+import { profileOf, roofedParts, wallParts } from './slab-joint.ts';
 import { bool, en, str, type Raw } from './step.ts';
 
 /** Převod bodu půdorysu do místních souřadnic stěny (počátek = začátek, osa X = směr stěny). */
@@ -38,16 +37,17 @@ function localFrame(w: Wall) {
   return { dx, to };
 }
 
-function polyline(c: IfcContext, pts: readonly [number, number][], closed: boolean): Raw {
-  const refs = pts.map(([x, y]) => point2(c.w, x, y));
-  const first = refs[0];
-  return c.w.add('IfcPolyline', [closed && first ? [...refs, first] : refs]);
-}
+const polyline = (c: IfcContext, pts: readonly [number, number][]): Raw =>
+  c.w.add('IfcPolyline', [pts.map(([x, y]) => point2(c.w, x, y))]);
+
+/** Umístění vytaženého dílu ve výšce `z` nad spodkem stěny. */
+const placement3 = (c: IfcContext, z: number): Raw =>
+  c.w.add('IfcAxis2Placement3D', [c.w.add('IfcCartesianPoint', [[0, 0, z]]), null, null]);
 
 /** Osa: úsečka jako lomená čára, oblouk jako oříznutá kružnice (smysl podle směru kreslení). */
 function axisCurve(c: IfcContext, w: Wall, to: (p: Vec2) => [number, number]): Raw {
   const p = w.path;
-  if (p.kind !== 'arc' || Math.abs(p.bulge) < 1e-9) return polyline(c, tessellate(p).map(to), false);
+  if (p.kind !== 'arc' || Math.abs(p.bulge) < 1e-9) return polyline(c, tessellate(p).map(to));
   const a = arcData(p);
   const [cx, cy] = to(a.center);
   const circle = c.w.add('IfcCircle', [
@@ -63,9 +63,9 @@ function axisCurve(c: IfcContext, w: Wall, to: (p: Vec2) => [number, number]): R
 
 /** Stěna pod střechou (střechy S3): hranoly pod rovinami střechy jako IfcFacetedBrep (místní souřadnice). */
 function roofBody(c: IfcContext, m: Model, w: Wall, to: (p: Vec2) => [number, number]): Raw | null {
+  if (!w.roofAttach && !w.roofBase) return null;
   const h = wallHeight(m, w);
-  const loops = wallGeometry(m, w, Number.NEGATIVE_INFINITY).outlines.filter((l) => l.length >= 3);
-  const prisms = wallLayerPrisms(m, w, loops, h.bottom, h.flatTop);
+  const prisms = roofedParts(m, w, h);
   if (!prisms) return null;
   const local = (p: Vec2, z: number) => {
     const [x, y] = to(p);
@@ -80,24 +80,21 @@ function roofBody(c: IfcContext, m: Model, w: Wall, to: (p: Vec2) => [number, nu
   return c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), solids]);
 }
 
-function shape(c: IfcContext, m: Model, w: Wall, height: number): Raw {
+function shape(c: IfcContext, m: Model, w: Wall): Raw {
   const { to } = localFrame(w);
   const axis = axisCurve(c, w, to);
   const axisRep = c.w.add('IfcShapeRepresentation', [c.axis, str('Axis'), str('Curve2D'), [axis]]);
   const roofed = roofBody(c, m, w, to);
   if (roofed) return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep, roofed]]);
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
-  // Rovina řezu pod vším: žádný otvor obrys nepřeruší, otvory řeže IfcOpeningElement.
-  const solids = wallGeometry(m, w, Number.NEGATIVE_INFINITY)
-    .outlines.filter((loop) => loop.length >= 3)
-    .map((loop) => {
-      const profile = c.w.add('IfcArbitraryClosedProfileDef', [
-        en('AREA'),
-        null,
-        polyline(c, loop.map(to), true),
-      ]);
-      return c.w.add('IfcExtrudedAreaSolid', [profile, c.origin, up, height]);
-    });
+  const h = wallHeight(m, w);
+  // Otvory obrys nepřeruší, řeže je IfcOpeningElement; uložený strop dělí tělo po výšce (slab-joint.ts).
+  const solids = wallParts(m, w, h).flatMap(({ z0, z1, polygons }) => {
+    const at = z0 > h.bottom ? placement3(c, z0 - h.bottom) : c.origin;
+    return polygons.map((p) =>
+      c.w.add('IfcExtrudedAreaSolid', [profileOf(c, p, (q) => point2(c.w, ...to(q))), at, up, z1 - z0]),
+    );
+  });
   const bodyRep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep, bodyRep]]);
 }
@@ -143,7 +140,7 @@ export function writeWall(
     null,
     str(kind.userType ?? name),
     place,
-    shape(c, m, w, h.height),
+    shape(c, m, w),
     null,
     en(kind.type),
   ]);

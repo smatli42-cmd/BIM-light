@@ -15,6 +15,7 @@ import { placement, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { LAYER_CATEGORY, material } from './materials.ts';
 import { bool, en, str, typed, type Raw } from './step.ts';
+import { profileOf, slabPolygons } from './slab-joint.ts';
 import { joinedSlabBody } from './slab-roof.ts';
 import { meshFaceSet } from './brep.ts';
 
@@ -119,20 +120,13 @@ function writePset(c: IfcContext, m: Model, s: Slab, entity: Raw, reference: str
   ]);
 }
 
-function body(c: IfcContext, s: Slab, thickness: number): Raw {
-  const loop = (ring: readonly { x: number; y: number }[]) => {
-    const pts = ring.map((p) => point2(c.w, p.x, p.y));
-    const first = pts[0];
-    return c.w.add('IfcPolyline', [first ? [...pts, first] : pts]);
-  };
-  const curve = loop(s.outline);
-  // Ostrovy podlahy (sloup v místnosti) = vnitřní křivky profilu.
-  const profile = s.holes?.length
-    ? c.w.add('IfcArbitraryProfileDefWithVoids', [en('AREA'), null, curve, s.holes.map(loop)])
-    : c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, curve]);
+function body(c: IfcContext, m: Model, s: Slab, thickness: number): Raw {
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
-  const solid = c.w.add('IfcExtrudedAreaSolid', [profile, c.origin, up, thickness]);
-  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), [solid]]);
+  // Bez vrstev stěn přes čelo stropu; ostrovy podlahy (sloup v místnosti) = vnitřní křivky profilu.
+  const solids = slabPolygons(m, s).map((p) =>
+    c.w.add('IfcExtrudedAreaSolid', [profileOf(c, p, (q) => point2(c.w, q.x, q.y)), c.origin, up, thickness]),
+  );
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
@@ -166,7 +160,7 @@ function writeSlab(
     null,
     str(name),
     place,
-    joinedSlabBody(c, m, s, lv.bottom) ?? sloped?.shape ?? body(c, s, lv.thickness),
+    joinedSlabBody(c, m, s, lv.bottom) ?? sloped?.shape ?? body(c, m, s, lv.thickness),
     null,
     en(isFloor(s) ? 'FLOORING' : s.slabFunction === 'roof' ? 'ROOF' : 'FLOOR'),
   ]);
