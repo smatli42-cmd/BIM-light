@@ -27,6 +27,9 @@ export const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   furnitureClash: '▣',
   partClash: '▣',
   seatingClash: '▣',
+  footingMissing: '⚠',
+  footingShallow: '⚠',
+  footingOffset: '⚠',
 };
 
 export interface IntegrityResult {

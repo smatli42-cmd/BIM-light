@@ -17,6 +17,7 @@ import { STAIR_PARTS_SOURCE, STAIRS_SOURCE } from './source-stairs.ts';
 import { CABINET_PARTS_SOURCE } from './source-cabinets.ts';
 import { FURNITURE_SOURCE } from './source-furniture.ts';
 import { DRAINS_SOURCE } from './source-drains.ts';
+import { FOOTINGS_SOURCE } from './source-footings.ts';
 import { APPLIANCES_SOURCE } from './source-appliances.ts';
 import { SANITARY_SOURCE } from './source-sanitary.ts';
 import { SHEETS_SOURCE } from './source-sheets.ts';
@@ -43,6 +44,7 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   appliances: APPLIANCES_SOURCE,
   sanitary: SANITARY_SOURCE,
   drains: DRAINS_SOURCE,
+  footings: FOOTINGS_SOURCE,
   'roof-planes': ROOF_PLANES_SOURCE,
   'roof-lines': ROOF_LINES_SOURCE,
   sheets: SHEETS_SOURCE,

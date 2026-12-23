@@ -47,13 +47,13 @@ import type { FrontStyle } from '../cabinet/front-style-types.ts';
 import type { Block2D } from '../block/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
-import type { Footing, FootingType } from '../footing/types.ts';
+import type { Footing, FootingType, FoundationRules } from '../footing/types.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 155;
+export const SCHEMA_VERSION = 156;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -93,6 +93,8 @@ export interface Project {
   readonly roofWindowRules?: RoofWindowRules;
   /** Hranice kontroly odvodnění plochých střech (plocha-strecha P3); chybí = výchozí. */
   readonly drainageRules?: DrainageRules;
+  /** Meze kontroly základů (návrh základů 3.12); chybí = výchozí. */
+  readonly foundationRules?: FoundationRules;
   /** Tabulka rozpětí polic (nábytek E4b, hláška průhybu); chybí = výchozí SHELF_SPANS. */
   readonly shelfSpans?: readonly ShelfSpanRule[];
   /**

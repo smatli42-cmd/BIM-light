@@ -27,3 +27,10 @@ export function cleanRing(r: readonly Vec2[]): Vec2[] {
   }
   return out;
 }
+
+/** Délka uzavřeného obrysu (mm). */
+export const ringLength = (r: readonly Vec2[]): number =>
+  r.reduce((t, p, i) => {
+    const q = r[(i + 1) % r.length] as Vec2;
+    return t + Math.hypot(q.x - p.x, q.y - p.y);
+  }, 0);

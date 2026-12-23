@@ -49,10 +49,15 @@ export interface FootingSolved {
   /** Šířka každé části (mm) podle jejího id. */
   readonly widths: Readonly<Record<Id, number>>;
   readonly bodies: readonly FootingBody[];
+  /** Části z betonu (podle kategorie materiálu); podsyp a izolace se do betonu nepočítají. */
+  readonly concreteParts: ReadonlySet<Id>;
   readonly ends: Readonly<Record<PathEnd, StripEnd>>;
   /** Čára středu pasu mezi konci (v základové spáře). */
   readonly axis: Path;
 }
+
+const isConcrete = (m: Model, p: FootingPart): boolean =>
+  !p.formwork && m.materials[p.materialId]?.category === 'Beton a potěry';
 
 interface Prepared {
   readonly footing: Footing;
@@ -138,6 +143,7 @@ function build(m: Model): FootingSolved[] {
       rest: p.rest,
       widths: Object.fromEntries(type.parts.map((x) => [x.id, ownWidth(type, values, base.width, x.width)])),
       bodies,
+      concreteParts: new Set(type.parts.filter((x) => isConcrete(m, x)).map((x) => x.id)),
       ends: low?.ends ?? { start: 'free', end: 'free' },
       axis: low?.axis ?? base.path,
     };

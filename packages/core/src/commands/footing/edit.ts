@@ -60,7 +60,7 @@ export const footingCreate = defineCommand<CreateParams>({
     const wall = wallOf(model, p.wallId);
     if (footingUnder(model, wall.id)) fail('invalid', 'Pod stěnou už základ je');
     const t = ensureFootingType(model, p.typeId, ctx.newId);
-    const n = { wall, typeId: t.type.id, top: p.top, bottom: p.bottom };
+    const n = { wall, type: t.type, top: p.top, bottom: p.bottom };
     const { footing, relation } = footingUnderWall(n, ctx.newId, ctx.variant);
     const put = putFootings(t.model, [footing]);
     const bare = { ...put, relations: { ...put.relations, [relation.id]: relation } };
@@ -121,6 +121,14 @@ function followed(m: Model, id: Id, on: boolean, ctx: CommandContext): Model {
     ...back,
     relations: { ...back.relations, [rel]: { id: rel, kind: 'foundation', footingId: id, hostId: wall.id } },
   };
+}
+
+/** Pas zpátky pod stěnou na ose typu: bez ručního odsazení a osy, samostatný znovu navázaný. */
+export function alignedToWall(m: Model, id: Id, ctx: CommandContext): Model {
+  const next = followed(m, id, true, ctx);
+  const f = footingOf(next, id);
+  const { axis: _a, offset: _o, ...rest } = f.manual ?? {};
+  return putFootings(next, [withManual(f, rest)]);
 }
 
 export const footingUpdate = defineCommand<UpdateParams>({

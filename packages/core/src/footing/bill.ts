@@ -1,0 +1,184 @@
+// Položky výkazu základů (návrh 3.11): každý pas po částech, základová deska a štěrk pod ní. Objemy jsou z těles
+// společného výpočtu (foundation.ts), takže beton v rohu a v T je jednou; délka je bez průniku.
+import { polygonsArea } from '../covering/polygon.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model, Status, VariantRef } from '../model/types.ts';
+import { ringLength } from './rings.ts';
+import { wallPlace } from './candidates.ts';
+import { excavations } from './excavation.ts';
+import { foundation, mergedOutline, type FootingBody, type FootingSolved } from './foundation.ts';
+import { bodyVolume, round2 } from './quantities.ts';
+import { footingMark } from './resolve.ts';
+import { slabCoreThickness, slabsOn, slabVolume } from './summary.ts';
+import type { FootingPart } from './types.ts';
+
+/** Přirážka betonu litého přímo do výkopu (nerovné stěny rýhy); vykazuje se zvlášť. */
+export const PIT_EXTRA = 0.035;
+
+export interface FoundationBillRow {
+  readonly id: Id;
+  readonly mark: string;
+  readonly element: string;
+  readonly storeyId: Id;
+  readonly status: Status;
+  readonly variant: VariantRef;
+  readonly materialId: Id;
+  readonly concreteClass: string;
+  /** Čistá délka pasu (m), u desky plocha chybí. */
+  readonly length?: number;
+  readonly size: string;
+  /** Beton, ztracené bednění, bednění boků, podkladní vrstvy a přirážka do výkopu (m³ / m²). */
+  readonly concrete?: number;
+  readonly formwork?: number;
+  readonly sides?: number;
+  readonly base?: number;
+  readonly pitExtra?: number;
+}
+
+const mm = (v: number) => String(Math.round(v));
+
+/** Hlavní betonová část typu (nejširší); ostatní se jmenují podle svého názvu. */
+function mainPart(s: FootingSolved): FootingPart | undefined {
+  const own = s.type.parts.filter((p) => s.concreteParts.has(p.id));
+  return own.sort((a, b) => (s.widths[b.id] ?? 0) - (s.widths[a.id] ?? 0))[0];
+}
+
+function elementOf(m: Model, s: FootingSolved, part: FootingPart): string {
+  if (part.formwork) return 'ztracené bednění';
+  if (part !== mainPart(s)) return part.name.toLocaleLowerCase('cs');
+  if (!s.wall) return 'základový pas';
+  return wallPlace(m, s.wall) === 'střední' ? 'základový pas vnitřní' : 'základový pas obvodový';
+}
+
+/** Průřez části (mm²): u stupňovité části průměr obou stupňů. */
+function crossSection(s: FootingSolved, bodies: readonly FootingBody[], width: number): number {
+  const top = bodies[0]?.part.topWidth;
+  const h = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
+  if (bodies[0]?.part.profile !== 'step' || !top) return width * h;
+  const upper = 'fixed' in top ? top.fixed : Math.max(top.min, s.hostWidth + top.left + top.right);
+  return ((width + upper) / 2) * h;
+}
+
+/** Svislé boky betonu pasů (m²) po tělesech: obvod sloučeného obrysu, rozdělený podle objemu. */
+function sideAreas(list: readonly FootingSolved[]): Map<FootingBody, number> {
+  const bands = new Map<string, FootingBody[]>();
+  for (const s of list)
+    for (const b of s.bodies)
+      if (s.type.pour === 'formwork' && s.concreteParts.has(b.part.id)) {
+        const key = `${b.z0}|${b.z1}`;
+        bands.set(key, [...(bands.get(key) ?? []), b]);
+      }
+  const out = new Map<FootingBody, number>();
+  for (const bodies of bands.values()) {
+    const around = mergedOutline(bodies)
+      .flatMap((p) => [p.outer, ...p.holes])
+      .reduce((t, r) => t + ringLength(r), 0);
+    const total = bodies.reduce((t, b) => t + polygonsArea(b.shape), 0);
+    for (const b of bodies)
+      out.set(b, (around * (b.z1 - b.z0) * (polygonsArea(b.shape) / (total || 1))) / 1e6);
+  }
+  return out;
+}
+
+function stripRows(m: Model, s: FootingSolved, sides: ReadonlyMap<FootingBody, number>): FoundationBillRow[] {
+  return s.type.parts.flatMap((part): FoundationBillRow[] => {
+    const bodies = s.bodies.filter((b) => b.part.id === part.id);
+    if (!bodies.length) return [];
+    const volume = bodies.reduce((t, b) => t + bodyVolume(b), 0);
+    const width = s.widths[part.id] ?? 0;
+    const height = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
+    const length = (volume * 1e9) / (crossSection(s, bodies, width) || 1) / 1000;
+    const isConcrete = s.concreteParts.has(part.id);
+    const side = bodies.reduce((t, b) => t + (sides.get(b) ?? 0), 0);
+    return [
+      {
+        id: s.footing.id,
+        mark: footingMark(m, s.footing),
+        element: elementOf(m, s, part),
+        storeyId: s.footing.storeyId,
+        status: s.footing.status,
+        variant: s.footing.variant,
+        materialId: part.materialId,
+        concreteClass: part.formwork
+          ? `zálivka ${s.type.concreteClass}`
+          : isConcrete
+            ? s.type.concreteClass
+            : '',
+        length,
+        size: `${mm(width)} × ${mm(height)}`,
+        ...(isConcrete && { concrete: volume, ...(side && { sides: side }) }),
+        ...(isConcrete && s.type.pour === 'pit' && { pitExtra: volume * PIT_EXTRA }),
+        ...(part.formwork && { formwork: (length * height) / 1000 }),
+        ...(!isConcrete && !part.formwork && { base: volume }),
+      },
+    ];
+  });
+}
+
+function slabRows(m: Model, list: readonly FootingSolved[]): FoundationBillRow[] {
+  const pits = excavations(m).filter((e) => e.kind === 'pit');
+  return slabsOn(m, list).flatMap((slab) => {
+    const type = m.slabTypes[slab.typeId];
+    const layers = m.compositions[type?.compositionId ?? '']?.layers ?? [];
+    const core = slabCoreThickness(m, slab);
+    const rings = [slab.outline, ...(slab.holes ?? [])].reduce((t, r) => t + ringLength(r), 0);
+    const own = {
+      id: slab.id,
+      mark: type?.mark ?? '',
+      storeyId: slab.storeyId,
+      status: slab.status,
+      variant: slab.variant,
+      concreteClass: '',
+    };
+    const below = pits.find((e) => e.sourceIds.includes(slab.id))?.layers ?? [];
+    return [
+      {
+        ...own,
+        element: 'základová deska',
+        materialId: layers.find((l) => l.function === 'core')?.materialId ?? '',
+        size: `tl. ${mm(core)}`,
+        concrete: slabVolume(m, slab),
+        sides: (rings * core) / 1e6,
+      },
+      ...below.map((l) => ({
+        ...own,
+        element: `${(m.materials[l.materialId]?.name ?? 'vrstva').toLocaleLowerCase('cs')} pod deskou`,
+        materialId: l.materialId,
+        size: `tl. ${mm(l.thickness)}`,
+        base: l.volume,
+      })),
+    ];
+  });
+}
+
+const SUMS = ['length', 'concrete', 'formwork', 'sides', 'base', 'pitExtra'] as const;
+
+/**
+ * Zaokrouhlení na dvě místa tak, aby součet řádků téže značky dal přesně zaokrouhlený celek (14,78 m³ jako okno Založit
+ * pod stěnami), ne součet pěti chyb zaokrouhlení.
+ */
+function apportioned(rows: readonly FoundationBillRow[]): FoundationBillRow[] {
+  const run = new Map<string, number>();
+  return rows.map((r) => {
+    const out: Record<string, number> = {};
+    for (const k of SUMS) {
+      const v = r[k];
+      if (v === undefined) continue;
+      const key = `${r.mark}|${k}|${k === 'length' ? r.element : ''}`;
+      const before = run.get(key) ?? 0;
+      run.set(key, before + v);
+      out[k] = round2(round2(before + v) - round2(before));
+    }
+    return { ...r, ...out };
+  });
+}
+
+/** Řádky výkazu základů, které projdou filtrem. */
+export function foundationBill(
+  m: Model,
+  pass: (x: Pick<FoundationBillRow, 'storeyId' | 'status' | 'variant'>) => boolean,
+): FoundationBillRow[] {
+  const list = foundation(m).filter((s) => pass(s.footing));
+  const sides = sideAreas(list);
+  return apportioned([...list.flatMap((s) => stripRows(m, s, sides)), ...slabRows(m, list).filter(pass)]);
+}

@@ -4,6 +4,7 @@ import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
+import type { Model } from '../model/types.ts';
 import { watchIntegrity } from './integrity-setup.ts';
 
 export interface AiCallError {
@@ -19,10 +20,11 @@ export interface AiRaw {
   error?: AiCallError;
 }
 
-export function aiClient() {
+/** `start` = hotový model (ukázka), jinak prázdný projekt; nová id se s id ukázky nepotkají. */
+export function aiClient(start?: Model) {
   const registry = createCoreRegistry();
-  const newId = sequentialIds();
-  const editor = new Editor(createEmptyProject(newId, 'Ukázkový dům'), { registry, newId });
+  const newId = sequentialIds(start ? 0xc1 : undefined);
+  const editor = new Editor(start ?? createEmptyProject(newId, 'Ukázkový dům'), { registry, newId });
   const tools = JSON.parse(JSON.stringify(registry.toolDescriptions())) as {
     name: string;
     readOnly: boolean;

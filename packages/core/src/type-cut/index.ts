@@ -16,6 +16,17 @@ export {
   type StairSample,
   type StairTypeCut,
 } from './stair.ts';
+export {
+  FOOTING_SAMPLE,
+  footingSample,
+  footingSampleHeight,
+  footingTypeCut,
+  footingTypePlan,
+  footingTypeSolids,
+  type FootingSample,
+  type FootingTypePlan,
+  type FootingTypeSolid,
+} from './footing.ts';
 export { stairTypePlan, type StairPlanStroke, type StairTypePlan } from './stair-plan.ts';
 export {
   DORMER_SAMPLE,

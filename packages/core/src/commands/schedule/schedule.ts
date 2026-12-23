@@ -74,7 +74,8 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'materiál, podlaží, místnost; filtr roomIds; bez groupBy a itemize sečte stejné kusy podle mark a stavu) / roof-planes (roviny střech: plocha, hlavní plocha, ' +
     'přesah, podbití; m²) / roof-lines (hrany střech pro klempíře: okap, štít, hřeben, nároží, úžlabí, prvek, ' +
     'délka m; seskupit kind + element, itemize false) / electro-legend (legenda elektro: skupina, popis, výška, ' +
-    'umístění stěna / nábytek, Ks – i přístroje v nábytku), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
+    'umístění stěna / nábytek, Ks – i přístroje v nábytku) / footings (základy: pasy po částech, deska a štěrk; délka, beton m³, ' +
+    'ztracené bednění a bednění boků m², +3,5 % do výkopu zvlášť), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'Bez sloupců dostane všechna pole zdroje.',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),

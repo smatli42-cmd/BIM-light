@@ -25,15 +25,20 @@ export interface FoundationSummary {
 }
 
 /** Nosné desky, které na základech leží. */
-function slabsOn(m: Model, list: readonly FootingSolved[]): Slab[] {
+export function slabsOn(m: Model, list: readonly FootingSolved[]): Slab[] {
   const over = list.flatMap((s) => slabOver(m, s.footing, pointAt(s.axis, 0.5)) ?? []);
   return [...new Map(over.map((s) => [s.id, s])).values()];
 }
 
-/** Objem nosné vrstvy desky (m³). */
-function slabVolume(m: Model, s: Slab): number {
+/** Tloušťka nosné vrstvy desky (mm). */
+export function slabCoreThickness(m: Model, s: Slab): number {
   const layers = m.compositions[m.slabTypes[s.typeId]?.compositionId ?? '']?.layers ?? [];
-  const core = layers.filter((l) => l.function === 'core').reduce((t, l) => t + l.thickness, 0);
+  return layers.filter((l) => l.function === 'core').reduce((t, l) => t + l.thickness, 0);
+}
+
+/** Objem nosné vrstvy desky (m³). */
+export function slabVolume(m: Model, s: Slab): number {
+  const core = slabCoreThickness(m, s);
   const holes = (s.holes ?? []).reduce((t, h) => t + Math.abs(ringArea(h)), 0);
   return ((Math.abs(ringArea(s.outline)) - holes) * core) / 1e9;
 }

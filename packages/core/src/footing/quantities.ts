@@ -22,7 +22,7 @@ const NONE: FootingQuantities = { concrete: 0, formwork: 0, formworkVolume: 0 };
 export function footingQuantities(s: FootingSolved): FootingQuantities {
   return s.bodies.reduce((q, b) => {
     const v = bodyVolume(b);
-    if (!b.part.formwork) return { ...q, concrete: q.concrete + v };
+    if (!b.part.formwork) return s.concreteParts.has(b.part.id) ? { ...q, concrete: q.concrete + v } : q;
     const t = s.widths[b.part.id] ?? 0;
     return {
       ...q,

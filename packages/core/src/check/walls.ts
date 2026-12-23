@@ -16,6 +16,7 @@ import {
 import type { Vec2 } from '../geometry/index.ts';
 import type { CabinetClashKind } from '../cabinet/clash.ts';
 import type { DrainageCheckKind } from '../flat-roof/check.ts';
+import type { FootingCheckKind } from '../footing/check.ts';
 import type { Id } from '../ids/index.ts';
 import { endNode } from '../junction/nodes.ts';
 import type { Model } from '../model/types.ts';
@@ -25,7 +26,7 @@ import { wallHeight } from '../wall-height/resolve.ts';
 
 /**
  * Druh varování; parapet / fallGuard hlásí atiky plochých střech (parapet/check.ts), drainCount … scupper
- * odvodnění plochých střech (flat-roof/check.ts).
+ * odvodnění plochých střech (flat-roof/check.ts), footing… základy (footing/check.ts).
  */
 export type CheckKind =
   | 'overlap'
@@ -37,6 +38,7 @@ export type CheckKind =
   | 'roofWindowGap'
   | DrainageCheckKind
   | CabinetClashKind
+  | FootingCheckKind
   | 'seatingClash';
 
 export interface CheckIssue {
@@ -48,6 +50,14 @@ export interface CheckIssue {
   /** Místo problému v půdorysu (mm) – kam přiblížit. */
   readonly at: Vec2;
   readonly message: string;
+  /** Oprava jedním příkazem, když existuje (tlačítko v info boxu, AI ho spustí stejně). */
+  readonly fix?: CheckFix;
+}
+
+export interface CheckFix {
+  readonly label: string;
+  readonly command: string;
+  readonly params: Readonly<Record<string, unknown>>;
 }
 
 export interface CheckOptions {

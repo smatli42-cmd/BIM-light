@@ -137,7 +137,7 @@ export const createUnderWalls = defineCommand<Params>({
     const made: Id[] = [];
     for (const w of walls) {
       const t = ensureFootingType(m, w.typeId ?? p.typeId, ctx.newId);
-      const n = { wall: w.wall, typeId: t.type.id, top: p.top, bottom: p.bottom };
+      const n = { wall: w.wall, type: t.type, top: p.top, bottom: p.bottom };
       const { footing, relation } = footingUnderWall(n, ctx.newId, ctx.variant);
       m = putFootings(t.model, [footing]);
       m = { ...m, relations: { ...m.relations, [relation.id]: relation } };
