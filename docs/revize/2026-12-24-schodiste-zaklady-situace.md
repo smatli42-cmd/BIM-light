@@ -15,7 +15,7 @@ Cesty jsou od `packages/core/src/`, není-li uvedeno jinak. Podezření je chyba
 | RS-6 | `apps/web/src/ui/terrain/open.ts:74` | „Načíst znovu“ obnovilo jen první podklad z ČÚZK | opraveno |
 | RS-7 | `roof-frame/trimmers.ts:144` | Pozednice se přerušila jen u prvního vikýře, druhým procházela | opraveno současně v revizi výkresů a stavby (RV-65, RV-66), zde jen test |
 | RS-8 | `roof-frame/rafters.ts`, `trimmers.ts` | Krokev procházela horním ze dvou střešních oken nad sebou | opraveno současně v revizi výkresů a stavby (RV-65, RV-66), zde jen test |
-| RS-9 | `commands/roof/storey.ts` | Přesun střechy na jiné podlaží „výška zůstane“ nechal vaznice a kleštiny plných vazeb o podlaží jinde | opraveno |
+| RS-9 | `commands/roof/storey.ts` | Přesun střechy na jiné podlaží „výška zůstane“ nechal vaznice a kleštiny plných vazeb o podlaží jinde | opraveno současně v revizi výkresů a stavby (RV-86), zde jen test |
 | RS-10 | `transform/movers-beam.ts` | Posun celého domu zamkl všechny trámy krovu, ten se pak přestal přepočítávat | opraveno |
 | RS-11 | `stair/solids-winders.ts`, `stair/plan-winders.ts`, `stair/parts/winder.ts` | Schodiště U se zabíhavými stupni: desky vnitřní schodnice se překrývaly, jejich délka i objem byly skoro dvojnásobné (5,9 místo asi 3,2 m) | opraveno |
 | RS-12 | `railing/station.ts`, `railing/stair-side-edges.ts` | Vřetenové schodiště přes jednu otáčku (450°): zábradlí mělo trasu 18,9 místo 7,3 m a sloupky ve špatné výšce | čeká na uživatele |
@@ -34,12 +34,9 @@ Cesty jsou od `packages/core/src/`, není-li uvedeno jinak. Podezření je chyba
 | RS-25 | `commands/railing/shared.ts` | Neceločíselná hrana desky v příkazu skončila pádem místo hlášky | opraveno |
 | RS-26 | `commands/stair/step.ts` | Úprava čáry podstupnice přijala i stupeň, který schodiště nemá | opraveno |
 | RS-27 | `schedule/source-stairs.ts` | Výkaz dílů schodiště nechal prázdný materiál, i když ho má typ | opraveno |
-| RS-28 | `roof-frame/trimmers.ts` | Po smazání jednoho střešního okna vznikla u druhého s ručně upravenou výměnou ještě jedna na stejném místě | opraveno |
+| RS-28 | `roof-frame/trimmers.ts` | Po smazání jednoho střešního okna vznikla u druhého s ručně upravenou výměnou ještě jedna na stejném místě | opraveno současně v revizi výkresů a stavby (RV-89), zde jen test |
 | RS-29 | `roof-frame/follow.ts` | Přidaný nebo smazaný štít nezměnil konec pozednice, dokud se krov nepřepočítal kvůli něčemu jinému | opraveno |
 | RS-30 | `apps/web/src/ui/stair/StairInfo.tsx` | Info box schodiště nabízel výšku otevřeného podlaží, ne podlaží schodiště | opraveno |
-
-U RS-28 se výměnám změnily klíče. Ručně upravené výměny v dřív uložených projektech je po otevření a změně střechy třeba
-zkontrolovat (vývojová fáze, bez převodu).
 
 Kontrola rozdílu (jednou, 24. 12.) našla čtyři věci v opravách RS-5, RS-6 a RS-29, všechny jsou opravené: „Načíst znovu“
 nechá snímek u jeho podkladu a je to jeden krok Zpět, výpadek nezmění nic, `terrain.update` dál nahrazuje parcely celé
