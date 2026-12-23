@@ -45,6 +45,39 @@ Klikni na pas v půdorysu základů, v řezu nebo ve 3D. Info box ukáže:
 
 Co změníš ručně, zůstane i po přepočtu. **Zrušit ruční úpravy** vrátí hodnoty podle typu a založení.
 
+## Typ pasu
+
+Typ říká, z čeho pas je a jak je široký. Změna typu se projeví na **všech** pasech, které ho mají. Otevřeš ho v info boxu
+pasu tlačítkem **Upravit v editoru typů…**, nebo přes *Správa typů › Základy*. Vyzkoušej na scéně
+[typy pasů a výkaz](ukazka:zaklady-typy).
+
+- **Části a tvar** – části shora dolů, každá s materiálem, výškou a šířkou. Šířka je buď *stěna + přesah* (mění se
+  s tloušťkou stěny), nebo pevná. **Přidat část** přidá podkladní vrstvu pod vybranou část.
+- **Osa, rohy a konce** – kde pas pod stěnou leží a o kolik přesahuje její volný konec.
+- **Výšky** – kde je horní líc a která část vyplní zbytek výšky. *Modul* je výška tvárnice ztraceného bednění.
+- **Beton a výkaz** – třída betonu a betonáž do bednění, nebo přímo do výkopu.
+
+Kótu v náhledu přepíšeš kliknutím. **Duplikovat** založí kopii typu, **Upravit jen kopii…** ji rovnou přiřadí
+vybraným pasům.
+
+## Výkaz základů
+
+*Obsah › Projekt*, dole vyber zdroj **Základy** a klikni na **+ Nový výkaz**. Tabulka ukáže pasy, ztracené bednění,
+desku a štěrk: délku, beton v m³ a bednění v m². Beton v rohu a v místě, kde se pasy potkávají, je jen jednou.
+Betonuje-li se přímo do výkopu, je přirážka 3,5 % ve vlastním sloupci a do objemu se nepočítá.
+
+## Kontrola základů
+
+V půdorysu základů klikni v info boxu na *Kontrola › Zkontrolovat podlaží*. Program najde:
+
+- nosnou stěnu, která nemá základ,
+- pas, jehož spára je mělčí, než je zadáno,
+- pas, který leží mimo stěnu nebo ji málo přesahuje.
+
+Místa jsou v půdorysu červeně a s číslem. Pod varováním je oprava, když jde udělat jedním krokem (**Založit pas**,
+**Vrátit pod stěnu**). Čísla, která program hlídá, změníš ve skupině **Zadané meze**. Program jen upozorňuje: hloubku
+a rozměry určí geolog a statik. Vyzkoušej na scéně [kontrola základů](ukazka:zaklady-kontrola).
+
 ## 3D jen se základy
 
 Ve 3D okně zvol v info boxu *Podlaží › Jen základy*. Zůstanou pasy a deska a skupina *Základy* ukáže součty betonu.

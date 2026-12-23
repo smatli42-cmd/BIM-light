@@ -20,9 +20,20 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Testy:** `footing/footing.test.ts`, `footing/drawing.test.ts`, `ai/scenario-zaklady.test.ts`,
   `apps/web/e2e/zaklady.spec.ts`.
 
+### Z1, kroky 1c a 1d – typy, výkaz a kontroly (2026-12-23, čeká na schválení, přepínač `zaklady-typy`)
+
+- **Data** (formát 156): horní líc u typu (`top`), meze kontroly v projektu (`foundationRules`), zdroj výkazu `footings`.
+- **Typy:** karta Základy v Editoru typů (`ui/type-editor/footing-types/`, obrázky `ui/footing-picture/`) a odkaz z info
+  boxu pasu.
+- **Výkaz** `footing/bill.ts`: beton v průniku jednou, bednění m², +3,5 % do výkopu zvlášť.
+- **Kontroly** `footing/check.ts` v `model.check` s opravou jedním příkazem (`fix`), dotaz `foundation.unsupported`,
+  příkazy `footing.alignToWall` a `project.setFoundationRules`; v půdorysu základů červeně s čísly.
+- **Ukázky** `zaklady-typy`, `zaklady-kontrola`. **Testy:** `footing/check.test.ts`, `footing/bill.test.ts`,
+  `commands/footing/type.test.ts`, `type-cut/footing.test.ts`, `footing-types/footing-kind.test.ts`,
+  `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-typy.spec.ts`.
+
 ## Zbývá
 
-- **1c, 1d** karta Základy v Editoru typů, výkaz a kontroly (příklad 8).
 - **Z2** patky, funkce desky základová, ořez štěrku u líce pasu, volná čára, tažení hran a konců.
 - **Z3** prostupy a automatické popisky, **Z4** odskoky a zkosený profil.
 
@@ -63,8 +74,29 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 16. Po založení z okna se otevře půdorys základů, protože v 1.NP by nebylo nic vidět. Půdorys se při otevření
     okna posune vedle něj, ať je dům vidět celý.
 17. *Jen základy* ve 3D je dočasná izolace pasů a nosné desky (jako F4), neukládá se nic navíc.
-18. V info boxu nejsou věci z makety, které zatím nejdou: volná čára, odskoky, „Upravit v editoru typů…“, patky, úchyty.
+18. V info boxu nejsou věci z makety, které zatím nejdou: volná čára, odskoky, patky, úchyty.
     Záložka Typ ukazuje části pasu jen ke čtení.
 19. Dvě ukázkové scény; ukázkový dům se nezměnil.
 20. Základ není členem skupiny: jde za svou stěnou i ve skupině, kopie skupiny ale základy nenese. Typy základů se
     přebírají z jiného projektu jako ostatní typy. Skupina Základy v Nastavení zobrazení je jen se zapnutým přepínačem.
+
+**Typy, výkaz a kontroly (1c, 1d)**
+
+21. Proti maketě chybí v kartě to, co patří do dalších etap: zkosený tvar je šedě s důvodem, zemnicí pásek a překrytí
+    v odskoku nejsou. Roh a T styk je jen údaj „spojí se samy“, pod otvorem pas pokračuje vždy.
+22. Dlaždice „vlastní“ u horního líce je zakázaná: vlastní úroveň má jednotlivý pas, ne typ. Změna horního líce typu
+    platí i pro pasy, které se ho držely; nové pasy ho berou z typu.
+23. Navíc proti maketě: název části, zaškrtávátko Ztracené bednění a míry horního stupně. Zbytek výšky je jen ke
+    čtení, dopočítá se. Vyplnit zbytek nemusí žádná část, pak se přidá spodní. Modul 0 = nedělit na tvárnice.
+24. Přidaná část je „Podkladní vrstva“ 100 mm ve stejném materiálu a šířce jako část nad ní.
+25. Náhled typu je na vzorové stěně s nosnou vrstvou 300 a výškou pasu 1000 mm.
+26. Kontroly běží až na podlaží, kde už základ stojí, rozdělaný dům nevaruje. Deska nad pasy se za základ stěny nepočítá.
+27. „Uvnitř domu“ (mez 500) platí pro střední stěny, ostatní mají mez 800. Knihovní pas 400 má přesah 50 mm, kontrola ho
+    proto při mezi 100 hlásí.
+28. „Vrátit pod stěnu“ je jen u pasu posunutého ručně; u úzkého typu by nepomohlo. Mělký pas opravu nemá, hloubku určí
+    statik.
+29. V půdorysu základů je kontrola po spuštění živá: oprava i Zpět hned změní seznam i červené značky. V běžném půdorysu
+    se nic nekreslí.
+30. Výkaz má navíc sloupce Bednění boků (odbedňovací, jen „do bednění“) a Podkladní vrstvy. Součet betonu je i s deskou,
+    pasy samotné dají 14,78 m³. Řádek Celkem sčítá i kusy a délky, stejně jako ostatní výkazy.
+31. Dokud je přepínač vypnutý, výkaz základů není mezi výchozími; založí se přes „+ Nový výkaz“.
