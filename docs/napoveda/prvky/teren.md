@@ -29,7 +29,7 @@ objednej zaměření.
 Vybereš ho klikem ve 3D nebo znovu v paletě ▸ **Terén**. V info boxu je:
 
 - **Podklad** – odkud výšky jsou. **Načíst znovu** stáhne stejné místo, ⋯ ▸ **Odebrat terén** ho smaže.
-- **Ve 3D** – letecký snímek, vrstevnice po metru (každá pátá silnější), hranice parcel a **Okolí** kolem domu.
+- **Ve 3D** – letecký snímek, vrstevnice po 0,5 m (každá pátá silnější), hranice parcel a **Okolí** kolem domu.
 - **Poloha** – nadmořská výška **±0,000**. Změna posune terén, dům stojí.
 
 `Del` terén smaže, `Ctrl+Z` ho vrátí. V místě domu má terén otvor pro stavbu.

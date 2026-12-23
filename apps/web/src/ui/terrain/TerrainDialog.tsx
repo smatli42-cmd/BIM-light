@@ -96,14 +96,16 @@ function Buttons({ s, w }: { s: Session; w: TerrainWizard }) {
       <Button testid="terrain-cancel" onClick={() => closeWizard(s)}>
         Zrušit
       </Button>
-      <Button
-        kind="primary"
-        testid="terrain-download"
-        disabled={!w.center || w.busy}
-        onClick={() => void w.download()}
-      >
-        Stáhnout a pokračovat
-      </Button>
+      {!w.error?.retry && (
+        <Button
+          kind="primary"
+          testid="terrain-download"
+          disabled={!w.center || w.busy}
+          onClick={() => void w.download()}
+        >
+          Stáhnout a pokračovat
+        </Button>
+      )}
     </>
   );
 }
@@ -111,7 +113,9 @@ function Buttons({ s, w }: { s: Session; w: TerrainWizard }) {
 export function TerrainDialog({ s }: { s: Session }) {
   const w = terrainUi(s).wizard;
   if (!w) return null;
-  const foot = w.error ? (
+  // Výpadek (maketa PR4): jen mapa a Zkusit znovu, bez náhledu a Stáhnout.
+  const down = !!w.error?.retry;
+  const foot = down ? (
     <span class="tw-hint">Co se už stáhlo, zůstane připravené, dokud okno nezavřeš.</span>
   ) : (
     <Note kind="ok" icon="tpl-ok">
@@ -132,7 +136,7 @@ export function TerrainDialog({ s }: { s: Session }) {
     >
       {w.step === 1 ? <SourceStep w={w} /> : <PlaceStep w={w} />}
       <WizardMap w={w} still={w.step === 2} />
-      <Right w={w} />
+      {!down && <Right w={w} />}
     </Dialog>
   );
 }
