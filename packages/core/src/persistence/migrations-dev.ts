@@ -140,4 +140,7 @@ export const DEV_STEPS: Migrations = {
   // 154 → 155 (bez převodu): základy – části `footings` a `footingTypes`, vztah `foundation` a pohled druhu
   // `foundation` (půdorys základů); starší projekt základy nemá.
   154: withFootings,
+  // 155 → 156 (bez převodu): situace – pohled druhu `site` s nepovinným `sitePlan` (podklady, posunutá čísla), parcela
+  // má nepovinné místo čísla, den stažení, druh, využití a označení, snímek `use: 'plan'`, pozemek `parcelsBox`.
+  155: (data) => data,
 };

@@ -30,6 +30,8 @@ function inFoundationPlan(model: Model, view: View, it: ModelItem): boolean {
  * nástupem (kreslí se, kde je řeže rovina řezu), značka řezu na každém podlaží, které řez protíná.
  */
 export function inPlanView(model: Model, view: View, it: ModelItem): boolean {
+  // Situace ukazuje stavbu jako jeden obrys: prvky se v ní nevybírají, parcely a čísla má vlastní výběr.
+  if (view.kind === 'site') return false;
   if (it.kind === 'dimension' && isFootingDimension(it.record) !== (view.kind === 'foundation')) return false;
   if (it.kind === 'footing' || view.kind === 'foundation') return inFoundationPlan(model, view, it);
   if (it.kind === 'stair') {

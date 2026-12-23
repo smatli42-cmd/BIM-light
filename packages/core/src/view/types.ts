@@ -3,6 +3,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { CategoryGraphics, Detail, GraphicEffect, LayerState } from '../style/types.ts';
 import type { ItemValues } from '../style/items/types.ts';
+import type { SitePlan } from '../site-plan/types.ts';
 import type { TempVisibility } from './temporary.ts';
 
 /** Místní úpravy pohledu oproti stylu; prázdné = „styl beze změn“. */
@@ -40,9 +41,12 @@ export interface View {
   readonly storeyId: Id;
   /**
    * Druh půdorysu: chybí = běžný půdorys podlaží; `foundation` = půdorys základů pod podlažím (návrh základů
-   * 3.10): pohled shora jen na základy, bez stěn, šraf a nábytku.
+   * 3.10): pohled shora jen na základy, bez stěn, šraf a nábytku; `site` = situace (navrh-situace 6.7): sever
+   * nahoře, souřadnice v mm od počátku projektu (site-plan/frame.ts), stavba otočená podle natočení projektu.
    */
-  readonly kind?: 'foundation';
+  readonly kind?: 'foundation' | 'site';
+  /** Podklady a posunutá čísla parcel situace; chybí = výchozí. */
+  readonly sitePlan?: SitePlan;
   /** Výřez v mm modelu; null = celé podlaží. */
   readonly crop: { readonly min: Vec2; readonly max: Vec2 } | null;
   /** Měřítko (jmenovatel: 50 = 1:50). Mění jen tloušťky čar (základ 29). */

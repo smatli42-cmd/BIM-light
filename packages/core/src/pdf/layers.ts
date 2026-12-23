@@ -1,9 +1,10 @@
 // Vrstva PDF pro každé primitivum: hlavní vrstvy stromu vrstev programu (Stěny a sloupy, Okna, Dveře…), u anotací
 // druhá úroveň (Kóty, Popisky, Texty…). Víc jmen = vidět, jen když jsou zapnuté všechna: šrafa stěny patří ke stěnám
 // i ke šrafám, popiska okna k oknům i k popiskám. Jména jsou společná pro celý soubor a neopakují se.
-import type { Primitive } from '../drawing/primitives.ts';
+import { COVER_ROLE, type Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { SITE_ROLE } from '../site-plan/draw.ts';
 import type { SheetSourceKind } from '../sheet/types.ts';
 import { layerPath } from '../style/layer-tree.ts';
 import type { Layer } from '../style/types.ts';
@@ -15,6 +16,8 @@ export const PDF_LAYER = {
   frame: 'Rámeček a razítko',
   schedules: 'Výkazy',
   drafting: '2D kresba',
+  parcels: 'Parcely',
+  photo: 'Letecký snímek',
   other: 'Ostatní',
 } as const;
 
@@ -33,6 +36,8 @@ const ROLE_LAYER: readonly (readonly [RegExp, string])[] = [
 ];
 /** Barva a vzorek úpravy stěny kreslí místnost, patří ale ke stěně, kterou zakrývá. */
 const WALL_FINISH = /^(barva úpravy|povrch|vzorek úpravy)$/;
+/** Podklady situace (site-plan/draw.ts). */
+const PARCEL = /^(hranice parcely|lem hranice|číslo parcely|odkazová čára čísla)$/;
 const TILE_JOINTS = /^spárořez$/;
 /** Vzor na ploše kreslený čarami (taška, dlažba) je šrafa. */
 const PATTERN = /^povrchová šrafa$/;
@@ -75,6 +80,8 @@ export class PdfLayers {
       PDF_LAYER.fills,
       PDF_LAYER.schedules,
       PDF_LAYER.frame,
+      PDF_LAYER.parcels,
+      PDF_LAYER.photo,
       PDF_LAYER.other,
     ];
     return [...new Set([...names.filter((n) => !(fixed as string[]).includes(n)), ...fixed])];
@@ -106,6 +113,10 @@ export class PdfLayers {
     const fixed = ROLE_LAYER.find(([re]) => re.test(role));
     if (fixed) return [this.name(fixed[1])];
     if (WALL_FINISH.test(role)) return [PDF_LAYER.fills, this.name('walls')];
+    // Uvedení zdroje nemá vrstvu, takže ho v PDF nejde vypnout (navrh-situace 6.7).
+    if (role === SITE_ROLE.credit) return [];
+    if (p.kind === 'image') return [PDF_LAYER.photo];
+    if (PARCEL.test(role) || (elementId && role === COVER_ROLE)) return [PDF_LAYER.parcels];
     if (TILE_JOINTS.test(role)) return [this.name('finishes')];
     const id = elementId ?? dimensionId;
     const home = id ? this.home(id) : null;

@@ -13,6 +13,7 @@ import { exportFromApp, exportFromFile, PDF_TIMEOUT_MS } from './pdf-export/tool
 import { hasSheetRef } from './pdf/sheet-ref.ts';
 import { unverified, type ModelOutlines } from './pdf/compare-tool.ts';
 import { PDF_TOOL_NAMES } from './pdf/tools.ts';
+import { fetchBackdrops, SITUACE_TOOL } from './situace-tool.ts';
 import { LIVE_WARNING, reloadPages, withField } from './live-reload.ts';
 import { STANDARDS_TOOL_NAMES, type CoreCall } from './standards-tools.ts';
 import { cleanLabel } from './window-name.ts';
@@ -137,6 +138,8 @@ export class Router {
     // Výkres PDF čte most sám, ať je připojený program, nebo soubor (navrh-pdf-podklad 5).
     if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);
     if (t.name === DXF_TOOL) return this.importDxf(args);
+    if (t.name === SITUACE_TOOL)
+      return fetchBackdrops(args, (name, a) => this.run('command_run', { name, args: a }));
     // Nástroj programu otevře port mostu naživo (jen okno, které program potřebuje, drží port).
     if (t.name.startsWith('app.')) await this.live?.open();
     if (t.name === 'app.list') {

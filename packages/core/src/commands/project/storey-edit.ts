@@ -4,13 +4,14 @@
 import type { Id } from '../../ids/index.ts';
 import { storeyStack } from '../../model/storeys.ts';
 import type { Model, Storey } from '../../model/types.ts';
-import { omitIds } from '../../model/update.ts';
+import { omitIds, putView } from '../../model/update.ts';
 import { renameStorey, renumberStoreys } from '../../model/storey-names.ts';
 import { removeStorey } from '../../model/storey-stack.ts';
 import { storeyUse, withoutStoreyRefs } from '../../model/storey-use.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { groundStorey } from '../site-plan/view.ts';
 import { relevelStorey } from './storey-keep.ts';
 
 const EPS = 0.001;
@@ -100,9 +101,12 @@ export const storeyDelete = defineCommand<{ storeyId: Id }>({
       );
     }
     const views = Object.values(model.views)
-      .filter((v) => v.storeyId === s.id)
+      .filter((v) => v.storeyId === s.id && v.kind !== 'site')
       .map((v) => v.id);
-    const m = removeStorey(withoutStoreyRefs({ ...model, views: omitIds(model.views, views) }, s.id), s);
+    const left = removeStorey(withoutStoreyRefs({ ...model, views: omitIds(model.views, views) }, s.id), s);
+    // Situace patří stavbě: přejde na jiné podlaží, práce s čísly parcel se neztratí.
+    const sites = Object.values(left.views).filter((v) => v.kind === 'site' && v.storeyId === s.id);
+    const m = sites.reduce((acc, v) => putView(acc, { ...v, storeyId: groundStorey(acc) }), left);
     return { model: renumberStoreys(m, s.buildingId) };
   },
 });

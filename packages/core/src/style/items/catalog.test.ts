@@ -24,7 +24,7 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
     expect(item.description.length).toBeGreaterThan(15);
     expect(item.group.length).toBeGreaterThan(2);
     expect(item.views.length).toBeGreaterThan(0);
-    expect(ELEMENT_KINDS as readonly string[]).toContain(item.kind);
+    expect([...ELEMENT_KINDS, 'site'] as readonly string[]).toContain(item.kind);
     if (item.line) expect(LINE_MEANING_KEYS).toContain(item.line);
     for (const d of DETAILS) {
       const v = item.defaults[d];

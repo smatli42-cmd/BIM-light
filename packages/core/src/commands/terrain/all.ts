@@ -1,6 +1,6 @@
 // Příkazy terénu etapy T1a (navrh-teren kap. 7): vložit, upravit, smazat a měnit zdroje. Stahování není příkaz –
 // data přinese průvodce nebo AI a projekt se mění až tady, jedním krokem Zpět.
-import type { Id } from '../../ids/index.ts';
+import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Georeference, Model } from '../../model/types.ts';
 import { gridBox } from '../../terrain/grid.ts';
 import { isPlaced } from '../../terrain/place.ts';
@@ -29,6 +29,19 @@ interface Around {
 }
 
 const AROUND = { parcels: PARCELS, image: { oneOf: [IMAGE, { type: 'null' as const }] } };
+
+/** Okolí terénu: parcely sloučí s podklady situace, snímek terénu vymění a snímky situace nechá být. */
+function withAround(site: Site, p: Around, newId: IdGenerator): Site {
+  const first = site.terrain?.sources[0];
+  const box = site.parcelsBox && first ? gridBox(first) : undefined;
+  return {
+    ...site,
+    ...(p.parcels && { parcels: parcelsOf(p.parcels, newId, site.parcels, box) }),
+    ...(p.image !== undefined && {
+      images: [...(p.image ? [imageOf(p.image, newId)] : []), ...site.images.filter((i) => i.use === 'plan')],
+    }),
+  };
+}
 
 const siteOf = (m: Model): Site & { readonly terrain: Terrain } =>
   m.site?.terrain ? { ...m.site, terrain: m.site.terrain } : fail('not-found', 'V projektu není terén');
@@ -76,12 +89,8 @@ export const terrainCreate = defineCommand<{ grid: GridParams; georef?: Georefer
     const id = ctx.newId();
     const terrain: Terrain = { id: ctx.newId(), status: 'existing', sources: [gridOf(p.grid, ctx.newId)] };
     checkNear(georef, terrain.sources[0] as GridSource);
-    const site: Site = {
-      id,
-      terrain,
-      parcels: parcelsOf(p.parcels ?? [], ctx.newId),
-      images: p.image ? [imageOf(p.image, ctx.newId)] : [],
-    };
+    // Situace mohla podklady přinést dřív než terén: zůstanou.
+    const site = withAround({ ...(model.site ?? { id, parcels: [], images: [] }), terrain }, p, ctx.newId);
     return {
       model: { ...model, project: { ...model.project, georef: { ...georef } }, site },
       created: [terrain.id],
@@ -100,10 +109,8 @@ export const terrainUpdate = defineCommand<{ status?: Terrain['status'] } & Arou
   run(model, p, ctx) {
     const site = siteOf(model);
     const next: Site = {
-      ...site,
+      ...withAround(site, p, ctx.newId),
       terrain: p.status ? { ...site.terrain, status: p.status } : site.terrain,
-      ...(p.parcels && { parcels: parcelsOf(p.parcels, ctx.newId) }),
-      ...(p.image !== undefined && { images: p.image ? [imageOf(p.image, ctx.newId)] : [] }),
     };
     return { model: { ...model, site: next } };
   },
@@ -113,13 +120,16 @@ export const terrainDelete = defineCommand<Record<string, never>>({
   name: 'terrain.delete',
   label: 'Odebrat terén',
   description:
-    'Odebere z projektu terén i s parcelami a leteckým snímkem. Poloha projektu a ±0,000 zůstanou.',
+    'Odebere z projektu terén i s parcelami a leteckým snímkem. Podklady situace, poloha projektu a ±0,000 zůstanou.',
   group: 'Terén',
   params: S.object({}, []),
   run(model) {
-    siteOf(model);
+    const { terrain: _t, ...site } = siteOf(model);
     const { site: _site, ...rest } = model;
-    return { model: rest };
+    // Podklady situace terénu nepatří a zůstávají.
+    const images = site.images.filter((i) => i.use === 'plan');
+    if (!site.parcelsBox && !images.length) return { model: rest };
+    return { model: { ...rest, site: { ...site, images, parcels: site.parcelsBox ? site.parcels : [] } } };
   },
 });
 

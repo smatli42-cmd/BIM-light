@@ -1,0 +1,170 @@
+// Podklady projektu (navrh-situace kap. 7, S1): parcely a letecké snímky. Stahování není příkaz – data přinese okno
+// Přidat podklady nebo nástroj AI a projekt se mění až tady.
+import type { Id, IdGenerator } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { viewBackdrops } from '../../site-plan/backdrops.ts';
+import { suggestedNeighbours } from '../../site-plan/neighbours.ts';
+import type { JtskBox, Parcel, ParcelRole, Site } from '../../terrain/types.ts';
+import { S } from '../schema.ts';
+import {
+  BOX,
+  IMAGE,
+  imageOf,
+  PARCEL_ROLE,
+  PARCELS,
+  parcelsOf,
+  type ImageParams,
+  type ParcelParams,
+} from '../terrain/params.ts';
+import { defineCommand, fail } from '../types.ts';
+import { GROUP, siteViewOf, withPlan } from './view.ts';
+
+const siteOf = (m: Model, newId: IdGenerator): Site => m.site ?? { id: newId(), parcels: [], images: [] };
+
+const hull = (a: JtskBox | undefined, b: JtskBox): JtskBox =>
+  a
+    ? { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }
+    : b; // prettier-ignore
+
+/** Obálka obrysů parcel. */
+function rangeOf(parcels: readonly Parcel[]): JtskBox | undefined {
+  let box: JtskBox | undefined;
+  for (const p of parcels)
+    for (const [e, n] of p.rings[0] ?? []) box = hull(box, { x0: e, y0: n, x1: e, y1: n });
+  return box;
+}
+
+/** Posunutá čísla parcel, které v projektu už nejsou, zmizí s nimi. */
+function withoutLost(m: Model): Model {
+  const ids = new Set(m.site?.parcels.map((p) => p.id));
+  const views = Object.values(m.views).filter(
+    (v) => v.sitePlan && Object.keys(v.sitePlan.numbers).some((id) => !ids.has(id)),
+  );
+  return views.reduce((acc, v) => {
+    const numbers = Object.entries(v.sitePlan?.numbers ?? {}).filter(([id]) => ids.has(id));
+    return withPlan(acc, v, { numbers: Object.fromEntries(numbers) });
+  }, m);
+}
+
+export const siteSetParcels = defineCommand<{ parcels: readonly ParcelParams[]; box?: JtskBox }>({
+  name: 'site.setParcels',
+  label: 'Parcely',
+  description:
+    'Uloží parcely projektu. box = výřez, ze kterého jsou (m S-JTSK): parcely mimo něj zůstanou; bez box nahradí všechny. ' +
+    'Parcela se stejným číslem a územím si nechá id, označení i posunuté číslo. Prázdný seznam bez box parcely odebere.',
+  group: GROUP,
+  params: S.object({ parcels: PARCELS, box: BOX }, ['parcels']),
+  examples: [
+    {
+      parcels: [
+        {
+          number: '2281/99',
+          cadastre: 727164,
+          areaM2: 900,
+          fetched: '2026-12-23',
+          rings: [[[-741700, -1044050], [-741670, -1044050], [-741670, -1044020], [-741700, -1044020]]],
+        },
+      ],
+    },
+  ], // prettier-ignore
+  run(model, p, ctx) {
+    const site = siteOf(model, ctx.newId);
+    const parcels = parcelsOf(p.parcels, ctx.newId, site.parcels, p.box);
+    const { parcelsBox: old, ...rest } = site;
+    const parcelsBox = p.box ? hull(old, p.box) : rangeOf(parcels);
+    const next: Site = { ...rest, parcels, ...(parcels.length && parcelsBox && { parcelsBox }) };
+    const known = new Set(site.parcels.map((x) => x.id));
+    const created = parcels.filter((x) => !known.has(x.id)).map((x) => x.id);
+    return { model: withoutLost({ ...model, site: next }), created };
+  },
+});
+
+export const siteSetParcelRole = defineCommand<{ parcelIds: readonly Id[]; role: ParcelRole | null }>({
+  name: 'site.setParcelRole',
+  label: 'Označit pozemek',
+  description:
+    'Označí parcely jako řešený, dotčený nebo sousední pozemek; null označení zruší. K řešenému program najde pozemky se ' +
+    'společnou hranicí a jen je nabídne (site.parcels › suggested), označí je až další volání.',
+  group: GROUP,
+  params: S.object(
+    { parcelIds: { type: 'array', minItems: 1, maxItems: 3000, items: S.id }, role: { oneOf: [PARCEL_ROLE, { type: 'null' }] } },
+    ['parcelIds', 'role'],
+  ), // prettier-ignore
+  examples: [{ parcelIds: ['PARCEL_ID'], role: 'subject' }],
+  run(model, p) {
+    const site = model.site ?? fail('not-found', 'V projektu nejsou parcely');
+    const ids = new Set(p.parcelIds);
+    if (p.parcelIds.some((id) => !site.parcels.some((x) => x.id === id)))
+      fail('not-found', 'Parcela neexistuje');
+    const parcels = site.parcels.map((x) => {
+      if (!ids.has(x.id)) return x;
+      const { role: _old, ...rest } = x;
+      return p.role ? { ...rest, role: p.role } : rest;
+    });
+    const next: Site = { ...site, parcels };
+    const near = p.role === 'subject' ? suggestedNeighbours(next) : [];
+    const names = near.map((id) => parcels.find((x) => x.id === id)?.number ?? '').sort();
+    return {
+      model: { ...model, site: next },
+      ...(near.length && {
+        notes: [`Společnou hranici mají: ${names.join(', ')}. Označit je jako sousední?`],
+      }),
+      output: { suggested: near },
+    };
+  },
+});
+
+export const siteAddBackdrop = defineCommand<{ image: ImageParams; viewId?: Id }>({
+  name: 'site.addBackdrop',
+  label: 'Přidat letecký snímek',
+  description:
+    'Přidá do projektu letecký snímek jako podklad situace. viewId = pohled Situace, ve kterém se hned zapne (dole, pod ' +
+    'parcelami); v ostatních je v seznamu vypnutý. Na terén ve 3D se nepokládá.',
+  group: GROUP,
+  params: S.object({ image: IMAGE, viewId: S.id }, ['image']),
+  run(model, p, ctx) {
+    const site = siteOf(model, ctx.newId);
+    const image = { ...imageOf(p.image, ctx.newId), use: 'plan' as const };
+    const next: Model = { ...model, site: { ...site, images: [...site.images, image] } };
+    if (!p.viewId) return { model: next, created: [image.id] };
+    const v = siteViewOf(next, p.viewId);
+    const list = viewBackdrops(next, v).map((b) => (b.id === image.id ? { ...b, visible: true } : b));
+    return { model: withPlan(next, v, { backdrops: list }), created: [image.id] };
+  },
+});
+
+export const siteReplaceBackdrop = defineCommand<{ backdropId: Id; image: ImageParams }>({
+  name: 'site.replaceBackdrop',
+  label: 'Vyměnit letecký snímek',
+  description: 'Vymění obsah snímku za novější; zapnutí, síla a pořadí v pohledech zůstanou.',
+  group: GROUP,
+  params: S.object({ backdropId: S.id, image: IMAGE }, ['backdropId', 'image']),
+  run(model, p, ctx) {
+    const site = model.site;
+    const old = site?.images.find((i) => i.id === p.backdropId);
+    if (!site || !old) return fail('not-found', 'Podklad v projektu není');
+    const image = { ...old, ...imageOf(p.image, ctx.newId), id: old.id };
+    return {
+      model: { ...model, site: { ...site, images: site.images.map((i) => (i === old ? image : i)) } },
+    };
+  },
+});
+
+export const siteRemoveBackdrop = defineCommand<{ backdropId: string }>({
+  name: 'site.removeBackdrop',
+  label: 'Odebrat podklad',
+  description:
+    'Odebere podklad z projektu (ze všech pohledů): id snímku, nebo parcels = parcely i s označením a posunutými čísly. ' +
+    'Skrýt podklad jen v jednom pohledu umí situace.setBackdrops.',
+  group: GROUP,
+  params: S.object({ backdropId: { type: 'string', description: 'id snímku, nebo parcels' } }, [
+    'backdropId',
+  ]),
+  run(model, p, ctx) {
+    if (p.backdropId === 'parcels') return siteSetParcels.run(model, { parcels: [] }, ctx);
+    const site = model.site;
+    if (!site?.images.some((i) => i.id === p.backdropId)) fail('not-found', 'Podklad v projektu není');
+    const images = (site as Site).images.filter((i) => i.id !== p.backdropId);
+    return { model: { ...model, site: { ...(site as Site), images } } };
+  },
+});

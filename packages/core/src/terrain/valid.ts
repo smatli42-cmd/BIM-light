@@ -41,7 +41,7 @@ export function imageProblem(i: { box: JtskBox; data: string; fetched: string })
   return bytes && jpegSize(bytes) ? null : 'snímek je poškozený';
 }
 
-const isPoint = (p: unknown) => Array.isArray(p) && p.length === 2 && finite(...(p as unknown[]));
+export const isPoint = (p: unknown) => Array.isArray(p) && p.length === 2 && finite(...(p as unknown[]));
 const isRing = (r: unknown) => Array.isArray(r) && r.length >= 3 && (r as unknown[]).every(isPoint);
 
 export const ringsProblem = (rings: unknown): string | null =>
@@ -53,7 +53,8 @@ export const ringsProblem = (rings: unknown): string | null =>
 export function siteProblem(v: unknown): string | null {
   if (!isRec(v) || !Array.isArray(v['parcels']) || !Array.isArray(v['images'])) return 'pozemek';
   const parcels = v['parcels'] as unknown[];
-  if (parcels.some((p) => !isRec(p) || ringsProblem(p['rings']))) return 'parcely';
+  if (parcels.some((p) => !isRec(p) || ringsProblem(p['rings']) || (p['labelAt'] && !isPoint(p['labelAt']))))
+    return 'parcely';
   // Prázdný obsah snímku je v pořádku: v prohlížeči leží zvlášť a mohl se ztratit.
   const image = (i: unknown) =>
     isRec(i) && (i['data'] === '' || !imageProblem(i as unknown as Parameters<typeof imageProblem>[0]));

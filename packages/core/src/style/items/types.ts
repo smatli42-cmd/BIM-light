@@ -73,8 +73,8 @@ export type ItemViewKind = 'plan' | 'section' | 'elevation';
 /** Záznam katalogu: co programátor napíše jednou (návrh 2.2). */
 export interface DrawItem {
   readonly key: string;
-  /** Druh prvku z registru druhů (rules/), kterému položka patří. */
-  readonly kind: ElementKind;
+  /** Druh prvku z registru druhů (rules/), kterému položka patří; `site` = situace (podklady nejsou prvky). */
+  readonly kind: ElementKind | 'site';
   /** Skupina v okně Nastavení zobrazení. */
   readonly group: string;
   readonly label: string;

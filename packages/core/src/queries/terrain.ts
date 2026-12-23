@@ -1,12 +1,12 @@
-// Dotazy na terén (navrh-teren kap. 7): výška v bodě, přehled, parcely.
+// Dotazy na terén (navrh-teren kap. 7): výška v bodě, přehled. Parcely jsou v site-plan.ts.
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { gridBox, round2 } from '../terrain/grid.ts';
 import { heightAtLocal, slopeAt, terrainRange } from '../terrain/height.ts';
-import { toJtsk, toLocal } from '../terrain/place.ts';
-import type { Terrain } from '../terrain/types.ts';
+import { toJtsk } from '../terrain/place.ts';
+import { terrainPhoto, type Terrain } from '../terrain/types.ts';
 import { defineQuery } from './types.ts';
 
 const need = (m: Model): Terrain => m.site?.terrain ?? fail('not-found', 'V projektu není terén');
@@ -60,33 +60,11 @@ export const terrainSummary = defineQuery<Record<string, never>, unknown>({
       minBpv: range && round2(range.min),
       maxBpv: range && round2(range.max),
       parcels: m.site?.parcels.length ?? 0,
-      photo: (m.site?.images.length ?? 0) > 0,
+      photo: !!terrainPhoto(m.site),
       credit: t.sources.some((s) => s.origin === 'cuzk') ? '© ČÚZK, CC BY 4.0' : null,
       elevationBpv: m.project.georef.elevationBpv,
     };
   },
 });
 
-export const siteParcels = defineQuery<Record<string, never>, unknown>({
-  name: 'site.parcels',
-  label: 'Parcely',
-  description:
-    'Parcely u stavby: id, číslo, katastrální území, výměra m² a obrysy v souřadnicích stavby (mm).',
-  group: 'Terén',
-  params: S.object({}, []),
-  run: (m) =>
-    (m.site?.parcels ?? []).map((p) => ({
-      id: p.id,
-      number: p.number,
-      cadastre: p.cadastre,
-      areaM2: p.areaM2,
-      rings: p.rings.map((r) =>
-        r.map((q) => {
-          const v = toLocal(m.project.georef, q);
-          return { x: Math.round(v.x), y: Math.round(v.y) };
-        }),
-      ),
-    })),
-});
-
-export const TERRAIN_QUERIES = [terrainHeightAt, terrainSummary, siteParcels] as const;
+export const TERRAIN_QUERIES = [terrainHeightAt, terrainSummary] as const;

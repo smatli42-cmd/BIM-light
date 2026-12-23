@@ -11,6 +11,7 @@ const saved = JSON.parse(text) as {
   hledani: unknown;
   parcely: unknown;
   parcelyStavebni: unknown;
+  mistaStavebni: unknown;
   body: [number, number, number][];
 };
 
@@ -42,6 +43,8 @@ export const REPLIES = {
   parcels: asBytes(saved.parcely),
   /** Libhošť: stavební a pozemkové parcely vedle sebe. */
   buildingParcels: asBytes(saved.parcelyStavebni),
+  /** Libhošť: místa čísel týchž parcel. */
+  buildingPoints: asBytes(saved.mistaStavebni),
   /** Výšky, které služba vrátila pro jednotlivé body. */
   points: saved.body,
 };
@@ -57,6 +60,7 @@ export function fakeNet(fail = 0, name = 'TimeoutError') {
       const hit = [
         ['findAddressCandidates', REPLIES.places],
         ['MapServer/5/query', REPLIES.parcels],
+        ['MapServer/0/query', REPLIES.buildingPoints],
         ['dmr5g', REPLIES.heights],
         ['ORTOFOTO', REPLIES.photo],
       ].find(([k]) => req.url.includes(k as string));

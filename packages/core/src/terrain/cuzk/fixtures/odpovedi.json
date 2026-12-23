@@ -51,14 +51,20 @@
     "/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABAAEADAREAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDyOKFxNuExdegjbgqKltHFZDpreETpJ5BLD+McAD096m/QCy1tHckDc7BDx25+tTzNBFM0IF8hBHwfTJ6VBaiSlRIu18cjpjrRsaWGPpcrFW2ROm3k45FNSRLptrQhFjcymNGQKG6lc0+ZISpSuNt7dbCeeBpSVjAbazFmPHAwaJS5hzi46MSC3t2cttCFupHehyYkky7dWMMlqvlOqNnJOOtSnZmsqUbaEVtAYIwrHfnofShu4lHlQkqneWPXtQiWWLdsrll6dKTKjIvwTnbhRwfWpaNosvxSKFAEY/lSZspHPeOdSTTrSKeO3Rp3bapYcAAc/wA62oQ53YzquPUrquEAUcjvUnChfMLKFJ5FNItyHI+ACDz70gTDcZARwaewMnQlYgP0pAPM2znH4UrXKjKxZS9IjwtLlNec5r4gJJdWEEg3Eo+Meua6MM1GWpnN3LPmkZBJ4FZ2MRFy3JoAkVmU4Y8Uhos+W6xxzfJtfpgg9PWkVa2ogkyxD0WJuRTSEsRjgcimkNsWFig3c5NDGmTvELqIo/TPI9aSdmU1dGWzZ5FVYwHo2fqe1DGtR4Y575PpQO5OgGz5T1NJhcVgCm4cVIDGBYZJ6d/WqvYLhEQWxkcUPQpFhSoP3vypGiZmAZO1uKdzBCEMj5Bzimh6EqkMoA60hEikL/Fg0bjFM288cAetKwh28nqOnYUCsIpAPygE9xTKVhNzA7unPanYe5nWlytyhkiLZzyp7GnKLi7MhprQtAZBP51IWFiUEcZz2ouUgYdA3B9aY7Dh8mBkNz6UMmw52+c4POPSkNsRdw+bNAh2STkkfSmCOH0nWLm3n3PGrqSMqOtd9WkpI0kuY7C3kFzax3CxyRRyAlCwxuwcVwSi47mdmicoVwc9OpqbgiG4mgtyhlcDccA+9Uk2VcdynzcUENaiD5iXzRYbJ1+515qblJDUGPeqQrH/2Q=="
   ],
   "hledani": {
-    "spatialReference": { "wkid": 102067, "latestWkid": 5514 },
+    "spatialReference": {
+      "wkid": 102067,
+      "latestWkid": 5514
+    },
     "candidates": [
       {
         "address": "Riegrovy sady, Praha",
         "location": {
           "x": -741485.3894288338,
           "y": -1044032.0254864532,
-          "spatialReference": { "wkid": 102067, "latestWkid": 5514 }
+          "spatialReference": {
+            "wkid": 102067,
+            "latestWkid": 5514
+          }
         },
         "score": 100,
         "attributes": {
@@ -76,7 +82,10 @@
         "location": {
           "x": -741388.1900000013,
           "y": -1043952.370000001,
-          "spatialReference": { "wkid": 102067, "latestWkid": 5514 }
+          "spatialReference": {
+            "wkid": 102067,
+            "latestWkid": 5514
+          }
         },
         "score": 100,
         "attributes": {
@@ -94,7 +103,10 @@
         "location": {
           "x": -741616.6799999997,
           "y": -1043877.5100000016,
-          "spatialReference": { "wkid": 102067, "latestWkid": 5514 }
+          "spatialReference": {
+            "wkid": 102067,
+            "latestWkid": 5514
+          }
         },
         "score": 100,
         "attributes": {
@@ -111,7 +123,12 @@
   },
   "parcelyStavebni": {
     "type": "FeatureCollection",
-    "crs": { "type": "name", "properties": { "name": "EPSG:5514" } },
+    "crs": {
+      "type": "name",
+      "properties": {
+        "name": "EPSG:5514"
+      }
+    },
     "features": [
       {
         "type": "Feature",
@@ -136,7 +153,10 @@
           "cisloparcely": "179/1",
           "katastralniuzemi": 682683,
           "vymeraparcely": 310,
-          "druhcislovanikod": 2
+          "druhcislovanikod": 2,
+          "id": 2087195804,
+          "druhpozemkukod": 5,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -169,7 +189,10 @@
           "cisloparcely": "161/1",
           "katastralniuzemi": 682683,
           "vymeraparcely": 2759,
-          "druhcislovanikod": 2
+          "druhcislovanikod": 2,
+          "id": 2087156804,
+          "druhpozemkukod": 5,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -191,7 +214,10 @@
           "cisloparcely": "161/2",
           "katastralniuzemi": 682683,
           "vymeraparcely": 250,
-          "druhcislovanikod": 2
+          "druhcislovanikod": 2,
+          "id": 2087157804,
+          "druhpozemkukod": 5,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -216,7 +242,10 @@
           "cisloparcely": "677",
           "katastralniuzemi": 682683,
           "vymeraparcely": 124,
-          "druhcislovanikod": 1
+          "druhcislovanikod": 1,
+          "id": 2620624804,
+          "druhpozemkukod": 13,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -247,7 +276,10 @@
           "cisloparcely": "179/3",
           "katastralniuzemi": 682683,
           "vymeraparcely": 493,
-          "druhcislovanikod": 2
+          "druhcislovanikod": 2,
+          "id": 2087197804,
+          "druhpozemkukod": 5,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -270,7 +302,10 @@
           "cisloparcely": "179/2",
           "katastralniuzemi": 682683,
           "vymeraparcely": 548,
-          "druhcislovanikod": 2
+          "druhcislovanikod": 2,
+          "id": 2087196804,
+          "druhpozemkukod": 5,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -291,7 +326,10 @@
           "cisloparcely": "882",
           "katastralniuzemi": 682683,
           "vymeraparcely": 25,
-          "druhcislovanikod": 1
+          "druhcislovanikod": 1,
+          "id": 97390671010,
+          "druhpozemkukod": 13,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -315,7 +353,10 @@
           "cisloparcely": "179/5",
           "katastralniuzemi": 682683,
           "vymeraparcely": 722,
-          "druhcislovanikod": 2
+          "druhcislovanikod": 2,
+          "id": 3043935804,
+          "druhpozemkukod": 5,
+          "zpusobyvyuzitipozemku": null
         }
       },
       {
@@ -356,14 +397,22 @@
           "cisloparcely": "179/4",
           "katastralniuzemi": 682683,
           "vymeraparcely": 606,
-          "druhcislovanikod": 2
+          "druhcislovanikod": 2,
+          "id": 2087198804,
+          "druhpozemkukod": 5,
+          "zpusobyvyuzitipozemku": null
         }
       }
     ]
   },
   "parcely": {
     "type": "FeatureCollection",
-    "crs": { "type": "name", "properties": { "name": "EPSG:5514" } },
+    "crs": {
+      "type": "name",
+      "properties": {
+        "name": "EPSG:5514"
+      }
+    },
     "features": [
       {
         "type": "Feature",
@@ -661,7 +710,11 @@
             ]
           ]
         },
-        "properties": { "cisloparcely": "2281/1", "katastralniuzemi": 727164, "vymeraparcely": 106353 }
+        "properties": {
+          "cisloparcely": "2281/1",
+          "katastralniuzemi": 727164,
+          "vymeraparcely": 106353
+        }
       }
     ]
   },
@@ -698,5 +751,60 @@
     [-741675.6, -1043992.12, 247.1951],
     [-741661.6, -1044010.12, 249.9345],
     [-741647.6, -1044028.12, 252.9849]
-  ]
+  ],
+  "mistaStavebni": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-487361.0300000012, -1123125.7699999996]
+        },
+        "properties": {
+          "id": 2087198804
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-487362.4699999988, -1123131.4200000018]
+        },
+        "properties": {
+          "id": 97390671010
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-487341.55000000075, -1123140.5700000003]
+        },
+        "properties": {
+          "id": 3043935804
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-487374.2800000012, -1123118.8000000007]
+        },
+        "properties": {
+          "id": 2620624804
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-487360.26999999955, -1123141.5100000016]
+        },
+        "properties": {
+          "id": 2087195804
+        }
+      }
+    ]
+  }
 }
