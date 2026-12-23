@@ -1,0 +1,45 @@
+// Načíst znovu v info boxu terénu (navrh-teren T1a): stejné místo z ČÚZK jedním krokem Zpět, výpadek nic nezmění.
+import { buildSample, createGlobalId, findSample, type DownloadRequest } from '@bim-light/core';
+import { expect, it } from 'vitest';
+import { Session } from '../../session/session.ts';
+import { answer } from './fake-cuzk.ts';
+import { canReload, reloadSource } from './open.ts';
+import { TerrainWizard } from './wizard.ts';
+
+const net = { download: async (r: DownloadRequest) => answer(r.url) };
+const dead = { download: () => Promise.reject(Object.assign(new Error('x'), { name: 'TimeoutError' })) };
+
+async function withTerrain() {
+  const s = new Session(buildSample(findSample('nastroj-3d')!, () => createGlobalId()));
+  const w = new TerrainWizard(s.model, net, '2026-12-23', () => {});
+  w.setText('Riegrovy sady, Praha');
+  await w.search();
+  await w.download();
+  expect(s.run('terrain.create', w.params()!).ok).toBe(true);
+  return s;
+}
+const source = (s: Session) => s.model.site!.terrain!.sources[0]!;
+
+it('navrh-teren T1a / Načíst znovu: stejný výřez, nové id zdroje ne, jeden krok Zpět', async () => {
+  const s = await withTerrain();
+  const [before, site] = [source(s), s.model.site];
+  expect(canReload(before)).toBe(true);
+  await reloadSource(s, before, net);
+  expect(source(s)).toMatchObject({ x0: before.x0, y0: before.y0, cols: 101, rows: 101, origin: 'cuzk' });
+  expect(source(s).heights).toBe(before.heights);
+  expect(s.model.site!.images).toHaveLength(1);
+  s.undo();
+  expect(s.model.site).toBe(site);
+});
+
+it('navrh-teren T1a 4 / Načíst znovu při výpadku: projekt beze změny', async () => {
+  const s = await withTerrain();
+  const { model } = s;
+  await reloadSource(s, source(s), dead);
+  expect(s.model).toBe(model);
+});
+
+it('navrh-teren T1a / Načíst znovu: vlastní výšky se z ČÚZK nepřepíšou', () => {
+  const s = new Session(buildSample(findSample('teren')!, () => createGlobalId()));
+  expect(canReload(source(s))).toBe(false);
+});

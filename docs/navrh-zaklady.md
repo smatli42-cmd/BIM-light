@@ -280,7 +280,7 @@ view: { …, kind: 'foundation' }      slab.slabFunction: … | 'base'
 
 ## 5. Rozhraní na terén a zemní práce
 
-`navrh-teren.md` počítá v etapě T5 s jámou a rýhami, dno bere ze základů. Základy proto dají jediný dotaz
+`navrh-teren.md` počítá v etapách V1 až V4 s jámou a rýhami, dno bere ze základů. Základy proto dají jediný dotaz
 `foundation.excavation` a o výkopu samy nic neukládají:
 
 | Údaj | Obsah |
@@ -309,9 +309,9 @@ Celek je „velká věc“, každá etapa se schvaluje zvlášť a je za přepí
 | **Z2** Patky a deska | patky, funkce základová, ořez štěrku, kreslení čárou, tažení | **ano** (+1): funkce desky | střední |
 | **Z3** Prostupy a odskoky | otvory, odskoky, rozvinutý pas, různé výšky ve styku | **ano** (+1): `openings`, `steps` | střední |
 | **Z4** Výkres a detail | automatické popisky, sklopené řezy, zemnič, izolace základu a sokl | **ano** (+1): druh popisky, `earthStrip` | střední |
-| **Z5** S terénem | hloubka z terénu, návrh odskoků, ověření jámy | ne | malá, po T3 a T5 |
+| **Z5** S terénem | hloubka z terénu, návrh odskoků, ověření jámy | ne | malá, po T3 a V4 |
 
-Z5 potřebuje terén, ostatní ne. T5 potřebuje jen Z1, protože `foundation.excavation` vznikne už tam.
+Z5 potřebuje terén, ostatní ne. Z výkopů potřebuje základy jen V4, a z nich jen Z1, protože `foundation.excavation` vznikne už tam.
 
 ### Z1 Pasy pod stěnami
 Kroky: **1a** data, příkaz, řez a 3D; **1b** půdorys základů; **1c** Editor typů a info box; **1d** výkaz a kontroly.

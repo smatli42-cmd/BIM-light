@@ -1,7 +1,7 @@
 # BIM-light – Terén: průzkum a návrh
 
-**Stav: návrh ke schválení (2026-12-23, doplněno týž den o zaměření v DXF a zemní práce).** Jen průzkum, specifikace a
-maketa, žádný kód programu. Maketa: [artifact](https://claude.ai/artifact/6emxR8UvnJGXARZ9ReMJbY), popis obrazovek
+**Stav: schváleno (uživatel 2026-12-23), hotové etapy v `STAV-teren.md`.** Průzkum, specifikace a maketa,
+doplněno týž den o zaměření v DXF a zemní práce. Maketa: [artifact](https://claude.ai/artifact/6emxR8UvnJGXARZ9ReMJbY), popis obrazovek
 `maketa-teren.md`. Zemní práce a výkres výkopů mají vlastní část: `navrh-teren-zemni-prace.md`.
 Navazuje na rozhodnutí v `rozhodnuti-prvky-stavby.md` kap. 12 (terén a zemní práce) a na základ 17 (poloha
 v S-JTSK, ±0,000 v Bpv). Stav kódu: `main` 8187b0bc8, formát dat 151.

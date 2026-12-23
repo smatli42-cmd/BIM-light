@@ -1,6 +1,6 @@
 # BIM-light – Zemní práce a výkres výkopů: průzkum a návrh
 
-**Stav: návrh ke schválení (2026-12-23).** Druhá část návrhu `navrh-teren.md`, bez kódu programu. Maketa:
+**Stav: schváleno (uživatel 2026-12-23).** Druhá část návrhu `navrh-teren.md`, bez kódu programu. Maketa:
 [artifact](https://claude.ai/artifact/6emxR8UvnJGXARZ9ReMJbY), obrazovky `VY1` až `VY4`, popis `maketa-teren.md`.
 Navazuje na `rozhodnuti-prvky-stavby.md` kap. 12.
 

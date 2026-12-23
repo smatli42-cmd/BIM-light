@@ -35,9 +35,14 @@ export function selectTerrain(s: Session) {
 
 export const clearTerrain = (s: Session) => void (terrainUi(s).selectedAt = null);
 
-/** Del s vybraným terénem: smaže pozemek jedním krokem Zpět. */
-export function deleteTerrain(s: Session): boolean {
-  if (!terrainSelected(s)) return false;
-  s.run('terrain.delete', {});
+/** Klávesy s vybraným terénem: Del smaže pozemek jedním krokem Zpět, Esc výběr zruší. */
+export function terrainKey(s: Session, key: string): boolean {
+  const remove = key === 'Delete' || key === 'Backspace';
+  if ((!remove && key !== 'Escape') || !terrainSelected(s)) return false;
+  if (remove) s.run('terrain.delete', {});
+  else {
+    clearTerrain(s);
+    s.changed();
+  }
   return true;
 }

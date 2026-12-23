@@ -5,6 +5,7 @@ import type { Session } from '../session/session.ts';
 import type { Box3D } from '@bim-light/core/solids-3d';
 import { active3d } from './state.ts';
 import { dropTarget } from './use-appearance-drop.tsx';
+import { terrainAt } from './terrain-3d.ts';
 import type { Viewer } from './viewer.ts';
 
 export interface TestHook3D {
@@ -49,6 +50,10 @@ export interface TestHook3D {
   highlighted(): number;
   /** Úchyt roviny řezu v px stránky, nebo null. */
   cutHandle(): { x: number; y: number } | null;
+  /** Terén ve scéně: nejnižší a nejvyšší bod (mm), počet čar a snímek na povrchu; null = žádný. */
+  terrain(): { bottom: number; top: number; lines: number; photo: boolean } | null;
+  /** Bod stránky (px), kde klik trefí terén, nebo null. */
+  terrainHit(): { x: number; y: number } | null;
 }
 
 declare global {
@@ -130,6 +135,19 @@ function cutHandle(s: Session, v: Viewer): { x: number; y: number } | null {
   return { x: p.x + r.left, y: p.y + r.top };
 }
 
+function terrainOf3D(v: Viewer) {
+  if (!v.terrain.shown) return null;
+  const { min, max } = v.terrain.bounds();
+  const { group, surfaces } = v.terrain;
+  const top = surfaces[0]?.material as MeshLambertMaterial;
+  return {
+    bottom: Math.round(min.z * 1000),
+    top: Math.round(max.z * 1000),
+    lines: group.children.length - surfaces.length,
+    photo: !!top.map,
+  };
+}
+
 export function installTestHook3D(s: Session, v: Viewer): () => void {
   window.__bim3d = {
     elements: () => v.elementIds,
@@ -171,6 +189,8 @@ export function installTestHook3D(s: Session, v: Viewer): () => void {
     paintColors: (id) => paintColors(v, id),
     highlighted: () => v.overlay.children.length / 2,
     cutHandle: () => cutHandle(s, v),
+    terrain: () => terrainOf3D(v),
+    terrainHit: () => middleHit(v, (x, y) => terrainAt(v, x, y) !== null && !v.pickAll(x, y).length),
   };
   return () => {
     delete window.__bim3d;

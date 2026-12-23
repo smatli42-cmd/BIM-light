@@ -1,6 +1,6 @@
 // Drobné prvky průvodce a info boxu terénu podle makety: poznámka s ikonou, zaškrtávač, hodnota, číslo s jednotkou.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 
@@ -60,8 +60,10 @@ export function readNumber(text: string): number | null {
 export function Meters(p: { value: number; testid: string; label: string; set: (m: number) => void }) {
   const [text, setText] = useState(cz(p.value, 3));
   useEffect(() => setText(cz(p.value, 3)), [p.value]);
+  const cancelled = useRef(false);
   const commit = () => {
-    const v = readNumber(text);
+    const v = cancelled.current ? null : readNumber(text);
+    cancelled.current = false;
     if (v === null || v === p.value) setText(cz(p.value, 3));
     else p.set(v);
   };
@@ -75,7 +77,14 @@ export function Meters(p: { value: number; testid: string; label: string; set: (
         value={text}
         onInput={(e) => setText(e.currentTarget.value)}
         onBlur={commit}
-        onKeyDown={(e) => e.key === 'Enter' && commit()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key !== 'Escape') return;
+          // Esc jen vrátí hodnotu; okno ani výběr nezavře.
+          e.stopPropagation();
+          cancelled.current = true;
+          e.currentTarget.blur();
+        }}
       />
       <u>m</u>
     </span>
