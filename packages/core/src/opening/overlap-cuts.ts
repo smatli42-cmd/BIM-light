@@ -5,6 +5,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import { frameLayers } from '../junction/frame.ts';
 import type { Model } from '../model/types.ts';
+import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import { isShaped, type FillCutter } from '../window/cut.ts';
 import type { FillCuts3d } from '../window/cut-3d.ts';
@@ -18,7 +19,7 @@ const OVER = 1;
 function setup(model: Model, o: Opening, wall: Wall) {
   const p = fillPlace(model, o);
   if (!p || isShaped(p)) return null;
-  const layers = frameLayers(model, wall);
+  const layers = frameLayers(model, wall, fracAt(wall, (p.s0 + p.s1) / 2));
   const a = p.vExt + p.inward * p.frameDepth;
   const b = p.vExt + p.inward * (p.frameDepth + p.type.frame.depth);
   const ext = exteriorOverlap(model, o, layers, [Math.min(a, b), Math.max(a, b)], p.width / 2);

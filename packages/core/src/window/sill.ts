@@ -99,7 +99,7 @@ function curved(p: FillPlace, d: Depths, x0: number, x1: number): [Vec2[], Vec2[
 /** Parapety okna (prázdné u dveří a okna bez parapetu). */
 export function sillOutlines(p: FillPlace): SillOutline[] {
   const t = p.type;
-  if (t.kind !== 'window' || p.opening.sill <= 0) return [];
+  if (t.kind !== 'window' || p.aboveFloor <= 0) return [];
   const d0 = p.frameDepth;
   const d1 = d0 + t.frame.depth;
   const sides: [SillSide, Depths, number][] = [];

@@ -216,7 +216,7 @@ export function writeWindows(c: IfcContext, m: Model, openings: WrittenOpenings)
       ];
       const entity =
         t.kind === 'door'
-          ? c.w.add('IfcDoor', [...head, en('DOOR'), en(doorOperation(t)), null])
+          ? c.w.add('IfcDoor', [...head, en('DOOR'), en(doorOperation(t, o.fill?.mirror)), null])
           : c.w.add('IfcWindow', [...head, en('WINDOW'), en(partitioning(t)), null]);
       relate(c, o, op.entity, entity, t, wallProperties(m, wall).isExternal);
       out.byId.set(id, entity);

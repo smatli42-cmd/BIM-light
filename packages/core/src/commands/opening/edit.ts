@@ -56,6 +56,7 @@ function resized(model: Model, o: Opening, p: OpeningUpdateParams): Opening {
     ((p.width !== undefined && p.width !== o.width) || (p.height !== undefined && p.height !== o.height))
   )
     fail('invalid', 'Rozměr okna / dveří určuje typ – změň typ (windowType.update) nebo dej jiný typ');
+  if (o.fill && p.kind === 'niche') fail('invalid', 'Okno ani dveře nejde změnit na niku');
   const width = p.width ?? o.width;
   const shift = p.anchor === 'start' ? 0 : p.anchor === 'end' ? o.width - width : (o.width - width) / 2;
   const { openingIds: _ids, anchor: _a, ...props } = p;

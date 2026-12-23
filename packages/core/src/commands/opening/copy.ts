@@ -4,6 +4,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { stationAt } from '../../opening/along.ts';
 import { hostAt } from '../../opening/host-at.ts';
+import { mirroredSides } from '../../opening/mirror.ts';
 import { rehostOpenings } from '../../opening/rehost.ts';
 import type { Opening } from '../../opening/types.ts';
 import { putOpeningCopies } from '../../window/tags.ts';
@@ -41,8 +42,14 @@ function mirrored(model: Model, o: Opening, a: Vec2, b: Vec2): Opening {
   const v = sub(c, a);
   const target = add(a, sub(mul(d, 2 * dot(v, d)), v));
   const hit = hostAt(model, o.storeyId, target, o.hostId);
+  const image = (q: Vec2) => sub(mul(d, 2 * dot(q, d)), q);
   if (!hit) return fail('invalid', 'Zrcadlený otvor musí ležet ve stěně');
-  return { ...o, hostId: hit.wall.id, storeyId: hit.wall.storeyId, offset: hit.s - o.width / 2 };
+  return {
+    ...mirroredSides(model, o, wallOf(model, o.hostId), image, hit.wall, hit.s),
+    hostId: hit.wall.id,
+    storeyId: hit.wall.storeyId,
+    offset: hit.s - o.width / 2,
+  };
 }
 
 export const openingMirror = defineCommand<{ openingIds: Id[]; a: Vec2; b: Vec2; copy?: boolean }>({

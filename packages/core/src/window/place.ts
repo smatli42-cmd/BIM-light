@@ -4,7 +4,7 @@
 import { add, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { arcStep, densifyRing, jambPoint } from '../opening/jamb-map.ts';
-import { openingLevels, openingSpan } from '../opening/geometry.ts';
+import { openingLevels, openingSpan, sillAboveStorey } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { getWall, wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
@@ -21,6 +21,8 @@ export interface FillPlace {
   readonly height: number;
   /** Spodní hrana otvoru nad ±0,000. */
   readonly bottom: number;
+  /** Výška spodní hrany nad úrovní podlaží (parapet, jak ho vidí uživatel). */
+  readonly aboveFloor: number;
   /** Tloušťka stěny (mm). */
   readonly thickness: number;
   /** Offset vnějšího líce a směr dovnitř (+1 / −1 v offsetech stěny). */
@@ -90,6 +92,7 @@ export function fillPlace(model: Model, o: Opening): FillPlace | null {
     width: o.width,
     height: o.height,
     bottom: openingLevels(model, o, wall).bottom,
+    aboveFloor: sillAboveStorey(model, o, wall),
     thickness,
     vExt,
     inward,

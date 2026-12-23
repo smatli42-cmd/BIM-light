@@ -1,6 +1,6 @@
 // Výčty IFC 4 pro okna a dveře (katalog okna-dveře 26): otevírání pole (IfcWindowPanelOperationEnum),
 // otevírání dveří (IfcDoorTypeOperationEnum) a členění okna (IfcWindowTypePartitioningEnum) z mřížky polí.
-import { panelsOf, type GridPanel, type WindowType } from '@bim-light/core';
+import { panelsOf, viewedType, type GridPanel, type WindowType } from '@bim-light/core';
 
 /** Otevírání pole → IfcWindowPanelOperationEnum. */
 export function panelOperation(p: GridPanel): string {
@@ -27,9 +27,9 @@ export function panelOperation(p: GridPanel): string {
   }
 }
 
-/** IfcDoorTypeOperationEnum podle dveřních polí. */
-export function doorOperation(t: WindowType): string {
-  const doors = panelsOf(t.grid).filter(
+/** IfcDoorTypeOperationEnum podle dveřních polí; `mirror` = zrcadlená instance (levé ↔ pravé). */
+export function doorOperation(t: WindowType, mirror = false): string {
+  const doors = panelsOf(viewedType(t, mirror).grid).filter(
     (p) => p.op === 'door' || p.op === 'door-slide' || p.op === 'lift-slide',
   );
   if (doors.length === 2 && doors.every((d) => d.op === 'door')) return 'DOUBLE_DOOR_SINGLE_SWING';

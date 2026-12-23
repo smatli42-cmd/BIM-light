@@ -8,6 +8,7 @@ import type { Gap } from '../junction/types.ts';
 import type { Model } from '../model/types.ts';
 import { jambHalfPlane } from '../opening/jamb-map.ts';
 import type { Opening } from '../opening/types.ts';
+import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import { fillPlanSlice } from './cut.ts';
 import { planRing, sOfX } from './place.ts';
@@ -46,7 +47,7 @@ export function shapedFillGaps(model: Model, wall: Wall, o: Opening, level: numb
   const x1 = Math.max(...xs);
   const jp = (s: number, dir: -1 | 1) => jambHalfPlane(wall.path, o, s, dir);
   const keep = [[jp(s0, -1)], [jp(s0, 1), jp(s1, 1)]];
-  return frameLayers(model, wall).map((l) => {
+  return frameLayers(model, wall, fracAt(wall, (p.s0 + p.s1) / 2)).map((l) => {
     const va = (l.lo - p.vExt) * p.inward;
     const vb = (l.hi - p.vExt) * p.inward;
     const band: Vec2[] = [

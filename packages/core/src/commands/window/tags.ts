@@ -3,6 +3,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putOpenings, putSlabOpenings } from '../../model/update.ts';
+import { stationAt } from '../../opening/along.ts';
 import type { Opening } from '../../opening/types.ts';
 import type { SlabOpening } from '../../slab-opening/types.ts';
 import { allTags, fillKind, formatTag, nextTag, roofTags } from '../../window/tags.ts';
@@ -73,8 +74,10 @@ function ordered(model: Model, ops: Tagged[], order: 'added' | 'position'): Tagg
       return { z, x: Math.min(...xs, Infinity), y: -Math.max(...ys, -Infinity) };
     }
     const w = 'hostId' in o ? model.elements[o.hostId] : undefined;
-    const a = w?.category === 'wall' ? w.path.start : { x: 0, y: 0 };
-    return { z, x: a.x + ('offset' in o ? o.offset : 0), y: -a.y };
+    if (w?.category !== 'wall' || !('offset' in o)) return { z, x: 0, y: 0 };
+    // Skutečný střed otvoru: stěna může být kreslená zprava doleva i svisle.
+    const c = stationAt(w.path, o.offset + o.width / 2).point;
+    return { z, x: Math.round(c.x), y: -Math.round(c.y) };
   };
   return [...ops].sort((a, b) => at(a).z - at(b).z || at(a).y - at(b).y || at(a).x - at(b).x);
 }

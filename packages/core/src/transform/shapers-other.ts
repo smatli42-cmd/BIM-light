@@ -2,12 +2,14 @@
 // a promítne na stěnu pod ním, jako posun), otvor v desce, elektro prvek (volný: bod a natočení; na stěně
 // po stěně), místnost, kóta (jde s kótovanými prvky; zrcadlení obrátí stranu délkové kóty), výšková kóta
 // v půdorysu a řez (zrcadlení obrátí směr pohledu). Prvek, jehož hostitel se zobrazuje, jde s hostitelem.
+import { coveringsForCopies } from '../covering/face-keys.ts';
 import { mapLeader } from '../room/leader.ts';
-import { dot, sub } from '../geometry/index.ts';
+import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putDimensions, putRooms, putSlabOpenings } from '../model/update.ts';
 import { stationAt } from '../opening/along.ts';
+import { mirroredSides } from '../opening/mirror.ts';
 import { rehostOpenings } from '../opening/rehost.ts';
 import { copiedSlabOpening } from '../slab-opening/copy.ts';
 import { putOpeningCopies } from '../window/tags.ts';
@@ -34,7 +36,12 @@ const freeOpenings = (m: Model, ids: readonly Id[], sel: SelectionIds) =>
 
 function shapedOpening(m: Model, o: Opening, t: Similarity): Opening {
   const c = stationAt(wallOf(m, o.hostId).path, o.offset + o.width / 2).point;
-  const moved = movedBy(m, o, sub(mapPt(t, c), c));
+  const next = movedBy(m, o, sub(mapPt(t, c), c));
+  const zero = mapPt(t, { x: 0, y: 0 });
+  const image = (v: Vec2) => sub(mapPt(t, v), zero);
+  const [from, to] = [wallOf(m, o.hostId), wallOf(m, next.hostId)];
+  const sided = t.mirrored ? mirroredSides(m, o, from, image, to, next.offset + next.width / 2) : o;
+  const moved = { ...next, side: sided.side, ...(sided.fill && { fill: sided.fill }) };
   return Math.abs(t.z) < 1e-9 ? moved : { ...moved, sill: moved.sill + t.z };
 }
 
@@ -145,7 +152,12 @@ export const roomShaper: Shaper = {
     ts.forEach((t, i) =>
       ids.forEach((id) => {
         const r = roomOf(model, id);
-        const c = { ...shapedRoom(r, t), id: ctx.newId(), number: nextRoomNumber(m, r.storeyId) };
+        const c = {
+          ...shapedRoom(r, t),
+          id: ctx.newId(),
+          number: nextRoomNumber(m, r.storeyId),
+          ...(r.coverings && { coverings: coveringsForCopies(r.coverings, maps[i] ?? new Map()) }),
+        };
         m = putRooms(m, [c]);
         maps[i]?.set(id, c.id);
         created.push(c.id);

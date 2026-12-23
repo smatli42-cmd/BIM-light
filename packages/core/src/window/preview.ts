@@ -35,6 +35,7 @@ export function previewPlace(type: WindowType, mirror = false, thickness = PREVI
     width: type.width,
     height: type.height,
     bottom: 0,
+    aboveFloor: type.sill,
     thickness,
     vExt: 0,
     inward: -1,

@@ -201,7 +201,9 @@ export function divideGrid(
   if ((u1 - u0) / cols < 10 || (v1 - v0) / rows < 10) return 'Pole by byla menší než 10 mm';
   const added: Divider[] = [];
   const add = (dir: 'v' | 'h', pos: number) => {
-    const line = lineOf({ dir, at: { from: dir === 'v' ? 'start' : 'floor', d: pos } }, ext);
+    // Poloha je v souřadnicích plochy, vazba se měří od jejího začátku (u) a od podlahy (v).
+    const d = pos - (dir === 'v' ? uStart(ext) : (ext.vo ?? 0));
+    const line = lineOf({ dir, at: { from: dir === 'v' ? 'start' : 'floor', d } }, ext);
     for (const iv of line ? crossings(l, set, line) : []) {
       const id = nextDividerId({ ...div, dividers: [...div.dividers, ...added] });
       added.push({ id, ...(t.run > 0 && { run: t.run }), dir, at: bindAt(dir, pos, ext), ends: iv.ends });

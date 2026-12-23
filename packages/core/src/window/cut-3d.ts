@@ -5,6 +5,7 @@
 // zůstávají na pásech (cut.ts). Počítá se z modelu (základ 4), aplikace jen vykreslí.
 import type { Vec2 } from '../geometry/index.ts';
 import { frameLayers } from '../junction/frame.ts';
+import { fracAt } from '../wall/taper.ts';
 import type { Model } from '../model/types.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
 import { arcStep } from '../opening/jamb-map.ts';
@@ -181,7 +182,7 @@ export function fillCuts3d(model: Model, o: Opening): FillCuts3d | null {
   const cutters = bandCutters(p, box, bandLevels(p, box, false));
   const upper = hull(pr.outline, 1);
   const lower = hull(pr.outline, -1);
-  const fillers = frameLayers(model, p.wall).flatMap((l) => {
+  const fillers = frameLayers(model, p.wall, fracAt(p.wall, (p.s0 + p.s1) / 2)).flatMap((l) => {
     const [va, vb] = [(l.lo - p.vExt) * p.inward, (l.hi - p.vExt) * p.inward].sort((a, b) => a - b) as [
       number,
       number,

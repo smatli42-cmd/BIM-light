@@ -62,7 +62,9 @@ export function nextTag(model: Model, kind: WindowKind): string {
  */
 export function putOpeningCopies(model: Model, copies: readonly Opening[]): Model {
   const fresh = new Set(copies.map((o) => o.id));
-  const used = new Set([...allTags(model)].flatMap(([id, tag]) => (fresh.has(id) ? [] : [tag])));
+  const used = new Set(
+    [...allTags(model), ...roofTags(model)].flatMap(([id, tag]) => (fresh.has(id) ? [] : [tag])),
+  );
   const next: Record<WindowKind, number> = { window: 1, door: 1 };
   const tagged = copies.map((o) => {
     const kind = fillKind(model, o);
