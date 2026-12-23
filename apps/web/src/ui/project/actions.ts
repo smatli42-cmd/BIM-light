@@ -53,8 +53,9 @@ export async function saveFile(s: Session, as = false) {
     if (!r.cancelled) s.toast(r.error, 'bad');
     return;
   }
-  if (s.model === model) markSaved(s, r.ref);
-  else st.ref = r.ref;
+  markSaved(s, r.ref, model);
+  // Co přibylo během zápisu (AI, otevřený dialog), se hned uloží do prohlížeče za ruční verzi (RD-3).
+  await flushAutosave(s, archive);
   const how = r.ref.writable ? 'Uloženo' : 'Staženo';
   s.toast(`${how}: ${r.ref.name} (verze ${r.label})`, 'ok');
   if (r.warning) s.toast(`Datovaná verze se do prohlížeče neuložila: ${r.warning}`, 'bad');

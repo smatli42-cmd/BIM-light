@@ -6,7 +6,7 @@ import {
   type ProjectArchive,
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
-import { flushAutosave, projectState, refreshShapes } from './project.ts';
+import { flushAutosave, isDirty, markSaved, projectState, refreshShapes } from './project.ts';
 import type { Session } from './session.ts';
 
 describe('revize kódu 04-2: průběžné ukládání', () => {
@@ -34,6 +34,70 @@ describe('revize kódu 04-2: průběžné ukládání', () => {
     fake.model = { ...first };
     await flushAutosave(s, archive);
     expect(saves).toBe(2);
+  });
+});
+
+describe('revize 2026-12-24 / RD-3, RD-4: změna během ukládání', () => {
+  /** Sezení nad editorem a úložiště, které zapisuje, až se mu řekne. */
+  function setup() {
+    const newId = sequentialIds();
+    const editor = new Editor(createEmptyProject(newId, 'Test'), { registry: createCoreRegistry(), newId });
+    const stored: { model: unknown; dirty: boolean }[] = [];
+    let wait: Promise<void> = Promise.resolve();
+    const archive = {
+      save: async (v: { model: unknown; dirty: boolean }) => {
+        await wait;
+        stored.push({ model: v.model, dirty: v.dirty });
+        return { ok: true, versionId: 'v' };
+      },
+    } as unknown as ProjectArchive;
+    const s = {
+      editor,
+      toast: () => undefined,
+      changed: () => undefined,
+      get model() {
+        return editor.model;
+      },
+    } as unknown as Session;
+    projectState(s);
+    const add = (name: string) =>
+      expect(editor.execute('storey.create', { name, elevation: 90000, height: 3000 }).ok).toBe(true);
+    const block = () => {
+      let go: () => void = () => undefined;
+      wait = new Promise((r) => (go = r));
+      return () => go();
+    };
+    return { s, editor, archive, stored, add, block };
+  }
+
+  it('RD-3: změna z doby, kdy se ukládal soubor, zůstane neuložená a uloží se do prohlížeče', async () => {
+    const { s, editor, archive, stored, add } = setup();
+    add('A');
+    const written = editor.model;
+    // Průběžné uložení novějšího modelu doběhne dřív než ruční verze staršího.
+    add('B');
+    await flushAutosave(s, archive);
+    markSaved(s, { name: 'dům.bim', writable: true }, written);
+    expect(projectState(s).fileName).toBe('dům.bim');
+    expect(isDirty(s)).toBe(true);
+    await flushAutosave(s, archive);
+    expect(stored.at(-1)).toEqual({ model: editor.model, dirty: true });
+    editor.undo();
+    expect(isDirty(s)).toBe(false);
+  });
+
+  it('RD-4: Zpět během průběžného ukládání – v prohlížeči nakonec leží platný stav', async () => {
+    const { s, editor, archive, stored, add, block } = setup();
+    const start = editor.model;
+    const go = block();
+    add('A');
+    const saving = flushAutosave(s, archive);
+    editor.undo();
+    go();
+    await saving;
+    await projectState(s).pending;
+    expect(editor.model).toBe(start);
+    expect(stored.at(-1)?.model).toBe(start);
   });
 });
 

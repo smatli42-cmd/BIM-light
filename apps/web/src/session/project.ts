@@ -35,6 +35,8 @@ export interface ProjectState {
   loadIssues?: readonly IntegrityIssue[] | undefined;
   timer?: ReturnType<typeof setTimeout> | undefined;
   pending?: Promise<void>;
+  /** Model naposledy zařazeného zápisu do prohlížeče. */
+  queued?: Model | undefined;
 }
 
 const states = new WeakMap<Session, ProjectState>();
@@ -88,6 +90,7 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
   const model = s.model;
   // Stav „neuloženo“ patří k tomuto modelu: zjistí se hned, ne až při zápisu (mezitím může začít lekce).
   const dirty = isDirty(s);
+  st.queued = model;
   const store = async () => {
     const r = await archive
       .save({ model, kind: 'auto', dirty, sample: st.sample, fileName: st.fileName })
@@ -96,6 +99,8 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
       st.autosaved = model;
       st.storedAt = new Date();
       st.failed = false;
+      // Zpět během zápisu: platí zase starší model, který byl jako uložený přeskočen (RD-4).
+      if (st.queued === model && !st.timer && worthStoring(s)) void flushAutosave(s, archive);
     } else if (!st.failed) {
       st.failed = true;
       s.toast(
@@ -122,6 +127,7 @@ export function watchAutosave(s: Session, archive: ProjectArchive, delay = AUTOS
   return s.editor.subscribe(() => {
     const st = projectState(s);
     clearTimeout(st.timer);
+    st.timer = undefined;
     if (!worthStoring(s)) return;
     st.timer = setTimeout(() => void flushAutosave(s, archive), delay);
   });
@@ -137,13 +143,16 @@ export function refreshShapes(s: Session) {
   s.changed();
 }
 
-/** Soubor byl uložen: hvězdička zmizí, verze v prohlížeči je ruční. */
-export function markSaved(s: Session, ref: FileRef) {
+/**
+ * Soubor byl uložen s modelem `model`: hvězdička zmizí, verze v prohlížeči je ruční. Změnil-li se model během
+ * zápisu, zůstává neuložený a volající ho uloží do prohlížeče znovu (`flushAutosave`, RD-3).
+ */
+export function markSaved(s: Session, ref: FileRef, model: Model = s.model) {
   const st = projectState(s);
   st.ref = ref;
   st.fileName = ref.name;
-  st.saved = s.model;
-  st.autosaved = s.model;
+  st.saved = model;
+  st.autosaved = model;
   st.storedAt = new Date();
   st.failed = false;
   s.changed();
