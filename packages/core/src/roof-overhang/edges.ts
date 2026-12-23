@@ -39,6 +39,11 @@ export function overhangEdges(geo: RoofGeometry, plane: number): { eave: number[
     return !!e && (before ? cross(e, own) : cross(own, e)) > 1e-9;
   };
   const side = [prev, next].filter((j, k) => j !== plane && !geo.edges[j]?.gable && convex(j, k === 0));
-  const gable = p.bounds.flatMap((b) => (b.kind === 'gable' ? [b.edge] : []));
+  // Mezištít stupňovitého domu patří jen vyššímu křídlu: rovina celá za jeho přímkou přes něj nepřesahuje.
+  const within = (j: number) => {
+    const g = geo.edges[j];
+    return !!g && p.polygon.some((q) => g.n.x * q.x + g.n.y * q.y > g.c + 1);
+  };
+  const gable = p.bounds.flatMap((b) => (b.kind === 'gable' && within(b.edge) ? [b.edge] : []));
   return { eave: [plane, ...side], gable: [...new Set(gable)].filter((g) => !side.includes(g)) };
 }

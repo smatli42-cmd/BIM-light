@@ -100,9 +100,9 @@ export function holeRafterPositions(pos: HoleSides['pos'], sides: HoleSides, w: 
   return [...keep, ...sides.pos].sort((a, b) => a.s - b.s);
 }
 
-/** Otvor, kterým krokev v poloze s prochází (mezi krajními krokvemi). */
-export const holeAt = (holes: readonly PlaneHole[], s: number, w: number): PlaneHole | undefined =>
-  holes.find((h) => s > h.s0 - w / 2 + 1 && s < h.s1 + w / 2 - 1);
+/** Otvory, kterými krokev v poloze s prochází (mezi krajními krokvemi), od okapu k hřebeni. */
+export const holesAt = (holes: readonly PlaneHole[], s: number, w: number): PlaneHole[] =>
+  holes.filter((h) => s > h.s0 - w / 2 + 1 && s < h.s1 + w / 2 - 1).sort((a, b) => a.t0 - b.t0);
 
 /** Šířka výměny v půdorysu (průřez krokve). */
 export const trimmerWidth = (ctx: FrameCtx): number => section(ctx, ctx.s.rafterTypeId).width;
@@ -146,7 +146,7 @@ export function splitByHoles(
   holes: readonly Vec2[][],
 ): MemberSpec[] {
   if (!ctx.s.trimmers || !holes.length) return [...plates];
-  return plates.flatMap((m) => {
+  const split = (m: MemberSpec): MemberSpec[] => {
     const d = { x: m.end.x - m.start.x, y: m.end.y - m.start.y };
     const len = Math.hypot(d.x, d.y);
     if (len < 1) return [m];
@@ -155,7 +155,9 @@ export function splitByHoles(
     const n = { x: -u.y, y: u.x };
     const cut = holes.find((h) => {
       const off = h.map((q) => dot(n, { x: q.x - mid.x, y: q.y - mid.y }));
-      return Math.min(...off) < 0 && Math.max(...off) > 0;
+      if (Math.min(...off) >= 0 || Math.max(...off) <= 0) return false;
+      const along = h.map((q) => dot(u, { x: q.x - m.start.x, y: q.y - m.start.y }));
+      return Math.min(len, Math.max(...along)) - Math.max(0, Math.min(...along)) > 1;
     });
     if (!cut) return [m];
     const ts = cut.map((q) => dot(u, { x: q.x - m.start.x, y: q.y - m.start.y }));
@@ -169,6 +171,8 @@ export function splitByHoles(
     const parts: MemberSpec[] = [];
     if (a > 150) parts.push({ ...m, key: `${m.key}.0`, end: p(a), endCut: { kind: 'vertical' } });
     if (len - b > 150) parts.push({ ...m, key: `${m.key}.1`, start: p(b), startCut: { kind: 'vertical' } });
-    return parts;
-  });
+    // Zbylý kus může přetnout další otvor (dva vikýře na jedné fasádě).
+    return parts.flatMap(split);
+  };
+  return plates.flatMap(split);
 }

@@ -9,7 +9,7 @@ import type { RoofLine } from '../roof/lines.ts';
 import { planeZ, type RoofBound, type RoofPlane } from '../roof/planes.ts';
 import { MIN_MEMBER } from './types.ts';
 import {
-  holeAt,
+  holesAt,
   holeRafterPositions,
   holeSides,
   planeHoles,
@@ -137,11 +137,17 @@ export interface CommonRafter {
 }
 
 /** Kusy krokve: celá, nebo přerušená otvorem (dolní kus k dolní výměně, horní od horní výměny). */
-function pieces(lo: End, hi: End, hole: PlaneHole | undefined, w: number): [End, End, string][] {
-  if (!hole) return [[lo, hi, '']];
+function pieces(lo: End, hi: End, holes: readonly PlaneHole[], w: number): [End, End, string][] {
+  if (!holes.length) return [[lo, hi, '']];
   const out: [End, End, string][] = [];
-  if (hole.t0 - w > lo.t) out.push([lo, { t: hole.t0 - w, cut: { kind: 'to', key: `${hole.key}t0` } }, '.d']);
-  if (hole.t1 + w < hi.t) out.push([{ t: hole.t1 + w, cut: { kind: 'to', key: `${hole.key}t1` } }, hi, '.h']);
+  let from = lo;
+  holes.forEach((h, i) => {
+    // Kus pod prvním otvorem .d, nad posledním .h, mezi dvěma otvory .m1, .m2…
+    if (h.t0 - w > from.t)
+      out.push([from, { t: h.t0 - w, cut: { kind: 'to', key: `${h.key}t0` } }, i ? `.m${i}` : '.d']);
+    from = { t: h.t1 + w, cut: { kind: 'to', key: `${h.key}t1` } };
+  });
+  if (from.t < hi.t) out.push([from, hi, '.h']);
   return out;
 }
 
@@ -181,8 +187,8 @@ export function rafterMembers(ctx: FrameCtx): { members: MemberSpec[]; common: C
       clipLine(p, e, x).forEach(([c0, c1], j) => {
         const lo = endOf(ctx, p.edge, e, x, c0, c1.t);
         const hi = endOf(ctx, p.edge, e, x, c1, c0.t);
-        const hole = holeAt(holes, x, w);
-        for (const [a, b, part] of pieces(lo, hi, hole, w)) {
+        const crossed = holesAt(holes, x, w);
+        for (const [a, b, part] of pieces(lo, hi, crossed, w)) {
           if (b.t - a.t < MIN_MEMBER) continue;
           const key = `r${p.edge}:${id}${j ? `.${j}` : ''}${part}`;
           members.push({
@@ -198,7 +204,7 @@ export function rafterMembers(ctx: FrameCtx): { members: MemberSpec[]; common: C
             // Krajní krokve u otvoru jsou nové i ve stávajícím krovu.
             ...(holes.some((h) => id.startsWith(h.key)) && { status: 'new' as const }),
           });
-          if (!hole && c0.bound.kind === 'eave' && hi.line?.kind === 'ridge')
+          if (!crossed.length && c0.bound.kind === 'eave' && hi.line?.kind === 'ridge')
             common.push({ key, plane: p, edge: e, s: x, t0: lo.t, t1: hi.t, ridge: hi.line });
         }
       }),
