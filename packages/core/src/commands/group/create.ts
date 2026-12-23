@@ -9,6 +9,7 @@ import { ownedByStairs } from '../../group/stairs.ts';
 import { withWorktops } from '../../group/worktops.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
 import { wholeKind } from '../../furniture-assembly/whole-kind.ts';
+import { itemOf } from '../../rules/items.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { assertFreeName, cleanName, defaultGroupName, groupRec, IDS, putGroups } from './shared.ts';
@@ -31,7 +32,10 @@ function normalize(m: Model, input: readonly Id[]): Id[] {
   const out: Id[] = [];
   for (const id of ids) {
     if (m.railings[id]) fail('invalid', 'Zábradlí jde do skupiny jen se schodištěm, na kterém je');
-    if (!isMemberId(m, id)) fail('not-found', `Prvek ${id} neexistuje`);
+    if (!isMemberId(m, id)) {
+      if (itemOf(m, id)) fail('invalid', `Prvek ${id} do skupiny nejde – tento druh nemůže být jejím členem`);
+      fail('not-found', `Prvek ${id} neexistuje`);
+    }
     const pick = pickOf(m, id);
     if (!out.includes(pick)) out.push(pick);
   }

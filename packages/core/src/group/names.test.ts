@@ -19,4 +19,18 @@ describe('skupiny-rozbor chyba 6: jedinečný název typu skupiny', () => {
     const w = f.line({ x: 0, y: 5000 }, { x: 3000, y: 5000 });
     expect(f.editor.execute('group.create', { memberIds: [w], name: 'A' }).ok).toBe(false);
   });
+
+  it('fronta 08-6: 2D kresba do skupiny nejde a hláška to řekne (ne „neexistuje“)', () => {
+    const f = fixture();
+    const w = f.line({ x: 0, y: 0 }, { x: 3000, y: 0 });
+    const shape = { kind: 'line', a: { x: 0, y: 0 }, b: { x: 1000, y: 0 } };
+    const [d] = f.run('draft.create', { storeyId: f.storeyId, shape });
+    const tryGroup = (id: unknown) => {
+      const r = f.editor.execute('group.create', { memberIds: [w, id] });
+      return r.ok ? null : r.error;
+    };
+    expect(tryGroup(d)).toMatchObject({ code: 'invalid' });
+    expect(tryGroup(d)?.message).toContain('do skupiny nejde');
+    expect(tryGroup('neni')).toMatchObject({ code: 'not-found' });
+  });
 });
