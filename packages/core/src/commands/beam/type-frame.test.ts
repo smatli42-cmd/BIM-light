@@ -75,4 +75,14 @@ describe('typ trámu v krovu', () => {
     f.run('roofFrame.create', { roofId, preset: 'standing2' });
     expect(checkIntegrity(f.ed.model)).toEqual([]);
   });
+
+  it('fronta 22-2: typ, který drží jen vypnutá část krovu, smazat ani vyčistit nejde', () => {
+    const f = framed();
+    const only = 'beam-type-180x240';
+    f.run('roofFrame.update', { roofId: f.frame().roofId, ridgePurlin: false, purlinTypeId: only });
+    expect(allBeams(f.ed.model).some((b) => b.typeId === only)).toBe(false);
+    expect(f.ed.execute('beamType.delete', { typeId: only }).ok).toBe(false);
+    f.run('beamType.purgeUnused', {});
+    expect(f.ed.model.beamTypes[only]).toBeDefined();
+  });
 });
