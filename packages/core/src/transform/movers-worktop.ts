@@ -7,34 +7,33 @@ import { nextWorktopMark } from '../commands/worktop/shared.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { worktopGeometry } from '../worktop/geometry.ts';
-import type { Worktop, WorktopJunction } from '../worktop/types.ts';
+import { mirroredWorktop, withMappedCutouts } from '../worktop/transform.ts';
+import type { Worktop } from '../worktop/types.ts';
 import { cabinetMover } from './movers-cabinet.ts';
 import type { Shaper, Similarity } from './similar.ts';
-import type { CopyMaps, Mover } from './types.ts';
+import type { CopyMaps, Mover, SelectionIds } from './types.ts';
 
 const worktopOf = (m: Model, id: Id): Worktop =>
   m.worktops?.[id] ?? fail('not-found', `Pracovní deska ${id} neexistuje`);
 
-/** Spoj kopie: na kopii své skříňky; zrcadlení prohodí levý a pravý konec řady. Spoj cizí skříňky odpadne. */
-function copiedJunctions(w: Worktop, map: Map<Id, Id> | undefined, mirrored: boolean) {
+/** Spoj kopie na kopii své skříňky; spoj cizí skříňky odpadne. */
+function copiedJunctions(w: Worktop, map: Map<Id, Id> | undefined) {
   return (w.junctions ?? []).flatMap((j) => {
     const cabinetId = w.cabinetIds.includes(j.cabinetId) ? map?.get(j.cabinetId) : undefined;
-    if (!cabinetId) return [];
-    const end: WorktopJunction['end'] = mirrored ? (j.end === 'start' ? 'end' : 'start') : j.end;
-    return [{ ...j, cabinetId, end }];
+    return cabinetId ? [{ ...j, cabinetId }] : [];
   });
 }
 
-/** Kopie desek pro každou kopii skříněk (`mirrored[i]` = i-tá kopie je zrcadlená). */
+/** Kopie desek pro každou kopii skříněk (`ts[i]` = shodnost i-té kopie). */
 function copies(
   model: Model,
   ids: readonly Id[],
-  mirrored: readonly boolean[],
+  ts: readonly Similarity[],
   newId: () => Id,
   maps: CopyMaps,
 ) {
   const out: Worktop[] = [];
-  mirrored.forEach((mir, i) => {
+  ts.forEach((t, i) => {
     const map = maps[i];
     for (const id of ids) {
       const w = worktopOf(model, id);
@@ -44,14 +43,15 @@ function copies(
       const taken = { ...model.worktops, ...Object.fromEntries(out.map((o) => [o.id, o])) };
       const mark = nextWorktopMark({ ...model, worktops: taken });
       const { junctions: _old, ...plain } = w;
-      const junctions = copiedJunctions(w, map, mir);
-      const copy = {
+      const junctions = copiedJunctions(w, map);
+      const same: Worktop = {
         ...plain,
         id: newId(),
         mark,
         cabinetIds: cabinetIds as Id[],
         ...(junctions.length && { junctions }),
       };
+      const copy = t.mirrored ? mirroredWorktop(model, same, t) : withMappedCutouts(same, t);
       map?.set(id, copy.id);
       out.push(copy);
     }
@@ -60,32 +60,25 @@ function copies(
   return { model: { ...model, worktops }, created: out.map((w) => w.id) };
 }
 
-/** Na místě: obrys jde se skříňkami sám; zrcadlení prohodí konce řad ve spojích. */
-function shapedInPlace(model: Model, ids: readonly Id[], t: Similarity): Model {
+/**
+ * Na místě: obrys jde se skříňkami a ruční výřezy s ním (worktop/follow.ts); zrcadlení prohodí strany desky,
+ * když se zrcadlí všechny její skříňky.
+ */
+function shapedInPlace(model: Model, ids: readonly Id[], t: Similarity, sel: SelectionIds): Model {
   if (!t.mirrored) return model;
-  const list = ids.map((id) => {
-    const w = worktopOf(model, id);
-    const junctions = w.junctions?.map((j) => ({
-      ...j,
-      end: j.end === 'start' ? ('end' as const) : ('start' as const),
-    }));
-    return junctions ? { ...w, junctions } : w;
-  });
+  const own = new Set(sel.cabinetIds ?? []);
+  const list = ids
+    .map((id) => worktopOf(model, id))
+    .filter((w) => w.cabinetIds.every((id) => own.has(id)))
+    .map((w) => mirroredWorktop(model, w, t));
   return { ...model, worktops: { ...model.worktops, ...Object.fromEntries(list.map((w) => [w.id, w])) } };
 }
 
 /** Deska v otočení a zrcadlení výběru (registr tvarovačů za skříněmi – mapy kopií skříněk jsou hotové). */
 export const worktopShaper: Shaper = {
   key: 'worktopIds',
-  transform: (model, ids, t) => shapedInPlace(model, ids, t),
-  copy: (model, ids, ts, ctx, maps) =>
-    copies(
-      model,
-      ids,
-      ts.map((t) => !!t.mirrored),
-      ctx.newId,
-      maps,
-    ),
+  transform: (model, ids, t, _ctx, sel) => shapedInPlace(model, ids, t, sel),
+  copy: (model, ids, ts, ctx, maps) => copies(model, ids, ts, ctx.newId, maps),
 };
 
 export const worktopMover: Mover = {
@@ -102,7 +95,7 @@ export const worktopMover: Mover = {
     copies(
       model,
       ids,
-      vs.map(() => false),
+      vs.map((v) => ({ ...v, rotationDeg: 0, mirrored: false })),
       ctx.newId,
       maps,
     ),

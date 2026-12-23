@@ -129,6 +129,16 @@ function split(rs: readonly Run[], outline: readonly PlanePolygon[], axis: Cabin
   };
 }
 
+/** Délka po ose, od jejíhož levého konce se měří spoje po ose (celá deska, u spoje v rohu její první díl). */
+export function worktopJointSpan(m: Model, w: Worktop): number {
+  const g = compute(m, w);
+  if (!g) return 0;
+  const parts = junctionRegions(runs(m, worktopCabinets(m, w)), w);
+  const own = parts?.regions.find((r) => parallel(r.frame, g.axis));
+  const { lo, hi } = cutsOf(own ? intersectPolys(g.outline, own.area) : g.outline, g.axis, []);
+  return hi - lo;
+}
+
 const cache = new WeakMap<Model, Map<string, WorktopGeometry | null>>();
 
 /** Geometrie desky (jednou na verzi modelu); null = deska bez skříněk. */

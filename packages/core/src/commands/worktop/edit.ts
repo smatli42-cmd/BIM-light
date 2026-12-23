@@ -2,6 +2,7 @@
 // úprava (skříňky, přesahy, spoje, tloušťka, materiál) a smazání. Obrys a výška se počítají ze skříněk.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { withCabinets } from '../../worktop/transform.ts';
 import {
   DEFAULT_OVERHANG,
   DEFAULT_WORKTOP_THICKNESS,
@@ -90,9 +91,9 @@ export const worktopUpdate = defineCommand<Fields & { worktopId: Id; cabinetIds?
   run(model, p) {
     const w = worktopOf(model, p.worktopId);
     checkMaterial(model, p.materialId);
+    const ids = p.cabinetIds && checkedCabinets(model, p.cabinetIds, w.id).ids;
     const next: Worktop = {
-      ...w,
-      ...(p.cabinetIds && { cabinetIds: checkedCabinets(model, p.cabinetIds, w.id).ids }),
+      ...(ids ? withCabinets(model, w, ids) : w),
       ...(p.thickness !== undefined && { thickness: checkedThickness(p.thickness) }),
       ...(p.overhang && { overhang: overhangOf(w.overhang, p.overhang) }),
       ...(p.joints && { joints: checkedJoints(p.joints) }),
