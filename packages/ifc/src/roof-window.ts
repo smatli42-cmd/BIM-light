@@ -12,18 +12,14 @@ import {
   type SlabOpening,
   type WindowType,
 } from '@bim-light/core';
+import { faceSet, meshFaceSet } from './brep.ts';
 import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
-import { bool, en, int, str, type Raw } from './step.ts';
+import { en, str, type Raw } from './step.ts';
 import { relate, writeType, type WindowGroups } from './window.ts';
 import { partitioning } from './window-enums.ts';
 
 type Pt = [number, number, number];
-
-function faceSet(c: IfcContext, pts: Pt[], tris: number[][]): Raw {
-  const list = c.w.add('IfcCartesianPointList3D', [pts]);
-  return c.w.add('IfcTriangulatedFaceSet', [list, null, bool(true), tris.map((t) => t.map(int)), null]);
-}
 
 const shape = (c: IfcContext, items: Raw[]): Raw =>
   c.w.add('IfcProductDefinitionShape', [
@@ -55,16 +51,7 @@ function openingBody(c: IfcContext, m: Model, o: SlabOpening, z0: number): Raw |
 }
 
 function windowBody(c: IfcContext, m: Model, o: SlabOpening, z0: number): Raw | null {
-  const items = roofWindowSolids(m, o).map((part) => {
-    const pts: Pt[] = [];
-    for (let i = 0; i + 2 < part.mesh.length; i += 3)
-      pts.push([part.mesh[i] as number, part.mesh[i + 1] as number, (part.mesh[i + 2] as number) - z0]);
-    return faceSet(
-      c,
-      pts,
-      Array.from({ length: pts.length / 3 }, (_, k) => [3 * k + 1, 3 * k + 2, 3 * k + 3]),
-    );
-  });
+  const items = roofWindowSolids(m, o).map((part) => meshFaceSet(c, part.mesh, z0));
   return items.length ? shape(c, items) : null;
 }
 

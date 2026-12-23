@@ -3,6 +3,7 @@
 // IfcMaterialLayerSet (vrstvy od spodu), instance IfcMaterialLayerSetUsage ve směru AXIS3 (nahoru).
 import {
   slabLevels,
+  slopedSlabMeshes,
   type Id,
   type Model,
   type Slab,
@@ -15,10 +16,11 @@ import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { LAYER_CATEGORY, material } from './materials.ts';
 import { bool, en, str, typed, type Raw } from './step.ts';
 import { joinedSlabBody } from './slab-roof.ts';
+import { meshFaceSet } from './brep.ts';
 
 const STATUS: Record<Status, string> = { existing: 'EXISTING', demolished: 'DEMOLISH', new: 'NEW' };
 
-/** Zapsaná deska: entita, její umístění (spodní líc) a tloušťka – pro otvory v desce (D3). */
+/** Zapsaná deska: entita, její umístění (spodní líc) a největší tloušťka – pro otvory v desce (D3). */
 export interface SlabEntity {
   readonly entity: Raw;
   readonly placement: Raw;
@@ -134,6 +136,18 @@ function body(c: IfcContext, s: Slab, thickness: number): Raw {
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
+/** Plochá střecha se spádem: vrstvy se skloněným lícem (stejná tělesa jako 3D); null = deska spád nemá. */
+function slopedBody(c: IfcContext, m: Model, s: Slab, z0: number): { shape: Raw; height: number } | null {
+  const layers = slopedSlabMeshes(m, s);
+  if (!layers?.length) return null;
+  // Vyrovnávací vrstva se u hřbetu ztratí až na nulu – prázdná tělesa se nezapisují.
+  const items = layers.filter((l) => l.mesh.length).map((l) => meshFaceSet(c, l.mesh, z0));
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Tessellation'), items]);
+  const height =
+    layers.reduce((h, l) => l.mesh.reduce((a, v, i) => (i % 3 === 2 ? Math.max(a, v) : a), h), z0) - z0;
+  return { shape: c.w.add('IfcProductDefinitionShape', [null, null, [rep]]), height };
+}
+
 function writeSlab(
   c: IfcContext,
   m: Model,
@@ -144,6 +158,7 @@ function writeSlab(
   const lv = slabLevels(m, s);
   const name = m.slabTypes[s.typeId]?.name ?? 'Deska';
   const place = placement(c, storey.placement, { x: 0, y: 0, z: lv.bottom - storey.elevation });
+  const sloped = slopedBody(c, m, s, lv.bottom);
   const entity = c.w.add(isFloor(s) ? 'IfcCovering' : 'IfcSlab', [
     str(modelGlobalId(s.id)),
     null,
@@ -151,14 +166,15 @@ function writeSlab(
     null,
     str(name),
     place,
-    joinedSlabBody(c, m, s, lv.bottom) ?? body(c, s, lv.thickness),
+    joinedSlabBody(c, m, s, lv.bottom) ?? sloped?.shape ?? body(c, s, lv.thickness),
     null,
     en(isFloor(s) ? 'FLOORING' : s.slabFunction === 'roof' ? 'ROOF' : 'FLOOR'),
   ]);
   const usage = c.w.add('IfcMaterialLayerSetUsage', [t.layerSet, en('AXIS3'), en('POSITIVE'), 0, null]);
   relMaterial(c, s.id, [entity], usage);
   writePset(c, m, s, entity, name);
-  return { entity, placement: place, thickness: lv.thickness };
+  // Otvor musí projít i nejvyšším místem spádu.
+  return { entity, placement: place, thickness: Math.max(lv.thickness, sloped?.height ?? 0) };
 }
 
 /** Zapíše desky; vrací entity po podlažích a po typech (pro vztahy). */

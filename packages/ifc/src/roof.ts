@@ -5,12 +5,11 @@
 import {
   roofLayerOffsets,
   roofLayers,
-  roofGeometry,
-  roofSolids,
-  trimOverhang,
+  roofSolidsCut,
   type Id,
   type Model,
   type Roof,
+  type RoofSolid,
   type RoofType,
   type Status,
 } from '@bim-light/core';
@@ -105,31 +104,31 @@ function planeShape(c: IfcContext, bottom: BrepPoint[], top: BrepPoint[]): Raw {
 
 /** Roviny střechy jako IfcSlab ROOF (tělo od spodního po horní líc skladby). */
 function writePlanes(c: IfcContext, m: Model, r: Roof, place: Raw, dz: number, t: RoofTypeRefs): Raw[] {
-  // Přesah jen z části skladby (roof-overhang/): vrstvy „končí u stěny“ oříznuté v líci zdi.
-  const solids = trimOverhang(m, r, roofGeometry(m, r), roofSolids(m, r));
-  const last = Math.max(0, ...solids.map((s) => s.layer));
+  // Stejná tělesa jako 3D a řez: bez otvorů (vikýř, komín, střešní okno), po napojení střech a s přesahem jen
+  // z části skladby (roof-overhang/).
+  const solids = roofSolidsCut(m, r);
+  const planes = [...new Set(solids.map((s) => s.plane))];
   const offset = roofLayerOffsets(roofLayers(m, r))[0] ?? 0;
   const name = m.roofTypes[r.typeId]?.name ?? 'Střecha';
-  const slabs = solids
-    .filter((s) => s.layer === 0)
-    .map((s) => {
-      const top = solids.find((q) => q.plane === s.plane && q.layer === last)?.top ?? s.top;
-      const local = (p: { x: number; y: number; z: number }) => ({ x: p.x, y: p.y, z: p.z - dz });
-      // Rovina zúžená napojeným stropem (slab-roof.ts): tělesa po vrstvách.
-      const shape =
-        clippedPlaneBody(c, m, r, s.plane, solids, dz) ?? planeShape(c, s.bottom.map(local), top.map(local));
-      return c.w.add('IfcSlab', [
-        str(derivedGlobalId(`${r.id}/plane/${s.plane}`)),
-        null,
-        str(`${name} – rovina ${s.plane + 1}`),
-        null,
-        str(name),
-        placement(c, place, { x: 0, y: 0, z: 0 }),
-        shape,
-        null,
-        en('ROOF'),
-      ]);
-    });
+  const slabs = planes.map((plane) => {
+    const own = solids.filter((s) => s.plane === plane);
+    const local = (p: { x: number; y: number; z: number }) => ({ x: p.x, y: p.y, z: p.z - dz });
+    // Rovina zúžená nebo rozříznutá (slab-roof.ts): tělesa po vrstvách.
+    const shape =
+      clippedPlaneBody(c, m, r, plane, solids, dz) ??
+      planeShape(c, (own[0] as RoofSolid).bottom.map(local), (own.at(-1) as RoofSolid).top.map(local));
+    return c.w.add('IfcSlab', [
+      str(derivedGlobalId(`${r.id}/plane/${plane}`)),
+      null,
+      str(`${name} – rovina ${plane + 1}`),
+      null,
+      str(name),
+      placement(c, place, { x: 0, y: 0, z: 0 }),
+      shape,
+      null,
+      en('ROOF'),
+    ]);
+  });
   if (slabs.length) {
     const usage = c.w.add('IfcMaterialLayerSetUsage', [
       t.layerSet,

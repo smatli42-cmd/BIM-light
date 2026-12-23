@@ -35,7 +35,22 @@ export function joinedSlabBody(c: IfcContext, m: Model, s: Slab, z0: number): Ra
   );
 }
 
-/** Rovina střechy zúžená stropem nebo přesahem: tělesa po vrstvách; null = rovina má celou skladbu (jeden hranol). */
+const same = (a: readonly BrepPoint[], b: readonly BrepPoint[]) =>
+  a.length === b.length &&
+  a.every((p, i) => {
+    const q = b[i] as BrepPoint;
+    return Math.abs(p.x - q.x) + Math.abs(p.y - q.y) + Math.abs(p.z - q.z) < 1e-3;
+  });
+
+/** Leží vrstvy roviny přesně na sobě (žádný otvor ani napojení ji nerozřízly)? Pak je rovina jeden hranol. */
+const stacked = (own: readonly RoofSolid[], layers: number) =>
+  own.length === layers &&
+  own.every((s, i) => s.layer === i && (i === 0 || same((own[i - 1] as RoofSolid).top, s.bottom)));
+
+/**
+ * Rovina střechy zúžená stropem nebo přesahem, nebo rozříznutá otvorem (vikýř, komín, střešní okno) či
+ * napojenou střechou: tělesa po vrstvách; null = rovina má celou skladbu (jeden hranol).
+ */
 export function clippedPlaneBody(
   c: IfcContext,
   m: Model,
@@ -44,10 +59,12 @@ export function clippedPlaneBody(
   solids: readonly RoofSolid[],
   dz: number,
 ): Raw | null {
-  const trimmed = overhangClips(m, r, roofGeometry(m, r), roofLayers(m, r)).some((x) => x.plane === plane);
-  if (!trimmed && !roofClips(m, r.id).some((x) => x.plane === plane)) return null;
-  const f = shift(dz);
   const own = solids.filter((s) => s.plane === plane);
+  const layers = roofLayers(m, r);
+  const trimmed = overhangClips(m, r, roofGeometry(m, r), layers).some((x) => x.plane === plane);
+  if (!trimmed && stacked(own, layers.length) && !roofClips(m, r.id).some((x) => x.plane === plane))
+    return null;
+  const f = shift(dz);
   return shape(
     c,
     own.map((x) => facetedBrep(c, { bottom: x.bottom.map(f), top: x.top.map(f) })),
