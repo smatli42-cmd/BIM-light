@@ -161,6 +161,8 @@ export interface StairType {
    * odvozují (parts/sync.ts); chybí / null = dosavadní konstrukce `structure`.
    */
   readonly assembly?: StairAssembly | null;
+  /** Popis do výpisu; chybí = název typu. */
+  readonly description?: string;
   readonly source?: { readonly libraryId: string; readonly itemId: string; readonly version: number };
 }
 

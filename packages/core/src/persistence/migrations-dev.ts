@@ -134,4 +134,6 @@ export const DEV_STEPS: Migrations = {
   // 152 → 153 (bez převodu): terén T1a – nepovinná část `site` (pozemek, terén ze sítí výšek, parcely, letecký
   // snímek) a nepovinné `terrain` u 3D pohledu. Chybí = projekt bez terénu, nic se nemění.
   152: (data) => data,
+  // 153 → 154 (bez převodu): typ schodiště a typ vikýře mají volitelný popis do výpisu `description`; chybí = název.
+  153: (data) => data,
 };
