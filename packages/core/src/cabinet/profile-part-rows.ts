@@ -2,6 +2,7 @@
 // rozvinutá délka na dlouhé straně pokosu (po oblouku a křivce + „tvar dle výkresu“), šířka × tloušťka = obalový rozměr profilu, poznámka profil a pokosy.
 import type { Model } from '../model/types.ts';
 import { profileSize } from '../profile/profile.ts';
+import { boardDecor } from './palette.ts';
 import type { PartRow } from './parts.ts';
 import { profilePartSolidId } from './profile-part.ts';
 import { partSegments } from './profile-part-solids.ts';
@@ -45,7 +46,7 @@ function partRows(model: Model, c: Cabinet): { row: PartRow; same: boolean }[] {
         role: part.role,
         materialId,
         material: (materialId && model.materials[materialId]?.name) || '',
-        decor: spec?.decor ?? '',
+        decor: boardDecor(model, c, part),
         edge: '',
         length: s.length,
         width: size.height,

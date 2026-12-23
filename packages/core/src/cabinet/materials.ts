@@ -21,6 +21,7 @@ export const cabinetMaterialIds = (c: Cabinet, model?: Model): Id[] => [
     [
       ...c.boards.map((b) => boardMaterialId(c, b)),
       ...frontStyleMaterialIds(model, c),
+      ...(c.profileParts ?? []).map((p) => p.materialId ?? c.roles[p.role]?.materialId),
       ...(c.bentBoards ?? []).flatMap((b) => [b.materialId, b.bend.materialId]),
       ...(c.slatClads ?? []).flatMap((s) => [s.materialId, s.backing?.materialId]),
       ...partTypeIds(c).flatMap((id) => Object.values(model?.itemTypes[id]?.materials ?? {})),

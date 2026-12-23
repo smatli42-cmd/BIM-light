@@ -66,8 +66,10 @@ function backingOf(m: Model, old: SlatClad['backing'], p: SlatsIn['backing'], ct
     checkMaterial(m, p.materialId);
     return { model: m, backing: { kind, thickness, ...(p.materialId && { materialId: p.materialId }) } };
   }
-  if (kind !== 'felt')
-    return { model: m, backing: { kind, thickness, ...(old?.materialId && { materialId: old.materialId }) } };
+  // Materiál platí pro svůj druh podkladu: přežije změnu tloušťky, ne přepnutí filc × deska.
+  const kept = old?.kind === kind ? old.materialId : undefined;
+  if (kind !== 'felt' || kept)
+    return { model: m, backing: { kind, thickness, ...(kept && { materialId: kept }) } };
   const got = ensureMaterial(m, 'felt-black', ctx.newId);
   return { model: got.model, backing: { kind, thickness, ...(got.id && { materialId: got.id }) } };
 }

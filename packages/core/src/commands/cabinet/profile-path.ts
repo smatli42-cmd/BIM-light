@@ -93,6 +93,17 @@ export function pathOf(m: Model, c: Cabinet, p: PathIn, old?: CabinetProfilePart
       ...(p.closed && { closed: true }),
       ...(plane !== 'plan' && { plane }),
     };
+  // Jen oblouky nebo uzavření bez dráhy: platí pro dosavadní body.
+  const bare = !p.blockId && !p.sides && (p.arcs || p.closed !== undefined);
+  if (old && bare && plane === (old.plane ?? 'plan')) {
+    const { arcs = old.arcs, closed = old.closed } = p;
+    return pathOf(
+      m,
+      c,
+      { path: [...old.path], ...(arcs && { arcs: [...arcs] }), ...(closed && { closed }) },
+      old,
+    );
+  }
   if (p.blockId) {
     blockOf2D(m, p.blockId);
     const r = pathFromDrafts(paperDrafts(m, 'block', p.blockId));

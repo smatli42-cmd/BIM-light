@@ -70,6 +70,9 @@ function railsFrom(model: Model, c: Cabinet, path: GridPath, list: readonly Rail
     const fixed = out.filter((x) => x.kind === 'fixed').map((x) => x.z ?? r.z1 - BELOW_TOP);
     const below = fixed.length ? Math.max(r.z0 + RAIL_H, Math.min(...fixed) - 900) : undefined;
     const auto = t.kind === 'fixed' ? (was ?? below) : undefined;
+    if (auto !== undefined && was === undefined && (t.z ?? t.floor) === undefined)
+      if (auto > Math.min(...fixed) - RAIL_H)
+        fail('invalid', 'Další tyč se do přihrádky pod dosavadní nevejde – zadej její výšku nebo ji vynech');
     const z = t.floor !== undefined ? t.floor - c.elevation : (t.z ?? auto);
     if (t.kind === 'fixed' && z !== undefined && (z < r.z0 + RAIL_H / 2 || z > r.z1 - RAIL_H / 2))
       fail(

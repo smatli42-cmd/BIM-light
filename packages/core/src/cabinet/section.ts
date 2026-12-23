@@ -31,7 +31,7 @@ import { upholsteryIds } from './upholstery-section.ts';
 import { cabinetLegs } from './leg-clear.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
-import { frontStyleOf } from './front-style.ts';
+import { frontStyleOf, isBuiltFront } from './front-style.ts';
 import { isShapedBoard } from './board-outline.ts';
 import { isProfilePartId } from './profile-part.ts';
 import { isPathPartId } from './slat-clad.ts';
@@ -60,7 +60,7 @@ function perBoard(model: Model, c: Cabinet, g?: ElementGraphics): CabinetSolid[]
   const tracks = !g || !!g.item('cabinet.viewTrack');
   const holed = new Set(
     c.boards
-      .filter((b) => (b.cutouts?.length || isShapedBoard(b)) && !frontStyleOf(model, c, b))
+      .filter((b) => (b.cutouts?.length || isShapedBoard(b)) && !isBuiltFront(frontStyleOf(model, c, b)))
       .map((b) => b.id),
   );
   const by = new Map<string, CabinetSolid[]>();
@@ -172,6 +172,16 @@ const line = (points: Vec2[], stroke: Stroke, id: string, role: string, closed =
   source: { elementId: id, role },
 });
 
+/** Tělesa dílců po dílci slitá v jedno (výřez a šikmina dílec dělí na kusy) – pro obrys celého dílce. */
+function wholeBoards(solids: readonly CabinetSolid[]): Map<string, CabinetSolid> {
+  const by = new Map<string, CabinetSolid>();
+  for (const x of solids) {
+    const was = by.get(x.boardId);
+    by.set(x.boardId, was ? { ...was, faces: [...was.faces, ...x.faces] } : x);
+  }
+  return by;
+}
+
 /**
  * Úhlopříčky otevírání na čele dvířek, které je k pozorovateli: obě čáry vycházejí z rohů na straně pantů
  * a sbíhají se uprostřed strany úchytky (připomínka uživatele 2026-12-11).
@@ -179,7 +189,7 @@ const line = (points: Vec2[], stroke: Stroke, id: string, role: string, closed =
 function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const cf = cabinetFrame(model, c);
   const u = (p: Vec3) => at(f, p).u;
-  const solids = cabinetSolids(model, c);
+  const solids = wholeBoards(cabinetSolids(model, c));
   return c.boards.flatMap((b) => {
     const wing = isSlideWing(b);
     if (!wing && b.role !== 'door' && b.role !== 'drawerFront') return [];
@@ -189,7 +199,7 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
     // Čelo musí mířit k pozorovateli (dvířka z boku nebo zezadu značku nemají).
     if (back - front < k.dy / 2 || front < -0.5 || front > f.depth) return [];
     // Obrys čela po seříznutí šikminou (připomínka uživatele 2026-12-12); bez tělesa obdélník dílce.
-    const solid = solids.find((x) => x.boardId === b.id);
+    const solid = solids.get(b.id);
     const hull = solid ? sheetHull(u, solid) : [];
     const ul = at(f, toPlan(cf, k.x, k.y)).u;
     const ur = at(f, toPlan(cf, k.x + k.dx, k.y)).u;
@@ -307,7 +317,11 @@ const PIN_IN = 8;
  */
 function shelfPins(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
-  const solids = cabinetSolids(model, c).map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }));
+  const solids = [...wholeBoards(cabinetSolids(model, c)).values()].map((x) => ({
+    x,
+    r: onSheet(f, x),
+    hull: sheetHull(u, x),
+  }));
   const role = (id: string) => c.boards.find((b) => b.id === id);
   const doors = solids.filter((d) => {
     const b = role(d.x.boardId);

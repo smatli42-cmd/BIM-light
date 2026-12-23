@@ -94,7 +94,9 @@ export const frontStyleCreate = defineCommand<StyleFields & { template?: string 
   run(model, p, ctx) {
     const t = p.template ? fromTemplate(model, p.template, ctx) : null;
     const given = p.materialId !== undefined ? p.materialId : t?.materialId;
-    const r = build(t?.model ?? model, p, t?.spec, given, ctx);
+    // Šablona přepnutá na celoskleněné čelo nebere materiál dřeva, ale sklo podle druhu.
+    const toGlass = p.materialId === undefined && p.kind === 'glass' && t?.spec.kind !== 'glass';
+    const r = build(t?.model ?? model, p, t?.spec, toGlass ? undefined : given, ctx);
     const taken = Object.values(r.model.frontStyles).map((s) => s.name);
     const id = ctx.newId();
     const style = {
@@ -120,7 +122,8 @@ export const frontStyleUpdate = defineCommand<StyleFields & { styleId: Id }>({
   run(model, p, ctx) {
     const was = styleOf(model, p.styleId);
     // Materiál celoskleněného čela je sklo podle druhu: při změně druhu skla / druhu čela ho určí znovu.
-    const glassMat = was.kind === 'glass' && (p.glass !== undefined || (p.kind ?? 'glass') !== 'glass');
+    const kind = p.kind ?? was.kind;
+    const glassMat = was.kind === 'glass' ? p.glass !== undefined || kind !== 'glass' : kind === 'glass';
     const given = p.materialId !== undefined ? p.materialId : glassMat ? undefined : was.materialId;
     const r = build(model, p, was, given, ctx);
     const style = {

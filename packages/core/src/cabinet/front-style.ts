@@ -85,6 +85,9 @@ export function frontStyleOf(model: Model | undefined, c: Cabinet, b: Board): Re
   return b.role === 'door' && cell.glazing ? glazingStyle(cell.glazing) : null;
 }
 
+/** Čelo složené z kusů (rám, sklo); hladký styl mění jen materiál, dílec zůstává s výřezy i tvarem. */
+export const isBuiltFront = (s: ResolvedFrontStyle | null) => !!s && s.kind !== 'solid';
+
 /** Materiály čel se stylem a prosklených dvířek skříně (funkce grafiky, výkaz materiálů). */
 export function frontStyleMaterialIds(model: Model | undefined, c: Cabinet): Id[] {
   return c.boards.flatMap((b) => {

@@ -55,11 +55,12 @@ const noteOf = (m: Model, b: Board, extra = '') =>
 
 /** Dílce seříznuté střechou (těleso není celý kvádr nebo je celé nad střechou). */
 export function clippedBoards(model: Model, c: Cabinet, cut?: CabinetCut): Set<string> {
-  const solids = new Map(cabinetSolids(model, c, cut).map((s) => [s.boardId, s]));
+  // Rámové čelo má víc těles: seříznuté je, když střecha ubrala z kteréhokoli.
+  const solids = new Map<string, boolean>();
+  for (const s of cabinetSolids(model, c, cut))
+    solids.set(s.boardId, s.clipped || (solids.get(s.boardId) ?? false));
   // Dílec bez tělesa je celý nad střechou (dílec s nulovým rozměrem těleso nemá a seříznutý není).
-  return new Set(
-    c.boards.filter((b) => hasVolume(b) && (solids.get(b.id)?.clipped ?? true)).map((b) => b.id),
-  );
+  return new Set(c.boards.filter((b) => hasVolume(b) && (solids.get(b.id) ?? true)).map((b) => b.id));
 }
 
 function keyOf(model: Model, c: Cabinet, { b, note }: FrontPartPiece, clipped: boolean): string {

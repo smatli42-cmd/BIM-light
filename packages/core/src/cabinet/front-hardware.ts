@@ -4,6 +4,7 @@
 // posuvná křídla místo závěsů kolejnice, vozíky a vodítka.
 import type { Model } from '../model/types.ts';
 import { boardBox } from './frame.ts';
+import { frontCellOf } from './front-grid.ts';
 import { frontStyleOf } from './front-style.ts';
 import { hingeCount } from './glazing.ts';
 import { isPullout } from './shelves-gen.ts';
@@ -29,12 +30,18 @@ function runnerRows(lengths: readonly number[], what: string): HardwareRow[] {
     .map(([length, count]) => ({ name: `Výsuv ${what} ${length} mm (pár)`, kind: 'runner', length, count }));
 }
 
+/** Integrované čelo nese spotřebič, skříň pro ně závěsy nemá (STAV-nabytek-spotrebice S2). */
+const onAppliance = (c: Cabinet, b: Board) => frontCellOf(c, b)?.front === 'integrated';
+
 /** Závěsy dvířek (bez celoskleněných) a výsuvy zásuvek (pár na zásuvku, po délkách). */
 export function frontHardware(c: Cabinet, model?: Model): HardwareRow[] {
   const hinges = c.boards.reduce(
     (n, b) =>
       n +
-      (b.role === 'door' && !isSlideWing(b) && frontStyleOf(model, c, b)?.kind !== 'glass'
+      (b.role === 'door' &&
+      !isSlideWing(b) &&
+      !onAppliance(c, b) &&
+      frontStyleOf(model, c, b)?.kind !== 'glass'
         ? hingeCount(boardBox(b).dz)
         : 0),
     0,

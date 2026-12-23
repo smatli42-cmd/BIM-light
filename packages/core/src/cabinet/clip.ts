@@ -22,7 +22,8 @@ function clipFace(f: readonly Vec3[], pl: ZPlane, cut: Vec3[]): Vec3[] {
     const [sa, sb] = [below(pl, a), below(pl, b)];
     if (sa >= -EPS) out.push(a);
     if (sa >= -EPS ? sb < -EPS : sb >= -EPS) {
-      const t = sa / (sa - sb);
+      // Roh do tolerance za rovinou: řez vede jím, ne prodloužením hrany mimo dílec.
+      const t = Math.min(1, Math.max(0, sa / (sa - sb)));
       const q = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t };
       out.push(q);
       cut.push(q);

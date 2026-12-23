@@ -6,8 +6,8 @@
 import type { GridPath } from '../panel-grid/types.ts';
 import { spaceKey } from './spaces.ts';
 
-const GEN = /^(front|shelf|drawer|bar):([^:]+):(\d+)(:.*)?$/;
-const CARRIED = new Set(['front', 'shelf', 'drawer']);
+const GEN = /^(front|shelf|pullout|drawer|bar):([^:]+):(\d+)(:.*)?$/;
+const CARRIED = new Set(['front', 'shelf', 'pullout', 'drawer']);
 
 const pathOf = (k: string) => (k === 'r' ? [] : k.split('.').map(Number));
 const under = (k: string, at: GridPath) => {

@@ -1,6 +1,7 @@
 // Dráha ohýbané desky a lamel (atyp A3d, navrh-atyp-a3d kap. 2, 4, Rozhodl Code 7): body s oblouky v půdorysu,
 // kresba bloku z Editoru 2D, nebo podle obrysu vodorovného dílce (follow – dráha sleduje obrys živě; zadání
 // bodů nebo kresby vazbu zruší).
+import type { PartPathData } from '../../cabinet/part-path.ts';
 import { pathFromDrafts } from '../../cabinet/part-path-block.ts';
 import { followPath, type PartPathFollow } from '../../cabinet/path-follow.ts';
 import { storedOf, type StoredPath } from '../../cabinet/stored-path.ts';
@@ -56,8 +57,21 @@ export interface BentPathIn {
   follow?: PartPathFollow;
 }
 
-/** Dráha z parametrů; undefined = nic nezadáno. */
-export function bentPathOf(m: Model, c: Cabinet, p: BentPathIn): StoredPath | undefined {
+/** Dosavadní dráha upravovaného prvku. */
+type OldPath = PartPathData & { readonly follow?: PartPathFollow };
+
+/** Jen oblouky nebo uzavření bez dráhy: platí pro dosavadní body (dráha podle obrysu je má z obrysu). */
+function withOldPath(p: BentPathIn, old?: OldPath): BentPathIn {
+  if (!old || p.path || p.blockId || p.follow || (!p.arcs && p.closed === undefined)) return p;
+  if (old.follow) fail('invalid', 'Dráha jde podle obrysu dílce – oblouky zadej i s body dráhy (path)');
+  const closed = p.closed ?? old.closed;
+  const arcs = p.arcs ?? old.arcs;
+  return { path: [...old.path], ...(arcs && { arcs: [...arcs] }), ...(closed && { closed }) };
+}
+
+/** Dráha z parametrů (`old` = dosavadní při úpravě); undefined = nic nezadáno. */
+export function bentPathOf(m: Model, c: Cabinet, p0: BentPathIn, old?: OldPath): StoredPath | undefined {
+  const p = withOldPath(p0, old);
   if (p.follow) {
     const f = followPath(c, p.follow);
     if (!f)

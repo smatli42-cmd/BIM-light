@@ -68,12 +68,14 @@ export interface ShelfSpan {
 /** Tisíce oddělené mezerou („1 100“). */
 const mm = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
-/** Rozpětí police: mezi konzolemi / trny, jinak celá délka (police mezi boky). */
+/** Rozpětí police: mezi konzolemi / trny, bez nich a na jedné celá délka (police mezi boky). */
 function spanOf(c: Cabinet, b: Board): number {
   const k = boardBox(b);
   const own = (c.fittings ?? []).filter((f) => f.host === b.id && (f.kind === 'bracket' || f.kind === 'pin'));
   if (!own.length) return k.dx;
   const xs = own.flatMap((f) => supportXs(k, supportCount(f, k))).sort((a, z) => a - z);
+  // Jedna podpora rozpětí nemá: police visí celou délkou.
+  if (xs.length < 2) return k.dx;
   return Math.max(...xs.slice(1).map((x, i) => x - (xs[i] as number)), 0);
 }
 

@@ -41,7 +41,7 @@ export function boardLabelAt(
       const r = onSheet(f, x);
       if (!b || p.x < r.u0 || p.x > r.u1 || p.y < r.z0 || p.y > r.z1 || r.far < -0.5) continue;
       if (best && best.near <= r.near) continue;
-      const mat = boardMaterialId(c, b);
+      const mat = x.materialId ?? boardMaterialId(c, b); // vlys a výplň čela mají vlastní
       const decor = (mat && model.materials[mat]?.name) || 'dřevodekor';
       best = { cabinetId: c.id, boardId: b.id, text: boardLabelText(b.role, decor), near: r.near };
     }

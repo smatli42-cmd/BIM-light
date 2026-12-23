@@ -110,17 +110,19 @@ export function frontParts(b: Board, s: ResolvedFrontStyle, profileName = ''): F
     return [one({ ...b, role: 'glass', name, thickness: s.thickness, ...given(s.materialId) })];
   }
   const k = boardBox(b);
-  if (!frameFitsBox(k, s)) return [one(b)];
   const mat = own(s.materialId);
+  if (!frameFitsBox(k, s)) return [one({ ...b, ...mat })];
   const miter = s.joint === 'miter';
   const notes = [
     miter ? 'pokos 45°' : s.tenon > 0 ? `čep ${s.tenon}` : '',
     profileName && `profil ${profileName}`,
   ];
   const note = notes.filter(Boolean).join('; ');
-  const stile = { ...b, name: 'vlys svislý', length: k.dz, width: s.stile, ...mat };
+  // Výřez čela patří výplni, ne každému vlysu.
+  const { cutouts: _c, ...bar } = b;
+  const stile = { ...bar, name: 'vlys svislý', length: k.dz, width: s.stile, ...mat };
   const railLength = miter ? k.dx : k.dx - 2 * s.stile + 2 * s.tenon;
-  const rail = { ...b, name: 'vlys vodorovný', length: railLength, width: s.rail, ...mat };
+  const rail = { ...bar, name: 'vlys vodorovný', length: railLength, width: s.rail, ...mat };
   return [one(stile, note), one(stile, note), one(rail, note), one(rail, note), ...infillParts(b, k, s)];
 }
 
@@ -128,21 +130,22 @@ function infillParts(b: Board, k: LocalBox, f: FrameStyle): FrontPartPiece[] {
   const i = f.infill;
   const length = k.dx - 2 * f.stile + 2 * INFILL_GROOVE;
   const width = k.dz - 2 * f.rail + 2 * INFILL_GROOVE;
+  const thickness = Math.min(i.thickness, k.dy); // výplň je nejvýš tak tlustá jako čelo (jako těleso)
   if (i.kind === 'glass') {
     const name = `sklo ${GLASS_NAMES[i.glass]}`;
     return [
       {
-        b: { ...b, role: 'glass', name, length, width, thickness: i.thickness, ...given(i.materialId) },
+        b: { ...b, role: 'glass', name, length, width, thickness, ...given(i.materialId) },
         note: '',
       },
     ];
   }
   const mat = own(i.materialId ?? f.materialId);
   if (i.kind === 'panel')
-    return [{ b: { ...b, name: 'výplň deska', length, width, thickness: i.thickness, ...mat }, note: '' }];
+    return [{ b: { ...b, name: 'výplň deska', length, width, thickness, ...mat }, note: '' }];
   const n = slatLayout(k.dx - 2 * f.stile, i.width, i.gap);
   return n.map(({ w }) => ({
-    b: { ...b, name: 'lamela výplně', length: width, width: w, thickness: i.thickness, ...mat },
+    b: { ...b, name: 'lamela výplně', length: width, width: w, thickness, ...mat },
     note: '',
   }));
 }

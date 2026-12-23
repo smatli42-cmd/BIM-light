@@ -47,7 +47,8 @@ export function dimFromView(m: Model, c: Cabinet, view: CabinetDimView, pts: rea
 export function userDimGeometry(m: Model, c: Cabinet, d: CabinetDim) {
   const map = viewMap(m, c, d.view);
   const pts = (resolveDimPoints(c, d) ?? d.points).map((p) => map.to(p));
-  const h = chainHorizontal(pts);
+  // Směr podle uložených bodů (jako hodnota úseků): po změně rozměru se kóta neotočí.
+  const h = chainHorizontal(d.points);
   const a = pts[0] as Vec2;
   return { pts, h, at: h ? a.y + d.offset : a.x + d.offset };
 }

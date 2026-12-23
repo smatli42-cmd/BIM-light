@@ -181,7 +181,7 @@ export const cabinetSetBentBoard = defineCommand<BentIn & { cabinetId: string; i
   run(model0, p, ctx) {
     const c = cabinetOf(model0, p.cabinetId);
     const old = bentIn(c, p.id);
-    const path = bentPathOf(model0, c, p);
+    const path = bentPathOf(model0, c, p, old);
     checkMaterial(model0, p.materialId);
     const { model, bend } = bendOf(model0, old.bend, p.bend, ctx.newId);
     const { materialId: _m, face: _f, split: _s, maxPiece: _x, ...keep } = path ? withStored(old, path) : old;

@@ -24,7 +24,7 @@ import { boardPlanRing } from './draw-shaped.ts';
 import { boardBox, boxOutline, cabinetFrame, type CabinetFrame } from './frame.ts';
 import { legSolids } from './leg-solids.ts';
 import { FITTING_PREFIX, fittingItems } from './fittings.ts';
-import { frontStyleOf } from './front-style.ts';
+import { frontStyleOf, isBuiltFront } from './front-style.ts';
 import { styledSolids } from './front-style-solids.ts';
 import { boardMaterialId } from './materials.ts';
 import { lowered, slopeFaces, slopeOf } from './slope.ts';
@@ -58,9 +58,9 @@ export function boardSolids(
   const k = boardBox(b);
   const z0 = f.z0 + k.z;
   const style = frontStyleOf(model, c, b);
-  if (style) return styledSolids(f, c, b, style, roof);
+  if (style && isBuiltFront(style)) return styledSolids(f, c, b, style, roof);
   const r = clipBoxByRoof(boardPlanRing(f, b), z0, z0 + k.dz, roof);
-  const materialId = boardMaterialId(c, b);
+  const materialId = style?.materialId ?? boardMaterialId(c, b);
   const parts = notchParts(b);
   if (parts) return notchedSolids(f, parts, roof, materialId);
   if (b.cutouts?.length || isShapedBoard(b))

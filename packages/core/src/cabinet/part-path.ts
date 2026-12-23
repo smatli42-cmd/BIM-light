@@ -146,7 +146,8 @@ export function expandPath(d: PartPathData): ExpandedPath {
   const plane = d.plane ?? 'plan';
   const raw = d.path.map((p, i) => ({ p, q: toPlane(plane, p), k: d.arcs?.[i] ?? 0 }));
   const near = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= 0.1;
-  const pts0 = raw.filter((r, i) => i === 0 || !near(r.p, (raw[i - 1] as (typeof raw)[0]).p));
+  // Ze zdvojeného bodu platí poslední: nese oblouk úseku, který z něj vede.
+  const pts0 = raw.filter((r, i) => i === raw.length - 1 || !near(r.p, (raw[i + 1] as (typeof raw)[0]).p));
   if (d.closed && pts0.length > 2 && near((pts0[0] as (typeof raw)[0]).p, (pts0.at(-1) as (typeof raw)[0]).p))
     pts0.pop();
   // Uzavřená: aspoň tři body, se dvěma jen s obloukem (dva půloblouky = kruh).
