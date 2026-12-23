@@ -3,14 +3,16 @@
 import {
   add,
   allWallGeometry,
-  dist,
   dot,
   findWall,
   type Id,
   leftNormal,
+  lengthAt,
   mul,
   nearestOnPath,
+  pathLength,
   roundTo,
+  stationAt,
   sub,
   tangentAt,
   type Vec2,
@@ -19,7 +21,7 @@ import {
 import { splitGap } from '../../../session/opening-defaults.ts';
 import type { Session } from '../../../session/session.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
-import { ClickOrDrag } from './click-or-drag.ts';
+import { ClickOrDrag, typedText } from './click-or-drag.ts';
 
 /** Odsazení stěny tažením líce nebo z nabídky (číslo = vzdálenost, směr podle myši). */
 export class OffsetMode extends ClickOrDrag {
@@ -64,8 +66,7 @@ export class OffsetMode extends ClickOrDrag {
   }
 
   tracker(): TrackerField[] {
-    const t = this.s.typed.len;
-    return [{ label: 'Odsazení', value: t !== '' ? `${t}▏` : String(Math.abs(this.distance)), active: true }];
+    return [{ label: 'Odsazení', value: typedText(this.s, String(Math.abs(this.distance))), active: true }];
   }
 }
 
@@ -73,6 +74,8 @@ export class OffsetMode extends ClickOrDrag {
 export class AddPointMode extends ClickOrDrag {
   readonly hint = 'Klikni na místo nového bodu, nebo napiš vzdálenost od začátku stěny a Enter.';
   private at: Vec2 | null = null;
+  /** Vzdálenost bodu od začátku stěny po její čáře. */
+  private t = 0;
 
   constructor(
     s: Session,
@@ -86,11 +89,12 @@ export class AddPointMode extends ClickOrDrag {
     this.last = p;
     const w = findWall(this.s.model, this.wallId);
     if (!w) return;
-    const dir = tangentAt(w.path, 'start');
-    const len = dist(w.path.start, w.path.end);
-    const typed = this.typedValue();
-    const t = typed ?? roundTo(dot(sub(p.world, w.path.start), dir));
-    this.at = add(w.path.start, mul(dir, Math.max(0, Math.min(len, t))));
+    // Po křivce stěny: přímá i oblouk stejně, číslo = délka od začátku.
+    this.t = Math.max(
+      0,
+      Math.min(pathLength(w.path), this.typedValue() ?? roundTo(lengthAt(w.path, p.world))),
+    );
+    this.at = stationAt(w.path, this.t).point;
   }
 
   protected finish() {
@@ -103,13 +107,11 @@ export class AddPointMode extends ClickOrDrag {
   }
 
   tracker(): TrackerField[] | null {
-    const w = findWall(this.s.model, this.wallId);
-    if (!w || !this.at) return null;
-    const t = this.s.typed.len;
+    if (!this.at) return null;
     return [
       {
         label: 'Od začátku',
-        value: t !== '' ? `${t}▏` : String(Math.round(dist(w.path.start, this.at))),
+        value: typedText(this.s, String(Math.round(this.t))),
         active: true,
       },
     ];

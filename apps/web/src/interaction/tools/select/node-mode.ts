@@ -13,7 +13,7 @@ import {
 import type { Session } from '../../../session/session.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
-import { ClickOrDrag } from './click-or-drag.ts';
+import { ClickOrDrag, typedText } from './click-or-drag.ts';
 
 /** Volný konec jiné stěny pod bodem (přitažení uzlu = napojení, katalog kreslení 5). */
 function nodeTarget(s: Session, wallId: Id, p: Vec2, tol: number) {
@@ -54,7 +54,11 @@ export class NodeMode extends ClickOrDrag {
     const w = findWall(this.s.model, this.wallId);
     const from = w ? endPoint(w.path, this.end === 'start' ? 'end' : 'start') : null;
     const opts = { alt: p.alt, orthoOnly: p.shift, from, exclude: new Set([this.wallId]) };
-    this.point = this.s.snap(p.world, opts).point;
+    // Číslo = délka přímé stěny, u oblouku vzdálenost posunu (jako v trackeru).
+    this.point = this.byNumber(
+      w?.path.kind === 'line' ? from : this.origin,
+      this.s.snap(p.world, opts).point,
+    );
     // Náhled celé změny (navazující stěny, dočasné kóty – katalog kreslení 5.2), nic se neukládá.
     this.preview =
       this.moved || !this.dragging ? this.s.editor.preview('wall.moveEndpoint', this.params()) : null;
@@ -82,9 +86,19 @@ export class NodeMode extends ClickOrDrag {
     if (!w) return null;
     const other = endPoint(w.path, this.end === 'start' ? 'end' : 'start');
     const fields: TrackerField[] = [];
-    if (w.path.kind === 'line')
-      fields.push({ label: 'Délka', value: trackerMm(dist(other, this.point)), active: true });
-    fields.push({ label: 'Vzdálenost', value: trackerMm(dist(this.origin, this.point)), active: false });
+    const moved = trackerMm(dist(this.origin, this.point));
+    const straight = w.path.kind === 'line';
+    if (straight)
+      fields.push({
+        label: 'Délka',
+        value: typedText(this.s, trackerMm(dist(other, this.point))),
+        active: true,
+      });
+    fields.push({
+      label: 'Vzdálenost',
+      value: straight ? moved : typedText(this.s, moved),
+      active: false,
+    });
     return [...fields, ...deltaFields(this.origin, this.point)];
   }
 

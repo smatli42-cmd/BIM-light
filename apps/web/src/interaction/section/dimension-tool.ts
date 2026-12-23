@@ -13,7 +13,7 @@ import {
   type SectionLineSnap,
   type Vec2,
 } from '@bim-light/core';
-import type { PointerInfo } from '../types.ts';
+import type { KeyInfo, PointerInfo } from '../types.ts';
 import { alignDimLine, DIM_SNAP_PX } from './dims.ts';
 import { lineOf, type SectionOverlay, type SectionTool } from './prims.ts';
 import type { SectionSpace } from './space.ts';
@@ -135,7 +135,8 @@ export class SectionDimensionTool implements SectionTool {
   }
 
   up() {}
-  key = () => false;
+  /** Backspace ubere poslední cíl (standard ručního kreslení 2.12). */
+  key = (k: KeyInfo) => k.key === 'Backspace' && this.escape();
   tracker = () => null;
 
   escape(): boolean {

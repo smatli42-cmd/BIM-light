@@ -1,10 +1,11 @@
 // Úchyty uzlů stěny z obrysu (STAV-steny-tvar, jako uzly obrysu desky): tažení uzlu posune bod obrysu,
 // oblouky úseků zůstanou (bulge). Klik nebo puštění potvrdí příkaz wall.setOutline (přichytává se, Alt vypne).
-import { findWall, outlineAbsolute, type Id, type Model, type Vec2 } from '@bim-light/core';
+import { dist, findWall, outlineAbsolute, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { SlabGripView } from '../../hits.ts';
-import type { Overlay, PointerInfo } from '../../types.ts';
-import { ClickOrDrag } from './click-or-drag.ts';
+import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
+import { deltaFields, trackerMm } from '../../tracker-fields.ts';
+import { ClickOrDrag, typedText } from './click-or-drag.ts';
 
 /** Uzly obrysu jediné vybrané stěny z obrysu. */
 export function wallOutlineGrips(s: Session): SlabGripView[] {
@@ -22,6 +23,7 @@ export function wallOutlineGrips(s: Session): SlabGripView[] {
 export class WallOutlineVertexMode extends ClickOrDrag {
   readonly hint = 'Táhni uzel obrysu stěny; klik nebo puštění potvrdí. Alt vypne přichytávání.';
   private point: Vec2;
+  private readonly origin: Vec2;
   private preview: Model | null = null;
 
   constructor(
@@ -31,7 +33,9 @@ export class WallOutlineVertexMode extends ClickOrDrag {
     start: PointerInfo,
   ) {
     super(s, start, true);
-    this.point = start.world;
+    const w = findWall(s.model, wallId);
+    this.point = (w?.outline && outlineAbsolute({ ...w, outline: w.outline }).points[index]) ?? start.world;
+    this.origin = this.point;
   }
 
   private params() {
@@ -44,9 +48,11 @@ export class WallOutlineVertexMode extends ClickOrDrag {
 
   protected update(p: PointerInfo) {
     this.last = p;
-    this.point = this.s.snap(p.world, { alt: p.alt, exclude: new Set([this.wallId]) }).point;
+    const r = this.s.snap(p.world, { alt: p.alt, exclude: new Set([this.wallId]) });
+    this.point = this.byNumber(this.origin, r.point);
     const params = this.params();
-    this.preview = params && this.moved ? this.s.editor.preview('wall.setOutline', params) : null;
+    this.preview =
+      params && (this.moved || !this.dragging) ? this.s.editor.preview('wall.setOutline', params) : null;
   }
 
   protected finish() {
@@ -54,6 +60,11 @@ export class WallOutlineVertexMode extends ClickOrDrag {
     this.preview = null;
     const params = this.params();
     if (params) this.s.run('wall.setOutline', params);
+  }
+
+  tracker(): TrackerField[] {
+    const value = typedText(this.s, trackerMm(dist(this.origin, this.point)));
+    return [{ label: 'Vzdálenost', value, active: false }, ...deltaFields(this.origin, this.point)];
   }
 
   overlay(): Overlay {

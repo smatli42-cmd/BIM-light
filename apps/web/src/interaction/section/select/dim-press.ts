@@ -5,6 +5,7 @@ import { formatLength, parseNumber, sectionDimPoints, sectionDimValue, type Vec2
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
 import { alignDimLine, type SectionDimHit } from '../dims.ts';
+import { changedOnly } from '../../value-edit.ts';
 import { lineOf, type SectionOverlay } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
 
@@ -84,10 +85,10 @@ export class SectionDimMode implements Mode {
     s.valueEdit = {
       at: screen,
       value: formatLength(value),
-      commit: (text) => {
+      commit: changedOnly(formatLength(value), (text) => {
         const v = parseNumber(text);
         if (v > 0) s.run('sectionDim.setValue', { dimId: dim.id, value: v, ...(moveRef && { moveRef }) });
-      },
+      }),
     };
   }
 

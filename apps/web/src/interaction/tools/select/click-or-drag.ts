@@ -1,15 +1,21 @@
 // Společný základ režimů úprav stěny: klik i tažení, Enter potvrdí, číslo jde psát (katalog kreslení 5).
-import { parseNumber, type Vec2 } from '@bim-light/core';
+import { add, dist, mul, parseNumber, sub, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { KeyInfo, Overlay, PointerInfo } from '../../types.ts';
+
+/** Hodnota v trackeru: psané číslo s kurzorem, jinak míra z myši. */
+export const typedText = (s: Session, value: string): string =>
+  s.typed.len !== '' ? `${s.typed.len}▏` : value;
 
 export abstract class ClickOrDrag implements Mode {
   active = true;
   protected moved = false;
   protected last: PointerInfo;
   private readonly startScreen: Vec2;
+  /** Režim začal stiskem na úchopu nebo líci (ne příkazem z nabídky). */
+  private readonly pressed: boolean;
 
   constructor(
     protected readonly s: Session,
@@ -18,11 +24,11 @@ export abstract class ClickOrDrag implements Mode {
   ) {
     this.last = start;
     this.startScreen = start.screen;
+    this.pressed = dragging;
   }
 
   move(p: PointerInfo) {
-    const d = Math.hypot(p.screen.x - this.startScreen.x, p.screen.y - this.startScreen.y);
-    if (this.dragging && d > DRAG_PX) this.moved = true;
+    if (this.dragging && dist(p.screen, this.startScreen) > DRAG_PX) this.moved = true;
     this.update(p);
   }
 
@@ -34,6 +40,11 @@ export abstract class ClickOrDrag implements Mode {
 
   down(p: PointerInfo): boolean {
     if (p.button !== 0) {
+      this.escape();
+      return true;
+    }
+    // Druhý klik na stejném místě (dvojklik) nic neposune, úpravu jen ukončí.
+    if (this.pressed && this.typedValue() === null && dist(p.screen, this.startScreen) <= DRAG_PX) {
       this.escape();
       return true;
     }
@@ -67,6 +78,13 @@ export abstract class ClickOrDrag implements Mode {
   protected typedValue(): number | null {
     const v = parseNumber(this.s.typed.len);
     return this.s.typed.len !== '' && Number.isFinite(v) ? v : null;
+  }
+
+  /** Bod ve směru k `to` v napsané vzdálenosti od `from` (standard 2.4: číslo má přednost před myší). */
+  protected byNumber(from: Vec2 | null, to: Vec2): Vec2 {
+    const v = this.typedValue();
+    const d = from ? dist(from, to) : 0;
+    return v === null || !from || d < 1e-6 ? to : add(from, mul(sub(to, from), v / d));
   }
 
   protected abstract update(p: PointerInfo): void;

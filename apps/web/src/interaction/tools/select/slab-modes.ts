@@ -1,11 +1,12 @@
 // Výběr a úpravy desky, otvoru v desce a střechy nástrojem Výběr (D2, D3; základ 25 – pohne se jen vybraný
 // prvek, stěny stojí): klik vybere, tažení posune výběr, uzel obrysu se táhne nebo klikne na nové místo.
 import { add, findRoof, findSlab, roundTo, sub, type Id, type Model, type Vec2 } from '@bim-light/core';
+import { dragSelection, isMixed } from '../../../session/move-selection.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
-import { ClickOrDrag } from './click-or-drag.ts';
+import { ClickOrDrag, typedText } from './click-or-drag.ts';
 import { pickRoofEdge } from './roof-edge.ts';
 import { CABINET_OPS } from './cabinet-ops.ts';
 import { ITEM_OPS } from './item-ops.ts';
@@ -112,7 +113,8 @@ export { outlineUnder, roofUnder } from './outline-under.ts';
  * stisku (klik vybere, tažení posune), null po Shift (přidáno / ubráno), undefined = žádná hrana.
  */
 export function pressRoofLine(s: Session, p: PointerInfo): Mode | null | undefined {
-  if (pickRoofEdge(s, p.screen)) return null;
+  // Shift přidává a ubírá celou střechu, hranu vybírá jen obyčejný klik.
+  if (!p.shift && pickRoofEdge(s, p.screen)) return null;
   const id = roofUnder(s, p, true);
   if (!id) return undefined;
   pickOutline(s, 'roof', id, p.shift);
@@ -160,7 +162,15 @@ export class PressOutlineMode implements Mode {
       if (!p.shift) ops.select(this.s, this.id);
       return;
     }
-    if (Math.hypot(this.vector.x, this.vector.y) > 0.5) ops.move(this.s, ops.ids(this.s), this.vector, false);
+    if (Math.hypot(this.vector.x, this.vector.y) > 0.5) this.shift(false);
+  }
+
+  /** Posun (nebo jeho náhled): jeden druh vlastním příkazem, smíšený výběr celý společnou službou. */
+  private shift(preview: boolean): Model | null {
+    const { s, vector } = this;
+    if (isMixed(s.selection)) return dragSelection(s, vector, ['selection.move', {}], preview as true);
+    const ops = OPS[this.kind];
+    return ops.move(s, ops.ids(s), vector, preview);
   }
 
   down() {
@@ -173,9 +183,8 @@ export class PressOutlineMode implements Mode {
 
   overlay(): Overlay {
     if (!this.dragging) return {};
-    const ops = OPS[this.kind];
     return {
-      previewModel: ops.move(this.s, ops.ids(this.s), this.vector, true),
+      previewModel: this.shift(true),
       lines: [[this.start.world, add(this.start.world, this.vector)]],
     };
   }
@@ -215,7 +224,8 @@ export class OutlineVertexMode extends ClickOrDrag {
     // K vlastnímu (původnímu) obrysu se nepřichytává; pomocné čáry vedou z jeho ostatních bodů.
     const exclude = new Set([this.id]);
     const guidePoints = o.filter((_, i) => i !== this.index);
-    this.point = this.s.snap(p.world, { alt: p.alt, orthoOnly: p.shift, from, exclude, guidePoints }).point;
+    const r = this.s.snap(p.world, { alt: p.alt, orthoOnly: p.shift, from, exclude, guidePoints });
+    this.point = this.byNumber(this.origin, r.point);
     this.preview =
       this.moved || !this.dragging
         ? OPS[this.kind].vertex(this.s, this.id, this.index, this.point, true)
@@ -231,7 +241,7 @@ export class OutlineVertexMode extends ClickOrDrag {
   tracker(): TrackerField[] {
     const d = Math.hypot(this.point.x - this.origin.x, this.point.y - this.origin.y);
     return [
-      { label: 'Vzdálenost', value: trackerMm(d), active: false },
+      { label: 'Vzdálenost', value: typedText(this.s, trackerMm(d)), active: false },
       ...deltaFields(this.origin, this.point),
     ];
   }

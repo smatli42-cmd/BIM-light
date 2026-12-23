@@ -7,8 +7,8 @@ import type { Session } from './session.ts';
 export interface NewWallHeight {
   baseOffset: number;
   choice: 'height' | 'storey' | 'slab' | 'roof';
-  /** Cílové podlaží (null = horní úroveň nejvyššího podlaží). */
-  storeyId: Id | null;
+  /** Cílové podlaží (null = horní úroveň nejvyššího podlaží); nezvolené = podlaží nad kresleným. */
+  storeyId: Id | null | undefined;
   value: number;
   offset: number;
 }
@@ -18,19 +18,14 @@ const state = new WeakMap<Session, NewWallHeight>();
 export function newWallHeight(s: Session): NewWallHeight {
   let h = state.get(s);
   if (!h) {
-    h = { baseOffset: 0, choice: 'storey', storeyId: nextStorey(s), value: 3000, offset: 0 };
+    h = { baseOffset: 0, choice: 'storey', storeyId: undefined, value: 3000, offset: 0 };
     state.set(s, h);
   }
   return h;
 }
 
-function nextStorey(s: Session): Id | null {
-  const { stack, index } = storeyStack(s.model, s.storeyId);
-  return stack[index + 1]?.id ?? null;
-}
-
 /** N = počet podlaží od podlaží kreslení k cíli; cíl neexistuje nebo není nad = podlaží nad (N = 1). */
-function storeysTo(s: Session, target: Id | null): number {
+function storeysTo(s: Session, target: Id | null | undefined): number {
   const { stack, index } = storeyStack(s.model, s.storeyId);
   const t = target === null ? stack.length : stack.findIndex((x) => x.id === target);
   return t > index ? t - index : 1;

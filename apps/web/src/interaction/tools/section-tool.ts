@@ -132,7 +132,8 @@ export class SectionTool implements Tool {
   key(k: KeyInfo): boolean {
     if (!this.pts.length) return false;
     if (k.key === 'Enter') {
-      if (this.jogged) this.finishLine();
+      const typed = this.s.typed.len !== '' || this.s.typed.ang !== '';
+      if (this.jogged && !(this.pts.length === 1 && typed)) this.finishLine();
       else this.place();
       return true;
     }
@@ -140,7 +141,8 @@ export class SectionTool implements Tool {
       if (this.last) this.move(this.last);
       return true;
     }
-    return false;
+    // Bez psaného čísla ubere poslední bod (standard ručního kreslení 2.12).
+    return k.key === 'Backspace' && this.escape();
   }
 
   escape(): boolean {

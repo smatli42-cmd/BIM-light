@@ -16,6 +16,13 @@ import type { Session } from '../session/session.ts';
 import type { PermDimView } from './hits.ts';
 import type { TempDimView } from './temp-layout.ts';
 
+/** Enter na nezměněném čísle nic nemění – pole ukazuje zaokrouhlenou míru (katalog kreslení 3.3). */
+export const changedOnly =
+  (shown: string, commit: (text: string) => void) =>
+  (text: string): void => {
+    if (text.trim() !== shown) commit(text);
+  };
+
 function centre(r: { x: number; y: number; w: number; h: number }) {
   return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
 }
@@ -25,10 +32,10 @@ export function editOutline(s: Session, t: TempDimView, apply: (value: number) =
   s.valueEdit = {
     at: centre(t.textRect),
     value: formatLength(t.temp.value),
-    commit: (text) => {
+    commit: changedOnly(formatLength(t.temp.value), (text) => {
       const v = parseNumber(text);
       if ((v > 0 || (t.zero && v === 0)) && Math.abs(v - t.temp.value) > 1e-6) apply(v);
-    },
+    }),
   };
   s.changed();
 }
@@ -46,7 +53,7 @@ export function editTemp(s: Session, t: TempDimView) {
   s.valueEdit = {
     at: centre(t.textRect),
     value: formatLength(temp.value),
-    commit: (text) => {
+    commit: changedOnly(formatLength(temp.value), (text) => {
       const v = parseNumber(text);
       if (!(v > 0)) return;
       if (temp.own.openingId && temp.kind === 'cross') {
@@ -65,7 +72,7 @@ export function editTemp(s: Session, t: TempDimView) {
       const n = leftNormal(tangentAt(w.path, 'start'));
       const distance = -(v - temp.value) * dot(temp.dir, n);
       if (Math.abs(distance) > 1e-6) s.run('wall.offset', { wallId, distance });
-    },
+    }),
   };
   s.changed();
 }
@@ -95,11 +102,12 @@ export function editPerm(
 ) {
   const d = view.dim;
   const value = measureDimension(s.model, d);
+  const shown =
+    d.kind === 'angular' ? String(Math.round(value * 100) / 100).replace('.', ',') : formatLength(value);
   s.valueEdit = {
     at: centre(view.textRect),
-    value:
-      d.kind === 'angular' ? String(Math.round(value * 100) / 100).replace('.', ',') : formatLength(value),
-    commit: (text) => {
+    value: shown,
+    commit: changedOnly(shown, (text) => {
       const v = parseNumber(text);
       if (!(v > 0)) return;
       const moveRef = moverOf(d, selected);
@@ -111,7 +119,7 @@ export function editPerm(
         ...(moveRef !== undefined ? { moveRef } : {}),
         ...(end ? { end } : {}),
       });
-    },
+    }),
   };
   s.changed();
 }

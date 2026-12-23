@@ -1,13 +1,13 @@
 // 2D kresba nástrojem Výběr (pravidla-interakce: Výběr; základ 25): klik na čáru (do 5 px) nebo do šrafy
 // vybere, Shift přidá / ubere; tažení posune výběr (selection.move); čtvereček úchytu vybrané položky se
 // táhne nebo klikne a klikne (draft.setVertex, přichytávání ke kresbě i stěnám, Alt vypne). Jen příkazy.
-import { add, draftGrips, draftsAt, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
+import { add, dist, draftGrips, draftsAt, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
 import { moveSelectionParams } from '../../../session/move-selection.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
-import { deltaFields } from '../../tracker-fields.ts';
+import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
-import { ClickOrDrag } from './click-or-drag.ts';
+import { ClickOrDrag, typedText } from './click-or-drag.ts';
 
 const owner = (s: Session) => ({ kind: 'storey' as const, storeyId: s.view.storeyId });
 
@@ -23,9 +23,11 @@ export function draftGripAt(s: Session, p: PointerInfo): { id: Id; index: number
   if (s.tool.id !== 'select') return null;
   for (const id of s.selection.drafts) {
     const d = s.model.drafts[id];
-    const i = d
-      ? draftGrips(d).findIndex((q) => Math.hypot(q.x - p.world.x, q.y - p.world.y) <= s.viewport.px(7))
-      : -1;
+    // Zamčená kresba úchyty nemá (nekreslí se).
+    const i =
+      d && !d.locked
+        ? draftGrips(d).findIndex((q) => Math.hypot(q.x - p.world.x, q.y - p.world.y) <= s.viewport.px(7))
+        : -1;
     if (i >= 0) return { id, index: i };
   }
   return null;
@@ -84,7 +86,7 @@ class DraftMoveMode implements Mode {
       exclude: new Set(this.s.selection.drafts),
     });
     const v = sub(r.point, this.start.world);
-    this.vector = p.alt ? v : { x: roundTo(v.x), y: roundTo(v.y) };
+    this.vector = p.alt || r.snap ? v : { x: roundTo(v.x), y: roundTo(v.y) };
   }
 
   up() {
@@ -115,6 +117,7 @@ class DraftMoveMode implements Mode {
 class DraftGripMode extends ClickOrDrag {
   readonly hint = 'Klikni nebo pusť bod na nové místo (přichytává se; Alt vypne).';
   private point: Vec2;
+  private readonly origin: Vec2;
   private label: string | null = null;
 
   constructor(
@@ -126,6 +129,7 @@ class DraftGripMode extends ClickOrDrag {
     super(s, start, true);
     const d = s.model.drafts[id];
     this.point = (d && draftGrips(d)[index]) ?? start.world;
+    this.origin = this.point;
   }
 
   private params() {
@@ -135,13 +139,18 @@ class DraftGripMode extends ClickOrDrag {
   protected update(p: PointerInfo) {
     this.last = p;
     const r = this.s.snap(p.world, { alt: p.alt, exclude: new Set([this.id]) });
-    this.point = r.point;
+    this.point = this.byNumber(this.origin, r.point);
     this.label = r.snap?.label ?? null;
   }
 
   protected finish() {
     this.done();
     this.s.run('draft.setVertex', this.params());
+  }
+
+  tracker(): TrackerField[] {
+    const value = typedText(this.s, trackerMm(dist(this.origin, this.point)));
+    return [{ label: 'Vzdálenost', value, active: false }, ...deltaFields(this.origin, this.point)];
   }
 
   overlay(): Overlay {

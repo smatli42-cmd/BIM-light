@@ -10,6 +10,7 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
+import { dragSelection } from '../../../session/move-selection.ts';
 import type { Session } from '../../../session/session.ts';
 import { SNAP_PX } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
@@ -49,8 +50,8 @@ export class PressOpeningMode implements Mode {
     if (this.dragging) this.vector = this.vectorTo(p);
   }
 
-  private params() {
-    return { openingIds: this.s.selection.openings, vector: this.vector };
+  private get own(): [string, object] {
+    return ['opening.move', { openingIds: this.s.selection.openings, vector: this.vector }];
   }
 
   up(p: PointerInfo) {
@@ -60,7 +61,7 @@ export class PressOpeningMode implements Mode {
       if (!p.shift) s.selection.only('openingIds', [this.openingId]);
       return;
     }
-    if (Math.hypot(this.vector.x, this.vector.y) > 0.5) s.run('opening.move', this.params());
+    if (Math.hypot(this.vector.x, this.vector.y) > 0.5) dragSelection(s, this.vector, this.own);
   }
 
   down() {
@@ -73,7 +74,7 @@ export class PressOpeningMode implements Mode {
 
   overlay(): Overlay {
     if (!this.dragging) return {};
-    const m: Model | null = this.s.editor.preview('opening.move', this.params());
+    const m: Model | null = dragSelection(this.s, this.vector, this.own, true);
     const o = m?.openings[this.openingId];
     const snap = m && o && this.label ? { point: centerOf(m, o), label: this.label } : null;
     return { previewModel: m, snap };

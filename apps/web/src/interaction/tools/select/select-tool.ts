@@ -102,7 +102,7 @@ export class SelectTool implements Tool {
       this.mode = new OffsetMode(this.s, id, face, p, true);
       this.petOnClick = () => edgePet(this.s, id, face, p, this.setMode);
     };
-    if (this.faceOfSelected(p, onFace)) return;
+    if (!p.shift && this.faceOfSelected(p, onFace)) return;
     if (hit) return this.onHit(hit, p);
     if (hold && (this.mode = holdSelected(this.s, p, (up) => this.clickAt(p, up)))) return;
     if (this.pressMark(p, 'electro', electroUnder) || this.pressMark(p, 'drain', drainUnder)) return;
@@ -271,6 +271,9 @@ export class SelectTool implements Tool {
 
   key(k: KeyInfo): boolean {
     if (this.mode?.active && this.mode.key?.(k)) return true;
+    // Delete uprostřed posunu: posun končí a prvek se smaže; Backspace patří psanému číslu, prvek nesmaže.
+    if (this.mode?.active && k.key === 'Backspace') return true;
+    if (this.mode?.active && k.key === 'Delete') this.escape();
     const s = this.s;
     if (k.key === 'Tab') return this.cycle.next(k.shift);
     if ((k.key === 'Delete' || k.key === 'Backspace') && deleteFloorPick(s)) return true;

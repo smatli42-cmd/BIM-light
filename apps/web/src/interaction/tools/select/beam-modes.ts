@@ -2,11 +2,12 @@
 // (beam.move, jedno Undo); čtvereček na konci osy jediného vybraného trámu se táhne nebo klikne a klikne
 // (beam.moveEnd – pohne se jen uchopený konec, výška konce zůstane; základ 25). Přichytávání, Alt vypne.
 import { add, beamsAt, dist, findBeam, roundTo, sub, type Id, type Model, type Vec2 } from '@bim-light/core';
+import { dragSelection } from '../../../session/move-selection.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
-import { ClickOrDrag } from './click-or-drag.ts';
+import { ClickOrDrag, typedText } from './click-or-drag.ts';
 
 /** Trám pod kurzorem (uvnitř obrysu nebo do 3 px od něj). */
 export function beamUnder(s: Session, p: PointerInfo): Id | null {
@@ -38,8 +39,8 @@ export class BeamMoveMode implements Mode {
     private readonly start: PointerInfo,
   ) {}
 
-  private params() {
-    return { beamIds: this.s.selection.beams, vector: this.vector };
+  private get own(): [string, object] {
+    return ['beam.move', { beamIds: this.s.selection.beams, vector: this.vector }];
   }
 
   move(p: PointerInfo) {
@@ -53,7 +54,7 @@ export class BeamMoveMode implements Mode {
   up() {
     this.active = false;
     if (this.dragging && Math.hypot(this.vector.x, this.vector.y) > 0.5)
-      this.s.run('beam.move', this.params());
+      dragSelection(this.s, this.vector, this.own);
   }
 
   down() {
@@ -67,7 +68,7 @@ export class BeamMoveMode implements Mode {
   overlay(): Overlay {
     if (!this.dragging) return {};
     return {
-      previewModel: this.s.editor.preview('beam.move', this.params()),
+      previewModel: dragSelection(this.s, this.vector, this.own, true),
       lines: [[this.start.world, add(this.start.world, this.vector)]],
     };
   }
@@ -104,7 +105,7 @@ export class BeamEndMode extends ClickOrDrag {
   protected update(p: PointerInfo) {
     this.last = p;
     const r = this.s.snap(p.world, { from: this.other, alt: p.alt, exclude: new Set([this.beamId]) });
-    this.point = r.point;
+    this.point = this.byNumber(this.other, r.point);
     this.preview = this.s.editor.preview('beam.moveEnd', this.params());
   }
 
@@ -115,7 +116,13 @@ export class BeamEndMode extends ClickOrDrag {
   }
 
   tracker(): TrackerField[] {
-    return [{ label: 'Délka v půdorysu', value: trackerMm(dist(this.other, this.point)), active: false }];
+    return [
+      {
+        label: 'Délka v půdorysu',
+        value: typedText(this.s, trackerMm(dist(this.other, this.point))),
+        active: false,
+      },
+    ];
   }
 
   overlay(): Overlay {

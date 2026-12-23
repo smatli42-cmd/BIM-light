@@ -39,11 +39,11 @@ export interface FlatPick {
   readonly divider?: string;
 }
 
-/** Vybraná podlaha / strop ještě existuje (místnost, díly a čára po Zpět nebo sloučení, D3b). */
-function flatExists(model: Model, f: FlatPick): boolean {
+/** Vybraná plocha místnosti ještě existuje (místnost, díly a čára po Zpět nebo sloučení, D3b). */
+function pickExists(model: Model, f: FlatPick | FacePick): boolean {
   const room = model.rooms[f.roomId];
   if (!room) return false;
-  const d = divisionAt(room, f.place);
+  const d = divisionAt(room, 'place' in f ? f.place : `${f.wallId}:${f.side}`);
   const parts = [f.region, ...(f.parts ?? [])].filter((x): x is string => !!x);
   return (
     parts.every((id) => d.parts.some((x) => x.id === id)) &&
@@ -183,7 +183,12 @@ export class Selection {
     }
     if (lists) this.write(lists);
     if (this.face && (!model.rooms[this.face.roomId] || !model.elements[this.face.wallId])) this.face = null;
-    if (this.flat && !flatExists(model, this.flat)) this.flat = null;
+    // Zmizelý díl nebo čára (Zpět): zůstane vybraný celý líc.
+    else if (this.face && !pickExists(model, this.face)) {
+      const { roomId, wallId, side } = this.face;
+      this.face = { roomId, wallId, side };
+    }
+    if (this.flat && !pickExists(model, this.flat)) this.flat = null;
   }
 
   // Pohodlné čtení jednotlivých druhů – vše odvozené z jednoho záznamu.

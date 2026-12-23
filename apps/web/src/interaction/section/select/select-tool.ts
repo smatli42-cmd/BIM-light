@@ -170,6 +170,9 @@ export class SectionSelectTool implements SectionTool {
       this.cleanup();
       if (used) return true;
     }
+    // Delete uprostřed posunu: posun končí a prvek se smaže; Backspace patří psanému číslu, prvek nesmaže.
+    if (this.mode?.active && k.key === 'Backspace') return true;
+    if (this.mode?.active && k.key === 'Delete') this.escape();
     return k.key === 'Tab' && this.cycle.next(k.shift);
   }
 

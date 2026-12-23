@@ -85,6 +85,7 @@ export class PermDimDragMode implements Mode {
 /** Dočasná kóta: tažení posune čáru (jen v rozhraní), klik na číslo otevře pole. */
 export class TempDimDragMode implements Mode {
   active = true;
+  private readonly before: number | undefined;
   private dragging = false;
 
   constructor(
@@ -92,7 +93,9 @@ export class TempDimDragMode implements Mode {
     private readonly view: TempDimView,
     private readonly onText: boolean,
     private readonly start: PointerInfo,
-  ) {}
+  ) {
+    this.before = s.tempOffsets[view.key];
+  }
 
   move(p: PointerInfo) {
     if (!this.dragging && moved(p, this.start)) this.dragging = true;
@@ -109,8 +112,10 @@ export class TempDimDragMode implements Mode {
     return false;
   }
 
+  /** Esc vrátí čáru, kde byla před tahem. */
   escape() {
     this.active = false;
+    this.s.tempOffsets[this.view.key] = this.before;
   }
 
   overlay(): Overlay {

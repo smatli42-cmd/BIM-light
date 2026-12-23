@@ -68,7 +68,7 @@ export class Session {
   lenEnd: PathEnd = 'end';
   /** Směr nástroje Dělit podlahu v půdorysu (D3b; mezerník přepíná svisle → vodorovně → šikmo). */
   floorDivideDir: 'v' | 'h' | 'free' = 'v';
-  tempOffsets: Record<string, number> = {};
+  private readonly offsets: { of: string; at: Record<string, number | undefined> } = { of: '', at: {} };
   filter: SelectionFilter = ALL_CATEGORIES;
   clipboard: Clipboard | null = null;
   /** Volby příkazů nad výběrem (session/opening-defaults.ts). */
@@ -203,6 +203,13 @@ export class Session {
   /** Zpět / Znovu: jediná cesta z rozhraní, pravidla (hranice, rozdělaný nástroj) v session/history.ts. */
   undo = (): boolean => undoStep(this);
   redo = (): boolean => redoStep(this);
+
+  /** Odtažené čáry dočasných kót; patří právě vybraným prvkům, jiný výběr začíná bez nich. */
+  get tempOffsets(): Record<string, number | undefined> {
+    const of = this.selection.ids().join();
+    if (of !== this.offsets.of) Object.assign(this.offsets, { of, at: {} });
+    return this.offsets.at;
+  }
 
   setTool(id: ToolId) {
     this.menu = null;

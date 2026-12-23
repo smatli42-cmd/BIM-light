@@ -109,6 +109,7 @@ export class SectionTagTool implements SectionTool {
   }
 
   key(k: KeyInfo): boolean {
+    if (k.key === 'Backspace') return this.escape(); // poslední bod (standard ručního kreslení 2.12)
     return k.key === 'Enter' && this.finish();
   }
 

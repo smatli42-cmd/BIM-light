@@ -10,6 +10,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../../canvas/viewport.ts';
+import { dragSelection, isMixed } from '../../../session/move-selection.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
@@ -98,8 +99,11 @@ export class PressWallMode implements Mode {
       if (!p.shift) s.selection.only('wallIds', [this.wallId]);
       return;
     }
-    if (Math.hypot(this.vector.x, this.vector.y) > 0.5)
-      s.run('wall.move', { wallIds: s.selection.walls, vector: this.vector });
+    if (Math.hypot(this.vector.x, this.vector.y) > 0.5) dragSelection(s, this.vector, this.own);
+  }
+
+  private get own(): [string, object] {
+    return ['wall.move', { wallIds: this.s.selection.walls, vector: this.vector }];
   }
 
   down() {
@@ -112,11 +116,14 @@ export class PressWallMode implements Mode {
 
   overlay(): Overlay {
     if (!this.dragging) return {};
+    const lines: [Vec2, Vec2][] = [[this.start.world, add(this.start.world, this.vector)]];
+    if (isMixed(this.s.selection))
+      return { previewModel: dragSelection(this.s, this.vector, this.own, true), lines };
     const geoms = allWallGeometry(this.s.model, this.s.storeyId);
     const ghosts = this.s.selection.walls
       .map((id) => (geoms.get(id)?.outlines ?? []).map((loop) => loop.map((q) => add(q, this.vector))))
       .flat();
-    return { ghosts, lines: [[this.start.world, add(this.start.world, this.vector)]] };
+    return { ghosts, lines };
   }
 
   tracker() {
