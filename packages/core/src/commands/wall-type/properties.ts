@@ -7,6 +7,7 @@ import type { WallProperties } from '../../wall-props/types.ts';
 import { wallTypeOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { putValidType } from './shared.ts';
 
 export const wallTypeSetProperties = defineCommand<{ typeId: Id; properties: Partial<WallProperties> }>({
   name: 'wallType.setProperties',
@@ -20,7 +21,7 @@ export const wallTypeSetProperties = defineCommand<{ typeId: Id; properties: Par
   run(model, p) {
     const t = wallTypeOf(model, p.typeId);
     const next = { ...t, properties: { ...typeProperties(t), ...p.properties } };
-    return { model: { ...model, wallTypes: { ...model.wallTypes, [t.id]: next } } };
+    return { model: putValidType(model, next) };
   },
 });
 
@@ -41,6 +42,6 @@ export const wallTypeSetMark = defineCommand<{ typeId: Id; mark: string }>({
     if (!mark) fail('invalid', 'Značka nesmí být prázdná');
     const clash = Object.values(model.wallTypes).find((x) => x.id !== t.id && x.mark === mark);
     if (clash) fail('invalid', `Značku ${mark} už má typ „${clash.name}“`);
-    return { model: { ...model, wallTypes: { ...model.wallTypes, [t.id]: { ...t, mark } } } };
+    return { model: putValidType(model, { ...t, mark }) };
   },
 });

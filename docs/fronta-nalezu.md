@@ -92,7 +92,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 09-6 | nízký | D | `wall.setThickness` při každé tloušťce založí nový typ stěny bez původu; staré nepoužité typy zůstávají (`commands/wall/thickness.ts`). |
 | 11-1 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`wall-type/usage.ts`, `wallType.delete` přepíše i typ vikýře): „Použití typu stěny“ nezná typy vikýře – `wallType.purgeUnused` smaže typ, na který vikýř odkazuje (`commands/wall-type/edit.ts`). |
 | 11-2 | nízký | C | Mezipaměť spodku a vršku stěn vůči deskám je klíčovaná celým `Model` – každý příkaz i náhled ji zahodí (`wall-height/base-slab.ts`). *(podezření)* |
-| 11-3 | nízký | D | `wallType.setProperties` a `setMark` zapisují typ mimo společnou `putValidType` (`commands/wall-type/properties.ts`). |
 | 12-2 | nízký | C | Tři mezipaměti napojení jsou globální proměnné modulu společné všem editorům a drží staré stěny (`junction/wall.ts`, `solve.ts`, `absent.ts`). |
 | 12-3 | nízký | A | Kříž dvou stěn se řeší jen v prvním průsečíku – oblouk protínající stěnu dvakrát se napojí jen jednou (`junction/solve.ts`). |
 | K8-2 ([stav](STAV-chyby-prikazu.md)) | nízký | D | Neověřeno testem: zrcadlení stěny s nahrazením a elektro (39-1), zrcadlení desky s body na ose (25-1), rozdělení obloukové stěny s kótou po oblouku (09-3). |

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../../drawing/primitives.ts';
+import { sequentialIds } from '../../ids/index.ts';
 import { parseProject, serializeProject } from '../../persistence/project-file.ts';
 import { fixture, type Fixture } from '../../testing/fixture.ts';
 import { drawView } from '../../view/draw-view.ts';
 import { bandThickness, crossSection } from '../../wall/layers.ts';
+import { createCoreRegistry } from '../all.ts';
+import { Editor } from '../editor.ts';
 
 const mat = (f: Fixture, name: string) => Object.values(f.model.materials).find((m) => m.name === name)!.id;
 const layers = (f: Fixture, typeId: string) => f.model.wallTypes[typeId]!.bands[0]!.layers;
@@ -173,5 +176,23 @@ describe('plán stěn Z1 / kresba: Studie vs. Projekt', () => {
     expect(prims.filter((p) => p.kind === 'hatch')).toHaveLength(3);
     const boundaries = prims.filter((p) => p.kind === 'line' && p.source?.role === 'hranice vrstvy');
     expect(boundaries).toHaveLength(2);
+  });
+});
+
+describe('fronta 11-3: vlastnosti a značka typu jdou společnou kontrolou typu', () => {
+  it('fronta 11-3: typ s vadnou skladbou odmítnou stejně jako přejmenování; obsazenou značku dál odmítnou', () => {
+    const f = fixture();
+    const [id, other] = [threeLayers(f), f.type('Zdivo 300')];
+    expect(fails(f, 'wallType.setMark', { typeId: id, mark: f.model.wallTypes[other]!.mark })).toContain(
+      'už má',
+    );
+    expect(fails(f, 'wallType.setMark', { typeId: id, mark: 'S77' })).toBe('');
+    expect(f.model.wallTypes[id]?.mark).toBe('S77');
+    const t = f.model.wallTypes[id]!;
+    const model = { ...f.model, wallTypes: { ...f.model.wallTypes, [id]: { ...t, bands: [] } } };
+    const editor = new Editor(model, { registry: createCoreRegistry(), newId: sequentialIds(9) });
+    const ok = (name: string, p: object) => editor.execute(name, { typeId: id, ...p }).ok;
+    expect(ok('wallType.setProperties', { properties: { fireRating: 'EI 60' } })).toBe(false);
+    expect(ok('wallType.setMark', { mark: 'S78' })).toBe(false);
   });
 });
