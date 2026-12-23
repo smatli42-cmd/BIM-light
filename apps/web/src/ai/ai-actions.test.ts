@@ -195,7 +195,7 @@ describe('revize 2026-12-24 / RD-20 až RD-22: okno AI', () => {
     await askAi(s, 'ahoj', { send: fakeSend([{}]) });
     const send = fakeSend([{ text: 'Jsem tu.' }]);
     await askAi(s, 'pokračuj', { send });
-    const empty = send.requests[0]?.messages.filter((m) => m.content.length === 0);
+    const empty = send.requests[0]?.messages.filter((m) => !m.content?.length);
     expect(empty).toEqual([]);
     expect(text(s)).toContain('Jsem tu.');
   });
