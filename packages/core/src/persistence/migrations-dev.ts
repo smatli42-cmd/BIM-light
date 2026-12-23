@@ -4,6 +4,7 @@ import { withFootings } from '../footing/project.ts';
 import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import type { Migrations } from './migrate.ts';
+import { displayV16toV17 } from '../style/migrate-v157.ts';
 
 export const DEV_STEPS: Migrations = {
   // 110 → 111 (vývojová fáze, bez převodu): Editor 2D ED2 – bloky `blocks` (prázdné), vlastník kresby `block`,
@@ -146,4 +147,10 @@ export const DEV_STEPS: Migrations = {
   // 156 → 157 (bez převodu): situace – pohled druhu `site` s nepovinným `sitePlan` (podklady, posunutá čísla), parcela
   // má nepovinné místo čísla, den stažení, druh, využití a označení, snímek `use: 'plan'`, pozemek `parcelsBox`.
   156: (data) => data,
+  // 157 → 158 (bez převodu – jen verze nastavení zobrazení 17): NZ5 – značka schodiště jsou položky `stair.*`
+  // stylu a pohledu; dřívější `stairSymbol` ve stylu přestane působit.
+  157: (data) => {
+    const display = data['display'] as Record<string, unknown> | undefined;
+    return display ? { ...data, display: { ...displayV16toV17(display), schemaVersion: 17 } } : data;
+  },
 };
