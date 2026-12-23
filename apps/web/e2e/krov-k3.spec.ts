@@ -85,9 +85,12 @@ test('K3 / editor typů Trámy: tvar profilu IPE s tloušťkami, náhled průře
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tool-beam').click();
   await page.getByTestId('new-beam-types').click();
-  await page.getByTestId('beam-type-profile').selectOption('ipe');
+  const head = page.getByTestId('fp-sec-sec-head');
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+  await page.getByTestId('beam-type-profile-ipe').click();
   await expect(page.getByTestId('beam-type-profile-tw')).toBeVisible();
-  await expect(page.getByTestId('beam-type-preview')).toContainText('I ');
+  await expect(page.getByTestId('fp-sec-sec-sum')).toContainText('I ');
+  await expect(page.getByTestId('type-preview')).toHaveAttribute('data-view', 'pr');
 });
 
 test('pokyn uživatele 2026-11-29 / prvky krovu: scéna krov-schema, dlaždice přepnou na Hambalek a Vzpěru', async ({

@@ -53,11 +53,8 @@ Typ určuje **madlo** (kulaté / obdélníkové i ploché), **sloupky** (průře
 na začátku, konci a v každém lomu trasy), **výplň** (svislé pruty, vodorovná lanka ve sklonu ramene, sklo,
 plech, bez výplně) se spodní mezerou a **přesah madla** za první a poslední stupeň. V knihovně jsou typy *Ocel –
 svislé pruty*, *Ocel – vodorovná lanka* a *Sklo s madlem*. Typy upravíš v **Editoru typů › Zábradlí** (tlačítko
-*Správce typů…* v info boxu): seznam typů, náhled pohledu na zábradlí, nový typ z knihovny, Duplikovat, Smazat.
-Nad poli každé sekce je **obrázek volby** pod myší (kotvení sloupku v řezu, madlo, výplň a přesahy v pohledu),
-zvýrazněné je to, co volba mění – stejně jako u schodiště (Obrázky voleb v Editoru typů).
-
-Nové okno s velkým náhledem popisuje stránka [Typy trámů a zábradlí](napoveda:typy-tramu).
+*Správce typů…* v info boxu). Velký náhled v něm zvýrazní, co mění pole pod myší; podrobně
+[Typy trámů a zábradlí](napoveda:typy-tramu).
 
 ## Profily, přesah a konce
 

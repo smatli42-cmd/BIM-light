@@ -38,17 +38,21 @@ test('požadavek uživatele 2026-12-09: Editor typů › Schodiště – obráze
   expect(color).not.toBe('rgb(0, 0, 0)');
 });
 
-test('požadavek uživatele 2026-12-09: Editor typů › Zábradlí – obrázek kotvení sloupku a výplně', async ({
+test('požadavek uživatele 2026-12-09: Editor typů › Zábradlí – náhled zvýrazní kotvení sloupku a výplň pod myší', async ({
   page,
 }) => {
   await openStairTypes(page);
   await page.getByTestId('type-kind-railings').click();
-  const editor = page.getByTestId('railing-type-editor');
-  await expect(editor).toBeVisible();
-  await editor.getByTestId('railing-type-mount').hover();
-  const pic = editor.locator('[data-pic-key="posts.mount"]');
-  await expect(pic).toContainText('Kotvení sloupku');
-  await expect(pic.locator('[data-highlight]')).toHaveCount(1);
-  await editor.getByTestId('railing-type-infill').hover();
-  await expect(editor.locator('[data-pic-key="infill.kind"]')).toContainText('Výplň');
+  const open = async (name: string) => {
+    const head = page.getByTestId(`fp-sec-${name}-head`);
+    if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+  };
+  await open('post');
+  await page.getByTestId('railing-type-mount-top').hover();
+  await expect(page.getByTestId('type-hint')).toContainText('Kotvení');
+  await expect(page.locator('.ts-stage .hot[data-d~="anc"]').first()).toBeAttached();
+  await open('fill');
+  await page.getByTestId('railing-type-infill-bars').hover();
+  await expect(page.getByTestId('type-hint')).toContainText('Výplň');
+  await expect(page.locator('.ts-stage .hot[data-d~="fill"]').first()).toBeAttached();
 });

@@ -36,13 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'editor-typu-tramy',
-    description:
-      'Editor typů – Trámy a Zábradlí s velkým náhledem: průřez, zakončení, prvek krovu, řez a zábradlí na schodech',
-    owner: 'editor-typu-tramy',
-    until: '2027-01-12',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

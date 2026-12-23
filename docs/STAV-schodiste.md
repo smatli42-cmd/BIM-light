@@ -294,8 +294,9 @@ Schodiště i zábradlí pod i nad rovinou řezu perem 1; pero je ve významech 
   (`railing/stair-posts.ts`), spodek na nášlapu, nebo kotvené z boku o délku kotvení pod nášlap; sloupky na
   podestě stojí na podestě. Typ: `posts.mount` (shora / z boku), `posts.onTread` (u přední hrany / uprostřed /
   u zadní hrany), `posts.anchor`; migrace 70 → 71.
-- Editor typů › Zábradlí (`ui/type-editor/RailingTypes.tsx`): seznam, náhled pohledu z dílů jádra, nový typ
-  z knihovny, název, značka, sekce typu, Duplikovat, Smazat; v info boxu tlačítko *Správce typů…*.
+- Editor typů › Zábradlí: od 23. 12. 2026 okno s velkým náhledem (`ui/type-editor/member-types/`, schváleno
+  uživatelem 23. 12. 2026, `docs/editor-typu-tramy.md`); v info boxu tlačítko *Správce typů…*. Obrázky voleb
+  zábradlí z `type-picture/` nahradil náhled.
 
 ### S3 zábradlí (2026-12-02) – scéna `?ukazka=zabradli`, zábradlí i v `dum`
 

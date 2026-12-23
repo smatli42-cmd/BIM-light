@@ -1,5 +1,8 @@
 # BIM-light – stav: krov
 
+**Editor typů – Trámy** má od 23. 12. 2026 velký náhled (schváleno uživatelem 23. 12. 2026), stav a rozhodnutí jsou
+v `docs/editor-typu-tramy.md`.
+
 Krov S4 (trám, generátor, výstupy) – vyčleněno z `docs/STAV-strechy.md` 2026-11-28 (souhlas uživatele, čisté
 přesunutí). Střechy S1–S3 a jejich rozhodnutí jsou dál v `docs/STAV-strechy.md`. Zadání:
 `docs/rozhodnuti-prvky-stavby.md` sekce 11 (krovy) a 15 (výměny, vikýře).

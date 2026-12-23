@@ -81,13 +81,15 @@ test('katalog-schodiste 32: Editor typů › Zábradlí – náhled, místo slou
   });
   await page.getByTestId('tool-railing').click();
   await page.getByTestId('railing-type-manager').click();
-  await expect(page.getByTestId('railing-type-editor')).toBeVisible();
-  await expect(page.getByTestId('railing-type-preview')).toBeVisible();
-  await page.getByTestId('railing-type-on-tread').last().selectOption('front');
+  await expect(page.getByTestId('type-preview')).toBeVisible();
+  const post = page.getByTestId('fp-sec-post-head');
+  if ((await post.getAttribute('aria-expanded')) !== 'true') await post.click();
+  await page.getByTestId('railing-type-on-tread-front').click();
   const types = () => page.evaluate(() => Object.values(window.__bim!.model().railingTypes));
   await expect.poll(async () => (await types()).some((t) => t.posts.onTread === 'front')).toBe(true);
   const before = (await types()).length;
-  await page.getByTestId('railing-type-new').selectOption('sklo');
+  await page.getByTestId('window-type-new').click();
+  await page.getByTestId('type-template-sklo').click();
   await expect.poll(async () => (await types()).length).toBe(before + 1);
 });
 

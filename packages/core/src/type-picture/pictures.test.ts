@@ -1,4 +1,4 @@
-// Obrázky voleb typu schodiště a zábradlí v Editoru typů (požadavek uživatele 2026-12-09, Archicad – náhled
+// Obrázky voleb typu schodiště v Editoru typů (požadavek uživatele 2026-12-09, Archicad – náhled
 // u každé volby): každá volba má obrázek, obrázek se kreslí jádrem ze vzoru a mění se podle zvolené hodnoty.
 import { describe, expect, it } from 'vitest';
 import { STAIR_PART_FIELDS } from '../commands/stair/assembly-fields.ts';
@@ -8,8 +8,7 @@ import { buildSample, findSample } from '../samples/index.ts';
 import { assemblyFromLibrary } from '../stair/parts/library.ts';
 import { STAIR_PART_KINDS, type StairPart } from '../stair/parts/types.ts';
 import type { StairType } from '../stair/types.ts';
-import { railingTypePicture, stairPartPicture, stairTypePicture } from './pictures.ts';
-import { RAILING_TYPE_PICTURES } from './railing-options.ts';
+import { stairPartPicture, stairTypePicture } from './pictures.ts';
 import { partPictureKeys, STAIR_PART_PICTURES, STAIR_TYPE_PICTURES } from './stair-options.ts';
 
 const R = 'požadavek uživatele 2026-12-09 (obrázky voleb)';
@@ -46,16 +45,10 @@ describe(`${R}: každá volba má obrázek`, () => {
       expect(Object.keys(STAIR_PART_PICTURES[kind]).sort(), kind).toEqual([...keys].sort());
     }
   });
-
-  it(`${R}: každé pole typu zábradlí má obrázek; katalog nemá pole navíc`, () => {
-    const m = project('schodiste-obrazky-typu');
-    const keys = new Set(Object.values(m.railingTypes).flatMap((t) => optionKeys(t)));
-    expect(Object.keys(RAILING_TYPE_PICTURES).sort()).toEqual([...keys].sort());
-  });
 });
 
 describe(`${R}: obrázky kreslí jádro ze vzoru`, () => {
-  it(`${R}: všechny volby typu a dílů schodiště i zábradlí se nakreslí; zvýraznění barvou motivu`, () => {
+  it(`${R}: všechny volby typu a dílů schodiště se nakreslí; zvýraznění barvou motivu`, () => {
     const m = project('schodiste-obrazky-typu');
     const t = firstType(m);
     // Nášlapy a schodnice typu bez skladby (Editor je ukáže jen u konstrukce se schodnicemi).
@@ -77,9 +70,6 @@ describe(`${R}: obrázky kreslí jádro ze vzoru`, () => {
         if (STAIR_PART_PICTURES[p.kind][f]?.region !== 'plan')
           expect(svg, `${p.id}.${f}`).toContain('data-highlight');
       }
-    const rt = Object.values(m.railingTypes)[0]!;
-    for (const k of Object.keys(RAILING_TYPE_PICTURES))
-      expect(svgOf(railingTypePicture(m, rt, k)), k).toContain('data-highlight');
   });
 
   it(`${R}: díl Prut (vřeteno) se kreslí na vzoru vřetenového schodiště`, () => {

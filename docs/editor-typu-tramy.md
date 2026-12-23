@@ -1,8 +1,8 @@
 # Editor typů – Trámy a Zábradlí: stav a rozhodnutí
 
-Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.4, 2.5 a krok 3 z oddílu 6. Přepínač
-`?flags=editor-typu-tramy`, ukázka `?ukazka=editor-typu-tramy`. Bez přepínače zůstává dnešní editor. Formát dat má
-nová pole (jedno zvýšení `SCHEMA_VERSION`, bez převodu): u typu trámu `startCut`, `endCut`, `role`, `description`,
+Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.4, 2.5 a krok 3 z oddílu 6. **Schváleno
+uživatelem 23. 12. 2026, zapnuto natrvalo**, starý formulář je smazaný. Ukázka `?ukazka=editor-typu-tramy`. Formát dat
+151 má nová pole (jedno zvýšení `SCHEMA_VERSION`, bez převodu): u typu trámu `startCut`, `endCut`, `role`, `description`,
 `ifcClass`, u typu zábradlí `description`.
 
 ## Kde co je
@@ -16,9 +16,9 @@ nová pole (jedno zvýšení `SCHEMA_VERSION`, bez převodu): u typu trámu `sta
   `type-holders.ts` kdo typ drží; `type-cut/railing.ts` vzorek zábradlí na schodech.
 - Příkazy `beamType.*` a `railingType.*` (`duplicate` s kusy, `delete` s náhradou, `purgeUnused`).
 
-## Co je dnes × kde je teď
+## Co bylo ve starém formuláři × kde je teď
 
-| Dnes | Teď |
+| Dřív | Teď |
 | --- | --- |
 | Seznam typů, hledání, počet použití | seznam vlevo se skupinami, miniaturou a počtem |
 | Značka, název, Duplikovat, Smazat | hlava typu, mazání v ⋯ (použitý typ jde nahradit jiným) |
@@ -36,7 +36,7 @@ nová pole (jedno zvýšení `SCHEMA_VERSION`, bez převodu): u typu trámu `sta
 
 Nové: materiál madla, sloupků a výplně, popis do výpisu, třída IFC trámu, kopie jen pro vybrané kusy, úklid.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code (schváleno s funkcí)
 
 1. **Pořadí zakončení** nového trámu: zadané v příkazu > napojení na prvek, na kterém konec leží > výchozí z typu.
    Zakončení vázané na jiný prvek se hledá do 500 mm od konce; když tam nic není, konec je kolmý.
@@ -57,5 +57,7 @@ Nové: materiál madla, sloupků a výplně, popis do výpisu, třída IFC trám
 12. **Skupina „Ostatní“** v seznamu trámů je pro jiné materiály než dřevo a ocel; prázdná se neukazuje.
 13. **Věta o přesahu** v Koncích madla („platí na koncích na rameni schodů“) je navíc proti maketě.
 14. **Nový typ zábradlí ze vzoru** je vždy čistý vzor z knihovny. Dřív se kopíroval typ v projektu i s úpravami;
-    platí i bez přepínače, protože příkaz je společný.
+    platí všude, příkaz je společný.
 15. **Výchozí prvek krovu** převezme nástroj Trám, když typ vybereš v panelu nebo ho změníš v editoru.
+16. **Obrázky voleb zábradlí** (`type-picture/railing-options.ts`) zmizely se starým formulářem; totéž ukazuje velký
+    náhled se zvýrazněním. Schodiště je má dál.

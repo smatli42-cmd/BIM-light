@@ -1,4 +1,4 @@
-// Editor typů – Trámy a Zábradlí ve variantě A (docs/maketa-editor-typu-ostatni.md, přepínač ?flags=editor-typu-tramy):
+// Editor typů – Trámy a Zábradlí ve variantě A (docs/maketa-editor-typu-ostatni.md):
 // data pro kostru okna (shell/) z typů projektu. Druh dodá seznam, pole, pohledy a sekce; hlava, rozepsané hodnoty
 // a hranice Zpět jsou společné.
 import type { Model } from '@bim-light/core';
@@ -6,7 +6,6 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { openUndoScope } from '../../../session/history.ts';
 import type { Session } from '../../../session/session.ts';
-import { windowUi } from '../../../session/window-state.ts';
 import type { FieldHint } from '../../field-picture/active-field.ts';
 import { useDrafts } from '../../field-picture/FieldScope.tsx';
 import type { PanelStore } from '../../field-picture/panel-memory.ts';
@@ -36,7 +35,7 @@ export const keepMemberType = (kind: MemberKind) => (s: Session) => {
 export function MemberShell({ s, kind }: { s: Session; kind: MemberEditor }) {
   // Zpět v okně nevrátí nic staršího než jeho otevření (společná hranice se všemi druhy typů).
   useEffect(() => {
-    openUndoScope(s, 'type-editor', () => s.typeEditor !== null || !!windowUi(s).editor?.back);
+    openUndoScope(s, 'type-editor', () => s.typeEditor !== null);
   }, [s]);
   const [drafts, setDraft] = useDrafts();
   const [dim, setDim] = useState<{ id: string; v: number } | null>(null);

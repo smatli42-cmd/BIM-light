@@ -3,7 +3,6 @@
 import { defaultLabelType } from '@bim-light/core';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { MATERIALS_TAB } from '../../session/material-pick.ts';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
@@ -17,19 +16,11 @@ export const WINDOWS_TAB = '#okna';
 export const SLABS_TAB = '#desky';
 export const ROOFS_TAB = '#strechy';
 
-export type OwnKind =
-  'openings' | 'dormers' | 'stairs' | 'railings' | 'coverings' | 'appearances' | 'labels' | 'materials';
-export type Kind = 'walls' | 'slabs' | 'roofs' | 'beams' | OwnKind;
-export const OWN: readonly Kind[] = [
-  'openings',
-  'dormers',
-  'stairs',
-  'railings',
-  'coverings',
-  'appearances',
-  'labels',
-  'materials',
-];
+/** Druhy s velkým náhledem (kostra shell/). */
+export type ShellKind = 'walls' | 'slabs' | 'roofs' | 'beams' | 'openings' | 'railings';
+/** Druhy s vlastním tělem okna. */
+export type OwnKind = 'dormers' | 'stairs' | 'coverings' | 'appearances' | 'labels' | 'materials';
+export type Kind = ShellKind | OwnKind;
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 export const KINDS: [string, string, boolean][] = [
@@ -60,8 +51,7 @@ export function firstOf(s: Session, kind: Kind): string | null {
   if (kind === 'appearances') return APPEARANCES_TAB;
   if (kind === 'labels') return defaultLabelType(s.model.display, 'furniture').id;
   if (kind === 'roofs') return roofDefaults(s).typeId || ROOFS_TAB;
-  if (kind === 'beams')
-    return Object.keys(s.model.beamTypes)[0] ?? (flag('editor-typu-tramy') ? BEAMS_TAB : null);
+  if (kind === 'beams') return Object.keys(s.model.beamTypes)[0] ?? BEAMS_TAB;
   if (kind === 'walls')
     return s.model.wallTypes[s.wallTypeId] ? s.wallTypeId : (Object.keys(s.model.wallTypes)[0] ?? null);
   return s.model.slabTypes[s.slab.typeId] ? s.slab.typeId : (Object.keys(s.model.slabTypes)[0] ?? SLABS_TAB);

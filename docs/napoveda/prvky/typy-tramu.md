@@ -7,7 +7,7 @@ poradi: 36
 **Typ** drží to, co mají kusy společné: u trámu průřez a materiál, u zábradlí madlo, sloupky a výplň. Změna typu se
 projeví na všech jeho kusech v modelu.
 
-## Editor typů s velkým náhledem (zatím `?flags=editor-typu-tramy`)
+## Editor typů s velkým náhledem
 
 *Editor typů ▸ Trámy / Zábradlí* má vlevo seznam typů s počtem kusů, uprostřed **velký náhled** a vpravo sekce;
 zavřené ukazují souhrn. Vyzkoušej na [ukázce trámů a zábradlí](ukazka:editor-typu-tramy).

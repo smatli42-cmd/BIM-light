@@ -1,4 +1,4 @@
-// Editor typů – Trámy a Zábradlí (docs/maketa-editor-typu-ostatni.md 2.4 a 2.5, ?flags=editor-typu-tramy, scéna
+// Editor typů – Trámy a Zábradlí (docs/maketa-editor-typu-ostatni.md 2.4 a 2.5, scéna
 // editor-typu-tramy): náhled, sekce, kóty a kopie. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
 import { typeKind } from './helpers.ts';
@@ -26,7 +26,7 @@ const type = (page: Page, kind: 'beamTypes' | 'railingTypes', mark: string) =>
 
 async function open(page: Page, kind: string, mark: string, size = { width: 1600, height: 1000 }) {
   await page.setViewportSize(size);
-  await page.goto('./?flags=editor-typu-tramy&ukazka=editor-typu-tramy');
+  await page.goto('./?ukazka=editor-typu-tramy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
   await typeKind(page, kind);
@@ -171,13 +171,4 @@ test(`${M} / 3: velikost Velké na 1366 × 768 a úzké okno nic neořízne`, as
       expect(over, `${kind} ${width}`).toEqual([0]);
     }
   }
-});
-
-test(`${M}: bez přepínače zůstává dnešní editor trámů a zábradlí`, async ({ page }) => {
-  await page.goto('./?ukazka=editor-typu-tramy');
-  await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
-  await typeKind(page, 'railings');
-  await expect(id(page, 'type-editor-dialog')).toBeVisible();
-  await expect(page.locator('.ts-stage')).toHaveCount(0);
 });

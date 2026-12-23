@@ -3,7 +3,6 @@
 // obrázek kreslí kopie vzoru stejným jádrem jako výkres (základ 4).
 import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import type { RailingType } from '../railing/types.ts';
 import { buildSample } from '../samples/build.ts';
 import { findSample } from '../samples/index.ts';
 import type { Stair, StairType } from '../stair/types.ts';
@@ -43,29 +42,18 @@ export function pictureStyleId(project: Model): string {
 }
 
 /**
- * Vzor s typy, materiály a pravidly projektu (typ schodiště nebo zábradlí místo vzorového). Nastavení zobrazení
+ * Vzor s typy, materiály a pravidly projektu (typ schodiště místo vzorového). Nastavení zobrazení
  * projektu se vloží až při kresbě (render.ts) – příkazy vzoru (řez) hledají styly vzoru.
  */
-export function sampleWith(
-  key: string,
-  project: Model,
-  t: { stair?: StairType; railing?: RailingType },
-): Model {
+export function sampleWith(key: string, project: Model, type: StairType): Model {
   const m = pictureSample(key);
   const s = sampleStair(m);
-  const stairTypes = t.stair ? { ...m.stairTypes, [s.typeId]: { ...t.stair, id: s.typeId } } : m.stairTypes;
-  const railing = Object.values(m.railings ?? {})[0];
-  const railingTypes =
-    t.railing && railing
-      ? { ...m.railingTypes, [railing.typeId]: { ...t.railing, id: railing.typeId } }
-      : m.railingTypes;
   return {
     ...m,
     materials: { ...m.materials, ...project.materials },
     stairRules: { ...m.stairRules, ...project.stairRules },
     railingRules: { ...m.railingRules, ...project.railingRules },
     beamTypes: { ...m.beamTypes, ...project.beamTypes },
-    stairTypes,
-    railingTypes,
+    stairTypes: { ...m.stairTypes, [s.typeId]: { ...type, id: s.typeId } },
   };
 }

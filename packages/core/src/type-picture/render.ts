@@ -8,8 +8,6 @@ import { drawingToSvg } from '../drawing/svg.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { MAIN_MODEL, type Model } from '../model/types.ts';
-import { railingGeometry } from '../railing/geometry.ts';
-import { railingSolids } from '../railing/solids.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import { drawSection } from '../section/draw.ts';
 import { effectiveFrame } from '../section/frame.ts';
@@ -20,11 +18,10 @@ import { drawView } from '../view/draw-view.ts';
 import { regionFrame, type Box, type PictureRegion, type RegionFrame } from './regions.ts';
 import { sampleStair } from './sample.ts';
 
-/** Co obrázek zvýrazní: díl skladby, tělesa schodiště podle klíče, díly zábradlí podle druhu. */
+/** Co obrázek zvýrazní: díl skladby, tělesa schodiště podle klíče. */
 export type PictureHighlight =
   | { readonly kind: 'part'; readonly partId: string }
-  | { readonly kind: 'stair'; readonly match: readonly string[] }
-  | { readonly kind: 'railing'; readonly match: readonly string[] };
+  | { readonly kind: 'stair'; readonly match: readonly string[] };
 
 const PICTURE_ID = '__type_picture__';
 /** 1 mm na papíře = 96 / 25,4 px; obrázek se kreslí dvojnásobně a zobrazí v polovině (ostré čáry). */
@@ -68,12 +65,6 @@ export interface Look {
 const withoutRailings = (m: Model): Model => ({ ...m, railings: {} });
 
 function solidsFor(m: Model, h: PictureHighlight): StairSolid[] {
-  if (h.kind === 'railing') {
-    const r = Object.values(m.railings ?? {})[0];
-    const g = r && railingGeometry(m, r);
-    if (!g || typeof g === 'string') return [];
-    return railingSolids(g.parts).filter((x) => h.match.includes(x.key.split(':')[0] ?? ''));
-  }
   const all = stairAllSolids(m, sampleStair(m));
   if (h.kind === 'part') return all.filter((x) => x.partId === h.partId);
   if (h.match.includes('all')) return all;

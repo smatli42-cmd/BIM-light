@@ -1,9 +1,8 @@
 // Výřezy obrázků voleb typu (požadavek uživatele 2026-12-09): kde na vzorovém schodišti je to, co volba mění –
-// nástup, výstup, rameno, pár stupňů, podesta (řez v ose), příčný řez ramenem, půdorys, pohled na zábradlí.
+// nástup, výstup, rameno, pár stupňů, podesta (řez v ose), příčný řez ramenem, půdorys.
 // Řez v ose a příčný řez jsou čáry v půdorysu; výřez je obdélník ve výkresu řezu (u po čáře, z = výška).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { railingGeometry } from '../railing/geometry.ts';
 import { boxOf, grow, stairPoints } from '../stair/context.ts';
 import { stairGeometry, type StairGeometry } from '../stair/geometry.ts';
 import type { Stair } from '../stair/types.ts';
@@ -11,20 +10,7 @@ import { sampleStair } from './sample.ts';
 
 /** Výřez obrázku: řez v ose ramen, příčný řez, půdorys. */
 export type PictureRegion =
-  | 'whole'
-  | 'flight'
-  | 'steps'
-  | 'foot'
-  | 'head'
-  | 'landing'
-  | 'cross'
-  | 'plan'
-  | 'elevation'
-  | 'elevation-head'
-  | 'rail-cross'
-  | 'rail'
-  | 'post-foot'
-  | 'spindle';
+  'whole' | 'flight' | 'steps' | 'foot' | 'head' | 'landing' | 'cross' | 'plan' | 'spindle';
 
 export const PICTURE_REGIONS: readonly PictureRegion[] = [
   'whole',
@@ -35,11 +21,6 @@ export const PICTURE_REGIONS: readonly PictureRegion[] = [
   'landing',
   'cross',
   'plan',
-  'elevation',
-  'elevation-head',
-  'rail-cross',
-  'rail',
-  'post-foot',
   'spindle',
 ];
 
@@ -88,12 +69,9 @@ function ctxOf(m: Model): Ctx | string {
   return { g, s, y, x0: Math.min(...xs), x1: Math.max(...xs), h: g.steps.riser, b: g.steps.tread };
 }
 
-/**
- * Řez v ose ramen s pohledem doleva (u roste od začátku čáry); u pohledu na zábradlí vede čára před zábradlím
- * vzoru (vpravo od ramene), takže nic neprořízne a zábradlí i schodiště jsou v pohledu.
- */
-function axis(c: Ctx, b: Box, railing = false): RegionFrame {
-  const y = railing ? c.y - c.s.width / 2 - 300 : c.y;
+/** Řez v ose ramen s pohledem doleva (u roste od začátku čáry). */
+function axis(c: Ctx, b: Box): RegionFrame {
+  const y = c.y;
   const start = { x: c.x0 - REACH, y };
   const end = { x: c.x1 + REACH, y };
   const shift = (p: Vec2) => ({ x: p.x - start.x, y: p.y });
@@ -101,12 +79,12 @@ function axis(c: Ctx, b: Box, railing = false): RegionFrame {
     kind: 'section',
     line: { start, end, direction: 'left' },
     box: { min: shift(b.min), max: shift(b.max) },
-    railing,
+    railing: false,
   };
 }
 
 /** Příčný řez v místě x (pohled ve směru výstupu); u = (y + REACH) − y bodu. */
-function cross(c: Ctx, x: number, z: number, railing: boolean): RegionFrame {
+function cross(c: Ctx, x: number, z: number): RegionFrame {
   const half = c.s.width / 2;
   const start = { x, y: c.y + half + REACH };
   const end = { x, y: c.y - half - REACH };
@@ -114,35 +92,14 @@ function cross(c: Ctx, x: number, z: number, railing: boolean): RegionFrame {
   return {
     kind: 'section',
     line: { start, end, direction: 'left' },
-    box: box(u(c.y + half + 450), z - 650, u(c.y - half - 450), z + (railing ? 1350 : 450)),
+    box: box(u(c.y + half + 450), z - 650, u(c.y - half - 450), z + 450),
     depth: 150,
-    railing,
+    railing: false,
   };
 }
 
 /** Výška nášlapu stupně nad ±0 v místě x na prvním rameni (vzor: přímé rameno). */
 const zAt = (c: Ctx, x: number) => c.g.bottom + Math.max(0, ((x - c.x0) / c.b) * c.h);
-
-/** První sloupek zábradlí za nástupem (příčný řez zábradlím jím prochází): x, y, spodek a vršek. */
-function firstPost(m: Model, c: Ctx) {
-  const r = Object.values(m.railings ?? {})[0];
-  const g = r && railingGeometry(m, r);
-  const posts = g && typeof g !== 'string' ? g.parts.bars.filter((x) => x.kind === 'post') : [];
-  const p = posts.find((x) => x.a.x > c.x0 + c.b);
-  const x = p?.a.x ?? c.x0 + 2.5 * c.b;
-  const z0 = p ? Math.min(p.a.z, p.b.z) : zAt(c, x);
-  return { x, y: p?.a.y ?? c.y - c.s.width / 2, z0, z1: p ? Math.max(p.a.z, p.b.z) : z0 + 1000 };
-}
-
-/** Příčný řez sloupkem s výřezem jen kolem zábradlí (madlo, nebo pata sloupku). */
-function railDetail(m: Model, c: Ctx, at: 'rail' | 'foot'): RegionFrame {
-  const p = firstPost(m, c);
-  const f = cross(c, p.x, zAt(c, p.x), true);
-  const u = (f.line?.start.y ?? 0) - p.y;
-  const z = at === 'rail' ? p.z1 : p.z0;
-  const b = at === 'rail' ? box(u - 300, z - 250, u + 300, z + 150) : box(u - 500, z - 450, u + 350, z + 300);
-  return { ...f, box: b };
-}
 
 /** Rámec výřezu pro kopii vzoru; chyba = text (schodiště nejde spočítat). */
 export function regionFrame(m: Model, region: PictureRegion): RegionFrame | string {
@@ -166,20 +123,8 @@ export function regionFrame(m: Model, region: PictureRegion): RegionFrame | stri
       return axis(c, box(land - 2 * b, zAt(c, land) - 900, land + 1600, zAt(c, land) + 2 * h + 300));
     case 'cross': {
       const x = x0 + 3.5 * b;
-      return cross(c, x, zAt(c, x), false);
+      return cross(c, x, zAt(c, x));
     }
-    case 'rail-cross': {
-      const x = firstPost(m, c).x;
-      return cross(c, x, zAt(c, x), true);
-    }
-    case 'rail':
-      return railDetail(m, c, 'rail');
-    case 'post-foot':
-      return railDetail(m, c, 'foot');
-    case 'elevation':
-      return axis(c, box(x0 - 900, g.bottom - 250, x0 + 4 * b, g.bottom + 4 * h + 1250), true);
-    case 'elevation-head':
-      return axis(c, box(x1 - 4 * b, top - 4 * h - 250, x1 + 900, top + 1250), true);
     case 'plan': {
       // Přímé schodiště: první rameno s rovinou řezu a podesta; oblouk: celé schodiště.
       const around = boxOf(stairPoints(c.s));

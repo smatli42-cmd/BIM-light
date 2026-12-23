@@ -81,7 +81,7 @@ test('hlášení uživatele 2026-11-28 / Typy trámů otevře editor typů na z�
   await page.getByTestId('tool-beam').click();
   await page.getByTestId('new-beam-types').click();
   await expect(page.getByTestId('type-kind-beams')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId('beam-type-name')).toHaveValue('80/160 C24');
+  await expect(page.getByTestId('type-name')).toHaveValue('80/160 C24');
 });
 
 test('hlášení uživatele 2026-11-28 / kurzor: Výběr = šipka v půdorysu i řezu, kreslení v řezu = kříž', async ({

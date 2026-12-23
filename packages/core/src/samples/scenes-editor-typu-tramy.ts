@@ -134,7 +134,7 @@ export const EDITOR_TYPU_TRAMY: Sample = {
   date: '2026-12-22',
   description:
     'Domek s krovem, stropní trámy na ocelových nosnících, terasa a schody se zábradlím; 10 typů trámů a 3 zábradlí ' +
-    '(některé nepoužité). Otevři s ?flags=editor-typu-tramy. Zkus: 1) Editor typů ▸ Trámy, T1: klikni na kótu výšky ' +
+    '(některé nepoužité). Zkus: 1) Editor typů ▸ Trámy, T1: klikni na kótu výšky ' +
     'a přepiš ji. 2) Výchozí zakončení – najeď na Konec a vyber dlaždici; nakreslené trámy se nezmění. 3) Výchozí ' +
     'prvek krovu – dlaždice a obrázek ve stavbě. 4) T9: Tloušťka příruby v průřezu I. 5) Zábradlí ▸ Z1: Výplň, ' +
     'Sloupky a kotvení, místo na stupni. 6) „Upravit jen kopii…“ přiřadí kopii kusům vybraným v modelu; Nový ▾ má ' +
