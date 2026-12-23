@@ -36,6 +36,14 @@ describe('revize 2026-12-24 RD-33: přenos do propojené instance nechá, co na 
     expect(dangling(f)).toEqual([]);
   });
 
+  it('RD-38: zásuvka přidaná na stěnu jedné instance nepřepíše prvky ostatních (nezmizí jejich kóty)', () => {
+    const { f, source, copy } = linkedRooms();
+    const was = copy();
+    const type = Object.values(f.model.electroTypes)[0]?.id;
+    f.run('electro.create', { typeId: type, wallId: source()[1], offset: 1000, storeyId: f.storeyId });
+    expect(copy()).toEqual(was);
+  });
+
   it('RD-33: strop na stěnách instance a stěna k desce instance zůstanou navázané', () => {
     const { f, source, copy } = linkedRooms();
     const rect = { a: vec(20000, 0), b: vec(24000, 3000) };

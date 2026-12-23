@@ -1,5 +1,5 @@
 // Obsah instance skupiny pro poznání změny (skupiny-rozbor chyby 1, 2): členové všech druhů a prvky
-// v hostitelích ze skupiny (otvory a elektro ve stěnách skupiny, i nově přidané). Posun celé instance se
+// v hostitelích ze skupiny (otvory ve stěnách skupiny, i nově přidané). Posun celé instance se
 // pozná podle kotevních bodů (konce stěn a trámů, obrysy, body místností a elektra).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -25,7 +25,10 @@ export const recordOf = (m: Model, id: Id): unknown =>
   m.sectionDims[id] ??
   m.compositionTags[id];
 
-/** Id obsahu instance: členové + otvory a elektro ve stěnách skupiny + zábradlí na schodištích skupiny. */
+/**
+ * Id obsahu instance: členové + otvory ve stěnách skupiny + zábradlí na schodištích skupiny. Elektro na stěně,
+ * které členem není, se do ostatních instancí nekopíruje – jeho přidání proto není změna obsahu (RD-38).
+ */
 export function contentIds(m: Model, groupId: Id): Id[] {
   const ids = leafMembers(m, groupId);
   const walls = new Set(ids.filter((id) => m.elements[id]?.category === 'wall'));
@@ -34,8 +37,6 @@ export function contentIds(m: Model, groupId: Id): Id[] {
   const set = new Set(ids);
   for (const r of railingsOnStairs(m, stairs)) set.add(r.id);
   for (const o of Object.values(m.openings)) if (walls.has(o.hostId)) set.add(o.id);
-  for (const e of Object.values(m.electroElements))
-    if (e.host.kind === 'wall' && walls.has(e.host.wallId)) set.add(e.id);
   return [...set];
 }
 

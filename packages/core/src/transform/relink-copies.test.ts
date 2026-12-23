@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/index.ts';
+import type { Model } from '../model/types.ts';
 import { fixture, room } from '../testing/fixture.ts';
+import { relinkCopies } from './relink-copies.ts';
 
 const MIRROR = { a: vec(20000, 0), b: vec(20000, 1000) };
 
@@ -56,5 +58,22 @@ describe('revize 2026-12-24 RD-31: vazby mezi společně zkopírovanými prvky',
     };
     expect(at(1500)).toBe(roof);
     expect(at(60000)).toBeUndefined();
+  });
+
+  it('RD-36: dělení plochy místnosti míří v kopii na kopii stěny i okna, od kterého se měří', () => {
+    const { f, walls } = house();
+    const [win = ''] = f.run('opening.create', { wallId: walls[0], offset: 1000, width: 900 });
+    const [r = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500), name: 'Pokoj' });
+    const divisions = { [`${walls[0]}:ref`]: { lines: [{ from: `opening:${win}:left` }] } };
+    const old = f.model.rooms[r];
+    const model = { ...f.model, rooms: { [r]: { ...old, coverings: { divisions } } } } as unknown as Model;
+    const map = new Map([
+      [walls[0] as Id, 'nova-stena'],
+      [win, 'nove-okno'],
+      [r, r],
+    ]);
+    expect(relinkCopies(model, [map]).rooms[r]?.coverings?.divisions).toEqual({
+      'nova-stena:ref': { lines: [{ from: 'opening:nove-okno:left' }] },
+    });
   });
 });
