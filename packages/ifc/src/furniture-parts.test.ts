@@ -32,4 +32,22 @@ describe(`${P}: export IFC`, () => {
     expect(meshes.length).toBeGreaterThanOrEqual(4);
     expect(meshes.every((x) => 'closed' in x && x.closed)).toBe(true);
   });
+
+  it('STAV-calouneni 9: čalounění je součást kusu v IFC – uzavřené sítě s potahem, pěnou i podkladem', () => {
+    const m = buildSample(findSample('calouneni')!, sequentialIds());
+    const r = exportIfcReport(m);
+    expect(stepProblems(r.text)).toEqual([]);
+    expect(r.skipped).toEqual([]);
+    const f = read(r.text);
+    const written = [...f.byGlobalId(WebIFC.IFCFURNITURE)].map(([id]) => id);
+    f.close();
+    for (const c of Object.values(m.cabinets)) expect(written, c.mark).toContain(c.id);
+    const bed = Object.values(m.cabinets).find((c) => c.mark === 'P1')!;
+    const piece = cabinetPiece(m, bed, new Map(), new Map());
+    if (typeof piece === 'string') throw new Error(piece);
+    const meshes = piece.piece.groups.flatMap((g) => g.parts).filter((x) => 'triangles' in x);
+    // Pěna, potah a knoflíky.
+    expect(meshes).toHaveLength(3);
+    expect(meshes.every((x) => 'closed' in x && x.closed)).toBe(true);
+  });
 });
