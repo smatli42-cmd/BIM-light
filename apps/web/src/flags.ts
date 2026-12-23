@@ -36,6 +36,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'editor-typu-povrchy',
+    description:
+      'Editor typů: úpravy povrchů, povrchy, materiály a popisky v novém okně s velkým náhledem (maketa 2.8–2.10)',
+    owner: 'editor-typu',
+    until: '2027-01-06',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

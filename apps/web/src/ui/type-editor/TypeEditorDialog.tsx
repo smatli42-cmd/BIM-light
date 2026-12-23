@@ -2,6 +2,7 @@
 // vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy, trámy, okna
 // a dveře, vikýře. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
@@ -20,6 +21,7 @@ import type { LayerKind } from './layer-types/ctx.ts';
 import { BEAM_KIND } from './member-types/beam-kind.tsx';
 import { RAILING_KIND } from './member-types/railing-kind.tsx';
 import { keepMemberType, MemberShell, type MemberEditor } from './member-types/MemberShell.tsx';
+import { surfaceShell } from './surface-types/SurfaceShell.tsx';
 import { AppearanceTypesBody } from './AppearanceTypes.tsx';
 import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
 import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
@@ -56,7 +58,7 @@ const LAYERED: Partial<Record<Kind, LayerKind>> = {
 
 const MEMBERS: Partial<Record<Kind, MemberEditor>> = { beams: BEAM_KIND, railings: RAILING_KIND };
 
-/** Druhy s velkým náhledem (kostra shell/): okna a dveře; stěny, desky a střechy; trámy a zábradlí. */
+/** Druhy s velkým náhledem (kostra shell/); povrchy, úpravy, materiály a popisky za přepínačem. */
 function shellOf(s: Session, kind: Kind) {
   const layered = LAYERED[kind];
   if (kind === 'openings') return { keep: keepWindowType, body: <WindowShell s={s} /> };
@@ -64,7 +66,7 @@ function shellOf(s: Session, kind: Kind) {
     return { keep: keepLayerType(layered), body: <LayerShell key={layered} s={s} kind={layered} /> };
   const member = MEMBERS[kind];
   if (member) return { keep: keepMemberType(member), body: <MemberShell key={kind} s={s} kind={member} /> };
-  return null;
+  return flag('editor-typu-povrchy') ? surfaceShell(s, kind) : null;
 }
 
 function Head({ s, kind, shell }: { s: Session; kind: Kind; shell: boolean }) {

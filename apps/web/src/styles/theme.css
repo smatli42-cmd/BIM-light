@@ -87,6 +87,9 @@
   --pic-1: #fbfbfc;
   --pic-2: #eceff3;
   --pic-3: #dde2e9;
+  /* Kóta v ploše povrchu ve skutečné barvě (stejná v obou motivech). */
+  --on-surface: #374151;
+  --on-surface-halo: #ffffff;
   --ui-scale: 1;
   --ui-k: calc(1.2 * var(--ui-scale));
   color-scheme: light;
