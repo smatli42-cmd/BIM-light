@@ -13,8 +13,8 @@ Cesty jsou od `packages/core/src/`, není-li uvedeno jinak. Podezření je chyba
 | RS-4 | `apps/web/src/ui/terrain/wizard-data.ts:143`, `site-plan/update.ts:31` | „Načíst znovu“ u terénu smazalo parcelám druh pozemku, den stažení a místo čísla | opraveno |
 | RS-5 | `commands/terrain/all.ts:37` | Výměna druhého podkladu terénu smazala parcely kolem prvního | opraveno |
 | RS-6 | `apps/web/src/ui/terrain/open.ts:74` | „Načíst znovu“ obnovilo jen první podklad z ČÚZK | opraveno |
-| RS-7 | `roof-frame/trimmers.ts:144` | Pozednice se přerušila jen u prvního vikýře, druhým procházela | opraveno |
-| RS-8 | `roof-frame/rafters.ts`, `trimmers.ts` | Krokev procházela horním ze dvou střešních oken nad sebou | opraveno |
+| RS-7 | `roof-frame/trimmers.ts:144` | Pozednice se přerušila jen u prvního vikýře, druhým procházela | opraveno současně v revizi výkresů a stavby (RV-65, RV-66), zde jen test |
+| RS-8 | `roof-frame/rafters.ts`, `trimmers.ts` | Krokev procházela horním ze dvou střešních oken nad sebou | opraveno současně v revizi výkresů a stavby (RV-65, RV-66), zde jen test |
 | RS-9 | `commands/roof/storey.ts` | Přesun střechy na jiné podlaží „výška zůstane“ nechal vaznice a kleštiny plných vazeb o podlaží jinde | opraveno |
 | RS-10 | `transform/movers-beam.ts` | Posun celého domu zamkl všechny trámy krovu, ten se pak přestal přepočítávat | opraveno |
 | RS-11 | `stair/solids-winders.ts`, `stair/plan-winders.ts`, `stair/parts/winder.ts` | Schodiště U se zabíhavými stupni: desky vnitřní schodnice se překrývaly, jejich délka i objem byly skoro dvojnásobné (5,9 místo asi 3,2 m) | opraveno |

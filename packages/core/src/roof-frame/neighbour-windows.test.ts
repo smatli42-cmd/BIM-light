@@ -132,7 +132,8 @@ describe('rozhodnutí 11 / krovy: více otvorů za sebou (revize RS-7, RS-8)', (
       });
     const plates = allBeams(f.model)
       .filter((b) => b.generator?.key?.startsWith('w0'))
-      .map((b) => [b.start.x, b.end.x]);
+      .map((b) => [b.start.x, b.end.x] as const)
+      .sort((a, b) => a[0] - b[0]);
     expect(plates).toEqual([[0, 2300], [4700, 9300], [11700, 14000]]); // prettier-ignore
   });
 });
