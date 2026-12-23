@@ -80,4 +80,14 @@ describe('revize 39-1: elektro prvek při zániku nebo zkrácení hostitele', ()
     expect(host).not.toBe(other);
     expect(row()?.position).toEqual({ x: 4500, y: -150 });
   });
+
+  it('fronta K8-2 / revize 39-1: zrcadlení stěny s nahrazením – zásuvka nezůstane bez hostitele', () => {
+    const { f } = setup();
+    const mirror = { kind: 'mirror', a: vec(0, 3000), b: vec(6000, 3000) };
+    f.run('wall.copy', { wallIds: [f.wallId], transforms: [mirror], replace: true });
+    expect(f.model.elements[f.wallId]).toBeUndefined();
+    // Zásuvka patří smazané stěně a zanikne s ní (rules/delete.ts); wall.copy elektro nekopíruje.
+    expect(Object.keys(f.model.electroElements)).toEqual([]);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
 });

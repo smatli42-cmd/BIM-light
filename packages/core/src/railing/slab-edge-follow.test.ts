@@ -141,4 +141,12 @@ describe('revize 25-1: zábradlí na hraně desky po úpravě obrysu', () => {
     expect(slab(f, slabId).outline.length).toBeGreaterThan(o.length);
     for (const p of route(f, railingId)) expect(p[0]).toBeGreaterThan(3500);
   });
+
+  it('fronta K8-2 / revize 25-1: zrcadlení desky podle osy v její hraně – zábradlí na zrcadlových hranách', () => {
+    const { f, slabId, railingId } = setup();
+    // Osa x = 3000 prochází body B a C, ty zůstanou na místě; A a D přejdou na x = 6000.
+    f.run('selection.transform', { slabIds: [slabId], mirror: { a: B, b: C } });
+    expect(route(f, railingId)).toEqual(xy(vec(6000, 1500), C, B));
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
 });

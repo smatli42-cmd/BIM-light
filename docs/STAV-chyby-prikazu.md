@@ -105,7 +105,4 @@ Zachování id prvků je odložené – viz Otevřené.
 - **Kóta k hraně desky** (odkaz číslem hrany) se po rozdělení nebo sloučení stěny pod deskou vázanou na
   stěny může posunout o hranu (obrys získá / ztratí bod). Návrh: přepočet čísel podle polohy jako u zábradlí.
 - **Pozednici** by šlo rozdělit se stěnou na dvě; teď zůstane volná (Rozhodl Code 13).
-- **39-1:** zrcadlení stěny s volbou nahradit (`wall.copy` + `replace`) neověřeno – elektro maže kaskáda.
-- **25-1:** zrcadlení desky, jejíž body leží přesně na ose zrcadlení, neověřeno testem.
-- **09-3:** kóta po oblouku (`arc`) a rozdělení obloukové stěny neověřeno testem.
 - **28-1:** 3D okno a výkazy s vadnou kótou neověřeny (jako v kole 6).

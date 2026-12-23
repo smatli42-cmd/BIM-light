@@ -182,4 +182,22 @@ describe('revize 09-3: rozdělení stěny a navázané prvky', () => {
     expect(beam().place).toBeUndefined();
     expect(checkIntegrity(f.model)).toEqual([]);
   });
+
+  it('fronta K8-2 / revize 09-3: kóta po oblouku měří po rozdělení obloukové stěny dál celou délku', () => {
+    const f = fixture();
+    const path = { kind: 'arc', start: vec(5000, 0), end: vec(-5000, 0), bulge: 1 };
+    const [w = ''] = f.run('wall.create', { storeyId: f.storeyId, typeId: f.type('Zdivo 300'), path });
+    const refs = [
+      { wallId: w, face: 'start' },
+      { wallId: w, face: 'end' },
+    ];
+    const arc = { wallId: w, face: 'ref' };
+    const [id = ''] = f.run('dimension.create', { kind: 'linear', refs, arc, viewId: f.viewId });
+    expect(measureDimension(f.model, dim(f, id))).toBeCloseTo(5000 * Math.PI, 3);
+    const [b = ''] = f.run('wall.split', { wallId: w, point: vec(3000, 4000) });
+    const d = dim(f, id);
+    expect(d.kind === 'linear' && d.refs.map((r) => ('wallId' in r ? r.wallId : ''))).toEqual([w, b]);
+    expect(measureDimension(f.model, d)).toBeCloseTo(5000 * Math.PI, 3);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
 });
