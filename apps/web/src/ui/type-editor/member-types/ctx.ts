@@ -12,9 +12,9 @@ export interface MemberType {
 
 /** Druh typu: předpona příkazů, kusy a seznam. */
 export interface MemberKind {
-  readonly command: 'beamType' | 'railingType';
+  readonly command: 'beamType' | 'railingType' | 'stairType' | 'dormerType';
   /** Parametr kopie s kusy, které na ni přejdou. */
-  readonly ids: 'beamIds' | 'railingIds';
+  readonly ids: 'beamIds' | 'railingIds' | 'stairIds' | 'dormerIds';
   /** Hodnota s.typeEditor, když projekt žádný typ nemá. */
   readonly tab: string;
   readonly types: (m: Model) => Readonly<Record<Id, MemberType>>;

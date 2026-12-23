@@ -107,3 +107,19 @@ export function box(x: P2, y: P2, z: P2, g?: Tone, o?: SolidOptions): Solid {
   ];
   return alongX(profile, x[0], x[1], g, o);
 }
+
+/** Těleso z jádra (stěny s vrcholy x, y, z a normálou ven). */
+export function solidOf(
+  faces: readonly (readonly { readonly x: number; readonly y: number; readonly z: number }[])[],
+  g: Tone,
+  o: SolidOptions = {},
+): Solid {
+  return {
+    ...{ g, ...o },
+    faces: faces.map((f) => {
+      const pts = f.map((p): P3 => [p.x, p.y, p.z]);
+      const [a, b, c] = pts as [P3, P3, P3];
+      return { pts, n: norm(cross(sub(b, a), sub(c, a))) };
+    }),
+  };
+}

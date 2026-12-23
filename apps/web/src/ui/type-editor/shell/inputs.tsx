@@ -67,7 +67,8 @@ export function Check(
   );
 }
 
-export type Tile = readonly [value: string, label: string, svg: string];
+/** Volba; `off` = zatím nejde vybrat (šedě). */
+export type Tile = readonly [value: string, label: string, svg: string, off?: boolean];
 
 /** Skupina obrázkových voleb: klik na dlaždici volbu nastaví. */
 export function Tiles(
@@ -84,13 +85,14 @@ export function Tiles(
     <div class="fp-tiles" data-k={p.k} data-v={p.v} role="group" aria-label={p.label}>
       <span class="fp-tiles-label">{p.label}</span>
       <div class="fp-tiles-grid" style={{ '--cols': p.cols }}>
-        {p.items.map(([v, label, svg]) => (
+        {p.items.map(([v, label, svg, off]) => (
           <TileButton
             key={v}
             testid={`${p.testid}-${v}`}
             on={v === p.value}
             label={label}
             svg={svg}
+            disabled={off ?? false}
             onClick={() => v !== p.value && p.onPick(v)}
           />
         ))}
@@ -105,12 +107,14 @@ export function TileButton(p: {
   label: string;
   svg: string;
   title?: string;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       class="fp-tile"
+      disabled={p.disabled}
       aria-pressed={p.on ?? false}
       data-testid={p.testid}
       title={p.title ?? p.label}
