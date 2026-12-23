@@ -30,10 +30,13 @@ interface Around {
 
 const AROUND = { parcels: PARCELS, image: { oneOf: [IMAGE, { type: 'null' as const }] } };
 
-/** Okolí terénu: parcely sloučí s podklady situace, snímek terénu vymění a snímky situace nechá být. */
-function withAround(site: Site, p: Around, newId: IdGenerator): Site {
-  const first = site.terrain?.sources[0];
-  const box = site.parcelsBox && first ? gridBox(first) : undefined;
+/**
+ * Okolí terénu: parcely sloučí s podklady situace, snímek terénu vymění a snímky situace nechá být. Parcely jsou
+ * z výřezu podkladu `from`; co patří jinému podkladu nebo situaci, zůstane.
+ */
+function withAround(site: Site, p: Around, newId: IdGenerator, from = site.terrain?.sources[0]): Site {
+  const shared = !!site.parcelsBox || (site.terrain?.sources.length ?? 0) > 1;
+  const box = shared && from ? gridBox(from) : undefined;
   return {
     ...site,
     ...(p.parcels && { parcels: parcelsOf(p.parcels, newId, site.parcels, box) }),
@@ -170,9 +173,7 @@ export const terrainReplaceSource = defineCommand<{ sourceId: Id; grid: GridPara
       site,
       site.terrain.sources.map((x, i) => (i === at ? source : x)),
     );
-    const { parcels, image } = p;
-    if (!parcels && image === undefined) return { model: m };
-    return terrainUpdate.run(m, { ...(parcels && { parcels }), ...(image !== undefined && { image }) }, ctx);
+    return { model: { ...m, site: withAround(siteOf(m), p, ctx.newId, source) } };
   },
 });
 

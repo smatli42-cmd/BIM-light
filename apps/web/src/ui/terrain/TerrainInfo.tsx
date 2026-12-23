@@ -8,7 +8,7 @@ import { Group, Groups, InfoHead, Row } from '../infopanel/parts.tsx';
 import { Button } from '../kit/Button.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 import { Popover } from '../kit/Popover.tsx';
-import { canReload, reloadSource, sideOf } from './open.ts';
+import { canReload, reloadAll, sideOf } from './open.ts';
 import { Check, cz, Meters, Value } from './parts.tsx';
 import '../../styles/terrain.css';
 
@@ -132,7 +132,7 @@ export function TerrainInfo({ s }: { s: Session }) {
             <Source key={g.id} s={s} g={g} only={sources.length === 1} />
           ))}
           {reload.length > 0 && (
-            <Button testid="terrain-reload" onClick={() => reload.forEach((g) => void reloadSource(s, g))}>
+            <Button testid="terrain-reload" onClick={() => void reloadAll(s)}>
               Načíst znovu
             </Button>
           )}

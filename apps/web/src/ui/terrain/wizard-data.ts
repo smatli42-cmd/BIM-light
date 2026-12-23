@@ -145,7 +145,7 @@ export function dataParams({ grid, parcels, photo }: Ready, today: string) {
   const from = { origin: 'cuzk', fetched: today } as const;
   return {
     grid: { x0, y0, step, cols, rows, baseCm, heights, ...from },
-    parcels: parcels.map(({ number, cadastre, areaM2, rings }) => ({ number, cadastre, areaM2, rings, origin: from.origin })), // prettier-ignore
+    parcels: parcels.map((p) => ({ ...p, ...from })),
     ...(photo ? { image: { box: photo.box, data: photo.data, ...from } } : {}),
   };
 }

@@ -70,6 +70,11 @@ export async function reloadSource(s: Session, g: GridSource, net: Net = browser
   }
 }
 
+/** Znovu stáhne všechny podklady z ČÚZK; jeden po druhém, každý vychází z terénu po předchozím. */
+export async function reloadAll(s: Session, net: Net = browserPlatform) {
+  for (const g of s.model.site?.terrain?.sources.filter(canReload) ?? []) await reloadSource(s, g, net);
+}
+
 /** Jde síť stáhnout znovu? Jen čtverec na bodech služby. */
 export const canReload = (g: GridSource) => {
   if (g.origin !== 'cuzk' || g.cols !== g.rows) return false;

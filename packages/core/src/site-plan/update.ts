@@ -10,6 +10,8 @@ const keyOf = (p: Pick<Parcel, 'cadastre' | 'number'>) => `${p.cadastre}/${p.num
 
 const vecs = (rings: Parcel['rings']) => rings.map((r) => r.map(([x, y]: JtskPoint) => ({ x, y })));
 
+const holds = (rings: Parcel['rings'], [x, y]: JtskPoint) => insideRings({ x, y }, vecs(rings));
+
 /** Zasahuje parcela do výřezu svou plochou, ne jen obdélníkem kolem sebe? Jen takovou služba pro výřez vrací. */
 const within = (p: Pick<Parcel, 'rings'>, b: JtskBox) =>
   touches(p, b) && !!pointInFrame(vecs(p.rings), { min: { x: b.x0, y: b.y0 }, max: { x: b.x1, y: b.y1 } });
@@ -37,7 +39,9 @@ export function mergeParcels(
   return [
     ...list.map(({ fresh: f, old: o }) => {
       const role = f.role ?? o?.role;
-      return { ...f, id: o?.id ?? newId(), ...(role && { role }) };
+      // Stažení bez míst čísel (terén, výpadek služby) nechá místo z katastru, dokud leží v parcele.
+      const labelAt = f.labelAt ?? (o?.labelAt && holds(f.rings, o.labelAt) ? o.labelAt : undefined);
+      return { ...f, id: o?.id ?? newId(), ...(role && { role }), ...(labelAt && { labelAt }) };
     }),
     ...kept,
   ];
