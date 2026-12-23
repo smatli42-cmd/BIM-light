@@ -1,11 +1,10 @@
 // Obsah projektu (koncepce rozhraní, část 4): záložky Projekt / Pohledy / Výkresy (výkresy V2);
-// Export = PDF výkresů (přepínač export-pdf; vypnutý je záložka zašedlá).
+// Export = PDF výkresů.
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { ProjectTab } from './ProjectTab.tsx';
 import { ViewsTab } from './ViewsTab.tsx';
 import { SheetsTab } from './SheetsTab.tsx';
-import { flag } from '../../flags.ts';
 import { PdfExportPanel } from '../pdf-export/PdfExportPanel.tsx';
 
 type Tab = 'project' | 'views' | 'sheets' | 'export';
@@ -49,8 +48,7 @@ export function Contents({ s }: { s: Session }) {
         <button
           role="tab"
           data-testid="ct-export"
-          disabled={!flag('export-pdf')}
-          title={flag('export-pdf') ? 'Export výkresů do PDF' : 'Export sad přijde s etapou 7'}
+          title="Export výkresů do PDF"
           aria-selected={tab === 'export'}
           onClick={() => setTab('export')}
         >

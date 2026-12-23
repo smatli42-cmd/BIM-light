@@ -221,14 +221,14 @@ V2 zvedá `SCHEMA_VERSION` na 89. Náhled nábytku (`nahledy/nabytek`) také zvy
 1. Rozsah kresby na výkrese obsahuje celé texty (šířka i otočení), ne jen jejich vztažný bod (DP-7).
 2. Změna listu, složky nebo rohového razítka pohledy znovu nekreslí – platí kresba předchozího modelu (DP-10).
 
-## 3D pohled na výkrese (2026-12-22, náhled `nahledy/3d-na-vykrese`, čeká na schválení)
+## 3D pohled na výkrese (2026-12-22, schváleno uživatelem 23. 12. 2026, v main bez přepínače)
 
 Kamera v uloženém 3D pohledu, zdroj kresby `view3d`, čárová vektorová kresba (`packages/core/src/hidden-lines/` =
 viditelné čáry a plochy z trojúhelníků, `view-3d-drawing/` = tělesa pohledu, pera a barvy). Formát 149.
 Ukázka `?ukazka=3d-na-vykrese`, nápověda `anotace/3d-na-vykrese`. Rozložený pohled zatím ne; tělesa jdou do
 kresby jako seznam, takže je půjde před výpočtem posunout.
 
-Rozhodl Code (k potvrzení):
+Rozhodl Code (schváleno s funkcí):
 
 1. Hotový směr i otáčení natočí jen okno; pohled a výkres změní až *Uložit pohled kamery*. Směry z rohů jsou
    izometrie (axonometrie, do uložení jen v okně), ostatní nechají projekci. Zepředu = od jihu.
@@ -249,11 +249,11 @@ Rozhodl Code (k potvrzení):
     Co je vidět přes sklo, má v ploše barvu okna, čáry za ním patří svým prvkům. Barva stěny v místnosti (`povrch`)
     nese místnost, ne stěnu.
 
-## Export výkresů do PDF (2026-12-23, náhled `nahledy/export-pdf`, přepínač `export-pdf`, čeká na schválení)
+## Export výkresů do PDF (2026-12-23, schváleno uživatelem 23. 12. 2026, zapnuto natrvalo)
 
 Hotový výkres (`composeSheet`) → PDF v jádře (`packages/core/src/pdf/`, vstup `@bim-light/core/pdf`), web ho počítá ve
 vedlejším vlákně (`platform/pdf-worker.ts`), most k AI v Node (`packages/mcp/src/pdf-export/`). Formát dat beze změny.
-Ukázka `?flags=export-pdf&ukazka=export-pdf`, nápověda `anotace/export-pdf`.
+Ukázka `?ukazka=export-pdf`, nápověda `anotace/export-pdf`.
 
 Akceptační list (zadání 2026-12-22):
 
@@ -269,7 +269,7 @@ Akceptační list (zadání 2026-12-22):
 9. Příkaz `sheet.exportPdf` se stejnými volbami, volby se pamatují. → `ai/scenario-export-pdf.test.ts`,
    `pdf-export/tool.test.ts`, e2e.
 
-Rozhodl Code (k potvrzení):
+Rozhodl Code (schváleno s funkcí):
 
 1. Knihovna **pdf-lib** (MIT) drží jen stavbu souboru; obsah stránek, vrstvy i vložení písma zapisuje jádro. jsPDF
    a PDFKit vrstvy neumí, MuPDF má licenci AGPL. Knihovna se stahuje až při exportu.

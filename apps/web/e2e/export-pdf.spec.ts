@@ -5,7 +5,6 @@ import { openPdf, readLayers } from '../../../packages/mcp/src/pdf/read.ts';
 import { expect, test, type Page } from './base.ts';
 
 const T = 'export PDF';
-const FLAG = 'flags=export-pdf';
 
 async function start(page: Page, query: string) {
   await page.setViewportSize({ width: 1600, height: 950 });
@@ -37,7 +36,7 @@ async function run(page: Page, count = 1) {
 test(`${T} 1, 5, 9: Soubor › Exportovat PDF… uloží všechny výkresy v pořadí složek a volby si pamatuje`, async ({
   page,
 }) => {
-  await start(page, `ukazka=vykresy&${FLAG}`);
+  await start(page, 'ukazka=vykresy');
   await openDialog(page);
   await expect(page.getByTestId('pdf-run')).toHaveText('Exportovat 5 výkresů do PDF');
   const [file] = await run(page);
@@ -61,7 +60,7 @@ test(`${T} 1, 5, 9: Soubor › Exportovat PDF… uloží všechny výkresy v po�
 test(`${T} 1, 2: tlačítko na otevřeném výkresu vybere jen jeho; stránka má skutečnou velikost listu`, async ({
   page,
 }) => {
-  await start(page, `ukazka=vykresy&${FLAG}`);
+  await start(page, 'ukazka=vykresy');
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-D.1.1.01').dblclick();
   await page.getByTestId('sheet-export-pdf').click();
@@ -76,7 +75,7 @@ test(`${T} 1, 2: tlačítko na otevřeném výkresu vybere jen jeho; stránka m�
 test(`${T} 1: Obsah › Export a Organizátor mají stejný výběr; složka zvlášť po výkresech`, async ({
   page,
 }) => {
-  await start(page, `ukazka=vykresy&${FLAG}`);
+  await start(page, 'ukazka=vykresy');
   await page.getByTestId('ct-export').click();
   const panel = page.getByTestId('contents').getByTestId('pdf-export');
   await panel.getByTestId('pdf-all').uncheck();
@@ -97,7 +96,7 @@ test(`${T} 8: 3D kresby se dopočítají, okno se nezasekne, export jde zrušit 
   page,
 }) => {
   test.setTimeout(150_000);
-  await start(page, `ukazka=export-pdf&${FLAG}`);
+  await start(page, 'ukazka=export-pdf');
   await openDialog(page);
   await page.getByTestId('pdf-run').click();
   await expect(page.getByTestId('pdf-running')).toContainText('z 5');
@@ -125,12 +124,4 @@ test(`${T} 8: 3D kresby se dopočítají, okno se nezasekne, export jde zrušit 
   expect(file!.doc.numPages).toBe(5);
   expect(file!.layers).toEqual(expect.arrayContaining(['Střechy', 'Elektro', 'Výkazy', 'Nábytek']));
   await expect(page.getByTestId('pdf-outcome').locator('li')).toHaveCount(0);
-});
-
-test(`${T}: bez přepínače se nic nového neukáže`, async ({ page }) => {
-  await start(page, 'ukazka=vykresy');
-  await expect(page.getByTestId('ct-export')).toBeDisabled();
-  await page.getByTestId('project-menu').click();
-  await expect(page.getByTestId('export-ifc')).toBeVisible();
-  await expect(page.getByTestId('export-pdf')).toHaveCount(0);
 });

@@ -28,7 +28,6 @@ import {
   SOURCE_MIME,
   type PlaceSource,
 } from './organizer-actions.ts';
-import { flag } from '../../flags.ts';
 import { PdfExportPanel } from '../pdf-export/PdfExportPanel.tsx';
 import { SheetTree } from './SheetTree.tsx';
 import { renameSource } from './rename.ts';
@@ -294,7 +293,7 @@ export function Organizer({ s }: { s: Session }) {
           />,
           'kreseb',
         )}
-        {col('Export', flag('export-pdf') ? <PdfExportPanel s={s} /> : <p class="muted">(připravujeme)</p>)}
+        {col('Export', <PdfExportPanel s={s} />)}
       </div>
     </Dialog>
   );

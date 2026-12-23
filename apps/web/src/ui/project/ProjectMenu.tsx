@@ -13,7 +13,6 @@ import { SaveTemplateDialog } from '../templates/SaveTemplateDialog.tsx';
 import { TemplatesDialog } from '../templates/TemplatesDialog.tsx';
 import { newerTemplate } from '../standards/sources.ts';
 import { StandardsDialog } from '../standards/StandardsDialog.tsx';
-import { flag } from '../../flags.ts';
 import { openPdfExport } from '../../session/pdf-export.ts';
 import { exportIfcFile } from '../ExportIfc.tsx';
 import { pasteFromFile, saveSelectionFile } from '../../interaction/clip-share.ts';
@@ -114,7 +113,7 @@ export function ProjectMenu({ s }: { s: Session }) {
           )}
           {item('standards-save', 'Uložit do šablony…', () => setDialog('standards-to'))}
           <MenuSep />
-          {flag('export-pdf') && item('export-pdf', 'Exportovat PDF…', () => openPdfExport(s))}
+          {item('export-pdf', 'Exportovat PDF…', () => openPdfExport(s))}
           {item('export-ifc', 'Exportovat IFC', () => exportIfcFile(s))}
           {item('clip-save', 'Uložit výběr do souboru…', () => void saveSelectionFile(s))}
           {item('clip-open', 'Vložit ze souboru…', () => void pasteFromFile(s))}
