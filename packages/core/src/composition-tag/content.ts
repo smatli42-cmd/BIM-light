@@ -48,6 +48,7 @@ export function tagLayers(
   let mark: string;
   const names = new Map<WallLayer, string>();
   const ranges = new Map<WallLayer, LayerRange>();
+  const own = new Map<WallLayer, number>();
   if (el.category === 'wall') {
     const t = model.wallTypes[el.typeId];
     raw = wallLayers(model, el as Wall, z);
@@ -60,7 +61,7 @@ export function tagLayers(
     // Střecha nad napojeným stropem: jen zbylé vrstvy (start = první vrstva v místě, slab-roof/zone.ts).
     // V přesahu střechy je vrstva „jen krokve“ dřevem krokví (roof-overhang/zone.ts).
     raw = comp ? swapRafters(model, comp.layers, rafters, names).slice(start).reverse() : [];
-    if (el.category === 'slab' && comp) varyingRanges(model, el, comp.layers, raw, ranges);
+    if (el.category === 'slab' && comp) varyingRanges(model, el, comp.layers, raw, ranges, own);
     title = t?.name ?? '';
     mark = t?.mark ?? '';
   } else return null;
@@ -69,7 +70,7 @@ export function tagLayers(
   const layers = ordered.map((l) => ({
     materialId: l.materialId,
     material: names.get(l) ?? model.materials[l.materialId]?.name ?? l.materialId,
-    thickness: l.thickness,
+    thickness: own.get(l) ?? l.thickness,
     ...(ranges.get(l) && { range: ranges.get(l) as LayerRange }),
   }));
   return { title, mark, layers };
@@ -82,11 +83,15 @@ function varyingRanges(
   layers: readonly WallLayer[],
   raw: readonly WallLayer[],
   out: Map<WallLayer, LayerRange>,
+  own: Map<WallLayer, number>,
 ): void {
   const r = slabLayerRanges(model, slab);
   layers.forEach((l, i) => {
     const x = r[i];
-    if (x && x[0] !== x[1] && raw.includes(l)) out.set(l, x);
+    if (!x || !raw.includes(l)) return;
+    if (x[0] !== x[1]) out.set(l, x);
+    // Nejmenší tloušťku spádové vrstvy může mít deska vlastní (jinak platí typ).
+    if (l.variable === 'slope') own.set(l, x[0]);
   });
 }
 

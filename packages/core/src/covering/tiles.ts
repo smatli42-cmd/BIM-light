@@ -7,7 +7,7 @@ import type { Room } from '../room/types.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { roomSurfaces } from './surfaces.ts';
 import { partOriginKey } from '../division/data.ts';
-import type { PlanePolygon } from './polygon.ts';
+import { polygonsArea, type PlanePolygon } from './polygon.ts';
 import { jambOrigin, wrapOrigins } from './tile-links.ts';
 import { partId, partKey, surfaceParts } from './tile-parts.ts';
 import { alignAnchor, bounds, tileLayout, type TileLayout } from './tiling.ts';
@@ -192,7 +192,8 @@ export function tileCounts(list: readonly SurfaceTiling[]): TileCount[] {
       whole: c.whole + t.layout.whole,
       cut: c.cut + t.layout.cut,
       narrow: c.narrow + t.layout.narrow,
-      area: c.area + t.surface.area,
+      // Líc rozdělený otvorem má víc částí: každá přičte jen svou plochu.
+      area: c.area + polygonsArea(t.polygons),
     });
   }
   return [...out].map(([typeId, c]) => ({ typeId, ...c }));

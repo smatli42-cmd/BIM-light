@@ -87,7 +87,7 @@ export function rowText(
   values: ScheduleRow,
   empty: LabelType['empty'],
 ): string | null {
-  if (row.when && !meetsCondition(values, row.when)) return null;
+  if (row.when && !meetsCondition(values, row.when, labelField(target, row.when.field))) return null;
   const pieces = row.parts.map((p): Piece => {
     if ('text' in p) return { fixed: true, text: p.text };
     const text = fieldText(target, p, values);

@@ -3,16 +3,22 @@
 // (stejné stěny, jako ohraničují místnosti). Podlaha vázaná na místnost vede od líce k líci, stěny pod
 // ní nejsou. Nosná deska se neodečítá (stěny na ní stojí).
 import { difference, planePolygon, polygonsArea } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { boundingShapes, boundingWalls } from '../room/bounding.ts';
 import { slabArea } from './geometry.ts';
 import type { Slab } from './types.ts';
 
-/** Plocha desky pro výkaz (mm²): u ruční podlahy bez půdorysu stěn, jinak plocha obrysu minus ostrovy. */
-export function slabScheduleArea(model: Model, s: Slab): number {
-  if (s.slabFunction !== 'floor' || s.link?.kind === 'room') return slabArea(s);
+/** Půdorys stěn, které z ruční podlahy pro výkaz ubírají; u jiné desky prázdné. */
+export function slabWallShapes(model: Model, s: Slab): readonly (readonly Vec2[])[] {
+  if (s.slabFunction !== 'floor' || s.link?.kind === 'room') return [];
   const walls = boundingWalls(model, s.storeyId, s.status, s.variant);
+  return walls.length ? boundingShapes(model, walls).solids : [];
+}
+
+/** Plocha desky pro výkaz (mm²): u ruční podlahy bez půdorysu stěn, jinak plocha obrysu minus ostrovy. */
+export function slabScheduleArea(model: Model, s: Slab, walls = slabWallShapes(model, s)): number {
   if (!walls.length) return slabArea(s);
   const base = planePolygon(s.outline).map((p) => ({ ...p, holes: [...p.holes, ...(s.holes ?? [])] }));
-  return polygonsArea(difference(base, boundingShapes(model, walls).solids));
+  return polygonsArea(difference(base, walls));
 }

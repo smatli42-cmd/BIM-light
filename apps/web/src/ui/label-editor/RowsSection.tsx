@@ -4,6 +4,7 @@ import {
   defaultPlace,
   EMPTY_LABEL,
   LABEL_LIMITS,
+  labelField,
   meetsCondition,
   rowText,
   type LabelRow,
@@ -26,7 +27,7 @@ function rowNote(type: LabelType, row: LabelRow, i: number, subject: LabelSubjec
   if (!row.parts.length)
     return { warn: true, text: 'Prázdný řádek se nekreslí. Přidej do něj pole, nebo ho smaž.' };
   const mark = markOf(type.target, subject);
-  if (row.when && !meetsCondition(subject.values, row.when))
+  if (row.when && !meetsCondition(subject.values, row.when, labelField(type.target, row.when.field)))
     return { warn: false, text: `U ${mark} podmínka neplatí, proto se řádek nekreslí.` };
   if (rowText(type.target, row, subject.values, type.empty) !== null) return null;
   const asks = composeLines(type, subject.values).some((l) => l.row === i && l.text === EMPTY_LABEL);

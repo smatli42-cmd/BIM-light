@@ -1,14 +1,17 @@
 // Výměry stěny pro výkazy (plán stěn Z8): délka osy, výška, plochy boku a objemy po vrstvách.
 // Vše z geometrie po napojení (základ 4): objem vrstvy = plocha jejího obrysu v půdorysu × výška − otvory.
+import { clipRect, planePolygon } from '../covering/polygon.ts';
 import { pathLength, type Vec2 } from '../geometry/index.ts';
 import { overlapArea, wallLayerSlabCuts } from '../junction/slab-wall.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import type { Model } from '../model/types.ts';
+import { openingFootprint } from '../opening/footprint.ts';
+import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { LayerSpan } from '../wall/layers.ts';
 import type { Wall } from '../wall/types.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
+import { wallHeight, type WallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismVolume } from '../wall-roof/prisms.ts';
 import { fracAt } from '../wall/taper.ts';
@@ -50,13 +53,53 @@ function nicheDepthIn(o: Opening, span: LayerSpan, faces: { ref: number; opp: nu
   return Math.max(0, Math.min(b, d) - Math.max(a, c));
 }
 
-/** Objem vrstvy, který zabraly uložené stropy (junction/slab-wall.ts) – beton se nezapočítá dvakrát. */
-function slabVolume(m: Model, w: Wall, layer: number, polys: readonly (readonly Vec2[])[]): number {
-  const h = wallHeight(m, w);
+type Rings = readonly (readonly Vec2[])[];
+interface Range {
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/** Výška vrstvy i s prodloužením nahoře a dole (stejně jako řez a 3D); typ s více pásy = výška stěny. */
+function layerRange(h: WallHeight, i: number): Range {
+  const l = h.bands.length === 1 ? h.bands[0]?.layers[i] : undefined;
+  return l ?? h;
+}
+
+/** Části obrysů vrstvy uvnitř půdorysu otvoru. */
+const inside = (polys: Rings, ring: readonly Vec2[]): Rings =>
+  polys.flatMap((p) => clipRect(planePolygon(p), ring).map((x) => x.outer));
+
+/**
+ * Objem vrstvy, který zabraly uložené stropy (junction/slab-wall.ts) – beton se nezapočítá dvakrát. Strop
+ * uvnitř okna přes dvě podlaží se neodečítá: tam stěnu ubral už otvor.
+ */
+function slabVolume(m: Model, w: Wall, layer: number, polys: Rings, h: Range, through: readonly Opening[]) {
   return wallLayerSlabCuts(m, w.id, layer).reduce((s, c) => {
-    const dz = Math.min(c.top, h.top) - Math.max(c.bottom, h.bottom);
-    return dz > 0 ? s + overlapArea(polys, c.footprint) * dz : s;
+    const [z0, z1] = [Math.max(c.bottom, h.bottom), Math.min(c.top, h.top)];
+    if (z1 <= z0) return s;
+    const inOpenings = through.reduce((a, o) => {
+      const lv = openingLevels(m, o, w);
+      const dz = Math.min(z1, lv.top) - Math.max(z0, lv.bottom);
+      return dz > 0 ? a + overlapArea(inside(polys, openingFootprint(m, o, w)), c.footprint) * dz : a;
+    }, 0);
+    return s + overlapArea(polys, c.footprint) * (z1 - z0) - inOpenings;
   }, 0);
+}
+
+/** Objem hranolů stěny pod střechou; null = stěna připojená není. */
+function roofedVolume(m: Model, w: Wall, polys: Rings, bottom: number, flatTop: number): number | null {
+  const prisms = wallLayerPrisms(m, w, polys, bottom, flatTop);
+  return prisms ? prisms.reduce((s, p) => s + prismVolume(p), 0) : null;
+}
+
+/** Jaká část otvoru (0–1) leží ve stěně: pod střechou jen to, co je pod její rovinou. */
+function openingShare(m: Model, w: Wall, o: Opening, h: WallHeight, outlines: Rings): number {
+  const lv = openingLevels(m, o, w);
+  if (!h.roofTop || lv.top <= h.roofTop.min) return 1;
+  const polys = inside(outlines, openingFootprint(m, o, w));
+  const full = polys.reduce((s, p) => s + Math.abs(signedArea(p)), 0) * o.height;
+  const above = (z: number) => roofedVolume(m, w, polys, z, h.flatTop) ?? 0;
+  return full > 0 ? Math.min(1, Math.max(0, (above(lv.bottom) - above(lv.top)) / full)) : 0;
 }
 
 /** Výměry stěny; `minOpeningArea` (m²) = otvory do této plochy se z ploch neodečítají. */
@@ -65,14 +108,14 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const wh = wallHeight(m, w);
   const h = wh.height;
   // Stěna pod střechou (střechy S3): objem z hranolů pod rovinami střechy, plocha boku = objem / tloušťka.
-  const roofed = (polys: readonly (readonly Vec2[])[]) => {
-    const prisms = wallLayerPrisms(m, w, polys, wh.bottom, wh.flatTop);
-    return prisms ? prisms.reduce((s, p) => s + prismVolume(p), 0) : null;
-  };
+  const roofed = (polys: Rings, r: Range = wh) =>
+    roofedVolume(m, w, polys, r.bottom, r.top - (wh.top - wh.flatTop));
   const openings = Object.values(m.openings).filter((o) => o.hostId === w.id);
   const through = openings.filter((o) => o.kind === 'through');
   const deducted = through.filter((o) => (o.width * o.height) / M2 > minOpeningArea);
-  const deductMm2 = deducted.reduce((s, o) => s + o.width * o.height, 0);
+  const shares = new Map(through.map((o) => [o.id, openingShare(m, w, o, wh, geom.outlines)]));
+  const holeMm2 = (o: Opening) => o.width * o.height * (shares.get(o.id) ?? 1);
+  const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0);
   const lengthMm = pathLength(geom.faces.axis);
   const faces = { ref: geom.section.faces.ref, opp: geom.section.faces.opp };
   // Lichoběžníková stěna: tloušťka vrstvy v místě otvoru, plocha líce z průměrné tloušťky (STAV-steny-tvar).
@@ -81,19 +124,17 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const layers = geom.layers.map((l, i) => {
     const t = (thick(spanAt(i, 0)) + thick(spanAt(i, pathLength(w.path)))) / 2;
     const plan = l.polygons.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
-    const holes = through.reduce(
-      (s, o) => s + o.width * o.height * thick(spanAt(i, o.offset + o.width / 2)),
-      0,
-    );
+    const holes = through.reduce((s, o) => s + holeMm2(o) * thick(spanAt(i, o.offset + o.width / 2)), 0);
     const niches = openings
       .filter((o) => o.kind === 'niche')
       .reduce((s, o) => s + o.width * o.height * nicheDepthIn(o, l.span, faces), 0);
-    const gross = roofed(l.polygons) ?? plan * h;
+    const lr = layerRange(wh, i);
+    const gross = roofed(l.polygons, lr) ?? plan * (lr.top - lr.bottom);
     const faceMm2 = t > 0 ? gross / t : 0;
     return {
       span: l.span,
       area: Math.max(0, faceMm2 - deductMm2) / M2,
-      volume: Math.max(0, gross - holes - niches - slabVolume(m, w, i, l.polygons)) / M3,
+      volume: Math.max(0, gross - holes - niches - slabVolume(m, w, i, l.polygons, lr, through)) / M3,
     };
   });
   const outlinePlan = geom.outlines.reduce((s, p) => s + Math.abs(signedArea(p)), 0);

@@ -73,6 +73,10 @@ function drainageDelta(model: Model, s: Slab): number {
   return layer ? min - layer.thickness : 0;
 }
 
+/** Tloušťka desky (mm); se spádem v nejnižším místě (spádová vrstva má nejmenší tloušťku z desky, plocha-strecha P1). */
+export const slabOwnThickness = (model: Model, s: Slab): number =>
+  slabThickness(model, s.typeId) + drainageDelta(model, s);
+
 export interface SlabLevels {
   /** Horní líc nad ±0,000 (mm). */
   readonly top: number;
@@ -85,8 +89,7 @@ export function slabLevels(model: Model, s: Slab): SlabLevels {
   const storey = model.storeys[s.storeyId];
   if (!storey) throw new Error(`Neznámé podlaží ${s.storeyId}`);
   const top = storey.elevation + s.topOffset;
-  // Deska se spádem: tloušťka v nejnižším místě (spádová vrstva má nejmenší tloušťku z desky, plocha-strecha P1).
-  const thickness = slabThickness(model, s.typeId) + drainageDelta(model, s);
+  const thickness = slabOwnThickness(model, s);
   return { top, bottom: top - thickness, thickness };
 }
 

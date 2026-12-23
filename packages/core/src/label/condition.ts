@@ -1,5 +1,6 @@
 // Podmínka „pole – porovnání – hodnota“ (docs/navrh-editor-popisek.md 3.3): jedna funkce pro řádek popisky,
 // později i pro hromadné popsání a filtr výkazu.
+import { roundDecimals, type ScheduleField } from '../schedule/fields.ts';
 import type { CellValue, ScheduleRow } from '../schedule/types.ts';
 import type { FieldCondition, FieldOp } from './types.ts';
 
@@ -35,8 +36,10 @@ function sameValue(v: CellValue | undefined, want: string | number | undefined):
   return asText(v) === asText(want);
 }
 
-export function meetsCondition(row: ScheduleRow, c: FieldCondition): boolean {
-  const v = row[c.field];
+/** Číslo se porovnává zaokrouhlené na místa pole `field` – tak, jak ho uživatel vidí. */
+export function meetsCondition(row: ScheduleRow, c: FieldCondition, field?: ScheduleField): boolean {
+  const raw = row[c.field];
+  const v = field && typeof raw === 'number' ? roundDecimals(raw, field.decimals) : raw;
   if (c.op === 'empty') return isEmptyValue(v);
   if (c.op === 'notEmpty') return !isEmptyValue(v);
   if (c.op === 'is') return sameValue(v, c.value);

@@ -12,14 +12,17 @@ import type { ScheduleDef, ScheduleRow } from './types.ts';
 
 const isFixture = (m: Model, it: Item) => m.itemTypes?.[it.typeId]?.function === 'fixture';
 
-function row(m: Model, it: Item): ScheduleRow {
-  const t = m.itemTypes?.[it.typeId];
-  const s = itemShape(m, it);
+function roomOf(m: Model, it: Item) {
   const o = itemOutline(m, it);
   const c = o.length
     ? { x: o.reduce((a, p) => a + p.x, 0) / o.length, y: o.reduce((a, p) => a + p.y, 0) / o.length }
     : it.point;
-  const roomId = roomAt(m, allRoomGeometry(m, it.storeyId), c);
+  return roomAt(m, allRoomGeometry(m, it.storeyId), c);
+}
+
+function row(m: Model, it: Item, roomId: ReturnType<typeof roomOf>): ScheduleRow {
+  const t = m.itemTypes?.[it.typeId];
+  const s = itemShape(m, it);
   const r = Math.round;
   const drain = it.params.drain;
   return {
@@ -42,9 +45,10 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     if (f.storeyIds.length && !f.storeyIds.includes(it.storeyId)) return [];
     if (f.statuses.length && !f.statuses.includes(it.status)) return [];
     if (f.variants !== 'all' && it.variant.kind !== 'main') return [];
-    const x = row(m, it);
-    if (f.roomIds?.length && !f.roomIds.some((id) => roomLabel(m, id) === x.room)) return [];
-    return [x];
+    const roomId = roomOf(m, it);
+    // Podle místnosti samé: dvě místnosti mohou mít stejné číslo i název.
+    if (f.roomIds?.length && !(roomId && f.roomIds.includes(roomId))) return [];
+    return [row(m, it, roomId)];
   });
 }
 

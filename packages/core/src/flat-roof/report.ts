@@ -1,5 +1,6 @@
 // Souhrn spádu desky pro dotaz AI a info box (plocha-strecha P1): hřbety, úžlabí, šipky, nejvyšší a nejnižší
 // bod horního líce a objem spádové vrstvy; P3 typy vpustí, dělicí čáry, přepady a spád úžlabí (Rozhodl Code 4 návrhu: výkaz dá objem a tloušťky, ne kladečský plán).
+import { clipRect, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInSlab } from '../slab/pick.ts';
@@ -10,6 +11,7 @@ import { drainDiameter, drainLabel, slabScuppers } from './check.ts';
 import { creases, slopeArrows } from './creases.ts';
 import {
   drainageMinThickness,
+  layerFaces,
   levelThickness,
   raiseOf,
   slabDrainSurface,
@@ -35,6 +37,40 @@ function extraVolume(faces: readonly SurfaceFace[], cap = Infinity): number {
       sum += (a * (at(o) + at(b) + at(c))) / 3;
     }
     return sum;
+  }, 0);
+}
+
+/** Integrál lineární výšky přes jednoduchý mnohoúhelník (mm³) se znaménkem plochy: plocha × hodnota v těžišti. */
+function linearVolume(ring: readonly Vec2[], at: (p: Vec2) => number): number {
+  const [o, ...rest] = ring;
+  if (!o) return 0;
+  let sum = 0;
+  for (let i = 0; i + 1 < rest.length; i++) {
+    const [b, c] = [rest[i] as Vec2, rest[i + 1] as Vec2];
+    sum += (area([o, b, c]) * (at(o) + at(b) + at(c))) / 3;
+  }
+  return sum;
+}
+
+/**
+ * Objem spádového klínu nad nejmenší tloušťkou desky (mm³) v půdorysu `plan` (deska bez otvorů): přírůstek
+ * spádové vrstvy bez toho, co pojme vyrovnávací vrstva. Bez spádu 0.
+ */
+export function slabWedgeVolume(model: Model, slab: Slab, plan: readonly PlanePolygon[]): number {
+  const s = slabDrainSurface(model, slab);
+  if (!s) return 0;
+  const level = levelThickness(model, slab);
+  return layerFaces(model, slab, s).reduce((sum, f) => {
+    // Na ploše je zvednutí lineární (layerFaces); na které straně zlomu leží, řekne její střed.
+    const mid = f.poly.reduce((a, p) => ({ x: a.x + p.x / f.poly.length, y: a.y + p.y / f.poly.length }), {
+      x: 0,
+      y: 0,
+    });
+    if (raiseOf(evalLin(f.lin, mid), level) <= 0) return sum;
+    const at = (p: Vec2) => evalLin(f.lin, p) - (level ?? 0);
+    const rings = (p: PlanePolygon) =>
+      Math.abs(linearVolume(p.outer, at)) - p.holes.reduce((a, h) => a + Math.abs(linearVolume(h, at)), 0);
+    return clipRect(plan, f.poly).reduce((a, p) => a + rings(p), sum);
   }, 0);
 }
 

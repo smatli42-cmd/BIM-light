@@ -1,6 +1,7 @@
 // Zdroj výkazu „skupiny“ (skupiny-rozbor 17, Revit výkaz modelových skupin): jeden řádek = jeden typ skupiny
 // (název, počet instancí, prvků v instanci, prvků celkem bez vyloučených, podlaží). Prvky skupin se počítají
 // jednotlivě ve výkazech svých druhů (sloupec „Skupina“).
+import { excludedIds } from '../group/excluded.ts';
 import { instancesOf, leafMembers, topGroupOf } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -29,7 +30,9 @@ export const GROUPS_SOURCE: ScheduleSourceDef = {
       );
       const first = list[0];
       if (!first) return [];
-      const total = list.reduce((n, g) => n + leafMembers(m, g.id).length - (g.excluded?.length ?? 0), 0);
+      // Vyloučené i z vnořené skupiny.
+      const out = excludedIds(m);
+      const total = list.reduce((n, g) => n + leafMembers(m, g.id).filter((id) => !out.has(id)).length, 0);
       const storeys = [...new Set(list.map((g) => m.storeys[g.storeyId]?.name ?? ''))].join(', ');
       return [
         {

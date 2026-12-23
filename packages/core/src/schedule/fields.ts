@@ -53,10 +53,10 @@ export const num = (
   sum,
 });
 
-/** Zaokrouhlení čísla podle pole. */
+/** Zaokrouhlení čísla podle pole; půlka vždy od nuly, i když ji počítač drží o kousek menší (1,005 m → 1,01). */
 export const roundDecimals = (v: number, decimals: number) => {
   const k = 10 ** decimals;
-  return Math.round(v * k) / k;
+  return (Math.sign(v) * Math.round(Math.abs(v) * k + 1e-6)) / k + 0;
 };
 
 /** Text buňky pro zobrazení a CSV (čárka jako desetinný oddělovač). */

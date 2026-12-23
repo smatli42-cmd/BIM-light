@@ -11,7 +11,7 @@ import { pieceOutline } from '../../furniture/piece-outline.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { meetsCondition } from '../../label/condition.ts';
-import { LABEL_TARGET_DEFS, labelValues } from '../../label/fields.ts';
+import { LABEL_TARGET_DEFS, labelField, labelValues } from '../../label/fields.ts';
 import type { FieldCondition } from '../../label/types.ts';
 import type { Model } from '../../model/types.ts';
 import { findWall } from '../../wall/queries.ts';
@@ -122,7 +122,7 @@ function matching(
 ): FurnitureFacts[] {
   return pieces.filter((f) => {
     const row = labelValues(m, 'furniture', f.id);
-    return !!row && where.every((c) => meetsCondition(row, c));
+    return !!row && where.every((c) => meetsCondition(row, c, labelField('furniture', c.field)));
   });
 }
 

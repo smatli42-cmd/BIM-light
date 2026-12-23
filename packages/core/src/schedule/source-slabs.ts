@@ -2,19 +2,23 @@
 // obvod, tloušťka podle skladby typu a objem (plocha bez všech otvorů × tloušťka). Plocha bez otvorů
 // bere mez odečtu otvorů výkazu (jako u stěn: otvory do meze se neodečítají, z objemu vždy). Ruční
 // podlaha odečte půdorys stěn (`slabScheduleArea`).
+import { difference, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { groupNameOf } from './source-groups.ts';
-import { slabArea, slabPerimeter, slabThickness } from '../slab/geometry.ts';
-import { slabScheduleArea } from '../slab/floor-area.ts';
+import { slabOwnThickness, slabPerimeter } from '../slab/geometry.ts';
+import { slabScheduleArea, slabWallShapes } from '../slab/floor-area.ts';
+import { slabPlan } from '../slab/plan.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
-import { openingAreaIn, openingsAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
-import { overlapArea, slabCutsByWalls } from '../junction/slab-wall.ts';
+import { openingAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
+import { slabCutsByWalls } from '../junction/slab-wall.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef } from './types.ts';
 import { ceilingMeasures } from '../slab-roof/solids.ts';
 import { slabCompositionText } from '../flat-roof/layer-ranges.ts';
+import { slabWedgeVolume } from '../flat-roof/report.ts';
 
 const FUNCTION_LABELS: Readonly<Record<Slab['slabFunction'], string>> = {
   structure: 'nosná deska',
@@ -33,6 +37,9 @@ export function filteredSlabs(m: Model, def: ScheduleDef): Slab[] {
       (f.variants === 'all' || s.variant.kind === 'main'),
   );
 }
+
+const cutArea = (from: readonly PlanePolygon[], cuts: readonly (readonly Vec2[])[]): number =>
+  polygonsArea(cuts.length ? difference(from, cuts) : from);
 
 export const SLABS_SOURCE: ScheduleSourceDef = {
   label: 'Desky',
@@ -57,17 +64,23 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
   rows: (m, def) =>
     filteredSlabs(m, def).map((s) => {
       const t = m.slabTypes[s.typeId];
-      const thickness = slabThickness(m, s.typeId);
+      const thickness = slabOwnThickness(m, s);
       // Ruční podlaha přes více místností: bez půdorysu stěn (Revit, k potvrzení).
-      const area = slabScheduleArea(m, s);
-      const walls = slabArea(s) - area;
+      const walls = slabWallShapes(m, s);
+      const area = slabScheduleArea(m, s, walls);
       const holes = slabOpeningsOf(m, s.id);
       const minHole = def.minOpeningArea * 1e6;
       const counted = holes.filter((o) => openingAreaIn(s, o) > minHole);
-      const net = Math.max(0, area - openingsAreaIn(s, counted));
+      // Všechny výřezy najednou: kde se otvor kryje se stěnou nebo zateplením, ubere se plocha jen jednou.
+      const net = cutArea(planePolygon(s.outline), [
+        ...(s.holes ?? []),
+        ...walls,
+        ...counted.filter((o) => o.outline.length >= 3).map((o) => o.outline),
+      ]);
       // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).
-      const byWalls = slabCutsByWalls(m, s.id).reduce((a, c) => a + overlapArea([s.outline], c.footprint), 0);
-      const solid = Math.max(0, slabNetArea(m, s) - walls - (s.slabFunction === 'structure' ? byWalls : 0));
+      const byWalls = s.slabFunction === 'structure' ? slabCutsByWalls(m, s.id).map((c) => c.footprint) : [];
+      const plan = slabPlan(m, s);
+      const solid = cutArea(plan, [...walls, ...byWalls]);
       // Strop napojený na střechu: plocha podhledu a objem vrstev po pokosu (slab-roof/solids.ts).
       const joined = ceilingMeasures(m, s);
       return {
@@ -86,7 +99,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         // Otvory (půdní schody) z objemu napojeného stropu vždy, přes celou tloušťku.
         volume: joined
           ? Math.max(0, joined.volume - (area - slabNetArea(m, s)) * thickness) / 1e9
-          : (solid * thickness) / 1e9,
+          : (solid * thickness + slabWedgeVolume(m, s, plan)) / 1e9,
         openings: holes.length,
         count: 1,
       };
