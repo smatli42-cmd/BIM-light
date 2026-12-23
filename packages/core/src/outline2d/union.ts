@@ -12,9 +12,12 @@ const cross = (a: Vec2, b: Vec2, c: Vec2) => (b.x - a.x) * (c.y - a.y) - (b.y - 
 const sub = (a: Vec2, b: Vec2): Vec2 => ({ x: a.x - b.x, y: a.y - b.y });
 const len = (v: Vec2) => Math.hypot(v.x, v.y);
 
+/** Svislice bodu pro řazení: rozdíl pod 1e-6 mm je zaokrouhlovací chyba, jinak by obal přišel o roh na svislé hraně. */
+export const column = (x: number): number => Math.round(x * 1e6);
+
 /** Konvexní obal (monotónní řetězec), proti směru hodin, bez přímých bodů. */
 export function convexHull(pts: readonly Vec2[]): Vec2[] {
-  const s = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+  const s = [...pts].sort((a, b) => column(a.x) - column(b.x) || a.y - b.y);
   if (s.length < 3) return s;
   const half = (list: Vec2[]) => {
     const h: Vec2[] = [];
