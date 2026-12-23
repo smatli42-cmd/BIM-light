@@ -10,6 +10,7 @@ const saved = JSON.parse(text) as {
   snimek: Packed;
   hledani: unknown;
   parcely: unknown;
+  parcelyStavebni: unknown;
   body: [number, number, number][];
 };
 
@@ -39,6 +40,8 @@ export const REPLIES = {
   photo: unpack(saved.snimek),
   places: asBytes(saved.hledani),
   parcels: asBytes(saved.parcely),
+  /** Libhošť: stavební a pozemkové parcely vedle sebe. */
+  buildingParcels: asBytes(saved.parcelyStavebni),
   /** Výšky, které služba vrátila pro jednotlivé body. */
   points: saved.body,
 };

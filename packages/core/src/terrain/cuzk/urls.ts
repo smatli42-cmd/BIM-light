@@ -32,7 +32,7 @@ export const parcelsUrl = (b: JtskBox) =>
     inSR: 5514,
     outSR: 5514,
     spatialRel: 'esriSpatialRelIntersects',
-    outFields: 'cisloparcely,katastralniuzemi,vymeraparcely',
+    outFields: 'cisloparcely,druhcislovanikod,katastralniuzemi,vymeraparcely',
     returnGeometry: 'true',
     f: 'geojson',
   });

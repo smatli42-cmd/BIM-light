@@ -13,7 +13,7 @@ import {
 import { asBytes, CENTER, fakeNet, REPLIES } from './fixtures/replies.ts';
 import { dmrGrid, OUTSIDE, readHeights } from './heights.ts';
 import { readParcels, readPlaces } from './replies.ts';
-import { isAllowedUrl } from './urls.ts';
+import { isAllowedUrl, parcelsUrl } from './urls.ts';
 
 const BOX = { x0: -741682, y0: -1044032, x1: -741642, y1: -1043992 };
 const patched = (at: number, value: number, bytes = REPLIES.heights) => {
@@ -125,6 +125,14 @@ describe('navrh-teren 3.1: odpověď služby je cizí vstup', () => {
     expect(() => readParcels(asBytes({ features: 5 }))).toThrow(/tvaru/);
     expect(() => readParcels(asBytes({ error: { code: 500 } }))).toThrow(/odmítla/);
     expect(() => readParcels(Uint8Array.from([255, 254]))).toThrow(/nečekanou/);
+  });
+
+  it('navrh-situace 3.3: stavební parcela má předponu „st.“, pozemková se stejným číslem ne', () => {
+    // Skutečná odpověď z Libhoště (k. ú. 682683), kde mají obě řady vlastní čísla.
+    const numbers = readParcels(REPLIES.buildingParcels).map((p) => p.number);
+    expect(numbers).toContain('st. 882');
+    expect(numbers).toContain('179/1');
+    expect(parcelsUrl(BOX)).toContain('druhcislovanikod');
   });
 
   it('hledání: ulice i adresa s druhem slovem, cizí tvar je chyba', () => {
