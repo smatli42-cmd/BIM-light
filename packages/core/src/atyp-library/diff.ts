@@ -1,6 +1,6 @@
 // Dialog „Co se změní“ (maketa docs/maketa-moje-atypy.md bod 8, A5b-2): co aktualizace kopie z knihovny
 // změní – kusy (šířka, čela a přihrádky, nové a ubývající), spotřebiče a celková šířka (varování „zkontroluj
-// místo u stěny“). Kusy se párují podle názvu (samotný atyp vždy sám se sebou). `changed` = indexy kusů
+// místo u stěny“). Kusy se párují podle názvu a obsahu (pair.ts, samotný atyp vždy sám se sebou). `changed` = indexy kusů
 // náhledu položky (atypEntryPreview), které ve výkresu nemají stejný protějšek – náhled je obarví.
 import { cabinetBox } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -10,6 +10,7 @@ import type { Model } from '../model/types.ts';
 import { fingerprint } from '../standards/fingerprint.ts';
 import { linkOf } from './link-state.ts';
 import { assemblyPackage, atypKindOf, atypPackage } from './pack.ts';
+import { pairPieces } from './pair.ts';
 import { atypEntryPreview, type PreviewPiece } from './preview.ts';
 import { entryPieces, summarizeAtypEntry } from './summary.ts';
 import type { AtypEntry } from './types.ts';
@@ -71,7 +72,8 @@ const previewSig = (p: PreviewPiece) =>
 function pieceChanges(now: Cabinet[], lib: Cabinet[]): AtypChange[] {
   const out: AtypChange[] = [];
   const single = now.length === 1 && lib.length === 1;
-  const pair = (c: Cabinet) => (single ? now[0] : now.find((x) => x.name === c.name));
+  const pairs = pairPieces(now, lib);
+  const pair = (c: Cabinet) => (single ? now[0] : pairs.get(c));
   for (const c of lib) {
     const o = pair(c);
     if (!o) {
@@ -83,9 +85,9 @@ function pieceChanges(now: Cabinet[], lib: Cabinet[]): AtypChange[] {
       out.push({ kind: 'edit', text: `${c.name} ${mm(w0)} → ${mm(w1)} mm` });
     else if (partChanges(o, c)) out.push({ kind: 'edit', text: `${c.name}: ${partChanges(o, c)}` });
   }
+  const kept = new Set(pairs.values());
   if (!single)
-    for (const o of now)
-      if (!lib.some((c) => c.name === o.name)) out.push({ kind: 'remove', text: `Ubude kus: ${o.name}` });
+    for (const o of now) if (!kept.has(o)) out.push({ kind: 'remove', text: `Ubude kus: ${o.name}` });
   return out;
 }
 

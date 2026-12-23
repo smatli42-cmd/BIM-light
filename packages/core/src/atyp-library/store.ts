@@ -116,10 +116,10 @@ export class AtypLibraryStore {
     return out;
   }
 
-  /** Položka stejného názvu, které by uložení dalo novou verzi (maketa bod 4). */
-  async sameName(name: string): Promise<AtypEntryMeta | undefined> {
+  /** Položka stejného názvu a druhu, které by uložení dalo novou verzi (maketa bod 4). */
+  async sameName(name: string, kind: AtypKind): Promise<AtypEntryMeta | undefined> {
     const rows = await this.list();
-    for (const r of rows) if (r.broken === undefined && r.name === clean(name)) return r;
+    for (const r of rows) if (r.broken === undefined && r.name === clean(name) && r.kind === kind) return r;
     return undefined;
   }
 
@@ -130,7 +130,7 @@ export class AtypLibraryStore {
     let id = this.newId();
     let version = 1;
     let category = clean(input.category) || defaultCategory(input.kind);
-    const same = input.replaceId ? undefined : await this.sameName(name);
+    const same = input.replaceId ? undefined : await this.sameName(name, input.kind);
     const replaceId = input.replaceId ?? (input.mode !== 'new' ? same?.id : undefined);
     if (replaceId) {
       const old = await this.read(replaceId);

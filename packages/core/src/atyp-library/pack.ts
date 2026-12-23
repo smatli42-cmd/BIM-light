@@ -5,6 +5,7 @@ import type { Cabinet } from '../cabinet/types.ts';
 import { packSelection } from '../clipboard/pack.ts';
 import type { ClipPackage } from '../clipboard/types.ts';
 import { fail } from '../commands/types.ts';
+import { withOwnPlinth } from '../furniture-assembly/shared-follow.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { Id } from '../ids/index.ts';
 import { itemHostId } from '../item/host-id.ts';
@@ -29,9 +30,9 @@ export const hostedIn = (m: Model, ids: ReadonlySet<Id>): Id[] =>
     .filter((it) => ids.has(itemHostId(it) ?? ''))
     .map((it) => it.id);
 
-/** Skříň bez čísla projektu, odkazu na pohledy výkresu a knihovnu (a bez vazby společného dílu, když jde sama). */
+/** Skříň bez čísla projektu, odkazu na pohledy výkresu a knihovnu (sama jde bez vazby společného dílu a se svým soklem). */
 function plain(c: Cabinet, keepShared: boolean): Cabinet {
-  const { drawing: _d, library: _l, manualMark: _m, shared, ...body } = c;
+  const { drawing: _d, library: _l, manualMark: _m, shared, ...body } = keepShared ? c : withOwnPlinth(c);
   const rest = { ...body, mark: '' };
   return keepShared && shared ? { ...rest, shared } : rest;
 }

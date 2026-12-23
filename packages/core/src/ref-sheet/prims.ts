@@ -86,11 +86,19 @@ export function explode(paths: readonly RawPath[], tol: number, withArcs = true)
 
 const pt = (p: Vec2, tol: number) => `${Math.round(p.x / tol)},${Math.round(p.y / tol)}`;
 
+/** Bod uprostřed oblouku (rozliší dva půlkruhy téže kružnice). */
+function arcMid(p: Extract<Prim, { kind: 'arc' }>): Vec2 {
+  const [x, y] = [p.a.x - p.c.x, p.a.y - p.c.y];
+  const [cos, sin] = [Math.cos(p.sweep / 2), Math.sin(p.sweep / 2)];
+  return { x: p.c.x + x * cos - y * sin, y: p.c.y + x * sin + y * cos };
+}
+
 /** Klíč tvaru nezávislý na směru kreslení. */
 function shapeKey(p: Prim, tol: number): string {
   const ends = [pt(p.a, tol), pt(p.b, tol)].sort().join(';');
   if (p.kind === 'line') return `L${ends}`;
-  if (p.kind === 'arc') return `A${ends};${pt(p.c, tol)};${Math.round(Math.abs(p.sweep) * 1000)}`;
+  if (p.kind === 'arc')
+    return `A${ends};${pt(p.c, tol)};${pt(arcMid(p), tol)};${Math.round(Math.abs(p.sweep) * 1000)}`;
   return `C${[pt(p.c1, tol), pt(p.c2, tol)].sort().join(';')};${ends}`;
 }
 

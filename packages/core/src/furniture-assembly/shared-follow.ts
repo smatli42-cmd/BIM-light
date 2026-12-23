@@ -66,6 +66,9 @@ function withPlinth(c: Cabinet, hide: boolean): Cabinet {
   return rebuildCabinet(plinthShared ? next : rest, c.corpus, spacesOf(c));
 }
 
+/** Skříň vyňatá ze sestavy: místo společného soklu má zase svůj. */
+export const withOwnPlinth = (c: Cabinet): Cabinet => withPlinth(c, false);
+
 function plinths(m: Model): Model {
   const covered = plinthCovered(m);
   let cabinets = m.cabinets;

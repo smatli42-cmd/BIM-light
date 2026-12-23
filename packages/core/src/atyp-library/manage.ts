@@ -65,6 +65,8 @@ function categoryOps(lib: AtypLibraryData, op: AtypLibraryOp): AtypLibraryData |
   if (op.op === 'renameCategory') {
     const name = named(op.name, 'Název kategorie');
     if (isDefaultCategory(op.from)) throw new Error('Výchozí kategorie nejde přejmenovat');
+    if (name !== op.from && libraryCategories(custom, lib.entries).includes(name))
+      throw new Error(`Kategorie „${name}“ už je`);
     return {
       categories: custom.map((c) => (c === op.from ? name : c)),
       entries: lib.entries.map((e) => (e.category === op.from ? { ...e, category: name } : e)),

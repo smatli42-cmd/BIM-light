@@ -102,6 +102,11 @@ export function updateAtyp(
     ...(old.manualMark && { manualMark: true }),
     ...(old.drawing && { drawing: old.drawing }),
     ...(old.shared && { shared: old.shared }),
+    // Vlastní kóty a zobrazení nejsou obsah atypu (cabinet/body.ts) – v projektu zůstanou.
+    ...(old.dims && { dims: old.dims }),
+    ...(old.hiddenDims && { hiddenDims: old.hiddenDims }),
+    ...(old.graphicOverride && { graphicOverride: old.graphicOverride }),
+    ...(old.editorCut && { editorCut: old.editorCut }),
     library: libraryLink(meta),
   };
   const items: Record<Id, Item> = {};

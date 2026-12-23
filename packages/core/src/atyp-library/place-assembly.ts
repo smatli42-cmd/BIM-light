@@ -11,6 +11,7 @@ import { dimsOnCopies } from '../furniture-assembly/copy.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
+import { relinkPieces } from '../furniture/label.ts';
 import { nextFurnitureMark } from '../furniture/marks.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { rotationAbout, type Similarity } from '../group/placement.ts';
@@ -18,7 +19,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { transformSelection } from '../transform/shape-registry.ts';
 import { itemHostId } from '../item/host-id.ts';
-import { entryAssembly } from './pack.ts';
+import { assemblyPieces, entryAssembly } from './pack.ts';
+import { pairPieces } from './pair.ts';
 import { libraryLink } from './place-atyp.ts';
 import type { AtypEntryMeta } from './types.ts';
 
@@ -51,11 +53,12 @@ function pasteFlat(
   return { model: r.model, created: r.created, copies: r.copies };
 }
 
-/** Kopie atypů balíčku otočené shodností `t` (pracovní deska a spotřebiče jdou za skříněmi). */
+/** Kopie atypů balíčku otočené shodností `t` i s výřezy pracovních desek (spotřebiče jdou za skříněmi). */
 function turned(p: Pasted, t: Similarity, ctx: CommandContext): Model {
   if (!t.rotationDeg) return p.model;
   const cabinetIds = p.created.filter((id) => p.model.cabinets[id]);
-  return transformSelection(p.model, { cabinetIds }, t, ctx);
+  const worktopIds = p.created.filter((id) => p.model.worktops[id]);
+  return transformSelection(p.model, { cabinetIds, worktopIds }, t, ctx);
 }
 
 interface Attach {
@@ -65,6 +68,8 @@ interface Attach {
   readonly status: Status;
   readonly variant: FurnitureAssembly['variant'];
   readonly drawing?: FurnitureAssembly['drawing'];
+  /** Vlastní kóty staré sestavy na nových kusech (aktualizace). */
+  readonly dims?: FurnitureAssembly['dims'];
 }
 
 /** Složí sestavu z vložených kopií: členové, vazby společných dílů, stav a varianta všech kusů. */
@@ -92,7 +97,9 @@ function attach(m: Model, pkg: ClipPackage, p: Pasted, o: Attach, meta: Meta): M
     const w = worktops[id];
     if (w) worktops[id] = { ...w, status: o.status, variant: o.variant };
   }
-  const dims = dimsOnCopies(src, map);
+  const lib = dimsOnCopies(src, map) ?? [];
+  const own = o.dims?.filter((d) => !lib.some((x) => x.id === d.id)) ?? [];
+  const dims = [...lib, ...own];
   const a: FurnitureAssembly = {
     ...src,
     id: o.id,
@@ -101,7 +108,7 @@ function attach(m: Model, pkg: ClipPackage, p: Pasted, o: Attach, meta: Meta): M
     status: o.status,
     variant: o.variant,
     memberIds: src.memberIds.map((x) => map.get(x) ?? '').filter(Boolean),
-    ...(dims && { dims }),
+    ...((src.dims || dims.length > 0) && { dims }),
     ...(o.drawing && { drawing: o.drawing }),
     library: libraryLink(meta),
   };
@@ -177,6 +184,13 @@ function removeAssembly(m: Model, a: FurnitureAssembly): Model {
   };
 }
 
+/** Starý kus sestavy → jeho protějšek z nové verze. */
+function replacedPieces(m: Model, old: FurnitureAssembly, pkg: ClipPackage, p: Pasted): Map<Id, Id> {
+  const now = assemblyPieces(m, old).flatMap((id) => m.cabinets[id] ?? []);
+  const pairs = pairPieces(now, Object.values(pkg.model.cabinets));
+  return new Map([...pairs].map(([lib, was]) => [was.id, p.copies.get(lib.id) ?? '']));
+}
+
 /** Aktualizace sestavy z nové verze položky; vrací model a nové kusy. */
 export function updateAssembly(
   model: Model,
@@ -190,10 +204,17 @@ export function updateAssembly(
   const from = pkg.model.cabinets[src.memberIds[0] ?? ''];
   const to = model.cabinets[old.memberIds[0] ?? ''];
   if (!from || !to) fail('invalid', `Sestava „${old.name}“ nemá členy`);
-  const v = { x: to.position.x - from.position.x, y: to.position.y - from.position.y };
+  const v = {
+    x: to.position.x - from.position.x,
+    y: to.position.y - from.position.y,
+    z: to.elevation - from.elevation,
+  };
   const p = pasteFlat(removeAssembly(model, old), pkg, old.storeyId, v, ctx);
   const rotated = turned(p, rotationAbout(to.position, to.angle - from.angle), ctx);
   const drawing = old.drawing && { ...old.drawing, sectionIds: {} };
   const o = { ...old, ...(drawing && { drawing }) };
-  return { model: attach(rotated, pkg, p, o, meta), created: [...p.created] };
+  // Popisky a kóty přidané v projektu přejdou na protějšky starých kusů (co knihovna neví, aktualizace nemaže).
+  const map = replacedPieces(model, old, pkg, p);
+  const out = attach(rotated, pkg, p, { ...o, dims: dimsOnCopies(old, map) }, meta);
+  return { model: relinkPieces(out, map), created: [...p.created] };
 }

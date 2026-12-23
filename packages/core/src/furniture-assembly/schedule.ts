@@ -19,7 +19,7 @@ function partRows(m: Model, a: FurnitureAssembly, pieces: ReadonlyMap<Id, Schedu
   });
 }
 
-/** Nadpis sestavy: podlaží, místnost a stav prvního člena, bez rozměrů a počtu. */
+/** Nadpis sestavy: podlaží, místnost a stav prvního člena (nebo společného dílu, když filtr členy vyřadí), bez rozměrů a počtu. */
 function headRow(first: ScheduleRow, a: FurnitureAssembly): ScheduleRow {
   const keep = ['storey', 'room', 'status', 'variant'];
   const base = Object.fromEntries(Object.entries(first).filter(([k]) => keep.includes(k)));
@@ -42,10 +42,9 @@ export function withAssemblyRows(m: Model, pieces: ReadonlyMap<Id, ScheduleRow>)
       const r = pieces.get(c.id);
       return r ? [r] : [];
     });
-    const first = members[0];
-    if (!first) continue;
-    const head = headRow(first, a);
-    blocks.push({ mark: a.mark, rows: [head, ...members, ...partRows(m, a, pieces)] });
+    const rows = [...members, ...partRows(m, a, pieces)];
+    const first = rows[0];
+    if (first) blocks.push({ mark: a.mark, rows: [headRow(first, a), ...rows] });
   }
   blocks.sort((p, q) => byMark(p.mark, q.mark));
   return blocks.flatMap((b) => b.rows).map((r, i) => ({ ...r, order: i + 1 }));
