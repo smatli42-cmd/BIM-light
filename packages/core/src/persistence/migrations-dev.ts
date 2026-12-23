@@ -131,4 +131,6 @@ export const DEV_STEPS: Migrations = {
   // 151 → 152 (bez převodu): popisky v řezech a pohledech – posunuté popisky oken, dveří a stěn
   // `Section.labelOffsets` (nepovinné, chybí = výchozí místa).
   151: (data) => data,
+  // 152 → 153 (bez převodu): typ schodiště a typ vikýře mají volitelný popis do výpisu `description`; chybí = název.
+  152: (data) => data,
 };

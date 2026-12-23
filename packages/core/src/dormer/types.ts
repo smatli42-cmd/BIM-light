@@ -65,6 +65,8 @@ export interface DormerType {
   readonly frontWallTypeId: Id;
   readonly cheekWallTypeId: Id;
   readonly roofTypeId: Id | null;
+  /** Popis do výpisu; chybí = název typu. */
+  readonly description?: string;
   /** Původ v knihovně (základ 21). */
   readonly source?: { readonly libraryId: string; readonly itemId: string; readonly version: number };
 }
