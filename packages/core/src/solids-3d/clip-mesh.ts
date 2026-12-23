@@ -53,12 +53,26 @@ function cutRounded(src: readonly number[], p: CutPlane3d): number[] {
   return out;
 }
 
+/** Zbytek tenčí než tolik (mm) se zahodí – stejně jako u svislých hranolů (clip-plane.ts, clip.ts). */
+const EPS = 0.5;
+
+/** Leží něco ze sítě na zachované straně roviny? (Líc přesně v rovině ne – zbyl by z tělesa plochý list.) */
+function reaches(pos: readonly number[], { origin: o, normal: n }: CutPlane3d): boolean {
+  const least = EPS * Math.hypot(n.x, n.y, n.z);
+  for (let i = 0; i + 2 < pos.length; i += 3) {
+    const [x = 0, y = 0, z = 0] = [pos[i], pos[i + 1], pos[i + 2]];
+    if ((x - o.x) * n.x + (y - o.y) * n.y + (z - o.z) * n.z >= least) return true;
+  }
+  return false;
+}
+
 /** Těleso s trojúhelníky oříznuté rovinami; řez dostane víko (plné těleso). null = nic nezbylo. */
 export function cutMeshSolid(s: Solid, planes: readonly CutPlane3d[]): Solid | null {
   let mesh = s.mesh ?? [];
   let edges = s.edges ?? [];
   let rounded = s.rounded ?? [];
   for (const p of planes) {
+    if (!reaches(mesh, p)) return null;
     const cap = capOf(mesh, p);
     mesh = [...cutTriangles(mesh, p), ...cap.mesh];
     edges = [...cutSegments(edges, p), ...cap.edges];
