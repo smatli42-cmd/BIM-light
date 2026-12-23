@@ -1,10 +1,18 @@
 // Čalounění v kresbě (STAV-calouneni 5): hrubá podrobnost řezu a pohledu jen obrys pole, půdorys = průmět měkkého
 // tělesa shora. Švy a knoflíky kreslí jen podrobnost, která kreslí jednotlivé dílce.
+import type { Vec3 } from '../covering/frame.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { placedMesh } from '../item/mesh-place.ts';
-import { meshSilhouette, rayDepth, visibleEdges, type MeshView, type TriMesh } from '../mesh/index.ts';
+import {
+  meshSilhouette,
+  rayDepth,
+  visibleEdges,
+  type MeshPlacement,
+  type MeshView,
+  type TriMesh,
+} from '../mesh/index.ts';
 import { placedPartSolids, type PlacedPart } from './custom-part.ts';
 
 /** Klíče těles čalounění jednoho kusu (`fit:k1:0:…`). */
@@ -19,7 +27,16 @@ interface TopView {
 }
 const VIEWS = new WeakMap<TriMesh, TopView>();
 
-/** Obrys a viditelné hrany sítě shora; umístěná síť je neměnná, počítá se jednou. */
+/** Síť natočená jako v modelu, ale bez posunu – posunutá skříň se kreslí z téhož výpočtu. */
+function turned(local: TriMesh, p: MeshPlacement): TriMesh {
+  const dir = (q: Vec3) => p.dir(q);
+  const key = [dir({ x: 1, y: 0, z: 0 }), dir({ x: 0, y: 1, z: 0 }), dir({ x: 0, y: 0, z: 1 })]
+    .map((q) => [q.x, q.y, q.z].join())
+    .join('|');
+  return placedMesh(local, { ...p, key: `turn|${key}`, point: dir });
+}
+
+/** Obrys a viditelné hrany natočené sítě shora; síť je neměnná, počítá se jednou. */
 function topView(m: TriMesh): TopView {
   const have = VIEWS.get(m);
   if (have) return have;
@@ -30,6 +47,10 @@ function topView(m: TriMesh): TopView {
   return out;
 }
 
+/** Obrys a hrany tělesa v půdorysu bez posunu; stejně natočené kusy téže sítě mají výsledek společný. */
+export const planView = (x: { readonly local: TriMesh; readonly place: MeshPlacement }): TopView =>
+  topView(turned(x.local, x.place));
+
 export interface PlanPens {
   readonly line: Stroke;
   /** Švy, knoflíky a lem; chybí = jen obrys. */
@@ -39,14 +60,16 @@ export interface PlanPens {
 /** Čáry jednoho pole v půdorysu: obrys, s `seams` i švy a knoflíky. */
 export function upholsteryPlan(elementId: string, p: PlacedPart, pens: PlanPens): Primitive[] {
   const role = `vlastní díl ${p.id}`;
-  const line = (points: readonly Vec2[], closed: boolean, stroke = pens.line): Primitive => ({
-    ...{ kind: 'line', points: [...points], closed, stroke, source: { elementId, role } },
-  });
   const seen = placedPartSolids(p, null).filter((x) => x.mesh && !x.inside);
   return (pens.seams ? seen : seen.slice(0, 1)).flatMap((x) => {
-    const v = x.mesh && topView(placedMesh(x.mesh.local, x.mesh.place));
-    if (!v) return [];
-    const rings = v.outline.flatMap((o) => [o.outer, ...o.holes].map((r) => line(r, true)));
+    if (!x.mesh) return [];
+    const v = planView(x.mesh);
+    const o = x.mesh.place.point({ x: 0, y: 0, z: 0 });
+    const line = (points: readonly Vec2[], closed: boolean, stroke = pens.line): Primitive => ({
+      ...{ kind: 'line', points: points.map((q) => ({ x: q.x + o.x, y: q.y + o.y })), closed, stroke },
+      source: { elementId, role },
+    });
+    const rings = v.outline.flatMap((k) => [k.outer, ...k.holes].map((r) => line(r, true)));
     return pens.seams ? [...rings, ...v.edges.map((e) => line(e, false, pens.seams))] : rings;
   });
 }

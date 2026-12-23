@@ -15,7 +15,7 @@ import { cabinetFittings } from './handles.ts';
 import { openCabinetSolids } from './open.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
-import { sidesOf } from './upholstery.ts';
+import { sidesOf } from './upholstery-side.ts';
 
 const P = 'STAV-calouneni';
 type F = ReturnType<typeof fixture>;

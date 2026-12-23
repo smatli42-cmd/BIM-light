@@ -81,7 +81,9 @@ function movedPlace(p: MeshPlacement, mv: Move): MeshPlacement {
     const q = mv(p.dir(v));
     return { x: q.x - zero.x, y: q.y - zero.y, z: q.z - zero.z };
   };
-  return { ...p, key: `${p.key}|open`, point: (q) => mv(p.point(q)), dir };
+  // Klíč nese i pohyb: jiná strana závěsu = jiné místo, i když kus stojí stejně.
+  const way = [zero, mv({ x: 1, y: 0, z: 0 })].map((q) => [q.x, q.y, q.z].join()).join('|');
+  return { ...p, key: `${p.key}|open|${way}`, point: (q) => mv(p.point(q)), dir };
 }
 
 function moved(s: CabinetSolid, mv: Move): CabinetSolid {

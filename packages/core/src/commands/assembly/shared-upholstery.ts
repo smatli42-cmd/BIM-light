@@ -1,5 +1,6 @@
 // Vzor čalounění společného sedáku a opěráku v příkazech sestavy (STAV-calouneni 8).
 import type { Cabinet } from '../../cabinet/types.ts';
+import { fittingProblem } from '../../cabinet/custom-parts.ts';
 import { setSharedPattern, sharedPattern } from '../../furniture-assembly/shared-upholstery.ts';
 import type { Model } from '../../model/types.ts';
 import { partSchema, type PartParam } from '../cabinet/part-type.ts';
@@ -25,8 +26,28 @@ export const SHARED_UPHOLSTERY: JsonSchema = {
   description: base.description ?? '',
 };
 
-/** Díl se zadaným vzorem; bez pole beze změny. */
+/** Proč vzor na díl nejde; null = v pořádku. */
+const patternProblem = (m: Model, c: Cabinet): string | null =>
+  (c.fittings ?? []).map((x) => fittingProblem(m, c, x)).find(Boolean) ?? null;
+
+/**
+ * Díl se zadaným vzorem; bez pole vzor zůstane. Vzor, který se na díl nevejde, příkaz odmítne – hladká pěna by
+ * zmizela a místo ní nic. Vada, kterou díl měl už předtím (`before`), jinou úpravu nezdrží.
+ */
 export function withSharedUpholstery(
+  m: Model,
+  ctx: CommandContext,
+  c: Cabinet,
+  u: SharedUpholstery | null | undefined,
+  before?: Cabinet,
+): { model: Model; cabinet: Cabinet } {
+  const out = patterned(m, ctx, c, u);
+  const why = patternProblem(out.model, out.cabinet);
+  if (why && (u || !before || why !== patternProblem(m, before))) return fail('invalid', why);
+  return out;
+}
+
+function patterned(
   m: Model,
   ctx: CommandContext,
   c: Cabinet,

@@ -107,8 +107,9 @@ const KIND_ICON: Readonly<Record<string, IconName>> = {
 };
 export const kindIcon = (key: string | undefined): IconName => KIND_ICON[key ?? ''] ?? 'cube';
 export const partIcon = (p: PartDef): IconName => kindIcon(partKindOf(p)?.key);
-/** Druhy dílů v nabídce; měkký povrch za přepínačem `calouneni`. */
-export const shownKinds = () => PART_KINDS.filter((k) => k.key !== 'cushion' || flag('calouneni'));
+/** Druhy dílů v nabídce; měkký povrch za přepínačem `calouneni`, druh vybraného dílu (`own`) vždy. */
+export const shownKinds = (own?: string) =>
+  PART_KINDS.filter((k) => k.key !== 'cushion' || k.key === own || flag('calouneni'));
 /** Tvary, které editor jen ukáže (mění je zatím AI). */
 const READ_ONLY_SHAPE: Readonly<Record<string, string>> = {
   revolve: 'Rotace',

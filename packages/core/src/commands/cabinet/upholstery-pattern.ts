@@ -3,9 +3,10 @@
 import type { CabinetFitting } from '../../cabinet/fittings.ts';
 import type { Id } from '../../ids/index.ts';
 import { cushionMaterial } from '../../item-template/cushion-types.ts';
+import { typeTemplate } from '../../item/template-for.ts';
 import type { ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
-import type { CommandContext } from '../types.ts';
+import { fail, type CommandContext } from '../types.ts';
 import { partTypeFor, type PartParam } from './part-type.ts';
 
 export const PLAIN_PATTERN = 'upholstery-plain';
@@ -56,4 +57,26 @@ export function withPattern(
   const known = given ? { ...materials, ...given } : materials;
   const out = partTypeFor(got.model, ctx, 'upholstery', { typeId: got.typeId, materials: known }, 'part');
   return { model: out.model, fitting: { ...f, typeId: out.typeId } };
+}
+
+/** Zadaná míra kusu musí být mírou vzoru, kterou nepřebírá od desky – jinak by se tiše ztratila. */
+export function checkPatternParams(
+  m: Model,
+  f: CabinetFitting,
+  given: Readonly<Record<string, unknown>> | null | undefined,
+): void {
+  const type = f.typeId ? m.itemTypes[f.typeId] : undefined;
+  if (!type || !given) return;
+  const tpl = typeTemplate(m, type);
+  const taken = new Set<string | undefined>(Object.values(tpl.part?.takes ?? {}));
+  const free = tpl.params.map((p) => p.key).filter((k) => !taken.has(k));
+  for (const [k, v] of Object.entries(given)) {
+    if (v === null || v === undefined || free.includes(k)) continue;
+    fail(
+      'invalid-params',
+      taken.has(k)
+        ? `params: míru ${k} čalounění přebírá od desky – uprav odsazení inset, pole cols / rows nebo pěnu thickness`
+        : `params: míru ${k} vzor ${type.name} nemá (${free.join(', ')})`,
+    );
+  }
 }

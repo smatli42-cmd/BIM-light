@@ -41,7 +41,8 @@ export { fittedPart, libraryParts, partTemplateId, partTemplates, type PlacedPar
 export { cabinetCustomParts, fittingItemBoxes, pickedFittingBox } from './custom-parts.ts';
 export * from './upholstery-types.ts';
 export { cushionsOf } from './upholstery-rows.ts';
-export { sidesOf, upholsteryGrid, upholsteryShape, upholsterySide } from './upholstery.ts';
+export { upholsteryGrid, upholsteryShape } from './upholstery.ts';
+export { sidesOf, upholsterySide } from './upholstery-side.ts';
 export { isBaseId } from './custom-base.ts';
 export { partUses, usesText } from './part-uses.ts';
 export * from './rails.ts';
