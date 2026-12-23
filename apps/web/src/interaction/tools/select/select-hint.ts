@@ -1,5 +1,6 @@
 // Nápověda nástroje Výběr ve stavovém řádku podle výběru; u vybrané místnosti s dlažbou i jak posunout
 // počátek spárořezu (krok B připomínek 2026-12-07 – uživatel tažení křížku nenašel).
+import { liveIssues } from '../../../session/check-issues.ts';
 import type { Session } from '../../../session/session.ts';
 import { is3DFocused, isFoundationOnly } from '../../../view3d/state.ts';
 import { floorOrigin } from './tile-origin-mode.ts';
@@ -17,6 +18,7 @@ export function selectHint(s: Session): string {
       'nebo info box › Spárořez › Posunout počátek a klikni na bod.'
     );
   if (is3DFocused(s) && isFoundationOnly(s)) return 'Klik vybere základ nebo desku.';
+  if (liveIssues(s)?.length) return 'Klik na varování vybere dotčené prvky.';
   if (s.view.kind === 'foundation')
     return 'Klik vybere základ, Shift přidá. Základ jde za stěnou; šířku, osu a výšky změníš v info boxu.';
   return 'Klikni na stěnu, Shift přidá. Tažení zleva = celé, zprava = i protnuté. Ctrl+A vše, Del smaže.';

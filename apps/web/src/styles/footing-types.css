@@ -1,0 +1,16 @@
+/* Editor typů – základy (ui/footing-picture, ui/type-editor/footing-types; docs/maketa-zaklady.md E1–E3). Kreslí se
+   třídami skladeb (layer-picture.css) a schodišť (stair-types.css); tady je jen, co navíc. */
+.ft .ft-ax {
+  fill: none;
+  stroke-dasharray: 9 3 2 3;
+}
+/* Přesah vlevo a vpravo vedle sebe. */
+.fp-root .ft-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.fp-root .ft-pair .fp-num {
+  width: 100%;
+  min-width: 0;
+}

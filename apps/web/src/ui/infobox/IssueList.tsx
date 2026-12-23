@@ -1,0 +1,65 @@
+// Seznam varování kontroly podlaží (dotaz model.check): klik vybere dotčené prvky, pod varováním je oprava jedním
+// příkazem, když existuje. Společný pro info box pohledu i sekci Kontrola.
+import type { CheckFix, CheckIssue } from '@bim-light/core';
+import { hoverIssue, pickIssue } from '../../session/check-issues.ts';
+import type { Session } from '../../session/session.ts';
+
+const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
+  overlap: '⧉',
+  unconnected: '⊸',
+  short: '↔',
+  parapet: '▔',
+  fallGuard: '⚠',
+  drainCount: '◎',
+  drainEdge: '◎',
+  drainArea: '◎',
+  slope: '↘',
+  valley: '↘',
+  scupper: '⤳',
+  levelShort: '⇅',
+  dimText: '✎',
+  roofWindowGap: '◫',
+  furnitureWall: '▣',
+  furnitureClash: '▣',
+  partClash: '▣',
+  seatingClash: '▣',
+  footingMissing: '⚠',
+  footingShallow: '⚠',
+  footingOffset: '⚠',
+};
+
+function Fix({ s, fix, rerun }: { s: Session; fix: CheckFix; rerun: () => void }) {
+  return (
+    <button data-testid="check-fix" onClick={() => (s.run(fix.command, fix.params), rerun())}>
+      {fix.label}
+    </button>
+  );
+}
+
+export function IssueList(p: { s: Session; issues: readonly CheckIssue[]; rerun: () => void }) {
+  const { s, rerun } = p;
+  return (
+    <ul class="check-list" onPointerLeave={() => hoverIssue(s, null)}>
+      {p.issues.map((i, k) => (
+        <li key={k} onPointerEnter={() => hoverIssue(s, k)}>
+          <button data-testid="check-issue" onClick={() => pickIssue(s, i.wallIds)}>
+            <span aria-hidden="true">{ICON[i.kind]}</span> {i.message}
+          </button>
+          {i.fix && <Fix s={s} fix={i.fix} rerun={rerun} />}
+          {i.draftIds?.length ? (
+            <button
+              data-testid="check-dim-restore"
+              title="Vrátí kótě skutečnou hodnotu místo přepsaného textu (standard 2.21)"
+              onClick={() => (
+                i.draftIds?.forEach((id) => s.run('draft.setDimText', { id, text: null })),
+                rerun()
+              )}
+            >
+              Vrátit skutečnou hodnotu
+            </button>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}

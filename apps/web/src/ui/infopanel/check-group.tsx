@@ -1,11 +1,12 @@
 // Skupina Kontrola v info boxu pohledu (revize rozhraní R5): řádky „Zkontrolovat podlaží“ (dotaz model.check)
 // a „Zkontrolovat celý model“ (model.integrity); výsledky pod nimi, klik na varování vybere dotčené prvky.
 // Souhrn skupiny řekne, co kontrola našla. Stejné dotazy a testid jako dosavadní sekce Kontrola.
-import type { CheckIssue, Id } from '@bim-light/core';
+import type { CheckIssue } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { selectIds } from '../../session/groups.ts';
+import { liveIssues, pickIssue, startLiveCheck, storeyIssues } from '../../session/check-issues.ts';
 import type { Session } from '../../session/session.ts';
-import { ICON, type IntegrityResult } from '../infobox/ModelCheck.tsx';
+import { IssueList } from '../infobox/IssueList.tsx';
+import type { IntegrityResult } from '../infobox/ModelCheck.tsx';
 import { Group, Link } from './parts.tsx';
 
 function summary(issues: CheckIssue[] | null, all: IntegrityResult | null): string {
@@ -19,47 +20,13 @@ function summary(issues: CheckIssue[] | null, all: IntegrityResult | null): stri
   return parts.join(', ');
 }
 
-function pick(s: Session, ids: readonly Id[]) {
-  selectIds(
-    s,
-    ids.filter((id) => s.model.elements[id] ?? s.model.slabOpenings[id]),
-  );
-  s.changed();
-}
-
-function Issues({ s, issues, rerun }: { s: Session; issues: CheckIssue[]; rerun: () => void }) {
-  return (
-    <ul class="check-list">
-      {issues.map((i, k) => (
-        <li key={k}>
-          <button data-testid="check-issue" onClick={() => pick(s, i.wallIds)}>
-            <span aria-hidden="true">{ICON[i.kind]}</span> {i.message}
-          </button>
-          {i.draftIds?.length ? (
-            <button
-              data-testid="check-dim-restore"
-              title="Vrátí kótě skutečnou hodnotu místo přepsaného textu (standard 2.21)"
-              onClick={() => (
-                i.draftIds?.forEach((id) => s.run('draft.setDimText', { id, text: null })),
-                rerun()
-              )}
-            >
-              Vrátit skutečnou hodnotu
-            </button>
-          ) : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Integrity({ s, res }: { s: Session; res: IntegrityResult }) {
   if (!res.issues.length) return null;
   return (
     <ul class="check-list">
       {res.issues.map((i, k) => (
         <li key={k}>
-          <button data-testid="integrity-issue" onClick={() => pick(s, [i.id])}>
+          <button data-testid="integrity-issue" onClick={() => pickIssue(s, [i.id])}>
             <span aria-hidden="true">{i.severity === 'error' ? '⚠' : '·'}</span> {i.message}
           </button>
         </li>
@@ -69,12 +36,10 @@ function Integrity({ s, res }: { s: Session; res: IntegrityResult }) {
 }
 
 export function CheckGroup({ s }: { s: Session }) {
-  const [issues, setIssues] = useState<CheckIssue[] | null>(null);
+  const [found, setFound] = useState<CheckIssue[] | null>(null);
+  const issues = liveIssues(s) ?? found;
   const [all, setAll] = useState<IntegrityResult | null>(null);
-  const run = () => {
-    const r = s.editor.query('model.check', { storeyId: s.storeyId });
-    setIssues(r.ok ? (r.data as CheckIssue[]) : []);
-  };
+  const run = () => (startLiveCheck(s), setFound(storeyIssues(s)));
   const runAll = () => {
     const r = s.editor.query('model.integrity', {});
     setAll(r.ok ? (r.data as IntegrityResult) : { errors: 0, warnings: 0, issues: [] });
@@ -94,7 +59,7 @@ export function CheckGroup({ s }: { s: Session }) {
           {issues.length === 0 ? 'Bez varování.' : `Varování: ${issues.length}`}
         </p>
       )}
-      {issues && issues.length > 0 && <Issues s={s} issues={issues} rerun={run} />}
+      {issues && issues.length > 0 && <IssueList s={s} issues={issues} rerun={run} />}
       <Link
         icon="cube"
         testid="integrity-run"

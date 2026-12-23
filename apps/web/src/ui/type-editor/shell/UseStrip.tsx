@@ -7,6 +7,13 @@ import { Popover } from '../../kit/Popover.tsx';
 import { Btn } from '../../field-picture/parts.tsx';
 import { pieces } from './keys.ts';
 
+/** Jak se kusy jmenují: „5 pasů“, „Vybrat pasy“, „Pasy vybrané“. */
+export interface PieceWords {
+  readonly count: (n: number) => string;
+  readonly pick: string;
+  readonly picked: string;
+}
+
 /** Typ, který drží kusy v modelu. */
 export interface PieceUse {
   readonly mark: string;
@@ -17,6 +24,7 @@ export interface PieceUse {
   readonly picked: number;
   /** Značka, kterou kopie dostane. */
   readonly copyMark: string;
+  readonly words?: PieceWords;
   readonly onDelete: () => void;
   readonly onPick: () => void;
   /** Kopie: `assign` = přiřadit ji vybraným kusům. */
@@ -129,8 +137,9 @@ function PieceCopy({ p, close }: { p: PieceUse; close: () => void }) {
       title={`Kopie typu ${p.mark}`}
       text={
         <>
-          Typ {p.mark} má v projektu {[p.count ? pieces(p.count) : '', p.holders].filter(Boolean).join(' a ')}
-          . Úprava typu změní všechny. Kopie dostane značku <b>{p.copyMark}</b> a upravuješ jen ji.
+          Typ {p.mark} má v projektu{' '}
+          {[p.count ? (p.words?.count ?? pieces)(p.count) : '', p.holders].filter(Boolean).join(' a ')}.
+          Úprava typu změní všechny. Kopie dostane značku <b>{p.copyMark}</b> a upravuješ jen ji.
         </>
       }
       choices={[
@@ -164,7 +173,9 @@ export function UseStrip(p: PieceUse) {
         <DeleteUnused label="Smazat typ" onDelete={p.onDelete} />
       </UseBar>
     );
-  const who = [p.count ? `${pieces(p.count)} v projektu` : '', p.holders].filter(Boolean).join(' a ');
+  const who = [p.count ? `${(p.words?.count ?? pieces)(p.count)} v projektu` : '', p.holders]
+    .filter(Boolean)
+    .join(' a ');
   return (
     <UseBar
       text={
@@ -175,7 +186,7 @@ export function UseStrip(p: PieceUse) {
     >
       {!!p.count && (
         <Btn testid="type-pick" title="Vybere v modelu všechny kusy tohoto typu" onClick={p.onPick}>
-          {p.picked === p.count ? 'Kusy vybrané' : 'Vybrat kusy'}
+          {p.picked === p.count ? (p.words?.picked ?? 'Kusy vybrané') : (p.words?.pick ?? 'Vybrat kusy')}
         </Btn>
       )}
       <CopyButton card={(close) => <PieceCopy p={p} close={close} />} />

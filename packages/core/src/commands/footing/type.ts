@@ -66,7 +66,6 @@ export interface Fields {
   concreteClass?: string;
   pour?: FootingType['pour'];
   top?: FootingTypeTop;
-  description?: string;
 }
 
 export const FIELDS = {
@@ -78,7 +77,6 @@ export const FIELDS = {
   concreteClass: { type: 'string' as const, description: 'třída betonu, např. C16/20 – XC2' },
   pour: S.enumOf(['formwork', 'pit'], 'betonáž do bednění (výkop + 600 mm), nebo do výkopu (pit)'),
   top: S.enumOf(['slab', 'host'], 'výchozí horní líc: slab = pod deskou, host = spodek stěny'),
-  description: { type: 'string' as const, description: 'popis do výkazu; prázdný = název typu' },
 };
 
 const widthOk = (w: FootingWidth) => ('fixed' in w ? w.fixed > 0 : w.min > 0 || w.left + w.right > -100);
@@ -99,12 +97,9 @@ export function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator)
   const mark = p.mark?.trim();
   if (mark && Object.values(m.footingTypes).some((x) => x.id !== t.id && x.mark === mark))
     fail('invalid', `Značku ${mark} už má jiný typ základu`);
-  const { description: old, ...rest } = t;
-  const description = p.description === undefined ? old : p.description.trim();
   return {
-    ...rest,
+    ...t,
     ...(p.top && { top: p.top }),
-    ...(description && { description }),
     name: p.name?.trim() || t.name,
     mark: mark || t.mark,
     parts: p.parts ? checkedParts(m, p.parts, newId) : t.parts,

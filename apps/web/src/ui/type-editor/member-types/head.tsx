@@ -39,7 +39,9 @@ function purge(p: P) {
 /** „3 kusy a nastavení krovu“ – kdo typ drží. */
 function whoUses({ s, kind, t }: P): string {
   const own = kind.pieces(s.model, t.id).length;
-  return [own ? pieces(own) : '', kind.holders(s.model, t.id)].filter(Boolean).join(' a ');
+  return [own ? (kind.words?.count ?? pieces)(own) : '', kind.holders(s.model, t.id)]
+    .filter(Boolean)
+    .join(' a ');
 }
 
 /** Použitý typ jde smazat, jen když jeho kusy přejdou na jiný. */
@@ -134,6 +136,7 @@ export function headOf(p: P): HeadProps {
     holders: own.length ? '' : kind.holders(s.model, t.id),
     picked: picked.length,
     copyMark: mark,
+    ...(kind.words && { words: kind.words }),
     onMark: (v) => update({ mark: v }),
     onName: (v) => update({ name: v }),
     onDuplicate: () => copy([]),

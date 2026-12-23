@@ -47,15 +47,11 @@ describe(N, () => {
     );
   });
 
-  it(`${N}: vyčištění smaže jen nepoužité typy; popis jde zadat i zrušit`, () => {
+  it(`${N}: vyčištění smaže jen nepoužité typy`, () => {
     const { ai, typeId } = house();
     ai.call('footingType.duplicate', { typeId });
     ai.call('footingType.purgeUnused');
     expect(Object.keys(ai.model().footingTypes)).toEqual([typeId]);
     expect(ai.raw('footingType.purgeUnused', {}).error?.message).toMatch(/Žádný nepoužitý/);
-    ai.call('footingType.update', { typeId, description: 'Pas pod obvodem' });
-    expect(ai.model().footingTypes[typeId]?.description).toBe('Pas pod obvodem');
-    ai.call('footingType.update', { typeId, description: '' });
-    expect(ai.model().footingTypes[typeId]).not.toHaveProperty('description');
   });
 });

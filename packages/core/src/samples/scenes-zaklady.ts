@@ -2,7 +2,7 @@
 // s řezem obvodem a půdorysem základů. Data vymyšlená, jen příkazy.
 import { vec } from '../geometry/index.ts';
 import { foundationHouse } from './foundation-house.ts';
-import type { Sample } from './types.ts';
+import type { Sample, SampleContext } from './types.ts';
 
 export const FOUNDATION_BARE: Sample = {
   key: 'zaklady-dum',
@@ -15,6 +15,18 @@ export const FOUNDATION_BARE: Sample = {
   build: (c) => void foundationHouse(c),
 };
 
+/** Dům na pasech Z1 se spárou −1,300 (vrací je v pořadí sever, východ, jih, západ, střed). */
+function founded(c: SampleContext): readonly string[] {
+  const { outer, middle } = foundationHouse(c);
+  c.run('foundation.createUnderWalls', { typeId: 'strip-600-blocks', bottom: -1300 });
+  const under = new Map(
+    Object.values(c.model.relations).flatMap((r) =>
+      r.kind === 'foundation' ? [[r.hostId, r.footingId]] : [],
+    ),
+  );
+  return [...outer, middle].map((id) => under.get(id) ?? '');
+}
+
 export const FOUNDATION: Sample = {
   key: 'zaklady',
   title: 'Základy: pasy pod stěnami',
@@ -25,13 +37,45 @@ export const FOUNDATION: Sample = {
   kind: 'scena',
   date: '2026-12-23',
   build(c) {
-    foundationHouse(c);
-    c.run('foundation.createUnderWalls', { typeId: 'strip-600-blocks', bottom: -1300 });
+    founded(c);
     // Detail podle makety R1: materiálové šrafy stylu Projekt v měřítku 1:20.
     const style = Object.values(c.model.display.styles).find((x) => x.name === 'Projekt');
     c.run('section.create', {
       ...{ start: vec(-1500, 2000), end: vec(12300, 2000), scale: 20 },
       ...(style && { styleId: style.id }),
     });
+  },
+};
+
+export const FOUNDATION_TYPES: Sample = {
+  key: 'zaklady-typy',
+  title: 'Základy: typy pasů a výkaz',
+  description:
+    'Založený dům se třemi typy pasů. V paletě zvol Správa typů › Základy: části pasu, osa, výšky a betonáž, ' +
+    'kótu v náhledu jde přepsat. Změna typu Z1 se projeví na všech pěti pasech. Obsah › Projekt › Výkaz základů ' +
+    'ukazuje beton v m³ a bednění v m².',
+  kind: 'scena',
+  date: '2026-12-23',
+  build(c) {
+    founded(c);
+    for (const from of ['strip-400', 'strip-800-step']) c.run('footingType.create', { from });
+    c.run('schedule.create', { source: 'footings', name: 'Výkaz základů' });
+  },
+};
+
+export const FOUNDATION_CHECK: Sample = {
+  key: 'zaklady-kontrola',
+  title: 'Základy: kontrola',
+  description:
+    'Dům se třemi chybami v základech: střední stěna je bez pasu, severní pas je mělký a východní leží vedle ' +
+    'stěny. Otevři Obsah › Pohledy › Základy a v info boxu Kontrola › Zkontrolovat podlaží. Dvě chyby opraví ' +
+    'tlačítko pod varováním.',
+  kind: 'scena',
+  date: '2026-12-23',
+  build(c) {
+    const [north = '', east = '', , , middle = ''] = founded(c);
+    c.run('footing.delete', { footingIds: [middle] });
+    c.run('footing.update', { footingIds: [north], bottom: -1000 });
+    c.run('footing.update', { footingIds: [east], offset: -180 });
   },
 };

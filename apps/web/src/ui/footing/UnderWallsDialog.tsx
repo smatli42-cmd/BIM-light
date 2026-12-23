@@ -15,6 +15,7 @@ import {
   closeUnderWalls,
   createUnderWalls,
   footingDefaults,
+  newFootingTop,
   newFootingType,
   plannedFootings,
   underWalls,
@@ -106,7 +107,7 @@ function Heights({ s, u }: { s: Session; u: UnderWalls }) {
   return (
     <div class="ft-two">
       <TopFields
-        value={d.top}
+        value={newFootingTop(s)}
         floor={floor}
         current={floor + EXPECTED_TOP}
         testid="under-walls"

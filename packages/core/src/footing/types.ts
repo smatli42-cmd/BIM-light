@@ -57,8 +57,6 @@ export interface FootingType {
   readonly pour: FootingPour;
   /** Výchozí horní líc nových pasů typu; chybí = pod deskou. Vlastní úroveň má jen kus. */
   readonly top?: FootingTypeTop;
-  /** Popis do výkazu; chybí = název typu. */
-  readonly description?: string;
   readonly source?: LibraryRef;
 }
 

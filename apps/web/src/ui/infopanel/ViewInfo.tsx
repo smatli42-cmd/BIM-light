@@ -2,6 +2,7 @@
 // se pracuje (půdorys, uložený pohled, řez, 3D), ve skupinách Pohled, Vrstvy a kóty, Co jde vybrat, Popsat
 // najednou a Kontrola. Každá volba jen volá příkaz z registru (stejný jako v liště okna).
 import { switcherStyles, type GraphicView, type Id } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { currentSet, openStorey, switchSet } from '../../session/sets.ts';
@@ -13,6 +14,7 @@ import { TempSection } from '../infobox/TempSection.tsx';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { FoundationGroup, Storeys3dRow } from '../footing/FoundationGroup.tsx';
+import { RulesGroup } from '../footing/RulesGroup.tsx';
 import { Group, Groups, InfoHead, Row } from './parts.tsx';
 import { CheckGroup } from './check-group.tsx';
 import { LabelGroup, LayersGroup, PickGroup } from './view-groups.tsx';
@@ -182,6 +184,7 @@ export function ViewInfo({ s }: { s: Session }) {
         {!foundation && <PickGroup s={s} />}
         {t.kind !== '3d' && !foundation && <LabelGroup s={s} />}
         <CheckGroup s={s} />
+        {foundation && flag('zaklady-typy') && <RulesGroup s={s} />}
       </Groups>
       <TempSection s={s} />
     </>
