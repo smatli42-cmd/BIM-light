@@ -30,6 +30,7 @@ import { HATCH_SCHEMA } from '../hatch/schema.ts';
 import { LABEL_TYPE_SCHEMA } from '../commands/label/record-schema.ts';
 import { DISPLAY_SCHEMA_VERSION } from './presets/create.ts';
 import type { DisplaySettings, Rule } from './types.ts';
+import { displayV16toV17 } from './migrate-v155.ts';
 
 export const DISPLAY_PACKAGE_FORMAT = 'bim-light-display';
 
@@ -41,7 +42,8 @@ export const DISPLAY_PACKAGE_FORMAT = 'bim-light-display';
  * 11 → 12: písmo výkresu stylu; 12 → 13: významy čar a položky kresby místo podprvků (`parts`);
  * 13 → 14: významy čar schodiště a zábradlí (tenké); 14 → 15: stav vrstvy Šedá a vzhled šedé stylu (H1b,
  * vývojová fáze bez převodu – starý balíček zůstane s pravidly „stavba šedě“); 15 → 16: položky oken a dveří
- * zvlášť (NZ3, bez převodu – staré klíče dveří ve stylech přestanou působit).
+ * zvlášť (NZ3, bez převodu – staré klíče dveří ve stylech přestanou působit); 16 → 17: značka schodiště jsou položky `stair.*`
+ * místo `stairSymbol` (NZ5, bez převodu).
  */
 export const DISPLAY_MIGRATIONS: Migrations = {
   1: displayV1toV2,
@@ -59,6 +61,7 @@ export const DISPLAY_MIGRATIONS: Migrations = {
   13: displayV13toV14,
   14: (body) => body,
   15: (body) => body,
+  16: displayV16toV17,
 };
 
 export function exportDisplayPackage(display: DisplaySettings): string {
