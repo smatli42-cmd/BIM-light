@@ -100,7 +100,7 @@ const lounge = (page: Page) =>
 test(`${P}: opěrák s křídly od prázdného předmětu až na desku, jen myší`, async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await openFlag(page, '&ukazka=calouneni&flags=calouneni');
+  await openFlag(page, '&ukazka=calouneni');
   await blankUpholstery(page);
   await back(page);
   await wings(page);

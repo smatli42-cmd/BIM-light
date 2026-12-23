@@ -1,7 +1,6 @@
 // Vzor čalounění společného sedáku a opěráku (STAV-calouneni 8): bez vzoru je hladká pěna jako dosud, vzory stejné
 // jako u dílce skříně. Vše příkaz assembly.updateSharedPart { upholstery }; info box i editor sestavy mají stejná pole.
 import { sharedPattern, type Cabinet } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { UpholsteryMaterials } from '../cabinet-editor/UpholsteryFields.tsx';
 import { Step } from '../cabinet-panel/fields.tsx';
@@ -13,7 +12,6 @@ import '../../styles/cabinet-e4.css';
 
 export function SharedUpholstery({ s, c }: { s: Session; c: Cabinet }) {
   const now = sharedPattern(c);
-  if (!now && !flag('calouneni')) return null;
   const set = (upholstery: object | null) => s.run('assembly.updateSharedPart', { id: c.id, upholstery });
   const cols = now?.cols ?? 1;
   return (

@@ -3,8 +3,8 @@
 Pokyn uživatele 2026-12-22: „u nabytku. potrebuji udelat polstrovani coz by byl asi nejlepe opet 3d model
 vymodelovany ve 3d modelari a nasaditelny na desku.“ Navazuje na `docs/STAV-tvary-3d.md` (D) a na čalouněný sedák
 sestavy (`docs/STAV-nabytek-atyp.md`, A5c). Doplněk uživatele 2026-12-23: „pokud pujde vymodelovat vlastni tvar kdyz
-calouneni nepujde vytvorit nastrojem tak je to vlastne jedno.“ – vlastní tvar je stejně důležitý jako vzory (body 10–12). Přepínač `calouneni`, ukázka `?ukazka=calouneni&flags=calouneni`, náhled
-`nahledy/calouneni`, formát dat 149 bez převodu. Čeká na schválení uživatelem.
+calouneni nepujde vytvorit nastrojem tak je to vlastne jedno.“ – vlastní tvar je stejně důležitý jako vzory (body 10–12).
+Ukázka `?ukazka=calouneni`, formát dat 150 bez převodu. **Schváleno uživatelem 23. 12. 2026, zapnuto natrvalo.**
 
 ## 1. Jak to dělá praxe (průzkum 2026-12-22)
 
@@ -105,7 +105,6 @@ Testy: `item-template/cushion.test.ts`, `example-upholstery.test.ts`, `cabinet/u
 
 **Rozhraní**
 - U vybraného čalounění se neukazuje paleta dekorů desek, potah má vlastní pole.
-- „Měkký povrch“ v nabídce Přidat díl je za přepínačem, příkazy pro AI ho znají vždy.
 - Ukázkový dům se neměnil; ukázka je samostatná scéna s vymyšlenými rozměry.
 
 ## 4. Omezení

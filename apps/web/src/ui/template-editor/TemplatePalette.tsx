@@ -1,6 +1,6 @@
 // Paleta editoru šablony (schválená maketa): Výběr, Díly (tvary podle registru PART_KINDS), Míry (Kóta míry,
 // Kontrola) a Upravit (Zrcadlit, Opakovat, Kopie, Smazat vybraný díl). Vzhled má GroupPalette.
-import type { CustomTemplate } from '@bim-light/core';
+import { PART_KINDS, type CustomTemplate } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { pickedPart, setTemplateUi, templateUi } from '../../session/template-editor.ts';
 import { GroupPalette, type PalEntry } from '../palette/GroupPalette.tsx';
@@ -9,12 +9,12 @@ import { useSession } from '../use-session.ts';
 import { duplicatePart, removePart, toggleMirror, toggleRepeat } from './part-actions.ts';
 import { addCheck } from './RulesSection.tsx';
 import { addPart, addPartHint } from './ShapeMenu.tsx';
-import { kindIcon, shownKinds } from './texts.ts';
+import { kindIcon } from './texts.ts';
 
 const shapeId = (k: string) => `tpl-add-${k}`;
 
 const GROUPS: readonly PalGroup[] = [
-  { id: 'dily', name: 'Díly', tools: shownKinds().map((k) => ({ id: shapeId(k.key), label: k.label })) },
+  { id: 'dily', name: 'Díly', tools: PART_KINDS.map((k) => ({ id: shapeId(k.key), label: k.label })) },
   {
     id: 'miry',
     name: 'Míry',
@@ -86,7 +86,7 @@ function tools(s: Session, t: CustomTemplate): Map<string, PalEntry> {
         run: () => setTool(false),
       },
     ],
-    ...shownKinds().map((k): [string, PalEntry] => [
+    ...PART_KINDS.map((k): [string, PalEntry] => [
       shapeId(k.key),
       { icon: kindIcon(k.key), hint: addPartHint(k), run: () => addPart(s, t, k) },
     ]),

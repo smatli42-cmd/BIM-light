@@ -36,14 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'calouneni',
-    description:
-      'čalounění desky nábytku: vzory (kanály, čtverce, kosočtverce s knoflíky, lem) v editoru skříně, na ' +
-      'společném sedáku a měkký povrch v editoru šablon',
-    owner: 'calouneni',
-    until: '2027-01-06',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

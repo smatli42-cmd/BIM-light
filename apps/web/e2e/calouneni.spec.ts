@@ -35,7 +35,7 @@ const templateId = (page: Page, name: string) =>
   );
 
 async function openEditor(page: Page, mark: string) {
-  await openFlag(page, '&ukazka=calouneni&flags=calouneni');
+  await openFlag(page, '&ukazka=calouneni');
   const c = await cabinet(page, mark);
   await page.evaluate((id) => window.__bim!.pickCabinets([id]), c.id);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
@@ -94,7 +94,7 @@ test(`${P} 2: čalounění se k dílci přidá z nabídky Přidat na volnou stra
 });
 
 test(`${P} 8: společný sedák sestavy – vzor z obrázků a zpátky hladká pěna`, async ({ page }) => {
-  await openFlag(page, '&ukazka=calouneni&flags=calouneni');
+  await openFlag(page, '&ukazka=calouneni');
   const pattern = () =>
     page.evaluate(() => {
       const all = Object.values(window.__bim!.model().cabinets) as never as (Cab & { shared?: object })[];
@@ -117,7 +117,7 @@ test(`${P} 8: společný sedák sestavy – vzor z obrázků a zpátky hladká p
 });
 
 test(`${P} 1, 4: nová šablona z měkkého povrchu a „čalounění desky“ v editoru šablon`, async ({ page }) => {
-  await openFlag(page, '&ukazka=calouneni&flags=calouneni');
+  await openFlag(page, '&ukazka=calouneni');
   await t(page, 'tab-library').click();
   await t(page, 'lib-tab-furniture').click();
   await t(page, 'lib-furn-own').getByRole('button').first().click();

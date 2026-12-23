@@ -11,7 +11,6 @@ import {
   type PartMount,
   type TakeSide,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Pick, Row, Segments } from './inputs.tsx';
 
@@ -88,9 +87,7 @@ export function PurposeFields({ s, t }: { s: Session; t: CustomTemplate }) {
           label="Slouží jako"
           items={[
             ['free', 'Samostatný předmět'],
-            ...PART_MOUNTS.filter((k) => k !== 'upholstery' || k === mount || flag('calouneni')).map(
-              (k) => [k, cap(PART_MOUNT_NAMES[k])] as const,
-            ),
+            ...PART_MOUNTS.map((k) => [k, cap(PART_MOUNT_NAMES[k])] as const),
           ]}
           on={(v) => set({ mounts: [v] })}
         />

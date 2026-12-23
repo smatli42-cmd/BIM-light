@@ -13,7 +13,6 @@ import {
   type LocalBox,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import '../../styles/cabinet-e4.css';
 import type { Session } from '../../session/session.ts';
 import { BracketTiles } from '../cabinet-panel/part-tiles.tsx';
@@ -91,8 +90,7 @@ function additions(s: Session, c: Cabinet, b: Board): Add[] {
     () =>
       s.run('cabinet.addFitting', { cabinetId: c.id, kind, host: b.id, ...more });
   if (b.role === 'mirror') return [['mirrorClip', 'Úchyty zrcadla', fit('mirrorClip', { count: 4 })]];
-  const soft: Add[] =
-    flag('calouneni') && b.role !== 'glass' ? [['upholstery', 'Čalounění', fit('upholstery')]] : [];
+  const soft: Add[] = b.role !== 'glass' ? [['upholstery', 'Čalounění', fit('upholstery')]] : [];
   if (b.orientation === 'flat')
     return [['bracket', 'Konzole', fit('bracket')], ['pin', 'Skryté kování (trny)', fit('pin')], ...soft];
   return b.orientation === 'front' ? [...panelAdditions(s, c, b, fit), ...soft] : soft;

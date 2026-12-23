@@ -6,7 +6,6 @@ import {
   formulaValue,
   FUNCTION_RULES,
   neededSizes,
-  PART_KINDS,
   partKindOf,
   sizeMeasure,
   wholeSolids,
@@ -17,7 +16,6 @@ import {
   type PartDef,
   type TemplateEvaluation,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { IconName } from '../icons/paths.ts';
 
 /** 1040.04 → „1040“, 12.5 → „12,5“. */
@@ -107,9 +105,6 @@ const KIND_ICON: Readonly<Record<string, IconName>> = {
 };
 export const kindIcon = (key: string | undefined): IconName => KIND_ICON[key ?? ''] ?? 'cube';
 export const partIcon = (p: PartDef): IconName => kindIcon(partKindOf(p)?.key);
-/** Druhy dílů v nabídce; měkký povrch za přepínačem `calouneni`, druh vybraného dílu (`own`) vždy. */
-export const shownKinds = (own?: string) =>
-  PART_KINDS.filter((k) => k.key !== 'cushion' || k.key === own || flag('calouneni'));
 /** Tvary, které editor jen ukáže (mění je zatím AI). */
 const READ_ONLY_SHAPE: Readonly<Record<string, string>> = {
   revolve: 'Rotace',
