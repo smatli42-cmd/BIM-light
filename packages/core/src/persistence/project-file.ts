@@ -7,6 +7,7 @@ import { RECORD_PARTS } from '../integrity/names.ts';
 import type { IntegrityIssue } from '../integrity/types.ts';
 import { nonFiniteMessage, nonFinitePath } from '../model/non-finite.ts';
 import { SCHEMA_VERSION, type Model } from '../model/types.ts';
+import { siteProblem } from '../terrain/valid.ts';
 import { linkLegacySlabs } from '../slab/migrate-v82.ts';
 import { migrate, type Migrations } from './migrate.ts';
 import { PROJECT_MIGRATIONS } from './migrations.ts';
@@ -62,6 +63,7 @@ function shapeProblem(m: Record<string, unknown>): string | null {
   }
   for (const part of ['display', 'joinPriorities', 'elevationsAround'])
     if (part in m && !isRecord(m[part])) return `poškozená část „${part}“`;
+  if ('site' in m && siteProblem(m['site'])) return 'poškozená část „site“';
   if (!isRecord(m['display'])) return 'chybí nastavení zobrazení';
   if (!isRecord(m['views']) || Object.keys(m['views']).length === 0) return 'projekt nemá žádný pohled';
   return null;

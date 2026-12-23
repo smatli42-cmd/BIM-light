@@ -3,6 +3,7 @@
 import type { Item, ItemType } from '../item/types.ts';
 import type { Composition } from '../composition/types.ts';
 import type { Id } from '../ids/index.ts';
+import type { Site } from '../terrain/types.ts';
 import type { Material } from '../material/types.ts';
 import type { JoinPriorities } from '../join-priority/types.ts';
 import type { Wall, WallType } from '../wall/types.ts';
@@ -51,7 +52,7 @@ import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 152;
+export const SCHEMA_VERSION = 153;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -297,4 +298,6 @@ export interface Model {
   readonly profiles: Readonly<Record<Id, ProfileDef>>;
   /** Styly čel nábytku (atyp A3c, front-style-types.ts). */
   readonly frontStyles: Readonly<Record<Id, FrontStyle>>;
+  /** Pozemek a terén (navrh-teren kap. 4); chybí = projekt bez terénu. Není v podlaží. */
+  readonly site?: Site;
 }

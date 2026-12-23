@@ -8,6 +8,14 @@ export interface PlatformFont {
   readonly data: Uint8Array;
 }
 
+/** Dotaz na povolenou službu (navrh-teren 3.1): vždy GET, bez cookies a bez adresy stránky. */
+export interface DownloadRequest {
+  readonly url: string;
+  /** Větší odpověď se nedočte a skončí chybou. */
+  readonly maxBytes: number;
+  readonly timeoutMs: number;
+}
+
 export interface Platform {
   /** Přečte textový soubor; neexistující soubor = chyba. */
   readText(path: string): Promise<string>;
@@ -28,4 +36,9 @@ export interface Platform {
   listFonts(): Promise<readonly string[]>;
   /** Soubory písem jedné rodiny (vložení do PDF); systém je nedá = prázdný seznam. */
   readFont(family: string): Promise<readonly PlatformFont[]>;
+  /**
+   * Stáhne odpověď služby. Adresu mimo pevný seznam (`isAllowedUrl`) platforma odmítne; chyba sítě a stav
+   * mimo 200 = výjimka, vypršelý čas výjimka se jménem `TimeoutError`. Platforma bez sítě metodu nemá.
+   */
+  download?(req: DownloadRequest): Promise<Uint8Array>;
 }

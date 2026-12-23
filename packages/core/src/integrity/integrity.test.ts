@@ -31,7 +31,8 @@ describe('revize 41-1: kontrola celistvosti modelu', () => {
 
   it('revize 41-1: seznam částí modelu v kontrole odpovídá prázdnému projektu', () => {
     const keys = Object.keys(createEmptyProject(sequentialIds())).sort();
-    expect([...RECORD_PARTS, ...SINGLE_PARTS].sort()).toEqual(keys);
+    // Pozemek s terénem je jediná nepovinná část: projekt bez terénu ji nemá (navrh-teren kap. 4).
+    expect([...RECORD_PARTS, ...SINGLE_PARTS].sort()).toEqual([...keys, 'site'].sort());
   });
 
   it('revize 41-1 / 06-1: schodiště na neexistujícím podlaží (sirotek po smazání podlaží)', () => {

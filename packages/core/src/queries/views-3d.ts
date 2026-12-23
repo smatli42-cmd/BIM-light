@@ -6,7 +6,7 @@ import { showsSurfacePatterns3d } from '../surface-pattern/element-3d.ts';
 import { layerState } from '../view/effective.ts';
 import { hatchNodeId, type HatchPart } from '../view/hatch-layers.ts';
 import type { Model } from '../model/types.ts';
-import type { View3d } from '../view-3d/types.ts';
+import { TERRAIN_VIEW, type View3d } from '../view-3d/types.ts';
 
 /** Místní stav uzlu šraf v pohledu (vidět / skrytý), null = podle kombinace stylu. */
 function localShown(m: Model, v: View3d, part: HatchPart): boolean | null {
@@ -31,7 +31,7 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
     'podle kombinace stylu), stav vrstev (layers: viditelná / zamčená)' +
     ', uložená kamera (camera v mm, null = výchozí směr na celý obsah), velikost na výkrese (scale = měřítko ' +
     'axonometrie, paperWidth = šířka perspektivy v mm papíru), otevřená dvířka skříní (openCabinets), zařazení ' +
-    'mezi Pohledy (inViews) a dočasné skrytí / izolace (temporary, null = vše).',
+    'mezi Pohledy (inViews), co ukázat z terénu (terrain, příkaz view3d.setTerrain) a dočasné skrytí / izolace (temporary, null = vše).',
   group: 'Zobrazení',
   params: S.object({}, []),
   run: (m) =>
@@ -67,6 +67,7 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
       paperWidth: v.projection === 'perspective' ? paperWidthOf(v) : null,
       openCabinets: !!v.openCabinets,
       inViews: !!v.inViews,
+      terrain: { ...TERRAIN_VIEW, ...v.terrain },
       temporary: v.temporary ?? null,
       hiddenElements: v.hiddenElements ?? [],
     })),

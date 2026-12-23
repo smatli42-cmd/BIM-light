@@ -54,6 +54,7 @@ export const NOT_BUILT: readonly Key[] = [
   'blocks',
   'symbols',
   'symbolCategories',
+  'site',
 ];
 
 /** Místnosti a jejich povrchy: tvar stěn a desek na nich nezávisí. */

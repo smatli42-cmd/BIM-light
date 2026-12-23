@@ -18,6 +18,7 @@ import { view3dSetCamera, view3dSetOpenCabinets, view3dSetScale } from './camera
 import { view3dCreate } from './create.ts';
 import { view3dDelete, view3dRename, view3dSetSectionBox, view3dSetStoreys } from './view-3d.ts';
 import { view3dCutBySection } from './cut-section.ts';
+import { view3dSetTerrain } from './terrain.ts';
 
 export const VIEW3D_COMMANDS = [
   view3dCreate,
@@ -40,4 +41,5 @@ export const VIEW3D_COMMANDS = [
   view3dSetCamera,
   view3dSetScale,
   view3dSetOpenCabinets,
+  view3dSetTerrain,
 ] as const;
