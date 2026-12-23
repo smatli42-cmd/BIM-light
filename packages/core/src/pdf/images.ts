@@ -80,11 +80,11 @@ export class PdfImages {
     return { w, h, ref: await e.embedIntoContext(this.ctx), name, vector: false, ...(turn && { turn }) };
   }
 
-  private async picture(src: string): Promise<Picture | null> {
+  private async picture(src: string, what = 'Logo v razítku'): Promise<Picture | null> {
     const hit = this.done.get(src);
     if (hit !== undefined) return hit;
     const own = await this.load(src).catch((e: unknown) => {
-      this.notes.add(`Logo v razítku se nepodařilo vložit (${e instanceof Error ? e.message : String(e)})`);
+      this.notes.add(`${what} se nepodařilo vložit (${e instanceof Error ? e.message : String(e)})`);
       return null;
     });
     this.done.set(src, own);
@@ -108,6 +108,32 @@ export class PdfImages {
     out.raw(`/${p.name} Do`);
     out.restore();
     if (this.mono && !p.vector) this.desaturate(out, page, x, y, w, h);
+  }
+
+  /** Načte obrázky kresby předem: zápis kresby na stránku už na nic nečeká. */
+  async prepare(srcs: Iterable<string>): Promise<void> {
+    for (const src of new Set(srcs)) if (src) await this.picture(src, 'Obrázek v kresbě');
+  }
+
+  /** Nakreslí připravený obrázek do obdélníku (mm papíru, y dolů) přesně na jeho rozměr. */
+  stretch(
+    out: Content,
+    page: PageResources,
+    src: string,
+    r: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+    opacity: number,
+  ): void {
+    const p = this.done.get(src);
+    if (!p) return;
+    page.add('XObject', p.name, p.ref);
+    out.save();
+    if (opacity < 1) out.alpha(opacity);
+    out.raw(`${[r.w, 0, 0, -r.h, r.x, r.y + r.h].map((v) => v.toFixed(4)).join(' ')} cm`);
+    if (p.turn) out.raw(`${p.turn.join(' ')} cm`);
+    out.raw(`/${p.name} Do`);
+    if (opacity < 1) out.alpha(1);
+    out.restore();
+    if (this.mono) this.desaturate(out, page, r.x, r.y, r.w, r.h);
   }
 
   private desaturate(out: Content, page: PageResources, x: number, y: number, w: number, h: number): void {

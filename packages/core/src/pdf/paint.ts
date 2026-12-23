@@ -26,6 +26,12 @@ export interface PaintTarget {
   /** Viditelný obdélník (mm papíru, y dolů); co je celé mimo, se nezapisuje. */
   readonly clip: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
   readonly layersOf: (p: Primitive) => readonly string[];
+  /** Vloží obrázek kresby do obdélníku papíru (mm, y dolů). */
+  readonly image?: (
+    src: string,
+    r: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+    opacity: number,
+  ) => void;
 }
 
 type Of<K extends Primitive['kind']> = Extract<Primitive, { kind: K }>;
@@ -114,10 +120,21 @@ function text(t: PaintTarget, p: Of<'text'>): void {
   t.text.paint(t.out, set, t.palette.line(p.color));
 }
 
+function image(t: PaintTarget, p: Of<'image'>): void {
+  const pts = p.polygon.map(t.at);
+  if (p.transparency >= 100 || pts.length < 3 || outside(t, pts, 0)) return;
+  const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  t.out.layers(t.layersOf(p));
+  const r = { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  t.image?.(p.src, r, 1 - p.transparency / 100);
+}
+
 function primitive(t: PaintTarget, p: Primitive): void {
   if (p.kind === 'line') line(t, p);
   else if (p.kind === 'text') text(t, p);
   else if (p.kind === 'hatch') hatch(t, p);
+  else if (p.kind === 'image') image(t, p);
   else {
     const pts = p.polygon.map(t.at);
     if (p.transparency >= 100 || pts.length < 3 || outside(t, pts, 0)) return;

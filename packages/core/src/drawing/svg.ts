@@ -83,6 +83,18 @@ function fill(polygon: readonly Vec2[], color: string, opacity: number, f: Frame
   return `<polygon points="${polygon.map(f.at).join(' ')}" fill="${esc(color)}"${op} stroke="${esc(color)}" stroke-width="0.5"/>`;
 }
 
+function image(p: Extract<Primitive, { kind: 'image' }>, f: Frame): string {
+  const [xs, ys] = [p.polygon.map((q) => q.x), p.polygon.map((q) => q.y)];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  if (!p.src || !(x1 > x0) || !(y1 > y0)) return '';
+  const [x, y] = f.at({ x: x0, y: y1 }).split(',');
+  const op = p.transparency > 0 ? ` opacity="${n(1 - p.transparency / 100)}"` : '';
+  return (
+    `<image x="${x}" y="${y}" width="${n((x1 - x0) * f.k)}" height="${n((y1 - y0) * f.k)}" ` +
+    `preserveAspectRatio="none"${op} href="${esc(p.src)}"/>`
+  );
+}
+
 function text(p: Extract<Primitive, { kind: 'text' }>, f: Frame, scale: number, halo: string): string {
   const cap = p.heightMm * scale * f.k;
   if (cap < 3) return '';
@@ -104,7 +116,8 @@ export function drawingToSvg(d: Drawing, o: SvgOptions): { svg: string; width: n
   const bg = o.background ?? '#ffffff';
   const out: string[] = [];
   for (const p of paintOrder(d.primitives)) {
-    if (p.kind === 'fill') out.push(fill(p.polygon, p.color, 1 - p.transparency / 100, f));
+    if (p.kind === 'image') out.push(image(p, f));
+    else if (p.kind === 'fill') out.push(fill(p.polygon, p.color, 1 - p.transparency / 100, f));
     else if (p.kind === 'hatch') out.push(p.fillColor ? fill(p.polygon, p.fillColor, 1, f) : '');
     else out.push(p.kind === 'line' ? line(p, f, o, d.scale) : text(p, f, d.scale, bg));
   }
