@@ -73,6 +73,23 @@ i v řezu; chceš-li mít řez jiný, dej mu jiný styl nebo ho uprav ve sloupci
 
 Vyzkoušej na [ukázce vrstvených konstrukcí](ukazka:nz4-konstrukce).
 
+## Schodiště, zábradlí a krov
+
+Skupina *Schodiště a zábradlí* má všechno, co se u schodiště kreslí:
+
+- **Značka v půdorysu** – *Zlom schodiště* (tvar, velikost zalomení, mezera), *Výstupní čára* (průměr kroužku, délka
+  šipky, i přes podestu), *Popis* a *Čísla stupňů*. Velikosti jsou v milimetrech na papíře; 0 = bez kroužku nebo šipky.
+- **Zakryté čáry** – *Zakrytá konstrukce schodiště* (schodnice pod stupni osou, nebo oběma líci) a *Sloupky a patky pod
+  schodištěm*. Zapneš je i v hrubé podrobnosti.
+- **Zábradlí** – *Madlo* osou, nebo dvěma čarami, zvlášť pod a nad rovinou řezu; *Sloupky zábradlí*.
+- **Řez a pohled** – obrys, hranice dílů, výplň a šrafa, vyčernění oceli, hrany v pohledu, popis ramen.
+- **Schodiště v podlaží nad** – celé, jen od zlomu výš, nebo skryté (i se zábradlím).
+
+Nejčastější volby mění i info box vybraného schodiště (*Značka schodiště*). Skupina *Krov* má *Značku pozice*: vypnutou
+zapneš jen v jednom výkresu ve sloupci *Tento pohled* a změníš jí pero i barvu.
+
+Vyzkoušej na [ukázce schodiště a krovu](ukazka:nz5-schodiste-krov).
+
 ## Proč má buňka takovou hodnotu
 
 Klikni v tabulce na buňku: vpravo uvidíš, odkud hodnota je (patro · zdroj), a můžeš ji změnit.

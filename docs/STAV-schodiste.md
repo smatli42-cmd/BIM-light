@@ -189,7 +189,7 @@ Schodiště i zábradlí pod i nad rovinou řezu perem 1; pero je ve významech 
   po ramenech s kroužkem a šipkou, popis „9 × 166,7 × 296“ u každého ramene nad výstupní čarou (výstupní stupeň jiné
   délky „+ h × b“), čísla prvního a posledního stupně ramene, zlom jednou čarou se zalomením, u `flush` se zadní hrana
   výstupního stupně nekreslí a šipka končí na jeho přední hraně, v podlaží nad bez popisu. Nastavení je ve **stylu
-  pohledu** (`style.setStairSymbol`, dotaz `style.stairSymbol`, sekce *Značka v půdorysu* v info boxu).
+  pohledu** (od NZ5 položky `stair.*`, příkaz `display.setItems`; sekce *Značka schodiště* v info boxu).
 - **Díly podle kostry** (nálezy K1a-1, K1a-2): zábradlí na stopě po zónách po okrajích ramen a obrysu podesty
   (`railing/stair-side-edges.ts`); nášlapy, podstupnice, schodnice pod stupni, sloupky zábradlí a čáry schodnic
   berou výšku a polohu stupně z kostry (`stair/run-steps.ts`) a šířku ramene, ne schodiště.
