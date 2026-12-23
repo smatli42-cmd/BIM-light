@@ -24,3 +24,15 @@ it.each([true, false])('navrh-teren 7 (revize RS-5): výměna druhého podkladu,
   f.run('terrain.replaceSource', { sourceId, grid: grid(-741_500), parcels: [parcel('2/1', -741_490)] });
   expect(f.model.site?.parcels.map((p) => p.number).sort()).toEqual(['1', '2/1']);
 });
+
+it('navrh-teren 7 (revize RS-5): terrain.update nahradí parcely celé i u dvou podkladů', () => {
+  const f = fixture();
+  f.run('terrain.create', {
+    grid: grid(-741_700),
+    georef: { sjtskY: 741_600, sjtskX: 1_044_000, rotationDeg: 0, elevationBpv: 250 },
+    parcels: [parcel('1', -741_690), parcel('2', -741_490)],
+  });
+  f.run('terrain.addSource', { grid: grid(-741_500) });
+  f.run('terrain.update', { parcels: [] });
+  expect(f.model.site?.parcels).toEqual([]);
+});

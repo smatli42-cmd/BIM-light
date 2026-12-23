@@ -34,9 +34,12 @@ const AROUND = { parcels: PARCELS, image: { oneOf: [IMAGE, { type: 'null' as con
  * Okolí terénu: parcely sloučí s podklady situace, snímek terénu vymění a snímky situace nechá být. Parcely jsou
  * z výřezu podkladu `from`; co patří jinému podkladu nebo situaci, zůstane.
  */
-function withAround(site: Site, p: Around, newId: IdGenerator, from = site.terrain?.sources[0]): Site {
-  const shared = !!site.parcelsBox || (site.terrain?.sources.length ?? 0) > 1;
-  const box = shared && from ? gridBox(from) : undefined;
+function withAround(site: Site, p: Around, newId: IdGenerator, from?: GridSource): Site {
+  const sources = site.terrain?.sources ?? [];
+  const source = from ?? sources[0];
+  // Bez podkladu `from` (terrain.update) nahradí parcely celý seznam, jen situaci nechá její.
+  const shared = !!site.parcelsBox || (!!from && sources.length > 1);
+  const box = shared && source ? gridBox(source) : undefined;
   return {
     ...site,
     ...(p.parcels && { parcels: parcelsOf(p.parcels, newId, site.parcels, box) }),

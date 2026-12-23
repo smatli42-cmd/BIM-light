@@ -3,7 +3,7 @@ import { buildSample, createGlobalId, findSample, gridBox, type DownloadRequest 
 import { expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { answer } from './fake-cuzk.ts';
-import { canReload, reloadAll, reloadSource, todayIn } from './open.ts';
+import { canReload, reloadAll, reloadSources, todayIn } from './open.ts';
 import { TerrainWizard } from './wizard.ts';
 
 const net = { download: async (r: DownloadRequest) => answer(r.url) };
@@ -30,7 +30,7 @@ it('navrh-teren T1a / Načíst znovu: stejný výřez, nové id zdroje ne, jeden
   const s = await withTerrain();
   const [before, site] = [source(s), s.model.site];
   expect(canReload(before)).toBe(true);
-  await reloadSource(s, before, net);
+  await reloadSources(s, [before], net);
   expect(source(s)).toMatchObject({ x0: before.x0, y0: before.y0, cols: 101, rows: 101, origin: 'cuzk' });
   expect(source(s).heights).toBe(before.heights);
   expect(s.model.site!.images).toHaveLength(1);
@@ -41,7 +41,7 @@ it('navrh-teren T1a / Načíst znovu: stejný výřez, nové id zdroje ne, jeden
 it('navrh-teren T1a 4 / Načíst znovu při výpadku: projekt beze změny', async () => {
   const s = await withTerrain();
   const { model } = s;
-  await reloadSource(s, source(s), dead);
+  await reloadSources(s, [source(s)], dead);
   expect(s.model).toBe(model);
 });
 
@@ -52,7 +52,7 @@ it('navrh-teren T1a / Načíst znovu: vlastní výšky se z ČÚZK nepřepíšou
 
 it('kontrola rozdílu T1a / Načíst znovu: parcely, které v projektu nejsou, nepřidá', async () => {
   const s = await withTerrain(false);
-  await reloadSource(s, source(s), net);
+  await reloadSources(s, [source(s)], net);
   expect(s.model.site!.parcels).toEqual([]);
 });
 
@@ -75,7 +75,7 @@ it('navrh-situace 6.3 (revize RS-4): Načíst znovu nechá parcelám místo čí
           )
         : answer(r.url),
   };
-  await reloadSource(s, source(s), kinds);
+  await reloadSources(s, [source(s)], kinds);
   const after = s.model.site!.parcels;
   expect(after).not.toBe(before);
   expect(after.map((p) => p.labelAt)).toEqual(before.map((p) => p.labelAt));
@@ -92,4 +92,38 @@ it('navrh-teren T1a (revize RS-6): Načíst znovu obnoví všechny podklady z Č
   expect(now.map((g) => g.id)).toEqual(old.map((g) => g.id));
   expect(now.every((g) => g.fetched !== '2026-12-23' || todayIn(new Date()) === '2026-12-23')).toBe(true);
   expect(now.every((g, i) => g !== old[i])).toBe(true);
+});
+
+/** Terén se dvěma podklady vedle sebe; snímek patří prvnímu. */
+async function twoSources() {
+  const s = await withTerrain();
+  const { id: _i, kind: _k, ...grid } = source(s);
+  s.run('terrain.addSource', { grid: { ...grid, x0: grid.x0 + 600 } });
+  return s;
+}
+
+it('navrh-teren T1a (revize RS-6): snímek zůstane u svého podkladu a vše je jeden krok Zpět', async () => {
+  const s = await twoSources();
+  const { site } = s.model;
+  await reloadAll(s, net);
+  expect(s.model.site).not.toBe(site);
+  expect(s.model.site!.images.map((i) => i.box)).toEqual(site!.images.map((i) => i.box));
+  s.undo();
+  expect(s.model.site).toBe(site);
+});
+
+it('navrh-teren T1a (revize RS-6): výpadek u druhého podkladu nezmění ani první', async () => {
+  const s = await twoSources();
+  const { model } = s;
+  let heights = 0;
+  // Druhý podklad: výšky už služba nevydá.
+  const failing = {
+    download: (r: DownloadRequest) => {
+      if (/dmr/i.test(r.url)) heights++;
+      return heights > 1 ? dead.download() : net.download(r);
+    },
+  };
+  await reloadAll(s, failing);
+  expect(heights).toBeGreaterThan(1);
+  expect(s.model).toBe(model);
 });
