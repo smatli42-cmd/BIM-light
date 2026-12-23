@@ -4,6 +4,10 @@ import { allStairs, stairChecks, stairGeometry, stepsLabel, type Model, type Sta
 import { stairPresetParams } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
 
+/** Výška, kterou má schodiště bez vlastní výšky: podlaží vybraného schodiště, u nového otevřené podlaží. */
+export const storeyRise = (s: Pick<Session, 'model' | 'storeyId'>, st?: Stair): number =>
+  s.model.storeys[st?.storeyId ?? s.storeyId]?.height ?? 3000;
+
 /** Kontroly a popis schodiště v modelu (null = nejde spočítat). */
 export function checksOf(m: Model, st: Stair | undefined) {
   const g = st && stairGeometry(m, st);

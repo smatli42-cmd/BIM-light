@@ -1,10 +1,10 @@
 // Kontrola výchozího nastavení nástroje Schodiště (revize 65-2): počítá se jen při změně nastavení nebo
 // modelu, ne při každém překreslení info boxu; po změně musí odpovídat novému stavu.
-import { allWalls, workCounts, workSince } from '@bim-light/core';
+import { allStairs, allWalls, workCounts, workSince } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { stairDefaults } from '../../session/stair-defaults.ts';
 import { houseSession } from '../../testing/house-session.ts';
-import { toolChecks } from './tool-checks.ts';
+import { storeyRise, toolChecks } from './tool-checks.ts';
 
 describe('revize 65-2: kontrola výchozího nastavení schodiště', { timeout: 60_000 }, () => {
   it('revize 65-2 / c: opakované vykreslení se stejným nastavením nic nepočítá', () => {
@@ -34,4 +34,13 @@ describe('revize 65-2: kontrola výchozího nastavení schodiště', { timeout: 
     s.editor.undo();
     expect(toolChecks(s).label).toBe(first.label);
   });
+});
+
+it('revize 2026-12-24 (RS-30): prázdná celková výška ukazuje podlaží schodiště, ne otevřené podlaží', () => {
+  const s = houseSession();
+  const st = allStairs(s.model)[0]!;
+  const other = Object.values(s.model.storeys).find((x) => x.id !== st.storeyId)!;
+  const model = { ...s.model, storeys: { ...s.model.storeys, [other.id]: { ...other, height: 2222 } } };
+  expect(storeyRise({ model, storeyId: other.id })).toBe(2222);
+  expect(storeyRise({ model, storeyId: other.id }, st)).toBe(model.storeys[st.storeyId]?.height);
 });

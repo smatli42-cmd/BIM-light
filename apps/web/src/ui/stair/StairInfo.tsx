@@ -17,9 +17,7 @@ import { StairStepSection } from './StairStepSection.tsx';
 import { StairSymbolSection } from './StairSymbolSection.tsx';
 import { StairDrawingSection } from './StairDrawingSection.tsx';
 import { StairMarkSection } from './StairMarkSection.tsx';
-import { checksOf, toolChecks } from './tool-checks.ts';
-
-const storeyHeight = (s: Session) => s.model.storeys[s.storeyId]?.height ?? 3000;
+import { checksOf, storeyRise, toolChecks } from './tool-checks.ts';
 
 const METHODS = [
   ['line', 'Výstupní čárou'],
@@ -89,7 +87,7 @@ export function NewStairInfo({ s }: { s: Session }) {
         )}
         <Num label="Zrcadlo (U)" testid="stair-gap" value={d.gap} on={(v) => set('gap', v)} />
       </Section>
-      <InstanceSections v={d as InstanceValues} set={set} storeyHeight={storeyHeight(s)} tid="stair-new" />
+      <InstanceSections v={d as InstanceValues} set={set} storeyHeight={storeyRise(s)} tid="stair-new" />
       <Section title="Typ schodiště">
         <StairTypeHeader s={s} t={t} pick={(id) => set('typeId', id)} />
       </Section>
@@ -136,7 +134,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
           <InstanceSections
             v={valuesOf(st)}
             set={set}
-            storeyHeight={storeyHeight(s)}
+            storeyHeight={storeyRise(s, st)}
             tid="stair-sel"
             corners={st.corners.length > 1 && <StairCorners s={s} st={st} />}
             zones={st.footprintFrom === 'zones'}
