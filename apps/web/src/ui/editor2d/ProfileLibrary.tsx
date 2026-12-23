@@ -40,7 +40,7 @@ function Row({ s, p }: { s: Session; p: ProfileDef }) {
   const z = profileSize(p);
   const used = profileUsers(s.model, p.id).length;
   // Dvojklik do pole označuje číslo, řádek neotevírá.
-  const openIt = (e: MouseEvent) => !(e.target as Element).closest('input, button') && editProfile(s, p.id);
+  const openIt = (e: MouseEvent) => !(e.target as Element).closest('input') && editProfile(s, p.id);
   const empty = p.shape.kind === 'drawn' && p.shape.contour.points.length < 2;
   return (
     <li data-testid={`profile-item-${p.id}`} class="profile-row" onDblClick={openIt}>
