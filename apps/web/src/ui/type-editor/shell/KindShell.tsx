@@ -43,6 +43,7 @@ export function KindShell({ s, kind }: { s: Session; kind: KindEditor }) {
       onDraft={setDraft}
       onDim={(field, v) => setDim(v === null ? null : { id: field, v })}
       sections={on ? kind.sections(ctx) : []}
+      onPart={(d) => kind.onPart?.(s, id, d)}
       memory={kind.memory}
       empty={kind.empty}
       aside={on ? kind.aside?.(s, id) : undefined}

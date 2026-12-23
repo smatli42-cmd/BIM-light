@@ -23,8 +23,8 @@ const X: P3 = [1, 0, 0];
 const Y: P3 = [0, 1, 0];
 const Z: P3 = [0, 0, 1];
 
-/** Skupina tónů: okolí, prvek (zvýrazněný), zdivo, průsvitná rovina, sklo. */
-export type Tone = 'c' | 'a' | 'w' | 'r' | 'g';
+/** Skupina tónů: okolí, prvek (zvýrazněný), jeho lehčí díl, zdivo, průsvitná rovina, sklo. */
+export type Tone = 'c' | 'a' | 'b' | 'w' | 'r' | 'g';
 
 export interface Face {
   readonly pts: readonly P3[];
@@ -106,6 +106,47 @@ export function box(x: P2, y: P2, z: P2, g?: Tone, o?: SolidOptions): Solid {
     [y[0], z[1]],
   ];
   return alongX(profile, x[0], x[1], g, o);
+}
+
+type Edge3 = readonly [P3, P3];
+
+/** Části hrany mimo úsečky `cover` na téže přímce. */
+function uncovered([a, b]: Edge3, cover: readonly Edge3[]): Edge3[] {
+  const ab = sub(b, a);
+  const size = len(ab);
+  if (size < 0.5) return [];
+  const d = mul(ab, 1 / size);
+  const t = (p: P3) => dot(sub(p, a), d);
+  const off = (p: P3) => len(sub(p, add(a, mul(d, t(p)))));
+  let rest: P2[] = [[0, size]];
+  for (const [p, q] of cover) {
+    if (off(p) > 0.5 || off(q) > 0.5) continue;
+    const [lo, hi] = [Math.min(t(p), t(q)), Math.max(t(p), t(q))];
+    rest = rest.flatMap(([x, y]): P2[] =>
+      hi <= x || lo >= y
+        ? [[x, y]]
+        : [
+            [x, Math.min(lo, y)],
+            [Math.max(hi, x), y],
+          ],
+    );
+  }
+  return rest.filter(([x, y]) => y - x > 1).map(([x, y]) => [add(a, mul(d, x)), add(a, mul(d, y))] as const);
+}
+
+/**
+ * Tělesa jednoho dílu dělená po stupních: společné hrany stěn v jedné rovině se nekreslí. Volá se se všemi
+ * tělesy dílu najednou.
+ */
+export function withoutSeams(list: readonly Solid[]): Solid[] {
+  const all = list.flatMap((s) => s.faces);
+  const plane = (f: Face) => dot(f.n, f.pts[0] as P3);
+  const lines = (f: Face) => {
+    const near = all.filter((g) => g !== f && dot(g.n, f.n) > 0.9999 && Math.abs(plane(g) - plane(f)) < 0.5);
+    const cover = near.flatMap((g) => edgesOf(g.pts));
+    return edgesOf(f.pts).flatMap((e) => uncovered(e, cover));
+  };
+  return list.map((s) => ({ ...s, faces: s.faces.map((f) => ({ ...f, lines: lines(f) })) }));
 }
 
 /** Těleso z jádra (stěny s vrcholy x, y, z a normálou ven). */

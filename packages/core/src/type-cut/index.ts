@@ -3,3 +3,17 @@ export { wallTypeCut, wallTypePlan, type WallPlanCut } from './wall.ts';
 export { flatRoofEdgeCut, layerStackCut, type FlatEdgeCut } from './slab.ts';
 export { roofEaveCut, roofVergeCut, type RoofEdgeCut } from './roof.ts';
 export { railingStairCut, sampleTreads, type RailingStairCut } from './railing.ts';
+export {
+  hasSpindle,
+  isBearing,
+  STAIR_AROUND,
+  STAIR_SAMPLE_WIDTH,
+  stairPartSolids,
+  stairSample,
+  stairTypeCut,
+  type PartSolids,
+  type SampleFloors,
+  type StairSample,
+  type StairTypeCut,
+} from './stair.ts';
+export { stairTypePlan, type StairPlanStroke, type StairTypePlan } from './stair-plan.ts';

@@ -60,6 +60,7 @@ import './styles/type-shell-fields.css';
 import './styles/layer-types.css';
 import './styles/member-types.css';
 import './styles/surface-types.css';
+import './styles/stair-types.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
 beginStart(location.search);

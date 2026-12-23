@@ -2,12 +2,14 @@
 // vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy, trámy, okna
 // a dveře, vikýře. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
 import { useSession } from '../use-session.ts';
 import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
+import { STAIR_KIND } from './stair-types/stair-kind.tsx';
 import { firstOf, kindOf, KINDS, type Kind, type OwnKind } from './type-kinds.ts';
 import { KindTabs } from './KindTabs.tsx';
 import { StrayKeys } from './shell/stray-keys.ts';
@@ -51,7 +53,11 @@ const LAYERED: Partial<Record<Kind, LayerKind>> = {
   roofs: 'roofType',
 };
 
-const MEMBERS: Partial<Record<Kind, MemberEditor>> = { beams: BEAM_KIND, railings: RAILING_KIND };
+const MEMBERS: Partial<Record<Kind, MemberEditor>> = {
+  ...{ beams: BEAM_KIND, railings: RAILING_KIND },
+  // Přepínač ?flags=editor-typu-schodiste; vypnutý = dosavadní těla (OwnBody).
+  ...(flag('editor-typu-schodiste') ? { stairs: STAIR_KIND } : {}),
+};
 
 /** Druhy s velkým náhledem (kostra shell/); null = druh s vlastním tělem. */
 function shellOf(s: Session, kind: Kind) {

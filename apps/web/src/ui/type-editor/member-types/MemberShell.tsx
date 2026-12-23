@@ -9,7 +9,7 @@ import type { MemberCtx, MemberKind } from './ctx.ts';
 import { headOf } from './head.tsx';
 
 export interface MemberEditor
-  extends MemberKind, Pick<KindEditor, 'memory' | 'empty' | 'defs' | 'views' | 'help' | 'create'> {
+  extends MemberKind, Pick<KindEditor, 'memory' | 'empty' | 'defs' | 'views' | 'help' | 'create' | 'onPart'> {
   readonly sections: (c: MemberCtx) => TypeSection[];
 }
 

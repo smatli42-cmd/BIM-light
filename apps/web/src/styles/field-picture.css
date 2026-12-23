@@ -40,6 +40,18 @@
   fill: var(--a3);
   stroke: var(--a3);
 }
+.fp-pic .b1 {
+  fill: color-mix(in srgb, var(--accent) 5%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 5%, var(--paper));
+}
+.fp-pic .b2 {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 12%, var(--paper));
+}
+.fp-pic .b3 {
+  fill: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 18%, var(--paper));
+}
 .fp-pic .w1 {
   fill: var(--w1);
   stroke: var(--w1);
@@ -72,7 +84,7 @@
   stroke: var(--pic-line);
   stroke-width: 1.1;
 }
-.fp-pic :is(.lc, .lw, .la, .lr, .lg) {
+.fp-pic :is(.lc, .lw, .la, .lb, .lr, .lg) {
   fill: none;
   stroke: var(--pic-line);
   stroke-width: 0.9;
@@ -83,6 +95,10 @@
 .fp-pic .la {
   stroke: var(--accent);
   stroke-width: 1.5;
+}
+.fp-pic .lb {
+  stroke: var(--accent);
+  stroke-width: 1.1;
 }
 .fp-pic .lg {
   stroke: var(--accent);

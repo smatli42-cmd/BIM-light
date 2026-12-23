@@ -193,7 +193,7 @@
 .wp :is(.la, .lc, .lg).hot {
   stroke: var(--hot);
 }
-.wp :is(.a1, .a2, .a3, .c1, .c2, .c3, .g1, .g2, .g3).hot {
+.wp :is(.a1, .a2, .a3, .b1, .b2, .b3, .c1, .c2, .c3, .g1, .g2, .g3).hot {
   fill: var(--hot-soft);
   stroke: var(--hot-soft);
 }
