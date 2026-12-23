@@ -6,7 +6,7 @@ import { add, mul, type Vec2 } from '../geometry/index.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { StairCheck } from './checks-steps.ts';
 import type { StairGeometry } from './geometry.ts';
-import { partsOfKind, type StairMemberPart } from './parts/types.ts';
+import { flightBody, partsOfKind, type StairMemberPart } from './parts/types.ts';
 import type { Stair, StairType } from './types.ts';
 
 /** Vřeteno ve skladbě typu (díl `member` ve středu oblouku), nebo null. */
@@ -18,7 +18,7 @@ export function treadDepth(t: StairType): number {
   if (t.assembly) {
     const parts = t.assembly.parts;
     const tread = partsOfKind(parts, 'tread')[0]?.thickness ?? 0;
-    const body = partsOfKind(parts, 'body')[0]?.thickness ?? 0;
+    const body = flightBody(parts)?.thickness ?? 0;
     return tread + body;
   }
   return t.structure === 'slab' ? t.slabThickness : t.treads.thickness;

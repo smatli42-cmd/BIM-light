@@ -20,7 +20,7 @@ const idOf = (mark: string): Id => all.find((x) => x.mark === mark)!.id;
 const stair = (mark: string) => m.stairTypes[idOf(mark)]!;
 const dormer = (mark: string) => m.dormerTypes[idOf(mark)]!;
 const pictures = (kind: MemberEditor, id: Id, model: Model = m) =>
-  kind.views(model, id).map((v) => ({ id: v.id, svg: v.draw({ w: 620, h: 480 }, false) }));
+  kind.views(model, id, null as never).map((v) => ({ id: v.id, svg: v.draw({ w: 620, h: 480 }, false) }));
 const keysOf = (svg: string) =>
   new Set([...svg.matchAll(/data-d="([^"]*)"/g)].flatMap((x) => tokens(x[1] ?? '')));
 
@@ -107,5 +107,11 @@ describe(`${M}: schodiště a vikýře v Editoru typů`, () => {
     expect(wallPiece(m, wall.id)?.note).toMatch(/^6 vrstev · 258,5 mm · vně omítka$/);
     expect(dormerSums(m, { ...t, roofTypeId: null }).roof).toBe('jako hlavní střecha');
     expect(m.roofTypes[ownRoofType(m, { ...t, roofTypeId: null }) ?? '']).toBeDefined();
+  });
+
+  it(`${M} 1: vikýř se v modelu vybírá svými stěnami a střechou, ty patří ke kusům typu`, () => {
+    const [piece = ''] = DORMER_KIND.pieces(m, idOf('VK1'));
+    const ids = DORMER_KIND.elements?.(m, piece) ?? [];
+    expect(ids.map((id) => m.elements[id]?.category).sort()).toEqual(['roof', 'wall', 'wall', 'wall']);
   });
 });

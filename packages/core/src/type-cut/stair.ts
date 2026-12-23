@@ -14,7 +14,7 @@ import type { SectionRange } from '../section/types.ts';
 import { allStairs, stairGeometry, type StairGeometry } from '../stair/geometry.ts';
 import { typeParts } from '../stair/parts/from-type.ts';
 import { assemblyFromLibrary } from '../stair/parts/library.ts';
-import type { StairPart } from '../stair/parts/types.ts';
+import { isLandingOnly, type StairPart } from '../stair/parts/types.ts';
 import { stairSolids, type StairSolid } from '../stair/solids.ts';
 import type { Stair, StairType } from '../stair/types.ts';
 import { only } from './models.ts';
@@ -131,7 +131,8 @@ export function stairPartSolids({ g, parts }: Pick<StairSample, 'g' | 'parts'>):
   }));
 }
 
-export const isBearing = (p: StairPart): boolean => p.kind !== 'tread' && p.kind !== 'riser';
+export const isBearing = (p: StairPart): boolean =>
+  p.kind !== 'tread' && p.kind !== 'riser' && !isLandingOnly(p);
 
 export interface StairTypeCut extends TypeCut {
   /** Díly za rovinou řezu (boční schodnice, vřetenové stupně): plochy podle pořadí dílu, od nejvzdálenější. */

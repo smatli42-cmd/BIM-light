@@ -2,6 +2,7 @@
 // skladbou mění díl příkazem setPart; typ bez skladby má řádky z dosavadní konstrukce a mění její pole (update).
 import {
   hasAssembly,
+  isLandingOnly,
   typeParts,
   type Id,
   type StairPart,
@@ -46,7 +47,8 @@ export function partRows(t: StairType): PartRow[] {
   const rows = typeParts(t).map((part, i): PartRow => {
     const fixed = plain && part.kind === 'riser';
     return {
-      ...{ id: part.id, k: partKey(i), name: part.name, kind: part.kind, part },
+      ...{ id: part.id, k: partKey(i), name: part.name, part },
+      kind: isLandingOnly(part) ? 'landing' : part.kind,
       ...{ materialId: part.materialId, thickness: thicknessOf(part) },
       field: fixed ? null : (FIELD[part.kind] as PartRow['field']),
     };
@@ -67,7 +69,6 @@ function plainPatch(t: StairType, kind: PartRow['kind'], field: string, v: unkno
     body: {
       thickness: () => ({ slabThickness: v }),
       materialId: () => ({ materialId: v }),
-      landings: () => ({ landing: v ? 'slab' : 'frame' }),
     },
     landing: {
       form: () => ({ landing: v }),
@@ -82,7 +83,7 @@ function plainPatch(t: StairType, kind: PartRow['kind'], field: string, v: unkno
       ...(t.structure === 'carriage'
         ? {
             shape: () => ({ stringers: { shape: v } }),
-            count: () => ({ stringers: { layout: v === 1 ? 'center' : 'sides' } }),
+            count: () => ({ stringers: { layout: Number(v) === 1 ? 'center' : 'sides' } }),
           }
         : {}),
     },
@@ -131,7 +132,9 @@ export function addPart(t: StairType, kind: StairPartKind, id: string): Command 
 /** Nosná konstrukce, kterou typ má; '' = vřetenové (nese ho vřeteno). */
 export function structureOf(t: StairType): StairStructure | '' {
   const parts = typeParts(t);
-  return parts.some((p) => p.kind === 'member') && !parts.some((p) => p.kind === 'body') ? '' : t.structure;
+  return parts.some((p) => p.kind === 'member') && !parts.some((p) => p.kind === 'body' && !isLandingOnly(p))
+    ? ''
+    : t.structure;
 }
 
 export const partSize = (p: StairPart): string =>

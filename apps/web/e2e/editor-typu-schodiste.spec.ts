@@ -118,6 +118,22 @@ test(`${M} / 2.7: vikýř – klik na obrázek otevře typ stěny, Zpět na vik�
   await expect(id(page, 'dormer-shape-gable')).toBeDisabled();
 });
 
+test(`${M} / 1: Vybrat kusy vybere vikýře v modelu, kopie se přiřadí vybraným`, async ({ page }) => {
+  await open(page, 'dormers', 'VK1');
+  await id(page, 'type-pick').click();
+  await id(page, 'type-copy').click();
+  await expect(id(page, 'type-copy-assign')).toContainText('vybraným kusům (2)');
+  await id(page, 'type-copy-create').click();
+  const used = (mark: string) =>
+    page.evaluate((mk) => {
+      const m = window.__bim!.model();
+      return Object.values(m.dormers).filter((d) => m.dormerTypes[d.settings.typeId]?.mark === mk).length;
+    }, mark);
+  expect([await used('VK1'), await used('VK3')]).toEqual([0, 2]);
+  await undo(page);
+  expect(await used('VK1')).toBe(2);
+});
+
 test(`${M} / 1: Nový ▾, náhrada při mazání a kopie; bez přepínače dnešní formulář`, async ({ page }) => {
   await open(page, 'dormers', 'VK2');
   await id(page, 'window-type-new').click();

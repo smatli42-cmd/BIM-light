@@ -3,20 +3,21 @@
 // Skladba je zdroj pravdy; pole `structure`, `slabThickness`, `treads`, `stringers`, `landing` se z ní dopočítají
 // při každé změně skladby (příkazy assembly.ts).
 import { STAIR_STRUCTURE_NAMES, type StairStructure, type StairType } from '../types.ts';
-import { partsOfKind, type StairAssembly } from './types.ts';
+import { flightBody, isLandingOnly, partsOfKind, type StairAssembly } from './types.ts';
 
 /** Konstrukce odpovídající skladbě (boční schodnice > pod stupni > těleso > jen stupnice = konzolové). */
 export function structureOf(asm: StairAssembly): StairStructure {
   const st = partsOfKind(asm.parts, 'stringer');
   if (st.some((s) => s.position === 'side')) return 'stringers';
   if (st.length) return 'carriage';
-  if (asm.parts.some((p) => p.kind === 'body')) return 'slab';
+  if (flightBody(asm.parts)) return 'slab';
   return 'cantilever';
 }
 
 /** Typ s poli odvozenými ze skladby (materiál typu = materiál prvního nosného dílu). */
 export function syncLegacy(t: StairType, asm: StairAssembly): StairType {
-  const body = partsOfKind(asm.parts, 'body')[0];
+  const body = flightBody(asm.parts);
+  const plate = partsOfKind(asm.parts, 'body').find(isLandingOnly);
   const stringer = partsOfKind(asm.parts, 'stringer')[0];
   const tread = partsOfKind(asm.parts, 'tread')[0];
   const riser = partsOfKind(asm.parts, 'riser')[0];
@@ -25,7 +26,7 @@ export function syncLegacy(t: StairType, asm: StairAssembly): StairType {
     ...t,
     assembly: asm,
     structure: structureOf(asm),
-    slabThickness: body?.thickness ?? t.slabThickness,
+    slabThickness: (body ?? plate)?.thickness ?? t.slabThickness,
     materialId: bearing?.materialId ?? t.materialId,
     treads: {
       open: !riser,
@@ -43,7 +44,7 @@ export function syncLegacy(t: StairType, asm: StairAssembly): StairType {
           materialId: stringer.materialId,
         }
       : t.stringers,
-    landing: body?.landings ? 'slab' : stringer?.landings ? 'frame' : t.landing,
+    landing: body?.landings || plate ? 'slab' : stringer?.landings ? 'frame' : t.landing,
   };
 }
 

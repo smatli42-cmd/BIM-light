@@ -1,5 +1,6 @@
 // Schodiště: číselná pole, souhrny sekcí a věty pod náhledem (docs/maketa-editor-typu-ostatni.md 2.6).
 import {
+  hasAssembly,
   isBearing,
   typeParts,
   type Model,
@@ -57,6 +58,8 @@ function partDefs(t: StairType): FieldDef[] {
   });
   const more = rows.flatMap((r) =>
     FIELDS.flatMap(([field, label, k, v, unit]): FieldDef[] => {
+      // Typ bez skladby umí jen jednu nebo dvě schodnice – volí se přepínačem.
+      if (field === 'count' && !hasAssembly(t)) return [];
       const value = (r.part as Record<string, unknown> | null)?.[field];
       const cmd = setField(t, r, field, 0);
       if (typeof value !== 'number' || !cmd || !r.part || !applies(r.part, field)) return [];
@@ -152,7 +155,7 @@ function partsSum(m: Model, t: StairType): string {
   const parts = typeParts(t);
   const [tread, riser] = [firstPart(parts, 'tread')?.p, firstPart(parts, 'riser')?.p];
   if (!tread) return bearingSum(t);
-  const body = parts.some((p) => p.kind === 'body');
+  const body = !!firstPart(parts, 'body');
   const what = `${body ? 'obklad' : 'stupně'}${material(m, tread.materialId)} ${comma1(tread.thickness)}`;
   return `${bearingSum(t)} · ${what}${body && riser ? ` a ${comma1(riser.thickness)}` : ''}`;
 }
