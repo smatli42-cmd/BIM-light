@@ -18,7 +18,7 @@ const templateIn = (m: Model, id: string): CustomTemplate =>
   m.itemTemplates?.[id] ?? fail('not-found', `Šablona předmětu ${id} neexistuje`);
 
 /** Díl pro AI: síť se nevypisuje, jen počet trojúhelníků. */
-function partNumbers({ mesh, ...p }: PartSolid) {
+function partNumbers({ mesh, skin: _skin, ...p }: PartSolid) {
   return mesh ? { ...p, triangles: triangleCount(mesh) } : p;
 }
 

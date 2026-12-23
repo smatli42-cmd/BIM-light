@@ -38,6 +38,7 @@ const boxOf = (s: PartSolid): ItemBox => ({
   ...(s.mesh && { mesh: s.mesh }),
   ...(s.inside && { inside: s.inside }),
   ...(s.cushion && { cushion: s.cushion }),
+  ...(s.layer && { layer: s.layer }),
 });
 
 /** Výřez: kvádr, válec s osou z = kruh (průměr = kratší strana, na středu), obrys s osou z = mnohoúhelník. */
@@ -66,7 +67,9 @@ function shapeOf(t: CustomTemplate, e: TemplateEvaluation): ItemShape {
     width: w,
     depth: d,
     height: h,
-    boxes: e.solids.filter((s) => !s.cut).map(boxOf),
+    boxes: e.solids
+      .filter((s) => !s.cut)
+      .map((s) => ({ ...boxOf(s), ...(s.skin && partMountOf(t) === 'upholstery' && { skin: s.skin }) })),
     ...(cuts.length && { cuts }),
     plan: templatePlan(e.solids, t.mounts?.[0] ?? 'free', t.function === 'hardware'),
   };

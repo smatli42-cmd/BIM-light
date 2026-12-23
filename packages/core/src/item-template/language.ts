@@ -11,6 +11,7 @@ import {
 } from './custom-types.ts';
 import { CUSHION_HELP } from './cushion-types.ts';
 import { BUTTON_DIAMONDS } from './example-upholstery.ts';
+import { WINGED_BACK } from './example-upholstery-shape.ts';
 import { COFFEE_TABLE } from './example.ts';
 import { BENT_BRACKET, X_FRAME } from './example-parts.ts';
 import { ROUND_STIRRUP } from './example-handles.ts';
@@ -177,7 +178,9 @@ const FURNITURE_PARTS = {
     'x podél stolu / police, y od zad dopředu, z nahoru; vršek obálky dosedne pod desku nebo polici, zadní ' +
     'rovina podpěry (y = 0) na stěnu nebo záda. Převzaté míry musí být skutečné rozměry obálky. ' +
     'Čalounění: x po šířce plochy, z nahoru po ploše, y od desky ven – zadní rovina (y = 0) leží na desce, měkký tvar ' +
-    'cushion má proto axis y',
+    'cushion má proto axis y. Čalouněním smí být kterýkoli tvar a víc dílů (kvádr, obrys, přechod, rotace, trubka, ' +
+    'odečtení, skořepina, cushion), když vzory nestačí: potah se spočítá z viditelného povrchu, pěna z objemu; díl ' +
+    's materiálem dřevo, kov nebo sklo je rám. Míra mimo takes je pevná a tvar pak sedí na středu pole; tvar smí plochu přesahovat (oblouk nad deskou, křídla)',
   workflow:
     'cabinet.partTemplates (hotové a vzorové díly) → jinak ai_batch begin → itemTemplate.create { definition } → ' +
     'cabinet.setTable { basePart: { template }, baseCount } nebo cabinet.addFitting { kind: "bracket", host, part: ' +
@@ -185,6 +188,7 @@ const FURNITURE_PARTS = {
   exampleBase: X_FRAME,
   exampleSupport: BENT_BRACKET,
   exampleUpholstery: BUTTON_DIAMONDS,
+  exampleUpholsteryShape: WINGED_BACK,
 };
 
 /** Popis jazyka pro AI – výsledek dotazu itemTemplate.language. */

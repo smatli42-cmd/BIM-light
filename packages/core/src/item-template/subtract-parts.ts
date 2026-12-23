@@ -75,7 +75,17 @@ function carve(
   );
   for (const i of r.touched) touched.add(tools[i]?.part ?? '');
   if (!r.mesh) return 'po odečtení z dílu nic nezbylo';
-  return meshProblem(r.mesh) ?? meshed(s, r.mesh);
+  const done = meshProblem(r.mesh) ?? meshed(s, r.mesh);
+  if (!s.cavity || typeof done === 'string') return done;
+  const full = partMeshes(s);
+  const skin = voids.length
+    ? subtractMeshes(
+        kernel,
+        full,
+        voids.map((x) => x.mesh),
+      ).mesh
+    : full[0];
+  return skin ? { ...done, skin } : done;
 }
 
 /** Odečte dutiny skořepin a díly role „odečíst“. */

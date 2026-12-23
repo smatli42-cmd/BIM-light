@@ -140,6 +140,16 @@ describe(`${P}: nový díl`, () => {
     expect(p.name).toBe(k.label);
     expect(p.role).toBe(k.cut ? 'výřez' : 'top');
   });
+
+  it('STAV-calouneni 11: první díl čalounění vyplní plochu desky a obrys míří od desky ven', () => {
+    const soft = { ...T, function: 'hardware' as const, mounts: ['upholstery' as const], parts: [] };
+    const kind = (key: string) => PART_KINDS.find((k) => k.key === key)!;
+    const p = newPart(soft, kind('extrusion'), { role: 'top' });
+    expect(p).toMatchObject({ x: '0', y: '0', z: '0', dx: 'šířka', dy: 'hloubka', dz: 'výška' });
+    expect(p.shape).toMatchObject({ kind: 'extrusion', axis: 'y' });
+    expect(newPart(soft, kind('cushion'), { role: 'top' }).shape).toMatchObject({ axis: 'y' });
+    expect(newPart({ ...soft, parts: [p] }, kind('box'), { role: 'top' }).x).toBe('(šířka - 600) / 2');
+  });
 });
 
 describe(`${P} / maketa A4: zkouška rozsahů`, () => {

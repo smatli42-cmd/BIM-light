@@ -9,7 +9,7 @@ import type { Model } from '../model/types.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
 import type { SectionFrame } from '../section/frame.ts';
-import { meshCutAt, meshProjection } from '../section/mesh-section.ts';
+import { meshCutAt, meshProjection, type MarkedProjection } from '../section/mesh-section.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
@@ -58,6 +58,15 @@ export function solidsProjection(
   if (!first || !rest.length || f.parts.length > 1) return ps;
   const shapes = rest.reduce((a, p) => unionAll(a, p.shapes), first.shapes);
   return [{ ...first, depth: Math.min(...ps.map((p) => p.depth)), shapes }];
+}
+
+/** Plochy jednoho pole čalounění v hrubé podrobnosti: jeden obrys bez švů a hran dílů. */
+export function joinedProjection(ps: readonly MarkedProjection[], f: SectionFrame): Projected[] {
+  const plain = ps.map(({ marks: _seams, ...p }): Projected => p);
+  const [first, ...rest] = plain;
+  if (!first || !rest.length || f.parts.length > 1) return plain;
+  const shapes = rest.reduce((a, p) => unionAll(a, p.shapes), first.shapes);
+  return [{ ...first, depth: Math.min(...plain.map((p) => p.depth)), shapes }];
 }
 
 /** Leží díl celý pod některým dílcem (deska stolu, police, strop skříně)? */
