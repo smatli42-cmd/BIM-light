@@ -56,6 +56,33 @@ describe(`${P}: server přes stdio`, () => {
     }
   }, 30_000);
 
+  it('STAV-ai / kontrola mostu 2026-12-23: konec Claude Code neutne rozdělaná volání – odpověď ještě přijde', async () => {
+    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17393' };
+    const p = spawn(process.execPath, [BIN], { stdio: ['pipe', 'pipe', 'ignore'], env });
+    let out = '';
+    p.stdout.on('data', (d: Buffer) => (out += d.toString()));
+    const exit = new Promise<number | null>((resolve) => p.once('exit', resolve));
+    const line = (id: number, method: string, params: object) =>
+      `${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`;
+    const clientInfo = { name: 'test', version: '0' };
+    const init = line(1, 'initialize', {
+      protocolVersion: '2025-11-25',
+      capabilities: {},
+      clientInfo,
+    });
+    const calls = ['app_list', 'template_list'].map((name, i) =>
+      line(i + 2, 'tools/call', { name, arguments: {} }),
+    );
+    try {
+      p.stdin.end(init + calls.join(''));
+      expect(await exit).toBe(0);
+      expect(out).toMatch(/"id":2/);
+      expect(out).toMatch(/"id":3/);
+    } finally {
+      p.kill();
+    }
+  }, 30_000);
+
   it(`${P}: klient MCP se připojí, vidí nástroje a pokyny, založí projekt z ukázky`, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'bim-stdio-'));
     const client = new Client({ name: 'test', version: '0.0.0' });

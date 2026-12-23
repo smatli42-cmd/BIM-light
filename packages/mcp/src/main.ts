@@ -41,12 +41,19 @@ server.setRequestHandler(CallToolRequestSchema, (req) =>
 );
 
 // Okno Claude Code skončilo (vstup se zavřel): stránku odpojit a skončit. Jinak by most s připojeným programem běžel
-// dál, držel port a stránka by ukazovala „AI připojena“.
-const quit = () => {
+// dál, držel port a stránka by ukazovala „AI připojena“. Rozdělaný zápis se nechá doběhnout.
+const QUIT_LIMIT_MS = 15_000;
+let quitting = false;
+const quit = async () => {
+  if (quitting) return;
+  quitting = true;
+  await new Promise((r) => setImmediate(r));
   pages.closeAll();
-  void live.close().finally(() => process.exit(0));
+  await Promise.allSettled([live.close(), router.idle(QUIT_LIMIT_MS)]);
+  // Poslední odpověď odchází až po skončení nástroje.
+  setTimeout(() => process.exit(0), 50);
 };
-process.stdin.once('end', quit).once('close', quit);
+process.stdin.once('end', () => void quit()).once('close', () => void quit());
 
 await server.connect(new StdioServerTransport());
 console.error('BIM-light MCP server běží (stdio); most naživo otevře port až při app_list.');

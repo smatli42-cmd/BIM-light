@@ -325,7 +325,8 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 61. Podrobnosti pokynů vrací nástroj `guide`, ne zdroje (resources) MCP: nástroj AI volá sama, zdroje čte Claude Code
     hlavně na zmínku uživatele.
 62. Stáří mostu se bere z `origin/main`, jak ji složka zná; most sám nic nestahuje ani neaktualizuje (návrh 1 v `navrh-mcp-2.md`).
-63. Po odpojení se nová stránka nevezme sama (může v ní být jiný projekt) – až `app_use`.
+63. Po odpojení se nová stránka nevezme sama (může v ní být jiný projekt) – až `app_use`. Neuložené změny souboru z doby
+    před připojením programu uloží `project_save` i po odpojení.
 64. Obrázek, který uložil tento most, smí při další kontrole přepsat bez `overwrite`; cizí ne.
 65. Stránka při hledání posílá `choosing: true` a za připojenou platí až po prvním `status` (fronta MV1209-2); protokol
     zůstal ve verzi 1, starší stránka i most fungují dál.

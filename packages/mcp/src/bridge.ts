@@ -5,6 +5,8 @@
 import {
   AiSession,
   aiTools,
+  canonicalName,
+  coercePoints,
   createCoreRegistry,
   describeTool,
   findCommands,
@@ -168,6 +170,22 @@ export class Bridge {
     return this.session;
   }
 
+  /** Neuložené změny v otevřeném souboru. */
+  get unsaved(): boolean {
+    return !!this.session && this.session.model !== this.saved;
+  }
+
+  /**
+   * Volání v jednotném zápisu: command_run s podtržítkem ve jméně (drawing_render) má totéž jméno příkazu jako jinde –
+   * most podle něj pozná obrázek a export PDF; bod nástroje mostu smí být i [x, y].
+   */
+  normalArgs(mcpName: string, args: Record<string, unknown>): Record<string, unknown> {
+    const t = this.byMcp.get(mcpName);
+    if (t?.name === 'command.run' && typeof args['name'] === 'string')
+      return { ...args, name: canonicalName(this.registry, args['name']) };
+    return t && this.own.has(t.name) ? (coercePoints(t.inputSchema, args) as Record<string, unknown>) : args;
+  }
+
   /**
    * Parametry nástrojů, které obsluhuje most sám (soubor, šablony, PDF, program); příkazy registru si je kontrolují
    * samy. null = v pořádku.
@@ -301,7 +319,7 @@ export class Bridge {
         'batch-open',
         'Dávka je otevřená – nejdřív ai_batch commit nebo rollback, pak otevři jiný soubor',
       );
-    if (this.session && this.session.model !== this.saved && args['discard'] !== true)
+    if (this.unsaved && args['discard'] !== true)
       return error(
         'unsaved',
         `${this.path} má neuložené změny – project_save, nebo project_open s discard: true`,

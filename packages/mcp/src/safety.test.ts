@@ -63,19 +63,23 @@ function page(pages: LivePages, choosing = false) {
   return { calls, adopt, close: () => close() };
 }
 
-const storey = { name: 'storey.create', args: { name: 'Půda' } };
+const storey = { name: 'storey.create', args: { name: 'Půda', elevation: 9000, height: 3000 } };
 
 describe(P, () => {
   it(`${P}: soubor, který mezitím uložil někdo jiný, se nepřepíše; s overwrite ano`, async () => {
     const { router, path } = await opened();
-    await router.callTool('command_run', storey);
+    expect((await router.callTool('command_run', storey)).isError).toBeFalsy();
     const other = readFileSync(path, 'utf8').replace(/"name":\s*"Schodiště K0/, '"name": "Cizí práce K0');
     writeFileSync(path, other);
     expect(code(await router.callTool('project_save'))).toBe('changed-on-disk');
     expect(readFileSync(path, 'utf8')).toBe(other);
     expect(json(await router.callTool('project_save', { overwrite: true }))['saved']).toBe(path);
     // Vlastní uložení za změnu cizí rukou nepovažuje.
-    await router.callTool('command_run', { ...storey, args: { name: 'Půda 2' } });
+    const more = await router.callTool('command_run', {
+      ...storey,
+      args: { ...storey.args, name: 'Půda 2', elevation: 12000 },
+    });
+    expect(more.isError).toBeFalsy();
     expect((await router.callTool('project_save')).isError).toBeFalsy();
   });
 
@@ -120,6 +124,36 @@ describe(P, () => {
     expect(again.calls).toEqual(['command.run']);
   });
 
+  it(`${P}: neuložená práce v souboru z doby před připojením programu jde po odpojení uložit`, async () => {
+    const { router, pages, path } = await opened();
+    expect((await router.callTool('command_run', storey)).isError).toBeFalsy();
+    const p = page(pages);
+    await router.callTool('app_use');
+    p.close();
+    expect(code(await router.callTool('command_run', storey))).toBe('disconnected');
+    expect(code(await router.callTool('project_open', { path }))).toBe('unsaved');
+    expect(json(await router.callTool('project_save'))['saved']).toBe(path);
+    expect(readFileSync(path, 'utf8')).toContain('Půda');
+    // Uloženo: další zápis do souboru pořád až po výslovném project_open.
+    expect(code(await router.callTool('command_run', storey))).toBe('disconnected');
+    expect((await router.callTool('project_open', { path })).isError).toBeFalsy();
+  });
+
+  it(`${P}: command_run se jménem s podtržítkem kreslí obrázek a uloží ho jako drawing_render`, async () => {
+    const { router, viewId } = await opened();
+    const path = `${dir}/pohled.png`;
+    const r = await router.callTool('command_run', { name: 'drawing_render', args: { viewId, path } });
+    expect(r.content.some((c) => c.type === 'image')).toBe(true);
+    expect(readFileSync(path).subarray(1, 4).toString()).toBe('PNG');
+  });
+
+  it(`${P}: bod nástroje mostu smí být i [x, y] (PM5-9)`, async () => {
+    const { router, storeyId } = await opened();
+    const paste = { path: `${dir}/neni.bimmod`, storeyId, point: [100, 200] };
+    // Prošel kontrolou parametrů; chybí až soubor.
+    expect(code(await router.callTool('clipboard_pasteFile', paste))).toBe('file');
+  });
+
   it(`fronta MV1209-2: stránka, kde uživatel teprve vybírá okno, není připojená – app_use poradí, nečeká 60 s`, async () => {
     const pages = new LivePages({ client: () => 'x', port: () => 17321 });
     const router = new Router(new Bridge(), pages);
@@ -128,6 +162,7 @@ describe(P, () => {
     const r = await router.callTool('app_use');
     expect(code(r)).toBe('waiting');
     expect(JSON.stringify(json(r))).toMatch(/volá vás.*17321/);
+    expect(code(await router.callTool('app_state'))).toBe('waiting');
     expect(code(await router.callTool('command_run', storey))).toBe('no-project');
     p.adopt();
     expect((await router.callTool('app_use')).isError).toBeFalsy();

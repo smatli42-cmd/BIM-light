@@ -22,7 +22,8 @@ const UPDATE_TOOLS = new Set(['app.list', 'app.use', 'project.open', 'project.ne
 
 const LOST =
   'Program, ve kterém se pracovalo, je odpojený; rozpracovaná dávka se vrátila a nic se nezapsalo. Uživatel ho ' +
-  'připojí znovu (Soubor › Připojit AI), pak app_list a app_use. Do souboru přejdeš jen výslovně: project_open.';
+  'připojí znovu (Soubor › Připojit AI), pak app_list a app_use. Do souboru přejdeš jen výslovně: project_open ' +
+  '(jeho dřívější neuložené změny uloží project_save).';
 
 const waitingMessage = (port: number) =>
   `Uživatel v programu ještě nevybral okno. Řekni mu, ať v nabídce Připojit AI klikne na tlačítko „volá vás“ s portem ${port}, ` +
@@ -60,6 +61,8 @@ export class Router {
   private appId: string | null = null;
   /** Program se odpojil během práce: další zápis nesmí potichu skončit v dřív otevřeném souboru. */
   private lost = false;
+  /** Počet rozdělaných volání. */
+  private running = 0;
 
   constructor(
     private readonly bridge: Bridge,
@@ -77,14 +80,24 @@ export class Router {
     return this.appId ? 'app' : 'file';
   }
 
-  async callTool(mcpName: string, args: Record<string, unknown> = {}): Promise<McpResult> {
+  /** Počká, až doběhnou rozdělaná volání (konec mostu nesmí utnout zápis ani odpověď), nejdéle `limitMs`. */
+  async idle(limitMs: number): Promise<void> {
+    const end = Date.now() + limitMs;
+    while (this.running && Date.now() < end) await new Promise((r) => setTimeout(r, 20));
+  }
+
+  async callTool(mcpName: string, given: Record<string, unknown> = {}): Promise<McpResult> {
+    this.running++;
     try {
+      const args = this.bridge.normalArgs(mcpName, given);
       const bad = this.bridge.checkArgs(mcpName, args);
       return bad ?? (await this.withUpdate(mcpName, await this.resolved(mcpName, args)));
     } catch (e) {
       // Pád nástroje je pro AI čitelná chyba, ne chyba protokolu.
       console.error(e);
       return error('exception', `${mcpName} selhal: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      this.running--;
     }
   }
 
@@ -143,7 +156,11 @@ export class Router {
     }
     if (t.name === 'template.list') return this.bridge.templateTool(t.name, args);
     if (this.mode === 'file' && (t.name === 'app.state' || !this.bridge.openPath)) this.autoUse();
-    if (this.lost && !SAFE_WHEN_LOST.has(t.name)) return error('disconnected', LOST);
+    // Neuložená práce v souboru z doby před připojením programu musí jít uložit i po jeho odpojení.
+    const rescue = t.name === 'project.save' && this.bridge.unsaved;
+    if (this.lost && !rescue && !SAFE_WHEN_LOST.has(t.name)) return error('disconnected', LOST);
+    if (this.mode === 'file' && t.name.startsWith('app.') && this.pages.list().some((a) => a.waiting))
+      return error('waiting', waitingMessage(this.pages.port()));
     if (this.mode === 'file') {
       if (t.name === 'project.save') return this.save(mcpName, args);
       if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args);
