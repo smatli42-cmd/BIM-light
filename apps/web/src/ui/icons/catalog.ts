@@ -3,6 +3,7 @@
 import { LUCIDE_NAMES, type IconName } from './paths.ts';
 import { CAD_ICON_CATALOG } from './catalog-cad.ts';
 import { TEMPLATE_ICON_CATALOG } from './paths-template.ts';
+import { TERRAIN_ICON_CATALOG } from './paths-terrain.ts';
 import { OSNAP_ICON_CATALOG } from './paths-osnap.ts';
 
 export type IconGroup = 'prvky' | 'metody' | 'upravy' | 'zobrazeni' | 'soubor' | 'panely';
@@ -250,4 +251,5 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   ...CAD_ICON_CATALOG,
   ...OSNAP_ICON_CATALOG,
   ...TEMPLATE_ICON_CATALOG,
+  ...TERRAIN_ICON_CATALOG,
 };

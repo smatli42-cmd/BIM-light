@@ -2,7 +2,7 @@
 // režim zobrazení, slunce a stíny, rovina řezu, mřížka, ořezový kvádr, procházka, výběr kliknutím
 // a zvýraznění vybraných prvků. Kreslí jen na požádání (po změně kamery nebo scény), aby nebralo výkon půdorysu.
 import {
-  type Box3,
+  Box3,
   Color,
   type GridHelper,
   Group,
@@ -27,9 +27,13 @@ import { SunLight } from './sun-light.ts';
 import type { JointLines } from './joint-lines.ts';
 import { Walk } from './walk.ts';
 import { pickHits } from './pick-hits.ts';
+import { type TerrainContent, TerrainLayer } from './terrain-layer.ts';
 
 /** Vzhled scény z 3D pohledu (bez roviny řezu – ta má vlastní setCut). */
 export type SceneLook = Omit<Look, 'clip'> & { readonly sunDir: Point3 };
+
+/** Okolí stavby, na které dopadají stíny (m). */
+const SUN_AROUND = 20;
 
 export class Viewer {
   readonly renderer: WebGLRenderer;
@@ -40,6 +44,8 @@ export class Viewer {
   private readonly content: GpuScene;
   /** Dočasné kresby nad modelem (zvýraznění plochy při přetažení povrchu, face-highlight.ts). */
   readonly overlay = new Group();
+  /** Terén (T1a); projekt bez terénu ho má prázdný. */
+  readonly terrain = new TerrainLayer(() => this.render());
   private readonly selectedMat: MeshLambertMaterial;
   private frame = 0;
   /** Po dispose se nic nevykresluje (kontext je pryč). */
@@ -83,6 +89,7 @@ export class Viewer {
     // Až po pomůckách: ty se kreslí před obsahem scény.
     this.content = new GpuScene(this.selectedMat);
     this.scene.add(this.sun.group, this.root, this.overlay, this.gizmo.group, this.cut.group);
+    this.scene.add(this.terrain.group);
     this.offHandles = installHandles(this);
   }
 
@@ -97,7 +104,22 @@ export class Viewer {
 
   /** Obsah scény (m), bez pomůcek. */
   bounds(): Box3 {
-    return this.content.bounds();
+    return this.content.bounds().union(this.terrain.bounds());
+  }
+
+  /** Terén pohledu; null = žádný. */
+  setTerrain(terrain: TerrainContent | null) {
+    if (!terrain && !this.terrain.shown) return;
+    this.terrain.set(terrain);
+    this.updateSun();
+    this.render();
+  }
+
+  /** Stíny vrhá stavba: z terénu stačí okolí domu, stín pak zůstane ostrý. */
+  private sunBounds(): Box3 {
+    const house = this.content.bounds();
+    if (!this.terrain.shown || house.isEmpty()) return this.bounds();
+    return house.union(this.terrain.bounds().intersect(house.clone().expandByScalar(SUN_AROUND)));
   }
 
   /** Ořezový kvádr: obrys a úchyty (null = vypnutý). */
@@ -129,6 +151,7 @@ export class Viewer {
     const c = this.cut.value;
     const clip = c && (this.liveCut || !exactCut(c)) ? [clipPlaneOf(c)] : [];
     this.content.setLook({ ...this.look, clip });
+    this.terrain.setLook({ ...this.look, clip });
     this.updateSun();
     this.render();
   }
@@ -190,7 +213,7 @@ export class Viewer {
   }
 
   private updateSun() {
-    this.sun.update(this.renderer, this.look.sunDir, this.look.shadows, this.bounds());
+    this.sun.update(this.renderer, this.look.sunDir, this.look.shadows, this.sunBounds());
   }
 
   get elementIds(): string[] {
@@ -265,6 +288,7 @@ export class Viewer {
     this.cut.dispose();
     this.sun.dispose();
     this.content.dispose();
+    this.terrain.dispose();
     this.selectedMat.dispose();
     this.rig.controls.dispose();
     this.renderer.dispose();

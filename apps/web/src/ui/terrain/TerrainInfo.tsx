@@ -1,0 +1,148 @@
+// Info box vybraného terénu (schválená maketa D1, D2): Podklad, Ve 3D, Poloha a Vzhled. Skupiny dalších etap
+// (vrstevnice v půdorysu, úpravy, objemy) se ukážou, až budou fungovat.
+import { isPlaced, terrainOptions, type GridSource } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { active3d } from '../../view3d/state.ts';
+import { Icon } from '../icons/Icon.tsx';
+import { Group, Groups, InfoHead, Row } from '../infopanel/parts.tsx';
+import { Button } from '../kit/Button.tsx';
+import { MenuItem } from '../kit/Menu.tsx';
+import { Popover } from '../kit/Popover.tsx';
+import { canReload, reloadSource, sideOf } from './open.ts';
+import { Check, cz, Meters, Value } from './parts.tsx';
+import '../../styles/terrain.css';
+
+const yearOf = (g: GridSource) => g.fetched.slice(0, 4);
+const originOf = (g: GridSource) => (g.origin === 'cuzk' ? 'ČÚZK, orientační' : 'vlastní výšky');
+
+function Source({ s, g, only }: { s: Session; g: GridSource; only: boolean }) {
+  const cuzk = g.origin === 'cuzk';
+  const remove = () =>
+    only ? s.run('terrain.delete', {}) : s.run('terrain.removeSource', { sourceId: g.id });
+  return (
+    <div class="tw-source" data-testid="terrain-source">
+      <Icon name={cuzk ? 'import' : 'terrain'} size={18} />
+      <span>
+        <b>{cuzk ? 'Okolí z ČÚZK, orientační' : 'Vlastní výšky'}</b>
+        <small>
+          {cuzk ? 'DMR 5G · ' : ''}
+          {sideOf(g)} × {Math.round((g.rows - 1) * g.step)} m · {yearOf(g)}
+        </small>
+      </span>
+      <Popover button="⋯" class="icon-btn" title="Další" testid="terrain-source-more" right>
+        {(close) => (
+          <MenuItem
+            icon="trash"
+            label={only ? 'Odebrat terén' : 'Odebrat podklad'}
+            testid="terrain-remove"
+            onClick={() => (close(), remove())}
+          />
+        )}
+      </Popover>
+    </div>
+  );
+}
+
+const AROUND = [10, 25, 50, 100] as const;
+
+function In3D({ s }: { s: Session }) {
+  const v = active3d(s);
+  const o = terrainOptions(v);
+  const site = s.model.site;
+  const set = (p: Partial<typeof o>) => s.run('view3d.setTerrain', { viewId: v.id, ...p });
+  const custom = o.around !== null && !(AROUND as readonly number[]).includes(o.around);
+  return (
+    <Group s={s} k="ter-3d" icon="eye" title="Ve 3D" sum="co ukázat">
+      {!!site?.images.length && (
+        <Check on={o.photo} testid="terrain-photo" set={(photo) => set({ photo })}>
+          Ortofoto (letecký snímek)
+        </Check>
+      )}
+      <Check on={o.contours} testid="terrain-contours" set={(contours) => set({ contours })}>
+        Vrstevnice na terénu
+      </Check>
+      {!!site?.parcels.length && (
+        <Check on={o.parcels} testid="terrain-parcels" set={(parcels) => set({ parcels })}>
+          Hranice parcel
+        </Check>
+      )}
+      <Row label="Okolí">
+        <select
+          data-testid="terrain-around"
+          value={String(o.around ?? 'all')}
+          onChange={(e) => {
+            const t = e.currentTarget.value;
+            set({ around: t === 'all' ? null : Number(t) });
+          }}
+        >
+          {[...AROUND, ...(custom ? [o.around as number] : [])].map((m) => (
+            <option key={m} value={String(m)}>
+              {m} m
+            </option>
+          ))}
+          <option value="all">celý terén</option>
+        </select>
+      </Row>
+    </Group>
+  );
+}
+
+function Place({ s }: { s: Session }) {
+  const g = s.model.project.georef;
+  return (
+    <Group
+      s={s}
+      k="ter-poloha"
+      icon="map-pin"
+      title="Poloha"
+      sum={`±0,000 = ${cz(g.elevationBpv, 3)} m n. m.`}
+    >
+      <Row label="±0,000 =">
+        <Meters
+          value={g.elevationBpv}
+          testid="terrain-info-zero"
+          label="Nadmořská výška ±0,000"
+          set={(elevationBpv) => s.run('project.setGeoreference', { ...g, elevationBpv })}
+        />
+      </Row>
+      {isPlaced(g) && (
+        <>
+          <Value label="Počátek Y">{cz(g.sjtskY, 2)} m</Value>
+          <Value label="Počátek X">{cz(g.sjtskX, 2)} m</Value>
+          <Value label="Natočení k severu">{cz(g.rotationDeg, 0)}°</Value>
+        </>
+      )}
+      <p class="tw-hint">Změna ±0,000 posune terén. Dům stojí.</p>
+    </Group>
+  );
+}
+
+export function TerrainInfo({ s }: { s: Session }) {
+  const sources = s.model.site?.terrain?.sources ?? [];
+  const first = sources[0];
+  if (!first) return null;
+  const from = `${originOf(first)}, ${yearOf(first)}`;
+  const reload = sources.filter(canReload);
+  return (
+    <>
+      <InfoHead icon="terrain" title="Terén" sub={`vybraný · ${from}`} />
+      <Groups>
+        <Group s={s} k="ter-podklad" icon="layers" title="Podklad" sum={from}>
+          {sources.map((g) => (
+            <Source key={g.id} s={s} g={g} only={sources.length === 1} />
+          ))}
+          {reload.length > 0 && (
+            <Button testid="terrain-reload" onClick={() => reload.forEach((g) => void reloadSource(s, g))}>
+              Načíst znovu
+            </Button>
+          )}
+        </Group>
+        <In3D s={s} />
+        <Place s={s} />
+        <Group s={s} k="ter-vzhled" icon="brush" title="Vzhled" sum="podle vrstvy Terén">
+          <p class="tw-hint">Viditelnost a barvu řídí vrstva Terén ve stylu pohledu.</p>
+        </Group>
+      </Groups>
+    </>
+  );
+}

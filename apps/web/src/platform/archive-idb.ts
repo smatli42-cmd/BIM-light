@@ -8,6 +8,7 @@ import {
   type ArchiveVersionInfo,
 } from '@bim-light/core';
 import { deleteProject, STORES, tx } from './idb.ts';
+import { idbImages } from './images-idb.ts';
 
 const asQuota = (e: unknown) => {
   if (e instanceof DOMException && e.name === 'QuotaExceededError') return new QuotaError();
@@ -79,7 +80,12 @@ export const idbArchive: ArchiveStore = {
   async removeVersion(id) {
     await tx(STORES.versions, 'readwrite', (s) => s.delete(id));
   },
-  removeProject: deleteProject,
+  images: idbImages,
+  async removeProject(key) {
+    await deleteProject(key);
+    // Projekt už je pryč; zbylý snímek nevadí a příště se uklidí.
+    await idbImages.removeProject(key).catch(() => undefined);
+  },
   async estimate() {
     const e = await navigator.storage?.estimate?.();
     return e?.quota ? { usage: e.usage ?? 0, quota: e.quota } : undefined;

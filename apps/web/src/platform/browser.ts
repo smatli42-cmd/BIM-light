@@ -1,6 +1,7 @@
 // Rozhraní Platform v prohlížeči (základ 13). Zatím umí zápis jako stažení souboru a seznam písem;
 // čtení a složky přijdou s ukládáním projektu (Tauri později nahradí celé rozhraní).
 import type { Platform, PlatformFont } from '@bim-light/core';
+import { download as fetchBytes } from './download.ts';
 import { basicCuts } from './font-style.ts';
 
 const unsupported = (what: string) => Promise.reject(new Error(`${what}: v prohlížeči zatím není`));
@@ -36,6 +37,7 @@ export const browserPlatform: Platform = {
   now: () => new Date(),
   listFonts: () => localFonts(),
   readFont: (family) => localFontFiles(family),
+  download: (req) => fetchBytes(req),
 };
 
 interface LocalFont {

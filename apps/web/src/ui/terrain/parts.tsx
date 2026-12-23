@@ -1,0 +1,83 @@
+// Drobné prvky průvodce a info boxu terénu podle makety: poznámka s ikonou, zaškrtávač, hodnota, číslo s jednotkou.
+import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { Icon } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/paths.ts';
+
+export function Note(p: { kind?: 'ok' | 'warn' | 'bad'; icon: IconName; children: ComponentChildren }) {
+  return (
+    <div class={`tw-note${p.kind ? ` ${p.kind}` : ''}`}>
+      <Icon name={p.icon} size={15} />
+      <span>{p.children}</span>
+    </div>
+  );
+}
+
+export function Check(p: {
+  on: boolean;
+  testid: string;
+  disabled?: boolean;
+  title?: string;
+  set: (on: boolean) => void;
+  children: ComponentChildren;
+}) {
+  return (
+    <label class="tw-check" title={p.title}>
+      <input
+        type="checkbox"
+        checked={p.on}
+        disabled={p.disabled}
+        data-testid={p.testid}
+        onChange={(e) => p.set(e.currentTarget.checked)}
+      />
+      {p.children}
+    </label>
+  );
+}
+
+export function Value(p: { label: string; testid?: string; children: ComponentChildren }) {
+  return (
+    <div class="tw-value">
+      <span>{p.label}</span>
+      <b data-testid={p.testid}>{p.children}</b>
+    </div>
+  );
+}
+
+export const cz = (v: number, d: number) =>
+  v.toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/** „250,2“ nebo „250.2“ → číslo; jiný text null. */
+export function readNumber(text: string): number | null {
+  const t = text
+    .replace(/[\s\u00a0]/g, '')
+    .replace(',', '.')
+    .replace('−', '-');
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+}
+
+/** Metry na tři místa; potvrdí Enter nebo opuštění pole, nesmysl vrátí původní hodnotu. */
+export function Meters(p: { value: number; testid: string; label: string; set: (m: number) => void }) {
+  const [text, setText] = useState(cz(p.value, 3));
+  useEffect(() => setText(cz(p.value, 3)), [p.value]);
+  const commit = () => {
+    const v = readNumber(text);
+    if (v === null || v === p.value) setText(cz(p.value, 3));
+    else p.set(v);
+  };
+  return (
+    <span class="tw-meters">
+      <input
+        type="text"
+        inputMode="decimal"
+        aria-label={p.label}
+        data-testid={p.testid}
+        value={text}
+        onInput={(e) => setText(e.currentTarget.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === 'Enter' && commit()}
+      />
+      <u>m</u>
+    </span>
+  );
+}
