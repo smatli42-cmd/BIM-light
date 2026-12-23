@@ -9,6 +9,7 @@ import { putElements } from '../../model/update.ts';
 import { regionAt } from '../../region/wand.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { deleteDrafts } from '../draft/prune.ts';
 import { draftOf } from '../draft/shared.ts';
 import { OUTLINE_BASE, outlineWall } from './outline.ts';
 
@@ -58,12 +59,8 @@ export const wallFromDraft = defineCommand<FromDraftParams>({
       { ...p, storeyId: d.owner.storeyId, outline: { points: [...path.points], bulges: [...path.bulges] } },
       ctx,
     );
-    let m = putElements(model, [w]);
-    if (p.deleteDraft) {
-      const { [d.id]: _gone, ...rest } = m.drafts;
-      m = { ...m, drafts: rest };
-    }
-    return { model: m, created: [w.id] };
+    const m = putElements(model, [w]);
+    return { model: p.deleteDraft ? deleteDrafts(m, [d.id]) : m, created: [w.id] };
   },
 });
 

@@ -1,6 +1,5 @@
 // Příkaz: smazat výběr najednou (pravidla-interakce, kóty 12): vybrané stěny, otvory i kóty jedním krokem.
 // Parametry jsou klíče výběru `SELECTION_KEYS` (stejné jako přesun, kopie a výběr rámečkem, revize 06-4).
-import { detachDims } from '../../drafting/dim2d-live.ts';
 import type { Id } from '../../ids/index.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../../model/update.ts';
 import { removeSections, sectionOf } from '../section/section.ts';
@@ -20,7 +19,7 @@ import { electroOf } from '../electro/shared.ts';
 import { drainOf } from '../flat-roof/drainage.ts';
 import { PICK_KEYS, type PickKey } from '../../selection/keys.ts';
 import type { Model } from '../../model/types.ts';
-import { pruneDraftDims } from '../draft/prune.ts';
+import { deleteDrafts } from '../draft/prune.ts';
 
 const IDS = { type: 'array', items: S.id } as JsonSchema;
 /** Klíče výběru rozhraní: `levelDimIds` = kóty a popisy v řezu (bere i výškové kóty půdorysu – starší volání). */
@@ -92,7 +91,6 @@ export const selectionDelete = defineCommand<Params>({
     if (KEYS.every((k) => !of(k).length)) fail('invalid', 'Nic není vybráno');
     for (const k of Object.keys(FOUND) as DeleteKey[]) of(k).forEach((id) => FOUND[k](model, id));
     const drafts = of('draftIds');
-    if (drafts.some((id) => draftOf(model, id).locked)) fail('lock-violation', '2D kresba je zamčená');
     const m = deleteOpenings(
       removeSlabOpenings(
         removeDimensions(removeRooms(model, of('roomIds')), of('dimensionIds')),
@@ -102,9 +100,7 @@ export const selectionDelete = defineCommand<Params>({
     );
     const done = deleteElements(m, [...of('wallIds'), ...of('slabIds'), ...of('roofIds'), ...of('beamIds')]);
     const lds = [...of('levelDimIds'), ...of('planLevelDimIds')];
-    const kept = detachDims(removeLevelDims(done, lds), drafts);
-    const cut = { ...kept, drafts: omitIds(kept.drafts, drafts) };
-    const out = removeSections(drafts.length ? pruneDraftDims(cut) : cut, of('sectionIds'));
+    const out = removeSections(deleteDrafts(removeLevelDims(done, lds), drafts), of('sectionIds'));
     return { model: PLAIN.reduce((acc, [part, key]) => omitPart(acc, part, of(key)), out) };
   },
 });

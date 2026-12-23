@@ -89,7 +89,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 09-4 | nízký | A | `wall.fromDraft` s `deleteDraft` smaže 2D čáru bez kontroly zámku a bez úklidu kót na ni (`commands/wall/outline-convert.ts`). |
 | 09-5 | nízký | A | `wall.connect` uloží napojení bez kontroly, že konec už napojený není a že se stěny stýkají (`commands/wall/connect.ts`). |
 | 09-6 | nízký | D | `wall.setThickness` při každé tloušťce založí nový typ stěny bez původu; staré nepoužité typy zůstávají (`commands/wall/thickness.ts`). |
 | 10-3 | nízký | A | Chybějící stěna nebo typ vyhodí obyčejnou výjimku místo odmítnutí příkazu (`wall/queries.ts`, `wall/propagate.ts`). |

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { layersArea, ownerAt, wallAt } from '../testing/junction.ts';
+import { checkIntegrity } from '../integrity/index.ts';
 import { wallGeometry } from './geometry.ts';
 import { outlineAbsolute, outlinePolygon } from './outline.ts';
 
@@ -148,5 +149,24 @@ describe('STAV-steny-tvar / obrys 3: převod z 2D kresby a kouzelná hůlka', ()
         point: vec(9000, 9000),
       }).ok,
     ).toBe(false);
+  });
+
+  it('fronta 09-4: deleteDraft zamčenou čáru odmítne a s čárou uklidí i kóty na ni', () => {
+    const f = fixture();
+    const [d = ''] = f.run('draft.create', {
+      storeyId: f.storeyId,
+      shape: { kind: 'polyline', path: { ...box(0, 0, 2000, 500), closed: true } },
+    });
+    const ref = { outline: 'draft', ownerId: d, edge: 0 };
+    f.run('dimension.create', { kind: 'length', ref, viewId: f.viewId });
+    const params = { draftId: d, typeId: f.type('ŽB stěna 200'), deleteDraft: true };
+    f.run('draft.update', { draftIds: [d], locked: true });
+    const r = f.editor.execute('wall.fromDraft', params);
+    expect(r.ok ? '' : r.error.code).toBe('lock-violation');
+    f.run('draft.update', { draftIds: [d], locked: false });
+    f.run('wall.fromDraft', params);
+    expect(f.model.drafts[d]).toBeUndefined();
+    expect(Object.keys(f.model.dimensions)).toEqual([]);
+    expect(checkIntegrity(f.model)).toEqual([]);
   });
 });
