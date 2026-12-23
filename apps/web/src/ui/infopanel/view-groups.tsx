@@ -2,6 +2,7 @@
 // vybrat (štítky), Popsat najednou a Kontrola jako řádky-odkazy. Volají tytéž příkazy a dotazy jako dřív
 // (wallTag.tagAll, label.addAll, model.check, model.integrity).
 import { activeAnnotationLayer, styleOfView, type Id } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -12,7 +13,9 @@ import {
   runFurnitureLabels,
   runRenumberFurniture,
 } from '../furniture/FurnitureLabels.tsx';
+import { LabelWhere } from '../furniture/LabelWhere.tsx';
 import { Chip, Chips, Group, Link, Row } from './parts.tsx';
+import { SectionLabelParts } from './section-labels.tsx';
 
 /** Kombinace vrstev pohledu (prázdná = podle sady). */
 function LayersRow({ s, v }: { s: Session; v: { id: Id; layerCombinationId?: Id | null | undefined } }) {
@@ -121,7 +124,14 @@ export function PickGroup({ s }: { s: Session }) {
 /** Popsat najednou v řezu / pohledu: popiska nábytku, který je v něm vidět. */
 function SectionLabelGroup({ s, sectionId }: { s: Session; sectionId: Id }) {
   return (
-    <Group s={s} k="popis" icon="comp-tag" title="Popsat najednou" sum="nábytek">
+    <Group
+      s={s}
+      k="popis"
+      icon="comp-tag"
+      title="Popsat najednou"
+      sum={flag('popisky-rezy') ? 'okna, dveře, nábytek' : 'nábytek'}
+    >
+      {flag('popisky-rezy') && <SectionLabelParts s={s} sectionId={sectionId} />}
       <Link
         icon="cabinet"
         testid="section-furniture-labels"
@@ -130,6 +140,7 @@ function SectionLabelGroup({ s, sectionId }: { s: Session; sectionId: Id }) {
       >
         Popsat všechen nábytek
       </Link>
+      {flag('popisky-rezy') && <LabelWhere s={s} scope={{ sectionId }} />}
       <Link
         icon="contents"
         testid="furniture-renumber"
@@ -164,6 +175,7 @@ export function LabelGroup({ s }: { s: Session }) {
       >
         Popsat všechen nábytek
       </Link>
+      {flag('popisky-rezy') && <LabelWhere s={s} scope={{ storeyId: s.storeyId }} />}
       <Link
         icon="contents"
         testid="furniture-renumber"

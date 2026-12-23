@@ -126,6 +126,16 @@ describe(`${P}/3: zakrytí, překryv a posun`, () => {
     expect(f.model.sections[facade]).not.toHaveProperty('labelOffsets');
   });
 
+  it(`${P}/3: null bez place vrátí u dveří obě místa jedním krokem`, () => {
+    const { f, facade, door } = house();
+    const base = { elementIds: [door], sectionId: facade };
+    f.run('label.move', { ...base, place: 'axis', offset: vec(0, 900) });
+    f.run('label.move', { ...base, place: 'tag', offset: vec(0, 1500) });
+    expect(Object.keys(f.model.sections[facade]?.labelOffsets?.[door] ?? {})).toHaveLength(2);
+    f.run('label.move', { ...base, offset: null });
+    expect(f.model.sections[facade]).not.toHaveProperty('labelOffsets');
+  });
+
   it(`${P}/3: posun smazaného okna zmizí s ním, soubor zůstane celistvý`, () => {
     const { f, facade, show, w2, south, cut } = house();
     show(facade);
@@ -177,6 +187,17 @@ describe(`${P}/7: dotazy pro AI`, () => {
     const { f, facade, show } = house();
     show(facade);
     expect(drawSection(f.model, facade)).toBe(drawSection(f.model, facade));
+  });
+});
+
+describe(`${P}/3: celistvost souboru`, () => {
+  it(`${P}/3: posun popisky u prvku, který v souboru není, kontrola ohlásí`, () => {
+    const { f, facade } = house();
+    const s = f.model.sections[facade]!;
+    const at = { x: 0, y: 900 };
+    const broken = { ...s, labelOffsets: { chybí: { 'window.tag': at }, pryč: { wall: at } } };
+    const found = checkIntegrity({ ...f.model, sections: { ...f.model.sections, [facade]: broken } });
+    expect(found.filter((x) => /labelOffsets/.test(JSON.stringify(x)))).toHaveLength(2);
   });
 });
 

@@ -758,3 +758,13 @@
 .le-spot > .btn-link {
   justify-self: start;
 }
+
+/* Popsat jen některé: každá podmínka zvlášť, mezi nimi čára. */
+.le-where {
+  display: grid;
+  gap: 0.58rem;
+}
+.le-where + .le-where {
+  padding-top: 0.58rem;
+  border-top: 1px solid var(--line);
+}

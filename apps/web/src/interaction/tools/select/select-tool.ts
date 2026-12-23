@@ -1,7 +1,7 @@
 // Nástroj Výběr (pravidla-interakce: Výběr; katalog kreslení 3–5; základ 25).
 // Klik vybere, Shift přidá/ubere, tažení z prázdna = rámeček, tažení stěny = přesun výběru,
 // uzel a líc vybrané stěny se táhnou hned, kóty se táhnou a čísla se mění kliknutím.
-import { pickFace, selectableWallGeometry, type Id } from '@bim-light/core';
+import { pickFace, selectableWallGeometry, type Id, type Vec2 } from '@bim-light/core';
 import { rotateFurniture } from './item-ops.ts';
 import { drainUnder } from './drain-ops.ts';
 import { electroUnder, flipElectro } from './electro-ops.ts';
@@ -11,6 +11,7 @@ import { editOnDouble } from '../../../session/group-actions.ts';
 import { openPieceOnDouble } from '../../../session/assembly-add.ts';
 import type { Session } from '../../../session/session.ts';
 import { hitAt, type Hit } from '../../hits.ts';
+import { openMarkEdit, planMarkUnder } from '../../label-mark.ts';
 import type { Mode } from '../../mode.ts';
 import { PlacingMode } from '../../placing.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../../types.ts';
@@ -255,7 +256,10 @@ export class SelectTool implements Tool {
   dblclick(p: PointerInfo) {
     // Kóta 2D: pole s číslem u textu, Enter = Hodnota kóty (standard ručního kreslení 2.21).
     const dim = draftDimEdit(this.s, this.hover);
-    if (dim) return openDimValueEdit(this.s, dim, (q) => this.s.viewport.toScreen(q));
+    const toScreen = (q: Vec2) => this.s.viewport.toScreen(q);
+    if (dim) return openDimValueEdit(this.s, dim, toScreen);
+    // Označení v popisce prvku se přepíše rovnou (návrh editoru popisek 4, P5).
+    if (openMarkEdit(this.s, planMarkUnder(this.s, p), toScreen)) return;
     if (editOnDouble(this.s, this.hover) || openPieceOnDouble(this.s, this.hover)) return;
     if (!openSectionAt(this.s, p)) openSelectedSettings(this.s);
   }
