@@ -13,7 +13,7 @@ export interface PartKind {
   readonly cut?: true;
   /** Potřebuje profil projektu (profil po dráze). */
   readonly needsProfile?: true;
-  readonly make: (o: { dx: number; dy: number; profileId: string }) => PartShape;
+  readonly make: (o: { dx: number; dy: number; dz: number; profileId: string }) => PartShape;
 }
 
 const rectangle = (dx: number, dy: number): readonly (readonly [number, number])[] => [
@@ -22,6 +22,13 @@ const rectangle = (dx: number, dy: number): readonly (readonly [number, number])
   [dx, dy],
   [0, dy],
 ];
+
+/** Měkký povrch do rozměru dílu: zaoblení a prošití se vejdou i do nízkého nebo úzkého dílu. */
+const soft = (dx: number, dy: number, dz: number): PartShape => ({
+  ...{ kind: 'cushion', axis: 'z', pattern: 'squares', pitch: '150' },
+  depth: String(Math.min(15, Math.floor(dz / 4))),
+  radius: String(Math.max(1, Math.min(20, Math.floor(Math.min(dx, dy, dz) / 5)))),
+});
 
 export const PART_KINDS: readonly PartKind[] = [
   { key: 'box', label: 'Kvádr', shape: 'box', make: () => ({ kind: 'box' }) },
@@ -57,6 +64,12 @@ export const PART_KINDS: readonly PartKind[] = [
       ],
     }),
   },
+  {
+    key: 'cushion',
+    label: 'Měkký povrch',
+    shape: 'cushion',
+    make: ({ dx, dy, dz }) => soft(dx, dy, dz),
+  },
   { key: 'cut', label: 'Výřez', shape: 'box', cut: true, make: () => ({ kind: 'box' }) },
 ];
 
@@ -89,7 +102,7 @@ const tidy = (v: number) => Math.max(10, Math.round(v / 20) * 10);
 export function newPart(
   d: CustomTemplateDef,
   k: PartKind,
-  o: { role: string; name?: string; profileId?: string; size?: { dx: number; dy: number } },
+  o: { role: string; name?: string; profileId?: string; size?: { dx: number; dy: number; dz: number } },
 ) {
   const { values } = evaluateDraft(d);
   const size = (axis: 'x' | 'y' | 'z', fallback: number) => {
@@ -97,7 +110,7 @@ export function newPart(
     return typeof v === 'number' && v > 0 ? v : fallback;
   };
   const [dx, dy, dz] = [tidy(size('x', 600)), tidy(size('y', 400)), tidy(size('z', 400))];
-  const shape = k.make({ dx, dy, ...o.size, profileId: o.profileId ?? '' });
+  const shape = k.make({ dx, dy, dz, ...o.size, profileId: o.profileId ?? '' });
   const centered = (axis: 'x' | 'y', s: number) => half(minus(sizeExpr(d, axis), String(s)));
   const sizes = k.shape === 'pathProfile' ? {} : { dx: String(dx), dy: String(dy), dz: String(dz) };
   const part: PartDef = {

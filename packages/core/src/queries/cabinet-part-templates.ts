@@ -1,5 +1,5 @@
 // Vlastní díly nábytku z 3D předmětů (STAV-tvary-3d D 8): které šablony projektu slouží jako úchytka čela, podnož
-// stolu a podpěra police, co převezmou a kde jsou použité – AI vidí totéž co dlaždice v panelech (základ 15).
+// stolu, podpěra police a čalounění desky, co převezmou a kde jsou použité – AI vidí totéž co dlaždice v panelech (základ 15).
 import { libraryParts, partTemplates } from '../cabinet/custom-part.ts';
 import { partUses } from '../cabinet/part-uses.ts';
 import { S } from '../commands/schema.ts';
@@ -14,9 +14,10 @@ export const cabinetPartTemplates = defineQuery<{ mount?: PartMount }, unknown>(
   description:
     'Vlastní šablony projektu a vzory knihovny, které slouží jako díl nábytku: front = úchytka čela (cabinet.setSpace › handle), ' +
     'tableBase = podnož stolu (cabinet.setTable › basePart), shelfSupport = podpěra police (cabinet.addFitting / ' +
-    'updateFitting › part). U každé id, name, takes (míra převzatá od nábytku: width, depth, height, count), ' +
+    'updateFitting › part), upholstery = čalounění desky (cabinet.addFitting › kind upholstery). U každé id, name, takes (míra převzatá od nábytku: width, depth, height, count), ' +
     'params, typeIds a uses (nábytek, který ji používá). inProject false = vzor knihovny (rám X, lichoběžníkový ' +
-    'rám, ohýbaná konzole): jeho id dej do template, do projektu se přidá sám. Šablonu na díl změní ' +
+    'rám, ohýbaná konzole, čalounění hladké, svislé a vodorovné kanály, prošité čtverce, kosočtverce s knoflíky, ' +
+    'hladké s lemem): jeho id dej do template, do projektu se přidá sám. Šablonu na díl změní ' +
     'itemTemplate.setInfo › mounts.',
   group: 'Nábytek',
   params: S.object({ mount: S.enumOf(PART_MOUNTS, 'jen díly pro toto použití') }, []),

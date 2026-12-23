@@ -4,6 +4,7 @@ import { S } from '../commands/schema.ts';
 import { orderedMembers } from '../furniture-assembly/member-order.ts';
 import { allAssemblies } from '../furniture-assembly/members.ts';
 import { sharedParts } from '../furniture-assembly/shared-follow.ts';
+import { sharedPattern } from '../furniture-assembly/shared-upholstery.ts';
 import { rangeMembers, rowsOf } from '../furniture-assembly/shared-range.ts';
 import { axisOf } from '../furniture-assembly/shared-ends.ts';
 import { worktopsOfAssembly } from '../furniture-assembly/assembly-worktops.ts';
@@ -24,12 +25,16 @@ function sharedFacts(m: Model, c: Cabinet) {
   const s = c.shared;
   const a = s && m.furnitureAssemblies[s.assemblyId];
   const k = cabinetBox(c);
+  const soft = sharedPattern(c);
   return {
     id: c.id,
     mark: c.mark,
     name: c.name,
     ...s,
     memberIds: a && s ? rangeMembers(m, a, s).map((x) => x.id) : [],
+    ...(soft && {
+      upholstery: { fittingId: soft.id, typeId: soft.typeId, cols: soft.cols ?? 1, rows: soft.rows ?? 1 },
+    }),
     size: `${r(k.dx)} × ${r(k.dy)} × ${r(k.dz)}`,
     outline: outline(m, c),
     axis: axisOf(m, c),

@@ -22,7 +22,7 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), roofWindowGap (dvě střešní okna v jedné rovině blíž než šířka krokve; wallIds = ' +
     'id otvorů obou oken), furnitureWall / ' +
     'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
-    'oprava cabinet.check › fix), partClash (podnož nebo podpěra police z 3D předmětu naráží do dílce téhož kusu), ' +
+    'oprava cabinet.check › fix), partClash (podnož, podpěra police nebo čalounění naráží do dílce téhož kusu, úchytka na čalounění), ' +
     'seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
     '[předmět, skříň]). Každé má ' +
     'stěny, místo (mm) a text. ' +

@@ -247,7 +247,10 @@ export const itemTypeDelete = defineCommand<{ typeId: Id }>({
     if (fronts)
       fail('invalid-params', `Typ je úchytka čel ${fronts} skříní – nejdřív jim nastav jinou úchytku`);
     if (uses.length)
-      fail('invalid-params', `Typ používá ${usesText(uses)} – nejdřív jim vyber jinou podnož nebo podpěru`);
+      fail(
+        'invalid-params',
+        `Typ používá ${usesText(uses)} – nejdřív jim vyber jinou podnož, podpěru nebo čalounění`,
+      );
     const { [typeId]: _gone, ...rest } = model.itemTypes;
     return { model: { ...model, itemTypes: rest } };
   },

@@ -4,9 +4,9 @@
 // a v legendě je řádek kování. Konzole: 2 ks na polici, další od rozpětí 800 mm, 100 mm od konců.
 import { boardBox, type LocalBox } from './frame.ts';
 import type { Cabinet } from './types.ts';
+import type { UpholsteryFields } from './upholstery-types.ts';
 
-export type FittingKind = 'bracket' | 'pin' | 'hook' | 'hangerRail' | 'mirrorClip' | 'caster' | 'foot';
-export const FITTING_KINDS: readonly FittingKind[] = [
+export const FITTING_KINDS = [
   'bracket',
   'pin',
   'hook',
@@ -14,7 +14,9 @@ export const FITTING_KINDS: readonly FittingKind[] = [
   'mirrorClip',
   'caster',
   'foot',
-];
+  'upholstery',
+] as const;
+export type FittingKind = (typeof FITTING_KINDS)[number];
 export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
   bracket: 'konzole police',
   pin: 'skryté kování police (trny)',
@@ -23,6 +25,7 @@ export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
   mirrorClip: 'úchyt zrcadla',
   caster: 'kolečko',
   foot: 'nožka',
+  upholstery: 'čalounění',
 };
 /** Řádek legendy (věšáková lišta s délkou zvlášť). */
 const ROW_NAMES: Readonly<Record<FittingKind, string>> = {
@@ -33,10 +36,11 @@ const ROW_NAMES: Readonly<Record<FittingKind, string>> = {
   mirrorClip: 'Úchyt zrcadla',
   caster: 'Kolečko otočné',
   foot: 'Nožka',
+  upholstery: 'Čalounění',
 };
 
 /** Kování na dílci `host`; poloha (x, z) v lokální soustavě skříně – x první položky / začátku, z osa. */
-export interface CabinetFitting {
+export interface CabinetFitting extends UpholsteryFields {
   /** Id kování ve skříni (k1, k2…). */
   readonly id: string;
   readonly kind: FittingKind;
@@ -44,7 +48,7 @@ export interface CabinetFitting {
   readonly host: string;
   /** Počet: konzole a trny chybí = podle rozpětí; háčky v řadě (výchozí 1); úchyty zrcadla (výchozí 4). */
   readonly count?: number;
-  /** Konzole: typ ze šablony podpěry police (custom-support.ts); chybí = konzole L. */
+  /** Typ ze šablony: podpěra police (custom-support.ts; chybí = konzole L), čalounění (upholstery.ts; vždy). */
   readonly typeId?: string;
   /** Háček, lišta: x levého okraje první položky; chybí = na střed dílce. */
   readonly x?: number;

@@ -8,6 +8,7 @@ import { cabinetBox } from './frame.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { Board, Cabinet, SpaceNode } from './types.ts';
+import type { CabinetFitting } from './fittings.ts';
 
 /** Strom přihrádek v zrcadle (levá ↔ pravá). */
 export function mirrorSpaces<N extends SpaceNode | FrontNode>(n: N): N {
@@ -56,6 +57,15 @@ export function mirrorGen(spaces: SpaceNode, gen: string, faces?: FrontNode): st
   return `${kind}:${mk}:${i}${tail}`;
 }
 
+/** Čalounění v zrcadle: bok na druhou stranu, odsazení zleva a zprava se prohodí (STAV-calouneni 2). */
+function mirrorUpholstery(x: CabinetFitting): CabinetFitting {
+  if (x.kind !== 'upholstery') return x;
+  const side = x.side === 'left' ? 'right' : x.side === 'right' ? 'left' : x.side;
+  const { left, right, ...rest } = x.inset ?? {};
+  const inset = { ...rest, ...(right && { left: right }), ...(left && { right: left }) };
+  return { ...x, ...(side && { side }), ...(x.inset && { inset }) };
+}
+
 /**
  * Zrcadlená skříň z dílců už překlopených v ose x (`boards`): přihrádky zrcadlí, klíče dílců přepíše
  * a skříň přestaví; řez editoru a vlastní kóty čela a půdorysu se překlopí také.
@@ -69,6 +79,7 @@ export function mirroredCabinet(c: Cabinet, boards: readonly Board[]): Cabinet {
     boards,
     ...(c.editorCut !== undefined && { editorCut: box.dx - c.editorCut }),
     ...(dims && { dims }),
+    ...(c.fittings && { fittings: c.fittings.map(mirrorUpholstery) }),
   };
   if (!c.corpus) return out;
   const root = spacesOf(c);

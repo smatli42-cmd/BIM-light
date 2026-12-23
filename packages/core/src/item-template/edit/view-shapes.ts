@@ -4,7 +4,7 @@
 import { unionRings, type PlanePolygon } from '../../covering/polygon.ts';
 import type { Vec3 } from '../../covering/frame.ts';
 import type { Vec2 } from '../../geometry/index.ts';
-import { meshSilhouette, type MeshView } from '../../mesh/index.ts';
+import { meshSilhouette, rayDepth, visibleEdges, type MeshView, type TriMesh } from '../../mesh/index.ts';
 import { convexHull } from '../../outline2d/union.ts';
 import { prism } from '../../stair/prism.ts';
 import { boxPiece } from '../part-mesh.ts';
@@ -36,6 +36,8 @@ export interface TemplateShape {
   /** V půdorysu zakryté vyšším dílem (kreslí se čárkovaně). */
   readonly hidden: boolean;
   readonly cut: boolean;
+  /** Švy, knoflíky a lem měkkého povrchu, které jsou v pohledu vidět. */
+  readonly lines?: readonly (readonly Vec2[])[];
 }
 
 function polygonsOf(s: PartSolid, view: TemplateView): PlanePolygon[] {
@@ -47,12 +49,26 @@ function polygonsOf(s: PartSolid, view: TemplateView): PlanePolygon[] {
   return [{ outer: convexHull([...a, ...b].map(flat)), holes: [] }];
 }
 
+const SEAMS = new WeakMap<TriMesh, Partial<Record<TemplateView, Vec2[][]>>>();
+
+/** Viditelné hrany měkkého povrchu; síť je neměnná, každý pohled se počítá jednou. */
+function seamsOf(m: TriMesh, view: TemplateView, outline: readonly PlanePolygon[]): Vec2[][] {
+  const own = SEAMS.get(m) ?? {};
+  const all = { near: -Infinity, far: Infinity };
+  const lines = own[view] ?? visibleEdges(m, VIEW[view], rayDepth(m, VIEW[view]), all, outline);
+  SEAMS.set(m, { ...own, [view]: lines });
+  return lines;
+}
+
 /** Kde díl začíná směrem k pozorovateli (větší = blíž). */
 const nearness: Readonly<Record<TemplateView, (s: PartSolid) => number>> = {
   plan: (s) => s.z + s.dz,
   front: (s) => s.y + s.dy,
   side: (s) => -s.x,
 };
+
+/** Osa, podél které se pohled dívá. */
+const SIGHT: Readonly<Record<TemplateView, Axis>> = { plan: 'z', front: 'y', side: 'x' };
 
 const EPS = 0.5;
 const covers = (o: PartSolid, s: PartSolid) =>
@@ -66,16 +82,20 @@ const covers = (o: PartSolid, s: PartSolid) =>
 /** Obrysy těles v pohledu od zadních k předním; zakryté díly půdorysu a výřezy nakonec (kreslí se čarou). */
 export function templateShapes(solids: readonly PartSolid[], view: TemplateView): TemplateShape[] {
   const near = nearness[view];
-  const list = solids.map((s, i) => ({
-    near: near(s),
-    shape: {
-      part: s.part,
-      solid: i,
-      polygons: polygonsOf(s, view),
-      hidden: view === 'plan' && solids.some((o) => covers(o, s)),
-      cut: s.cut,
-    },
-  }));
+  const soft = new Set(solids.filter((s) => s.cushion).map((s) => s.part));
+  const facing = new Set(solids.filter((s) => s.cushion?.axis === SIGHT[view]).map((s) => s.part));
+  // Při pohledu na líc je knoflík v prošití vidět, i když leží za nejvyšším místem potahu; z boku ho potah zakryje.
+  const front = (s: PartSolid) =>
+    facing.has(s.part) ? Math.max(...solids.filter((o) => o.part === s.part).map(near)) : near(s);
+  const list = solids.flatMap((s, i) => {
+    // Pěna a podklad celé pod potahem v pohledu nejsou.
+    if (s.inside) return [];
+    const polygons = polygonsOf(s, view);
+    const hidden = view === 'plan' && solids.some((o) => o.part !== s.part && covers(o, s));
+    const lines = s.mesh && soft.has(s.part) && !hidden ? seamsOf(s.mesh, view, polygons) : null;
+    const shape = { part: s.part, solid: i, polygons, hidden, cut: s.cut, ...(lines && { lines }) };
+    return [{ near: front(s), shape }];
+  });
   const last = (x: TemplateShape) => (x.cut ? 2 : x.hidden ? 1 : 0);
   return list.sort((a, b) => last(a.shape) - last(b.shape) || a.near - b.near).map((x) => x.shape);
 }

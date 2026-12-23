@@ -4,6 +4,7 @@
 import type { ItemBox, ItemCut, ItemParams, ItemShape } from '../item/types.ts';
 import type { ItemTemplate, ParamSpec } from '../item/templates/spec.ts';
 import type { CustomTemplate } from './custom-types.ts';
+import { cushionMaterial } from './cushion-types.ts';
 import { fitTakes, partMountOf, takesOf, type TakeSide } from './furniture-part.ts';
 import { seatingSpec } from './seating.ts';
 import { evaluateTemplate, evaluationProblem, type TemplateEvaluation } from './evaluate-template.ts';
@@ -35,6 +36,8 @@ const boxOf = (s: PartSolid): ItemBox => ({
   ...(s.name && { name: s.name }),
   ...(s.pieces && { pieces: s.pieces }),
   ...(s.mesh && { mesh: s.mesh }),
+  ...(s.inside && { inside: s.inside }),
+  ...(s.cushion && { cushion: s.cushion }),
 });
 
 /** Výřez: kvádr, válec s osou z = kruh (průměr = kratší strana, na středu), obrys s osou z = mnohoúhelník. */
@@ -129,7 +132,7 @@ export function customItemTemplate(
     ...(t.ifcClass && { ifcClass: t.ifcClass }),
     function: t.function ?? 'furniture',
     params: t.params.map(specOf),
-    roles: t.roles,
+    roles: t.roles.map((r) => ({ ...r, ...cushionMaterial(t, r.key) })),
     mounts,
     under: mounts.includes('faceBottom') && !mounts.includes('faceTop'),
     ...partFields(t),

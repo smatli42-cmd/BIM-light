@@ -1,0 +1,96 @@
+// Výpis čalounění pro čalouníka (STAV-calouneni 6): podklad, pěna, čistá plocha potahu, vzor, knoflíky, lem a
+// počet polí. Přídavek na prošití prameny uvádějí s několikanásobným rozdílem, proto je plocha čistá s poznámkou.
+import type { CushionInfo } from '../item-template/cushion-types.ts';
+import { CUSHION_PATTERN_NAMES } from '../item-template/cushion-types.ts';
+import type { Model } from '../model/types.ts';
+import type { PlacedPart } from './custom-part.ts';
+
+export const COVER_NOTE = 'bez přídavku na prošití a záložky';
+
+const mm = (v: number) => String(Math.round(v));
+export const m2 = (v: number) => (v / 1e6).toLocaleString('cs-CZ', { maximumFractionDigits: 2 });
+
+/** Údaje čalouněných těles jednoho pole. */
+export const cushionsOf = (p: Pick<PlacedPart, 'shape'>): CushionInfo[] =>
+  p.shape.boxes.flatMap((b) => (b.cushion ? [b.cushion] : []));
+
+/** Vzor slovy: „svislé kanály 8 × 150 mm“, „kosočtverce 200 × 225 mm, 17 knoflíků“. */
+function patternText(i: CushionInfo): string {
+  const name = CUSHION_PATTERN_NAMES[i.pattern];
+  const [a, b] = i.pitch;
+  const text =
+    i.pattern === 'plain'
+      ? name
+      : i.pattern === 'vertical'
+        ? `${name} ${i.cells[0]} × ${mm(a)} mm`
+        : i.pattern === 'horizontal'
+          ? `${name} ${i.cells[1]} × ${mm(b)} mm`
+          : `${name} ${mm(a)} × ${mm(b)} mm`;
+  return i.buttons ? `${text}, knoflíků ${i.buttons}` : text;
+}
+
+/** Popis jednoho pole bez plochy potahu. */
+export function cushionText(i: CushionInfo): string {
+  const [w, h] = i.size;
+  return [
+    patternText(i),
+    i.base ? `podklad ${mm(w)} × ${mm(h)} × ${mm(i.base)}` : 'přímo na desku',
+    `pěna ${mm(i.foam)}`,
+    ...(i.piping ? [`lem Ø ${mm(i.piping)}, ${(i.pipingLength / 1000).toFixed(1).replace('.', ',')} m`] : []),
+  ].join(', ');
+}
+
+export interface UpholsteryRow {
+  readonly name: string;
+  readonly kind: 'upholstery';
+  readonly length: number;
+  readonly width: number;
+  readonly thickness: number;
+  /** Počet polí. */
+  readonly count: number;
+  /** Čistá plocha potahu všech polí (m²). */
+  readonly area: number;
+  /** Knoflíků na všech polích. */
+  readonly buttons: number;
+  readonly material: string;
+  readonly typeId: string;
+}
+
+/** Klíč řádku: stejný typ, rozměr a vzor pole patří na jeden řádek. */
+const keyOf = (p: PlacedPart) =>
+  [p.type.id, ...cushionsOf(p).map((i) => `${i.size.map(mm).join('x')}|${cushionText(i)}`)].join('|');
+
+const materialsOf = (m: Model, p: PlacedPart) => {
+  const names = p.shape.boxes.map((b) => {
+    const id = p.type.materials[b.role];
+    return (id && m.materials[id]?.name) || '';
+  });
+  return [...new Set(names.filter(Boolean))].join(', ');
+};
+
+/** Řádky čalounění kusu; klíč = jeden druh pole. */
+export function upholsteryRows(m: Model, parts: readonly PlacedPart[]): Map<string, UpholsteryRow> {
+  const groups = new Map<string, PlacedPart[]>();
+  for (const p of parts.filter((x) => x.mount === 'upholstery'))
+    groups.set(keyOf(p), [...(groups.get(keyOf(p)) ?? []), p]);
+  return new Map(
+    [...groups].map(([key, [p, ...more]]) => {
+      const one = p as PlacedPart;
+      const [count, cushions] = [more.length + 1, cushionsOf(one)];
+      const sum = (f: (i: CushionInfo) => number) => cushions.reduce((n, i) => n + f(i), 0) * count;
+      const area = sum((i) => i.area);
+      const about = cushions.map(cushionText).join(' + ');
+      const { width, height, depth } = one.shape;
+      return [
+        key,
+        {
+          name: `Čalounění ${one.type.name}: ${about}, potah ${m2(area)} m² ${COVER_NOTE}`,
+          kind: 'upholstery' as const,
+          ...{ length: Math.round(width), width: Math.round(height), thickness: Math.round(depth) },
+          ...{ count, area: area / 1e6, buttons: sum((i) => i.buttons) },
+          ...{ material: materialsOf(m, one), typeId: one.type.id },
+        },
+      ];
+    }),
+  );
+}

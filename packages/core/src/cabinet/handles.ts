@@ -166,6 +166,11 @@ export interface FittingRow {
     | 'plinthClip';
   readonly length: number;
   readonly count: number;
+  /** Čalounění: rozměr pole, čistá plocha potahu (m²) a knoflíky na všech polích. */
+  readonly width?: number;
+  readonly thickness?: number;
+  readonly area?: number;
+  readonly buttons?: number;
   /** Materiál a typ vlastního dílu z 3D šablony. */
   readonly material?: string;
   readonly typeId?: string;
@@ -197,7 +202,7 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
     rows.set('pin', { name: 'Kolík police Ø 5 mm (řada děr po 32 mm)', kind: 'pin', length: 5, count: pins });
   // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
   for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}`, f);
-  for (const f of customPartRows(model, c)) rows.set(`part|${f.typeId}`, f);
+  for (const [k, f] of customPartRows(model, c)) rows.set(`part|${k}`, f);
   // Doplňky stolu (J3): průchodky, blok zásuvek, zásuvka pod deskou, kabelový žlab – předměty na dílcích.
   for (const a of itemFittingRows(model, c.id)) rows.set(`acc|${a.name}`, a);
   const glassHinges = c.boards.reduce(

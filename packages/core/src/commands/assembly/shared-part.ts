@@ -26,6 +26,7 @@ import { cabinetOf, defaultRoles, ensureMaterial, putCabinet } from '../cabinet/
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { assemblyOf, GROUP } from './shared.ts';
+import { SHARED_UPHOLSTERY, withSharedUpholstery, type SharedUpholstery } from './shared-upholstery.ts';
 
 const mm = (d: string, min = 0) => S.number(d, { minimum: min });
 
@@ -68,6 +69,7 @@ const FIELDS: Record<string, JsonSchema> = {
   ),
   materialId: S.id,
   name: { type: 'string', description: 'název dílu (výchozí podle druhu)' },
+  upholstery: SHARED_UPHOLSTERY,
 };
 
 const PARAM_KEYS = ['thickness', 'overhang', 'height', 'foam', 'radius', 'returns', 'depth', 'ends'] as const;
@@ -81,6 +83,7 @@ interface Fields extends SharedParams {
   endOffset?: number;
   materialId?: Id | null;
   name?: string;
+  upholstery?: SharedUpholstery | null;
 }
 
 function checkEnd(a: FurnitureAssembly, id: Id | null | undefined, key: string) {
@@ -175,7 +178,8 @@ export const assemblyAddSharedPart = defineCommand<Fields & { assemblyId: Id; ki
       boards: [],
       shared: bound(f.model, a, base, p),
     };
-    return { model: putCabinet(f.model, placed(f.model, c, f.id, p.materialId)), created: [c.id] };
+    const out = withSharedUpholstery(f.model, ctx, placed(f.model, c, f.id, p.materialId), p.upholstery);
+    return { model: putCabinet(out.model, out.cabinet), created: [c.id] };
   },
 });
 
@@ -194,7 +198,7 @@ export const assemblyUpdateSharedPart = defineCommand<Fields & { id: Id }>({
     'stranu, řadu a rozměry druhu; díl se přepočte z kusů. Zamčené dílce (ručně změněné v editoru) zůstanou.',
   group: GROUP,
   params: S.object({ id: S.id, ...FIELDS }, ['id']),
-  run(model, p) {
+  run(model, p, ctx) {
     const c = sharedOf(model, p.id);
     const a = assemblyOf(model, c.shared.assemblyId);
     const next = {
@@ -202,7 +206,8 @@ export const assemblyUpdateSharedPart = defineCommand<Fields & { id: Id }>({
       ...(p.name?.trim() && { name: p.name.trim() }),
       shared: bound(model, a, c.shared, p),
     };
-    return { model: putCabinet(model, placed(model, next, null, p.materialId)) };
+    const out = withSharedUpholstery(model, ctx, placed(model, next, null, p.materialId), p.upholstery);
+    return { model: putCabinet(out.model, out.cabinet) };
   },
 });
 

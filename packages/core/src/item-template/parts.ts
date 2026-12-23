@@ -15,7 +15,9 @@ import {
   type PartDef,
   type PartShapeKind,
 } from './custom-types.ts';
+import type { CushionInfo } from './cushion-types.ts';
 import type { Cavity } from './loft-shell.ts';
+import { withLayers } from './part-layers.ts';
 import { withoutCavity, subtractParts } from './subtract-parts.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
 
@@ -48,6 +50,10 @@ export interface PartSolid {
   readonly mesh?: TriMesh;
   /** Dutina skořepiny před odečtením (hotový díl ji už nemá). */
   readonly cavity?: Cavity;
+  /** Těleso celé schované pod potahem: kreslí se jen v řezu. */
+  readonly inside?: true;
+  /** Údaje čalounění pro výpis (nese je pěna). */
+  readonly cushion?: CushionInfo;
 }
 
 export interface PartsResult {
@@ -64,7 +70,7 @@ const ALONG: Readonly<Record<PartAxis, Size>> = { x: 'dx', y: 'dy', z: 'dz' };
 /** Rozměry, které tvar potřebuje (vytažení exact jen po ose, profil po dráze, sítě žádný). */
 export function neededSizes(p: PartDef): readonly Size[] {
   const kind = p.shape?.kind;
-  if (kind === 'pathProfile' || MESH_SHAPE_KINDS.includes(kind)) return [];
+  if (kind === 'pathProfile' || (MESH_SHAPE_KINDS.includes(kind) && kind !== 'cushion')) return [];
   if (p.shape?.kind === 'extrusion' && p.shape.fit === 'exact') return [ALONG[p.shape.axis]];
   return ['dx', 'dy', 'dz'];
 }
@@ -92,15 +98,15 @@ function copyCount(p: PartDef, path: string, scope: FormulaScope, issues: Formul
   return n;
 }
 
-/** Jedna kopie dílu: rozměry, posun kopie, zaoblení. */
-function solidOf(
+/** Jedna kopie dílu: rozměry, posun kopie, zaoblení; čalounění má víc těles. */
+function solidsOf(
   p: PartDef,
   path: string,
   scope: FormulaScope,
   i: number,
   issues: FormulaIssue[],
   profiles: TemplateProfiles,
-): PartSolid | null {
+): readonly PartSolid[] | null {
   const before = issues.length;
   const need = neededSizes(p);
   const value = (k: (typeof DIMS)[number]) => {
@@ -127,11 +133,11 @@ function solidOf(
     ...{ part: p.id, name: p.name, role: p.role, r, cut: isVoid || p.role === CUT_ROLE },
     ...(isVoid && { void: true as const }),
   };
-  if (p.shape.kind === 'box' || p.shape.kind === 'roundedBox') return { ...base, ...s };
+  if (p.shape.kind === 'box' || p.shape.kind === 'roundedBox') return [{ ...base, ...s }];
   const g = shapeGeometry(p.shape, s, { path, scope, profiles, issues });
   if (!g) return null;
   const axis = 'axis' in p.shape ? { axis: p.shape.axis } : {};
-  return {
+  const solid: PartSolid = {
     ...base,
     ...g.box,
     kind: p.shape.kind,
@@ -140,6 +146,7 @@ function solidOf(
     ...(g.outline && { outline: g.outline }),
     ...(g.cavity && { cavity: g.cavity }),
   };
+  return withLayers(solid, g);
 }
 
 const round = (x: number): number => Math.round(x * 10) / 10;
@@ -213,10 +220,11 @@ export function evaluateParts(
     if (!shown(p, path, scope, issues)) return;
     const n = copyCount(p, path, scope, issues);
     for (let i = 0; i < n; i++) {
-      const s = solidOf(p, path, withRepeat(scope, i, n), i, issues, profiles);
-      if (!s) break;
-      plain.push(s);
-      if (p.mirror) mirrors.push({ solid: s, axis: p.mirror });
+      const own = solidsOf(p, path, withRepeat(scope, i, n), i, issues, profiles);
+      if (!own) break;
+      plain.push(...own);
+      const { mirror } = p;
+      if (mirror) mirrors.push(...own.map((solid) => ({ solid, axis: mirror })));
     }
   });
   const box = envelopeOf(plain);

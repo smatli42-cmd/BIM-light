@@ -32,6 +32,7 @@ export const CABINET_PART_GROUPS: Readonly<Record<BoardRole, string>> = {
   base: '7 podnož',
 };
 const FITTINGS = '6 kování';
+const UPHOLSTERY = '8 čalounění';
 
 function filtered(m: Model, def: ScheduleDef): Cabinet[] {
   const f = def.filter;
@@ -70,11 +71,14 @@ function rows(m: Model, c: Cabinet): ScheduleRow[] {
   }));
   const fittings = cabinetFittings(c, m).map((x): ScheduleRow => ({
     ...common(m, c),
-    group: FITTINGS,
+    group: x.kind === 'upholstery' ? UPHOLSTERY : FITTINGS,
     name: x.name,
     ...(x.material && { material: x.material }),
     legend: x.material ? `${x.name}, ${x.material}` : x.name,
     count: x.count,
+    ...(x.kind === 'upholstery' && {
+      ...{ length: x.length, width: x.width, thickness: x.thickness, area: x.area },
+    }),
   }));
   return [...boards, ...fittings];
 }

@@ -12,7 +12,8 @@ export const cabinetFittingsQuery = defineQuery<{ cabinetId?: string }, unknown>
   label: 'Kování a průhyb polic',
   description:
     'Pro každou skříň (id, mark, name): fittings = kování na dílcích (id, kind bracket / pin / hook / ' +
-    'hangerRail / mirrorClip, host = id dílce, count, x, z, spacing, length a items = kvádry položek v ' +
+    'hangerRail / mirrorClip / caster / foot / upholstery = čalounění, host = id dílce, count, x, z, spacing, ' +
+    'length; čalounění typeId, side, inset, cols, rows, gap, thickness, params; a items = kvádry položek v ' +
     'lokální soustavě skříně), spans = rozpětí vodorovných polic (boardId, span, limit, material, ok, ' +
     'message = hláška průhybu) a rules = platná tabulka rozpětí projektu (cabinet.setShelfSpans).',
   group: 'Nábytek',

@@ -119,4 +119,7 @@ export const DEV_STEPS: Migrations = {
   // Popisky stěn – značka stěny má volitelný typ popisky `WallTag.typeId`, vrstva stromu `match.labels`
   // (Popisky › Popisky nábytku; starší projekt má popisky nábytku dál v Textech).
   147: (data) => data,
+  // 148 → 149 (bez převodu): čalounění – tvar dílu šablony `cushion`, uložení `upholstery`, kování `fittings[]`
+  // druhu `upholstery` s volitelnými `side`, `inset`, `cols`, `rows`, `gap`, `thickness` a `params`.
+  148: (data) => data,
 };

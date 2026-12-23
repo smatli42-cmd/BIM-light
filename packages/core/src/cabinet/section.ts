@@ -14,6 +14,7 @@ import type { Model } from '../model/types.ts';
 import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import type { CutPiece } from '../section/cut.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
+import type { MarkedProjection } from '../section/mesh-section.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
@@ -24,6 +25,8 @@ import { boardBox, cabinetFrame, toPlan } from './frame.ts';
 import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { isClipId, isLegId } from './leg-solids.ts';
 import { partBodyKey, solidsCut, solidsProjection } from './custom-part-section.ts';
+import { cabinetCustomParts } from './custom-parts.ts';
+import { upholsteryIds } from './upholstery-section.ts';
 import { cabinetLegs } from './leg-clear.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
@@ -81,7 +84,13 @@ export function cabinetSectionCut(
   s: Section,
   g?: ElementGraphics,
 ): CutPiece[] {
-  return perBoard(model, c, g).flatMap((g) => solidsCut(c.id, g, f, s.range));
+  const groups = perBoard(model, c, g);
+  if (!g || g.item('cabinet.viewUpholstery')) return groups.flatMap((g) => solidsCut(c.id, g, f, s.range));
+  // Hrubá podrobnost: čalounění jednou plochou bez vrstev (STAV-calouneni 5).
+  const soft = upholsteryIds(cabinetCustomParts(model, c));
+  const fields = [...soft].map((id) => groups.flat().filter((x) => x.boardId === id));
+  const rest = groups.filter((g) => !soft.has(g[0]?.boardId ?? ''));
+  return [...rest, ...fields].flatMap((g) => solidsCut(c.id, g, f, s.range));
 }
 
 /** Pohledové plochy dílců; kusy jednoho dílce (otvor, výřez) sjednocené do jedné plochy s dírou. */
@@ -92,7 +101,19 @@ export function cabinetSectionProjection(
   s: Section,
   g?: ElementGraphics,
 ): Projected[] {
-  return perBoard(model, c, g).flatMap((g) => solidsProjection(c.id, g, f, s.range));
+  const groups = perBoard(model, c, g).filter((g) => !g[0]?.inside);
+  if (!g || g.item('cabinet.viewUpholstery'))
+    return groups.flatMap((g) => solidsProjection(c.id, g, f, s.range));
+  // Hrubá podrobnost: jen obrys pole, bez švů a knoflíků (STAV-calouneni 5).
+  const soft = upholsteryIds(cabinetCustomParts(model, c));
+  const drawn = new Set<string>();
+  return groups.flatMap((g) => {
+    const id = g[0]?.boardId ?? '';
+    if (!soft.has(id)) return solidsProjection(c.id, g, f, s.range);
+    if (drawn.has(id)) return [];
+    drawn.add(id);
+    return solidsProjection(c.id, g, f, s.range).map(({ marks: _seams, ...p }: MarkedProjection) => p);
+  });
 }
 
 /** Bod v souřadnicích výkresu: u a hloubka za rovinou svého úseku (zalomený řez má úseky v různé hloubce). */
@@ -212,6 +233,7 @@ function hiddenBoards(
 ): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
   const groups = perBoard(model, c)
+    .filter((g) => !g[0]?.inside)
     .map((g) =>
       g
         .map((x) => ({ x, r: onSheet(f, x), hull: sheetHull(u, x) }))

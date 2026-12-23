@@ -44,7 +44,8 @@ describe(`AI scénář: ${P} – vlastní podnož a podpěra`, () => {
     const before = app.history.length;
 
     const offered = run('cabinet.partTemplates', {}).data as PartRow[];
-    expect(offered.map((x) => [x.name, x.mount, x.inProject])).toEqual([
+    const hard = offered.filter((x) => x.mount !== 'upholstery');
+    expect(hard.map((x) => [x.name, x.mount, x.inProject])).toEqual([
       ['Rám X', 'tableBase', false],
       ['Rám lichoběžník', 'tableBase', false],
       ['Ohýbaná konzole', 'shelfSupport', false],

@@ -1,4 +1,4 @@
-// Vlastní šablona jako díl nábytku (STAV-tvary-3d D): úchytka čela, podnož stolu, podpěra police. K čemu předmět
+// Vlastní šablona jako díl nábytku (STAV-tvary-3d D): úchytka čela, podnož stolu, podpěra police, čalounění desky. K čemu předmět
 // slouží, říká jeho jediné uložení; `takes` určuje, které míry díl převezme od stolu nebo police (ostatní drží
 // pevné, jako natažení komponenty v Archicadu). Kus se nevkládá – typ dílu vybírá nábytek.
 import type { ItemParams } from '../item/types.ts';
@@ -7,12 +7,13 @@ import type { FormulaIssue } from './formula/ast.ts';
 import { didYouMean } from './formula/names.ts';
 import type { ParamDef } from './measures.ts';
 
-export const PART_MOUNTS = ['front', 'tableBase', 'shelfSupport'] as const;
+export const PART_MOUNTS = ['front', 'tableBase', 'shelfSupport', 'upholstery'] as const;
 export type PartMount = (typeof PART_MOUNTS)[number];
 export const PART_MOUNT_NAMES: Readonly<Record<PartMount, string>> = {
   front: 'úchytka čela',
   tableBase: 'podnož stolu',
   shelfSupport: 'podpěra police',
+  upholstery: 'čalounění desky',
 };
 const isPartMount = (k: string): k is PartMount => (PART_MOUNTS as readonly string[]).includes(k);
 
@@ -24,11 +25,12 @@ export const TAKE_NAMES: Readonly<Record<TakeSide, string>> = {
   depth: 'hloubka',
   height: 'výška',
 };
-/** Co který díl může převzít (úchytka nic, podpěra hloubku police). */
+/** Co který díl může převzít (úchytka nic, podpěra hloubku police, čalounění plochu desky a zadanou tloušťku). */
 export const TAKES_OF: Readonly<Record<PartMount, readonly TakeSide[]>> = {
   front: [],
   tableBase: TAKE_SIDES,
   shelfSupport: ['depth'],
+  upholstery: TAKE_SIDES,
 };
 
 /** K čemu šablona slouží jako díl nábytku; null = samostatný předmět. */
@@ -43,6 +45,8 @@ const GUESS: Readonly<Record<TakeSide, readonly string[]>> = {
   depth: ['hloubka', 'depth', 'vylozeni'],
   height: ['vyska', 'height'],
 };
+/** Tloušťka čalounění podle názvu míry. */
+const GUESS_THICKNESS = ['tloustka', 'pena', 'tloustka peny'];
 const plain = (s: string) =>
   s
     .normalize('NFD')
@@ -55,10 +59,10 @@ export function takesOf(d: Pick<CustomTemplateDef, 'mounts' | 'takes' | 'params'
   const mount = partMountOf(d);
   if (!mount) return {};
   if (d.takes) return d.takes;
-  const named = (side: TakeSide) =>
-    d.params.find(
-      (p) => isTakeable(p) && (GUESS[side].includes(plain(p.key)) || GUESS[side].includes(plain(p.label))),
-    )?.key;
+  const named = (side: TakeSide) => {
+    const names = mount === 'upholstery' && side === 'depth' ? GUESS_THICKNESS : GUESS[side];
+    return d.params.find((p) => isTakeable(p) && [p.key, p.label].some((x) => names.includes(plain(x))))?.key;
+  };
   return Object.fromEntries(
     TAKES_OF[mount].flatMap((side) => {
       const key = named(side);
@@ -90,7 +94,11 @@ function takesIssues(d: CustomTemplateDef, mount: PartMount | null): FormulaIssu
   if (t === undefined) return [];
   if (!mount)
     return [
-      { path: 'takes', message: 'převzaté míry má jen podnož stolu (tableBase) a podpěra (shelfSupport)' },
+      {
+        path: 'takes',
+        message:
+          'převzaté míry má jen podnož stolu (tableBase), podpěra (shelfSupport) a čalounění (upholstery)',
+      },
     ];
   const allowed: readonly string[] = TAKES_OF[mount];
   const params = d.params ?? [];

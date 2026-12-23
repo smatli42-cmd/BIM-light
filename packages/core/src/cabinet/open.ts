@@ -10,6 +10,9 @@ import { hingeEdges } from './roles.ts';
 import { isSlideWing, slideDir, wingIndex, wingTrack } from './sliding.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
+import { cabinetCustomParts } from './custom-parts.ts';
+import { placedFaces } from '../item/mesh-place.ts';
+import type { MeshPlacement } from '../mesh/index.ts';
 
 type Move = (p: Vec3) => Vec3;
 
@@ -63,7 +66,37 @@ function moves(model: Model, c: Cabinet): Map<string, Move> {
     out.set(b.id, m).set(`handle:${b.id}`, m);
     for (const x of box) out.set(x.id, m);
   }
+  // Čalounění jede se svým dílcem (STAV-calouneni 2).
+  for (const p of cabinetCustomParts(model, c)) {
+    const mv = p.mount === 'upholstery' && out.get(p.hostId);
+    if (mv) out.set(p.id, mv);
+  }
   return out;
+}
+
+/** Umístění sítě po pohybu dílce. */
+function movedPlace(p: MeshPlacement, mv: Move): MeshPlacement {
+  const zero = mv({ x: 0, y: 0, z: 0 });
+  const dir = (v: Vec3) => {
+    const q = mv(p.dir(v));
+    return { x: q.x - zero.x, y: q.y - zero.y, z: q.z - zero.z };
+  };
+  return { ...p, key: `${p.key}|open`, point: (q) => mv(p.point(q)), dir };
+}
+
+function moved(s: CabinetSolid, mv: Move): CabinetSolid {
+  if (!s.mesh) return { ...s, faces: s.faces.map((face) => face.map(mv)) };
+  const { key, materialId, boardId, clipped, part, inside } = s;
+  const mesh = { local: s.mesh.local, place: movedPlace(s.mesh.place, mv) };
+  const flags = { ...(part && { part }), ...(inside && { inside }) };
+  // Trojúhelníky se spočítají, jen když je někdo chce (3D bere síť přímo).
+  return {
+    get faces() {
+      return placedFaces(mesh.local, mesh.place);
+    },
+    ...{ key, materialId, boardId, clipped, mesh },
+    ...flags,
+  };
 }
 
 /** Tělesa skříně s otevřenými dvířky a povysunutými zásuvkami (jen pro 3D). */
@@ -71,6 +104,6 @@ export function openCabinetSolids(model: Model, c: Cabinet): CabinetSolid[] {
   const m = moves(model, c);
   return cabinetSolids(model, c).map((s) => {
     const mv = m.get(s.boardId);
-    return mv ? { ...s, faces: s.faces.map((face) => face.map(mv)) } : s;
+    return mv ? moved(s, mv) : s;
   });
 }

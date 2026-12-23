@@ -91,9 +91,9 @@ const TEMPLATE_SEATING_SCHEMA = S.object(
 /** Míry, které díl nábytku převezme (jazyk: itemTemplate.language › furnitureParts). */
 const TAKES_SCHEMA = S.object(
   {
-    width: { type: 'string', description: 'míra = šířka stolu' },
-    depth: { type: 'string', description: 'míra = hloubka stolu nebo police' },
-    height: { type: 'string', description: 'míra = výška pod desku stolu' },
+    width: { type: 'string', description: 'míra = šířka stolu nebo čalouněné plochy' },
+    depth: { type: 'string', description: 'míra = hloubka stolu nebo police, u čalounění tloušťka' },
+    height: { type: 'string', description: 'míra = výška pod desku stolu nebo čalouněné plochy' },
     count: { type: 'integer', enum: [1, 2], description: 'doporučený počet podnoží' },
   },
   [],
@@ -114,8 +114,8 @@ export const itemTemplateSetInfo = defineCommand<{
     'Změní údaje vlastní šablony: markPrefix (předpona značky typu, ST → ST1), function (funkce předmětu), mounts ' +
     '(kam se dá uložit, první je výchozí), seating (osazení do desky: { kinds, above, maxAbove, rim }, null = bez; ' +
     'jen s mounts faceTop) a description. K čemu předmět slouží: mounts ["front"] = úchytka čela, ["tableBase"] = ' +
-    'podnož stolu, ["shelfSupport"] = podpěra police (funkce se sama nastaví na kování, návratem na jiné uložení na ' +
-    'nábytek); takes { width, depth, height = klíč míry, count 1 | 2 } = co díl převezme od stolu nebo police, ' +
+    'podnož stolu, ["shelfSupport"] = podpěra police, ["upholstery"] = čalounění desky (funkce se sama nastaví na kování, návratem na jiné uložení na ' +
+    'nábytek); takes { width, depth, height = klíč míry, count 1 | 2 } = co díl převezme od stolu, police nebo desky, ' +
     'null = podle názvů měr. Název mění itemTemplate.rename.',
   group: GROUP,
   params: S.object(

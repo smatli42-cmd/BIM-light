@@ -19,6 +19,7 @@ import {
   type TemplateProfiles,
 } from './shape-context.ts';
 import type { Cavity } from './loft-shell.ts';
+import { cushion, type Cushion } from './shapes-cushion.ts';
 import { loft } from './shapes-loft.ts';
 import { revolve } from './shapes-revolve.ts';
 import { tube } from './shapes-tube.ts';
@@ -51,6 +52,8 @@ export interface ShapeGeometry {
   readonly mesh?: TriMesh;
   /** Dutina skořepiny, která se z tělesa odečte. */
   readonly cavity?: Cavity;
+  /** Čalounění: všechna tělesa dílu (první je pěna = `mesh`). */
+  readonly cushion?: Cushion;
 }
 
 /** Výchozí počet stěn válce (navrh-p2b-sablony 8) a rozsah. */
@@ -182,6 +185,11 @@ export function shapeGeometry(shape: PartShape, b: PartBox, ctx: ShapeCtx): Shap
     const solid = loft(b, shape, ctx);
     const g = meshGeometry(solid?.mesh ?? null, ctx);
     return g && { ...g, ...(solid?.cavity && { cavity: solid.cavity }) };
+  }
+  if (shape.kind === 'cushion') {
+    const all = cushion(b, shape, ctx);
+    const g = meshGeometry(all?.solids[0]?.mesh ?? null, ctx);
+    return g && all && { ...g, cushion: all };
   }
   return null;
 }

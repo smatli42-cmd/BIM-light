@@ -24,7 +24,7 @@ function partIssues(p: PartDef, path: string, roles: readonly string[]): Formula
     const known = [...roles, CUT_ROLE, VOID_ROLE];
     out.push({ path: `${path}.role`, message: `neznámá role „${p.role}“${didYouMean(p.role, known)}` });
   }
-  const shape = shapeIssues(p, path);
+  const shape = shapeIssues(p, path, roles);
   out.push(...shape);
   // Neúplný tvar rozměry nepotřebuje znát; díl ze sítě (přechod, rotace) je nemá ani s chybou.
   const loose = shape.length && !MESH_SHAPE_KINDS.includes(p.shape?.kind);

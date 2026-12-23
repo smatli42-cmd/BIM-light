@@ -13,6 +13,7 @@ import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { TriMesh } from '../mesh/types.ts';
+import type { CushionInfo } from '../item-template/cushion-types.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
 /** IFC třída kusu (šablona může mít vlastní: radiátor IfcSpaceHeater, tiskárna IfcCommunicationsAppliance). */
@@ -192,6 +193,10 @@ export interface ItemBox {
   readonly pieces?: readonly { readonly a: readonly Vec3[]; readonly b: readonly Vec3[] }[];
   /** Těleso ze sítě trojúhelníků v soustavě kusu (navrh-3d-tvary T1); kvádr x…dz je pak jen obálka. */
   readonly mesh?: TriMesh;
+  /** Těleso celé schované pod potahem čalounění: kreslí se jen v řezu. */
+  readonly inside?: true;
+  /** Údaje čalounění pro výpis (nese je pěna). */
+  readonly cushion?: CushionInfo;
 }
 
 /**
