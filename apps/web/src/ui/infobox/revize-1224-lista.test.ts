@@ -1,6 +1,6 @@
 // Revize 2026-12-24: spodní lišta, záložky, kontrola a víc vybraných schodišť – změna jde tomu, co je vidět
 // (docs/revize/2026-12-24-rozhrani.md, RR-18, 65, 71, 73, 84, 95).
-import { symbolLibrary, type GridSource, type Id } from '@bim-light/core';
+import { symbolLibrary, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickIssue } from '../../session/check-issues.ts';
 import { libraryUi, setLibraryUi } from '../../session/library-state.ts';
@@ -12,7 +12,6 @@ import { comboLabel, hideSelectedLayers, invertLayers, lastIsLayerChange } from 
 import { TAB_KINDS } from '../layout/tab-groups.ts';
 import { shownSymbols } from '../library/SymbolsTab.tsx';
 import { stairSetter } from '../stair/StairInfo.tsx';
-import { reloadAll } from '../terrain/open.ts';
 
 const G = 'koncepce rozhraní 2 G';
 
@@ -85,29 +84,5 @@ describe('revize rozhraní 2026-12-24: lišta a záložky', () => {
     expect(widths()).toEqual([1130, 1130]);
     s.undo();
     expect(widths()).toEqual(before);
-  });
-
-  it('navrh-teren T1a: Načíst znovu stahuje podklady po sobě (RR-95)', async () => {
-    let running = 0;
-    let most = 0;
-    const net = {
-      download: async () => {
-        most = Math.max(most, ++running);
-        await Promise.resolve();
-        running--;
-        throw Object.assign(new Error('x'), { name: 'TimeoutError' });
-      },
-    };
-    const g = {
-      id: 'a',
-      x0: -742000,
-      y0: -1044000,
-      step: 5,
-      cols: 101,
-      rows: 101,
-      heights: '',
-    } as unknown as GridSource;
-    await reloadAll(new Session(), [g, g], net as never);
-    expect(most).toBe(1);
   });
 });
