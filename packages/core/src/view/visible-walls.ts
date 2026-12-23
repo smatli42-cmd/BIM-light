@@ -11,7 +11,7 @@ import { rejoinOrphans } from './rejoin.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { allWalls } from '../wall/queries.ts';
+import { allConnections, allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { categoryState } from './effective.ts';
 import type { View } from './types.ts';
@@ -55,8 +55,8 @@ export function visibleWalls(model: Model, view: View): VisibleWalls {
       shown.push({ wall: w, g });
     else hidden.add(w.id);
   }
-  const removed = Object.values(model.relations).filter(
-    (r) => r.kind === 'wall-connection' && (hidden.has(r.relating.wallId) || hidden.has(r.related.wallId)),
+  const removed = allConnections(model).filter(
+    (r) => hidden.has(r.relating.wallId) || hidden.has(r.related.wallId),
   );
   const withWalls = hidden.size
     ? rejoinOrphans(

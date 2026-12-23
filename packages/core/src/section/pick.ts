@@ -18,12 +18,13 @@ import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import type { Wall } from '../wall/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
+import { footingCut } from '../footing/section.ts';
 import { roofProjection } from '../roof/section.ts';
 
 /** Plochy prvku na výkrese řezu a jeho hloubka (řezaný = −1, otvor o kousek před svou stěnou). */
 export interface SectionShape {
   readonly id: Id;
-  readonly category: 'wall' | 'slab' | 'opening' | 'beam' | 'roof' | 'stair' | 'railing';
+  readonly category: 'wall' | 'slab' | 'opening' | 'beam' | 'roof' | 'stair' | 'railing' | 'footing';
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
 }
@@ -93,6 +94,10 @@ function shapesOf(model: Model, s: Section): SectionShape[] {
     if (cut.length) out.push({ id: beam.id, category: 'beam', depth: -2, shapes: cut });
     for (const pr of beamProjection(m, beam, f, s.range))
       out.push({ id: beam.id, category: 'beam', depth: pr.depth, shapes: pr.shapes });
+  }
+  for (const { s: ft } of els.footings) {
+    const cut = s.kind === 'section' ? footingCut(ft, f, s.range).flatMap((p) => p.shapes) : [];
+    if (cut.length) out.push({ id: ft.footing.id, category: 'footing', depth: -1, shapes: cut });
   }
   // Střecha (hlášení uživatele 2026-11-28): řezaná rovina jako deska (−1, trám v rovině řezu −2 má přednost),
   // pohledová plocha za rovinou ve své hloubce.

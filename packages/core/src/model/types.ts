@@ -46,12 +46,13 @@ import type { FrontStyle } from '../cabinet/front-style-types.ts';
 import type { Block2D } from '../block/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
+import type { Footing, FootingType } from '../footing/types.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 152;
+export const SCHEMA_VERSION = 153;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -223,6 +224,10 @@ export interface Model {
   readonly worktops: Readonly<Record<Id, Worktop>>;
   /** Sestavy nábytku (A5, IfcElementAssembly): kuchyňská linka, pracovní místo; členové = atypy. */
   readonly furnitureAssemblies: Readonly<Record<Id, FurnitureAssembly>>;
+  /** Základy (návrh základů, IfcFooting): pas pod stěnou; obrys se počítá ze stěn a jejich napojení. */
+  readonly footings: Readonly<Record<Id, Footing>>;
+  /** Typy základů: části po výšce, osa, přesah volného konce. */
+  readonly footingTypes: Readonly<Record<Id, FootingType>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

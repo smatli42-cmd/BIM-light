@@ -3,6 +3,7 @@ import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import type { Model } from '../model/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
+import { allConnections } from '../wall/queries.ts';
 import { aiClient } from '../testing/ai-client.ts';
 import { checkIntegrity, integritySummary } from './check.ts';
 import { RECORD_PARTS, SINGLE_PARTS } from './names.ts';
@@ -76,7 +77,7 @@ describe('revize 41-1: kontrola celistvosti modelu', () => {
   });
 
   it('revize 41-1: napojení stěn mířící do prázdna a kóta ke smazané stěně', () => {
-    const rel = first(house.relations);
+    const rel = allConnections(house)[0]!;
     const gone = rel.related.wallId;
     const issues = checkIntegrity({ ...house, elements: without(house.elements, gone) });
     expect(about(issues, rel.id)[0]).toMatchObject({ part: 'relations', field: 'related.wallId' });

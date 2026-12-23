@@ -31,6 +31,8 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   itemTypes: ['Typ předmětu', 'typ předmětu'],
   itemTemplates: ['Šablona předmětu', 'šablona předmětu'],
   worktops: ['Pracovní deska', 'pracovní deska'],
+  footings: ['Základ', 'základ'],
+  footingTypes: ['Typ základu', 'typ základu'],
   furnitureAssemblies: ['Nábytková sestava', 'nábytková sestava'],
   compositions: ['Skladba', 'skladba'],
   elements: ['Prvek', 'prvek'],

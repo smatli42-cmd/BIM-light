@@ -3,6 +3,7 @@ import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { layersArea, outlineArea, ownerAt, totalArea, wallAt } from '../testing/junction.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
+import { allConnections } from '../wall/queries.ts';
 
 const areasMatch = (f: ReturnType<typeof fixture>) => {
   for (const g of allWallGeometry(f.model, f.storeyId).values())
@@ -48,9 +49,7 @@ describe('plan-steny / Z2: kříž X (dvě stěny se protínají uprostřed)', (
     const t = f.type('Příčka 100');
     f.line(vec(-3000, 0), vec(3000, 0), { typeId: t });
     f.line(vec(0, -3000), vec(0, 3000), { typeId: t, autoConnect: true });
-    const x = Object.values(f.model.relations).filter(
-      (r) => r.relating.at === 'ATPATH' && r.related.at === 'ATPATH',
-    );
+    const x = allConnections(f.model).filter((r) => r.relating.at === 'ATPATH' && r.related.at === 'ATPATH');
     expect(x).toHaveLength(1);
     expect(ownerAt(f, vec(-50, 50))).toBe('Zdivo keramické');
   });

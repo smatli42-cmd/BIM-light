@@ -11,6 +11,7 @@ import { ceilingSolids } from '../slab-roof/solids.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab as SlabElement } from '../slab/types.ts';
 import { ceilingLayerMesh } from './ceiling-mesh.ts';
+import { footingCutters } from './footing-solids.ts';
 import { sliceLayer, type Cutter } from './slice.ts';
 import { materialOpacity, type Solid } from './solids.ts';
 
@@ -48,9 +49,11 @@ export function slabSolids(
   return comp.layers.flatMap((layer) => {
     const z0 = z;
     z += layer.thickness;
-    const slabs = sliceLayer([slab.outline], z0, z, cutters);
-    if (!slabs.length) return [];
     const materialId = layer.materialId ?? null;
+    // Štěrk a podsyp končí u líce základu (návrh základů 3.7).
+    const footings = footingCutters(model, slab, materialId);
+    const slabs = sliceLayer([slab.outline], z0, z, [...cutters, ...footings]);
+    if (!slabs.length) return [];
     const mat = materialId ? model.materials[materialId] : undefined;
     return [
       {

@@ -1,5 +1,6 @@
 // Kroky migrace projektu 110 → 135 (vývojová fáze, většinou bez převodu): oddělené z migrations.ts kvůli
 // limitu velikosti souboru (základ 33). Pořadí a obsah kroků beze změny.
+import { withFootings } from '../footing/project.ts';
 import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import type { Migrations } from './migrate.ts';
@@ -131,4 +132,7 @@ export const DEV_STEPS: Migrations = {
   // 151 → 152 (bez převodu): popisky v řezech a pohledech – posunuté popisky oken, dveří a stěn
   // `Section.labelOffsets` (nepovinné, chybí = výchozí místa).
   151: (data) => data,
+  // 152 → 153 (bez převodu): základy – části `footings` a `footingTypes`, vztah `foundation` a pohled druhu
+  // `foundation` (půdorys základů); starší projekt základy nemá.
+  152: withFootings,
 };

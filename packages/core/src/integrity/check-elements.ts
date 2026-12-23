@@ -121,6 +121,11 @@ export function checkElements(r: Report): void {
     if (op.fill) r.ref(o, 'fill.typeId', 'windowTypes', req(op.fill.typeId));
   });
   each(r, 'relations', (rel, o) => {
+    if (rel.kind === 'foundation') {
+      r.ref(o, 'footingId', 'footings', req(rel.footingId));
+      r.element(o, 'hostId', req(rel.hostId), 'wall');
+      return;
+    }
     r.element(o, 'relating.wallId', req(rel.relating.wallId), 'wall');
     r.element(o, 'related.wallId', req(rel.related.wallId), 'wall');
     r.element(o, 'throughWallId', rel.throughWallId, 'wall');

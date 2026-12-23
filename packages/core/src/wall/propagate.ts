@@ -58,7 +58,7 @@ function slide(d: Draft, id: Id, end: PathEnd, target: Carrier): boolean {
 /** Zpracuje jeden vztah z pohledu stěny `id`, která se pohnula. Vrací konec druhé stěny, který se změnil. */
 function follow(d: Draft, id: Id, motion: WallMotion, connId: Id, fixed: Set<Id>): [Id, PathEnd] | null {
   const conn = d.model.relations[connId];
-  if (!conn) return null;
+  if (conn?.kind !== 'wall-connection') return null;
   const { own, other } = sidesFor(conn, id);
   if (fixed.has(other.wallId)) return null;
   const ownEnd = typeToEnd(own.at);

@@ -3,6 +3,7 @@
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Id } from '../ids/index.ts';
+import { footingCut, footingProjection } from '../footing/section.ts';
 import { beamLook, layeredLook, type CutLook } from '../layered/look.ts';
 import type { LayeredKind } from '../layered/scope.ts';
 import type { Element, Model } from '../model/types.ts';
@@ -92,6 +93,14 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
         (x) => x.beam.id,
       ),
     ),
+    ...els.footings.flatMap(
+      each(
+        log,
+        'footing',
+        (x): CutItem[] => [{ elementId: x.s.footing.id, g: x.g.effect, pieces: footingCut(x.s, f, s.range) }],
+        (x) => x.s.footing.id,
+      ),
+    ),
   ];
 }
 
@@ -147,6 +156,12 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
           })),
         (x) => x.beam.id,
       ),
+    ),
+    // Základ za rovinou je v zemi: kreslí se, jen když se položka zapne (v pohledu fasády nikdy).
+    ...els.footings.flatMap(({ s: ft, g }): ProjItem[] =>
+      s.kind === 'section' && g.item('footing.view')
+        ? footingProjection(ft, f, s.range).map((p) => ({ ...p, g, edge: 'footing.view' }))
+        : [],
     ),
   ];
 }

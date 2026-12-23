@@ -18,6 +18,7 @@ import type { GraphicView } from '../view/types.ts';
 import type { Worktop } from '../worktop/types.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { cabinetSolids3d, shownCabinets } from './cabinet-solids.ts';
+import { footingSolids3d, shownFootings, type ShownFooting } from './footing-solids.ts';
 import { itemSolids3d, shownItems } from './item-solids.ts';
 import { railingSolids3d, shownRailings } from './railing-solids.ts';
 import { roofSolids3d } from './roof-solids.ts';
@@ -76,6 +77,13 @@ export const FIXED_KINDS: readonly SolidKind[] = [
     seen: ['slab'],
     shown: shownStairs,
     build: (m, _, s) => stairSolids3d(m, s),
+  }),
+  // Základ (Z1): tělesa počítá společný výpočet z celého modelu, sem jdou hotová.
+  kind<ShownFooting>({
+    kind: 'footing',
+    seen: [],
+    shown: shownFootings,
+    build: (m, _, f) => footingSolids3d(m, f),
   }),
 ];
 

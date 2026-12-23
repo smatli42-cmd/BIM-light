@@ -18,6 +18,7 @@ import { createDefaultDisplay } from '../style/presets/create.ts';
 import { withElectroDisplay } from '../electro/display.ts';
 import { withFurnitureDisplay } from '../cabinet/furniture-display.ts';
 import { withFinishLayer } from '../style/presets/finish-layer.ts';
+import { withFoundationLayer } from '../style/presets/foundation-layer.ts';
 import { withJointLayers } from '../style/presets/joint-layers.ts';
 import { withLayerTree } from '../style/presets/layer-tree.ts';
 import { withSetHalftone } from '../style/presets/set-halftone.ts';
@@ -82,6 +83,8 @@ type BaseModel = Omit<
   | 'itemTypes'
   | 'itemTemplates'
   | 'worktops'
+  | 'footings'
+  | 'footingTypes'
   | 'furnitureAssemblies'
   | 'drainTypes'
   | 'groups'
@@ -135,7 +138,11 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
     ...m2,
     itemTemplates: {},
     furnitureAssemblies: {},
-    display: withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(m2.display)))),
+    footings: {},
+    footingTypes: {},
+    display: withFoundationLayer(
+      withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(m2.display)))),
+    ),
   });
 }
 
@@ -161,6 +168,8 @@ type CoreProject = Omit<
   | 'itemTypes'
   | 'itemTemplates'
   | 'worktops'
+  | 'footings'
+  | 'footingTypes'
   | 'furnitureAssemblies'
 >;
 

@@ -146,6 +146,15 @@ export function checkHosted(r: Report): void {
     w.cutouts?.forEach((c, i) => r.ref(o, `cutouts[${i}].source`, 'items', c.source));
     w.junctions?.forEach((j, i) => r.ref(o, `junctions[${i}].cabinetId`, 'cabinets', j.cabinetId));
   });
+  each(r, 'footings', (f, o) => {
+    checkPlaced(r, o, f);
+    r.ref(o, 'typeId', 'footingTypes', req(f.typeId));
+    const hosts = Object.values(r.model.relations).filter(
+      (x) => x.kind === 'foundation' && x.footingId === f.id,
+    ).length;
+    if (hosts !== (f.place.on === 'host' ? 1 : 0))
+      r.add('dangling-ref', o, 'place', `${who(o)}: vazeb na stěnu ${hosts}, umístění ${f.place.on}`);
+  });
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);
     r.ref(o, 'typeId', 'itemTypes', req(it.typeId));

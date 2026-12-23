@@ -1,0 +1,47 @@
+// Základy po příkazu (základ 4, návrh základů 3.4): pas jde za stěnou sám (počítá se z ní), tady se řeší jen
+// vztahy. Smazaná stěna vezme svůj pas s sebou; ručně upravený pas zůstane samostatně na svém místě. Stěna se
+// od základu nikdy nehne.
+import type { Model } from '../model/types.ts';
+import { omitIds } from '../model/update.ts';
+import { withDetached } from './detach.ts';
+import { solvedFooting } from './foundation.ts';
+import { footingMark, foundationRelations } from './resolve.ts';
+import type { Footing } from './types.ts';
+
+const name = (m: Model, f: Footing) => `Základ ${footingMark(m, f)}`;
+
+function lostHost(before: Model, m: Model, f: Footing, notes?: string[]): Model {
+  const old = f.manual
+    ? solvedFooting({ ...before, footings: { ...before.footings, [f.id]: f } }, f.id)
+    : null;
+  if (old) {
+    notes?.push(`${name(m, f)} zůstal bez stěny – je ručně upravený.`);
+    return withDetached(m, old);
+  }
+  const rel = foundationRelations(m).filter((r) => r.footingId === f.id);
+  notes?.push(`${name(m, f)} zanikl se svou stěnou.`);
+  return {
+    ...m,
+    footings: omitIds(m.footings, [f.id]),
+    relations: omitIds(
+      m.relations,
+      rel.map((r) => r.id),
+    ),
+  };
+}
+
+export function followFootings(before: Model, m: Model, notes?: string[]): Model {
+  const same =
+    before.elements === m.elements && before.footings === m.footings && before.relations === m.relations;
+  if (same || !(Object.keys(m.footings).length || foundationRelations(m).length)) return m;
+  let out = m;
+  for (const r of foundationRelations(m)) {
+    const f = out.footings[r.footingId];
+    const wall = out.elements[r.hostId];
+    if (!f) out = { ...out, relations: omitIds(out.relations, [r.id]) };
+    else if (wall?.category !== 'wall') out = lostHost(before, out, f, notes);
+    else if (f.storeyId !== wall.storeyId)
+      out = { ...out, footings: { ...out.footings, [f.id]: { ...f, storeyId: wall.storeyId } } };
+  }
+  return out;
+}

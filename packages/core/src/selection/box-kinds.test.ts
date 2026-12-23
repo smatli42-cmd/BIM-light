@@ -27,9 +27,13 @@ describe('revize 07-4: výběr rámečkem vrací všechny druhy pod klíči SELE
     const got = boxSelect(f.model, view(f), ALL, false);
     const count = (k: SelectionKey) => got[k].length;
     // Řezy: ruční řez a čtyři automatické pohledy kolem budovy (značky 1–4).
-    const expected = (key: SelectionKey) => (key === 'wallIds' ? 4 : key === 'sectionIds' ? 5 : 1);
+    // Základ se kreslí a vybírá jen v půdorysu základů (návrh základů 3.10).
+    const expected = (key: SelectionKey) =>
+      key === 'wallIds' ? 4 : key === 'sectionIds' ? 5 : key === 'footingIds' ? 0 : 1;
     for (const key of SELECTION_KEYS) expect(count(key), key).toBe(expected(key));
     expect(got.sectionIds).toContain(f.section);
+    const plan = Object.values(f.model.views).find((v) => v.kind === 'foundation');
+    expect(plan && boxSelect(f.model, plan, ALL, false).footingIds).toHaveLength(1);
     // Každé id patří druhu svého klíče.
     for (const kind of ELEMENT_KINDS) {
       const key = rulesFor(kind).selectionKey;

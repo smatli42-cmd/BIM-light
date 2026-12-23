@@ -35,3 +35,4 @@ export * from './surface-colors-3d.ts';
 export * from './surface-sheets.ts';
 export * from './wall-roof-solids.ts';
 export * from './worktop-solids.ts';
+export * from './footing-solids.ts';

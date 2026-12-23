@@ -8,6 +8,7 @@ import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts
 import { dropPlace } from '../beam/follow.ts';
 import { carrierOf, dot, intersect, pathLength, pointAt, sub, type Vec2 } from '../geometry/index.ts';
 import { nearestOnPath } from '../geometry/nearest.ts';
+import { splitFooting } from '../footing/rehost.ts';
 import type { Id } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
 import { putDimensions } from '../model/update.ts';
@@ -21,6 +22,8 @@ export interface SplitParts {
   readonly a: Wall;
   readonly b: Wall;
   readonly sMid: number;
+  /** Id pro kopie prvků, které má mít každá část vlastní (základ). */
+  readonly newId: () => Id;
 }
 
 type Ref = { readonly kind: string; readonly elementId?: Id };
@@ -190,7 +193,7 @@ function coverings(room: Room, s: SplitParts): Room {
  * části a na svém místě. `before` = model před příkazem.
  */
 export function rehostAfterSplit(before: Model, m: Model, s: SplitParts): Model {
-  const out = annotations(dimensions(before, groups(m, s), s), s);
+  const out = splitFooting(annotations(dimensions(before, groups(m, s), s), s), s.w.id, s.b.id, s.newId);
   const mid = (pts: readonly Vec2[]) => pts[Math.floor(pts.length / 2)] ?? pts[0];
   return {
     ...out,

@@ -1,6 +1,7 @@
 // Jde prvek v půdorysu vybrat? Jedna odpověď pro všechny druhy z registru (revize 34-2): tabulka základu 7
 // (`selectable`), prvek leží v pohledu, není skrytý a jeho vrstva (kategorie, u anotací skupina anotací) je
 // viditelná a nezamčená. Dřív funkce znala jen stěny, desky, střechy, trámy, místnosti, otvory a kóty.
+import { isFootingDimension } from '../dimension/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { railingCutIn } from '../railing/draw-view.ts';
@@ -15,10 +16,22 @@ import { viewShows } from './hidden.ts';
 import type { View } from './types.ts';
 
 /**
+ * Půdorys základů ukáže jen základy svého podlaží, kóty na nich a značky řezů; základ zase jinde vidět není
+ * (návrh základů 3.10, katalog 2.7).
+ */
+function inFoundationPlan(model: Model, view: View, it: ModelItem): boolean {
+  if (view.kind !== 'foundation') return false;
+  if (it.kind === 'section') return sectionOnStorey(model, it.record, view.storeyId);
+  return (it.kind === 'footing' || it.kind === 'dimension') && it.record.storeyId === view.storeyId;
+}
+
+/**
  * Kreslí se prvek v půdorysu pohledu? Běžně prvek svého podlaží; schodiště a zábradlí i na podlaží nad
  * nástupem (kreslí se, kde je řeže rovina řezu), značka řezu na každém podlaží, které řez protíná.
  */
 export function inPlanView(model: Model, view: View, it: ModelItem): boolean {
+  if (it.kind === 'dimension' && isFootingDimension(it.record) !== (view.kind === 'foundation')) return false;
+  if (it.kind === 'footing' || view.kind === 'foundation') return inFoundationPlan(model, view, it);
   if (it.kind === 'stair') {
     const g = stairGeometry(model, it.record);
     return typeof g !== 'string' && stairCutIn(model, it.record, view, g.bottom, g.top) !== undefined;

@@ -9,6 +9,7 @@ import { LAYER_MODES, type Detail, type LayerMode } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
 import type { LayerStatesPatch } from '../../view/layer-panel.ts';
 import type { View } from '../../view/types.ts';
+import { freeViewName } from '../../view/working.ts';
 import { editableViewOf, storeyOf, styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -29,15 +30,24 @@ export const viewCreate = defineCommand<{
   scale?: number;
   name?: string;
   saved?: boolean;
+  kind?: 'foundation';
 }>({
   name: 'view.create',
   label: 'Nový pohled',
   description:
     'Vytvoří uložený pohled: podlaží + styl + měřítko (výchozí měřítko nabídne styl). saved: false = ' +
-    'pracovní okno podlaží (bývá jen jedno, vzniká s podlažím).',
+    'pracovní okno podlaží (bývá jen jedno, vzniká s podlažím). kind: foundation = půdorys základů (jen základy podlaží, ' +
+    'bez stěn, šraf a nábytku; s prvním základem vznikne sám).',
   group: 'Zobrazení',
   params: S.object(
-    { storeyId: S.id, styleId: S.id, scale: SCALE, name: { type: 'string' }, saved: { type: 'boolean' } },
+    {
+      storeyId: S.id,
+      styleId: S.id,
+      scale: SCALE,
+      name: { type: 'string' },
+      saved: { type: 'boolean' },
+      kind: S.enumOf(['foundation'], 'druh pohledu; chybí = běžný půdorys'),
+    },
     ['storeyId', 'styleId'],
   ),
   run(model, p, ctx) {
@@ -45,7 +55,7 @@ export const viewCreate = defineCommand<{
     const style = styleOf(model, p.styleId);
     const view: View = {
       id: ctx.newId(),
-      name: p.name ?? `${storey.name} – ${style.name}`,
+      name: p.name ?? (p.kind ? freeViewName(model, 'Základy') : `${storey.name} – ${style.name}`),
       storeyId: storey.id,
       crop: null,
       scale: p.scale ?? style.defaultScale,
@@ -55,7 +65,8 @@ export const viewCreate = defineCommand<{
       cutPlane: DEFAULT_CUT_HEIGHT,
       elementOverrides: {},
       phaseFilterId: null,
-      saved: p.saved ?? true,
+      saved: p.kind ? true : (p.saved ?? true),
+      ...(p.kind && { kind: p.kind }),
     };
     return { model: putView(model, view), created: [view.id] };
   },
