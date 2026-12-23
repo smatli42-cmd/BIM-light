@@ -3,6 +3,7 @@
 // smazaný klíč (`removed`) se znovu nevytvoří, nepotřebné odemčené trámy zaniknou.
 import { BEAM_IFC, type Beam, type BeamEndCut, type BeamPoint } from '../beam/types.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { keepSame } from '../model/same.ts';
 import { putElements } from '../model/update.ts';
@@ -87,6 +88,7 @@ export function generateFrame(model: Model, frame: RoofFrame, newId: IdGenerator
   const roof = findRoof(model, frame.roofId);
   const storey = roof && model.storeys[roof.storeyId];
   if (!roof || !storey) return model;
+  countWork('roofFrame');
   const existing = frameBeams(model, frame.id);
   const byKey = new Map(existing.map((b) => [b.generator?.key ?? b.id, b] as const));
   const removed = new Set(frame.removed);

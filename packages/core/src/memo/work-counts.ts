@@ -32,7 +32,9 @@ export type WorkKind =
   /** Geometrie všech místností podlaží (fronta 26-2). */
   | 'roomSet'
   /** Sestavení kresby řezu (fronta 31-1). */
-  | 'sectionDrawing';
+  | 'sectionDrawing'
+  /** Přepočet krovu jedné střechy (generátor trámů). */
+  | 'roofFrame';
 
 const counts: Record<WorkKind, number> = {
   wallGeometry: 0,
@@ -49,6 +51,7 @@ const counts: Record<WorkKind, number> = {
   roomEdgePair: 0,
   roomSet: 0,
   sectionDrawing: 0,
+  roofFrame: 0,
 };
 
 /** Zapíše jednu vykonanou práci. */

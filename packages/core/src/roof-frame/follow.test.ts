@@ -4,6 +4,7 @@ import { PROJECT_MIGRATIONS } from '../persistence/project-file.ts';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
+import { workCounts, workSince } from '../memo/work-counts.ts';
 import { createEmptyProject } from '../model/create.ts';
 
 interface Beam {
@@ -90,6 +91,19 @@ describe('rozhodnutí 11 / krovy + základ 16: přepočet a zámek ruční úpra
     expect(left()).toBeGreaterThan(50);
     ai.call('selection.delete', { wallIds: [must(wall)] });
     expect(left()).toBe(0);
+  });
+
+  it('základ 16 (revize RS-29): příčka daleko od pozednic krov nepřepočítá', () => {
+    const { ai, storeyId } = setup();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    const wall = (y: number) => {
+      const path = { kind: 'line', start: { x: 3000, y }, end: { x: 5000, y } };
+      const height = { baseStoreyId: storeyId, baseOffset: 0, top: { kind: 'height', value: 2600 } };
+      const before = workCounts();
+      ai.call('wall.create', { storeyId, typeId, path, height });
+      return workSince(before);
+    };
+    expect(wall(3000).roofFrame).toBe(0);
   });
 
   it('základ 16: smazaný trám generátor znovu nevytvoří; „vrátit vše“ ho obnoví', () => {
