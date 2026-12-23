@@ -1,0 +1,91 @@
+/* Editor typů – schodiště a vikýř (ui/type-editor/stair-types, dormer-types; docs/maketa-editor-typu-ostatni.md 2.6
+   a 2.7). Kreslí se třídami skladeb a trámů (layer-picture.css, member-types.css); tady je jen, co navíc. */
+.mp .dsh {
+  fill: none;
+  stroke: var(--dc, var(--pic-line));
+  stroke-width: var(--dw, 1.1);
+  stroke-dasharray: 6 4;
+}
+.mp .la {
+  fill: none;
+  stroke: var(--dc, var(--accent));
+  stroke-width: var(--dw, 1.1);
+}
+.mp .brkl {
+  fill: none;
+  stroke: var(--dc, var(--accent));
+  stroke-width: var(--dw, 1.6);
+  stroke-linejoin: round;
+}
+.mp .wkl {
+  fill: none;
+  stroke: var(--dc, var(--accent));
+  stroke-width: var(--dw, 1.5);
+}
+.mp .en {
+  fill: var(--pic-wall);
+  stroke: var(--pic-line);
+  stroke-width: 0.9;
+}
+.mp :is(.ys, .tl2, .tp) {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.8;
+}
+.mp .tl2 {
+  stroke-width: 2;
+}
+.mp .tp {
+  stroke: var(--pic-line);
+  stroke-width: 1;
+}
+/* Název dílu: vzorek, jméno, štítek materiálu. */
+.fp-root .stt-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem 0 0.42rem;
+  text-align: left;
+}
+.stt-name > canvas {
+  flex: none;
+  width: 1.58rem;
+  height: 1.58rem;
+  border-radius: var(--r-xs);
+}
+.stt-name > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stt-name > .lt-tag {
+  position: static;
+  transform: none;
+  flex: none;
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stt-fixed {
+  padding-right: 0.5rem;
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.stt-end {
+  flex-wrap: wrap;
+}
+.stt-library {
+  max-width: 34rem;
+}
+.stt-name > svg {
+  flex: none;
+  color: var(--muted);
+}
+.fp-root .lt-tools .fp-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

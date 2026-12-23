@@ -41,6 +41,8 @@ export interface KindEditor {
   /** Nápověda v poli hledání a text, ve kterém se hledá navíc. */
   readonly find?: string;
   readonly findIn?: (m: Model, id: Id) => string;
+  /** Klik na díl nebo kótu v náhledu – kromě otevření sekce. */
+  readonly onPart?: (s: Session, id: Id, d: string) => void;
   /** Vlastní ovládání vpravo v liště pohledů. */
   readonly aside?: (s: Session, id: Id) => ComponentChildren;
 }
