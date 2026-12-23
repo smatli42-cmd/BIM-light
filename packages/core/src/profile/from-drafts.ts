@@ -165,3 +165,15 @@ export function contourFromDrafts(items: readonly DraftItem[]): ContourResult {
     };
   return assemble(rings);
 }
+
+/** Chyby obrysu zadaného přímo body (příkaz, AI) – stejná pravidla jako u obrysu z kresby. */
+export function contourIssues(c: Contour): readonly ProfileIssue[] {
+  const { holes = [], ...outer } = c;
+  if (Math.abs(draftSignedArea(ringPath(outer))) < 1e-6)
+    return [{ message: 'Obrys má nulovou plochu – body leží v přímce' }];
+  const rings = [outer, ...holes];
+  const cross = crossIssues(rings);
+  if (cross.length) return cross;
+  const r = assemble(rings);
+  return r.ok ? [] : r.issues;
+}

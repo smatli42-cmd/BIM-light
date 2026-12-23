@@ -3,6 +3,7 @@
 // parametrického na kreslený a smazání (používaný profil smazat nejde). Kreslený profil = blok účelu Profil
 // v Editoru 2D; kresbu v něm mění příkazy draft.* a block.*, obrys profilu uloží profile.apply.
 import { contourBox, normalizeContour, EMPTY_CONTOUR } from '../../profile/contour.ts';
+import { contourIssues } from '../../profile/from-drafts.ts';
 import { PROFILE_FORM_DIMS, PROFILE_FORMS } from '../../profile/param.ts';
 import { insertPoint, PROFILE_INSERTS, type ProfileInsert } from '../../profile/insert.ts';
 import { profileOrigin, shapeContour } from '../../profile/profile.ts';
@@ -58,6 +59,14 @@ const center = (c: Contour) => {
 };
 
 /** Kreslený profil: blok s obrysem nakresleným do něj (bod vložení podle base.origin, jinak střed; prázdný = 0, 0). */
+/** Obrys, který by profile.apply odmítl (křížení, nulová plocha), se neuloží ani přímým zadáním. */
+function checkedContour(c: Contour): Contour {
+  if (c.points.length < 2) return c;
+  const issue = contourIssues(c)[0];
+  if (issue) fail('invalid', issue.message);
+  return c;
+}
+
 function drawnProfile(m: Model, base: Omit<ProfileDef, 'shape'>, c: Contour, ctx: CommandContext) {
   const empty = c.points.length < 2;
   const nb = newProfileBlock(m, base.name, empty ? { x: 0, y: 0 } : (base.origin ?? center(c)), ctx);
@@ -131,7 +140,7 @@ export const profileCreate = defineCommand<CreateIn>({
     // Vlastní obrys se klade počátkem 0,0 (fronta-nalezu-2 PK2-3), šablona svým bodem vložení.
     const insert = p.insert ?? (t ? null : 'origin');
     const at = insert ? insertPoint(c, insert) : t?.origin;
-    return drawnProfile(model, { id, name, ...source, ...(at && { origin: at }) }, c, ctx);
+    return drawnProfile(model, { id, name, ...source, ...(at && { origin: at }) }, checkedContour(c), ctx);
   },
 });
 
@@ -172,7 +181,7 @@ export const profileUpdate = defineCommand<{
       const b = blockOf2D(m, blockId);
       if (next.name !== old.name) m = putBlock2D(m, { ...b, name: freeBlockName(m, next.name) });
       if (p.contour) {
-        const c = normalizeContour(contourIn(p.contour));
+        const c = checkedContour(normalizeContour(contourIn(p.contour)));
         m = drawContour(m, blockId, c, ctx);
         next = { ...next, shape: { kind: 'drawn', blockId, contour: c }, origin: b.base };
       }

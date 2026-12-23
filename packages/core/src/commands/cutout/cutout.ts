@@ -132,15 +132,17 @@ export const SIPHON = { axis: 500, width: 300, height: 350, radius: 20 } as cons
 /** Výřez pro sifon v dílci: záda (front) kolem osy odpadu, police / dno (flat) u zadní hrany. */
 export function siphonCutout(b: Board, id: string, size = SIPHON): Cutout {
   const flat = b.orientation === 'flat';
-  const v = flat ? b.width - size.height / 2 : size.axis - b.z;
+  // Mělký dílec: výřez nesmí přečnívat (jako u šířky zbude po stranách aspoň 1 mm).
+  const depth = Math.min(size.height, b.width - 2);
+  const v = flat ? b.width - depth / 2 : size.axis - b.z;
   return {
     id,
     shape: 'rect',
     x: b.length / 2,
-    y: Math.max(size.height / 2, Math.min(b.width - size.height / 2, v)),
+    y: Math.max(depth / 2, Math.min(b.width - depth / 2, v)),
     width: Math.min(size.width, b.length - 2),
-    depth: size.height,
-    radius: size.radius,
+    depth,
+    radius: Math.min(size.radius, depth / 2),
     angle: 0,
   };
 }
