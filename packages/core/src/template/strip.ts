@@ -1,6 +1,7 @@
 // Model šablony z projektu (návrh šablon a pohledů 4.1): nastavení zobrazení, typy, skladby, materiály, šrafy,
 // kombinace a pohledy zůstanou; prvky, vztahy mezi nimi a údaje stavby (georeference) se odeberou. Co je prvek,
 // neříká ruční seznam: vše, co není definice (rules/parts.ts), je prvek – nová část modelu se zařadí sama.
+import { definitionDrafts } from '../drafting/definition-draft.ts';
 import type { Id } from '../ids/index.ts';
 import type { RecordPart } from '../integrity/names.ts';
 import { RECORD_PARTS } from '../integrity/names.ts';
@@ -75,6 +76,8 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
   };
   if (!parts.elements) {
     for (const p of TEMPLATE_ELEMENT_PARTS) out[p] = {};
+    // Kresba značek 2D a vlastních razítek patří k nim (RD-5); kresba podlaží a výkresů do šablony nejde.
+    out['drafts'] = definitionDrafts(model);
     out['elevationsAround'] = { ...model.elevationsAround, removed: [] };
   }
   return out as unknown as Model;

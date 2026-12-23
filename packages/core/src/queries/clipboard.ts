@@ -1,6 +1,6 @@
 // Dotazy pro kopii mezi projekty (docs/STAV-kopie-mezi-projekty.md): balíček z výběru (Ctrl+C, Uložit výběr do
 // souboru, most k AI) a náhled vložení – co balíček nese a které typy a materiály se použijí nebo přidají.
-import { importDefinitions } from '../clipboard/definitions.ts';
+import { importPackage, withoutDefinitionDrafts } from '../clipboard/drawings.ts';
 import { packSelection } from '../clipboard/pack.ts';
 import { readClipPackage } from '../clipboard/read.ts';
 import { CLIP_PACKAGE_SCHEMA } from '../commands/edit/clipboard.ts';
@@ -45,12 +45,12 @@ export const clipboardInspect = defineQuery<{ package: unknown }, unknown>({
   run(m, p) {
     const pkg = readClipPackage(p.package);
     const counts: Record<string, number> = {};
-    for (const it of allItems(pkg.model)) {
+    for (const it of allItems(withoutDefinitionDrafts(pkg.model))) {
       const name = kindName(it.kind)[0];
       counts[name] = (counts[name] ?? 0) + 1;
     }
     let n = 0;
-    const uses = importDefinitions(m, pkg.model, () => `NOVE_ID_${++n}`).uses;
+    const uses = importPackage(m, pkg.model, () => `NOVE_ID_${++n}`).uses;
     return { source: pkg.source, items: counts, definitions: uses };
   },
 });

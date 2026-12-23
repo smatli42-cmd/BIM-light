@@ -19,6 +19,7 @@ import { boundsOf } from '../selection/rect.ts';
 import { MOVERS, selectionGrips } from '../transform/registry.ts';
 import type { SelectionIds, SelectionKey } from '../transform/types.ts';
 import { detached } from './detach.ts';
+import { withDefinitionDrafts } from './drawings.ts';
 import { stringsIn } from './remap.ts';
 import { CLIP_FORMAT, type ClipPackage } from './types.ts';
 
@@ -156,7 +157,7 @@ export function closure(source: Model, start: Model): Model {
     const issues = checkIntegrity(m, { errorsOnly: true }).filter(
       (i) => i.kind === 'dangling-ref' && i.target && i.target.part !== 'joinPriorities',
     );
-    const next = issues.length ? resolve(source, m, issues) : m;
+    const next = withDefinitionDrafts(source, issues.length ? resolve(source, m, issues) : m);
     if (next === m) break;
     m = next;
   }

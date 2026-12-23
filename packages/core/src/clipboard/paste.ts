@@ -15,7 +15,7 @@ import type { RecordPart } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
 import { allItems, itemStorey, ITEM_PARTS } from '../rules/items.ts';
 import type { SelectionIds, Vec3 } from '../transform/types.ts';
-import { importDefinitions } from './definitions.ts';
+import { importPackage, withoutDefinitionDrafts } from './drawings.ts';
 import { idMap, remapIds } from './remap.ts';
 import { withCopiedWallTags } from './wall-tags.ts';
 import type { ClipPackage, DefinitionUse } from './types.ts';
@@ -94,8 +94,8 @@ export function pastePackage(
   ctx: CommandContext,
 ): PasteResult {
   if (!target.storeys[o.storeyId]) fail('not-found', `Podlaží ${o.storeyId} neexistuje`);
-  const defs = importDefinitions(target, pkg.model, ctx.newId);
-  const t = withTemporary(defs.model, pkg.model, defs.map, ctx);
+  const defs = importPackage(target, pkg.model, ctx.newId);
+  const t = withTemporary(defs.model, withoutDefinitionDrafts(pkg.model), defs.map, ctx);
   const sel = remapIds(pkg.selection, t.map) as SelectionIds;
   const r = copyWithGroups(
     t.model,
