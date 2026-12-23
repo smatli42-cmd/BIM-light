@@ -42,7 +42,7 @@ function nextAssembly(m: Model, t: StairType, p: AssemblyParams): StairAssembly 
 }
 
 /** Typ se skladbou (pole konstrukce odvozená; automatický název se přepočítá). */
-function withAssembly(t: StairType, asm: StairAssembly | null): StairType {
+export function withAssembly(t: StairType, asm: StairAssembly | null): StairType {
   const { assembly: _a, ...rest } = t;
   const next: StairType = asm ? syncLegacy(t, asm) : { ...rest, assembly: null };
   const auto = t.name === stairTypeName(t);

@@ -13,6 +13,8 @@ import { stairSetFootprint } from './footprint.ts';
 import { STAIR_SUPPORT_COMMANDS } from './supports.ts';
 import { styleSetStairSymbol } from './symbol.ts';
 import { STAIR_TYPE_COMMANDS } from './type.ts';
+import { STAIR_TYPE_MANAGE_COMMANDS } from './type-manage.ts';
+import { STAIR_TYPE_PARTS_COMMANDS } from './type-parts-edit.ts';
 
 export const STAIR_COMMANDS = [
   stairCreate,
@@ -31,4 +33,6 @@ export const STAIR_COMMANDS = [
   ...STAIR_SUPPORT_COMMANDS,
   ...STAIR_TYPE_COMMANDS,
   ...STAIR_ASSEMBLY_COMMANDS,
+  ...STAIR_TYPE_MANAGE_COMMANDS,
+  ...STAIR_TYPE_PARTS_COMMANDS,
 ] as const;

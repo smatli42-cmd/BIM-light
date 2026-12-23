@@ -8,8 +8,9 @@ import {
   stairTypeName,
   stairTypeFromLibrary,
   STAIR_TYPE_LIBRARY,
-  stairTypeUsage,
 } from '../../stair/library.ts';
+import { assemblyFromLibrary, STAIR_ASSEMBLY_LIBRARY } from '../../stair/parts/library.ts';
+import { syncLegacy } from '../../stair/parts/sync.ts';
 import {
   STAIR_STRUCTURES,
   STAIR_STRUCTURE_NAMES,
@@ -26,6 +27,7 @@ import { applyParts, PART_FIELDS, type PartFields } from './type-parts.ts';
 interface TypeFields extends PartFields {
   name?: string;
   mark?: string;
+  description?: string;
   riserMax?: number;
   treadMin?: number;
   structure?: StairType['structure'];
@@ -58,6 +60,7 @@ const PLAN = S.object(
 const FIELDS = {
   name: { type: 'string' as const, description: 'název typu (prázdný = „Schodiště h/b“)' },
   mark: { type: 'string' as const, description: 'značka typu (SCH1…)' },
+  description: { type: 'string' as const, description: 'popis do výpisu (prázdný = název typu)' },
   riserMax: S.number('max. výška stupně (mm)', { minimum: 100, maximum: 250 }),
   treadMin: S.number('min. hloubka stupně (mm)', { minimum: 150, maximum: 400 }),
   structure: S.enumOf(
@@ -84,28 +87,40 @@ function apply(m: Model, t: StairType, p: TypeFields): StairType {
       'invalid-params',
       `Typ má skladbu – ${owned.join(', ')} se mění u dílů (stairType.setPart / setAssembly)`,
     );
-  const { plan, name, mark, treads: _t, stringers: _s, landing: _l, ...rest } = p;
+  const { plan, name, mark, description, treads: _t, stringers: _s, landing: _l, ...rest } = p;
   const defined = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined));
   const out: StairType = applyParts(m, { ...t, ...defined, plan: { ...t.plan, ...plan } }, p);
   if (out.materialId && !m.materials[out.materialId])
     fail('not-found', `Materiál ${out.materialId} neexistuje`);
   if (!m.stairRules[out.rulesId]) fail('not-found', `Sada pravidel ${out.rulesId} neexistuje`);
   const auto = t.name === stairTypeName(t);
+  const { description: old, ...own } = out;
+  const text = description === undefined ? old : description.trim();
   return {
-    ...out,
+    ...own,
+    ...(text && { description: text }),
     name: name?.trim() || (auto || name === '' ? stairTypeName(out) : t.name),
     mark: mark?.trim() || out.mark,
   };
 }
 
-export const stairTypeCreate = defineCommand<TypeFields & { from?: string }>({
+/** Typ se skladbou z knihovny skladeb (název zůstane automatický). */
+function withLibrary(m: Model, t: StairType, key: string | undefined): StairType {
+  const asm = key ? assemblyFromLibrary(m, key) : null;
+  if (!asm) return t;
+  const next = syncLegacy(t, asm);
+  return { ...next, name: stairTypeName(next) };
+}
+
+export const stairTypeCreate = defineCommand<TypeFields & { from?: string; assembly?: string }>({
   name: 'stairType.create',
   label: 'Nový typ schodiště',
   description:
     'Vytvoří typ schodiště jako kopii typu z knihovny from (' +
     STAIR_TYPE_LIBRARY.map((x) => `${x.key} = ${STAIR_STRUCTURE_NAMES[x.structure]}`).join(', ') +
     '; výchozí monolitické) s úpravami: max. výška a min. hloubka stupně, konstrukce, tloušťka desky, ' +
-    'materiál, nášlapy, schodnice, podesta, sada pravidel, zobrazení v půdorysu. Vrací id typu.',
+    'materiál, nášlapy, schodnice, podesta, sada pravidel, zobrazení v půdorysu. assembly = rovnou se skladbou ' +
+    'dílů z knihovny (stairAssembly.library). Vrací id typu.',
   group: GROUP,
   params: S.object(
     {
@@ -113,21 +128,31 @@ export const stairTypeCreate = defineCommand<TypeFields & { from?: string }>({
         STAIR_TYPE_LIBRARY.map((x) => x.key),
         'vzor z knihovny',
       ),
+      assembly: S.enumOf(
+        STAIR_ASSEMBLY_LIBRARY.map((x) => x.key),
+        'skladba dílů z knihovny (' +
+          STAIR_ASSEMBLY_LIBRARY.map((x) => `${x.key} = ${x.name}`).join(', ') +
+          ')',
+      ),
       ...FIELDS,
     },
     [],
   ),
-  run(model, { from, ...p }, ctx) {
+  run(model, { from, assembly, ...p }, ctx) {
+    // Vzor platí i tehdy, když ho projekt už nemá nebo si jeho typ upravil.
+    const have = Object.keys(model.stairTypes ?? {}).length > 0;
+    const base = from && have ? stairTypeFromLibrary(model, ctx.newId, from) : null;
+    if (base) {
+      const { source: _s, ...own } = stairTypeOf(base.model, base.typeId);
+      const t = apply(base.model, withLibrary(base.model, own, assembly), p);
+      return { model: putStairType(base.model, t), created: [t.id] };
+    }
     const def = defaultStairType(model, ctx.newId);
-    const have = from && Object.values(def.model.stairTypes).find((x) => x.source?.itemId === from);
-    const base =
-      !from || have
-        ? { model: def.model, typeId: have ? have.id : def.typeId }
-        : stairTypeFromLibrary(def.model, ctx.newId, from);
-    const src = stairTypeOf(base.model, base.typeId);
-    const { source: _s, ...rest } = src;
-    const t = apply(base.model, { ...rest, id: ctx.newId(), mark: nextStairMark(base.model) }, p);
-    return { model: putStairType(base.model, t), created: [t.id] };
+    const first = Object.values(def.model.stairTypes).find((x) => x.source?.itemId === from);
+    const { source: _s, ...rest } = first ?? stairTypeOf(def.model, def.typeId);
+    const own = { ...rest, id: ctx.newId(), mark: nextStairMark(def.model) };
+    const t = apply(def.model, withLibrary(def.model, own, assembly), p);
+    return { model: putStairType(def.model, t), created: [t.id] };
   },
 });
 
@@ -141,39 +166,6 @@ export const stairTypeUpdate = defineCommand<TypeFields & { typeId: Id }>({
     const { typeId, ...rest } = p;
     const t = apply(model, stairTypeOf(model, typeId), rest);
     return { model: putStairType(model, t) };
-  },
-});
-
-export const stairTypeDuplicate = defineCommand<{ typeId: Id; name?: string }>({
-  name: 'stairType.duplicate',
-  label: 'Duplikovat typ schodiště',
-  description: 'Zkopíruje typ schodiště (nový název a další volná značka); vrací id kopie.',
-  group: GROUP,
-  params: S.object({ typeId: S.id, name: { type: 'string', description: 'název kopie' } }, ['typeId']),
-  run(model, p, ctx) {
-    const { source: _s, ...rest } = stairTypeOf(model, p.typeId);
-    const t: StairType = {
-      ...rest,
-      id: ctx.newId(),
-      name: p.name ?? `${rest.name} (kopie)`,
-      mark: nextStairMark(model),
-    };
-    return { model: putStairType(model, t), created: [t.id] };
-  },
-});
-
-export const stairTypeDelete = defineCommand<{ typeId: Id }>({
-  name: 'stairType.delete',
-  label: 'Smazat typ schodiště',
-  description: 'Smaže nepoužitý typ schodiště (typ se schodišti smazat nejde).',
-  group: GROUP,
-  params: S.object({ typeId: S.id }, ['typeId']),
-  run(model, p) {
-    stairTypeOf(model, p.typeId);
-    const used = stairTypeUsage(model, p.typeId);
-    if (used > 0) fail('invalid', `Typ používá ${used} schodišť`);
-    const stairTypes = Object.fromEntries(Object.entries(model.stairTypes).filter(([id]) => id !== p.typeId));
-    return { model: { ...model, stairTypes } };
   },
 });
 
@@ -237,10 +229,4 @@ function rulesError(r: StairRules): string | null {
   return null;
 }
 
-export const STAIR_TYPE_COMMANDS = [
-  stairTypeCreate,
-  stairTypeUpdate,
-  stairTypeDuplicate,
-  stairTypeDelete,
-  stairRulesUpdate,
-] as const;
+export const STAIR_TYPE_COMMANDS = [stairTypeCreate, stairTypeUpdate, stairRulesUpdate] as const;
