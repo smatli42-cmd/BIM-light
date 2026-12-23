@@ -1,6 +1,6 @@
 # BIM-light – Maketa: terén v modelu
 
-**Stav: návrh ke schválení (2026-12-23, doplněno o DXF a zemní práce).** Maketa:
+**Stav: schváleno (uživatel 2026-12-23, včetně DXF a zemních prací).** Maketa:
 [artifact](https://claude.ai/artifact/6emxR8UvnJGXARZ9ReMJbY) – plátno s 21 obrazovkami. Popis chování, etapy a otázka
 jsou v `navrh-teren.md` a `navrh-teren-zemni-prace.md`. Jen maketa, žádný kód programu.
 
