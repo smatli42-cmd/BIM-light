@@ -6,6 +6,7 @@ import { clipRect, difference, planePolygon, polygonsArea, type PlanePolygon } f
 import { leftNormal, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { lineIntervals, type SectionFrame } from '../section/frame.ts';
+import { lowestPart } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
 import { buildingUnderside, flatPlane, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
 import type { Room } from './types.ts';
@@ -75,27 +76,12 @@ function contour(polys: readonly PlanePolygon[], p: ZPlane, level: number): [Vec
   ).map(([u0, u1]) => [at(u0), at(u1)]);
 }
 
-/** Část plochy, kde je líc `f` nejníž ze všech překrytých střech (stejná výška = platí první). */
-function lowest(region: PlanePolygon[], f: RoofFace, faces: readonly RoofFace[], i: number): PlanePolygon[] {
-  return faces.reduce((left, g, k) => {
-    if (k === i || !left.length) return left;
-    const both = clipRect(left, g.polygon);
-    if (polygonsArea(both) < 1) return left;
-    // Druhý líc je níž tam, kde je f − g kladné (u stejné výšky rozhodne pořadí).
-    const diff = { a: f.a - g.a, b: f.b - g.b, c: f.c - g.c };
-    const under = aboveLevel(both, diff, k < i ? -1e-6 : 1e-6);
-    return difference(
-      left,
-      under.flatMap((q) => [q.outer]),
-    );
-  }, region);
-}
-
 /** Části místnosti pod jednotlivými plochami střechy, které jsou pod vrškem místnosti. */
 function pieces(faces: readonly RoofFace[], base: PlanePolygon[], floor: number, top: number) {
   const out: { region: PlanePolygon[]; plane: ZPlane }[] = [];
+  const plans = faces.map((f) => ({ ...f, region: [{ outer: f.polygon, holes: [] }] }));
   faces.forEach((f, i) => {
-    const region = lowest(clipRect(base, f.polygon), f, faces, i);
+    const region = lowestPart(base, plans, i);
     if (!region.length) return;
     // Pod vrškem místnosti (jinak rovný strop) a nad podlahou (střecha pod podlahou se nepočítá).
     const above = aboveLevel(region, f, top);

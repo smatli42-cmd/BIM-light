@@ -18,7 +18,7 @@ import {
   LAYER_SCHEMA,
   normalizeRefLines,
   putValidType,
-  toLayer,
+  newLayers,
   type LayerInput,
 } from './shared.ts';
 
@@ -83,8 +83,8 @@ export const wallTypeCreate = defineCommand<CreateParams>({
     if (!p.layers === !p.bands) fail('invalid-params', 'Zadej buď „layers“, nebo „bands“');
     if (p.name === undefined) fail('invalid-params', 'Zadej název typu („name“)');
     const bands = p.bands
-      ? p.bands.map((b) => ({ height: b.height, layers: b.layers.map(toLayer) }))
-      : [{ height: null, layers: (p.layers ?? []).map(toLayer) }];
+      ? p.bands.map((b) => ({ height: b.height, layers: newLayers(b.layers) }))
+      : [{ height: null, layers: newLayers(p.layers ?? []) }];
     const properties = { ...DEFAULT_WALL_PROPERTIES, ...p.properties };
     const type: WallType = { id: ctx.newId(), name: p.name.trim(), mark: '', bands, properties };
     return { model: putValidType(model, type), created: [type.id] };

@@ -57,7 +57,10 @@ function recenter(m: Model, before: Wall | undefined, after: Wall): Model {
     .filter((o) => o.hostId === after.id)
     .map((o) => {
       const target = ((o.offset + o.width / 2) * la) / lb - o.width / 2;
-      return { ...o, offset: Math.round(preFollowOffset(target, before.path, after.path) * 10) / 10 };
+      return {
+        ...o,
+        offset: Math.round(preFollowOffset(target, before.path, after.path, o.width) * 10) / 10,
+      };
     });
   return ops.length ? putOpenings(m, ops) : m;
 }

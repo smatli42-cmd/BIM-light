@@ -8,12 +8,12 @@ import { defineCommand, fail } from '../types.ts';
 import {
   BAND_INDEX,
   bandOf,
+  insertLayer,
   LAYER_FIELDS,
   LAYER_INDEX,
   LAYER_SCHEMA,
   patchLayer,
   putValidType,
-  toLayer,
   withLayers,
   type LayerInput,
   type LayerPatch,
@@ -49,11 +49,10 @@ export const wallTypeAddLayer = defineCommand<{
   run(model, p) {
     const t = wallTypeOf(model, p.typeId);
     const bi = p.bandIndex ?? 0;
-    const layers = [...bandOf(t, bi).layers];
+    const { layers } = bandOf(t, bi);
     const at = Math.min(p.index ?? layers.length, layers.length);
     noLevel(p.layer.variable);
-    layers.splice(at, 0, toLayer(p.layer));
-    return { model: putValidType(model, withLayers(t, bi, layers)) };
+    return { model: putValidType(model, withLayers(t, bi, insertLayer(layers, at, p.layer))) };
   },
 });
 

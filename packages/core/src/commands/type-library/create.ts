@@ -16,7 +16,7 @@ import { putMaterial } from '../material/shared.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { ensureMaterial } from '../wall-type/load.ts';
-import { LAYER_SCHEMA, toLayer, type LayerInput } from '../wall-type/shared.ts';
+import { LAYER_SCHEMA, newLayers, type LayerInput } from '../wall-type/shared.ts';
 
 const LAYERS: JsonSchema = {
   type: 'array',
@@ -118,7 +118,7 @@ export const slabTypeCreate = defineCommand<SlabTypeCreateParams>({
           m = r.model;
           return { ...l, materialId: r.id, extendTop: 0, extendBottom: 0 };
         })
-      : (p.layers ?? []).map(toLayer);
+      : newLayers(p.layers ?? []);
     const slabFunction = p.slabFunction ?? item?.slabFunction ?? 'structure';
     const names = freeNames(m.slabTypes, p, item ?? { name: 'Nová deska', mark: MARKS[slabFunction] });
     const c = newComposition(m, names.name, layers, { slab: true }, ctx.newId);
@@ -178,7 +178,7 @@ export const roofTypeCreate = defineCommand<Given>({
           m = r.model;
           return { materialId: r.id, thickness, function: fn, extendTop: 0, extendBottom: 0 };
         })
-      : (p.layers ?? []).map(toLayer);
+      : newLayers(p.layers ?? []);
     const names = freeNames(m.roofTypes, p, item ?? { name: 'Nová střecha', mark: 'R1' });
     const c = newComposition(m, names.name, layers, { roof: true }, ctx.newId);
     const type = {

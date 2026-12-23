@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import type { RoomGeometry } from '../room/geometry.ts';
 import type { Room } from '../room/types.ts';
 import { signedArea } from '../slab/geometry.ts';
+import { lowestPart } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
 import { roomRoofFaces, type RoomFace } from '../wall-roof/room-faces.ts';
 import type { ZPlane } from '../wall-roof/underside.ts';
@@ -25,13 +26,16 @@ export interface SlopedPart {
 
 /** Části místnosti, nad kterými je střecha níž než podhled místnosti (a výš než podlaha). */
 export function slopedParts(model: Model, room: Room, g: RoomGeometry, floorZ: number): SlopedPart[] {
-  const faces = roomRoofFaces(model, room.storeyId);
-  if (!faces.length || g.state !== 'ok') return [];
+  if (g.state !== 'ok') return [];
   const base = [{ outer: g.outline, holes: g.holes }];
+  // Střecha nižšího přístavku celá pod podlahou místnosti podhled netvoří.
+  const faces = roomRoofFaces(model, room.storeyId).filter(
+    (f) => polygonsArea(aboveLevel(intersectPolys(base, f.region), f, floorZ)) > 1,
+  );
   const top = floorZ + g.height;
-  return faces.flatMap((face) => {
+  return faces.flatMap((face, i) => {
     if (Math.hypot(face.a, face.b) < 1e-9 && face.c >= top - 1) return [];
-    const under = intersectPolys(base, face.region);
+    const under = lowestPart(base, faces, i);
     const high = aboveLevel(under, face, top);
     const low = high.length ? difference(under, high.map((p) => p.outer)) : under; // prettier-ignore
     return aboveLevel(low, face, floorZ)

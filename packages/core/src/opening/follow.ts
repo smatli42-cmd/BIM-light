@@ -6,7 +6,7 @@
 // - Jinak (změnila se délka i oba konce, např. odsazení s klouzáním konců): otvor zůstane na místě
 //   ve světě – jeho počátek se promítne na novou referenční čáru.
 import { findWall } from '../wall/queries.ts';
-import { dist, pathLength, pointAt, type Path } from '../geometry/index.ts';
+import { arcData, dist, pathLength, pointAt, type Path } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { putOpenings } from '../model/update.ts';
 import { offsetOn } from './rehost.ts';
@@ -15,6 +15,15 @@ import type { Opening } from './types.ts';
 
 const TOL = 1e-6;
 
+/**
+ * Oblouk se stejným středem a jiným poloměrem (změna referenční čáry): šířka se měří po referenční čáře, na
+ * místě proto zůstane střed otvoru, ne jeho začátek.
+ */
+function concentric(before: Path, after: Path): boolean {
+  if (before.kind !== 'arc' || after.kind !== 'arc') return false;
+  return dist(arcData(before).center, arcData(after).center) < TOL;
+}
+
 function newOffset(o: Opening, before: Path, after: Path): number {
   const sameStart = dist(before.start, after.start) < TOL;
   const sameEnd = dist(before.end, after.end) < TOL;
@@ -22,6 +31,8 @@ function newOffset(o: Opening, before: Path, after: Path): number {
   const la = pathLength(after);
   if (sameStart || Math.abs(la - lb) < TOL) return o.offset;
   if (sameEnd) return la - (lb - o.offset);
+  if (concentric(before, after))
+    return lengthAt(after, stationAt(before, o.offset + o.width / 2).point) - o.width / 2;
   return offsetOn(o, before, after);
 }
 
@@ -29,11 +40,12 @@ function newOffset(o: Opening, before: Path, after: Path): number {
  * Poloha otvoru, kterou má generátor zapsat, aby po přepočtu followOpenings vyšla `target` na nové čáře
  * (vikýř rozkládá okna v čele poměrně se šířkou).
  */
-export function preFollowOffset(target: number, before: Path, after: Path): number {
+export function preFollowOffset(target: number, before: Path, after: Path, width: number): number {
   const lb = pathLength(before);
   const la = pathLength(after);
   if (dist(before.start, after.start) < TOL || Math.abs(la - lb) < TOL) return target;
   if (dist(before.end, after.end) < TOL) return target - la + lb;
+  if (concentric(before, after)) return ((target + width / 2) * lb) / (la || 1) - width / 2;
   let s = lengthAt(before, pointAt(after, Math.min(1, Math.max(0, target / (la || 1)))));
   // Oblouky s různým středem: průmět tam a zpět nevyjde přesně, poloha se dotáhne.
   for (let i = 0; i < 20; i++) {

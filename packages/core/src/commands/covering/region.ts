@@ -139,7 +139,7 @@ export const coveringAddRegion = defineCommand<
     const v0 = p.v0 ?? 0;
     const v1 = p.v1 ?? null;
     if (v1 !== null && !(v1 > v0)) fail('invalid', 'Horní hrana plochy musí být nad spodní');
-    const mid = v1 === null ? v0 + 1 : (v0 + v1) / 2;
+    const mid = (v0 + Math.max(v0 + 1, v1 ?? c.exts[p.run ?? 0]?.vt ?? v0)) / 2;
     const typeId =
       p.typeId !== undefined
         ? p.typeId

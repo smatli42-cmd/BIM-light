@@ -37,7 +37,7 @@ function scaleOpeningsIn(
       const center = (o.offset + o.width / 2) * k;
       // Editor po příkazu přepočítá otvory na novou čáru (opening/follow.ts), tady se zapíše poloha před ním.
       const [from, to] = [wallOf(before, o.hostId).path, wallOf(model, o.hostId).path];
-      return { ...o, width, offset: preFollowOffset(center - width / 2, from, to) };
+      return { ...o, width, offset: preFollowOffset(center - width / 2, from, to, width) };
     });
   return ops.length ? putOpenings(model, ops) : model;
 }

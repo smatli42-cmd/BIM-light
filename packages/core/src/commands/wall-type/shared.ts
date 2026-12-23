@@ -71,6 +71,20 @@ export function patchLayer(layers: readonly WallLayer[], index: number, patch: L
   });
 }
 
+/** Skladba s novou vrstvou na místě `at`; proměnná vrstva stejného druhu se ostatním sejme. */
+export function insertLayer(layers: readonly WallLayer[], at: number, input: LayerInput): WallLayer[] {
+  const next = [...layers.slice(0, at), toLayer(input), ...layers.slice(at)];
+  return input.variable ? patchLayer(next, at, { variable: input.variable }) : next;
+}
+
+/** Vrstvy nového typu; dvě proměnné vrstvy stejného druhu nejde spočítat, příkaz je odmítne. */
+export function newLayers(inputs: readonly LayerInput[]): WallLayer[] {
+  const kinds = inputs.flatMap((l) => (l.variable && l.variable !== 'none' ? [l.variable] : []));
+  if (new Set(kinds).size < kinds.length)
+    fail('invalid', 'Skladba může mít jen jednu proměnnou vrstvu každého druhu');
+  return inputs.map(toLayer);
+}
+
 /** Pás typu podle indexu, nebo odmítnutí. */
 export function bandOf(type: WallType, bandIndex = 0): HeightBand {
   return type.bands[bandIndex] ?? fail('not-found', `Typ ${type.name} nemá pás ${bandIndex}`);

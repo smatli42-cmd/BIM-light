@@ -14,7 +14,7 @@ import {
   LAYER_SCHEMA,
   normalizeRefLines,
   patchLayer,
-  toLayer,
+  insertLayer,
   type LayerInput,
   type LayerPatch,
 } from '../wall-type/shared.ts';
@@ -70,9 +70,9 @@ function addRemove(t: LayerTarget) {
     group: t.group,
     params: S.object({ typeId: S.id, index: INDEX, layer: LAYER_SCHEMA }, ['typeId', 'layer']),
     run(model, p) {
-      const layers = [...layersOf(model, p.typeId)];
-      layers.splice(Math.min(p.index ?? layers.length, layers.length), 0, toLayer(p.layer));
-      return { model: put(t, model, p.typeId, layers) };
+      const layers = layersOf(model, p.typeId);
+      const at = Math.min(p.index ?? layers.length, layers.length);
+      return { model: put(t, model, p.typeId, insertLayer(layers, at, p.layer)) };
     },
   });
   const remove = defineCommand<{ typeId: Id; layerIndex: number }>({

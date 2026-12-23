@@ -5,6 +5,7 @@ import { add, dist, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/in
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { wallSection } from '../wall/queries.ts';
+import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import type { FaceRun } from './faces.ts';
 import { verticalPlane, v3, type PlaneFrame } from './frame.ts';
@@ -34,8 +35,9 @@ function parts(fo: FaceOpening, run: FaceRun, depth: number, vb: number, vt: num
   const v0 = Math.max(fo.v0, vb);
   const v1 = Math.min(fo.v1, vt);
   if (v1 - v0 < 1) return [];
-  const a = run.at(fo.u0);
-  const b = run.at(fo.u1);
+  // Otvor, do kterého je dotažená příčka, patří místnosti jen po konec jejího líce.
+  const a = run.at(Math.max(0, fo.u0));
+  const b = run.at(Math.min(run.length, fo.u1));
   const w = leftNormal(a.dir);
   const len = dist(a.point, b.point);
   const c = norm(sub(b.point, a.point));
@@ -88,12 +90,14 @@ export function jambSurfaces(
   level: { floorZ: number; vb: number; vt: number; runIndex: number },
   openings: readonly FaceOpening[],
 ): CoveringSurface[] {
-  const thickness = wallSection(model, wall).thickness;
   const bands = zoneBands(zonesFor(room, wall.id, run.side), level.vt);
   return openings
     .filter((fo) => fo.opening.profile.kind === 'rect')
     .flatMap((fo) => {
       const o = fo.opening;
+      // Lichoběžníková stěna: tloušťka v místě otvoru (STAV-steny-tvar).
+      const at = fracAt(wall, o.offset + o.width / 2);
+      const thickness = wallSection(model, wall, undefined, at).thickness;
       const depth = o.kind === 'niche' ? Math.min(o.depth, thickness) : thickness / 2;
       return parts(fo, run, depth, level.vb, level.vt, level.floorZ).flatMap((p) => {
         const whole = planePolygon(rect(...p.box));

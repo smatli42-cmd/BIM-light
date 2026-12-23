@@ -90,13 +90,24 @@ export const coveringSetOrigin = defineCommand<{
     const base = p.region ? `${face}#${p.region}` : face;
     const list = tilingsOf(model, room, p.place, base);
     if (p.part && !list.some((x) => x.part === p.part)) fail('not-found', `Část ${p.part} plochy neexistuje`);
-    let key = p.part ? partKey(base, p.part) : base;
+    let keys = p.part ? [partKey(base, p.part)] : [base];
+    // Spáry přes roh: posun drží hlavní stěna pásu (každá zóna může mít jinou), zápis k jiné by nic neudělal.
+    if (room.coverings?.tileWrap && p.place === 'wall' && !p.region && !p.part) {
+      const mains = new Set(list.flatMap((x) => (x.originKey ? [x.originKey] : [])));
+      if (mains.size) keys = [...mains];
+    }
     let offset = p.offset ?? null;
-    if (p.at) [key, offset] = offsetFor(list, p.at, p.part);
+    if (p.at) {
+      const [key, to] = offsetFor(list, p.at, p.part);
+      [keys, offset] = [[key], to];
+    }
     const c = room.coverings ?? {};
-    const { [key]: _old, ...rest } = c.tileOrigins ?? {};
     const off = offset && (Math.abs(offset.x) > 1e-6 || Math.abs(offset.y) > 1e-6) ? offset : null;
-    const tileOrigins = off ? { ...rest, [key]: { x: off.x, y: off.y } } : rest;
+    const rest = Object.entries(c.tileOrigins ?? {}).filter(([k]) => !keys.includes(k));
+    const tileOrigins = Object.fromEntries([
+      ...rest,
+      ...(off ? keys.map((k) => [k, { x: off.x, y: off.y }] as const) : []),
+    ]);
     return { model: putRooms(model, [{ ...room, coverings: { ...c, tileOrigins } }]) };
   },
 });
