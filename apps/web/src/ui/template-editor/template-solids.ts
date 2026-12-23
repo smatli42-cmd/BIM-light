@@ -78,8 +78,9 @@ export function templateSolids3d(
   if (!t.parts.length) return [emptyBox(t, e)];
   const material = (x: PartSolid) => roleMaterial(s.model, t, x.role);
   const kind = (x: PartSolid) => material(x)?.id ?? `role:${x.role}`;
-  return e.solids.flatMap((x) => {
-    const others = e.solids.filter((o) => o !== x);
+  const shown = e.solids.filter((x) => !x.inside);
+  return shown.flatMap((x) => {
+    const others = shown.filter((o) => o !== x);
     const own = x.cut
       ? null
       : shape(x, {

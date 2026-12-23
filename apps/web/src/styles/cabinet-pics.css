@@ -82,6 +82,17 @@
 .d-hlf {
   fill: var(--accent);
 }
+/* Čalounění: měkká plocha s obrysem, švy a knoflíky tenčí čarou. */
+.d-soft {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.d-seam {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.7;
+}
 .d-fr.on {
   stroke: var(--accent);
   fill: color-mix(in srgb, var(--accent) 12%, var(--field));

@@ -6,7 +6,7 @@ import { liveProfileCheck } from '../../session/profile-check.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Segments } from '../template-editor/inputs.tsx';
-import { AXES } from '../template-editor/ShapeFields.tsx';
+import { AXES } from '../template-editor/axes.ts';
 
 const mm = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 

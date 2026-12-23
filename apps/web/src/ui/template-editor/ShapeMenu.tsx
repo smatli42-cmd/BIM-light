@@ -1,13 +1,13 @@
 // „Přidat díl ▾“ (schválená maketa A8): nabídka tvarů podle registru druhů PART_KINDS – nový tvar v jádru se tu
 // ukáže sám. Díl se postaví doprostřed kusu (itemTemplate.addPart) a rovnou se vybere.
-import { PART_KINDS, type CustomTemplate, type PartKind } from '@bim-light/core';
+import type { CustomTemplate, PartKind } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import type { Session } from '../../session/session.ts';
 import { pickPart, setTemplateUi } from '../../session/template-editor.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Chevron } from '../kit/Chevron.tsx';
 import { Pop } from './pop.tsx';
-import { kindIcon } from './texts.ts';
+import { kindIcon, shownKinds } from './texts.ts';
 
 /** Přidá díl druhu a vybere ho. */
 export function addPart(s: Session, t: CustomTemplate, k: PartKind) {
@@ -44,7 +44,7 @@ export function ShapeMenu(p: {
         <>
           <h5>Přidat díl</h5>
           <div class="tpl-shp">
-            {PART_KINDS.map((k) => (
+            {shownKinds().map((k) => (
               <button
                 key={k.key}
                 type="button"

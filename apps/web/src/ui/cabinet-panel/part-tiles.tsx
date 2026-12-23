@@ -6,6 +6,7 @@ import {
   type Cabinet,
   type CabinetFitting,
   type Model,
+  type PartMount,
   type TableBase,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -49,7 +50,7 @@ const BracketPic = () => (
 );
 
 /** Hodnota dlaždice vlastního dílu podle typu; null = vestavěný tvar. */
-const ownValue = (m: Model, typeId: string | undefined, mount: 'tableBase' | 'shelfSupport') => {
+export const ownValue = (m: Model, typeId: string | undefined, mount: PartMount) => {
   const id = partTemplateId(m, typeId, mount);
   return id && `${PART_TILE}${id}`;
 };

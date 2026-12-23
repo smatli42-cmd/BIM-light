@@ -6,6 +6,7 @@ import {
   memberMarks,
   rowMembers,
   sharedLengths,
+  sharedPattern,
   sharedParamsOf,
   SHARED_PART_NAMES,
   cabinetBox,
@@ -18,6 +19,7 @@ import { PlinthEndsPick } from '../assembly-editor/PlinthEndsPick.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Txt } from '../cabinet/fields.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
+import { SharedUpholstery } from './SharedUpholstery.tsx';
 
 export const RETURNS = [
   ['auto', 'U volného konce'],
@@ -63,6 +65,7 @@ function Sizes({ s, c, b }: { s: Session; c: Cabinet; b: SharedBinding }) {
   const v = sharedParamsOf(b);
   const upd = (key: string, x: unknown) => s.run('assembly.updateSharedPart', { id: c.id, [key]: x });
   const soft = b.kind === 'seat' || b.kind === 'backrest';
+  const patterned = soft && !!sharedPattern(c);
   const over = b.kind === 'plinth' ? 'Zapuštění za čelo (mm)' : 'Přesah vpředu (mm)';
   return (
     <Section title="Rozměry">
@@ -80,9 +83,10 @@ function Sizes({ s, c, b }: { s: Session; c: Cabinet; b: SharedBinding }) {
         on={(x) => upd('height', x)}
       />
       {soft && <Num label="Pěna (mm)" testid="shared-foam" value={v.foam} on={(x) => upd('foam', x)} />}
-      {soft && (
+      {soft && !patterned && (
         <Num label="Zaoblení R (mm)" testid="shared-radius" value={v.radius} on={(x) => upd('radius', x)} />
       )}
+      {soft && <SharedUpholstery s={s} c={c} />}
       {b.kind === 'plinth' && <PlinthEndsPick s={s} c={c} value={v.ends} on={(x) => upd('ends', x)} />}
       {b.kind === 'plinth' && (
         <Pick

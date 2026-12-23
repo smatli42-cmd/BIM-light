@@ -1,11 +1,11 @@
 // Tvar a materiál dílu (schválená maketa A2): změna tvaru zachová polohu, rozměr i název; materiál je skupina šablony
 // (díl s materiálem Výřez jen vyřezává). „Nová skupina…“ založí skupinu a rovnou do ní díl zařadí.
-import { CUT_ROLE, PART_KINDS, partKindOf, VOID_ROLE } from '@bim-light/core';
+import { CUT_ROLE, partKindOf, VOID_ROLE } from '@bim-light/core';
 import { Icon } from '../icons/Icon.tsx';
 import { Labeled } from './inputs.tsx';
 import type { PartProps } from './PartPanel.tsx';
 import { roleColor } from './role-color.ts';
-import { partIcon, partShapeName, roleLabel } from './texts.ts';
+import { partIcon, partShapeName, roleLabel, shownKinds } from './texts.ts';
 
 type Run = (patch: Record<string, unknown>) => boolean;
 
@@ -22,7 +22,7 @@ function Shape({ p, run }: PartProps & { run: Run }) {
         onChange={(e) => run({ kind: e.currentTarget.value })}
       >
         {!kind && <option value="">{partShapeName(p)}</option>}
-        {PART_KINDS.map((k) => (
+        {shownKinds().map((k) => (
           <option key={k.key} value={k.key}>
             {k.label}
           </option>

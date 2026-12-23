@@ -24,7 +24,8 @@ const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
  * připomínka uživatele k náhledu A1 2026-12-15), jinak celá skříň jedním id po materiálech.
  */
 export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard = false): Solid[] {
-  const all = open ? openCabinetSolids(model, c) : cabinetSolids(model, c);
+  // Pěna a podklad celé pod potahem ve 3D nejsou vidět (STAV-calouneni 5).
+  const all = (open ? openCabinetSolids(model, c) : cabinetSolids(model, c)).filter((x) => !x.inside);
   const groups = new Map<string, CabinetSolid[]>();
   for (const x of all) {
     const k = `${perBoard ? x.boardId : ''}|${x.materialId ?? ''}`;

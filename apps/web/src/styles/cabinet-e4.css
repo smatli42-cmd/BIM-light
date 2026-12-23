@@ -33,3 +33,12 @@
 .cab-menu button:hover {
   background: var(--accent-soft);
 }
+/* Čalounění dílce a společného sedáku: řádky pod sebou, nadpis blíž ke svým polím. */
+.uph {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.cab-r7-panel .cp .uph .cp-sub {
+  margin: 0.3rem 0 -0.3rem;
+}

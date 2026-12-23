@@ -2,7 +2,7 @@
 // záhlaví se značkou a Šablonou, pole „Změnit slovy“ (AI) a 8 skupin – řádek skupiny = malá skříň, název
 // a souhrn hodnot. V úzkém panelu je otevřená jedna skupina pod svým řádkem, v širokém (od 45 rem) je seznam
 // vlevo a skupina má celou pravou stranu. Vybraný dílec, tyč nebo kování ukáže místo skupin svoje vlastnosti.
-import { CABINET_TEMPLATES, type Cabinet } from '@bim-light/core';
+import { CABINET_TEMPLATES, FITTING_PREFIX, type Cabinet } from '@bim-light/core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { askAi } from '../../ai/ai-actions.ts';
 import { aiState } from '../../ai/ai-state.ts';
@@ -196,6 +196,10 @@ interface GroupsProps {
   set: (g: GroupKey | null) => void;
 }
 
+/** Vybrané je jen čalounění: potah má v panelu vlastní materiál, dekor desek na něj nepatří. */
+const onlyUpholstery = (c: Cabinet, ids: readonly string[]) =>
+  ids.every((id) => c.fittings?.some((f) => f.kind === 'upholstery' && FITTING_PREFIX + f.id === id));
+
 export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
   const open = openGroupOf(c.id);
   const { ref, wide } = useWide();
@@ -230,10 +234,12 @@ export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {
           >
             ‹ Zpět na skříň
           </button>
-          <div class="cp-decor">
-            <span>Dekor</span>
-            <PaletteBar s={s} c={c} />
-          </div>
+          {!onlyUpholstery(c, boards) && (
+            <div class="cp-decor">
+              <span>Dekor</span>
+              <PaletteBar s={s} c={c} />
+            </div>
+          )}
           <EditorProps s={s} c={c} />
         </div>
       ) : c.kind === 'table' ? (

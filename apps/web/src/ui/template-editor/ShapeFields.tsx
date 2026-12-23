@@ -4,14 +4,10 @@ import type { PartDef, PartShape } from '@bim-light/core';
 import { editPartOutline } from '../../session/part-outline.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
+import { AXES } from './axes.ts';
+import { CushionFields } from './CushionFields.tsx';
 import { Pick, Row } from './inputs.tsx';
 import type { PartProps } from './PartPanel.tsx';
-
-export const AXES = [
-  ['z', 'Nahoru'],
-  ['y', 'Dopředu'],
-  ['x', 'Do strany'],
-] as const;
 
 function Cylinder({ shape, set }: { shape: Extract<PartShape, { kind: 'cylinder' }>; set: Set }) {
   return (
@@ -74,5 +70,6 @@ export function ShapeFields(x: PartProps) {
   const set: Set = (shape) => s.run('itemTemplate.setPart', { id: t.id, partId: p.id, shape });
   if (p.shape.kind === 'cylinder') return <Cylinder shape={p.shape} set={set} />;
   if (p.shape.kind === 'extrusion') return <Extrusion {...x} shape={p.shape} set={set} />;
+  if (p.shape.kind === 'cushion') return <CushionFields {...x} shape={p.shape} set={set} />;
   return <Profile {...x} />;
 }

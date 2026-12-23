@@ -1,5 +1,5 @@
 // K čemu předmět slouží (STAV-tvary-3d D 1): samostatný kus, nebo díl nábytku – úchytka na čelo, podnož stolu,
-// podpěra police – a které rozměry díl převezme od nábytku. Zápis itemTemplate.setInfo › mounts a takes.
+// podpěra police, čalounění desky – a které rozměry díl převezme od nábytku. Zápis itemTemplate.setInfo › mounts a takes.
 import {
   isTakeable,
   partMountOf,
@@ -11,6 +11,7 @@ import {
   type PartMount,
   type TakeSide,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Pick, Row, Segments } from './inputs.tsx';
 
@@ -21,11 +22,13 @@ const TAKE_LABELS: Readonly<Record<PartMount, Partial<Record<TakeSide, string>>>
   front: {},
   tableBase: { width: 'Šířka stolu', depth: 'Hloubka stolu', height: 'Výška pod desku' },
   shelfSupport: { depth: 'Hloubka police' },
+  upholstery: { width: 'Šířka plochy desky', height: 'Výška plochy desky', depth: 'Tloušťka pěny' },
 };
 const HINTS: Readonly<Record<PartMount, string>> = {
   front: 'Vybereš ji ve skříni: Vzhled čel › Úchytka.',
   tableBase: 'Vybereš ji ve stole: Podnož. Vršek předmětu dosedne pod desku.',
   shelfSupport: 'Vybereš ji u police: Kování › Konzole. Vršek dosedne pod polici, zadní strana na stěnu.',
+  upholstery: 'Vybereš ho u dílce: Přidat › Čalounění. Zadní strana předmětu dosedne na desku.',
 };
 
 type Set = (patch: Record<string, unknown>) => void;
@@ -85,7 +88,9 @@ export function PurposeFields({ s, t }: { s: Session; t: CustomTemplate }) {
           label="Slouží jako"
           items={[
             ['free', 'Samostatný předmět'],
-            ...PART_MOUNTS.map((k) => [k, cap(PART_MOUNT_NAMES[k])] as const),
+            ...PART_MOUNTS.filter((k) => k !== 'upholstery' || k === mount || flag('calouneni')).map(
+              (k) => [k, cap(PART_MOUNT_NAMES[k])] as const,
+            ),
           ]}
           on={(v) => set({ mounts: [v] })}
         />
