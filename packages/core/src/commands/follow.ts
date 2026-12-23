@@ -64,7 +64,9 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   );
   // Popisky nábytku za svými kusy ještě před přenosem mezi instancemi skupin (ten je kopíruje i s kusy).
   const cut = followLabels(b, followBeamCuts(b, cabs));
-  const grouped = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
+  const linked = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
+  // Předmět mimo skupinu na kusu, který přenos nahradil nebo smazal (RD-17).
+  const grouped = linked === cut ? linked : followMounts(cut, linked, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – umístění a zakončení trámů se zkontrolují ještě jednou.
   // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.
   // Kóty 2D: vazba na zmizelou nebo přečíslovanou kresbu se odpojí (kontrola rozdílu ED3/ED4).

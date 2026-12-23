@@ -15,6 +15,7 @@ import { lostAnnotations, lostAnnotationsNote, lostRailings, LOST_RAILINGS_NOTE 
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
 import { relinkPieces } from '../furniture/label.ts';
+import { relinkMounts } from '../item/mount-follow.ts';
 import {
   groupAssemblies,
   instancesOf,
@@ -209,7 +210,7 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
 }
 
 /**
- * Popisky nábytku na kusech cílové instance patří po přenosu novým kusům na stejném místě obsahu: `was` = členové
+ * Popisky nábytku a předměty uložené na kusech cílové instance patří po přenosu novým kusům na stejném místě obsahu: `was` = členové
  * zdroje před příkazem, `order` = členové cíle před přenosem (stejné pořadí jako typ). Volné předměty si z modelu
  * před přenosem `prev` nechají i číslo.
  */
@@ -231,7 +232,7 @@ export function keepLabels(
     const to = fresh[now.indexOf(was[i] as Id)];
     if (to) map.set(id, to);
   });
-  return relinkPieces(keepItemMarks(m, prev, map, fresh), map);
+  return relinkMounts(relinkPieces(keepItemMarks(m, prev, map, fresh), map), map);
 }
 
 /** Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. */

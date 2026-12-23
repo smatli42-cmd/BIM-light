@@ -3,9 +3,10 @@
 // uložení se přepočte z nové polohy; posun mimo plochu nebo zaniklý / zmenšený hostitel = kus zůstane volně
 // stát a příkaz vrátí upozornění (Rozhodl Code 5, nikdy potichu).
 import { followSlots } from '../appliance/host.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
-import { faceOf, type FaceHost, type FaceMount } from './mount-types.ts';
+import { faceOf, type FaceHost, type FaceMount, type ItemMount } from './mount-types.ts';
 import { hangsUnder } from './place-default.ts';
 import type { Item } from './types.ts';
 
@@ -115,4 +116,25 @@ export function followFaces(before: Model, m: Model, notes?: string[]): Model {
 /** Všechna uložení po příkazu: přihrádky, pak plochy. */
 export function followMounts(before: Model, m: Model, notes?: string[]): Model {
   return followFaces(before, followSlots(before, m, notes), notes);
+}
+
+/** Uložení na hostiteli podle `map` (starý kus → jeho nástupce); bez nástupce zůstává. */
+function mappedMount(mount: ItemMount, map: ReadonlyMap<Id, Id>): ItemMount {
+  const to = (id: Id) => map.get(id) ?? id;
+  if (mount.kind === 'slot') return { ...mount, cabinetId: to(mount.cabinetId) };
+  const h = mount.host;
+  if ('board' in h) return { ...mount, host: { board: [to(h.board[0]), h.board[1]] } };
+  return { ...mount, host: { worktop: to(h.worktop), ...(h.cabinet && { cabinet: to(h.cabinet) }) } };
+}
+
+/** Předměty uložené na kusech, které přenos mezi instancemi skupiny nahradil novými (RD-17). */
+export function relinkMounts(m: Model, map: ReadonlyMap<Id, Id>): Model {
+  const held = (x: ItemMount) =>
+    x.kind === 'slot' ? [x.cabinetId] : 'board' in x.host ? [x.host.board[0]] : [x.host.worktop];
+  const next = Object.values(m.items ?? {}).flatMap((it) =>
+    it.mount && held(it.mount).some((id) => map.has(id))
+      ? [[it.id, { ...it, mount: mappedMount(it.mount, map) }] as const]
+      : [],
+  );
+  return next.length ? { ...m, items: { ...m.items, ...Object.fromEntries(next) } } : m;
 }
