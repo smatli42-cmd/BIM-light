@@ -102,6 +102,16 @@ describe('revize nábytku / RN-57: tah levé hrany stolu (základ 25)', () => {
     expect(c().position.x + c().dims![0]!.points[0]!.x).toBe(100);
     expect(c().position.x + top().x + top().cutouts![0]!.x).toBe(400);
   });
+
+  it('průchodka na desce stolu stojí i s výřezem', () => {
+    const { f, id, c, top, pullLeft } = table();
+    const mount = { kind: 'face', host: { board: [id, top().id] }, u: 400, v: 300 };
+    const itemId = f.run('item.place', { storeyId: f.storeyId, template: 'grommet', mount })[0] as string;
+    pullLeft();
+    const m = f.model.items[itemId]!.mount as { u: number; v: number };
+    expect([c().position.x + top().x + m.u, m.v]).toEqual([400, 300]);
+    expect(c().position.x + top().x + top().cutouts![0]!.x).toBe(400);
+  });
 });
 
 describe('revize nábytku / RN-58: předmět na dílci stojí, když se posune roh dílce', () => {

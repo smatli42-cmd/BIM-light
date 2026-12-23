@@ -11,7 +11,8 @@ import type { Model } from '../../model/types.ts';
 export function keepItemsInPlan(before: Model, after: Model, cabinetId: Id): Model {
   let m = after;
   for (const it of itemsOnCabinet(after, cabinetId)) {
-    const mount = faceOf(it);
+    // Z polohy před změnou: opakovaný přepočet téže změny (tah hrany desky stolu) předmět neposune.
+    const mount = faceOf(before.items[it.id] ?? it);
     if (!mount) continue;
     const [was, now] = [faceFrame(before, mount.host, mount.side), faceFrame(after, mount.host, mount.side)];
     if (!was || !now || (was.origin.x === now.origin.x && was.origin.y === now.origin.y)) continue;

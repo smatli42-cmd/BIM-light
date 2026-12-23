@@ -7,7 +7,7 @@ import { expandPath } from './part-path.ts';
 import { cabinetParts } from './parts.ts';
 import { onSheet } from './section.ts';
 import { cabinetSolids } from './solids.ts';
-import { userDims } from './user-dims.ts';
+import { dimFromView, userDims, viewMap } from './user-dims.ts';
 import { dimSegments } from './dim-anchors.ts';
 import { effectiveFrame } from '../section/frame.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -205,4 +205,14 @@ it('STAV-nabytek (revize 2026-12-24): samotné oblouky a uzavření změní i dr
   run('cabinet.setProfilePart', { partId: id, arcs: [0.4] });
   run('cabinet.setProfilePart', { partId: id, closed: true });
   expect(c().profileParts?.[0]).toMatchObject({ path, arcs: [0.4], closed: true });
+});
+
+it('STAV-nabytek (revize 2026-12-24): kóta v půdorysu natočené skříně jde podle kresby, ne podle osy skříně', () => {
+  const { f, id, c, run } = cab({ width: 600 });
+  f.run('cabinet.update', { cabinetId: id, angle: 90 });
+  const map = viewMap(f.model, c(), 'plan');
+  const pts = [map.to({ x: 0, y: 0 }), map.to({ x: 600, y: 0 })];
+  const at = { x: pts[0]!.x + 150, y: pts[0]!.y };
+  run('cabinet.addDim', dimFromView(f.model, c(), 'plan', pts, at));
+  expect(userDims(f.model, c(), 'plan')[0]).toMatchObject({ dir: 'v', at: at.x, value: 600 });
 });
