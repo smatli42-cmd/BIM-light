@@ -42,7 +42,12 @@ export function floorAt(map: Mapper, [x0, x1]: P2, top: number, depth: number): 
 const pointsOf = (shapes: readonly PlanePolygon[]) => shapes.flatMap((s) => s.outer);
 
 /** Uložení nosného dílu dole a nahoře: hrana a kroužek, ukážou se u pole. */
-export function endMarks(c: StairTypeCut, bearing: readonly number[], map: Mapper): string {
+export function endMarks(
+  c: StairTypeCut,
+  bearing: readonly number[],
+  map: Mapper,
+  ends: 'both' | 'foot' = 'both',
+): string {
   const pts = pointsOf([
     ...c.own.filter((p) => bearing.includes(p.layer ?? -1)).flatMap((p) => p.shapes),
     ...c.behind.filter((b) => bearing.includes(b.index)).flatMap((b) => b.shapes),
@@ -56,7 +61,8 @@ export function endMarks(c: StairTypeCut, bearing: readonly number[], map: Mappe
   const mark = (k: string, a: P2, b: P2) =>
     `<g data-d="${k}"><path class="he" d="${path([a, b])}"/>` +
     `<circle class="he" cx="${f1((a[0] + b[0]) / 2)}" cy="${f1((a[1] + b[1]) / 2)}" r="22"/></g>`;
-  return mark('foot', map(x0, low), map(x1, low)) + mark('head', map(right, y0), map(right, y1));
+  const foot = mark('foot', map(x0, low), map(x1, low));
+  return ends === 'foot' ? foot : foot + mark('head', map(right, y0), map(right, y1));
 }
 
 /** Kóta s podkladem papíru pod číslem (leží na šrafě). */
