@@ -1,8 +1,7 @@
 // Náhled šrafy ve čtverečku (knihovna šraf, seznam materiálů): výplň + šrafa z dat (základ 34). Modelová šrafa
 // (mm skutečnosti, navrh-povrchove-srafy 4.1) se kreslí z úseček jádra na vzorku několika dílců.
-import { patternPitch, patternSegments, type Hatch } from '@bim-light/core';
+import { paintHatch, patternPitch, patternSegments, type Hatch } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
-import { paintHatch } from '../render/hatch-paint.ts';
 import { PX_PER_PAPER_MM } from '../render/primitives.ts';
 
 /** Strana vzorku modelové šrafy (mm skutečnosti): asi pět roztečí, aspoň 0,6 m. */

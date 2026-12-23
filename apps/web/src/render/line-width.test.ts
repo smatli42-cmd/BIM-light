@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { screenLineWidth, snapToPixel } from './line-width.ts';
+import { snapToPixel } from '@bim-light/core';
+import { screenLineWidth } from './line-width.ts';
 
 const devicePx = (cssPx: number, dpr: number) => cssPx * dpr;
 

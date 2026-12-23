@@ -1,6 +1,5 @@
-import { HATCH_LIBRARY } from '@bim-light/core';
+import { HATCH_LIBRARY, paintHatch } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
-import { paintHatch } from './hatch-paint.ts';
 
 /** Náhradní plátno: jen počítá kreslicí volání. */
 function fakeCtx() {

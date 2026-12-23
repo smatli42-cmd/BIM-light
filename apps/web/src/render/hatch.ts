@@ -1,8 +1,7 @@
 // Šrafa ve výkresu: výplň materiálu a šrafa z dat, oříznutá mnohoúhelníkem vrstvy (základ 34).
 // Rozměry šrafy jsou mm na papíře (základ 29): na obrazovce se zvětšují s přiblížením stejně jako
 // texty (mm papíru × měřítko × zoom). Počátek rastru je společný bod modelu, sousední stěny navazují.
-import { penWidthMm, type Primitive } from '@bim-light/core';
-import { paintHatch } from './hatch-paint.ts';
+import { paintHatch, penWidthMm, type Primitive } from '@bim-light/core';
 import { canvasDpr, screenLineWidth } from './line-width.ts';
 import { pathOf, type RenderContext } from './primitives.ts';
 

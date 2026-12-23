@@ -15,11 +15,6 @@ export function screenLineWidth(penMm: number, hairline: boolean, dpr: number): 
   return device / dpr;
 }
 
-/** Souřadnice ve středu pixelu obrazovky (pro vodorovné a svislé čáry tloušťky 1 pixel). */
-export function snapToPixel(x: number, dpr: number): number {
-  return (Math.floor(x * dpr) + 0.5) / dpr;
-}
-
 /** Škálování plátna (pixely obrazovky na CSS px) z jeho transformace. */
 export const canvasDpr = (ctx: CanvasRenderingContext2D): number => {
   const t = typeof ctx.getTransform === 'function' ? ctx.getTransform() : undefined;
