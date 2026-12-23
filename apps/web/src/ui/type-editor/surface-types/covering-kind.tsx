@@ -81,6 +81,7 @@ function More({ s, t, close }: { s: Session; t: CoveringType; close: () => void 
         <ReplaceBox
           who={`Úpravu používá ${counted(used, ROOMS)}.`}
           options={[...options.map((x) => [x.id, x.name] as const), ['', 'bez úpravy'] as const]}
+          initial={fits.find((x) => x.kind === t.kind)?.id ?? ''}
           none=""
           onDelete={(by) => (close(), remove(s, t.id, by))}
         />

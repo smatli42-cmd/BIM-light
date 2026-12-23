@@ -38,9 +38,11 @@ export interface SurfaceLook {
 /** Šrafa, kterou mají kazety z knihovny (kovové fasádní kazety ji mají také, ty jsou v kategorii Kov). */
 const GRID_HATCH = 'hatch.kazety-1000';
 
-/** Je povrch kazetový podhled? Podle typu podhledu, který ho používá, jinak podle vzoru z knihovny. */
+/** Je povrch kazetový podhled? Podle typu podhledu, který ho používá, jinak podle vzoru z knihovny nebo nového. */
 export const isGridLook = (m: Model, a: Appearance): boolean =>
-  (a.category === 'materialy' && a.hatchId === GRID_HATCH) ||
+  (a.hatchId === GRID_HATCH &&
+    (a.category === 'materialy' ||
+      (a.category === 'vlastni' && !Object.values(m.materials).some((x) => x.appearanceId === a.id)))) ||
   Object.values(m.coveringTypes).some((t) => t.kind === 'ceiling' && coveringAppearance(m, t)?.id === a.id);
 
 const darker = (color: string) => mixColor(color, 0, LINES_TO_BLACK);

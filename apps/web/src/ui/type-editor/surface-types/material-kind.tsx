@@ -1,6 +1,6 @@
 // Materiály v Editoru typů: dnešní obsah záložky ve společné kostře (docs/maketa-editor-typu-ostatni.md 2.10).
 // Výběr materiálu přes „…“ ukáže nad kostrou lištu Použít / Zpět (SurfaceShell).
-import { materialUsage, uniqueName, type Id, type Material } from '@bim-light/core';
+import { materialUsage, uniqueName, unusedMaterials, type Id, type Material } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { MATERIALS_TAB, materialPickOf } from '../../../session/material-pick.ts';
 import type { Session } from '../../../session/session.ts';
@@ -43,7 +43,7 @@ function More({ s, m, close }: { s: Session; m: Material; close: () => void }) {
   const rows = [...groups]
     .sort((a, b) => Number(b.title === m.category) - Number(a.title === m.category))
     .flatMap((g) => g.rows);
-  const unused = rows.filter((r) => !r.count).length;
+  const unused = unusedMaterials(s.model).length;
   const purge = () => {
     close();
     if (s.run('material.purgeUnused', {}).ok)

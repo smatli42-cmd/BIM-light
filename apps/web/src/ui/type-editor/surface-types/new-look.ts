@@ -7,7 +7,7 @@ interface NewLook {
   readonly id: string;
   readonly label: string;
   readonly name: string;
-  readonly params: Pick<Appearance, 'color' | 'hatchId'> & Partial<Pick<Appearance, 'lineColor'>>;
+  readonly params: Pick<Appearance, 'color' | 'hatchId'> & Partial<Pick<Appearance, 'lineColor' | 'format'>>;
 }
 
 export const NEW_LOOKS: readonly NewLook[] = [
@@ -40,7 +40,12 @@ export const NEW_LOOKS: readonly NewLook[] = [
     id: 'grid',
     label: 'kazety',
     name: 'Nový povrch – kazety',
-    params: { color: '#f1f1ee', hatchId: 'hatch.kazety-1000' },
+    params: {
+      color: '#efeee8',
+      lineColor: '#a8a8a8',
+      hatchId: 'hatch.kazety-1000',
+      format: { width: 600, height: 600, joint: 24 },
+    },
   },
 ];
 

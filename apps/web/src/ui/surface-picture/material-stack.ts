@@ -29,6 +29,7 @@ const KIND: Readonly<Record<string, string>> = {
   cabinetTypes: 'typ nábytku',
   frontStyles: 'styl čela',
   itemTypes: 'předmět',
+  worktops: 'pracovní deska',
   elements: 'prvek',
 };
 
@@ -52,7 +53,14 @@ export function materialUses(m: Model, materialId: Id): MaterialUse[] {
   for (const h of holders) {
     if (h.part !== 'compositions') {
       const rec = m[h.part][h.id] as { name?: string; mark?: string } | undefined;
-      const opens = !['cabinets', 'cabinetTypes', 'frontStyles', 'itemTypes', 'elements'].includes(h.part);
+      const opens = ![
+        'cabinets',
+        'cabinetTypes',
+        'frontStyles',
+        'itemTypes',
+        'worktops',
+        'elements',
+      ].includes(h.part);
       const name = rec?.name ? typed({ ...rec, name: rec.name }) : (rec?.mark ?? KIND[h.part] ?? '');
       out.set(h.id, { id: h.id, name, kind: KIND[h.part] ?? '', opens });
       continue;

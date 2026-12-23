@@ -57,10 +57,12 @@ export function MenuItem(p: {
 export function ReplaceBox(p: {
   who: string;
   options: readonly Option[];
+  /** Předvybraná náhrada; jinak první. */
+  initial?: string;
   none: string;
   onDelete: (by: string) => void;
 }) {
-  const [to, setTo] = useState(p.options[0]?.[0] ?? '');
+  const [to, setTo] = useState(p.initial ?? p.options[0]?.[0] ?? '');
   if (!p.options.length) return <p class="lt-note">{p.none}</p>;
   return (
     <div class="lt-replace" data-testid="type-replace">

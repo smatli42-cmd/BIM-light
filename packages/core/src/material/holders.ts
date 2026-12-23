@@ -3,6 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CabinetBody } from '../cabinet/types.ts';
+import type { WallLayer } from '../wall-type/types.ts';
 
 /** Přepis odkazu na materiál: vrátí id, které má na místě být. */
 export type MaterialSwap = (id: Id) => Id;
@@ -13,8 +14,12 @@ const one = <T extends { readonly materialId?: Id | null }>(x: T, f: MaterialSwa
   return to === x.materialId ? x : { ...x, materialId: to };
 };
 
-const list = <T extends { readonly materialId: Id }>(xs: readonly T[], f: MaterialSwap): readonly T[] => {
-  const out = xs.map((x) => one(x, f));
+/** Vrstvy skladby; vrstva krokví může mít v přesahu střechy vlastní materiál. */
+const layers = (xs: readonly WallLayer[], f: MaterialSwap): readonly WallLayer[] => {
+  const out = xs.map((x) => {
+    const o = x.overhangMaterialId;
+    return o ? keep(one(x, f), { overhangMaterialId: f(o) }) : one(x, f);
+  });
   return out.some((x, i) => x !== xs[i]) ? out : xs;
 };
 
@@ -35,15 +40,16 @@ type Part =
   | 'cabinetTypes'
   | 'frontStyles'
   | 'itemTypes'
+  | 'worktops'
   | 'elements';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
 
 /** Druh záznamu → záznam s materiály přepsanými funkcí. Typ desky a střechy drží materiál přes skladbu. */
 const HOLDERS: Holders = {
-  compositions: (c, f) => keep(c, { layers: list(c.layers, f) }),
+  compositions: (c, f) => keep(c, { layers: layers(c.layers, f) }),
   wallTypes: (t, f) => {
-    const bands = t.bands.map((b) => keep(b, { layers: list(b.layers, f) }));
+    const bands = t.bands.map((b) => keep(b, { layers: layers(b.layers, f) }));
     return bands.some((b, i) => b !== t.bands[i]) ? { ...t, bands } : t;
   },
   roofTypes: (t, f) => {
@@ -72,8 +78,12 @@ const HOLDERS: Holders = {
   },
   railingTypes: (t, f) =>
     keep(t, { topRail: one(t.topRail, f), posts: one(t.posts, f), infill: one(t.infill, f) }),
-  // Překlad okna / dveří (window/lintel.ts).
-  windowTypes: (t, f) => (t.lintel ? keep(t, { lintel: one(t.lintel, f) }) : t),
+  // Překlad okna / dveří (window/lintel.ts) a obložení ostění střešního okna (roof-window/lining.ts).
+  windowTypes: (t, f) => {
+    const a = t.lintel ? keep(t, { lintel: one(t.lintel, f) }) : t;
+    const lining = a.roof?.lining;
+    return a.roof && lining ? keep(a, { roof: keep(a.roof, { lining: one(lining, f) }) }) : a;
+  },
   // Skříň a typ skříně drží materiál samy (role a dílce, nábytek N1).
   cabinets: (c, f) => cabinetMaterials(c, f),
   cabinetTypes: (t, f) => keep(t, { body: cabinetMaterials(t.body, f) }),
@@ -86,6 +96,8 @@ const HOLDERS: Holders = {
       ? { ...t, materials: Object.fromEntries(entries) }
       : t;
   },
+  // Pracovní deska kuchyně nemá typ, materiál drží sama.
+  worktops: one,
   // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
   // drží materiál přes typ.
   elements: (e, f) =>

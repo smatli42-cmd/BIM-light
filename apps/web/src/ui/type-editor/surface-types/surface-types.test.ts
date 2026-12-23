@@ -11,10 +11,12 @@ import { tokens } from '../shell/keys.ts';
 import type { TypeView } from '../shell/types.ts';
 // Napřed záložky okna: moduly okna se importují do kruhu a odtud se načtou ve správném pořadí.
 import '../type-kinds.ts';
+import { isGridLook } from '../../surface-picture/look.ts';
 import { dimFieldOf } from '../shell/kind.ts';
 import { coveringGroups, coveringViews } from './covering-list.ts';
 import { LOOK_HELP } from './look-help.ts';
 import { firstLook, lookDefs, lookGroups, lookViews } from './look-list.ts';
+import { NEW_LOOKS } from './new-look.ts';
 import { firstMaterial, materialGroups, materialViews, usesSum } from './material-list.ts';
 
 const M = 'maketa-editor-typu-ostatni';
@@ -132,5 +134,19 @@ describe(`${M}: povrchy, úpravy a materiály`, () => {
     for (const r of rows)
       for (const p of pictures(materialViews(m, r.id))) expect(p.svg, `${r.name} ${p.id}`).not.toMatch(BAD);
     expect(keysOf(pictures(materialViews(m, brickwork.id))[0]?.svg)).toContain('hat');
+  });
+
+  it(`${M} 2.9: nový povrch kazety má rastr a profil, kovové kazety na fasádě šířku dílce a spáru`, () => {
+    const grid = NEW_LOOKS.find((x) => x.id === 'grid')!;
+    const a = { id: 'nove', name: grid.name, category: 'vlastni' as const, angle: 0, version: 1 };
+    const own = { nove: { ...a, ...grid.params } };
+    const mine = { ...m, display: { ...m.display, appearances: { ...m.display.appearances, ...own } } };
+    expect(isGridLook(mine, own.nove)).toBe(true);
+    const metal = look('Hliníkové kazety 1000 × 500 stříbrné');
+    expect(isGridLook(m, metal)).toBe(false);
+    // Kopie kovových kazet u materiálu zůstane obkladem.
+    const mat = Object.values(m.materials)[0]!;
+    const held = { ...mine, materials: { ...m.materials, [mat.id]: { ...mat, appearanceId: 'nove' } } };
+    expect(isGridLook(held, own.nove)).toBe(false);
   });
 });

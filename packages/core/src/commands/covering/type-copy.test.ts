@@ -96,4 +96,23 @@ describe('maketa-editor-typu-ostatni / 1: kopie a úklid typů úprav, povrchů 
     expect(layer()).toBe(own);
     expect(error(f, 'material.duplicate', { materialId, typeIds: [wall?.id] })).toMatch(/nepoužívají/);
   });
+
+  it('maketa-editor-typu-ostatni / 2.10: sdílená skladba – kopii dostane jen vybraný typ, druhý se nezmění', () => {
+    const f = fixture();
+    const slab = Object.values(f.model.slabTypes)[0];
+    const from = f.model.compositions[slab?.compositionId ?? ''];
+    if (!slab || !from) throw new Error('projekt nemá typ desky');
+    const twin = f.run('slabType.duplicate', { typeId: slab.id, name: 'Dvojče' })[0] as string;
+    const materialId = from.layers[0]?.materialId as string;
+    const [copy] = f.run('material.duplicate', { materialId, typeIds: [slab.id] });
+    const layers = (id: string) => f.model.compositions[f.model.slabTypes[id]?.compositionId ?? '']?.layers;
+    expect(layers(slab.id)?.[0]?.materialId).toBe(copy);
+    expect(layers(twin)).toEqual(from.layers);
+    f.editor.undo();
+    expect(f.model.slabTypes[slab.id]?.compositionId).toBe(from.id);
+    // Když přejdou oba typy, skladba zůstane společná.
+    const [both] = f.run('material.duplicate', { materialId, typeIds: [slab.id, twin] });
+    expect([layers(slab.id), layers(twin)].map((l) => l?.[0]?.materialId)).toEqual([both, both]);
+    expect(f.model.slabTypes[twin]?.compositionId).toBe(from.id);
+  });
 });

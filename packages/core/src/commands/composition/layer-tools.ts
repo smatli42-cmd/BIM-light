@@ -77,7 +77,7 @@ export const compositionCopyLayer = defineCommand<{ compositionId: Id; layerInde
 });
 
 /** Typ `typeId` přepnutý na skladbu `to` (u stěny jen pás `bandIndex`). */
-function pointedTo(m: Model, typeId: Id, bandIndex: number, to: Id): Model {
+export function pointedTo(m: Model, typeId: Id, bandIndex: number, to: Id): Model {
   const wall = m.wallTypes[typeId];
   if (wall) {
     const bands = wall.bands.map((b, i) => (i === bandIndex ? { ...b, compositionId: to } : b));

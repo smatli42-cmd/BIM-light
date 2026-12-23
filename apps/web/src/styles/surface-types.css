@@ -209,3 +209,11 @@
   padding: 0 0.67rem;
   font-size: var(--fs-xs);
 }
+/* Delší nápověda hledání (úprava, povrch, materiál) se vejde celá; ostatní druhy mají „Hledat typ…“. */
+.fp-root .ts-list-row .ts-search input:not([placeholder^='Hledat typ']) {
+  padding: 0 0.25rem 0 2.33rem;
+  text-overflow: ellipsis;
+}
+.fp-root .ts-list-row .ts-search input:not([placeholder^='Hledat typ']):placeholder-shown::-webkit-search-cancel-button {
+  display: none;
+}

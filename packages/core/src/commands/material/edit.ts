@@ -1,13 +1,14 @@
 // Příkazy materiálu (katalog šraf a materiálů): vytvoř, duplikuj, uprav, smaž (s náhradou).
 // Každý je jeden krok Undo (základ 6). Šrafu materiál jen odkazuje (základ 34).
 import type { Id } from '../../ids/index.ts';
-import type { Model } from '../../model/types.ts';
 import { NO_PHYSICS, type Material, type MaterialCategory } from '../../material/types.ts';
-import { mapMaterials, materialHolders } from '../../material/holders.ts';
+import { mapMaterials } from '../../material/holders.ts';
+import { unusedMaterials } from '../../material/unused.ts';
 import { materialUsage } from '../../material/usage.ts';
 import { S } from '../schema.ts';
 import { keptTypes } from '../type-library/kept.ts';
 import { defineCommand, fail } from '../types.ts';
+import { movedMaterial } from './move.ts';
 import { freeName, MATERIAL_FIELDS, materialOf, putMaterial } from './shared.ts';
 
 type Fields = Partial<Omit<Material, 'id' | 'source'>>;
@@ -41,20 +42,13 @@ export const materialCreate = defineCommand<
   },
 });
 
-/** Záznamy, které materiál typu drží: typ sám, u desky a střechy jeho skladba, u stěny i skladby pásů. */
-const recordsOf = (m: Model, id: Id): Id[] => [
-  id,
-  ...(m.wallTypes[id]?.bands.flatMap((b) => (b.compositionId ? [b.compositionId] : [])) ?? []),
-  ...[m.slabTypes[id], m.roofTypes[id]].flatMap((t) => (t ? [t.compositionId] : [])),
-];
-
 export const materialDuplicate = defineCommand<{ materialId: Id; name?: string; typeIds?: Id[] }>({
   name: 'material.duplicate',
   label: 'Duplikovat materiál',
   description:
     'Vytvoří kopii materiálu (název name, jinak „… (kopie)“); šrafa zůstane sdílená, ne zkopírovaná. ' +
     'typeIds = typy a skladby, které přejdou na kopii (stěna, deska, střecha, trám, úprava povrchu…); ' +
-    'ostatní zůstanou na původním materiálu. Vrací id kopie.',
+    'ostatní zůstanou na původním materiálu, i když skladbu sdílely. Vrací id kopie.',
   group: 'Materiál',
   params: S.object(
     { materialId: S.id, name: { type: 'string' }, typeIds: { type: 'array', items: S.id, minItems: 1 } },
@@ -65,9 +59,9 @@ export const materialDuplicate = defineCommand<{ materialId: Id; name?: string; 
     const m: Material = { ...src, id: ctx.newId(), name: p.name?.trim() || freeName(model, src.name) };
     const next = putMaterial(model, m);
     if (!p.typeIds) return { model: next, created: [m.id] };
-    const only = new Set(p.typeIds.flatMap((id) => recordsOf(model, id)));
-    const moved = mapMaterials(next, (id) => (id === p.materialId ? m.id : id), only);
-    if (moved === next) fail('invalid', `Zadané typy materiál „${src.name}“ nepoužívají`);
+    const moved =
+      movedMaterial(next, p.materialId, m.id, p.typeIds, ctx.newId) ??
+      fail('invalid', `Zadané typy materiál „${src.name}“ nepoužívají`);
     return { model: moved, created: [m.id] };
   },
 });
@@ -119,7 +113,8 @@ export const materialPurgeUnused = defineCommand<Record<string, never>>({
     'vždy zůstane.',
   group: 'Materiál',
   params: S.object({}, []),
-  run: (m) => ({
-    model: { ...m, materials: keptTypes(m.materials, (id) => materialHolders(m, id).length > 0) },
-  }),
+  run(m) {
+    const unused = new Set(unusedMaterials(m));
+    return { model: { ...m, materials: keptTypes(m.materials, (id) => !unused.has(id)) } };
+  },
 });

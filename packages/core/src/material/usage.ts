@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { materialHolders } from './holders.ts';
 
 export interface MaterialUsage {
-  /** Počet prvků (stěn, desek, střech, trámů, schodišť, zábradlí, skříní), které materiál používají. */
+  /** Počet prvků (stěn, desek, střech, trámů, schodišť, zábradlí, skříní, pracovních desek), které materiál používají. */
   readonly elements: number;
   /**
    * Počet skladeb a typů, které materiál drží (skladby, typy stěn, trámů, povrchů, schodišť, zábradlí,
@@ -38,6 +38,7 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
     Object.values(model.railings).filter((r) => held.has(r.typeId)).length +
     Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c, model).includes(materialId))
       .length +
+    Object.values(model.worktops ?? {}).filter((w) => w.materialId === materialId).length +
     Object.values(model.items ?? {}).filter((i) => held.has(i.typeId)).length;
   const types = holders.filter((h) => h.part !== 'elements').length;
   return { elements, types: types - new Set(twice).size };

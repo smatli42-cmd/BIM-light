@@ -37,4 +37,10 @@ nemění.
 13. **Pohled V řezu a Ve skladbě** má materiál modře jako vybraný díl (maketa), skutečné barvy jsou v miniatuře a u pole.
 14. **Popisky:** „Náhled na“ je v liště pohledů, počet popisek je odkaz se seznamem výkresů jako dnes. Vzorek pod
     „Tvar“ a ostatní pole jsou beze změny; proto se liší od makety krokovač velikosti a přepínač dlouhého textu.
-15. **Nový ▾ u povrchů** má pět základů (jen barva, dlaždice, cihly, prkna, čáry); celá knihovna je už v seznamu vlevo.
+15. **Nový ▾ u povrchů** má šest základů (jen barva, dlaždice, cihly, prkna, čáry, kazety); celá knihovna je v seznamu.
+16. **Sdílená skladba:** kopie materiálu jedné skladbě oddělí typ od ostatních, které skladbu sdílely (dostane vlastní
+    kopii, jako „Jen pro tento typ“ u skladeb), takže se u nich nic nezmění.
+17. **Úklid materiálů** nechá i ty, které nikde zapsané nejsou, ale program si je najde sám: železobeton překladu,
+    sádrokarton obložení střešního okna a dřevo krokví ve vrstvě s izolací.
+18. **Kazety** pozná okno podle šrafy kazet u podhledu, knihovních kazet nebo nového povrchu; kovové kazety na fasádě
+    mají dál šířku dílce a spáru.
