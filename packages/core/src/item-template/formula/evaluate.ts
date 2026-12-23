@@ -25,6 +25,9 @@ function lookup(node: FormulaNode & { kind: 'name' }, scope: FormulaScope): Form
   throw new FormulaError(`neznámá míra „${node.name}“${didYouMean(node.name, scope.keys())}`, node);
 }
 
+/** Tolerance porovnání čísel (`0.1 + 0.2 = 0.3` i `<= 0.3` platí); v mm zanedbatelná. */
+const EPSILON = 1e-9;
+
 function arithmetic(op: string, a: number, b: number, node: FormulaNode): number {
   switch (op) {
     case '+':
@@ -39,18 +42,15 @@ function arithmetic(op: string, a: number, b: number, node: FormulaNode): number
     case '^':
       return a ** b;
     case '<':
-      return a < b ? 1 : 0;
+      return a < b - EPSILON ? 1 : 0;
     case '<=':
-      return a <= b ? 1 : 0;
+      return a <= b + EPSILON ? 1 : 0;
     case '>':
-      return a > b ? 1 : 0;
+      return a > b + EPSILON ? 1 : 0;
     default:
-      return a >= b ? 1 : 0;
+      return a >= b - EPSILON ? 1 : 0;
   }
 }
-
-/** Tolerance rovnosti čísel (`0.1 + 0.2 = 0.3` platí); v mm zanedbatelná. */
-const EPSILON = 1e-9;
 
 function binary(node: FormulaNode & { kind: 'bin' }, scope: FormulaScope): FormulaValue {
   const left = value(node.left, scope);

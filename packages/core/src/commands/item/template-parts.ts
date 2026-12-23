@@ -163,7 +163,7 @@ export const itemTemplateSetPart = defineCommand<{ id: Id; partId: string } & Pa
     }),
 });
 
-/** Smazaný díl zmizí i ze seznamu, ze kterého se odečítá; prázdný seznam = ze všech dílů. */
+/** Smazaný díl zmizí i ze seznamu, ze kterého se odečítá (prázdný seznam by odečítal ze všech dílů). */
 function withoutSource(p: PartDef, partId: string): PartDef {
   if (!p.from?.includes(partId)) return p;
   const { from, ...rest } = p;
@@ -180,7 +180,13 @@ export const itemTemplateRemovePart = defineCommand<{ id: Id; partId: string }>(
   params: S.object({ id: S.id, partId: PART_ID }, ['id', 'partId']),
   run: (model, p) =>
     editTemplate(model, p.id, (t) => {
-      partAt(t, p.partId);
+      const gone = partAt(t, p.partId);
+      const only = t.parts.filter((x) => x.id !== p.partId && x.from?.every((id) => id === p.partId));
+      if (only.length)
+        fail(
+          'invalid-params',
+          `Jen z dílu ${gone.name} se odečítá ${only.map((x) => x.name).join(', ')} – nejdřív to smaž nebo přeřaď`,
+        );
       return { ...t, parts: t.parts.flatMap((x) => (x.id === p.partId ? [] : [withoutSource(x, p.partId)])) };
     }),
 });

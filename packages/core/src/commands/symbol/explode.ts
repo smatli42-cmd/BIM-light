@@ -53,7 +53,7 @@ export const symbolExplode = defineCommand<{ ids: Id[]; viewId?: Id }>({
   params: S.object({ ids: { type: 'array', items: S.id } as JsonSchema, viewId: S.id }, ['ids']),
   run(model, p, ctx) {
     if (!p.ids.length) fail('invalid', 'Nic není vybráno');
-    const list = p.ids.map((id) => symbolOf(model, id));
+    const list = [...new Set(p.ids)].map((id) => symbolOf(model, id));
     if (list.some((s) => s.locked)) fail('lock-violation', 'Značka je zamčená');
     const drafts = list.flatMap((s) => exploded(model, s, explodeScale(model, s, p.viewId), ctx.newId));
     return {

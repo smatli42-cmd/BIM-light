@@ -39,10 +39,17 @@ export function symbolDrafts(shapes: readonly SymbolShape[], fillColor: string):
     }
     const lineType = null;
     if (s.kind === 'arc') {
+      // Oblouk kresby jde vždy proti směru hodin; značka zadaná po směru (90 → 0) je týž oblouk.
       const full = Math.abs(s.to - s.from) >= 360 - 1e-9;
       const shape: DraftShape = full
         ? { kind: 'circle', center: s.center, radius: s.r }
-        : { kind: 'arc', center: s.center, radius: s.r, start: s.from * DEG, end: s.to * DEG };
+        : {
+            kind: 'arc',
+            center: s.center,
+            radius: s.r,
+            start: Math.min(s.from, s.to) * DEG,
+            end: Math.max(s.from, s.to) * DEG,
+          };
       return { shape, role: ROLE_OF[s.role], lineType };
     }
     const [a, b, more] = s.points;

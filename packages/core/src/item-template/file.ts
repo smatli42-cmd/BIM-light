@@ -65,6 +65,7 @@ const PART_KEYS = [
   'when',
   'repeat',
   'mirror',
+  'from',
 ];
 const FILE_KEYS = ['format', 'version', 'template', 'profiles'];
 
@@ -132,6 +133,14 @@ function readTemplate(x: unknown): Read<CustomTemplateDef> {
     const k = unknownKey(p, PART_KEYS);
     if (k) return bad(`template.parts[${i}].${k}: neznámé pole dílu`);
   }
+  for (const key of ['params', 'roles', 'derived', 'checks'] as const) {
+    const list = x[key];
+    if (list === undefined && key !== 'params' && key !== 'roles') continue;
+    if (!Array.isArray(list) || !list.every(isObj)) return bad(`template.${key}: musí být seznam objektů`);
+  }
+  const mounts = x['mounts'];
+  if (mounts !== undefined && !(Array.isArray(mounts) && mounts.every((k) => typeof k === 'string')))
+    return bad('template.mounts: musí být seznam textů');
   return { ok: true, value: x as unknown as CustomTemplateDef };
 }
 

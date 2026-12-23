@@ -6,7 +6,7 @@ import { paperDrafts } from '../sheet/paper-drafts.ts';
 import { draftOwnEffect, draftLayerOf, layerLineEffect } from '../drafting/layer-line.ts';
 import { drawDraft } from '../drafting/draw.ts';
 import { segmentsPoints, shapeSegments } from '../drafting/path.ts';
-import { viewScale } from '../drafting/text.ts';
+import { textBox, viewScale } from '../drafting/text.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -89,11 +89,20 @@ function boxOf(ds: readonly DraftItem[], s: SymbolInstance): Box | null {
   return boundsOf(pts.length ? pts : [s.at]);
 }
 
-/** Obálka kusu v souřadnicích vlastníka (výběr, maska, dotaz symbol.list). */
+/** Obálka i s plochou textů a popisek (bod vložení textu na výběr značky nestačí). */
+function boxWithTexts(ds: readonly DraftItem[], s: SymbolInstance, scale: number): Box | null {
+  const texts = ds.flatMap((d) =>
+    d.shape.kind === 'text' || d.shape.kind === 'label' ? textBox(d.shape, scale) : [],
+  );
+  const box = boxOf(ds, s);
+  return texts.length && box ? boundsOf([box.min, box.max, ...texts]) : box;
+}
+
+/** Obálka kusu v souřadnicích vlastníka (výběr, dotaz symbol.list). */
 export function symbolBounds(m: Model, s: SymbolInstance, scale: number): Box | null {
   const hit = BOXES.get(s);
   if (hit && hit.drafts === m.drafts && hit.blocks === m.blocks && hit.scale === scale) return hit.box;
-  const box = boxOf(symbolDrafts(m, s, scale), s);
+  const box = boxWithTexts(symbolDrafts(m, s, scale), s, scale);
   BOXES.set(s, { drafts: m.drafts, blocks: m.blocks, scale, box });
   return box;
 }

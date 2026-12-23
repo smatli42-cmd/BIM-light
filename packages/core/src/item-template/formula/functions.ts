@@ -55,8 +55,9 @@ export const FUNCTIONS: Readonly<Record<string, (...a: number[]) => number>> = {
   max: (...a) => Math.max(...a),
   clamp,
   round: (x) => Math.round(x),
-  floor: (x) => Math.floor(x),
-  ceil: (x) => Math.ceil(x),
+  // 0,3 / 0,1 = 2,9999… je celé číslo 3 (stejná tolerance jako u porovnání).
+  floor: (x) => Math.floor(x + 1e-9),
+  ceil: (x) => Math.ceil(x - 1e-9),
   roundto: roundTo,
   abs: (x) => Math.abs(x),
   sqrt,

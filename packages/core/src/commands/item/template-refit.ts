@@ -31,11 +31,14 @@ function storedMount(it: Item): ItemMountKind {
  */
 export function checkMountsKept(m: Model, t: CustomTemplate): void {
   const allowed: readonly ItemMountKind[] = customItemTemplate(t).mounts ?? ['free'];
+  const old = m.itemTemplates[t.id];
+  // Kus, který uložení ztratil jinak (smazaný stůl), úpravám šablony nebrání – hlídá se jen odebrané uložení.
+  const had: readonly ItemMountKind[] = (old && customItemTemplate(old).mounts) ?? ['free'];
   const typeIds = new Set(typesUsing(m, t.id).map((x) => x.id));
   const used = new Map<ItemMountKind, number>();
   for (const it of Object.values(m.items).filter((i) => typeIds.has(i.typeId))) {
     const k = storedMount(it);
-    if (!allowed.includes(k)) used.set(k, (used.get(k) ?? 0) + 1);
+    if (!allowed.includes(k) && had.includes(k)) used.set(k, (used.get(k) ?? 0) + 1);
   }
   if (used.size)
     fail(
@@ -63,6 +66,8 @@ interface Refitted {
   readonly params: ItemParams;
   readonly adjusted: readonly MeasureAdjust[];
   readonly dropped: readonly string[];
+  /** Volby, které šablona už nemá (platí výchozí). */
+  readonly options: readonly string[];
 }
 
 /** Míry podle nové definice: nové = výchozí, odebrané pryč, mimo rozsah / krok upravené. */
@@ -74,6 +79,9 @@ export function refitParams(t: CustomTemplate, old: ItemParams): Refitted {
     params: Object.fromEntries(r.values) as ItemParams,
     adjusted: r.adjusted,
     dropped: Object.keys(old).filter((k) => !keys.has(k)),
+    options: t.params
+      .filter((p) => p.options && p.key in kept && r.values.get(p.key) !== kept[p.key])
+      .map((p) => `${p.key} ${kept[p.key]} → ${r.values.get(p.key)} (volba v šabloně už není)`),
   };
 }
 
@@ -98,6 +106,14 @@ function refitItem(
   };
 }
 
+/** Materiály typu bez skupin, které šablona právě ztratila (jinak by dál držely materiál). */
+function keptMaterials(before: Model, t: CustomTemplate, x: ItemType): ItemType['materials'] {
+  const now = new Set(t.roles.map((r) => r.key));
+  const gone = (before.itemTemplates[t.id]?.roles ?? []).filter((r) => !now.has(r.key)).map((r) => r.key);
+  if (!gone.some((k) => k in x.materials)) return x.materials;
+  return Object.fromEntries(Object.entries(x.materials).filter(([k]) => !gone.includes(k)));
+}
+
 /**
  * Model se šablonou `t` (už uloženou v `m`) a přepočtenými typy a kusy; `before` = model před změnou (starý
  * tvar kusů). Vrací hlášky pro uživatele i AI.
@@ -119,7 +135,14 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
       notes.push(
         `Typ ${x.mark}: osazení „${SEATING_NAMES[seating.kind]}“ šablona už nedovoluje – platí výchozí`,
       );
-    itemTypes[x.id] = { ...rest, ...fn, ...keep, ...seat, params: refitParams(t, x.params).params };
+    itemTypes[x.id] = {
+      ...rest,
+      ...fn,
+      ...keep,
+      ...seat,
+      params: refitParams(t, x.params).params,
+      materials: keptMaterials(before, t, x),
+    };
   }
   const marks = furnitureMarks(before);
   const items = { ...m.items };
@@ -130,6 +153,7 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
     items[it.id] = out.item;
     const who = marks.get(it.id) ?? it.id;
     for (const a of r.adjusted) notes.push(`${who}: ${a.key} ${a.from} → ${a.to} (mimo rozsah šablony)`);
+    for (const o of r.options) notes.push(`${who}: ${o}`);
     for (const k of r.dropped) dropped.set(k, (dropped.get(k) ?? 0) + 1);
     if (out.problem) notes.push(`${who}: ${out.problem} – kus drží starý tvar, oprav míry nebo šablonu`);
   }

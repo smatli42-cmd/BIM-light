@@ -6,6 +6,7 @@ import { evaluateDraft } from '../../item-template/edit/draft-eval.ts';
 import { formulaProblem, formulaValue } from '../../item-template/edit/formula-problem.ts';
 import { renameKey, useText } from '../../item-template/edit/map-formulas.ts';
 import { formulaAt, parsePath, withFormula } from '../../item-template/edit/paths.ts';
+import { takesOf } from '../../item-template/furniture-part.ts';
 import { nameProblem } from '../../item-template/formula/names.ts';
 import { MEASURE_UNITS, type MeasureUnit, type ParamDef } from '../../item-template/measures.ts';
 import type { Item, ItemType } from '../../item/types.ts';
@@ -82,10 +83,14 @@ function setMeasure(model: Model, id: Id, key: string, patch: MeasurePatch): Com
   const next = forUnit(withoutNull({ ...base, ...rest, key: to }) as ParamDef);
   if (!old) return saveDraft(model, t, { ...t, params: [...t.params, next] });
   const params = t.params.map((p) => (p.key === key ? next : p));
-  if (to === key) return saveDraft(model, t, { ...t, params });
+  // Bez zapsaného `takes` se převzatá míra pozná podle názvu – přejmenování vazbu na nábytek nesmí ztratit.
+  const named = t.takes ? {} : takesOf(t);
+  const renamed = to !== key || next.label !== base.label;
+  const pinned = renamed && Object.values(named).includes(key) ? { takes: named } : {};
+  if (to === key) return saveDraft(model, t, { ...t, ...pinned, params });
   const bad = nameProblem(to) ?? (isTaken(t, to) ? `jméno „${to}“ už má jiná míra nebo vztah` : null);
   if (bad) fail('invalid-params', `newKey: ${bad}`);
-  return saveDraft(movedValues(model, t, key, to), t, renameKey({ ...t, params }, key, to));
+  return saveDraft(movedValues(model, t, key, to), t, renameKey({ ...t, ...pinned, params }, key, to));
 }
 
 const isTaken = (d: CustomTemplateDef, key: string) =>

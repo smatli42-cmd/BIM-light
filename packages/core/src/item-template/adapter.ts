@@ -75,13 +75,21 @@ function shapeOf(t: CustomTemplate, e: TemplateEvaluation): ItemShape {
   };
 }
 
+/** Hodnota na kroku míry; krok nesmí hodnotu v rozsahu vyhodit za mez (jako measures.ts), mimo rozsah zůstane. */
+function onStep(v: number, def: ParamDef): number {
+  const step = def.step ?? 1;
+  const q = Number((Math.round(v / step) * step).toFixed(9));
+  const [lo, hi] = [def.min ?? -Infinity, def.max ?? Infinity];
+  return v < lo || v > hi ? q : Math.min(hi, Math.max(lo, q));
+}
+
 /** Ano/ne jako 1 / 0, přichycení na krok míry. */
 function normalize(t: CustomTemplate, p: ItemParams): ItemParams {
   return Object.fromEntries(
     Object.entries(p).map(([k, v]) => {
       const def = t.params.find((x) => x.key === k);
       if (typeof v === 'boolean') return [k, v ? 1 : 0];
-      if (typeof v === 'number' && def?.step) return [k, Math.round(v / def.step) * def.step];
+      if (typeof v === 'number' && def?.step) return [k, onStep(v, def)];
       return [k, v];
     }),
   );

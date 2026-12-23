@@ -27,10 +27,11 @@ function partPath(d: CustomTemplateDef, who: string, rest: string): FormulaPath 
   const index = /^\d+$/.test(who) ? Number(who) : d.parts.findIndex((p) => p.id === who);
   if (!d.parts[index]) return null;
   if (has(PART_FIELDS, rest)) return { at: 'part', index, field: rest };
-  if (rest === 'shape.r') return { at: 'radius', index };
+  const kind = d.parts[index]?.shape.kind;
+  // Zaoblení má jen kvádr; u jiného tvaru by cesta tvar dílu přepsala.
+  if (rest === 'shape.r' && (kind === 'box' || kind === 'roundedBox')) return { at: 'radius', index };
   const soft = rest.startsWith('shape.') ? rest.slice(6) : '';
-  if (d.parts[index]?.shape.kind === 'cushion' && has(CUSHION_FIELDS, soft))
-    return { at: 'cushion', index, field: soft };
+  if (kind === 'cushion' && has(CUSHION_FIELDS, soft)) return { at: 'cushion', index, field: soft };
   const field = rest.startsWith('repeat.') ? rest.slice(7) : '';
   return has(REPEAT_FIELDS, field) ? { at: 'repeat', index, field } : null;
 }
