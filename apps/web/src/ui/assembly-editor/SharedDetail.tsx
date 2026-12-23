@@ -7,6 +7,7 @@ import {
   SHARED_PART_NAMES,
   cabinetBox,
   sharedLengths,
+  sharedPattern,
   sharedParamsOf,
   type Cabinet,
   type FurnitureAssembly,
@@ -14,6 +15,7 @@ import {
 } from '@bim-light/core';
 import { endLive } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
+import { SharedUpholstery } from '../assembly/SharedUpholstery.tsx';
 import { RETURNS, ROWS, endItems } from '../assembly/SharedPartInfo.tsx';
 import { PlinthEndsPick } from './PlinthEndsPick.tsx';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
@@ -57,9 +59,12 @@ function Sizes(p: { s: Session; c: Cabinet; b: SharedBinding; upd: (k: string, v
       {soft && (
         <div class="cp-row2">
           <Num label="Pěna" testid="shared-foam" value={v.foam} on={(x) => upd('foam', x)} />
-          <Num label="Zaoblení R" testid="shared-radius" value={v.radius} on={(x) => upd('radius', x)} />
+          {!sharedPattern(p.c) && (
+            <Num label="Zaoblení R" testid="shared-radius" value={v.radius} on={(x) => upd('radius', x)} />
+          )}
         </div>
       )}
+      {soft && <SharedUpholstery s={p.s} c={p.c} />}
       {b.kind === 'plinth' && <PlinthEndsPick s={p.s} c={p.c} value={v.ends} on={(x) => upd('ends', x)} />}
       {b.kind === 'plinth' && (
         <div class="cp-row2">

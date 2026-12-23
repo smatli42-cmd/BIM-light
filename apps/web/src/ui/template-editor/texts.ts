@@ -6,8 +6,10 @@ import {
   formulaValue,
   FUNCTION_RULES,
   neededSizes,
+  PART_KINDS,
   partKindOf,
   sizeMeasure,
+  wholeSolids,
   type CustomTemplate,
   type Formula,
   type Model,
@@ -15,6 +17,7 @@ import {
   type PartDef,
   type TemplateEvaluation,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { IconName } from '../icons/paths.ts';
 
 /** 1040.04 → „1040“, 12.5 → „12,5“. */
@@ -51,7 +54,7 @@ export function rangeText(p: ParamDef): string {
 }
 
 /** Tělesa dílu ve výpočtu (kopie i zrcadlení). */
-export const solidsOf = (e: TemplateEvaluation, id: string) => e.solids.filter((x) => x.part === id);
+export const solidsOf = (e: TemplateEvaluation, id: string) => wholeSolids(e.solids, id);
 
 /** Rozměry dílu „50 × 50 × 380“; skrytý díl se spočte ze vzorců. */
 export function partSize(e: TemplateEvaluation, p: PartDef): string {
@@ -100,14 +103,18 @@ const KIND_ICON: Readonly<Record<string, IconName>> = {
   extrusion: 'part-extrusion',
   pathProfile: 'part-path',
   cut: 'part-cut',
+  cushion: 'part-cushion',
 };
 export const kindIcon = (key: string | undefined): IconName => KIND_ICON[key ?? ''] ?? 'cube';
 export const partIcon = (p: PartDef): IconName => kindIcon(partKindOf(p)?.key);
+/** Druhy dílů v nabídce; měkký povrch za přepínačem `calouneni`. */
+export const shownKinds = () => PART_KINDS.filter((k) => k.key !== 'cushion' || flag('calouneni'));
 /** Tvary, které editor jen ukáže (mění je zatím AI). */
 const READ_ONLY_SHAPE: Readonly<Record<string, string>> = {
   revolve: 'Rotace',
   tube: 'Trubka',
   loft: 'Přechod',
+  cushion: 'Měkký povrch',
 };
 export const partShapeName = (p: PartDef) =>
   partKindOf(p)?.label ?? READ_ONLY_SHAPE[p.shape.kind] ?? `tvar ${p.shape.kind}`;
@@ -182,6 +189,7 @@ const MOUNT_TEXT: Readonly<Record<string, string>> = {
   front: 'úchytka na čelo',
   tableBase: 'podnož stolu',
   shelfSupport: 'podpěra police',
+  upholstery: 'čalounění desky',
 };
 
 export function itemText(t: CustomTemplate): string {

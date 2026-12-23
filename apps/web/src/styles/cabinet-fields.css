@@ -81,7 +81,7 @@
   border-radius: var(--r-sm);
   background: var(--btn);
 }
-.cab-r7-panel .cp-stp button {
+:is(.cab-r7-panel, .uph) .cp-stp button {
   height: 100%;
   padding: 0;
   border: 0;
@@ -90,10 +90,10 @@
   line-height: 1;
   text-align: center;
 }
-.cab-r7-panel .cp-stp button:hover:not(:disabled) {
+:is(.cab-r7-panel, .uph) .cp-stp button:hover:not(:disabled) {
   background: var(--btn-hover);
 }
-.cab-r7-panel .cp-stp button:disabled {
+:is(.cab-r7-panel, .uph) .cp-stp button:disabled {
   color: var(--line-strong);
 }
 .cp-stp output {

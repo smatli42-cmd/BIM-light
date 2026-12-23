@@ -5,6 +5,7 @@ import type { IconGroup } from './catalog.ts';
 export const TEMPLATE_ICONS = {
   tpl: ['M4 9h16v3H4z', 'M6 12v8', 'M18 12v8', 'M8 16h8'],
   'part-rounded': ['r:5,6,14,12,3', 'M5 12h14'],
+  'part-cushion': ['M5 6q7 2 14 0q-2 6 0 12q-7-2-14 0q2-6 0-12z', 'M8 9l8 6', 'M16 9l-8 6'],
   'part-cylinder': [
     'M5 6.5C5 4.6 8 3.5 12 3.5s7 1.1 7 3-3 3-7 3-7-1.1-7-3z',
     'M5 6.5v11c0 1.9 3 3 7 3s7-1.1 7-3v-11',
@@ -49,6 +50,7 @@ export const TEMPLATE_ICONS = {
 export const TEMPLATE_ICON_CATALOG: Record<keyof typeof TEMPLATE_ICONS, readonly [IconGroup, string]> = {
   tpl: ['panely', 'Editor šablony – záložka okna, záhlaví panelu (PS6)'],
   'part-rounded': ['prvky', 'Editor šablony – Zaoblený kvádr'],
+  'part-cushion': ['prvky', 'Editor šablony – Měkký povrch (čalounění)'],
   'part-cylinder': ['prvky', 'Editor šablony – Válec'],
   'part-extrusion': ['prvky', 'Editor šablony – Vytažený obrys'],
   'part-path': ['prvky', 'Editor šablony – Profil po dráze'],

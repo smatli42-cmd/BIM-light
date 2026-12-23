@@ -5,8 +5,9 @@ import type { StageBounds, StageMap } from './stage-place.ts';
 
 const f = (v: number) => Math.round(v * 100) / 100;
 
-const ringPath = (m: StageMap, ring: readonly Vec2[]) =>
-  `M${ring.map((p) => `${f(m.x(p.x))} ${f(m.y(p.y))}`).join('L')}Z`;
+const linePath = (m: StageMap, line: readonly Vec2[]) =>
+  `M${line.map((p) => `${f(m.x(p.x))} ${f(m.y(p.y))}`).join('L')}`;
+const ringPath = (m: StageMap, ring: readonly Vec2[]) => `${linePath(m, ring)}Z`;
 
 const pathOf = (m: StageMap, ps: readonly PlanePolygon[]) =>
   ps.flatMap((p) => [p.outer, ...p.holes].map((r) => ringPath(m, r))).join('');
@@ -22,13 +23,10 @@ export function StageShapes(p: {
   return (
     <>
       {p.shapes.map((x) => (
-        <path
-          key={x.solid}
-          class={cls(x)}
-          data-part={x.part}
-          fill-rule="evenodd"
-          d={pathOf(p.map, x.polygons)}
-        />
+        <g key={x.solid}>
+          <path class={cls(x)} data-part={x.part} fill-rule="evenodd" d={pathOf(p.map, x.polygons)} />
+          {x.lines && <path class="tpl-seam" d={x.lines.map((l) => linePath(p.map, l)).join('')} />}
+        </g>
       ))}
     </>
   );

@@ -23,7 +23,7 @@ const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
 export function itemSolids3d(model: Model, it: Item): Solid[] {
   const groups = new Map<string, ItemSolid[]>();
-  for (const x of itemSolids(model, it)) {
+  for (const x of itemSolids(model, it).filter((k) => !k.inside)) {
     const key = x.materialId ?? `role:${x.role}`;
     groups.set(key, [...(groups.get(key) ?? []), x]);
   }

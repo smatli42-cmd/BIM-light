@@ -11,6 +11,15 @@ const FIELD: Readonly<Record<string, string>> = {
   dz: 'výšky',
   when: 'podmínky',
   'shape.r': 'zaoblení',
+  'shape.radius': 'zaoblení',
+  'shape.depth': 'hloubky prošití',
+  'shape.pitch': 'rozteče',
+  'shape.pitch[0]': 'rozteče',
+  'shape.pitch[1]': 'rozteče',
+  'shape.base.t': 'podkladu',
+  'shape.cover.t': 'potahu',
+  'shape.buttons.d': 'knoflíků',
+  'shape.piping.d': 'lemu',
 };
 
 /** Díl s rozepsaným chybným vzorcem; null = chyba je jinde nebo žádná. */

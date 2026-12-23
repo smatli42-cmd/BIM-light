@@ -1,5 +1,5 @@
 // Kování na dílci v editoru skříně (E4b): seznam kování vybraného dílce (počet, rozteč,
-// poloha, délka), nabídka Přidat na levý klik (konzole, trny, háčky, lišta, zrcadlo, polička, úchyty) a
+// poloha, délka), nabídka Přidat na levý klik (konzole, trny, háčky, lišta, zrcadlo, polička, úchyty, čalounění) a
 // hláška průhybu police. Vše příkazy cabinet.addFitting / updateFitting / removeFitting / addBoard.
 import {
   boardBox,
@@ -13,10 +13,12 @@ import {
   type LocalBox,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import '../../styles/cabinet-e4.css';
 import type { Session } from '../../session/session.ts';
 import { BracketTiles } from '../cabinet-panel/part-tiles.tsx';
 import { OptNum } from '../stair/StairFields.tsx';
+import { UpholsteryFields } from './UpholsteryFields.tsx';
 
 /** Hlášky průhybu všech polic skříně (nahoře v panelu). */
 export function SpanWarnings({ s, c }: { s: Session; c: Cabinet }) {
@@ -35,6 +37,7 @@ type Field = readonly [key: 'count' | 'spacing' | 'length' | 'x' | 'z', label: s
 
 /** Číselná pole podle druhu kování (prázdné = výchozí hodnota). */
 function fieldsOf(f: CabinetFitting): Field[] {
+  if (f.kind === 'upholstery') return [];
   const support = f.kind === 'bracket' || f.kind === 'pin';
   const count: Field = ['count', 'Počet', support ? 'podle rozpětí' : f.kind === 'hook' ? '1' : '4'];
   const where: Field[] = [
@@ -56,7 +59,7 @@ export function FittingFields({ s, c, f }: { s: Session; c: Cabinet; f: CabinetF
         <button
           type="button"
           class="link"
-          title="Odebrat kování"
+          title={f.kind === 'upholstery' ? 'Odebrat čalounění' : 'Odebrat kování'}
           data-testid={`${tid}-remove`}
           onClick={() => s.run('cabinet.removeFitting', { cabinetId: c.id, fittingIds: [f.id] })}
         >
@@ -64,6 +67,7 @@ export function FittingFields({ s, c, f }: { s: Session; c: Cabinet; f: CabinetF
         </button>
       </legend>
       {f.kind === 'bracket' && <BracketTiles s={s} c={c} f={f} />}
+      {f.kind === 'upholstery' && <UpholsteryFields s={s} c={c} f={f} />}
       {fieldsOf(f).map(([k, label, placeholder]) => (
         <OptNum
           key={k}
@@ -86,14 +90,12 @@ function additions(s: Session, c: Cabinet, b: Board): Add[] {
     (kind: string, more: Record<string, unknown> = {}) =>
     () =>
       s.run('cabinet.addFitting', { cabinetId: c.id, kind, host: b.id, ...more });
-  if (b.orientation === 'flat')
-    return [
-      ['bracket', 'Konzole', fit('bracket')],
-      ['pin', 'Skryté kování (trny)', fit('pin')],
-    ];
   if (b.role === 'mirror') return [['mirrorClip', 'Úchyty zrcadla', fit('mirrorClip', { count: 4 })]];
-  if (b.orientation !== 'front') return [];
-  return panelAdditions(s, c, b, fit);
+  const soft: Add[] =
+    flag('calouneni') && b.role !== 'glass' ? [['upholstery', 'Čalounění', fit('upholstery')]] : [];
+  if (b.orientation === 'flat')
+    return [['bracket', 'Konzole', fit('bracket')], ['pin', 'Skryté kování (trny)', fit('pin')], ...soft];
+  return b.orientation === 'front' ? [...panelAdditions(s, c, b, fit), ...soft] : soft;
 }
 
 /** Na obkladovou desku: háčky, lišta, zrcadlo s úchyty, polička s konzolemi (dvojice = jeden krok Zpět). */
@@ -189,9 +191,13 @@ export function FittingProps({ s, c, id }: { s: Session; c: Cabinet; id: string 
   if (!f) return null;
   return (
     <div data-testid="fitting-props">
-      <h3>Kování: {FITTING_NAMES[f.kind]}</h3>
+      <h3>{f.kind === 'upholstery' ? 'Čalounění dílce' : `Kování: ${FITTING_NAMES[f.kind]}`}</h3>
       <FittingFields s={s} c={c} f={f} />
-      <p class="hint">Háčky a lištu jde táhnout v pohledu (Alt = bez přichycení). Delete kování odebere.</p>
+      <p class="hint">
+        {f.kind === 'upholstery'
+          ? 'Čalounění se přizpůsobí desce. Delete ho odebere.'
+          : 'Háčky a lištu jde táhnout v pohledu (Alt = bez přichycení). Delete kování odebere.'}
+      </p>
     </div>
   );
 }
