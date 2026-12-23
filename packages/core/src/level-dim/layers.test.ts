@@ -3,6 +3,7 @@ import { sequentialIds } from '../ids/index.ts';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { roofCross } from '../composition-tag/roof.ts';
+import { checkIntegrity } from '../integrity/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { levelTargetPick, levelTargets } from './targets.ts';
 import { levelZ } from './value.ts';
@@ -56,5 +57,21 @@ describe('vzor uživatele 2026-11-30: výšková kóta na hranici vrstev skladby
     const d = list.find((x) => r.ok && x.id === r.created[0]);
     expect(d?.marker).toBe('arrow');
     expect(d?.text).toMatch(/^\+\d+,\d{3}$/);
+  });
+
+  it('revize 2026-12-24 RD-51: se střechou zanikne i kóta na hranici vrstev, Zpět vrátí obojí', () => {
+    const { editor, s, id, t0 } = scene();
+    const before = editor.model;
+    const at = t0.u0 + 1500;
+    const made = editor.execute('levelDim.create', { sectionId: s.id, ref: t0.ref, at });
+    const dim = made.ok ? (made.created[0] ?? '') : '';
+    expect(editor.model.levelDims[dim]).toBeDefined();
+    expect(editor.execute('selection.delete', { roofIds: [id] }).ok).toBe(true);
+    expect(editor.model.levelDims[dim]).toBeUndefined();
+    expect(checkIntegrity(editor.model)).toEqual([]);
+    editor.undo();
+    expect(editor.model.levelDims[dim]).toBeDefined();
+    editor.undo();
+    expect(editor.model).toBe(before);
   });
 });

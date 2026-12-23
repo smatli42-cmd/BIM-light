@@ -18,6 +18,7 @@ import { unjoinFromRoofs } from './roof-links.ts';
 import { allConnections } from '../wall/queries.ts';
 import { detachWallsFrom } from '../wall-height/attach.ts';
 import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
+import type { LevelRef } from '../level-dim/types.ts';
 
 /** Délkové kóty v řezu, jejichž některý cíl `hit` označí, zaniknou. */
 function withoutSectionDims(m: Model, hit: (r: SectionDimRef) => boolean): Model {
@@ -65,14 +66,13 @@ function unhostSlabOpenings(model: Model, gone: ReadonlySet<Id>): Model {
 function withoutAnnotationsOf(input: Model, gone: ReadonlySet<Id>): Model {
   const keep = <T>(rec: Readonly<Record<Id, T>> | undefined, ok: (x: T) => boolean) =>
     Object.fromEntries(Object.entries(rec ?? {}).filter(([, x]) => ok(x)));
-  const model = withoutSectionDims(
-    input,
-    (r) => (r.kind === 'edge' || r.kind === 'side') && gone.has(r.elementId),
-  );
+  // Hrana prvku i hranice vrstev jeho skladby (RD-51).
+  const onGone = (r: LevelRef) => (r.kind === 'edge' || r.kind === 'layer') && gone.has(r.elementId);
+  const model = withoutSectionDims(input, (r) => (r.kind === 'side' ? gone.has(r.elementId) : onGone(r)));
   return {
     ...model,
-    levelDims: keep(input.levelDims, (d) => d.ref.kind !== 'edge' || !gone.has(d.ref.elementId)),
-    planLevelDims: keep(input.planLevelDims, (d) => d.ref.kind !== 'edge' || !gone.has(d.ref.elementId)),
+    levelDims: keep(input.levelDims, (d) => !onGone(d.ref)),
+    planLevelDims: keep(input.planLevelDims, (d) => !onGone(d.ref)),
     compositionTags: keep(input.compositionTags, (t) => !gone.has(t.elementId)),
   };
 }
