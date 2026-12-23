@@ -35,6 +35,7 @@ import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
 import { SelectedWallsInfo } from './WallInfo.tsx';
 import { BrokenWalls } from './BrokenWalls.tsx';
 import { SelectedElectroInfo } from '../electro/ElectroInfo.tsx';
+import { SelectedFootingsInfo } from '../footing/FootingInfo.tsx';
 import { SelectedDrainsInfo } from './DrainInfo.tsx';
 
 type Panel = (p: { s: Session }) => JSX.Element | null;
@@ -103,6 +104,12 @@ function WorktopsPanel({ s }: { s: Session }) {
   const worktops = s.selection.of('worktopIds').flatMap((id) => s.model.worktops[id] ?? []);
   if (!worktops.length) return null;
   return <SelectedWorktopsInfo key={worktops.map((x) => x.id).join()} s={s} worktops={worktops} />;
+}
+
+function FootingsPanel({ s }: { s: Session }) {
+  const footings = s.selection.of('footingIds').flatMap((id) => s.model.footings[id] ?? []);
+  if (!footings.length) return null;
+  return <SelectedFootingsInfo key={footings.map((x) => x.id).join()} s={s} footings={footings} />;
 }
 
 function RailingsPanel({ s }: { s: Session }) {
@@ -194,6 +201,11 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   worktopIds: { Panel: WorktopsPanel, title: ['Pracovní deska', 'Pracovní desky'] },
   draftIds: { Panel: DraftSelection, title: ['2D kresba', '2D kresba'] },
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
+  footingIds: {
+    Panel: FootingsPanel,
+    title: ['Základový pas', 'Základové pasy'],
+    sub: (n) => `Označené: ${n}`,
+  },
   dimensionIds: { Panel: DimsPanel, title: ['Kóta', 'Kóty'] },
   electroIds: { Panel: ElectroPanel, title: ['Elektro prvek', 'Elektro prvky'] },
   drainIds: { Panel: SelectedDrainsInfo, title: ['Vpusť', 'Vpusti'] },

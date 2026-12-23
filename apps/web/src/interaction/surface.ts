@@ -38,15 +38,16 @@ export interface Surface {
   nudge(v: Vec2): { x: number; y: number; z?: number } | null;
 }
 
-/** Přiblíží půdorys na všechny stěny (Home) nebo na vybrané (Z). */
-export function zoomPlan(s: Session, onlySelection: boolean) {
+/** Přiblíží půdorys na všechny stěny (Home) nebo na vybrané (Z); `covered` = pás px vpravo, který zakrývá okno. */
+export function zoomPlan(s: Session, onlySelection: boolean, covered = 0) {
   const geoms = [...allWallGeometry(s.model, s.storeyId).values()].filter(
     (g) => !onlySelection || s.selection.walls.includes(g.wallId),
   );
   const pts: Vec2[] = geoms.flatMap((g) => g.outlines.flat());
   if (!pts.length) return;
   const b = boundsOf(pts);
-  s.viewport.zoomToBox(b.x0, b.y0, b.x1, b.y1);
+  const free = Math.max(0.3, 1 - covered / s.viewport.width);
+  s.viewport.zoomToBox(b.x0, b.y0, b.x0 + (b.x1 - b.x0) / free, b.y1);
 }
 
 /** Půdorys aktivního okna: výřez, kurzor i nástroj drží přímo sezení. */

@@ -3,7 +3,7 @@
 // i Undo). Volba obrazovky (jako rozvržení oken) je jen: otevřené / zavřené a který 3D pohled. „Jen výběr“
 // (F4) je dočasná izolace 3D pohledu (view.isolateTemporary, jako Revit HI). Drží se vedle Session.
 import { isStoredSafeMode } from '../platform/stored.ts';
-import type { Camera3d, Id, Projection3d, View3d } from '@bim-light/core';
+import { foundationSummary, type Camera3d, type Id, type Projection3d, type View3d } from '@bim-light/core';
 import type { Box3D } from '@bim-light/core/solids-3d';
 import type { Session } from '../session/session.ts';
 import { tabExists, windowTabs, withTab, type ViewTab } from '../session/tabs.ts';
@@ -139,6 +139,23 @@ export function open3DView(s: Session, viewId: Id) {
   if (!st.focused) enterTool3D(s);
   st.focused = true;
   open3D(s);
+}
+
+/** Ukazuje 3D pohled jen základy (dočasná izolace přesně na pasy a desku nad nimi)? */
+export function isFoundationOnly(s: Session): boolean {
+  const t = active3d(s).temporary;
+  if (t?.mode !== 'isolate' || !Object.keys(s.model.footings).length) return false;
+  const own = new Set(foundationSummary(s.model).elementIds);
+  return t.elementIds.length === own.size && t.elementIds.every((id) => own.has(id));
+}
+
+/** Jen základy (maketa T1): schová zbytek domu dočasnou izolací, vypnutí vrátí celý model. */
+export function setFoundationOnly(s: Session, on: boolean) {
+  const viewId = active3d(s).id;
+  const { elementIds } = foundationSummary(s.model);
+  if (on) s.run('view.isolateTemporary', { viewId, elementIds });
+  else s.run('view.resetTemporary', { viewId });
+  open3D(s, true);
 }
 
 /** 3D pohled, který okno ukazuje (vybraný, jinak první v projektu – projekt má vždy aspoň jeden). */

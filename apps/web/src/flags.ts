@@ -36,6 +36,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'zaklady',
+    description:
+      'základy (Z1): nástroj Pas a okno Založit pod stěnami, info box pasu, půdorys základů a 3D Jen základy',
+    owner: 'zaklady',
+    until: '2027-01-13',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

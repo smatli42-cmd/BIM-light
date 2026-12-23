@@ -5,6 +5,7 @@ import {
   allWallGeometry,
   edgePath,
   facePathOrNull,
+  solvedFooting,
   tessellate,
   type Id,
   type Vec2,
@@ -85,6 +86,20 @@ export function drawGuideLines(
 /** Šedá rozpracovaného zbytku (barva rozhraní, ne kresby modelu). */
 const PENDING = '#9a9a9a';
 
+function fillAll(ctx: Ctx, v: Viewport, rings: readonly (readonly Vec2[])[], alpha = 0.13) {
+  ctx.beginPath();
+  for (const ring of rings) {
+    ring.forEach((p, i) => {
+      const q = v.toScreen(p);
+      if (i) ctx.lineTo(q.x, q.y);
+      else ctx.moveTo(q.x, q.y);
+    });
+    ctx.closePath();
+  }
+  ctx.fillStyle = `rgba(43,140,255,${alpha})`;
+  ctx.fill('evenodd');
+}
+
 /** Náhled, pomocné čáry a zadané body – půdorys i okno řezu. */
 export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   ctx.strokeStyle = AUX;
@@ -95,6 +110,14 @@ export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
     ctx.fill();
     ctx.stroke();
   }
+  ctx.setLineDash([6, 4]);
+  for (const g of o.dashed ?? []) {
+    poly(ctx, v, g);
+    ctx.stroke();
+  }
+  // Výplň najednou (evenodd), ať uvnitř mezikruží pasů zůstane kresba čistá.
+  ctx.setLineDash([]);
+  if (o.dashed?.length) fillAll(ctx, v, o.dashed);
   ctx.strokeStyle = PENDING;
   for (const g of o.pending ?? []) {
     poly(ctx, v, g);
@@ -116,6 +139,20 @@ export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
 export function drawPointerMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   if (o.snap) drawSnapMarker(ctx, v.toScreen(o.snap.point), o.snap.label);
   if (o.box) drawSelectBox(ctx, o.box);
+}
+
+/** Vybraný pas (maketa N3): výplň obrysu dna a čerchovaná osa. */
+export function drawFootingSelection(ctx: Ctx, s: Session, ids: readonly Id[], model: Model) {
+  if (s.view.kind !== 'foundation') return;
+  for (const f of ids.flatMap((id) => solvedFooting(model, id) ?? [])) {
+    fillAll(ctx, s.viewport, f.bodies.at(-1)?.shape.map((p) => p.outer) ?? [], 0.2);
+    ctx.setLineDash([9, 3, 2, 3]);
+    ctx.strokeStyle = SELECT;
+    ctx.lineWidth = 1.3;
+    poly(ctx, s.viewport, tessellate(f.axis), false);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 }
 
 export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {

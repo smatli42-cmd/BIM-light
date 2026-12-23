@@ -76,8 +76,9 @@ test.describe('katalog-kresleni / část 5 a základ 25: uzel a hrana', () => {
     await clickAt(page, -150, 1500);
     const g = (await page.evaluate(() => window.__bim!.grips())).find((x) => x.end === 'end')!;
     const noJoin = async () =>
-      Object.values((await page.evaluate(() => window.__bim!.model())).relations).filter((r) => r.noJoin)
-        .length;
+      Object.values((await page.evaluate(() => window.__bim!.model())).relations).filter(
+        (r) => r.kind === 'wall-connection' && r.noJoin,
+      ).length;
     await page.mouse.click(g.at.x, g.at.y, { button: 'right' });
     await page.getByRole('button', { name: 'Nespojovat' }).click();
     expect(await noJoin()).toBe(1);

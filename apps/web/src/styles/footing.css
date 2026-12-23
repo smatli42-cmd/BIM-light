@@ -1,0 +1,75 @@
+/* Základy (Z1, maketa N1–N3): dvojice polí vedle sebe, bublina nástroje a okno Založit pod stěnami. */
+.ft-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem 1.4rem;
+}
+.ft-two label {
+  min-width: 0;
+}
+.ft-two :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.tracker.tool-bubble {
+  min-width: 0;
+  gap: 0.2rem;
+  color: var(--ink);
+}
+
+/* Tlačítko Založit pod stěnami… přes celou šířku info boxu s mezerou nad první sekcí. */
+[data-testid='footing-new'] > .btn {
+  justify-content: center;
+  width: 100%;
+  margin: 0.4rem 0 1rem;
+}
+
+/* Popisek základové spáry se vejde na řádek. */
+.under-walls .ft-two {
+  grid-template-columns: 1fr 1.06fr;
+  gap: 0.8rem;
+  align-items: end;
+}
+
+/* Okno stojí vpravo, ať je půdorys s náhledem pasů vidět; při výběru stěn jde klikat za něj. */
+.dialog-back:has(.under-walls) {
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+.dialog-back:has(.under-walls.picking) {
+  background: transparent;
+  pointer-events: none;
+}
+.dialog.dlg.under-walls {
+  width: min(41.7rem, 94vw);
+  max-height: calc(100vh - 8.6rem);
+  margin: 7.4rem 0.7rem 0 0;
+  pointer-events: auto;
+}
+.ft-walls {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ft-walls th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.ft-walls :is(th, td) {
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.ft-walls .r {
+  text-align: right;
+  white-space: nowrap;
+}
+.ft-walls select {
+  width: 6rem;
+}
+.ft-walls tr.off {
+  color: var(--muted);
+}
+.ft-walls tbody tr.lit {
+  background: var(--accent-soft);
+}

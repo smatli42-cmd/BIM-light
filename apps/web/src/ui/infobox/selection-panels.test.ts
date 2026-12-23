@@ -40,6 +40,7 @@ describe('revize 59-3: rozcestník info boxu podle klíčů výběru', () => {
       'WorktopsPanel',
       'DraftSelection',
       'SlabsPanel',
+      'FootingsPanel',
       'DimsPanel',
       'ElectroPanel',
       'SelectedDrainsInfo',

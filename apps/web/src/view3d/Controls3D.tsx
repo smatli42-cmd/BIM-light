@@ -5,7 +5,8 @@ import { storeysOf, type Id } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { MenuItem, MenuSection } from '../ui/bottom/BarMenu.tsx';
 import { type Box3D, type Solid, solidsBounds } from '@bim-light/core/solids-3d';
-import { active3d, setBox3D, setStoreys3D } from './state.ts';
+import { flag } from '../flags.ts';
+import { active3d, isFoundationOnly, setBox3D, setFoundationOnly, setStoreys3D } from './state.ts';
 
 /** Okraj kvádru kolem obsahu při zapnutí (mm), aby řez nebyl hned v líci. */
 const MARGIN = 300;
@@ -22,6 +23,7 @@ function storeyList(s: Session) {
 }
 
 export function storeysLabel(s: Session): string {
+  if (isFoundationOnly(s)) return 'Základy';
   const cur = active3d(s).storeyIds;
   if (!cur) return 'Všechna podlaží';
   if (cur.length === 1) return s.model.storeys[cur[0] as Id]?.name ?? '1 podlaží';
@@ -42,7 +44,7 @@ export function storeySections(s: Session): MenuSection[] {
   const quick: MenuItem[] = [
     {
       label: 'Všechna podlaží',
-      checked: !cur,
+      checked: !cur && !isFoundationOnly(s),
       testid: 'view3d-storeys-all',
       onPick: () => setStoreys3D(s, null),
     },
@@ -56,7 +58,15 @@ export function storeySections(s: Session): MenuSection[] {
     testid: `view3d-storey-${x.name}`,
     onPick: () => toggle(x.id),
   }));
-  return [{ title: 'Podlaží ve 3D', items: quick }, { items }];
+  const has = flag('zaklady') && Object.keys(s.model.footings).length > 0;
+  const only = isFoundationOnly(s);
+  const foundation: MenuItem = {
+    label: 'Jen základy',
+    checked: only,
+    testid: 'view3d-foundation',
+    onPick: () => setFoundationOnly(s, !only),
+  };
+  return [{ title: 'Podlaží ve 3D', items: has ? [...quick, foundation] : quick }, { items }];
 }
 
 /** Zapne / vypne ořezový kvádr: kolem výběru (jako BX v Revitu), bez výběru kolem celého obsahu. */

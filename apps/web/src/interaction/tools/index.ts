@@ -38,6 +38,7 @@ import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { SectionTool } from './section-tool.ts';
 import { LevelDimTool } from './level-dim-tool.ts';
 import { CompositionTagTool } from './composition-tag-tool.ts';
+import { FootingTool } from './footing-tool.ts';
 import { SlabTool } from './slab-tool.ts';
 import { RoofBuildingTool } from './roof-building-tool.ts';
 import { roofDefaults } from '../../session/roof-defaults.ts';
@@ -92,6 +93,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
       : s.slab.method === 'room'
         ? new SlabRoomTool(s)
         : new SlabTool(s),
+  footing: (s) => new FootingTool(s),
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
   dormer: (s) => new DormerTool(s),
   roofWindow: (s) => new RoofWindowTool(s),

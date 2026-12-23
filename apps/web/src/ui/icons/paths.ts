@@ -25,6 +25,12 @@ const OWN_ICONS = {
   rect: ['M4 5h16v14H4z', 'M7 8h10v8H7z'],
   // Deska: šikmo viděná deska (tloušťka) a metody (mnohoúhelník, obdélník, natočený, podle stěn)
   slab: ['M3 10l7-4h11l-7 4z', 'M3 10v4h11l7-4v-4', 'M14 10v4'],
+  // Základy (schválená maketa základů, N1): pas s nadezdívkou, víc stěn najednou, poloha osy pasu.
+  footing: ['M9 3v9H4v7h16v-7h-5V3', 'M9 12h6'],
+  'footing-walls': ['M3 5h18', 'M6 5v7H3.5v5h7v-5H8V5', 'M16 5v7h-2.5v5h7v-5H18V5'],
+  'footing-axis-out': ['M6 4v16', 'M18 4v16', 'M9 3v3', 'M9 8v3', 'M9 13v3', 'M9 18v3'],
+  'footing-axis-mid': ['M8 4v16', 'M16 4v16', 'M12 3v3', 'M12 8v3', 'M12 13v3', 'M12 18v3'],
+  'footing-axis-in': ['M6 4v16', 'M18 4v16', 'M15 3v3', 'M15 8v3', 'M15 13v3', 'M15 18v3'],
   // Místnost: obrys tvaru L s popisem (číslo, plocha).
   room: ['M3 3h11v7h7v11H3z', 'M6 13h8', 'M6 16.5h5'],
   // Střecha: dům se zvýrazněnou (dvojitou) čarou střechy; tvary (valbová, sedlová, pultová) v půdorysu

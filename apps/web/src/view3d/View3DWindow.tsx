@@ -19,7 +19,16 @@ import { Scope3DMenu } from './Scope3D.tsx';
 import { SceneCache, type SceneContent } from './scene-cache.ts';
 import type { Solid } from '@bim-light/core/solids-3d';
 import { cursor3D } from './tool-3d.ts';
-import { active3d, close3D, focus3D, is3DFocused, show3D, shownProjection, view3d } from './state.ts';
+import {
+  active3d,
+  isFoundationOnly,
+  close3D,
+  focus3D,
+  is3DFocused,
+  show3D,
+  shownProjection,
+  view3d,
+} from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHover3D } from './use-hover-3d.ts';
 import { AppearanceDrop } from './use-appearance-drop.tsx';
@@ -209,8 +218,11 @@ export function View3DWindow({ s }: { s: Session }) {
   useSelected(s, viewer, solids);
   const cam = useCameraUi(s, viewer);
   const hover = useHover3D(s, viewer);
-  const title =
-    v.temporary?.mode === 'isolate' ? `3D · Výběr (${v.temporary.elementIds.length})` : '3D · Celý model';
+  const title = isFoundationOnly(s)
+    ? '3D · Základy a deska'
+    : v.temporary?.mode === 'isolate'
+      ? `3D · Výběr (${v.temporary.elementIds.length})`
+      : '3D · Celý model';
   return (
     <section
       class={st.focused ? 'window window-3d active' : 'window window-3d'}

@@ -1,6 +1,7 @@
 // E – okno pohledu (koncepce rozhraní, část 2): výkres bez záhlaví (záložky, sada a měřítko jsou v liště
 // přes celé okno, revize rozhraní R2); nebo řez / pohled (fasáda) otevřený do okna (section-windows.ts). Oken může být víc vedle sebe; aktivní má modrý rámeček (UI4).
 import { DrawingCanvas } from '../../canvas/DrawingCanvas.tsx';
+import type { View } from '@bim-light/core';
 import type { Controller } from '../../interaction/controller.ts';
 import { groupName } from '../../session/group-inner.ts';
 import { groupUi } from '../../session/groups.ts';
@@ -27,9 +28,10 @@ import { SectionWindowView } from '../section/SectionWindowView.tsx';
 import { TempFrame } from '../TempFrame.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
 
-function storeyLabel(s: Session, storeyId: string): string {
-  const st = s.model.storeys[storeyId];
+function viewLabel(s: Session, v: View): string {
+  const st = s.model.storeys[v.storeyId];
   if (!st) return '';
+  if (v.kind === 'foundation') return `Půdorys základů · pod ${st.name}`;
   const e = st.elevation;
   return `Půdorys · ${st.name} (${e > 0 ? '+' : e < 0 ? '−' : '±'}${Math.abs(e)})`;
 }
@@ -65,7 +67,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
       <main class={editing ? 'workspace group-editing' : 'workspace'}>
         <span class="view-label">
-          {storeyLabel(s, v.storeyId)}
+          {viewLabel(s, v)}
           {editing && (
             <span class="vlm" data-testid="group-edit-label">
               Úprava skupiny: {groupName(s, editing)}

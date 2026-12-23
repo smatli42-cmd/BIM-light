@@ -12,6 +12,7 @@ import { ITEM_OPS } from './item-ops.ts';
 import { SYMBOL_OPS } from './symbol-ops.ts';
 import { DRAIN_OPS } from './drain-ops.ts';
 import { ELECTRO_OPS } from './electro-ops.ts';
+import { FOOTING_OPS } from './footing-ops.ts';
 import { WORKTOP_OPS } from './worktop-ops.ts';
 import { RAILING_OPS } from './railing-ops.ts';
 import { stairGripCommand, stairGripFrom, stairGripPoints } from './stair-grips.ts';
@@ -28,7 +29,8 @@ export type OutlineKind =
   | 'worktop'
   | 'electro'
   | 'drain'
-  | 'symbol';
+  | 'symbol'
+  | 'footing';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
 const OPS = {
@@ -99,6 +101,7 @@ const OPS = {
   worktop: WORKTOP_OPS,
   electro: ELECTRO_OPS,
   drain: DRAIN_OPS,
+  footing: FOOTING_OPS,
 } as const;
 
 import { roofUnder } from './outline-under.ts';

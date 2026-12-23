@@ -78,11 +78,24 @@ function Menu({ s, surface }: { s: Session; surface?: string | undefined }) {
 function Tracker({ s }: { s: Session }) {
   const fields = s.tool.tracker();
   const ref = useKeepInside<HTMLDivElement>(s.cursor.screen, { x: 28, y: 24 });
-  if (!fields || !s.cursor.inside) return null;
+  const bubble = s.tool.bubble?.();
+  if (!(fields || bubble) || !s.cursor.inside) return null;
   const { x, y } = s.cursor.screen;
+  if (bubble)
+    return (
+      <div
+        ref={ref}
+        class="tracker tool-bubble"
+        data-testid="tool-bubble"
+        style={{ left: `${x + 24}px`, top: `${y + 24}px` }}
+      >
+        <strong>{bubble.title}</strong>
+        <span>{bubble.text}</span>
+      </div>
+    );
   return (
     <div ref={ref} class="tracker" data-testid="tracker" style={{ left: `${x + 28}px`, top: `${y + 24}px` }}>
-      {fields.map((f) => (
+      {fields?.map((f) => (
         <div key={f.label} class={f.active ? 'field on' : 'field'} data-testid={`tracker-${f.label}`}>
           <span>{f.label}</span> <b>{f.value}</b>
         </div>
