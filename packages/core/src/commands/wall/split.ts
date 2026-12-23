@@ -4,6 +4,7 @@
 // Co na stěně viselo (skupina, kóty, značky, deska, trám, schodiště), řeší wall/split-refs.ts.
 import {
   endPoint,
+  pathIntersections,
   pathLength,
   pointAt,
   projectOnCarrier,
@@ -25,7 +26,7 @@ import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
-/** Přepojí vztahy původní stěny: konec → druhá část, T po délce → část, na které stěna leží. */
+/** Přepojí vztahy původní stěny: konec → druhá část, T i kříž po délce → část, na které leží. */
 function reassign(model: Model, a: Wall, b: Wall, tSplit: number): WallConnection[] {
   const moveSide = (c: WallConnection, which: 'relating' | 'related'): WallConnection => ({
     ...c,
@@ -40,9 +41,10 @@ function reassign(model: Model, a: Wall, b: Wall, tSplit: number): WallConnectio
     if (own.at === 'ATEND') out.push(moveSide(c, which));
     if (own.at !== 'ATPATH') continue;
     const otherEnd = typeToEnd(other.at);
-    if (!otherEnd) continue;
-    const p = endPoint(wallOf(model, other.wallId).path, otherEnd);
-    if (paramOf(a.path, p) > tSplit) out.push(moveSide(c, which));
+    const path = wallOf(model, other.wallId).path;
+    // T: konec druhé stěny; kříž X: průsečík obou drah.
+    const p = otherEnd ? endPoint(path, otherEnd) : pathIntersections(a.path, path, 1)[0];
+    if (p && paramOf(a.path, p) > tSplit) out.push(moveSide(c, which));
   }
   return out;
 }

@@ -1,14 +1,7 @@
 // Prodloužit / Oříznout stěnu k hranici (pravidla-interakce: Prodloužit a oříznout). Konec stěny se posune
 // po nosné čáře (u oblouku po kružnici) na líc hranice a uloží se napojení T (základ 24: konec ATSTART /
 // ATEND na ATPATH hranice), ne jen shoda souřadnic. Střední část se vyřízne rozdělením stěny.
-import {
-  endPoint,
-  paramOf,
-  pathIntersections,
-  withEnd,
-  type PathEnd,
-  type Vec2,
-} from '../../geometry/index.ts';
+import { withEnd, type PathEnd, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements, putRelations, removeRelations } from '../../model/update.ts';
@@ -23,7 +16,8 @@ import {
   type TrimResult,
 } from '../../trim/plan.ts';
 import { canJoinStatus } from '../../wall/auto-connect.ts';
-import { connectionsOf, endToType, findWall, sidesFor, typeToEnd } from '../../wall/queries.ts';
+import { connectionsOf, endToType, findWall, sidesFor } from '../../wall/queries.ts';
+import { withoutStale } from '../../wall/stale-relations.ts';
 import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import type { CommandContext, CommandResult } from '../types.ts';
@@ -32,23 +26,6 @@ import { withCrossings } from './create.ts';
 import { assertPath } from './shared.ts';
 import { wallSplit } from './split.ts';
 import { cornerCut, cornerTo } from './trim-corner.ts';
-
-/** Vztahy, které po změně dráhy už neplatí: konec cizí stěny mimo dráhu, kříž bez průsečíku. */
-function staleRelations(m: Model, w: Wall): Id[] {
-  const out: Id[] = [];
-  for (const c of connectionsOf(m, w.id)) {
-    const { own, other } = sidesFor(c, w.id);
-    if (own.at !== 'ATPATH') continue;
-    const o = findWall(m, other.wallId);
-    if (!o) continue;
-    const oe = typeToEnd(other.at);
-    if (oe) {
-      const t = paramOf(w.path, endPoint(o.path, oe));
-      if (t < -1e-3 || t > 1 + 1e-3) out.push(c.id);
-    } else if (!pathIntersections(w.path, o.path, 1).length) out.push(c.id);
-  }
-  return out;
-}
 
 /**
  * Posune konec stěny na bod hranice a napojí ho na ni v T. Dosavadní napojení toho konce a vztah
@@ -76,7 +53,7 @@ export function wallEndTo(
     ),
     [moved],
   );
-  m = removeRelations(m, staleRelations(m, moved));
+  m = withoutStale(m, moved.id);
   const target = findWall(m, targetId);
   if (!target || !canJoinStatus(target.status, w.status)) return { model: m };
   const rel: WallConnection = {
@@ -112,7 +89,7 @@ export function wallTrimPlan(model: Model, w: Wall, point: Vec2, only?: readonly
 function cutEnd(model: Model, wallId: Id, end: PathEnd, cut: TrimCut, ctx: CommandContext): CommandResult {
   if (!cut.corner) return wallEndTo(model, wallId, end, cut.point, cut.targetId, ctx);
   const r = cornerTo(model, wallId, end, { ...cut, corner: cut.corner }, ctx);
-  return { ...r, model: removeRelations(r.model, staleRelations(r.model, wallOf(r.model, wallId))) };
+  return { ...r, model: withoutStale(r.model, wallId) };
 }
 
 export function extendWall(
@@ -145,7 +122,7 @@ export function trimWall(
   const m0 = joinId ? removeRelations(split.model, [joinId]) : split.model;
   const a = cutEnd(m0, w.id, 'end', plan.before, ctx);
   const b = cutEnd(a.model, bId, 'start', plan.after, ctx);
-  // Kříže X za vyříznutým úsekem patří druhé části (rozdělení je nechalo první).
+  // Kříže X za vyříznutým úsekem, které vztah ještě nemají.
   const crossed = withCrossings(b.model, wallOf(b.model, bId), ctx.newId);
   return { model: crossed, created: [bId, ...(a.created ?? []), ...(b.created ?? [])] };
 }

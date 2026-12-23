@@ -1,14 +1,11 @@
 // Příkazy: napojit / odpojit stěny (základ 24) a smazat stěny (průřezová pravidla, základ 7).
-import { dist, endPoint, nearestOnPath, type PathEnd } from '../../geometry/index.ts';
+import type { PathEnd } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import type { Model } from '../../model/types.ts';
 import { putRelations, removeRelations } from '../../model/update.ts';
 import type { ConnectionType } from '../../relation/types.ts';
 import { deleteElements } from '../../rules/delete.ts';
-import { CONNECT_TOL } from '../../wall/auto-connect.ts';
-import { wallGeometry } from '../../wall/geometry.ts';
-import { connectionsOf, endToType, sidesFor, typeToEnd } from '../../wall/queries.ts';
-import type { Wall } from '../../wall/types.ts';
+import { connectionsOf, endToType, sidesFor } from '../../wall/queries.ts';
+import { touches } from '../../wall/touches.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -19,16 +16,6 @@ export interface ConnectParams {
   end: PathEnd;
   toWallId: Id;
   at: ConnectionType;
-}
-
-/** Leží konec stěny na zadaném místě druhé stěny (na jejím konci, nebo na líci či ose)? */
-function touches(model: Model, w: Wall, end: PathEnd, to: Wall, at: ConnectionType): boolean {
-  if (w.storeyId !== to.storeyId) return false;
-  const p = endPoint(w.path, end);
-  const toEnd = typeToEnd(at);
-  if (toEnd) return dist(p, endPoint(to.path, toEnd)) <= CONNECT_TOL;
-  const { faces } = wallGeometry(model, to);
-  return [faces.ref, faces.opp, faces.axis].some((f) => nearestOnPath(f, p).distance <= CONNECT_TOL);
 }
 
 export const wallConnect = defineCommand<ConnectParams>({

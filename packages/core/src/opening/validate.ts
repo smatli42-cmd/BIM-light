@@ -63,9 +63,16 @@ export interface OpeningViolation {
 export function openingViolations(before: Model, after: Model): OpeningViolation[] {
   const out: OpeningViolation[] = [];
   const same = before.storeys === after.storeys && before.wallTypes === after.wallTypes;
+  // Vršek stěny připojený k desce se mění i s ní (posun desky, jiná skladba jejího typu).
+  const sameTop = (id: Id): boolean => {
+    const [a, b] = [before.elements[id], after.elements[id]];
+    if (a?.category !== 'wall' || b?.category !== 'wall') return a === b;
+    if (a !== b) return false;
+    if (a.height.top.kind !== 'slab') return true;
+    return resolveHeight(before, a.height).top === resolveHeight(after, b.height).top;
+  };
   for (const o of Object.values(after.openings)) {
-    if (same && before.openings[o.id] === o && before.elements[o.hostId] === after.elements[o.hostId])
-      continue;
+    if (same && before.openings[o.id] === o && sameTop(o.hostId)) continue;
     const message = openingProblem(after, o);
     if (!message) continue;
     const old = before.openings[o.id];

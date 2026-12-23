@@ -10,7 +10,7 @@ import { dist, pathLength, pointAt, type Path } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { putOpenings } from '../model/update.ts';
 import { offsetOn } from './rehost.ts';
-import { lengthAt } from './along.ts';
+import { lengthAt, stationAt } from './along.ts';
 import type { Opening } from './types.ts';
 
 const TOL = 1e-6;
@@ -34,7 +34,14 @@ export function preFollowOffset(target: number, before: Path, after: Path): numb
   const la = pathLength(after);
   if (dist(before.start, after.start) < TOL || Math.abs(la - lb) < TOL) return target;
   if (dist(before.end, after.end) < TOL) return target - la + lb;
-  return lengthAt(before, pointAt(after, Math.min(1, Math.max(0, target / (la || 1)))));
+  let s = lengthAt(before, pointAt(after, Math.min(1, Math.max(0, target / (la || 1)))));
+  // Oblouky s různým středem: průmět tam a zpět nevyjde přesně, poloha se dotáhne.
+  for (let i = 0; i < 20; i++) {
+    const err = target - lengthAt(after, stationAt(before, s).point);
+    if (Math.abs(err) < 1e-6) break;
+    s += err * (lb / (la || 1));
+  }
+  return s;
 }
 
 /** Přepočítá polohu otvorů, jejichž hostitel změnil referenční čáru. */

@@ -20,6 +20,8 @@ import { putRelations } from '../../model/update.ts';
 import type { ConnectionType } from '../../relation/types.ts';
 import { wallGeometry } from '../../wall/geometry.ts';
 import { connectionsOf, sidesFor, endToType, typeToEnd } from '../../wall/queries.ts';
+import { withoutStale } from '../../wall/stale-relations.ts';
+import { touches } from '../../wall/touches.ts';
 import type { WallMotion } from '../../wall/propagate.ts';
 import type { Wall, WallFace } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
@@ -55,11 +57,16 @@ export const wallMoveEndpoint = defineCommand<MoveEndpointParams>({
   run(model, p, ctx) {
     const w = wallOf(model, p.wallId);
     const moved = { ...w, path: withEnd(w.path, p.end, p.point) };
-    const m = applyWallChanges(model, [moved], new Map([[w.id, oneEnd(p.end, 'pinned')]]));
+    const m = withoutStale(
+      applyWallChanges(model, [moved], new Map([[w.id, oneEnd(p.end, 'pinned')]])),
+      w.id,
+    );
     if (!p.connectTo || p.connectTo.wallId === w.id) return { model: m };
     if (connectionsOf(m, w.id).some((c) => sidesFor(c, w.id).own.at === endToType(p.end)))
       return { model: m };
-    wallOf(m, p.connectTo.wallId);
+    const target = wallOf(m, p.connectTo.wallId);
+    if (!touches(m, wallOf(m, w.id), p.end, target, p.connectTo.at))
+      fail('invalid', 'Stěny se v tomto místě nestýkají');
     const rel = {
       id: ctx.newId(),
       kind: 'wall-connection' as const,
@@ -115,7 +122,7 @@ export function setWallLength(model: Model, p: SetLengthParams): Model {
   const followers = cornerFollowers(model, w, p.end, v);
   const motion = new Map<Id, WallMotion>([[w.id, oneEnd(p.end, 'pinned')]]);
   for (const f of followers) motion.set(f.id, both('free'));
-  return applyWallChanges(model, [moved, ...followers], motion);
+  return withoutStale(applyWallChanges(model, [moved, ...followers], motion), w.id);
 }
 
 export const wallSetLength = defineCommand<SetLengthParams>({

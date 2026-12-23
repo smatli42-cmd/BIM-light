@@ -14,11 +14,16 @@ import type { Wall } from './types.ts';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-/** Líce těla vůči referenční čáře (od–do po normále); u stěny v opačném směru s obráceným znaménkem. */
-function body(model: Model, w: Wall, flip: boolean): [number, number] {
-  const f = wallSection(model, w).faces;
+/** Hranice vrstev vůči referenční čáře (po normále, seřazené); stěna v opačném směru s obráceným znaménkem. */
+function body(model: Model, w: Wall, flip: boolean) {
   const k = flip ? -1 : 1;
-  return [Math.min(k * f.ref, k * f.opp), Math.max(k * f.ref, k * f.opp)];
+  return wallSection(model, w)
+    .layers.map((l) => ({
+      from: Math.min(k * l.from, k * l.to),
+      to: Math.max(k * l.from, k * l.to),
+      material: l.layer.materialId,
+    }))
+    .sort((a, b) => a.from - b.from);
 }
 
 /**
@@ -31,10 +36,14 @@ export function mergeBlock(model: Model, a: Wall, b: Wall, sameDirection: boolea
     return 'Stěny mají různou výšku (spodek, vršek nebo připojení ke střeše); nejdřív je sjednoť';
   if (a.status !== b.status || !same(a.variant, b.variant))
     return 'Stěny mají různý stav (stávající / nový / bourání); nejdřív ho sjednoť';
+  if (!same(a.properties, b.properties) || !same(a.coping, b.coping))
+    return 'Stěny mají různé vlastnosti (například požární odolnost) nebo oplechování; nejdřív je sjednoť';
   if (a.taper || b.taper) return null;
-  const [a0, a1] = body(model, a, false);
-  const [b0, b1] = body(model, b, !sameDirection);
-  if (Math.abs(a0 - b0) > 0.5 || Math.abs(a1 - b1) > 0.5)
+  const [la, lb] = [body(model, a, false), body(model, b, !sameDirection)];
+  const near = (x: number, y: number | undefined) => y !== undefined && Math.abs(x - y) <= 0.5;
+  if (
+    !la.every((l, i) => near(l.from, lb[i]?.from) && near(l.to, lb[i]?.to) && l.material === lb[i]?.material)
+  )
     return 'Stěny mají různou polohu těla vůči ose (strana tloušťky nebo referenční čára); nejdřív je sjednoť';
   return null;
 }

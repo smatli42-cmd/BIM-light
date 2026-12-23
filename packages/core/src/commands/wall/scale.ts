@@ -6,6 +6,8 @@ import { scalePath, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putOpenings } from '../../model/update.ts';
+import { preFollowOffset } from '../../opening/follow.ts';
+import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { transformWalls } from './move.ts';
@@ -21,13 +23,21 @@ export interface ScaleParams {
 }
 
 /** Otvory ve změněných stěnách: střed otvoru zůstane na stejném poměrném místě stěny. */
-function scaleOpeningsIn(model: Model, ids: ReadonlySet<Id>, k: number, resize: boolean): Model {
+function scaleOpeningsIn(
+  before: Model,
+  model: Model,
+  ids: ReadonlySet<Id>,
+  k: number,
+  resize: boolean,
+): Model {
   const ops = Object.values(model.openings)
     .filter((o) => ids.has(o.hostId))
     .map((o) => {
       const width = resize ? o.width * k : o.width;
       const center = (o.offset + o.width / 2) * k;
-      return { ...o, width, offset: center - width / 2 };
+      // Editor po příkazu přepočítá otvory na novou čáru (opening/follow.ts), tady se zapíše poloha před ním.
+      const [from, to] = [wallOf(before, o.hostId).path, wallOf(model, o.hostId).path];
+      return { ...o, width, offset: preFollowOffset(center - width / 2, from, to) };
     });
   return ops.length ? putOpenings(model, ops) : model;
 }
@@ -35,7 +45,7 @@ function scaleOpeningsIn(model: Model, ids: ReadonlySet<Id>, k: number, resize: 
 export function scaleWalls(model: Model, p: ScaleParams): Model {
   if (!(p.factor > 0)) fail('invalid', 'Poměr změny velikosti musí být kladný.');
   const scaled = transformWalls(model, p.wallIds, (path) => scalePath(path, p.origin, p.factor));
-  return scaleOpeningsIn(scaled, new Set(p.wallIds), p.factor, p.scaleOpenings ?? false);
+  return scaleOpeningsIn(model, scaled, new Set(p.wallIds), p.factor, p.scaleOpenings ?? false);
 }
 
 export const wallScale = defineCommand<ScaleParams>({

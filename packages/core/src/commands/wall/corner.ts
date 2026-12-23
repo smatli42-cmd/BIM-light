@@ -18,6 +18,7 @@ import { STATUSES, type Status } from '../../model/types.ts';
 import { facePath } from '../../dimension/measure.ts';
 import type { FaceRef } from '../../dimension/types.ts';
 import { connectionsOf, endToType, sidesFor } from '../../wall/queries.ts';
+import { withoutStale } from '../../wall/stale-relations.ts';
 import type { Wall, WallSide } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -69,7 +70,9 @@ export const wallTrimToCorner = defineCommand<TrimParams>({
     assertPath(nb.path);
     const atEnd = (id: Id, e: PathEnd) =>
       connectionsOf(model, id).filter((c) => sidesFor(c, id).own.at === endToType(e));
-    const old = [...atEnd(a.id, ea), ...atEnd(b.id, eb)];
+    // Roh nahradí i dosavadní T nebo kříž obou stěn; dva vztahy téže dvojice by stěny ořízly dvakrát.
+    const pair = connectionsOf(model, a.id).filter((c) => sidesFor(c, a.id).other.wallId === b.id);
+    const old = [...atEnd(a.id, ea), ...atEnd(b.id, eb), ...pair];
     const rel = {
       id: ctx.newId(),
       kind: 'wall-connection' as const,
@@ -83,7 +86,7 @@ export const wallTrimToCorner = defineCommand<TrimParams>({
       ),
       [rel],
     );
-    return { model: m, created: [rel.id] };
+    return { model: withoutStale(withoutStale(m, a.id), b.id), created: [rel.id] };
   },
 });
 

@@ -4,7 +4,9 @@ import { REFERENCE_LINES } from '../../wall/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { bandAt, bandThickness, crossSection, DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
+import { bandAt, bandThickness, DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
+import { wallSection } from '../../wall/queries.ts';
+import { slantedLine } from '../../wall/taper.ts';
 import type { ReferenceLine, WallType } from '../../wall/types.ts';
 import { bandWithDelta, sameComposition, typeHasCore } from '../../wall-type/composition.ts';
 import { freeTypeName, putValidType } from '../wall-type/shared.ts';
@@ -47,6 +49,11 @@ export const wallSetThickness = defineCommand<{ wallIds?: Id[]; wallId?: Id; thi
     const created: Id[] = [];
     for (const id of idList(p.wallIds, p.wallId, 'wallIds (stěny)')) {
       const w = wallOf(m, id);
+      if (w.taper)
+        fail(
+          'invalid',
+          'Lichoběžníková stěna má tloušťku zadanou na obou koncích; změň ji tam (wall.setTaper)',
+        );
       const { type, isNew } = typeForThickness(m, wallTypeOf(m, w.typeId), p.thickness, ctx.newId);
       if (isNew) created.push(type.id);
       m = putElements(isNew ? putValidType(m, type) : m, [{ ...w, typeId: type.id }]);
@@ -82,10 +89,13 @@ export const wallSetReferenceLine = defineCommand<{
       const w = wallOf(model, id);
       if (p.referenceLine === 'core-face' && !typeHasCore(wallTypeOf(model, w.typeId)))
         fail('invalid', 'Typ stěny nemá jádro, „líc jádra“ nejde zvolit');
-      const band = bandAt(wallTypeOf(model, w.typeId), DEFAULT_CUT_HEIGHT);
-      const before = crossSection(w, band).faces.ref;
-      const after = crossSection({ ...w, referenceLine: p.referenceLine }, band).faces.ref;
-      return { ...w, referenceLine: p.referenceLine, path: offsetPath(w.path, before - after) };
+      const next = { ...w, referenceLine: p.referenceLine };
+      // Lichoběžníková stěna má na každém konci jinou tloušťku, posun čáry se proto liší.
+      const shift = (u: 0 | 1) =>
+        wallSection(model, w, DEFAULT_CUT_HEIGHT, u).faces.ref -
+        wallSection(model, next, DEFAULT_CUT_HEIGHT, u).faces.ref;
+      const path = w.taper ? slantedLine(w.path, shift(0), shift(1)) : offsetPath(w.path, shift(0));
+      return { ...next, path };
     });
     return { model: putElements(model, walls) };
   },

@@ -10,6 +10,7 @@ import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements, putRelations } from '../../model/update.ts';
 import type { ConnectionType, WallConnection } from '../../relation/types.ts';
 import { endToType, wallSection } from '../../wall/queries.ts';
+import { touches } from '../../wall/touches.ts';
 import { withTaper } from './taper.ts';
 import type { ReferenceLine, Wall, WallSide } from '../../wall/types.ts';
 import { storeyOf, wallOf, wallTypeOf } from '../lookup.ts';
@@ -130,7 +131,8 @@ export const wallCreate = defineCommand<WallCreateParams>({
     };
     const wall = taperOnCreate(model, plain, p);
     const relations: WallConnection[] = withAuto(model, storey.id, p).map((c) => {
-      wallOf(model, c.wallId);
+      if (!touches(model, wall, c.end, wallOf(model, c.wallId), c.at))
+        fail('invalid', 'Stěny se v tomto místě nestýkají');
       return {
         id: ctx.newId(),
         kind: 'wall-connection',
