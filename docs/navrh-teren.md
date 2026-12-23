@@ -1,7 +1,8 @@
 # BIM-light – Terén: průzkum a návrh
 
-**Stav: návrh ke schválení (2026-12-23).** Jen průzkum, specifikace a maketa, žádný kód programu.
-Maketa: [artifact](https://claude.ai/artifact/6emxR8UvnJGXARZ9ReMJbY), popis obrazovek `maketa-teren.md`.
+**Stav: návrh ke schválení (2026-12-23, doplněno týž den o zaměření v DXF a zemní práce).** Jen průzkum, specifikace a
+maketa, žádný kód programu. Maketa: [artifact](https://claude.ai/artifact/6emxR8UvnJGXARZ9ReMJbY), popis obrazovek
+`maketa-teren.md`. Zemní práce a výkres výkopů mají vlastní část: `navrh-teren-zemni-prace.md`.
 Navazuje na rozhodnutí v `rozhodnuti-prvky-stavby.md` kap. 12 (terén a zemní práce) a na základ 17 (poloha
 v S-JTSK, ±0,000 v Bpv). Stav kódu: `main` 8187b0bc8, formát dat 151.
 
@@ -14,8 +15,8 @@ v řezu. Čáru terénu, vrstevnice, situaci ani objem výkopu nespočítá.
 
 - **Z ČÚZK** (státní zeměměřický úřad): zadáš adresu nebo parcelu, zvolíš čtverec okolí a program stáhne výšky,
   hranice parcel a letecký snímek. Zdarma a bez přihlášení. Výšky jsou orientační (chyba kolem 0,2 až 0,3 m).
-- **Ze zaměření geodeta:** seznam bodů (TXT, CSV) nebo výkres DXF. Program ukáže, co v souboru našel, a polohu
-  zkontroluje proti mapě.
+- **Ze zaměření geodeta:** seznam bodů (TXT, CSV) nebo výkres DXF, obojí rovnocenně. Ve výkresu bývá bod plochý
+  a výšku má jen napsanou vedle. Program body s výškami spojí, ukáže, co přečetl, a co nesedí, dá rozhodnout tobě.
 
 Když máš obojí, na pozemku platí geodet, okolo ČÚZK a přechod je plynulý.
 
@@ -27,8 +28,9 @@ pod ním šrafa zeminy), dům ve svahu ve 3D, koordinační situaci s parcelami 
 
 **Data zůstanou v projektu.** Po stažení jde všechno bez internetu a výpadek ČÚZK rozdělanou práci neovlivní.
 
-**Etapy:** T1 terén z ČÚZK a ze seznamu bodů · T2 zaměření v DXF · T3 upravený terén · T4 situace na výkrese ·
-T5 jáma, rýhy, ornice a objemy. Situaci jsem dal před objemy, protože ji povolení stavby potřebuje vždy.
+**Etapy:** T1 terén z ČÚZK a ze zaměření (seznam bodů i DXF) · T2 terénní hrany z výkresu · T3 upravený terén · T4
+situace na výkrese · V1 až V4 výkopy, jejich výkresy a objemy. Situaci jsem dal před objemy, protože ji povolení stavby
+potřebuje vždy.
 
 ## 1. Co v programu je a na co se naváže
 
@@ -40,7 +42,7 @@ T5 jáma, rýhy, ornice a objemy. Situaci jsem dal před objemy, protože ji pov
 | Kategorie `terrain` a `earthwork`, vrstvy „Terén“ a „Zemní práce“ | `model/categories.ts`, `style/presets/layers.ts` | připravené, dosud bez prvků |
 | Šrafa „Terén (zemina)“ | `hatch/library/zeminy.ts` | šrafa pod čárou terénu |
 | Složka „Situační výkresy“ (C) | `sheet/folders.ts` | sem přijde situace |
-| Čtení DXF | `core/src/dxf/` | dnes jen 2D, výšku zahazuje; hladiny a bloky se využijí |
+| Čtení DXF | `core/src/dxf/` | hladiny, bloky, atributy a texty se využijí; výšku Z zahazuje a samotné body (POINT) nečte, to se doplní |
 | Předmět ze sítě do 20 000 trojúhelníků | `mesh/types.ts` | terén bude mít vlastní, rychlejší cestu |
 
 ## 2. Průzkum praxe
@@ -76,15 +78,16 @@ ne druhá ruční kopie. Povinné hrany hned od začátku. Vypuštěné body pro
 ### 2.2 Co předává český geodet
 
 - **Balík** bývá výkres DWG nebo DGN a k němu TXT se souřadnicemi, někdy PDF
-  ([příklad poptávky](https://www.nejremeslnici.cz/reference/534042-vyskopis-a-polohopis)). Jak často je výkres 3D
-  a jak často jen 2D, jsem nedoložil **[N]**.
+  ([příklad poptávky](https://www.nejremeslnici.cz/reference/534042-vyskopis-a-polohopis)). **Odpověď uživatele
+  (23. 12. 2026):** chodí seznam bodů i DXF a v DXF jsou body ve 2D s výškou napsanou u nich. To je hlavní případ.
 - **Seznam bodů** má pořadí číslo, Y, X, výška a případně kód
   ([ČVUT](https://k154.fsv.cvut.cz/wp-content/uploads/2025/03/tachymetrie_2025_V1.pdf),
   [ČÚZK](https://cuzk.gov.cz/DMVS/Metodika/Metodika_pro_geodety_k_aktualizaci_DTM_v2-2_final.aspx)). Čísla bodů mají
   nuly na začátku (001120005), proto se čtou jako text.
-- **Výška ve výkresu** má tři podoby: skutečné Z, jen
+- **Výška ve výkresu** má tři podoby: hlavní je
   [text v nulové výšce](https://web.archive.org/web/2025/https://www.cadforum.cz/cz/prevod-textu-s-vyskami-na-3d-body-zamereni-tip6755),
-  nebo [atribut bloku](https://web.archive.org/web/2025/https://www.cadforum.cz/cz/jak-dostat-bloky-do-z-souradnice-dane-atributem-tip7363).
+  vedle ní [atribut bloku](https://web.archive.org/web/2025/https://www.cadforum.cz/cz/jak-dostat-bloky-do-z-souradnice-dane-atributem-tip7363)
+  a skutečné Z.
   Celostátní standard vrstev jsem nenašel **[N]**.
 - **Souřadnice S-JTSK** jsou v seznamech kladné ([EPSG 5513](https://epsg.io/5513)), v CADu a ve službách ČÚZK záporné
   ([EPSG 5514](https://epsg.io/5514)). V celé republice platí, že X je větší než Y
@@ -98,6 +101,7 @@ ne druhá ruční kopie. Povinné hrany hned od začátku. Vypuštěné body pro
 - **Vyhláška 131/2024, příloha 1** ([znění](https://www.zakonyprolidi.cz/cs/2024-131)): koordinační situace C.3
   v měřítku „maximálně 1 : 200“, se stávajícím výškopisem, nadmořskou výškou podlahy 1. NP a výškou upraveného terénu.
   Situace C.2 je na podkladu katastrální mapy. Bilance zemních prací patří do souhrnné zprávy.
+  Vyhlášku od 1. 1. 2027 ruší zákon 215/2026, viz `navrh-teren-zemni-prace.md` kap. 2.2.
 - **Situace úprav terénu podle [výuky FA ČVUT](https://www.fa.cvut.cz/studium/predmety/pozemni-stavitelstvi-ii/cviceni/2122-ps2-7ul_situace.pdf):**
   výškopis hnědě, návrh červeně, svah čárkami od horní hrany, výšky terénu na 2 desetinná místa, ±0,000 na 3.
 - **Vrstevnice:** každá pátá silnější a popsaná v přerušení
@@ -141,8 +145,9 @@ stránky (povolení CORS), takže nepotřebujeme vlastní server.
 1. **Odkud.** *Z ČÚZK:* adresa nebo parcela, čtverec 100, 200, 300 nebo 500 m (výchozí 200 m), zaškrtnout výšky,
    parcely a snímek. Body jsou po 2 m, u 500 m po 3 m. *Ze zaměření:* soubor. *Ručně:* body a čáry nakreslené
    v půdorysu.
-2. **Co jsem přečetl** (jen u souboru). Tabulka bodů se sloupci, které jdou přepnout v hlavičce. Vedle ní, co program
-   rozhodl a proč: pořadí os, jednotky, body bez výšky, kódy, které znamenají terénní hranu.
+2. **Co jsem přečetl** (jen u souboru). U seznamu bodů tabulka bodů se sloupci, které jdou přepnout v hlavičce. Vedle
+   ní, co program rozhodl a proč: pořadí os, jednotky, body bez výšky, kódy, které znamenají terénní hranu. U DXF jsou
+   místo tabulky čtyři záložky nad kresbou, viz 3.2.
 3. **Poloha a napojení.** Body nad leteckým snímkem, výškový rozdíl proti ČÚZK, nadmořská výška ±0,000 a natočení
    k severu. Dům se nehne, terén se posadí pod něj.
 
@@ -163,15 +168,76 @@ jen na tlačítko „Načíst znovu“.
 | Milimetry místo metrů | řád čísel | přepočítá, ukáže rozměr |
 | Zkrácené nebo místní souřadnice | řád nesedí na S-JTSK | zeptá se na posun, nebo umístí dvěma body |
 | Výška 0,00 nebo prázdná | hodnota mimo ostatní | bod nechá v situaci, do terénu ho nedá |
-| Zkrácená výška (8,89 místo 238,89) | malá čísla proti ČÚZK | zeptá se na základ |
 | Střecha, šachta, obrubník | kód, hladina, skok proti sousedům | nabídne vyřazení |
-| Výška jen v textu nebo v atributu (DXF) | body v nulové výšce | vezme ji z textu nebo atributu |
-| Výškový systém Jadran | stálý rozdíl kolem 0,4 m proti ČÚZK | upozorní, nabídne posun |
-| Dvojice bodů na stejném místě | shodná poloha | sloučí a ohlásí |
 | DWG | přípona | řekne, ať geodet uloží DXF |
 
-V okně je i hotová věta pro geodeta ke zkopírování: *„TXT: číslo, Y, X, výška, kód. S-JTSK, Bpv. DXF s výškami bodů
-v Z a terénními hranami jako 3D čarami.“*
+V okně je i hotová věta pro geodeta ke zkopírování: *„TXT: číslo, Y, X, výška, kód. S-JTSK, Bpv. DXF stačí 2D, výška
+napsaná u bodu; body, výšky a hrany v různých hladinách. Prosím ne DWG.“*
+
+#### Zaměření jako 2D výkres DXF
+
+**Jak program spojí bod s výškou.** Člověk to pozná okem, protože text je u všech bodů stejně posunutý. Program dělá
+totéž:
+
+1. **Najde body:** bod (POINT), blok, křížek ze dvou čar nebo malý kroužek, který se opakuje.
+2. **Roztřídí texty** podle hladiny, velikosti písma a stylu (TEXT, MTEXT, atribut bloku; i výška rozdělená na dva texty,
+   metry a centimetry). O tom, co jsou výšky, rozhoduje pro celou skupinu, ne pro jeden text:
+
+   | Text | Jak ho pozná |
+   | --- | --- |
+   | Výška | 1 až 3 desetinná místa (tečka i čárka), hodnoty blízko sebe a plynulé mezi sousedy |
+   | Číslo bodu | celé číslo, neopakuje se, tvoří řadu, může mít nuly na začátku |
+   | Parcela | zlomek (123/4), jednotlivě a větším písmem |
+   | Průměr, materiál potrubí | DN, Ø, PE, PVC |
+   | Kóta | je to kóta CADu, nebo text na kótovací čáře |
+
+3. **Najde posun,** který se mezi body a texty nejčastěji opakuje, v násobcích výšky písma a ve směru textu. Umí i text
+   přímo na bodě, kde bod nahrazuje desetinná tečka.
+4. **Spojí je jeden k jednomu.** Zbylým bodům zkusí nejbližší volný text, protože geodet texty občas odsune, aby se
+   nekryly. Tyhle dvojice jsou modré a potvrdíš je najednou.
+5. **Doplní stovky metrů** u zkrácených výšek (49.57 → 249,57) podle ČÚZK a řekne to. Bez internetu se zeptá.
+
+**Co nesedí, ukáže a čeká.** Záložka *K vyřešení*: klik na řádek najede v kresbě na místo a nabídne odpovědi.
+
+| Problém | Co nabídne |
+| --- | --- |
+| Bod bez výšky | zapsat, vynechat |
+| Dva texty u jednoho bodu | první, druhá, vynechat; nebo hlava a pata zídky |
+| Výška mimo sousedy i ČÚZK | opravit (u rozdílu přesně 10 nebo 100 m navrhne číslo), nechat, vynechat |
+| Text jako výška, ale bez bodu | vytvořit bod, není to výška |
+| Dva body na stejném místě s různou výškou | která platí, nebo zídka |
+
+**Nic se nedoplňuje potichu.** Nevyřešené body do terénu nevstoupí a zůstanou v situaci se značkou. U každé výšky je
+uložené, odkud je: text, atribut, Z, nebo ručně, a původní znění textu. Skok přes hranu nebo zídku se za chybu nepočítá.
+
+**Když se vzor nenajde** (posun sedí u méně než 60 % bodů), program nehádá. Požádá: „klikni na jeden bod a na jeho
+výšku“ a zbytek dohledá podle něj. Stejně jde spojit kterýkoli bod ručně.
+
+**Vyzkoušeno na vymyšlených datech.** Zkušební program jsem pustil na 25 souborů s 1 373 body, 8 % odsunutých textů
+a třemi chybami v každém: 87 % bodů spojil sám, 8 % dal k potvrzení, všech 75 chyb našel a potichu se nespletl. U
+čtyřikrát hustších bodů, kde se texty kryjí, se potichu spletl u 6 ze 4 212 bodů, při 20 % odsunutých textů u jednoho z
+1 373. Proto je vždy vidět i barevná kresba. Na skutečném souboru to vyzkoušené není.
+
+**Hrany ve výkresu jsou také ploché.** Výšku dostanou z bodů, které na nich leží (odchylka do 5 cm, jde změnit):
+
+- vrchol na bodě má jeho výšku; bod mezi vrcholy se do hrany vloží,
+- mezi dvěma známými výškami čára klesá rovnoměrně, takový vrchol je označený jako dopočtený,
+- **za posledním známým bodem program výšku nehádá:** hranu uřízne, nebo ji na tvůj pokyn vezme z okolí či zapíšeš,
+- hrana s méně než dvěma výškami zůstane jen podkladem,
+- **zídka a obrubník** mají horní a dolní výšku. Vzniknou ze dvou souběžných čar, ze dvou výšek u bodu, nebo z jedné
+  čáry a zapsané výšky zídky; v terénu jsou to dvě hrany těsně vedle sebe,
+- šrafy svahu a značky se vynechají, zkřížené hrany s různou výškou ohlásí.
+
+**Porovnání s ČÚZK** je záložka *Proti ČÚZK*: body barevně nad snímkem a sloupečky, kolik bodů se liší o kolik.
+
+| Co vyjde | Co to nejspíš je |
+| --- | --- |
+| Obvyklý rozdíl do 0,3 m | sedí, přesnost ČÚZK |
+| Všechny body o 0,35 až 0,42 m výš | starý systém Jadran; nabídne posun celého souboru |
+| Všechny o stejné jiné číslo | místní nebo zkrácené výšky; zeptá se |
+| Jednotlivé body mimo (o víc než 0,6 m a víc než trojnásobek obvyklé odchylky) | překlep, šachta, výkop; po jednom |
+
+ČÚZK je jen kontrola. Terén se mohl od měření z letadla změnit, proto program rozdíl nikdy neopraví sám.
 
 ### 3.3 Spojení zaměření s okolím bez skoku
 
@@ -205,21 +271,14 @@ rozhodování má program ukázat hned při tažení.
 
 - **Místo pro dům** vzniká samo a nic nestojí: zemina se nekreslí uvnitř stavby a v řezu začíná pod nejnižší
   konstrukcí. Nejde o výkop, jen o správný obrázek hotové stavby.
-- **Stavební jáma** je prvek zemních prací: dno převzaté ze základů, prostor kolem 0,6 m, stěny ve svahu nebo svisle.
-  Počítá se do objemů. V běžném řezu se nekreslí, má na to styl výkopů.
-- Kope se vždy po **spodní** líc skladby, na rozdíl od Revitu.
-- **Rýhy** pod pasy a **ornice** (výchozí 0,20 m) stejně. Program upozorní na svislou stěnu nad 0,8 m, kde předpis
-  chce pažení, vstupuje-li člověk do strojně hloubeného výkopu
-  ([NV 591/2006](https://www.zakonyprolidi.cz/cs/2006-591)). Sklony svahů podle zeminy nenabízí, čísla jsem
-  nedoložil **[N]** a určuje je zhotovitel.
+- **Stavební jáma** je samostatný prvek zemních prací: počítá se do objemů a má vlastní výkres. V běžném řezu se
+  nekreslí. Kope se vždy po **spodní** líc skladby, na rozdíl od Revitu. Jámy, rýhy, patky, ornice, násypy, jejich
+  objemy a výkresy popisuje `navrh-teren-zemni-prace.md`.
 
 ### 3.7 Objemy
 
-Výkaz *Zemní práce*: ornice, výkop pro úpravu, jáma, rýhy, zásyp (jáma bez konstrukcí), násyp a rozdíl „zemina chybí“
-nebo „zbude“. Každý kousek zeminy se počítá jednou: nejdřív ornice, pak úprava, pak jáma, pak rýhy. Nakypření
-(vykopaná zemina má větší objem) je volitelný sloupec, výchozí 20 % podle
-[výuky VUT](https://www.fce.vutbr.cz/TST/venkrbec.v/NWA032/cviceni/NWA032_ZADANI_01.pdf). Třída těžitelnosti je vlastnost
-výkopu. Výkaz uvede, z čeho terén je; z ČÚZK jsou objemy jen orientační (0,2 m na 300 m² je 60 m³).
+Výkaz *Zemní práce* popisuje druhá část. Plošina ukazuje výkop a násyp hned při tažení. Výkaz uvede, z čeho terén je;
+z ČÚZK jsou objemy jen orientační (0,2 m na 300 m² je 60 m³).
 
 ### 3.8 Řez a pohled
 
@@ -249,8 +308,8 @@ jen informační hodnotu; výkres C.2 dál potřebuje podklad katastrální mapy
 | --- | --- | --- |
 | Pozemek: hranice, parcely, podklady | **IfcSite** | terén patří pozemku, ne podlaží ([IfcSite](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcSite.htm)) |
 | Rostlý a upravený terén | **IfcGeographicElement**, typ TERRAIN | přesně pro to je určený ([popis](https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcGeographicElement.htm)); Revit zapisuje méně přesné NOTDEFINED |
-| Jáma, rýha, ornice | **IfcEarthworksCut** | typy BASE_EXCAVATION, TRENCH, TOPSOILREMOVAL |
-| Násyp, zásyp | **IfcEarthworksFill** | typy EMBANKMENT, BACKFILL |
+| Výkop: jáma, rýha, patka, zářez, ornice | **IfcEarthworksCut** | ubírá terénu jako otvor stěně, viz zemní práce kap. 4 |
+| Násyp, zásyp | **IfcEarthworksFill** | hmota, která přibyla |
 | Geologické vrstvy (IfcGeotechnicalStratum) | nepoužijeme | je to pro geotechnický průzkum, ten do programu nepatří |
 
 - Export geometrie jako běžná trojúhelníková síť. Zvláštní síť terénu (IfcTriangulatedIrregularNetwork) není v žádné
@@ -259,6 +318,8 @@ jen informační hodnotu; výkres C.2 dál potřebuje podklad katastrální mapy
   Oprava polohy stavby proto pohne terénem vůči domu, ne naopak.
 - **Upravený terén se neukládá.** Je to vždy rostlý terén a seznam úprav (základ 4: geometrie se dopočítá).
 - **Úpravy a výkopy** jsou v souřadnicích stavby v milimetrech. Když se stavba posune po pozemku, jdou s ní.
+- **Příprava na výkopy:** rostlý terén má vlastní `globalId`, žádná úprava ho nepřepíše a dotaz na výšku má od T1a
+  parametr stavu (rostlý / vykopaný / upravený).
 - Terén nemá podlaží ani typ se skladbou. Dnešní společný základ prvku obojí vyžaduje, proto bude terén samostatný
   seznam u pozemku, ne další druh stěny. Vrstvu, stav (stávající / nový), zámek a přepis vzhledu mít bude.
 
@@ -268,10 +329,12 @@ site: { id, globalId, name,
   parcels: [{ id, cislo, ku, ring[], areaM2, zdroj }],
   terrain?: { id, globalId, layerId, sources[], breaklines[], surveyBoundary, blend: 10, maxEdge: 15 },
   grading: [{ id, globalId, kind: 'pad' | 'line' | 'wall', … }],          // T3
-  earthworks: [{ id, globalId, kind: 'pit' | 'trench' | 'topsoil', … }],  // T5
+  earthworks: [{ id, globalId, kind, mark, … }],                         // V1, samostatné prvky
   images: [{ id, zdroj, stavK, rozsah, soubor }] }                       // T4
 source: { kind: 'grid', x0, y0, krok, sloupcu, radku, vyskyCm (zakódovaně), zdroj, rok, stazeno }
-      | { kind: 'points', soubor, body: [cislo, x, y, z, kod] } | { kind: 'manual', … }
+      | { kind: 'points', soubor, body: [cislo, x, y, z, kod, puvodVysky, puvodniText, stav],
+          cteni?: { hladiny: { nazev: role }, posun, zaklad, posunVysek } }   // pro „Načíst znovu“
+      | { kind: 'manual', … }
 ```
 
 ## 5. Rozsah, velikost a rychlost
@@ -279,8 +342,8 @@ source: { kind: 'grid', x0, y0, krok, sloupcu, radku, vyskyCm (zakódovaně), zd
 - Mřížka hustší než 2 m nemá smysl, služba ji neposkytuje. Okolí 200 × 200 m je 10 201 bodů.
 - **Uložení:** výšky v centimetrech jako celá čísla, 200 × 200 m asi 27 kB, 500 × 500 m po 3 m asi 75 kB. Snímek
   200 × 200 m asi 300 kB. Snímky leží v souboru projektu zvlášť, aby je Zpět a průběžné ukládání nekopírovaly.
-- **Strop** 40 000 bodů v jedné síti. Větší seznam program zředí tam, kde je terén rovný (odchylka do 2 cm), a řekne, kolik
-  bodů vynechal. Hrany nikdy neředí.
+- **Strop** 40 000 bodů v jedné síti. Větší seznam program zředí tam, kde je terén rovný (odchylka do 2 cm), a řekne,
+  kolik bodů vynechal. Hrany nikdy neředí.
 - **Síť:** knihovny [Delaunator](https://github.com/mapbox/delaunator) a
   [Constrainautor](https://github.com/kninnug/Constrainautor) (povinné hrany), obě s volnou licencí ISC, dohromady asi 8 kB.
   Zkřížené hrany a shodné body musí předem vyčistit náš kód, jinak druhá knihovna selže.
@@ -298,9 +361,9 @@ Terén se tedy může přepočítat i při tažení plošiny. Objemy se dopočí
 Každá etapa je samostatně použitelná, za přepínačem `?flags=teren`, s ukázkovou scénou a nápovědou. Změna formátu
 dat jde podle pravidel přes náhled `nahledy/teren-…`, pokaždé +1 a bez převodu starších souborů.
 
-**Proč jiné pořadí než v zadání.** Etapa 1 je velká, dělím ji na tři kroky. Situaci předsouvám před objemy:
-koordinační situaci chce povolení stavby vždy, výkres výkopů až prováděcí dokumentace. Plošina (T3) zůstává před
-situací, protože C.3 musí ukázat výšky upraveného terénu.
+**Proč tohle pořadí.** Etapa 1 je velká, dělím ji na tři kroky. Koordinační situaci chce povolení stavby vždy, výkres
+výkopů až prováděcí dokumentace. Plošina (T3) je před situací, protože C.3 musí ukázat výšky upraveného terénu. Výkopy
+(V1 až V4) jdou po situaci; V1 potřebuje jen T1a a T1b, takže je lze i předsunout.
 
 ### T1a Terén z ČÚZK a 3D
 Formát dat: nový objekt `site` s terénem a mřížkou (+1).
@@ -310,8 +373,7 @@ Formát dat: nový objekt `site` s terénem a mřížkou (+1).
 4. Služba neodpoví: do 45 s přijde hláška, projekt je beze změny.
 5. Bod mimo republiku: program ho odmítne a nic neuloží.
 6. Před stiskem Enter nebo Stáhnout neodejde žádný dotaz (hlídá test).
-7. Zpět odebere terén jedním krokem.
-8. Změním ±0,000 o 0,5 m: dům stojí, terén se posune o 0,5 m.
+7. Zpět odebere terén jedním krokem. Změním ±0,000 o 0,5 m: dům stojí, terén se posune o 0,5 m.
 
 ### T1b Vrstevnice, řez, pohled a kóty
 Formát dat: kóta terénu dostane volbu „z terénu / ručně“, styl pohledu nastavení terénu (+1).
@@ -323,8 +385,8 @@ Formát dat: kóta terénu dostane volbu „z terénu / ručně“, styl pohledu
 6. Kóta RT se po výměně podkladu přepíše, ručně zadaná zůstane.
 7. PDF a plocha mají stejné čáry.
 
-### T1c Seznam bodů a spojení s okolím
-Formát dat: beze změny, zdroj „body“ je součástí T1a.
+### T1c Zaměření: seznam bodů, DXF s výškou v textu, spojení s okolím
+Formát dat: zdroj „body“ s původem výšky a nastavením čtení (+1).
 1. TXT v pořadí Y, X i X, Y dá stejný terén.
 2. Čísla bodů zůstanou i s nulami, desetinná čárka i tečka projdou.
 3. Bod s výškou 0,00 je v hlášení a není v terénu.
@@ -332,15 +394,22 @@ Formát dat: beze změny, zdroj „body“ je součástí T1a.
 5. Na hranici zaměření není skok větší než 1 cm, 10 m za ní platí ČÚZK.
 6. Rozdíl +0,40 m na všech bodech vyvolá upozornění na Jadran.
 7. Bez internetu jde zaměření vložit také, jen bez mapy a okolí.
+8. DXF s plochými body a výškou v textu dá stejný terén jako TXT s týmiž body, ať je text vpravo, vlevo nebo přes bod.
+   Hrany jsou zatím jen podklad a okno to řekne.
+9. Číslo bodu, parcela 123/4, DN 200 ani kóta 32.50 se nestanou výškou.
+10. „49.57“ i „49,57“ je 249,57 a hlášení řekne, že se přičetlo 200 m.
+11. Bod bez výšky, dva texty, výška o 10 m jinde a text bez bodu čekají v *K vyřešení* a v terénu nejsou.
+12. Kliknu na jeden bod a jeho výšku v souboru bez jasného vzoru: ostatní se dohledají.
+13. *Načíst znovu* s novým souborem použije stejné hladiny a zachová moje opravy.
 
-### T2 Zaměření v DXF
-Formát dat: povinné hrany z výkresu, odkaz na hladinu (+1, jen když nestačí pole z T1a).
-1. Výkres se skutečným Z, s výškou v textu a s výškou v atributu dají tentýž terén.
-2. 3D čáry z vybraných hladin se stanou hranami a trojúhelníky je nepřekročí.
-3. Vyberu hladiny, které jsou terén; stromy, sítě a popisy zůstanou jako podklad.
-4. Zkřížené hrany program rozdělí a ohlásí kde.
-5. Zrcadlený výkres pozná a srovná.
-6. DWG odmítne s radou uložit jako DXF.
+### T2 Terénní hrany z výkresu a další podoby DXF
+Formát dat: hrany s původem výšky, zídka a obrubník (+1).
+1. Plochá čára, na které leží body, dostane jejich výšky; vrchol mezi nimi je v poměru délek a označený.
+2. Konec za posledním bodem je bez výšky, dokud nerozhodnu. Hrana s jedním bodem zůstane podkladem.
+3. Trojúhelníky hranu nepřekročí a vrstevnice se na ní zlomí.
+4. Zídka 0,8 m: terén má na obou stranách čáry svou výšku a vrstevnice u ní nejsou slité do svahu.
+5. Výkres se skutečným Z a s výškou v atributu dá tentýž terén jako výkres s textem.
+6. Zkřížené hrany program rozdělí a ohlásí kde. Zrcadlený výkres pozná a srovná. DWG odmítne s radou uložit jako DXF.
 
 ### T3 Upravený terén
 Formát dat: seznam úprav `grading` (+1).
@@ -361,36 +430,33 @@ Formát dat: druh pohledu Situace, parcely, hranice pozemku, snímky (+1).
 5. Uvedení zdroje nejde smazat, dokud je podklad vidět.
 6. Bez internetu se výkres vytiskne celý.
 
-### T5 Jáma, rýhy, ornice a výkaz
-Formát dat: seznam `earthworks` (+1).
-1. Jáma 10 × 8 m, hloubka 2 m, svislé stěny, rovný terén: 160 m³.
-2. Tatáž jáma se svahem 1 : 1 má 242,7 m³ (dno, stěny ve svahu a rohy jako jehlany).
-3. Změna základu změní dno jámy a výkaz.
-4. Zásyp = jáma bez konstrukcí. Součet nikde nepočítá zeminu dvakrát.
-5. Svislá stěna nad 0,8 m vyvolá upozornění na pažení.
-6. Výkaz jde do výkresu i do CSV a uvádí zdroj terénu.
+### V1 až V4 Výkopy, výkresy výkopů, násypy a bilance, výkopy ze základů
+Akceptační listy jsou v `navrh-teren-zemni-prace.md` kap. 6. Výkop ručně a z obrysu domu funguje bez základů, výkop
+odvozený ze základů přijde až po nich.
 
-**Odhad velikosti:** T1a, T1b, T2 a T5 jsou střední, T3 a T4 velké, T1c malá. Celé je to „velká věc“ podle
+**Odhad velikosti:** T1a, T1b, T1c a T2 jsou střední, T3 a T4 velké. Celé je to „velká věc“ podle
 pracovního postupu, každá etapa se schvaluje zvlášť.
 
 ## 7. Příkazy a dotazy pro AI
 
-Vše, co jde myší, jde i příkazem (základy 6, 15). Stahování není příkaz: provede ho program nebo nástroj AI a příkaz
+Stahování není příkaz: provede ho program nebo nástroj AI a příkaz
 dostane hotová data, stejně jako dnes u DXF. Síť se volá jen přes `Platform` (základ 13).
 
 | Příkaz | Co dělá | Etapa |
 | --- | --- | --- |
 | `terrain.create`, `terrain.update`, `terrain.delete` | terén ze zdrojů, meze a přechod | T1a |
 | `terrain.addSource`, `terrain.replaceSource`, `terrain.removeSource` | mřížka, body, ruční body | T1a |
-| `terrain.addBreakline`, `terrain.excludePoints`, `terrain.setSurveyBoundary` | hrany, vyřazené body, hranice | T1c |
+| `terrain.setPointHeight`, `terrain.excludePoints`, `terrain.setSurveyBoundary` | oprava výšky, vyřazené body, hranice | T1c |
+| `terrain.shiftSource` | posun výšek celého souboru | T1c |
+| `terrain.addBreakline`, `terrain.setBreaklineHeights` | hrany, zídky a jejich výšky | T2 |
 | `terrain.addGrading`, `updateGrading`, `removeGrading`, `orderGrading` | plošina, čára, zídka | T3 |
 | `site.setParcels`, `site.setBoundary`, `site.setImage` | parcely, řešený pozemek, snímek | T4 |
-| `earthwork.create`, `update`, `delete` | jáma, rýha, ornice | T5 |
+| `earthwork.*` | výkopy, viz zemní práce kap. 7 | V1–V4 |
 
 Dotazy: `terrain.heightAt` (výška rostlého i upraveného v bodě), `terrain.summary` (zdroje, rozsah, sklon, rozdíly),
-`terrain.profile` (řez po čáře), `terrain.volumes`, `site.parcels`. Nástroje AI: `terrain_fetchCuzk` a
-`terrain_importFile`; první řekne, co se odešle, a adresu bere jen ze zadání uživatele. Kontrola modelu ohlásí dům nad
-terénem, dveře pod terénem, svah za hranicí a neshodu ruční kóty.
+`terrain.profile` (řez po čáře), `terrain.volumes`, `terrain.surveyIssues` (co čeká na rozhodnutí), `site.parcels`.
+Nástroje AI: `terrain_fetchCuzk` a `terrain_importFile`; první řekne, co se odešle, a adresu bere jen ze zadání
+uživatele. Kontrola modelu ohlásí dům nad terénem, dveře pod terénem, svah za hranicí a neshodu ruční kóty.
 
 ## 8. Vrstvy, vzhled a styly
 
@@ -414,19 +480,21 @@ terénem, dveře pod terénem, svah za hranicí a neshodu ruční kóty.
 9. Parcely se kreslí jako čáry z RÚIAN, obrázek katastrální mapy je jen záloha.
 10. Vrstevnice po 0,5 m do měřítka 1 : 200, jinak po 1 m.
 11. DWG, mračno bodů a digitální technická mapa kraje zatím ne.
-12. Pořadí etap: situace před objemy.
+12. Pořadí etap: seznam bodů i DXF hned v první etapě se zaměřením, hrany z DXF v další, situace před výkopy.
+13. Bod s výškou se spojuje podle opakovaného posunu textu. Co není jisté, čeká na uživatele a do terénu nevstoupí.
+14. Hrana dostane výšku jen z bodů, které na ní leží. Za poslední bod se neprotahuje sama. Rozhodnutí o zemních
+    pracích: jejich část, kap. 8.
 
 ## 10. Co zůstalo nedoložené
 
 - Typ čáry rostlého a upraveného terénu podle ČSN 01 3420 (norma je placená, její text jsem neviděl).
-- Význam „maximálně 1 : 200“ u C.3, tedy zda smí být i 1 : 500.
-- Zda stavební úřad přijme C.2 s parcelami z RÚIAN místo katastrální mapy.
-- Jak často geodeti posílají 3D výkres a jak často jen 2D s texty.
-- Sklony dočasných svahů podle zeminy a české barvy výkopu a násypu.
-- Obvyklá přípona a oddělovače výstupů z geodetických programů (Groma, Kokeš, Geus).
+- Zda smí být C.3 i 1 : 500 (předpis říká „maximálně 1 : 200“) a zda úřad přijme C.2 s parcelami z RÚIAN.
+- Jak přesně vypadají hladiny, značky a posun textu ve skutečných DXF; párování je zkoušené jen na vymyšlených datech.
+- Jak geodeti ve 2D výkresu značí horní a dolní výšku zídky a jaké přípony mají výstupy programů Groma, Kokeš, Geus.
 
 ## 11. Jediná otázka
 
-**Co ti geodet obvykle posílá: DXF nebo TXT, nebo jen DWG a PDF?**
-Doporučuji počítat s DXF a TXT, protože geodet je na požádání uloží. Posílá-li geodet jen DWG a nechce nic měnit,
-přidal bych do T2 převod DWG; je to práce navíc a potřebuje cizí knihovnu.
+**Máš jeden skutečný DXF od geodeta, na kterém párování vyzkouším, než se začne programovat?**
+Doporučuji ano: na vymyšlených datech to funguje, ale skutečné soubory mívají zvláštnosti, které si vymyslet neumím.
+Soubor by zůstal jen v tvém počítači, do veřejného repa nepůjde. Bez něj začneme také, jen T1c nejspíš dostane jedno kolo
+oprav navíc.
