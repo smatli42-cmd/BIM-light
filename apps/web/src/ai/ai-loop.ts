@@ -60,8 +60,10 @@ export async function runLoop(
     const calls = msg.content.filter(isToolUse);
     // Odmítnutí nebo useknutý výstup: nástroje z tohoto kola se nespouštějí (vstup může být neúplný).
     if (msg.stop_reason === 'refusal') return { stop: 'refusal', rounds: round };
-    if (msg.stop_reason === 'max_tokens') return { stop: 'max_tokens', rounds: round };
-    messages.push({ role: 'assistant', content: msg.content });
+    if (msg.stop_reason === 'max_tokens' || msg.stop_reason === 'model_context_window_exceeded')
+      return { stop: 'max_tokens', rounds: round };
+    // Prázdnou odpověď by API v dalším dotazu odmítlo a rozhovor by nešel dál (RD-22).
+    if (msg.content.length) messages.push({ role: 'assistant', content: msg.content });
     if (msg.stop_reason === 'pause_turn') continue;
     if (!calls.length) return { stop: 'done', rounds: round };
     const results: BetaToolResultBlockParam[] = [];

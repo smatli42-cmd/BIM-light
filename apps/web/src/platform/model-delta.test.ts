@@ -21,3 +21,16 @@ describe('3D pohled na výkrese 10: rozdíl modelu pro vedlejší vlákno', () =
     expect(next.materials[third]).toBe(far.materials[third]);
   });
 });
+
+describe('revize 2026-12-24 / RD-23: rozdíl modelu pro vedlejší vlákno', () => {
+  it('RD-23: smazaná část modelu (terén) zmizí i na druhé straně', () => {
+    const a = { ...createEmptyProject(sequentialIds(), 'Dům'), site: { name: 'terén' } };
+    const { site: _gone, ...rest } = a;
+    const b = rest as unknown as Parameters<typeof modelDelta>[1];
+    const old = a as unknown as typeof b;
+    const far = applyDelta(null, structuredClone(modelDelta(null, old)));
+    const next = applyDelta(far, structuredClone(modelDelta(old, b)));
+    expect('site' in next).toBe(false);
+    expect(next).toEqual(b);
+  });
+});

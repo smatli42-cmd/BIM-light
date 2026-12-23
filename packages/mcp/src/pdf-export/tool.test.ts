@@ -1,6 +1,6 @@
 // Export PDF přes most k AI (zadání 2026-12-22, bod 9): v režimu souboru PDF sestaví most a uloží ho do složky,
 // v připojeném programu dostane bajty od stránky.
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -9,7 +9,7 @@ import { Bridge, type McpResult } from '../bridge.ts';
 import { LivePages } from '../live-pages.ts';
 import { openPdf } from '../pdf/read.ts';
 import { Router } from '../router.ts';
-import { nodePdfEnv } from './host.ts';
+import { nodePdfEnv, savePdfFiles } from './host.ts';
 import { sampleModel } from './read-back.ts';
 import { exportFromApp } from './tool.ts';
 
@@ -87,5 +87,16 @@ describe('export PDF přes most', () => {
     const own = { ...m, project: { ...m.project, info: { values: { officeLogo }, custom: [] } } };
     expect(infoValue(own as Model, 'officeLogo')).toBe(officeLogo);
     expect(nodePdfEnv(own as Model).images?.size).toBe(0);
+  });
+});
+
+describe('revize 2026-12-24 / RD-24: jméno PDF z připojené stránky', () => {
+  it('RD-24: jméno s cestou nezapíše mimo zvolenou složku', () => {
+    const dir = folder();
+    mkdirSync(join(dir, 'pdf'));
+    const files = [{ name: '../unik.pdf', data: Buffer.from('x').toString('base64') }];
+    savePdfFiles(`${dir}/pdf`, { files } as unknown as PdfReply);
+    expect(readdirSync(dir)).toEqual(['pdf']);
+    expect(readdirSync(join(dir, 'pdf'))).toEqual(['unik.pdf']);
   });
 });

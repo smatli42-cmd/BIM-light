@@ -22,17 +22,19 @@ function partDelta(key: string, a: unknown, b: unknown): PartDelta {
 /** Co se od `old` změnilo; null = pošle se vše. */
 export function modelDelta(old: Model | null, next: Model): ModelDelta {
   const [a, b] = [(old ?? {}) as unknown as Rec, next as unknown as Rec];
-  return Object.keys(b)
+  // Část, která z modelu zmizela (terén), se pošle jako prázdná – na druhé straně zmizí také (RD-23).
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
     .filter((k) => a[k] !== b[k])
     .map((k) => partDelta(k, a[k], b[k]));
 }
 
 /** Model na druhé straně po změně; nezměněné části a záznamy jsou tytéž objekty. */
 export function applyDelta(old: Model | null, delta: ModelDelta): Model {
-  const out: Rec = { ...((old ?? {}) as unknown as Rec) };
+  const lost = new Set(delta.flatMap((d) => ('value' in d && d.value === undefined ? [d.key] : [])));
+  const out: Rec = Object.fromEntries(Object.entries(old ?? {}).filter(([k]) => !lost.has(k)));
   for (const d of delta) {
     if ('value' in d) {
-      out[d.key] = d.value;
+      if (!lost.has(d.key)) out[d.key] = d.value;
       continue;
     }
     const gone = new Set(d.gone);

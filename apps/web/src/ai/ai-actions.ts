@@ -10,6 +10,7 @@ import { runLoop, type LoopStop } from './ai-loop.ts';
 import { emptyUsage, modelById, addUsage } from './ai-models.ts';
 import { aiState, appContext, type AiState, type ChatLine } from './ai-state.ts';
 import { blockedByLock } from '../session/edit-lock.ts';
+import { historyChanged } from '../session/history.ts';
 import { liveBatch } from './live/live-runner.ts';
 
 export interface AskDeps {
@@ -141,7 +142,8 @@ export function confirmAi(s: Session) {
   if (moved)
     say(st, 'note', 'Projekt se během návrhu změnil – výsledek se může od náhledu lišit, zkontroluj ho.');
   Object.assign(st, { ai: null, base: null, preview: null, label: '', status: 'idle' });
-  s.changed();
+  // Rozdělaný nástroj a otevřené nabídky nad starým stavem končí jako po zápisu přes most (STAV-ai 30, RD-20).
+  historyChanged(s);
 }
 
 /** Zahodit: kopie modelu zmizí, projekt se nezměnil; AI se to dozví s další zprávou. */

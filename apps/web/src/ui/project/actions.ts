@@ -87,7 +87,8 @@ export async function openRecent(s: Session, key: string) {
   const meta = await archive.store.getMeta(key);
   const r = await archive.loadLatest(key);
   if (!r.ok) return s.toast(r.error, 'bad');
-  await openLoaded(r, { key, clean: !meta?.dirty });
+  // Starší verze místo nečitelné poslední není to, co je v souboru (RD-18).
+  await openLoaded(r, { key, clean: !meta?.dirty && !r.fallback });
 }
 
 /** Návrat k předchozí verzi: otevře ji a hned uloží jako nejnovější (starší verze zůstanou). */
@@ -99,8 +100,10 @@ export async function restoreVersion(s: Session, versionId: string) {
   const n = await openLoaded(r, { key: r.version.key, clean: false });
   if (!n) return;
   const st = projectState(n);
-  await archive.save({ model: n.model, kind: 'auto', dirty: true, sample: st.sample, fileName: st.fileName });
+  const { sample, fileName } = st;
+  const saved = await archive.save({ model: n.model, kind: 'auto', dirty: true, sample, fileName });
   n.toast(`Otevřena verze z ${time(r.version.createdAt)}.`);
+  if (!saved.ok) n.toast(saved.error, 'bad');
 }
 
 /** Zahodí nabídku obnovy (práce zůstane v Posledních projektech). */

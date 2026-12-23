@@ -1,7 +1,7 @@
 // Export výkresů do PDF v mostu k AI: jádro sestaví bajty, most dodá písmo výkresu a převod loga, a soubory zapíše do
 // složky, kterou zadala AI (základy 9, 13 – jádro soubory nezná).
 import { existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { basename, isAbsolute, join } from 'node:path';
 import { infoValue, type Model, type PdfFileReply, type PdfReply } from '@bim-light/core';
 import { exportPdf, type PdfEnv } from '@bim-light/core/pdf';
 import { FileError } from '../files.ts';
@@ -59,7 +59,7 @@ export function checkFolder(path: unknown, names: readonly string[], overwrite: 
   if (!isAbsolute(path))
     throw new FileError(`Cesta složky musí být úplná (např. D:/projekty/dum/pdf): ${path}`);
   if (!existsSync(path) || !statSync(path).isDirectory()) throw new FileError(`Složka neexistuje: ${path}`);
-  const taken = overwrite ? undefined : names.find((n) => existsSync(join(path, n)));
+  const taken = overwrite ? undefined : names.find((n) => existsSync(join(path, basename(n))));
   if (taken !== undefined)
     throw new FileError(`Soubor ${join(path, taken)} už existuje – přepsat jen s overwrite: true`);
   return path;
@@ -68,7 +68,8 @@ export function checkFolder(path: unknown, names: readonly string[], overwrite: 
 /** Zapíše soubory (dočasný → přejmenování) a místo bajtů vrátí cestu. */
 export function savePdfFiles(folder: string, reply: PdfReply): PdfReply {
   const files = reply.files.map(({ data, ...f }) => {
-    const target = join(folder, f.name);
+    // Jméno posílá připojená stránka: jen jméno souboru, nikdy cesta mimo zvolenou složku (RD-24).
+    const target = join(folder, basename(f.name));
     const tmp = `${target}.ukladani`;
     try {
       writeFileSync(tmp, Buffer.from(data ?? '', 'base64'));

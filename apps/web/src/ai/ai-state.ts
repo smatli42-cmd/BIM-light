@@ -83,7 +83,8 @@ export function appContext(s: Session): string {
   const picked = Object.entries(s.selection.byKind())
     .filter(([, ids]) => ids.length)
     .map(([k, ids]) => `${k}: ${ids.slice(0, 20).join(', ')}`);
-  const where = storey ? `podlaží ${storey.name} (${storey.id})` : 'podlaží neurčeno';
+  // Název je text z projektu: v uvozovkách a na jednom řádku, ať se netváří jako věta uživatele (RD-21).
+  const where = storey ? `podlaží ${JSON.stringify(storey.name)} (${storey.id})` : 'podlaží neurčeno';
   return `Kontext aplikace: ${where}; vybráno: ${picked.length ? picked.join('; ') : 'nic'}.`;
 }
 
