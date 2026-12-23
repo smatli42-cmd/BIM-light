@@ -31,7 +31,7 @@ export interface FootingCandidates {
 }
 
 const isMain = (w: Wall) => w.variant.kind === 'main' && w.status !== 'demolished';
-export const isBearing = (m: Model, w: Wall): boolean => wallProperties(m, w).loadBearing;
+export const isBearingWall = (m: Model, w: Wall): boolean => wallProperties(m, w).loadBearing;
 
 /** Obrys nosné vrstvy stěny v půdorysu (přímky mezi konci, stačí na dotaz „stojí nad ní?“). */
 function coreRing(m: Model, w: Wall): Vec2[] {
@@ -64,7 +64,7 @@ function standsOnWall(m: Model, w: Wall, bearing: readonly Wall[]): boolean {
 export function lowestBearingStorey(m: Model): Id | null {
   const ids = new Set(
     allWalls(m)
-      .filter((w) => isMain(w) && isBearing(m, w))
+      .filter((w) => isMain(w) && isBearingWall(m, w))
       .map((w) => w.storeyId),
   );
   const list = Object.values(m.storeys).filter((s) => ids.has(s.id));
@@ -90,7 +90,7 @@ export function wallPlace(m: Model, w: Wall): WallPlace {
   const side = outer >= inner ? 1 : -1;
   const out: Vec2 = { x: -t.y * side, y: t.x * side };
   const rest = allWalls(m).filter(
-    (x) => x.id !== w.id && x.storeyId === w.storeyId && isMain(x) && isBearing(m, x),
+    (x) => x.id !== w.id && x.storeyId === w.storeyId && isMain(x) && isBearingWall(m, x),
   );
   const free = (d: Vec2) => !rest.some((x) => hits(mid, d, x));
   const back = { x: -out.x, y: -out.y };
@@ -113,9 +113,9 @@ export function footingCandidate(m: Model, w: Wall): FootingCandidate {
 function build(m: Model, storeyId?: Id): FootingCandidates | null {
   const at = storeyId ?? lowestBearingStorey(m);
   if (!at) return null;
-  const bearing = allWalls(m).filter((w) => isMain(w) && isBearing(m, w));
+  const bearing = allWalls(m).filter((w) => isMain(w) && isBearingWall(m, w));
   const open = allWalls(m).filter((w) => w.storeyId === at && isMain(w) && !footingUnder(m, w.id));
-  const own = open.filter((w) => isBearing(m, w) && !standsOnWall(m, w, bearing));
+  const own = open.filter((w) => isBearingWall(m, w) && !standsOnWall(m, w, bearing));
   const rest = open.filter((w) => !own.includes(w));
   const order: readonly WallPlace[] = ['východní', 'jižní', 'západní', 'severní', 'střední'];
   const rows = (list: readonly Wall[]) =>

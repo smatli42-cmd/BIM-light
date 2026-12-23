@@ -1,13 +1,13 @@
 # Stav – základy
 
 Návrh `docs/navrh-zaklady.md` a maketa `docs/maketa-zaklady.md` (schváleno uživatelem 2026-12-23, ztracené bednění
-je součást pasu). Přepínač `zaklady`, ukázky `zaklady-dum` (před založením) a `zaklady` (založený dům s řezem).
+je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před založením) a `zaklady` (založený dům s řezem).
 
 ## Hotovo
 
-### Z1, kroky 1a a 1b – pasy pod stěnami (2026-12-23)
+### Z1, kroky 1a a 1b – pasy pod stěnami (2026-12-23, schváleno 23. 12. 2026)
 
-- **Data** (formát +1): `footings` (základ, dnes jen pas) a `footingTypes` (části po výšce: monolit, ztracené bednění,
+- **Data** (formát 155): `footings` (základ, dnes jen pas) a `footingTypes` (části po výšce: monolit, ztracené bednění,
   další stupeň), vztah `foundation` základ → stěna. Ruční hodnoty zvlášť v `manual`.
 - **Jeden výpočet** `footing/foundation.ts`: tělesa pasů po výškách z napojení stěn. Berou z něj půdorys, řez, 3D,
   objemy i výkop. Pořadí přepočtu: stěny → napojení → deska → základy; pas stěnou nehýbe.
@@ -53,7 +53,7 @@ je součást pasu). Přepínač `zaklady`, ukázky `zaklady-dum` (před založen
 12. Základ za rovinou řezu a v pohledu na fasádu se nekreslí (je v zemi); v řezu jde zapnout položkou stylu
     „Základ – za rovinou řezu“.
 13. Obrys pasu v řezu je perem 0,70 jako v půdorysu základů, deska zůstává 0,50.
-14. Materiál „Ztracené bednění“ je v kategorii Zdivo; bez přepínače se v knihovně nenabízí. Skupina vrstev Základy
+14. Materiál „Ztracené bednění“ je v kategorii Zdivo. Skupina vrstev Základy
     přijde do projektu až s prvním základem, projekt bez základů se nezmění.
 
 **Rozhraní**

@@ -1,4 +1,4 @@
-// Prohlížečové testy základů Z1 (docs/navrh-zaklady.md, maketa N1–N3 a T1) za přepínačem zaklady: nástroj Pas, okno
+// Prohlížečové testy základů Z1 (docs/navrh-zaklady.md, maketa N1–N3 a T1): nástroj Pas, okno
 // Založit pod stěnami, info box pasu, půdorys základů s kótou a na výkrese, 3D Jen základy. Data jsou vymyšlená.
 import { readFileSync } from 'node:fs';
 import { openPdf, readLayers } from '../../../packages/mcp/src/pdf/read.ts';
@@ -12,9 +12,9 @@ const shot = async (page: Page, name: string) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
 };
 
-async function start(page: Page, sample: string, flag = true) {
+async function start(page: Page, sample: string) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(`./?${flag ? 'flags=zaklady&' : ''}ukazka=${sample}`);
+  await page.goto(`./?ukazka=${sample}`);
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 5, undefined, {
     timeout: 30_000,
   });
@@ -37,12 +37,6 @@ async function openPlan(page: Page) {
   await page.getByRole('button', { name: 'Základy 1:50 · Projekt' }).click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
 }
-
-test(`${N}: vypnutý přepínač = dnešní paleta bez Základů`, async ({ page }) => {
-  await start(page, 'zaklady-dum', false);
-  await expect(page.getByTestId('tool-slab')).toBeVisible();
-  await expect(page.getByTestId('pal-foundation')).toHaveCount(0);
-});
 
 test(`${N} / 5: nástroj Pas – bublina se stěnou a délkou, klik založí, Tab přepne typ, Zpět vrátí`, async ({
   page,
@@ -180,6 +174,7 @@ test(`${N} / 7: řez obvodem – klik v řezu vybere pas`, async ({ page }) => {
   await start(page, 'zaklady');
   await page.getByTestId('open-section-Řez A').click();
   await expect(page.getByText('Řez · Řez A · 1:20')).toBeVisible();
+  await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
   // Přiblížení na patu západní stěny kolečkem; bod leží 0,2 m nad základovou spárou v betonu pasu.
   // Řez jde od x = −1500, vodorovná osa řezu je vzdálenost od začátku čáry.
   const at = async () => {

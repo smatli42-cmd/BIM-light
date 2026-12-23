@@ -10,7 +10,7 @@ skupiny: [Základy]
 nebo jí změníš tloušťku, pas jde s ní. V rohu a v místě, kde se stěny potkávají, se pasy spojí samy a beton se
 počítá jen jednou. Ztracené bednění (tvárnice nad pasem vylité betonem) je součást pasu.
 
-Zatím je nástroj za přepínačem: otevři program s `?flags=zaklady`. Vyzkoušej si ho na
+Vyzkoušej si to na
 [domě před založením](ukazka:zaklady-dum), hotový stav je v ukázce [pasy pod stěnami](ukazka:zaklady).
 
 ## Založit celý dům

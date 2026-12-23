@@ -26,8 +26,6 @@ export interface ToolDef {
   readonly icon: IconName;
   readonly command?: string;
   readonly label?: string;
-  /** Přepínač funkce (?flags=…), bez něhož se tlačítko neukáže. */
-  readonly flag?: string;
   /** Další nástroje, při kterých je tlačítko zvýrazněné (metody Stěny). */
   readonly also?: readonly ToolId[];
   /** Skupina nástrojů ED3 / ED4 jedním tlačítkem s nabídkou (PaletteFlyout): draw / hatch / dim. */
@@ -58,8 +56,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'door', icon: 'door', label: 'Dveře' },
     { tool: 'opening', icon: 'opening', label: 'Otvor' },
     { tool: 'slab', icon: 'slab', command: 'slab.create' },
-    // Základy Z1 (za přepínačem `zaklady`): pas pod stěnou.
-    { tool: 'footing', icon: 'footing', label: 'Základy – pas', command: 'footing.create', flag: 'zaklady' },
+    // Základy Z1: pas pod stěnou.
+    { tool: 'footing', icon: 'footing', label: 'Základy – pas', command: 'footing.create' },
     { tool: 'roof', icon: 'roof', command: 'roof.create' },
     { tool: 'dormer', icon: 'dormer', command: 'dormer.create' },
     // Střešní okna (schváleno uživatelem 2026-12-12).

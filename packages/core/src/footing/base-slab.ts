@@ -5,7 +5,7 @@ import type { Model } from '../model/types.ts';
 import type { LibrarySlabType } from '../slab/library.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { allWalls } from '../wall/queries.ts';
-import { isBearing, wallPlace } from './candidates.ts';
+import { isBearingWall, wallPlace } from './candidates.ts';
 import { isFloorSlab } from './levels.ts';
 
 export const BASE_SLAB: LibrarySlabType = {
@@ -28,5 +28,5 @@ export const hasBaseSlab = (m: Model, storeyId: Id): boolean =>
 export const outerWallIds = (m: Model, storeyId: Id): Id[] =>
   allWalls(m)
     .filter((w) => w.storeyId === storeyId && w.variant.kind === 'main' && w.status !== 'demolished')
-    .filter((w) => isBearing(m, w) && wallPlace(m, w) !== 'střední')
+    .filter((w) => isBearingWall(m, w) && wallPlace(m, w) !== 'střední')
     .map((w) => w.id);

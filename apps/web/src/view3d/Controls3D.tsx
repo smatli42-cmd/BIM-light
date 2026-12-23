@@ -5,7 +5,6 @@ import { storeysOf, type Id } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import type { MenuItem, MenuSection } from '../ui/bottom/BarMenu.tsx';
 import { type Box3D, type Solid, solidsBounds } from '@bim-light/core/solids-3d';
-import { flag } from '../flags.ts';
 import { active3d, isFoundationOnly, setBox3D, setFoundationOnly, setStoreys3D } from './state.ts';
 
 /** Okraj kvádru kolem obsahu při zapnutí (mm), aby řez nebyl hned v líci. */
@@ -58,7 +57,7 @@ export function storeySections(s: Session): MenuSection[] {
     testid: `view3d-storey-${x.name}`,
     onPick: () => toggle(x.id),
   }));
-  const has = flag('zaklady') && Object.keys(s.model.footings).length > 0;
+  const has = Object.keys(s.model.footings).length > 0;
   const only = isFoundationOnly(s);
   const foundation: MenuItem = {
     label: 'Jen základy',

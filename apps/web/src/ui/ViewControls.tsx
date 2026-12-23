@@ -3,7 +3,6 @@
 import { orderedStyles, styleOfView } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { openInActive } from '../session/windows.ts';
 
@@ -40,7 +39,7 @@ export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   };
   return (
     <span class="new-view" data-testid="new-view">
-      {flag('zaklady') && <KindSelect value={kind} onPick={setKind} />}
+      <KindSelect value={kind} onPick={setKind} />
       <label>
         Podlaží
         <select

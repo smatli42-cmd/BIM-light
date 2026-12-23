@@ -1,4 +1,4 @@
-// Hloubka základové spáry pod upraveným terénem. Terén ještě v projektu není (staví se zvlášť): bere se úroveň UT
+// Hloubka základové spáry pod upraveným terénem. Model terénu z ČÚZK (T1a) se zatím nečte: bere se úroveň UT
 // z výškové kóty terénu v půdorysu, jinak obvyklých −300 pod podlahou.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';

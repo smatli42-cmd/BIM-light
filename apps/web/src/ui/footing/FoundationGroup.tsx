@@ -1,13 +1,12 @@
 // Základy v info boxu 3D okna (maketa T1): řádek Podlaží s volbou Jen základy a skupina Základy se součty betonu.
 import { foundationSummary } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d, isFoundationOnly, setFoundationOnly, setStoreys3D } from '../../view3d/state.ts';
 import { storeysLabel } from '../../view3d/Controls3D.tsx';
 import { Group, Row } from '../infopanel/parts.tsx';
 import { dec, Info } from './fields.tsx';
 
-const hasFoundation = (s: Session) => flag('zaklady') && Object.keys(s.model.footings).length > 0;
+const hasFoundation = (s: Session) => Object.keys(s.model.footings).length > 0;
 
 /** Co 3D ukazuje; stejné volby má nabídka Pohled v liště 3D okna. */
 export function Storeys3dRow({ s }: { s: Session }) {
