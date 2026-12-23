@@ -43,7 +43,7 @@ export function mirroredWorktop(m: Model, w: Worktop, t: Similarity): Worktop {
   return {
     ...out,
     joints: w.joints
-      .map((j) => span - j)
+      .map((j) => Number((span - j).toFixed(6)))
       .filter((j) => j > 0)
       .reverse(),
   };

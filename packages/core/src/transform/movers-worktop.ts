@@ -61,16 +61,15 @@ function copies(
 }
 
 /**
- * Na místě: obrys jde se skříňkami a ruční výřezy s ním (worktop/follow.ts); zrcadlení prohodí strany desky,
- * když se zrcadlí všechny její skříňky.
+ * Na místě: obrys jde se skříňkami sám, ruční výřezy hned s ním – kopie v odkladišti nebo ve schránce v modelu
+ * před příkazem není a worktop/follow.ts by jejich pohyb nepoznal. Zrcadlení prohodí i strany desky.
  */
 function shapedInPlace(model: Model, ids: readonly Id[], t: Similarity, sel: SelectionIds): Model {
-  if (!t.mirrored) return model;
   const own = new Set(sel.cabinetIds ?? []);
   const list = ids
     .map((id) => worktopOf(model, id))
     .filter((w) => w.cabinetIds.every((id) => own.has(id)))
-    .map((w) => mirroredWorktop(model, w, t));
+    .map((w) => (t.mirrored ? mirroredWorktop(model, w, t) : withMappedCutouts(w, t)));
   return { ...model, worktops: { ...model.worktops, ...Object.fromEntries(list.map((w) => [w.id, w])) } };
 }
 
@@ -89,7 +88,10 @@ export const worktopMover: Mover = {
     const cabs = [...new Set(ids.flatMap((id) => worktopOf(model, id).cabinetIds))].filter(
       (id) => !own.has(id) && model.cabinets[id],
     );
-    return cabs.length ? cabinetMover.move(model, cabs, v, ctx, sel) : model;
+    const m = cabs.length ? cabinetMover.move(model, cabs, v, ctx, sel) : model;
+    const t = { ...v, rotationDeg: 0, mirrored: false };
+    const moved = ids.map((id) => withMappedCutouts(worktopOf(m, id), t));
+    return { ...m, worktops: { ...m.worktops, ...Object.fromEntries(moved.map((w) => [w.id, w])) } };
   },
   copy: (model, ids, vs, ctx, maps) =>
     copies(

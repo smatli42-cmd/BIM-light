@@ -4,7 +4,7 @@ import type { Model } from '../model/types.ts';
 import { withCabinets, withMappedCutouts, worktopMotion } from './transform.ts';
 import type { Worktop } from './types.ts';
 
-/** Ruční výřezy jdou s deskou, když se všechny její skříňky pohnuly stejně a příkaz je sám nezměnil. */
+/** Pohnuly se jen skříňky (deska nebyla ve výběru): ruční výřezy jdou s nimi, když je příkaz sám nezměnil. */
 function withMotion(before: Model, m: Model, w: Worktop): Worktop {
   const was = before.worktops[w.id];
   if (!w.cutouts?.length || !was) return w;
