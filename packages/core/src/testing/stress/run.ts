@@ -131,9 +131,12 @@ function refused(before: Model, after: Model, preview: Model | null, params: unk
   return preview ? { kind: 'náhled', message: `příkaz odmítnut, náhled prošel ${typeof params}` } : null;
 }
 
+/** Míří krok na prvek, který v modelu není? (příkaz by se jen odmítl) */
+const blind = (params: unknown) => JSON.stringify(params)?.includes('"neexistuje"') ?? false;
+
 function nextStep(m: Model, r: Rng, o: RunOptions, n: number): Step {
   const names = [...o.corpus.keys()];
-  for (;;) {
+  for (let tries = 0; ; tries++) {
     const known = names.length > 0 && r() < 0.6;
     const cmd = known ? null : pick(r, COMMANDS);
     const name = cmd ? cmd.name : pick(r, names);
@@ -143,6 +146,8 @@ function nextStep(m: Model, r: Rng, o: RunOptions, n: number): Step {
     const params = own
       ? randomParams(m, name, cmd.params, r)
       : fromTemplate(m, pick(r, samples), r, r() < 0.6);
+    // Prvek daného druhu v domě není: většinou se zkusí jiný příkaz, občas se neexistující id nechá schválně.
+    if (tries < 20 && blind(params) && r() < 0.95) continue;
     return { n, name, params };
   }
 }
