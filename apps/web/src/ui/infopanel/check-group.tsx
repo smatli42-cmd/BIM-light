@@ -45,7 +45,13 @@ export function CheckGroup({ s }: { s: Session }) {
     setAll(r.ok ? (r.data as IntegrityResult) : { errors: 0, warnings: 0, issues: [] });
   };
   return (
-    <Group s={s} k="kontr" icon="detail" title="Kontrola" sum={summary(issues, all)}>
+    <Group
+      s={s}
+      k="kontr"
+      icon={liveIssues(s)?.length ? 'tpl-warn' : 'detail'}
+      title="Kontrola"
+      sum={summary(issues, all)}
+    >
       <Link
         icon="plan"
         testid="check-run"

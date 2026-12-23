@@ -3,7 +3,7 @@
 import { S } from '../commands/schema.ts';
 import { polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { footingCandidates, wallPlace } from '../footing/candidates.ts';
-import { footingLike, foundationRules, unsupportedWalls } from '../footing/check.ts';
+import { footingLikeOn, foundationRules, unsupportedWalls } from '../footing/check.ts';
 import { groundLevel } from '../footing/depth.ts';
 import { excavations } from '../footing/excavation.ts';
 import { foundation, mergedOutline, type FootingBody } from '../footing/foundation.ts';
@@ -146,16 +146,10 @@ const unsupported = defineQuery<{ storeyId?: string }, unknown>({
     'footing.create. rules = meze kontroly (project.setFoundationRules). Další varování základů jsou v model.check.',
   group: 'Základy',
   params: STOREY,
-  run: (m: Model, p) => {
-    const own = foundation(m).filter((s) => !p.storeyId || s.footing.storeyId === p.storeyId);
-    return {
-      walls: unsupportedWalls(m, p.storeyId).map((w) => ({
-        ...w,
-        suggest: footingLike(own.filter((s) => s.footing.storeyId === w.storeyId)),
-      })),
-      rules: foundationRules(m),
-    };
-  },
+  run: (m: Model, p) => ({
+    walls: unsupportedWalls(m, p.storeyId).map((w) => ({ ...w, suggest: footingLikeOn(m, w.storeyId) })),
+    rules: foundationRules(m),
+  }),
 });
 
 export const FOUNDATION_QUERIES = [list, outline, excavation, unsupported] as const;
