@@ -61,9 +61,10 @@ test('katalog-schodiste 7: nástroj Schodiště – předvolba U dvěma kliky, E
   await clickAt(page, 1000, 0);
   await expect.poll(async () => (await stairs(page))[0]?.runs.map((r) => r.risers)).toEqual([9, 9]);
   await page.getByTestId('stair-type-manager').click();
-  await expect(page.getByTestId('stair-type-editor')).toBeVisible();
-  await page.getByTestId('stair-riser-max').last().fill('160');
-  await page.getByTestId('stair-riser-max').last().press('Enter');
+  await expect(page.getByTestId('type-preview')).toBeVisible();
+  await page.getByTestId('fp-sec-rules-head').click();
+  await page.getByTestId('stair-type-riser-max').fill('160');
+  await page.getByTestId('stair-type-riser-max').press('Enter');
   // Nové pojetí (navrh-schodiste-2 část 2.4, K1a): stopa je pevná – změna typu přidá výšku, ramena se sama
   // neprodlouží (dřív 19 × 157,9/314); první rameno má 9 stupnic na původní délce a kontrola nabídne opravu.
   await expect.poll(async () => (await stairs(page))[0]?.label).toBe('19 × 157,9/263');

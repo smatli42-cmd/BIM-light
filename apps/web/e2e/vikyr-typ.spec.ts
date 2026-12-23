@@ -14,6 +14,11 @@ const dormer = async (page: Page) =>
 const roofType = (page: Page, id: string) =>
   page.evaluate((i) => window.__bim!.model().elements[i]?.typeId, id);
 
+async function openSection(page: Page, name: string) {
+  const head = page.getByTestId(`fp-sec-${name}-head`);
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+}
+
 test('navrh-vikyre / etapa 1: typ vikýře v info boxu a v Editoru typů', async ({ page }) => {
   await open(page);
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
@@ -36,17 +41,25 @@ test('navrh-vikyre / etapa 1: typ vikýře v info boxu a v Editoru typů', async
   await expect(page.getByTestId('dormer-info')).toBeVisible();
   await expect(page.getByTestId('dormer-typeId')).toHaveValue(d.settings.typeId);
   await page.getByTestId('dormer-type-edit').click();
-  await expect(page.getByTestId('dormer-type-editor')).toBeVisible();
-  await expect(page.getByTestId('dormer-type-preview')).toContainText('Minerální vata');
+  await expect(page.getByTestId('type-mark')).toHaveValue('V1');
+  await openSection(page, 'walls');
+  const front = page.getByTestId('fp-sec-walls').getByTestId('dormer-front');
+  await expect(front).toContainText('mm');
   // Střecha typu R2 → střecha vikýře se přestaví.
   expect(await roofType(page, d.parts['roof']!)).toBe(r1);
-  await page.getByTestId('dormer-type-roof').selectOption(r2);
+  await openSection(page, 'roof');
+  await page.getByTestId('dormer-roof-own').getByText('vlastní').click();
+  await page.getByTestId('dormer-roof-pick').click();
+  await page.getByTestId('dormer-roof-R2').click();
   await expect.poll(() => roofType(page, d.parts['roof']!)).toBe(r2);
-  // Duplikovat → V2; smazat nejde jen u použitého typu.
-  await expect(page.getByTestId('dormer-type-delete')).toBeDisabled();
-  await page.getByTestId('dormer-type-duplicate').click();
-  await expect(page.getByTestId('dormer-type-mark')).toHaveValue('V2');
-  await page.getByTestId('dormer-type-roof').selectOption('');
+  // Duplikovat → V2; jediný použitý typ smazat nejde.
+  await page.getByTestId('type-more').click();
+  await expect(page.getByTestId('type-delete')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('window-type-duplicate').click();
+  await expect(page.getByTestId('type-mark')).toHaveValue('V2');
+  await openSection(page, 'roof');
+  await page.getByTestId('dormer-roof-own').getByText('jako hlavní').click();
   await page.getByTestId('type-editor-close').click();
   // Přepnutí typu v info boxu: střecha jako hlavní (R1).
   const v2 = await page.evaluate(

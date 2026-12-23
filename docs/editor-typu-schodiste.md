@@ -1,8 +1,8 @@
 # Editor typů – Schodiště a Vikýře: stav a rozhodnutí
 
-Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.6, 2.7 a krok 5 z oddílu 6. **Čeká na schválení**, přepínač
-`?flags=editor-typu-schodiste` (vypnutý = dosavadní formuláře, starý kód zůstává). Ukázka
-`?ukazka=editor-typu-schodiste`. Formát dat 153 má jedno nové pole bez převodu: `description` (popis do výpisu) u typu
+Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.6, 2.7 a krok 5 z oddílu 6. **Schváleno 23. 12. 2026,
+zapnuto natrvalo**, staré formuláře jsou smazané. Ukázka
+`?ukazka=editor-typu-schodiste`. Formát dat 154 má jedno nové pole bez převodu: `description` (popis do výpisu) u typu
 schodiště a vikýře.
 
 ## Kde co je
@@ -62,8 +62,10 @@ schodiště a vikýře.
 
 15. **Rozložení typu s deskou podesty** ji nechá jako samostatný díl Podesta, takže se nakreslené podesty nezmění.
 16. **Nový typ ze vzoru** (`stairType.create` s `from` nebo `assembly`) je vždy čistý vzor z knihovny. Dřív se
-    kopíroval typ v projektu i s úpravami. Příkaz je společný, platí to i bez přepínače; stejně to má zábradlí.
+    kopíroval typ v projektu i s úpravami. Příkaz je společný, platí to všude; stejně to má zábradlí.
 17. **Vybrat kusy** u vikýře vybere jeho stěny a střechu, protože vikýř se v modelu vybírá svými díly.
+18. **Obrázky voleb schodiště** (`type-picture/` v jádře) zmizely se starým formulářem; totéž ukazuje velký náhled.
+    Pole typu v info boxu schodiště zůstala, obrázky tam nebyly.
 
 ## Známá mezera
 

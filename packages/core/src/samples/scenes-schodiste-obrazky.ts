@@ -1,7 +1,6 @@
-// Vzorové schodiště pro obrázky voleb v Editoru typů (požadavek uživatele 2026-12-09, Archicad – náhled u každé
-// volby): rovné s mezipodestou z 1.NP do 2.NP mezi podlahami se skladbou (dole ŽB základová deska + dřevěná
-// podlaha 120, nahoře ŽB strop + dřevěná podlaha 120) a zábradlím vpravo. Obrázky (type-picture/) do něj vloží
-// upravovaný typ a nakreslí řez nebo půdorys jádrem; ukázka zároveň slouží uživateli. Jen příkazy z registru.
+// Vzorové schodiště pro volby v Editoru typů (požadavek uživatele 2026-12-09, Archicad – náhled u každé volby):
+// rovné s mezipodestou z 1.NP do 2.NP mezi podlahami se skladbou (dole ŽB základová deska + dřevěná
+// podlaha 120, nahoře ŽB strop + dřevěná podlaha 120) a zábradlím vpravo. Jen příkazy z registru.
 import { vec } from '../geometry/index.ts';
 import type { Sample, SampleContext } from './types.ts';
 
@@ -28,11 +27,10 @@ export const STAIR_PICTURE_SCENE: Sample = {
   date: '2026-12-09',
   description:
     'Rovné schodiště s mezipodestou mezi podlahami se skladbou (dřevěná podlaha 120 na ŽB deskách), skladba ' +
-    '„ŽB deska s obkladem“, zábradlí vpravo. Na tomto vzoru kreslí program obrázky u voleb typu. Zkus: ' +
-    '1) Vyber schodiště › Typ › Správce typů… (Editor typů › Schodiště): u každé volby je vpravo obrázek – řez ' +
-    'pro tloušťky a zakončení, půdorys pro zobrazení; to, co volba mění, je barevně. 2) Změň Zakončení dole › Tvar ' +
-    'na ozub nebo do líce – obrázek řezu u nástupu se hned překreslí. 3) Najeď na obrázek – bublina jednou větou ' +
-    'řekne, co volba dělá. 4) Záložka Zábradlí: kotvení shora / z boku, výplň, zakončení madla – obrázky taky.',
+    '„ŽB deska s obkladem“, zábradlí vpravo. Zkus: ' +
+    '1) Vyber schodiště › Typ › Správce typů… (Editor typů › Schodiště): najeď na pole – velký náhled přepne ' +
+    'na řez, stupeň nebo půdorys a volbu zvýrazní. 2) Uložení dole a nahoře › Tvar na ozub nebo do líce – řez se ' +
+    'hned překreslí. 3) Záložka Zábradlí: kotvení shora / z boku, výplň, zakončení madla stejně tak.',
   build(c) {
     floors(c);
     const [stairId] = c.run('stair.createPreset', {

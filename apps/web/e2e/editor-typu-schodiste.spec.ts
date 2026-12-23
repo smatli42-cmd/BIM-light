@@ -20,7 +20,7 @@ const part = async (page: Page, mark: string, kind: string) =>
 
 async function open(page: Page, kind: string, mark: string, size = { width: 1600, height: 1000 }) {
   await page.setViewportSize(size);
-  await page.goto(`${SCENE}&flags=editor-typu-schodiste`);
+  await page.goto(SCENE);
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
   await typeKind(page, kind);
@@ -134,7 +134,7 @@ test(`${M} / 1: Vybrat kusy vybere vikýře v modelu, kopie se přiřadí vybran
   expect(await used('VK1')).toBe(2);
 });
 
-test(`${M} / 1: Nový ▾, náhrada při mazání a kopie; bez přepínače dnešní formulář`, async ({ page }) => {
+test(`${M} / 1: Nový ▾, náhrada při mazání a kopie`, async ({ page }) => {
   await open(page, 'dormers', 'VK2');
   await id(page, 'window-type-new').click();
   await id(page, 'type-template-shed').click();
@@ -147,11 +147,6 @@ test(`${M} / 1: Nový ▾, náhrada při mazání a kopie; bez přepínače dne�
   expect(await stair(page, 'SCH4')).toBeNull();
   await undo(page);
   expect(await stair(page, 'SCH4')).not.toBeNull();
-  await page.goto(SCENE);
-  await page.waitForFunction(() => !!window.__bim);
-  await id(page, 'tab-types').click();
-  await typeKind(page, 'stairs');
-  await expect(id(page, 'type-preview')).toHaveCount(0);
 });
 
 test(`${M} / 3: velikost Velké na 1366 × 768 a úzké okno nic neořízne`, async ({ page }) => {

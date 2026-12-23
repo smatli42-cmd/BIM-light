@@ -21,7 +21,7 @@ import {
 import type { MemberEditor } from '../member-types/MemberShell.tsx';
 import { TileButton } from '../shell/inputs.tsx';
 import type { TypeGroup, TypeView } from '../shell/types.ts';
-import { STAIRS_TAB } from '../StairTypes.tsx';
+import { STAIRS_TAB } from '../member-types/tabs.ts';
 import { floorsOf, stairsOf } from './floors.ts';
 import { pickByKeys, STAIR_MEMORY } from './pick-part.ts';
 import { stairDefs, stairHelp, stairRow } from './stair-fields.ts';

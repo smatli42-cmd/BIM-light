@@ -7,30 +7,27 @@ import type { Session } from '../../session/session.ts';
 import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
 import { COVERINGS_TAB } from './covering-tab.ts';
-import { DORMERS_TAB } from './DormerTypes.tsx';
-import { BEAMS_TAB, RAILINGS_TAB } from './member-types/tabs.ts';
-import { STAIRS_TAB } from './StairTypes.tsx';
+import { BEAMS_TAB, DORMERS_TAB, RAILINGS_TAB, STAIRS_TAB } from './member-types/tabs.ts';
 
 /** Hodnota s.typeEditor pro záložku bez vybraného typu (projekt ještě žádný typ okna nemá). */
 export const WINDOWS_TAB = '#okna';
 export const SLABS_TAB = '#desky';
 export const ROOFS_TAB = '#strechy';
 
-/** Druhy s velkým náhledem (kostra shell/). */
-export type ShellKind =
+/** Druhy v okně, všechny s velkým náhledem (kostra shell/). */
+export type Kind =
   | 'walls'
   | 'slabs'
   | 'roofs'
   | 'beams'
   | 'openings'
+  | 'dormers'
+  | 'stairs'
   | 'railings'
   | 'coverings'
   | 'appearances'
   | 'labels'
   | 'materials';
-/** Druhy s vlastním tělem okna. */
-export type OwnKind = 'dormers' | 'stairs';
-export type Kind = ShellKind | OwnKind;
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */
 export const KINDS: [string, string, boolean][] = [

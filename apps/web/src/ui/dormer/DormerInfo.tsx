@@ -7,7 +7,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { DormerFields } from './DormerFields.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
-import { DORMERS_TAB } from '../type-editor/DormerTypes.tsx';
+import { DORMERS_TAB } from '../type-editor/member-types/tabs.ts';
 
 const NEW_KEYS = [
   'typeId',

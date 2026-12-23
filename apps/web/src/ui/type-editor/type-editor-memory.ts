@@ -15,9 +15,7 @@ interface Memory {
 
 const memories = new WeakMap<Session, Memory>();
 /** Seznam, skupiny seznamu a vlastnosti – posouvá se ta část, která se nevejde. */
-const scrollers = (root: Element) => [
-  ...root.querySelectorAll('.te-list, .te-list .material-list, .te-props, .ts-list-scroll, .ts-sections'),
-];
+const scrollers = (root: Element) => [...root.querySelectorAll('.ts-list-scroll, .ts-sections')];
 
 /** Zapamatuje otevřenou záložku a typ (okno volá při každém vykreslení). */
 function noteTypeEditor(s: Session, id: string) {

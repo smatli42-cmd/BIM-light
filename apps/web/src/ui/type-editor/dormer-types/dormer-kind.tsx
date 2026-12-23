@@ -10,7 +10,7 @@ import {
   SHAPE_TILES,
   solidPicture,
 } from '../../dormer-picture/index.ts';
-import { DORMERS_TAB } from '../DormerTypes.tsx';
+import { DORMERS_TAB } from '../member-types/tabs.ts';
 import type { MemberEditor } from '../member-types/MemberShell.tsx';
 import { TileButton } from '../shell/inputs.tsx';
 import type { TypeGroup, TypeView } from '../shell/types.ts';

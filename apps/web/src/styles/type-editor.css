@@ -3,7 +3,6 @@
   width: min(124rem, 96vw);
   height: min(76rem, 90vh);
 }
-/* Do 90vh, ať patička s Hotovo (R1) neubere místo vlastnostem typu. */
 .dialog.dlg.type-editor-dialog {
   max-height: 90vh;
 }
@@ -11,52 +10,8 @@
 .type-editor-dialog .te-wrap {
   overflow: hidden;
 }
-.te-kinds {
-  display: flex;
-  /* 12 záložek: při velikosti Velké se zalomí do druhého řádku (maketa editoru popisek 14). */
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  flex: 1;
-}
 .type-editor-dialog .dlg-title {
   flex: none;
-}
-.te-kinds button {
-  white-space: nowrap;
-  border-radius: var(--r-sm);
-  padding: 0.3rem 1rem;
-}
-.te-kinds button.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.te-body {
-  display: grid;
-  grid-template-columns: 28rem 1fr 46rem;
-  gap: 1.4rem;
-  min-height: 0;
-  flex: 1;
-}
-.te-list,
-.te-props {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  min-height: 0;
-  overflow: auto;
-}
-.te-list .material-list {
-  flex: 1;
-  overflow: auto;
-}
-.te-list .material-row.active {
-  background: var(--accent-soft);
-  color: var(--ink);
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-.te-mark {
-  display: inline-block;
-  min-width: 2.8rem;
 }
 .te-preview {
   display: flex;
@@ -68,20 +23,9 @@
   border-radius: var(--r-sm);
   background: var(--surface);
 }
-.te-kinds button.active:hover,
-.te-kinds button.active:focus {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
 .te-preview {
   min-height: 0;
   overflow: auto;
-}
-@media (max-width: 900px) {
-  .te-body {
-    grid-template-columns: 1fr;
-    overflow: auto;
-  }
 }
 .te-group {
   margin: 0.8rem 0 0.2rem;

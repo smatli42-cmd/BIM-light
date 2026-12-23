@@ -36,12 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'editor-typu-schodiste',
-    description: 'Editor typů › Schodiště a Vikýře v novém okně s velkým náhledem',
-    owner: 'editor-typu',
-    until: '2027-01-08',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

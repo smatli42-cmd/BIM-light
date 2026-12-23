@@ -12,6 +12,9 @@ Schodiště i zábradlí pod i nad rovinou řezu perem 1; pero je ve významech 
 
 ### Obrázky voleb v Editoru typů (2026-12-09) – scéna `?ukazka=schodiste-obrazky-typu`
 
+**Nahrazeno 23. 12. 2026** oknem s velkým náhledem (schváleno 23. 12. 2026, `docs/editor-typu-schodiste.md`), kód
+`type-picture/` je smazaný.
+
 - Požadavek uživatele 2026-12-09: u nastavení schodiště obrázky „co které nastavení znamená a jak vypadá“, jako
   Archicad; zakončení v řezu. **Průzkum:** Archicad (Nastavení schodiště) má u každého panelu (Struktura,
   Stupně, Schodnice, Zakončení dole / nahoře) náhled, který se mění podle zvolené volby a ukazuje zakončení

@@ -5,8 +5,8 @@ oddil: Prvky stavby
 poradi: 43
 ---
 **Typ** drží to, co mají kusy společné: u schodiště konstrukci a díly, u vikýře typy stěn a střechy. Změna typu se
-projeví na všech jeho kusech v modelu. Okno je zatím na vyzkoušení na
-[ukázce schodišť a vikýřů](ukazka:editor-typu-schodiste) s přepínačem `?flags=editor-typu-schodiste`.
+projeví na všech jeho kusech v modelu. Vyzkoušej si to na
+[ukázce schodišť a vikýřů](ukazka:editor-typu-schodiste).
 
 ## Editor typů s velkým náhledem
 

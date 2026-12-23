@@ -106,7 +106,7 @@ export const EDITOR_TYPU_SCHODISTE: Sample = {
   date: '2026-12-23',
   description:
     'Hala s monolitickým, schodnicovým, konzolovým a vřetenovým schodištěm a podkroví se dvěma vikýři ' +
-    '(některé typy nepoužité). Zkus (s přepínačem ?flags=editor-typu-schodiste): 1) Editor typů ▸ Schodiště, ' +
+    '(některé typy nepoužité). Zkus: 1) Editor typů ▸ Schodiště, ' +
     'SCH1: klikni na díl v řezu, změň tloušťku, Spodek nebo přepiš kótu. 2) Nosná konstrukce – dlaždice vymění ' +
     'jen nosný díl. 3) Uložení dole a nahoře. 4) Kresba v půdorysu – čára řezu. 5) SCH2 nemá skladbu: Rozložit ' +
     'na díly. 6) Vikýře ▸ VK1: karta Čelo otevře typ stěny, Zpět na vikýř tě vrátí.',

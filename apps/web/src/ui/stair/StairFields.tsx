@@ -46,11 +46,9 @@ export function Pick(props: {
   value: string;
   items: readonly (readonly [string, string])[];
   on: (v: string) => void;
-  /** Klíč obrázku volby v Editoru typů (type-editor/OptionPicture.tsx). */
-  pic?: string | undefined;
 }) {
   return (
-    <label data-pic={props.pic}>
+    <label>
       {props.label}
       <select
         data-testid={props.testid}
@@ -67,15 +65,9 @@ export function Pick(props: {
   );
 }
 
-export function Num(props: {
-  label: string;
-  testid: string;
-  value: number;
-  on: (v: number) => void;
-  pic?: string | undefined;
-}) {
+export function Num(props: { label: string; testid: string; value: number; on: (v: number) => void }) {
   return (
-    <label data-pic={props.pic}>
+    <label>
       {props.label}
       <NumberInput testid={props.testid} value={props.value} onSet={props.on} />
     </label>
@@ -89,10 +81,9 @@ export function OptNum(props: {
   value: number | null;
   placeholder: string;
   on: (v: number | null) => void;
-  pic?: string | undefined;
 }) {
   return (
-    <label data-pic={props.pic}>
+    <label>
       {props.label}
       <input
         data-testid={props.testid}

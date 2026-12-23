@@ -36,8 +36,8 @@ jako okno (typ + instance). První vikýř v projektu přinese výchozí typ **V
 (rámová stěna 260: omítka, EPS, OSB, KVH s minerální vatou, parozábrana, sádrokarton).
 
 - Typ vyber v info boxu nástroje Vikýř nebo vybraného vikýře (pole *Typ vikýře*).
-- *Upravit typ vikýře…* otevře **Editor typů › Vikýře**: název, značka, typ stěny čela a bočnic, střecha;
-  *Nový*, *Duplikovat*, *Smazat* (jen nepoužitý typ). **Změna typu přestaví všechny vikýře toho typu.**
+- *Upravit typ vikýře…* otevře **Editor typů › Vikýře** s velkým náhledem, viz
+  [Typy schodišť a vikýřů](napoveda:typy-schodist). **Změna typu přestaví všechny vikýře toho typu.**
 - Rohy čela a bočnic jsou **napojené** jako běžný roh stěn – vrstvy se v rohu potkají podle priorit (styl
   rohu jde změnit jako u každého rohu).
 - Čelo **v líci fasády** přeruší nadezdívku pod sebou samo: stěna dostane prázdný otvor v šířce čela, který

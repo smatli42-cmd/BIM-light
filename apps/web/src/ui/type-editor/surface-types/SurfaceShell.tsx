@@ -47,13 +47,12 @@ interface Shell {
   readonly body: ComponentChildren;
 }
 
-export function surfaceShell(s: Session, kind: Kind): Shell | null {
+export function surfaceShell(s: Session, kind: Kind): Shell {
   if (kind === 'coverings')
     return { keep: keepCovering, body: <KindShell key={kind} s={s} kind={COVERING_KIND} /> };
   // Povrch v knihovně zůstane i po Zpět, chybějící vlastní povrch nahradí první použitý.
   if (kind === 'appearances')
     return { keep: () => undefined, body: <KindShell key={kind} s={s} kind={LOOK_KIND} /> };
   if (kind === 'materials') return { keep: keepMaterial, body: <Materials key={kind} s={s} /> };
-  if (kind === 'labels') return { keep: keepLabel, body: <Labels key={kind} s={s} /> };
-  return null;
+  return { keep: keepLabel, body: <Labels key={kind} s={s} /> };
 }
