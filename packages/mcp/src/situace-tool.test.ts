@@ -68,3 +68,29 @@ it('navrh-situace S1 7 a 9: dryRun nic nepošle; parcely přijdou i bez snímku;
   const rows = await call('command_run', { name: 'site.parcels', args: {}, fields: ['number'] });
   expect(JSON.stringify(rows)).toContain('st. 882');
 });
+
+const jpeg = (w: number, h: number) =>
+  new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 8, 8, h >> 8, h & 255, w >> 8, w & 255, 1, 0xff, 0xd9]);
+
+it('základy 6: jedno stažení je jeden krok Zpět; prázdné parcely nesmažou, co v projektu je', async () => {
+  const call = await project();
+  const numbers = async () =>
+    JSON.stringify(await call('command_run', { name: 'site.parcels', args: {}, fields: ['number'] }));
+  const before = await numbers();
+  let parcels: unknown = PARCELS;
+  vi.stubGlobal('fetch', (url: string) => {
+    const [w, h] = (new URL(url).searchParams.get('size') ?? '0,0').split(',').map(Number);
+    const body = url.includes('ORTOFOTO') ? jpeg(w!, h!) : JSON.stringify(parcels);
+    return Promise.resolve(new Response(body));
+  });
+  const done = await call('site_fetchBackdrops', { sheet: 'c3' });
+  expect(done).toMatchObject({ parcels: { count: 1 }, photo: { metresPerPoint: expect.any(Number) } });
+  expect(await numbers()).not.toBe(before);
+  await call('history_undo', {});
+  expect(await numbers()).toBe(before);
+
+  parcels = { type: 'FeatureCollection', features: [] };
+  const empty = await call('site_fetchBackdrops', { sheet: 'c3', photo: false });
+  expect(empty).toMatchObject({ parcels: { error: expect.stringMatching(/mapa tu není/) } });
+  expect(await numbers()).toBe(before);
+});

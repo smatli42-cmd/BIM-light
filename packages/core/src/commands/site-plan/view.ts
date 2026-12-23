@@ -10,7 +10,7 @@ import { styleFromPreset } from '../../style/presets/from-preset.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName } from '../../view/working.ts';
 import { DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
-import { viewOf } from '../lookup.ts';
+import { editableViewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -18,9 +18,9 @@ export const GROUP = 'Situace';
 const STYLE = 'Situace';
 const SCALE = S.number('jmenovatel měřítka (200 = 1:200)', { exclusiveMinimum: 0, maximum: 10_000 });
 
-/** Pohled Situace podle id; jiný pohled odmítne. */
+/** Pohled Situace k úpravě podle id; jiný nebo zamčený pohled odmítne. */
 export function siteViewOf(m: Model, id: Id): View {
-  const v = viewOf(m, id);
+  const v = editableViewOf(m, id);
   return v.kind === 'site' ? v : fail('invalid', `Pohled ${v.name} není situace`);
 }
 

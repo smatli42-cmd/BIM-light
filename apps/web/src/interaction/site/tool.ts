@@ -111,8 +111,9 @@ export class SiteTool implements Tool {
     this.over = this.numberAt(p.world);
   }
 
-  key(_k: KeyInfo) {
-    return false;
+  /** Delete a šipky patří prvkům stavby, které tu vybrat nejde: výběr z vedlejšího okna se nesmí změnit naslepo. */
+  key(k: KeyInfo) {
+    return k.key === 'Delete' || k.key === 'Backspace' || k.key.startsWith('Arrow');
   }
 
   /** Esc: zruší tažení, pak výběr. */

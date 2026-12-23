@@ -4,7 +4,9 @@
 import type { Id, ToolReply } from '@bim-light/core';
 import { boundsOf, type Vec2 } from '@bim-light/core';
 import { viewDrawing } from '../../render/drawings.ts';
+import { activeSite } from '../../interaction/site/surface.ts';
 import { selectIds } from '../../session/groups.ts';
+import { windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { openInActive } from '../../session/windows.ts';
 import { active3d, open3DView, view3d } from '../../view3d/state.ts';
@@ -45,6 +47,17 @@ function zoom2D(s: Session, zoomTo: 'all' | readonly string[]): ToolReply | null
   return null;
 }
 
+/** Přiblížení v okně Situace: celý výřez, nebo stavba; plocha se po přepnutí okna může ještě stavět. */
+async function zoomSite(s: Session, viewId: Id, onlyHouse: boolean): Promise<ToolReply | null> {
+  for (const end = Date.now() + 1500; Date.now() < end; await new Promise((r) => setTimeout(r, 16))) {
+    const surface = activeSite(s);
+    if (surface?.viewId !== viewId) continue;
+    surface.zoomTo(onlyHouse);
+    return null;
+  }
+  return fail('not-in-view', 'Okno Situace se nevykreslilo.');
+}
+
 /** Přiblížení ve 3D: celý obsah (jako při otevření), nebo prvky (scéna se může ještě stavět – zkusí znovu). */
 async function zoom3D(s: Session, zoomTo: 'all' | readonly string[]): Promise<ToolReply | null> {
   if (zoomTo === 'all') {
@@ -59,6 +72,12 @@ async function zoom3D(s: Session, zoomTo: 'all' | readonly string[]): Promise<To
       return fail('not-in-view', 'Prvky nejsou ve 3D pohledu (skryté, nebo jiné podlaží).');
     await new Promise((r) => setTimeout(r, 50));
   }
+}
+
+async function zoom(s: Session, zoomTo: 'all' | readonly string[]): Promise<ToolReply | null> {
+  if (in3D(s)) return zoom3D(s, zoomTo);
+  const site = windowSite(s, s.active);
+  return site ? zoomSite(s, site.id, zoomTo !== 'all') : zoom2D(s, zoomTo);
 }
 
 const zoomArg = (z: unknown): 'all' | string[] | null =>
@@ -81,7 +100,7 @@ export async function liveView(s: Session, args: Record<string, unknown>): Promi
   if (mode === '2d' && in3D(s)) openInActive(s, s.viewId);
   const zoomTo = zoomArg(args['zoomTo']);
   if (args['zoomTo'] !== undefined && !zoomTo) return fail('invalid', 'zoomTo: pole id prvků, nebo "all"');
-  const err = zoomTo ? (in3D(s) ? await zoom3D(s, zoomTo) : zoom2D(s, zoomTo)) : null;
+  const err = zoomTo ? await zoom(s, zoomTo) : null;
   s.changed();
   return err ?? { ok: true, data: { view: viewOf(s) } };
 }

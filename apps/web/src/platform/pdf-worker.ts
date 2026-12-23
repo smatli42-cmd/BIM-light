@@ -56,8 +56,9 @@ const port = self as unknown as {
 
 port.onmessage = async ({ data }) => {
   if (data === 'warm') {
-    // Neúspěch nevadí: knihovny se zkusí načíst znovu při exportu.
-    await Promise.allSettled([import('@bim-light/core/pdf'), loadSolidKernel()]);
+    await Promise.all([import('@bim-light/core/pdf'), loadSolidKernel()]).catch((e: unknown) =>
+      port.postMessage({ kind: 'error', message: String(e) }),
+    );
     return;
   }
   try {

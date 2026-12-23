@@ -139,7 +139,11 @@ export class Router {
     if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);
     if (t.name === DXF_TOOL) return this.importDxf(args);
     if (t.name === SITUACE_TOOL)
-      return fetchBackdrops(args, (name, a) => this.run('command_run', { name, args: a }));
+      return fetchBackdrops(
+        args,
+        (name, a) => this.run('command_run', { name, args: a }),
+        (write) => this.inBatch('Podklady situace', write),
+      );
     // Nástroj programu otevře port mostu naživo (jen okno, které program potřebuje, drží port).
     if (t.name.startsWith('app.')) await this.live?.open();
     if (t.name === 'app.list') {
@@ -179,6 +183,16 @@ export class Router {
     if (STANDARDS_TOOL_NAMES.has(t.name)) return this.bridge.standardsTool(t.name, args, this.liveCall());
     if (isPdfExport(t.name, args)) return exportFromApp(this.liveCall(PDF_TIMEOUT_MS), t.name, args);
     return this.forward(t.name, args);
+  }
+
+  /** Zápisy jako jedna dávka; je-li už otevřená, begin se odmítne a zápisy zůstanou v ní. */
+  private async inBatch<T>(label: string, write: () => Promise<T>): Promise<T> {
+    const own = !(await this.run('ai_batch', { action: 'begin', label })).isError;
+    try {
+      return await write();
+    } finally {
+      if (own) await this.run('ai_batch', { action: 'commit' });
+    }
   }
 
   /** Import DXF: soubor čte most, značky zakládá jádro přes command_run (v programu i v souboru). */

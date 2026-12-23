@@ -55,7 +55,8 @@ export class BackdropCheck {
     private readonly current: () => Model,
     private readonly net: Net,
     private readonly changed: () => void,
-    private readonly apply: (f: Fresh) => boolean,
+    /** Zapíše novější data jedním krokem Zpět. */
+    private readonly apply: (list: readonly Fresh[]) => boolean,
   ) {
     const m = current();
     const row = (key: string, name: string, when: string): CheckRow =>
@@ -85,12 +86,14 @@ export class BackdropCheck {
     return this.rows.filter((r) => r.state === 'changed');
   }
 
-  replace(key: string) {
-    const f = this.fresh.get(key);
-    if (f && this.apply(f)) this.set(key, 'done', 'Nahrazeno');
-  }
+  replace = (key: string) => this.write([key]);
 
-  replaceAll = () => this.changes.forEach((r) => this.replace(r.key));
+  replaceAll = () => this.write(this.changes.map((r) => r.key));
+
+  private write(keys: readonly string[]) {
+    const list = keys.flatMap((k) => this.fresh.get(k) ?? []);
+    if (list.length && this.apply(list)) list.forEach((f) => this.set(f.key, 'done', 'Nahrazeno'));
+  }
 
   close() {
     this.closed = true;

@@ -28,6 +28,16 @@ describe('navrh-situace S1 2: čísla parcel z katastru', () => {
     expect(parcels.find((p) => p.number === '179/4')).toMatchObject({ landKind: 5 });
   });
 
+  it('navrh-teren 3.1: oříznutá nebo prázdná odpověď je chyba, jinak by se chybějící parcely smazaly', async () => {
+    const reply = (over: object) => {
+      const text = JSON.stringify({ type: 'FeatureCollection', features: [], ...over });
+      return { download: () => Promise.resolve(Uint8Array.from(text, (c) => c.charCodeAt(0))) };
+    };
+    await expect(fetchSiteParcels(reply({}), BOX)).rejects.toThrow(/mapa tu není/);
+    for (const cut of [{ exceededTransferLimit: true }, { properties: { exceededTransferLimit: true } }])
+      await expect(fetchSiteParcels(reply(cut), BOX)).rejects.toThrow(/Zmenši/);
+  });
+
   it('místa čísel nepřijdou: parcely zůstanou, jen bez nich', async () => {
     const { parcels, labels } = await fetchSiteParcels(
       net(() => Promise.reject(new Error('x'))),

@@ -74,8 +74,8 @@ async function call<T>(run: Run, name: string, args: Record<string, unknown>): P
   return data;
 }
 
-/** Jeden podklad: výsledek, nebo důvod, proč chybí. */
-const attempt = async (what: () => Promise<Record<string, unknown>>): Promise<Record<string, unknown>> => {
+/** Výsledek, nebo důvod, proč podklad chybí. */
+const attempt = async <T>(what: () => Promise<T>): Promise<T | { error: string }> => {
   try {
     return await what();
   } catch (e) {
@@ -84,23 +84,37 @@ const attempt = async (what: () => Promise<Record<string, unknown>>): Promise<Re
   }
 };
 
-async function parcels(run: Run, box: JtskBox, fetched: string) {
+/** Stažený podklad: zápis do projektu vrátí, co se povedlo. */
+type Write = () => Promise<Record<string, unknown>>;
+
+async function parcels(run: Run, box: JtskBox, fetched: string): Promise<Write> {
   const got = await fetchSiteParcels({ download }, box);
-  await call(run, 'site.setParcels', { parcels: got.parcels.map((p) => ({ ...p, fetched })), box });
-  return { count: got.parcels.length, numbersFromCadastre: got.labels };
+  return async () => {
+    await call(run, 'site.setParcels', { parcels: got.parcels.map((p) => ({ ...p, fetched })), box });
+    return { count: got.parcels.length, numbersFromCadastre: got.labels };
+  };
 }
 
-async function photo(run: Run, box: JtskBox, s: SiteSheet, fetched: string, viewId: unknown) {
+async function photo(run: Run, box: JtskBox, s: SiteSheet, fetched: string, viewId: unknown): Promise<Write> {
   const data = await fetchPhoto({ download }, box, photoSize(s));
   const image = { box, data, origin: 'cuzk', fetched };
-  await call(run, 'site.addBackdrop', { image, ...(typeof viewId === 'string' && { viewId }) });
-  return { kB: Math.round(data.length / 1024), metresPerPoint: s.pixel };
+  return async () => {
+    await call(run, 'site.addBackdrop', { image, ...(typeof viewId === 'string' && { viewId }) });
+    return { kB: Math.round(data.length / 1024), metresPerPoint: s.pixel };
+  };
 }
 
 const isPoint = (v: unknown): v is JtskPoint =>
   Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number');
 
-export async function fetchBackdrops(args: Record<string, unknown>, run: Run): Promise<McpResult> {
+/** Zápisy `write` jako jeden krok Zpět; uvnitř dávky, kterou otevřela AI, se k ní jen přidají. */
+export type InBatch = <T>(write: () => Promise<T>) => Promise<T>;
+
+export async function fetchBackdrops(
+  args: Record<string, unknown>,
+  run: Run,
+  inBatch: InBatch,
+): Promise<McpResult> {
   const sheet = SITE_SHEETS.find((s) => s.key === args['sheet']);
   if (!sheet) return error('invalid', 'sheet musí být c1, c2 nebo c3');
   if (args['center'] !== undefined && !isPoint(args['center']))
@@ -116,12 +130,13 @@ export async function fetchBackdrops(args: Record<string, unknown>, run: Run): P
     if (args['dryRun'] === true) return { content: [text({ dryRun: true, ...sent })] };
     const now = new Date();
     const day = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-    // Stahuje se po sobě: výpadek jedné služby druhý podklad nezahodí a zápisy jdou v daném pořadí.
-    const out = {
-      ...sent,
-      parcels: want.parcels ? await attempt(() => parcels(run, box, day)) : null,
-      photo: want.photo ? await attempt(() => photo(run, box, sheet, day, args['viewId'])) : null,
-    };
+    // Výpadek jedné služby druhý podklad nezahodí. Zapisuje se až po stažení všeho: jedno stažení = jeden krok Zpět.
+    const [p, f] = await Promise.all([
+      want.parcels ? attempt(() => parcels(run, box, day)) : null,
+      want.photo ? attempt(() => photo(run, box, sheet, day, args['viewId'])) : null,
+    ]);
+    const store = async (w: Write | { error: string } | null) => (typeof w === 'function' ? attempt(w) : w);
+    const out = await inBatch(async () => ({ ...sent, parcels: await store(p), photo: await store(f) }));
     return { content: [text(out)] };
   } catch (e) {
     if (e instanceof CuzkError) return error('invalid', e.message);
