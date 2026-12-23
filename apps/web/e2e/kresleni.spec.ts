@@ -218,7 +218,7 @@ test.describe('závada: stěna k jiné stěně jiné šířky se někdy nenapoj�
     await clickAt(page, -2000, 3300);
     await page.keyboard.press('Escape');
     const m = await model(page);
-    const rels = Object.values(m.relations);
+    const rels = Object.values(m.relations).filter((r) => r.kind === 'wall-connection');
     const fresh = Object.values(m.elements).at(-1)!;
     const link = rels.find((r) => r.related.wallId === fresh.id || r.relating.wallId === fresh.id);
     expect(link?.relating).toEqual({ wallId: left, at: 'ATPATH' });
@@ -231,7 +231,7 @@ test.describe('závada: stěna k jiné stěně jiné šířky se někdy nenapoj�
     await clickAt(page, 0, -2000);
     await clickAt(page, 0, 2000);
     await page.keyboard.press('Escape');
-    const rels = Object.values((await model(page)).relations);
+    const rels = Object.values((await model(page)).relations).filter((r) => r.kind === 'wall-connection');
     expect(rels.filter((r) => r.relating.at === 'ATPATH' && r.related.at === 'ATPATH')).toHaveLength(1);
   });
 });

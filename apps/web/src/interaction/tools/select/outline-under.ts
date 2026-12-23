@@ -1,6 +1,7 @@
 // Prvek s obrysem pod kurzorem v půdorysu (zábradlí, schodiště, skříň, otvor v desce, deska, střecha) – pořadí
 // zkoušení při výběru; vyčleněno ze slab-modes.ts (velikost souboru, základ 33).
 import {
+  footingsAt,
   furnitureUnder,
   railingsAt,
   roofsAt,
@@ -24,6 +25,9 @@ export function roofUnder(s: Session, p: PointerInfo, lines: boolean): Id | null
 export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; id: Id } | null {
   if (s.screen.isolate || !s.filter.slabs) return null;
   const tol = s.viewport.px(2);
+  // Půdorys základů: jiné prvky v něm nejsou.
+  const footing = footingsAt(s.model, s.view, p.world)[0];
+  if (footing) return { kind: 'footing', id: footing };
   // Značka 2D (Z1) leží nad modelem – zkouší se první.
   const symbol = symbolsAt(s.model, s.view, p.world)[0];
   if (symbol) return { kind: 'symbol', id: symbol };

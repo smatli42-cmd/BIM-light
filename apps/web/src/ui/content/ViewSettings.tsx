@@ -105,7 +105,10 @@ export function ViewSettings({ s, viewId }: { s: Session; viewId: Id }) {
       <NameField s={s} viewId={viewId} name={v.name} />
       <FolderField s={s} viewId={viewId} folder={v.folder ?? ''} />
       <Row label="Zdroj">
-        <input value={`Půdorys ${s.model.storeys[v.storeyId]?.name ?? ''}`} disabled />
+        <input
+          value={`${v.kind === 'foundation' ? 'Půdorys základů pod' : 'Půdorys'} ${s.model.storeys[v.storeyId]?.name ?? ''}`}
+          disabled
+        />
       </Row>
       <StyleField s={s} viewId={viewId} styleId={v.styleId} />
       <Row label="Měřítko">
@@ -115,13 +118,15 @@ export function ViewSettings({ s, viewId }: { s: Session; viewId: Id }) {
           onPick={(scale) => s.run('view.setScale', { viewId, scale })}
         />
       </Row>
-      <Row label="Řezná rovina (mm)">
-        <NumberInput
-          testid="vs-cut"
-          value={v.cutPlane}
-          onSet={(height) => s.run('view.setCutPlane', { viewId, height })}
-        />
-      </Row>
+      {v.kind !== 'foundation' && (
+        <Row label="Řezná rovina (mm)">
+          <NumberInput
+            testid="vs-cut"
+            value={v.cutPlane}
+            onSet={(height) => s.run('view.setCutPlane', { viewId, height })}
+          />
+        </Row>
+      )}
       <PhaseAndVariant s={s} view={v} />
       {source && source.id !== v.id && (
         <button

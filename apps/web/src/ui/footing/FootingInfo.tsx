@@ -1,0 +1,208 @@
+// Vybraný základový pas (maketa N3): typ, vazba na stěnu, výšky a výsledek. Každá změna je příkaz footing.update
+// (ruční úprava kusu, přežije přepočet); Zrušit ruční úpravy vrátí hodnoty ze založení a typu.
+import {
+  footingCandidate,
+  footingLength,
+  footingLocks,
+  footingQuantities,
+  groundLevel,
+  round2,
+  solvedFooting,
+  totalQuantities,
+  type Footing,
+  type FootingSolved,
+} from '@bim-light/core';
+import { useState } from 'preact/hooks';
+import type { Session } from '../../session/session.ts';
+import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
+import { BottomField, dec, Info, mm, MmField, TopFields, TypeField } from './fields.tsx';
+
+type Update = (p: Record<string, unknown>) => void;
+const same = <T,>(xs: readonly T[]): boolean => xs.every((x) => JSON.stringify(x) === JSON.stringify(xs[0]));
+
+type EndKey = 'start' | 'end';
+const ENDS: readonly EndKey[] = ['start', 'end'];
+
+/** „roh“ u spojeného konce, přesah v mm u volného; různé konce lomítkem. */
+function endsText(f: FootingSolved): string {
+  const text = ENDS.map((e, i) =>
+    f.ends[e] === 'joined' ? 'roh' : String(f.values.ends[i] ?? f.type.endExtension),
+  );
+  return text[0] === text[1] ? (text[0] ?? '') : text.join(' / ');
+}
+
+/** Přesah volného konce; spojený konec drží napojení stěn. */
+function EndsField({ f, update }: { f: FootingSolved; update: Update }) {
+  if (ENDS.every((e) => f.ends[e] === 'joined'))
+    return (
+      <label>
+        Přesah konce
+        <input data-testid="footing-ends" value="roh" readOnly title="Oba konce drží napojení stěn" />
+      </label>
+    );
+  return (
+    <MmField
+      label="Přesah konce"
+      testid="footing-ends"
+      title="Přesah volného konce za stěnu; prázdné = podle typu"
+      value={endsText(f)}
+      onSet={(v) => update({ ends: ENDS.map((e) => (f.ends[e] === 'free' ? v : null)) })}
+    />
+  );
+}
+
+function HostSection({ s, list, update }: { s: Session; list: readonly FootingSolved[]; update: Update }) {
+  const first = list[0] as FootingSolved;
+  const c = first.wall && footingCandidate(s.model, first.wall);
+  const under = first.footing.place.on === 'host';
+  return (
+    <Section
+      title="Vazba na stěnu"
+      info="Pas sleduje střed nosné vrstvy stěny. V rohu a v T se pasy spojí samy."
+    >
+      {list.length === 1 && (
+        <Info
+          label="Pod stěnou"
+          testid="footing-host"
+          value={c ? `${c.place} ${c.thickness}` : 'samostatný pas'}
+        />
+      )}
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid="footing-follow"
+          checked={under}
+          onChange={(e) => update({ followWall: e.currentTarget.checked })}
+        />
+        Jde se stěnou
+      </label>
+      <div class="ft-two">
+        <MmField
+          label="Odsazení osy"
+          testid="footing-offset"
+          value={same(list.map((f) => f.values.offset)) ? first.values.offset : ''}
+          onSet={(offset) => update({ offset: offset ?? 0 })}
+        />
+        {list.length === 1 && <EndsField f={first} update={update} />}
+      </div>
+    </Section>
+  );
+}
+
+function LevelSection({ s, list, update }: { s: Session; list: readonly FootingSolved[]; update: Update }) {
+  const first = list[0] as FootingSolved;
+  const { range, floor, values } = first;
+  return (
+    <Section
+      title="Výšky"
+      info="Základová spára je úroveň, na které pas stojí. Horní líc drží deska nad ním."
+    >
+      <TopFields
+        value={values.top}
+        floor={floor}
+        current={range.top}
+        testid="footing"
+        onSet={(top) => update({ top })}
+      />
+      <BottomField
+        bottom={values.bottom}
+        floor={floor}
+        testid="footing"
+        onSet={(bottom) => update({ bottom })}
+      />
+      <Info
+        label="Pod upraveným terénem"
+        testid="footing-depth"
+        value={`${mm(groundLevel(s.model, first.footing.storeyId) - range.bottom)} mm`}
+      />
+    </Section>
+  );
+}
+
+function ResultSection({ list }: { list: readonly FootingSolved[] }) {
+  const one = list.length === 1 ? list[0] : undefined;
+  const q = one ? footingQuantities(one) : totalQuantities(list);
+  const work = list.some((f) => f.type.pour === 'formwork');
+  const length = list.reduce((t, f) => t + footingLength(f), 0);
+  return (
+    <Section title="Výsledek" info="Průnik v rohu se počítá jednou.">
+      <Info label="Délka osy" testid="footing-length" value={`${mm(length)} mm`} />
+      <Info
+        label={one ? 'Beton pasu' : 'Beton pasů'}
+        testid="footing-concrete"
+        value={`${dec(round2(q.concrete))} m³`}
+      />
+      {q.formwork > 0 && (
+        <Info label="Ztracené bednění" testid="footing-formwork" value={`${dec(round2(q.formwork))} m²`} />
+      )}
+      <Info label="Pro výkop" value={work ? 'spára, obrys + 600' : 'spára, obrys pasu'} />
+    </Section>
+  );
+}
+
+/** Záložka Typ: části pasu ke čtení (karta v Editoru typů přijde v kroku 1c). */
+function TypeTab({ f }: { f: FootingSolved }) {
+  return (
+    <Section title="Skladba pasu" info="Části shora dolů; platí pro všechny pasy typu.">
+      <div class="ib-composition" data-testid="footing-parts">
+        {f.parts.map(({ part, z0, z1 }) => (
+          <Info key={part.id} label={part.name} value={`${mm(f.widths[part.id] ?? 0)} × ${mm(z1 - z0)}`} />
+        ))}
+        <Info label="Beton" value={f.type.concreteClass} />
+      </div>
+      <p class="muted">Šířka × výška v mm.</p>
+    </Section>
+  );
+}
+
+function Actions({ s, footings }: { s: Session; footings: readonly Footing[] }) {
+  const footingIds = footings.map((f) => f.id);
+  const manual = footings.some((f) => footingLocks(f).length);
+  return (
+    <div class="ib-buttons">
+      {manual && (
+        <button
+          data-testid="footing-reset"
+          title="Vrátí osu, šířku, výšky a přesahy podle založení a typu"
+          onClick={() => s.run('footing.resetManual', { footingIds })}
+        >
+          Zrušit ruční úpravy
+        </button>
+      )}
+      <button data-testid="footing-delete" onClick={() => s.run('footing.delete', { footingIds })}>
+        Smazat <kbd>Del</kbd>
+      </button>
+    </div>
+  );
+}
+
+export function SelectedFootingsInfo({ s, footings }: { s: Session; footings: readonly Footing[] }) {
+  const [tab, setTab] = useState<'instance' | 'type'>('instance');
+  const list = footings.flatMap((f) => solvedFooting(s.model, f.id) ?? []);
+  const first = list[0];
+  if (!first) return <Actions s={s} footings={footings} />;
+  const footingIds = footings.map((f) => f.id);
+  const update: Update = (p) => s.run('footing.update', { footingIds, ...p });
+  const oneType = same(list.map((f) => f.type.id));
+  return (
+    <div data-testid="footing-info">
+      <InstanceTypeTabs value={tab} onPick={setTab} />
+      <TypeField
+        s={s}
+        value={oneType ? first.type.id : ''}
+        testid="footing-type"
+        onPick={(typeId) => s.run('footing.setType', { footingIds, typeId })}
+      />
+      {tab === 'type' ? (
+        oneType && <TypeTab f={first} />
+      ) : (
+        <>
+          <HostSection s={s} list={list} update={update} />
+          <LevelSection s={s} list={list} update={update} />
+          <ResultSection list={list} />
+          <Actions s={s} footings={footings} />
+        </>
+      )}
+    </div>
+  );
+}

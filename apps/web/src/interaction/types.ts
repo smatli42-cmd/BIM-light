@@ -48,6 +48,7 @@ export type ToolId =
   | 'door'
   | 'arc'
   | 'slab'
+  | 'footing'
   | 'roof'
   | 'dormer'
   | 'roofWindow'
@@ -122,6 +123,8 @@ export interface Overlay {
   readonly snap?: { readonly point: Vec2; readonly label: string } | null;
   /** Náhled stěn (obrysy v mm). */
   readonly ghosts?: readonly (readonly Vec2[])[];
+  /** Čárkované obrysy (náhled základů pod stěnami, mm). */
+  readonly dashed?: readonly (readonly Vec2[])[];
   /** Šedý náhled toho, co ještě zbývá nakreslit (zbylé stupně schodiště, doplněk E1). */
   readonly pending?: readonly (readonly Vec2[])[];
   /** Pomocné úsečky (osa zrcadlení, směr otočení…). */
@@ -166,6 +169,8 @@ export interface Tool {
   escape(): boolean;
   overlay(): Overlay;
   tracker(): readonly TrackerField[] | null;
+  /** Bublina u kurzoru místo řádků trackeru: tučný název a věta (nástroj Základy). */
+  bubble?(): { readonly title: string; readonly text: string } | null;
   /**
    * Zpět / Znovu při rozdělané operaci (revize 50-2): true = nástroj krok vyřídil sám a obecné Zpět se
    * neprovede (řetěz stěn: krok zpět v řetězu). Bez metody nebo při false jde krok do historie editoru.

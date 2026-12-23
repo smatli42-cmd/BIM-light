@@ -4,6 +4,7 @@
 import { flag } from '../../flags.ts';
 import { NewFurnitureInfo } from './NewFurnitureInfo.tsx';
 import { NewSymbolInfo } from './NewSymbolInfo.tsx';
+import { NewFootingInfo } from '../footing/NewFootingInfo.tsx';
 import { NewItemInfo } from '../item/NewItemInfo.tsx';
 import { NewElectroInfo } from '../electro/NewElectroInfo.tsx';
 import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
@@ -56,6 +57,7 @@ function Selection({ s }: { s: Session }) {
 export const CREATE_TOOLS: readonly ToolId[] = [
   ...WALL_TOOLS,
   'slab',
+  'footing',
   'roof',
   'dormer',
   'roofWindow',
@@ -94,6 +96,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (groupUi(s).edit && id === 'select') return <EditModeInfo s={s} />;
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;
+  if (id === 'footing') return <NewFootingInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;
   if (id === 'dormer') return <NewDormerInfo s={s} />;
   if (id === 'stair') return <NewStairInfo s={s} />;

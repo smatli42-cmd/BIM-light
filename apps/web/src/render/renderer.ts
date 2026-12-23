@@ -22,7 +22,15 @@ import { drawDrawing, drawPrimitive, type RenderContext } from './primitives.ts'
 import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
 import { viewDrawing } from './drawings.ts';
 import { windowFlipGrips } from '../interaction/tools/select/window-flip.ts';
-import { AUX, drawGrips, drawJoinMarkers, drawOverlay, drawWallOutlines, SELECT } from './overlay.ts';
+import {
+  AUX,
+  drawGrips,
+  drawJoinMarkers,
+  drawOverlay,
+  drawFootingSelection,
+  drawWallOutlines,
+  SELECT,
+} from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
 import { outlined } from './outlines.ts';
 import { drawMarked, type Mark } from './highlight.ts';
@@ -77,6 +85,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawModel(r, s, model, hidden, new Set(s.cursor.inside ? (o.hover ?? []) : []));
   if (s.screen.trace.over) drawTrace(r, s, model);
   const sel = s.selection;
+  drawFootingSelection(ctx, s, sel.of('footingIds'), model);
   drawWallOutlines(ctx, s, outlined(sel), SELECT, 2, model);
   drawRoofLabels(ctx, s, model);
   drawFrameLocks(ctx, s, model);

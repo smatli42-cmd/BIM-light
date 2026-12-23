@@ -1,6 +1,7 @@
 // Sady palety C podle schválené makety (revize rozhraní R3, varianta B, app1.js PAL): půdorys a řez (model),
 // výkres (sheet), Editor 2D (d2) a razítko. Názvy, ikony a pořadí jsou z makety; klíč tlačítka `tool-<nástroj>`
 // je stejný jako v dosavadní paletě (testy a nápověda). Akci dodá MainPalette / paleta okna podle `tool`.
+import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { IconName } from '../icons/paths.ts';
 import type { PalGroup, PalSet, PalTool } from './pal-model.ts';
@@ -69,6 +70,19 @@ export const FURNITURE_LIB: PalTool = {
 /** Terén: v maketě poslední v Modelovat; bez terénu otevře průvodce, s terénem ho vybere. */
 const TERRAIN: PalTool = { id: 'tool-terrain', label: 'Terén', icon: 'terrain', action: 'terrain' };
 
+/** Založit pod stěnami…: v rodině Základy, otevře okno zakládání celého domu. */
+export const FOUNDATION_WALLS: PalTool = {
+  id: 'pal-foundation-walls',
+  label: 'Založit pod stěnami…',
+  icon: 'footing-walls',
+  action: 'foundation-walls',
+};
+
+/** Rodina Základy (Z1) za přepínačem `zaklady`: Pas a Založit pod stěnami. */
+const FOUNDATION: readonly PalTool[] = flag('zaklady')
+  ? [fam('foundation', 'Základy', [t('footing', 'Pas', 'footing'), FOUNDATION_WALLS])]
+  : [];
+
 const MODEL_GROUP: PalGroup = {
   id: 'model',
   name: 'Modelovat',
@@ -78,6 +92,7 @@ const MODEL_GROUP: PalGroup = {
     t('door', 'Dveře', 'door'),
     t('opening', 'Otvor', 'opening'),
     t('slab', 'Deska', 'slab'),
+    ...FOUNDATION,
     fam('roof', 'Střecha', [
       t('roof', 'Střecha', 'roof'),
       t('dormer', 'Vikýř', 'dormer'),

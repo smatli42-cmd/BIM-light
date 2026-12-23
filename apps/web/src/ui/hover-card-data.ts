@@ -80,6 +80,7 @@ const OTHER_ICONS: Partial<Record<string, IconName>> = {
   stair: 'stair',
   railing: 'railing',
   cabinet: 'cabinet',
+  footing: 'footing',
   dimension: 'dimension',
   planLevelDim: 'dimension',
   section: 'section',

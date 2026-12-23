@@ -3,8 +3,28 @@
 import { orderedStyles, styleOfView } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
+import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { openInActive } from '../session/windows.ts';
+
+type ViewKind = 'plan' | 'foundation';
+
+/** Druh nového pohledu: půdorys podlaží, nebo půdorys základů pod ním. */
+function KindSelect(p: { value: ViewKind; onPick: (v: ViewKind) => void }) {
+  return (
+    <label>
+      Druh
+      <select
+        data-testid="new-view-kind"
+        value={p.value}
+        onChange={(e) => p.onPick(e.currentTarget.value as ViewKind)}
+      >
+        <option value="plan">Půdorys</option>
+        <option value="foundation">Půdorys základů</option>
+      </select>
+    </label>
+  );
+}
 
 export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   const storeys = Object.values(s.model.storeys);
@@ -12,13 +32,15 @@ export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   const [storeyId, setStorey] = useState(s.storeyId);
   const [styleId, setStyle] = useState(s.view.styleId);
   const [scale, setScale] = useState(s.model.display.styles[s.view.styleId]?.defaultScale ?? 100);
+  const [kind, setKind] = useState<ViewKind>('plan');
   const create = () => {
-    const r = s.run('view.create', { storeyId, styleId, scale });
+    const r = s.run('view.create', { storeyId, styleId, scale, ...(kind === 'foundation' && { kind }) });
     if (r.ok && r.created[0]) openInActive(s, r.created[0]);
     onDone();
   };
   return (
     <span class="new-view" data-testid="new-view">
+      {flag('zaklady') && <KindSelect value={kind} onPick={setKind} />}
       <label>
         Podlaží
         <select

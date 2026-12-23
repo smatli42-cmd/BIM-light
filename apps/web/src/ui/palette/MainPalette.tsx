@@ -3,7 +3,9 @@
 // přešel z horní lišty sem; Knihovna nábytku… otevře seznam nábytku vedle palety (do F' Knihovna, R6).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { windowSheet } from '../../session/section-windows.ts';
+import { openUnderWalls } from '../../session/footing-state.ts';
 import type { Session } from '../../session/session.ts';
+import { is3DFocused } from '../../view3d/state.ts';
 import { FurnitureList } from '../furniture/FurnitureMenu.tsx';
 import { openOrganizer, pick } from '../sheet/organizer-actions.ts';
 import { WallTypePick } from '../layout/QuickPick.tsx';
@@ -44,6 +46,11 @@ export function MainPalette({ s }: { s: Session }) {
   };
   const tools = setEntries(s, set, {
     'furniture-lib': { hint: 'Nová skříň nebo nábytek z knihovny po kategoriích', run: () => setLib(true) },
+    'foundation-walls': {
+      hint: s.registry.get('foundation.createUnderWalls')?.description,
+      disabled: is3DFocused(s),
+      run: () => openUnderWalls(s),
+    },
     'place-view': organizer,
     'place-table': organizer,
     terrain: {

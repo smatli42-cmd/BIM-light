@@ -12,6 +12,7 @@ import { phaseChoice, phaseFilters, phaseTarget } from '../bottom/phase.tsx';
 import { TempSection } from '../infobox/TempSection.tsx';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { newViewFromWindow } from '../../session/view-actions.ts';
+import { FoundationGroup, Storeys3dRow } from '../footing/FoundationGroup.tsx';
 import { Group, Groups, InfoHead, Row } from './parts.tsx';
 import { CheckGroup } from './check-group.tsx';
 import { LabelGroup, LayersGroup, PickGroup } from './view-groups.tsx';
@@ -36,6 +37,8 @@ function ViewHead({ s, kind }: { s: Session; kind: Kind }) {
     const sec = windowSection(s, s.active);
     return <InfoHead icon="section" title={sec?.name ?? 'Řez'} sub="nic nevybráno" />;
   }
+  if (v.kind === 'foundation')
+    return <InfoHead icon="footing" title="Půdorys základů" sub={`pod ${storey}`} />;
   if (!v.saved) return <InfoHead icon="plan" title={`Půdorys ${storey}`} sub="nic nevybráno" />;
   const back = () => (activate(s, s.active), openStorey(s, v.storeyId));
   return (
@@ -148,8 +151,9 @@ function ViewGroup({ s, kind }: { s: Session; kind: Kind }) {
   return (
     <Group s={s} k="pohled" icon="eye" title="Pohled" sum={`${set}${scale}`}>
       <SetRow s={s} kind={kind} />
+      {kind === '3d' && <Storeys3dRow s={s} />}
       <ScaleRow s={s} kind={kind} />
-      {kind === 'plan' && <CutRow s={s} />}
+      {kind === 'plan' && s.view.kind !== 'foundation' && <CutRow s={s} />}
       <PhaseRow s={s} />
       {canSave && (
         <Button
@@ -166,14 +170,17 @@ function ViewGroup({ s, kind }: { s: Session; kind: Kind }) {
 
 export function ViewInfo({ s }: { s: Session }) {
   const t = target(s);
+  // V půdorysu základů jiné prvky nejsou: filtr výběru a hromadné popisky stěn tam nemají co dělat.
+  const foundation = t.kind === 'plan' && s.view.kind === 'foundation';
   return (
     <>
       <ViewHead s={s} kind={t.kind} />
       <Groups>
         <ViewGroup s={s} kind={t.kind} />
+        {t.kind === '3d' && <FoundationGroup s={s} />}
         <LayersGroup s={s} kind={t.kind} />
-        <PickGroup s={s} />
-        {t.kind !== '3d' && <LabelGroup s={s} />}
+        {!foundation && <PickGroup s={s} />}
+        {t.kind !== '3d' && !foundation && <LabelGroup s={s} />}
         <CheckGroup s={s} />
       </Groups>
       <TempSection s={s} />

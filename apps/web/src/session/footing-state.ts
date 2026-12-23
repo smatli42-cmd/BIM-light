@@ -1,0 +1,196 @@
+// Nástroj Základy (Z1, maketa N1 a N2): výchozí nastavení nového pasu a rozpracované okno Založit pod stěnami.
+// Stav rozhraní mimo model, jeden na session; model mění jen příkazy footing.create a foundation.createUnderWalls.
+import {
+  DEFAULT_FOOTING_BOTTOM,
+  DEFAULT_FOOTING_KEY,
+  footingCandidates,
+  footingTypeOption,
+  foundation,
+  hasBaseSlab,
+  workingViewOf,
+  type FootingAxis,
+  type FootingCandidate,
+  type FootingSolved,
+  type FootingTop,
+  type Id,
+  type Model,
+} from '@bim-light/core';
+import type { Session } from './session.ts';
+import { openInActive } from './windows.ts';
+
+export interface FootingDefaults {
+  /** Id typu projektu, nebo klíč knihovny. */
+  typeRef: string;
+  /** null = podle typu. */
+  axis: FootingAxis | null;
+  offset: number;
+  /** Přesah volného konce; null = podle typu. */
+  extension: number | null;
+  top: FootingTop;
+  /** Základová spára od podlahy podlaží (mm). */
+  bottom: number;
+}
+
+const defaults = new WeakMap<Session, FootingDefaults>();
+
+export function footingDefaults(s: Session): FootingDefaults {
+  let d = defaults.get(s);
+  if (!d) {
+    d = {
+      typeRef: DEFAULT_FOOTING_KEY,
+      axis: null,
+      offset: 0,
+      extension: null,
+      top: { at: 'slab', offset: 0 },
+      bottom: DEFAULT_FOOTING_BOTTOM,
+    };
+    defaults.set(s, d);
+  }
+  return d;
+}
+
+/** Typ nových pasů (klíč knihovny po prvním založení ukazuje na typ projektu). */
+export const newFootingType = (s: Session) => footingTypeOption(s.model, footingDefaults(s).typeRef);
+
+const placeParams = (d: FootingDefaults) => ({
+  top: { ...d.top },
+  bottom: d.bottom,
+  ...(d.axis && { axis: d.axis }),
+  ...(d.offset && { offset: d.offset }),
+  ...(d.extension !== null && { extension: d.extension }),
+});
+
+/** Parametry footing.create pro jednu stěnu. */
+export const footingParams = (s: Session, wallId: Id) => ({
+  wallId,
+  typeId: newFootingType(s)?.ref ?? DEFAULT_FOOTING_KEY,
+  ...placeParams(footingDefaults(s)),
+});
+
+/** Rozpracované okno Založit pod stěnami. */
+export interface UnderWalls {
+  readonly storeyId: Id;
+  readonly picked: Set<Id>;
+  /** Typ jednotlivých stěn; chybí = typ z info boxu. */
+  readonly types: Map<Id, string>;
+  slab: boolean;
+  /** Vybírá se klikáním v půdorysu. */
+  picking: boolean;
+  /** Stěny pod myší (řádek okna, nebo stěna v půdorysu). */
+  hover: readonly Id[];
+}
+
+const dialogs = new WeakMap<Session, UnderWalls>();
+
+/** Otevřené okno; přepnutím na jiný nástroj se zavře. */
+export function underWalls(s: Session): UnderWalls | null {
+  const u = dialogs.get(s);
+  if (u && s.tool.id !== 'footing') dialogs.delete(s);
+  return dialogs.get(s) ?? null;
+}
+
+/** Podlaží, které se zakládá: aktivní, když na něm nosné stěny bez základu jsou, jinak nejnižší. */
+function targetStorey(m: Model, active: Id): Id | null {
+  if (footingCandidates(m, active)?.bearing.length) return active;
+  return footingCandidates(m)?.storeyId ?? null;
+}
+
+export function openUnderWalls(s: Session) {
+  const storeyId = targetStorey(s.model, s.storeyId);
+  if (!storeyId) return s.toast('V projektu není nosná stěna, pod kterou by šlo založit.', 'bad');
+  const view = workingViewOf(s.model, storeyId);
+  // Stěny jsou vidět v půdorysu podlaží, ne v půdorysu základů.
+  if (view && (s.storeyId !== storeyId || s.view.kind === 'foundation')) openInActive(s, view.id);
+  s.setTool('footing');
+  s.selection.clear();
+  dialogs.set(s, {
+    storeyId,
+    picked: new Set(footingCandidates(s.model, storeyId)?.bearing.map((c) => c.wallId)),
+    types: new Map(),
+    slab: true,
+    picking: false,
+    hover: [],
+  });
+  s.changed();
+}
+
+export function closeUnderWalls(s: Session) {
+  dialogs.delete(s);
+  s.changed();
+}
+
+/** Stěny okna: nosné po jedné, ostatní seskupené podle typu („Příčka 135 · 6 stěn“). */
+export interface WallRow {
+  readonly key: string;
+  readonly name: string;
+  readonly place: string;
+  readonly walls: readonly FootingCandidate[];
+  readonly bearing: boolean;
+}
+
+/** Jméno typu s tloušťkou, když ji název sám neříká. */
+export const wallTitle = (c: Pick<FootingCandidate, 'typeName' | 'thickness'>): string =>
+  c.typeName.includes(String(c.thickness)) ? c.typeName : `${c.typeName} ${c.thickness}`;
+
+const wallCount = (n: number) => `${n} ${n === 1 ? 'stěna' : n < 5 ? 'stěny' : 'stěn'}`;
+
+export function wallRows(m: Model, storeyId: Id): WallRow[] {
+  const c = footingCandidates(m, storeyId);
+  const groups = new Map<string, FootingCandidate[]>();
+  for (const w of c?.others ?? []) {
+    const name = wallTitle(w);
+    groups.set(name, [...(groups.get(name) ?? []), w]);
+  }
+  return [
+    ...(c?.bearing ?? []).map((w) => ({
+      key: w.wallId,
+      name: wallTitle(w),
+      place: w.place,
+      walls: [w],
+      bearing: true,
+    })),
+    ...[...groups].map(([name, walls]) => ({
+      key: name,
+      name,
+      place: wallCount(walls.length),
+      walls,
+      bearing: false,
+    })),
+  ];
+}
+
+/** Parametry foundation.createUnderWalls podle okna; null = nic zaškrtnutého. */
+export function underWallsParams(s: Session, u: UnderWalls) {
+  const c = footingCandidates(s.model, u.storeyId);
+  const known = [...(c?.bearing ?? []), ...(c?.others ?? [])].filter((w) => u.picked.has(w.wallId));
+  if (!known.length) return null;
+  const { wallId: _w, typeId, ...rest } = footingParams(s, '');
+  return {
+    storeyId: u.storeyId,
+    walls: known.map((w) => ({ wallId: w.wallId, typeId: u.types.get(w.wallId) ?? typeId })),
+    slab: u.slab && !hasBaseSlab(s.model, u.storeyId),
+    ...rest,
+  };
+}
+
+/** Pasy, které by příkaz založil. Náhled příkazu i výpočet základů si pamatuje jádro, ptát se jde při každém pohybu. */
+export function plannedFootings(s: Session, command: string, params: object | null): FootingSolved[] {
+  const preview = params && s.editor.preview(command, params);
+  return preview ? foundation(preview).filter((f) => !s.model.footings[f.footing.id]) : [];
+}
+
+/** Založí podle okna, zavře ho a otevře půdorys základů – v půdorysu podlaží se základy nekreslí. */
+export function createUnderWalls(s: Session, u: UnderWalls) {
+  const params = underWallsParams(s, u);
+  if (!params) return;
+  const r = s.run('foundation.createUnderWalls', params);
+  if (!r.ok) return;
+  closeUnderWalls(s);
+  s.setTool('select');
+  openFoundationPlan(s, u.storeyId);
+}
+
+export function openFoundationPlan(s: Session, storeyId: Id) {
+  const v = Object.values(s.model.views).find((x) => x.kind === 'foundation' && x.storeyId === storeyId);
+  if (v) openInActive(s, v.id);
+}

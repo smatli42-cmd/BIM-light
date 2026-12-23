@@ -15,6 +15,7 @@ import { useSession } from './use-session.ts';
 import { PdfExportDialog } from './pdf-export/PdfExportDialog.tsx';
 import { Organizer } from './sheet/Organizer.tsx';
 import { DxfImportDialog } from './library/dxf/DxfImportDialog.tsx';
+import { UnderWallsDialog } from './footing/UnderWallsDialog.tsx';
 import { LibraryDialog } from './library/LibraryDialog.tsx';
 import { TerrainDialog } from './terrain/TerrainDialog.tsx';
 
@@ -55,6 +56,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Vložit terén" floating>
         <TerrainDialog s={s} />
+      </Guard>
+      <Guard name="Založit pod stěnami" floating>
+        <UnderWallsDialog s={s} />
       </Guard>
       <Guard name="Export PDF" floating>
         <PdfExportDialog s={s} />

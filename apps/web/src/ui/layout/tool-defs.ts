@@ -58,6 +58,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'door', icon: 'door', label: 'Dveře' },
     { tool: 'opening', icon: 'opening', label: 'Otvor' },
     { tool: 'slab', icon: 'slab', command: 'slab.create' },
+    // Základy Z1 (za přepínačem `zaklady`): pas pod stěnou.
+    { tool: 'footing', icon: 'footing', label: 'Základy – pas', command: 'footing.create', flag: 'zaklady' },
     { tool: 'roof', icon: 'roof', command: 'roof.create' },
     { tool: 'dormer', icon: 'dormer', command: 'dormer.create' },
     // Střešní okna (schváleno uživatelem 2026-12-12).
