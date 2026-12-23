@@ -11,7 +11,7 @@ import type { AnyCommand, CommandRegistry } from './registry.ts';
 import { followAll } from './follow.ts';
 import { validate } from './schema.ts';
 import { History, type HistoryMark, type HistoryState } from './history.ts';
-import { CommandFailure, type CommandError, type CommandResult } from './types.ts';
+import { CommandFailure, fail, type CommandError, type CommandResult } from './types.ts';
 import { copyParams } from './params-copy.ts';
 import { coercePoints } from './schema-points.ts';
 import { nonFiniteChange, nonFiniteMessage } from '../model/non-finite.ts';
@@ -175,6 +175,9 @@ export class Editor {
 
   /** Navázané přepočty po příkazu (commands/follow.ts). */
   private follow(after: Model, notes?: string[]): Model {
+    // Nesmyslnou stěnu (oblouk o vzepětí kilometru) odmítnout dřív, než na ní přepočty spadnou (RD-45).
+    const shape = wallShapeViolation(this.current, after);
+    if (shape) fail('invalid', shape);
     return followAll(this.current, after, { newId: this.nextId, variant: this.variant }, notes);
   }
 

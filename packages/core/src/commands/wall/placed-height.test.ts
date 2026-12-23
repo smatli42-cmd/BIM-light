@@ -17,4 +17,14 @@ describe('základy 6: neplatné parametry příkaz odmítne, nespadne', () => {
     expect(r).toMatchObject({ ok: false, error: { message: 'Deska neexistuje neexistuje' } });
     expect(f.model).toBe(before);
   });
+
+  it('RD-45: oblouk stěny s obřím vzepětím se odmítne, příkaz nespadne', () => {
+    const f = fixture();
+    const r = f.editor.execute('wall.create', {
+      storeyId: f.storeyId,
+      typeId: f.type('Zdivo 300'),
+      path: { kind: 'arc', start: vec(0, 0), end: vec(0, 8000), bulge: 1_000_000 },
+    });
+    expect(r).toMatchObject({ ok: false, error: { code: 'invalid' } });
+  });
 });
