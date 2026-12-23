@@ -1,18 +1,20 @@
 // Díly skladby v půdorysu (K2, ČSN 01 3420): boční schodnice jsou vidět (oba líce plně), pásy pod stupni zakryté
-// (skrytou čarou – ve střední podrobnosti osa pásu, v jemné oba líce), stupnice přesahující do stran svým
+// (skrytou čarou – osa pásu, nebo oba líce podle volby položky stair.hidden), stupnice přesahující do stran svým
 // bočním okrajem. Těleso pod stupni a obklad nic navíc (obrys a hrany stupňů kreslí značka z kostry).
-import type { Detail } from '../../style/types.ts';
 import type { StairRun } from '../layout.ts';
 import { stringerLats } from './frame.ts';
 import { onFlight, partsOfKind, type StairAssembly } from './types.ts';
 
-/** Podélná čára dílu na rameni: boční poloha (kladně vlevo), zakrytá, role a podrobnosti, ve kterých je. */
+/** Co čáru dílu zapíná: tvar schodnice pod stupni (volba stair.hidden), přesah stupnice (stair.nosing). */
+export type PartLineForm = 'axis' | 'faces' | 'nosing';
+
+/** Podélná čára dílu na rameni: boční poloha (kladně vlevo), zakrytá, role a čím se zapíná. */
 export interface PartPlanLine {
   readonly lat: number;
   readonly hidden: boolean;
   readonly role: string;
-  /** Podrobnosti, ve kterých se kreslí; chybí = jako ostatní konstrukce (zakrytá ne v hrubé). */
-  readonly levels?: readonly Detail[];
+  /** Chybí = kreslí se vždy, když se kreslí konstrukce. */
+  readonly form?: PartLineForm;
   /** Přesah stupnice: čára jen v rozsahu stupně (přední hrana − přesah … zadní hrana). */
   readonly nosing?: number;
 }
@@ -29,8 +31,8 @@ export function partPlanLines(asm: StairAssembly, run: StairRun): PartPlanLine[]
       continue;
     }
     const role = 'schodnice pod stupni';
-    out.push(...lats.map((lat) => ({ lat, hidden: true, role, levels: ['medium'] as const })));
-    out.push(...faces.map((lat) => ({ lat, hidden: true, role, levels: ['fine'] as const })));
+    out.push(...lats.map((lat) => ({ lat, hidden: true, role, form: 'axis' as const })));
+    out.push(...faces.map((lat) => ({ lat, hidden: true, role, form: 'faces' as const })));
   }
   const tread = partsOfKind(on, 'tread')[0];
   if (tread && tread.sideOffset < 0) {
@@ -40,7 +42,7 @@ export function partPlanLines(asm: StairAssembly, run: StairRun): PartPlanLine[]
         lat,
         hidden: false,
         role: 'přesah stupnice',
-        levels: ['medium', 'fine'],
+        form: 'nosing',
         nosing: tread.nosing,
       });
   }

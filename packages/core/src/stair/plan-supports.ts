@@ -1,19 +1,18 @@
 // Sloupky a patky schodiště v půdorysu (S5a; ČSN 01 3420, ČSN EN ISO 128-20 – neviditelné hrany čárkovaně,
 // průřezy kovů malé tloušťky se vyčerní – beam/csn.ts):
-// - sloupek proříznutý rovinou řezu: obrys (položka stair.supportCut, tenký – pokyn uživatele 2026-12-09), v hrubé
-//   a střední podrobnosti vyčerněný, v jemné šrafa materiálu (jako ocelový trám, K3);
+// - sloupek proříznutý rovinou řezu: obrys (položka stair.supportCut, tenký – pokyn uživatele 2026-12-09), vyčernění
+//   (stair.supportFill) nebo šrafa materiálu (stair.supportHatch), jako ocelový trám K3;
 // - sloupek celý pod rovinou řezu (zakrytý podestou): obrys profilu skrytou čarou, od střední podrobnosti;
 // - patky (pod terénem / pod nástupem): obrys skrytou čarou, od střední podrobnosti.
 // V podlaží nad se podpory nekreslí (jsou pod podestou i pod podlahou). Zakryté a nad řezem = položky
 // stair.supportHidden a stair.supportAbove (od střední podrobnosti – tovární hodnota katalogu).
 import { union } from '../covering/polygon.ts';
-import { steelCutLook, steelFill } from '../beam/csn.ts';
+import { steelFill } from '../beam/csn.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { ItemLine } from '../style/items/types.ts';
-import type { Detail } from '../style/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import type { StairGeometry } from './geometry.ts';
 import { stairSolids } from './solids.ts';
@@ -23,7 +22,6 @@ import type { Stair } from './types.ts';
 export interface SupportPlanContext {
   /** Rovina řezu nad ±0 (mm); null = podlaží nad. */
   readonly cutZ: number | null;
-  readonly detail: Detail;
   readonly look: DrawLookup;
 }
 
@@ -55,10 +53,11 @@ export function drawStairSupports(
         [],
         sp.parts.map((p) => [...p]),
       );
-      const lk = steelCutLook(ctx.detail);
       const mat = sp.materialId ?? '';
-      if (lk.hatch) out.push(...sp.parts.flatMap((p) => materialHatch(mat, p, eff, ctx.look, s.id)));
-      if (lk.fill) out.push(...shapes.flatMap((sh) => steelFill(sh, eff.lineColor, s.id)));
+      if (gx.item('stair.supportHatch'))
+        out.push(...sp.parts.flatMap((p) => materialHatch(mat, p, eff, ctx.look, s.id)));
+      if (gx.item('stair.supportFill'))
+        out.push(...shapes.flatMap((sh) => steelFill(sh, eff.lineColor, s.id)));
       for (const sh of shapes) for (const r of [sh.outer, ...sh.holes]) ring(r, cut, 'sloupek v řezu');
     } else {
       ring(sp.outline, sp.bottom >= cutZ ? above : hidden, 'sloupek pod podestou');

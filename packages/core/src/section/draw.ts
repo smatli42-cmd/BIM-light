@@ -2,7 +2,7 @@
 // Řez: konstrukce proříznuté rovinou po vrstvách (výplň a šrafa materiálu, obrys perem řezu, hranice vrstev),
 // za rovinou do hloubky pohledu pohledové hrany perem pohledu se zakrytím. Pohled (fasáda): jen pohledové hrany.
 // Čáry a šrafu stěn, desek, střech a trámů dávají položky kresby (layered/look.ts, tovární hodnoty podle
-// podrobnosti); schodiště, zábradlí a nábytek zatím efekt a podrobnost (effectLook, převede NZ5).
+// podrobnosti), stejně schodiště a zábradlí (stair/solid-items.ts); nábytek zatím efekt a podrobnost (effectLook).
 // Úrovně podlaží a výškové kóty. Barvy, pera, šrafy jen z funkce grafiky a materiálů.
 import type { Drawing, Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
@@ -66,7 +66,7 @@ function lookup(model: Model, s: Section): DrawLookup {
   };
 }
 
-/** Čáry řezu z efektu prvku podle podrobnosti – druhy, které položky řezu ještě nemají (NZ5). */
+/** Čáry řezu z efektu prvku podle podrobnosti – druhy, které položky řezu ještě nemají (nábytek). */
 function effectLook(g: ResolvedEffect, detail: Detail): CutLook {
   const [layers, fine] = [detail !== 'coarse', detail === 'fine'];
   const line = (pen: Stroke['pen']): Stroke => ({ pen, color: g.lineColor, lineType: g.lineType });
@@ -283,7 +283,7 @@ function buildSection(input: Model, sectionId: Id) {
             cutItems,
             ceilingSeamsOf(m, els.slabs, f),
             fillCutOccluders(fills),
-            stairHiddenIds(m, s, detailOf(model.display, s)),
+            stairHiddenIds(m, s),
           ),
         ),
         mergedSeams(m, joined),
@@ -293,7 +293,7 @@ function buildSection(input: Model, sectionId: Id) {
       ...drawFillCuts(fills),
       ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
       ...beamCutCrosses(model, joined),
-      ...stairSteelFills(model, joined, detailOf(model.display, s)),
+      ...stairSteelFills(model, joined),
       ...drawLevels({
         ...ext,
         range: s.range,

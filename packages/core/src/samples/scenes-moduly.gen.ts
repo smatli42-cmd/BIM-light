@@ -72,6 +72,7 @@ export * as scenes_nastroj_3d from './scenes-nastroj-3d.ts';
 export * as scenes_nozky_2 from './scenes-nozky-2.ts';
 export * as scenes_nozky from './scenes-nozky.ts';
 export * as scenes_nz4_konstrukce from './scenes-nz4-konstrukce.ts';
+export * as scenes_nz5_schodiste_krov from './scenes-nz5-schodiste-krov.ts';
 export * as scenes_obklad_pripominky from './scenes-obklad-pripominky.ts';
 export * as scenes_odvodneni from './scenes-odvodneni.ts';
 export * as scenes_okna_oblouk from './scenes-okna-oblouk.ts';

@@ -4,7 +4,7 @@
 // K5b: ruční úprava zlomu a popisu (stair.setPlanMark se zámkem, stair.resetPlanMark), podlaží nad od zlomu,
 // detaily nástupu a výstupu (stair.details), výpis schodišť přes schedule.create.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { itemRow, must, start, viewStyle } from './scenario-helpers.ts';
 
 const P = 'navrh-schodiste-ai-2 K5';
 
@@ -75,10 +75,9 @@ describe(`AI scénář: ${P} – kóty a řez schodiště`, () => {
     expect(clear.some((x) => (x.value ?? 0) > 2500)).toBe(true);
 
     // Popis ramen v řezu jde vypnout ve stylu (platí pro všechny řezy se stylem).
-    const q = c.ai.call<{ styleId: string }>('style.stairSymbol', { viewId: c.viewId });
-    c.ai.call('style.setStairSymbol', { styleId: q.styleId, sectionLabel: false });
-    const sym = c.ai.call<{ symbol: { sectionLabel: boolean } }>('style.stairSymbol', { styleId: q.styleId });
-    expect(sym.symbol.sectionLabel).toBe(false);
+    const { styleId } = viewStyle(c);
+    c.ai.call('display.setItems', { styleId, items: { 'stair.sectionLabel': { visible: false } } });
+    expect(itemRow(c, { styleId }, 'stair.sectionLabel').visible).toBe(false);
   });
   it(`${P}b: AI posune zlom na stupeň a popis ramene, zamkne, v podlaží nad jen od zlomu výš (E11, E12)`, () => {
     const { c, id } = uWithCeiling();
@@ -104,10 +103,12 @@ describe(`AI scénář: ${P} – kóty a řez schodiště`, () => {
     expect(c.ai.call<{ planMark: object }>('stair.drawing', { stairId: id }).planMark).toMatchObject({
       labels: { 1: { along: 0, across: -250, angle: 0 } },
     });
-    const q = c.ai.call<{ styleId: string }>('style.stairSymbol', { viewId: c.viewId });
-    c.ai.call('style.setStairSymbol', { styleId: q.styleId, upper: 'fromBreak' });
-    const sym = c.ai.call<{ symbol: { upper: string } }>('style.stairSymbol', { styleId: q.styleId });
-    expect(sym.symbol.upper).toBe('fromBreak');
+    const { styleId } = viewStyle(c);
+    c.ai.call('display.setItems', {
+      styleId,
+      items: { 'stair.upper': { options: { extent: 'fromBreak' } } },
+    });
+    expect(itemRow(c, { styleId }, 'stair.upper').options.extent?.value).toBe('fromBreak');
   });
   it(`${P}b: AI založí detaily nástupu a výstupu a výpis schodišť a dílů obecným výkazem`, () => {
     const { c, id } = uWithCeiling();

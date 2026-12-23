@@ -76,9 +76,13 @@ test(`${N}b E11: popis ramene jde táhnout, zámek zakáže úpravy, Obnovit vý
   await expect(page.getByTestId('stair-symbol-upper')).toHaveValue('fromBreak');
   await page.getByTestId('stair-symbol-upper').selectOption('whole');
   const upper = () =>
-    page.evaluate(
-      () => (window.__bim!.query('style.stairSymbol', {}) as { symbol: { upper: string } }).symbol.upper,
-    );
+    page.evaluate(() => {
+      const b = window.__bim!;
+      const { items } = b.query('display.items', { viewId: b.viewId() }) as {
+        items: { key: string; options: Record<string, { value: unknown }> }[];
+      };
+      return items.find((i) => i.key === 'stair.upper')?.options.extent?.value;
+    });
   await expect.poll(upper).toBe('whole');
 });
 

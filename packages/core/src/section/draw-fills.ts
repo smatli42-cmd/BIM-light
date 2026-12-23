@@ -17,7 +17,8 @@ import type { Section } from './types.ts';
 
 export interface ProjItem extends Projected {
   /** Položka kresby hran (stěna, deska, střecha, trám); chybí = pero pohledu z efektu. */
-  readonly edge?: 'wall.view' | 'slab.view' | 'roof.view' | 'beam.view' | 'footing.view';
+  readonly edge?:
+    'wall.view' | 'slab.view' | 'roof.view' | 'beam.view' | 'footing.view' | 'stair.view' | 'railing.view';
   /** Grafika prvku: efekt (pera, barvy) a položky kresby (zakrytá hrana, otevírání na odvrácené straně). */
   readonly g: ElementGraphics;
   /** Položky kresby okna nebo dveří (window.* / door.*); chybí = okno. */

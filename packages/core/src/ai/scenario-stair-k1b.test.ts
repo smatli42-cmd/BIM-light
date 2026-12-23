@@ -2,7 +2,7 @@
 // nástroj a úchopy myší, jedním příkazem z registru. Kreslení čárou = stair.create se zónami (každý klik konec
 // ramene, podesta za ním); předvolba se uloží po zónách (footprintFrom zones); úprava hranice = stair.setFootprint.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { itemRow, must, start, viewStyle } from './scenario-helpers.ts';
 
 const P = 'navrh-schodiste-2 / 2.3';
 
@@ -37,22 +37,25 @@ describe(`AI scénář: ${P} – nástroj a úpravy hranic (K1b)`, () => {
 
   it('navrh-schodiste-2 / 5.1: značka v půdorysu je nastavení stylu – AI ji přečte a změní jedním příkazem', () => {
     const c = start();
-    const q = c.ai.call<{ styleId: string; symbol: { breakLine: string; label: string } }>(
-      'style.stairSymbol',
-      {},
-    );
-    expect(q.symbol).toEqual({
-      breakLine: 'zigzag',
-      walkOverLanding: false,
-      label: 'flights',
-      numbers: 'ends',
-      numbering: 'building',
-      sectionLabel: true,
-      upper: 'whole',
+    const { styleId } = viewStyle(c);
+    const value = (key: string, option: string) => itemRow(c, { styleId }, key).options[option]?.value;
+    const symbol = () => [
+      value('stair.breakLine', 'shape'),
+      value('stair.walkLine', 'overLanding'),
+      value('stair.label', 'content'),
+      value('stair.numbers', 'which'),
+      value('stair.numbers', 'numbering'),
+      value('stair.upper', 'extent'),
+    ];
+    expect(symbol()).toEqual(['zigzag', false, 'flights', 'ends', 'building', 'whole']);
+    c.ai.call('display.setItems', {
+      styleId,
+      items: {
+        'stair.breakLine': { options: { shape: 'double' } },
+        'stair.label': { options: { content: 'whole' } },
+      },
     });
-    c.ai.call('style.setStairSymbol', { styleId: q.styleId, breakLine: 'double', label: 'whole' });
-    const after = c.ai.call<typeof q>('style.stairSymbol', { styleId: q.styleId });
-    expect(after.symbol).toMatchObject({ breakLine: 'double', label: 'whole', numbers: 'ends' });
+    expect(symbol()).toEqual(['double', false, 'whole', 'ends', 'building', 'whole']);
   });
 
   it('navrh-schodiste-2 / K1a-1: zábradlí na stopě po zónách vede po okraji ramen, i když jsou různě široká', () => {

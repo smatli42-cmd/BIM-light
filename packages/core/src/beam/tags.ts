@@ -1,12 +1,13 @@
 // Značky a popisy prvků krovu na výkrese (S4d; česká praxe výkresu krovu – v půdorysu krovu i v příčné
 // vazbě číslo pozice v kroužku na prvku, u hlavních prvků název a průřez podél prvku; Revit Beam Tag). Kroužek
-// a text mají pevnou velikost na papíře (základ 29), pero a barva z funkce grafiky. Zapínají je položky
-// stylu `beam.tag` a `beam.label` (style/parts.ts). Stejná pozice na stejném místě výkresu (párové kleštiny,
+// a text mají pevnou velikost na papíře (základ 29). Zapínají je a čáru kroužku dávají položky kresby
+// `beam.tag` a `beam.label` (beam/draw-items.ts). Stejná pozice na stejném místě výkresu (párové kleštiny,
 // krokve za sebou v řezu) se kreslí jen jednou.
 import { readableAngle } from '../dimension/layout-text.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
 import type { PaperSizes } from '../style/types.ts';
 import { beamSection } from './geometry.ts';
 import { beamPosition } from './positions.ts';
@@ -22,16 +23,21 @@ export interface TagPlace {
   readonly at: Vec2;
   /** Směr osy prvku na výkrese (nulový = prvek kolmo k výkresu, např. sloupek v půdorysu). */
   readonly dir: Vec2;
-  /** Tenké pero a barva prvku z funkce grafiky. */
-  readonly stroke: Stroke;
-  readonly color: string;
+  /** Čára kroužku a odkazu (barva i pro číslo); null = bez značky pozice. */
+  readonly ring: Stroke | null;
+  /** Barva popisu; null = bez popisu. */
+  readonly label: string | null;
 }
+
+/** Co položky `beam.tag` a `beam.label` prvku zapínají. */
+export const tagLook = (g: ElementGraphics): Pick<TagPlace, 'ring' | 'label'> => ({
+  ring: g.item('beam.tag')?.stroke ?? null,
+  label: g.item('beam.label') ? g.effect.lineColor : null,
+});
 
 export interface TagOptions {
   readonly scale: number;
   readonly sizes: PaperSizes;
-  readonly tag: boolean;
-  readonly label: boolean;
 }
 
 /** Popis prvku: „krokev 100/160“. */
@@ -55,10 +61,10 @@ function one(m: Model, t: TagPlace, pos: number, o: TagOptions): Primitive[] {
   const flat = len < 1;
   const c = flat ? { x: t.at.x + 1.6 * r, y: t.at.y + 1.6 * r } : t.at;
   const out: Primitive[] = [];
-  if (o.tag) {
+  if (t.ring) {
     out.push(
-      { kind: 'line', points: ring(c, r), closed: true, stroke: t.stroke, source: src },
-      { kind: 'text', at: c, text: String(pos), heightMm: h, angle: 0, color: t.color, source: src },
+      { kind: 'line', points: ring(c, r), closed: true, stroke: t.ring, source: src },
+      { kind: 'text', at: c, text: String(pos), heightMm: h, angle: 0, color: t.ring.color, source: src },
     );
     if (flat) {
       const k = r / Math.SQRT2;
@@ -66,16 +72,16 @@ function one(m: Model, t: TagPlace, pos: number, o: TagOptions): Primitive[] {
         kind: 'line',
         points: [t.at, { x: c.x - k, y: c.y - k }],
         closed: false,
-        stroke: t.stroke,
+        stroke: t.ring,
         source: src,
       });
     }
   }
-  if (o.label) {
+  if (t.label !== null) {
     const dir = flat ? { x: 1, y: 0 } : { x: t.dir.x / len, y: t.dir.y / len };
     const angle = readableAngle(dir);
     const up = { x: -Math.sin(angle), y: Math.cos(angle) };
-    const off = (o.tag ? r : 0) + 0.9 * h * o.scale;
+    const off = (t.ring ? r : 0) + 0.9 * h * o.scale;
     const at = { x: c.x + up.x * off, y: c.y + up.y * off };
     out.push({
       kind: 'text',
@@ -83,7 +89,7 @@ function one(m: Model, t: TagPlace, pos: number, o: TagOptions): Primitive[] {
       text: beamLabel(m, t.beam),
       heightMm: h,
       angle,
-      color: t.color,
+      color: t.label,
       source: src,
     });
   }
@@ -92,10 +98,11 @@ function one(m: Model, t: TagPlace, pos: number, o: TagOptions): Primitive[] {
 
 /** Značky a popisy prvků; stejná pozice blízko sebe jen jednou. */
 export function beamTagPrims(m: Model, places: readonly TagPlace[], o: TagOptions): Primitive[] {
-  if (!o.tag && !o.label) return [];
+  const shown = places.filter((t) => t.ring || t.label !== null);
+  if (!shown.length) return [];
   const cell = RING * o.sizes.labelText * o.scale * 1.5;
   const seen = new Set<string>();
-  return places.flatMap((t) => {
+  return shown.flatMap((t) => {
     const pos = beamPosition(m, t.beam.id);
     if (!pos) return [];
     const key = `${pos}|${Math.round(t.at.x / cell)}|${Math.round(t.at.y / cell)}`;

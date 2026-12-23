@@ -3,7 +3,7 @@
 // lom na zabíhavé stupně a zpět (stair.setFootprint › turn), posune výstupní čáru (stair.setDivision ›
 // walkline) a u úzkého kosého stupně vybere hotovou opravu z stair.check.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { itemRow, must, start, viewStyle } from './scenario-helpers.ts';
 
 const P = 'navrh-schodiste-2 / K1c';
 
@@ -96,11 +96,12 @@ describe(`AI scénář: ${P} – zabíhavé stupně ve stopě po zónách`, () =
       c.ai.call<{ below: string | null; firstNumber: number }>('stair.get', { stairId: id });
     expect(get(upper)).toMatchObject({ below: lower, firstNumber: 19 });
     // Volba stylu: každé schodiště od 1 (styl pohledu, ne schodiště).
-    const q = c.ai.call<{ styleId: string; symbol: { numbering: string } }>('style.stairSymbol', {
-      viewId: c.viewId,
+    const { styleId } = viewStyle(c);
+    expect(itemRow(c, { styleId }, 'stair.numbers').options.numbering?.value).toBe('building');
+    c.ai.call('display.setItems', {
+      styleId,
+      items: { 'stair.numbers': { options: { numbering: 'stair' } } },
     });
-    expect(q.symbol.numbering).toBe('building');
-    c.ai.call('style.setStairSymbol', { styleId: q.styleId, numbering: 'stair' });
-    expect(c.ai.call<typeof q>('style.stairSymbol', { styleId: q.styleId }).symbol.numbering).toBe('stair');
+    expect(itemRow(c, { styleId }, 'stair.numbers').options.numbering?.value).toBe('stair');
   });
 });

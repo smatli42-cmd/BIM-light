@@ -68,8 +68,10 @@ test(`${P}: úchop začátku druhého ramene U přes podestu; Číslování stup
   await expect
     .poll(() =>
       page.evaluate(
-        () => Object.values(window.__bim!.model().display.styles).find((s) => s.stairSymbol)?.stairSymbol,
+        () =>
+          Object.values(window.__bim!.model().display.styles).find((s) => s.items?.['stair.numbers'])
+            ?.items?.['stair.numbers'],
       ),
     )
-    .toEqual({ numbering: 'stair' });
+    .toEqual({ options: { numbering: 'stair' } });
 });

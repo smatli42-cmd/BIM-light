@@ -119,6 +119,8 @@ const OFF: ItemValue = { visible: false };
 export const ALWAYS = sameIn(ON);
 /** Skrytá ve všech podrobnostech (zapíná se ve stylu). */
 export const NEVER = sameIn(OFF);
+/** Hrubá a střední podrobnost ano, jemná ne (vyčernění a kříž průřezu nahradí šrafa materiálu). */
+export const UNTIL_MEDIUM = { ...ALWAYS, fine: OFF };
 /** Vidět od dané podrobnosti výš (hrubá < střední < jemná). */
 export const FROM: Readonly<Record<'medium' | 'fine', Readonly<Record<ItemDetail, ItemValue>>>> = {
   medium: { coarse: OFF, medium: ON, fine: ON },

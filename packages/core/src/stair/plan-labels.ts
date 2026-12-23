@@ -1,7 +1,7 @@
 // Popis a čísla stupňů v půdorysu schodiště (ČSN 01 3420; navrh-schodiste-2 část 5.1, rozhodnutí U2, doplňky
-// E7, E10). Popis „n × h × b“ u každého ramene nad výstupní čarou (volba stylu: jeden za celé schodiště, žádný);
+// E7, E10). Popis „n × h × b“ u každého ramene nad výstupní čarou (volba položky: jeden za celé schodiště);
 // výstupní stupeň jiné délky „+ h × b“; v podlaží nad se popis nekreslí. Čísla jen prvního a posledního stupně
-// ramene (volba: všechny, žádná). Písmo v mm papíru (základ 29), barva z funkce grafiky (základ 11).
+// ramene (volba: všechny). Písmo v mm papíru (základ 29), barva z funkce grafiky (základ 11).
 import type { Primitive } from '../drawing/primitives.ts';
 import { add, angleOf, dist, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { ResolvedEffect } from '../style/types.ts';
@@ -11,6 +11,7 @@ import type { StairRun, StairTread } from './layout.ts';
 import { exitStep } from './plan-lines.ts';
 import { labelPlace, readable } from './plan-mark.ts';
 import { polygonCentroid } from './polyline.ts';
+import type { StairSymbol } from './symbol.ts';
 
 type Src = (role: string) => { elementId: string; role: string };
 
@@ -57,14 +58,14 @@ function labelAt(
 export function planLabels(
   g: StairGeometry,
   ctx: StairPlanContext,
+  { label, numbers }: Pick<StairSymbol, 'label' | 'numbers'>,
   eff: ResolvedEffect,
   src: Src,
 ): Primitive[] {
-  const { label, numbers } = ctx.symbol;
   const runs = g.layout.runs;
   const out: Primitive[] = [];
   // E10: v podlaží nad (ctx.cutZ null) se popis nekreslí.
-  if (ctx.cutZ !== null && label !== 'none' && runs[0]) {
+  if (ctx.cutZ !== null && label && runs[0]) {
     if (label === 'whole') {
       const text = flightLabel(g.steps.risers, g.steps.riser, g.steps.tread);
       out.push(labelAt(runs[0], 0, text, ctx, eff.lineColor, src));
@@ -72,10 +73,10 @@ export function planLabels(
       for (const r of runs)
         if (r.risers > 0) out.push(labelAt(r, r.index, runLabel(r), ctx, eff.lineColor, src));
   }
-  if (numbers === 'none') return out;
+  if (!numbers) return out;
   const ends = new Set(runs.flatMap((r) => endNumbers(g.layout.treads, r.index)));
   for (const t of g.layout.treads)
-    if (numbers === 'all' || ends.has(t.number)) out.push(treadNumber(t, runs[t.run], ctx, eff, src));
+    if (numbers.which === 'all' || ends.has(t.number)) out.push(treadNumber(t, runs[t.run], ctx, eff, src));
   return out;
 }
 
