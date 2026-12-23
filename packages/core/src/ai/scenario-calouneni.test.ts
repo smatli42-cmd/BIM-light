@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { AiSession } from '../ai-session/session.ts';
 import { cabinetCustomParts } from '../cabinet/custom-parts.ts';
+import { cabinetFittings } from '../cabinet/handles.ts';
+import type { UpholsteryRow } from '../cabinet/upholstery-rows.ts';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { createGlobalId, sequentialIds } from '../ids/index.ts';
@@ -65,5 +67,39 @@ describe(`AI scénář: ${P} – čalounění desky`, () => {
     expect(JSON.stringify(run('cabinet.check', {}).data)).toMatch(/je na čalouněné ploše/);
     for (let i = 0; i < 4; i++) app.undo();
     expect(parts()).toEqual([]);
+  });
+
+  it('STAV-calouneni 12: tvar, který vzory neumí – AI ho složí z dílů, nasadí a výpis zná potah i pěnu', () => {
+    const { app, run, made, storeyId } = live();
+    const cabinetId = made('cabinet.create', {
+      ...{ storeyId, point: { x: 0, y: 0 }, width: 700, height: 700, depth: 400, doors: 1 },
+    });
+    const host = app.model.cabinets[cabinetId]?.boards.find((b) => b.role === 'door')?.id;
+    const lang = run('itemTemplate.language').data as {
+      furnitureParts: { exampleUpholsteryShape: CustomTemplateDef };
+    };
+    const definition = lang.furnitureParts.exampleUpholsteryShape;
+    expect(definition.parts.every((p) => p.shape.kind !== 'cushion')).toBe(true);
+    expect(run('itemTemplate.evaluate', { definition }).data).toMatchObject({ issues: [], failed: [] });
+    expect(run('itemTemplate.flex', { definition }).ok).toBe(true);
+    const template = made('itemTemplate.create', { definition });
+    const args = { cabinetId, kind: 'upholstery', host, part: { template }, thickness: 60 };
+    expect(run('cabinet.addFitting', args).ok).toBe(true);
+    const list = run('cabinet.fittings', { cabinetId }).data as {
+      cabinets: { fittings: { id: string }[] }[];
+    };
+    const fittingId = list.cabinets[0]?.fittings[0]?.id;
+    const rows = () => {
+      const all = cabinetFittings(must(app.model.cabinets[cabinetId]), app.model);
+      return must(all.find((x) => x.kind === 'upholstery')) as UpholsteryRow;
+    };
+    const small = rows();
+    expect(small.name).toMatch(/vlastní tvar .* pěna 0,\d+ m³, potah [\d,]+ m² bez přídavku/);
+    expect(run('cabinet.updateFitting', { cabinetId, fittingId, params: { křídlo: 260 } }).ok).toBe(true);
+    // Delší křídla = víc potahu i pěny, šířka a výška drží desku.
+    expect(rows().area).toBeGreaterThan(small.area);
+    expect(rows().volume).toBeGreaterThan(small.volume);
+    expect(rows().length).toBe(small.length);
+    expect(run('cabinet.check', {}).data).toEqual([]);
   });
 });

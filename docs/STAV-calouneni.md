@@ -2,7 +2,8 @@
 
 Pokyn uživatele 2026-12-22: „u nabytku. potrebuji udelat polstrovani coz by byl asi nejlepe opet 3d model
 vymodelovany ve 3d modelari a nasaditelny na desku.“ Navazuje na `docs/STAV-tvary-3d.md` (D) a na čalouněný sedák
-sestavy (`docs/STAV-nabytek-atyp.md`, A5c). Přepínač `calouneni`, ukázka `?ukazka=calouneni&flags=calouneni`, náhled
+sestavy (`docs/STAV-nabytek-atyp.md`, A5c). Doplněk uživatele 2026-12-23: „pokud pujde vymodelovat vlastni tvar kdyz
+calouneni nepujde vytvorit nastrojem tak je to vlastne jedno.“ – vlastní tvar je stejně důležitý jako vzory (body 10–12). Přepínač `calouneni`, ukázka `?ukazka=calouneni&flags=calouneni`, náhled
 `nahledy/calouneni`, formát dat 149 bez převodu. Čeká na schválení uživatelem.
 
 ## 1. Jak to dělá praxe (průzkum 2026-12-22)
@@ -31,9 +32,9 @@ proto uvádí čistou plochu s poznámkou „bez přídavku na prošití a zálo
 
 ## 2. Akceptační list
 
-Testy: `item-template/cushion.test.ts`, `example-upholstery.test.ts`, `cabinet/upholstery*.test.ts`,
+Testy: `item-template/cushion.test.ts`, `example-upholstery.test.ts`, `cabinet/upholstery*.test.ts`, `mesh/exposed.test.ts`,
 `furniture-assembly/shared-upholstery.test.ts`, `ai/scenario-calouneni.test.ts`, `samples/calouneni-sample.test.ts`,
-`apps/web/e2e/calouneni.spec.ts`.
+`apps/web/e2e/calouneni.spec.ts`, `calouneni-tvar.spec.ts`.
 
 1. „K čemu slouží“ v editoru šablon má volbu **čalounění desky**: převezme šířku a výšku plochy, tloušťku drží svou;
    osy a převzaté míry jsou popsané jako u podnože.
@@ -50,6 +51,12 @@ Testy: `item-template/cushion.test.ts`, `example-upholstery.test.ts`, `cabinet/u
 8. Společný sedák a opěrák sestavy použije stejné vzory; hladká pěna zůstává výchozí a dnešní projekty se nezmění.
 9. Vše jde jedním příkazem se stejným výsledkem, Zpět po jednom kroku; schránka, Moje atypy, jiný projekt i IFC díl
    přenesou.
+10. **Vlastní tvar:** čalouněním je šablona z kteréhokoli tvaru modeláře (kvádr, zaoblený kvádr, válec, obrys, přechod,
+    rotace, trubka, odečtení, skořepina, měkký povrch) i z víc dílů. Míra, která se nepřevezme, zůstane pevná.
+11. **Myší od začátku:** prázdný předmět v editoru šablon → „Čalounění desky“ → opěrák s oblým horním okrajem a bočními
+    křídly → na desku skříně. První díl rovnou vyplní plochu desky.
+12. Stejný tvar složí AI (`itemTemplate.language › exampleUpholsteryShape`) a v ukázce je na křesle U1. Výpis počítá
+    **plochu potahu a objem pěny ze skutečného tvaru**.
 
 ## 3. Rozhodl Code
 
@@ -66,6 +73,19 @@ Testy: `item-template/cushion.test.ts`, `example-upholstery.test.ts`, `cabinet/u
 - Míry vzoru (rozteč, prošití, podklad…) jdou změnit jen pro jeden kus, bez kopie šablony.
 - Zaoblení a prošití se u tenké pěny a malé plochy samo zmenší, aby změna desky tvar nerozbila.
 - Pole stejného rozměru sdílejí síť; jemnost sítě klesá s počtem dílků.
+
+**Vlastní tvar**
+- Potah = povrch, který je vidět: bez zad na desce a bez míst, kde se díly dotýkají nebo překrývají. Pěna = objem všech
+  dílů, překryv jednou. Otevřená skořepina se potahuje jen zvenku.
+- Díl z materiálu dřevo, kov, sklo, zdivo, beton nebo omítka je rám, ne pěna. Bez materiálu je díl měkký.
+- Převzatá míra musí vyjít přesně, tvar sám smí plochu přesahovat (oblouk nad deskou, křídla). Pevná míra sedí na středu
+  pole.
+- Přepnutí ze vzoru na vlastní tvar a zpět nechá potah; u vlastního tvaru se materiály v panelu jmenují podle skupin
+  šablony.
+- První díl v šabloně čalounění vyplní šířku, výšku i tloušťku a obrys míří od desky ven; další díly se staví doprostřed
+  jako dosud.
+- V podrobnosti Vše jsou v půdorysu vidět díly zvlášť, v hrubší jen společný obrys.
+- Vzor křesla má oblouk nad horní hranou desky, aby její rohy nečněly.
 
 **Kresba**
 - Pěna a podklad jsou celé pod potahem: kreslí se jen v řezu, ve 3D ne.
@@ -90,6 +110,9 @@ Testy: `item-template/cushion.test.ts`, `example-upholstery.test.ts`, `cabinet/u
 
 ## 4. Omezení
 
+- Myší jde složit kvádr, zaoblený kvádr, válec, obrys, měkký povrch a výřez. Přechod, rotaci, trubku, odečtení a
+  skořepinu zatím zakládá jen AI (editor šablon je ukazuje ke čtení, stejně jako u ostatních předmětů).
+- Hrany vlastního tvaru jsou ostré, kromě oblouků v obrysu a zaobleného kvádru; měkké hrany dá díl Měkký povrch.
 - Velké čelo s hustým prošitím v jednom kuse má hrubší síť (limit 20 000 trojúhelníků), v řezu je oblouk mezi knoflíky
   lomený; rozdělení na pole ho zjemní.
 - Rohový sedák do L a zakřivená deska nejdou, čalounění je vždy obdélník na rovné ploše.
