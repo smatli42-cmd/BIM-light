@@ -20,7 +20,7 @@ function RenameInput(p: { s: Session; st: Storey; done: () => void }) {
     <input
       data-testid="rename-storey"
       class="content-rename"
-      value={p.st.name}
+      defaultValue={p.st.name}
       ref={(el) => el?.focus()}
       onBlur={(e) => commit(e.currentTarget.value)}
       onKeyDown={(e) => {

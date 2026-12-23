@@ -3,6 +3,7 @@
 import { insulationOverlapSetting, tagOf, type Opening, type WindowType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { OpeningLabelFields } from './OpeningLabelFields.tsx';
+import { Input } from '../kit/Input.tsx';
 
 function TagButtons({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) {
   const first = ops[0] as Opening;
@@ -37,7 +38,7 @@ export function WindowTagFields({ s, ops, t }: { s: Session; ops: Opening[]; t: 
       {ops.length === 1 && (
         <label>
           Označení
-          <input
+          <Input
             data-testid="window-tag"
             value={tag}
             onChange={(e) => {
@@ -51,7 +52,7 @@ export function WindowTagFields({ s, ops, t }: { s: Session; ops: Opening[]; t: 
       <TagButtons s={s} ops={ops} t={t} />
       <label title="O kolik vnější zateplení stěny přesahuje přes rám (česká praxe 20–30 mm).">
         Zateplení přes rám (mm)
-        <input
+        <Input
           type="number"
           min={0}
           data-testid="window-insulation-overlap"

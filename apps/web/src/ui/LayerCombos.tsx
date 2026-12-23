@@ -3,11 +3,12 @@
 // pohledu (H1c; pohled si ji pamatuje). Hlavní styl v horní liště se tu nikdy nemění. UI jen volá příkazy
 // layerCombination.* a view.setLayerCombination.
 import { layerCombinationOf, styleOfView, type GraphicView, type Id } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { Button } from './kit/Button.tsx';
 
-export type Naming = { kind: 'new' | 'rename'; name: string } | null;
+/** Rozepsaný název; přejmenování drží kombinaci, u které začalo (pohled ji mezitím může přepnout). */
+export type Naming = { kind: 'new'; name: string } | { kind: 'rename'; name: string; id: Id | null } | null;
 
 /** Pohled, pro který kombinace platí: aktivní půdorys, nebo 3D pohled (H1c). */
 export type ComboViewOf = GraphicView & { readonly id: Id };
@@ -40,13 +41,16 @@ export function ComboSelect({ s, v }: { s: Session; v: ComboViewOf }) {
 
 /** Pole pro název (nová kombinace / přejmenování). */
 export function NameField(p: { naming: NonNullable<Naming>; set: (n: Naming) => void; confirm: () => void }) {
+  // Kurzor jednou při otevření; při každém překreslení by bral klávesy výkresu.
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
   return (
     <div class="layer-combos-row">
       <input
         data-testid="layer-combo-name"
         placeholder={p.naming.kind === 'new' ? 'název nové kombinace' : 'nový název'}
         value={p.naming.name}
-        ref={(el) => el?.focus()}
+        ref={input}
         onInput={(e) => p.set({ ...p.naming, name: e.currentTarget.value })}
         onKeyDown={(e) => (e.key === 'Enter' ? p.confirm() : e.key === 'Escape' && p.set(null))}
       />
@@ -79,7 +83,7 @@ export function useCombo(s: Session, v: ComboViewOf) {
     setNaming,
     modified: Object.keys(v.local.layerStates ?? {}).length > 0,
     askNew: () => setNaming({ kind: 'new', name: '' }),
-    askRename: () => setNaming({ kind: 'rename', name }),
+    askRename: () => setNaming({ kind: 'rename', name, id }),
     overwrite: () => s.run('layerCombination.save', { combinationId: id, viewId: v.id }),
     remove: () => s.run('layerCombination.delete', { combinationId: id }),
     confirm() {
@@ -88,7 +92,7 @@ export function useCombo(s: Session, v: ComboViewOf) {
       const r =
         naming.kind === 'new'
           ? s.run('layerCombination.create', { name: typed, viewId: v.id })
-          : s.run('layerCombination.rename', { combinationId: id, name: typed });
+          : s.run('layerCombination.rename', { combinationId: naming.id, name: typed });
       if (r.ok) setNaming(null);
     },
   };

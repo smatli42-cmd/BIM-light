@@ -4,6 +4,7 @@ import type { ItemOption, OptionValue } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { setCell } from './actions.ts';
 import type { Cell, Column, Row } from './table-model.ts';
+import { Input } from '../kit/Input.tsx';
 
 interface Props {
   s: Session;
@@ -83,7 +84,7 @@ function NumberField(p: FieldProps) {
   return (
     <label class="dim-row" title={p.o.description}>
       {p.o.label}
-      <input
+      <Input
         type="number"
         data-testid={id}
         disabled={!p.column.editable}
@@ -91,6 +92,7 @@ function NumberField(p: FieldProps) {
         max={p.o.max}
         placeholder={`výchozí ${String(value ?? '')}`}
         value={stored === undefined ? '' : String(stored)}
+        empty
         onChange={(e) => set(e.currentTarget.value)}
       />
     </label>

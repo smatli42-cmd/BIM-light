@@ -8,6 +8,7 @@ import type { Session } from '../../session/session.ts';
 import { editLayerCombination } from '../layers-edit.ts';
 import { closeDisplaySettings } from './state.ts';
 import { ScaleSelect } from '../ScaleSelect.tsx';
+import { Input } from '../kit/Input.tsx';
 
 type Option = readonly [value: string, label: string];
 
@@ -155,7 +156,7 @@ function HatchField({ s, style }: { s: Session; style: Style }) {
   return (
     <label class="ds-style-field" title="Násobí rozteče a velikosti všech šraf stylu (0,5–3)">
       <span>Šrafy ×</span>
-      <input
+      <Input
         type="number"
         data-testid="ds-style-hatch"
         min={0.5}

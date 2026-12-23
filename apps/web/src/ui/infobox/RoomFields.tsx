@@ -5,19 +5,14 @@ import { parseNumber, type Room } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
+import { Input } from '../kit/Input.tsx';
 
 /** Textové pole: Enter nebo opuštění pole uloží (prázdné = smazat údaj). */
 export function TextField(p: { label: string; testid: string; value: string; onSet: (v: string) => void }) {
   return (
     <label>
       {p.label}
-      <input
-        data-testid={p.testid}
-        key={p.value}
-        defaultValue={p.value}
-        onKeyDown={(e) => e.key === 'Enter' && p.onSet(e.currentTarget.value)}
-        onBlur={(e) => e.currentTarget.value !== p.value && p.onSet(e.currentTarget.value)}
-      />
+      <Input data-testid={p.testid} value={p.value} onChange={(e) => p.onSet(e.currentTarget.value)} />
     </label>
   );
 }

@@ -5,6 +5,7 @@ import type { Session } from '../../session/session.ts';
 import { openStorey } from '../../session/sets.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { renameStorey, selectStoreyRow } from './storey-actions.ts';
+import { Input } from '../kit/Input.tsx';
 
 const bpv = (v: number) => v.toLocaleString('cs-CZ', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
@@ -23,12 +24,10 @@ export function StoreyTableRow({ s, row, selected }: { s: Session; row: StoreyRo
         {row.number}
       </td>
       <td>
-        <input
+        <Input
           data-testid={`storey-name-${i}`}
-          key={row.name}
-          defaultValue={row.name}
-          onKeyDown={(e) => e.key === 'Enter' && renameStorey(s, row.id, e.currentTarget.value)}
-          onBlur={(e) => renameStorey(s, row.id, e.currentTarget.value)}
+          value={row.name}
+          onChange={(e) => renameStorey(s, row.id, e.currentTarget.value)}
         />
       </td>
       <td>

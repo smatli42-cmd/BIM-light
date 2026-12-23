@@ -30,6 +30,7 @@ function NewStyle({ s, style, done }: { s: Session; style: Style; done: () => vo
         placeholder="název nového stylu"
         value={name}
         onInput={(e) => setName(e.currentTarget.value)}
+        onKeyDown={(e) => e.key === 'Enter' && name.trim() && create()}
       />
       <select data-testid="ds-style-new-from" value={from} onChange={(e) => setFrom(e.currentTarget.value)}>
         {PRESETS.map(([v, l]) => (
@@ -47,18 +48,16 @@ function NewStyle({ s, style, done }: { s: Session; style: Style; done: () => vo
 
 function Rename({ s, style, done }: { s: Session; style: Style; done: () => void }) {
   const [name, setName] = useState(style.name);
+  const rename = () => s.run('style.rename', { styleId: style.id, name }).ok && done();
   return (
     <div class="ds-style-form">
       <input
         data-testid="ds-style-rename-name"
         value={name}
         onInput={(e) => setName(e.currentTarget.value)}
+        onKeyDown={(e) => e.key === 'Enter' && name.trim() && rename()}
       />
-      <button
-        data-testid="ds-style-rename-ok"
-        disabled={!name.trim()}
-        onClick={() => s.run('style.rename', { styleId: style.id, name }).ok && done()}
-      >
+      <button data-testid="ds-style-rename-ok" disabled={!name.trim()} onClick={rename}>
         Přejmenovat
       </button>
     </div>

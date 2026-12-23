@@ -12,6 +12,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { ProfileCheck } from './ProfileCheck.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const UNIT_NAMES: Record<(typeof BLOCK_UNITS)[number], string> = {
   paper: 'mm papíru (značka, symbol)',
@@ -93,7 +94,7 @@ export function BlockPanel(p: { s: Session; b: Block2D }) {
       {!outline && (
         <div class="pi-row">
           <span class="pi-label">Název</span>
-          <input
+          <Input
             data-testid="editor2d-name"
             value={b.name}
             onChange={(e) => rename(s, b, e.currentTarget.value)}

@@ -16,6 +16,7 @@ import { ScaleSelect } from '../ViewControls.tsx';
 import { TitleRows } from './SheetTitleProps.tsx';
 import { Button } from '../kit/Button.tsx';
 import { View3DRows } from './View3DRows.tsx';
+import { Input } from '../kit/Input.tsx';
 
 export const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
@@ -33,21 +34,16 @@ export function Field(p: {
   type?: 'text' | 'date';
   onSet: (v: string) => void;
 }) {
-  // Odmítnutý zápis (např. obsazené číslo) model nezmění – pole se vrátí na hodnotu z modelu; úspěch ji přepíše.
-  const change = (e: { currentTarget: { value: string } }) => {
-    const el = e.currentTarget;
-    p.onSet(el.value);
-    el.value = p.value;
-  };
-  const common = { 'data-testid': p.testid, value: p.value, onChange: change };
   return (
     <label class="pi-row">
       <span class="pi-label">{p.label}</span>
-      {p.type === 'date' ? (
-        <input type="date" title={p.hint ?? ''} {...common} />
-      ) : (
-        <input type="text" placeholder={p.hint ?? ''} {...common} />
-      )}
+      <Input
+        type={p.type ?? 'text'}
+        data-testid={p.testid}
+        value={p.value}
+        {...(p.type === 'date' ? { title: p.hint ?? '' } : { placeholder: p.hint ?? '' })}
+        onChange={(e) => p.onSet(e.currentTarget.value)}
+      />
     </label>
   );
 }

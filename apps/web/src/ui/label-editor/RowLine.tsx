@@ -202,11 +202,16 @@ function RowExtra(p: RowProps) {
 export function RowLine(
   p: RowProps & { grip: (e: PointerEvent & { currentTarget: HTMLElement }) => void; warn: boolean },
 ) {
+  // Výběr řádku překreslí editor: rozepsaný text jiného řádku se musí zapsat dřív.
+  const pick = () => {
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+    p.onSelect();
+  };
   return (
     <div
       class={`le-row${p.selected ? ' on' : ''}${p.warn ? ' warn' : ''}`}
       data-testid={`label-row-${p.index}`}
-      onPointerDown={p.selected ? undefined : p.onSelect}
+      onPointerDown={p.selected ? undefined : pick}
       onFocusIn={p.selected ? undefined : p.onSelect}
     >
       <span

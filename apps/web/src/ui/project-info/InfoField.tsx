@@ -5,6 +5,7 @@ import { INFO_STAGES, infoValue, type InfoFieldValue } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const CUSTOM_STAGE = '__vlastni';
 
@@ -14,7 +15,9 @@ const setValue = (s: Session, key: string, value: string) => {
 
 function StageInput({ s, f }: { s: Session; f: InfoFieldValue }) {
   const known = !f.value || INFO_STAGES.some((x) => x.value === f.value);
-  const [own, setOwn] = useState(!known);
+  // Zvolené „vlastní…“ platí jen pro hodnotu, u které se zvolilo; po Zpět rozhoduje zase hodnota.
+  const [ownAt, setOwnAt] = useState<string | null>(null);
+  const own = !known || ownAt === f.value;
   return (
     <span class="pi-stage">
       <select
@@ -22,7 +25,7 @@ function StageInput({ s, f }: { s: Session; f: InfoFieldValue }) {
         value={own ? CUSTOM_STAGE : f.value}
         onChange={(e) => {
           const v = e.currentTarget.value;
-          setOwn(v === CUSTOM_STAGE);
+          setOwnAt(v === CUSTOM_STAGE ? f.value : null);
           if (v !== CUSTOM_STAGE) setValue(s, f.key, v);
         }}
       >
@@ -35,11 +38,14 @@ function StageInput({ s, f }: { s: Session; f: InfoFieldValue }) {
         <option value={CUSTOM_STAGE}>vlastní…</option>
       </select>
       {own && (
-        <input
+        <Input
           data-testid={`pi-${f.key}-own`}
           value={known ? '' : f.value}
           placeholder="vlastní stupeň"
-          onChange={(e) => setValue(s, f.key, e.currentTarget.value)}
+          onChange={(e) => {
+            setOwnAt(null);
+            setValue(s, f.key, e.currentTarget.value);
+          }}
         />
       )}
     </span>
@@ -61,7 +67,11 @@ function LogoInput({ s, f }: { s: Session; f: InfoFieldValue }) {
         data-testid={`pi-${f.key}`}
         type="file"
         accept="image/png,image/jpeg,image/svg+xml"
-        onChange={(e) => load(e.currentTarget.files?.[0])}
+        onChange={(e) => {
+          load(e.currentTarget.files?.[0]);
+          // Tentýž soubor jde po Odebrat vybrat znovu.
+          e.currentTarget.value = '';
+        }}
       />
       {f.value && (
         <button type="button" data-testid={`pi-${f.key}-remove`} onClick={() => setValue(s, f.key, '')}>
@@ -86,8 +96,8 @@ function ValueInput({ s, f }: { s: Session; f: InfoFieldValue }) {
         onChange={change}
       />
     );
-  if (f.kind === 'date') return <input data-testid={testid} type="date" value={f.value} onChange={change} />;
-  return <input data-testid={testid} value={f.value} onChange={change} />;
+  if (f.kind === 'date') return <Input data-testid={testid} type="date" value={f.value} onChange={change} />;
+  return <Input data-testid={testid} value={f.value} onChange={change} />;
 }
 
 function CustomLabel({
@@ -104,7 +114,7 @@ function CustomLabel({
   const move = (index: number) => s.run('project.moveInfoField', { key: f.key, index });
   return (
     <span class="pi-label pi-custom">
-      <input
+      <Input
         data-testid={`pi-label-${f.key}`}
         aria-label="Název pole"
         value={f.label}

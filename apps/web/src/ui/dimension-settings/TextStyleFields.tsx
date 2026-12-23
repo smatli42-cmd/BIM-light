@@ -3,6 +3,7 @@
 import { styleTextSettings, type Style } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { FontPicker } from './FontPicker.tsx';
+import { Input } from '../kit/Input.tsx';
 
 export function TextStyleFields({ s, style }: { s: Session; style: Style }) {
   const t = styleTextSettings(style);
@@ -13,7 +14,7 @@ export function TextStyleFields({ s, style }: { s: Session; style: Style }) {
       <legend>Texty a popisky</legend>
       <label class="dim-row">
         Výška písma (mm na papíře)
-        <input
+        <Input
           type="number"
           min={1}
           max={20}

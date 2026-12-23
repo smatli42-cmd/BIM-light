@@ -37,12 +37,13 @@ function NameCell(p: { s: Session; l: Layer }) {
       class="ed2-ly-name"
       data-testid="editor2d-layer-rename"
       ref={(el) => el?.focus()}
-      value={p.l.name}
+      defaultValue={p.l.name}
       onBlur={(e) => done(e.currentTarget.value)}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (e.key === 'Enter') done(e.currentTarget.value);
-        if (e.key === 'Escape') setEdit(false);
+        // Zapisuje jen odchod z pole, ať Enter nezapíše dvakrát; Esc vrátí název a zavře.
+        if (e.key === 'Escape') e.currentTarget.value = p.l.name;
+        if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
       }}
     />
   );

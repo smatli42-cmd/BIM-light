@@ -10,6 +10,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const INFO = 'Hodnoty typu platí pro všechny stěny typu; tady je jde přepsat jen u vybraných stěn.';
 const BY_TYPE = '__type';
@@ -47,12 +48,12 @@ function InstanceField({ s, walls, p }: { s: Session; walls: Wall[]; p: WallProp
     const value = cur === BY_TYPE || cur === MIXED ? '' : cur;
     return (
       <span class="prop-text">
-        <input
+        <Input
           data-testid={`prop-${p.key}`}
-          key={`${ids.join()}-${value}`}
-          defaultValue={value}
+          key={ids.join()}
+          value={value}
           placeholder={cur === MIXED ? 'různé' : `podle typu: ${show(p, typeValue)}`}
-          onKeyDown={(e) => e.key === 'Enter' && set(e.currentTarget.value.trim() || null)}
+          onChange={(e) => set(e.currentTarget.value.trim() || null)}
         />
         {cur !== BY_TYPE && (
           <button type="button" title="vrátit hodnotu typu" onClick={() => set(null)}>
@@ -110,12 +111,12 @@ function TypeField({ s, type, p }: { s: Session; type: WallType; p: WallProperty
     s.run('wallType.setProperties', { typeId: type.id, properties: { [p.key]: x } });
   if (p.schema.type === 'string' && !p.options)
     return (
-      <input
+      <Input
         data-testid={`type-prop-${p.key}`}
-        key={`${type.id}-${String(v)}`}
-        defaultValue={String(v)}
+        key={type.id}
+        value={String(v)}
         placeholder="neurčeno"
-        onKeyDown={(e) => e.key === 'Enter' && set(e.currentTarget.value.trim())}
+        onChange={(e) => set(e.currentTarget.value.trim())}
       />
     );
   return (
@@ -143,13 +144,11 @@ export function TypePropsSection({ s, type }: { s: Session; type: WallType }) {
     >
       <label title="Krátké označení skladby v půdorysu a v legendě skladeb (jedinečné)">
         Značka
-        <input
+        <Input
           data-testid="type-mark"
-          key={`${type.id}-${type.mark}`}
-          defaultValue={type.mark}
-          onKeyDown={(e) =>
-            e.key === 'Enter' && s.run('wallType.setMark', { typeId: type.id, mark: e.currentTarget.value })
-          }
+          key={type.id}
+          value={type.mark}
+          onChange={(e) => s.run('wallType.setMark', { typeId: type.id, mark: e.currentTarget.value })}
         />
       </label>
       {WALL_PROPERTY_PARAMS.map((p) => (

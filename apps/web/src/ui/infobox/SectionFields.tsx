@@ -5,6 +5,7 @@ import type { Session } from '../../session/session.ts';
 import type { SectionMethod } from '../../session/section-defaults.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Section } from './Section.tsx';
+import { Input } from '../kit/Input.tsx';
 
 export interface SectionValues {
   presetId: Id | null;
@@ -24,17 +25,19 @@ export function OptionalMm(p: {
   return (
     <label>
       {p.label}
-      <input
+      <Input
         type="number"
         min={1}
         step={100}
         data-testid={p.testid}
         disabled={p.disabled}
         value={p.value ?? ''}
+        empty
         onChange={(e) => {
           const t = e.currentTarget.value.trim();
           const n = Number(t);
-          p.onSet(t === '' || !(n > 0) ? null : n);
+          // Jen prázdné pole znamená „neomezená“; nula a záporné číslo se nezapíšou.
+          if (t === '' || n > 0) p.onSet(t === '' ? null : n);
         }}
       />
     </label>

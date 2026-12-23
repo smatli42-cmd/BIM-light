@@ -20,7 +20,7 @@ function Rename(p: { s: Session; e: RoomElevation; done: () => void }) {
     <input
       data-testid="rename-elevation"
       class="content-rename"
-      value={p.e.name}
+      defaultValue={p.e.name}
       ref={(el) => el?.focus()}
       onBlur={(ev) => commit(ev.currentTarget.value)}
       onKeyDown={(ev) => {

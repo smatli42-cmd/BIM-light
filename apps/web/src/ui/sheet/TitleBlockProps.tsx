@@ -6,6 +6,7 @@ import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
+import { Input } from '../kit/Input.tsx';
 
 /** Upravit razítko výkresu: vestavěné se nejdřív duplikuje do vlastního (jeden krok Zpět). */
 export function editSheetBlock(s: Session, sh: Sheet, onEdit: (id: string) => void) {
@@ -24,7 +25,7 @@ export function BlockSize({ b, upd }: { b: TitleBlock; upd: Upd }) {
     <>
       <label class="pi-row">
         <span class="pi-label">Název</span>
-        <input
+        <Input
           type="text"
           data-testid="title-block-name"
           value={b.name}

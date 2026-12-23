@@ -15,6 +15,7 @@ import {
 import { Icon } from '../icons/Icon.tsx';
 import { Field, Seg, Stepper } from './parts.tsx';
 import { markOf } from './subject.ts';
+import { Input } from '../kit/Input.tsx';
 
 interface Props {
   target: LabelTarget;
@@ -37,7 +38,7 @@ function change<K extends keyof LabelFieldPart>(
 function Around({ p, k, label, hint }: { p: Props; k: 'prefix' | 'suffix'; label: string; hint: string }) {
   return (
     <Field label={label}>
-      <input
+      <Input
         type="text"
         placeholder={hint}
         data-testid={`label-part-${k}`}

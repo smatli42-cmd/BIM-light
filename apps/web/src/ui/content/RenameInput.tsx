@@ -23,7 +23,7 @@ export function RenameInput(p: {
     <input
       data-testid={p.testid}
       class="content-rename"
-      value={p.value}
+      defaultValue={p.value}
       ref={(el) => el?.focus()}
       onBlur={(e) => commit(e.currentTarget.value)}
       onKeyDown={(e) => {

@@ -5,6 +5,7 @@ import { sheetLook, TITLE_FIELD_NAMES, titleTemplate, type Sheet, type SheetDraw
 import { useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import type { TitleEdit } from './SheetCanvas.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const FIELDS_HINT = `Pole: ${TITLE_FIELD_NAMES.map((f) => `{${f}}`).join(' ')} – smaž, přesuň nebo připiš text.`;
 
@@ -23,14 +24,11 @@ function TextRow(p: { label: string; testid: string; value: string; onSet: (v: s
   return (
     <label class="pi-row" title={FIELDS_HINT}>
       <span class="pi-label">{p.label}</span>
-      <input
+      <Input
         type="text"
         data-testid={p.testid}
         value={p.value}
-        onChange={(e) => {
-          p.onSet(e.currentTarget.value);
-          e.currentTarget.value = p.value;
-        }}
+        onChange={(e) => p.onSet(e.currentTarget.value)}
       />
     </label>
   );
@@ -109,7 +107,7 @@ export function TitleEditor(p: { s: Session; sh: Sheet; edit: TitleEdit; done: (
         minWidth: `${Math.max(e.w, 160)}px`,
         height: `${Math.max(e.h, 22)}px`,
       }}
-      value={titleTemplate(p.s.model, p.sh, d)}
+      defaultValue={titleTemplate(p.s.model, p.sh, d)}
       ref={(el) => el?.focus()}
       onBlur={(x) => commit(x.currentTarget.value)}
       onKeyDown={(x) => {

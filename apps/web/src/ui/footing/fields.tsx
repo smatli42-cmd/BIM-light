@@ -10,6 +10,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { Input } from '../kit/Input.tsx';
 import '../../styles/footing.css';
 
 /** 1 000, −1 300 (mm) – mezera po tisících a typografické minus. */
@@ -30,23 +31,19 @@ export function MmField(p: {
   onSet: (v: number | null) => void;
 }) {
   const text = typeof p.value === 'number' ? signed(p.value) : p.value;
-  const commit = (el: HTMLInputElement) => {
-    const typed = el.value.trim();
+  const commit = (typed: string) => {
     if (typed === text) return;
     const v = parseNumber(typed.replace('−', '-'));
-    if (typed && !Number.isFinite(v)) return void (el.value = text);
-    p.onSet(typed ? v : null);
+    if (!typed || Number.isFinite(v)) p.onSet(typed ? v : null);
   };
   return (
     <label>
       {p.label}
-      <input
-        key={text}
+      <Input
         data-testid={p.testid}
         title={p.title}
-        defaultValue={text}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        onBlur={(e) => commit(e.currentTarget)}
+        value={text}
+        onChange={(e) => commit(e.currentTarget.value.trim())}
       />
     </label>
   );

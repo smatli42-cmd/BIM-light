@@ -20,20 +20,20 @@ const when = (iso: string) =>
   iso ? new Date(iso).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '';
 
 function Rename({ row, done }: { row: TemplateRow; done: (name: string | null) => void }) {
-  const [name, setName] = useState(row.name);
   return (
     <input
       data-testid="template-rename-input"
-      value={name}
+      defaultValue={row.name}
       ref={(el) => el?.focus()}
-      onInput={(e) => setName(e.currentTarget.value)}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') done(name.trim() || null);
-        if (e.key !== 'Escape') return;
-        e.stopPropagation();
-        done(null);
+        // Zapisuje odchod z pole (jako přejmenování v Obsahu); Esc nejdřív vrátí název.
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          e.currentTarget.value = row.name;
+        }
+        if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
       }}
-      onBlur={() => done(null)}
+      onBlur={(e) => done(e.currentTarget.value.trim() || null)}
     />
   );
 }

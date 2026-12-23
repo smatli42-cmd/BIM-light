@@ -2,6 +2,7 @@
 // k přichytávání, ne do info boxu (katalog kreslení 2.6; Rozhodl Code R5).
 import type { Session } from '../../session/session.ts';
 import { gridMemo } from '../infobox/grid-step.ts';
+import { Input } from '../kit/Input.tsx';
 
 export function GridItems({ s }: { s: Session }) {
   const on = s.options.grid > 0;
@@ -22,13 +23,13 @@ export function GridItems({ s }: { s: Session }) {
       {on && (
         <label class="grid-step">
           Rozteč (mm)
-          <input
+          <Input
             data-testid="opt-grid-step"
             type="number"
             min={10}
             step={10}
             value={s.options.grid}
-            onChange={(e) => set((gridMemo.step = Number(e.currentTarget.value) || 100))}
+            onChange={(e) => set((gridMemo.step = Math.max(10, Number(e.currentTarget.value) || 100)))}
           />
         </label>
       )}

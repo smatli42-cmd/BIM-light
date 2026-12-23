@@ -28,7 +28,7 @@ function RenameInput(p: { s: Session; sec: Section; done: () => void }) {
     <input
       data-testid="rename-section"
       class="content-rename"
-      value={p.sec.name}
+      defaultValue={p.sec.name}
       ref={(el) => el?.focus()}
       onBlur={(e) => commit(e.currentTarget.value)}
       onKeyDown={(e) => {

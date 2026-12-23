@@ -5,8 +5,8 @@ import { electroHeight, lengthOf, type ElectroElement } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
-import { Txt } from '../cabinet/fields.tsx';
-import { FAMILY_NAMES } from './NewElectroInfo.tsx';
+import { TextField } from '../infobox/RoomFields.tsx';
+import { FAMILY_NAMES, setHeight } from './NewElectroInfo.tsx';
 
 const SIDES = [
   ['ref', 'Referenční líc'],
@@ -54,11 +54,11 @@ function Placement({ s, el, update }: { s: Session; el: ElectroElement; update: 
         </>
       )}
       {height !== null && (
-        <Txt
+        <TextField
           label="Výška osazení (prázdné = podle typu)"
           testid="electro-height"
           value={el.height === undefined ? '' : String(el.height)}
-          on={(v) => update({ height: v === '' || !Number.isFinite(Number(v)) ? null : Number(v) })}
+          onSet={(v) => setHeight(v, (height) => update({ height }))}
         />
       )}
     </Section>
@@ -73,7 +73,12 @@ function OneElectro({ s, el }: { s: Session; el: ElectroElement }) {
     <div data-testid="electro-info">
       <Section title="Elektro prvek" info="Typ dává výchozí výšku, značku a popisky.">
         <TypeField s={s} el={el} update={update} />
-        <Txt label="Označení" testid="electro-mark" value={el.mark} on={(v) => update({ mark: v })} />
+        <TextField
+          label="Označení"
+          testid="electro-mark"
+          value={el.mark}
+          onSet={(v) => update({ mark: v.trim() })}
+        />
       </Section>
       <Placement s={s} el={el} update={update} />
       <Section title="Značka v půdorysu" info="Velikost značky na papíře (mm); měřítko ji nemění.">

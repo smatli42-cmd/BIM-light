@@ -1,5 +1,5 @@
 // Výběr měřítka (ovládání pohledu, řezu, rozvinu a výchozí měřítko stylu): obvyklá měřítka 1:1 … 1:500
-// a „Vlastní…“ – políčko 1 : N (celé číslo), Enter potvrdí, Esc zruší (připomínka uživatele 2026-12-12).
+// a „Vlastní…“ – políčko 1 : N (celé číslo), Enter nebo odchod z pole potvrdí, Esc zruší (připomínka uživatele 2026-12-12).
 // Zápis jde stejným příkazem jako výběr ze seznamu (onPick), tedy i z AI a s krokem Zpět.
 import { parseScale, scaleChoices } from '@bim-light/core';
 import { useState } from 'preact/hooks';
@@ -21,14 +21,18 @@ export function ScaleSelect(props: { value: number; onPick: (v: number) => void;
           ref={(el) => el?.focus()}
           title="Vlastní měřítko 1 : N – celé číslo (Enter potvrdí, Esc zruší)"
           onKeyDown={(e) => {
-            if (e.key === 'Escape') setCustom(false);
-            if (e.key !== 'Enter') return;
-            const n = parseScale(e.currentTarget.value);
-            if (n === null) return;
-            setCustom(false);
-            if (n !== props.value) props.onPick(n);
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              e.currentTarget.value = String(props.value);
+              e.currentTarget.blur();
+            }
+            if (e.key === 'Enter' && parseScale(e.currentTarget.value) !== null) e.currentTarget.blur();
           }}
-          onBlur={() => setCustom(false)}
+          onBlur={(e) => {
+            const n = parseScale(e.currentTarget.value);
+            setCustom(false);
+            if (n !== null && n !== props.value) props.onPick(n);
+          }}
         />
       </span>
     );

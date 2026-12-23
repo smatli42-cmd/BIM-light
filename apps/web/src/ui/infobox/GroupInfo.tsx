@@ -16,6 +16,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
 import { GroupInstance } from './GroupInstance.tsx';
 import { MemberList } from '../group-edit/MemberList.tsx';
+import { Input } from '../kit/Input.tsx';
 
 function CopyFields({ s, groupId }: { s: Session; groupId: Id }) {
   const ui = groupUi(s);
@@ -96,7 +97,7 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
       <ToAssembly s={s} groupId={groupId} />
       <label>
         Název
-        <input
+        <Input
           data-testid="group-name"
           value={type.name}
           onChange={(e) => s.run('group.rename', { groupId, name: e.currentTarget.value })}

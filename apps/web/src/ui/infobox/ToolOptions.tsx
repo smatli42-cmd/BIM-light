@@ -3,6 +3,7 @@
 import { GroupCopyChoice } from './GroupCopyChoice.tsx';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { Input } from '../kit/Input.tsx';
 
 function Check(props: { label: string; testid?: string; checked: boolean; onSet: (v: boolean) => void }) {
   return (
@@ -54,6 +55,11 @@ export function SelectOptions({ s }: { s: Session }) {
 /** Příkazy nad výběrem: kopie, počet a druh pole. */
 export function CommandOptions({ s }: { s: Session }) {
   const set = (fn: () => void) => (fn(), s.changed());
+  // Počet platí hned při psaní (náhled), ale jen platný: vymazané pole čeká na další číslici.
+  const count = (e: { currentTarget: HTMLInputElement }) => {
+    const n = Math.round(Number(e.currentTarget.value));
+    if (n >= 2) set(() => (s.options.arrayCount = n));
+  };
   return (
     <Section title="Volby příkazu">
       <GroupCopyChoice s={s} />
@@ -65,12 +71,13 @@ export function CommandOptions({ s }: { s: Session }) {
       />
       <label>
         Pole – počet
-        <input
+        <Input
           data-testid="opt-array-count"
           type="number"
           min={2}
           value={s.options.arrayCount}
-          onInput={(e) => set(() => (s.options.arrayCount = Number(e.currentTarget.value) || 2))}
+          onInput={count}
+          onChange={count}
         />
       </label>
       <Check

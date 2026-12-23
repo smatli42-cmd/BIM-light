@@ -12,6 +12,7 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { HatchSwatch } from '../HatchSwatch.tsx';
 import { startDrag, type OnDrop } from './drag.ts';
+import { Input } from '../kit/Input.tsx';
 
 /** Volba úrovně materiálu: „podle kategorie“ nebo konkrétní úroveň. */
 export function LevelSelect({ s, m, testid }: { s: Session; m: Material; testid?: string }) {
@@ -113,7 +114,7 @@ function LevelHead({ s, level, index, used, onDrop }: HeadProps) {
         ⠿
       </span>
       <span class="jp-rank">{count - index}</span>
-      <input
+      <Input
         class="jp-name"
         data-testid="jp-level-name"
         value={level.name}

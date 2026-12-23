@@ -20,6 +20,7 @@ import { WallEditsSection } from './WallEdits.tsx';
 import { WallJoinsSection } from './WallJoins.tsx';
 import { NewTaperFields, SelectedTaperFields } from './WallTaper.tsx';
 import { WallCopingSection } from './WallCoping.tsx';
+import { Input } from '../kit/Input.tsx';
 
 /** Záložka Typ: přehled skladby a otevření okna Editor typů (úprava vrstev). */
 function TypeTab({ s, type }: { s: Session; type: WallType }) {
@@ -94,11 +95,11 @@ function Construction({ s, walls }: { s: Session; walls: Wall[] }) {
     >
       <label>
         Tloušťka (mm)
-        <input
+        <Input
           data-testid="sel-thickness"
-          key={`${first.id}-${first.typeId}`}
-          defaultValue={band ? String(bandThickness(band)) : ''}
-          onKeyDown={(e) => e.key === 'Enter' && setThickness(e.currentTarget.value)}
+          key={first.id}
+          value={band ? String(bandThickness(band)) : ''}
+          onChange={(e) => setThickness(e.currentTarget.value)}
         />
       </label>
       {walls.length === 1 && <LayerMaterials s={s} wall={first} />}

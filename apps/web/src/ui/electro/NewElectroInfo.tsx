@@ -1,12 +1,18 @@
 // Nástroj Elektro v info boxu (návrh elektro K2 3.3, E2a): typ ze seznamu po skupinách (přístroje, zařízení,
 // svítidla, rozvaděče – jako knihovna v Arditu), výška osazení (prázdné = výška typu) a označení nových
 // prvků. Mimo sadu Elektro nabídne přepnutí okna na ni.
-import { ELECTRO_FAMILIES, type ElectroFamily } from '@bim-light/core';
+import { ELECTRO_FAMILIES, parseNumber, type ElectroFamily } from '@bim-light/core';
 import { electroDefaults, electroTypeFor } from '../../session/electro-defaults.ts';
 import { currentSet, switchSet } from '../../session/sets.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
-import { Txt } from '../cabinet/fields.tsx';
+import { TextField } from '../infobox/RoomFields.tsx';
+
+/** Napsaná výška osazení: prázdné = podle typu (null), nečíslo se nezapíše. */
+export function setHeight(text: string, set: (height: number | null) => void) {
+  const v = parseNumber(text);
+  if (!text.trim() || Number.isFinite(v)) set(text.trim() ? v : null);
+}
 
 export const FAMILY_NAMES: Readonly<Record<ElectroFamily, string>> = {
   device: 'Přístroje',
@@ -80,14 +86,19 @@ export function NewElectroInfo({ s }: { s: Session }) {
         <SetNotice s={s} />
         <TypePick s={s} />
         {type?.defaultHeight !== null && (
-          <Txt
+          <TextField
             label={`Výška osazení (prázdné = ${type?.defaultHeight ?? ''})`}
             testid="electro-new-height"
             value={d.height === null ? '' : String(d.height)}
-            on={(v) => set({ height: v === '' || !Number.isFinite(Number(v)) ? null : Number(v) })}
+            onSet={(v) => setHeight(v, (height) => set({ height }))}
           />
         )}
-        <Txt label="Označení" testid="electro-new-mark" value={d.mark} on={(v) => set({ mark: v })} />
+        <TextField
+          label="Označení"
+          testid="electro-new-mark"
+          value={d.mark}
+          onSet={(v) => set({ mark: v.trim() })}
+        />
       </Section>
     </div>
   );

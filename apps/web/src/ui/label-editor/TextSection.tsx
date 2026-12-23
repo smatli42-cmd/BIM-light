@@ -8,6 +8,7 @@ import { Chevron } from '../kit/Chevron.tsx';
 import { Popover } from '../kit/Popover.tsx';
 import { ColorField, Field, Seg } from './parts.tsx';
 import { num } from './texts.ts';
+import { Input } from '../kit/Input.tsx';
 
 type Upd = (patch: Record<string, unknown>) => void;
 interface Props {
@@ -75,7 +76,7 @@ function HeightField({ type, upd }: Props) {
     <Field label="Výška písma">
       <span class="le-inline">
         <span class="ib5-unit" data-unit="mm">
-          <input
+          <Input
             type="text"
             inputMode="decimal"
             aria-label="Výška písma"

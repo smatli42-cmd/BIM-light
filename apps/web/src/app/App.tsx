@@ -9,6 +9,7 @@ import { onSwap, startApp, type Boot } from './boot.ts';
 import { IntegrityBanner } from '../ui/project/IntegrityBanner.tsx';
 import { LiveBanner } from '../ui/ai/LiveBanner.tsx';
 import { RecoveryBanner } from '../ui/project/RecoveryBanner.tsx';
+import { useDialogs } from '../ui/kit/use-dialogs.ts';
 import { useProjectKeys } from '../ui/project/use-project-keys.ts';
 import { BottomBar } from '../ui/layout/BottomBar.tsx';
 import { CommandRow } from '../ui/layout/CommandRow.tsx';
@@ -126,6 +127,7 @@ function Shell({ boot }: { boot: Boot }) {
   const { session, controller, fit, skipped } = boot;
   useTemporaryKeys(session);
   useProjectKeys(session);
+  useDialogs(session);
   // Ukázka a otevřený projekt se otevřou přiblížené na celý výkres (jako Home), až okno zná svou velikost.
   useEffect(() => {
     if (!fit) return;

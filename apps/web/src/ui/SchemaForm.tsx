@@ -2,6 +2,7 @@
 // popisek z popisu. Přidání vlastnosti = záznam v popisu, ne nové pole v UI.
 import type { JsonSchema } from '@bim-light/core';
 import type { ComponentChild } from 'preact';
+import { Input } from './kit/Input.tsx';
 
 export interface FieldOption {
   readonly value: string;
@@ -72,7 +73,7 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
   // Číslo s null (špendlík): prázdné pole = null, odvozená hodnota jako nápověda v poli.
   if (inner)
     return (
-      <input
+      <Input
         data-testid={`field-${k}`}
         type="number"
         min={inner.minimum}
@@ -80,12 +81,13 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
         step={inner.type === 'integer' ? 1 : 'any'}
         value={v === null || v === undefined ? '' : Number(v)}
         placeholder={p.derived?.[k]}
+        empty
         onChange={(e) => set(e.currentTarget.value.trim() === '' ? null : Number(e.currentTarget.value))}
       />
     );
   if (s.type === 'integer' || s.type === 'number')
     return (
-      <input
+      <Input
         data-testid={`field-${k}`}
         type="number"
         min={s.minimum}
@@ -95,7 +97,7 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
       />
     );
   return (
-    <input data-testid={`field-${k}`} value={String(v ?? '')} onChange={(e) => set(e.currentTarget.value)} />
+    <Input data-testid={`field-${k}`} value={String(v ?? '')} onChange={(e) => set(e.currentTarget.value)} />
   );
 }
 

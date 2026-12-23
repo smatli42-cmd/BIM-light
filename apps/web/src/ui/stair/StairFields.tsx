@@ -5,6 +5,7 @@ import { parseNumber, WINDER_METHODS, WINDER_METHOD_NAMES } from '@bim-light/cor
 import type { ComponentChildren } from 'preact';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
+import { Input } from '../kit/Input.tsx';
 
 export interface InstanceValues {
   lineAt: string;
@@ -91,13 +92,11 @@ export function OptNum(props: {
   return (
     <label>
       {props.label}
-      <input
+      <Input
         data-testid={props.testid}
-        key={String(props.value)}
-        defaultValue={props.value === null ? '' : String(props.value)}
+        value={props.value ?? ''}
         placeholder={props.placeholder}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter') return;
+        onChange={(e) => {
           const t = e.currentTarget.value.trim();
           const v = parseNumber(t);
           if (t === '') props.on(null);

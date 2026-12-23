@@ -2,6 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { LINE_PALETTE } from '../infobox/LineLook.tsx';
 import { num } from './texts.ts';
+import { Input } from '../kit/Input.tsx';
 
 /** Řádek pole: popisek vlevo, ovládání vpravo (stejný jako v info boxu R5). */
 export const Field = ({ label, children }: { label: string; children: ComponentChildren }) => (
@@ -67,7 +68,7 @@ export function Stepper(p: {
       >
         −
       </button>
-      <input
+      <Input
         type="text"
         inputMode="decimal"
         aria-label={p.label}

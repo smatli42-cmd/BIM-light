@@ -4,6 +4,7 @@ import { parseNumber, wallThicknesses, type Wall } from '@bim-light/core';
 import { newWallTaper, taperThicknesses } from '../../session/new-wall-taper.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const INFO =
   'Mění se proměnná vrstva skladby (výchozí nosná), ostatní vrstvy drží tloušťku. Referenční čára stojí, ' +
@@ -13,12 +14,10 @@ function Num(p: { label: string; value: number; testid: string; onSet: (v: numbe
   return (
     <label>
       {p.label}
-      <input
+      <Input
         data-testid={p.testid}
-        key={`${p.testid}-${p.value}`}
-        defaultValue={String(Math.round(p.value))}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter') return;
+        value={Math.round(p.value)}
+        onChange={(e) => {
           const v = parseNumber(e.currentTarget.value);
           if (v > 0) p.onSet(v);
         }}

@@ -16,6 +16,7 @@ import {
   type SectionValues,
 } from './SectionFields.tsx';
 import { StyleTab } from './SectionStyle.tsx';
+import { Input } from '../kit/Input.tsx';
 
 function Tabs(p: { value: 'instance' | 'style'; onPick: (v: 'instance' | 'style') => void }) {
   return (
@@ -79,7 +80,7 @@ function MarkInput({ s, sec }: { s: Session; sec: SectionData }) {
     <>
       <label>
         Označení
-        <input
+        <Input
           data-testid="section-mark"
           value={sec.mark}
           onChange={(e) => {
@@ -126,7 +127,7 @@ function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; valu
     <>
       <label>
         Název
-        <input
+        <Input
           data-testid="section-name"
           value={sec.name}
           onChange={(e) => s.run('section.rename', { sectionId: sec.id, name: e.currentTarget.value })}
@@ -142,7 +143,7 @@ function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; valu
       <Section title="Zobrazení">
         <label>
           Měřítko 1:
-          <input
+          <Input
             type="number"
             min={1}
             data-testid="section-scale"

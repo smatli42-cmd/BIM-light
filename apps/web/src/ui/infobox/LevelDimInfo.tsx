@@ -7,6 +7,7 @@ import { Check, refLabel, SectionLevelDim, SectionMarkerSelect } from './LevelDi
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import { SectionDimsInfo } from './SectionDimInfo.tsx';
+import { Input } from '../kit/Input.tsx';
 
 /** Nástroj Výšková kóta: výchozí nastavení nové kóty. */
 export function NewLevelDimInfo({ s }: { s: Session }) {
@@ -113,11 +114,12 @@ function TerrainFields(p: {
   const num = (label: string, key: 'rt' | 'ut', value: number | null) => (
     <label>
       {label}
-      <input
+      <Input
         type="number"
         step={10}
         data-testid={`${p.prefix}-${key}`}
         value={value ?? ''}
+        empty
         onChange={(e) => {
           const t = e.currentTarget.value.trim();
           p.onSet({ [key]: t === '' || !Number.isFinite(Number(t)) ? null : Number(t) });

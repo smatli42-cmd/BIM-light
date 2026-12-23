@@ -17,6 +17,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { HatchSwatch, modelSampleMm } from '../HatchSwatch.tsx';
 import { hatchSize } from './hatch-size.ts';
+import { Input } from '../kit/Input.tsx';
 
 /** Materiál, který povrch drží v kontextu editoru – pro „Vlastní kopii“. */
 export type AppearanceHolder = { materialId: string };
@@ -79,7 +80,7 @@ function num(label: string, value: number, testid: string, set: (v: number) => v
   return (
     <label>
       {label}
-      <input
+      <Input
         type="number"
         data-testid={testid}
         value={value}
@@ -172,7 +173,7 @@ function LookFields(p: { s: Session; look: Appearance }) {
       </label>
       <label>
         Odstín (NCS / RAL)
-        <input
+        <Input
           type="text"
           data-testid="appearance-colorref"
           value={look.colorRef ?? ''}

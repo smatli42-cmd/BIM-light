@@ -10,6 +10,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { Input } from '../kit/Input.tsx';
 
 type Update = (p: Record<string, unknown>) => void;
 
@@ -95,11 +96,11 @@ export function ScheduleSettings({ s, def }: { s: Session; def: ScheduleDef }) {
     <div class="schedule-settings" data-testid="schedule-settings">
       <label>
         Název
-        <input
+        <Input
           data-testid="schedule-name"
-          key={def.name}
-          defaultValue={def.name}
-          onKeyDown={(e) => e.key === 'Enter' && update({ name: e.currentTarget.value })}
+          key={def.id}
+          value={def.name}
+          onChange={(e) => update({ name: e.currentTarget.value })}
         />
       </label>
       <label>

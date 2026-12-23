@@ -3,6 +3,7 @@
 import { parseNumber, type SymbolInstance } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { Input } from '../kit/Input.tsx';
 
 export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: readonly SymbolInstance[] }) {
   const ids = symbols.map((x) => x.id);
@@ -14,7 +15,7 @@ export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: reado
     <Section title={`Značka – ${s.model.blocks[first.blockId]?.name ?? '?'}`} testid="symbol-info">
       <label>
         Natočení °{' '}
-        <input
+        <Input
           data-testid="symbol-angle"
           type="number"
           value={first.angleDeg}

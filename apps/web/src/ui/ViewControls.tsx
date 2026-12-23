@@ -5,6 +5,7 @@ import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
 import type { Session } from '../session/session.ts';
 import { openInActive } from '../session/windows.ts';
+import { Input } from './kit/Input.tsx';
 
 type ViewKind = 'plan' | 'foundation';
 
@@ -91,7 +92,7 @@ export function HatchScale({ s, label = 'Šrafy ×' }: { s: Session; label?: str
   return (
     <label class="muted" title="Násobí rozteče a velikosti všech šraf stylu (0,5–3)">
       {label}
-      <input
+      <Input
         data-testid="hatch-scale"
         type="number"
         min={0.5}
@@ -113,7 +114,7 @@ export function CutPlane({ s, label = 'Řez' }: { s: Session; label?: string }) 
   return (
     <label class="muted" title="Výška roviny řezu půdorysu nad podlažím (mm)">
       {label}
-      <input
+      <Input
         data-testid="cut-plane"
         type="number"
         min={0}

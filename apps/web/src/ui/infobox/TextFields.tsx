@@ -3,6 +3,7 @@
 // zarovnání (text), barva textu a zakončení (popiska). Vše jedním příkazem draft.update pro všechny vybrané.
 import { type DraftItem, type LabelMarker, type TextAlign } from '@bim-light/core';
 import { FontPicker } from '../dimension-settings/FontPicker.tsx';
+import { Input } from '../kit/Input.tsx';
 
 type TextShape = Extract<DraftItem['shape'], { kind: 'text' | 'label' }>;
 
@@ -47,7 +48,7 @@ function TextInput({ v, on, show }: { v: TextShape; on: On; show?: ((text: strin
   return (
     <label>
       Text
-      <input
+      <Input
         data-testid="draft-text"
         value={show ? show(v.text) : v.text}
         onChange={(e) => e.currentTarget.value.trim() && on({ text: e.currentTarget.value })}
@@ -104,7 +105,7 @@ function FontRows({ v, on }: { v: TextShape; on: On }) {
       />
       <label>
         Výška písma (mm)
-        <input
+        <Input
           type="number"
           min={1}
           max={20}

@@ -3,6 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shiftInside } from '../keep-inside.ts';
+import { useEsc } from './use-esc.ts';
 
 /** Zavře otevřenou nabídku klikem mimo ni nebo Esc. Posluchače se věší hned při vykreslení (layout efekt):
  *  s odloženým efektem se Esc stisknuté těsně po otevření ztratilo. */
@@ -12,16 +13,10 @@ function useCloseAway(open: boolean, box: { current: HTMLElement | null }, close
     const away = (e: MouseEvent) => {
       if (!box.current?.contains(e.target as Node)) close();
     };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
     document.addEventListener('mousedown', away);
-    document.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('mousedown', away);
-      document.removeEventListener('keydown', esc);
-    };
+    return () => document.removeEventListener('mousedown', away);
   }, [open]);
+  useEsc(open, close);
 }
 
 /** Otevřená nabídka zůstane celá v okně (paleta: dlouhá nabídka sbalené skupiny při velkém rozhraní). */
