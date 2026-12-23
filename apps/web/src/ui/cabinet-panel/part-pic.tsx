@@ -30,8 +30,9 @@ const templateOf = (m: Model, id: string): CustomTemplate | null => {
   return own ?? (lib ? { ...lib.def, id: `lib:${id}` } : null);
 };
 
-/** Podnož přes celou šířku stolu je poznat zepředu, úzký rám a konzole z boku. */
-const viewOf = (t: CustomTemplate): TemplateView => (takesOf(t).width ? 'front' : 'side');
+/** Podnož přes celou šířku stolu a čalounění je poznat zepředu, úzký rám a konzole z boku. */
+const viewOf = (t: CustomTemplate): TemplateView =>
+  takesOf(t).width || partMountOf(t) === 'upholstery' ? 'front' : 'side';
 
 const SHAPES = new WeakMap<object, readonly TemplateViewShape[]>();
 
