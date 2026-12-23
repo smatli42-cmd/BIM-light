@@ -1,6 +1,8 @@
 // Úpravy skříně (návrh nábytku N1): vlastnosti a poloha skříně, nové rozměry pomůckou korpus (dílce se
 // přegenerují) a nastavení role (materiál, tloušťka, dekor, hrana); dílce v boards.ts. Každý příkaz = jeden
 // krok Zpět.
+import { turnedPlanDims } from '../../cabinet/dim-keep.ts';
+import { rotationAbout } from '../../group/placement.ts';
 import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
 import { LEG_HEIGHT } from '../../cabinet/legs.ts';
 import { rebuildTable } from '../../cabinet/table-build.ts';
@@ -65,11 +67,12 @@ export const cabinetUpdate = defineCommand<UpdateParams>({
     const c = cabinetOf(model, cabinetId);
     // Označení je jedinečné mezi skříněmi a předměty (I1c); '' = automaticky.
     const mark = rest.mark?.trim() ? checkedFurnitureMark(model, rest.mark, cabinetId) : rest.mark;
-    const next: Cabinet = {
+    const placed: Cabinet = {
       ...c,
       ...rest,
       ...(position && { position: { x: position.x, y: position.y } }),
     };
+    const next = turnedPlanDims(c, placed, rotationAbout({ x: 0, y: 0 }, placed.angle - c.angle));
     if (mark === undefined) return { model: putCabinet(model, next) };
     if (!mark.trim()) return { model: withoutMark(putCabinet(model, next), cabinetId) };
     return { model: putCabinet(model, marked(next, mark, true)) };

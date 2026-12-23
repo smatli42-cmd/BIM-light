@@ -18,6 +18,7 @@ describe('STAV-nabytek E4e: výřez pro sifon', () => {
     const r = f.editor.execute('cabinet.siphonCutout', { cabinetId: id, boardId: b?.id });
     const n = (f.model.cabinets[id] as Cabinet).boards.find((x) => x.id === b?.id);
     const cut = n?.cutouts?.[0];
-    if (r.ok) expect(cut?.depth).toBeLessThan(n?.width ?? 0);
+    expect(r.ok).toBe(true);
+    expect(cut?.depth).toBeLessThan(n?.width ?? 0);
   });
 });

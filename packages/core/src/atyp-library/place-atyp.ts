@@ -2,6 +2,7 @@
 // projekty (typy, profily a styly čel „Název (2)“, Rozhodl Code A5b-1), nové označení podle projektu.
 // Aktualizace (Revit Reload Family): tělo a spotřebiče z knihovny; poloha, natočení, výška nad podlahou,
 // podlaží, označení, stav, varianta, vazba společného dílu a pohledy výkresu zůstanou.
+import { dimsOnUpdated } from '../cabinet/dim-keep.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { againstWall } from '../cabinet/place.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -103,7 +104,7 @@ export function updateAtyp(
     ...(old.drawing && { drawing: old.drawing }),
     ...(old.shared && { shared: old.shared }),
     // Vlastní kóty a zobrazení nejsou obsah atypu (cabinet/body.ts) – v projektu zůstanou.
-    ...(old.dims && { dims: old.dims }),
+    ...(old.dims && { dims: dimsOnUpdated(old, p.cabinet) }),
     ...(old.hiddenDims && { hiddenDims: old.hiddenDims }),
     ...(old.graphicOverride && { graphicOverride: old.graphicOverride }),
     ...(old.editorCut && { editorCut: old.editorCut }),

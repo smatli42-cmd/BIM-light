@@ -113,7 +113,12 @@ export function contentHash(m: Model, id: Id): string | undefined {
     .map((w) => m.worktops[w])
     .map((w) => (w ? worktopBody(m, w, first, ref) : ''))
     .sort();
-  return fingerprint([parts, hosted(m, new Set([...ids, ...worktopsOn(m, ids)]), ref), tops]);
+  // Bez desky zůstává 0 jako dřív: dříve uložené sestavy se kvůli otisku neohlásí jako upravené.
+  return fingerprint([
+    parts,
+    hosted(m, new Set([...ids, ...worktopsOn(m, ids)]), ref),
+    tops.length ? tops : 0,
+  ]);
 }
 
 /** Model s otiskem obsahu v odkazu atypu / sestavy `id` (po vložení, aktualizaci a uložení). */

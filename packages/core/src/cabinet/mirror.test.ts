@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
+import { dimFromView, userDims, viewMap } from './user-dims.ts';
 import { fixture } from '../testing/fixture.ts';
 import { vec } from '../geometry/index.ts';
 
@@ -231,4 +232,57 @@ describe('pravidla-interakce / Přesun a kopie: zrcadlení skříně (RN-1)', ()
   check('dvě výsuvné tyče a nožky', (f, id) =>
     f.run('cabinet.setCorpus', { cabinetId: id, plinthStyle: 'legs' }),
   );
+});
+
+describe('STAV-nabytek (revize 2026-12-24 RN-94): kóta a řez editoru v zrcadle', () => {
+  const mirror = (f: F, id: string) =>
+    f.run('selection.transform', { cabinetIds: [id], mirror: { a: vec(0, 0), b: vec(0, 1000) } });
+  it('svislá kóta vlevo od skříně je po zrcadlení vpravo od ní, podruhé zpátky', () => {
+    const f = fixture();
+    const id = make(f);
+    const points = [vec(0, 0), vec(0, 2000)];
+    f.run('cabinet.addDim', { cabinetId: id, view: 'front', points, offset: -100 });
+    const at = () => {
+      const [d] = userDims(f.model, cab(f, id), 'front');
+      return d!.at - (d!.a.x + d!.b.x) / 2;
+    };
+    const was = at();
+    mirror(f, id);
+    expect(at()).toBeCloseTo(-was);
+    mirror(f, id);
+    expect(at()).toBeCloseTo(was);
+  });
+  it.each([
+    [0, 'mirror'],
+    [90, 'mirror'],
+    [0, 'turn'],
+    [0, 'angle'],
+  ])('kóta před skříní v půdorysu zůstane před ní (úhel %i, %s)', (angle, how) => {
+    const f = fixture();
+    const id = make(f, { angle });
+    const map = () => viewMap(f.model, cab(f, id), 'plan');
+    const pts = [vec(0, 0), vec(800, 0)].map((p) => map().to(p));
+    f.run('cabinet.addDim', {
+      cabinetId: id,
+      ...dimFromView(f.model, cab(f, id), 'plan', pts, map().to(vec(0, -200))),
+    });
+    // Bod kótovací čáry zpět v soustavě skříně: 200 mm před lícem.
+    const y = () => {
+      const [d] = userDims(f.model, cab(f, id), 'plan');
+      return map().from(d!.dir === 'h' ? vec(d!.a.x, d!.at) : vec(d!.at, d!.a.y)).y;
+    };
+    expect(y()).toBeCloseTo(-200);
+    if (how === 'mirror') mirror(f, id);
+    else if (how === 'angle') f.run('cabinet.update', { cabinetId: id, angle: 90 });
+    else f.run('selection.transform', { cabinetIds: [id], rotate: { center: vec(0, 0), angleDeg: 90 } });
+    expect(y()).toBeCloseTo(-200);
+  });
+  it('řez editoru skříně s dolištováním jen vlevo zůstane ve stejném místě', () => {
+    const f = fixture();
+    const id = make(f);
+    f.run('cabinet.setCorpus', { cabinetId: id, fillers: { left: 50 } });
+    f.run('cabinet.setEditorCut', { cabinetId: id, at: 200 });
+    mirror(f, id);
+    expect(cab(f, id).editorCut).toBe(650);
+  });
 });

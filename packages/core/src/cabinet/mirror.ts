@@ -119,13 +119,13 @@ const LOW: Readonly<Record<SlopeLow, SlopeLow>> = {
 };
 
 /** Ruční šikmina, řez editoru a polohy řezů výkresu (od levého konce) v zrcadle. */
-function mirrorSettings(c: Cabinet, flip: FlipX): Partial<Cabinet> {
+function mirrorSettings(c: Cabinet): Partial<Cabinet> {
   const m = c.slope?.manual;
   const { dx } = cabinetBox(c);
   const d = c.drawing;
   return {
     ...(m && c.slope && { slope: { ...c.slope, manual: { ...m, low: LOW[m.low] } } }),
-    ...(c.editorCut !== undefined && { editorCut: flip(c.editorCut) }),
+    ...(c.editorCut !== undefined && { editorCut: dx - c.editorCut }),
     ...(d && {
       drawing: {
         ...d,
@@ -169,7 +169,7 @@ export function mirroredCabinet(c: Cabinet): Cabinet {
   const out: Cabinet = {
     ...c,
     boards,
-    ...mirrorSettings(c, flip),
+    ...mirrorSettings(c),
     ...mirrorPieces(c, boards, flip),
     ...(dims && { dims }),
     ...(c.fronts && { fronts: mirrorSpaces(c.fronts) }),

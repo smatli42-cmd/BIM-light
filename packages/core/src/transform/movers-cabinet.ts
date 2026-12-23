@@ -3,6 +3,7 @@
 // soustavu: osa x se obrátí, dílce se překlopí v rámci šířky skříně a závěsy dvířek prohodí; přihrádky se
 // zrcadlí s nimi (cabinet/mirror.ts), aby přestavba stranu pantů nevrátila (Revit: zrcadlení rodiny nábytku).
 import { cabinetBox } from '../cabinet/frame.ts';
+import { turnedPlanDims } from '../cabinet/dim-keep.ts';
 import { mirroredCabinet, mirrorSpan } from '../cabinet/mirror.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { fail } from '../commands/types.ts';
@@ -25,8 +26,12 @@ const moved = (c: Cabinet, v: Vec3): Cabinet => ({
   elevation: c.elevation + v.z,
 });
 
-/** Skříň zobrazená shodností (otočení, zrcadlení). */
+/** Skříň zobrazená shodností (otočení, zrcadlení) i s vlastními kótami půdorysu. */
 export function shapedCabinet(c: Cabinet, t: Similarity): Cabinet {
+  return turnedPlanDims(c, shaped(c, t), t);
+}
+
+function shaped(c: Cabinet, t: Similarity): Cabinet {
   const position = mapPt(t, c.position);
   const angle = mapAngle(t, c.angle);
   if (!t.mirrored) return { ...c, position, angle };

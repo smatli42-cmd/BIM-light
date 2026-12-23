@@ -72,6 +72,23 @@ interface Attach {
   readonly dims?: FurnitureAssembly['dims'];
 }
 
+type Dims = NonNullable<FurnitureAssembly['dims']>;
+
+/** Kóty projektu navíc ke kótám z knihovny: stejná (číslo, pohled a konce) se neopakuje, jiná dostane volné číslo. */
+function ownDims(lib: Dims, old: Dims): Dims {
+  const ends = (d: Dims[number]) => JSON.stringify([d.view, d.refs?.some(Boolean) ? d.refs : d.points]);
+  const taken = new Set([...lib, ...old].map((d) => d.id));
+  return old.flatMap((d) => {
+    const same = lib.find((x) => x.id === d.id);
+    if (!same) return [d];
+    if (ends(same) === ends(d)) return [];
+    let n = 1;
+    while (taken.has(`k${n}`)) n++;
+    taken.add(`k${n}`);
+    return [{ ...d, id: `k${n}` }];
+  });
+}
+
 /** Složí sestavu z vložených kopií: členové, vazby společných dílů, stav a varianta všech kusů. */
 function attach(m: Model, pkg: ClipPackage, p: Pasted, o: Attach, meta: Meta): Model {
   const src = entryAssembly(pkg);
@@ -98,8 +115,7 @@ function attach(m: Model, pkg: ClipPackage, p: Pasted, o: Attach, meta: Meta): M
     if (w) worktops[id] = { ...w, status: o.status, variant: o.variant };
   }
   const lib = dimsOnCopies(src, map) ?? [];
-  const own = o.dims?.filter((d) => !lib.some((x) => x.id === d.id)) ?? [];
-  const dims = [...lib, ...own];
+  const dims = [...lib, ...ownDims(lib, o.dims ?? [])];
   const a: FurnitureAssembly = {
     ...src,
     id: o.id,
