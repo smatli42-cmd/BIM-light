@@ -70,7 +70,13 @@ export interface FootingTop {
 export type FootingPlace =
   | { readonly on: 'host' }
   /** Čára středu; `width` = šířka, ze které se počítají části `from: 'host'` (nosná vrstva bývalé stěny). */
-  | { readonly on: 'line'; readonly path: Path; readonly width: number };
+  | {
+      readonly on: 'line';
+      readonly path: Path;
+      readonly width: number;
+      /** Na které straně čáry je vnější líc: 1 = vlevo (chybí), −1 = vpravo. */
+      readonly outward?: 1 | -1;
+    };
 
 /** Ruční úpravy (základ 16): přežijí každý přepočet, `footing.resetManual` je zruší. */
 export interface FootingManual {

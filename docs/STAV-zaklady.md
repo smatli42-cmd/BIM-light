@@ -15,6 +15,8 @@ je součást pasu). Přepínač `zaklady`, ukázky `zaklady-dum` (před založen
   `footingType.*`, `view.create kind: 'foundation'`; **dotazy** `foundation.list / outline / excavation`.
 - **Rozhraní:** nástroj Základy (Pas), okno Založit pod stěnami, info box pasu, půdorys základů (Obsah, okno, výkres,
   PDF), 3D *Jen základy* se součty.
+- **Kontrola rozdílu (2026-12-23):** tři chyby a čtyři rizika opravené, testy `footing/revize.test.ts` (kóty zaniklých
+  pasů, schránka, dvojí stěna, strop v podlaží, osamostatnění, vrstva; náhled při pohybu myši se nepočítá znovu).
 - **Testy:** `footing/footing.test.ts`, `footing/drawing.test.ts`, `ai/scenario-zaklady.test.ts`,
   `apps/web/e2e/zaklady.spec.ts`.
 
@@ -32,14 +34,15 @@ je součást pasu). Přepínač `zaklady`, ukázky `zaklady-dum` (před založen
 2. Beton jednoho pasu je jeho díl po pokos v rohu. Součet je ze sloučeného obrysu, průnik se nepočítá dvakrát.
 3. Hlubší pas jde pod mělčí až na jeho vnější líc.
 4. Odsazení osy je kladně k vnější straně stěny. Posun samotného pasu mění jen odsazení; otočit sám nejde.
-   Kopie pasu bez stěny je samostatný pas.
+   Kopie pasu bez stěny (i do jiného projektu) je samostatný pas; osa a vnější strana mu zůstanou, takže se nepohne.
 5. „Pod upraveným terénem“ se měří od kót terénu v půdorysu, bez nich od −0,300. Až bude v projektu terén, převezme se
    z něj.
 6. Beton pasů platí 14,78 m³ (29,55 m² × 0,5 m). V maketě T1 bylo 14,74 po odečtu prostupu, který přijde v Z3.
 7. Výchozí typ se betonuje do bednění, výkop tedy má pracovní prostor 600 mm (maketa N3). Maketa E2 má „do výkopu“.
 8. Knihovna Z1: pas 600 se ztraceným bedněním, pas 400 bez nadezdívky, stupňovitý pas 800.
 9. Nosná deska už v projektu: okno novou nezakládá. Bez desky je horní líc spodek stěny. Neuzavřený obvod: pasy
-   vzniknou, deska ne, a příkaz to řekne.
+   vzniknou, deska ne, a příkaz to řekne. Strop vedený v tomtéž podlaží (horní líc nad podlahou) se za desku pod domem
+   nepočítá.
 10. Stěna stojící na jiné nosné stěně a příčky jsou v okně „ostatní“ (odškrtnuté). Světová strana je podle toho, na kterou
     stranu je venku; sever je nahoře.
 
@@ -50,7 +53,8 @@ je součást pasu). Přepínač `zaklady`, ukázky `zaklady-dum` (před založen
 12. Základ za rovinou řezu a v pohledu na fasádu se nekreslí (je v zemi); v řezu jde zapnout položkou stylu
     „Základ – za rovinou řezu“.
 13. Obrys pasu v řezu je perem 0,70 jako v půdorysu základů, deska zůstává 0,50.
-14. Materiál „Ztracené bednění“ je v kategorii Zdivo.
+14. Materiál „Ztracené bednění“ je v kategorii Zdivo; bez přepínače se v knihovně nenabízí. Skupina vrstev Základy
+    přijde do projektu až s prvním základem, projekt bez základů se nezmění.
 
 **Rozhraní**
 

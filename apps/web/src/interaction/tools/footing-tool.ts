@@ -7,8 +7,6 @@ import {
   footingLength,
   footingTypeOptions,
   footingUnder,
-  foundation,
-  mergedOutline,
   wallsAt,
   type FootingSolved,
   type Id,
@@ -21,17 +19,15 @@ import {
   newFootingType,
   openFoundationPlan,
   plannedFootings,
+  plannedOutlines,
   underWalls,
   underWallsParams,
   wallTitle,
 } from '../../session/footing-state.ts';
+import { ownOutlines } from '../../session/footing-outlines.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool } from '../types.ts';
 import { wallsUnder } from './select/under.ts';
-
-/** Vnější i vnitřní obrysy pasů (sloučené, bez dělicích čar). */
-const outlines = (list: readonly FootingSolved[]): Vec2[][] =>
-  mergedOutline(list.flatMap((f) => f.bodies)).flatMap((p) => [[...p.outer], ...p.holes.map((h) => [...h])]);
 
 export class FootingTool implements Tool {
   readonly id = 'footing';
@@ -125,20 +121,19 @@ export class FootingTool implements Tool {
   overlay(): Overlay {
     const u = underWalls(this.s);
     if (u) {
-      const list = plannedFootings(this.s, 'foundation.createUnderWalls', underWallsParams(this.s, u));
       return {
         ghosts: this.walls(u.hover),
-        dashed: outlines(list),
+        dashed: plannedOutlines(this.s, 'foundation.createUnderWalls', underWallsParams(this.s, u)),
         selected: u.hover,
       };
     }
     // Základy se v půdorysu podlaží nekreslí; nástroj ukáže, kde už jsou.
-    const own = foundation(this.s.model).filter((f) => f.footing.storeyId === this.s.storeyId);
-    const here = this.s.view.kind === 'foundation' ? [] : outlines(own);
-    const next = this.next();
+    const here = this.s.view.kind === 'foundation' ? [] : ownOutlines(this.s.model, this.s.storeyId);
+    const id = this.over;
+    const free = id && !footingUnder(this.s.model, id) ? footingParams(this.s, id) : null;
     return {
       ghosts: this.over ? this.walls([this.over]) : [],
-      dashed: [...here, ...(next ? outlines([next]) : [])],
+      dashed: [...here, ...plannedOutlines(this.s, 'footing.create', free)],
     };
   }
 

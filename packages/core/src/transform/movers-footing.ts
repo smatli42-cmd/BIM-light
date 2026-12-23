@@ -48,6 +48,14 @@ function copied(
   return { model, created: created.map((f) => f.id) };
 }
 
+/** Shodnost na samostatný pas; zrcadlení přehodí i vnější stranu čáry. */
+const mapped = (f: Footing, t: Similarity): Footing => {
+  const g = onLine(f, (p) => mapPath(t, p));
+  if (!t.mirrored || g.place.on !== 'line') return g;
+  const { outward = 1, ...place } = g.place;
+  return { ...g, place: outward > 0 ? { ...place, outward: -1 } : place };
+};
+
 const onLine = (
   f: Footing,
   map: (p: Extract<Footing['place'], { on: 'line' }>['path']) => typeof p,
@@ -79,8 +87,8 @@ export const footingShaper: Shaper = {
   transform: (m, ids, t: Similarity) =>
     put(
       m,
-      ids.map((id) => onLine(solvedOf(m, id).footing, (p) => mapPath(t, p))),
+      ids.map((id) => mapped(solvedOf(m, id).footing, t)),
     ),
   copy: (m, ids, ts, ctx, maps) =>
-    copied(m, ids, ts.length, (f, i) => onLine(f, (p) => mapPath(ts[i] as Similarity, p)), ctx.newId, maps),
+    copied(m, ids, ts.length, (f, i) => mapped(f, ts[i] as Similarity), ctx.newId, maps),
 };

@@ -137,7 +137,9 @@ export function dimensionOutlineIds(d: Dimension): Id[] {
 
 /** Smaže kóty, jejichž hrana nebo roh desky už neexistuje (smazaná deska, změněný počet bodů obrysu). */
 export function pruneOutlineDimensions(model: Model, keep?: (r: OutlineRef) => boolean): Model {
-  const bad = (r: DimRef) => isOutlineRef(r) && !keep?.(r) && !outlineRefValid(model, r);
+  // Kóty základů řeší followFootings: pas po smazání stěny teprve čeká, jestli zanikne, nebo zůstane sám.
+  const bad = (r: DimRef) =>
+    isOutlineRef(r) && r.outline !== 'footing' && !keep?.(r) && !outlineRefValid(model, r);
   const broken = Object.values(model.dimensions).filter(
     (d) => (d.kind === 'linear' && d.refs.some(bad)) || (d.kind === 'length' && bad(d.ref)),
   );

@@ -9,6 +9,7 @@ import {
   type Material,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { MaterialSwatch } from './MaterialSwatch.tsx';
 
@@ -39,12 +40,18 @@ function Item(p: { s: Session; e: CatalogMaterial; on: boolean; toggle: () => vo
   );
 }
 
+/** Ztracené bednění přišlo se základy; bez přepínače v nabídce není. */
+const FOOTING_MATERIAL = 'lost-formwork';
+
 export function MaterialLibrary({ s, onDone }: { s: Session; onDone: () => void }) {
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const missing = materialCatalog().filter(
-    (e) => !catalogInProject(s.model, e) && (!q || e.material.name.toLowerCase().includes(q)),
+    (e) =>
+      (e.key !== FOOTING_MATERIAL || flag('zaklady')) &&
+      !catalogInProject(s.model, e) &&
+      (!q || e.material.name.toLowerCase().includes(q)),
   );
   const keys = chosen.filter((k) => missing.some((e) => e.key === k));
   const toggle = (k: string) => setChosen(keys.includes(k) ? keys.filter((x) => x !== k) : [...keys, k]);
