@@ -12,9 +12,13 @@
   border-radius: var(--r-sm);
   padding: var(--gap-2);
 }
-.pdf-check {
+.pdf-export label.pdf-check {
   display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.15rem 0;
   gap: var(--gap-2);
   min-width: 0;
 }
@@ -41,6 +45,19 @@
 .pdf-row > span {
   width: 4.5rem;
 }
+.pdf-check input {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.pdf-export > .btn,
+.pdf-running .btn {
+  justify-self: start;
+  align-self: flex-start;
+}
+.dialog.dlg.pdf-dialog {
+  width: min(36rem, 94vw);
+}
 .pdf-running {
   display: grid;
   gap: var(--gap-2);
@@ -54,4 +71,8 @@
 .pdf-outcome ul {
   margin: var(--gap-2) 0 0;
   padding-left: 1.2rem;
+}
+/* Sloupec Export v Organizátoru s výběrem výkresů potřebuje víc místa. */
+.org-cols:has(.pdf-export) {
+  grid-template-columns: 1fr 1fr 1.3fr 1fr;
 }

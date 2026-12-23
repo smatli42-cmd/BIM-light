@@ -12,6 +12,7 @@ export function PdfExportDialog({ s }: { s: Session }) {
     <Dialog
       title="Export výkresů do PDF"
       testid="pdf-dialog"
+      class="pdf-dialog"
       closeTestid="pdf-close"
       onClose={() => closePdfExport(s)}
     >
