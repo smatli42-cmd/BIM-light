@@ -97,6 +97,16 @@
   font-size: calc(10px * var(--ui-k));
   color: var(--ink);
   background: var(--bg);
+
+  /* Mapa průvodce Vložit terén (navrh-teren, maketa PR1): leží na leteckém snímku, v obou motivech stejná. */
+  --map-bg: #3d4a40;
+  --map-paper: #fff;
+  --map-ink: #1b2130;
+  --map-credit: rgb(255 255 255 / 88%);
+  --map-line: #7a1f1f;
+  --map-frame: #2463eb;
+  --map-house: rgb(36 99 235 / 55%);
+  --map-shade: rgb(11 18 32 / 42%);
 }
 
 :root[data-theme='dark'] {

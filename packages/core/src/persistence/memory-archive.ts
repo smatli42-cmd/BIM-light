@@ -1,5 +1,6 @@
 // Úložiště verzí a soubory projektu v paměti: pro testy (falešná platforma) a jako vzor implementací.
 import type {
+  ArchiveImages,
   ArchiveMeta,
   ArchiveStore,
   ArchiveVersion,
@@ -20,6 +21,21 @@ export class MemoryArchive implements ArchiveStore {
   failNextWrite: Error | null = null;
   persisted = false;
   persistCalls = 0;
+  readonly pictures = new Map<string, string>();
+  /** Zápisy snímků (test: tentýž snímek se zapíše jednou). */
+  imageWrites = 0;
+  readonly images: ArchiveImages = {
+    keys: async (project) => [...this.pictures.keys()].filter((k) => k.startsWith(`${project}/`)),
+    get: async (key) => this.pictures.get(key),
+    put: async (key, data) => {
+      this.imageWrites++;
+      this.pictures.set(key, data);
+    },
+    remove: async (key) => void this.pictures.delete(key),
+    removeProject: async (project) => {
+      for (const k of await this.images.keys(project)) this.pictures.delete(k);
+    },
+  };
 
   usage(): number {
     let n = 0;
@@ -55,6 +71,7 @@ export class MemoryArchive implements ArchiveStore {
   async removeProject(key: string) {
     this.metas.delete(key);
     for (const [id, v] of this.versions) if (v.key === key) this.versions.delete(id);
+    await this.images.removeProject(key);
   }
   async estimate(): Promise<StorageEstimate | undefined> {
     return this.quota === undefined ? undefined : { usage: this.usage(), quota: this.quota };

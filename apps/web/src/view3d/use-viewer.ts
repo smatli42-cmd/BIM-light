@@ -12,6 +12,7 @@ import { click3DTabbed, tool3DTabbed, track3D } from './tab-3d.ts';
 import { beam3DClick } from './beam-3d.ts';
 import { roofWindow3DClick } from './roof-window-3d.ts';
 import { pickHits } from './pick-hits.ts';
+import { terrainClick } from './terrain-3d.ts';
 import { pickedElement } from './pick-element.ts';
 import { registerSurface } from '../ai/live/live-surfaces.ts';
 import { Box3 } from 'three';
@@ -31,6 +32,7 @@ function clickPick(s: Session, v: Viewer) {
       return void (beam3DClick(s, pickHits(v, e.offsetX, e.offsetY), tool3DTabbed(s)), s.changed());
     if (s.tool.id === 'roofWindow')
       return void (roofWindow3DClick(s, pickHits(v, e.offsetX, e.offsetY)), s.changed());
+    if (!view3d(s).reveal && terrainClick(s, v, e.offsetX, e.offsetY)) return;
     if (!view3d(s).reveal && click3DTabbed(s, toggle)) return s.changed();
     const id = v.pickAll(e.offsetX, e.offsetY)[0] ?? null;
     // Zobrazit skryté prvky (Revit Odkrýt prvek): klik na červený (skrytý) prvek ho odkryje.

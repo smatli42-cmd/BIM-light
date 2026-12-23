@@ -128,6 +128,13 @@ const DRAW_WITH_SYMBOL: PalGroup = { ...DRAW, tools: [...DRAW.tools, t('symbol',
 
 export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW_WITH_SYMBOL] };
 
+/** Terén za přepínačem `teren`: v maketě poslední v Modelovat; bez terénu otevře průvodce, s terénem ho vybere. */
+const TERRAIN: PalTool = { id: 'tool-terrain', label: 'Terén', icon: 'terrain', action: 'terrain' };
+export const MODEL_SET_TERRAIN: PalSet = {
+  ...MODEL_SET,
+  groups: [{ ...MODEL_GROUP, tools: [...MODEL_GROUP.tools, TERRAIN] }, DOC_GROUP, DRAW_WITH_SYMBOL],
+};
+
 /** Výkres: Na výkres (pohled, výkaz, kóta, popis) a Kreslit 2D; palety uvnitř papíru zmizí. */
 export const SHEET_SET: PalSet = {
   select: SELECT,

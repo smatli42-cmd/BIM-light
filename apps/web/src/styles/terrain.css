@@ -1,0 +1,461 @@
+/* Terén (schválená maketa docs/maketa-teren.md): průvodce Vložit terén, info box a uvedení zdroje ve 3D.
+   Rozměry makety v px / 12 = rem; barvy rozhraní z theme.css, barvy mapy podle makety. */
+.dialog.dlg.terrain-dialog {
+  width: 94vw;
+  height: calc(100vh - 60px);
+  max-height: none;
+  border-radius: var(--r-lg);
+}
+.terrain-dialog .dlg-head {
+  min-height: 4.33rem;
+}
+.terrain-dialog .dlg-title {
+  color: var(--heading);
+}
+.terrain-dialog .dlg-body {
+  flex-direction: row;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.terrain-dialog .dlg-foot {
+  min-height: 4.83rem;
+  padding-block: 0;
+}
+.tw-steps {
+  display: flex;
+  gap: 1.5rem;
+  margin-left: 1.17rem;
+  font-size: var(--fs-sm);
+}
+.tw-steps span {
+  display: flex;
+  align-items: center;
+  gap: 0.58rem;
+}
+.tw-steps i {
+  display: grid;
+  place-items: center;
+  width: 1.83rem;
+  height: 1.83rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: var(--fs-xs);
+  font-style: normal;
+}
+.tw-steps .on {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tw-steps .on i {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.tw-steps .done i {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+/* Sloupce */
+.tw-left,
+.tw-right {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.83rem;
+  padding: 1.17rem 1.5rem;
+  overflow: hidden auto;
+}
+.tw-left {
+  width: 29.3rem;
+  border-right: 1px solid var(--line);
+}
+.tw-right {
+  width: 27.8rem;
+  padding-inline: 1.33rem;
+  border-left: 1px solid var(--line);
+}
+.terrain-dialog :is(h5, p, hr) {
+  margin: 0;
+}
+.terrain-dialog h5 {
+  color: var(--heading);
+  font-size: var(--fs);
+  font-weight: 600;
+}
+.terrain-dialog hr {
+  flex: none;
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background: var(--line);
+}
+.tw-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.tw-space {
+  flex: 1;
+}
+.tw-search {
+  position: relative;
+}
+.tw-search .icon {
+  position: absolute;
+  top: 50%;
+  left: 0.83rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.dialog.dlg
+  .tw-search
+  input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 3.17rem;
+  padding: 0 0.83rem 0 3rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r);
+  background: var(--field);
+  font-size: var(--fs);
+}
+.tw-hits {
+  display: grid;
+  flex: none;
+  gap: 1px;
+  padding: 0.33rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--field);
+}
+.tw-hits.tw-hits button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.67rem;
+  padding: 0.42rem 0.75rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.tw-hits.tw-hits button:hover {
+  background: var(--hover);
+}
+.tw-hits.tw-hits [aria-selected='true'] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.tw-hits small {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+.tw-seg {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+}
+.tw-seg.tw-seg button {
+  flex: 1;
+  justify-content: center;
+  min-height: 2.1rem;
+  padding: 0;
+  box-shadow: none;
+  text-align: center;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  cursor: pointer;
+}
+.tw-seg.tw-seg [aria-checked='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+label.tw-check.tw-check {
+  display: flex;
+  flex-direction: row;
+  color: var(--ink);
+  align-items: center;
+  gap: 0.67rem;
+  min-height: 2.25rem;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.tw-check.tw-check input[type='checkbox'] {
+  flex: none;
+  width: 1.33rem;
+  height: 1.33rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.tw-note {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.67rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.tw-note.ok .icon {
+  color: var(--ok);
+}
+.tw-note.warn .icon {
+  color: var(--warn);
+}
+.tw-note.bad .icon {
+  color: var(--danger);
+}
+.tw-note b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tw-value {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.83rem;
+  min-height: 2rem;
+  font-size: var(--fs-sm);
+}
+.tw-value > span,
+.tw-row > span {
+  color: var(--muted);
+}
+.tw-value b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+label.tw-row.tw-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.67rem;
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+.tw-meters {
+  position: relative;
+  display: block;
+}
+.tw-meters.tw-meters.tw-meters
+  input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--h-sm);
+  padding: 0 2.4rem 0 0.67rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tw-meters u {
+  position: absolute;
+  top: 50%;
+  right: 0.67rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+}
+.tw-error {
+  display: grid;
+  gap: 0.58rem;
+  justify-items: start;
+  padding: 0.83rem 1rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--r);
+  background: var(--danger-soft);
+}
+.tw-error span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.tw-preview {
+  position: relative;
+  flex: none;
+  height: 16rem;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+.tw-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tw-preview span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Mapa */
+.tw-map {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.tw-map svg {
+  display: block;
+  background: var(--map-bg);
+  touch-action: none;
+  user-select: none;
+}
+.tw-map-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 4rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.tw-parcel-halo {
+  fill: none;
+  stroke: var(--map-paper);
+  stroke-width: 1.6;
+  opacity: 0.9;
+}
+.tw-parcel {
+  fill: none;
+  stroke: var(--map-line);
+  stroke-width: 0.7;
+}
+.tw-parcel-halo,
+.tw-parcel,
+.tw-shade,
+.tw-frame-halo,
+.tw-house,
+.tw-tag,
+.tw-tag-text,
+.tw-north {
+  pointer-events: none;
+}
+.tw-shade {
+  fill: var(--map-shade);
+}
+.tw-frame-halo {
+  fill: none;
+  stroke: var(--map-paper);
+  stroke-width: 4;
+}
+.tw-frame {
+  fill: transparent;
+  stroke: var(--map-frame);
+  stroke-width: 2.2;
+}
+.tw-frame[data-drag] {
+  cursor: move;
+}
+.tw-corner {
+  fill: var(--map-paper);
+  stroke: var(--map-frame);
+  stroke-width: 2;
+}
+.tw-corner[data-drag] {
+  cursor: nwse-resize;
+}
+.tw-corner[data-drag]:is(.c1, .c3) {
+  cursor: nesw-resize;
+}
+.tw-tag {
+  fill: var(--map-frame);
+}
+.tw-tag-text {
+  fill: var(--map-paper);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  text-anchor: middle;
+}
+.tw-house {
+  fill: var(--map-house);
+  stroke: var(--map-paper);
+  stroke-width: 1.6;
+}
+.tw-north circle {
+  fill: var(--map-paper);
+}
+.tw-north path {
+  fill: var(--map-ink);
+}
+.tw-north text {
+  fill: var(--map-paper);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-anchor: middle;
+}
+.tw-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.33rem 0.67rem 0.33rem 4.3rem;
+  background: var(--map-credit);
+  color: var(--map-ink);
+  font-size: var(--fs-2xs);
+}
+
+/* Info box: zdroj terénu */
+.tw-source {
+  display: grid;
+  grid-template-columns: 2.17rem minmax(0, 1fr) auto;
+  gap: 0.67rem;
+  align-items: center;
+}
+.tw-source > .icon {
+  color: var(--accent);
+}
+.tw-source b {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tw-source small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Uvedení zdroje snímku ve 3D okně */
+.terrain-credit {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  pointer-events: none;
+}
+@media (width <= 1100px) {
+  .tw-right {
+    display: none;
+  }
+}

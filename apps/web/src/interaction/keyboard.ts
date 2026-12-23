@@ -21,6 +21,7 @@ import { flag } from '../flags.ts';
 import { backToGroup } from '../session/group-inner.ts';
 import { backToAssembly } from '../session/assembly-group.ts';
 import { openLibrary } from '../session/library-state.ts';
+import { deleteTerrain } from '../session/terrain-ui.ts';
 
 /** Ctrl+C (do schránky) a Ctrl+D (rovnou vložit) – výběr všech druhů (skupiny-rozbor chyba 4). */
 function copyKey(s: Session, paste: boolean): boolean {
@@ -103,7 +104,7 @@ export function editKey(s: Session, k: KeyInfo): boolean {
   const lower = k.key.toLowerCase();
   if (k.ctrl && !k.alt && (lower === 'z' || lower === 'y')) return ctrlKey(s, k.shift ? 'y' : lower);
   if (k.key !== 'Delete' && k.key !== 'Backspace') return false;
-  if (excludeSelected(s)) return true;
+  if (excludeSelected(s) || deleteTerrain(s)) return true;
   if (!s.selection.empty) s.run('selection.delete', s.selection.byKind());
   return true;
 }
@@ -145,6 +146,7 @@ export function handleKey(s: Session, k: KeyInfo, on: Surface = planSurface(s)):
   }
   if ((k.key === 'Delete' || k.key === 'Backspace') && on.tool.id === 'select' && excludeSelected(s))
     return true;
+  if (k.key === 'Delete' && deleteTerrain(s)) return true;
   if (k.key === 'Delete' || (k.key === 'Backspace' && on.tool.id === 'select')) {
     if (!s.selection.empty) s.run('selection.delete', s.selection.byKind());
     return true;

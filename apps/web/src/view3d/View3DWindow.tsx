@@ -34,6 +34,8 @@ import { tab3D } from './tab-3d.ts';
 import { editKey } from '../interaction/keyboard.ts';
 import './view3d.css';
 import { selected3dIds } from './selection-3d.ts';
+import { useTerrainLayer } from './terrain-3d.ts';
+import { TerrainCredit } from '../ui/terrain/TerrainCredit.tsx';
 
 /** Horní řádek 3D okna: záložky pohledů a vpravo Zobrazit vše / výběr ve 3D a Zavřít (dřív samostatná hlavička;
  *  připomínka uživatele 2026-11-30 – méně řádků nad 3D modelem). Název („3D · Celý model“) je štítek v rohu. */
@@ -202,6 +204,7 @@ export function View3DWindow({ s }: { s: Session }) {
   const v = active3d(s);
   const { raw, solids, sheets, joints } = useScene(s);
   useEffect(() => viewer?.setSolids(solids, sheets, joints), [viewer, solids, sheets, joints]);
+  const terrain = useTerrainLayer(s, v, viewer);
   useViewLook(s, viewer, solids);
   useEffect(() => viewer?.setBox(v.sectionBox), [viewer, v.sectionBox]);
   useSavedCamera(s, viewer);
@@ -237,6 +240,7 @@ export function View3DWindow({ s }: { s: Session }) {
             <span>Zobrazit skryté prvky – klik na červený prvek ho odkryje, Esc konec</span>
           </div>
         )}
+        {terrain?.photo && <TerrainCredit photo={terrain.photo} />}
         <InfoToggle s={s} />
         {error && <p class="view3d-error">{error}</p>}
         {st.focused && <Toasts s={s} />}

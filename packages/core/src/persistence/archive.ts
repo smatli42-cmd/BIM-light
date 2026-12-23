@@ -31,6 +31,17 @@ export interface ArchiveVersionInfo {
   readonly size: number;
   /** Název datované verze („Projekt_2026-11-21_0915.bim“) u ručního uložení. */
   readonly label?: string;
+  /** Klíče snímků, které text verze jen odkazuje (archive-images.ts). */
+  readonly images?: readonly string[];
+}
+
+/** Letecké snímky projektů uložené mimo verze; klíč začíná `<projekt>/`. */
+export interface ArchiveImages {
+  keys(project: string): Promise<string[]>;
+  get(key: string): Promise<string | undefined>;
+  put(key: string, data: string): Promise<void>;
+  remove(key: string): Promise<void>;
+  removeProject(project: string): Promise<void>;
 }
 
 export interface ArchiveVersion extends ArchiveVersionInfo {
@@ -58,6 +69,8 @@ export interface ArchiveStore {
   estimate(): Promise<StorageEstimate | undefined>;
   /** Požádá o trvalé úložiště (prohlížeč pak data sám nemaže); vrací, zda je trvalé. */
   persist(): Promise<boolean>;
+  /** Snímky zvlášť; úložiště bez nich ukládá verze celé. */
+  readonly images?: ArchiveImages;
 }
 
 /** Chyba úložiště kvůli místu (QuotaExceededError v prohlížeči). */

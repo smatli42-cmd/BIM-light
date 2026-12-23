@@ -36,6 +36,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'teren',
+    description: 'terén (T1a): průvodce Vložit terén z ČÚZK, terén ve 3D a jeho info box',
+    owner: 'teren',
+    until: '2027-01-15',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

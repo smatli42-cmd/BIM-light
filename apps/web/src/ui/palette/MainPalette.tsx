@@ -10,7 +10,10 @@ import { WallTypePick } from '../layout/QuickPick.tsx';
 import { useSession } from '../use-session.ts';
 import { GroupPalette, type PalEntry } from './GroupPalette.tsx';
 import { setEntries } from './main-entries.ts';
-import { MODEL_SET, SHEET_SET } from './main-sets.ts';
+import { MODEL_SET, MODEL_SET_TERRAIN, SHEET_SET } from './main-sets.ts';
+import { flag } from '../../flags.ts';
+import { terrainSelected } from '../../session/terrain-ui.ts';
+import { openTerrain } from '../terrain/open.ts';
 
 /** Seznam nábytku vedle palety; klik mimo nebo Esc ho zavře. */
 function FurnitureLib({ s, close }: { s: Session; close: () => void }) {
@@ -31,7 +34,7 @@ export function MainPalette({ s }: { s: Session }) {
   useSession(s);
   const [lib, setLib] = useState(false);
   const sheet = windowSheet(s, s.active);
-  const set = sheet ? SHEET_SET : MODEL_SET;
+  const set = sheet ? SHEET_SET : flag('teren') ? MODEL_SET_TERRAIN : MODEL_SET;
   // Umístit pohled / výkaz: Organizátor s otevřeným výkresem, pohled nebo výkaz se tam přetáhne.
   const organizer: Omit<PalEntry, 'icon'> = {
     hint: 'Otevře Organizátor; pohled nebo výkaz přetáhněte na výkres',
@@ -44,6 +47,11 @@ export function MainPalette({ s }: { s: Session }) {
     'furniture-lib': { hint: 'Nová skříň nebo nábytek z knihovny po kategoriích', run: () => setLib(true) },
     'place-view': organizer,
     'place-table': organizer,
+    terrain: {
+      hint: s.model.site?.terrain ? 'Vybere terén' : 'Vloží terén, parcely a letecký snímek z ČÚZK',
+      pressed: terrainSelected(s),
+      run: () => openTerrain(s),
+    },
   });
   const wall = tools.get('tool-wall');
   if (wall) tools.set('tool-wall', { ...wall, wrap: (b) => <WallTypePick s={s}>{b}</WallTypePick> });

@@ -10,6 +10,7 @@ import {
   type ArchiveVersionInfo,
   type VersionKind,
 } from './archive.ts';
+import { joinImages, pruneImages, putImages, splitImages } from './archive-images.ts';
 import { parseProject, serializeProject } from './project-file.ts';
 
 /** Kolik průběžných verzí se drží (sekce 17a: výchozí 20). */
@@ -104,8 +105,9 @@ export class ProjectArchive {
 
   private async saveNow(input: SaveVersionInput): Promise<SaveVersionResult> {
     let text: string;
+    let images: ReadonlyMap<string, string>;
     try {
-      text = input.text ?? serializeProject(input.model);
+      ({ text, images } = splitImages(this.store, input.model, input.text ?? serializeProject(input.model)));
     } catch (e) {
       return { ok: false, quota: false, error: why(e) };
     }
@@ -124,8 +126,10 @@ export class ProjectArchive {
       size: text.length,
       text,
       ...(input.label ? { label: input.label } : {}),
+      ...(images.size ? { images: [...images.keys()] } : {}),
     };
     try {
+      if (this.store.images) await putImages(this.store.images, key, images);
       await this.store.putVersion(version);
       const back = await this.store.getVersion(id);
       if (back?.text !== text) throw new Error('verze se po zápisu nepřečetla stejná');
@@ -169,6 +173,7 @@ export class ProjectArchive {
     );
     const drop = autos.slice(Math.max(0, keep - 1));
     for (const v of drop) await this.store.removeVersion(v.id);
+    if (drop.length) await pruneImages(this.store, key);
     return drop.length;
   }
 
@@ -188,7 +193,7 @@ export class ProjectArchive {
   async load(id: string): Promise<LoadVersionResult> {
     const v = await this.store.getVersion(id).catch(() => undefined);
     if (!v) return { ok: false, error: 'Verze neexistuje' };
-    const r = parseProject(v.text);
+    const r = parseProject(await joinImages(this.store, v.text, v.images));
     if (!r.ok) return r;
     const { text: _text, ...version } = v;
     return {
