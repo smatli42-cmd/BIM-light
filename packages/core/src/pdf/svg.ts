@@ -129,11 +129,15 @@ const paintOnly = (a: Attrs): Attrs =>
 export function svgOps(svg: SvgImage, palette: PdfPalette): string {
   return svg.shapes
     .flatMap((s) => {
-      if (!s.fill && !s.stroke) return [];
-      const paint = s.fill && s.stroke ? 'B' : s.fill ? 'f' : 'S';
+      // Nulová tloušťka v SVG nekreslí nic, v PDF by byla vlasová čára.
+      const stroke = s.width > 0 ? s.stroke : null;
+      if (!s.fill && !stroke) return [];
+      const paint = s.fill && stroke ? 'B' : s.fill ? 'f' : 'S';
+      // Logo je vložený objekt a dědí čárkování předchozí čáry výkresu – obrys je vždy plný.
+      const pen = `${num(s.width)} w ${s.cap} J ${s.join} j [] 0 d`;
       return [
         ...(s.fill ? [`${rgb(palette.fill(s.fill))} rg`] : []),
-        ...(s.stroke ? [`${rgb(palette.line(s.stroke))} RG ${num(s.width)} w ${s.cap} J ${s.join} j`] : []),
+        ...(stroke ? [`${rgb(palette.line(stroke))} RG ${pen}`] : []),
         pathOps(s.d),
         paint + (s.fill && s.evenOdd ? '*' : ''),
       ];

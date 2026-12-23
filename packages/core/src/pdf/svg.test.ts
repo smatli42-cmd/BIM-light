@@ -15,7 +15,7 @@ describe('export PDF 3: logo SVG', () => {
     expect(s).toMatchObject({ w: 100, h: 50, shapes: [{ fill: '#ff0000', stroke: '#000000', width: 1 }] });
     expect(svgOps(s!, palette('color')).split('\n').slice(0, 3)).toEqual([
       '1 0 0 rg',
-      '0 0 0 RG 1 w 0 J 0 j',
+      '0 0 0 RG 1 w 0 J 0 j [] 0 d',
       '1 2 m',
     ]);
     expect(svgOps(s!, palette('mono'))).toContain('0.298 0.298 0.298 rg');
@@ -34,5 +34,12 @@ describe('export PDF 3: logo SVG', () => {
     const arc = pathOps('M10 0A10 10 0 01 0 10').split('\n');
     expect(arc).toHaveLength(2);
     expect(arc[1]).toBe('10 5.523 5.523 10 0 10 c');
+  });
+
+  it('obrys loga je plný i po čárkované čáře výkresu a nulová tloušťka nekreslí nic (revize 2026-12-24 RV-2)', () => {
+    const s = parseSvg(svg('<path d="M0 0L9 9" fill="none" stroke="black"/>'))!;
+    expect(svgOps(s, palette('color'))).toContain('[] 0 d');
+    const zero = parseSvg(svg('<path d="M0 0L9 9" fill="none" stroke="black" stroke-width="0"/>'))!;
+    expect(svgOps(zero, palette('color'))).toBe('');
   });
 });
