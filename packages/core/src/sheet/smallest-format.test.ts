@@ -76,4 +76,20 @@ describe('nejmenší formát', () => {
     h.run('sheet.fitFormat', { sheetId: h.sheetId });
     expect(h.editor.execute('sheet.fitFormat', { sheetId: h.sheetId }).ok).toBe(false);
   });
+
+  it(`${T} / V3 bod 11: posune se i značka 2D na výkrese (revize 2026-12-24 RV-1)`, () => {
+    const h = setup();
+    const [blockId] = h.run('block.create', { name: 'Sever', purpose: 'symbol', units: 'paper' });
+    h.run('draft.create', { blockId, shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 0, y: 20 } } });
+    const [symbolId] = h.run('symbol.place', { sheetId: h.sheetId, blockId, at: { x: 1100, y: 90 } });
+    const right = () => {
+      const c = composeSheet(h.editor.model, h.sheetId);
+      const at = h.editor.model.symbols[symbolId as string]?.at;
+      return (c?.frame.x ?? 0) + (c?.frame.w ?? 0) - (at?.x ?? 0);
+    };
+    const before = right();
+    h.run('sheet.fitFormat', { sheetId: h.sheetId });
+    expect(h.editor.model.sheets[h.sheetId]?.format.key).not.toBe('A0');
+    expect(right()).toBeCloseTo(before, 6);
+  });
 });

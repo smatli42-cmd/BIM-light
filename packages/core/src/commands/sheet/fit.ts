@@ -6,17 +6,21 @@ import type { Model } from '../../model/types.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
 import { frameRect, sheetFrame } from '../../sheet/formats.ts';
 import { smallestFormat } from '../../sheet/fit-format.ts';
+import { symbolsOf } from '../../symbol/draw.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { exactDrawings } from '../../view-3d-drawing/source.ts';
 import { putSheet, sheetOf } from './common.ts';
 
-/** 2D kresba výkresu posunutá vodorovně o `dx` (mm papíru). */
+/** 2D kresba a značky výkresu posunuté vodorovně o `dx` (mm papíru). */
 function shiftDrafts(m: Model, sheetId: Id, dx: number): Model {
   const drafts = { ...m.drafts };
   for (const d of paperDrafts(m, 'sheet', sheetId))
     drafts[d.id] = { ...d, shape: translateShape(d.shape, { x: dx, y: 0 }) };
-  return { ...m, drafts };
+  const symbols = { ...m.symbols };
+  for (const s of symbolsOf(m, { kind: 'sheet', sheetId }))
+    symbols[s.id] = { ...s, at: { x: s.at.x + dx, y: s.at.y } };
+  return { ...m, drafts, symbols };
 }
 
 export const sheetFitFormat = defineCommand<{ sheetId: Id }>({
