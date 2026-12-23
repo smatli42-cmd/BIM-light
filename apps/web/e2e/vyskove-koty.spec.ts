@@ -2,6 +2,7 @@
 // řezu – jeden klik na úroveň / hranu / do plochy prvku vloží praporek; výběr klikem, info box s hodnotou,
 // tažení, Del. Dřívější test klikal přesně na hranu a dvakrát – klik do plochy stropu (jak kliká uživatel) neověřil.
 import { expect, test, type Page } from './base.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 /** Bod výkresu řezu (u, z v mm) → px stránky. */
 async function at(page: Page, u: number, z: number) {
@@ -40,7 +41,7 @@ test.beforeEach(async ({ page }) => {
 test('ČSN 01 3420 / jeden klik: nástroj Výšková kóta – klik na úroveň 2.NP vloží praporek +3,000', async ({
   page,
 }) => {
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   await expect(page.getByTestId('infobox-title')).toHaveText('Výšková kóta');
   await click(page, 2000, 3000);
   await expect.poll(async () => (await dims(page)).length).toBe(1);
@@ -54,7 +55,7 @@ test('ČSN 01 3420 / jeden klik: nástroj Výšková kóta – klik na úroveň 
 test('ČSN 01 3420: výšková kóta jde táhnout, přepnout na absolutní a smazat klávesou Del', async ({
   page,
 }) => {
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   await click(page, 2000, 3000);
   await page.keyboard.press('Escape');
   const a = await at(page, 2000, 3150);
@@ -76,7 +77,7 @@ test('ČSN 01 3420: výšková kóta jde táhnout, přepnout na absolutní a sma
 test('hlášení uživatele / řez: jeden klik do plochy stropu (ne přesně na hranu) vloží kótu jeho horního líce', async ({
   page,
 }) => {
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   // Klik doprostřed stropu nad 1.NP (ne na hranu): kóta se přichytí k jeho bližší hraně.
   await click(page, 4000, 2880);
   await expect.poll(async () => (await dims(page)).length).toBe(1);

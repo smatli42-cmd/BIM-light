@@ -55,7 +55,7 @@ test('hlášení uživatele 2026-11-28 / paleta: po nakreslené (vybrané) stře
   page,
 }) => {
   await open(page);
-  await page.getByTestId('tool-roof').click();
+  await palTool(page, 'roof');
   // Obdélník střechy dvěma kliky (výchozí metoda), nová střecha zůstane vybraná.
   await clickAt(page, 0, 0);
   await clickAt(page, 4000, 3000);

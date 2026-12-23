@@ -2,6 +2,7 @@
 // nástroj Výšková kóta s tvarem „šipka“ vloží kótu na hranici vrstev skladby, tažení ramene nechá hrot na
 // místě (mění lom a stranu), karta kóty přepne tvar zpět na praporek.
 import { expect, test, type Page } from './base.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 async function at(page: Page, u: number, z: number) {
   const c = page.getByTestId('section-canvas');
@@ -40,7 +41,7 @@ test.beforeEach(async ({ page }) => {
 test('vzor uživatele / nástroj: tvar „šipka“ a klik na hranici vrstev EPS / štěrk vloží šipku na tu hranici', async ({
   page,
 }) => {
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   await page.getByTestId('level-section-marker-default').selectOption('arrow');
   const before = (await dims(page)).length;
   await click(page, 2000, 7901);

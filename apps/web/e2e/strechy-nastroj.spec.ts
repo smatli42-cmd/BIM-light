@@ -2,6 +2,7 @@
 // kliky (valbová střecha z výchozího nastavení), výběr hrany a přepnutí na štít, úchop bodu obrysu, Ctrl+Z.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface RoofRow {
   id: string;
@@ -19,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 test('rozhodnutí 11 / S2: nástroj Střecha – obdélník, náhled, hrana na štít, úchop bodu, Ctrl+Z', async ({
   page,
 }) => {
-  await page.getByTestId('tool-roof').click();
+  await palTool(page, 'roof');
   await expect(page.getByTestId('new-roof-type')).toBeVisible();
   await page.getByTestId('roof-method-rect').click();
   await page.getByTestId('roof-shape-hip').click();

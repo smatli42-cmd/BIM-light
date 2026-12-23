@@ -2,6 +2,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo, px, temps } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const T = 'STAV-interier / Dočasné kóty nábytku';
 type Items = Record<string, { point: { x: number; y: number }; rotation: number }>;
@@ -51,7 +52,7 @@ test(`${T} 5: kóty jsou vidět při tažení i při vkládání předmětu`, as
   await expect.poll(async () => (await side(page, 'back'))!.value).toBeGreaterThan(before + 200);
   await page.keyboard.press('Escape');
   await page.mouse.up();
-  await page.getByTestId('pal-tool-item').click();
+  await palTool(page, 'item');
   await moveTo(page, 8000, 1200);
   await expect.poll(async () => (await temps(page)).some((t) => t.key.startsWith('fd-new-'))).toBe(true);
 });

@@ -4,6 +4,7 @@
 // podestu (podesta dostane zub, první rameno stojí); volba stylu Číslování stupňů v info boxu.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const P = 'navrh-schodiste-2 / K1c';
 
@@ -21,7 +22,7 @@ test(`${P}: U čárou se zalomením „zabíhavé“ = jedna zóna; Lom 1 přepn
 }) => {
   await open(page);
   await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await page.getByTestId('stair-new-corner').selectOption('winders');
   await clickAt(page, 0, 0);
   await clickAt(page, 2700, 0);

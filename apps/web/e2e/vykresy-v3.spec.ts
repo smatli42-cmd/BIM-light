@@ -1,7 +1,7 @@
 // Prohlížečový test: výkresy V3 – razítko (návrh výkresových listů 3.6, STAV-vykresy V3 body 1–5): výběr razítka,
 // Upravit (duplikát vestavěného), editor razítka – nástroj Pole, Čára, Logo, Zpět. Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
-import { openGroup, stampTool } from './rozhrani-helpers.ts';
+import { palTool, openGroup, stampTool } from './rozhrani-helpers.ts';
 
 const T = 'navrh-vykresove-listy / V3';
 
@@ -126,7 +126,7 @@ test(`${T}: text na výkrese nástrojem Text, Delete a Zpět; legenda na půdory
     );
   expect(await sheetTexts()).toEqual(['Rozměry ověřit na stavbě.']);
 
-  await page.getByTestId('tool-draftText').click();
+  await palTool(page, 'draftText');
   const p = await paperPoint(page, 90, 30);
   await page.mouse.click(p.x, p.y);
   await page.getByTestId('value-edit').fill('Poznámka V3');

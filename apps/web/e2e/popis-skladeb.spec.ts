@@ -3,6 +3,7 @@
 // má v Řezu A čtyři popisy; nástroj Popis skladby – klik do stropu, lomy, Enter; nastavení popisky v info boxu;
 // popis střechy kolmo k rovině (pokyn uživatele 2026-11-28).
 import { expect, test, type Page } from './base.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface Row {
   elementId: string;
@@ -72,7 +73,7 @@ test('pokyn uživatele / popis skladby: lomená čára kolmo ke stropu, kolečko
     .filter((r) => r.category === 'slab' && r.top <= 3000 && r.top > 2000)
     .sort((a, b) => b.u1 - b.u0 - (a.u1 - a.u0))[0]!;
   const u = slab.u0 + (slab.u1 - slab.u0) * 0.4;
-  await page.getByTestId('tool-compositionTag').click();
+  await palTool(page, 'compositionTag');
   await page.getByTestId('tag-default-numbered').check();
   // Klik do stropu, lom šikmo nad ním (srovná se svisle nad bod), vodorovně doprava, Enter.
   await click(page, u, (slab.bottom + slab.top) / 2);
@@ -123,7 +124,7 @@ test('pokyn uživatele / popis skladby na střeše: klik do střechy, čára kol
   );
   const sample = (await tags(page)).find((t) => t.elementId === roofId)!;
   const a = sample.anchorAt!;
-  await page.getByTestId('tool-compositionTag').click();
+  await palTool(page, 'compositionTag');
   // Klik do skladby střechy, druhý bod šikmo vpravo nahoru (srovná se na kolmici), Enter.
   await click(page, a.x, a.y);
   await click(page, a.x + 1500, a.y + 1800);

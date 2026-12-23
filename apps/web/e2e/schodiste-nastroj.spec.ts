@@ -3,6 +3,7 @@
 // (Mezerník), u kurzoru „stupně 10 / 18“, šedě zbylé stupně, přichycení na líc stěny, Backspace, uloží zóny.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo, open, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const P = 'navrh-schodiste-2';
 
@@ -31,7 +32,7 @@ test(`${P} / C1 nástroj: U čárou na levém okraji, tracker 10 / 18, šedý zb
 }) => {
   await open(page);
   await storeyAbove(page);
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await clickAt(page, 0, 0);
   // Mezerník: osa → pravý okraj → levý okraj (jako strana stěny); první bod zůstane na čáře.
   await page.keyboard.press('Space');
@@ -60,7 +61,7 @@ test(`${P} / E2 konec ramene na líci stěny, Backspace ubere rameno, Enter vytv
     referenceLine: 'axis',
     path: { kind: 'line', start: { x: 3000, y: -3000 }, end: { x: 3000, y: 3000 } },
   });
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await clickAt(page, 0, 0);
   // Kurzor kousek před lícem stěny (osa v x = 3000): konec ramene se chytí na líc, ne na celé stupně.
   await moveTo(page, 2840, 0);

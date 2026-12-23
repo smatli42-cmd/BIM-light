@@ -2,7 +2,7 @@
 // podlahu, druhý klik umístí hodnotu v rámečku; výběr klikem, info box (hodnota, kroužek), tažení, Del.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, run } from './helpers.ts';
-import { pickSet } from './rozhrani-helpers.ts';
+import { palTool, pickSet } from './rozhrani-helpers.ts';
 
 const plan = (page: Page) =>
   page.evaluate(() => Object.values(window.__bim!.model().planLevelDims ?? {})) as Promise<
@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
 test('Ardit / půdorys, jeden klik: výšková kóta podlahy +0,150 v rámečku, výběr, kroužek, tažení a Del', async ({
   page,
 }) => {
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   await expect(page.getByTestId('level-marker-default')).toHaveValue('box');
   await clickAt(page, 2000, 1500);
   await expect.poll(async () => (await plan(page)).length).toBe(1);
@@ -46,7 +46,7 @@ test('Ardit / půdorys, jeden klik: výšková kóta podlahy +0,150 v rámečku,
 test('DSP / kóta terénu u nároží: jeden klik na roh stěny, RT a UT z info boxu, text šikmo ven', async ({
   page,
 }) => {
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   await page.getByTestId('level-marker-default').selectOption('circle');
   await page.getByTestId('level-default-rt').fill('-200');
   await page.getByTestId('level-default-ut').fill('-150');
@@ -60,7 +60,7 @@ test('DSP / kóta terénu u nároží: jeden klik na roh stěny, RT a UT z info 
 test('rozhodnutí uživatele 2026-11-28 / výškové kóty: kóta ze Studie v Projektu není, jako délková kóta', async ({
   page,
 }) => {
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   await clickAt(page, 2000, 1500);
   await expect.poll(async () => (await plan(page)).length).toBe(1);
   await page.keyboard.press('Escape');

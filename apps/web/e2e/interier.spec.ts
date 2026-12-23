@@ -53,7 +53,7 @@ test('STAV-interier 1: výšková kóta v pohledu se chytí horní hrany dílce 
   )) as T[];
   const top = targets.filter((t) => t.ref.kind === 'board').sort((a, b) => b.z - a.z)[0]!;
   const before = await page.evaluate(() => Object.keys(window.__bim!.model().levelDims).length);
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   await click(page, (top.u0 + top.u1) / 2, top.z);
   await expect
     .poll(() => page.evaluate(() => Object.keys(window.__bim!.model().levelDims).length))
@@ -67,14 +67,14 @@ test('STAV-interier 2, 3: Text a Popiska v pohledu – klik, napsat text, Enter;
 }) => {
   const sid = await sectionId(page);
   const n = (await drafts(page, sid)).length;
-  await page.getByTestId('tool-draftText').click();
+  await palTool(page, 'draftText');
   await click(page, 200, 2500);
   await page.getByTestId('value-edit').fill('Šatní skříň S1');
   await page.getByTestId('value-edit').press('Enter');
   await expect.poll(async () => (await drafts(page, sid)).length).toBe(n + 1);
   expect((await drafts(page, sid)).at(-1)).toMatchObject({ kind: 'text', text: 'Šatní skříň S1' });
 
-  await page.getByTestId('tool-draftLabel').click();
+  await palTool(page, 'draftLabel');
   const top = (await page.evaluate(
     (id) => window.__bim!.query('levelDim.targets', { sectionId: id }),
     sid,
@@ -92,7 +92,7 @@ test('připomínka uživatele 2026-12-12: text v pohledu – výběr, písmo, ve
   page,
 }) => {
   const sid = await sectionId(page);
-  await page.getByTestId('tool-draftText').click();
+  await palTool(page, 'draftText');
   await click(page, 200, 2500);
   await page.getByTestId('value-edit').fill('Šatní skříň S1');
   await page.getByTestId('value-edit').press('Enter');

@@ -3,6 +3,7 @@
 // u více lomů volba podesta / zabíhavé na každém lomu zvlášť, Ctrl+Z.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, open, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface StairRow {
   id: string;
@@ -26,7 +27,7 @@ test('katalog-schodiste 14: předvolba do L se zabíhavými stupni, kontrola nej
 }) => {
   await open(page);
   await storeyAbove(page);
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await page.getByTestId('stair-method-preset').click();
   await page.getByTestId('stair-preset').selectOption('L-winders');
   await clickAt(page, 0, 0);

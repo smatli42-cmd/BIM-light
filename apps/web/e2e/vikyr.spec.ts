@@ -2,6 +2,7 @@
 // výběr dílu ukáže info box Vikýř (změna šířky přepočítá díly), úchyt středu čela posune vikýř, Ctrl+Z.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, moveTo, open, px, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface DormerRow {
   id: string;
@@ -20,7 +21,7 @@ test('prvky stavby 15 / vikýř: nástroj Vikýř, info box, úchyt, Ctrl+Z', as
   const typeId = await page.evaluate(() => Object.values(window.__bim!.model().roofTypes)[0]!.id);
   const rect = { a: { x: 0, y: 0 }, b: { x: 10000, y: 8000 } };
   await run(page, 'roof.create', { storeyId, typeId, rect, shape: 'gable', slope: 45, refOffset: 800 });
-  await page.getByTestId('tool-dormer').click();
+  await palTool(page, 'dormer');
   await expect(page.getByTestId('dormer-new-width')).toBeVisible();
   // Náhled celého vikýře pod kurzorem, klik vloží vikýř se středem čela v bodě.
   await moveTo(page, 5000, 600);

@@ -3,6 +3,7 @@
 // ?ukazka=registr-druhu (místnost se schodištěm a zábradlím, stříška a terasa vedle domu; data vymyšlená).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, run, selection } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -116,7 +117,7 @@ test('revize 04-3: schodiště nakreslené v úpravách skupiny se stane členem
   await page.getByTestId('group-edit').click();
   await expect(page.getByTestId('group-edit-card')).toBeVisible();
   const before = await page.evaluate(() => Object.keys(window.__bim!.model().stairs));
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await page.getByTestId('stair-method-preset').click();
   await clickAt(page, 1000, 8500);
   await clickAt(page, 2000, 8500);

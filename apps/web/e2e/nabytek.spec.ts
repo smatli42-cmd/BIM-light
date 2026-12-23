@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, run } from './helpers.ts';
 import { expand, frontPoint, group, more, openFlag, tool } from './nabytek-helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface CabinetRow {
   id: string;
@@ -20,7 +21,7 @@ test('navrh-nabytek-na-miru 4 / N1: nástroj Skříň – klik vloží korpus, v
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await page.getByTestId('tool-cabinet').click();
+  await palTool(page, 'cabinet');
   await expect(page.getByTestId('cabinet-new')).toBeVisible();
   await clickAt(page, 0, 0);
   await expect.poll(async () => (await cabinets(page)).length).toBe(1);

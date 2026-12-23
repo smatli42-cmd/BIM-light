@@ -3,6 +3,7 @@
 // takže okno skočilo k okapu – v ukázce do pole s jiným oknem. Nástroj teď staví okno středem do bodu kliku.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const P = 'navrh-stresni-okna 3.6 (chyba od uživatele 2026-12-11)';
 
@@ -22,7 +23,7 @@ test(`${P}: klik do roviny střechy v půdorysu vloží okno se středem v bodě
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.setView(0.06, 150, 700));
   const before = await ids(page);
-  await page.getByTestId('tool-roofWindow').click();
+  await palTool(page, 'roofWindow');
   // Jižní rovina výš nad okny (bod 2500 / 3200), mimo existující okna.
   await clickAt(page, 2500, 3200);
   await expect.poll(async () => (await ids(page)).length).toBe(before.length + 1);
@@ -41,7 +42,7 @@ test(`${P}: ve 3D klik do střechy vloží okno`, async ({ page }) => {
   const roofId = await page.evaluate(
     () => Object.values(window.__bim!.model().elements).find((e) => e.category === 'roof')!.id,
   );
-  await page.getByTestId('tool-roofWindow').click();
+  await palTool(page, 'roofWindow');
   const before = await ids(page);
   const at = (await page.evaluate((x) => window.__bim3d!.pageOf(x), roofId))!;
   await page.mouse.click(at.x, at.y);

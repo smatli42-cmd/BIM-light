@@ -3,6 +3,7 @@
 // Editor typů › Schodiště, Ctrl+Z.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, moveTo, open, px, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface StairRow {
   label: string;
@@ -30,7 +31,7 @@ test('katalog-schodiste 45: nástroj Schodiště výstupní čárou do L, kontro
 }) => {
   await open(page);
   await storeyAbove(page);
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await expect(page.getByTestId('stair-check-step')).toContainText('2h + b');
   await expect(page.getByTestId('stair-new-label')).toContainText('18 × 166,7/296');
   // Čára v ose: klik nástup, klik konec 1. ramene (9 × 296), klik doprava = podesta v rohu a 2. rameno.
@@ -53,7 +54,7 @@ test('katalog-schodiste 7: nástroj Schodiště – předvolba U dvěma kliky, E
 }) => {
   await open(page);
   await storeyAbove(page);
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await page.getByTestId('stair-method-preset').click();
   await page.getByTestId('stair-preset').selectOption('U-landing');
   await clickAt(page, 0, 0);

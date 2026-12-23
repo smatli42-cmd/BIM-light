@@ -2,6 +2,7 @@
 // výběr klikem k madlu, info box s Kontrolou ČSN 74 3305, výška madla, Delete, Ctrl+Z, scéna zabradli.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface RailRow {
   id: string;
@@ -18,7 +19,7 @@ test('katalog-schodiste 30: nástroj Zábradlí volně – kliky body, Enter; v�
   page,
 }) => {
   await open(page);
-  await page.getByTestId('tool-railing').click();
+  await palTool(page, 'railing');
   await expect(page.getByTestId('railing-method')).toBeVisible();
   await clickAt(page, 0, 0);
   await clickAt(page, 3000, 0);
@@ -49,7 +50,7 @@ test('katalog-schodiste 30: nástroj Zábradlí na schodiště – klik u strany
   await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
   await run(page, 'stair.createPreset', { storeyId, shape: 'straight', origin: { x: 0, y: 0 }, width: 1000 });
-  await page.getByTestId('tool-railing').click();
+  await palTool(page, 'railing');
   await page.getByTestId('railing-method-stair').click();
   // Rameno podél +x, levá strana = +y.
   await clickAt(page, 1200, 400);
@@ -79,7 +80,7 @@ test('katalog-schodiste 32: Editor typů › Zábradlí – náhled, místo slou
     origin: { x: 0, y: 0 },
     railings: 'left',
   });
-  await page.getByTestId('tool-railing').click();
+  await palTool(page, 'railing');
   await page.getByTestId('railing-type-manager').click();
   await expect(page.getByTestId('type-preview')).toBeVisible();
   const post = page.getByTestId('fp-sec-post-head');

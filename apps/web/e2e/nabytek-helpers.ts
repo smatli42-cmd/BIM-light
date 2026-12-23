@@ -10,7 +10,8 @@ export async function openFlag(page: Page, query = '') {
 
 /** Knihovna nábytku z palety C (R3: Nábytek přešel z horní lišty do palety, Předmět › Knihovna nábytku…). */
 export async function openFurniture(page: Page) {
-  const item = page.getByTestId('pal-tool-item');
+  // Předmět, nebo v nižším okně celá rodina Nábytek.
+  const item = page.getByTestId('palette').getByTestId(/^pal-(tool-item|furniture)$/);
   // Paleta Nábytek je v okně půdorysu; z editoru skříně se nejdřív přepne na záložku podlaží.
   if (!(await item.isVisible())) await page.getByRole('tab', { name: '1.NP' }).click();
   await item.click();

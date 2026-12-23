@@ -2,6 +2,7 @@
 // budovy“ (klik do budovy), tvar polovalbová a tažení hrany obrysu za kolečko (roof.moveEdge, jedno Undo).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 interface RoofRow {
   id: string;
@@ -36,7 +37,7 @@ test.beforeEach(async ({ page }) => {
 test('S2 / obrys budovy a polovalba: klik do budovy, ref. čára po líci jádra, výška z vršku stěn', async ({
   page,
 }) => {
-  await page.getByTestId('tool-roof').click();
+  await palTool(page, 'roof');
   await page.getByTestId('roof-method-building').click();
   await page.getByTestId('roof-shape-halfhip').click();
   await clickAt(page, 3000, 2000);

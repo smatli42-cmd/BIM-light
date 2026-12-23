@@ -4,6 +4,7 @@
 // cesty, kudy se k němu dá dojít. Každý test kliká jako uživatel.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const P = 'STAV-okna-dvere RC 48 (chyba od uživatele 2026-12-12)';
 
@@ -101,7 +102,7 @@ test(`${P}: cesta 4 – vybrané střešní okno › Upravit typ: editor typů m
 }) => {
   await open(page);
   // Okno do střechy nástrojem Střešní okno, pak ho Výběrem vybrat (klik do jeho značky).
-  await page.getByTestId('tool-roofWindow').click();
+  await palTool(page, 'roofWindow');
   await clickAt(page, 2500, 3200);
   await expect.poll(() => count(page)).toEqual({ roof: 5, wall: 0 });
   await page.getByTestId('tool-select').click();
@@ -126,7 +127,7 @@ test(`STAV-okna-dvere RC 49: editor typu – vnitřní obložení (materiál z k
   await open(page);
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);
-  await page.getByTestId('tool-roofWindow').click();
+  await palTool(page, 'roofWindow');
   await clickAt(page, 2500, 3200);
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);
@@ -161,7 +162,7 @@ test(`STAV-okna-dvere RC 49 (připomínka koordinátora 2026-12-12): střešní 
   page,
 }) => {
   await open(page);
-  await page.getByTestId('tool-roofWindow').click();
+  await palTool(page, 'roofWindow');
   await clickAt(page, 2500, 3200);
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);
@@ -181,7 +182,7 @@ test(`STAV-okna-dvere RC 49 (připomínka uživatele 2026-12-12 „prvky nejsou 
   page,
 }, info) => {
   await open(page);
-  await page.getByTestId('tool-roofWindow').click();
+  await palTool(page, 'roofWindow');
   await clickAt(page, 2500, 3200);
   await page.getByTestId('tool-select').click();
   await clickAt(page, 2500, 3200);

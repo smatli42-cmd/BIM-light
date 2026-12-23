@@ -25,14 +25,16 @@ test.describe('základ 22 / 2D kresba', () => {
   test('Čára (Shift+L): dva kliky = čára Dle hladiny (ED2b, Rozhodl Code 28); nástroj zůstává', async ({
     page,
   }) => {
+    // Čára je v paletě samostatně, nebo v nižším okně v rodině Čára.
+    const lineTool = page.getByTestId(/^(tool-draftLine|pal-line)$/);
     await page.keyboard.press('Shift+L');
-    await expect(page.getByTestId('tool-draftLine')).toHaveAttribute('aria-pressed', 'true');
+    await expect(lineTool).toHaveAttribute('aria-pressed', 'true');
     await clickAt(page, 0, 0);
     await clickAt(page, 3000, 0);
     const [d] = await drafts(page);
     expect(d?.shape).toEqual({ kind: 'line', a: { x: 0, y: 0 }, b: { x: 3000, y: 0 } });
     expect(d).toMatchObject({ pen: null, lineType: null, color: null });
-    await expect(page.getByTestId('tool-draftLine')).toHaveAttribute('aria-pressed', 'true');
+    await expect(lineTool).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('Řetězová čára (Shift+P): nabídka úseku po prvním kliku, klik na první bod uzavře', async ({
@@ -141,7 +143,7 @@ test('Rozhodl Code 1: Čára v okně řezu patří řezu (v půdorysu není)', a
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-section-Řez A').click();
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
-  await page.getByTestId('tool-draftLine').click();
+  await palTool(page, 'draftLine');
   for (const [u, z] of [
     [0, 4000],
     [2500, 4000],
@@ -227,7 +229,7 @@ test('připomínka uživatele 2026-12-01: výšková kóta v řezu na bod 2D kre
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-section-Řez A').click();
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
-  await page.getByTestId('tool-levelDim').click();
+  await palTool(page, 'levelDim');
   const p = await sectionAt(page, -2000, -150);
   await page.mouse.move(p.x, p.y, { steps: 2 });
   await page.mouse.down();

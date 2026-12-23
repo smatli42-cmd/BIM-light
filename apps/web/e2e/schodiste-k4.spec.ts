@@ -4,6 +4,7 @@
 // (typ se skladbou s vřetenem), ukázky vřetenových a dílů po oblouku.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, open, run } from './helpers.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 const N = 'navrh-schodiste-ai-2 K4';
 
@@ -20,7 +21,7 @@ const zones = (page: Page) =>
 test(`${N}: předvolba Točité – oblouk ve stopě, kontrola u zrcadla, výběr, Ctrl+Z`, async ({ page }) => {
   await open(page);
   await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await page.getByTestId('stair-method-preset').click();
   await page.getByTestId('stair-preset').selectOption('curved');
   await page.getByTestId('stair-radius').fill('300');
@@ -59,7 +60,7 @@ test(`${N}: ukázka schodiste-tocite – změna úhlu příkazem, jeden krok Zp�
 test(`${N}: předvolba Vřetenové – typ se skladbou s vřetenem, úhel ze stupňů`, async ({ page }) => {
   await open(page);
   await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
-  await page.getByTestId('tool-stair').click();
+  await palTool(page, 'stair');
   await page.getByTestId('stair-method-preset').click();
   await page.getByTestId('stair-preset').selectOption('spiral');
   await expect(page.getByTestId('stair-radius')).toHaveCount(0);
