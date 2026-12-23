@@ -5,7 +5,7 @@ import type { Model } from '../../model/types.ts';
 import { GUTTER_SIZES, type Fascia, type Gutter } from '../../roof/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { roofTypeOf } from './shared.ts';
+import { roofTypeOf, woodId } from './shared.ts';
 
 const nullable = (schema: JsonSchema, description: string): JsonSchema => ({
   oneOf: [schema, { type: 'null' }],
@@ -45,7 +45,7 @@ function fasciaOf(m: Model, input: Partial<Fascia> | null | undefined, old: Fasc
   if (input === undefined) return old;
   if (input === null) return null;
   const f: Fascia = {
-    materialId: input.materialId ?? old?.materialId ?? named(m, 'Dřevo') ?? '',
+    materialId: input.materialId ?? old?.materialId ?? woodId(m) ?? '',
     thickness: input.thickness ?? old?.thickness ?? 24,
     height: input.height ?? old?.height ?? 200,
     edges: input.edges ?? old?.edges ?? 'eave',
@@ -59,7 +59,7 @@ function gutterOf(m: Model, input: Partial<Gutter> | null | undefined, old: Gutt
   if (input === undefined) return old;
   if (input === null) return null;
   const g: Gutter = {
-    materialId: input.materialId ?? old?.materialId ?? metal(m) ?? named(m, 'Dřevo') ?? '',
+    materialId: input.materialId ?? old?.materialId ?? metal(m) ?? woodId(m) ?? '',
     shape: input.shape ?? old?.shape ?? 'half',
     size: input.size ?? old?.size ?? 125,
   };

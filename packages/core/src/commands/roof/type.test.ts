@@ -76,4 +76,15 @@ describe('hlášení uživatele 2026-11-28 / střechy v editoru typů: příkazy
     f.run('roofType.delete', { typeId: t });
     expect(f.model.roofTypes[t]).toBeUndefined();
   });
+
+  it('fronta 20-2: podbití a čelní prkno bez materiálu najdou dřevo i po jeho přejmenování', () => {
+    const f = fixture();
+    const t = r1(f);
+    const wood = Object.values(f.model.materials).find((m) => m.name === 'Dřevo')!.id;
+    f.run('material.update', { materialId: wood, name: 'Smrk' });
+    f.run('roofType.setOverhang', { typeId: t, eave: {} });
+    f.run('roofType.setEdgeProfiles', { typeId: t, fascia: {} });
+    expect(f.model.roofTypes[t]?.overhang?.eave?.materialId).toBe(wood);
+    expect(f.model.roofTypes[t]?.edgeProfiles?.fascia?.materialId).toBe(wood);
+  });
 });

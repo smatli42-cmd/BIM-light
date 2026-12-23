@@ -8,7 +8,7 @@ import { LAYER_OVERHANGS, type LayerOverhang } from '../../wall-type/types.ts';
 import { putCompositionLayers } from '../composition/type-layers.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { roofTypeOf } from './shared.ts';
+import { roofTypeOf, woodId } from './shared.ts';
 
 const GROUP = 'Typ střechy';
 
@@ -37,9 +37,8 @@ function soffitOf(
 ): Soffit | null {
   if (input === undefined) return old;
   if (input === null) return null;
-  const wood = Object.values(m.materials).find((x) => x.name === 'Dřevo')?.id ?? '';
   const s: Soffit = {
-    materialId: input.materialId ?? old?.materialId ?? wood,
+    materialId: input.materialId ?? old?.materialId ?? woodId(m) ?? '',
     thickness: input.thickness ?? old?.thickness ?? 20,
     placement: gable ? 'parallel' : (input.placement ?? old?.placement ?? 'parallel'),
   };

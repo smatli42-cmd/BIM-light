@@ -1,5 +1,6 @@
 // Společné části příkazů střechy: načtení, kontrola hran a schémata parametrů.
 import type { Id } from '../../ids/index.ts';
+import { MATERIAL_LIBRARY_ID } from '../../material/library.ts';
 import type { Model } from '../../model/types.ts';
 import {
   DEFAULT_BREAK_HEIGHT,
@@ -36,6 +37,19 @@ export function roofOf(m: Model, id: Id): Roof {
 
 export const roofTypeOf = (m: Model, id: Id): RoofType =>
   m.roofTypes[id] ?? fail('not-found', `Typ střechy ${id} neexistuje`);
+
+/**
+ * Výchozí dřevo projektu (podbití, čelní prkno): „Dřevo“, po přejmenování podle původu v knihovně, jinak první
+ * materiál kategorie Dřevo (fronta 20-2).
+ */
+export function woodId(m: Model): Id | undefined {
+  const all = Object.values(m.materials);
+  const wood =
+    all.find((x) => x.name === 'Dřevo') ??
+    all.find((x) => x.source?.libraryId === MATERIAL_LIBRARY_ID && x.source.itemId === 'wood') ??
+    all.find((x) => x.category === 'Dřevo');
+  return wood?.id;
+}
 
 export function checkSlope(slope: number): number {
   if (!(slope >= MIN_ROOF_SLOPE && slope <= MAX_ROOF_SLOPE))
