@@ -5,6 +5,7 @@ import { priorityIssues } from '@bim-light/core';
 import { closePriorities } from '../../session/priorities-dialog.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { TextArea } from '../kit/TextArea.tsx';
 import { useSession } from '../use-session.ts';
 import { JoinPreviewView } from './JoinPreviewView.tsx';
 import { LevelList } from './LevelList.tsx';
@@ -34,11 +35,11 @@ function Policy({ s }: { s: Session }) {
   return (
     <label class="jp-policy">
       Zásady řazení (podle nich zařadí nový materiál AI)
-      <textarea
-        data-testid="jp-policy"
+      <TextArea
+        testid="jp-policy"
         rows={6}
         value={s.model.joinPriorities.policy}
-        onChange={(e) => s.run('material.setJoinPolicy', { policy: e.currentTarget.value })}
+        onSet={(policy) => s.run('material.setJoinPolicy', { policy })}
       />
     </label>
   );

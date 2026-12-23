@@ -171,7 +171,10 @@ export class BlockInput {
     if (button !== 0 || this.s.tool.id !== 'select') return false;
     const d = shift ? null : this.dims.hit(p);
     this.dims.selected = d?.id ?? null;
-    if (d) this.s.selection.only('draftIds', []);
+    if (d && !this.s.selection.empty) {
+      this.s.selection.only('draftIds', []);
+      this.s.changed();
+    }
     return !!d;
   }
 
@@ -201,6 +204,12 @@ export class BlockInput {
     }
     const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
     if (this.draft.key(k)) return true;
+    if (e.key === 'Escape' && (this.mode === 'logo' || this.mode === 'field')) {
+      if (this.logo) this.logo = null;
+      else this.mode = 'draft';
+      return true;
+    }
+    if (e.key === 'Backspace' && this.mode === 'dim') return (this.dims.back(), true);
     if (e.key === 'Escape' && this.mode === 'dim') return (this.dims.escape() || (this.mode = 'draft'), true);
     if ((e.key === 'Delete' || e.key === 'Backspace') && this.dims.remove()) return true;
     if (e.key === 'Enter' && this.editDim()) return true;

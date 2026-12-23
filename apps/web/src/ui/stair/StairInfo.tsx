@@ -3,6 +3,7 @@
 // schodiště (i podchodné výšky). Hodnoty jdou do příkazů stair.update / stairType.update (Undo).
 import { STAIR_SHAPES, STAIR_SHAPE_NAMES, type Stair } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { oneStep } from '../../session/history.ts';
 import { stairDefaults } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
@@ -113,6 +114,15 @@ function valuesOf(st: Stair): InstanceValues {
   };
 }
 
+/** Změna platí všem vybraným schodištím, jedním krokem Zpět. */
+export const stairSetter = (s: Session, stairs: readonly Stair[]) => (k: string, v: unknown) =>
+  oneStep(s, 'Upravit schodiště', () => {
+    for (const x of stairs) {
+      const p = k === 'corner' ? { corners: x.corners.map(() => v) } : { [k]: v };
+      s.run('stair.update', { stairId: x.id, ...p });
+    }
+  });
+
 /** Vybraná schodiště (první z výběru): Instance / Typ. */
 export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly Stair[] }) {
   const [tab, setTab] = useState<'instance' | 'type'>('instance');
@@ -120,10 +130,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
   if (!st) return null;
   const t = s.model.stairTypes[st.typeId];
   const c = checksOf(s.model, st);
-  const set = (k: string, v: unknown) => {
-    const p = k === 'corner' ? { corners: st.corners.map(() => v) } : { [k]: v };
-    s.run('stair.update', { stairId: st.id, ...p });
-  };
+  const set = stairSetter(s, stairs);
   return (
     <div data-testid="stair-selected">
       <h2>Schodiště{stairs.length > 1 ? ` (${stairs.length})` : ''}</h2>
@@ -157,11 +164,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
       ) : (
         <>
           <Section title="Typ schodiště (IfcStairType)">
-            <StairTypeHeader
-              s={s}
-              t={t}
-              pick={(id) => s.run('stair.update', { stairId: st.id, typeId: id })}
-            />
+            <StairTypeHeader s={s} t={t} pick={(id) => set('typeId', id)} />
           </Section>
           <StairTypeSections s={s} t={t} />
         </>

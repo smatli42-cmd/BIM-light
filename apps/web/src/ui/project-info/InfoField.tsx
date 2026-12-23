@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Input } from '../kit/Input.tsx';
+import { TextArea } from '../kit/TextArea.tsx';
 
 const CUSTOM_STAGE = '__vlastni';
 
@@ -89,11 +90,11 @@ function ValueInput({ s, f }: { s: Session; f: InfoFieldValue }) {
   if (f.kind === 'stage') return <StageInput s={s} f={f} />;
   if (f.kind === 'multiline')
     return (
-      <textarea
-        data-testid={testid}
+      <TextArea
+        testid={testid}
         rows={Math.max(2, f.value.split('\n').length)}
         value={f.value}
-        onChange={change}
+        onSet={(v) => setValue(s, f.key, v)}
       />
     );
   if (f.kind === 'date') return <Input data-testid={testid} type="date" value={f.value} onChange={change} />;

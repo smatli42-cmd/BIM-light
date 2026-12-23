@@ -110,6 +110,7 @@ export function editorKey(h: Editor2DInput, e: KeyboardEvent): boolean {
   if (h.line.buffer === '' && e.key === 'Enter' && h.editDim()) return true;
   if (h.line.buffer === '' && (e.key === 'Delete' || (e.key === 'Backspace' && h.mode === 'draft')))
     return eraseSelection(h);
+  if (h.line.buffer === '' && h.mode === 'dim' && e.key === 'Backspace') return (h.dims.back(), true);
   if (lineKey(h, e)) return true;
   const ids = mine(h);
   if (lockKey(s, ids, e.key, e.shiftKey, ctrl)) return true;

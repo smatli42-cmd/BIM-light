@@ -70,8 +70,7 @@ export class BlockDims {
   /** Bod pod kurzorem, kam by se kóta chytila, a výsledek přichycení (značka). */
   hover: BlockDimPick | null = null;
   snapRes: SnapResult | null = null;
-  /** Vybraná kóta (výběr). */
-  selected: string | null = null;
+  private picked: string | null = null;
 
   constructor(
     private readonly s: Session,
@@ -80,6 +79,21 @@ export class BlockDims {
     /** Obrys razítka pro přichycení. */
     private readonly outline: () => PaperRect | null,
   ) {}
+
+  /** Vybraná kóta; kreslicí nástroj výběr kóty ukončí (Delete a dvojklik patří jemu). */
+  get selected(): string | null {
+    if (this.s.tool.id !== 'select') this.picked = null;
+    return this.picked;
+  }
+
+  set selected(id: string | null) {
+    this.picked = id;
+  }
+
+  /** Backspace v nástroji Kóta: ubere poslední bod (standard 2.12). */
+  back() {
+    this.picks.pop();
+  }
 
   private get block() {
     return frameOf(this.s, this.frame);

@@ -15,6 +15,8 @@ export function TextField(p: {
   class?: string;
   autofocus?: boolean;
   onSet: (v: string) => void;
+  /** Odchod z pole nebo Esc: pole otevřené jen k napsání se zase zavře. */
+  onLeave?: () => void;
 }) {
   return (
     <input
@@ -36,10 +38,13 @@ export function TextField(p: {
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur();
-        if (e.key !== 'Escape' || e.currentTarget.value === p.value) return;
+        if (e.key !== 'Escape' || (e.currentTarget.value === p.value && !p.onLeave)) return;
         e.stopPropagation();
         e.currentTarget.value = p.value;
+        e.currentTarget.removeAttribute('data-typing');
+        p.onLeave?.();
       }}
+      onBlur={() => p.onLeave?.()}
     />
   );
 }
@@ -145,6 +150,7 @@ export function PickOrText(p: {
         value={p.value}
         autofocus
         onSet={(v) => (setTyping(false), p.onPick(v))}
+        onLeave={() => setTyping(false)}
       />
     );
   const known = p.options.some(([v]) => v === p.value);

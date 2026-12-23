@@ -8,6 +8,7 @@ import { currentSet, openStorey, switchSet } from '../../session/sets.ts';
 import { activate } from '../../session/windows.ts';
 import { active3d, is3DFocused } from '../../view3d/state.ts';
 import { Button } from '../kit/Button.tsx';
+import { Input } from '../kit/Input.tsx';
 import { phaseChoice, phaseFilters, phaseTarget } from '../bottom/phase.tsx';
 import { TempSection } from '../infobox/TempSection.tsx';
 import { ScaleSelect } from '../ScaleSelect.tsx';
@@ -106,7 +107,7 @@ function CutRow({ s }: { s: Session }) {
   return (
     <Row label="Výška řezu">
       <span class="ib5-unit" data-unit="mm">
-        <input
+        <Input
           data-testid="ib-cut-plane"
           type="number"
           min={0}

@@ -105,6 +105,13 @@ export class ZoneInput {
     this.last = null;
   }
 
+  /** Esc: tah hranice se zruší bez zápisu. */
+  cancel() {
+    this.drag = null;
+    this.moved = false;
+    this.last = null;
+  }
+
   get active(): boolean {
     return !!this.drag;
   }

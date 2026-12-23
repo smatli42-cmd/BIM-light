@@ -1,6 +1,13 @@
 // Varování kontroly pro rozhraní: co se ukazuje, na co jde kliknout a červené značky v půdorysu základů (maketa K1).
 // V půdorysu základů je kontrola po spuštění živá – oprava i Zpět hned změní seznam i kresbu.
-import { FOOTING_CHECKS, type CheckIssue, type FootingCheckKind, type Id, type Model } from '@bim-light/core';
+import {
+  FOOTING_CHECKS,
+  pickKeyOf,
+  type CheckIssue,
+  type FootingCheckKind,
+  type Id,
+  type Model,
+} from '@bim-light/core';
 import { selectIds } from './groups.ts';
 import type { Session } from './session.ts';
 
@@ -15,10 +22,9 @@ export function storeyIssues(s: Session): CheckIssue[] {
 
 /** Vybere dotčené prvky varování. */
 export function pickIssue(s: Session, ids: readonly Id[]) {
-  const m = s.model;
-  const exists = (id: Id) =>
-    m.elements[id] ?? m.items[id] ?? m.cabinets[id] ?? m.slabOpenings[id] ?? m.footings[id];
-  selectIds(s, ids.filter(exists));
+  const found = ids.filter((id) => pickKeyOf(s.model, id));
+  // Varování bez prvku k vybrání (typ, vrstva) dosavadní výběr nezruší.
+  if (found.length) selectIds(s, found);
   s.changed();
 }
 

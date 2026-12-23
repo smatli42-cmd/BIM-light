@@ -6,6 +6,7 @@ import { browserPlatform } from '../../platform/browser.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
+import { useHistoryKeys } from '../kit/use-history-keys.ts';
 import { ScheduleSettings } from './ScheduleSettings.tsx';
 import { ScheduleTable } from './ScheduleTable.tsx';
 
@@ -13,6 +14,7 @@ const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|]+/g, '_').trim()
 
 export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: string; cls: string }) {
   const { s } = p;
+  useHistoryKeys(s, p.index === s.active);
   const def = s.model.schedules[p.scheduleId];
   // Tabulka jednou pro model a výkaz (revize 65-1), ne při každém překreslení okna.
   const table = scheduleTable(s.model, p.scheduleId);

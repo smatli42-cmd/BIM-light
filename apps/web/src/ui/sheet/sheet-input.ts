@@ -187,6 +187,17 @@ export class SheetInput {
     else if (this.s.model.views[sourceId]) showPlanTab(this.s, this.s.active, { kind: 'plan', id: sourceId });
   }
 
+  /** Esc: rozběhnutý tah se zruší bez zápisu, jinak se odznačí vybraná kresba (standard 2.15). */
+  private escape(): boolean {
+    const dragging = this.drag?.moved || this.crop || this.title;
+    this.drag = this.crop = this.title = this.cropFrom = null;
+    this.guides = [];
+    if (dragging) return true;
+    if (!this.selected) return false;
+    this.select(null);
+    return true;
+  }
+
   /** Klávesy okna výkresu; vrátí true, když je zpracovalo. */
   key(e: KeyboardEvent): boolean {
     if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) {
@@ -195,6 +206,7 @@ export class SheetInput {
       this.s.changed();
       return true;
     }
+    if (e.key === 'Escape') return this.escape();
     const id = this.selected;
     const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
     if (!d) return false;

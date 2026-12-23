@@ -3,6 +3,7 @@
 // a počtem sloupků. Hodnoty jdou do příkazů railing.update / railingType.update (Undo).
 import { railingChecks, railingGeometry, type Railing } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { oneStep } from '../../session/history.ts';
 import { railingDefaults } from '../../session/railing-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
@@ -96,10 +97,16 @@ function RailingEndsSection({ r, set }: { r: Railing; set: (k: string, v: unknow
   );
 }
 
+/** Změna platí všem vybraným zábradlím, jedním krokem Zpět. */
+const setterOf = (s: Session, railings: readonly Railing[]) => (k: string, v: unknown) =>
+  oneStep(s, 'Upravit zábradlí', () => {
+    for (const x of railings) s.run('railing.update', { railingId: x.id, [k]: v });
+  });
+
 /** Instance: výška madla (prázdné = podle normy), odsazení osy, spodek volné trasy, Smazat. */
 function RailingInstance(props: { s: Session; railings: readonly Railing[]; r: Railing; required: string }) {
   const { s, r } = props;
-  const set = (k: string, v: unknown) => s.run('railing.update', { railingId: r.id, [k]: v });
+  const set = setterOf(s, props.railings);
   return (
     <>
       <Section title="Výška a poloha">
@@ -160,11 +167,7 @@ export function SelectedRailingInfo({ s, railings }: { s: Session; railings: rea
       ) : (
         <>
           <Section title="Typ zábradlí (IfcRailingType)">
-            <RailingTypeHeader
-              s={s}
-              t={t}
-              pick={(id) => s.run('railing.update', { railingId: r.id, typeId: id })}
-            />
+            <RailingTypeHeader s={s} t={t} pick={(id) => setterOf(s, railings)('typeId', id)} />
           </Section>
           <RailingTypeSections s={s} t={t} />
         </>

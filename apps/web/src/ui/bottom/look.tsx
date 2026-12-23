@@ -4,6 +4,7 @@
 // Podrobnost (hrubá / střední / jemná) v liště není – nastavuje se jinde (pokyn uživatele 2026-11-26).
 import { mergeMaterialItems, styleOfView, viewMergesMaterials } from '@bim-light/core';
 import { shownView } from '../../session/section-windows.ts';
+import { layerTarget } from './layer-actions.ts';
 import type { Session } from '../../session/session.ts';
 import { BarMenu } from './BarMenu.tsx';
 import { setScreen } from './groups.tsx';
@@ -77,12 +78,15 @@ export function lookToggles(s: Session, openPens: () => void): MoreToggle[] {
 
 export function OverridesMenu({ s }: { s: Session }) {
   const d = s.model.display;
-  const cur = shownView(s).local.overrideCombinationId ?? styleOfView(d, shownView(s)).overrideCombinationId;
+  // Grafické přepisy má jen půdorys: v řezu a ve 3D by volba změnila skrytý půdorys.
+  const { view, plan } = layerTarget(s);
+  const cur = view.local.overrideCombinationId ?? styleOfView(d, view).overrideCombinationId;
   const items = Object.values(d.overrideCombinations)
     .filter((c) => !c.phase)
     .map((c) => ({
       label: c.name,
       checked: c.id === cur,
+      disabled: !plan,
       onPick: () => s.run('view.setOverrideCombination', { viewId: shownView(s).id, combinationId: c.id }),
     }));
   return (

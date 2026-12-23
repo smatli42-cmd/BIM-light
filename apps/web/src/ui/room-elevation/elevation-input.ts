@@ -79,8 +79,17 @@ export class ElevationInput {
     this.pan = null;
   }
 
+  /** Běží tah myší nebo kreslení? */
+  get busy(): boolean {
+    return (
+      !!this.pan || this.zones.active || this.origins.active || this.regions.active || !!this.regions.drawing
+    );
+  }
+
   /** Esc nebo zavření okna: konec výběru bodu počátku, kreslení plochy a rozpracovaných tažení. */
   cancel() {
+    this.click = null;
+    this.zones.cancel();
     this.origins.cancel();
     this.regions.cancel();
     this.viewports.cancel();

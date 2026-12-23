@@ -6,6 +6,7 @@ import { phaseChoice, phaseFilters } from '../bottom/phase.tsx';
 import { deleteView } from '../../session/view-actions.ts';
 import { shownView } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { Input } from '../kit/Input.tsx';
 import { NumberInput } from '../NumberInput.tsx';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { Section } from '../infobox/Section.tsx';
@@ -53,12 +54,7 @@ function NameField({ s, viewId, name }: { s: Session; viewId: Id; name: string }
   const rename = (value: string) => value !== name && s.run('view.rename', { viewId, name: value });
   return (
     <Row label="Název">
-      <input
-        data-testid="vs-name"
-        defaultValue={name}
-        onKeyDown={(e) => e.key === 'Enter' && rename(e.currentTarget.value)}
-        onBlur={(e) => rename(e.currentTarget.value)}
-      />
+      <Input data-testid="vs-name" value={name} onChange={(e) => rename(e.currentTarget.value)} />
     </Row>
   );
 }
@@ -68,12 +64,11 @@ function FolderField({ s, viewId, folder }: { s: Session; viewId: Id; folder: st
     value.trim() !== folder && s.run('view.setFolder', { viewIds: [viewId], folder: value });
   return (
     <Row label="Složka">
-      <input
+      <Input
         data-testid="vs-folder"
-        defaultValue={folder}
+        value={folder}
         placeholder="bez složky"
-        onKeyDown={(e) => e.key === 'Enter' && set(e.currentTarget.value)}
-        onBlur={(e) => set(e.currentTarget.value)}
+        onChange={(e) => set(e.currentTarget.value)}
       />
     </Row>
   );

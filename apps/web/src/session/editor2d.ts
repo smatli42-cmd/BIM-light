@@ -12,6 +12,7 @@ import {
   type Id,
 } from '@bim-light/core';
 import { blockedByLock } from './edit-lock.ts';
+import { resetEditorLayers } from './editor2d-layers.ts';
 import { historyChanged, openUndoScope } from './history.ts';
 import type { Session } from './session.ts';
 
@@ -54,6 +55,7 @@ export function openEditor2D(s: Session, blockId: Id, part?: OutlinedPart): bool
   if (st) closeEditor2D(s, true, 'try');
   const scope = openUndoScope(s, `editor2d:${blockId}`, () => editor2dBlock(s) === blockId);
   states.set(s, { blockId, mark: part?.from ?? scope, ...(part && { part }) });
+  resetEditorLayers(s);
   s.selection.clear();
   s.setTool('select');
   s.changed();

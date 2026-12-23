@@ -6,6 +6,7 @@ import type { Vec2 } from '@bim-light/core';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
+import { is3DFocused } from '../../view3d/state.ts';
 import { SheetDrafts } from './sheet-drafts.ts';
 import { SheetInput } from './sheet-input.ts';
 import { onImageLoaded } from '../../render/image-cache.ts';
@@ -128,6 +129,8 @@ function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
     schedule();
   };
   const onMove = (e: MouseEvent) => {
+    // Mimo plátno bez tahu není co kreslit.
+    if (e.target !== canvas && !e.buttons) return;
     if (!drafts?.move(at(e), e.shiftKey, e.altKey)) input.move(at(e), e.altKey, e.shiftKey);
     if (e.target === canvas || input.crop) canvas.style.cursor = input.cursor(at(e));
     schedule();
@@ -135,7 +138,7 @@ function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
   const onUp = () => (drafts?.up(), input.up(), schedule());
   const onDbl = (e: MouseEvent) => (drafts?.dbl() ? schedule() : input.open(at(e)));
   const onKey = (e: KeyboardEvent) => {
-    if (s.active !== index || fieldKeepsKey(e) || !(drafts?.key(e) || input.key(e))) return;
+    if (s.active !== index || is3DFocused(s) || fieldKeepsKey(e) || !(drafts?.key(e) || input.key(e))) return;
     e.preventDefault();
     e.stopPropagation();
     schedule();

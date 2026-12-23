@@ -3,7 +3,7 @@
 // rozhraní v Nastavení (skupina Program). Nábytek a lekce zůstávají, než dostanou místo v R3 / R6.
 import { CORE_NAME, isViewModified, styleOfView, switcherStyles } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { canRedo, canUndo } from '../../session/history.ts';
+import { canRedo, canUndo, oneStep } from '../../session/history.ts';
 import { setLook } from '../../session/look.ts';
 import { openPriorities } from '../../session/priorities-dialog.ts';
 import { isDirty, projectTitle } from '../../session/project.ts';
@@ -30,9 +30,11 @@ import { DevLink, projectHint } from './top-bar-parts.tsx';
 function newSet(s: Session) {
   const name = window.prompt('Název nové sady:', 'Nová sada')?.trim();
   if (!name) return;
-  const r = s.run('style.create', { name, fromStyleId: currentSet(s) });
-  const id = r.ok ? r.created[0] : undefined;
-  if (id) switchSet(s, id);
+  oneStep(s, 'Nová sada', () => {
+    const r = s.run('style.create', { name, fromStyleId: currentSet(s) });
+    const id = r.ok ? r.created[0] : undefined;
+    if (id) switchSet(s, id);
+  });
 }
 
 /** Sady zobrazení v nabídce Sada ▾ (skrytá aktuální sada se ukáže taky). */

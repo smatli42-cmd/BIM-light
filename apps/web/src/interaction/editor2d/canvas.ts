@@ -46,7 +46,12 @@ function mouseHandlers(canvas: HTMLCanvasElement, h: Editor2DInput, schedule: ()
     mouseleave: () => ((h.cursor = null), h.draft.edit.leave(), schedule()),
   };
   const onWin: Handlers = {
-    mousemove: (e: MouseEvent) => (h.move(at(e), e.shiftKey, e.altKey), schedule()),
+    // Mimo plátno bez tahu není co kreslit.
+    mousemove: (e: MouseEvent) => {
+      if (e.target !== canvas && !e.buttons) return;
+      h.move(at(e), e.shiftKey, e.altKey);
+      schedule();
+    },
     mouseup: () => (h.up(), schedule()),
   };
   return { on, onWin };

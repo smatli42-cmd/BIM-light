@@ -1,12 +1,20 @@
 // Klávesy a pravé tlačítko okna výkresu obkladu (tabulka kláves, kontext „Výkres obkladu“; návrh dělení
 // ploch 3.3): Zpět / Znovu, Esc, X / Shift+X / Alt+X = Dělit svisle / vodorovně / šikmo, mezerník = směr čáry, Delete = zrušit dělení, menu dílu.
 // Rozděleno z RoomElevationCanvas.tsx (základ 33).
+import { escapeSelection } from '../../interaction/escape.ts';
 import { fieldKeepsKey } from '../../keys/field.ts';
+import { is3DFocused } from '../../view3d/state.ts';
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { ElevationInput } from './elevation-input.ts';
 import { ELEVATION_LOCK_KEY, ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
-import { nextDivideDir, setTool, toggleLock, type ElevationButton } from '../../session/elevation-tools.ts';
+import {
+  activeTool,
+  nextDivideDir,
+  setTool,
+  toggleLock,
+  type ElevationButton,
+} from '../../session/elevation-tools.ts';
 import { pickTool } from './ElevationTools.tsx';
 import { clearViewport, hideViewport, selectedViewport } from './viewport-actions.ts';
 import {
@@ -27,8 +35,10 @@ function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
   return true;
 }
 
-/** Esc: konec rozpracované akce a zpět na Výběr (VO1). */
+/** Esc: konec rozpracované akce a zpět na Výběr (VO1); ve Výběru bez práce zruší výběr (standard 2.15). */
 function escape(s: Session, input: ElevationInput) {
+  const busy = input.busy || activeTool(s.elevationEdit) !== 'select' || !!selectedViewport(s, input.id);
+  if (!busy && !s.elevationEdit.menu) escapeSelection(s);
   input.cancel();
   clearViewport(s);
   setTool(s.elevationEdit, 'select');
@@ -58,6 +68,8 @@ function toolKey(e: KeyboardEvent): ElevationButton | null {
  * mezerník = směr čáry Dělit, Delete = smazat vybranou čáru / zrušit dělení vybraných dílů.
  */
 export function keyDown(s: Session, index: number, e: KeyboardEvent, input: ElevationInput) {
+  // Pracuje se ve vedlejším 3D okně: klávesy patří jemu.
+  if (is3DFocused(s)) return;
   if (undoKey(s, index, e)) return e.preventDefault();
   if (s.active !== index || fieldKeepsKey(e)) return;
   const ed = s.elevationEdit;

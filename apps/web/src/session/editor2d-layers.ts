@@ -13,6 +13,9 @@ interface LayerView {
 
 const views = new WeakMap<Session, LayerView>();
 
+/** Zavření okna: další symbol se otevře se všemi hladinami. */
+export const resetEditorLayers = (s: Session) => void views.delete(s);
+
 export function editorLayerView(s: Session): LayerView {
   let v = views.get(s);
   if (!v) views.set(s, (v = { hidden: new Set(), locked: new Set() }));

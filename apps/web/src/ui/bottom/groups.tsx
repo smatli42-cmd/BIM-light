@@ -9,7 +9,13 @@ import { saveTrace } from '../../session/screen-stored.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useCursor } from '../use-session.ts';
 import { BarMenu } from './BarMenu.tsx';
-import { comboLabel, hideSelectedLayers, invertLayers, lastIsLayerChange } from './layer-actions.ts';
+import {
+  comboLabel,
+  hideSelectedLayers,
+  invertLayers,
+  lastIsLayerChange,
+  layerTarget,
+} from './layer-actions.ts';
 
 export function setScreen(s: Session, patch: Partial<ScreenOptions>) {
   s.screen = { ...s.screen, ...patch };
@@ -66,15 +72,20 @@ export function ZoomGroup({ s }: { s: Session }) {
 export function LayerGroup({ s }: { s: Session }) {
   const d = s.model.display;
   const v = shownView(s);
+  // Kombinaci má jen půdorys: v řezu a ve 3D by volba změnila skrytý půdorys.
+  const { view, plan } = layerTarget(s);
+  const used = view.layerCombinationId;
   const combos = [
     {
       label: 'podle stylu',
-      checked: !v.layerCombinationId,
+      checked: !used,
+      disabled: !plan,
       onPick: () => s.run('view.setLayerCombination', { viewId: v.id, combinationId: null }),
     },
     ...Object.values(d.layerCombinations).map((c) => ({
       label: c.name,
-      checked: v.layerCombinationId === c.id,
+      checked: used === c.id,
+      disabled: !plan,
       onPick: () => s.run('view.setLayerCombination', { viewId: v.id, combinationId: c.id }),
     })),
   ];

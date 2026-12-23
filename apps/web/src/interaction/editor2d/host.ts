@@ -176,7 +176,10 @@ export class Editor2DInput {
     if (button !== 0 || this.s.tool.id !== 'select') return false;
     const d = shift ? null : this.dims.hit(p);
     this.dims.selected = d?.id ?? null;
-    if (d) this.s.selection.only('draftIds', []);
+    if (d && !this.s.selection.empty) {
+      this.s.selection.only('draftIds', []);
+      this.s.changed();
+    }
     return !!d;
   }
 

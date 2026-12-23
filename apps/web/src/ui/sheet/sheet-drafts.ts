@@ -9,6 +9,7 @@ import type { RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import { lockKey } from './nudge.ts';
 import { PaperDraft } from './paper-draft.ts';
+import { pickDrawing, selectedDrawing } from './sheet-ui.ts';
 
 /** Obrys pro přichycení na výkrese: rámeček výkresu (i s vlastními okraji sheet.setFrame). */
 export function sheetOutline(m: Model, sheetId: string) {
@@ -35,7 +36,10 @@ export class SheetDrafts {
     if (button === 1) return false;
     const done = this.draft.down(this.v.toWorld(screen), button, shift, alt, ctrl);
     // Okno výběru do prázdna: událost jde dál i do ovládání kreseb pohledů (klik do prázdna je odznačí).
-    return done && !this.draft.boxing;
+    if (!done || this.draft.boxing) return false;
+    // Pracuje se s 2D kresbou: vybraný pohled se odznačí, ať klávesy nejdou jemu.
+    if (selectedDrawing(this.s, this.sheetId)) pickDrawing(this.s, this.sheetId, null);
+    return true;
   }
 
   move(screen: Vec2, shift: boolean, alt: boolean): boolean {
@@ -47,7 +51,8 @@ export class SheetDrafts {
   }
 
   dbl(): boolean {
-    return this.draft.dbl();
+    // Na textu nebo čáře výkresu se pohled pod nimi neotevře.
+    return this.draft.dbl() || !!this.draft.edit.underPointer();
   }
 
   /** Klávesy kreslení, Escape a Delete vybrané kresby výkresu; true = zpracováno. */

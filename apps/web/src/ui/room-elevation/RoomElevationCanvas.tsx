@@ -7,6 +7,7 @@ import { Viewport } from '../../canvas/viewport.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
+import { setTool } from '../../session/elevation-tools.ts';
 import { activate } from '../../session/windows.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { ElevationInput } from './elevation-input.ts';
@@ -146,9 +147,15 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
   };
   const onMenu = (e: MouseEvent) => (e.preventDefault(), contextMenu(s, input, at(e), canvas));
   const onMove = (e: MouseEvent) => {
+    const inside = e.target === canvas;
+    // Mimo plátno bez tahu není co kreslit; zvýraznění pod kurzorem se jen jednou zruší.
+    if (!inside && !e.buttons && !input.origins.active) {
+      if (mouse) schedule();
+      mouse = null;
+      return setStatus(s, undefined);
+    }
     mouse = at(e);
     input.move(mouse, e.altKey, e.shiftKey);
-    const inside = e.target === canvas;
     setStatus(s, inside || input.origins.active ? input.status(mouse) : undefined);
     schedule();
   };
@@ -166,6 +173,8 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
   const offWindow = listenWindow({ mousemove: onMove, mouseup: onUp, keydown: onKey });
   return () => {
     input.cancel();
+    // Nástroj platí jen do zavření okna, štětec by v dalším výkresu obarvil první klik.
+    setTool(s.elevationEdit, 'select');
     setStatus(s, undefined);
     offWindow();
     cancelAnimationFrame(frame);

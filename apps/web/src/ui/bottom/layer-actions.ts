@@ -7,15 +7,18 @@ import {
   layerCombinationOf,
   layerState,
   treeLayerIdOf,
+  type GraphicView,
   type Id,
 } from '@bim-light/core';
-import { shownView } from '../../session/section-windows.ts';
+import { activeTabOf, shownView, windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { active3d, is3DFocused } from '../../view3d/state.ts';
 
 /** Název kombinace vrstev okna (H1b: pohled si ji pamatuje), s místní úpravou „(upraveno)“. */
 export function comboLabel(s: Session): string {
-  const name = layerCombinationOf(s.model.display, shownView(s))?.name ?? 'Vše';
-  return Object.keys(shownView(s).local.layerStates ?? {}).length ? `${name} (upraveno)` : name;
+  const { view } = layerTarget(s);
+  const name = layerCombinationOf(s.model.display, view)?.name ?? 'Vše';
+  return Object.keys(view.local.layerStates ?? {}).length ? `${name} (upraveno)` : name;
 }
 
 /**
@@ -27,8 +30,28 @@ export function selectedLayers(s: Session): Id[] {
   return [...new Set(layers.filter((id): id is Id => !!id))];
 }
 
-const setStates = (s: Session, states: Record<Id, { visible: boolean }>) =>
-  s.run('view.setLayerStates', { viewId: shownView(s).id, states });
+type States = Record<Id, { visible: boolean }>;
+
+/** Pohled okna, kde se pracuje, a příkaz pro jeho vrstvy (stejně jako panel Vrstvy a fáze v liště). */
+export function layerTarget(s: Session): { view: GraphicView; plan: boolean; set: (states: States) => void } {
+  if (is3DFocused(s)) {
+    const v = active3d(s);
+    const set = (states: States) => s.run('view3d.setLayerStates', { viewId: v.id, states });
+    return { view: v, plan: false, set };
+  }
+  const sec = windowSection(s, s.active);
+  if (sec) {
+    const set = (states: States) => s.run('section.setLayerStates', { sectionId: sec.id, states });
+    return { view: sec, plan: false, set };
+  }
+  const re = s.model.roomElevations[activeTabOf(s, 'roomElevation') ?? ''];
+  if (re) {
+    const set = (states: States) => s.run('roomElevation.setLayerStates', { roomElevationId: re.id, states });
+    return { view: re, plan: false, set };
+  }
+  const v = shownView(s);
+  return { view: v, plan: true, set: (states) => s.run('view.setLayerStates', { viewId: v.id, states }) };
+}
 
 /**
  * Přepnout zobrazené / skryté (\). Strom vrstev (navrh-hladiny-kategorie 4.1): přepínají se listy, rodiči
@@ -36,13 +59,14 @@ const setStates = (s: Session, states: Record<Id, { visible: boolean }>) =>
  */
 export function invertLayers(s: Session) {
   const d = s.model.display;
+  const { view, set } = layerTarget(s);
   const states = Object.fromEntries(
     Object.keys(d.layers).map((id) => {
       const leaf = layerChildren(d, id).length === 0;
-      return [id, { visible: leaf ? !layerState(d, shownView(s), id).visible : true }];
+      return [id, { visible: leaf ? !layerState(d, view, id).visible : true }];
     }),
   );
-  setStates(s, states);
+  set(states);
 }
 
 /** Skrýt vrstvy označených prvků (`others` = naopak skrýt všechny ostatní). */
@@ -57,11 +81,12 @@ export function hideSelectedLayers(s: Session, others: boolean) {
   const keep = new Set(roots.flatMap((id) => layerPath(d, id).map((l) => l.id)));
   const inSelected = (id: Id) => layerPath(d, id).some((l) => sel.has(l.id));
   const ids = Object.keys(d.layers).filter((id) => (others ? !keep.has(id) && !inSelected(id) : sel.has(id)));
-  setStates(s, Object.fromEntries(ids.map((id) => [id, { visible: false }])));
+  layerTarget(s).set(Object.fromEntries(ids.map((id) => [id, { visible: false }])));
 }
 
-const LAYER_LABELS = new Set(['Vrstvy v pohledu', 'Vrstva v pohledu', 'Kombinace vrstev']);
+/** „Vrstvy v pohledu“, „Vrstva v řezu…“, „Vrstvy ve 3D…“ i „Kombinace vrstev“. */
+const LAYER_LABEL = /^(Vrstv[ay] ve? |Kombinace vrstev$)/;
 
 /** Je poslední krok Zpět změna vrstev? */
 export const lastIsLayerChange = (s: Session) =>
-  LAYER_LABELS.has(s.editor.history[s.editor.history.length - 1] ?? '');
+  LAYER_LABEL.test(s.editor.history[s.editor.history.length - 1] ?? '');

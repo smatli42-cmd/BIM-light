@@ -230,6 +230,11 @@ export class PaperDraft {
 
   key(k: KeyInfo): boolean {
     const t = this.tool;
+    // Esc během tahu tah zruší, puštění myši už nic nezapíše.
+    if (k.key === 'Escape' && (this.press || this.grip)) {
+      this.press = this.grip = this.snapRes = null;
+      return true;
+    }
     if (!t) return this.edit.key(k);
     if (k.key === 'Escape') return t.escape();
     const done = t.key(k);
