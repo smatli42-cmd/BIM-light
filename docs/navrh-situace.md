@@ -1,6 +1,6 @@
 # BIM-light – Situace s mapovými podklady: průzkum a návrh
 
-**Stav: návrh ke schválení (2026-12-23).** Jen průzkum, specifikace a maketa, žádný kód programu. Maketa:
+**Stav: schváleno 23. 12. 2026.** Etapa S1 je popsaná v `docs/STAV-situace.md`. Maketa:
 [artifact](https://claude.ai/artifact/CCbiWc9amwR3ceX7zfcaZ2), popis obrazovek v kap. 10. Navazuje na
 `navrh-teren.md` (kap. 3.10 a etapa T4) a na základ 17 (poloha v S-JTSK, výšky v Bpv).
 
@@ -366,7 +366,7 @@ Každá za přepínačem `?flags=situace`, s ukázkovou scénou a nápovědou. Z
 
 **Velikost:** S1 a S2 velké, S3 střední, S4 malá, S5 střední. Celé je to „velká věc“, každá etapa se schvaluje zvlášť.
 
-### Navržená změna v `navrh-teren.md` (soubor jsem neupravil)
+### Změna v `navrh-teren.md` (zapsaná 23. 12. 2026 s etapou S1)
 
 - **T4 zrušit** a nahradit odkazem na S1 a S2. Akceptační body T4 1 a 2 jsou v S1, bod 3 v S2, body 4 až 6 v S1.
 - **Pořadí:** T4 bylo až po plošinách (T3), protože C.3 musí ukázat upravený terén. Po rozdělení na T3 čeká jen

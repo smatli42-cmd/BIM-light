@@ -1,7 +1,7 @@
 // Řez a pohled (fasáda) v pracovním okně (pokyn uživatele 2026-11-27, jako 3D pohled): Obsah, dvojklik na
 // značku řezu i „Otevřít řez“ ukážou řez v okně, ve kterém se pracuje, místo půdorysu; podlaží z Obsahu
 // vrátí do okna půdorys (windows.ts). Okno si drží jen odkaz na řez, kresba se počítá z modelu.
-import type { Id, RoomElevation, Section, Sheet } from '@bim-light/core';
+import type { Id, RoomElevation, Section, Sheet, View } from '@bim-light/core';
 import { is3DFocused } from '../view3d/state.ts';
 import type { Session } from './session.ts';
 import { leave3D } from './windows.ts';
@@ -14,10 +14,20 @@ export function windowSection(s: Session, index: number): Section | null {
   return (t?.kind === 'section' && s.model.sections[t.id]) || null;
 }
 
+/** Situace, kterou okno ukazuje (smazaná = zase půdorys). */
+export function windowSite(s: Session, index: number): View | null {
+  const w = s.windows[index];
+  const t = w && currentTab(s, w);
+  return (t?.kind === 'site' && s.model.views[t.id]) || null;
+}
+
+/** Pohled z tabulky pohledů, který aktivní okno ukazuje: situace, jinak půdorys. */
+export const shownView = (s: Session): View => windowSite(s, s.active) ?? s.view;
+
 /** Co aktivní okno ukazuje daného druhu, pokud se nepracuje ve 3D (zvýraznění v Obsahu). */
 export function activeTabOf(
   s: Session,
-  kind: 'plan' | 'section' | 'schedule' | 'roomElevation' | 'sheet',
+  kind: 'plan' | 'site' | 'section' | 'schedule' | 'roomElevation' | 'sheet',
 ): Id | null {
   const w = s.windows[s.active];
   if (!w || is3DFocused(s)) return null;

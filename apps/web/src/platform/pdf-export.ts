@@ -3,7 +3,7 @@ import { infoValue, modelFonts, type Model, type PdfExportPlan } from '@bim-ligh
 import type { PdfFontFile } from '@bim-light/core/pdf';
 import osifontUrl from '../assets/fonts/osifont.ttf?url';
 import { browserPlatform } from './browser.ts';
-import type { PdfFileOut, PdfMessage, PdfRequest } from './pdf-worker.ts';
+import type { PdfFileOut, PdfMessage, PdfRequest, PdfWarm } from './pdf-worker.ts';
 
 export interface PdfRunProgress {
   readonly done: number;
@@ -59,8 +59,29 @@ async function logoPng(m: Model): Promise<Map<string, Uint8Array>> {
   return out;
 }
 
+/** Vlákno s načtenými knihovnami. Zůstává po exportu, bez internetu by nové nešlo spustit. */
+let spare: Worker | null = null;
+const newWorker = () => new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module' });
+
+/** Načte předem, co export potřebuje, aby šel spustit i bez internetu (navrh-situace S1 6). Smí se volat opakovaně. */
+export function warmPdfExport() {
+  void loadOsifont().catch(() => undefined);
+  if (spare) return;
+  spare = newWorker();
+  const warm: PdfWarm = 'warm';
+  spare.postMessage(warm);
+}
+
+/** Po exportu vlákno odlož pro příště, je-li připravené; jinak ho ukonči. */
+function release(w: Worker, keep: boolean) {
+  w.onmessage = w.onerror = null;
+  if (keep && !spare) spare = w;
+  else w.terminate();
+}
+
 export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProgress) => void): PdfRun {
   let worker: Worker | null = null;
+  const warm = !!spare;
   let stopped = false;
   let stop: (v: null) => void = () => {};
   const cancelled = new Promise<null>((done) => (stop = done));
@@ -77,11 +98,15 @@ export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProg
       images,
       now: browserPlatform.now(),
     };
-    worker = new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module' });
+    worker = spare ?? newWorker();
+    spare = null;
     return finished(worker, request, tell);
   };
   return {
-    result: Promise.race([work(), cancelled]).finally(() => worker?.terminate()),
+    result: Promise.race([work(), cancelled]).finally(() => {
+      if (worker) release(worker, warm && !stopped);
+      if (warm && stopped) warmPdfExport();
+    }),
     cancel: () => {
       stopped = true;
       stop(null);

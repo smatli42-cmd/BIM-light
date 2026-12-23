@@ -1,0 +1,103 @@
+// Prohlížečové testy situace (navrh-situace kap. 8, etapa S1) s falešnými odpověďmi ČÚZK: okno pohledu, posun čísla,
+// Přidat podklady, výpadek snímku a tisk bez internetu. Skutečné služby se nevolají.
+import { readFileSync } from 'node:fs';
+import { answer } from '../src/ui/terrain/fake-cuzk.ts';
+import { expect, test, type Page } from './base.ts';
+
+const CUZK = /ags\.cuzk\.gov\.cz/;
+
+/** Falešná síť; `noPhoto` = snímek neodpovídá. Vrací adresy, které program volal. */
+async function fakeNet(page: Page, state = { noPhoto: false }) {
+  const asked: string[] = [];
+  await page.route(CUZK, async (route) => {
+    const url = route.request().url();
+    asked.push(url);
+    if (state.noPhoto && url.includes('ORTOFOTO')) return route.abort();
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      body: Buffer.from(answer(url)),
+    });
+  });
+  return asked;
+}
+
+async function openSite(page: Page) {
+  await page.setViewportSize({ width: 1600, height: 950 });
+  await page.goto('./?ukazka=situace&flags=situace');
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('saved-view').click();
+  await expect(page.getByTestId('site-label')).toHaveText('Situace · 1 : 200');
+}
+
+test('navrh-situace S1 3, 5, 8: číslo táhnu a vrátím, snímek zeslabím, pozemek označím', async ({ page }) => {
+  await openSite(page);
+  await expect(page.getByTestId('hint')).toHaveText(/^Zdroj: ČÚZK, 2026, CC BY 4\.0/);
+  // Vypnutý snímek změní kresbu, zapnutý ji vrátí.
+  const canvas = page.getByTestId('site-canvas');
+  const all = Number(await canvas.getAttribute('data-primitives'));
+  await page.getByTestId('backdrop-on-photo').uncheck();
+  await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeLessThan(all);
+  await page.getByTestId('backdrop-on-photo').check();
+  await page.getByTestId('backdrop-strength-30').click();
+  await expect(page.getByTestId('backdrop-photo')).toContainText('30 %');
+
+  // Klik do velké parcely vpravo dole ji vybere; její číslo je v kresbě v rámečku.
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.72, box.y + box.height * 0.8);
+  await expect(page.getByText('Číslo parcely 2281/1')).toBeVisible();
+  await page.getByTestId('number-place-ruční').click();
+  await expect(page.getByTestId('number-place-ruční')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('number-place-původní').click();
+  await expect(page.getByTestId('number-place-původní')).toHaveAttribute('aria-checked', 'true');
+
+  await expect(page.getByTestId('site-suggested')).toContainText('2281/1, 4117');
+  await page.getByTestId('site-suggested-mark').click();
+  await expect(page.getByTestId('site-suggested')).toHaveCount(0);
+  await expect(page.getByTestId('parcel-role')).toHaveValue('neighbour');
+});
+
+test('navrh-situace S1 1, 2, 7, 9: nová situace, výřez bez dotazu, výpadek snímku a Zkusit znovu', async ({
+  page,
+}) => {
+  const state = { noPhoto: true };
+  const asked = await fakeNet(page, state);
+  await openSite(page);
+  await page.getByTestId('view-new-site').click();
+  await expect(page.getByTestId('site-label')).toHaveText('Situace (2) · 1 : 200');
+  await page.getByTestId('site-add').click();
+  await page.getByTestId('add-sheet-c2').click();
+  const frame = (await page.getByTestId('add-frame').boundingBox())!;
+  await page.mouse.move(frame.x + 20, frame.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(frame.x + 60, frame.y + 50, { steps: 4 });
+  await page.mouse.up();
+  expect((await page.getByTestId('add-frame').boundingBox())!.x).toBeCloseTo(frame.x + 40, 0);
+  expect(asked).toEqual([]);
+
+  await page.getByTestId('add-download').click();
+  await expect(page.getByTestId('add-job-parcels')).toContainText('staženo');
+  await expect(page.getByTestId('add-job-photo')).toContainText('Zkusit znovu');
+  state.noPhoto = false;
+  await page.getByTestId('add-retry-photo').click();
+  await expect(page.getByTestId('add-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('site-label')).toHaveText('Situace (2) · 1 : 500');
+});
+
+test('navrh-situace S1 6: bez internetu se situace vytiskne do PDF i se snímkem', async ({
+  page,
+  context,
+}) => {
+  // Okno situace si připraví knihovny tisku předem; vlákno je pak má v paměti.
+  const ready = page.waitForEvent('worker');
+  await openSite(page);
+  await ready;
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1500);
+  await page.getByTestId('ct-export').click();
+  await context.setOffline(true);
+  const file = page.waitForEvent('download');
+  await page.getByTestId('pdf-run').first().click();
+  // Snímek je v souboru jako obrázek JPEG, zdroj je v kresbě (hlídá site-plan.test.ts).
+  const pdf = readFileSync(await (await file).path()).toString('latin1');
+  expect(pdf).toContain('/DCTDecode');
+});

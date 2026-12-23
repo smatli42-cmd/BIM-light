@@ -11,6 +11,8 @@ export interface WindowState {
   readonly viewport: Viewport;
   /** Okno ukazuje řez / pohled (fasádu) místo půdorysu; null / chybí = půdorys `viewId`. */
   sectionId?: Id | null;
+  /** Okno ukazuje pohled Situace (má jiné souřadnice než půdorys); přednost před řezem. */
+  siteViewId?: Id | null;
   /** Okno ukazuje rozvinutý pohled místnosti (výkres obkladu); přednost před řezem. */
   roomElevationId?: Id | null;
   /** Okno ukazuje editor skříně (navrh-editor-skrine E1); přednost před rozvinutým pohledem. */

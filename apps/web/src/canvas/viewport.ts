@@ -8,6 +8,8 @@ export class Viewport {
   oy = 400;
   width = 800;
   height = 800;
+  /** Nejmenší přiblížení (px na mm); situace širších vztahů ho má menší než půdorys. */
+  min = 0.005;
 
   toScreen(p: Vec2): Vec2 {
     return { x: this.ox + p.x * this.s, y: this.oy - p.y * this.s };
@@ -32,7 +34,7 @@ export class Viewport {
 
   zoomAt(screen: Vec2, k: number) {
     const w = this.toWorld(screen);
-    this.s = Math.max(0.005, Math.min(2, this.s * k));
+    this.s = Math.max(this.min, Math.min(2, this.s * k));
     this.ox = screen.x - w.x * this.s;
     this.oy = screen.y + w.y * this.s;
   }
@@ -47,7 +49,7 @@ export class Viewport {
     const w = Math.max(1, x1 - x0);
     const h = Math.max(1, y1 - y0);
     this.s = Math.max(
-      0.005,
+      this.min,
       Math.min(2, Math.min((this.width - 2 * margin) / w, (this.height - 2 * margin) / h)),
     );
     this.ox = this.width / 2 - ((x0 + x1) / 2) * this.s;

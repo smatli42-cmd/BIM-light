@@ -7,7 +7,7 @@ import { canRedo, canUndo } from '../../session/history.ts';
 import { setLook } from '../../session/look.ts';
 import { openPriorities } from '../../session/priorities-dialog.ts';
 import { isDirty, projectTitle } from '../../session/project.ts';
-import { windowSection } from '../../session/section-windows.ts';
+import { windowSection, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { currentSet, switchSet } from '../../session/sets.ts';
 import { UI_SIZES } from '../../session/ui-scale.ts';
@@ -61,7 +61,7 @@ function SetMenu({ s }: { s: Session }) {
   const d = s.model.display;
   const sec = windowSection(s, s.active);
   const style = sec ? styleOfView(d, sec) : styleOfView(d, s.view);
-  const modified = !sec && isViewModified(s.view);
+  const modified = !sec && !windowSite(s, s.active) && isViewModified(s.view);
   const face = (
     <>
       <span class="muted">Sada</span> <b data-testid="set-name">{d.styles[set]?.name ?? style.name}</b>

@@ -5,8 +5,10 @@
 import type { Cabinet, CustomTemplate } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import { activeSection } from '../../interaction/section/surface.ts';
+import { activeSite } from '../../interaction/site/surface.ts';
 import { fieldHint } from '../../session/field-hint.ts';
 import { groupHint } from '../../session/group-inner.ts';
+import { shownView } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, ZoomGroup } from '../bottom/groups.tsx';
 import { TraceGroup } from '../bottom/trace.tsx';
@@ -33,7 +35,10 @@ function barEntries(s: Session): MoreRow[] {
   return [
     { id: 'zoom', label: 'Přiblížení', node: <ZoomGroup s={s} /> },
     { id: 'windows', label: 'Rozvržení oken', node: <WindowsGroup s={s} /> },
-    { id: 'trace', label: 'Trasování', node: <TraceGroup s={s} /> },
+    // Jiné podlaží se do situace nepodkládá.
+    ...(shownView(s).kind === 'site'
+      ? []
+      : [{ id: 'trace', label: 'Trasování', node: <TraceGroup s={s} /> }]),
     { id: 'snap', label: 'Přichytávání', node: <SnapMenu s={s} /> },
     { id: 'layers', label: 'Vrstvy', node: <LayerGroup s={s} /> },
   ];
@@ -70,7 +75,7 @@ function Status({ s }: { s: Session }) {
       s.elevationEdit.status ??
       cycleStatus(s) ??
       groupHint(s) ??
-      (activeSection(s)?.tool ?? s.tool).hint());
+      (activeSite(s)?.tool ?? activeSection(s)?.tool ?? s.tool).hint());
   // Najetí na pole panelu vlastností: název pole a co dělá (maketa panelu trámů, pravidlo 12).
   const field = fieldHint(s);
   return (

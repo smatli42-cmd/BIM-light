@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { sameTab, tabKey, type ViewTab } from '../../session/tabs.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
-import { windowSection } from '../../session/section-windows.ts';
+import { shownView, windowSection } from '../../session/section-windows.ts';
 import { Icon, IconButton } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
@@ -137,8 +137,8 @@ function WindowScale({ s, g }: { s: Session; g: TabGroup | undefined }) {
         testid="section-scale"
       />
     );
-  if (g.current.kind !== 'plan') return null;
-  const v = s.view;
+  if (g.current.kind !== 'plan' && g.current.kind !== 'site') return null;
+  const v = shownView(s);
   return (
     <ScaleSelect
       value={v.scale}
@@ -160,7 +160,8 @@ export function TabStrip({ s }: { s: Session }) {
   const r = rem();
   const gap = 0.4 * r;
   // Okraj 0,8 + ikona 1,3 + mezera 0,4 + × 2 rem + rámeček; uložený pohled má navíc značku ● / zámek.
-  const mark = (t: ViewTab) => (t.kind === 'plan' && s.model.views[t.id]?.saved ? 1.6 * r : 0);
+  const mark = (t: ViewTab) =>
+    (t.kind === 'plan' || t.kind === 'site') && s.model.views[t.id]?.saved ? 1.6 * r : 0;
   const textWidth = textMeter();
   const naturals = groups.map((g) => g.tabs.map((t) => textWidth(tabLabel(s, t)) + 4.8 * r + 2 + mark(t)));
   const strip = groups.map((g, i) => ({

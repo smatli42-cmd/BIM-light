@@ -21,6 +21,10 @@ const DEFAULT_OPEN = [
   'pop-poloha',
   'ter-podklad',
   'ter-3d',
+  'sit-podklady',
+  'sit-cislo',
+  'sit-podklad',
+  'sit-vztah',
 ];
 const opened = new WeakMap<Session, Set<string>>();
 

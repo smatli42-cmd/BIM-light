@@ -17,6 +17,8 @@ import { Organizer } from './sheet/Organizer.tsx';
 import { DxfImportDialog } from './library/dxf/DxfImportDialog.tsx';
 import { UnderWallsDialog } from './footing/UnderWallsDialog.tsx';
 import { LibraryDialog } from './library/LibraryDialog.tsx';
+import { AddDialog } from './site/AddDialog.tsx';
+import { CheckDialog } from './site/CheckDialog.tsx';
 import { TerrainDialog } from './terrain/TerrainDialog.tsx';
 
 export function FloatingDialogs({ s }: { s: Session }) {
@@ -56,6 +58,10 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Vložit terén" floating>
         <TerrainDialog s={s} />
+      </Guard>
+      <Guard name="Podklady situace" floating>
+        <AddDialog s={s} />
+        <CheckDialog s={s} />
       </Guard>
       <Guard name="Založit pod stěnami" floating>
         <UnderWallsDialog s={s} />

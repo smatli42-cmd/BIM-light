@@ -61,7 +61,7 @@ export function tabGroups(s: Session): TabGroup[] {
 
 /** Skupiny nabídky „+N ▾“ (maketa: Pohledy / Výkazy / Výkresy a editory). */
 export const TAB_KINDS: readonly (readonly [string, readonly ViewTab['kind'][]])[] = [
-  ['Pohledy', ['plan', 'section', 'roomElevation', '3d']],
+  ['Pohledy', ['plan', 'site', 'section', 'roomElevation', '3d']],
   ['Výkazy', ['schedule']],
   ['Výkresy a editory', ['sheet', 'cabinet', 'assembly']],
 ];

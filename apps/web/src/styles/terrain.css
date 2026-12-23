@@ -183,7 +183,8 @@
   font-weight: 400;
   cursor: pointer;
 }
-.tw-seg.tw-seg [aria-checked='true'] {
+.tw-seg.tw-seg [aria-checked='true'],
+.tw-seg.tw-seg [aria-checked='true']:hover:not(:disabled) {
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 600;

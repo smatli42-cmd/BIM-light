@@ -1,0 +1,171 @@
+/* Situace (schválená maketa Main, PK2, SA1, SA2): okno pohledu, seznam podkladů a kontrola změn. Okno Přidat podklady
+   má rozvržení průvodce terénem (terrain.css). Rozměry makety v px / 12 = rem. */
+.sp-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+}
+.sp-north circle {
+  fill: var(--map-paper);
+  stroke: var(--map-ink);
+}
+.sp-north path {
+  fill: var(--map-ink);
+}
+.sp-north text {
+  fill: var(--map-ink);
+  stroke: var(--map-paper);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-anchor: middle;
+}
+.sp-north {
+  pointer-events: none;
+}
+.sp-house {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+.sp-empty {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  width: max-content;
+  max-width: 80%;
+  margin: 0;
+  padding: 0.6rem 1.2rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+
+/* Seznam podkladů */
+.sp-list {
+  display: grid;
+}
+.sp-row {
+  display: grid;
+  grid-template-columns: 1.33rem 1.33rem minmax(0, 1fr) auto;
+  gap: 0.67rem;
+  align-items: center;
+  min-height: 2.83rem;
+  border-bottom: 1px solid var(--line);
+}
+.sp-row:last-child {
+  border-bottom: 0;
+}
+.sp-row.on {
+  background: var(--accent-soft);
+}
+.sp-row.drag {
+  opacity: 0.5;
+}
+.sp-row.above {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.sp-row.below {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.sp-row.sp-row button {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+}
+.sp-row.sp-row .sp-grip {
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+.sp-grip .icon {
+  stroke-width: 2.6;
+}
+.sp-row input[type='checkbox'] {
+  width: 1.33rem;
+  height: 1.33rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.sp-name :is(b, small) {
+  display: block;
+  overflow: hidden;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-name b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.sp-name small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.sp-row em {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.sp-btns {
+  display: flex;
+  gap: 0.5rem;
+}
+.sp-suggest {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.sp-suggest b {
+  color: var(--ink);
+}
+
+/* Ukázat mapu */
+.tw-map-empty p {
+  margin: 0 0 1rem;
+}
+
+/* Zkontrolovat změny */
+.dialog.dlg.sp-check-dialog {
+  width: min(68rem, 94vw);
+}
+.sp-check-dialog .dlg-title {
+  color: var(--heading);
+}
+.sp-check {
+  display: grid;
+  grid-template-columns: 1.67rem 15.8rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  min-height: 4.5rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.sp-check :is(b, small) {
+  display: block;
+}
+.sp-check b {
+  font-weight: 600;
+}
+.sp-check small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.sp-map-more {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+}

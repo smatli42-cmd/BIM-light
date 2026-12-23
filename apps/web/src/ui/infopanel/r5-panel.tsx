@@ -13,6 +13,7 @@ import { ScheduleInfo } from './ScheduleInfo.tsx';
 import { SheetInfo } from './SheetInfo.tsx';
 import { ViewInfo } from './ViewInfo.tsx';
 import { terrainSelected } from '../../session/terrain-ui.ts';
+import { SiteInfo } from '../site/SiteInfo.tsx';
 import { TerrainInfo } from '../terrain/TerrainInfo.tsx';
 
 export function r5Panel(s: Session): VNode | null {
@@ -22,6 +23,10 @@ export function r5Panel(s: Session): VNode | null {
     if (blockOn(s, t.id) && (s.tool.id !== 'select' || !s.selection.empty)) return null;
     const sh = s.model.sheets[t.id];
     return sh ? <SheetInfo s={s} sh={sh} /> : null;
+  }
+  if (t?.kind === 'site') {
+    const v = s.model.views[t.id];
+    return v ? <SiteInfo s={s} v={v} /> : null;
   }
   if (t?.kind === 'schedule') {
     const d = s.model.schedules[t.id];

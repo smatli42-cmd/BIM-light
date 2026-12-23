@@ -37,11 +37,17 @@ export const SITUACE_SCENE: Sample = {
   description:
     'Obsah › Pohledy › Situace. Klikni na číslo parcely a táhni ho, v info boxu ho „Původní“ vrátí. V seznamu ' +
     'podkladů změň sílu snímku nebo pořadí, „+ Přidat“ ukáže mapu a stáhne další výřez z ČÚZK. Klik na parcelu ji ' +
-    'nabídne označit; k řešené nabídne program sousední. Dům a pozemek 2281/99 jsou vymyšlené, podklady: ČÚZK, ' +
+    'nabídne označit; k řešené nabídne program sousední. Obsah › Export vytiskne výkres „Koordinační situace“ i bez ' +
+    'internetu. Dům a pozemek 2281/99 jsou vymyšlené, podklady: ČÚZK, ' +
     '2026, CC BY 4.0, upraveno.',
   build(c) {
     house(c);
-    const parcels = SITUACE_PARCELS.map((p) => ({ ...p, origin: 'cuzk', fetched: FETCHED }));
+    const parcels = SITUACE_PARCELS.map((p) => ({
+      ...p,
+      // Vymyšlený pozemek katastr nezná: stažení ho nesmaže.
+      origin: p['number'] === '2281/99' ? 'other' : 'cuzk',
+      fetched: FETCHED,
+    }));
     c.run('site.setParcels', { parcels, box: BOX });
     const [viewId] = c.run('situace.create', { scale: 500 });
     const image = { box: BOX, data: SITUACE_PHOTO, origin: 'cuzk', fetched: FETCHED };
@@ -62,5 +68,9 @@ export const SITUACE_SCENE: Sample = {
       scale: 200,
     });
     c.run('site.setParcelRole', { parcelIds: [parcelId(c, '2281/99')], role: 'subject' });
+    // Výkres k tisku: 113 × 80 m v 1 : 200 = 565 × 400 mm, vedle zbude místo na razítko.
+    const format = { key: 'A1', landscape: true };
+    const [sheetId] = c.run('sheet.create', { name: 'Koordinační situace', format });
+    c.run('sheet.place', { sheetId, source: { kind: 'view', id: viewId } });
   },
 };

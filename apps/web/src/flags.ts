@@ -29,6 +29,13 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
+    name: 'situace',
+    description:
+      'pohled Situace (S1): Obsah › Pohledy › Nová situace, okna Přidat podklady a Zkontrolovat změny podkladů',
+    owner: 'situace',
+    until: '2027-01-31',
+  },
+  {
     name: 'znacky-menu',
     description:
       'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',

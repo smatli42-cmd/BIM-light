@@ -4,6 +4,7 @@
 import { workingViewOf, type Id, type View, orderedStyles } from '@bim-light/core';
 import { phaseChoice, phaseFilters } from '../bottom/phase.tsx';
 import { deleteView } from '../../session/view-actions.ts';
+import { shownView } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { ScaleSelect } from '../ViewControls.tsx';
@@ -99,14 +100,24 @@ function StyleField({ s, viewId, styleId }: { s: Session; viewId: Id; styleId: I
 export function ViewSettings({ s, viewId }: { s: Session; viewId: Id }) {
   const v = s.model.views[viewId];
   if (!v) return null;
-  const source = s.view.id === v.id ? workingViewOf(s.model, v.storeyId) : s.view;
+  const open = shownView(s);
+  const source =
+    v.kind === 'site' || open.kind === 'site'
+      ? null
+      : open.id === v.id
+        ? workingViewOf(s.model, v.storeyId)
+        : open;
   return (
     <Section title="Nastavení pohledu" testid="view-settings">
       <NameField s={s} viewId={viewId} name={v.name} />
       <FolderField s={s} viewId={viewId} folder={v.folder ?? ''} />
       <Row label="Zdroj">
         <input
-          value={`${v.kind === 'foundation' ? 'Půdorys základů pod' : 'Půdorys'} ${s.model.storeys[v.storeyId]?.name ?? ''}`}
+          value={
+            v.kind === 'site'
+              ? 'Situace'
+              : `${v.kind === 'foundation' ? 'Půdorys základů pod' : 'Půdorys'} ${s.model.storeys[v.storeyId]?.name ?? ''}`
+          }
           disabled
         />
       </Row>
@@ -118,7 +129,7 @@ export function ViewSettings({ s, viewId }: { s: Session; viewId: Id }) {
           onPick={(scale) => s.run('view.setScale', { viewId, scale })}
         />
       </Row>
-      {v.kind !== 'foundation' && (
+      {!v.kind && (
         <Row label="Řezná rovina (mm)">
           <NumberInput
             testid="vs-cut"

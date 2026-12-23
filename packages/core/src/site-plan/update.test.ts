@@ -33,6 +33,24 @@ describe('navrh-situace 6.3: změny v katastru', () => {
   });
 });
 
+describe('navrh-situace 6.3: parcela jen poblíž výřezu', () => {
+  // Trojúhelník, jehož obdélník do výřezu zasahuje, plocha ne: služba ho pro výřez nevrátí.
+  const near = parcel('5', [[90, 200], [200, 200], [200, 90]]); // prettier-ignore
+
+  it('nezanikla a při sloučení zůstane', () => {
+    expect(compareParcels([near], [], box).count).toBe(0);
+    expect(mergeParcels([near], [], () => 'nové', box)).toEqual([near]);
+  });
+});
+
+describe('navrh-situace 6.3: vlastní parcela', () => {
+  it('katastr ji nezná, proto nezanikla a stažení ji nechá', () => {
+    const own: Parcel = { ...parcel('99', sq(0, 0)), origin: 'other', role: 'subject' };
+    expect(compareParcels([own], [], box).count).toBe(0);
+    expect(mergeParcels([own], [], () => 'nové', box)).toEqual([own]);
+  });
+});
+
 describe('navrh-situace 6.6: společná hranice', () => {
   it('soused s jiným dělením bodů, dotyk rohem není hranice', () => {
     const a = [sq(0, 0, 20)];

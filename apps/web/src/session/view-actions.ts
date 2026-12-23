@@ -15,7 +15,7 @@ let renaming: Id | null = null;
  * se jiný pohled dřív, než se řádek ukázal (jiná záložka Obsahu, hledání), přepis se zapomene.
  */
 export function takeRename(s: Session, id: Id): boolean {
-  if (renaming && s.view.id !== renaming) renaming = null;
+  if (renaming && openSavedView(s) !== renaming) renaming = null;
   if (renaming !== id) return false;
   renaming = null;
   return true;
@@ -48,17 +48,18 @@ export function newViewFromWindow(s: Session): Id | null {
     s.toast('Nový pohled z okna jde z půdorysu, řezu, výkresu místnosti nebo 3D okna.', 'bad');
     return null;
   }
-  const kind = t.kind === 'plan' ? 'view' : t.kind;
+  const kind = t.kind === 'plan' || t.kind === 'site' ? 'view' : t.kind;
   const r = s.run('organizer.addView', { source: { kind, id: t.id }, copy: true });
   const id = r.ok ? r.created[0] : undefined;
   if (!id) return null;
   open(s, id);
-  if (t.kind === 'plan') renaming = id;
+  if (kind === 'view') renaming = id;
   return id;
 }
 
 const OPEN: Partial<Record<string, (s: Session, id: Id) => void>> = {
   plan: openInActive,
+  site: openInActive,
   section: openSection,
   roomElevation: openRoomElevation,
 };
@@ -67,7 +68,7 @@ const OPEN: Partial<Record<string, (s: Session, id: Id) => void>> = {
 export function openSavedView(s: Session): Id | null {
   const w = s.windows[s.active];
   const t = w ? currentTab(s, w) : { kind: 'plan', id: s.view.id };
-  return t.kind === 'plan' && s.model.views[t.id]?.saved ? t.id : null;
+  return (t.kind === 'plan' || t.kind === 'site') && s.model.views[t.id]?.saved ? t.id : null;
 }
 
 /**

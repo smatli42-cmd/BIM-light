@@ -17,7 +17,7 @@ import type { Session } from '../../session/session.ts';
 import { drawnView, setLocalItems } from '../../session/local-items.ts';
 import { BarMenu } from './BarMenu.tsx';
 import { active3d, is3DFocused } from '../../view3d/state.ts';
-import { windowSection } from '../../session/section-windows.ts';
+import { shownView, windowSection } from '../../session/section-windows.ts';
 
 /** Předvolby fází projektu: id a krátký název (bez „Fáze – “), první písmeno velké. */
 export function phaseFilters(model: Model): { id: Id; label: string }[] {
@@ -62,7 +62,7 @@ export function phaseTarget(s: Session): { view: GraphicView; set: (f: Id | null
       what: 'řezu',
       set: (phaseFilterId) => s.run('section.update', { sectionId: sec.id, phaseFilterId }),
     };
-  const v = s.view;
+  const v = shownView(s);
   return {
     view: v,
     what: 'okna',

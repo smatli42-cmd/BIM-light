@@ -1,7 +1,7 @@
 // Kam karta prvku nesmí (revize rozhraní R5): obdélník vybraných stěn v půdorysu
 // i s jejich uzly, v px okna výkresu. Ve 3D a v řezu nebo bez výběru stěn null.
 import { allWallGeometry } from '@bim-light/core';
-import { windowSection } from '../session/section-windows.ts';
+import { windowSection, windowSite } from '../session/section-windows.ts';
 import type { Session } from '../session/session.ts';
 import { is3DFocused } from '../view3d/state.ts';
 import type { ScreenRect } from './keep-inside.ts';
@@ -10,7 +10,7 @@ import type { ScreenRect } from './keep-inside.ts';
 export const AVOID_PAD_PX = 12;
 
 export function selectionAvoid(s: Session): ScreenRect | null {
-  if (is3DFocused(s) || windowSection(s, s.active)) return null;
+  if (is3DFocused(s) || windowSection(s, s.active) || windowSite(s, s.active)) return null;
   const ids = new Set(s.selection.walls);
   if (!ids.size) return null;
   let r = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };

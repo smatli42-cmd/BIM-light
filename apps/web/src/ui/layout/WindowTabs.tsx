@@ -11,6 +11,7 @@ import { templateTabLabel } from '../../session/template-editor.ts';
 
 export function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'plan') return s.model.views[t.id]?.kind === 'foundation' ? 'footing' : 'plan';
+  if (t.kind === 'site') return 'site';
   if (t.kind === 'schedule') return 'table';
   if (t.kind === '3d') return 'cube';
   if (t.kind === 'roomElevation') return 'elevation';
@@ -36,6 +37,7 @@ export function tabLabel(s: Session, t: ViewTab): string {
     if (!v) return '?';
     return v.saved ? v.name : (s.model.storeys[v.storeyId]?.name ?? v.name);
   }
+  if (t.kind === 'site') return s.model.views[t.id]?.name ?? '?';
   if (t.kind === 'section') return s.model.sections[t.id]?.name ?? '?';
   if (t.kind === 'schedule') return s.model.schedules[t.id]?.name ?? '?';
   if (t.kind === 'roomElevation') return s.model.roomElevations[t.id]?.name ?? '?';
@@ -53,7 +55,7 @@ export function tabLabel(s: Session, t: ViewTab): string {
 
 /** Značka uloženého pohledu v záložce: ● upraveno oproti stylu, 🔒 zamčeno (návrh šablon a pohledů 3.3). */
 export function TabMark({ s, t }: { s: Session; t: ViewTab }) {
-  const v = t.kind === 'plan' ? s.model.views[t.id] : undefined;
+  const v = t.kind === 'plan' || t.kind === 'site' ? s.model.views[t.id] : undefined;
   if (!v?.saved) return null;
   if (v.locked)
     return (

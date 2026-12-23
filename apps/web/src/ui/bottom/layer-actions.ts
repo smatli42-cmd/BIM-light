@@ -9,12 +9,13 @@ import {
   treeLayerIdOf,
   type Id,
 } from '@bim-light/core';
+import { shownView } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Název kombinace vrstev okna (H1b: pohled si ji pamatuje), s místní úpravou „(upraveno)“. */
 export function comboLabel(s: Session): string {
-  const name = layerCombinationOf(s.model.display, s.view)?.name ?? 'Vše';
-  return Object.keys(s.view.local.layerStates ?? {}).length ? `${name} (upraveno)` : name;
+  const name = layerCombinationOf(s.model.display, shownView(s))?.name ?? 'Vše';
+  return Object.keys(shownView(s).local.layerStates ?? {}).length ? `${name} (upraveno)` : name;
 }
 
 /**
@@ -27,7 +28,7 @@ export function selectedLayers(s: Session): Id[] {
 }
 
 const setStates = (s: Session, states: Record<Id, { visible: boolean }>) =>
-  s.run('view.setLayerStates', { viewId: s.view.id, states });
+  s.run('view.setLayerStates', { viewId: shownView(s).id, states });
 
 /**
  * Přepnout zobrazené / skryté (\). Strom vrstev (navrh-hladiny-kategorie 4.1): přepínají se listy, rodiči
@@ -38,7 +39,7 @@ export function invertLayers(s: Session) {
   const states = Object.fromEntries(
     Object.keys(d.layers).map((id) => {
       const leaf = layerChildren(d, id).length === 0;
-      return [id, { visible: leaf ? !layerState(d, s.view, id).visible : true }];
+      return [id, { visible: leaf ? !layerState(d, shownView(s), id).visible : true }];
     }),
   );
   setStates(s, states);

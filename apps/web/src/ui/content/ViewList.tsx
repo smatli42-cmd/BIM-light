@@ -71,7 +71,7 @@ function RowButton(p: {
         p.onMenu();
       }}
     >
-      <Icon name={v.kind === 'foundation' ? 'footing' : 'plan'} size={16} />
+      <Icon name={v.kind === 'foundation' ? 'footing' : v.kind === 'site' ? 'site' : 'plan'} size={16} />
       <span class="view-text">
         <span class="content-name">{v.name}</span>
         <span class="view-line">
