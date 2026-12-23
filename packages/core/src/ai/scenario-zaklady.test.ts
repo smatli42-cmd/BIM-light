@@ -80,4 +80,33 @@ describe(`${N}: založení domu jednou větou`, () => {
     const trench = ai.call<{ kind: string; workspace: number }[]>('foundation.excavation');
     expect(trench.filter((e) => e.kind === 'trench')).toMatchObject([{ workspace: 600 }]);
   });
+
+  it(`${N}: „zkontroluj základy, oprav je a dej mi výkaz betonu“`, () => {
+    const ai = house();
+    ai.call('foundation.createUnderWalls', { typeId: 'strip-600-blocks', bottom: -1300 });
+    const middle = ai.call<Listed>('foundation.list').footings.find((f) => f.wallPlace === 'střední')!;
+    ai.call('footing.delete', { footingIds: [middle.id] });
+    const issues = () =>
+      ai
+        .call<{ kind: string; fix?: { command: string; params: object } }[]>('model.check')
+        .filter((i) => i.kind.startsWith('footing'));
+    const [missing] = issues();
+    expect(missing).toMatchObject({ kind: 'footingMissing', fix: { command: 'footing.create' } });
+    ai.call(missing!.fix!.command, { ...missing!.fix!.params });
+    expect(issues()).toEqual([]);
+    // Přísnější mez od statika: pasy jsou mělké všechny, program jen upozorní.
+    ai.call('project.setFoundationRules', { depthOuter: 1200, depthInner: 1200 });
+    expect(issues().map((i) => i.kind)).toEqual(Array(5).fill('footingShallow'));
+    // Betonáž do výkopu: přirážka 3,5 % zvlášť, objem zůstane.
+    const typeId = Object.keys(ai.model().footingTypes)[0]!;
+    ai.call('footingType.update', { typeId, pour: 'pit' });
+    const [scheduleId] = ai.call<string[]>('schedule.create', { source: 'footings', name: 'Výkaz základů' });
+    const table = ai.call<{ rows: { kind: string; cells: Record<string, unknown> }[] }>('schedule.table', {
+      scheduleId,
+    });
+    expect(table.rows.at(-1)).toMatchObject({
+      kind: 'total',
+      cells: { concrete: 29.4, formwork: 24.78, pitExtra: 0.52 },
+    });
+  });
 });

@@ -1,7 +1,7 @@
 // Seznam varování kontroly podlaží (dotaz model.check): klik vybere dotčené prvky, pod varováním je oprava jedním
 // příkazem, když existuje. Společný pro info box pohledu i sekci Kontrola.
 import type { CheckFix, CheckIssue } from '@bim-light/core';
-import { hoverIssue, pickIssue } from '../../session/check-issues.ts';
+import { hoverIssue, liveIssues, pickIssue } from '../../session/check-issues.ts';
 import type { Session } from '../../session/session.ts';
 
 const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
@@ -38,12 +38,15 @@ function Fix({ s, fix, rerun }: { s: Session; fix: CheckFix; rerun: () => void }
 
 export function IssueList(p: { s: Session; issues: readonly CheckIssue[]; rerun: () => void }) {
   const { s, rerun } = p;
+  // V půdorysu základů jsou dotčené stěny vyznačené (render/footing-marks.ts).
+  const live = !!liveIssues(s);
   return (
     <ul class="check-list" onPointerLeave={() => hoverIssue(s, null)}>
       {p.issues.map((i, k) => (
         <li key={k} onPointerEnter={() => hoverIssue(s, k)}>
           <button data-testid="check-issue" onClick={() => pickIssue(s, i.wallIds)}>
             <span aria-hidden="true">{ICON[i.kind]}</span> {i.message}
+            {live && i.kind === 'footingOffset' && ' Červeně je stěna.'}
           </button>
           {i.fix && <Fix s={s} fix={i.fix} rerun={rerun} />}
           {i.draftIds?.length ? (
