@@ -121,7 +121,13 @@ export function installDom() {
     disconnect() {}
   };
   const requestAnimationFrame = (run: () => void) => setTimeout(run, 0);
-  Object.assign(globalThis, { document: doc, ResizeObserver: none, requestAnimationFrame });
+  const cancelAnimationFrame = clearTimeout;
+  Object.assign(globalThis, {
+    document: doc,
+    ResizeObserver: none,
+    requestAnimationFrame,
+    cancelAnimationFrame,
+  });
 }
 
 /** První uzel s data-testid. */
