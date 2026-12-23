@@ -100,7 +100,7 @@ export class SectionSelectTool implements SectionTool {
   private ownLabel(p: PointerInfo): Mode | null {
     const { s, sp } = this;
     const l = p.shift ? null : sectionLabelAt(s.model, sp.sectionId, p.world, sp.px(3));
-    if (!l) return null;
+    if (!l || l.locked) return null;
     clickPick(s, l.elementId, false);
     return new SectionLabelMode(sp, l, p);
   }

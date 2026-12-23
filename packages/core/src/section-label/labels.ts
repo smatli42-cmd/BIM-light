@@ -16,7 +16,7 @@ import type { Section } from '../section/types.ts';
 import type { SectionElements } from '../section/visible.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { WallTag } from '../tag/types.ts';
-import { subjectState } from '../view/effective.ts';
+import { annotationState, subjectState } from '../view/effective.ts';
 import { fillPlace } from '../window/place.ts';
 import { boxOf, middle, type Box } from './box.ts';
 import type { Sight } from './seen.ts';
@@ -30,6 +30,7 @@ interface Pending extends Standing {
   readonly spot: SectionSpot;
   readonly typeId: Id | undefined;
   readonly leader: boolean | undefined;
+  readonly locked: boolean;
   readonly offset: Vec2 | undefined;
 }
 
@@ -60,6 +61,7 @@ function openingLabels(m: Model, s: Section, c: LabelScene): Pending[] {
       spot,
       typeId: p.fill.labelTypes?.[spot],
       leader: p.fill.tagLeader,
+      locked: false,
       offset: offsetOf(s, o.id, spot),
     }));
   });
@@ -76,17 +78,26 @@ function tagsByWall(m: Model): Map<Id, WallTag> {
 }
 
 function wallLabels(m: Model, s: Section, c: LabelScene): Pending[] {
-  if (s.kind !== 'section' || !subjectState(m.display, s, { kind: 'tag' }).visible) return [];
+  if (s.kind !== 'section') return [];
   const tags = tagsByWall(m);
   return c.els.walls.flatMap((x): Pending[] => {
     if (!x.g.item(SECTION_SPOT_ITEM.wall)) return [];
     const tag = tags.get(x.wall.id);
+    // Skupina anotací značky (skrytá, zamčená) platí i v řezu; stěna bez značky má jen vrstvu Popisky.
+    const layer = tag
+      ? annotationState(m.display, s, { kind: 'tag' }, tag.annotationLayerId)
+      : subjectState(m.display, s, { kind: 'tag' });
+    if (!layer.visible) return [];
     const at = wallStanding(c.els.model, s, x, c.frame, tag);
     if (!at) return [];
     const offset = offsetOf(s, x.wall.id, 'wall');
     // Značka u líce čáru nemá, odtažená ji dostane sama.
     return [
-      { ...at, elementId: x.wall.id, spot: 'wall', typeId: tag?.typeId, leader: offset && true, offset },
+      {
+        ...at,
+        ...{ elementId: x.wall.id, spot: 'wall', typeId: tag?.typeId },
+        ...{ leader: offset && true, locked: layer.locked, offset },
+      },
     ];
   });
 }
@@ -103,8 +114,8 @@ function placed(m: Model, s: Section, x: Pending, taken: Box[]): SectionLabel | 
   const at = x.offset ? add(anchor, x.offset) : freeSpot(x.stand, put, s.scale, taken);
   const layout = put(at);
   taken.push(labelBox(layout));
-  const { elementId, spot } = x;
-  return { elementId, spot, type, from, lines, at, anchor, moved: !!x.offset, layout, piece };
+  const { elementId, spot, locked, leader } = x;
+  return { elementId, spot, type, from, lines, at, anchor, moved: !!x.offset, locked, leader, layout, piece };
 }
 
 /** Popisky výkresu; kresba `prims` je bez nich. Posunuté mají přednost, ostatní se jim vyhnou. */
@@ -114,6 +125,13 @@ export function placeSectionLabels(m: Model, s: Section, c: LabelScene): Section
   const taken = obstacles(c.prims, s.scale);
   const order = [...all.filter((x) => x.offset), ...all.filter((x) => !x.offset)];
   return order.flatMap((x) => placed(m, s, x, taken) ?? []);
+}
+
+/** Táž popiska na místě `at` (náhled tažení); ostatní popisky ani zbytek řezu se nepočítají. */
+export function sectionLabelMovedTo(l: SectionLabel, at: Vec2, scale: number): SectionLabel {
+  const leader = l.spot === 'wall' ? true : l.leader;
+  const { type, lines, piece } = l;
+  return { ...l, at, moved: true, layout: layoutLabel({ type, lines, at, piece, leader }, scale) };
 }
 
 /** Posun, který popisku nechá stát na `at`. */

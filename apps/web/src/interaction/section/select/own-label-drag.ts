@@ -1,9 +1,17 @@
 // Popiska okna, dveří nebo stěny v řezu a pohledu (docs/navrh-editor-popisek.md, etapa P5): klik vybere její prvek,
 // tažení ji posune jen v tomto výkrese (label.move) a popiska jde dál s prvkem.
-import { add, roundTo, sub, type SectionLabel, type Vec2 } from '@bim-light/core';
+import {
+  add,
+  drawSectionLabel,
+  roundTo,
+  sectionLabelMovedTo,
+  sub,
+  type SectionLabel,
+  type Vec2,
+} from '@bim-light/core';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
-import { lineOf, type SectionOverlay } from '../prims.ts';
+import type { SectionOverlay } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
 
 /** Místo popisky v příkazu: u dveří je potřeba říct které. */
@@ -56,12 +64,11 @@ export class SectionLabelMode implements Mode {
     this.active = false;
   }
 
+  /** Popiska v nové poloze; řez se při tahu nepřepočítává (kreslí se jen ona). */
   overlay(): SectionOverlay {
-    if (!this.dragging) return {};
-    const { at } = this.label;
-    return {
-      previewModel: this.sp.s.editor.preview('label.move', this.params()),
-      prims: [lineOf([at, add(at, this.vector)], 'tažení popisky', true)],
-    };
+    const { s, sec } = this.sp;
+    if (!this.dragging || !sec) return {};
+    const l = sectionLabelMovedTo(this.label, add(this.label.at, this.vector), sec.scale);
+    return { prims: drawSectionLabel(s.model, sec, l) };
   }
 }

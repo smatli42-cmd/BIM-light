@@ -190,6 +190,45 @@ describe(`${P}/7: dotazy pro AI`, () => {
   });
 });
 
+describe(`${P}/2: značka stěny v řezu`, () => {
+  it(`${P}/2: skrytá skupina anotací značku skryje i v řezu, zamčená ji nechá stát`, () => {
+    const { f, cut, show, south } = house();
+    f.run('wallTag.tagAll', { viewId: f.viewId });
+    show(cut);
+    const label = () => sectionLabelsOf(f.model, cut).find((l) => l.elementId === south);
+    expect(label()).toMatchObject({ locked: false });
+    const layerId = Object.values(f.model.wallTags)[0]!.annotationLayerId;
+    const base = { sectionId: cut, layerId };
+    f.run('section.setLayerState', { ...base, visible: true, locked: true });
+    expect(label()).toMatchObject({ locked: true });
+    f.run('section.setLayerState', { ...base, visible: false, locked: false });
+    expect(label()).toBeUndefined();
+  });
+
+  it(`${P}/2: u obloukové stěny stojí značka u líce v místě řezu`, () => {
+    const { f, show } = house();
+    // Půlkruh na východ od domku, řez ho protne dole i nahoře.
+    const [arc] = f.run('wall.create', {
+      ...{ storeyId: f.storeyId, typeId: f.type('Zdivo 300') },
+      path: { kind: 'arc', start: vec(10000, 0), end: vec(10000, 6000), bulge: 1 },
+    });
+    const section = (x: number, y0: number, y1: number) =>
+      f.run('section.create', {
+        ...{ kind: 'section', name: `Řez ${y0}`, direction: 'left' },
+        ...{ start: vec(x, y0), end: vec(x, y1) },
+      })[0]!;
+    const side = (id: string) => {
+      const l = sectionLabelsOf(f.model, id).find((x) => x.elementId === arc)!;
+      return Math.sign(l.at.x - l.anchor.x);
+    };
+    const [low, high] = [section(11500, -1500, 2500), section(11500, 3500, 7500)];
+    show(low);
+    show(high);
+    expect(side(low)).toBe(-side(high));
+    expect(side(low)).not.toBe(0);
+  });
+});
+
 describe(`${P}/3: celistvost souboru`, () => {
   it(`${P}/3: posun popisky u prvku, který v souboru není, kontrola ohlásí`, () => {
     const { f, facade } = house();

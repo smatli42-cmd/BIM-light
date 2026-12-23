@@ -1,11 +1,11 @@
 // Kde okno, dveře a řezaná stěna na výkrese řezu a pohledu jsou: obrys prvku, jeho viditelná část a strana, na
 // kterou jde popiska proříznutého prvku (u okna a dveří vnější líc jako v půdorysu, u stěny líc její značky).
-import type { Vec2 } from '../geometry/index.ts';
-import { pointAt, sub } from '../geometry/index.ts';
+import type { Path, Vec2 } from '../geometry/index.ts';
+import { nearestOnPath, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
-import type { SectionFrame } from '../section/frame.ts';
+import { atFrame, type SectionFrame } from '../section/frame.ts';
 import { openingShapes } from '../section/pick.ts';
 import { shownWallCut } from '../section/shown-cut.ts';
 import type { Section } from '../section/types.ts';
@@ -73,10 +73,13 @@ function tallest(boxes: readonly Box[]): Box | null {
 }
 
 /** Směr od stěny na straně její značky v půdorysu; bez značky u referenčního líce. */
-function wallSide(m: Model, w: Wall, f: SectionFrame, tag: WallTag | undefined): 1 | -1 | 0 {
+function wallSide(m: Model, w: Wall, f: SectionFrame, tag: WallTag | undefined, u: number): 1 | -1 | 0 {
   if (tag?.side === 'on') return 0;
   const { faces } = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
-  return sheetSide(f, sub(pointAt(faces[tag?.side ?? 'ref'], 0.5), pointAt(faces.axis, 0.5)));
+  // Oblouk má líc na každém místě jinam, rozhoduje místo řezu.
+  const cut = atFrame(f, u, f.parts.find((p) => u >= p.u0 && u <= p.u1)?.d0 ?? 0);
+  const near = (path: Path) => nearestOnPath(path, cut).point;
+  return sheetSide(f, sub(near(faces[tag?.side ?? 'ref']), near(faces.axis)));
 }
 
 /** Řezaná stěna na výkrese; null = rovina ji neprotíná. */
@@ -92,6 +95,6 @@ export function wallStanding(
   if (!part) return null;
   const { faces } = wallGeometry(m, x.wall, Number.NEGATIVE_INFINITY).section;
   const across = part.x1 - part.x0 <= 2 * Math.abs(faces.ref - faces.opp);
-  const side = across ? wallSide(m, x.wall, f, tag) : 0;
+  const side = across ? wallSide(m, x.wall, f, tag, (part.x0 + part.x1) / 2) : 0;
   return { outline: corners(part), stand: { part, side, gap: m.display.paperSizes.extensionGap * s.scale } };
 }

@@ -85,9 +85,9 @@ export function sectionMarkUnder(sp: SectionSpace, drafts: SectionDrafts, p: Vec
   if (!sec) return null;
   const own = () => {
     const l = sectionLabelAt(s.model, sp.sectionId, p, sp.px(NEAR_PX));
-    return l && { ...l, target: spotTarget(l.spot) };
+    return l && !l.locked && { ...l, target: spotTarget(l.spot) };
   };
-  const hit = pieceHit(s, drafts.pickAt(p), viewScale(sec)) ?? own();
+  const hit = pieceHit(s, drafts.pickAt(p), viewScale(sec)) ?? (own() || null);
   return hit && markUnder(s.model, hit, p);
 }
 
