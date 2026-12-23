@@ -100,5 +100,3 @@ drží Archicad (`docs/koncepce-rozhrani.md` – metoda v info boxu nástroje St
 
 - **Otvor ve stěně z obrysu** (zatím odmítnut; ostění kolmo na hranu obrysu).
 - Kóty k hranám stěny z obrysu (dočasné i trvalé) a přichytávání k jejím hranám jako k lícům stěny.
-- Kopie stěny přes schránku a kopie nenesou přepisy vlastností a vazbu vršku na střechu (starší stav,
-  týká se všech stěn).

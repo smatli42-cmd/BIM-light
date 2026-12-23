@@ -61,12 +61,20 @@ describe('revize 2026-12-24: mazání a kopie bez odkazů do prázdna', () => {
     },
   );
 
-  it('RD-34: schodiště na duplikátu nemíří o podlaží výš než originál', () => {
-    const e = editorOf(house);
-    const stair = Object.values(house.stairs)[0]!;
-    const made = run(e, 'storey.duplicate', { storeyId: stair.storeyId });
-    const copy = Object.values(e.model.stairs).find((s) => made.includes(s.id));
-    expect(copy?.height.top).toEqual(stair.height.top);
+  it('RD-34: schodiště přes dvě podlaží na duplikátu nemíří o podlaží výš než originál', () => {
+    const f = fixture();
+    for (const elevation of [3000, 6000, 9000])
+      f.run('storey.create', { name: `P${elevation}`, elevation, height: 3000 });
+    const [st = ''] = f.run('stair.createPreset', {
+      storeyId: f.storeyId,
+      shape: 'straight',
+      origin: vec(0, 0),
+      topStoreys: 2,
+    });
+    const was = f.model.stairs[st]?.height.top;
+    f.run('storey.duplicate', { storeyId: f.storeyId });
+    const copy = Object.values(f.model.stairs).find((s) => s.id !== st);
+    expect(copy?.height.top).toEqual(was);
   });
 
   it.each(['group.copy', 'selection.copy'])('RD-35: %s – vyloučený prvek je vyloučený i v kopii', (name) => {
