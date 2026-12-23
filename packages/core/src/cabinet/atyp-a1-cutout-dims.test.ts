@@ -145,12 +145,12 @@ describe('kontrola rozdílu A1 připomínek', () => {
     expect(c().dims ?? []).toEqual([]);
   });
 
-  it('kontrola rozdílu A1 připomínek: zrcadlení nechá hranu otvoru (výřez se nepřeklápí), u dílce prohodí', () => {
+  it('kontrola rozdílu A1 připomínek: zrcadlení prohodí hranu dílce i otvoru (výřez se překlápí)', () => {
     const { f, id, c, box, left, dim } = scene();
     dim([left.x + left.thickness, box().x]);
     f.run('selection.transform', { cabinetIds: [id], mirror: { a: vec(5000, -9), b: vec(5000, 9) } });
     const [a, b] = c().dims![0]!.anchors!;
-    expect([a?.edge, b?.edge, b?.cutout]).toEqual(['x0', 'x0', 'v1']);
+    expect([a?.edge, b?.edge, b?.cutout]).toEqual(['x0', 'x1', 'v1']);
   });
 
   it('kontrola rozdílu A1 připomínek: otvor u okraje dílce – attach vybere dílec, ne otvor', () => {

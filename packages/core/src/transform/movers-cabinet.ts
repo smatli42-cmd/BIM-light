@@ -2,13 +2,13 @@
 // a otočení mění jen počátek a natočení (dílce jsou v lokální soustavě). Zrcadlení zachová pravotočivou
 // soustavu: osa x se obrátí, dílce se překlopí v rámci šířky skříně a závěsy dvířek prohodí; přihrádky se
 // zrcadlí s nimi (cabinet/mirror.ts), aby přestavba stranu pantů nevrátila (Revit: zrcadlení rodiny nábytku).
-import { cabinetBox, boardBox } from '../cabinet/frame.ts';
-import { mirroredCabinet } from '../cabinet/mirror.ts';
-import type { Board, Cabinet } from '../cabinet/types.ts';
+import { cabinetBox } from '../cabinet/frame.ts';
+import { mirroredCabinet, mirrorSpan } from '../cabinet/mirror.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { mapAngle, mapPt, swapLR, type Shaper, type Similarity } from './similar.ts';
+import { mapAngle, mapPt, type Shaper, type Similarity } from './similar.ts';
 import type { CopyMaps, Mover, Vec3 } from './types.ts';
 
 const cabinetOf = (m: Model, id: Id): Cabinet =>
@@ -25,31 +25,18 @@ const moved = (c: Cabinet, v: Vec3): Cabinet => ({
   elevation: c.elevation + v.z,
 });
 
-/** Dílec překlopený v ose x skříně (x0..x1) se prohozeným závěsem. */
-function flipped(b: Board, x0: number, x1: number, t: Similarity): Board {
-  const k = boardBox(b);
-  const x = x0 + x1 - (k.x + k.dx);
-  return { ...b, x, ...(b.hinge && { hinge: swapLR(t, b.hinge) }) };
-}
-
 /** Skříň zobrazená shodností (otočení, zrcadlení). */
 export function shapedCabinet(c: Cabinet, t: Similarity): Cabinet {
   const position = mapPt(t, c.position);
   const angle = mapAngle(t, c.angle);
   if (!t.mirrored) return { ...c, position, angle };
-  const box = cabinetBox(c);
-  const x0 = box.x;
-  const x1 = box.x + box.dx;
+  const span = mirrorSpan(c);
   const a = ((angle + 180) * Math.PI) / 180;
-  const ex = { x: Math.cos(a), y: Math.sin(a) };
-  return mirroredCabinet(
-    {
-      ...c,
-      angle: angle + 180,
-      position: { x: position.x - ex.x * (x0 + x1), y: position.y - ex.y * (x0 + x1) },
-    },
-    c.boards.map((b) => flipped(b, x0, x1, t)),
-  );
+  return mirroredCabinet({
+    ...c,
+    angle: angle + 180,
+    position: { x: position.x - Math.cos(a) * span, y: position.y - Math.sin(a) * span },
+  });
 }
 
 function copies<T>(

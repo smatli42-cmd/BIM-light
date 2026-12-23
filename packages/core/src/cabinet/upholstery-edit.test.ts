@@ -77,7 +77,7 @@ describe('Čalounění: úpravy a mezipaměť', () => {
     const x = { id: 'k1', kind: 'upholstery' as const, host: 'osa', inset: { left: 100 } };
     const { corpus: _c, ...plain } = s.c();
     const c = { ...plain, boards: [...plain.boards, mid], fittings: [x] } as Cabinet;
-    const out = mirroredCabinet(c, c.boards);
+    const out = mirroredCabinet(c);
     const side = (k: Cabinet) => upholsteryGrid(k, mid, k.fittings![0]!).side;
     expect([side(c), side(out)]).toEqual(['right', 'left']);
     expect(out.fittings![0]!.inset).toEqual({ right: 100 });

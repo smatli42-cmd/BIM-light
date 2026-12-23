@@ -7,12 +7,16 @@ import type { CabinetDim } from './types.ts';
 
 const SWAP_X: Partial<Record<DimAnchor['edge'], DimAnchor['edge']>> = { x0: 'x1', x1: 'x0' };
 
-/** Kóta čela nebo půdorysu zrcadlené skříně (flipX = obraz souřadnice x). Řez se nemění. */
-export function mirrorDim(d: CabinetDim, flipX: (x: number) => number): CabinetDim {
-  if (d.view === 'section') return d;
+/** Kóta zrcadlené skříně (flipX = obraz souřadnice x, target = nové id cíle); body řezu se nemění. */
+export function mirrorDim(
+  d: CabinetDim,
+  flipX: (x: number) => number,
+  target: (id: string) => string = (id) => id,
+): CabinetDim {
+  const to = (a: DimAnchor | null) => a && { ...a, board: target(a.board), edge: SWAP_X[a.edge] ?? a.edge };
+  const anchors = d.anchors?.map(to);
+  if (d.view === 'section') return { ...d, ...(anchors && { anchors }) };
   const points = d.points.map((p) => ({ ...p, x: flipX(p.x) }));
-  // Výřez se se zrcadlením dílce nepřeklápí (souřadnice od rohu dílce zůstanou) – jeho hrana platí dál.
-  const anchors = d.anchors?.map((a) => (a && !a.cutout ? { ...a, edge: SWAP_X[a.edge] ?? a.edge } : a));
   const locked = d.locked && chainHorizontal(d.points) ? [...d.locked].reverse() : d.locked;
   return { ...d, points, ...(anchors && { anchors }), ...(locked && { locked }) };
 }

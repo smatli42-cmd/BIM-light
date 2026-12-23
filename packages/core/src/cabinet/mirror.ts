@@ -4,10 +4,21 @@
 // přihrádky. Bez toho by první přestavba (změna rozměru, obsahu) vrátila původní stranu pantů.
 import { mirrorDim } from './dim-keep.ts';
 import type { GridPath } from '../panel-grid/types.ts';
+import type { CabinetFitting } from './fittings.ts';
 import { cabinetBox } from './frame.ts';
+import {
+  mirrorBentBoard,
+  mirrorBoard,
+  mirrorFittingX,
+  mirrorPartGen,
+  mirrorProfilePart,
+  mirrorSlats,
+  type FlipX,
+} from './mirror-parts.ts';
+import { isRailId, RAIL_PREFIX, railRef } from './rails.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
-import type { Board, Cabinet, SpaceNode } from './types.ts';
+import type { Board, Cabinet, CorpusParams, SlopeLow, SpaceNode } from './types.ts';
 import { mirrorUpholstery } from './upholstery-side.ts';
 
 /** Strom přihrádek v zrcadle (levá ↔ pravá). */
@@ -39,10 +50,26 @@ function nodeOf(n: SpaceNode | FrontNode, path: readonly number[]): SpaceNode | 
   return cur;
 }
 
+const SIDE_GEN: Readonly<Record<string, string>> = {
+  ...{ 'side-l': 'side-r', 'side-r': 'side-l' },
+  ...{ 'filler-l': 'filler-r', 'filler-r': 'filler-l' },
+};
+const SIDE_WORD: Readonly<Record<string, string>> = {
+  ...{ levý: 'pravý', pravý: 'levý', levá: 'pravá', pravá: 'levá', vlevo: 'vpravo', vpravo: 'vlevo' },
+  ...{ '1/2': '2/2', '2/2': '1/2' },
+};
+const swapWord = (s: string) => s.replace(/(levý|pravý|levá|pravá|vlevo|vpravo)$/, (w) => SIDE_WORD[w] ?? w);
+
+/** Výchozí název dílce podle strany („bok levý“) v zrcadle; vlastní název zůstane. */
+function mirrorName(name: string): string {
+  if (/^příčka zdvojená [12]\/2$/.test(name)) return name.replace(/[12]\/2$/, (w) => SIDE_WORD[w] ?? w);
+  return /^(bok|dvířka|dolištování|zásuvka \d+ – bočnice) \S+$/.test(name) ? swapWord(name) : name;
+}
+
 /** Klíč dílce `<druh>:<přihrádka>:<pořadí>…` po zrcadlení (pár dvířek a příčky sloupců v opačném pořadí). */
 export function mirrorGen(spaces: SpaceNode, gen: string, faces?: FrontNode): string {
   const m = /^([a-z]+):([^:]+):(\d+)(.*)$/i.exec(gen);
-  if (!m) return gen;
+  if (!m) return SIDE_GEN[gen] ?? mirrorPartGen(gen);
   const [, kind, k, idx, tail] = m as unknown as [string, string, string, string, string];
   // Korpus zásuvky z pole nezávislých čel: `drawer:f<pole>:…` (open.ts).
   const face = !!faces && (kind === 'face' || (kind === 'drawer' && k.startsWith('f')));
@@ -51,35 +78,104 @@ export function mirrorGen(spaces: SpaceNode, gen: string, faces?: FrontNode): st
   const path = key === 'r' ? [] : key.split('.').map(Number);
   const node = nodeOf(root, path);
   let i = Number(idx);
+  let end = swapWord(tail);
   if ((kind === 'front' || kind === 'face') && node?.kind !== 'split' && node?.front === 'doors') i = 1 - i;
-  if (kind === 'bar' && node?.kind === 'split' && node.dir === 'cols') i = node.children.length - 2 - i;
+  if (kind === 'bar' && node?.kind === 'split' && node.dir === 'cols') {
+    i = node.children.length - 2 - i;
+    // Zdvojená příčka: první deska je vlevo, druhá (`:2`) vpravo.
+    if (node.double !== undefined) end = tail ? '' : ':2';
+  }
   const mk = (key === k ? '' : 'f') + (mirrorPath(root, path).join('.') || 'r');
-  return `${kind}:${mk}:${i}${tail}`;
+  return `${kind}:${mk}:${i}${end}`;
+}
+
+/** Součet krajů v ose x, kolem jejichž středu se skříň zrcadlí: korpus nebo deska stolu, jinak obal dílců. */
+export function mirrorSpan(c: Cabinet): number {
+  const width = c.corpus?.width ?? (c.kind === 'table' ? c.table?.width : undefined);
+  if (width !== undefined) return width;
+  const box = cabinetBox(c);
+  return 2 * box.x + box.dx;
+}
+
+/** Korpus v zrcadle: dolištování na druhou stranu. */
+function mirrorCorpus(p: CorpusParams): CorpusParams {
+  if (!p.fillers) return p;
+  const { left, right, ...rest } = p.fillers;
+  return {
+    ...p,
+    fillers: {
+      ...rest,
+      ...(right !== undefined && { left: right }),
+      ...(left !== undefined && { right: left }),
+    },
+  };
+}
+
+const LOW: Readonly<Record<SlopeLow, SlopeLow>> = {
+  left: 'right',
+  right: 'left',
+  front: 'front',
+  back: 'back',
+};
+
+/** Ruční šikmina, řez editoru a polohy řezů výkresu (od levého konce) v zrcadle. */
+function mirrorSettings(c: Cabinet, flip: FlipX): Partial<Cabinet> {
+  const m = c.slope?.manual;
+  const { dx } = cabinetBox(c);
+  const d = c.drawing;
+  return {
+    ...(m && c.slope && { slope: { ...c.slope, manual: { ...m, low: LOW[m.low] } } }),
+    ...(c.editorCut !== undefined && { editorCut: flip(c.editorCut) }),
+    ...(d && {
+      drawing: {
+        ...d,
+        ...(d.sectionAt !== undefined && { sectionAt: dx - d.sectionAt }),
+        ...(d.sections && { sections: d.sections.map((x) => ({ ...x, at: dx - x.at })) }),
+      },
+    }),
+  };
+}
+
+/** Dílce po dráze a kování v zrcadle (`c` = původní skříň, `boards` = už překlopené dílce). */
+function mirrorPieces(c: Cabinet, boards: readonly Board[], flip: FlipX): Partial<Cabinet> {
+  const after = { ...c, boards };
+  const fit = (x: CabinetFitting) => mirrorFittingX(c, mirrorUpholstery(x, c, after), flip);
+  return {
+    ...(c.fittings && { fittings: c.fittings.map(fit) }),
+    ...(c.profileParts && { profileParts: c.profileParts.map((p) => mirrorProfilePart(p, flip)) }),
+    ...(c.bentBoards && { bentBoards: c.bentBoards.map((b) => mirrorBentBoard(c, b, flip)) }),
+    ...(c.slatClads && { slatClads: c.slatClads.map((s) => mirrorSlats(c, s, flip)) }),
+  };
 }
 
 /**
- * Zrcadlená skříň z dílců už překlopených v ose x (`boards`): přihrádky zrcadlí, klíče dílců přepíše
- * a skříň přestaví; řez editoru a vlastní kóty čela a půdorysu se překlopí také.
+ * Skříň zrcadlená v lokální ose x kolem středu mirrorSpan: dílce i s výřezy, díly po dráze, kování, přihrádky,
+ * klíče dílců, dolištování, ruční šikmina a vlastní kóty; skříň s korpusem se nakonec přestaví.
  */
-export function mirroredCabinet(c: Cabinet, boards: readonly Board[]): Cabinet {
-  const box = cabinetBox(c);
-  const flipX = (x: number) => 2 * box.x + box.dx - x;
-  const dims = c.dims?.map((d) => mirrorDim(d, flipX));
+export function mirroredCabinet(c: Cabinet): Cabinet {
+  const span = mirrorSpan(c);
+  const flip = (x: number) => span - x;
+  const root = spacesOf(c);
+  const gen = (g: string) => mirrorGen(root, g, c.fronts);
+  const rail = (id: string) => {
+    const { path, railId } = railRef(id);
+    return `${RAIL_PREFIX}${mirrorPath(root, path).join('.') || 'r'}:${railId}`;
+  };
+  const dims = c.dims?.map((d) => mirrorDim(d, flip, (id) => (isRailId(id) ? rail(id) : id)));
+  const boards = c.boards.map((b) => {
+    const x = mirrorBoard(b, flip);
+    return b.gen ? { ...x, name: mirrorName(b.name), gen: gen(b.gen) } : x;
+  });
   const out: Cabinet = {
     ...c,
     boards,
-    ...(c.editorCut !== undefined && { editorCut: box.dx - c.editorCut }),
+    ...mirrorSettings(c, flip),
+    ...mirrorPieces(c, boards, flip),
     ...(dims && { dims }),
-    ...(c.fittings && { fittings: c.fittings.map((x) => mirrorUpholstery(x, c, { ...c, boards })) }),
-  };
-  if (!c.corpus) return out;
-  const root = spacesOf(c);
-  const gen = (g: string) => mirrorGen(root, g, c.fronts);
-  const renamed: Cabinet = {
-    ...out,
     ...(c.fronts && { fronts: mirrorSpaces(c.fronts) }),
-    boards: boards.map((b) => (b.gen ? { ...b, gen: gen(b.gen) } : b)),
     ...(c.removed && { removed: c.removed.map(gen) }),
   };
-  return rebuildCabinet(renamed, c.corpus, mirrorSpaces(root));
+  if (!c.corpus) return out;
+  const corpus = mirrorCorpus(c.corpus);
+  return rebuildCabinet({ ...out, corpus }, corpus, mirrorSpaces(root));
 }
