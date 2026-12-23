@@ -2,19 +2,14 @@
 // Výstupní čára každé rameno zvlášť: kroužek na hraně nástupního stupně, šipka na hraně výstupního (u výstupního
 // stupně v úrovni podlahy tam, kde se vystoupí na podlahu, E7); volba stylu „i přes podestu“ = jedna čára
 // s jedním kroužkem a jednou šipkou. Zlom = jedna tenká čára se zalomením (výchozí), dvojitá / jednoduchá šikmá
-// jako volba. Půlkroužek (etapa K1c), když schodiště vede do zobrazovaného podlaží a hrana výstupu (volná hrana
+// jako volba položky. Půlkroužek (etapa K1c), když schodiště vede do zobrazovaného podlaží a hrana výstupu (volná hrana
 // podesty / podlahy) se v průmětu kryje s nástupní hranou ramene pod ní: kreslí se jen polovina na straně ramene.
-// Velikosti v mm papíru (základ 29); grafiku (pero, typ čáry) dodá volající.
+// Velikosti v mm papíru (základ 29) a grafiku (pero, typ čáry) dodají položky kresby (stair/symbol.ts).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, angleOf, dot, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { StairLayout } from './layout.ts';
 import type { BreakLine, Part, PlanLine } from './plan-lines.ts';
-import type { StairSymbol } from './symbol.ts';
-
-const CIRCLE = 1; // poloměr kroužku výstupní čáry (mm papíru)
-const ARROW = 3; // délka šipky (mm papíru)
-const GAP = 1; // mezera dvojité čáry zlomu (mm papíru)
-const ZIG = 1.5; // polovina šířky zalomení a jeho výška (mm papíru)
+import type { BreakMark, WalkMark } from './symbol.ts';
 
 type Src = (role: string) => { elementId: string; role: string };
 
@@ -65,17 +60,20 @@ function arrow(tip: Vec2, from: Vec2, len: number): Vec2[] {
 }
 
 /** Čáry zlomu přes celou šířku ramene; `k` = mm papíru → mm modelu. */
-export function breakMarks(br: BreakLine, kind: StairSymbol['breakLine'], k: number): Vec2[][] {
+export function breakMarks(
+  br: BreakLine,
+  { shape, size, gap }: Pick<BreakMark, 'shape' | 'size' | 'gap'>,
+  k: number,
+): Vec2[][] {
   const perp = { x: -br.dir.y, y: br.dir.x };
   const one = (o: number) => {
     const c = add(br.at, mul(perp, o));
     return [add(c, mul(br.dir, -br.half)), add(c, mul(br.dir, br.half))];
   };
-  if (kind === 'none') return [];
-  if (kind === 'single') return [one(0)];
-  if (kind === 'double') return [one((-GAP * k) / 2), one((GAP * k) / 2)];
+  if (shape === 'single') return [one(0)];
+  if (shape === 'double') return [one((-gap * k) / 2), one((gap * k) / 2)];
   // ČSN 01 3420: jedna čára, uprostřed zalomení (dva šikmé kusy ve tvaru Z).
-  const z = Math.min(ZIG * k, br.half / 2);
+  const z = Math.min(size * k, br.half / 2);
   const at = (t: number, o: number) => add(add(br.at, mul(br.dir, t)), mul(perp, o));
   return [[at(-br.half, 0), at(-z, 0), at(-z / 3, z), at(z / 3, -z), at(z, 0), at(br.half, 0)]];
 }
@@ -84,34 +82,34 @@ export function breakMarks(br: BreakLine, kind: StairSymbol['breakLine'], k: num
 export function walkMarks(
   walk: readonly PlanLine[],
   starts: readonly Vec2[],
-  sym: StairSymbol,
+  sym: Pick<WalkMark, 'overLanding' | 'circle' | 'arrow'>,
   stroke: (p: Part) => Stroke,
   k: number,
   src: Src,
   covered: readonly boolean[] = [],
 ): Primitive[] {
-  const groups = sym.walkOverLanding
+  const radius = (sym.circle / 2) * k;
+  const groups = sym.overLanding
     ? [{ start: starts[0], pieces: walk, half: !!covered[0] }]
     : starts.map((start, i) => ({ start, pieces: walk.filter((l) => l.run === i), half: !!covered[i] }));
   const out: Primitive[] = [];
   for (const { start, pieces, half } of groups) {
     const first = pieces.find((l) => start && near(l.points[0] as Vec2, start));
     const next = first?.points[1];
-    if (first && start)
+    if (first && start && radius > 0)
       out.push({
         kind: 'line',
-        points:
-          half && next ? halfCircle(start, CIRCLE * k, norm(sub(next, start))) : circle(start, CIRCLE * k),
+        points: half && next ? halfCircle(start, radius, norm(sub(next, start))) : circle(start, radius),
         closed: !(half && next),
         stroke: stroke(first.part),
         source: src(half && next ? 'půlkroužek výstupní čáry' : 'kroužek výstupní čáry'),
       });
     const last = pieces[pieces.length - 1];
-    if (!last || last.points.length < 2) continue;
+    if (!last || last.points.length < 2 || sym.arrow <= 0) continue;
     const [p, q] = [last.points[last.points.length - 2] as Vec2, last.points[last.points.length - 1] as Vec2];
     out.push({
       kind: 'line',
-      points: arrow(q, p, ARROW * k),
+      points: arrow(q, p, sym.arrow * k),
       closed: false,
       stroke: stroke(last.part),
       source: src('šipka výstupní čáry'),

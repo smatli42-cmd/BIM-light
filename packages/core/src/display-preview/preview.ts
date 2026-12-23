@@ -28,7 +28,7 @@ const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, strin
   Okna: { plan: 'okna-dvere', section: 'rez-okno-dvere' },
   Dveře: { plan: 'okna-dvere', section: 'rez-okno-dvere' },
   'Kóty oken a dveří': { plan: 'koty-oken', section: 'rez-okno-dvere' },
-  'Schodiště a zábradlí': { plan: 'schodiste-pudorys' },
+  'Schodiště a zábradlí': { plan: 'nz5-schodiste-krov', section: 'nz5-schodiste-krov' },
   Krov: { plan: 'krov-pudorys', section: 'krov-rez' },
   Místnosti: { plan: 'mistnosti' },
   'Řezy a pohledy': { plan: 'rez-okno-dvere', section: 'rez-okno-dvere' },

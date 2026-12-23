@@ -8,23 +8,12 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { simplePieces } from '../section/pieces.ts';
-import type { Detail } from '../style/types.ts';
 
 /** Příčný řez: rovina řezu svírá s osou trámu víc než ~45° (|cos| úhlu os a normály > 0,7). */
 export const isTransverse = (axis: Vec3, planeNormal: Vec3): boolean =>
   Math.abs(axis.x * planeNormal.x + axis.y * planeNormal.y + axis.z * planeNormal.z) > 0.7;
 
-/**
- * Ocelový profil v řezu (K3, ČSN 01 3420: průřezy kovů malé tloušťky se vyčerní): v hrubé a střední
- * podrobnosti plná výplň barvou čar, v jemné šrafa materiálu (Kovy). Trám to má v katalogu (beam.steelFill,
- * beam.hatchCross); tady zbývá schodiště a zábradlí (převede NZ5).
- */
-export const steelCutLook = (detail: Detail): { fill: boolean; hatch: boolean } => ({
-  fill: detail !== 'fine',
-  hatch: detail === 'fine',
-});
-
-/** Výplň řezu oceli (plocha s dírou – jekl – rozložená na kusy bez děr). */
+/** Vyčernění průřezu oceli (K3, ČSN 01 3420: průřezy kovů malé tloušťky se vyčerní; plocha s dírou – jekl – rozložená na kusy bez děr). */
 export function steelFill(sh: PlanePolygon, color: string, elementId: string): Primitive[] {
   return simplePieces(sh).map((polygon) => ({
     kind: 'fill',

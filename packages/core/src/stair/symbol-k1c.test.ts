@@ -74,9 +74,9 @@ describe(`${P}: půlkroužek výstupní čáry a průběžné číslování stup
     expect(numbers(prims(m, '1.NP'))).toEqual(['1', '8', '10', '17']);
     const own = numbers(prims(m, '2.NP')).map(Number);
     expect(own[0]).toBe(19);
-    run('style.setStairSymbol', {
+    run('display.setItems', {
       styleId: styleOfView(ed.model.display, storeyView(ed.model, '2.NP')).id,
-      numbering: 'stair',
+      items: { 'stair.numbers': { options: { numbering: 'stair' } } },
     });
     expect(numbers(prims(ed.model, '2.NP')).map(Number)).toEqual(own.map((n) => n - 18));
   });

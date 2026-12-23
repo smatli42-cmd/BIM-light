@@ -93,7 +93,10 @@ export const STAIR_MARK_SCENE: Sample = {
     c.run('view.setDetail', { viewId: c.viewId, detail: 'medium' });
     c.run('stair.setPlanMark', { stairId, breakStep: 5, label: { run: 1, across: 250 } });
     const styleId = c.model.views[c.viewId]?.styleId;
-    if (styleId) c.run('style.setStairSymbol', { styleId, upper: 'fromBreak' });
+    if (styleId) {
+      const items = { 'stair.upper': { options: { extent: 'fromBreak' } } };
+      c.run('display.setItems', { styleId, items });
+    }
   },
 };
 

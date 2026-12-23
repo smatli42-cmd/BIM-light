@@ -13,9 +13,14 @@ import type { HalftoneLook, ResolvedEffect } from './types.ts';
 export const blendColor = (color: string, blend: number): string =>
   mixColor(color, 255, Math.min(100, Math.max(0, blend)) / 100);
 
-/** Položka výplně a šrafy řezu druhu (NZ4, layered/items.ts); ostatní druhy ji nemají. */
-export const cutHatchItem = (category: string): 'wall.hatch' | 'slab.hatch' | 'roof.hatch' | null =>
-  category === 'wall' || category === 'slab' || category === 'roof' ? `${category}.hatch` : null;
+const CUT_HATCH_KINDS = ['wall', 'slab', 'roof', 'stair', 'railing'] as const;
+type CutHatchKind = (typeof CUT_HATCH_KINDS)[number];
+
+/** Položka výplně a šrafy řezu druhu (NZ4 layered/items.ts, NZ5 stair/solid-items.ts); ostatní druhy ji nemají. */
+export function cutHatchItem(category: string): `${CutHatchKind}.hatch` | null {
+  const kind = CUT_HATCH_KINDS.find((k) => k === category);
+  return kind ? `${kind}.hatch` : null;
+}
 
 /**
  * Šrafa výslovně zapnutá položkou druhu (NZ4: „šrafy ve Studii“) přebije „bez šrafy“ ze stejného nebo nižšího

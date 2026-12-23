@@ -1,6 +1,6 @@
 // Půdorysná značka schodiště podle ČSN 01 3420 z kostry (navrh-schodiste-2 část 5.1, 5.2; doplňky E7–E10;
 // rozhodnutí U2): výstupní čára po ramenech, popis n × h × b, čísla krajních stupňů, zlom se zalomením,
-// výstupní stupeň; nastavení značky patří stylu pohledu (style.setStairSymbol).
+// výstupní stupeň; nastavení značky patří stylu pohledu (položky stair.*, display.setItems).
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
@@ -39,10 +39,10 @@ const prims = (m: Model, viewStorey: string, stairStorey = viewStorey) =>
 const role = (ps: readonly Primitive[], r: string) => ps.filter((p) => p.source.role === r);
 const texts = (ps: readonly Primitive[], r: string) =>
   role(ps, r).flatMap((p) => (p.kind === 'text' ? [p.text] : []));
-const setSymbol = (ed: Editor, run: (n: string, p: unknown) => void, p: object) =>
-  run('style.setStairSymbol', {
+const setSymbol = (ed: Editor, run: (n: string, p: unknown) => void, items: object) =>
+  run('display.setItems', {
     styleId: styleOfView(ed.model.display, storeyView(ed.model, '1.NP')).id,
-    ...p,
+    items,
   });
 
 describe(`${P}: půdorysná značka schodiště podle ČSN 01 3420`, () => {
@@ -66,7 +66,7 @@ describe(`${P}: půdorysná značka schodiště podle ČSN 01 3420`, () => {
 
   it(`${P} E8 d volba stylu „i přes podestu“: jedna čára, jeden kroužek a jedna šipka`, () => {
     const { ed, run } = scene();
-    setSymbol(ed, run, { walkOverLanding: true });
+    setSymbol(ed, run, { 'stair.walkLine': { options: { overLanding: true } } });
     const ps = prims(ed.model, '1.NP');
     expect(role(ps, 'kroužek výstupní čáry')).toHaveLength(1);
     expect(role(ps, 'šipka výstupní čáry')).toHaveLength(1);
@@ -76,9 +76,9 @@ describe(`${P}: půdorysná značka schodiště podle ČSN 01 3420`, () => {
     const { ed, run } = scene();
     expect(texts(prims(ed.model, '1.NP'), 'popis schodiště')).toEqual(['9 × 166,7 × 296', '9 × 166,7 × 296']);
     expect(texts(prims(ed.model, '2.NP', '1.NP'), 'popis schodiště')).toEqual([]);
-    setSymbol(ed, run, { label: 'whole' });
+    setSymbol(ed, run, { 'stair.label': { options: { content: 'whole' } } });
     expect(texts(prims(ed.model, '1.NP'), 'popis schodiště')).toEqual(['18 × 166,7 × 296']);
-    setSymbol(ed, run, { label: 'none' });
+    setSymbol(ed, run, { 'stair.label': { visible: false } });
     expect(texts(prims(ed.model, '1.NP'), 'popis schodiště')).toEqual([]);
     expect(flightLabel(8, 167, 290)).toBe('8 × 167 × 290');
   });
@@ -86,9 +86,9 @@ describe(`${P}: půdorysná značka schodiště podle ČSN 01 3420`, () => {
   it(`${P} čísla jen prvního a posledního stupně ramene; volba všechna / žádná`, () => {
     const { ed, run } = scene();
     expect(texts(prims(ed.model, '1.NP'), 'číslo stupně')).toEqual(['1', '8', '10', '17']);
-    setSymbol(ed, run, { numbers: 'all' });
+    setSymbol(ed, run, { 'stair.numbers': { options: { which: 'all' } } });
     expect(texts(prims(ed.model, '1.NP'), 'číslo stupně')).toHaveLength(16);
-    setSymbol(ed, run, { numbers: 'none' });
+    setSymbol(ed, run, { 'stair.numbers': { visible: false } });
     expect(texts(prims(ed.model, '1.NP'), 'číslo stupně')).toEqual([]);
   });
 
@@ -99,7 +99,7 @@ describe(`${P}: půdorysná značka schodiště podle ČSN 01 3420`, () => {
     const z = breaks()[0];
     expect(z?.kind === 'line' && z.points.length).toBe(6);
     expect(z?.kind === 'line' && z.stroke.lineType).toBe('solid');
-    setSymbol(ed, run, { breakLine: 'double' });
+    setSymbol(ed, run, { 'stair.breakLine': { options: { shape: 'double' } } });
     expect(breaks()).toHaveLength(2);
     run('stairType.update', { typeId: stairOn(ed.model, '1.NP').typeId, plan: { cutLine: 'single' } });
     expect(breaks()).toHaveLength(1);
@@ -130,15 +130,16 @@ describe(`${P}: půdorysná značka schodiště podle ČSN 01 3420`, () => {
     expect(tip?.kind === 'line' && dist(tip.points[1] as Vec2, front)).toBeLessThan(1);
   });
 
-  it(`${P} style.setStairSymbol: patří stylu, neuvedené zůstane, reset vrátí ČSN; jde přes Undo`, () => {
+  it(`${P} display.setItems: značka patří stylu, neuvedené zůstane, návrat na ČSN; jde přes Undo`, () => {
     const { ed, run } = scene();
-    const style = () => styleOfView(ed.model.display, storeyView(ed.model, '1.NP'));
-    setSymbol(ed, run, { breakLine: 'double', numbers: 'all' });
-    setSymbol(ed, run, { label: 'none' });
-    expect(style().stairSymbol).toEqual({ breakLine: 'double', numbers: 'all', label: 'none' });
+    const items = () => styleOfView(ed.model.display, storeyView(ed.model, '1.NP')).items;
+    const double = { 'stair.breakLine': { options: { shape: 'double' } } };
+    setSymbol(ed, run, double);
+    setSymbol(ed, run, { 'stair.label': { visible: false } });
+    expect(items()).toEqual({ ...double, 'stair.label': { visible: false } });
     ed.undo();
-    expect(style().stairSymbol).toEqual({ breakLine: 'double', numbers: 'all' });
-    setSymbol(ed, run, { reset: true });
-    expect(style().stairSymbol).toBeUndefined();
+    expect(items()).toEqual(double);
+    setSymbol(ed, run, { 'stair.breakLine': null });
+    expect(items()).toBeUndefined();
   });
 });

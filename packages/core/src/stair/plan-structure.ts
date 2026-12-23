@@ -1,13 +1,12 @@
 // Konstrukce schodiště v půdorysu (připomínka uživatele 2026-12-02, ČSN 01 3420, katalog-schodiste 24):
 // boční schodnice (stringers) jsou vidět – dvě čáry po vnitřním líci podél ramen; schodnice pod stupni
-// (carriage) jsou zakryté – skrytou čarou (střední a jemná podrobnost); monolit a konzolové nic navíc.
+// (carriage) jsou zakryté – skrytou čarou (položka stair.hidden); monolit a konzolové nic navíc.
 // Úsek u stupně nad rovinou řezu je „nad“ (čárkovaně / skrytý podle volby Zobrazit), jako hrany stupňů.
-// Typ se skladbou (K2) kreslí čáry svých dílů (parts/plan.ts) i s podrobnostmi, ve kterých jsou; vřeteno
+// Typ se skladbou (K2) kreslí čáry svých dílů (parts/plan.ts) a říká, čím se zapínají; vřeteno
 // ramene po oblouku (K4b) jako obrys kruhu.
 import type { Vec2 } from '../geometry/index.ts';
-import type { Detail } from '../style/types.ts';
 import { spindleOutline, spindlesOn } from './parts/member.ts';
-import { partPlanLines } from './parts/plan.ts';
+import { partPlanLines, type PartLineForm } from './parts/plan.ts';
 import { offsetPolyline } from '../railing/offset.ts';
 import type { StairGeometry } from './geometry.ts';
 import { stationsOn } from './plan-winders.ts';
@@ -20,8 +19,8 @@ export interface StructureLine {
   /** Zakrytá konstrukce pod stupni (skrytá čára). */
   readonly hidden: boolean;
   readonly role: string;
-  /** Jen v těchto podrobnostech (díly skladby, parts/plan.ts); chybí = zakrytá ne v hrubé. */
-  readonly levels?: readonly Detail[];
+  /** Čím se čára dílu skladby zapíná (parts/plan.ts); chybí = vždy s konstrukcí. */
+  readonly form?: PartLineForm;
 }
 
 /** Boční polohy čar konstrukce (mm od osy ramene) a zda jsou zakryté. */
@@ -73,7 +72,7 @@ export function structureLines(g: StairGeometry, cutZ: number | null): Structure
           const [u0, u1] = treadSpan(run, i + 1);
           const points = [runPoint(run, u0 - (l.nosing ?? 0), l.lat), runPoint(run, u1, l.lat)];
           const part = partOf(treadTop(g, run, i + 1));
-          return { points, part, hidden: l.hidden, role: l.role, ...(l.levels ? { levels: l.levels } : {}) };
+          return { points, part, hidden: l.hidden, role: l.role, ...(l.form ? { form: l.form } : {}) };
         }),
       );
     return lats.flatMap((lat) =>

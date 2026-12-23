@@ -1,10 +1,7 @@
 // Položky kresby trámu a krovu (návrh nastavení zobrazení 2.2, 2.6). Trám má jeden materiál, ze šablony
 // vrstvených konstrukcí tedy jen obrys řezu, šrafu a hrany v pohledu; kříž, šrafa příčného řezu a vyčernění oceli
 // podle ČSN 01 3420 (beam/csn.ts, docs/STAV-krov.md). Značka a popis prvku krovu jsou dřívější „podprvky kresby“ (rychlá volba v panelu Vrstvy).
-import { ALWAYS, FROM, NEVER, type DrawItem } from '../style/items/types.ts';
-
-/** Hrubá a střední podrobnost ano, jemná ne (kříž a vyčernění nahradí šrafa materiálu). */
-const UNTIL_MEDIUM = { ...ALWAYS, fine: { visible: false } };
+import { ALWAYS, FROM, NEVER, sameIn, UNTIL_MEDIUM, type DrawItem } from '../style/items/types.ts';
 
 export const BEAM_ITEMS = [
   {
@@ -122,7 +119,8 @@ export const BEAM_ITEMS = [
       'Půdorys a řez: kroužek s číslem pozice prvku krovu (stejné číslo jako v Kusovníku krovu); u sloupku ' +
       'v půdorysu vedle s odkazovou čarou. Zapíná ho výkres Půdorys krovu (roofFrame.drawings).',
     views: ['plan', 'section'],
-    defaults: NEVER,
+    line: 'layer',
+    defaults: sameIn({ visible: false, lineType: 'solid' }),
     quick: true,
   },
   {

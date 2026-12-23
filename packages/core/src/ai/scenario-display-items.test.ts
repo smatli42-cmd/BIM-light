@@ -89,7 +89,10 @@ describe('AI scénář: nastavení zobrazení – položky kresby a významy ča
   it('pokyn uživatele 2026-12-09: „schodiště a zábradlí ve stylu tlustší“ = jeden příkaz, zpět null', () => {
     const c = scene();
     const stairRows = () =>
-      c.table({ styleId: c.styleId }).items.filter((i) => /^(stair|railing)\./.test(i.key));
+      c.table({ styleId: c.styleId }).items.filter(
+        // Řez a pohled mají významy čar řezu (NZ5), tady jde o půdorys.
+        (i) => i.hasLine && /^(stair|railing)\.(?!(cut|layers|core|view)$)/.test(i.key),
+      );
     expect(stairRows().map((i) => i.pen)).toEqual(stairRows().map(() => 1));
     const thick = { stairs: { pen: 3 }, stairsAbove: { pen: 3 }, stairsHidden: { pen: 3 } };
     c.ai.call('display.setLineMeanings', { styleId: c.styleId, meanings: thick });

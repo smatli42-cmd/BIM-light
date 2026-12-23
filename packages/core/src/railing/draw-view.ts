@@ -7,7 +7,7 @@ import { stairCutIn } from '../stair/draw-view.ts';
 import { stairGeometry } from '../stair/geometry.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { categoryState, detailOf } from '../view/effective.ts';
+import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { drawRailingPlan } from './draw.ts';
 import { allRailings, railingGeometry } from './geometry.ts';
@@ -47,7 +47,6 @@ export function railingCutIn(model: Model, r: Railing, view: View): number | nul
 
 export function drawRailings(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'railing').visible) return [];
-  const detail = detailOf(model.display, view);
   return allRailings(model)
     .filter((r) => r.variant.kind === 'main')
     .flatMap(
@@ -57,7 +56,7 @@ export function drawRailings(model: Model, view: View, log?: SkipLog): Primitive
         const g = railingGeometry(model, r);
         if (typeof g === 'string') return [];
         const eff = resolveGraphics(model.display, view, railingFacts(model, r));
-        return drawRailingPlan(r, g, { cutZ, detail }, eff);
+        return drawRailingPlan(r, g, { cutZ }, eff);
       }),
     );
 }

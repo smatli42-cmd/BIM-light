@@ -2,7 +2,6 @@
 import { DIMENSION_SETTINGS_SCHEMA } from './dimension-schema.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { LINE_TYPES } from '../line-type/library.ts';
-import { STAIR_SYMBOL_FIELDS } from '../stair/symbol.ts';
 import { ITEM_VALUES_SCHEMA, LINE_MEANING_OVERRIDES_SCHEMA, LINE_MEANINGS_SCHEMA } from './items/schema.ts';
 import { PAPER_SIZE_KEYS } from './types.ts';
 
@@ -110,7 +109,6 @@ export const STYLE_SCHEMA: JsonSchema = {
     labels: { type: 'object' },
     roomStamp: { type: 'array', items: str },
     tileJoints: { type: 'boolean' },
-    stairSymbol: { type: 'object', properties: STAIR_SYMBOL_FIELDS, description: 'značka schodiště' },
     items: ITEM_VALUES_SCHEMA,
     lineMeanings: LINE_MEANING_OVERRIDES_SCHEMA,
     dimension: DIMENSION_SETTINGS_SCHEMA,

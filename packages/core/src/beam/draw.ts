@@ -8,7 +8,6 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import type { ResolvedEffect } from '../style/types.ts';
 import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
@@ -18,8 +17,7 @@ import { union } from '../covering/polygon.ts';
 import { allBeams } from './queries.ts';
 import { isLevelMember, isTransverse, steelFill } from './csn.ts';
 import type { Beam } from './types.ts';
-import { partVisible } from '../style/parts.ts';
-import { beamTagPrims, type TagPlace } from './tags.ts';
+import { beamTagPrims, tagLook, type TagPlace } from './tags.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 const EPS = 1e-6;
@@ -128,28 +126,20 @@ export function drawBeams(model: Model, view: View, look: DrawLookup, log?: Skip
       each(log, 'beam', (b) => {
         const g = resolveGraphics(model.display, view, elementFacts(model, b));
         const drawn = drawBeam(model, b, view.cutPlane, g, look);
-        if (g.effect.visible) places.push(planTagPlace(b, g.effect));
+        if (g.effect.visible) places.push(planTagPlace(b, g));
         return drawn;
       }),
     );
-  const on = (key: string) => partVisible(model.display, view, key);
-  const opts = {
-    scale: view.scale,
-    sizes: model.display.paperSizes,
-    tag: on('beam.tag'),
-    label: on('beam.label'),
-  };
-  return [...out, ...beamTagPrims(model, places, opts)];
+  return [...out, ...beamTagPrims(model, places, { scale: view.scale, sizes: model.display.paperSizes })];
 }
 
 /** Místo značky v půdorysu: střed osy, směr osy v půdorysu (u sloupku nulový). */
-function planTagPlace(b: Beam, g: ResolvedEffect): TagPlace {
+function planTagPlace(b: Beam, g: ElementGraphics): TagPlace {
   const [p, q] = [b.start, b.end];
   return {
     beam: b,
     at: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 },
     dir: { x: q.x - p.x, y: q.y - p.y },
-    stroke: { pen: g.layerPen, color: g.lineColor, lineType: 'solid' },
-    color: g.lineColor,
+    ...tagLook(g),
   };
 }

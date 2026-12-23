@@ -1,20 +1,12 @@
 {
-  "packages/core/src/beam/csn.ts": 2,
-  "packages/core/src/beam/draw.ts": 1,
-  "packages/core/src/beam/section-tags.ts": 1,
   "packages/core/src/composition-tag/draw.ts": 1,
   "packages/core/src/covering/draw-joints.ts": 1,
   "packages/core/src/electro/draw.ts": 1,
   "packages/core/src/level-dim/arrow.ts": 1,
   "packages/core/src/level-dim/symbol.ts": 1,
   "packages/core/src/level-dim/terrain.ts": 1,
-  "packages/core/src/railing/draw.ts": 1,
   "packages/core/src/room-elevation/draw-panel.ts": 1,
   "packages/core/src/section/draw.ts": 2,
   "packages/core/src/section/levels.ts": 1,
-  "packages/core/src/section/mark.ts": 2,
-  "packages/core/src/stair/draw-view.ts": 1,
-  "packages/core/src/stair/draw.ts": 2,
-  "packages/core/src/stair/section-labels.ts": 2,
-  "packages/core/src/stair/section.ts": 1
+  "packages/core/src/section/mark.ts": 2
 }

@@ -64,3 +64,23 @@ export function furnitureGroup(c: ReturnType<typeof start>, memberIds: readonly 
   c.ai.call('group.setMembers', { groupId: made[0], remove: [anchor] });
   return made;
 }
+
+/** Hodnota položky kresby z dotazu display.items. */
+export interface ItemRow {
+  key: string;
+  visible: boolean;
+  modified: boolean;
+  options: Record<string, { value: unknown }>;
+  why: { visible: { level: number; source: string } };
+}
+
+/** Řádek položky kresby ve stylu nebo pohledu. */
+export const itemRow = (
+  c: ReturnType<typeof start>,
+  target: { styleId: string } | { viewId: string },
+  key: string,
+): ItemRow => must(c.ai.call<{ items: ItemRow[] }>('display.items', target).items.find((i) => i.key === key));
+
+/** Styl pohledu, se kterým scénář začíná. */
+export const viewStyle = (c: ReturnType<typeof start>) =>
+  c.ai.call<{ target: { styleId: string } }>('display.items', { viewId: c.viewId }).target;

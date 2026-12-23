@@ -50,7 +50,7 @@ const PLAN = S.object(
     },
     cutLine: S.enumOf(
       ['default', 'double', 'single', 'none'],
-      'čára řezu (default = podle značky ve stylu pohledu, style.setStairSymbol)',
+      'čára řezu (default = podle stylu pohledu, položka kresby stair.breakLine v display.setItems)',
     ),
     cutAngle: S.number('úhel čáry řezu (°)', { minimum: 0, maximum: 90 }),
     walkline: { type: 'boolean', description: 'výstupní čára' },

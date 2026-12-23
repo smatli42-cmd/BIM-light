@@ -13,6 +13,7 @@ import { annotationFacts } from '../section/facts.ts';
 import { boxOf, grow, stairPoints, type Box } from '../stair/context.ts';
 import { stairGeometry, type StairGeometry } from '../stair/geometry.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { withItems } from '../style/items/store.ts';
 import { drawView } from '../view/draw-view.ts';
 import { workingViewOf } from '../view/working.ts';
 import type { View } from '../view/types.ts';
@@ -53,15 +54,10 @@ function planView(m: Model, storeyId: Id): View | null {
   return v ? { ...v, storeyId } : null;
 }
 
-/** Kopie modelu jen pro obrázek: pohled s výřezem a měřítkem, styl s čísly všech stupňů. */
+const ALL_NUMBERS = { 'stair.numbers': { visible: true, options: { which: 'all' } } };
+
+/** Kopie modelu jen pro obrázek: pohled s výřezem, měřítkem a čísly všech stupňů. */
 function planModel(m: Model, view: View, box: Box, scale: number): Model {
-  const style = m.display.styles[view.styleId];
-  const styles = style
-    ? {
-        ...m.display.styles,
-        [style.id]: { ...style, stairSymbol: { ...style.stairSymbol, numbers: 'all' as const } },
-      }
-    : m.display.styles;
   // Jemná podrobnost: čísla stupňů a popis n × h × b se kreslí jen v ní (katalog-schodiste 19–26).
   const v: View = {
     ...view,
@@ -69,9 +65,9 @@ function planModel(m: Model, view: View, box: Box, scale: number): Model {
     crop: box,
     scale,
     temporary: null,
-    local: { ...view.local, detail: 'fine' },
+    local: withItems({ ...view.local, detail: 'fine' }, ALL_NUMBERS),
   };
-  return { ...m, views: { ...m.views, [RENDER_ID]: v }, display: { ...m.display, styles } };
+  return { ...m, views: { ...m.views, [RENDER_ID]: v } };
 }
 
 const dimGraphics = (m: Model, view: View) =>

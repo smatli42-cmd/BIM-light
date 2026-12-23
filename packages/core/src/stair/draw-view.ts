@@ -5,7 +5,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
+import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { drawStairPlan } from './draw.ts';
@@ -31,7 +31,10 @@ export function stairFacts(model: Model, s: Stair): ElementFacts {
   };
 }
 
-/** Rovina řezu pro schodiště v pohledu: číslo = podlaží nástupu, null = podlaží nad, undefined = nekreslit. */
+/**
+ * Rovina řezu pro schodiště v pohledu: číslo = podlaží nástupu, null = podlaží nad, undefined = nekreslit (jiné
+ * podlaží, nebo je „Schodiště v podlaží nad“ skryté – pak ho nejde ani vybrat a nekreslí se jeho zábradlí).
+ */
 export function stairCutIn(
   model: Model,
   s: Stair,
@@ -43,7 +46,8 @@ export function stairCutIn(
   if (!st) return undefined;
   if (s.storeyId === view.storeyId) return st.elevation + view.cutPlane;
   const same = model.storeys[s.storeyId]?.buildingId === st.buildingId;
-  return same && st.elevation > bottom + 1 && st.elevation <= top + 1 ? null : undefined;
+  if (!same || st.elevation <= bottom + 1 || st.elevation > top + 1) return undefined;
+  return resolveGraphics(model.display, view, stairFacts(model, s)).item('stair.upper') ? null : undefined;
 }
 
 /**
@@ -62,8 +66,6 @@ const NO_LOOK: DrawLookup = { material: () => undefined, hatch: () => undefined 
 
 export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawLookup): Primitive[] {
   if (!categoryState(model.display, view, 'stair').visible) return [];
-  const detail = detailOf(model.display, view);
-  const symbol = stairSymbolOf(styleOfView(model.display, view));
   const sizes = model.display.paperSizes;
   return allStairs(model)
     .filter((s) => s.variant.kind === 'main')
@@ -74,17 +76,17 @@ export function drawStairs(model: Model, view: View, log?: SkipLog, look?: DrawL
         const cutZ = stairCutIn(model, s, view, g.bottom, g.top);
         if (cutZ === undefined) return [];
         const eff = resolveGraphics(model.display, view, stairFacts(model, s));
-        const numbered = symbol.numbers !== 'none' && symbol.numbering === 'building' && detail !== 'coarse';
+        const numbered = stairSymbolOf(eff).numbers?.numbering === 'building';
         const numberOffset = numbered ? stairNumberOffset(model, s, g) : 0;
         const upperCutZ = cutZ === null ? upperCut(model, s, view) : undefined;
         const ctx = {
-          ...{ cutZ, scale: view.scale, detail, sizes, symbol, numberOffset },
+          ...{ cutZ, scale: view.scale, sizes, numberOffset },
           ...(s.planMark && { mark: s.planMark }),
           ...(upperCutZ !== undefined && { upperCutZ }),
         };
         return [
           ...drawStairPlan(s, g, ctx, eff),
-          ...drawStairSupports(model, s, g, { cutZ, detail, look: look ?? NO_LOOK }, eff),
+          ...drawStairSupports(model, s, g, { cutZ, look: look ?? NO_LOOK }, eff),
         ];
       }),
     );

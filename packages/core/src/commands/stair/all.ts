@@ -11,7 +11,6 @@ import { stairSetStep } from './step.ts';
 import { stairDelete, stairUpdate } from './edit.ts';
 import { stairSetFootprint } from './footprint.ts';
 import { STAIR_SUPPORT_COMMANDS } from './supports.ts';
-import { styleSetStairSymbol } from './symbol.ts';
 import { STAIR_TYPE_COMMANDS } from './type.ts';
 import { STAIR_TYPE_MANAGE_COMMANDS } from './type-manage.ts';
 import { STAIR_TYPE_PARTS_COMMANDS } from './type-parts-edit.ts';
@@ -24,7 +23,6 @@ export const STAIR_COMMANDS = [
   stairSetFootprint,
   stairSetDivision,
   stairSetStep,
-  styleSetStairSymbol,
   stairDimension,
   stairSection,
   stairDetails,

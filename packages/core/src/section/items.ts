@@ -28,9 +28,9 @@ export interface CutItem {
   readonly pieces: readonly CutPiece[];
   /** Trám: vlastní obrys i proti sousední konstrukci, číslo = pořadí přednosti (beam-joins.ts). */
   readonly outline?: number;
-  /** Čáry a šrafa z položek kresby (stěna, deska, střecha, trám); chybí = z efektu (schodiště, nábytek). */
+  /** Čáry a šrafa z položek kresby (konstrukce, schodiště, zábradlí); chybí = z efektu (nábytek). */
   readonly look?: CutLook;
-  /** Trám: položky kříže a vyčernění oceli (beam/section.ts). */
+  /** Trám, schodiště, zábradlí: položky kříže a vyčernění oceli (beam/section.ts, stair/section.ts). */
   readonly gx?: ElementGraphics;
 }
 

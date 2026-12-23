@@ -38,7 +38,6 @@ import { styleSummaryQuery } from './style-summary.ts';
 import { displayCompare, displayItems } from './display-items.ts';
 import { displayPreviewQuery } from './display-preview.ts';
 import { styleDimensionSettings } from './style-dimension.ts';
-import { styleStairSymbol } from './style-stair-symbol.ts';
 import { viewTemporary } from './temporary.ts';
 import { viewHidden } from './hidden.ts';
 import { wallGet, wallList } from './walls.ts';
@@ -333,7 +332,6 @@ export const CORE_QUERIES = [
   displayCompare,
   displayPreviewQuery,
   styleDimensionSettings,
-  styleStairSymbol,
   wallTypeList,
   wallTypeLibrary,
   elementFind,
