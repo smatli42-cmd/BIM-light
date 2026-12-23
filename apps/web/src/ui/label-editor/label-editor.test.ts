@@ -9,14 +9,14 @@ import {
 import { describe, expect, it } from 'vitest';
 import { addField, moveRow, toSlots, withField, withoutField, withText } from './row-edit.ts';
 import {
-  impactText,
+  inViews,
+  labelsCount,
   leaderSummary,
   listedTypes,
   otherTypeText,
   rowsSummary,
   shapeSummary,
   textSummary,
-  typeSub,
 } from './texts.ts';
 
 const [circle, size, text] = BUILTIN_LABEL_TYPES as [LabelType, LabelType, LabelType];
@@ -80,17 +80,10 @@ describe('maketa-editor-popisek / souhrny a věty', () => {
     ]);
   });
 
-  it('počty česky: 1 popisky v 1 pohledu, 2 popisek ve 2, 14 popisek v 6 pohledech', () => {
-    const use = (n: number, places: number) => ({
-      ...{ count: n, hidden: 0, labelIds: [], openings: [], wallTagIds: [] },
-      places: Array.from({ length: places }, (_, i) => ({ id: String(i), name: '', count: 1 })),
-    });
-    expect(impactText(use(14, 6))).toBe('Změna se projeví u 14 popisek v 6 pohledech');
-    expect(impactText(use(2, 2))).toBe('Změna se projeví u 2 popisek ve 2 pohledech');
-    expect(impactText(use(1, 1))).toBe('Změna se projeví u 1 popisky v 1 pohledu');
-    expect(typeSub(true, use(14, 6))).toBe('výchozí · 14 popisek');
-    expect(typeSub(false, use(0, 0))).toBe('nepoužitý');
-    expect(typeSub(true, { count: 0, hidden: 3 })).toBe('výchozí · teď skryté');
+  it('počty česky: 1 popiska v 1 pohledu, 2 popisky ve 2, 14 popisek v 6 pohledech', () => {
+    expect([labelsCount(14), inViews(6)]).toEqual(['14 popisek', 'v 6 pohledech']);
+    expect([labelsCount(2), inViews(2)]).toEqual(['2 popisky', 've 2 pohledech']);
+    expect([labelsCount(1), inViews(1)]).toEqual(['1 popiska', 'v 1 pohledu']);
     expect(otherTypeText(2, 'nábytku', 'Text s čarou')).toBe(
       '2 popisky nábytku mají typ Text s čarou. Ty se nezmění.',
     );

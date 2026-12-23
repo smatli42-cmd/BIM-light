@@ -1,15 +1,14 @@
 // Editor typů – Úpravy povrchů, Povrchy, Materiály a Popisky ve velkém okně (docs/maketa-editor-typu-ostatni.md
-// 2.8–2.10, přepínač a scéna editor-typu-povrchy): náhled, sekce, kóty, kopie. Změny jdou příkazy jádra.
+// 2.8–2.10, scéna editor-typu-povrchy): náhled, sekce, kóty, kopie. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
 import { typeKind } from './helpers.ts';
 
 const M = 'maketa-editor-typu-ostatni';
-const FLAG = 'flags=editor-typu-povrchy';
 const TILING = 'cov-tiling-300x600';
 
 async function open(page: Page, kind: string, name: string, size = { width: 1600, height: 1000 }) {
   await page.setViewportSize(size);
-  await page.goto(`./?${FLAG}&ukazka=editor-typu-povrchy`);
+  await page.goto('./?ukazka=editor-typu-povrchy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tab-types').click();
   await typeKind(page, kind);
@@ -248,12 +247,4 @@ test(`${M} / 3: velikost Velké na 1366 × 768 a úzké okno nic neořízne`, as
       }
     }
   }
-});
-
-test(`${M} / přepínač: vypnutý nechává dnešní editor`, async ({ page }) => {
-  await page.goto('./?ukazka=editor-typu-povrchy');
-  await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
-  await typeKind(page, 'coverings');
-  await expect(id(page, 'type-preview')).toHaveCount(0);
 });

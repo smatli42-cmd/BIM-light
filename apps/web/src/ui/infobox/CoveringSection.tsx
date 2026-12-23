@@ -11,7 +11,7 @@ import { Section } from './Section.tsx';
 import { OverridesNote } from './CoveringZonePick.tsx';
 import { FloorDivide } from './FloorDivide.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
-import { COVERINGS_TAB } from '../type-editor/CoveringTypes.tsx';
+import { COVERINGS_TAB } from '../type-editor/covering-tab.ts';
 
 const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
 

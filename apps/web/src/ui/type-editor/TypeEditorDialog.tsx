@@ -2,14 +2,12 @@
 // vlevo seznam, uprostřed náhled skladby, vpravo vrstvy a vlastnosti. Stěny, desky, střechy, trámy, okna
 // a dveře, vikýře. Druh se pozná z vybraného typu (s.typeEditor). Mění model jen přes
 // příkazy jádra (základ 6).
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
 import { useSession } from '../use-session.ts';
 import { DormerTypesBody } from './DormerTypes.tsx';
 import { StairTypesBody } from './StairTypes.tsx';
-import { CoveringTypesBody } from './CoveringTypes.tsx';
 import { firstOf, kindOf, KINDS, type Kind, type OwnKind } from './type-kinds.ts';
 import { KindTabs } from './KindTabs.tsx';
 import { StrayKeys } from './shell/stray-keys.ts';
@@ -22,9 +20,6 @@ import { BEAM_KIND } from './member-types/beam-kind.tsx';
 import { RAILING_KIND } from './member-types/railing-kind.tsx';
 import { keepMemberType, MemberShell, type MemberEditor } from './member-types/MemberShell.tsx';
 import { surfaceShell } from './surface-types/SurfaceShell.tsx';
-import { AppearanceTypesBody } from './AppearanceTypes.tsx';
-import { LabelTypesBody } from '../label-editor/LabelTypes.tsx';
-import { MaterialsTabBody } from '../materials/MaterialsTab.tsx';
 import { cancelMaterialPick, dropMaterialPick, materialPickOf } from '../../session/material-pick.ts';
 import { recallTypeEditor, useTypeEditorMemory } from './type-editor-memory.ts';
 
@@ -58,7 +53,7 @@ const LAYERED: Partial<Record<Kind, LayerKind>> = {
 
 const MEMBERS: Partial<Record<Kind, MemberEditor>> = { beams: BEAM_KIND, railings: RAILING_KIND };
 
-/** Druhy s velkým náhledem (kostra shell/); povrchy, úpravy, materiály a popisky za přepínačem. */
+/** Druhy s velkým náhledem (kostra shell/); null = druh s vlastním tělem. */
 function shellOf(s: Session, kind: Kind) {
   const layered = LAYERED[kind];
   if (kind === 'openings') return { keep: keepWindowType, body: <WindowShell s={s} /> };
@@ -66,7 +61,7 @@ function shellOf(s: Session, kind: Kind) {
     return { keep: keepLayerType(layered), body: <LayerShell key={layered} s={s} kind={layered} /> };
   const member = MEMBERS[kind];
   if (member) return { keep: keepMemberType(member), body: <MemberShell key={kind} s={s} kind={member} /> };
-  return flag('editor-typu-povrchy') ? surfaceShell(s, kind) : null;
+  return surfaceShell(s, kind);
 }
 
 function Head({ s, kind, shell }: { s: Session; kind: Kind; shell: boolean }) {
@@ -107,13 +102,9 @@ function PlainKinds({ kind, onPick }: { kind: Kind; onPick: (id: Kind) => void }
   );
 }
 
-/** Záložky s vlastním tělem (vikýře, schodiště, úpravy povrchů, povrchy, materiály). */
+/** Záložky s vlastním tělem (vikýře, schodiště). */
 function OwnBody({ s, kind }: { s: Session; kind: OwnKind }) {
   if (kind === 'stairs') return <StairTypesBody s={s} />;
-  if (kind === 'coverings') return <CoveringTypesBody s={s} />;
-  if (kind === 'appearances') return <AppearanceTypesBody s={s} />;
-  if (kind === 'labels') return <LabelTypesBody s={s} />;
-  if (kind === 'materials') return <MaterialsTabBody s={s} />;
   return <DormerTypesBody s={s} />;
 }
 

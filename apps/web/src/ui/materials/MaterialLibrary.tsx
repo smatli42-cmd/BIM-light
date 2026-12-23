@@ -6,11 +6,23 @@ import {
   MATERIAL_CATEGORIES,
   materialCatalog,
   type CatalogMaterial,
+  type Material,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { lambdaText, selectMaterial } from './MaterialList.tsx';
 import { MaterialSwatch } from './MaterialSwatch.tsx';
+
+const num = (v: number) => v.toLocaleString('cs-CZ', { maximumFractionDigits: 4 });
+
+/** λ do seznamu: „λ 0,039“ nebo „bez λ“ (jako Ardit). */
+const lambdaText = (m: Pick<Material, 'lambda'>): string =>
+  m.lambda === null ? 'bez λ' : `λ ${num(m.lambda)}`;
+
+function selectMaterial(s: Session, id: string | null) {
+  if (!id) return;
+  s.typeEditor = id;
+  s.changed();
+}
 
 function Item(p: { s: Session; e: CatalogMaterial; on: boolean; toggle: () => void }) {
   return (

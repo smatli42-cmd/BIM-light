@@ -1,12 +1,12 @@
 ---
 id: typy-povrchu
-nazev: Povrchy, úpravy, materiály a popisky v novém okně
+nazev: Editor typů – povrchy, úpravy, materiály a popisky
 oddil: Prvky stavby
 poradi: 37
 ---
 **Úprava povrchu** je obklad, malba nebo podhled v místnosti, **povrch** je barva a spárořez, který si úprava, materiál
 nebo přetřená plocha půjčuje, **materiál** je látka vrstvy se šrafou řezu. V Editoru typů mají všechny tři i popisky
-stejné okno jako stěny nebo okna. Do schválení se zapíná adresou `?flags=editor-typu-povrchy`.
+stejné okno jako stěny nebo okna.
 
 ## Editor typů s velkým náhledem
 
@@ -42,8 +42,8 @@ Vlevo je seznam s počtem použití, uprostřed **velký náhled**, vpravo sekce
 
 - **Materiál** má pohledy *V řezu* a *Ve skladbě*. V první sekci je šrafa, barvy, povrch a priorita spojování, ve druhé
   λ, hmotnost, tepelná kapacita a μ. Prázdné pole znamená neurčeno. Víc materiálů najednou načteš v *Nový ▾*.
-- **Popisky** mají stejná pole jako dřív, viz [Popisky prvků](napoveda:popisky-prvku). *Zvětšeně* a *Na výkrese* jsou teď
-  pohledy nad náhledem.
+- **Popisky:** řádky, tvar, písmo a odkazová čára, viz [Popisky prvků](napoveda:popisky-prvku). *Zvětšeně* a *Na výkrese*
+  jsou pohledy nad náhledem.
 
 **Typický postup:** jiná spára jen v jedné koupelně → vyber místnost v modelu → *Editor typů ▸ Úpravy povrchů* → *Upravit
 jen kopii…* → *Povrch* → *Vlastní kopie* → *Upravit povrch* → klikni na kótu spáry a přepiš ji.

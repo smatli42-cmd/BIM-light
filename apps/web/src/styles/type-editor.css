@@ -125,25 +125,6 @@
 .mat-pick-bar span {
   flex: 1;
 }
-.mat-color-3d {
-  width: 160px;
-  height: 2.4rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-}
-.mat-physics {
-  display: grid;
-  gap: 0.2rem;
-  margin: 0;
-}
-.mat-physics div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1.2rem;
-}
-.mat-physics dd {
-  margin: 0;
-}
 .mat-library {
   align-items: stretch;
   overflow: auto;

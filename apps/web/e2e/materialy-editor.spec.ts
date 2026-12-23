@@ -1,7 +1,7 @@
 // Prohlížečové testy: Editor typů › Materiály, „…“ u výběru materiálu a + Nový v panelu Materiály
 // (rozhodnutí uživatele 2026-12-08).
 import { expect, test, type Page } from './base.ts';
-import { model, open } from './helpers.ts';
+import { model, open, typeKind, typeRow, typeSection } from './helpers.ts';
 
 const byName = async (page: Page, name: string) =>
   Object.values((await model(page)).materials).find((m) => m.name === name);
@@ -17,20 +17,23 @@ async function openTypes(page: Page) {
 test('STAV-materialy: záložka Materiály – Nový, λ, Duplikovat, Smazat', async ({ page }) => {
   await open(page);
   await openTypes(page);
-  await page.getByTestId('type-kind-materials').click();
+  await typeKind(page, 'materials');
   const dialog = page.getByTestId('type-editor-dialog');
-  await dialog.getByTestId('mat-tab-new').click();
-  await expect(dialog.getByTestId('field-name')).toHaveValue('Nový materiál');
-  await dialog.getByTestId('field-name').fill('Malba zelená');
-  await dialog.getByTestId('field-name').press('Tab');
-  await dialog.getByTestId('field-lambda').fill('0.7');
-  await dialog.getByTestId('field-lambda').press('Tab');
+  await dialog.getByTestId('window-type-new').click();
+  await page.getByTestId('mat-tab-new').click();
+  await expect(dialog.getByTestId('type-name')).toHaveValue('Nový materiál');
+  await dialog.getByTestId('type-name').fill('Malba zelená');
+  await dialog.getByTestId('type-name').press('Tab');
+  await typeSection(page, 'phys');
+  await dialog.getByTestId('material-lambda').fill('0,7');
+  await dialog.getByTestId('material-lambda').press('Tab');
   await expect.poll(async () => (await byName(page, 'Malba zelená'))?.lambda).toBe(0.7);
-  await expect(dialog.getByTestId('mat-tab-row').filter({ hasText: 'Malba zelená' })).toContainText('λ 0,7');
-  await dialog.getByTestId('material-duplicate').click();
-  await expect(dialog.getByTestId('field-name')).toHaveValue('Malba zelená (kopie)');
-  await dialog.getByTestId('material-delete').click();
-  await expect.poll(async () => await byName(page, 'Malba zelená (kopie)')).toBeUndefined();
+  await expect(typeRow(page, 'Malba zelená')).toContainText('λ 0,7');
+  await dialog.getByTestId('window-type-duplicate').click();
+  await expect(dialog.getByTestId('type-name')).toHaveValue('Malba zelená – kopie');
+  await dialog.getByTestId('type-more').click();
+  await page.getByTestId('type-delete').click();
+  await expect.poll(async () => await byName(page, 'Malba zelená – kopie')).toBeUndefined();
 });
 
 test('STAV-materialy: „…“ u vrstvy – načíst z knihovny, Použít vrátí materiál do vrstvy', async ({
@@ -44,9 +47,9 @@ test('STAV-materialy: „…“ u vrstvy – načíst z knihovny, Použít vrát
   await dialog.locator('select[data-testid^=layer-material-]').last().selectOption('#materialy');
   await expect(dialog.getByTestId('type-kind-materials')).toHaveAttribute('aria-selected', 'true');
   await expect(dialog.getByTestId('mat-pick-use')).toContainText('Zdivo keramické');
-  await dialog.getByTestId('mat-tab-library').click();
-  await dialog.getByTestId('mat-lib-insulation-xps').check();
-  await dialog.getByTestId('mat-lib-load').click();
+  await dialog.getByTestId('window-type-new').click();
+  await page.getByTestId('mat-lib-insulation-xps').check();
+  await page.getByTestId('mat-lib-load').click();
   await expect(dialog.getByTestId('mat-pick-use')).toContainText('Tepelná izolace XPS');
   await dialog.getByTestId('mat-pick-use').click();
   await expect(dialog.getByTestId('type-kind-walls')).toHaveAttribute('aria-selected', 'true');
@@ -63,7 +66,7 @@ test('STAV-materialy: Esc při výběru přes „…“ vrátí okno bez změny'
   await dialog.getByTestId('type-search').fill('Zdivo 300');
   await dialog.locator('.fp-type').first().click();
   await dialog.locator('select[data-testid^=layer-material-]').last().selectOption('#materialy');
-  await dialog.getByTestId('mat-tab-row').filter({ hasText: 'Železobeton' }).click();
+  await typeRow(page, 'Železobeton').click();
   await page.keyboard.press('Escape');
   await expect(dialog.getByTestId('type-kind-walls')).toHaveAttribute('aria-selected', 'true');
   expect(await wallLayer(page, 'Zdivo 300', 0)).toBe(before);

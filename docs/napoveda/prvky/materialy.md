@@ -27,18 +27,13 @@ Prázdné pole = neurčeno. Materiály z knihovny mají **orientační tabulkov�
 
 ## Záložka Materiály
 
-- **Otevřít:** pravá lišta › Editor typů › záložka **Materiály**, nebo panel Materiály › **Editor materiálů…**,
-  nebo **„…“** vedle kteréhokoli výběru materiálu.
-- **Vlevo** jsou materiály projektu po kategoriích s náhledem šrafy a λ („bez λ“ = neurčeno); nahoře hledání.
-  **+ Nový** založí „Nový materiál“ v kategorii vybraného materiálu (`material.create`).
-  **Načíst z knihovny…** ukáže uprostřed materiály knihoven, které projekt nemá (základní knihovna, úpravy
-  povrchů, střechy, trámy); zaškrtni a dej **Načíst vybrané** – jeden příkaz `material.load`, jeden krok Zpět.
-  Načtený materiál je kopie s odkazem na původ v knihovně.
-- **Uprostřed** je náhled šrafy v barvách materiálu, barva ve 3D a fyzikální vlastnosti.
-- **Vpravo** jsou vlastnosti; každá změna pole je jeden příkaz `material.update` a jeden krok Zpět. Změna šrafy
-  nebo barvy se hned projeví ve všech skladbách s materiálem. **Použití** říká, kolik prvků a skladeb materiál
-  má. **Duplikovat** založí „… (kopie)“ (šrafa zůstane sdílená). **Smazat**: nepoužitý zmizí hned, používaný
-  chce **náhradu** – všechna místa dostanou náhradní materiál (`material.delete`).
+Otevře ji pravá lišta › Editor typů › záložka **Materiály**, panel Materiály › **Editor materiálů…**, nebo **„…“**
+vedle výběru materiálu. Seznam, náhled a sekce popisuje [Editor typů – povrchy a materiály](napoveda:typy-povrchu).
+
+- **Nový ▾** založí prázdný materiál (`material.create`), nebo načte víc materiálů z knihovny najednou
+  (`material.load`, jeden krok Zpět). Načtený materiál je kopie s odkazem na původ.
+- Každá změna pole je jeden příkaz `material.update` a hned se projeví ve všech skladbách s materiálem.
+- **⋯** materiál smaže; používaný chce **náhradu** a všechna místa ji dostanou (`material.delete`).
 
 ## Tlačítko „…“ u výběru materiálu
 
@@ -51,9 +46,9 @@ odkud jsi přišel. **Esc** = zpět bez změny.
 ## Typické postupy
 
 - **Další malba jiné barvy:** v záložce Materiály vyber Malba bílá › **Duplikovat** › přejmenuj a změň barvu;
-  pak v typu úpravy (záložka Povrchy) u materiálu „…“ › vyber novou malbu › Použít.
-- **Materiál pro novou skladbu:** v záložce Stěny u vrstvy ve výběru materiálu **Materiály…** › **Načíst z knihovny…** (např. Tepelná izolace
-  XPS) › Použít.
+  pak v typu úpravy (záložka Úpravy povrchů) u materiálu „…“ › vyber novou malbu › Použít.
+- **Materiál pro novou skladbu:** v záložce Stěny u vrstvy ve výběru materiálu **Materiály…** › **Nový ▾** › zaškrtni v knihovně (např.
+  Tepelná izolace XPS) › Načíst vybrané › Použít.
 
 ## Přidat materiál do knihovny programu
 

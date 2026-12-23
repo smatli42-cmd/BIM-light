@@ -1,8 +1,8 @@
 # Editor typů – Úpravy povrchů, Povrchy, Materiály a Popisky: stav a rozhodnutí
 
-Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.8–2.10 a krok 4 z oddílu 6. Hotovo 23. 12. 2026 za přepínačem
-`editor-typu-povrchy`, **čeká na schválení**. Ukázka `?flags=editor-typu-povrchy&ukazka=editor-typu-povrchy`. Formát dat se
-nemění.
+Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.8–2.10 a krok 4 z oddílu 6. **Schváleno
+uživatelem 23. 12. 2026, zapnuto natrvalo**, staré formuláře jsou smazané. Ukázka `?ukazka=editor-typu-povrchy`. Formát
+dat se nemění.
 
 ## Kde co je
 
@@ -13,9 +13,10 @@ nemění.
   funkce jádra jako pro výkres a 3D; šrafu řezu kreslí `ui/layer-picture/` jako u skladeb.
 - Nové příkazy: `coveringType.duplicate` s místnostmi, `coveringType.purgeUnused`, `appearance.duplicate`,
   `appearance.purgeUnused`, `material.duplicate` se skladbami (`typeIds`), `material.purgeUnused`.
-- Starý kód (`Coverings`, `Appearances`, `MaterialsTab`, `LabelTypes`) zůstává do schválení.
+- Lišta výběru materiálu přes „…“ je `ui/materials/PickBar.tsx`. Pole povrchu v panelu Materiály
+  (`ui/materials/AppearanceEditor.tsx`) zůstávají.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code (schváleno uživatelem 23. 12. 2026)
 
 1. **Kopie povrchu** jde dát jednomu materiálu nebo jedné úpravě, **kopie materiálu** jedné skladbě: tyhle věci nejde
    vybrat v modelu, vybírají se proto ze seznamu. Kopii úpravy dostanou místnosti vybrané v modelu.
@@ -44,3 +45,6 @@ nemění.
     sádrokarton obložení střešního okna a dřevo krokví ve vrstvě s izolací.
 18. **Kazety** pozná okno podle šrafy kazet u podhledu, knihovních kazet nebo nového povrchu; kovové kazety na fasádě
     mají dál šířku dílce a spáru.
+
+Doplněno při zapnutí: typ otevřený z info boxu nebo právě založený se v seznamu posune do záběru, u všech druhů v novém okně
+(staré okno to umělo u popisek a materiálů).

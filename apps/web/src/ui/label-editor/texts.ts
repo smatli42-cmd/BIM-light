@@ -44,10 +44,6 @@ export const labelsCount = (n: number): string => form(n, 'popiska', 'popisky', 
 export const inViews = (n: number): string =>
   `${n >= 2 && n <= 4 ? 've' : 'v'} ${n} ${n === 1 ? 'pohledu' : 'pohledech'}`;
 
-/** „Změna se projeví u 14 popisek v 6 pohledech“. */
-export const impactText = (u: LabelUsage): string =>
-  `Změna se projeví u ${form(u.count, 'popisky', 'popisek', 'popisek')} ${inViews(u.places.length)}`;
-
 /** Popisky typu celkem, i ty, které styl pohledu teď nekreslí. */
 export const usedCount = (u: LabelUsage): number => u.count + u.hidden;
 
@@ -121,7 +117,3 @@ export function conditionText(target: LabelTarget, c: FieldCondition): string {
   const value = opNeedsValue(c.op) ? ` ${c.value ?? ''}` : '';
   return `${labelField(target, c.field)?.label ?? c.field} ${FIELD_OP_NAMES[c.op]}${value}`;
 }
-
-/** V seznamu „výchozí · 14 popisek“, „nepoužitý“, „výchozí · teď skryté“ (styl je nekreslí). */
-export const typeSub = (isDefault: boolean, u: Pick<LabelUsage, 'count' | 'hidden'>): string =>
-  `${isDefault ? 'výchozí · ' : ''}${u.count ? labelsCount(u.count) : u.hidden ? 'teď skryté' : 'nepoužitý'}`;

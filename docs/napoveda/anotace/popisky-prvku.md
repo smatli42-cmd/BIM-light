@@ -13,12 +13,12 @@ ji nábytek, okna, dveře a stěny. Co v popisce stojí a jak vypadá, určuje j
 
 ## Editor popisek
 
-**Editor typů › Popisky.** Vlevo jsou typy, uprostřed náhled na skutečném kusu, vpravo vlastnosti. Vše platí hned
-a jde vrátit přes Zpět.
+**Editor typů › Popisky.** Vlevo jsou typy, uprostřed náhled na skutečném kusu, vpravo sekce. Vše platí hned
+a jde vrátit přes Zpět. Společné ovládání okna: [Editor typů – povrchy a popisky](napoveda:typy-povrchu).
 
 - **Náhled na:** vyber kus z projektu. Popisku jde v náhledu odtáhnout, ať vidíš odkazovou čáru; výkres se tím
   nemění. *Na výkrese 1 : 50* ukáže skutečnou velikost na papíře.
-- **Pod náhledem** je napsáno, kolik popisek a ve kterých pohledech se změní; klik ukáže seznam.
+- **Pod názvem** je napsáno, kolik popisek se změní; klik na počet ukáže seznam pohledů.
 - **Obsah:** řádky ze štítků. **+ Pole** přidá údaj (jsou to pole výpisu nábytku, u oken, dveří a stěn
   jejich výkazu), mezi štítky piš pevný text,
   třeba „ × “. Klik na štítek nastaví text před a za hodnotou, jednotku, desetinná místa a mezeru v tisících
@@ -31,7 +31,7 @@ a jde vrátit přes Zpět.
 - **Písmo, čára a výplň:** šedé „podle stylu“ se řídí stylem pohledu, vlastní hodnota ho přebije.
 - **Odkazová čára:** *Automaticky* se nakreslí, jen když je **celá** popiska mimo prvek; *Nikdy* ji vypne.
 
-**Nový typ ▾** založí typ nebo zkopíruje vybraný. **Další ▾** ho nastaví jako výchozí, vrátí původní podobu,
+**Nový ▾** založí typ, **Duplikovat** zkopíruje vybraný. **⋯** ho nastaví jako výchozí, vrátí původní podobu,
 nebo smaže; popisky smazaného typu dostanou jiný, který vybereš.
 
 ## Vybraná popiska
@@ -49,7 +49,7 @@ položky *Popiska okna*, *Popiska dveří*, *Označení dveří*). Typ určuje, 
 - **Okno** má popisku před vnějším lícem, výchozí typ je *Kolečko* (O01) s čárou do okna.
 - **Dveře** mají místa dvě a každé má svůj výchozí typ: **v ose dveří** (*Šířka / výška*, tedy průchod a výška
   otvoru) a **před dveřmi** (*Kolečko* D01, ve stylech vypnuté). Popisku v ose nejde posunout a čáru nemá.
-- **Výchozí typ** změníš v editoru: vyber typ a **Další ▾ › Nastavit jako výchozí**. Dostanou ho všechna okna
+- **Výchozí typ** změníš v editoru: vyber typ a **⋯ › Nastavit jako výchozí**. Dostanou ho všechna okna
   (dveře), která nemají vlastní typ. Styl pohledu ani měřítko typ nemění.
 - **Jiný typ jen u jednoho kusu:** vyber okno nebo dveře a v info boxu klikni na *Popiska*. Je tam i odkaz
   **Upravit typ popisky…**, **Nový typ z tohoto…** a odkazová čára tohoto kusu.

@@ -252,7 +252,10 @@ for (const [kind, mark, name] of [
     // První řádek seznamu = poslední vrstva v datech (vně / nahoře).
     await id(page, 'layer-material-1').selectOption('#materialy');
     await expect(id(page, 'type-kind-materials')).toHaveAttribute('aria-selected', 'true');
-    await id(page, 'mat-tab-row').filter({ hasText: target }).first().click();
+    await page
+      .locator('.fp-type')
+      .filter({ has: page.locator(`b:text-is("${target}")`) })
+      .click();
     await id(page, 'mat-pick-use').click();
     await expect(id(page, `type-kind-${kind}`)).toHaveAttribute('aria-selected', 'true');
     await expect(id(page, 'type-mark')).toHaveValue(mark);

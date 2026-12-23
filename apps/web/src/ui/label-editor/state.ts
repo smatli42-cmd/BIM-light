@@ -1,4 +1,4 @@
-// Stav záložky Popisky (jen obrazovka, ne data projektu): kus v náhledu, přiblížení, vybraný řádek a poloha
+// Stav záložky Popisky (jen obrazovka, ne data projektu): kus v náhledu, vybraný řádek a poloha
 // popisky v náhledu. Platí pro otevřený projekt (jedna session = jeden projekt).
 import type { Id, LabelType, Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -7,7 +7,6 @@ export type PreviewMode = 'zoom' | 'real';
 export interface LabelUi {
   /** Kus v náhledu; null = první podle označení, `sampleKey(druh)` = vzorový kus. */
   pieceId: Id | null;
-  mode: PreviewMode;
   /** Vybraný řádek (typ a pořadí); null = žádný. */
   row: { typeId: Id; index: number } | null;
   /** Popiska odtažená v náhledu: posun od středu kusu (okno, dveře: od výchozího místa) v mm na papíře. */
@@ -23,7 +22,7 @@ const states = new WeakMap<Session, LabelUi>();
 export function labelUi(s: Session): LabelUi {
   let u = states.get(s);
   if (!u) {
-    u = { pieceId: null, mode: 'zoom', row: null, offset: null, fresh: null, deleting: null };
+    u = { pieceId: null, row: null, offset: null, fresh: null, deleting: null };
     states.set(s, u);
   }
   return u;

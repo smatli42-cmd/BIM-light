@@ -33,23 +33,15 @@ a z tvaru místnosti se počítá [spárořez](napoveda:sparorez), plochy i výk
 
 ## Okno typů úprav
 
-- **Otevřít:** info box místnosti › Povrchy › **Typy úprav…**, nebo pravá lišta › Editor typů › záložka
-  **Úpravy povrchů**.
-- **Vlevo** jsou typy projektu seřazené po druzích s počtem místností, které je používají. **+ Nový typ**
-  založí typ zvoleného druhu, **Z knihovny úprav** načte vzor (kopie s odkazem na původ, `coveringType.load`).
-- **Uprostřed** je náhled: výsek stěny nebo podlahy v barvě materiálu se spárořezem – stejný výpočet jako
-  v půdorysu, ve výkresu obkladu i ve 3D.
-- **Vpravo** jsou vlastnosti: název (přejmenování), druh, materiál, **povrch** (prázdný = výchozí povrch
-  materiálu), zarovnání, **výrobce** a **výrobek**. Pod nimi sekce **Povrch** s poli povrchu: barva,
-  **kód odstínu** (NCS nebo RAL, např. „NCS S 0502-Y“, „RAL 9010“ – do výpisu povrchových úprav), šrafa,
-  formát a spára, barva spáry, vazba a natočení (viz [Povrchy](napoveda:povrchove-srafy)). Každá změna pole
-  je jeden příkaz (`coveringType.update`, u povrchu `appearance.update`) a jeden krok Zpět; všechny místnosti
+Otevře ho info box místnosti › Povrchy › **Typy úprav…**, nebo pravá lišta › Editor typů › záložka **Úpravy povrchů**.
+Seznam, náhled a sekce popisuje [Editor typů – povrchy a úpravy](napoveda:typy-povrchu).
+
+- Barvu, **kód odstínu** (NCS nebo RAL, do výpisu povrchových úprav), šrafu, formát, spáru, vazbu a natočení nese
+  **povrch**: sekce Povrch › **Upravit povrch**.
+- **Sdílený povrch** se změní u všech materiálů a úprav, které ho používají. **Vlastní kopie** dá typu jeho vlastní
+  a pak se mění jen on.
+- Každá změna je jeden příkaz (`coveringType.update`, u povrchu `appearance.update`) a jeden krok Zpět; místnosti
   s typem se hned přepočítají.
-- **Sdílený povrch:** když povrch používá víc materiálů nebo úprav, sekce to napíše („Používá: 1 materiál,
-  2 úpravy“) a změna se projeví u všech. Tlačítko **Vlastní kopie** dá typu jeho vlastní kopii povrchu –
-  pak se formát mění jen u něj.
-- **Kopie** založí nový typ se stejnými vlastnostmi. **Smazat**: nepoužitý typ zmizí hned, používaný chce
-  **náhradu** (jiný typ, nebo „bez úpravy“) – stejně jako u materiálů.
 
 ## Formát (pole povrchu)
 
@@ -84,8 +76,8 @@ Místnosti: sloupce jde přidat i do jiného výkazu, tabulka jde exportovat do 
 
 ## Typický postup
 
-1. Info box místnosti › Povrchy › Typy úprav… › + Nový typ › obklad.
-2. Nastav formát, spáru, vazbu na půl; v náhledu hned vidíš výsledek.
+1. Info box místnosti › Povrchy › Typy úprav… › Nový ▾ › obklad.
+2. Sekce Povrch › Vlastní kopie › Upravit povrch: nastav formát, spáru, vazbu na půl; v náhledu hned vidíš výsledek.
 3. Zavři okno a typ přiřaď zóně stěn nebo podlaze.
 4. U dlažby zkontroluj, že skladba podlahy má nášlapnou vrstvu ze stejného materiálu (Editor typů › Desky).
 

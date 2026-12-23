@@ -22,18 +22,12 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
   navíc **Materiály a úpravy** (povrchy materiálů knihovny a úprav místností).
   Výběr povrchu má **hledání** (stačí „cihla“, „dub“, „RAL 7016“, bez diakritiky). Knihovnu má každý projekt;
   do souboru se ukládají jen použité povrchy a vlastní. AI: `appearance.list` (`q`, `category`).
-- **Povrch materiálu:** Editor typů › záložka **Materiály** › vyber materiál › sekce **Povrch** – vyber povrch
-  ze stromu (`material.update` › `appearanceId`). Pod výběrem jsou přímo **pole povrchu**: barva, odstín
-  NCS / RAL, šrafa, **formát** (šířka, výška, spára, vazba) nebo **rozteč čar**, barva spár a **natočení**
-  (`appearance.update`; povrch z knihovny se nejdřív zkopíruje do projektu). Každý materiál knihovny má svůj
-  povrch; materiál bez povrchu nabídne **Vytvořit povrch z barvy materiálu** (`appearance.fromMaterial`).
-  Šrafa řezu zůstává u materiálu.
-- **Sdílený povrch:** pod vzorkem je, kdo povrch používá („Používá: 2 materiály, 1 úprava“). Změna platí
-  u všech; **Vlastní kopie** (`appearance.own`) dá materiálu nebo typu úpravy vlastní kopii a změní se jen on.
-- **Záložka Povrchy** (Editor typů) je přehled celé knihovny: strom s hledáním, vzorek, pole povrchu,
-  přejmenování, **+ Nový povrch** a smazání. Panel **Povrchy** v pravé liště je jen výběr a tažení na
-  plochu – tlačítko **Upravit v editoru typů** otevře vybraný povrch v této záložce. Úpravy povrchů
-  místností (obklad, malba) mají povrch také, viz [Typy úprav](napoveda:typy-uprav).
+- **Povrch materiálu:** Editor typů › záložka **Materiály** › sekce **Kresba v řezu** › karta **Povrch**
+  (`material.update` › `appearanceId`). **Upravit povrch** otevře jeho barvu, šrafu, formát a natočení
+  (`appearance.update`), **Vlastní kopie** (`appearance.own`) oddělí povrch od ostatních, kdo ho používají. Materiál bez
+  povrchu nabídne **Vytvořit povrch z barvy materiálu** (`appearance.fromMaterial`). Šrafa řezu zůstává u materiálu.
+- **Záložka Povrchy** je celá knihovna, viz [Editor typů – povrchy](napoveda:typy-povrchu). Panel **Povrchy** v pravé
+  liště je jen výběr a tažení na plochu; **Upravit v editoru typů** otevře vybraný povrch v této záložce.
 - **Vlastní povrch:** `appearance.create` (název, barva, modelová šrafa, kategorie Vlastní). Smazat ho jde
   `appearance.delete`; když ho používá materiál nebo přetřená plocha, chce náhradu. Převzít nastavení má
   část **Povrchy** – vlastní povrchy jdou přenést z jiného projektu nebo šablony.

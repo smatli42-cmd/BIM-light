@@ -6,7 +6,7 @@ import { MATERIALS_TAB } from '../../session/material-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { isLabelTab } from '../label-editor/labels-tab.ts';
 import { APPEARANCES_TAB, isAppearanceTab } from './appearance-tab.ts';
-import { COVERINGS_TAB } from './CoveringTypes.tsx';
+import { COVERINGS_TAB } from './covering-tab.ts';
 import { DORMERS_TAB } from './DormerTypes.tsx';
 import { BEAMS_TAB, RAILINGS_TAB } from './member-types/tabs.ts';
 import { STAIRS_TAB } from './StairTypes.tsx';
@@ -17,9 +17,19 @@ export const SLABS_TAB = '#desky';
 export const ROOFS_TAB = '#strechy';
 
 /** Druhy s velkým náhledem (kostra shell/). */
-export type ShellKind = 'walls' | 'slabs' | 'roofs' | 'beams' | 'openings' | 'railings';
+export type ShellKind =
+  | 'walls'
+  | 'slabs'
+  | 'roofs'
+  | 'beams'
+  | 'openings'
+  | 'railings'
+  | 'coverings'
+  | 'appearances'
+  | 'labels'
+  | 'materials';
 /** Druhy s vlastním tělem okna. */
-export type OwnKind = 'dormers' | 'stairs' | 'coverings' | 'appearances' | 'labels' | 'materials';
+export type OwnKind = 'dormers' | 'stairs';
 export type Kind = ShellKind | OwnKind;
 
 /** Druhy typů v okně; stěny, desky, střechy a trámy krovu (S4a), ostatní přibudou se svými prvky. */

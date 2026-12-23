@@ -1,7 +1,7 @@
 // Prohlížečové testy skladba × úprava povrchu (rozhodnutí uživatele 2026-12-08): upozornění v info boxu
 // místnosti (omítka a dlažba zadané dvakrát), kód odstínu v okně typů úprav, výpis povrchových úprav.
 import { expect, test, type Page } from './base.ts';
-import { clickAt, selection } from './helpers.ts';
+import { clickAt, selection, typeRow, typeSection } from './helpers.ts';
 
 async function openScene(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -48,11 +48,13 @@ test('STAV-povrchy / skladba × úprava 4, 5: kód odstínu v okně typů a výp
   await expect.poll(async () => (await selection(page)).rooms.length).toBe(1);
   await page.getByTestId('covering-types-open').click();
   const dialog = page.getByTestId('type-editor-dialog');
-  await dialog.getByTestId('covering-type-row').filter({ hasText: 'Malba bílá' }).click();
-  const editor = dialog.getByTestId('covering-type-editor');
-  await expect(editor.getByTestId('appearance-colorref')).toHaveValue('NCS S 0502-Y');
-  await editor.getByTestId('appearance-colorref').fill('ral 9010');
-  await editor.getByTestId('appearance-colorref').press('Tab');
+  await typeRow(page, 'Malba bílá').click();
+  await typeSection(page, 'look');
+  await dialog.getByTestId('covering-look-edit').click();
+  await typeSection(page, 'col');
+  await expect(dialog.getByTestId('look-shade')).toHaveValue('NCS S 0502-Y');
+  await dialog.getByTestId('look-shade').fill('ral 9010');
+  await dialog.getByTestId('look-shade').press('Tab');
   await expect.poll(() => shade(page)).toBe('RAL 9010');
   await dialog.getByTestId('type-editor-close').click();
   await page.getByTestId('ct-project').click();

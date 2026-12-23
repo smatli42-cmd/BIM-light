@@ -1,7 +1,7 @@
 // Prohlížečové testy editoru popisek (docs/navrh-editor-popisek.md 8.1 P2, docs/maketa-editor-popisek.md; scéna
 // popisky): řádky ze štítků, smazání používaného typu, velikosti okna, náhled a informační panel popisky.
 import { expect, test, type Page } from './base.ts';
-import { clickAt, run, typeKind } from './helpers.ts';
+import { clickAt, run, typeKind, typeRow, typeSection } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const P = 'navrh-editor-popisek P2';
@@ -28,9 +28,8 @@ async function openLabels(page: Page, size?: { width: number; height: number }, 
   if (size) await page.setViewportSize(size);
   await page.getByTestId('tab-types').click();
   await typeKind(page, 'labels');
-  await expect(page.getByTestId('label-type-name')).toHaveValue('Kolečko');
+  await expect(page.getByTestId('type-name')).toHaveValue('Kolečko');
 }
-const typeRow = (page: Page, name: string) => page.locator(`.le-type[data-name="${name}"]`);
 
 /** Klik na popisku kusu v půdorysu. */
 async function pickLabel(page: Page, text: string) {
@@ -47,8 +46,9 @@ test(`${P} 1 / + Řádek, + Pole Šířka, text „ × “, + Pole Hloubka = ste
   page,
 }) => {
   await openLabels(page);
-  await page.getByTestId('label-type-new').click();
+  await page.getByTestId('window-type-new').click();
   await page.getByTestId('label-type-new-furniture').click();
+  await typeSection(page, 'rows');
   await page.getByTestId('label-row-new').click();
   await expect(page.getByTestId('label-row-1-note')).toContainText('Prázdný řádek se nekreslí');
   await page.getByTestId('label-row-1-add').click();
@@ -74,7 +74,7 @@ test(`${P} 2 / smazání používaného typu se zeptá na náhradu a popisky ji 
   await openLabels(page);
   const before = (await labels(page)).filter((l) => l.typeId === 'label-furniture-circle');
   expect(before.length).toBeGreaterThan(4);
-  await page.getByTestId('label-type-more').click();
+  await page.getByTestId('type-more').click();
   await page.getByTestId('label-type-delete').click();
   const dialog = page.getByTestId('label-type-delete-dialog');
   await expect(dialog).toContainText(`${before.length} popisek nábytku ve 2 pohledech`);
@@ -82,7 +82,7 @@ test(`${P} 2 / smazání používaného typu se zeptá na náhradu a popisky ji 
   await page.locator('.le-pick-item', { hasText: 'Text s čarou' }).click();
   await page.getByTestId('label-type-delete-ok').click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByTestId('label-type-label-furniture-circle')).toHaveCount(0);
+  await expect(page.getByTestId('window-type-label-furniture-circle')).toHaveCount(0);
   const after = await labels(page);
   for (const l of before) expect(after.find((x) => x.id === l.id)?.typeId, l.id).toBe('label-furniture-text');
   // Jeden krok Zpět vrátí typ i popisky.
@@ -100,24 +100,27 @@ for (const [name, large] of [
   test(`${P} 3 / 1366 × 768, velikost ${name}: žádný vodorovný posuvník`, async ({ page }) => {
     await openLabels(page, { width: 1366, height: 768 }, large);
     await typeRow(page, 'Kolečko a rozměr').click();
+    await typeSection(page, 'rows');
     // Klik na okraj rámečku: uprostřed je při širším písmu štítek pole a jeho bublina by zakryla další sekce.
     await page.getByTestId('label-row-1-frame').click({ position: { x: 2, y: 2 } });
-    for (const k of ['pop-pismo', 'pop-cara']) await page.getByTestId(`ib-group-${k}-head`).click();
-    const wide = await page.evaluate(() =>
-      [document.documentElement, ...document.querySelectorAll('.type-editor-dialog *')]
-        .filter((e) => {
-          const over = getComputedStyle(e).overflowX;
-          return ['auto', 'scroll'].includes(over) && e.scrollWidth > e.clientWidth + 1;
-        })
-        .map((e) => e.className),
-    );
-    expect(wide).toEqual([]);
-    // Obsah sloupce vlastností nepřečnívá přes jeho okraj.
-    const props = (await page.getByTestId('label-type-props').boundingBox())!;
-    const rights = await page
-      .locator('.le-props .seg, .le-props select, .le-props .le-frame')
-      .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
-    expect(Math.max(...rights)).toBeLessThanOrEqual(props.x + props.width);
+    for (const k of ['rows', 'shape', 'text', 'leader']) {
+      await typeSection(page, k);
+      const wide = await page.evaluate(() =>
+        [document.documentElement, ...document.querySelectorAll('.type-editor-dialog *')]
+          .filter((e) => {
+            const over = getComputedStyle(e).overflowX;
+            return ['auto', 'scroll'].includes(over) && e.scrollWidth > e.clientWidth + 1;
+          })
+          .map((e) => e.className),
+      );
+      expect(wide, k).toEqual([]);
+      // Obsah sloupce vlastností nepřečnívá přes jeho okraj.
+      const props = (await page.locator('.ts-sections').boundingBox())!;
+      const rights = await page
+        .locator('.ts-sections :is(.seg, select, .le-frame)')
+        .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
+      expect(Math.max(0, ...rights), k).toBeLessThanOrEqual(props.x + props.width);
+    }
   });
 
 test(`${M} 3 a 9 / tažení v náhledu: čára až mimo skříň, Nikdy ji vypne; model se nemění`, async ({
@@ -132,11 +135,12 @@ test(`${M} 3 a 9 / tažení v náhledu: čára až mimo skříň, Nikdy ji vypne
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 60, y + 60, { steps: 3 });
-  await page.mouse.move(x + 120, y + 190, { steps: 3 });
+  // Papír je v okně s velkým náhledem větší, ven ze skříně je to dál.
+  await page.mouse.move(x + 120, y + 330, { steps: 3 });
   await page.mouse.up();
   await expect(drawn).toHaveAttribute('data-leader', 'true');
   await expect(page.getByTestId('label-preview-note')).toContainText('čára se nakreslila sama');
-  await page.getByTestId('ib-group-pop-cara-head').click();
+  await typeSection(page, 'leader');
   await page.getByTestId('label-leader-off').click();
   await expect(drawn).toHaveAttribute('data-leader', 'false');
   expect((await labels(page)).map((l) => l.at)).toEqual(before.map((l) => l.at));
@@ -145,6 +149,7 @@ test(`${M} 3 a 9 / tažení v náhledu: čára až mimo skříň, Nikdy ji vypne
 test(`${M} 5 / pořadí řádků tažením za úchop, Esc zavře jen nabídku`, async ({ page }) => {
   await openLabels(page);
   await typeRow(page, 'Rámeček a rozměry').click();
+  await typeSection(page, 'rows');
   const drawn = page.getByTestId('label-preview-label');
   await expect(drawn).toHaveAttribute('data-rows', 'A01 / 1800 × 600');
   const a = (await page.getByTestId('label-row-0-grip').boundingBox())!;
@@ -157,7 +162,7 @@ test(`${M} 5 / pořadí řádků tažením za úchop, Esc zavře jen nabídku`, 
   await page.getByTestId('label-row-0-add').click();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('label-field-search')).toHaveCount(0);
-  await expect(page.getByTestId('label-type-props')).toBeVisible();
+  await expect(page.getByTestId('label-row-0-grip')).toBeVisible();
 });
 
 test(`${M} 13 / informační panel: jiný typ jen tomuto kusu, Upravit typ… a návrat na střed`, async ({
@@ -180,6 +185,6 @@ test(`${M} 13 / informační panel: jiný typ jen tomuto kusu, Upravit typ… a 
     true,
   );
   await page.getByTestId('label-edit-type').click();
-  await expect(page.getByTestId('label-type-name')).toHaveValue('Kolečko a rozměr');
+  await expect(page.getByTestId('type-name')).toHaveValue('Kolečko a rozměr');
   await expect(page.getByTestId('label-preview-label')).toHaveAttribute('data-rows', 'A02 / 1200 × 450');
 });

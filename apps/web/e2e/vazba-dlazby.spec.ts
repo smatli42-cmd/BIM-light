@@ -2,6 +2,7 @@
 // a vazby v okně typů (sekce Povrch, Rozhodl Code 24) se hned projeví ve spárořezu (covering.joints – zdroj
 // půdorysu, 3D i výkresu obkladu).
 import { expect, test, type Page } from './base.ts';
+import { typeKind, typeRow, typeSection } from './helpers.ts';
 
 interface Joints {
   place: string;
@@ -19,6 +20,13 @@ async function diagonal(page: Page) {
   return d.length / s.length;
 }
 
+/** Z úpravy na její povrch a jeho dílec a spáru. */
+async function openFormat(page: Page) {
+  await typeSection(page, 'look');
+  await page.getByTestId('covering-look-edit').click();
+  await typeSection(page, 'fmt');
+}
+
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=povrchy-typy');
@@ -31,12 +39,12 @@ test('rozhodnuti-prvky-stavby / 9: natočení dlažby 45° → 0° v okně typů
   await expect.poll(() => diagonal(page)).toBe(1);
   await page.getByTestId('tab-types').click();
   const dialog = page.getByTestId('type-editor-dialog');
-  await dialog.getByTestId('type-kind-coverings').click();
-  await dialog.getByTestId('covering-type-row').filter({ hasText: 'Dlažba 300×300 pod 45°' }).click();
-  const editor = dialog.getByTestId('covering-type-editor');
-  await expect(editor.getByTestId('appearance-angle')).toHaveValue('45');
-  await editor.getByTestId('appearance-angle').fill('0');
-  await editor.getByTestId('appearance-angle').press('Tab');
+  await typeKind(page, 'coverings');
+  await typeRow(page, 'Dlažba 300×300 pod 45°').click();
+  await openFormat(page);
+  await expect(dialog.getByTestId('look-angle')).toHaveValue('45');
+  await dialog.getByTestId('look-angle').fill('0');
+  await dialog.getByTestId('look-angle').press('Tab');
   await expect.poll(() => diagonal(page)).toBe(0);
   await dialog.getByTestId('type-editor-close').click();
   await page.getByTestId('undo').click();
@@ -50,9 +58,9 @@ test('rozhodnuti-prvky-stavby / 9: vazba obkladu na střih dá průběžné svis
   };
   expect(await longest()).toBeLessThanOrEqual(102.1);
   await page.getByTestId('tab-types').click();
-  const dialog = page.getByTestId('type-editor-dialog');
-  await dialog.getByTestId('type-kind-coverings').click();
-  await dialog.getByTestId('covering-type-row').filter({ hasText: 'Obklad metro' }).click();
-  await dialog.getByTestId('covering-type-editor').getByTestId('appearance-bond').selectOption('stack');
+  await typeKind(page, 'coverings');
+  await page.locator('.fp-type').filter({ hasText: 'Obklad metro' }).click();
+  await openFormat(page);
+  await page.getByTestId('look-bond-stack').click();
   await expect.poll(longest).toBeGreaterThan(1000);
 });

@@ -3,8 +3,8 @@
 Starší kroky povrchů (zóny, přiřazení, spárořez v půdorysu, výkazy) jsou v `docs/STAV-archiv-2.md`, spáry ve 3D
 v `docs/STAV-3d.md`. Zadání: `docs/rozhodnuti-prvky-stavby.md` sekce 9.
 
-**Editor typů v novém okně** (úpravy, povrchy, materiály, popisky; 23. 12. 2026, přepínač `editor-typu-povrchy`, čeká
-na schválení): stav a „Rozhodl Code“ v `docs/editor-typu-povrchy.md`.
+**Editor typů v novém okně** (úpravy, povrchy, materiály, popisky; schváleno uživatelem
+23. 12. 2026, zapnuto natrvalo): stav a „Rozhodl Code“ v `docs/editor-typu-povrchy.md`.
 
 ## Orientační půdorys a volné výřezy (fronta PR1210-1, PR1210-2; 2026-12-10; náhled `obklad-vyrezy`, scéna `?ukazka=obklad-vyrezy`)
 

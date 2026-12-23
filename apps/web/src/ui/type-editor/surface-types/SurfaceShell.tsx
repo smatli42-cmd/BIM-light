@@ -7,7 +7,7 @@ import type { Session } from '../../../session/session.ts';
 import { DeleteLabelType } from '../../label-editor/DeleteLabelType.tsx';
 import { isLabelTab, LABELS_TAB } from '../../label-editor/labels-tab.ts';
 import { labelUi, setLabelUi } from '../../label-editor/state.ts';
-import { PickBar } from '../../materials/MaterialsTab.tsx';
+import { PickBar } from '../../materials/PickBar.tsx';
 import { KindShell } from '../shell/KindShell.tsx';
 import type { Kind } from '../type-kinds.ts';
 import { COVERING_KIND, keepCovering } from './covering-kind.tsx';

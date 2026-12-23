@@ -46,6 +46,8 @@ function noteScroll(s: Session, root: Element | null) {
 export function useTypeEditorMemory(s: Session) {
   const root = useRef<HTMLDivElement>(null);
   const open = s.typeEditor !== null;
+  // Jiný typ než naposledy (z info boxu, nový, kopie) může ležet pod okrajem seznamu.
+  const moved = s.typeEditor !== null && memories.get(s)?.id !== s.typeEditor;
   if (s.typeEditor !== null) noteTypeEditor(s, s.typeEditor);
   useLayoutEffect(() => {
     const m = memories.get(s);
@@ -55,5 +57,11 @@ export function useTypeEditorMemory(s: Session) {
     // Fokus do okna (jako kit/Dialog), aby Esc zavřel hned po otevření.
     if (open && root.current && !root.current.contains(document.activeElement)) root.current.focus();
   }, [open]);
+  useLayoutEffect(() => {
+    if (moved)
+      root.current
+        ?.querySelector('.ts-list-scroll [aria-current=true]')
+        ?.scrollIntoView({ block: 'nearest' });
+  }, [s.typeEditor]);
   return { ref: root, tabIndex: -1, onScrollCapture: () => noteScroll(s, root.current) };
 }

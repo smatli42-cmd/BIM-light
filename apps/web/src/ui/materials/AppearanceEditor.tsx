@@ -1,6 +1,6 @@
 // Úprava povrchu z kontextu (pokyn uživatele 2026-12-12, Rozhodl Code 24–26): barva, odstín NCS / RAL, šrafa,
-// formát dílce, spára, barva spáry a natočení jednoho povrchu. Stejný editor je u materiálu, u typu úpravy
-// povrchu i v záložce Povrchy; zápis je vždy appearance.update do jednoho povrchu (jedno místo dat, Undo,
+// formát dílce, spára, barva spáry a natočení jednoho povrchu. Editor je u materiálu v panelu Materiály
+// (v Editoru typů má povrch vlastní záložku); zápis je vždy appearance.update do jednoho povrchu (jedno místo dat, Undo,
 // AI totéž). Sdílený povrch ukáže, kdo ho používá, a nabídne „Vlastní kopii“ (appearance.own).
 import {
   appearanceHatch,
@@ -18,17 +18,11 @@ import type { Session } from '../../session/session.ts';
 import { HatchSwatch, modelSampleMm } from '../HatchSwatch.tsx';
 import { hatchSize } from './hatch-size.ts';
 
-/** Kdo povrch drží v kontextu editoru (materiál nebo typ úpravy) – pro „Vlastní kopii“. */
-export type AppearanceHolder = { materialId: string } | { coveringTypeId: string };
+/** Materiál, který povrch drží v kontextu editoru – pro „Vlastní kopii“. */
+export type AppearanceHolder = { materialId: string };
 
-/** Popisky formátu; u kazetového podhledu rastr os a šířka profilu. */
+/** Popisky formátu dílce. */
 const FORMAT_LABELS = { width: 'Šířka dílce (mm)', height: 'Výška dílce (mm)', joint: 'Spára (mm)' };
-const GRID_LABELS = {
-  width: 'Rastr – šířka (mm)',
-  height: 'Rastr – délka (mm)',
-  joint: 'Šířka profilu (mm)',
-};
-
 /** Modelové šrafy projektu a knihovny (povrchová šrafa ve skutečných mm). */
 function modelHatches(s: Session): Hatch[] {
   const own = Object.values(s.model.display.hatches);
@@ -37,7 +31,7 @@ function modelHatches(s: Session): Hatch[] {
 }
 
 /** „Používá: 3 materiály, 2 úpravy, 4 plochy“ (Rozhodl Code 26). */
-export function usageText(s: Session, id: string): { text: string; total: number } {
+function usageText(s: Session, id: string): { text: string; total: number } {
   const u = appearanceUsage(s.model, id);
   const parts = [
     u.materials && `${u.materials} ${u.materials === 1 ? 'materiál' : 'materiály'}`,
@@ -100,7 +94,7 @@ function num(label: string, value: number, testid: string, set: (v: number) => v
 }
 
 /** Formát dílce (šrafa z dílců) nebo rozteč čar (čárová šrafa). */
-function SizeFields(p: { s: Session; look: Appearance; hatch: Hatch | null; grid: boolean }) {
+function SizeFields(p: { s: Session; look: Appearance; hatch: Hatch | null }) {
   const { s, look, hatch } = p;
   const update = (k: string, v: unknown) => s.run('appearance.update', { appearanceId: look.id, [k]: v });
   const m = hatch?.module;
@@ -113,7 +107,7 @@ function SizeFields(p: { s: Session; look: Appearance; hatch: Hatch | null; grid
       update('scale', pitch > 0 && v > 0 ? v / pitch : null),
     );
   }
-  const L = p.grid ? GRID_LABELS : FORMAT_LABELS;
+  const L = FORMAT_LABELS;
   const format = (k: string) => (v: number) => update('format', { [k]: v });
   return (
     <>
@@ -160,7 +154,7 @@ function HatchSelect({ s, look }: { s: Session; look: Appearance }) {
   );
 }
 
-function LookFields(p: { s: Session; look: Appearance; grid: boolean }) {
+function LookFields(p: { s: Session; look: Appearance }) {
   const { s, look } = p;
   const update = (k: string, v: unknown) => s.run('appearance.update', { appearanceId: look.id, [k]: v });
   const hatch = appearanceHatch(s.model.display, look);
@@ -187,10 +181,10 @@ function LookFields(p: { s: Session; look: Appearance; grid: boolean }) {
         />
       </label>
       <HatchSelect s={s} look={look} />
-      <SizeFields s={s} look={look} hatch={hatch} grid={p.grid} />
+      <SizeFields s={s} look={look} hatch={hatch} />
       {hatch && (
         <label>
-          {hatch.module ? (p.grid ? 'Barva profilu' : 'Barva spáry') : 'Barva čar'}
+          {hatch.module ? 'Barva spáry' : 'Barva čar'}
           <input
             type="color"
             data-testid="appearance-linecolor"
@@ -204,18 +198,13 @@ function LookFields(p: { s: Session; look: Appearance; grid: boolean }) {
   );
 }
 
-/** Pole jednoho povrchu; `holder` = materiál nebo typ úpravy, odkud se edituje; `grid` = kazetový podhled. */
-export function AppearanceEditor(p: {
-  s: Session;
-  look: Appearance;
-  holder?: AppearanceHolder | undefined;
-  grid?: boolean;
-}) {
+/** Pole jednoho povrchu; `holder` = materiál, odkud se edituje. */
+export function AppearanceEditor(p: { s: Session; look: Appearance; holder?: AppearanceHolder | undefined }) {
   return (
     <div class="appearance-editor" data-testid="appearance-editor">
       <Preview s={p.s} look={p.look} />
       <Usage s={p.s} look={p.look} holder={p.holder} />
-      <LookFields s={p.s} look={p.look} grid={!!p.grid} />
+      <LookFields s={p.s} look={p.look} />
     </div>
   );
 }

@@ -152,7 +152,7 @@ test(`${M} / 5.3, 5.4: jedna otevřená sekce, dlaždice mění typ a ukážou j
   // Vzhled značky řeší editor popisek: odkaz otevře typ popisky okna.
   await section(page, 'props');
   await page.getByTestId('type-labels').click();
-  await expect(page.getByTestId('window-type-fields')).toHaveCount(0);
+  await expect(page.getByTestId('type-mark')).toHaveCount(0);
   await expect(page.getByTestId('type-kind-labels')).toHaveAttribute('aria-selected', 'true');
 });
 

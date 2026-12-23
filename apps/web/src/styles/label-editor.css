@@ -1,18 +1,5 @@
-/* Editor popisek (docs/maketa-editor-popisek.md, schváleno 2026-12-22): záložka Popisky v Editoru typů a výběr
+/* Editor popisek (docs/maketa-editor-popisek.md, schváleno 2026-12-22): části okna Popisky v Editoru typů a výběr
    typu v informačním panelu. Rozměry makety v px / 12 = rem; barvy, písmo a zaoblení jen z theme.css. */
-.te-body.le-body {
-  grid-template-columns: 22rem minmax(0, 1fr) 42rem;
-  line-height: 1.35;
-}
-/* Velikost Velké a Největší: okno se nezvětší, ustoupí seznam a vlastnosti. */
-@media (max-width: 1500px) {
-  :root[style*='--ui-scale: 1.1'] .te-body.le-body,
-  :root[style*='--ui-scale: 1.2'] .te-body.le-body,
-  :root[style*='--ui-scale: 1.3'] .te-body.le-body {
-    --le-label: 10.2rem;
-    grid-template-columns: 20rem minmax(0, 1fr) 37rem;
-  }
-}
 .le-body :is(h5, h6, p, ul) {
   margin: 0;
 }
@@ -34,52 +21,6 @@
   height: 100%;
 }
 
-/* Vlevo: typy po druzích. */
-.le-list {
-  gap: 0.67rem;
-  overflow: hidden;
-}
-.le-types {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.le-types h6 {
-  padding: 0.75rem 0.67rem 0.25rem;
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.le-types > :first-child h6 {
-  padding-top: 0;
-}
-.panel button.le-type {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  gap: 0.83rem;
-  justify-content: stretch;
-  width: 100%;
-  min-height: 3.83rem;
-  margin-bottom: 1px;
-  padding: 0 0.67rem;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  box-shadow: none;
-  font-weight: 400;
-  text-align: left;
-}
-.panel button.le-type:hover:not(.on) {
-  background: var(--hover);
-}
-.panel button.le-type.on,
-.panel button.le-type.on:hover {
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-.le-type :is(b, small),
 .le-pick-text :is(b, small) {
   display: block;
   overflow: hidden;
@@ -87,34 +28,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.le-type b {
-  font-size: var(--fs);
-  font-weight: 500;
-}
-.le-type.on b {
-  font-weight: 700;
-}
-.le-type small,
 .le-pick-text small {
   color: var(--muted);
   font-size: var(--fs-xs);
 }
-.le-list-foot {
-  display: flex;
-  flex: none;
-  /* Širší písmo (Linux, velikost Velké): tlačítka se zalomí, sloupec neroluje do strany. */
-  flex-wrap: wrap;
-  gap: 0.67rem;
-}
 
-/* Uprostřed: náhled na bílém papíře. */
-.le-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 0.67rem;
-  min-width: 0;
-  min-height: 0;
-}
 .le-on {
   display: flex;
   align-items: center;
@@ -198,23 +116,6 @@
   right: 0.42rem;
   left: auto;
 }
-.le-mode,
-.le-impact {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-}
-.le-impact {
-  gap: 0.67rem;
-  min-height: 1.83rem;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-.le-impact .btn-link {
-  display: inline-flex;
-  align-items: center;
-}
 
 /* Přepínač v okně popisek: nižší a v poli podle makety. */
 .le-body .seg,
@@ -239,38 +140,10 @@
   box-shadow: none;
 }
 
-/* Vpravo: název a čtyři sekce. */
-.le-props {
-  gap: 0.83rem;
-}
-.le-name {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.83rem;
-  padding: 3px;
-}
-.le-name {
-  --le-h: 3.17rem;
-  --le-text: var(--fs);
-  --le-weight: 600;
-}
-.le-name > input {
-  flex: 1;
-}
-.le-name > .bad {
-  color: var(--danger);
-  white-space: normal;
-}
-.le-name > small {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-}
 /* Textová pole okna: výška, okraje a rámeček jedním pravidlem; obal si je mění proměnnými. Dlouhý výběr
    přebíjí obecné pravidlo okna v kit.css. */
 .dlg
-  :is(.le-name, .le-field, .le-inline, .le-inline > .ib5-unit, .le-fixed, .le-step, .le-search)
+  :is(.le-field, .le-inline, .le-inline > .ib5-unit, .le-fixed, .le-step, .le-search)
   > input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
   width: var(--le-w, 100%);
   min-width: var(--le-min, 0);

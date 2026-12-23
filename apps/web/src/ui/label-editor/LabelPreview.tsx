@@ -1,15 +1,13 @@
-// Prostřední sloupec záložky Popisky: na kterém kusu se typ ukazuje, bílý papír s popiskou (jde odtáhnout),
-// přepínač Zvětšeně / Na výkrese a věta, kde všude se změna projeví.
+// Náhled popisky v Editoru typů: na kterém kusu se typ ukazuje, bílý papír s popiskou (jde odtáhnout),
+// zvětšeně nebo ve velikosti na výkrese (pohledy kostry okna).
 import type { LabelSample, LabelType, Vec2 } from '@bim-light/core';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
-import { Impact } from './Impact.tsx';
 import { labelSvg, planSvg, previewFrame, PX_PER_MM, roomOf, toPaper, type Frame } from './scene.ts';
-import { labelUi, previewOffset, setLabelUi, type PreviewMode } from './state.ts';
+import { previewOffset, setLabelUi, type PreviewMode } from './state.ts';
 import {
   piecesFor,
-  previewOn,
   SAMPLE_TEXT,
   sampleKey,
   sampleOn,
@@ -166,13 +164,12 @@ function Sides({ on, frame }: { on: PreviewOn; frame: Frame }) {
   );
 }
 
-/** Papír s popiskou; `mode` = přiblížení (bez něj podle přepínače pod papírem). */
-export function Paper(p: { s: Session; type: LabelType; on: PreviewOn; mode?: PreviewMode }) {
-  const { s, type, on } = p;
+/** Papír s popiskou; `mode` = přiblížení. */
+export function Paper(p: { s: Session; type: LabelType; on: PreviewOn; mode: PreviewMode }) {
+  const { s, type, on, mode } = p;
   const { ref, size } = usePaper();
   const [drag, setDrag] = useState<Vec2 | null>(null);
   const m = s.model;
-  const mode = p.mode ?? labelUi(s).mode;
   const { piece, scale, subject, opening, wall } = on;
   const kept = previewOffset(s, type);
   const id = piece?.id ?? null;
@@ -225,38 +222,6 @@ export function Paper(p: { s: Session; type: LabelType; on: PreviewOn; mode?: Pr
           </span>
         </>
       )}
-    </div>
-  );
-}
-
-export function LabelPreview({ s, type }: { s: Session; type: LabelType }) {
-  const on = previewOn(s, type);
-  const { mode } = labelUi(s);
-  return (
-    <div class="le-preview">
-      <PieceSelect s={s} type={type} piece={on.piece} />
-      <Paper key={type.id} s={s} type={type} on={on} />
-      <div class="le-mode">
-        <span class="seg">
-          <button
-            type="button"
-            aria-pressed={mode === 'zoom'}
-            data-testid="label-preview-zoom"
-            onClick={() => setLabelUi(s, { mode: 'zoom' })}
-          >
-            Zvětšeně
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'real'}
-            data-testid="label-preview-real"
-            onClick={() => setLabelUi(s, { mode: 'real' })}
-          >
-            Na výkrese 1 : {on.scale}
-          </button>
-        </span>
-      </div>
-      <Impact s={s} type={type} />
     </div>
   );
 }

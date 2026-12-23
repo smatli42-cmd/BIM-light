@@ -139,3 +139,13 @@ export async function typeKind(page: Page, id: string): Promise<void> {
   if (!(await tab.isVisible())) await page.getByTestId('type-kind-more').click();
   await tab.click();
 }
+
+/** Řádek typu v seznamu Editoru typů podle celého názvu. */
+export const typeRow = (page: Page, name: string) =>
+  page.locator('.fp-type').filter({ has: page.locator(`b:text-is("${name}")`) });
+
+/** Rozbalí sekci Editoru typů (otevřená je vždy nejvýš jedna). */
+export async function typeSection(page: Page, id: string): Promise<void> {
+  const head = page.getByTestId(`fp-sec-${id}-head`);
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+}

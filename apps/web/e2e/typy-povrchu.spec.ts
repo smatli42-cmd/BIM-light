@@ -4,7 +4,7 @@
 // coveringType.* a appearance.* s jedním krokem Zpět.
 import type { Model } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
-import { clickAt, model, open, room, selection } from './helpers.ts';
+import { clickAt, model, open, room, selection, typeRow, typeSection } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -34,26 +34,26 @@ test('rozhodnuti-prvky-stavby / 9 (Rozhodl Code 24, 26): okno typů z info boxu,
   await page.getByTestId('covering-types-open').click();
   const dialog = page.getByTestId('type-editor-dialog');
   await expect(dialog.getByTestId('type-kind-coverings')).toHaveAttribute('aria-selected', 'true');
-  await dialog.getByTestId('covering-type-new').selectOption('tiling');
-  const editor = dialog.getByTestId('covering-type-editor');
-  await expect(editor.getByTestId('field-name')).toHaveValue('Nový typ – obklad');
-  await editor.getByTestId('field-name').fill('Obklad metro');
-  await editor.getByTestId('field-name').press('Tab');
+  await dialog.getByTestId('window-type-new').click();
+  await page.getByTestId('type-template-tiling').click();
+  await expect(dialog.getByTestId('type-name')).toHaveValue('Nový typ – obklad');
+  await dialog.getByTestId('type-name').fill('Obklad metro');
+  await dialog.getByTestId('type-name').press('Tab');
   // Výchozí povrch obkladu sdílí i materiál knihovny → vlastní kopie, ať se změna nepropíše jinam.
-  const look = editor.getByTestId('covering-type-look');
-  await expect(look.getByTestId('appearance-usage')).toContainText('Používá:');
-  await look.getByTestId('appearance-own').click();
-  await expect(look.getByTestId('appearance-usage')).toContainText('1 úprava');
-  await expect(look.getByTestId('appearance-own')).toHaveCount(0);
-  await look.getByTestId('appearance-width').fill('200');
-  await look.getByTestId('appearance-width').press('Tab');
-  await look.getByTestId('appearance-bond').selectOption('half');
-  await look.getByTestId('appearance-angle').fill('45');
-  await look.getByTestId('appearance-angle').press('Tab');
+  await typeSection(page, 'look');
+  await dialog.getByTestId('covering-look-own').click();
+  await dialog.getByTestId('covering-look-edit').click();
+  await expect(dialog.getByTestId('fp-sec-props-sum')).toContainText('1 úprava');
+  await typeSection(page, 'fmt');
+  await dialog.getByTestId('look-width').fill('200');
+  await dialog.getByTestId('look-width').press('Tab');
+  await dialog.getByTestId('look-bond-half').click();
+  await dialog.getByTestId('look-angle').fill('45');
+  await dialog.getByTestId('look-angle').press('Tab');
   await expect
     .poll(() => tileOf(page, 'Obklad metro'))
     .toMatchObject({ width: 200, bond: 'half', rotation: 45 });
-  await expect(dialog.getByTestId('covering-type-summary')).toContainText('na půl, natočení 45°');
+  await expect(dialog.getByTestId('fp-sec-fmt-sum')).toContainText('půl vazby');
   // Sdílený povrch knihovního obkladu zůstal 300 mm.
   expect((await tileOf(page, 'Obklad 300×600 bílý'))?.width).toBe(300);
   await dialog.getByTestId('type-editor-close').click();
@@ -67,17 +67,18 @@ test('rozhodnuti-prvky-stavby / 9: kazetový podhled z knihovny a smazání pou�
   await page.getByTestId('covering-ceiling').selectOption({ label: 'Podhled SDK' });
   await page.getByTestId('covering-types-open').click();
   const dialog = page.getByTestId('type-editor-dialog');
-  await dialog.getByTestId('covering-type-row').filter({ hasText: 'Podhled SDK' }).click();
-  const editor = dialog.getByTestId('covering-type-editor');
-  await expect(editor.getByTestId('covering-type-usage')).toContainText('Používá 1 místností');
+  await typeRow(page, 'Podhled SDK').click();
+  await expect(dialog.getByTestId('type-use')).toContainText('1 místnost');
   // Kazetový podhled = povrch se šrafou z dílců (Rozhodl Code 24).
-  await editor.getByTestId('field-appearanceId-open').click();
-  await editor.getByTestId('field-appearanceId-search').fill('kazety');
-  await editor.getByTestId('appearance-povrch.kazety-600').click();
+  await typeSection(page, 'look');
+  await dialog.getByTestId('look-card').click();
+  await page.getByTestId('look-search').fill('kazety');
+  await page.getByTestId('appearance-povrch.kazety-600').click();
   await expect.poll(async () => (await tileOf(page, 'Podhled SDK'))?.width).toBe(600);
-  await expect(editor.getByTestId('appearance-width')).toBeVisible();
-  await editor.getByTestId('covering-type-replacement').selectOption({ label: 'Podhled kazetový 600×600' });
-  await editor.getByTestId('covering-type-delete').click();
+  await expect(dialog.getByTestId('covering-tile')).toContainText('600 × 600');
+  await dialog.getByTestId('type-more').click();
+  await page.getByTestId('type-replacement').selectOption({ label: 'Podhled kazetový 600×600' });
+  await page.getByTestId('type-delete-replace').click();
   await expect.poll(async () => (await types(page)).some((t) => t.name === 'Podhled SDK')).toBe(false);
   const ceiling = Object.values(((await model(page)) as unknown as Model).rooms)[0]!.coverings?.ceiling;
   expect(ceiling).toBe('cov-ceiling-grid-600');
