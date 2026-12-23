@@ -75,6 +75,12 @@ function checkDimensions(r: Report): void {
 }
 
 function checkSectionAnnotations(r: Report): void {
+  each(r, 'sections', (sec, o) => {
+    // Posun popisky okna, dveří nebo stěny (label.move) patří prvku, který ve výkrese popisku má.
+    for (const [id, spots] of Object.entries(sec.labelOffsets ?? {}))
+      if ('wall' in spots) r.element(o, `labelOffsets.${id}`, id, 'wall');
+      else r.ref(o, `labelOffsets.${id}`, 'openings', id);
+  });
   each(r, 'levelDims', (d, o) => {
     r.ref(o, 'sectionId', 'sections', req(d.sectionId));
     r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));

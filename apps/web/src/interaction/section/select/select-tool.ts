@@ -2,10 +2,11 @@
 // vybere prvek pod kurzorem (řezaný i za rovinou), Shift i Ctrl přidá / ubere, tažení z prázdna = rámeček, Tab
 // posouvá předvýběr po kandidátech, klik na prvek skupiny vybere skupinu (Skupiny prvků 1), pravé tlačítko
 // nabídku. Úchopy hran, konců trámu a 2D kresby, úrovně podlaží a kóty se táhnou hned (základ 25).
-import type { Id } from '@bim-light/core';
+import { sectionLabelAt, type Id, type Vec2 } from '@bim-light/core';
 import { afterPick, selectedIds } from '../../../session/groups.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import type { Session } from '../../../session/session.ts';
+import { openMarkEdit, sectionMarkUnder } from '../../label-mark.ts';
 import type { Mode } from '../../mode.ts';
 import { draftDimEdit, openDimValueEdit } from '../../tools/draft-edit/dim-edit.ts';
 import { boxOpOf } from '../../tools/select/box-op.ts';
@@ -25,6 +26,7 @@ import { SectionDimMode } from './dim-press.ts';
 import { DraftGripMode } from './draft-grip.ts';
 import { EdgeGripMode, edgeGripAt, edgeGripMark, edgeGrips } from './edge-grip.ts';
 import { LevelDimMode } from './level-dim-drag.ts';
+import { SectionLabelMode } from './own-label-drag.ts';
 import { boxIds, clickOwn, clickPick, pickAt } from './pick.ts';
 import { levelHeadAt, renameLevelAt, StoreyLevelMode } from './storey-level.ts';
 import { TagMode } from './tag-drag.ts';
@@ -88,10 +90,19 @@ export class SectionSelectTool implements SectionTool {
     const dim = level ? null : sectionDimAt(sp, p.world);
     const tag = level || dim ? null : tagAt(sp, p.world);
     const id = level?.id ?? dim?.id ?? tag;
-    if (!id) return null;
+    if (!id) return this.ownLabel(p);
     clickOwn(s, 'levelDimIds', id, p.shift);
     if (level) return new LevelDimMode(sp, level, p);
     return dim ? new SectionDimMode(sp, dim, p) : new TagMode(sp, id, p);
+  }
+
+  /** Popiska okna, dveří nebo stěny: klik vybere prvek, tažení posune popisku (P5). */
+  private ownLabel(p: PointerInfo): Mode | null {
+    const { s, sp } = this;
+    const l = p.shift ? null : sectionLabelAt(s.model, sp.sectionId, p.world, sp.px(3));
+    if (!l) return null;
+    clickPick(s, l.elementId, false);
+    return new SectionLabelMode(sp, l, p);
   }
 
   private pressDraft(p: PointerInfo): boolean {
@@ -141,11 +152,13 @@ export class SectionSelectTool implements SectionTool {
     if (!this.mode?.active) this.mode = null;
   }
 
-  /** Dvojklik: číslo kóty 2D (standard 2.21), název podlaží. */
+  /** Dvojklik: číslo kóty 2D (standard 2.21), označení v popisce, název podlaží. */
   dblclick(p: PointerInfo) {
     const dim = draftDimEdit(this.s, this.drafts.edit.underPointer());
-    if (dim) openDimValueEdit(this.s, dim, (q) => this.sp.v.toScreen(q), this.drafts.key);
-    else renameLevelAt(this.sp, p.screen);
+    const toScreen = (q: Vec2) => this.sp.v.toScreen(q);
+    if (dim) return openDimValueEdit(this.s, dim, toScreen, this.drafts.key);
+    const mark = sectionMarkUnder(this.sp, this.drafts, p.world);
+    if (!openMarkEdit(this.s, mark, toScreen, this.drafts.key)) renameLevelAt(this.sp, p.screen);
   }
 
   hoverId = () => (this.mode?.active ? null : this.hover);

@@ -16,11 +16,16 @@ export function addedLabelsText(n: number): string {
 }
 
 /** Spustí příkaz a ohlásí počet nových popisek ve stavovém řádku. */
-export function runFurnitureLabels(s: Session, name: string, params: unknown) {
+export function runFurnitureLabels(
+  s: Session,
+  name: string,
+  params: unknown,
+  none = 'Všechny kusy už popisku mají',
+) {
   const r = s.run(name, params);
   if (!r.ok) return;
   const n = r.created.length;
-  s.toast(n ? addedLabelsText(n) : 'Všechny kusy už popisku mají');
+  s.toast(n ? addedLabelsText(n) : none);
 }
 
 /** Přečíslovat nábytek celého projektu za sebou podle polohy (furniture.renumberMarks). */

@@ -4,6 +4,7 @@ import { pieceOutline } from '../../furniture/piece-outline.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { withLabelOffset } from '../../section-label/offsets.ts';
+import { LABEL_SPOTS } from '../../label/types.ts';
 import type { SectionSpot } from '../../section-label/types.ts';
 import type { Model } from '../../model/types.ts';
 import { putDraft } from '../draft/shared.ts';
@@ -24,14 +25,15 @@ interface MoveParams {
   offset: Vec2 | null;
 }
 
-/** Místo popisky okna, dveří nebo stěny; null = kus nábytku. */
-function ownSpot(m: Model, id: Id, place: PlaceParam | undefined): SectionSpot | null {
+/** Místa popisky okna, dveří nebo stěny; prázdné = kus nábytku. Zpátky jdou bez `place` obě místa dveří. */
+function ownSpots(m: Model, id: Id, { place, offset }: MoveParams): readonly SectionSpot[] {
   const o = m.openings[id];
   if (o) {
     const kind = fillKind(m, o) ?? fail('invalid', `Otvor ${id} nemá okno ani dveře, popisku nemá`);
-    return spotOf(kind, place) as SectionSpot;
+    if (!offset && !place) return LABEL_SPOTS[kind] as readonly SectionSpot[];
+    return [spotOf(kind, place) as SectionSpot];
   }
-  return findWall(m, id) ? 'wall' : null;
+  return findWall(m, id) ? ['wall'] : [];
 }
 
 /** Popisky, které v řezu kreslí prvek sám. */
@@ -57,7 +59,7 @@ export const labelMove = defineCommand<MoveParams>({
   label: 'Posunout popisku',
   description:
     'Postaví popisku na offset od středu jejího prvku (mm výkresu, x doprava, y nahoru); null = zpátky na výchozí ' +
-    'místo. Odkazová čára se objeví sama, když je celá popiska mimo obrys prvku. Popisky nábytku vybírá labelIds, ' +
+    'místo (bez place u dveří obě místa). Odkazová čára se objeví sama, když je celá popiska mimo obrys prvku. Popisky nábytku vybírá labelIds, ' +
     'popisky oken, dveří a stěn v řezu / pohledu elementIds se sectionId (u dveří place). Posun platí jen v tom ' +
     'výkrese a popiska jde dál s prvkem. V půdorysu okna a dveře posouvá opening.setTagOffset, stěny wallTag.move.',
   group: GROUP,
@@ -80,9 +82,9 @@ export const labelMove = defineCommand<MoveParams>({
     if (!p.labelIds === !p.elementIds) fail('invalid-params', 'Zadej labelIds, nebo elementIds');
     if (p.labelIds?.some((id) => model.wallTags[id]))
       fail('invalid', 'Značku stěny posune wallTag.move (podél stěny, na druhou stranu)');
-    const spots = (p.elementIds ?? []).map((id) => [id, ownSpot(model, id, p.place)] as const);
-    const own = spots.flatMap(([id, spot]) => (spot ? [[id, spot] as const] : []));
-    const pieces = spots.flatMap(([id, spot]) => (spot ? [] : [id]));
+    const spots = (p.elementIds ?? []).map((id) => [id, ownSpots(model, id, p)] as const);
+    const own = spots.flatMap(([id, all]) => all.map((spot) => [id, spot] as const));
+    const pieces = spots.flatMap(([id, all]) => (all.length ? [] : [id]));
     const m = moveOwn(model, p, own);
     if (!p.labelIds && !pieces.length) return { model: m };
     const here = targets(m, p.labelIds ? { labelIds: p.labelIds } : { elementIds: pieces }).filter(
