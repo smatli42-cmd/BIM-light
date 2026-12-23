@@ -435,6 +435,8 @@ Etapa NZ5:
 88. **Info box mění styl;** má-li pohled položku upravenou místně, mění místní úpravu a řekne to.
 89. **Dřívější nastavení značky ve stylech se nepřevádí** (vývojová fáze), platí výchozí podle ČSN.
 90. **Značka krovu** bere čáru z významu hranice vrstvy a jde jí změnit pero a barvu; vypnutá zůstává výchozí.
+91. **Podrobnost kategorie** (bod 80) platí i pro položky schodiště a zábradlí; nastavit ji jde jen příkazem, žádný
+    tovární styl ji u nich nemá.
 
 ## Otevřené
 

@@ -47,7 +47,9 @@ export function stairCutIn(
   if (s.storeyId === view.storeyId) return st.elevation + view.cutPlane;
   const same = model.storeys[s.storeyId]?.buildingId === st.buildingId;
   if (!same || st.elevation <= bottom + 1 || st.elevation > top + 1) return undefined;
-  return resolveGraphics(model.display, view, stairFacts(model, s)).item('stair.upper') ? null : undefined;
+  // Skryté celé schodiště (přepis, fáze) se nekreslí samo; jeho zábradlí tím nezmizí.
+  const g = resolveGraphics(model.display, view, stairFacts(model, s));
+  return !g.effect.visible || g.item('stair.upper') ? null : undefined;
 }
 
 /**

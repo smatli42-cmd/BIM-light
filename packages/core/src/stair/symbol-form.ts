@@ -94,8 +94,13 @@ export const stairSymbolCheckEdit = (
     ? edit(view, 'stair.walkLine', { options: { overLanding: on } })
     : edit(view, 'stair.sectionLabel', { visible: on });
 
+/** Položky, které info box mění. */
+const LOCAL_ITEMS: readonly string[] = [
+  ...new Set(Object.values(FIELDS).map((f) => f.item)),
+  'stair.walkLine',
+  'stair.sectionLabel',
+];
+
 /** Má pohled značku schodiště místně jinak než styl? */
 export const stairSymbolLocal = (view: View): boolean =>
-  Object.keys(view.local.items ?? {}).some((k) =>
-    ['stair.breakLine', 'stair.walkLine', 'stair.label', 'stair.numbers', 'stair.upper'].includes(k),
-  );
+  LOCAL_ITEMS.some((k) => view.local.items?.[k] !== undefined);

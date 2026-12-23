@@ -208,6 +208,32 @@ describe(`${N}: zakryté čáry, madlo a řez`, () => {
   });
 });
 
+describe(`${N}: nálezy kontroly rozdílu`, () => {
+  it(`${N}: šrafa proříznutého sloupku jde zapnout v hrubé podrobnosti i ve Studii bez šraf`, () => {
+    const { ed, set, plan, style } = setup();
+    const hatches = () => stairs(ed.model, plan).filter((p) => p.kind === 'hatch').length;
+    for (const name of ['Projekt', 'Studie']) {
+      ed.execute('view.setStyle', { viewId: plan, styleId: style(name) });
+      ed.execute('view.setDetail', { viewId: plan, detail: 'coarse' });
+      set({ viewId: plan }, { 'stair.supportHatch': null });
+      expect(hatches(), name).toBe(0);
+      set({ viewId: plan }, { 'stair.supportHatch': { visible: true } });
+      expect(hatches(), name).toBeGreaterThan(0);
+    }
+  });
+
+  it(`${N}: schodiště skryté přepisem prvku v pohledu nechá v podlaží nad viditelné zábradlí`, () => {
+    const { ed, view } = setup();
+    const upper = view('2.NP');
+    const before = railings(ed.model, upper).length;
+    const v = ed.model.views[upper]!;
+    const hidden = Object.fromEntries(allStairs(ed.model).map((s) => [s.id, { visible: false } as const]));
+    const m = { ...ed.model, views: { ...ed.model.views, [upper]: { ...v, elementOverrides: hidden } } };
+    expect(stairs(m, upper)).toHaveLength(0);
+    expect(railings(m, upper)).toHaveLength(before);
+  });
+});
+
 it(`${N}: „proč“ – tovární hodnota, styl i místní úprava pohledu`, () => {
   const { ed, set, plan, style } = setup();
   const why = () => {
