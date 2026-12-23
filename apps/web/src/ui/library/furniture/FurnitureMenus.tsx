@@ -13,12 +13,14 @@ export function deleteFurniture(s: Session, e: AtypEntry) {
   const ask = `Smazat „${e.name}“ z knihovny? Kusy vložené do výkresů zůstanou (jsou to kopie).`;
   if (!window.confirm(ask)) return;
   setFurnitureUi(s, { item: null });
-  void manageAtyp(s, { op: 'delete', id: e.id }).then(() => s.toast(`„${e.name}“ smazáno z knihovny.`));
+  void manageAtyp(s, { op: 'delete', id: e.id }).then(
+    (r) => r.ok && s.toast(`„${e.name}“ smazáno z knihovny.`),
+  );
 }
 
 export async function duplicateFurniture(s: Session, e: AtypEntry) {
-  const d = await manageAtyp(s, { op: 'duplicate', id: e.id });
-  if (d) setFurnitureUi(s, { item: d.id });
+  const { entry } = await manageAtyp(s, { op: 'duplicate', id: e.id });
+  if (entry) setFurnitureUi(s, { item: entry.id });
 }
 
 function MoveTo(p: { s: Session; e: AtypEntry; close: () => void }) {
@@ -110,8 +112,8 @@ export function FurnitureCategoryMenu(p: { s: Session; name: string }) {
               close();
               const name = window.prompt('Název kategorie', p.name)?.trim();
               if (name && name !== p.name)
-                void manageAtyp(p.s, { op: 'renameCategory', from: p.name, name }).then(() =>
-                  setFurnitureUi(p.s, { cat: name }),
+                void manageAtyp(p.s, { op: 'renameCategory', from: p.name, name }).then(
+                  (r) => r.ok && setFurnitureUi(p.s, { cat: name }),
                 );
             }}
           />
@@ -121,8 +123,8 @@ export function FurnitureCategoryMenu(p: { s: Session; name: string }) {
             class="danger"
             onClick={() => {
               close();
-              void manageAtyp(p.s, { op: 'deleteCategory', name: p.name }).then(() =>
-                setFurnitureUi(p.s, { cat: null }),
+              void manageAtyp(p.s, { op: 'deleteCategory', name: p.name }).then(
+                (r) => r.ok && setFurnitureUi(p.s, { cat: null }),
               );
             }}
           />

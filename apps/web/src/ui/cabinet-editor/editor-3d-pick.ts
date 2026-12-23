@@ -4,6 +4,8 @@
 // klik mimo dílce výběr zruší. Panel dílce a Delete jdou přes společný výběr (session/cabinet-board.ts).
 import { isLegId, type Cabinet } from '@bim-light/core';
 import { useRef } from 'preact/hooks';
+import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
+import { pickDim, pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import type { Viewer } from '../../view3d/viewer.ts';
@@ -26,6 +28,9 @@ export function usePick3d(s: Session, c: Cabinet, viewer: Viewer | null, on: boo
       if (!a || !viewer || Math.hypot(e.clientX - a.x, e.clientY - a.y) > 4) return;
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       const id = boardAt3d(viewer, c, e.clientX - r.left, e.clientY - r.top);
+      // Dřív vybraná kóta by jinak dostala Delete místo dílce (v čele a řezu ji ruší klik sám).
+      if (pickedDimOf(c.id)) pickDim(s, c.id, null);
+      if (pickedAutoDimsOf(c.id).length) pickAutoDim(s, c.id, null);
       pickBoard(s, c.id, id, e.ctrlKey || e.shiftKey || e.metaKey);
     },
   };

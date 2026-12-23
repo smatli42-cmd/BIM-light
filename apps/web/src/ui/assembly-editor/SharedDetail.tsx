@@ -19,6 +19,7 @@ import { SharedUpholstery } from '../assembly/SharedUpholstery.tsx';
 import { RETURNS, ROWS, endItems } from '../assembly/SharedPartInfo.tsx';
 import { PlinthEndsPick } from './PlinthEndsPick.tsx';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
+import { TextInput } from '../kit/TextInput.tsx';
 
 const num = (n: number) => n.toLocaleString('cs-CZ').replace(/\u00a0/g, ' ');
 
@@ -26,16 +27,7 @@ function Name({ value, on }: { value: string; on: (v: string) => void }) {
   return (
     <label class="cp-num">
       <span>Název</span>
-      <input
-        class="cp-i asm-txt"
-        data-testid="shared-name"
-        key={value}
-        defaultValue={value}
-        onKeyDown={(e) => {
-          const v = e.currentTarget.value.trim();
-          if (e.key === 'Enter' && v !== value) on(v);
-        }}
-      />
+      <TextInput class="cp-i asm-txt" testid="shared-name" value={value} on={on} />
     </label>
   );
 }

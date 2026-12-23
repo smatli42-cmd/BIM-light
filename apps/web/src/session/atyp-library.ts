@@ -199,15 +199,18 @@ export async function importAtypLibrary(s: Session, text: string, picks: Record<
   }
 }
 
-/** Správa knihovny (přejmenovat, přesunout, duplikovat, smazat, kategorie); vrátí novou položku duplikátu. */
-export async function manageAtyp(s: Session, op: AtypLibraryOp): Promise<AtypEntry | null> {
+/** Správa knihovny (přejmenovat, přesunout, duplikovat, smazat, kategorie); ok = povedlo se (chybu ohlásí), entry = nová položka duplikátu. */
+export async function manageAtyp(
+  s: Session,
+  op: AtypLibraryOp,
+): Promise<{ ok: boolean; entry: AtypEntry | null }> {
   try {
     const e = await store.manage(op);
     await refreshAtypLibrary();
-    return e ?? null;
+    return { ok: true, entry: e ?? null };
   } catch (e) {
     s.toast(why(e), 'bad');
-    return null;
+    return { ok: false, entry: null };
   }
 }
 

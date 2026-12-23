@@ -17,9 +17,13 @@ function setProfile(s: Session, c: Cabinet, r: CabinetRail, id: string | null) {
 
 function edit(s: Session, c: Cabinet, r: CabinetRail) {
   if (r.profile) return editProfile(s, r.profile.id);
+  const mark = s.editor.mark();
   const made = s.run('profile.create', { template: 'oval-30x15', name: 'Tyč ovál 30 × 15' });
   const id = made.ok ? made.created[0] : undefined;
-  if (id && setProfile(s, c, r, id)) editProfile(s, id);
+  if (!id || !setProfile(s, c, r, id)) return;
+  editProfile(s, id);
+  s.editor.squash(mark, 'Upravit profil tyče');
+  s.changed();
 }
 
 export function RailProfile({ s, c, r }: { s: Session; c: Cabinet; r: CabinetRail }) {

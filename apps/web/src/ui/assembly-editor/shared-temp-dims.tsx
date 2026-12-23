@@ -2,7 +2,7 @@
 // Code A5d-9): od konců dílu k nejbližší hraně kusu / líci stěny a u soklu zapuštění. Klik na číslo kóty
 // ho otevře k přepsání, Enter posune díl (jeden příkaz assembly.updateSharedPart), Esc zruší. Hodnoty
 // a posun počítá jádro (sharedTempDims, setSharedTempDim).
-import { setSharedTempDim, type AxisBox, type Id, type SharedTempDim } from '@bim-light/core';
+import { parseNumber, setSharedTempDim, type AxisBox, type Id, type SharedTempDim } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
@@ -49,7 +49,7 @@ export function TempDimValues(p: ValuesProps) {
   const [edit, setEdit] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const write = (d: SharedTempDim, text: string) => {
-    const v = Number(text.replace(',', '.'));
+    const v = parseNumber(text);
     const r = Number.isFinite(v) ? setSharedTempDim(p.s.model, p.id, d.key, v) : null;
     if (!r || r.error) return setErr(r?.error ?? 'Zadej číslo v mm.');
     setErr(null);

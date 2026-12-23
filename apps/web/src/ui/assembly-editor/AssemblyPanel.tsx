@@ -16,6 +16,7 @@ import {
   openAssemblyPiece,
   setAssemblyPick,
   toggleAssemblyPick,
+  dropAssemblyPick,
 } from '../../session/assembly-editor.ts';
 import { AssemblyWorktopDetail, AssemblyWorktopRows } from './AssemblyWorktops.tsx';
 import type { Session } from '../../session/session.ts';
@@ -61,10 +62,12 @@ function Group(p: {
 function Row(p: { s: Session; a: FurnitureAssembly; c: Cabinet; mark: string; shared: boolean }) {
   const { s, a, c } = p;
   const on = assemblyPicks(a.id).includes(c.id);
-  const drop = () =>
-    p.shared
+  const drop = () => {
+    const r = p.shared
       ? s.run('assembly.removeSharedPart', { ids: [c.id] })
       : s.run('assembly.removeMember', { assemblyId: a.id, memberIds: [c.id] });
+    if (r.ok) dropAssemblyPick(s, a.id, c.id);
+  };
   return (
     <li class={`ib-row asm-row${on ? ' active' : ''}`}>
       <button

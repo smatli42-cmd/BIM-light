@@ -3,6 +3,7 @@
 import { parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { usePending } from '../kit/use-pending.ts';
 
 export interface TileItem<V extends string> {
   readonly v: V;
@@ -53,22 +54,28 @@ export function Num(p: {
   dim?: DimKey;
   line?: boolean;
   unit?: string;
+  /** Pole patří víc kusům s různou hodnotou: Enter zapíše i číslo, které pole už ukazuje. */
+  mixed?: boolean;
 }) {
+  const pending = usePending(p);
   const ref = useRef<HTMLInputElement>(null);
   const tried = useRef('');
   const reset = () => {
     tried.current = '';
+    pending.done();
     if (ref.current) ref.current.value = String(p.value);
   };
   useEffect(reset, [p.value]);
-  const commit = () => {
+  const commit = (enter = false) => {
+    const own = pending.owner();
     const text = ref.current?.value.trim() ?? '';
     const v = parseNumber(text);
     if (!Number.isFinite(v)) return reset();
     // Odmítnutá hodnota zůstane v poli a podruhé se stejná neposílá.
-    if (v === p.value || tried.current === text) return;
+    if ((v === own.value && !(enter && own.mixed)) || tried.current === text) return;
     tried.current = text;
-    p.on(v);
+    pending.done();
+    own.on(v);
   };
   return (
     <label class={`cp-num${p.line ? ' line' : ''}`}>
@@ -82,9 +89,10 @@ export function Num(p: {
           inputMode="numeric"
           autocomplete="off"
           defaultValue={String(p.value)}
-          onBlur={commit}
+          onInput={pending.typed}
+          onBlur={() => commit()}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') commit();
+            if (e.key === 'Enter') commit(true);
             if (e.key === 'Escape') reset();
           }}
         />

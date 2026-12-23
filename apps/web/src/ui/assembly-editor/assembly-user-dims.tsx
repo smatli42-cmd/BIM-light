@@ -6,6 +6,7 @@ import {
   assemblyDims,
   dimEnds,
   dimHorizontal,
+  parseNumber,
   type AssemblyDimShown,
   type AssemblyDimView,
   type FurnitureAssembly,
@@ -123,7 +124,7 @@ export function UserDimValues(p: ValuesProps) {
   const [edit, setEdit] = useState<string | null>(null);
   const sel = pickedAsmDim(p.s, p.a.id);
   const write = (id: string, text: string) => {
-    const value = Number(text.replace(',', '.'));
+    const value = parseNumber(text);
     // Hýbe se vybraný společný díl, vede-li k němu kóta (Revit); jinak díl na druhém bodě kóty.
     const move = assemblyPick(p.a.id);
     const params = { assemblyId: p.a.id, dimId: id, value, ...(move && { move }) };

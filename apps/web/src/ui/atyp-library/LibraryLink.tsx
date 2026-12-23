@@ -3,7 +3,7 @@
 // v knihovně sama nic nepřepíše (Rozhodl Code A5b-8).
 import type { AtypLibraryLink, AtypLinkState, Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { saveToAtypLibrary } from '../../session/atyp-library.ts';
+import { atypLibraryState, saveToAtypLibrary } from '../../session/atyp-library.ts';
 import { linkState, unlinkCopy, updateCopies } from '../../session/atyp-link.ts';
 import type { Session } from '../../session/session.ts';
 import { ChangesDialog } from './ChangesDialog.tsx';
@@ -43,7 +43,13 @@ function Buttons({
   if (state === 'newer') return [diff, update(`Aktualizovat na v${lib}`, 'update')];
   if (state === 'edited')
     return [
-      b(`Uložit jako v${lib + 1}`, 'save', () => saveToAtypLibrary(s, id, { name, replaceId: item })),
+      b(`Uložit jako v${lib + 1}`, 'save', () =>
+        // Název položky drží knihovna (mohl se tam změnit), kopie nese starý.
+        saveToAtypLibrary(s, id, {
+          name: atypLibraryState().entries.get(item)?.name ?? name,
+          replaceId: item,
+        }),
+      ),
       update('Vrátit podle knihovny', 'revert'),
     ];
   if (state === 'both')

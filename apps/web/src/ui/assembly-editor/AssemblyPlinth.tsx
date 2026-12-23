@@ -39,6 +39,7 @@ export function AssemblyPlinth({ s, a }: { s: Session; a: FurnitureAssembly }) {
           label="Výška soklu"
           testid="asm-plinth-height"
           value={first.plinth}
+          mixed={new Set(members.map((c) => c.corpus?.plinth)).size > 1}
           on={(height) => set({ height })}
         />
       </div>

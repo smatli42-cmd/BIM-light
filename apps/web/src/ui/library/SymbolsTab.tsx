@@ -2,7 +2,7 @@
 // Naposledy použité a oddíly Výkresové / Modelové s kategoriemi, vpravo záhlaví, segment zdroje,
 // velikost dlaždic a mřížka náhledů. Klik = vybrat a zavřít (značka visí na kurzoru), tažení = vložit puštěním.
 import { symbolLibrary, type BlockUnits, type SymbolLibraryItem } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { libraryUi, setLibraryUi, type LibraryUi } from '../../session/library-state.ts';
 import type { Session } from '../../session/session.ts';
 import { CategoryRow, SearchBox, SideSection } from './kit.tsx';
@@ -17,13 +17,21 @@ export const KIND_NOTE: Record<BlockUnits, string> = {
 
 function NewCategory({ s, kind }: { s: Session; kind: BlockUnits }) {
   const [edit, setEdit] = useState(false);
+  const closed = useRef(false); // Esc i Enter zavřou pole jednou; následný blur už nic nezaloží
   if (!edit)
     return (
-      <button type="button" class="lib-new-cat" data-testid="lib-new-cat" onClick={() => setEdit(true)}>
+      <button
+        type="button"
+        class="lib-new-cat"
+        data-testid="lib-new-cat"
+        onClick={() => ((closed.current = false), setEdit(true))}
+      >
         + Nová kategorie
       </button>
     );
   const done = (e: Event) => {
+    if (closed.current) return;
+    closed.current = true;
     const name = (e.target as HTMLInputElement).value.trim();
     setEdit(false);
     if (!name) return;
@@ -41,6 +49,7 @@ function NewCategory({ s, kind }: { s: Session; kind: BlockUnits }) {
         if (e.key === 'Enter') done(e);
         if (e.key === 'Escape') {
           e.stopPropagation();
+          closed.current = true;
           setEdit(false);
         }
       }}

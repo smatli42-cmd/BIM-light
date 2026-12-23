@@ -1,7 +1,7 @@
 // Políčko nad číslem kóty v editoru skříně (navrh-editor-skrine 2.4): šířka, výška nebo hloubka skříně.
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { autoDimEdit } from '@bim-light/core';
+import { autoDimEdit, parseNumber } from '@bim-light/core';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { DimLabel } from './front-overlay.ts';
 import { chooseDimMove, takeDimMove } from './dim-drive.ts';
@@ -10,7 +10,9 @@ import { selectOnOpen } from '../kit/select-on-open.ts';
 /** Zápis čísla z kóty: šířka, výška nebo hloubka skříně; automatická kóta přes jádro. */
 function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, text: string) {
   const t = l.dim.target;
-  const n = Number(text.replace(',', '.'));
+  // Kóta ukazuje celé mm: nepřepsané číslo se nezapisuje, jinak by zaokrouhlilo skutečný rozměr.
+  if (text.trim() === String(l.dim.value)) return;
+  const n = parseNumber(text);
   if (t.kind === 'auto') return commitAuto(s, id, view, t.key, n);
   // Řídicí kóta (A1a): nová délka úseku posune vybraný dílec (jádro cabinet.setDimValue).
   if (t.kind === 'user') {

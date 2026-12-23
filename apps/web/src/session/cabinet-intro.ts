@@ -2,7 +2,7 @@
 // založí výchozí skříň a otevře její editor s úvodním formulářem korpusu (rozměry, desky, sokl, záda).
 // Změna pole se hned ukáže (cabinet.setCorpus po vrácení na stav po založení), Vytvořit vše sloučí do
 // jednoho kroku Zpět „Nová skříň“, Zrušit skříň zahodí. Stejný postup časem převezmou editory typů.
-import type { HistoryMark, Id } from '@bim-light/core';
+import type { HistoryMark, Id, Model } from '@bim-light/core';
 import { openCabinetEditor } from './section-windows.ts';
 import type { Session } from './session.ts';
 
@@ -96,11 +96,21 @@ export function updateIntro(s: Session, patch: Partial<CabinetForm>) {
   s.changed();
 }
 
+/** Od založení se změnila jen skříň `id` (jiná práce ve výkresu se nesmí slít ani zahodit). */
+function onlyCabinet(a: Model, b: Model, id: Id): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof Model>;
+  keys.delete('cabinets');
+  if ([...keys].some((k) => a[k] !== b[k])) return false;
+  const ids = new Set([...Object.keys(a.cabinets), ...Object.keys(b.cabinets)] as Id[]);
+  ids.delete(id);
+  return [...ids].every((x) => a.cabinets[x] === b.cabinets[x]);
+}
+
 /** Vytvořit: založení a úpravy = jeden krok Zpět; formulář zmizí, editor zůstane. */
 export function finishIntro(s: Session) {
   const it = intros.get(s);
   if (!it) return;
-  s.editor.squash(it.before, 'Nová skříň');
+  if (onlyCabinet(it.before.model, s.model, it.id)) s.editor.squash(it.before, 'Nová skříň');
   intros.delete(s);
   s.changed();
 }
@@ -109,7 +119,8 @@ export function finishIntro(s: Session) {
 export function cancelIntro(s: Session) {
   const it = intros.get(s);
   if (!it) return;
-  s.editor.rollback(it.before);
+  if (onlyCabinet(it.before.model, s.model, it.id)) s.editor.rollback(it.before);
+  else s.run('selection.delete', { cabinetIds: [it.id] });
   intros.delete(s);
   s.changed();
 }

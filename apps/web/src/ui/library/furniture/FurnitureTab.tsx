@@ -46,7 +46,10 @@ function NewCategory({ s }: { s: Session }) {
     closed = true;
     const name = (e.target as HTMLInputElement).value.trim();
     setEdit(false);
-    if (name) void manageAtyp(s, { op: 'createCategory', name }).then(() => setFurnitureUi(s, { cat: name }));
+    if (name)
+      void manageAtyp(s, { op: 'createCategory', name }).then(
+        (r) => r.ok && setFurnitureUi(s, { cat: name }),
+      );
   };
   return (
     <input
