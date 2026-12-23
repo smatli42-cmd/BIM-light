@@ -40,6 +40,10 @@
   inset: 0;
   place-items: center;
 }
+.ts-own {
+  position: absolute;
+  inset: 0;
+}
 .ts-hint {
   flex: none;
   min-height: 2.58rem;

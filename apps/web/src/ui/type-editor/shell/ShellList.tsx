@@ -1,7 +1,7 @@
 // Seznam typů Editoru typů: hledání, Nový ▾ se šablonami, filtr podle skupiny a řádky s miniaturou, hlavní
 // mírou a počtem kusů (docs/maketa-editor-typu.md 3 a 4).
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Icon } from '../../icons/Icon.tsx';
 import { Popover } from '../../kit/Popover.tsx';
 import { found } from './keys.ts';
@@ -17,14 +17,14 @@ function Row({ r, on, onOpen }: { r: TypeRow; on: boolean; onOpen: () => void })
       type="button"
       class={`fp-type${on ? ' on' : ''}`}
       aria-current={on}
-      data-testid={`window-type-${r.mark}`}
-      title={`${r.mark} ${r.name}`}
+      data-testid={`window-type-${r.mark ?? r.id}`}
+      title={r.mark ? `${r.mark} ${r.name}` : r.name}
       onClick={onOpen}
     >
       <Html class="fp-type-pic" svg={r.thumb} />
       <span>
         <b>
-          <i>{r.mark}</i>
+          {r.mark && <i>{r.mark}</i>}
           {r.name}
         </b>
         <small>
@@ -34,6 +34,44 @@ function Row({ r, on, onOpen }: { r: TypeRow; on: boolean; onOpen: () => void })
       </span>
       <em>{r.count ? `${r.count}×` : ''}</em>
     </button>
+  );
+}
+
+/** Skupina seznamu; rozbalovací je otevřená, když je v ní vybraný typ nebo se hledá (`all`). */
+function Group(p: { g: TypeGroup; current: string | null; all: boolean; onOpen: (id: string) => void }) {
+  const { g } = p;
+  const inside = g.rows.some((r) => r.id === p.current);
+  const [opened, setOpened] = useState<boolean | null>(null);
+  // Vybraný typ z jiného okna otevře svou skupinu, i když ji předtím někdo zavřel.
+  useEffect(() => setOpened(null), [inside]);
+  const open = !g.folds || p.all || (opened ?? inside);
+  const sum = g.sum ?? `${g.rows.reduce((n, r) => n + r.count, 0)} ks`;
+  return (
+    <div>
+      {g.folds ? (
+        <h5>
+          <button
+            type="button"
+            class="ts-fold"
+            aria-expanded={open}
+            data-testid={`type-group-${g.id}`}
+            onClick={() => setOpened(!open)}
+          >
+            <span>{g.title}</span>
+            <span>
+              {sum} {open ? '▾' : '▸'}
+            </span>
+          </button>
+        </h5>
+      ) : (
+        <h5>
+          <span>{g.title}</span>
+          <span>{sum}</span>
+        </h5>
+      )}
+      {open &&
+        g.rows.map((r) => <Row key={r.id} r={r} on={r.id === p.current} onOpen={() => p.onOpen(r.id)} />)}
+    </div>
   );
 }
 
@@ -63,6 +101,7 @@ function SearchRow(p: {
   query: string;
   onQuery: (q: string) => void;
   create: (close: () => void) => ComponentChildren;
+  find: string;
 }) {
   return (
     <div class="ts-list-row">
@@ -70,7 +109,7 @@ function SearchRow(p: {
         <Icon name="search" size={16} />
         <input
           type="search"
-          placeholder="Hledat typ…"
+          placeholder={p.find}
           aria-label="Hledat typ"
           data-testid="type-search"
           value={p.query}
@@ -102,30 +141,25 @@ export function ShellList(p: {
   onOpen: (id: string) => void;
   /** Obsah nabídky Nový ▾. */
   create: (close: () => void) => ComponentChildren;
+  find?: string | undefined;
+  findIn?: ((id: string) => string) | undefined;
 }) {
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
+  const textOf = (r: TypeRow) => [r.mark, r.name, r.size, p.findIn?.(r.id)].filter(Boolean).join(' ');
   const shown = p.groups
     .filter((g) => filter === 'all' || g.id === filter)
-    .map((g) => ({ ...g, rows: g.rows.filter((r) => found(`${r.mark} ${r.name} ${r.size}`, query)) }))
+    .map((g) => ({ ...g, rows: g.rows.filter((r) => found(textOf(r), query)) }))
     .filter((g) => g.rows.length);
   return (
     <div class="ts-list">
       <div class="ts-list-head">
-        <SearchRow query={query} onQuery={setQuery} create={p.create} />
+        <SearchRow query={query} onQuery={setQuery} create={p.create} find={p.find ?? 'Hledat typ…'} />
         {p.groups.some((g) => g.chip) && <Filter groups={p.groups} value={filter} onPick={setFilter} />}
       </div>
       <div class="ts-list-scroll" data-testid="type-list">
         {shown.map((g) => (
-          <div key={g.id}>
-            <h5>
-              <span>{g.title}</span>
-              <span>{g.rows.reduce((n, r) => n + r.count, 0)} ks</span>
-            </h5>
-            {g.rows.map((r) => (
-              <Row key={r.id} r={r} on={r.id === p.current} onOpen={() => p.onOpen(r.id)} />
-            ))}
-          </div>
+          <Group key={g.id} g={g} current={p.current} all={!!query.trim()} onOpen={p.onOpen} />
         ))}
         {!shown.length && <p class="fp-note">Žádný typ neodpovídá.</p>}
       </div>

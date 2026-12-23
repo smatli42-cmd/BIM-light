@@ -14,6 +14,7 @@ interface BarProps {
   /** null = druh typu strany nemá, přepínač se neukáže. */
   readonly onSide: ((outside: boolean) => void) | null;
   readonly tools: StageTools | null;
+  readonly aside?: ComponentChildren;
 }
 
 type SideProps = { outside: boolean; onSide: (outside: boolean) => void };
@@ -59,7 +60,7 @@ export function Bar(p: BarProps) {
           {p.tools.bar()}
         </span>
       ) : (
-        p.onSide && <Sides outside={p.outside} onSide={p.onSide} />
+        (p.aside ?? (p.onSide && <Sides outside={p.outside} onSide={p.onSide} />))
       )}
     </div>
   );

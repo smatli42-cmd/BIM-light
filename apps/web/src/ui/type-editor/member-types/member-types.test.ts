@@ -5,7 +5,7 @@ import { tokens } from '../shell/keys.ts';
 import '../type-kinds.ts';
 import { beamDefs, beamHelp, beamSums, massText } from './beam-fields.ts';
 import * as beams from './beam-views.ts';
-import { dimFieldOf } from './ctx.ts';
+import { dimFieldOf } from '../shell/kind.ts';
 import { railingDefs, railingHelp, railingSums } from './railing-fields.ts';
 import * as railings from './railing-views.ts';
 

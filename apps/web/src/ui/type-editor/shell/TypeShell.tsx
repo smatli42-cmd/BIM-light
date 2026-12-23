@@ -14,12 +14,16 @@ import type { DimEditing, StageTools, TypeGroup, TypeSection } from './types.ts'
 
 export interface TypeShellProps extends Pick<
   PreviewProps,
-  'subject' | 'views' | 'help' | 'field' | 'onDraft'
+  'subject' | 'views' | 'help' | 'field' | 'onDraft' | 'aside'
 > {
   readonly groups: readonly TypeGroup[];
   readonly current: string | null;
   readonly onOpen: (id: string) => void;
   readonly create: (close: () => void) => ComponentChildren;
+  /** Nápověda v poli hledání („Cihla, dub, RAL…“). */
+  readonly find?: string | undefined;
+  /** Text, ve kterém se hledá navíc k názvu a míře (poznámka materiálu). */
+  readonly findIn?: ((id: string) => string) | undefined;
   readonly head: HeadProps | null;
   /** Hodnota psaná do kóty v náhledu (null = konec) – pole vpravo ji ukáže zároveň. */
   readonly onDim: (id: string, v: number | null) => void;
@@ -113,7 +117,7 @@ function Center({ p, st, onOver }: { p: TypeShellProps; st: State; onOver: (d: s
   };
   return (
     <div class="ts-center" ref={box}>
-      {p.head && <ShellHead key={p.current} {...p.head} />}
+      {p.head && <ShellHead key={p.current} p={p.head} />}
       {p.head ? (
         <ShellPreview
           subject={p.subject}
@@ -131,6 +135,7 @@ function Center({ p, st, onOver }: { p: TypeShellProps; st: State; onOver: (d: s
           onOver={onOver}
           onPart={show}
           tools={p.tools?.section === st.openId ? p.tools : null}
+          aside={p.aside}
         />
       ) : (
         <p class="ts-empty">{p.empty}</p>
@@ -148,7 +153,14 @@ export function TypeShell(p: TypeShellProps) {
   return (
     <div class="ts-shell" ref={root}>
       <FieldScope help={p.help} setDraft={p.onDraft} onHint={() => undefined}>
-        <ShellList groups={p.groups} current={p.current} onOpen={p.onOpen} create={p.create} />
+        <ShellList
+          groups={p.groups}
+          current={p.current}
+          onOpen={p.onOpen}
+          create={p.create}
+          find={p.find}
+          findIn={p.findIn}
+        />
         <Center key={p.current} p={p} st={st} onOver={setOver} />
         <Sections key={`s${p.current}`} p={p} st={st} />
       </FieldScope>

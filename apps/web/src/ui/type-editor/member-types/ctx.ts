@@ -1,17 +1,8 @@
 // Společný základ editoru typů trámů a zábradlí (docs/maketa-editor-typu-ostatni.md 2.4 a 2.5): popis druhu (čím se
-// typy liší pro hlavu a seznam), kontext sekcí a tabulka číselných polí, kterou sdílí pole, kóta v náhledu i zkušební
-// běh rozepsané hodnoty. Každá změna je příkaz jádra (základ 6).
+// typy liší pro hlavu a seznam) a kontext sekcí. Číselná pole jsou v shell/kind.ts.
 import type { Id, Model } from '@bim-light/core';
-import type { Session } from '../../../session/session.ts';
-import type { Unit } from '../../field-picture/number-step.ts';
-import type { NumDef } from '../layer-types/fields.ts';
-import { bestMatch } from '../shell/keys.ts';
-import type { DimField, TypeGroup } from '../shell/types.ts';
-
-/** Číselné pole; bez jednotky mm. */
-export interface FieldDef extends NumDef {
-  readonly unit?: Unit;
-}
+import type { KindCtx } from '../shell/kind.ts';
+import type { TypeGroup } from '../shell/types.ts';
 
 export interface MemberType {
   readonly id: Id;
@@ -33,30 +24,10 @@ export interface MemberKind {
   readonly groups: (m: Model) => TypeGroup[];
 }
 
-export interface MemberCtx {
-  readonly s: Session;
-  readonly m: Model;
-  readonly id: Id;
-  readonly defs: readonly FieldDef[];
-  /** Hodnota právě psaná do kóty v náhledu – pole vpravo se mění zároveň. */
-  readonly typed: (id: string) => number | undefined;
+export interface MemberCtx extends KindCtx {
   /** Změna typu příkazem update; `false` = jádro ji odmítlo. */
   readonly update: (patch: object) => boolean;
 }
 
 export const isUsed = (kind: MemberKind, m: Model, id: Id): boolean =>
   kind.pieces(m, id).length > 0 || kind.holders(m, id) !== '';
-
-/** Pole kóty s klíči `d` (null = kóta se jen čte). */
-export function dimFieldOf(s: Session, defs: readonly FieldDef[], d: string): DimField | null {
-  const keys = defs.map((x) => x.k);
-  const f = defs[bestMatch(d, keys)];
-  if (!f) return null;
-  return {
-    id: f.id,
-    label: f.label,
-    unit: f.unit ?? 'mm',
-    value: f.value,
-    onSet: (v) => void s.run(f.command, f.params(v)),
-  };
-}

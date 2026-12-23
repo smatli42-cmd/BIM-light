@@ -11,7 +11,7 @@ import { comma1 } from '../../beam-picture/index.ts';
 import type { FieldHint } from '../../field-picture/active-field.ts';
 import { mm } from '../../field-picture/drawing.ts';
 import { shortMaterial } from '../layer-types/summary.ts';
-import type { FieldDef } from './ctx.ts';
+import type { FieldDef } from '../shell/kind.ts';
 
 /** Názvy profilů na dlaždicích; rozměr je typický rozměr profilu, který volba nastaví. */
 export const RAIL_TILES: Readonly<Record<RailProfile, string>> = {

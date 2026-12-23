@@ -22,7 +22,7 @@ import { IconNote, MaterialRow, MaterialsLink, Note } from '../layer-types/contr
 import { TextField, Tiles } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
 import { angleId, beamSums, cutName, massText, SHAPES } from './beam-fields.ts';
-import { Num } from './controls.tsx';
+import { Num } from '../shell/num.tsx';
 import type { MemberCtx } from './ctx.ts';
 
 /** Výchozí tloušťky při změně tvaru (podle velikosti průřezu, zaokrouhleno). */

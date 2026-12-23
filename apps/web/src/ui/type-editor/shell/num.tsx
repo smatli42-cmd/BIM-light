@@ -1,9 +1,9 @@
-// Číselná pole sekcí trámu a zábradlí z tabulky FieldDef (ctx.ts).
+// Číselná pole sekcí z tabulky FieldDef (kind.ts).
 import { NumField } from '../../field-picture/NumField.tsx';
 import { Row } from '../../field-picture/parts.tsx';
-import type { MemberCtx } from './ctx.ts';
+import type { KindCtx } from './kind.ts';
 
-export function NumBox({ c, id }: { c: MemberCtx; id: string }) {
+export function NumBox({ c, id }: { c: KindCtx; id: string }) {
   const d = c.defs.find((x) => x.id === id);
   if (!d) return null;
   return (
@@ -18,7 +18,7 @@ export function NumBox({ c, id }: { c: MemberCtx; id: string }) {
 }
 
 /** Řádek s číslem; pole, které typ nemá, se neukáže. */
-export function Num({ c, id }: { c: MemberCtx; id: string }) {
+export function Num({ c, id }: { c: KindCtx; id: string }) {
   const d = c.defs.find((x) => x.id === id);
   if (!d) return null;
   return (

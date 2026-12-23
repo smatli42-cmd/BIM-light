@@ -9,7 +9,8 @@ import type { IconName } from '../../icons/paths.ts';
 /** Řádek seznamu typů. */
 export interface TypeRow {
   readonly id: string;
-  readonly mark: string;
+  /** Značka typu; druhy bez značky (povrchy, materiály) ji nemají. */
+  readonly mark?: string;
   readonly name: string;
   /** Hlavní míra („1 500 × 1 500“). */
   readonly size: string;
@@ -24,6 +25,10 @@ export interface TypeGroup {
   readonly title: string;
   /** Krátký název ve filtru; bez názvů se filtr neukáže. */
   readonly chip: string;
+  /** Text vpravo v nadpisu místo počtu kusů. */
+  readonly sum?: string;
+  /** Skupina se rozbaluje na místě (kategorie povrchů); otevřená je ta s vybraným typem. */
+  readonly folds?: boolean;
   readonly rows: readonly TypeRow[];
 }
 
@@ -37,6 +42,8 @@ export interface TypeView {
   readonly id: string;
   readonly label: string;
   readonly draw: (size: StageSize, outside: boolean, turn?: Turn) => string;
+  /** Vlastní obsah plochy náhledu místo obrázku z `draw` (popiska, která jde odtáhnout). */
+  readonly body?: () => ComponentChildren;
   /** Na čem obrázek závisí kromě typu (vybrané pole členění): změna ho překreslí. */
   readonly state?: string;
   /** Obrázek jde myší otáčet a kolečkem přiblížit (3D). */

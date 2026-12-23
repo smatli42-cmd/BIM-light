@@ -34,6 +34,8 @@ export interface PreviewProps {
   readonly onPart: (d: string) => void;
   /** Úprava přímo v náhledu (otevřená sekce ji má). */
   readonly tools: StageTools | null;
+  /** Vlastní ovládání vpravo v liště pohledů (na kterém kusu se popiska ukazuje). */
+  readonly aside?: ComponentChildren;
 }
 
 /** px makety na 1 px obrazovky: obrázky jsou v rem (1 rem = 12 px makety), rostou s velikostí rozhraní. */
@@ -69,7 +71,7 @@ function usePicture(
 ): string {
   const last = useRef('');
   return useMemo(() => {
-    if (!view || !size) return '';
+    if (!view || !size || view.body) return '';
     try {
       const svg = view.draw(size, p.outside, turn);
       if (!svg.includes('NaN')) last.current = svg;
@@ -154,9 +156,14 @@ export function ShellPreview(p: PreviewProps) {
         onView={p.onView}
         {...side}
         tools={tools}
+        aside={p.aside}
       />
       <div class={`ts-stage live-picture${view?.turns ? ' turns' : ''}`} ref={ref} {...spin.on} {...parts.on}>
-        <Figure svg={svg} keys={active?.keys ?? tokens(parts.over)} zoom={spin.zoom} />
+        {view?.body ? (
+          <div class="ts-own">{view.body()}</div>
+        ) : (
+          <Figure svg={svg} keys={active?.keys ?? tokens(parts.over)} zoom={spin.zoom} />
+        )}
         {tools && size && <div class="ts-layer">{tools.layer(size, p.outside)}</div>}
         {tools && p.onSide && <SideCaption outside={p.outside} onSide={p.onSide} from={tools.from} />}
         {p.edit && <DimEdit e={p.edit} view={id} onDraft={p.onDraft} onDone={() => p.onEdit(null)} />}

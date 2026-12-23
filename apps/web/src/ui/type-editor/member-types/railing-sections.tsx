@@ -12,7 +12,7 @@ import {
 import { IconNote, MaterialRow, MaterialsLink, Note } from '../layer-types/controls.tsx';
 import { TextField, Tiles } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
-import { Num, NumBox } from './controls.tsx';
+import { Num, NumBox } from '../shell/num.tsx';
 import type { MemberCtx } from './ctx.ts';
 import { INFILL_NAMES, POST_SHORT, RAIL_ORDER, RAIL_TILES, railingSums } from './railing-fields.ts';
 

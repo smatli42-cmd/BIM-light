@@ -4,11 +4,15 @@ import { parseNumber } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { mm } from './drawing.ts';
 import { useScope } from './FieldScope.tsx';
-import { stepValue, type Unit } from './number-step.ts';
+import { DIGITS, stepValue, type Unit } from './number-step.ts';
 
 /** Text hodnoty v poli: mm s mezerami (zlomek na 0,1), úhel nejvýš se dvěma desetinnými místy. */
 export function fieldText(v: number, unit: Unit): string {
-  if (unit === '°') return String(Math.round(v * 100) / 100).replace('.', ',');
+  // Úhel a λ mají víc míst, mezery tisíců nepotřebují.
+  if (DIGITS[unit] > 1) {
+    const k = 10 ** DIGITS[unit];
+    return String(Math.round(v * k) / k).replace('.', ',');
+  }
   const tenths = Math.round(v * 10);
   const rest = Math.abs(tenths % 10);
   if (!rest) return mm(v);
@@ -78,7 +82,7 @@ export function NumField(p: NumFieldProps) {
         onKeyDown={onKeyDown}
         onBlur={commit}
       />
-      {!(p.empty?.words && p.empty.on && text === null) && <u>{unit}</u>}
+      {unit !== '' && !(p.empty?.words && p.empty.on && text === null) && <u>{unit}</u>}
     </span>
   );
 }

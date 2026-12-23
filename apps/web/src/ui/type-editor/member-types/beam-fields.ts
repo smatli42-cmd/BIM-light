@@ -15,7 +15,7 @@ import type { FieldHint } from '../../field-picture/active-field.ts';
 import { mm } from '../../field-picture/drawing.ts';
 import { SHORT_NAMES } from '../../beam-panel/texts.ts';
 import { shortMaterial } from '../layer-types/summary.ts';
-import type { FieldDef } from './ctx.ts';
+import type { FieldDef } from '../shell/kind.ts';
 
 export const SHAPES: readonly (readonly [BeamProfileKind, string])[] = [
   ['rect', 'obdélník'],
