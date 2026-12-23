@@ -84,7 +84,7 @@
   stroke: var(--pic-line);
   stroke-width: 1.1;
 }
-.fp-pic :is(.lc, .lw, .la, .lb, .lr, .lg) {
+.fp-pic :is(.lc, .lw, .la, path.lb, .lr, .lg) {
   fill: none;
   stroke: var(--pic-line);
   stroke-width: 0.9;
@@ -96,7 +96,7 @@
   stroke: var(--accent);
   stroke-width: 1.5;
 }
-.fp-pic .lb {
+.fp-pic path.lb {
   stroke: var(--accent);
   stroke-width: 1.1;
 }

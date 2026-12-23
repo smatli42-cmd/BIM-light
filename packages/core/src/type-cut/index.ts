@@ -17,3 +17,14 @@ export {
   type StairTypeCut,
 } from './stair.ts';
 export { stairTypePlan, type StairPlanStroke, type StairTypePlan } from './stair-plan.ts';
+export {
+  DORMER_SAMPLE,
+  dormerSample,
+  dormerTypeCut,
+  dormerUnder,
+  hostRoofType,
+  mainTop,
+  type DormerCut,
+  type DormerSample,
+} from './dormer.ts';
+export { dormerTypeSolids, roofRise, type DormerPiece, type DormerSolid } from './dormer-solids.ts';

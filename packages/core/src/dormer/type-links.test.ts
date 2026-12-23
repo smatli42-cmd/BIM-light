@@ -105,3 +105,15 @@ describe('fronta 23-3 / okno, které se do čela nevejde', () => {
     expect(setup().notes).toEqual([]);
   });
 });
+
+describe('maketa-editor-typu-ostatni 2.7 / typ stěny vikýře jde upravit', () => {
+  it('maketa-editor-typu-ostatni 2.7 / výchozí stěna vikýře má uloženou skladbu a změna vrstvy ji změní', () => {
+    const s = setup();
+    const typeId = s.type().frontWallTypeId;
+    const band = () => s.f.model.wallTypes[typeId]!.bands[0]!;
+    const layers = () => s.f.model.compositions[band().compositionId ?? '']?.layers;
+    expect(layers()).toEqual(band().layers);
+    s.f.run('wallType.updateLayer', { typeId, bandIndex: 0, layerIndex: 1, thickness: 80 });
+    expect(layers()?.[1]?.thickness).toBe(80);
+  });
+});

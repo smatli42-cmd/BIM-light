@@ -100,6 +100,22 @@ function Landings(p: D) {
   );
 }
 
+/** Podesta typu bez skladby: deska, nebo rám ze schodnic. */
+const LandingForm = (p: D) => (
+  <Row label="Provedení" k={p.row.k} v="d3" box>
+    <Seg
+      label="Provedení podesty"
+      testid={fieldId(p.row, 'form')}
+      options={[
+        ['slab', 'deska'],
+        ['frame', 'rám'],
+      ]}
+      value={p.t.landing}
+      onPick={(v) => v !== p.t.landing && set(p, 'form', v)}
+    />
+  </Row>
+);
+
 export function PartDetail(p: D) {
   const { c, t, row } = p;
   const { part } = row;
@@ -128,20 +144,7 @@ export function PartDetail(p: D) {
           onPick={(v) => set(p, 'bottom', v)}
         />
       )}
-      {row.kind === 'landing' && (
-        <Row label="Provedení" k={row.k} v="d3" box>
-          <Seg
-            label="Provedení podesty"
-            testid={id('form')}
-            options={[
-              ['slab', 'deska'],
-              ['frame', 'rám'],
-            ]}
-            value={t.landing}
-            onPick={(v) => v !== t.landing && set(p, 'form', v)}
-          />
-        </Row>
-      )}
+      {row.kind === 'landing' && <LandingForm {...p} />}
       {part?.kind === 'stringer' && <Stringer {...p} s={part} />}
       <Num c={c} id={id('nosing')} />
       <Num c={c} id={id('sideOffset')} />

@@ -89,3 +89,98 @@
   opacity: 0.45;
   cursor: default;
 }
+/* Karta typu stěny nebo střechy u vikýře: obrázek otevře typ, název nabídne jiný. */
+.fp-root .ts-sections .fp-row.dc-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.33rem;
+}
+.dc-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.dc-card .popover {
+  display: grid;
+  min-width: 0;
+}
+.fp-root .dc-open {
+  padding: 0.42rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  cursor: pointer;
+}
+.fp-root .dc-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  height: auto;
+  padding: 0.42rem 0.75rem 0.42rem 0.42rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.fp-root :is(.dc-open, button.dc-pick):hover {
+  background: var(--btn-hover);
+}
+:is(.dc-card, .dc-item) :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.dc-card, .dc-item) b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+:is(.dc-card, .dc-item) small {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.fp-root .dc-list {
+  display: grid;
+  gap: 1px;
+  width: 27rem;
+  max-height: min(34rem, 70vh);
+  overflow: auto;
+}
+.fp-root .dc-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.67rem;
+  height: auto;
+  padding: 0.33rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.fp-root .dc-item:hover {
+  background: var(--btn-hover);
+}
+.fp-root .dc-item[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+.lp .dc-line {
+  stroke-dasharray: none;
+}
+/* Okno v čele je samostatný prvek – šedě jako okolí. */
+.dc-window .m {
+  fill: var(--pic-2);
+}
+.dc-window :is(.m, .sy) {
+  stroke: var(--pic-line);
+  stroke-width: 0.9;
+}
+.mp .dc-course {
+  opacity: 0.55;
+}
