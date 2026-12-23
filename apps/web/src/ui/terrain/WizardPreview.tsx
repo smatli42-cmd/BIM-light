@@ -1,5 +1,5 @@
 // Náhled vybraného okolí ve 3D (maketa PR1 vpravo): stejná vrstva terénu jako ve 3D okně, jen pevný pohled.
-import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import {
   AmbientLight,
   DirectionalLight,
@@ -81,16 +81,21 @@ function previewContent(grid: GridSource, photo: Photo | null): TerrainContent {
 export function WizardPreview({ grid, photo }: { grid: GridSource | null; photo: Photo | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const preview = useRef<Preview | null>(null);
-  const content = useMemo(() => grid && previewContent(grid, photo), [grid, photo]);
+  // Při tažení rámečku se obrázek přepočítá až po chvíli klidu, jinak by tažení brzdil.
   useEffect(() => {
-    if (!canvas.current || !content) return;
-    try {
-      preview.current ??= new Preview(canvas.current);
-      preview.current.show(content);
-    } catch {
-      // Bez WebGL zůstane prázdné pole, čísla pod ním platí dál.
-    }
-  }, [content]);
+    if (!grid) return;
+    const draw = () => {
+      if (!canvas.current) return;
+      try {
+        preview.current ??= new Preview(canvas.current);
+        preview.current.show(previewContent(grid, photo));
+      } catch {
+        // Bez WebGL zůstane prázdné pole, čísla pod ním platí dál.
+      }
+    };
+    const timer = setTimeout(draw, preview.current ? 150 : 0);
+    return () => clearTimeout(timer);
+  }, [grid, photo]);
   useEffect(() => () => preview.current?.dispose(), []);
   return (
     <div class="tw-preview" data-testid="terrain-preview">

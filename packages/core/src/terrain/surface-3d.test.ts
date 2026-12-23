@@ -143,6 +143,8 @@ describe('navrh-teren 3.6: terén ve 3D', () => {
     const t = new TerrainScene();
     const a = t.of(f.model, view());
     expect(t.of(f.model, view())).toBe(a);
+    f.run('slab.create', { storeyId: f.storeyId, typeId: Object.keys(f.model.slabTypes)[0], rect: { a: { x: 1000, y: 1000 }, b: { x: 2000, y: 2000 } }, topOffset: 3000 }); // prettier-ignore
+    expect(t.of(f.model, view())).toBe(a);
     f.run('project.setGeoreference', { ...GEOREF, elevationBpv: 250.5 });
     expect(t.of(f.model, view())).not.toBe(a);
   });

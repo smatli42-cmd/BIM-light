@@ -9,10 +9,16 @@ import { TerrainWizard } from './wizard.ts';
 const net = { download: async (r: DownloadRequest) => answer(r.url) };
 const dead = { download: () => Promise.reject(Object.assign(new Error('x'), { name: 'TimeoutError' })) };
 
-async function withTerrain() {
+async function withTerrain(parcels = true) {
   const s = new Session(buildSample(findSample('nastroj-3d')!, () => createGlobalId()));
-  const w = new TerrainWizard(s.model, net, '2026-12-23', () => {});
+  const w = new TerrainWizard(
+    () => s.model,
+    net,
+    '2026-12-23',
+    () => {},
+  );
   w.setText('Riegrovy sady, Praha');
+  w.setWant('parcels', parcels);
   await w.search();
   await w.download();
   expect(s.run('terrain.create', w.params()!).ok).toBe(true);
@@ -42,4 +48,10 @@ it('navrh-teren T1a 4 / Načíst znovu při výpadku: projekt beze změny', asyn
 it('navrh-teren T1a / Načíst znovu: vlastní výšky se z ČÚZK nepřepíšou', () => {
   const s = new Session(buildSample(findSample('teren')!, () => createGlobalId()));
   expect(canReload(source(s))).toBe(false);
+});
+
+it('kontrola rozdílu T1a / Načíst znovu: parcely, které v projektu nejsou, nepřidá', async () => {
+  const s = await withTerrain(false);
+  await reloadSource(s, source(s), net);
+  expect(s.model.site!.parcels).toEqual([]);
 });

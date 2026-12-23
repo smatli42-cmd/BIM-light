@@ -12,6 +12,8 @@ interface Drag {
   /** Střed mapy při tažení stojí. */
   readonly view: JtskPoint;
   readonly corner: boolean;
+  /** Rámeček se hne až po 4 px, klik polohu nezmění. */
+  moving: boolean;
 }
 
 const path = (pts: readonly Pt[]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}z`;
@@ -91,13 +93,17 @@ function useDrag(w: TerrainWizard, k: number) {
       center: w.center,
       view: w.center,
       corner: kind === 'corner',
+      moving: false,
     };
     e.preventDefault();
   };
   const move = (e: PointerEvent) => {
     const d = drag.current;
     if (!d) return;
-    const [dx, dy] = [(e.clientX - d.from[0]) / k, (e.clientY - d.from[1]) / k];
+    const [px, py] = [e.clientX - d.from[0], e.clientY - d.from[1]];
+    d.moving ||= Math.hypot(px, py) >= 4;
+    if (!d.moving) return;
+    const [dx, dy] = [px / k, py / k];
     if (!d.corner) return w.moveTo([d.center[0] + dx, d.center[1] - dy]);
     const r = (e.currentTarget as Element).getBoundingClientRect();
     const half = Math.max(
