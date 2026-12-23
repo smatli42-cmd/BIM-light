@@ -24,6 +24,8 @@ const LABELS = {
 export function StairStepSection({ s, st }: { s: Session; st: Stair }) {
   const [step, setStep] = useState(1);
   const [ext, setExt] = useState<Record<string, number | undefined>>({});
+  // Zadaná pole patří obrysu, který z nich vznikl; po Zpět nebo jiné změně stupně už neplatí.
+  const [shape, setShape] = useState<unknown>(undefined);
   const g = stairGeometry(s.model, st);
   if (typeof g === 'string') return null;
   const steps = g.skeleton.steps.filter((x) => x.outline);
@@ -34,16 +36,19 @@ export function StairStepSection({ s, st }: { s: Session; st: Stair }) {
   const shapes = (q.ok ? (q.data as Shape[]) : []).sort(
     (a, b) => Number(b.steps?.includes(cur.number)) - Number(a.steps?.includes(cur.number)),
   );
+  const typed = o === shape ? ext : {};
   const set = (args: Record<string, unknown>) =>
     s.run('stair.setStep', { stairId: st.id, step: cur.number, ...args });
   const apply = (k: string, v: unknown) => {
-    const next = { ...ext, [k]: typeof v === 'number' ? v : undefined };
-    setExt(next);
+    const next = { ...typed, [k]: typeof v === 'number' ? v : undefined };
     const { round, ...e } = next;
-    set({
+    const r = set({
       extend: Object.fromEntries(Object.entries(e).filter(([, x]) => x !== undefined)),
       round: round ?? 0,
     });
+    if (!r.ok) return;
+    setExt(next);
+    setShape(s.model.stairs?.[st.id]?.steps[String(cur.number)]);
   };
   return (
     <Section
@@ -69,7 +74,7 @@ export function StairStepSection({ s, st }: { s: Session; st: Stair }) {
           ))}
         </select>
       </label>
-      <SchemaForm fields={STAIR_STEP_FIELDS} labels={LABELS} value={ext} onChange={apply} />
+      <SchemaForm fields={STAIR_STEP_FIELDS} labels={LABELS} value={typed} onChange={apply} />
       <label>
         Tvar z 2D kresby{' '}
         <select

@@ -112,6 +112,7 @@ function SearchRow(p: {
           placeholder={p.find}
           aria-label="Hledat typ"
           data-testid="type-search"
+          data-typing={p.query ? '' : undefined}
           value={p.query}
           onInput={(e) => p.onQuery(e.currentTarget.value)}
         />

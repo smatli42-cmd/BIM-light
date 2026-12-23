@@ -1,9 +1,10 @@
 // Rozbalovací volba spodní lišty (koncepce rozhraní, část 2 G): tlačítko „popisek ›“, nad ním nabídka
-// v sekcích, zaškrtnutá položka = aktuální stav. Klik mimo nabídku ji zavře.
+// v sekcích, zaškrtnutá položka = aktuální stav. Klik mimo nabídku nebo Esc ji zavře.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
 import { Chevron } from '../kit/Chevron.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { useEsc } from '../kit/use-esc.ts';
 
 export interface MenuItem {
   readonly label: string;
@@ -37,6 +38,7 @@ export function BarMenu(props: {
     window.addEventListener('mousedown', close);
     return () => window.removeEventListener('mousedown', close);
   }, [open]);
+  useEsc(open, () => setOpen(false));
   return (
     <span class="bar-menu" ref={box}>
       <button class="bar-btn" data-testid={props.testid} title={props.title} onClick={() => setOpen(!open)}>

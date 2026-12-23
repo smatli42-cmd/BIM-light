@@ -5,7 +5,10 @@ import type { Session } from './session.ts';
 import { dropMaterialPick } from './material-pick.ts';
 
 /** Co nástroj vloží: typ projektu, nebo šablonu (při prvním použití se zkopíruje do projektu). */
-export type WindowChoice = { readonly typeId: Id } | { readonly template: string };
+export type WindowChoice =
+  | { readonly template: string }
+  /** `from` = šablona, ze které typ vznikl: zmizí-li typ krokem Zpět, vkládá se dál ona. */
+  | { readonly typeId: Id; readonly from?: string };
 
 interface WindowUi {
   choice: Record<WindowKind, WindowChoice>;
@@ -35,6 +38,14 @@ export function windowUi(s: Session): WindowUi {
   return u;
 }
 
+/** Volba, která jde vložit: typ, který v projektu (už) není, nahradí jeho šablona. */
+export function placedChoice(s: Session, kind: WindowKind): { typeId: Id } | { template: string } {
+  const c = windowUi(s).choice[kind];
+  if ('template' in c) return { template: c.template };
+  if (s.model.windowTypes[c.typeId]) return { typeId: c.typeId };
+  return { template: c.from ?? (kind === 'door' ? 'dvere-1k' : 'okno-1k') };
+}
+
 /** Typ projektu z volby (nebo null, když je zvolená šablona či typ zmizel). */
 export function chosenType(s: Session, kind: WindowKind): WindowType | null {
   const c = windowUi(s).choice[kind];
@@ -45,7 +56,7 @@ export function chosenType(s: Session, kind: WindowKind): WindowType | null {
 export function choiceSize(s: Session, kind: WindowKind): { width: number; height: number; sill: number } {
   const t = chosenType(s, kind);
   if (t) return t;
-  const c = windowUi(s).choice[kind];
+  const c = placedChoice(s, kind);
   const tpl = 'template' in c ? templateByKey(c.template) : undefined;
   return tpl ?? { width: 900, height: 1200, sill: kind === 'door' ? 0 : 900 };
 }

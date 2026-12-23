@@ -6,6 +6,9 @@ import { fieldKeepsKey } from '../keys/field.ts';
 import { at } from '../testing/house-session.ts';
 import { Session } from './session.ts';
 import { switchSet } from './sets.ts';
+import { materialUses } from '../ui/surface-picture/material-stack.ts';
+import { keepWindowType } from '../ui/type-editor/window-types/type-actions.ts';
+import { windowUi } from './window-state.ts';
 import { stairDefaults } from './stair-defaults.ts';
 import { activate, setLayout } from './windows.ts';
 
@@ -117,5 +120,48 @@ describe('revize rozhraní 2026-12-24: jeden krok Zpět', () => {
     expect(ids.map((id) => !!s.model.dimensions[id]!.locked)).toEqual([false, false]);
     s.undo();
     expect(s.model).toBe(before);
+  });
+});
+
+describe('revize rozhraní 2026-12-24: okna, typy, materiály', () => {
+  it('základ 6: po Zpět vloží nástroj Okno dál zvolenou šablonu, i když typ zmizel s oknem (RR-60)', () => {
+    const { s, click } = start('door');
+    windowUi(s).choice.door = { template: 'dvere-2k' };
+    s.run('wall.create', {
+      storeyId: s.storeyId,
+      typeId: Object.keys(s.model.wallTypes)[0],
+      path: { kind: 'line', start: { x: 0, y: 0 }, end: { x: 8000, y: 0 } },
+    });
+    const p = s.viewport.toScreen({ x: 3000, y: 0 });
+    click(p.x, p.y);
+    const size = Object.values(s.model.openings).map((o) => o.width);
+    expect(size).toHaveLength(1);
+    s.undo();
+    expect(Object.values(s.model.openings)).toHaveLength(0);
+    click(p.x, p.y);
+    expect(Object.values(s.model.openings).map((o) => o.width)).toEqual(size);
+  });
+
+  it('základ 6: Znovu otevře v Editoru typů i jediný vrácený typ okna a povrchu (RR-58)', () => {
+    const s = new Session();
+    s.typeEditor = 'windows';
+    const r = s.run('windowType.create', { template: 'okno-1k' });
+    const id = r.ok ? r.created[0]! : '';
+    s.undo();
+    s.typeEditor = id;
+    keepWindowType(s);
+    expect(s.typeEditor).not.toBe(id);
+    s.redo();
+    keepWindowType(s);
+    expect(s.typeEditor).toBe(id);
+  });
+
+  it('základ 21: použití materiálu v typu základu se ukáže, ale neotevírá záložku stěn (RR-54)', () => {
+    const s = new Session();
+    const r = s.run('footingType.create', { from: 'strip-400', name: 'Pas' });
+    if (!r.ok) throw new Error(r.error.message);
+    const type = s.model.footingTypes[r.created[0]!]!;
+    const use = materialUses(s.model, type.parts[0]!.materialId).find((u) => u.id === type.id);
+    expect(use).toMatchObject({ kind: 'základ', opens: false });
   });
 });

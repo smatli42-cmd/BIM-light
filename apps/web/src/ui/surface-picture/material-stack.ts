@@ -25,6 +25,7 @@ const KIND: Readonly<Record<string, string>> = {
   stairTypes: 'schodiště',
   railingTypes: 'zábradlí',
   windowTypes: 'okno, dveře',
+  footingTypes: 'základ',
   cabinets: 'nábytek',
   cabinetTypes: 'typ nábytku',
   frontStyles: 'styl čela',
@@ -60,6 +61,7 @@ export function materialUses(m: Model, materialId: Id): MaterialUse[] {
         'itemTypes',
         'worktops',
         'elements',
+        'footingTypes',
       ].includes(h.part);
       const name = rec?.name ? typed({ ...rec, name: rec.name }) : (rec?.mark ?? KIND[h.part] ?? '');
       out.set(h.id, { id: h.id, name, kind: KIND[h.part] ?? '', opens });

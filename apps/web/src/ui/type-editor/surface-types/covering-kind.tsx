@@ -247,6 +247,5 @@ export const COVERING_KIND: KindEditor = {
 
 /** Po Zpět / Znovu mohl otevřený typ zmizet. */
 export function keepCovering(s: Session): void {
-  if (s.typeEditor && s.typeEditor !== COVERINGS_TAB && !s.model.coveringTypes[s.typeEditor])
-    s.typeEditor = rowIds(s)[0] ?? COVERINGS_TAB;
+  if (s.typeEditor && !s.model.coveringTypes[s.typeEditor]) s.typeEditor = rowIds(s)[0] ?? COVERINGS_TAB;
 }

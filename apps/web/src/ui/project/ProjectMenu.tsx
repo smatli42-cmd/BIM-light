@@ -2,7 +2,7 @@
 // Uložit do šablony…, Otevřít…, Uložit, Uložit jako…, Verze, Exportovat PDF…, Exportovat IFC,
 // výběr do souboru a ze souboru (kopie mezi projekty), Připojit / Odpojit AI (most naživo), Poslední projekty.
 import type { ArchiveMeta } from '@bim-light/core';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { browserArchive } from '../../platform/project-platform.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
@@ -18,6 +18,7 @@ import { exportIfcFile } from '../ExportIfc.tsx';
 import { pasteFromFile, saveSelectionFile } from '../../interaction/clip-share.ts';
 import { connectAi, disconnectAi, liveLink } from '../../ai/live/live-link.ts';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
+import { useEsc } from '../kit/use-esc.ts';
 
 const RECENT = 8;
 
@@ -82,11 +83,19 @@ export function ProjectMenu({ s }: { s: Session }) {
   const news = useTemplateNews(s, open);
   const closeDialog = () => setDialog(null);
   const close = () => setOpen(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEsc(open, close);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => !box.current?.contains(e.target as Node) && close();
+    window.addEventListener('mousedown', away);
+    return () => window.removeEventListener('mousedown', away);
+  }, [open]);
   const item = (testid: string, label: string, run: () => void, shortcut?: string) => (
     <MenuItem testid={testid} label={label} shortcut={shortcut} onClick={() => (close(), run())} />
   );
   return (
-    <div class="settings-menu project-menu">
+    <div class="settings-menu project-menu" ref={box}>
       <button
         data-testid="project-menu"
         title="Soubor: nový projekt, otevřít, uložit"

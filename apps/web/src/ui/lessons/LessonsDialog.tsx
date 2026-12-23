@@ -15,7 +15,10 @@ export function LessonsDialog({ s, onClose }: { s: Session; onClose: () => void 
         role="dialog"
         aria-label="Průvodní lekce"
         data-testid="lessons-dialog"
-        onKeyDown={(e) => e.key === 'Escape' && onClose()}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') onClose();
+        }}
       >
         <div class="content-head">
           <h2 class="content-title">Průvodní lekce</h2>

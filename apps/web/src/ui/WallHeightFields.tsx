@@ -12,6 +12,7 @@ import {
   type WallTopChoice,
 } from '@bim-light/core';
 import { WallTopSelect } from './WallTopSelect.tsx';
+import { oneStep } from '../session/history.ts';
 import type { Session } from '../session/session.ts';
 import { NumberInput } from './NumberInput.tsx';
 
@@ -34,6 +35,10 @@ function slabName(s: Session, top: HeightTop): string {
   const slab = s.model.elements[top.slabId];
   return slab ? ` – deska ${s.model.slabTypes[slab.typeId]?.name ?? ''}` : '';
 }
+
+/** Odsazení vršku: stěna s pevnou výškou se naváže stejně jako první, jinak zůstane na svém podlaží nebo desce. */
+const withOffset = (own: HeightTop, first: HeightTop, offset: number): HeightTop =>
+  own.kind === 'height' ? (first.kind === 'height' ? own : { ...first, offset }) : { ...own, offset };
 
 /** Volba Vršku: Ke střeše / K desce připojí, jinak výška (u stěny u střechy zároveň odpojí). */
 function pickTop(s: Session, walls: Wall[], c: WallTopChoice, set: (next: Input) => void) {
@@ -59,6 +64,11 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
   const wallIds = walls.map((w) => w.id);
   const set = (next: Input, detachRoof = false) =>
     s.run('wall.setHeight', { wallIds, height: next, ...(detachRoof && { detachRoof }) });
+  // Jedno číslo se změní všem, ostatní části výšky zůstanou každé stěně její (Revit, Archicad).
+  const setEach = (next: (own: HeightBinding) => Input) =>
+    oneStep(s, 'Výška stěn', () => {
+      for (const w of walls) s.run('wall.setHeight', { wallIds: [w.id], height: next(w.height) });
+    });
   const r = resolveHeight(s.model, h);
   const top = h.top;
   const roof = walls.some((w) => !!w.roofAttach);
@@ -69,7 +79,7 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
         label="Spodek: odsazení od podlaží (mm)"
         testid="h-base-offset"
         value={h.baseOffset}
-        onSet={(v) => set({ baseOffset: v, top })}
+        onSet={(v) => setEach((own) => ({ baseOffset: v, top: own.top }))}
       />
       <WallTopSelect
         choices={wallTopChoices(s.model, h, walls)}
@@ -82,14 +92,14 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
           label="Výška (mm)"
           testid="h-top-value"
           value={top.value}
-          onSet={(v) => set({ baseOffset: h.baseOffset, top: { kind: 'height', value: v } })}
+          onSet={(v) => setEach((own) => ({ baseOffset: own.baseOffset, top: { kind: 'height', value: v } }))}
         />
       ) : (
         <Num
           label={top.kind === 'slab' ? 'Vršek: odsazení od spodního líce desky (mm)' : 'Vršek: odsazení (mm)'}
           testid="h-top-offset"
           value={top.offset}
-          onSet={(v) => set({ baseOffset: h.baseOffset, top: { ...top, offset: v } })}
+          onSet={(v) => setEach((own) => ({ baseOffset: own.baseOffset, top: withOffset(own.top, top, v) }))}
         />
       )}
       <p class="muted" data-testid="h-result">

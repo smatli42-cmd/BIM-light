@@ -4,6 +4,7 @@
 import type { Id, View } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { oneStep } from '../../session/history.ts';
 
 function NewRule({ s, v }: { s: Session; v: View }) {
   const layers = Object.values(s.model.display.layers).filter((l) => l.kind === 'category');
@@ -12,13 +13,15 @@ function NewRule({ s, v }: { s: Session; v: View }) {
   const add = () => {
     const layer = s.model.display.layers[layerId];
     if (!layer) return;
-    const r = s.run('rule.create', {
-      name: `${layer.name} ${color}`,
-      conditions: [{ property: 'category', op: 'in', value: [...layer.categories] }],
-      effect: { lineColor: color },
+    oneStep(s, 'Pravidlo pohledu', () => {
+      const r = s.run('rule.create', {
+        name: `${layer.name} ${color}`,
+        conditions: [{ property: 'category', op: 'in', value: [...layer.categories] }],
+        effect: { lineColor: color },
+      });
+      const id = r.ok ? r.created[0] : undefined;
+      if (id) s.run('view.setRules', { viewId: v.id, ruleIds: [id, ...(v.local.ruleIds ?? [])] });
     });
-    const id = r.ok ? r.created[0] : undefined;
-    if (id) s.run('view.setRules', { viewId: v.id, ruleIds: [id, ...(v.local.ruleIds ?? [])] });
   };
   return (
     <div class="view-rule-new">

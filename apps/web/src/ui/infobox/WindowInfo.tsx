@@ -4,6 +4,7 @@ import { handOf, KIND_NAMES, openingSillHeight, type Opening, type WindowType } 
 import type { Session } from '../../session/session.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { WindowTagFields } from './WindowTagFields.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const STATUS = [
   ['new', 'nový'],
@@ -11,7 +12,11 @@ const STATUS = [
   ['demolished', 'bourání'],
 ] as const;
 
-function TypeSelect({ s, ids, t }: { s: Session; ids: string[]; t: WindowType }) {
+function TypeSelect({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) {
+  // Typ okna dostanou jen okna, typ dveří jen dveře (výběr může být smíšený).
+  const ids = ops
+    .filter((o) => o.fill && s.model.windowTypes[o.fill.typeId]?.kind === t.kind)
+    .map((o) => o.id);
   // Okno ve stěně nabízí jen typy do stěny – střešní okno jde jen do střechy (Rozhodl Code 48).
   const types = Object.values(s.model.windowTypes).filter((x) => x.kind === t.kind && !x.roof);
   return (
@@ -52,13 +57,13 @@ function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) 
   const update = (k: string, v: unknown) => s.run('opening.update', { openingIds: ids, [k]: v });
   return (
     <div data-testid="window-instance">
-      <TypeSelect s={s} ids={ids} t={t} />
+      <TypeSelect s={s} ops={ops} t={t} />
       <p>
         Otvor {first.width} × {first.height} mm (z typu) · {first.fill ? handOf(t, first.fill) || '–' : ''}
       </p>
       <label>
         Parapet
-        <input
+        <Input
           type="number"
           data-testid="window-sill"
           value={Math.round(openingSillHeight(s.model, first) * 10) / 10}

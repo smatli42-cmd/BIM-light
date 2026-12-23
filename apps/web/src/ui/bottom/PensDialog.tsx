@@ -8,7 +8,16 @@ export function PensDialog({ s, onClose }: { s: Session; onClose: () => void }) 
   const t = s.model.display.penTable;
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="dialog panel" role="dialog" data-testid="pens-dialog">
+      <div
+        class="dialog pens-dialog panel"
+        role="dialog"
+        tabIndex={-1}
+        data-testid="pens-dialog"
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Escape') onClose();
+        }}
+      >
         <div class="find-head">
           <strong>Pera a barvy</strong>
           <IconButton icon="close" label="Zavřít" onClick={onClose} />

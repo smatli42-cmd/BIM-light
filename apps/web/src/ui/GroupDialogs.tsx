@@ -43,7 +43,8 @@ function NameDialog(p: {
         data-testid="group-dialog"
         onKeyDown={(e) => {
           e.stopPropagation();
-          if (e.key === 'Enter') ok();
+          // Enter na tlačítku stiskne to tlačítko (Zrušit), jinde okno potvrdí.
+          if (e.key === 'Enter' && !(e.target as Element).closest('button')) ok();
           if (e.key === 'Escape') cancel();
         }}
       >

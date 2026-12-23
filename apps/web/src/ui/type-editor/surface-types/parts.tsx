@@ -157,6 +157,7 @@ function LookTree(p: {
         class="fp-text"
         placeholder="Cihla, dub, RAL…"
         data-testid="look-search"
+        data-typing={q ? '' : undefined}
         value={q}
         onInput={(e) => setQ(e.currentTarget.value)}
       />

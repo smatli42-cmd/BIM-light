@@ -16,6 +16,7 @@ import { Section } from '../infobox/Section.tsx';
 import { MaterialField } from '../materials/MaterialPicker.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { Num, OptNum, Pick } from './StairFields.tsx';
+import { oneStep } from '../../session/history.ts';
 
 const STRUCTURES = STAIR_STRUCTURES.map((k) => [k, STAIR_STRUCTURE_NAMES[k]] as const);
 const LIBRARY = STAIR_TYPE_LIBRARY.map((x) => [x.key, STAIR_STRUCTURE_NAMES[x.structure]] as const);
@@ -78,9 +79,11 @@ export function StairTypeHeader(props: { s: Session; t: StairType | undefined; p
         value=""
         items={[['', 'vyber konstrukci…'] as const, ...LIBRARY]}
         on={(from) => {
-          const r = from ? s.run('stairType.create', { from }) : null;
-          const id = r?.ok ? r.created?.[0] : undefined;
-          if (id) props.pick(id);
+          oneStep(s, 'Nový typ schodiště', () => {
+            const r = from ? s.run('stairType.create', { from }) : null;
+            const id = r?.ok ? r.created?.[0] : undefined;
+            if (id) props.pick(id);
+          });
         }}
       />
     </>

@@ -73,6 +73,9 @@ export function WallCopingSection({ s, walls }: { s: Session; walls: Wall[] }) {
   const ids = walls.map((x) => x.id);
   const set = (coping: Record<string, unknown> | null) => s.run('wall.setCoping', { wallIds: ids, coping });
   const c = w.coping;
+  // Přesah, spád a materiál jen stěnám s oplechováním; ostatním ho dá až zaškrtnutí.
+  const change = (coping: Record<string, unknown>) =>
+    s.run('wall.setCoping', { wallIds: walls.filter((x) => x.coping).map((x) => x.id), coping });
   return (
     <Section title="Oplechování koruny" info={INFO} testid="wall-coping">
       <label class="check">
@@ -84,7 +87,7 @@ export function WallCopingSection({ s, walls }: { s: Session; walls: Wall[] }) {
         />
         Oplechování
       </label>
-      {c && <CopingFields s={s} coping={c} set={set} />}
+      {c && <CopingFields s={s} coping={c} set={change} />}
       {walls.length === 1 && <Parapet s={s} wall={w} />}
     </Section>
   );

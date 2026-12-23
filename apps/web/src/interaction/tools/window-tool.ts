@@ -19,7 +19,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../../session/session.ts';
-import { choiceSize, windowUi } from '../../session/window-state.ts';
+import { choiceSize, placedChoice, windowUi } from '../../session/window-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
 interface Place {
@@ -51,7 +51,7 @@ export class WindowTool implements Tool {
     return {
       wallId: p.wallId,
       offset: p.offset,
-      ...u.choice[this.kind],
+      ...placedChoice(this.s, this.kind),
       openSide: p.openSide,
       mirror: u.mirror,
       status: this.s.options.newStatus,
@@ -86,10 +86,13 @@ export class WindowTool implements Tool {
     if (p.button !== 0) return;
     this.at = this.place(p);
     if (!this.at) return;
+    const chosen = placedChoice(this.s, this.kind);
     const r = this.s.run('window.place', this.params(this.at));
     // Šablona se zkopírovala do projektu jako typ: další kliky vkládají ten typ.
     const typeId = r.ok ? r.created[1] : undefined;
-    if (typeId) windowUi(this.s).choice[this.kind] = { typeId };
+    if (typeId)
+      windowUi(this.s).choice[this.kind] =
+        'template' in chosen ? { typeId, from: chosen.template } : { typeId };
   }
 
   move(p: PointerInfo) {

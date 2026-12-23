@@ -9,7 +9,7 @@ import {
 } from '@bim-light/core';
 import { roofWindowDefaults, roofWindowTypeValue } from '../../session/roof-window-defaults.ts';
 import type { Session } from '../../session/session.ts';
-import { windowUi } from '../../session/window-state.ts';
+import { placedChoice, windowUi } from '../../session/window-state.ts';
 import type { Drafts } from '../field-picture/FieldScope.tsx';
 import { NumField } from '../field-picture/NumField.tsx';
 import { panelStore } from '../field-picture/panel-memory.ts';
@@ -39,10 +39,9 @@ function choiceOf(s: Session, kind: NewKind): Choice {
     const own = s.model.windowTypes[v];
     return own ? { value: `t:${v}`, type: own } : fromTemplate(s, v);
   }
-  const c = windowUi(s).choice[kind];
-  const own = 'typeId' in c ? s.model.windowTypes[c.typeId] : undefined;
-  if (own) return { value: `t:${own.id}`, type: own };
-  return fromTemplate(s, 'template' in c ? c.template : kind === 'door' ? 'dvere-1k' : 'okno-1k');
+  const c = placedChoice(s, kind);
+  if ('template' in c) return fromTemplate(s, c.template);
+  return { value: `t:${c.typeId}`, type: s.model.windowTypes[c.typeId] as WindowType };
 }
 
 /** Šablona, ze které už v projektu typ je, vloží ten typ. */

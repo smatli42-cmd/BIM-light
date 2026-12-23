@@ -3,6 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { useEsc } from '../kit/use-esc.ts';
 
 const HOLD_MS = 450;
 
@@ -46,6 +47,7 @@ export function WallTypePick({ s, children }: { s: Session; children: ComponentC
     window.addEventListener('mousedown', close);
     return () => window.removeEventListener('mousedown', close);
   }, [open]);
+  useEsc(open, () => setOpen(false));
   return (
     <span
       class="has-pick"

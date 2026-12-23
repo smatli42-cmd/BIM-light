@@ -4,6 +4,8 @@ import type { SectionPreset } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import { OptionalMm, type SectionValues } from './SectionFields.tsx';
+import { Input } from '../kit/Input.tsx';
+import { oneStep } from '../../session/history.ts';
 
 function PresetFields({ s, preset }: { s: Session; preset: SectionPreset }) {
   const update = (patch: Record<string, unknown>) =>
@@ -12,7 +14,7 @@ function PresetFields({ s, preset }: { s: Session; preset: SectionPreset }) {
     <>
       <label>
         Název
-        <input
+        <Input
           data-testid="section-preset-name"
           value={preset.name}
           onChange={(e) => update({ name: e.currentTarget.value })}
@@ -49,12 +51,14 @@ export function StyleTab(p: {
   const { s } = p;
   const preset = p.presetId ? s.model.sectionPresets[p.presetId] : undefined;
   const create = () => {
-    const r = s.run('sectionPreset.create', {
-      name: 'Nový styl řezu',
-      depth: p.values.depth,
-      farClip: p.values.farClip,
+    oneStep(s, 'Nový styl řezu', () => {
+      const r = s.run('sectionPreset.create', {
+        name: 'Nový styl řezu',
+        depth: p.values.depth,
+        farClip: p.values.farClip,
+      });
+      if (r.ok && r.created[0]) p.onPick(r.created[0]);
     });
-    if (r.ok && r.created[0]) p.onPick(r.created[0]);
   };
   return (
     <Section

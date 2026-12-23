@@ -43,10 +43,10 @@ export function MaterialLibrary({ s, onDone }: { s: Session; onDone: () => void 
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const missing = materialCatalog().filter(
-    (e) => !catalogInProject(s.model, e) && (!q || e.material.name.toLowerCase().includes(q)),
-  );
-  const keys = chosen.filter((k) => missing.some((e) => e.key === k));
+  const absent = materialCatalog().filter((e) => !catalogInProject(s.model, e));
+  const missing = absent.filter((e) => !q || e.material.name.toLowerCase().includes(q));
+  // Zaškrtnuté zůstane i pod jiným hledáním; zmizí, jen když ho projekt mezitím dostal.
+  const keys = chosen.filter((k) => absent.some((e) => e.key === k));
   const toggle = (k: string) => setChosen(keys.includes(k) ? keys.filter((x) => x !== k) : [...keys, k]);
   const load = () => {
     const r = s.run('material.load', { keys });
@@ -64,7 +64,7 @@ export function MaterialLibrary({ s, onDone }: { s: Session; onDone: () => void 
         value={query}
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
-      {missing.length === 0 && <p class="hint">Všechny materiály knihovny už projekt má.</p>}
+      {absent.length === 0 && <p class="hint">Všechny materiály knihovny už projekt má.</p>}
       <ul class="material-list">
         {MATERIAL_CATEGORIES.map((cat) => {
           const items = missing.filter((e) => e.material.category === cat);

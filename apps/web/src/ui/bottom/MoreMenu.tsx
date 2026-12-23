@@ -6,6 +6,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { MenuItem } from '../kit/Menu.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { useEsc } from '../kit/use-esc.ts';
 
 /** Přepínač nebo povel s ikonou a popiskem (dřív samostatná ikona v liště). */
 export interface MoreToggle {
@@ -58,14 +59,10 @@ export function MoreMenu(p: {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('mousedown', close);
-    window.addEventListener('keydown', esc);
-    return () => {
-      window.removeEventListener('mousedown', close);
-      window.removeEventListener('keydown', esc);
-    };
+    return () => window.removeEventListener('mousedown', close);
   }, [open]);
+  useEsc(open, () => setOpen(false));
   // Výběr položky (i ve vnořené nabídce) nabídku zavře; číselná pole ne.
   const pick = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest('[role="menuitem"]')) setOpen(false);

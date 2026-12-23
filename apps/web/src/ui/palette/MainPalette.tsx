@@ -15,6 +15,7 @@ import { setEntries } from './main-entries.ts';
 import { MODEL_SET, SHEET_SET } from './main-sets.ts';
 import { terrainSelected } from '../../session/terrain-ui.ts';
 import { openTerrain } from '../terrain/open.ts';
+import { useEsc } from '../kit/use-esc.ts';
 
 /** Seznam nábytku vedle palety; klik mimo nebo Esc ho zavře. */
 function FurnitureLib({ s, close }: { s: Session; close: () => void }) {
@@ -24,6 +25,7 @@ function FurnitureLib({ s, close }: { s: Session; close: () => void }) {
     window.addEventListener('mousedown', out);
     return () => window.removeEventListener('mousedown', out);
   }, []);
+  useEsc(true, close);
   return (
     <div class="cpal-lib" ref={box}>
       <FurnitureList s={s} close={close} />

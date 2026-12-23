@@ -2,6 +2,7 @@
 // „oříznout ke střeše“): připojená stěna má vršek po spodním líci střechy (štít, nadezdívka).
 // Zápis jedním příkazem wall.attachRoof / wall.detachRoof.
 import { roofAboveWall, wallHeight, type Wall } from '@bim-light/core';
+import { oneStep } from '../session/history.ts';
 import type { Session } from '../session/session.ts';
 import { NumberInput } from './NumberInput.tsx';
 
@@ -47,7 +48,14 @@ export function WallRoofFields({ s, walls }: { s: Session; walls: Wall[] }) {
         <NumberInput
           testid="wall-roof-offset"
           value={attach.offset}
-          onSet={(v) => s.run('wall.attachRoof', { wallIds, roofId: attach.roofId, offset: v })}
+          onSet={(v) =>
+            // Jen připojené stěny a každá ke své střeše; nepřipojené se nemění.
+            oneStep(s, 'Odsazení od střechy', () => {
+              for (const w of walls)
+                if (w.roofAttach)
+                  s.run('wall.attachRoof', { wallIds: [w.id], roofId: w.roofAttach.roofId, offset: v });
+            })
+          }
         />
       </label>
       <button data-testid="wall-roof-detach" onClick={() => s.run('wall.detachRoof', { wallIds })}>

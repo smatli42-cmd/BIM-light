@@ -5,6 +5,7 @@ import { useEffect } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { deleteView, duplicateView } from '../../session/view-actions.ts';
 import { openInActive } from '../../session/windows.ts';
+import { useEsc } from '../kit/use-esc.ts';
 
 export function ViewRowMenu(p: { s: Session; v: View; onRename: () => void; onClose: () => void }) {
   const { s, v, onClose } = p;
@@ -15,6 +16,7 @@ export function ViewRowMenu(p: { s: Session; v: View; onRename: () => void; onCl
     document.addEventListener('mousedown', off);
     return () => document.removeEventListener('mousedown', off);
   }, [onClose]);
+  useEsc(true, onClose);
   const item = (label: string, testid: string, fn: () => void, cls = '') => (
     <button
       role="menuitem"

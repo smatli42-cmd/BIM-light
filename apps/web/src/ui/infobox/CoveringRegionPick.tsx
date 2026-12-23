@@ -15,6 +15,8 @@ import {
   unmergeSelected,
 } from '../room-elevation/part-actions.ts';
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
+import { Input } from '../kit/Input.tsx';
+import { oneStep } from '../../session/history.ts';
 
 const m2 = (mm2: number) => (mm2 / 1e6).toFixed(2).replace('.', ',');
 
@@ -23,7 +25,7 @@ function Grid({ s }: { s: Session }) {
   const [cols, setCols] = useState(2);
   const [rows, setRows] = useState(2);
   const num = (v: number, set: (n: number) => void, testid: string) => (
-    <input
+    <Input
       type="number"
       min={1}
       max={20}
@@ -93,7 +95,12 @@ export function RegionPick({ s, r, onFree }: { s: Session; r: Room; onFree?: () 
     .filter((t) => onSurface(t, surface) && t.region && ids.includes(t.region))
     .reduce((sum, t) => sum + t.area, 0);
   const setType = (typeId: string | null) =>
-    s.run('covering.setPart', { roomId: r.id, surface, partId: part.id, typeId });
+    oneStep(s, 'Úprava dílů', () => {
+      // Příkaz mění jeden díl; díl, který typ už má, vynechat.
+      for (const p of divisionAt(r, surface).parts)
+        if (ids.includes(p.id) && p.typeId !== typeId)
+          s.run('covering.setPart', { roomId: r.id, surface, partId: p.id, typeId });
+    });
   return (
     <div class="ib-face" data-testid="covering-region-pick">
       <div class="ib-row">

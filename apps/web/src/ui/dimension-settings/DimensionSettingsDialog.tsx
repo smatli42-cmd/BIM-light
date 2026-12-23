@@ -16,6 +16,7 @@ import { useSession } from '../use-session.ts';
 import { DimensionFields } from './DimensionFields.tsx';
 import { FontPicker } from './FontPicker.tsx';
 import { TextStyleFields } from './TextStyleFields.tsx';
+import { oneStep } from '../../session/history.ts';
 
 export { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 
@@ -30,10 +31,12 @@ function saveAsStyle(
 ) {
   const name = window.prompt('Název nového stylu', `${name0} – kóty`)?.trim();
   if (!name) return;
-  const r = s.run('style.create', { name, fromStyleId: styleId, dimension: dim });
-  const id = r.ok ? r.created[0] : undefined;
-  if (id && sectionId) s.run('section.update', { sectionId, styleId: id });
-  else if (id) s.run('view.setStyle', { viewId: s.view.id, styleId: id });
+  oneStep(s, 'Nový styl z nastavení kót', () => {
+    const r = s.run('style.create', { name, fromStyleId: styleId, dimension: dim });
+    const id = r.ok ? r.created[0] : undefined;
+    if (id && sectionId) s.run('section.update', { sectionId, styleId: id });
+    else if (id) s.run('view.setStyle', { viewId: s.view.id, styleId: id });
+  });
 }
 
 /** Tlačítka okna: Výchozí (ČSN), Uložit jako styl…, Hotovo. */

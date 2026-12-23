@@ -8,6 +8,7 @@ import { setOsnap } from '../../session/osnap.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { GridItems } from './GridItems.tsx';
+import { useEsc } from '../kit/use-esc.ts';
 
 function change(s: Session, c: Parameters<typeof setOsnap>[1]) {
   const err = setOsnap(s, c);
@@ -69,10 +70,9 @@ export function useCloseOutside(open: boolean, close: () => void) {
   useEffect(() => {
     if (!open) return;
     const down = (e: MouseEvent) => !box.current?.contains(e.target as Node) && close();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && close();
     window.addEventListener('mousedown', down);
-    window.addEventListener('keydown', key);
-    return () => (window.removeEventListener('mousedown', down), window.removeEventListener('keydown', key));
+    return () => window.removeEventListener('mousedown', down);
   }, [open]);
+  useEsc(open, close);
   return box;
 }

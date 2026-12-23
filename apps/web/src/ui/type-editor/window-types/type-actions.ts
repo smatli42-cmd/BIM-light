@@ -45,6 +45,6 @@ function remove(s: Session, t: WindowType) {
 
 /** Po Zpět / Znovu mohl otevřený typ zmizet: zůstat u oken a dveří. */
 export function keepWindowType(s: Session) {
-  if (s.typeEditor && s.typeEditor !== WINDOWS_TAB && !s.model.windowTypes[s.typeEditor])
+  if (s.typeEditor && !s.model.windowTypes[s.typeEditor])
     s.typeEditor = Object.keys(s.model.windowTypes)[0] ?? WINDOWS_TAB;
 }

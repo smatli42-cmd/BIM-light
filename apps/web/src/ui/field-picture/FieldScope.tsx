@@ -63,15 +63,17 @@ export function FieldScope(p: {
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const active = useMemo(() => new ActiveField(), []);
+  // Věty závisí na typu, který panel ukazuje (názvy a tloušťky vrstev): posluchač čte vždy ty poslední.
+  const now = useRef(p);
+  now.current = p;
   const scope = useMemo(() => ({ active, setDraft: p.setDraft }), [active, p.setDraft]);
   useEffect(() => {
     if (!ref.current) return;
     return watchFields(ref.current, (el) => {
-      const info = el && fieldInfo(el.dataset, p.help);
+      const info = el && fieldInfo(el.dataset, now.current.help);
       active.set(info);
-      p.onHint(info?.hint ?? null);
+      now.current.onHint(info?.hint ?? null);
     });
-    // Nápověda a příjemce věty se za života panelu nemění.
   }, []);
   return (
     <div class="fp-root" ref={ref}>
