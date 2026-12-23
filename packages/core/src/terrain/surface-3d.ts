@@ -55,6 +55,13 @@ const holeOf = (p: HousePlace): Hole => {
   return { ...p, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
 };
 
+/** Zasahuje kus povrchu do obdélníku kolem obrysu? */
+const touches = (poly: readonly P3[], h: Hole) =>
+  poly.some((p) => p[0] >= h.x0) &&
+  poly.some((p) => p[0] <= h.x1) &&
+  poly.some((p) => p[1] >= h.y0) &&
+  poly.some((p) => p[1] <= h.y1);
+
 class Builder {
   readonly top: number[] = [];
   readonly normals: number[] = [];
@@ -102,7 +109,7 @@ class Builder {
   /** Kus povrchu bez míst pro dům. */
   private put(poly: readonly P3[], from = 0) {
     if (poly.length < 3) return;
-    const hit = this.holes.findIndex((h, i) => i >= from && poly.some((p) => p[0] >= h.x0) && poly.some((p) => p[0] <= h.x1) && poly.some((p) => p[1] >= h.y0) && poly.some((p) => p[1] <= h.y1)); // prettier-ignore
+    const hit = this.holes.findIndex((h, i) => i >= from && touches(poly, h));
     if (hit < 0) return this.fan(poly, (a, b, c) => this.triangle(a, b, c));
     const h = this.holes[hit] as Hole;
     const [under, rest] = splitZ(poly, h.z0);
@@ -112,6 +119,14 @@ class Builder {
     for (const part of outside(inside, h.ring)) this.put(part, hit + 1);
   }
 
+  /** Zemina v rovině vodorovného řezu; uvnitř stavby (sklep) není. */
+  private cap(poly: readonly P3[]) {
+    const { zMax } = this.x;
+    const cut = this.holes.filter((h) => h.z0 < zMax && zMax <= h.z1 && touches(poly, h));
+    const parts = cut.reduce((list, h) => list.flatMap((q) => outside(q, h.ring)), [poly]);
+    for (const q of parts) this.fan(q, (a, b, c) => this.soil.push(...a, ...b, ...c));
+  }
+
   /** Jeden trojúhelník sítě: ořez v půdorysu, výškový ořez, místa pro dům. */
   private cell(t: readonly [P3, P3, P3]) {
     if (t.some((p) => Number.isNaN(p[2]))) return;
@@ -119,7 +134,7 @@ class Builder {
     if (!t.every((p) => contains(this.planes, vec(p[0], p[1])))) poly = clipToRegion(t, this.planes);
     const { zMin, zMax } = this.x;
     const [below, above] = splitZ(poly, zMax);
-    if (zMax < Infinity) this.fan(above, (a, b, c) => this.soil.push(a[0], a[1], zMax, b[0], b[1], zMax, c[0], c[1], zMax)); // prettier-ignore
+    if (zMax < Infinity && above.length) this.cap(above.map((p): P3 => [p[0], p[1], zMax]));
     this.put(zMin > -Infinity ? splitZ(below, zMin)[1] : below);
   }
 
@@ -136,8 +151,8 @@ class Builder {
       }
   }
 
-  /** Úsečky po povrchu mezi a–b: konce s výškou a místo pro dům, ve kterém leží střed. */
-  private *along(a: Vec2, b: Vec2): Generator<[P3, P3, Hole | undefined]> {
+  /** Úsečky po povrchu mezi a–b: konce s výškou a místa pro dům (podlaží nad sebou), ve kterých leží střed. */
+  private *along(a: Vec2, b: Vec2): Generator<[P3, P3, Hole[]]> {
     const at = (t: number) => vec(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
     const ts = [...this.field.breaks(a, b), ...this.holes.flatMap((h) => crossings(a, b, h.ring))].sort(
       (p, q) => p - q,
@@ -149,8 +164,8 @@ class Builder {
       // Výška těsně uvnitř úseku: na kraji sítě a na hraně trojúhelníku je stejná.
       const [zp, zq] = [this.field.height(p), this.field.height(q)];
       if (Number.isNaN(zp) || Number.isNaN(zq)) continue;
-      const hole = this.holes.find((h) => pointInPolygon(m, h.ring));
-      yield [[p.x, p.y, zp], [q.x, q.y, zq], hole];
+      const inside = this.holes.filter((h) => pointInPolygon(m, h.ring)).sort((h, k) => h.z0 - k.z0);
+      yield [[p.x, p.y, zp], [q.x, q.y, zq], inside];
     }
   }
 
@@ -168,12 +183,14 @@ class Builder {
       this.soil.push(p[0], p[1], lo, q[0], q[1], cq, p[0], p[1], cp);
     };
     this.region.forEach((a, k) => {
-      for (const [p, q, h] of this.along(a, this.region[(k + 1) % this.region.length] as Vec2)) {
-        if (!h) wall(p, q, base, p[2], q[2]);
-        else {
-          wall(p, q, base, Math.min(p[2], h.z0), Math.min(q[2], h.z0));
-          wall(p, q, Math.max(base, h.z1), p[2], q[2]);
+      for (const [p, q, inside] of this.along(a, this.region[(k + 1) % this.region.length] as Vec2)) {
+        // Zemina jen mezi podlažími stavby, pod nimi a nad nimi.
+        let from = base;
+        for (const h of inside) {
+          wall(p, q, from, Math.min(p[2], h.z0), Math.min(q[2], h.z0));
+          from = Math.max(from, h.z1);
         }
+        wall(p, q, from, p[2], q[2]);
       }
     });
     const floor = this.region.map((p): P3 => [p.x, p.y, base]);
@@ -190,9 +207,9 @@ class Builder {
           const t = clipLine(a, b, this.planes);
           if (!t) return;
           const at = (s: number) => vec(a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s);
-          for (const [p, r, h] of this.along(at(t[0]), at(t[1]))) {
+          for (const [p, r, inside] of this.along(at(t[0]), at(t[1]))) {
             const z = (p[2] + r[2]) / 2;
-            if (z < zMin || z > zMax || (h && z > h.z0 && z < h.z1)) continue;
+            if (z < zMin || z > zMax || inside.some((h) => z > h.z0 && z < h.z1)) continue;
             this.parcels.push(...p, ...r);
           }
         });
