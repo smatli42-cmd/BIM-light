@@ -66,3 +66,5 @@ je součást pasu). Přepínač `zaklady`, ukázky `zaklady-dum` (před založen
 18. V info boxu nejsou věci z makety, které zatím nejdou: volná čára, odskoky, „Upravit v editoru typů…“, patky, úchyty.
     Záložka Typ ukazuje části pasu jen ke čtení.
 19. Dvě ukázkové scény; ukázkový dům se nezměnil.
+20. Základ není členem skupiny: jde za svou stěnou i ve skupině, kopie skupiny ale základy nenese. Typy základů se
+    přebírají z jiného projektu jako ostatní typy. Skupina Základy v Nastavení zobrazení je jen se zapnutým přepínačem.
