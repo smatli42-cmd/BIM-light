@@ -75,3 +75,18 @@ describe(`${P} / M1 – server WebSocket`, () => {
     expect(pages.list()).toHaveLength(0);
   });
 });
+
+describe('revize 2026-12-24 / RD-9: vadná zpráva spojení', () => {
+  it('RD-9: neplatný rámec WebSocketu odpojí jen tu stránku, most běží dál', async () => {
+    const { live, pages } = await start();
+    const ws = new WebSocket(`ws://127.0.0.1:${live.port}`, { origin: 'http://localhost:5173' });
+    ws.on('error', () => undefined);
+    await new Promise((r) => ws.once('open', r));
+    const closed = new Promise((r) => ws.once('close', r));
+    // Nemaskovaný rámec s vyhrazenými bity: protokol ho zakazuje (jako zpráva nad povolenou velikost).
+    (ws as unknown as { _socket: { write(b: Buffer): void } })._socket.write(Buffer.from([0xf1, 0x01, 0x41]));
+    await closed;
+    expect(pages.list()).toHaveLength(0);
+    expect(JSON.parse(await connect(live.port, 'http://localhost:5173'))).toMatchObject({ type: 'welcome' });
+  });
+});

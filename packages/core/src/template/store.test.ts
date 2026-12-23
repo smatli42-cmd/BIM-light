@@ -99,3 +99,19 @@ describe('navrh-sablony-pohledy / část 4.3: starší šablona projde migracemi
     expect(r.template.name).toBe('Stará');
   });
 });
+
+describe('revize 2026-12-24 / RD-10: šablona stažená z webu', () => {
+  it('RD-10: soubor pojmenovaný podle šablony jde otevřít, přepsat i smazat podle id ze seznamu', async () => {
+    const { p, store } = setup();
+    const t = await store.save(model(), { name: 'Kancelář' });
+    const text = await store.exportText(t.id);
+    await store.remove(t.id);
+    await p.writeTextAtomic('sablony/Kancelář.bimtpl', text);
+    expect(await store.list()).toEqual([expect.objectContaining({ id: t.id, file: 'Kancelář.bimtpl' })]);
+    expect(await store.read(t.id)).toMatchObject({ ok: true });
+    await store.save(model(), { name: 'Kancelář', replaceId: t.id });
+    expect(await store.list()).toEqual([expect.objectContaining({ version: 2, file: 'Kancelář.bimtpl' })]);
+    await store.remove(t.id);
+    expect(await store.list()).toEqual([]);
+  });
+});

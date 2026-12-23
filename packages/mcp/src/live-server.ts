@@ -16,6 +16,9 @@ export interface LiveServerOptions {
 }
 
 function wrap(ws: WebSocket): PageSocket {
+  // Vadný rámec nebo zpráva nad povolenou velikost: bez posluchače by chyba shodila celý most i s neuloženou
+  // prací (RD-9). Spojení zavře sama knihovna, stránka se připojí znovu.
+  ws.on('error', (e) => console.error(`BIM-light most naživo: spojení se stránkou selhalo (${e.message})`));
   return {
     send: (text) => ws.send(text),
     close: (code, reason) => ws.close(code, reason),

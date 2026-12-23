@@ -29,6 +29,14 @@ export class TemplateStore {
     return `${this.dir}/${id.replace(/[\\/:*?"<>|]+/g, '_')}${TEMPLATE_EXTENSION}`;
   }
 
+  /** Soubor šablony: `<id>.bimtpl`, jinak soubor s tímto id uvnitř (stažený z webu se jmenuje podle šablony, RD-10). */
+  private async fileOf(id: string): Promise<string> {
+    const own = this.path(id);
+    if (await this.platform.exists(own)) return own;
+    const hit = (await this.list()).find((t) => 'id' in t && t.id === id);
+    return hit ? `${this.dir}/${hit.file}` : own;
+  }
+
   /** Uložené šablony podle názvu; poškozené soubory na konci s důvodem. */
   async list(): Promise<StoredTemplate[]> {
     const files = (await this.platform.list(this.dir)).filter((f) => f.endsWith(TEMPLATE_EXTENSION));
@@ -44,7 +52,7 @@ export class TemplateStore {
 
   /** Šablona podle id (projde migracemi). */
   async read(id: string): Promise<TemplateLoad> {
-    const path = this.path(id);
+    const path = await this.fileOf(id);
     if (!(await this.platform.exists(path))) return { ok: false, error: `Šablona ${id} neexistuje` };
     return parseTemplate(await this.platform.readText(path));
   }
@@ -69,7 +77,7 @@ export class TemplateStore {
       savedAt: this.platform.now().toISOString(),
       project,
     };
-    await this.platform.writeTextAtomic(this.path(id), serializeTemplate(t));
+    await this.platform.writeTextAtomic(await this.fileOf(id), serializeTemplate(t));
     return t;
   }
 
@@ -85,7 +93,7 @@ export class TemplateStore {
         ok: false,
         error: `Máte novější verzi šablony „${old.template.name}“ (${old.template.version})`,
       };
-    await this.platform.writeTextAtomic(this.path(r.template.id), serializeTemplate(r.template));
+    await this.platform.writeTextAtomic(await this.fileOf(r.template.id), serializeTemplate(r.template));
     return r;
   }
 
@@ -95,7 +103,7 @@ export class TemplateStore {
     if (!r.ok) throw new Error(r.error);
     if (!name.trim()) throw new Error('Šablona musí mít název');
     const t = { ...r.template, name: name.trim(), description: description ?? r.template.description };
-    await this.platform.writeTextAtomic(this.path(id), serializeTemplate(t));
+    await this.platform.writeTextAtomic(await this.fileOf(id), serializeTemplate(t));
     return t;
   }
 
@@ -106,8 +114,9 @@ export class TemplateStore {
     return serializeTemplate(r.template);
   }
 
-  remove(idOrFile: string): Promise<void> {
-    const file = idOrFile.endsWith(TEMPLATE_EXTENSION) ? `${this.dir}/${idOrFile}` : this.path(idOrFile);
+  async remove(idOrFile: string): Promise<void> {
+    const byName = idOrFile.endsWith(TEMPLATE_EXTENSION);
+    const file = byName ? `${this.dir}/${idOrFile}` : await this.fileOf(idOrFile);
     return this.platform.remove(file);
   }
 }
