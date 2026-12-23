@@ -7,6 +7,21 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### NZ5 – schodiště, zábradlí a krov (2026-12-23, náhled `nahledy/nz5`, čeká na schválení) – scéna `?ukazka=nz5-schodiste-krov`
+
+Značka schodiště (`style.stairSymbol`, 7 voleb), zakryté čáry, madlo, řez schodištěm a zábradlím a značka krovu jsou
+položky kresby. Příkaz `style.setStairSymbol` a dotaz `style.stairSymbol` zrušeny, vše umí `display.setItems` /
+`display.items`. Ráčna 23 → 12. Akceptační list:
+
+1. Bez úprav se nezmění žádný výkres (zlaté snímky beze změny, přibyl jen snímek scény).
+2. Styl: Zlom schodiště dvojitý, Výstupní čára s kroužkem 4 mm a šipkou 6 mm → značka se změní ve všech pohledech stylu.
+3. Tento pohled: Zakrytá konstrukce schodiště skrytá → zmizí jen v tomto půdorysu; jde ji i zapnout v hrubé podrobnosti.
+4. Madlo zábradlí osou, nebo dvěma čarami nezávisle na podrobnosti.
+5. Řez: bez hranic dílů a šrafy zůstane jen obrys schodiště; druhý řez beze změny.
+6. Info box › Značka schodiště ukazuje platné hodnoty a mění styl, nebo místní úpravu, když ji pohled má.
+7. Každá položka jde v pohledu zapnout i vypnout a „proč“ řekne patro.
+8. Totéž příkazem `display.setItems` (scénář `ai/scenario-display-stairs.test.ts`).
+
 ### NZ4 – stěny, desky, střechy a trámy (2026-12-22, schváleno uživatelem 2026-12-22) – scéna `?ukazka=nz4-konstrukce`
 
 Šablona vrstvených konstrukcí (`layered/`): stěna, deska a střecha mají stejných 7 položek, trám 8 vlastních;
@@ -408,6 +423,19 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
 80. **Podrobnost kategorie** (stěny hrubě v sadách Nábytek a Elektro) = předloha položek té kategorie.
 81. **Hranici mezi dvěma prvky** kreslí ten, který ji má zapnutou (stačí jeden).
 
+Etapa NZ5:
+
+82. **Skrytý zlom má přednost před typem schodiště;** jinak tvar zlomu v typu (*Čára řezu*) přebije styl jako dosud.
+83. **Zlom a výstupní čára jsou samostatné položky** (Revit: podkategorie), nezávislé na čarách stupňů; skrytá
+    výstupní čára skryje i svou část nad rovinou řezu.
+84. **Velikosti značek jsou v mm na papíře,** 0 = bez kroužku / šipky; zalomení je nejvýš čtvrtina šířky ramene.
+85. **Skryté „Schodiště v podlaží nad“** = nekreslí se ani nejde vybrat schodiště a jeho zábradlí.
+86. **Zakryté hrany schodiště v řezu** zůstávají společnou položkou řezu, ukázanou i ve skupině Schodiště a zábradlí.
+87. **Hrana schodiště s nenosnou vrstvou** (podlaha) je v jemné podrobnosti perem řezu jako u stěn – vlastní položka.
+88. **Info box mění styl;** má-li pohled položku upravenou místně, mění místní úpravu a řekne to.
+89. **Dřívější nastavení značky ve stylech se nepřevádí** (vývojová fáze), platí výchozí podle ČSN.
+90. **Značka krovu** bere čáru z významu hranice vrstvy a jde jí změnit pero a barvu; vypnutá zůstává výchozí.
+
 ## Otevřené
 
 - NZ4: čelní čára konce stěny a referenční čára zůstávají v grafice prvku (`endLines`, `refLine`, příkaz
@@ -435,8 +463,7 @@ Etapa SP3 (šablony; body 9–12, 17 návrhu platí):
   vynutil `editableViewOf`, zatím není (fronta SP2-1).
 - Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
   položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde (seznam pohledů je hotový, listy až s výkresy).
-- Ráčna: 24 míst čeká na NZ5–NZ6 (`tools/display-ratchet.json` je seznam práce).
-- Podmínku „zakryté stupně jen když je schodiště pod deskou“ nechává `stair.hidden` v generátoru (NZ5).
+- Ráčna: 12 míst čeká na NZ6 a převod nábytku (`tools/display-ratchet.json` je seznam práce).
 
 ## Návod pro NZ2–NZ8
 
