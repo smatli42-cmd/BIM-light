@@ -173,7 +173,7 @@ export function placedFootings(m: Model, ids: readonly Id[], p: NewFootingPlace)
 
 export interface NewFooting {
   readonly wall: Wall;
-  readonly typeId: Id;
+  readonly type: FootingType;
   readonly top?: Partial<FootingTop> | undefined;
   readonly bottom?: number | undefined;
 }
@@ -192,9 +192,9 @@ export function footingUnderWall(
     status: n.wall.status,
     variant: n.wall.variant ?? variant,
     storeyId: n.wall.storeyId,
-    typeId: n.typeId,
+    typeId: n.type.id,
     place: { on: 'host' },
-    top: { at: n.top?.at ?? 'slab', offset: n.top?.offset ?? 0 },
+    top: { at: n.top?.at ?? n.type.top ?? 'slab', offset: n.top?.offset ?? 0 },
     bottom: n.bottom ?? DEFAULT_FOOTING_BOTTOM,
   };
   return { footing, relation: { id: newId(), kind: 'foundation', footingId: footing.id, hostId: n.wall.id } };

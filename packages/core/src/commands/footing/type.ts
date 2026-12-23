@@ -1,22 +1,26 @@
-// Příkazy typů základů (návrh kap. 7): nový typ z knihovny nebo z jiného typu, úprava částí, kopie, smazání.
-import { FOOTING_AXES, type FootingPart, type FootingType, type FootingWidth } from '../../footing/types.ts';
+// Příkazy typů základů (návrh kap. 7): nový typ z knihovny nebo z jiného typu a úprava
+// částí. Kopie, smazání a vyčištění jsou v type-manage.ts.
+import {
+  FOOTING_AXES,
+  type FootingPart,
+  type FootingType,
+  type FootingTypeTop,
+  type FootingWidth,
+} from '../../footing/types.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { omitIds } from '../../model/update.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
   checkDepth,
   ensureFootingType,
-  footingOf,
   footingTypeOf,
-  freeFootingMark,
-  freeFootingTypeName,
   GROUP,
   putFootings,
   putFootingType,
   TYPE_SCHEMA,
 } from './shared.ts';
+import { copied, usedBy } from './type-copy.ts';
 
 const MM = { minimum: 0, maximum: 10000 };
 const WIDTH = {
@@ -53,7 +57,7 @@ const PART = S.object(
 );
 
 type PartInput = Omit<FootingPart, 'id' | 'profile'> & { id?: Id; profile?: 'rect' | 'step' };
-interface Fields {
+export interface Fields {
   name?: string;
   mark?: string;
   parts?: PartInput[];
@@ -61,9 +65,11 @@ interface Fields {
   endExtension?: number;
   concreteClass?: string;
   pour?: FootingType['pour'];
+  top?: FootingTypeTop;
+  description?: string;
 }
 
-const FIELDS = {
+export const FIELDS = {
   name: { type: 'string' as const, description: 'název typu' },
   mark: { type: 'string' as const, description: 'značka (Z1…)' },
   parts: { type: 'array' as const, minItems: 1, items: PART, description: 'části shora dolů' },
@@ -71,6 +77,8 @@ const FIELDS = {
   endExtension: S.number('přesah volného konce za stěnu (mm)', MM),
   concreteClass: { type: 'string' as const, description: 'třída betonu, např. C16/20 – XC2' },
   pour: S.enumOf(['formwork', 'pit'], 'betonáž do bednění (výkop + 600 mm), nebo do výkopu (pit)'),
+  top: S.enumOf(['slab', 'host'], 'výchozí horní líc: slab = pod deskou, host = spodek stěny'),
+  description: { type: 'string' as const, description: 'popis do výkazu; prázdný = název typu' },
 };
 
 const widthOk = (w: FootingWidth) => ('fixed' in w ? w.fixed > 0 : w.min > 0 || w.left + w.right > -100);
@@ -87,12 +95,16 @@ function checkedParts(m: Model, list: readonly PartInput[], newId: IdGenerator):
   });
 }
 
-function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator): FootingType {
+export function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator): FootingType {
   const mark = p.mark?.trim();
   if (mark && Object.values(m.footingTypes).some((x) => x.id !== t.id && x.mark === mark))
     fail('invalid', `Značku ${mark} už má jiný typ základu`);
+  const { description: old, ...rest } = t;
+  const description = p.description === undefined ? old : p.description.trim();
   return {
-    ...t,
+    ...rest,
+    ...(p.top && { top: p.top }),
+    ...(description && { description }),
     name: p.name?.trim() || t.name,
     mark: mark || t.mark,
     parts: p.parts ? checkedParts(m, p.parts, newId) : t.parts,
@@ -100,20 +112,6 @@ function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator): Footi
     endExtension: p.endExtension ?? t.endExtension,
     concreteClass: p.concreteClass?.trim() || t.concreteClass,
     pour: p.pour ?? t.pour,
-  };
-}
-
-const usedBy = (m: Model, typeId: Id) => Object.values(m.footings).filter((f) => f.typeId === typeId);
-
-/** Kopie typu s volnou značkou a názvem. */
-function copied(m: Model, from: FootingType, newId: IdGenerator): FootingType {
-  const { source: _s, ...rest } = from;
-  return {
-    ...rest,
-    id: newId(),
-    name: freeFootingTypeName(m, `${from.name} (kopie)`),
-    mark: freeFootingMark(m, from.mark),
-    parts: from.parts.map((p) => ({ ...p, id: newId() })),
   };
 }
 
@@ -136,70 +134,34 @@ export const footingTypeCreate = defineCommand<Fields & { from?: string }>({
   },
 });
 
+/** Nový výchozí horní líc převezmou pasy, které se dosud držely výchozího; ruční a vlastní zůstanou. */
+function withTypeTop(m: Model, was: FootingType, now: FootingType): Model {
+  const [from, to] = [was.top ?? 'slab', now.top ?? 'slab'];
+  if (from === to) return m;
+  const list = usedBy(m, now.id).filter((f) => !f.manual?.top && f.top.at === from && !f.top.offset);
+  return putFootings(
+    m,
+    list.map((f) => ({ ...f, top: { at: to, offset: 0 } })),
+  );
+}
+
 export const footingTypeUpdate = defineCommand<Fields & { typeId: Id }>({
   name: 'footingType.update',
   label: 'Upravit typ základu',
-  description: 'Změní typ základu; všechny základy tohoto typu se přepočítají (ruční úpravy kusů zůstanou).',
+  description:
+    'Změní typ základu; všechny základy tohoto typu se přepočítají (ruční úpravy kusů zůstanou). ' +
+    'parts nahradí celý seznam částí; části, které zůstávají, pošli i s jejich id.',
   group: GROUP,
   examples: [{ typeId: 'FOOTING_TYPE_ID', endExtension: 200, pour: 'pit' }],
   params: S.object({ typeId: S.id, ...FIELDS }, ['typeId']),
   run(model, p, ctx) {
-    const t = applied(model, footingTypeOf(model, p.typeId), p, ctx.newId);
-    const m = putFootingType(model, t);
+    const was = footingTypeOf(model, p.typeId);
+    const t = applied(model, was, p, ctx.newId);
+    const m = withTypeTop(putFootingType(model, t), was, t);
     checkDepth(
       m,
       usedBy(m, t.id).map((f) => f.id),
     );
     return { model: m };
-  },
-});
-
-export const footingTypeDuplicate = defineCommand<{
-  typeId: Id;
-  name?: string;
-  mark?: string;
-  footingIds?: Id[];
-}>({
-  name: 'footingType.duplicate',
-  label: 'Duplikovat typ základu',
-  description:
-    'Zkopíruje typ základu (další volná značka); footingIds = základy, které rovnou přejdou na kopii („upravit jen kopii“).',
-  group: GROUP,
-  params: S.object(
-    {
-      typeId: S.id,
-      name: FIELDS.name,
-      mark: FIELDS.mark,
-      footingIds: { type: 'array', items: S.id, description: 'základy, které přejdou na kopii' },
-    },
-    ['typeId'],
-  ),
-  run(model, p, ctx) {
-    const from = footingTypeOf(model, p.typeId);
-    const t = applied(model, copied(model, from, ctx.newId), { ...p }, ctx.newId);
-    const moved = (p.footingIds ?? []).map((id) => ({ ...footingOf(model, id), typeId: t.id }));
-    return { model: putFootings(putFootingType(model, t), moved), created: [t.id] };
-  },
-});
-
-export const footingTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id }>({
-  name: 'footingType.delete',
-  label: 'Smazat typ základu',
-  description:
-    'Smaže typ základu. Používaný typ jen s náhradou replacementId, na kterou jeho základy přejdou.',
-  group: GROUP,
-  params: S.object({ typeId: S.id, replacementId: S.id }, ['typeId']),
-  run(model, p) {
-    const t = footingTypeOf(model, p.typeId);
-    const used = usedBy(model, t.id);
-    if (used.length && !p.replacementId)
-      fail('invalid', `Typ „${t.name}“ používá ${used.length} základů; zvol náhradu`);
-    if (p.replacementId === t.id) fail('invalid', 'Náhrada musí být jiný typ');
-    const to = p.replacementId ? footingTypeOf(model, p.replacementId).id : t.id;
-    const m = putFootings(
-      model,
-      used.map((f) => ({ ...f, typeId: to })),
-    );
-    return { model: { ...m, footingTypes: omitIds(m.footingTypes, [t.id]) } };
   },
 });

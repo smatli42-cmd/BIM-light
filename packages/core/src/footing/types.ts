@@ -55,11 +55,16 @@ export interface FootingType {
   readonly stepOverlap: number;
   readonly concreteClass: string;
   readonly pour: FootingPour;
+  /** Výchozí horní líc nových pasů typu; chybí = pod deskou. Vlastní úroveň má jen kus. */
+  readonly top?: FootingTypeTop;
+  /** Popis do výkazu; chybí = název typu. */
+  readonly description?: string;
   readonly source?: LibraryRef;
 }
 
 /** Horní líc: spodek nosné vrstvy desky, spodek stěny, nebo vlastní úroveň (vše + odsazení v mm). */
 export type FootingTopAt = 'slab' | 'host' | 'level';
+export type FootingTypeTop = Exclude<FootingTopAt, 'level'>;
 export interface FootingTop {
   readonly at: FootingTopAt;
   /** Odsazení (mm); u `level` výška od podlahy podlaží. */
@@ -120,6 +125,17 @@ export interface FoundationRelation {
   readonly footingId: Id;
   readonly hostId: Id;
 }
+
+/** Meze kontroly základů (návrh 3.12) v mm; jen upozorňují, rozměry a únosnost posoudí statik. */
+export interface FoundationRules {
+  /** Nejmenší hloubka spáry pod upraveným terénem u obvodové stěny. */
+  readonly depthOuter: number;
+  /** Totéž uvnitř domu. */
+  readonly depthInner: number;
+  /** Nejmenší přesah pasu přes nosnou vrstvu stěny na každé straně. */
+  readonly overhang: number;
+}
+export const DEFAULT_FOUNDATION_RULES: FoundationRules = { depthOuter: 800, depthInner: 500, overhang: 100 };
 
 /** Výchozí základová spára od podlahy podlaží a hloubka upraveného terénu, když v projektu terén není (mm). */
 export const DEFAULT_FOOTING_BOTTOM = -1300;

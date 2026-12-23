@@ -10,5 +10,7 @@ export * from './library.ts';
 export * from './pick.ts';
 export * from './dim-edges.ts';
 export * from './depth.ts';
+export * from './check.ts';
+export * from './bill.ts';
 export { footingLines } from './plan-lines.ts';
 export * from './summary.ts';
