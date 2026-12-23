@@ -28,7 +28,8 @@ interface Live {
   storeyId: Id;
   /** Varování pod myší v seznamu. */
   hover: number | null;
-  model?: Model;
+  /** Model, ze kterého je seznam spočítaný. */
+  of?: Model;
   issues: CheckIssue[];
 }
 const live = new WeakMap<Session, Live>();
@@ -50,9 +51,9 @@ function current(s: Session): Live | null {
 export function liveIssues(s: Session): CheckIssue[] | null {
   const c = current(s);
   if (!c) return null;
-  if (c.model !== s.model) {
+  if (c.of !== s.model) {
     c.issues = storeyIssues(s);
-    c.model = s.model;
+    c.of = s.model;
   }
   return c.issues;
 }
