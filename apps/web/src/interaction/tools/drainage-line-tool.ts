@@ -48,23 +48,23 @@ export class DrainageLineTool implements Tool {
     );
   }
 
-  /** Bod s přichycením: nejdřív vpusti střechy, pak body modelu. */
-  private point(raw: Vec2): Vec2 {
+  /** Bod s přichycením: nejdřív vpusti střechy, pak body modelu; Alt = volně, Shift = pravé úhly. */
+  private point({ world: raw, alt, shift }: PointerInfo): Vec2 {
     const tol = this.s.viewport.px(SNAP_PX);
     const slab = this.first?.slab ?? this.roofAt(raw);
-    const drain = slab && slabDrains(this.s.model, slab.id).find((d) => dist(d.point, raw) <= tol);
+    const drain = !alt && slab && slabDrains(this.s.model, slab.id).find((d) => dist(d.point, raw) <= tol);
     if (drain) {
       this.snapped = { point: drain.point, label: 'vpusť' };
       return drain.point;
     }
-    const r = this.s.snap(raw, { from: this.first?.p ?? null });
+    const r = this.s.snap(raw, { from: this.first?.p ?? null, orthoOnly: shift, alt });
     this.snapped = r.snap ? { point: r.point, label: r.snap.label ?? '' } : null;
     return r.point;
   }
 
   down(p: PointerInfo) {
     if (p.button !== 0) return;
-    const q = this.point(p.world);
+    const q = this.point(p);
     if (!this.first) {
       const slab = this.roofAt(q);
       if (!slab) this.s.toast('Klikni do ploché střechy (deska s funkcí Střecha)', 'bad');
@@ -77,7 +77,7 @@ export class DrainageLineTool implements Tool {
   }
 
   move(p: PointerInfo) {
-    this.at = this.point(p.world);
+    this.at = this.point(p);
   }
 
   up() {}
