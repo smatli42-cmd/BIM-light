@@ -4,6 +4,7 @@ import { parseProject, serializeProject } from '../persistence/project-file.ts';
 import { vec } from '../geometry/index.ts';
 import { boxSelect, rectOf } from '../selection/box.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
+import { slabOpeningCreate } from '../commands/slab-opening/create.ts';
 import { slabNetArea } from './geometry.ts';
 import { slabOpeningsAt } from './pick.ts';
 import { getSlab } from '../slab/queries.ts';
@@ -117,5 +118,12 @@ describe('základ 19 / prvky stavby 15 / D3: otvor v desce', () => {
     expect(r.ok ? '' : r.error.message).toContain(far);
     const id = hole(f, { slabIds: [rc] });
     expect(f.model.slabOpenings[id]?.hostIds).toEqual([rc]);
+    // Druhá budova: podlaží desky patří jinam než podlaží otvoru.
+    const s = f.model.storeys[f.storeyId]!;
+    const storeys = { ...f.model.storeys, jine: { ...s, id: 'jine', buildingId: 'jina-budova' } };
+    const def = slabOpeningCreate.run;
+    const ctx = { newId: () => 'novy', variant: { kind: 'main' as const } };
+    const params = { storeyId: 'jine', rect, slabIds: [rc] };
+    expect(() => def({ ...f.model, storeys }, params, ctx)).toThrow('jiné budově');
   });
 });

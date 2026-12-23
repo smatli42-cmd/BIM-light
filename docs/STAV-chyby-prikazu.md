@@ -82,6 +82,8 @@ Zachování id prvků je odložené – viz Otevřené.
     na první část). Zakončení trámu → část u konce trámu, vetknuté schodiště → část u jeho středu.
 14. **09-3 povrchy:** přepis povrchu a počátek spárořezu na líci platí pro obě části, čelo na konci jde
     s novou. Nová část je vyloučená z instance skupiny tam, kde byla vyloučená původní stěna.
+15. **09-5 `wall.connect`** (2026-12-23): stěny, které se v místě nestýkají, odmítne; konec sám nepřitahuje
+    (na to je `wall.moveEndpoint`). Více různých stěn v jednom rohu napojit jde.
 
 ## Testy
 

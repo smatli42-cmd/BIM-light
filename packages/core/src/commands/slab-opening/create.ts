@@ -45,6 +45,10 @@ export const slabOpeningCreate = defineCommand<SlabOpeningCreateParams>({
     const outline = validOutline(pts);
     const hostIds = p.slabIds ?? slabsUnder(model, storey.id, outline).map((s) => s.id);
     if (!hostIds.length) fail('invalid', 'Otvor nezasahuje do žádné desky podlaží');
+    const foreign = hostIds.find(
+      (id) => storeyOf(model, slabOf(model, id).storeyId).buildingId !== storey.buildingId,
+    );
+    if (foreign) fail('invalid', `Deska ${foreign} je v jiné budově než otvor`);
     const missed = hostIds.find((id) => !polygonsOverlap(slabOf(model, id).outline, outline));
     if (missed) fail('invalid', `Otvor nezasahuje do desky ${missed}`);
     const o: SlabOpening = {
