@@ -8,10 +8,10 @@ import {
   sheetLabel,
   type Model,
 } from '@bim-light/core';
-import { PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import { decodePDFRawStream, PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readLayers, type PdfDoc } from '../pdf/read.ts';
-import { exported, inkWithout, pageText, sampleModel, shownOn, type Shown } from './read-back.ts';
+import { exported, inkWithout, pageText, sampleModel, shownOn, testEnv, type Shown } from './read-back.ts';
 
 const T = 'export PDF';
 const FILLS = 'Šrafy a výplně';
@@ -23,6 +23,26 @@ let layers: readonly string[];
 let plan: Shown[];
 
 const pageOf = (name: string) => orderedSheets(m).findIndex((s) => sheetLabel(m, s).includes(name)) + 1;
+
+/** Vložené soubory písem v PDF. */
+async function fontFiles(data: Uint8Array): Promise<PDFRawStream[]> {
+  const pdf = await PDFDocument.load(data);
+  return pdf.context
+    .enumerateIndirectObjects()
+    .flatMap(([, o]) => (o instanceof PDFDict ? [o.get(PDFName.of('FontFile2'))] : []))
+    .flatMap((ref) => (ref ? [pdf.context.lookup(ref) as PDFRawStream] : []));
+}
+
+/** Tabulky souboru písma podle jména. */
+function tables(data: Uint8Array): (tag: string) => DataView {
+  const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  return (tag) => {
+    for (let at = 12; at < 12 + v.getUint16(4) * 16; at += 16)
+      if (String.fromCharCode(...data.subarray(at, at + 4)) === tag)
+        return new DataView(data.buffer, data.byteOffset + v.getUint32(at + 8), v.getUint32(at + 12));
+    throw new Error(`Chybí tabulka ${tag}`);
+  };
+}
 
 beforeAll(async () => {
   m = sampleModel('vykresy');
@@ -49,12 +69,23 @@ describe(`${T} 4: texty`, () => {
     expect(result.notes.filter((n) => n.includes('otazník'))).toEqual([]);
   });
 
+  it('složený znak má levý okraj podle svého obrysu, jinak by ho prohlížeč posunul', async () => {
+    const [first] = orderedSheets(m);
+    const named = { ...m, sheets: { ...m.sheets, [first!.id]: { ...first!, name: '„A“ …' } } } as Model;
+    const { result } = await exported(named, { sheetIds: [first!.id] });
+    const file = decodePDFRawStream((await fontFiles(result.bytes))[0]!).decode();
+    const t = tables(file);
+    const [glyphs, source] = [t('maxp').getUint16(4), tables(testEnv().fonts[0]!.data)('maxp').getUint16(4)];
+    expect(glyphs - source).toBeGreaterThanOrEqual(3);
+    for (let g = source; g < glyphs; g++) {
+      const at = t('loca').getUint32(g * 4);
+      if (at === t('loca').getUint32(g * 4 + 4)) continue;
+      expect(t('hmtx').getInt16(g * 4 + 2)).toBe(t('glyf').getInt16(at + 2));
+    }
+  });
+
   it('písmo je vložené jen v použitých znacích', async () => {
-    const pdf = await PDFDocument.load(bytes);
-    const files = pdf.context
-      .enumerateIndirectObjects()
-      .flatMap(([, o]) => (o instanceof PDFDict ? [o.get(PDFName.of('FontFile2'))] : []))
-      .flatMap((ref) => (ref ? [pdf.context.lookup(ref) as PDFRawStream] : []));
+    const files = await fontFiles(bytes);
     expect(files).toHaveLength(1);
     expect(files[0]!.contents.length).toBeLessThan(30_000);
   });

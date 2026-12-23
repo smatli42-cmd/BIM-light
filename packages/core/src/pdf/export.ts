@@ -44,7 +44,7 @@ async function sheetPage(job: PageJob, s: Sheet, parent: PDFRef): Promise<PDFRef
     );
     if (!composed) return null;
     sheetNotes(m, s, composed).forEach((n) => res.notes.add(n));
-    return await writePage(job, composed, parent);
+    return await writePage(job, s, composed, parent);
   } catch (e) {
     res.notes.add(`Výkres ${label} v souboru chybí (${reason(e)})`);
     return null;

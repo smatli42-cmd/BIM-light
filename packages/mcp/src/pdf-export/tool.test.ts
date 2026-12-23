@@ -4,11 +4,13 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { PdfReply, ToolReply } from '@bim-light/core';
+import { infoValue, type Model, type PdfReply, type ToolReply } from '@bim-light/core';
 import { Bridge, type McpResult } from '../bridge.ts';
 import { LivePages } from '../live-pages.ts';
 import { openPdf } from '../pdf/read.ts';
 import { Router } from '../router.ts';
+import { nodePdfEnv } from './host.ts';
+import { sampleModel } from './read-back.ts';
 import { exportFromApp } from './tool.ts';
 
 const dirs: string[] = [];
@@ -77,5 +79,13 @@ describe('export PDF přes most', () => {
     const own = json<PdfReply>(await exportFromApp(call, 'sheet.exportPdf', {})).files[0];
     expect(own).not.toHaveProperty('saved');
     expect(readdirSync(dir)).toEqual(['Výkres.pdf']);
+  });
+
+  it('export PDF 8: logo SVG se špatně zapsaným procentem export neshodí', () => {
+    const m = sampleModel('vykresy');
+    const officeLogo = 'data:image/svg+xml,<svg width="100%" height="10"/>';
+    const own = { ...m, project: { ...m.project, info: { values: { officeLogo }, custom: [] } } };
+    expect(infoValue(own as Model, 'officeLogo')).toBe(officeLogo);
+    expect(nodePdfEnv(own as Model).images?.size).toBe(0);
   });
 });

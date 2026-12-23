@@ -32,8 +32,8 @@ export interface PageJob {
 
 type Common = Pick<PaintTarget, 'out' | 'text' | 'palette' | 'pens'>;
 
-function placed(job: PageJob, common: Common, height: number, d: PlacedDrawing): void {
-  if (!d.content) return;
+function placed(job: PageJob, common: Common, height: number, d: PlacedDrawing): number {
+  if (!d.content) return 0;
   const { at, anchor, source } = d.drawing;
   const r = d.rect;
   const clip = {
@@ -46,7 +46,7 @@ function placed(job: PageJob, common: Common, height: number, d: PlacedDrawing):
   out.save();
   out.rect(clip.x0, clip.y0, clip.x1 - clip.x0, clip.y1 - clip.y0);
   out.raw('W n');
-  paintDrawing(
+  const failed = paintDrawing(
     {
       ...common,
       at: (p) => ({ x: at.x + (p.x - anchor.x) / d.scale, y: height - at.y - (p.y - anchor.y) / d.scale }),
@@ -58,10 +58,23 @@ function placed(job: PageJob, common: Common, height: number, d: PlacedDrawing):
   );
   out.layers([]);
   out.restore();
+  return failed;
 }
 
+/** Kresba výkresu s názvem pohledu, pro hlášení. */
+const whereIs = (m: Model, s: Sheet, d: PlacedDrawing) =>
+  `Výkres ${sheetLabel(m, s)}, kresba ${sourceInfo(m, d.drawing.source)?.name ?? d.index}`;
+
+const missingParts = (where: string, n: number) =>
+  `${where}: v PDF chybí části s neplatnými souřadnicemi (${n})`;
+
 /** Zapíše stránku výkresu; vrátí odkaz na ni. */
-export async function writePage(job: PageJob, sheet: ComposedSheet, parent: PDFRef): Promise<PDFRef> {
+export async function writePage(
+  job: PageJob,
+  s: Sheet,
+  sheet: ComposedSheet,
+  parent: PDFRef,
+): Promise<PDFRef> {
   const { ctx, res } = job;
   const { width, height } = sheet.size;
   res.page = new PageResources();
@@ -76,8 +89,11 @@ export async function writePage(job: PageJob, sheet: ComposedSheet, parent: PDFR
   const k = PT_PER_MM / unit;
   out.raw(`${k.toFixed(8)} 0 0 ${(-k).toFixed(8)} 0 ${(height * k).toFixed(4)} cm`);
   out.raw('4 M 0 J');
-  for (const d of sheet.drawings) placed(job, common, height, d);
-  paintDrawing(
+  for (const d of sheet.drawings) {
+    const failed = placed(job, common, height, d);
+    if (failed) res.notes.add(missingParts(whereIs(job.m, s, d), failed));
+  }
+  const failed = paintDrawing(
     {
       ...common,
       at: (p) => ({ x: p.x, y: height - p.y }),
@@ -87,6 +103,7 @@ export async function writePage(job: PageJob, sheet: ComposedSheet, parent: PDFR
     },
     sheet.paper,
   );
+  if (failed) res.notes.add(missingParts(`Výkres ${sheetLabel(job.m, s)}`, failed));
   out.layers([PDF_LAYER.frame]);
   for (const i of sheet.images) await job.images.paint(out, res.page, i, height);
   out.layers([]);
@@ -105,7 +122,7 @@ export async function writePage(job: PageJob, sheet: ComposedSheet, parent: PDFR
 /** Co na výkrese chybí nebo se nepovedlo, se jménem výkresu a kresby. */
 export function sheetNotes(m: Model, s: Sheet, sheet: ComposedSheet): string[] {
   return sheet.drawings.flatMap((d) => {
-    const where = `Výkres ${sheetLabel(m, s)}, kresba ${sourceInfo(m, d.drawing.source)?.name ?? d.index}`;
+    const where = whereIs(m, s, d);
     if (!d.content) return d.failed ? [] : [`${where}: pohled v projektu chybí`];
     const n = d.content.skipped?.length ?? 0;
     return n ? [`${where}: ${n} ${n === 1 ? 'prvek' : n < 5 ? 'prvky' : 'prvků'} nešlo nakreslit`] : [];

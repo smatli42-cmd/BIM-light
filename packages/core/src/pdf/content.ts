@@ -58,6 +58,21 @@ export class Content {
     this.ops.push('Q');
   }
 
+  /** Provede zápis celý, nebo vůbec: po chybě vrátí obsah i stav pera a vrací false. */
+  attempt(write: () => void): boolean {
+    const [ops, stack, state, open] = [this.ops.length, this.stack.length, { ...this.s }, this.open];
+    try {
+      write();
+      return true;
+    } catch {
+      this.ops.length = ops;
+      this.stack.length = stack;
+      this.s = state;
+      this.open = open;
+      return false;
+    }
+  }
+
   /** Přepne vrstvy; společný začátek zůstane otevřený. */
   layers(names: readonly string[]): void {
     if (!this.layered) return;
@@ -69,7 +84,10 @@ export class Content {
   }
 
   stroke(color: string, widthMm: number, dash: readonly number[] = [], join = 0, phase = 0): void {
-    const d = `[${dash.map(num).join(' ')}] ${num(phase)}`;
+    // PDF záporný posun vzoru nezná; vzor s lichým počtem dílů se opakuje až po dvou průchodech.
+    const period = dash.reduce((a, b) => a + b, 0) * (dash.length % 2 ? 2 : 1);
+    const shift = phase < 0 && period > 0 ? (phase % period) + period : phase;
+    const d = `[${dash.map(num).join(' ')}] ${num(shift)}`;
     if (this.s.stroke !== color) this.ops.push(`${rgb((this.s.stroke = color))} RG`);
     if (this.s.width !== widthMm) this.ops.push(`${num((this.s.width = widthMm))} w`);
     if (this.s.dash !== d) this.ops.push(`${(this.s.dash = d)} d`);

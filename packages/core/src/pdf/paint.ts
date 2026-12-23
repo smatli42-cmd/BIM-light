@@ -39,7 +39,8 @@ function outside(t: PaintTarget, pts: readonly Vec2[], pad: number): boolean {
     y1 = Math.max(y1, p.y);
   }
   const c = t.clip;
-  return !(x1 >= c.x0 - pad && x0 <= c.x1 + pad && y1 >= c.y0 - pad && y0 <= c.y1 + pad);
+  // Neplatná souřadnice není „mimo“: zápis na ní skončí chybou a prvek se ohlásí.
+  return x1 < c.x0 - pad || x0 > c.x1 + pad || y1 < c.y0 - pad || y0 > c.y1 + pad;
 }
 
 function length(pts: readonly Vec2[], closed: boolean): number {
@@ -125,6 +126,9 @@ function primitive(t: PaintTarget, p: Primitive): void {
   }
 }
 
-export function paintDrawing(t: PaintTarget, d: Drawing): void {
-  for (const p of paintOrder(d.primitives)) primitive(t, p);
+/** Nakreslí kresbu; vrátí, kolik čar, ploch a textů nešlo zapsat (neplatná souřadnice) a v PDF chybí. */
+export function paintDrawing(t: PaintTarget, d: Drawing): number {
+  let failed = 0;
+  for (const p of paintOrder(d.primitives)) if (!t.out.attempt(() => primitive(t, p))) failed++;
+  return failed;
 }

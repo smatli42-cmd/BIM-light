@@ -1,6 +1,7 @@
 // Rozhraní Platform v prohlížeči (základ 13). Zatím umí zápis jako stažení souboru a seznam písem;
 // čtení a složky přijdou s ukládáním projektu (Tauri později nahradí celé rozhraní).
 import type { Platform, PlatformFont } from '@bim-light/core';
+import { basicCuts } from './font-style.ts';
 
 const unsupported = (what: string) => Promise.reject(new Error(`${what}: v prohlížeči zatím není`));
 
@@ -65,10 +66,10 @@ function installed(family: string): boolean {
 async function localFontFiles(family: string): Promise<readonly PlatformFont[]> {
   if (!installed(family)) return [];
   const own = (await query()).filter((f) => f.family.toLowerCase() === family.toLowerCase());
-  const out = own.map(async (f) => ({
-    bold: /bold|tučn/i.test(f.style),
-    italic: /italic|oblique|kurz/i.test(f.style),
-    data: new Uint8Array(await (await f.blob()).arrayBuffer()),
+  const out = basicCuts(own).map(async ({ font, bold, italic }) => ({
+    bold,
+    italic,
+    data: new Uint8Array(await (await font.blob()).arrayBuffer()),
   }));
   return Promise.all(out);
 }

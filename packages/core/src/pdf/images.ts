@@ -4,6 +4,7 @@ import { JpegEmbedder, PngEmbedder, type PDFContext, type PDFRef } from 'pdf-lib
 import type { PaperImage } from '../sheet/title-block.ts';
 import type { PdfPalette } from './colors.ts';
 import { num, type Content } from './content.ts';
+import { cleanJpeg, type CleanJpeg } from './jpeg.ts';
 import type { PageResources } from './resources.ts';
 import { parseSvg, svgOps } from './svg.ts';
 
@@ -13,6 +14,8 @@ interface Picture {
   readonly ref: PDFRef;
   readonly name: string;
   readonly vector: boolean;
+  /** Otočení fotky podle Exif (matice v jednotkovém čtverci). */
+  readonly turn?: readonly number[];
 }
 
 /** Data URL → druh, bajty a text (SVG); jiný zápis = null. */
@@ -69,10 +72,12 @@ export class PdfImages {
       }
     }
     const png = this.converted?.get(src) ?? (data?.type === 'image/png' ? data.bytes : null);
-    const jpeg = data?.type === 'image/jpeg' ? data.bytes : null;
+    const jpeg = data?.type === 'image/jpeg' ? cleanJpeg(data.bytes) : null;
     if (!png && !jpeg) throw new Error('druh obrázku export neumí');
-    const e = png ? await PngEmbedder.for(png) : await JpegEmbedder.for(jpeg as Uint8Array);
-    return { w: e.width, h: e.height, ref: await e.embedIntoContext(this.ctx), name, vector: false };
+    const e = png ? await PngEmbedder.for(png) : await JpegEmbedder.for((jpeg as CleanJpeg).bytes);
+    const [w, h] = !png && jpeg?.swapped ? [e.height, e.width] : [e.width, e.height];
+    const turn = png ? undefined : jpeg?.turn;
+    return { w, h, ref: await e.embedIntoContext(this.ctx), name, vector: false, ...(turn && { turn }) };
   }
 
   private async picture(src: string): Promise<Picture | null> {
@@ -98,7 +103,9 @@ export class PdfImages {
     out.save();
     // Bitmapa má jednotkový čtverec s osou y nahoru, vektorové logo vlastní jednotky s osou y dolů.
     const m = p.vector ? [k, 0, 0, k, x, y] : [w, 0, 0, -h, x, y + h];
-    out.raw(`${m.map((v) => (Math.abs(v) < 1 ? v.toFixed(6) : num(v))).join(' ')} cm /${p.name} Do`);
+    out.raw(`${m.map((v) => (Math.abs(v) < 1 ? v.toFixed(6) : num(v))).join(' ')} cm`);
+    if (p.turn) out.raw(`${p.turn.join(' ')} cm`);
+    out.raw(`/${p.name} Do`);
     out.restore();
     if (this.mono && !p.vector) this.desaturate(out, page, x, y, w, h);
   }

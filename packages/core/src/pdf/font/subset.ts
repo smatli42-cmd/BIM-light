@@ -27,6 +27,12 @@ function closure(font: TrueType, used: Iterable<number>): Set<number> {
   return out;
 }
 
+/** Levý okraj obrysu složeného glyfu; prohlížeče podle něj znak posouvají, musí sedět s obrysem. */
+function madeLeft(font: TrueType, made: MadeGlyph): number {
+  const parts = made.parts.filter((p) => font.outline(p.glyph).byteLength > 0);
+  return parts.length ? Math.min(...parts.map((p) => font.outline(p.glyph).getInt16(2) + p.dx)) : 0;
+}
+
 /** Data složeného glyfu: části s vodorovným posunem a společný obdélník. */
 function madeOutline(font: TrueType, made: MadeGlyph): Uint8Array {
   const parts = made.parts.filter((p) => font.outline(p.glyph).byteLength > 0);
@@ -88,8 +94,8 @@ function metrics(font: TrueType, made: readonly MadeGlyph[]) {
   for (let g = 0; g < total; g++) {
     const own = made[g - font.glyphs];
     v.setUint16(g * 4, own ? own.advance : font.advance(g));
-    if (!own)
-      v.setInt16(g * 4 + 2, g < long ? old.getInt16(g * 4 + 2) : old.getInt16(long * 4 + (g - long) * 2));
+    const left = g < long ? g * 4 + 2 : long * 4 + (g - long) * 2;
+    v.setInt16(g * 4 + 2, own ? madeLeft(font, own) : old.getInt16(left));
   }
   const hhea = bytesOf(table(font.tables, 'hhea'));
   viewOf(hhea).setUint16(34, total);

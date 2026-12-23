@@ -287,6 +287,9 @@ Rozhodl Code (k potvrzení):
 8. Logo SVG z jednoduchých tvarů je vektorové; s textem nebo přechodem se převede na obrázek v tiskové jemnosti.
 9. Zavření okna export nezruší; výsledek pak řekne hláška.
 10. Okno AI v aplikaci umí jen schodiště, takže export přes AI jde z Claude Code (most).
+11. Logo JPEG se vloží bez údajů o fotce (autor, přístroj, poloha); otočení fotky zůstane. Čára s neplatnou
+    souřadnicí se vynechá a výkres s kresbou se ohlásí, zbytek výkresu v PDF je.
 
 Od obrazovky se PDF liší jen: tenké čáry mají skutečnou tloušťku i při přiblížení, chybí pomůcky editoru (žlutá
-prázdná pole, podtržení přepsaných kót, štítek *počítá se*).
+prázdná pole, podtržení přepsaných kót, štítek *počítá se*) a krátké čárky mají skutečnou délku v mm (obrazovka je
+při oddálení natahuje na nejméně 8 pixelů).

@@ -16,10 +16,10 @@ function logo(m: Model): Map<string, Uint8Array> {
   const at = src.indexOf(',');
   if (!src.startsWith('data:image/svg') || at < 0) return new Map();
   const body = src.slice(at + 1);
-  const svg = src.slice(0, at).endsWith(';base64')
-    ? Buffer.from(body, 'base64').toString('utf8')
-    : decodeURIComponent(body);
   try {
+    const svg = src.slice(0, at).endsWith(';base64')
+      ? Buffer.from(body, 'base64').toString('utf8')
+      : decodeURIComponent(body);
     return new Map([[src, svgToPng(svg, 2000)]]);
   } catch {
     // Vadné logo ohlásí export jménem.

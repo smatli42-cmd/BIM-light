@@ -1,5 +1,5 @@
 // Spuštění exportu do PDF: připraví písma a logo (jdou číst jen ze stránky), pustí vedlejší vlákno a hlásí průběh.
-import { infoValue, type Model, type PdfExportPlan } from '@bim-light/core';
+import { infoValue, modelFonts, type Model, type PdfExportPlan } from '@bim-light/core';
 import type { PdfFontFile } from '@bim-light/core/pdf';
 import osifontUrl from '../assets/fonts/osifont.ttf?url';
 import { browserPlatform } from './browser.ts';
@@ -17,23 +17,6 @@ export interface PdfRun {
   cancel(): void;
 }
 
-/** Písma, která výkresy chtějí: písmo výkresu a kót ve stylech, písma textů. */
-function families(m: Model): string[] {
-  const out = new Set<string>();
-  const walk = (v: unknown): void => {
-    if (!v || typeof v !== 'object') return;
-    for (const [k, x] of Object.entries(v)) {
-      if (typeof x === 'string') {
-        if ((k === 'font' || k === 'drawingFont') && x.trim()) out.add(x.trim());
-      } else walk(x);
-    }
-  };
-  walk(m.display);
-  walk(m.drafts);
-  walk(m.views);
-  return [...out];
-}
-
 let osifont: Promise<Uint8Array> | null = null;
 const loadOsifont = () =>
   (osifont ??= fetch(osifontUrl)
@@ -46,7 +29,7 @@ const loadOsifont = () =>
 
 async function fontFiles(m: Model): Promise<PdfFontFile[]> {
   const out: PdfFontFile[] = [{ family: '', data: await loadOsifont() }];
-  for (const family of families(m))
+  for (const family of modelFonts(m))
     for (const f of await browserPlatform.readFont(family)) out.push({ family, ...f });
   return out;
 }
