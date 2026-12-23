@@ -52,8 +52,10 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
   it(`${K} 2.5 + NZ3: rychlé volby panelu Vrstvy – okna a dveře každé zvlášť, výchozí stav beze změny`, () => {
     const before = DRAWING_PARTS.filter((p) => !['window.planOpening', 'window.planTilt'].includes(p.key));
     expect(before.map((p) => [p.key, p.study, p.project])).toEqual([
+      ['wall.sectionTag', false, false],
       ['window.viewOpening', true, true],
       ['window.tag', false, true],
+      ['window.viewTag', false, false],
       ['window.planHardware', false, true],
       ['window.sills', false, true],
       ['window.viewHardware', false, true],
@@ -61,6 +63,8 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
       ['door.viewOpening', true, true],
       ['door.label', false, true],
       ['door.tag', false, false],
+      ['door.viewTag', false, false],
+      ['door.viewLabel', false, false],
       ['door.planHardware', false, true],
       ['door.sills', false, true],
       ['door.viewHardware', false, true],

@@ -128,4 +128,7 @@ export const DEV_STEPS: Migrations = {
   // 150 → 151 (bez převodu): typ trámu má volitelné výchozí zakončení `startCut` / `endCut`, prvek krovu `role`,
   // třídu `ifcClass` a popis do výpisu `description`; popis má i typ zábradlí. Chybějící = jako dosud.
   150: (data) => data,
+  // 151 → 152 (bez převodu): popisky v řezech a pohledech – posunuté popisky oken, dveří a stěn
+  // `Section.labelOffsets` (nepovinné, chybí = výchozí místa).
+  151: (data) => data,
 };

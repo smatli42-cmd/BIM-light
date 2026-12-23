@@ -37,8 +37,9 @@ const TILE_JOINTS = /^spárořez$/;
 /** Vzor na ploše kreslený čarami (taška, dlažba) je šrafa. */
 const PATTERN = /^povrchová šrafa$/;
 const DRAFT_DIM = /kót/;
-/** Popisy, které kreslí sám prvek. */
-const ELEMENT_LABEL = /^(popiska|popis|značka|popisek|zkratka|výplň značky|odkaz)/;
+/** Popisy, které kreslí sám prvek, i s podkladem a obrysem značky. */
+const ELEMENT_LABEL =
+  /^(popiska|popis|značka|popisek|zkratka|(výplň|maska|kroužek) značky|(výplň|čára|tečka|šipka) popisky|odkaz)/;
 
 export class PdfLayers {
   private readonly byKey = new Map<string, Layer>();

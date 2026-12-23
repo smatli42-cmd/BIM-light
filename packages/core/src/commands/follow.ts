@@ -11,6 +11,7 @@ import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followLabels } from '../furniture/label-follow.ts';
 import { followTypeMarks } from '../furniture/type-marks.ts';
+import { pruneLabelOffsets } from '../section-label/offsets.ts';
 import { followGroups } from '../group/follow.ts';
 import { followMounts } from '../item/mount-follow.ts';
 import type { Model } from '../model/types.ts';
@@ -66,5 +67,6 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   // Kóty 2D: vazba na zmizelou nebo přečíslovanou kresbu se odpojí (kontrola rozdílu ED3/ED4).
   const done = followDims(b, followCutouts(grouped === cut ? grouped : followBeamCuts(b, grouped)));
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
-  return followLabels(cut, followTypeMarks(b, done));
+  // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
+  return pruneLabelOffsets(followLabels(cut, followTypeMarks(b, done)));
 }

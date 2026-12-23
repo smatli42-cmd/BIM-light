@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { errors, pack, project, type Project } from '../clipboard/testing.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import { labelList } from '../queries/label-types.ts';
+import { labelList } from '../queries/label-list.ts';
 
 const P = 'navrh-editor-popisek P1 (kontrola rozdílu)';
 const CIRCLE = 'label-furniture-circle';

@@ -27,7 +27,7 @@ export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at'> & {
   readonly rise?: PointDepth;
 };
 
-const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.front(p.x) : o.depth);
+export const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.front(p.x) : o.depth);
 
 /** O kolik je šikmá plocha v bodě před svislým prvkem `e`. */
 const ahead = (at: PointDepth, e: Drawn, p: Vec2) =>

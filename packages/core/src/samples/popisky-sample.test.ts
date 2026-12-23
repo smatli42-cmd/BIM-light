@@ -4,7 +4,7 @@ import { labelSubject, sampleLabel, SAMPLE_SUBJECT } from '../furniture/label-sa
 import { sequentialIds } from '../ids/index.ts';
 import { defaultLabelType } from '../label/registry.ts';
 import { labelTypeUsage } from '../label/usage.ts';
-import { labelList } from '../queries/label-types.ts';
+import { labelList } from '../queries/label-list.ts';
 import { drawView } from '../view/draw-view.ts';
 import { buildSample, findSample } from './index.ts';
 

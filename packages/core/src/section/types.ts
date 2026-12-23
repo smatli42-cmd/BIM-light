@@ -4,6 +4,7 @@
 // rovinou nad čárou, pohled (fasáda) nic neprořízne a kreslí jen pohledové hrany. Nic se neukládá jako kresba.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { LabelOffsets } from '../section-label/types.ts';
 import type { SectionPurpose } from '../style/types.ts';
 import type { GraphicView } from '../view/types.ts';
 
@@ -66,6 +67,8 @@ export interface Section extends GraphicView {
    * a konce čáry po výkrese (mm modelu) podle id podlaží; chybí = kousek za kresbou (section/storey-levels.ts).
    */
   readonly storeyLevelExtents?: Readonly<Record<Id, StoreyLevelExtent>>;
+  /** Popisky oken, dveří a stěn posunuté v tomto výkrese (navrh-editor-popisek P5); chybí = výchozí místa. */
+  readonly labelOffsets?: LabelOffsets;
 }
 
 /** Ručně posunuté konce úrovně podlaží v jednom pohledu (mm výkresu); chybí = automaticky. */

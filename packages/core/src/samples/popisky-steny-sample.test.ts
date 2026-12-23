@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
-import { labelList } from '../queries/label-types.ts';
+import { labelList } from '../queries/label-list.ts';
 import { buildSample, findSample } from './index.ts';
 
 it('navrh-editor-popisek P4 / ukázka: typy a řádky značek stěn podle popisu scény', () => {

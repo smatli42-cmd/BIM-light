@@ -6,7 +6,7 @@ import type { Cabinet } from '../cabinet/types.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { labelTypesOf } from '../label/registry.ts';
-import { labelList } from '../queries/label-types.ts';
+import { labelList } from '../queries/label-list.ts';
 import { errors, pack, project, type Project } from './testing.ts';
 
 const P = 'navrh-editor-popisek P4/4';

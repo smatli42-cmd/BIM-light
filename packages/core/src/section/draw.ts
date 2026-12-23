@@ -29,7 +29,8 @@ import { drawLevels } from './levels.ts';
 import { drawSurfacePatterns, visibleShapes } from './surface-patterns.ts';
 import { drawSectionCoveringFills } from './covering-fills.ts';
 import { drawSectionCoveringJoints } from './covering-joints.ts';
-import { drawSectionAnnotations, furnitureTagsLast } from './annotations.ts';
+import { drawSectionAnnotations } from './annotations.ts';
+import { withSectionLabels, type LabeledSection } from '../section-label/section.ts';
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
 import { coverRings, ringsOf, simplePieces } from './pieces.ts';
@@ -233,7 +234,11 @@ const underlay = (
  * Kresba řezu / pohledu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které
  * nejde nakreslit, se z výpočtu vyřadí předem (draw-guard/drawable.ts).
  */
-export const drawSection = (input: Model, sectionId: Id): Drawing => drawings(input, sectionId);
+export const drawSection = (input: Model, sectionId: Id): Drawing => drawings(input, sectionId).drawing;
+
+/** Popisky oken, dveří a stěn, které kresba řezu ukazuje, a prvky, které je v ní vidět (section-label/). */
+export const sectionLabeling = (m: Model, sectionId: Id): Omit<LabeledSection, 'primitives'> =>
+  drawings(m, sectionId);
 
 /**
  * Hotové kresby několika posledních řezů (fronta 31-1): kresbu téhož modelu a řezu chce okno řezu, úrovně
@@ -241,14 +246,14 @@ export const drawSection = (input: Model, sectionId: Id): Drawing => drawings(in
  */
 const drawings = modelMemo(
   (sectionId: Id) => sectionId,
-  (model, sectionId: Id): Drawing => {
+  (model, sectionId: Id) => {
     countWork('sectionDrawing');
     return buildSection(model, sectionId);
   },
   6,
 );
 
-function buildSection(input: Model, sectionId: Id): Drawing {
+function buildSection(input: Model, sectionId: Id) {
   const s = input.sections[sectionId];
   if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
   const log = new SkipLog();
@@ -261,49 +266,49 @@ function buildSection(input: Model, sectionId: Id): Drawing {
   const joined = joinSectionCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
-  return {
-    scale: s.scale,
-    primitives: withDrawingFont(
-      furnitureTagsLast(model, [
-        ...underlay(m, s, f, proj, cutItems, log),
-        // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
-        ...withoutSeams(
-          withoutWallSeams(
-            m,
-            f,
-            proj,
-            drawProjection(
-              proj,
-              cutItems,
-              ceilingSeamsOf(m, els.slabs, f),
-              fillCutOccluders(fills),
-              stairHiddenIds(m, s, detailOf(model.display, s)),
-            ),
-          ),
-          mergedSeams(m, joined),
+  const { primitives, ...labeling } = withSectionLabels(model, s, { els, frame: f, proj, cut: cutItems, fills }, [
+    ...underlay(m, s, f, proj, cutItems, log),
+    // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
+    ...withoutSeams(
+      withoutWallSeams(
+        m,
+        f,
+        proj,
+        drawProjection(
+          proj,
+          cutItems,
+          ceilingSeamsOf(m, els.slabs, f),
+          fillCutOccluders(fills),
+          stairHiddenIds(m, s, detailOf(model.display, s)),
         ),
-        ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
-        // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
-        ...drawFillCuts(fills),
-        ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
-        ...beamCutCrosses(model, joined),
-        ...stairSteelFills(model, joined, detailOf(model.display, s)),
-        ...drawLevels({
-          ...ext,
-          range: s.range,
-          scale: s.scale,
-          sizes: model.display.paperSizes,
-          g,
-          filled: styleOfView(model.display, s).levelMarkFilled === true,
-        }),
-        ...drawSectionAnnotations(model, s, log),
-        ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
-        ...group(log, 'beam', () =>
-          drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
-        ),
-      ]),
-      styleDrawingFont(model.display.styles[s.styleId]),
+      ),
+      mergedSeams(m, joined),
     ),
+    ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+    // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
+    ...drawFillCuts(fills),
+    ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
+    ...beamCutCrosses(model, joined),
+    ...stairSteelFills(model, joined, detailOf(model.display, s)),
+    ...drawLevels({
+      ...ext,
+      range: s.range,
+      scale: s.scale,
+      sizes: model.display.paperSizes,
+      g,
+      filled: styleOfView(model.display, s).levelMarkFilled === true,
+    }),
+    ...drawSectionAnnotations(model, s, log),
+    ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
+    ...group(log, 'beam', () =>
+      drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
+    ),
+  ]);
+  const font = styleDrawingFont(model.display.styles[s.styleId]);
+  const drawing: Drawing = {
+    scale: s.scale,
+    primitives: withDrawingFont(primitives, font),
     skipped: log.items,
   };
+  return { ...labeling, drawing };
 }

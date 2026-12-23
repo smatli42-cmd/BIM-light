@@ -6,7 +6,7 @@ import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { labelValues } from '../label/fields.ts';
 import type { Model } from '../model/types.ts';
-import { labelList } from '../queries/label-types.ts';
+import { labelList } from '../queries/label-list.ts';
 
 const P = 'navrh-editor-popisek P3';
 

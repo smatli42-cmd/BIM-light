@@ -1,7 +1,7 @@
 // Scéna popisky-okna (navrh-editor-popisek P3): stavy popisek oken a dveří podle popisu scény.
 import { expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
-import { labelList } from '../queries/label-types.ts';
+import { labelList } from '../queries/label-list.ts';
 import { buildSample, findSample } from './index.ts';
 
 interface Row {
