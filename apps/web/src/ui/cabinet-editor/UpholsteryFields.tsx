@@ -10,6 +10,7 @@ import {
   type Board,
   type Cabinet,
   type CabinetFitting,
+  type CustomTemplate,
   type InsetEdge,
   type ItemType,
   type Model,
@@ -27,7 +28,7 @@ const edgeName = (b: Board): Readonly<Record<InsetEdge, string>> =>
     ? { left: 'Zleva', right: 'Zprava', bottom: 'Zepředu', top: 'Zezadu' }
     : { left: 'Zleva', right: 'Zprava', bottom: 'Zdola', top: 'Shora' };
 
-/** Materiály, které má smysl měnit v panelu: potah a pěna; podklad jen se svou tloušťkou. */
+/** Materiály vzoru v panelu: potah a pěna; podklad jen se svou tloušťkou. Vlastní tvar má pod nimi své role. */
 const ROLES = [
   ['fabric', 'Potah'],
   ['foam', 'Pěna'],
@@ -35,6 +36,13 @@ const ROLES = [
 ] as const;
 
 type Update = (patch: Record<string, unknown>) => void;
+
+/** Role šablony, která není jen z měkkého povrchu (vlastní tvar modeláře): potah i rám se jmenují podle ní. */
+function ownRoles(m: Model, type: ItemType | undefined): CustomTemplate['roles'] {
+  const id = type && 'custom' in type.source ? type.source.custom : undefined;
+  const t = id ? m.itemTemplates[id] : undefined;
+  return t?.parts.some((p) => p.shape.kind !== 'cushion') ? t.roles : [];
+}
 
 /** Potah a pěna: změna najde nebo založí typ s jiným materiálem, ostatní kusy zůstanou. */
 export function UpholsteryMaterials(p: {
@@ -45,15 +53,26 @@ export function UpholsteryMaterials(p: {
   noBase?: boolean;
   on: (role: string, materialId: string) => void;
 }) {
-  const roles = ROLES.filter(([k]) => p.type && k in p.type.materials && !(k === 'board' && p.noBase));
+  const { s, type } = p;
+  const has = (k: string) => !!type && k in type.materials;
+  const known: readonly (readonly [string, string])[] = ROLES.filter(
+    ([k]) => has(k) && !(k === 'board' && p.noBase),
+  );
+  const own = ownRoles(s.model, type);
+  const roles = [
+    ...known,
+    ...own
+      .filter((r) => has(r.key) && !ROLES.some(([k]) => k === r.key))
+      .map((r) => [r.key, r.label] as const),
+  ];
   return (
     <>
       {roles.map(([k, title]) => (
         <MaterialField
           key={k}
-          s={p.s}
+          s={s}
           title={title}
-          value={p.type?.materials[k] ?? ''}
+          value={type?.materials[k] ?? ''}
           testid={`${p.testid}-mat-${k}`}
           onPick={(id) => id && p.on(k, id)}
         />
