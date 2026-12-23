@@ -2,7 +2,7 @@
 // kategorií a stavem (nová / máš vN · v souboru vM / stejnou verzi už máš); u konfliktu Nahradit / Ponechat obě /
 // Přeskočit. Plán i provedení počítá jádro (importPlan / applyImport, dotaz atypLibrary.import).
 import { ATYP_KIND_NAMES, libraryCategories, type ImportChoice, type ImportRow } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { atypLibraryState, importAtypLibrary } from '../../../session/atyp-library.ts';
 import type { Session } from '../../../session/session.ts';
 import { Dialog } from '../../kit/Dialog.tsx';
@@ -80,7 +80,10 @@ export function ImportDialog({ s, text, rows, onClose }: Props) {
   const cats = libraryCategories(st.categories, [...st.entries.values()]);
   const [picks, setPicks] = useState<Record<string, Pick>>(() => initial(rows));
   const n = Object.values(picks).filter((p) => p.on).length;
+  const busy = useRef(false); // druhý klik během zápisu by položky přidal znovu
   const go = async () => {
+    if (busy.current) return;
+    busy.current = true;
     const out = Object.fromEntries(
       Object.entries(picks).map(([id, p]) => [
         id,
@@ -89,6 +92,7 @@ export function ImportDialog({ s, text, rows, onClose }: Props) {
     );
     await importAtypLibrary(s, text, out);
     onClose();
+    busy.current = false;
   };
   const foot = (
     <>

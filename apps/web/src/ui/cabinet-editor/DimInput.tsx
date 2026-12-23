@@ -50,7 +50,11 @@ export function DimInput(p: { s: Session; id: string; view: EditorViewKind; l: D
   const { l } = p;
   const ref = useRef<HTMLInputElement>(null);
   // Hned v zápisu, číslo označené: první klávesa ho přepíše (připomínka uživatele 2026-12-11 / 5).
-  useLayoutEffect(() => selectOnOpen(ref.current), [l]);
+  // Klik na jinou kótu při psaní: pole ukáže její číslo, rozepsané patřilo té první.
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.value = String(l.dim.value);
+    selectOnOpen(ref.current);
+  }, [l]);
   // Zavřené políčko bez zápisu zahodí volbu, co posunout (jinak by ji použilo příští číslo).
   useEffect(() => () => chooseDimMove(null), []);
   return (

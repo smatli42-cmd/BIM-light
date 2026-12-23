@@ -4,6 +4,8 @@
 import {
   evaluateDraft,
   flexMatrix,
+  formulaAt,
+  parsePath,
   type CustomTemplate,
   type FlexMatrix,
   type FormulaProblem,
@@ -25,6 +27,8 @@ export type TplViewKind = TemplateView | '3d';
 export interface FormulaDraft {
   readonly path: string;
   readonly text: string;
+  /** Vzorec, který v šabloně platil při psaní. */
+  readonly was: string;
   readonly problem: FormulaProblem;
 }
 
@@ -73,6 +77,19 @@ export function templateUi(id: Id): TemplateUi {
 export function setTemplateUi(s: Session, id: Id, patch: Partial<TemplateUi>) {
   Object.assign(templateUi(id), patch);
   s.changed();
+}
+
+/** Vzorec zapsaný na cestě; null = cesta v šabloně není. */
+export function storedFormula(t: CustomTemplate, path: string): string | null {
+  const at = parsePath(t, path);
+  return at && String(formulaAt(t, at) ?? '');
+}
+
+/** Rozepsaný chybný vzorec; když ho mezitím nahradil příkaz nebo pole zaniklo, zahodí se. */
+export function liveDraft(t: CustomTemplate): FormulaDraft | null {
+  const u = templateUi(t.id);
+  if (u.draft && storedFormula(t, u.draft.path) !== u.draft.was) u.draft = null;
+  return u.draft;
 }
 
 /** Vybere díl (null = panel šablony); rozepsaná chyba zůstane u svého dílu. */
@@ -165,7 +182,7 @@ export function templateTabLabel(s: Session, id: Id): string {
 /** Nápověda spodní lišty podle toho, co se právě dělá (texty makety). */
 export function templateHint(s: Session, t: CustomTemplate): string {
   const u = templateUi(t.id);
-  if (u.draft) return 'Oprav vzorec, nebo ho klávesou Esc vrať. Do té doby se šablona nezmění.';
+  if (liveDraft(t)) return 'Oprav vzorec, nebo ho klávesou Esc vrať. Do té doby se šablona nezmění.';
   if (u.menu === 'part') return 'Vyber tvar nového dílu.';
   if (u.menu === 'field') return 'Vyber volbu. Zapíše vzorec, který můžeš kdykoli přepsat.';
   if (u.editing) return 'Přepiš číslo: zkusíš jinou hodnotu míry. Výchozí hodnota se nemění.';

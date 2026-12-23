@@ -56,6 +56,8 @@ export function Num(p: {
   unit?: string;
   /** Pole patří víc kusům s různou hodnotou: Enter zapíše i číslo, které pole už ukazuje. */
   mixed?: boolean;
+  /** Komu hodnota patří: odmítnuté číslo nezůstane v poli, když panel ukáže jiný prvek. */
+  of?: string;
 }) {
   const pending = usePending(p);
   const ref = useRef<HTMLInputElement>(null);
@@ -66,6 +68,7 @@ export function Num(p: {
     if (ref.current) ref.current.value = String(p.value);
   };
   useEffect(reset, [p.value]);
+  useEffect(() => void (tried.current && reset()), [p.of]);
   const commit = (enter = false) => {
     const own = pending.owner();
     const text = ref.current?.value.trim() ?? '';

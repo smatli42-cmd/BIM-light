@@ -4,6 +4,7 @@ import { SEATING_NAMES, type CustomTemplate, type SeatingKind } from '@bim-light
 import type { Session } from '../../session/session.ts';
 import {
   resetTrial,
+  liveDraft,
   setTemplateUi,
   templateFlex,
   templateUi,
@@ -51,7 +52,7 @@ function Trial({ s, t }: { s: Session; t: CustomTemplate }) {
 
 function FlexButton({ s, t }: { s: Session; t: CustomTemplate }) {
   const u = templateUi(t.id);
-  const wait = u.draft ? 'Nejdřív oprav vzorec' : t.parts.length ? '' : 'Šablona zatím nemá žádný díl';
+  const wait = liveDraft(t) ? 'Nejdřív oprav vzorec' : t.parts.length ? '' : 'Šablona zatím nemá žádný díl';
   const n = wait ? 0 : templateFlex(s, t).findings.length;
   return (
     <button

@@ -11,7 +11,7 @@ import {
   type ClipPackage,
   type Id,
 } from '@bim-light/core';
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import {
   atypLibraryState,
   packForLibrary,
@@ -149,6 +149,7 @@ export function SaveToLibraryDialog({ s, id, suggest, onClose }: Props) {
   const [name, setName] = useState(suggest);
   const [picked, setCat] = useState<string | null>(null);
   const [mode, setMode] = useState<'version' | 'new'>('version');
+  const saving = useRef(false); // druhý klik během zápisu by položku uložil znovu
   if (!pack) return null;
   const old = sameAtypEntry(name.trim(), pack.kind);
   // Nová verze zůstává ve své kategorii, dokud ji uživatel nezmění (kontrola rozdílu A5b-1).
@@ -156,6 +157,8 @@ export function SaveToLibraryDialog({ s, id, suggest, onClose }: Props) {
   const entry = draftEntry(name, pack.kind, cat, pack.pkg);
   const taken = [...st.entries.values()].map((e) => e.name);
   const save = async () => {
+    if (saving.current) return;
+    saving.current = true;
     const o = {
       name: name.trim(),
       category: cat,
@@ -164,6 +167,7 @@ export function SaveToLibraryDialog({ s, id, suggest, onClose }: Props) {
       ...(!old && taken.includes(name.trim()) && { mode: 'new' as const }),
     };
     if (await saveToAtypLibrary(s, id, o)) onClose();
+    saving.current = false;
   };
   return (
     <Dialog

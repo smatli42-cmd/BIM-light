@@ -10,7 +10,6 @@ import {
   templateUi,
   trialOf,
 } from '../../session/template-editor.ts';
-import { insertTarget } from '../../session/template-insert.ts';
 import { NO_ZOOM, useZoomControl, zoomAt } from '../assembly-editor/stage-zoom.ts';
 import { usePicBox } from '../assembly-editor/use-pic-box.ts';
 import { setCursorAt, setMainView } from '../cabinet-editor/main-view.ts';
@@ -90,8 +89,8 @@ export function TemplateStage({ s, t, view, win }: Props & { win: number }) {
   const list = map && frame ? layoutDims(dims, map, frame) : [];
   const down = (ev: PointerEvent) => {
     if (ev.button !== 0) return;
-    // Rozepsaný vzorec se nejdřív potvrdí (blur), klik pak díl vybere hned napoprvé.
-    if (insertTarget()) (document.activeElement as HTMLElement | null)?.blur();
+    // Rozepsané pole panelu se nejdřív potvrdí (blur), klik pak díl vybere hned napoprvé.
+    (document.activeElement as HTMLElement | null)?.blur();
     pickPart(s, t.id, (ev.target as Element).getAttribute('data-part'));
   };
   const move = (ev: MouseEvent) => {

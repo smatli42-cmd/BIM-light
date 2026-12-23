@@ -104,7 +104,7 @@ export function CabinetEditorHead(p: {
         onMouseDown={() => activate(s, index)}
         actions={
           <>
-            {saving && <SaveTypeForm s={s} c={c} onClose={() => setSaving(false)} />}
+            {saving && <SaveTypeForm key={c.id} s={s} c={c} onClose={() => setSaving(false)} />}
             {!c.shared && (
               <SaveAtypButton
                 s={s}

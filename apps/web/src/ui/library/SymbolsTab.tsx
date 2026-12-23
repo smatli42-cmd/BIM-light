@@ -83,7 +83,7 @@ function Side({ s, ui }: { s: Session; ui: LibraryUi }) {
           name={KIND_NAME[sec.kind]}
           note={KIND_NOTE[sec.kind]}
           count={sec.count}
-          selected={ui.kind === sec.kind && ui.category === null}
+          selected={ui.kind === sec.kind && liveCategory(s, ui) === null}
           testid={`lib-sec-${sec.kind}`}
           onClick={() => setLibraryUi(s, { kind: sec.kind, category: null })}
         >
@@ -105,6 +105,10 @@ function Side({ s, ui }: { s: Session; ui: LibraryUi }) {
   );
 }
 
+/** Vybraná kategorie; která už není (smazaná, krok Zpět), neplatí – ukáže se celý oddíl. */
+const liveCategory = (s: Session, ui: LibraryUi) =>
+  ui.category && s.model.symbolCategories[ui.category] ? ui.category : null;
+
 /** Značky podle výběru vlevo, hledání a zdroje. */
 export function shownSymbols(s: Session, ui: LibraryUi): SymbolLibraryItem[] {
   const all = symbolLibrary(s.model, ui.query).symbols.filter(
@@ -112,7 +116,8 @@ export function shownSymbols(s: Session, ui: LibraryUi): SymbolLibraryItem[] {
   );
   if (ui.query.trim()) return all;
   if (ui.kind === null) return ui.recent.flatMap((id) => all.filter((x) => x.id === id));
-  return all.filter((x) => x.kind === ui.kind && (!ui.category || x.category === ui.category));
+  const cat = liveCategory(s, ui);
+  return all.filter((x) => x.kind === ui.kind && (!cat || x.category === cat));
 }
 
 export function SymbolsTab({ s }: { s: Session }) {

@@ -103,14 +103,33 @@ type SetBoard = (key: string, v: unknown) => void;
 function BoardSize({ b, set }: { b: Board; set: SetBoard }) {
   return (
     <>
-      <Num label="Poloha x (zleva)" testid="cabinet-board-x" value={b.x} on={(v) => set('x', v)} />
-      <Num label="Poloha y (od čela)" testid="cabinet-board-y" value={b.y} on={(v) => set('y', v)} />
-      <Num label="Poloha z (od spodku)" testid="cabinet-board-z" value={b.z} on={(v) => set('z', v)} />
-      <Num label="Délka" testid="cabinet-board-length" value={b.length} on={(v) => set('length', v)} />
-      <Num label="Šířka" testid="cabinet-board-width" value={b.width} on={(v) => set('width', v)} />
+      <Num label="Poloha x (zleva)" testid="cabinet-board-x" of={b.id} value={b.x} on={(v) => set('x', v)} />
+      <Num
+        label="Poloha y (od čela)"
+        testid="cabinet-board-y"
+        of={b.id}
+        value={b.y}
+        on={(v) => set('y', v)}
+      />
+      <Num
+        label="Poloha z (od spodku)"
+        testid="cabinet-board-z"
+        of={b.id}
+        value={b.z}
+        on={(v) => set('z', v)}
+      />
+      <Num
+        label="Délka"
+        testid="cabinet-board-length"
+        of={b.id}
+        value={b.length}
+        on={(v) => set('length', v)}
+      />
+      <Num label="Šířka" testid="cabinet-board-width" of={b.id} value={b.width} on={(v) => set('width', v)} />
       <Num
         label="Tloušťka"
         testid="cabinet-board-thickness"
+        of={b.id}
         value={b.thickness}
         on={(v) => set('thickness', v)}
       />

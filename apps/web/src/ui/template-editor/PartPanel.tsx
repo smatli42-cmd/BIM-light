@@ -5,6 +5,7 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import {
   pickPart,
+  liveDraft,
   setTemplateUi,
   templateEvaluation,
   templateUi,
@@ -112,7 +113,7 @@ function Sections(x: PartProps) {
   const u = templateUi(t.id);
   const e = templateEvaluation(s, t);
   const bad = draftOfPart(t, p.id);
-  const field = u.draft?.path.slice(`parts.${p.id}.`.length) ?? '';
+  const field = liveDraft(t)?.path.slice(`parts.${p.id}.`.length) ?? '';
   const where: PartSection = field === 'when' ? 'when' : field.startsWith('repeat.') ? 'rep' : 'pos';
   const section = (k: PartSection) => ({
     open: u.partOpen.has(k),

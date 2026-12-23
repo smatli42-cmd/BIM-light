@@ -112,6 +112,7 @@ function Size({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
       <Num
         label={cols ? 'Šířka čela' : 'Výška čela'}
         testid="front-size"
+        of={`${c.id}/${path.join('.')}`}
         value={Math.round(hi - lo)}
         on={(size) => set({ size })}
       />

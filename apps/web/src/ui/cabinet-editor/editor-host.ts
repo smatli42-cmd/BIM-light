@@ -63,13 +63,26 @@ function runPlaneDrag(
   const drag = new PlaneDrag(host, v.toWorld(q), q);
   ui.drag = drag;
   ui.dragPx = q;
-  const end = () => {
-    redraw();
-    if (drag.active) return;
-    ui.drag = null;
+  const finish = () => {
+    if (ui.drag === drag) ui.drag = null;
     window.removeEventListener('mousemove', move);
     window.removeEventListener('mouseup', up);
     window.removeEventListener('keydown', key, true);
+    window.removeEventListener('mousedown', away, true);
+  };
+  const end = () => {
+    redraw();
+    if (!drag.active) finish();
+  };
+  ui.stopDrag = () => {
+    if (drag.active) drag.key('Escape');
+    finish();
+  };
+  // Tah čekající na číslo zruší stisk mimo kresbu: práce v panelu by se jinak s tahem vrátila.
+  const away = (e: MouseEvent) => {
+    if (e.target === canvas) return;
+    ui.stopDrag?.();
+    redraw();
   };
   const move = (e: MouseEvent) => {
     const p = screenAt(canvas, e);
@@ -87,6 +100,7 @@ function runPlaneDrag(
   window.addEventListener('mousemove', move);
   window.addEventListener('mouseup', up);
   window.addEventListener('keydown', key, true);
+  window.addEventListener('mousedown', away, true);
 }
 
 /** Poloha kurzoru v mm vlastní soustavy skříně pro spodní lištu okna (R7); null = mimo kresbu. */
@@ -111,7 +125,7 @@ export function attachEditorInput(
   const onDown = (e: MouseEvent) => {
     if (!main) return;
     // Tah čekající na číslo (myš puštěná při psaní) nový stisk zruší.
-    if (ui.drag?.active) ui.drag.key('Escape');
+    ui.stopDrag?.();
     const q = at(e);
     const host = down(s, id, kind, v, q, e, ui);
     if (host) runPlaneDrag(canvas, v, host, q, ui, schedule);
@@ -132,5 +146,8 @@ export function attachEditorInput(
     middlePan(canvas, v, schedule),
     ...(main ? [wheelZoom(canvas, v, schedule)] : []),
   ];
-  return () => offs.forEach((f) => f());
+  return () => {
+    ui.stopDrag?.();
+    offs.forEach((f) => f());
+  };
 }

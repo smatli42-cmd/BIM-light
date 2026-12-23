@@ -2,7 +2,6 @@
 // a ▾ s rychlými volbami. Enter nebo odchod z pole zapíše vzorec příkazem itemTemplate.setFormula (jeden krok
 // Zpět); chybný vzorec se nezapíše, zůstane v poli s hláškou a opravou, Esc ho vrátí.
 import {
-  formulaAt,
   formulaValue,
   namesFor,
   parsePath,
@@ -13,7 +12,13 @@ import {
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { setTemplateUi, templateEvaluation, templateUi } from '../../session/template-editor.ts';
+import {
+  liveDraft,
+  setTemplateUi,
+  storedFormula,
+  templateEvaluation,
+  templateUi,
+} from '../../session/template-editor.ts';
 import { setInsertTarget } from '../../session/template-insert.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { formulaTokens, insertKey, suggestions } from './formula-tokens.ts';
@@ -52,13 +57,12 @@ export function writeFormula(
   const formula = text.trim().replace(/^=\s*/, '');
   const problem = pathProblem(t, path, formula, s.model.profiles);
   if (problem) {
-    setTemplateUi(s, t.id, { draft: { path, text, problem } });
+    setTemplateUi(s, t.id, { draft: { path, text, was: storedFormula(t, path) ?? '', problem } });
     return problem;
   }
   if (templateUi(t.id).draft?.path === path) setTemplateUi(s, t.id, { draft: null });
-  const at = parsePath(t, path);
-  if (at && String(formulaAt(t, at) ?? '') !== formula)
-    s.run('itemTemplate.setFormula', { id: t.id, path, formula });
+  const stored = storedFormula(t, path);
+  if (stored !== null && stored !== formula) s.run('itemTemplate.setFormula', { id: t.id, path, formula });
   return null;
 }
 
@@ -112,7 +116,7 @@ function Suggest(p: {
 /** Rozepsané pole: text, kurzor a našeptávání. */
 function useEdit(p: FieldProps, stored: string) {
   const input = useRef<HTMLInputElement>(null);
-  const draft = templateUi(p.t.id).draft;
+  const draft = liveDraft(p.t);
   const mine = draft?.path === p.path ? draft : null;
   const [text, setText] = useState<string | null>(null);
   const [caret, setCaret] = useState(0);
@@ -193,8 +197,7 @@ function useInsertTarget(focus: boolean, x: ReturnType<typeof useEdit>) {
 }
 
 export function FormulaField(p: FieldProps) {
-  const at = parsePath(p.t, p.path);
-  const stored = String((at && formulaAt(p.t, at)) ?? '');
+  const stored = storedFormula(p.t, p.path) ?? '';
   const x = useEdit(p, stored);
   const [focus, setFocus] = useState(false);
   const [scroll, setScroll] = useState(0);

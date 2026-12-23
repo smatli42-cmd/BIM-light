@@ -18,8 +18,9 @@ export function TextInput(p: TextProps) {
   const ref = useRef<HTMLInputElement>(null);
   const reset = () => void (ref.current && (ref.current.value = p.value));
   useEffect(reset, [p.value]);
-  const commit = () => {
-    const v = ref.current?.value.trim() ?? '';
+  // Hodnota z pole samotného: panel ho mohl mezitím odebrat a `ref` už je prázdný (prázdno by zrušilo mez míry).
+  const commit = (el: HTMLInputElement) => {
+    const v = el.value.trim();
     if (v !== p.value) p.on(v);
     // Příkaz hodnotu nevzal (nebo ji upravil) – pole ukáže, co platí.
     queueMicrotask(reset);
@@ -34,9 +35,9 @@ export function TextInput(p: TextProps) {
         autocomplete="off"
         placeholder={p.placeholder}
         defaultValue={p.value}
-        onBlur={commit}
+        onBlur={(e) => commit(e.currentTarget)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') commit();
+          if (e.key === 'Enter') commit(e.currentTarget);
           else if (e.key === 'Escape') reset();
           else return;
           e.stopPropagation();

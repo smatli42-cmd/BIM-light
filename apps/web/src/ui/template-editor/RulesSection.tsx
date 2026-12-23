@@ -9,9 +9,9 @@ import { FieldMenu } from './FieldMenu.tsx';
 import { FormulaField } from './FormulaField.tsx';
 import { Labeled, TextInput } from './inputs.tsx';
 
-/** Rozepsaná chyba smazaného pole zmizí s ním (kontroly se po smazání přečíslují). */
-function dropDraft(s: Session, id: string, path: string) {
-  if (templateUi(id).draft?.path.startsWith(path)) setTemplateUi(s, id, { draft: null });
+/** Rozepsaná chyba kontrol zmizí se smazanou kontrolou (přečíslují se); u vztahu to pozná liveDraft. */
+function dropCheckDraft(s: Session, id: string) {
+  if (templateUi(id).draft?.path.startsWith('checks[')) setTemplateUi(s, id, { draft: null });
 }
 
 interface Ctx {
@@ -41,9 +41,7 @@ function Relation({ s, t, name }: Ctx & { name: string }) {
       <Remove
         title={`Odebrat vztah ${name}`}
         testid={`${testid}-remove`}
-        on={() =>
-          s.run('itemTemplate.removeRelation', { id: t.id, key: name }).ok && dropDraft(s, t.id, path)
-        }
+        on={() => s.run('itemTemplate.removeRelation', { id: t.id, key: name })}
       />
       <div class="tpl-full">
         <span class="tpl-fl">Vzorec</span>
@@ -72,7 +70,7 @@ function Check({ s, t, index, message }: Ctx & { index: number; message: string 
       <Remove
         title="Odebrat kontrolu"
         testid={`${testid}-remove`}
-        on={() => s.run('itemTemplate.removeCheck', { id: t.id, index }).ok && dropDraft(s, t.id, 'checks[')}
+        on={() => s.run('itemTemplate.removeCheck', { id: t.id, index }).ok && dropCheckDraft(s, t.id)}
       />
       <div class="tpl-full">
         <FormulaField

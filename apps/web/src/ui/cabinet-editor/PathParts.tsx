@@ -83,8 +83,9 @@ function Bent({ s, c, b }: { s: Session; c: Cabinet; b: BentBoard }) {
 /** + Ohýbaná deska podle obrysu vodorovného dílce (úsek hran from–to, odsazení). */
 function AddBent({ s, c }: { s: Session; c: Cabinet }) {
   const flats = c.boards.filter((b) => b.orientation === 'flat');
-  const [boardId, setBoard] = useState(flats.at(-1)?.id ?? '');
-  const board = flats.find((b) => b.id === boardId);
+  const [picked, setBoard] = useState(flats.at(-1)?.id ?? '');
+  const board = flats.find((b) => b.id === picked) ?? flats.at(-1);
+  const boardId = board?.id ?? '';
   const edges = board ? boardOutlineEdges(board) : [];
   const arc = Math.max(
     0,
@@ -178,7 +179,9 @@ function AddSlats({ s, c }: { s: Session; c: Cabinet }) {
       .map((b) => [`board:${b.id}`, `${b.name} (přední líc)`] as [string, string]),
   ];
   const profiles = profileItems(s, ['lamela-27x13', 'lamela-40x20', 'pulkulata-30']);
-  const [host, setHost] = useState(hosts[0]?.[0] ?? '');
+  const [picked, setHost] = useState(hosts[0]?.[0] ?? '');
+  // Předvolený dílec mohl mezitím zmizet.
+  const host = hosts.some(([k]) => k === picked) ? picked : (hosts[0]?.[0] ?? '');
   const [key, setKey] = useState(
     profiles.find(([, n]) => n.startsWith('Lamela 27'))?.[0] ?? `${TEMPLATE_KEY}lamela-27x13`,
   );

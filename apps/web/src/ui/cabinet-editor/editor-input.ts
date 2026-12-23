@@ -176,6 +176,8 @@ export interface Ui {
   cut: number | null;
   /** Běžící tah přes společnou službu a poloha kurzoru v px. */
   drag?: PlaneDrag | null;
+  /** Zruší běžící tah a odebere jeho posluchače. */
+  stopDrag?: () => void;
   dragPx?: Vec2 | null;
   /** Kurzor při umisťování výřezu dílce (px). */
   place?: Vec2 | null;

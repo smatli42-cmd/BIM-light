@@ -45,6 +45,7 @@ function Size({ ctx, path }: Omit<Props, 'sp'>) {
       <Num
         label={`${cols ? 'Šířka' : 'Výška'} ${label(path)} (světlost)`}
         testid="space-size"
+        of={`${c.id}/${path.join('.')}`}
         value={size}
         on={(v) => set({ size: v })}
       />

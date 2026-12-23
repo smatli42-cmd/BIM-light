@@ -65,11 +65,17 @@ export function Pick(props: {
   );
 }
 
-export function Num(props: { label: string; testid: string; value: number; on: (v: number) => void }) {
+export function Num(props: {
+  label: string;
+  testid: string;
+  value: number;
+  on: (v: number) => void;
+  of?: string;
+}) {
   return (
     <label>
       {props.label}
-      <NumberInput testid={props.testid} value={props.value} onSet={props.on} />
+      <NumberInput testid={props.testid} value={props.value} onSet={props.on} of={props.of} />
     </label>
   );
 }
