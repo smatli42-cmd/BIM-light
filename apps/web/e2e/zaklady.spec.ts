@@ -206,6 +206,21 @@ test(`${N} / 7: řez obvodem – klik v řezu vybere pas`, async ({ page }) => {
   await expect(page.getByTestId('footing-host')).toHaveText('západní 465');
 });
 
+test(`${N} / 1: i v úzkém okně prohlížeče vyplní půdorys základů po založení plochu`, async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await start(page, 'zaklady-dum');
+  await startTool(page);
+  await page.getByTestId('footing-under-walls').click();
+  await page.getByTestId('under-walls').getByRole('button', { name: 'Založit', exact: true }).click();
+  await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
+  const part = await page.evaluate(() => {
+    const b = window.__bim!;
+    const c = document.querySelector('[data-testid="drawing-canvas"]')!.getBoundingClientRect();
+    return (b.toPage(11265, 0).x - b.toPage(-465, 0).x) / c.width;
+  });
+  expect(part).toBeGreaterThan(0.6);
+});
+
 test(`${N}: celý postup bez chyb v konzoli`, async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

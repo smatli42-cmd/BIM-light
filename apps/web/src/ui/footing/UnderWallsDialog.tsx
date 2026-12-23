@@ -209,7 +209,9 @@ function useRoomForPlan(s: Session) {
   useEffect(() => {
     const canvas = document.querySelector('[data-testid="drawing-canvas"]')?.getBoundingClientRect();
     const box = document.querySelector('[data-testid="under-walls"]')?.getBoundingClientRect();
-    if (canvas && box) zoomPlan(s, false, Math.max(0, canvas.right - box.left));
+    const covered = canvas && box ? Math.max(0, canvas.right - box.left) : 0;
+    // V úzkém okně prohlížeče vedle okna místo nezbývá – půdorys zůstane, jak je.
+    if (canvas && covered < canvas.width * 0.7) zoomPlan(s, false, covered);
     s.changed();
   }, [s]);
 }
@@ -244,7 +246,11 @@ function Opened({ s, u }: { s: Session; u: UnderWalls }) {
             kind="primary"
             testid="under-walls-create"
             disabled={!list.length}
-            onClick={() => createUnderWalls(s, u)}
+            onClick={() => {
+              createUnderWalls(s, u);
+              // Půdorys byl posunutý vedle okna; po založení zase vyplní celou plochu.
+              if (!underWalls(s)) zoomPlan(s, false);
+            }}
           >
             Založit
           </Button>
