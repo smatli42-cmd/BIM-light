@@ -119,7 +119,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 17-1 | nízký | B | Díra v desce existuje dvakrát: pole `holes` desky a samostatný otvor v desce (`slab/types.ts`, `slab-opening/types.ts`). |
 | 17-2 | nízký | C | Kontrola křížení hran obrysu desky porovnává každou hranu s každou – u obloukových obrysů tisíce porovnání (`slab/geometry.ts`). |
 | 17-3 | nízký | D | Typ desky nehlídá jedinečnou značku ani název (`commands/slab/type.ts`). |
-| 18-3 | nízký | A | `slabOpening.create` s ručními `slabIds` nekontroluje, že otvor do desek zasahuje (`commands/slab-opening/create.ts`). |
 
 ## Střechy, krov, trámy, vikýř
 

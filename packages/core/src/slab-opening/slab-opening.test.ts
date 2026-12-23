@@ -107,4 +107,15 @@ describe('základ 19 / prvky stavby 15 / D3: otvor v desce', () => {
     const r = parseProject(JSON.stringify({ ...old, schemaVersion: 18 }));
     expect(r.ok && r.model.slabOpenings).toEqual({});
   });
+
+  it('fronta 18-3: otvor se zadanou deskou, do které nezasahuje, příkaz odmítne', () => {
+    const f = fixture();
+    const rc = slab(f, 'ŽB strop 250');
+    const far = slab(f, 'ŽB strop 250', { rect: { a: vec(9000, 0), b: vec(12000, 3000) } });
+    const rect = { a: vec(1000, 1000), b: vec(2000, 3000) };
+    const r = f.editor.execute('slabOpening.create', { storeyId: f.storeyId, rect, slabIds: [rc, far] });
+    expect(r.ok ? '' : r.error.message).toContain(far);
+    const id = hole(f, { slabIds: [rc] });
+    expect(f.model.slabOpenings[id]?.hostIds).toEqual([rc]);
+  });
 });

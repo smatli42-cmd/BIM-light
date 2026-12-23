@@ -4,7 +4,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putSlabOpenings } from '../../model/update.ts';
-import { slabsUnder } from '../../slab-opening/geometry.ts';
+import { polygonsOverlap, slabsUnder } from '../../slab-opening/geometry.ts';
 import type { SlabOpening } from '../../slab-opening/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -25,7 +25,7 @@ export const slabOpeningCreate = defineCommand<SlabOpeningCreateParams>({
   description:
     'Vytvoří svislý otvor v deskách podlaží (prostup, šachta, otvor pro schodiště) s obrysem outline ' +
     '(body v mm) nebo rect (dva rohy). slabIds = desky, které vyřízne; bez nich všechny desky podlaží, ' +
-    'které obrys zasáhne (nosný strop i podlahu).',
+    'které obrys zasáhne (nosný strop i podlahu). Desku, do které obrys nezasahuje, příkaz odmítne.',
   group: 'Otvor',
   params: S.object(
     {
@@ -44,8 +44,9 @@ export const slabOpeningCreate = defineCommand<SlabOpeningCreateParams>({
       (p.rect ? rectOutline(p.rect.a, p.rect.b) : fail('invalid-params', 'Chybí outline nebo rect'));
     const outline = validOutline(pts);
     const hostIds = p.slabIds ?? slabsUnder(model, storey.id, outline).map((s) => s.id);
-    hostIds.forEach((id) => slabOf(model, id));
     if (!hostIds.length) fail('invalid', 'Otvor nezasahuje do žádné desky podlaží');
+    const missed = hostIds.find((id) => !polygonsOverlap(slabOf(model, id).outline, outline));
+    if (missed) fail('invalid', `Otvor nezasahuje do desky ${missed}`);
     const o: SlabOpening = {
       id: ctx.newId(),
       ifcClass: 'IfcOpeningElement',
