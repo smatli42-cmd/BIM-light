@@ -78,6 +78,20 @@ describe('rozhodnutí 11 / krovy + základ 16: přepočet a zámek ruční úpra
     expect(c.frame().lockedBeamIds).toEqual([one]);
   });
 
+  it('základ 16 (revize RS-29): přidaný a smazaný štít hned změní konec pozednice', () => {
+    const { ai, storeyId, beams } = setup();
+    const left = () => Math.min(...beams('wallplate').flatMap((b) => [b.start.x, b.end.x]));
+    expect(left()).toBe(0);
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    const [wall] = ai.call<string[]>('wall.create', {
+      ...{ storeyId, typeId, path: { kind: 'line', start: { x: 0, y: 6000 }, end: { x: 0, y: 0 } } },
+      height: { baseStoreyId: storeyId, baseOffset: 0, top: { kind: 'height', value: 4500 } },
+    });
+    expect(left()).toBeGreaterThan(50);
+    ai.call('selection.delete', { wallIds: [must(wall)] });
+    expect(left()).toBe(0);
+  });
+
   it('základ 16: smazaný trám generátor znovu nevytvoří; „vrátit vše“ ho obnoví', () => {
     const c = setup();
     const n = c.frame().beams;
