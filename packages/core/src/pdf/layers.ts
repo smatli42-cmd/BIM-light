@@ -4,7 +4,7 @@
 import { COVER_ROLE, type Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { SITE_ROLE } from '../site-plan/draw.ts';
+import { SITE_ROLE } from '../site-plan/corner.ts';
 import type { SheetSourceKind } from '../sheet/types.ts';
 import { layerPath } from '../style/layer-tree.ts';
 import type { Layer } from '../style/types.ts';

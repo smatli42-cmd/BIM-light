@@ -3,6 +3,7 @@
 // snímku. Delší strana nejvýš 1 600 px (jako kresba v okně AI, ai/svg-png.ts). Pohled se tu nemění – když
 // cíl není vidět, AI dostane radu app_view.
 import { CAPTURE_MAX_PX, type LiveCapture, type ToolReply } from '@bim-light/core';
+import { windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d, view3d } from '../../view3d/state.ts';
 import { in3D } from './live-state.ts';
@@ -15,6 +16,9 @@ export function captureSize(width: number, height: number, max: number): { w: nu
   const k = Math.min(1, max / Math.max(width, height, 1));
   return { w: Math.max(1, Math.round(width * k)), h: Math.max(1, Math.round(height * k)) };
 }
+
+/** Půdorys nebo situace, kterou okno ukazuje. */
+const viewIn = (s: Session, i: number) => windowSite(s, i) ?? s.model.views[s.windows[i]?.viewId ?? ''];
 
 type Target = { key: string; kind: '2d' | '3d'; index: number } | { error: ToolReply };
 
@@ -36,7 +40,7 @@ function resolve(s: Session, target: string): Target {
     return { key: '3d', kind: '3d', index: -1 };
   }
   if (s.model.views[target]) {
-    const i = s.windows.findIndex((w) => w.viewId === target);
+    const i = s.windows.findIndex((_, k) => viewIn(s, k)?.id === target);
     if (i < 0 || solo3d) return { error: hint(`Pohled ${target} není otevřený v žádném okně`) };
     return plan(i);
   }
@@ -68,7 +72,7 @@ function caption(
     const v = active3d(s);
     return { kind, view: { id: v.id, name: v.name }, storey: null, scale: null, selection };
   }
-  const v = s.model.views[s.windows[index]?.viewId ?? ''];
+  const v = viewIn(s, index);
   const storey = v ? (s.model.storeys[v.storeyId]?.name ?? null) : null;
   return { kind, view: { id: v?.id ?? '', name: v?.name ?? '' }, storey, scale: v?.scale ?? null, selection };
 }

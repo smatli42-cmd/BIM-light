@@ -3,6 +3,7 @@
 // druhů). Chyby programu od připojení (M2) drží live-errors.ts.
 import type { LiveAppState } from '@bim-light/core';
 import { isDirty, projectState } from '../../session/project.ts';
+import { shownView, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d, is3DFocused, view3d } from '../../view3d/state.ts';
 import { aiState } from '../ai-state.ts';
@@ -15,7 +16,7 @@ export const in3D = (s: Session): boolean => is3DFocused(s) || (view3d(s).open &
 
 /** Aktivní pohled: půdorys aktivního okna a otevřený 3D pohled; mode = kde se pracuje (app_view). */
 export function viewOf(s: Session): LiveAppState['view'] {
-  const v = s.model.views[s.viewId];
+  const v = shownView(s);
   if (!v) return null;
   const storey = s.model.storeys[v.storeyId];
   const v3 = view3d(s).open ? active3d(s) : null;
@@ -42,11 +43,10 @@ export function liveAppState(s: Session, batch: string | null): LiveAppState {
       schemaVersion: s.model.schemaVersion,
     },
     view: viewOf(s),
-    windows: s.windows.map((w, i) => ({
-      viewId: w.viewId,
-      name: s.model.views[w.viewId]?.name ?? '',
-      active: i === s.active,
-    })),
+    windows: s.windows.map((w, i) => {
+      const viewId = windowSite(s, i)?.id ?? w.viewId;
+      return { viewId, name: s.model.views[viewId]?.name ?? '', active: i === s.active };
+    }),
     selection,
     tool: s.tool.id,
     undo: s.editor.history.slice(-UNDO_SHOWN),

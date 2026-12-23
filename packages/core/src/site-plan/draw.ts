@@ -2,8 +2,7 @@
 // severka a uvedení zdroje. Barvy, pera a velikosti dává funkce grafiky (základy 11, 32).
 import { group, type SkipLog } from '../draw-guard/skip-log.ts';
 import { COVER_ROLE, type Primitive, type Stroke } from '../drawing/primitives.ts';
-import { textWidth } from '../drawing/text-width.ts';
-import { vec, type Vec2 } from '../geometry/index.ts';
+import { vec } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
@@ -11,21 +10,18 @@ import { blendColor } from '../style/hatch-graphics.ts';
 import type { Parcel, ParcelRole } from '../terrain/types.ts';
 import type { View } from '../view/types.ts';
 import { imageOfBackdrop, viewBackdrops } from './backdrops.ts';
-import { siteCredit } from './credit.ts';
+import { credit, north, pad, SITE_ROLE } from './corner.ts';
 import { boxOf, boxToPlan, corners, toPlan, type PlanBox } from './frame.ts';
 import { HOUSE_NUMBER, siteHouse, zeroLevel } from './house.ts';
 import { numberLayout, type NumberLayout, type NumberSizes, type PlacedNumber } from './numbers.ts';
 import { BOUNDARIES, NUMBERS, type Backdrop } from './types.ts';
 
-/** Role, které okno programu ukazuje v rohu místo v kresbě. */
-export const SITE_ROLE = { north: 'severka', credit: 'uvedení zdroje', number: 'číslo parcely' } as const;
 const BOUNDARY_ITEM = {
   subject: 'site.subject',
   affected: 'site.affected',
   neighbour: 'site.neighbour',
 } as const;
-/** Text ±0,000 a zdroje (mm na papíře). */
-const SMALL = 1.8;
+/** Číslo stavby (mm na papíře). */
 const HOUSE_TEXT = 2.5;
 
 const facts = (id: string): ElementFacts => ({
@@ -44,6 +40,13 @@ interface Ctx {
   readonly gx: ElementGraphics;
   /** Leží pod právě kreslenou vrstvou viditelný snímek? */
   readonly onPhoto: boolean;
+  /** Zvětšení textů (obrazovka), na papíře 1. */
+  readonly text: number;
+}
+
+/** Kresba pro obrazovku: texty zvětšené, ať jdou číst i z dálky; severku a zdroj ukazuje okno. Papír = bez voleb. */
+export interface SiteScreen {
+  readonly text: number;
 }
 
 const faded = (s: Stroke, strength: number): Stroke =>
@@ -90,14 +93,6 @@ function boundaries({ m, gx, onPhoto }: Ctx, b: Backdrop): Primitive[] {
   ];
 }
 
-const pad = (box: PlanBox, color: string, id?: string): Primitive => ({
-  kind: 'fill',
-  polygon: corners(box),
-  color,
-  transparency: 15,
-  source: { role: COVER_ROLE, ...(id && { elementId: id }) },
-});
-
 function number(c: Ctx, n: PlacedNumber, strength: number): Primitive[] {
   const line = c.gx.item(n.parcel.role === 'subject' ? 'site.subjectNumber' : 'site.number');
   if (!line) return [];
@@ -133,20 +128,29 @@ export function numberSizes(gx: ElementGraphics): NumberSizes {
 export const siteGraphics = (m: Model, view: View): ElementGraphics =>
   resolveGraphics(m.display, view, facts(m.site?.id ?? ''));
 
-/** Rozmístění čísel pohledu; vypnutá čísla = nic. */
-export function siteNumbers(m: Model, view: View): NumberLayout {
+/** Rozmístění čísel pohledu; vypnutá čísla = nic. `text` = zvětšení na obrazovce. */
+export function siteNumbers(m: Model, view: View, text = 1): NumberLayout {
   const on = viewBackdrops(m, view).some((b) => b.id === NUMBERS && b.visible);
-  return on ? numberLayout(m, view, numberSizes(siteGraphics(m, view))) : { shown: [], dropped: [] };
+  const { normal, subject } = numberSizes(siteGraphics(m, view));
+  return on
+    ? numberLayout(m, view, { normal: normal * text, subject: subject * text })
+    : { shown: [], dropped: [] };
 }
 
-function house({ m, view, gx }: Ctx): Primitive[] {
+function house({ m, view, gx, text: k }: Ctx): Primitive[] {
   const h = siteHouse(m);
   const line = gx.item('site.house');
   if (!h) return [];
   const area = gx.item('site.houseFill');
   const source = { role: 'stavba' };
   const text = (dy: number, t: string, heightMm: number, bold: boolean): Primitive => ({
-    ...{ kind: 'text', at: vec(h.center.x, h.center.y + dy * view.scale), text: t, heightMm, angle: 0 },
+    ...{
+      kind: 'text',
+      at: vec(h.center.x, h.center.y + dy * k * view.scale),
+      text: t,
+      heightMm: heightMm * k,
+      angle: 0,
+    },
     ...(bold && { bold }),
     color: gx.item('site.number')?.stroke.color ?? line?.stroke.color ?? gx.effect.lineColor,
     source,
@@ -177,67 +181,35 @@ export function siteFrame(m: Model, view: View): PlanBox | null {
   return boxOf(rings) ?? siteHouse(m)?.box ?? null;
 }
 
-/** Severka (šipka k severu v kružnici a písmeno S), střed `c`, poloměr `r` mm situace. */
-function north(gx: ElementGraphics, c: Vec2, r: number): Primitive[] {
-  const ink = gx.item('site.north')?.stroke;
-  if (!ink) return [];
-  const source = { role: SITE_ROLE.north };
-  const at = (x: number, y: number) => vec(c.x + x * r, c.y + y * r);
-  const circle = Array.from({ length: 36 }, (_, i) =>
-    at(Math.cos((i * Math.PI) / 18), Math.sin((i * Math.PI) / 18)),
-  );
-  const arrow = [at(0, 0.9), at(0.42, -0.62), at(0, -0.3), at(-0.42, -0.62)];
-  const paper = gx.item('site.numberPad')?.stroke.color;
-  return [
-    ...(paper
-      ? [{ kind: 'fill' as const, polygon: circle, color: paper, transparency: 0, source: { role: COVER_ROLE } }]
-      : []),
-    { kind: 'line', points: circle, closed: true, stroke: ink, source },
-    { kind: 'fill', polygon: arrow, color: ink.color, transparency: 0, source },
-    { kind: 'text', at: at(0, 1.45), text: 'S', heightMm: 2.5, angle: 0, bold: true, color: ink.color, source },
-  ]; // prettier-ignore
-}
-
-/** Uvedení zdroje v levém dolním rohu výřezu; skrýt nejde, barvu bere z čísel. */
-function credit(c: Ctx, frame: PlanBox): Primitive[] {
-  const text = siteCredit(c.m, c.view);
-  if (!text) return [];
-  const k = c.view.scale;
-  const color = c.gx.item('site.number')?.stroke.color ?? c.gx.effect.lineColor;
-  const [x, y] = [frame.min.x + 2 * k, frame.min.y + 2.5 * k];
-  const box = { min: vec(x - k, y - 1.5 * k), max: vec(x + (textWidth(text, SMALL) + 1) * k, y + 1.5 * k) };
-  const paper = c.gx.item('site.numberPad')?.stroke.color;
-  return [
-    ...(paper ? [pad(box, paper)] : []),
-    { kind: 'text', at: vec(x, y), text, heightMm: SMALL, angle: 0, align: 'left', color, source: { role: SITE_ROLE.credit } },
-  ]; // prettier-ignore
-}
-
 /** Kresba situace: odspodu podklady, stavba nad nimi; čísla nahoře v seznamu jdou i nad stavbu. */
-export function drawSitePlan(m: Model, view: View, log?: SkipLog): Primitive[] {
+export function drawSitePlan(m: Model, view: View, log?: SkipLog, screen?: SiteScreen): Primitive[] {
+  const text = screen?.text ?? 1;
   const gx = siteGraphics(m, view);
   const list = viewBackdrops(m, view).filter((b) => b.visible);
   const top = list[0]?.id === NUMBERS ? list[0] : null;
   const out: Primitive[] = [];
   let onPhoto = false;
   const add = (b: Backdrop) => {
-    const c = { m, view, gx, onPhoto };
+    const c = { m, view, gx, onPhoto, text };
     if (b.id === BOUNDARIES) out.push(...boundaries(c, b));
     else if (b.id === NUMBERS)
-      out.push(...siteNumbers(m, view).shown.flatMap((n) => number(c, n, b.strength)));
+      out.push(...siteNumbers(m, view, text).shown.flatMap((n) => number(c, n, b.strength)));
     else {
       out.push(...image(c, b));
       onPhoto = true;
     }
   };
   if (gx.effect.visible) [...list].reverse().forEach((b) => b !== top && add(b));
-  const c = { m, view, gx, onPhoto };
+  const c = { m, view, gx, onPhoto, text };
   // Stavba z vadné stěny se vynechá, podklady zůstanou (draw-guard/skip-log.ts).
   out.push(...group(log, 'wall', () => house(c)));
   if (top && gx.effect.visible) add(top);
   const frame = siteFrame(m, view);
-  if (!frame) return out;
+  if (!frame || screen) return out;
   const k = view.scale;
-  out.push(...north(gx, vec(frame.max.x - 8 * k, frame.max.y - 10 * k), 5 * k), ...credit(c, frame));
+  out.push(
+    ...north(gx, vec(frame.max.x - 8 * k, frame.max.y - 10 * k), 5 * k),
+    ...credit(m, view, gx, frame),
+  );
   return out;
 }

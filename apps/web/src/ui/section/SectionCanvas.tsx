@@ -1,10 +1,10 @@
 // Plátno řezu / pohledu v pracovním okně – hostitel společné služby interakce (standard ručního kreslení, RK3):
 // převádí události prohlížeče pro Controller nad plochou řezu (interaction/section/surface.ts) a překresluje.
 // Při otevření se kresba vejde do okna; překreslí se při každé změně modelu (řez se počítá z modelu).
-import { fieldKeepsKey } from '../../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
-import { Controller, type RawPointer } from '../../interaction/controller.ts';
+import { canvasEvents } from '../../interaction/canvas-events.ts';
+import { Controller } from '../../interaction/controller.ts';
 import { attachSurface, SectionSurface } from '../../interaction/section/surface.ts';
 import type { TrackerField } from '../../interaction/types.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
@@ -20,81 +20,6 @@ import { sectionPainter } from './section-paint.ts';
 export interface SectionTrackerState {
   readonly fields: readonly TrackerField[];
   readonly at: Vec2;
-}
-
-interface Host {
-  readonly canvas: HTMLCanvasElement;
-  readonly s: Session;
-  readonly index: number;
-  readonly surface: SectionSurface;
-  readonly controller: Controller;
-  readonly onCard: (c: CardState) => void;
-}
-
-const raw = (canvas: HTMLCanvasElement, e: MouseEvent): RawPointer => {
-  const r = canvas.getBoundingClientRect();
-  return {
-    x: e.clientX - r.left,
-    y: e.clientY - r.top,
-    button: e.button,
-    shift: e.shiftKey,
-    ctrl: e.ctrlKey || e.metaKey,
-    alt: e.altKey,
-  };
-};
-
-/** Myš, kolečko a klávesy; vrací úklid. */
-function events({ canvas, s, index, surface, controller, onCard }: Host): () => void {
-  /** Tlačítka stisknutá na plátně: tažení běží dál i mimo něj. */
-  const held = new Set<number>();
-  const card = cardTimer(
-    s,
-    () => surface.tool.hoverId?.() ?? null,
-    onCard,
-    () => surface.tool.hoverTab?.() ?? null,
-  );
-  const onWheel = (e: WheelEvent) => {
-    e.preventDefault();
-    const p = raw(canvas, e);
-    controller.wheel(p.x, p.y, e.deltaY);
-  };
-  const onDown = (e: MouseEvent) => {
-    held.add(e.button);
-    controller.down(raw(canvas, e));
-  };
-  const onMove = (e: MouseEvent) => {
-    const p = raw(canvas, e);
-    const inside = p.x >= 0 && p.y >= 0 && p.x <= canvas.clientWidth && p.y <= canvas.clientHeight;
-    if (inside || held.size) controller.move(p);
-    else if (surface.cursor.inside) controller.leave();
-    if (inside) card.move(p, e.buttons);
-    else card.hide();
-  };
-  const onUp = (e: MouseEvent) => {
-    if (held.delete(e.button)) controller.up(raw(canvas, e));
-  };
-  const onDbl = (e: MouseEvent) => controller.dblclick(raw(canvas, e));
-  const onKey = (e: KeyboardEvent) => {
-    if (s.active !== index || fieldKeepsKey(e)) return;
-    const k = { key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, alt: e.altKey };
-    if (!controller.key(k)) return;
-    e.preventDefault();
-    card.sync();
-  };
-  canvas.addEventListener('wheel', onWheel, { passive: false });
-  canvas.addEventListener('mousedown', onDown);
-  canvas.addEventListener('dblclick', onDbl);
-  window.addEventListener('mousemove', onMove);
-  window.addEventListener('mouseup', onUp);
-  window.addEventListener('keydown', onKey);
-  return () => {
-    canvas.removeEventListener('wheel', onWheel);
-    canvas.removeEventListener('mousedown', onDown);
-    canvas.removeEventListener('dblclick', onDbl);
-    window.removeEventListener('mousemove', onMove);
-    window.removeEventListener('mouseup', onUp);
-    window.removeEventListener('keydown', onKey);
-  };
 }
 
 interface CanvasProps {
@@ -128,6 +53,12 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
     v.resize(width, height);
     schedule();
   };
+  const card = cardTimer(
+    s,
+    () => surface.tool.hoverId?.() ?? null,
+    p.onCard,
+    () => surface.tool.hoverTab?.() ?? null,
+  );
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -135,7 +66,11 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
     // Pohyb kurzoru a výřez půdorysu se okna řezu netýkají (revize 58-1).
     s.subscribe((kind) => sectionNeedsPaint(kind) && schedule()),
     onDrawingFontLoaded(schedule),
-    events({ canvas, s, index, surface, controller, onCard: p.onCard }),
+    canvasEvents({
+      ...{ canvas, s, index, surface, controller },
+      moved: (at, buttons) => (at ? card.move(at, buttons) : card.hide()),
+      typed: () => card.sync(),
+    }),
     onHistoryStep(s, () => surface.modelChanged()),
     attachSurface(s, index, surface),
     () => (cancelAnimationFrame(frame), observer.disconnect()),

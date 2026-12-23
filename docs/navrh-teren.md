@@ -28,8 +28,8 @@ pod ním šrafa zeminy), dům ve svahu ve 3D, koordinační situaci s parcelami 
 
 **Data zůstanou v projektu.** Po stažení jde všechno bez internetu a výpadek ČÚZK rozdělanou práci neovlivní.
 
-**Etapy:** T1 terén z ČÚZK a ze zaměření (seznam bodů i DXF) · T2 terénní hrany z výkresu · T3 upravený terén · T4
-situace na výkrese · V1 až V4 výkopy, jejich výkresy a objemy. Situaci jsem dal před objemy, protože ji povolení stavby
+**Etapy:** T1 terén z ČÚZK a ze zaměření (seznam bodů i DXF) · T2 terénní hrany z výkresu · T3 upravený terén · S1,
+S2 situace (`navrh-situace.md`, místo zrušené T4) · V1 až V4 výkopy, jejich výkresy a objemy. Situaci jsem dal před objemy, protože ji povolení stavby
 potřebuje vždy.
 
 ## 1. Co v programu je a na co se naváže
@@ -300,7 +300,7 @@ Nový druh pohledu **Situace**: pohled shora se severem nahoře, bez řezu budov
 svahy, obrys stavby s ±0,000, zpevněné plochy, odstupy od hranic, legendu a severku. Řešený pozemek vybereš klikem na
 parcelu. Podklady (parcely, vrstevnice, snímek) jdou vypínat. Na výkres se sama doplní věta „Podklad: ČÚZK, 2026,
 CC BY 4.0, upraveno“. V PDF je snímek obrázkem, čáry a texty zůstanou ostré. Parcely ČÚZK mají na povolení stavby
-jen informační hodnotu; výkres C.2 dál potřebuje podklad katastrální mapy **[N: zda ho nahradí kresba z RÚIAN]**.
+jen informační hodnotu; z čeho kreslit výkres C.2, řeší `navrh-situace.md` kap. 3.
 
 ## 4. Datový model ve tvaru IFC
 
@@ -330,7 +330,7 @@ site: { id, globalId, name,
   terrain?: { id, globalId, layerId, sources[], breaklines[], surveyBoundary, blend: 10, maxEdge: 15 },
   grading: [{ id, globalId, kind: 'pad' | 'line' | 'wall', … }],          // T3
   earthworks: [{ id, globalId, kind, mark, … }],                         // V1, samostatné prvky
-  images: [{ id, zdroj, stavK, rozsah, soubor }] }                       // T4
+  images: [{ id, zdroj, stavK, rozsah, soubor }] }                       // S1
 source: { kind: 'grid', x0, y0, krok, sloupcu, radku, vyskyCm (zakódovaně), zdroj, rok, stazeno }
       | { kind: 'points', soubor, body: [cislo, x, y, z, kod, puvodVysky, puvodniText, stav],
           cteni?: { hladiny: { nazev: role }, posun, zaklad, posunVysek } }   // pro „Načíst znovu“
@@ -421,20 +421,16 @@ Formát dat: seznam úprav `grading` (+1).
 6. Vypnu úpravu: je vidět jen rostlý terén. Stav „stávající“ ukáže totéž.
 7. Myší i příkazem vyjde stejný terén.
 
-### T4 Situace s katastrem a snímkem
-Formát dat: druh pohledu Situace, parcely, hranice pozemku, snímky (+1).
-1. Situace má sever nahoře a dům otočený podle natočení projektu.
-2. Čísla parcel sedí s ČÚZK a jdou posunout.
-3. Odstup domu od hranice je kóta, která se po posunu domu přepíše.
-4. Výkres 1 : 200 má v PDF správné měřítko, snímek na svém místě a texty ostré.
-5. Uvedení zdroje nejde smazat, dokud je podklad vidět.
-6. Bez internetu se výkres vytiskne celý.
+### T4 zrušena, nahradily ji S1 a S2 (schváleno 23. 12. 2026)
+Situaci řeší `navrh-situace.md` kap. 8. Body T4 1, 2, 4, 5 a 6 (sever nahoře, čísla parcel, měřítko v PDF, uvedení
+zdroje, tisk bez internetu) jsou v **S1**, bod 3 (odstup od hranice jako kóta) v **S2**. Na plošiny (T3) čeká jen
+upravený terén v C.3: S2 ukáže rostlý a upravený doplní T3.
 
 ### V1 až V4 Výkopy, výkresy výkopů, násypy a bilance, výkopy ze základů
 Akceptační listy jsou v `navrh-teren-zemni-prace.md` kap. 6. Výkop ručně a z obrysu domu funguje bez základů, výkop
 odvozený ze základů přijde až po nich.
 
-**Odhad velikosti:** T1a, T1b, T1c a T2 jsou střední, T3 a T4 velké. Celé je to „velká věc“ podle
+**Odhad velikosti:** T1a, T1b, T1c a T2 jsou střední, T3 velká, S1 a S2 (místo T4) velké. Celé je to „velká věc“ podle
 pracovního postupu, každá etapa se schvaluje zvlášť.
 
 ## 7. Příkazy a dotazy pro AI
@@ -450,7 +446,7 @@ dostane hotová data, stejně jako dnes u DXF. Síť se volá jen přes `Platfor
 | `terrain.shiftSource` | posun výšek celého souboru | T1c |
 | `terrain.addBreakline`, `terrain.setBreaklineHeights` | hrany, zídky a jejich výšky | T2 |
 | `terrain.addGrading`, `updateGrading`, `removeGrading`, `orderGrading` | plošina, čára, zídka | T3 |
-| `site.setParcels`, `site.setBoundary`, `site.setImage` | parcely, řešený pozemek, snímek | T4 |
+| `situace.*`, `site.setParcels`, `site.setParcelRole`, `site.addBackdrop`… | parcely, pozemky, podklady: `navrh-situace.md` kap. 7 | S1, S2 |
 | `earthwork.*` | výkopy, viz zemní práce kap. 7 | V1–V4 |
 
 Dotazy: `terrain.heightAt` (výška rostlého i upraveného v bodě), `terrain.summary` (zdroje, rozsah, sklon, rozdíly),
@@ -477,9 +473,9 @@ uživatele. Kontrola modelu ohlásí dům nad terénem, dveře pod terénem, sva
 6. Uvnitř zaměření platí jen geodet, přechod do okolí 10 m.
 7. „Místo pro dům“ je automatické a nepočítá se do výkopů, „stavební jáma“ je zvláštní prvek.
 8. Rostlý čárkovaně, upravený silně plně, šrafa 5 mm. Zkratky RT a UT zůstávají, jdou přepsat.
-9. Parcely se kreslí jako čáry z RÚIAN, obrázek katastrální mapy je jen záloha.
+9. Parcely se kreslí jako čáry z RÚIAN, kresba pro C.2 je z DXF katastrální mapy, její obrázek je jen náhrada.
 10. Vrstevnice po 0,5 m do měřítka 1 : 200, jinak po 1 m.
-11. DWG, mračno bodů a digitální technická mapa kraje zatím ne.
+11. DWG a mračno bodů zatím ne. Digitální technická mapa kraje ano, jako obrázek v etapě S3 (`navrh-situace.md`).
 12. Pořadí etap: seznam bodů i DXF hned v první etapě se zaměřením, hrany z DXF v další, situace před výkopy.
 13. Bod s výškou se spojuje podle opakovaného posunu textu. Co není jisté, čeká na uživatele a do terénu nevstoupí.
 14. Hrana dostane výšku jen z bodů, které na ní leží. Za poslední bod se neprotahuje sama. Rozhodnutí o zemních

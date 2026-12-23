@@ -5,6 +5,7 @@ import {
   fetchParcels,
   fetchPhoto,
   gridBox,
+  terrainPhoto,
   touches,
   CuzkError,
   type GridSource,
@@ -39,7 +40,8 @@ export const sideOf = (g: GridSource) => Math.round((g.cols - 1) * g.step);
 
 /** Znovu stáhne výšky zdroje a s nimi parcely a snímek, když v projektu jsou; při chybě se projekt nezmění. */
 export async function reloadSource(s: Session, g: GridSource, net: Net = browserPlatform) {
-  const { terrain, images, parcels: old } = s.model.site ?? {};
+  const { terrain, parcels: old } = s.model.site ?? {};
+  const hasPhoto = !!s.model.site && !!terrainPhoto(s.model.site);
   const box = gridBox(g);
   s.toast('Stahuji terén z ČÚZK…');
   try {
@@ -48,7 +50,7 @@ export async function reloadSource(s: Session, g: GridSource, net: Net = browser
     const [h, parcels, photo] = await Promise.all([
       fetchHeights(net, center, sideOf(g)),
       old?.length ? fetchParcels(net, box) : [],
-      images?.length ? fetchPhoto(net, box, 1200) : null,
+      hasPhoto ? fetchPhoto(net, box, 1200) : null,
     ]);
     // Mezitím se mohl terén smazat nebo vyměnit.
     if (s.model.site?.terrain !== terrain)

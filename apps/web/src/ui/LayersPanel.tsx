@@ -17,7 +17,7 @@ import {
   type Id,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
-import { activeTabOf, windowSection } from '../session/section-windows.ts';
+import { activeTabOf, shownView, windowSection } from '../session/section-windows.ts';
 import { active3d, is3DFocused } from '../view3d/state.ts';
 import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
@@ -93,7 +93,7 @@ function target(s: Session): Target {
       reset: () => s.run('view3d.setStyle', { viewId: v.id, styleId: v.styleId }),
     };
   }
-  const v = s.view;
+  const v = shownView(s);
   return {
     view: v,
     is3d: false,

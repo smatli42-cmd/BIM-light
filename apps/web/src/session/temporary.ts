@@ -3,13 +3,13 @@
 // (stejné jako pro AI); stav je v pohledu, prvky se nemění.
 import type { Id, TempVisibility } from '@bim-light/core';
 import { active3d, is3DFocused } from '../view3d/state.ts';
-import { windowSection } from './section-windows.ts';
+import { shownView, windowSection } from './section-windows.ts';
 import type { Session } from './session.ts';
 
 /** Pohled okna, ve kterém se pracuje: 3D pohled, řez v okně, jinak půdorys. */
 export function activeViewId(s: Session): Id {
   if (is3DFocused(s)) return active3d(s).id;
-  return windowSection(s, s.active)?.id ?? s.viewId;
+  return windowSection(s, s.active)?.id ?? shownView(s).id;
 }
 
 /** Dočasný stav pohledu (půdorys, řez, 3D); null = vše. */

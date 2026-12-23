@@ -9,6 +9,7 @@ import type { Session } from './session.ts';
 export type ViewTab =
   | { readonly kind: 'plan'; readonly id: Id }
   | { readonly kind: 'section'; readonly id: Id }
+  | { readonly kind: 'site'; readonly id: Id }
   | { readonly kind: 'schedule'; readonly id: Id }
   | { readonly kind: 'roomElevation'; readonly id: Id }
   | { readonly kind: 'sheet'; readonly id: Id }
@@ -19,6 +20,9 @@ export type ViewTab =
 
 export const tabKey = (t: ViewTab): string => `${t.kind}:${t.id}`;
 export const sameTab = (a: ViewTab, b: ViewTab): boolean => tabKey(a) === tabKey(b);
+
+/** Pohled Situace: má vlastní okno, i když je uložený mezi půdorysy. */
+export const isSiteView = (s: Session, id: Id): boolean => s.model.views[id]?.kind === 'site';
 
 /** Co okno právě ukazuje (výkres > výkaz > rozvinutý pohled > řez > půdorys). */
 export function currentTab(s: Session, w: WindowState): ViewTab {
@@ -32,6 +36,7 @@ export function currentTab(s: Session, w: WindowState): ViewTab {
   if (cab && s.model.cabinets?.[cab]) return { kind: 'cabinet', id: cab };
   const re = w.roomElevationId;
   if (re && s.model.roomElevations[re]) return { kind: 'roomElevation', id: re };
+  if (w.siteViewId && isSiteView(s, w.siteViewId)) return { kind: 'site', id: w.siteViewId };
   if (w.sectionId && s.model.sections[w.sectionId]) return { kind: 'section', id: w.sectionId };
   return { kind: 'plan', id: w.viewId };
 }
@@ -47,6 +52,7 @@ const EDITORS: ReadonlySet<ViewTab['kind']> = new Set([
 /** Existuje pohled záložky ještě v projektu? (Smazaný řez / výkaz záložku zavře.) */
 export function tabExists(s: Session, t: ViewTab): boolean {
   if (t.kind === 'plan') return !!s.model.views[t.id];
+  if (t.kind === 'site') return isSiteView(s, t.id);
   if (t.kind === 'section') return !!s.model.sections[t.id];
   if (t.kind === 'schedule') return !!s.model.schedules[t.id];
   if (t.kind === 'roomElevation') return !!s.model.roomElevations[t.id];
@@ -78,7 +84,9 @@ export function rememberTab(s: Session, i: number) {
 }
 
 /** Přepne okno na pohled záložky (3D řeší view3d/state.ts); záložku přidá, pokud chybí. */
-export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '3d' }>) {
+export function showPlanTab(s: Session, i: number, tab: Exclude<ViewTab, { kind: '3d' }>) {
+  // Situace je v seznamu pohledů mezi půdorysy, ale otevírá se do svého okna.
+  const t = tab.kind === 'plan' && isSiteView(s, tab.id) ? ({ kind: 'site', id: tab.id } as const) : tab;
   const w = s.windows[i];
   if (!w || !tabExists(s, t)) return;
   w.tabs = windowTabs(s, i);
@@ -93,6 +101,7 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
     return;
   }
   if (t.kind !== 'schedule') {
+    w.siteViewId = t.kind === 'site' ? t.id : null;
     w.roomElevationId = t.kind === 'roomElevation' ? t.id : null;
     w.cabinetEditorId = t.kind === 'cabinet' ? t.id : null;
     w.assemblyEditorId = t.kind === 'assembly' ? t.id : null;
@@ -106,7 +115,7 @@ export function showPlanTab(s: Session, i: number, t: Exclude<ViewTab, { kind: '
   } else if (t.kind === 'section') {
     w.sectionId = t.id;
     w.scheduleId = null;
-  } else if (EDITORS.has(t.kind)) w.scheduleId = null;
+  } else if (EDITORS.has(t.kind) || t.kind === 'site') w.scheduleId = null;
   else w.scheduleId = t.id;
   w.tabs = withTab(w.tabs, t);
   s.changed();

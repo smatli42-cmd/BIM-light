@@ -14,6 +14,9 @@ export interface PdfRequest {
   readonly now: Date;
 }
 
+/** Jen si načti knihovny: export pak jde i bez internetu. */
+export type PdfWarm = 'warm';
+
 /** Jeden hotový soubor. */
 export interface PdfFileOut {
   readonly name: string;
@@ -47,11 +50,16 @@ async function buildPdfFiles(r: PdfRequest, tell: (m: PdfMessage) => void): Prom
 
 /** Vlákno bez typů prohlížečového okna. */
 const port = self as unknown as {
-  onmessage: ((e: MessageEvent<PdfRequest>) => void) | null;
+  onmessage: ((e: MessageEvent<PdfRequest | PdfWarm>) => void) | null;
   postMessage(m: PdfMessage, move?: Transferable[]): void;
 };
 
 port.onmessage = async ({ data }) => {
+  if (data === 'warm') {
+    // Neúspěch nevadí: knihovny se zkusí načíst znovu při exportu.
+    await Promise.allSettled([import('@bim-light/core/pdf'), loadSolidKernel()]);
+    return;
+  }
   try {
     // Bez knihovny se díly „odečíst“ nakreslí bez výřezů – stejně jako na obrazovce.
     await loadSolidKernel().catch((e: unknown) => console.error('[odečítání těles]', e));

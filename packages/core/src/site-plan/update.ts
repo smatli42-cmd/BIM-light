@@ -3,10 +3,16 @@
 import type { IdGenerator } from '../ids/index.ts';
 import { touches } from '../terrain/cuzk/replies.ts';
 import type { JtskBox, JtskPoint, Parcel } from '../terrain/types.ts';
-import { innerPoint, insideRings } from './geometry.ts';
+import { innerPoint, insideRings, pointInFrame } from './geometry.ts';
 
 type Fresh = Omit<Parcel, 'id'> & { readonly id?: string };
 const keyOf = (p: Pick<Parcel, 'cadastre' | 'number'>) => `${p.cadastre}/${p.number}`;
+
+const vecs = (rings: Parcel['rings']) => rings.map((r) => r.map(([x, y]: JtskPoint) => ({ x, y })));
+
+/** Zasahuje parcela do výřezu svou plochou, ne jen obdélníkem kolem sebe? Jen takovou služba pro výřez vrací. */
+const within = (p: Pick<Parcel, 'rings'>, b: JtskBox) =>
+  touches(p, b) && !!pointInFrame(vecs(p.rings), { min: { x: b.x0, y: b.y0 }, max: { x: b.x1, y: b.y1 } });
 
 /** Dvojice stará × nová podle území a čísla (parcela z víc částí po řadě). */
 function pairs(old: readonly Parcel[], fresh: readonly Fresh[]) {
@@ -17,8 +23,8 @@ function pairs(old: readonly Parcel[], fresh: readonly Fresh[]) {
 }
 
 /**
- * Uložené parcely po stažení výřezu `box`: co je mimo něj, zůstane; co v něm už není, zmizí. Bez `box` nahradí
- * nové parcely všechny.
+ * Uložené parcely po stažení výřezu `box`: co je mimo něj, zůstane; co v něm už není, zmizí. Vlastní parcela (ne
+ * z ČÚZK) zůstane vždy. Bez `box` nahradí nové parcely všechny.
  */
 export function mergeParcels(
   old: readonly Parcel[],
@@ -27,7 +33,7 @@ export function mergeParcels(
   box?: JtskBox,
 ): Parcel[] {
   const { list, gone } = pairs(old, fresh);
-  const kept = box ? gone.filter((p) => !touches(p, box)) : [];
+  const kept = box ? gone.filter((p) => p.origin !== 'cuzk' || !within(p, box)) : [];
   return [
     ...list.map(({ fresh: f, old: o }) => {
       const role = f.role ?? o?.role;
@@ -42,8 +48,6 @@ const sameRings = (a: Parcel['rings'], b: Parcel['rings']) => {
   const flat = (r: Parcel['rings']) => r.flat().map((p) => p.join(' ')).sort().join('|'); // prettier-ignore
   return flat(a) === flat(b);
 };
-
-const vecs = (rings: Parcel['rings']) => rings.map((r) => r.map(([x, y]: JtskPoint) => ({ x, y })));
 
 export interface ParcelChanges {
   readonly count: number;
@@ -64,7 +68,7 @@ export function compareParcels(all: readonly Parcel[], fresh: readonly Fresh[], 
   const words = [
     ...changed.map((p) => `${p.number} ${split(p) ? 'rozdělená' : 'má jinou hranici'}`),
     ...added.map((p) => `nová ${p.number}`),
-    ...gone.map((p) => `${p.number} zanikla`),
+    ...gone.filter((p) => p.origin === 'cuzk' && within(p, box)).map((p) => `${p.number} zanikla`),
   ];
   const more = words.length > 6 ? ` a další (${words.length - 6})` : '';
   return { count: words.length, text: words.slice(0, 6).join(', ') + more };

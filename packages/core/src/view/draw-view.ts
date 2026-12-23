@@ -53,7 +53,7 @@ import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { each, group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { ElementKind } from '../rules/kind-types.ts';
-import { drawSitePlan } from '../site-plan/draw.ts';
+import { drawSitePlan, type SiteScreen } from '../site-plan/draw.ts';
 import { drawFoundationPlan } from './draw-foundation.ts';
 import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
@@ -197,9 +197,9 @@ function withoutHidden(model: Model, view: View, all: Primitive[]): Primitive[] 
 
 /**
  * Kresba půdorysu. Vadný prvek kresbu nezruší (revize 34-1): přeskočí se a je v `skipped`; stěny, které nejde
- * nakreslit, se z výpočtu napojení vyřadí předem (draw-guard/drawable.ts).
+ * nakreslit, se z výpočtu napojení vyřadí předem (draw-guard/drawable.ts). `screen` = situace pro obrazovku.
  */
-export function drawView(input: Model, viewId: Id): Drawing {
+export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing {
   const view = input.views[viewId];
   if (!view) throw new Error(`Pohled ${viewId} neexistuje`);
   const log = new SkipLog();
@@ -210,7 +210,7 @@ export function drawView(input: Model, viewId: Id): Drawing {
     const primitives = withDrawingFont(withoutHidden(model, view, out), font);
     return { scale: view.scale, primitives, skipped: log.items };
   };
-  if (view.kind === 'site') return finish(drawSitePlan(model, view, log));
+  if (view.kind === 'site') return finish(drawSitePlan(model, view, log, screen));
   if (view.kind === 'foundation')
     return finish(drawFoundationPlan(model, view, log, () => drawDimensions(model, view, log)));
   // Popis střešního okna leží u okapu přes zeď – kreslí se s popisky nad stěnami (fronta-nalezu-2 DP-14).

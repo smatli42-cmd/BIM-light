@@ -2,7 +2,6 @@
   "_popis": "Plochy, kde se myší kreslí nebo umisťuje (docs/standard-rucni-kresleni.md, část 5). Hlídač: tools/kresleni-plochy.test.mjs. Soubor nebo složka (končí /) s posluchačem pohybu myši mimo apps/web/src/interaction/ musí být v jedné ze skupin. prevod = výjimka, která ještě obchází společnou službu; nová výjimka jen se souhlasem uživatele a se záznamem v plánu převodu ve standardu.",
   "sluzba": {
     "apps/web/src/canvas/DrawingCanvas.tsx": "půdorys – události jdou do Controlleru (interaction/controller.ts)",
-    "apps/web/src/ui/section/SectionCanvas.tsx": "okno řezu a pohledu (RK3) – události jdou do Controlleru nad plochou řezu (interaction/section/surface.ts)",
     "apps/web/src/ui/cabinet-editor/editor-host.ts": "editor skříně (RK2) – tahy jdou do interaction/plane-drag.ts, pomůcky kreslí interaction/plane-drag-paint.ts",
     "apps/web/src/ui/assembly-editor/shared-end-drag.ts": "editor sestavy (A5d) – tah konce společného dílu jde do interaction/plane-drag.ts",
     "apps/web/src/ui/assembly-editor/assembly-dim-hover.ts": "editor sestavy (A5d 4) – body nástroje Kóta jdou do interaction/plane-pick.ts, přichycení jádro assemblyDimSnap",
@@ -14,6 +13,8 @@
     "apps/web/src/ui/template-editor/TemplateStage.tsx": "poloha kurzoru v mm kusu pro spodní lištu; díl se vybírá klikem, nic se nekreslí",
     "apps/web/src/ui/library/SymbolGrid.tsx": "práh tažení dlaždice z okna Knihovna; vložení dělá nástroj Značka",
     "apps/web/src/ui/layers/LayersList.tsx": "tažení přes sloupec stavů a zámků v panelu Vrstvy (maketa-panel-hladin, pravidlo 4), nic nekreslí ani neumisťuje",
+    "apps/web/src/ui/site/AddMap.tsx": "posun a velikost výřezu ke stažení na mapě okna Přidat podklady; do modelu se nic nekreslí",
+    "apps/web/src/ui/site/BackdropList.tsx": "pořadí podkladů tažením za úchop v seznamu, ne kresba",
     "apps/web/src/ui/terrain/WizardMap.tsx": "posun rámečku okolí ke stažení na mapě průvodce Vložit terén; do modelu se nic nekreslí",
     "apps/web/src/ui/layout/Splitter.tsx": "tažení dělítka panelů, ne kresba",
     "apps/web/src/ui/layout/WindowSplitter.tsx": "tažení dělítka oken, ne kresba",

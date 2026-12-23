@@ -1,6 +1,8 @@
 // Skupiny spodní lišty (koncepce rozhraní, část 2 G): zoom, vrstvy (trasování: trace.tsx, přichytávání: SnapMenu.tsx).
 import { zoomTo } from '../../interaction/keyboard.ts';
+import { activeSite } from '../../interaction/site/surface.ts';
 import { PX_PER_PAPER_MM } from '../../render/primitives.ts';
+import { shownView } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import type { ScreenOptions } from '../../session/screen.ts';
 import { saveTrace } from '../../session/screen-stored.ts';
@@ -15,11 +17,22 @@ export function setScreen(s: Session, patch: Partial<ScreenOptions>) {
   s.changed();
 }
 
+/** Výřez, který spodní lišta přibližuje: situace má vlastní, ostatní okna výřez půdorysu. */
+const viewportOf = (s: Session) => activeSite(s)?.viewport ?? s.viewport;
+
+function zoomAll(s: Session, onlySelection: boolean) {
+  const site = activeSite(s);
+  if (site) site.zoomTo(onlySelection);
+  else zoomTo(s, onlySelection);
+  s.changed();
+}
+
 /** Přiblížení v % (100 % = skutečná velikost papíru v měřítku okna). */
-const percent = (s: Session) => (s.viewport.s * s.view.scale) / PX_PER_PAPER_MM;
+const percent = (s: Session) => (viewportOf(s).s * shownView(s).scale) / PX_PER_PAPER_MM;
 
 function zoomBy(s: Session, k: number) {
-  s.viewport.zoomAt({ x: s.viewport.width / 2, y: s.viewport.height / 2 }, k);
+  const v = viewportOf(s);
+  v.zoomAt({ x: v.width / 2, y: v.height / 2 }, k);
   s.changed();
 }
 
@@ -29,8 +42,8 @@ export function ZoomGroup({ s }: { s: Session }) {
   const sections = [
     {
       items: [
-        { label: 'Vše (Home)', testid: 'zoom-all', onPick: () => (zoomTo(s, false), s.changed()) },
-        { label: 'Výběr (Z)', testid: 'zoom-selection', onPick: () => (zoomTo(s, true), s.changed()) },
+        { label: 'Vše (Home)', testid: 'zoom-all', onPick: () => zoomAll(s, false) },
+        { label: 'Výběr (Z)', testid: 'zoom-selection', onPick: () => zoomAll(s, true) },
         { label: 'Oknem', testid: 'tool-zoomwin', onPick: () => s.setTool('zoomwin') },
         { label: '100 %', testid: 'zoom-100', onPick: () => zoomBy(s, 1 / percent(s)) },
       ],
@@ -52,16 +65,17 @@ export function ZoomGroup({ s }: { s: Session }) {
 
 export function LayerGroup({ s }: { s: Session }) {
   const d = s.model.display;
+  const v = shownView(s);
   const combos = [
     {
       label: 'podle stylu',
-      checked: !s.view.layerCombinationId,
-      onPick: () => s.run('view.setLayerCombination', { viewId: s.view.id, combinationId: null }),
+      checked: !v.layerCombinationId,
+      onPick: () => s.run('view.setLayerCombination', { viewId: v.id, combinationId: null }),
     },
     ...Object.values(d.layerCombinations).map((c) => ({
       label: c.name,
-      checked: s.view.layerCombinationId === c.id,
-      onPick: () => s.run('view.setLayerCombination', { viewId: s.view.id, combinationId: c.id }),
+      checked: v.layerCombinationId === c.id,
+      onPick: () => s.run('view.setLayerCombination', { viewId: v.id, combinationId: c.id }),
     })),
   ];
   const quick = [

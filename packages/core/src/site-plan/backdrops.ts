@@ -1,5 +1,7 @@
 // Seznam podkladů pohledu Situace (navrh-situace 6.2): co je v projektu, v pořadí a síle uložené v pohledu.
 import type { Model } from '../model/types.ts';
+import { fromBase64 } from '../terrain/base64.ts';
+import { jpegSize } from '../terrain/cuzk/replies.ts';
 import type { Site, SiteImage } from '../terrain/types.ts';
 import type { View } from '../view/types.ts';
 import { BOUNDARIES, EMPTY_PLAN, NUMBERS, type Backdrop, type SitePlan } from './types.ts';
@@ -33,6 +35,11 @@ export const imageOfBackdrop = (m: Model, id: string): SiteImage | undefined =>
 export const backdropName = (id: string): string =>
   id === NUMBERS ? 'Čísla parcel' : id === BOUNDARIES ? 'Hranice parcel' : 'Letecký snímek';
 
-/** Velikost jednoho bodu snímku v m z hlavičky JPEG; poškozený snímek null. */
-export const pixelOf = (i: Pick<SiteImage, 'box'>, widthPx: number): number =>
-  (i.box.x1 - i.box.x0) / Math.max(1, widthPx);
+/** Rozměr uloženého snímku v bodech; poškozený snímek null. */
+export function photoPixels(i: Pick<SiteImage, 'data'>): { w: number; h: number } | null {
+  const bytes = fromBase64(i.data.slice(i.data.indexOf(',') + 1));
+  return bytes && jpegSize(bytes);
+}
+
+/** Velikost jednoho bodu snímku v m. */
+export const pixelOf = (i: SiteImage): number => (i.box.x1 - i.box.x0) / Math.max(1, photoPixels(i)?.w ?? 0);

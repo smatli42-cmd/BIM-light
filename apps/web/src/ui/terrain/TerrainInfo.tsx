@@ -1,6 +1,6 @@
 // Info box vybraného terénu (schválená maketa D1, D2): Podklad, Ve 3D, Poloha a Vzhled. Skupiny dalších etap
 // (vrstevnice v půdorysu, úpravy, objemy) se ukážou, až budou fungovat.
-import { isPlaced, terrainOptions, type GridSource } from '@bim-light/core';
+import { isPlaced, terrainOptions, terrainPhoto, type GridSource } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { active3d } from '../../view3d/state.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -53,7 +53,7 @@ function In3D({ s }: { s: Session }) {
   const custom = o.around !== null && !(AROUND as readonly number[]).includes(o.around);
   return (
     <Group s={s} k="ter-3d" icon="eye" title="Ve 3D" sum="co ukázat">
-      {!!site?.images.length && (
+      {site && terrainPhoto(site) && (
         <Check on={o.photo} testid="terrain-photo" set={(photo) => set({ photo })}>
           Ortofoto (letecký snímek)
         </Check>

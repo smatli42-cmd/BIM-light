@@ -12,7 +12,8 @@ import type { View } from '../view/types.ts';
 import { drawView } from '../view/draw-view.ts';
 import { viewBackdrops } from './backdrops.ts';
 import { siteCredit } from './credit.ts';
-import { SITE_ROLE, siteNumbers } from './draw.ts';
+import { SITE_ROLE } from './corner.ts';
+import { siteNumbers } from './draw.ts';
 import { toPlan } from './frame.ts';
 
 const T = 'navrh-situace S1';

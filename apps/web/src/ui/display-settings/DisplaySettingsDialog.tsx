@@ -4,7 +4,7 @@
 // přepíná, zda se ukazuje jen viditelnost, nebo i pera, typy čar a barvy. Celé se generuje z katalogu jádra;
 // každá změna je příkaz registru (display.setItems, display.setLineMeanings, display.resetItems), Ctrl+Z ji
 // vrátí a výkres i náhled se hned překreslí.
-import { windowSection } from '../../session/section-windows.ts';
+import { shownView, windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Dialog } from '../kit/Dialog.tsx';
 import { useSession } from '../use-session.ts';
@@ -125,7 +125,7 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
   const ui = displayUi(s);
   if (!ui.open) return null;
   // „Tento pohled“ = to, co aktivní okno ukazuje: řez / pohled na fasádu, jinak půdorys.
-  const view = windowSection(s, s.active) ?? s.view;
+  const view = windowSection(s, s.active) ?? shownView(s);
   const table = displayTable(s.model, view, ui.mode, ui.group);
   const rows = filterRows(table.rows, ui.query, ui.onlyModified);
   return (
