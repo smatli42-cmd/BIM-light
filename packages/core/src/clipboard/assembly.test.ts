@@ -22,7 +22,11 @@ function paste(ids: readonly Id[]): Model {
   const pack = from.query('clipboard.pack', { ids });
   if (!pack.ok) throw new Error(pack.error.message);
   const f = fixture();
-  f.run('clipboard.paste', { package: pack.data as ClipPackage, storeyId: f.storeyId, point: { x: 0, y: 0 } });
+  f.run('clipboard.paste', {
+    package: pack.data as ClipPackage,
+    storeyId: f.storeyId,
+    point: { x: 0, y: 0 },
+  });
   return f.model;
 }
 

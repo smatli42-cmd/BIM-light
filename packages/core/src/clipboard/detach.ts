@@ -42,6 +42,8 @@ export function detached(
   issues: readonly IntegrityIssue[],
 ): ModelItem['record'] | null {
   if (rulesFor(it.kind).annotation) return null;
+  // Přerušení nadezdívky pod vikýřem bez vikýře smysl nemá – nekopíruje se ani v projektu.
+  if (it.kind === 'opening' && issues.some((i) => i.field === 'generator.generatorId')) return null;
   const original = itemOf(source, it.id) ?? it;
   let rec = it.record as unknown as Rec;
   const edgeFields: string[] = [];

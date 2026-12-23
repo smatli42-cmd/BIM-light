@@ -11,7 +11,10 @@ import { CROSS_RULES } from '../rules/cross-rules.ts';
 import { allItems, itemStorey, kindName, updateItems, type ModelItem } from '../rules/items.ts';
 import type { CopyMaps } from './types.ts';
 
-/** Vazby, bez kterých prvek obstojí sám (zruší se, když jejich cíl na cílové podlaží nejde). */
+/**
+ * Vazby, bez kterých prvek obstojí sám (zruší se, když jejich cíl na cílové podlaží nejde). Trám bez svého
+ * krovu, stěna bez vikýře a otvor bez schodiště jsou samostatné prvky jako u kopie v projektu (RD-42).
+ */
 export const OPTIONAL = new Set([
   'place',
   'startCut',
@@ -24,6 +27,7 @@ export const OPTIONAL = new Set([
   'wallId',
   'mount',
   'shared',
+  'generator',
 ]);
 
 type Rec = Record<string, unknown>;
