@@ -3,6 +3,7 @@
 // a natáhne o tolik, o kolik se změnil vygenerovaný dílec – ruční odchylka zůstane (sokl s ruční výškou
 // se se širší skříní prodlouží). Jen při změně korpusu, ne při změně přihrádek. Změna tloušťky desek
 // korpusu se počítá taky: stará předloha ze starých rolí, nová z nových (police drží vazbu k boku).
+import { MIN_BOARD } from './board-edit.ts';
 import type { Board, CorpusParams, SpaceNode } from './types.ts';
 
 const KEYS = ['x', 'y', 'z', 'length', 'width'] as const;
@@ -37,6 +38,9 @@ export function followCorpus(
     if (!g0 || !g1 || g0.orientation !== g1.orientation) return x;
     const moved = { ...x };
     for (const k of KEYS) moved[k] = x[k] + (g1[k] - g0[k]);
+    // Ručně zkrácený dílec se zmenšením skříně nikdy neobrátí do záporu.
+    moved.length = Math.max(MIN_BOARD, moved.length);
+    moved.width = Math.max(MIN_BOARD, moved.width);
     return moved;
   });
 }

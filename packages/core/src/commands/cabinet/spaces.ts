@@ -38,6 +38,12 @@ import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
 import { cabinetOf, corpusOf, GROUP, putCabinet, withAttached } from './shared.ts';
 
+const hasNode = (n: SpaceNode | undefined, path: GridPath): boolean => {
+  let at = n;
+  for (const i of path) at = at?.kind === 'split' ? at.children[i] : undefined;
+  return !!at;
+};
+
 const PATH: JsonSchema = {
   type: 'array',
   items: { type: 'integer', minimum: 0 },
@@ -162,9 +168,9 @@ export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }
   group: GROUP,
   params: S.object({ cabinetId: S.id, path: PATH }, ['cabinetId', 'path']),
   run(model, { cabinetId, path }) {
-    if (!path.length && nodeAt(spacesOf(cabinetOf(model, cabinetId)), []).kind === 'panel')
-      fail('invalid', 'Skříň je jedna přihrádka – není co sloučit');
     const root = spacesOf(cabinetOf(model, cabinetId));
+    if (!path.length && root.kind === 'panel') fail('invalid', 'Skříň je jedna přihrádka – není co sloučit');
+    if (!hasNode(root, path)) fail('invalid', `V mřížce není pole ${path.join('.')}`);
     const at = nodeAt(root, path).kind === 'split' ? path : path.slice(0, -1);
     const first = [...at];
     for (let n = nodeAt(root, at); n.kind === 'split'; n = n.children[0] as SpaceNode) first.push(0);
