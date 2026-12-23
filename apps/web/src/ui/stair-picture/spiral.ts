@@ -8,7 +8,7 @@ import { note } from '../layer-picture/notes.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
 import { picture, uid, type Mapper } from '../window-picture/base.ts';
 import { firstPart, type StairPicture } from './keys.ts';
-import { cutBody, dimOn, floorAt } from './shapes.ts';
+import { cutBody, dimOn, endMarks, floorAt } from './shapes.ts';
 
 /** Počet výšek vzorového vřetenového schodiště. */
 export const SPIRAL_RISERS = 15;
@@ -54,9 +54,11 @@ export function spiralSection(p: StairPicture, { w, h }: StageSize): string | nu
   const ink = new Ink(p.m, uid());
   const cut = ink.of(stairTypeCut(s, [-R - 50, R + 50]));
   const floor = map(0, 0);
+  const spindle = s.parts.findIndex((x) => x.kind === 'member');
   const body =
     floorAt(map, [-R - 200, R + 200], 0, p.floors.foot) +
     cutBody(ink, cut, s.parts, map) +
+    endMarks(cut, [spindle], map, 'foot') +
     note([map(R + 190, 0)[0], floor[1] - 11], 'nástup', 'end') +
     dims(s, map, R);
   return picture(w, h, ink.defs() + body, { label: 'Vřetenové schodiště – řez středem', cls: 'lp mp' });
