@@ -1,6 +1,6 @@
 # BIM-light – Maketa: editor typů pro ostatní prvky
 
-**Stav: návrh ke schválení (2026-12-22).** Maketa:
+**Stav: kroky 1 až 5 z části 6 schválené a zapnuté (krok 5 dne 23. 12. 2026), krok 6 se zatím neprogramuje.** Maketa:
 [artifact](https://claude.ai/artifact/F2KAcNCmbGZBmW6h3uEuRf) – plátno se 40 obrázky: přehled druhů, stěna (7),
 deska a plochá střecha (4), střecha (5), trám (4), zábradlí (4), schodiště (5), vikýř (3), úpravy povrchů
 a povrchy (5), Materiály a Popisky v kostře (2). Jen průzkum a makety, žádný kód programu.

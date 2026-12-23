@@ -2,13 +2,15 @@
 
 Jedna obrazovka. Aktualizuje **koordinátor jednou denně**; pracovní sessions sem nepíšou (historie je v `git log`
 a v popisech PR, rozhodnutí oblastí v `docs/STAV-<oblast>.md`). Stav do 2026-12-09 včetně Hotovo, Otevřené
-a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-09.
+a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-23.
 
 ## Teď
 
 - **Nový postup práce (2026-12-09, `docs/vyzkum-postup-ai.md`, krok 1–5):** tři stupně úkolů, 2–3 sessions
   souběžně, limit „nejvýš 2 věci čekají na schválení“ (`docs/pracovni-postup.md`). Běží: A pravidla (hotovo),
   B CI, PR a přepínače `?flags=`, C testy vlastností, scény po souborech a měření lead time.
+- **Zapnuto natrvalo 23. 12. 2026 (schváleno týž den):** terén T1a (`docs/STAV-teren.md`, formát 153), Editor typů
+  schodišť a vikýřů (`docs/editor-typu-schodiste.md`, formát 154), základy Z1 (`docs/STAV-zaklady.md`, formát 155).
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
@@ -30,6 +32,9 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-09.
 - Nábytek na míru – rozbor k rozhodnutí (`docs/navrh-nabytek-na-miru.md`).
 
 ## Otevřené
+
+- **Vrstvy stěny vikýře:** vikýř bere první vrstvu stěny jako vnější, ostatní stěny ji mají uvnitř
+  (`docs/editor-typu-schodiste.md`, Známá mezera). Samostatný úkol.
 
 Nálezy: `docs/fronta-nalezu.md`, `docs/fronta-nalezu-2.md`; připomínky: `docs/fronta-pripominek.md`. Otevřené
 body oblastí jsou v části „Otevřené“ jednotlivých `docs/STAV-<oblast>.md` a v archivu.
