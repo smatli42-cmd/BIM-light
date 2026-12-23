@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
 import { validate } from '../commands/schema.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample } from '../samples/build.ts';
@@ -154,6 +155,32 @@ describe(`${P}: ai.batch – dávka je jeden krok Zpět`, () => {
     expect(s.model).toBe(start);
     expect(stairs(s)).toBe(0);
     expect(s.call('ai.batch', { action: 'commit' }).ok).toBe(false);
+  });
+
+  it(`${P} / RD-1: dryRun v živém programu nechá krok Znovu, nejstarší krok Zpět a nic neohlásí`, () => {
+    const newId = sequentialIds();
+    const editor = new Editor(buildSample(STAIR_AI_HALL, newId), {
+      registry: createCoreRegistry(),
+      newId,
+      historyLimit: 2,
+    });
+    const storey = (name: string, elevation: number) => ({ name, elevation, height: 3000 });
+    for (const [i, n] of ['A', 'B', 'C'].entries())
+      editor.execute('storey.create', storey(n, 9000 + 3000 * i));
+    editor.undo();
+    const s = new AiSession(editor.model, { newId, editor });
+    let events = 0;
+    editor.subscribe(() => events++);
+    const args = storey('D', 30000);
+    expect(s.call('command.run', { name: 'storey.create', args, dryRun: true }).ok).toBe(true);
+    expect([editor.canRedo, events]).toEqual([true, 0]);
+    editor.redo();
+    s.call('command.run', { name: 'storey.create', args, dryRun: true });
+    expect(editor.history).toHaveLength(2);
+    editor.undo();
+    editor.undo();
+    expect(Object.values(editor.model.storeys).map((x) => x.name)).toContain('A');
+    expect(Object.values(editor.model.storeys).map((x) => x.name)).not.toContain('B');
   });
 
   it(`${P}: dryRun uvnitř dávky nerozbije dávku – commit je pořád jeden krok Zpět`, () => {

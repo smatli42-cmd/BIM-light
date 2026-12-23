@@ -3,7 +3,7 @@
 // kontroly – co přibylo a co zmizelo; zápis jde pustit nanečisto (dryRun); dávka = jeden krok Zpět.
 // Bez souborů a sítě (základy 9, 13) – soubor otevírá a ukládá most k AI (packages/mcp), později okno v aplikaci.
 import { createCoreRegistry } from '../commands/all.ts';
-import { Editor, type HistoryMark } from '../commands/editor.ts';
+import { Editor, type ExecuteResult, type HistoryMark } from '../commands/editor.ts';
 import type { CommandRegistry, ToolDescription } from '../commands/registry.ts';
 import { createGlobalId } from '../ids/global-id.ts';
 import type { IdGenerator } from '../ids/index.ts';
@@ -184,28 +184,40 @@ export class AiSession {
 
   private write(name: string, rest: Record<string, unknown>, dryRun: boolean): ToolReply {
     const before = this.editor.model;
-    const mark = dryRun ? this.editor.mark() : null;
-    const step = !mark && !this.batch && this.prefix ? this.editor.mark() : null;
-    this.recording = mark ? null : [];
-    const r = this.editor.execute(name, rest);
-    const ids = this.recording ?? [];
-    this.recording = null;
-    // Příkaz beze změny krok Zpět nemá (fronta 01-19), tak nepatří ani do záznamu zápisů.
-    const wrote = r.ok && this.editor.model !== before;
-    if (wrote && !mark) this.log.add({ name, params: rest, ids });
-    if (wrote && step) this.editor.squash(step, `${this.prefix}${this.registry.get(name)?.label ?? name}`);
-    if (!r.ok) {
-      if (mark) this.editor.rollback(mark);
-      return { ok: false, error: r.error };
+    // Nanečisto se editoru nedotkne: v živém programu by jinak zmizel krok Znovu uživatele (RD-1).
+    if (dryRun) {
+      const t = this.editor.dryRun(name, rest);
+      return t.result.ok
+        ? this.written(t.result, before, t.model, true)
+        : { ok: false, error: t.result.error };
     }
-    const after = this.editor.model;
-    if (mark) this.editor.rollback(mark);
+    const step = !this.batch && this.prefix ? this.editor.mark() : null;
+    this.recording = [];
+    const r = this.editor.execute(name, rest);
+    const ids = this.recording;
+    this.recording = null;
+    if (!r.ok) return { ok: false, error: r.error };
+    // Příkaz beze změny krok Zpět nemá (fronta 01-19), tak nepatří ani do záznamu zápisů.
+    if (this.editor.model !== before) {
+      this.log.add({ name, params: rest, ids });
+      if (step) this.editor.squash(step, `${this.prefix}${this.registry.get(name)?.label ?? name}`);
+    }
+    return this.written(r, before, this.editor.model, false);
+  }
+
+  /** Odpověď zápisu: nové prvky, rozdíl, nálezy a upozornění. */
+  private written(
+    r: Extract<ExecuteResult, { ok: true }>,
+    before: Model,
+    after: Model,
+    dryRun: boolean,
+  ): ToolReply {
     return {
       ok: true,
       data: {
         created: r.created,
         ...r.output,
-        ...(mark ? { dryRun: true } : {}),
+        ...(dryRun ? { dryRun: true } : {}),
         ...this.changes(before, after),
         ...(after === before ? { unchanged: UNCHANGED } : {}),
         ...(r.notes ? { notes: r.notes } : {}),

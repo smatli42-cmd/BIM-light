@@ -31,6 +31,12 @@ export type ExecuteResult =
     }
   | { readonly ok: false; readonly error: CommandError };
 
+/** Výsledek příkazu a model, který by po něm platil (u odmítnutí model beze změny). */
+export interface Trial {
+  readonly result: ExecuteResult;
+  readonly model: Model;
+}
+
 /** Kolik posledních náhledů (model × příkaz × parametry) si editor drží (revize 51-1). */
 export const PREVIEW_MEMO_LIMIT = 8;
 
@@ -91,12 +97,29 @@ export class Editor {
 
   /** Spustí příkaz podle jména s parametry v JSON. Při chybě se model nezmění. */
   execute(name: string, input: unknown): ExecuteResult {
+    const { result, model } = this.compute(name, input);
+    // Beze změny obsahu žádný krok Zpět a Znovu zůstane (fronta 01-19).
+    if (result.ok && !sameContent(this.current, model))
+      this.commit(this.options.registry.get(name)?.label ?? name, model);
+    return result;
+  }
+
+  /**
+   * Příkaz nanečisto (AI, dryRun): stejná odpověď jako `execute` a model, jaký by vznikl; model editoru,
+   * Zpět ani Znovu se nezmění a posluchači se nic nedozví.
+   */
+  dryRun(name: string, input: unknown): Trial {
+    const t = this.compute(name, input);
+    return t.result.ok && !sameContent(this.current, t.model) ? t : { ...t, model: this.current };
+  }
+
+  private compute(name: string, input: unknown): Trial {
+    const refuse = (error: CommandError): Trial => ({ result: { ok: false, error }, model: this.current });
     const def = this.options.registry.get(name);
-    if (!def) return { ok: false, error: { code: 'unknown-command', message: `Neznámý příkaz ${name}` } };
+    if (!def) return refuse({ code: 'unknown-command', message: `Neznámý příkaz ${name}` });
     const params = coercePoints(def.params, copyParams(input));
     const problems = validate(def.params, params);
-    if (problems.length)
-      return { ok: false, error: { code: 'invalid-params', message: problems.join('; ') } };
+    if (problems.length) return refuse({ code: 'invalid-params', message: problems.join('; ') });
     let result: CommandResult;
     let model: Model;
     const notes: string[] = [];
@@ -105,28 +128,24 @@ export class Editor {
       notes.push(...(result.notes ?? []));
       model = this.follow(result.model, notes);
     } catch (e) {
-      if (e instanceof CommandFailure) return { ok: false, error: { code: e.code, message: e.message } };
+      if (e instanceof CommandFailure) return refuse({ code: e.code, message: e.message });
       throw e;
     }
     const violations = newLockViolations(this.current, model);
     const first = violations[0];
     if (first) {
       const dimensionIds = violations.map((v) => v.dimensionId);
-      return {
-        ok: false,
-        error: { code: 'lock-violation', message: describeViolation(first), dimensionIds },
-      };
+      return refuse({ code: 'lock-violation', message: describeViolation(first), dimensionIds });
     }
     const bad = openingViolations(this.current, model)[0];
-    if (bad) return { ok: false, error: { code: 'invalid', message: describeOpeningViolation(bad) } };
+    if (bad) return refuse({ code: 'invalid', message: describeOpeningViolation(bad) });
     const shape = wallShapeViolation(this.current, model);
-    if (shape) return { ok: false, error: { code: 'invalid', message: shape } };
+    if (shape) return refuse({ code: 'invalid', message: shape });
     const nan = nonFiniteChange(this.current, model);
-    if (nan) return { ok: false, error: { code: 'invalid', message: nonFiniteMessage(nan) } };
-    // Beze změny obsahu žádný krok Zpět a Znovu zůstane (fronta 01-19).
-    if (!sameContent(this.current, model)) this.commit(def.label, model);
+    if (nan) return refuse({ code: 'invalid', message: nonFiniteMessage(nan) });
     const out = result.output ? { output: result.output } : {};
-    return { ok: true, created: result.created ?? [], ...(notes.length ? { notes } : {}), ...out };
+    const created = result.created ?? [];
+    return { result: { ok: true, created, ...(notes.length ? { notes } : {}), ...out }, model };
   }
 
   /**
