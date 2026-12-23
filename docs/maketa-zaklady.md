@@ -1,12 +1,15 @@
 # BIM-light – Maketa: základy
 
-**Stav: návrh ke schválení (2026-12-23).** Maketa:
+**Stav: schváleno uživatelem 2026-12-23** (ztracené bednění je součást pasu). Maketa:
 [artifact](https://claude.ai/artifact/9G9B1XyiPdE4V8BK2SwvWG) – plátno se 13 obrazovkami. Popis chování, etapy
 a otázka jsou v `navrh-zaklady.md`. Jen maketa, žádný kód programu.
 
 **Co je skutečné a co vymyšlené.** Okno programu je složené z dnešního rozhraní, půdorys 1.NP je snímek ukázkového domu
 z programu. Základy, prostupy, patky pergoly a svah jsou vymyšlené, na všech obrazovkách stejné. Objemy a délky jsou
 z těch rozměrů spočítané. Rozměry základů jsou příklad, ne návrh statika.
+
+**Oprava čísla.** Obrazovka T1 ukazuje pasy 14,74 m³, okno zakládání 14,78 m³. Platí **14,78 m³** ze sloučeného obrysu;
+14,74 vzniklo odečtem prostupu PR1 (0,04 m³), který přijde až v Z3 a pak se odečte všude stejně.
 
 ## 1. Obrazovky
 

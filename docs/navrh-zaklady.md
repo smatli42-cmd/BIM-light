@@ -1,6 +1,7 @@
 # BIM-light – Základy: průzkum a návrh
 
-**Stav: návrh ke schválení (2026-12-23).** Jen průzkum, specifikace a maketa, žádný kód programu.
+**Stav: schváleno uživatelem 2026-12-23**, i s odpovědí na otázku z kap. 12: ztracené bednění je součást pasu.
+Programuje se po krocích, stav v `STAV-zaklady.md`.
 Maketa: [artifact](https://claude.ai/artifact/9G9B1XyiPdE4V8BK2SwvWG), popis obrazovek `maketa-zaklady.md`.
 Navazuje na `navrh-teren.md` (jáma a rýhy) a na `rozhodnuti-prvky-stavby.md` kap. 12. Stav kódu: `main` b44aada8b,
 formát dat 151.
@@ -28,7 +29,7 @@ zůstane deskou, jen dostane funkci *základová*.
 
 **Postup:** pět etap. První dá pasy pod stěnami, řez, půdorys základů a výkaz. Funguje bez terénu.
 
-**Jediná otázka** je v kap. 12: má být ztracené bednění součást pasu, nebo samostatná stěna? Doporučuji součást pasu.
+**Otázka z kap. 12 je zodpovězená** (2026-12-23): ztracené bednění je součást pasu, ne samostatná stěna.
 
 ## 1. Co v programu je a na co se naváže
 
@@ -221,7 +222,7 @@ a popisy se doplní tlačítkem a dál jsou to běžné kóty a popisky, které 
 
 | Prvek | Množství |
 |---|---|
-| Pasy (po odečtu prostupu) | 14,74 m³ |
+| Pasy (sloučený obrys 29,55 m² × 0,5 m) | 14,78 m³ |
 | Ztracené bednění, 49,55 m | 24,78 m² |
 | Patky, 2 kusy | 0,40 m³ |
 | Základová deska 150 | 14,62 m³, bednění okraje 5,99 m² |
@@ -408,7 +409,7 @@ základu), `foundation.outline` (sloučený obrys po úrovních), `foundation.ex
 
 Sloup jako samostatný prvek, opěrné stěny s patou, piloty, výztuž, anglické dvorky, jáma a rýhy (`navrh-teren.md`).
 
-## 12. Jediná otázka
+## 12. Jediná otázka (zodpovězena 2026-12-23: součást pasu)
 
 **Má být ztracené bednění nad pasem součást pasu, nebo samostatná základová stěna?**
 Doporučuji **součást pasu**: jeden prvek, jedna vazba, výška se dopočítá sama a výkaz má beton i bednění pohromadě.
