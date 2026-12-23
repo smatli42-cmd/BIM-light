@@ -136,3 +136,18 @@ describe('rozhodnutí 11 / krovy: více otvorů za sebou (revize RS-7, RS-8)', (
     expect(plates).toEqual([[0, 2300], [4700, 9300], [11700, 14000]]); // prettier-ignore
   });
 });
+
+describe('revize 2026-12-24 (RS-28): ručně upravená výměna a smazání jiného okna', () => {
+  it('zamčená výměna zůstane u svého okna a nevznikne na ní druhá', () => {
+    const { f, place, spans } = house();
+    place(2500, 1500, false);
+    place(7500, 1500, false);
+    const mine = allBeams(f.model).find((b) => b.role === 'trimmer' && b.start.x > 5000);
+    if (!mine) throw new Error('chybí výměna');
+    f.run('beam.update', { beamIds: [mine.id], end: { ...mine.end, z: mine.end.z + 5 } });
+    const first = Object.values(f.model.slabOpenings).find((o) => o.outline.every((p) => p.x < 5000));
+    f.run('selection.delete', { slabOpeningIds: [first?.id] });
+    expect(spans('trimmer')).toHaveLength(2);
+    expect(allBeams(f.model).find((b) => b.id === mine.id)?.generator?.locked).toBe(true);
+  });
+});
