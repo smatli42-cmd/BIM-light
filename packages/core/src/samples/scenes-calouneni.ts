@@ -1,7 +1,9 @@
 // Scéna čalounění (docs/STAV-calouneni.md 10, uživatel 2026-12-22): všech šest vzorů na dílcích nábytku – lavice se
-// sedákem a opěrákem, čelo postele, stěnový panel, čalouněná dvířka, taburet a společný sedák sestavy. Data vymyšlená.
+// sedákem a opěrákem, čelo postele, stěnový panel, čalouněná dvířka, taburet a společný sedák sestavy – a křeslo
+// s opěrákem z vlastního tvaru. Data vymyšlená.
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { WINGED_BACK } from '../item-template/example-upholstery-shape.ts';
 import type { Sample, SampleContext } from './types.ts';
 
 interface Piece {
@@ -57,6 +59,31 @@ function bench(c: SampleContext) {
   upholster(c, id, host('deska opěráku'), { ...pattern('upholstery-channels-v'), inset: { bottom: 60 } });
 }
 
+/** Křeslo: hladký sedák a opěrák s křídly z vlastního tvaru modeláře. */
+function wingChair(c: SampleContext) {
+  const side = { orientation: 'side', y: 0, z: 0, length: 600, width: 330 };
+  const { id, host } = loose(
+    c,
+    {
+      ...{ mark: 'U1', name: 'Křeslo s křídly', point: vec(2650, 1500) },
+      size: { width: 700, height: 1060, depth: 600 },
+    },
+    [
+      { name: 'levý bok', ...side, x: 0 },
+      { name: 'pravý bok', ...side, x: 682 },
+      { name: 'deska sedáku', orientation: 'flat', x: 0, y: 0, z: 330, length: 700, width: 600 },
+      { name: 'deska opěráku', orientation: 'front', x: 0, y: 582, z: 348, length: 700, width: 580 },
+    ],
+  );
+  upholster(c, id, host('deska sedáku'), {
+    ...pattern('upholstery-plain'),
+    thickness: 80,
+    inset: { top: 18 },
+  });
+  const [template] = c.run('itemTemplate.create', { definition: WINGED_BACK });
+  upholster(c, id, host('deska opěráku'), { part: { template }, inset: { bottom: 80 } });
+}
+
 /** Čelo postele a stěnový panel: svislá deska s čalouněním. */
 function panel(c: SampleContext, p: Piece, p2: object) {
   const { width, height } = p.size;
@@ -99,13 +126,13 @@ function sharedSeat(c: SampleContext) {
 
 export const UPHOLSTERY_SCENE: Sample = {
   key: 'calouneni',
-  title: 'Čalounění na desce nábytku – šest vzorů na sedáku, opěráku, čele postele, dvířkách a stěně',
+  title: 'Čalounění na desce nábytku – šest vzorů a vlastní tvar na sedáku, opěráku, čele postele a dvířkách',
   kind: 'scena',
   date: '2026-12-23',
   description:
     'Lavice L1 (sedák prošité čtverce, opěrák svislé kanály), čelo postele P1 s kosočtverci a knoflíky, stěnový ' +
-    'panel S1 s vodorovnými kanály ve třech polích, komoda K1 s čalouněnými dvířky s lemem, hladký taburet T1 a tři ' +
-    'skříňky se společným sedákem. Zkus: vyber L1 › Upravit v editoru › klikni na desku opěráku – u čalounění zvol ' +
+    'panel S1 s vodorovnými kanály ve třech polích, komoda K1 s čalouněnými dvířky s lemem, hladký taburet T1, tři ' +
+    'skříňky se společným sedákem a křeslo U1, jehož opěrák s křídly je vlastní tvar z editoru šablon. Zkus: vyber L1 › Upravit v editoru › klikni na desku opěráku – u čalounění zvol ' +
     'jiný vzor, tloušťku, odsazení nebo počet polí; prodluž desku a kanály se přepočtou. Na dvířka K1 přidej ' +
     'úchytku a kontrola ji ohlásí. Ve 3D zapni otevřená dvířka, čalounění jede s nimi.',
   build(c) {
@@ -133,6 +160,7 @@ export const UPHOLSTERY_SCENE: Sample = {
     );
     cabinets(c);
     sharedSeat(c);
+    wingChair(c);
     // Studie kreslí jen obrysy; švy a vrstvy čalounění ukáže Projekt, v půdorysu jemná podrobnost.
     const styleId = Object.values(c.model.display.styles).find((x) => x.name === 'Projekt')?.id;
     c.run('view.setDetail', { viewId: c.viewId, detail: 'fine' });
