@@ -265,3 +265,5 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R7-2 | nízký | B | Panel skříně R7 A: krokovač „Přihrádek vedle sebe“ mění počet jen u stejných přihrádek (sloučení + nové dělení); různé přihrádky se upravují v kresbě. Chybí příkaz jádra „přidat / ubrat sloupec“ se zachováním obsahu. |
 | Z3-1 | nízký | B | Značky 2D Z3 (kontrola rozdílu 2026-12-21): blok itemSymbol po itemType.delete zůstane s neplatným typeId (bez úklidu, model.integrity ho nezná); otevření Editoru 2D založí blok mimo Zahodit. |
 | P3-1 | nízký | D | Popisky oken a dveří (kontrola rozdílu 2026-12-22): počet u typu a `visible` v `label.list` (`label/usage.ts` `openingLabelShown`) neberou v úvahu skrytí jednoho prvku v pohledu, jeho přepis ani okno nad rovinou řezu. |
+| P5-1 | nízký | D | Popisky v řezech (kontrola rozdílu 2026-12-23): počet popisek typu nábytku (`label/usage.ts` `drafts`) zahrnuje i ty, které řez nebo pohled pro zakrytí nekreslí. |
+| P5-2 | nízký | B | Popisky v řezech: oblouková stěna, kterou rovina řezu protne dvakrát, dostane jen jednu značku (`section-label/stands.ts` `tallest`). |
