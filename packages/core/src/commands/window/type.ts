@@ -3,6 +3,7 @@
 import type { Id } from '../../ids/index.ts';
 import { windowTypeInstanceIds } from '../../window/describe.ts';
 import {
+  EMPTY_PROPS,
   PLACEMENT_REFS,
   REVEAL_KINDS,
   SHAPE_KINDS,
@@ -118,9 +119,11 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
     [],
   ),
   props: {
-    type: 'object',
-    description:
-      'vlastnosti: reference, product, lintel, glazing, thermal, fire, security, acoustic, note (texty)',
+    ...S.object(
+      Object.fromEntries(Object.keys(EMPTY_PROPS).map((k) => [k, { type: 'string' as const }])),
+      [],
+    ),
+    description: 'vlastnosti typu (texty)',
   },
 };
 
@@ -186,7 +189,7 @@ function lintelPatched(old: WindowLintel | undefined, p: NonNullable<Patch['lint
   return { ...base, ...p, materialId };
 }
 
-function checkType(t: WindowType): void {
+export function checkType(t: WindowType): void {
   const f = t.frame;
   if (2 * (t.joint + f.width) >= t.width) fail('invalid', 'Rám se spárou je širší než otvor');
   if (2 * (t.joint + f.width) >= t.height) fail('invalid', 'Rám se spárou je vyšší než otvor');

@@ -110,8 +110,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 15-1 | střední | B | Okna a dveře stojí mimo systém materiálů: barva rámu napevno, materiál jen text (`window/solids.ts`, `window/types.ts`). |
 | 14-1 | nízký | C | `openingsOf` při každém volání filtruje a řadí všechny otvory modelu; volá se pro každou stěnu (`opening/geometry.ts`). |
 | 15-2 | nízký | C | `tagOf` pro jedno okno projde všechny otvory a sestaví mapu označení – popisky stojí okna × otvory (`window/tags.ts`). |
-| 16-2 | nízký | A | `windowType.setGrid` a druhý vstup typu okna mají ve schématu jen „objekt“ – neplatné `sizes` projdou (`commands/window/grid.ts`). |
-| 16-3 | nízký | A | `windowType.copyGrid` zkopíruje rám a tvar bez kontroly `checkType` a přepočtu instancí (`commands/window/grid.ts`). |
 | 16-4 | nízký | D | `windowType.update` nehlídá jedinečný název typu, `duplicate` dá podruhé stejné „… kopie“ (`commands/window/type.ts`). |
 
 ## Desky

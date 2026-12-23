@@ -14,6 +14,7 @@ import {
 import { mergePart, rowOf, splitInRow } from '../../panel-grid/row.ts';
 import {
   OPERATIONS,
+  PANEL_FILLS,
   type GridNode,
   type GridPanel,
   type GridPath,
@@ -25,6 +26,7 @@ import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
 import { GRID_PATH, PANEL_PROPS, putType, typeOf } from './shared.ts';
+import { checkType } from './type.ts';
 
 /** Změna mřížky typu; chybná cesta = odmítnutí s vysvětlením. */
 function withGrid(model: Model, typeId: Id, fn: (g: GridNode, t: WindowType) => GridNode): CommandResult {
@@ -179,25 +181,31 @@ const NODE: JsonSchema = {
   description: 'uzel mřížky: {kind:"panel", op, hinge, fill} nebo {kind:"split", dir, sizes, children, bar}',
 };
 
+/** Velikost dílu nebo šířka sloupku: nezáporné číslo, nebo null (dopočítá se). */
+const isSize = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
+
+/** Pole mřížky z JSON; chybějící závěsy = vlevo, výplň = sklo. */
+function checkPanel(o: Record<string, unknown>): GridPanel {
+  const { op, hinge = 'left', fill = 'glass' } = o;
+  if (!OPERATIONS.includes(op as never)) fail('invalid-params', `Neznámé otevírání ${String(op)}`);
+  if (hinge !== 'left' && hinge !== 'right') fail('invalid-params', `Neznámé závěsy ${String(hinge)}`);
+  if (!PANEL_FILLS.includes(fill as never)) fail('invalid-params', `Neznámá výplň ${String(fill)}`);
+  return { kind: 'panel', op, hinge, fill } as GridPanel;
+}
+
 function checkNode(n: unknown, depth = 0): GridNode {
   const o = n as Record<string, unknown>;
   if (depth > 8 || !o || typeof o !== 'object')
     fail('invalid-params', 'Mřížka je příliš hluboká nebo chybná');
-  if (o['kind'] === 'panel' && !OPERATIONS.includes(o['op'] as never))
-    fail('invalid-params', `Neznámé otevírání ${String(o['op'])}`);
-  if (o['kind'] === 'panel')
-    return {
-      kind: 'panel',
-      op: o['op'],
-      hinge: o['hinge'] ?? 'left',
-      fill: o['fill'] ?? 'glass',
-    } as GridPanel;
+  if (o['kind'] === 'panel') return checkPanel(o);
   const children = Array.isArray(o['children']) ? o['children'].map((c) => checkNode(c, depth + 1)) : [];
   const sizes = Array.isArray(o['sizes']) ? (o['sizes'] as (number | null)[]) : children.map(() => null);
   if (o['kind'] !== 'split' || children.length < 2 || sizes.length !== children.length)
     fail('invalid-params', 'Dělení musí mít aspoň 2 díly a stejný počet velikostí');
+  const bar = (o['bar'] ?? null) as number | null;
+  if (![...sizes, bar].every(isSize))
+    fail('invalid-params', 'Velikosti dílů a šířka sloupku musí být nezáporná čísla nebo null');
   const dir = o['dir'] === 'rows' ? 'rows' : 'cols';
-  const bar = typeof o['bar'] === 'number' ? o['bar'] : null;
   return { kind: 'split', dir, sizes, children, bar };
 }
 
@@ -230,6 +238,8 @@ export const windowTypeCopyGrid = defineCommand<{ typeId: Id; fromTypeId: Id }>(
   run(m, p) {
     const src = typeOf(m, p.fromTypeId);
     const t = typeOf(m, p.typeId);
-    return { model: putType(m, { ...t, grid: src.grid, frame: src.frame, shape: src.shape }) };
+    const next = { ...t, grid: src.grid, frame: src.frame, shape: src.shape };
+    checkType(next);
+    return { model: putType(m, next) };
   },
 });

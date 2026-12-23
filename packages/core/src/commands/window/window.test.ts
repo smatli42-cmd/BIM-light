@@ -82,4 +82,35 @@ describe('katalog okna-dveře: příkazy', () => {
     f.run('opening.removeFill', { openingIds: [o] });
     expect(f.model.openings[o as string]?.fill).toBeUndefined();
   });
+
+  it('fronta 16-2: neplatné velikosti, závěsy, výplň a vlastnosti typu okna příkaz odmítne', () => {
+    const { f, fails } = setup();
+    const [t] = f.run('windowType.create', { template: 'okno-2k' });
+    const p = { kind: 'panel', op: 'turn' };
+    const split = (extra: object) => ({ kind: 'split', dir: 'cols', children: [p, p], ...extra });
+    const grid = (g: object) => fails('windowType.setGrid', { typeId: t, grid: g });
+    expect(grid(split({ sizes: ['600', null] }))).toContain('nezáporná čísla');
+    expect(grid(split({ sizes: [-600, null] }))).toContain('nezáporná čísla');
+    expect(grid(split({ sizes: [600, null], bar: -5 }))).toContain('nezáporná čísla');
+    expect(grid({ ...p, hinge: 'top' })).toContain('závěsy');
+    expect(grid({ ...p, fill: 'papír' })).toContain('výplň');
+    expect(grid(split({ sizes: [600, null], bar: 0 }))).toBeNull();
+    const props = (v: object) => fails('windowType.update', { typeId: t, props: v });
+    expect(props({ glazing: 3 })).not.toBeNull();
+    expect(props({ barvaKliky: 'x' })).not.toBeNull();
+    expect(props({ glazing: 'trojsklo' })).toBeNull();
+    expect(f.model.windowTypes[t as string]?.props.glazing).toBe('trojsklo');
+  });
+
+  it('fronta 16-3: převzít členění od typu s rámem širším než otvor příkaz odmítne', () => {
+    const { f, fails } = setup();
+    const [wide] = f.run('windowType.create', { template: 'okno-2k' });
+    const [narrow] = f.run('windowType.create', { template: 'okno-1k' });
+    f.run('windowType.update', { typeId: wide, frame: { width: 300 } });
+    f.run('windowType.update', { typeId: narrow, width: 500 });
+    const before = f.model;
+    expect(fails('windowType.copyGrid', { typeId: narrow, fromTypeId: wide })).toContain('širší než otvor');
+    expect(f.model).toBe(before);
+    expect(fails('windowType.copyGrid', { typeId: wide, fromTypeId: narrow })).toBeNull();
+  });
 });
