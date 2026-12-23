@@ -120,7 +120,8 @@ export function installDom() {
     observe() {}
     disconnect() {}
   };
-  Object.assign(globalThis, { document: doc, ResizeObserver: none });
+  const requestAnimationFrame = (run: () => void) => setTimeout(run, 0);
+  Object.assign(globalThis, { document: doc, ResizeObserver: none, requestAnimationFrame });
 }
 
 /** První uzel s data-testid. */

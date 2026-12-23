@@ -1,7 +1,7 @@
 // Revize 2026-12-24: chování polí v info boxech a oknech (příručka vzhledu 6) – Enter nebo odchod z pole potvrdí,
 // Esc vrátí, prázdné číslo nezapíše 0, odmítnutá hodnota v poli nezůstane a rozepsaný text přežije překreslení.
 import { expect, test, type Page } from './base.ts';
-import { clickAt, model, open, run, typeKind, typeSection, viewMore, walls } from './helpers.ts';
+import { clickAt, model, open, run, typeKind, typeSection, viewMore, wall, walls } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const P = 'prirucka-vzhledu 6';
@@ -217,4 +217,28 @@ test(`${P}: pevný text popisky se zapíše i klikem na jiný řádek (RR-29)`, 
   await field.fill('dub masiv');
   await page.getByTestId('label-row-0-frame').click({ position: { x: 3, y: 3 } });
   await expect.poll(() => labelRows(page)).toContain('dub masiv');
+});
+
+test('prirucka-vzhledu 6: rozepsaná tloušťka platí stěně, u které se psala, ne té, na kterou se kliklo (RR-113)', async ({
+  page,
+}) => {
+  await open(page);
+  const a = await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
+  const b = await wall(page, { x: 0, y: 2000 }, { x: 4000, y: 2000 });
+  const c = await wall(page, { x: 0, y: 3500 }, { x: 4000, y: 3500 });
+  const thick = async (id: string) => {
+    const m = await model(page);
+    const type = m.wallTypes[m.elements[id]!.typeId]!;
+    const comp = m.compositions[type.bands[0]!.compositionId!]!;
+    return comp.layers.reduce((sum, l) => sum + (l.thickness ?? 0), 0);
+  };
+  await page.keyboard.press('Escape');
+  await clickAt(page, 2000, 0);
+  const field = page.getByTestId('sel-thickness');
+  const [old, next] = [await thick(b), (await thick(a)) + 65];
+  await field.fill(String(next));
+  await clickAt(page, 700, 2000); // mimo dočasnou kótu uprostřed
+  await expect.poll(() => thick(a)).toBe(next);
+  expect([await thick(b), await thick(c)]).toEqual([old, old]);
+  await expect(field).toHaveValue(String(old));
 });
