@@ -4,7 +4,7 @@ import type { Model } from '../model/types.ts';
 
 /** Část modelu = seznam záznamů podle id. */
 export type RecordPart = {
-  [K in keyof Model]: Model[K] extends Readonly<Record<string, { readonly id: string }>> ? K : never;
+  [K in keyof Model]-?: Model[K] extends Readonly<Record<string, { readonly id: string }>> ? K : never;
 }[keyof Model];
 
 /** Jméno záznamu: [kdo (1. pád, do začátku věty), koho (co chybí)]. */
@@ -81,6 +81,7 @@ export const SINGLE_PARTS = [
   'joinPriorities',
   'display',
   'elevationsAround',
+  'site',
 ] as const satisfies readonly (keyof Model)[];
 
 /** Části nastavení zobrazení se záznamy podle id. */

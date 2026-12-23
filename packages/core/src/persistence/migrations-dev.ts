@@ -131,4 +131,7 @@ export const DEV_STEPS: Migrations = {
   // 151 → 152 (bez převodu): popisky v řezech a pohledech – posunuté popisky oken, dveří a stěn
   // `Section.labelOffsets` (nepovinné, chybí = výchozí místa).
   151: (data) => data,
+  // 152 → 153 (bez převodu): terén T1a – nepovinná část `site` (pozemek, terén ze sítí výšek, parcely, letecký
+  // snímek) a nepovinné `terrain` u 3D pohledu. Chybí = projekt bez terénu, nic se nemění.
+  152: (data) => data,
 };

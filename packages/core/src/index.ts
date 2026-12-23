@@ -90,6 +90,7 @@ export * from './junction/slab-wall.ts';
 export * from './junction/join-style.ts';
 export * from './sun/position.ts';
 export * from './sun/krovak.ts';
+export * from './terrain/index.ts';
 export * from './relation/index.ts';
 export * from './dimension/index.ts';
 export * from './constraints/index.ts';

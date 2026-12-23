@@ -63,8 +63,10 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
     return { ...v, storeyIds: ids && ids.length ? ids : null };
   });
   const { templateRef: _ref, ...project } = model.project;
+  // Terén patří k poloze stavby (S-JTSK), a tu šablona nemá – do šablony nejde nikdy.
+  const { site: _site, ...rest } = model;
   const out: Record<string, unknown> = {
-    ...model,
+    ...rest,
     project: { ...project, georef: EMPTY_GEOREF },
     buildings: byId(Object.values(model.buildings).filter((b) => buildingIds.has(b.id))),
     storeys: byId(storeys),

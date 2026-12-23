@@ -53,6 +53,19 @@ export interface CutPlane3d {
   readonly normal: Point3;
 }
 
+/** Co ukázat z terénu ve 3D. */
+export interface TerrainView3d {
+  /** Letecký snímek na terénu. */
+  readonly photo: boolean;
+  readonly contours: boolean;
+  /** Hranice parcel. */
+  readonly parcels: boolean;
+  /** Kolik metrů kolem domu; null = celý terén. */
+  readonly around: number | null;
+}
+
+export const TERRAIN_VIEW: TerrainView3d = { photo: false, contours: true, parcels: true, around: 25 };
+
 export interface View3d extends GraphicView {
   readonly id: Id;
   /** Zobrazená podlaží; null = všechna. */
@@ -76,6 +89,8 @@ export interface View3d extends GraphicView {
   readonly openCabinets?: boolean;
   /** Zařazený mezi Pohledy (Organizátor, Obsah); chybí = ne. */
   readonly inViews?: boolean;
+  /** Terén ve 3D (navrh-teren T1a); chybějící položka = výchozí (`TERRAIN_VIEW`). */
+  readonly terrain?: Partial<TerrainView3d>;
   // Spárořez a povrchové šrafy ve 3D řídí jen vrstvy Šrafy › Spárořez / Povrchové šrafy (místní stav pohledu,
   // tlačítka lišty jsou zkratka; H1c, krok 103 → 104 převedl dřívější `tileJoints` / `surfacePatterns`).
 }

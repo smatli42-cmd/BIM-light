@@ -1,0 +1,150 @@
+// Parametry příkazů terénu a jejich převod do modelu (navrh-teren kap. 4 a 7).
+import type { IdGenerator } from '../../ids/index.ts';
+import { encodeHeights, gridRange, type GridHeights } from '../../terrain/grid.ts';
+import type { GridSource, JtskBox, JtskPoint, Parcel, SiteImage, SiteOrigin } from '../../terrain/types.ts';
+import { gridProblem, imageProblem, ringsProblem } from '../../terrain/valid.ts';
+import { S, type JsonSchema } from '../schema.ts';
+import { fail } from '../types.ts';
+
+export interface GridParams {
+  readonly x0: number;
+  readonly y0: number;
+  readonly step: number;
+  readonly cols: number;
+  readonly rows: number;
+  /** Výšky v m Bpv… */
+  readonly elevations?: readonly (number | null)[];
+  /** …nebo už uložený tvar (průvodce). */
+  readonly baseCm?: number;
+  readonly heights?: string;
+  readonly origin?: SiteOrigin;
+  readonly fetched: string;
+}
+
+export interface ParcelParams {
+  readonly number: string;
+  readonly cadastre: number;
+  readonly areaM2?: number | null;
+  readonly origin?: SiteOrigin;
+  readonly rings: readonly (readonly JtskPoint[])[];
+}
+
+export interface ImageParams {
+  readonly box: JtskBox;
+  readonly data: string;
+  readonly origin?: SiteOrigin;
+  readonly fetched: string;
+}
+
+const ORIGIN = S.enumOf(['cuzk', 'other'], 'cuzk = data ČÚZK, other = jiná (výchozí)');
+const DAY: JsonSchema = {
+  type: 'string',
+  pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+  description: 'den získání dat RRRR-MM-DD',
+};
+
+export const GRID: JsonSchema = {
+  ...S.object(
+    {
+      x0: S.number('m S-JTSK, východ jihozápadního bodu (= −Y, záporné)'),
+      y0: S.number('m S-JTSK, sever jihozápadního bodu (= −X, záporné)'),
+      step: S.number('rozteč bodů v m'),
+      cols: { type: 'integer', minimum: 2, maximum: 20_000, description: 'bodů na východ' },
+      rows: { type: 'integer', minimum: 2, maximum: 20_000, description: 'bodů na sever' },
+      elevations: {
+        type: 'array',
+        maxItems: 40_000,
+        items: { oneOf: [{ type: 'number' }, { type: 'null' }] },
+        description: 'výšky v m n. m. (Bpv) po řádcích od jihozápadu, null = chybí',
+      },
+      baseCm: { type: 'integer', description: 'uložený tvar: nejnižší výška v cm (místo elevations)' },
+      heights: { type: 'string', description: 'uložený tvar: rozdíly v cm, 16 bitů, base64' },
+      origin: ORIGIN,
+      fetched: DAY,
+    },
+    ['x0', 'y0', 'step', 'cols', 'rows', 'fetched'],
+  ),
+  description: 'čtvercová síť výšek; zadej elevations, nebo baseCm a heights',
+};
+
+export const PARCELS: JsonSchema = {
+  type: 'array',
+  maxItems: 3000,
+  description: 'parcely; body [východ, sever] v m S-JTSK (záporné), první obrys vnější, další díry',
+  items: S.object(
+    {
+      number: { type: 'string', description: 'číslo parcely, např. 2281/1' },
+      cadastre: { type: 'integer', description: 'kód katastrálního území' },
+      areaM2: { oneOf: [{ type: 'number' }, { type: 'null' }], description: 'výměra v m²' },
+      origin: ORIGIN,
+      rings: {
+        type: 'array',
+        items: { type: 'array', items: { type: 'array', items: { type: 'number' } } },
+      },
+    },
+    ['number', 'cadastre', 'rings'],
+  ),
+};
+
+export const IMAGE: JsonSchema = {
+  ...S.object(
+    {
+      box: S.object(
+        { x0: { type: 'number' }, y0: { type: 'number' }, x1: { type: 'number' }, y1: { type: 'number' } },
+        ['x0', 'y0', 'x1', 'y1'],
+      ),
+      data: { type: 'string', description: 'data:image/jpeg;base64,…' },
+      origin: ORIGIN,
+      fetched: DAY,
+    },
+    ['box', 'data', 'fetched'],
+  ),
+  description: 'letecký snímek: rozsah v m S-JTSK a JPEG',
+};
+
+const check = (problem: string | null) => {
+  if (problem) fail('invalid', problem.charAt(0).toUpperCase() + problem.slice(1));
+};
+
+function coded(p: GridParams): GridHeights {
+  if (p.elevations) {
+    if (p.elevations.length !== p.cols * p.rows)
+      fail('invalid', `Výšek je ${p.elevations.length}, síť má ${p.cols * p.rows} bodů`);
+    return (
+      encodeHeights(p.elevations) ?? fail('invalid', 'Síť nemá žádnou výšku nebo má příliš velký rozdíl')
+    );
+  }
+  if (p.baseCm === undefined || p.heights === undefined)
+    return fail('invalid', 'Zadej výšky: elevations, nebo baseCm a heights');
+  return { baseCm: p.baseCm, heights: p.heights };
+}
+
+export function gridOf(p: GridParams, newId: IdGenerator): GridSource {
+  const { x0, y0, step, cols, rows, fetched } = p;
+  const place = { x0, y0, step, cols, rows };
+  const g: GridSource = {
+    id: newId(),
+    kind: 'grid',
+    origin: p.origin ?? 'other',
+    fetched,
+    ...place,
+    ...coded(p),
+  };
+  check(gridProblem(g));
+  const range = gridRange(g);
+  if (!range) fail('invalid', 'Síť nemá žádnou výšku');
+  if (range.max > 1700) fail('invalid', 'Výšky musí být mezi 50 a 1700 m n. m.');
+  return g;
+}
+
+export const parcelsOf = (list: readonly ParcelParams[], newId: IdGenerator): Parcel[] =>
+  list.map((p) => {
+    check(ringsProblem(p.rings));
+    const { number, cadastre, rings } = p;
+    return { id: newId(), number, cadastre, areaM2: p.areaM2 ?? null, origin: p.origin ?? 'other', rings };
+  });
+
+export function imageOf(p: ImageParams, newId: IdGenerator): SiteImage {
+  check(imageProblem(p));
+  return { id: newId(), origin: p.origin ?? 'other', fetched: p.fetched, box: p.box, data: p.data };
+}

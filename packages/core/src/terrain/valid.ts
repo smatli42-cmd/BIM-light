@@ -1,0 +1,66 @@
+// Kontrola pozemku a terénu: stejná pro příkaz (data z ČÚZK, od AI) i pro načtený soubor. Vrací česky první
+// problém, null = v pořádku.
+import { fromBase64 } from './base64.ts';
+import { insideCz, OUTSIDE } from './cuzk/heights.ts';
+import { jpegSize } from './cuzk/replies.ts';
+import { MAX_GRID_POINTS } from './grid.ts';
+import type { GridSource, JtskBox } from './types.ts';
+
+type Rec = Readonly<Record<string, unknown>>;
+const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+const finite = (...v: unknown[]) => v.every((x) => typeof x === 'number' && Number.isFinite(x));
+const isDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** Nejdelší snímek (znaků base64) – asi 6 MB. */
+const MAX_IMAGE = 8_400_000;
+
+export function gridProblem(g: GridSource): string | null {
+  if (!finite(g.x0, g.y0, g.step, g.cols, g.rows, g.baseCm)) return 'síť výšek má chybná čísla';
+  if (!Number.isInteger(g.cols) || !Number.isInteger(g.rows) || g.cols < 2 || g.rows < 2)
+    return 'síť výšek musí mít aspoň 2 × 2 body';
+  if (g.cols * g.rows > MAX_GRID_POINTS) return `síť výšek má víc než ${MAX_GRID_POINTS} bodů`;
+  if (g.step < 0.5 || g.step > 50) return 'rozteč bodů sítě musí být 0,5 až 50 m';
+  const end = [g.x0 + (g.cols - 1) * g.step, g.y0 + (g.rows - 1) * g.step] as const;
+  if (!insideCz(g.x0, g.y0) || !insideCz(...end)) return OUTSIDE;
+  if (g.baseCm < 5000 || g.baseCm > 170_000) return 'výšky musí být mezi 50 a 1700 m n. m.';
+  if (!isDay(g.fetched)) return 'den stažení musí být RRRR-MM-DD';
+  if (typeof g.heights !== 'string' || fromBase64(g.heights)?.length !== g.cols * g.rows * 2)
+    return 'výšky nesedí na počet bodů sítě';
+  return null;
+}
+
+export function imageProblem(i: { box: JtskBox; data: string; fetched: string }): string | null {
+  const { box: b, data } = i;
+  if (!isRec(b) || !finite(b.x0, b.y0, b.x1, b.y1) || b.x1 <= b.x0 || b.y1 <= b.y0)
+    return 'snímek má chybný rozsah';
+  if (!isDay(i.fetched)) return 'den stažení snímku musí být RRRR-MM-DD';
+  const head = 'data:image/jpeg;base64,';
+  if (typeof data !== 'string' || !data.startsWith(head)) return 'snímek musí být JPEG';
+  if (data.length > MAX_IMAGE) return 'snímek je příliš velký';
+  const bytes = fromBase64(data.slice(head.length));
+  return bytes && jpegSize(bytes) ? null : 'snímek je poškozený';
+}
+
+const isPoint = (p: unknown) => Array.isArray(p) && p.length === 2 && finite(...(p as unknown[]));
+const isRing = (r: unknown) => Array.isArray(r) && r.length >= 3 && (r as unknown[]).every(isPoint);
+
+export const ringsProblem = (rings: unknown): string | null =>
+  Array.isArray(rings) && rings.length && (rings as unknown[]).every(isRing)
+    ? null
+    : 'parcela má chybný obrys';
+
+/** Část `site` ze souboru: tvar, na který se kresba může spolehnout. */
+export function siteProblem(v: unknown): string | null {
+  if (!isRec(v) || !Array.isArray(v['parcels']) || !Array.isArray(v['images'])) return 'pozemek';
+  const parcels = v['parcels'] as unknown[];
+  if (parcels.some((p) => !isRec(p) || ringsProblem(p['rings']))) return 'parcely';
+  // Prázdný obsah snímku je v pořádku: v prohlížeči leží zvlášť a mohl se ztratit.
+  const image = (i: unknown) =>
+    isRec(i) && (i['data'] === '' || !imageProblem(i as unknown as Parameters<typeof imageProblem>[0]));
+  if (!(v['images'] as unknown[]).every(image)) return 'snímek';
+  const t = v['terrain'];
+  if (t === undefined) return null;
+  if (!isRec(t) || !Array.isArray(t['sources']) || !t['sources'].length) return 'terén';
+  const grid = (g: unknown) => isRec(g) && g['kind'] === 'grid' && !gridProblem(g as unknown as GridSource);
+  return (t['sources'] as unknown[]).every(grid) ? null : 'zdroj terénu';
+}
