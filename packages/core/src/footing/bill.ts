@@ -59,23 +59,27 @@ function crossSection(s: FootingSolved, bodies: readonly FootingBody[], width: n
   return ((width + upper) / 2) * h;
 }
 
-/** Svislé boky betonu pasů (m²) po tělesech: obvod sloučeného obrysu, rozdělený podle objemu. */
+/**
+ * Svislé boky betonu pasů (m²) po tělesech. Počítá se po výškových pásech přes všechny pasy najednou (různě hluboké
+ * se dotýkají jen částí výšky): obvod sloučeného obrysu pásu, rozdělený podle plochy těles.
+ */
 function sideAreas(list: readonly FootingSolved[]): Map<FootingBody, number> {
-  const bands = new Map<string, FootingBody[]>();
-  for (const s of list)
-    for (const b of s.bodies)
-      if (s.type.pour === 'formwork' && s.concreteParts.has(b.part.id)) {
-        const key = `${b.z0}|${b.z1}`;
-        bands.set(key, [...(bands.get(key) ?? []), b]);
-      }
+  const all = list
+    .filter((s) => s.type.pour === 'formwork')
+    .flatMap((s) => s.bodies.filter((b) => s.concreteParts.has(b.part.id)));
+  const zs = [...new Set(all.flatMap((b) => [b.z0, b.z1]))].sort((a, b) => a - b);
   const out = new Map<FootingBody, number>();
-  for (const bodies of bands.values()) {
+  for (const [i, z1] of zs.slice(1).entries()) {
+    const z0 = zs[i] ?? z1;
+    const bodies = all.filter((b) => b.z0 < z1 && b.z1 > z0);
     const around = mergedOutline(bodies)
       .flatMap((p) => [p.outer, ...p.holes])
       .reduce((t, r) => t + ringLength(r), 0);
-    const total = bodies.reduce((t, b) => t + polygonsArea(b.shape), 0);
-    for (const b of bodies)
-      out.set(b, (around * (b.z1 - b.z0) * (polygonsArea(b.shape) / (total || 1))) / 1e6);
+    const total = bodies.reduce((t, b) => t + polygonsArea(b.shape), 0) || 1;
+    for (const b of bodies) {
+      const share = (around * (z1 - z0) * (polygonsArea(b.shape) / total)) / 1e6;
+      out.set(b, (out.get(b) ?? 0) + share);
+    }
   }
   return out;
 }

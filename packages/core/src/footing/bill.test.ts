@@ -58,6 +58,37 @@ describe(N, () => {
     expect(after.map((r) => r['concrete'])).toEqual(before.map((r) => r['concrete']));
   });
 
+  it(`${N}: různě hluboké pasy – styk betonu uvnitř není bednění`, () => {
+    const h = house();
+    const t = h.ai.model().footingTypes[h.typeId]!;
+    // Celý pas z betonu 400 mm: obvod −0,300 až −1,300, střední jen do −0,800.
+    const part = { name: 'Pas', materialId: t.parts[1]!.materialId, width: { fixed: 400 }, height: 'rest' };
+    h.ai.call('footingType.update', { typeId: t.id, parts: [part] });
+    const { footings } = h.ai.call<{ footings: { id: string; wallPlace: string }[] }>('foundation.list');
+    const middle = footings.find((f) => f.wallPlace === 'střední')!;
+    h.ai.call('footing.update', { footingIds: [middle.id], bottom: -800 });
+    // Obvod 77,44 m po celé výšce; v horní půlce navíc střední pas 2 × 10,73 bez dvou styků po 0,40.
+    const strips = h.rows().filter((r) => r['mark'] === 'Z1');
+    expect(strips.reduce((s, r) => s + Number(r['sides'] ?? 0), 0)).toBeCloseTo(77.44 + 20.66 / 2, 1);
+  });
+
+  it(`${N}: bouraný pas se nesečte s novým do jednoho řádku`, () => {
+    const h = house();
+    const { footings } = h.ai.call<{ footings: { id: string; wallPlace: string }[] }>('foundation.list');
+    const west = footings.find((f) => f.wallPlace === 'západní')!;
+    const m = h.ai.model();
+    const old = { ...m.footings[west.id]!, status: 'demolished' as const };
+    const rows = computeSchedule(
+      { ...m, footings: { ...m.footings, [old.id]: old } },
+      m.schedules[h.id]!,
+    ).rows;
+    const outer = rows.filter((r) => r.cells['element'] === 'základový pas obvodový').map((r) => r.cells);
+    expect(outer.map((r) => [r['status'], r['count']]).sort()).toEqual([
+      ['bourání', 1],
+      ['nový', 3],
+    ]);
+  });
+
   it(`${N}: štěrkový podsyp jako část pasu není beton`, () => {
     const h = house();
     const t = h.ai.model().footingTypes[h.typeId]!;

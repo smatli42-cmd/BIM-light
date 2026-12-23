@@ -1,13 +1,6 @@
 // Varování kontroly pro rozhraní: co se ukazuje, na co jde kliknout a červené značky v půdorysu základů (maketa K1).
 // V půdorysu základů je kontrola po spuštění živá – oprava i Zpět hned změní seznam i kresbu.
-import {
-  checkFoundation,
-  FOOTING_CHECKS,
-  type CheckIssue,
-  type FootingCheckKind,
-  type Id,
-  type Model,
-} from '@bim-light/core';
+import { FOOTING_CHECKS, type CheckIssue, type FootingCheckKind, type Id, type Model } from '@bim-light/core';
 import { flag } from '../flags.ts';
 import { selectIds } from './groups.ts';
 import type { Session } from './session.ts';
@@ -81,5 +74,7 @@ export interface IssueMark {
 export function issueMarks(s: Session): IssueMark[] {
   const c = current(s);
   if (!c) return [];
-  return checkFoundation(s.model, s.storeyId).map((issue, i) => ({ issue, no: i + 1, hot: c.hover === i }));
+  // Základy jsou v seznamu první, číslo je tedy pořadí v něm; kreslí se při každém pohybu myši, proto z mezipaměti.
+  const own = (liveIssues(s) ?? []).filter(isFootingIssue);
+  return own.map((issue, i) => ({ issue, no: i + 1, hot: c.hover === i }));
 }

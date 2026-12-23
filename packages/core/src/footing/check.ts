@@ -44,6 +44,9 @@ export function footingLike(list: readonly FootingSolved[]): FootingLike | null 
   return s ? { mark: s.type.mark, typeId: s.type.id, top: s.values.top, bottom: s.values.bottom } : null;
 }
 
+/** Jak založit stěnu na podlaží – podle pasů hlavního modelu, které se nebourají. */
+export const footingLikeOn = (m: Model, storeyId: Id): FootingLike | null => footingLike(main(m, storeyId));
+
 /** Samostatné pasy, které leží pod nosnou stěnou bez vlastního základu: stěna → pas. */
 function looseUnder(m: Model, list: readonly FootingSolved[]): Map<Id, FootingSolved> {
   const loose = list.filter((s) => s.footing.place.on === 'line');
@@ -74,10 +77,10 @@ export function unsupportedWalls(m: Model, storeyId?: Id): (FootingCandidate & {
   );
 }
 
-function missing(m: Model, list: readonly FootingSolved[], storeyId?: Id): CheckIssue[] {
+function missing(m: Model, storeyId?: Id): CheckIssue[] {
   return unsupportedWalls(m, storeyId).flatMap((c): CheckIssue[] => {
     const wall = m.elements[c.wallId] as Wall;
-    const like = footingLike(list.filter((s) => s.footing.storeyId === c.storeyId));
+    const like = footingLikeOn(m, c.storeyId);
     return [
       {
         kind: 'footingMissing',
@@ -176,7 +179,7 @@ export function checkFoundation(m: Model, storeyId?: Id): CheckIssue[] {
   const under = new Map([...looseUnder(m, list)].map(([w, s]) => [s.footing.id, m.elements[w] as Wall]));
   const wallOf = (s: FootingSolved) => s.wall ?? under.get(s.footing.id) ?? null;
   return [
-    ...missing(m, list, storeyId),
+    ...missing(m, storeyId),
     ...list.flatMap((s) => shallow(m, s, wallOf(s), r)),
     ...list.flatMap((s) => offWall(m, s, wallOf(s), r)),
   ];

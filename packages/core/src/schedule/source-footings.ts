@@ -57,8 +57,9 @@ export const FOOTINGS_SOURCE: ScheduleSourceDef = {
     'pitExtra',
     'material',
     'concreteClass',
+    'status',
   ],
   defaultSortBy: 'mark',
-  defaultGroupBy: ['mark', 'element', 'size', 'material'],
+  defaultGroupBy: ['mark', 'element', 'size', 'material', 'status'],
   rows,
 };
