@@ -57,6 +57,20 @@ export function outlineError(pts: readonly Vec2[]): string | null {
   return polygonArea(pts) < MIN_SLAB_AREA ? 'Obrys desky má nulovou plochu' : null;
 }
 
+/** Dotýká se obrys sám sebe (osmička přes společný vrchol nebo bod na jiné hraně)? */
+export function touchesItself(pts: readonly Vec2[]): boolean {
+  const n = pts.length;
+  return pts.some((p, i) =>
+    pts.some((a, j) => {
+      const k = (j + 1) % n;
+      if (j === i || k === i) return false;
+      const b = pts[k] as Vec2;
+      const len = dist(a, b);
+      return len > 0.1 && dist(a, p) + dist(p, b) - len < 1e-3;
+    }),
+  );
+}
+
 /** Tloušťka typu desky = součet vrstev jeho skladby (mm). */
 export function slabThickness(model: Model, typeId: string): number {
   const t = model.slabTypes[typeId];

@@ -5,7 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { relinkByContact } from '../../slab/contact-edges.ts';
 import { detachedSegments } from '../../slab/edge-path.ts';
-import { normalizeOutline, outlineError } from '../../slab/geometry.ts';
+import { normalizeOutline, outlineError, touchesItself } from '../../slab/geometry.ts';
 import { SLAB_EDGE_REFERENCES, type Slab, type SlabType } from '../../slab/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -35,7 +35,7 @@ export const slabTypeOf = (m: Model, id: Id): SlabType =>
 /** Platný obrys (proti směru hodin) – jinak odmítnutí příkazu s důvodem. */
 export function validOutline(pts: readonly Vec2[]): Vec2[] {
   const out = normalizeOutline(pts);
-  const err = outlineError(out);
+  const err = outlineError(out) ?? (touchesItself(out) ? 'Obrys desky se dotýká sám sebe' : null);
   return err ? fail('invalid', err) : out;
 }
 
