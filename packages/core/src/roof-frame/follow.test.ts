@@ -63,6 +63,21 @@ describe('rozhodnutí 11 / krovy + základ 16: přepočet a zámek ruční úpra
     expect(back.end.z).toBeLessThan(r.end.z);
   });
 
+  it('základ 16 (revize RS-10): posun celého domu krov nezamkne, další změna střechy ho přepočítá', () => {
+    const c = setup();
+    const before = c.beams();
+    const vector = { x: 3000, y: 0 };
+    c.ai.call('selection.move', { roofIds: [c.roofId], beamIds: before.map((b) => b.id), vector });
+    expect(c.frame().lockedBeamIds).toEqual([]);
+    expect(c.beams().map((b) => Math.round(b.start.x))).toEqual(
+      before.map((b) => Math.round(b.start.x + 3000)),
+    );
+    // Trám posunutý bez střechy zůstává ruční úpravou.
+    const one = must(c.beams('rafter')[2]).id;
+    c.ai.call('selection.move', { beamIds: [one], vector: { x: 50, y: 0 } });
+    expect(c.frame().lockedBeamIds).toEqual([one]);
+  });
+
   it('základ 16: smazaný trám generátor znovu nevytvoří; „vrátit vše“ ho obnoví', () => {
     const c = setup();
     const n = c.frame().beams;

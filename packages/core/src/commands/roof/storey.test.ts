@@ -85,6 +85,23 @@ describe('připomínka uživatele 2026-11-29 / domovské podlaží střechy: roo
     expect(new Set(absBeams(f).map((b) => b.storeyId))).toEqual(new Set([s2]));
   });
 
+  it('vazby (revize RS-9): plné vazby krovu zůstanou pod střechou i s keepElevation', () => {
+    const { f, s2, roofId } = setup();
+    f.run('roofFrame.create', { roofId, preset: 'standing2' });
+    const levels = () =>
+      Object.values(f.model.elements)
+        .flatMap((e) => (e.category === 'beam' && ['purlin', 'collar'].includes(e.role) ? [e] : []))
+        .map(
+          (b) =>
+            `${b.generator?.key} ${Math.round((f.model.storeys[b.storeyId]?.elevation ?? 0) + b.start.z)}`,
+        )
+        .sort();
+    const before = levels();
+    expect(before.length).toBeGreaterThan(4);
+    f.run('roof.setStorey', { roofIds: [roofId], storeyId: s2, keepElevation: true });
+    expect(levels()).toEqual(before);
+  });
+
   it('vazby: pozednice končí o vnitřní líc štítů i po přesunu střechy na podlaží bez zdí (podkroví)', () => {
     const { f, s2, roofId, w } = setup();
     const n = f.line({ x: 8000, y: 0 }, { x: 8000, y: 6000 });

@@ -13,7 +13,7 @@ import { beamOf } from '../commands/beam/shared.ts';
 import { movedBeams } from '../commands/beam/edit.ts';
 import { hostAt } from '../opening/host-at.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import type { CopyMaps, Mover, Vec3 } from './types.ts';
+import { has, type CopyMaps, type Mover, type Vec3 } from './types.ts';
 
 const TOL = 5;
 
@@ -108,14 +108,16 @@ export function relinked(orig: Beam, copy: Beam, r: Relink): Beam {
 export const beamMover: Mover = {
   key: 'beamIds',
   label: 'trámy',
-  move: (model, ids, v) =>
-    putElements(
-      model,
-      movedBeams(
-        ids.map((id) => beamOf(model, id)),
-        v,
-      ),
-    ),
+  move(model, ids, v, _ctx, sel) {
+    const beams = ids.map((id) => beamOf(model, id));
+    const moved = movedBeams(beams, v).map((b, i): Beam => {
+      // Trám krovu, který jede se svou střechou (posun celého domu), není ruční úprava – generátor ho vede dál.
+      const was = beams[i]?.generator;
+      const roofId = was && model.roofFrames[was.generatorId]?.roofId;
+      return was && roofId && has(sel.roofIds, roofId) ? { ...b, generator: was } : b;
+    });
+    return putElements(model, moved);
+  },
   copy(model, ids, vs, ctx, maps: CopyMaps) {
     const beams = ids.map((id) => beamOf(model, id));
     const copies = vs.flatMap((v: Vec3, i) => {

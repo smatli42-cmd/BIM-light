@@ -92,3 +92,47 @@ describe('fronta-nalezu-2 / DP-9: volba Krokev v přesahu štítu', () => {
     expect(over(h)).toBe(2);
   });
 });
+
+describe('rozhodnutí 11 / krovy: více otvorů za sebou (revize RS-7, RS-8)', () => {
+  it('krokev přes dvě okna nad sebou: kus mezi výměnami, nad horním oknem další, žádný skrz okno', () => {
+    const { f, roofId } = house();
+    for (const [y, sill] of [
+      [1200, 1200],
+      [2900, 2600],
+    ] as const)
+      // prettier-ignore
+      f.run('roofWindow.place', {
+        ...{ roofId, point: vec(4550, y), sill, template: 'stresni-kyvne-78x118', fitRafters: false },
+      });
+    const windows = Object.values(f.model.slabOpenings).map((o) => o.roofPlace!);
+    expect(windows).toHaveLength(2);
+    const parts = allBeams(f.model).filter((b) => /^r0:\d+\./.test(b.generator?.key ?? ''));
+    expect(parts.map((b) => b.generator?.key?.split('.')[1]).sort()).toContain('m1');
+    const trims = allBeams(f.model)
+      .filter((b) => b.role === 'trimmer')
+      .map((b) => b.start.y)
+      .sort((a, b) => a - b);
+    // Mezi dolní a horní výměnou téhož okna krokev není.
+    const gaps =
+      trims.length === 4 ? [trims.slice(0, 2), trims.slice(2)] : [[-9999, trims[0]!], trims.slice(1)];
+    for (const [a, b] of gaps as [number, number][])
+      for (const r of parts) expect(r.end.y <= a + 1 || r.start.y >= b - 1).toBe(true);
+  });
+
+  it('pozednice pod dvěma vikýři v líci fasády: tři kusy, žádný neprochází vikýřem', () => {
+    const f = fixture();
+    const [roofId = ''] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 45, refOffset: 800 },
+      ...{ rect: { a: vec(0, 0), b: vec(14000, 8000) } },
+    });
+    f.run('roofFrame.create', { roofId });
+    for (const along of [10500, 3500])
+      f.run('dormer.create', {
+        ...{ roofId, edge: 0, along, front: 'facade', eaveDistance: 0, width: 2400, frontHeight: 2400 },
+      });
+    const plates = allBeams(f.model)
+      .filter((b) => b.generator?.key?.startsWith('w0'))
+      .map((b) => [b.start.x, b.end.x]);
+    expect(plates).toEqual([[0, 2300], [4700, 9300], [11700, 14000]]); // prettier-ignore
+  });
+});
