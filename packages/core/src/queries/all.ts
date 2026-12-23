@@ -1,4 +1,5 @@
 // Všechny dotazy jádra (čtení modelu pro AI). Nový dotaz = nový soubor + řádek zde.
+import { SITE_PLAN_QUERIES } from './site-plan.ts';
 import { TERRAIN_QUERIES } from './terrain.ts';
 import { titleBlockFields, titleBlockList } from './title-block.ts';
 import { blockGet, blockList } from './blocks.ts';
@@ -368,4 +369,5 @@ export const CORE_QUERIES = [
   inputShapes,
   lineTypeList,
   ...TERRAIN_QUERIES,
+  ...SITE_PLAN_QUERIES,
 ];

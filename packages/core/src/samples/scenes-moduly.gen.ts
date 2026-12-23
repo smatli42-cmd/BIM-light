@@ -142,6 +142,7 @@ export * as scenes_schodiste from './scenes-schodiste.ts';
 export * as scenes_schranka_koty from './scenes-schranka-koty.ts';
 export * as scenes_sestava_ve_skupine from './scenes-sestava-ve-skupine.ts';
 export * as scenes_sestavy from './scenes-sestavy.ts';
+export * as scenes_situace from './scenes-situace.ts';
 export * as scenes_skladba_uprava from './scenes-skladba-uprava.ts';
 export * as scenes_skupiny_schodiste from './scenes-skupiny-schodiste.ts';
 export * as scenes_skupiny from './scenes-skupiny.ts';

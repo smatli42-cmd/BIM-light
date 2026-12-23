@@ -18,6 +18,8 @@ export interface HousePlace {
 
 export interface HouseShape {
   readonly places: readonly HousePlace[];
+  /** Obrysy všech stěn (mm). */
+  readonly walls: readonly (readonly Vec2[])[];
   /** Obálka všech stěn stavby (mm), ze které se bere okolí; bez stěn null. */
   readonly box: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number } | null;
 }
@@ -37,11 +39,11 @@ function compute(model: Model): HouseShape {
     e.variant.kind === 'main' && e.status !== 'demolished';
   const walls = allWalls(model).filter(built);
   const slabs = allSlabs(model).filter(built);
-  const all: Vec2[] = [];
+  const all: Vec2[][] = [];
   const places = Object.values(model.storeys).flatMap((st) => {
     const own = walls.filter((w) => w.storeyId === st.id);
     const rings = own.flatMap((w) => wallGeometry(model, w).outlines.map((r) => [...r]));
-    all.push(...rings.flat());
+    all.push(...rings);
     const heights = own.map((w) => wallHeight(model, w));
     const floors = slabs.filter((s) => s.storeyId === st.id).map((s) => slabLevels(model, s).bottom);
     // Stavba bez uzavřené smyčky stěn (plot, zídka) místo nedělá: zemina stojí z obou stran.
@@ -51,7 +53,7 @@ function compute(model: Model): HouseShape {
     const z1 = Math.max(...heights.map((h) => h.top));
     return closed.map((p) => ({ ring: p.outer, z0, z1 }));
   });
-  return { places, box: boxOf(all) };
+  return { places, walls: all, box: boxOf(all.flat()) };
 }
 
 let last: { parts: readonly unknown[]; shape: HouseShape } | null = null;

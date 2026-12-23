@@ -49,6 +49,10 @@ export interface Terrain {
   readonly sources: readonly TerrainSource[];
 }
 
+/** Vztah parcely ke stavbě (navrh-situace 6.6): řešený, dotčený, sousední pozemek. */
+export type ParcelRole = 'subject' | 'affected' | 'neighbour';
+export const PARCEL_ROLES: readonly ParcelRole[] = ['subject', 'affected', 'neighbour'];
+
 /** Parcela z RÚIAN. */
 export interface Parcel {
   readonly id: Id;
@@ -61,9 +65,18 @@ export interface Parcel {
   readonly origin: SiteOrigin;
   /** Obrysy (m S-JTSK), první vnější, další díry; bez opakovaného posledního bodu. */
   readonly rings: readonly (readonly JtskPoint[])[];
+  /** Místo čísla v katastrální mapě (definiční bod); chybí = program ho najde uvnitř parcely. */
+  readonly labelAt?: JtskPoint;
+  /** Den stažení RRRR-MM-DD; chybí = stažená s terénem dřívější verzí. */
+  readonly fetched?: string;
+  /** Kód druhu pozemku a způsobu využití podle katastru (site-plan/land.ts). */
+  readonly landKind?: number;
+  readonly landUse?: number;
+  /** Vztah ke stavbě; chybí = okolní parcela. */
+  readonly role?: ParcelRole;
 }
 
-/** Letecký snímek položený na terén. */
+/** Letecký snímek: položený na terén, nebo podklad situace. */
 export interface SiteImage {
   readonly id: Id;
   readonly origin: SiteOrigin;
@@ -72,12 +85,20 @@ export interface SiteImage {
   readonly box: JtskBox;
   /** `data:image/jpeg;base64,…`; snímek se pod svým id nikdy nemění. */
   readonly data: string;
+  /** `plan` = jen podklad situace; chybí = snímek terénu ve 3D (v situaci ho jde zapnout také). */
+  readonly use?: 'plan';
 }
+
+/** Snímek položený na terén ve 3D (podklady situace na terénu neleží). */
+export const terrainPhoto = (site: Site | undefined): SiteImage | undefined =>
+  site?.images.find((i) => i.use !== 'plan');
 
 /** Pozemek (IfcSite). */
 export interface Site {
   readonly id: Id;
   readonly terrain?: Terrain;
   readonly parcels: readonly Parcel[];
+  /** Výřez, ze kterého parcely jsou – podle něj se kontrolují změny; chybí = okolí terénu. */
+  readonly parcelsBox?: JtskBox;
   readonly images: readonly SiteImage[];
 }

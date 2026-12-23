@@ -1,8 +1,18 @@
 // Parametry příkazů terénu a jejich převod do modelu (navrh-teren kap. 4 a 7).
 import type { IdGenerator } from '../../ids/index.ts';
 import { encodeHeights, gridRange, type GridHeights } from '../../terrain/grid.ts';
-import type { GridSource, JtskBox, JtskPoint, Parcel, SiteImage, SiteOrigin } from '../../terrain/types.ts';
-import { gridProblem, imageProblem, ringsProblem } from '../../terrain/valid.ts';
+import { mergeParcels } from '../../site-plan/update.ts';
+import {
+  PARCEL_ROLES,
+  type GridSource,
+  type JtskBox,
+  type JtskPoint,
+  type Parcel,
+  type ParcelRole,
+  type SiteImage,
+  type SiteOrigin,
+} from '../../terrain/types.ts';
+import { gridProblem, imageProblem, isPoint, ringsProblem } from '../../terrain/valid.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
@@ -27,6 +37,11 @@ export interface ParcelParams {
   readonly areaM2?: number | null;
   readonly origin?: SiteOrigin;
   readonly rings: readonly (readonly JtskPoint[])[];
+  readonly labelAt?: JtskPoint;
+  readonly fetched?: string;
+  readonly landKind?: number;
+  readonly landUse?: number;
+  readonly role?: ParcelRole;
 }
 
 export interface ImageParams {
@@ -67,6 +82,11 @@ export const GRID: JsonSchema = {
   description: 'čtvercová síť výšek; zadej elevations, nebo baseCm a heights',
 };
 
+export const PARCEL_ROLE = S.enumOf(
+  PARCEL_ROLES,
+  'vztah ke stavbě: subject = řešený, affected = dotčený, neighbour = sousední pozemek',
+);
+
 export const PARCELS: JsonSchema = {
   type: 'array',
   maxItems: 3000,
@@ -81,18 +101,32 @@ export const PARCELS: JsonSchema = {
         type: 'array',
         items: { type: 'array', items: { type: 'array', items: { type: 'number' } } },
       },
+      labelAt: {
+        type: 'array',
+        items: { type: 'number' },
+        description: 'místo čísla z katastru [východ, sever] v m S-JTSK; chybí = uvnitř parcely',
+      },
+      fetched: DAY,
+      landKind: { type: 'integer', description: 'kód druhu pozemku podle katastru' },
+      landUse: { type: 'integer', description: 'kód způsobu využití podle katastru' },
+      role: PARCEL_ROLE,
     },
     ['number', 'cadastre', 'rings'],
   ),
 };
 
+export const BOX: JsonSchema = {
+  ...S.object(
+    { x0: { type: 'number' }, y0: { type: 'number' }, x1: { type: 'number' }, y1: { type: 'number' } },
+    ['x0', 'y0', 'x1', 'y1'],
+  ),
+  description: 'výřez v m S-JTSK (záporné): jihozápadní a severovýchodní roh',
+};
+
 export const IMAGE: JsonSchema = {
   ...S.object(
     {
-      box: S.object(
-        { x0: { type: 'number' }, y0: { type: 'number' }, x1: { type: 'number' }, y1: { type: 'number' } },
-        ['x0', 'y0', 'x1', 'y1'],
-      ),
+      box: BOX,
       data: { type: 'string', description: 'data:image/jpeg;base64,…' },
       origin: ORIGIN,
       fetched: DAY,
@@ -137,12 +171,20 @@ export function gridOf(p: GridParams, newId: IdGenerator): GridSource {
   return g;
 }
 
-export const parcelsOf = (list: readonly ParcelParams[], newId: IdGenerator): Parcel[] =>
-  list.map((p) => {
+/** Parcely z příkazu sloučené s uloženými: stejné číslo si nechá id a označení (site-plan/update.ts). */
+export function parcelsOf(
+  list: readonly ParcelParams[],
+  newId: IdGenerator,
+  old: readonly Parcel[] = [],
+  box?: JtskBox,
+): Parcel[] {
+  const fresh = list.map((p) => {
     check(ringsProblem(p.rings));
-    const { number, cadastre, rings } = p;
-    return { id: newId(), number, cadastre, areaM2: p.areaM2 ?? null, origin: p.origin ?? 'other', rings };
+    if (p.labelAt && !isPoint(p.labelAt)) fail('invalid', `Parcela ${p.number} má chybné místo čísla`);
+    return { ...p, areaM2: p.areaM2 ?? null, origin: p.origin ?? 'other' };
   });
+  return mergeParcels(old, fresh, newId, box);
+}
 
 export function imageOf(p: ImageParams, newId: IdGenerator): SiteImage {
   check(imageProblem(p));

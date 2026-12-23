@@ -102,8 +102,37 @@ const parcelNumber = (p: Rec | null) => {
   return n && p?.['druhcislovanikod'] === 1 && !/^st\b/i.test(n) ? `st. ${n}` : n;
 };
 
+/** Místa čísel podle stálého id parcely v katastru; vadný bod se vynechá. */
+export function readParcelPoints(bytes: Uint8Array): Map<number, JtskPoint> {
+  const list = json(bytes)['features'];
+  if (!Array.isArray(list)) throw new CuzkError('Místa čísel parcel přišla v nečekaném tvaru.');
+  const out = new Map<number, JtskPoint>();
+  for (const f of list as unknown[]) {
+    if (!isRec(f) || !isRec(f['properties']) || !isRec(f['geometry'])) continue;
+    const id = num(f['properties']['id']);
+    const at = f['geometry']['coordinates'];
+    const [e, n] = Array.isArray(at) ? [num(at[0]), num(at[1])] : [null, null];
+    if (id !== null && e !== null && n !== null && insideCz(e, n)) out.set(id, [round2(e), round2(n)]);
+  }
+  return out;
+}
+
+/** Nepovinné údaje parcely: místo čísla, druh pozemku a způsob využití. */
+function details(p: Rec, points: ReadonlyMap<number, JtskPoint> | undefined) {
+  const labelAt = points?.get(num(p['id']) ?? -1);
+  const [landKind, landUse] = [num(p['druhpozemkukod']), num(p['zpusobyvyuzitipozemku'])];
+  return {
+    ...(labelAt && { labelAt }),
+    ...(landKind !== null && { landKind }),
+    ...(landUse !== null && { landUse }),
+  };
+}
+
 /** Parcely ve výřezu (bez id). Poškozená parcela se vynechá, celá špatná odpověď je chyba. */
-export function readParcels(bytes: Uint8Array): Omit<Parcel, 'id'>[] {
+export function readParcels(
+  bytes: Uint8Array,
+  labels?: ReadonlyMap<number, JtskPoint>,
+): Omit<Parcel, 'id'>[] {
   const v = json(bytes);
   const list = v['features'];
   if (v['type'] !== 'FeatureCollection' || !Array.isArray(list))
@@ -114,14 +143,15 @@ export function readParcels(bytes: Uint8Array): Omit<Parcel, 'id'>[] {
     const p = isRec(f) && isRec(f['properties']) ? f['properties'] : null;
     const number = parcelNumber(p);
     const cadastre = num(p?.['katastralniuzemi']);
-    if (!isRec(f) || !number || cadastre === null) return [];
+    if (!isRec(f) || !p || !number || cadastre === null) return [];
+    const more = details(p, labels);
     return polygons(f['geometry']).flatMap((poly) => {
       const rings = Array.isArray(poly) ? (poly as unknown[]).map(ring) : [];
       if (!rings.length || rings.some((r) => !r)) return [];
       points += rings.reduce((s, r) => s + (r as JtskPoint[]).length, 0);
       if (points > MAX_POINTS) throw new CuzkError('Parcely mají příliš mnoho bodů, zmenši okolí.');
-      const areaM2 = num(p?.['vymeraparcely']);
-      return [{ number, cadastre, areaM2, origin: 'cuzk' as const, rings: rings as JtskPoint[][] }];
+      const areaM2 = num(p['vymeraparcely']);
+      return [{ number, cadastre, areaM2, origin: 'cuzk' as const, rings: rings as JtskPoint[][], ...more }];
     });
   });
 }

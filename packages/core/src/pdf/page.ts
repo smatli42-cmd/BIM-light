@@ -2,6 +2,7 @@
 // rámeček, razítko a titulky, nakonec obrázky (stejné pořadí jako okno výkresu).
 import type { PDFContext, PDFRef } from 'pdf-lib';
 import type { Model } from '../model/types.ts';
+import { siteNumbers } from '../site-plan/draw.ts';
 import { sheetLabel } from '../sheet/export-plan.ts';
 import type { ComposedSheet, PlacedDrawing } from '../sheet/compose.ts';
 import { sourceInfo } from '../sheet/source.ts';
@@ -30,7 +31,7 @@ export interface PageJob {
   readonly layered: boolean;
 }
 
-type Common = Pick<PaintTarget, 'out' | 'text' | 'palette' | 'pens'>;
+type Common = Pick<PaintTarget, 'out' | 'text' | 'palette' | 'pens' | 'image'>;
 
 function placed(job: PageJob, common: Common, height: number, d: PlacedDrawing): number {
   if (!d.content) return 0;
@@ -68,6 +69,24 @@ const whereIs = (m: Model, s: Sheet, d: PlacedDrawing) =>
 const missingParts = (where: string, n: number) =>
   `${where}: v PDF chybí části s neplatnými souřadnicemi (${n})`;
 
+/** Společné pro celou stránku; obrázky kreseb se načtou předem. */
+async function commonOf(
+  job: PageJob,
+  sheet: ComposedSheet,
+  out: Content,
+  page: PageResources,
+): Promise<Common> {
+  const all = sheet.drawings.flatMap((d) => d.content?.primitives ?? []);
+  await job.images.prepare(all.flatMap((p) => (p.kind === 'image' ? [p.src] : [])));
+  return {
+    out,
+    text: new PdfText(job.res),
+    palette: job.palette,
+    pens: job.m.display.penTable,
+    image: (src, r, opacity) => job.images.stretch(out, page, src, r, opacity),
+  };
+}
+
 /** Zapíše stránku výkresu; vrátí odkaz na ni. */
 export async function writePage(
   job: PageJob,
@@ -79,12 +98,7 @@ export async function writePage(
   const { width, height } = sheet.size;
   res.page = new PageResources();
   const out = new Content(res, job.layered);
-  const common: Common = {
-    out,
-    text: new PdfText(res),
-    palette: job.palette,
-    pens: job.m.display.penTable,
-  };
+  const common = await commonOf(job, sheet, out, res.page);
   const unit = Math.max(1, (Math.max(width, height) * PT_PER_MM) / MAX_UNITS);
   const k = PT_PER_MM / unit;
   out.raw(`${k.toFixed(8)} 0 0 ${(-k).toFixed(8)} 0 ${(height * k).toFixed(4)} cm`);
@@ -119,12 +133,24 @@ export async function writePage(
   );
 }
 
+/** Čísla parcel, která se v situaci nevešla (navrh-situace 6.5): na papíře by chybějící číslo nikdo nepoznal. */
+function droppedNumbers(m: Model, d: ComposedSheet['drawings'][number]): string[] {
+  const v = d.drawing.source.kind === 'view' ? m.views[d.drawing.source.id] : undefined;
+  if (v?.kind !== 'site') return [];
+  const ids = new Set(siteNumbers(m, v).dropped);
+  const names = (m.site?.parcels ?? []).filter((p) => ids.has(p.id)).map((p) => p.number);
+  return names.length ? [`nevešla se čísla parcel ${names.join(', ')}`] : [];
+}
+
 /** Co na výkrese chybí nebo se nepovedlo, se jménem výkresu a kresby. */
 export function sheetNotes(m: Model, s: Sheet, sheet: ComposedSheet): string[] {
   return sheet.drawings.flatMap((d) => {
     const where = whereIs(m, s, d);
     if (!d.content) return d.failed ? [] : [`${where}: pohled v projektu chybí`];
     const n = d.content.skipped?.length ?? 0;
-    return n ? [`${where}: ${n} ${n === 1 ? 'prvek' : n < 5 ? 'prvky' : 'prvků'} nešlo nakreslit`] : [];
+    const out = droppedNumbers(m, d).map((t) => `${where}: ${t}`);
+    return n
+      ? [`${where}: ${n} ${n === 1 ? 'prvek' : n < 5 ? 'prvky' : 'prvků'} nešlo nakreslit`, ...out]
+      : out;
   });
 }

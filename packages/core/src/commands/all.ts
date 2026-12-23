@@ -116,6 +116,7 @@ import { DRAWING_LAYER_COMMANDS } from './view/drawing-layers.ts';
 import { roomElevationDuplicate } from './room-elevation/duplicate.ts';
 import { ROOM_ELEVATION_VIEWPORT_COMMANDS } from './room-elevation/viewports.ts';
 import { VIEW3D_COMMANDS } from './view-3d/all.ts';
+import { SITE_PLAN_COMMANDS } from './site-plan/all.ts';
 import { TERRAIN_COMMANDS } from './terrain/all.ts';
 import { SURFACE_COMMANDS } from './surface/surface.ts';
 import { SECTION_COMMANDS } from './section/all.ts';
@@ -213,6 +214,7 @@ export const CORE_COMMANDS = [
   ...ROOM_ELEVATION_VIEWPORT_COMMANDS,
   ...VIEW3D_COMMANDS,
   ...TERRAIN_COMMANDS,
+  ...SITE_PLAN_COMMANDS,
   ...SURFACE_COMMANDS,
   ...TEMPORARY_COMMANDS,
   ...HIDDEN_COMMANDS,

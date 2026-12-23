@@ -143,4 +143,7 @@ export const DEV_STEPS: Migrations = {
   // 155 → 156 (bez převodu): základy – typ má volitelný výchozí horní líc `top`, projekt
   // volitelné meze kontroly `foundationRules`, výkaz nový zdroj `footings`. Chybí = výchozí.
   155: (data) => data,
+  // 156 → 157 (bez převodu): situace – pohled druhu `site` s nepovinným `sitePlan` (podklady, posunutá čísla), parcela
+  // má nepovinné místo čísla, den stažení, druh, využití a označení, snímek `use: 'plan'`, pozemek `parcelsBox`.
+  156: (data) => data,
 };

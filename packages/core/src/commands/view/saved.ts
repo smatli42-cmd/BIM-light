@@ -47,6 +47,8 @@ export const viewLoadSettings = defineCommand<{ viewId: Id; fromViewId: Id }>({
   params: S.object({ viewId: S.id, fromViewId: S.id }, ['viewId', 'fromViewId']),
   run(model, p) {
     const v = editableViewOf(model, p.viewId);
+    if ((v.kind === 'site') !== (viewOf(model, p.fromViewId).kind === 'site'))
+      fail('invalid', 'Situace má jiné souřadnice než půdorys – nastavení mezi nimi přenést nejde');
     return { model: putView(model, { ...v, ...settingsOf(viewOf(model, p.fromViewId)) }) };
   },
 });

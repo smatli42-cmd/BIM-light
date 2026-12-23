@@ -1,0 +1,70 @@
+// site_fetchBackdrops (docs/navrh-situace.md kap. 7 a 8): dotaz jen na ČÚZK a jen s výřezem, dryRun nic nepošle, výpadek
+// snímku nezahodí parcely. Síť je náhradní, živá služba se nevolá.
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, expect, it, vi } from 'vitest';
+import { Bridge } from './bridge.ts';
+import { LivePages } from './live-pages.ts';
+import { Router } from './router.ts';
+
+const dirs: string[] = [];
+afterEach(() => {
+  vi.unstubAllGlobals();
+  dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true }));
+});
+
+const ring = [[-741710, -1043980], [-741680, -1043980], [-741680, -1043950], [-741710, -1043950], [-741710, -1043980]]; // prettier-ignore
+const PARCELS = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: {
+        id: 1,
+        cisloparcely: '882',
+        druhcislovanikod: 1,
+        katastralniuzemi: 5,
+        vymeraparcely: 900,
+      },
+      geometry: { type: 'Polygon', coordinates: [ring] },
+    },
+  ],
+};
+
+async function project() {
+  const dir = mkdtempSync(join(tmpdir(), 'bim-situace-'));
+  dirs.push(dir);
+  const router = new Router(new Bridge(), new LivePages({ client: () => 'test', port: () => 0 }));
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const r = await router.callTool(name, args);
+    const t = r.content.find((c) => c.type === 'text');
+    return JSON.parse(t?.type === 'text' ? t.text : 'null') as Record<string, never>;
+  };
+  await call('project_open', { path: `${dir.replace(/\\/g, '/')}/dum.bim`, create: true, sample: 'situace' });
+  return call;
+}
+
+it('navrh-situace S1 7 a 9: dryRun nic nepošle; parcely přijdou i bez snímku; odejde jen výřez na ČÚZK', async () => {
+  const call = await project();
+  const fetch = vi.fn((url: string) =>
+    url.includes('ORTOFOTO')
+      ? Promise.resolve(new Response('x', { status: 503 }))
+      : Promise.resolve(new Response(JSON.stringify(PARCELS))),
+  );
+  vi.stubGlobal('fetch', fetch);
+  const plan = await call('site_fetchBackdrops', { sheet: 'c3', dryRun: true });
+  expect(plan).toMatchObject({ dryRun: true, to: expect.stringContaining('ags.cuzk.gov.cz') });
+  expect(fetch).not.toHaveBeenCalled();
+  const done = await call('site_fetchBackdrops', { sheet: 'c3' });
+  expect(done).toMatchObject({
+    parcels: { count: 1 },
+    photo: { error: expect.stringMatching(/není dostupná/) },
+  });
+  for (const [url] of fetch.mock.calls) {
+    expect(url).toMatch(/^https:\/\/ags\.cuzk\.gov\.cz\//);
+    expect(decodeURIComponent(url)).not.toMatch(/dum|Situace/i);
+  }
+  const rows = await call('command_run', { name: 'site.parcels', args: {}, fields: ['number'] });
+  expect(JSON.stringify(rows)).toContain('st. 882');
+});

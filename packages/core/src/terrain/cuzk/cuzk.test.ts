@@ -5,6 +5,7 @@ import {
   fetchHeights,
   fetchParcels,
   fetchPhoto,
+  fetchSiteParcels,
   NO_REPLY,
   OFFLINE,
   searchPlaces,
@@ -13,7 +14,7 @@ import {
 import { asBytes, CENTER, fakeNet, REPLIES } from './fixtures/replies.ts';
 import { dmrGrid, OUTSIDE, readHeights } from './heights.ts';
 import { readParcels, readPlaces } from './replies.ts';
-import { isAllowedUrl, parcelsUrl } from './urls.ts';
+import { ALLOWED_SERVICES, isAllowedUrl, parcelsUrl } from './urls.ts';
 
 const BOX = { x0: -741682, y0: -1044032, x1: -741642, y1: -1043992 };
 const patched = (at: number, value: number, bytes = REPLIES.heights) => {
@@ -154,13 +155,15 @@ describe('navrh-teren 3.1: odpověď služby je cizí vstup', () => {
 });
 
 describe('navrh-teren 3.1: povolené adresy jsou pevný seznam', () => {
-  it('jen čtyři služby ČÚZK, celá cesta', async () => {
+  it('jen pět služeb ČÚZK, celá cesta', async () => {
     const { net, asked } = fakeNet();
     await searchPlaces(net, 'Praha & https://zlo.cz/?x=');
     await fetchHeights(net, CENTER, 40);
     await fetchParcels(net, BOX);
     await fetchPhoto(net, BOX, 64);
-    expect(asked).toHaveLength(4);
+    await fetchSiteParcels(net, BOX);
+    expect(asked).toHaveLength(6);
+    expect(new Set(asked.map((a) => a.url.split('?')[0])).size).toBe(ALLOWED_SERVICES.length);
     for (const { url } of asked) {
       expect(isAllowedUrl(url)).toBe(true);
       expect(new RegExp('^https://ags\\.cuzk\\.gov\\.cz/arcgis').test(url)).toBe(true);
