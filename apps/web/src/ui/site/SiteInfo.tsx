@@ -1,7 +1,6 @@
 // Info box situace (schválená maketa SA1, SA2): Pohled, Podklady, vybrané číslo parcely nebo podklad a Pozemky.
 // Skupiny dalších etap (sítě, přípojky, tabulka pozemků) se ukážou, až budou fungovat.
 import { BOUNDARIES, NUMBERS, viewBackdrops, type View } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { pickedParcel, siteUi } from '../../session/site-ui.ts';
 import { Group, Groups, InfoHead, Row } from '../infopanel/parts.tsx';
@@ -69,18 +68,16 @@ function Backdrops({ s, v, picked }: { s: Session; v: View; picked: string | nul
   return (
     <Group s={s} k="sit-podklady" icon="layers" title="Podklady" sum={sum}>
       {n > 0 && <BackdropList s={s} v={v} picked={picked} />}
-      {flag('situace') && (
-        <div class="sp-btns">
-          <Button testid="site-add" onClick={() => openAdd(s, v.id)}>
-            + Přidat
+      <div class="sp-btns">
+        <Button testid="site-add" onClick={() => openAdd(s, v.id)}>
+          + Přidat
+        </Button>
+        {checkable && (
+          <Button testid="site-check" onClick={() => void openCheck(s)}>
+            Zkontrolovat
           </Button>
-          {checkable && (
-            <Button testid="site-check" onClick={() => void openCheck(s)}>
-              Zkontrolovat
-            </Button>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </Group>
   );
 }

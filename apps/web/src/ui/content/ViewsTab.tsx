@@ -4,7 +4,6 @@
 // pohled z okna“ (kopie toho, co okno ukazuje, hned otevřená) a „Nový prázdný půdorys…“, klik pohled otevře.
 import { sortedSavedViews, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { newSite } from '../site/open.ts';
 import type { Session } from '../../session/session.ts';
 import { currentSet } from '../../session/sets.ts';
@@ -70,15 +69,13 @@ function NewButtons({ s }: { s: Session }) {
           Nový prázdný půdorys…
         </button>
       )}
-      {flag('situace') && (
-        <button
-          data-testid="view-new-site"
-          title="Pohled shora, sever nahoře, dům otočený podle natočení projektu; parcely a letecký snímek přidáš v info boxu"
-          onClick={() => newSite(s)}
-        >
-          + Nová situace
-        </button>
-      )}
+      <button
+        data-testid="view-new-site"
+        title="Pohled shora, sever nahoře, dům otočený podle natočení projektu; parcely a letecký snímek přidáš v info boxu"
+        onClick={() => newSite(s)}
+      >
+        + Nová situace
+      </button>
     </div>
   );
 }

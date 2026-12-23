@@ -1,9 +1,9 @@
 # STAV – situace
 
-Návrh `docs/navrh-situace.md` (schváleno 23. 12. 2026), maketa v jeho kap. 10. Přepínač `?flags=situace`, ukázka
+Návrh `docs/navrh-situace.md` (schváleno 23. 12. 2026), maketa v jeho kap. 10. Zapnuto natrvalo 23. 12. 2026, ukázka
 `?ukazka=situace`, nápověda *Situace*.
 
-## Hotovo – S1 situace s parcelami, čísly a snímkem (2026-12-23, SCHEMA 156, čeká na schválení)
+## Hotovo – S1 situace s parcelami, čísly a snímkem (2026-12-23, SCHEMA 157, schváleno)
 
 - **Jádro:** `site-plan/` (kresba, rozmístění čísel, podklady, sousední pozemky, porovnání změn), pohled `kind: 'site'`
   s nastavením `sitePlan` (podklady a posunutá čísla). Kresba nově umí obrázek (`drawing`), v PDF, SVG i na plátně.

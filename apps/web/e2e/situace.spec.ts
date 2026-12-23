@@ -23,7 +23,7 @@ async function fakeNet(page: Page, state = { noPhoto: false }) {
 
 async function openSite(page: Page) {
   await page.setViewportSize({ width: 1600, height: 950 });
-  await page.goto('./?ukazka=situace&flags=situace');
+  await page.goto('./?ukazka=situace');
   await page.getByTestId('ct-views').click();
   await page.getByTestId('saved-view').click();
   await expect(page.getByTestId('site-label')).toHaveText('Situace · 1 : 200');
