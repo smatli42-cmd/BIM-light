@@ -1,6 +1,7 @@
 // Geometrie kontroly kolizí schodiště (etapa K3): půdorysná obálka konvexního tělesa, ořez mnohoúhelníku
 // konvexním mnohoúhelníkem (Sutherland–Hodgman), výškový rozsah tělesa nad obdélníkem a rovinná data stěn
 // a dveří (osa, normála, obrys, úrovně, prostor před dveřmi). Jen čte model.
+import { column } from '../outline2d/union.ts';
 import { clipPoly } from '../beam/vec3.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import {
@@ -37,7 +38,7 @@ export const boxesMeet = (a: Box2, b: Box2, tol = 0) =>
 
 /** Konvexní obálka bodů proti směru hodin (Andrew). */
 export function hull(points: readonly Vec2[]): Vec2[] {
-  const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const p = [...points].sort((a, b) => column(a.x) - column(b.x) || a.y - b.y);
   if (p.length < 3) return p;
   const half = (list: Vec2[]) => {
     const h: Vec2[] = [];
