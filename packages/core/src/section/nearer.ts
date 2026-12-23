@@ -26,7 +26,8 @@ function positivePart(ring: readonly Vec2[], gap: (p: Vec2) => number): Vec2[] {
     const [va, vb] = [v[i] as number, v[j] as number];
     if (va > 0) out.push(a);
     if (va > 0 === vb > 0) return;
-    const t = va / (va - vb);
+    // −Infinity = prvek v bodě `a` už není (konec obloukové stěny): mez je až v bodě `b` (RD-14).
+    const t = va === -Infinity ? 1 : va / (va - vb);
     out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   });
   return out.length >= 3 ? out : [];

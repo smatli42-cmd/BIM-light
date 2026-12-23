@@ -115,7 +115,7 @@ export function pointsFrom(p: SectionShape, old?: readonly Vec2[]): Vec2[] {
   const pts = [...(p.points ?? old ?? [])];
   if (p.start) pts[0] = p.start;
   if (p.end) pts[Math.max(1, pts.length - 1)] = p.end;
-  if (pts.length < 2) fail('invalid-params', 'Chybí body čáry řezu (points, nebo start a end)');
+  if (!pts[0] || !pts[1]) fail('invalid-params', 'Chybí body čáry řezu (points, nebo start a end)');
   return pts;
 }
 

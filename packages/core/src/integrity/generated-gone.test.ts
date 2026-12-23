@@ -4,6 +4,8 @@ import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import type { Beam } from '../beam/types.ts';
+import { pathLength } from '../geometry/index.ts';
+import type { Wall } from '../wall/types.ts';
 import { checkIntegrity } from './check.ts';
 
 const P = 'revize 2026-12-24 / RD-12';
@@ -51,5 +53,22 @@ describe(`${P}: díly smazané generátorem`, () => {
       const place = b.place?.kind === 'collar' ? b.place.rafterIds : [];
       for (const r of place) expect(f.model.elements[r]).toBeDefined();
     }
+  });
+});
+
+describe('revize 2026-12-24 / RD-15: rozdělený díl vikýře', () => {
+  it('RD-15: vybouraný úsek nadezdívky čela je samostatná stěna, díl generátoru zůstane jeden a zamčený', () => {
+    const f = fixture();
+    f.run('dormer.create', { roofId: gable(f), edge: 0, along: 5000, eaveDistance: 600, width: 4000 });
+    const front = Object.values(f.model.elements).find((e) => e.generator?.key === 'front') as Wall;
+    if (front.path.kind !== 'line') throw new Error('čelo je přímé');
+    const { start, end } = front.path;
+    const at = (t: number) => vec(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t);
+    f.run('wall.demolishPart', { wallId: front.id, from: at(0.05), to: start });
+    expect(problems(f)).toEqual([]);
+    const own = Object.values(f.model.elements).filter((e) => e.generator?.key === 'front');
+    expect(own).toHaveLength(1);
+    expect(own[0]).toMatchObject({ id: front.id, generator: { locked: true } });
+    expect(pathLength((own[0] as Wall).path)).toBeLessThan(pathLength(front.path));
   });
 });

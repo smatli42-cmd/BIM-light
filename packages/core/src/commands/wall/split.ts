@@ -91,8 +91,10 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
     const tp = w.taper;
     const varAt = (s: number) => (tp ? tp.start + ((tp.end - tp.start) * s) / len : 0);
     const a: Wall = { ...w, path: pa, ...(tp ? { taper: { start: tp.start, end: varAt(sB - gap) } } : {}) };
+    // Druhá část dílu vikýře je samostatná stěna: díl generátoru smí být jen jeden (RD-15).
+    const { generator: _g, ...own } = w;
     const b: Wall = {
-      ...w,
+      ...own,
       id: ctx.newId(),
       path: pb,
       ...(tp ? { taper: { start: varAt(sB), end: tp.end } } : {}),
