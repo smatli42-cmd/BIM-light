@@ -60,6 +60,9 @@ describe(`${N}: značka schodiště v info boxu`, () => {
   it(`${N}: zaškrtávátka přes podestu a popis v řezu`, () => {
     const { ed, view, apply } = setup();
     expect(stairSymbolChecks(ed.model.display, view())).toEqual({ landing: false, sectionLabel: true });
+    expect(stairSymbolLocal(view())).toBe(false);
+    apply({ viewId: view().id, items: { 'stair.sectionLabel': { visible: true } } });
+    expect(stairSymbolLocal(view())).toBe(true);
     apply(stairSymbolCheckEdit(view(), 'landing', true));
     apply(stairSymbolCheckEdit(view(), 'sectionLabel', false));
     expect(stairSymbolChecks(ed.model.display, view())).toEqual({ landing: true, sectionLabel: false });
