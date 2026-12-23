@@ -21,7 +21,7 @@ Cesty jsou od `packages/core/src/`, není-li uvedeno jinak. Podezření je chyba
 | RS-12 | `railing/station.ts`, `railing/stair-side-edges.ts` | Vřetenové schodiště přes jednu otáčku (450°): zábradlí mělo trasu 18,9 místo 7,3 m a sloupky ve špatné výšce | čeká na uživatele |
 | RS-13 | `railing/depth.ts` | Volná hloubka se měřila jen v lomech trasy; nižší deska u rohů zakryla volno mezi nimi a zábradlí mohlo vyjít nižší, než má být | opraveno |
 | RS-14 | `stair/follow.ts` | Posun nebo smazání stropní desky zamkly otvor nad schodištěm, ten pak nešel za schodištěm | opraveno |
-| RS-15 | `railing/stair-side.ts` | Rameno s jedinou stupnicí dalo délku a volnou hloubku zábradlí NaN | opraveno |
+| RS-15 | `railing/stair-side.ts` | Rameno s jedinou stupnicí dalo délku a volnou hloubku zábradlí NaN | opraveno jinde (RD-7, revize dat a AI), zde jen test |
 | RS-16 | `railing/stair-side.ts` | Výstup v úrovni podlahy: zábradlí mělo jinou výšku podle toho, jestli stopa schodiště vznikla z čáry, nebo ze zón | opraveno |
 | RS-17 | `railing/follow.ts` | Přesun schodiště na jiné podlaží nechal zábradlí na původním, v půdorysu zmizelo | opraveno |
 | RS-18 | `railing/stair-side-edges.ts` | Zdvojené body v trase: levé a pravé zábradlí téhož ramene mělo jiné zalomení | čeká na uživatele |
@@ -40,6 +40,10 @@ Cesty jsou od `packages/core/src/`, není-li uvedeno jinak. Podezření je chyba
 
 U RS-28 se výměnám změnily klíče. Ručně upravené výměny v dřív uložených projektech je po otevření a změně střechy třeba
 zkontrolovat (vývojová fáze, bez převodu).
+
+Kontrola rozdílu (jednou, 24. 12.) našla čtyři věci v opravách RS-5, RS-6 a RS-29, všechny jsou opravené: „Načíst znovu“
+nechá snímek u jeho podkladu a je to jeden krok Zpět, výpadek nezmění nic, `terrain.update` dál nahrazuje parcely celé
+a příčka daleko od pozednic krov nepřepočítává.
 
 ## Čeká na uživatele
 
