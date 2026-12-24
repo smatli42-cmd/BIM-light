@@ -1,16 +1,18 @@
-// Základové pasy v IFC (návrh základů kap. 4): IfcFooting STRIP_FOOTING s typem, vazbou na stěnu
-// (IfcRelConnectsElements) a množstvím. Tělesa jsou z výpočtu `foundation` jako ve 3D a výkazu, takže beton
+// Základy v IFC (návrh základů kap. 4): pas = IfcFooting STRIP_FOOTING, patka = PAD_FOOTING, s typem, vazbou na
+// stěnu nebo sloupek (IfcRelConnectsElements) a množstvím. Tělesa jsou z výpočtu `foundation` jako ve 3D a výkazu, takže beton
 // v rohu, v T a v desce je v souboru jednou. Každá část (podkladní vrstva, monolit, ztracené bednění) má vlastní
 // těleso a materiál: IfcMaterialConstituentSet, k části tvaru ho váže IfcShapeAspect stejného jména.
 import {
   allFootings,
   footingMark,
+  padExtent,
   footingPartQuantities,
   foundation,
   foundationRelations,
   type FootingBody,
   type FootingPart,
   type FootingSolved,
+  type FootingType,
   type Id,
   type Model,
 } from '@bim-light/core';
@@ -28,6 +30,9 @@ function partName(parts: readonly FootingPart[], p: FootingPart): string {
   const same = parts.filter((x) => x.name === p.name);
   return same.length > 1 ? `${p.name} ${same.indexOf(p) + 1}` : p.name;
 }
+
+/** Druh základu podle tvaru typu (IfcFootingTypeEnum). */
+const predefined = (t: FootingType) => en(t.shape === 'pad' ? 'PAD_FOOTING' : 'STRIP_FOOTING');
 
 class FootingWriter {
   private readonly mats = new Map<Id, Raw>();
@@ -114,7 +119,7 @@ class FootingWriter {
     const main = parts.reduce((a, b) => (b.width > a.width ? b : a));
     const volume = parts.reduce((t, p) => t + p.volume, 0);
     writeQuantities(c, `${s.footing.id}/qto`, entity, 'Qto_FootingBaseQuantities', [
-      quantity(c, 'Length', 'Length', main.length * 1000),
+      quantity(c, 'Length', 'Length', s.pad ? padExtent(s.pad).length : main.length * 1000),
       quantity(c, 'Length', 'Width', main.width),
       quantity(c, 'Length', 'Height', s.range.top - s.range.bottom),
       quantity(c, 'Volume', 'GrossVolume', volume),
@@ -126,7 +131,7 @@ class FootingWriter {
         str(partName(s.type.parts, p.part)),
         null,
         [
-          quantity(c, 'Length', 'Length', p.length * 1000),
+          quantity(c, 'Length', 'Length', s.pad?.sizes[p.part.id]?.length ?? p.length * 1000),
           quantity(c, 'Length', 'Width', p.width),
           quantity(c, 'Length', 'Height', p.height),
           quantity(c, 'Volume', 'NetVolume', p.volume),
@@ -151,7 +156,7 @@ class FootingWriter {
       null,
       str(t.mark),
       null,
-      en('STRIP_FOOTING'),
+      predefined(t),
     ]);
     this.relMaterial(t.id, entity, this.materials(s, t.parts));
     return entity;
@@ -171,7 +176,7 @@ class FootingWriter {
       placement(c, storey.placement, at),
       this.body(s, parts),
       str(footingMark(m, f)),
-      en('STRIP_FOOTING'),
+      predefined(s.type),
     ]);
     this.relMaterial(f.id, entity, this.materials(s, parts));
     writeProps(c, `${f.id}/pset`, entity, 'Pset_FootingCommon', [
@@ -185,23 +190,28 @@ class FootingWriter {
   }
 }
 
-/** Vazba základu na stěnu nad ním; stěna, která v souboru není, vazbu nemá. */
-function connectWalls(c: IfcContext, m: Model, walls: ReadonlyMap<Id, Raw>, byId: ReadonlyMap<Id, Raw>) {
+/** Vazba základů na stěny a sloupky nad nimi; hostitel, který v souboru není, vazbu nemá. */
+export function connectFootings(
+  c: IfcContext,
+  m: Model,
+  hosts: ReadonlyMap<Id, Raw>,
+  byId: ReadonlyMap<Id, Raw>,
+): void {
   for (const r of foundationRelations(m)) {
-    const [footing, wall] = [byId.get(r.footingId), walls.get(r.hostId)];
-    if (!footing || !wall) continue;
-    c.w.add('IfcRelConnectsElements', [str(modelGlobalId(r.id)), null, null, null, null, footing, wall]);
+    const [footing, host] = [byId.get(r.footingId), hosts.get(r.hostId)];
+    if (!footing || !host) continue;
+    c.w.add('IfcRelConnectsElements', [str(modelGlobalId(r.id)), null, null, null, null, footing, host]);
   }
 }
 
 /** Proč základ nemá tvar (výpočet ho vynechal nebo nemá výšku). */
 const missing = (m: Model, typeId: Id) =>
   m.footingTypes[typeId]
-    ? 'nemá tvar (chybí stěna nad ním nebo má nulovou výšku)'
+    ? 'nemá tvar (chybí stěna nebo sloupek nad ním, nebo má nulovou výšku)'
     : `typ základu ${typeId} neexistuje`;
 
 /** Zapíše základy hlavního modelu; vrací entity po podlažích a po typech (pro vztahy). */
-export function writeFootings(c: IfcContext, m: Model, storeys: Storeys, walls: ReadonlyMap<Id, Raw>) {
+export function writeFootings(c: IfcContext, m: Model, storeys: Storeys) {
   const w = new FootingWriter(c, m);
   const byStorey = new Map<Id, Raw[]>();
   const byType = new Map<string, { type: Raw; els: Raw[] }>();
@@ -220,6 +230,5 @@ export function writeFootings(c: IfcContext, m: Model, storeys: Storeys, walls: 
       byId.set(f.id, entity);
     });
   }
-  connectWalls(c, m, walls, byId);
   return { byStorey, byType, byId };
 }

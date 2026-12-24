@@ -34,7 +34,7 @@ import { writeRailings } from './railing.ts';
 import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
 import { writeFurniture } from './furniture.ts';
-import { writeFootings } from './footing.ts';
+import { connectFootings, writeFootings } from './footing.ts';
 import { writeSiteContent } from './site.ts';
 import type { IfcExportResult } from './report.ts';
 
@@ -140,11 +140,12 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   for (const s of unusable.items) if (s.id) c.report.skipped.push({ ...s, id: s.id });
   const spatial = writeSpatial(c, m);
   const walls = writeWalls(c, m, spatial);
-  const footings = writeFootings(c, m, spatial.storeys, walls.byId);
+  const footings = writeFootings(c, m, spatial.storeys);
   const slabs = writeSlabs(c, m, exported(m, allSlabs(m)), spatial.storeys);
   writeSlabOpenings(c, m, slabs.byId);
   const roofs = writeRoofs(c, m, exported(m, allRoofs(m)), spatial.storeys);
   const beams = writeBeams(c, m, exported(m, allBeams(m)), spatial.storeys);
+  connectFootings(c, m, new Map([...walls.byId, ...beams.byId]), footings.byId);
   const windows = writeWindows(c, m, walls.openings);
   const roofWindows = writeRoofWindows(c, m, roofs.byId, spatial.storeys);
   const railings = writeRailings(c, m, exported(m, allRailings(m)), spatial.storeys);

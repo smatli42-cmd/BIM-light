@@ -1,4 +1,4 @@
-// Deska v IFC (D1): nosná deska i strop podkroví = IfcSlab (FLOOR) + IfcSlabType, skladba podlahy = IfcCovering (FLOORING)
+// Deska v IFC (D1): nosná deska i strop podkroví = IfcSlab (FLOOR, základová BASESLAB) + IfcSlabType, skladba podlahy = IfcCovering (FLOORING)
 // + IfcCoveringType. Tělo = obrys vytažený nahoru o tloušťku skladby od spodního líce; skladba typu je
 // IfcMaterialLayerSet (vrstvy od spodu), instance IfcMaterialLayerSetUsage ve směru AXIS3 (nahoru).
 import {
@@ -35,6 +35,14 @@ interface SlabTypeRefs {
 }
 
 const isFloor = (t: { slabFunction: SlabFunction }) => t.slabFunction === 'floor';
+
+/** Druh desky podle funkce: základová deska = BASESLAB (IfcSlabTypeEnum), podlaha je krytina. */
+const PREDEFINED: Readonly<Partial<Record<SlabFunction, string>>> = {
+  floor: 'FLOORING',
+  roof: 'ROOF',
+  base: 'BASESLAB',
+};
+const predefined = (fn: SlabFunction) => en(PREDEFINED[fn] ?? 'FLOOR');
 
 const relMaterial = (c: IfcContext, key: string, objects: Raw[], mat: Raw) =>
   c.w.add('IfcRelAssociatesMaterial', [
@@ -80,7 +88,7 @@ function writeSlabType(
     null,
     str(t.mark),
     null,
-    en(isFloor(kind) ? 'FLOORING' : kind.slabFunction === 'roof' ? 'ROOF' : 'FLOOR'),
+    predefined(fn),
   ]);
   relMaterial(c, key, [type], layerSet);
   return { layerSet, type };
@@ -176,7 +184,7 @@ function writeSlab(
     place,
     joinedSlabBody(c, m, s, lv.bottom) ?? sloped?.shape ?? body(c, m, s),
     null,
-    en(isFloor(s) ? 'FLOORING' : s.slabFunction === 'roof' ? 'ROOF' : 'FLOOR'),
+    predefined(s.slabFunction),
   ]);
   const usage = c.w.add('IfcMaterialLayerSetUsage', [t.layerSet, en('AXIS3'), en('POSITIVE'), 0, null]);
   relMaterial(c, s.id, [entity], usage);
