@@ -40,7 +40,8 @@ export function pruneGroups(m: Model): Model {
     let again = false;
     const next: Record<Id, Group> = {};
     for (const g of Object.values(groups)) {
-      const memberIds = g.memberIds.filter((id) => groups[id] || isMemberId(m, id));
+      // Vnořená skupina, která v tomto úklidu zanikla, už členem není (v `m` ještě stojí – RD-109).
+      const memberIds = g.memberIds.filter((id) => (m.groups[id] ? !!groups[id] : isMemberId(m, id)));
       if (!memberIds.length) {
         again = true;
         continue;

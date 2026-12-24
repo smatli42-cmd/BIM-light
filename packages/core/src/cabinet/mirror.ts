@@ -16,6 +16,7 @@ import {
   type FlipX,
 } from './mirror-parts.ts';
 import { isRailId, RAIL_PREFIX, railRef } from './rails.ts';
+import { isSlideWing, wingIndex } from './sliding.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { Board, Cabinet, CorpusParams, SlopeLow, SpaceNode } from './types.ts';
@@ -148,6 +149,14 @@ function mirrorPieces(c: Cabinet, boards: readonly Board[], flip: FlipX): Partia
   };
 }
 
+/** Klíč posuvného křídla v zrcadle: křídla se číslují zleva, první je potom poslední (RD-110). */
+const mirrorWing = (c: Cabinet, gen: string): string | null =>
+  c.sliding && isSlideWing({ gen }) ? `slide:${c.sliding.leaves - 1 - wingIndex({ gen })}` : null;
+
+/** Výchozí název křídla podle jeho klíče; vlastní název zůstane. */
+const wingName = (name: string, gen: string) =>
+  name.replace(/^křídlo posuvné \d+/, `křídlo posuvné ${wingIndex({ gen }) + 1}`);
+
 /**
  * Skříň zrcadlená v lokální ose x kolem středu mirrorSpan: dílce i s výřezy, díly po dráze, kování, přihrádky,
  * klíče dílců, dolištování, ruční šikmina a vlastní kóty; skříň s korpusem se nakonec přestaví.
@@ -156,7 +165,7 @@ export function mirroredCabinet(c: Cabinet): Cabinet {
   const span = mirrorSpan(c);
   const flip = (x: number) => span - x;
   const root = spacesOf(c);
-  const gen = (g: string) => mirrorGen(root, g, c.fronts);
+  const gen = (g: string) => mirrorWing(c, g) ?? mirrorGen(root, g, c.fronts);
   const rail = (id: string) => {
     const { path, railId } = railRef(id);
     return `${RAIL_PREFIX}${mirrorPath(root, path).join('.') || 'r'}:${railId}`;
@@ -164,7 +173,9 @@ export function mirroredCabinet(c: Cabinet): Cabinet {
   const dims = c.dims?.map((d) => mirrorDim(d, flip, (id) => (isRailId(id) ? rail(id) : id)));
   const boards = c.boards.map((b) => {
     const x = mirrorBoard(b, flip);
-    return b.gen ? { ...x, name: mirrorName(b.name), gen: gen(b.gen) } : x;
+    if (!b.gen) return x;
+    const g = gen(b.gen);
+    return { ...x, name: isSlideWing(b) ? wingName(b.name, g) : mirrorName(b.name), gen: g };
   });
   const out: Cabinet = {
     ...c,
