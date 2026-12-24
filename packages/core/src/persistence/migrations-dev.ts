@@ -157,4 +157,7 @@ export const DEV_STEPS: Migrations = {
   158: (data) => data,
   // 159 → 160 (bez převodu): díl šablony předmětu má sloučení `join` a tvary `sweep` (dráha) a `trim` (lem, šev).
   159: (data) => data,
+  // 160 → 161 (bez převodu): situace S2 – pozemek má nepovinnou katastrální mapu, názvy ulic a území, parcela „čím je
+  // dotčená“ a vlastníka, obrázek druh, `sitePlan` předvolbu a otočení; výkaz zdroje `plots` a `site-legend`.
+  160: (data) => data,
 };

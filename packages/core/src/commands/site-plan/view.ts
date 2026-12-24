@@ -1,22 +1,19 @@
-// Pohled Situace (navrh-situace kap. 7, S1): založení, seznam podkladů, výřez a posun čísla parcely.
+// Pohled Situace (navrh-situace kap. 7, S1): seznam podkladů, výřez a posun čísla parcely.
 import type { Vec2 } from '../../geometry/index.ts';
-import type { Id, IdGenerator } from '../../ids/index.ts';
+import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
 import { planOf, viewBackdrops } from '../../site-plan/backdrops.ts';
-import { fromPlan, type PlanBox } from '../../site-plan/frame.ts';
-import { MIN_STRENGTH, type Backdrop } from '../../site-plan/types.ts';
-import { styleFromPreset } from '../../style/presets/from-preset.ts';
+import { fromPlan, planFrame, toPlan, type PlanBox } from '../../site-plan/frame.ts';
+import { MIN_STRENGTH, type Backdrop, type SitePlan } from '../../site-plan/types.ts';
 import type { View } from '../../view/types.ts';
-import { freeViewName } from '../../view/working.ts';
-import { DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
 import { editableViewOf } from '../lookup.ts';
+import { refitSheets } from './refit.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
 export const GROUP = 'Situace';
-const STYLE = 'Situace';
-const SCALE = S.number('jmenovatel měřítka (200 = 1:200)', { exclusiveMinimum: 0, maximum: 10_000 });
+export const SCALE = S.number('jmenovatel měřítka (200 = 1:200)', { exclusiveMinimum: 0, maximum: 10_000 });
 
 /** Pohled Situace k úpravě podle id; jiný nebo zamčený pohled odmítne. */
 export function siteViewOf(m: Model, id: Id): View {
@@ -26,57 +23,6 @@ export function siteViewOf(m: Model, id: Id): View {
 
 export const withPlan = (m: Model, v: View, patch: Partial<NonNullable<View['sitePlan']>>): Model =>
   putView(m, { ...v, sitePlan: { ...planOf(v), ...patch } });
-
-/** Styl Situace: vznikne s první situací z předlohy Projekt a v přepínači sad se neukazuje. */
-function ensureStyle(m: Model, newId: IdGenerator): { model: Model; styleId: Id } {
-  const own = Object.values(m.display.styles).find((s) => s.name === STYLE);
-  if (own) return { model: m, styleId: own.id };
-  const { style, combo } = styleFromPreset(m.display, 'project', { style: newId(), combo: newId() }, STYLE);
-  const display = {
-    ...m.display,
-    styles: {
-      ...m.display.styles,
-      [style.id]: { ...style, defaultScale: 200, hidden: true, presetOf: null },
-    },
-    layerCombinations: { ...m.display.layerCombinations, [combo.id]: combo },
-  };
-  return { model: { ...m, display }, styleId: style.id };
-}
-
-/** Podlaží u ±0,000 – situace patří stavbě, podlaží jen drží záznam pohledu. */
-export const groundStorey = (m: Model): Id =>
-  Object.values(m.storeys).sort((a, b) => Math.abs(a.elevation) - Math.abs(b.elevation))[0]?.id ??
-  fail('invalid', 'Projekt nemá podlaží');
-
-export const situaceCreate = defineCommand<{ name?: string; scale?: number }>({
-  name: 'situace.create',
-  label: 'Nová situace',
-  description:
-    'Založí pohled Situace: pohled shora, sever nahoře, stavba otočená podle natočení projektu (project.setGeoreference). ' +
-    'Podklady (parcely, letecký snímek) přidá site.setParcels a site.addBackdrop. Výchozí měřítko 1:200.',
-  group: GROUP,
-  params: S.object({ name: { type: 'string' }, scale: SCALE }, []),
-  examples: [{}, { name: 'Situace C.3', scale: 200 }],
-  run(input, p, ctx) {
-    const { model, styleId } = ensureStyle(input, ctx.newId);
-    const view: View = {
-      id: ctx.newId(),
-      name: freeViewName(model, p.name?.trim() || 'Situace'),
-      storeyId: groundStorey(model),
-      kind: 'site',
-      crop: null,
-      scale: p.scale ?? model.display.styles[styleId]?.defaultScale ?? 200,
-      styleId,
-      local: {},
-      activeAnnotationLayerId: null,
-      cutPlane: DEFAULT_CUT_HEIGHT,
-      elementOverrides: {},
-      phaseFilterId: null,
-      saved: true,
-    };
-    return { model: putView(model, view), created: [view.id] };
-  },
-});
 
 interface BackdropPatch {
   readonly id: string;
@@ -89,7 +35,8 @@ export const situaceSetBackdrops = defineCommand<{ viewId: Id; backdrops: readon
   label: 'Podklady situace',
   description:
     'Zapnutí, síla a pořadí podkladů v jednom pohledu Situace, shora dolů (první je nahoře). id = numbers (čísla parcel), ' +
-    'boundaries (hranice parcel), nebo id snímku ze site.sources. Neuvedené podklady zůstanou pod uvedenými. ' +
+    'boundaries (hranice), plots (barvy pozemků), cadastre (budovy a značky katastrální mapy), contours (vrstevnice), ' +
+    'streets (ulice), addresses (adresy), nebo id obrázku ze site.sources. Neuvedené podklady zůstanou pod uvedenými. ' +
     'Jiné pohledy se nezmění.',
   group: GROUP,
   params: S.object(
@@ -100,7 +47,11 @@ export const situaceSetBackdrops = defineCommand<{ viewId: Id; backdrops: readon
         maxItems: 100,
         items: S.object(
           {
-            id: { type: 'string', description: 'numbers, boundaries, nebo id snímku' },
+            id: {
+              type: 'string',
+              description:
+                'numbers, boundaries, plots, cadastre, contours, streets, addresses, nebo id obrázku',
+            },
             visible: { type: 'boolean' },
             strength: S.number('síla v %', { minimum: MIN_STRENGTH, maximum: 100 }),
           },
@@ -124,11 +75,26 @@ export const situaceSetBackdrops = defineCommand<{ viewId: Id; backdrops: readon
   },
 });
 
-export const situaceSetFrame = defineCommand<{ viewId: Id; frame: PlanBox | null; scale?: number }>({
+/** Výřez po otočení pohledu: stejná velikost kolem stejného místa. */
+function turnedCrop(m: Model, v: View, plan: SitePlan): PlanBox | null {
+  const [from, to] = [planFrame(m.project.georef, v.sitePlan), planFrame(m.project.georef, plan)];
+  if (!v.crop || from === to) return v.crop;
+  const { min, max } = v.crop;
+  const [dx, dy] = [(max.x - min.x) / 2, (max.y - min.y) / 2];
+  const c = toPlan(to, fromPlan(from, { x: min.x + dx, y: min.y + dy }));
+  return { min: { x: c.x - dx, y: c.y - dy }, max: { x: c.x + dx, y: c.y + dy } };
+}
+
+export const situaceSetFrame = defineCommand<{
+  viewId: Id;
+  frame?: PlanBox | null;
+  scale?: number;
+  up?: 'north' | 'house';
+}>({
   name: 'situace.setFrame',
   label: 'Výřez situace',
   description:
-    'Výřez pohledu Situace (mm od počátku projektu, x východ, y sever) a měřítko; frame null = bez výřezu. ' +
+    'Výřez pohledu Situace (mm od počátku projektu, x východ, y sever) a měřítko; frame null = bez výřezu, bez frame se nemění. up = co je nahoře: north (sever), nebo house (pohled otočený podle domu). ' +
     'Severka a uvedení zdroje jsou v jeho rozích, na výkres jde tenhle výřez.',
   group: GROUP,
   params: S.object(
@@ -136,14 +102,22 @@ export const situaceSetFrame = defineCommand<{ viewId: Id; frame: PlanBox | null
       viewId: S.id,
       frame: { oneOf: [S.object({ min: S.point, max: S.point }, ['min', 'max']), { type: 'null' }] },
       scale: SCALE,
+      up: S.enumOf(['north', 'house'], 'co je v pohledu nahoře'),
     },
-    ['viewId', 'frame'],
+    ['viewId'],
   ),
-  run(model, { viewId, frame: f, scale }) {
+  run(model, { viewId, frame: f, scale, up }) {
     const v = siteViewOf(model, viewId);
     if (f && !(f.max.x - f.min.x >= 1000 && f.max.y - f.min.y >= 1000))
       fail('invalid', 'Výřez situace musí mít aspoň 1 × 1 m');
-    return { model: putView(model, { ...v, crop: f, ...(scale && { scale }) }) };
+    if (f === undefined && !scale && !up) fail('invalid', 'Zadej výřez, měřítko, nebo co je nahoře');
+    const { up: was, ...plan } = planOf(v);
+    const top = up === undefined ? was : up === 'house' ? up : undefined;
+    const next = { ...plan, ...(top && { up: top }) };
+    const crop = f === undefined ? turnedCrop(model, v, next) : f;
+    const done = putView(model, { ...v, crop, sitePlan: next, ...(scale && { scale }) });
+    // Otočený pohled má jiné souřadnice: na výkresech zůstane střed kresby na místě.
+    return { model: top === was ? done : refitSheets(done, v) };
   },
 });
 
@@ -163,7 +137,7 @@ export const situaceMoveNumber = defineCommand<{ viewId: Id; parcelId: Id; at: V
     const v = siteViewOf(model, p.viewId);
     if (!model.site?.parcels.some((x) => x.id === p.parcelId)) fail('not-found', 'Parcela neexistuje');
     const { [p.parcelId]: _old, ...rest } = planOf(v).numbers;
-    const at = p.at && fromPlan(model.project.georef, p.at);
+    const at = p.at && fromPlan(planFrame(model.project.georef, v.sitePlan), p.at);
     return { model: withPlan(model, v, { numbers: at ? { ...rest, [p.parcelId]: at } : rest }) };
   },
 });

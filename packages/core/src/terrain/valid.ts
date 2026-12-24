@@ -4,12 +4,11 @@ import { fromBase64 } from './base64.ts';
 import { insideCz, OUTSIDE } from './cuzk/heights.ts';
 import { jpegSize } from './cuzk/replies.ts';
 import { MAX_GRID_POINTS } from './grid.ts';
-import type { GridSource, JtskBox } from './types.ts';
+import { SITE_IMAGE_KINDS, type GridSource, type JtskBox, type Site } from './types.ts';
+import { areasOk, cadastreProblem, namesProblem } from './valid-map.ts';
+import { finite, isDay, isPoint, isRec, isRing } from './valid-shape.ts';
 
-type Rec = Readonly<Record<string, unknown>>;
-const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
-const finite = (...v: unknown[]) => v.every((x) => typeof x === 'number' && Number.isFinite(x));
-const isDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+export { isPoint } from './valid-shape.ts';
 
 /** Nejdelší snímek (znaků base64) – asi 6 MB. */
 const MAX_IMAGE = 8_400_000;
@@ -29,8 +28,15 @@ export function gridProblem(g: GridSource): string | null {
   return null;
 }
 
-export function imageProblem(i: { box: JtskBox; data: string; fetched: string }): string | null {
+export function imageProblem(i: {
+  box: JtskBox;
+  data: string;
+  fetched: string;
+  kind?: unknown;
+}): string | null {
   const { box: b, data } = i;
+  if (i.kind !== undefined && !(SITE_IMAGE_KINDS as readonly unknown[]).includes(i.kind))
+    return 'neznámý druh obrázku';
   if (!isRec(b) || !finite(b.x0, b.y0, b.x1, b.y1) || b.x1 <= b.x0 || b.y1 <= b.y0)
     return 'snímek má chybný rozsah';
   if (!isDay(i.fetched)) return 'den stažení snímku musí být RRRR-MM-DD';
@@ -40,9 +46,6 @@ export function imageProblem(i: { box: JtskBox; data: string; fetched: string })
   const bytes = fromBase64(data.slice(head.length));
   return bytes && jpegSize(bytes) ? null : 'snímek je poškozený';
 }
-
-export const isPoint = (p: unknown) => Array.isArray(p) && p.length === 2 && finite(...(p as unknown[]));
-const isRing = (r: unknown) => Array.isArray(r) && r.length >= 3 && (r as unknown[]).every(isPoint);
 
 export const ringsProblem = (rings: unknown): string | null =>
   Array.isArray(rings) && rings.length && (rings as unknown[]).every(isRing)
@@ -59,6 +62,10 @@ export function siteProblem(v: unknown): string | null {
   const image = (i: unknown) =>
     isRec(i) && (i['data'] === '' || !imageProblem(i as unknown as Parameters<typeof imageProblem>[0]));
   if (!(v['images'] as unknown[]).every(image)) return 'snímek';
+  const { cadastre, names } = v as unknown as Site;
+  if (cadastre !== undefined && cadastreProblem(cadastre)) return 'katastrální mapa';
+  if (names !== undefined && namesProblem(names)) return 'názvy ulic';
+  if (v['areas'] !== undefined && !areasOk(v['areas'])) return 'katastrální území';
   const t = v['terrain'];
   if (t === undefined) return null;
   if (!isRec(t) || !Array.isArray(t['sources']) || !t['sources'].length) return 'terén';

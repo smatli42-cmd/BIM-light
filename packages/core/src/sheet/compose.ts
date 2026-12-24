@@ -11,7 +11,9 @@ import { frameRect, paperSize, sheetFrame, type Rect, type Size } from './format
 import { drawingRect, MISSING_SIZE } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { drawPaperDraft, paperDrafts, paperEffect } from './paper-drafts.ts';
+import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { drawSheetSymbols } from '../symbol/draw.ts';
+import { withoutOwnCredit } from './site-sheet.ts';
 import { sourceDrawing, sourceFailed, sourceInfo, sourcePending } from './source.ts';
 import {
   drawTitleBlock,
@@ -150,7 +152,7 @@ function placeDrawing(
   const title = d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
   return {
     drawing: d,
-    content: sourceDrawing(m, d.source),
+    content: withoutOwnCredit(m, sheet, d, sourceDrawing(m, d.source)),
     pending: sourcePending(m, d.source),
     failed: sourceFailed(m, d.source),
     scale: sourceInfo(m, d.source)?.scale ?? 1,
@@ -158,6 +160,17 @@ function placeDrawing(
     index,
     title,
   };
+}
+
+/** Razítko stojí nad kresbou, která pod něj zasahuje (situace přes celý list): zakryje ji barvou papíru. */
+function blockCover(b: Rect, drawings: readonly PlacedDrawing[]): Primitive[] {
+  const under = drawings.some(
+    ({ rect: r }) => r.x < b.x + b.w - 1 && r.x + r.w > b.x + 1 && r.y < b.y + b.h - 1 && r.y + r.h > b.y + 1,
+  );
+  const [x1, y1] = [b.x + b.w, b.y + b.h];
+  const polygon = [{ x: b.x, y: b.y }, { x: x1, y: b.y }, { x: x1, y: y1 }, { x: b.x, y: y1 }]; // prettier-ignore
+  const source = src(SYMBOL_MASK_ROLE);
+  return under ? [{ kind: 'fill', polygon, color: MASK_COLOR, transparency: 0, source }] : [];
 }
 
 /**
@@ -186,9 +199,11 @@ export function composeSheet(
       return brokenDrawing(d, index);
     }
   });
+  const block = sheetBlockRect(m, sheet, frame);
   const prims: Primitive[] = [
     ...(fr.trimMarks ? [rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim')] : []),
     rectLine(frame, fr.pen ? { ...look.frame, pen: fr.pen } : look.frame, 'frame'),
+    ...blockCover(block, drawings),
     ...drawTitleBlock(m, sheet, frame, look),
     ...drawSheetSymbols(m, sheetId, (d) => paperEffect(m, d, look)),
     ...paperDrafts(m, 'sheet', sheetId).flatMap((d) => drawPaperDraft(m, d, look, { x: 0, y: 0 })),
@@ -197,7 +212,6 @@ export function composeSheet(
     prims.push(...drawingTitle(p, look));
     if (!p.content) prims.push(...missing(p, look));
   }
-  const block = sheetBlockRect(m, sheet, frame);
   const images = titleBlockImages(m, sheetBlockId(m, sheet), { x: block.x, y: block.y });
   return { size, frame, paper: { scale: 1, primitives: prims }, drawings, images };
 }

@@ -1,5 +1,6 @@
 // Obrázky na výkrese (logo kanceláře): PNG a JPEG se vloží beze změny, jednoduché SVG se zapíše vektorově (svg.ts)
 // a složitější (s textem, přechody) převede na PNG hostitel. Obrázek drží poměr stran a stojí uprostřed obdélníku.
+import type { ImageFrame } from '../drawing/image-frame.ts';
 import { JpegEmbedder, PngEmbedder, type PDFContext, type PDFRef } from 'pdf-lib';
 import type { PaperImage } from '../sheet/title-block.ts';
 import type { PdfPalette } from './colors.ts';
@@ -116,24 +117,23 @@ export class PdfImages {
   }
 
   /** Nakreslí připravený obrázek do obdélníku (mm papíru, y dolů) přesně na jeho rozměr. */
-  stretch(
-    out: Content,
-    page: PageResources,
-    src: string,
-    r: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
-    opacity: number,
-  ): void {
+  stretch(out: Content, page: PageResources, src: string, r: ImageFrame, opacity: number): void {
     const p = this.done.get(src);
     if (!p) return;
     page.add('XObject', p.name, p.ref);
     out.save();
     if (opacity < 1) out.alpha(opacity);
-    out.raw(`${[r.w, 0, 0, -r.h, r.x, r.y + r.h].map((v) => v.toFixed(4)).join(' ')} cm`);
+    const { at, u, v } = r;
+    const place = [u.x, u.y, -v.x, -v.y, at.x + v.x, at.y + v.y];
+    out.raw(`${place.map((n) => (n + 0).toFixed(4)).join(' ')} cm`);
     if (p.turn) out.raw(`${p.turn.join(' ')} cm`);
     out.raw(`/${p.name} Do`);
     if (opacity < 1) out.alpha(1);
     out.restore();
-    if (this.mono) this.desaturate(out, page, r.x, r.y, r.w, r.h);
+    if (!this.mono) return;
+    const [x0, x1] = [Math.min(0, u.x) + Math.min(0, v.x), Math.max(0, u.x) + Math.max(0, v.x)];
+    const [y0, y1] = [Math.min(0, u.y) + Math.min(0, v.y), Math.max(0, u.y) + Math.max(0, v.y)];
+    this.desaturate(out, page, at.x + x0, at.y + y0, x1 - x0, y1 - y0);
   }
 
   private desaturate(out: Content, page: PageResources, x: number, y: number, w: number, h: number): void {

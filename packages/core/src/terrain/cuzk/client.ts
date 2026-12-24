@@ -14,12 +14,17 @@ export const NO_REPLY = 'Služba ČÚZK neodpověděla do 20 s, zkoušel jsem to
 export const OFFLINE = 'Služba ČÚZK není dostupná, zkoušel jsem to dvakrát.';
 export const NO_CADASTRE_MAP = 'Digitální katastrální mapa tu není.';
 const isTimeout = (e: unknown) => e instanceof Error && e.name === 'TimeoutError';
-const MB = 1_048_576;
+export const MB = 1_048_576;
 
-type Net = Pick<Platform, 'download'>;
+export type Net = Pick<Platform, 'download'>;
 
 /** Odpověď služby zpracovaná čtečkou `read`; výpadek sítě se jednou zopakuje, špatná odpověď ne. */
-async function get<T>(net: Net, url: string, maxBytes: number, read: (b: Uint8Array) => T): Promise<T> {
+export async function get<T>(
+  net: Net,
+  url: string,
+  maxBytes: number,
+  read: (b: Uint8Array) => T,
+): Promise<T> {
   if (!net.download) throw new CuzkError('Stahování tady nejde, otevři program v prohlížeči.');
   if (!isAllowedUrl(url)) throw new CuzkError('Tahle adresa není mezi povolenými službami.');
   let bytes: Uint8Array | null = null;
@@ -86,16 +91,18 @@ export async function fetchSiteParcels(net: Net, box: JtskBox): Promise<SiteParc
   return { parcels, labels: !!labels };
 }
 
-/** Ortofoto výřezu jako `data:` adresa; `px` = rozměr obrázku v bodech (číslo = čtverec). */
-export const fetchPhoto = (
-  net: Net,
-  box: JtskBox,
-  px: number | { readonly w: number; readonly h: number },
-): Promise<string> => {
-  const want = typeof px === 'number' ? { w: px, h: px } : px;
-  return get(net, photoUrl(box, want), 6 * MB, (b) => {
+type Pixels = number | { readonly w: number; readonly h: number };
+
+/** Obrázek JPEG jako `data:` adresa; jiný obsah nebo rozměr je chyba se jménem podkladu. */
+export const fetchJpeg = (net: Net, url: string, want: { w: number; h: number }, name: string) =>
+  get(net, url, 6 * MB, (b) => {
     const size = jpegSize(b);
-    if (size?.w !== want.w || size.h !== want.h) throw new CuzkError('Ortofoto přišlo v nečekaném tvaru.');
+    if (size?.w !== want.w || size.h !== want.h) throw new CuzkError(`${name} v nečekaném tvaru.`);
     return `data:image/jpeg;base64,${toBase64(b)}`;
   });
+
+/** Ortofoto výřezu jako `data:` adresa; `px` = rozměr obrázku v bodech (číslo = čtverec). */
+export const fetchPhoto = (net: Net, box: JtskBox, px: Pixels): Promise<string> => {
+  const want = typeof px === 'number' ? { w: px, h: px } : px;
+  return fetchJpeg(net, photoUrl(box, want), want, 'Ortofoto přišlo');
 };

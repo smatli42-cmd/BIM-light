@@ -2,6 +2,8 @@
 // vykreslení na webu (apps/web/src/render): tloušťka čáry z tabulky per a měřítka (základ 32), čárkování
 // podle typu čáry v mm na papíře (katalog typů čar), texty v mm na papíře (základ 29). Šrafy jen výplní
 // (rozhodl Code: obrázek pro AI má být čitelný, vzor šrafy čtení tvaru nepomáhá). Jen text, bez DOM.
+import { hasBridge } from './bridge.ts';
+import { imageFrame } from './image-frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { lineDashMm } from '../line-type/fit.ts';
 import { penWidthMm } from '../style/pens.ts';
@@ -80,19 +82,24 @@ function line(p: Extract<Primitive, { kind: 'line' }>, f: Frame, o: SvgOptions, 
 function fill(polygon: readonly Vec2[], color: string, opacity: number, f: Frame): string {
   if (polygon.length < 3) return '';
   const op = opacity < 1 ? ` fill-opacity="${n(opacity)}"` : '';
-  return `<polygon points="${polygon.map(f.at).join(' ')}" fill="${esc(color)}"${op} stroke="${esc(color)}" stroke-width="0.5"/>`;
+  const seam = opacity < 1 && hasBridge(polygon) ? '' : ` stroke="${esc(color)}" stroke-width="0.5"`;
+  return `<polygon points="${polygon.map(f.at).join(' ')}" fill="${esc(color)}"${op}${seam}/>`;
 }
 
 function image(p: Extract<Primitive, { kind: 'image' }>, f: Frame): string {
-  const [xs, ys] = [p.polygon.map((q) => q.x), p.polygon.map((q) => q.y)];
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  if (!p.src || !(x1 > x0) || !(y1 > y0)) return '';
-  const [x, y] = f.at({ x: x0, y: y1 }).split(',');
+  const at = (q: Vec2) => {
+    const [x, y] = f.at(q).split(',').map(Number);
+    return { x: x as number, y: y as number };
+  };
+  const r = p.src ? imageFrame(p, at) : null;
+  if (!r) return '';
   const op = p.transparency > 0 ? ` opacity="${n(1 - p.transparency / 100)}"` : '';
-  return (
-    `<image x="${x}" y="${y}" width="${n((x1 - x0) * f.k)}" height="${n((y1 - y0) * f.k)}" ` +
-    `preserveAspectRatio="none"${op} href="${esc(p.src)}"/>`
-  );
+  const end = `preserveAspectRatio="none"${op} href="${esc(p.src)}"/>`;
+  if (r.straight)
+    return `<image x="${n(r.at.x)}" y="${n(r.at.y)}" width="${n(r.u.x)}" height="${n(r.v.y)}" ${end}`;
+  // Natočený obrázek: jednotkový čtverec převedený maticí, šest desetinných míst kvůli přesnosti.
+  const m = [r.u.x, r.u.y, r.v.x, r.v.y, r.at.x, r.at.y].map((v) => +v.toFixed(6)).join(' ');
+  return `<image x="0" y="0" width="1" height="1" transform="matrix(${m})" ${end}`;
 }
 
 function text(p: Extract<Primitive, { kind: 'text' }>, f: Frame, scale: number, halo: string): string {

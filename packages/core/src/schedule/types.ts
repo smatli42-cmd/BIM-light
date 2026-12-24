@@ -7,7 +7,7 @@ import type { Status } from '../model/types.ts';
  * Zdroj řádků: stěny, vrstvy stěn, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy,
  * okna a dveře, schodiště a jejich díly (K5b), dílce nábytku (legenda skříní, N2), nábytek (výpis, I1c), spotřebiče (S1), vpusti (plochá střecha P3), základy (návrh základů 3.11), roviny a hrany
  * šikmých střech (STAV-strechy P3),
- * výkresy (seznam výkresů, V3).
+ * výkresy (seznam výkresů, V3), pozemky a legenda situace (navrh-situace S2).
  */
 export type ScheduleSource =
   | 'walls'
@@ -32,7 +32,9 @@ export type ScheduleSource =
   | 'roof-planes'
   | 'roof-lines'
   | 'sheets'
-  | 'electro-legend';
+  | 'electro-legend'
+  | 'plots'
+  | 'site-legend';
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'walls',
   'wall-layers',
@@ -57,6 +59,8 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'roof-lines',
   'sheets',
   'electro-legend',
+  'plots',
+  'site-legend',
 ];
 
 /** Ostění ve výkazu povrchů: přičíst jen u odečtených otvorů (rozpočtová praxe), u všech, u žádných. */
@@ -76,6 +80,8 @@ export interface ScheduleFilter {
   readonly cabinetIds?: readonly Id[];
   /** Výpis nábytku: jen kusy v těchto místnostech (I1c); chybí / prázdné = všechny. */
   readonly roomIds?: readonly Id[];
+  /** Legenda situace: pohled, jehož podklady vysvětluje. */
+  readonly viewId?: Id;
 }
 
 export interface ScheduleDef {

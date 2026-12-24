@@ -52,7 +52,7 @@ export type Primitive =
       readonly source: PrimitiveSource;
     }
   | {
-      /** Obrázek položený do kresby (letecký snímek v situaci); kreslí se po obálce rohů, strany v osách. */
+      /** Obrázek položený do kresby (podklad situace); rohy od levého dolního proti směru hodin (image-frame.ts). */
       readonly kind: 'image';
       readonly polygon: readonly Vec2[];
       /** `data:` adresa JPEG nebo PNG. */

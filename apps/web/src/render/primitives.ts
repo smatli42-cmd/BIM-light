@@ -3,6 +3,8 @@
 // tloušťku (jako Revit), texty, šrafy a čárkování jsou na papíře, takže se zvětšují s přiblížením.
 import {
   DIM_TEXT_OVERRIDDEN,
+  hasBridge,
+  imageFrame,
   paintOrder,
   penWidthMm,
   type Drawing,
@@ -107,16 +109,21 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.restore();
 }
 
-/** Obrázek na obálku rohů; dokud se nenačte, nekreslí se nic a po načtení se plátno překreslí. */
+/** Obrázek na místo svých rohů (i natočený); dokud se nenačte, nekreslí se nic a po načtení se plátno překreslí. */
 function image(r: RenderContext, p: Extract<Primitive, { kind: 'image' }>) {
   const img = pictureOf(p.src);
   if (!img || p.transparency >= 100) return;
-  const pts = p.polygon.map((q) => r.v.toScreen(q));
-  const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];
-  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  const f = imageFrame(p, (q) => r.v.toScreen(q));
+  if (!f) return;
+  r.ctx.save();
   r.ctx.globalAlpha = 1 - p.transparency / 100;
-  r.ctx.drawImage(img, x, y, Math.max(...xs) - x, Math.max(...ys) - y);
-  r.ctx.globalAlpha = 1;
+  if (f.straight) r.ctx.drawImage(img, f.at.x, f.at.y, f.u.x, f.v.y);
+  else {
+    const [w, h] = [img.naturalWidth, img.naturalHeight];
+    r.ctx.transform(f.u.x / w, f.u.y / w, f.v.x / h, f.v.y / h, f.at.x, f.at.y);
+    r.ctx.drawImage(img, 0, 0);
+  }
+  r.ctx.restore();
 }
 
 /**
@@ -136,7 +143,7 @@ export function drawPrimitive(r: RenderContext, p: Primitive, color?: string, ex
     // Tenký okraj stejnou barvou zakryje šev mezi sousedními výplněmi (pokos v rohu).
     ctx.strokeStyle = p.color;
     ctx.lineWidth = 1;
-    ctx.stroke();
+    if (!(p.transparency > 0 && hasBridge(p.polygon))) ctx.stroke();
     ctx.globalAlpha = 1;
     return;
   }

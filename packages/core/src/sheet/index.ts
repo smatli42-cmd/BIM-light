@@ -22,6 +22,7 @@ export * from './title-block.ts';
 export * from './layout.ts';
 export * from './snap.ts';
 export * from './compose.ts';
+export { legendOf } from './site-sheet.ts';
 export * from './views.ts';
 export * from './text-place.ts';
 export * from './title.ts';

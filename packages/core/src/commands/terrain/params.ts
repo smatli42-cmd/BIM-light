@@ -9,7 +9,9 @@ import {
   type JtskPoint,
   type Parcel,
   type ParcelRole,
+  SITE_IMAGE_KINDS,
   type SiteImage,
+  type SiteImageKind,
   type SiteOrigin,
 } from '../../terrain/types.ts';
 import { gridProblem, imageProblem, isPoint, ringsProblem } from '../../terrain/valid.ts';
@@ -42,6 +44,7 @@ export interface ParcelParams {
   readonly landKind?: number;
   readonly landUse?: number;
   readonly role?: ParcelRole;
+  readonly effect?: string;
 }
 
 export interface ImageParams {
@@ -49,10 +52,11 @@ export interface ImageParams {
   readonly data: string;
   readonly origin?: SiteOrigin;
   readonly fetched: string;
+  readonly kind?: SiteImageKind;
 }
 
-const ORIGIN = S.enumOf(['cuzk', 'other'], 'cuzk = data ČÚZK, other = jiná (výchozí)');
-const DAY: JsonSchema = {
+export const ORIGIN = S.enumOf(['cuzk', 'other'], 'cuzk = data ČÚZK, other = jiná (výchozí)');
+export const DAY: JsonSchema = {
   type: 'string',
   pattern: '^\\d{4}-\\d{2}-\\d{2}$',
   description: 'den získání dat RRRR-MM-DD',
@@ -110,6 +114,7 @@ export const PARCELS: JsonSchema = {
       landKind: { type: 'integer', description: 'kód druhu pozemku podle katastru' },
       landUse: { type: 'integer', description: 'kód způsobu využití podle katastru' },
       role: PARCEL_ROLE,
+      effect: { type: 'string', description: 'čím je pozemek dotčený (sjezd, přípojky…)' },
     },
     ['number', 'cadastre', 'rings'],
   ),
@@ -130,13 +135,17 @@ export const IMAGE: JsonSchema = {
       data: { type: 'string', description: 'data:image/jpeg;base64,…' },
       origin: ORIGIN,
       fetched: DAY,
+      kind: S.enumOf(
+        SITE_IMAGE_KINDS,
+        'map = topografická mapa, cadastre = obrázek katastrální mapy; chybí = letecký snímek',
+      ),
     },
     ['box', 'data', 'fetched'],
   ),
-  description: 'letecký snímek: rozsah v m S-JTSK a JPEG',
+  description: 'obrázek podkladu: rozsah v m S-JTSK a JPEG',
 };
 
-const check = (problem: string | null) => {
+export const check = (problem: string | null) => {
   if (problem) fail('invalid', problem.charAt(0).toUpperCase() + problem.slice(1));
 };
 
@@ -188,5 +197,6 @@ export function parcelsOf(
 
 export function imageOf(p: ImageParams, newId: IdGenerator): SiteImage {
   check(imageProblem(p));
-  return { id: newId(), origin: p.origin ?? 'other', fetched: p.fetched, box: p.box, data: p.data };
+  const { box, data, fetched, kind } = p;
+  return { id: newId(), origin: p.origin ?? 'other', fetched, box, data, ...(kind && { kind }) };
 }

@@ -4,7 +4,7 @@ import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { imageOfBackdrop, pixelOf, viewBackdrops } from '../../site-plan/backdrops.ts';
 import { suggestedNeighbours } from '../../site-plan/neighbours.ts';
-import type { JtskBox, Parcel, ParcelRole, Site } from '../../terrain/types.ts';
+import type { CadastreArea, JtskBox, Parcel, ParcelRole, Site } from '../../terrain/types.ts';
 import { S } from '../schema.ts';
 import {
   BOX,
@@ -16,10 +16,12 @@ import {
   type ImageParams,
   type ParcelParams,
 } from '../terrain/params.ts';
+import { AREAS } from './areas.ts';
 import { defineCommand, fail } from '../types.ts';
 import { GROUP, siteViewOf, withPlan } from './view.ts';
 
-const siteOf = (m: Model, newId: IdGenerator): Site => m.site ?? { id: newId(), parcels: [], images: [] };
+export const siteOf = (m: Model, newId: IdGenerator): Site =>
+  m.site ?? { id: newId(), parcels: [], images: [] };
 
 const hull = (a: JtskBox | undefined, b: JtskBox): JtskBox =>
   a
@@ -48,14 +50,18 @@ function withoutLost(m: Model): Model {
   }, m);
 }
 
-export const siteSetParcels = defineCommand<{ parcels: readonly ParcelParams[]; box?: JtskBox }>({
+export const siteSetParcels = defineCommand<{
+  parcels: readonly ParcelParams[];
+  box?: JtskBox;
+  areas?: readonly CadastreArea[];
+}>({
   name: 'site.setParcels',
   label: 'Parcely',
   description:
     'Uloží parcely projektu. box = výřez, ze kterého jsou (m S-JTSK): parcely mimo něj zůstanou; bez box nahradí všechny. ' +
     'Parcela se stejným číslem a územím si nechá id, označení i posunuté číslo. Prázdný seznam bez box parcely odebere.',
   group: GROUP,
-  params: S.object({ parcels: PARCELS, box: BOX }, ['parcels']),
+  params: S.object({ parcels: PARCELS, box: BOX, areas: AREAS }, ['parcels']),
   examples: [
     {
       parcels: [
@@ -77,7 +83,8 @@ export const siteSetParcels = defineCommand<{ parcels: readonly ParcelParams[]; 
       ? // Vzdálený výřez se neslučuje: mezeru mezi nimi nikdo nestáhl a kontrola by ji hlásila jako nové parcely.
         hull(old && !apart(old, p.box) ? old : undefined, p.box)
       : rangeOf(parcels);
-    const next: Site = { ...rest, parcels, ...(parcels.length && parcelsBox && { parcelsBox }) };
+    const areas = p.areas && { areas: p.areas };
+    const next: Site = { ...rest, parcels, ...(parcels.length && parcelsBox && { parcelsBox }), ...areas };
     const known = new Set(site.parcels.map((x) => x.id));
     const created = parcels.filter((x) => !known.has(x.id)).map((x) => x.id);
     return { model: withoutLost({ ...model, site: next }), created };
@@ -121,9 +128,9 @@ export const siteSetParcelRole = defineCommand<{ parcelIds: readonly Id[]; role:
 
 export const siteAddBackdrop = defineCommand<{ image: ImageParams; viewId?: Id }>({
   name: 'site.addBackdrop',
-  label: 'Přidat letecký snímek',
+  label: 'Přidat obrázek podkladu',
   description:
-    'Přidá do projektu letecký snímek jako podklad situace. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
+    'Přidá do projektu letecký snímek, topografickou mapu (image.kind map) nebo obrázek katastrální mapy (cadastre) jako podklad situace. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
     'nad hrubšími snímky); v ostatních je v seznamu vypnutý. Na terén ve 3D se nepokládá.',
   group: GROUP,
   params: S.object({ image: IMAGE, viewId: S.id }, ['image']),
@@ -147,8 +154,8 @@ export const siteAddBackdrop = defineCommand<{ image: ImageParams; viewId?: Id }
 
 export const siteReplaceBackdrop = defineCommand<{ backdropId: Id; image: ImageParams }>({
   name: 'site.replaceBackdrop',
-  label: 'Vyměnit letecký snímek',
-  description: 'Vymění obsah snímku za novější; zapnutí, síla a pořadí v pohledech zůstanou.',
+  label: 'Vyměnit obrázek podkladu',
+  description: 'Vymění obsah snímku nebo mapy za novější; zapnutí, síla a pořadí v pohledech zůstanou.',
   group: GROUP,
   params: S.object({ backdropId: S.id, image: IMAGE }, ['backdropId', 'image']),
   run(model, p, ctx) {
@@ -166,15 +173,22 @@ export const siteRemoveBackdrop = defineCommand<{ backdropId: string }>({
   name: 'site.removeBackdrop',
   label: 'Odebrat podklad',
   description:
-    'Odebere podklad z projektu (ze všech pohledů): id snímku, nebo parcels = parcely i s označením a posunutými čísly. ' +
+    'Odebere podklad z projektu (ze všech pohledů): id obrázku, parcels = parcely i s označením a posunutými čísly, ' +
+    'cadastre = katastrální mapa, names = názvy ulic a adresy. ' +
     'Skrýt podklad jen v jednom pohledu umí situace.setBackdrops.',
   group: GROUP,
-  params: S.object({ backdropId: { type: 'string', description: 'id snímku, nebo parcels' } }, [
-    'backdropId',
-  ]),
+  params: S.object(
+    { backdropId: { type: 'string', description: 'id obrázku, parcels, cadastre nebo names' } },
+    ['backdropId'],
+  ),
   run(model, p, ctx) {
     if (p.backdropId === 'parcels') return siteSetParcels.run(model, { parcels: [] }, ctx);
     const site = model.site;
+    if (p.backdropId === 'cadastre' || p.backdropId === 'names') {
+      if (!site?.[p.backdropId]) fail('not-found', 'Podklad v projektu není');
+      const { [p.backdropId]: _gone, ...rest } = site as Site;
+      return { model: { ...model, site: rest } };
+    }
     if (!site?.images.some((i) => i.id === p.backdropId)) fail('not-found', 'Podklad v projektu není');
     const images = (site as Site).images.filter((i) => i.id !== p.backdropId);
     return { model: { ...model, site: { ...(site as Site), images } } };
