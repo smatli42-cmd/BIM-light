@@ -32,9 +32,23 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
   `commands/footing/type.test.ts`, `type-cut/footing.test.ts`, `footing-types/footing-kind.test.ts`,
   `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-typy.spec.ts`.
 
+### Z2 – patky, deska, kreslení (2026-12-24, čeká na schválení, náhled `nahledy/zaklady-z2`)
+
+- **Data** (formát 161): typ základu má tvar pas / patka a délku části, základ místo pod sloupkem nebo v bodě, deska
+  funkci *základová*. Stávající desky zůstaly, jak byly.
+- **Výpočet** v témže `footing/foundation.ts`: patky (`pads.ts`), pasy čarou a jejich rohy (`free-joins.ts`), patky
+  schodiště (`stair-pads.ts`). Beton v průniku patří jednou patce schodiště, pak pasu, pak patce, pak desce; štěrk
+  končí u líce (`slab-cuts.ts`, v příkladu 12,39 m³).
+- **Příkazy** `footing.create` (sloupek, bod, čára), `footing.resize` (rozměr typu, `own` jen kus), `footing.update`
+  (odsazení Y, natočení, čára). Dotazy ukazují i patky a sloupky bez základu.
+- **Rozhraní:** nástroj Patka, pas čarou, úchyty v půdorysu základů, info box a karta typu patky, 3D a kontroly.
+- **Export IFC:** patka PAD_FOOTING, deska BASESLAB. **Ukázka** `zaklady-patky`.
+- **Testy:** `footing/pads.test.ts`, `footing/pads-views.test.ts`, `type-cut/footing-pad.test.ts`,
+  `commands/footing/type.test.ts`, `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-pads.test.ts`,
+  `footing-types/footing-kind.test.ts`, `apps/web/e2e/zaklady-patky.spec.ts`.
+
 ## Zbývá
 
-- **Z2** patky, funkce desky základová, ořez štěrku u líce pasu, volná čára, tažení hran a konců.
 - **Z3** prostupy a automatické popisky, **Z4** odskoky a zkosený profil.
 
 ## Rozhodl Code (k potvrzení)
@@ -110,3 +124,23 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     bednění. Části zvlášť, jako řádky výkazu, jsou v sadě `BIMlight_FootingParts`. Bednění boků a přirážka 3,5 % do výkopu
     v IFC nejsou, výkaz je počítá navíc.
 34. Pas pod stěnou vyloučenou ze skupiny se exportuje (je i ve výkazu), jen bez vazby na ni.
+
+**Patky, deska a kreslení (Z2)**
+
+35. Patka drží střed sloupku. Smazaný sloupek vezme patku s sebou, ručně upravená zůstane jako samostatná. Samostatná
+    patka odsazení nemá, posune se.
+36. Horní líc nové patky je pod deskou, když nad ní nějaká je, jinak pata sloupku. Samostatná patka a pas čarou bez desky
+    začínají na terénu (−300). Spára patky vyjde z výšky typu, dokud ji nikdo nepřepíše.
+37. Tažení i `footing.resize` mění typ, tedy všechny stejné kusy (maketa N4); Alt nebo `own` jen tažený kus. U pasu pod
+    stěnou se rozdíl rozdělí do obou přesahů. Podkladní vrstva se mění s ním. Rozměr v názvu typu se přepíše.
+38. Čtvercová patka zůstane při tažení čtvercová, Shift pustí strany zvlášť. Tažení zaokrouhluje na 10 mm, napsané číslo
+    platí přesně.
+39. Každý úsek čáry je jeden pas, rohy se spojí podle polohy. Konec s ručním přesahem se nespojí. Šířka zdi nad pasem je
+    300 mm, mění ji pole navíc proti maketě (jen u metody Volná čára).
+40. Patky se betonují přímo do výkopu, výkop pod nimi nemá pracovní prostor.
+41. Patky schodiště dál patří schodišti: v půdorysu základů a ve výkazu jsou, do 3D *Jen základy* nepatří.
+42. Kontrola sloupku hlídá jen sloupky s patou do 100 mm nad podlahou podlaží, kde už základy stojí, a ne ty, které
+    stojí na desce.
+43. Nový projekt má desku pod domem s funkcí základová. V řezech, vrstvách a výkazech se chová jako nosná.
+44. V kartě typu patky jsou Výchozí poloha a Kotvení jen údaj, jiná možnost zatím není. Navíc je Šířka stupně a pole
+    podkladní vrstvy. Zkosená patka je šedě (Z4), Prostup základem v paletě není (Z3).

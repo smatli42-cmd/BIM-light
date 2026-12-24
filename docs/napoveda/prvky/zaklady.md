@@ -3,7 +3,7 @@ id: zaklady
 nazev: Základy
 oddil: Prvky stavby
 poradi: 32
-nastroje: [footing]
+nastroje: [footing, footingPad]
 skupiny: [Základy]
 ---
 **Základový pas** je pruh betonu pod nosnou stěnou. Pas v BIM-light patří ke své stěně: když ji posuneš, prodloužíš
@@ -12,6 +12,7 @@ počítá jen jednou. Ztracené bednění (tvárnice nad pasem vylité betonem) 
 
 Vyzkoušej si to na
 [domě před založením](ukazka:zaklady-dum), hotový stav je v ukázce [pasy pod stěnami](ukazka:zaklady).
+**Základová patka** je blok betonu pod sloupkem: ukázka [patky, zídka a schodiště](ukazka:zaklady-patky).
 
 ## Založit celý dům
 
@@ -28,6 +29,24 @@ Po založení se otevře **půdorys základů**.
 Nástroj **Základy** a klik na stěnu. Modře je stěna, čárkovaně budoucí pas, u kurzoru jeho typ a délka osy.
 **Tab** přepne typ, **Esc** nástroj ukončí. Osu, přesah konce a výšky nastavíš předem v info boxu.
 
+## Pas čarou
+
+Pod zídku nebo plot, kde stěna není: s nástrojem **Základy › Pas** klikni na volné místo a kresli od bodu k bodu.
+Pomůcky jsou stejné jako u stěny: přichytávání, délka číslem, **Tab** úhel, **M** druh úseku (úsečka, oblouk),
+klik na první bod čáru uzavře, **Backspace** vrátí úsek a **Enter** končí. Každý úsek je jeden pas, rohy se spojí.
+Metoda **Volná čára** v info boxu kreslí i přes stěny a má pole **Šířka zdi nad pasem**.
+
+## Patka
+
+Nástroj **Základy › Patka** a klik na sloupek. Patka má střed pod sloupkem, jde s ním a natočí se s ním. Klik na volné
+místo založí samostatnou patku, její natočení nastavíš předem v info boxu. Patky pod schodištěm patří schodišti:
+v půdorysu základů a ve výkazu jsou, upravují se u schodiště.
+
+## Základová deska
+
+Deska pod domem má v editoru typů funkci *základová*. Štěrk pod ní končí u líce základů a beton, kde se deska potká
+s pasem nebo patkou, se počítá jednou.
+
 ## Půdorys základů
 
 Vlastní druh pohledu: jen základy, jejich osy, kóty a značky řezů, bez stěn, nábytku a šraf. Vznikne s prvním pasem
@@ -43,6 +62,12 @@ Klikni na pas v půdorysu základů, v řezu nebo ve 3D. Info box ukáže:
 - **Výšky** – horní líc (spodek základové desky, spodek stěny, nebo vlastní) a základová spára.
 - **Výsledek** – délka osy, beton a plocha ztraceného bednění.
 
+U patky je místo stěny **Vazba na sloupek** s odsazením X a Y a natočením.
+
+**Tažení** v půdorysu základů: bok pasu mění šířku, volný konec přesah, konec pasu kresleného čarou jeho délku a roh
+patky její rozměr. Číslo jde při tažení napsat. Rozměr se mění v typu, tedy u všech stejných základů; s klávesou
+**Alt** jen u taženého. **Shift** pustí šířku a délku patky zvlášť.
+
 Co změníš ručně, zůstane i po přepočtu. **Zrušit ruční úpravy** vrátí hodnoty podle typu a založení.
 
 ## Typ pasu
@@ -57,12 +82,14 @@ pasu tlačítkem **Upravit v editoru typů…**, nebo přes *Správa typů › Z
 - **Výšky** – kde je horní líc a která část vyplní zbytek výšky. *Modul* je výška tvárnice ztraceného bednění.
 - **Beton a výkaz** – třída betonu a betonáž do bednění, nebo přímo do výkopu.
 
+U **typu patky** nastavíš tvar (obdélník, stupňovitá), šířku, délku, výšku a podkladní vrstvy.
+
 Kótu v náhledu přepíšeš kliknutím. **Duplikovat** založí kopii typu, **Upravit jen kopii…** ji rovnou přiřadí
 vybraným pasům.
 
 ## Výkaz základů
 
-*Obsah › Projekt*, dole vyber zdroj **Základy** a klikni na **+ Nový výkaz**. Tabulka ukáže pasy, ztracené bednění,
+*Obsah › Projekt*, dole vyber zdroj **Základy** a klikni na **+ Nový výkaz**. Tabulka ukáže pasy, patky (i schodišťové), ztracené bednění,
 desku a štěrk: délku, beton v m³ a bednění v m². Beton v rohu a v místě, kde se pasy potkávají, je jen jednou.
 Betonuje-li se přímo do výkopu, je přirážka 3,5 % ve vlastním sloupci a do objemu se nepočítá.
 
@@ -70,9 +97,9 @@ Betonuje-li se přímo do výkopu, je přirážka 3,5 % ve vlastním sloupci a d
 
 V půdorysu základů klikni v info boxu na *Kontrola › Zkontrolovat podlaží*. Program najde:
 
-- nosnou stěnu, která nemá základ,
-- pas, jehož spára je mělčí, než je zadáno,
-- pas, který leží mimo stěnu nebo ji málo přesahuje.
+- nosnou stěnu nebo sloupek u země, které nemají základ,
+- pas nebo patku, jejichž spára je mělčí, než je zadáno,
+- pas nebo patku, které leží mimo stěnu či sloupek nebo je málo přesahují.
 
 Místa jsou v půdorysu červeně a s číslem. Pod varováním je oprava, když jde udělat jedním krokem (**Založit pas**,
 **Vrátit pod stěnu**). Čísla, která program hlídá, změníš ve skupině **Zadané meze**. Program jen upozorňuje: hloubku
@@ -80,11 +107,11 @@ a rozměry určí geolog a statik. Vyzkoušej na scéně [kontrola základů](uk
 
 ## 3D jen se základy
 
-Ve 3D okně zvol v info boxu *Podlaží › Jen základy*. Zůstanou pasy a deska a skupina *Základy* ukáže součty betonu.
+Ve 3D okně zvol v info boxu *Podlaží › Jen základy*. Zůstanou pasy, patky se sloupky a deska a skupina *Základy* ukáže součty betonu.
 
 ## Export IFC
 
-Pas jde do IFC jako `IfcFooting` i s vazbou na stěnu. Podkladní vrstva, beton a ztracené bednění jsou v něm zvlášť,
+Pas i patka jdou do IFC jako `IfcFooting` i s vazbou na stěnu nebo sloupek, základová deska jako `IfcSlab` BASESLAB. Podkladní vrstva, beton a ztracené bednění jsou v něm zvlášť,
 každé se svým materiálem a objemem; součty sedí s výkazem základů.
 
 ## Časté potíže
