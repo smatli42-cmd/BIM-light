@@ -14,6 +14,7 @@ T2–T5 a fáze B schváleny uživatelem a sloučeny do `main` 2026-12-22. Ukáz
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | v `main` 2026-12-22 |
 | T6 | IFC předmětů a nábytku na míru | hotovo 2026-12-22, `auto/ifc-predmety` |
 | B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146, společné s T2) | v `main` 2026-12-22 |
+| J, P, L | sloučení dílů se zaobleným spojem, přechod po dráze, lem a šev, křeslo ušák | náhled `nahledy/tvary-3d-2` |
 | – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
@@ -173,6 +174,56 @@ odečítaný díl má. Umyvadlo se čtyřmi otvory se spočítá za 26 ms (bez o
 
 Přepočet vany v jednom kuse se skořepinou a dvěma otvory trvá asi 150 ms (bez skořepiny a otvorů 30 ms), stejné míry se
 berou z paměti.
+
+## J – sloučení dílů se zaobleným spojem (testy `mesh/blend.test.ts`, `item-template/join.test.ts`)
+
+Zadání uživatele 2026-12-23: složitější 3D tvary stačí přes AI, bez ovládání myší.
+
+**Praxe.** *Fusion*: Combine › Join a pak Fillet na hranu spoje; zaoblit jde jen hrana jednoho tělesa, proto se nejdřív
+slučuje. *Rhino*: BooleanUnion + FilletEdge (valící se koule), BlendEdge pro plynulejší přechod. *Blender*: Boolean +
+Bevel, u organických tvarů Remesh. Všude platí: poloměr = koule, která se kutálí po obou plochách; velký poloměr selže.
+
+1. Díl s `join: { to, radius }` splyne s cílovým dílem v jedno uzavřené těleso; materiál má cílový díl.
+2. Kolmý spoj je v řezu oblouk zadaného poloměru a přidaný objem odpovídá (1 − π/4)·R² na délku spoje.
+3. Zaoblený spoj nemá čáru ve 3D, v půdorysu, pohledu ani řezu; `radius: 0` jen sloučí a zlom spoje se kreslí.
+4. Šikmý spoj, válec do válce i tři díly v jednom místě: uzavřené těleso a plynulý povrch.
+5. Zrcadlené a opakované díly se spojí se sousední kopií; každý díl smí mít svůj poloměr.
+6. Oblý tvar, který zakrývá sám sebe (ucho před opěrákem), má v pohledu a půdorysu čáru i uvnitř obrysu.
+7. Chyby s cestou: neznámý díl, kruh, díly se nedotýkají, poloměr se nevejde (s největším možným), díl, který sloučit
+   nejde. Bez knihovny zůstanou díly zvlášť a šablona to oznámí.
+8. AI sloučí díly, opraví poloměr podle hlášky, změní ho mírou a spoj zruší.
+
+## P – přechod obrysů po dráze (testy `item-template/sweep.test.ts`)
+
+**Praxe.** *Fusion*: Sweep umí jen jeden profil, víc profilů po křivce je Loft se střednicí (centerline). *Rhino*: Sweep1
+s více obrysy; Freeform = obrys se nekroutí, Roadlike = drží svislici. *Blender*: křivka s profilem a měřítkem v bodech.
+V ohybu ostřejším než obrys se plocha protne sama – programy to hlásí jako chybu.
+
+1. Díl `sweep`: obrysy u bodů dráhy (`at` = pořadí bodu, i 1,5), mezi nimi plynulý přechod; dráha je křivka body
+   (`curve`), nebo lomená s ohyby (`bend`) a pokosy.
+2. Stejný obrys po rovné dráze = vytažení, po čtvrtkruhu odpovídá objem ploše × délce střednice.
+3. Obrys se na prostorové dráze nekroutí; natočit ho jde jen záměrně (`turn`).
+4. Lom bez ohybu je pokos bez překryvu.
+5. Ohyb ostřejší než obrys = chyba s cestou, místem a největším obrysem.
+6. Zaoblené konce (`startFillet`, `endFillet`), vyznačená hrana obrysu, zrcadlení, sloučení s jiným dílem.
+7. Chyby s cestou: málo bodů, pořadí `at`, dráha se vrací. `flex` projde rozsahy.
+8. AI postaví opěrku po křivce, opraví ohyb podle hlášky a změní míru.
+
+## L – lem a šev po povrchu (testy `item-template/trim.test.ts`)
+
+**Praxe.** *Rhino*: křivka se na plochu promítne (Project / Pull) a obalí trubkou (Pipe). *Fusion*: Pipe po hraně tělesa.
+*Blender*: křivka přichycená k povrchu (Shrinkwrap) s kruhovým profilem. Kedr mívá průměr 4–8 mm, prošití leží 5–10 mm
+od hrany a ve výkresu je to čára.
+
+1. Díl `trim` s `on` (díl, po kterém vede) a dráhou: body přitažené k povrchu, hrana tělesa (`follow: "edge"`), nebo
+   řez rovinou (`plane`).
+2. Kedr (`d`) je uzavřená šňůra napůl zapuštěná do povrchu, s vlastní rolí materiálu.
+3. Šev (bez `d`) je čára na povrchu, těleso nemá a do IFC nejde.
+4. Podrobnost: hrubá nic, střední jedna čára, jemná obrys šňůry (šev pořád čára).
+5. Čára leží na povrchu do 0,5 mm, i na sloučeném tělese; co zakrývá jiný díl, se nekreslí.
+6. Změna míry dílu lem posune s ním; zrcadlení a uzavřený lem.
+7. Chyby s cestou: neznámý díl, dráha daleko od povrchu (o kolik), rovina díl neprotíná, tělesu chybí hrana.
+8. AI vyšije šev, změní ho na kedr a opraví rovinu podle hlášky.
 
 ## D – vlastní díly nábytku (testy `cabinet/custom-part*.test.ts`, `ai/scenario-vlastni-dily.test.ts`, `samples/vlastni-dily-sample.test.ts`)
 

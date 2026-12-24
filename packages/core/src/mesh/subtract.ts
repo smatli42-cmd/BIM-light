@@ -43,7 +43,7 @@ function parallel(p: Vec3, q: Vec3, a: Vec3, b: Vec3): boolean {
   return Math.abs(ux * vx + uy * vy + uz * vz) > 0.9999 * Math.hypot(ux, uy, uz) * Math.hypot(vx, vy, vz);
 }
 
-type Kind = 'none' | 'edge' | 'always';
+export type Kind = 'none' | 'edge' | 'always';
 
 /** Vyznačené hrany vstupní sítě: je úsečka výsledku (její konce) kus některé z nich? */
 function marksOf(m: TriMesh): (p: Vec3, q: Vec3) => Kind {
@@ -80,34 +80,70 @@ export interface Subtraction {
   readonly touched: ReadonlySet<number>;
 }
 
-/** Sjednotí `adds` a odečte `subs`. Neplatná síť = výjimka knihovny. */
-export function subtractMeshes(
+/** Hrana výsledku: konce, druh čáry a u spoje dvou těles jejich pořadí (nejdřív `adds`, pak `subs`). */
+export interface CombinedEdge {
+  readonly a: number;
+  readonly b: number;
+  readonly kind: Kind;
+  readonly seam?: readonly [number, number];
+}
+
+export interface Combined {
+  readonly points: readonly Vec3[];
+  readonly triangles: readonly number[];
+  /** Ze kterého tělesa trojúhelník je. */
+  readonly source: ArrayLike<number>;
+  /** Vyznačené hrany a všechny hrany spojů. */
+  readonly edges: readonly CombinedEdge[];
+}
+
+/** Sjednotí `adds` a odečte `subs`; vyznačené hrany zůstanou, ostrý spoj dvou těles je nová hrana. */
+export function combineMeshes(
   kernel: SolidKernel,
   adds: readonly TriMesh[],
   subs: readonly TriMesh[],
-): Subtraction {
-  const r = kernel.subtract(adds.map(kernelMesh), subs.map(kernelMesh));
+): Combined {
+  const { source, ...r } = kernel.subtract(adds.map(kernelMesh), subs.map(kernelMesh));
   const all: Vec3[] = Array.from({ length: r.points.length / 3 }, (_, i) => ({
     x: at(r.points, 3 * i),
     y: at(r.points, 3 * i + 1),
     z: at(r.points, 3 * i + 2),
   }));
   const { points, triangles } = compactMesh(all, r.triangles);
-  const touched = new Set(Array.from(r.source, (s) => s - adds.length).filter((s) => s >= 0));
-  if (!triangles.length) return { mesh: null, touched: new Set(subs.keys()) };
+  if (!triangles.length) return { points, triangles, source, edges: [] };
   const marks = [...adds, ...subs].map(marksOf);
   const normals = triangleNormals(points, triangles);
-  const found: Record<'edge' | 'always', [number, number][]> = { edge: [], always: [] };
-  for (const e of meshEdges(triangles, points.length)) {
-    const [s, t] = [at(r.source, e.left), at(r.source, e.right)];
-    const kind =
-      s === t ? at(marks, s)(at(points, e.a), at(points, e.b)) : isCrease(normals, e) ? 'edge' : 'none';
-    if (kind !== 'none') found[kind].push([e.a, e.b]);
-  }
-  const [edges, forced] = [chainEdges(found.edge), chainEdges(found.always)];
+  const edges = meshEdges(triangles, points.length).flatMap((e): CombinedEdge[] => {
+    const [s, t] = [at(source, e.left), at(source, e.right)];
+    const own = { a: e.a, b: e.b };
+    if (s !== t) return [{ ...own, kind: isCrease(normals, e) ? 'edge' : 'none', seam: [s, t] }];
+    const kind = at(marks, s)(at(points, e.a), at(points, e.b));
+    return kind === 'none' ? [] : [{ ...own, kind }];
+  });
+  return { points, triangles, source, edges };
+}
+
+/** Síť s vyznačenými hranami z úseček. */
+export function markedMesh(
+  points: readonly Vec3[],
+  triangles: readonly number[],
+  marks: readonly { readonly a: number; readonly b: number; readonly kind: Kind }[],
+): TriMesh {
+  const lines = (kind: Kind) =>
+    chainEdges(marks.filter((e) => e.kind === kind).map((e) => [e.a, e.b] as const));
+  const [edges, forced] = [lines('edge'), lines('always')];
   const always = forced.map((_, i) => edges.length + i);
-  return {
-    mesh: { points, triangles, edges: [...edges, ...forced], ...(always.length && { always }) },
-    touched,
-  };
+  return { points, triangles, edges: [...edges, ...forced], ...(always.length && { always }) };
+}
+
+/** Sjednotí `adds` a odečte `subs`. Neplatná síť = výjimka knihovny. */
+export function subtractMeshes(
+  kernel: SolidKernel,
+  adds: readonly TriMesh[],
+  subs: readonly TriMesh[],
+): Subtraction {
+  const r = combineMeshes(kernel, adds, subs);
+  if (!r.triangles.length) return { mesh: null, touched: new Set(subs.keys()) };
+  const touched = new Set(Array.from(r.source, (s) => s - adds.length).filter((s) => s >= 0));
+  return { mesh: markedMesh(r.points, r.triangles, r.edges), touched };
 }
