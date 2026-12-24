@@ -88,6 +88,18 @@
   stroke-width: 1.8;
   pointer-events: none;
 }
+/* Zvýrazněná hrana (zakončení povrchu, líc pásu). */
+.lp .he {
+  display: var(--dsp, none);
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 3.2;
+  pointer-events: none;
+}
+.lp text.bnm {
+  fill: var(--dc, var(--ink));
+  font-weight: 600;
+}
 .lp .hit {
   fill: transparent;
   stroke: transparent;
@@ -169,6 +181,9 @@
   stroke-width: 1.1;
 }
 /* Miniatury a dlaždice. */
+.lp .wt rect {
+  stroke: none;
+}
 .lp .yc {
   fill: color-mix(in srgb, var(--accent) 34%, var(--paper));
   stroke: var(--accent);

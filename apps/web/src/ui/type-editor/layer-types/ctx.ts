@@ -49,6 +49,15 @@ export function compositionOf(m: Model, r: TypeRef): Composition | undefined {
   return id === undefined ? undefined : m.compositions[id];
 }
 
+const USE = { wallType: 'wall', slabType: 'slab', roofType: 'roof' } as const;
+
+/** Skladby na výběr pro druh typu (i právě použitá). */
+export const compositionOptions = (c: LayerCtx, current: Id): (readonly [Id, string])[] =>
+  Object.values(c.m.compositions)
+    .filter((x) => x.use[USE[c.kind]] || x.id === current)
+    .sort((a, b) => a.name.localeCompare(b.name, 'cs', { numeric: true }))
+    .map((x) => [x.id, x.name] as const);
+
 /** Parametry příkazu nad vrstvami typu: stěna potřebuje i pás. */
 export const layerTarget = (r: TypeRef): object =>
   r.kind === 'wallType' ? { typeId: r.id, bandIndex: r.band } : { typeId: r.id };

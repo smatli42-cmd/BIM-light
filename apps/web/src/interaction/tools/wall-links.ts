@@ -17,8 +17,8 @@ export function connectionAt(s: Session, p: Vec2, exclude: readonly Id[], dir?: 
   return coreConnectionAt(s.model, s.storeyId, p, exclude, dir, s.options.newStatus);
 }
 
-/** Tloušťka typu stěny (první pás) pro náhled. */
+/** Tloušťka typu stěny (hlavní pás) pro náhled. */
 export function typeThickness(model: Model, typeId: Id): number {
-  const band = model.wallTypes[typeId]?.bands[0];
+  const band = model.wallTypes[typeId]?.bands.at(-1);
   return band ? bandThickness(band) : 0;
 }

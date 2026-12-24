@@ -1,6 +1,7 @@
 // Sekce Skladba (docs/maketa-editor-typu-ostatni.md 1): výběr skladby, společný seznam vrstev, sdílení s jinými typy
 // a „Ze vzoru…“ u ploché střechy.
 import {
+  bandName,
   compositionSharers,
   layerOverhang,
   rafterMaterial,
@@ -13,7 +14,7 @@ import { Popover } from '../../kit/Popover.tsx';
 import { Check } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
 import { IconNote, MaterialRow, Note, Num } from './controls.tsx';
-import { layerTarget, typesOf, updateLayer, type LayerCtx } from './ctx.ts';
+import { compositionOptions, layerTarget, typesOf, updateLayer, type LayerCtx } from './ctx.ts';
 import { extendId, slopedIndex } from './fields.ts';
 import { LayerList } from './LayerList.tsx';
 import { FlatRoofTemplates } from './TemplateMenu.tsx';
@@ -36,14 +37,8 @@ export const OVERHANGS: readonly Option[] = [
   ['stop', 'ne'],
 ];
 const AUTO = { continue: 'ano', rafters: 'jen krokve', stop: 'ne' } as const;
-const USE = { wallType: 'wall', slabType: 'slab', roofType: 'roof' } as const;
 
 function CompositionPick({ c }: { c: LayerCtx }) {
-  const use = USE[c.kind];
-  const options = Object.values(c.m.compositions)
-    .filter((x) => x.use[use] || x.id === c.c.id)
-    .sort((a, b) => a.name.localeCompare(b.name, 'cs', { numeric: true }))
-    .map((x) => [x.id, x.name] as const);
   const set = (compositionId: string) =>
     c.kind === 'wallType'
       ? c.run('wallType.setComposition', { bandIndex: c.band, compositionId })
@@ -53,7 +48,7 @@ function CompositionPick({ c }: { c: LayerCtx }) {
       <Pick
         testid="composition-select"
         value={c.c.id}
-        options={options}
+        options={compositionOptions(c, c.c.id)}
         onPick={(id) => (set(id), c.select(null))}
       />
     </Row>
@@ -166,15 +161,14 @@ function roofDetail(c: LayerCtx, i: number) {
 }
 
 function BandPick({ c }: { c: LayerCtx }) {
-  const bands = c.m.wallTypes[c.id]?.bands ?? [];
-  if (bands.length < 2) return null;
-  const name = (i: number) => (i === 0 ? 'spodní' : i === bands.length - 1 ? 'horní' : `${i + 1}.`);
+  const t = c.m.wallTypes[c.id];
+  if (!t || t.bands.length < 2) return null;
   return (
     <Row label="Pás stěny" box>
       <Seg
         label="Pás stěny"
         testid="wall-band"
-        options={bands.map((_, i) => [String(i), name(i)] as const)}
+        options={t.bands.map((_, i) => [String(i), bandName(t, i).replace(' pás', '')] as const).reverse()}
         value={String(c.band)}
         onPick={(v) => c.setBand(Number(v))}
       />

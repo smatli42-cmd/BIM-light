@@ -50,6 +50,7 @@ function Missing({ c, missing }: { c: LayerCtx; missing: readonly number[] }) {
 
 export function heatSection(c: LayerCtx): TypeSection {
   const r = thermal(c.m, c.id, c.layers);
+  const bands = c.m.wallTypes[c.id]?.bands.length ?? 1;
   return {
     id: 'heat',
     icon: 'tpl-fx',
@@ -69,6 +70,11 @@ export function heatSection(c: LayerCtx): TypeSection {
         </div>
         <HeatTable c={c} r={r} />
         <Missing c={c} missing={r.missing} />
+        {bands > 1 && (
+          <Note testid="heat-band">
+            U platí pro vybraný pás. Stěna má ve výkazu průměr pásů podle jejich výšky.
+          </Note>
+        )}
         {r.layers.some((l) => l.ventilated) && (
           <Note>Nad pojistnou hydroizolací se vrstvy nezapočtou (větraná mezera).</Note>
         )}

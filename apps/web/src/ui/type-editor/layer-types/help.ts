@@ -1,14 +1,17 @@
 // Věty pod náhledem stěny, desky a střechy (docs/maketa-editor-typu-ostatni.md 2.1–2.3): klíč míry → co znamená.
 // Klíče jsou stejné jako v kresbách (ui/layer-picture, data-d).
-import { type Model, type WallLayer } from '@bim-light/core';
+import type { Model, WallLayer, WallType } from '@bim-light/core';
 import type { FieldHint } from '../../field-picture/active-field.ts';
-import { layerViews, type LayerView } from '../../layer-picture/index.ts';
+import { bandKey, layerViews, type LayerView } from '../../layer-picture/index.ts';
 import type { LayerKind } from './ctx.ts';
 
 type Help = Readonly<Record<string, FieldHint>>;
 
 const WALL: Help = {
   tot: ['Celková tloušťka', 'součet vrstev; čte se, nepíše.'],
+  bstep: ['Ustoupení pásu', 'o kolik je líc pásu za lícem hlavního pásu; u soklu okapní hrana.'],
+  wop: ['Zakončení u otvorů', 'která povrchová vrstva zahne do ostění až k rámu.'],
+  wend: ['Volný konec', 'která povrchová vrstva překryje čelo stěny.'],
   ref: ['Referenční čára', 'po ní se stěna kreslí; při změně tlouštěk zůstane na místě.'],
 };
 const SLAB: Help = {
@@ -47,11 +50,24 @@ function role({ layer: l }: LayerView, kind: LayerKind): string {
 
 const endHelp = (k: string) => Object.entries(EXTEND).map(([end, hint]) => [`${k}${end}`, hint] as const);
 
+/** Věty k výškovým pásům typu stěny. */
+const bandHelp = (t: WallType | undefined): Help =>
+  Object.fromEntries(
+    (t && t.bands.length > 1 ? t.bands : []).map((b, i): [string, FieldHint] => [
+      bandKey(i),
+      b.height === null
+        ? ['Hlavní pás', 'vyplní zbytek výšky stěny.']
+        : i === 0
+          ? ['Sokl', 'spodní pás, výška od paty stěny.']
+          : [`Pás ${i + 1}`, 'výška nad pásem pod ním.'],
+    ]),
+  );
+
 /** Věty pro druh typu a jeho vrstvy. */
-export function helpOf(m: Model, kind: LayerKind, layers: readonly WallLayer[]): Help {
+export function helpOf(m: Model, kind: LayerKind, layers: readonly WallLayer[], id = ''): Help {
   const rows = layerViews(m, layers, kind === 'slabType').map(
     (l) => [l.k, [`${l.no}. ${l.name}`, `${role(l, kind)}, tloušťka ${l.text} mm.`]] as const,
   );
   const ends = kind === 'wallType' ? rows.flatMap(([k]) => endHelp(k)) : [];
-  return { ...Object.fromEntries([...rows, ...ends]), ...HELP[kind] };
+  return { ...Object.fromEntries([...rows, ...ends]), ...HELP[kind], ...bandHelp(m.wallTypes[id]) };
 }

@@ -84,7 +84,7 @@ const walls = (m: Model): PreviewPiece[] =>
   Object.values(m.elements).flatMap((w): PreviewPiece[] => {
     const type = m.wallTypes[w.typeId];
     if (!type || w.variant.kind !== 'main') return [];
-    const thickness = (type.bands[0]?.layers ?? []).reduce((n, l) => n + l.thickness, 0);
+    const thickness = (type.bands.at(-1)?.layers ?? []).reduce((n, l) => n + l.thickness, 0);
     const text = `${type.mark} ${type.name} · ${r(thickness)} mm`.trim();
     return [{ id: w.id, text, mark: type.mark, storeyId: w.storeyId, roomId: null, icon: 'wall' }];
   });

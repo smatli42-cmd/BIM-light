@@ -1,9 +1,9 @@
 // Číselná pole typu stěny, desky a střechy: hodnota, klíč míry v náhledu a příkaz, který ji zapíše. Jedna tabulka
 // slouží poli vpravo, kótě přepsané v náhledu i zkušebnímu běhu rozepsané hodnoty.
-import { DEFAULT_UPTURN, type Model, type RoofType } from '@bim-light/core';
+import { bandName, bandRecess, DEFAULT_UPTURN, type Model, type RoofType } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { Drafts } from '../../field-picture/FieldScope.tsx';
-import { keyOf } from '../../layer-picture/index.ts';
+import { bandKey, keyOf } from '../../layer-picture/index.ts';
 import { bestMatch } from '../shell/keys.ts';
 import type { DimField } from '../shell/types.ts';
 import { compositionOf, layerTarget, type TypeRef } from './ctx.ts';
@@ -65,6 +65,38 @@ function layerDefs(m: Model, r: TypeRef): NumDef[] {
     }),
   );
   return [...out, ...ends];
+}
+
+export const bandHeightId = (i: number): string => `tl-band-${i + 1}`;
+export const RECESS_ID = 'tl-recess';
+
+/** Výšky pásů pod hlavním a ustoupení vybraného pásu (u hlavního toho pod ním). */
+function bandDefs(m: Model, r: TypeRef): NumDef[] {
+  const t = m.wallTypes[r.id];
+  const main = t?.bands.at(-1);
+  if (!t || !main || t.bands.length < 2) return [];
+  const command = 'wallType.setBand';
+  const at = (bandIndex: number, key: string) => (v: number) => ({ typeId: r.id, bandIndex, [key]: v });
+  const heights = t.bands.slice(0, -1).map((b, i): NumDef => ({
+    id: bandHeightId(i),
+    label: `Výška: ${bandName(t, i).toLowerCase()}`,
+    k: bandKey(i),
+    v: 'vy',
+    value: b.height ?? 0,
+    command,
+    params: at(i, 'height'),
+  }));
+  const i = Math.min(r.band, t.bands.length - 2);
+  const recess: NumDef = {
+    id: RECESS_ID,
+    label: `Ustoupení ${i === 0 ? 'soklu' : `pásu ${i + 1}`}`,
+    k: 'bstep',
+    v: 'vy',
+    value: Math.round(bandRecess(main, t.bands[i] ?? main) * 10) / 10,
+    command,
+    params: at(i, 'recess'),
+  };
+  return [...heights, recess];
 }
 
 function slabDefs(m: Model, r: TypeRef): NumDef[] {
@@ -139,7 +171,7 @@ function roofDefs(t: RoofType): NumDef[] {
 /** Číselná pole typu v pořadí, ve kterém si je berou kóty náhledu. */
 export function numDefs(m: Model, r: TypeRef): NumDef[] {
   const roof = m.roofTypes[r.id];
-  return [...layerDefs(m, r), ...slabDefs(m, r), ...(roof ? roofDefs(roof) : [])];
+  return [...layerDefs(m, r), ...bandDefs(m, r), ...slabDefs(m, r), ...(roof ? roofDefs(roof) : [])];
 }
 
 /** Model s rozepsanou hodnotou: zkušební běh stejného příkazu; nepovolená hodnota se neukáže. */

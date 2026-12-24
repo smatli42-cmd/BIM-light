@@ -9,6 +9,7 @@ import {
   stackPicture,
   vergePicture,
   wallAxo,
+  wallBandsPicture,
   wallCutPicture,
   wallFullPicture,
   wallPlanPicture,
@@ -27,7 +28,11 @@ function wallViews(m: Model, r: TypeRef, ref: ReferenceLine): TypeView[] {
   const p = { m, type, band: r.band };
   return [
     { id: 'sc', label: 'Řez', draw: (z) => wallCutPicture(p, z) },
-    { id: 'vy', label: 'Celá výška', draw: (z) => wallFullPicture(p, z) },
+    {
+      id: 'vy',
+      label: 'Celá výška',
+      draw: (z) => (type.bands.length > 1 ? wallBandsPicture : wallFullPicture)(p, z),
+    },
     { id: 'pl', label: 'Půdorys', draw: (z) => wallPlanPicture(p, ref, z) },
     { id: 'd3', label: '3D', draw: (z) => wallAxo(layerViews(m, compositionOf(m, r)?.layers ?? []), z) },
   ];

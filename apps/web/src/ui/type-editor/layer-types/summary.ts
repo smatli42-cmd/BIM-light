@@ -1,10 +1,12 @@
 // Souhrny zavřených sekcí a texty počtů pro stěny, desky a střechy (docs/maketa-editor-typu-ostatni.md, část 1).
 import {
+  bandName,
   SLAB_FUNCTIONS,
   thermalOf,
   isStructural,
   typeProperties,
   WALL_FUNCTION_LABELS,
+  type LayerWrap,
   type Model,
   type ReferenceLine,
   type RoofType,
@@ -49,6 +51,26 @@ export const REF_LINES: readonly (readonly [ReferenceLine, string])[] = [
   ['opp-face', 'vnější líc'],
   ['core-face', 'líc jádra'],
 ];
+
+/** „2 pásy: sokl 300 · hlavní“ zdola nahoru. */
+export function bandsSum(t: WallType): string {
+  const n = t.bands.length;
+  if (n < 2) return 'jedna skladba po celé výšce';
+  const parts = t.bands.map((b, i) =>
+    b.height === null ? 'hlavní' : `${bandName(t, i).toLowerCase()} ${thick(b.height)}`,
+  );
+  return `${n} ${n < 5 ? 'pásy' : 'pásů'}: ${parts.join(' · ')}`;
+}
+
+export const WRAP_NAMES: Readonly<Record<LayerWrap, string>> = {
+  none: 'žádná',
+  exterior: 'vnější',
+  interior: 'vnitřní',
+  both: 'obě',
+};
+
+export const endsSum = (t: WallType): string =>
+  `u otvorů ${WRAP_NAMES[t.wrapOpenings ?? 'both']} · na konci ${WRAP_NAMES[t.wrapEnds ?? 'both']}`;
 
 export const u2 = (v: number): string => v.toFixed(2).replace('.', ',');
 
