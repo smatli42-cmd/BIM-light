@@ -1,7 +1,7 @@
 // Spodní líc střechy po rovinách (střechy S3): spodní plocha nejspodnější vrstvy skladby každé roviny
 // (roof/solids.ts) jako mnohoúhelník v půdorysu + rovina z = a·x + b·y + c. Z něj se dořezávají stěny
 // a počítá světlá výška podkroví. Jen výpočet, pamatuje se pro jeden stav modelu.
-import { difference, planePolygon } from '../covering/polygon.ts';
+import { differenceNear, planePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -90,7 +90,7 @@ function lowestFaces(solids: readonly RoofSolid[], roofId: Id): RoofFace[] {
       for (const ring of [s.bottom, s.top]) {
         // Vrstvy nad pokosem mají stejný obrys (až na zaokrouhlení) – pod nimi už nic volného není.
         if (covered.some((c) => sameRing(c, ring))) continue;
-        const free = difference(planePolygon(ring), covered);
+        const free = differenceNear(planePolygon(ring), covered);
         out.push(...free.flatMap((p) => faceOf(roofId, s.bottom, tidy(p.outer)) ?? []));
         covered.push(ring.map((p) => ({ x: p.x, y: p.y })));
       }

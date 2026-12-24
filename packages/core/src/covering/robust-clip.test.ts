@@ -3,7 +3,8 @@
 // Bez opravy test nikdy neskončí (ne jen neprojde).
 import { describe, expect, it } from 'vitest';
 import type { MultiPolygon } from 'polygon-clipping';
-import { polygonClip } from './robust-clip.ts';
+import { differenceNear, polygonsArea } from './polygon.ts';
+import { welded } from './robust-clip.ts';
 
 const P = 10096.603918765679;
 const Q = 10096.603918765677;
@@ -16,24 +17,18 @@ const LAYERS: MultiPolygon[] = [
   [[[[X, Q], [-982.1933181823315, 10074.885184484587], [3903.3847181360975, 3903.3847181360975], [6903.3847181361, 3903.384718136097]]]],
 ];
 
-const area = (m: MultiPolygon) =>
-  m
-    .flat()
-    .reduce(
-      (s, r) =>
-        s + r.reduce((t, [x, y], i) => t + (x * (r[i + 1]?.[1] ?? y) - (r[i + 1]?.[0] ?? x) * y) / 2, 0),
-      0,
-    );
+const points = (m: MultiPolygon) => (m[0]?.[0] ?? []).map(([x, y]) => ({ x, y }));
 
-describe('revize 2026-12-24 RD-56: průnik tvarů se nikdy nezacyklí', () => {
+describe('revize 2026-12-24 RD-56: průnik vrstev střechy se nezacyklí', () => {
   it('RD-56: rozdíl vrstev střechy doběhne a zbyde jen úzký pruh při okraji', () => {
-    const [a, ...b] = LAYERS as [MultiPolygon, ...MultiPolygon[]];
-    const rest = polygonClip.difference(a, ...b);
-    expect(area(rest)).toBeGreaterThan(0);
-    expect(area(rest)).toBeLessThan(Math.abs(area(a)) / 100);
+    const [a = [], ...b] = LAYERS.map(points);
+    const whole = [{ outer: a, holes: [] }];
+    const rest = polygonsArea(differenceNear(whole, b));
+    expect(rest).toBeGreaterThan(0);
+    expect(rest).toBeLessThan(polygonsArea(whole) / 100);
   });
 
-  it('RD-56: vstup bez skoro stejných souřadnic se nemění ani o zlomek', () => {
+  it('RD-56: vstup bez skoro stejných souřadnic se nemění', () => {
     const a: MultiPolygon = [
       [
         [
@@ -44,7 +39,7 @@ describe('revize 2026-12-24 RD-56: průnik tvarů se nikdy nezacyklí', () => {
         ],
       ],
     ];
-    expect(area(polygonClip.union(a))).toBe(area(polygonClip.union(a, a)));
-    expect(polygonClip.union(a)[0]?.[0]).toEqual(expect.arrayContaining(a[0]?.[0] ?? []));
+    const input = [a, a];
+    expect(welded(input)).toBe(input);
   });
 });

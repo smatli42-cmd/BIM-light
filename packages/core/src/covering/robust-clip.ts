@@ -29,8 +29,12 @@ function twinsOf(values: readonly number[]): Map<number, number> {
   return out;
 }
 
-/** Vstupy se sjednocenými skoro stejnými souřadnicemi; nejsou-li takové, vrátí je beze změny. */
-function welded<G extends Geom>(geoms: readonly G[]): readonly G[] {
+/**
+ * Vstupy se sjednocenými skoro stejnými souřadnicemi; nejsou-li takové, vrátí je beze změny. Rohy lišící se
+ * o miliardtiny mm umí knihovnu navždy zacyklit a to zachytit nejde (RD-56). Není v `robust` pro všechny:
+ * sjednocení o zlomky mění dělení čar v kresbě (zlaté snímky).
+ */
+export function welded<G extends Geom>(geoms: readonly G[]): readonly G[] {
   const [xs, ys]: [number[], number[]] = [[], []];
   const collect = (g: unknown): void => {
     if (isPair(g)) {
@@ -50,13 +54,7 @@ function welded<G extends Geom>(geoms: readonly G[]): readonly G[] {
  * Při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm, nakonec 0,001, 0,5 a 1 mm (RD-40: šikmá hrana,
  * která se po přichycení posune přes sousední bod, padala i podruhé). Nepomůže-li nic, vyhodí původní chybu.
  */
-export function robust<G extends Geom>(
-  op: (a: G, ...b: G[]) => MultiPolygon,
-  a0: G,
-  ...b0: G[]
-): MultiPolygon {
-  // Rohy lišící se o miliardtiny mm knihovnu nejen shodí, ale umí i navždy zacyklit – to zachytit nejde (RD-56).
-  const [a, ...b] = welded([a0, ...b0]) as [G, ...G[]];
+export function robust<G extends Geom>(op: (a: G, ...b: G[]) => MultiPolygon, a: G, ...b: G[]): MultiPolygon {
   try {
     return op(a, ...b);
   } catch (e) {

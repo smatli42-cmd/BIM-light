@@ -3,7 +3,7 @@
 import pc, { type MultiPolygon, type Ring } from 'polygon-clipping';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
-import { robust, type ClipOp } from './robust-clip.ts';
+import { robust, welded, type ClipOp } from './robust-clip.ts';
 
 export interface PlanePolygon {
   /** Vnější obrys proti směru hodin (u, v v mm). */
@@ -39,6 +39,16 @@ export const planePolygon = (outer: readonly Vec2[]): PlanePolygon[] =>
 export function difference(a: readonly PlanePolygon[], cut: readonly (readonly Vec2[])[]): PlanePolygon[] {
   if (!cut.length || !a.length) return [...a];
   return fromMulti(robust(pc.difference, toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)));
+}
+
+/** Jako `difference`, ale pro obrysy, které se kryjí až na chybu výpočtu (vrstvy střechy) – knihovna by se zacyklila. */
+export function differenceNear(
+  a: readonly PlanePolygon[],
+  cut: readonly (readonly Vec2[])[],
+): PlanePolygon[] {
+  if (!cut.length || !a.length) return [...a];
+  const [first, ...rest] = welded([toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)]);
+  return fromMulti(robust(pc.difference, first as MultiPolygon, ...rest));
 }
 
 /** Průnik s obdélníkem (výšková zóna). */
