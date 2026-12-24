@@ -30,6 +30,13 @@ const sessions = new WeakMap<Session, AiSession>();
 /** Dávka vrácená tlačítkem Přerušit: AI se to dozví při dalším zápisu (jednou). */
 const aborted = new WeakMap<Session, string>();
 
+/** Sezení, ve kterých AI přes most už něco volala. */
+const seen = new WeakSet<Session>();
+/** Sezení, které uživatel otevřel, když AI pracovala v jiném: zápis čeká, až si AI přečte, kde je (RD-68). */
+const switched = new WeakMap<Session, string>();
+/** Dotazy, ze kterých AI pozná otevřený projekt. */
+const WHERE = new Set(['app.state', 'project.summary']);
+
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
 
 function aiOf(s: Session): AiSession {
@@ -87,11 +94,15 @@ export function runLiveCall(
 /** Zavolá nástroj sady od mostu; výjimka programu jde AI zpět jako chyba, ne jako pád stránky. */
 export function runLiveTool(s: Session, tool: string, args: Record<string, unknown>): ToolReply {
   if (!LIVE_PAGE_TOOLS.has(tool)) return fail('unknown-tool', `Nástroj ${tool} stránka nepřijímá`);
+  seen.add(s);
+  if (WHERE.has(tool)) switched.delete(s);
   if (tool === 'app.state') return { ok: true, data: liveAppState(s, liveBatch(s)) };
   if (UI_TOOLS[tool]) return fail('async-tool', `Nástroj ${tool} jde jen přes runLiveCall`);
   const ai = aiOf(s);
   // command.run s dotazem a command.find jen čtou (jméno z registru kontroluje sezení AI, jiné odmítne).
   const reads = callReadsOnly(s.registry, tool, args);
+  const moved = reads ? undefined : switched.get(s);
+  if (moved !== undefined) return fail('project-changed', moved);
   const stopped = reads ? undefined : aborted.get(s);
   if (stopped !== undefined) {
     aborted.delete(s);
@@ -143,3 +154,19 @@ export function abortLive(s: Session, byUser = false): string | null {
   if (s.editor.model !== before) historyChanged(s);
   return label;
 }
+
+/** Uživatel otevřel jiný projekt: dávka v původním se vrátí a AI se to dozví dřív, než zapíše do nového. */
+export function moveLive(from: Session, to: Session) {
+  const label = abortLive(from);
+  if (!seen.has(from)) return;
+  switched.set(
+    to,
+    `Uživatel mezitím otevřel jiný projekt „${to.model.project.name}“ (předtím „${from.model.project.name}“) – ` +
+      'nic se nezapsalo. ' +
+      (label === null ? '' : `Rozpracovaná dávka „${label}“ se v původním projektu vrátila. `) +
+      'Přečti si app_state nebo project_summary a zeptej se uživatele, jak pokračovat.',
+  );
+}
+
+/** Projekt načetla sama AI (project_save mostu) – ví, kde je. */
+export const knownLive = (s: Session) => void switched.delete(s);

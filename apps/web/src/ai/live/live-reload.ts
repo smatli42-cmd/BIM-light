@@ -15,6 +15,7 @@ import { editLock } from '../../session/edit-lock.ts';
 import { flushAutosave, isDirty, projectTitle, type ProjectInit } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { aiState } from '../ai-state.ts';
+import { knownLive } from './live-runner.ts';
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
 
@@ -78,6 +79,7 @@ async function reload(s: Session, args: Record<string, unknown>, deps: ReloadDep
     return fail('changed', 'Program se mezitím změnil – soubor se nenačetl. Zkus project_save znovu.');
   // Bez odkazu na soubor (most posílá jen jméno, ne cestu): první Ctrl+S = Uložit jako, nic cizího se nepřepíše.
   const n = deps.open(r.model, { fileName, issues: r.issues });
+  knownLive(n);
   n.toast(`AI uložila ${fileName} – program ho načetl.`);
   return { ok: true, data: { reloaded: true, fileName, discardedUnsaved: dirty } };
 }

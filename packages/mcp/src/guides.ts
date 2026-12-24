@@ -41,7 +41,8 @@ const APP_GUIDE = [
   'pak stav předej uživateli. app_view, app_selection a app_editor (editor typu okna) mění jen pohled a výběr.',
   'V programu neukládáš: řekni uživateli Soubor › Uložit. Chyba disconnected = stránka se odpojila a dávka se',
   'vrátila; nic dalšího nezapisuj, dokud se nepřipojí znovu (app_list, app_use). aborted = uživatel úpravu přerušil:',
-  'zeptej se ho, jak dál. busy = projekt upravuje okno AI v programu.',
+  'zeptej se ho, jak dál. project-changed = uživatel mezitím otevřel jiný projekt a nic se nezapsalo: app_state',
+  'a zeptej se ho, kde pokračovat. busy = projekt upravuje okno AI v programu.',
 ].join(' ');
 
 const FILE_GUIDE = [

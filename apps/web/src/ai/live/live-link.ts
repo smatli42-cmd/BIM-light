@@ -9,7 +9,7 @@ import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
 import { callingFirst, clientName, onlyCaller, type BridgeChoice } from './live-label.ts';
 import { busyOf, searchBridges, type Found } from './live-probe.ts';
 import { liveReload } from './live-reload.ts';
-import { abortLive, runLiveCall } from './live-runner.ts';
+import { abortLive, moveLive, runLiveCall } from './live-runner.ts';
 
 export { setLiveSocketFactory } from './live-probe.ts';
 
@@ -37,7 +37,9 @@ const changed = () => current?.changed();
 
 /** Sezení, se kterým most pracuje (start stránky, Nový / Otevřít); mostu se ohlásí nový projekt. */
 export function setLiveSession(s: Session) {
+  const from = current;
   current = s;
+  if (from && from !== s && liveLink.status === 'on') moveLive(from, s);
   sendStatus(true);
 }
 
