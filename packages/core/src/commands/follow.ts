@@ -56,10 +56,11 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   // Kleština a výměna mezi krokvemi, které krov právě posunul nebo smazal (RD-12).
   const m = followBeamPlaces(b, framed);
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
+  // Kóty k dílcům až po sestavách: společný díl (sokl) odebere vlastní dílec skříně (RD-64).
   // Uložené předměty jdou za přihrádkou, deskou nebo dílcem (S2, J1); zaniklý hostitel je nechá volně stát.
   const cabs = followMounts(
     b,
-    followWorktops(b, followAssemblies(b, followCabinetAnnotations(b, m), notes), notes),
+    followWorktops(b, followCabinetAnnotations(b, followAssemblies(b, m, notes)), notes),
     notes,
   );
   // Popisky nábytku za svými kusy ještě před přenosem mezi instancemi skupin (ten je kopíruje i s kusy).

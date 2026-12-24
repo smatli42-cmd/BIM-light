@@ -54,6 +54,20 @@ describe(`${N} 2: sokl`, () => {
     for (const c of low) expect(part(f, c).boards.some((b) => b.gen === 'plinth')).toBe(true);
   });
 
+  it('revize 2026-12-24 RD-64: kóta k vlastnímu soklu skříňky zmizí se soklem, nezůstane viset', () => {
+    const { f, low, aid } = kitchen();
+    const [sectionId] = f.run('section.create', { start: { x: -500, y: 20300 }, end: { x: 3000, y: 20300 } });
+    const ref = (cabinetId = '') => {
+      const boardId = part(f, cabinetId).boards.find((b) => b.gen === 'plinth')?.id;
+      return { kind: 'board', cabinetId, boardId, edge: 'top' };
+    };
+    f.run('levelDim.create', { sectionId, ref: ref(low[0]), at: 300 });
+    expect(Object.keys(f.model.levelDims)).toHaveLength(1);
+    add(f, { assemblyId: aid, kind: 'plinth' });
+    expect(Object.keys(f.model.levelDims)).toHaveLength(0);
+    expect(errors(f)).toEqual([]);
+  });
+
   it(`${N} 2: zapuštěný sokl končí v líci boku, vratky na přání; výpis má sokl jako jeden kus`, () => {
     const { f, aid } = kitchen();
     const id = add(f, { assemblyId: aid, kind: 'plinth' });
