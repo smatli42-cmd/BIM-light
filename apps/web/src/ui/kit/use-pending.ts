@@ -9,6 +9,8 @@ export function usePending<T extends object>(now: T) {
     typed: () => void (mine.current ??= now),
     /** Komu rozepsaná hodnota patří; bez psaní aktuální prvek. */
     owner: () => mine.current ?? now,
+    /** Je v poli něco rozepsaného? */
+    typing: () => mine.current !== null,
     done: () => void (mine.current = null),
   };
 }

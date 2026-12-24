@@ -2,8 +2,9 @@
 // v mm s kótou v obrázku, krokovač −/+ pro malé počty, zaškrtávátko, výběr a rozbalovač méně častých voleb.
 import { parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { usePending } from '../kit/use-pending.ts';
+import { useValueReset } from '../kit/use-value-reset.ts';
 
 export interface TileItem<V extends string> {
   readonly v: V;
@@ -67,9 +68,8 @@ export function Num(p: {
     pending.done();
     if (ref.current) ref.current.value = String(p.value);
   };
-  // Před vykreslením, ne až po něm: číslo napsané hned po otevření pole by efekt přepsal původním.
-  useLayoutEffect(reset, [p.value]);
-  useLayoutEffect(() => void (tried.current && reset()), [p.of]);
+  useValueReset(p.value, pending.typing, reset);
+  useEffect(() => void (tried.current && reset()), [p.of]);
   const commit = (enter = false) => {
     const own = pending.owner();
     const text = ref.current?.value.trim() ?? '';

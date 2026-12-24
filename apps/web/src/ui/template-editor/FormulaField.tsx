@@ -10,7 +10,8 @@ import {
   type FormulaProblem,
 } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useValueReset } from '../kit/use-value-reset.ts';
 import type { Session } from '../../session/session.ts';
 import {
   liveDraft,
@@ -132,8 +133,11 @@ function useEdit(p: FieldProps, stored: string) {
     });
   };
   // Příkaz pole změnil (Zpět, nabídka) – rozepsaný text už neplatí.
-  // Před vykreslením, ne až po něm: číslo napsané hned po otevření pole by efekt přepsal původním.
-  useLayoutEffect(() => setText(null), [stored]);
+  useValueReset(
+    stored,
+    () => text !== null,
+    () => setText(null),
+  );
   return { input, mine, text, setText, caret, setCaret, now, keys, put };
 }
 

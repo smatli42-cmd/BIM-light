@@ -1,7 +1,8 @@
 // Drobné prvky průvodce a info boxu terénu podle makety: poznámka s ikonou, zaškrtávač, hodnota, číslo s jednotkou.
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
+import { useValueReset } from '../kit/use-value-reset.ts';
 import type { IconName } from '../icons/paths.ts';
 
 export function Note(p: { kind?: 'ok' | 'warn' | 'bad'; icon: IconName; children: ComponentChildren }) {
@@ -59,8 +60,13 @@ export function readNumber(text: string): number | null {
 /** Metry na tři místa; potvrdí Enter nebo opuštění pole, nesmysl vrátí původní hodnotu. */
 export function Meters(p: { value: number; testid: string; label: string; set: (m: number) => void }) {
   const [text, setText] = useState(cz(p.value, 3));
-  // Před vykreslením, ne až po něm: číslo napsané hned po otevření pole by efekt přepsal původním.
-  useLayoutEffect(() => setText(cz(p.value, 3)), [p.value]);
+  const last = useRef(p.value);
+  const typing = () => {
+    const was = last.current;
+    last.current = p.value;
+    return text !== cz(was, 3) && text !== cz(p.value, 3);
+  };
+  useValueReset(p.value, typing, () => setText(cz(p.value, 3)));
   const cancelled = useRef(false);
   const commit = () => {
     const v = cancelled.current ? null : readNumber(text);

@@ -2,7 +2,8 @@
 // vzorcem je FormulaField.tsx.
 import { parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useRef } from 'preact/hooks';
+import { useValueReset } from '../kit/use-value-reset.ts';
 
 interface TextProps {
   readonly value: string;
@@ -20,8 +21,14 @@ export function TextInput(p: TextProps) {
   const shown = useRef(p.value);
   shown.current = p.value;
   const reset = () => void (ref.current && (ref.current.value = shown.current));
-  // Před vykreslením, ne až po něm: číslo napsané hned po otevření pole by efekt přepsal původním.
-  useLayoutEffect(reset, [p.value]);
+  const last = useRef(p.value);
+  const typing = () => {
+    const text = ref.current?.value ?? p.value;
+    const was = last.current;
+    last.current = p.value;
+    return text !== was && text !== p.value;
+  };
+  useValueReset(p.value, typing, reset);
   // Hodnota z pole samotného: panel ho mohl mezitím odebrat a `ref` už je prázdný (prázdno by zrušilo mez míry).
   const commit = (el: HTMLInputElement) => {
     const v = el.value.trim();

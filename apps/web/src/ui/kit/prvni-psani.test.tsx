@@ -89,3 +89,24 @@ it('STAV-tvary-3d (revize 2026-12-24 RR-116): po Enteru pole šablony drží nov
   fire(f, 'blur');
   expect(sent).toEqual(['1200']);
 });
+
+it('STAV-nabytek (revize 2026-12-24 RR-116): číslo napsané hned po změně hodnoty (jiná přihrádka) zůstane, rozepsané před ní se zapíše', async () => {
+  const root = new El('div');
+  const sent: number[] = [];
+  const draw = (value: number) =>
+    render(<Num label="Šířka" testid="n" value={value} on={(v) => sent.push(v)} />, root as never);
+  draw(800);
+  await later();
+  draw(700);
+  const f = byId(root, 'n');
+  f.value = '650';
+  fire(f, 'input');
+  await later();
+  expect(f.value).toBe('650');
+  // Klik v kresbě: nová hodnota přijde dřív než odchod z pole.
+  draw(900);
+  expect(f.value).toBe('650');
+  fire(f, 'blur');
+  await later();
+  expect([sent, f.value]).toEqual([[650], '900']);
+});
