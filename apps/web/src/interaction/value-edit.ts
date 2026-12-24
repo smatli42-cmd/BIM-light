@@ -23,18 +23,6 @@ export const changedOnly =
     if (text.trim() !== shown) commit(text);
   };
 
-/**
- * Odchod z pole klikem jinam potvrdí rozepsané číslo jako u ostatních polí (revize 2026-12-24, 36); nepřepsané
- * pole se jen zavře. Esc ho zavře bez zápisu.
- */
-export function confirmValueEdit(s: Session) {
-  const ed = s.valueEdit;
-  if (!ed) return;
-  s.valueEdit = null;
-  if (ed.typed !== undefined && ed.typed !== ed.value) ed.commit(ed.typed);
-  s.changed();
-}
-
 function centre(r: { x: number; y: number; w: number; h: number }) {
   return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
 }

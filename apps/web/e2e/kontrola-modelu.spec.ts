@@ -36,10 +36,14 @@ async function projectData(page: Page) {
   return { wallId: wallId as string, data: { format: 'bim-light-project', ...(await model(page)) } };
 }
 
+/** Soubor téhož projektu, který má v prohlížeči neuloženou práci: program se zeptá, co otevřít (RD-27). */
+const chooseFile = (page: Page) => page.getByTestId('choice-file').click();
+
 test(`${T}: soubor s otvorem bez stěny se otevře a pruh řekne, co je poškozené`, async ({ page }) => {
   const { wallId, data } = await projectData(page);
   const elements = Object.fromEntries(Object.entries(data.elements).filter(([id]) => id !== wallId));
   await openFile(page, 'poskozeny.bim', { ...data, elements });
+  await chooseFile(page);
   const banner = page.getByTestId('integrity-banner');
   await expect(banner).toContainText('Kontrola modelu: v souboru je');
   await expect(banner).toContainText('nic se nesmazalo');
@@ -60,7 +64,8 @@ test(`${T}: soubor s otvorem bez stěny se otevře a pruh řekne, co je poškoze
 test(`${T}: zdravý soubor se otevře bez pruhu a kontrola hlásí model v pořádku`, async ({ page }) => {
   const { data } = await projectData(page);
   await openFile(page, 'zdravy.bim', data);
-  await expect(page.getByTestId('toast').last()).toContainText('Otevřeno: zdravy.bim');
+  await chooseFile(page);
+  await expect(page.getByTestId('toast').filter({ hasText: 'Otevřeno: zdravy.bim' })).toHaveCount(1);
   await expect(page.getByTestId('integrity-banner')).toHaveCount(0);
   await openGroup(page, 'kontr');
   await page.getByTestId('integrity-run').click();

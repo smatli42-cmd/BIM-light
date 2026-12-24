@@ -2,11 +2,11 @@
 // dostává už převedené události, takže jde testovat i mimo prohlížeč.
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { confirmValueEdit } from '../session/confirm-edit.ts';
 import { isNumberKey } from '../session/ui-state.ts';
 import { cursorOnly } from './cursor-only.ts';
 import { handleKey } from './keyboard.ts';
 import { planSurface, type Surface } from './surface.ts';
-import { confirmValueEdit } from './value-edit.ts';
 import type { KeyInfo, PointerInfo } from './types.ts';
 
 export interface RawPointer {

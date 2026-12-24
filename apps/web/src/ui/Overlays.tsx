@@ -8,7 +8,7 @@ import { useKeepInside } from './keep-inside.ts';
 import { PetPalette } from './PetPalette.tsx';
 import { SegmentMenu } from './SegmentMenu.tsx';
 import { DimActions } from './DimActions.tsx';
-import { confirmValueEdit } from '../interaction/value-edit.ts';
+import { confirmValueEdit } from '../session/confirm-edit.ts';
 import { ownWindow } from '../interaction/tools/draft-edit/dim-surfaces.ts';
 import { useCursor } from './use-session.ts';
 import { is3DFocused } from '../view3d/state.ts';

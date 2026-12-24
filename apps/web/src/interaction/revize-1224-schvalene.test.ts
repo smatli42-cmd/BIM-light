@@ -1,8 +1,10 @@
 // Revize 2026-12-24, body schválené k opravě: klik mimo číslo kóty (36), Stěna z čáry (38), 2D symboly (39).
 import type { Id, Vec2, Wall } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
+import { Viewport } from '../canvas/viewport.ts';
 import { closeEditor2D, newSymbol } from '../session/editor2d.ts';
 import { Session } from '../session/session.ts';
+import { activate } from '../session/windows.ts';
 import { Controller } from './controller.ts';
 import { tempDimViews } from './temp-layout.ts';
 import { editTemp } from './value-edit.ts';
@@ -58,6 +60,17 @@ describe('revize 2026-12-24 / RR-27: klik mimo rozepsané číslo kóty', () => 
     expect(s.valueEdit).toBeNull();
     s.undo();
     expect(length()).toBe(4000);
+  });
+
+  it('RR-27: číslo potvrdí i klik do druhého okna s jiným podlažím', () => {
+    const { s, make, length } = editing();
+    const storeyId = make('storey.insert', { storeyId: s.storeyId, where: 'above' });
+    const other = Object.values(s.model.views).find((v) => v.storeyId === storeyId);
+    s.windows.push({ viewId: other!.id, viewport: new Viewport() });
+    s.valueEdit!.typed = '3000';
+    activate(s, 1);
+    expect(length()).toBe(3000);
+    expect(s.storeyId).toBe(storeyId);
   });
 
   it('RR-27: nepřepsané číslo klik jen zavře a model se nezmění (RR-102)', () => {

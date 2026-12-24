@@ -5,6 +5,7 @@ import type { WindowState } from './screen.ts';
 import type { Session } from './session.ts';
 import { blur3D, close3D, is3DFocused, view3d } from '../view3d/state.ts';
 import { showPlanTab } from './tabs.ts';
+import { confirmValueEdit } from './confirm-edit.ts';
 import { restartTool } from './history.ts';
 
 /** Jedno okno, nebo dvě vedle sebe (druhé začne se stejným pohledem a výřezem). */
@@ -24,6 +25,8 @@ export function setLayout(s: Session, n: 1 | 2) {
 export function activate(s: Session, i: number) {
   blur3D(s);
   if (i === s.active || !s.windows[i]) return;
+  // Jiné podlaží nástroj restartuje a pole zavře: rozepsané číslo se potvrdí dřív.
+  confirmValueEdit(s);
   const storey = s.storeyId;
   s.active = i;
   s.menu = null;

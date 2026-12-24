@@ -121,6 +121,11 @@ export const browserFiles: ProjectFiles = {
       return ref;
     } catch (e) {
       if (cancelled(e)) return null;
+      // Okno smí otevřít jen čerstvý stisk klávesy nebo klik; čekalo-li uložení na jiné, už neplatí.
+      if (e instanceof DOMException && e.name === 'SecurityError')
+        throw new Error('prohlížeč okno pro výběr souboru už nedovolil. Zkus Uložit jako znovu.', {
+          cause: e,
+        });
       throw e;
     }
   },
