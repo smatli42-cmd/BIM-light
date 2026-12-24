@@ -1,6 +1,7 @@
 // Příkazy skladeb (krok 3 editoru typů, koncepce rozhraní 11a): přejmenovat, „Použít pro“ (stěna,
 // deska, střecha), přiřadit skladbu pásu typu stěny, smazat nepoužitou. Vrstvy skladby se mění příkazy
 // wallType.* (addLayer, updateLayer…) – změna platí pro všechny typy, které skladbu sdílejí.
+import { mainBandIndex } from '../../wall-type/bands.ts';
 import { compositionUsers } from '../../composition/store.ts';
 import { roofTypeUsers } from '../../roof/queries.ts';
 import { slabTypeUsers } from '../../slab/queries.ts';
@@ -74,7 +75,7 @@ export const wallTypeSetComposition = defineCommand<{ typeId: Id; compositionId:
   name: 'wallType.setComposition',
   label: 'Skladba typu stěny',
   description:
-    'Přiřadí pásu typu stěny (bandIndex, výchozí 0) existující skladbu: typ převezme její vrstvy a od teď ' +
+    'Přiřadí pásu typu stěny (bandIndex, výchozí hlavní) existující skladbu: typ převezme její vrstvy a od teď ' +
     'ji sdílí s ostatními typy (úprava vrstev platí pro všechny). Skladba musí být „pro stěnu“.',
   group: 'Typ stěny',
   params: S.object({ typeId: S.id, compositionId: S.id, bandIndex: BAND_INDEX }, ['typeId', 'compositionId']),
@@ -82,7 +83,7 @@ export const wallTypeSetComposition = defineCommand<{ typeId: Id; compositionId:
     const t = wallTypeOf(model, p.typeId);
     const c = compositionOf(model, p.compositionId);
     if (!c.use.wall) fail('invalid', `Skladba „${c.name}“ není určená pro stěnu`);
-    const bi = p.bandIndex ?? 0;
+    const bi = p.bandIndex ?? mainBandIndex(t);
     bandOf(t, bi);
     const bands = t.bands.map((b, i) => (i === bi ? { ...b, compositionId: c.id, layers: c.layers } : b));
     return { model: putValidType(model, { ...t, bands }) };

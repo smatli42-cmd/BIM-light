@@ -1,6 +1,7 @@
 // Příkazy vrstev společné všem skladbám (docs/maketa-editor-typu-ostatni.md 2.1): rozdělit vrstvu, kopie vrstvy
 // a vlastní kopie sdílené skladby jen pro jeden typ. Skladba je jedna pro stěny, desky i střechy, proto se
 // vrstva určí skladbou a pořadím v datech (0 = vnitřní / spodní strana).
+import { mainBandIndex } from '../../wall-type/bands.ts';
 import type { Composition } from '../../composition/types.ts';
 import { compositionUserCount } from '../../composition/user-count.ts';
 import type { Id } from '../../ids/index.ts';
@@ -95,12 +96,12 @@ export const compositionMakeOwn = defineCommand<{ typeId: Id; bandIndex?: number
   label: 'Skladba jen pro tento typ',
   description:
     'Typ stěny, desky nebo střechy, který sdílí skladbu s jinými typy, dostane její vlastní kopii: další ' +
-    'úpravy vrstev už ostatní typy nezmění. bandIndex = výškový pás typu stěny (výchozí 0). Vrací id skladby.',
+    'úpravy vrstev už ostatní typy nezmění. bandIndex = výškový pás typu stěny (výchozí hlavní). Vrací id skladby.',
   group: GROUP,
   params: S.object({ typeId: S.id, bandIndex: BAND_INDEX }, ['typeId']),
   run(model, p, ctx) {
-    const band = p.bandIndex ?? 0;
     const wall = model.wallTypes[p.typeId];
+    const band = p.bandIndex ?? (wall ? mainBandIndex(wall) : 0);
     const type = wall ?? model.slabTypes[p.typeId] ?? model.roofTypes[p.typeId];
     if (!type) fail('not-found', `Typ ${p.typeId} neexistuje`);
     const from = wall ? bandOf(wall, band).compositionId : 'compositionId' in type ? type.compositionId : '';

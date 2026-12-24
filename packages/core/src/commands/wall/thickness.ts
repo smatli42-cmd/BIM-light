@@ -4,10 +4,11 @@ import { REFERENCE_LINES } from '../../wall/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { bandAt, bandThickness, DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
+import { bandThickness, DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts';
 import { wallSection } from '../../wall/queries.ts';
 import { slantedLine } from '../../wall/taper.ts';
 import type { ReferenceLine, WallType } from '../../wall/types.ts';
+import { mainBandOf } from '../../wall-type/bands.ts';
 import { bandWithDelta, sameComposition, sameWraps, typeHasCore } from '../../wall-type/composition.ts';
 import { freeTypeName, putValidType } from '../wall-type/shared.ts';
 import { wallOf, wallTypeOf } from '../lookup.ts';
@@ -17,7 +18,7 @@ import { idList, WALL_IDS } from './shared.ts';
 
 /** Existující typ se stejnou skladbou, nebo nový (katalog kreslení 6; mění se jádro). */
 function typeForThickness(model: Model, type: WallType, thickness: number, newId: () => Id) {
-  const delta = thickness - bandThickness(bandAt(type, DEFAULT_CUT_HEIGHT));
+  const delta = thickness - bandThickness(mainBandOf(type));
   if (Math.abs(delta) < 0.001) return { type, isNew: false };
   const bands = type.bands.map((b) => bandWithDelta(b, delta));
   if (bands.some((b) => b.layers.some((l) => l.thickness <= 0)))
@@ -43,7 +44,7 @@ export const wallSetThickness = defineCommand<{ wallIds?: Id[]; wallId?: Id; thi
   description:
     'Změní tloušťku stěn (wallIds; jedna stěna i wallId): každé přiřadí existující typ se stejnou skladbou, ' +
     'nebo vytvoří nový. Mění se jádro (nejtlustší vrstva jádra, bez jádra nejtlustší vrstva), povrchové ' +
-    'vrstvy zůstanou; referenční čára zůstane na místě. Všechno, nebo nic – jeden krok Zpět.',
+    'vrstvy zůstanou; u typu s výškovými pásy je to tloušťka hlavního pásu, ostatní se změní o stejný rozdíl; referenční čára zůstane na místě. Všechno, nebo nic – jeden krok Zpět.',
   group: 'Stěna',
   params: S.object({ wallIds: WALL_IDS, wallId: ONE, thickness: S.number('mm', { exclusiveMinimum: 0 }) }, [
     'thickness',

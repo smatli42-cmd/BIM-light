@@ -122,5 +122,7 @@ Stěna z ukázky: hlavní pás omítka 10 · zdivo 300 · izolace 160 · omítka
     3000 mm, u vysokých spodních pásů tolik, aby z hlavního zbylo 800 mm.
 24. **Jedna strana přes volný konec** překryje celé čelo. Maketa kreslí jen půlku a zbytek by zůstal holý.
 25. **Náhled 3D** ukazuje vybraný pás se všemi vrstvami, celou stěnu s pásy ukazuje Celá výška a model.
+26. **Hlavní pás je výchozí:** příkaz vrstvy bez čísla pásu mění hlavní pás, tloušťka stěny je tloušťka hlavního pásu
+    a „líc jádra“ se řídí jádrem hlavního pásu. Přetřený líc soklu jde při dělení a mazání pásů se svým pásem.
 
 Výpočet U je jeden (`thermalOf`), berou ho i popisky a výkaz stěn (`wallUValue`).
