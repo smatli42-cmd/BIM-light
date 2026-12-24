@@ -40,10 +40,11 @@ export function skeletonCenter(
 ): { center: Vec2[]; segments: number[] } {
   const center: Vec2[] = [];
   const segments: number[] = [];
-  const axis = (f: SkeletonFlight): Vec2[] =>
-    f.winders
-      ? f.edges.map(([l, r]) => mid(l, r)) // obecné okraje (K1c): středy hran stupňů
-      : [f.start, mid(...(f.edges[f.edges.length - 1] as [Vec2, Vec2]))];
+  const axis = (f: SkeletonFlight): Vec2[] => {
+    const last = mid(...(f.edges[f.edges.length - 1] as [Vec2, Vec2]));
+    // Obecné okraje (K1c): středy hran stupňů; rameno s jedinou výškou má jen jednu hranu (RD-52).
+    return f.winders && f.edges.length > 1 ? f.edges.map(([l, r]) => mid(l, r)) : [f.start, last];
+  };
   flights.forEach((f, i) => {
     const ax = axis(f);
     const prev = flights[i - 1];
