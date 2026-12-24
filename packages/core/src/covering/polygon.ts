@@ -70,17 +70,42 @@ export const polygonsArea = (polys: readonly PlanePolygon[]): number =>
     0,
   );
 
+/** Obrysy uzavřené jako výstup knihovny (první bod i na konci). */
+const closedRings = (m: MultiPolygon): MultiPolygon =>
+  m.map((poly) => poly.map((r) => [...r, r[0] as Ring[number]]));
+
+/**
+ * Sjednocení všech najednou; když selže (překryté stěny dvou domů se společným rohem, RD-62), skládá se po
+ * jednom a co nejde přidat, zůstane samostatně – horší obrys místo pádu.
+ */
+function joined(multis: readonly MultiPolygon[], op: ClipOp = pc.union): MultiPolygon {
+  const [first = [], ...rest] = multis;
+  try {
+    return robust(op, first, ...rest);
+  } catch {
+    let acc = closedRings(first);
+    const alone: MultiPolygon = [];
+    for (const m of rest)
+      try {
+        acc = robust(op, acc, m);
+      } catch {
+        alone.push(...closedRings(m));
+      }
+    return [...acc, ...alone];
+  }
+}
+
 /** Sjednocení mnohoúhelníků (obrys + díry) a dalších obrysů. */
 export function union(a: readonly PlanePolygon[], add: readonly (readonly Vec2[])[]): PlanePolygon[] {
   if (!add.length) return [...a];
-  return fromMulti(robust(pc.union, toMulti(a), ...add.map((c) => [[ring(c)]] as MultiPolygon)));
+  return fromMulti(joined([toMulti(a), ...add.map((c) => [[ring(c)]] as MultiPolygon)]));
 }
 
 /** Sjednocení dvou sad ploch (i s dírami). */
 export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {
   if (!b.length) return [...a];
   if (!a.length) return [...b];
-  return fromMulti(robust(pc.union, toMulti(a), toMulti(b)));
+  return fromMulti(joined([toMulti(a), toMulti(b)]));
 }
 
 /**
@@ -92,20 +117,5 @@ export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[])
 export function unionRings(rings: readonly (readonly Vec2[])[], op: ClipOp = pc.union): PlanePolygon[] {
   const solid = rings.filter((r) => r.length >= 3 && Math.abs(signedArea(r)) > 1);
   const multis = solid.map((r) => [[ring(r)]] as MultiPolygon);
-  const [first, ...rest] = multis;
-  if (!first) return [];
-  try {
-    return fromMulti(robust(op, first, ...rest));
-  } catch {
-    let acc: MultiPolygon = first;
-    const alone: MultiPolygon = [];
-    for (const m of rest)
-      try {
-        acc = robust(op, acc, m);
-      } catch {
-        // Knihovna vrací obrysy uzavřené (první bod i na konci) – samostatný obrys se uzavře stejně.
-        alone.push(...m.map((poly) => poly.map((r) => [...r, r[0] as Ring[number]])));
-      }
-    return fromMulti([...acc, ...alone]);
-  }
+  return multis.length ? fromMulti(joined(multis, op)) : [];
 }

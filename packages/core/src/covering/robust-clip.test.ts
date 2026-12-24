@@ -3,7 +3,8 @@
 // Bez opravy test nikdy neskončí (ne jen neprojde).
 import { describe, expect, it } from 'vitest';
 import type { MultiPolygon } from 'polygon-clipping';
-import { differenceNear, polygonsArea } from './polygon.ts';
+import { pointInPolygon } from '../selection/pick.ts';
+import { differenceNear, polygonsArea, union } from './polygon.ts';
 import { welded } from './robust-clip.ts';
 
 const P = 10096.603918765679;
@@ -41,5 +42,31 @@ describe('revize 2026-12-24 RD-56: průnik vrstev střechy se nezacyklí', () =>
     ];
     const input = [a, a];
     expect(welded(input)).toBe(input);
+  });
+});
+
+describe('revize 2026-12-24 RD-62: překryté stěny dvou domů se společným rohem', () => {
+  // prettier-ignore
+  const WALLS = [
+    [[0, 0], [0, 0], [10000, 0], [10000, 0], [9700, 300], [300, 300]],
+    [[10000, 8000], [10000, 8000], [0, 8000], [0, 8000], [300, 7700], [9700, 7700]],
+    [[0, 8000], [0, 8000], [0, 0], [0, 0], [300, 300], [300, 7699.999999999999]],
+    [[0, 0], [28000, 0], [27535, 465], [465, 465]],
+    [[28000, 9001], [0, 9000], [465.0000000000002, 8535.0166068463], [27535, 8535.983392560585]],
+    [[0, 9000], [0, 125], [465, 125], [465, 8535.0166068463]],
+    [[0, 125], [0, 0], [125, 125]],
+    [[300, 6000], [4000, 6000], [4000, 6300], [300, 6300]],
+  ].map((r) => r.map(([x = 0, y = 0]) => ({ x, y })));
+
+  it('RD-62: sjednocení nespadne a pokryje každou stěnu', () => {
+    const all = union([], WALLS);
+    for (const wall of WALLS) {
+      const c = { x: 0, y: 0 };
+      for (const p of wall) [c.x, c.y] = [c.x + p.x / wall.length, c.y + p.y / wall.length];
+      expect(
+        all.some((a) => pointInPolygon(c, a.outer)),
+        JSON.stringify(c),
+      ).toBe(true);
+    }
   });
 });
