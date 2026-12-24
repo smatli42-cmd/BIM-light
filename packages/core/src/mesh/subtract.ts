@@ -16,13 +16,21 @@ import { at, type TriMesh } from './types.ts';
 /** Bod leží na vyznačené hraně, když je k ní blíž než tolik (mm). */
 const ON_EDGE = 1e-3;
 
-function kernelMesh(m: TriMesh): KernelMesh {
-  return {
-    points: Float64Array.from(m.points.flatMap((p) => [p.x, p.y, p.z])),
-    triangles: Uint32Array.from(m.triangles),
-    faces: facePatches(m),
+/** Vypočte pro síť jednou; stejná tělesa se při zaoblení spoje sjednocují dvakrát. */
+function perMesh<T>(make: (m: TriMesh) => T): (m: TriMesh) => T {
+  const known = new WeakMap<TriMesh, { readonly out: T }>();
+  return (m) => {
+    const own = known.get(m) ?? { out: make(m) };
+    known.set(m, own);
+    return own.out;
   };
 }
+
+const kernelMesh = perMesh((m): KernelMesh => ({
+  points: Float64Array.from(m.points.flatMap((p) => [p.x, p.y, p.z])),
+  triangles: Uint32Array.from(m.triangles),
+  faces: facePatches(m),
+}));
 
 const keyOf = (p: Vec3) => `${Math.round(p.x * 1e4)},${Math.round(p.y * 1e4)},${Math.round(p.z * 1e4)}`;
 
@@ -45,14 +53,41 @@ function parallel(p: Vec3, q: Vec3, a: Vec3, b: Vec3): boolean {
 
 export type Kind = 'none' | 'edge' | 'always';
 
+interface Segment {
+  readonly a: Vec3;
+  readonly b: Vec3;
+  readonly kind: Kind;
+}
+const AXES = ['x', 'y', 'z'] as const;
+const BINS = 64;
+
+/** Úsečky, které mohou vést bodem: přihrádky podle každé osy, vezme se ta nejkratší. */
+function segmentsAt(list: readonly Segment[]): (p: Vec3) => readonly Segment[] {
+  const slabs = AXES.map((k) => {
+    const all = list.flatMap((s) => [s.a[k], s.b[k]]);
+    const lo = all.reduce((x, y) => Math.min(x, y), Infinity) - 1;
+    const step = (all.reduce((x, y) => Math.max(x, y), -Infinity) + 1 - lo) / BINS;
+    const bins: Segment[][] = Array.from({ length: BINS }, () => []);
+    const bin = (v: number) => Math.floor((v - lo) / step);
+    for (const s of list) {
+      const [from, to] = s.a[k] < s.b[k] ? [s.a[k], s.b[k]] : [s.b[k], s.a[k]];
+      for (let i = bin(from - ON_EDGE); i <= bin(to + ON_EDGE); i++) bins[i]?.push(s);
+    }
+    return (p: Vec3) => bins[bin(p[k])] ?? [];
+  });
+  return (p) => slabs.map((f) => f(p)).reduce((x, y) => (y.length < x.length ? y : x));
+}
+
 /** Vyznačené hrany vstupní sítě: je úsečka výsledku (její konce) kus některé z nich? */
-export function marksOf(m: TriMesh): (p: Vec3, q: Vec3) => Kind {
+export const marksOf = perMesh(findMarks);
+
+function findMarks(m: TriMesh): (p: Vec3, q: Vec3) => Kind {
   const n = m.points.length;
   const known = new Map(m.points.map((p, i) => [keyOf(p), i]));
   const kinds = new Map<number, Kind>();
   const onMark = new Set<number>();
   const always = new Set(m.always ?? []);
-  const segments: { a: Vec3; b: Vec3; kind: Kind }[] = [];
+  const segments: Segment[] = [];
   m.edges.forEach((line, e) => {
     const kind = always.has(e) ? 'always' : 'edge';
     line.slice(1).forEach((b, i) => {
@@ -62,6 +97,7 @@ export function marksOf(m: TriMesh): (p: Vec3, q: Vec3) => Kind {
       segments.push({ a: at(m.points, a), b: at(m.points, b), kind });
     });
   });
+  const around = segmentsAt(segments);
   return (p, q) => {
     const [i, j] = [known.get(keyOf(p)), known.get(keyOf(q))];
     const own = i !== undefined && j !== undefined && kinds.get(edgeKey(i, j, n));
@@ -69,7 +105,7 @@ export function marksOf(m: TriMesh): (p: Vec3, q: Vec3) => Kind {
     // Úsečka zkrácená řezem nebo spojená z několika: střed leží na vyznačené hraně a má její směr.
     if ((i !== undefined && !onMark.has(i)) || (j !== undefined && !onMark.has(j))) return 'none';
     const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2 };
-    return segments.find((s) => near(mid, s.a, s.b) && parallel(p, q, s.a, s.b))?.kind ?? 'none';
+    return around(mid).find((s) => near(mid, s.a, s.b) && parallel(p, q, s.a, s.b))?.kind ?? 'none';
   };
 }
 

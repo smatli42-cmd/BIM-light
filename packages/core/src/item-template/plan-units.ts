@@ -76,12 +76,30 @@ const single = (s: PartSolid, ring: readonly Vec2[]): PlanUnit[] => [
 /** Pohled shora na síť. */
 const TOP: MeshView = { flat: (p) => ({ x: p.x, y: p.y }), depth: (p) => -p.z };
 
-/** Síť shora: silueta (s otvory) a vyznačené hrany; hrany nese první plocha. */
-function meshUnits(s: PartSolid, m: TriMesh): PlanUnit[] {
+/** Těleso shora bez švů. */
+function bodyOf(m: TriMesh) {
+  const { seams: _, ...plain } = m;
   const shape = meshSilhouette(m, TOP, FULL_DEPTH);
   const ray = rayDepth(m, TOP, FULL_DEPTH.near);
-  const { seams: own, ...plain } = m;
-  const lines = visibleEdges(plain, TOP, ray, FULL_DEPTH, shape);
+  return { shape, ray, lines: visibleEdges(plain, TOP, ray, FULL_DEPTH, shape) };
+}
+/** Stejné těleso mají podrobnosti, které se liší jen švy (podle pole trojúhelníků). */
+const BODIES = new WeakMap<TriMesh['triangles'], { m: TriMesh; body: ReturnType<typeof bodyOf> }>();
+const isSame = (a: TriMesh, b: TriMesh) =>
+  a.points === b.points && a.edges === b.edges && a.always === b.always && a.folds === b.folds;
+
+function bodyFromTop(m: TriMesh) {
+  const old = BODIES.get(m.triangles);
+  if (old && isSame(old.m, m)) return old.body;
+  const body = bodyOf(m);
+  BODIES.set(m.triangles, { m, body });
+  return body;
+}
+
+/** Síť shora: silueta (s otvory) a vyznačené hrany; hrany nese první plocha. */
+function meshUnits(s: PartSolid, m: TriMesh): PlanUnit[] {
+  const { shape, ray, lines } = bodyFromTop(m);
+  const { seams: own } = m;
   const seams = own
     ? visibleEdges({ points: [], triangles: [], edges: [], seams: own }, TOP, ray, FULL_DEPTH, shape)
     : [];

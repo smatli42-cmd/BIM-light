@@ -72,9 +72,18 @@ function casesOf(params: readonly ParamDef[]): { label: string; params: Record<s
 
 /** Zkouška rozsahů šablony. */
 export function flexTemplate(d: CustomTemplateDef, profiles: TemplateProfiles = {}): FlexResult {
-  const cases = casesOf(d.params ?? []);
+  const params = d.params ?? [];
+  const cases = casesOf(params);
+  // Výchozí hodnota každé míry je tentýž případ – složitý tvar se spočítá jednou.
+  const known = new Map<string, string[]>();
+  const problems = (own: FlexCase['params']): string[] => {
+    const key = JSON.stringify(params.map((p) => own[p.key] ?? p.default));
+    const found = known.get(key) ?? caseProblems(d, evaluateTemplate(d, own, profiles));
+    known.set(key, found);
+    return found;
+  };
   const failed = cases
-    .map((c) => ({ ...c, problems: caseProblems(d, evaluateTemplate(d, c.params, profiles)) }))
+    .map((c) => ({ ...c, problems: problems(c.params) }))
     .filter((c) => c.problems.length > 0);
   return { ok: failed.length === 0, tried: cases.length, failed };
 }
