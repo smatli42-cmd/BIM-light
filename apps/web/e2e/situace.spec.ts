@@ -1,13 +1,14 @@
-// Prohlížečové testy situace (navrh-situace kap. 8, etapa S1) s falešnými odpověďmi ČÚZK: okno pohledu, posun čísla,
+// Prohlížečové testy situace (navrh-situace kap. 8, etapy S1 a S2) s falešnými odpověďmi ČÚZK: okno pohledu, posun čísla,
 // Přidat podklady, výpadek snímku a tisk bez internetu. Skutečné služby se nevolají.
 import { readFileSync } from 'node:fs';
+import { areasAnswer } from '../src/ui/terrain/fake-cuzk-map.ts';
 import { answer } from '../src/ui/terrain/fake-cuzk.ts';
 import { expect, test, type Page } from './base.ts';
 
-const CUZK = /ags\.cuzk\.gov\.cz/;
+const CUZK = /(ags|services)\.cuzk\.gov\.cz/;
 
-/** Falešná síť; `noPhoto` = snímek neodpovídá. Vrací adresy, které program volal. */
-async function fakeNet(page: Page, state = { noPhoto: false }) {
+/** Falešná síť; `noPhoto` = snímek neodpovídá, `noMap` = území bez digitální mapy. Vrací adresy, které program volal. */
+async function fakeNet(page: Page, state: { noPhoto?: boolean; noMap?: boolean } = {}) {
   const asked: string[] = [];
   await page.route(CUZK, async (route) => {
     const url = route.request().url();
@@ -15,7 +16,7 @@ async function fakeNet(page: Page, state = { noPhoto: false }) {
     if (state.noPhoto && url.includes('ORTOFOTO')) return route.abort();
     return route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
-      body: Buffer.from(answer(url)),
+      body: Buffer.from(state.noMap && url.includes('MapServer/7') ? areasAnswer(false) : answer(url)),
     });
   });
   return asked;
@@ -100,4 +101,79 @@ test('navrh-situace S1 6: bez internetu se situace vytiskne do PDF i se snímkem
   // Snímek je v souboru jako obrázek JPEG, zdroj je v kresbě (hlídá site-plan.test.ts).
   const pdf = readFileSync(await (await file).path()).toString('latin1');
   expect(pdf).toContain('/DCTDecode');
+});
+
+/** Ukázka S2 s otevřeným pohledem podle názvu. */
+async function openSheets(page: Page, view: string) {
+  await page.setViewportSize({ width: 1600, height: 950 });
+  await page.goto('./?ukazka=situace-vykresy');
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('saved-view').filter({ hasText: view }).click();
+  await expect(page.getByTestId('site-canvas')).toBeVisible();
+}
+
+test('navrh-situace S2 1, 5: výkres C.3 – vypnuté vrstevnice zmizí i z legendy, předvolba přestaví list', async ({
+  page,
+}) => {
+  const asked = await fakeNet(page);
+  await openSheets(page, 'Koordinační situace');
+  await page.getByTestId('ib-group-sit-pohled-head').click();
+  await page.getByTestId('site-sheet').click();
+  await expect(page.getByTestId('infobox-sub')).toHaveText('pohled na výkrese C.3');
+  await page.getByTestId('ib-group-sit-legenda-head').click();
+  await expect(page.getByTestId('site-legend')).toContainText('vrstevnice po 0,5 m');
+  await page.getByLabel('Vrstevnice').uncheck();
+  await expect(page.getByTestId('site-legend')).not.toContainText('vrstevnice');
+  await page.getByTestId('ib-group-sit-zdroj-head').click();
+  await expect(page.getByTestId('site-credit')).toContainText('ČÚZK, 2026, CC BY 4.0');
+  // Číslo C.2 už jiný výkres má, zůstane tedy název a měřítko nové předvolby.
+  await page.getByTestId('site-preset').selectOption('c2');
+  await expect(page.getByTestId('ib-group-sit-predvolba-sum')).toHaveText('C.2, 1 : 500');
+  await expect(page.getByTestId('site-legend')).toContainText('dotčený pozemek');
+  // Předvolby, přepínače ani výkres se na nic neptají.
+  expect(asked).toEqual([]);
+});
+
+test('navrh-situace S2 4: tabulka pozemků – klik na řádek, vlastník jen ručně, odkaz do katastru', async ({
+  page,
+}) => {
+  await openSheets(page, 'Koordinační situace');
+  await page.getByTestId('ib-group-sit-pozemky-head').click();
+  await page.getByTestId('plot-table-open').click();
+  await expect(page.getByTestId('site-label')).toHaveText('Koordinační situace · Pozemky');
+  const table = page.getByTestId('plot-table');
+  await expect(table).toContainText('stavba SO 01');
+  await expect(table).not.toContainText('Vlastník');
+  await page.getByTestId('plot-column-owner').check();
+  await expect(table.getByRole('columnheader').last()).toHaveText('Vlastník');
+  const row = page.getByTestId('plot-row').filter({ hasText: '2281/1' }).first();
+  await row.click();
+  await expect(row.getByRole('cell').last()).toHaveText('');
+  await page.getByTestId('parcel-owner').fill('Obec Vzorov');
+  await page.getByTestId('parcel-owner').press('Enter');
+  await expect(row.getByRole('cell').last()).toHaveText('Obec Vzorov');
+  await expect(page.getByTestId('parcel-cadastre-page')).toHaveAttribute(
+    'href',
+    /^https:\/\/nahlizenidokn\.cuzk\.gov\.cz\/MapaIdentifikace\.aspx\?l=KN&x=-\d+&y=-\d+$/,
+  );
+  await page.getByTestId('plot-table-close').click();
+  await expect(table).toHaveCount(0);
+});
+
+test('navrh-situace S2 6: území bez digitální mapy řekne důvod a stáhne obrázek mapy', async ({ page }) => {
+  const asked = await fakeNet(page, { noMap: true });
+  await openSite(page);
+  await page.getByTestId('view-new-site').click();
+  await page.getByTestId('site-add').click();
+  await page.getByTestId('add-sheet-c2').click();
+  await expect(page.getByTestId('add-want-cadastre')).toBeChecked();
+  expect(asked).toEqual([]);
+  await page.getByTestId('add-download').click();
+  await expect(page.getByTestId('add-no-map')).toContainText(
+    'Území Vinohrady nemá digitální katastrální mapu',
+  );
+  await page.getByTestId('add-picture').click();
+  await expect(page.getByTestId('add-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('backdrop-on-cadastreImage')).toBeChecked();
+  expect(asked.some((u) => u.includes('/dxf/'))).toBe(false);
 });

@@ -13,6 +13,18 @@ Návrh `docs/navrh-situace.md` (schváleno 23. 12. 2026), maketa v jeho kap. 10.
 - **Okno:** `ui/site/` (plátno, info box, Přidat podklady `add.ts`, Zkontrolovat `check.ts`), výběr a tažení čísla
   `interaction/site/`. Události plátna jsou společné s řezem (`interaction/canvas-events.ts`).
 
+## Na náhledu – S2 výkresy C.1, C.2 a C.3 (2026-12-24, SCHEMA 160, čeká na schválení)
+
+Ukázka `?ukazka=situace-vykresy`, náhled `nahledy/situace-s2`. Bez přepínače: mění se formát dat.
+
+- **Předvolby** jsou data (`site-plan/presets.ts`), nastaví podklady, vzhled, měřítko a výřez pohledu:
+  `situace.applyPreset`, `situace.setUp` (sever / podle domu), `situace.createSheet` (list s legendou nad razítkem).
+- **Nové podklady:** katastrální mapa z DXF katastrálního území (`terrain/cuzk/dxf-map.ts`), názvy ulic a adresy, topografická
+  mapa, obrázek katastrální mapy, vrstevnice z terénu, barvy pozemků. Příkazy `site.setCadastre`, `site.setNames`.
+- **Stažení** (`site-plan/download.ts`) mají společné okno *Přidat podklady* a nástroj mostu `site_fetchBackdrops`.
+- **Odstupy** (`site-plan/setbacks.ts`) jsou kóty počítané z modelu, dotaz `site.setbacks`.
+- **Tabulka pozemků** je výkaz se zdrojem `plots`, **legenda** výkaz `site-legend`. Ruční údaje ukládá `site.updateParcel`.
+
 ## Naměřeno
 
 Praha, Riegrovy sady, okno 1600 × 950 bez grafické karty, 23. 12. 2026:
@@ -49,7 +61,26 @@ na stranu, asi 6 MB).
 15. **Delete a šipky v situaci nic nedělají**, i když je ve vedlejším okně něco vybrané.
 16. **Vzdálený druhý výřez parcel** se s prvním neslučuje; *Zkontrolovat* pak hlídá ten novější.
 
+### S2
+
+17. **Budovy a značky z DXF, hranice vždy z parcel RÚIAN.** Tak sedí s čísly a dají se vybrat. Texty z DXF se neberou.
+18. **Značky a písmo mají stálou velikost na papíře**, v každém měřítku stejnou.
+19. **Odstupy ukazuje předvolba C.3**, v C.1 a C.2 jsou skryté; zapneš je v info boxu ▸ *Pohled*.
+20. **Předvolba nic nestahuje.** Chybí-li podklad, program to jen řekne.
+21. **Předvolba přepíše vzhled situace v pohledu**, vlastní pojmenování a podklady v projektu nechá.
+22. **Letecký snímek je ve všech třech předvolbách vypnutý**, i když se s nimi stáhne; hláška po stažení to řekne.
+23. **Dům stojí na výkrese vlevo od středu**, aby ho nezakryla legenda a razítko.
+24. **Výkres** se zařadí do složky *Situační výkresy*, číslo C.1 až C.3 dostane, když je volné. Formát A3, A3 a A2.
+25. **Změna předvolby na výkrese** přestaví i list, který z předvolby vznikl: formát, číslo i název.
+26. **Uvedení zdroje** stojí v legendě nad razítkem. Zmizí, jen když není vidět žádný podklad ČÚZK.
+27. **Území bez digitální mapy:** parcely se stáhnou jako dřív, místo DXF se nabídne obrázek mapy.
+28. **Tabulka pozemků** ukáže řešený, dotčené a sousední pozemky a neoznačené do 20 m jako *okolí*. Sloupec *Čím* doplní
+    program (stavba, společná hranice, přes ulici), ruční text má přednost.
+29. **Vlastník** je sloupec vypnutý a prázdný. Odkaz do nahlížení otevře stránku ČÚZK až po kliku.
+30. **Název ulice** se vyhne stavbě a číslům parcel, jinak se vynechá.
+31. **Snímek leží nad topografickou mapou**, i když se stáhnou spolu.
+
 ## Zatím nejde
 
-- Etapy S2 až S5: DXF katastru, topografická mapa, ulice, vrstevnice, odstupy, sítě, ochrany v místě, okolní domy.
-- Vlastní obrázek jako podklad a otočení situace podle domu.
+- Etapy S3 až S5: polohopis, sítě, ochrany v místě, okolní domy, zpevněné plochy.
+- Vlastní obrázek jako podklad.
