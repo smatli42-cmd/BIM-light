@@ -67,11 +67,15 @@ function collector() {
 function runWorker(queue, results, inputs, steps) {
   const skip = process.argv.includes('--bez') ? ['--bez', arg('bez')] : [];
   return new Promise((resolve) => {
-    let [child, now, timer] = [null, null, null];
-    const hung = () => {
+    let [child, now, timer, killed] = [null, null, null, false];
+    const lost = (what, message) => {
       const { seed, step, base } = now ?? {};
-      const signature = `zacyklení | ${step?.name ?? 'výstupy'}`;
-      results.add({ signature, message: 'krok neskončil', seed, base, steps: step ? [step] : [] });
+      const signature = `${what} | ${step?.name ?? 'výstupy'}`;
+      results.add({ signature, message, seed, base, steps: step ? [step] : [] });
+    };
+    const hung = () => {
+      lost('zacyklení', 'krok neskončil');
+      killed = true;
       child.kill();
     };
     const watch = () => {
@@ -97,8 +101,11 @@ function runWorker(queue, results, inputs, steps) {
         }
         give();
       });
-      child.on('exit', () => {
+      child.on('exit', (code) => {
         clearTimeout(timer);
+        // Došlá paměť proces ukončí bez zprávy – i to je nález.
+        if (code && !killed) lost('pád procesu', `proces skončil s kódem ${code} (nejspíš došla paměť)`);
+        killed = false;
         if (queue.empty()) resolve();
         else start();
       });

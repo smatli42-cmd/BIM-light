@@ -42,7 +42,7 @@ node tools/zatez.mjs --od 1 --do 400 --kroku 60 --jader 2
 | `--bez a.b,c.d` | tyhle příkazy nevolat (známý, zatím neopravený nález) |
 
 Za minutu projde asi 30 semínek. Nálezy se zapisují průběžně do `node_modules/.cache/zatez/nalezy.json`; každý má
-nejmenší posloupnost příkazů, která ho ukáže. Krok delší než 2 minuty se hlásí jako zacyklení.
+nejmenší posloupnost příkazů, která ho ukáže. Krok delší než 2 minuty se hlásí jako zacyklení, proces ukončený bez výsledku (došla paměť) jako pád procesu.
 
 **Semínko platí jen pro stejný kód:** přibude-li příkaz nebo ukázka, dá stejné číslo jiný průběh. Proto se z každého
 nálezu dělá obyčejný test se zkrácenou posloupností u opraveného místa.

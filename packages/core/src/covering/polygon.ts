@@ -35,9 +35,20 @@ function fromMulti(m: MultiPolygon): PlanePolygon[] {
 export const planePolygon = (outer: readonly Vec2[]): PlanePolygon[] =>
   fromMulti(robust(pc.union, toMulti([{ outer, holes: [] }])));
 
-/** A minus otvory. */
+/** Víc otvorů než MANY se odečítá po dávkách – paměť knihovny roste s druhou mocninou počtu překrytých otvorů. */
+const MANY = 300;
+const BATCH = 20;
+
+function inBatches(a: readonly PlanePolygon[], cut: readonly (readonly Vec2[])[]): PlanePolygon[] {
+  let left = [...a];
+  for (let i = 0; i < cut.length && left.length; i += BATCH) left = difference(left, cut.slice(i, i + BATCH));
+  return left;
+}
+
+/** A minus otvory. Stovky překrytých otvorů (dům plný krokví před stěnou) najednou vyčerpaly paměť (RD-116). */
 export function difference(a: readonly PlanePolygon[], cut: readonly (readonly Vec2[])[]): PlanePolygon[] {
   if (!cut.length || !a.length) return [...a];
+  if (cut.length > MANY) return inBatches(a, cut);
   return fromMulti(robust(pc.difference, toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)));
 }
 
