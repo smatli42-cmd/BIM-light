@@ -35,6 +35,9 @@ export function facePlanes(faces: readonly (readonly Vec3[])[]): ElementPlanes {
   return out;
 }
 
+/** Osa v líci prvku (do 0,5 mm) ho ještě protíná – jinak o řezu rozhodují setiny milimetru (RD-95). */
+const IN_FACE = 0.5;
+
 /**
  * Vstup a výstup přímky p0 + out·t do konvexního tělesa (roviny s normálou ven); null = přímka těleso mine.
  * Rovina řezu má normálu ve směru `out` (ven z kresleného trámu).
@@ -46,7 +49,7 @@ export function boxHit(p0: Vec3, out: Vec3, planes: readonly Plane[]): { near: P
     const dn = dot3(out, pl.n);
     const d0 = dot3(sub3(p0, pl.p), pl.n);
     if (Math.abs(dn) < 1e-9) {
-      if (d0 > 1e-6) return null;
+      if (d0 > IN_FACE) return null;
       continue;
     }
     const t = -d0 / dn;
