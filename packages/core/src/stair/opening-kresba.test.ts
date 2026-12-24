@@ -25,3 +25,18 @@ describe('revize 2026-12-24 RD-76: otvor ve stropě nad točitým schodištěm',
     },
   );
 });
+
+describe('revize 2026-12-24 RD-86: strop, kterého se schodiště jen dotýká', () => {
+  it('RD-86: strop začínající přesně na konci přímého ramene nemá otvor v žádném natočení', () => {
+    for (const angleDeg of [0, 17, 30, 45, 73, 90, 180, 211, 270]) {
+      const e = house();
+      const id = e.preset('straight');
+      const last = e.geo(id).layout.treads.at(-1)!.outline;
+      const x = Math.max(...last.map((p) => p.x));
+      const slabId = e.slab(vec(x, -3000), vec(x + 4000, 3000));
+      const rotate = { center: vec(0, 0), angleDeg };
+      if (angleDeg) e.call('selection.transform', { stairIds: [id], slabIds: [slabId], rotate });
+      expect([angleDeg, stairHoles(e.model(), id)]).toEqual([angleDeg, []]);
+    }
+  });
+});
