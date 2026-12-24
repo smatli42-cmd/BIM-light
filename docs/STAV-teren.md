@@ -24,6 +24,20 @@ trojúhelníků), počítá se jen po změně terénu, domu nebo polohy.
 Terén, parcely a poloha v S-JTSK: `packages/ifc/src/site.ts` a `georef.ts`, testy `site.test.ts` (čtení zpět web-ifc).
 Terén je `IfcGeographicElement` TERRAIN v `IfcSite`, poloha `IfcMapConversion` + `IfcProjectedCRS` EPSG:5514.
 
+## Hotovo – T1b vrstevnice, řez, pohled a kóty (2026-12-25, SCHEMA 162, čeká na schválení)
+
+Náhled `nahledy/teren-t1b`, ukázka `?ukazka=teren-vykresy`, nápověda *Terén* a *Výškové kóty*.
+
+- **Kresba:** `terrain/drawing/` (vrstevnice z `terrain/contours.ts` jako ve 3D a v situaci, řez, pohled, zemina).
+  Řez a pohled volají jen `drawingTerrain`, půdorys `drawPlanTerrain`.
+- **Styl:** položky `terrain.*` v `style/items`, skupina *Terén*; pera a barvy jen přes funkci grafiky.
+- **Kóta RT:** `level-dim/rt-source.ts`. RT prázdné = z terénu, číslo = ručně. V řezu cíl `ground` = čára terénu.
+- **AI:** `planLevelDim.update` s `rtSource`, `levelDim.terrain`, dotaz `terrain.profile`, kontrola modelu `terrainRt`.
+- **Rozhraní:** `ui/terrain/TerrainDrawing.tsx`, výběr klikem na čáru `session/terrain-ui.ts`.
+
+**Naměřeno** (ukázka `teren-vykresy`, 10 201 výšek, medián z 25 výpočtů bez mezipaměti): půdorys 32,5 ms (bez terénu
+2,2), řez 18,2 ms (16,9), pohled 14,8 ms (11,5). Po změně stěny se vrstevnice berou z paměti: půdorys 4,6 ms, řez 14,8 ms.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Po Enter se rovnou stáhne okolí 500 × 500 m** prvního nalezeného místa. Posun rámečku a jeho velikost pak už nic
@@ -35,8 +49,7 @@ Terén je `IfcGeographicElement` TERRAIN v `IfcSite`, poloha `IfcMapConversion` 
    neukazují, stejně jako *Pokračovat bez výšek*; bez výšek terén nevznikne.
 5. **Parcely nebo snímek smí selhat**, terén vznikne i bez nich a okno to řekne.
 6. **Natočení** se měří od severu souřadnicové sítě S-JTSK, odchylka od zeměpisného severu se neřeší.
-7. **Věta o zdroji:** maketa slibuje, že se zdroj doplní na výkres. Terén na výkrese zatím není, proto okno píše, že je
-   u snímku ve 3D a v info boxu.
+7. **Věta o zdroji** je u snímku ve 3D, v info boxu a ve výkresech situace. Půdorys a řez ji nemají.
 8. **Klik ve 3D** vybere terén, jen když je blíž než prvek stavby. Kreslicí nástroje ho neberou. Vybraný terén se
    nezvýrazňuje, stejně jako v maketě.
 9. **Okolí ve 3D** má volby 10, 25, 50, 100 m a celý terén. Kamera a stíny počítají s domem a jeho okolím.
@@ -51,12 +64,24 @@ Terén je `IfcGeographicElement` TERRAIN v `IfcSite`, poloha `IfcMapConversion` 
     (jako bod 6). Projekt bez polohy ji nemá; terén a parcely se pak vynechají a zpráva to řekne.
 16. **Export IFC, pozemek:** projekt s terénem nebo parcelami má `IfcSite` s GlobalId z modelu, ostatní odvozené jako dosud.
 
-## Z T1b hotovo v situaci S2 (2026-12-24)
+### T1b (2026-12-25)
 
-Jen vrstevnice pro výkres C.3: `terrain/contours.ts` je počítá z trojúhelníků terénu, každá pátá je silnější a má výšku.
-Rozteč 0,5 až 5 m má pohled Situace. Zbytek T1b hotový není.
+17. **Rostlý terén bez úprav se kreslí plně a silně**, čárkovaně jen přes dům. Maketa ho má čárkovaně, protože vedle něj
+    ukazuje upravený; ten přijde v T3.
+18. **Půdorys:** vrstevnice jen v podlaží nejblíž ±0,000 a do 25 m od domu, pod domem ne. Volbou položky jde zapnout
+    všechna podlaží. Na výkrese terén rámeček kresby nezvětší víc než o 15 mm.
+19. **Popis vrstevnice** se čte zdola nebo zprava, i když tím hlava čísla nesměřuje do svahu.
+20. **Zemina v řezu** je pruh 5 mm na papíře. Pod domem není žádná, ani pod deskou a pasy; dvůr uvnitř domu patří k domu
+    jako ve 3D. Pruh poslouchá vrstvu Šrafy řezu.
+21. **Pohled:** pod terénem čárkovaně stěny i základy. Kde ve svahu základ vyčnívá nad terén, kreslí se plně, jinak by
+    pod stěnou zůstala mezera.
+22. **Řez počítá výšku stejně jako dotaz**, vrstevnice z trojúhelníků jako 3D. Mezi body sítě se liší nejvýš o pár cm.
+23. **RT z terénu bez zadaného UT** nekreslí „UT=?“. Ruční RT lišící se o víc než 5 cm hlásí kontrola modelu.
+24. **Terén u domu** bez kót v půdorysu vloží RT na čáru 6 mm na papíře od domu, s kótami v půdorysu použije je.
+25. **Volby v info boxu mění styl pohledu.** Má-li pohled u položky vlastní úpravu, mění se v něm.
+26. **Řezy nábytkem a výkresy místností** terén nemají. Délková kóta se čáry terénu v řezu nechytá.
 
 ## Zatím nejde
 
-- Terén v půdorysu, řezu a pohledu (T1b), zaměření a DXF (T1c), úpravy a výkopy.
+- Zaměření a DXF (T1c), upravený terén, výkopy a stavební jáma.
 - Stažení z ČÚZK přes most k AI (`packages/mcp`); AI vloží výšky, které dostane.
