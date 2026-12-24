@@ -49,6 +49,24 @@ describe('STAV-povrchy / skladba × úprava 2: omítka zadaná dvakrát', () => 
     expect(w[0]!.message).toContain('Omítka zadaná dvakrát');
   });
 
+  it('fronta R1208-1: omítka jen v soklu se netýká zóny nad ním', () => {
+    const { f, id } = room('Zdivo 300');
+    const typeId = f.type('Zdivo 300');
+    f.run('wallType.addBand', { typeId, height: 300 });
+    const layer = { materialId: material(f, 'Omítka'), thickness: 10, function: 'finish' };
+    f.run('wallType.addLayer', { typeId, bandIndex: 0, layer, index: 0 });
+    f.run('covering.assign', { roomId: id, place: 'walls', typeId: 'cov-plaster' });
+    expect(codes(f, id)).toEqual(Array(4).fill('plaster-twice'));
+    f.run('covering.setZones', {
+      roomId: id,
+      zones: [
+        { typeId: 'cov-paint-white', top: 300 },
+        { typeId: 'cov-plaster', top: null },
+      ],
+    });
+    expect(codes(f, id)).toEqual([]);
+  });
+
   it('malba na omítnuté stěně, nebo omítka na stěně bez omítky ve skladbě = bez upozornění', () => {
     const a = room('Nosná zeď 330');
     a.f.run('covering.assign', { roomId: a.id, place: 'walls', typeId: 'cov-paint-white' });
