@@ -101,13 +101,13 @@ export function beamTagPrims(m: Model, places: readonly TagPlace[], o: TagOption
   const shown = places.filter((t) => t.ring || t.label !== null);
   if (!shown.length) return [];
   const cell = RING * o.sizes.labelText * o.scale * 1.5;
-  const seen = new Set<string>();
+  const seen = new Map<number, Vec2[]>();
   return shown.flatMap((t) => {
     const pos = beamPosition(m, t.beam.id);
     if (!pos) return [];
-    const key = `${pos}|${Math.round(t.at.x / cell)}|${Math.round(t.at.y / cell)}`;
-    if (seen.has(key)) return [];
-    seen.add(key);
+    const same = seen.get(pos) ?? [];
+    if (same.some((p) => Math.abs(p.x - t.at.x) < cell / 2 && Math.abs(p.y - t.at.y) < cell / 2)) return [];
+    seen.set(pos, [...same, t.at]);
     return one(m, t, pos, o);
   });
 }
