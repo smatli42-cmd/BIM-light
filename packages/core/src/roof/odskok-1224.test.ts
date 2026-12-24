@@ -155,6 +155,18 @@ describe('k rozhodnutí 12-24 / bod 10 (RV-72): dům s odskokem 500 a sklony 30�
       [6000, 1183],
     ]);
   });
+
+  it('k rozhodnutí 12-24 / bod 10: dosednutí přesahu není úžlabí – bez úžlabí ve výkazu a bez úžlabní krokve', () => {
+    const { f, r, geo } = house(500);
+    expect(geo.lines.filter((l) => l.overlap)).toHaveLength(1);
+    expect(roofLineLengths(f.model, r, geo).filter((l) => l.kind === 'valley' || l.kind === 'hip')).toEqual(
+      [],
+    );
+    f.run('roofFrame.create', { roofId: r.id, preset: 'standing2', trussSpacing: 4000 });
+    const roles = Object.values(f.model.elements).flatMap((e) => (e.category === 'beam' ? [e.role] : []));
+    expect(roles).toContain('rafter');
+    expect(roles.filter((x) => x === 'valley' || x === 'hip')).toEqual([]);
+  });
 });
 
 it('k rozhodnutí 12-24 / bod 10: náhodné domy s odskoky vpředu i vzadu – roviny pokryjí obrys beze zbytku', () => {

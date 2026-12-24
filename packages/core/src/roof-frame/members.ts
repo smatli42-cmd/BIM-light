@@ -70,7 +70,7 @@ function lineMembers(ctx: FrameCtx): MemberSpec[] {
         vAlign: 'top',
         hAlign: 'center',
       });
-    if ((l.kind === 'hip' || l.kind === 'valley') && s.hips)
+    if ((l.kind === 'hip' || l.kind === 'valley') && !l.overlap && s.hips)
       out.push({
         key: lineKey(l.kind === 'hip' ? 'h' : 'v', l),
         role: l.kind,

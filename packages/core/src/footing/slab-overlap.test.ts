@@ -55,4 +55,23 @@ describe(N, () => {
     const width = Math.max(...slab.outline.map((p) => p.y)) - Math.min(...slab.outline.map((p) => p.y));
     expect.soft(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(width - 600, 0);
   });
+
+  it(`${N}: bouraný pas novou desku neubere – výkaz, tělesa ani řez`, () => {
+    const h = through();
+    const { slab } = h;
+    const plan = [{ outer: slab.outline, holes: [] }];
+    const [id = ''] = h.run('section.create', {
+      start: vec(3000, -2000),
+      end: vec(3000, 10000),
+      styleId: h.style('Projekt'),
+    });
+    const old = Object.values(h.model.footings).map((x) => [x.id, { ...x, status: 'demolished' as const }]);
+    const model = { ...h.model, footings: Object.fromEntries(old) };
+    expect(slabPartsOverFootings(model, slab, plan)).toHaveLength(1);
+    const xs = drawSection(model, id).primitives.flatMap((p) =>
+      p.source.elementId === slab.id && 'polygon' in p ? p.polygon.map((q) => q.x) : [],
+    );
+    const ys = slab.outline.map((p) => p.y);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(Math.max(...ys) - Math.min(...ys), 0);
+  });
 });

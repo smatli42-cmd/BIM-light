@@ -118,7 +118,7 @@ function sideEnd(ctx: FrameCtx, e: EdgeLine, s: number, t: number, inner: number
 }
 
 function endOf(ctx: FrameCtx, i: number, e: EdgeLine, s: number, c: Crossing, other: number): End {
-  if (c.bound.kind !== 'plane') return { t: c.t, cut: BY_ROOF };
+  if (c.bound.kind !== 'plane' || c.bound.overlap) return { t: c.t, cut: BY_ROOF };
   const l = lineBetween(ctx, i, c.bound.plane, at(e, s, c.t));
   if (!l || l.kind === 'ridge' || l.kind === 'eave' || l.kind === 'gable')
     return { t: c.t, cut: BY_ROOF, line: l };

@@ -125,8 +125,8 @@ export function roofLineLengths(
 ): RoofLineLength[] {
   const gutter = model.roofTypes[roof.typeId]?.edgeProfiles?.gutter;
   const joined = roof.joinRoof?.edge;
-  // Nižší rovina u mezištítu lištu nemá, nad ní přesahuje vyšší.
-  const lines = geo.lines.filter((l) => !l.abut);
+  // Nižší rovina u mezištítu lištu nemá, nad ní přesahuje vyšší; dosednutí přesahu není úžlabí.
+  const lines = geo.lines.filter((l) => !l.abut && !l.overlap);
   return lines.map((l) => ({
     kind: l.kind,
     length: Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y, l.b.z - l.a.z) / 1000,

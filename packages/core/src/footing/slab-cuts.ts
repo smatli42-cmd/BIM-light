@@ -3,6 +3,7 @@
 // pravidlo ve sloupci `sectionJoin` tabulky druhů.
 import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { foundation } from './foundation.ts';
@@ -24,11 +25,11 @@ export interface SlabPart {
 
 const EPS = 0.01;
 
-/** Čím základy desku vyříznou. */
+/** Čím základy desku vyříznou; bouraný základ novou desku ne (a naopak). */
 export function footingSlabCuts(m: Model, slab: Slab): FootingSlabCut[] {
   const lv = slabLevels(m, slab);
   return foundation(m)
-    .filter((s) => s.footing.variant.kind === 'main')
+    .filter((s) => s.footing.variant.kind === 'main' && canJoinStatus(s.footing.status, slab.status))
     .flatMap((s) => s.bodies)
     .filter((b) => b.z1 > lv.bottom && b.z0 < lv.top)
     .flatMap((b) => b.shape.map((shape) => ({ shape, bottom: b.z0, top: b.z1 })));

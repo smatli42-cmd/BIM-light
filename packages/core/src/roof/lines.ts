@@ -18,6 +18,8 @@ export interface RoofLine {
   readonly planes: readonly number[];
   /** Nižší rovina končí o stěnu mezištítu – shora ji kryje přesah vyšší roviny, lištu nemá. */
   readonly abut?: true;
+  /** Přesah štítu tu jen dosedne na sousední rovinu (odskok půdorysu) – pod hranou není nárožní ani úžlabní krokev. */
+  readonly overlap?: true;
 }
 
 function kindBetween(
@@ -75,7 +77,7 @@ export function classifyLines(
       else if (bd.plane > p.edge || bd.overlap) {
         const [u, v] = bd.overlap ? [a, b] : longest(planes, p.edge, bd.plane, a, b);
         const kind = kindBetween(g, p.edge, bd.plane, u, v, edges.length);
-        out.push({ kind, a: u, b: v, planes: [p.edge, bd.plane] });
+        out.push({ kind, a: u, b: v, planes: [p.edge, bd.plane], ...(bd.overlap && { overlap: true }) });
       }
     });
   }

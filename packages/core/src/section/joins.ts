@@ -9,9 +9,10 @@ import { polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { joinRank } from '../join-priority/rank.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status } from '../model/types.ts';
 import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
 import type { SectionJoin } from '../rules/kind-types.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import { joinBeamCuts, type JoinCutItem } from './beam-joins.ts';
 import type { CutPiece } from './cut.ts';
 import { minus } from './cut-minus.ts';
@@ -31,13 +32,15 @@ interface Ranked {
   readonly kind: ElementKind | null;
   readonly join: SectionJoin;
   readonly rank: number;
+  readonly status: Status;
   readonly rings: readonly (readonly Vec2[])[];
 }
 
 /** Má kus `a` přednost před kusem `b` (a ořízne b)? Průchozí druh (`through`), úroveň materiálu, pořadí druhu, id prvku. */
 function wins(a: Ranked, b: Ranked): boolean {
   const [over, under] = [a.join.through?.includes(b.kind ?? ''), b.join.through?.includes(a.kind ?? '')];
-  if (over || under) return !!over;
+  // Průchozí základ ořízne desku jen ve stejné fázi (stejně jako výkaz a 3D, footing/slab-cuts.ts).
+  if (over || under) return !!over && canJoinStatus(a.status, b.status);
   if (a.rank !== b.rank) return a.rank > b.rank;
   if (a.join.order !== b.join.order) return a.join.order > b.join.order;
   return a.id < b.id;
@@ -49,6 +52,7 @@ const ranked = (model: Model, item: number, id: Id, join: SectionJoin, p: CutPie
   kind: kindOf(model, id),
   join,
   rank: joinRank(model, p.materialId),
+  status: (model.footings[id] ?? model.elements[id])?.status ?? 'existing',
   rings: p.shapes.map((s) => s.outer),
 });
 
