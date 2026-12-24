@@ -11,7 +11,9 @@ import {
   simplePieces,
   slabCutsByWalls,
   unionAll,
+  hasBandParts,
   wallGeometry,
+  wallGeometryBands,
   wallLayerPrisms,
   wallLayerSlabCuts,
   type Model,
@@ -20,6 +22,7 @@ import {
   type Slab,
   type Vec2,
   type Wall,
+  type WallGeometry,
   type WallHeight,
 } from '@bim-light/core';
 import type { IfcContext } from './context.ts';
@@ -43,13 +46,23 @@ const area = (r: readonly Vec2[]) =>
   ) / 2;
 const solid = (ps: readonly PlanePolygon[]) => ps.filter((p) => area(p.outer) > CRUMB);
 
-/** Tělo stěny po výškách; bez uloženého stropu jediná část = obrys po napojení. */
+/** Tělo stěny po výškách a výškových pásech; bez uloženého stropu a s jednou skladbou jediná část. */
 export function wallParts(m: Model, w: Wall, h: WallHeight): WallPart[] {
-  const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
+  if (!hasBandParts(m, w))
+    return partsOf(m, w, wallGeometry(m, w, Number.NEGATIVE_INFINITY), 0, h.bottom, h.top);
+  return wallGeometryBands(m, w).flatMap((b) =>
+    partsOf(m, w, b.geometry, b.band, Math.max(h.bottom, b.bottom), Math.min(h.top, b.top)),
+  );
+}
+
+/** Části těla mezi `bottom` a `top`, kde má stěna jednu skladbu (výškový pás `band`). */
+function partsOf(m: Model, w: Wall, g: WallGeometry, band: number, bottom: number, top: number): WallPart[] {
   const whole = g.outlines.filter((o) => o.length >= 3).map((outer) => ({ outer, holes: [] }));
-  const cuts = g.layers.map((_, i) => wallLayerSlabCuts(m, w.id, i).filter((c) => !isExcluded(m, c.by)));
+  const cuts = g.layers.map((_, i) =>
+    wallLayerSlabCuts(m, w.id, i, band).filter((c) => !isExcluded(m, c.by)),
+  );
   const inner = cuts.flat().flatMap((c) => [c.bottom, c.top]);
-  const zs = [h.bottom, ...inner.filter((z) => z > h.bottom + 0.01 && z < h.top - 0.01), h.top];
+  const zs = [bottom, ...inner.filter((z) => z > bottom + 0.01 && z < top - 0.01), top];
   const levels = [...new Set(zs)].sort((a, b) => a - b);
   return levels.slice(1).flatMap((z1, k): WallPart[] => {
     const z0 = levels[k] as number;
