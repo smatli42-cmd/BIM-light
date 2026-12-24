@@ -87,14 +87,21 @@ export function partSize(p: FootingPart): PadSize {
   return { width, length, topWidth, topLength };
 }
 
-/** Rozměry částí kusu: vlastní šířka a délka patří hlavní části, stupeň z ní nikdy nepřečnívá. */
+/**
+ * Rozměry částí kusu: vlastní šířka a délka patří hlavní části, podkladní vrstvy pod ní si drží přesah (stejně jako
+ * při změně typu, resized.ts); stupeň nikdy nepřečnívá.
+ */
 export function padSizes(t: FootingType, v: Pick<FootingValues, 'width' | 'length'>): Record<Id, PadSize> {
   const main = padMain(t);
+  const own = main && partSize(main);
+  const by = (now: number | null, was = 0) => (now === null ? 0 : now - was);
+  const [dw, dl] = [by(v.width, own?.width), by(v.length, own?.length)];
+  const from = main ? t.parts.indexOf(main) : 0;
   return Object.fromEntries(
-    t.parts.map((p) => {
+    t.parts.map((p, i) => {
       const s = partSize(p);
-      if (p !== main) return [p.id, s];
-      const [width, length] = [v.width ?? s.width, v.length ?? s.length];
+      if (i < from) return [p.id, s];
+      const [width, length] = [Math.max(1, s.width + dw), Math.max(1, s.length + dl)];
       return [
         p.id,
         { width, length, topWidth: Math.min(s.topWidth, width), topLength: Math.min(s.topLength, length) },

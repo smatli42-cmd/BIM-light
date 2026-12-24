@@ -133,6 +133,25 @@ test(`${N} / 4: metoda Volná čára kreslí i přes stěnu a bere šířku zdi 
   expect((await footings(page)).at(-1)?.place).toMatchObject({ on: 'line', width: 200 });
 });
 
+test(`${N} / 4: čára začne přesně na konci zídky, roh se spojí`, async ({ page }) => {
+  await start(page);
+  await openPlan(page);
+  await wheel(page, 5000, 8000, 4);
+  await tool(page, 'footing');
+  await page.getByTestId('footing-method-line').click();
+  // Zídka končí v bodě −600, −4200; klik je schválně vedle.
+  await clickAt(page, -560, -4240);
+  await clickAt(page, -560, -5500);
+  const last = (await footings(page)).at(-1)!;
+  const { path } = last.place as { path: { start: Pt } };
+  expect(near(path.start.x, -600) && near(path.start.y, -4200)).toBe(true);
+  const ends = await page.evaluate((id) => {
+    const q = window.__bim!.query('foundation.list', {}) as { footings: { id: string; ends: string[] }[] };
+    return q.footings.find((f) => f.id === id)?.ends;
+  }, last.id);
+  expect(ends).toEqual(['joined', 'free']);
+});
+
 test(`${N} / 5: tažení rohu patky na 600 = číslo při tažení = pole typu = příkaz`, async ({ page }) => {
   await start(page);
   await openPlan(page);

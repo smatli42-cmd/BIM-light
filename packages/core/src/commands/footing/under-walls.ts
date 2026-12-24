@@ -137,6 +137,7 @@ export const createUnderWalls = defineCommand<Params>({
     const made: Id[] = [];
     for (const w of walls) {
       const t = ensureFootingType(m, w.typeId ?? p.typeId, ctx.newId);
+      if (t.type.shape !== 'strip') fail('invalid', 'Pod stěnu patří typ pasu, ne patky');
       const n = { wall: w.wall, type: t.type, top: p.top, bottom: p.bottom };
       const { footing, relation } = footingUnderWall(n, ctx.newId, ctx.variant);
       m = putFootings(t.model, [footing]);

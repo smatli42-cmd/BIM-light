@@ -7,6 +7,7 @@ import { roofGeometry } from '../roof/planes.ts';
 import { allBeams } from '../beam/queries.ts';
 import { beamOutline } from '../beam/pick.ts';
 import type { Path, Vec2 } from '../geometry/index.ts';
+import { foundation } from '../footing/foundation.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allSlabs } from '../slab/queries.ts';
@@ -17,10 +18,10 @@ import type { SnapCandidate, SnapCandidateKind } from './types.ts';
 
 /** Obrys, ke kterému se dá přichytit: deska nebo otvor v desce. */
 export interface SnapOutline {
-  readonly outline: 'slab' | 'slabOpening' | 'roof' | 'beam';
+  readonly outline: 'slab' | 'slabOpening' | 'roof' | 'beam' | 'footing';
   readonly ownerId: Id;
   readonly points: readonly Vec2[];
-  /** Osa trámu (K3): popisky „konec osy“, „osa trámu“, „průsečík os“. */
+  /** Osa trámu nebo pasu (K3): popisky „konec osy“, „osa trámu“, „průsečík os“. */
   readonly axis?: boolean;
 }
 
@@ -66,6 +67,23 @@ function roofAndBeamOutlines(model: Model, storeyId: Id, exclude?: ReadonlySet<I
   return [...roofLines, ...beams];
 }
 
+/**
+ * Základy podlaží: obrys, konce a osa čáry pasu a střed patky. Jen pro půdorys základů a nástroje základů –
+ * v půdorysu podlaží základy nejsou vidět. Obloukový pas má jen konce, jeho obrys je lomený jen kvůli výpočtu.
+ */
+export function footingSnapOutlines(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>): SnapOutline[] {
+  return foundation(model)
+    .filter((s) => s.footing.storeyId === storeyId && !exclude?.has(s.footing.id))
+    .flatMap((s) => {
+      const own = { outline: 'footing' as const, ownerId: s.footing.id };
+      const axis = (points: readonly Vec2[]) => ({ ...own, points, axis: true });
+      const { start, end } = s.base;
+      const rings = s.bodies.flatMap((b) => b.shape.map((p) => ({ ...own, points: p.outer })));
+      if (s.pad) return [...rings, { ...own, points: [s.pad.at] }];
+      return s.base.kind === 'line' ? [...rings, axis([start, end])] : [axis([start]), axis([end])];
+    });
+}
+
 /** Hrany obrysu jako úsečky. */
 export function outlineEdges(points: readonly Vec2[]): Path[] {
   return points.map((a, i) => ({ kind: 'line', start: a, end: points[(i + 1) % points.length] as Vec2 }));
@@ -86,9 +104,10 @@ const AXIS_LABELS: Partial<Record<SnapCandidateKind, string>> = {
   intersection: 'průsečík os',
 };
 
-function make(p: Vec2, kind: SnapCandidateKind, ownerId: Id, axis = false): SnapCandidate {
+function make(p: Vec2, kind: SnapCandidateKind, ownerId: Id, axis = false, strip = false): SnapCandidate {
   const c = candidate(p, kind);
-  return { ...c, label: (axis ? AXIS_LABELS[kind] : LABELS[kind]) ?? c.label, ownerId };
+  const label = (axis ? AXIS_LABELS[kind] : LABELS[kind]) ?? c.label;
+  return { ...c, label: strip && kind === 'face' ? 'osa pasu' : label, ownerId };
 }
 
 function foot(e: Path, from: Vec2): Vec2 | null {
@@ -108,7 +127,8 @@ function oneOutline(o: SnapOutline, raw: Vec2, tol: number, from: Vec2 | null): 
     const m = mul(add(e.start, e.end), 0.5);
     if (near(m)) out.push(make(m, 'midpoint', o.ownerId, ax));
     const hit = nearestOnPath(e, raw);
-    if (hit.distance <= tol) out.push(make(roundOnFace(e, hit.point, from), 'face', o.ownerId, ax));
+    if (hit.distance <= tol)
+      out.push(make(roundOnFace(e, hit.point, from), 'face', o.ownerId, ax, ax && o.outline === 'footing'));
     const f = from ? foot(e, from) : null;
     if (f && near(f)) out.push(make(f, 'perpendicular', o.ownerId, ax));
   }

@@ -11,7 +11,7 @@ import {
   exactCut,
   keepItems,
   NOT_BUILT,
-  partsWithout,
+  builtInputs,
   type PlacedSheet,
   roomSheets,
   sameList,
@@ -95,7 +95,7 @@ export class RoomScene {
   }
 
   private update(model: Model, view: View3d) {
-    const inputs = [this.look.of(view), ...partsWithout(model, NOT_BUILT)];
+    const inputs = [this.look.of(view), ...builtInputs(model, NOT_BUILT)];
     if (sameRefs(this.inputs, inputs)) return;
     this.inputs = inputs;
     const next = new Map<Id, RoomContent>();

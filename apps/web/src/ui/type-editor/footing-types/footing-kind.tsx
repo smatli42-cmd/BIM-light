@@ -128,6 +128,7 @@ const defs = (m: Model, id: Id): FieldDef[] => {
 
 export const FOOTING_KIND: MemberEditor = {
   command: 'footingType',
+  ownGroupOnly: true,
   ids: 'footingIds',
   tab: FOOTINGS_TAB,
   types: (m) => m.footingTypes,

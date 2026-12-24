@@ -17,7 +17,7 @@ import {
 import type { Id } from '../ids/index.ts';
 import { endNode } from '../junction/nodes.ts';
 import { wallJunction } from '../junction/wall.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status, VariantRef } from '../model/types.ts';
 import { stationAt } from '../opening/along.ts';
 import type { WallConnection } from '../relation/types.ts';
 import { allConnections } from '../wall/queries.ts';
@@ -31,6 +31,8 @@ import type { FootingType, FootingWidth } from './types.ts';
 export interface StripInput {
   readonly id: Id;
   readonly storeyId: Id;
+  readonly status: Status;
+  readonly variant: VariantRef;
   /** Pas po vlastní čáře – napojuje se podle polohy (free-joins.ts). */
   readonly free: boolean;
   readonly type: FootingType;

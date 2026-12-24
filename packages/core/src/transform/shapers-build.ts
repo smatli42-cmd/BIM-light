@@ -33,6 +33,7 @@ import type { WallMotion } from '../wall/propagate.ts';
 import { wallChain } from '../group/placement.ts';
 import { liftRoofs, liftSlabs, liftWalls, mapOpenings } from './movers-build.ts';
 import { relinked, withItsRoof, withPlace, type Relink } from './movers-beam.ts';
+import { withMirroredPads } from './movers-footing.ts';
 import {
   mapDir,
   mapEdges,
@@ -193,8 +194,8 @@ const turnOf = (t: Similarity): PlaceTurn => ({ at: (p) => mapPt(t, p), dz: t.z,
 
 export const beamShaper: Shaper = {
   key: 'beamIds',
-  transform: (model, ids, t, _ctx, sel) =>
-    putElements(
+  transform: (model, ids, t, _ctx, sel) => {
+    const next = putElements(
       model,
       ids.map((id) => {
         const was = beamOf(model, id);
@@ -202,7 +203,9 @@ export const beamShaper: Shaper = {
         // Krov otočený nebo zrcadlený se svou střechou vede dál generátor, jako při posunu (RD-81).
         return withItsRoof(model, was, sel) ? b : lockIfGenerated(b);
       }),
-    ),
+    );
+    return withMirroredPads(model, next, ids, t);
+  },
   copy(model, ids, ts, ctx, maps) {
     const beams = ids.map((id) => beamOf(model, id));
     const copies = ts.flatMap((t, i) =>

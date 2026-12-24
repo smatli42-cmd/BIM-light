@@ -16,6 +16,7 @@ import {
   type Vec2,
   type WallGeometry,
   cursorStep,
+  footingSnapOutlines,
   ROUND_STEP,
 } from '@bim-light/core';
 import { traceSnapId } from './screen.ts';
@@ -36,13 +37,22 @@ export interface SnapData {
 export class SnapCache {
   private last: { model: Model; key: string; data: SnapData } | null = null;
 
-  get(model: Model, storeyId: Id, exclude?: ReadonlySet<Id>, traceId: Id | null = null): SnapData {
-    const key = `${storeyId}|${traceId ?? ''}|${exclude ? [...exclude].sort().join(',') : ''}`;
+  get(
+    model: Model,
+    storeyId: Id,
+    exclude?: ReadonlySet<Id>,
+    traceId: Id | null = null,
+    footings = false,
+  ): SnapData {
+    const key = `${footings}|${storeyId}|${traceId ?? ''}|${exclude ? [...exclude].sort().join(',') : ''}`;
     if (!this.last || this.last.model !== model || this.last.key !== key) {
       const data = {
         geoms: snapGeometry(model, storeyId, exclude),
         options: {
-          outlines: snapOutlines(model, storeyId, exclude),
+          outlines: [
+            ...snapOutlines(model, storeyId, exclude),
+            ...(footings ? footingSnapOutlines(model, storeyId, exclude) : []),
+          ],
           trace: traceId ? snapTrace(model, traceId) : null,
           drafts: snapDrafts(model, { kind: 'storey', storeyId }, exclude),
         },
@@ -52,6 +62,10 @@ export class SnapCache {
     return this.last.data;
   }
 }
+
+/** Základy chytají, kde jsou vidět: v jejich půdorysu a při kreslení základů (tam jsou čárkovaně). */
+const snapsFootings = (s: Session): boolean =>
+  s.view.kind === 'foundation' || s.tool.id === 'footing' || s.tool.id === 'footingPad';
 
 export type SnapRequest = Partial<SnapOptions> & { alt?: boolean };
 
@@ -63,7 +77,7 @@ export function snapPoint(
   o: SnapRequest,
   tolerance: number,
 ): SnapResult {
-  const c = cache.get(s.model, s.storeyId, o.exclude, traceSnapId(s));
+  const c = cache.get(s.model, s.storeyId, o.exclude, traceSnapId(s), snapsFootings(s));
   const r = resolveSnap(c.geoms, raw, {
     ...c.options,
     ...gridOptions(s, tolerance),

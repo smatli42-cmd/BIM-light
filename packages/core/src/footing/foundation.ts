@@ -147,7 +147,9 @@ function solveBand(
     const part = at[i];
     const { type, values, base, wall, footing: f } = p;
     if (p.pad) return [];
-    const input = { id: f.id, storeyId: f.storeyId, free: f.place.on === 'line', type, values, base, wall };
+    const { id, storeyId, status, variant } = f;
+    const own = { id, storeyId, status, variant, free: f.place.on === 'line' };
+    const input = { ...own, type, values, base, wall };
     return [{ input, width: part ? widthAt(part, mid) : null }];
   });
   const byId = new Map(stripShapes(m, strips).map((s) => [s.id, s]));
