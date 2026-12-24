@@ -30,10 +30,24 @@ přepočítá. V řezu má dva tvary značky:
 - V info boxu kóty: **Tvar v řezu**, **Strana ramene**, absolutní kóta (m n. m. Bpv), zámek. **Del** smaže.
 - Zamčenou kótu nejde posunout ani změnit, smazat jde.
 
+## Rostlý terén (RT) z terénu nebo ručně
+
+Je-li v projektu [terén](napoveda:teren), kóta terénu v půdorysu (značka kroužek) má u **RT** volbu:
+
+- **z terénu** – výchozí, RT je výška terénu v bodě kóty. Po výměně nebo načtení podkladu se sama přepíše.
+- **ručně** – tvoje číslo, zůstane i po výměně podkladu. Liší-li se od terénu o víc než 5 cm, ohlásí to *Kontrola
+  modelu* a nabídne přepnutí na hodnotu z terénu.
+
+V řezu a pohledu klikni nástrojem **Výšková kóta** na čáru terénu: vznikne **RT=…** v tom místě. **UT** (upravený
+terén) se zadává ručně.
+
 ## Kóty terénu v řezu
 
-Terén v řezu se kótuje z **kót terénu u nároží v půdorysu** (kroužek s RT / UT, nástroj Výšková kóta
-v půdorysu, značka kroužek). V záhlaví okna řezu rozbal **Okótovat… ▸ Terén (RT / UT)**: u každého rohu,
+S terénem v projektu stačí v info boxu řezu **Okótovat ▸ Terén u domu**. Bez kót v půdorysu vloží RT na čáru terénu po
+obou stranách domu.
+
+Jinak se terén v řezu kótuje z **kót terénu u nároží v půdorysu** (kroužek s RT / UT, nástroj Výšková kóta
+v půdorysu, značka kroužek): u každého rohu,
 který je v řezu vidět (v šířce řezu, na rovině řezu nebo za ní), přibude plný praporek **UT=−0,150** nad
 čarou a **RT=−0,350** pod ní. U pohledu (fasády) se přední a zadní roh promítnou na stejné místo – kótu dostane
 bližší (přední). Praporky stojí kousek od rohu ven od budovy (vlevo za značkami podlaží) a jdou s rohem.
@@ -61,7 +75,8 @@ které překáží, táhni po výkrese. Vyzkoušej v ukázce [Řez – kóty ter
 
 ## Pro AI
 
-`levelDim.terrain` (sectionId, volitelně planLevelDimIds a which: ut / rt / both) vloží kóty terénu s odkazem
+`planLevelDim.update` s `rtSource: "terrain" | "manual"` přepne RT; kóta na čáře terénu má
+`ref: { kind: "ground" }`, výšky terénu podél řezu vrátí dotaz `terrain.profile`. `levelDim.terrain` (sectionId, volitelně planLevelDimIds a which: ut / rt / both) vloží kóty terénu s odkazem
 `ref: { kind: "terrainMark", planLevelDimId, which }`; plné praporky `style.setLevelMarkFill`, stav ukáže
 `style.dimensionSettings` (levelMarkFilled). `levelDim.create` s `marker: "arrow"` (volitelně `rise` v mm papíru a `side`), cíle včetně hranic vrstev
 (`ref: { kind: "layer", elementId, boundary }`, 0 = horní líc) vrací dotaz `levelDim.targets`.
