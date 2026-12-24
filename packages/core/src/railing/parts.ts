@@ -108,6 +108,25 @@ function railAxis(st: PathStations, H: number, type: RailingType, ext: readonly 
   return [...head, ...pts, ...tail];
 }
 
+/** Vodorovný směr úseku i − 1 → i, nebo null (svislý úsek; šum souřadnic není směr). */
+function flatDir(rail: readonly Vec3[], i: number): Vec2 | null {
+  const [a, b] = [rail[i - 1], rail[i]];
+  if (!a || !b) return null;
+  const t = { x: b.x - a.x, y: b.y - a.y };
+  return Math.hypot(t.x, t.y) > 1e-3 ? t : null;
+}
+
+/**
+ * Směr madla pro průřez. Svislý úsek (skok výšky na podestě) vlastní směr nemá: šířka madla v něm jde napříč
+ * trasou jako v sousedním úseku (RD-112).
+ */
+function railWidthDir(rail: readonly Vec3[], i: number): Vec2 {
+  const own = flatDir(rail, i);
+  if (own) return own;
+  const near = flatDir(rail, i - 1) ?? flatDir(rail, i + 1);
+  return near ? { x: -near.y, y: near.x } : { x: 0, y: 0 };
+}
+
 function bar(
   kind: BarKind,
   a: Vec3,
@@ -180,7 +199,7 @@ export function railingParts(
   for (let i = 1; i < rail.length; i++) {
     const a = rail[i - 1] as Vec3;
     const b = rail[i] as Vec3;
-    const t = { x: b.x - a.x, y: b.y - a.y };
+    const t = railWidthDir(rail, i);
     bars.push(bar('rail', a, b, [tr.width, tr.depth], isRoundRail(tr.profile), t, tr.materialId));
   }
   const pw = type.posts.width;
