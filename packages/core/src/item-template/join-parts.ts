@@ -40,6 +40,10 @@ export function joinRoot(parts: readonly PartDef[], id: string, shown?: Readonly
   return root;
 }
 
+/** Těleso, ve kterém zobrazený díl po sloučení je; skrytý díl zůstává sám sebou a nic nezastupuje. */
+export const shownRoot = (parts: readonly PartDef[], id: string, shown: ReadonlySet<string>): string =>
+  shown.has(id) ? joinRoot(parts, id, shown) : id;
+
 /** Skupina dílů jednoho výsledného tělesa. */
 interface Group {
   readonly root: string;

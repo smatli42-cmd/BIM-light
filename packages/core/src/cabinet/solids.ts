@@ -10,7 +10,7 @@ import { profilePartSolids } from './profile-part-solids.ts';
 import { pathPartSolids } from './path-parts-solids.ts';
 import { isFront } from './roles.ts';
 import type { Model } from '../model/types.ts';
-import { solidKernelVersion, type MeshPlacement, type TriMesh } from '../mesh/index.ts';
+import { solidKernelVersion, type Cord, type MeshPlacement, type TriMesh } from '../mesh/index.ts';
 import type { StairSolid } from '../stair/solids.ts';
 import type { RoofFace } from '../wall-roof/underside.ts';
 import { clipBoxByRoof } from './clip.ts';
@@ -41,6 +41,8 @@ export interface CabinetSolid extends StairSolid {
   readonly clipped: boolean;
   /** Těleso ze sítě: síť v soustavě kusu (sdílená stejnými kusy) a její umístění; `faces` = trojúhelníky. */
   readonly mesh?: { readonly local: TriMesh; readonly place: MeshPlacement };
+  /** Šňůra lemu vlastního dílu: osa a povrch, po kterém vede. */
+  readonly cord?: Cord;
   /** Těleso vlastního dílu z 3D šablony (podnož, podpěra police); klíč `<díl>:<těleso>#<kus>`. */
   readonly part?: true;
   /** Kus většího celku s výřezem (výplň dvířek): kusy se stejným klíčem se kreslí jedním obrysem. */

@@ -74,4 +74,48 @@ describe(`${P}: kresba vlastních dílů`, () => {
     const r = f.editor.query('element.outline2d', { elementIds: [id], view: 'right' });
     expect(r.ok ? JSON.stringify(r.data) : r.error.message).toMatch(/Rám X/);
   });
+
+  it(`STAV-tvary-3d L 4: lem na podnoži stolu se v pohledu řídí podrobností jako u předmětu`, () => {
+    const { f, c, frame, s, sid } = scene(SIDE, 'elevation');
+    const at = { x: 0, y: 0, z: 0 };
+    const definition = {
+      ...{ name: 'Podnož s lemem', markPrefix: 'PL', function: 'hardware', mounts: ['tableBase'] },
+      params: [
+        { key: 'šířka', label: 'Šířka', unit: 'mm', default: 600, min: 100, max: 3000 },
+        { key: 'hloubka', label: 'Hloubka', unit: 'mm', default: 600, min: 100, max: 3000 },
+        { key: 'výška', label: 'Výška', unit: 'mm', default: 700, min: 100, max: 2000 },
+      ],
+      roles: [{ key: 'kov', label: 'Kov' }],
+      parts: [
+        {
+          ...{ ...at, id: 'sokl', name: 'Sokl', role: 'kov', shape: { kind: 'box' } },
+          ...{ dx: 'šířka', dy: 'hloubka', dz: 'výška' },
+        },
+        {
+          ...{ ...at, id: 'lem', name: 'Lem', role: 'kov' },
+          shape: { kind: 'trim', on: 'sokl', d: 12, plane: { axis: 'z', at: 'výška / 2' } },
+        },
+      ],
+    };
+    const [template] = f.run('itemTemplate.create', { definition });
+    f.run('cabinet.setTable', { cabinetId: c.id, basePart: { template } });
+    const table = f.model.cabinets[c.id] as Cabinet;
+    const drawn = (detail: 'coarse' | 'medium' | 'fine') => {
+      const own = { ...s, local: { ...s.local, detail } };
+      const m = { ...f.model, sections: { ...f.model.sections, [sid]: own } };
+      const ps = cabinetSectionProjection(m, table, frame, own);
+      const heights = ps.flatMap((p) =>
+        p.shapes.map((x) => {
+          const z = x.outer.map((q) => q.y);
+          return Math.round(Math.max(...z) - Math.min(...z));
+        }),
+      );
+      const marks = ps.flatMap((p) => ('marks' in p && Array.isArray(p.marks) ? p.marks : []));
+      return { cord: heights.filter((h) => h < 14 && h > 9).length, marks: marks.length };
+    };
+    expect(drawn('fine').cord).toBe(1);
+    expect(drawn('medium').cord).toBe(0);
+    expect(drawn('coarse').cord).toBe(0);
+    expect(drawn('medium').marks).toBeGreaterThan(drawn('coarse').marks);
+  });
 });

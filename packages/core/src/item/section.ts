@@ -2,7 +2,7 @@
 // kreslí se z 3D těles stejnou cestou jako skříň – plochy za rovinou promítnuté do hloubky pohledu (zakrývání
 // podle hloubky, šikmé natočení = skutečný průmět), protnutý rovinou řezu = řezaný kus se šrafou materiálu
 // role (Rozhodl Code 10). Vrstva Nábytek, skrytí v pohledu, hlavní varianta, funkce grafiky.
-import { trimDetail, type TriMesh } from '../mesh/index.ts';
+import type { TriMesh } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
@@ -13,7 +13,7 @@ import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { detailOf, subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { allItems, itemFacts } from './draw-view.ts';
-import { placedMesh } from './mesh-place.ts';
+import { placedMesh, trimmedSolids } from './mesh-place.ts';
 import { itemSolids, type ItemSolid } from './solids.ts';
 import type { Item } from './types.ts';
 
@@ -32,12 +32,7 @@ const meshOf = (x: ItemSolid): TriMesh | null => (x.mesh ? placedMesh(x.mesh.loc
 
 /** Tělesa předmětu v podrobnosti pohledu: lem je v hrubé vynechaný a ve střední jedna čára. */
 const solidsIn = (m: Model, it: Item, s: Section): readonly ItemSolid[] =>
-  trimDetail(
-    itemSolids(m, it),
-    detailOf(m.display, s),
-    (x) => x.mesh?.local,
-    (x, local) => (x.mesh ? { ...x, mesh: { ...x.mesh, local } } : x),
-  );
+  trimmedSolids(itemSolids(m, it), detailOf(m.display, s));
 
 /** Řezané kusy předmětu: jeden kus na materiál role (tělesa téže role se sjednotí). */
 export function itemSectionCut(m: Model, it: Item, f: SectionFrame, s: Section): CutPiece[] {

@@ -2,7 +2,14 @@
 // zad k čelu, z nahoru) je levotočivá – čelo míří při natočení 0 k −y projektu – takže převod do modelu
 // orientaci obrací vždy, jen u zrcadleného kusu ne.
 import type { Vec3 } from '../covering/frame.ts';
-import { mapMesh, type MeshPlacement, type TriMesh } from '../mesh/index.ts';
+import {
+  mapMesh,
+  trimDetail,
+  type Cord,
+  type MeshPlacement,
+  type TrimDetail,
+  type TriMesh,
+} from '../mesh/index.ts';
 import { itemToPlan, type ItemFrame } from './frame.ts';
 
 export function itemPlacement(f: ItemFrame): MeshPlacement {
@@ -27,6 +34,20 @@ export function placedMesh(local: TriMesh, place: MeshPlacement): TriMesh {
   byPlace.set(place.key, m);
   return m;
 }
+
+interface Trimmed {
+  readonly mesh?: { readonly local: TriMesh; readonly place: MeshPlacement };
+  readonly cord?: Cord;
+}
+
+/** Tělesa předmětu nebo skříně v podrobnosti pohledu: lem je v hrubé vynechaný a ve střední jedna čára. */
+export const trimmedSolids = <T extends Trimmed>(solids: readonly T[], detail: TrimDetail): readonly T[] =>
+  trimDetail(
+    solids,
+    detail,
+    (x) => x.mesh?.local,
+    (x, local) => (x.mesh ? { ...x, mesh: { ...x.mesh, local } } : x),
+  );
 
 /** Trojúhelníky umístěné sítě jako stěny (obálky, výběr v editoru skříně). */
 export function placedFaces(local: TriMesh, place: MeshPlacement): Vec3[][] {

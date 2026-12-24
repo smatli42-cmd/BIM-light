@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
 import { fixture } from '../../core/src/testing/fixture.ts';
+import { loadTestKernel } from '../../core/src/testing/solid-kernel.ts';
 import {
   assemblyPickIds,
   buildSample,
@@ -23,6 +24,8 @@ const T = 'navrh-3d-tvary T6';
 let read: Awaited<ReturnType<typeof ifcReader>>;
 const scene = (key: string): Model => buildSample(findSample(key)!, sequentialIds());
 beforeAll(async () => {
+  // Křeslo ušák: sloučené těleso, přechod po dráze a lem (STAV-tvary-3d J, P, L).
+  await loadTestKernel();
   read = await ifcReader();
 });
 const open = (m: Model) => {
@@ -64,7 +67,7 @@ function compare(m: Model) {
 }
 
 describe(`${T}: předměty a nábytek v IFC`, () => {
-  it.each(['koupelna', 'osazeni', 'kuchyn', 'sestavy', 'spotrebice', 'sablony-tvary', 'a3b'])(
+  it.each(['koupelna', 'osazeni', 'kuchyn', 'sestavy', 'spotrebice', 'sablony-tvary', 'a3b', 'kreslo-usak'])(
     `${T} 3: ukázka %s – obálky (0,1 mm) i objemy těles v IFC sedí s 3D modelem, soubor je platný`,
     { timeout: 60_000 },
     (key) => {

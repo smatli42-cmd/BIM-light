@@ -37,7 +37,18 @@ function lineOf(o: Vec3, s: SweepShape, c: ShapeCtx): Stop[] | null {
   const path = pts.map((p, i) => ({ p, i }));
   const turn = turns(path, bend, 0, c);
   if (!turn) return null;
-  return centreLine(path, turn, bend).filter((q, k, all) => !k || dist(q.p, nth(all, k - 1).p) > 1e-4);
+  return merged(centreLine(path, turn, bend));
+}
+
+/** Místa na témž bodě (ohyb přes celý úsek) se spojí v jedno a pořadí bodu dráhy zůstane. */
+function merged(line: readonly Stop[]): Stop[] {
+  const out: Stop[] = [];
+  for (const q of line) {
+    const last = out.at(-1);
+    if (!last || dist(q.p, last.p) > 1e-4) out.push(q);
+    else if (last.knot === undefined && q.knot !== undefined) out[out.length - 1] = { ...last, knot: q.knot };
+  }
+  return out;
 }
 
 /** Obrys s místem v délce dráhy a natočením. */

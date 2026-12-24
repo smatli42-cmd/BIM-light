@@ -18,7 +18,7 @@ import { toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { subjectState } from '../view/effective.ts';
+import { detailOf, subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { allCabinets, cabinetFacts } from './draw-view.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
@@ -38,6 +38,7 @@ import { isPathPartId } from './slat-clad.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
+import { trimmedSolids } from '../item/mesh-place.ts';
 import { nicheFrames } from './niche-marks.ts';
 import { slotOf } from '../item/mount-types.ts';
 
@@ -55,7 +56,7 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
  * Konvexní kusy po dílcích: dílec s výřezem (víc kusů) se kreslí jedním obrysem s otvorem, bez švů; ostatní
  * kusy (šikmina, vlysy a sklo dvířek) zůstávají zvlášť jako dřív.
  */
-function perBoard(model: Model, c: Cabinet, g?: ElementGraphics): CabinetSolid[][] {
+function perBoard(model: Model, c: Cabinet, s: Section, g?: ElementGraphics): CabinetSolid[][] {
   // Pojezdy posuvných dveří podle podrobnosti (položka „Pojezdy posuvných dveří“; 3D je kreslí vždy).
   const tracks = !g || !!g.item('cabinet.viewTrack');
   const holed = new Set(
@@ -64,7 +65,7 @@ function perBoard(model: Model, c: Cabinet, g?: ElementGraphics): CabinetSolid[]
       .map((b) => b.id),
   );
   const by = new Map<string, CabinetSolid[]>();
-  for (const x of cabinetSolids(model, c)) {
+  for (const x of trimmedSolids(cabinetSolids(model, c), detailOf(model.display, s))) {
     if (!tracks && isTrackId(x.boardId)) continue;
     // Nožky a klipy podle podrobnosti (navrh-nozky 3.3).
     if (g && isLegId(x.boardId) && !g.item('cabinet.viewLegs')) continue;
@@ -86,7 +87,7 @@ export function cabinetSectionCut(
   s: Section,
   g?: ElementGraphics,
 ): CutPiece[] {
-  const groups = perBoard(model, c, g);
+  const groups = perBoard(model, c, s, g);
   if (!g || g.item('cabinet.viewUpholstery')) return groups.flatMap((g) => solidsCut(c.id, g, f, s.range));
   // Hrubá podrobnost: čalounění jednou plochou bez vrstev (STAV-calouneni 5).
   const soft = upholsteryIds(cabinetCustomParts(model, c));
@@ -103,7 +104,7 @@ export function cabinetSectionProjection(
   s: Section,
   g?: ElementGraphics,
 ): Projected[] {
-  const groups = perBoard(model, c, g).filter((g) => !g[0]?.inside);
+  const groups = perBoard(model, c, s, g).filter((g) => !g[0]?.inside);
   if (!g || g.item('cabinet.viewUpholstery'))
     return groups.flatMap((g) => solidsProjection(c.id, g, f, s.range));
   // Hrubá podrobnost: jen obrys pole, bez švů a knoflíků (STAV-calouneni 5); vlastní tvar ze všech dílů.
@@ -246,10 +247,10 @@ function hiddenBoards(
   f: SectionFrame,
   stroke: Stroke | undefined,
   legs: Stroke | undefined,
-  range: Section['range'],
+  s: Section,
 ): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
-  const groups = perBoard(model, c)
+  const groups = perBoard(model, c, s)
     .filter((g) => !g[0]?.inside)
     .map((g) =>
       g
@@ -277,7 +278,7 @@ function hiddenBoards(
         c.id,
         g.map((s) => s.x),
         f,
-        range,
+        s.range,
       ).flatMap((p) => p.shapes);
     const shapes = own || g.slice(1).reduce((acc, s) => unionAll(acc, one(s.hull)), one(g[0]?.hull ?? []));
     return shapes.flatMap((p) => [p.outer, ...p.holes]).map((r) => line([...r], pen, c.id, role, true));
@@ -358,7 +359,7 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
       ...glassMarks(model, c, f, glass, at),
       ...(pins ? shelfPins(model, c, f, pins) : []),
       ...(open ? doorMarks(model, c, f, open) : []),
-      ...(hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s.range) : []),
+      ...(hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s) : []),
       ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
       ...(niche ? nicheFrames(model, c, f, niche) : []),
     ];

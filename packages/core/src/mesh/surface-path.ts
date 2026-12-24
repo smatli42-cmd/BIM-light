@@ -107,7 +107,7 @@ function placeOn(line: SurfaceLine, p: Vec3): { s: number; d: number; p: Vec3 } 
 }
 export const distanceTo = (line: SurfaceLine, p: Vec3): number => placeOn(line, p).d;
 
-const lengthOf = ({ points, closed }: SurfaceLine): number =>
+export const lengthOf = ({ points, closed }: SurfaceLine): number =>
   points.reduce((s, p, i) => (i || closed ? s + dist(p, at(points, (i || points.length) - 1)) : s), 0);
 
 /** Část uzavřené čáry přes body v daném pořadí (dva body = kratší cesta). */

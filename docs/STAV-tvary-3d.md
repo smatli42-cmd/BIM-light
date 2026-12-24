@@ -225,7 +225,8 @@ od hrany a ve výkresu je to čára.
 7. Chyby s cestou: neznámý díl, dráha daleko od povrchu (o kolik), rovina díl neprotíná, tělesu chybí hrana.
 8. AI vyšije šev, změní ho na kedr a opraví rovinu podle hlášky.
 
-Kroky AI k J, P a L jsou v `ai/scenario-tvary-3d-tela.test.ts`. **Přepočet kusu:** jednoduchý spoj 15–80 ms, tři oblá
+Kroky AI k J, P a L jsou v `ai/scenario-tvary-3d-tela.test.ts`, nálezy kontroly v `item-template/shapes-review.test.ts`,
+export do IFC hlídá `packages/ifc/src/furniture.test.ts` na křesle. **Přepočet kusu:** jednoduchý spoj 15–80 ms, tři oblá
 tělesa do 215 ms; přechod po dráze 4–29 ms; šest lemů a šev na křesle 15 ms.
 
 ## Křeslo ušák (ukázka `kreslo-usak`, test `samples/kreslo-usak-sample.test.ts`)
@@ -289,6 +290,8 @@ s popiskami stěn, bez převodu.
   je jen čára a do IFC nejde. Bod dál než 30 mm od povrchu je chyba.
 - **Podrobnost (L):** hrubá lem nekreslí, střední jednou čarou, jemná obrysem; šev je ve střední i jemné. Schovaný lem se
   nekreslí ani čárkovaně.
+- **Skrytý díl (J, L):** díl vypnutý přes `when` se do cíle nesloučí, takže se z něj ani neodečítá a lem po něm se nekreslí
+  (jen upozornění). Smazání cílového dílu připojené díly osamostatní; díl, po kterém vede lem, smazat nejde.
 
 - **K čemu předmět slouží (D)** je uložení šablony (`mounts`): `front`, `tableBase`, `shelfSupport`. Díl nábytku má jen toto
   jedno uložení a funkci kování; volně se nevkládá. Osy podnože a podpěry jsou osy předmětu: šířka podél stolu nebo
