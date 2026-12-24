@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Wall } from '../wall/types.ts';
 import type { Id } from '../ids/index.ts';
 import { heightError, resolveHeight } from '../model/height.ts';
+import { vec } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { leafMembers } from './members.ts';
 
@@ -40,5 +41,42 @@ describe('revize 2026-12-24 RD-50: nové podlaží mezi instancemi skupiny', () 
     expect(high[0]?.typeId).toBe(f.type('Příčka 125'));
     expect(high.map((w) => heightError(f.model, w.height))).toEqual(high.map(() => null));
     expect(high.map(height).map((h) => h.bottom)).toEqual(high.map(() => 6000));
+  });
+
+  it('RD-58: úprava horní kopie nezmění vazbu výšky dolních stěn („podlaží + 2“ zůstane)', () => {
+    const { f, g, g2, wallsOf } = twoStoreys();
+    f.run('storey.create', { name: 'Mezipatro', elevation: 3000, height: 3000 });
+    const typeId = f.type('Příčka 125');
+    f.run('wall.setType', { wallIds: [wallsOf(g)[0]?.id], typeId });
+    const tops = wallsOf(g).map((w) => w.height);
+    f.run('wall.setType', { wallIds: [wallsOf(g2)[1]?.id], typeId });
+    expect(wallsOf(g)[1]?.typeId).toBe(typeId);
+    expect(wallsOf(g).map((w) => w.height)).toEqual(tops);
+  });
+
+  it('RD-58: stěna připojená k desce mimo skupinu zůstane připojená i po úpravě kopie v jiném podlaží', () => {
+    const { f, g, g2, wallsOf } = twoStoreys();
+    const outline = [vec(-500, -500), vec(9000, -500), vec(9000, 9000), vec(-500, 9000)];
+    const [slabId = ''] = f.run('slab.create', {
+      storeyId: wallsOf(g2)[0]?.storeyId,
+      typeId: Object.keys(f.model.slabTypes)[0],
+      outline,
+    });
+    f.run('wall.setHeight', {
+      wallIds: wallsOf(g).map((w) => w.id),
+      height: { baseOffset: 0, top: { kind: 'slab', slabId, offset: 0 } },
+    });
+    const tops = wallsOf(g).map((w) => w.height);
+    expect(tops[0]?.top).toMatchObject({ kind: 'slab', slabId });
+    f.run('wall.setType', { wallIds: [wallsOf(g2)[1]?.id], typeId: f.type('Příčka 125') });
+    expect(wallsOf(g)[1]?.typeId).toBe(f.type('Příčka 125'));
+    expect(wallsOf(g).map((w) => w.height)).toEqual(tops);
+  });
+
+  it('RD-58: změna výšky v horní kopii se do dolní instance přenese jako dřív', () => {
+    const { f, g, g2, wallsOf } = twoStoreys();
+    const top = { kind: 'height', value: 2200 };
+    f.run('wall.setHeight', { wallIds: [wallsOf(g2)[1]?.id], height: { baseOffset: 0, top } });
+    expect(wallsOf(g).map((w) => w.height.top.kind)).toEqual(['storey', 'height', 'storey', 'storey']);
   });
 });

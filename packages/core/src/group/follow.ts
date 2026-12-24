@@ -9,6 +9,7 @@ import { refreshStairHoles } from '../stair/follow.ts';
 import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
 import { keepHosted, withOpenings } from './keep-hosted.ts';
+import { keepTops } from './keep-tops.ts';
 import { keepItemMarks } from './keep-marks.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
@@ -226,7 +227,13 @@ export function keepLabels(
     return to ? [[was[i] as Id, id, to] as const] : [];
   });
   const map = new Map<Id, Id>(pairs.map(([, id, to]) => [id, to]));
-  const held = keepHosted(prev, m, target, withOpenings(before, prev, m, pairs), newId);
+  const held = keepHosted(
+    prev,
+    keepTops(before, prev, m, pairs),
+    target,
+    withOpenings(before, prev, m, pairs),
+    newId,
+  );
   return relinkMounts(relinkPieces(keepItemMarks(held, prev, map, fresh), map), map);
 }
 

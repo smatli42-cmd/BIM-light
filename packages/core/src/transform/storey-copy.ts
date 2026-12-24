@@ -63,7 +63,8 @@ export function bindingOf(it: ModelItem): HeightBinding | null {
   return { baseStoreyId: it.record.storeyId, baseOffset: it.record.floorOffset ?? 0, top: it.record.top };
 }
 
-const withTop = (it: ModelItem, top: HeightTop): ModelItem['record'] =>
+/** Záznam prvku s jiným vrškem výšky. */
+export const withTop = (it: ModelItem, top: HeightTop): ModelItem['record'] =>
   (it.kind === 'room'
     ? { ...it.record, top }
     : { ...it.record, height: { ...bindingOf(it), top } }) as ModelItem['record'];
