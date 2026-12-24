@@ -10,6 +10,7 @@ import type { ItemType, SymbolDetail } from '../../item/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
+import { pruneBlockDims } from '../../sheet/block-dims.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
 import { freeBlockName, putBlock2D } from '../block/shared.ts';
 import { draftCreate } from '../draft/draft.ts';
@@ -40,7 +41,8 @@ function drawSymbol(m: Model, blockId: Id, t: ItemType, k: BlockItemSymbol, ctx:
   for (const ring of symbolUnderlay(t, sym.width, sym.depth, m))
     put({ kind: 'polyline', path: { points: ring, bulges: ring.map(() => 0), closed: true } }, 'aux', null);
   for (const d of symbolDrafts(sym.shapes, fillColor())) put(d.shape, d.role, d.lineType);
-  return out;
+  // Kóty bloku na staré kresbě zmizí s ní (RD-100).
+  return pruneBlockDims(out);
 }
 
 const PARAMS = S.object({ typeId: S.id, detail: DETAIL_SCHEMA }, ['typeId', 'detail']);

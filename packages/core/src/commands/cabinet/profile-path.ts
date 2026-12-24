@@ -18,6 +18,7 @@ import type { Vec3 } from '../../covering/frame.ts';
 import type { DraftPath, DraftShape } from '../../drafting/types.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
+import { pruneBlockDims } from '../../sheet/block-dims.ts';
 import { paperDrafts } from '../../sheet/paper-drafts.ts';
 import { blockOf2D, freeBlockName, putBlock2D } from '../block/shared.ts';
 import { draftCreate } from '../draft/draft.ts';
@@ -137,7 +138,8 @@ export function drawPath(m: Model, blockId: string, d: PartPathData, ctx: Comman
     path: { points: p.points, bulges: p.bulges.slice(0, segs), closed: p.closed },
   };
   out = draftCreate.run(out, { blockId, shape, pen: null, lineType: null, color: null }, ctx).model;
-  return out;
+  // Kóty bloku na staré kresbě zmizí s ní (RD-100).
+  return pruneBlockDims(out);
 }
 
 const partIn = (c: Cabinet, id: string): CabinetProfilePart =>
