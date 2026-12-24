@@ -54,7 +54,8 @@ function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   const dE = depthAt(e, p);
   if (o.front && e.front && !o.at && !e.at) return dO <= dE + FACE_TOL;
   if (o.at && e.front) return ahead(o.at, e, p) > 0;
-  return dO < dE || (!e.at && o.depth < dE);
+  // Plocha se známou hloubkou v bodě (šikmá stěna) nezakryje to, co je v tom místě před ní.
+  return dO < dE || (!e.at && !o.front && o.depth < dE);
 }
 
 /** Tolerance (mm): bod na hraně plochy není zakrytý (sdílené hrany zůstanou vidět). */

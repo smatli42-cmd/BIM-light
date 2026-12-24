@@ -20,7 +20,7 @@ import { fillOpeningShape } from '../window/section-proj.ts';
 import { cutsOpening } from '../window/section-cut.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { ceilingProjection } from '../slab-roof/section.ts';
-import { partZone, toFrame, type SectionFrame } from './frame.ts';
+import type { SectionFrame } from './frame.ts';
 import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
 import type { PointDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
@@ -54,28 +54,30 @@ export interface Projected {
 export const FACE_TOL = 1;
 
 interface Extent {
-  readonly u0: number;
-  readonly u1: number;
+  /** Oddělené úseky u zleva doprava. */
+  readonly spans: readonly (readonly [number, number])[];
   readonly depth: number;
 }
 
-/** Rozsah u a nejbližší hloubka části půdorysu v pásmu pohledu; null = mimo pásmo. */
+/**
+ * Rozsahy u části půdorysu v pásmu pohledu a její nejbližší hloubka; null = mimo pásmo. Oddělené části (ramena
+ * desky do U, stěna před rovinou prostředního úseku) mají každá svůj rozsah – mezera mezi nimi se nekreslí.
+ */
 export function extentInZone(f: SectionFrame, plan: readonly PlanePolygon[]): Extent | null {
   // Zalomený řez: každý úsek má své pásmo od své roviny; hloubka se měří od roviny úseku.
-  const pts = f.parts.flatMap((part) =>
-    clipRect(plan, partZone(f, part))
-      .flatMap((p) => p.outer)
-      .map((p) => {
-        const q = toFrame(f, p);
-        return { u: q.u, d: q.d - part.d0 };
-      }),
-  );
-  if (!pts.length) return null;
-  const us = pts.map((p) => p.u);
-  const u0 = Math.min(...us);
-  const u1 = Math.max(...us);
-  if (u1 - u0 < 1e-3) return null;
-  return { u0, u1, depth: Math.max(0, Math.min(...pts.map((p) => p.d))) };
+  const rings = zoneRings(f, plan).filter((r) => r.length);
+  const spans = rings
+    .map((r): [number, number] => [Math.min(...r.map((p) => p.u)), Math.max(...r.map((p) => p.u))])
+    .sort((a, b) => a[0] - b[0]);
+  const out: [number, number][] = [];
+  for (const [a, b] of spans) {
+    const last = out.at(-1);
+    if (last && a <= last[1] + 1e-3) last[1] = Math.max(last[1], b);
+    else out.push([a, b]);
+  }
+  const wide = out.filter(([a, b]) => b - a >= 1e-3);
+  if (!wide.length) return null;
+  return { spans: wide, depth: Math.max(0, Math.min(...rings.flat().map((p) => p.d))) };
 }
 
 const loops = (outlines: readonly (readonly Vec2[])[]): PlanePolygon[] =>
@@ -93,12 +95,15 @@ function openingRects(model: Model, wall: Wall, f: SectionFrame, front: FrontDep
     const rings = zoneRings(f, loops([footprint]));
     const e = extentInZone(f, loops([footprint]));
     if (!e) return [];
-    const u = (e.u0 + e.u1) / 2;
-    if (frontDepth(rings)(u) > front(u) + FACE_TOL) return [];
+    const spans = e.spans.filter(([a, b]) => {
+      const u = (a + b) / 2;
+      return frontDepth(rings)(u) <= front(u) + FACE_TOL;
+    });
+    if (!spans.length) return [];
     const shaped = fillOpeningShape(model, o, f);
     if (shaped) return [shaped];
     const { bottom, top } = openingLevels(model, o, wall);
-    return [rect(e.u0, bottom, e.u1, top)];
+    return spans.map(([a, b]) => rect(a, bottom, b, top));
   });
 }
 
@@ -117,9 +122,11 @@ export function wallProjection(
   // Jen část za rovinou řezu: štít rozříznutý rovinou má v pohledu výšku, jakou má za ní (fronta DP-12).
   const behind = wall.roofAttach || wall.roofBase ? zonePlan(f, loops(g.outlines)) : [];
   const prisms = wallLayerPrisms(model, wall, behind, h.bottom, h.flatTop);
-  const body = prisms
-    ? clipRect(prismSilhouette(prisms, f), rect(e.u0, h.bottom - 1, e.u1, h.top + 1))
-    : planePolygon(rect(e.u0, h.bottom, e.u1, h.top));
+  const body = e.spans.flatMap(([a, b]) =>
+    prisms
+      ? clipRect(prismSilhouette(prisms, f), rect(a, h.bottom - 1, b, h.top + 1))
+      : planePolygon(rect(a, h.bottom, b, h.top)),
+  );
   const shapes = cropToRange(difference(body, openingRects(model, wall, f, front)), range);
   const rise = prisms ? { rise: prismRise(prisms, f) } : {};
   return shapes.length ? { elementId: wall.id, depth: e.depth, shapes, front, ...rise } : null;
@@ -139,8 +146,9 @@ export function slabProjection(
   if (!e) return null;
   const front = frontDepth(zoneRings(f, plan));
   const lv = slabLevels(model, slab);
-  const body =
-    slopedSlabSilhouette(model, slab, f, e.u0, e.u1) ?? planePolygon(rect(e.u0, lv.bottom, e.u1, lv.top));
+  const body = e.spans.flatMap(
+    ([a, b]) => slopedSlabSilhouette(model, slab, f, a, b) ?? planePolygon(rect(a, lv.bottom, b, lv.top)),
+  );
   const shapes = cropToRange(body, range);
   return shapes.length ? { elementId: slab.id, depth: e.depth, shapes, front } : null;
 }

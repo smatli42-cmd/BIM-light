@@ -10,6 +10,7 @@ import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { inRect, polygonTouchesRect, type Rect } from '../selection/rect.ts';
+import { cropToRange } from './cut.ts';
 import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
 import { effectiveFrame, lineIntervals, type SectionFrame } from './frame.ts';
 import { extentInZone, slabProjection, wallProjection } from './projection.ts';
@@ -41,20 +42,23 @@ const rect = (u0: number, z0: number, u1: number, z1: number): Vec2[] => [
 // Hloubka otvoru: řezaný otvor těsně před rovinou (−1,5), otvor za rovinou ve své vlastní hloubce o kousek
 // před líc stěny – ne hloubka řezané stěny (hlášení uživatele: okno za rovinou překrylo řezanou stěnu).
 export function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionShape[] {
+  const crop = (shapes: PlanePolygon[]) => cropToRange(shapes, f.range ?? null);
   return openingsOf(m, wall.id).flatMap((o) => {
     const { bottom, top } = openingLevels(m, o, wall);
     const foot = openingFootprint(m, o, wall);
     // Řezaný otvor = skutečné hranoly výřezu (přetažené zateplení, ostění), ne celý půdorys otvoru.
-    const cut = openingCutters(m, o, wall).flatMap((c) =>
-      lineIntervals(f, [[...c.footprint]]).map(([a, b]) => ({
-        outer: rect(a, c.bottom, b, c.top),
-        holes: [],
-      })),
+    const cut = crop(
+      openingCutters(m, o, wall).flatMap((c) =>
+        lineIntervals(f, [[...c.footprint]]).map(([a, b]) => ({
+          outer: rect(a, c.bottom, b, c.top),
+          holes: [],
+        })),
+      ),
     );
     if (cut.length) return [{ id: o.id, category: 'opening' as const, depth: -1.5, shapes: cut }];
     const e = extentInZone(f, planePolygon(foot));
     if (!e) return [];
-    const shapes = [{ outer: rect(e.u0, bottom, e.u1, top), holes: [] }];
+    const shapes = crop(e.spans.map(([a, b]) => ({ outer: rect(a, bottom, b, top), holes: [] })));
     return [{ id: o.id, category: 'opening' as const, depth: e.depth - 0.5, shapes }];
   });
 }

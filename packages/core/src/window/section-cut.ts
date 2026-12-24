@@ -13,6 +13,7 @@ import type { Wall } from '../wall/types.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { fillPrisms, type FillPartRole } from './prisms.ts';
 import { sillOutlines, sillRing } from './sill.ts';
+import { cropRing } from './view-clip.ts';
 
 /** Rovina svírá se stěnou úhel aspoň ~60° (cos < 0,5) – jinak jde o řez podél stěny. */
 const CROSS_COS = 0.5;
@@ -141,13 +142,29 @@ function cutByPart(p: FillPlace, f: SectionFrame, part: SectionPart): FillSectio
   };
 }
 
+/** Rozsah výšky řezu: průřezy, značka a hrany končí na jeho mezích jako stěna; null = okno je celé mimo. */
+function cropCut(c: FillSectionCut, f: SectionFrame): FillSectionCut | null {
+  const r = f.range;
+  if (!r) return c;
+  const box = cropRing(c.symbol.box, f);
+  if (!box) return null;
+  const crop = (ring: readonly Vec2[]) => cropRing(ring, f) ?? [];
+  const [a, b] = crop(c.symbol.axis);
+  return {
+    slices: c.slices.flatMap((s) => (cropRing(s.ring, f) ? [{ ...s, ring: crop(s.ring) }] : [])),
+    symbol: { box, axis: [a ?? c.symbol.axis[0], b ?? c.symbol.axis[1]] },
+    far: c.far.flatMap((x) => (cropRing(x, f) ? [crop(x)] : [])),
+    drip: c.drip.filter((d) => d.y > r.bottom && d.y < r.top),
+  };
+}
+
 /** Řez výplní otvoru (okno / dveře) rovinou řezu; null = rovina okno neprotíná (nebo jde podél stěny). */
 export function fillSectionCut(model: Model, o: Opening, f: SectionFrame): FillSectionCut | null {
   const p = fillPlace(model, o);
   if (!p || !crossesWall(p.wall, o, f)) return null;
   for (const part of f.parts) {
     const c = cutByPart(p, f, part);
-    if (c) return c;
+    if (c) return cropCut(c, f);
   }
   return null;
 }
