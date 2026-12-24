@@ -6,6 +6,7 @@ import { pathLength } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putElements, putOpenings, putRelations } from '../model/update.ts';
+import { withMirroredFill } from '../opening/mirror.ts';
 import type { Opening } from '../opening/types.ts';
 import type { ConnectionSide, WallConnection } from '../relation/types.ts';
 import type { Wall } from '../wall/types.ts';
@@ -15,11 +16,10 @@ import type { Dormer } from './types.ts';
 const SWAP: Readonly<Record<string, string>> = { cheekA: 'cheekB', cheekB: 'cheekA' };
 const swapped = <T extends string>(key: T): T => (SWAP[key] ?? key) as T;
 
-/** Otvor měřený z druhého konce stěny; líc otevírání zůstane, ruka závěsů se počítá po směru stěny. */
+/** Otvor měřený z druhého konce stěny. */
 const fromOtherEnd = (o: Opening, length: number): Opening => ({
   ...o,
   offset: length - o.offset - o.width,
-  ...(o.fill && { fill: { ...o.fill, mirror: !o.fill.mirror } }),
 });
 
 const END = { ATSTART: 'ATEND', ATEND: 'ATSTART', ATPATH: 'ATPATH' } as const;
@@ -34,7 +34,7 @@ function turnedJoins(m: Model, walls: ReadonlyMap<Id, number>): WallConnection[]
   );
 }
 
-function mirroredDormer(m: Model, d: Dormer): Model {
+function mirroredDormer(m: Model, d: Dormer, done: ReadonlySet<Id>): Model {
   const walls = dormerElements(m, d.id).filter((e): e is Wall => e.category === 'wall');
   const keyed = walls.flatMap((w) =>
     w.generator ? [{ ...w, generator: { ...w.generator, key: swapped(w.generator.key ?? '') } }] : [],
@@ -43,14 +43,16 @@ function mirroredDormer(m: Model, d: Dormer): Model {
   const lengths = new Map(walls.flatMap((w) => (w.generator?.locked ? [] : [[w.id, pathLength(w.path)]])));
   const openings = Object.values(m.openings).flatMap((o) => {
     const length = lengths.get(o.hostId);
-    return length === undefined ? [] : [fromOtherEnd(o, length)];
+    if (length === undefined) return [];
+    const turned = fromOtherEnd(o, length);
+    return [done.has(o.hostId) ? turned : withMirroredFill(turned)];
   });
   const out = putRelations(putOpenings(putElements(m, keyed), openings), turnedJoins(m, lengths));
   return { ...out, dormers: { ...out.dormers, [d.id]: { ...d, removed: d.removed.map(swapped) } } };
 }
 
-/** Vikýře střechy `roofId`, která se právě zrcadlila na místě. */
-export const mirrorDormers = (m: Model, roofId: Id): Model =>
+/** Vikýře střechy `roofId`, která se právě zrcadlila na místě; `walls` = stěny, které se zrcadlily už samy. */
+export const mirrorDormers = (m: Model, roofId: Id, walls: ReadonlySet<Id>): Model =>
   Object.values(m.dormers ?? {})
     .filter((d) => d.roofId === roofId)
-    .reduce(mirroredDormer, m);
+    .reduce((acc, d) => mirroredDormer(acc, d, walls), m);

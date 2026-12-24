@@ -2,7 +2,7 @@
 // otvory jdou se stěnou po její ose), desky (s otvory jen v nich), střechy (hrany se přečíslují), trámy
 // (zrcadlení obrátí boční zarovnání a natočení průřezu; kopie přepojí zakončení jako posunovač).
 import type { Id } from '../ids/index.ts';
-import { putElements, putSlabOpenings } from '../model/update.ts';
+import { putElements, putOpenings, putSlabOpenings } from '../model/update.ts';
 import { wallOf } from '../commands/lookup.ts';
 import { applyWallChanges, both } from '../commands/wall/shared.ts';
 import { copyWallsComposed } from '../commands/wall/copy.ts';
@@ -12,6 +12,7 @@ import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
 import type { PlaceTurn } from '../beam/carry.ts';
 import { dropPlace } from '../beam/follow.ts';
 import { turnedRotation } from '../beam/geometry.ts';
+import { withMirroredFill } from '../opening/mirror.ts';
 import { mirrorDormers } from '../dormer/mirror.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
 import { carryDrains, copyDrains, mappedDrainage } from '../flat-roof/carry.ts';
@@ -45,7 +46,10 @@ export const wallShaper: Shaper = {
   transform(model, ids, t) {
     const moved = ids.map((id) => shapedWall(wallOf(model, id), t));
     const motion = new Map<Id, WallMotion>(ids.map((id) => [id, both('free')]));
-    return liftWalls(applyWallChanges(model, moved, motion), ids, t.z);
+    const own = new Set(ids);
+    const fills = Object.values(model.openings).filter((o) => t.mirrored && o.fill && own.has(o.hostId));
+    const turned = fills.length ? putOpenings(model, fills.map(withMirroredFill)) : model;
+    return liftWalls(applyWallChanges(turned, moved, motion), ids, t.z);
   },
   copy(model, ids, ts, ctx, maps: CopyMaps) {
     let m = model;
@@ -124,13 +128,15 @@ const shapedRoof = (r: Roof, t: Similarity): Roof => ({
 
 export const roofShaper: Shaper = {
   key: 'roofIds',
-  transform: (model, ids, t) =>
+  transform: (model, ids, t, _ctx, sel) =>
     liftRoofs(
       // Zrcadlení obrátí pořadí hran – vikýře, okna a napojení zůstanou na své rovině.
       ids.reduce((m, id) => {
         const r = shapedRoof(roofOf(m, id), t);
         if (!t.mirrored) return putElements(m, [r]);
-        return mirrorFrameKeys(m, mirrorDormers(putMirroredRoof(m, r), id), id, (p) => mapPt(t, p));
+        return mirrorFrameKeys(m, mirrorDormers(putMirroredRoof(m, r), id, new Set(sel.wallIds)), id, (p) =>
+          mapPt(t, p),
+        );
       }, model),
       ids,
       t.z,

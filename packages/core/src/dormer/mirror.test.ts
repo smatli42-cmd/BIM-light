@@ -14,6 +14,7 @@ import { SAMPLES } from '../samples/index.ts';
 import { wallQuantities } from '../schedule/quantities.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { fillPlace, planPoint } from '../window/place.ts';
 import { dormerElements } from './generate.ts';
 
 function everything(m: Model): Record<string, string[]> {
@@ -58,7 +59,11 @@ function places(m: Model, f: Flip): string[] {
     return [
       `stěna ${w.id} ${spot(L / 2)}`,
       ...holes.map((o) => `okno ${o.id} ${spot(o.offset + o.width / 2)}`),
-      ...holes.map((o) => `závěs ${o.id} ${spot(o.offset + (o.fill?.mirror ? o.width : 0))}`),
+      ...holes.flatMap((o) => {
+        const p = fillPlace(m, o);
+        const q = p && planPoint(p, o.fill?.mirror ? o.width : 0, 0);
+        return q ? [`závěs ${o.id} ${f(q.x, q.y)}`] : [];
+      }),
     ];
   });
 }
@@ -84,6 +89,13 @@ describe('revize 2026-12-24 RD-107: zrcadlený dům s vikýřem', () => {
     const after = mirrored(m, mirror);
     expect(places(after, at).sort()).toEqual(places(m, f).sort());
     expect(volumes(after, m)).toEqual(volumes(m, m));
+  });
+
+  it.each(AXES)('RD-107: %s – vybraná jen střecha: okna vikýře se zrcadlí s ní', (_n, mirror, f) => {
+    const roofId = Object.values(m.dormers)[0]!.roofId;
+    const e = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds(7) });
+    expect(e.execute('selection.transform', { roofIds: [roofId], mirror }).ok).toBe(true);
+    expect(places(e.model, at).sort()).toEqual(places(m, f).sort());
   });
 
   it('RD-107: smazaná bočnice chybí po zrcadlení na téže straně', () => {

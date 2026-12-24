@@ -4,8 +4,16 @@ import { dot, mul, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import type { OpeningFill } from '../window/types.ts';
 import { stationAt } from './along.ts';
 import type { Opening, OpeningSide } from './types.ts';
+
+/**
+ * Výplň otvoru, jehož stěna se zrcadlila celá (RD-111). Levé a pravé se počítá při pohledu ze strany otevírání:
+ * ta zůstane týmž lícem, proto se musí přehodit ruka – jinak by závěsy přešly na druhé ostění.
+ */
+export const withMirroredFill = <T extends { readonly fill?: OpeningFill | undefined }>(o: T): T =>
+  o.fill ? { ...o, fill: { ...o.fill, mirror: !o.fill.mirror } } : o;
 
 /** Směr ven z referenčního líce stěny v místě `s`. */
 function refOut(model: Model, w: Wall, s: number): Vec2 {

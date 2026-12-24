@@ -13,6 +13,7 @@ import {
 } from '../../geometry/index.ts';
 import { cleanPoint } from '../../group/placement.ts';
 import type { Id } from '../../ids/index.ts';
+import { withMirroredFill } from '../../opening/mirror.ts';
 import { deleteElements } from '../../rules/delete.ts';
 import type { Wall, WallSide } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
@@ -65,7 +66,8 @@ export function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
   const path: Path =
     s.path.kind === 'line' ? { kind: 'line', start, end } : { kind: 'arc', start, end, bulge: -s.path.bulge };
   const side: WallSide = s.side === 'left' ? 'right' : 'left';
-  return { ...s, path: tidy(path), side };
+  const openings = s.openings && { openings: s.openings.map(withMirroredFill) };
+  return { ...s, path: tidy(path), side, ...openings };
 }
 
 /** Kopírovaný otvor nepatří vikýři originálu (přerušení nadezdívky by měl v modelu dvakrát, RD-97). */
