@@ -32,9 +32,9 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
   `commands/footing/type.test.ts`, `type-cut/footing.test.ts`, `footing-types/footing-kind.test.ts`,
   `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-typy.spec.ts`.
 
-### Z2 – patky, deska, kreslení (2026-12-24, čeká na schválení, náhled `nahledy/zaklady-z2`)
+### Z2 – patky, deska, kreslení (2026-12-24, schváleno 24. 12. 2026, v `main`, formát 162)
 
-- **Data** (formát 161): typ základu má tvar pas / patka a délku části, základ místo pod sloupkem nebo v bodě, deska
+- **Data** (formát 162): typ základu má tvar pas / patka a délku části, základ místo pod sloupkem nebo v bodě, deska
   funkci *základová*. Stávající desky zůstaly, jak byly.
 - **Výpočet** v témže `footing/foundation.ts`: patky (`pads.ts`), pasy čarou a jejich rohy (`free-joins.ts`), patky
   schodiště (`stair-pads.ts`). Beton v průniku patří jednou patce schodiště, pak pasu, pak patce, pak desce; štěrk
@@ -52,7 +52,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 
 ## Zbývá
 
-- **Z3** prostupy a automatické popisky, **Z4** odskoky a zkosený profil.
+- Další etapa je **Z3** (prostupy a automatické popisky), potom **Z4** odskoky a zkosený profil.
 
 ## Rozhodl Code (k potvrzení)
 
