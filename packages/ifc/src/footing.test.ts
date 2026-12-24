@@ -116,6 +116,42 @@ describe('navrh-zaklady 4: pasy v exportu IFC', () => {
     ifc.close();
   });
 
+  it('navrh-zaklady 4: Qto_FootingBaseQuantities v mm a m³, stav a třída betonu', () => {
+    const ifc = open(exportIfcReport(house).text);
+    const all = [WebIFC.IFCQUANTITYLENGTH, WebIFC.IFCQUANTITYVOLUME].flatMap((t) => ifc.lines(t));
+    const value = new Map(
+      all.map((q) => [q.expressID, [name(q), Number((q.LengthValue ?? q.VolumeValue)?.value)]]),
+    );
+    const bodies = new Map(
+      ifc.lines(WebIFC.IFCFOOTING).map((f) => [f.expressID, ifc.body(f.expressID).volume / 1e9]),
+    );
+    const sets = ifc.lines(WebIFC.IFCELEMENTQUANTITY).filter((x) => name(x) === 'Qto_FootingBaseQuantities');
+    expect(sets).toHaveLength(5);
+    let total = 0;
+    for (const set of sets) {
+      const q = Object.fromEntries(refs(set.Quantities).map((id) => value.get(id)!)) as Record<
+        string,
+        number
+      >;
+      const rel = ifc
+        .lines(WebIFC.IFCRELDEFINESBYPROPERTIES)
+        .find((x) => ref(x.RelatingPropertyDefinition) === set.expressID);
+      expect([q['Width'], q['Height']]).toEqual([600, 1000]);
+      expect(q['NetVolume']).toBeCloseTo(bodies.get(refs(rel?.RelatedObjects)[0]!)!, 3);
+      expect(q['GrossVolume']).toBe(q['NetVolume']);
+      total += q['Length']!;
+    }
+    // 29,55 m² spáry / šířka 0,6 m = 49,25 m čisté délky.
+    expect(total).toBeCloseTo(49_250, 0);
+    const props = ifc.lines(WebIFC.IFCPROPERTYSINGLEVALUE).filter((p) => name(p) === 'StrengthClass');
+    expect(props.map((p) => p.NominalValue?.value)).toEqual(
+      Object.values(house.footings).map((f) => house.footingTypes[f.typeId]!.concreteClass),
+    );
+    const psets = ifc.lines(WebIFC.IFCPROPERTYSET).filter((p) => name(p) === 'Pset_FootingCommon');
+    expect(psets.map((p) => refs(p.HasProperties).length)).toEqual([2, 2, 2, 2, 2]);
+    ifc.close();
+  });
+
   it('navrh-zaklady 4: deska je bez pasů, které jí procházejí – objem jako beton a štěrk ve výkazu', () => {
     const rows = foundationBill(house, () => true).filter((x) => !house.footings[x.id]);
     const ifc = open(exportIfcReport(house).text);

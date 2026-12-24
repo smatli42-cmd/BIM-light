@@ -35,7 +35,7 @@ Vybereš ho klikem ve 3D nebo znovu v paletě ▸ **Terén**. V info boxu je:
 
 ## Export IFC
 
-*Soubor › Export IFC* zapíše celý terén jako povrch (`IfcGeographicElement`), parcely s čísly a výměrou a polohu stavby
+*Soubor › Exportovat IFC* zapíše celý terén jako povrch (`IfcGeographicElement`), parcely s čísly a výměrou a polohu stavby
 v S-JTSK s výškou Bpv. Jiný program tak model posadí na správné místo. Terén v souboru nemá otvor pro dům, je to rostlý
 terén. Letecké snímky a vlastníci pozemků se neexportují.
 
