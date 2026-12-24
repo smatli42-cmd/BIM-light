@@ -78,3 +78,9 @@ export function deletePickedAsmDim(s: Session, aId: Id): boolean {
   picked = null;
   return !!dimId && s.run('assembly.deleteDims', { assemblyId: aId, dimIds: [dimId] }).ok;
 }
+
+/** Zavření editoru sestavy: vypne nástroj i s rozdělanou kótou a zruší výběr kóty. */
+export function resetAsmDimTool(aId: Id) {
+  if (tool?.aId === aId) tool = null;
+  if (picked?.aId === aId) picked = null;
+}

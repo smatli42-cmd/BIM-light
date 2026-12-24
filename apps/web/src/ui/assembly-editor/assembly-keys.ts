@@ -11,6 +11,7 @@ import {
   escapeAsmDimTool,
   pickAsmDim,
   pickedAsmDim,
+  resetAsmDimTool,
 } from '../../session/assembly-dim-tool.ts';
 import { assemblyPick, boxAssemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
@@ -38,4 +39,6 @@ export function useAssemblyKeys(s: Session, index: number, aId: Id) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [s, index, aId]);
+  // Zavřený editor (i otevřený kus nebo jiná sestava v okně) nástroj Kóta vypne, jako editor skříně.
+  useEffect(() => () => resetAsmDimTool(aId), [aId]);
 }
