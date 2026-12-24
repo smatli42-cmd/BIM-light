@@ -1,7 +1,8 @@
 // Síť vrstvy napojeného stropu podkroví (jádro slab-roof/) s otvory (půdní schody, prostup; pokyn uživatele
 // 2026-12-01): vodorovný spodní a horní líc minus otvory (triangulace s dírami), boky po pokosu z jádra
 // a svislé stěny otvorů přes celou tloušťku vrstvy. Otvor se ořízne na část, která leží v obou lících.
-import polygonClipping, { type MultiPolygon, type Ring } from 'polygon-clipping';
+import type { MultiPolygon, Ring } from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import { triangulateShape } from '../geometry/triangulate-rings.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
@@ -78,14 +79,14 @@ export function ceilingLayerMesh(
   const [B, T] = [[[ring(bottom)]] as MultiPolygon, [[ring(top)]] as MultiPolygon];
   let cut: MultiPolygon = [];
   try {
-    const inner = polygonClipping.intersection(B, T);
-    const parts = holes.map((h) => polygonClipping.intersection(inner, [[ring(h)]]));
+    const inner = polygonClip.intersection(B, T);
+    const parts = holes.map((h) => polygonClip.intersection(inner, [[ring(h)]]));
     const [first, ...rest] = parts;
-    cut = first ? polygonClipping.union(first, ...rest) : [];
+    cut = first ? polygonClip.union(first, ...rest) : [];
   } catch {
     cut = [];
   }
-  const minus = (s: MultiPolygon) => (cut.length ? polygonClipping.difference(s, cut) : s);
+  const minus = (s: MultiPolygon) => (cut.length ? polygonClip.difference(s, cut) : s);
   const tris = [
     ...face(minus(T), z1, true),
     ...face(minus(B), z0, false),

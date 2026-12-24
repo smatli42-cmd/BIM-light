@@ -1,7 +1,8 @@
 // Tělo vrstvy stěny s otvory bez prostorových booleovských operací: výšku vrstvy rozdělíme podle spodních
 // a horních hran otvorů na pásy a v každém pásu od půdorysu vrstvy odečteme půdorysy otvorů, které pásem
 // procházejí (2D rozdíl mnohoúhelníků). Pás se pak jen vytáhne do výšky. Platí pro přímé i obloukové stěny.
-import polygonClipping, { type MultiPolygon, type Ring } from 'polygon-clipping';
+import type { MultiPolygon, Ring } from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 
 /** Otvor v půdorysu (obrys) a jeho výška nad ±0,000 (mm). */
@@ -28,10 +29,20 @@ export function levels(z0: number, z1: number, cutters: readonly Cutter[]): numb
   return [...new Set([z0, ...inner, z1])].sort((a, b) => a - b);
 }
 
+function unionOf(loops: readonly (readonly Vec2[])[]): MultiPolygon {
+  const all: MultiPolygon = loops.map((p) => [ring(p)]);
+  try {
+    return polygonClip.union(all);
+  } catch {
+    // Obrysy, které nejde spojit: raději se švem uvnitř než celý 3D pohled bez kresby.
+    return all;
+  }
+}
+
 function subtract(base: MultiPolygon, holes: readonly Cutter[]): MultiPolygon {
   if (!holes.length) return base;
   try {
-    return polygonClipping.difference(base, ...holes.map((h) => [ring(h.footprint)]));
+    return polygonClip.difference(base, ...holes.map((h) => [ring(h.footprint)]));
   } catch {
     // Nečekaně zdegenerovaný obrys: raději těleso bez otvoru než žádné.
     return base;
@@ -47,7 +58,7 @@ export function sliceLayer(
 ): Slab[] {
   const loops = polygons.filter((p) => p.length >= 3);
   if (!loops.length || z1 - z0 < EPS) return [];
-  const base: MultiPolygon = polygonClipping.union(loops.map((p) => [ring(p)]));
+  const base = unionOf(loops);
   const zs = levels(z0, z1, cutters);
   const out: Slab[] = [];
   for (let i = 0; i + 1 < zs.length; i++) {

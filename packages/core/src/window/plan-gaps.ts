@@ -1,7 +1,7 @@
 // Mezery ve vrstvách stěny od okna / dveří s tvarem nebo ostěním (katalog okna-dveře 11): vrstvy se
 // přeruší v nejširším místě výřezu a v úseku se vrátí kusy stěny, které výřez nezasáhne (ozub zalomeného ostění,
 // klín šikmého ostění). Počítá se v rovině (x, v) a převede do půdorysu (základ 4).
-import pc from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { frameLayers } from '../junction/frame.ts';
 import type { Gap } from '../junction/types.ts';
@@ -57,7 +57,7 @@ export function shapedFillGaps(model: Model, wall: Wall, o: Opening, level: numb
       { x: x0, y: Math.max(va, vb) },
     ];
     const ring = (pts: readonly Vec2[]) => pts.map((q) => [q.x, q.y] as [number, number]);
-    const pieces = pc.difference([ring(band)], [ring(poly)]);
+    const pieces = polygonClip.difference([ring(band)], [ring(poly)]);
     // Jen vnější obrysy (bez uzavíracího bodu); díra by znamenala otvor, který stěnu nepřeruší celou.
     const extras = pieces.map(([outer]) =>
       planRing(p, cleanRing((outer ?? []).slice(0, -1).map(([x, y]) => ({ x, y })))),

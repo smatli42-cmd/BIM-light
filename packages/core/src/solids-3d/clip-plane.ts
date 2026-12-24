@@ -4,7 +4,8 @@
 // oříznout nejde; tu ořízne až obraz (rovina ořezu materiálu). Vše v mm.
 import { cutMeshSolid } from './clip-mesh.ts';
 export { cutTriangles } from './clip-mesh.ts';
-import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
+import type { MultiPolygon } from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import type { CutPlane3d } from '../view-3d/types.ts';
 import type { Slab } from './slice.ts';
 import type { Solid } from './solids.ts';
@@ -35,7 +36,7 @@ function cutSlab(s: Slab, p: CutPlane3d, half: MultiPolygon | null): Slab | null
     return z1 - z0 < EPS ? null : { ...s, z0, z1 };
   }
   try {
-    const shape = polygonClipping.intersection(s.shape, half);
+    const shape = polygonClip.intersection(s.shape, half);
     return shape.length ? { ...s, shape } : null;
   } catch {
     return null;

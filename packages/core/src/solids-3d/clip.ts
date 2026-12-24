@@ -3,7 +3,8 @@
 // Výsledek jsou zase uzavřená tělesa: řez je plný a má barvu materiálu (jako řez v Archicadu), žádná dutá
 // skořápka. Kvádr je v osách modelu (mm), zatím bez natočení.
 import { boxPlanes, cutMeshSolid } from './clip-mesh.ts';
-import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
+import type { MultiPolygon } from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import type { Slab } from './slice.ts';
 import type { Solid } from './solids.ts';
 
@@ -42,7 +43,7 @@ function clipSlab(s: Slab, b: Box3D, rect: MultiPolygon): Slab | null {
   if (z1 - z0 < EPS) return null;
   let shape: MultiPolygon;
   try {
-    shape = polygonClipping.intersection(s.shape, rect);
+    shape = polygonClip.intersection(s.shape, rect);
   } catch {
     return null;
   }

@@ -2,7 +2,8 @@
 // tak se řezná plocha doplní – úsečky průsečíku trojúhelníků s rovinou (orientované podle líce) se spojí do
 // smyček, smyčky obíhající ven jsou obrys, opačné díry; víc dílů jednoho tělesa (stupně, schodnice) se sjednotí.
 // Víko míří proti normále roviny (ven z tělesa), řez je plný jako u stěn. Vše v mm.
-import polygonClipping, { type Geom, type MultiPolygon, type Ring } from 'polygon-clipping';
+import type { Geom, MultiPolygon, Ring } from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import { triangulateShape } from '../geometry/triangulate-rings.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import type { CutPlane3d } from '../view-3d/types.ts';
@@ -117,8 +118,8 @@ function capArea(rings: readonly Ring[], sign: 1 | -1): MultiPolygon {
   const holes = rings.filter((r) => sign * ringArea(r) > 0).map((r): Geom => [r]);
   const [first, ...rest] = outer;
   if (!first) return [];
-  const all = polygonClipping.union(first, ...rest);
-  return holes.length ? polygonClipping.difference(all, ...holes) : all;
+  const all = polygonClip.union(first, ...rest);
+  return holes.length ? polygonClip.difference(all, ...holes) : all;
 }
 
 /** Víko řezu rovinou: trojúhelníky [x, y, z, …] s normálou proti normále roviny a obrys jako úsečky. */

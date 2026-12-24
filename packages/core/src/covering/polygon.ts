@@ -3,6 +3,7 @@
 import pc, { type MultiPolygon, type Ring } from 'polygon-clipping';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
+import { robust, type ClipOp } from './robust-clip.ts';
 
 export interface PlanePolygon {
   /** Vnější obrys proti směru hodin (u, v v mm). */
@@ -29,34 +30,6 @@ function fromMulti(m: MultiPolygon): PlanePolygon[] {
   return m
     .map(([outer, ...holes]) => ({ outer: pts(outer ?? []), holes: holes.map(pts) }))
     .filter((p) => p.outer.length >= 3 && Math.abs(signedArea(p.outer)) > 1);
-}
-
-const snapRing = (r: Ring, k: number): Ring =>
-  r.map(([x, y]) => [Math.round(x * k) / k, Math.round(y * k) / k]);
-const snapMulti = (m: MultiPolygon, k: number): MultiPolygon =>
-  m.map((poly) => poly.map((r) => snapRing(r, k)));
-
-/**
- * Operace knihovny polygon-clipping odolná vůči téměř shodným souřadnicím (299,9999999 × 300 – knihovna pak
- * občas spadne): při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm, nakonec 0,001, 0,5 a 1 mm
- * (RD-40: šikmá hrana, která se po přichycení posune přes sousední bod, padala i podruhé).
- */
-function robust(
-  op: (a: MultiPolygon, ...b: MultiPolygon[]) => MultiPolygon,
-  a: MultiPolygon,
-  ...b: MultiPolygon[]
-) {
-  try {
-    return op(a, ...b);
-  } catch (e) {
-    for (const k of [100, 10, 1000, 2, 1])
-      try {
-        return op(snapMulti(a, k), ...b.map((x) => snapMulti(x, k)));
-      } catch {
-        // další přesnost
-      }
-    throw e;
-  }
 }
 
 export const planePolygon = (outer: readonly Vec2[]): PlanePolygon[] =>
@@ -100,15 +73,13 @@ export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[])
   return fromMulti(robust(pc.union, toMulti(a), toMulti(b)));
 }
 
-type UnionOp = (a: MultiPolygon, ...b: MultiPolygon[]) => MultiPolygon;
-
 /**
  * Sjednocení mnoha obrysů najednou (průměty trojúhelníků tělesa, revize 47-1). Obrysy bez plochy (těleso
  * viděné z boku se promítne do čáry) se vynechají – k ploše nepřidají nic a knihovna na nich padá. Když
  * sjednocení přesto selže, skládá se obrys po jednom; obrys, který nejde přidat, zůstane jako samostatná
  * plocha (horší obrys místo žádné kresby). `op` jen pro test.
  */
-export function unionRings(rings: readonly (readonly Vec2[])[], op: UnionOp = pc.union): PlanePolygon[] {
+export function unionRings(rings: readonly (readonly Vec2[])[], op: ClipOp = pc.union): PlanePolygon[] {
   const solid = rings.filter((r) => r.length >= 3 && Math.abs(signedArea(r)) > 1);
   const multis = solid.map((r) => [[ring(r)]] as MultiPolygon);
   const [first, ...rest] = multis;

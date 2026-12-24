@@ -3,7 +3,8 @@
 // prioritou se v místě překryvu vyřízne: stěna má přednost před deskou (obvodová stěna prochází stropem,
 // fasáda i zateplení zůstanou souvislé). Tělesa jsou svislé hranoly: pás se rozdělí po výšce podle pásů
 // s vyšší prioritou a v každém dílu se odečte jejich půdorys (2D rozdíl). Vše v mm.
-import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
+import type { MultiPolygon } from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import type { Slab } from './slice.ts';
 import type { Solid } from './solids.ts';
 
@@ -30,7 +31,7 @@ interface Boxed2 {
 function minus(shape: MultiPolygon, cut: MultiPolygon[]): MultiPolygon {
   if (!cut.length) return shape;
   try {
-    return polygonClipping.difference(shape, ...cut);
+    return polygonClip.difference(shape, ...cut);
   } catch {
     return shape;
   }
