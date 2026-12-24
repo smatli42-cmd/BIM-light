@@ -163,4 +163,7 @@ export const DEV_STEPS: Migrations = {
   // 161 → 162 (bez převodu): základ má tvar patka (místo `point`, délka částí, odsazení Y, natočení), spára patky
   // je nepovinná, vztah `foundation` vede i na sloupek a deska má funkci `base` (základová).
   161: (data) => data,
+  // 162 → 163 (bez převodu): terén T1b – výšková kóta v řezu může mít cíl `ground` (čára rostlého terénu), kóta terénu
+  // bez zadaného RT ho bere z terénu, styl a pohled mají položky `terrain.*`.
+  162: (data) => data,
 };
