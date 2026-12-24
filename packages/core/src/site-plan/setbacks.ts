@@ -1,6 +1,6 @@
 // Odstupy stavby od hranic řešeného pozemku (navrh-situace 6.4, S2 bod 3): počítají se z modelu při každém kreslení
 // (základ 4), takže se po posunu domu nebo změně polohy samy přepíšou. Měří se od obrysu stěn kolmo k hranici.
-import { unionRings } from '../covering/polygon.ts';
+import { difference, planePolygon, polygonsArea, unionRings } from '../covering/polygon.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Parcel } from '../terrain/types.ts';
@@ -28,6 +28,8 @@ export interface Setbacks {
 const CORNER = 20;
 /** Kratší strana (mm) je zalomení mapy, ne strana pozemku. */
 const MIN_SIDE = 1500;
+/** Menší díra (mm²) je nepřesnost mapy, ne cizí parcela. */
+const MIN_HOLE = 1_000_000;
 /** Víc kót by výkres jen zakrylo. */
 const MAX_DIMS = 12;
 /** Vzdálenosti lišící se o méně (mm) jsou stejné: strana domu je rovnoběžná s hranicí. */
@@ -109,12 +111,29 @@ const free = ({ from, to }: Pair, plot: readonly (readonly Vec2[])[], house: rea
     return insideRings(p, plot) && !house.some((h) => insideRings(p, [h]));
   });
 
+/** Řešené pozemky jako plochy; cizí parcela uvnitř zůstane dírou, vlastní ji vyplní. */
+function plotsOf(own: readonly Parcel[], g: PlanFrame) {
+  const rings = own.map((p) => p.rings.map((r) => r.map((q) => toPlan(g, q))));
+  const outers = rings.map((r) => r[0] ?? []);
+  const foreign = rings.flatMap((r, i) =>
+    r.slice(1).flatMap((hole) =>
+      difference(
+        planePolygon(hole),
+        outers.filter((_, j) => j !== i),
+      ),
+    ),
+  );
+  const cut = foreign.filter((p) => polygonsArea([p]) > MIN_HOLE).map((p) => p.outer);
+  const plots = unionRings(outers);
+  return cut.length ? difference(plots, cut) : plots;
+}
+
 function compute(m: Model, g: PlanFrame): Setbacks {
   const parcels = m.site?.parcels ?? [];
   const own = parcels.filter((p) => p.role === 'subject');
   const outlines = siteHouse(m, g)?.outlines ?? [];
   if (!own.length || !outlines.length) return { list: [], crosses: false };
-  const plots = unionRings(own.map((p) => (p.rings[0] ?? []).map((q) => toPlan(g, q))));
+  const plots = plotsOf(own, g);
   const others = parcels.filter((p) => p.role !== 'subject');
   const rings = new Map(others.map((p) => [p, p.rings.map((r) => r.map((q) => toPlan(g, q)))]));
   /** Parcela hned za patou kolmice. */
@@ -126,14 +145,16 @@ function compute(m: Model, g: PlanFrame): Setbacks {
     const plot = [outer, ...holes];
     const house = outlines.filter((o) => o.some((p) => insideRings(p, plot)));
     const walls = house.flatMap(edges);
-    return sidesOf(outer).flatMap((side): Setback[] => {
+    return plot.flatMap(sidesOf).flatMap((side): Setback[] => {
       const p = nearest(walls, side);
       if (!p || p.d < 1 || !free(p, plot, house)) return [];
       return [{ from: p.from, to: p.to, distance: Math.round(p.d), beyond: beyond(p) }];
     });
   });
   const inside = (p: Vec2) => plots.some((q) => insideRings(p, [q.outer, ...q.holes]));
-  const crosses = outlines.some((o) => o.some((p) => !inside(p)));
+  const crosses =
+    outlines.some((o) => o.some((p) => !inside(p))) ||
+    plots.some((q) => q.holes.some((h) => h.some((p) => outlines.some((o) => insideRings(p, [o])))));
   return { list: list.sort((a, b) => a.distance - b.distance).slice(0, MAX_DIMS), crosses };
 }
 

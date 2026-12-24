@@ -220,7 +220,7 @@
   width: 0.83rem;
   height: 0.83rem;
   margin-right: 0.67rem;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
   background: var(--muted);
 }
 

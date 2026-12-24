@@ -1,4 +1,5 @@
 // Stavba v situaci a kóty odstupů od hranic řešeného pozemku (navrh-situace 6.4, 6.7).
+import type { PlanBox } from './frame.ts';
 import { drawMarker } from '../dimension/marker.ts';
 import { readableAngle } from '../dimension/layout-text.ts';
 import type { Primitive } from '../drawing/primitives.ts';
@@ -44,6 +45,16 @@ export function house({ m, g, view, gx, text: k }: SiteCtx): Primitive[] {
 
 /** „9,00“ */
 export const metres = (mm: number) => (mm / 1000).toFixed(2).replace('.', ',');
+
+/** Místo kolem kót odstupů, kam se názvy nepíšou. */
+export function setbackBoxes({ m, g, view, gx, text: big }: SiteCtx): PlanBox[] {
+  const item = gx.item('site.setback');
+  const pad = (numberOption(item, 'size', 2) * big + 0.6) * view.scale;
+  return (item ? setbacks(m, g).list : []).map(({ from, to }) => ({
+    min: vec(Math.min(from.x, to.x) - pad, Math.min(from.y, to.y) - pad),
+    max: vec(Math.max(from.x, to.x) + pad, Math.max(from.y, to.y) + pad),
+  }));
+}
 
 export function setbackDims({ m, g, view, gx, text: big }: SiteCtx): Primitive[] {
   const item = gx.item('site.setback');

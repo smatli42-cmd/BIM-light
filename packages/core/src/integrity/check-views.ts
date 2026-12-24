@@ -81,8 +81,9 @@ export function checkViews(r: Report, anyId: ReadonlySet<Id>): void {
     r.ref(o, 'roomId', 'rooms', req(e.roomId));
     checkGraphicView(r, o, e, anyId);
   });
-  each(r, 'schedules', (s, o) =>
-    s.filter.storeyIds.forEach((id, i) => r.ref(o, `filter.storeyIds[${i}]`, 'storeys', id)),
-  );
+  each(r, 'schedules', (s, o) => {
+    s.filter.storeyIds.forEach((id, i) => r.ref(o, `filter.storeyIds[${i}]`, 'storeys', id));
+    r.ref(o, 'filter.viewId', 'views', s.filter.viewId);
+  });
   checkDisplay(r);
 }

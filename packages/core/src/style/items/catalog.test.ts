@@ -39,7 +39,8 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
       expect(o.description.length).toBeGreaterThan(3);
       // Výčet má v okně české názvy hodnot, ne slova z příkazu.
       const names = 'names' in o ? o.names : undefined;
-      if ('enum' in o) expect(Object.keys(names ?? {})).toEqual([...(o.enum ?? [])]);
+      // Pořadí určuje `enum`; klíče z celých čísel („1“) dává JavaScript vždy dopředu, proto se řadí.
+      if ('enum' in o) expect(Object.keys(names ?? {}).sort()).toEqual([...(o.enum ?? [])].sort());
     }
   });
 
