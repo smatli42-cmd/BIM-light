@@ -5,6 +5,17 @@ import type { Session } from '../../../session/session.ts';
 import { is3DFocused, isFoundationOnly } from '../../../view3d/state.ts';
 import { floorOrigin } from './tile-origin-mode.ts';
 
+const ofPads = (n: number) => (n === 2 ? 'obě patky' : `všech ${n} patek`);
+
+/** Vybraný základ v jeho půdorysu (maketa N3, N4). */
+function footingHint(s: Session, id: string): string {
+  const typeId = s.model.footings[id]?.typeId ?? '';
+  if (s.model.footingTypes[typeId]?.shape !== 'pad')
+    return 'Táhni hranu pro šířku, konec pro přesah. Alt = jen tento pas.';
+  const n = Object.values(s.model.footings).filter((f) => f.typeId === typeId).length;
+  return `Táhni roh pro rozměr.${n > 1 ? ` Změna rozměru typu platí pro ${ofPads(n)}.` : ''}`;
+}
+
 export function selectHint(s: Session): string {
   if (s.selection.singleOpening)
     return 'Táhni otvor po stěně nebo na jinou stěnu; klik na číslo kóty ho posune. Del smaže.';
@@ -19,6 +30,8 @@ export function selectHint(s: Session): string {
     );
   if (is3DFocused(s) && isFoundationOnly(s)) return 'Klik vybere základ nebo desku.';
   if (liveIssues(s)?.length) return 'Klik na varování vybere dotčené prvky.';
+  if (s.view.kind === 'foundation' && s.selection.singleFooting)
+    return footingHint(s, s.selection.singleFooting);
   if (s.view.kind === 'foundation')
     return 'Klik vybere základ, Shift přidá. Základ jde za stěnou; šířku, osu a výšky změníš v info boxu.';
   return 'Klikni na stěnu, Shift přidá. Tažení zleva = celé, zprava = i protnuté. Ctrl+A vše, Del smaže.';

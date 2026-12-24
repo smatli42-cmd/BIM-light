@@ -36,6 +36,8 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   opening: ['prvky', 'Paleta C – Otvor; karta otvoru'],
   slab: ['prvky', 'Paleta C – Deska; karta desky'],
   footing: ['prvky', 'Paleta C – Základy (pas); záložka půdorysu základů'],
+  'footing-pad': ['prvky', 'Paleta C – Základy (patka)'],
+  'footing-line': ['metody', 'Info box pasu – volná čára'],
   'footing-walls': ['metody', 'Paleta C – Založit pod stěnami'],
   'footing-axis-out': ['metody', 'Info box pasu – líc v líci s vnější stranou zdiva'],
   'footing-axis-mid': ['metody', 'Info box pasu – osa ve středu zdiva'],

@@ -32,6 +32,7 @@ const GROUPS: Readonly<Record<LayerKind, readonly Group[]>> = {
   ],
   slabType: [
     ['Nosné desky', slabs('structure')],
+    ['Základové desky', slabs('base')],
     ['Podlahy', slabs('floor')],
     ['Stropy podkroví', slabs('ceiling')],
     FLAT,

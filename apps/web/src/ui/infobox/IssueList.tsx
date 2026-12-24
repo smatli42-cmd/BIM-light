@@ -36,6 +36,9 @@ function Fix({ s, fix, rerun }: { s: Session; fix: CheckFix; rerun: () => void }
   );
 }
 
+const hostName = (s: Session, i: CheckIssue) =>
+  s.model.elements[i.wallIds.at(-1) ?? '']?.category === 'beam' ? 'sloupek' : 'stěna';
+
 export function IssueList(p: { s: Session; issues: readonly CheckIssue[]; rerun: () => void }) {
   const { s, rerun } = p;
   // V půdorysu základů jsou dotčené stěny vyznačené (render/footing-marks.ts).
@@ -46,7 +49,7 @@ export function IssueList(p: { s: Session; issues: readonly CheckIssue[]; rerun:
         <li key={k} onPointerEnter={() => hoverIssue(s, k)}>
           <button data-testid="check-issue" onClick={() => pickIssue(s, i.wallIds)}>
             <span aria-hidden="true">{ICON[i.kind]}</span> {i.message}
-            {live && i.kind === 'footingOffset' && ' Červeně je stěna.'}
+            {live && i.kind === 'footingOffset' && ` Červeně je ${hostName(s, i)}.`}
           </button>
           {i.fix && <Fix s={s} fix={i.fix} rerun={rerun} />}
           {i.draftIds?.length ? (

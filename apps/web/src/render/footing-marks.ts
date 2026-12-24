@@ -1,8 +1,9 @@
-// Červené značky kontroly v půdorysu základů (maketa K1): stěna bez pasu nebo vedle pasu čerchovaně s lehkou výplní,
-// mělký pas plnou čarou; číslo = pořadí varování v info boxu. Prvky rozhraní, netisknou se.
+// Červené značky kontroly v půdorysu základů (maketa K1): stěna nebo sloupek bez základu či vedle něj čerchovaně
+// s lehkou výplní, mělký pas a patka plnou čarou; číslo = pořadí varování v info boxu. Prvky rozhraní, netisknou se.
 import {
   bearingSpan,
   offsetPath,
+  postFoot,
   solvedFooting,
   tessellate,
   type CheckIssue,
@@ -14,9 +15,10 @@ import type { Session } from '../session/session.ts';
 import { uiPx } from '../session/ui-scale.ts';
 import { poly, WARN, type Ctx } from './overlay.ts';
 
-/** Nosná vrstva stěny v půdorysu. */
-function wallBand(m: Model, id: string): Vec2[] {
+/** Nosná vrstva stěny nebo průřez sloupku v půdorysu. */
+function hostBand(m: Model, id: string): readonly Vec2[] {
   const w = m.elements[id];
+  if (w?.category === 'beam') return postFoot(m, w).outline;
   if (w?.category !== 'wall') return [];
   const { inner, outer } = bearingSpan(m, w);
   return [...tessellate(offsetPath(w.path, inner)), ...[...tessellate(offsetPath(w.path, outer))].reverse()];
@@ -26,7 +28,7 @@ function wallBand(m: Model, id: string): Vec2[] {
 function outlineOf(m: Model, i: CheckIssue): readonly Vec2[] {
   if (i.kind === 'footingShallow')
     return solvedFooting(m, i.wallIds[0] ?? '')?.bodies.at(-1)?.shape[0]?.outer ?? [];
-  return wallBand(m, i.wallIds.at(-1) ?? '');
+  return hostBand(m, i.wallIds.at(-1) ?? '');
 }
 
 function drawMark(ctx: Ctx, s: Session, { issue, hot }: IssueMark) {
@@ -39,9 +41,22 @@ function drawMark(ctx: Ctx, s: Session, { issue, hot }: IssueMark) {
     ctx.globalAlpha = 1;
   }
   ctx.setLineDash(issue.kind === 'footingShallow' ? [] : [9, 3, 2, 3]);
-  ctx.lineWidth = hot ? 3 : 1.8;
+  // Patka je malá: červená musí překrýt celé pero obrysu (0,70), jinak zanikne.
+  const pad = !!solvedFooting(s.model, issue.wallIds[0] ?? '')?.pad;
+  ctx.lineWidth = hot || pad ? 3.5 : 1.8;
   ctx.stroke();
   ctx.setLineDash([]);
+}
+
+/** Číslo leží na stěně nebo pasu; patku a sloupek by zakrylo, proto je vedle nich vpravo. */
+function numberAt(s: Session, i: CheckIssue): Vec2 {
+  const at = s.viewport.toScreen(i.at);
+  const small = i.wallIds.some(
+    (id) => s.model.elements[id]?.category === 'beam' || solvedFooting(s.model, id)?.pad,
+  );
+  if (!small) return at;
+  const right = Math.max(at.x, ...outlineOf(s.model, i).map((p) => s.viewport.toScreen(p).x));
+  return { x: right + uiPx(16), y: at.y };
 }
 
 function drawNumber(ctx: Ctx, at: Vec2, no: number) {
@@ -64,6 +79,6 @@ export function drawIssueMarks(ctx: Ctx, s: Session) {
   ctx.strokeStyle = WARN;
   ctx.fillStyle = WARN;
   for (const m of marks) drawMark(ctx, s, m);
-  for (const m of marks) drawNumber(ctx, s.viewport.toScreen(m.issue.at), m.no);
+  for (const m of marks) drawNumber(ctx, numberAt(s, m.issue), m.no);
   ctx.restore();
 }

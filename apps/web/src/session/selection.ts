@@ -254,6 +254,9 @@ export class Selection {
   get singleRoof(): Id | null {
     return this.sole('roofIds');
   }
+  get singleFooting(): Id | null {
+    return this.sole('footingIds');
+  }
   get singleBeam(): Id | null {
     return this.sole('beamIds');
   }

@@ -6,9 +6,11 @@ import {
   newFootingType,
   openUnderWalls,
   type FootingDefaults,
+  type FootingMethod,
 } from '../../session/footing-state.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import type { IconName } from '../icons/paths.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Button } from '../kit/Button.tsx';
 import { AxisButtons, BottomField, EXPECTED_TOP, mm, MmField, TopFields, TypeField } from './fields.tsx';
@@ -69,6 +71,46 @@ function LevelSection({ s }: { s: Session }) {
   );
 }
 
+const METHODS: readonly [FootingMethod, IconName, string][] = [
+  ['wall', 'footing', 'Pod stěnou: klik na stěnu'],
+  ['line', 'footing-line', 'Volná čára: od bodu k bodu'],
+];
+
+function MethodSection({ s }: { s: Session }) {
+  const d = footingDefaults(s);
+  const set = setter(s);
+  return (
+    <Section title="Jak se zakládá" info="Pas jde za stěnou, v rohu a v T se pasy spojí samy.">
+      <div class="ib-buttons">
+        {METHODS.map(([method, icon, label]) => (
+          <IconButton
+            key={method}
+            icon={icon}
+            label={label}
+            testid={`footing-method-${method}`}
+            pressed={d.method === method}
+            onClick={() => set({ method })}
+          />
+        ))}
+      </div>
+      <p class="muted">
+        {d.method === 'wall'
+          ? 'Klik na nosnou stěnu založí pas. Klik na volné místo začne čáru.'
+          : 'Každý úsek čáry je jeden pas, rohy se spojí samy.'}
+      </p>
+      {d.method === 'line' && (
+        <MmField
+          label="Šířka zdi nad pasem (mm)"
+          testid="footing-new-line-width"
+          title="Šířka zídky nebo plotu, ze které se počítají přesahy typu"
+          value={d.lineWidth}
+          onSet={(v) => v !== null && set({ lineWidth: Math.max(50, Math.min(5000, v)) })}
+        />
+      )}
+    </Section>
+  );
+}
+
 export function NewFootingInfo({ s }: { s: Session }) {
   const type = newFootingType(s);
   const set = setter(s);
@@ -83,12 +125,7 @@ export function NewFootingInfo({ s }: { s: Session }) {
       <Button kind="primary" testid="footing-under-walls" onClick={() => openUnderWalls(s)}>
         Založit pod stěnami…
       </Button>
-      <Section title="Jak se zakládá" info="Pas jde za stěnou, v rohu a v T se pasy spojí samy.">
-        <div class="ib-buttons">
-          <IconButton icon="footing" label="Pod stěnou: klik na stěnu" pressed onClick={() => s.changed()} />
-        </div>
-        <p class="muted">Klik na nosnou stěnu založí pas.</p>
-      </Section>
+      <MethodSection s={s} />
       <AxisSection s={s} />
       <LevelSection s={s} />
     </div>

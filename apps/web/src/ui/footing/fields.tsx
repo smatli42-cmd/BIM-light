@@ -4,6 +4,7 @@ import {
   footingTypeOptions,
   parseNumber,
   type FootingAxis,
+  type FootingShape,
   type FootingTop,
   type FootingTopAt,
 } from '@bim-light/core';
@@ -19,6 +20,14 @@ export const dec = (v: number): string => v.toFixed(2).replace('.', ',').replace
 
 /** Horní líc před založením: pod deskou ZD1 (−150 a vrstva 150), než ho spočítá skutečná deska. */
 export const EXPECTED_TOP = -300;
+
+export type Update = (p: Record<string, unknown>) => void;
+
+/** Společná hodnota vybraných základů, '' = různé. */
+export const sameValue = <T,>(xs: readonly T[]): T | '' => {
+  const first = xs[0];
+  return first !== undefined && xs.every((x) => x === first) ? first : '';
+};
 
 const signed = (v: number) => String(Math.round(v)).replace('-', '−');
 
@@ -64,6 +73,7 @@ export function TypeField(p: {
   s: Session;
   value: string;
   testid: string;
+  shape?: FootingShape;
   /** Jen značka, bez popisku (sloupec okna Založit pod stěnami). */
   short?: boolean;
   disabled?: boolean;
@@ -78,7 +88,7 @@ export function TypeField(p: {
       onChange={(e) => e.currentTarget.value && p.onPick(e.currentTarget.value)}
     >
       {!p.value && <option value="">(různé)</option>}
-      {footingTypeOptions(p.s.model).map((t) => (
+      {footingTypeOptions(p.s.model, p.shape).map((t) => (
         <option key={t.ref} value={t.ref} title={t.name}>
           {p.short ? t.mark : `${t.mark} – ${t.name}`}
         </option>
@@ -124,16 +134,21 @@ const TOPS: readonly [FootingTopAt, string][] = [
   ['level', 'Vlastní'],
 ];
 
-/** Horní líc a u vlastní úrovně její výška; `current` = skutečný horní líc nad ±0,000. */
+/**
+ * Horní líc a u vlastní úrovně její výška; `current` = skutečný horní líc nad ±0,000, `host` = jméno volby
+ * u hostitele, `beside` = výška vedle volby (patka, maketa N4).
+ */
 export function TopFields(p: {
   value: FootingTop;
   floor: number;
   current: number;
   testid: string;
+  host?: string;
+  beside?: boolean;
   onSet: (v: FootingTop) => void;
 }) {
   const { at, offset } = p.value;
-  return (
+  const fields = (
     <>
       <label>
         Horní líc
@@ -147,14 +162,14 @@ export function TopFields(p: {
         >
           {TOPS.map(([v, label]) => (
             <option key={v} value={v}>
-              {label}
+              {v === 'host' && p.host ? p.host : label}
             </option>
           ))}
         </select>
       </label>
       {at === 'level' && (
         <MmField
-          label="Horní líc od ±0,000 (mm)"
+          label={p.beside ? 'Od ±0,000' : 'Horní líc od ±0,000 (mm)'}
           testid={`${p.testid}-top-level`}
           value={p.floor + offset}
           onSet={(v) => v !== null && p.onSet({ at, offset: v - p.floor })}
@@ -162,6 +177,7 @@ export function TopFields(p: {
       )}
     </>
   );
+  return p.beside && at === 'level' ? <div class="ft-two">{fields}</div> : fields;
 }
 
 /** Základová spára; `bottom` je od podlahy podlaží, pole ukazuje výšku od ±0,000. */

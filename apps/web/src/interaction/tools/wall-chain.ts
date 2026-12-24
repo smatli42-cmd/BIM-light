@@ -41,13 +41,17 @@ export function chainBack(s: Session, c: Chain): boolean {
   return true;
 }
 
-function removeChainWall(s: Session, wallId: Id | null, step: ChainStep): boolean {
+/** Vyjme z historie krok řetězu, když je poslední a model se od něj nezměnil; jinak false. */
+export function rolledBack(s: Session, step: Pick<ChainStep, 'before' | 'after'>): boolean {
   const e = s.editor;
   const isLast = e.canUndoFrom(step.before) && !e.canUndoFrom(step.after);
-  if (isLast && s.model === step.after.model) {
-    e.rollback(step.before);
-    return true;
-  }
+  if (!isLast || s.model !== step.after.model) return false;
+  e.rollback(step.before);
+  return true;
+}
+
+function removeChainWall(s: Session, wallId: Id | null, step: ChainStep): boolean {
+  if (rolledBack(s, step)) return true;
   return !wallId || !s.model.elements[wallId] || s.run('wall.delete', { wallIds: [wallId] }).ok;
 }
 

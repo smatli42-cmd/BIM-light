@@ -1,6 +1,6 @@
 // Obsah karty prvku (koncepce rozhraní 2 I, připomínka uživatele 2026-11-30): titulek, hlavní údaj a řádky
 // pro každý druh prvku. Jen formátuje data z jádra (`elementInfo`), nic nepočítá.
-import type { ElementInfo } from '@bim-light/core';
+import type { ElementInfo, SlabFunction } from '@bim-light/core';
 import type { IconName } from './icons/paths.ts';
 
 const mm = (v: number) => `${Math.round(v)} mm`;
@@ -17,8 +17,16 @@ export interface Card {
 
 const lvl = (v: number) => `${v >= 0 ? '+' : '−'}${(Math.abs(v) / 1000).toFixed(3).replace('.', ',')}`;
 
+const SLAB_NAMES: Readonly<Record<SlabFunction, string>> = {
+  structure: 'Deska',
+  base: 'Základová deska',
+  floor: 'Podlaha',
+  ceiling: 'Strop',
+  roof: 'Deska',
+};
+
 function slabCard(i: Extract<ElementInfo, { kind: 'slab' }>): Card {
-  const fn = i.slabFunction === 'floor' ? 'Podlaha' : i.slabFunction === 'ceiling' ? 'Strop' : 'Deska';
+  const fn = SLAB_NAMES[i.slabFunction];
   return {
     icon: 'slab',
     title: fn,
