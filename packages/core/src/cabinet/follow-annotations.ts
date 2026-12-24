@@ -24,9 +24,12 @@ const keep = <T extends { readonly id: string }>(rec: Readonly<Record<string, T>
 export function followCabinetAnnotations(before: Model, m: Model): Model {
   if (before.cabinets === m.cabinets) return m;
   const levelDims = keep(m.levelDims, (d) => lost(m, d.ref));
+  const planLevelDims = keep(m.planLevelDims, (d) => lost(m, d.ref));
   const sectionDims = keep(m.sectionDims, (d) => lost(m, d.a) || lost(m, d.b));
   const next =
-    levelDims === m.levelDims && sectionDims === m.sectionDims ? m : { ...m, levelDims, sectionDims };
+    levelDims === m.levelDims && planLevelDims === m.planLevelDims && sectionDims === m.sectionDims
+      ? m
+      : { ...m, levelDims, planLevelDims, sectionDims };
   // Kóty v půdorysu k dílci, který zmizel (stejně jako kóty na hranu smazané desky).
   return pruneOutlineDimensions(next, (r) => r.outline !== 'cabinet');
 }
