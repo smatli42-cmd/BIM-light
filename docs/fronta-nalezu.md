@@ -112,6 +112,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 |---|---|---|---|
 | 17-1 | nízký | B | Díra v desce existuje dvakrát: pole `holes` desky a samostatný otvor v desce (`slab/types.ts`, `slab-opening/types.ts`). |
 | 17-2 | nízký | C | Kontrola křížení hran obrysu desky porovnává každou hranu s každou – u obloukových obrysů tisíce porovnání (`slab/geometry.ts`). |
+| R1225-2 | nízký | A | Deska, která výškou přesahuje hranici soklu a hlavního pásu stěny, se ořízne jen podle pásu v polovině společné výšky; ve zbytku tloušťky zůstane překryv nebo mezera o rozdíl líců (`junction/slab-wall.ts` `pairCuts`). Řez, výkaz desky a IFC čtou z výřezu jen obrys, ne výšky. |
 
 ## Střechy, krov, trámy, vikýř
 
@@ -254,3 +255,4 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | P5-2 | nízký | B | Popisky v řezech: oblouková stěna, kterou rovina řezu protne dvakrát, dostane jen jednu značku (`section-label/stands.ts` `tallest`). |
 | R1224-1 | nízký | A | Dům s odskokem (po revizi 24. 12.): přesahuje-li mírnější střecha nad strmější, vrstvy se v malém klínu prostupují a výkaz ho počítá dvakrát. Zjištěno čtením kódu, neověřeno měřením. |
 | R1224-3 | nízký | C | Test nabídky kóty v Editoru 2D (`apps/web/e2e/editor-2d.spec.ts`) prošel v CI 24. 12. až napodruhé; příčina nezjištěna. |
+| R1225-1 | střední | A | Základové pasy pod stěnami, které leží přes sebe: `wall.rectangle` přes stávající stěny ukázky `zaklady` a `foundation.createUnderWalls` (bottom −1300, `strip-600-blocks`) založí pasy bez tvaru a příkaz projde; export IFC pak spadne na „nemá tvar“. Ověřeno i na `b7c1e2ddc`, s pásy stěn to nesouvisí. |
