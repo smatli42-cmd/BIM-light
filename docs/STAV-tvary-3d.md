@@ -14,7 +14,7 @@ T2–T5 a fáze B schváleny uživatelem a sloučeny do `main` 2026-12-22. Ukáz
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | v `main` 2026-12-22 |
 | T6 | IFC předmětů a nábytku na míru | hotovo 2026-12-22, `auto/ifc-predmety` |
 | B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146, společné s T2) | v `main` 2026-12-22 |
-| J, P, L | sloučení dílů se zaobleným spojem, přechod po dráze, lem a šev, křeslo ušák | náhled `nahledy/tvary-3d-2` |
+| J, P, L | sloučení dílů se zaobleným spojem, přechod po dráze, lem a šev, křeslo ušák (`SCHEMA_VERSION` 160) | náhled `nahledy/tvary-3d-2` |
 | – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
@@ -225,6 +225,23 @@ od hrany a ve výkresu je to čára.
 7. Chyby s cestou: neznámý díl, dráha daleko od povrchu (o kolik), rovina díl neprotíná, tělesu chybí hrana.
 8. AI vyšije šev, změní ho na kedr a opraví rovinu podle hlášky.
 
+Kroky AI k J, P a L jsou v `ai/scenario-tvary-3d-tela.test.ts`. **Přepočet kusu:** jednoduchý spoj 15–80 ms, tři oblá
+tělesa do 215 ms; přechod po dráze 4–29 ms; šest lemů a šev na křesle 15 ms.
+
+## Křeslo ušák (ukázka `kreslo-usak`, test `samples/kreslo-usak-sample.test.ts`)
+
+1. Obálka 880 × 800 × 1050, sed 430; osm měr jde měnit v celém rozsahu bez chyby.
+2. Boky s područkami, uši a záda jsou jedno těleso se spoji R 24, zadní rovina je jedna.
+3. Tělesa jsou uzavřená a povrch se nepřekládá (hlídá se proužek širší než 2,5 mm).
+4. Řez středem je jeden obrys bez dutin; v půdorysu jsou vnitřní hrany područek a předek opěráku.
+5. Lem vede po čele područek, po uchu a dvakrát po sedáku; míra 0 ho vypne. Přes opěrák vede šev.
+
+Asi 15 900 trojúhelníků (limit 20 000). Přepočet kusu 0,3 s, půdorys 0,3 s. Založení nebo úprava šablony přes AI trvá
+asi 5 s, protože zkouška rozsahů spočítá 19 variant měr; celá ukázka se otevírá asi 6 s.
+
+**Co zbývá:** na některých mezích měr zůstanou u spoje proužky do 2,2 mm (nejsou vidět); v půdorysu jsou u rohů uší
+krátké čáry spoje s opěrákem.
+
 ## D – vlastní díly nábytku (testy `cabinet/custom-part*.test.ts`, `ai/scenario-vlastni-dily.test.ts`, `samples/vlastni-dily-sample.test.ts`)
 
 Pokyn uživatele 2026-12-22: vlastní kovová podnož stolu, madlo i tvarovaná podpěra police se vytvoří ve 3D a pak
@@ -258,6 +275,20 @@ s popiskami stěn, bez převodu.
    `cabinet.partTemplates`; krok scénáře; ukázka `vlastni-dily`; nápověda.
 
 ## Rozhodl Code
+
+- **Sloučení (J)** se zapisuje u připojovaného dílu (`join`). Materiál má cílový díl, řetěz dílů splyne s tím prvním.
+  Spoj dvou připojených dílů má menší z obou poloměrů. Slučuje se před odečtením; `from` s připojeným dílem platí pro cíl.
+- **Čára ve spoji (J)** je jen tam, kde povrch láme ostrý kout, čelo nebo hrana dílu; kratší než 3 mm se nekreslí.
+- **Dráha (P):** `at` = pořadí bodu dráhy; před prvním a za posledním obrysem se průřez nemění. Při pohledu po směru dráhy
+  je první osa obrysu vpravo a druhá nahoře. Bez `up` se obrys natáčí co nejméně (Freeform), s `up` drží směr (Roadlike).
+- **Ohyb (P)** ostřejší než obrys je chyba. Hlídá se překryv v ohybu, ne to, že se dráha potká sama se sebou jinde.
+  Uzavřená dráha, sklon a zaoblení vrstvy u obrysu dráhy nejsou.
+- **Roh hladkého přechodu (P):** křivka, která mezi obrysy roh o kousek přejede (smyčka do 2 mm², návrat do 6 mm), se
+  srovná do rohu; větší křížení zůstane chybou.
+- **Kedr (L)** je osmiboká šňůra se středem na povrchu a nezvětší rozměry předmětu; `d` = 0 ho vypne. **Šev** (bez `d`)
+  je jen čára a do IFC nejde. Bod dál než 30 mm od povrchu je chyba.
+- **Podrobnost (L):** hrubá lem nekreslí, střední jednou čarou, jemná obrysem; šev je ve střední i jemné. Schovaný lem se
+  nekreslí ani čárkovaně.
 
 - **K čemu předmět slouží (D)** je uložení šablony (`mounts`): `front`, `tableBase`, `shelfSupport`. Díl nábytku má jen toto
   jedno uložení a funkci kování; volně se nevkládá. Osy podnože a podpěry jsou osy předmětu: šířka podél stolu nebo

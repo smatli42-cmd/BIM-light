@@ -228,6 +228,21 @@ nebo přípojky WC. Díl dostane roli **Odečíst**, nekreslí se a smí mít ja
 dotýká, nebo jen z vyjmenovaných. Otvor jde opakovat, zrcadlit i vypnout mírou. Aby prošel skrz, nech díl přesahovat přes
 povrch. Role **Výřez** je něco jiného: řeže desku nebo skříňku, na které předmět leží. V téže scéně je umyvadlo s otvory.
 
+**Sloučení dílů** spojí dva a víc dílů do jednoho tělesa a spoj zaoblí zadaným poloměrem – ucho křesla přejde plynule
+do područky a ve spoji není čára. Poloměr 0 díly jen sloučí a zlom se kreslí. Když se poloměr nevejde, hláška řekne
+největší možný. Výsledek má materiál dílu, ke kterému se připojuje.
+
+**Přechod po dráze** (sweep) vede obrysy po křivce nebo lomené čáře s ohyby: područka, opěrák, zahnutá noha. V každém
+bodě dráhy může být jiný obrys, mezi nimi je přechod plynulý. Ohyb ostřejší, než obrys dovolí, program ohlásí.
+
+**Lem a šev** vedou po povrchu hotového tělesa: po hraně, v rovině, nebo zadanými body. **Kedr** je šňůra se zadaným
+průměrem a vlastním materiálem, **šev** jen čára. V hrubé podrobnosti se nekreslí, ve střední je lem jedna čára,
+v jemné obrys šňůry.
+
+Tyhle tři tvary se nezadávají myší – popiš předmět AI („ušák 880 × 800, uši plynule do područek, kedr 7 mm“). Hotový kus
+pak měníš mírami jako jiný předmět. Vyzkoušej ve scéně [Křeslo ušák](ukazka:kreslo-usak). Tak složitá šablona se po
+úpravě přepočítává několik sekund.
+
 **Kresba vlastní šablony** se skládá ze skutečných dílů (jako rodina v Revitu nebo objekt v Archicadu):
 hrubá podrobnost = jeden obrys celého předmětu (sjednocení dílů), střední = navíc viditelné hrany dílů
 shora (kruh desky, boky a opěradlo křesla, schod boku), jemná = navíc čárkovaně zakryté díly (nohy a patka
