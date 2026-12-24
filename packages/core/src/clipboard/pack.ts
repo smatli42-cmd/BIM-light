@@ -4,7 +4,7 @@
 // zdrojového projektu, dokud balíček není celistvý. Šrafy jsou v nastavení zobrazení (i s kopií z knihovny).
 import { fail } from '../commands/types.ts';
 import { detachedFooting } from '../footing/detach.ts';
-import { solvedFooting } from '../footing/foundation.ts';
+import { hostIdOf, solvedFooting } from '../footing/foundation.ts';
 import type { Footing } from '../footing/types.ts';
 import { leafMembers } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
@@ -74,10 +74,11 @@ function withDependents(model: Model, ids: readonly Id[]): Set<Id> {
   return set;
 }
 
-/** Pas bez své stěny ve výběru jde do balíčku jako samostatný – stejně jako kopie v projektu. */
+/** Základ bez své stěny nebo sloupku ve výběru jde do balíčku jako samostatný – stejně jako kopie v projektu. */
 function aloneFooting(source: Model, items: ReadonlySet<Id>, f: Footing): Footing {
   const s = solvedFooting(source, f.id);
-  return s?.wall && !items.has(s.wall.id) ? detachedFooting(s) : f;
+  const host = s && hostIdOf(s);
+  return s && host && !items.has(host) ? detachedFooting(s) : f;
 }
 
 /** Prvky, skupiny, podlaží jejich budov a napojení stěn uvnitř výběru. */

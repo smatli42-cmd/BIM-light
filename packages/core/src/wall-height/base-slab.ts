@@ -16,7 +16,7 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
-import type { Slab } from '../slab/types.ts';
+import { isStructural, type Slab } from '../slab/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
@@ -53,7 +53,7 @@ function ctxOf(m: Model): Ctx {
   const hit = ctxs.get(m);
   if (hit) return hit;
   const slabs = allSlabs(m)
-    .filter((s) => s.slabFunction === 'structure')
+    .filter(isStructural)
     .map((slab) => ({ slab, ...slabLevels(m, slab) }));
   const c: Ctx = {
     m,

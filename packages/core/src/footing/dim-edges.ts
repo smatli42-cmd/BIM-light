@@ -1,16 +1,27 @@
-// Kóty k základům: stálé hrany pasu (index se nemění ani po přidání dalších pasů) – levý a pravý bok nejširší
-// části, čela a osa. Boky jdou až ke koncům osy, takže kóta sedí i v rohu, kde pas končí pokosem.
+// Kóty k základům: stálé hrany pasu a patky (index se nemění ani po přidání dalších základů) – levý a pravý bok
+// nejširší části, čela a osa. Boky jdou až ke koncům osy, takže kóta sedí i v rohu, kde pas končí pokosem.
 import { dist, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { solvedFooting } from './foundation.ts';
+import { solvedFooting, type FootingSolved } from './foundation.ts';
+import { padExtent } from './pads.ts';
 import { mainWidth, ownWidth, partSpan } from './resolve.ts';
 
 export const FOOTING_DIM_EDGES = 5;
 
 type Edge = { readonly start: Vec2; readonly end: Vec2 };
 
-/** Hrana přímého pasu, nebo null (obloukový pas, neplatný index). */
+/** Půl šířky nejširší části kolem osy (mm). */
+function halfWidth(s: FootingSolved, axis: Path): number {
+  if (s.pad) return padExtent(s.pad).width / 2;
+  const w = mainWidth(s.type, s.hostWidth);
+  const own = ownWidth(s.type, s.values, s.hostWidth, w);
+  const base = { path: axis, width: s.hostWidth, outward: s.outward };
+  const main = partSpan(w, own, base, s.values);
+  return (main.hi - main.lo) / 2;
+}
+
+/** Hrana patky nebo přímého pasu, nebo null (obloukový pas, neplatný index). */
 export function footingDimEdge(m: Model, id: Id, edge: number): Edge | null {
   const s = solvedFooting(m, id);
   const axis: Path | undefined = s?.axis;
@@ -19,12 +30,8 @@ export function footingDimEdge(m: Model, id: Id, edge: number): Edge | null {
   const len = dist(start, end);
   if (len < 1) return null;
   const n = { x: -(end.y - start.y) / len, y: (end.x - start.x) / len };
-  const w = mainWidth(s.type, s.hostWidth);
-  const own = ownWidth(s.type, s.values, s.hostWidth, w);
-  const base = { path: axis, width: s.hostWidth, outward: s.outward };
-  const main = partSpan(w, own, base, s.values);
   // Osa je v ose nejširší části dna; boky leží souměrně kolem ní.
-  const half = (main.hi - main.lo) / 2;
+  const half = halfWidth(s, axis);
   const at = (p: Vec2, k: number): Vec2 => ({ x: p.x + n.x * k, y: p.y + n.y * k });
   const edges: Edge[] = [
     { start: at(start, half), end: at(end, half) },

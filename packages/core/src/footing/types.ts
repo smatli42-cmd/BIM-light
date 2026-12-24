@@ -1,12 +1,12 @@
-// Základ (návrh základů kap. 4): pas pod stěnou, později patka. IFC: IfcFooting (STRIP_FOOTING / PAD_FOOTING),
-// vazba na stěnu IfcRelConnectsElements (`relations`, druh `foundation`). Osa, šířka, rohy a sloučený obrys se
-// neukládají – počítají se ze stěny a jejích napojení (základ 4, strips.ts).
-import type { Path } from '../geometry/index.ts';
+// Základ (návrh základů kap. 4): pas pod stěnou nebo po vlastní čáře a patka pod sloupkem nebo volná. IFC: IfcFooting
+// (STRIP_FOOTING / PAD_FOOTING), vazba na stěnu a sloupek IfcRelConnectsElements (`relations`, druh `foundation`).
+// Osa, šířka, rohy a sloučený obrys se neukládají – počítají se z hostitele a napojení (základ 4, strips.ts, pads.ts).
+import type { Path, Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 
-/** Tvar základu: pas (v Z1 jediný), patka přijde se Z2. */
+/** Tvar základu: pas, nebo patka. */
 export type FootingShape = 'strip' | 'pad';
 
 /** Šířka části: nosná vrstva stěny + přesahy (nejméně `min`), nebo pevná. */
@@ -14,7 +14,7 @@ export type FootingWidth =
   | { readonly from: 'host'; readonly left: number; readonly right: number; readonly min: number }
   | { readonly fixed: number };
 
-/** Tvar části v příčném řezu; `step` = horní polovina užší (`topWidth`). `taper` přijde se Z2. */
+/** Tvar části v příčném řezu; `step` = horní polovina užší (`topWidth`). `taper` (zkosená) přijde se Z4. */
 export type FootingProfile = 'rect' | 'step' | 'taper';
 
 /** Část základu po výšce, shora dolů (těleso jednoho základu se svým materiálem). */
@@ -26,6 +26,9 @@ export interface FootingPart {
   /** Šířka horního stupně (jen `step`). */
   readonly topWidth?: FootingWidth;
   readonly width: FootingWidth;
+  /** Patka: délka (mm, napříč šířce) a délka horního stupně; chybí = stejná jako šířka. */
+  readonly length?: number;
+  readonly topLength?: number;
   /** Výška v mm, nebo `rest` = zbytek mezi horním lícem a pevnými částmi (nejvýš jedna část). */
   readonly height: number | 'rest';
   /** Modul výšky zbytku (výška tvárnice); co nevyjde na násobek, dostane část pod ní. */
@@ -69,7 +72,7 @@ export interface FootingTop {
   readonly offset: number;
 }
 
-/** Kde základ stojí: pod stěnou (vztah `foundation`), nebo samostatně po vlastní čáře. */
+/** Kde základ stojí: pod stěnou nebo sloupkem (vztah `foundation`), nebo samostatně po čáře či v bodě. */
 export type FootingPlace =
   | { readonly on: 'host' }
   /** Čára středu; `width` = šířka, ze které se počítají části `from: 'host'` (nosná vrstva bývalé stěny). */
@@ -79,15 +82,24 @@ export type FootingPlace =
       readonly width: number;
       /** Na které straně čáry je vnější líc: 1 = vlevo (chybí), −1 = vpravo. */
       readonly outward?: 1 | -1;
-    };
+    }
+  /** Samostatná patka: střed a natočení (°, proti směru hodin). */
+  | { readonly on: 'point'; readonly at: Vec2; readonly angle: number };
 
 /** Ruční úpravy (základ 16): přežijí každý přepočet, `footing.resetManual` je zruší. */
 export interface FootingManual {
   readonly axis?: FootingAxis;
-  /** Odsazení osy (mm, kladně k vnější straně stěny; u samostatného pasu doleva od směru čáry). */
+  /**
+   * Odsazení osy (mm, kladně k vnější straně stěny; u samostatného pasu doleva od směru čáry). U patky pod
+   * sloupkem odsazení X ve směru průřezu sloupku.
+   */
   readonly offset?: number;
-  /** Vlastní šířka nejširší části (mm). */
+  /** Patka pod sloupkem: odsazení Y (mm) a natočení (°) vůči průřezu sloupku. */
+  readonly offsetY?: number;
+  readonly angle?: number;
+  /** Vlastní šířka nejširší části (mm), u patky i délka hlavní části. */
   readonly width?: number;
+  readonly length?: number;
   readonly top?: FootingTop;
   /** Základová spára od podlahy podlaží (mm). */
   readonly bottom?: number;
@@ -111,12 +123,13 @@ export interface Footing {
   readonly mark?: string;
   readonly place: FootingPlace;
   readonly top: FootingTop;
-  readonly bottom: number;
+  /** Základová spára od podlahy podlaží (mm); chybí jen u patky = horní líc − výška typu. */
+  readonly bottom?: number;
   readonly manual?: FootingManual;
   readonly graphicOverride?: GraphicEffect;
 }
 
-/** Vztah základ – stěna (IfcRelConnectsElements). */
+/** Vztah základ – stěna nebo sloupek (IfcRelConnectsElements). */
 export interface FoundationRelation {
   readonly id: Id;
   readonly kind: 'foundation';

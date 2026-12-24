@@ -2,6 +2,7 @@
 import { foundation, type FootingSolved } from '../../footing/foundation.ts';
 import {
   DEFAULT_FOOTING_KEY,
+  DEFAULT_PAD_KEY,
   FOOTING_LIBRARY,
   footingTypeFromLibrary,
   libraryFootingType,
@@ -33,14 +34,14 @@ export const GROUP = 'Základy';
 
 export const TYPE_SCHEMA = {
   type: 'string' as const,
-  description: `id typu základu v projektu, nebo klíč knihovny (${FOOTING_LIBRARY.map((t) => `${t.key} = ${t.name}`).join(', ')}); chybí = ${DEFAULT_FOOTING_KEY}`,
+  description: `id typu základu v projektu, nebo klíč knihovny (${FOOTING_LIBRARY.map((t) => `${t.key} = ${t.name}`).join(', ')}); chybí = ${DEFAULT_FOOTING_KEY}, u patky ${DEFAULT_PAD_KEY}`,
 };
 export const TOP_SCHEMA = {
   ...S.object(
     {
       at: S.enumOf(
         ['slab', 'host', 'level'],
-        'slab = spodek nosné vrstvy desky nad základem, host = spodek stěny, level = výška od podlahy podlaží',
+        'slab = spodek nosné vrstvy desky nad základem, host = spodek stěny nebo sloupku, level = výška od podlahy podlaží',
       ),
       offset: S.number('odsazení nahoru (mm); u level výška od podlahy podlaží'),
     },
@@ -64,11 +65,12 @@ export const putFootingType = (m: Model, t: FootingType): Model => ({
   footingTypes: { ...m.footingTypes, [t.id]: t },
 });
 
-/** Volná značka typu (Z1, Z2…); obsazená se posune na další číslo. */
+/** Volná značka typu (Z1, Z2… u pasů, P1, P2… u patek); obsazená se posune na další číslo. */
 export function freeFootingMark(m: Model, wanted: string): string {
   const taken = new Set(Object.values(m.footingTypes).map((t) => t.mark));
   if (!taken.has(wanted)) return wanted;
-  for (let i = 1; ; i++) if (!taken.has(`Z${i}`)) return `Z${i}`;
+  const letter = /^\p{L}+/u.exec(wanted)?.[0] ?? 'Z';
+  for (let i = 1; ; i++) if (!taken.has(`${letter}${i}`)) return `${letter}${i}`;
 }
 
 export const freeFootingTypeName = (m: Model, name: string): string =>
@@ -133,6 +135,18 @@ export function withFoundationView(m: Model, storeyId: Id, newId: IdGenerator): 
   };
   return putView(m, view);
 }
+
+/** Základy v poli id; všechny musí mít tentýž tvar (hromadná úprava). */
+export const IDS_SCHEMA = {
+  type: 'array' as const,
+  minItems: 1,
+  items: S.id,
+  description: 'základy (foundation.list)',
+};
+export const notesOf = (m: Model, ids: readonly Id[]): string[] => {
+  const own = new Set(ids);
+  return heightNotes(foundation(m).filter((s) => own.has(s.footing.id)));
+};
 
 /** Osa a přesah nových pasů (info box nástroje Pas); chybí = podle typu. */
 export interface NewFootingPlace {
@@ -220,6 +234,6 @@ export function heightNotes(list: readonly FootingSolved[]): string[] {
     ...(rest
       ? [`Bednění nevyšlo na celé tvárnice, pas je o ${rest} mm vyšší. Uprav spáru, nebo to tak nech.`]
       : []),
-    ...(noSlab ? ['Nad základem není nosná deska, horní líc je spodek stěny.'] : []),
+    ...(noSlab ? ['Nad základem není nosná deska, horní líc je spodek stěny nebo sloupku.'] : []),
   ];
 }

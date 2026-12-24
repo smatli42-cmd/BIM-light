@@ -110,3 +110,74 @@ describe(`${N}: založení domu jednou větou`, () => {
     });
   });
 });
+
+const Z2 = 'navrh-zaklady Z2/AI';
+
+describe(`${Z2}: patky, zídka a rozměry`, () => {
+  interface Pads {
+    footings: { id: string; shape: string; postId: string | null; concrete: number; bottom: number }[];
+  }
+  /** Dům na pasech a dva sloupky pergoly v terénu. */
+  function pergola() {
+    const ai = house();
+    const storeyId = Object.keys(ai.model().storeys)[0]!;
+    ai.call('foundation.createUnderWalls', { typeId: 'strip-600-blocks', bottom: -1300 });
+    const posts = [2850, 6350].map((x) => {
+      const at = { x, y: -3215 };
+      const [id = ''] = ai.call<string[]>('beam.create', {
+        ...{ storeyId, role: 'post', start: { ...at, z: -300 }, end: { ...at, z: 2300 } },
+      });
+      return id;
+    });
+    const pads = () => ai.call<Pads>('foundation.list').footings.filter((f) => f.shape === 'pad');
+    return { ai, storeyId, posts, pads };
+  }
+
+  it(`${Z2}: „dej pod sloupky pergoly patky 600 × 600“`, () => {
+    const { ai, posts, pads } = pergola();
+    const loose = ai.call<{ posts: { id: string }[] }>('foundation.unsupported').posts;
+    expect(loose.map((p) => p.id).sort()).toEqual([...posts].sort());
+    const fixes = ai
+      .call<{ kind: string; message: string; fix?: { command: string; params: object } }[]>('model.check')
+      .filter((i) => i.kind === 'footingMissing');
+    expect(fixes).toHaveLength(2);
+    for (const f of fixes) ai.call(f.fix!.command, { ...f.fix!.params });
+    expect(pads()).toMatchObject([
+      { postId: posts[0], concrete: 0.2, bottom: -1100 },
+      { postId: posts[1], concrete: 0.2, bottom: -1100 },
+    ]);
+    ai.call('footing.resize', { footingId: pads()[0]!.id, width: 600, length: 600 });
+    expect(pads().map((p) => p.concrete)).toEqual([0.29, 0.29]);
+    expect(ai.call<{ posts: unknown[] }>('foundation.unsupported').posts).toEqual([]);
+  });
+
+  it(`${Z2}: „pas 400 pod zídku podél plotu do L“ – dva úseky se v rohu spojí samy`, () => {
+    const { ai, storeyId } = pergola();
+    const at = [vec(-4200, 5200), vec(-4200, -4200), vec(-600, -4200)] as const;
+    for (const i of [0, 1] as const)
+      ai.call('footing.create', {
+        ...{ storeyId, typeId: 'strip-400', bottom: -1100 },
+        path: { kind: 'line', start: at[i], end: at[i + 1] },
+      });
+    const free = ai
+      .call<{ footings: { wallId: string | null; shape: string; ends: string[]; top: number }[] }>(
+        'foundation.list',
+      )
+      .footings.filter((f) => f.shape === 'strip' && !f.wallId);
+    expect(free).toMatchObject([
+      { ends: ['free', 'joined'], top: -300 },
+      { ends: ['joined', 'free'], top: -300 },
+    ]);
+  });
+
+  it(`${Z2}: chybné zadání odpoví, co je špatně`, () => {
+    const { ai, storeyId, posts } = pergola();
+    const said = (name: string, p: object) => ai.raw(name, p).error?.message;
+    expect(said('footing.create', { storeyId })).toMatch(/právě jedno/);
+    expect(said('footing.create', { postId: posts[0], typeId: 'strip-400' })).toMatch(/typ patky/);
+    const [id = ''] = ai.call<string[]>('footing.create', { postId: posts[0] });
+    expect(said('footing.create', { postId: posts[0] })).toMatch(/už základ je/);
+    expect(said('footing.update', { footingIds: [id], axis: 'outer' })).toMatch(/jen u pasu/);
+    expect(said('footing.setType', { footingIds: [id], typeId: 'strip-400' })).toMatch(/jen typ/);
+  });
+});

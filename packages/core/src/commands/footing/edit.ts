@@ -1,8 +1,8 @@
-// Úpravy pasu (návrh 3.4, 3.5): každá úprava je zámek kusu (`manual`), který přežije přepočet; resetManual je zruší.
-import { candidateUnderAxis } from '../../footing/attach.ts';
+// Úpravy základu (návrh 3.4, 3.5): každá úprava je zámek kusu (`manual`), který přežije přepočet; resetManual je zruší.
+import { candidateUnderAxis, postOver } from '../../footing/attach.ts';
 import { withDetached } from '../../footing/detach.ts';
-import { solvedFooting } from '../../footing/foundation.ts';
-import { foundationRelations, footingUnder } from '../../footing/resolve.ts';
+import { solvedFooting, type FootingSolved } from '../../footing/foundation.ts';
+import { foundationRelations } from '../../footing/resolve.ts';
 import {
   FOOTING_AXES,
   type Footing,
@@ -10,91 +10,62 @@ import {
   type FootingManual,
   type FootingTop,
 } from '../../footing/types.ts';
+import { pathLength, type Path } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
-import { wallOf } from '../lookup.ts';
-import { S } from '../schema.ts';
+import { PATH_SCHEMA, S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import {
   BOTTOM_SCHEMA,
   checkDepth,
   ensureFootingType,
   footingOf,
-  footingUnderWall,
+  footingTypeOf,
   GROUP,
-  heightNotes,
-  PLACE_SCHEMA,
-  placedFootings,
+  IDS_SCHEMA as IDS,
+  notesOf,
   putFootings,
   TOP_SCHEMA,
   TYPE_SCHEMA,
-  withFoundationView,
-  type NewFootingPlace,
 } from './shared.ts';
-
-const IDS = { type: 'array' as const, minItems: 1, items: S.id, description: 'základy (foundation.list)' };
-const notesOf = (m: Model, ids: readonly Id[]) =>
-  heightNotes(ids.flatMap((id) => solvedFooting(m, id) ?? []));
-
-interface CreateParams extends NewFootingPlace {
-  wallId: Id;
-  typeId?: string;
-  top?: Partial<FootingTop>;
-  bottom?: number;
-}
-
-export const footingCreate = defineCommand<CreateParams>({
-  name: 'footing.create',
-  label: 'Základový pas',
-  description:
-    'Založí pas pod jednou stěnou (i pod příčkou): osa, šířka, rohy a konce se počítají ze stěny a jdou s ní. ' +
-    'Pod celý dům použij foundation.createUnderWalls.',
-  group: GROUP,
-  examples: [{ wallId: 'WALL_ID', typeId: 'strip-600-blocks', bottom: -1300 }],
-  params: S.object(
-    { wallId: S.id, typeId: TYPE_SCHEMA, top: TOP_SCHEMA, bottom: BOTTOM_SCHEMA, ...PLACE_SCHEMA },
-    ['wallId'],
-  ),
-  run(model, p, ctx) {
-    const wall = wallOf(model, p.wallId);
-    if (footingUnder(model, wall.id)) fail('invalid', 'Pod stěnou už základ je');
-    const t = ensureFootingType(model, p.typeId, ctx.newId);
-    const n = { wall, type: t.type, top: p.top, bottom: p.bottom };
-    const { footing, relation } = footingUnderWall(n, ctx.newId, ctx.variant);
-    const put = putFootings(t.model, [footing]);
-    const bare = { ...put, relations: { ...put.relations, [relation.id]: relation } };
-    const m = withFoundationView(placedFootings(bare, [footing.id], p), wall.storeyId, ctx.newId);
-    checkDepth(m, [footing.id]);
-    return { model: m, created: [footing.id], notes: notesOf(m, [footing.id]) };
-  },
-});
 
 interface UpdateParams {
   footingIds: Id[];
   axis?: FootingAxis;
   offset?: number;
+  offsetY?: number;
+  angle?: number;
   width?: number | null;
+  length?: number | null;
   top?: Partial<FootingTop>;
   bottom?: number;
   ends?: [number | null, number | null];
   mark?: string;
   followWall?: boolean;
+  path?: Path;
 }
 
-/** Ruční hodnoty po úpravě; `null` šířka a oba konce `null` = zase podle typu. */
+/** Rozměr po úpravě: null = zase podle typu, chybí = beze změny. */
+const sizeOr = (next: number | null | undefined, now: number | undefined) =>
+  next === undefined ? now : (next ?? undefined);
+
+/** Ruční hodnoty po úpravě; `null` rozměr a oba konce `null` = zase podle typu. */
 function manualOf(f: Footing, p: UpdateParams): FootingManual {
   const now = f.manual ?? {};
   const base = now.top ?? f.top;
-  const { width: _w, ends: _e, ...rest } = now;
-  const width = p.width === undefined ? now.width : (p.width ?? undefined);
+  const { width: _w, length: _l, ends: _e, ...rest } = now;
+  const [width, length] = [sizeOr(p.width, now.width), sizeOr(p.length, now.length)];
   const ends = p.ends ? (p.ends.some((x) => x !== null) ? p.ends : undefined) : now.ends;
   return {
     ...rest,
     ...(width !== undefined && { width }),
+    ...(length !== undefined && { length }),
     ...(ends && { ends }),
     ...(p.axis && { axis: p.axis }),
     ...(p.offset !== undefined && { offset: p.offset }),
+    ...(p.offsetY !== undefined && { offsetY: p.offsetY }),
+    ...(p.angle !== undefined && f.place.on !== 'point' && { angle: p.angle }),
     ...(p.top && { top: { at: p.top.at ?? base.at, offset: p.top.offset ?? (p.top.at ? 0 : base.offset) } }),
     ...(p.bottom !== undefined && { bottom: p.bottom }),
   };
@@ -105,13 +76,32 @@ const withManual = (f: Footing, manual: FootingManual): Footing => {
   return Object.keys(manual).length ? { ...rest, manual } : rest;
 };
 
-/** Jde se stěnou: vypnuté pas osamostatní na místě, zapnuté ho vrátí pod stěnu, na jejíž ose leží. */
+/** Co k tvaru nepatří, se odmítne slovy – jinak by se hodnota zapsala a nic neudělala. */
+function checkFits(m: Model, f: Footing, p: UpdateParams): void {
+  const pad = m.footingTypes[f.typeId]?.shape === 'pad';
+  if (pad && (p.axis || p.ends)) fail('invalid', 'Patka osu ani přesahy konců nemá – jsou jen u pasu');
+  if (!pad && [p.offsetY, p.angle, p.length].some((x) => x !== undefined))
+    fail('invalid', 'Odsazení Y, natočení a délka jsou jen u patky');
+  if (f.place.on === 'point' && (p.offset || p.offsetY))
+    fail('invalid', 'Samostatná patka odsazení nemá – posuň ji (selection.move)');
+  if (p.path && (f.place.on !== 'line' || p.footingIds.length !== 1))
+    fail('invalid', 'Čáru má jen jeden samostatný pas; pas pod stěnou jde s ní');
+  if (p.path && pathLength(p.path) < 100) fail('invalid', 'Čára pasu musí mít aspoň 100 mm');
+}
+
+/** Hostitel, pod kterého se samostatný základ vrátí. */
+function hostFor(m: Model, s: FootingSolved): Id {
+  if (s.pad) return (postOver(m, s) ?? fail('invalid', 'Nad patkou není sloupek bez základu')).id;
+  return (candidateUnderAxis(m, s) ?? fail('invalid', 'Nad pasem není nosná stěna bez základu')).id;
+}
+
+/** Jde se stěnou / sloupkem: vypnuté základ osamostatní na místě, zapnuté ho vrátí pod hostitele nad ním. */
 function followed(m: Model, id: Id, on: boolean, ctx: CommandContext): Model {
   const f = footingOf(m, id);
   if ((f.place.on === 'host') === on) return m;
-  const s = solvedFooting(m, id) ?? fail('not-found', `Základ ${id} nemá stěnu`);
+  const s = solvedFooting(m, id) ?? fail('not-found', `Základ ${id} nemá stěnu ani sloupek`);
   if (!on) return withDetached(m, s);
-  const wall = candidateUnderAxis(m, s) ?? fail('invalid', 'Nad pasem není nosná stěna bez základu');
+  const hostId = hostFor(m, s);
   const { axis, offset: _o, ends: _e, ...rest } = f.manual ?? {};
   // Osa se drží, jen když se liší od typu (samostatný pas ji má zapsanou vždy).
   const manual = { ...rest, ...(axis && axis !== s.type.axis && { axis }) };
@@ -119,40 +109,62 @@ function followed(m: Model, id: Id, on: boolean, ctx: CommandContext): Model {
   const back = putFootings(m, [withManual({ ...f, place: { on: 'host' } }, manual)]);
   return {
     ...back,
-    relations: { ...back.relations, [rel]: { id: rel, kind: 'foundation', footingId: id, hostId: wall.id } },
+    relations: { ...back.relations, [rel]: { id: rel, kind: 'foundation', footingId: id, hostId } },
   };
 }
 
-/** Pas zpátky pod stěnou na ose typu: bez ručního odsazení a osy, samostatný znovu navázaný. */
+/** Základ zpátky pod hostitelem na ose typu: bez ručního odsazení, osy a natočení, samostatný znovu navázaný. */
 export function alignedToWall(m: Model, id: Id, ctx: CommandContext): Model {
   const next = followed(m, id, true, ctx);
   const f = footingOf(next, id);
-  const { axis: _a, offset: _o, ...rest } = f.manual ?? {};
+  const { axis: _a, offset: _o, offsetY: _y, angle: _g, ...rest } = f.manual ?? {};
   return putFootings(next, [withManual(f, rest)]);
 }
+
+/** Samostatný základ nese natočení a čáru ve svém místě. */
+function placed(f: Footing, { angle, path }: UpdateParams): Footing {
+  if (angle !== undefined && f.place.on === 'point') return { ...f, place: { ...f.place, angle } };
+  return path && f.place.on === 'line' ? { ...f, place: { ...f.place, path } } : f;
+}
+
+const SHIFT = { minimum: -5000, maximum: 5000 };
 
 export const footingUpdate = defineCommand<UpdateParams>({
   name: 'footing.update',
   label: 'Upravit základ',
   description:
-    'Ruční úprava základů (zamčená, přežije změnu stěny; zruší ji footing.resetManual): axis = osa pasu vůči nosné ' +
+    'Ruční úprava základů (zamčená, přežije změnu stěny a sloupku; zruší ji footing.resetManual): axis = osa pasu vůči nosné ' +
     'vrstvě stěny (center střed, outer / inner líc v líci s vnější / vnitřní stranou), offset = odsazení osy kladně ' +
-    'ven, width = šířka nejširší části (null = podle typu), top = horní líc, bottom = základová spára od podlahy ' +
+    'ven, width = šířka nejširší části (null = podle typu). Patka: offset a offsetY = odsazení X, Y od osy sloupku ve ' +
+    'směru jeho průřezu, angle = natočení, width a length = vlastní rozměr kusu. top = horní líc, bottom = základová spára od podlahy ' +
     'podlaží, ends = přesah začátku a konce v mm (null = podle typu a napojení), mark = vlastní označení, ' +
-    'followWall: false = pas se od stěny osamostatní, true = vrátí se pod ni.',
+    'path = nová čára jednoho samostatného pasu, followWall: false = základ se od stěny nebo sloupku osamostatní, true = vrátí se pod něj.',
   group: GROUP,
   examples: [
     { footingIds: ['FOOTING_ID'], bottom: -1500 },
     { footingIds: ['FOOTING_ID'], width: 700, axis: 'outer' },
+    { footingIds: ['PAD_ID'], offset: 50, angle: 45 },
   ],
   params: S.object(
     {
       footingIds: IDS,
       axis: S.enumOf([...FOOTING_AXES], 'osa pasu vůči nosné vrstvě'),
-      offset: S.number('odsazení osy (mm, kladně k vnější straně stěny)', { minimum: -5000, maximum: 5000 }),
+      offset: S.number(
+        'odsazení osy (mm, kladně k vnější straně stěny); u patky odsazení X od sloupku',
+        SHIFT,
+      ),
+      offsetY: S.number('patka: odsazení Y od sloupku (mm)', SHIFT),
+      angle: S.number('patka: natočení vůči sloupku, u samostatné od osy x (°)', {
+        minimum: -360,
+        maximum: 360,
+      }),
       width: {
         oneOf: [S.number('šířka (mm)', { minimum: 100, maximum: 10000 }), { type: 'null' as const }],
-        description: 'šířka nejširší části pasu; null = podle typu',
+        description: 'šířka nejširší části; null = podle typu',
+      },
+      length: {
+        oneOf: [S.number('délka (mm)', { minimum: 100, maximum: 10000 }), { type: 'null' as const }],
+        description: 'patka: délka hlavní části; null = podle typu',
       },
       top: TOP_SCHEMA,
       bottom: BOTTOM_SCHEMA,
@@ -164,7 +176,8 @@ export const footingUpdate = defineCommand<UpdateParams>({
         description: 'přesah [začátek, konec]; null = podle typu a napojení',
       },
       mark: { type: 'string', description: 'vlastní označení; prázdné = značka typu' },
-      followWall: { type: 'boolean', description: 'jde se stěnou' },
+      path: PATH_SCHEMA,
+      followWall: { type: 'boolean', description: 'jde se stěnou / se sloupkem' },
     },
     ['footingIds'],
   ),
@@ -175,7 +188,9 @@ export const footingUpdate = defineCommand<UpdateParams>({
     m = putFootings(
       m,
       p.footingIds.map((id) => {
-        const f = withManual(footingOf(m, id), manualOf(footingOf(m, id), p));
+        const old = footingOf(m, id);
+        checkFits(m, old, p);
+        const f = placed(withManual(old, manualOf(old, p)), p);
         if (p.mark === undefined) return f;
         const { mark: _k, ...rest } = f;
         return p.mark.trim() ? { ...rest, mark: p.mark.trim() } : rest;
@@ -189,12 +204,15 @@ export const footingUpdate = defineCommand<UpdateParams>({
 export const footingSetType = defineCommand<{ footingIds: Id[]; typeId: string }>({
   name: 'footing.setType',
   label: 'Změnit typ základu',
-  description: 'Přiřadí základům typ (id typu v projektu, nebo klíč knihovny). Ruční úpravy zůstanou.',
+  description:
+    'Přiřadí základům typ stejného tvaru (id typu v projektu, nebo klíč knihovny). Ruční úpravy zůstanou.',
   group: GROUP,
   examples: [{ footingIds: ['FOOTING_ID'], typeId: 'strip-400' }],
   params: S.object({ footingIds: IDS, typeId: TYPE_SCHEMA }, ['footingIds', 'typeId']),
   run(model, p, ctx) {
     const t = ensureFootingType(model, p.typeId, ctx.newId);
+    if (p.footingIds.some((id) => footingTypeOf(model, footingOf(model, id).typeId).shape !== t.type.shape))
+      fail('invalid', 'Pas může dostat jen typ pasu a patka jen typ patky');
     const m = putFootings(
       t.model,
       p.footingIds.map((id) => ({ ...footingOf(model, id), typeId: t.type.id })),
@@ -208,8 +226,8 @@ export const footingResetManual = defineCommand<{ footingIds: Id[] }>({
   name: 'footing.resetManual',
   label: 'Zrušit ruční úpravy základu',
   description:
-    'Zahodí ruční úpravy základů (osa, odsazení, šířka, výšky, přesahy) a vrátí hodnoty ze založení a typu. ' +
-    'Samostatný pas zůstane na své čáře.',
+    'Zahodí ruční úpravy základů (osa, odsazení, natočení, rozměry, výšky, přesahy) a vrátí hodnoty ze založení ' +
+    'a typu. Samostatný základ zůstane na svém místě.',
   group: GROUP,
   params: S.object({ footingIds: IDS }, ['footingIds']),
   run(model, p) {
@@ -225,7 +243,7 @@ export const footingResetManual = defineCommand<{ footingIds: Id[] }>({
 export const footingDelete = defineCommand<{ footingIds: Id[] }>({
   name: 'footing.delete',
   label: 'Smazat základ',
-  description: 'Smaže základy; stěny zůstanou beze změny.',
+  description: 'Smaže základy; stěny a sloupky zůstanou beze změny.',
   group: GROUP,
   params: S.object({ footingIds: IDS }, ['footingIds']),
   run(model, p) {

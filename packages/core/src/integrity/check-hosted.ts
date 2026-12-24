@@ -162,7 +162,7 @@ export function checkHosted(r: Report): void {
       (x) => x.kind === 'foundation' && x.footingId === f.id,
     ).length;
     if (hosts !== (f.place.on === 'host' ? 1 : 0))
-      r.add('dangling-ref', o, 'place', `${who(o)}: vazeb na stěnu ${hosts}, umístění ${f.place.on}`);
+      r.add('dangling-ref', o, 'place', `${who(o)}: vazeb na hostitele ${hosts}, umístění ${f.place.on}`);
   });
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);

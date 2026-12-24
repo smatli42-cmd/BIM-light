@@ -1,5 +1,5 @@
-// Souhrn základů pro 3D pohled „Jen základy“ (návrh 3.11, maketa T1): co k základům patří (pasy a nosná deska nad
-// nimi) a kolik je v nich betonu. Beton pasů je ze sloučeného obrysu, stejně jako v okně Založit pod stěnami.
+// Souhrn základů pro 3D pohled „Jen základy“ (návrh 3.11, maketa T1): co k základům patří (pasy, patky se sloupky
+// a nosná deska nad nimi) a kolik je v nich betonu. Beton pasů je ze sloučeného obrysu, stejně jako v okně Založit pod stěnami.
 import { pointAt } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -17,9 +17,10 @@ export interface FoundationRow {
 }
 
 export interface FoundationSummary {
-  /** Pasy a desky nad nimi – jen tohle ukáže 3D „Jen základy“. */
+  /** Pasy, patky se sloupky a desky nad nimi – jen tohle ukáže 3D „Jen základy“. */
   readonly elementIds: readonly Id[];
   readonly strips: number;
+  readonly pads: number;
   readonly slabs: number;
   readonly rows: readonly FoundationRow[];
 }
@@ -52,23 +53,35 @@ function sums(list: readonly (readonly [string, number])[]): [string, number][] 
 export function foundationSummary(m: Model): FoundationSummary {
   const list = foundation(m);
   const slabs = slabsOn(m, list);
-  const q = list.map((s) => ({ mark: footingMark(m, s.footing), ...footingQuantities(s) }));
+  const q = list.map((s) => ({
+    label: `${s.pad ? 'Patky' : 'Pasy'} ${footingMark(m, s.footing)}`,
+    ...footingQuantities(s),
+  }));
   const formwork = q.reduce((t, x) => t + x.formwork, 0);
   const row = (label: string, value: number, unit: 'm³' | 'm²'): FoundationRow => ({
     label,
     value: round2(value),
     unit,
   });
+  const concrete = (kind: 'Pasy' | 'Patky') =>
+    sums(q.filter((x) => x.label.startsWith(kind)).map((x) => [x.label, x.concrete])).map(([label, v]) =>
+      row(label, v, 'm³'),
+    );
   return {
-    elementIds: [...list.map((s) => s.footing.id), ...slabs.map((s) => s.id)],
-    strips: list.length,
+    elementIds: [
+      ...list.flatMap((s) => [s.footing.id, ...(s.post ? [s.post.id] : [])]),
+      ...slabs.map((s) => s.id),
+    ],
+    strips: list.filter((s) => !s.pad).length,
+    pads: list.filter((s) => s.pad).length,
     slabs: slabs.length,
     rows: [
-      ...sums(q.map((x) => [x.mark, x.concrete])).map(([mark, v]) => row(`Pasy ${mark}`, v, 'm³')),
+      ...concrete('Pasy'),
       ...(formwork ? [row('Ztracené bednění', formwork, 'm²')] : []),
       ...sums(slabs.map((s) => [m.slabTypes[s.typeId]?.mark ?? '', slabVolume(m, s)])).map(([mark, v]) =>
         row(`Deska ${mark}`.trim(), v, 'm³'),
       ),
+      ...concrete('Patky'),
     ],
   };
 }

@@ -1,4 +1,5 @@
-// Kontroly základů (návrh 3.12): nosná stěna bez základu, mělká základová spára, pas mimo stěnu. Jen upozorňují;
+// Kontroly základů (návrh 3.12): nosná stěna bez základu, mělká základová spára, pas mimo stěnu; patky jsou
+// v check-pads.ts. Jen upozorňují;
 // rozměry a únosnost posoudí statik. Podlaží se hlídá, až na něm první základ stojí – rozdělaný dům nevaruje.
 import type { CheckIssue } from '../check/walls.ts';
 import { nearestOnPath, pointAt, type Vec2 } from '../geometry/index.ts';
@@ -6,11 +7,17 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { candidateUnderAxis } from './attach.ts';
+import { missingPads, offPost, shallowPad, unsupportedPosts } from './check-pads.ts';
 import { footingCandidates, wallPlace, type FootingCandidate, type WallPlace } from './candidates.ts';
 import { groundLevel } from './depth.ts';
 import { foundation, type FootingSolved } from './foundation.ts';
 import { footingBase, footingMark, partSpan, mainWidth, ownWidth } from './resolve.ts';
-import { DEFAULT_FOUNDATION_RULES, type FootingTop, type FoundationRules } from './types.ts';
+import {
+  DEFAULT_FOOTING_BOTTOM,
+  DEFAULT_FOUNDATION_RULES,
+  type FootingTop,
+  type FoundationRules,
+} from './types.ts';
 
 export type FootingCheckKind = 'footingMissing' | 'footingShallow' | 'footingOffset';
 export const FOOTING_CHECKS: readonly FootingCheckKind[] = [
@@ -40,8 +47,11 @@ export interface FootingLike {
 }
 
 export function footingLike(list: readonly FootingSolved[]): FootingLike | null {
-  const s = commonest(list, (x) => JSON.stringify([x.type.id, x.values.top, x.values.bottom]));
-  return s ? { mark: s.type.mark, typeId: s.type.id, top: s.values.top, bottom: s.values.bottom } : null;
+  const strips = list.filter((x) => !x.pad);
+  const s = commonest(strips, (x) => JSON.stringify([x.type.id, x.values.top, x.values.bottom]));
+  if (!s) return null;
+  const { top, bottom } = s.values;
+  return { mark: s.type.mark, typeId: s.type.id, top, bottom: bottom ?? DEFAULT_FOOTING_BOTTOM };
 }
 
 /** Jak založit stěnu na podlaží – podle pasů hlavního modelu, které se nebourají. */
@@ -75,6 +85,12 @@ export function unsupportedWalls(m: Model, storeyId?: Id): (FootingCandidate & {
       .filter((c) => !loose.has(c.wallId))
       .map((c) => ({ ...c, storeyId: id })),
   );
+}
+
+/** Sloupky bez základu na podlažích, kde už základy jsou. */
+export function postsWithoutFooting(m: Model, storeyId?: Id): { readonly id: Id; readonly storeyId: Id }[] {
+  const list = main(m, storeyId);
+  return [...new Set(list.map((s) => s.footing.storeyId))].flatMap((id) => unsupportedPosts(m, id, list));
 }
 
 function missing(m: Model, storeyId?: Id): CheckIssue[] {
@@ -180,7 +196,8 @@ export function checkFoundation(m: Model, storeyId?: Id): CheckIssue[] {
   const wallOf = (s: FootingSolved) => s.wall ?? under.get(s.footing.id) ?? null;
   return [
     ...missing(m, storeyId),
-    ...list.flatMap((s) => shallow(m, s, wallOf(s), r)),
-    ...list.flatMap((s) => offWall(m, s, wallOf(s), r)),
+    ...[...new Set(list.map((s) => s.footing.storeyId))].flatMap((id) => missingPads(m, id, list)),
+    ...list.flatMap((s) => (s.pad ? shallowPad(m, s, r) : shallow(m, s, wallOf(s), r))),
+    ...list.flatMap((s) => (s.pad ? offPost(m, s) : offWall(m, s, wallOf(s), r))),
   ];
 }

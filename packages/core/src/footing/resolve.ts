@@ -1,5 +1,6 @@
-// Účinné hodnoty základu: ruční úpravy přes hodnoty ze založení, stěna nad ním a střed s šířkou její nosné
+// Účinné hodnoty základu: ruční úpravy přes hodnoty ze založení, hostitel (stěna, sloupek) a střed s šířkou nosné
 // vrstvy. Šířka se bere z nosné vrstvy, ne ze zateplení (návrh základů 3.3). Nic se neukládá (základ 4).
+import type { Beam } from '../beam/types.ts';
 import { offsetPath, type Path } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -23,26 +24,36 @@ export const footingMark = (m: Model, f: Footing): string => f.mark ?? m.footing
 export const foundationRelations = (m: Model): FoundationRelation[] =>
   Object.values(m.relations).filter((r): r is FoundationRelation => r.kind === 'foundation');
 
-/** Stěna, pod kterou základ stojí; null = samostatný (nebo stěna chybí). */
-export function hostWallOf(m: Model, f: Footing): Wall | null {
+/** Stěna nebo sloupek, pod kterým základ stojí; null = samostatný (nebo hostitel chybí). */
+export function hostOf(m: Model, f: Footing): Wall | Beam | null {
   if (f.place.on !== 'host') return null;
   const rel = foundationRelations(m).find((r) => r.footingId === f.id);
   const el = rel ? m.elements[rel.hostId] : undefined;
+  return el?.category === 'wall' || el?.category === 'beam' ? el : null;
+}
+
+export function hostWallOf(m: Model, f: Footing): Wall | null {
+  const el = hostOf(m, f);
   return el?.category === 'wall' ? el : null;
 }
 
-/** Základ pod stěnou, nebo null. */
-export function footingUnder(m: Model, wallId: Id): Footing | null {
-  const rel = foundationRelations(m).find((r) => r.hostId === wallId);
+/** Základ pod stěnou nebo sloupkem, nebo null. */
+export function footingUnder(m: Model, hostId: Id): Footing | null {
+  const rel = foundationRelations(m).find((r) => r.hostId === hostId);
   return (rel && m.footings[rel.footingId]) || null;
 }
 
 export interface FootingValues {
   readonly axis: FootingAxis;
   readonly offset: number;
+  /** Patka pod sloupkem: odsazení Y a natočení vůči průřezu sloupku. */
+  readonly offsetY: number;
+  readonly angle: number;
   readonly width: number | null;
+  readonly length: number | null;
   readonly top: FootingTop;
-  readonly bottom: number;
+  /** null = patka podle výšky typu. */
+  readonly bottom: number | null;
   readonly ends: readonly [number | null, number | null];
 }
 
@@ -52,9 +63,12 @@ export function footingValues(type: FootingType, f: Footing): FootingValues {
   return {
     axis: h.axis ?? type.axis,
     offset: h.offset ?? 0,
+    offsetY: h.offsetY ?? 0,
+    angle: h.angle ?? 0,
     width: h.width ?? null,
+    length: h.length ?? null,
     top: h.top ?? f.top,
-    bottom: h.bottom ?? f.bottom,
+    bottom: h.bottom ?? f.bottom ?? null,
     ends: h.ends ?? [null, null],
   };
 }

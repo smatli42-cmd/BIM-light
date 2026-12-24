@@ -51,7 +51,7 @@ export interface FootingSample {
   readonly type: FootingType;
   /** Výška vzoru (mm). */
   readonly height: number;
-  /** Pasy vzoru: hlavní (řezaný) první. */
+  /** Pasy vzoru: hlavní (řezaný) první; u patky jediná patka (footing-pad.ts). */
   readonly strips: readonly FootingSolved[];
   readonly materials: Model['materials'];
   /** Materiály okolí: štěrk, zemina, železobeton desky a zdivo. */
@@ -98,6 +98,9 @@ export function footingSample(project: Model, t: FootingType): FootingSample {
   };
 }
 
+/** Vodorovný rozsah tvaru v rovině řezu. */
+type SpanOf = (shape: readonly PlanePolygon[]) => readonly [number, number] | null;
+
 /** Rozsah tělesa v řezu svislou rovinou x = CUT_AT (y vodorovně: vlevo ven, vpravo dovnitř). */
 function spanAt(shape: readonly PlanePolygon[], x: number): readonly [number, number] | null {
   const ys = shape.flatMap((p) =>
@@ -110,9 +113,9 @@ function spanAt(shape: readonly PlanePolygon[], x: number): readonly [number, nu
 }
 
 /** Obrys části složený z pásů nad sebou (stupňovitá část má dva). */
-function outlineOf(list: readonly FootingBody[]): Vec2[] {
+function outlineOf(list: readonly FootingBody[], span: SpanOf): Vec2[] {
   const spans = list.flatMap((b) => {
-    const s = spanAt(b.shape, CUT_AT);
+    const s = span(b.shape);
     return s ? [{ s, b }] : [];
   });
   const right = spans.flatMap(({ s, b }) => [vec(s[1], b.z1), vec(s[1], b.z0)]);
@@ -120,10 +123,14 @@ function outlineOf(list: readonly FootingBody[]): Vec2[] {
   return [...right, ...left].reverse();
 }
 
-function partCut(s: FootingSolved, layer: number): TypeCutPart[] {
+export function footingPartCut(
+  s: FootingSolved,
+  layer: number,
+  span: SpanOf = (x) => spanAt(x, CUT_AT),
+): TypeCutPart[] {
   const part = s.type.parts[layer];
   const bodies = s.bodies.filter((b) => b.part.id === part?.id);
-  const outer = outlineOf(bodies);
+  const outer = outlineOf(bodies, span);
   if (!part || !outer.length) return [];
   const [xs, ys] = [outer.map((p) => p.x), outer.map((p) => p.y)];
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -144,10 +151,10 @@ function partCut(s: FootingSolved, layer: number): TypeCutPart[] {
 }
 
 /** Příčný řez pasem po částech; `own[i].layer` = pořadí části v typu. Okolí kreslí obrázek. */
-export function footingTypeCut(s: FootingSample): TypeCut {
+export function footingTypeCut(s: Pick<FootingSample, 'type' | 'strips' | 'materials'>): TypeCut {
   const main = only(s.strips, 'pas');
   return {
-    own: s.type.parts.flatMap((_, i) => partCut(main, i)),
+    own: s.type.parts.flatMap((_, i) => footingPartCut(main, i)),
     env: [],
     materials: s.materials,
   };
@@ -163,7 +170,7 @@ export interface FootingTypePlan {
 }
 
 /** Půdorys rohu, T styku a volného konce. */
-export function footingTypePlan(s: FootingSample): FootingTypePlan {
+export function footingTypePlan(s: Pick<FootingSample, 'type' | 'strips'>): FootingTypePlan {
   const bodies = s.strips.flatMap((x) => x.bodies);
   const levels = [...new Set(bodies.map((b) => `${b.part.id}|${b.z0}`))].map((k) =>
     bodies.filter((b) => `${b.part.id}|${b.z0}` === k),
@@ -185,7 +192,7 @@ export interface FootingTypeSolid {
 }
 
 /** Tělesa vzoru pro 3D (hranoly po pasech a částech). */
-export const footingTypeSolids = (s: FootingSample): FootingTypeSolid[] =>
+export const footingTypeSolids = (s: Pick<FootingSample, 'type' | 'strips'>): FootingTypeSolid[] =>
   s.strips.flatMap((x) =>
     x.bodies.flatMap((b) =>
       b.shape.map((p) => ({

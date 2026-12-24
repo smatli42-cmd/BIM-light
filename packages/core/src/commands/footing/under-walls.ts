@@ -69,9 +69,9 @@ function withBaseSlab(m: Model, storeyId: Id, ctx: CommandContext): { model: Mod
     variant: ctx.variant,
     storeyId,
     typeId: type.id,
-    slabFunction: 'structure',
+    slabFunction: 'base',
     outline: [],
-    topOffset: defaultTopOffset('structure'),
+    topOffset: defaultTopOffset('base'),
   } as unknown as Slab;
   try {
     const slab = slabOnWalls(model, base, outerWallIds(m, storeyId), { reference: 'outerCore' });

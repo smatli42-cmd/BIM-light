@@ -3,10 +3,11 @@
 import { S } from '../commands/schema.ts';
 import { polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { footingCandidates, wallPlace } from '../footing/candidates.ts';
-import { footingLikeOn, foundationRules, unsupportedWalls } from '../footing/check.ts';
+import { footingLikeOn, foundationRules, postsWithoutFooting, unsupportedWalls } from '../footing/check.ts';
 import { groundLevel } from '../footing/depth.ts';
 import { excavations } from '../footing/excavation.ts';
 import { foundation, mergedOutline, type FootingBody } from '../footing/foundation.ts';
+import { padExtent, type PadGeometry } from '../footing/pads.ts';
 import { footingLength, footingQuantities, round2, totalQuantities } from '../footing/quantities.ts';
 import { footingLocks, footingMark } from '../footing/resolve.ts';
 import type { Model } from '../model/types.ts';
@@ -20,13 +21,19 @@ const pts = (polys: readonly PlanePolygon[]) =>
   }));
 const area = (polys: readonly PlanePolygon[]) => round2(polygonsArea(polys) / 1e6);
 
+const padOf = (g: PadGeometry) => {
+  const { width, length } = padExtent(g);
+  return { at: { x: r(g.at.x), y: r(g.at.y) }, angle: round2(g.angle), width: r(width), length: r(length) };
+};
+
 const STOREY = S.object({ storeyId: S.id }, []);
 
 const list = defineQuery<{ storeyId?: string }, unknown>({
   name: 'foundation.list',
   label: 'Základy',
   description:
-    'Základy projektu: id, mark, typ, stěna nad základem (wallId, wallPlace = světová strana nebo střední; null = samostatný), ' +
+    'Základy projektu: id, mark, typ, shape = strip (pas) nebo pad (patka), stěna nad pasem (wallId, wallPlace = světová strana nebo ' +
+    'střední) nebo sloupek nad patkou (postId), obojí null = samostatný; pad = střed, natočení, šířka a délka patky; ' +
     'top / bottom = horní líc a základová spára nad ±0,000 (mm), belowGround = hloubka pod upraveným terénem, axis, ' +
     'offset, ends = volný (free) nebo spojený (joined) konec, length = délka osy, parts = části shora dolů (name, ' +
     'materiál, width, bottom, top), concrete m³, formwork m², locks = ruční úpravy. total = součty (průnik v rohu ' +
@@ -46,7 +53,10 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
           storeyId: s.footing.storeyId,
           typeId: s.type.id,
           typeName: s.type.name,
+          shape: s.type.shape,
           wallId: s.wall?.id ?? null,
+          postId: s.post?.id ?? null,
+          ...(s.pad && { pad: padOf(s.pad) }),
           wallPlace: s.wall ? wallPlace(m, s.wall) : null,
           top: r(s.range.top),
           bottom: r(s.range.bottom),
@@ -70,7 +80,7 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
       total: { concrete: round2(total.concrete), formwork: round2(total.formwork) },
       free: c?.bearing ?? [],
       partitions: c?.others ?? [],
-      types: Object.values(m.footingTypes).map(({ id, mark, name }) => ({ id, mark, name })),
+      types: Object.values(m.footingTypes).map(({ id, mark, name, shape }) => ({ id, mark, name, shape })),
     };
   },
 });
@@ -116,8 +126,8 @@ const excavation = defineQuery<{ storeyId?: string }, unknown>({
   name: 'foundation.excavation',
   label: 'Podklad pro výkopy',
   description:
-    'Co se musí vykopat pro základy, po úrovních dna: kind = trench (rýha pasů), pit (jáma pod deskou), pad (patka ' +
-    'schodiště), level = dno nad ±0,000 (mm) = spodní líc nejnižší vrstvy, polygons = sloučený obrys konstrukce na dně ' +
+    'Co se musí vykopat pro základy, po úrovních dna: kind = trench (rýha pasů), pit (jáma pod deskou), pad (patky ' +
+    'i patky schodiště), level = dno nad ±0,000 (mm) = spodní líc nejnižší vrstvy, polygons = sloučený obrys konstrukce na dně ' +
     '(bez pracovního prostoru), area m², workspace = pracovní prostor po stranách (0 při betonáži do výkopu, jinak 600), ' +
     'layers = podkladní vrstvy (materiál, tloušťka, m³), structures = objem konstrukcí m³ pro zásyp, sourceIds.',
   group: 'Základy',
@@ -139,15 +149,17 @@ const excavation = defineQuery<{ storeyId?: string }, unknown>({
 
 const unsupported = defineQuery<{ storeyId?: string }, unknown>({
   name: 'foundation.unsupported',
-  label: 'Stěny bez základu',
+  label: 'Stěny a sloupky bez základu',
   description:
     'Nosné stěny bez základu na podlažích, kde už základy jsou (nestojí na jiné nosné stěně): wallId, typeName, place = ' +
     'světová strana nebo střední, thickness, length (mm). suggest = typ, horní líc a spára podle ostatních pasů pro ' +
-    'footing.create. rules = meze kontroly (project.setFoundationRules). Další varování základů jsou v model.check.',
+    'footing.create. posts = sloupky u země, které nestojí na desce ani na základu (id, storeyId; patka footing.create ' +
+    '{postId}). rules = meze kontroly (project.setFoundationRules). Další varování základů jsou v model.check.',
   group: 'Základy',
   params: STOREY,
   run: (m: Model, p) => ({
     walls: unsupportedWalls(m, p.storeyId).map((w) => ({ ...w, suggest: footingLikeOn(m, w.storeyId) })),
+    posts: postsWithoutFooting(m, p.storeyId).map((b) => ({ id: b.id, storeyId: b.storeyId })),
     rules: foundationRules(m),
   }),
 });

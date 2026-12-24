@@ -2,6 +2,7 @@
 // i rychlé volby vrstev v rozhraní. Vrstvu určuje kategorie druhu, u anotací jejich skupina anotací (základ 28).
 // Strom vrstev (navrh-hladiny-kategorie 4.1): `itemSubject` = co o prvku potřebuje pravidlo shody podkategorie.
 import type { DraftItem } from '../drafting/types.ts';
+import { footingSubject } from '../footing/facts.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingSubject } from '../opening/layer.ts';
@@ -48,6 +49,7 @@ export const draftSubject = (d: Pick<DraftItem, 'shape'>): LayerSubject => ({
 /** Co o prvku potřebuje strom vrstev: anotace bez kategorie (nesmí padnout do modelové vrstvy Značky). */
 export function itemSubject(m: Model, it: ModelItem): LayerSubject {
   if (isOpening(it)) return openingSubject(m, it.record);
+  if (it.kind === 'footing') return footingSubject(m, it.record);
   const r = rulesFor(it.kind);
   if (!r.annotation) return { kind: it.kind, category: r.category };
   if (it.kind === 'section') return sectionSubject(it.record as never);

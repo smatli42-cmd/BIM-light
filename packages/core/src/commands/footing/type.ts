@@ -46,6 +46,8 @@ const PART = S.object(
     profile: S.enumOf(['rect', 'step'], 'rect = obdélník, step = horní polovina užší (topWidth)'),
     width: WIDTH,
     topWidth: WIDTH,
+    length: S.number('patka: délka (mm); chybí = čtverec', { minimum: 1, maximum: 10000 }),
+    topLength: S.number('stupňovitá patka: délka horní části (mm)', { minimum: 1, maximum: 10000 }),
     height: {
       oneOf: [S.number('výška (mm)', { minimum: 1, maximum: 10000 }), { type: 'string', enum: ['rest'] }],
       description: 'výška, nebo rest = zbytek po ostatních částech',
@@ -81,13 +83,27 @@ export const FIELDS = {
 
 const widthOk = (w: FootingWidth) => ('fixed' in w ? w.fixed > 0 : w.min > 0 || w.left + w.right > -100);
 
-function checkedParts(m: Model, list: readonly PartInput[], newId: IdGenerator): FootingPart[] {
+/** Délku má jen patka a její šířka je pevná (nemá nosnou vrstvu, podle které by se řídila). */
+function checkPlan(shape: FootingType['shape'], p: PartInput): void {
+  if (shape !== 'pad' && (p.length ?? p.topLength) !== undefined)
+    fail('invalid', `Část „${p.name}“ pasu délku nemá, tu dává stěna nebo čára`);
+  if (shape === 'pad' && !('fixed' in p.width && (!p.topWidth || 'fixed' in p.topWidth)))
+    fail('invalid', `Část „${p.name}“ patky potřebuje pevnou šířku {fixed}`);
+}
+
+function checkedParts(
+  m: Model,
+  shape: FootingType['shape'],
+  list: readonly PartInput[],
+  newId: IdGenerator,
+): FootingPart[] {
   if (list.filter((p) => p.height === 'rest').length > 1)
     fail('invalid', 'Zbytek výšky smí mít jen jedna část');
   return list.map((p) => {
     if (!m.materials[p.materialId]) fail('not-found', `Materiál ${p.materialId} neexistuje`);
     if (p.profile === 'step' && !p.topWidth)
       fail('invalid', `Stupňovitá část „${p.name}“ potřebuje topWidth`);
+    checkPlan(shape, p);
     if (!widthOk(p.width)) fail('invalid', `Část „${p.name}“ má zápornou šířku`);
     return { ...p, id: p.id ?? newId(), profile: p.profile ?? 'rect' };
   });
@@ -102,7 +118,7 @@ export function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator)
     ...(p.top && { top: p.top }),
     name: p.name?.trim() || t.name,
     mark: mark || t.mark,
-    parts: p.parts ? checkedParts(m, p.parts, newId) : t.parts,
+    parts: p.parts ? checkedParts(m, t.shape, p.parts, newId) : t.parts,
     axis: p.axis ?? t.axis,
     endExtension: p.endExtension ?? t.endExtension,
     concreteClass: p.concreteClass?.trim() || t.concreteClass,

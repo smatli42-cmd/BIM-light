@@ -1,5 +1,6 @@
-// Položky výkazu základů (návrh 3.11): každý pas po částech, základová deska a štěrk pod ní. Objemy jsou z těles
-// společného výpočtu (foundation.ts), takže beton v rohu a v T je jednou; délka je bez průniku.
+// Položky výkazu základů (návrh 3.11): každý pas a patka po částech, patky schodiště, základová deska a štěrk pod ní.
+// Objemy jsou z těles společného výpočtu (foundation.ts), takže beton v rohu, v T a v průniku s deskou je jednou;
+// délka je bez průniku.
 import { polygonsArea } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
@@ -7,8 +8,10 @@ import { ringLength } from './rings.ts';
 import { wallPlace } from './candidates.ts';
 import { excavations } from './excavation.ts';
 import { foundation, mergedOutline, type FootingBody, type FootingSolved } from './foundation.ts';
+import { padMain } from './pads.ts';
 import { footingPartQuantities, round2 } from './quantities.ts';
 import { footingMark } from './resolve.ts';
+import { stairPadRows } from './bill-stairs.ts';
 import { slabCoreThickness, slabsOn, slabVolume } from './summary.ts';
 import type { FootingPart } from './types.ts';
 
@@ -24,7 +27,7 @@ export interface FoundationBillRow {
   readonly variant: VariantRef;
   readonly materialId: Id;
   readonly concreteClass: string;
-  /** Čistá délka pasu (m), u desky plocha chybí. */
+  /** Čistá délka pasu (m); patka a deska ji nemají. */
   readonly length?: number;
   readonly size: string;
   /** Beton, ztracené bednění, bednění boků, podkladní vrstvy a přirážka do výkopu (m³ / m²). */
@@ -37,8 +40,15 @@ export interface FoundationBillRow {
 
 const mm = (v: number) => String(Math.round(v));
 
+/** Rozměr ve výkazu: průřez pasu, u patky šířka × délka × výška. */
+const sizeOf = (s: FootingSolved, part: FootingPart, width: number, height: number): string => {
+  const pad = s.pad?.sizes[part.id];
+  return pad ? `${mm(pad.width)} × ${mm(pad.length)} × ${mm(height)}` : `${mm(width)} × ${mm(height)}`;
+};
+
 /** Hlavní betonová část typu (nejširší); ostatní se jmenují podle svého názvu. */
 function mainPart(s: FootingSolved): FootingPart | undefined {
+  if (s.pad) return padMain(s.type);
   const own = s.type.parts.filter((p) => s.concreteParts.has(p.id));
   return own.sort((a, b) => (s.widths[b.id] ?? 0) - (s.widths[a.id] ?? 0))[0];
 }
@@ -46,6 +56,7 @@ function mainPart(s: FootingSolved): FootingPart | undefined {
 function elementOf(m: Model, s: FootingSolved, part: FootingPart): string {
   if (part.formwork) return 'ztracené bednění';
   if (part !== mainPart(s)) return part.name.toLocaleLowerCase('cs');
+  if (s.pad) return 'základová patka';
   if (!s.wall) return 'základový pas';
   return wallPlace(m, s.wall) === 'střední' ? 'základový pas vnitřní' : 'základový pas obvodový';
 }
@@ -75,7 +86,11 @@ function sideAreas(list: readonly FootingSolved[]): Map<FootingBody, number> {
   return out;
 }
 
-function stripRows(m: Model, s: FootingSolved, sides: ReadonlyMap<FootingBody, number>): FoundationBillRow[] {
+function footingRows(
+  m: Model,
+  s: FootingSolved,
+  sides: ReadonlyMap<FootingBody, number>,
+): FoundationBillRow[] {
   return footingPartQuantities(s).map(
     ({ part, bodies, volume, width, height, length }): FoundationBillRow => {
       const isConcrete = s.concreteParts.has(part.id);
@@ -93,8 +108,8 @@ function stripRows(m: Model, s: FootingSolved, sides: ReadonlyMap<FootingBody, n
           : isConcrete
             ? s.type.concreteClass
             : '',
-        length,
-        size: `${mm(width)} × ${mm(height)}`,
+        ...(!s.pad && { length }),
+        size: sizeOf(s, part, width, height),
         ...(isConcrete && { concrete: volume, ...(side && { sides: side }) }),
         ...(isConcrete && s.type.pour === 'pit' && { pitExtra: volume * PIT_EXTRA }),
         ...(part.formwork && { formwork: (length * height) / 1000 }),
@@ -169,5 +184,9 @@ export function foundationBill(
 ): FoundationBillRow[] {
   const list = foundation(m).filter((s) => pass(s.footing));
   const sides = sideAreas(list);
-  return apportioned([...list.flatMap((s) => stripRows(m, s, sides)), ...slabRows(m, list).filter(pass)]);
+  return apportioned([
+    ...list.flatMap((s) => footingRows(m, s, sides)),
+    ...stairPadRows(m).filter(pass),
+    ...slabRows(m, list).filter(pass),
+  ]);
 }
