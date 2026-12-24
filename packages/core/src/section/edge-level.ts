@@ -52,9 +52,9 @@ function targetOf(m: Model, id: Id): Target {
   throw new CommandFailure('invalid', `Prvek ${id} nemá vodorovné hrany (stěna, deska, otvor, střecha)`);
 }
 
-/** Hrany prvku s úchopem: střecha jen referenční čáru (bottom), ostatní horní i spodní. */
+/** Hrany prvku s úchopem: střecha jen referenční čáru, okno a dveře typu jen parapet; ostatní obě hrany. */
 export function gripEdges(m: Model, id: Id): readonly Edge[] {
-  return m.elements[id]?.category === 'roof' ? ['bottom'] : EDGES;
+  return m.elements[id]?.category === 'roof' || m.openings[id]?.fill ? ['bottom'] : EDGES;
 }
 
 function roofOnly(edge: Edge) {
@@ -140,6 +140,11 @@ export function edgeCall(m: Model, id: Id, edge: Edge, z: number): EdgeCall {
   }
   const o = m.openings[t.id];
   if (!o) throw new Error(`Otvor ${t.id} neexistuje`);
+  // Okno a dveře: rozměr dává typ, parapet proto posune celý kus (jako Revit; bod 15 z 2026-12-24).
+  if (o.fill) {
+    if (edge === 'top') throw new Error('Výšku okna / dveří určuje typ – v řezu jde posunout jen parapet');
+    return { command: 'opening.update', params: { openingIds: [id], sill: z - elevation(m, o.storeyId) } };
+  }
   const lv = openingLevels(m, o, t.host);
   const bottom = edge === 'bottom' ? z : lv.bottom;
   const top = edge === 'top' ? z : lv.top;

@@ -24,7 +24,8 @@ export const elementSetEdgeLevel = defineCommand<{ elementId: Id; edge: Edge; z:
     'Posune horní nebo spodní hranu prvku na výšku z (mm nad ±0,000), jako tažení úchopu v řezu; druhá hrana ' +
     'stojí. Stěna: vršek = odsazení vršku (vazba na podlaží / desku zůstane, nespojená stěna změní výšku), ' +
     'spodek = odsazení spodku. Deska: tloušťku dává typ, posune se celá (horní líc nad podlažím). Otvor: ' +
-    'bottom = parapet (nadpraží stojí), top = výška otvoru. Střecha: jen bottom = výška referenční čáry ' +
+    'bottom = parapet (nadpraží stojí), top = výška otvoru; okno a dveře (rozměr dává typ) jen bottom = parapet, ' +
+    'posune se celý kus. Střecha: jen bottom = výška referenční čáry ' +
     '(posune celou střechu, refOffset). Polohy úchopů: dotaz section.grips.',
   group: 'Úpravy',
   params: S.object(
@@ -45,8 +46,8 @@ export const elementSetEdgeLevel = defineCommand<{ elementId: Id; edge: Edge; z:
       return fail('invalid', (e as Error).message);
     }
     if (call.command === 'opening.update') {
-      const { height } = call.params as { height: number };
-      if (height <= 0) fail('invalid', 'Horní hrana otvoru musí být nad spodní');
+      const { height } = call.params as { height?: number };
+      if (height !== undefined && height <= 0) fail('invalid', 'Horní hrana otvoru musí být nad spodní');
     }
     const run = RUNNERS[call.command] as CommandDef<never>['run'];
     return run(model, call.params as never, ctx);
