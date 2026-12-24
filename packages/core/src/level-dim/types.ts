@@ -8,8 +8,10 @@ export type LevelRef =
   | { readonly kind: 'storey'; readonly storeyId: Id }
   /** `axis` jen u trámu (K3): výška osy (střed osy). */
   | { readonly kind: 'edge'; readonly elementId: Id; readonly edge: 'top' | 'bottom' | 'axis' }
-  /** Kóta terénu zadaná číslem (mm k ±0,000), dokud terén není v modelu; kreslí se plně (ČSN 01 3420). */
+  /** Kóta terénu zadaná číslem (mm k ±0,000); kreslí se plně (ČSN 01 3420). */
   | { readonly kind: 'terrain'; readonly z: number }
+  /** Čára rostlého terénu v místě praporku („RT=-0,150“): jde za terénem i za posunem praporku. */
+  | { readonly kind: 'ground' }
   /**
    * Parapet (spodní hrana) nebo nadpraží (horní hrana) otvoru – okna, dveří (ČSN 01 3420). Praporek je
    * vázaný na otvor: uložené `at` je posun od osy otvoru na výkrese, posun otvoru posune i kótu.

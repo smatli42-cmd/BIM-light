@@ -35,6 +35,7 @@ export type CheckKind =
   | 'parapet'
   | 'fallGuard'
   | 'dimText'
+  | 'terrainRt'
   | 'roofWindowGap'
   | DrainageCheckKind
   | CabinetClashKind
@@ -47,6 +48,8 @@ export interface CheckIssue {
   readonly wallIds: readonly Id[];
   /** Kresba 2D, které se nález týká (kóta s přepsaným textem). */
   readonly draftIds?: readonly Id[];
+  /** Výšková kóta, které se nález týká (ruční RT mimo terén). */
+  readonly levelDimIds?: readonly Id[];
   /** Místo problému v půdorysu (mm) – kam přiblížit. */
   readonly at: Vec2;
   readonly message: string;

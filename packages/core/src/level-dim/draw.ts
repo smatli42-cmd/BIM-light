@@ -19,6 +19,8 @@ import { terrainMarkText } from './terrain-section.ts';
 export function levelDimText(model: Model, s: Section, d: LevelDimension, z: number): string {
   if (d.ref.kind === 'terrainMark')
     return terrainMarkText(model, styleOfView(model.display, s), d.ref.which, z, d.absolute);
+  if (d.ref.kind === 'ground')
+    return terrainMarkText(model, styleOfView(model.display, s), 'rt', z, d.absolute);
   return d.absolute ? absoluteText(model, z) : elevationText(z);
 }
 
@@ -28,7 +30,7 @@ export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
   const z = x === null ? null : levelZ(model, d.ref, { s, u: x });
   if (z === null || x === null) return null;
   // ČSN 01 3420 (rozhodnutí uživatele): relativní prázdná, absolutní a terén plné.
-  const terrain = d.ref.kind === 'terrain' || d.ref.kind === 'terrainMark';
+  const terrain = ['terrain', 'terrainMark', 'ground'].includes(d.ref.kind);
   const filled = d.absolute || terrain || styleOfView(model.display, s).levelMarkFilled === true;
   const text = levelDimText(model, s, d, z);
   const arrow =

@@ -7,6 +7,7 @@ import { levelDimX } from '../level-dim/opening.ts';
 import { levelZ } from '../level-dim/value.ts';
 import { levelDimText } from '../level-dim/draw.ts';
 import { planLevelPoint, planLevelTexts } from '../level-dim/plan.ts';
+import { markZ, rtSourceOf, terrainUnder } from '../level-dim/rt-source.ts';
 import { sectionDimPoints } from '../section-dim/draw.ts';
 import { sideTargets } from '../section-dim/value.ts';
 import { defineQuery } from './types.ts';
@@ -38,7 +39,7 @@ export const levelDimTargets = defineQuery<{ sectionId: string }, unknown>({
   label: 'Kam dát výškovou kótu',
   description:
     'Úrovně a hrany, na které jde v řezu dát výškovou kótu: ref (pro levelDim.create; i hranice vrstev ' +
-    'skladby desky a střechy, kind layer), z (mm nad ±0,000; u šikmé střechy v půlce rozsahu), rozsah ' +
+    'skladby desky a střechy, kind layer, a čára terénu, kind ground), z (mm nad ±0,000; u šikmé střechy v půlce rozsahu), rozsah ' +
     'u0–u1 po výkrese, kde hrana leží (úroveň podlaží přes celý výkres = null).',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id }, ['sectionId']),
@@ -58,6 +59,7 @@ export const planLevelDimList = defineQuery<{ storeyId?: string }, unknown>({
   description:
     'Výškové kóty v půdorysu (volitelně jen storeyId): id, podlaží, marker (box = výška podlahy v rámečku, ' +
     'circle = kóta terénu RT / UT u nároží), ref, point (u rohu stěny spočítaný), textAt, rt / ut (mm), ' +
+    'rtSource (terrain = RT z terénu projektu, manual = zadané číslo), terrainZ = výška terénu pod bodem, ' +
     'anchor (roh stěny), lines = řádky textu jak jsou na výkrese, text = první řádek, z v mm (rámeček).',
   group: 'Kóta',
   params: S.object({ storeyId: S.id }, []),
@@ -68,7 +70,11 @@ export const planLevelDimList = defineQuery<{ storeyId?: string }, unknown>({
         const style = Object.values(m.views).find((v) => v.storeyId === d.storeyId)?.styleId;
         const lines = planLevelTexts(m, d, style ? m.display.styles[style] : undefined);
         const z = d.marker === 'box' ? levelZ(m, d.ref, { point: planLevelPoint(m, d) }) : null;
-        return { ...d, point: planLevelPoint(m, d), z, lines, text: lines?.[0] ?? null };
+        const mark =
+          d.marker === 'circle'
+            ? { rt: markZ(m, d, 'rt'), rtSource: rtSourceOf(d), terrainZ: terrainUnder(m, d) }
+            : {};
+        return { ...d, ...mark, point: planLevelPoint(m, d), z, lines, text: lines?.[0] ?? null };
       }),
 });
 

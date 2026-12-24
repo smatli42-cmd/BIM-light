@@ -4,6 +4,9 @@ import { fail } from '../commands/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { gridBox, round2 } from '../terrain/grid.ts';
+import { sectionOf } from '../commands/section/section.ts';
+import { effectiveFrame } from '../section/frame.ts';
+import { groundZ } from '../terrain/drawing/ground-z.ts';
 import { heightAtLocal, slopeAt, terrainRange } from '../terrain/height.ts';
 import { toJtsk } from '../terrain/place.ts';
 import { terrainPhoto, type Terrain } from '../terrain/types.ts';
@@ -67,4 +70,46 @@ export const terrainSummary = defineQuery<Record<string, never>, unknown>({
   },
 });
 
-export const TERRAIN_QUERIES = [terrainHeightAt, terrainSummary] as const;
+type ProfileParams = { sectionId?: string; start?: Vec2; end?: Vec2; step?: number };
+
+export const terrainProfileQuery = defineQuery<ProfileParams, unknown>({
+  name: 'terrain.profile',
+  label: 'Průběh terénu',
+  description:
+    'Průběh terénu jako seznam bodů [x, z] v mm po kroku step (výchozí 1000): v řezu nebo pohledu (sectionId; x = po ' +
+    'výkrese jako at u levelDim.create, z = čára, která je ve výkrese), nebo mezi dvěma body stavby (start, end; x = ' +
+    'vzdálenost od start). z od ±0,000; mimo terén null.',
+  group: 'Terén',
+  params: S.object(
+    { sectionId: S.id, start: S.point, end: S.point, step: S.number('krok (mm)', { minimum: 10 }) },
+    [],
+  ),
+  run(m, p) {
+    const t = need(m);
+    const step = p.step ?? 1000;
+    const at = (length: number, z: (x: number) => number | null) => {
+      const n = Math.ceil(length / step);
+      if (n > 2000) fail('invalid', 'Moc bodů – zvětšete krok');
+      return Array.from({ length: n + 1 }, (_, i) => Math.min(i * step, length)).map((x) => {
+        const v = z(x);
+        return [Math.round(x), v === null ? null : Math.round(v)];
+      });
+    };
+    if (p.sectionId) {
+      const id = p.sectionId;
+      const f = effectiveFrame(m.sectionPresets, sectionOf(m, id));
+      return { points: at(f.length, (x) => groundZ(m, id, x)) };
+    }
+    const { start, end } = p;
+    if (!start || !end) return fail('invalid', 'Zadejte sectionId, nebo start a end');
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    if (!length) return fail('invalid', 'Body start a end jsou stejné');
+    const on = (x: number) => ({
+      x: start.x + ((end.x - start.x) * x) / length,
+      y: start.y + ((end.y - start.y) * x) / length,
+    });
+    return { points: at(length, (x) => heightAtLocal(t, m.project.georef, on(x))) };
+  },
+});
+
+export const TERRAIN_QUERIES = [terrainProfileQuery, terrainHeightAt, terrainSummary] as const;

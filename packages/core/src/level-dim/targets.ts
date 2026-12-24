@@ -11,6 +11,7 @@ import { sectionOpenings } from './opening.ts';
 import { layerTargets, targetZ } from './targets-layers.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
 import type { Section } from '../section/types.ts';
+import { groundLines, groundZ } from '../terrain/drawing/ground-z.ts';
 import { sectionTerrainMarks } from './terrain-section.ts';
 import { boardTargets } from '../cabinet/board-refs.ts';
 
@@ -47,6 +48,16 @@ function terrainTargets(model: Model, s: Section): LevelTarget[] {
       return z === null ? [] : [{ ref, z, u0: u, u1: u }];
     }),
   );
+}
+
+/** Čára terénu v řezu a pohledu: kóta kdekoli na ní. */
+function groundTargets(model: Model, s: Section): LevelTarget[] {
+  return groundLines(model, s.id).flatMap((l) => {
+    const [a, b, mid] = [l[0], l.at(-1), l[Math.floor(l.length / 2)]];
+    if (!a || !b || !mid) return [];
+    const zAt = (u: number) => groundZ(model, s.id, u);
+    return [{ ref: { kind: 'ground' }, z: Math.round(mid.y), u0: a.x, u1: b.x, zAt }];
+  });
 }
 
 /** Horní a spodní hrany dílců skříní (STAV-interier 1) – přednost před hranou stěny v témže místě. */
@@ -107,6 +118,7 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
     ...terrainTargets(model, s),
     ...openings,
     ...boards,
+    ...groundTargets(model, s),
     ...edges,
     ...layers,
     ...storeys,
