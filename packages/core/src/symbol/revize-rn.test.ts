@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { arcPoints } from '../item/symbol.ts';
 import { arcThrough } from '../item/symbol-edit.ts';
 import { fixture } from '../testing/fixture.ts';
+import { isTextShape, textBox, viewScale } from '../drafting/text.ts';
+import { drawSymbols, SYMBOL_MASK_ROLE, symbolDrafts } from './draw.ts';
 import { symbolsAt } from './pick.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -37,6 +39,27 @@ describe('navrh-znacky-2d: značka 2D', () => {
     });
     const [s] = f.run('symbol.place', { storeyId: f.storeyId, blockId: b, at: { x: 1000, y: 1000 } });
     expect(symbolsAt(f.model, f.model.views[f.viewId]!, { x: 1080, y: 1040 })).toEqual([s]);
+  });
+  it('revize 2026-12-24 / RN-28: podklad značky zakryje i její text a popisku', () => {
+    const f = fixture();
+    const [b] = f.run('block.create', { name: 'N', purpose: 'symbol', units: 'model' });
+    const draw = (shape: Any) => f.run('draft.create', { blockId: b, shape });
+    draw({ kind: 'line', a: { x: 0, y: 0 }, b: { x: 100, y: 0 } });
+    draw({ kind: 'text', at: { x: 0, y: 200 }, text: 'SEVER', height: 5, align: 'left' });
+    draw({ kind: 'label', tip: { x: 0, y: 0 }, elbow: { x: -100, y: -300 }, text: 'jih', height: 5 });
+    f.run('symbol.place', { storeyId: f.storeyId, blockId: b, at: { x: 1000, y: 1000 }, mask: true });
+    const view = f.model.views[f.viewId]!;
+    const s = Object.values(f.model.symbols)[0]!;
+    const mask = drawSymbols(f.model, view, s.owner).find((p) => p.source.role === SYMBOL_MASK_ROLE)!;
+    const pts = mask.kind === 'fill' ? mask.polygon : [];
+    const need = symbolDrafts(f.model, s, viewScale(view)).flatMap((d) =>
+      isTextShape(d.shape) ? textBox(d.shape, viewScale(view)) : [],
+    );
+    expect(need).toHaveLength(8);
+    for (const k of ['x', 'y'] as const) {
+      expect(Math.min(...pts.map((p) => p[k]))).toBeLessThanOrEqual(Math.min(...need.map((p) => p[k])));
+      expect(Math.max(...pts.map((p) => p[k]))).toBeGreaterThanOrEqual(Math.max(...need.map((p) => p[k])));
+    }
   });
   it('navrh-znacky-2d: rozložit značku zadanou dvakrát vytvoří kresbu jednou', () => {
     const f = fixture();

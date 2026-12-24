@@ -1,7 +1,7 @@
 // Kresba značek 2D (návrh Značky 2D kap. 10–11, Z1): kreslí je jen kreslič jejich vlastníka (půdorys podlaží,
 // řez / pohled, list) – jinde, ani ve 3D, se nečtou. Čáry mají pero, typ a barvu, jak byly v bloku nakresleny
 // (patro „vlastní grafika prvku“), nad tím kategorie Značky a styl (základy 11, 30). Volitelná maska
-// (výplň barvou papíru pod obálkou) zakryje model pod značkou; anotace se kreslí až po značkách.
+// (výplň barvou papíru pod obálkou čar i textů) zakryje model pod značkou; anotace se kreslí až po značkách.
 import { paperDrafts } from '../sheet/paper-drafts.ts';
 import { draftOwnEffect, draftLayerOf, layerLineEffect } from '../drafting/layer-line.ts';
 import { drawDraft } from '../drafting/draw.ts';
@@ -118,7 +118,7 @@ export function drawSymbol(
 ): Primitive[] {
   const ds = symbolDrafts(m, s, scale);
   const out: Primitive[] = [];
-  const box = s.mask ? boxOf(ds, s) : null;
+  const box = s.mask ? boxWithTexts(ds, s, textScale) : null;
   if (box)
     out.push({
       kind: 'fill',
