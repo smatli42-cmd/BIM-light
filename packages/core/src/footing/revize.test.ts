@@ -2,6 +2,10 @@
 // podlažím, osamostatnění pasu s osou u líce a vrstva Základy jen v projektu se základy.
 import { describe, expect, it } from 'vitest';
 import { packSelection } from '../clipboard/index.ts';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample, findSample, type Sample } from '../samples/index.ts';
 import { project } from '../clipboard/testing.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { FOUNDATION_LAYER_ID } from '../style/presets/foundation-layer.ts';
@@ -163,4 +167,20 @@ describe(`${N}: schránka, příkaz a deska`, () => {
     h.editor.undo();
     expect(h.model.display.layers[FOUNDATION_LAYER_ID]).toBeUndefined();
   });
+});
+
+it(`${N}: stěna vikýře stojí na střeše, základ pod stěnami ji nebere`, () => {
+  const e = new Editor(buildSample(findSample('skupiny') as Sample, sequentialIds()), {
+    registry: createCoreRegistry(),
+    newId: sequentialIds(2),
+  });
+  const run = (name: string, params: unknown) => {
+    const r = e.execute(name, params);
+    if (!r.ok) throw new Error(r.error.message);
+  };
+  const roofId = Object.values(e.model.elements).find((x) => x.category === 'roof')?.id;
+  run('dormer.create', { roofId, edge: 0, along: 5001, eaveDistance: 0, front: 'facade', width: 3399 });
+  run('foundation.createUnderWalls', { bottom: -1300, typeId: 'strip-600-blocks' });
+  expect(foundation(e.model).length).toBeGreaterThan(3);
+  expect(foundation(e.model).filter((s) => !s.bodies.length)).toEqual([]);
 });

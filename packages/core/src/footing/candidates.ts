@@ -114,7 +114,11 @@ function build(m: Model, storeyId?: Id): FootingCandidates | null {
   const at = storeyId ?? lowestBearingStorey(m);
   if (!at) return null;
   const bearing = allWalls(m).filter((w) => isMain(w) && isBearingWall(m, w));
-  const open = allWalls(m).filter((w) => w.storeyId === at && isMain(w) && !footingUnder(m, w.id));
+  // Čelo a bočnice vikýře stojí na střeše, základ nedostanou.
+  const inDormer = (w: Wall) => !!w.generator && !!m.dormers?.[w.generator.generatorId];
+  const open = allWalls(m).filter(
+    (w) => w.storeyId === at && isMain(w) && !inDormer(w) && !footingUnder(m, w.id),
+  );
   const own = open.filter((w) => isBearingWall(m, w) && !standsOnWall(m, w, bearing));
   const rest = open.filter((w) => !own.includes(w));
   const order: readonly WallPlace[] = ['východní', 'jižní', 'západní', 'severní', 'střední'];
