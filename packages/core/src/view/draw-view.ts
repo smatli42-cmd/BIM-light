@@ -18,6 +18,7 @@ import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { scopeOf, scopeShows } from '../layered/scope.ts';
 import { drawProjected, drawRefLine, filterLayers } from '../wall/draw-extras.ts';
 import type { DrawLookup } from '../wall/draw-hatch.ts';
+import { modelAtCut } from '../wall/band-model.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
 import { annotationState, styleOfView } from './effective.ts';
 import { scaleHatch } from '../hatch/scale.ts';
@@ -132,6 +133,8 @@ function drawWalls(model: Model, view: View): Primitive[] {
 function drawOpenings(model: Model, view: View, log: SkipLog): Primitive[] {
   const { hidden, shown } = visibleWalls(model, view);
   // Jen jádro nosných skryje i otvory nenosných stěn (plán stěn Z7).
+  // Otvor i okno ve skladbě výškového pásu, který protíná rovina řezu (stejně jako stěna).
+  const level = modelAtCut(model, view.cutPlane);
   const unscoped = new Set(shown.filter((x) => !scopeShows(model, x.wall, x.g)).map((x) => x.wall.id));
   return Object.values(model.openings).flatMap(
     each(log, 'opening', (o) => {
@@ -140,8 +143,8 @@ function drawOpenings(model: Model, view: View, log: SkipLog): Primitive[] {
       if (!openingLayerState(model, view, o).visible) return [];
       const g = resolveGraphics(model.display, view, openingFacts(model, o));
       if (!g.effect.visible) return [];
-      const fill = o.fill ? drawFillInView(model, o, view, g) : [];
-      return [...drawOpening(model, o, view.cutPlane, g), ...fill];
+      const fill = o.fill ? drawFillInView(level, o, view, g) : [];
+      return [...drawOpening(level, o, view.cutPlane, g), ...fill];
     }),
   );
 }

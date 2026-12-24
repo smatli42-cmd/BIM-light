@@ -1,7 +1,7 @@
 // Hrana okapu v pohledu (fronta-nalezu-2 DP-15): přechod horního líce roviny v čelo střechy. Obrys roviny
 // (projection.ts) je silueta celých těles, hrana uvnitř ní by chyběla a šrafa krytiny by končila „nikde“. Kde je okap
 // přerušený (otvor vikýře), hrana není.
-import type { PlanePolygon } from '../covering/polygon.ts';
+import { rowIntervals } from '../covering/rows.ts';
 import type { Model } from '../model/types.ts';
 import { toFrame, type SectionFrame, type SectionPart } from '../section/frame.ts';
 import type { SectionRange } from '../section/types.ts';
@@ -10,22 +10,6 @@ import type { ViewMark } from '../window/view-marks.ts';
 import type { Roof } from './types.ts';
 
 const EPS = 1;
-
-/** Úseky vodorovné přímky `y` uvnitř plochy (i s dírami). */
-function rowIntervals(region: readonly PlanePolygon[], y: number): [number, number][] {
-  const xs = region
-    .flatMap((g) => [g.outer, ...g.holes])
-    .flatMap((r) =>
-      r.flatMap((a, i) => {
-        const b = r[(i + 1) % r.length] ?? a;
-        return a.y > y === b.y > y ? [] : [a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y)];
-      }),
-    )
-    .sort((a, b) => a - b);
-  return xs.flatMap((x, i): [number, number][] =>
-    i % 2 || xs[i + 1] === undefined ? [] : [[x, xs[i + 1] ?? x]],
-  );
-}
 
 /** Úseky okapu roviny `plane` natočené k pozorovateli, v (u, z) výkresu; jen v pásmu a výšce pohledu. */
 export function eaveEdges(

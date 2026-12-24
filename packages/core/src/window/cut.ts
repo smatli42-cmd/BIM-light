@@ -67,6 +67,8 @@ export interface Profile {
   /** Hloubky, ve kterých se mění ostění (v ∈ [0, T]). */
   readonly samples: number[];
   readonly thickness: number;
+  /** Přesah výřezu před vnější a za vnitřní líc. */
+  readonly over: readonly [number, number];
 }
 
 export function profileOf(p: FillPlace): Profile {
@@ -102,7 +104,8 @@ export function profileOf(p: FillPlace): Profile {
     intFrom + e,
   ];
   const samples = [...new Set(raw.filter((x) => x >= 0 && x <= T))].sort((a, b) => a - b);
-  return { outline: openingShape(v), delta, samples, thickness: T };
+  const over = [OVER + p.overExt, OVER + p.overInt] as const;
+  return { outline: openingShape(v), delta, samples, thickness: T, over };
 }
 
 /**
@@ -147,9 +150,9 @@ function runPoly(pr: Profile, run: readonly Row[]): Vec2[] {
   const n = run.length;
   const ext = (row: Row, i: number) =>
     row.v <= 1e-6 && i === 0
-      ? -OVER
+      ? -pr.over[0]
       : row.v >= pr.thickness - 1e-6 && i === n - 1
-        ? pr.thickness + OVER
+        ? pr.thickness + pr.over[1]
         : row.v;
   const left = run.map((row, i) => ({ x: row.l, y: ext(row, i) }));
   const right = run.map((row, i) => ({ x: row.r, y: ext(row, i) })).reverse();

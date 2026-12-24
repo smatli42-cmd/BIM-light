@@ -4,7 +4,9 @@
 import type { PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { bandKey } from '../wall/band-mark.ts';
 import { getWall } from '../wall/queries.ts';
+import type { Wall } from '../wall/types.ts';
 import { solveCorner } from './corner.ts';
 import { cornerStyleOf } from './corner-style.ts';
 import { armKey, armOf, frameNear, reachOf, type Arm, type Frame } from './frame.ts';
@@ -50,7 +52,8 @@ const cache = new Map<string, { deps: readonly unknown[]; result: NodeResult | n
 export function endResultWithout(model: Model, wallId: Id, end: PathEnd, absent: ReadonlySet<Id>) {
   const base = endResult(model, wallId, end);
   if (!absent.size) return base;
-  const key = `${armKey(wallId, end)}#${[...absent].sort().join(',')}`;
+  const walls = [wallId, ...absent].map((id) => model.elements[id] as Wall | undefined);
+  const key = `${armKey(wallId, end)}#${[...absent].sort().join(',')}${bandKey(...walls)}`;
   const deps = [base.node, ...[...absent].map((id) => model.elements[id])];
   let hit = cache.get(key);
   if (!hit || hit.deps.length !== deps.length || !hit.deps.every((d, i) => d === deps[i])) {

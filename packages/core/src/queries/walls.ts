@@ -4,12 +4,13 @@ import { fail } from '../commands/types.ts';
 import { arcData, pathLength, type Path } from '../geometry/index.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import type { Model } from '../model/types.ts';
+import { homeBand } from '../wall/band-model.ts';
 import { capPath } from '../wall/edges.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { styleFor } from '../junction/join-style.ts';
 import { allWalls, connectionsOf, getWall, sidesFor, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
+import { layerLevels, wallHeight } from '../wall-height/resolve.ts';
 import { defineQuery } from './types.ts';
 import { wallThicknesses } from '../wall/taper.ts';
 import { outlineAbsolute } from '../wall/outline.ts';
@@ -85,12 +86,11 @@ export const wallList = defineQuery<{ storeyId?: string }, unknown>({
   },
 });
 
-/** Spodek i-té vrstvy (nejspodnější pás) a vršek (nejvyšší pás) včetně prodloužení. */
-function layerLevels(m: Model, w: Wall, i: number) {
-  const bands = wallHeight(m, w).bands;
-  const bottom = bands[0]?.layers[i]?.bottom;
-  const top = bands[bands.length - 1]?.layers[i]?.top;
-  return bottom !== undefined && top !== undefined ? { bottom: r1(bottom), top: r1(top) } : {};
+/** Spodek a vršek i-té vrstvy pásu, který popisují líce a obrysy (1000 mm nad podlažím), i s prodloužením. */
+function levelsOfLayer(m: Model, w: Wall, i: number) {
+  const type = m.wallTypes[w.typeId];
+  const l = layerLevels(wallHeight(m, w), i, type ? homeBand(type, w) : 0);
+  return { bottom: r1(l.bottom), top: r1(l.top) };
 }
 
 export const wallGet = defineQuery<{ wallId: string }, unknown>({
@@ -113,7 +113,7 @@ export const wallGet = defineQuery<{ wallId: string }, unknown>({
       caps: { start: seg(capPath(g, 'start')), end: seg(capPath(g, 'end')) },
       outline: g.outline.map(pt),
       layers: g.layers.map((l, i) => ({
-        ...layerLevels(m, w, i),
+        ...levelsOfLayer(m, w, i),
         material: m.materials[l.span.layer.materialId]?.name ?? '',
         function: l.span.layer.function,
         area: r1(l.polygons.reduce((s, poly) => s + Math.abs(signedArea(poly)), 0)),

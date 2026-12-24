@@ -7,18 +7,24 @@ import type { HeightBand, ReferenceLine, Wall, WallFace, WallLayer, WallTaper, W
 /** Výchozí výška roviny řezu půdorysu nad podlažím (rozhodnutí 2). */
 export const DEFAULT_CUT_HEIGHT = 1000;
 
-/** Pás, který protíná rovina řezu (výška nad spodkem stěny). */
-export function bandAt(type: WallType, heightAboveBase: number): HeightBand {
+/** Pořadí pásu, který protíná rovina řezu (výška nad spodkem stěny). */
+export function bandIndexAt(type: WallType, heightAboveBase: number): number {
   let top = 0;
-  for (const band of type.bands) {
-    if (band.height === null) return band;
+  for (const [i, band] of type.bands.entries()) {
+    if (band.height === null) return i;
     top += band.height;
-    if (heightAboveBase < top) return band;
+    if (heightAboveBase < top) return i;
   }
-  const last = type.bands[type.bands.length - 1];
-  if (!last) fail('invalid', `Typ stěny ${type.name} nemá žádný pás`);
-  return last;
+  return Math.max(0, type.bands.length - 1);
 }
+
+/** Pás s pořadím `index`. */
+export const bandOfType = (type: WallType, index: number): HeightBand =>
+  type.bands[index] ?? fail('invalid', `Typ stěny ${type.name} nemá žádný pás`);
+
+/** Pás, který protíná rovina řezu (výška nad spodkem stěny). */
+export const bandAt = (type: WallType, heightAboveBase: number): HeightBand =>
+  bandOfType(type, bandIndexAt(type, heightAboveBase));
 
 export const bandThickness = (band: HeightBand): number => band.layers.reduce((s, l) => s + l.thickness, 0);
 
@@ -34,6 +40,20 @@ export function referenceDepth(band: HeightBand, ref: ReferenceLine): number {
   }
   return 0;
 }
+
+/** Vzdálenost vnitřního líce jádra od referenční strany; pás bez jádra má 0 (rovná se vnitřním lícem). */
+const coreStart = (band: HeightBand): number => (band.layers.length ? referenceDepth(band, 'core-face') : 0);
+
+/**
+ * Posun pásu vůči hlavnímu (nejvyššímu) pásu typu: jádra stojí nad sebou, `offset` pás vysune ven (+) nebo
+ * zasune dovnitř (−). Kladný směr = od referenční strany ke straně tloušťky.
+ */
+export const bandShift = (main: HeightBand, band: HeightBand): number =>
+  main === band ? 0 : coreStart(main) - coreStart(band) + (band.offset ?? 0);
+
+/** O kolik je vnější líc pásu za vnějším lícem hlavního pásu (ustoupení soklu, záporné = vystupuje). */
+export const bandRecess = (main: HeightBand, band: HeightBand): number =>
+  bandThickness(main) - bandThickness(band) - bandShift(main, band);
 
 export interface LayerSpan {
   readonly layer: WallLayer;
@@ -60,19 +80,35 @@ export function taperedBand(band: HeightBand, taper: WallTaper | undefined, u: n
   return { ...band, layers: band.layers.map((l, i) => (i === idx ? { ...l, thickness: t } : l)) };
 }
 
+/** Další pás lichoběžníkové stěny: jeho proměnná vrstva se mění o tolik, o kolik ta v hlavním pásu. */
+function taperedLike(
+  band: HeightBand,
+  main: HeightBand,
+  taper: WallTaper | undefined,
+  u: number,
+): HeightBand {
+  if (!taper) return band;
+  const nominal = (b: HeightBand) => b.layers[variableLayerIndex(b)]?.thickness ?? 0;
+  const d = nominal(band) - nominal(main);
+  const at = (t: number) => Math.max(1, t + d);
+  return taperedBand(band, { start: at(taper.start), end: at(taper.end) }, u);
+}
+
 /**
  * Příčný řez stěny pro daný pás: offsety líců, osy a hranic vrstev. U lichoběžníkové stěny v místě `u`
- * (podíl délky referenční čáry, výchozí začátek).
+ * (podíl délky referenční čáry, výchozí začátek). `main0` = hlavní pás typu: referenční čára patří jemu.
  */
 export function crossSection(
   wall: Pick<Wall, 'side' | 'referenceLine' | 'taper'>,
   band0: HeightBand,
   u = 0,
+  main0: HeightBand = band0,
 ): CrossSection {
-  const band = taperedBand(band0, wall.taper, u);
+  const main = taperedBand(main0, wall.taper, u);
+  const band = main0 === band0 ? main : taperedLike(band0, main0, wall.taper, u);
   const s = wall.side === 'left' ? 1 : -1;
   const t = bandThickness(band);
-  const d = referenceDepth(band, wall.referenceLine);
+  const d = referenceDepth(main, wall.referenceLine) - bandShift(main, band);
   const at = (depth: number) => s * (depth - d);
   const layers: LayerSpan[] = [];
   let depth = 0;

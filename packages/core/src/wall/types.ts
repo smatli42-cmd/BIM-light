@@ -2,7 +2,7 @@
 import type { Path, Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { ElementBase } from '../model/types.ts';
-export type { HeightBand, LayerFunction, WallLayer, WallType } from '../wall-type/types.ts';
+export type { HeightBand, LayerFunction, LayerWrap, WallLayer, WallType } from '../wall-type/types.ts';
 import type { HeightBinding } from '../model/height.ts';
 import type { TopProfile } from '../wall-height/top-profile.ts';
 import type { WallPropertyOverrides } from '../wall-props/types.ts';

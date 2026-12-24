@@ -102,6 +102,7 @@ import {
   wallTypeRemoveLayer,
   wallTypeUpdateLayer,
 } from './wall-type/layers.ts';
+import { WALL_BAND_COMMANDS } from './wall-type/bands.ts';
 import { wallTypeLoad } from './wall-type/load.ts';
 import { SLAB_COMMANDS } from './slab/all.ts';
 import { FLAT_ROOF_COMMANDS } from './flat-roof/drainage.ts';
@@ -281,6 +282,7 @@ export const CORE_COMMANDS = [
   compositionSetUse,
   compositionDelete,
   ...LAYER_TOOL_COMMANDS,
+  ...WALL_BAND_COMMANDS,
   wallTypeSetComposition,
   wallTypeUpdateLayer,
 ];

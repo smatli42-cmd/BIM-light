@@ -24,7 +24,7 @@ import type { Id } from '../ids/index.ts';
 import { joinRank } from '../join-priority/rank.ts';
 import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
-import type { Wall } from '../wall/types.ts';
+import type { LayerWrap, Wall } from '../wall/types.ts';
 import { halfPlane, type Cut } from './half-plane.ts';
 
 export interface FrameLayer {
@@ -63,6 +63,8 @@ export interface Frame {
   /** Offsety líců celé stěny (lo < hi). */
   readonly lo: number;
   readonly hi: number;
+  /** Které povrchy zahnou přes volný konec (typ stěny); chybí = obě strany. */
+  readonly wrapEnds?: LayerWrap;
   /** Sklony hranic lichoběžníkové stěny seřazené podle offsetu; chybí = rovnoběžné hranice. */
   readonly slopes?: readonly { readonly o: number; readonly k: number }[];
 }
@@ -120,6 +122,7 @@ function frameOf(model: Model, wall: Wall, origin: Vec2, tangent: Vec2, u = 0): 
   const hi = Math.max(...layers.map((l) => l.hi));
   const arc = arcOf(wall.path);
   const slopes = slopesOf(layers);
+  const wrapEnds = model.wallTypes[wall.typeId]?.wrapEnds;
   return {
     wall,
     origin,
@@ -130,6 +133,7 @@ function frameOf(model: Model, wall: Wall, origin: Vec2, tangent: Vec2, u = 0): 
     hi,
     ...(arc ? { arc } : {}),
     ...(slopes ? { slopes } : {}),
+    ...(wrapEnds ? { wrapEnds } : {}),
   };
 }
 
@@ -175,6 +179,25 @@ export function armOf(model: Model, wall: Wall, end: PathEnd): Arm {
   const t = tangentAt(wall.path, end);
   const f = frameOf(model, wall, endPoint(wall.path, end), t, end === 'start' ? 0 : 1);
   return { ...f, end, out: end === 'start' ? t : mul(t, -1) };
+}
+
+/**
+ * Povrchové vrstvy, které zahnou přes konec (volný konec, ostění otvoru): počet krajních vrstev na straně nižších
+ * a vyšších offsetů. Vnější strana je u poslední vrstvy skladby. Null = nezahne nic (kolmé čelo). Strana, která
+ * nezahne, se počítá k tělu – druhá ji překryje.
+ */
+export function wrappedSides(
+  sorted: readonly FrameLayer[],
+  wrap: LayerWrap = 'both',
+): { low: number; high: number } | null {
+  const lowAll = sorted.findIndex((l) => !l.finish);
+  if (lowAll < 0) return null;
+  const highAll = [...sorted].reverse().findIndex((l) => !l.finish);
+  const lowIsInterior = (sorted[0]?.index ?? 0) === 0;
+  const wraps = (interior: boolean) => wrap === 'both' || wrap === (interior ? 'interior' : 'exterior');
+  const low = wraps(lowIsInterior) ? lowAll : 0;
+  const high = wraps(!lowIsInterior) ? highAll : 0;
+  return low || high ? { low, high } : null;
 }
 
 /** Hranice vrstvy jako křivka: přímka (bod + směr), nebo kružnice. */

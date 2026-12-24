@@ -17,7 +17,7 @@ import { keepItems, sameData } from './same-data.ts';
 import { openingsOn } from './scene-inputs.ts';
 import { slabHoles, surfaceOf } from './scene-shown.ts';
 import { slabSolids } from './slab-solids.ts';
-import { cutsOf, wallSolids, type Solid } from './solids.ts';
+import { bandCutsOf, wallSolids, type Solid } from './solids.ts';
 import { withLook } from './surface.ts';
 
 /** Značka stavu stavby: jiná = v modelu se změnilo něco, na čem stěny a desky mohou záviset. */
@@ -79,16 +79,16 @@ export function wallParts(m: Model, view: GraphicView, w: Wall): Solid[] {
 export function wallKey(m: Model, view: GraphicView, w: Wall, stamp: Stamp): unknown[] {
   if (w.roofAttach || w.roofBase || w.coping) return [stamp];
   const bands = wallGeometryBands(m, w);
-  const layers = bands[0]?.geometry.layers ?? [];
-  const { cutters, fillers } = cutsOf(m, w);
+  // Model úrovně (`model`, `wall`) v klíči není: jeho výsledky pro stěnu jsou geometrie a výřezy.
+  const own = bands.map(({ model: _m, wall: _w, ...b }) => b);
   return [
     w,
     surfaceOf(m, view, w),
     wallHeight(m, w),
-    bands,
-    layers.map((_, i) => wallLayerSlabCuts(m, w.id, i)),
+    own,
+    bands.map((b) => b.geometry.layers.map((_, i) => wallLayerSlabCuts(m, w.id, i, b.band))),
     openingsOn(m, w.id),
-    [cutters, fillers],
+    [...bandCutsOf(bands).values()].map(({ cutters, fillers }) => [cutters, fillers]),
     patchesOf(m, view, w),
     m.windowTypes,
     m.materials,

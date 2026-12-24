@@ -42,7 +42,9 @@ export function exteriorOverlap(
   const ov = Math.min(half, Math.max(0, insulationOverlapSetting(model, o)));
   if (ov <= 0) return null;
   const lo = Math.min(...layers.map((l) => l.lo));
-  const dir: -1 | 1 = Math.abs(p.vExt - lo) < 1e-6 ? -1 : 1;
+  // Bližší líc: vnější líc soklu může být za lícem pásu s oknem.
+  const hi = Math.max(...layers.map((l) => l.hi));
+  const dir: -1 | 1 = Math.abs(p.vExt - lo) < Math.abs(p.vExt - hi) ? -1 : 1;
   // Od vnějšího líce k jádru.
   const ordered = [...layers].sort((a, b) => (dir < 0 ? a.lo - b.lo : b.hi - a.hi));
   const outer = ordered.slice(

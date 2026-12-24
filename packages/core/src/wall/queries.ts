@@ -5,7 +5,8 @@ import type { PathEnd } from '../geometry/index.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { ConnectionSide, ConnectionType, WallConnection } from '../relation/types.ts';
-import { bandAt, crossSection, DEFAULT_CUT_HEIGHT, type CrossSection } from './layers.ts';
+import { markedBand } from './band-mark.ts';
+import { bandIndexAt, bandOfType, crossSection, DEFAULT_CUT_HEIGHT, type CrossSection } from './layers.ts';
 import type { Wall, WallType } from './types.ts';
 
 export function getWall(model: Model, id: Id): Wall {
@@ -44,8 +45,18 @@ export function allWalls(model: Model): Wall[] {
  */
 export function wallSection(model: Model, wall: Wall, cutHeight = DEFAULT_CUT_HEIGHT, u = 0): CrossSection {
   const type = getWallType(model, wall.typeId);
-  return crossSection(wall, bandAt(type, cutHeight - wall.height.baseOffset), u);
+  const band = markedBand(wall) ?? bandIndexAt(type, cutHeight - wall.height.baseOffset);
+  return sectionOfBand(type, wall, band, u);
 }
+
+/** Řez ve výchozí výšce, i když se počítá jiný výškový pás: poloha okna je v celé stěně jedna. */
+export const homeSection = (model: Model, wall: Wall, u = 0): CrossSection => {
+  const type = getWallType(model, wall.typeId);
+  return sectionOfBand(type, wall, bandIndexAt(type, DEFAULT_CUT_HEIGHT - wall.height.baseOffset), u);
+};
+
+const sectionOfBand = (type: WallType, wall: Wall, band: number, u: number): CrossSection =>
+  crossSection(wall, bandOfType(type, band), u, bandOfType(type, type.bands.length - 1));
 
 /** Je stěna lichoběžníková (proměnná tloušťka)? */
 export const isTapered = (wall: Wall): boolean => !!wall.taper && wall.taper.start !== wall.taper.end;

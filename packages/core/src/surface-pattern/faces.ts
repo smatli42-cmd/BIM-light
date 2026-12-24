@@ -4,7 +4,7 @@
 // desky začátek nejdelší hrany obrysu, rovina střechy začátek okapu. Jeden zdroj pro dotazy, příkazy surface.*
 // a kresbu (pohled, půdorys, 3D).
 import type { Vec3 } from '../covering/frame.ts';
-import { clipRect, difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+import { clipRect, difference, polygonsArea, unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { dot, leftNormal, norm, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -20,6 +20,7 @@ import { slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { modelAtLevel, wallAtBand } from '../wall/band-model.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
@@ -61,12 +62,18 @@ const rect = (u0: number, v0: number, u1: number, v1: number): Vec2[] => [
 
 type Draft = Omit<ElementFace, 'appearanceId' | 'painted' | 'override'>;
 
-function wallSide(
-  model: Model,
-  wall: Wall,
-  key: 'ref' | 'opp',
-  outlines: readonly (readonly Vec2[])[],
-): Draft | null {
+/** Úsek stěny s jednou skladbou: model a stěna v jeho úrovni, obrysy a výšky. */
+interface FaceBand {
+  readonly model: Model;
+  readonly wall: Wall;
+  readonly outlines: readonly (readonly Vec2[])[];
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/** Líc stěny v jednom pásu; počátek (u, v) je společný celé stěně (`umin`, spodek stěny). */
+function wallSide(b: FaceBand, key: 'ref' | 'opp', all: FaceBand, z0: number): Draft | null {
+  const { model, wall } = b;
   if (wall.path.kind !== 'line') return null;
   const { layers } = wallSection(model, wall);
   const [first, last] = [layers[0], layers[layers.length - 1]];
@@ -76,31 +83,65 @@ function wallSide(
   const refOnLeft = first.from > last.to;
   const out = (key === 'ref') === refOnLeft ? left : { x: -left.x, y: -left.y };
   const eu = { x: -out.y, y: out.x };
-  const pts = outlines.flat();
+  const pts = b.outlines.flat();
   const us = pts.map((p) => dot(p, eu));
-  const [umin, umax] = [Math.min(...us), Math.max(...us)];
-  const h = wallHeight(model, wall);
+  const umin = Math.min(...all.outlines.flat().map((p) => dot(p, eu)));
   const holes = openingsOf(model, wall.id).flatMap((o) => {
     const fu = openingFootprint(model, o, wall, 0).map((p) => dot(p, eu) - umin);
     const lv = openingLevels(model, o, wall);
-    return [rect(Math.min(...fu), lv.bottom - h.bottom, Math.max(...fu), lv.top - h.bottom)];
+    return [rect(Math.min(...fu), lv.bottom - z0, Math.max(...fu), lv.top - z0)];
   });
-  const region = difference([{ outer: rect(0, 0, umax - umin, h.top - h.bottom), holes: [] }], holes);
+  const zone = rect(Math.min(...us) - umin, b.bottom - z0, Math.max(...us) - umin, b.top - z0);
+  const region = difference([{ outer: zone, holes: [] }], holes);
   const layerMaterialId = (key === 'ref' ? first : last).layer.materialId;
-  const origin = v3(eu.x * umin, eu.y * umin, h.bottom);
+  const origin = v3(eu.x * umin, eu.y * umin, z0);
   // Rovina líce: nejvzdálenější bod obrysu ve směru normály.
   const d = Math.max(...pts.map((p) => dot(p, out)));
   const shift = d - dot(origin, out);
   return {
     key,
     layerMaterialId,
-    clipInView: false,
+    clipInView: b !== all,
     origin: v3(origin.x + out.x * shift, origin.y + out.y * shift, origin.z),
     eu: flat(eu),
     ev: v3(0, 0, 1),
     n: flat(out),
     region,
   };
+}
+
+const sameFace = (a: Draft, b: Draft) =>
+  a.layerMaterialId === b.layerMaterialId &&
+  Math.abs((a.origin.x - b.origin.x) * a.n.x + (a.origin.y - b.origin.y) * a.n.y) < 0.5;
+
+/**
+ * Líce stěny. Více výškových pásů: nejvyšší má klíč `ref` / `opp`, nižší `ref:<pás>`; pás se stejným materiálem
+ * v téže rovině patří k líci nad sebou (jedna omítka přes sokl i stěnu se přetře najednou).
+ */
+function wallFaces(model: Model, wall: Wall): Draft[] {
+  const h = wallHeight(model, wall);
+  const { outlines } = wallGeometry(model, wall);
+  const all: FaceBand = { model, wall, outlines, bottom: h.bottom, top: h.top };
+  const bands =
+    h.bands.length < 2
+      ? [all]
+      : h.bands.map((b, i): FaceBand => {
+          const at = modelAtLevel(model, (b.bottom + b.top) / 2);
+          const w = wallAtBand(model, wall, i);
+          return { model: at, wall: w, outlines: wallGeometry(at, w).outlines, bottom: b.bottom, top: b.top };
+        });
+  return (['ref', 'opp'] as const).flatMap((key) => {
+    const out: Draft[] = [];
+    for (let i = bands.length - 1; i >= 0; i--) {
+      const d = wallSide(bands[i] as FaceBand, key, all, h.bottom);
+      const above = out.at(-1);
+      if (!d) continue;
+      if (above && sameFace(above, d))
+        out[out.length - 1] = { ...above, region: unionAll(above.region, d.region) };
+      else out.push(above ? { ...d, key: `${key}:${i}` } : d);
+    }
+    return out;
+  });
 }
 
 function slabTop(model: Model, s: Slab): Draft {
@@ -151,10 +192,7 @@ function roofPlanes(model: Model, roof: Roof): Draft[] {
 }
 
 function drafts(model: Model, el: Element): Draft[] {
-  if (el.category === 'wall') {
-    const outlines = wallGeometry(model, el).outlines;
-    return (['ref', 'opp'] as const).flatMap((k) => wallSide(model, el, k, outlines) ?? []);
-  }
+  if (el.category === 'wall') return wallFaces(model, el);
   if (el.category === 'slab') return [slabTop(model, el)];
   if (el.category === 'roof') return roofPlanes(model, el);
   return [];

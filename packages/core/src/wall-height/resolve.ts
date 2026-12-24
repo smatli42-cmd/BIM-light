@@ -47,6 +47,22 @@ export function wallHeight(model: Model, wall: Wall): WallHeight {
   return h;
 }
 
+/**
+ * Výška vrstvy výškového pásu `band` s prodloužením nahoře a dole; `flatTop` = její vršek mimo střechu
+ * (stěna připojená ke střeše, jinak vršek vrstvy). Společné pro řez, 3D, výkaz a IFC.
+ */
+export function layerLevels(
+  h: WallHeight,
+  layer: number,
+  band = 0,
+): { readonly bottom: number; readonly top: number; readonly flatTop: number } {
+  const b = h.bands[band];
+  const l = b?.layers[layer] ?? b ?? h;
+  // Pás, který končí pod vrškem stěny, sahá mimo střechu nejvýš do její výšky bez střechy.
+  const flatTop = b && b.top < h.top ? Math.min(l.top, h.flatTop) : l.top - (h.top - h.flatTop);
+  return { bottom: l.bottom, top: l.top, flatTop };
+}
+
 /** Výšky stěn posledních modelů (podle objektu stěny; jako geometrie stěny, fronta 01-7). */
 const heights = modelMemo(
   () => '',

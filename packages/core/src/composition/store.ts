@@ -5,6 +5,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { HeightBand, WallLayer, WallType } from '../wall-type/types.ts';
+import { bandName } from '../wall-type/bands.ts';
 import { WALL_USE, type Composition } from './types.ts';
 
 export const sameLayers = (a: readonly WallLayer[], b: readonly WallLayer[]): boolean =>
@@ -16,7 +17,9 @@ function freeId(m: Model, wanted: Id, taken: ReadonlySet<Id>): Id {
   return id;
 }
 
-const bandName = (t: WallType, i: number) => (t.bands.length > 1 ? `${t.name} – pás ${i + 1}` : t.name);
+/** Název nové skladby: hlavní pás má název typu, ostatní s názvem pásu („Obvodová 480 – sokl“). */
+const compositionName = (t: WallType, i: number) =>
+  i === t.bands.length - 1 ? t.name : `${t.name} – ${bandName(t, i).toLowerCase()}`;
 
 /** Kopie vrstev ze skladeb do pásů všech typů (invariant: pás = jeho skladba). */
 export function syncTypes(m: Model): Model {
@@ -53,7 +56,7 @@ function bandComposition(
     return c.id;
   }
   const id = freeId(m, `${t.id}-skladba-${i + 1}`, new Set());
-  add({ id, name: bandName(t, i), layers: band.layers, use: c?.use ?? WALL_USE });
+  add({ id, name: compositionName(t, i), layers: band.layers, use: c?.use ?? WALL_USE });
   return id;
 }
 
@@ -83,7 +86,7 @@ export function ensureCompositions(m: Model): Model {
         if (same) return { ...b, compositionId: same.id };
         const cid = freeId({ ...m, compositions }, `${t.id}-skladba-${i + 1}`, taken);
         taken.add(cid);
-        compositions[cid] = { id: cid, name: bandName(t, i), layers: b.layers, use: WALL_USE };
+        compositions[cid] = { id: cid, name: compositionName(t, i), layers: b.layers, use: WALL_USE };
         return { ...b, compositionId: cid };
       });
       return [id, { ...t, bands }];

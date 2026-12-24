@@ -11,11 +11,10 @@ import { openingsOf } from '../opening/geometry.ts';
 import { lintelBlocks } from '../window/lintel.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
-import type { WallGeometry } from '../wall/geometry.ts';
-import { wallGeometryBands } from '../wall/geometry-bands.ts';
-import { mergeLayerPieces, type LayerPiece } from './cut-bands.ts';
+import { wallGeometryBands, type WallBandGeometry } from '../wall/geometry-bands.ts';
+import { layerGroups, mergeLayerPieces, type LayerPiece } from './cut-bands.ts';
 import type { Wall } from '../wall/types.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
+import { layerLevels, wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismCut } from '../wall-roof/section.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -38,6 +37,8 @@ export interface CutPiece {
   readonly crossCut?: boolean;
   /** Pořadí vrstvy ve skladbě typu (index dat); chybí = díl mimo skladbu (překlad, podbití). */
   readonly layer?: number;
+  /** Výškový pás skladby, kterému vrstva patří; chybí = stěna s jedním pásem a ostatní prvky. */
+  readonly bandIndex?: number;
   /** Díl střechy mimo vrstvy: krokev v přesahu, podbití, čelní prkno, žlab (náhled typu, type-cut/). */
   readonly part?: RoofPart;
 }
@@ -45,20 +46,12 @@ export interface CutPiece {
 export type RoofPart = 'rafter' | 'soffit' | 'fascia' | 'gutter';
 
 const BIG = 1e7;
+/** Pořadí překladů za vrstvami skladby. */
+const LINTEL = 1000;
 
 /** Ořízne plochy na rozsah výšky řezu. */
 export function cropToRange(shapes: PlanePolygon[], range: SectionRange | null): PlanePolygon[] {
   return range ? clipRect(shapes, rect(-BIG, range.bottom, BIG, range.top)) : shapes;
-}
-
-/** Výška vrstev stěny jako ve 3D: jeden pás s prodloužením vrstev, jinak celá výška stěny. */
-function layerLevels(model: Model, wall: Wall, count: number): { bottom: number; top: number }[] {
-  const h = wallHeight(model, wall);
-  const band = h.bands.length === 1 ? h.bands[0] : undefined;
-  return Array.from({ length: count }, (_, i) => {
-    const l = band?.layers[i];
-    return l ? { bottom: l.bottom, top: l.top } : { bottom: h.bottom, top: h.top };
-  });
 }
 
 /** Otvory stěny v řezu: úseky půdorysu otvoru na přímce řezu × výška otvoru. */
@@ -113,27 +106,49 @@ function splitLintels(
   };
 }
 
-/** Řezané vrstvy stěny z geometrie jednoho výškového pásu (`zs` = výška pásu, null = celá stěna). */
+type Lintels = ReturnType<typeof lintelRects>;
+
+/** Průřezy překladů v jedné vrstvě stěny jako kousky řezu. */
+function lintelPieces(
+  elementId: Id,
+  fn: NonNullable<CutPiece['fn']>,
+  parts: ReturnType<typeof splitLintels>['parts'],
+  lintels: Lintels,
+  [u0, u1]: readonly [number, number],
+  crop: (x: PlanePolygon[]) => PlanePolygon[],
+): LayerPiece[] {
+  return parts.flatMap((x) => {
+    const shapes = crop(x.shapes);
+    if (!shapes.length) return [];
+    const zs = (lintels[x.k]?.r ?? []).map((q) => q.y);
+    const [lb, lt] = [Math.min(...zs), Math.max(...zs)];
+    const band = horizontal(u0, u1, lb, lt - lb);
+    const piece = { elementId, materialId: x.materialId, core: fn === 'core', fn, shapes, band };
+    return [{ layer: LINTEL + x.k, piece }];
+  });
+}
+
+/** Řezané vrstvy stěny z geometrie jednoho výškového úseku `b` (`cropped` = oříznout jeho výškou). */
 function bandCut(
   model: Model,
   wall: Wall,
   f: SectionFrame,
   range: SectionRange | null,
-  band: { geometry: WallGeometry; bottom: number; top: number } | null,
-  g: WallGeometry,
+  b: WallBandGeometry,
+  cropped: boolean,
 ): LayerPiece[] {
-  const levels = layerLevels(model, wall, g.layers.length);
-  const holes = openingRects(model, wall, f);
+  const g = b.geometry;
+  const holes = openingRects(b.model, b.wall, f);
   const lintels = lintelRects(model, wall, f);
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
-    const { bottom, top } = levels[i] as { bottom: number; top: number };
+    const { bottom, top, flatTop } = layerLevels(h, i, b.band);
     // Stěna pod střechou (střechy S3): vršek po rovinách spodního líce střechy.
-    const prisms = wallLayerPrisms(model, wall, layer.polygons, bottom, top - (h.top - h.flatTop));
+    const prisms = wallLayerPrisms(model, wall, layer.polygons, bottom, flatTop);
     return lineIntervals(f, layer.polygons).flatMap(([u0, u1]) => {
       // Uložení stropu (junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně ve své výšce.
-      const slabs = wallLayerSlabCuts(model, wall.id, i).flatMap((c) =>
-        lineIntervals(f, [c.footprint]).map(([a, b]) => rect(a, c.bottom, b, c.top)),
+      const slabs = wallLayerSlabCuts(model, wall.id, i, b.band).flatMap((c) =>
+        lineIntervals(f, [c.footprint]).map(([a0, a1]) => rect(a0, c.bottom, a1, c.top)),
       );
       const whole = difference(
         prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)),
@@ -141,51 +156,31 @@ function bandCut(
       );
       const { body, parts } = splitLintels(whole, lintels);
       const crop = (x: PlanePolygon[]) =>
-        cropToRange(band ? clipRect(x, rect(-BIG, band.bottom, BIG, band.top)) : x, range);
+        cropToRange(cropped ? clipRect(x, rect(-BIG, b.bottom, BIG, b.top)) : x, range);
       const shapes = crop(body);
       const fn = layer.span.layer.function;
-      const core = fn === 'core';
-      const out: LayerPiece[] = shapes.length
-        ? [
-            {
-              layer: i,
-              piece: {
-                elementId: wall.id,
-                materialId: layer.span.layer.materialId,
-                core,
-                fn,
-                layer: i,
-                shapes,
-                band: vertical(u0, bottom, top, u1 - u0),
-              },
-            },
-          ]
-        : [];
-      for (const x of parts) {
-        const s = crop(x.shapes);
-        const zs = (lintels[x.k]?.r ?? []).map((q) => q.y);
-        const [lb, lt] = [Math.min(...zs), Math.max(...zs)];
-        if (s.length)
-          out.push({
-            layer: g.layers.length + x.k,
-            piece: {
-              elementId: wall.id,
-              materialId: x.materialId,
-              core,
-              fn,
-              shapes: s,
-              band: horizontal(u0, u1, lb, lt - lb),
-            },
-          });
-      }
-      return out;
+      const piece: CutPiece = {
+        elementId: wall.id,
+        materialId: layer.span.layer.materialId,
+        core: fn === 'core',
+        fn,
+        layer: i,
+        ...(h.bands.length === 1 ? {} : { bandIndex: b.band }),
+        shapes,
+        band: vertical(u0, bottom, top, u1 - u0),
+      };
+      return [
+        ...(shapes.length ? [{ layer: i, piece }] : []),
+        ...lintelPieces(wall.id, fn, parts, lintels, [u0, u1], crop),
+      ];
     });
   });
 }
 
 /**
  * Řezané vrstvy stěny (model = jen viditelné stěny a otvory). Napojení platí jen ve výšce obou stěn
- * (wall/geometry-bands.ts): kousky jedné vrstvy z více výškových pásů se slijí (žádná čára mezi pásy).
+ * (wall/geometry-bands.ts): kousky jedné vrstvy z více výškových pásů se slijí (žádná čára mezi pásy); mezi
+ * různými skladbami jen vrstva, která pokračuje stejným materiálem (cut-bands.ts).
  * `scope` = rozsah skladby (konstrukční zobrazení), v každém výškovém pásu podle jeho vrstev jako v půdorysu.
  */
 export function wallCut(
@@ -198,15 +193,21 @@ export function wallCut(
   const bands = wallGeometryBands(model, wall);
   const only = bands.length === 1 ? bands[0] : undefined;
   const coping = scope === 'all' ? parapetPieces(wall.id, copingCut(model, wall, f), range) : [];
-  const cut = (b: (typeof bands)[number], zs: typeof b | null) =>
+  const cut = (b: WallBandGeometry, cropped: boolean) =>
     keptLayers(
-      bandCut(model, wall, f, range, zs, b.geometry),
+      bandCut(model, wall, f, range, b, cropped),
       (x) => x.piece.fn ?? 'core',
       scope,
       b.geometry.layers.map((l) => l.span.layer.function),
     );
-  if (only) return [...cut(only, null).map((x) => x.piece), ...coping];
-  return [...mergeLayerPieces(bands.flatMap((b) => cut(b, b))), ...coping];
+  if (only) return [...cut(only, false).map((x) => x.piece), ...coping];
+  return [
+    ...mergeLayerPieces(
+      bands.flatMap((b) => cut(b, true)),
+      layerGroups(bands),
+    ),
+    ...coping,
+  ];
 }
 
 /** Oplechování a vytažení hydroizolace (STAV-plocha-strecha P2) jako řezané vrstvy. */

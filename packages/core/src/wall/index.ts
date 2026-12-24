@@ -1,6 +1,7 @@
 export * from './types.ts';
 export * from './layers.ts';
 export * from './queries.ts';
+export * from './band-model.ts';
 export * from './geometry.ts';
 export * from './geometry-bands.ts';
 export * from './offset.ts';

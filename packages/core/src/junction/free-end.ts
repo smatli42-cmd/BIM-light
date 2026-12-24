@@ -1,10 +1,11 @@
 // Volný konec stěny (rozhodnutí C plánu stěn): povrchové vrstvy obou stran zahnou přes čelo a uzavřou
 // ho, každá strana do poloviny „těla“ (jádro + izolace); vnější omítka jde nejvíc ven. Tělo se zkrátí
 // o tloušťku omítek své strany. Povrch jen na jedné straně zahne přes celé čelo.
-// Typ bez povrchových vrstev, nebo jen z nich: kolmé čelo.
+// Typ bez povrchových vrstev, nebo jen z nich: kolmé čelo. Typ stěny může zahnutí omezit na jednu stranu (ta pak
+// překryje celé čelo) nebo vypnout (`wrapEnds`).
 import { add, angleOf, arcPoints, mul, pathLength, sub, type Vec2 } from '../geometry/index.ts';
 import { stationAt } from '../opening/along.ts';
-import { boundary, radiusAt, slopeAt, type Arm, type FrameLayer } from './frame.ts';
+import { boundary, radiusAt, slopeAt, wrappedSides, type Arm, type FrameLayer } from './frame.ts';
 import { halfPlane, signedArea, type HalfPlane } from './half-plane.ts';
 import { sameCut, type EndResult, type LayerEnd } from './types.ts';
 
@@ -18,10 +19,9 @@ interface Side {
 /** Povrchové vrstvy na nízké a vysoké straně offsetů; tělo = vše mezi nimi. */
 function sides(arm: Arm): { low: Side; high: Side; body: FrameLayer[] } | null {
   const sorted = [...arm.layers].sort((a, b) => a.lo - b.lo);
-  const lowCount = sorted.findIndex((l) => !l.finish);
-  if (lowCount < 0) return null;
-  const highCount = [...sorted].reverse().findIndex((l) => !l.finish);
-  if (lowCount === 0 && highCount === 0) return null;
+  const count = wrappedSides(sorted, arm.wrapEnds);
+  if (!count) return null;
+  const { low: lowCount, high: highCount } = count;
   return {
     low: { finishes: sorted.slice(0, lowCount), dir: -1 },
     high: { finishes: sorted.slice(sorted.length - highCount).reverse(), dir: 1 },

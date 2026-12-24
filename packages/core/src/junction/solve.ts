@@ -4,7 +4,9 @@ import { pathIntersections, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { WallConnection } from '../relation/types.ts';
+import { bandKey } from '../wall/band-mark.ts';
 import { getWall, sidesFor } from '../wall/queries.ts';
+import type { Wall } from '../wall/types.ts';
 import { solveCorner } from './corner.ts';
 import { cornerStyleOf } from './corner-style.ts';
 import { armKey, armOf, frameNear } from './frame.ts';
@@ -28,6 +30,10 @@ function depsOf(model: Model, wallIds: readonly Id[], conns: readonly WallConnec
   return [model.materials, ...walls, ...types, ...conns];
 }
 
+/** Klíč uzlu + zvolené výškové pásy jeho stěn. */
+const keyOf = (model: Model, key: string, wallIds: readonly Id[]): string =>
+  key + bandKey(...wallIds.map((id) => model.elements[id] as Wall | undefined));
+
 function cached(key: string, deps: readonly unknown[], run: () => NodeResult): NodeResult {
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;
@@ -40,24 +46,20 @@ function cached(key: string, deps: readonly unknown[], run: () => NodeResult): N
 function solveNode(model: Model, node: EndNode): NodeResult {
   if (node.kind === 'free') {
     const { wallId: id, end } = node.arm;
-    return cached(node.key, depsOf(model, [id], []), () => ({
+    return cached(keyOf(model, node.key, [id]), depsOf(model, [id], []), () => ({
       ends: new Map([[armKey(id, end), freeEnd(armOf(model, getWall(model, id), end))]]),
       gaps: new Map(),
     }));
   }
   if (node.kind === 'tee') {
     const deps = depsOf(model, [node.arm.wallId, node.hostId], [node.conn]);
-    return cached(node.key, deps, () => {
+    return cached(keyOf(model, node.key, [node.arm.wallId, node.hostId]), deps, () => {
       const j = armOf(model, getWall(model, node.arm.wallId), node.arm.end);
       return solveTee(j, frameNear(model, getWall(model, node.hostId), j.origin));
     });
   }
-  const deps = depsOf(
-    model,
-    node.arms.map((a) => a.wallId),
-    node.conns,
-  );
-  return cached(node.key, deps, () => {
+  const ids = node.arms.map((a) => a.wallId);
+  return cached(keyOf(model, node.key, ids), depsOf(model, ids, node.conns), () => {
     const arms = node.arms.map((a) => armOf(model, getWall(model, a.wallId), a.end));
     const [a, b] = arms;
     if (arms.length === 2 && a && b)
@@ -80,8 +82,8 @@ export const teeNode = (model: Model, node: EndNode): NodeResult => solveNode(mo
 
 /** Kříž dvou stěn ve všech průsečících (prázdný, když se stěny neprotínají). */
 export function crossNode(model: Model, c: WallConnection): NodeResult {
-  const deps = depsOf(model, [c.relating.wallId, c.related.wallId], [c]);
-  return cached(`X:${c.id}`, deps, () => {
+  const ids = [c.relating.wallId, c.related.wallId];
+  return cached(keyOf(model, `X:${c.id}`, ids), depsOf(model, ids, [c]), () => {
     const a = getWall(model, c.relating.wallId);
     const b = getWall(model, c.related.wallId);
     // Oblouk může stěnu protnout dvakrát: jeden vztah, mezery u každého průsečíku (12-3).
