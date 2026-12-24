@@ -29,10 +29,14 @@ export const zonePlan = (f: SectionFrame, plan: readonly PlanePolygon[]): Vec2[]
   f.parts.flatMap((part) => clipRect(plan, partZone(f, part)).map((p) => [...p.outer]));
 
 /** Hloubka předního líce v místě u (Infinity = prvek tu není). */
-export type FrontDepth = (u: number) => number;
+export interface FrontDepth {
+  (u: number): number;
+  /** Místa u, kde se líc láme nebo skáče; chybí = líc je v jedné hloubce. */
+  readonly breaks?: readonly number[];
+}
 
 export function frontDepth(rings: readonly FramePoint[][]): FrontDepth {
-  return (u) => {
+  const front = (u: number) => {
     let best = Number.POSITIVE_INFINITY;
     for (const r of rings)
       r.forEach((p, i) => {
@@ -44,4 +48,10 @@ export function frontDepth(rings: readonly FramePoint[][]): FrontDepth {
       });
     return best;
   };
+  const pts = rings.flat();
+  // Rovnoběžná stěna (jeden přední líc v celé šířce) hloubku nemění.
+  const ds = pts.map((p) => front(p.u));
+  if (Math.max(...ds) - Math.min(...ds) < 1) return front;
+  const breaks = [...new Set(pts.map((p) => Math.round(p.u * 1e3) / 1e3))].sort((a, b) => a - b);
+  return Object.assign(front, { breaks });
 }

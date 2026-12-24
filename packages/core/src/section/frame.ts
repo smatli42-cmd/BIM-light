@@ -4,7 +4,7 @@
 // roviny řezu (každá ve své hloubce d0), kolmé úseky jsou jen zalomení – nic neřežou.
 import { add, cross, dot, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { CutPlane3d } from '../view-3d/types.ts';
-import { sectionLimits, type Section, type SectionPreset } from './types.ts';
+import { sectionLimits, type Section, type SectionPreset, type SectionRange } from './types.ts';
 
 /** Úsek roviny řezu: rozsah na výkrese u0–u1 a hloubka roviny d0 (vůči počátku). */
 export interface SectionPart {
@@ -26,6 +26,8 @@ export interface SectionFrame {
   readonly depth: number;
   /** Úseky roviny řezu (u rovného řezu jeden). */
   readonly parts: readonly SectionPart[];
+  /** Rozsah výšky výkresu (mm k ±0,000); chybí nebo null = bez omezení. */
+  readonly range?: SectionRange | null;
 }
 
 const PARALLEL = 1e-6;
@@ -140,5 +142,5 @@ export function sectionCutPlane3d(s: Section): CutPlane3d {
 
 /** Souřadnice řezu s hloubkou podle stylu řezu (nebo vlastní). */
 export function effectiveFrame(presets: Readonly<Record<string, SectionPreset>>, s: Section): SectionFrame {
-  return sectionFrame({ ...s, depth: sectionLimits(presets, s).depth });
+  return { ...sectionFrame({ ...s, depth: sectionLimits(presets, s).depth }), range: s.range };
 }

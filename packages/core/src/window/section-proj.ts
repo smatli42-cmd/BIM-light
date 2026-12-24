@@ -12,6 +12,7 @@ import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { FillPrefix } from './fill-items.ts';
+import { allInside, clipMarks, clipShapes, viewBoxes } from './view-clip.ts';
 import { viewMarks, type ViewMark } from './view-marks.ts';
 
 /** Převod roviny okna (x, z) v hloubce v do výkresu (u, z); null = okno není natočené k pohledu. */
@@ -94,13 +95,14 @@ export function fillElevation(
   opt: FillViewOptions = ALL,
 ): FillElevation | null {
   const p = fillPlace(model, o);
-  const part = f.parts[0];
-  if (!p || !part) return null;
+  if (!p) return null;
   // Líc rámu blíž k pohledu.
   const near = [p.frameDepth, p.frameDepth + p.type.frame.depth]
-    .map((v) => ({ v, d: toFrame(f, bodyPoint(p, p.width / 2, v)).d - part.d0 }))
-    .sort((a, b) => a.d - b.d)[0] as { v: number; d: number };
-  if (near.d < 0) return null;
+    .map((v) => ({ v, ...toFrame(f, bodyPoint(p, p.width / 2, v)) }))
+    .sort((a, b) => a.d - b.d)[0] as { v: number; u: number; d: number };
+  // Zalomený řez: každý úsek vidí jen své pásmo; okno se ořízne na výkres jako jeho stěna.
+  const view = viewBoxes(f, near.d, near.u);
+  if (!view) return null;
   const map = mapper(p, f, near.v);
   if (!map) return null;
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
@@ -114,5 +116,20 @@ export function fillElevation(
   const sills = opt.sills ? sillRings(p, f, outside) : [];
   const marks = viewMarks(p, { ...opt, outside }).map((k) => ({ ...k, points: k.points.map(map) }));
   const cover = polys([frameOuter(v).map(map)]);
-  return { depth: near.d, shapes: polys([...rings.map((r) => r.map(map)), ...sills]), cover, marks };
+  const shapes = polys([...rings.map((r) => r.map(map)), ...sills]);
+  if (
+    allInside(
+      shapes.flatMap((s) => s.outer),
+      view.boxes,
+    )
+  )
+    return { depth: view.depth, shapes, cover, marks };
+  const cropped = clipShapes(shapes, view.boxes);
+  if (!cropped.length) return null;
+  return {
+    depth: view.depth,
+    shapes: cropped,
+    cover: clipShapes(cover, view.boxes),
+    marks: clipMarks(marks, view.boxes),
+  };
 }

@@ -1,10 +1,12 @@
 // Co zakryje pohledovou plochu (barva povrchu, povrchová šrafa). Šikmá rovina střechy má hloubku v každém
 // bodě jinou, nejbližší bod prvku tedy nestačí: krokev začíná u okapu stejně jako krytina nad ní, a přesto je
 // celá pod ní (fronta-nalezu-2 DP-18). Porovnává se hloubka v bodě jako u hran (occlude.ts, surface-depth.ts).
-import { intersectPolys, type PlanePolygon } from '../covering/polygon.ts';
+import { clipRect, intersectPolys, planePolygon, rect, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { coverRings, simplePieces } from './pieces.ts';
 import { FACE_TOL, type Projected } from './projection.ts';
+
+const BIG = 1e7;
 
 type Item = Pick<Projected, 'depth' | 'shapes' | 'front' | 'at' | 'rise' | 'cover'>;
 
@@ -17,7 +19,12 @@ function depthIn(q: Item, p: Vec2): number | null {
 
 /** Část konvexně rozděleného kusu, kde je `gap` (o kolik je prvek blíž) kladné; mez se bere jako přímka. */
 function positivePart(ring: readonly Vec2[], gap: (p: Vec2) => number): Vec2[] {
-  const v = ring.map(gap);
+  // Líc může na kraji pásu skočit: hloubka se bere kousek uvnitř kusu.
+  const c = ring.reduce((a, p) => ({ x: a.x + p.x / ring.length, y: a.y + p.y / ring.length }), {
+    x: 0,
+    y: 0,
+  });
+  const v = ring.map((p) => gap({ x: p.x + (c.x - p.x) * 1e-4, y: p.y + (c.y - p.y) * 1e-4 }));
   if (v.every((x) => x > 0)) return [...ring];
   const out: Vec2[] = [];
   ring.forEach((a, i) => {
@@ -33,16 +40,30 @@ function positivePart(ring: readonly Vec2[], gap: (p: Vec2) => number): Vec2[] {
   return out.length >= 3 ? out : [];
 }
 
+/** Kusy rozdělené svislicemi v místech, kde se líc láme (v pásu mezi nimi je hloubka lineární). */
+function strips(pieces: readonly (readonly Vec2[])[], us: readonly number[]): (readonly Vec2[])[] {
+  if (!us.length) return [...pieces];
+  const xs = [-BIG, ...[...new Set(us)].sort((a, b) => a - b), BIG];
+  return pieces.flatMap((r) =>
+    xs
+      .slice(1)
+      .flatMap((x1, i) =>
+        clipRect(planePolygon(r), rect(xs[i] as number, -BIG, x1, BIG)).map((g) => g.outer),
+      ),
+  );
+}
+
 /** Smyčky ploch ostatních prvků, které zakryjí plochu `p`. */
 export function nearerRings<T extends Item>(p: T, items: readonly T[]): (readonly Vec2[])[] {
-  const { at } = p;
-  if (!at) return items.filter((q) => q !== p && q.depth < p.depth).flatMap(coverRings);
   return items.flatMap((q) => {
     if (q === p) return [];
+    // Rovnoběžné svislé prvky mají každý jednu hloubku; šikmá nebo oblá stěna v každém místě jinou.
+    if (!p.at && !p.front?.breaks && !q.front?.breaks) return q.depth < p.depth ? coverRings(q) : [];
     if (!q.at && !q.front) return q.depth < p.depth ? coverRings(q) : [];
-    const gap = (x: Vec2) => at(x) - (depthIn(q, x) ?? q.depth) - FACE_TOL;
+    const gap = (x: Vec2) => (depthIn(p, x) ?? p.depth) - (depthIn(q, x) ?? q.depth) - FACE_TOL;
     const shared: readonly PlanePolygon[] = intersectPolys(p.shapes, q.cover ?? q.shapes);
-    return shared.flatMap(simplePieces).flatMap((r) => {
+    const us = p.at ? [] : [...(p.front?.breaks ?? []), ...(q.front?.breaks ?? [])];
+    return strips(shared.flatMap(simplePieces), us).flatMap((r) => {
       const part = positivePart(r, gap);
       return part.length ? [part] : [];
     });
