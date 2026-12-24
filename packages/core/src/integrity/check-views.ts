@@ -38,6 +38,9 @@ function eachDisplay<T>(r: Report, part: DisplayPart, check: (rec: T, o: Owner) 
 }
 
 function checkDisplay(r: Report): void {
+  eachDisplay<{ parentId?: Id | null }>(r, 'layers', (l, o) =>
+    r.display(o, 'parentId', 'layers', l.parentId),
+  );
   eachDisplay<{ states: Record<Id, unknown> }>(r, 'layerCombinations', (c, o) => {
     for (const id of Object.keys(c.states)) r.display(o, 'states', 'layers', id);
   });

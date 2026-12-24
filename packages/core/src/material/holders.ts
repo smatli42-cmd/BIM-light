@@ -3,6 +3,8 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CabinetBody } from '../cabinet/types.ts';
+import type { FrontCell } from '../cabinet/front-grid.ts';
+import type { GridNode } from '../panel-grid/types.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 
 /** Přepis odkazu na materiál: vrátí id, které má na místě být. */
@@ -114,6 +116,16 @@ const HOLDERS: Holders = {
         : e,
 };
 
+/** Sklo dvířek v přihrádkách a polích čel (cabinet.setGlazing, RD-69). */
+function glassMaterials(n: GridNode<FrontCell>, f: MaterialSwap): GridNode<FrontCell> {
+  if (n.kind === 'panel') {
+    const cell = n as FrontCell;
+    return cell.glazing ? (keep(cell, { glazing: one(cell.glazing, f) }) as typeof n) : n;
+  }
+  const children = n.children.map((x) => glassMaterials(x, f));
+  return children.some((x, i) => x !== n.children[i]) ? { ...n, children } : n;
+}
+
 /** Materiály rolí a dílců skříně i těla typu skříně (knihovna skříní). */
 function cabinetMaterials<T extends CabinetBody>(c: T, f: MaterialSwap): T {
   const entries = Object.entries(c.roles).map(([k, r]) => [k, one(r, f)] as const);
@@ -138,6 +150,8 @@ function cabinetMaterials<T extends CabinetBody>(c: T, f: MaterialSwap): T {
     !!a && a.some((x, i) => x !== b?.[i]);
   return keep(c, {
     roles,
+    ...(c.spaces && { spaces: glassMaterials(c.spaces, f) }),
+    ...(c.fronts && { fronts: glassMaterials(c.fronts, f) }),
     boards: boards.some((b, i) => b !== c.boards[i]) ? boards : c.boards,
     ...(parts && parts.some((p, i) => p !== c.profileParts?.[i]) && { profileParts: parts }),
     ...(changed(bent, c.bentBoards) && { bentBoards: bent }),

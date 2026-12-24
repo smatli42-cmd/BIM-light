@@ -219,6 +219,7 @@ function cabinetRefs(r: Report, o: Owner, c: Cabinet): void {
 
 /** Typy vlastních dílů z 3D šablon: podnož stolu a podpěry polic (i u typu skříně, `at` = `body.`). */
 export function partRefs(r: Report, o: Owner, c: Pick<Cabinet, 'table' | 'fittings'>, at = ''): void {
+  r.ref(o, `${at}table.profileId`, 'profiles', c.table?.profileId);
   r.ref(o, `${at}table.baseTypeId`, 'itemTypes', c.table?.baseTypeId);
   c.fittings?.forEach((f, i) => r.ref(o, `${at}fittings[${i}].typeId`, 'itemTypes', f.typeId));
 }
@@ -230,10 +231,14 @@ export function frontStyleUses(r: Report, o: Owner, c: Pick<Cabinet, 'spaces' | 
       kind?: string;
       styleId?: string;
       handle?: { typeId?: string };
+      glazing?: { materialId?: string | null };
+      rails?: readonly { profile?: { id?: string } }[];
       children?: readonly unknown[];
     };
     if (x.kind === 'panel' && x.styleId) r.ref(o, `${at}.styleId`, 'frontStyles', x.styleId);
     if (x.kind === 'panel' && x.handle?.typeId) r.ref(o, `${at}.handle.typeId`, 'itemTypes', x.handle.typeId);
+    r.ref(o, `${at}.glazing.materialId`, 'materials', x.glazing?.materialId);
+    x.rails?.forEach((l, i) => r.ref(o, `${at}.rails[${i}].profile.id`, 'profiles', l.profile?.id));
     x.children?.forEach((ch, i) => walk(ch, `${at}.children[${i}]`));
   };
   if (c.spaces) walk(c.spaces, `${at}spaces`);

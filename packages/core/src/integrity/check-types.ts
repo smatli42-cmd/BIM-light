@@ -11,7 +11,10 @@ import { frontStyleUses, partRefs } from './check-hosted.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
 function checkLayers(r: Report, o: Owner, field: string, layers: readonly WallLayer[]): void {
-  layers.forEach((l, i) => r.ref(o, `${field}[${i}].materialId`, 'materials', req(l.materialId)));
+  layers.forEach((l, i) => {
+    r.ref(o, `${field}[${i}].materialId`, 'materials', req(l.materialId));
+    r.ref(o, `${field}[${i}].overhangMaterialId`, 'materials', l.overhangMaterialId);
+  });
 }
 
 /** Úroveň priority spojování musí být v tabulce úrovní. */
@@ -24,7 +27,7 @@ function checkLevel(r: Report, o: Owner, field: string, id: Id | null | undefine
   });
 }
 
-function checkHatch(r: Report, o: Owner, field: string, id: string | null | undefined): void {
+export function checkHatch(r: Report, o: Owner, field: string, id: string | null | undefined): void {
   if (!id || hatchExists(r.model.display, id)) return;
   r.add('dangling-ref', o, field, `${who(o)}: šrafa ${id} neexistuje (pole ${field})`, {
     part: 'display.hatches',
@@ -78,7 +81,10 @@ function checkStairAndRailingTypes(r: Report): void {
     t.parts.forEach((p, i) => r.ref(o, `parts[${i}].materialId`, 'materials', req(p.materialId))),
   );
   // Překlad nad otvorem (window/lintel.ts): null = Železobeton z knihovny.
-  each(r, 'windowTypes', (t, o) => r.ref(o, 'lintel.materialId', 'materials', t.lintel?.materialId));
+  each(r, 'windowTypes', (t, o) => {
+    r.ref(o, 'lintel.materialId', 'materials', t.lintel?.materialId);
+    r.ref(o, 'roof.lining.materialId', 'materials', t.roof?.lining?.materialId);
+  });
 }
 
 export function checkTypes(r: Report): void {

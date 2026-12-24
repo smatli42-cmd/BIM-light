@@ -7,6 +7,7 @@ import { checkElements } from './check-elements.ts';
 import { checkGenerated } from './check-generated.ts';
 import { checkHosted } from './check-hosted.ts';
 import { allIds, checkIds, checkNumbers, withAllParts } from './check-structure.ts';
+import { checkLeftovers } from './check-leftovers.ts';
 import { checkTypes } from './check-types.ts';
 import { checkViews } from './check-views.ts';
 import { createReport, type Report } from './report.ts';
@@ -42,6 +43,7 @@ export function checkIntegrity(input: Model, options: IntegrityOptions = {}): In
   section(r, 'typy', () => checkTypes(r));
   section(r, 'anotace', () => checkAnnotations(r));
   section(r, 'pohledy', () => checkViews(r, allIds(r.model)));
+  section(r, 'zbytky', () => checkLeftovers(r, allIds(r.model)));
   section(r, 'generované prvky', () => checkGenerated(r));
   section(r, 'čísla', () => checkNumbers(r));
   return options.errorsOnly ? r.issues.filter((i) => i.severity === 'error') : r.issues;

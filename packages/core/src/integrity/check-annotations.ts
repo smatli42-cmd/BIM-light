@@ -7,6 +7,7 @@ import type { LevelRef } from '../level-dim/types.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
 import { isBuiltinBlock } from '../sheet/title-block.ts';
 import { req } from './check-elements.ts';
+import { checkHatch } from './check-types.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
 const OUTLINE_CATEGORY = { slab: 'slab', beam: 'beam' } as const;
@@ -122,6 +123,7 @@ export function checkAnnotations(r: Report): void {
     else if (w.kind === 'block') r.ref(o, 'owner.blockId', 'blocks', req(w.blockId));
     else r.ref(o, 'owner.titleBlockId', 'titleBlocks', req(w.titleBlockId));
     r.display(o, 'annotationLayerId', 'layers', req(d.annotationLayerId));
+    if ('hatchId' in d.shape) checkHatch(r, o, 'shape.hatchId', d.shape.hatchId);
     checkLabelType(r, o, 'shape.link.typeId', d.shape.kind === 'label' ? d.shape.link?.typeId : undefined);
   });
   // Značky 2D (Z1): blok, vlastník a skupina anotací.
@@ -134,6 +136,7 @@ export function checkAnnotations(r: Report): void {
     r.display(o, 'annotationLayerId', 'layers', req(s.annotationLayerId));
   });
   each(r, 'sheets', (s, o) => {
+    r.ref(o, 'folderId', 'sheetFolders', s.folderId);
     if (!isBuiltinBlock(s.titleBlockId)) r.ref(o, 'titleBlockId', 'titleBlocks', s.titleBlockId);
   });
   each(r, 'titleBlocks', (b, o) => {
@@ -142,6 +145,7 @@ export function checkAnnotations(r: Report): void {
         if (ref.kind === 'draft') r.ref(o, `dims.${d.id}.${k}.draftId`, 'drafts', req(ref.draftId));
   });
   each(r, 'blocks', (b, o) => {
+    r.ref(o, 'category', 'symbolCategories', b.category);
     for (const d of Object.values(b.dims ?? {}))
       for (const [k, ref] of [['a', d.a] as const, ['b', d.b] as const])
         if (ref.kind === 'draft') r.ref(o, `dims.${d.id}.${k}.draftId`, 'drafts', req(ref.draftId));
