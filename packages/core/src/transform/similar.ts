@@ -30,6 +30,12 @@ export interface Shaper {
 /** Bod po shodnosti bez šumu výpočtu (6015,000000000001 mm rozhodí ořezy, RD-90). */
 export const mapPt = (t: Similarity, p: Vec2): Vec2 => cleanPoint(apply(t, p));
 
+/** Směr (vektor) po shodnosti – bez posunu. */
+export function mapDir(t: Similarity, v: Vec2): Vec2 {
+  const [o, p] = [apply(t, { x: 0, y: 0 }), apply(t, v)];
+  return { x: p.x - o.x, y: p.y - o.y };
+}
+
 /** Obrys proti směru hodin zůstane proti směru hodin (zrcadlení pořadí obrátí). */
 export function mapOutline(t: Similarity, pts: readonly Vec2[]): Vec2[] {
   const out = pts.map((p) => mapPt(t, p));

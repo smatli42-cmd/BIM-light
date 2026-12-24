@@ -8,12 +8,24 @@ import type { OpeningFill } from '../window/types.ts';
 import { stationAt } from './along.ts';
 import type { Opening, OpeningSide } from './types.ts';
 
+interface WithFill {
+  readonly fill?: OpeningFill | undefined;
+}
+
 /**
  * Výplň otvoru, jehož stěna se zrcadlila celá (RD-111). Levé a pravé se počítá při pohledu ze strany otevírání:
  * ta zůstane týmž lícem, proto se musí přehodit ruka – jinak by závěsy přešly na druhé ostění.
  */
-export const withMirroredFill = <T extends { readonly fill?: OpeningFill | undefined }>(o: T): T =>
+export const withMirroredFill = <T extends WithFill>(o: T): T =>
   o.fill ? { ...o, fill: { ...o.fill, mirror: !o.fill.mirror } } : o;
+
+/** Ručně posunutý popisek jde s domem: posun je v půdorysu, otočí a zrcadlí se jako směr `image` (RD-115). */
+export const withTurnedTag = <T extends WithFill>(o: T, image: (v: Vec2) => Vec2): T => {
+  if (!o.fill?.tagOffset) return o;
+  const v = image(o.fill.tagOffset);
+  const nm = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+  return { ...o, fill: { ...o.fill, tagOffset: { x: nm(v.x), y: nm(v.y) } } };
+};
 
 /** Směr ven z referenčního líce stěny v místě `s`. */
 function refOut(model: Model, w: Wall, s: number): Vec2 {
@@ -35,5 +47,6 @@ export function mirroredSides(
   const turn = (x: OpeningSide): OpeningSide => (flip ? (x === 'ref' ? 'opp' : 'ref') : x);
   if (o.kind === 'niche') return { ...o, side: turn(o.side) };
   if (!o.fill) return o;
-  return { ...o, fill: { ...o.fill, mirror: !o.fill.mirror, openSide: turn(o.fill.openSide) } };
+  const fill = { ...o.fill, mirror: !o.fill.mirror, openSide: turn(o.fill.openSide) };
+  return withTurnedTag({ ...o, fill }, image);
 }

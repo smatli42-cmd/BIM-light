@@ -9,7 +9,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putDimensions, putRooms, putSlabOpenings } from '../model/update.ts';
 import { stationAt } from '../opening/along.ts';
-import { mirroredSides } from '../opening/mirror.ts';
+import { mirroredSides, withTurnedTag } from '../opening/mirror.ts';
 import { rehostOpenings } from '../opening/rehost.ts';
 import { copiedSlabOpening } from '../slab-opening/copy.ts';
 import { putOpeningCopies } from '../window/tags.ts';
@@ -29,7 +29,7 @@ import type { ElectroElement } from '../electro/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Room } from '../room/types.ts';
 import { mappedDim } from './movers-annot.ts';
-import { mapAngle, mapOutline, mapPt, type Shaper, type Similarity } from './similar.ts';
+import { mapAngle, mapDir, mapOutline, mapPt, type Shaper, type Similarity } from './similar.ts';
 import { has, type SelectionIds } from './types.ts';
 
 const freeOpenings = (m: Model, ids: readonly Id[], sel: SelectionIds) =>
@@ -38,10 +38,11 @@ const freeOpenings = (m: Model, ids: readonly Id[], sel: SelectionIds) =>
 function shapedOpening(m: Model, o: Opening, t: Similarity): Opening {
   const c = stationAt(wallOf(m, o.hostId).path, o.offset + o.width / 2).point;
   const next = movedBy(m, o, sub(mapPt(t, c), c));
-  const zero = mapPt(t, { x: 0, y: 0 });
-  const image = (v: Vec2) => sub(mapPt(t, v), zero);
+  const image = (v: Vec2) => mapDir(t, v);
   const [from, to] = [wallOf(m, o.hostId), wallOf(m, next.hostId)];
-  const sided = t.mirrored ? mirroredSides(m, o, from, image, to, next.offset + next.width / 2) : o;
+  const sided = t.mirrored
+    ? mirroredSides(m, o, from, image, to, next.offset + next.width / 2)
+    : withTurnedTag(o, image);
   const moved = { ...next, side: sided.side, ...(sided.fill && { fill: sided.fill }) };
   return Math.abs(t.z) < 1e-9 ? moved : { ...moved, sill: moved.sill + t.z };
 }
@@ -83,7 +84,8 @@ export const slabOpeningShaper: Shaper = {
         const o = slabOpeningOf(model, id);
         const map = maps[i] as Map<Id, Id>;
         const hostIds = o.hostIds.map((h) => map.get(h) ?? h);
-        const c = { ...copiedSlabOpening(o, ctx.newId(), map), hostIds, outline: mapOutline(t, o.outline) };
+        const own = withTurnedTag(copiedSlabOpening(o, ctx.newId(), map), (v) => mapDir(t, v));
+        const c = { ...own, hostIds, outline: mapOutline(t, o.outline) };
         map.set(id, c.id);
         return c;
       }),

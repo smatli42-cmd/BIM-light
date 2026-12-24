@@ -5,6 +5,7 @@ import {
   dot,
   mul,
   norm,
+  rotate,
   rotatePath,
   sub,
   translatePath,
@@ -13,7 +14,8 @@ import {
 } from '../../geometry/index.ts';
 import { cleanPoint } from '../../group/placement.ts';
 import type { Id } from '../../ids/index.ts';
-import { withMirroredFill } from '../../opening/mirror.ts';
+import { withMirroredFill, withTurnedTag } from '../../opening/mirror.ts';
+import type { OpeningSpec } from '../../opening/spec.ts';
 import { deleteElements } from '../../rules/delete.ts';
 import type { Wall, WallSide } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
@@ -57,8 +59,13 @@ const tidy = (p: Path): Path => ({ ...p, start: cleanPoint(p.start), end: cleanP
 /** Zrcadlení obrátí orientaci: oblouk mění směr a tloušťka přejde na druhou stranu. */
 export function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
   if (t.kind === 'translate') return { ...s, path: translatePath(s.path, t.vector) };
-  if (t.kind === 'rotate')
-    return { ...s, path: tidy(rotatePath(s.path, t.center, (t.angleDeg * Math.PI) / 180)) };
+  const opened = (image: (v: Vec2) => Vec2, fill = (o: OpeningSpec) => o) =>
+    s.openings && { openings: s.openings.map((o) => withTurnedTag(fill(o), image)) };
+  if (t.kind === 'rotate') {
+    const a = (t.angleDeg * Math.PI) / 180;
+    const turn = opened((v) => rotate(v, { x: 0, y: 0 }, a));
+    return { ...s, path: tidy(rotatePath(s.path, t.center, a)), ...turn };
+  }
   const d = norm(sub(t.b, t.a));
   if (d.x === 0 && d.y === 0) fail('invalid', 'Osa zrcadlení má nulovou délku');
   const start = mirrorPoint(s.path.start, t.a, d);
@@ -66,7 +73,7 @@ export function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
   const path: Path =
     s.path.kind === 'line' ? { kind: 'line', start, end } : { kind: 'arc', start, end, bulge: -s.path.bulge };
   const side: WallSide = s.side === 'left' ? 'right' : 'left';
-  const openings = s.openings && { openings: s.openings.map(withMirroredFill) };
+  const openings = opened((v) => mirrorPoint(v, { x: 0, y: 0 }, d), withMirroredFill);
   return { ...s, path: tidy(path), side, ...openings };
 }
 

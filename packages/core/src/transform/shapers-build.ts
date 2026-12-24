@@ -12,7 +12,8 @@ import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
 import type { PlaceTurn } from '../beam/carry.ts';
 import { dropPlace } from '../beam/follow.ts';
 import { turnedRotation } from '../beam/geometry.ts';
-import { withMirroredFill } from '../opening/mirror.ts';
+import { withMirroredFill, withTurnedTag } from '../opening/mirror.ts';
+import type { Opening } from '../opening/types.ts';
 import { mirrorDormers } from '../dormer/mirror.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
 import { carryDrains, copyDrains, mappedDrainage } from '../flat-roof/carry.ts';
@@ -32,7 +33,16 @@ import type { WallMotion } from '../wall/propagate.ts';
 import { wallChain } from '../group/placement.ts';
 import { liftRoofs, liftSlabs, liftWalls, mapOpenings } from './movers-build.ts';
 import { relinked, withItsRoof, withPlace, type Relink } from './movers-beam.ts';
-import { mapEdges, mapOutline, mapPath, mapPt, swapLR, type Shaper, type Similarity } from './similar.ts';
+import {
+  mapDir,
+  mapEdges,
+  mapOutline,
+  mapPath,
+  mapPt,
+  swapLR,
+  type Shaper,
+  type Similarity,
+} from './similar.ts';
 import type { CopyMaps } from './types.ts';
 
 const shapedWall = (w: Wall, t: Similarity): Wall => ({
@@ -47,8 +57,9 @@ export const wallShaper: Shaper = {
     const moved = ids.map((id) => shapedWall(wallOf(model, id), t));
     const motion = new Map<Id, WallMotion>(ids.map((id) => [id, both('free')]));
     const own = new Set(ids);
-    const fills = Object.values(model.openings).filter((o) => t.mirrored && o.fill && own.has(o.hostId));
-    const turned = fills.length ? putOpenings(model, fills.map(withMirroredFill)) : model;
+    const fills = Object.values(model.openings).filter((o) => o.fill && own.has(o.hostId));
+    const turn = (o: Opening) => withTurnedTag(t.mirrored ? withMirroredFill(o) : o, (v) => mapDir(t, v));
+    const turned = fills.length ? putOpenings(model, fills.map(turn)) : model;
     return liftWalls(applyWallChanges(turned, moved, motion), ids, t.z);
   },
   copy(model, ids, ts, ctx, maps: CopyMaps) {
@@ -126,6 +137,15 @@ const shapedRoof = (r: Roof, t: Similarity): Roof => ({
   edges: mapEdges(t, r.edges),
 });
 
+/** Ručně posunuté popisky střešních oken střechy se otočí s ní (RD-115). */
+const turnedWindowTags = (m: Model, roofId: Id, t: Similarity): Model =>
+  putSlabOpenings(
+    m,
+    Object.values(m.slabOpenings)
+      .filter((o) => o.fill?.tagOffset && o.hostIds[0] === roofId)
+      .map((o) => withTurnedTag(o, (v) => mapDir(t, v))),
+  );
+
 export const roofShaper: Shaper = {
   key: 'roofIds',
   transform: (model, ids, t, _ctx, sel) =>
@@ -133,6 +153,7 @@ export const roofShaper: Shaper = {
       // Zrcadlení obrátí pořadí hran – vikýře, okna a napojení zůstanou na své rovině.
       ids.reduce((m, id) => {
         const r = shapedRoof(roofOf(m, id), t);
+        m = turnedWindowTags(m, id, t);
         if (!t.mirrored) return putElements(m, [r]);
         return mirrorFrameKeys(m, mirrorDormers(putMirroredRoof(m, r), id, new Set(sel.wallIds)), id, (p) =>
           mapPt(t, p),

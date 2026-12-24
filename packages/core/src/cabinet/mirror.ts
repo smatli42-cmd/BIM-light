@@ -25,7 +25,8 @@ import { mirrorUpholstery } from './upholstery-side.ts';
 /** Strom přihrádek v zrcadle (levá ↔ pravá). */
 export function mirrorSpaces<N extends SpaceNode | FrontNode>(n: N): N {
   if (n.kind !== 'split') {
-    if (n.front !== 'door') return n;
+    // Čelo spotřebiče bez strany závěsu je sklopné (myčka), se stranou se otvírá jako dvířka (lednice, RD-114).
+    if (n.front !== 'door' && !(n.front === 'integrated' && n.hinge)) return n;
     return { ...n, hinge: (n.hinge ?? 'left') === 'left' ? 'right' : 'left' };
   }
   const children = (n.children as N[]).map((x) => mirrorSpaces(x));
