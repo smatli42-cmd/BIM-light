@@ -3,6 +3,7 @@
 // Typ nese Pset_WallCommon s vlastnostmi typu a PredefinedType podle funkce (plán stěn Z7).
 import {
   bandAt,
+  bandName,
   DEFAULT_CUT_HEIGHT,
   joinRankPercent,
   type Id,
@@ -26,8 +27,8 @@ export const LAYER_CATEGORY: Record<LayerFunction, string> = {
 export interface TypeRefs {
   readonly layerSet: Raw;
   readonly wallType: Raw;
-  /** Celková tloušťka exportovaných vrstev (mm). */
-  readonly thickness: number;
+  /** Už zapsané materiály. */
+  readonly mats: Map<Id, Raw>;
 }
 
 /** Vrstvy typu, které se exportují: pás v rovině řezu (jako půdorys). */
@@ -43,6 +44,7 @@ export function material(c: IfcContext, m: Model, cache: Map<Id, Raw>, id: Id): 
 }
 
 function writeType(c: IfcContext, m: Model, t: WallType, mats: Map<Id, Raw>): TypeRefs {
+  if (t.bands.length > 1) return { ...writeWallType(c, t, constituents(c, m, t, mats)), mats };
   const band = exportBand(t);
   const layers = band.layers.map((l) => {
     const mat = material(c, m, mats, l.materialId);
@@ -58,6 +60,35 @@ function writeType(c: IfcContext, m: Model, t: WallType, mats: Map<Id, Raw>): Ty
     ]);
   });
   const layerSet = c.w.add('IfcMaterialLayerSet', [layers, str(t.name), null]);
+  return { ...writeWallType(c, t, layerSet), mats };
+}
+
+/**
+ * Materiály typu s více výškovými pásy: sada vrstev umí jen stálou skladbu, proto IfcMaterialConstituentSet se
+ * složkou pro každou vrstvu každého pásu („Sokl – 3. XPS“). `fractions` = podíly objemu (jen u stěny).
+ */
+export function constituents(
+  c: IfcContext,
+  m: Model,
+  t: WallType,
+  mats: Map<Id, Raw>,
+  fractions?: readonly number[],
+): Raw {
+  const rows = t.bands.flatMap((b, i) => b.layers.map((l, k) => ({ l, k, band: bandName(t, i) })));
+  const items = rows.map(({ l, k, band }, i) =>
+    c.w.add('IfcMaterialConstituent', [
+      str(`${band} – ${k + 1}. ${m.materials[l.materialId]?.name ?? ''}`),
+      str(`${l.thickness} mm`),
+      material(c, m, mats, l.materialId),
+      fractions?.[i] ?? null,
+      str(LAYER_CATEGORY[l.function]),
+    ]),
+  );
+  return c.w.add('IfcMaterialConstituentSet', [str(t.name), null, items]);
+}
+
+/** IfcWallType s vlastnostmi a materiálem (sada vrstev, nebo složky). */
+function writeWallType(c: IfcContext, t: WallType, layerSet: Raw): Omit<TypeRefs, 'mats'> {
   const props = typeProperties(t);
   const kind = predefined(props);
   const wallType = c.w.add('IfcWallType', [
@@ -80,8 +111,7 @@ function writeType(c: IfcContext, m: Model, t: WallType, mats: Map<Id, Raw>): Ty
     [wallType],
     layerSet,
   ]);
-  const thickness = band.layers.reduce((s, l) => s + l.thickness, 0);
-  return { layerSet, wallType, thickness };
+  return { layerSet, wallType };
 }
 
 /** Zapíše typy stěn, které nějaká stěna používá. */

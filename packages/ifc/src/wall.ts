@@ -10,6 +10,7 @@ import {
   sub,
   tessellate,
   wallHeight,
+  wallQuantities,
   zAt,
   baseAt,
   type Model,
@@ -20,7 +21,7 @@ import {
 import { facetedBrep } from './brep.ts';
 import { placement, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
-import { exportBand, type TypeRefs } from './materials.ts';
+import { constituents, exportBand, type TypeRefs } from './materials.ts';
 import { writeOpenings, type WrittenOpenings } from './opening.ts';
 import { predefined, writeOccurrencePset } from './pset.ts';
 import { profileOf, roofedParts, wallParts } from './slab-joint.ts';
@@ -99,9 +100,16 @@ function shape(c: IfcContext, m: Model, w: Wall): Raw {
   return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep, bodyRep]]);
 }
 
+/** Podíly vrstev všech pásů na objemu stěny, stejné jako ve výkazu vrstev. */
+function volumeShares(m: Model, w: Wall): number[] | undefined {
+  const { layers, volume } = wallQuantities(m, w, 0);
+  return volume > 0 ? layers.map((l) => Math.round((l.volume / volume) * 1e6) / 1e6) : undefined;
+}
+
 /** Skladba instance: strana tloušťky = směr vrstev, referenční čára = odsazení začátku vrstev. */
 function layerUsage(c: IfcContext, m: Model, w: Wall, t: TypeRefs): Raw {
   const type = m.wallTypes[w.typeId];
+  if (type && type.bands.length > 1) return constituents(c, m, type, t.mats, volumeShares(m, w));
   const depth = type ? referenceDepth(exportBand(type), w.referenceLine) : 0;
   const left = w.side === 'left';
   return c.w.add('IfcMaterialLayerSetUsage', [
