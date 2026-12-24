@@ -9,12 +9,14 @@ import type { Model } from '../model/types.ts';
 import { openingCuts3d } from '../opening/cutters.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingsOf } from '../opening/geometry.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
-import { wallGeometryBands } from '../wall/geometry-bands.ts';
+import { layerLevels, wallHeight } from '../wall-height/resolve.ts';
+import { wallGeometryBands, type WallBandGeometry } from '../wall/geometry-bands.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import type { WallFiller } from '../window/cut-3d.ts';
 import { GLASS_OPACITY } from '../window/prisms.ts';
+import type { CutPlane3d } from '../view-3d/types.ts';
+import { cutMeshSolid } from './clip-mesh.ts';
 import { sliceLayer, type Cutter, type Slab } from './slice.ts';
 import { roofClippedLayer } from './wall-roof-solids.ts';
 
@@ -85,38 +87,18 @@ function fillerSolids(
   });
 }
 
-/**
- * Výška každé vrstvy: u typu s jedním výškovým pásem s přesahy vrstev nahoru a dolů, jinak celá výška
- * stěny (vrstvy podle pásů ve 3D zatím ne – viz docs/STAV-3d.md).
- */
-function layerLevels(model: Model, wall: Wall, count: number): { bottom: number; top: number }[] {
-  const h = wallHeight(model, wall);
-  const band = h.bands.length === 1 ? h.bands[0] : undefined;
-  return Array.from({ length: count }, (_, i) => {
-    const l = band?.layers[i];
-    return l ? { bottom: l.bottom, top: l.top } : { bottom: h.bottom, top: h.top };
-  });
-}
-
-interface Band {
-  readonly bottom: number;
-  readonly top: number;
-  readonly geometry: WallGeometry;
-}
-
 /** Tělesa vrstev stěny v jednom výškovém pásu napojení (wallGeometryBands v jádře). */
-function bandSolids(model: Model, wall: Wall, b: Band, cutters: readonly Cutter[]): Solid[] {
+function bandSolids(model: Model, wall: Wall, b: WallBandGeometry, cutters: readonly Cutter[]): Solid[] {
   const g = b.geometry;
-  const lv = layerLevels(model, wall, g.layers.length);
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
-    const l = lv[i] as { bottom: number; top: number };
+    const l = layerLevels(h, i, b.band);
     const [bottom, top] = [Math.max(l.bottom, b.bottom), Math.min(l.top, b.top)];
     // Uložení stropu (jádro, junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně.
-    const slabCuts = wallLayerSlabCuts(model, wall.id, i);
+    const slabCuts = wallLayerSlabCuts(model, wall.id, i, b.band);
     const sliced = sliceLayer(layer.polygons, bottom, top, [...cutters, ...slabCuts]);
     // Stěna pod střechou (střechy S3): šikmý vršek po rovinách střechy.
-    const roofed = roofClippedLayer(model, wall, sliced, l.top - (h.top - h.flatTop));
+    const roofed = roofClippedLayer(model, wall, sliced, l.flatTop);
     const slabs = roofed?.slabs ?? sliced;
     if (!slabs.length && !roofed?.mesh.length) return [];
     const materialId = layer.span.layer.materialId ?? null;
@@ -135,17 +117,39 @@ function bandSolids(model: Model, wall: Wall, b: Band, cutters: readonly Cutter[
   });
 }
 
+/** Výřezy a výplně každého výškového pásu skladby z jeho vrstev (stěna s jedním pásem má jednu sadu). */
+export function bandCutsOf(
+  bands: readonly WallBandGeometry[],
+): ReadonlyMap<number, ReturnType<typeof cutsOf>> {
+  const cuts = new Map<number, ReturnType<typeof cutsOf>>();
+  for (const b of bands) if (!cuts.has(b.band)) cuts.set(b.band, cutsOf(b.model, b.wall));
+  return cuts;
+}
+
+/** Výplně koutů oříznuté na výšku pásu. */
+function between(solids: readonly Solid[], bottom: number, top: number): Solid[] {
+  const level = (z: number, up: 1 | -1): CutPlane3d[] =>
+    Number.isFinite(z) ? [{ origin: { x: 0, y: 0, z }, normal: { x: 0, y: 0, z: up } }] : [];
+  const planes = [...level(bottom, 1), ...level(top, -1)];
+  return solids.flatMap((s) => cutMeshSolid(s, planes) ?? []);
+}
+
 /**
  * Tělesa jedné stěny (po vrstvách); model má obsahovat jen zobrazené stěny a otvory. Napojení platí jen ve
  * výšce obou stěn (hlášení uživatele 2026-11-29): nad korunou nižší stěny jde vyšší celou tloušťkou.
  */
 export function wallSolids(model: Model, wall: Wall): Solid[] {
   // Rovina řezu pod vším: otvory půdorys nepřeruší, vyřízne je až sliceLayer po výšce.
-  const { cutters, fillers, edgeMask } = cutsOf(model, wall);
   const bands = wallGeometryBands(model, wall);
-  const first = bands[0]?.geometry;
+  const cuts = bandCutsOf(bands);
   return [
-    ...bands.flatMap((b) => bandSolids(model, wall, b, cutters)),
-    ...(first ? fillerSolids(model, wall, first, fillers, edgeMask) : []),
+    ...bands.flatMap((b) => bandSolids(model, wall, b, cuts.get(b.band)?.cutters ?? [])),
+    ...[...cuts].flatMap(([band, { fillers, edgeMask }]) => {
+      const own = bands.filter((b) => b.band === band);
+      const [first, last] = [own[0], own.at(-1)];
+      if (!first || !last) return [];
+      const solids = fillerSolids(model, wall, first.geometry, fillers, edgeMask);
+      return cuts.size > 1 ? between(solids, first.bottom, last.top) : solids;
+    }),
   ];
 }

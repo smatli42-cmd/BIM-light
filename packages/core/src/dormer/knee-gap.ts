@@ -23,7 +23,7 @@ function overlap(m: Model, w: Wall, g: DormerGeometry): [number, number] | null 
   if (w.path.kind !== 'line') return null;
   const dir = norm(sub(w.path.end, w.path.start));
   if (Math.abs(cross(dir, g.edge.d)) > 0.01) return null;
-  const band = m.wallTypes[w.typeId]?.bands[0];
+  const band = m.wallTypes[w.typeId]?.bands.at(-1);
   if (!band) return null;
   const faces = crossSection(w, band).faces;
   const mid = (g.s0 + g.s1) / 2;

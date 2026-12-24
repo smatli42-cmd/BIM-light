@@ -16,6 +16,7 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismRise, prismSilhouette } from '../wall-roof/section.ts';
 import type { ViewMark } from '../window/view-marks.ts';
+import { bandEdges, mergeBodies, viewBands, type ViewBand } from './band-view.ts';
 import { fillOpeningShape } from '../window/section-proj.ts';
 import { cutsOpening } from '../window/section-cut.ts';
 import { cropToRange, slabPlan } from './cut.ts';
@@ -120,16 +121,33 @@ export function wallProjection(
   const h = wallHeight(model, wall);
   // Stěna pod střechou (střechy S3): obrys hranolů pod rovinami střechy (štít).
   // Jen část za rovinou řezu: štít rozříznutý rovinou má v pohledu výšku, jakou má za ní (fronta DP-12).
-  const behind = wall.roofAttach || wall.roofBase ? zonePlan(f, loops(g.outlines)) : [];
-  const prisms = wallLayerPrisms(model, wall, behind, h.bottom, h.flatTop);
-  const body = e.spans.flatMap(([a, b]) =>
-    prisms
-      ? clipRect(prismSilhouette(prisms, f), rect(a, h.bottom - 1, b, h.top + 1))
-      : planePolygon(rect(a, h.bottom, b, h.top)),
-  );
+  const prismsOf = (b: Pick<ViewBand, 'geometry' | 'bottom' | 'flatTop'>) =>
+    wallLayerPrisms(
+      model,
+      wall,
+      wall.roofAttach || wall.roofBase ? zonePlan(f, loops(b.geometry.outlines)) : [],
+      b.bottom,
+      b.flatTop,
+    );
+  const prisms = prismsOf({ geometry: g, bottom: h.bottom, flatTop: h.flatTop });
+  // Výškové pásy skladby (band-view.ts): každý svou šířkou a výškou; jedna skladba = jeden pás.
+  const bands = viewBands(model, wall);
+  const bodyOf = (v: ViewBand) => {
+    const own = bands.length > 1 ? prismsOf(v) : prisms;
+    const over = bands.length > 1 ? 0 : 1;
+    const spans = bands.length > 1 ? (extentInZone(f, loops(v.geometry.outlines))?.spans ?? []) : e.spans;
+    return spans.flatMap(([a, b]) =>
+      own
+        ? clipRect(prismSilhouette(own, f), rect(a, v.bottom - over, b, v.top + over))
+        : planePolygon(rect(a, v.bottom, b, v.top)),
+    );
+  };
+  const body = mergeBodies(bands.map(bodyOf));
   const shapes = cropToRange(difference(body, openingRects(model, wall, f, front)), range);
   const rise = prisms ? { rise: prismRise(prisms, f) } : {};
-  return shapes.length ? { elementId: wall.id, depth: e.depth, shapes, front, ...rise } : null;
+  if (!shapes.length) return null;
+  const marks = bands.length > 1 ? { marks: bandEdges(wall, bands, shapes, f) } : {};
+  return { elementId: wall.id, depth: e.depth, shapes, front, ...rise, ...marks };
 }
 
 export function slabProjection(

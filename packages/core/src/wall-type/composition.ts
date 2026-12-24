@@ -56,6 +56,11 @@ const sameLayer = (a: WallLayer, b: WallLayer) =>
   a.extendBottom === b.extendBottom &&
   a.variable === b.variable;
 
+/** Stejné zahnutí povrchů na volném konci a u otvoru. */
+export const sameWraps = (a: WallType, b: WallType): boolean =>
+  (a.wrapEnds ?? 'both') === (b.wrapEnds ?? 'both') &&
+  (a.wrapOpenings ?? 'both') === (b.wrapOpenings ?? 'both');
+
 /** Stejná skladba (pásy i vrstvy), bez ohledu na název a původ. */
 export function sameComposition(a: readonly HeightBand[], b: readonly HeightBand[]): boolean {
   return (
@@ -65,6 +70,7 @@ export function sameComposition(a: readonly HeightBand[], b: readonly HeightBand
       return (
         !!bb &&
         ba.height === bb.height &&
+        (ba.offset ?? 0) === (bb.offset ?? 0) &&
         ba.layers.length === bb.layers.length &&
         ba.layers.every((l, j) => {
           const other = bb.layers[j];

@@ -2,7 +2,7 @@
 // správné výškové pásy. Vrací seznam chyb česky (prázdný = platný typ).
 import type { Id } from '../ids/index.ts';
 import { coreGroups } from './composition.ts';
-import { LAYER_FUNCTIONS, type HeightBand, type WallType } from './types.ts';
+import { LAYER_FUNCTIONS, LAYER_WRAPS, type HeightBand, type WallType } from './types.ts';
 
 function bandErrors(band: HeightBand, i: number, last: boolean, hasMaterial: (id: Id) => boolean): string[] {
   const where = `pás ${i + 1}`;
@@ -10,6 +10,8 @@ function bandErrors(band: HeightBand, i: number, last: boolean, hasMaterial: (id
   if (last && band.height !== null) out.push(`Poslední pás musí sahat až do vršku stěny (${where})`);
   if (!last && !(typeof band.height === 'number' && band.height > 0))
     out.push(`Výška pásu musí být kladná (${where})`);
+  if (band.offset !== undefined && (last || !Number.isFinite(band.offset)))
+    out.push(`Posun pásu musí být číslo a jen u pásu pod hlavním (${where})`);
   if (band.layers.length === 0) out.push(`Pás musí mít aspoň jednu vrstvu (${where})`);
   band.layers.forEach((l, j) => {
     const at = `${where}, vrstva ${j + 1}`;
@@ -28,6 +30,8 @@ export function wallTypeErrors(type: WallType, hasMaterial: (id: Id) => boolean)
   const out: string[] = [];
   if (!type.name.trim()) out.push('Typ musí mít název');
   if (type.bands.length === 0) out.push('Typ musí mít aspoň jeden výškový pás');
+  for (const w of [type.wrapEnds, type.wrapOpenings])
+    if (w !== undefined && !LAYER_WRAPS.includes(w)) out.push(`Neznámé zakončení vrstev (${String(w)})`);
   type.bands.forEach((b, i) => out.push(...bandErrors(b, i, i === type.bands.length - 1, hasMaterial)));
   return out;
 }

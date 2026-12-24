@@ -48,9 +48,18 @@ export interface HeightBand {
   /** Skladba pásu (krok 3 editoru typů); `layers` je její kopie, drží ji `composition/store.ts`. */
   readonly compositionId?: Id;
   readonly layers: readonly WallLayer[];
+  /**
+   * Posun pásu proti hlavnímu (nejvyššímu) pásu v mm: + ven, − dovnitř. Chybí = jádra stojí nad sebou
+   * (Revit skládaná stěna „odsazení“).
+   */
+  readonly offset?: number;
 }
 
-/** Typ stěny = seznam výškových pásů (editor zatím jeden pás). */
+/** Které povrchové vrstvy zahnou přes konec: žádné, vnější, vnitřní, obě (Revit „Wrapping“). */
+export type LayerWrap = 'none' | 'exterior' | 'interior' | 'both';
+export const LAYER_WRAPS: readonly LayerWrap[] = ['none', 'exterior', 'interior', 'both'];
+
+/** Typ stěny = seznam výškových pásů; nejvyšší je hlavní, patří mu referenční čára. */
 export interface WallType {
   readonly id: Id;
   readonly name: string;
@@ -59,6 +68,10 @@ export interface WallType {
   readonly bands: readonly HeightBand[];
   /** Vlastnosti typu (plán stěn Z7): funkce, nosná, vnější, požár, akustika. */
   readonly properties: WallProperties;
+  /** Zahnutí povrchů do otvoru; chybí = obě strany. */
+  readonly wrapOpenings?: LayerWrap;
+  /** Zahnutí povrchů přes volný konec; chybí = obě strany. */
+  readonly wrapEnds?: LayerWrap;
   /** Původ v knihovně typů (základ 21); kopie vytvořená v projektu ho nemá. */
   readonly source?: LibraryRef;
 }

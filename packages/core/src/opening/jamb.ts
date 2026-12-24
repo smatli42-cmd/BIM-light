@@ -2,15 +2,24 @@
 // šířka otvoru je stavební otvor v jádru. Povrchové vrstvy obou stran zahnou do ostění, každá strana do
 // poloviny těla (jádro + izolace) jako u volného konce (Z2); vrstva u jádra jde nejblíž k jádru. U okna
 // se vnější zateplení přetáhne přes rám (opening/insulation-overlap.ts).
+// Typ stěny může zahnutí omezit na jednu stranu nebo vypnout (`wrapOpenings`).
 // Nika vyřízne jen to, co leží do hloubky od zvoleného líce; bez obalení.
 import { angleOf, arcData, arcPoints, sub, type Vec2 } from '../geometry/index.ts';
-import { boundary, frameLayers, frameNear, slopeAt, slopesOf, type FrameLayer } from '../junction/frame.ts';
+import {
+  boundary,
+  frameLayers,
+  frameNear,
+  slopeAt,
+  slopesOf,
+  wrappedSides,
+  type FrameLayer,
+} from '../junction/frame.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import type { Gap } from '../junction/types.ts';
 import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
-import type { Wall } from '../wall/types.ts';
+import type { LayerWrap, Wall } from '../wall/types.ts';
 import { pointAtStation, stationAt } from './along.ts';
 import { jambHalfPlane, jambModeOf, jambRing } from './jamb-map.ts';
 import { openingLevels, openingSpan } from './geometry.ts';
@@ -78,12 +87,17 @@ interface Wrap {
  * k líci rámu (`frame` = offsety líců rámu) – rám pak dosedá přímo na jádro ostění (připomínka
  * uživatele 2026-11-30).
  */
-function wraps(layers: readonly FrameLayer[], half: number, frame?: [number, number]): Map<number, Wrap> {
+function wraps(
+  layers: readonly FrameLayer[],
+  half: number,
+  frame?: [number, number],
+  mode?: LayerWrap,
+): Map<number, Wrap> {
   const out = new Map<number, Wrap>();
   const sorted = [...layers].sort((a, b) => a.lo - b.lo);
-  const lowCount = sorted.findIndex((l) => !l.finish);
-  if (lowCount < 0) return out;
-  const highCount = [...sorted].reverse().findIndex((l) => !l.finish);
+  const count = wrappedSides(sorted, mode);
+  if (!count) return out;
+  const { low: lowCount, high: highCount } = count;
   const low = sorted.slice(0, lowCount);
   const high = sorted.slice(sorted.length - highCount);
   const body = sorted.slice(lowCount, sorted.length - highCount);
@@ -127,7 +141,7 @@ function throughGaps(model: Model, wall: Wall, o: Opening): Gap[] {
   const sl: Sloped = { frame: { slopes: slopesOf(layers) }, s: (s0 + s1) / 2 };
   const half = (s1 - s0) / 2;
   const frame = frameFaces(model, o);
-  const w = wraps(layers, half, frame);
+  const w = wraps(layers, half, frame, model.wallTypes[wall.typeId]?.wrapOpenings);
   const ext = exteriorOverlap(model, o, layers, frame, half);
   return layers.map((l) => {
     const wr = w.get(l.index);

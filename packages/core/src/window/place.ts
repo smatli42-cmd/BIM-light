@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { arcStep, densifyRing, jambPoint } from '../opening/jamb-map.ts';
 import { openingLevels, openingSpan, sillAboveStorey } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
-import { getWall, wallSection } from '../wall/queries.ts';
+import { getWall, homeSection, wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import type { OpeningFill, WindowType } from './types.ts';
@@ -28,6 +28,9 @@ export interface FillPlace {
   /** Offset vnějšího líce a směr dovnitř (+1 / −1 v offsetech stěny). */
   readonly vExt: number;
   readonly inward: 1 | -1;
+  /** O kolik počítaný výškový pás stěny přečnívá přes vnější a vnitřní líc (jeden pás = 0). */
+  readonly overExt: number;
+  readonly overInt: number;
   /** Hloubka vnějšího líce rámu od vnějšího líce stěny (mm). */
   readonly frameDepth: number;
   /** Úsek otvoru po stěně. */
@@ -39,7 +42,7 @@ export interface FillPlace {
 
 /** Hloubka vnějšího líce jádra od vnějšího líce (nebo null, když stěna jádro nemá). */
 function coreDepth(model: Model, wall: Wall, vExt: number, u = 0): number | null {
-  const sec = wallSection(model, wall, undefined, u);
+  const sec = homeSection(model, wall, u);
   const core = sec.layers.filter((l) => l.layer.function === 'core');
   if (!core.length) return null;
   return Math.min(...core.flatMap((l) => [Math.abs(l.from - vExt), Math.abs(l.to - vExt)]));
@@ -76,7 +79,9 @@ export function fillPlace(model: Model, o: Opening): FillPlace | null {
   const { s0, s1 } = openingSpan(o);
   // Lichoběžníková stěna: líce ve středu otvoru (STAV-steny-tvar).
   const u = fracAt(wall, (s0 + s1) / 2);
-  const f = wallSection(model, wall, undefined, u).faces;
+  const f = homeSection(model, wall, u).faces;
+  // Výškový pás, který vystupuje před pás s rámem (výřez musí projít i jím).
+  const here = wallSection(model, wall, undefined, u).faces;
   const open = fill.openSide === 'ref' ? f.ref : f.opp;
   const vExt = fill.openSide === 'ref' ? f.opp : f.ref;
   const inward = Math.sign(open - vExt) >= 0 ? 1 : -1;
@@ -96,6 +101,8 @@ export function fillPlace(model: Model, o: Opening): FillPlace | null {
     thickness,
     vExt,
     inward,
+    overExt: Math.max(0, (vExt - (fill.openSide === 'ref' ? here.opp : here.ref)) * inward),
+    overInt: Math.max(0, ((fill.openSide === 'ref' ? here.ref : here.opp) - open) * inward),
     frameDepth: placementDepth(model, wall, type, thickness, vExt, u),
     s0,
     s1,

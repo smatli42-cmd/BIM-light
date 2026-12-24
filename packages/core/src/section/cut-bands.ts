@@ -2,6 +2,8 @@
 // které se dotýkají, tvoří jednu plochu; pás šrafy (izolace přes šířku) se vezme přes všechny jejich úseky.
 import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { WallBandGeometry } from '../wall/geometry-bands.ts';
+import type { LayerSpan } from '../wall/layers.ts';
 import type { CutPiece } from './cut.ts';
 
 export interface LayerPiece {
@@ -32,18 +34,56 @@ function merged(pieces: readonly CutPiece[]): CutPiece[] {
       Math.min(...from.map((p) => p.band.path.start.x)),
       Math.max(...from.map((p) => p.band.path.start.x - p.band.sideB)),
     ];
-    const { start, end } = first.band.path;
+    const ys = from.flatMap((p) => [p.band.path.start.y, p.band.path.end.y]);
     const band = {
       ...first.band,
-      path: { kind: 'line' as const, start: { x: u0, y: start.y }, end: { x: u0, y: end.y } },
+      path: {
+        kind: 'line' as const,
+        start: { x: u0, y: Math.min(...ys) },
+        end: { x: u0, y: Math.max(...ys) },
+      },
       sideB: -(u1 - u0),
     };
     return { ...first, shapes: [shape], band };
   });
 }
 
+type Groups = ReadonlyMap<number, readonly number[]>;
+
+/** Pokračuje vrstva `a` nad hranicí výškových pásů jako `b`? Izolace jen beze změny tloušťky a polohy. */
+function continues(a: LayerSpan, b: LayerSpan): boolean {
+  if (a.layer.materialId !== b.layer.materialId || a.layer.function !== b.layer.function) return false;
+  const [a0, a1] = [Math.min(a.from, a.to), Math.max(a.from, a.to)];
+  const [b0, b1] = [Math.min(b.from, b.to), Math.max(b.from, b.to)];
+  if (a.layer.function === 'insulation') return Math.abs(a0 - b0) < 1 && Math.abs(a1 - b1) < 1;
+  return Math.min(a1, b1) - Math.max(a0, b0) > 1;
+}
+
+/**
+ * Souvislé vrstvy přes výškové pásy skladby: pás → číslo skupiny každé vrstvy. Stejné zdivo soklu a hlavního
+ * pásu je jeden kus, jiný materiál má hranici. Jedna skladba = skupina je pořadí vrstvy.
+ */
+export function layerGroups(bands: readonly WallBandGeometry[]): Groups {
+  const out = new Map<number, readonly number[]>();
+  let next = 0;
+  let below: readonly { readonly span: LayerSpan; readonly id: number }[] = [];
+  for (const b of bands) {
+    if (out.has(b.band)) continue;
+    const spans = b.geometry.layers.map((l) => l.span);
+    const free = [...below];
+    const ids = spans.map((s): number => {
+      const j = free.findIndex((p) => continues(p.span, s));
+      return j < 0 ? next++ : (free.splice(j, 1)[0]?.id ?? next++);
+    });
+    out.set(b.band, ids);
+    below = spans.map((span, i) => ({ span, id: ids[i] ?? -1 }));
+  }
+  return out;
+}
+
 /** Kousky stejné vrstvy slité do souvislých ploch (pořadí vrstev zachované). */
-export function mergeLayerPieces(pieces: readonly LayerPiece[]): CutPiece[] {
-  const layers = [...new Set(pieces.map((p) => p.layer))].sort((a, b) => a - b);
-  return layers.flatMap((l) => merged(pieces.filter((p) => p.layer === l).map((p) => p.piece)));
+export function mergeLayerPieces(pieces: readonly LayerPiece[], groups: Groups): CutPiece[] {
+  const group = (p: LayerPiece) => groups.get(p.piece.bandIndex ?? 0)?.[p.layer] ?? 1e6 + p.layer;
+  const layers = [...new Set(pieces.map(group))].sort((a, b) => a - b);
+  return layers.flatMap((l) => merged(pieces.filter((p) => group(p) === l).map((p) => p.piece)));
 }

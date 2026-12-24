@@ -8,7 +8,7 @@ import { bandAt, bandThickness, DEFAULT_CUT_HEIGHT } from '../../wall/layers.ts'
 import { wallSection } from '../../wall/queries.ts';
 import { slantedLine } from '../../wall/taper.ts';
 import type { ReferenceLine, WallType } from '../../wall/types.ts';
-import { bandWithDelta, sameComposition, typeHasCore } from '../../wall-type/composition.ts';
+import { bandWithDelta, sameComposition, sameWraps, typeHasCore } from '../../wall-type/composition.ts';
 import { freeTypeName, putValidType } from '../wall-type/shared.ts';
 import { wallOf, wallTypeOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -22,12 +22,15 @@ function typeForThickness(model: Model, type: WallType, thickness: number, newId
   const bands = type.bands.map((b) => bandWithDelta(b, delta));
   if (bands.some((b) => b.layers.some((l) => l.thickness <= 0)))
     fail('invalid', 'Jádro by mělo nulovou tloušťku');
-  const existing = Object.values(model.wallTypes).find((t) => sameComposition(t.bands, bands));
+  const existing = Object.values(model.wallTypes).find(
+    (t) => sameComposition(t.bands, bands) && sameWraps(t, type),
+  );
   if (existing) return { type: existing, isNew: false };
   const base = type.name.replace(/\s+\d+(\s*mm)?$/, '');
   const name = freeTypeName(model, `${base} ${thickness}`);
+  const { source: _s, ...rest } = type;
   return {
-    type: { id: newId(), name, mark: '', bands, properties: type.properties } as WallType,
+    type: { ...rest, id: newId(), name, mark: '', bands },
     isNew: true,
   };
 }

@@ -27,7 +27,7 @@ export interface TagLayer {
 
 function wallLayers(model: Model, wall: Wall, z: number): readonly WallLayer[] {
   const h = wallHeight(model, wall);
-  const band = h.bands.find((b) => z >= b.bottom && z <= b.top) ?? h.bands[0];
+  const band = h.bands.find((b) => z >= b.bottom && z <= b.top) ?? (z > h.top ? h.bands.at(-1) : h.bands[0]);
   if (band) return band.layers.map((l) => l.layer);
   return model.wallTypes[wall.typeId]?.bands[0]?.layers ?? [];
 }

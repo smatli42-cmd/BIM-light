@@ -20,7 +20,9 @@ import { simplePieces } from '../section/pieces.ts';
 import { signedArea, slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { isStructural, type Slab } from '../slab/types.ts';
-import { wallGeometry, type LayerGeometry } from '../wall/geometry.ts';
+import { isStackedWall } from '../wall/band-model.ts';
+import { wallGeometryBands } from '../wall/geometry-bands.ts';
+import { wallGeometry, type LayerGeometry, type WallGeometry } from '../wall/geometry.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
@@ -115,8 +117,42 @@ function pairCuts(
   const h = wallHeight(m, w);
   const lv = slab.levels();
   if (lv.bottom >= h.top || lv.top <= h.bottom) return;
+  // Výškové pásy skladby (wall/band-model.ts): každý pás ve výšce desky má svoje výřezy, desku ořízne pás
+  // v polovině jejich společné výšky.
+  if (!isStackedWall(m, w)) {
+    const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
+    return bandCuts(m, w, slab, g, { wall: (i, c) => addTo(out.wall, i, c), slab: (c) => out.slab.push(c) });
+  }
+  const mid = (Math.max(lv.bottom, h.bottom) + Math.min(lv.top, h.top)) / 2;
+  const seen = new Set<number>();
+  for (const b of wallGeometryBands(m, w)) {
+    if (b.bottom >= lv.top || b.top <= lv.bottom) continue;
+    const first = !seen.has(b.band);
+    seen.add(b.band);
+    bandCuts(m, w, slab, b.geometry, {
+      wall: (i, c) => first && addTo(out.wall, bandLayer(i, b.band), c),
+      slab: (c) => b.bottom <= mid && b.top > mid && out.slab.push(c),
+    });
+  }
+}
+
+/** Klíč vrstvy ve výřezech: pořadí v pásu + výškový pás (první pás = samotné pořadí). */
+const bandLayer = (layer: number, band: number): number => layer + band * 1000;
+
+const addTo = (map: Map<number, PlanCut[]>, key: number, cuts: readonly PlanCut[]) =>
+  map.set(key, [...(map.get(key) ?? []), ...cuts]);
+
+/** Výřezy desky a stěny s jednou skladbou (geometrie `g`). */
+function bandCuts(
+  m: Model,
+  w: Wall,
+  slab: ReturnType<typeof slabFacts>,
+  g: WallGeometry,
+  out: { wall: (layer: number, cuts: readonly PlanCut[]) => unknown; slab: (cut: PlanCut) => unknown },
+) {
+  const { s } = slab;
+  const lv = slab.levels();
   const { polys: plan, box } = slab.plan();
-  const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
   const near = g.outlines.filter((o) => meets(o, box));
   if (!near.length) return;
   countWork('slabWallPair');
@@ -133,8 +169,8 @@ function pairCuts(
   g.layers.forEach((layer, i) => {
     if (wins && !far.has(i)) {
       const cuts = plan.flatMap(simplePieces).map((footprint) => ({ footprint, ...z, by: s.id }));
-      out.wall.set(i, [...(out.wall.get(i) ?? []), ...cuts]);
-    } else for (const p of layer.polygons) out.slab.push({ footprint: p, ...z, by: w.id });
+      out.wall(i, cuts);
+    } else for (const p of layer.polygons) out.slab({ footprint: p, ...z, by: w.id });
   });
 }
 
@@ -159,9 +195,9 @@ function computeCuts(m: Model): SlabWallCuts {
   return { wall, slab };
 }
 
-/** Výřezy desek ve vrstvě stěny. */
-export const wallLayerSlabCuts = (m: Model, wallId: Id, layer: number): readonly PlanCut[] =>
-  slabWallCuts(m).wall.get(wallId)?.get(layer) ?? [];
+/** Výřezy desek ve vrstvě stěny; `band` = výškový pás skladby, kterému vrstva patří. */
+export const wallLayerSlabCuts = (m: Model, wallId: Id, layer: number, band = 0): readonly PlanCut[] =>
+  slabWallCuts(m).wall.get(wallId)?.get(bandLayer(layer, band)) ?? [];
 
 /** Výřezy stěn v desce. */
 export const slabCutsByWalls = (m: Model, slabId: Id): readonly PlanCut[] =>

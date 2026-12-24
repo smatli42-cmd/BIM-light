@@ -2,7 +2,7 @@
 
 Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.1–2.3 a kroky 1–2 z oddílu 6. Schváleno a zapnuto
 natrvalo 2026-12-22 (staré formuláře stěn, desek a střech jsou smazané), ukázka `?ukazka=editor-typu-skladby`.
-Formát dat beze změny. Výškové pásy, zakončení vrstev a ustoupení soklu jsou až další krok.
+Formát dat beze změny. Výškové pásy a zakončení vrstev jsou samostatná funkce níže.
 
 ## Kde co je
 
@@ -60,7 +60,45 @@ Nové: rozdělit a kopírovat vrstvu, U, čelní prkno, žlab, Nový u střech, 
 14. **Stěna s více pásy** otevře horní (hlavní) pás a U se počítá pro něj; `type.thermal` umí i jiný (`bandIndex`).
 15. **Typ, který drží jen vikýř**, to v pruhu řekne („typ vikýře V1“); při mazání přejde i vikýř na náhradu.
 
-## Další krok (výškové pásy a zakončení vrstev)
+## Výškové pásy a zakončení vrstev (větev `nahledy/steny-pasy`)
 
-- `TypeRef.band` už pás nese; kresby stěny berou `band`. Přibudou sekce `bands` a `ends` v `sec-wall.tsx`.
-- Výpočet U je jeden (`thermalOf`), berou ho i popisky a výkaz stěn (`wallUValue`).
+Zadání: maketa editoru typů, stěna, varianta A (sekce `bands` a `ends`, oddíl 6 bod 6), základ 10
+a `rozhodnuti-prvky-stavby.md` („skládaná stěna“). Praxe: Revit má skládanou stěnu z podstěn s odsazením a zvlášť
+volbu zahnutí vrstev „u vložených prvků“ a „na koncích“; Archicad kreslí složený profil v půdorysu podle výšky roviny
+řezu. Sokl bývá aspoň 300 mm vysoký, s tenčí nenasákavou izolací a okapní hranou.
+
+### Akceptační list
+
+Stěna z ukázky: hlavní pás omítka 10 · zdivo 300 · izolace 160 · omítka 10 (480), sokl 300 mm vysoký s XPS 140
+(460), líc jádra průběžný, výška stěny 3000, délka 4000.
+
+1. **Pásy v editoru.** „+ Přidat pás“ udělá z jednoho pásu dva: sokl 300 a hlavní pás ve zbytku, se stejnou skladbou.
+   Pás jde rozdělit (800 → 400 + 400), přejmenovat výškou (300 → 500) a smazat (zbylý pás převezme výšku). Vrstvy
+   každého pásu se mění zvlášť. Každý krok je jeden příkaz a jeden krok Zpět.
+2. **Ustoupení soklu 20** nastaví XPS na 140, jádro se nehne. 0 vrátí 160. Pás bez vnější izolace se posune celý.
+3. **Půdorys** v rovině řezu 1000 ukáže hlavní pás (480), v rovině 200 sokl (460). **Řez** ukáže obě skladby nad sebou,
+   zdivo přes hranici bez čáry, XPS a izolaci s hranicí v 300. **Pohled** má v 300 vodorovnou čáru, **3D** ustoupený líc.
+4. **Čísla:** izolace 160 = 4 × 2,7 × 0,16 = 1,728 m³, XPS = 4 × 0,3 × 0,14 = 0,168 m³, zdivo 3,6 m³. Stejně ve
+   výkazu vrstev, ve 3D i v IFC. U má každý pás svoje a stěna průměr podle výšky pásů.
+5. **Zakončení:** volný konec i otvor umí žádné / vnější / vnitřní / obě. Výchozí „obě“ je přesně dnešní kresba.
+   „Vnější“ na volném konci přetáhne vnější omítku přes celé čelo, „žádné“ nechá vrstvy rovně useknuté.
+6. **Napojení:** roh i T se počítá v každé výšce s pásy, které tam jsou, bez mezer a překryvů, i když má soused jeden
+   pás nebo jinou výšku soklu. Dveře přes hranici pásů proříznou oba pásy a rám zůstane v jedné rovině. Totéž u
+   obloukové a lichoběžníkové stěny.
+7. **AI** založí pásy, ustoupení i zakončení příkazy a přečte je dotazem `wallType.list`.
+8. **Stěna s jedním pásem** se nezmění: všechny dosavadní zlaté snímky zůstávají.
+
+### Rozhodl Code (k potvrzení)
+
+16. **Hlavní pás je nejvyšší.** Referenční čára patří jemu, ostatní pásy se zarovnají na vnitřní líc jádra (jako Revit
+    „líc jádra“). Jedna hodnota `offset` u pásu ho posune ven nebo dovnitř.
+17. **Ustoupení soklu** mění tloušťku vnější izolace pásu, protože jádro v praxi stojí nad sebou. Bez izolace se posune
+    celý pás. Sdílená skladba dostane vlastní kopii, aby se nezměnil jiný typ.
+18. **Kóty, místnosti a výběr** čtou stěnu ve výšce 1000 mm nad podlažím jako dosud, půdorys kreslí pás ve své rovině.
+19. **Okno a dveře** mají jednu polohu rámu podle pásu ve výšce 1000 mm, i když otvor prochází soklem.
+20. **IFC:** jedna `IfcWall` s tělesy po pásech a materiály jako `IfcMaterialConstituentSet` s podíly; sada vrstev
+    (`IfcMaterialLayerSetUsage`) umí jen stálou skladbu. Stěny s jedním pásem se vyvážejí beze změny.
+21. **Hranice s ostěním (etapa O1):** tady je jen přetažení povrchu přes volný konec a do otvoru. Tvar ostění, zateplení
+    přes rám, parapet a nadpraží zůstávají u typu okna.
+
+Výpočet U je jeden (`thermalOf`), berou ho i popisky a výkaz stěn (`wallUValue`).

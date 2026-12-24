@@ -47,7 +47,10 @@ export function overlapCutters(model: Model, o: Opening, wall: Wall): FillCutter
   if (!s) return null;
   const { p, ext, vIns } = s;
   const [W, H, T] = [p.width, p.height, p.thickness];
-  return [prism(p, ext.ov, W - ext.ov, -OVER, vIns, 0, H - ext.ov), prism(p, 0, W, vIns, T + OVER, 0, H)];
+  return [
+    prism(p, ext.ov, W - ext.ov, -OVER - p.overExt, vIns, 0, H - ext.ov),
+    prism(p, 0, W, vIns, T + OVER + p.overInt, 0, H),
+  ];
 }
 
 /** Výřez pro 3D: hranoly a pás izolace v ostění (po stranách a nahoře) k líci rámu. */

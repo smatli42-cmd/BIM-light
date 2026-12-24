@@ -5,9 +5,12 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import type { Wall } from '../wall/types.ts';
+import { surfacePoint } from './frame.ts';
 import { roomFloor } from './room-finish.ts';
+import type { CoveringSurface } from './surface-types.ts';
 import { roomSurfaces } from './surfaces.ts';
 import type { CoveringType, FaceSide } from './types.ts';
 
@@ -26,13 +29,23 @@ export interface FinishWarning {
 const SIDE_TEXT: Readonly<Record<string, string>> = { ref: 'líc', opp: 'protější líc' };
 const FLOOR_KINDS: readonly CoveringType['kind'][] = ['floor-tiles', 'flooring'];
 
-/** Krajní vrstva skladby na straně líce (vrstvy jdou od referenční strany). */
-function outerLayers(m: Model, wall: Wall, side: FaceSide): WallLayer[] {
-  const type = m.wallTypes[wall.typeId];
-  if (!type || (side !== 'ref' && side !== 'opp')) return [];
-  return type.bands.flatMap((b) => {
+/** Výška plochy líce nad ±0,000 (od–do). */
+function zoneHeights(s: CoveringSurface): { v0: number; v1: number } {
+  const zs = s.polygons.flatMap((p) => p.outer).map((p) => surfacePoint(s.frame, p).z);
+  return { v0: Math.min(...zs), v1: Math.max(...zs) };
+}
+
+/**
+ * Krajní vrstva skladby na straně líce (vrstvy jdou od referenční strany) jen v pásech, které leží ve výšce
+ * plochy `zone` – omítka hlavního pásu se netýká obkladu soklu (R1208-1).
+ */
+function outerLayers(m: Model, wall: Wall, side: FaceSide, zone: { v0: number; v1: number }): WallLayer[] {
+  if (side !== 'ref' && side !== 'opp') return [];
+  const h = wallHeight(m, wall);
+  return h.bands.flatMap((b) => {
+    if (h.bands.length > 1 && (b.top <= zone.v0 + 1 || b.bottom >= zone.v1 - 1)) return [];
     const l = side === 'ref' ? b.layers[0] : b.layers[b.layers.length - 1];
-    return l ? [l] : [];
+    return l ? [l.layer] : [];
   });
 }
 
@@ -48,9 +61,9 @@ function plasterWarnings(m: Model, room: Room): FinishWarning[] {
     const key = `${s.wallId}:${s.side}:${t.id}`;
     const wall = m.elements[s.wallId] as Wall | undefined;
     if (seen.has(key) || !wall) continue;
-    seen.add(key);
-    const layer = outerLayers(m, wall, s.side).find((l) => isPlasterLayer(m, l));
+    const layer = outerLayers(m, wall, s.side, zoneHeights(s)).find((l) => isPlasterLayer(m, l));
     if (!layer) continue;
+    seen.add(key);
     const typeName = m.wallTypes[wall.typeId]?.name ?? '';
     out.push({
       code: 'plaster-twice',

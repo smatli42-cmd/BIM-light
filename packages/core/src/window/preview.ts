@@ -39,6 +39,8 @@ export function previewPlace(type: WindowType, mirror = false, thickness = PREVI
     thickness,
     vExt: 0,
     inward: -1,
+    overExt: 0,
+    overInt: 0,
     frameDepth: Math.max(0, Math.min(thickness - d, raw)),
     s0: 0,
     s1: type.width,
