@@ -7,21 +7,15 @@ import { sameData } from '../solids-3d/same-data.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { TERRAIN_VIEW, type TerrainView3d, type View3d } from '../view-3d/types.ts';
+import type { GraphicView } from '../view/types.ts';
 import { vec } from '../geometry/index.ts';
+import { TERRAIN_COLORS } from './colors.ts';
 import { houseShape } from './house-place.ts';
 import { boxPlanes, type HalfPlane } from './region.ts';
 import { terrainShape, type ShapeInput, type TerrainShape } from './surface-3d.ts';
 import type { Site, Terrain } from './types.ts';
 
-/** Výchozí barvy terénu (navrh-teren kap. 8, maketa D1); povrch přepíše styl nebo pravidlo (surfaceColor). */
-export const TERRAIN_COLORS = {
-  surface: '#c4ceac',
-  soil: '#baa484',
-  contour: '#8a5a2b',
-  /** Vrstevnice na leteckém snímku. */
-  contourOnPhoto: '#ffe28c',
-  parcel: '#d6423a',
-} as const;
+export { TERRAIN_COLORS } from './colors.ts';
 
 /** Vrstevnice po 0,5 m, každá pátá silná (navrh-teren 3.4). */
 const INTERVAL = { step: 500, major: 5 } as const;
@@ -36,7 +30,7 @@ export interface TerrainColors {
 
 export const terrainOptions = (v: View3d): TerrainView3d => ({ ...TERRAIN_VIEW, ...v.terrain });
 
-const factsOf = (t: Terrain): ElementFacts => ({
+export const terrainFacts = (t: Terrain): ElementFacts => ({
   id: t.id,
   category: 'terrain',
   discipline: 'architecture',
@@ -46,19 +40,19 @@ const factsOf = (t: Terrain): ElementFacts => ({
   materialIds: [],
 });
 
-/** Je terén ve 3D pohledu vidět? (vrstva, pravidla, skryté prvky, dočasné skrytí a izolace) */
-export function terrainShown(m: Model, v: View3d): boolean {
+/** Je terén v pohledu vidět? (vrstva, pravidla, skryté prvky, dočasné skrytí a izolace) */
+export function terrainShown(m: Model, v: GraphicView): boolean {
   const t = m.site?.terrain;
   if (!t) return false;
   if (!categoryState(m.display, v, 'terrain').visible || v.hiddenElements?.includes(t.id)) return false;
   const temp = v.temporary;
   if (temp && temp.elementIds.includes(t.id) !== (temp.mode === 'isolate')) return false;
-  return resolveGraphics(m.display, v, factsOf(t)).effect.visible;
+  return resolveGraphics(m.display, v, terrainFacts(t)).effect.visible;
 }
 
 export function terrainColors(m: Model, v: View3d, photo: boolean): TerrainColors {
   const t = m.site?.terrain;
-  const effect = t && resolveGraphics(m.display, v, factsOf(t)).effect;
+  const effect = t && resolveGraphics(m.display, v, terrainFacts(t)).effect;
   return {
     surface: effect?.surfaceColor ?? TERRAIN_COLORS.surface,
     soil: TERRAIN_COLORS.soil,

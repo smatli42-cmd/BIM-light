@@ -22,6 +22,7 @@ import { WALL_ITEMS } from '../../wall/draw-items.ts';
 import { WINDOW_ITEMS } from '../../window/draw-items.ts';
 import { ROOF_WINDOW_ITEMS } from '../../roof-window/draw-items.ts';
 import { SITE_ITEMS } from '../../site-plan/draw-items.ts';
+import { TERRAIN_ITEMS } from '../../terrain/drawing/draw-items.ts';
 import type { DrawItem } from './types.ts';
 
 /** Všechny položky v pořadí skupin okna Nastavení zobrazení. */
@@ -46,6 +47,7 @@ const ALL = [
   ...ROOM_ITEMS,
   ...SECTION_ITEMS,
   ...FOOTING_ITEMS,
+  ...TERRAIN_ITEMS,
   ...SITE_ITEMS,
 ] as const;
 

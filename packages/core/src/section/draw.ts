@@ -45,6 +45,7 @@ import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.
 import { drawCabinetSectionMarks } from '../cabinet/section.ts';
 import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
+import { drawingTerrain } from '../terrain/drawing/index.ts';
 import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
@@ -262,6 +263,8 @@ function buildSection(input: Model, sectionId: Id) {
   const els = sectionElements(model, s);
   const m = els.model;
   const { cut: cutItems, proj, fills } = sectionItems(m, s, els, f, log);
+  // Terén (terrain/drawing): zemina zakryje, co je za ní; bez terénu se nic nemění.
+  const ground = drawingTerrain(model, s, f, { els, cut: cutItems, proj });
   // Kusy spojené (section/joins.ts); zakrývání bere plochu před spojením (bez zdvojené hrany trámu za rovinou).
   const joined = joinSectionCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
@@ -271,7 +274,7 @@ function buildSection(input: Model, sectionId: Id) {
     s,
     { els, frame: f, proj, cut: cutItems, fills },
     [
-      ...underlay(m, s, f, proj, cutItems, log),
+      ...underlay(m, s, f, ground.proj, ground.covers, log),
       // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
       ...withoutSeams(
         withoutWallSeams(
@@ -279,10 +282,10 @@ function buildSection(input: Model, sectionId: Id) {
           f,
           proj,
           drawProjection(
-            proj,
-            cutItems,
+            ground.proj,
+            ground.cut,
             ceilingSeamsOf(m, els.slabs, f),
-            fillCutOccluders(fills),
+            [...fillCutOccluders(fills), ...ground.occluders],
             stairHiddenIds(m, s),
           ),
         ),
@@ -294,6 +297,7 @@ function buildSection(input: Model, sectionId: Id) {
       ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
       ...beamCutCrosses(model, joined),
       ...stairSteelFills(model, joined),
+      ...ground.primitives,
       ...drawLevels({
         ...ext,
         range: s.range,

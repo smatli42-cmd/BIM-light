@@ -54,6 +54,7 @@ import { drawableModel } from '../draw-guard/drawable.ts';
 import { each, group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { ElementKind } from '../rules/kind-types.ts';
 import { drawSitePlan, type SiteScreen } from '../site-plan/draw.ts';
+import { drawPlanTerrain } from '../terrain/drawing/plan.ts';
 import { drawFoundationPlan } from './draw-foundation.ts';
 import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
@@ -216,6 +217,8 @@ export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing
   // Popis střešního okna leží u okapu přes zeď – kreslí se s popisky nad stěnami (fronta-nalezu-2 DP-14).
   const holes = part('slabOpening', () => drawSlabOpenings(model, view, log));
   return finish([
+    // Terén pod vším ostatním (navrh-teren T1b); bez terénu nic.
+    ...part('slab', () => drawPlanTerrain(model, view)),
     ...part('slab', () => drawSlabs(model, view, log)),
     ...holes.filter((p) => p.kind !== 'text'),
     ...part('room', () => drawFloorFills(model, view, log)),
