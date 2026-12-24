@@ -116,7 +116,7 @@ export const cabinetSetGlazing = defineCommand<Params>({
         return { ...rest, glazing: glazingFrom(p, sp.glazing, materialId) } as typeof n;
       }) as N;
     const r = p.fronts ? changeFronts(m, p.cabinetId, edit) : change(m, p.cabinetId, edit);
-    checkFits(r.model, p);
+    checkFits(r.model, m, p);
     return r;
   },
 });
@@ -132,7 +132,7 @@ function spaceAt(root: GridNode<FrontCell> | undefined, path: GridPath): FrontCe
 }
 
 /** Vlysy se musí do dvířek vejít (světlost skla aspoň 20 mm). */
-function checkFits(model: Model, p: Params): void {
+function checkFits(model: Model, was: Model, p: Params): void {
   if (p.kind !== 'frame') return;
   const c = cabinetOf(model, p.cabinetId);
   if (!c.corpus) return;
@@ -147,5 +147,5 @@ function checkFits(model: Model, p: Params): void {
       'invalid',
       `Vlysy ${g.stile} / ${g.rail} mm se do dvířek ${Math.round(thin.length)} × ${Math.round(thin.width)} mm nevejdou`,
     );
-  checkFrameCutouts(model, c, (b) => doors.includes(b));
+  checkFrameCutouts(model, c, (b) => doors.includes(b), { model: was, body: was.cabinets[c.id] });
 }

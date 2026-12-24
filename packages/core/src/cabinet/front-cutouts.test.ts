@@ -95,4 +95,15 @@ describe(N, () => {
     x.run('cutout.remove', { boardId: x.door().id, cutoutId });
     set();
   });
+
+  it(`${N}: výřez, který po zúžení skříně zasahuje do rámu, nebrání úpravě stylu`, () => {
+    const x = cab();
+    x.run('cabinet.setFrontStyle', { path: [], template: 'ramove-dub' });
+    x.cut();
+    x.run('cabinet.setCorpus', { width: 480 });
+    const styleId = Object.keys(x.f.model.frontStyles)[0]!;
+    x.f.run('frontStyle.update', { styleId, name: 'Rámová – kuchyň' });
+    expect(x.f.model.frontStyles[styleId]!.name).toBe('Rámová – kuchyň');
+    x.run('cabinet.setFrontStyle', { path: [], styleId });
+  });
 });

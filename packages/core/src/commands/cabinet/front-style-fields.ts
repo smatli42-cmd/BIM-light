@@ -154,27 +154,43 @@ export function styleMaterial(
   return { model: r.model, id: r.id };
 }
 
-/** Rám nového stylu nebo prosklení nesmí jít přes ruční výřez čela (RN-79). */
-export function checkFrameCutouts(m: Model, body: CabinetBody, on: (b: Board) => boolean): void {
+/**
+ * Výřezy čel `on` nesmí zasahovat do rámu. Čelo, kterému výřez do rámu zasahoval už před úpravou (`was`; třeba po
+ * zúžení skříně), se nehlídá – jinak by nešlo změnit ani název nebo materiál stylu.
+ */
+export function checkFrameCutouts(
+  m: Model,
+  body: CabinetBody,
+  on: (b: Board) => boolean,
+  was?: { readonly model: Model; readonly body: CabinetBody | undefined },
+): void {
+  const had = (id: Id): boolean => {
+    const b = was?.body?.boards.find((x) => x.id === id);
+    return !!was?.body && !!b && !!frameCutoutProblem(was.model, was.body, b);
+  };
   for (const b of body.boards) {
     const why = isFront(b) && on(b) ? frameCutoutProblem(m, body, b) : null;
-    if (why) fail('invalid', `${why} (smaž nebo zmenši výřez, nebo zúž vlysy)`);
+    if (why && !had(b.id)) fail('invalid', `${why} (smaž nebo zmenši výřez, nebo zúž vlysy)`);
   }
 }
 
 /** Vlysy rámového stylu se musí vejít do všech čel skříní i typů skříní, která ho mají (světlost aspoň 20 mm). */
-export function checkStyleFits(model: Model, styleId: Id, cabinetIds?: readonly Id[]): void {
+export function checkStyleFits(model: Model, was: Model, styleId: Id, cabinetIds?: readonly Id[]): void {
   const s = model.frontStyles[styleId];
   if (s?.kind !== 'frame') return;
-  const bodies: { name: string; body: CabinetBody }[] = [
+  const bodies: { name: string; body: CabinetBody; old: CabinetBody | undefined }[] = [
     ...Object.values(model.cabinets)
       .filter((c) => !cabinetIds || cabinetIds.includes(c.id))
-      .map((c) => ({ name: `skříně ${c.name}`, body: c })),
+      .map((c) => ({ name: `skříně ${c.name}`, body: c, old: was.cabinets[c.id] })),
     ...(cabinetIds
       ? []
-      : Object.values(model.cabinetTypes).map((t) => ({ name: `typu ${t.name}`, body: t.body }))),
+      : Object.values(model.cabinetTypes).map((t) => ({
+          name: `typu ${t.name}`,
+          body: t.body,
+          old: was.cabinetTypes[t.id]?.body,
+        }))),
   ];
-  for (const { name, body } of bodies) {
+  for (const { name, body, old } of bodies) {
     const thin = body.boards.find(
       (b) =>
         isFront(b) &&
@@ -187,6 +203,7 @@ export function checkStyleFits(model: Model, styleId: Id, cabinetIds?: readonly 
         `Vlysy ${s.stile} / ${s.rail} mm stylu „${s.name}“ se do čela ${Math.round(thin.length)} × ` +
           `${Math.round(thin.width)} mm ${name} nevejdou`,
       );
-    checkFrameCutouts(model, body, (b) => frontCellOf(body, b)?.styleId === styleId);
+    const styled = (b: Board) => frontCellOf(body, b)?.styleId === styleId;
+    checkFrameCutouts(model, body, styled, { model: was, body: old });
   }
 }

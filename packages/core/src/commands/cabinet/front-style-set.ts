@@ -80,7 +80,7 @@ export const cabinetSetFrontStyle = defineCommand<Params>({
         return { ...sp, styleId: p.styleId } as typeof n;
       }) as N;
     const r = p.fronts ? changeFronts(model, p.cabinetId, edit) : change(model, p.cabinetId, edit);
-    if (p.styleId) checkStyleFits(r.model, p.styleId, [p.cabinetId]);
+    if (p.styleId) checkStyleFits(r.model, model0, p.styleId, [p.cabinetId]);
     return r;
   },
 });

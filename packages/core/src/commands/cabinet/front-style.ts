@@ -134,7 +134,7 @@ export const frontStyleUpdate = defineCommand<StyleFields & { styleId: Id }>({
       ...(was.source ? { source: was.source } : {}),
     } as FrontStyle;
     const m = put(r.model, style);
-    checkStyleFits(m, was.id);
+    checkStyleFits(m, model, was.id);
     return { model: m };
   },
 });
