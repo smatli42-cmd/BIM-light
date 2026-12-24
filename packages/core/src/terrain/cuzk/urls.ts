@@ -109,3 +109,10 @@ export const cadastreImageUrl = (b: JtskBox, size: Pixels) =>
     HEIGHT: size.h,
     FORMAT: 'image/jpeg',
   });
+
+/**
+ * Stránka Nahlížení do katastru s parcelou v bodě `at`. Program ji nestahuje: otevře ji uživatel tlačítkem ve svém
+ * prohlížeči, proto není mezi povolenými službami.
+ */
+export const cadastreViewUrl = ([e, n]: readonly [number, number]) =>
+  query('https://nahlizenidokn.cuzk.gov.cz/MapaIdentifikace.aspx', { l: 'KN', x: Math.round(e), y: Math.round(n) });

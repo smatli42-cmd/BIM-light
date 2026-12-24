@@ -3,6 +3,7 @@
 import {
   drawView,
   jtskToPlan,
+  planFrame,
   SITE_ROLE,
   type Drawing,
   type PlacedNumber,
@@ -82,7 +83,12 @@ function drawPicked(r: RenderContext, surface: SiteSurface, d: Drawing) {
   ctx.save();
   ctx.globalAlpha = 0.1;
   ctx.fillStyle = MARK_COLOR.select;
-  pathOf(r, (p.rings[0] ?? []).map((q) => jtskToPlan(s.model.project.georef, q)), true); // prettier-ignore
+  const g = planFrame(s.model.project.georef, surface.view?.sitePlan);
+  pathOf(
+    r,
+    (p.rings[0] ?? []).map((q) => jtskToPlan(g, q)),
+    true,
+  );
   ctx.fill();
   ctx.restore();
   const n = tool.picked;

@@ -1,197 +1,57 @@
 // Okno Přidat podklady (navrh-situace 6.1, maketa PK1) bez obrazovky: pro který výkres, co stáhnout, kde je výřez a co
 // se povedlo. Do sítě jdou jen metody search, pick, showMap a download; zadání a tažení rámečku neposílají nic.
 import {
-  backdropBytes,
   boxAround,
   CuzkError,
-  dotOnPaper,
+  fetchAreas,
+  fetchPart,
   fetchPhoto,
   fetchSiteParcels,
-  houseShape,
   insideCz,
-  isPlaced,
   NO_CADASTRE_MAP,
   OUTSIDE,
-  photoSize,
-  placedAt,
   searchPlaces,
-  SHARP_DOT,
-  SITE_SHEETS,
-  siteCenter,
-  toJtsk,
+  SITE_PARTS,
+  type FetchedParts,
   type Georeference,
   type Id,
   type JtskBox,
   type JtskPoint,
   type Model,
-  type Parcel,
-  type Place,
-  type SiteSheet,
-  type SiteSheetKey,
+  type SitePart,
+  type SitePresetKey,
 } from '@bim-light/core';
-import { messageOf, type Net, type Photo } from '../terrain/wizard-data.ts';
+import { messageOf, type Net } from '../terrain/wizard-data.ts';
+import { BackdropOrder, type Job } from './add-order.ts';
 
-export type Part = 'parcels' | 'photo';
-export interface Job {
-  readonly part: Part;
-  readonly state: 'run' | 'ok' | 'fail';
-  readonly text: string;
-}
 export interface Got {
   readonly box: JtskBox;
-  readonly scale: number;
-  parcels?: readonly Omit<Parcel, 'id'>[];
-  photo?: Photo;
+  readonly parts: FetchedParts;
+  /** Předvolba výkresu, kterou má pohled dostat; chybí = nechat pohled, jak je. */
+  readonly preset?: SitePresetKey;
+  /** Měřítko a výřez pohledu; chybí = rozhodne předvolba, nebo zůstanou. */
+  readonly frame?: { readonly scale: number };
   /** Nová poloha projektu, který ji ještě neměl. */
-  georef?: Georeference;
+  readonly georef?: Georeference;
 }
 
 /** Přehledná mapa v okně (m) a její body: vejde se do ní výřez C.1 i s okolím. */
 const OVERVIEW = { width: 1100, depth: 1000 };
 const OVERVIEW_PX = { w: 1430, h: 1300 };
-/** Nejmenší a největší výřez při tažení za roh (m). */
-const SIDE = [20, 1000] as const;
-const PARTS: readonly Part[] = ['parcels', 'photo'];
-
-/** Výkres podle měřítka pohledu. */
-const sheetFor = (scale: number): SiteSheet =>
-  SITE_SHEETS[scale >= 1000 ? 0 : scale > 250 ? 1 : 2] as SiteSheet;
-
-export class BackdropAdder {
-  sheet: SiteSheet;
-  /** Rozměr výřezu (m); tažením za roh se liší od výkresu. */
-  size: { readonly width: number; readonly depth: number };
-  center: JtskPoint | null;
-  want: Readonly<Record<Part, boolean>> = { parcels: true, photo: true };
-  busy: 'search' | 'map' | 'download' | null = null;
-  jobs: readonly Job[] = [];
-  error: string | null = null;
-  places: readonly Place[] = [];
-  picked = -1;
-  text = '';
-  /** Mapa v okně stažená tlačítkem Ukázat mapu; do projektu nejde. */
-  map: { photo?: Photo; parcels?: readonly Omit<Parcel, 'id'>[] } = {};
-  /** Projekt bez polohy: stavba bude stát tady. */
-  place: JtskPoint | null = null;
+export class BackdropAdder extends BackdropOrder {
   /** Roste s každým dotazem a zavřením: pozdní odpověď se zahodí. */
   private turn = 0;
 
   constructor(
-    private readonly current: () => Model,
-    readonly viewId: Id,
+    current: () => Model,
+    viewId: Id,
     private readonly net: Net,
-    /** Dnešní den RRRR-MM-DD. */
-    readonly today: string,
-    private readonly changed: () => void,
+    today: string,
+    changed: () => void,
     /** Uloží stažené do projektu jedním krokem Zpět. */
     private readonly save: (got: Got) => boolean,
   ) {
-    const v = this.model.views[viewId];
-    this.sheet = sheetFor(v?.scale ?? 200);
-    this.size = this.sheet;
-    const g = this.model.project.georef;
-    const f = v?.crop;
-    this.center =
-      f && isPlaced(g)
-        ? [(f.min.x + f.max.x) / 2000 - g.sjtskY, (f.min.y + f.max.y) / 2000 - g.sjtskX]
-        : siteCenter(this.model);
-  }
-
-  get model(): Model {
-    return this.current();
-  }
-
-  get placed(): boolean {
-    return isPlaced(this.model.project.georef);
-  }
-
-  get box(): JtskBox | null {
-    return this.center && boxAround(this.center, this.size);
-  }
-
-  /** Přehledová mapa v okně už je stažená. */
-  get overview(): boolean {
-    return !!this.map.photo;
-  }
-
-  /** Červený obrys na mapě: řešené pozemky, jinak stavba (S-JTSK). */
-  get subject(): readonly (readonly JtskPoint[])[] {
-    const own = (this.model.site?.parcels ?? []).filter((p) => p.role === 'subject');
-    if (own.length) return own.flatMap((p) => p.rings);
-    const g = this.georef;
-    return g ? houseShape(this.model).places.map((p) => p.ring.map((q) => toJtsk(g, q))) : [];
-  }
-
-  /** Poloha projektu, jaká bude po stažení. */
-  private get georef(): Georeference | null {
-    const g = this.model.project.georef;
-    if (this.placed) return g;
-    const b = houseShape(this.model).box;
-    const at = b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 };
-    return this.place && placedAt(g, at, this.place);
-  }
-
-  /** Parcely známé v okně: z projektu a z Ukázat mapu. */
-  get knownParcels(): readonly Pick<Parcel, 'rings' | 'number' | 'cadastre'>[] {
-    return this.map.parcels ?? this.model.site?.parcels ?? [];
-  }
-
-  /** Snímky do mapy v okně, odspodu od největšího. */
-  get pictures(): readonly Photo[] {
-    const own = [...(this.model.site?.images ?? []), ...(this.map.photo ? [this.map.photo] : [])];
-    return own.filter((i) => i.data).sort((a, b) => b.box.x1 - b.box.x0 - (a.box.x1 - a.box.x0));
-  }
-
-  get bytes(): number {
-    return backdropBytes({ ...this.sheet, ...this.size }, this.want.photo, this.want.parcels);
-  }
-
-  /** Bod snímku (m): velký výřez služba nedá jemněji. */
-  get pixel(): number {
-    const { w } = photoSize({ ...this.sheet, ...this.size });
-    return Math.max(this.sheet.pixel, this.size.width / w);
-  }
-
-  /** Bod snímku na papíře (mm) a je-li ostrý. */
-  get dot(): { readonly mm: number; readonly sharp: boolean } {
-    const mm = dotOnPaper({ pixel: this.pixel, scale: this.sheet.scale });
-    return { mm, sharp: mm < SHARP_DOT };
-  }
-
-  // --- Zadání: nic neposílá ---
-
-  setText(text: string) {
-    this.text = text;
-  }
-
-  setSheet(key: SiteSheetKey) {
-    this.sheet = SITE_SHEETS.find((x) => x.key === key) ?? this.sheet;
-    this.size = this.sheet;
-    this.touched();
-  }
-
-  setWant(part: Part, on: boolean) {
-    this.want = { ...this.want, [part]: on };
-    this.touched();
-  }
-
-  moveTo(p: JtskPoint) {
-    if (this.busy) return;
-    this.center = p;
-    this.touched();
-  }
-
-  resize(width: number, depth: number) {
-    if (this.busy) return;
-    const fit = (v: number) => Math.round(Math.min(SIDE[1], Math.max(SIDE[0], v)));
-    this.size = { width: fit(width), depth: fit(depth) };
-    this.touched();
-  }
-
-  /** Nové zadání: výsledky dřívějšího stažení už k němu nepatří. */
-  private touched() {
-    this.jobs = [];
-    this.changed();
+    super(current, viewId, today, changed);
   }
 
   // --- Síť: jen Enter, výsledek hledání, Ukázat mapu a Stáhnout ---
@@ -224,19 +84,43 @@ export class BackdropAdder {
   download(): Promise<void> {
     return this.start('download', async (live) => {
       const box = this.box as JtskBox;
-      const got: Got = { box, scale: this.sheet.scale };
       const done = this.jobs.filter((j) => j.state === 'ok');
       this.jobs = done;
-      const todo = PARTS.filter((p) => this.want[p] && !done.some((j) => j.part === p));
-      await Promise.all(todo.map((p) => this.job(p, live, () => this.load(p, got))));
-      if (!live() || !(got.parcels || got.photo)) return;
-      const georef = this.placed ? null : this.georef;
-      if (georef) got.georef = georef;
-      if (this.save(got)) return;
+      const todo = SITE_PARTS.filter((p) => this.want[p] && !done.some((j) => j.part === p));
+      await this.findAreas(box, todo, live);
+      const got: Partial<Record<SitePart, FetchedParts>> = {};
+      await Promise.all(
+        todo.map((p) => this.job(p, live, async () => void (got[p] = await this.load(p, box)))),
+      );
+      const saved = SITE_PARTS.filter((p) => got[p]);
+      if (!live() || !saved.length) return;
+      const parts = Object.assign({ ...(this.areas && { areas: this.areas }) }, ...Object.values(got));
+      if (this.save(this.order(box, parts))) return;
       // Neuložené se příště stáhne znovu, jinak by okno skončilo, jako by v projektu bylo.
-      this.jobs = this.jobs.filter((j) => !got[j.part]);
+      this.jobs = this.jobs.filter((j) => !saved.includes(j.part));
       this.error = 'Stažená data se nepodařilo uložit, projekt se nezměnil. Stáhni je znovu.';
     });
+  }
+
+  /** Území bez digitální mapy: místo kresby stáhne její obrázek. */
+  usePicture(): Promise<void> {
+    const failed = (p: SitePart) => this.jobs.some((j) => j.part === p && j.state === 'fail');
+    const parcels = this.want.parcels && !failed('parcels');
+    this.want = { ...this.want, parcels, cadastre: false, picture: true };
+    this.jobs = this.jobs.filter((j) => this.want[j.part]);
+    return this.download();
+  }
+
+  private order(box: JtskBox, parts: FetchedParts): Got {
+    const georef = this.placed ? null : this.georef;
+    const crop = this.model.views[this.viewId]?.crop;
+    return {
+      box,
+      parts,
+      ...(this.presets && { preset: this.sheet.key }),
+      ...((this.moved || (!this.presets && !crop)) && { frame: { scale: this.sheet.scale } }),
+      ...(georef && { georef }),
+    };
   }
 
   /** Všechno zaškrtnuté je v projektu. */
@@ -252,17 +136,20 @@ export class BackdropAdder {
     const at = this.places[i]?.at;
     if (!at) return;
     if (!insideCz(...at)) throw new CuzkError(OUTSIDE);
-    Object.assign(this, { picked: i, center: at, place: at, map: {} });
+    const center = this.beside(at);
+    Object.assign(this, { picked: i, center, home: center, place: at, map: {}, areas: null, moved: false });
   }
 
-  private async load(part: Part, got: Got) {
-    if (part === 'photo') {
-      const data = await fetchPhoto(this.net, got.box, photoSize({ ...this.sheet, ...this.size }));
-      got.photo = { box: got.box, data };
-      return;
-    }
-    const { parcels } = await fetchSiteParcels(this.net, got.box);
-    got.parcels = parcels;
+  private load(part: SitePart, box: JtskBox): Promise<FetchedParts> {
+    const { size, sheet, areas } = this;
+    return fetchPart(this.net, part, { box, size, sheet, ...(areas && { areas }) });
+  }
+
+  /** Názvy území a jestli mají digitální mapu; bez odpovědi se parcely stáhnou i tak. */
+  private async findAreas(box: JtskBox, todo: readonly SitePart[], live: () => boolean) {
+    if (this.areas || !(todo.includes('parcels') || todo.includes('cadastre'))) return;
+    const areas = await fetchAreas(this.net, box).catch(() => null);
+    if (live()) this.areas = areas;
   }
 
   private async loadMap(live: () => boolean) {
@@ -271,6 +158,7 @@ export class BackdropAdder {
     const [photo, parcels] = await Promise.allSettled([
       fetchPhoto(this.net, around, OVERVIEW_PX),
       fetchSiteParcels(this.net, box),
+      this.findAreas(box, ['parcels'], live),
     ]);
     if (!live()) return;
     if (photo.status === 'fulfilled') this.map.photo = { box: around, data: photo.value };
@@ -279,7 +167,7 @@ export class BackdropAdder {
     if (photo.status === 'rejected') throw photo.reason;
   }
 
-  private async job(part: Part, live: () => boolean, work: () => Promise<void>) {
+  private async job(part: SitePart, live: () => boolean, work: () => Promise<void>) {
     const report = (state: Job['state'], text: string) => {
       if (!live()) return;
       this.jobs = [...this.jobs.filter((j) => j.part !== part), { part, state, text }];

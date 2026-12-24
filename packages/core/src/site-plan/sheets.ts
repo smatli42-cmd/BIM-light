@@ -52,15 +52,6 @@ export const photoSize = (s: Pick<SiteSheet, 'width' | 'depth' | 'pixel'>) => ({
   h: Math.min(4096, Math.round(s.depth / s.pixel)),
 });
 
-/** Bajtů JPEG na bod snímku (změřeno 23. 12. 2026: Praha 0,17 až 0,36). */
-const BYTES_PER_POINT = 0.36;
-/** Přírůstek projektu (B): snímek uložený v textu (o třetinu větší) a parcely asi 1 kB na kus, 13 na hektar. */
-export function backdropBytes(s: SiteSheet, photo: boolean, parcels: boolean): number {
-  const { w, h } = photoSize(s);
-  const area = (s.width * s.depth) / 10_000;
-  return (photo ? w * h * BYTES_PER_POINT : 0) + (parcels ? Math.max(20, area * 13) * 1000 : 0);
-}
-
 /** Bod snímku na papíře (mm); od 0,5 mm je snímek při čtení výkresu neostrý. */
 export const dotOnPaper = (s: Pick<SiteSheet, 'pixel' | 'scale'>): number => (s.pixel * 1000) / s.scale;
 export const SHARP_DOT = 0.5;

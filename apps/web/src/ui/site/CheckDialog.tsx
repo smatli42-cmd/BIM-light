@@ -23,7 +23,7 @@ function Row({ c, r }: { c: BackdropCheck; r: CheckRow }) {
   return (
     <div
       class="sp-check"
-      data-testid={`check-${r.key === 'parcels' ? 'parcels' : 'photo'}`}
+      data-testid={`check-${['parcels', 'cadastre', 'names'].includes(r.key) ? r.key : 'photo'}`}
       data-state={r.state}
     >
       <span class={`tw-note ${cls}`}>

@@ -3,6 +3,7 @@
 import {
   insideRings,
   jtskToPlan,
+  planFrame,
   siteCredit,
   siteNumbers,
   type Parcel,
@@ -10,7 +11,7 @@ import {
   type Vec2,
   type View,
 } from '@bim-light/core';
-import { pickedParcel, pickParcel } from '../../session/site-ui.ts';
+import { pickedParcel, pickParcel, siteUi } from '../../session/site-ui.ts';
 import type { Session } from '../../session/session.ts';
 import { EMPTY_OVERLAY, type KeyInfo, type PointerInfo, type Tool } from '../types.ts';
 
@@ -25,8 +26,8 @@ interface Drag {
 }
 
 /** Parcela pod bodem situace (mm); menší má přednost před větší kolem ní. */
-export function parcelAt(s: Session, p: Vec2): Parcel | null {
-  const g = s.model.project.georef;
+export function parcelAt(s: Session, v: View | null, p: Vec2): Parcel | null {
+  const g = planFrame(s.model.project.georef, v?.sitePlan);
   const under = (s.model.site?.parcels ?? []).filter((x) =>
     insideRings(
       p,
@@ -80,6 +81,7 @@ export class SiteTool implements Tool {
   hint = () => {
     if (this.drag?.moving) return 'Pusť číslo na novém místě. Esc ho vrátí.';
     if (this.s.tool.id !== 'select') return 'Do situace se zatím nekreslí. Stavbu kresli v půdorysu.';
+    if (siteUi(this.s).tableOf === this.view()?.id) return 'Tabulku vložíš na výkres jako každý výkaz.';
     if (this.picked) return 'Číslo táhni, nebo ho vrať na místo z katastru.';
     const v = this.view();
     const credit = v && siteCredit(this.s.model, v);
@@ -90,7 +92,7 @@ export class SiteTool implements Tool {
     if (p.button !== 0) return;
     const n = this.numberAt(p.world);
     this.drag = n && { n, from: p, at: n.at, moving: false };
-    pickParcel(this.s, n?.parcel.id ?? parcelAt(this.s, p.world)?.id ?? null);
+    pickParcel(this.s, n?.parcel.id ?? parcelAt(this.s, this.view(), p.world)?.id ?? null);
   }
 
   move(p: PointerInfo) {

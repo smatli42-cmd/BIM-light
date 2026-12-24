@@ -1,5 +1,7 @@
 // Služby ČÚZK pro testy průvodce a e2e: vymyšlený kopec v přesném tvaru skutečných odpovědí. Skutečné služby se
 // v testech nikdy nevolají. V programu se nepoužívá.
+import { mapAnswer } from './fake-cuzk-map.ts';
+
 const LATTICE = 128;
 
 /** Výška vymyšleného kopce (m Bpv) v bodě S-JTSK. */
@@ -51,7 +53,9 @@ const json = (v: unknown) => new TextEncoder().encode(JSON.stringify(v));
 /** Odpověď podle adresy; snímek je jen hlavička JPEG o objednané velikosti (e2e dodá skutečný obrázek). */
 export function answer(url: string): Uint8Array {
   const q = new URL(url, 'https://ags.cuzk.gov.cz/').searchParams;
-  const size = (q.get('size') ?? '').split(',').map(Number);
+  const map = mapAnswer(url);
+  if (map) return map;
+  const size = (q.get('size') ?? `${q.get('WIDTH')},${q.get('HEIGHT')}`).split(',').map(Number);
   const box = (q.get('bbox') ?? '').split(',').map(Number);
   if (url.includes('findAddressCandidates'))
     return json({
@@ -72,7 +76,7 @@ export function answer(url: string): Uint8Array {
     const [w, h] = size as [number, number];
     return tiff(box, ((box[2] as number) - (box[0] as number)) / w, w, h);
   }
-  if (url.includes('ORTOFOTO')) {
+  if (/ORTOFOTO|ZTM|wms\.asp/.test(url)) {
     const [w, h] = size as [number, number];
     return Uint8Array.from([
       255,

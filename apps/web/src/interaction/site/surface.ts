@@ -5,6 +5,7 @@ import {
   siteFrame,
   siteGraphics,
   siteHouse,
+  planFrame,
   type Id,
   type PlanBox,
   type View,
@@ -67,7 +68,7 @@ export class SiteSurface implements Surface {
   /** Celý výřez situace, nebo jen stavba. */
   zoomTo(onlyHouse: boolean) {
     const v = this.view;
-    const house = siteHouse(this.s.model)?.box;
+    const house = siteHouse(this.s.model, planFrame(this.s.model.project.georef, v?.sitePlan))?.box;
     const b = (onlyHouse && house) || (v && siteFrame(this.s.model, v));
     if (b) this.fit(b, onlyHouse ? 80 : 0);
   }

@@ -1,4 +1,4 @@
-// Okna situace bez prohlížeče (docs/navrh-situace.md kap. 8, etapa S1). Služby ČÚZK jsou náhradní (terrain/fake-cuzk.ts).
+// Okno Situace bez prohlížeče (docs/navrh-situace.md kap. 8, etapa S1).
 import {
   buildSample,
   findSample,
@@ -6,7 +6,6 @@ import {
   SITE_ROLE,
   siteNumbers,
   viewBackdrops,
-  type DownloadRequest,
   type View,
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
@@ -17,39 +16,11 @@ import { Viewport } from '../../canvas/viewport.ts';
 import { viewDrawing } from '../../render/drawings.ts';
 import { windowSite } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
-import { pickedParcel, siteUi } from '../../session/site-ui.ts';
+import { pickedParcel } from '../../session/site-ui.ts';
 import { openInActive } from '../../session/windows.ts';
-import { answer } from '../terrain/fake-cuzk.ts';
-import { closeAdd, newSite, openAdd, openCheck } from './open.ts';
+import { newSite } from './open.ts';
 import { moveBackdrop, setBackdrop } from './BackdropList.tsx';
-
-const dead = () => Promise.reject(Object.assign(new Error('x'), { name: 'TimeoutError' }));
-
-function network(over: (url: string) => Promise<Uint8Array> | undefined = () => undefined) {
-  const asked: DownloadRequest[] = [];
-  return {
-    asked,
-    net: {
-      download: (r: DownloadRequest) => {
-        asked.push(r);
-        return over(r.url) ?? Promise.resolve(answer(r.url));
-      },
-    },
-  };
-}
-
-/** Prázdný projekt s polohou a otevřenou situací. */
-function empty() {
-  const s = new Session();
-  s.run('project.setGeoreference', {
-    ...s.model.project.georef,
-    sjtskY: 741_485,
-    sjtskX: 1_044_032,
-    elevationBpv: 244.05,
-  });
-  newSite(s);
-  return { s, view: () => windowSite(s, s.active) as View };
-}
+import { empty } from './site-kit.ts';
 
 /** Ukázka situace v okně 1000 × 700 px. */
 function sample() {
@@ -145,155 +116,5 @@ describe('navrh-situace S1: okno Situace', () => {
     const roles = viewDrawing(s, s.model, view().id).primitives.map((p) => p.source.role);
     expect(roles).toContain(SITE_ROLE.credit);
     expect(surface.tool.hint()).toMatch(/^Zdroj: ČÚZK, 2026, CC BY 4\.0/);
-  });
-});
-
-describe('navrh-situace S1: Přidat podklady', () => {
-  it('navrh-situace S1 9: otevření, výkres, zaškrtnutí ani tažení nic neposílají', () => {
-    const { s, view } = empty();
-    const { net, asked } = network();
-    openAdd(s, view().id, net);
-    const a = siteUi(s).adder!;
-    expect(a.box).not.toBeNull();
-    a.setSheet('c1');
-    a.setWant('photo', false);
-    a.moveTo([-741_400, -1_044_000]);
-    a.resize(300, 200);
-    closeAdd(s);
-    expect(asked).toEqual([]);
-  });
-
-  it('navrh-situace S1 9: Ukázat mapu a Stáhnout pošlou jen výřez, nic o projektu; mapa v okně projekt nemění', async () => {
-    const { s, view } = empty();
-    const { net, asked } = network();
-    openAdd(s, view().id, net);
-    const a = siteUi(s).adder!;
-    const model = s.model;
-    await a.showMap();
-    expect(asked.length).toBeGreaterThan(0);
-    expect(s.model).toBe(model);
-    expect(a.pictures).toHaveLength(1);
-    await a.download();
-    for (const r of asked) {
-      expect(r.url).toMatch(/^https:\/\/ags\.cuzk\.gov\.cz\//);
-      expect(decodeURIComponent(r.url)).not.toMatch(new RegExp(`${s.model.project.name}|Situace`));
-    }
-  });
-
-  it('navrh-situace S1 2: Stáhnout uloží podklady, výřez i měřítko jedním krokem Zpět a okno zavře', async () => {
-    const { s, view } = empty();
-    openAdd(s, view().id, network().net);
-    const a = siteUi(s).adder!;
-    a.setSheet('c2');
-    await a.download();
-    expect(siteUi(s).adder).toBeNull();
-    expect(view().scale).toBe(500);
-    expect(view().crop!.max.x - view().crop!.min.x).toBeCloseTo(195_000, -1);
-    expect(viewBackdrops(s.model, view()).filter((b) => b.visible)).toHaveLength(3);
-    s.undo();
-    expect(s.model.site).toBeUndefined();
-    expect(view().crop).toBeNull();
-  });
-
-  it('navrh-situace S1 7: snímek nepřijde, parcely ano: parcely zůstanou a Zkusit znovu stáhne jen snímek', async () => {
-    const { s, view } = empty();
-    let down = true;
-    const { net, asked } = network((url) => (down && url.includes('ORTOFOTO') ? dead() : undefined));
-    openAdd(s, view().id, net);
-    const a = siteUi(s).adder!;
-    await a.download();
-    expect(s.model.site?.parcels).toHaveLength(1);
-    expect(s.model.site?.images).toHaveLength(0);
-    expect(a.jobs.find((j) => j.part === 'photo')).toMatchObject({
-      state: 'fail',
-      text: expect.stringMatching(/do 20 s/),
-    });
-    down = false;
-    asked.length = 0;
-    await a.download();
-    expect(asked.every((r) => r.url.includes('ORTOFOTO'))).toBe(true);
-    expect(s.model.site?.images).toHaveLength(1);
-    expect(siteUi(s).adder).toBeNull();
-  });
-
-  it('neuložené podklady se příště stáhnou znovu; zamčená situace nic neposílá', async () => {
-    const { s, view } = empty();
-    const { net, asked } = network();
-    openAdd(s, view().id, net);
-    const adder = siteUi(s).adder!;
-    const run = s.run.bind(s);
-    s.run = (() => ({ ok: false, error: { code: 'busy', message: 'x' } })) as unknown as typeof s.run;
-    await adder.download();
-    expect(adder.error).toMatch(/nepodařilo uložit/);
-    expect(siteUi(s).adder).toBe(adder);
-    s.run = run;
-    const sent = asked.length;
-    await adder.download();
-    expect(asked.length).toBeGreaterThan(sent);
-    expect(s.model.site?.images).toHaveLength(1);
-
-    s.run('view.setLock', { viewId: view().id, locked: true });
-    openAdd(s, view().id, net);
-    expect(view().locked).toBe(true);
-    expect(siteUi(s).adder).toBeNull();
-  });
-
-  it('navrh-situace 6.1: projekt bez polohy ji dostane z hledání, stavba stojí na nalezeném místě', async () => {
-    const s = new Session();
-    newSite(s);
-    openAdd(s, windowSite(s, s.active)!.id, network().net);
-    const a = siteUi(s).adder!;
-    expect(a.center).toBeNull();
-    a.setText('Riegrovy sady, Praha');
-    await a.search();
-    a.moveTo([-741_450, -1_044_020]);
-    await a.download();
-    expect(s.model.project.georef).toMatchObject({ sjtskY: 741_485.39, sjtskX: 1_044_032.03 });
-  });
-});
-
-describe('navrh-situace 6.3: Zkontrolovat změny', () => {
-  it('stejná data = Beze změny; výpadek jednoho podkladu druhý nezdrží; Nahradit nechá označení', async () => {
-    const { s, view } = empty();
-    openAdd(s, view().id, network().net);
-    await siteUi(s).adder!.download();
-    const id = s.model.site!.parcels[0]!.id;
-    s.run('site.setParcelRole', { parcelIds: [id], role: 'subject' });
-    await openCheck(s, network().net);
-    expect(siteUi(s).check!.rows.map((r) => r.text)).toEqual(['Beze změny', 'Beze změny']);
-
-    // Parcela má v katastru jiný obrys, snímek nepřijde.
-    const moved = (url: string) =>
-      new TextEncoder().encode(new TextDecoder().decode(answer(url)).replaceAll('-1044000', '-1043990'));
-    await openCheck(
-      s,
-      network((url) => (url.includes('ORTOFOTO') ? dead() : Promise.resolve(moved(url)))).net,
-    );
-    const c = siteUi(s).check!;
-    expect(c.rows[0]).toMatchObject({ state: 'changed', text: 'Změna u 1 parcely: 12/3 má jinou hranici' });
-    expect(c.rows[1]).toMatchObject({ state: 'fail', text: expect.stringMatching(/Zůstává uložená verze/) });
-    const model = s.model;
-    expect(s.model).toBe(model);
-    c.replaceAll();
-    expect(c.rows[0]!.state).toBe('done');
-    expect(s.model.site!.parcels[0]).toMatchObject({ id, role: 'subject' });
-    expect(JSON.stringify(s.model.site!.parcels[0]!.rings)).toContain('-1043990');
-
-    // Obojí nové: Nahradit vše je jeden krok Zpět.
-    const old = s.model;
-    await openCheck(
-      s,
-      network((url) => (url.includes('ORTOFOTO') ? undefined : Promise.resolve(answer(url)))).net,
-    );
-    const all = siteUi(s).check!;
-    s.run('site.replaceBackdrop', {
-      backdropId: old.site!.images[0]!.id,
-      image: { ...old.site!.images[0]!, id: undefined, use: undefined },
-    });
-    const now = s.model;
-    all.replaceAll();
-    expect(s.model).not.toBe(now);
-    s.undo();
-    expect(s.model).toBe(now);
   });
 });
