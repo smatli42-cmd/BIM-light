@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { projectsFor, testTargets } from './rychla-kontrola.mjs';
+import { limited, projectsFor, testTargets, testWorkers } from './rychla-kontrola.mjs';
 
 const T = 'postup-ci-prepinace / rychlá smyčka';
 
@@ -35,5 +35,21 @@ describe(`${T}: Stop hook vybírá kontroly podle změněných souborů`, () => 
     const settings = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
     const cmd = settings.hooks.Stop[0].hooks[0].command;
     expect(cmd).toContain('tools/rychla-kontrola.mjs');
+  });
+
+  it(`${T} 4: souběh je omezený – testy na polovině jader, typové kontroly nejvýš dvě naráz`, async () => {
+    expect(testWorkers(16)).toBe(8);
+    expect(testWorkers(7)).toBe(3);
+    expect(testWorkers(1)).toBe(1);
+    let running = 0;
+    let most = 0;
+    const job = (n) => async () => {
+      most = Math.max(most, ++running);
+      await new Promise((done) => setTimeout(done, 5));
+      running--;
+      return n;
+    };
+    expect(await limited([job(1), job(2), job(3)], 2)).toEqual([1, 2, 3]);
+    expect(most).toBe(2);
   });
 });

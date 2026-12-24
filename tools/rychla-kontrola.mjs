@@ -6,13 +6,35 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const SOURCE = /\.(ts|tsx|mjs|js)$/;
 /** Nejvýš tolikrát po sobě hook zastaví konec tahu; pak pustí (aby agent neuvízl ve smyčce). */
 const MAX_BLOCKS = 3;
-const PROJECTS = ['packages/core', 'packages/ifc', 'packages/mcp', 'apps/web'];
+/** Nejpomalejší typování první (mcp, web): ve dvou řadách tak žádné nečeká na konec. */
+const PROJECTS = ['packages/mcp', 'apps/web', 'packages/core', 'packages/ifc'];
+/** Tolik typových kontrol smí běžet naráz vedle testů. */
+const TYPE_LANES = 2;
+
+/** Procesy vitestu: polovina jader. Výchozí „všechna jádra bez jednoho“ při víc sessions naráz přetěžovalo
+ *  počítač a testy padaly na limitu 20 s (24. 12. 2026). */
+export const testWorkers = (cores) => Math.max(1, Math.floor(cores / 2));
+
+/** Spustí úlohy v daném pořadí, nejvýš `lanes` naráz; výsledky v pořadí úloh. */
+export async function limited(jobs, lanes) {
+  const out = [];
+  let next = 0;
+  const lane = async () => {
+    while (next < jobs.length) {
+      const i = next++;
+      out[i] = await jobs[i]();
+    }
+  };
+  await Promise.all(Array.from({ length: lanes }, lane));
+  return out;
+}
 
 /** Které balíky typovat: změna jádra může rozbít všechny, jinak jen balík se změnou. */
 export function projectsFor(files) {
@@ -74,21 +96,23 @@ async function check(root, files) {
   const cache = join(root, 'node_modules/.cache/rychla-kontrola');
   mkdirSync(cache, { recursive: true });
   const tsc = join(root, 'node_modules/typescript/bin/tsc');
-  const jobs = projectsFor(files).map((p) => {
+  const types = projectsFor(files).map((p) => () => {
     const info = join(cache, `${p.replace('/', '-')}.tsbuildinfo`);
     return run(root, [tsc, '-p', p, '--noEmit', '--incremental', '--tsBuildInfoFile', info]).then((r) => ({
       name: `typy ${p}`,
       ...r,
     }));
   });
+  const jobs = [limited(types, TYPE_LANES)];
   const existing = files.filter((f) => existsSync(join(root, f)));
   const testable = testTargets(existing, testsInDir(root));
   if (testable.length) {
     const vitest = join(root, 'node_modules/vitest/vitest.mjs');
-    const args = [vitest, 'related', '--run', '--passWithNoTests', '--reporter=dot', ...testable];
+    const workers = `--maxWorkers=${testWorkers(availableParallelism())}`;
+    const args = [vitest, 'related', '--run', '--passWithNoTests', '--reporter=dot', workers, ...testable];
     jobs.push(run(root, args).then((r) => ({ name: 'testy (vitest related)', ...r })));
   }
-  return Promise.all(jobs);
+  return (await Promise.all(jobs)).flat();
 }
 
 function readInput() {
