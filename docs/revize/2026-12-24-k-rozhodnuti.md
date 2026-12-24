@@ -1,7 +1,7 @@
 # Revize 24. 12. 2026 – k rozhodnutí
 
 Jeden seznam ze všech pěti částí revize. **Rozhodnuto 24. 12. 2026:** uživatel nechal
-rozhodnutí na koordinátorovi, platí návrh u každého bodu. Body 6–9 se sloučí po kontrole náhledu. Podrobnosti
+rozhodnutí na koordinátorovi, platí návrh u každého bodu. Podrobnosti
 k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4 v `docs/fronta-nalezu.md`.
 
 ## A. Ochrana práce
@@ -17,15 +17,15 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 5. **Dvě propojené skupiny změněné naráz** (08-4): druhá změna se tiše ztratí. Návrh: provést obě, a když si odporují,
    příkaz odmítnout s hláškou. **Opraveno.**
 
-## B. Opravy, které mění výkresy (hotové, skládají se do náhledu `nahledy/revize-kresba`)
+## B. Opravy, které mění výkresy
 
 6. **Řezy a pohledy** (RV-34 až RV-36): bez oken mimo rozsah řezu, bez čar přes mezery, šikmá stěna nezakryje, co je před ní.
-   Změní 19 ukázek.
+   Změní 19 ukázek. **Opraveno.**
 7. **Schodiště a zábradlí** (RS-12, RS-18 až RS-20, RD-108): správné sloupky a trasa nad 360°, stejné zalomení vlevo i vpravo,
-   poslední podstupnice u zabíhavých ramen, stejný objem betonu vlevo i vpravo.
-8. **Otvor ve stropě nad schodištěm** (RD-76, RD-86): jeden obrys místo dílků a jen tam, kde schodiště strop protíná.
+   poslední podstupnice u zabíhavých ramen, stejný objem betonu vlevo i vpravo. **Opraveno.**
+8. **Otvor ve stropě nad schodištěm** (RD-76, RD-86): jeden obrys místo dílků a jen tam, kde schodiště strop protíná. **Opraveno.**
 9. **Krov v půdorysu** (RD-88, RD-95, RD-113): jedna značka u párové kleštiny, výměna řezaná k vnitřnímu líci krokve, krokve
-   dokreslené i s chybějícím rohem (16 ukázek včetně ukázkového domu).
+   dokreslené i s chybějícím rohem (16 ukázek včetně ukázkového domu). **Opraveno.**
 
 ## C. Střechy, stěny a výkresy (návrhy, zatím neudělané)
 

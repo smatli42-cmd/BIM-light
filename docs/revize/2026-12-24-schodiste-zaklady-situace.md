@@ -18,15 +18,15 @@ Cesty jsou od `packages/core/src/`, není-li uvedeno jinak. Podezření je chyba
 | RS-9 | `commands/roof/storey.ts` | Přesun střechy na jiné podlaží „výška zůstane“ nechal vaznice a kleštiny plných vazeb o podlaží jinde | opraveno současně v revizi výkresů a stavby (RV-86), zde jen test |
 | RS-10 | `transform/movers-beam.ts` | Posun celého domu zamkl všechny trámy krovu, ten se pak přestal přepočítávat | opraveno |
 | RS-11 | `stair/solids-winders.ts`, `stair/plan-winders.ts`, `stair/parts/winder.ts` | Schodiště U se zabíhavými stupni: desky vnitřní schodnice se překrývaly, jejich délka i objem byly skoro dvojnásobné (5,9 místo asi 3,2 m) | opraveno |
-| RS-12 | `railing/station.ts`, `railing/stair-side-edges.ts` | Vřetenové schodiště přes jednu otáčku (450°): zábradlí mělo trasu 18,9 místo 7,3 m a sloupky ve špatné výšce | hotovo v náhledu `nahledy/revize-kresba`, čeká na uživatele |
+| RS-12 | `railing/station.ts`, `railing/stair-side-edges.ts` | Vřetenové schodiště přes jednu otáčku (450°): zábradlí mělo trasu 18,9 místo 7,3 m a sloupky ve špatné výšce | opraveno |
 | RS-13 | `railing/depth.ts` | Volná hloubka se měřila jen v lomech trasy; nižší deska u rohů zakryla volno mezi nimi a zábradlí mohlo vyjít nižší, než má být | opraveno |
 | RS-14 | `stair/follow.ts` | Posun nebo smazání stropní desky zamkly otvor nad schodištěm, ten pak nešel za schodištěm | opraveno |
 | RS-15 | `railing/stair-side.ts` | Rameno s jedinou stupnicí dalo délku a volnou hloubku zábradlí NaN | opraveno jinde (RD-7, revize dat a AI), zde jen test |
 | RS-16 | `railing/stair-side.ts` | Výstup v úrovni podlahy: zábradlí mělo jinou výšku podle toho, jestli stopa schodiště vznikla z čáry, nebo ze zón | opraveno |
 | RS-17 | `railing/follow.ts` | Přesun schodiště na jiné podlaží nechal zábradlí na původním, v půdorysu zmizelo | opraveno |
-| RS-18 | `railing/stair-side-edges.ts` | Zdvojené body v trase: levé a pravé zábradlí téhož ramene mělo jiné zalomení | hotovo v náhledu `nahledy/revize-kresba`, čeká na uživatele |
-| RS-19 | `stair/parts/winder.ts` | Zabíhavé a obloukové rameno nemělo poslední podstupnici, ve výpisu dílů jedna chyběla (Rozhodl Code 99) | hotovo v náhledu `nahledy/revize-kresba`, čeká na uživatele |
-| RS-20 | `stair/solids-soffit.ts` | Zabíhavá monolitická ramena vlevo a vpravo měla jiný objem betonu | hotovo v náhledu `nahledy/revize-kresba`, čeká na uživatele |
+| RS-18 | `railing/stair-side-edges.ts` | Zdvojené body v trase: levé a pravé zábradlí téhož ramene mělo jiné zalomení | opraveno |
+| RS-19 | `stair/parts/winder.ts` | Zabíhavé a obloukové rameno nemělo poslední podstupnici, ve výpisu dílů jedna chyběla (Rozhodl Code 99) | opraveno |
+| RS-20 | `stair/solids-soffit.ts` | Zabíhavá monolitická ramena vlevo a vpravo měla jiný objem betonu | opraveno |
 | RS-21 | `stair/plan-mark-handles.ts` | Úchyt čáry zlomu ležel v podlaží nad jinde než nakreslená čára | opraveno |
 | RS-22 | `stair/wall.ts` | Konzolové schodiště měřilo mezeru ke stěně od její osy, ne od líce | opraveno |
 | RS-23 | `railing/checks.ts` | U zábradlí bez výplně kontrola odečetla spodní mezeru a přehlédla volný prostor pod madlem | opraveno |
@@ -44,9 +44,8 @@ a příčka daleko od pozednic krov nepřepočítává.
 
 ## Čeká na uživatele
 
-- **RS-12, RS-18, RS-19, RS-20:** opravy jsou hotové i s testy v místní větvi `revize-sz-kresba`, do `main` nešly, protože mění
-  kresbu šesti ukázek (`schodiste-vretenove-450`, `-oblouk-rameno`, `-oblouk-skladba`, `-zabihave`, `-zabihave-zony`,
-  `-zabradli-okraje`). Návrh: schválit všechny čtyři najednou, nejdůležitější je zábradlí na vřetenovém schodišti.
+- **RS-12, RS-18, RS-19, RS-20:** mění kresbu šesti ukázek (`schodiste-vretenove-450`, `-oblouk-rameno`, `-oblouk-skladba`,
+  `-zabihave`, `-zabihave-zony`, `-zabradli-okraje`). Návrh: schválit všechny čtyři najednou. **Opraveno.**
 - **Pas procházející základovou deskou** (`footing/quantities.ts`): s horním lícem „spodek stěny“ se beton v průniku
   počítá u pasu i u desky (příklad 19,2 + 14,6 m³, z toho dvakrát asi 4,4 m³). Návrh: průnik odečíst od desky. **Opraveno.**
 - **Výkaz základů** není mezi výchozími výkazy nového projektu (`docs/STAV-zaklady.md`, bod 31). Návrh: přidat ho. **Opraveno.**
