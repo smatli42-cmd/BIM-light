@@ -1,6 +1,6 @@
 // Drobné prvky průvodce a info boxu terénu podle makety: poznámka s ikonou, zaškrtávač, hodnota, číslo s jednotkou.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 
@@ -59,7 +59,8 @@ export function readNumber(text: string): number | null {
 /** Metry na tři místa; potvrdí Enter nebo opuštění pole, nesmysl vrátí původní hodnotu. */
 export function Meters(p: { value: number; testid: string; label: string; set: (m: number) => void }) {
   const [text, setText] = useState(cz(p.value, 3));
-  useEffect(() => setText(cz(p.value, 3)), [p.value]);
+  // Před vykreslením, ne až po něm: číslo napsané hned po otevření pole by efekt přepsal původním.
+  useLayoutEffect(() => setText(cz(p.value, 3)), [p.value]);
   const cancelled = useRef(false);
   const commit = () => {
     const v = cancelled.current ? null : readNumber(text);
