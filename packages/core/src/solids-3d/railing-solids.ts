@@ -25,6 +25,7 @@ export function railingSolids3d(model: Model, r: Railing): Solid[] {
   const all = railingSolids(g.parts);
   for (const x of all) byMat.set(x.materialId ?? '', [...(byMat.get(x.materialId ?? '') ?? []), x]);
   return [...byMat].map(([materialId, list]) => {
+    const own = new Set(list);
     const mat = materialId ? model.materials[materialId] : undefined;
     return {
       elementId: r.id,
@@ -35,7 +36,7 @@ export function railingSolids3d(model: Model, r: Railing): Solid[] {
       mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
       edges: solidEdges(
         list,
-        all.filter((x) => !list.includes(x)),
+        all.filter((x) => !own.has(x)),
       ),
     };
   });

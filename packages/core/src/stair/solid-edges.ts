@@ -7,6 +7,7 @@
 // test „uvnitř“ = pod všemi rovinami stěn). Plný nebo prázdný kruh = hrana uvnitř / mimo; materiál v půlkruhu
 // = rovná plocha; jinak hrana s úhlem lomu. Nekonvexní kus (výjimka) se kreslí obvody svých stěn. Hrana schovaná uvnitř jiného materiálu (`cover`) se vynechá.
 import type { Vec3 } from '../covering/frame.ts';
+import { boxIndex, pointIndex } from './box-index.ts';
 
 /** Jemnější lom než tento úhel (°) hranu nedostane – plynulá plocha z dílků (oblouk). */
 export const SMOOTH_DEG = 20;
@@ -88,11 +89,11 @@ const near = (b: Body, p: V, e: number) =>
 const inside = (b: Body, p: V) => b.planes.every((pl) => dot(pl.n, p) - pl.d <= TOL);
 
 /** Obsazenost kružnice kolem bodu m v rovině kolmé na směr d (true = materiál). */
-function ring(bodies: readonly Body[], m: V, d: V): boolean[] {
+function ring(at: (p: V) => readonly Body[], m: V, d: V): boolean[] {
   const helper = Math.abs(d.x) < 0.9 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 };
   const a = unit(cross(d, helper));
   const b = cross(d, a);
-  const here = bodies.filter((x) => near(x, m, 2 * R));
+  const here = at(m).filter((x) => near(x, m, 2 * R));
   return Array.from({ length: N }, (_, i) => {
     const t = PHASE + (2 * Math.PI * i) / N;
     const p = add(m, add(mul(a, R * Math.cos(t)), mul(b, R * Math.sin(t))));
@@ -108,28 +109,6 @@ function isCrease(occ: readonly boolean[]): boolean {
   if (changes !== 2) return true;
   const deg = (k * 360) / N;
   return Math.abs(deg - 180) > SMOOTH_DEG;
-}
-
-/** Vrcholy seřazené podle x – výběr vrcholů v rozsahu úsečky půlením. */
-function byX(verts: readonly V[]): (lo: V, hi: V) => V[] {
-  const sorted = [...verts].sort((a, b) => a.x - b.x);
-  const first = (x: number) => {
-    let [i, j] = [0, sorted.length];
-    while (i < j) {
-      const k = (i + j) >> 1;
-      if ((sorted[k] as V).x < x) i = k + 1;
-      else j = k;
-    }
-    return i;
-  };
-  return (lo, hi) => {
-    const out: V[] = [];
-    for (let i = first(lo.x - 0.01); i < sorted.length && (sorted[i] as V).x <= hi.x + 0.01; i++) {
-      const v = sorted[i] as V;
-      if (v.y >= lo.y - 0.01 && v.y <= hi.y + 0.01 && v.z >= lo.z - 0.01 && v.z <= hi.z + 0.01) out.push(v);
-    }
-    return out;
-  };
 }
 
 const perimeters = (s: EdgeSolid): number[] =>
@@ -164,7 +143,11 @@ export function solidEdges(group: readonly EdgeSolid[], cover: readonly EdgeSoli
   const bodies = group.map(bodyOf);
   const own = bodies.filter((b) => b.convex);
   const all = [...own, ...cover.map(bodyOf).filter((b) => b.convex)];
-  const near3 = byX(group.flatMap((s) => s.faces.flat()));
+  const [ownAt, allAt] = [boxIndex(own, 2 * R), boxIndex(all, 2 * R)];
+  const near3 = pointIndex(
+    group.flatMap((s) => s.faces.flat()),
+    0.01,
+  );
   const seen = new Set<string>();
   const out: number[] = group.filter((_, i) => !bodies[i]?.convex).flatMap(perimeters);
   for (const s of group.filter((_, i) => bodies[i]?.convex))
@@ -183,8 +166,8 @@ export function solidEdges(group: readonly EdgeSolid[], cover: readonly EdgeSoli
           if (seen.has(id)) return;
           seen.add(id);
           const m = mul(add(p, q), 0.5);
-          if (!isCrease(ring(own, m, dir))) return;
-          if (cover.length && ring(all, m, dir).every(Boolean)) return;
+          if (!isCrease(ring(ownAt, m, dir))) return;
+          if (cover.length && ring(allAt, m, dir).every(Boolean)) return;
           out.push(p.x, p.y, p.z, q.x, q.y, q.z);
         });
       });
