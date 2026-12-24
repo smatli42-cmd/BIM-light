@@ -1,4 +1,4 @@
-// Vrstevnice rostlého terénu (navrh-teren T1b, zatím jen pro situaci C.3): čáry stejné výšky na trojúhelnících sítě, na
+// Vrstevnice rostlého terénu (navrh-teren T1b; půdorys, 3D i situace C.3): čáry stejné výšky na trojúhelnících sítě, na
 // kterých se terén kreslí i ve 3D. Body v m S-JTSK, výšky v m Bpv.
 import { gridBox, gridHeights } from './grid.ts';
 import type { GridSource, JtskPoint, Terrain } from './types.ts';

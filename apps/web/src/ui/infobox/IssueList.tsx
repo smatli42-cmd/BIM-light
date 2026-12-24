@@ -49,7 +49,10 @@ export function IssueList(p: { s: Session; issues: readonly CheckIssue[]; rerun:
     <ul class="check-list" onPointerLeave={() => hoverIssue(s, null)}>
       {p.issues.map((i, k) => (
         <li key={k} onPointerEnter={() => hoverIssue(s, k)}>
-          <button data-testid="check-issue" onClick={() => pickIssue(s, [...i.wallIds, ...(i.levelDimIds ?? [])])}>
+          <button
+            data-testid="check-issue"
+            onClick={() => pickIssue(s, [...i.wallIds, ...(i.levelDimIds ?? [])])}
+          >
             <span aria-hidden="true">{ICON[i.kind]}</span> {i.message}
             {live && i.kind === 'footingOffset' && ` Červeně je ${hostName(s, i)}.`}
           </button>
