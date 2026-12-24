@@ -4,6 +4,7 @@ export * from './area.ts';
 export * from './library.ts';
 export * from './frame.ts';
 export * from './polygon.ts';
+export { polygonClip } from './robust-clip.ts';
 export * from './surface-types.ts';
 export * from './surfaces.ts';
 export * from './zones.ts';

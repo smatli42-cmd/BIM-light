@@ -14,11 +14,49 @@ function snapped<T>(g: T, k: number): T {
   return (g as readonly unknown[]).map((x) => snapped(x, k)) as T;
 }
 
+/** Souřadnice bližší než tohle (mm) jsou táž souřadnice s chybou výpočtu. */
+const SAME = 1e-7;
+
+/** Pro jednu osu: která hodnota se nahradí sousední (skoro stejnou). */
+function twinsOf(values: readonly number[]): Map<number, number> {
+  const sorted = [...new Set(values)].sort((a, b) => a - b);
+  const out = new Map<number, number>();
+  let first = sorted[0] as number;
+  sorted.forEach((v, i) => {
+    if (i && v - (sorted[i - 1] as number) < SAME) out.set(v, first);
+    else first = v;
+  });
+  return out;
+}
+
+/** Vstupy se sjednocenými skoro stejnými souřadnicemi; nejsou-li takové, vrátí je beze změny. */
+function welded<G extends Geom>(geoms: readonly G[]): readonly G[] {
+  const [xs, ys]: [number[], number[]] = [[], []];
+  const collect = (g: unknown): void => {
+    if (isPair(g)) {
+      xs.push(g[0]);
+      ys.push(g[1]);
+    } else for (const x of g as readonly unknown[]) collect(x);
+  };
+  collect(geoms);
+  const [tx, ty] = [twinsOf(xs), twinsOf(ys)];
+  if (!tx.size && !ty.size) return geoms;
+  const fix = <T>(g: T): T =>
+    (isPair(g) ? [tx.get(g[0]) ?? g[0], ty.get(g[1]) ?? g[1]] : (g as readonly unknown[]).map(fix)) as T;
+  return geoms.map(fix);
+}
+
 /**
  * Při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm, nakonec 0,001, 0,5 a 1 mm (RD-40: šikmá hrana,
  * která se po přichycení posune přes sousední bod, padala i podruhé). Nepomůže-li nic, vyhodí původní chybu.
  */
-export function robust<G extends Geom>(op: (a: G, ...b: G[]) => MultiPolygon, a: G, ...b: G[]): MultiPolygon {
+export function robust<G extends Geom>(
+  op: (a: G, ...b: G[]) => MultiPolygon,
+  a0: G,
+  ...b0: G[]
+): MultiPolygon {
+  // Rohy lišící se o miliardtiny mm knihovnu nejen shodí, ale umí i navždy zacyklit – to zachytit nejde (RD-56).
+  const [a, ...b] = welded([a0, ...b0]) as [G, ...G[]];
   try {
     return op(a, ...b);
   } catch (e) {
@@ -42,4 +80,5 @@ export const polygonClip = {
   union: safe(pc.union),
   intersection: safe(pc.intersection),
   difference: safe(pc.difference),
+  xor: safe(pc.xor),
 };

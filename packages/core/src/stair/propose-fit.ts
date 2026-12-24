@@ -1,6 +1,7 @@
 // Geometrie návrhu tvaru schodiště (stair.propose, etapa K3b): stopa jako mnohoúhelníky, plocha mimo prostor,
 // hlavní směr prostoru, vložení stopy do rohů prostoru a překryv s prostorem před dveřmi. Jen čte model.
-import pc from 'polygon-clipping';
+import type { MultiPolygon } from 'polygon-clipping';
+import { polygonClip } from '../covering/robust-clip.ts';
 import { add, dot, mid, sub, vec, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { findWall } from '../wall/queries.ts';
@@ -14,7 +15,7 @@ export const r1 = (v: number) => Math.round(v * 10) / 10;
 const ring = (p: readonly Vec2[]): [number, number][][] => [p.map((q) => [q.x, q.y] as [number, number])];
 export const dirOf = (deg: number) => vec(Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180));
 
-const areaOf = (res: pc.MultiPolygon) =>
+const areaOf = (res: MultiPolygon) =>
   res.reduce((a, q) => a + Math.abs(polygonArea((q[0] ?? []).slice(0, -1).map(([x, y]) => ({ x, y })))), 0);
 
 /** Obrysy stupňů a podest (půdorysná stopa). */
@@ -28,7 +29,7 @@ export function outside(polys: readonly Vec2[][], space: readonly Vec2[]): numbe
   let a = 0;
   for (const p of polys) {
     try {
-      a += areaOf(pc.difference(ring(p), ring(space)));
+      a += areaOf(polygonClip.difference(ring(p), ring(space)));
     } catch {
       return Infinity;
     }
@@ -88,7 +89,7 @@ export function hitsDoor(polys: readonly Vec2[][], zones: readonly Vec2[][]): bo
   return zones.some((z) =>
     polys.some((p) => {
       try {
-        return areaOf(pc.intersection(ring(p), ring(z))) > 100;
+        return areaOf(polygonClip.intersection(ring(p), ring(z))) > 100;
       } catch {
         return false;
       }

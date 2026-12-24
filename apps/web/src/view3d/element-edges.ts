@@ -2,7 +2,8 @@
 // barvou v řezu. Pásy všech vrstev prvku se po výšce sloučí (2D sjednocení v každém výškovém intervalu)
 // a hrany se spočítají z výsledku (view3d/edges.ts). Hrany schované uvnitř jiného tělesa (deska pod stěnou,
 // styk stropu a zdi) se vynechají, aby neprosvítaly. Vše v mm.
-import polygonClipping, { type MultiPolygon } from 'polygon-clipping';
+import type { MultiPolygon } from 'polygon-clipping';
+import { polygonClip } from '@bim-light/core';
 import { slabEdges, type Segments } from './edges.ts';
 import type { Slab } from '@bim-light/core/solids-3d';
 
@@ -13,7 +14,7 @@ const PIECE = 150;
 function union(shapes: MultiPolygon[]): MultiPolygon {
   if (shapes.length < 2) return shapes[0] ?? [];
   try {
-    return polygonClipping.union(...(shapes as [MultiPolygon, ...MultiPolygon[]]));
+    return polygonClip.union(...(shapes as [MultiPolygon, ...MultiPolygon[]]));
   } catch {
     return shapes[0] ?? [];
   }

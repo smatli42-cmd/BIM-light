@@ -2,9 +2,9 @@
 // nakreslil 2D kresbou a co má vybrané – id, druh, uzavřenost, body (oblouky rozložené), plocha. U schodiště
 // i stupně, nad kterými tvar leží, aby AI poznala „tvar prvního stupně“ i bez výběru (MCP výběr nezná).
 // AI tvar nepřekresluje: předá jeho id (stair.setStep › shapeId).
-import pc from 'polygon-clipping';
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { polygonClip } from '../covering/robust-clip.ts';
 import { DRAFT_KIND_NAMES } from '../drafting/types.ts';
 import { segmentsPoints, shapeSegments } from '../drafting/path.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -27,7 +27,7 @@ const ring = (p: readonly Vec2[]) => [p.map((q) => [q.x, q.y] as [number, number
 /** Plocha průniku dvou mnohoúhelníků (mm²). */
 function overlap(a: readonly Vec2[], b: readonly Vec2[]): number {
   try {
-    return pc
+    return polygonClip
       .intersection(ring(a), ring(b))
       .reduce(
         (s, poly) => s + Math.abs(polygonArea((poly[0] ?? []).slice(0, -1).map(([x, y]) => ({ x, y })))),
