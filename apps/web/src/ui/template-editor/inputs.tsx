@@ -16,7 +16,10 @@ interface TextProps {
 /** Textové pole; odmítnutá hodnota se vrátí při dalším překreslení. */
 export function TextInput(p: TextProps) {
   const ref = useRef<HTMLInputElement>(null);
-  const reset = () => void (ref.current && (ref.current.value = p.value));
+  // Aktuální hodnota: po Enteru se pole vrací až po překreslení a hodnota z minulého by přepsala nové číslo.
+  const shown = useRef(p.value);
+  shown.current = p.value;
+  const reset = () => void (ref.current && (ref.current.value = shown.current));
   // Před vykreslením, ne až po něm: číslo napsané hned po otevření pole by efekt přepsal původním.
   useLayoutEffect(reset, [p.value]);
   // Hodnota z pole samotného: panel ho mohl mezitím odebrat a `ref` už je prázdný (prázdno by zrušilo mez míry).

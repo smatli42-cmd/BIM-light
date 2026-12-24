@@ -10,7 +10,7 @@ import { byId, El, fire, installDom, must } from '../../testing/tiny-dom.ts';
 installDom();
 Object.assign(document, { querySelector: () => null });
 const { Num } = await import('../cabinet-panel/fields.tsx');
-const { NumberInput } = await import('../template-editor/inputs.tsx');
+const { NumberInput, TextInput } = await import('../template-editor/inputs.tsx');
 const { FormulaField } = await import('../template-editor/FormulaField.tsx');
 const { Meters } = await import('../terrain/parts.tsx');
 
@@ -67,4 +67,25 @@ it('STAV-tvary-3d (revize 2026-12-24 RR-116): totéž platí pro pole se vzorcem
 it('navrh-situace (revize 2026-12-24 RR-116): totéž platí pro výšku bodu terénu v metrech', async () => {
   const f = field('n', <Meters label="Výška" testid="n" value={0.5} set={noop} />);
   expect(await f.type('1,250')).toBe('1,250');
+});
+
+it('STAV-tvary-3d (revize 2026-12-24 RR-116): po Enteru pole šablony drží nové číslo a odchod z pole nevrátí staré', async () => {
+  const root = new El('div');
+  const sent: string[] = [];
+  let value = '600';
+  const draw = () => render(<TextInput label="Výchozí" testid="n" value={value} on={on} />, root as never);
+  const on = (v: string) => {
+    sent.push(v);
+    value = v;
+    // Aplikace překreslí v mikroúloze, dřív než se pole vrátí na platnou hodnotu.
+    draw();
+  };
+  draw();
+  const f = byId(root, 'n');
+  f.value = '1200';
+  fire(f, 'keydown', { key: 'Enter' });
+  await later();
+  expect(f.value).toBe('1200');
+  fire(f, 'blur');
+  expect(sent).toEqual(['1200']);
 });
