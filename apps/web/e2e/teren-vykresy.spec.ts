@@ -50,7 +50,7 @@ test('navrh-teren T1b 1–2: klik na vrstevnici vybere terén, rozteč a silná 
   const s = await page.evaluate((q) => window.__bim!.toPage(q.x, q.y), p);
   await page.mouse.click(s.x, s.y);
   await expect(page.getByTestId('infobox-title')).toHaveText('Terén');
-  await expect(page.getByText(/terén pod myší 251,[45]\d m/)).toBeVisible();
+  await expect(page.getByText(/terén pod myší 251,[45]\d m · výběr 1/)).toBeVisible();
   await expect(page.getByTestId('ib-group-ter-vrstevnice-sum')).toHaveText('po 0,5 m, každá pátá silně');
   await page.getByTestId('terrain-step-1 m').click();
   await expect(page.getByTestId('ib-group-ter-vrstevnice-sum')).toHaveText('po 1 m, každá pátá silně');

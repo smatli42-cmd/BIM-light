@@ -75,7 +75,7 @@ function insert(s: Session, w: TerrainWizard) {
   if (!params || !s.run('terrain.create', params).ok) return;
   closeWizard(s);
   selectTerrain(s);
-  // Terén je zatím vidět jen ve 3D.
+  // Po vložení se ukáže 3D, tam je terén vidět celý.
   open3D(s, true);
 }
 

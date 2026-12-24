@@ -27,6 +27,7 @@ import { TemplateBar } from '../template-editor/TemplateBar.tsx';
 import { PensDialog } from '../bottom/PensDialog.tsx';
 import { useCursor, useSession } from '../use-session.ts';
 import { terrainUnderMouse } from '../../session/terrain-look.ts';
+import { terrainSelected } from '../../session/terrain-ui.ts';
 import { cycleStatus } from '../../session/pick-cycle.ts';
 import { view3dToggles } from '../../view3d/BottomGroup.tsx';
 import { CutPlane, HatchScale } from '../ViewControls.tsx';
@@ -94,7 +95,7 @@ function Status({ s }: { s: Session }) {
       </span>
       <span class="muted status-info" data-fixed>
         {terrainUnderMouse(s, w) ?? `X ${Math.round(w.x)} Y ${Math.round(w.y)}`} · výběr{' '}
-        {s.selection.ids().length}
+        {s.selection.ids().length + (terrainSelected(s) ? 1 : 0)}
       </span>
     </>
   );
