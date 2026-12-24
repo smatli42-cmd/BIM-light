@@ -5,7 +5,7 @@
 import { add, cross, dist, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { union } from '../covering/polygon.ts';
+import { unionNear } from '../covering/polygon.ts';
 import { polygonsOverlap } from '../slab-opening/geometry.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
@@ -109,7 +109,7 @@ export function stairHoleOutlines(model: Model, g: StairGeometry): StairHole[] {
     byStorey.set(s.storeyId, e);
   }
   return [...byStorey.entries()].flatMap(([storeyId, e]) =>
-    union([], e.rects).flatMap((poly, i): StairHole[] => {
+    unionNear(e.rects).flatMap((poly, i): StairHole[] => {
       const hosts = allSlabs(model).filter(
         (s) => e.slabs.has(s.id) && polygonsOverlap(s.outline, poly.outer),
       );
