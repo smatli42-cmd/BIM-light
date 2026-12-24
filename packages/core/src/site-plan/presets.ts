@@ -136,6 +136,10 @@ export const sitePreset = (key: SitePresetKey | undefined): SitePreset | undefin
 export const slotOf = (i: Pick<SiteImage, 'kind'> | undefined): ImageSlot =>
   i?.kind === 'map' ? 'map' : i?.kind === 'cadastre' ? 'cadastreImage' : 'photo';
 
+const IMAGE_ORDER: readonly ImageSlot[] = ['cadastreImage', 'photo', 'map'];
+/** Pořadí obrázků shora: katastr, letecký snímek a dole topografická mapa. */
+export const imageRank = (i: Pick<SiteImage, 'kind'> | undefined): number => IMAGE_ORDER.indexOf(slotOf(i));
+
 /** Zapnutí a síla podkladu, který pohled ještě nezná. */
 export function defaultLook(
   key: SitePresetKey | undefined,

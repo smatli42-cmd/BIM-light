@@ -49,7 +49,26 @@ function Suggested({ s }: { s: Session }) {
   );
 }
 
-export function Plots({ s, p }: { s: Session; p: Parcel | null }) {
+/** Vztah parcely ke stavbě. */
+export function ParcelRoleSelect({ s, p }: { s: Session; p: Parcel }) {
+  return (
+    <select
+      data-testid="parcel-role"
+      value={p.role ?? ''}
+      onChange={(e) =>
+        s.run('site.setParcelRole', { parcelIds: [p.id], role: e.currentTarget.value || null })
+      }
+    >
+      {ROLES.map(([k, t]) => (
+        <option key={k} value={k}>
+          {t}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function Plots({ s, p, table }: { s: Session; p: Parcel | null; table: () => void }) {
   const parcels = s.model.site?.parcels ?? [];
   if (!parcels.length) return null;
   const kind = p && [landKindName(p.landKind), landUseName(p.landUse)].filter(Boolean).join(', ');
@@ -64,19 +83,7 @@ export function Plots({ s, p }: { s: Session; p: Parcel | null }) {
       {p ? (
         <>
           <Row label="Vztah">
-            <select
-              data-testid="parcel-role"
-              value={p.role ?? ''}
-              onChange={(e) =>
-                s.run('site.setParcelRole', { parcelIds: [p.id], role: e.currentTarget.value || null })
-              }
-            >
-              {ROLES.map(([k, t]) => (
-                <option key={k} value={k}>
-                  {t}
-                </option>
-              ))}
-            </select>
+            <ParcelRoleSelect s={s} p={p} />
           </Row>
           {p.areaM2 !== null && <Value label="Výměra">{cz(p.areaM2, 0)} m²</Value>}
           {kind && <p class="tw-hint">{kind}</p>}
@@ -85,6 +92,9 @@ export function Plots({ s, p }: { s: Session; p: Parcel | null }) {
         <p class="tw-hint">Klikni na parcelu a zvol její vztah ke stavbě.</p>
       )}
       <Suggested s={s} />
+      <Button small testid="plot-table-open" onClick={table}>
+        Tabulka pozemků
+      </Button>
     </Group>
   );
 }

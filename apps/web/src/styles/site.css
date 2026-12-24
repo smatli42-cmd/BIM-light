@@ -169,3 +169,74 @@
   bottom: 1rem;
   left: 1rem;
 }
+
+/* Tabulka pozemků pod mapou (maketa TP1) */
+.workspace.sp-split {
+  display: grid;
+  grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.sp-table,
+.sp-table-empty {
+  overflow: auto;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.sp-table-empty {
+  padding: 1rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.sp-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+.sp-table :is(th, td) {
+  height: 3.1rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.sp-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.sp-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sp-table tbody tr {
+  cursor: pointer;
+}
+.sp-table tr.on td {
+  background: var(--accent-soft);
+}
+.sp-dot {
+  display: inline-block;
+  width: 0.83rem;
+  height: 0.83rem;
+  margin-right: 0.67rem;
+  border-radius: 2px;
+  background: var(--muted);
+}
+
+/* Legenda v info boxu výkresu */
+.sp-legend {
+  display: grid;
+  gap: 0.4rem;
+  font-size: var(--fs-sm);
+}
+.sp-legend > span {
+  display: flex;
+  gap: 0.67rem;
+  align-items: center;
+}
+.sp-swatch {
+  flex: none;
+  width: 2rem;
+  height: 0.83rem;
+}

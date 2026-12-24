@@ -14,6 +14,8 @@ import { drawView } from '../view/draw-view.ts';
 import { viewBackdrops } from './backdrops.ts';
 import { SITE_ROLE } from './corner.ts';
 import { siteCredit } from './credit.ts';
+import { siteNumbers } from './draw.ts';
+import { siteHouse } from './house.ts';
 import { siteLegend } from './legend.ts';
 import { setbacks } from './setbacks.ts';
 
@@ -178,6 +180,29 @@ describe(`${T} 5: legenda a uvedení zdroje`, () => {
 });
 
 describe(`${T}: výkres a pohled`, () => {
+  it('název ulice, která vede přes stavbu, stojí vedle ní, ne pod ní', () => {
+    const house = siteHouse(e.model)!.box!;
+    const names = draw('c3').flatMap((p) =>
+      p.kind === 'text' && p.source.role === 'název ulice' ? [p] : [],
+    );
+    expect(names.map((n) => n.text)).toContain('Riegrovy sady');
+    for (const n of names) {
+      const far = Math.max(
+        house.min.x - n.at.x,
+        n.at.x - house.max.x,
+        house.min.y - n.at.y,
+        n.at.y - house.max.y,
+      );
+      expect(far).toBeGreaterThan(n.heightMm * 200);
+    }
+    // Název se vyhne číslu parcely, když je podél ulice jinde místo.
+    const numbers = siteNumbers(e.model, view('c2')).shown.map((n) => n.at);
+    const street = draw('c2').find((p) => p.kind === 'text' && p.text === 'Helénská');
+    if (street?.kind !== 'text') throw new Error('chybí Helénská');
+    for (const q of numbers)
+      expect(Math.hypot(q.x - street.at.x, q.y - street.at.y)).toBeGreaterThan(3 * 500);
+  });
+
   it('jiná předvolba na výkrese přeskládá list: formát, číslo, název, celé pole i legenda', () => {
     const { s } = sheet('C.2');
     run('sheet.delete', { sheetId: sheet('C.3').s.id });

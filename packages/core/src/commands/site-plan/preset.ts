@@ -7,7 +7,7 @@ import { frameRect } from '../../sheet/formats.ts';
 import { imageOfBackdrop, planOf, viewBackdrops } from '../../site-plan/backdrops.ts';
 import { planFrame, toPlan, type PlanBox } from '../../site-plan/frame.ts';
 import { siteCenter } from '../../site-plan/house.ts';
-import { sitePreset, slotOf, type SitePreset } from '../../site-plan/presets.ts';
+import { imageRank, sitePreset, slotOf, type SitePreset } from '../../site-plan/presets.ts';
 import { SITE_SHEETS, siteSheetOf, type SiteSheet } from '../../site-plan/sheets.ts';
 import {
   BOUNDARIES,
@@ -41,15 +41,12 @@ function frameOf(m: Model, plan: SitePlan, sheet: SiteSheet): PlanBox | null {
   return { min: { x: x - dx, y: c.y - dy }, max: { x: x + dx, y: c.y + dy } };
 }
 
-/** Pořadí obrázků shora: jemnější podklad nad mapou. */
-const IMAGE_ORDER = ['cadastreImage', 'photo', 'map'] as const;
-
 function backdropsOf(m: Model, view: View, preset: SitePreset): Backdrop[] {
   // Území bez digitální mapy: kresbu katastru zastoupí její obrázek, čísla jsou v něm.
   const picture = preset.look[CADASTRE].visible && !m.site?.cadastre;
   const hasPicture = picture && !!m.site?.images.some((i) => i.kind === 'cadastre');
   const rank = (id: string) =>
-    isDrawn(id) ? DRAWN_BACKDROPS.indexOf(id) : 100 + IMAGE_ORDER.indexOf(slotOf(imageOfBackdrop(m, id)));
+    isDrawn(id) ? DRAWN_BACKDROPS.indexOf(id) : 100 + imageRank(imageOfBackdrop(m, id));
   return viewBackdrops(m, view)
     .map((b): Backdrop => {
       const slot = isDrawn(b.id) ? b.id : slotOf(imageOfBackdrop(m, b.id));

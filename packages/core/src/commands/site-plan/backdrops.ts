@@ -3,6 +3,7 @@
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { imageOfBackdrop, pixelOf, viewBackdrops } from '../../site-plan/backdrops.ts';
+import { imageRank } from '../../site-plan/presets.ts';
 import { suggestedNeighbours } from '../../site-plan/neighbours.ts';
 import type { CadastreArea, JtskBox, Parcel, ParcelRole, Site } from '../../terrain/types.ts';
 import { S } from '../schema.ts';
@@ -141,10 +142,11 @@ export const siteAddBackdrop = defineCommand<{ image: ImageParams; viewId?: Id }
     if (!p.viewId) return { model: next, created: [image.id] };
     const v = siteViewOf(next, p.viewId);
     const list = viewBackdrops(next, v).filter((b) => b.id !== image.id);
-    // Ostřejší nebo novější snímek nad hrubší, jinak by nebyl vidět; pod čárami zůstane.
+    // Snímek nad topografickou mapu; stejný druh ostřejší nebo novější nad hrubší, jinak by nebyl vidět. Pod čárami zůstane.
     const over = list.findIndex((b) => {
       const other = imageOfBackdrop(next, b.id);
-      return !!other && pixelOf(other) >= pixelOf(image);
+      const below = other ? imageRank(other) - imageRank(image) : -1;
+      return !!other && (below > 0 || (below === 0 && pixelOf(other) >= pixelOf(image)));
     });
     const own = { id: image.id, visible: true, strength: 100 };
     const backdrops = over < 0 ? [...list, own] : [...list.slice(0, over), own, ...list.slice(over)];

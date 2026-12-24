@@ -89,7 +89,7 @@ function Frame({ a, at, k, size }: { a: BackdropAdder; at: Pt; k: number; size: 
       ))}
       <rect class="tw-tag" x={at[0] - 74} y={tag} width="148" height="22" rx="5" />
       <text class="tw-tag-text" x={at[0]} y={tag + 15}>
-        {a.sheet.mark} · {a.size.width} × {a.size.depth} m
+        {a.sheet.mark} · {Math.round(a.size.width)} × {Math.round(a.size.depth)} m
       </text>
     </g>
   );
@@ -116,11 +116,8 @@ export function AddMap({ a }: { a: BackdropAdder }) {
   const { box, size } = useSize();
   const [width, height] = size;
   const k = Math.min(width / SHOWN[0], height / SHOWN[1]);
-  // Mapa stojí na místě, kde se okno otevřelo nebo kam vedlo hledání.
-  const home = useRef<{ key: JtskPoint | null; at: JtskPoint } | null>(null);
-  if (a.center && (!home.current || home.current.key !== a.place))
-    home.current = { key: a.place, at: a.center };
-  const mid = home.current?.at ?? ([0, 0] as const);
+  // Mapa stojí, dokud se nezvolí jiný výkres nebo místo.
+  const mid = a.home ?? ([0, 0] as const);
   const px = ([e, n]: JtskPoint): Pt => [(e - mid[0]) * k + width / 2, height / 2 - (n - mid[1]) * k];
   const at = px(a.center ?? mid);
   const handlers = useDrag(a, k, () => at);

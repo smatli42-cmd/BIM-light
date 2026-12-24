@@ -18,6 +18,7 @@ import {
   toPlan,
   type PlanBox,
 } from './frame.ts';
+import { siteHouse } from './house.ts';
 import { textBox } from './numbers.ts';
 import type { Backdrop } from './types.ts';
 
@@ -68,9 +69,9 @@ export function cadastre({ m, g, gx, view, frame }: SiteCtx, b: Backdrop): Primi
 const lengthOf = (l: readonly Vec2[]) =>
   l.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - (l[i] as Vec2).x, p.y - (l[i] as Vec2).y), 0);
 
-/** Střed čáry a směr textu podél ní, aby šel přečíst. */
-function middle(l: readonly Vec2[]): { at: Vec2; angle: number } | null {
-  let left = lengthOf(l) / 2;
+/** Místo na čáře (0,5 = střed) a směr textu podél ní, aby šel přečíst. */
+function middle(l: readonly Vec2[], share = 0.5): { at: Vec2; angle: number } | null {
+  let left = lengthOf(l) * share;
   for (let i = 1; i < l.length; i++) {
     const [a, b] = [l[i - 1], l[i]] as [Vec2, Vec2];
     const d = Math.hypot(b.x - a.x, b.y - a.y);
@@ -117,8 +118,18 @@ export function contours(c: SiteCtx, b: Backdrop): Primitive[] {
   return [...lines, ...texts];
 }
 
+/** Obálka textu šířky `w` podél čáry; `pad` = místo kolem. */
+function slanted({ at, angle }: { at: Vec2; angle: number }, w: number, pad: number): PlanBox {
+  const x = (w * Math.abs(Math.cos(angle))) / 2 + pad;
+  const y = (w * Math.abs(Math.sin(angle))) / 2 + pad;
+  return { min: vec(at.x - x, at.y - y), max: vec(at.x + x, at.y + y) };
+}
+
+/** Kam podél ulice název zkusit, od středu ke koncům. */
+const SHARES = [0.5, 0.35, 0.65, 0.2, 0.8] as const;
+
 /** Název každé ulice jednou, na nejdelším viditelném úseku. */
-export function streets(c: SiteCtx, b: Backdrop): Primitive[] {
+export function streets(c: SiteCtx, b: Backdrop, taken: readonly PlanBox[]): Primitive[] {
   const item = c.gx.item('site.street');
   if (!item) return [];
   const best = new Map<string, Vec2[]>();
@@ -128,9 +139,17 @@ export function streets(c: SiteCtx, b: Backdrop): Primitive[] {
   const h = numberOption(item, 'size', 2.5) * c.text;
   const color = faded(item.stroke, b.strength).color;
   const paper = c.onPhoto ? c.gx.item('site.numberPad')?.stroke.color : undefined;
+  const own = siteHouse(c.m, c.g)?.box;
+  const house = own ? [own] : [];
   return [...best].flatMap(([name, part]) => {
-    const spot = middle(part);
-    if (!spot || lengthOf(part) < textWidth(name, h) * c.view.scale * 0.7) return [];
+    const [w, l] = [textWidth(name, h) * c.view.scale, lengthOf(part)];
+    if (l < w * 0.7) return [];
+    const spots = SHARES.flatMap((t) => middle(part, t) ?? []);
+    const clear = (boxes: readonly PlanBox[]) =>
+      spots.find((p) => !boxes.some((o) => boxesMeet(o, slanted(p, w, h * c.view.scale))));
+    // Ulice vedoucí přes stavbu: název se posune podél ulice, jinak by pod stavbou zmizel. Číslům parcel se vyhne, jde-li to.
+    const spot = clear([...house, ...taken]) ?? clear(house);
+    if (!spot) return [];
     return alongText(spot.at, name, spot.angle, { h, k: c.view.scale, color, paper, role: 'název ulice' });
   });
 }

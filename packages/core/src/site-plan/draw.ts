@@ -53,6 +53,8 @@ export function siteFrame(m: Model, view: View): PlanBox | null {
   return imagesBox({ m, g }, ids) ?? boxOf(rings) ?? siteHouse(m, g)?.box ?? null;
 }
 
+const numberBoxes = (c: SiteCtx) => siteNumbers(c.m, c.view, c.text).shown.map((n) => n.box);
+
 const DRAW: Readonly<Record<DrawnBackdrop, (c: SiteCtx, b: Backdrop) => Primitive[]>> = {
   [NUMBERS]: (c, b) =>
     siteNumbers(c.m, c.view, c.text).shown.flatMap((n) => number(c, n, b.strength)),
@@ -60,9 +62,8 @@ const DRAW: Readonly<Record<DrawnBackdrop, (c: SiteCtx, b: Backdrop) => Primitiv
   [PLOTS]: plotFills,
   [CADASTRE]: cadastre,
   [CONTOURS]: contours,
-  [STREETS]: streets,
-  [ADDRESSES]: (c, b) =>
-    addresses(c, b, siteNumbers(c.m, c.view, c.text).shown.map((n) => n.box)),
+  [STREETS]: (c, b) => streets(c, b, numberBoxes(c)),
+  [ADDRESSES]: (c, b) => addresses(c, b, numberBoxes(c)),
 }; // prettier-ignore
 
 /** Kresba situace: odspodu podklady, stavba nad nimi; čísla nahoře v seznamu jdou i nad stavbu. */

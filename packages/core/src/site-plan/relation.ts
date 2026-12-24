@@ -1,8 +1,8 @@
 // Pozemky pro tabulku (navrh-situace 6.6): vztah ke stavbě, čím je pozemek dotčený a parcely v okolí. Co jde spočítat
 // z hranic, doplní program; vlastní text uživatele má přednost. Vlastníka píše jen uživatel.
 import type { Model } from '../model/types.ts';
-import type { Parcel, ParcelRole } from '../terrain/types.ts';
-import { sharedLength } from './geometry.ts';
+import type { JtskPoint, Parcel, ParcelRole } from '../terrain/types.ts';
+import { innerPoint, sharedLength } from './geometry.ts';
 import { HOUSE_NUMBER, siteHouse } from './house.ts';
 import { landKindName, landUseName } from './land.ts';
 
@@ -82,6 +82,12 @@ export function plotRows(m: Model): readonly PlotRow[] {
   );
   last = { key, rows };
   return rows;
+}
+
+/** Bod uvnitř parcely (S-JTSK): místo čísla v katastru, jinak spočítaný. */
+export function parcelPoint(p: Parcel): JtskPoint | null {
+  const at = p.labelAt ? null : innerPoint(p.rings.map((r) => r.map(([x, y]) => ({ x, y }))));
+  return p.labelAt ?? (at && [at.x, at.y]);
 }
 
 /** „ostatní plocha, zeleň“ */

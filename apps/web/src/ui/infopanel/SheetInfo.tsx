@@ -18,15 +18,24 @@ import { blockOn, selectedDrawing } from '../sheet/sheet-ui.ts';
 import { BlockInfo } from './BlockInfo.tsx';
 import { formatLabel } from './format-label.ts';
 import { Chip, Chips, Group, Groups, InfoHead, Row } from './parts.tsx';
+import { sheetSiteView } from '../../session/site-ui.ts';
+import { SheetSiteGroups, siteSheetSub } from '../site/site-preset.tsx';
 import { BlockGroup, DrawingGroup, DrawingsGroup } from './sheet-groups.tsx';
 
-function SheetGroup({ s, sh }: { s: Session; sh: Sheet }) {
+/** `k` = klíč skupiny: na výkrese situace jsou List a Okraje zavřené pod předvolbou. */
+interface Part {
+  s: Session;
+  sh: Sheet;
+  k?: string;
+}
+
+function SheetGroup({ s, sh, k = 'list' }: Part) {
   const f = sh.format;
   const fixed = !!formatDef(f.key)?.landscapeOnly;
   const set = (key: string, landscape: boolean) =>
     s.run('sheet.update', { sheetId: sh.id, format: { key, landscape } });
   return (
-    <Group s={s} k="list" icon="sheet" title="List" sum={formatLabel(sh.format)}>
+    <Group s={s} k={k} icon="sheet" title="List" sum={formatLabel(sh.format)}>
       <Row label="Formát">
         <select
           data-testid="sheet-format"
@@ -83,7 +92,7 @@ const SheetPicture = () => (
   </svg>
 );
 
-function FrameGroup({ s, sh }: { s: Session; sh: Sheet }) {
+function FrameGroup({ s, sh, k = 'okr' }: Part) {
   const fr = sheetFrame(sh);
   const set = (patch: Record<string, unknown>) => s.run('sheet.setFrame', { sheetIds: [sh.id], ...patch });
   const num = (key: 'top' | 'bottom' | 'left' | 'right', label: string, cls = '') => (
@@ -93,7 +102,7 @@ function FrameGroup({ s, sh }: { s: Session; sh: Sheet }) {
     </label>
   );
   return (
-    <Group s={s} k="okr" icon="rect" title="Okraje" sum={frameSummary(fr)}>
+    <Group s={s} k={k} icon="rect" title="Okraje" sum={frameSummary(fr)}>
       <div class="ib5-around" data-testid="sheet-frame">
         {num('top', 'Nahoře', 'ar-t')}
         {num('left', 'Vlevo')}
@@ -131,6 +140,29 @@ export function SheetInfo({ s, sh }: { s: Session; sh: Sheet }) {
   if (blockOn(s, sh.id)) return <BlockInfo s={s} />;
   const n = sheetNumber(s.model, sh);
   const d = sh.drawings.find((x) => x.id === selectedDrawing(s, sh.id));
+  // Výkres situace (makety C.1 až C.3): nejdřív pohled a jeho předvolba, pod tím list a razítko.
+  const site = sheetSiteView(s.model, sh);
+  const ofSite = site && (!d || (d.source.kind === 'view' && d.source.id === site.id));
+  const pdf = (
+    <Button testid="sheet-export-pdf" onClick={() => openPdfExport(s, [sh.id])}>
+      Exportovat PDF…
+    </Button>
+  );
+  if (ofSite)
+    return (
+      <>
+        <InfoHead icon="site" title={sheetName(s.model, sh)} sub={siteSheetSub(s, sh.id)} />
+        <Groups>
+          <SheetSiteGroups s={s} v={site} />
+          {d && <DrawingGroup s={s} sh={sh} d={d} />}
+          <SheetGroup s={s} sh={sh} k="sit-list" />
+          <FrameGroup s={s} sh={sh} k="sit-okr" />
+          <BlockGroup s={s} sh={sh} />
+          <DrawingsGroup s={s} sh={sh} />
+        </Groups>
+        {pdf}
+      </>
+    );
   return (
     <>
       <InfoHead
@@ -138,9 +170,7 @@ export function SheetInfo({ s, sh }: { s: Session; sh: Sheet }) {
         title={`${n ? `${n} ` : ''}${sheetName(s.model, sh)}`}
         sub={d ? 'výkres · vybraná kresba' : 'výkres · nic nevybráno'}
       >
-        <Button testid="sheet-export-pdf" onClick={() => openPdfExport(s, [sh.id])}>
-          Exportovat PDF…
-        </Button>
+        {pdf}
       </InfoHead>
       <Groups>
         {d && <DrawingGroup s={s} sh={sh} d={d} />}

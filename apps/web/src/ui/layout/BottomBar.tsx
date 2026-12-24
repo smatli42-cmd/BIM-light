@@ -8,7 +8,8 @@ import { activeSection } from '../../interaction/section/surface.ts';
 import { activeSite } from '../../interaction/site/surface.ts';
 import { fieldHint } from '../../session/field-hint.ts';
 import { groupHint } from '../../session/group-inner.ts';
-import { shownView } from '../../session/section-windows.ts';
+import { shownView, windowSheet } from '../../session/section-windows.ts';
+import { siteSheetHint } from '../../session/site-ui.ts';
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, ZoomGroup } from '../bottom/groups.tsx';
 import { TraceGroup } from '../bottom/trace.tsx';
@@ -75,6 +76,7 @@ function Status({ s }: { s: Session }) {
       s.elevationEdit.status ??
       cycleStatus(s) ??
       groupHint(s) ??
+      (s.tool.id === 'select' ? siteSheetHint(s.model, windowSheet(s, s.active)) : null) ??
       (activeSite(s)?.tool ?? activeSection(s)?.tool ?? s.tool).hint());
   // Najetí na pole panelu vlastností: název pole a co dělá (maketa panelu trámů, pravidlo 12).
   const field = fieldHint(s);

@@ -1,5 +1,5 @@
 // Otevření oken situace a zápis stažených dat příkazy jádra; jedno stažení = jeden krok Zpět.
-import { jtskToPlan, type Id } from '@bim-light/core';
+import { boxToPlan, planFrame, planOf, storeCommands, type Id } from '@bim-light/core';
 import { browserPlatform } from '../../platform/browser.ts';
 import type { Session } from '../../session/session.ts';
 import { siteUi } from '../../session/site-ui.ts';
@@ -33,26 +33,25 @@ function runAll(s: Session, label: string, steps: readonly Step[]): boolean {
   return true;
 }
 
-/** Uloží stažené podklady, výřez a měřítko pohledu; když některý příkaz neprojde, projekt se nezmění. */
+/** Uloží stažené podklady, předvolbu a výřez pohledu; když některý příkaz neprojde, projekt se nezmění. */
 export function saveBackdrops(s: Session, viewId: Id, day: string, got: Got): boolean {
-  const { box, parcels, photo, georef, scale } = got;
-  const steps: Step[] = [];
-  if (georef) steps.push(['project.setGeoreference', () => georef]);
-  if (parcels)
-    steps.push(['site.setParcels', () => ({ parcels: parcels.map((p) => ({ ...p, ...from(day) })), box })]);
-  if (photo) steps.push(['site.addBackdrop', () => ({ viewId, image: { ...photo, ...from(day) } })]);
-  steps.push([
-    'situace.setFrame',
-    () => {
-      const g = s.model.project.georef;
-      return {
-        viewId,
-        scale,
-        frame: { min: jtskToPlan(g, [box.x0, box.y0]), max: jtskToPlan(g, [box.x1, box.y1]) },
-      };
-    },
-  ]);
-  return runAll(s, 'Přidat podklady', steps);
+  const { box, parts, georef, preset, frame } = got;
+  const steps: Step[] = storeCommands(parts, box, day, viewId).map(([name, params]) => [name, () => params]);
+  if (georef) steps.unshift(['project.setGeoreference', () => georef]);
+  if (preset) steps.push(['situace.applyPreset', () => ({ viewId, preset })]);
+  if (frame)
+    steps.push([
+      'situace.setFrame',
+      () => {
+        const g = planFrame(s.model.project.georef, planOf(s.model.views[viewId] ?? {}));
+        return { viewId, scale: frame.scale, frame: boxToPlan(g, box) };
+      },
+    ]);
+  if (!runAll(s, 'Přidat podklady', steps)) return false;
+  // Předvolba výkresu nechává snímek vypnutý; ať stažené nevypadá jako ztracené.
+  if (preset && parts.photo)
+    s.toast('Letecký snímek je v Podkladech vypnutý, jak ho má předvolba výkresu.', 'ok');
+  return true;
 }
 
 export function openAdd(s: Session, viewId: Id, net: Net = browserPlatform) {
@@ -84,16 +83,10 @@ export function closeAdd(s: Session) {
   s.changed();
 }
 
-function replaceStep(day: string, f: Fresh): Step {
-  if ('parcels' in f)
-    return [
-      'site.setParcels',
-      () => ({ parcels: f.parcels.map((p) => ({ ...p, ...from(day) })), box: f.box }),
-    ];
-  return [
-    'site.replaceBackdrop',
-    () => ({ backdropId: f.key, image: { box: f.box, data: f.data, ...from(day) } }),
-  ];
+function replaceSteps(day: string, f: Fresh): Step[] {
+  if (f.parts) return storeCommands(f.parts, f.box, day).map(([name, params]) => [name, () => params]);
+  const image = { box: f.box, data: f.data, ...from(day) };
+  return [['site.replaceBackdrop', () => ({ backdropId: f.key, image })]];
 }
 
 /** Zkontrolovat: hned se zeptá ČÚZK, projekt nemění. */
@@ -107,7 +100,7 @@ export function openCheck(s: Session, net: Net = browserPlatform) {
       runAll(
         s,
         'Nahradit podklady novějšími',
-        list.map((f) => replaceStep(day, f)),
+        list.flatMap((f) => replaceSteps(day, f)),
       ),
   );
   siteUi(s).check = check;

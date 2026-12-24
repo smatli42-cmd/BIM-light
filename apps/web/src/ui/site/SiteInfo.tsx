@@ -1,18 +1,42 @@
-// Info box situace (schválená maketa SA1, SA2): Pohled, Podklady, vybrané číslo parcely nebo podklad a Pozemky.
-// Skupiny dalších etap (sítě, přípojky, tabulka pozemků) se ukážou, až budou fungovat.
-import { BOUNDARIES, NUMBERS, viewBackdrops, type View } from '@bim-light/core';
+// Info box situace (schválená maketa SA1, SA2, TP1): Pohled, Podklady, vybrané číslo parcely nebo podklad a Pozemky,
+// nebo tabulka pozemků. Skupiny dalších etap (sítě, přípojky) se ukážou, až budou fungovat.
+import { isDrawn, planOf, siteGraphics, siteSheetOf, viewBackdrops, type View } from '@bim-light/core';
+import { setLocalItems } from '../../session/local-items.ts';
+import { openSheet } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { pickedParcel, siteUi } from '../../session/site-ui.ts';
 import { Group, Groups, InfoHead, Row } from '../infopanel/parts.tsx';
 import { Button } from '../kit/Button.tsx';
-import { ScaleSelect } from '../ScaleSelect.tsx';
-import { cz, Value } from '../terrain/parts.tsx';
+import { Check, cz, Value } from '../terrain/parts.tsx';
 import { BackdropList } from './BackdropList.tsx';
 import { openAdd, openCheck } from './open.ts';
-import { BackdropPart, NumberPart } from './site-picked.tsx';
+import { openPlotTable, PlotTableInfo } from './plot-table.tsx';
+import { BackdropPart } from './site-backdrop.tsx';
+import { NumberPart } from './site-picked.tsx';
 import { Plots } from './site-plots.tsx';
+import { PresetRow, ScaleRow, UpRow } from './site-preset.tsx';
 import '../../styles/terrain.css';
 import '../../styles/site.css';
+
+/** Výkres pohledu s předvolbou: založí ho, nebo otevře ten, na kterém už pohled je. */
+function SheetButton({ s, v }: { s: Session; v: View }) {
+  const { preset } = planOf(v);
+  if (!preset) return null;
+  const { mark } = siteSheetOf(preset);
+  const own = Object.values(s.model.sheets).find((sh) =>
+    sh.drawings.some((d) => d.source.kind === 'view' && d.source.id === v.id),
+  );
+  const open = () => {
+    if (own) return openSheet(s, own.id);
+    const r = s.run('situace.createSheet', { viewId: v.id });
+    if (r.ok && r.created[0]) openSheet(s, r.created[0]);
+  };
+  return (
+    <Button small testid="site-sheet" onClick={open}>
+      {own ? `Otevřít výkres ${mark}` : `Vytvořit výkres ${mark}`}
+    </Button>
+  );
+}
 
 function ViewPart({ s, v }: { s: Session; v: View }) {
   const d = s.model.display;
@@ -39,18 +63,23 @@ function ViewPart({ s, v }: { s: Session; v: View }) {
           ))}
         </select>
       </Row>
-      <Row label="Měřítko">
-        <ScaleSelect
-          value={v.scale}
-          testid="site-scale"
-          onPick={(scale) => s.run('view.setScale', { viewId: v.id, scale })}
-        />
-      </Row>
+      <PresetRow s={s} v={v} />
+      <ScaleRow s={s} v={v} />
+      <UpRow s={s} v={v} />
+      <Check
+        on={siteGraphics(s.model, v).item('site.setback') !== null}
+        testid="site-setbacks"
+        title="Kóty od stavby k hranici řešeného pozemku; po posunu stavby se přepíšou"
+        set={(visible) => setLocalItems(s, { 'site.setback': { visible } })}
+      >
+        Odstupy od hranic
+      </Check>
       {f && (
         <Value label="Výřez na výkres">
           {m(f.max.x - f.min.x)} × {m(f.max.y - f.min.y)} m
         </Value>
       )}
+      <SheetButton s={s} v={v} />
     </Group>
   );
 }
@@ -83,26 +112,30 @@ function Backdrops({ s, v, picked }: { s: Session; v: View; picked: string | nul
 }
 
 export function SiteInfo({ s, v }: { s: Session; v: View }) {
+  if (siteUi(s).tableOf === v.id) return <PlotTableInfo s={s} />;
   const list = viewBackdrops(s.model, v);
   const p = pickedParcel(s);
   // Bez výběru je po ruce viditelný snímek (maketa SA2).
   const b = p
     ? undefined
-    : (list.find((x) => x.id === siteUi(s).backdropId) ??
-      list.find((x) => x.visible && x.id !== NUMBERS && x.id !== BOUNDARIES));
+    : (list.find((x) => x.id === siteUi(s).backdropId) ?? list.find((x) => x.visible && !isDrawn(x.id)));
   return (
     <>
       <InfoHead
         icon="site"
         title={v.name}
-        sub={list.length ? 'pohled shora, sever nahoře' : 'zatím bez podkladů'}
+        sub={
+          list.length
+            ? `pohled shora, ${planOf(v).up ? 'otočený podle domu' : 'sever nahoře'}`
+            : 'zatím bez podkladů'
+        }
       />
       <Groups>
         <ViewPart s={s} v={v} />
         <Backdrops s={s} v={v} picked={b?.id ?? null} />
         {p && <NumberPart s={s} v={v} p={p} />}
         {b && <BackdropPart s={s} v={v} b={b} />}
-        <Plots s={s} p={p} />
+        <Plots s={s} p={p} table={() => openPlotTable(s, v)} />
       </Groups>
     </>
   );
