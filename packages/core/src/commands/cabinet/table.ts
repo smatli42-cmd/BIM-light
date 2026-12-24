@@ -25,6 +25,7 @@ import { typeTemplate } from '../../item/template-for.ts';
 import { heightNote } from './part-refit.ts';
 import { partSchema, partTypeFor, type PartParam } from './part-type.ts';
 import { pickProfile, TEMPLATE_PARAM } from './profile-pick.ts';
+import { putNewCabinet } from './put-new.ts';
 import { cabinetOf, defaultRoles, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
 
 const FIELDS: Record<string, JsonSchema> = {
@@ -238,7 +239,7 @@ export const cabinetCreateTable = defineCommand<CreateIn>({
     };
     const b = built(t.model, empty, t, p.topThickness, ctx);
     const cabinet = withNewMark(b.model, b.cabinet, p.mark);
-    return { model: putCabinet(b.model, cabinet), created: [cabinet.id], ...b.notes };
+    return { model: putNewCabinet(b.model, cabinet), created: [cabinet.id], ...b.notes };
   },
 });
 

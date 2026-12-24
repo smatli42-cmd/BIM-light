@@ -12,7 +12,8 @@ import { CONTOUR, contourIn, type ContourIn } from '../profile/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { boardWithOutline } from './outline.ts';
-import { defaultRoles, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
+import { putNewCabinet } from './put-new.ts';
+import { defaultRoles, GROUP, withRoleMaterial } from './shared.ts';
 
 interface TopIn {
   storeyId: Id;
@@ -106,6 +107,6 @@ export const cabinetCreateTop = defineCommand<TopIn>({
     };
     const board = p.contour ? boardWithOutline(rect, contourIn(p.contour)) : rect;
     const c = withNewMark(got.model, { ...got.cabinet, boards: [board] }, p.mark);
-    return { model: putCabinet(got.model, c), created: [c.id], output: { boardId: board.id } };
+    return { model: putNewCabinet(got.model, c), created: [c.id], output: { boardId: board.id } };
   },
 });

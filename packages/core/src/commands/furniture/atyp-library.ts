@@ -10,6 +10,7 @@ import { ATYP_ENTRY_FORMAT, type AtypEntry } from '../../atyp-library/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import { belowRoof } from '../cabinet/put-new.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
@@ -134,6 +135,7 @@ export const atypLibraryPlace = defineCommand<PlaceParams>({
         ? placeAssembly(model, e.package, e, where, ctx)
         : placeAtyp(model, e.package, e, { ...where, ...(wall && { wall }) }, ctx);
     const first = r.created[0];
+    belowRoof(r.model, r.created);
     return first ? { ...r, model: withContentHash(r.model, first) } : r;
   },
 });

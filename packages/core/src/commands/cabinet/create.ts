@@ -11,13 +11,13 @@ import { STATUSES, type Status } from '../../model/types.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { putNewCabinet } from './put-new.ts';
 import {
   checkCorpus,
   corpusFrom,
   CORPUS_FIELDS,
   defaultRoles,
   GROUP,
-  putCabinet,
   withThickness,
   type CorpusInput,
 } from './shared.ts';
@@ -113,6 +113,6 @@ export const cabinetCreate = defineCommand<CreateParams>({
       corpus,
       spaces: spacesFromCorpus(corpus),
     };
-    return { model: putCabinet(r.model, withNewMark(r.model, c, p.mark)), created: [c.id] };
+    return { model: putNewCabinet(r.model, withNewMark(r.model, c, p.mark)), created: [c.id] };
   },
 });

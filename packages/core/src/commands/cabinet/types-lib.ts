@@ -17,7 +17,8 @@ import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+import { putNewCabinet } from './put-new.ts';
+import { cabinetOf, GROUP } from './shared.ts';
 
 const typeOf = (m: Model, id: Id): CabinetType =>
   m.cabinetTypes[id] ?? fail('not-found', `Typ skříně ${id} v knihovně skříní není`);
@@ -125,7 +126,7 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
     };
     const box = cabinetBox(free);
     const c = wall ? { ...free, ...againstWall(model, wall, p.point, box.dx, box.dy) } : free;
-    return { model: putCabinet(model, c), created: [c.id] };
+    return { model: putNewCabinet(model, c), created: [c.id] };
   },
 });
 
