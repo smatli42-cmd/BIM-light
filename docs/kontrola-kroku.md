@@ -78,4 +78,4 @@ ne jen rozdíl). Hledá, co rozdíl jednoho kroku nevidí:
 Výsledek: nálezy do `docs/fronta-nalezu.md` / `-2.md` a sem nový commit poslední kontroly. Značky v gitu se
 nepoužívají.
 
-**Poslední pravidelná kontrola:** `8b18f69` (2026-12-04, konec opravných kol 1–8; výchozí hodnota).
+**Poslední pravidelná kontrola:** `a58101f87` (2026-12-24, velká revize celého programu, `docs/revize/2026-12-24-*.md`).
