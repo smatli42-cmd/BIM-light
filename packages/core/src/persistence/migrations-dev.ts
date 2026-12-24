@@ -160,4 +160,7 @@ export const DEV_STEPS: Migrations = {
   // 160 → 161 (bez převodu): situace S2 – pozemek má nepovinnou katastrální mapu, názvy ulic a území, parcela „čím je
   // dotčená“ a vlastníka, obrázek druh, `sitePlan` předvolbu a otočení; výkaz zdroje `plots` a `site-legend`.
   160: (data) => data,
+  // 161 → 162 (bez převodu): základ má tvar patka (místo `point`, délka částí, odsazení Y, natočení), spára patky
+  // je nepovinná, vztah `foundation` vede i na sloupek a deska má funkci `base` (základová).
+  161: (data) => data,
 };
