@@ -147,7 +147,12 @@ export function expandPath(d: PartPathData): ExpandedPath {
   const raw = d.path.map((p, i) => ({ p, q: toPlane(plane, p), k: d.arcs?.[i] ?? 0 }));
   const near = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= 0.1;
   // Ze zdvojeného bodu platí poslední: nese oblouk úseku, který z něj vede.
-  const pts0 = raw.filter((r, i) => i === raw.length - 1 || !near(r.p, (raw[i + 1] as (typeof raw)[0]).p));
+  const own = raw.filter((r, i) => i === raw.length - 1 || !near(r.p, (raw[i + 1] as (typeof raw)[0]).p));
+  // Svislá dráha (sloupek stolu) má v rovině konce v jednom bodě: oblouk z nich nejde, je to úsečka (RD-55).
+  const pts0 = own.map((r, i) => {
+    const { q } = own[(i + 1) % own.length] as (typeof raw)[0];
+    return Math.hypot(q.x - r.q.x, q.y - r.q.y) > 1e-6 ? r : { ...r, k: 0 };
+  });
   if (d.closed && pts0.length > 2 && near((pts0[0] as (typeof raw)[0]).p, (pts0.at(-1) as (typeof raw)[0]).p))
     pts0.pop();
   // Uzavřená: aspoň tři body, se dvěma jen s obloukem (dva půloblouky = kruh).
