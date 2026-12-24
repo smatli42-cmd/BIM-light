@@ -23,7 +23,7 @@ const WINDOW_FRAME = { ...DEFAULT_FRAME, width: 50, depth: 50, sash: 50 };
 /** Nový typ ze šablony (bez id a značky – doplní příkaz). */
 export function typeFromTemplate(t: WindowTemplate): Omit<WindowType, 'id' | 'mark'> {
   const isDoor = t.kind === 'door';
-  const glazedDoor = isDoor && t.grid.kind === 'panel' && t.grid.op !== 'door';
+  const glazedDoor = isDoor && t.grid.kind === 'panel' && t.grid.op !== 'door' && t.grid.fill !== 'solid';
   return {
     kind: t.kind,
     ifcClass: isDoor ? 'IfcDoorType' : 'IfcWindowType',
