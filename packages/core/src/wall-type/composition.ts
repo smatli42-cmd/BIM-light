@@ -5,9 +5,8 @@ import type { HeightBand, WallLayer, WallType } from './types.ts';
 /** Má pás vrstvu s funkcí jádro? (Volba „líc jádra“ je bez jádra zašedlá.) */
 export const bandHasCore = (band: HeightBand): boolean => band.layers.some((l) => l.function === 'core');
 
-/** Má typ jádro v každém pásu? */
-export const typeHasCore = (type: WallType): boolean =>
-  type.bands.length > 0 && type.bands.every(bandHasCore);
+/** Má typ jádro v hlavním (nejvyšším) pásu? Referenční čára patří jemu, sokl bez jádra ji nemění. */
+export const typeHasCore = (type: WallType): boolean => type.bands.slice(-1).some(bandHasCore);
 
 /** Počet souvislých skupin vrstev s funkcí jádro (platný typ má nejvýš jednu). */
 export function coreGroups(layers: readonly WallLayer[]): number {

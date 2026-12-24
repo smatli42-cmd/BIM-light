@@ -5,6 +5,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { storeTypeCompositions, syncTypes } from '../../composition/store.ts';
 import { putElements, putWallType } from '../../model/update.ts';
+import { mainBandIndex } from '../../wall-type/bands.ts';
 import { typeHasCore } from '../../wall-type/composition.ts';
 import {
   LAYER_FUNCTIONS,
@@ -34,7 +35,11 @@ export const LAYER_FIELDS: Record<string, JsonSchema> = {
 };
 
 export const LAYER_SCHEMA = S.object(LAYER_FIELDS, ['materialId', 'thickness', 'function']);
-export const BAND_INDEX: JsonSchema = { type: 'integer', minimum: 0, description: 'výškový pás (0 = první)' };
+export const BAND_INDEX: JsonSchema = {
+  type: 'integer',
+  minimum: 0,
+  description: 'výškový pás (0 = nejnižší, sokl; výchozí hlavní = nejvyšší)',
+};
 export const LAYER_INDEX: JsonSchema = {
   type: 'integer',
   minimum: 0,
@@ -86,7 +91,7 @@ export function newLayers(inputs: readonly LayerInput[]): WallLayer[] {
 }
 
 /** Pás typu podle indexu, nebo odmítnutí. */
-export function bandOf(type: WallType, bandIndex = 0): HeightBand {
+export function bandOf(type: WallType, bandIndex = mainBandIndex(type)): HeightBand {
   return type.bands[bandIndex] ?? fail('not-found', `Typ ${type.name} nemá pás ${bandIndex}`);
 }
 

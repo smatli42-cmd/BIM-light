@@ -11,6 +11,9 @@ const round = (v: number) => Math.round(v * 1000) / 1000;
 
 export const mainBandIndex = (t: WallType): number => t.bands.length - 1;
 
+/** Hlavní (nejvyšší) pás typu. */
+export const mainBandOf = (t: WallType): HeightBand => t.bands[mainBandIndex(t)] as HeightBand;
+
 /** Název pásu: „Hlavní pás“, nejnižší „Sokl“, mezi nimi „Pás 2“… */
 export function bandName(t: Pick<WallType, 'bands'>, i: number): string {
   if (i === t.bands.length - 1) return 'Hlavní pás';

@@ -164,7 +164,7 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
   const gross =
     roofed === null
       ? plan * Math.max(0, r.top - r.bottom)
-      : roofed - (r.top < f.h.top ? (above(r.top) ?? 0) : 0);
+      : roofed - (Number.isFinite(p.top) && r.top < f.h.top ? (above(r.top) ?? 0) : 0);
   const deduct = f.deducted.reduce((s, o) => s + hole(o), 0) * widthAt(w, mid);
   const slabs = slabVolume(p.model, p.wall, i, l.polygons, r, through, p.band, m);
   return {

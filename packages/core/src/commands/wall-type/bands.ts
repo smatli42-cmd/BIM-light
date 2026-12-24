@@ -3,6 +3,8 @@
 import { compositionUserCount } from '../../composition/user-count.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { putElements } from '../../model/update.ts';
+import { allWalls } from '../../wall/queries.ts';
 import {
   addBand,
   bandName,
@@ -21,6 +23,26 @@ import { BAND_INDEX, bandOf, putValidType } from './shared.ts';
 
 const GROUP = 'Typ stěny';
 const HEIGHT = (text: string) => S.number(text, { exclusiveMinimum: 0 });
+
+/**
+ * Povrchy líců (surface-pattern/faces.ts: hlavní pás `ref`, nižší `ref:<pás>`) jdou při rozdělení a smazání pásu
+ * se svým pásem; `to` = nové pořadí pásu, null = pás zmizel i s povrchem. `old` = typ před změnou.
+ */
+function moveFaces(m: Model, old: WallType, to: (band: number) => number | null): Model {
+  const main = old.bands.length - 1;
+  const last = mainBandIndex(wallTypeOf(m, old.id));
+  const walls = allWalls(m).flatMap((w) => {
+    if (w.typeId !== old.id || !w.surfaces) return [];
+    const entries = Object.entries(w.surfaces).flatMap(([key, v]) => {
+      const [side, at] = key.split(':');
+      const band = to(at === undefined ? main : Number(at));
+      return band === null ? [] : [[band === last ? side : `${side}:${band}`, v] as const];
+    });
+    const { surfaces: _s, ...rest } = w;
+    return [entries.length ? { ...rest, surfaces: Object.fromEntries(entries) } : rest];
+  });
+  return walls.length ? putElements(m, walls) : m;
+}
 
 export const wallTypeAddBand = defineCommand<{ typeId: Id; height?: number }>({
   name: 'wallType.addBand',
@@ -54,7 +76,8 @@ export const wallTypeSplitBand = defineCommand<{ typeId: Id; bandIndex: number; 
     const lower = p.height ?? (height === null ? DEFAULT_BAND_HEIGHT : Math.round(height / 2));
     if (height !== null && !(lower > 0 && lower < height))
       fail('invalid', `Díl musí být nižší než pás (${height} mm)`);
-    return { model: putValidType(model, splitBand(t, p.bandIndex, lower)) };
+    const m = putValidType(model, splitBand(t, p.bandIndex, lower));
+    return { model: moveFaces(m, t, (i) => (i >= p.bandIndex ? i + 1 : i)) };
   },
 });
 
@@ -70,7 +93,8 @@ export const wallTypeRemoveBand = defineCommand<{ typeId: Id; bandIndex: number 
     const t = wallTypeOf(model, p.typeId);
     bandOf(t, p.bandIndex);
     if (t.bands.length === 1) fail('invalid', 'Typ musí mít aspoň jeden výškový pás');
-    return { model: putValidType(model, removeBand(t, p.bandIndex)) };
+    const m = putValidType(model, removeBand(t, p.bandIndex));
+    return { model: moveFaces(m, t, (i) => (i === p.bandIndex ? null : i > p.bandIndex ? i - 1 : i)) };
   },
 });
 

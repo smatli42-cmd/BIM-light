@@ -1,6 +1,7 @@
 // Příkazy vrstev typu stěny (plán stěn Z1): přidej, smaž, přesuň, uprav (materiál, tloušťka,
 // funkce, prodloužení). Změna platí pro všechny stěny typu; referenční čára stěn zůstane na místě.
 import type { Id } from '../../ids/index.ts';
+import { mainBandIndex } from '../../wall-type/bands.ts';
 import type { WallLayer } from '../../wall-type/types.ts';
 import { wallTypeOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -48,7 +49,7 @@ export const wallTypeAddLayer = defineCommand<{
   ]),
   run(model, p) {
     const t = wallTypeOf(model, p.typeId);
-    const bi = p.bandIndex ?? 0;
+    const bi = p.bandIndex ?? mainBandIndex(t);
     const { layers } = bandOf(t, bi);
     const at = Math.min(p.index ?? layers.length, layers.length);
     noLevel(p.layer.variable);
@@ -67,7 +68,7 @@ export const wallTypeRemoveLayer = defineCommand<{ typeId: Id; bandIndex?: numbe
   ]),
   run(model, p) {
     const t = wallTypeOf(model, p.typeId);
-    const bi = p.bandIndex ?? 0;
+    const bi = p.bandIndex ?? mainBandIndex(t);
     const layers = bandOf(t, bi).layers;
     layerAt(layers, p.layerIndex);
     if (layers.length === 1) fail('invalid', 'Pás musí mít aspoň jednu vrstvu');
@@ -88,7 +89,7 @@ export const wallTypeMoveLayer = defineCommand<{ typeId: Id; bandIndex?: number;
   ]),
   run(model, p) {
     const t = wallTypeOf(model, p.typeId);
-    const bi = p.bandIndex ?? 0;
+    const bi = p.bandIndex ?? mainBandIndex(t);
     const layers = [...bandOf(t, bi).layers];
     const moved = layerAt(layers, p.from);
     layerAt(layers, p.to);
@@ -113,7 +114,7 @@ export const wallTypeUpdateLayer = defineCommand<
   ]),
   run(model, { typeId, bandIndex, layerIndex, ...fields }) {
     const t = wallTypeOf(model, typeId);
-    const bi = bandIndex ?? 0;
+    const bi = bandIndex ?? mainBandIndex(t);
     const layers = bandOf(t, bi).layers;
     layerAt(layers, layerIndex);
     // Proměnná vrstva je v pásu jen jedna (STAV-steny-tvar); ostatním se příznak zruší.
