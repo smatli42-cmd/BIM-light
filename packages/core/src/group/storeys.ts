@@ -2,6 +2,7 @@
 // prvky se zkopírují na stejné místo v půdorysu, patří cílovému podlaží a výšky zůstanou vůči podlaží stejné
 // (odsazení od podlaží; vršek „N podlaží nad“ zůstane). Vršek navázaný na desku mimo skupinu se převede na
 // pevnou výšku. Kopie se dělá daleko mimo výkres a pak vrátí na místo, aby se nenapojila na originál.
+import { placeHosts } from '../beam/carry.ts';
 import { dropPlace } from '../beam/follow.ts';
 import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
@@ -33,10 +34,12 @@ export function returnFromFar(m: Model, ids: readonly Id[], ctx: CommandContext)
     ids.filter((id) => !m.openings[id]),
   );
   if (!selectionSize(sel)) return m;
-  // Trámy v kopii podlaží stojí volně, bez uloženého umístění (revize 50-1).
+  // Trám drží umístění, jen když se s ním zkopírovali i jeho hostitelé (pozednice a zeď, RD-85).
+  const copies = new Set(ids);
   const beams = (sel.beamIds ?? []).flatMap((id) => {
     const b = m.elements[id];
-    return b?.category === 'beam' && b.place ? [dropPlace(b)] : [];
+    const free = b?.category === 'beam' && b.place && !placeHosts(b.place).every((h) => copies.has(h));
+    return free ? [dropPlace(b)] : [];
   });
   return moveSelection(putElements(m, beams), sel, BACK, ctx);
 }

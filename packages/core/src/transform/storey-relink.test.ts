@@ -29,14 +29,14 @@ const beamOf = (f: ReturnType<typeof fixture>, id: Id) => {
 };
 
 describe('revize 50-1: vazby kopií na jiném podlaží', () => {
-  it('revize 50-1: schodiště vetknuté do stěny zkopírované se stěnou jde za kopií stěny; trám je volný jako u kopie podlaží', () => {
+  it('revize 50-1: schodiště vetknuté do stěny zkopírované se stěnou jde za kopií stěny; trám drží kopii zdi (RD-85)', () => {
     const { f, wall, plate, stair, s2 } = scene();
     const sel = { wallIds: [wall], beamIds: [plate], stairIds: [stair] };
     const made = f.run('selection.copy', { ...sel, vector: { x: 0, y: 0 }, storeyId: s2 });
     const wallCopy = made.find((id) => f.model.elements[id]?.category === 'wall');
     const plateCopy = beamOf(f, made.find((id) => f.model.elements[id]?.category === 'beam') as Id);
-    // Umístění trámu na zdi posun kopie ruší (stejně jako kopie podlaží) – kopie je ruční trám na svém místě.
-    expect(plateCopy.place).toBeUndefined();
+    // Pozednice drží zeď zkopírovanou s ní (rozhodnutí 24. 12. 2026, RD-85) a stojí na stejném místě.
+    expect(plateCopy.place).toMatchObject({ kind: 'wall', wallId: wallCopy });
     expect(plateCopy.start).toEqual(beamOf(f, plate).start);
     expect(f.model.stairs[made.find((id) => f.model.stairs[id]) as Id]?.wallId).toBe(wallCopy);
     expect(checkIntegrity(f.model)).toEqual([]);
