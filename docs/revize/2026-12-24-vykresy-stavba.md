@@ -26,7 +26,7 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-16 | `schedule/quantities.ts` | Okno ve štítu, které zasahuje nad střechu, ubralo celou plochu místo části ve stěně | opraveno |
 | RV-17 | `label/condition.ts` | Podmínka řádku popisky porovnávala nezaokrouhlené číslo, takže „= 2,5“ neplatilo pro vypsaných 2,5 | opraveno |
 | RV-18 | `schedule/fields.ts` | Zaokrouhlení půlek: 1,005 dalo 1,00 místo 1,01 | opraveno |
-| RV-19 | `schedule/compute.ts:133` | Vyloučený člen skupiny změní ve výkazu i sousedy: délky napojených stěn (3,15 místo 3,30), plochu místnosti (0 místo 12 m²) a pozice trámů. Oprava: řádky počítat z celého modelu a vyloučené jen vynechat | neopraveno, soubor mění náhled `zaklady-typy` |
+| RV-19 | `schedule/compute.ts:133` | Vyloučený člen skupiny změní ve výkazu i sousedy: délky napojených stěn (3,15 místo 3,30), plochu místnosti (0 místo 12 m²) a pozice trámů. Oprava: řádky počítat z celého modelu a vyloučené jen vynechat | opraveno |
 | RV-20 | `commands/section/duplicate.ts` | Kopie automatického pohledu zdědila automatiku a přeskočila na jinou stranu domu | opraveno |
 | RV-21 | `wall/split-refs.ts` | Kóta v pohledu přes celou stěnu po rozdělení stěny ukázala jen délku první části (6000 → 2000) | opraveno |
 | RV-22 | `commands/level-dim/level-dim.ts` | Změna odkazu výškové kóty z okna na jinou hranu posunula praporek o metry | opraveno |
@@ -44,7 +44,7 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-34 | `window/section-proj.ts`, `window/section-cut.ts` | Okna se v řezu kreslí i za hloubkou pohledu, mimo délku čáry řezu a nad rozsahem výšky; u zalomeného řezu se hloubka bere jen od prvního úseku | čeká na uživatele |
 | RV-35 | `section/projection.ts:63` | Dvě oddělené části prvku za rovinou (ramena desky do U) se spojí čarou přes mezeru | čeká na uživatele |
 | RV-36 | `section/occlude.ts:57`, `section/nearer.ts:38` | Šikmá stěna zakryje okno a šrafu, které jsou před ní | čeká na uživatele |
-| RV-37 | `section/items.ts`, `section/draw-fills.ts` | Okno ve vzdálené oblasti řezu není tence šedě jako jeho stěna | neopraveno, soubory mění náhled `nz5` |
+| RV-37 | `section/items.ts`, `section/draw-fills.ts` | Okno ve vzdálené oblasti řezu není tence šedě jako jeho stěna | opraveno (zlaté snímky beze změny) |
 | RV-38 | `section/edge-level.ts:55` | Úchopy typového okna v řezu vždy skončí chybou „Rozměr určuje typ“ | čeká na uživatele |
 | RV-39 | `ifc/export.ts` | Vyloučený člen skupiny změnil v IFC i sousedy: delší napojená stěna a místnost bez objemu (0 místo 44,9 m³) | opraveno |
 | RV-40 | `drafting/pick.ts` | Rámeček hledal navázanou kótu 2D na starém místě, když se kótovaná čára posunula | opraveno |
@@ -78,10 +78,10 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-68 | `commands/slab/shared.ts` | Nový obrys desky nechal šachtu i mimo desku, plocha vyšla menší | opraveno |
 | RV-69 | `surface-pattern/faces.ts` | Plocha horního líce desky neodečetla otvor (16 místo 12 m²) | opraveno |
 | RV-70 | `slab-opening/geometry.ts` | Otvor, který se desky jen dotýká zleva, program přijal | opraveno |
-| RV-71 | `slab-roof/solids.ts:47` | Strop do L napojený na valbovou střechu do L má ve výkazu, 3D, řezu i IFC 19 místo asi 112 m² | neopraveno: strop se musí rozdělit na části podle rovin střechy, je to samostatný úkol |
+| RV-71 | `slab-roof/solids.ts:47` | Strop do L napojený na valbovou střechu do L má ve výkazu, 3D, řezu i IFC 19 místo asi 112 m² | opraveno: strop se dělí podle rovin střechy, výkaz, 3D, řez i IFC čtou stejná tělesa (`slab-roof/zones.ts`) |
 | RV-72 | `roof/skeleton-wave.ts:58` | Střecha s odskokem a různými sklony: roviny se překryjí nebo nechají díru | čeká na uživatele |
 | RV-73 | `roof/planes.ts:84`, `roof/corners.ts:29` | Stupňovitý dům s přesahem: okraj střechy u mezištítu jde šikmo | čeká na uživatele |
-| RV-74 | `ifc/slab.ts` | Podkladní deska v IFC není oříznutá o základové pasy (29,2 místo 27,0 m³ v ukázce „zaklady“) | neopraveno, základy čekají v náhledu `zaklady-typy` |
+| RV-74 | `ifc/slab.ts` | Podkladní deska v IFC není oříznutá o základové pasy (29,2 místo 27,0 m³ v ukázce „zaklady“) | opraveno, i ve výkazu desek |
 | RV-75 | `schedule/quantities.ts` | Okno v obloukové stěně ubralo ve výkazu obdélník místo výseče (15,9 místo 16,2 m³) | opraveno |
 | RV-76 | `covering/slope-surfaces.ts` | Podhled pod dvěma překrytými střechami se ve výkazu počítal dvakrát (57 místo 48 m²) | opraveno |
 | RV-77 | `covering/jambs.ts` | Ostění okna ve stěně s proměnnou tloušťkou bralo tloušťku ze začátku stěny (1,50 místo 0,86 m²) | opraveno |
@@ -144,8 +144,6 @@ Stavební prvky: `wall*`, `junction`, `opening`, `window`, `roof-window`, `divis
 
 ## Zbývá
 
-- RV-71 (strop do L pod valbovou střechou do L) jako samostatný úkol.
-- Nálezy v souborech, které mění čekající náhledy: RV-19, RV-37, RV-74.
 - `material/library/*` jsou jen data knihovny, kontrolovala se namátkou.
 - Závěrečná kontrola rozdílu našla šest míst v opravách (RV-41, 46, 66, 67, 89, 93); pět je opravených s testem. RV-67: panel dveří
   (`apps/web/src/ui/window-panel/sections-more.tsx:124`) nabízí podlahu v otvoru jen při uloženém parapetu 0, u stěny s patou

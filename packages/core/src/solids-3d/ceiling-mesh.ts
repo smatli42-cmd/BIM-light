@@ -38,13 +38,14 @@ function face(shape: MultiPolygon, z: number, up: boolean): Tri[] {
   });
 }
 
-/** Svislé stěny otvoru (normála do otvoru, ven z tělesa). */
-function walls(hole: readonly Vec2[], z0: number, z1: number): Tri[] {
+/** Svislé stěny otvoru (normála do otvoru, ven z tělesa) bez hran, za kterými otvor pokračuje v dalším dílku. */
+function walls(hole: readonly Vec2[], z0: number, z1: number, skip: (mid: Vec2) => boolean): Tri[] {
   const cx = hole.reduce((s, p) => s + p.x, 0) / hole.length;
   const cy = hole.reduce((s, p) => s + p.y, 0) / hole.length;
   return hole.flatMap((p, i) => {
     const q = hole[(i + 1) % hole.length] as Vec2;
     const m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    if (skip(m)) return [];
     const n = { x: cx - m.x, y: cy - m.y, z: 0 };
     const [a, b, c, d] = [
       { ...p, z: z0 },
@@ -57,8 +58,9 @@ function walls(hole: readonly Vec2[], z0: number, z1: number): Tri[] {
 }
 
 /** Boky tělesa vrstvy (pokos ke střeše a čela) z odpovídajících vrcholů spodní a horní plochy. */
-function sides(bottom: readonly Vec3[], top: readonly Vec3[]): Tri[] {
+function sides(bottom: readonly Vec3[], top: readonly Vec3[], inner: readonly boolean[]): Tri[] {
   return bottom.flatMap((b0, m) => {
+    if (inner[m]) return [];
     const j = (m + 1) % bottom.length;
     const [b1, t0, t1] = [bottom[j], top[m], top[j]] as [Vec3, Vec3, Vec3];
     return [
@@ -68,11 +70,24 @@ function sides(bottom: readonly Vec3[], top: readonly Vec3[]): Tri[] {
   });
 }
 
-/** Trojúhelníky vrstvy napojeného stropu [x, y, z, …] s vyříznutými otvory. */
+/** Leží bod na některém vnitřním boku dílku? */
+function onInner(p: Vec2, r: readonly Vec3[], inner: readonly boolean[]): boolean {
+  return r.some((a, i) => {
+    const b = r[(i + 1) % r.length] as Vec3;
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return !!inner[i] && Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / l < 0.1;
+  });
+}
+
+/**
+ * Trojúhelníky vrstvy napojeného stropu [x, y, z, …] s vyříznutými otvory; `inner` = boky, za kterými strop
+ * pokračuje dalším dílkem (bez plochy).
+ */
 export function ceilingLayerMesh(
   bottom: readonly Vec3[],
   top: readonly Vec3[],
   holes: readonly (readonly Vec2[])[],
+  inner: readonly boolean[] = [],
 ): number[] {
   const z0 = bottom[0]?.z ?? 0;
   const z1 = top[0]?.z ?? 0;
@@ -90,8 +105,8 @@ export function ceilingLayerMesh(
   const tris = [
     ...face(minus(T), z1, true),
     ...face(minus(B), z0, false),
-    ...sides(bottom, top),
-    ...cut.flatMap((p) => (p[0] ? walls(open(p[0]), z0, z1) : [])),
+    ...sides(bottom, top, inner),
+    ...cut.flatMap((p) => (p[0] ? walls(open(p[0]), z0, z1, (q) => onInner(q, bottom, inner)) : [])),
   ];
   return tris.flatMap((t) => t.flatMap((p) => [p.x, p.y, p.z]));
 }

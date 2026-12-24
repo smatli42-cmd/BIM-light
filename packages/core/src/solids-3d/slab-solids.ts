@@ -7,7 +7,8 @@ import { slopedSlabMeshes } from '../flat-roof/solid.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import { slabCutsByWalls } from '../junction/slab-wall.ts';
 import type { Model } from '../model/types.ts';
-import { ceilingSolids } from '../slab-roof/solids.ts';
+import { matchedRing } from '../slab-roof/layer-body.ts';
+import { ceilingLayers, type CeilingLayer } from '../slab-roof/solids.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab as SlabElement } from '../slab/types.ts';
 import { ceilingLayerMesh } from './ceiling-mesh.ts';
@@ -96,31 +97,46 @@ const ring = (pts: readonly Vec3[]) => pts.flatMap((p, i) => flat([p, pts[(i + 1
  * líc první a horní líc poslední vrstvy a svislé spoje; otvory (půdní schody) se vyříznou (ceiling-mesh.ts).
  */
 function joinedSolids(model: Model, slab: SlabElement, holes: readonly (readonly Vec2[])[]): Solid[] {
-  const parts = ceilingSolids(model, slab);
-  const first = parts[0];
-  const last = parts[parts.length - 1];
+  const layers = ceilingLayers(model, slab);
+  const [first, last] = [layers[0], layers[layers.length - 1]];
   if (!first || !last) return [];
-  const edges = [
-    ...ring(first.bottom),
-    ...ring(last.top),
-    ...holes.flatMap((h) => [
-      ...ring(h.map((q) => ({ ...q, z: first.bottom[0]?.z ?? 0 }))),
-      ...ring(h.map((q) => ({ ...q, z: last.top[0]?.z ?? 0 }))),
-    ]),
-    ...(first.bottom.length === last.top.length
-      ? first.bottom.flatMap((p, i) => flat([p, last.top[i] as Vec3]))
+  const edges = ceilingEdges(first, last, holes);
+  return layers
+    .flatMap((l) => l.solids)
+    .map((p, i) => {
+      const mat = model.materials[p.materialId];
+      return {
+        elementId: slab.id,
+        materialId: p.materialId,
+        color: mat?.color ?? FALLBACK_COLOR,
+        opacity: materialOpacity(mat),
+        slabs: [],
+        mesh: ceilingLayerMesh(p.bottom, p.top, holes, p.inner),
+        ...(i === 0 && { edges }),
+      };
+    });
+}
+
+/** Hrany napojeného stropu: obrys spodního a horního líce, svislé spoje rohů a otvory. */
+function ceilingEdges(first: CeilingLayer, last: CeilingLayer, holes: readonly (readonly Vec2[])[]) {
+  const [z0, z1] = [first.z0, last.z1];
+  const at = (pts: readonly Vec2[], z: number) => ring(pts.map((q) => ({ x: q.x, y: q.y, z })));
+  const loops = (face: CeilingLayer['bottom'], z: number) =>
+    face.flatMap((p) => [p.outer, ...p.holes]).flatMap((r) => at(r, z));
+  const [low, high] = [first.bottom[0]?.outer ?? [], last.top[0]?.outer ?? []];
+  const upper = matchedRing(low, high) ?? high;
+  const joined = first.bottom.length === 1 && last.top.length === 1 && low.length === high.length;
+  return [
+    ...loops(first.bottom, z0),
+    ...loops(last.top, z1),
+    ...holes.flatMap((h) => [...at(h, z0), ...at(h, z1)]),
+    ...(joined
+      ? low.flatMap((p, i) =>
+          flat([
+            { ...p, z: z0 },
+            { ...(upper[i] as Vec2), z: z1 },
+          ]),
+        )
       : []),
   ];
-  return parts.map((p, i) => {
-    const mat = model.materials[p.materialId];
-    return {
-      elementId: slab.id,
-      materialId: p.materialId,
-      color: mat?.color ?? FALLBACK_COLOR,
-      opacity: materialOpacity(mat),
-      slabs: [],
-      mesh: ceilingLayerMesh(p.bottom, p.top, holes),
-      ...(i === 0 && { edges }),
-    };
-  });
 }

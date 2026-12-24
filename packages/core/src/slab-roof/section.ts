@@ -1,19 +1,23 @@
 // Napojený strop podkroví v řezu (pokyn uživatele 2026-12-01): úseky čáry řezu v prodlouženém obrysu
 // (bez ostrovů a otvorů v desce) × vrstvy odspodu, každá plocha oříznutá pokosem se střechou (joint.ts)
 // v souřadnicích výkresu (u, z). Stejný materiál jako ve střeše se v řezu slije bez čáry (cut-lines.ts).
-import { planePolygon, rect } from '../covering/polygon.ts';
+import { insideRing } from '../covering/clip-line.ts';
+import { planePolygon, rect, unionRings, type PlanePolygon } from '../covering/polygon.ts';
+import { snapRing } from '../footing/rings.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { cropToRange, horizontal, type CutPiece } from '../section/cut.ts';
-import { atFrame, lineIntervals, type SectionFrame } from '../section/frame.ts';
+import { atFrame, lineIntervals, type SectionFrame, type SectionPart } from '../section/frame.ts';
 import type { SectionRange } from '../section/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
-import { slabPlan } from '../slab/plan.ts';
+import { slabCutRings } from '../slab/plan.ts';
 import type { Slab } from '../slab/types.ts';
 import type { HalfSpace } from './joint.ts';
 import { slabRoofJoints } from './joint.ts';
 import { slabLayers } from './layers.ts';
-import { ceilingKeeps, ceilingSolids, stretchedOutline } from './solids.ts';
+import { ceilingKeeps } from './layer-body.ts';
+import { ceilingSolids } from './solids.ts';
+import { ceilingPlan, withoutHoles, type CeilingPlan } from './zones.ts';
 import { solidsSilhouette } from '../roof/projection.ts';
 import type { Projected } from '../section/projection.ts';
 
@@ -43,6 +47,32 @@ function clip(poly: readonly Vec2[], g: (q: Vec2) => number): Vec2[] {
   return out;
 }
 
+/** Plochy jedné vrstvy (z0–z1) v úseku řezu: části stropu oříznuté svými rovinami, u stropu do L spojené. */
+function layerShapes(
+  plan: CeilingPlan,
+  layer: number,
+  [z0, z1]: readonly [number, number],
+  f: SectionFrame,
+  part: SectionPart,
+): { u0: number; u1: number; outer: PlanePolygon[] }[] {
+  const cut = plan.zones.flatMap((zone) => {
+    const keeps = ceilingKeeps(zone.joints, layer);
+    const rings = zone.polygons.flatMap((p) => [p.outer, ...p.holes]);
+    return lineIntervals({ ...f, parts: [part] }, rings).flatMap(([u0, u1]) => {
+      const poly = keeps.reduce<Vec2[]>(
+        (pts, h) => (pts.length >= 3 ? clip(pts, inSection(f, part.d0, h)) : pts),
+        rect(u0, z0, u1, z1),
+      );
+      return poly.length < 3 ? [] : [{ u0, u1, poly }];
+    });
+  });
+  if (!plan.split) return cut.map(({ u0, u1, poly }) => ({ u0, u1, outer: planePolygon(poly) }));
+  return unionRings(cut.map((c) => snapRing(c.poly))).map((p) => {
+    const us = p.outer.map((q) => q.x);
+    return { u0: Math.min(...us), u1: Math.max(...us), outer: [p] };
+  });
+}
+
 /** Řezané vrstvy napojeného stropu; null = strop napojený není (kreslí se běžně, section/cut.ts). */
 export function ceilingCut(
   model: Model,
@@ -52,21 +82,16 @@ export function ceilingCut(
 ): CutPiece[] | null {
   const joints = slabRoofJoints(model, slab);
   if (!joints.length) return null;
-  const plan = slabPlan(model, { ...slab, outline: stretchedOutline(slab.outline, joints) });
-  const rings = plan.flatMap((p) => [p.outer, ...p.holes]);
+  const whole = ceilingPlan(model, slab, joints);
+  const holes = slabCutRings(model, slab);
+  const plan = { ...whole, zones: whole.zones.map((z) => withoutHoles(z, holes)) };
   let z = slabLevels(model, slab).bottom;
   return slabLayers(model, slab).flatMap((layer, i) => {
     const z0 = z;
     z += layer.thickness;
-    const keeps = ceilingKeeps(joints, i);
     return f.parts.flatMap((part) =>
-      lineIntervals({ ...f, parts: [part] }, rings).flatMap(([u0, u1]) => {
-        const poly = keeps.reduce<Vec2[]>(
-          (pts, h) => (pts.length >= 3 ? clip(pts, inSection(f, part.d0, h)) : pts),
-          rect(u0, z0, u1, z),
-        );
-        if (poly.length < 3) return [];
-        const shapes = cropToRange(planePolygon(poly), range);
+      layerShapes(plan, i, [z0, z], f, part).flatMap(({ u0, u1, outer }) => {
+        const shapes = cropToRange(outer, range);
         if (!shapes.length) return [];
         return [
           {
@@ -113,7 +138,10 @@ export function ceilingProjection(
  */
 export function ceilingSeams(model: Model, slab: Slab, f: SectionFrame): Vec2[][] {
   const joints = slabRoofJoints(model, slab);
+  if (!joints.length) return [];
   const zb = slabLevels(model, slab).bottom;
+  // Strop rozdělený podle rovin má pokos jen pod svou rovinou, ne v prodloužení přes druhé křídlo.
+  const { split } = ceilingPlan(model, slab, joints);
   return joints.flatMap((j) =>
     !j.roofKeep
       ? []
@@ -126,6 +154,7 @@ export function ceilingSeams(model: Model, slab: Slab, f: SectionFrame): Vec2[][
             { x: uAt(zb), y: zb },
             { x: uAt(j.zoneZ), y: j.zoneZ },
           ];
+          if (split && !insideRing(atFrame(f, (p.x + q.x) / 2, part.d0), j.region)) return [];
           const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
           const n = { x: ((q.y - p.y) / l) * 0.6, y: (-(q.x - p.x) / l) * 0.6 };
           return [

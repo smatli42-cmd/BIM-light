@@ -49,3 +49,21 @@ export function clipPrismAll(s: LayerPrism, hs: readonly HalfSpace[]): LayerPris
   for (const h of hs) if (cur) cur = clipPrism(cur, h);
   return cur;
 }
+
+/**
+ * Přesný ořez poloprostorem: v místě, kde rovina ořezu protne svislou hranu tělesa, se těleso rozdělí po výšce, takže
+ * v každém dílu leží spodní i horní konec hrany na stejné straně roviny.
+ */
+export function clipPrismExact(s: LayerPrism, h: HalfSpace): LayerPrism[] {
+  const ts = s.bottom.flatMap((p, i) => {
+    const [a, b] = [dot3(h.n, p) - h.k, dot3(h.n, s.top[i] as Vec3) - h.k];
+    return a * b < 0 && Math.min(Math.abs(a), Math.abs(b)) > 0.01 ? [a / (a - b)] : [];
+  });
+  const cuts = [0, ...ts, 1].sort((a, b) => a - b).filter((t, i, all) => !i || t - (all[i - 1] ?? 0) > 1e-4);
+  const at = (t: number): Vec3[] =>
+    s.bottom.map((p, i) => {
+      const q = s.top[i] as Vec3;
+      return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, z: p.z + (q.z - p.z) * t };
+    });
+  return cuts.slice(1).flatMap((t, i) => clipPrism({ bottom: at(cuts[i] ?? 0), top: at(t) }, h) ?? []);
+}

@@ -3,17 +3,19 @@
 // spodního po horní líc oříznutý pokosem (joint.ts). Střecha: společné vrstvy roviny se oříznou pokosem,
 // nad stropem zůstanou jen zbylé vrstvy. Čte 3D, řez, výkazy i IFC – jeden výpočet.
 import type { Vec3 } from '../covering/frame.ts';
-import { intersectPolys, planePolygon, polygonsArea } from '../covering/polygon.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { intersectPolys, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { clipPrismAll, type LayerPrism } from './clip.ts';
-import { slabRoofJoints, type HalfSpace, type RoofJoint } from './joint.ts';
+import { splitLayer, wholeLayer, type LayerPart } from './layer-body.ts';
+import { slabRoofJoints, type HalfSpace } from './joint.ts';
 import { slabLayers } from './layers.ts';
+import { ceilingPlan } from './zones.ts';
 
-export interface CeilingSolid extends LayerPrism {
+export interface CeilingSolid extends LayerPart {
   readonly elementId: Id;
   readonly materialId: Id;
   readonly core: boolean;
@@ -27,45 +29,45 @@ export function joinedCeilings(model: Model, roofId: Id): Slab[] {
   );
 }
 
-/**
- * Obrys stropu prodloužený ke střeše: vrcholy, které leží nejdál po spádu napojené roviny (hrana rovnoběžná
- * s okapem), se posunou po spádu až za okap; pokos pak strop ořízne. Strop přes střechu se jen ořízne.
- */
-export function stretchedOutline(outline: readonly Vec2[], joints: readonly RoofJoint[]): Vec2[] {
-  let pts = [...outline];
-  for (const j of joints) {
-    const proj = pts.map((p) => p.x * j.down.x + p.y * j.down.y);
-    const max = Math.max(...proj);
-    const move = Math.max(0, j.reach - max) + 1000;
-    pts = pts.map((p, i) =>
-      (proj[i] as number) > max - 1 ? { x: p.x + j.down.x * move, y: p.y + j.down.y * move } : p,
-    );
-  }
-  return pts;
+/** Vrstva napojeného stropu: obrys spodního a horního líce a tělesa, ze kterých se skládá. */
+export interface CeilingLayer {
+  /** Výška spodního a horního líce (mm nad ±0,000). */
+  readonly z0: number;
+  readonly z1: number;
+  readonly bottom: readonly PlanePolygon[];
+  readonly top: readonly PlanePolygon[];
+  readonly solids: readonly CeilingSolid[];
 }
 
-/** Poloprostory, které platí pro vrstvu `layer` stropu (společná vrstva jen pokos, horní i líc střechy). */
-export function ceilingKeeps(joints: readonly RoofJoint[], layer: number): HalfSpace[] {
-  return joints.flatMap((j) => (layer < j.shared ? [j.slabKeep] : [j.slabKeep, j.slabUpperKeep]));
-}
+/** Vrstvy napojeného stropu odspodu; prázdné = strop není napojený. */
+export const ceilingLayers = (model: Model, slab: Slab): readonly CeilingLayer[] =>
+  model.elements[slab.id] === slab ? byId(model, slab.id) : compute(model, slab);
 
-const at = (pts: readonly Vec2[], z: number): Vec3[] => pts.map((p) => ({ x: p.x, y: p.y, z }));
+const byId = modelMemo(
+  (id: Id) => id,
+  (model, id: Id) => compute(model, model.elements[id] as Slab),
+);
 
-/** Tělesa vrstev napojeného stropu (odspodu); prázdné = strop není napojený. */
-export function ceilingSolids(model: Model, slab: Slab): CeilingSolid[] {
+function compute(model: Model, slab: Slab): CeilingLayer[] {
   const joints = slabRoofJoints(model, slab);
   if (!joints.length) return [];
-  const outline = stretchedOutline(slab.outline, joints);
+  const plan = ceilingPlan(model, slab, joints);
   let z = slabLevels(model, slab).bottom;
-  return slabLayers(model, slab).flatMap((l, layer) => {
+  return slabLayers(model, slab).flatMap((l, layer): CeilingLayer[] => {
     const z0 = z;
     z += l.thickness;
-    const p = clipPrismAll({ bottom: at(outline, z0), top: at(outline, z) }, ceilingKeeps(joints, layer));
-    return p
-      ? [{ ...p, elementId: slab.id, materialId: l.materialId, core: l.function === 'core', layer }]
-      : [];
+    const body = plan.split ? splitLayer(plan.zones, layer, z0, z) : wholeLayer(plan.zones[0], layer, z0, z);
+    if (!body?.parts.length) return [];
+    const own = { elementId: slab.id, materialId: l.materialId, core: l.function === 'core', layer };
+    return [
+      { z0, z1: z, bottom: body.bottom, top: body.top, solids: body.parts.map((p) => ({ ...p, ...own })) },
+    ];
   });
 }
+
+/** Tělesa vrstev napojeného stropu (odspodu); prázdné = strop není napojený. */
+export const ceilingSolids = (model: Model, slab: Slab): CeilingSolid[] =>
+  ceilingLayers(model, slab).flatMap((l) => l.solids);
 
 /** Ořez střechy napojenými stropy: rovina → poloprostor, který si nechají její společné vrstvy. */
 export function roofClips(model: Model, roofId: Id): { plane: number; shared: number; keep: HalfSpace }[] {
@@ -97,9 +99,10 @@ const area2 = (pts: readonly Vec3[]) =>
 
 /** Výkaz napojeného stropu: plocha spodního líce (podhled, mm²) a objem vrstev (mm³); null = nenapojený. */
 export function ceilingMeasures(model: Model, slab: Slab): { area: number; volume: number } | null {
-  const solids = ceilingSolids(model, slab);
-  const first = solids[0];
+  const layers = ceilingLayers(model, slab);
+  const first = layers[0];
   if (!first) return null;
+  const solids = layers.flatMap((l) => l.solids);
   const volume = solids.reduce(
     (v, s) =>
       v + ((area2(s.bottom) + area2(s.top)) / 2) * Math.abs((s.top[0]?.z ?? 0) - (s.bottom[0]?.z ?? 0)),
@@ -114,5 +117,6 @@ export function ceilingMeasures(model: Model, slab: Slab): { area: number; volum
     (v, s) => v + ((hole(s.bottom) + hole(s.top)) / 2) * Math.abs((s.top[0]?.z ?? 0) - (s.bottom[0]?.z ?? 0)),
     0,
   );
-  return { area: area2(first.bottom) - hole(first.bottom), volume: volume - lost };
+  const islands = polygonsArea(intersectPolys(first.bottom, (slab.holes ?? []).flatMap(planePolygon)));
+  return { area: polygonsArea(first.bottom) - islands, volume: volume - lost };
 }

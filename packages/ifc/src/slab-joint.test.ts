@@ -160,3 +160,27 @@ it('revize 12-24 RV-74: štěrk desky v IFC i ve výkazu končí u líce pasu ja
   const rows = SLABS_SOURCE.rows(m, def).map((r) => Number(r['volume']));
   expect.soft(rows.some((v) => Math.abs(v - want) < 0.01)).toBe(true);
 });
+
+it.each([2000, 3000])(
+  'revize 12-24 RV-71: strop do T pod valbou (spodní líc %i mm nad okapem) má v IFC objem výkazu',
+  async (bottom) => {
+    const f = fixture();
+    const outline = [
+      ...[vec(0, 0), vec(5000, 0), vec(5000, -5000), vec(11000, -5000)],
+      ...[vec(11000, 0), vec(16000, 0), vec(16000, 8000), vec(0, 8000)],
+    ];
+    const [roofId] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 45 },
+      ...{ overhang: 0, refOffset: 0, outline },
+    });
+    const [slab = ''] = f.run('slab.create', {
+      ...{ storeyId: f.storeyId, typeId: 'slab-type-ceiling-attic', outline, slabFunction: 'ceiling' },
+      topOffset: bottom + 214,
+    });
+    f.run('slab.joinRoof', { slabId: slab, roofId });
+    const slabs = await volumes(f.model, WebIFC.IFCSLAB);
+    const want = ceilingMeasures(f.model, f.model.elements[slab] as Slab)!.volume / 1e9;
+    expect(want).toBeGreaterThan(4);
+    expect(Math.abs(slabs(slab) - want) / want).toBeLessThan(0.005);
+  },
+);

@@ -4,7 +4,7 @@ import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { findRoof, roofLayers } from '../roof/queries.ts';
 import { slabRoofJoints } from '../slab-roof/joint.ts';
-import { ceilingSolids } from '../slab-roof/solids.ts';
+import { ceilingLayers } from '../slab-roof/solids.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
 import { defineQuery } from './types.ts';
@@ -17,7 +17,7 @@ function row(m: Model, s: Slab) {
   const layers = roof ? roofLayers(m, roof) : [];
   const shared = joints[0]?.shared ?? 0;
   const name = (id: string) => m.materials[id]?.name ?? id;
-  const bottom = ceilingSolids(m, s)[0]?.bottom ?? [];
+  const bottom = (ceilingLayers(m, s)[0]?.bottom ?? []).flatMap((p) => p.outer);
   const xs = bottom.map((p) => p.x);
   const ys = bottom.map((p) => p.y);
   return {
