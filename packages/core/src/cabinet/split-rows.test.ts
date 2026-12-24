@@ -45,7 +45,7 @@ describe('připomínka editor 3 – dělení vodorovně', () => {
     expect(lay.spaces.map((s) => s.panel.shelves)).toEqual([3, 2]);
   });
 
-  it(`${P}: 3 zásuvky vodorovně na 2 → zásuvky se rozdělí (1 + 1), ne 3 + 3`, () => {
+  it(`${P}: 3 zásuvky vodorovně na 2 → zásuvky se rozdělí (2 + 1), žádná nezmizí (revize 2026-12-24, RN-91)`, () => {
     const f = fixture();
     const [id] = f.run('cabinet.create', {
       storeyId: f.storeyId,
@@ -57,6 +57,25 @@ describe('připomínka editor 3 – dělení vodorovně', () => {
     f.run('cabinet.setSpace', { cabinetId: id, path: [], front: 'drawers', drawers: 3 });
     f.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'rows' });
     const lay = laidSpaces(f.model.cabinets[id as string] as Cabinet);
-    expect(lay.spaces.map((s) => s.panel.drawers)).toEqual([1, 1]);
+    expect(lay.spaces.map((s) => s.panel.drawers)).toEqual([2, 1]);
+  });
+
+  it('revize 2026-12-24 / RN-91: nezávislé čelo se 3 zásuvkami na 2 → 2 + 1; na 4 díly aspoň po jedné', () => {
+    const f = fixture();
+    const make = () => {
+      const at = { storeyId: f.storeyId, point: vec(0, 0) };
+      const [cabinetId] = f.run('cabinet.create', { ...at, width: 600, height: 1200, depth: 500 });
+      f.run('cabinet.setSpace', { cabinetId, path: [], front: 'drawers', drawers: 3 });
+      f.run('cabinet.setFrontsIndependent', { cabinetId, on: true });
+      return cabinetId as string;
+    };
+    const split = (count: number) => {
+      const cabinetId = make();
+      f.run('cabinet.splitFront', { cabinetId, path: [], dir: 'rows', count });
+      const n = f.model.cabinets[cabinetId]!.fronts!;
+      return n.kind === 'split' ? n.children.map((x) => (x.kind === 'panel' ? x.drawers : null)) : [];
+    };
+    expect(split(2)).toEqual([2, 1]);
+    expect(split(4)).toEqual([1, 1, 1, 1]);
   });
 });

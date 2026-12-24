@@ -19,6 +19,10 @@ const BOX_ABOVE = 30;
 /** Nejnižší korpus zásuvky; nižší se nevyrobí (zůstane jen čelo). */
 const MIN_BOX = 50;
 
+/** Zásuvky dílu `i` při rozdělení `count` zásuvek na `n` dílů: zbytek po jedné od prvního, aspoň jedna (RN-91). */
+export const drawerShare = (count: number, n: number, i: number): number =>
+  Math.max(1, Math.floor(count / n) + (i < count % n ? 1 : 0));
+
 export const drawerCount = (sp: FrontCell) => sp.drawers ?? 3;
 
 /**

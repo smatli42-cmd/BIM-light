@@ -1,6 +1,7 @@
 // Příkazy nezávislých čel (atyp A2, navrh-atyp-nabytek-2 3.8, Rozhodl Code 7 – podle Polyboardu): zapnout
 // (kopie dnešních čel) / vypnout (čela podle přihrádek), rozdělit pole čel, sloučit, obsah pole (čelo, pant,
 // druh pantu, zásuvky, úchytka), velikost pole. Vnitřek korpusu se nehne; nesoulad = hláška. Jeden krok Zpět.
+import { drawerShare } from '../../cabinet/drawers.ts';
 import { facesFromSpaces } from '../../cabinet/front-copy.ts';
 import type { FrontCell } from '../../cabinet/front-grid.ts';
 import type { Id } from '../../ids/index.ts';
@@ -34,7 +35,7 @@ function copies(cell: FrontCell, dir: SplitDir, n: number): FrontCell[] {
   return Array.from({ length: n }, (_, i): FrontCell => {
     if (dir === 'rows' && cell.drawers !== undefined) {
       const { drawerHeights: _h, ...rest } = cell;
-      return { ...rest, drawers: Math.max(1, Math.floor(cell.drawers / n)) };
+      return { ...rest, drawers: drawerShare(cell.drawers, n, i) };
     }
     if (dir === 'cols' && cell.front === 'doors')
       return { ...cell, front: 'door', hinge: i < n / 2 ? 'left' : 'right' };

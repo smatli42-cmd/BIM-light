@@ -2,6 +2,7 @@
 // čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
 // Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
 import {
+  drawerShare,
   DRAWER_HEIGHTS_SCHEMA,
   MAX_RUNNER,
   MIN_RUNNER,
@@ -93,7 +94,7 @@ function copies(sp: CabinetSpace, dir: SplitDir, n: number, frontOnly = false): 
       ...(i > 0 ? withRail(base, false) : base),
       shelves: frontOnly ? share(sp.shelves, i) : 0,
       ...(sp.pullOuts !== undefined && { pullOuts: frontOnly ? share(sp.pullOuts, i) : 0 }),
-      ...(sp.drawers !== undefined && { drawers: Math.max(1, Math.floor(sp.drawers / n)) }),
+      ...(sp.drawers !== undefined && { drawers: drawerShare(sp.drawers, n, i) }),
     }));
   }
   return Array.from({ length: n }, (_, i): CabinetSpace => {
