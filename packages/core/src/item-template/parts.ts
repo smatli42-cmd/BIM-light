@@ -2,7 +2,7 @@
 // kusu (střed obálky dílů bez zrcadlení), kvádr / zaoblený kvádr; PS3 válec, vytažený obrys a profil po
 // dráze (shapes.ts, tělesa v `pieces`). Chyby s cestou (`parts[1].dz: …`).
 import type { Vec2 } from '../geometry/index.ts';
-import { mapMesh, MAX_TRIANGLES, triangleCount, type TriMesh } from '../mesh/index.ts';
+import { mapMesh, type Cord, type TriMesh } from '../mesh/index.ts';
 import { FormulaError, issueOf, type FormulaIssue, type FormulaValue } from './formula/ast.ts';
 import { evaluateNumber, type FormulaScope } from './formula/evaluate.ts';
 import { MAX_PARTS, MAX_REPEAT, MAX_SOLIDS } from './formula/limits.ts';
@@ -17,10 +17,10 @@ import {
 } from './custom-types.ts';
 import type { CushionInfo } from './cushion-types.ts';
 import type { Cavity } from './loft-shell.ts';
-import { joinParts, joinRoot } from './join-parts.ts';
+import { finishParts } from './finish-parts.ts';
 import { withLayers } from './part-layers.ts';
-import { withoutCavity, subtractParts } from './subtract-parts.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
+import { mirroredTrims, trimJob, type PlacedTrim } from './trim-job.ts';
 
 /** Díl na číslech: jedna kopie jednoho dílu. */
 export interface PartSolid {
@@ -59,6 +59,8 @@ export interface PartSolid {
   readonly cushion?: CushionInfo;
   /** Vrstva měkkého povrchu (podklad, potah, knoflíky, lem) – patří k předchozí pěně. */
   readonly layer?: true;
+  /** Šňůra lemu: osa a povrch, po kterém vede (rozměry kusu nezvětší). */
+  readonly cord?: Cord;
   /** Skořepina bez dutiny: povrch, který se potahuje (STAV-calouneni 10). */
   readonly skin?: TriMesh;
 }
@@ -196,25 +198,9 @@ function mirrored(s: PartSolid, axis: 'x' | 'y', box: { w: number; d: number }):
 
 /** Obálka těles (bez výřezů) od počátku kusu: šířka, hloubka, výška. */
 export function envelopeOf(solids: readonly PartSolid[]): { w: number; d: number; h: number } {
-  const body = solids.filter((s) => !s.cut);
+  const body = solids.filter((s) => !s.cut && !s.cord);
   const max = (f: (s: PartSolid) => number): number => Math.max(0, ...body.map(f));
   return { w: max((s) => s.x + s.dx), d: max((s) => s.y + s.dy), h: max((s) => s.z + s.dz) };
-}
-
-/** Součet trojúhelníků sítí kusu nad limit (navrh-3d-tvary 5.3): chyba u dílu, který ho překročí. */
-export function meshLimitIssue(parts: readonly PartDef[], solids: readonly PartSolid[]): FormulaIssue | null {
-  let sum = 0;
-  for (const s of solids) {
-    if (!s.mesh) continue;
-    sum += triangleCount(s.mesh);
-    if (sum <= MAX_TRIANGLES) continue;
-    const k = parts.findIndex((p) => p.id === s.part);
-    return {
-      path: `parts[${k}].shape`,
-      message: `sítě kusu mají přes ${MAX_TRIANGLES} trojúhelníků – zmenši počet dílků (segments) nebo kopií`,
-    };
-  }
-  return null;
 }
 
 /** Všechny díly šablony na čísla v rozsahu hodnot `scope` (míry a vztahy). */
@@ -231,11 +217,17 @@ export function evaluateParts(
     };
   const plain: PartSolid[] = [];
   const mirrors: { solid: PartSolid; axis: 'x' | 'y' }[] = [];
+  const trims: PlacedTrim[] = [];
   parts.forEach((p, k) => {
     const path = `parts[${k}]`;
     if (!shown(p, path, scope, issues)) return;
     const n = copyCount(p, path, scope, issues);
     for (let i = 0; i < n; i++) {
+      if (p.shape.kind === 'trim') {
+        const job = trimJob({ ...p, shape: p.shape }, path, withRepeat(scope, i, n), i, issues);
+        if (job) trims.push({ job, axis: p.mirror });
+        continue;
+      }
       const own = solidsOf(p, path, withRepeat(scope, i, n), i, issues, profiles);
       if (!own) break;
       plain.push(...own);
@@ -250,14 +242,5 @@ export function evaluateParts(
       solids: [],
       issues: [...issues, { path: 'parts', message: `${solids.length} těles, nejvýš ${MAX_SOLIDS}` }],
     };
-  const early = meshLimitIssue(parts, solids);
-  if (early || issues.length)
-    return { solids: early ? [] : solids.map(withoutCavity), issues: early ? [...issues, early] : issues };
-  const whole = joinParts(parts, solids);
-  if (whole.issues.length) return { ...whole, solids: whole.solids.map(withoutCavity) };
-  // Odečítat ze sloučeného dílu jde i pod jménem dílu, který v něm splynul.
-  const cuts = parts.map((p) => (p.from ? { ...p, from: p.from.map((id) => joinRoot(parts, id)) } : p));
-  const done = subtractParts(cuts, whole.solids);
-  const heavy = meshLimitIssue(parts, done.solids);
-  return heavy ? { solids: [], issues: [heavy] } : { ...done, notes: [...whole.notes, ...done.notes] };
+  return finishParts(parts, solids, mirroredTrims(trims, box), issues);
 }

@@ -21,6 +21,7 @@ export const mapMesh = (m: TriMesh, to: (p: Vec3) => Vec3, mirror = false): TriM
   edges: m.edges,
   ...(m.always && { always: m.always }),
   ...(m.folds && { folds: m.folds }),
+  ...(m.seams && { seams: m.seams.map((l) => l.map(to)) }),
 });
 
 /** Obálka bodů (počátek a rozměry). */

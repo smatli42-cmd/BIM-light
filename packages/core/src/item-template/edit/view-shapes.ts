@@ -92,7 +92,8 @@ export function templateShapes(solids: readonly PartSolid[], view: TemplateView)
     if (s.inside) return [];
     const polygons = polygonsOf(s, view);
     const hidden = view === 'plan' && solids.some((o) => o.part !== s.part && covers(o, s));
-    const lines = s.mesh && soft.has(s.part) && !hidden ? seamsOf(s.mesh, view, polygons) : null;
+    const lines =
+      s.mesh && (soft.has(s.part) || s.mesh.seams) && !hidden ? seamsOf(s.mesh, view, polygons) : null;
     const shape = { part: s.part, solid: i, polygons, hidden, cut: s.cut, ...(lines && { lines }) };
     return [{ near: front(s), shape }];
   });

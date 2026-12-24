@@ -16,6 +16,7 @@ import { furniturePartIssues } from './furniture-part.ts';
 import { joinRoot } from './join-parts.ts';
 import { neededSizes } from './parts.ts';
 import { isFormula, shapeIssues } from './validate-shape.ts';
+import { trimTargetIssues } from './validate-trim.ts';
 import { seatingIssues } from './seating.ts';
 
 function partIssues(p: PartDef, path: string, roles: readonly string[]): FormulaIssue[] {
@@ -82,9 +83,12 @@ function joinIssues(p: PartDef, path: string, parts: readonly PartDef[]): Formul
       },
     ];
   const odd = [p, target].find(
-    (q) => q.shape?.kind === 'cushion' || (q.shape?.kind === 'loft' && q.shape.shell),
+    (q) =>
+      q.shape?.kind === 'cushion' || q.shape?.kind === 'trim' || (q.shape?.kind === 'loft' && q.shape.shell),
   );
-  const what = odd?.shape?.kind === 'cushion' ? 'čalounění (cushion)' : 'skořepinu (shell)';
+  const kind = odd?.shape?.kind;
+  const what =
+    kind === 'cushion' ? 'čalounění (cushion)' : kind === 'trim' ? 'lem (trim)' : 'skořepinu (shell)';
   return odd ? [{ path: at, message: `díl ${odd.id}: ${what} sloučit nejde` }] : [];
 }
 
@@ -135,6 +139,7 @@ export function definitionIssues(d: CustomTemplateDef): FormulaIssue[] {
       ...partIssues(p, `parts[${i}]`, roles),
       ...voidIssues(p, `parts[${i}]`, parts),
       ...joinIssues(p, `parts[${i}]`, parts),
+      ...trimTargetIssues(p, `parts[${i}]`, parts),
     ),
   );
   return out;

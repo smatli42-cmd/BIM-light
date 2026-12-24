@@ -20,6 +20,7 @@ import { AND_WORDS, FUNCTION_NAMES, NOT_WORDS, OR_WORDS, REPEAT_NAMES } from './
 import { ROUND_SEGMENTS, ROUND_SEGMENTS_RANGE, MAX_TRIANGLES } from '../mesh/index.ts';
 import { MEASURE_UNITS } from './measures.ts';
 import { DEFAULT_WALL } from './hollow-check.ts';
+import { TRIM_HELP } from './trim-types.ts';
 import { LOFT_SEGMENTS } from './shapes-loft.ts';
 import { CYLINDER_SIDES_RANGE } from './shapes.ts';
 import { LOFT_SEGMENTS_RANGE, MAX_SECTIONS } from './validate-loft.ts';
@@ -100,6 +101,7 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'nesmí být rovnoběžná). turn = natočení obrysu kolem dráhy ve stupních proti směru hodin. smooth true = plynulý ' +
     'průběh mezi obrysy. startFillet a endFillet zaoblí hranu čel. Ohyb ostřejší, než kam obrys sahá dovnitř, je chyba ' +
     's největším možným obrysem',
+  trim: TRIM_HELP,
   cushion: CUSHION_HELP,
 };
 

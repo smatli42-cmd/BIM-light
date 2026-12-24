@@ -150,6 +150,16 @@ function evened(pieces: readonly Piece[]): readonly Piece[] {
   });
 }
 
+/** Švy: čára po povrchu je vidět všude, kde není schovaná v jiném dílu. */
+function seamLines(m: TriMesh, hiding: readonly Body[]): number[] {
+  return (m.seams ?? []).flatMap((line) =>
+    line.slice(1).flatMap((q, i) => {
+      const p = at(line, i);
+      return deepIn(hiding, lerp(p, q, 0.5)) ? [] : [p.x, p.y, p.z, q.x, q.y, q.z];
+    }),
+  );
+}
+
 function visibleLines(m: TriMesh, bodies: readonly Body[], hiding: readonly Body[]) {
   const [lines, rounded]: [number[], number[]] = [[], []];
   const always = new Set(m.always ?? []);
@@ -167,7 +177,7 @@ function visibleLines(m: TriMesh, bodies: readonly Body[], hiding: readonly Body
       if (turn !== 'sharp') for (const n of turn) to.push(n.x, n.y, n.z);
     }
   });
-  return { lines, rounded };
+  return { lines: m.seams ? [...lines, ...seamLines(m, hiding)] : lines, rounded };
 }
 
 /**

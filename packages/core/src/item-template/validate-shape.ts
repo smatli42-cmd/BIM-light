@@ -16,15 +16,17 @@ import {
 import { cushionIssues } from './validate-cushion.ts';
 import { contourIssues, EDGE_HELP, isFormula, LOFT_SEGMENTS_RANGE, loftIssues } from './validate-loft.ts';
 import { sweepIssues } from './validate-sweep.ts';
+import { trimIssues } from './validate-trim.ts';
 
 export { isFormula };
 
 type Out = FormulaIssue[];
 
 /** Body dráhy (profil po dráze, trubka). */
-function pathIssues(s: { readonly path?: unknown }, path: string, out: Out): void {
+function pathIssues(s: { readonly path?: unknown }, path: string, out: Out, least = 2): void {
   const pts: readonly Partial<Record<'x' | 'y' | 'z', unknown>>[] = Array.isArray(s.path) ? s.path : [];
-  if (pts.length < 2) out.push({ path: `${path}.path`, message: 'dráha potřebuje aspoň 2 body { x, y, z }' });
+  if (pts.length < least)
+    out.push({ path: `${path}.path`, message: 'dráha potřebuje aspoň 2 body { x, y, z }' });
   pts.forEach((q, i) => {
     for (const k of ['x', 'y', 'z'] as const)
       if (!isFormula(q?.[k]))
@@ -100,7 +102,7 @@ function tubeIssues(s: Extract<PartShape, { kind: 'tube' }>, path: string, out: 
   formulaIssues({ wall: s.wall, bend: s.bend }, path, out);
 }
 
-function kindIssues(s: PartShape, path: string, out: Out): void {
+function kindIssues(p: PartDef, s: PartShape, path: string, out: Out): void {
   if (s.kind === 'roundedBox' && !isFormula(s.r))
     out.push({ path: `${path}.r`, message: 'chybí zaoblení r' });
   if (s.kind === 'cylinder') {
@@ -123,6 +125,10 @@ function kindIssues(s: PartShape, path: string, out: Out): void {
     segmentsIssue(s.segments, path, out, LOFT_SEGMENTS_RANGE);
     sweepIssues(s, path, out);
   }
+  if (s.kind === 'trim') {
+    if (s.path !== undefined) pathIssues(s, path, out, 0);
+    trimIssues(p, s, path, out);
+  }
   if (s.kind === 'loft') {
     axisIssue(s, path, out);
     segmentsIssue(s.segments, path, out, LOFT_SEGMENTS_RANGE);
@@ -139,7 +145,7 @@ export function shapeIssues(p: PartDef, path: string, roles: readonly string[]):
     out.push({ path: `${at}.kind`, message: `tvar „${String(s?.kind)}“ – ${PART_SHAPE_KINDS.join(', ')}` });
     return out;
   }
-  kindIssues(s, at, out);
+  kindIssues(p, s, at, out);
   if (s.kind === 'cushion') {
     axisIssue(s, at, out);
     cushionIssues(s, at, roles, out);

@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { mapMesh, type TriMesh } from '../mesh/index.ts';
 import type { PartDef } from '../item-template/custom-types.ts';
-import { meshLimitIssue, type PartSolid } from '../item-template/parts.ts';
+import { meshLimitIssue } from '../item-template/finish-parts.ts';
+import type { PartSolid } from '../item-template/parts.ts';
 import type { Model } from '../model/types.ts';
 import { elementOutline2d } from '../queries/element-outline2d.ts';
 import { drawSection } from '../section/draw.ts';

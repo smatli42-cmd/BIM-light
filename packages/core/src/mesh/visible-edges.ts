@@ -100,9 +100,10 @@ function markedLines(
 ): Vec2[][] {
   const out: Vec2[][] = [];
   const seen = new Set<string>();
-  for (const line of m.edges) {
+  const all = m.edges.map((line) => line.map((i) => at(m.points, i)));
+  for (const line of m.seams ? [...all, ...m.seams] : all) {
     let run: Vec2[] | null = null;
-    const pts = line.map((i): Q => ({ p: view.flat(at(m.points, i)), d: view.depth(at(m.points, i)) }));
+    const pts = line.map((p): Q => ({ p: view.flat(p), d: view.depth(p) }));
     for (let i = 0; i + 1 < pts.length; i++) {
       const seg = inRange(at(pts, i), at(pts, i + 1), range);
       if (!seg) continue;

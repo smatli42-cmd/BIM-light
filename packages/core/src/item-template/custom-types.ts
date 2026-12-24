@@ -10,6 +10,7 @@ import type { CheckDef, DerivedDef } from './relations.ts';
 import type { CushionShape } from './cushion-types.ts';
 import type { LoftShape } from './loft-types.ts';
 import type { SweepShape } from './sweep-types.ts';
+import type { TrimShape } from './trim-types.ts';
 
 export {
   SHELL_SIDES,
@@ -124,6 +125,7 @@ export type PartShape =
     }
   | LoftShape
   | SweepShape
+  | TrimShape
   | CushionShape;
 
 /** Hrana v bodě profilu rotace: index bodu a způsob kreslení. */
@@ -143,10 +145,18 @@ export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
   'tube',
   'loft',
   'sweep',
+  'trim',
   'cushion',
 ];
 /** Tvary, které jsou síť trojúhelníků – výřez je neumí a rozměry dílu se nezadávají (kromě `cushion`). */
-export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = ['revolve', 'tube', 'loft', 'sweep', 'cushion'];
+export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = [
+  'revolve',
+  'tube',
+  'loft',
+  'sweep',
+  'trim',
+  'cushion',
+];
 
 /** Role dílu, který se nekreslí jako těleso, ale vyřízne otvor v hostiteli (J6). */
 export const CUT_ROLE = 'výřez';

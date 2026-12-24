@@ -7,6 +7,7 @@
 import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { ItemShape, SymbolLineRole, SymbolShape } from '../item/types.ts';
+import { trimDetail } from '../mesh/index.ts';
 import type { ItemMountKind } from './custom-types.ts';
 import type { PartSolid } from './parts.ts';
 import { partUnits, ringsOf, type PlanUnit } from './plan-units.ts';
@@ -110,6 +111,8 @@ function ringLines(ring: readonly Vec2[], pieces: readonly Piece[]): SymbolShape
   return openLines([...pieces.slice(start), ...pieces.slice(0, start)]);
 }
 
+const isSeen = (l: SymbolShape) => l.kind === 'fill' || l.role !== 'hidden';
+
 function unitLines(i: number, all: readonly PlanUnit[], outline: readonly PlanePolygon[], under: boolean) {
   const u = all[i] as PlanUnit;
   const others = [
@@ -126,14 +129,16 @@ function unitLines(i: number, all: readonly PlanUnit[], outline: readonly PlaneP
         return { a: at(t0), b: at(t1), kind };
       });
     });
+  const open = (l: readonly Vec2[]) => openLines(piecesOf(edges(l).slice(0, -1)));
+  const rings = ringsOf(u.poly).flatMap((ring) => ringLines(ring, piecesOf(edges(ring))));
   return [
-    ...ringsOf(u.poly).flatMap((ring) => ringLines(ring, piecesOf(edges(ring)))),
+    ...(u.cord ? rings.filter(isSeen) : rings),
+    ...(u.seams ?? []).flatMap(open).filter(isSeen),
     ...(u.lines ?? []).flatMap((l) => {
       const [a, z] = [l[0] as Vec2, l.at(-1) as Vec2];
       const loop = l.length > 3 && Math.hypot(a.x - z.x, a.y - z.y) < EPS;
       const ring = loop ? l.slice(0, -1) : l;
-      const pieces = piecesOf(loop ? edges(ring) : edges(ring).slice(0, -1));
-      return loop ? ringLines(ring, pieces) : openLines(pieces);
+      return loop ? ringLines(ring, piecesOf(edges(ring))) : open(ring);
     }),
   ];
 }
@@ -141,16 +146,11 @@ function unitLines(i: number, all: readonly PlanUnit[], outline: readonly PlaneP
 const closed = (role: SymbolLineRole) => (q: PlanePolygon) =>
   ringsOf(q).map((points): SymbolShape => ({ points, closed: true, role }));
 
-/** Půdorys ve 3 podrobnostech z dílů; `mount` = výchozí uložení, `hardware` = funkce kování. */
-export function templatePlan(
-  solids: readonly PartSolid[],
-  mount: ItemMountKind,
-  hardware: boolean,
-): ItemShape['plan'] {
+/** Obrys sjednocených průmětů a čáry dílů: vidět a zakryté. */
+function planLines(solids: readonly PartSolid[], onFace: boolean) {
   const units = solids.filter((s) => !s.void).flatMap(partUnits);
-  const onFace = mount === 'faceTop';
   const isUnder = (u: PlanUnit) => onFace && u.top <= Z_EPS;
-  const body = units.filter((u) => !u.cut && !isUnder(u));
+  const body = units.filter((u) => !u.cut && !u.cord && !isUnder(u));
   const [head, ...rest] = body;
   const outline = head
     ? unionAll(
@@ -158,12 +158,37 @@ export function templatePlan(
         rest.map((u) => u.poly),
       )
     : [];
-  const coarse = outline.flatMap(closed('outline'));
   const cuts = units.filter((u) => u.cut).flatMap((u) => closed('hidden')(u.poly));
   const lines = units.flatMap((u, i) => (u.cut ? [] : unitLines(i, units, outline, isUnder(u))));
-  const seen = lines.filter((l) => l.kind !== 'fill' && l.role !== 'hidden');
-  const hidden = lines.filter((l) => l.kind !== 'fill' && l.role === 'hidden');
+  return {
+    coarse: outline.flatMap(closed('outline')),
+    seen: lines.filter((l) => l.kind !== 'fill' && l.role !== 'hidden'),
+    hidden: lines.filter((l) => l.kind !== 'fill' && l.role === 'hidden'),
+    cuts,
+  };
+}
+
+/** Půdorys ve 3 podrobnostech z dílů; `mount` = výchozí uložení, `hardware` = funkce kování. */
+export function templatePlan(
+  solids: readonly PartSolid[],
+  mount: ItemMountKind,
+  hardware: boolean,
+): ItemShape['plan'] {
+  const fine = planLines(solids, mount === 'faceTop');
+  const { coarse } = fine;
   if (hardware && (mount === 'faceSide' || mount === 'faceBottom'))
     return { coarse: [], medium: [], fine: coarse };
-  return { coarse, medium: [...coarse, ...seen, ...cuts], fine: [...coarse, ...seen, ...hidden, ...cuts] };
+  // Šňůra lemu je ve střední podrobnosti jen čára.
+  const lean = trimDetail(
+    solids,
+    'medium',
+    (s) => s.mesh,
+    (s, mesh) => ({ ...s, mesh }),
+  );
+  const medium = lean.length === solids.length ? fine : planLines(lean, mount === 'faceTop');
+  return {
+    coarse,
+    medium: [...coarse, ...medium.seen, ...medium.cuts],
+    fine: [...coarse, ...fine.seen, ...fine.hidden, ...fine.cuts],
+  };
 }

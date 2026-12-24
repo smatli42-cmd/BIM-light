@@ -16,6 +16,8 @@ export interface TriMesh {
   readonly always?: readonly number[];
   /** Oblé těleso, které může zakrývat samo sebe: pohled a půdorys kreslí jeho obrys i uvnitř siluety (fold-lines.ts). */
   readonly folds?: true;
+  /** Švy na povrchu (STAV-tvary-3d L): lomené čáry mimo body sítě, kreslí se v pohledu, půdorysu i ve 3D. */
+  readonly seams?: readonly (readonly Vec3[])[];
 }
 
 /** Nejvýš trojúhelníků jednoho kusu (navrh-3d-tvary 8, bod 11). */

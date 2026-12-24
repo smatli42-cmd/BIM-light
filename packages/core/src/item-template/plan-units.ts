@@ -26,6 +26,10 @@ export interface PlanUnit {
   readonly heightAt?: (p: Vec2) => number | null;
   /** Vyznačené hrany sítě vidět shora (lomené čáry, uzavřená končí začátkem). */
   readonly lines?: readonly (readonly Vec2[])[];
+  /** Švy vidět shora; zakryté se nekreslí ani čárkovaně. */
+  readonly seams?: readonly (readonly Vec2[])[];
+  /** Šňůra lemu: nepatří do obrysu předmětu a zakrytá se nekreslí. */
+  readonly cord?: true;
   /** Díl výřez (kreslí se jen obrys čárkovaně). */
   readonly cut: boolean;
 }
@@ -76,13 +80,21 @@ const TOP: MeshView = { flat: (p) => ({ x: p.x, y: p.y }), depth: (p) => -p.z };
 function meshUnits(s: PartSolid, m: TriMesh): PlanUnit[] {
   const shape = meshSilhouette(m, TOP, FULL_DEPTH);
   const ray = rayDepth(m, TOP, FULL_DEPTH.near);
-  const lines = visibleEdges(m, TOP, ray, FULL_DEPTH, shape);
+  const { seams: own, ...plain } = m;
+  const lines = visibleEdges(plain, TOP, ray, FULL_DEPTH, shape);
+  const seams = own
+    ? visibleEdges({ points: [], triangles: [], edges: [], seams: own }, TOP, ray, FULL_DEPTH, shape)
+    : [];
   const heightAt = (p: Vec2) => {
     const d = ray(p);
     return d === null ? null : -d;
   };
-  const base = { top: s.z + s.dz, bottom: s.z, cut: s.cut, heightAt };
-  return shape.map((poly, i) => ({ poly, ...base, ...(!i && lines.length && { lines }) }));
+  const base = {
+    ...{ top: s.z + s.dz, bottom: s.z, cut: s.cut, heightAt },
+    ...(s.cord && { cord: true as const }),
+  };
+  const marks = { ...(lines.length && { lines }), ...(seams.length && { seams }) };
+  return shape.map((poly, i) => ({ poly, ...base, ...(!i && marks) }));
 }
 
 /** Jednotky půdorysu jednoho dílu. */

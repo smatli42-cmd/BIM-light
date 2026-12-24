@@ -39,6 +39,7 @@ const boxOf = (s: PartSolid): ItemBox => ({
   ...(s.inside && { inside: s.inside }),
   ...(s.cushion && { cushion: s.cushion }),
   ...(s.layer && { layer: s.layer }),
+  ...(s.cord && { cord: s.cord }),
 });
 
 /** Výřez: kvádr, válec s osou z = kruh (průměr = kratší strana, na středu), obrys s osou z = mnohoúhelník. */

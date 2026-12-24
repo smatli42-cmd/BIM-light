@@ -56,7 +56,7 @@ export function stationsOf(stops: readonly Stop[], up?: UpDirection): Station[] 
 }
 
 /** Posun bodu průřezu od dráhy (v lomu na pokos natažený do roviny pokosu). */
-function offset(q: Station, p: Vec2): Vec3 {
+export function sectionOffset(q: Station, p: Vec2): Vec3 {
   const o = add(add({ x: 0, y: 0, z: 0 }, q.u, p.x), q.v, p.y);
   return q.mitre ? add(o, q.mitre.to, dot(o, q.mitre.to) * (q.mitre.by - 1)) : o;
 }
@@ -77,7 +77,7 @@ export function placeAlong(all: readonly Station[], p: Vec2, s: number): Vec3 {
   const k = spanAt(all, s);
   const [a, b] = [nth(all, k), nth(all, k + 1)];
   const t = (s - a.s) / (b.s - a.s);
-  return mix(add(a.p, offset(a, p), 1), add(b.p, offset(b, p), 1), t);
+  return mix(add(a.p, sectionOffset(a, p), 1), add(b.p, sectionOffset(b, p), 1), t);
 }
 
 /** Místo, kde obrys sahá dovnitř ohybu dál, než ohyb dovolí. */

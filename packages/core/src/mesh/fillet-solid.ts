@@ -4,7 +4,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { ClosestQuery } from './closest.ts';
 import { chainEdges, edgeKey, isCrease, meshEdges, triangleNormals } from './crease.ts';
 import { touchAt } from './fillet-ball.ts';
-import type { CornerBall, Section, Strip } from './fillet-stations.ts';
+import type { CornerBall, Section, Strip } from './fillet-ends.ts';
 import { outwardMesh } from './check.ts';
 import { at, type TriMesh } from './types.ts';
 import { add, cross, dist, dot, mix, sub, unit } from './vec.ts';

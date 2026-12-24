@@ -4,7 +4,7 @@
 import type { CabinetSolid } from '../cabinet/solids.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import type { MeshPlacement } from '../mesh/index.ts';
+import type { Cord, MeshPlacement } from '../mesh/index.ts';
 import { prism } from '../stair/prism.ts';
 import { placedFaces } from './mesh-place.ts';
 import { rectRing, roundRing } from './rings.ts';
@@ -20,7 +20,7 @@ export interface ShapeOwner {
   readonly part?: true;
 }
 
-export type ShapeSolid = CabinetSolid & { readonly role: string };
+export type ShapeSolid = CabinetSolid & { readonly role: string; readonly cord?: Cord };
 
 /** Hranoly jednoho dílu v soustavě šablony. */
 export function prismsOf(b: ItemBox): { a: readonly Vec3[]; b: readonly Vec3[] }[] {
@@ -39,6 +39,7 @@ export function shapeSolids(shape: ItemShape, place: MeshPlacement, o: ShapeOwne
       role: b.role,
       ...(o.part && { part: o.part }),
       ...(b.inside && { inside: b.inside }),
+      ...(b.cord && { cord: b.cord }),
     };
     const key = `${o.key}:${i}`;
     const local = b.mesh;

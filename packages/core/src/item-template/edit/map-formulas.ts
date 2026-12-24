@@ -10,7 +10,7 @@ import { parseFormula } from '../formula/parser.ts';
 /** Texty ve tvaru, které nejsou vzorec. */
 const NOT_FORMULA = new Set([
   ...['kind', 'axis', 'fit', 'profileId', 'plane', 'mode', 'edge', 'open', 'up'],
-  ...['pattern', 'role'],
+  ...['pattern', 'role', 'on', 'follow'],
 ]);
 
 type Map1 = (f: string | number) => string | number;
@@ -20,7 +20,10 @@ function mapDeep(v: unknown, f: Map1): unknown {
   if (Array.isArray(v)) return v.map((x) => mapDeep(x, f));
   if (!v || typeof v !== 'object') return v;
   return Object.fromEntries(
-    Object.entries(v).map(([k, x]) => [k, NOT_FORMULA.has(k) || k.startsWith('$') ? x : mapDeep(x, f)]),
+    Object.entries(v).map(([k, x]) => [
+      k,
+      (NOT_FORMULA.has(k) && typeof x !== 'object') || k.startsWith('$') ? x : mapDeep(x, f),
+    ]),
   );
 }
 

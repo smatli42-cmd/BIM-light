@@ -13,6 +13,7 @@ import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { TriMesh } from '../mesh/types.ts';
+import type { Cord } from '../mesh/seams.ts';
 import type { CushionInfo } from '../item-template/cushion-types.ts';
 import type { Status, VariantRef } from '../model/types.ts';
 
@@ -201,6 +202,8 @@ export interface ItemBox {
   readonly cushion?: CushionInfo;
   /** Vrstva měkkého povrchu (podklad, potah, knoflíky, lem). */
   readonly layer?: true;
+  /** Šňůra lemu: osa a povrch, po kterém vede (kreslí se podle podrobnosti). */
+  readonly cord?: Cord;
   /** Díl čalounění ze skořepiny: povrch bez dutiny pro plochu potahu. */
   readonly skin?: TriMesh;
 }

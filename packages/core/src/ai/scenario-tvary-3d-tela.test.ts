@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { CustomTemplateDef, PartDef } from '../item-template/custom-types.ts';
 import { itemSolids } from '../item/solids.ts';
 import { meshVolume } from '../mesh/index.ts';
+import { drawSection } from '../section/draw.ts';
 import { loadTestKernel } from '../testing/solid-kernel.ts';
 import { must, start } from './scenario-helpers.ts';
 
@@ -118,5 +119,52 @@ describe('AI scénář: STAV-tvary-3d P 8 – obrysy po dráze', () => {
     const before = size().depth;
     c.ai.call('item.update', { itemId: id, params: { tl: 40 } });
     expect(size().depth).toBeCloseTo(before - most + 25, 0);
+  });
+});
+
+/** Taburet; čára po obvodu ve výšce `at`, s průměrem je to kedr. */
+const stool = (at: number, d?: number): CustomTemplateDef => ({
+  ...{ name: 'Taburet s lemem', markPrefix: 'TL', params: [] },
+  roles: [...LATKA, { key: 'kedr', label: 'Kedr' }],
+  parts: [
+    box('sedak', 'Sedák', { x: 0, y: 0, z: 0, dx: 500, dy: 500, dz: 400 }),
+    {
+      ...{ id: 'lem', name: 'Lem', role: 'kedr', x: 0, y: 0, z: 0 },
+      shape: { kind: 'trim', on: 'sedak', plane: { axis: 'z', at }, ...(d !== undefined && { d }) },
+    },
+  ],
+});
+
+describe('AI scénář: STAV-tvary-3d L 8 – šev a kedr', () => {
+  it('STAV-tvary-3d L 8: AI vyšije šev, opraví rovinu podle hlášky, změní ho na kedr; pohled ho kreslí podle podrobnosti', () => {
+    const c = start();
+    expect(JSON.stringify(c.ai.call('itemTemplate.language', {}))).toMatch(/trim.*follow.*plane/);
+    const bad = c.ai.raw('itemTemplate.create', { definition: stool(450) });
+    const top = Number(/plane\.at: .*díl sahá od 0 do (\d+)/.exec(must(bad.error).message)?.[1]);
+    expect(top).toBe(400);
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition: stool(top - 50) });
+    c.ai.call<string[]>('item.place', { template, storeyId: c.storeyId, point: { x: 0, y: 0 } });
+    const line = { start: { x: -2000, y: -2000 }, end: { x: 3000, y: -2000 } };
+    const [view] = c.ai.call<string[]>('section.create', { ...line, direction: 'left', kind: 'elevation' });
+    /** Výšky vodorovných čar předmětu v pohledu (bez obrysu taburetu 0 a 400). */
+    const levels = (detail: 'coarse' | 'medium' | 'fine') => {
+      const m = c.ai.model();
+      const sec = must(m.sections[must(view)]);
+      const set = {
+        ...m,
+        sections: { ...m.sections, [sec.id]: { ...sec, local: { ...sec.local, detail } } },
+      };
+      const own = drawSection(set, sec.id).primitives.filter((p) => p.kind === 'line');
+      const flat = own.flatMap((p) => {
+        const z = p.points.map((q) => Math.round(q.y));
+        return new Set(z).size === 1 && z[0] !== 0 && z[0] !== 400 ? [must(z[0])] : [];
+      });
+      return [...new Set(flat)].sort((a, b) => a - b);
+    };
+    expect([levels('coarse'), levels('medium'), levels('fine')]).toEqual([[], [350], [350]]);
+    c.ai.call('itemTemplate.update', { id: template, definition: stool(top - 50, 8) });
+    expect(levels('coarse')).toEqual([]);
+    expect(levels('medium')).toEqual([350]);
+    expect(levels('fine')).toEqual([346, 354]);
   });
 });
