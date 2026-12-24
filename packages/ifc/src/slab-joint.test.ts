@@ -1,8 +1,22 @@
 // Objem stěn a stropů v IFC = výkaz (základ 4): uložení stropu ve stěně, ostrov napojeného stropu, otvor
-// v obloukové stěně – revize 2026-12-24 RV-41, RV-64, RV-75.
+// v obloukové stěně – štěrk desky u pasu – revize 2026-12-24 RV-41,
+// RV-64, RV-74, RV-75.
 import { expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
-import { slabCutsByWalls, wallLayerSlabCuts, type Model, type Slab } from '@bim-light/core';
+import {
+  foundation,
+  slabCutsByWalls,
+  slabLevels,
+  footingSlabCuts,
+  wallLayerSlabCuts,
+  type Model,
+  type Slab,
+} from '@bim-light/core';
+import { polygonsArea } from '../../core/src/covering/polygon.ts';
+import { sequentialIds } from '../../core/src/ids/index.ts';
+import { buildSample } from '../../core/src/samples/build.ts';
+import { FOUNDATION } from '../../core/src/samples/scenes-zaklady.ts';
+import { SLABS_SOURCE } from '../../core/src/schedule/source-slabs.ts';
 import { vec } from '../../core/src/geometry/index.ts';
 import { wallQuantities } from '../../core/src/schedule/quantities.ts';
 import { removeElements } from '../../core/src/model/update.ts';
@@ -115,4 +129,34 @@ it('revize 12-24 RV-41: vyloučený strop nenechá ve stěně díru, vyloučená
   const wall = await volumes(f.model, WebIFC.IFCWALL);
   const full = removeElements(f.model, [slab]);
   for (const w of walls) expect.soft(wall(w)).toBeCloseTo(wallQuantities(full, f.wall(w), 0).volume, 2);
+});
+
+it('revize 12-24 RV-74: štěrk desky v IFC i ve výkazu končí u líce pasu jako ve 3D', async () => {
+  const m = buildSample(FOUNDATION, sequentialIds());
+  const slab = Object.values(m.elements).find(
+    (e): e is Slab => e.category === 'slab' && footingSlabCuts(m, e, null).length > 0,
+  )!;
+  const layers = m.compositions[m.slabTypes[slab.typeId]!.compositionId]!.layers;
+  // Ručně: každá vrstva = plocha desky × tloušťka, štěrk bez půdorysu pasů ve své výšce (pasy bez průniků).
+  const cut = foundation(m)
+    .flatMap((x) => x.bodies)
+    .reduce((v, b) => {
+      let z = slabLevels(m, slab).bottom;
+      return layers.reduce((w, l) => {
+        const [z0, z1] = [z, (z += l.thickness)];
+        const h = Math.min(b.z1, z1) - Math.max(b.z0, z0);
+        return h > 0 && l.function !== 'core' ? w + polygonsArea(b.shape) * h : w;
+      }, v);
+    }, 0);
+  expect(cut / 1e9).toBeGreaterThan(1);
+  const want = (slabArea(slab) * slabLevels(m, slab).thickness - cut) / 1e9;
+  const slabs = await volumes(m, WebIFC.IFCSLAB);
+  expect.soft(slabs(slab.id)).toBeCloseTo(want, 2);
+  const def = {
+    ...Object.values(m.schedules).find((d) => d.source === 'slabs')!,
+    itemize: true,
+    groupBy: [],
+  };
+  const rows = SLABS_SOURCE.rows(m, def).map((r) => Number(r['volume']));
+  expect.soft(rows.some((v) => Math.abs(v - want) < 0.01)).toBe(true);
 });

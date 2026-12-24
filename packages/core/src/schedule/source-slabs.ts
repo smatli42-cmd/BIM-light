@@ -6,6 +6,7 @@ import { isExcluded } from '../group/excluded.ts';
 import { difference, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { footingVolumeInSlab } from '../footing/slab-cuts.ts';
 import { groupNameOf } from './source-groups.ts';
 import { slabOwnThickness, slabPerimeter } from '../slab/geometry.ts';
 import { slabScheduleArea, slabWallShapes } from '../slab/floor-area.ts';
@@ -85,7 +86,8 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
           ? slabCutsByWalls(m, s.id).flatMap((c) => (isExcluded(m, c.by) ? [] : [c.footprint]))
           : [];
       const plan = slabPlan(m, s);
-      const solid = cutArea(plan, [...walls, ...byWalls]);
+      const cuts = [...walls, ...byWalls];
+      const left = cuts.length ? difference(plan, cuts) : plan;
       // Strop napojený na střechu: plocha podhledu a objem vrstev po pokosu (slab-roof/solids.ts).
       const joined = ceilingMeasures(m, s);
       return {
@@ -104,7 +106,8 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         // Otvory (půdní schody) z objemu napojeného stropu vždy, přes celou tloušťku.
         volume: joined
           ? Math.max(0, joined.volume - (area - slabNetArea(m, s)) * thickness) / 1e9
-          : (solid * thickness + slabWedgeVolume(m, s, plan)) / 1e9,
+          : (polygonsArea(left) * thickness + slabWedgeVolume(m, s, plan) - footingVolumeInSlab(m, s, left)) /
+            1e9,
         openings: holes.length,
         count: 1,
       };

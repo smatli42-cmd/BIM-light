@@ -3,6 +3,7 @@
 // IfcMaterialLayerSet (vrstvy od spodu), instance IfcMaterialLayerSetUsage ve směru AXIS3 (nahoru).
 import {
   slabLevels,
+  slabPartsOverFootings,
   slopedSlabMeshes,
   type Id,
   type Model,
@@ -120,11 +121,24 @@ function writePset(c: IfcContext, m: Model, s: Slab, entity: Raw, reference: str
   ]);
 }
 
-function body(c: IfcContext, m: Model, s: Slab, thickness: number): Raw {
+function body(c: IfcContext, m: Model, s: Slab): Raw {
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
   // Bez vrstev stěn přes čelo stropu; ostrovy podlahy (sloup v místnosti) = vnitřní křivky profilu.
-  const solids = slabPolygons(m, s).map((p) =>
-    c.w.add('IfcExtrudedAreaSolid', [profileOf(c, p, (q) => point2(c.w, q.x, q.y)), c.origin, up, thickness]),
+  // Štěrk a podsyp končí u líce základu: deska se tam rozdělí po výškách (stejný výpočet jako 3D a výkaz).
+  const { bottom } = slabLevels(m, s);
+  const at = (dz: number) =>
+    dz < 0.01
+      ? c.origin
+      : c.w.add('IfcAxis2Placement3D', [c.w.add('IfcCartesianPoint', [[0, 0, dz]]), null, null]);
+  const solids = slabPartsOverFootings(m, s, slabPolygons(m, s)).flatMap(({ z0, z1, polygons }) =>
+    polygons.map((p) =>
+      c.w.add('IfcExtrudedAreaSolid', [
+        profileOf(c, p, (q) => point2(c.w, q.x, q.y)),
+        at(z0 - bottom),
+        up,
+        z1 - z0,
+      ]),
+    ),
   );
   const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
@@ -160,7 +174,7 @@ function writeSlab(
     null,
     str(name),
     place,
-    joinedSlabBody(c, m, s, lv.bottom) ?? sloped?.shape ?? body(c, m, s, lv.thickness),
+    joinedSlabBody(c, m, s, lv.bottom) ?? sloped?.shape ?? body(c, m, s),
     null,
     en(isFloor(s) ? 'FLOORING' : s.slabFunction === 'roof' ? 'ROOF' : 'FLOOR'),
   ]);

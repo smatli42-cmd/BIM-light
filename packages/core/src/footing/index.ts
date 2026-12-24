@@ -3,6 +3,7 @@ export * from './resolve.ts';
 export * from './levels.ts';
 export * from './foundation.ts';
 export * from './quantities.ts';
+export * from './slab-cuts.ts';
 export * from './excavation.ts';
 export * from './candidates.ts';
 export * from './base-slab.ts';

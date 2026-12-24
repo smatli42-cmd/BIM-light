@@ -5,10 +5,9 @@ import type { PlanePolygon } from '../covering/polygon.ts';
 import { FOOTING_SUBJECT } from '../footing/draw-plan.ts';
 import { footingFacts } from '../footing/facts.ts';
 import { foundation, type FootingBody } from '../footing/foundation.ts';
+import { footingSlabCuts } from '../footing/slab-cuts.ts';
 import type { Id } from '../ids/global-id.ts';
-import { joinRank } from '../join-priority/rank.ts';
 import type { Model } from '../model/types.ts';
-import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { subjectState } from '../view/effective.ts';
@@ -59,12 +58,9 @@ export function footingSolids3d(m: Model, f: ShownFooting): Solid[] {
 }
 
 /** Čím základy vyříznou vrstvu desky z materiálu `materialId` (jen materiál s nižší předností). */
-export function footingCutters(m: Model, slab: Slab, materialId: Id | null): Cutter[] {
-  const lv = slabLevels(m, slab);
-  return foundation(m)
-    .filter((s) => s.footing.variant.kind === 'main')
-    .flatMap((s) => s.bodies)
-    .filter((b) => b.z1 > lv.bottom && b.z0 < lv.top)
-    .filter((b) => !materialId || joinRank(m, b.part.materialId) > joinRank(m, materialId))
-    .flatMap((b) => b.shape.map((p) => ({ footprint: p.outer, bottom: b.z0, top: b.z1 })));
-}
+export const footingCutters = (m: Model, slab: Slab, materialId: Id | null): Cutter[] =>
+  footingSlabCuts(m, slab, materialId).map((c) => ({
+    footprint: c.shape.outer,
+    bottom: c.bottom,
+    top: c.top,
+  }));
