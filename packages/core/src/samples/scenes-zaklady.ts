@@ -1,5 +1,5 @@
-// Scény základů (návrh základů, etapa Z1): dům bez základů na zkoušku Založit pod stěnami a týž dům založený,
-// s řezem obvodem a půdorysem základů. Data vymyšlená, jen příkazy.
+// Scény základů (návrh základů, etapy Z1 a Z2): dům bez základů na zkoušku Založit pod stěnami, týž dům založený
+// s řezem obvodem a půdorysem základů, a s patkami pergoly. Data vymyšlená, jen příkazy.
 import { vec } from '../geometry/index.ts';
 import { foundationHouse } from './foundation-house.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -77,5 +77,60 @@ export const FOUNDATION_CHECK: Sample = {
     c.run('footing.delete', { footingIds: [middle] });
     c.run('footing.update', { footingIds: [north], bottom: -1000 });
     c.run('footing.update', { footingIds: [east], offset: -180 });
+  },
+};
+
+/** Pergola před domem: dva sloupky s patním plechem 60 mm nad patkou, vaznice a krokve se neřeší. */
+function pergola(c: SampleContext): readonly string[] {
+  const [typeId = ''] = c.run('beamType.create', {
+    name: 'Pergola 140 × 140',
+    width: 140,
+    height: 140,
+    role: 'post',
+  });
+  return [2850, 6350].map((x) => {
+    const at = { x, y: -3215 };
+    const [postId = ''] = c.run('beam.create', {
+      ...{ storeyId: c.storeyId, role: 'post', typeId },
+      ...{ start: { ...at, z: -240 }, end: { ...at, z: 2300 }, vAlign: 'center', hAlign: 'center' },
+    });
+    c.run('footing.create', { postId, typeId: 'pad-500', top: { at: 'level', offset: -300 } });
+    return postId;
+  });
+}
+
+/** Venkovní schodiště s patkou pod nástupem a pod sloupkem podesty: jeho patky jsou i v základech. */
+function gardenStair(c: SampleContext): void {
+  c.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+  const [typeId] = c.run('stairType.create', { from: 'bocni-schodnice' });
+  const [stairId] = c.run('stair.createPreset', {
+    ...{ storeyId: c.storeyId, shape: 'L-landing', origin: vec(13200, 500), direction: 90, turn: 'right' },
+    ...{ typeId, width: 900, baseOffset: -300, railings: 'none' },
+    startFooting: { length: 1100, width: 500, height: 800 },
+  });
+  c.run('stair.addSupport', { stairId, bottomOffset: -300, footing: true });
+}
+
+export const FOUNDATION_PADS: Sample = {
+  key: 'zaklady-patky',
+  title: 'Základy: patky, zídka a schodiště',
+  description:
+    'Založený dům s pergolou na dvou patkách P1, pasem pod zahradní zídku kresleným čarou a venkovním schodištěm ' +
+    'na patkách. Otevři Obsah › Pohledy › Základy: vyber patku a táhni roh, změní se obě. V 1.NP posuň sloupek ' +
+    'pergoly, patka jde s ním. Výkaz základů má patky pergoly i schodiště po jednom řádku.',
+  kind: 'scena',
+  date: '2026-12-24',
+  build(c) {
+    founded(c);
+    pergola(c);
+    const wall = [vec(-4200, 5200), vec(-4200, -4200), vec(-600, -4200)];
+    wall.slice(1).forEach((end, i) =>
+      c.run('footing.create', {
+        ...{ storeyId: c.storeyId, typeId: 'strip-400', width: 300, bottom: -1100 },
+        path: { kind: 'line', start: wall[i], end },
+      }),
+    );
+    gardenStair(c);
+    c.run('schedule.create', { source: 'footings', name: 'Výkaz základů' });
   },
 };

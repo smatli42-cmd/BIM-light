@@ -8,6 +8,7 @@ import { slabArea } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { allWalls } from '../wall/queries.ts';
 import { buildSample, findSample } from './index.ts';
+import { isStructural } from '../slab/types.ts';
 
 const linkedEdges = (m: ReturnType<typeof buildSample>) =>
   allSlabs(m).map((s) => (s.edges ?? []).filter((e) => e.link).length);
@@ -54,7 +55,7 @@ describe('navrh-deska-sleduje-steny / ukázka deska-sleduje-steny', () => {
 
   it('navrh-deska-sleduje-steny / ukázkový dům: nosné desky pod obvodovými stěnami mají hrany navázané', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
-    const structure = allSlabs(m).filter((s) => !s.link && s.slabFunction === 'structure');
+    const structure = allSlabs(m).filter((s) => !s.link && isStructural(s));
     expect(structure.length).toBeGreaterThan(0);
     for (const s of structure) expect((s.edges ?? []).some((e) => e.link)).toBe(true);
   });
