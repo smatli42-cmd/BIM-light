@@ -15,6 +15,7 @@ import {
 } from './custom-types.ts';
 import { cushionIssues } from './validate-cushion.ts';
 import { contourIssues, EDGE_HELP, isFormula, LOFT_SEGMENTS_RANGE, loftIssues } from './validate-loft.ts';
+import { sweepIssues } from './validate-sweep.ts';
 
 export { isFormula };
 
@@ -117,6 +118,11 @@ function kindIssues(s: PartShape, path: string, out: Out): void {
   if (s.kind === 'pathProfile') pathProfileIssues(s, path, out);
   if (s.kind === 'revolve') revolveIssues(s, path, out);
   if (s.kind === 'tube') tubeIssues(s, path, out);
+  if (s.kind === 'sweep') {
+    pathIssues(s, path, out);
+    segmentsIssue(s.segments, path, out, LOFT_SEGMENTS_RANGE);
+    sweepIssues(s, path, out);
+  }
   if (s.kind === 'loft') {
     axisIssue(s, path, out);
     segmentsIssue(s.segments, path, out, LOFT_SEGMENTS_RANGE);

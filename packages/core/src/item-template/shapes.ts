@@ -22,6 +22,7 @@ import type { Cavity } from './loft-shell.ts';
 import { cushion, type Cushion } from './shapes-cushion.ts';
 import { loft } from './shapes-loft.ts';
 import { revolve } from './shapes-revolve.ts';
+import { sweep } from './shapes-sweep.ts';
 import { tube } from './shapes-tube.ts';
 
 /** Konvexní hranol v soustavě kusu: podstavy a, b se stejným počtem bodů. */
@@ -181,6 +182,7 @@ export function shapeGeometry(shape: PartShape, b: PartBox, ctx: ShapeCtx): Shap
   if (shape.kind === 'pathProfile') return pathProfile(b, shape, ctx);
   if (shape.kind === 'revolve') return meshGeometry(revolve(b, shape, ctx), ctx);
   if (shape.kind === 'tube') return meshGeometry(tube(b, shape, ctx), ctx);
+  if (shape.kind === 'sweep') return meshGeometry(sweep(b, shape, ctx), ctx);
   if (shape.kind === 'loft') {
     const solid = loft(b, shape, ctx);
     const g = meshGeometry(solid?.mesh ?? null, ctx);

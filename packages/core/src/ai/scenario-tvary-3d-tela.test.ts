@@ -77,3 +77,46 @@ describe('AI scénář: STAV-tvary-3d J 8 – sloučené díly se zaobleným spo
     c.ai.call('itemTemplate.create', { definition: narrow(most) });
   });
 });
+
+/** Madlo vedené po lomené dráze s ohybem; tloušťka obrysu je míra. */
+const rest = (thick: number): CustomTemplateDef => ({
+  ...{ name: 'Opěrka ohnutá', markPrefix: 'OO', roles: LATKA },
+  params: [{ key: 'tl', label: 'Tloušťka', unit: 'mm', default: thick, min: 20, max: thick }],
+  parts: [
+    {
+      ...{ id: 'opera', name: 'Opěrka', role: 'latka', x: 100, y: 0, z: 100 },
+      shape: {
+        ...{ kind: 'sweep', bend: 60, startFillet: 5, endFillet: 5, smooth: true },
+        path: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 400, z: 0 }, { x: 300, y: 400, z: 0 }], // prettier-ignore
+        sections: [
+          { at: 0, contour: { roundRect: ['tl', 40, 10] } },
+          { at: 2, contour: { ellipse: ['tl', 30] } },
+        ],
+      },
+    },
+  ],
+});
+
+describe('AI scénář: STAV-tvary-3d P 8 – obrysy po dráze', () => {
+  it('STAV-tvary-3d P 8: AI vede opěrku po dráze, obrys zmenší podle hlášky a změní míru', () => {
+    const c = start();
+    const help = JSON.stringify(c.ai.call('itemTemplate.language', {}));
+    expect(help).toMatch(/sweep.*path.*sections.*startFillet/);
+    const bad = c.ai.raw('itemTemplate.create', { definition: rest(160) });
+    expect(bad.ok).toBe(false);
+    const hit = /parts\[0\]\.shape\.path\[1\]: .*sahá (\d+) mm, vejde se nejvýš (\d+) mm/.exec(
+      must(bad.error).message,
+    );
+    const [reach, most] = [Number(hit?.[1]), Number(hit?.[2])];
+    expect(reach).toBeGreaterThan(most);
+    const definition = rest(2 * most - 10);
+    expect(c.ai.call('itemTemplate.flex', { definition })).toMatchObject({ ok: true });
+    const [template] = c.ai.call<string[]>('itemTemplate.create', { definition });
+    const [id] = c.ai.call<string[]>('item.place', { template, storeyId: c.storeyId, point: { x: 0, y: 0 } });
+    const size = () =>
+      must(c.ai.call<{ items: { size: { depth: number } }[] }>('item.list', {}).items[0]).size;
+    const before = size().depth;
+    c.ai.call('item.update', { itemId: id, params: { tl: 40 } });
+    expect(size().depth).toBeCloseTo(before - most + 25, 0);
+  });
+});

@@ -23,6 +23,7 @@ import { DEFAULT_WALL } from './hollow-check.ts';
 import { LOFT_SEGMENTS } from './shapes-loft.ts';
 import { CYLINDER_SIDES_RANGE } from './shapes.ts';
 import { LOFT_SEGMENTS_RANGE, MAX_SECTIONS } from './validate-loft.ts';
+import { MAX_SWEEP_SECTIONS } from './validate-sweep.ts';
 
 /** Co dělá která funkce (klíče = FUNCTION_NAMES; test hlídá úplnost). */
 export const FUNCTION_HELP: Readonly<Record<(typeof FUNCTION_NAMES)[number], string>> = {
@@ -88,6 +89,17 @@ const SHAPES: Readonly<Record<(typeof PART_SHAPE_KINDS)[number], string>> = {
     'Rohová vana: vnější obrys z bodů nebo $sheet, vnitřní { offset, by }. Dvojdřez = dva díly vedle sebe. ' +
     'edge u obrysu: chybí = hrana, jen když je zlom ostrý; true = v půdorysu a pohledu vždy, ve 3D jen tam, kde se ' +
     'povrch opravdu láme (zaoblené dno a spáry dílů téhož materiálu 3D samo vynechá); "always" = vždy i ve 3D; false = nikde',
+  sweep:
+    '{ kind: "sweep", path [{ x, y, z }…], curve | bend, sections [{ at, contour, shift [du, dv], turn, edge }…], ' +
+    `up, smooth, startFillet, endFillet, segments } – 1–${MAX_SWEEP_SECTIONS} obrysů vedených po dráze (područka, ucho ` +
+    'křesla, zahnutá noha, madlo proměnného průřezu); dráha od počátku dílu, rozměry dílu se nezadávají. curve true = ' +
+    'plynulá křivka všemi body, jinak lomená dráha s poloměrem ohybů bend, bez něj na pokos. at = pořadí bodu dráhy od 0 ' +
+    '(1.5 = v půlce druhého úseku), před prvním a za posledním obrysem se průřez nemění; jediný obrys at nepotřebuje. ' +
+    'Obrys leží kolmo na dráhu: při pohledu PO SMĚRU dráhy u doprava, v nahoru (dráha svisle vzhůru: u = +x, v = ' +
+    'dozadu −y). Obrys se po dráze jen naklání, nekroutí; up x|-x|y|-y|z|-z = osa v míří všude tímto směrem (dráha s ním ' +
+    'nesmí být rovnoběžná). turn = natočení obrysu kolem dráhy ve stupních proti směru hodin. smooth true = plynulý ' +
+    'průběh mezi obrysy. startFillet a endFillet zaoblí hranu čel. Ohyb ostřejší, než kam obrys sahá dovnitř, je chyba ' +
+    's největším možným obrysem',
   cushion: CUSHION_HELP,
 };
 

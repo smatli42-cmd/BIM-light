@@ -9,6 +9,7 @@ import type { ParamDef } from './measures.ts';
 import type { CheckDef, DerivedDef } from './relations.ts';
 import type { CushionShape } from './cushion-types.ts';
 import type { LoftShape } from './loft-types.ts';
+import type { SweepShape } from './sweep-types.ts';
 
 export {
   SHELL_SIDES,
@@ -71,7 +72,7 @@ export interface PathPoint {
 /**
  * Tvar dílu: kvádr, zaoblený kvádr (PS2); válec vepsaný do kvádru dílu, vytažený obrys a profil po dráze (PS3).
  * Vytažení `stretch` natáhne obrys do obdélníku dílu, `exact` drží míry obrysu (rozměry kolmo k ose se neberou).
- * Rotace profilu, trubka (navrh-3d-tvary T2) a přechod mezi obrysy (T3) jsou sítě trojúhelníků; rozměry dílu se nezadávají.
+ * Rotace profilu, trubka (navrh-3d-tvary T2) a přechod mezi obrysy (T3, po dráze P) jsou sítě trojúhelníků; rozměry dílu se nezadávají.
  */
 export type PartShape =
   | { readonly kind: 'box' }
@@ -122,6 +123,7 @@ export type PartShape =
       readonly segments?: number;
     }
   | LoftShape
+  | SweepShape
   | CushionShape;
 
 /** Hrana v bodě profilu rotace: index bodu a způsob kreslení. */
@@ -140,10 +142,11 @@ export const PART_SHAPE_KINDS: readonly PartShapeKind[] = [
   'revolve',
   'tube',
   'loft',
+  'sweep',
   'cushion',
 ];
 /** Tvary, které jsou síť trojúhelníků – výřez je neumí a rozměry dílu se nezadávají (kromě `cushion`). */
-export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = ['revolve', 'tube', 'loft', 'cushion'];
+export const MESH_SHAPE_KINDS: readonly PartShapeKind[] = ['revolve', 'tube', 'loft', 'sweep', 'cushion'];
 
 /** Role dílu, který se nekreslí jako těleso, ale vyřízne otvor v hostiteli (J6). */
 export const CUT_ROLE = 'výřez';

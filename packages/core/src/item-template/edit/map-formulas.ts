@@ -9,7 +9,7 @@ import { parseFormula } from '../formula/parser.ts';
 
 /** Texty ve tvaru, které nejsou vzorec. */
 const NOT_FORMULA = new Set([
-  ...['kind', 'axis', 'fit', 'profileId', 'plane', 'mode', 'edge', 'open'],
+  ...['kind', 'axis', 'fit', 'profileId', 'plane', 'mode', 'edge', 'open', 'up'],
   ...['pattern', 'role'],
 ]);
 
