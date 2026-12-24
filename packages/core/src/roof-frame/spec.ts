@@ -32,6 +32,8 @@ export interface MemberSpec {
   readonly end: P3;
   readonly vAlign: BeamVAlign;
   readonly hAlign: BeamHAlign;
+  /** Natočení průřezu svislého sloupku (°); chybí = 0. */
+  readonly rotation?: number;
   readonly startCut?: CutSpec;
   readonly endCut?: CutSpec;
   /** Stav jiný než krov (výměny a krajní krokve u otvoru ve stávajícím krovu jsou nové). */

@@ -12,6 +12,15 @@ import { trussSettings } from './truss-settings.ts';
 import { at, DEG, pairAcross, pt, shift, type Side, type TrussAt } from './truss-geom.ts';
 import { lyingSide } from './truss-lying.ts';
 
+/**
+ * Natočení sloupku podle hřebene `d` (RD-105): v domě natočeném o obecný úhel stojí sloupek rovnoběžně
+ * s vaznicí. U hřebene podél osy x nebo y zůstává 0.
+ */
+function postRotation(d: Vec2): number {
+  const deg = (Math.atan2(d.y, d.x) * 180) / Math.PI;
+  return Math.round((deg - 90 * Math.round(deg / 90)) * 100) / 100 + 0;
+}
+
 /** Sloupek, dolní kleštiny a vzpěra na jedné straně vazby; null = rovina v těchto výškách není. */
 function sideMembers(c: TrussAt, s: Side): { post: MemberSpec; rest: MemberSpec[] } | null {
   const { ctx, q, d, key, e0, zp, zl, room } = c;
@@ -54,6 +63,7 @@ function sideMembers(c: TrussAt, s: Side): { post: MemberSpec; rest: MemberSpec[
     key: pk,
     role: 'post',
     typeId: t.postTypeId,
+    rotation: postRotation(d),
     start: pt(q, s.out, tp, e0),
     end: pt(q, s.out, tp, zp - purlin.height),
     endCut: { kind: 'to', key: `ps${s.tag}${key.split('|')[0]}` },

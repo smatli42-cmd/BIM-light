@@ -58,7 +58,7 @@ function toBeam(
     role: spec.role,
     start: rel(spec.start),
     end: rel(spec.end),
-    rotation: 0,
+    rotation: spec.rotation ?? 0,
     vAlign: spec.vAlign,
     hAlign: spec.hAlign,
     ...(startCut && { startCut }),
