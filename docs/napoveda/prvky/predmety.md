@@ -101,6 +101,7 @@ boxu u typu zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v E
   ostatní zůstanou generované. Kreslí se jen pohled **shora** (půdorys); pohled a řez jdou z 3D těles.
 - V Editoru 2D je kresba značky a tence pod ní **podklad** – průmět 3D geometrie typu; podklad se neukládá.
   Kreslíš všemi nástroji Editoru 2D (čára, oblouk, obdélník, šrafa, zaoblení, oříznutí…).
+- Výplň s **ostrůvkem** (otvorem) ho má i ve značce typu – otvorem je vidět, co je pod předmětem.
 - **Hotovo** uloží značku do typu; kus s jinou šířkou nebo hloubkou ji **natáhne**.
 - **Obnovit generovanou** (v info boxu typu) vrátí značku ze šablony. Každá úprava jde vrátit Ctrl+Z.
 

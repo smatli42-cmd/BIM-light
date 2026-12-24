@@ -112,6 +112,13 @@ export function shapeLength(s: DraftShape): number {
   }, 0);
 }
 
+/** Uzavřený obrys z rovných úseček. */
+export const straightRing = (points: readonly Vec2[]): DraftPath => ({
+  points,
+  bulges: points.map(() => 0),
+  closed: true,
+});
+
 /** Uzavřený mnohoúhelník s ostrůvky jako jeden obrys „klíčové dírky“ (most k ostrůvku a zpět). */
 export function keyholePolygon(boundary: DraftPath, holes: readonly DraftPath[]): Vec2[] {
   const outer = orient(pathPoints(boundary), true);

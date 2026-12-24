@@ -167,6 +167,8 @@ export interface SymbolArc {
 export interface SymbolFill {
   readonly kind: 'fill';
   readonly points: readonly Vec2[];
+  /** Otvory ve výplni (body v mm); chybí = plná výplň. */
+  readonly holes?: readonly (readonly Vec2[])[];
 }
 
 /** Tvar značky: čára / lomená čára, oblouk, výplň. */

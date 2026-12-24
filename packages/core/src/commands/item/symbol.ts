@@ -39,7 +39,14 @@ const SHAPE: JsonSchema = {
       },
       ['kind', 'center', 'r', 'from', 'to', 'role'],
     ),
-    S.object({ kind: S.enumOf(['fill'], 'výplň'), points: POINTS }, ['kind', 'points']),
+    S.object(
+      {
+        kind: S.enumOf(['fill'], 'výplň'),
+        points: POINTS,
+        holes: { type: 'array', items: POINTS, description: 'otvory ve výplni (obrysy uvnitř)' },
+      },
+      ['kind', 'points'],
+    ),
   ],
 };
 export const DETAIL_SCHEMA = S.enumOf(DETAILS, 'podrobnost: coarse = hrubá, medium = střední, fine = jemná');
@@ -59,7 +66,9 @@ function shapeProblem(s: SymbolShape, i: number): string | null {
   const min = s.kind === 'fill' ? 3 : 2;
   if (s.points.length < min)
     return `${at}: ${s.kind === 'fill' ? 'výplň' : 'čára'} potřebuje aspoň ${min} body`;
-  return s.points.every((p) => fin(p.x, p.y)) ? null : `${at}: body musí být čísla`;
+  const holes = s.kind === 'fill' ? (s.holes ?? []) : [];
+  if (holes.some((h) => h.length < 3)) return `${at}: otvor ve výplni potřebuje aspoň 3 body`;
+  return [s.points, ...holes].flat().every((p) => fin(p.x, p.y)) ? null : `${at}: body musí být čísla`;
 }
 
 /** Odmítne tvary s chybou (česky, s indexem tvaru); i pro kresbu z Editoru 2D (symbol-block.ts). */

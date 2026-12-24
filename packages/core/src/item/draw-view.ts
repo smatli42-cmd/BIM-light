@@ -1,6 +1,7 @@
 // Předměty v kresbě půdorysu (návrh volného nábytku 4.2): pohled shora (rovina řezu je neřeže – Rozhodl Code 3),
 // značka podle podrobnosti pohledu (vlastní značka typu nebo generovaná – symbol.ts), vrstva Nábytek, skrytí
 // v pohledu, pero, čára a barva výplně z funkce grafiky.
+import { keyholePolygon, straightRing } from '../drafting/path.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
@@ -29,6 +30,10 @@ export function itemFacts(m: Model, it: Item): ElementFacts {
 
 export const allItems = (m: Model): Item[] => Object.values(m.items ?? {});
 
+/** Obrys výplně; s otvory jako jeden obrys s mostem k otvoru (stejně jako šrafa kresby 2D). */
+const fillRing = (l: Extract<FlatShape, { kind: 'fill' }>) =>
+  l.holes?.length ? keyholePolygon(straightRing(l.points), l.holes.map(straightRing)) : l.points;
+
 /** Tvar značky jako primitivum; `at` převede bod soustavy předmětu na výkres. Výplň má barvu položky item.fill. */
 export function itemPrimitive(
   l: FlatShape,
@@ -42,7 +47,7 @@ export function itemPrimitive(
   if (l.kind === 'fill')
     return l.points.length < 3
       ? []
-      : [{ kind: 'fill', polygon: l.points.map(at), color: stroke.color, transparency: 0, source }];
+      : [{ kind: 'fill', polygon: fillRing(l).map(at), color: stroke.color, transparency: 0, source }];
   return [{ kind: 'line', points: l.points.map(at), closed: l.closed, stroke, source }];
 }
 

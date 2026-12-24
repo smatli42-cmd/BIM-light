@@ -103,9 +103,10 @@ export function underPlan(
   const inner = shapes.flatMap((s): FlatShape[] =>
     s.kind === 'line'
       ? splitLine(s, openings, detail === 'fine')
-      : intersectPolys([solid(s.points)], openings.map(solid)).map((p) => ({
+      : intersectPolys([{ outer: s.points, holes: s.holes ?? [] }], openings.map(solid)).map((p) => ({
           kind: 'fill',
           points: [...p.outer],
+          ...(p.holes.length && { holes: p.holes.map((h) => [...h]) }),
         })),
   );
   return [...rim, ...inner];

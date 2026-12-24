@@ -153,4 +153,6 @@ export const DEV_STEPS: Migrations = {
     const display = data['display'] as Record<string, unknown> | undefined;
     return display ? { ...data, display: { ...displayV16toV17(display), schemaVersion: 17 } } : data;
   },
+  // 158 → 159 (bez převodu): výplň půdorysné značky typu předmětu má nepovinné otvory `holes`.
+  158: (data) => data,
 };

@@ -68,12 +68,17 @@ export type FlatShape =
       readonly closed: boolean;
       readonly role: SymbolLineRole;
     }
-  | { readonly kind: 'fill'; readonly points: Vec2[] };
+  | { readonly kind: 'fill'; readonly points: Vec2[]; readonly holes?: Vec2[][] };
 
 export function flatten(shapes: readonly SymbolShape[], sx = 1, sy = 1): FlatShape[] {
   const k = (p: Vec2) => ({ x: p.x * sx, y: p.y * sy });
   return shapes.map((s) => {
-    if (s.kind === 'fill') return { kind: 'fill', points: s.points.map(k) };
+    if (s.kind === 'fill')
+      return {
+        kind: 'fill',
+        points: s.points.map(k),
+        ...(s.holes && { holes: s.holes.map((h) => h.map(k)) }),
+      };
     if (s.kind === 'arc')
       return {
         kind: 'line',
@@ -99,7 +104,8 @@ function shapeSound(s: SymbolShape): boolean {
   if (!s || typeof s !== 'object') return false;
   if (s.kind === 'arc')
     return isPt(s.center) && [s.r, s.from, s.to].every(Number.isFinite) && Math.abs(s.to - s.from) <= 360;
-  return Array.isArray(s.points) && s.points.every(isPt);
+  const holes = s.kind === 'fill' ? (s.holes ?? []) : [];
+  return Array.isArray(holes) && [s.points, ...holes].every((r) => Array.isArray(r) && r.every(isPt));
 }
 
 /**

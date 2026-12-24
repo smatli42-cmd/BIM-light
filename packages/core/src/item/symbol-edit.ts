@@ -13,6 +13,7 @@ const dist = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Body značky, na které se přichytává (vrcholy čar a výplní, středy a konce oblouků). */
 function snapPoints(shapes: readonly SymbolShape[]): Vec2[] {
   return shapes.flatMap((s) => {
+    if (s.kind === 'fill') return [s.points, ...(s.holes ?? [])].flat();
     if (s.kind !== 'arc') return [...s.points];
     const [a, , b] = [0, 0.5, 1].map((t) => {
       const ang = ((s.from + (s.to - s.from) * t) * Math.PI) / 180;
@@ -123,7 +124,7 @@ export function pickSymbolShape(shapes: readonly SymbolShape[], p: Vec2, tol: nu
     if (!f) continue;
     const pts = f.kind === 'line' && f.closed ? [...f.points, f.points[0] as Vec2] : f.points;
     if (pts.some((q, k) => k > 0 && segDist(p, pts[k - 1] as Vec2, q) <= tol)) return i;
-    if (f.kind === 'fill' && inside(p, f.points)) return i;
+    if (f.kind === 'fill' && inside(p, f.points) && !f.holes?.some((h) => inside(p, h))) return i;
   }
   return -1;
 }

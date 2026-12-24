@@ -1,7 +1,7 @@
 // Převod půdorysné značky typu předmětu na 2D kresbu bloku a zpět (návrh Značky 2D kap. 13, Z3; z J8): čára /
 // lomená čára ↔ řetězová čára, oblouk ↔ oblouk (° ↔ rad), výplň ↔ šrafa bez vzoru. Role čáry z role položky
 // kresby, jinak z typu čáry (čárkovaná = zakrytá). Pomocné čáry, texty a kóty se neukládají.
-import { pathPoints } from '../drafting/path.ts';
+import { pathPoints, straightRing } from '../drafting/path.ts';
 import type { DraftItem, DraftRole, DraftShape } from '../drafting/types.ts';
 import type { LineType } from '../line-type/library.ts';
 import type { SymbolLineRole, SymbolShape } from './types.ts';
@@ -25,11 +25,10 @@ const ROLE_OF: Readonly<Record<SymbolLineRole, DraftRole>> = {
 export function symbolDrafts(shapes: readonly SymbolShape[], fillColor: string): SymbolDraft[] {
   return shapes.map((s): SymbolDraft => {
     if (s.kind === 'fill') {
-      const boundary = { points: s.points, bulges: s.points.map(() => 0), closed: true };
       const shape: DraftShape = {
         kind: 'hatch',
-        boundary,
-        holes: [],
+        boundary: straightRing(s.points),
+        holes: (s.holes ?? []).map(straightRing),
         hatchId: null,
         hatchPen: 1,
         fillColor,
@@ -75,8 +74,12 @@ export function draftsSymbol(items: readonly DraftItem[]): SymbolShape[] {
     if (s.kind === 'hatch') {
       const pts = pathPoints(s.boundary);
       if (pts.length < 3) return [];
-      const fill: SymbolShape = { kind: 'fill', points: pts };
-      return s.outline ? [fill, { points: pts, closed: true, role: lineRole(d) ?? 'outline' }] : [fill];
+      const holes = s.holes.map(pathPoints).filter((h) => h.length >= 3);
+      const fill: SymbolShape = { kind: 'fill', points: pts, ...(holes.length && { holes }) };
+      const role = lineRole(d) ?? 'outline';
+      return s.outline
+        ? [fill, ...[pts, ...holes].map((points) => ({ points, closed: true, role }))]
+        : [fill];
     }
     const role = lineRole(d);
     if (!role) return [];
