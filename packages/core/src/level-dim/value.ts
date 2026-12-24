@@ -8,7 +8,7 @@ import { beamAxis, beamSolid } from '../beam/geometry.ts';
 import type { Beam } from '../beam/types.ts';
 
 /** Úroveň trámu (K3): horní / spodní hrana tělesa (nejvyšší / nejnižší bod), osa = střed osy. */
-function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): number {
+function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): number | null {
   if (edge === 'axis') {
     const ax = beamAxis(model, b);
     return Math.round(((ax.a.z + ax.b.z) / 2) * 10) / 10;
@@ -16,6 +16,8 @@ function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): numb
   const zs = beamSolid(model, b)
     .faces.flat()
     .map((p) => p.z);
+  // Zakončení k prvku na druhé straně odřízne celý trám: hranu nemá, kóta na ní nemá hodnotu (RD-60).
+  if (!zs.length) return null;
   const z = edge === 'top' ? Math.max(...zs) : Math.min(...zs);
   return Math.round(z * 10) / 10;
 }
