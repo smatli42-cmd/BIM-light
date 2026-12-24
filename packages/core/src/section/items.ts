@@ -107,6 +107,7 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
 /** Pohledové plochy prvků za rovinou (stěny, desky, okna a dveře, střechy, trámy). */
 function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame, log: SkipLog): ProjItem[] {
   const far = farGraphics(m, s);
+  const farWalls = new Set<Id>();
   return [
     ...els.walls.flatMap(
       each(
@@ -114,7 +115,9 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
         'wall',
         ({ wall, g }): ProjItem[] => {
           const p = wallProjection(m, wall, f, s.range);
-          return p ? [{ ...p, g: far(wall, p.depth) ?? g, edge: 'wall.view' }] : [];
+          const fg = p && far(wall, p.depth);
+          if (fg) farWalls.add(wall.id);
+          return p ? [{ ...p, g: fg ?? g, edge: 'wall.view' }] : [];
         },
         (x) => x.wall.id,
       ),
@@ -130,7 +133,8 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
         (x) => x.slab.id,
       ),
     ),
-    ...fillItems(m, s, els.walls, f, log),
+    // Okno a dveře ve vzdálené oblasti jako jejich stěna (stěny jsou v seznamu dřív).
+    ...fillItems(m, s, els.walls, f, log, (id) => (farWalls.has(id) ? (m.display.farArea ?? null) : null)),
     ...els.roofs.flatMap(
       each(
         log,

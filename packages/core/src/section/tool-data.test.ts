@@ -81,6 +81,26 @@ describe('nástroj Řez (Ardit): zalomený řez, hloubka, vzdálená oblast, sty
     expect(pen(near)).toMatchObject({ stroke: { pen: 3 } });
   });
 
+  it('revize 12-24 RV-37: okno ve vzdálené oblasti řezu se kreslí jako jeho stěna, bližší okno beze změny', () => {
+    const f = fixture();
+    const near = f.line(v(0, 1000), v(2500, 1000));
+    const far = f.line(v(3000, 5000), v(6000, 5000));
+    const window = (wallId: string) =>
+      f.run('window.place', { wallId, template: 'okno-1k', offset: 1200 })[0]!;
+    const [a, b] = [window(near), window(far)];
+    const [id] = f.run('section.create', { start: v(-1000, 0), end: v(7000, 0), farClip: 3000 });
+    const colors = (el: string) =>
+      new Set(
+        drawSection(f.model, id as string).primitives.flatMap((p) =>
+          p.kind === 'line' && p.source.elementId === el ? [`${p.stroke.pen} ${p.stroke.color}`] : [],
+        ),
+      );
+    const g = f.model.display.farArea;
+    expect([...colors(b)]).toEqual([`${g?.projectionPen} ${g?.lineColor}`]);
+    expect(colors(a).size).toBeGreaterThan(0);
+    expect([...colors(a)]).not.toContain(`${g?.projectionPen} ${g?.lineColor}`);
+  });
+
   it('základ 9: migrace 31 → 32 – body čáry, vzdálená oblast vyp., styly řezu, skupina Řezy a pohledy', () => {
     const f = fixture();
     const { sectionPresets: _p, ...old } = f.model;

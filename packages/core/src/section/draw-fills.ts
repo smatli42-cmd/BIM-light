@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import type { GraphicEffect } from '../style/types.ts';
 import { fillPrefix, type FillPrefix } from '../window/fill-items.ts';
 import { fillElevation, fillViewOptions } from '../window/section-proj.ts';
 import type { SectionFrame } from './frame.ts';
@@ -32,12 +33,15 @@ export function fillItems(
   walls: readonly { wall: { id: Id } }[],
   f: SectionFrame,
   log?: SkipLog,
+  /** Grafika vzdálené oblasti pro okno ve stěně, která do ní patří (okno se kreslí jako jeho stěna). */
+  farEffect: (wallId: Id) => GraphicEffect | null = () => null,
 ): ProjItem[] {
   const ids = new Set(walls.map((w) => w.wall.id));
   return Object.values(m.openings).flatMap(
     each(log, 'opening', (o): ProjItem[] => {
       if (!o.fill || !ids.has(o.hostId) || !openingLayerState(m, s, o).visible) return [];
-      const g = resolveGraphics(m.display, s, openingFacts(m, o));
+      const far = farEffect(o.hostId);
+      const g = resolveGraphics(m.display, s, { ...openingFacts(m, o), ...(far && { zoneEffect: far }) });
       const prefix = fillPrefix(m.windowTypes[o.fill.typeId]?.kind ?? 'window');
       const e = g.effect.visible ? fillElevation(m, o, f, fillViewOptions(g, prefix)) : null;
       if (!e) return [];
