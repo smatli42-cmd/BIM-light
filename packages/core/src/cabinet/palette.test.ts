@@ -86,4 +86,25 @@ describe('E3 – dekor z palety', () => {
     f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-black', target: 'boards', boardIds: [door.id] });
     expect(rows().find((r) => r.boardIds.includes(door.id))?.edge).toBe('ABS 2 mm černá');
   });
+
+  it('revize 2026-12-24 / RN-90: dekor na celou skříň nechá zrcadlo a sklo, roli skla jde přebarvit zvlášť', () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: { x: 0, y: 0 },
+      ...{ width: 1000, height: 2000, depth: 600 },
+    }) as [string];
+    const c = () => f.model.cabinets[id]!;
+    const at = { orientation: 'front', y: 10, z: 100, length: 300, width: 900 };
+    const [mirror] = f.run('cabinet.addBoard', { cabinetId: id, role: 'mirror', x: 50, ...at });
+    const [glass] = f.run('cabinet.addBoard', { cabinetId: id, role: 'glass', x: 400, ...at });
+    const roles = () => [c().roles.mirror, c().roles.glass];
+    const boards = () => c().boards.filter((b) => b.id === mirror || b.id === glass);
+    const before = [roles(), boards()];
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-oak', target: 'cabinet' });
+    expect([roles(), boards()]).toEqual(before);
+    expect(c().roles.carcass.materialId).toBe(c().roles.door.materialId);
+    f.run('cabinet.paint', { cabinetId: id, decor: 'ltd-oak', target: 'role', role: 'glass' });
+    expect(c().roles.glass.materialId).toBe(c().roles.carcass.materialId);
+  });
 });

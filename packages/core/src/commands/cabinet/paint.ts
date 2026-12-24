@@ -23,6 +23,9 @@ interface PaintParams {
   boardIds?: string[];
 }
 
+/** Zrcadlo a sklo dekor celé skříně nemění; přebarví je jen target role nebo boards (RN-90). */
+const GLASS_ROLES: ReadonlySet<BoardRole> = new Set(['mirror', 'glass']);
+
 function paintRoles(c: Cabinet, roles: readonly BoardRole[], materialId: Id | null, decor: string): Cabinet {
   const next = { ...c.roles };
   for (const r of roles) {
@@ -43,7 +46,7 @@ export const cabinetPaint = defineCommand<PaintParams>({
   description:
     'Dekor z palety skříní (decor = klíč: ' +
     CABINET_PALETTE.map((p) => `${p.key} ${p.decor}`).join(', ') +
-    ') na target: cabinet = celá skříň, fronts = čela (dvířka a čela zásuvek), role = jedna role (role), ' +
+    ') na target: cabinet = celá skříň (kromě zrcadla a skla), fronts = čela (dvířka a čela zásuvek), role = jedna role (role), ' +
     'boards = vybrané dílce (boardIds, vlastní materiál dílce). Materiál se načte z knihovny.',
   group: GROUP,
   params: S.object(
@@ -73,7 +76,7 @@ export const cabinetPaint = defineCommand<PaintParams>({
     }
     const roles =
       target === 'cabinet'
-        ? BOARD_ROLES
+        ? BOARD_ROLES.filter((r) => !GLASS_ROLES.has(r))
         : target === 'fronts'
           ? FRONT_ROLES
           : [role ?? fail('invalid-params', 'role: chybí role')];
