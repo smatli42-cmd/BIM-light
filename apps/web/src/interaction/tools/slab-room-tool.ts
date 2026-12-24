@@ -10,6 +10,7 @@ import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types
 const MADE: Record<SlabFunction, string> = {
   floor: 'podlaha',
   structure: 'nosná deska',
+  base: 'základová deska',
   ceiling: 'strop podkroví',
   roof: 'plochá střecha',
 };

@@ -41,7 +41,8 @@ export function FoundationGroup({ s }: { s: Session }) {
   if (!hasFoundation(s) || !isFoundationOnly(s)) return null;
   const f = foundationSummary(s.model);
   const sum = [
-    count(f.strips, 'pas', 'pasy', 'pasů'),
+    ...(f.strips ? [count(f.strips, 'pas', 'pasy', 'pasů')] : []),
+    ...(f.pads ? [count(f.pads, 'patka', 'patky', 'patek')] : []),
     ...(f.slabs === 1 ? ['deska'] : f.slabs ? [count(f.slabs, 'deska', 'desky', 'desek')] : []),
   ].join(', ');
   return (

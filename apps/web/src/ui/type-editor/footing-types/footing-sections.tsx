@@ -76,7 +76,8 @@ function Levels({ c, t }: P) {
   );
 }
 
-const Props = ({ c, t }: P) => (
+/** Třída betonu a betonáž; patka má stejné. */
+export const ConcreteRows = ({ c, t }: P) => (
   <>
     <Row label="Třída betonu">
       <TextField
@@ -98,6 +99,12 @@ const Props = ({ c, t }: P) => (
         onPick={(pour) => pour !== t.pour && void c.update({ pour })}
       />
     </Row>
+  </>
+);
+
+const Props = ({ c, t }: P) => (
+  <>
+    <ConcreteRows c={c} t={t} />
     <Note>Do výkopu: bednění se nepočítá, výkaz připíše 3,5 % betonu zvlášť.</Note>
     <IconNote icon="hatch">
       Šrafa se bere z materiálu. <MaterialsLink s={c.s} id={t.parts.at(-1)?.materialId ?? ''} />

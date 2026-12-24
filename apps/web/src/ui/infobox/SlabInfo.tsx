@@ -24,6 +24,7 @@ import { SurfacesSection } from './SurfacesSection.tsx';
 
 const FN_LABEL: Record<SlabFunction, string> = {
   structure: 'Nosná deska (strop)',
+  base: 'Základová deska',
   floor: 'Skladba podlahy',
   ceiling: 'Strop podkroví (napojí se na střechu)',
   roof: 'Plochá střecha (spád, vpusti)',

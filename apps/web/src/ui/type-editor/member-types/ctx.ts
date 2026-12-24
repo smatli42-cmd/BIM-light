@@ -25,8 +25,8 @@ export interface MemberKind {
   /** Kdo typ drží kromě kusů („nastavení krovu“); prázdné = nikdo. */
   readonly holders: (m: Model, id: Id) => string;
   readonly groups: (m: Model) => TypeGroup[];
-  /** Jméno kusů v pruhu nad náhledem („5 pasů“); chybí = kusy. */
-  readonly words?: PieceWords;
+  /** Jméno kusů typu v pruhu nad náhledem („5 pasů“); chybí = kusy. */
+  readonly words?: (m: Model, id: Id) => PieceWords;
 }
 
 export interface MemberCtx extends KindCtx {

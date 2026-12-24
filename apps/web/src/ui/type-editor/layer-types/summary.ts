@@ -2,6 +2,7 @@
 import {
   SLAB_FUNCTIONS,
   thermalOf,
+  isStructural,
   typeProperties,
   WALL_FUNCTION_LABELS,
   type Model,
@@ -70,6 +71,7 @@ export function wallPropsSum(t: WallType): string {
 
 export const SLAB_KINDS: Readonly<Record<SlabFunction, readonly [name: string, group: string]>> = {
   structure: ['nosná deska', 'Nosné desky'],
+  base: ['základová deska', 'Základové desky'],
   floor: ['podlaha', 'Podlahy'],
   ceiling: ['strop podkroví', 'Stropy podkroví'],
   roof: ['plochá střecha', 'Ploché střechy'],
@@ -77,8 +79,8 @@ export const SLAB_KINDS: Readonly<Record<SlabFunction, readonly [name: string, g
 export const SLAB_ORDER: readonly SlabFunction[] = SLAB_FUNCTIONS;
 
 export const slabKindSum = (t: SlabType): string =>
-  t.slabFunction === 'structure'
-    ? `nosná deska${t.loadBearing ? '' : ' · nenosná'}`
+  isStructural(t)
+    ? `${SLAB_KINDS[t.slabFunction][0]}${t.loadBearing ? '' : ' · nenosná'}`
     : `${SLAB_KINDS[t.slabFunction][0]} · ${bearing(t.loadBearing)}`;
 
 export const overhangSum = (t: RoofType, rafter: number): string => {

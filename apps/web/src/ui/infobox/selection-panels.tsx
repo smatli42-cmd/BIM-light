@@ -181,6 +181,18 @@ function levelTitle(s: Session): string {
   return many ? 'Výškové kóty' : 'Výšková kóta';
 }
 
+const FOOTING_TITLES = {
+  strip: ['Základový pas', 'Základové pasy'],
+  pad: ['Základová patka', 'Základové patky'],
+} as const;
+
+function footingTitle(s: Session): string {
+  const ids = s.selection.of('footingIds');
+  const shapes = ids.map((id) => s.model.footingTypes[s.model.footings[id]?.typeId ?? '']?.shape ?? 'strip');
+  const one = shapes.every((x) => x === shapes[0]) && shapes[0];
+  return one ? FOOTING_TITLES[one][ids.length > 1 ? 1 : 0] : 'Základy';
+}
+
 const LEVELS: InfoRow = { Panel: LevelsPanel, title: levelTitle };
 
 /** Řádek pro každý klíč výběru; pořadí řádků = pořadí panelů v info boxu. */
@@ -203,7 +215,7 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
   footingIds: {
     Panel: FootingsPanel,
-    title: ['Základový pas', 'Základové pasy'],
+    title: footingTitle,
     sub: (n) => `Označené: ${n}`,
   },
   dimensionIds: { Panel: DimsPanel, title: ['Kóta', 'Kóty'] },

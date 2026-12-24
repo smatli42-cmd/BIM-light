@@ -1,9 +1,10 @@
 // Plovoucí nabídka druhu úseku řetězu stěn (koncepce rozhraní, část 2 I): po prvním kliku u bodu řetězu
 // úsečka / tečný oblouk / oblouk bodem; bublina řekne, co se nakreslí. Klávesa M přepíná. Stejná nabídka
-// u řetězové čáry a šrafy mnohoúhelníkem (2D kresba). Uhýbá kurzoru (standard ručního kreslení 2.18).
+// u pasu kresleného čarou, řetězové čáry a šrafy mnohoúhelníkem (2D kresba). Uhýbá kurzoru (standard ručního kreslení 2.18).
 import type { Vec2 } from '@bim-light/core';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { DODGE_GAP, dodgeCursor } from '../interaction/dodge.ts';
+import { FootingTool } from '../interaction/tools/footing-tool.ts';
 import { WallTool } from '../interaction/tools/wall-tool.ts';
 import { DraftTool } from '../interaction/tools/draft/draft-tool.ts';
 import { SEGMENTS } from '../interaction/tools/wall-segment.ts';
@@ -45,7 +46,8 @@ function aheadOf(s: Session, at: Vec2, dir: number, atScreen: Vec2): Vec2 {
 
 export function SegmentMenu({ s }: { s: Session }) {
   const tool = s.tool;
-  const t = tool instanceof WallTool || tool instanceof DraftTool ? tool : null;
+  const drawsChain = tool instanceof WallTool || tool instanceof DraftTool || tool instanceof FootingTool;
+  const t = drawsChain ? tool : null;
   const m = t?.segmentMenu() ?? null;
   const at = m ? s.viewport.toScreen(m.at) : null;
   const ahead = m && at && m.dir !== null ? aheadOf(s, m.at, m.dir, at) : null;

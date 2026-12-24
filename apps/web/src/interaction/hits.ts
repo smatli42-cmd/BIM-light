@@ -22,6 +22,7 @@ import {
   wallDrawProblem,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { footingGripViews } from './footing-grips.ts';
 import { roomLeaderGrips } from './tools/select/room-leader-mode.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
@@ -66,7 +67,8 @@ type SlabGripKind =
   | 'stair'
   | 'railing'
   | 'cabinet'
-  | 'sharedEnd';
+  | 'sharedEnd'
+  | 'footing';
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
@@ -178,6 +180,7 @@ export function slabGripViews(s: Session): SlabGripView[] {
       : roof
         ? { kind: 'roof' as const, it: roof }
         : null;
+  if (s.selection.singleFooting) return footingGripViews(s, s.selection.singleFooting);
   const beam = findBeam(s.model, s.selection.singleBeam);
   if (beam)
     return [beam.start, beam.end].map((q, index) => ({

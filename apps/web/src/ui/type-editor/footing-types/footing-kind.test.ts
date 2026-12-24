@@ -13,14 +13,20 @@ import { tokens } from '../shell/keys.ts';
 import '../type-kinds.ts';
 import { footingDefs, footingSize, footingSums } from './footing-fields.ts';
 import { FOOTING_KIND } from './footing-kind.tsx';
+import { padShaped, padSums, withUnder } from './pad-fields.ts';
 import { moved, reshaped, restTo, switchedWidth, withCopy, withModule, withNew } from './parts-edit.ts';
 
 const M = 'maketa-zaklady';
 const m = buildSample(findSample('zaklady-typy') as Sample, sequentialIds());
 const type = (mark: string) => Object.values(m.footingTypes).find((t) => t.mark === mark)!;
 const all = Object.values(m.footingTypes);
-const svgs = (id: Id) =>
-  FOOTING_KIND.views(m, id, null as never).map((v) => ({ id: v.id, svg: v.draw({ w: 620, h: 480 }, false) }));
+const pads = buildSample(findSample('zaklady-patky') as Sample, sequentialIds());
+const pad = () => Object.values(pads.footingTypes).find((t) => t.shape === 'pad')!;
+const svgs = (id: Id, model = m) =>
+  FOOTING_KIND.views(model, id, null as never).map((v) => ({
+    id: v.id,
+    svg: v.draw({ w: 620, h: 480 }, false),
+  }));
 const heights = (parts: readonly { height: number | 'rest' }[]) => parts.map((p) => p.height);
 
 describe(`${M} E1–E3: karta Základy`, () => {
@@ -67,6 +73,59 @@ describe(`${M} E1–E3: karta Základy`, () => {
         expect(p.svg, `${t.mark} ${p.id}`).not.toMatch(/(?:fill|stroke)="#|rgb\(/);
       }
     }
+  });
+});
+
+describe(`${M} E4: typ patky`, () => {
+  it(`${M} E4: skupina Patky, souhrny a počet jako v maketě`, () => {
+    const t = pad();
+    const [strips, own] = FOOTING_KIND.groups(pads);
+    expect(strips?.title).toBe('Pasy');
+    expect(own).toMatchObject({ title: 'Patky', rows: [{ mark: 'P1', count: 2, size: 'prostý beton' }] });
+    expect(FOOTING_KIND.words?.(pads, t.id).count(2)).toBe('2 patky');
+    expect(padSums(t)).toEqual({
+      shape: 'obdélník 500 × 500 × 800',
+      place: 'na střed',
+      under: 'žádné',
+      props: 'C16/20 – XC2 · IfcFooting',
+    });
+    expect(svgs(t.id, pads).map((p) => p.id)).toEqual(['re', 'pu', 'd3']);
+    for (const p of svgs(t.id, pads)) expect(p.svg, p.id).not.toMatch(/NaN|undefined|Infinity|url\(#null/);
+  });
+
+  it(`${M} E4: řez má sloupek, kotvení, šířku a výšku; pole mění typ příkazem`, () => {
+    const t = pad();
+    const re = svgs(t.id, pads)[0]?.svg ?? '';
+    expect(re).toContain('sloupek – vlastní prvek');
+    expect(re).toContain('data-d="anch"');
+    expect(re).toMatch(/>500</);
+    expect(re).toMatch(/>800</);
+    const s = new Session(pads);
+    const width = FOOTING_KIND.defs(pads, t.id).find((d) => d.id === 'footing-pad-width')!;
+    expect(s.run(width.command, width.params(600))).toMatchObject({ ok: true });
+    expect(s.model.footingTypes[t.id]).toMatchObject({
+      name: 'Patka 600 × 500',
+      parts: [{ width: { fixed: 600 } }],
+    });
+  });
+
+  it(`${M} E4: stupňovitá patka a podkladní vrstva projdou příkazem a mají kóty v řezu`, () => {
+    const t = pad();
+    const s = new Session(pads);
+    const now = () => s.model.footingTypes[t.id]!;
+    expect(s.run('footingType.update', { typeId: t.id, parts: padShaped(t, 'step') })).toMatchObject({
+      ok: true,
+    });
+    expect(now().parts[0]).toMatchObject({ profile: 'step', topWidth: { fixed: 300 } });
+    expect(s.run('footingType.update', { typeId: t.id, parts: withUnder(now()) })).toMatchObject({
+      ok: true,
+    });
+    expect(padSums(now()).under).toBe('podkladní vrstva 100');
+    const under = FOOTING_KIND.defs(s.model, t.id).find((d) => d.id === 'footing-under-2-over')!;
+    expect(under.value).toBe(100);
+    expect(s.run(under.command, under.params(50))).toMatchObject({ ok: true });
+    expect(now().parts[1]?.width).toEqual({ fixed: 600 });
+    expect(svgs(t.id, s.model)[0]?.svg).toContain('data-d="u2"');
   });
 });
 

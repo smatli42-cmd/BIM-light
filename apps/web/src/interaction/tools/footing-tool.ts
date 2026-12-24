@@ -1,5 +1,5 @@
-// Nástroj Základy – pas (Z1, maketa N1): klik na stěnu založí pod ní pas příkazem footing.create, náhled ukáže jeho
-// obrys ještě před klikem, Tab přepne typ. Je-li otevřené okno Založit pod stěnami, kreslí náhled všech pasů
+// Nástroj Základy – pas (Z1, Z2, maketa N1): klik na stěnu založí pod ní pas příkazem footing.create, náhled ukáže
+// jeho obrys ještě před klikem, Tab přepne typ; klik na volné místo začne čáru samostatného pasu (footing-line.ts). Je-li otevřené okno Založit pod stěnami, kreslí náhled všech pasů
 // a s „Vybrat stěny v půdorysu“ klik stěnu do výběru přidá nebo ubere.
 import {
   allWallGeometry,
@@ -27,19 +27,27 @@ import {
 import { ownOutlines } from '../../session/footing-outlines.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool } from '../types.ts';
+import { FootingLine } from './footing-line.ts';
 import { wallsUnder } from './select/under.ts';
+import type { Segment } from './wall-segment.ts';
 
 export class FootingTool implements Tool {
   readonly id = 'footing';
   private over: Id | null = null;
+  private readonly line: FootingLine;
 
-  constructor(private readonly s: Session) {}
+  constructor(private readonly s: Session) {
+    this.line = new FootingLine(s, () => this.made());
+  }
 
   hint(): string {
     const u = underWalls(this.s);
     if (u?.picking) return 'Klikni na stěny, které mají dostat základ. Esc ukončí výběr.';
     if (u) return 'Najeď na řádek, stěna se ukáže v půdorysu.';
-    return 'Klikni na nosnou stěnu. Tab přepne typ, Esc konec.';
+    if (this.line.drawing) return this.line.hint();
+    if (footingDefaults(this.s).method === 'line')
+      return 'Klikni začátek pasu (přichytává se; Alt vypne). Tab přepne typ, Esc konec.';
+    return 'Klikni na nosnou stěnu, nebo začni čáru. Tab přepne typ, Esc konec.';
   }
 
   /** Stěna pod kurzorem; v půdorysu základů stěny vidět nejsou, ale pas se pod ně dá přidat i tam. */
@@ -49,9 +57,16 @@ export class FootingTool implements Tool {
     return wallsAt(all, p.world, this.s.viewport.px(2))[0] ?? null;
   }
 
+  /** Kreslí se čára, nebo by ji klik začal (metoda Volná čára, volné místo). */
+  private get lining(): boolean {
+    return !underWalls(this.s) && (this.line.drawing || !this.over);
+  }
+
   move(p: PointerInfo) {
-    this.over = this.wallAt(p);
     const u = underWalls(this.s);
+    const free = !u && (this.line.drawing || footingDefaults(this.s).method === 'line');
+    this.over = free ? null : this.wallAt(p);
+    if (this.lining) this.line.move(p);
     if (!u?.picking) return;
     const next = this.over ? [this.over] : [];
     if (next[0] === u.hover[0]) return;
@@ -60,14 +75,19 @@ export class FootingTool implements Tool {
   }
 
   down(p: PointerInfo) {
+    if (p.button === 2) this.line.end();
     if (p.button !== 0) return;
-    const wallId = this.wallAt(p);
     const u = underWalls(this.s);
-    if (u) return u.picking ? this.pick(wallId) : undefined;
-    if (!wallId) return void this.s.toast('Klikni na stěnu, pod kterou má být pas.', 'bad');
+    if (u) return u.picking ? this.pick(this.wallAt(p)) : undefined;
+    this.move(p);
+    if (!this.over) return this.line.down(p);
+    if (this.s.run('footing.create', footingParams(this.s, this.over)).ok) this.made();
+  }
+
+  /** Základy se v půdorysu podlaží nekreslí: hláška nabídne půdorys základů. */
+  private made() {
+    if (this.s.view.kind === 'foundation') return;
     const type = newFootingType(this.s);
-    const r = this.s.run('footing.create', footingParams(this.s, wallId));
-    if (!r.ok) return;
     const { storeyId } = this.s;
     this.s.toast(`Pas ${type?.mark ?? ''} je v půdorysu základů.`, 'ok', {
       label: 'Otevřít',
@@ -85,8 +105,13 @@ export class FootingTool implements Tool {
   }
 
   up() {}
+  dblclick = () => this.line.end();
+  segmentMenu = () => this.line.menu();
+  setSegment = (seg: Segment) => this.line.setSegment(seg);
+  history = (dir: 'undo' | 'redo'): boolean => dir === 'undo' && this.line.back();
 
   key(k: KeyInfo): boolean {
+    if (this.line.key(k)) return true;
     if (k.key !== 'Tab' || underWalls(this.s)) return false;
     const list = footingTypeOptions(this.s.model);
     const at = list.findIndex((t) => t.ref === newFootingType(this.s)?.ref);
@@ -98,7 +123,7 @@ export class FootingTool implements Tool {
 
   escape(): boolean {
     const u = underWalls(this.s);
-    if (!u) return false;
+    if (!u) return this.line.escape();
     if (u.picking) {
       u.picking = false;
       u.hover = [];
@@ -129,6 +154,10 @@ export class FootingTool implements Tool {
     }
     // Základy se v půdorysu podlaží nekreslí; nástroj ukáže, kde už jsou.
     const here = this.s.view.kind === 'foundation' ? [] : ownOutlines(this.s.model, this.s.storeyId);
+    if (this.lining) {
+      const o = this.line.overlay();
+      return { ...o, dashed: [...here, ...(o.dashed ?? [])] };
+    }
     const id = this.over;
     const free = id && !footingUnder(this.s.model, id) ? footingParams(this.s, id) : null;
     return {
@@ -137,9 +166,7 @@ export class FootingTool implements Tool {
     };
   }
 
-  tracker() {
-    return null;
-  }
+  tracker = () => this.line.tracker();
 
   bubble() {
     const wall = this.over ? this.s.model.elements[this.over] : undefined;

@@ -1,5 +1,5 @@
 // Dlaždice voleb a miniatury seznamu základů (docs/maketa-zaklady.md, typy.mjs SH, AX, TP a TH).
-import type { FootingAxis, FootingProfile, FootingType, FootingTopAt } from '@bim-light/core';
+import type { FootingAxis, FootingProfile, FootingShape, FootingType, FootingTopAt } from '@bim-light/core';
 import { picture } from '../window-picture/base.ts';
 
 const tile = (body: string): string => picture(66, 44, body, { cls: 'lp mp sm' });
@@ -55,12 +55,28 @@ const THUMBS: Readonly<Record<Look, string>> = {
     '<rect class="yi" x="13" y="3" width="8" height="8"/><path class="yc" d="M9 11h16v9h6v10H3V20h6z"/>',
   ),
 };
-export const footingThumb = (t: FootingType): string => THUMBS[look(t.parts)];
+
+/** Patka v miniatuře: hranol, nebo dva stupně. */
+const PAD_THUMBS = {
+  rect: mini(
+    '<path class="yc" d="M5 14l12-6 12 6v10l-12 6-12-6z"/><path class="en0" d="M5 14l12 6 12-6M17 20v10"/>',
+  ),
+  step: mini(
+    '<path class="yc" d="M3 20l14-6 14 6v5l-14 6-14-6z"/><path class="yc" d="M10 12l7-3 7 3v6l-7 3-7-3z"/>',
+  ),
+};
+const padThumb = (t: FootingType) => PAD_THUMBS[look(t.parts) === 'step' ? 'step' : 'rect'];
+
+export const footingThumb = (t: FootingType): string =>
+  t.shape === 'pad' ? padThumb(t) : THUMBS[look(t.parts)];
 
 const TEMPLATES: Readonly<Record<Look, string>> = {
   blocks: SHAPE_TILES.rect,
   plain: tile('<rect class="yc" x="20" y="6" width="26" height="32"/>'),
   step: SHAPE_TILES.step,
 };
-export const templateTile = (parts: readonly { readonly profile: FootingProfile }[]): string =>
-  TEMPLATES[look(parts)];
+export const templateTile = (
+  parts: readonly { readonly profile: FootingProfile }[],
+  shape: FootingShape = 'strip',
+): string =>
+  shape === 'pad' ? (look(parts) === 'step' ? SHAPE_TILES.step : SHAPE_TILES.rect) : TEMPLATES[look(parts)];

@@ -1,8 +1,10 @@
-// Nástroj Základy (Z1, maketa N1 a N2): výchozí nastavení nového pasu a rozpracované okno Založit pod stěnami.
+// Nástroj Základy (Z1, Z2, maketa N1 a N2): výchozí nastavení nového pasu a patky a rozpracované okno Založit pod stěnami.
 // Stav rozhraní mimo model, jeden na session; model mění jen příkazy footing.create a foundation.createUnderWalls.
 import {
   DEFAULT_FOOTING_BOTTOM,
   DEFAULT_FOOTING_KEY,
+  DEFAULT_LINE_WIDTH,
+  DEFAULT_PAD_KEY,
   footingCandidates,
   footingTypeOption,
   hasBaseSlab,
@@ -13,13 +15,20 @@ import {
   type FootingTop,
   type Id,
   type Model,
+  type Path,
   type Vec2,
 } from '@bim-light/core';
 import { addedFootings, addedOutlines } from './footing-outlines.ts';
 import type { Session } from './session.ts';
 import { openInActive } from './windows.ts';
 
+/** Jak se zakládá: klikem na stěnu (na volném místě začne čára), nebo jen volnou čarou. */
+export type FootingMethod = 'wall' | 'line';
+
 export interface FootingDefaults {
+  method: FootingMethod;
+  /** Šířka zdi nad pasem kresleným čarou (mm). */
+  lineWidth: number;
   /** Id typu projektu, nebo klíč knihovny. */
   typeRef: string;
   /** null = podle typu. */
@@ -39,6 +48,8 @@ export function footingDefaults(s: Session): FootingDefaults {
   let d = defaults.get(s);
   if (!d) {
     d = {
+      method: 'wall',
+      lineWidth: DEFAULT_LINE_WIDTH,
       typeRef: DEFAULT_FOOTING_KEY,
       axis: null,
       offset: 0,
@@ -72,6 +83,34 @@ export const footingParams = (s: Session, wallId: Id) => ({
   typeId: newFootingType(s)?.ref ?? DEFAULT_FOOTING_KEY,
   ...placeParams(footingDefaults(s)),
 });
+
+/** Parametry footing.create pro samostatný pas po čáře; horní líc bez vlastní volby určí jádro podle místa. */
+export function lineParams(s: Session, path: Path) {
+  const { wallId: _w, ...rest } = footingParams(s, '');
+  return { storeyId: s.storeyId, path, width: footingDefaults(s).lineWidth, ...rest };
+}
+
+/** Nástroj Patka: typ a natočení samostatné patky. */
+export interface PadDefaults {
+  typeRef: string;
+  angle: number;
+}
+const pads = new WeakMap<Session, PadDefaults>();
+
+export function padDefaults(s: Session): PadDefaults {
+  const d = pads.get(s) ?? { typeRef: DEFAULT_PAD_KEY, angle: 0 };
+  pads.set(s, d);
+  return d;
+}
+
+export const newPadType = (s: Session) => footingTypeOption(s.model, padDefaults(s).typeRef, 'pad');
+
+/** Parametry footing.create pro patku pod sloupkem, nebo samostatnou v bodě. */
+export function padParams(s: Session, at: { readonly postId: Id } | { readonly at: Vec2 }) {
+  const typeId = newPadType(s)?.ref ?? DEFAULT_PAD_KEY;
+  const { angle } = padDefaults(s);
+  return 'at' in at ? { storeyId: s.storeyId, ...at, typeId, ...(angle && { angle }) } : { ...at, typeId };
+}
 
 /** Rozpracované okno Založit pod stěnami. */
 export interface UnderWalls {

@@ -28,6 +28,13 @@ const OWN_ICONS = {
   slab: ['M3 10l7-4h11l-7 4z', 'M3 10v4h11l7-4v-4', 'M14 10v4'],
   // Základy (schválená maketa základů, N1): pas s nadezdívkou, víc stěn najednou, poloha osy pasu.
   footing: ['M9 3v9H4v7h16v-7h-5V3', 'M9 12h6'],
+  'footing-pad': ['M4 14l8-4 8 4-8 4z', 'M4 14v3l8 4 8-4v-3', 'M10.5 12.5V4h3v8.5'],
+  'footing-line': [
+    'M4 8L20 5',
+    'M4 14l16-3',
+    'M2.8 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0',
+    'M18.8 8a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0',
+  ],
   'footing-walls': ['M3 5h18', 'M6 5v7H3.5v5h7v-5H8V5', 'M16 5v7h-2.5v5h7v-5H18V5'],
   'footing-axis-out': ['M6 4v16', 'M18 4v16', 'M9 3v3', 'M9 8v3', 'M9 13v3', 'M9 18v3'],
   'footing-axis-mid': ['M8 4v16', 'M16 4v16', 'M12 3v3', 'M12 8v3', 'M12 13v3', 'M12 18v3'],

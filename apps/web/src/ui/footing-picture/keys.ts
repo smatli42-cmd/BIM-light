@@ -1,4 +1,4 @@
-// Klíče měr v obrázcích základového pasu: díl v náhledu, jeho kóta a pole vpravo mají stejný klíč. Číslo části
+// Klíče měr v obrázcích základů: díl v náhledu, jeho kóta a pole vpravo mají stejný klíč. Číslo části
 // je její pořadí shora od 1.
 import type { FootingType, Model } from '@bim-light/core';
 
@@ -16,6 +16,13 @@ export const leftKey = (k: string): string => `${k}l`;
 export const rightKey = (k: string): string => `${k}r`;
 /** Pevná šířka – kóta celkové šířky, která jde přepsat. */
 export const fixedKey = (k: string): string => `${k}f`;
+
+/** Patka: šířka, délka, výška a horní stupeň hlavní části, podkladní vrstva podle pořadí. */
+export const PAD_WIDTH = 'w';
+export const PAD_LENGTH = 'wl';
+export const PAD_HEIGHT = 'hh';
+export const PAD_STEP = 'st';
+export const underKey = (i: number): string => `u${i + 1}`;
 
 /** Číslo části z klíče dílu nebo míry („w2“, „o2l“ → 1). */
 export function partOfKey(key: string): number | null {

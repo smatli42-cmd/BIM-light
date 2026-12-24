@@ -125,7 +125,7 @@ export const kindSection = (c: LayerCtx, t: SlabType): TypeSection => ({
         <Tiles
           label="Druh"
           testid="slab-kind"
-          cols={4}
+          cols={3}
           v="sc"
           items={SLAB_ORDER.map((f) => [f, SLAB_KINDS[f][0], FUNCTION_TILES[f]] as const)}
           value={t.slabFunction}

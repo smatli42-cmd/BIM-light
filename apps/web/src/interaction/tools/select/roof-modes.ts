@@ -11,6 +11,7 @@ import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag } from './click-or-drag.ts';
 import { OutlineVertexMode } from './slab-modes.ts';
 import { BeamEndMode } from './beam-modes.ts';
+import { footingGripMode } from './footing-modes.ts';
 import { RoomLeaderMode } from './room-leader-mode.ts';
 
 export { roomLeaderMenu } from './room-leader-mode.ts';
@@ -80,7 +81,7 @@ export class RoofEdgeMode extends ClickOrDrag {
 }
 
 /** Úchop obrysu desky / otvoru / střechy (uzel = posun bodu, kolečko = posun hrany) nebo konce trámu. */
-export function outlineGripMode(s: Session, g: SlabGripView, p: PointerInfo): Mode {
+export function outlineGripMode(s: Session, g: SlabGripView, p: PointerInfo): Mode | null {
   if (g.kind === 'dormer') {
     const d = s.model.dormers[g.id];
     const geo = d && dormerGeo(s.model, d);
@@ -91,6 +92,7 @@ export function outlineGripMode(s: Session, g: SlabGripView, p: PointerInfo): Mo
   if (g.kind === 'wallOutline') return new WallOutlineVertexMode(s, g.id, g.index, p);
   if (g.kind === 'roof' && g.end === 'mid') return new RoofEdgeMode(s, g.id, g.index, p);
   if (g.kind === 'beam') return new BeamEndMode(s, g.id, g.index === 0 ? 'start' : 'end', p);
+  if (g.kind === 'footing') return footingGripMode(s, g.id, g.index, p);
   const kind = g.kind === 'dormer' ? 'roof' : g.kind;
   return new OutlineVertexMode(s, kind, g.id, g.index, p, true);
 }

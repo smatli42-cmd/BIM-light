@@ -17,7 +17,7 @@ import type { TypeView } from '../shell/types.ts';
 import { compositionOf, type TypeRef } from './ctx.ts';
 import { DEFAULT_RAFTER } from './fields.ts';
 
-const SCENES = { structure: 'slab', ceiling: 'slab', floor: 'floor', roof: 'flat' } as const;
+const SCENES = { structure: 'slab', base: 'slab', ceiling: 'slab', floor: 'floor', roof: 'flat' } as const;
 /** Sklon vzorové střechy ve 3D (°); typ sklon nezná, má ho každá střecha svůj. */
 const SLOPE = 30;
 

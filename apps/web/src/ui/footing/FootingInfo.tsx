@@ -1,4 +1,4 @@
-// Vybraný základový pas (maketa N3): typ, vazba na stěnu, výšky a výsledek. Každá změna je příkaz footing.update
+// Vybraný základ: pas (maketa N3) – typ, vazba na stěnu, výšky a výsledek; patka (N4) má sekce v PadSections.tsx. Každá změna je příkaz footing.update
 // (ruční úprava kusu, přežije přepočet); Zrušit ruční úpravy vrátí hodnoty ze založení a typu.
 import {
   footingCandidate,
@@ -16,9 +16,9 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
-import { BottomField, dec, Info, mm, MmField, TopFields, TypeField } from './fields.tsx';
+import { BottomField, dec, Info, mm, MmField, TopFields, TypeField, type Update } from './fields.tsx';
+import { PadLevels, PadResult, PostSection } from './PadSections.tsx';
 
-type Update = (p: Record<string, unknown>) => void;
 const same = <T,>(xs: readonly T[]): boolean => xs.every((x) => JSON.stringify(x) === JSON.stringify(xs[0]));
 
 type EndKey = 'start' | 'end';
@@ -106,7 +106,7 @@ function LevelSection({ s, list, update }: { s: Session; list: readonly FootingS
         onSet={(top) => update({ top })}
       />
       <BottomField
-        bottom={values.bottom}
+        bottom={values.bottom ?? range.bottom - floor}
         floor={floor}
         testid="footing"
         onSet={(bottom) => update({ bottom })}
@@ -141,17 +141,27 @@ function ResultSection({ list }: { list: readonly FootingSolved[] }) {
   );
 }
 
+/** Rozměr části: „600 × 500“, u patky „500 × 500 × 800“. */
+function partText(f: FootingSolved, partId: string, height: number): string {
+  const pad = f.pad?.sizes[partId];
+  const plan = pad ? [pad.width, pad.length] : [f.widths[partId] ?? 0];
+  return [...plan, height].map(mm).join(' × ');
+}
+
 /** Záložka Typ: části pasu ke čtení a odkaz na jejich úpravu. */
 function TypeTab({ s, f }: { s: Session; f: FootingSolved }) {
   return (
-    <Section title="Skladba pasu" info="Části shora dolů; platí pro všechny pasy typu.">
+    <Section
+      title={f.pad ? 'Skladba patky' : 'Skladba pasu'}
+      info={`Části shora dolů; platí pro všechny ${f.pad ? 'patky' : 'pasy'} typu.`}
+    >
       <div class="ib-composition" data-testid="footing-parts">
         {f.parts.map(({ part, z0, z1 }) => (
-          <Info key={part.id} label={part.name} value={`${mm(f.widths[part.id] ?? 0)} × ${mm(z1 - z0)}`} />
+          <Info key={part.id} label={part.name} value={partText(f, part.id, z1 - z0)} />
         ))}
         <Info label="Beton" value={f.type.concreteClass} />
       </div>
-      <p class="muted">Šířka × výška v mm.</p>
+      <p class="muted">{f.pad ? 'Šířka × délka × výška v mm.' : 'Šířka × výška v mm.'}</p>
       <button data-testid="open-footing-type-editor" onClick={() => openTypeEditor(s, f.type.id)}>
         Upravit v editoru typů…
       </button>
@@ -167,7 +177,7 @@ function Actions({ s, footings }: { s: Session; footings: readonly Footing[] }) 
       {manual && (
         <button
           data-testid="footing-reset"
-          title="Vrátí osu, šířku, výšky a přesahy podle založení a typu"
+          title="Vrátí polohu, rozměry a výšky podle založení a typu"
           onClick={() => s.run('footing.resetManual', { footingIds })}
         >
           Zrušit ruční úpravy
@@ -188,22 +198,38 @@ export function SelectedFootingsInfo({ s, footings }: { s: Session; footings: re
   const footingIds = footings.map((f) => f.id);
   const update: Update = (p) => s.run('footing.update', { footingIds, ...p });
   const oneType = same(list.map((f) => f.type.id));
+  // Patky a pasy dohromady: jen co mají společné (výsledek a smazání).
+  const shape = same(list.map((f) => f.type.shape)) ? first.type.shape : null;
   return (
     <div data-testid="footing-info">
       <InstanceTypeTabs value={tab} onPick={setTab} />
-      <TypeField
-        s={s}
-        value={oneType ? first.type.id : ''}
-        testid="footing-type"
-        onPick={(typeId) => s.run('footing.setType', { footingIds, typeId })}
-      />
+      {shape && (
+        <TypeField
+          s={s}
+          shape={shape}
+          value={oneType ? first.type.id : ''}
+          testid="footing-type"
+          onPick={(typeId) => s.run('footing.setType', { footingIds, typeId })}
+        />
+      )}
       {tab === 'type' ? (
         oneType && <TypeTab s={s} f={first} />
       ) : (
         <>
-          <HostSection s={s} list={list} update={update} />
-          <LevelSection s={s} list={list} update={update} />
-          <ResultSection list={list} />
+          {shape === 'pad' && (
+            <>
+              <PostSection s={s} list={list} update={update} />
+              <PadLevels s={s} list={list} update={update} />
+              <PadResult s={s} list={list} />
+            </>
+          )}
+          {shape === 'strip' && (
+            <>
+              <HostSection s={s} list={list} update={update} />
+              <LevelSection s={s} list={list} update={update} />
+            </>
+          )}
+          {shape !== 'pad' && <ResultSection list={list} />}
           <Actions s={s} footings={footings} />
         </>
       )}
