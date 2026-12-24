@@ -52,6 +52,8 @@ export function openEditor2D(s: Session, blockId: Id, part?: OutlinedPart): bool
   if (!s.model.blocks?.[blockId]) return false;
   const st = states.get(s);
   if (st?.blockId === blockId) return true;
+  // Pod dávkou AI by Zahodit vrátilo i její změny (RD-28).
+  if (blockedByLock(s)) return false;
   if (st) closeEditor2D(s, true, 'try');
   const scope = openUndoScope(s, `editor2d:${blockId}`, () => editor2dBlock(s) === blockId);
   states.set(s, { blockId, mark: part?.from ?? scope, ...(part && { part }) });

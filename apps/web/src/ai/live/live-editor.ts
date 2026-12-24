@@ -2,6 +2,7 @@
 // sekce Členění v Editoru typů (`graphic`) a ostatní sekce (`types`); okno Editoru 2D nad blokem (ED2). Mění jen to, co
 // program ukazuje, model ani Zpět ne.
 import type { ToolReply } from '@bim-light/core';
+import { editLock } from '../../session/edit-lock.ts';
 import type { Session } from '../../session/session.ts';
 import { openAssemblyEditor, windowAssembly } from '../../session/assembly-editor.ts';
 import { closeEditor2D, editor2dBlock, openEditor2D } from '../../session/editor2d.ts';
@@ -43,6 +44,8 @@ function templateEditor(s: Session, id: unknown): ToolReply {
 
 /** Okno Editoru 2D nad blokem (ED2); editor2d-close = Hotovo. */
 function editor2d(s: Session, open: unknown, id: unknown): ToolReply {
+  // S otevřeným Editorem 2D AI nezapisuje (RD-28), rozdělaná dávka by v něm uvázla.
+  if (editLock(s)) return fail('busy', 'Běží dávka úprav – Editor 2D otevři až po ai_batch commit.');
   if (open === 'editor2d-close') {
     // Blok profilu: Hotovo spustí profile.apply; chyba obrysu nechá okno otevřené (ED5).
     if (editor2dBlock(s) && !closeEditor2D(s, true))

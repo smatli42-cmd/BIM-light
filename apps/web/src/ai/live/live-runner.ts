@@ -14,6 +14,7 @@ import {
 import { setEditLock } from '../../session/edit-lock.ts';
 import { historyChanged, undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
+import { userEditing } from '../../session/user-editing.ts';
 import { aiState } from '../ai-state.ts';
 import { liveCapture } from './live-capture.ts';
 import { liveAppState } from './live-state.ts';
@@ -115,6 +116,12 @@ export function runLiveTool(s: Session, tool: string, args: Record<string, unkno
     return fail(
       'busy',
       'Projekt upravuje AI v okně programu (náhled čeká na Potvrdit / Zahodit) – počkej, nebo ať ho uživatel vyřídí.',
+    );
+  const editing = reads ? null : userEditing(s);
+  if (editing)
+    return fail(
+      'busy',
+      `${editing} – nic se nezapsalo, Zrušit by tvou změnu zahodilo s jeho úpravou. Počkej, až skončí (Hotovo / Zrušit).`,
     );
   const undo = tool === 'history.undo' ? undoRefused(s) : null;
   if (undo) return undo;

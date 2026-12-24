@@ -14,6 +14,7 @@ import { browserArchive } from '../../platform/project-platform.ts';
 import { editLock } from '../../session/edit-lock.ts';
 import { flushAutosave, isDirty, projectTitle, type ProjectInit } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
+import { userEditing } from '../../session/user-editing.ts';
 import { aiState } from '../ai-state.ts';
 import { knownLive } from './live-runner.ts';
 
@@ -40,6 +41,8 @@ function blocked(s: Session): ToolReply | null {
     return fail('busy', 'V programu běží úprava AI (dávka) – soubor se nenačetl. Nejdřív ai_batch commit.');
   if (aiState(s).status !== 'idle')
     return fail('busy', 'V programu čeká náhled okna AI (Potvrdit / Zahodit) – soubor se nenačetl.');
+  const editing = userEditing(s);
+  if (editing) return fail('busy', `${editing} – soubor se nenačetl. Počkej, až úpravy skončí.`);
   return null;
 }
 

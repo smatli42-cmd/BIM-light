@@ -167,6 +167,8 @@ export const groupKey = (s: Session, shift: boolean): boolean => (shift ? ungrou
 
 /** Režim Upravit skupinu: ostatní prvky ztlumené, úpravy jednotlivých prvků, Hotovo = jeden krok. */
 export function startEdit(s: Session, groupId: Id) {
+  // Pod dávkou AI by Zrušit vrátilo i její změny (RD-28).
+  if (blockedByLock(s)) return;
   if (groupUi(s).edit) finishEdit(s, true);
   // Zpět v režimu úprav se zastaví na vstupu; Hotovo / Zrušit pracují s touž značkou (revize 04-1).
   const start = openUndoScope(s, 'group-edit', () => groupUi(s).edit !== null);

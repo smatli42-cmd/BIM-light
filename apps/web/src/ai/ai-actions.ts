@@ -11,6 +11,7 @@ import { emptyUsage, modelById, addUsage } from './ai-models.ts';
 import { aiState, appContext, type AiState, type ChatLine } from './ai-state.ts';
 import { blockedByLock } from '../session/edit-lock.ts';
 import { historyChanged } from '../session/history.ts';
+import { userEditing } from '../session/user-editing.ts';
 import { liveBatch } from './live/live-runner.ts';
 
 export interface AskDeps {
@@ -117,6 +118,8 @@ export function stopAi(s: Session) {
 export function confirmAi(s: Session) {
   const st = aiState(s);
   if (st.status !== 'preview' || !st.ai || blockedByLock(s)) return;
+  // Zrušit v úpravách skupiny nebo Editoru 2D by návrh zahodilo s nimi (RD-28); náhled zatím počká.
+  if (userEditing(s)) return s.toast('Nejdřív dokonči úpravy (Hotovo / Zrušit), pak návrh AI potvrď.', 'bad');
   // Projekt se během návrhu změnil (ruční úprava): zapíše se nad současný stav, když to příkazy dovolí, a okno
   // to řekne – výsledek se může od náhledu lišit, Zpět vrátí celou dávku.
   const moved = s.editor.model !== st.base;
