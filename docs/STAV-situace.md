@@ -13,9 +13,9 @@ Návrh `docs/navrh-situace.md` (schváleno 23. 12. 2026), maketa v jeho kap. 10.
 - **Okno:** `ui/site/` (plátno, info box, Přidat podklady `add.ts`, Zkontrolovat `check.ts`), výběr a tažení čísla
   `interaction/site/`. Události plátna jsou společné s řezem (`interaction/canvas-events.ts`).
 
-## Na náhledu – S2 výkresy C.1, C.2 a C.3 (2026-12-24, SCHEMA 160, čeká na schválení)
+## Hotovo – S2 výkresy C.1, C.2 a C.3 (2026-12-24, SCHEMA 161, schváleno, v `main`)
 
-Ukázka `?ukazka=situace-vykresy`, náhled `nahledy/situace-s2`. Bez přepínače: mění se formát dat.
+Ukázka `?ukazka=situace-vykresy`. Bez přepínače: měnil se formát dat. Schváleno 24. 12. 2026. Další etapa je S3.
 
 - **Předvolby** jsou data (`site-plan/presets.ts`), nastaví podklady, vzhled, měřítko a výřez pohledu:
   `situace.applyPreset`, `situace.setUp` (sever / podle domu), `situace.createSheet` (list s legendou nad razítkem).

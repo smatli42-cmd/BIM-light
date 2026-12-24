@@ -19,7 +19,7 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-24.
   (41 bodů) nechal uživatel na koordinátorovi, 37 je v `main`; body 6–9 (`nahledy/revize-kresba`) koordinátor
   prohlédl a slučují se.
 - **Běží od 24. 12. 2026 odpoledne:** sloučení bodů 6–9 (`auto/revize-kresba`), složitější 3D tvary přes AI
-  (`nahledy/tvary-3d-2`), situace S2 (`nahledy/situace-s2`), export základů, terénu a polohy do IFC
+  (`nahledy/tvary-3d-2`), situace S2 (schválena a sloučena, formát 161), export základů, terénu a polohy do IFC
   (`auto/ifc-zaklady-teren`).
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 
