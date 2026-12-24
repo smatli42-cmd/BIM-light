@@ -19,6 +19,7 @@ import { neighbours, subEdges } from './edges.ts';
 import { clipAll, halfPlane, MIN_AREA, signedArea, type Cut } from './half-plane.ts';
 import { crossings, throughNodes } from './nodes.ts';
 import { endResultWithout } from './absent.ts';
+import { neighbourBands } from './joined.ts';
 import { crossNode, crossOther, teeNode } from './solve.ts';
 import type { EndJoin, EndResult, Gap, LayerEnd, NodeResult } from './types.ts';
 
@@ -175,7 +176,7 @@ export function wallJunction(
     ...outs,
   ];
   if (openings.length) deps.push(model.storeys, model.windowTypes, ...openings);
-  const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall)}`;
+  const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall)}${neighbourBands(model, wall)}`;
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;
   if (cache.size > 20000) cache.clear();
@@ -193,7 +194,7 @@ function outlineJunction(model: Model, wall: Wall, cutPlane: number, absent: Rea
   const layersOf = (w: Wall) => wallJunction(model, w, cutPlane, absent).layers;
   const deps: unknown[] = [wall, model.wallTypes[wall.typeId], model.materials, ...near];
   deps.push(...near.filter((w) => !w.outline && !absent.has(w.id)).map((w) => layersOf(w)));
-  const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall)}`;
+  const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall, ...near)}`;
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;
   const result = outlineShape(model, wall, absent, layersOf);

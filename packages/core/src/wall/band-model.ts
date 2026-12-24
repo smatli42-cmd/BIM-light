@@ -52,6 +52,9 @@ export function wallAtBand(m: Model, w: Wall, band: number): Wall {
 const levelled = new WeakSet<Model>();
 const levels = new WeakMap<Model, Map<string, Model>>();
 
+/** Je model v úrovni (některá stěna má jiný pás než výchozí)? */
+export const isLevelled = (m: Model): boolean => levelled.has(m);
+
 function withBands(m: Model, bandOf: (w: Wall) => number): Model {
   if (levelled.has(m) || !hasStacked(m)) return m;
   const swap: [Id, Wall][] = [];
@@ -78,7 +81,16 @@ function withBands(m: Model, bandOf: (w: Wall) => number): Model {
 }
 
 /** Model ve výšce `z` nad ±0,000: každá stěna má pás, který v ní leží. */
-export const modelAtLevel = (m: Model, z: number): Model => withBands(m, (w) => bandIndexAtLevel(m, w, z));
+export function modelAtLevel(m: Model, z: number): Model {
+  if (levelled.has(m) || !hasStacked(m)) return m;
+  // Stejná výška se ptá pro každou stěnu znovu: stěny se projdou jen poprvé.
+  let of = atLevel.get(m);
+  if (!of) atLevel.set(m, (of = new Map()));
+  let out = of.get(z);
+  if (!out) of.set(z, (out = withBands(m, (w) => bandIndexAtLevel(m, w, z))));
+  return out;
+}
+const atLevel = new WeakMap<Model, Map<number, Model>>();
 
 /** Model v rovině řezu půdorysu (`cutPlane` nad podlažím stěny); bez konečné roviny beze změny. */
 export function modelAtCut(m: Model, cutPlane = DEFAULT_CUT_HEIGHT): Model {
