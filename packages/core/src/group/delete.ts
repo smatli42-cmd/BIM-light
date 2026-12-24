@@ -5,6 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../model/update.ts';
 import { deleteElements, deleteOpenings } from '../rules/delete.ts';
+import { pruneStairAnnotations } from '../stair/follow-annotations.ts';
 import { idsByKind } from './members.ts';
 import { deleteStairs } from './stairs.ts';
 
@@ -24,6 +25,7 @@ export function deleteMembers(model: Model, ids: readonly Id[]): Model {
     sectionDims: omitIds(m.sectionDims, k.levelDim),
     compositionTags: omitIds(m.compositionTags, k.levelDim),
   };
-  // Kóty k dílcům smazaných skříní, i když do skupiny nepatří (RD-66).
-  return followCabinetAnnotations(model, out);
+  // Kóty k dílcům smazaných skříní a ke smazaným schodištím, i když do skupiny nepatří (RD-66, RD-67).
+  const m2 = followCabinetAnnotations(model, out);
+  return k.stair.length ? pruneStairAnnotations(m2) : m2;
 }

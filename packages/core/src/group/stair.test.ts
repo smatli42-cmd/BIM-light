@@ -113,3 +113,23 @@ describe('revize 08-1: schodiště ve skupině', () => {
     expect(checkIntegrity(f.model)).toEqual([]);
   });
 });
+
+it('revize 2026-12-24 RD-67: kóty na schodiště kopie, které přenos nahradil, nezůstanou viset', () => {
+  const { f, stair } = setup();
+  const [g] = f.run('group.create', { memberIds: [stair] }) as Id[];
+  const [g2 = ''] = f.run('group.copy', { groupId: g, vector: { x: 6000, y: 0 } });
+  const [copy = ''] = leafMembers(f.model, g2);
+  const [free] = f.run('stair.createPreset', {
+    storeyId: f.storeyId,
+    shape: 'straight',
+    origin: vec(12000, 900),
+    width: 1000,
+  });
+  const ref = (ownerId: Id | undefined) => ({ outline: 'stair', ownerId, edge: 0 });
+  const viewId = Object.keys(f.model.views)[0];
+  f.run('dimension.create', { viewId, kind: 'linear', refs: [ref(copy), ref(free)] });
+  f.run('stair.update', { stairId: stair, width: 1200 });
+  expect(f.model.stairs[copy]).toBeUndefined();
+  expect(checkIntegrity(f.model)).toEqual([]);
+  expect(f.model.dimensions).toEqual({});
+});
