@@ -145,6 +145,9 @@ Stavební prvky: `wall*`, `junction`, `opening`, `window`, `roof-window`, `divis
 ## Zbývá
 
 - `material/library/*` jsou jen data knihovny, kontrolovala se namátkou.
+- Druhé kolo (RV-19, 37, 71, 74): kontrola rozdílu našla čtyři místa (napojení jen na část rovin, strop přes okraj střechy, vyloučená
+  podlaha ve výpisu povrchů, šachta v IFC), všechna opravená s testem.
+- IFC zatím nezapisuje základové pasy (jen patky schodiště), štěrk desky v něm u pasů končí správně; doplnění pasů je věc základů.
 - Závěrečná kontrola rozdílu našla šest míst v opravách (RV-41, 46, 66, 67, 89, 93); pět je opravených s testem. RV-67: panel dveří
   (`apps/web/src/ui/window-panel/sections-more.tsx:124`) nabízí podlahu v otvoru jen při uloženém parapetu 0, u stěny s patou
   pod podlahou ji neukáže – patří rozhraní, neopraveno.

@@ -38,8 +38,6 @@ export interface RoofJoint {
   readonly zoneZ: number;
   /** Nejdál po spádu, kam rovina sahá (n · bod v půdorysu) – kam až strop prodloužit. */
   readonly reach: number;
-  /** Rovina v referenční čáře (pod ní = dům). */
-  readonly face: HalfSpace;
   /** Půdorys roviny. */
   readonly region: readonly Vec2[];
 }
@@ -91,7 +89,6 @@ export function slabRoofJoints(model: Model, slab: Slab): RoofJoint[] {
         slabUpperKeep: neg(outer),
         zoneZ: shared > 0 ? zs : zb,
         reach,
-        face: face(0),
         region: p.polygon.map((v) => ({ x: v.x, y: v.y })),
       },
     ];

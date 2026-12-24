@@ -28,7 +28,7 @@ function room() {
   const [roomId = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500) });
   const aside = f.line(vec(9000, 0), vec(9000, 4000));
   const [group = ''] = f.run('group.create', { memberIds: [walls[0], aside], name: 'S' });
-  const exclude = (id: Id) => f.run('group.exclude', { groupId: group, memberIds: [id] });
+  const exclude = (id: Id, groupId = group) => f.run('group.exclude', { groupId, memberIds: [id] });
   return { f, walls, roomId, exclude };
 }
 
@@ -84,6 +84,21 @@ describe('revize 12-24 RV-19: vyloučený člen skupiny nemění ve výkazu sous
     const after = read();
     expect(after).toHaveLength(2);
     for (const r of after) expect(before).toContain(r);
+  });
+
+  it('revize 12-24 RV-19: vyloučená podlaha není ve výpisu povrchů místnosti', () => {
+    const { f, roomId, exclude } = room();
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.slabFunction === 'floor')!.id;
+    const [slabId = ''] = f.run('slab.create', { storeyId: f.storeyId, typeId, roomId });
+    const aside = f.line(vec(9000, 6000), vec(9000, 9000));
+    const [g = ''] = f.run('group.create', { memberIds: [slabId, aside], name: 'P' });
+    const floor = () => rows(f, 'rooms', ['floorBuildup'])[0]?.['floorBuildup'];
+    expect(floor()).toBeTruthy();
+    exclude(aside, g);
+    expect(floor()).toBeTruthy();
+    f.run('group.restore', { groupId: g });
+    exclude(slabId, g);
+    expect(floor() ?? '').toBe('');
   });
 
   it('revize 12-24 RV-19: střešní okno vyloučené střechy se nepočítá', () => {

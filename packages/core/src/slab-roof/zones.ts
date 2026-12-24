@@ -2,24 +2,26 @@
 // strop všemi rovinami najednou: nad stropem leží vždy ta nejnižší. Střecha s úžlabím (dům do L nebo do T) taková
 // není – prodloužená rovina jednoho křídla by uřízla druhé. Strop se proto rozdělí půdorysem rovin a každou část
 // ořezává její rovina a ty, které s ní tvoří nároží nebo hřeben.
-import type { Vec3 } from '../covering/frame.ts';
 import { insideRing } from '../covering/clip-line.ts';
 import {
+  clipRect,
   difference,
   intersectPolys,
   planePolygon,
   unionRings,
   type PlanePolygon,
 } from '../covering/polygon.ts';
-import { snapRing } from '../footing/rings.ts';
+import { ringLength, snapRing } from '../footing/rings.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { triangulateShape } from '../geometry/triangulate-rings.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import type { RoofJoint } from './joint.ts';
 import { stretchedOutline } from './stretch.ts';
-import { roofGeometry } from '../roof/planes.ts';
+import { planeZ, roofGeometry, type RoofGeometry, type RoofPlane } from '../roof/planes.ts';
 import { findRoof } from '../roof/queries.ts';
+import { distToSegment } from '../roof-frame/spec.ts';
 
 /** Část půdorysu stropu a roviny, které ji ořezávají. */
 export interface CeilingZone {
@@ -33,16 +35,20 @@ export interface CeilingPlan {
   readonly zones: readonly CeilingZone[];
 }
 
-const flat = (pts: readonly Vec3[]): Vec2[] => pts.map((p) => ({ x: p.x, y: p.y }));
+/** Půdorys roviny střechy (index hrany obrysu). */
+interface Region {
+  readonly edge: number;
+  readonly outline: readonly Vec2[];
+  /** Pokračování roviny za štítem. */
+  readonly strips: readonly (readonly Vec2[])[];
+}
+
 /** O kolik smí rovina ležet níž, než se bere jako jiné křídlo střechy (mm). */
 const TOL = 1;
 
-/** Výška referenční roviny střechy v bodě půdorysu. */
-const zAt = (j: RoofJoint, q: Vec2) => (j.face.k - j.face.n.x * q.x - j.face.n.y * q.y) / j.face.n.z;
-
 /** Neuřízne rovina `other` nic, co patří pod rovinu `own`? (nároží, hřeben – ne úžlabí) */
-const convexWith = (own: RoofJoint, other: RoofJoint, area: readonly PlanePolygon[]): boolean =>
-  area.every((p) => p.outer.every((q) => zAt(other, q) >= zAt(own, q) - TOL));
+const convexWith = (g: RoofGeometry, own: number, other: number, area: readonly PlanePolygon[]): boolean =>
+  area.every((p) => p.outer.every((q) => planeZ(g, other, q) >= planeZ(g, own, q) - TOL));
 
 /** Vnější normála hrany a → b obrysu proti směru hodin. */
 function outward(a: Vec2, b: Vec2): Vec2 {
@@ -82,6 +88,62 @@ function reached(outline: readonly Vec2[], joints: readonly RoofJoint[]): PlaneP
   );
 }
 
+/** Daleko za střechou (mm). */
+const FAR = 1e5;
+
+/** Pásy za štítem: rovina tam pokračuje rovnoběžně s okapem. */
+function gableStrips(p: RoofPlane, outline: readonly Vec2[]): Vec2[][] {
+  return outline.flatMap((a, i) => {
+    if (p.bounds[i]?.kind !== 'gable') return [];
+    const b = outline[(i + 1) % outline.length] as Vec2;
+    const o = outward(a, b);
+    const far = (q: Vec2) => ({ x: q.x + o.x * FAR, y: q.y + o.y * FAR });
+    return [[a, far(a), far(b), b]];
+  });
+}
+
+type Part = readonly [Region, readonly PlanePolygon[]];
+
+/** Plocha za okapem po trojúhelnících: každý patří k nejbližší rovině. */
+function nearest(area: readonly PlanePolygon[], regions: readonly Region[]): Part[] {
+  return area.flatMap((p) => {
+    const pts = [p.outer, ...p.holes].flat();
+    return triangulateShape(p.outer, p.holes).map((t): Part => {
+      const tri = t.map((i) => pts[i] as Vec2);
+      const mid = tri.reduce((a, q) => ({ x: a.x + q.x / 3, y: a.y + q.y / 3 }), { x: 0, y: 0 });
+      const far = ({ outline: o }: Region) =>
+        Math.min(...o.map((a, i) => distToSegment(mid, a, o[(i + 1) % o.length] as Vec2)));
+      return [regions.reduce((a, b) => (far(b) < far(a) ? b : a)), [{ outer: tri, holes: [] }]];
+    });
+  });
+}
+
+/**
+ * Strop mimo půdorys střechy: za štítem rovina pokračuje, za okapem ho ořezává nejbližší rovina. Proužky vzniklé
+ * zaokrouhlením (pod 1 mm) se vynechají.
+ */
+function outside(outline: readonly PlanePolygon[], regions: readonly Region[]): Part[] {
+  const wide = (p: PlanePolygon) => Math.abs(signedArea(p.outer)) > ringLength(p.outer) / 2;
+  const minus = (a: readonly PlanePolygon[], cut: readonly (readonly Vec2[])[]) =>
+    difference(a, cut).filter(wide);
+  const rest = minus(
+    outline,
+    regions.map((r) => r.outline),
+  );
+  if (!rest.length) return [];
+  const beside = regions.flatMap((r) => r.strips.map((s): Part => [r, clipRect(rest, s).filter(wide)]));
+  return [
+    ...beside,
+    ...nearest(
+      minus(
+        rest,
+        regions.flatMap((r) => r.strips),
+      ),
+      regions,
+    ),
+  ];
+}
+
 /** Rozdělení půdorysu stropu podle rovin; bez úžlabí jediná část ořezaná všemi rovinami. */
 export function ceilingPlan(model: Model, slab: Slab, joints: readonly RoofJoint[]): CeilingPlan {
   const whole = (): CeilingPlan => ({
@@ -89,23 +151,29 @@ export function ceilingPlan(model: Model, slab: Slab, joints: readonly RoofJoint
     zones: [{ polygons: [{ outer: stretchedOutline(slab.outline, joints), holes: [] }], joints }],
   });
   const roof = findRoof(model, slab.roofJoin?.roofId);
-  if (joints.length < 2 || !roof) return whole();
-  const own = joints.map((j) => intersectPolys(planePolygon(slab.outline), planePolygon(j.region)));
-  const valley = joints.some((j, i) => joints.some((o) => o !== j && !convexWith(j, o, own[i] ?? [])));
-  if (!valley) return whole();
-  const area = reached(slab.outline, joints);
-  const zones = joints.map((j): CeilingZone => {
-    const polygons = intersectPolys(area, planePolygon(snapRing(j.region)));
-    return { polygons, joints: joints.filter((o) => o === j || convexWith(j, o, polygons)) };
+  if (!joints.length || !roof) return whole();
+  const geo = roofGeometry(model, roof);
+  const regions = geo.planes.map((p) => {
+    const o = snapRing(p.polygon);
+    return { edge: p.edge, outline: o, strips: gableStrips(p, o) };
   });
-  // Rovina, ke které strop napojený není, ho neořezává.
-  const used = new Set(joints.map((j) => j.plane));
-  const free = roofGeometry(model, roof).planes.filter((p) => !used.has(p.edge));
-  const rest = free.map((p): CeilingZone => ({
-    polygons: intersectPolys(planePolygon(slab.outline), planePolygon(snapRing(flat(p.polygon)))),
-    joints: [],
+  // Roviny, které v ploše pod rovinou `r` neuříznou nic, co pod ni patří (i rovina, ke které strop napojený není).
+  const cutting = (r: Region, area: readonly PlanePolygon[]) =>
+    joints.filter((j) => j.plane === r.edge || convexWith(geo, r.edge, j.plane, area));
+  const outline = planePolygon(slab.outline);
+  const own = regions.map((r) => intersectPolys(outline, planePolygon(r.outline)));
+  if (regions.every((r, i) => cutting(r, own[i] ?? []).length === joints.length)) return whole();
+  const area = reached(slab.outline, joints);
+  const joined = new Set(joints.map((j) => j.plane));
+  const under = regions.map((r, i): CeilingZone => {
+    const polygons = joined.has(r.edge) ? intersectPolys(area, planePolygon(r.outline)) : (own[i] ?? []);
+    return { polygons, joints: cutting(r, polygons) };
+  });
+  const over = outside(outline, regions).map(([r, polygons]): CeilingZone => ({
+    polygons,
+    joints: cutting(r, polygons),
   }));
-  return { split: true, zones: [...zones, ...rest].filter((z) => z.polygons.length) };
+  return { split: true, zones: [...under, ...over].filter((z) => z.polygons.length) };
 }
 
 /** Části půdorysu bez otvorů (řez). */

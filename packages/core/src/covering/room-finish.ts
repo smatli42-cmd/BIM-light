@@ -1,6 +1,7 @@
 // Skladba × úprava povrchu (rozhodnutí uživatele 2026-12-08): podlaha místnosti je samostatná deska se
 // skladbou podlahy (nášlapná vrstva s tloušťkou je její horní vrstva), úprava povrchu určí jen kladení
 // (formát, spára, vazba, barva). Tady se hledá deska podlahy místnosti a nášlapná vrstva její skladby.
+import { isExcluded } from '../group/excluded.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, VariantRef } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
@@ -30,7 +31,8 @@ const floorCache = new WeakMap<Model, readonly Slab[]>();
 function floorSlabs(m: Model): readonly Slab[] {
   const hit = floorCache.get(m);
   if (hit) return hit;
-  const list = Object.values(m.elements).filter(isFloor);
+  // Deska vyloučená z instance skupiny ve stavbě není (skupiny-rozbor 8).
+  const list = Object.values(m.elements).filter((e): e is Slab => isFloor(e) && !isExcluded(m, e.id));
   floorCache.set(m, list);
   return list;
 }

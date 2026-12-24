@@ -19,7 +19,7 @@ import { FOUNDATION } from '../../core/src/samples/scenes-zaklady.ts';
 import { SLABS_SOURCE } from '../../core/src/schedule/source-slabs.ts';
 import { vec } from '../../core/src/geometry/index.ts';
 import { wallQuantities } from '../../core/src/schedule/quantities.ts';
-import { removeElements } from '../../core/src/model/update.ts';
+import { putElements, removeElements } from '../../core/src/model/update.ts';
 import { ceilingMeasures } from '../../core/src/slab-roof/solids.ts';
 import { slabArea } from '../../core/src/slab/geometry.ts';
 import { fixture } from '../../core/src/testing/fixture.ts';
@@ -161,26 +161,41 @@ it('revize 12-24 RV-74: štěrk desky v IFC i ve výkazu končí u líce pasu ja
   expect.soft(rows.some((v) => Math.abs(v - want) < 0.01)).toBe(true);
 });
 
+/** Strop do T pod valbou se spodním lícem `bottom` mm nad okapem; `shaft` = šachta v místnosti. */
+function ceilingT(bottom: number, shaft = false) {
+  const f = fixture();
+  const outline = [
+    ...[vec(0, 0), vec(5000, 0), vec(5000, -5000), vec(11000, -5000)],
+    ...[vec(11000, 0), vec(16000, 0), vec(16000, 8000), vec(0, 8000)],
+  ];
+  const [roofId] = f.run('roof.create', {
+    ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 45 },
+    ...{ overhang: 0, refOffset: 0, outline },
+  });
+  const [slab = ''] = f.run('slab.create', {
+    ...{ storeyId: f.storeyId, typeId: 'slab-type-ceiling-attic', outline, slabFunction: 'ceiling' },
+    topOffset: bottom + 214,
+  });
+  f.run('slab.joinRoof', { slabId: slab, roofId });
+  const s = f.model.elements[slab] as Slab;
+  const hole = [vec(7000, 3500), vec(9000, 3500), vec(9000, 4500), vec(7000, 4500)];
+  const m = shaft ? putElements(f.model, [{ ...s, holes: [hole] }]) : f.model;
+  return { m, slab, want: ceilingMeasures(m, m.elements[slab] as Slab)!.volume / 1e9 };
+}
+
 it.each([2000, 3000])(
   'revize 12-24 RV-71: strop do T pod valbou (spodní líc %i mm nad okapem) má v IFC objem výkazu',
   async (bottom) => {
-    const f = fixture();
-    const outline = [
-      ...[vec(0, 0), vec(5000, 0), vec(5000, -5000), vec(11000, -5000)],
-      ...[vec(11000, 0), vec(16000, 0), vec(16000, 8000), vec(0, 8000)],
-    ];
-    const [roofId] = f.run('roof.create', {
-      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 45 },
-      ...{ overhang: 0, refOffset: 0, outline },
-    });
-    const [slab = ''] = f.run('slab.create', {
-      ...{ storeyId: f.storeyId, typeId: 'slab-type-ceiling-attic', outline, slabFunction: 'ceiling' },
-      topOffset: bottom + 214,
-    });
-    f.run('slab.joinRoof', { slabId: slab, roofId });
-    const slabs = await volumes(f.model, WebIFC.IFCSLAB);
-    const want = ceilingMeasures(f.model, f.model.elements[slab] as Slab)!.volume / 1e9;
+    const { m, slab, want } = ceilingT(bottom);
     expect(want).toBeGreaterThan(4);
+    const slabs = await volumes(m, WebIFC.IFCSLAB);
     expect(Math.abs(slabs(slab) - want) / want).toBeLessThan(0.005);
   },
 );
+
+it('revize 12-24 RV-71: šachta přes dílky stropu nemá v IFC uvnitř plochy – vrstva je jedna síť', async () => {
+  const { m, slab, want } = ceilingT(3000, true);
+  const slabs = await volumes(m, WebIFC.IFCSLAB);
+  expect(Math.abs(slabs(slab) - want) / want).toBeLessThan(0.005);
+  expect(exportIfc(m).match(/=IFCTRIANGULATEDFACESET\(/gi)).toHaveLength(3);
+});

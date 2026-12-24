@@ -35,7 +35,15 @@ export function joinedSlabBody(c: IfcContext, m: Model, s: Slab, z0: number): Ra
   if (islands.length)
     return shape(
       c,
-      solids.map((x) => meshFaceSet(c, ceilingLayerMesh(x.bottom, x.top, islands), z0)),
+      // Dílky jedné vrstvy jsou jedna síť – mezi nimi v šachtě nezůstane plocha.
+      [...new Set(solids.map((x) => x.layer))].map((layer) => {
+        const own = solids.filter((x) => x.layer === layer);
+        return meshFaceSet(
+          c,
+          own.flatMap((x) => ceilingLayerMesh(x.bottom, x.top, islands, x.inner)),
+          z0,
+        );
+      }),
       'Tessellation',
     );
   return shape(

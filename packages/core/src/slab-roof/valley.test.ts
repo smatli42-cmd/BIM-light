@@ -18,7 +18,7 @@ const HOUSE_L = L([0, 0], [12, 0], [12, 6], [6, 6], [6, 12], [0, 12]);
 const HOUSE_T = L([0, 0], [5, 0], [5, -5], [11, -5], [11, 0], [16, 0], [16, 8], [0, 8]);
 
 /** Valbová střecha 45° bez přesahu nad obrysem a strop se spodním lícem `bottom` mm nad okapem. */
-function attic(outline: Vec2[], bottom: number, slab = outline) {
+function attic(outline: Vec2[], bottom: number, slab = outline, planes?: number[]) {
   const f = fixture();
   const [roofId = ''] = f.run('roof.create', {
     ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 45 },
@@ -31,7 +31,7 @@ function attic(outline: Vec2[], bottom: number, slab = outline) {
     ...{ storeyId: f.storeyId, typeId, outline: slab, topOffset: bottom + thickness },
     slabFunction: 'ceiling',
   });
-  f.run('slab.joinRoof', { slabId, roofId });
+  f.run('slab.joinRoof', { slabId, roofId, ...(planes && { planes }) });
   return { f, slab: f.model.elements[slabId] as Slab, thickness, comp };
 }
 
@@ -117,6 +117,32 @@ describe('revize 12-24 RV-71: strop napojený na střechu s úžlabím', () => {
     const hole = L([2.5, 5.5], [3.5, 5.5], [3.5, 6.5], [2.5, 6.5]);
     const full = meshVolume(f, slab);
     expect(meshVolume(f, slab, [hole])).toBeCloseTo(full - (1 * thickness) / 1000, 3);
+  });
+
+  it('revize 12-24 RV-71: napojení jen na roviny jednoho křídla druhé křídlo neuřízne', () => {
+    // Jižní rovina a severní rovina vodorovného křídla (hrana y = 6 m); svislé křídlo zůstane do svého obrysu.
+    const { f, slab } = attic(HOUSE_L, 2000, HOUSE_L, [0, 2]);
+    const top = ceilingLayers(f.model, slab)[0]!.bottom.flatMap((p) => p.outer.map((q) => q.y));
+    expect(Math.max(...top)).toBeCloseTo(12000, 0);
+    expect(ceilingMeasures(f.model, slab)!.area / 1e6).toBeGreaterThan(50);
+  });
+
+  it('revize 12-24 RV-71: strop přes okap střechu nepřečnívá, za štítem pokračuje', () => {
+    const wide = L([-1, -1], [13, -1], [13, 7], [7, 7], [7, 13], [-1, 13]);
+    const over = attic(HOUSE_L, 2000, wide);
+    expect(ceilingMeasures(over.f.model, over.slab)!.area / 1e6).toBeCloseTo(areaL(low(2000)), 1);
+    // Vodorovné křídlo má na východě štít a strop pokračuje o 2 m za něj.
+    const long = L([0, 0], [14, 0], [14, 6], [6, 6], [6, 12], [0, 12]);
+    const plain = attic(HOUSE_L, 2000, HOUSE_L);
+    const { f, slab } = attic(HOUSE_L, 2000, long);
+    for (const x of [plain, { f, slab }]) {
+      const roofId = x.slab.roofJoin!.roofId;
+      x.f.run('roof.setEdge', { roofId, indices: [1], kind: 'gable' });
+      x.f.run('slab.joinRoof', { slabId: x.slab.id, roofId });
+    }
+    const area = (x: { f: typeof f; slab: Slab }) =>
+      ceilingMeasures(x.f.model, x.f.model.elements[x.slab.id] as Slab)!.area / 1e6;
+    expect(area({ f, slab }) - area(plain)).toBeCloseTo(2 * (6 - 2 * low(2000)), 1);
   });
 
   it('revize 12-24 RV-71: obyčejná valba se počítá jako dřív – obdélník oříznutý všemi rovinami', () => {
