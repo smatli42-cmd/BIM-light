@@ -47,6 +47,7 @@ mají ve 3D seříznutý vršek. Šikmina je **zaklopená**: nahoře ji uzavře 
 střechou (tloušťka a materiál podle role *zaklopení*), ostatní dílce končí pod ním. V datech zůstávají dílce
 obdélníkové (přířez), v seznamu dílců je seříznutý dílec označený `*` – skutečný tvar odměř ve 3D nebo počkej
 na výkres skříně (N2). Vyzkoušej skříň A12 ve scéně [Nábytek na míru](ukazka:nabytek).
+Skříň, která by byla **celá nad střechou**, program nezaloží – sniž výšku nad podlahou nebo zvol jiné místo.
 
 V info boxu skříně část **Šikmina**:
 
@@ -128,7 +129,7 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu 
   *polonaložený* (každé čelo přes polovinu boku i příčky), *vložený* (čelo uvnitř korpusu mezi boky,
   spára 3 mm). Pant jde nastavit i v panelu vybraného dvířka nebo čela zásuvky.
 - **Rozdělit** *Svisle* (příčka) nebo *Vodorovně* (pevná police) na zadaný počet dílů (výchozí 2);
-  vodorovné díly začnou bez polic, zásuvky se mezi ně rozdělí. Přepínač *Rozdělit jen dvířka* (vlevo od
+  vodorovné díly začnou bez polic, zásuvky se mezi ně rozdělí (tři na 2 + 1). Přepínač *Rozdělit jen dvířka* (vlevo od
   ikon dělení) udělá jen spáru v čele – třeba dvoje dvířka nad sebou – a uvnitř nepřibude police ani
   příčka. *Sloučit* dělení zruší.
 - **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
@@ -160,7 +161,7 @@ odebere, Ctrl+Z vrátí.
 **Dekor** vybereš v paletě na konci lišty (bílá, šedá, antracit, černá, buk, dub, ořech – zjednodušeně
 jedna barva, hned i ve 3D). Rozbalovací pole určí, na co: *Výběr* (vybrané dílce, bez výběru celá skříň),
 *Čela* (dvířka a čela zásuvek), *Role* (všechny dílce role vybraného dílce) nebo *Skříň*. Dekor role nebo
-skříně zruší vlastní dekor jejích dílců. Materiál se do projektu načte z knihovny sám.
+skříně zruší vlastní dekor jejích dílců; zrcadlo a sklo nechá *Skříň* beze změny. Materiál se do projektu načte z knihovny sám.
 
 **Tah na čele:** chyť příčku nebo pevnou polici a táhni – světlost přihrádky se mění a kóty se hned
 přepočítají; přichytí se k polovině páru přihrádek, jinak po 10 mm. Nastavitelná police se táhne po 32 mm
@@ -389,6 +390,7 @@ Ukázka [kuchyňská sestava se styly čel](ukazka:a3c).
   výplň deska / sklo / lamely s rozměry. Kresba v pohledu, řezu i 3D jde ze stejného stylu.
 - **Prosklená dvířka** (část *Prosklení dvířek*) jsou dál k dispozici; styl čela je nahrazuje – přiřazení
   stylu prosklení zruší a naopak.
+- Výřez v rámových nebo skleněných dvířkách se odečte z výplně; přes rám ho program odmítne.
 - Styl, který čela používají, nejde smazat. Vlysy, které se do čela nevejdou, program odmítne.
 - AI: `frontStyle.create` (ze šablony nebo vlastní), `frontStyle.update`, `frontStyle.delete`,
   `cabinet.setFrontStyle` (styleId nebo template); dotaz `frontStyle.list`.
@@ -401,8 +403,8 @@ skříněk pod sebou: jde přes celou řadu i přes mezeru na myčku a posune se
 
 1. Vyber skříňky (Shift + klik) a v info boxu klikni na **Pracovní deska**.
 2. Desku vybereš klikem na její hranu nebo do přesahu, případně klávesou Tab nad skříňkou.
-3. V info boxu nastavíš tloušťku, přesahy (vpředu, vzadu a na volném levém a pravém konci, v rohu L se boční
-   přesah nedává), materiál a **spoje** (vzdálenosti od levého konce v mm). Spoje dělí desku na kusy a každý
+3. V info boxu nastavíš tloušťku, přesahy (vpředu, vzadu a na volném levém a pravém konci, v rohu L – kolmá
+   řada do 1 m – se boční přesah nedává), materiál a **spoje** (vzdálenosti od levého konce v mm). Spoje dělí desku na kusy a každý
    kus je řádkem legendy dílců (skupina *7 pracovní desky*).
 4. Smazaná skříňka z desky vypadne; deska bez skříněk zanikne.
 
