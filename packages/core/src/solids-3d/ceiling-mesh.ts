@@ -6,6 +6,7 @@ import { polygonClip } from '../covering/robust-clip.ts';
 import { triangulateShape } from '../geometry/triangulate-rings.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
+import { signedArea } from '../slab/geometry.ts';
 
 type Tri = [Vec3, Vec3, Vec3];
 
@@ -38,15 +39,17 @@ function face(shape: MultiPolygon, z: number, up: boolean): Tri[] {
   });
 }
 
-/** Svislé stěny otvoru (normála do otvoru, ven z tělesa) bez hran, za kterými otvor pokračuje v dalším dílku. */
+/**
+ * Svislé stěny otvoru (normála do otvoru, ven z tělesa) bez hran, za kterými otvor pokračuje v dalším dílku.
+ * Strana se bere ze směru obrysu, ne od středu – u otvoru do L by se stěny u vnitřního rohu obrátily.
+ */
 function walls(hole: readonly Vec2[], z0: number, z1: number, skip: (mid: Vec2) => boolean): Tri[] {
-  const cx = hole.reduce((s, p) => s + p.x, 0) / hole.length;
-  const cy = hole.reduce((s, p) => s + p.y, 0) / hole.length;
+  const into = Math.sign(signedArea(hole)) || 1;
   return hole.flatMap((p, i) => {
     const q = hole[(i + 1) % hole.length] as Vec2;
     const m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
     if (skip(m)) return [];
-    const n = { x: cx - m.x, y: cy - m.y, z: 0 };
+    const n = { x: (p.y - q.y) * into, y: (q.x - p.x) * into, z: 0 };
     const [a, b, c, d] = [
       { ...p, z: z0 },
       { ...q, z: z0 },
