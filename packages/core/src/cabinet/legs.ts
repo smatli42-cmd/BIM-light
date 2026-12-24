@@ -3,7 +3,8 @@
 // (Cabinet Vision / Häfele AXILO: osa od líce korpusu, od zad a od boku), ruční číslo přepíše pravidlo.
 // Řady nožek (rozsah nastavení) jsou data, ne kód.
 import type { LocalBox } from './frame.ts';
-import type { Cabinet, CorpusLegs, CorpusParams } from './types.ts';
+import { isSlideWing } from './sliding.ts';
+import type { Board, Cabinet, CorpusLegs, CorpusParams } from './types.ts';
 
 /** Řada nožek: jmenovitá výška soklu a rozsah nastavení (Häfele AXILO 78, rozšířeno o 150). */
 export interface LegSeries {
@@ -134,9 +135,10 @@ export function corpusFace(c: Cabinet): number {
   return ys.length ? Math.min(...ys) : 0;
 }
 
-/** Líc čel skříně, bez čel líc korpusu. */
+/** Líc čel skříně (i posuvných křídel ze zrcadla a skla), bez čel líc korpusu. */
 export function frontFace(c: Cabinet): number {
-  const ys = c.boards.filter((b) => b.role === 'door' || b.role === 'drawerFront').map((b) => b.y);
+  const isFace = (b: Board) => b.role === 'door' || b.role === 'drawerFront' || isSlideWing(b);
+  const ys = c.boards.filter(isFace).map((b) => b.y);
   return Math.min(corpusFace(c), ...ys);
 }
 
@@ -165,7 +167,11 @@ export function legsAt(c: Cabinet, clear: LegClear = {}): CabinetLegs | null {
 export const clipCount = (length: number, manual?: number): number =>
   Math.max(1, Math.round(manual ?? (length > 1000 ? 3 : 2)));
 
-/** Klipy vlastní lišty (kvádr mezi lištou a osou přední nožky); lišta společného soklu je tu nemá. */
+/**
+ * Klipy vlastní lišty (kvádr mezi lištou a osou přední nožky); lišta společného soklu je tu nemá. Klip drží na
+ * nožce, takže jich tu je nejvýš tolik co předních nožek; objednává se podle výpisu, kde ruční počet platí celý
+ * (`legRows`, RN-92).
+ */
 export function clipBoxes(c: Cabinet): LocalBox[] {
   const l = legsAt(c);
   const rail = c.boards.find((b) => b.gen === 'plinth');

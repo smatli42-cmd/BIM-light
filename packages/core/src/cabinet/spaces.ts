@@ -94,7 +94,7 @@ export function generateBoards(
     p.plinthStyle === 'flush'
       ? { ...base, plinthY: plinthFace(base, front) }
       : p.plinthStyle === 'legs'
-        ? { ...base, plinthY: legsFace(base, front) }
+        ? { ...base, plinthY: legsFace(base, front, wings) }
         : base;
   return [
     ...carcass(ctx),

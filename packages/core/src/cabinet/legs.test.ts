@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { cabinetFittings } from './handles.ts';
-import { legsAt, legFindings } from './legs.ts';
+import { clipBoxes, legsAt, legFindings, legRows } from './legs.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -125,5 +125,17 @@ describe('sokl na nožkách', () => {
   it('navrh-nozky 3.6: legs u skříně, která na nožkách není, příkaz odmítne', () => {
     const { f, id } = cab(600, { plinthStyle: 'recessed' });
     expect(() => f.run('cabinet.setCorpus', { cabinetId: id, legs: { count: 4 } })).toThrow('plinthStyle');
+  });
+
+  it('revize 2026-12-24 / RN-92: ručně zadaný počet klipů platí ve výpisu, ve 3D je klip nejvýš u každé přední nožky', () => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: { x: 0, y: 0 },
+      ...{ width: 600, height: 870, depth: 560, plinthStyle: 'legs', legs: { clips: 5 } },
+    }) as [string];
+    const c = f.model.cabinets[id]!;
+    expect(legRows(c).find((r) => r.kind === 'plinthClip')!.count).toBe(5);
+    expect(clipBoxes(c)).toHaveLength(2);
   });
 });

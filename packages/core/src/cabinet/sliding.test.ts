@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
+import { legFindings, legsAt } from './legs.ts';
 import { isSlideWing, wingIndex } from './sliding.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -67,6 +68,25 @@ describe(`${P}`, () => {
   it(`${P} 3b: zrcadlo – křídla jsou dílce role zrcadlo`, () => {
     const w = scene({ fill: 'mirror' }).wings();
     expect(w.every((b) => b.role === 'mirror')).toBe(true);
+  });
+
+  for (const fill of ['board', 'mirror'])
+    it(`revize 2026-12-24 / RN-89: posuvné dveře (${fill}) před korpusem na nožkách – lišta 50 mm za lícem dveří, nožka za ní`, () => {
+      const { f, id, c, wings } = scene({ mount: 'front', fill });
+      f.run('cabinet.setCorpus', { cabinetId: id, plinth: 100, plinthStyle: 'legs' });
+      const rail = c().boards.find((b) => b.gen === 'plinth')!;
+      expect(rail.y).toBe(Math.min(...wings().map((b) => b.y)) + 50);
+      const legs = legsAt(c())!;
+      const front = legs.points.filter((q) => q.row === 'front');
+      for (const q of front) expect(q.y - legs.diameter / 2).toBeGreaterThanOrEqual(rail.y + rail.thickness);
+      expect(legFindings(c())).toEqual([]);
+    });
+
+  it('revize 2026-12-24 / RN-89: posuvné dveře mezi boky – lišta dál 50 mm za lícem korpusu', () => {
+    const { f, id, c } = scene();
+    f.run('cabinet.setCorpus', { cabinetId: id, plinth: 100, plinthStyle: 'legs' });
+    expect(c().boards.find((b) => b.gen === 'plinth')!.y).toBe(50);
+    expect(legFindings(c())).toEqual([]);
   });
 
   it(`${P} 7: sliding null vrátí dvířka přihrádek`, () => {

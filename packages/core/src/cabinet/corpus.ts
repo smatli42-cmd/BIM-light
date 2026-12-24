@@ -42,9 +42,15 @@ export function plinthFace(ctx: Ctx, fronts: readonly Omit<Board, 'id'>[]): numb
   return ys.length ? Math.min(...ys) : ctx.y0;
 }
 
-/** Líc soklové lišty na nožkách: líc čel nad soklem (vložená nebo žádná čela = líc korpusu) + zapuštění. */
-export const legsFace = (ctx: Ctx, fronts: readonly Omit<Board, 'id'>[]): number =>
-  plinthFace(ctx, fronts) + legsOf(ctx.p).setback;
+/**
+ * Líc soklové lišty na nožkách: líc čel nad soklem (vložená nebo žádná čela = líc korpusu), u posuvných dveří
+ * před korpusem líc předního křídla (RN-89), + zapuštění.
+ */
+export const legsFace = (
+  ctx: Ctx,
+  fronts: readonly Omit<Board, 'id'>[],
+  wings: readonly Omit<Board, 'id'>[],
+): number => Math.min(plinthFace(ctx, fronts), ...wings.map((b) => b.y)) + legsOf(ctx.p).setback;
 
 /** Strop, nebo dvě nosné lišty místo něj (skříňka pod dřez; lišta vzadu u zad). */
 function topBoards(p: CorpusParams, top: Omit<Board, 'id'>): Omit<Board, 'id'>[] {
