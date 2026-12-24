@@ -163,4 +163,7 @@ export const DEV_STEPS: Migrations = {
   // 161 → 162 (bez převodu): základ má tvar patka (místo `point`, délka částí, odsazení Y, natočení), spára patky
   // je nepovinná, vztah `foundation` vede i na sloupek a deska má funkci `base` (základová).
   161: (data) => data,
+  // 162 → 163 (bez převodu): výškový pás typu stěny má nepovinné posunutí líce (`offset`) a typ stěny nepovinné
+  // zakončení povrchu u otvorů a na volném konci (`wrapOpenings`, `wrapEnds`).
+  162: (data) => data,
 };
