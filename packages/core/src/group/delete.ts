@@ -1,5 +1,6 @@
 // Smazání členů skupiny všech druhů (prvky i s otvory a kótami, otvory, místnosti, kóty, elektro, schodiště
 // i s jejich zábradlím a otvorem ve stropě – revize 08-1).
+import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../model/update.ts';
@@ -12,7 +13,7 @@ export function deleteMembers(model: Model, ids: readonly Id[]): Model {
   let m = deleteOpenings(model, k.opening);
   m = removeSlabOpenings(removeDimensions(removeRooms(m, k.room), k.dimension), k.slabOpening);
   m = deleteStairs(deleteElements(m, [...k.wall, ...k.slab, ...k.roof, ...k.beam]), k.stair);
-  return {
+  const out: Model = {
     ...m,
     electroElements: omitIds(m.electroElements, k.electro),
     cabinets: omitIds(m.cabinets, k.cabinet),
@@ -23,4 +24,6 @@ export function deleteMembers(model: Model, ids: readonly Id[]): Model {
     sectionDims: omitIds(m.sectionDims, k.levelDim),
     compositionTags: omitIds(m.compositionTags, k.levelDim),
   };
+  // Kóty k dílcům smazaných skříní, i když do skupiny nepatří (RD-66).
+  return followCabinetAnnotations(model, out);
 }

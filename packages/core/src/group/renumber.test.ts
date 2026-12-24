@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Wall } from '../wall/types.ts';
 import type { Id } from '../ids/index.ts';
+import { checkIntegrity } from '../integrity/check.ts';
 import { heightError, resolveHeight } from '../model/height.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
@@ -106,4 +107,34 @@ describe('revize 2026-12-24 RD-63: záměna typu skupiny nemění ostatní insta
     expect(wallsOf(g)).toEqual(low);
     expect(Object.values(f.model.electroElements)).toHaveLength(1);
   });
+});
+
+it('revize 2026-12-24 RD-66: kóty na skříň kopie, kterou přenos nahradil, nezůstanou viset', () => {
+  const f = fixture();
+  const at = (x: number) => ({
+    storeyId: f.storeyId,
+    point: { x, y: 0 },
+    width: 600,
+    height: 720,
+    depth: 560,
+  });
+  const [free = ''] = f.run('cabinet.create', at(6000));
+  const [cab = ''] = f.run('cabinet.create', at(0));
+  const [g] = f.run('group.create', { memberIds: [cab, ...room(f)] });
+  const [g2 = ''] = f.run('group.copy', { groupId: g, vector: { x: 2000, y: 0 } });
+  const copy = leafMembers(f.model, g2).find((id) => f.model.cabinets[id]) ?? '';
+  const board = (id: Id) => f.model.cabinets[id]?.boards[0]?.id;
+  const ref = (ownerId: Id) => ({ outline: 'cabinet', ownerId, boardId: board(ownerId), edge: 1 });
+  f.run('dimension.create', {
+    viewId: Object.keys(f.model.views)[0],
+    kind: 'linear',
+    refs: [ref(copy), ref(free)],
+  });
+  const [sectionId] = f.run('section.create', { start: { x: -500, y: 280 }, end: { x: 9000, y: 280 } });
+  const edge = { kind: 'board', cabinetId: copy, boardId: board(copy), edge: 'top' };
+  f.run('levelDim.create', { sectionId, ref: edge, at: 300 });
+  f.run('cabinet.setCorpus', { cabinetId: cab, height: 800 });
+  expect(f.model.cabinets[copy]).toBeUndefined();
+  expect(checkIntegrity(f.model).filter((i) => i.severity === 'error')).toEqual([]);
+  expect([f.model.dimensions, f.model.levelDims]).toEqual([{}, {}]);
 });
