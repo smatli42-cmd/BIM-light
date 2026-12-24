@@ -69,7 +69,8 @@ function pieces(
   const edges = [lo, ...xs, hi];
   return edges.slice(1).flatMap((x1, i) => {
     const x0 = edges[i] as number;
-    const s = slice(outline, axis, x0, x1);
+    // Krajní pás přesahuje okraj desky: pás přesně po okraji dal u natočené desky prázdný průnik (RD-59).
+    const s = slice(outline, axis, i ? x0 : x0 - 1, i + 2 < edges.length ? x1 : x1 + 1);
     if (!s.part.length) return [];
     return [{ index: i + 1, outline: s.part, length: Math.round(x1 - x0), width: Math.round(s.y1 - s.y0) }];
   });
