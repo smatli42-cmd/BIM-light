@@ -78,15 +78,18 @@ export function endResult(model: Model, wallId: Id, end: PathEnd): { end: EndRes
 /** Uzel T, ve kterém je stěna hostitelem. */
 export const teeNode = (model: Model, node: EndNode): NodeResult => solveNode(model, node);
 
-/** Kříž dvou stěn (prázdný, když se stěny neprotínají). */
+/** Kříž dvou stěn ve všech průsečících (prázdný, když se stěny neprotínají). */
 export function crossNode(model: Model, c: WallConnection): NodeResult {
   const deps = depsOf(model, [c.relating.wallId, c.related.wallId], [c]);
   return cached(`X:${c.id}`, deps, () => {
     const a = getWall(model, c.relating.wallId);
     const b = getWall(model, c.related.wallId);
-    const at = pathIntersections(a.path, b.path)[0];
-    if (!at) return { ends: new Map(), gaps: new Map() };
-    return solveCross(frameNear(model, a, at), frameNear(model, b, at));
+    // Oblouk může stěnu protnout dvakrát: jeden vztah, mezery u každého průsečíku (12-3).
+    const nodes = pathIntersections(a.path, b.path).map((at) =>
+      solveCross(frameNear(model, a, at), frameNear(model, b, at)),
+    );
+    const gaps = (id: Id) => nodes.flatMap((n) => n.gaps.get(id) ?? []);
+    return { ends: new Map(), gaps: new Map([a.id, b.id].map((id) => [id, gaps(id)])) };
   });
 }
 

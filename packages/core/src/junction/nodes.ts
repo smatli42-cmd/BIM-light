@@ -4,6 +4,7 @@ import { endPoint, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { WallConnection } from '../relation/types.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import { connectionsOf, endToType, getWall, sidesFor, typeToEnd } from '../wall/queries.ts';
 import { armKey } from './frame.ts';
 
@@ -70,12 +71,18 @@ export function endNode(model: Model, wallId: Id, end: PathEnd): EndNode {
   return { kind: 'free', key: `F:${armKey(wallId, end)}`, arm: { wallId, end } };
 }
 
+/** Nová a bouraná stěna se navzájem nepřeruší, i když napojení vzniklo dřív než stav (bod 13 z 2026-12-24). */
+function samePhase(model: Model, a: Id, b: Id): boolean {
+  const [x, y] = [model.elements[a], model.elements[b]];
+  return !!x && !!y && canJoinStatus(x.status, y.status);
+}
+
 /** Vztahy, ve kterých je stěna průběžná (hostitel T, kříž) – zdroje mezer. */
 export function throughNodes(model: Model, wallId: Id): EndNode[] {
   const out: EndNode[] = [];
   for (const c of connectionsOf(model, wallId)) {
     const sd = sidesFor(c, wallId);
-    if (!active(c) || sd.own.at !== 'ATPATH' || !model.elements[sd.other.wallId]) continue;
+    if (!active(c) || sd.own.at !== 'ATPATH' || !samePhase(model, wallId, sd.other.wallId)) continue;
     const e = typeToEnd(sd.other.at);
     if (e === null) continue;
     const n = endNode(model, sd.other.wallId, e);
@@ -91,7 +98,7 @@ export const crossings = (model: Model, wallId: Id): WallConnection[] =>
       active(c) &&
       c.relating.at === 'ATPATH' &&
       c.related.at === 'ATPATH' &&
-      !!model.elements[sidesFor(c, wallId).other.wallId],
+      samePhase(model, wallId, sidesFor(c, wallId).other.wallId),
   );
 
 /** Bod konce (pro rámy). */

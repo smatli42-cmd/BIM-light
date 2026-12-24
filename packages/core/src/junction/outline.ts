@@ -8,6 +8,7 @@ import { joinRank } from '../join-priority/rank.ts';
 import type { Model } from '../model/types.ts';
 import { outlinePolygon } from '../wall/outline.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import type { Wall } from '../wall/types.ts';
 import { signedArea } from './half-plane.ts';
 import type { EndResult } from './types.ts';
@@ -42,6 +43,7 @@ export function outlineWallsNear(model: Model, w: Wall, absent: ReadonlySet<Id>)
       o.id !== w.id &&
       o.storeyId === w.storeyId &&
       !absent.has(o.id) &&
+      canJoinStatus(o.status, w.status) &&
       overlaps(box, wallBox(model, o)),
   );
 }
@@ -86,7 +88,7 @@ export function outlineShape(
   const cut: Vec2[][] = [];
   for (const w of allWalls(model)) {
     if (w.id === wall.id || w.storeyId !== wall.storeyId || absent.has(w.id)) continue;
-    if (!overlaps(box, wallBox(model, w))) continue;
+    if (!canJoinStatus(w.status, wall.status) || !overlaps(box, wallBox(model, w))) continue;
     if (!w.outline) cut.push(...layersOf(w).flatMap((l) => l.map((p) => [...p])));
     else {
       const p = outlinePrio(model, w);

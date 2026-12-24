@@ -27,7 +27,7 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
 /** Přepojí vztahy původní stěny: konec → druhá část, T i kříž po délce → část, na které leží. */
-function reassign(model: Model, a: Wall, b: Wall, tSplit: number): WallConnection[] {
+function reassign(model: Model, a: Wall, b: Wall, tSplit: number, newId: () => Id): WallConnection[] {
   const moveSide = (c: WallConnection, which: 'relating' | 'related'): WallConnection => ({
     ...c,
     [which]: { ...c[which], wallId: b.id },
@@ -43,8 +43,10 @@ function reassign(model: Model, a: Wall, b: Wall, tSplit: number): WallConnectio
     const otherEnd = typeToEnd(other.at);
     const path = wallOf(model, other.wallId).path;
     // T: konec druhé stěny; kříž X: průsečík obou drah.
-    const p = otherEnd ? endPoint(path, otherEnd) : pathIntersections(a.path, path, 1)[0];
-    if (p && paramOf(a.path, p) > tSplit) out.push(moveSide(c, which));
+    const at = otherEnd ? [endPoint(path, otherEnd)] : pathIntersections(a.path, path, 1);
+    const behind = at.filter((p) => paramOf(a.path, p) > tSplit).length;
+    // Oblouk protnutý dvakrát, jednou před a jednou za rozdělením: kříž mají obě části.
+    if (behind) out.push(behind < at.length ? { ...moveSide(c, which), id: newId() } : moveSide(c, which));
   }
   return out;
 }
@@ -102,7 +104,7 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
     const rehosted = ops
       .filter((o) => o.offset >= sSplit)
       .map((o) => ({ ...o, hostId: b.id, offset: o.offset - sB }));
-    const moved = reassign(model, w, b, t);
+    const moved = reassign(model, w, b, t, ctx.newId);
     const join: WallConnection[] =
       gap > 0
         ? []
