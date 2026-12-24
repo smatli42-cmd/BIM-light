@@ -4,8 +4,7 @@
 // pás (tam se stěny potkávají). Hranice jsou i mezi výškovými pásy skladby stěny a jejích sousedů (základ 10,
 // band-model.ts): v každém úseku má každá stěna jednu skladbu. Jen výpočet, nic se neukládá (základ 4).
 import type { Id } from '../ids/index.ts';
-import { crossOther } from '../junction/solve.ts';
-import { crossings, endNode, throughNodes } from '../junction/nodes.ts';
+import { joinedWalls } from '../junction/joined.ts';
 import type { Model } from '../model/types.ts';
 import { MAX_BUILDUP, standsOnWall } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
@@ -29,20 +28,6 @@ export interface WallBandGeometry {
 }
 
 const EPS = 1;
-
-/** Stěny, se kterými je stěna napojená (konce, T, kříže). */
-export function joinedWalls(model: Model, wall: Wall): Id[] {
-  const ids = new Set<Id>();
-  for (const end of ['start', 'end'] as const) {
-    const n = endNode(model, wall.id, end);
-    if (n.kind === 'group') n.arms.forEach((a) => ids.add(a.wallId));
-    if (n.kind === 'tee') ids.add(n.hostId);
-  }
-  for (const n of throughNodes(model, wall.id)) if (n.kind === 'tee') ids.add(n.arm.wallId);
-  for (const c of crossings(model, wall.id)) ids.add(crossOther(c, wall.id));
-  ids.delete(wall.id);
-  return [...ids].filter((id) => model.elements[id]?.category === 'wall');
-}
 
 /** Mění se skladba po výšce u stěny, nebo u některé napojené? (Výkaz a IFC pak počítají po úsecích.) */
 export const hasBandParts = (model: Model, wall: Wall): boolean =>
