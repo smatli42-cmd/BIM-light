@@ -112,6 +112,13 @@ export function union(a: readonly PlanePolygon[], add: readonly (readonly Vec2[]
   return fromMulti(joined([toMulti(a), ...add.map((c) => [[ring(c)]] as MultiPolygon)]));
 }
 
+/**
+ * Sjednocení obrysů, které na sebe navazují jen na chybu výpočtu (výseče točitých stupňů, RD-76): bez svaření
+ * blízkých vrcholů by mezi nimi zůstala neviditelná mezera a plocha by se rozpadla.
+ */
+export const unionNear = (rings: readonly (readonly Vec2[])[]): PlanePolygon[] =>
+  rings.length ? fromMulti(joined(welded(rings.map((c) => [[ring(c)]] as MultiPolygon)))) : [];
+
 /** Sjednocení dvou sad ploch (i s dírami). */
 export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {
   if (!b.length) return [...a];
