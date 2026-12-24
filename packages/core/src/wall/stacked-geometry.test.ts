@@ -89,6 +89,15 @@ describe(`${DOC}: kresba a čísla podle pásů`, () => {
     expect(edges(f, wall, v(-500, -1500), v(4500, -1500))).toEqual([]);
   });
 
+  it(`${DOC} 3: pohled na oblouk má čáru soklu jen ze strany, kde se líc mění`, () => {
+    const path = { kind: 'arc', start: v(0, 0), end: v(4000, 0), bulge: 0.3 };
+    const { f, wall } = scene({ path });
+    expect(edges(f, wall, v(4500, 1500), v(-500, 1500))).toEqual([[300, 300]]);
+    expect(edges(f, wall, v(-500, -2500), v(4500, -2500))).toEqual([]);
+    // Z boku je u tohoto oblouku vidět oběma směry i vnější líc.
+    expect(edges(f, wall, v(-1500, 3000), v(-1500, -3000)).length).toBeGreaterThan(0);
+  });
+
   it(`${DOC} 4: výkaz vrstev = 3D: izolace 1,728, XPS 0,168, zdivo 3,6 m³`, () => {
     const { f, wall } = scene();
     const solids = wallSolids(f.model, f.wall(wall));
