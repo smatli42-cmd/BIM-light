@@ -23,6 +23,8 @@ async function openFile(page: Page, name: string, data: unknown) {
   await page.getByTestId('project-open').click();
   const buffer = Buffer.from(JSON.stringify(data));
   await (await chooser).setFiles({ name, mimeType: 'application/json', buffer });
+  // Projekt má v prohlížeči neuloženou práci, program se proto zeptá, co otevřít (RD-27).
+  await page.getByTestId('choice-file').click();
 }
 
 test(`${T}: stěna bez typu – podlaží se nakreslí bez ní, hláška ji nabídne k výběru, Delete ji smaže`, async ({
