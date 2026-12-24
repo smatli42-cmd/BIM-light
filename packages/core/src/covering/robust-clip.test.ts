@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import type { MultiPolygon } from 'polygon-clipping';
 import { pointInPolygon } from '../selection/pick.ts';
-import { differenceNear, polygonsArea, union } from './polygon.ts';
+import { vec } from '../geometry/index.ts';
+import { difference, differenceNear, polygonsArea, union, type PlanePolygon } from './polygon.ts';
 import { welded } from './robust-clip.ts';
 
 const P = 10096.603918765679;
@@ -68,5 +69,40 @@ describe('revize 2026-12-24 RD-62: překryté stěny dvou domů se společným r
         JSON.stringify(c),
       ).toBe(true);
     }
+  });
+});
+
+describe('revize 2026-12-24 RD-93: deska pod stěnami tří domů přes sebe', () => {
+  // prettier-ignore
+  const CUTS = [
+    [[0, 4000], [0, 4000], [6000, 4000], [6000, 4000], [6300, 4300], [6000, 4300], [0, 4300], [-300, 4300]],
+    [[6000, 4000], [6000, 4000], [6000, 0], [6000, 0], [6300, -300], [6300, 0], [6300, 4000], [6300, 4300]],
+    [[6000, 0], [6000, 0], [0, 0], [0, 0], [-300, -300], [0, -300], [6000, -300], [6300, -300]],
+    [[0, 0], [0, 0], [0, 4000], [0, 4000], [-300, 4300], [-300, 4000], [-300, 0], [-300, -300]],
+    [[0, 7900], [10800, 7900], [10950, 8050], [-150, 8050]],
+    [[10800, 7900], [10800, 1], [10950, -149], [10950, 8050]],
+    [[10800, 1], [0, 1], [-150, -149], [10950, -149]],
+    [[0, 1], [0, 7900], [-150, 8050], [-150, -149]],
+    [[0, 6000], [9001, 6000], [9331, 6330], [-330, 6330]],
+    [[9001, 6000], [9001, 0], [9331, -330], [9331, 6330]],
+    [[9001, 0], [0, 0], [-330, -330], [9331, -330]],
+    [[0, 0], [0, 6000], [-330, 6330], [-330, -330]],
+    [[0, 7900], [10800, 7900], [10900, 8000], [-99.99999999999999, 8000]],
+    [[10800, 7900], [10800, 0], [10900, -100], [10900, 8000]],
+    [[10800, 0], [0, 0], [-100, -100], [10900, -100]],
+    [[0, 0], [0, 7900], [-100, 8000], [-100, -99.99999999999999]],
+    [[200, 500], [3000, 500], [3000, 1700], [200, 1700]],
+    [[4500, 2500], [5500, 2500], [5500, 3500], [5000, 3500], [5000, 3000], [4500, 3000]],
+  ].map((r) => r.map(([x = 0, y = 0]) => ({ x, y })));
+  const SLAB = [vec(0, 0), vec(6000, 0), vec(6000, 4000), vec(0, 4000)];
+
+  it('RD-93: plocha bez stěn a otvorů se spočítá, i když knihovna tvary najednou nezvládne', () => {
+    const left = polygonsArea(difference([{ outer: SLAB, holes: [] }], CUTS));
+    const oneByOne = CUTS.reduce((m, c) => difference(m, [c]), [
+      { outer: SLAB, holes: [] },
+    ] as PlanePolygon[]);
+    expect(left).toBeCloseTo(polygonsArea(oneByOne), 0);
+    expect(left).toBeLessThan(6000 * 4000);
+    expect(left).toBeGreaterThan(1e7);
   });
 });

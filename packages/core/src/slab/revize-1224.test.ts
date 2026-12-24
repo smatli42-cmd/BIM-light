@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { elementFaces, faceArea } from '../surface-pattern/faces.ts';
 import { fixture } from '../testing/fixture.ts';
+import { putElements } from '../model/update.ts';
 import { slabArea } from './geometry.ts';
+import { followSlabs } from './link.ts';
 import { type Slab } from './types.ts';
 
 describe('RV-64', () => {
@@ -108,5 +110,27 @@ describe('RV-63', () => {
     expect(f.editor.execute('material.delete', { materialId: mat }).ok).toBe(false);
     const id = f.wall(w).coping?.materialId;
     expect(!id || !!f.model.materials[id]).toBe(true);
+  });
+});
+
+describe('RD-92', () => {
+  it('revize 12-24 RD-92: smazaná stěna nezůstane ve vazbě hrany, ani když tvar desky z vazeb spočítat nejde', () => {
+    const f = fixture();
+    const a = f.line(vec(0, 0), vec(5000, 0));
+    const b = f.line(vec(5000, 0), vec(10000, 0));
+    const [slabId] = f.run('slab.create', {
+      storeyId: f.storeyId,
+      typeId: Object.keys(f.model.slabTypes)[0],
+      outline: [vec(0, 0), vec(10000, 0), vec(10000, 4000), vec(0, 4000)],
+    });
+    const link = { wallIds: [a, b], reference: 'axis' as const, offset: 0, side: 1 as const };
+    const s = f.model.elements[slabId!] as Slab;
+    // Dvě sousední hrany na téže stěně: z vazeb by se roh složil na roh, deska drží poslední tvar.
+    const before = putElements(f.model, [{ ...s, edges: [{ link }, { link }, { link }, {}] }]);
+    const { [b]: _gone, ...elements } = before.elements;
+    const after = followSlabs(before, { ...before, elements });
+    const got = after.elements[slabId!] as Slab;
+    expect(got.outline).toEqual(s.outline);
+    expect(got.edges?.map((e) => e.link?.wallIds ?? [])).toEqual([[a], [a], [a], []]);
   });
 });

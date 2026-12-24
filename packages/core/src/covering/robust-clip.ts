@@ -52,7 +52,8 @@ export function welded<G extends Geom>(geoms: readonly G[]): readonly G[] {
 
 /**
  * Při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm, nakonec 0,001, 0,5 a 1 mm (RD-40: šikmá hrana,
- * která se po přichycení posune přes sousední bod, padala i podruhé). Nepomůže-li nic, vyhodí původní chybu.
+ * která se po přichycení posune přes sousední bod, padala i podruhé), nakonec tvary po jednom. Nepomůže-li nic,
+ * vyhodí původní chybu.
  */
 export function robust<G extends Geom>(op: (a: G, ...b: G[]) => MultiPolygon, a: G, ...b: G[]): MultiPolygon {
   try {
@@ -64,6 +65,9 @@ export function robust<G extends Geom>(op: (a: G, ...b: G[]) => MultiPolygon, a:
       } catch {
         // další přesnost
       }
+    // Mnoho překrytých tvarů najednou: operace po jednom dá totéž a každý krok je jednodušší (RD-93).
+    const [first, ...rest] = b;
+    if (first && rest.length) return rest.reduce((m, x) => robust(op, m as G, x), robust(op, a, first));
     throw e;
   }
 }

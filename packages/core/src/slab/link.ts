@@ -103,7 +103,8 @@ function followEdges(before: Model, after: Model, s: Slab, notes?: string[]): Sl
   const sh = shapeFromEdges(after, split?.outline ?? s.outline, split?.edges ?? live.edges);
   if (!sh) {
     notes?.push(`${label(after, s)}: vazbu na stěny nejde spočítat – deska drží poslední tvar.`);
-    return live.freed ? { ...s, edges: live.edges } : s;
+    // Smazané stěny ve vazbě nezůstanou ani tak (RD-92).
+    return live.edges.some((e, i) => e !== edges[i]) ? { ...s, edges: live.edges } : s;
   }
   if (split)
     notes?.push(
