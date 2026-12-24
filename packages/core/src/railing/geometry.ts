@@ -63,7 +63,7 @@ export function postPlan(
     );
     // Sloupek mimo zkrácenou trasu se vynechá (leží dál než 1 mm od trasy).
     for (const p of posts) {
-      const s = st.locate(p.p);
+      const s = st.locate(p.p, p.z);
       const q = st.at(s).p;
       // Kotvení z boku na boční schodnici: délka kotvení od horní hrany schodnice (STAV-schodiste 39).
       const z = type.posts.mount === 'side' ? (p.side ?? p.z) : p.z;
@@ -79,13 +79,16 @@ export function postPlan(
       const end = run.winders
         ? mid(run.edges[run.edges.length - 1])
         : { x: run.start.x + run.dir.x * run.treads * b, y: run.start.y + run.dir.y * run.treads * b };
-      const [s0, s1] = [st.locate(start), st.locate(end)].sort((x, y) => x - y) as [number, number];
+      const [s0, s1] = [st.locate(start, run.zStart), st.locate(end, run.zEnd)].sort((x, y) => x - y) as [
+        number,
+        number,
+      ];
       sloped.push([s0 - b / 2, s1 + b / 2]);
     }
   }
-  const surface = (p: { x: number; y: number }) => {
+  const surface = (p: Vec3) => {
     for (const h of hosts) {
-      const z = stairSurfaceZ(h.g, h.width, p);
+      const z = stairSurfaceZ(h.g, h.width, p, p.z);
       if (z !== null) return z;
     }
     return null;

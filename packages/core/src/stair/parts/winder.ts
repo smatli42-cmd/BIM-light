@@ -12,6 +12,7 @@ import { convexParts } from '../polyline.ts';
 import { p3, prism } from '../prism.ts';
 import { treadTop } from '../run-steps.ts';
 import { arcMonolith } from '../solids-arc.ts';
+import { endLanding } from '../solids-knee.ts';
 import { segPlates, winderMonolith } from '../solids-winders.ts';
 import type { StairSolid } from '../solids.ts';
 import { bearingLevel } from './ends.ts';
@@ -80,8 +81,21 @@ function stringers(g: StairGeometry, run: StairRun, on: readonly StairPart[], T:
   return out;
 }
 
-/** Stupnice a podstupnice po obrysech stupňů (u tělesa podstupnice před hranou, jinak za ní). */
-function cladding(g: StairGeometry, run: StairRun, on: readonly StairPart[], hasBody: boolean, mat: Mat) {
+/** Obrys podstupnice na hraně stupně (u tělesa před hranou, jinak za ní). */
+function riserRing([L, R]: readonly [Vec2, Vec2], thickness: number, hasBody: boolean): Vec2[] {
+  const f = mul(leftNormal(norm(sub(R, L))), hasBody ? -thickness : thickness);
+  return [L, R, add(R, f), add(L, f)];
+}
+
+/** Stupnice a podstupnice po obrysech stupňů; `under` = pochozí vrstva podesty nad poslední podstupnicí. */
+function cladding(
+  g: StairGeometry,
+  run: StairRun,
+  on: readonly StairPart[],
+  hasBody: boolean,
+  under: number,
+  mat: Mat,
+) {
   const tread = partsOfKind(on, 'tread')[0];
   const riser = partsOfKind(on, 'riser')[0];
   const T = tread?.thickness ?? 0;
@@ -98,17 +112,26 @@ function cladding(g: StairGeometry, run: StairRun, on: readonly StairPart[], has
           partId: tread.id,
         });
     if (!riser) return;
-    const [L, R] = run.edges[i] as readonly [Vec2, Vec2];
-    const f = mul(leftNormal(norm(sub(R, L))), hasBody ? -riser.thickness : riser.thickness);
+    const ring = riserRing(run.edges[i] as readonly [Vec2, Vec2], riser.thickness, hasBody);
     const z0 = treadTop(g, run, k - 1);
     if (t.z - T - z0 < 1) return;
     out.push({
-      faces: slab([L, R, add(R, f), add(L, f)], z0, t.z - T),
+      faces: slab(ring, z0, t.z - T),
       key: `${key}:riser:${k}`,
       materialId: mat(riser),
       partId: riser.id,
     });
   });
+  const last = run.edges[run.treads];
+  // Poslední podstupnice vede k podestě (pod její pochozí vrstvu) nebo podlaze nad (Rozhodl Code 99).
+  const [z0, z1] = [treadTop(g, run, run.treads), run.zEnd - under];
+  if (riser && last && run.risers > run.treads && z1 - z0 >= 1)
+    out.push({
+      faces: slab(riserRing(last, riser.thickness, hasBody), z0, z1),
+      key: `${key}:riser:${run.treads + 1}`,
+      materialId: mat(riser),
+      partId: riser.id,
+    });
   return out;
 }
 
@@ -123,9 +146,9 @@ export function winderParts(
   const T = partsOfKind(on, 'tread')[0]?.thickness ?? 0;
   const body = partsOfKind(on, 'body')[0];
   const out: StairSolid[] = [];
+  // Deska podesty: pod její pochozí vrstvou (stupnice s `landings`), jako u rovného ramene (body-landing.ts).
+  const tl = partsOfKind(parts, 'tread').find((t) => t.landings)?.thickness ?? 0;
   if (body) {
-    // Deska podesty: pod její pochozí vrstvou (stupnice s `landings`), jako u rovného ramene (body-landing.ts).
-    const tl = partsOfKind(parts, 'tread').find((t) => t.landings)?.thickness ?? 0;
     const landing = body.landings ? tl + body.thickness : null;
     const floor =
       run.index === 0
@@ -135,7 +158,7 @@ export function winderParts(
     const solids = run.arc ? arcMonolith(g, run, o) : winderMonolith(g, run, o);
     out.push(...solids.map((x) => ({ ...x, materialId: mat(body), partId: body.id })));
   }
-  out.push(...cladding(g, run, on, !!body, mat));
+  out.push(...cladding(g, run, on, !!body, endLanding(g.layout.landings, run) ? tl : 0, mat));
   out.push(...stringers(g, run, on, T, mat));
   out.push(...memberRun(g, run, on, mat));
   return out;
