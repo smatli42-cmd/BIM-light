@@ -5,6 +5,7 @@
 // s vyšší prioritou a v každém dílu se odečte jejich půdorys (2D rozdíl). Vše v mm.
 import type { MultiPolygon } from 'polygon-clipping';
 import { polygonClip } from '../covering/robust-clip.ts';
+import { cleanShape } from './clean-shape.ts';
 import type { Slab } from './slice.ts';
 import type { Solid } from './solids.ts';
 
@@ -31,7 +32,7 @@ interface Boxed2 {
 function minus(shape: MultiPolygon, cut: MultiPolygon[]): MultiPolygon {
   if (!cut.length) return shape;
   try {
-    return polygonClip.difference(shape, ...cut);
+    return cleanShape(polygonClip.difference(shape, ...cut));
   } catch {
     return shape;
   }

@@ -1,6 +1,7 @@
 // 3D stěny připojené ke střeše (střechy S3): pásy vrstvy s otvory (slice.ts) se rozdělí podle rovin
 // spodního líce střechy z jádra (wallLayerPrisms, capPrisms) – rovné části zůstanou pásy, šikmé části
 // (štít, nadezdívka) jsou obecná tělesa z trojúhelníků.
+import { cleanRing } from '../covering/clean-ring.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import type { Model } from '../model/types.ts';
@@ -94,6 +95,12 @@ function seamMask(prisms: readonly Prism[]): (q: Point) => boolean {
     );
 }
 
+/** Obrys bez třísek po ořezu střechou (RD-104); samá tříska = nic. */
+const tidy = (r: readonly Vec2[]): (readonly Vec2[])[] => {
+  const c = cleanRing(r);
+  return c ? [c] : [];
+};
+
 /**
  * Pásy vrstvy připojené stěny oříznuté střechou: `slabs` (rovné), `mesh` a `edges` (šikmé), `edgeMask` = místa
  * dělení bez hran. Stěna bez vazby → null. `flatTop` = vršek vrstvy mimo střechu.
@@ -112,13 +119,13 @@ export function roofClippedLayer(
     const rings = s.shape.map((poly) => ringPts(poly[0] ?? []));
     const prisms = wallLayerPrisms(model, wall, rings, s.z0, Math.min(s.z1, flatTop)) ?? [];
     const cap = capPrisms(prisms, s.z1);
-    for (const r of cap.flat)
+    for (const r of cap.flat.flatMap(tidy))
       out.push({
         z0: s.z0,
         z1: s.z1,
         shape: [[[...r, r[0] as Vec2].map((p) => [p.x, p.y] as [number, number])]],
       });
-    for (const p of cap.sloped) {
+    for (const p of cap.sloped.flatMap((x) => tidy(x.polygon).map((polygon) => ({ ...x, polygon })))) {
       const bottom = p.polygon.map((q) => ({ ...q, z: baseAt(p, q) }));
       const top = p.polygon.map((q) => ({ ...q, z: Math.max(baseAt(p, q), zAt(p.top, q)) }));
       for (const t of solidTriangles({ bottom, top })) mesh.push(...flat(t));

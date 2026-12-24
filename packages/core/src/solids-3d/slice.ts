@@ -4,6 +4,7 @@
 import type { MultiPolygon, Ring } from 'polygon-clipping';
 import { polygonClip } from '../covering/robust-clip.ts';
 import type { Vec2 } from '../geometry/vec.ts';
+import { cleanShape } from './clean-shape.ts';
 
 /** Otvor v půdorysu (obrys) a jeho výška nad ±0,000 (mm). */
 export interface Cutter {
@@ -42,7 +43,7 @@ function unionOf(loops: readonly (readonly Vec2[])[]): MultiPolygon {
 function subtract(base: MultiPolygon, holes: readonly Cutter[]): MultiPolygon {
   if (!holes.length) return base;
   try {
-    return polygonClip.difference(base, ...holes.map((h) => [ring(h.footprint)]));
+    return cleanShape(polygonClip.difference(base, ...holes.map((h) => [ring(h.footprint)])));
   } catch {
     // Nečekaně zdegenerovaný obrys: raději těleso bez otvoru než žádné.
     return base;
