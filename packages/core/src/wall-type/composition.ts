@@ -50,7 +50,7 @@ export function bandWithDelta(band: HeightBand, delta: number): HeightBand {
 
 const sameLayer = (a: WallLayer, b: WallLayer) =>
   a.materialId === b.materialId &&
-  a.thickness === b.thickness &&
+  Math.abs(a.thickness - b.thickness) < 0.001 &&
   a.function === b.function &&
   a.extendTop === b.extendTop &&
   a.extendBottom === b.extendBottom &&

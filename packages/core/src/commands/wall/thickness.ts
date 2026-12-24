@@ -18,6 +18,7 @@ import { idList, WALL_IDS } from './shared.ts';
 /** Existující typ se stejnou skladbou, nebo nový (katalog kreslení 6; mění se jádro). */
 function typeForThickness(model: Model, type: WallType, thickness: number, newId: () => Id) {
   const delta = thickness - bandThickness(bandAt(type, DEFAULT_CUT_HEIGHT));
+  if (Math.abs(delta) < 0.001) return { type, isNew: false };
   const bands = type.bands.map((b) => bandWithDelta(b, delta));
   if (bands.some((b) => b.layers.some((l) => l.thickness <= 0)))
     fail('invalid', 'Jádro by mělo nulovou tloušťku');
@@ -47,6 +48,7 @@ export const wallSetThickness = defineCommand<{ wallIds?: Id[]; wallId?: Id; thi
   run(model, p, ctx) {
     let m = model;
     const created: Id[] = [];
+    const notes: string[] = [];
     for (const id of idList(p.wallIds, p.wallId, 'wallIds (stěny)')) {
       const w = wallOf(m, id);
       if (w.taper)
@@ -55,10 +57,13 @@ export const wallSetThickness = defineCommand<{ wallIds?: Id[]; wallId?: Id; thi
           'Lichoběžníková stěna má tloušťku zadanou na obou koncích; změň ji tam (wall.setTaper)',
         );
       const { type, isNew } = typeForThickness(m, wallTypeOf(m, w.typeId), p.thickness, ctx.newId);
-      if (isNew) created.push(type.id);
+      if (isNew) {
+        created.push(type.id);
+        notes.push(`Vznikl nový typ stěny „${type.name}“`);
+      }
       m = putElements(isNew ? putValidType(m, type) : m, [{ ...w, typeId: type.id }]);
     }
-    return { model: m, created };
+    return { model: m, created, ...(notes.length && { notes }) };
   },
 });
 
