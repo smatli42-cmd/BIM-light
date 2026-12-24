@@ -7,13 +7,14 @@ import { dot, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
+import { placeHosts, turnedPlace, type PlaceTurn } from '../beam/carry.ts';
 import { allBeams } from '../beam/queries.ts';
 import type { Beam, BeamEndCut, BeamPoint } from '../beam/types.ts';
 import { beamOf } from '../commands/beam/shared.ts';
 import { movedBeams } from '../commands/beam/edit.ts';
 import { hostAt } from '../opening/host-at.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import { has, type CopyMaps, type Mover, type Vec3 } from './types.ts';
+import { has, type CopyMaps, type Mover, type SelectionIds, type Vec3 } from './types.ts';
 
 const TOL = 5;
 
@@ -58,11 +59,16 @@ export interface Relink {
   readonly m: Model;
   readonly map: Map<Id, Id>;
   readonly copied: ReadonlySet<Id>;
+  /** Otočená nebo zrcadlená kopie: jak se převede umístění (bez něj je kopie jen posunutá). */
+  readonly turn?: PlaceTurn;
 }
 
 function relinkCut(c: BeamEndCut | undefined, end0: BeamPoint, end1: BeamPoint, r: Relink) {
   if (!c) return undefined;
-  if (c.kind === 'roof' || c.kind === 'roofPlane') return insideRoof(r.m, c.roofId, end1) ? c : undefined;
+  if (c.kind === 'roof' || c.kind === 'roofPlane') {
+    const roofId = r.map.get(c.roofId);
+    return roofId ? { ...c, roofId } : insideRoof(r.m, c.roofId, end1) ? c : undefined;
+  }
   if (c.kind !== 'element' && c.kind !== 'miter') return c;
   const mapped = r.map.get(c.elementId);
   if (mapped) return { ...c, elementId: mapped };
@@ -74,22 +80,29 @@ function relinkCut(c: BeamEndCut | undefined, end0: BeamPoint, end1: BeamPoint, 
 }
 
 /** Pásek, kleština, výměna: hostitelé umístění = prvky, ke kterým se přepojila zakončení konců kopie. */
-function relinkMember(orig: Beam, b: Beam): Beam {
-  const [p, s, e] = [orig.place, b.startCut, b.endCut];
+function relinkMember(orig: Beam, b: Beam, turn?: PlaceTurn): Beam {
+  const [p0, s, e] = [orig.place, b.startCut, b.endCut];
+  const p = p0 && turn ? turnedPlace(p0, turn) : p0;
   if (!p || s?.kind !== 'element' || e?.kind !== 'element') return b;
   if (p.kind === 'brace') return { ...b, place: { ...p, postId: s.elementId, purlinId: e.elementId } };
   if (p.kind === 'collar') return { ...b, place: { ...p, rafterIds: [s.elementId, e.elementId] } };
   if (p.kind !== 'trimmer') return b;
-  const at = { x: p.at.x + b.start.x - orig.start.x, y: p.at.y + b.start.y - orig.start.y };
+  const d = turn ? { x: 0, y: 0 } : { x: b.start.x - orig.start.x, y: b.start.y - orig.start.y };
+  const at = { x: p.at.x + d.x, y: p.at.y + d.y };
   return { ...b, place: { ...p, rafterIds: [s.elementId, e.elementId], at } };
 }
 
 function relinkPlace(orig: Beam, b: Beam, r: Relink): Beam {
   const p = orig.place;
   if (!p) return b;
-  if (p.kind === 'brace' || p.kind === 'collar' || p.kind === 'trimmer') return relinkMember(orig, b);
+  if (p.kind === 'brace' || p.kind === 'collar' || p.kind === 'trimmer') return relinkMember(orig, b, r.turn);
   const mid = { x: (b.start.x + b.end.x) / 2, y: (b.start.y + b.end.y) / 2 };
-  if (p.kind === 'underRoof') return insideRoof(r.m, p.roofId, mid) ? { ...b, place: p } : b;
+  if (p.kind === 'underRoof') {
+    const roofId = r.map.get(p.roofId);
+    return roofId || insideRoof(r.m, p.roofId, mid)
+      ? { ...b, place: { ...p, roofId: roofId ?? p.roofId } }
+      : b;
+  }
   const hit = hostAt(r.m, b.storeyId, mid, undefined, 400);
   const along =
     hit && Math.abs(dot(norm(sub(hit.wall.path.end, hit.wall.path.start)), norm(sub(b.end, b.start))));
@@ -105,16 +118,28 @@ export function relinked(orig: Beam, copy: Beam, r: Relink): Beam {
   return relinkPlace(orig, b, r);
 }
 
+/** Umístění trámu, jehož hostitelé jsou ve stejném výběru (posun celého domu, RD-82); jinak žádné. */
+export function withPlace(was: Beam, b: Beam, sel: SelectionIds, turn: PlaceTurn): Beam {
+  const goes = (id: Id) => has(sel.wallIds, id) || has(sel.roofIds, id) || has(sel.beamIds, id);
+  return was.place && placeHosts(was.place).every(goes) ? { ...b, place: turnedPlace(was.place, turn) } : b;
+}
+
+/** Trám krovu, který jede se svou střechou (celý dům), není ruční úprava – generátor ho vede dál. */
+export function withItsRoof(model: Model, b: Beam, sel: SelectionIds): boolean {
+  const roofId = b.generator && model.roofFrames[b.generator.generatorId]?.roofId;
+  return !!roofId && has(sel.roofIds, roofId);
+}
+
 export const beamMover: Mover = {
   key: 'beamIds',
   label: 'trámy',
   move(model, ids, v, _ctx, sel) {
     const beams = ids.map((id) => beamOf(model, id));
-    const moved = movedBeams(beams, v).map((b, i): Beam => {
-      // Trám krovu, který jede se svou střechou (posun celého domu), není ruční úprava – generátor ho vede dál.
-      const was = beams[i]?.generator;
-      const roofId = was && model.roofFrames[was.generatorId]?.roofId;
-      return was && roofId && has(sel.roofIds, roofId) ? { ...b, generator: was } : b;
+    const turn = { at: (p: Vec2) => ({ x: p.x + v.x, y: p.y + v.y }), dz: v.z, mirrored: false };
+    const moved = movedBeams(beams, v).map((m, i): Beam => {
+      const was = beams[i] as Beam;
+      const b = withPlace(was, m, sel, turn);
+      return was.generator && withItsRoof(model, was, sel) ? { ...b, generator: was.generator } : b;
     });
     return putElements(model, moved);
   },

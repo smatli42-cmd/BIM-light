@@ -2,11 +2,13 @@
 // prvky se zkopírují na stejné místo v půdorysu, patří cílovému podlaží a výšky zůstanou vůči podlaží stejné
 // (odsazení od podlaží; vršek „N podlaží nad“ zůstane). Vršek navázaný na desku mimo skupinu se převede na
 // pevnou výšku. Kopie se dělá daleko mimo výkres a pak vrátí na místo, aby se nenapojila na originál.
+import { dropPlace } from '../beam/follow.ts';
 import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight, type HeightBinding } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
+import { putElements } from '../model/update.ts';
 import { moveSelection, selectionSize } from '../transform/registry.ts';
 import { fitTops, spansOf } from '../transform/storey-copy.ts';
 import { copyGroupContent, translation } from './copy.ts';
@@ -30,7 +32,13 @@ export function returnFromFar(m: Model, ids: readonly Id[], ctx: CommandContext)
     m,
     ids.filter((id) => !m.openings[id]),
   );
-  return selectionSize(sel) ? moveSelection(m, sel, BACK, ctx) : m;
+  if (!selectionSize(sel)) return m;
+  // Trámy v kopii podlaží stojí volně, bez uloženého umístění (revize 50-1).
+  const beams = (sel.beamIds ?? []).flatMap((id) => {
+    const b = m.elements[id];
+    return b?.category === 'beam' && b.place ? [dropPlace(b)] : [];
+  });
+  return moveSelection(putElements(m, beams), sel, BACK, ctx);
 }
 
 /** Vazba výšky na cílovém podlaží: vršek k desce mimo kopie se převede na pevnou výšku. */

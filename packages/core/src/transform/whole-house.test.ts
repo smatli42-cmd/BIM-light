@@ -1,0 +1,108 @@
+// Celý dům s krovem posunutý, otočený, zrcadlený a zkopírovaný (docs/revize/2026-12-24-data-ai.md): krov dál
+// patří střeše, trámy drží svá umístění a nic nepřibude.
+import { describe, expect, it } from 'vitest';
+import type { Beam } from '../beam/types.ts';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
+import { vec } from '../geometry/index.ts';
+import { sequentialIds } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { CROSS_RULES } from '../rules/cross-rules.ts';
+import { allItems } from '../rules/items.ts';
+import { buildSample } from '../samples/build.ts';
+import { SAMPLES } from '../samples/index.ts';
+
+const beams = (m: Model) => Object.values(m.elements).filter((e): e is Beam => e.category === 'beam');
+
+/** Všechno z modelu ve tvaru výběru. */
+function everything(m: Model): Record<string, string[]> {
+  const sel: Record<string, string[]> = {};
+  for (const it of allItems(m)) {
+    const key = CROSS_RULES[it.kind]?.selectionKey;
+    if (key) (sel[key] ??= []).push(it.id);
+  }
+  return sel;
+}
+
+function run(m: Model, name: string, params: Record<string, unknown>): Model {
+  const e = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds(7) });
+  const r = e.execute(name, { ...everything(m), ...params });
+  if (!r.ok) throw new Error(r.error.message);
+  return e.model;
+}
+
+/** Model, jehož trámy nemají umístění (stojí volně). */
+function unplaced(m: Model): Model {
+  const free = beams(m).map(({ place: _p, ...b }) => [b.id, b] as const);
+  return { ...m, elements: { ...m.elements, ...Object.fromEntries(free) } };
+}
+
+const count = <T>(list: readonly T[], key: (x: T) => string) => {
+  const out: Record<string, number> = {};
+  for (const x of list) out[key(x)] = (out[key(x)] ?? 0) + 1;
+  return out;
+};
+const MIRROR = { mirror: { a: vec(3000, 0), b: vec(3000, 1000) } };
+const TURN = { rotate: { center: vec(0, 0), angleDeg: 90 } };
+const WAYS: [string, string, Record<string, unknown>][] = [
+  ['posun', 'selection.move', { vector: vec(1000, 500) }],
+  ['otočení o 90°', 'selection.transform', TURN],
+  ['zrcadlení', 'selection.transform', MIRROR],
+];
+const model = (key: string) =>
+  buildSample(
+    SAMPLES.find((s) => s.key === key)!,
+    sequentialIds(),
+  );
+
+describe('revize 2026-12-24 RD-81: krov jede se svým domem', () => {
+  const m = model('stresni-okna');
+  it.each(WAYS)('RD-81: %s celého domu krov nezamkne ani nezdvojí', (_n, name, params) => {
+    const kinds = (x: Model) => count(beams(x), (b) => `${b.role} ${b.generator?.locked}`);
+    expect(kinds(run(m, name, params))).toEqual(kinds(m));
+  });
+});
+
+describe('revize 2026-12-24 RD-82: trám drží umístění, jedou-li hostitelé s ním', () => {
+  const m = model('docasne-koty-prvky');
+  const places = (x: Model) => count(beams(x), (b) => b.place?.kind ?? 'volný');
+
+  it.each(WAYS)('RD-82: %s celého domu nechá pozednice, pásky a kleštiny navázané', (_n, name, params) => {
+    expect(places(m).brace).toBeGreaterThan(0);
+    const after = run(m, name, params);
+    expect(places(after)).toEqual(places(m));
+    // Umístění po přepočtu dává stejnou osu jako prostý pohyb trámu.
+    for (const b of beams(run(unplaced(m), name, params))) {
+      const got = after.elements[b.id] as Beam;
+      for (const end of ['start', 'end'] as const)
+        for (const k of ['x', 'y', 'z'] as const) expect(got[end][k]).toBeCloseTo(b[end][k], 0);
+    }
+  });
+
+  it('RD-82: samotný posunutý trám umístění dál ztratí (ruční úprava)', () => {
+    const id = beams(m).find((b) => b.place)?.id ?? '';
+    const e = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds(7) });
+    e.execute('selection.move', { beamIds: [id], vector: vec(100, 0) });
+    expect((e.model.elements[id] as Beam).place).toBeUndefined();
+  });
+});
+
+describe('revize 2026-12-24 RD-83: kopie domu má trámy zakončené na své střeše', () => {
+  it.each([
+    ['posunutá', 'selection.copy', { vector: vec(60000, 0) }],
+    [
+      'otočená',
+      'selection.transform',
+      { ...TURN, rotate: { center: vec(0, 60000), angleDeg: 90 }, copy: true },
+    ],
+  ])('RD-83: %s kopie má stejně řezů ke střeše, a to k nové', (_n, name, params) => {
+    const m = model('tram-v-rezu');
+    const cuts = (x: Model) =>
+      beams(x).flatMap((b) => [b.startCut, b.endCut].flatMap((c) => (c?.kind === 'roof' ? [c.roofId] : [])));
+    const was = cuts(m);
+    expect(was.length).toBeGreaterThan(0);
+    const after = cuts(run(m, name, params));
+    expect(after).toHaveLength(2 * was.length);
+    expect(after.filter((id) => !m.elements[id])).toHaveLength(was.length);
+  });
+});

@@ -42,14 +42,30 @@ export interface BeamFrame {
   readonly left: Vec3;
 }
 
+/** Je osa svislá (sloupek)? Průřez pak drží natočení od osy Y, ne od svislice. */
+const isUpright = (a: Vec3): boolean => Math.abs(a.z) > 0.9999;
+
 /** Místní soustava průřezu (jednotkové vektory). */
 export function beamFrame(start: Vec3, end: Vec3, rotationDeg: number): BeamFrame {
   const a = norm3(sub3(end, start));
-  const world = Math.abs(a.z) > 0.9999 ? { x: 0, y: 1, z: 0 } : { x: 0, y: 0, z: 1 };
+  const world = isUpright(a) ? { x: 0, y: 1, z: 0 } : { x: 0, y: 0, z: 1 };
   const up0 = norm3(sub3(world, mul3(a, dot3(world, a))));
   const t = (rotationDeg * Math.PI) / 180;
   const up = norm3(add3(mul3(up0, Math.cos(t)), mul3(cross3(a, up0), Math.sin(t))));
   return { a, up, left: cross3(up, a) };
+}
+
+/**
+ * Natočení průřezu trámu po otočení nebo zrcadlení půdorysu: `map` převede směr v půdorysu. Šikmý a vodorovný
+ * trám se otočí osou, u zrcadlení se natočení obrátí; svislý sloupek nese směr jen v natočení (RD-80).
+ */
+export function turnedRotation(b: Beam, map: (d: Vec2) => Vec2, mirrored: boolean): number {
+  const f = beamFrame(b.start, b.end, b.rotation);
+  if (!isUpright(f.a)) return mirrored ? -b.rotation : b.rotation;
+  const up = map(f.up);
+  const deg = (Math.atan2(up.y, up.x) * 180) / Math.PI - 90;
+  const turn = Math.round((f.a.z > 0 ? deg : -deg) * 1e6) / 1e6;
+  return turn <= -180 ? turn + 360 : turn + 0;
 }
 
 /** Rozsah průřezu v soustavě (l, h) podle zarovnání k ose. */

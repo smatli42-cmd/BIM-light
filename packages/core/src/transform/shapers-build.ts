@@ -9,12 +9,14 @@ import { copyWallsComposed } from '../commands/wall/copy.ts';
 import { slabOf } from '../commands/slab/shared.ts';
 import { roofOf } from '../commands/roof/shared.ts';
 import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
+import type { PlaceTurn } from '../beam/carry.ts';
 import { dropPlace } from '../beam/follow.ts';
+import { turnedRotation } from '../beam/geometry.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
 import { carryDrains, copyDrains, mappedDrainage } from '../flat-roof/carry.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
 import { detachedSegments, followsWalls, linkedWalls } from '../slab/edge-path.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Slab } from '../slab/types.ts';
@@ -25,7 +27,7 @@ import type { Wall } from '../wall/types.ts';
 import type { WallMotion } from '../wall/propagate.ts';
 import { wallChain } from '../group/placement.ts';
 import { liftRoofs, liftSlabs, liftWalls, mapOpenings } from './movers-build.ts';
-import { relinked, type Relink } from './movers-beam.ts';
+import { relinked, withItsRoof, withPlace, type Relink } from './movers-beam.ts';
 import { mapEdges, mapOutline, mapPath, mapPt, swapLR, type Shaper, type Similarity } from './similar.ts';
 import type { CopyMaps } from './types.ts';
 
@@ -146,21 +148,29 @@ export const roofShaper: Shaper = {
 
 function shapedBeam(b: Beam, t: Similarity): Beam {
   const end = (p: Beam['start']) => ({ ...mapPt(t, p), z: p.z + t.z });
+  const dir = (d: Vec2) => sub(mapPt(t, d), mapPt(t, { x: 0, y: 0 }));
   return {
     ...b,
     start: end(b.start),
     end: end(b.end),
     hAlign: swapLR(t, b.hAlign),
-    rotation: t.mirrored ? -b.rotation : b.rotation,
+    rotation: turnedRotation(b, dir, t.mirrored),
   };
 }
 
+const turnOf = (t: Similarity): PlaceTurn => ({ at: (p) => mapPt(t, p), dz: t.z, mirrored: t.mirrored });
+
 export const beamShaper: Shaper = {
   key: 'beamIds',
-  transform: (model, ids, t) =>
+  transform: (model, ids, t, _ctx, sel) =>
     putElements(
       model,
-      ids.map((id) => lockIfGenerated(dropPlace(shapedBeam(beamOf(model, id), t)))),
+      ids.map((id) => {
+        const was = beamOf(model, id);
+        const b = withPlace(was, dropPlace(shapedBeam(was, t)), sel, turnOf(t));
+        // Krov otočený nebo zrcadlený se svou střechou vede dál generátor, jako při posunu (RD-81).
+        return withItsRoof(model, was, sel) ? b : lockIfGenerated(b);
+      }),
     ),
   copy(model, ids, ts, ctx, maps) {
     const beams = ids.map((id) => beamOf(model, id));
@@ -174,8 +184,8 @@ export const beamShaper: Shaper = {
     );
     const placed = putElements(model, copies);
     const copied = new Set(ids);
-    const fixed = ts.flatMap((_t, i) => {
-      const r: Relink = { m: placed, map: maps[i] as Map<Id, Id>, copied };
+    const fixed = ts.flatMap((t, i) => {
+      const r: Relink = { m: placed, map: maps[i] as Map<Id, Id>, copied, turn: turnOf(t) };
       return beams.map((b, k) => relinked(b, copies[i * beams.length + k] as Beam, r));
     });
     return { model: putElements(model, fixed), created: fixed.map((b) => b.id) };

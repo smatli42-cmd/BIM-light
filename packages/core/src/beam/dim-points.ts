@@ -5,7 +5,7 @@
 // u svislého sloupku rohy průřezu), 4–5 konce osy (u sloupku střed). Hrany 0–3 = boky a čela, hrana 4 = osa.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { beamAxis, beamEndPlane, beamSection } from './geometry.ts';
+import { beamAxis, beamEndPlane, beamFrame, beamSection } from './geometry.ts';
 import type { Beam } from './types.ts';
 
 /** Počet hran (boky, čela, osa) a bodů (rohy, konce osy) kótovatelných u trámu. */
@@ -25,12 +25,15 @@ export function beamDimPoints(model: Model, b: Beam): Vec2[] {
   const d = { x: ax.b.x - ax.a.x, y: ax.b.y - ax.a.y };
   const len = Math.hypot(d.x, d.y);
   if (len < 1) {
-    // Svislý sloupek: „nahoru“ průřezu = sever, levý bok = východ (beamFrame).
+    // Svislý sloupek: rohy průřezu v jeho soustavě, tedy i s natočením (RD-84).
     const c = { x: ax.a.x, y: ax.a.y };
-    const sgn = ax.b.z >= ax.a.z ? 1 : -1;
+    const { left, up } = beamFrame(ax.a, ax.b, b.rotation);
     const [l0, l1] = span(b.hAlign, width);
     const [h0, h1] = span(b.vAlign, height);
-    const at = (l: number, h: number) => ({ x: c.x + l * sgn, y: c.y + h });
+    const at = (l: number, h: number) => ({
+      x: c.x + left.x * l + up.x * h,
+      y: c.y + left.y * l + up.y * h,
+    });
     return [at(l0, h0), at(l1, h0), at(l1, h1), at(l0, h1), c, c];
   }
   const left = { x: -d.y / len, y: d.x / len };
