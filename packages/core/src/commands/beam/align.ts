@@ -1,6 +1,7 @@
 // Změna zarovnání osy hotového trámu (hlášení uživatele 2026-11-28): výchozí je „posunout osu“ – těleso
 // zůstane na místě a posune se jen osa (body start / end); `keepAxis` = osa stojí a těleso se posune
 // (Revit: změna Justification posune nosník). Zakončení konců a schéma jejich parametrů.
+import { beamCutLength, beamSolid } from '../../beam/geometry.ts';
 import { BEAM_END_CUTS, type Beam, type BeamEndCut } from '../../beam/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -20,6 +21,16 @@ export const END_CUT_SCHEMA: JsonSchema = S.object(
   },
   ['kind'],
 );
+
+/**
+ * Trám se zakončením, ze kterého něco zbude (RD-61): prvek za opačným koncem by odřízl celý trám – zmizel by
+ * z kreseb a zůstal jen v seznamech. `m` = model, ve kterém zakončení platí (u rohu s oběma trámy).
+ */
+export function notCutAway(m: Model, b: Beam): Beam {
+  if (!beamSolid(m, b).faces.length || beamCutLength(m, b) < 1)
+    fail('invalid', 'Zakončení by odřízlo celý trám – prvek leží za jeho opačným koncem');
+  return b;
+}
 
 /** Zkontroluje zakončení (prvek musí být trám nebo deska, ne trám sám). */
 export function checkCut(m: Model, b: Pick<Beam, 'id'>, c: BeamEndCut): BeamEndCut {

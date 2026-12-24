@@ -11,7 +11,7 @@ import {
   type BeamEndCut,
   type BeamVAlign,
 } from '../../beam/types.ts';
-import { checkCut, END_CUT_SCHEMA } from './align.ts';
+import { checkCut, notCutAway, END_CUT_SCHEMA } from './align.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { storeyOf } from '../lookup.ts';
@@ -117,6 +117,7 @@ export const beamCreate = defineCommand<BeamCreateParams>({
     if (p.underRoof && model.elements[p.underRoof]?.category !== 'roof')
       fail('not-found', `Střecha ${p.underRoof} neexistuje`);
     const placed = p.underRoof ? { place: { kind: 'underRoof' as const, roofId: p.underRoof } } : {};
+    if (p.startCut || p.endCut) notCutAway(model, { ...beam, ...cuts });
     // Výšku vaznice pod krokvemi dopočítá navázaný přepočet (beam/follow.ts) hned po příkazu.
     return { model: putElements(model, [{ ...beam, ...cuts, ...placed }]), created: [beam.id] };
   },

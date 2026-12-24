@@ -12,7 +12,7 @@ import {
 import type { Model } from '../../model/types.ts';
 import { dropPlace } from '../../beam/follow.ts';
 import { realign } from '../../beam/realign.ts';
-import { checkCut, END_CUT_SCHEMA } from './align.ts';
+import { checkCut, END_CUT_SCHEMA, notCutAway } from './align.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { relinked } from '../../transform/movers-beam.ts';
@@ -73,6 +73,7 @@ function updated(m: Model, old: Beam, p: BeamUpdateParams): Beam {
   checkAxis(next.start, next.end);
   // Osa zadaná rukou nebo těleso posunuté zarovnáním (keepAxis) už neleží podle zdi, střechy ani krokví.
   const free = p.start || p.end || ((p.vAlign || p.hAlign) && p.keepAxis);
+  if (p.startCut || p.endCut) notCutAway(m, next);
   return lockIfGenerated(free ? dropPlace(next) : next);
 }
 

@@ -10,6 +10,7 @@ import { beamBoundaries, beamPlanPath } from '../../trim/boundaries.ts';
 import { extendHit, nearerEnd, type ExtendHit } from '../../trim/plan.ts';
 import type { CommandResult } from '../types.ts';
 import { fail } from '../types.ts';
+import { notCutAway } from './align.ts';
 import { lockIfGenerated } from './shared.ts';
 
 const isVertical = (b: Beam) => Math.hypot(b.end.x - b.start.x, b.end.y - b.start.y) < 1;
@@ -38,5 +39,5 @@ export function extendBeam(
   if (!hit) return fail('invalid', 'Ve směru trámu není žádný trám, ke kterému by se prodloužil');
   const key = hit.end === 'start' ? 'startCut' : 'endCut';
   const next = lockIfGenerated({ ...b, [key]: { kind: 'element', elementId: hit.targetId } });
-  return { model: putElements(model, [next]) };
+  return { model: putElements(model, [notCutAway(model, next)]) };
 }

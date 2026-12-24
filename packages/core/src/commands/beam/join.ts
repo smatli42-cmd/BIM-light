@@ -11,6 +11,7 @@ import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { notCutAway } from './align.ts';
 import { BEAM_IDS, beamOf, checkAxis, lockIfGenerated } from './shared.ts';
 
 type End = 'start' | 'end';
@@ -60,7 +61,7 @@ export const beamCutToRoof = defineCommand<{ beamIds: string[]; roofId?: string 
       const cut: BeamEndCut = { kind: 'roof', roofId };
       const next = { ...b };
       for (const e of ['start', 'end'] as const) if (hit(model, b, e, planes) < REACH) next[cutKey(e)] = cut;
-      return lockIfGenerated(next);
+      return lockIfGenerated(notCutAway(model, next));
     });
     return { model: putElements(model, out) };
   },
@@ -99,7 +100,8 @@ export const beamTrimToElement = defineCommand<{
       const cut: BeamEndCut = isRoof
         ? { kind: 'roofPlane', roofId: target.id }
         : { kind: 'element', elementId: target.id, ...(p.side === 'far' && { side: 'far' as const }) };
-      return lockIfGenerated({ ...b, [cutKey(nearerEnd(model, b, planes))]: cut });
+      const next = { ...b, [cutKey(nearerEnd(model, b, planes))]: cut };
+      return lockIfGenerated(notCutAway(model, next));
     });
     return { model: putElements(model, out) };
   },
@@ -144,7 +146,9 @@ export const beamJoinCorner = defineCommand<{ beamId: string; otherId: string; m
       : { kind: 'miter', elementId: a.id };
     const nextA = lockIfGenerated({ ...ma.beam, [cutKey(ma.end)]: cutA });
     const nextB = lockIfGenerated({ ...mb.beam, [cutKey(mb.end)]: cutB });
-    return { model: putElements(model, [nextA, nextB]) };
+    const joined = putElements(model, [nextA, nextB]);
+    [nextA, nextB].forEach((x) => notCutAway(joined, x));
+    return { model: joined };
   },
 });
 
