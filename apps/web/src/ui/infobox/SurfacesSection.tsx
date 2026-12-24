@@ -7,11 +7,15 @@ import { AppearancePicker } from '../materials/AppearancePicker.tsx';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
 
-/** Název plochy podle klíče (stěna ref / opp, deska top, střecha plane:<i>). */
+/** Název plochy podle klíče (stěna ref / opp, nižší pás ref:<i>, deska top, střecha plane:<i>). */
 export function faceLabel(key: string): string {
   if (key === 'ref') return 'Líc u reference';
   if (key === 'opp') return 'Protější líc';
   if (key === 'top') return 'Horní líc';
+  // Nižší výškový pás stěny (ref:0 = nejnižší, sokl); hlavní pás má klíč bez čísla.
+  const band = /^(ref|opp):(\d+)$/.exec(key);
+  if (band)
+    return `${faceLabel(band[1] as string)} – ${band[2] === '0' ? 'sokl' : `pás ${Number(band[2]) + 1}`}`;
   const plane = /^plane:(\d+)$/.exec(key);
   return plane ? `Rovina střechy ${Number(plane[1]) + 1}` : key;
 }
