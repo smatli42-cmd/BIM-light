@@ -17,6 +17,7 @@ import { lostAnnotations, lostAnnotationsNote, lostRailings, LOST_RAILINGS_NOTE 
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
 import { relinkPieces } from '../furniture/label.ts';
+import { followTerrainLevels } from '../level-dim/terrain-section.ts';
 import { relinkMounts } from '../item/mount-follow.ts';
 import {
   groupAssemblies,
@@ -266,6 +267,8 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
     }
   }
   // Kóty a značky, které na nahrazených prvcích visely a nebyly členy skupiny, zanikly – nikdy potichu (08-2).
+  // Výšková kóta v řezu na kótě terénu skupiny zaniká stejně jako kóta na otvoru (RD-99).
+  m = followTerrainLevels(base, m);
   const lost = lostAnnotations(base, m, replaced);
   if (lost) notes?.push(lostAnnotationsNote(lost));
   // Přenos běží až po přepočtu schodišť: nová schodiště v cílových instancích si otvory ve stropě vyříznou
