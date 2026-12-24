@@ -11,7 +11,7 @@ import { deleteMembers } from './delete.ts';
 import { keepHosted, withOpenings } from './keep-hosted.ts';
 import { keepTops, splitPairs } from './keep-tops.ts';
 import { keepItemMarks } from './keep-marks.ts';
-import { anchors, contentIds, recordOf } from './content.ts';
+import { anchors, contentIds, recordOf, touchedByCommand } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
 import { lostAnnotations, lostAnnotationsNote, lostRailings, LOST_RAILINGS_NOTE } from './follow-notes.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
@@ -94,7 +94,7 @@ type Change = { kind: 'none' } | { kind: 'moved'; v: Vec3 } | { kind: 'content' 
  * Změna instance: žádná, posun celé instance (všechny prvky s kotevními body o stejný vektor, ostatní – otvory,
  * kóty – beze změny), nebo změna obsahu (i otvor ve stěně skupiny, nový otvor, místnost, kóta).
  */
-function changeOf(before: Model, after: Model, g: Group): Change {
+export function changeOf(before: Model, after: Model, g: Group): Change {
   const was = contentIds(before, g.id);
   const now = contentIds(after, g.id);
   const same = sameSet(was, now);
@@ -239,8 +239,17 @@ export function keepLabels(
   return relinkMounts(relinkPieces(keepItemMarks(held, prev, map, fresh), map), map);
 }
 
-/** Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. */
-export function followGroups(before: Model, input: Model, ctx: CommandContext, notes?: string[]): Model {
+/**
+ * Po příkazu: úklid, posun instancí a přenos změny obsahu propojených instancí. Zdroj přenosu je instance, kterou
+ * změnil sám příkaz (`raw` = model hned po něm), až pak ta, kterou změnil jen navázaný přepočet (08-4).
+ */
+export function followGroups(
+  before: Model,
+  input: Model,
+  ctx: CommandContext,
+  notes?: string[],
+  raw: Model = input,
+): Model {
   let m = pruneGroups(input);
   if (!Object.keys(m.groups).length) return m;
   const sources = new Map<Id, Group>();
@@ -251,7 +260,11 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
     if (!was || was.placement !== g.placement || was.typeId !== g.typeId) continue;
     const c = changeOf(before, m, g);
     if (c.kind === 'moved') m = withPlacementShift(m, g, c.v);
-    else if (c.kind === 'content' && !sources.has(g.typeId)) sources.set(g.typeId, g);
+    else if (c.kind === 'content') {
+      const first = sources.get(g.typeId);
+      const byCommand = (x: Group) => !!raw.groups[x.id] && touchedByCommand(before, raw, x.id);
+      if (!first || (!byCommand(first) && byCommand(g))) sources.set(g.typeId, g);
+    }
   }
   if (!sources.size) return m;
   const base = m;

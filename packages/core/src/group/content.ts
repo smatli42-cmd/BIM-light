@@ -5,6 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Vec3 } from './copy.ts';
 import { leafMembers } from './members.ts';
+import { sameContent } from './same-content.ts';
 import { railingsOnStairs } from './stairs.ts';
 
 /** Záznam prvku libovolného druhu (prvek, schodiště, zábradlí, otvor, místnost, kóta, otvor v desce, elektro…). */
@@ -38,6 +39,15 @@ export function contentIds(m: Model, groupId: Id): Id[] {
   for (const r of railingsOnStairs(m, stairs)) set.add(r.id);
   for (const o of Object.values(m.openings)) if (walls.has(o.hostId)) set.add(o.id);
   return [...set];
+}
+
+/** Změnil obsah instance sám příkaz (`raw` = model hned po něm), ne až navázaný přepočet? */
+export function touchedByCommand(before: Model, raw: Model, id: Id): boolean {
+  const [was, now] = [contentIds(before, id), contentIds(raw, id)];
+  return (
+    was.length !== now.length ||
+    was.some((x, i) => x !== now[i] || !sameContent(before, raw, recordOf(before, x), recordOf(raw, x)))
+  );
 }
 
 const flat = (p: { x: number; y: number }) => ({ x: p.x, y: p.y, z: 0 });

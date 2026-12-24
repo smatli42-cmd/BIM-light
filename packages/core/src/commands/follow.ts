@@ -14,6 +14,8 @@ import { followLabels } from '../furniture/label-follow.ts';
 import { followTypeMarks } from '../furniture/type-marks.ts';
 import { pruneLabelOffsets } from '../section-label/offsets.ts';
 import { followGroups } from '../group/follow.ts';
+import { rivalSources } from '../group/rival-sources.ts';
+import { followInTurn } from '../group/in-turn.ts';
 import { followMounts } from '../item/mount-follow.ts';
 import type { Model } from '../model/types.ts';
 import { followOpenings } from '../opening/follow.ts';
@@ -31,6 +33,13 @@ import type { CommandContext } from './types.ts';
  * upozornění, co cestou zaniklo (nikdy potichu – revize 39-1, 08-2).
  */
 export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: string[]): Model {
+  const own: string[] = [];
+  const m = followOnce(b, after, ctx, own);
+  notes?.push(...own.filter((n, i) => own.indexOf(n) === i && !notes.includes(n)));
+  return m;
+}
+
+function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]): Model {
   const id = ctx.newId;
   const framed = followRoofFrames(
     b,
@@ -67,7 +76,13 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   );
   // Popisky nábytku za svými kusy ještě před přenosem mezi instancemi skupin (ten je kopíruje i s kusy).
   const cut = followLabels(b, followBeamCuts(b, cabs));
-  const linked = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes);
+  // Příkaz změnil víc propojených instancí téže skupiny: změny se provedou po jedné, jako postupné příkazy (08-4).
+  const rivals = rivalSources(b, after, cut);
+  if (rivals) {
+    notes.length = 0;
+    return followInTurn(b, after, rivals, (from, to) => followAll(from, to, ctx, notes));
+  }
+  const linked = followGroups(b, followElevations(b, followTerrainLevels(b, cut), id), ctx, notes, after);
   // Předmět mimo skupinu na kusu, který přenos nahradil nebo smazal (RD-17).
   const grouped = linked === cut ? linked : followMounts(cut, linked, notes);
   // Přenos mezi instancemi skupin maže a kopíruje prvky – umístění a zakončení trámů se zkontrolují ještě jednou.
