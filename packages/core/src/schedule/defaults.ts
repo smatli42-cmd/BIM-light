@@ -3,6 +3,7 @@
 // Jsou to obyčejná data – uživatel (i AI) je upraví, smaže nebo přidá další stejným mechanismem.
 import { DEFAULT_FILTER, type ScheduleDef } from './types.ts';
 import { CUT_LIST_SCHEDULE, TIMBER_SECTIONS_SCHEDULE } from './cut-list.ts';
+import { FOOTINGS_SOURCE } from './source-footings.ts';
 import { ROOF_LINES_SCHEDULE, ROOF_PLANES_SCHEDULE } from './source-roofs.ts';
 
 /** Výkaz desek (D4): po typech se součty ploch, obvodu a objemu. */
@@ -168,6 +169,19 @@ export const DRAINS_SCHEDULE: ScheduleDef = {
   minOpeningArea: 0,
 };
 
+/** Výkaz základů (pasy, patky, podkladní vrstvy, výkop): po označeních a rozměrech, bez základů prázdný. */
+export const FOOTINGS_SCHEDULE: ScheduleDef = {
+  id: 'schedule-footings',
+  name: 'Výkaz základů',
+  source: 'footings',
+  fields: FOOTINGS_SOURCE.defaultFields ?? [],
+  groupBy: FOOTINGS_SOURCE.defaultGroupBy ?? [],
+  itemize: false,
+  sortBy: 'mark',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+};
+
 export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   {
     id: 'schedule-walls',
@@ -203,6 +217,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
     minOpeningArea: 0,
   },
   SLABS_SCHEDULE,
+  FOOTINGS_SCHEDULE,
   ROOMS_SCHEDULE,
   ROOM_FINISHES_SCHEDULE,
   COVERINGS_SCHEDULE,

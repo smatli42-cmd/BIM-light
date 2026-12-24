@@ -7,6 +7,7 @@ type Obj = Record<string, unknown>;
 /** Výkazy přidané později vlastní migrací (krok 13 je nesmí přidat – zmrazený výsledek, revize 03-3). */
 const LATER: ReadonlySet<string> = new Set([
   'schedule-room-finishes',
+  'schedule-footings',
   'schedule-roof-windows',
   'schedule-drains',
   'schedule-roof-planes',
