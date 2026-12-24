@@ -5,6 +5,7 @@ import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { RoofGeometry } from '../roof/planes.ts';
 import type { Roof } from '../roof/types.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
+import { crossed } from './strips.ts';
 
 /** Odsazení hranice přesahu typu střechy (mm, + ven). */
 export const overhangOffset = (model: Model, roof: Roof): number =>
@@ -39,12 +40,11 @@ export function overhangEdges(geo: RoofGeometry, plane: number): { eave: number[
     return !!e && (before ? cross(e, own) : cross(own, e)) > 1e-9;
   };
   const side = [prev, next].filter((j, k) => j !== plane && !geo.edges[j]?.gable && convex(j, k === 0));
-  // Mezištít stupňovitého domu patří jen vyššímu křídlu: rovina, jejíž okap
-  // pokračuje za jeho přímku, přes něj nepřesahuje.
-  const within = (j: number) => {
-    const g = geo.edges[j];
-    return !!g && [own.a, own.b].every((q) => g.n.x * q.x + g.n.y * q.y > g.c - 1);
-  };
-  const gable = p.bounds.flatMap((b) => (b.kind === 'gable' && within(b.edge) ? [b.edge] : []));
+  // Mezištít stupňovitého domu patří jen vyššímu křídlu (nižší o něj končí); rovina, jejíž okap pokračuje
+  // za jeho přímku, má přesah jen v pásu (strips.ts).
+  const gable = p.bounds.flatMap((b) => {
+    const g = b.kind === 'gable' && !b.abut ? geo.edges[b.edge] : undefined;
+    return b.kind === 'gable' && g && !crossed(own, g) ? [b.edge] : [];
+  });
   return { eave: [plane, ...side], gable: [...new Set(gable)].filter((g) => !side.includes(g)) };
 }

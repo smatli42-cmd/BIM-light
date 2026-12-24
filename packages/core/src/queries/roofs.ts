@@ -67,7 +67,9 @@ export const roofPlanes = defineQuery<{ roofId: string }, unknown>({
     'Spočítané roviny střechy (vážený straight skeleton): u každé roviny hrana obrysu (edge), sklon, obrys ' +
     'v referenční rovině (3D body, absolutní z v mm, s přesahy), jednotková normála, výška okapu eaveZ a ' +
     'plocha (m²). Hrany střechy lines s druhem eave = okap, gable = štítová hrana, ridge = hřeben, hip = ' +
-    'nároží, valley = úžlabí, délkou (mm) a rovinami po stranách; gables = svislé štíty v referenční čáře.',
+    'nároží, valley = úžlabí, délkou (mm) a rovinami po stranách; abut = nižší rovina tu jen končí o stěnu ' +
+    'mezištítu. gables = svislé štíty v referenční čáře; edge za počtem hran obrysu = štítek v místě, kde se ' +
+    'odskok půdorysu mezi okapy různého sklonu ztratí (stěnu pod něj kreslí uživatel jako pod každý štít).',
   group: 'Střecha',
   params: S.object({ roofId: S.id }, ['roofId']),
   run: (m, p) => {
@@ -93,6 +95,7 @@ export const roofPlanes = defineQuery<{ roofId: string }, unknown>({
         b: p3(l.b),
         length: r1(Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y, l.b.z - l.a.z)),
         planes: l.planes,
+        ...(l.abut && { abut: true }),
       })),
       gables: g.gables.map((q) => ({ edge: q.edge, polygon: q.polygon.map(p3) })),
     };

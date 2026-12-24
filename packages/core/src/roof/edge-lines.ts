@@ -54,3 +54,10 @@ export function roofEdgeLines(roof: Pick<Roof, 'outline' | 'edges'>): EdgeLine[]
     };
   });
 }
+
+/** Štítek odskoku jako svislá hrana bez délky a přesahu (roof/skeleton-wave.ts `stepBetween`). */
+export function stepLine(d: Vec2, n: Vec2, c: number): EdgeLine {
+  const a = { x: n.x * c, y: n.y * c };
+  const flat = { slope: 0, tan: 0, overhang: 0, gable: true, halfhip: false, lift: 0 };
+  return { a, b: a, d, n, c, ...flat, contains: () => false };
+}

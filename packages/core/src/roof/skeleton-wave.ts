@@ -58,3 +58,17 @@ export function vertex(E: readonly Edge[], ein: number, eout: number, p: Vec2, t
   const same = dot(a.n, b.n) > 0;
   return { p, t0: t, w: same ? mul(a.n, va) : { x: 0, y: 0 }, ein, eout, reflex, degenerate: !same };
 }
+
+/**
+ * Svislý štítek mezi dvěma rovnoběžnými hranami stejného směru, které jdou z bodu p různou rychlostí (odskok
+ * půdorysu s různými sklony): stojící hrana kolmo k nim, vnitřkem ke strmější – vyšší – rovině. Jinak null.
+ */
+export function stepBetween(E: readonly Edge[], ein: number, eout: number, p: Vec2, t: number): Edge | null {
+  const a = E[ein] as Edge;
+  const b = E[eout] as Edge;
+  const ahead = speedAt(a, t) - speedAt(b, t);
+  if (Math.abs(cross(a.n, b.n)) > 1e-9 || dot(a.n, b.n) < 0 || Math.abs(ahead) < 1e-6) return null;
+  const d = mul(a.n, ahead > 0 ? -1 : 1);
+  const n = { x: -d.y, y: d.x };
+  return { d, n, c: dot(n, p), v: 0, start: 0 };
+}

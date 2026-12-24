@@ -102,7 +102,7 @@ export function cutAtJoins<T extends RoofSolid>(model: Model, roof: Roof, solids
 function jointPlanes(j: RoofJoinPair): Plane3[] {
   const own = j.main.geo.planes.find((p) => p.edge === j.main.plane);
   const e = j.main.geo.edges[j.main.plane] as EdgeLine;
-  const others = (own?.bounds ?? []).flatMap((b) => (b.kind === 'plane' ? [b.plane] : []));
+  const others = (own?.bounds ?? []).flatMap((b) => (b.kind === 'plane' && !b.overlap ? [b.plane] : []));
   return others.flatMap((o) => {
     const other = { geo: j.main.geo, plane: o };
     const l0 = meetLine(faceAt(j.main, 0), faceAt(other, 0));

@@ -10,6 +10,7 @@ import type { Roof } from '../roof/types.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { insideEdge, outsideEdge, overhangEdges } from './edges.ts';
+import { overhangStrips } from './strips.ts';
 
 /** Výchozí šířka krajní krokve v přesahu štítu (mm), když střecha nemá krov. */
 export const DEFAULT_RAFTER_WIDTH = 80;
@@ -45,7 +46,17 @@ export function rafterPieces(geo: RoofGeometry, plane: number, offset: number, w
       ...inside(gable.slice(0, k)),
     ],
   }));
-  return [...eaves, ...gables];
+  // Pás u mezištítu (strips.ts): krajní krokev jen nad nižším křídlem.
+  const strips = overhangStrips(geo, plane).map((s) => ({
+    kind: 'gable' as const,
+    keep: [
+      outsideEdge(edge(s.edge), offset),
+      gableStrip(edge(s.edge), width),
+      ...inside([...eave, ...gable]),
+      s.above,
+    ],
+  }));
+  return [...eaves, ...gables, ...strips];
 }
 
 /** Šířka krajní krokve: krov střechy s krokvemi (šířka typu krokví), jinak typ střechy, jinak 80 mm. */

@@ -6,6 +6,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { EdgeLine } from './edge-lines.ts';
+import { gableAt } from './bounds.ts';
 import { roofGeometry, type RoofBound, type RoofGeometry, type RoofPlane } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { triangulate } from './triangulate.ts';
@@ -76,8 +77,8 @@ class Planes {
     if (b.kind === 'eave') return this.eave(p);
     if (b.kind === 'plane') return this.face(b.plane, d);
     if (this.join && b.edge === this.join.edge) return dormerBound(this.join.pair, d);
-    const e = this.geo.edges[b.edge] as EdgeLine;
-    return { n: { x: e.n.x, y: e.n.y, z: 0 }, k: e.c - e.overhang };
+    const { n, k } = gableAt(this.geo, b);
+    return { n: { x: n.x, y: n.y, z: 0 }, k };
   }
 
   /**

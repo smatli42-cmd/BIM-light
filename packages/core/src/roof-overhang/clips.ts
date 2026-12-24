@@ -19,6 +19,7 @@ export { insideEdge, outsideEdge, overhangEdges, overhangOffset } from './edges.
 import { rafterMaterial, rafterPieces, rafterWidth, type RafterPiece } from './rafters.ts';
 import { layerOverhang } from './layer-overhang.ts';
 import { roofWallJunction } from './walls.ts';
+import { overhangStrips, slideStrips, stripCuts, type StripCut } from './strips.ts';
 export { layerOverhang } from './layer-overhang.ts';
 
 export interface OverhangClip {
@@ -27,6 +28,9 @@ export interface OverhangClip {
   /** Vrstvy „končí u stěny“ pod první vrstvou v přesahu končí na vnitřním líci stěny (walls.ts). */
   readonly inner: ReadonlySet<number>;
   readonly wallKeep: readonly HalfSpace[];
+  /** Pásy přesahu u mezištítů: čelo se posune na hranici přesahu / na vnitřní líc stěny. */
+  readonly strips: readonly StripCut[];
+  readonly wallStrips: readonly StripCut[];
   /** Vrstvy, které v přesahu končí, a vrstvy „jen krokve“ (vnitřek jako končí + díly krokví). */
   readonly stop: ReadonlySet<number>;
   readonly rafters: ReadonlySet<number>;
@@ -60,7 +64,10 @@ export function overhangClips(
     const keep = edges.map(([, e]) => insideEdge(e, offset));
     const wallKeep = edges.map(([i, e]) => wallFace(e, offset, j?.inner.get(i)));
     const pieces = rafters.size ? rafterPieces(geo, p.edge, offset, width) : [];
-    return { plane: p.edge, keep, inner, wallKeep, stop, rafters, pieces };
+    const band = overhangStrips(geo, p.edge);
+    const strips = stripCuts(geo, band, (_, e) => insideEdge(e, offset).k);
+    const wallStrips = stripCuts(geo, band, (i, e) => wallFace(e, offset, j?.inner.get(i)).k);
+    return { plane: p.edge, keep, inner, wallKeep, strips, wallStrips, stop, rafters, pieces };
   });
 }
 
@@ -78,7 +85,10 @@ export function clipOverhang<T extends LayerPrism & { plane: number; layer: numb
 ): T[] {
   const c = clips.find((x) => x.plane === s.plane);
   if (!c || (!c.stop.has(s.layer) && !c.rafters.has(s.layer))) return [s];
-  const inner = clipPrismAll(s, c.inner.has(s.layer) ? c.wallKeep : c.keep);
+  const atWall = c.inner.has(s.layer);
+  const cuts = atWall ? c.wallStrips : c.strips;
+  const body = cuts.length ? { bottom: slideStrips(s.bottom, cuts), top: slideStrips(s.top, cuts) } : s;
+  const inner = clipPrismAll(body, atWall ? c.wallKeep : c.keep);
   const out = inner ? [{ ...s, ...inner }] : [];
   if (!c.rafters.has(s.layer)) return out;
   const materialId = material(s.layer);

@@ -7,9 +7,11 @@ import type { Model } from '../model/types.ts';
 import type { RoofGeometry } from '../roof/planes.ts';
 import { roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
+import type { HalfSpace } from '../slab-roof/joint.ts';
 import { layerOverhang } from './clips.ts';
 import { insideEdge, overhangEdges, overhangOffset } from './edges.ts';
 import { rafterMaterial, rafterWidth } from './rafters.ts';
+import { overhangStrips } from './strips.ts';
 
 /** Vrstva „jen krokve“ v místě přesahu: index, materiál a druh (okap / štít). */
 export interface OverhangRafter {
@@ -38,14 +40,14 @@ export function overhangZone(
   if (roof.joinRoof) return null;
   const offset = overhangOffset(model, roof);
   const { eave, gable } = overhangEdges(geo, plane);
+  const below = (h: HalfSpace) => h.n.x * q.x + h.n.y * q.y < h.k - 0.5;
   const out = (is: readonly number[]) =>
     is.some((i) => {
       const e = geo.edges[i];
-      if (!e) return false;
-      const h = insideEdge(e, offset);
-      return h.n.x * q.x + h.n.y * q.y < h.k - 0.5;
+      return !!e && below(insideEdge(e, offset));
     });
-  const kind: OverhangZone['kind'] | null = out(eave) ? 'eave' : out(gable) ? 'gable' : null;
+  const inStrip = () => overhangStrips(geo, plane).some((s) => out([s.edge]) && !below(s.above));
+  const kind: OverhangZone['kind'] | null = out(eave) ? 'eave' : out(gable) || inStrip() ? 'gable' : null;
   if (!kind) return null;
   const layers = roofLayers(model, roof);
   const first = layers.findIndex((_, i) => layerOverhang(layers, i, model.materials) !== 'stop');

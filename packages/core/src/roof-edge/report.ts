@@ -5,6 +5,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { insideEdge, overhangEdges, overhangOffset } from '../roof-overhang/edges.ts';
+import { overhangStrips, slideStrips, stripCuts } from '../roof-overhang/strips.ts';
 import { roofSoffits } from '../roof-overhang/soffit.ts';
 import type { RoofLineKind } from '../roof/lines.ts';
 import { roofGeometry, type RoofGeometry } from '../roof/planes.ts';
@@ -93,7 +94,12 @@ export function roofPlaneAreas(
     const keep = roof.joinRoof
       ? []
       : [...eave, ...gable].flatMap((i) => (geo.edges[i] ? [insideEdge(geo.edges[i], offset)] : []));
-    const inner = keep.reduce<Vec2[]>((poly, h) => clipHalf(poly, h), [...p.polygon]);
+    const strips = roof.joinRoof ? [] : overhangStrips(geo, p.edge);
+    const body = slideStrips(
+      p.polygon,
+      stripCuts(geo, strips, (_, e) => insideEdge(e, offset).k),
+    );
+    const inner = keep.reduce<Vec2[]>((poly, h) => clipHalf(poly, h), body);
     const main = inner.length < 3 ? 0 : Math.min(area, Math.abs(signedArea(inner)) / p.normal.z / 1e6);
     const soffit = (kind: 'eave' | 'gable') =>
       soffits
@@ -119,7 +125,9 @@ export function roofLineLengths(
 ): RoofLineLength[] {
   const gutter = model.roofTypes[roof.typeId]?.edgeProfiles?.gutter;
   const joined = roof.joinRoof?.edge;
-  return geo.lines.map((l) => ({
+  // Nižší rovina u mezištítu lištu nemá, nad ní přesahuje vyšší.
+  const lines = geo.lines.filter((l) => !l.abut);
+  return lines.map((l) => ({
     kind: l.kind,
     length: Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y, l.b.z - l.a.z) / 1000,
     element: l.kind === 'eave' && gutter && l.planes[0] !== joined ? gutterName(gutter) : ELEMENT[l.kind],

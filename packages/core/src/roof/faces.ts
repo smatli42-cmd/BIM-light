@@ -20,9 +20,21 @@ export function faceLoop(sk: Skeleton, pts: readonly Vec2[], i: number): Vec3[] 
   const p0 = pts[i] as Vec2;
   const p1 = pts[(i + 1) % pts.length] as Vec2;
   const start: Vec3 = { ...p0, z: 0 };
-  const segs = (sk.faceSegs[i] ?? []).filter(([a, b]) => !near(a, b));
+  return follow(segsOf(sk, i), start, { ...p1, z: 0 });
+}
+
+/** Obrys štítku odskoku (svislá stěna bez hrany obrysu); null = štítek hned zanikl. */
+export function stepLoop(sk: Skeleton, i: number): Vec3[] | null {
+  const [first, ...rest] = segsOf(sk, i);
+  return first ? follow(rest, first[0], first[1]) : null;
+}
+
+const segsOf = (sk: Skeleton, i: number) => (sk.faceSegs[i] ?? []).filter(([a, b]) => !near(a, b));
+
+/** Smyčka z úseček od úsečky start → second zpět do začátku. */
+function follow(segs: readonly (readonly [Vec3, Vec3])[], start: Vec3, second: Vec3): Vec3[] | null {
   const used = new Set<number>();
-  const loop: Vec3[] = [start, { ...p1, z: 0 }];
+  const loop: Vec3[] = [start, second];
   for (let guard = 0; guard <= segs.length; guard++) {
     const cur = loop[loop.length - 1] as Vec3;
     const prev = loop[loop.length - 2] as Vec3;

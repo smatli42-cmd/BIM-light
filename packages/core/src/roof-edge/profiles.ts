@@ -72,23 +72,17 @@ type Tri = [number, number, number];
 
 const key = (p: Vec3) => `${Math.round(p.x)}|${Math.round(p.y)}|${Math.round(p.z)}`;
 
-/** Okapy a štíty s vodorovným směrem ven (od těžiště roviny); napojená hrana vikýře se vynechá. */
+/** Okapy a štíty s vodorovným směrem ven (vpravo od hrany); napojená hrana vikýře se vynechá. */
 export function edgeRuns(roof: Roof, geo: RoofGeometry): Run[] {
   return geo.lines.flatMap((line) => {
-    if (line.kind !== 'eave' && line.kind !== 'gable') return [];
+    if ((line.kind !== 'eave' && line.kind !== 'gable') || line.abut) return [];
     const plane = line.planes[0] as number;
     if (roof.joinRoof && roof.joinRoof.edge === plane && line.kind === 'eave') return [];
-    const p = geo.planes.find((q) => q.edge === plane);
     const dx = line.b.x - line.a.x;
     const dy = line.b.y - line.a.y;
     const len = Math.hypot(dx, dy);
-    if (!p || len < 1) return [];
-    const n = p.polygon.length;
-    const cx = p.polygon.reduce((s, q) => s + q.x, 0) / n - (line.a.x + line.b.x) / 2;
-    const cy = p.polygon.reduce((s, q) => s + q.y, 0) / n - (line.a.y + line.b.y) / 2;
-    const left = { x: -dy / len, y: dx / len };
-    const out = left.x * cx + left.y * cy > 0 ? { x: -left.x, y: -left.y } : left;
-    return [{ line, out, plane }];
+    if (len < 1) return [];
+    return [{ line, out: { x: dy / len, y: -dx / len }, plane }];
   });
 }
 

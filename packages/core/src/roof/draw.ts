@@ -99,7 +99,7 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
   const holes = [...roofHoles(model, roof.id), ...roofWindowHoles(model, roof.id)];
   const out: Primitive[] = [];
-  for (const l of classifyLines(top, geo.edges, geo))
+  for (const l of classifyLines(top, geo.edges, geo).filter((x) => !x.abut))
     for (const [a, b, above] of split(l.a, l.b, cut)) out.push(...seen(a, b, above, ROLE[l.kind]));
   for (const p of cutStroke ? geo.planes : []) {
     const sec = 1 / p.normal.z;

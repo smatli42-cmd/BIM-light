@@ -1,21 +1,18 @@
 // Roviny střechy z modelu (rozhodnutí 11, návrh S1): kostra obrysu referenční čáry (skeleton.ts), přesahy
-// prodlouží roviny za referenční čáru (bod na hraně se posune o přesah ven, rohy v corners.ts),
+// prodlouží roviny za referenční čáru (obrys a hranice rovin v bounds.ts),
 // okap = výška ref. čáry − přesah × tg sklonu. Výsledek čte kresba, řez, 3D, dotaz roof.planes a později krov.
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { faceLoop, loopArea, simplifyLoop } from './faces.ts';
+import { planeBounds, planeOutline, type RoofBound } from './bounds.ts';
+import { faceLoop, loopArea, simplifyLoop, stepLoop } from './faces.ts';
 import { straightSkeleton, type Vec3 } from './skeleton.ts';
-import { roofEdgeLines, type EdgeLine } from './edge-lines.ts';
-import { cornerOf, effectiveEdges } from './corners.ts';
-import { breakCorner, onBreak, splitHalfHip } from './halfhip.ts';
+import { roofEdgeLines, stepLine, type EdgeLine } from './edge-lines.ts';
+import { effectiveEdges } from './corners.ts';
+import { splitHalfHip } from './halfhip.ts';
 import { classifyLines, type RoofLine } from './lines.ts';
 import type { Roof } from './types.ts';
 
-/** Hranice roviny: okap, štít (hrana obrysu) nebo sousední rovina (index hrany obrysu). */
-export type RoofBound =
-  | { readonly kind: 'eave' }
-  | { readonly kind: 'gable'; readonly edge: number }
-  | { readonly kind: 'plane'; readonly plane: number };
+export type { RoofBound } from './bounds.ts';
 
 export interface RoofPlane {
   /** Index hrany obrysu, ze které rovina vychází. */
@@ -34,6 +31,7 @@ export interface RoofPlane {
 }
 
 export interface RoofGable {
+  /** Hrana obrysu; index od počtu hran výš = štítek odskoku (`steps`). */
   readonly edge: number;
   /** Svislý trojúhelník (lichoběžník) štítu v referenční čáře, absolutní z. */
   readonly polygon: readonly Vec3[];
@@ -46,6 +44,8 @@ export interface RoofGeometry {
   readonly lines: readonly RoofLine[];
   readonly gables: readonly RoofGable[];
   readonly edges: readonly EdgeLine[];
+  /** Svislé štítky mezi rovnoběžnými okapy různého sklonu (odskok půdorysu). */
+  readonly steps: readonly EdgeLine[];
 }
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -54,47 +54,6 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 export function planeZ(g: Pick<RoofGeometry, 'refZ' | 'edges'>, i: number, q: Vec2): number {
   const e = g.edges[i] as EdgeLine;
   return g.refZ + e.lift + e.tan * (dot(e.n, q) - e.c);
-}
-
-/** Kdo sdílí úsečku a→b: jiná rovina kostry, která má na své hranici její střed. */
-function boundOf(
-  loops: readonly (Vec3[] | null)[],
-  i: number,
-  a: Vec3,
-  b: Vec3,
-  gable: (j: number, a: Vec3, b: Vec3) => boolean,
-) {
-  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  const j = loops.findIndex(
-    (l, k) =>
-      k !== i &&
-      !!l &&
-      l.some((p, x) => {
-        const q = l[(x + 1) % l.length] as Vec3;
-        const len = Math.hypot(q.x - p.x, q.y - p.y);
-        const d = Math.hypot(m.x - p.x, m.y - p.y) + Math.hypot(q.x - m.x, q.y - m.y) - len;
-        return len > 1e-6 && d < 0.5;
-      }),
-  );
-  if (j < 0) return { kind: 'eave' } as const;
-  return gable(j, a, b) ? ({ kind: 'gable', edge: j } as const) : ({ kind: 'plane', plane: j } as const);
-}
-
-/** Body obrysu roviny f posunuté o přesah (rohy obrysu okapu, zlomy polovalby). */
-function shiftLoop(
-  edges: readonly EdgeLine[],
-  face: readonly Vec3[],
-  bounds: readonly RoofBound[],
-  f: number,
-) {
-  const n = face.length;
-  return face.map((p, k) => {
-    const h = edges.findIndex((e) => onBreak(e, p));
-    if (h < 0) return cornerOf(edges, p);
-    const near = [bounds[(k + n - 1) % n], bounds[k]].find((b) => b?.kind === 'plane');
-    const other = h === f ? (near?.kind === 'plane' ? near.plane : -1) : f;
-    return breakCorner(edges, p, h, other);
-  });
 }
 
 /** Mezipaměť: střecha je neměnný objekt, geometrie závisí jen na ní a výšce podlaží (skeleton je drahý). */
@@ -117,38 +76,46 @@ function computeGeometry(roof: Roof, refZ: number): RoofGeometry {
     edges.map((e) => (e.gable && !e.halfhip ? 0 : 1 / e.tan)),
     edges.map((e) => e.lift),
   );
-  const loops = pts.map((_, i) => faceLoop(sk, pts, i)).map((l) => (l ? simplifyLoop(l) : null));
-  // Štít je hranice svislá; u polovalby jen část pod zlomem.
-  const isGable = (j: number, a: Vec3, b: Vec3) => {
-    const e = edges[j];
-    return !!e?.gable && (!e.halfhip || Math.max(a.z, b.z) <= e.lift + 1);
-  };
+  const steps = sk.steps.map((s) => stepLine(s.d, s.n, s.c));
+  const g = { refZ, edges, steps };
+  const loops = [
+    ...pts.map((_, i) => faceLoop(sk, pts, i)),
+    ...steps.map((_, k) => stepLoop(sk, pts.length + k)),
+  ];
+  return { ...g, ...facesOf(g, loops) };
+}
+
+type Walls = Pick<RoofGeometry, 'refZ' | 'edges' | 'steps'>;
+
+/** Roviny a štíty ze smyček kostry (z = výška nad referenční čárou). */
+function facesOf(g: Walls, loops: readonly (Vec3[] | null)[]) {
   const planes: RoofPlane[] = [];
   const gables: RoofGable[] = [];
-  const g = { refZ, edges };
+  const gable = (edge: number, wall: readonly Vec3[]) => {
+    if (Math.max(...wall.map((p) => p.z)) > 1)
+      gables.push({ edge, polygon: simplifyLoop(wall).map((p) => ({ ...p, z: g.refZ + p.z })) });
+  };
   loops.forEach((loop, i) => {
-    const e = edges[i] as EdgeLine;
     if (!loop) return;
-    let face: Vec3[] = loop;
-    if (e.gable) {
-      const part = e.halfhip ? splitHalfHip(loop, e.lift) : null;
-      const wall = part ? part.gable : loop;
-      if (Math.max(...wall.map((p) => p.z)) > 1)
-        gables.push({ edge: i, polygon: wall.map((p) => ({ ...p, z: refZ + p.z })) });
-      if (!part) return;
-      face = part.hip;
-    }
-    const bounds: RoofBound[] = face.map((p, k) =>
-      k === 0 ? { kind: 'eave' } : boundOf(loops, i, p, face[(k + 1) % face.length] as Vec3, isGable),
-    );
-    const polygon = shiftLoop(edges, face, bounds, i).map((q) => ({ x: q.x, y: q.y, z: planeZ(g, i, q) }));
-    const sec = Math.sqrt(1 + e.tan * e.tan);
-    const normal = { x: (-e.tan * e.n.x) / sec, y: (-e.tan * e.n.y) / sec, z: 1 / sec };
-    const area = Math.abs(loopArea(polygon)) * sec;
-    const eaveZ = e.halfhip ? (polygon[0]?.z ?? refZ) : refZ - e.overhang * e.tan;
-    planes.push({ edge: i, slope: e.slope, polygon, bounds, normal, eaveZ, area });
+    const e = g.edges[i];
+    const part = e?.halfhip ? splitHalfHip(loop, e.lift) : null;
+    if (!e || e.gable) gable(i, part ? part.gable : loop);
+    if (!e || (e.gable && !part)) return;
+    planes.push(planeOf(g, loops, i, part ? part.hip : loop));
   });
-  return { refZ, planes, gables, edges, lines: classifyLines(planes, edges, g) };
+  return { planes, gables, lines: classifyLines(planes, g.edges, g) };
+}
+
+function planeOf(g: Walls, loops: readonly (Vec3[] | null)[], i: number, loop: readonly Vec3[]): RoofPlane {
+  const e = g.edges[i] as EdgeLine;
+  const b = planeBounds(g, loops, i, loop);
+  const { pts, bounds } = planeOutline(g, loops, i, b.face, b.bounds);
+  const polygon = pts.map((q) => ({ x: q.x, y: q.y, z: planeZ(g, i, q) }));
+  const sec = Math.sqrt(1 + e.tan * e.tan);
+  const normal = { x: (-e.tan * e.n.x) / sec, y: (-e.tan * e.n.y) / sec, z: 1 / sec };
+  const area = Math.abs(loopArea(polygon)) * sec;
+  const eaveZ = e.halfhip ? (polygon[0]?.z ?? g.refZ) : g.refZ - e.overhang * e.tan;
+  return { edge: i, slope: e.slope, polygon, bounds, normal, eaveZ, area };
 }
 
 export { rad };

@@ -3,8 +3,10 @@
 // čárou. Vrcholy vlny putují po nárožích a úžlabích; události: hrana zmizí (edge event), vrchol úžlabí
 // narazí do protější hrany a vlnu rozdělí (split event). Vlna s nulovou plochou = hřebeny. Výsledek:
 // trasy vrcholů (oblouky mezi rovinami dvou hran) a pro každou hranu úsečky hranice její roviny.
+// Když se odskok mezi dvěma rovnoběžnými okapy různého sklonu ztratí, vznikne v tom místě svislý štítek
+// (stojící hrana navíc, `steps`) – roviny se tam rozejdou výškou, ne dírou v půdorysu.
 import { dist, dot, mid, sub, type Vec2 } from '../geometry/index.ts';
-import { lineAt, makeEdges, pos, speedAt, vertex, type Edge, type Vx } from './skeleton-wave.ts';
+import { lineAt, makeEdges, pos, speedAt, stepBetween, vertex, type Edge, type Vx } from './skeleton-wave.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Vec3 } from '../covering/frame.ts';
 
@@ -20,7 +22,9 @@ export interface SkeletonArc {
 
 export interface Skeleton {
   readonly arcs: readonly SkeletonArc[];
-  /** Pro každou hranu úsečky hranice její roviny (bez samotné hrany obrysu). */
+  /** Svislé štítky odskoků; hrana `steps[k]` má index počet hran obrysu + k. */
+  readonly steps: readonly Edge[];
+  /** Pro každou hranu (a štítek) úsečky hranice její roviny (bez samotné hrany obrysu). */
   readonly faceSegs: readonly (readonly (readonly [Vec3, Vec3])[])[];
 }
 
@@ -36,17 +40,29 @@ class Wave {
   readonly arcs: SkeletonArc[] = [];
   readonly faceSegs: [Vec3, Vec3][][];
   lavs: Vx[][];
+  /** Počet hran obrysu; hrany s vyšším indexem jsou štítky odskoků. */
+  readonly outline: number;
   now = 0;
   /** Hrany polovalby, které už se posouvají. */
   readonly started = new Set<number>();
 
   constructor(
-    readonly E: readonly Edge[],
+    readonly E: Edge[],
     pts: readonly Vec2[],
   ) {
     const n = pts.length;
+    this.outline = n;
     this.faceSegs = pts.map(() => []);
-    this.lavs = [pts.map((p, i) => vertex(E, (i + n - 1) % n, i, p, 0))];
+    this.lavs = [pts.flatMap((p, i) => this.join((i + n - 1) % n, i, p, 0))];
+  }
+
+  /** Vrchol mezi hranami; mezi rovnoběžnými s různou rychlostí dva vrcholy a svislý štítek mezi nimi. */
+  private join(ein: number, eout: number, P: Vec2, t: number): Vx[] {
+    const step = stepBetween(this.E, ein, eout, P, t);
+    if (!step) return [vertex(this.E, ein, eout, P, t)];
+    const k = this.E.push(step) - 1;
+    this.faceSegs.push([]);
+    return [vertex(this.E, ein, k, P, t), vertex(this.E, k, eout, P, t)];
   }
 
   private seg(face: number, a: Vec3, b: Vec3) {
@@ -69,6 +85,8 @@ class Wave {
     const d = (this.E[A.eout] as Edge).d;
     const L0 = dot(sub(pos(B, this.now), pos(A, this.now)), d);
     const rate = dot(sub(B.w, A.w), d);
+    // Štítek odskoku vzniká s nulovou délkou a roste.
+    if (A.eout >= this.outline && L0 < EPS && rate > 1e-12) return null;
     const at = L0 < EPS ? this.now : rate < -1e-12 ? this.now + L0 / -rate : null;
     if (at === null || dist(pos(A, at), pos(B, at)) > 0.5) return null;
     return t < at ? null : at;
@@ -122,10 +140,8 @@ class Wave {
     const P = A.degenerate ? A.p : B.degenerate ? B.p : mid(pos(A, t), pos(B, t));
     this.trace(A, P, t);
     this.trace(B, P, t);
-    const N = vertex(this.E, A.ein, B.eout, P, t);
-    const out = L.filter((_, x) => x !== k);
-    out[k < i ? i - 1 : i] = N;
-    return [out];
+    const N = this.join(A.ein, B.eout, P, t);
+    return [L.flatMap((v, x) => (x === k ? [] : x === i ? N : [v]))];
   }
 
   applySplit(L: Vx[], iv: number, j: number, t: number) {
@@ -139,8 +155,8 @@ class Wave {
       for (let x = from % n; x !== to % n; x = (x + 1) % n) out.push(L[x] as Vx);
       return out;
     };
-    const one = [vertex(this.E, V.ein, e, P, t), ...walk(j + 1, iv)];
-    const two = [vertex(this.E, e, V.eout, P, t), ...walk(iv + 1, j + 1)];
+    const one = [...this.join(V.ein, e, P, t), ...walk(j + 1, iv)];
+    const two = [...this.join(e, V.eout, P, t), ...walk(iv + 1, j + 1)];
     return [one, two];
   }
 
@@ -218,5 +234,5 @@ export function straightSkeleton(
   const diag = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
   const w = new Wave(E, points);
   w.run(1e-4 * diag);
-  return { arcs: w.arcs, faceSegs: w.faceSegs };
+  return { arcs: w.arcs, faceSegs: w.faceSegs, steps: E.slice(points.length) };
 }

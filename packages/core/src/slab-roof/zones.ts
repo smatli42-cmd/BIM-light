@@ -94,7 +94,8 @@ const FAR = 1e5;
 /** Pásy za štítem: rovina tam pokračuje rovnoběžně s okapem. */
 function gableStrips(p: RoofPlane, outline: readonly Vec2[]): Vec2[][] {
   return outline.flatMap((a, i) => {
-    if (p.bounds[i]?.kind !== 'gable') return [];
+    const edge = p.bounds[i];
+    if (edge?.kind !== 'gable' || edge.abut) return [];
     const b = outline[(i + 1) % outline.length] as Vec2;
     const o = outward(a, b);
     const far = (q: Vec2) => ({ x: q.x + o.x * FAR, y: q.y + o.y * FAR });

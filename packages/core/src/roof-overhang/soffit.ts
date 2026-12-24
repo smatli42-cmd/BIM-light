@@ -11,6 +11,7 @@ import type { Roof, Soffit } from '../roof/types.ts';
 import { clipPrismAll } from '../slab-roof/clip.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
 import { insideEdge, outsideEdge, overhangEdges, overhangOffset } from './clips.ts';
+import { overhangStrips } from './strips.ts';
 
 export interface SoffitSolid extends RoofSolid {
   readonly soffit: 'eave' | 'gable';
@@ -69,14 +70,13 @@ export function roofSoffits(
       const slab = slabOf(model, roof, geo, p, o.eave, o.eave.placement === 'horizontal');
       if (slab) out.push(...solid(roof, p, o.eave, 'eave', slab, [outsideEdge(own, offset)]));
     }
+    const strips = overhangStrips(geo, p.edge).map((s) => [s.edge, [s.above]] as const);
     if (o.gable)
-      for (const g of gable) {
+      for (const [g, part] of [...gable.map((i) => [i, []] as const), ...strips]) {
         const e = geo.edges[g];
         const slab = e ? slabOf(model, roof, geo, p, o.gable, false) : null;
-        if (e && slab)
-          out.push(
-            ...solid(roof, p, o.gable, 'gable', slab, [outsideEdge(e, offset), insideEdge(own, offset)]),
-          );
+        const keep = e ? [outsideEdge(e, offset), insideEdge(own, offset), ...part] : [];
+        if (slab) out.push(...solid(roof, p, o.gable, 'gable', slab, keep));
       }
     return out;
   });
