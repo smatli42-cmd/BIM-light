@@ -2,8 +2,7 @@
 // procházející deskou ji vyřízne (návrh základů 3.7).
 import type { MultiPolygon } from 'polygon-clipping';
 import type { PlanePolygon } from '../covering/polygon.ts';
-import { FOOTING_SUBJECT } from '../footing/draw-plan.ts';
-import { footingFacts } from '../footing/facts.ts';
+import { footingFacts, footingSubject } from '../footing/facts.ts';
 import { foundation, type FootingBody } from '../footing/foundation.ts';
 import { footingSlabCuts } from '../footing/slab-cuts.ts';
 import type { Id } from '../ids/global-id.ts';
@@ -28,9 +27,9 @@ export interface ShownFooting {
 }
 
 export function shownFootings(m: Model, view: GraphicView): ShownFooting[] {
-  if (!subjectState(m.display, view, FOOTING_SUBJECT).visible) return [];
   return foundation(m).flatMap(({ footing: f, bodies }) => {
     if (f.variant.kind !== 'main' || !viewShows(m, view, f.id)) return [];
+    if (!subjectState(m.display, view, footingSubject(m, f)).visible) return [];
     const { effect } = resolveGraphics(m.display, view, footingFacts(m, f));
     return effect.visible ? [{ id: f.id, storeyId: f.storeyId, bodies, look: lookOf(effect) }] : [];
   });

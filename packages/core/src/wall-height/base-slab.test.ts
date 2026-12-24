@@ -4,6 +4,7 @@ import { buildSample, findSample } from '../samples/index.ts';
 import { wallQuantities } from '../schedule/quantities.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
+import { isStructural } from '../slab/types.ts';
 import { fixture } from '../testing/fixture.ts';
 import { allWalls } from '../wall/queries.ts';
 import { wallHeight } from './resolve.ts';
@@ -81,7 +82,7 @@ describe('hlášení uživatele / stěna stojí na nosné desce (Revit „Připo
     const slabTop = (storeyId: string) =>
       Math.max(
         ...allSlabs(m)
-          .filter((s) => s.storeyId === storeyId && s.slabFunction === 'structure')
+          .filter((s) => s.storeyId === storeyId && isStructural(s))
           .map((s) => slabLevels(m, s).top),
       );
     const ground = slabTop(lower!.id);
@@ -95,7 +96,7 @@ describe('hlášení uživatele / stěna stojí na nosné desce (Revit „Připo
     // stěny 2.NP, proto jdou až pod ně.
     const ceiling = Math.max(
       ...allSlabs(m)
-        .filter((s) => s.slabFunction === 'structure')
+        .filter((s) => isStructural(s))
         .map((s) => slabLevels(m, s).top),
     );
     for (const w of allWalls(m).filter(

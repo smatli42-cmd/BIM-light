@@ -102,7 +102,8 @@ export function undersideAt(
   return best;
 }
 
-const concreteId = (m: Model): Id | null =>
+/** Beton patek schodiště z knihovny; null = projekt ho nemá (pak materiál schodiště). */
+export const concreteId = (m: Model): Id | null =>
   Object.values(m.materials).find((x) => x.source?.itemId === 'concrete')?.id ?? null;
 
 /** Profil sloupku: typ trámu, nebo výchozí jekl. */

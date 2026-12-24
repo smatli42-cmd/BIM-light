@@ -55,3 +55,27 @@ describe(N, () => {
     expect(ai.raw('footingType.purgeUnused', {}).error?.message).toMatch(/Žádný nepoužitý/);
   });
 });
+
+describe('maketa-zaklady E4: typ patky', () => {
+  it('maketa-zaklady E4: šířka a délka patky jdou změnit příkazem typu; pas délku nemá', () => {
+    const ai = aiClient(buildSample(findSample('zaklady-patky') as Sample, sequentialIds()));
+    const types = Object.values(ai.model().footingTypes);
+    const pad = types.find((t) => t.shape === 'pad')!;
+    const strip = types.find((t) => t.shape !== 'pad')!;
+    const sized = (t: typeof pad, extra: object) => ({
+      typeId: t.id,
+      parts: t.parts.map((p) => ({ ...p, ...extra })),
+    });
+    ai.call('footingType.update', sized(pad, { width: { fixed: 600 }, length: 700 }));
+    const of = Object.values(ai.model().footings).filter((f) => f.typeId === pad.id);
+    expect(of.length).toBeGreaterThan(1);
+    for (const f of of)
+      expect(Object.values(solvedFooting(ai.model(), f.id)!.pad!.sizes)[0]).toMatchObject({
+        width: 600,
+        length: 700,
+      });
+    expect(ai.raw('footingType.update', sized(strip, { length: 700 })).error?.message).toMatch(/délku nemá/);
+    const host = { from: 'host', left: 100, right: 100, min: 500 };
+    expect(ai.raw('footingType.update', sized(pad, { width: host })).error?.message).toMatch(/pevnou šířku/);
+  });
+});

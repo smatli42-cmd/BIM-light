@@ -12,7 +12,7 @@ import { slabOwnThickness, slabPerimeter } from '../slab/geometry.ts';
 import { slabScheduleArea, slabWallShapes } from '../slab/floor-area.ts';
 import { slabPlan } from '../slab/plan.ts';
 import { allSlabs } from '../slab/queries.ts';
-import type { Slab } from '../slab/types.ts';
+import { isStructural, type Slab } from '../slab/types.ts';
 import { openingAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { slabCutsByWalls } from '../junction/slab-wall.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
@@ -27,6 +27,7 @@ const FUNCTION_LABELS: Readonly<Record<Slab['slabFunction'], string>> = {
   floor: 'skladba podlahy',
   ceiling: 'strop podkroví',
   roof: 'plochá střecha',
+  base: 'základová deska',
 };
 
 /** Desky, které projdou filtrem definice (stejný filtr jako u stěn). */
@@ -81,10 +82,9 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         ...counted.filter((o) => o.outline.length >= 3).map((o) => o.outline),
       ]);
       // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).
-      const byWalls =
-        s.slabFunction === 'structure'
-          ? slabCutsByWalls(m, s.id).flatMap((c) => (isExcluded(m, c.by) ? [] : [c.footprint]))
-          : [];
+      const byWalls = isStructural(s)
+        ? slabCutsByWalls(m, s.id).flatMap((c) => (isExcluded(m, c.by) ? [] : [c.footprint]))
+        : [];
       const plan = slabPlan(m, s);
       const cuts = [...walls, ...byWalls];
       const left = cuts.length ? difference(plan, cuts) : plan;

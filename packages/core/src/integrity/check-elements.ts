@@ -123,7 +123,9 @@ export function checkElements(r: Report): void {
   each(r, 'relations', (rel, o) => {
     if (rel.kind === 'foundation') {
       r.ref(o, 'footingId', 'footings', req(rel.footingId));
-      r.element(o, 'hostId', req(rel.hostId), 'wall');
+      const typeId = r.model.footings[rel.footingId]?.typeId ?? '';
+      const pad = r.model.footingTypes[typeId]?.shape === 'pad';
+      r.element(o, 'hostId', req(rel.hostId), pad ? 'beam' : 'wall');
       return;
     }
     r.element(o, 'relating.wallId', req(rel.relating.wallId), 'wall');

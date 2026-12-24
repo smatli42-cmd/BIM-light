@@ -1,12 +1,13 @@
 // Co základy vyříznou z desky, kterou procházejí (návrh základů 3.7): štěrk, podsyp i beton desky končí u líce pasu,
-// průnik se počítá jen u pasu. Jeden výpočet pro 3D, výkaz desek i základů, výkop a IFC (základ 4); řez má totéž
+// průnik se počítá jen u pasu. Stejně nosnou desku vyřízne patka schodiště. Jeden výpočet pro 3D, výkaz desek i základů, výkop a IFC (základ 4); řez má totéž
 // pravidlo ve sloupci `sectionJoin` tabulky druhů.
 import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { slabLevels } from '../slab/geometry.ts';
-import type { Slab } from '../slab/types.ts';
+import { isStructural, type Slab } from '../slab/types.ts';
 import { foundation } from './foundation.ts';
+import { groundPads, type GroundPad } from './stair-pads.ts';
 import { cleanRing, snapRing } from './rings.ts';
 
 /** Výřez základu v desce: obrys a výšky (mm nad ±0,000). */
@@ -25,14 +26,25 @@ export interface SlabPart {
 
 const EPS = 0.01;
 
+/** Patky schodiště, které nosnou desku vyříznou (skladba podlahy na nich leží). */
+export const stairPadsIn = (m: Model, slab: Slab): GroundPad[] =>
+  isStructural(slab) && slab.variant.kind === 'main'
+    ? groundPads(m).filter((p) => canJoinStatus(p.status, slab.status))
+    : [];
+
 /** Čím základy desku vyříznou; bouraný základ novou desku ne (a naopak). */
 export function footingSlabCuts(m: Model, slab: Slab): FootingSlabCut[] {
   const lv = slabLevels(m, slab);
-  return foundation(m)
+  const own = foundation(m)
     .filter((s) => s.footing.variant.kind === 'main' && canJoinStatus(s.footing.status, slab.status))
     .flatMap((s) => s.bodies)
-    .filter((b) => b.z1 > lv.bottom && b.z0 < lv.top)
     .flatMap((b) => b.shape.map((shape) => ({ shape, bottom: b.z0, top: b.z1 })));
+  const stairs = stairPadsIn(m, slab).map((p) => ({
+    shape: { outer: p.outline, holes: [] },
+    bottom: p.bottom,
+    top: p.top,
+  }));
+  return [...own, ...stairs].filter((c) => c.top > lv.bottom && c.bottom < lv.top);
 }
 
 /** Deska s půdorysem `plan` po výškách bez základů; bez základů je to jedna část. */

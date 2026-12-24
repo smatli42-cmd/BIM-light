@@ -1,15 +1,16 @@
 // Výšky základu a jeho částí nad ±0,000 (mm). Horní líc = spodek nosné vrstvy desky (návrh 3.7), pevné části
 // stojí na základové spáře a jedna část bere zbytek po modulu; co na násobek nevyjde, dostane pas (3.3).
 import { insidePolygons } from '../covering/clip-line.ts';
-import { pointAt, type Vec2 } from '../geometry/index.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
-import type { Slab } from '../slab/types.ts';
+import { isStructural, type Slab } from '../slab/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import type { FootingBase, FootingValues } from './resolve.ts';
-import type { Footing, FootingPart, FootingType } from './types.ts';
+import { padMain } from './pads.ts';
+import type { FootingValues } from './resolve.ts';
+import { DEFAULT_FOOTING_BOTTOM, type Footing, type FootingPart, type FootingType } from './types.ts';
 
 /** Spodek nosné vrstvy desky nad ±0,000 (vrstvy skladby jdou zdola). */
 export function slabCoreBottom(m: Model, s: Slab): number {
@@ -22,10 +23,10 @@ export function slabCoreBottom(m: Model, s: Slab): number {
 
 /** Nosná deska na úrovni podlahy nebo pod ní; strop vedený v tomtéž podlaží (kladné odsazení) to není. */
 export const isFloorSlab = (m: Model, s: Slab): boolean =>
-  s.slabFunction === 'structure' && s.topOffset <= 0 && !!m.slabTypes[s.typeId]?.loadBearing;
+  isStructural(s) && s.topOffset <= 0 && !!m.slabTypes[s.typeId]?.loadBearing;
 
 /** Nejnižší nosná deska podlaží nad bodem základu; null = žádná tam není. */
-export function slabOver(m: Model, f: Footing, at: Vec2): Slab | null {
+export function slabOver(m: Model, f: Pick<Footing, 'storeyId'>, at: Vec2): Slab | null {
   const over = allSlabs(m).filter(
     (s) =>
       s.storeyId === f.storeyId &&
@@ -38,26 +39,45 @@ export function slabOver(m: Model, f: Footing, at: Vec2): Slab | null {
 export interface FootingRange {
   readonly top: number;
   readonly bottom: number;
-  /** Horní líc měl být pod deskou, ale žádná tam není – bere se spodek stěny. */
+  /** Horní líc měl být pod deskou, ale žádná tam není – bere se spodek stěny nebo sloupku. */
   readonly noSlab: boolean;
 }
+
+/** Z čeho se počítají výšky: místo, nad kterým se hledá deska, a spodek hostitele (chybí = podlaha). */
+export interface FootingStand {
+  readonly at: Vec2;
+  readonly foot: number | null;
+}
+
+export const wallStand = (m: Model, at: Vec2, wall: Wall | null): FootingStand => ({
+  at,
+  foot: wall ? wallHeight(m, wall).bottom : null,
+});
+
+/** Výška typu s pevnými částmi (patka). */
+const typeHeight = (t: FootingType): number =>
+  t.parts.reduce((s, p) => s + (p.height === 'rest' ? 0 : p.height), 0);
 
 /** Horní líc a základová spára nad ±0,000. */
 export function footingRange(
   m: Model,
   f: Footing,
+  t: FootingType,
   v: FootingValues,
-  base: FootingBase,
-  wall: Wall | null,
+  stand: FootingStand,
 ): FootingRange {
   const floor = m.storeys[f.storeyId]?.elevation ?? 0;
-  const bottom = floor + v.bottom;
   const { at, offset } = v.top;
-  if (at === 'level') return { top: floor + offset, bottom, noSlab: false };
-  const slab = at === 'slab' ? slabOver(m, f, pointAt(base.path, 0.5)) : null;
-  if (slab) return { top: slabCoreBottom(m, slab) + offset, bottom, noSlab: false };
-  const foot = wall ? wallHeight(m, wall).bottom : floor;
-  return { top: foot + offset, bottom, noSlab: at === 'slab' };
+  const slab = at === 'slab' ? slabOver(m, f, stand.at) : null;
+  const top =
+    at === 'level' ? floor + offset : (slab ? slabCoreBottom(m, slab) : (stand.foot ?? floor)) + offset;
+  // Patka bez vlastní spáry má výšku svého typu; pas ji má zadanou vždy.
+  const own = v.bottom ?? (t.shape === 'pad' ? null : DEFAULT_FOOTING_BOTTOM);
+  return {
+    top,
+    bottom: own === null ? top - typeHeight(t) : floor + own,
+    noSlab: at === 'slab' && !slab,
+  };
 }
 
 export interface PartLevel {
@@ -73,8 +93,23 @@ export interface PartLevels {
   readonly rest: number;
 }
 
+/** Patka: rozdíl proti výšce typu (i záporný) nese hlavní část, podkladní vrstvy pod ní drží svou tloušťku. */
+function padLevels(type: FootingType, top: number, bottom: number): PartLevels {
+  const main = padMain(type);
+  const extra = top - bottom - typeHeight(type);
+  let z = top;
+  const parts = type.parts.flatMap((part): PartLevel[] => {
+    const own = Math.max(0, Number(part.height) + (part === main ? extra : 0));
+    const level = { part, z0: Math.max(bottom, z - own), z1: z };
+    z = level.z0;
+    return level.z1 - level.z0 > 0.01 ? [level] : [];
+  });
+  return { parts, rest: 0 };
+}
+
 /** Rozdělí výšku `top`–`bottom` na části typu. */
 export function partLevels(type: FootingType, top: number, bottom: number): PartLevels {
+  if (type.shape === 'pad') return padLevels(type, top, bottom);
   const total = Math.max(0, top - bottom);
   const fixed = type.parts.reduce((s, p) => s + (p.height === 'rest' ? 0 : p.height), 0);
   const flexible = type.parts.findIndex((p) => p.height === 'rest');

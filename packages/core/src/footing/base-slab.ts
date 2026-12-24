@@ -12,7 +12,7 @@ export const BASE_SLAB: LibrarySlabType = {
   key: 'rc-base-150',
   name: 'Základová deska 150',
   mark: 'ZD1',
-  slabFunction: 'structure',
+  slabFunction: 'base',
   loadBearing: true,
   layers: [
     { material: 'gravel', thickness: 150, function: 'finish' },

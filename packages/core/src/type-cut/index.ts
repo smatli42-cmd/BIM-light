@@ -27,6 +27,7 @@ export {
   type FootingTypePlan,
   type FootingTypeSolid,
 } from './footing.ts';
+export { padSample, padTypeCut, type PadSample } from './footing-pad.ts';
 export { stairTypePlan, type StairPlanStroke, type StairTypePlan } from './stair-plan.ts';
 export {
   DORMER_SAMPLE,

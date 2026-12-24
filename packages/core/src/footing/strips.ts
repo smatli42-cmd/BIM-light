@@ -23,12 +23,16 @@ import type { WallConnection } from '../relation/types.ts';
 import { allConnections } from '../wall/queries.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall, WallType } from '../wall/types.ts';
+import { freeJoins } from './free-joins.ts';
 import { mainWidth, ownWidth, partSpan, type FootingBase, type FootingValues } from './resolve.ts';
 import type { FootingType, FootingWidth } from './types.ts';
 
 /** Základ připravený pro výpočet půdorysu. */
 export interface StripInput {
   readonly id: Id;
+  readonly storeyId: Id;
+  /** Pas po vlastní čáře – napojuje se podle polohy (free-joins.ts). */
+  readonly free: boolean;
   readonly type: FootingType;
   readonly values: FootingValues;
   readonly base: FootingBase;
@@ -95,7 +99,7 @@ function virtualWall(s: StripAt): { wall: Wall; type: WallType } {
   return { wall, type };
 }
 
-/** Napojení stěn přenesená na jejich základy (styl rohu stěny se nepřenáší, pas se vždy spojí). */
+/** Napojení stěn přenesená na jejich základy (styl rohu stěny se nepřenáší, pas se vždy spojí) a volné pasy. */
 function virtualRelations(m: Model, strips: readonly StripAt[]): Record<Id, WallConnection> {
   const own = new Map(strips.flatMap((s) => (s.input.wall ? [[s.input.wall.id, key(s.input.id)]] : [])));
   const out: Record<Id, WallConnection> = {};
@@ -110,6 +114,13 @@ function virtualRelations(m: Model, strips: readonly StripAt[]): Record<Id, Wall
       related: { wallId: b, at: c.related.at },
     };
   }
+  for (const j of freeJoins(strips.map((s) => s.input)))
+    out[j.id] = {
+      id: j.id,
+      kind: 'wall-connection',
+      relating: { wallId: key(j.relating.id), at: j.relating.at },
+      related: { wallId: key(j.related.id), at: j.related.at },
+    };
   return out;
 }
 

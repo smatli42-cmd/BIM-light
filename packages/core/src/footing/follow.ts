@@ -1,6 +1,6 @@
-// Základy po příkazu (základ 4, návrh základů 3.4): pas jde za stěnou sám (počítá se z ní), tady se řeší jen
-// vztahy. Smazaná stěna vezme svůj pas s sebou; ručně upravený pas zůstane samostatně na svém místě. Stěna se
-// od základu nikdy nehne.
+// Základy po příkazu (základ 4, návrh základů 3.4): pas jde za stěnou a patka za sloupkem sama (počítají se z nich),
+// tady se řeší jen vztahy. Smazaná stěna nebo sloupek vezme svůj základ s sebou; ručně upravený zůstane samostatně
+// na svém místě. Stěna ani sloupek se od základu nikdy nehnou.
 import { dimensionOutlineIds } from '../dimension/outline-ref.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds, removeDimensions } from '../model/update.ts';
@@ -13,15 +13,16 @@ import type { Footing } from './types.ts';
 const name = (m: Model, f: Footing) => `Základ ${footingMark(m, f)}`;
 
 function lostHost(before: Model, m: Model, f: Footing, notes?: string[]): Model {
+  const pad = m.footingTypes[f.typeId]?.shape === 'pad';
   const old = f.manual
     ? solvedFooting({ ...before, footings: { ...before.footings, [f.id]: f } }, f.id)
     : null;
   if (old) {
-    notes?.push(`${name(m, f)} zůstal bez stěny – je ručně upravený.`);
+    notes?.push(`${name(m, f)} zůstal bez ${pad ? 'sloupku' : 'stěny'} – je ručně upravený.`);
     return withDetached(m, old);
   }
   const rel = foundationRelations(m).filter((r) => r.footingId === f.id);
-  notes?.push(`${name(m, f)} zanikl se svou stěnou.`);
+  notes?.push(`${name(m, f)} zanikl ${pad ? 'se svým sloupkem' : 'se svou stěnou'}.`);
   return {
     ...m,
     footings: omitIds(m.footings, [f.id]),
@@ -59,11 +60,11 @@ export function followFootings(before: Model, m: Model, notes?: string[]): Model
   let out = m;
   for (const r of foundationRelations(m)) {
     const f = out.footings[r.footingId];
-    const wall = out.elements[r.hostId];
+    const host = out.elements[r.hostId];
     if (!f) out = { ...out, relations: omitIds(out.relations, [r.id]) };
-    else if (wall?.category !== 'wall') out = lostHost(before, out, f, notes);
-    else if (f.storeyId !== wall.storeyId)
-      out = { ...out, footings: { ...out.footings, [f.id]: { ...f, storeyId: wall.storeyId } } };
+    else if (host?.category !== 'wall' && host?.category !== 'beam') out = lostHost(before, out, f, notes);
+    else if (f.storeyId !== host.storeyId)
+      out = { ...out, footings: { ...out.footings, [f.id]: { ...f, storeyId: host.storeyId } } };
   }
   return withLayer(withoutGoneDims(before, out));
 }

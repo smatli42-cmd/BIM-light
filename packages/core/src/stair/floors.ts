@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
-import type { Slab } from '../slab/types.ts';
+import { isStructural, type Slab } from '../slab/types.ts';
 import type { StairLayout } from './layout.ts';
 
 /** Podlaha u konce schodiště: hloubka nosné úrovně pod hotovou podlahou a nosná deska. */
@@ -37,8 +37,7 @@ function aboveCore(m: Model, s: Slab): number {
   return last < 0 ? 0 : layers.slice(last + 1).reduce((a, l) => a + l.thickness, 0);
 }
 
-const bearing = (m: Model, s: Slab) =>
-  m.slabTypes[s.typeId]?.loadBearing === true || s.slabFunction === 'structure';
+const bearing = (m: Model, s: Slab) => m.slabTypes[s.typeId]?.loadBearing === true || isStructural(s);
 
 const covers = (s: Slab, p: Vec2) =>
   pointInPolygon(p, s.outline) && !(s.holes ?? []).some((h) => pointInPolygon(p, h));

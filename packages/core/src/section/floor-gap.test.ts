@@ -7,6 +7,7 @@ import { buildSample, findSample } from '../samples/index.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { sectionContent } from './content.ts';
+import { isStructural, type Slab } from '../slab/types.ts';
 
 interface Piece {
   u0: number;
@@ -35,7 +36,7 @@ const overlap = (a: readonly Piece[], b: readonly Piece[], z0: number, z1: numbe
 describe('hlášení uživatele / skladba podlahy v řezu bez děr a překryvů', () => {
   it('ukázkový dům: pod i nad každou stěnou je skladba podlahy vyplněná (stěna k nosné desce, podlaha přisazená)', () => {
     const m = buildSample(findSample('dum')!, sequentialIds());
-    const structure = allSlabs(m).filter((s) => s.slabFunction === 'structure');
+    const structure = allSlabs(m).filter((s) => isStructural(s));
     for (const s of Object.values(m.sections).filter((x) => x.kind === 'section')) {
       const cut = sectionContent(m, s).cut as Row[];
       const kind = (id: string) => m.elements[id]?.category;
@@ -44,9 +45,7 @@ describe('hlášení uživatele / skladba podlahy v řezu bez děr a překryvů'
       const onRoof = (id: string) => !!(m.elements[id] as never as { roofBase?: unknown }).roofBase;
       const walls = cut.filter((r) => kind(r.elementId) === 'wall' && !onRoof(r.elementId));
       const floors = cut.filter(
-        (r) =>
-          kind(r.elementId) === 'slab' &&
-          (m.elements[r.elementId] as never as { slabFunction: string }).slabFunction !== 'structure',
+        (r) => kind(r.elementId) === 'slab' && !isStructural(m.elements[r.elementId] as Slab),
       );
       for (const st of Object.values(m.storeys)) {
         const slab = structure.find((x) => x.storeyId === st.id || slabLevels(m, x).top <= st.elevation);

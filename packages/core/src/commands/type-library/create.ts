@@ -9,7 +9,7 @@ import { nextTypeMark } from '../../model/next-mark.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 import { ROOF_LIBRARY_ID, ROOF_MATERIALS, ROOF_TYPE_LIBRARY } from '../../roof/library.ts';
 import { SLAB_TYPE_LIBRARY, SLAB_TYPE_LIBRARY_ID } from '../../slab/library.ts';
-import { SLAB_FUNCTIONS, type SlabFunction, type SlabType } from '../../slab/types.ts';
+import { isStructural, SLAB_FUNCTIONS, type SlabFunction, type SlabType } from '../../slab/types.ts';
 import type { WallLayer } from '../../wall-type/types.ts';
 import { putCompositionLayers } from '../composition/type-layers.ts';
 import { putMaterial } from '../material/shared.ts';
@@ -80,6 +80,7 @@ const MARKS: Readonly<Record<SlabFunction, string>> = {
   floor: 'P1',
   ceiling: 'C1',
   roof: 'S1',
+  base: 'ZD1',
 };
 
 interface SlabTypeCreateParams extends Given {
@@ -93,7 +94,7 @@ export const slabTypeCreate = defineCommand<SlabTypeCreateParams>({
   description:
     'Založí typ desky s vlastní skladbou: buď ze vzoru (template = klíč knihovny desek a plochých střech), nebo ' +
     'z vrstev layers odspodu (materiál, tloušťka mm, funkce, variable). Bez name a mark dostane volný název a ' +
-    'další volnou značku. slabFunction = druh desky (structure, floor, ceiling, roof), loadBearing = nosná.',
+    'další volnou značku. slabFunction = druh desky (structure, floor, ceiling, roof, base = základová deska, v IFC BASESLAB), loadBearing = nosná.',
   group: 'Typ desky',
   params: S.object(
     {
@@ -132,7 +133,7 @@ export const slabTypeCreate = defineCommand<SlabTypeCreateParams>({
       ...names,
       slabFunction,
       compositionId: c.id,
-      loadBearing: p.loadBearing ?? item?.loadBearing ?? slabFunction === 'structure',
+      loadBearing: p.loadBearing ?? item?.loadBearing ?? isStructural({ slabFunction }),
       ...(source && { source }),
     };
     return {

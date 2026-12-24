@@ -109,7 +109,7 @@ export const slabCreate = defineCommand<SlabCreateParams>({
     'jde s ní (dotaz slab.edges); deska podle místnosti jde s místností. topOffset = horní líc nad úrovní podlaží v mm (výchozí: podlaha 0, nosná ' +
     'deska −150, tj. pod skladbou podlahy, strop podkroví = výška podlaží); tloušťka jde dolů podle skladby ' +
     'typu. slabFunction výchozí podle typu (structure = nosná deska, floor = skladba podlahy, ceiling = ' +
-    'strop podkroví – napojí se na šikmou střechu příkazem slab.joinRoof).',
+    'strop podkroví – napojí se na šikmou střechu příkazem slab.joinRoof, base = základová deska, v IFC BASESLAB).',
   group: 'Deska',
   icon: 'slab',
   shortcut: 'S',

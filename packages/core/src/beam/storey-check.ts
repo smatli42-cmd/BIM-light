@@ -4,6 +4,7 @@
 import type { Model } from '../model/types.ts';
 import { storeyFixProblem } from '../model/storey-use.ts';
 import { slabLevels } from '../slab/geometry.ts';
+import { isStructural } from '../slab/types.ts';
 import type { Beam } from './types.ts';
 
 /** Trám je o víc než konstrukční výšku podlaží + 1,5 m nad ním (nebo 0,5 m pod ním). */
@@ -23,9 +24,7 @@ export function storeyElevationFromSlabBelow(m: Model, b: Beam): number | null {
   if (!st || storeyFixProblem(m, st.id)) return null;
   const low = st.elevation + Math.min(b.start.z, b.end.z);
   const tops = Object.values(m.elements).flatMap((e) =>
-    e.category === 'slab' && e.storeyId !== st.id && e.slabFunction === 'structure'
-      ? [slabLevels(m, e).top]
-      : [],
+    e.category === 'slab' && e.storeyId !== st.id && isStructural(e) ? [slabLevels(m, e).top] : [],
   );
   // Pata trámu smí být ve skladbě stropu (méně než 0,5 m – tam už trám není „pod podlažím“).
   const above = tops.filter((z) => z > st.elevation + 1 && z <= low + 500);

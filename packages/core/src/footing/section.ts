@@ -5,13 +5,15 @@ import type { Model } from '../model/types.ts';
 import { cropToRange, horizontal, type CutPiece } from '../section/cut.ts';
 import { lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
+import { minus } from '../section/cut-minus.ts';
 import type { Section, SectionRange } from '../section/types.ts';
+import type { Slab } from '../slab/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
-import { FOOTING_SUBJECT } from './draw-plan.ts';
-import { footingFacts } from './facts.ts';
+import { footingFacts, footingSubject } from './facts.ts';
 import { foundation, type FootingBody, type FootingSolved } from './foundation.ts';
+import { stairPadsIn } from './slab-cuts.ts';
 
 export interface SectionFooting {
   readonly s: FootingSolved;
@@ -20,9 +22,9 @@ export interface SectionFooting {
 
 /** Základy, které řez ukáže; `m` = celý model (skrytá stěna základ nezruší). */
 export function sectionFootings(m: Model, view: Section): SectionFooting[] {
-  if (!subjectState(m.display, view, FOOTING_SUBJECT).visible) return [];
   return foundation(m).flatMap((s) => {
     if (s.footing.variant.kind !== 'main' || !viewShows(m, view, s.footing.id)) return [];
+    if (!subjectState(m.display, view, footingSubject(m, s.footing)).visible) return [];
     const g = resolveGraphics(m.display, view, footingFacts(m, s.footing));
     return g.effect.visible ? [{ s, g }] : [];
   });
@@ -53,6 +55,21 @@ export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRang
       ];
     });
   });
+}
+
+/** Řezaná deska bez patek schodiště, které jí procházejí (stejně jako výkaz a 3D, slab-cuts.ts). */
+export function withoutStairPads(
+  m: Model,
+  slab: Slab,
+  f: SectionFrame,
+  pieces: readonly CutPiece[],
+): readonly CutPiece[] {
+  const boxes = pieces.length
+    ? stairPadsIn(m, slab).flatMap((p) =>
+        lineIntervals(f, [p.outline]).map(([u0, u1]) => rect(u0, p.bottom, u1, p.top)),
+      )
+    : [];
+  return boxes.length ? minus(pieces, boxes) : pieces;
 }
 
 /** Základ za rovinou řezu do hloubky pohledu: obdélníky těles s nejbližší hloubkou. */

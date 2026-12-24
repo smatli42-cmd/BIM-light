@@ -38,20 +38,20 @@ export interface Excavation {
 
 const WORKSPACE = 600;
 
-/** Dna pasů: spojená po stejné úrovni a způsobu betonáže. */
+/** Dna pasů a patek: spojená po stejném tvaru, úrovni a způsobu betonáže. */
 function trenches(m: Model, storeyId: Id | undefined): Excavation[] {
   const groups = new Map<string, ReturnType<typeof foundation>[number][]>();
   for (const s of foundation(m)) {
     if (s.footing.variant.kind !== 'main' || !s.bodies.length) continue;
     if (storeyId && s.footing.storeyId !== storeyId) continue;
-    const key = `${s.range.bottom}|${s.type.pour}`;
+    const key = `${s.type.shape}|${s.range.bottom}|${s.type.pour}`;
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }
   return [...groups.values()].map((list) => {
     const low = list.flatMap((s) => s.bodies.slice(-1));
     const outline = mergedOutline(low);
     return {
-      kind: 'trench',
+      kind: list[0]?.pad ? 'pad' : 'trench',
       level: Math.round(list[0]?.range.bottom ?? 0),
       outline,
       area: polygonsArea(outline),

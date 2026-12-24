@@ -19,7 +19,7 @@ import { slabPlan } from '../slab/plan.ts';
 import { simplePieces } from '../section/pieces.ts';
 import { signedArea, slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
-import type { Slab } from '../slab/types.ts';
+import { isStructural, type Slab } from '../slab/types.ts';
 import { wallGeometry, type LayerGeometry } from '../wall/geometry.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allWalls } from '../wall/queries.ts';
@@ -128,7 +128,7 @@ function pairCuts(
       .filter((l) => l.span.layer.function === 'core')
       .map((l) => priority(m, l.span.layer.materialId)),
   );
-  const wins = s.slabFunction === 'structure' && slabCorePriority(m, s) >= coreWall;
+  const wins = isStructural(s) && slabCorePriority(m, s) >= coreWall;
   const { far } = layerSides(g.layers, plan);
   g.layers.forEach((layer, i) => {
     if (wins && !far.has(i)) {

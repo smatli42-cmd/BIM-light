@@ -22,7 +22,7 @@ export interface FootingPartQuantities {
   /** mm */
   readonly width: number;
   readonly height: number;
-  /** m */
+  /** m; patka délku nemá (počítá se na kusy). */
   readonly length: number;
 }
 
@@ -43,7 +43,7 @@ export const footingPartQuantities = (s: FootingSolved): FootingPartQuantities[]
     const volume = bodies.reduce((t, b) => t + bodyVolume(b), 0);
     const width = s.widths[part.id] ?? 0;
     const height = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
-    const length = (volume * 1e9) / (crossSection(s, bodies, width) || 1) / 1000;
+    const length = s.pad ? 0 : (volume * 1e9) / (crossSection(s, bodies, width) || 1) / 1000;
     return [{ part, bodies, volume, width, height, length }];
   });
 

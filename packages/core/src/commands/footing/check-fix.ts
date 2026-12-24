@@ -9,10 +9,10 @@ import { GROUP } from './shared.ts';
 
 export const footingAlignToWall = defineCommand<{ footingIds: Id[] }>({
   name: 'footing.alignToWall',
-  label: 'Vrátit pas pod stěnu',
+  label: 'Vrátit základ pod stěnu nebo sloupek',
   description:
     'Vrátí pasy pod nosnou vrstvu stěny: zruší ruční osu a odsazení (platí zase osa typu), samostatný pas znovu ' +
-    'naváže na stěnu, pod kterou leží. Vlastní šířka a výšky zůstanou. Oprava varování footingOffset z model.check.',
+    'naváže na stěnu, pod kterou leží. Patku stejně vrátí pod osu sloupku. Vlastní rozměry a výšky zůstanou. Oprava varování footingOffset z model.check.',
   group: GROUP,
   examples: [{ footingIds: ['FOOTING_ID'] }],
   params: S.object(

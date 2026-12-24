@@ -1,5 +1,6 @@
 // Řezané vrstvy, které řez opravdu kreslí (rozsah skladby, layered/scope.ts; NZ4): jeden zdroj pro kresbu,
 // výběr, přichytávání i obsah řezu – vrstvu, která není vidět, nejde vybrat ani se na ni přichytit.
+import { withoutStairPads } from '../footing/section.ts';
 import { keptLayers, scopeOf } from '../layered/scope.ts';
 import type { Model } from '../model/types.ts';
 import { roofLayers } from '../roof/queries.ts';
@@ -42,7 +43,8 @@ export const shownSlabCut = (
   { slab, g }: { readonly slab: Slab; readonly g: ElementGraphics },
   f: SectionFrame,
   range: SectionRange | null,
-): readonly CutPiece[] => kept('slab', g, slabLayers(m, slab), () => slabCut(m, slab, f, range));
+): readonly CutPiece[] =>
+  kept('slab', g, slabLayers(m, slab), () => withoutStairPads(m, slab, f, slabCut(m, slab, f, range)));
 
 export const shownRoofCut = (
   m: Model,
