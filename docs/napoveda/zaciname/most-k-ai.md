@@ -194,6 +194,8 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
   s týmž projektem načte sám – při neuložených změnách se zeptá (Zrušit = program zůstane, jak je). Jiný
   projekt nebo starší stránka: Soubor › Otevřít a vyber uložený soubor. Chceš-li práci rovnou na plátně,
   řekni AI „pracuj v otevřeném programu“.
+- **AI hlásí, že uživatel právě upravuje skupinu nebo Editor 2D** – po dobu těchto úprav AI jen čte, aby Zrušit
+  nezahodilo její práci. Dokonči je (Hotovo nebo Zrušit) a řekni AI, ať pokračuje.
 - **Snímek 3D hlásí „Okno 3D není otevřené“** – AI má nejdřív zavolat `app_view` s `mode: 3d`; řekni jí to.
 - **Obrázek bez textů** – na počítači chybí systémové písmo (Arial / DejaVu Sans); kresba je jinak úplná.
 - **Kontrola kvality nástrojů:** `npm run eval:ai` projde sadu 12 zkušebních zadání bez AI (postup s AI je

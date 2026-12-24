@@ -133,6 +133,9 @@ Rozhodl Code (k potvrzení):
     „Vložit“ v Revitu v rámci projektu); po smazání originálu hláška. Samotné stěny jdou vložit vždy.
 17. Zrcadlení: stěna obrátí stranu tloušťky, trám boční zarovnání a natočení průřezu, délková kóta stranu,
     řez směr pohledu; obrysy desek a střech zůstanou proti směru hodin (hrany střechy se přečíslují).
+23. **Příkaz, který změní dvě propojené instance naráz** (fronta 08-4, revize 2026-12-24 bod 5): změny se provedou po
+    jedné, jako dva příkazy po sobě, a obě se propíšou všude. Stejná změna se udělá jednou. Když obě mění totéž různě
+    nebo jedna přeskupí sestavu či vnořenou skupinu, příkaz se odmítne s hláškou.
 
 ## Otevřené
 

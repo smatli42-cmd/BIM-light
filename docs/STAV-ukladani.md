@@ -69,6 +69,12 @@ Zadání: sekce 17 a 17a v `rozhodnuti-platforma-ui-vystupy.md`, základy 13 a 3
 13. Uložit / Otevřít nejsou příkazy modelu (model nemění), proto nejsou v registru pro AI (stejně jako záchranné
     stažení, `STAV-odolnost.md` bod 1). Testovací scéna se nepřidává (krok nemění model).
 14. Odhad místa: zápis se nezačne, když volné místo < dvojnásobek velikosti verze (text v prohlížeči je UTF-16).
+15. **Soubor změněný jinde** (revize 2026-12-24, 1): program si pamatuje otisk naposledy přečteného nebo zapsaného
+    souboru. Liší-li se při Uložit soubor na disku, zeptá se; výchozí je Uložit jako kopii.
+16. **Projekt ve dvou kartách** (2): kdo ho má otevřený, pozná zámek prohlížeče (Web Locks). Druhá karta otevře
+    samostatnou kopii s novým označením a bez souboru; platí pro Otevřít, Poslední projekty i návrat k verzi.
+17. **Neuložená práce při Otevřít** (3): zeptá se na práci, nebo soubor. Odložená práce zůstane ve Verzích natrvalo; když
+    ji odložit nejde, soubor se neotevře. „Teď ne“ nabídku jen odloží, práce je dál neuložená.
 
 ## Otevřené
 
@@ -76,7 +82,5 @@ Zadání: sekce 17 a 17a v `rozhodnuti-platforma-ui-vystupy.md`, základy 13 a 3
   posledních 20), datované verze jako soubory vedle projektu.
 - Trvalý přístup k souboru po obnovení stránky: Chrome se při prvním Ctrl+S zeptá na povolení zápisu (odkaz na soubor
   je uložený); „Povolit při každé návštěvě“ je volba prohlížeče.
-- Dvě záložky se stejným projektem ukládají obě (poslední vyhraje, starší verze zůstanou v seznamu); zámek projektu
-  mezi záložkami zatím není.
 - Příkaz `project.rename` (název projektu v modelu) zatím není; záhlaví ukazuje název souboru.
 - PWA / offline instalace (sekce 8) zatím není.

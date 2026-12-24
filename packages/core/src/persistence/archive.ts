@@ -18,6 +18,8 @@ export interface ArchiveMeta {
   readonly fileName?: string;
   /** Klíč ukázky, ze které projekt vznikl (ukázka = samostatný projekt). */
   readonly sample?: string;
+  /** Verze, jejíž obnovu uživatel odložil („Teď ne“); práce je dál neuložená, jen se při startu nenabízí. */
+  readonly postponed?: string;
 }
 
 export interface ArchiveVersionInfo {

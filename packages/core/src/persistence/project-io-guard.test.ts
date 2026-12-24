@@ -105,6 +105,7 @@ describe('revize 2026-12-24 / RD-27: neuložená práce v prohlížeči', () => 
     const { p, archive, f, old, key } = await crashed();
     const r = await openProjectFile(p, archive, { unsaved: async () => 'file' });
     expect(r.ok && r.model).toEqual(old);
+    expect(r.ok && r.keptWork).toBe(true);
     for (let i = 0; i < 25; i++) await archive.save({ model: old, kind: 'auto', dirty: true });
     const kept = (await archive.versions(key)).find((v) => v.label === UNSAVED_WORK);
     const work = await archive.load(kept?.id ?? '');
@@ -117,6 +118,29 @@ describe('revize 2026-12-24 / RD-27: neuložená práce v prohlížeči', () => 
     await openProjectFile(p, archive, { unsaved: async () => 'work' });
     const ref = await p.files.recall(key);
     expect(await saveProjectFile(p, archive, f.model, { ref })).toMatchObject({ changed: FILE });
+  });
+
+  it('RD-27: po odložené nabídce obnovy („Teď ne“) je práce dál neuložená a Otevřít se na ni zeptá', async () => {
+    const { p, archive, f, key } = await crashed();
+    await archive.postpone(key);
+    expect(await archive.recoverable()).toEqual([]);
+    const asked: string[] = [];
+    await openProjectFile(p, archive, { unsaved: async (m) => (asked.push(m.key), 'cancel') });
+    expect(asked).toEqual([key]);
+    // Další práce na projektu se po pádu zase nabídne.
+    await archive.save({ model: f.model, kind: 'auto', dirty: true });
+    expect((await archive.recoverable()).map((m) => m.key)).toEqual([key]);
+  });
+
+  it('RD-27: když práci nejde odložit, soubor se neotevře a práce zůstane poslední', async () => {
+    const { p, archive, f, key } = await crashed();
+    p.archive.failNextWrite = new Error('plný disk');
+    const r = await openProjectFile(p, archive, { unsaved: async () => 'file' });
+    expect(r).toMatchObject({ ok: false, cancelled: false });
+    expect(!r.ok && !r.cancelled && r.error).toContain('plný disk');
+    const back = await archive.loadLatest(key);
+    expect(back.ok && back.model).toEqual(f.model);
+    expect(await archive.recoverable()).toHaveLength(1);
   });
 
   it('RD-27: bez neuložené práce se Otevřít neptá', async () => {

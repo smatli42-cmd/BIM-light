@@ -8,6 +8,15 @@ Projekt se ukládá dvakrát: **do souboru** `.bim` (Soubor › Uložit, Ctrl+S)
 (po každé změně, bez ptaní). Z prohlížeče se projekt nabídne k obnově po pádu a najdeš ho v Soubor ›
 Poslední projekty; starší verze jsou v Soubor › Verze v prohlížeči.
 
+## Když by se práce mohla ztratit
+
+- **Soubor mezitím změnil někdo jiný** (jiný počítač, jiná karta, AI): Uložit ho bez dotazu nepřepíše. Nabídne
+  **Uložit jako kopii**, nebo **Přepsat soubor**.
+- **Projekt je otevřený ve druhé kartě:** druhá karta pracuje v **samostatné kopii** a nahoře to připomíná pruh.
+  Uložit pak založí nový soubor, první karta i původní soubor zůstanou beze změny.
+- **V prohlížeči je neuložená práce** (třeba po pádu) a otevíráš její soubor: program se zeptá, zda otevřít práci, nebo
+  soubor. Zvolíš-li soubor, práce zůstane v Soubor › Verze v prohlížeči.
+
 ## Kopie souboru
 
 Variantu projektu často založíš kopií souboru na disku („Dům A.bim“ → „Dům B.bim“). Obě kopie mají uvnitř

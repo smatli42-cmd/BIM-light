@@ -15,7 +15,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Obsah › Výkresy** ukazuje výkresy po **složkách** (části dokumentace: C Situační výkresy, D.1.1
   Architektonicko-stavební řešení, Atypy, Interiér…). **+ Složka…** přidá složku z předvolby.
 - Číslo výkresu se tvoří samo: předpona složky + pořadí (**D.1.1.01**). Přetažením výkresu do jiné složky
-  nebo na jiné místo se čísla přepočítají. Ručně zapsané číslo zůstane; **Nečíslovat** vyřadí titulní list.
+  nebo na jiné místo se čísla přepočítají. Ručně zapsané číslo zůstane, automatická ho přeskočí; **Nečíslovat** vyřadí titulní list.
 - **Organizátor** (tlačítko v Obsahu › Výkresy) má sloupce **Projekt → Pohledy → Výkresy → Export**.
   Do **Pohledů** táhni podlaží (uloží se jako pohled), řez, pohled nebo výkres místnosti (spárořez); **✕**
   ho z Pohledů odebere (v projektu zůstane). Táhni podlaží, řez, výkres místnosti nebo pohled na výkres =

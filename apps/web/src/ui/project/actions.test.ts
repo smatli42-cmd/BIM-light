@@ -3,7 +3,7 @@
 import { createEmptyProject, createGlobalId, memoryProjectPlatform, ProjectArchive } from '@bim-light/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerChoice, openChoice } from '../../session/choice.ts';
-import { initProject, isDirty } from '../../session/project.ts';
+import { initProject, isDirty, projectState } from '../../session/project.ts';
 import { Session } from '../../session/session.ts';
 import { openRecent, restoreVersion, saveFile } from './actions.ts';
 
@@ -12,6 +12,13 @@ const held = vi.hoisted(() => ({
   platform: null as unknown,
   archive: null as unknown,
   opened: null as unknown,
+  elsewhere: new Set<string>(),
+}));
+
+vi.mock('../../platform/project-locks.ts', () => ({
+  claimProject: async (key: string) => !held.elsewhere.has(key),
+  holdOnly: () => undefined,
+  openElsewhere: async () => held.elsewhere,
 }));
 
 vi.mock('../../platform/project-platform.ts', () => {
@@ -51,7 +58,7 @@ beforeEach(() => {
   const clock = () => new Date((t += 60_000));
   platform = memoryProjectPlatform(clock);
   archive = new ProjectArchive(platform.archive, clock);
-  Object.assign(held, { platform, archive, opened: null });
+  Object.assign(held, { platform, archive, opened: null, elsewhere: new Set() });
   platform.files.saveAsName = 'Dum.bim';
 });
 
@@ -102,6 +109,24 @@ describe('revize 2026-12-24 / RD-19: návrat k verzi', () => {
   });
 });
 
+describe('revize 2026-12-24 / RD-26: projekt otevřený v jiné kartě', () => {
+  it('RD-26: Poslední projekty i návrat k verzi otevřou samostatnou kopii bez souboru', async () => {
+    const key = await savedTwice();
+    const file = platform.files.disk.get('Dum.bim');
+    const count = (await archive.versions(key)).length;
+    held.elsewhere.add(key);
+    const old = (await archive.versions(key)).at(-1)?.id ?? '';
+    for (const open of [() => openRecent(empty(), key), () => restoreVersion(empty(), old)]) {
+      await open();
+      const s = opened();
+      expect(s.model.project.id).not.toBe(key);
+      expect(projectState(s)).toMatchObject({ copyOf: 'Dum', ref: undefined });
+    }
+    expect((await archive.versions(key)).length).toBe(count);
+    expect(platform.files.disk.get('Dum.bim')).toBe(file);
+  });
+});
+
 describe('revize 2026-12-24 / RD-25: Ctrl+S a soubor změněný jinde', () => {
   const FILE = 'Dum.bim';
   const answered = async (s: Session, id: string | null) => {
@@ -142,6 +167,18 @@ describe('revize 2026-12-24 / RD-25: Ctrl+S a soubor změněný jinde', () => {
     await answered(t, 'overwrite');
     await saving;
     expect(walls_(platform.files.disk.get('Dum – kopie.bim') ?? '')).toBe(1);
+  });
+
+  it('RD-25: Uložit jako během běžícího uložení založí nový soubor, původní zůstane', async () => {
+    const s = empty();
+    await saveFile(s);
+    addWall(s, 0);
+    const first = saveFile(s);
+    platform.files.saveAsName = 'Druhý.bim';
+    await Promise.all([first, saveFile(s, true)]);
+    expect(walls_(platform.files.disk.get(FILE) ?? '')).toBe(1);
+    expect(platform.files.disk.has('Druhý.bim')).toBe(true);
+    expect(projectState(s).ref?.name).toBe('Druhý.bim');
   });
 
   it('RD-25: dvě Ctrl+S po sobě se neptají a uloží i změnu mezi nimi', async () => {

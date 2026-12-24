@@ -115,11 +115,11 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 ## Čeká na uživatele
 
 - `sheet/compose.ts`, `sheet/title.ts`: číslo kresby na výkrese se počítá i přes výkazy, u kterých se žádné číslo nepíše, takže
-  čísla kreseb mohou přeskočit. Návrh: číslovat jen kresby s titulkem.
+  čísla kreseb mohou přeskočit. Návrh: číslovat jen kresby s titulkem. **Opraveno, test.**
 - `commands/sheet/sheet.ts`: automatické číslo výkresu může vyjít stejně jako číslo, které má jiný výkres zadané ručně. Návrh:
-  automatické číslování obsazené číslo přeskočí.
+  automatické číslování obsazené číslo přeskočí. **Opraveno, test.**
 - `room-elevation/legend.ts`: vysvětlivka „výplň = úzký řez“ je pod výkresem obkladu, i když je zvýraznění úzkých řezů vypnuté.
-  Návrh: psát ji jen se zapnutým zvýrazněním.
+  Návrh: psát ji jen se zapnutým zvýrazněním. **Opraveno, test.**
 - Typ stěny s více výškovými pásy: výkaz, 3D, řez i IFC počítají jen s jedním pásem. Návrh: doplnit pásy všude najednou jako
   samostatnou funkci.
 - RV-34, RV-35, RV-36: řezy a pohledy budou bez oken, která leží mimo jejich rozsah, bez čar přes mezery a se správným zakrýváním

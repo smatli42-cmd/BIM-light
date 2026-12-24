@@ -50,8 +50,8 @@ async function saveOnce(s: Session, as: boolean): Promise<boolean> {
   return true;
 }
 
-/** Běžící uložení; `again` = Ctrl+S přišlo během něj. */
-const running = new WeakMap<Session, { again: boolean }>();
+/** Běžící uložení; `again` / `as` = během něj přišlo Uložit / Uložit jako. */
+const running = new WeakMap<Session, { again: boolean; as: boolean }>();
 
 export async function saveFile(s: Session, as = false) {
   // Cvičný projekt lekce se neukládá – jinak by přepsal soubor projektu uživatele (revize 05-1).
@@ -62,14 +62,15 @@ export async function saveFile(s: Session, as = false) {
     );
   // Dvě uložení naráz by si vlastní zápis spletla s cizí změnou: druhé počká a uloží, co mezitím přibylo.
   const now = running.get(s);
-  if (now) return void (now.again = true);
-  const run = { again: false };
+  if (now) return void (now[as ? 'as' : 'again'] = true);
+  const run = { again: false, as: false };
   running.set(s, run);
   try {
     let ok = await saveOnce(s, as);
-    while (ok && run.again && isDirty(s)) {
-      run.again = false;
-      ok = await saveOnce(s, false);
+    while (run.as || (ok && run.again && isDirty(s))) {
+      const next = run.as;
+      run.again = run.as = false;
+      ok = await saveOnce(s, next);
     }
   } finally {
     running.delete(s);

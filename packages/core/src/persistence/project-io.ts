@@ -22,6 +22,8 @@ export type OpenFileResult =
       readonly copyOf?: string;
       /** Projekt je otevřený v jiné kartě: tohle je samostatná kopie bez souboru, `ref` je jen původ (RD-26). */
       readonly elsewhere?: true;
+      /** Neuložená práce z prohlížeče zůstala mezi verzemi natrvalo (RD-27). */
+      readonly keptWork?: true;
     }
   /** `work` = místo souboru si uživatel vybral neuloženou práci z prohlížeče (klíč projektu, RD-27). */
   | { readonly ok: false; readonly cancelled: true; readonly work?: string }
@@ -78,10 +80,18 @@ export async function openProjectFile(
   const key = r.model.project.id;
   const copyOf = await copiedFrom(archive, key, picked.ref.name);
   const elsewhere = !copyOf && !!(await checks.elsewhere?.(key));
+  let keptWork = false;
   if (!copyOf && !elsewhere) {
     const answer = await askUnsaved(platform, archive, checks, key, picked.ref);
     if (answer === 'work') return { ok: false, cancelled: true, work: key };
     if (answer === 'cancel') return { ok: false, cancelled: true };
+    if (typeof answer === 'object')
+      return {
+        ok: false,
+        cancelled: false,
+        error: `Soubor se neotevřel, neuloženou práci se nepodařilo odložit do verzí: ${answer.error}`,
+      };
+    keptWork = answer === 'kept';
   }
   const ref: FileRef = { ...picked.ref, stamp: textStamp(picked.text) };
   const { model, text } =
@@ -94,13 +104,18 @@ export async function openProjectFile(
     .catch(() => undefined);
   if (!elsewhere) await platform.files.remember(model.project.id, ref).catch(() => undefined);
   const base = { ok: true as const, model, ref, migratedFrom: r.migratedFrom, issues: r.issues };
-  return { ...base, ...(copyOf ? { copyOf } : {}), ...(elsewhere ? { elsewhere } : {}) };
+  return {
+    ...base,
+    ...(copyOf ? { copyOf } : {}),
+    ...(elsewhere ? { elsewhere } : {}),
+    ...(keptWork ? { keptWork } : {}),
+  };
 }
 
 /**
  * V prohlížeči je na projektu práce neuložená do souboru: otevření souboru by nabídku obnovy zrušilo, proto se
  * nejdřív zeptá (RD-27). Vybere-li uživatel práci, zapamatuje se vybraný soubor s otiskem, ze kterého práce
- * vyšla – liší-li se soubor od něj, Uložit se zeptá (RD-25).
+ * vyšla – liší-li se soubor od něj, Uložit se zeptá (RD-25). `kept` = otevřít soubor, práce je odložená.
  */
 async function askUnsaved(
   platform: ProjectPlatform,
@@ -108,11 +123,11 @@ async function askUnsaved(
   checks: OpenChecks,
   key: string,
   ref: FileRef,
-): Promise<'work' | 'file' | 'cancel'> {
+): Promise<'work' | 'file' | 'kept' | 'cancel' | { readonly error: string }> {
   const meta = await archive.store.getMeta(key).catch(() => undefined);
   if (!checks.unsaved || !meta?.dirty || meta.head === null) return 'file';
   const answer = await checks.unsaved(meta);
-  if (answer === 'file') await keepWork(archive, key, meta.fileName);
+  if (answer === 'file') return keepWork(archive, key);
   if (answer !== 'work') return answer;
   const known = await platform.files.recall(key).catch(() => undefined);
   await platform.files.remember(key, { ...ref, stamp: known?.stamp }).catch(() => undefined);
@@ -120,10 +135,12 @@ async function askUnsaved(
 }
 
 /** Odložená práce zůstane mezi verzemi natrvalo: průběžné verze by další ukládání časem vytlačilo. */
-async function keepWork(archive: ProjectArchive, key: string, fileName: string | undefined) {
+async function keepWork(archive: ProjectArchive, key: string) {
   const work = await archive.loadLatest(key);
-  if (!work.ok) return;
-  await archive.save({ model: work.model, kind: 'manual', dirty: true, fileName, label: UNSAVED_WORK });
+  // Žádná verze nejde přečíst: není co odložit, soubor se otevřít smí.
+  if (!work.ok) return 'file';
+  const r = await archive.keepVersion(work.version.id, UNSAVED_WORK);
+  return r.ok ? 'kept' : { error: r.error };
 }
 
 /** Soubor na disku se liší od toho, co program naposledy přečetl nebo zapsal (a není to totéž, co se ukládá). */

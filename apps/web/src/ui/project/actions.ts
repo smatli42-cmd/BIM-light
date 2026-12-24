@@ -39,10 +39,9 @@ const askUnsaved = (s: Session) => async (meta: ArchiveMeta) =>
 
 export async function openFile(s: Session) {
   if (!(await leaveProject(s))) return;
-  let asked = false;
   const r = await openProjectFile(platform, archive, {
     elsewhere: async (key) => !(await claimProject(key)),
-    unsaved: (meta) => ((asked = true), askUnsaved(s)(meta)),
+    unsaved: askUnsaved(s),
   });
   if (!r.ok) {
     if (r.cancelled && r.work) return openRecent(s, r.work);
@@ -59,7 +58,7 @@ export async function openFile(s: Session) {
       `Projekt ze starší verze programu (schéma ${r.migratedFrom}) byl převeden. Soubor se nezmění, dokud ho neuložíte.`,
     );
   else n.toast(`Otevřeno: ${r.ref.name}`);
-  if (asked) n.toast('Neuložená práce zůstala v Soubor › Verze v prohlížeči.');
+  if (r.keptWork) n.toast('Neuložená práce zůstala v Soubor › Verze v prohlížeči.');
   if (r.copyOf)
     n.toast(
       `${r.ref.name} je kopie projektu ze souboru ${r.copyOf}. V prohlížeči má vlastní verze, originál se nemění.`,
@@ -115,6 +114,10 @@ export async function restoreVersion(s: Session, versionId: string) {
   if (!(await leaveProject(s))) return;
   const r = await archive.load(versionId);
   if (!r.ok) return s.toast(r.error, 'bad');
+  if (!(await claimProject(r.version.key))) {
+    const meta = await archive.store.getMeta(r.version.key);
+    return openAsCopy(r, meta?.fileName ? baseOfFile(meta.fileName) : r.model.project.name);
+  }
   const n = await openLoaded(r, { key: r.version.key, clean: false });
   const st = projectState(n);
   const { sample, fileName } = st;
@@ -123,8 +126,8 @@ export async function restoreVersion(s: Session, versionId: string) {
   if (!saved.ok) n.toast(saved.error, 'bad');
 }
 
-/** Zahodí nabídku obnovy (práce zůstane v Posledních projektech). */
-export const dismissRecovery = (key: string) => archive.setDirty(key, false);
+/** Odloží nabídku obnovy (práce zůstane neuložená v Posledních projektech). */
+export const dismissRecovery = (key: string) => archive.postpone(key);
 
 /** Úklid: u projektu nechá jen 3 nejnovější průběžné verze (ruční zůstanou). */
 export async function cleanupVersions(s: Session, key: string) {

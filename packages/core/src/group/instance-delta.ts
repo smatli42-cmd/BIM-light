@@ -50,27 +50,30 @@ export function wholeContent(m: Model, groupId: Id): Set<Id> {
 export const refersTo = (rec: unknown, ids: ReadonlySet<Id>): boolean =>
   ids.size > 0 && mappedIds(rec, new Map([...ids].map((id) => [id, `${id}*`]))) !== rec;
 
-/** Vnořené skupiny a sestavy v instanci: jejich přeskupení se postupně provést neumí. */
+/** Vnořené skupiny a sestavy v instanci. */
+const innerSets = (m: Model, g: Id) => [...nestedGroups(m, g), ...groupAssemblies(m, g)];
+
+/** Kdo do vnořených skupin a sestav patří: přeskupení se postupně provést neumí, ostatní jejich údaje ano. */
 const structure = (m: Model, g: Id) =>
-  json([
-    nestedGroups(m, g).map((id) => m.groups[id]),
-    groupAssemblies(m, g).map((id) => m.furnitureAssemblies[id]),
-  ]);
+  json(innerSets(m, g).map((id) => [id, (m.groups[id] ?? m.furnitureAssemblies[id])?.memberIds]));
 
 /** Co příkaz změnil v instanci: její obsah, napojení jejích stěn a věci zavěšené na jejích nových prvcích. */
 export function deltaOf(before: Model, raw: Model, g: Group): Delta {
   const [was, now] = [before.groups[g.id], raw.groups[g.id]];
   if (!was || !now || structure(before, g.id) !== structure(raw, g.id)) refuse(before, g);
   const old = wholeContent(before, g.id);
-  const ids = new Set([...old, ...wholeContent(raw, g.id)]);
-  const added = new Set([...ids].filter((id) => !old.has(id)));
+  const sets = new Set(innerSets(before, g.id));
+  const ids = new Set([...old, ...wholeContent(raw, g.id), ...sets]);
+  const added = new Set([...ids].filter((id) => !old.has(id) && !sets.has(id)));
   const mine = (part: RecordPart, id: Id, a: unknown, b: unknown) =>
     ids.has(id) || (part === 'relations' ? refersTo(a, ids) || refersTo(b, ids) : refersTo(b, added));
-  const edits = PARTS.flatMap((part): Edit[] => {
+  const edits = [...PARTS, 'groups' as const].flatMap((part): Edit[] => {
     const [a, b] = [recordsOf(before, part), recordsOf(raw, part)];
     if (a === b) return [];
     return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((id) =>
-      a[id] !== b[id] && mine(part, id, a[id], b[id]) ? [{ part, id, was: a[id], now: b[id] }] : [],
+      a[id] !== b[id] && (part === 'groups' ? sets.has(id) : mine(part, id, a[id], b[id]))
+        ? [{ part, id, was: a[id], now: b[id] }]
+        : [],
     );
   });
   return { group: g.id, edits, was, now };
@@ -107,6 +110,7 @@ export function withoutDeltas(before: Model, raw: Model, deltas: readonly Delta[
 export function slotsOf(m: Model, groupId: Id): Map<Id, string> {
   const out = new Map<Id, string>();
   leafMembers(m, groupId).forEach((id, i) => out.set(id, String(i)));
+  innerSets(m, groupId).forEach((id, i) => out.set(id, `sestava/${i}`));
   const count = new Map<string, number>();
   for (const id of wholeContent(m, groupId)) {
     if (out.has(id)) continue;

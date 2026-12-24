@@ -7,14 +7,15 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 ## A. Ochrana práce
 
 1. **Soubor změněný jinde** (RD-25): Ctrl+S ho dnes bez dotazu přepíše. Návrh: zeptat se, zda přepsat, nebo uložit kopii.
+   **Opraveno.**
 2. **Projekt ve dvou kartách** (RD-26): karty si přepíšou práci. Návrh: ve druhé kartě pruh s upozorněním a uložení jen jako
-   kopie.
+   kopie. **Opraveno.**
 3. **Obnova po pádu** (RD-27): po otevření souboru z disku nabídka obnovy zmizí. Návrh: zeptat se, zda otevřít novější
-   neuloženou práci, nebo soubor.
+   neuloženou práci, nebo soubor. **Opraveno.**
 4. **AI během úprav skupiny a v Editoru 2D** (RD-28): Zrušit zahodí i to, co mezitím nakreslila AI. Návrh: po dobu úprav
-   zápis AI odmítnout.
+   zápis AI odmítnout. **Opraveno.**
 5. **Dvě propojené skupiny změněné naráz** (08-4): druhá změna se tiše ztratí. Návrh: provést obě, a když si odporují,
-   příkaz odmítnout s hláškou.
+   příkaz odmítnout s hláškou. **Opraveno.**
 
 ## B. Opravy, které mění výkresy (hotové, skládají se do náhledu `nahledy/revize-kresba`)
 
@@ -37,8 +38,10 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 16. **Plné posuvné dveře** (RV-84): spára 10 mm jako u prosklených. Návrh: 0 jako u ostatních plných dveří.
 17. **Místnost uvnitř větší** (RV-83): barva větší ji může překrýt. Návrh: větší výplň menší místnost vynechá.
 18. **Číslování kreseb na výkrese:** čísla přeskakují kvůli výkazům. Návrh: číslovat jen kresby s titulkem.
-19. **Číslo výkresu:** automatické může být stejné jako ručně zadané. Návrh: obsazené číslo přeskočit.
+    **Opraveno.**
+19. **Číslo výkresu:** automatické může být stejné jako ručně zadané. Návrh: obsazené číslo přeskočit. **Opraveno.**
 20. **Vysvětlivka „výplň = úzký řez“:** je tam, i když je zvýraznění vypnuté. Návrh: psát ji jen se zapnutým zvýrazněním.
+    **Opraveno.**
 21. **Posun samotné střechy:** ručně upravený trám krovu zůstane stát. Návrh: posunout ho se střechou.
 22. **Pozednice v kopii podlaží** (RD-85): zůstane volná. Návrh: držet ji zkopírované zdi.
 23. **Zakončení trámu k prvku za jeho opačným koncem** (RD-61): odřízne celý trám. Návrh: odmítnout s hláškou.

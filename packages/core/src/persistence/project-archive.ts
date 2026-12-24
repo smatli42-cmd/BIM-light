@@ -73,7 +73,7 @@ export class ProjectArchive {
 
   /** Projekty s neuloženou prací (nabídka obnovy po pádu), od nejnovějšího. */
   async recoverable(): Promise<ArchiveMeta[]> {
-    return (await this.projects()).filter((m) => m.dirty && m.head !== null);
+    return (await this.projects()).filter((m) => m.dirty && m.head !== null && m.postponed !== m.head);
   }
 
   /** Verze projektu od nejnovější. */
@@ -206,6 +206,24 @@ export class ProjectArchive {
       migratedFrom: r.migratedFrom,
       issues: r.issues,
     };
+  }
+
+  /** Odloží nabídku obnovy: práce zůstává neuložená (Otevřít se na ni zeptá), další změna ji nabídne znovu. */
+  async postpone(key: string) {
+    const m = await this.store.getMeta(key);
+    if (m?.head) await this.store.putMeta({ ...m, postponed: m.head });
+  }
+
+  /** Nechá verzi natrvalo (jako ruční) pod názvem `label`; nezabere další místo. */
+  async keepVersion(id: string, label: string): Promise<SaveVersionResult> {
+    try {
+      const v = await this.store.getVersion(id);
+      if (!v) return { ok: false, quota: false, error: 'Verze neexistuje' };
+      if (v.kind !== 'manual') await this.store.putVersion({ ...v, kind: 'manual', label });
+      return { ok: true, versionId: id };
+    } catch (e) {
+      return { ok: false, quota: isQuotaError(e), error: why(e) };
+    }
   }
 
   /** Označí projekt jako uložený / neuložený do souboru (bez nové verze). */
