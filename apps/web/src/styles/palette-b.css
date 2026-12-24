@@ -17,6 +17,8 @@
   font-size: var(--fs-xs);
   font-weight: 600;
   line-height: 1.35;
+  /* Širší písmo (Linux) nesmí přetéct přes sousední panel a spolknout jeho kliky. */
+  overflow: hidden;
 }
 .cpal-g {
   display: grid;
