@@ -2,7 +2,7 @@
 // nebo přepsat uloženou (nová verze, stejné id – tak se šablona „upravuje“: Nový z ní, změnit, uložit zpět),
 // nastavit jako výchozí. Model projektu se nemění.
 import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from '@bim-light/core';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { saveAsTemplate, templateRows, type TemplateRow } from './actions.ts';
 import { TemplateDialog } from './TemplateDialog.tsx';
@@ -42,6 +42,8 @@ function useSaveForm(s: Session) {
   const [saved, setSaved] = useState<TemplateRow[]>([]);
   const [replaceId, setReplaceId] = useState('');
   const [name, setName] = useState(s.model.project.name);
+  /** Název nebo popis napsaný dřív, než se načetl seznam šablon, předvýběr nepřepíše. */
+  const typed = useRef(false);
   const [description, setDescription] = useState('');
   const [parts, setParts] = useState<TemplateParts>(DEFAULT_TEMPLATE_PARTS);
   const [makeDefault, setMakeDefault] = useState(false);
@@ -57,7 +59,9 @@ function useSaveForm(s: Session) {
       void templateRows().then((rows) => {
         const own = rows.filter((r) => !r.builtin && !r.broken);
         setSaved(own);
-        if (own.some((r) => r.id === ref?.id)) pickReplace(ref?.id ?? '', own);
+        if (!ref || !own.some((r) => r.id === ref.id)) return;
+        if (typed.current) setReplaceId(ref.id);
+        else pickReplace(ref.id, own);
       }),
     [],
   );
@@ -65,7 +69,12 @@ function useSaveForm(s: Session) {
     saved,
     pickReplace,
     form: { name, description, parts, replaceId, makeDefault },
-    set: { setName, setDescription, setParts, setMakeDefault },
+    set: {
+      setName: (v: string) => ((typed.current = true), setName(v)),
+      setDescription: (v: string) => ((typed.current = true), setDescription(v)),
+      setParts,
+      setMakeDefault,
+    },
   };
 }
 
@@ -85,9 +94,20 @@ function ReplaceSelect(p: { saved: TemplateRow[]; value: string; pick: (id: stri
   );
 }
 
+/** Dvojklik na Uložit by šablonu uložil dvakrát; po chybě (`write` vrátí null) jde zkusit znovu. */
+function useSaveOnce(write: () => Promise<string | null>, done: () => void) {
+  const saving = useRef(false);
+  return async () => {
+    if (saving.current) return;
+    saving.current = true;
+    if (await write()) done();
+    else saving.current = false;
+  };
+}
+
 export function SaveTemplateDialog({ s, onClose }: { s: Session; onClose: () => void }) {
   const { saved, pickReplace, form, set } = useSaveForm(s);
-  const save = () => void saveAsTemplate(s, form).then((id) => id && onClose());
+  const save = useSaveOnce(() => saveAsTemplate(s, form), onClose);
   return (
     <TemplateDialog
       title="Uložit jako šablonu"
@@ -97,7 +117,12 @@ export function SaveTemplateDialog({ s, onClose }: { s: Session; onClose: () => 
       footEnd={
         <>
           <Button onClick={onClose}>Zrušit</Button>
-          <Button kind="primary" testid="template-save" disabled={!form.name.trim()} onClick={save}>
+          <Button
+            kind="primary"
+            testid="template-save"
+            disabled={!form.name.trim()}
+            onClick={() => void save()}
+          >
             Uložit šablonu
           </Button>
         </>
