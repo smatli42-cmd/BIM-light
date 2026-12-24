@@ -55,7 +55,7 @@ export function Num(p: {
   dim?: DimKey;
   line?: boolean;
   unit?: string;
-  /** Pole patří víc kusům s různou hodnotou: Enter zapíše i číslo, které pole už ukazuje. */
+  /** Pole patří víc kusům s různou hodnotou: ukáže „různé“ a zapíše každé napsané číslo. */
   mixed?: boolean;
   /** Komu hodnota patří: odmítnuté číslo nezůstane v poli, když panel ukáže jiný prvek. */
   of?: string;
@@ -63,20 +63,21 @@ export function Num(p: {
   const pending = usePending(p);
   const ref = useRef<HTMLInputElement>(null);
   const tried = useRef('');
+  const shown = p.mixed ? '' : String(p.value);
   const reset = () => {
     tried.current = '';
     pending.done();
-    if (ref.current) ref.current.value = String(p.value);
+    if (ref.current) ref.current.value = shown;
   };
-  useValueReset(p.value, pending.typing, reset);
+  useValueReset(shown, pending.typing, reset);
   useEffect(() => void (tried.current && reset()), [p.of]);
-  const commit = (enter = false) => {
+  const commit = () => {
     const own = pending.owner();
     const text = ref.current?.value.trim() ?? '';
     const v = parseNumber(text);
     if (!Number.isFinite(v)) return reset();
     // Odmítnutá hodnota zůstane v poli a podruhé se stejná neposílá.
-    if ((v === own.value && !(enter && own.mixed)) || tried.current === text) return;
+    if ((v === own.value && !own.mixed) || tried.current === text) return;
     tried.current = text;
     pending.done();
     own.on(v);
@@ -92,11 +93,12 @@ export function Num(p: {
           data-dim={p.dim}
           inputMode="numeric"
           autocomplete="off"
-          defaultValue={String(p.value)}
+          defaultValue={shown}
+          placeholder={p.mixed ? 'různé' : undefined}
           onInput={pending.typed}
           onBlur={() => commit()}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') commit(true);
+            if (e.key === 'Enter') commit();
             if (e.key === 'Escape') reset();
           }}
         />

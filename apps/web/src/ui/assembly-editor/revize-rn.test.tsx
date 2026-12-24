@@ -55,9 +55,14 @@ it('STAV-nabytek (revize 2026-12-24): výška soklu první skříňky jde zadat 
   expect(must(must(plinthMembers(s.model, a())[1]).corpus).plinth).toBe(h + 40);
   draw(<AssemblyPlinth s={s} a={a()} />);
   const f = byId(root, 'asm-plinth-height');
+  // RN-47: různé výšky pole neukáže jako jedno číslo.
+  expect([f.value, f.getAttribute('placeholder')]).toEqual(['', 'různé']);
   f.value = String(h);
   act(() => fire(f, 'keydown', { key: 'Enter' }));
   expect(new Set(plinthMembers(s.model, a()).map((c) => must(c.corpus).plinth))).toEqual(new Set([h]));
+  draw(<AssemblyPlinth s={s} a={a()} />);
+  const same = byId(root, 'asm-plinth-height');
+  expect(same.value).toBe(String(h));
 });
 
 it('STAV-nabytek (revize 2026-12-24): kus vyjmutý ze sestavy křížkem zmizí z výběru editoru', () => {
