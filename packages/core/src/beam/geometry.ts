@@ -161,11 +161,31 @@ export function clippedPoints(s: BeamSolid, fns: readonly ((p: Vec3) => number)[
   );
 }
 
-/** Konvexní obal bodů v rovině (proti směru hodin), Andrewův algoritmus. */
+const cr = (o: Vec2, a: Vec2, b: Vec2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+
+/** Leží všechny body uvnitř obalu (do 0,01 mm)? */
+const holds = (hull: readonly Vec2[], pts: readonly Vec2[]): boolean =>
+  hull.every((a, i) => {
+    const b = hull[(i + 1) % hull.length] as Vec2;
+    const slack = -0.01 * Math.hypot(b.x - a.x, b.y - a.y);
+    return pts.every((p) => cr(a, b, p) >= slack);
+  });
+
+/**
+ * Konvexní obal bodů v rovině (proti směru hodin). Body na téže svislici se šumem výpočtu se někdy seřadí tak,
+ * že obal ztratí roh – potom se spočítá znovu z bodů zaokrouhlených na nanometry (RD-113).
+ */
 export function hull2(pts: readonly Vec2[]): Vec2[] {
+  const out = chain(pts);
+  if (pts.length < 3 || (out.length && holds(out, pts))) return out;
+  const nm = (v: number) => Math.round(v * 1e6) / 1e6;
+  return chain(pts.map((p) => ({ x: nm(p.x), y: nm(p.y) })));
+}
+
+/** Andrewův algoritmus (monotónní řetězec). */
+function chain(pts: readonly Vec2[]): Vec2[] {
   const ps = [...pts].sort((p, q) => p.x - q.x || p.y - q.y);
   if (ps.length < 3) return ps;
-  const cr = (o: Vec2, a: Vec2, b: Vec2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const half = (list: readonly Vec2[]) => {
     const h: Vec2[] = [];
     for (const p of list) {
