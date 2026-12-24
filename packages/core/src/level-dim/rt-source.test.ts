@@ -4,6 +4,7 @@ import { vec } from '../geometry/index.ts';
 import { modelCheck } from '../queries/check.ts';
 import { levelDimList, planLevelDimList } from '../queries/level-dims.ts';
 import { fixture } from '../testing/fixture.ts';
+import { levelTargets } from './targets.ts';
 import { groundZ } from '../terrain/drawing/ground-z.ts';
 import { heightAtLocal } from '../terrain/height.ts';
 
@@ -26,8 +27,9 @@ function scene() {
   const f = fixture();
   f.run('wall.rectangle', { storeyId: f.storeyId, typeId: f.type('Zdivo 300'), a: vec(0, 0), b: vec(10_000, 8000) }); // prettier-ignore
   const terrain = (percent: number, at: number) => {
-    if (f.model.site?.terrain) f.run('terrain.delete', {});
-    f.run('terrain.create', { grid: slope(percent, at), georef: GEOREF });
+    const old = f.model.site?.terrain?.sources[0]?.id;
+    if (old) f.run('terrain.replaceSource', { sourceId: old, grid: slope(percent, at) });
+    else f.run('terrain.create', { grid: slope(percent, at), georef: GEOREF });
   };
   const mark = (x: number, y: number, more = {}) =>
     f.run('planLevelDim.create', { storeyId: f.storeyId, point: vec(x, y), marker: 'circle', ...more })[0] as string; // prettier-ignore
@@ -128,5 +130,25 @@ describe('navrh-teren T1b 5: kóty terénu v řezu a pohledu', () => {
     expect(levels(s)[0]?.text).toBe('RT=+0,100');
     f.run('levelDim.update', { levelDimId: id, absolute: true });
     expect(levels(s)[0]?.text).toBe('RT=250,100 m n. m.');
+  });
+
+  it('skrytá čára terénu se nechytá; smazaný terén vezme kóty na své čáře s sebou a Zpět je vrátí', () => {
+    const { f, terrain, levels } = scene();
+    const [s] = f.run('section.create', { start: vec(-9000, 4000), end: vec(20_000, 4000), scale: 50 }) as [string]; // prettier-ignore
+    const none = f.editor.execute('levelDim.terrain', { sectionId: s });
+    expect(none.ok ? '' : none.error.message).toContain('kóta terénu z půdorysu');
+    terrain(10, 249.8);
+    const caught = () => levelTargets(f.model, s).filter((t) => t.ref.kind === 'ground').length;
+    expect(caught()).toBe(1);
+    const show = (visible: boolean) => ({ 'terrain.line': { visible }, 'terrain.throughHouse': { visible } });
+    f.run('display.setItems', { viewId: s, items: show(false) });
+    expect(caught()).toBe(0);
+    f.run('display.setItems', { viewId: s, items: show(true) });
+    f.run('levelDim.terrain', { sectionId: s });
+    expect(levels(s)).toHaveLength(2);
+    f.run('terrain.delete', {});
+    expect(Object.keys(f.model.levelDims)).toEqual([]);
+    f.editor.undo();
+    expect(levels(s)).toHaveLength(2);
   });
 });

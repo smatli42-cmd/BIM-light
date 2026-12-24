@@ -36,7 +36,7 @@ const markValue = (m: Model, id: Id, which: 'rt' | 'ut'): number | null => {
  * je pod čarou, aby nepřekážel fasádě.
  */
 function onGround(m: Model, s: Section, show: Which, newId: () => Id, picked: boolean): CommandResult {
-  const house = picked || show === 'ut' ? null : houseSpan(m, s);
+  const house = picked || show === 'ut' || !m.site?.terrain ? null : houseSpan(m, s);
   if (!house) fail('invalid', 'V řezu není vidět žádná kóta terénu z půdorysu (kroužek RT / UT)');
   const gap = TERRAIN_GAP * s.scale;
   const taken = Object.values(m.levelDims).filter((d) => d.sectionId === s.id && d.ref.kind === 'ground');

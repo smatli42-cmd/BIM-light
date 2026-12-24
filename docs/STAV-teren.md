@@ -81,6 +81,12 @@ Náhled `nahledy/teren-t1b`, ukázka `?ukazka=teren-vykresy`, nápověda *Terén
 25. **Volby v info boxu mění styl pohledu.** Má-li pohled u položky vlastní úpravu, mění se v něm.
 26. **Řezy nábytkem a výkresy místností** terén nemají. Délková kóta se čáry terénu v řezu nechytá.
 
+27. **Garáž pod zahradou:** uvnitř zemina není, nad stropem ano a čára terénu nad ní je plná.
+28. **Fáze:** bouraný dům má v terénu místo jen ve výkresech, které ho kreslí; v novém stavu jde terén přes něj.
+29. **Smazání terénu** smaže i kóty RT na jeho čáře v řezech a pohledech (Zpět je vrátí). Výměna podkladu je nechá.
+30. **Text v liště** proti maketě říká „klikem na vrstevnici nebo na čáru terénu“, protože okraj terénu se v půdorysu
+    nekreslí.
+
 ## Zatím nejde
 
 - Zaměření a DXF (T1c), upravený terén, výkopy a stavební jáma.

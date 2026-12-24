@@ -33,7 +33,7 @@ V info boxu je:
 - **Ve 3D** – letecký snímek, vrstevnice po 0,5 m (každá pátá silnější), hranice parcel a **Okolí** kolem domu.
 - **Poloha** – nadmořská výška **±0,000**. Změna posune terén, dům stojí.
 
-`Del` terén smaže, `Ctrl+Z` ho vrátí. V místě domu má terén otvor pro stavbu.
+`Del` terén smaže i s kótami na jeho čáře, `Ctrl+Z` ho vrátí. V místě domu má terén otvor pro stavbu.
 
 ## Terén ve výkresech
 

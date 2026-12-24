@@ -17,10 +17,14 @@ import { terrainSelected } from './terrain-ui.ts';
 
 export type LookView = GraphicView & { readonly id: string };
 
-export function setTerrainItem(s: Session, v: LookView, key: ItemKey, patch: ItemPatches[ItemKey]) {
-  const local = v.local.items?.[key] !== undefined;
+export const setTerrainItem = (s: Session, v: LookView, key: ItemKey, patch: ItemPatches[ItemKey]) =>
+  setTerrainItems(s, v, { [key]: patch });
+
+/** Víc položek jedním krokem Zpět. */
+export function setTerrainItems(s: Session, v: LookView, items: ItemPatches) {
+  const local = Object.keys(items).some((key) => v.local.items?.[key as ItemKey] !== undefined);
   const target = local ? { viewId: v.id } : { styleId: styleOfView(s.model.display, v).id };
-  return s.run('display.setItems', { ...target, items: { [key]: patch } });
+  return s.run('display.setItems', { ...target, items });
 }
 
 /** Stav položky v pohledu: vidět a její volby. */
