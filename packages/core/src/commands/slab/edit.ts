@@ -11,6 +11,7 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { slabIfcClass } from './create.ts';
 import { carryDrains, copyDrains, mappedDrainage } from '../../flat-roof/carry.ts';
+import { withoutRoofParts } from '../../flat-roof/drop.ts';
 import { detachedSegments } from '../../slab/edge-path.ts';
 import { OUTLINE_SCHEMA, reshaped, SLAB_IDS, slabOf, slabTypeOf, validOutline } from './shared.ts';
 
@@ -27,7 +28,8 @@ export const slabUpdate = defineCommand<SlabUpdateParams>({
   label: 'Vlastnosti desky',
   description:
     'Změní vybraným deskám typ (skladbu), horní líc nad podlažím (topOffset, mm), funkci ' +
-    '(structure = nosná deska, floor = skladba podlahy) nebo stav. Obrys se nemění.',
+    '(structure = nosná deska, floor = skladba podlahy) nebo stav. Obrys se nemění. Plochá střecha změněná na ' +
+    'jinou funkci přijde o vpusti a kačírkový pás.',
   group: 'Deska',
   params: S.object(
     {
@@ -45,7 +47,11 @@ export const slabUpdate = defineCommand<SlabUpdateParams>({
       const s = { ...slabOf(model, id), ...p };
       return { ...s, ifcClass: slabIfcClass(s.slabFunction) };
     });
-    return { model: putElements(model, out) };
+    const r = withoutRoofParts(
+      putElements(model, out),
+      slabIds.filter((id) => slabOf(model, id).slabFunction === 'roof'),
+    );
+    return { model: r.model, ...(r.note && { notes: [r.note] }) };
   },
 });
 
