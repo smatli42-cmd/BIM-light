@@ -8,7 +8,13 @@ import { IFC_CLASS } from '../../model/categories.ts';
 import type { HeightBinding } from '../../model/height.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { ccwOutline, outlineReferencePath, outlineToLocal } from '../../wall/outline.ts';
+import {
+  ccwOutline,
+  OUTLINE_ARC_ERROR,
+  outlineReferencePath,
+  outlineToLocal,
+  tooRoundOutline,
+} from '../../wall/outline.ts';
 import type { Wall } from '../../wall/types.ts';
 import { FLAT_TOP } from '../../wall-height/top-profile.ts';
 import { storeyOf, wallOf, wallTypeOf } from '../lookup.ts';
@@ -42,6 +48,7 @@ export function checkOutline(o: { points: readonly Vec2[]; bulges: readonly numb
   if (o.points.length < (arcs ? 2 : 3)) fail('invalid', 'Obrys stěny potřebuje aspoň 3 body');
   if (o.bulges.length !== o.points.length)
     fail('invalid', 'bulges musí mít jednu hodnotu na každý úsek obrysu');
+  if (tooRoundOutline(o.bulges)) fail('invalid', OUTLINE_ARC_ERROR);
   return { points: o.points, bulges: o.bulges, closed: true };
 }
 

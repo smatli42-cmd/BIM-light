@@ -28,6 +28,12 @@ export function outlineAbsolute(w: Pick<Wall, 'path' | 'side'> & { outline: Wall
   };
 }
 
+/** Největší vypouklost úseku obrysu; víc už je kružnice bez kousku a stěna o poloměru kilometrů (RD-101). */
+const MAX_BULGE = 1000;
+export const OUTLINE_ARC_ERROR = 'Obrys stěny: oblouk je skoro celá kružnice (bulge nejvýš 1000)';
+export const tooRoundOutline = (bulges: readonly number[]): boolean =>
+  bulges.some((b) => Math.abs(b) > MAX_BULGE);
+
 /** Obrys jako mnohoúhelník proti směru hodin (oblouky rozložené na tětivy). */
 export function outlinePolygon(w: Wall): Vec2[] {
   if (!w.outline) return [];

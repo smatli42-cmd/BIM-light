@@ -12,6 +12,7 @@ import { transformSpec } from './copy.ts';
 import { PROFILE_SCHEMA } from './height.ts';
 import { instantiateWalls, type SpecConnection, type WallSpec } from './instantiate.ts';
 import { fillTypeError, OPENING_SCHEMA, withoutGenerators } from './paste-openings.ts';
+import { OUTLINE_ARC_ERROR, tooRoundOutline } from '../../wall/outline.ts';
 import { dropFarRoofs } from './carried.ts';
 import { CARRIED_PROPS } from './paste-carried.ts';
 import { HEIGHT_SCHEMA } from './shared.ts';
@@ -62,6 +63,7 @@ function specError(s: WallSpec): string | null {
   if (profile) return profile;
   if (s.outline && s.outline.bulges.length !== s.outline.points.length)
     return 'Obrys stěny: bulges musí mít jednu hodnotu na každý úsek';
+  if (s.outline && tooRoundOutline(s.outline.bulges)) return OUTLINE_ARC_ERROR;
   if (s.taper && s.path.kind === 'arc' && Math.abs(s.path.bulge) > 1e-9)
     return 'Lichoběžníková stěna může být jen přímá';
   return null;

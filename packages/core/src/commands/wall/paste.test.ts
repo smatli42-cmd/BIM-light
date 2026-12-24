@@ -98,3 +98,21 @@ describe('fronta R1204-4: obrys vložené stěny se sám neprotíná', () => {
     expect(paste([vec(0, 0), vec(3000, 0)]).ok).toBe(false);
   });
 });
+
+describe('revize 2026-12-24 RD-101: přehnaně vypouklý obrys stěny', () => {
+  const outline = { points: [vec(6000, 9000), vec(2000, 12000), vec(12000, 5344)], bulges: [150, 0, -1e6] };
+
+  it('RD-101: vložení ze schránky ho odmítne, nespadne', () => {
+    const f = fixture();
+    const id = f.line(vec(0, 0), vec(4000, 0));
+    const r = paste(f, { ...clip(f, id), outline });
+    expect(!r.ok && r.error.message).toContain('skoro celá kružnice');
+  });
+
+  it('RD-101: stěna z obrysu ho odmítne, nespadne', () => {
+    const f = fixture();
+    const typeId = f.type('ŽB stěna 200');
+    const r = f.editor.execute('wall.fromOutline', { storeyId: f.storeyId, typeId, outline });
+    expect(!r.ok && r.error.message).toContain('skoro celá kružnice');
+  });
+});
