@@ -2,11 +2,12 @@
 // určí druh čáry (obrys, zlom, kraj řezu) nebo se čára vynechá (spára mezi díly téhož materiálu v jedné ploše).
 import { bodyCandidates, partOf, type Candidate } from './candidates.ts';
 import { crossingCandidates } from './crossings.ts';
+import type { Span } from './envelope.ts';
 import { buildGrid } from './grid.ts';
 import { claimOf, type Claim } from './owner.ts';
 import { weakLines } from './rounded-gaps.ts';
 import { buildSoup, type Soup } from './soup.ts';
-import { depthAt, gaps, hiddenSpans, steep, topSpans, type Field, type Seg, type Span } from './spans.ts';
+import { depthAt, gaps, hiddenSpans, steep, topSpans, type Field, type Seg } from './spans.ts';
 import { GROW, SLACK } from './tolerance.ts';
 import type { LineClass, LineScene, VisibleLine } from './types.ts';
 

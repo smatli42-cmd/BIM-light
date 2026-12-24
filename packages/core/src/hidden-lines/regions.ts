@@ -22,6 +22,11 @@ const SNAP_SIDE = 1.5;
 function components(r: Raster): { comp: Int32Array; label: number[]; size: number[] } {
   const comp = new Int32Array(r.label.length).fill(-1);
   const [label, size, stack]: [number[], number[], number[]] = [[], [], []];
+  const take = (k: number, n: number, l: number) => {
+    if (comp[k] !== -1 || r.label[k] !== l) return;
+    comp[k] = n;
+    stack.push(k);
+  };
   for (let i = 0; i < comp.length; i++) {
     if (comp[i] !== -1) continue;
     const [n, l] = [label.length, r.label[i] as number];
@@ -32,12 +37,10 @@ function components(r: Raster): { comp: Int32Array; label: number[]; size: numbe
       const c = stack.pop() as number;
       count++;
       const x = c % r.nx;
-      const near = [x > 0 ? c - 1 : -1, x < r.nx - 1 ? c + 1 : -1, c - r.nx, c + r.nx];
-      for (const k of near)
-        if (k >= 0 && k < comp.length && comp[k] === -1 && r.label[k] === l) {
-          comp[k] = n;
-          stack.push(k);
-        }
+      if (x > 0) take(c - 1, n, l);
+      if (x < r.nx - 1) take(c + 1, n, l);
+      if (c >= r.nx) take(c - r.nx, n, l);
+      if (c + r.nx < comp.length) take(c + r.nx, n, l);
     }
     label.push(l);
     size.push(count);

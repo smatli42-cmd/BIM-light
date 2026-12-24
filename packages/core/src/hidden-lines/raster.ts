@@ -26,74 +26,69 @@ export interface Raster {
   readonly keys: readonly RasterKey[];
 }
 
-/** Zapíše do `top` nejbližší trojúhelníky; `closer` = smí bod přepsat? */
-function paint(
-  s: Soup,
-  r: Omit<Raster, 'label' | 'keys'>,
-  use: (t: number) => boolean,
-  put: (at: number, t: number, d: number) => void,
-) {
-  for (let t = 0; t < s.count; t++) {
-    if (!use(t)) continue;
-    const v = (k: number) => s.xy[6 * t + k] as number;
-    const [ax, ay, bx, by, cx, cy] = [v(0), v(1), v(2), v(3), v(4), v(5)];
-    const [g0, g1, g2] = [
-      s.depth[3 * t] as number,
-      s.depth[3 * t + 1] as number,
-      s.depth[3 * t + 2] as number,
-    ];
-    const row = (y: number) => (y - r.y0) / r.dot - 0.5;
-    // Krajní řádek a sloupec zůstanou prázdné: plocha přes okraj obrazu má pak v obraze celý obrys.
-    const y0 = Math.max(1, Math.ceil(row(Math.min(ay, by, cy))));
-    const y1 = Math.min(r.ny - 2, Math.floor(row(Math.max(ay, by, cy))));
-    for (let y = y0; y <= y1; y++) {
-      const py = r.y0 + (y + 0.5) * r.dot;
-      let [lo, hi] = [Infinity, -Infinity];
-      const cross = (px: number, qy: number, qx: number, ry: number) => {
-        if (qy > py === ry > py) return;
-        const x = px + ((qx - px) * (py - qy)) / (ry - qy);
-        if (x < lo) lo = x;
-        if (x > hi) hi = x;
-      };
-      cross(ax, ay, bx, by);
-      cross(bx, by, cx, cy);
-      cross(cx, cy, ax, ay);
-      const x0 = Math.max(1, Math.ceil((lo - r.x0) / r.dot - 0.5));
-      const x1 = Math.min(r.nx - 2, Math.ceil((hi - r.x0) / r.dot - 0.5) - 1);
-      for (let x = x0; x <= x1; x++) put(y * r.nx + x, t, g0 + g1 * (r.x0 + (x + 0.5) * r.dot) + g2 * py);
+type Layout = Omit<Raster, 'label' | 'keys'>;
+
+/** Nejbližší trojúhelník v každém bodě (−1 = nic) a jeho hloubka. */
+interface Top {
+  readonly depth: Float32Array;
+  readonly tri: Int32Array;
+}
+
+/** Trojúhelník `t` zapíše do bodů, kde je nejblíž; `front` = posun hloubky v násobcích tolerance. */
+function paint(s: Soup, r: Layout, t: number, front: number, slack: (d: number) => number, top: Top): void {
+  const v = s.xy.subarray(6 * t, 6 * t + 6) as unknown as readonly [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const [ax, ay, bx, by, cx, cy] = v;
+  const g0 = s.depth[3 * t] as number;
+  const g1 = s.depth[3 * t + 1] as number;
+  const g2 = s.depth[3 * t + 2] as number;
+  const { depth, tri } = top;
+  const row = (y: number) => (y - r.y0) / r.dot - 0.5;
+  // Krajní řádek a sloupec zůstanou prázdné: plocha přes okraj obrazu má pak v obraze celý obrys.
+  const y0 = Math.max(1, Math.ceil(row(Math.min(ay, by, cy))));
+  const y1 = Math.min(r.ny - 2, Math.floor(row(Math.max(ay, by, cy))));
+  for (let y = y0; y <= y1; y++) {
+    const py = r.y0 + (y + 0.5) * r.dot;
+    const p = ay > py === by > py ? NaN : ax + ((bx - ax) * (py - ay)) / (by - ay);
+    const q = by > py === cy > py ? NaN : bx + ((cx - bx) * (py - by)) / (cy - by);
+    const w = cy > py === ay > py ? NaN : cx + ((ax - cx) * (py - cy)) / (ay - cy);
+    // Řádek protnou vždy právě dvě strany, nebo žádná.
+    const [m, n] = Number.isNaN(p) ? [q, w] : [p, Number.isNaN(q) ? w : q];
+    if (Number.isNaN(m) || Number.isNaN(n)) continue;
+    const x0 = Math.max(1, Math.ceil((Math.min(m, n) - r.x0) / r.dot - 0.5));
+    const x1 = Math.min(r.nx - 2, Math.ceil((Math.max(m, n) - r.x0) / r.dot - 0.5) - 1);
+    const line = y * r.nx;
+    for (let x = x0; x <= x1; x++) {
+      const d = g0 + g1 * (r.x0 + (x + 0.5) * r.dot) + g2 * py;
+      const old = depth[line + x] as number;
+      if (front >= 0 && d >= old) continue;
+      const z = front === 0 ? d : d + slack(d) * front;
+      if (z >= old) continue;
+      depth[line + x] = z;
+      tri[line + x] = t;
     }
   }
 }
 
 /** Nejbližší povrchy: neprůhledné (povrch na líci má přednost před tím, na čem leží) a sklo před nimi. */
-function nearest(s: Soup, r: Omit<Raster, 'label' | 'keys'>, slack: (d: number) => number, bodies: number) {
+function nearest(s: Soup, r: Layout, slack: (d: number) => number, bodies: number) {
   const size = r.nx * r.ny;
-  const [depth, solid] = [new Float32Array(size).fill(Infinity), new Int32Array(size).fill(-1)];
+  const solid: Top = { depth: new Float32Array(size).fill(Infinity), tri: new Int32Array(size).fill(-1) };
   // Posun hloubky podle tělesa: shodné plochy dvou těles vždy vyhraje totéž (jako u čar).
-  paint(
-    s,
-    r,
-    (t) => s.kind[t] !== 1,
-    (at, t, d) => {
-      const front = s.kind[t] === 2 ? -4 : (0.1 * (s.body[t] as number)) / bodies;
-      const z = d + slack(d) * front;
-      if (z >= (depth[at] as number)) return;
-      depth[at] = z;
-      solid[at] = t;
-    },
-  );
-  const [glassDepth, glass] = [depth.slice(), new Int32Array(size).fill(-1)];
-  paint(
-    s,
-    r,
-    (t) => s.kind[t] === 1,
-    (at, t, d) => {
-      if (d >= (glassDepth[at] as number)) return;
-      glassDepth[at] = d;
-      glass[at] = t;
-    },
-  );
-  return { solid, glass };
+  for (let t = 0; t < s.count; t++) {
+    if (s.kind[t] === 1) continue;
+    const front = s.kind[t] === 2 ? -4 : (0.1 * (s.body[t] as number)) / bodies;
+    paint(s, r, t, front, slack, solid);
+  }
+  const glass: Top = { depth: solid.depth.slice(), tri: new Int32Array(size).fill(-1) };
+  for (let t = 0; t < s.count; t++) if (s.kind[t] === 1) paint(s, r, t, 0, slack, glass);
+  return { solid: solid.tri, glass: glass.tri };
 }
 
 export function rasterize(s: Soup, scene: LineScene, box: Rect2): Raster {

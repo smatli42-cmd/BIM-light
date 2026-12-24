@@ -13,6 +13,8 @@ export interface Grid {
   /** Značky „tento trojúhelník už čára viděla“. */
   readonly seen: Int32Array;
   stamp: number;
+  /** Kolikrát se čára porovnala s trojúhelníkem (hlídá test růstu). */
+  tests: number;
 }
 
 /** Nejvýš políček. */
@@ -122,25 +124,55 @@ export function buildGrid(s: Soup, frame: Rect2 | null, slack: (d: number) => nu
     for (const t of l ?? []) items[at++] = t;
     start[c + 1] = at;
   });
-  return { ...g, start, items, seen: new Int32Array(s.count).fill(-1), stamp: 0 };
+  return { ...g, start, items, seen: new Int32Array(s.count).fill(-1), stamp: 0, tests: 0 };
 }
 
-/** Projde políčka pod úsečkou (řádek po řádku). */
-export function alongCells(g: Grid, ax: number, ay: number, bx: number, by: number, fn: (c: number) => void) {
+/**
+ * O kolik velikostí políčka se rozšíří úsek čáry v políčku. Trojúhelník se při ořezu zvětšuje (tolerance.ts), nejvýš
+ * o 0,04 políčka u kresby od 1 mm papíru, takže co políčko přidá, leží uvnitř úseku. Výjimka: špička velmi ostrého
+ * trojúhelníku se zvětšením prodlouží víc; ten přesah nic skutečného nezakrývá, proto se nehledá.
+ */
+const WIDE = 0.05;
+
+/** Úsek podílů [z, do], ve kterém je souřadnice a + d·u mezi `lo` a `hi`; d ≈ 0 = celá úsečka. */
+const from = (a: number, d: number, lo: number, hi: number) =>
+  Math.abs(d) > 1e-12 ? Math.max(0, ((d > 0 ? lo : hi) - a) / d) : 0;
+const to = (a: number, d: number, lo: number, hi: number) =>
+  Math.abs(d) > 1e-12 ? Math.min(1, ((d > 0 ? hi : lo) - a) / d) : 1;
+
+/**
+ * Projde políčka pod úsečkou (řádek po řádku). `fn` dostane políčko a úsek čáry (podíly délky), který v něm s rezervou
+ * leží; vrátí-li true, hledání skončí.
+ */
+export function alongCells(
+  g: Grid,
+  s: { readonly ax: number; readonly ay: number; readonly bx: number; readonly by: number },
+  fn: (c: number, from: number, to: number) => boolean,
+): void {
   const { box, size, nx, ny } = g;
-  if (ay > by) return alongCells(g, bx, by, ax, ay, fn);
+  const { ax, ay } = s;
   const pad = 1e-3 * size;
-  const y0 = Math.max(0, Math.floor((ay - pad - box.y0) / size));
-  const y1 = Math.min(ny - 1, Math.floor((by + pad - box.y0) / size));
-  const dy = by - ay;
+  const wide = WIDE * size;
+  const dx = s.bx - ax;
+  const dy = s.by - ay;
+  const y0 = Math.max(0, Math.floor((Math.min(ay, s.by) - pad - box.y0) / size));
+  const y1 = Math.min(ny - 1, Math.floor((Math.max(ay, s.by) + pad - box.y0) / size));
   for (let y = y0; y <= y1; y++) {
-    const lo = box.y0 + y * size - pad;
-    const t0 = dy > 1e-12 ? Math.max(0, (lo - ay) / dy) : 0;
-    const t1 = dy > 1e-12 ? Math.min(1, (lo + size + 2 * pad - ay) / dy) : 1;
+    const low = box.y0 + y * size;
+    const t0 = from(ay, dy, low - pad, low + size + pad);
+    const t1 = to(ay, dy, low - pad, low + size + pad);
     if (t0 > t1) continue;
-    const [p, q] = [ax + (bx - ax) * t0, ax + (bx - ax) * t1];
+    const u0 = from(ay, dy, low - wide, low + size + wide);
+    const u1 = to(ay, dy, low - wide, low + size + wide);
+    const p = ax + dx * t0;
+    const q = ax + dx * t1;
     const x0 = Math.max(0, Math.floor((Math.min(p, q) - pad - box.x0) / size));
     const x1 = Math.min(nx - 1, Math.floor((Math.max(p, q) + pad - box.x0) / size));
-    for (let x = x0; x <= x1; x++) fn(y * nx + x);
+    for (let x = x0; x <= x1; x++) {
+      const left = box.x0 + x * size;
+      const v0 = Math.max(u0, from(ax, dx, left - wide, left + size + wide));
+      const v1 = Math.min(u1, to(ax, dx, left - wide, left + size + wide));
+      if (fn(y * nx + x, v0, v1)) return;
+    }
   }
 }
