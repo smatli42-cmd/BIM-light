@@ -3,7 +3,7 @@
 // na místě a jak se jí zkopíruje. Posun je zvláštní případ – ten dělají posunovače (registry.ts) i s napojením.
 import type { CommandContext } from '../commands/types.ts';
 import type { Path, Vec2 } from '../geometry/index.ts';
-import { apply, type Similarity } from '../group/placement.ts';
+import { apply, cleanPoint, type Similarity } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CopyMaps, CopyOut, SelectionIds, SelectionKey } from './types.ts';
@@ -27,11 +27,12 @@ export interface Shaper {
     | null;
 }
 
-export const mapPt = (t: Similarity, p: Vec2): Vec2 => apply(t, p);
+/** Bod po shodnosti bez šumu výpočtu (6015,000000000001 mm rozhodí ořezy, RD-90). */
+export const mapPt = (t: Similarity, p: Vec2): Vec2 => cleanPoint(apply(t, p));
 
 /** Obrys proti směru hodin zůstane proti směru hodin (zrcadlení pořadí obrátí). */
 export function mapOutline(t: Similarity, pts: readonly Vec2[]): Vec2[] {
-  const out = pts.map((p) => apply(t, p));
+  const out = pts.map((p) => mapPt(t, p));
   return t.mirrored ? out.reverse() : out;
 }
 
@@ -43,8 +44,8 @@ export function mapEdges<T>(t: Similarity, edges: readonly T[]): T[] {
 
 /** Oblouk mění při zrcadlení směr vypouklosti. */
 export function mapPath(t: Similarity, p: Path): Path {
-  const start = apply(t, p.start);
-  const end = apply(t, p.end);
+  const start = mapPt(t, p.start);
+  const end = mapPt(t, p.end);
   if (p.kind === 'line') return { kind: 'line', start, end };
   return { kind: 'arc', start, end, bulge: t.mirrored ? -p.bulge : p.bulge };
 }

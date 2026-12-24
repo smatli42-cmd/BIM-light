@@ -11,6 +11,7 @@ import {
   type Path,
   type Vec2,
 } from '../../geometry/index.ts';
+import { cleanPoint } from '../../group/placement.ts';
 import type { Id } from '../../ids/index.ts';
 import { deleteElements } from '../../rules/delete.ts';
 import type { WallSide } from '../../wall/types.ts';
@@ -48,10 +49,14 @@ function mirrorPoint(p: Vec2, a: Vec2, d: Vec2): Vec2 {
   return add(a, sub(mul(d, 2 * dot(v, d)), v));
 }
 
+/** Konce bez šumu otáčení (RD-90). */
+const tidy = (p: Path): Path => ({ ...p, start: cleanPoint(p.start), end: cleanPoint(p.end) });
+
 /** Zrcadlení obrátí orientaci: oblouk mění směr a tloušťka přejde na druhou stranu. */
 export function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
   if (t.kind === 'translate') return { ...s, path: translatePath(s.path, t.vector) };
-  if (t.kind === 'rotate') return { ...s, path: rotatePath(s.path, t.center, (t.angleDeg * Math.PI) / 180) };
+  if (t.kind === 'rotate')
+    return { ...s, path: tidy(rotatePath(s.path, t.center, (t.angleDeg * Math.PI) / 180)) };
   const d = norm(sub(t.b, t.a));
   if (d.x === 0 && d.y === 0) fail('invalid', 'Osa zrcadlení má nulovou délku');
   const start = mirrorPoint(s.path.start, t.a, d);
@@ -59,7 +64,7 @@ export function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
   const path: Path =
     s.path.kind === 'line' ? { kind: 'line', start, end } : { kind: 'arc', start, end, bulge: -s.path.bulge };
   const side: WallSide = s.side === 'left' ? 'right' : 'left';
-  return { ...s, path, side };
+  return { ...s, path: tidy(path), side };
 }
 
 /**

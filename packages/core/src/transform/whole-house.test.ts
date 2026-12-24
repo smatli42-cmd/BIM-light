@@ -11,7 +11,10 @@ import { CROSS_RULES } from '../rules/cross-rules.ts';
 import { allItems } from '../rules/items.ts';
 import { buildSample } from '../samples/build.ts';
 import { SAMPLES } from '../samples/index.ts';
+import { wallQuantities } from '../schedule/quantities.ts';
 import { signedArea } from '../slab/geometry.ts';
+import { allWalls } from '../wall/queries.ts';
+import type { Wall } from '../wall/types.ts';
 
 const beams = (m: Model) => Object.values(m.elements).filter((e): e is Beam => e.category === 'beam');
 
@@ -135,4 +138,29 @@ describe('revize 2026-12-24 RD-87: deska si při pohybu domu bere vazby na své 
       expect(m.elements[ids[0] ?? '']).toBeUndefined();
     }
   });
+});
+
+describe('revize 2026-12-24 RD-90, RD-91: výměry nezávisí na natočení domu', () => {
+  const volumes = (m: Model, like = m) =>
+    allWalls(like).map((w) => wallQuantities(m, m.elements[w.id] as Wall, 0).volume.toFixed(2));
+
+  it('RD-90: zrcadlený ukázkový dům má stejné objemy stěn (šum souřadnic nezdvojí stěnu pod střechou)', () => {
+    const m = model('dum');
+    const after = run(m, 'selection.transform', MIRROR);
+    expect(volumes(after, m)).toEqual(volumes(m));
+    for (const w of allWalls(after))
+      for (const v of [w.path.start.x, w.path.start.y, w.path.end.x, w.path.end.y])
+        expect(Math.abs(v * 1e6 - Math.round(v * 1e6))).toBeLessThan(0.01);
+  }, 60_000);
+
+  it.each([17, 30, 123.4])(
+    'RD-91: dům s vikýřem jde otočit o %s° a okna vikýře zůstanou na místě',
+    (angleDeg) => {
+      const m = model('vikyr-typ');
+      const after = run(m, 'selection.transform', { rotate: { center: vec(1234, 567), angleDeg } });
+      const offsets = (x: Model) => Object.values(x.openings).map((o) => Math.round(o.offset));
+      expect(offsets(after)).toEqual(offsets(m));
+      expect(volumes(after, m)).toEqual(volumes(m));
+    },
+  );
 });

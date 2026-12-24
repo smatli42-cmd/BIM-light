@@ -5,6 +5,7 @@
 import {
   clipRect,
   difference,
+  differenceNear,
   planePolygon,
   polygonsArea,
   union,
@@ -156,7 +157,7 @@ export function roofPrisms(
     for (const polygon of outer(under)) out.push({ polygon, bottom, top });
   }
   if (flatTop > bottom + EPS) {
-    const rest = difference(
+    const rest = differenceNear(
       base,
       faces.map((f) => f.polygon),
     );

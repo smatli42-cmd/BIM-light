@@ -14,6 +14,8 @@ import { lengthAt, stationAt } from './along.ts';
 import type { Opening } from './types.ts';
 
 const TOL = 1e-6;
+/** Délka stěny, která se jen pohnula: vikýř zaokrouhluje rohy na setiny mm, otočená délka tedy trochu kolísá (RD-91). */
+const SAME_LENGTH = 0.1;
 
 /**
  * Oblouk se stejným středem a jiným poloměrem (změna referenční čáry): šířka se měří po referenční čáře, na
@@ -29,7 +31,7 @@ function newOffset(o: Opening, before: Path, after: Path): number {
   const sameEnd = dist(before.end, after.end) < TOL;
   const lb = pathLength(before);
   const la = pathLength(after);
-  if (sameStart || Math.abs(la - lb) < TOL) return o.offset;
+  if (sameStart || Math.abs(la - lb) < SAME_LENGTH) return o.offset;
   if (sameEnd) return la - (lb - o.offset);
   if (concentric(before, after))
     return lengthAt(after, stationAt(before, o.offset + o.width / 2).point) - o.width / 2;
@@ -43,7 +45,7 @@ function newOffset(o: Opening, before: Path, after: Path): number {
 export function preFollowOffset(target: number, before: Path, after: Path, width: number): number {
   const lb = pathLength(before);
   const la = pathLength(after);
-  if (dist(before.start, after.start) < TOL || Math.abs(la - lb) < TOL) return target;
+  if (dist(before.start, after.start) < TOL || Math.abs(la - lb) < SAME_LENGTH) return target;
   if (dist(before.end, after.end) < TOL) return target - la + lb;
   if (concentric(before, after)) return ((target + width / 2) * lb) / (la || 1) - width / 2;
   let s = lengthAt(before, pointAt(after, Math.min(1, Math.max(0, target / (la || 1)))));

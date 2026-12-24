@@ -25,6 +25,10 @@ export function apply(t: Similarity, p: { x: number; y: number }): { x: number; 
   return { x: c * p.x - s * y + t.x, y: s * p.x + c * y + t.y };
 }
 
+const clean = (v: number) => Math.round(v * 1e6) / 1e6 + 0;
+/** Souřadnice bez šumu otáčení (na miliontinu mm). */
+export const cleanPoint = (p: { x: number; y: number }) => ({ x: clean(p.x), y: clean(p.y) });
+
 /** a ∘ b (nejdřív b, pak a). Mx·R(φ) = R(−φ)·Mx. */
 export function compose(a: Similarity, b: Similarity): Similarity {
   const o = apply(a, { x: b.x, y: b.y });
