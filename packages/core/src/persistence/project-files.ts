@@ -8,11 +8,18 @@ export interface FileRef {
   readonly name: string;
   /** Uložení přepíše tento soubor; false = každé uložení je stažení nového souboru (Firefox, Safari). */
   readonly writable: boolean;
+  /**
+   * Otisk obsahu souboru, jak ho program naposledy přečetl nebo zapsal (RD-25). Liší-li se od souboru na disku,
+   * změnil ho mezitím někdo jiný a Uložit se zeptá.
+   */
+  readonly stamp?: string | undefined;
 }
 
 export interface ProjectFiles {
   /** Dialog Otevřít; null = uživatel zrušil. */
   open(): Promise<{ ref: FileRef; text: string } | null>;
+  /** Současný obsah souboru před přepsáním; undefined = není co přepsat (soubor není, nebo se jen stahuje). */
+  read(ref: FileRef): Promise<string | undefined>;
   /** Bezpečně přepíše soubor (dočasný soubor → nahrazení). */
   save(ref: FileRef, text: string): Promise<FileRef>;
   /** Dialog Uložit jako; null = uživatel zrušil. */

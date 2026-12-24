@@ -6,6 +6,7 @@ import { Controller } from '../interaction/controller.ts';
 import { isStoredSafeMode } from '../platform/stored.ts';
 import { watchSolidKernel } from '../platform/solid-kernel.ts';
 import { watchView3dDrawings } from '../platform/view3d-drawer.ts';
+import { holdOnly } from '../platform/project-locks.ts';
 import { browserArchive } from '../platform/project-platform.ts';
 import { initProject, refreshShapes, watchAutosave, type ProjectInit } from '../session/project.ts';
 import { watchGroups } from '../session/group-watch.ts';
@@ -46,7 +47,7 @@ function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped
   installTestHook(s);
   installGlobalErrors(s);
   watchGroups(s);
-  initProject(s, init);
+  holdOnly(initProject(s, init).key);
   watchAutosave(s, browserArchive);
   setLiveSession(s);
   return { id: ++seq, session: s, controller: new Controller(s), fit, skipped };

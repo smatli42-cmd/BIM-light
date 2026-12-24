@@ -2,6 +2,7 @@
 // priority, skupiny, měřítko, nastavení kót, nastavení zobrazení, nastavení podlaží. Kreslí se jednou v kořeni aplikace – nezávisle na tom, které okno pohledu
 // je aktivní (půdorys, řez, nebo jen 3D), aby šly otevřít i z výběru ve 3D nebo v řezu.
 import type { Session } from '../session/session.ts';
+import { ChoiceDialog } from './ChoiceDialog.tsx';
 import { DimensionSettingsDialog } from './dimension-settings/DimensionSettingsDialog.tsx';
 import { DisplaySettingsDialog } from './display-settings/DisplaySettingsDialog.tsx';
 import { Guard } from './guard/Guard.tsx';
@@ -68,6 +69,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Export PDF" floating>
         <PdfExportDialog s={s} />
+      </Guard>
+      <Guard name="Otázka" floating>
+        <ChoiceDialog s={s} />
       </Guard>
     </>
   );

@@ -96,6 +96,9 @@ export class MemoryProjectFiles implements ProjectFiles {
     const text = name === null ? undefined : this.disk.get(name);
     return name === null || text === undefined ? null : { ref: { name, writable: true }, text };
   }
+  async read(ref: FileRef) {
+    return this.disk.get(ref.name);
+  }
   async save(ref: FileRef, text: string) {
     this.disk.set(ref.name, text);
     return ref;

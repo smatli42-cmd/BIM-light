@@ -57,11 +57,26 @@ export function pickWithInput(
   });
 }
 
-export async function writeHandle(h: Handle, text: string) {
-  if (h.queryPermission && (await h.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-    const p = await h.requestPermission?.({ mode: 'readwrite' });
-    if (p !== 'granted') throw new Error('prohlížeč nepovolil zápis do souboru');
+/** Povolení zápisu; po obnovení stránky se prohlížeč zeptá uživatele. */
+async function allowWrite(h: Handle) {
+  if (!h.queryPermission || (await h.queryPermission({ mode: 'readwrite' })) === 'granted') return;
+  const p = await h.requestPermission?.({ mode: 'readwrite' });
+  if (p !== 'granted') throw new Error('prohlížeč nepovolil zápis do souboru');
+}
+
+/** Obsah souboru před přepsáním; smazaný soubor = undefined, jiná chyba čtení uložení zastaví (RD-25). */
+async function readHandle(h: Handle): Promise<string | undefined> {
+  await allowWrite(h);
+  try {
+    return await (await h.getFile()).text();
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'NotFoundError') return undefined;
+    throw e;
   }
+}
+
+export async function writeHandle(h: Handle, text: string) {
+  await allowWrite(h);
   const w = await h.createWritable();
   await w.write(text);
   await w.close();
@@ -82,6 +97,10 @@ export const browserFiles: ProjectFiles = {
     }
     const file = await pickWithInput();
     return file ? { ref: { name: file.name, writable: false }, text: await file.text() } : null;
+  },
+  async read(ref) {
+    const h = (ref as BrowserFileRef).handle;
+    return h && readHandle(h);
   },
   async save(ref, text) {
     const h = (ref as BrowserFileRef).handle;
@@ -106,8 +125,8 @@ export const browserFiles: ProjectFiles = {
     }
   },
   async remember(key, ref) {
-    const { name, writable, handle } = ref as BrowserFileRef;
-    await tx(STORES.handles, 'readwrite', (s) => s.put({ name, writable, handle }, key));
+    const { name, writable, handle, stamp } = ref as BrowserFileRef;
+    await tx(STORES.handles, 'readwrite', (s) => s.put({ name, writable, handle, stamp }, key));
   },
   async recall(key) {
     const ref = (await tx(STORES.handles, 'readonly', (s) => s.get(key))) as Partial<BrowserFileRef> | null;

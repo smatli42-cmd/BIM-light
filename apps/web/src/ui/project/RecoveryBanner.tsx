@@ -2,6 +2,7 @@
 // načtení stránky; funguje i v bezpečném režimu a s ukázkou v adrese (ukázka je samostatný projekt).
 import type { ArchiveMeta } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
+import { openElsewhere } from '../../platform/project-locks.ts';
 import { browserArchive } from '../../platform/project-platform.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
@@ -9,8 +10,24 @@ import { dismissRecovery, openRecent, versionTime } from './actions.ts';
 
 let offered: Promise<ArchiveMeta[]> | null = null;
 
-/** Projekty s neuloženou prací při startu stránky (pak se už nemění). */
-const recoverable = () => (offered ??= browserArchive.recoverable().catch(() => []));
+const RECHECK_MS = 1000;
+
+/**
+ * Projekty s neuloženou prací, které nemá otevřené jiná karta (ta o práci nepřišla, RD-26). Po obnovení stránky
+ * může zámek chvíli držet ještě stará stránka, proto se zdánlivě otevřený projekt zkontroluje podruhé.
+ */
+async function lost(again = true): Promise<ArchiveMeta[]> {
+  const list = await browserArchive.recoverable();
+  const elsewhere = await openElsewhere();
+  if (again && list.some((m) => elsewhere.has(m.key))) {
+    await new Promise((r) => setTimeout(r, RECHECK_MS));
+    return lost(false);
+  }
+  return list.filter((m) => !elsewhere.has(m.key));
+}
+
+/** Nabídka při startu stránky (pak se už nemění). */
+const recoverable = () => (offered ??= lost().catch(() => []));
 
 export function RecoveryBanner({ s }: { s: Session }) {
   const [list, setList] = useState<ArchiveMeta[]>([]);

@@ -45,9 +45,9 @@ describe(T, () => {
     expect(p.files.disk.size).toBe(0);
     const ref = { name: 'Stávající.bim', writable: true };
     const r = await saveProjectFile(p, archive, f.model, { ref });
-    expect(r.ok && r.ref).toBe(ref);
+    expect(r.ok && r.ref).toMatchObject(ref);
     expect(p.files.disk.get('Stávající.bim')).toBe(serializeProject(f.model));
-    expect(await p.files.recall(f.model.project.id)).toBe(ref);
+    expect(await p.files.recall(f.model.project.id)).toMatchObject(ref);
   });
 
   it(`${T}: neplatný nebo novější soubor = srozumitelná hláška, nic se neuloží`, async () => {

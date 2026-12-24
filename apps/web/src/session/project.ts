@@ -15,6 +15,8 @@ export interface ProjectInit {
   clean?: boolean | undefined;
   /** Porušení celistvosti nalezená při načtení (revize 02-1): ukáže je pruh Kontrola modelu. */
   issues?: readonly IntegrityIssue[] | undefined;
+  /** Kopie projektu otevřeného v jiné kartě: název originálu; soubor dostane až uložením (RD-26). */
+  copyOf?: string | undefined;
 }
 
 export interface ProjectState {
@@ -23,6 +25,8 @@ export interface ProjectState {
   ref?: FileRef | undefined;
   fileName?: string | undefined;
   sample?: string | undefined;
+  /** Kopie projektu z jiné karty (název originálu), dokud se neuloží do vlastního souboru. */
+  copyOf?: string | undefined;
   /** Model při posledním uložení / otevření souboru (null = nikdy neuložený do souboru). */
   saved: Model | null;
   /** Model poslední verze v prohlížeči (na začátku výchozí – nový nezměněný projekt se neukládá). */
@@ -47,6 +51,7 @@ export function initProject(s: Session, init: ProjectInit = {}): ProjectState {
     ref: init.ref,
     fileName: init.fileName ?? init.ref?.name,
     sample: init.sample,
+    copyOf: init.copyOf,
     saved: init.clean === false ? null : s.model,
     autosaved: s.model,
     failed: false,
@@ -77,6 +82,7 @@ const worthStoring = (s: Session) => {
 /** Název v záhlaví: soubor bez přípony, jinak název projektu; ukázka je označená. */
 export function projectTitle(s: Session): string {
   const st = projectState(s);
+  if (st.copyOf) return `${st.copyOf} – kopie`;
   const name = st.fileName?.replace(/\.bim$/i, '') ?? s.model.project.name;
   return st.sample && !st.fileName ? `Ukázka – ${name}` : name;
 }
@@ -151,6 +157,7 @@ export function markSaved(s: Session, ref: FileRef, model: Model = s.model) {
   const st = projectState(s);
   st.ref = ref;
   st.fileName = ref.name;
+  st.copyOf = undefined;
   st.saved = model;
   st.autosaved = model;
   st.storedAt = new Date();

@@ -1,0 +1,46 @@
+// Projekt otevřený v této kartě (RD-26): zámek prohlížeče (Web Locks) na klíč projektu. Druhá karta ho nedostane
+// a otevře projekt jako kopii, takže si karty nepřepíšou verze ani soubor. Zámek zmizí sám se zavřením nebo
+// pádem karty. Prohlížeč bez zámků se chová jako dřív (všechno volné).
+
+const lockName = (key: string) => `bim-light-projekt:${key}`;
+const locks = () => (typeof navigator === 'undefined' ? undefined : navigator.locks);
+
+/** Zámky této karty: klíč projektu → uvolnění. */
+const held = new Map<string, () => void>();
+
+/** Zabere projekt pro tuto kartu; false = drží ho jiná karta. */
+export async function claimProject(key: string): Promise<boolean> {
+  const api = locks();
+  if (!api || held.has(key)) return true;
+  return new Promise<boolean>((resolve) => {
+    api
+      .request(lockName(key), { ifAvailable: true }, (lock) => {
+        if (!lock) return resolve(false);
+        return new Promise<void>((release) => {
+          held.set(key, release);
+          resolve(true);
+        });
+      })
+      .catch(() => resolve(true));
+  });
+}
+
+/** Tato karta drží jen projekt, který má otevřený; ostatní pustí. */
+export function holdOnly(key: string) {
+  for (const [k, release] of held)
+    if (k !== key) {
+      held.delete(k);
+      release();
+    }
+  void claimProject(key);
+}
+
+/** Klíče projektů otevřených v jiných kartách. */
+export async function openElsewhere(): Promise<ReadonlySet<string>> {
+  const all = await locks()
+    ?.query()
+    .catch(() => undefined);
+  const prefix = lockName('');
+  const names = (all?.held ?? []).flatMap((l) => (l.name?.startsWith(prefix) ? [l.name] : []));
+  return new Set(names.map((n) => n.slice(prefix.length)).filter((k) => !held.has(k)));
+}

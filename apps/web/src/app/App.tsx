@@ -6,6 +6,7 @@ import { zoomTo } from '../interaction/keyboard.ts';
 import type { Controller } from '../interaction/controller.ts';
 import type { Session } from '../session/session.ts';
 import { onSwap, startApp, type Boot } from './boot.ts';
+import { CopyBanner } from '../ui/project/CopyBanner.tsx';
 import { IntegrityBanner } from '../ui/project/IntegrityBanner.tsx';
 import { LiveBanner } from '../ui/ai/LiveBanner.tsx';
 import { RecoveryBanner } from '../ui/project/RecoveryBanner.tsx';
@@ -141,6 +142,7 @@ function Shell({ boot }: { boot: Boot }) {
       <SafeModeBanner s={session} skipped={skipped} />
       <FlagsBanner />
       <RecoveryBanner s={session} />
+      <CopyBanner s={session} />
       <IntegrityBanner s={session} />
       <Guard name="Most k AI">
         <LiveBanner s={session} />

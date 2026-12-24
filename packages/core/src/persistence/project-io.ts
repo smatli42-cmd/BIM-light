@@ -3,6 +3,8 @@
 // zůstane jako jedna z verzí. Soubor se přepíše jen novým uložením, nikdy při otevření.
 import type { IntegrityIssue } from '../integrity/types.ts';
 import type { Model } from '../model/types.ts';
+import { textStamp } from '../standards/fingerprint.ts';
+import type { ArchiveMeta } from './archive.ts';
 import { PROJECT_EXTENSION, parseProject, serializeProject, versionedFileName } from './project-file.ts';
 import type { ProjectArchive } from './project-archive.ts';
 import type { FileRef, ProjectPlatform } from './project-files.ts';
@@ -18,9 +20,20 @@ export type OpenFileResult =
       readonly issues: readonly IntegrityIssue[];
       /** Soubor je kopie projektu, který v prohlížeči patří tomuto souboru; dostal nové id (revize 02-3). */
       readonly copyOf?: string;
+      /** Projekt je otevřený v jiné kartě: tohle je samostatná kopie bez souboru, `ref` je jen původ (RD-26). */
+      readonly elsewhere?: true;
     }
-  | { readonly ok: false; readonly cancelled: true }
+  /** `work` = místo souboru si uživatel vybral neuloženou práci z prohlížeče (klíč projektu, RD-27). */
+  | { readonly ok: false; readonly cancelled: true; readonly work?: string }
   | { readonly ok: false; readonly cancelled: false; readonly error: string };
+
+/** Na co se Otevřít ptá, než soubor převezme (karty prohlížeče a otázky zná jen aplikace). */
+export interface OpenChecks {
+  /** Je projekt otevřený jinde (jiná karta)? Pak se soubor otevře jako samostatná kopie (RD-26). */
+  readonly elsewhere?: (projectId: string) => Promise<boolean>;
+  /** V prohlížeči je práce na projektu, která v souboru není (RD-27). */
+  readonly unsaved?: (meta: ArchiveMeta) => Promise<'work' | 'file' | 'cancel'>;
+}
 
 export type SaveFileResult =
   | {
@@ -31,6 +44,8 @@ export type SaveFileResult =
       /** Soubor je uložený, ale datovaná verze v úložišti ne (např. málo místa). */
       readonly warning?: string;
     }
+  /** Soubor mezitím změnil někdo jiný; nic se nezapsalo (RD-25). */
+  | { readonly ok: false; readonly cancelled: false; readonly changed: string; readonly error: string }
   | { readonly ok: false; readonly cancelled: true }
   | { readonly ok: false; readonly cancelled: false; readonly error: string };
 
@@ -41,11 +56,15 @@ export const safeFileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '_'
 export const baseOfFile = (name: string) =>
   name.toLowerCase().endsWith(PROJECT_EXTENSION) ? name.slice(0, -PROJECT_EXTENSION.length) : name;
 
+/** Popis verze s prací, kterou uživatel při otevření souboru odložil (RD-27). */
+export const UNSAVED_WORK = 'neuložená práce před otevřením souboru';
+
 const why = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export async function openProjectFile(
   platform: ProjectPlatform,
   archive: ProjectArchive,
+  checks: OpenChecks = {},
 ): Promise<OpenFileResult> {
   let picked: Awaited<ReturnType<ProjectPlatform['files']['open']>>;
   try {
@@ -56,24 +75,80 @@ export async function openProjectFile(
   if (!picked) return { ok: false, cancelled: true };
   const r = parseProject(picked.text);
   if (!r.ok) return { ok: false, cancelled: false, error: `${picked.ref.name}: ${r.error}` };
-  const copyOf = await copiedFrom(archive, r.model.project.id, picked.ref.name);
-  const { model, text } = copyOf ? asCopy(r.model, picked.text) : { model: r.model, text: picked.text };
+  const key = r.model.project.id;
+  const copyOf = await copiedFrom(archive, key, picked.ref.name);
+  const elsewhere = !copyOf && !!(await checks.elsewhere?.(key));
+  if (!copyOf && !elsewhere) {
+    const answer = await askUnsaved(platform, archive, checks, key, picked.ref);
+    if (answer === 'work') return { ok: false, cancelled: true, work: key };
+    if (answer === 'cancel') return { ok: false, cancelled: true };
+  }
+  const ref: FileRef = { ...picked.ref, stamp: textStamp(picked.text) };
+  const { model, text } =
+    copyOf || elsewhere ? asCopy(r.model, picked.text) : { model: r.model, text: picked.text };
   // Původní text souboru jako verze (u staršího schématu „původní“); chyba úložiště otevření nebrání.
   const kind = r.migratedFrom === undefined ? 'opened' : 'original';
+  const fileName = elsewhere ? undefined : ref.name;
   await archive
-    .save({ model, kind, dirty: false, text, fileName: picked.ref.name, schemaVersion: r.migratedFrom })
+    .save({ model, kind, dirty: false, text, fileName, schemaVersion: r.migratedFrom })
     .catch(() => undefined);
-  await platform.files.remember(model.project.id, picked.ref).catch(() => undefined);
-  const base = { ok: true as const, model, ref: picked.ref, migratedFrom: r.migratedFrom, issues: r.issues };
-  return copyOf ? { ...base, copyOf } : base;
+  if (!elsewhere) await platform.files.remember(model.project.id, ref).catch(() => undefined);
+  const base = { ok: true as const, model, ref, migratedFrom: r.migratedFrom, issues: r.issues };
+  return { ...base, ...(copyOf ? { copyOf } : {}), ...(elsewhere ? { elsewhere } : {}) };
 }
 
-/** Uloží projekt do souboru: `ref` = Uložit (přepsat), bez něj nebo `as` = Uložit jako. */
+/**
+ * V prohlížeči je na projektu práce neuložená do souboru: otevření souboru by nabídku obnovy zrušilo, proto se
+ * nejdřív zeptá (RD-27). Vybere-li uživatel práci, zapamatuje se vybraný soubor s otiskem, ze kterého práce
+ * vyšla – liší-li se soubor od něj, Uložit se zeptá (RD-25).
+ */
+async function askUnsaved(
+  platform: ProjectPlatform,
+  archive: ProjectArchive,
+  checks: OpenChecks,
+  key: string,
+  ref: FileRef,
+): Promise<'work' | 'file' | 'cancel'> {
+  const meta = await archive.store.getMeta(key).catch(() => undefined);
+  if (!checks.unsaved || !meta?.dirty || meta.head === null) return 'file';
+  const answer = await checks.unsaved(meta);
+  if (answer === 'file') await keepWork(archive, key, meta.fileName);
+  if (answer !== 'work') return answer;
+  const known = await platform.files.recall(key).catch(() => undefined);
+  await platform.files.remember(key, { ...ref, stamp: known?.stamp }).catch(() => undefined);
+  return answer;
+}
+
+/** Odložená práce zůstane mezi verzemi natrvalo: průběžné verze by další ukládání časem vytlačilo. */
+async function keepWork(archive: ProjectArchive, key: string, fileName: string | undefined) {
+  const work = await archive.loadLatest(key);
+  if (!work.ok) return;
+  await archive.save({ model: work.model, kind: 'manual', dirty: true, fileName, label: UNSAVED_WORK });
+}
+
+/** Soubor na disku se liší od toho, co program naposledy přečetl nebo zapsal (a není to totéž, co se ukládá). */
+async function changedElsewhere(platform: ProjectPlatform, ref: FileRef, text: string): Promise<boolean> {
+  const now = await platform.files.read(ref);
+  return now !== undefined && now !== text && textStamp(now) !== ref.stamp;
+}
+
+export interface SaveFileOptions {
+  readonly ref?: FileRef | undefined;
+  readonly as?: boolean;
+  readonly overwrite?: boolean;
+  readonly suggested?: string | undefined;
+  readonly sample?: string | undefined;
+}
+
+/**
+ * Uloží projekt do souboru: `ref` = Uložit (přepsat), bez něj nebo `as` = Uložit jako. Soubor, který mezitím
+ * změnil někdo jiný, přepíše jen s `overwrite` (RD-25). `suggested` = navržený název bez přípony.
+ */
 export async function saveProjectFile(
   platform: ProjectPlatform,
   archive: ProjectArchive,
   model: Model,
-  opts: { ref?: FileRef | undefined; as?: boolean; sample?: string | undefined } = {},
+  opts: SaveFileOptions = {},
 ): Promise<SaveFileResult> {
   let ref: FileRef | null;
   let text: string;
@@ -82,15 +157,22 @@ export async function saveProjectFile(
   } catch (e) {
     return { ok: false, cancelled: false, error: why(e) };
   }
+  const name = `${safeFileName(opts.suggested ?? model.project.name)}${PROJECT_EXTENSION}`;
   try {
-    ref =
-      opts.ref && !opts.as
-        ? await platform.files.save(opts.ref, text)
-        : await platform.files.saveAs(`${safeFileName(model.project.name)}${PROJECT_EXTENSION}`, text);
+    const target = opts.as ? undefined : opts.ref;
+    if (target && !opts.overwrite && (await changedElsewhere(platform, target, text)))
+      return {
+        ok: false,
+        cancelled: false,
+        changed: target.name,
+        error: `Soubor ${target.name} se mezitím změnil`,
+      };
+    ref = target ? await platform.files.save(target, text) : await platform.files.saveAs(name, text);
   } catch (e) {
     return { ok: false, cancelled: false, error: `Soubor se nepodařilo uložit: ${why(e)}` };
   }
   if (!ref) return { ok: false, cancelled: true };
+  ref = { ...ref, stamp: textStamp(text) };
   await platform.files.remember(model.project.id, ref).catch(() => undefined);
   const label = versionedFileName(baseOfFile(ref.name), platform.now());
   const v = await archive

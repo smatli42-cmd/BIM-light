@@ -2,6 +2,7 @@
 // obnovená verze nepodaří uložit. Platforma je v paměti, místo celé aplikace vznikne jen sezení.
 import { createEmptyProject, createGlobalId, memoryProjectPlatform, ProjectArchive } from '@bim-light/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { answerChoice, openChoice } from '../../session/choice.ts';
 import { initProject, isDirty } from '../../session/project.ts';
 import { Session } from '../../session/session.ts';
 import { openRecent, restoreVersion, saveFile } from './actions.ts';
@@ -98,5 +99,60 @@ describe('revize 2026-12-24 / RD-19: návrat k verzi', () => {
     await restoreVersion(empty(), first?.id ?? '');
     expect(walls(opened())).toBe(1);
     expect(opened().toasts.map((t) => t.text)).toContain(error);
+  });
+});
+
+describe('revize 2026-12-24 / RD-25: Ctrl+S a soubor změněný jinde', () => {
+  const FILE = 'Dum.bim';
+  const answered = async (s: Session, id: string | null) => {
+    await vi.waitFor(() => expect(openChoice(s)).not.toBeNull());
+    const first = openChoice(s)?.options[0]?.id;
+    answerChoice(s, id);
+    return first;
+  };
+  async function changedFile() {
+    const s = empty();
+    await saveFile(s);
+    addWall(s, 0);
+    platform.files.disk.set(FILE, 'cizí obsah');
+    return s;
+  }
+
+  it('RD-25: výchozí odpověď je kopie; Zrušit nechá soubor i neuložený stav', async () => {
+    const s = await changedFile();
+    const saving = saveFile(s);
+    expect(await answered(s, null)).toBe('copy');
+    await saving;
+    expect(platform.files.disk.get(FILE)).toBe('cizí obsah');
+    expect(isDirty(s)).toBe(true);
+  });
+
+  it('RD-25: Uložit jako kopii založí nový soubor, Přepsat přepíše původní', async () => {
+    const s = await changedFile();
+    platform.files.saveAsName = 'Dum – kopie.bim';
+    let saving = saveFile(s);
+    await answered(s, 'copy');
+    await saving;
+    expect(platform.files.disk.get(FILE)).toBe('cizí obsah');
+    expect(walls_(platform.files.disk.get('Dum – kopie.bim') ?? '')).toBe(1);
+    expect(isDirty(s)).toBe(false);
+    const t = await changedFile();
+    platform.files.disk.set('Dum – kopie.bim', 'cizí');
+    saving = saveFile(t);
+    await answered(t, 'overwrite');
+    await saving;
+    expect(walls_(platform.files.disk.get('Dum – kopie.bim') ?? '')).toBe(1);
+  });
+
+  it('RD-25: dvě Ctrl+S po sobě se neptají a uloží i změnu mezi nimi', async () => {
+    const s = empty();
+    await saveFile(s);
+    addWall(s, 0);
+    const first = saveFile(s);
+    addWall(s, 5000);
+    await Promise.all([first, saveFile(s)]);
+    expect(openChoice(s)).toBeNull();
+    expect(walls_(platform.files.disk.get(FILE) ?? '')).toBe(2);
+    expect(isDirty(s)).toBe(false);
   });
 });

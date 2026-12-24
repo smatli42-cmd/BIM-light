@@ -16,7 +16,7 @@ export function stableJson(value: unknown): string {
 }
 
 /** Otisk textu (cyrb53, 53 bitů) jako krátký řetězec. */
-function hash(text: string): string {
+export function textStamp(text: string): string {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {
@@ -29,7 +29,7 @@ function hash(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 
-export const fingerprint = (content: unknown): string => hash(stableJson(content));
+export const fingerprint = (content: unknown): string => textStamp(stableJson(content));
 
 /** Klíč položky v tabulce otisků projektu: část + id položky v šabloně. */
 export const fingerprintKey = (slot: string, templateItemId: string): string => `${slot}/${templateItemId}`;

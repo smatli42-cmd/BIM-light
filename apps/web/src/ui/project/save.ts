@@ -1,0 +1,77 @@
+// Uložit (Ctrl+S) a Uložit jako: soubor, který mezitím změnil jiný počítač, jiná karta nebo AI přes most, se
+// nepřepíše bez dotazu (RD-25). Kopie projektu z jiné karty se ukládá jen do nového souboru (RD-26).
+import { baseOfFile, saveProjectFile, type Model } from '@bim-light/core';
+import {
+  browserArchive as archive,
+  browserProjectPlatform as platform,
+} from '../../platform/project-platform.ts';
+import { askChoice } from '../../session/choice.ts';
+import { flushAutosave, isDirty, markSaved, ownModel, projectState } from '../../session/project.ts';
+import type { Session } from '../../session/session.ts';
+
+/** Navržený název nového souboru u kopie. */
+export const copyName = (fileName: string) => `${baseOfFile(fileName)} – kopie`;
+
+async function write(s: Session, model: Model, as: boolean) {
+  const st = projectState(s);
+  const base = { ref: st.ref, sample: st.sample };
+  const suggested = st.copyOf && copyName(st.copyOf);
+  const r = await saveProjectFile(platform, archive, model, { ...base, as, suggested });
+  if (r.ok || !('changed' in r)) return r;
+  const answer = await askChoice(s, {
+    title: 'Soubor mezitím změnil někdo jiný',
+    text: `${r.changed} se od posledního načtení změnil (jiný počítač, jiná karta nebo AI). Tvoje práce je zatím jen v programu.`,
+    options: [
+      { id: 'copy', label: 'Uložit jako kopii…' },
+      { id: 'overwrite', label: 'Přepsat soubor', danger: true },
+    ],
+  });
+  if (answer === null) return { ok: false as const, cancelled: true as const };
+  const how = answer === 'copy' ? { as: true, suggested: copyName(r.changed) } : { overwrite: true };
+  return saveProjectFile(platform, archive, model, { ...base, ...how });
+}
+
+/** false = uživatel uložení zrušil nebo se nepovedlo. */
+async function saveOnce(s: Session, as: boolean): Promise<boolean> {
+  // Rozdělané průběžné uložení se nejdřív dokončí, aby ruční verze byla v prohlížeči poslední (revize 05-4).
+  await flushAutosave(s, archive);
+  const model = s.model;
+  const r = await write(s, model, as);
+  if (!r.ok) {
+    if (!r.cancelled) s.toast(r.error, 'bad');
+    return false;
+  }
+  markSaved(s, r.ref, model);
+  // Co přibylo během zápisu (AI, otevřený dialog), se hned uloží do prohlížeče za ruční verzi (RD-3).
+  await flushAutosave(s, archive);
+  const how = r.ref.writable ? 'Uloženo' : 'Staženo';
+  s.toast(`${how}: ${r.ref.name} (verze ${r.label})`, 'ok');
+  if (r.warning) s.toast(`Datovaná verze se do prohlížeče neuložila: ${r.warning}`, 'bad');
+  return true;
+}
+
+/** Běžící uložení; `again` = Ctrl+S přišlo během něj. */
+const running = new WeakMap<Session, { again: boolean }>();
+
+export async function saveFile(s: Session, as = false) {
+  // Cvičný projekt lekce se neukládá – jinak by přepsal soubor projektu uživatele (revize 05-1).
+  if (!ownModel(s))
+    return s.toast(
+      'Cvičný projekt lekce se neukládá. Ukonči lekci – vrátí se tvůj projekt a ten pak ulož.',
+      'bad',
+    );
+  // Dvě uložení naráz by si vlastní zápis spletla s cizí změnou: druhé počká a uloží, co mezitím přibylo.
+  const now = running.get(s);
+  if (now) return void (now.again = true);
+  const run = { again: false };
+  running.set(s, run);
+  try {
+    let ok = await saveOnce(s, as);
+    while (ok && run.again && isDirty(s)) {
+      run.again = false;
+      ok = await saveOnce(s, false);
+    }
+  } finally {
+    running.delete(s);
+  }
+}
