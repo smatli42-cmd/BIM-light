@@ -36,6 +36,7 @@ const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, strin
   Elektro: { plan: 'predmet-funkce' },
   Základy: { plan: 'zaklady', section: 'zaklady' },
   Situace: { plan: 'situace' },
+  Terén: { plan: 'teren-vykresy', section: 'teren-vykresy' },
 };
 
 /** Zobrazení, ve kterých má skupina náhled (půdorys první). */

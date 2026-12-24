@@ -7,6 +7,10 @@ export { houseShape, type HouseShape } from './house-place.ts';
 export { Field } from './field.ts';
 export { terrainShape, type TerrainShape } from './surface-3d.ts';
 export * from './view-3d.ts';
+export { terrainItem, TERRAIN_ROLE } from './drawing/look.ts';
+export { terrainLineAt } from './drawing/hit.ts';
+export { planContourStep } from './drawing/plan.ts';
+export { groundZ } from './drawing/ground-z.ts';
 export { CuzkError } from './cuzk/error.ts';
 export {
   fetchHeights,

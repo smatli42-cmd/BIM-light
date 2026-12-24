@@ -11,6 +11,7 @@ import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
 import { drawScheduleTable } from './schedule-drawing.ts';
+import { PLAN_ROLES } from '../terrain/drawing/look.ts';
 import { cameraFrame, drawnView3d } from '../view-3d-drawing/source.ts';
 import { sourceExists, sourceInfo } from './source-info.ts';
 import type { SheetSource, SheetSourceKind } from './types.ts';
@@ -89,9 +90,31 @@ const points = (p: Primitive, scale: number): readonly Vec2[] =>
 /** Obálka primitiv kresby (jednou na model – volá se při tahu kresby pro všechny ostatní). */
 const boxMemo = modelMemo(
   (kind: DirectKind, id: string) => `${kind}:${id}`,
-  (m: Model, kind: DirectKind, id: string) => envelope(memo(m, kind, id)),
+  (m: Model, kind: DirectKind, id: string) => {
+    const d = memo(m, kind, id);
+    return kind === 'view' && !m.views[id]?.kind ? planEnvelope(d) : envelope(d);
+  },
   24,
 );
+
+/** Místo kolem domu pro terén (mm na papíře). */
+const TERRAIN_MARGIN = 15;
+
+/**
+ * Rozsah půdorysu: terén kolem stavby rámeček kresby na výkrese nenafoukne, dostane jen proužek kolem ostatní kresby
+ * (dál ho ořízne rámeček, zvětší se úchopem). Bez terénu obálka všeho.
+ */
+function planEnvelope(d: Drawing): Box | null {
+  const rest = d.primitives.filter((p) => !PLAN_ROLES.has(p.source.role));
+  const all = envelope(d);
+  const own = rest.length < d.primitives.length ? envelope({ ...d, primitives: rest }) : null;
+  if (!all || !own) return all;
+  const k = TERRAIN_MARGIN * d.scale;
+  return {
+    min: { x: Math.max(all.min.x, own.min.x - k), y: Math.max(all.min.y, own.min.y - k) },
+    max: { x: Math.min(all.max.x, own.max.x + k), y: Math.min(all.max.y, own.max.y + k) },
+  };
+}
 
 const boxes = new WeakMap<Drawing, Box | null>();
 
