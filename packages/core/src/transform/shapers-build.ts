@@ -12,6 +12,7 @@ import { beamOf, lockIfGenerated } from '../commands/beam/shared.ts';
 import type { PlaceTurn } from '../beam/carry.ts';
 import { dropPlace } from '../beam/follow.ts';
 import { turnedRotation } from '../beam/geometry.ts';
+import { mirrorDormers } from '../dormer/mirror.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
 import { carryDrains, copyDrains, mappedDrainage } from '../flat-roof/carry.ts';
 import { withCarriedEdges } from '../slab/carry-edges.ts';
@@ -129,7 +130,7 @@ export const roofShaper: Shaper = {
       ids.reduce((m, id) => {
         const r = shapedRoof(roofOf(m, id), t);
         if (!t.mirrored) return putElements(m, [r]);
-        return mirrorFrameKeys(m, putMirroredRoof(m, r), id, (p) => mapPt(t, p));
+        return mirrorFrameKeys(m, mirrorDormers(putMirroredRoof(m, r), id), id, (p) => mapPt(t, p));
       }, model),
       ids,
       t.z,
