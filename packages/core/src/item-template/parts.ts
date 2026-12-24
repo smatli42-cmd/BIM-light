@@ -17,6 +17,7 @@ import {
 } from './custom-types.ts';
 import type { CushionInfo } from './cushion-types.ts';
 import type { Cavity } from './loft-shell.ts';
+import { joinParts, joinRoot } from './join-parts.ts';
 import { withLayers } from './part-layers.ts';
 import { withoutCavity, subtractParts } from './subtract-parts.ts';
 import { shapeGeometry, type SolidPiece, type TemplateProfiles } from './shapes.ts';
@@ -50,6 +51,8 @@ export interface PartSolid {
   readonly mesh?: TriMesh;
   /** Dutina skořepiny před odečtením (hotový díl ji už nemá). */
   readonly cavity?: Cavity;
+  /** Poloměr spoje před sloučením s jiným dílem (hotový díl ho už nemá). */
+  readonly fillet?: number;
   /** Těleso celé schované pod potahem: kreslí se jen v řezu. */
   readonly inside?: true;
   /** Údaje čalounění pro výpis (nese je pěna). */
@@ -102,6 +105,14 @@ function copyCount(p: PartDef, path: string, scope: FormulaScope, issues: Formul
   return n;
 }
 
+/** Poloměr spoje dílu s `join`; null = díl se neslučuje nebo je ve vzorci chyba. */
+function joinRadius(p: PartDef, path: string, scope: FormulaScope, issues: FormulaIssue[]): number | null {
+  const r = p.join ? num(p.join.radius, scope, `${path}.join.radius`, issues) : null;
+  if (r !== null && r < 0)
+    issues.push({ path: `${path}.join.radius`, message: 'poloměr nesmí být záporný (0 = ostrý spoj)' });
+  return r;
+}
+
 /** Jedna kopie dílu: rozměry, posun kopie, zaoblení; čalounění má víc těles. */
 function solidsOf(
   p: PartDef,
@@ -124,6 +135,7 @@ function solidsOf(
     return f === undefined ? 0 : i * (num(f, scope, `${path}.repeat.${k}`, issues) ?? 0);
   };
   const r = p.shape.kind === 'roundedBox' ? (num(p.shape.r, scope, `${path}.shape.r`, issues) ?? 0) : 0;
+  const fillet = joinRadius(p, path, scope, issues);
   if (issues.length > before) return null;
   const s = { x: v.x + step('dx'), y: v.y + step('dy'), z: v.z + step('dz'), dx: v.dx, dy: v.dy, dz: v.dz };
   for (const k of need)
@@ -136,16 +148,16 @@ function solidsOf(
   const base = {
     ...{ part: p.id, name: p.name, role: p.role, r, cut: isVoid || p.role === CUT_ROLE },
     ...(isVoid && { void: true as const }),
+    ...(fillet !== null && { fillet }),
   };
   if (p.shape.kind === 'box' || p.shape.kind === 'roundedBox') return [{ ...base, ...s }];
   const g = shapeGeometry(p.shape, s, { path, scope, profiles, issues });
   if (!g) return null;
-  const axis = 'axis' in p.shape ? { axis: p.shape.axis } : {};
   const solid: PartSolid = {
     ...base,
     ...g.box,
     kind: p.shape.kind,
-    ...axis,
+    ...('axis' in p.shape && { axis: p.shape.axis }),
     ...(g.mesh ? { mesh: g.mesh } : { pieces: g.pieces }),
     ...(g.outline && { outline: g.outline }),
     ...(g.cavity && { cavity: g.cavity }),
@@ -241,7 +253,11 @@ export function evaluateParts(
   const early = meshLimitIssue(parts, solids);
   if (early || issues.length)
     return { solids: early ? [] : solids.map(withoutCavity), issues: early ? [...issues, early] : issues };
-  const done = subtractParts(parts, solids);
+  const whole = joinParts(parts, solids);
+  if (whole.issues.length) return { ...whole, solids: whole.solids.map(withoutCavity) };
+  // Odečítat ze sloučeného dílu jde i pod jménem dílu, který v něm splynul.
+  const cuts = parts.map((p) => (p.from ? { ...p, from: p.from.map((id) => joinRoot(parts, id)) } : p));
+  const done = subtractParts(cuts, whole.solids);
   const heavy = meshLimitIssue(parts, done.solids);
-  return heavy ? { solids: [], issues: [heavy] } : done;
+  return heavy ? { solids: [], issues: [heavy] } : { ...done, notes: [...whole.notes, ...done.notes] };
 }

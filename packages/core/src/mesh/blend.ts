@@ -5,10 +5,11 @@ import { meshVolume } from './check.ts';
 import { compactMesh } from './crease.ts';
 import { ballGuess, findBall } from './fillet-ball.ts';
 import { seamChains, type SeamChain } from './fillet-seams.ts';
-import { filletSolids } from './fillet-solid.ts';
+import { filletSolids, type Fillet } from './fillet-solid.ts';
 import { stripOf, type CornerBall } from './fillet-stations.ts';
 import type { SolidKernel } from './kernel.ts';
-import { combineMeshes, markedMesh, type Combined, type CombinedEdge } from './subtract.ts';
+import { combineMeshes, markedMesh, marksOf, type Combined, type CombinedEdge } from './subtract.ts';
+import { insideTest } from './inside.ts';
 import { at, type TriMesh } from './types.ts';
 import { dist } from './vec.ts';
 
@@ -16,12 +17,11 @@ import { dist } from './vec.ts';
 const chord = (r: number) => Math.max(0.05, Math.min(0.3, r * 0.006));
 const SPECK = 3;
 /** Menší kus u klínu je smítko ze zaokrouhlení (mm³). */
-const CRUMB = 1;
+const CRUMB = 10;
 
 export interface Blend {
-  readonly mesh: TriMesh;
-  /** Pro každý souvislý kus výsledku pořadí těles, ze kterých je složený. */
-  readonly parts: readonly (readonly number[])[];
+  /** Souvislé kusy výsledku: síť a pořadí těles, ze kterých je kus složený. */
+  readonly pieces: readonly { readonly mesh: TriMesh; readonly from: readonly number[] }[];
   /** Dvojice těles, mezi které se koule o zadaném poloměru nevešla. */
   readonly tight: readonly (readonly [number, number])[];
 }
@@ -62,8 +62,14 @@ function normalAt(chains: readonly SeamChain[], vertex: number, body: number) {
   return undefined;
 }
 
-/** Souvislé kusy: tělesa v každém z nich. */
-function pieces(c: Combined, bodies: number): { readonly parts: number[][]; readonly solid: Combined } {
+interface Piece {
+  /** Tělesa, ze kterých kus je. */
+  readonly from: readonly number[];
+  readonly solid: Combined;
+}
+
+/** Souvislé kusy výsledku. */
+function piecesOf(c: Combined, bodies: number): Piece[] {
   const root = Int32Array.from(c.points, (_, i) => i);
   const find = (i: number): number => {
     let r = i;
@@ -72,28 +78,56 @@ function pieces(c: Combined, bodies: number): { readonly parts: number[][]; read
   };
   const t = c.triangles;
   t.forEach((v, i) => (root[find(v)] = find(at(t, i - (i % 3)))));
-  const all = new Map<number, { triangles: number[]; from: Set<number> }>();
+  const all = new Map<number, { triangles: number[]; source: number[] }>();
   for (let i = 0; i < t.length; i += 3) {
-    const own = all.get(find(at(t, i))) ?? { triangles: [], from: new Set<number>() };
-    all.set(find(at(t, i)), own);
+    const g = find(at(t, i));
+    const own = all.get(g) ?? { triangles: [], source: [] };
+    all.set(g, own);
     own.triangles.push(at(t, i), at(t, i + 1), at(t, i + 2));
-    own.from.add(at(c.source, i / 3));
+    own.source.push(at(c.source, i / 3));
   }
-  // Dutina nebo smítko mezi klínem a tělesem; dutina samotného tělesa zůstane.
-  const gone = new Set<number>();
-  const parts: number[][] = [];
-  for (const [g, { triangles, from }] of all) {
+  const out: Piece[] = [];
+  const holes: Combined[] = [];
+  for (const [g, { triangles, source }] of all) {
     const volume = meshVolume({ triangles, points: c.points, edges: [] });
-    if (volume < CRUMB && [...from].some((b) => b >= bodies)) gone.add(g);
-    else if (volume > 0) parts.push([...from].filter((b) => b < bodies).sort((x, y) => x - y));
+    const solid = { ...c, triangles, source, edges: c.edges.filter((e) => find(e.a) === g) };
+    // Dutina nebo smítko mezi klínem a tělesem zmizí; dutina samotného tělesa zůstane u prvního kusu, který ji obsahuje.
+    if (Math.abs(volume) < CRUMB || (volume < 0 && source.some((b) => b >= bodies))) continue;
+    if (volume < 0) holes.push(solid);
+    else out.push({ from: [...new Set(source)].filter((b) => b < bodies).sort((x, y) => x - y), solid });
   }
-  if (!gone.size) return { parts, solid: c };
-  const keep = t.filter((_, i) => !gone.has(find(at(t, i - (i % 3)))));
-  const source = Array.from(c.source).filter((_, i) => !gone.has(find(at(t, 3 * i))));
-  return {
-    parts,
-    solid: { ...c, triangles: keep, source, edges: c.edges.filter((e) => !gone.has(find(e.a))) },
-  };
+  return holes.reduce(withHole, out);
+}
+
+/** Přidá dutinu ke kusu, ve kterém leží. */
+function withHole(all: Piece[], hole: Combined): Piece[] {
+  const p = at(hole.points, at(hole.triangles, 0));
+  const host = all.findIndex(({ solid }) => insideTest({ ...solid, edges: [] })(p.x, p.y, p.z));
+  return all.map((x, i) => {
+    if (i !== host) return x;
+    const { solid: s } = x;
+    const [triangles, source] = [
+      [...s.triangles, ...hole.triangles],
+      [...Array.from(s.source), ...Array.from(hole.source)],
+    ];
+    return { ...x, solid: { ...s, triangles, source, edges: [...s.edges, ...hole.edges] } };
+  });
+}
+
+/**
+ * Klín k tělesům, mezi kterými leží, přiléhá plynule: zlom jejich plošek je jen nepřesnost a čára tam není. Zůstane,
+ * když spoj leží na hraně tělesa (zaoblení vyšší než stěna).
+ */
+function realEdges(c: Combined, bodies: readonly TriMesh[], fillets: readonly Fillet[]): CombinedEdge[] {
+  const marks = new Map<number, ReturnType<typeof marksOf>>();
+  return c.edges.filter(({ a, b, kind, seam }) => {
+    if (!seam || kind === 'none') return true;
+    const [i, f] = [Math.min(...seam), Math.max(...seam) - bodies.length];
+    if (!fillets[f]?.on.has(i)) return true;
+    const own = marks.get(i) ?? marksOf(at(bodies, i));
+    marks.set(i, own);
+    return own(at(c.points, a), at(c.points, b)) !== 'none';
+  });
 }
 
 /** Drobné čáry u spoje (kratší než `SPECK`) se nekreslí. */
@@ -123,6 +157,32 @@ function tidy(c: Combined): TriMesh {
   return { ...m, points, triangles, edges: m.edges.map((l) => l.map((v) => ids.get(v) as number)) };
 }
 
+/** Pruhy všech spojů; kout, do kterého některý z pruhů nedošel, se zruší a pruhy končí v pokosu. */
+function allStrips(
+  chains: readonly SeamChain[],
+  radius: (i: number, j: number) => number,
+  near: readonly ReturnType<typeof closestOn>[],
+  corners: Map<number, CornerBall>,
+) {
+  for (;;) {
+    const strips = chains.map((c) => ({
+      strip: stripOf(c, radius(...c.pair), near, corners),
+      ...(c.ends && { ends: [c.ends[0].vertex, c.ends[1].vertex] as const }),
+    }));
+    const reached = strips.flatMap(({ strip, ends }) =>
+      strip.sections.length < 2
+        ? []
+        : strip.sections.flatMap((x) => (ends && x.corner !== undefined ? ends[x.corner] : [])),
+    );
+    const lost = [...corners.keys()].filter((v) => reached.filter((x) => x === v).length !== 3);
+    if (!lost.length) return strips;
+    for (const v of lost) corners.delete(v);
+  }
+}
+
+const finished = (c: Combined, bodies: number) =>
+  piecesOf(c, bodies).map(({ from, solid }) => ({ from, mesh: tidy(solid) }));
+
 /**
  * Sjednotí tělesa a spoje zaoblí; `radius` = poloměr spoje dvou těles (0 = ostrý). Neplatná síť = výjimka knihovny.
  */
@@ -134,22 +194,17 @@ export function blendMeshes(
   const plain = combineMeshes(kernel, bodies, []);
   const chains = seamChains(plain, (i, j) => radius(i, j) > 0);
   if (!chains.length) {
-    const { parts, solid } = pieces(plain, bodies.length);
-    return { mesh: tidy(solid), parts, tight: [] };
+    return { pieces: finished(plain, bodies.length), tight: [] };
   }
   const near = bodies.map(closestOn);
   const corners = cornerBalls(chains, radius, near);
-  const strips = chains.map((c) => ({
-    strip: stripOf(c, radius(...c.pair), near, corners),
-    ...(c.ends && { ends: [c.ends[0].vertex, c.ends[1].vertex] as const }),
-  }));
+  const strips = allStrips(chains, radius, near, corners);
   const most = Math.max(...chains.map((c) => radius(...c.pair)));
   const n = Math.max(6, Math.ceil(Math.PI / 2 / (2 * Math.acos(1 - chord(most) / most))));
   const fillets = filletSolids(strips, corners, n, near);
-  const { parts, solid } = pieces(combineMeshes(kernel, [...bodies, ...fillets], []), bodies.length);
+  const all = combineMeshes(kernel, [...bodies, ...fillets.map((f) => f.mesh)], []);
   return {
-    mesh: tidy(solid),
-    parts,
+    pieces: finished({ ...all, edges: realEdges(all, bodies, fillets) }, bodies.length),
     tight: strips.flatMap(({ strip }) => (strip.tight ? [strip.pair] : [])),
   };
 }

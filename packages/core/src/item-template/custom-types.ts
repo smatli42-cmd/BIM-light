@@ -151,6 +151,12 @@ export const CUT_ROLE = 'výřez';
 /** Role dílu, který se nekreslí a odečte se z ostatních dílů předmětu (fáze B; Void v Revitu). */
 export const VOID_ROLE = 'odečíst';
 
+/** Sloučení dílu s jiným (STAV-tvary-3d J): cílový díl a poloměr zaoblení spoje. */
+export interface PartJoin {
+  readonly to: string;
+  readonly radius: Formula;
+}
+
 /** Díl šablony (návrh 4.2); osy jako ItemBox: x po šířce od levé hrany, y od zad dopředu, z od spodku. */
 export interface PartDef {
   readonly id: string;
@@ -163,6 +169,8 @@ export interface PartDef {
   readonly x: Formula;
   readonly y: Formula;
   readonly z: Formula;
+  /** Sloučit s jiným dílem do jednoho tělesa a spoj zaoblit poloměrem (0 = ostrý spoj). */
+  readonly join?: PartJoin;
   /** Rozměry dílu; u vytažení `exact` kolmo k ose a u profilu po dráze se neberou (smí chybět). */
   readonly dx?: Formula;
   readonly dy?: Formula;

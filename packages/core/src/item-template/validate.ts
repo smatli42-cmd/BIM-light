@@ -13,6 +13,7 @@ import {
   type PartDef,
 } from './custom-types.ts';
 import { furniturePartIssues } from './furniture-part.ts';
+import { joinRoot } from './join-parts.ts';
 import { neededSizes } from './parts.ts';
 import { isFormula, shapeIssues } from './validate-shape.ts';
 import { seatingIssues } from './seating.ts';
@@ -59,6 +60,44 @@ function voidIssues(p: PartDef, path: string, parts: readonly PartDef[]): Formul
   );
 }
 
+/** Sloučení dílů: cílový díl s tělesem, bez kruhu a jen tvary, které sloučit jde. */
+function joinIssues(p: PartDef, path: string, parts: readonly PartDef[]): FormulaIssue[] {
+  if (p.join === undefined) return [];
+  const at = `${path}.join`;
+  const { to, radius } = (p.join ?? {}) as Partial<NonNullable<PartDef['join']>>;
+  if (!isFormula(radius)) return [{ path: `${at}.radius`, message: 'chybí poloměr spoje (0 = ostrý spoj)' }];
+  if (p.role === CUT_ROLE || p.role === VOID_ROLE)
+    return [{ path: at, message: `díl role „${p.role}“ sloučit nejde – slučují se jen díly s tělesem` }];
+  const known = parts.filter((q) => q !== p && q.role !== VOID_ROLE && q.role !== CUT_ROLE).map((q) => q.id);
+  const target = parts.find((q) => q.id === to);
+  if (!target || !known.includes(target.id))
+    return [
+      { path: `${at}.to`, message: `díl „${to}“ s tělesem v šabloně není${didYouMean(String(to), known)}` },
+    ];
+  if (joinRoot(parts, p.id) === p.id || joinLoops(parts, p.id))
+    return [
+      {
+        path: `${at}.to`,
+        message: `díly se slučují do kruhu (${p.id} → ${to} → …) – jeden z nich join mít nesmí`,
+      },
+    ];
+  const odd = [p, target].find(
+    (q) => q.shape?.kind === 'cushion' || (q.shape?.kind === 'loft' && q.shape.shell),
+  );
+  const what = odd?.shape?.kind === 'cushion' ? 'čalounění (cushion)' : 'skořepinu (shell)';
+  return odd ? [{ path: at, message: `díl ${odd.id}: ${what} sloučit nejde` }] : [];
+}
+
+/** Vede řetěz slučování zpátky na díl, kterým už prošel? */
+function joinLoops(parts: readonly PartDef[], id: string): boolean {
+  const seen = new Set<string>();
+  for (let p = parts.find((q) => q.id === id); p?.join; p = parts.find((q) => q.id === p?.join?.to)) {
+    if (seen.has(p.id)) return true;
+    seen.add(p.id);
+  }
+  return false;
+}
+
 function headIssues(d: CustomTemplateDef): FormulaIssue[] {
   const out: FormulaIssue[] = [];
   if (!d.name?.trim()) out.push({ path: 'name', message: 'šablona potřebuje název' });
@@ -92,7 +131,11 @@ export function definitionIssues(d: CustomTemplateDef): FormulaIssue[] {
   const ids = parts.map((p) => p.id);
   if (new Set(ids).size !== ids.length) out.push({ path: 'parts', message: 'id dílu se opakuje' });
   parts.forEach((p, i) =>
-    out.push(...partIssues(p, `parts[${i}]`, roles), ...voidIssues(p, `parts[${i}]`, parts)),
+    out.push(
+      ...partIssues(p, `parts[${i}]`, roles),
+      ...voidIssues(p, `parts[${i}]`, parts),
+      ...joinIssues(p, `parts[${i}]`, parts),
+    ),
   );
   return out;
 }

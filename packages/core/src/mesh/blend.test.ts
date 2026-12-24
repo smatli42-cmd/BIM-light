@@ -37,6 +37,9 @@ const tilt = (m: TriMesh, deg: number, o: Vec3) => {
   });
 };
 
+/** Výsledek i se sítí prvního kusu. */
+const whole = (b: Blend) => ({ ...b, mesh: (b.pieces[0] as Blend['pieces'][0]).mesh });
+
 const slab = () => box(0, 0, 0, 400, 300, 50);
 const wall = () => box(0, 100, 40, 400, 50, 200);
 
@@ -47,19 +50,18 @@ describe(`${J}: sloučení těles se zaobleným spojem`, () => {
     k = solidKernel() as SolidKernel;
   });
   /** Sloučí a zkontroluje, že je z toho jeden uzavřený plášť; vrátí i objem, který zaoblení přidalo. */
-  const blend = (bodies: TriMesh[], r: number, pieces = 1): Blend & { added: number; lines: number } => {
-    const b = blendMeshes(k, bodies, () => r);
-    const sharp = blendMeshes(k, bodies, () => 0);
-    expect(meshProblem(b.mesh)).toBeNull();
-    expect(b.parts).toHaveLength(pieces);
+  const blend = (bodies: TriMesh[], r: number, pieces = 1) => {
+    const b = whole(blendMeshes(k, bodies, () => r));
+    const sharp = whole(blendMeshes(k, bodies, () => 0));
+    for (const p of b.pieces) expect(meshProblem(p.mesh)).toBeNull();
+    expect(b.pieces).toHaveLength(pieces);
     return {
       ...b,
       added: meshVolume(b.mesh) - meshVolume(sharp.mesh),
-      lines: b.mesh.edges.reduce((n, l) => n + l.length - 1, 0),
     };
   };
   /** Hranoly spojené v jedno těleso. */
-  const joined = (...list: TriMesh[]) => blendMeshes(k, list, () => 0).mesh;
+  const joined = (...list: TriMesh[]) => whole(blendMeshes(k, list, () => 0)).mesh;
   /** Vyznačené hrany výsledku, které mají střed uvnitř kvádru. */
   const linesIn = (m: TriMesh, lo: Vec3, hi: Vec3) =>
     m.edges.flatMap((l) =>
@@ -87,7 +89,7 @@ describe(`${J}: sloučení těles se zaobleným spojem`, () => {
   it(`${J} / 3: zaoblený spoj nemá čáru, ostrý ji má; oblouk na čele stěny se kreslí`, () => {
     const [lo, hi] = [{ x: 5, y: 60, z: 45 }, { x: 395, y: 190, z: 85 }]; // prettier-ignore
     expect(linesIn(blend([slab(), wall()], 30).mesh, lo, hi)).toEqual([]);
-    expect(linesIn(blendMeshes(k, [slab(), wall()], () => 0).mesh, lo, hi).length).toBeGreaterThan(0);
+    expect(linesIn(whole(blendMeshes(k, [slab(), wall()], () => 0)).mesh, lo, hi).length).toBeGreaterThan(0);
     const front = linesIn(blend([slab(), wall()], 30).mesh, { ...lo, x: -1 }, { ...hi, x: 1 });
     expect(front.length).toBeGreaterThan(10);
   });
@@ -110,7 +112,7 @@ describe(`${J}: sloučení těles se zaobleným spojem`, () => {
 
   it(`${J} / 4: tři tělesa v koutě spojí kulový kout bez čar`, () => {
     const b = blend([slab(), wall(), box(180, 0, 40, 50, 300, 200)], 30);
-    expect(b.parts).toEqual([[0, 1, 2]]);
+    expect(b.pieces[0]?.from).toEqual([0, 1, 2]);
     // Střed koule v koutě je 30 mm od všech tří ploch.
     const near = b.mesh.points.filter(
       (p) => p.x > 151 && p.x < 179 && p.y > 71 && p.y < 99 && p.z > 51 && p.z < 79,
@@ -152,7 +154,7 @@ describe(`${J}: sloučení těles se zaobleným spojem`, () => {
       box(1000, 0, 0, 100, 100, 50),
       box(1020, 20, 40, 50, 50, 90),
     ];
-    expect(blend(two, 10, 2).parts).toEqual([
+    expect(blend(two, 10, 2).pieces.map((p) => p.from)).toEqual([
       [0, 1],
       [2, 3],
     ]);
@@ -161,7 +163,7 @@ describe(`${J}: sloučení těles se zaobleným spojem`, () => {
   it(`${J} / 5: každý spoj může mít svůj poloměr`, () => {
     const bodies = [slab(), wall(), box(180, 0, 40, 50, 300, 200)];
     const b = blendMeshes(k, bodies, (i, j) => (i + j === 1 ? 30 : 12));
-    expect(meshProblem(b.mesh)).toBeNull();
+    expect(meshProblem(whole(b).mesh)).toBeNull();
     expect(b.tight).toEqual([]);
   });
 

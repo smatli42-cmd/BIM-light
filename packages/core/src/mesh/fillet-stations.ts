@@ -17,6 +17,8 @@ export interface Section {
   readonly t: Vec3;
   /** Vějíř kolem rohu a pokos se nesmí vynechat. */
   readonly fixed?: boolean;
+  /** Oblouk průřezu je hrana (pokos, konec na čele dílu). */
+  readonly line?: boolean;
   /** Průřez v koutě tří těles: pořadí konce čáry. */
   readonly corner?: number;
 }
@@ -52,12 +54,18 @@ function planesOf(chain: SeamChain, step: number): Plane[] {
   const n = points.length;
   const dirs = links.map((_, i) => unit(sub(at(points, (i + 1) % n), at(points, i))));
   const out: Plane[] = [];
+  /** Kout: čára se láme na stranu, kde leží koule. */
+  const nookAt = (i: number): boolean => {
+    const [l, m] = [links[ends ? i - 1 : (i + n - 1) % n], links[i]];
+    if (!l || !m) return false;
+    const [t0, t1] = [at(dirs, links.indexOf(l)), at(dirs, links.indexOf(m))];
+    return angle(t0, t1) > 1.2 * FAN && dot(t1, add(l.n[0], l.n[1])) > 0;
+  };
   const corner = (i: number, before: number, after: number) => {
     const [t0, t1, s] = [at(dirs, before), at(dirs, after), at(points, i)];
     const turn = angle(t0, t1);
     const count = turn > 1.2 * FAN ? Math.ceil(turn / FAN) : 0;
-    const [n0, n1] = at(links, before).n;
-    if (count && dot(t1, add(n0, n1)) > 0) {
+    if (nookAt(i)) {
       out.push({ s, t: between(t0, t1, 0.5), link: at(links, after), nook: true });
       return;
     }
@@ -72,7 +80,9 @@ function planesOf(chain: SeamChain, step: number): Plane[] {
   };
   const span = (i: number) => {
     const [p, q] = [at(points, i), at(points, (i + 1) % n)];
-    const count = Math.ceil(dist(p, q) / step);
+    // Mezi dvěma kouty může být místo pro kouli jen uprostřed.
+    const tight = nookAt(i) && nookAt((i + 1) % n);
+    const count = tight ? 8 * Math.ceil(dist(p, q) / step / 8) : Math.ceil(dist(p, q) / step);
     for (let k = 1; k < count; k++) out.push({ s: mix(p, q, k / count), t: at(dirs, i), link: at(links, i) });
   };
   const capped = (i: number, link: number, face?: Vec3): void => {
@@ -104,7 +114,13 @@ function sectionAt(
     if (!ball) continue;
     const [a, b] = [at(ball.on, 0), at(ball.on, 1)];
     const out = add(p.link.n[0], p.link.n[1]);
-    if (dist(ball.c, p.s) > 6 * r || (len(out) > 0.1 && dot(sub(ball.c, p.s), out) < 0)) continue;
+    // Koule, která se opřela o vzdálenější část tělesa, do tohohle místa spoje nepatří.
+    const guess = dist(at(starts, 0), p.s);
+    if (
+      dist(ball.c, p.s) > (guess < 3 * r ? 1.7 * guess : 6 * r) ||
+      (len(out) > 0.1 && dot(sub(ball.c, p.s), out) < 0)
+    )
+      continue;
     return { c: ball.c, a, b, s: p.s, t: p.t, ...(p.fixed && { fixed: true }) };
   }
   return null;
@@ -135,7 +151,7 @@ function mitre(x: Section, y: Section, gap: readonly Plane[], r: number): Sectio
   const n = unit(add(x.t, y.t));
   const [p, q] = [slid(x, s, n, 4 * r), slid(y, s, n, 4 * r)];
   if (!p || !q) return null;
-  return [{ ...p, c: mix(p.c, q.c, 0.5), a: mix(p.a, q.a, 0.5), b: mix(p.b, q.b, 0.5), t: n }];
+  return [{ ...p, c: mix(p.c, q.c, 0.5), a: mix(p.a, q.a, 0.5), b: mix(p.b, q.b, 0.5), t: n, line: true }];
 }
 
 /** Vynechá průřezy, které leží na spojnici sousedů. */
@@ -179,7 +195,8 @@ export function stripOf(
     const c = corners.get(vertex);
     return c ? c.trio.filter((k) => k !== i && k !== j).map((k) => at(bodies, k)) : [];
   });
-  const good: { x: Section; at: number }[] = [];
+  const base = { pair: chain.pair, closed };
+  const good: Placed[] = [];
   let last: Section | null = null;
   planes.forEach((p, k) => {
     const x = p.nook ? null : sectionAt(p, r, own, last);
@@ -188,23 +205,41 @@ export function stripOf(
     good.push({ x, at: k });
     last = x;
   });
-  let tight = !good.length;
-  const out: Section[] = [];
+  const { sections, tight } = bridged(good, planes, closed, r);
+  // Krátký úsek mezi dvěma kouty: koule se kutálí rovnou z jednoho do druhého.
+  const balls = chain.ends?.map((e) => corners.get(e.vertex)) ?? [];
+  const between = balls.length === 2 && balls.every((x) => x);
+  if (!sections.length && !between) return { ...base, sections, tight: lengthOf(chain) > r };
+  const open = !closed && closeEnds(sections, planes, balls, chain, r);
+  return { ...base, sections: thinned(sections, closed), tight: tight || open };
+}
+
+const lengthOf = ({ points }: SeamChain) =>
+  points.slice(1).reduce((sum, p, i) => sum + dist(p, at(points, i)), 0);
+
+interface Placed {
+  readonly x: Section;
+  /** Pořadí roviny. */
+  readonly at: number;
+}
+
+/** Průřezy s pokosy v místech, kam se koule nevešla. */
+function bridged(good: readonly Placed[], planes: readonly Plane[], closed: boolean, r: number) {
+  const sections: Section[] = [];
+  let tight = false;
+  const n = planes.length;
   good.forEach(({ x, at: k }, m) => {
-    const prev = good[m - 1] ?? (closed ? good.at(-1) : undefined);
-    const from = m ? (prev?.at ?? 0) : (prev?.at ?? 0) - planes.length;
+    const prev = m ? good[m - 1] : closed ? good.at(-1) : undefined;
+    const from = (prev?.at ?? 0) - (m ? 0 : n);
     if (prev && k - from > 1 && good.length > 1) {
-      const gap = planes.length
-        ? range(from + 1, k).map((q) => at(planes, (q + planes.length) % planes.length))
-        : [];
+      const gap = range(from + 1, k).map((q) => at(planes, (q + n) % n));
       const add = mitre(prev.x, x, gap, r);
-      if (add) out.push(...add);
+      if (add) sections.push(...add);
       else tight = true;
     }
-    out.push(x);
+    sections.push(x);
   });
-  if (!closed && out.length) tight = closeEnds(out, chain, planes, corners, r) || tight;
-  return { pair: chain.pair, sections: thinned(out, closed), closed, tight };
+  return { sections, tight };
 }
 
 const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a) }, (_, i) => a + i);
@@ -212,26 +247,39 @@ const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a) 
 /** Dotáhne konce: v koutě na společnou kouli, jinak do roviny konce spoje. Vrací, jestli se zaoblení nevešlo. */
 function closeEnds(
   out: Section[],
-  chain: SeamChain,
   planes: readonly Plane[],
-  corners: ReadonlyMap<number, CornerBall>,
+  balls: readonly (CornerBall | undefined)[],
+  chain: SeamChain,
   r: number,
 ): boolean {
   let tight = false;
   chain.ends?.forEach((end, e) => {
-    const [x, p] = e ? [at(out, out.length - 1), at(planes, planes.length - 1)] : [at(out, 0), at(planes, 0)];
+    const [x, p] = [e ? out.at(-1) : out[0], at(planes, e ? planes.length - 1 : 0)];
     const put = (s: Section) => (e ? out.push(s) : out.unshift(s));
-    const ball = corners.get(end.vertex);
+    const ball = balls[e];
     if (ball) {
       // Průřez těsně u kouta by udělal jen jehly.
-      if (out.length > 1 && dist(x.c, ball.c) < 0.05 * r) out.splice(e ? -1 : 0, 1);
+      if (x && x.corner === undefined && out.length > 1 && dist(x.c, ball.c) < 0.05 * r)
+        out.splice(e ? -1 : 0, 1);
       const on = (k: number) => at(ball.on, ball.trio.indexOf(k));
-      put({ c: ball.c, a: on(chain.pair[0]), b: on(chain.pair[1]), s: p.s, t: x.t, fixed: true, corner: e });
+      put({
+        c: ball.c,
+        a: on(chain.pair[0]),
+        b: on(chain.pair[1]),
+        s: p.s,
+        t: x?.t ?? p.t,
+        fixed: true,
+        corner: e,
+      });
       return;
     }
-    if (dist(x.s, p.s) < 1e-6) return;
+    if (!x) return;
+    if (dist(x.s, p.s) < 1e-6) {
+      out[e ? out.length - 1 : 0] = { ...x, line: true };
+      return;
+    }
     const s = slid(x, end.face ? p.s : add(p.s, x.t, e ? 0.5 : -0.5), end.face ? p.t : x.t, 5 * r);
-    if (s) put(s);
+    if (s) put({ ...s, line: true });
     else tight = true;
   });
   return tight;

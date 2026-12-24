@@ -14,6 +14,8 @@ export interface TriMesh {
   readonly edges: readonly (readonly number[])[];
   /** Pořadí hran z `edges`, které 3D ukáže i na plynulém povrchu (`edge: "always"`). */
   readonly always?: readonly number[];
+  /** Oblé těleso, které může zakrývat samo sebe: pohled a půdorys kreslí jeho obrys i uvnitř siluety (fold-lines.ts). */
+  readonly folds?: true;
 }
 
 /** Nejvýš trojúhelníků jednoho kusu (navrh-3d-tvary 8, bod 11). */

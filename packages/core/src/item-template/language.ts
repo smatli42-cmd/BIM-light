@@ -142,11 +142,14 @@ function definitionPart() {
     checks: '{ formula, message } – musí platit (ano); jinak kus neprojde a hlásí message',
     roles: '{ key, label } – role materiálu (top, frame, seat…); materiál určuje typ',
     parts:
-      '{ id, name, role, shape, x, y, z, dx, dy, dz, when, repeat { count, dx, dy, dz }, mirror x|y }; ' +
+      '{ id, name, role, shape, x, y, z, dx, dy, dz, when, repeat { count, dx, dy, dz }, mirror x|y, from, join }; ' +
       `role „${CUT_ROLE}“ = díl se nekreslí a vyřízne otvor v hostiteli (box, válec a obrys s osou z); ` +
       `role „${VOID_ROLE}“ = díl libovolného tvaru se nekreslí a odečte se z ostatních dílů předmětu (otvor ` +
       'baterie, přepad, výpust, kapsa); from [id dílů] ho omezí jen na některé. Aby otvor prošel skrz, nech díl ' +
-      'přesahovat povrch aspoň o 1 mm',
+      'přesahovat povrch aspoň o 1 mm. join { to: id dílu, radius } = díl splyne s dílem to v jedno těleso ' +
+      '(materiál má díl to) a spoj se zaoblí poloměrem radius (vzorec, 0 = ostrý spoj): ucho křesla s područkou, ' +
+      'noha s rámem. Díly se musí prolínat, zaoblený spoj nemá čáru; víc dílů slučuj do jednoho hlavního. Příliš ' +
+      'velký poloměr je chyba s největším možným',
   };
 }
 

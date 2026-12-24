@@ -27,12 +27,13 @@ function mapDeep(v: unknown, f: Map1): unknown {
 export const mapShape = (s: PartShape, f: Map1): PartShape => mapDeep(s, f) as PartShape;
 
 function mapPart(p: PartDef, f: Map1): PartDef {
-  const { id, name, role, from, shape, mirror, repeat, ...formulas } = p;
+  const { id, name, role, from, join, shape, mirror, repeat, ...formulas } = p;
   return {
     id,
     name,
     role,
     ...(from && { from }),
+    ...(join && { join: { ...join, radius: f(join.radius) } }),
     shape: mapShape(shape, f),
     ...(Object.fromEntries(Object.entries(formulas).map(([k, v]) => [k, f(v)])) as Pick<
       PartDef,

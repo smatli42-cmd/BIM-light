@@ -46,7 +46,7 @@ function parallel(p: Vec3, q: Vec3, a: Vec3, b: Vec3): boolean {
 export type Kind = 'none' | 'edge' | 'always';
 
 /** Vyznačené hrany vstupní sítě: je úsečka výsledku (její konce) kus některé z nich? */
-function marksOf(m: TriMesh): (p: Vec3, q: Vec3) => Kind {
+export function marksOf(m: TriMesh): (p: Vec3, q: Vec3) => Kind {
   const n = m.points.length;
   const known = new Map(m.points.map((p, i) => [keyOf(p), i]));
   const kinds = new Map<number, Kind>();

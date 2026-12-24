@@ -24,3 +24,4 @@ export { subtractMeshes, type Subtraction } from './subtract.ts';
 export { contourEdges, nextCorner, type Contour, type ContourEdges } from './contour-edges.ts';
 export { edges3d, type Edges3d } from './edges-3d.ts';
 export { CREASE_DEG, meshBuffers, type MeshBuffers, type MeshPlacement } from './shade.ts';
+export { blendMeshes, type Blend } from './blend.ts';

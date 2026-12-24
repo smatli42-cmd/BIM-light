@@ -2,7 +2,7 @@
 // průřezu leží těsně pod povrchem těles, takže po sjednocení zmizí. V koutě tří těles pruhy spojí kus koule.
 import type { Vec3 } from '../covering/frame.ts';
 import type { ClosestQuery } from './closest.ts';
-import { chainEdges, isCrease, meshEdges, triangleNormals } from './crease.ts';
+import { chainEdges, edgeKey, isCrease, meshEdges, triangleNormals } from './crease.ts';
 import { touchAt } from './fillet-ball.ts';
 import type { CornerBall, Section, Strip } from './fillet-stations.ts';
 import { outwardMesh } from './check.ts';
@@ -48,6 +48,12 @@ function under(from: Vec3, s: Vec3, body: ClosestQuery): Vec3[] {
   });
 }
 
+/** Hotový klín a tělesa, kterých se dotýká. */
+export interface Fillet {
+  readonly mesh: TriMesh;
+  readonly on: ReadonlySet<number>;
+}
+
 /** Průřez jako obrys: oblouk od prvního tělesa k druhému (n + 1 bodů) a zpátky pod povrchem přes spoj. */
 interface Ring {
   readonly pts: Vec3[];
@@ -76,6 +82,10 @@ function ringOf(
 class Net {
   readonly points: Vec3[] = [];
   readonly triangles: number[] = [];
+  /** Úsečky, které se nakreslí, když se v nich povrch láme. */
+  readonly lines: (readonly [number, number])[] = [];
+  /** Tělesa, kterých se klín v bodě dotýká. */
+  readonly on: (readonly [number, readonly number[]])[] = [];
   readonly #ids = new Map<Vec3, number>();
   #id(p: Vec3): number {
     const old = this.#ids.get(p);
@@ -87,6 +97,12 @@ class Net {
   tri(a: Vec3, b: Vec3, c: Vec3): void {
     const [i, j, k] = [this.#id(a), this.#id(b), this.#id(c)];
     if (i !== j && j !== k && k !== i) this.triangles.push(i, j, k);
+  }
+  touches(p: Vec3, bodies: readonly number[]): void {
+    this.on.push([this.#id(p), bodies]);
+  }
+  line(a: Vec3, b: Vec3): void {
+    this.lines.push([this.#id(a), this.#id(b)]);
   }
 }
 
@@ -141,7 +157,7 @@ export function filletSolids(
   corners: ReadonlyMap<number, CornerBall>,
   n: number,
   bodies: readonly ClosestQuery[],
-): TriMesh[] {
+): Fillet[] {
   const net = new Net();
   const atCorner = new Map<number, Map<string, Ring>>();
   const deep = new Map<number, Map<number, Vec3[]>>();
@@ -155,9 +171,11 @@ export function filletSolids(
       if (prev && v === undefined)
         ring.pts.forEach((p, k) => dist(p, at(prev.pts, k)) < 2e-3 && (ring.pts[k] = at(prev.pts, k)));
       rings.push(ring);
+      if (x.line) for (let k = 0; k < n; k++) net.line(at(ring.pts, k), at(ring.pts, k + 1));
     }
     const m = rings[0]?.pts.length ?? 0;
     if (rings.length < 2) continue;
+    net.touches(at(at(rings, 0).pts, 0), strip.pair);
     const put = facing(net, at(strip.sections, 0));
     const pairs = rings
       .map((r, k) => [r, rings[k + 1] ?? at(rings, 0)] as const)
@@ -203,8 +221,8 @@ function sharedRing(
   return own;
 }
 
-/** Rozdělí síť na souvislé kusy a vyznačí jejich zlomy. */
-function split({ points, triangles }: Net): TriMesh[] {
+/** Rozdělí síť na souvislé kusy a vyznačí jejich čáry. */
+function split({ points, triangles, lines, on }: Net): Fillet[] {
   const root = Int32Array.from(points, (_, i) => i);
   const find = (i: number): number => {
     let r = i;
@@ -220,10 +238,14 @@ function split({ points, triangles }: Net): TriMesh[] {
     if (!own.ids.has(v)) own.ids.set(v, own.points.push(at(points, v)) - 1);
     own.triangles.push(own.ids.get(v) as number);
   }
-  return [...pieces.values()].map(({ points: pts, triangles: tris }) => {
+  const touched = (g: number) => new Set(on.flatMap(([p, bodies]) => (find(p) === g ? bodies : [])));
+  return [...pieces].map(([g, { points: pts, triangles: tris, ids }]) => {
     const m = outwardMesh({ points: pts, triangles: tris, edges: [] });
     const normals = triangleNormals(m.points, m.triangles);
-    const sharp = meshEdges(m.triangles, pts.length).filter((e) => isCrease(normals, e));
-    return { ...m, edges: chainEdges(sharp.map((e) => [e.a, e.b] as const)) };
+    const wanted = new Set(lines.map(([a, b]) => edgeKey(ids.get(a) ?? 0, ids.get(b) ?? 0, pts.length)));
+    const sharp = meshEdges(m.triangles, pts.length).filter(
+      (e) => wanted.has(edgeKey(e.a, e.b, pts.length)) && isCrease(normals, e),
+    );
+    return { mesh: { ...m, edges: chainEdges(sharp.map((e) => [e.a, e.b] as const)) }, on: touched(g) };
   });
 }

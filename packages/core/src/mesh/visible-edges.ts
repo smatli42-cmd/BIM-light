@@ -3,6 +3,7 @@
 // změny se dohledá půlením. Úsek, který leží na siluetě, kreslí už silueta – vynechá se.
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { foldLines } from './fold-lines.ts';
 import type { RayDepth } from './ray-depth.ts';
 import { at, type DepthRange, type MeshView, type TriMesh } from './types.ts';
 
@@ -78,8 +79,19 @@ const keyOf = (a: Vec2, b: Vec2) => {
   return p < q ? `${p}|${q}` : `${q}|${p}`;
 };
 
-/** Viditelné vyznačené hrany jako lomené čáry v rovině kresby. */
+/** Viditelné vyznačené hrany (a obrys záhybů uvnitř siluety) jako lomené čáry v rovině kresby. */
 export function visibleEdges(
+  m: TriMesh,
+  view: MeshView,
+  ray: RayDepth,
+  range: DepthRange,
+  outline: readonly PlanePolygon[],
+): Vec2[][] {
+  const lines = markedLines(m, view, ray, range, outline);
+  return m.folds ? [...lines, ...foldLines(m, view, ray, range, outline, lines)] : lines;
+}
+
+function markedLines(
   m: TriMesh,
   view: MeshView,
   ray: RayDepth,

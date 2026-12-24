@@ -32,8 +32,8 @@ const overlaps = (a: PartSolid, b: PartSolid) =>
 
 /** Hotový díl síť dutiny nenese: do výpočtu pro AI ani do kusu nepatří. */
 export function withoutCavity(s: PartSolid): PartSolid {
-  const { cavity: _, ...rest } = s;
-  return s.cavity ? rest : s;
+  const { cavity: _, fillet: _f, ...rest } = s;
+  return s.cavity || s.fillet !== undefined ? rest : s;
 }
 
 /** Díl s tvarem ze sítě místo hranolů. */
@@ -75,7 +75,7 @@ function carve(
   );
   for (const i of r.touched) touched.add(tools[i]?.part ?? '');
   if (!r.mesh) return 'po odečtení z dílu nic nezbylo';
-  const done = meshProblem(r.mesh) ?? meshed(s, r.mesh);
+  const done = meshProblem(r.mesh) ?? meshed(s, s.mesh?.folds ? { ...r.mesh, folds: true } : r.mesh);
   if (!s.cavity || typeof done === 'string') return done;
   const full = partMeshes(s);
   const skin = voids.length
