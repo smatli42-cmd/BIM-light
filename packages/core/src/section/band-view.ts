@@ -3,7 +3,7 @@
 // pásy vodorovná hrana (Revit skládaná stěna). Jen výpočet, nic se neukládá.
 import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import { rowIntervals } from '../covering/rows.ts';
-import { dot, leftNormal, norm, sub } from '../geometry/index.ts';
+import { dot, leftNormal, norm, pointAt, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { layerLevels, wallHeight } from '../wall-height/resolve.ts';
 import { modelAtLevel, wallAtBand } from '../wall/band-model.ts';
@@ -52,12 +52,21 @@ function changes(a: WallGeometry, b: WallGeometry, side: 'ref' | 'opp'): boolean
   );
 }
 
-/** Strany stěny, které jsou v pohledu vidět; z čela a u oblouku obě. */
+/** Kolik dílků oblouku stačí na to, která jeho strana je vidět. */
+const ARC_STEPS = 16;
+
+/** Směry stěny: přímá má jeden, oblouk po dílcích. */
+function directions({ path }: Wall): Vec2[] {
+  const n = path.kind === 'arc' ? ARC_STEPS : 1;
+  const at = Array.from({ length: n + 1 }, (_, i) => pointAt(path, i / n));
+  return at.slice(1).map((p, i) => norm(sub(p, at[i] ?? path.start)));
+}
+
+/** Strany stěny, které jsou v pohledu vidět; z čela (a u oblouku natočeného oběma směry) obě. */
 function seenSides(wall: Wall, g: WallGeometry, f: SectionFrame): ('ref' | 'opp')[] {
-  if (wall.path.kind === 'arc') return ['ref', 'opp'];
-  const left = leftNormal(norm(sub(wall.path.end, wall.path.start)));
-  const c = dot(left, f.look) * Math.sign(g.section.faces.ref - g.section.faces.opp);
-  return Math.abs(c) < 0.05 ? ['ref', 'opp'] : [c < 0 ? 'ref' : 'opp'];
+  const turn = Math.sign(g.section.faces.ref - g.section.faces.opp);
+  const c = directions(wall).map((d) => dot(leftNormal(d), f.look) * turn);
+  return (['ref', 'opp'] as const).filter((s) => c.some((x) => (s === 'ref' ? x < 0.05 : x > -0.05)));
 }
 
 /** Vodorovné hrany mezi pásy uvnitř plochy stěny (bez otvorů). */
