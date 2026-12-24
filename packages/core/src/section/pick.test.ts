@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
@@ -6,6 +6,7 @@ import { sectionPickAt, sectionPickBox, sectionShapes } from './pick.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Section } from './types.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
 
 const v = (x: number, y: number) => ({ x, y });
 
@@ -27,6 +28,11 @@ function scene(f: Fixture) {
 }
 
 describe('pravidla-interakce / Výběr v okně řezu (pokyn uživatele 2026-11-27)', () => {
+  // Stavba celého domu příkazy trvá několik sekund – patří do přípravy, ne do času testu.
+  let house: Model;
+  beforeAll(() => {
+    house = buildSample(findSample('dum')!, sequentialIds());
+  });
   it('pravidla-interakce / výběr v řezu: klik na řezanou stěnu, strop a otvor vybere prvek pod kurzorem', () => {
     const f = fixture();
     const { wall, slab, win, s } = scene(f);
@@ -69,29 +75,30 @@ describe('pravidla-interakce / Výběr v okně řezu (pokyn uživatele 2026-11-2
   });
   it('hlášení uživatele / výběr v řezu: klik kamkoli do řezané stěny ukázkového domu ji vybere (horní, střední, dolní třetina)', () => {
     // Chyba: okno za rovinou řezu bralo hloubku řezané stěny a překrylo její plochu (klik vybral okno).
-    for (const key of ['dum']) {
-      const m = buildSample(findSample(key)!, sequentialIds());
-      for (const s of Object.values(m.sections)) {
-        const shapes = sectionShapes(m, s);
-        const walls = shapes.filter((x) => x.category === 'wall' && x.depth < 0);
-        // Proříznutý trám (pozednice krovu na zdi) má při výběru přednost (STAV-strechy, výběr v řezu).
-        const beams = shapes.filter((x) => x.category === 'beam' && x.depth < 0).flatMap((x) => x.shapes);
-        const inBeam = (q: Vec2) => beams.some((b) => pointInPolygon(q, b.outer));
-        for (const w of walls)
-          for (const sh of w.shapes) {
-            const xs = sh.outer.map((q) => q.x);
-            const ys = sh.outer.map((q) => q.y);
-            const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-            for (const fy of [0.15, 0.5, 0.85])
-              for (const fx of [0.25, 0.5, 0.75]) {
-                const q = v(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy);
-                if (!pointInPolygon(q, sh.outer) || sh.holes.some((h) => pointInPolygon(q, h)) || inBeam(q))
-                  continue;
-                expect([key, s.name, sectionPickAt(m, s, q, 20)[0]]).toEqual([key, s.name, w.id]);
-              }
-          }
-      }
+    // Jen řezy: pohled žádnou stěnu neřeže (depth < 0), jeho plochy by se počítaly zbytečně.
+    let clicks = 0;
+    for (const s of Object.values(house.sections).filter((x) => x.kind === 'section')) {
+      const shapes = sectionShapes(house, s);
+      const walls = shapes.filter((x) => x.category === 'wall' && x.depth < 0);
+      // Proříznutý trám (pozednice krovu na zdi) má při výběru přednost (STAV-strechy, výběr v řezu).
+      const beams = shapes.filter((x) => x.category === 'beam' && x.depth < 0).flatMap((x) => x.shapes);
+      const inBeam = (q: Vec2) => beams.some((b) => pointInPolygon(q, b.outer));
+      for (const w of walls)
+        for (const sh of w.shapes) {
+          const xs = sh.outer.map((q) => q.x);
+          const ys = sh.outer.map((q) => q.y);
+          const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+          for (const fy of [0.15, 0.5, 0.85])
+            for (const fx of [0.25, 0.5, 0.75]) {
+              const q = v(x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy);
+              if (!pointInPolygon(q, sh.outer) || sh.holes.some((h) => pointInPolygon(q, h)) || inBeam(q))
+                continue;
+              clicks++;
+              expect([s.name, sectionPickAt(house, s, q, 20)[0]]).toEqual([s.name, w.id]);
+            }
+        }
     }
+    expect(clicks).toBeGreaterThan(100);
   });
 
   it('hlášení uživatele / výběr v řezu: okno za rovinou řezu nepřekryje řezanou stěnu, sám jde vybrat ve své hloubce', () => {
