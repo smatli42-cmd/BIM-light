@@ -1,5 +1,6 @@
 // Stav rozhraní terénu (T1a): výběr terénu a otevřený průvodce. Terén není prvek podlaží, proto není v registru
 // druhů výběru; vybraný zůstává, dokud se nezmění výběr prvků nebo nástroj.
+import { terrainLineAt, type Primitive, type Vec2 } from '@bim-light/core';
 import type { TerrainWizard } from '../ui/terrain/wizard.ts';
 import type { Session } from './session.ts';
 
@@ -28,6 +29,15 @@ export function selectTerrain(s: Session) {
   s.selection.clear();
   terrainUi(s).selectedAt = s.selection.version;
   s.changed();
+}
+
+/** Tolerance kliku na vrstevnici a na čáru terénu (px). */
+export const TERRAIN_PX = 5;
+
+/** Klik do prázdna ve výkrese: na vrstevnici nebo na čáře terénu vybere terén. */
+export function pickTerrain(s: Session, drawn: readonly Primitive[], p: Vec2, tol: number) {
+  const t = s.model.site?.terrain;
+  if (t && terrainLineAt(drawn, t.id, p, tol)) selectTerrain(s);
 }
 
 export const clearTerrain = (s: Session) => void (terrainUi(s).selectedAt = null);

@@ -12,6 +12,8 @@ import {
 import type { Viewport } from '../../../canvas/viewport.ts';
 import { dragSelection, isMixed } from '../../../session/move-selection.ts';
 import type { Session } from '../../../session/session.ts';
+import { pickTerrain, TERRAIN_PX } from '../../../session/terrain-ui.ts';
+import { viewDrawing } from '../../../render/drawings.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
 import { applyBoxPick, type BoxOp } from './box-op.ts';
@@ -23,11 +25,14 @@ const far = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) > DRAG_PX;
 export interface BoxSurface {
   readonly viewport: Viewport;
   pick(a: Vec2, b: Vec2, crossing: boolean): PickIds;
+  /** Klik bez tahu do prázdna (nic se nepřidává ani neubírá): terén pod kurzorem. */
+  click?(p: Vec2): void;
 }
 
 const planBox = (s: Session): BoxSurface => ({
   viewport: s.viewport,
   pick: (a, b, crossing) => boxPick(s, rectOf(a, b), crossing),
+  click: (p) => pickTerrain(s, viewDrawing(s, s.model, s.viewId).primitives, p, s.viewport.px(TERRAIN_PX)),
 });
 
 /** Rámeček: zleva doprava jen celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. */
@@ -53,8 +58,12 @@ export class BoxMode implements Mode {
   up() {
     this.active = false;
     const s = this.s;
-    if (!this.moved) return applyBoxPick(s.selection, null, this.op);
     const v = this.on.viewport;
+    if (!this.moved) {
+      applyBoxPick(s.selection, null, this.op);
+      if (this.op === 'replace') this.on.click?.(v.toWorld(this.a));
+      return;
+    }
     // Všechny druhy, které vrací jádro; Shift přidá a nic neubere (revize 52-1), Ctrl odebere.
     const got = this.on.pick(v.toWorld(this.a), v.toWorld(this.b), this.b.x < this.a.x);
     applyBoxPick(s.selection, got, this.op);

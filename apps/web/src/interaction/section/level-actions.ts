@@ -8,11 +8,19 @@ import type { Session } from '../../session/session.ts';
 export function levelToolClick(s: Session, sectionId: Id, t: LevelTarget | null, p: Vec2) {
   if (!t)
     return s.toast(
-      'Klikni na hranu stěny, desky nebo střechy (i hranici vrstev), do jejich plochy, nebo na úroveň podlaží.',
+      'Klikni na hranu stěny, desky nebo střechy (i hranici vrstev), do jejich plochy, na čáru terénu, nebo na úroveň podlaží.',
       'bad',
     );
   const d = levelDimDefaults(s);
-  s.run('levelDim.create', { sectionId, ref: t.ref, at: p.x, absolute: d.absolute, marker: d.sectionMarker });
+  // Rostlý terén se kótuje pod čarou (maketa RE1), ať popis nestojí ve fasádě.
+  s.run('levelDim.create', {
+    sectionId,
+    ref: t.ref,
+    at: p.x,
+    absolute: d.absolute,
+    marker: d.sectionMarker,
+    ...(t.ref.kind === 'ground' && { below: true }),
+  });
 }
 
 /** Konec tažení: šipka = rameno s hodnotou (hrot stojí), praporek = posun po hraně a nad / pod ní. */

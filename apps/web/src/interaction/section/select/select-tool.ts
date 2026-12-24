@@ -6,6 +6,8 @@ import { sectionLabelAt, type Id, type Vec2 } from '@bim-light/core';
 import { afterPick, selectedIds } from '../../../session/groups.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import type { Session } from '../../../session/session.ts';
+import { pickTerrain, TERRAIN_PX } from '../../../session/terrain-ui.ts';
+import { sectionDrawing } from '../../../render/drawings.ts';
 import { openMarkEdit, sectionMarkUnder } from '../../label-mark.ts';
 import type { Mode } from '../../mode.ts';
 import { draftDimEdit, openDimValueEdit } from '../../tools/draft-edit/dim-edit.ts';
@@ -117,6 +119,10 @@ export class SectionSelectTool implements SectionTool {
     return new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl), {
       viewport: this.sp.v,
       pick: (a, b, crossing) => boxIds(this.sp, a, b, crossing),
+      click: (q) => {
+        const { s, sectionId } = this.sp;
+        pickTerrain(s, sectionDrawing(s, s.model, sectionId).primitives, q, this.sp.px(TERRAIN_PX));
+      },
     });
   }
 
