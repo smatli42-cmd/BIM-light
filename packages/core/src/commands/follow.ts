@@ -41,9 +41,11 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
         // Zábradlí po hranách desky až po přepočtu desek: přečíslování hran podle nového obrysu (R1204-1).
         followRailings(
           b,
-          followSlabs(
+          // Otvory schodišť až po deskách: podlaha podle místnosti se teprve teď posunula (RD-89).
+          followStairs(
             b,
-            followOpenings(b, followStairs(b, followRoofWindows(b, followDormers(b, after, id)), id, notes)),
+            followSlabs(b, followOpenings(b, followRoofWindows(b, followDormers(b, after, id))), notes),
+            id,
             notes,
           ),
           notes,

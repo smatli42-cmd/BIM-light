@@ -35,3 +35,28 @@ describe('revize 2026-12-24 RD-77: kóta na otvoru ze schodiště', () => {
     expect(e.model().dimensions[e.dim]).toBeDefined();
   });
 });
+
+describe('revize 2026-12-24 RD-89: otvor schodiště v podlaze podle místnosti', () => {
+  it.each([
+    ['posun o 20 m', 'selection.move', { vector: { x: 20000, y: 0, z: 0 } }],
+    ['otočení o 90°', 'selection.transform', { rotate: { center: vec(0, 0), angleDeg: 90 } }],
+  ])('RD-89: %s celého domu nechá otvor ve stropě i v podlaze', (_n, name, params) => {
+    const e = house();
+    const corners = [vec(-1000, -1000), vec(6000, -1000), vec(6000, 3000), vec(-1000, 3000)];
+    const typeId = Object.keys(e.model().wallTypes)[0];
+    const wallIds = corners.map((start, i) => {
+      const path = { kind: 'line', start, end: corners[(i + 1) % 4] };
+      return e.call<string[]>('wall.create', { storeyId: e.up, typeId, path })[0] ?? '';
+    });
+    const [roomId = ''] = e.call<string[]>('room.create', { storeyId: e.up, point: vec(5000, 2500) });
+    const strop = e.slab(vec(-1000, -1000), vec(6000, 3000), { topOffset: -150 });
+    const floorType = Object.values(e.model().slabTypes).find((t) => t.slabFunction === 'floor')?.id;
+    const [floor = ''] = e.call<string[]>('slab.create', { storeyId: e.up, typeId: floorType, roomId });
+    const stairId = e.preset('straight');
+    const hosts = () => stairHoles(e.model(), stairId).map((h) => [...h.hostIds].sort());
+    expect(hosts()).toEqual([[strop, floor].sort()]);
+    const slabIds = [strop, floor];
+    e.call(name, { wallIds, roomIds: [roomId], slabIds, stairIds: [stairId], ...params });
+    expect(hosts()).toEqual([[strop, floor].sort()]);
+  });
+});
