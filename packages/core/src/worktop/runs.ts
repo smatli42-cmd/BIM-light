@@ -69,19 +69,27 @@ export const runRing = (r: Run, x0 = r.x0, y0 = r.y0, x1 = r.x1, y1 = r.y1): Vec
   toPlan(r.frame, x0, y1),
 ];
 
+/** Řady dál od sebe už netvoří roh (revize 2026-12-24, RN-15). */
+const CORNER_GAP = 1000;
+
 /**
- * Konec řady (x = `at`) je volný, když neleží v pásu hloubky jiné řady – konec v rohu kuchyně do L leží
- * v pásu druhé řady (u stěny nebo na ní), tam se boční přesah nedává.
+ * Konec řady (x = `at`) leží v rohu s řadou `o`: v pásu její hloubky a po její délce nejvýš `CORNER_GAP`
+ * od jejího konce.
  */
-export function freeEnd(r: Run, others: readonly Run[], at: number): boolean {
-  const ends = [toPlan(r.frame, at, r.y0), toPlan(r.frame, at, r.y1)];
-  return others.every((o) =>
-    ends.some((p) => {
-      const y = toLocal(o.frame, p).y;
-      return y < o.y0 - 1 || y > o.y1 + 1;
-    }),
-  );
+function inCorner(r: Run, o: Run, at: number): boolean {
+  const ends = [toPlan(r.frame, at, r.y0), toPlan(r.frame, at, r.y1)].map((p) => toLocal(o.frame, p));
+  if (ends.some((p) => p.y < o.y0 - 1 || p.y > o.y1 + 1)) return false;
+  const xs = ends.map((p) => p.x);
+  const gap = Math.max(o.x0 - Math.max(...xs), Math.min(...xs) - o.x1);
+  return gap <= CORNER_GAP + 0.5;
 }
+
+/**
+ * Konec řady (x = `at`) je volný, když neleží v rohu s jinou řadou – v rohu kuchyně do L (konec u stěny
+ * nebo na druhé řadě) se boční přesah nedává.
+ */
+export const freeEnd = (r: Run, others: readonly Run[], at: number): boolean =>
+  !others.some((o) => inCorner(r, o, at));
 
 /**
  * O kolik prodloužit konec řady v rohu (konec v pásu jiné řady), aby zadní přesah obešel roh bez zubu: až
@@ -99,9 +107,10 @@ export function cornerReach(
   const p = toPlan(r.frame, at, r.y1);
   let reach = 0;
   for (const o of others) {
+    if (!inCorner(r, o, at)) continue;
     const y0 = toLocal(o.frame, p).y;
     const d = toLocal(o.frame, toPlan(r.frame, at + dir, r.y1)).y - y0;
-    if (Math.abs(d) < 0.5 || y0 < o.y0 - 1 || y0 > o.y1 + 1) continue;
+    if (Math.abs(d) < 0.5) continue;
     const t = (o.y1 + back - y0) / d;
     if (t > 0) reach = Math.max(reach, t);
   }

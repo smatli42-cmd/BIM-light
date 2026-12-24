@@ -74,6 +74,25 @@ describe(`${N}: obrys a výška ze skříněk`, () => {
     expect(polygonsArea(g.outline)).toBeCloseTo(a + bArea - 20 * 580, 0);
   });
 
+  it('revize 2026-12-24 / RN-15: kolmá řada dál než 1 m nechá boční přesah, řada v rohu ho zruší', () => {
+    const area = (gap: number) => {
+      const { f, cabs } = kitchen();
+      const [b] = f.run('cabinet.create', {
+        storeyId: f.storeyId,
+        point: { x: 1800, y: -gap },
+        angle: -90,
+        ...BASE,
+      });
+      const id = create(f, [...cabs, b!], { overhang: { right: 50, left: 30 } });
+      return polygonsArea(geo(f, id).outline);
+    };
+    // Kolmá řada B (580 × 600 a volné konce 30 + 50) je oddělená: řada A má oba přesahy jen od 1 m dál.
+    const b = 580 * 680;
+    expect(area(4000)).toBeCloseTo(1880 * 580 + b, 0);
+    expect(area(1001)).toBeCloseTo(1880 * 580 + b, 0);
+    expect(area(900)).toBeCloseTo(1830 * 580 + b, 0);
+  });
+
   it(`${N} 3 (připomínka 2026-12-13): kuchyň do L s přesahem vzadu – zadní hrana jde rohem bez zubu`, () => {
     const { f, cabs } = kitchen();
     const [b] = f.run('cabinet.create', {
