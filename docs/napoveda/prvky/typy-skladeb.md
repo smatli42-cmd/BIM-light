@@ -26,13 +26,35 @@ náhled** a vpravo sekce; zavřené ukazují souhrn. Vyzkoušej na [ukázce typ�
 ## Co má který druh
 
 - **Stěna:** *Celá výška* ukazuje prodloužení vrstev nahoře a dole, *Půdorys* referenční čáru – po ní se kreslí
-  nové stěny. Stěna s více výškovými pásy (zatím jen přes AI) má nad seznamem přepínač *Pás stěny*.
+  nové stěny. **Výškové pásy** a **zakončení vrstev** jsou popsané níž.
 - **Plochá střecha** (deska druhu *plochá střecha*): pohled *Od vpusti k atice*, **spádová vrstva** s nejmenší
   tloušťkou u vpusti, vytažení hydroizolace a pochozí provoz. Víc na stránce
   [Plochá střecha](napoveda:plocha-strecha).
 - **Šikmá střecha:** pohledy *Okap* a *Štít*, přesah, podbití, **čelní prkno** a **okapní žlab**. Délku přesahu
   má každá hrana svou, viz [Přesah střechy](napoveda:presah-strechy). U vrstvy, která v přesahu pokračuje *jen
   krokve*, se pod ní vybírá i materiál krokví.
+
+## Výškové pásy stěny
+
+**Výškový pás** je část stěny s vlastní skladbou – nejčastěji **sokl**: dole tenčí nenasákavá izolace, nad ním hlavní
+pás. Vyzkoušej na [ukázce se soklem](ukazka:steny-pasy).
+
+- *Editor typů ▸ Stěny ▸ Výškové pásy ▸ Přidat pás* založí pás 300 mm pod hlavním, se stejnými vrstvami. Výšku přepiš
+  v řádku nebo v kótě obrázku *Celá výška*. Nejvyšší pás je **hlavní** a vyplní zbytek výšky stěny.
+- **Klikni na číslo pásu**: pod řádkem se ukáže *Rozdělit* a *Smazat* a *Skladba* přejde na jeho vrstvy. Pás přepíná
+  i *Skladba ▸ Pás stěny*.
+- **Ustoupení soklu** posune vnější líc soklu za líc hlavního pásu (okapní hrana). Změní se tloušťka vnější izolace,
+  jádro zůstane nad sebou. Pás bez izolace se posune celý.
+- **Půdorys** ukazuje pás ve výšce roviny řezu, řez a 3D všechny, pohled čáru mezi nimi. Výkazy, U a IFC počítají
+  každý pás zvlášť.
+
+## Zakončení vrstev
+
+*Zakončení vrstev* určuje, která **povrchová** vrstva (omítka, obklad) zahne do otvoru a která překryje **volný konec**
+stěny: žádná, vnější, vnitřní, nebo obě. Tvar ostění a zateplení přes rám nastavuje typ okna.
+
+**Typický postup:** sokl domu → otevři typ obvodové stěny → *Výškové pásy ▸ Přidat pás* → výška 300 → *Skladba ▸ Pás
+stěny ▸ Sokl* → u izolace vyber XPS → *Výškové pásy ▸ Ustoupení soklu* 20.
 
 ## Tepelná technika
 
@@ -45,4 +67,4 @@ Hodnoty požadované normou program neukazuje, ověř je v platném znění ČSN
 
 ## Příkazy
 
-<!-- generuje: prikazy Skladba -->
+<!-- generuje: prikazy Skladba, Typ stěny -->

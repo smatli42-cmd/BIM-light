@@ -154,6 +154,7 @@ export * as scenes_spolecne_dily from './scenes-spolecne-dily.ts';
 export * as scenes_spotrebice from './scenes-spotrebice.ts';
 export * as scenes_srafy from './scenes-srafy.ts';
 export * as scenes_stena_tvar from './scenes-stena-tvar.ts';
+export * as scenes_steny_pasy from './scenes-steny-pasy.ts';
 export * as scenes_steny_z from './scenes-steny-z.ts';
 export * as scenes_strecha_p4 from './scenes-strecha-p4.ts';
 export * as scenes_strecha_podlazi from './scenes-strecha-podlazi.ts';
