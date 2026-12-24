@@ -2,18 +2,38 @@
 // skupinu platí jen v podlaží, kde byl zadán – v kopii z něj je pevná výška. Nezměnil-li příkaz výšku ve
 // zdroji, nechá si nástupce v cíli vršek, jaký měl předchůdce; jinak by úprava kopie vazbu originálu zrušila.
 import type { Id } from '../ids/index.ts';
+import { nearestOnPath } from '../geometry/nearest.ts';
 import { heightError } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { itemOf, itemStorey, updateItems } from '../rules/items.ts';
 import { bindingOf, withTop } from '../transform/storey-copy.ts';
 
-/** `pairs` = [prvek zdroje, předchůdce v cíli, nástupce v cíli]; `before` před příkazem, `prev` před přenosem. */
-export function keepTops(
+type Pair = readonly [Id, Id, Id];
+
+/** Nová část stěny zdroje rozdělené příkazem patří ke stěně, na jejíž původní dráze leží (týž předchůdce v cíli). */
+export function splitPairs(
   before: Model,
   prev: Model,
-  m: Model,
-  pairs: readonly (readonly [Id, Id, Id])[],
-): Model {
+  now: readonly Id[],
+  fresh: readonly Id[],
+  pairs: readonly Pair[],
+): Pair[] {
+  const known = new Set(pairs.map(([source]) => source));
+  return now.flatMap((id, i) => {
+    const [part, to] = [prev.elements[id], fresh[i]];
+    if (part?.category !== 'wall' || known.has(id) || before.elements[id] || !to) return [];
+    const origin = pairs.find(([source]) => {
+      const [was, is] = [before.elements[source], prev.elements[source]];
+      if (was?.category !== 'wall' || is?.category !== 'wall') return false;
+      if (JSON.stringify(is.height) !== JSON.stringify(part.height) || is.path === was.path) return false;
+      return [part.path.start, part.path.end].every((p) => nearestOnPath(was.path, p).distance < 1);
+    });
+    return origin ? [[origin[0], origin[1], to] as const] : [];
+  });
+}
+
+/** `pairs` = [prvek zdroje, předchůdce v cíli, nástupce v cíli]; `before` před příkazem, `prev` před přenosem. */
+export function keepTops(before: Model, prev: Model, m: Model, pairs: readonly Pair[]): Model {
   const top = (model: Model, id: Id) => {
     const it = itemOf(model, id);
     return it && bindingOf(it)?.top;

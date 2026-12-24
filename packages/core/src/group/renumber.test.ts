@@ -79,4 +79,31 @@ describe('revize 2026-12-24 RD-50: nové podlaží mezi instancemi skupiny', () 
     f.run('wall.setHeight', { wallIds: [wallsOf(g2)[1]?.id], height: { baseOffset: 0, top } });
     expect(wallsOf(g).map((w) => w.height.top.kind)).toEqual(['storey', 'height', 'storey', 'storey']);
   });
+
+  it('RD-58: rozdělená stěna horní kopie má dole vazbu výšky na obou polovinách', () => {
+    const { f, g, g2, wallsOf } = twoStoreys();
+    f.run('storey.create', { name: 'Mezipatro', elevation: 3000, height: 3000 });
+    f.run('wall.setType', { wallIds: [wallsOf(g)[0]?.id], typeId: f.type('Příčka 125') });
+    const w = wallsOf(g2)[0] as Wall;
+    const mid = (k: 'x' | 'y') => (w.path.start[k] + w.path.end[k]) / 2;
+    f.run('wall.split', { wallId: w.id, point: { x: mid('x'), y: mid('y') } });
+    const top = { kind: 'storey', storeys: 2, offset: 0 };
+    expect(wallsOf(g).map((x) => x.height.top)).toEqual(wallsOf(g2).map(() => top));
+    expect(wallsOf(g)).toHaveLength(5);
+  });
+});
+
+describe('revize 2026-12-24 RD-63: záměna typu skupiny nemění ostatní instance', () => {
+  it('RD-63: jiná instance cílového typu si nechá prvky, vazbu výšky i zásuvku na stěně', () => {
+    const { f, g, g2, wallsOf } = twoStoreys();
+    f.run('storey.create', { name: 'Mezipatro', elevation: 3000, height: 3000 });
+    const low = wallsOf(g);
+    f.run('electro.create', { typeId: 'et-socket', wallId: low[0]?.id, offset: 1000 });
+    f.run('group.detach', { groupId: g2 });
+    f.run('wall.delete', { wallIds: [wallsOf(g2)[1]?.id] });
+    f.run('group.setType', { groupId: g2, typeId: f.model.groups[g]?.typeId });
+    expect(wallsOf(g2)).toHaveLength(4);
+    expect(wallsOf(g)).toEqual(low);
+    expect(Object.values(f.model.electroElements)).toHaveLength(1);
+  });
 });

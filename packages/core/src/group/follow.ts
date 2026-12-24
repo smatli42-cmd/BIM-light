@@ -9,7 +9,7 @@ import { refreshStairHoles } from '../stair/follow.ts';
 import { copyGroupContent, shifted, type Vec3 } from './copy.ts';
 import { deleteMembers } from './delete.ts';
 import { keepHosted, withOpenings } from './keep-hosted.ts';
-import { keepTops } from './keep-tops.ts';
+import { keepTops, splitPairs } from './keep-tops.ts';
 import { keepItemMarks } from './keep-marks.ts';
 import { anchors, contentIds, recordOf } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
@@ -229,7 +229,7 @@ export function keepLabels(
   const map = new Map<Id, Id>(pairs.map(([, id, to]) => [id, to]));
   const held = keepHosted(
     prev,
-    keepTops(before, prev, m, pairs),
+    keepTops(before, prev, m, [...pairs, ...splitPairs(before, prev, now, fresh, pairs)]),
     target,
     withOpenings(before, prev, m, pairs),
     newId,
@@ -245,7 +245,8 @@ export function followGroups(before: Model, input: Model, ctx: CommandContext, n
   for (const g of Object.values(m.groups)) {
     const was = before.groups[g.id];
     // Nová instance, nebo příkaz skupiny sám nastavil umístění (otočení, zrcadlení) – nic se nepřenáší.
-    if (!was || was.placement !== g.placement) continue;
+    // Záměna typu: obsah právě přišel z nového typu, ostatním instancím není co předat (RD-63).
+    if (!was || was.placement !== g.placement || was.typeId !== g.typeId) continue;
     const c = changeOf(before, m, g);
     if (c.kind === 'moved') m = withPlacementShift(m, g, c.v);
     else if (c.kind === 'content' && !sources.has(g.typeId)) sources.set(g.typeId, g);
