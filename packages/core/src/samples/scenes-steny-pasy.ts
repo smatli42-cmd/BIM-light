@@ -96,8 +96,8 @@ export const STENY_PASY: Sample = {
       const typeId = typeOf(c, name, LOW, false);
       c.run('wallType.setWrap', { typeId, ends });
       const x = 3000 * i;
-      c.line(vec(x, -2500), vec(x + 2000, -2500), { typeId, ...top(c, 1200) });
+      c.line(vec(x, -4000), vec(x + 2000, -4000), { typeId, ...top(c, 1200) });
     });
-    c.run('section.create', { start: vec(6000, -1500), end: vec(6000, 7500), styleId });
+    c.run('section.create', { start: vec(6000, -3000), end: vec(6000, 7500), styleId });
   },
 };
