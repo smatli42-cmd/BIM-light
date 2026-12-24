@@ -14,6 +14,7 @@ import { dimFieldOf, draftedModel, numDefs } from './fields.ts';
 import { layerGroups } from './groups.ts';
 import { headOf } from './head.tsx';
 import { helpOf } from './help.ts';
+import { bandsSection, endsSection } from './sec-bands.tsx';
 import { heatSection } from './sec-common.tsx';
 import { layersSection } from './sec-layers.tsx';
 import { overhangSection, profilesSection, soffitSection } from './sec-roof.tsx';
@@ -37,7 +38,15 @@ const EMPTY = {
 
 /** Sekce typu v pořadí, jak je architekt mění. */
 export function layerSections(c: LayerCtx, t: LayerType): TypeSection[] {
-  if ('bands' in t) return [layersSection(c), refSection(c, t), heatSection(c), wallPropsSection(c, t)];
+  if ('bands' in t)
+    return [
+      layersSection(c),
+      bandsSection(c, t),
+      refSection(c, t),
+      endsSection(c, t),
+      heatSection(c),
+      wallPropsSection(c, t),
+    ];
   if ('slabFunction' in t) {
     const flat = t.slabFunction === 'roof' ? [slopeSection(c), edgeSection(c, t)] : [];
     return [
@@ -90,6 +99,8 @@ export function LayerShell({ s, kind }: { s: Session; kind: LayerKind }) {
       }
     : null;
   const pickPart = (d: string) => {
+    const zone = tokens(d).find((x) => /^b\d+$/.test(x));
+    if (zone) return setBand(Number(zone.slice(1)) - 1);
     const no = tokens(d).find((x) => /^l\d+$/.test(x));
     if (no && c) select(c.layers.length - Number(no.slice(1)));
   };
@@ -103,7 +114,7 @@ export function LayerShell({ s, kind }: { s: Session; kind: LayerKind }) {
       subject={subject}
       views={t ? layerPictures(shown, { kind, id, band }, ref) : []}
       sided={[]}
-      help={ctx ? helpOf(shown, kind, compositionOf(shown, ctx)?.layers ?? []) : {}}
+      help={ctx ? helpOf(shown, kind, compositionOf(shown, ctx)?.layers ?? [], id) : {}}
       field={(d) => dimFieldOf(s, defs, d)}
       onDraft={setDraft}
       onDim={(field, v) => setDim(v === null ? null : { id: field, v })}

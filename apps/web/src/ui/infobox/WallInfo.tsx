@@ -84,7 +84,7 @@ export function NewWallInfo({ s }: { s: Session }) {
 function Construction({ s, walls }: { s: Session; walls: Wall[] }) {
   const first = walls[0] as Wall;
   const thicknesses = walls.map((w) => {
-    const band = s.model.wallTypes[w.typeId]?.bands[0];
+    const band = s.model.wallTypes[w.typeId]?.bands.at(-1);
     return band ? String(bandThickness(band)) : '';
   });
   const setThickness = (text: string) => {

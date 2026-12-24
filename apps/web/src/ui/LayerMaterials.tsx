@@ -1,4 +1,4 @@
-// Vrstvy typu vybrané stěny: materiál každé vrstvy jde změnit (příkaz wallType.setLayerMaterial; „…“ otevře
+// Vrstvy typu vybrané stěny (hlavní pás): materiál každé vrstvy jde změnit (příkaz wallType.setLayerMaterial; „…“ otevře
 // Editor typů › Materiály);
 // šrafa v řezu se změní hned (střední podrobnost, styl Projekt). Změna platí pro celý typ.
 import { materialFill, materialLines, type Wall } from '@bim-light/core';
@@ -10,7 +10,7 @@ const FUNCTION_LABEL: Record<string, string> = { core: 'jádro', insulation: 'iz
 
 export function LayerMaterials({ s, wall }: { s: Session; wall: Wall }) {
   const type = s.model.wallTypes[wall.typeId];
-  const band = type?.bands[0];
+  const band = type?.bands.at(-1);
   if (!type || !band) return null;
   return (
     <div class="layers" data-testid="layer-materials">
@@ -36,7 +36,12 @@ export function LayerMaterials({ s, wall }: { s: Session; wall: Wall }) {
               label={`materiál vrstvy ${i + 1} typu ${type.name}`}
               value={l.materialId}
               onPick={(materialId) =>
-                s.run('wallType.setLayerMaterial', { typeId: type.id, layerIndex: i, materialId })
+                s.run('wallType.setLayerMaterial', {
+                  typeId: type.id,
+                  bandIndex: type.bands.length - 1,
+                  layerIndex: i,
+                  materialId,
+                })
               }
             />
           </label>

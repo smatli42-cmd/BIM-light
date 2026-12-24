@@ -60,6 +60,15 @@ export function wallPlanPicture(p: WallPicture, ref: ReferenceLine, { w, h }: St
     typeOutline(plan.own, map) +
     plan.own.map((x) => layerShape(ink, x, map, { k: keyOf(x.layer ?? 0, n) })).join('') +
     breakEdge([xr, y0 - 8], [xr, y0 + T * s + 8], [24 * s + 4, 0]);
+  // Zakončení: konec stěny a ostění do rámu (vnější a vnitřní část); ukáže se při najetí na volbu.
+  const d = Math.min(170, T * 0.36);
+  const mark = (x: number, from: number, to: number, k: string) => {
+    const [a, b] = [M(x, from), M(x, to)];
+    return `<g data-d="${k}"><path class="he" d="M${f1(a[0])} ${f1(a[1])}V${f1(b[1])}"/></g>`;
+  };
+  const inside = d + Math.min(80, T * 0.4);
+  const marks =
+    hole.map((x) => mark(x, 0, d, 'wop') + mark(x, inside, T, 'wopi')).join('') + mark(0, 0, T, 'wend');
   const stops = ds.map((v) => M(0, v)[1]);
   const at = M(0, T - plan.ref);
   const notes =
@@ -69,7 +78,7 @@ export function wallPlanPicture(p: WallPicture, ref: ReferenceLine, { w, h }: St
     note([M((hole[0] + hole[1]) / 2, 0)[0], y0 - 18], 'otvor') +
     note([w - 20, y0 - 18], 'vně', 'end') +
     note([w - 20, y0 + T * s + 18], 'uvnitř', 'end');
-  return picture(w, h, ink.defs() + body + notes, {
+  return picture(w, h, ink.defs() + body + marks + notes, {
     label: 'Půdorys stěny: volný konec, otvor',
     cls: 'lp',
   });

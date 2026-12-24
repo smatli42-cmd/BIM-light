@@ -1,6 +1,6 @@
 // Obrázkové volby sekcí stěny, desky a střechy (maketa ostatních prvků, refTile / fnTile / vTile / gutT / fasT):
 // schémata bez textu, modře to, co volba mění. Dlaždice podbití kreslí skutečný okap typu.
-import { roofEaveCut, type Model, type ReferenceLine, type RoofType } from '@bim-light/core';
+import { roofEaveCut, type LayerWrap, type Model, type ReferenceLine, type RoofType } from '@bim-light/core';
 import { picture, uid, type Mapper } from '../window-picture/base.ts';
 import { Ink, layerShape, typeOutline } from './layer-shape.ts';
 
@@ -15,6 +15,24 @@ export const refTile = (k: ReferenceLine): string =>
   tile(
     r('yi', 8, 6, 18, 32) + r('yc', 26, 6, 24, 32) + r('yf', 50, 6, 4, 32) + p('ts', `M${REF_X[k]} 1.5V42.5`),
   );
+
+/** Konec stěny (vně nahoře): zahnutý povrch modře; u otvoru s rámem okna. */
+export function wrapTile(k: LayerWrap, kind: 'opening' | 'end'): string {
+  const hole = kind === 'opening';
+  const x = hole ? 42 : 46;
+  const [out, inside] = [k === 'exterior' || k === 'both', k === 'interior' || k === 'both'];
+  const face = (on: boolean, y: number, to: number) =>
+    p(on ? 'ts' : 'en0', `M4 ${y}H${x}${on ? `V${to}` : ''}`);
+  // Sama strana překryje na volném konci celé čelo.
+  const end = (from: number) => (hole ? (from === 6 ? 15 : 24) : k === 'both' ? 22 : 44 - from);
+  return tile(
+    `<g class="wt">${r('yi', 4, 6, x - 4, 12)}${r('yc', 4, 18, x - 4, 20)}</g>` +
+      (hole ? r('en2', 42, 15, 14, 9) : '') +
+      p('en0', `M${x} 6V38`) +
+      face(out, 6, end(6)) +
+      face(inside, 38, end(38)),
+  );
+}
 
 const T = (body: string) => tile(body, 66, 44);
 export const FUNCTION_TILES = {

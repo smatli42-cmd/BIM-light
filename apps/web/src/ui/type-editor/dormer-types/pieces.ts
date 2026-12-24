@@ -20,7 +20,7 @@ export interface PieceType {
   readonly thumb: string;
 }
 
-const wallLayers = (m: Model, id: Id): readonly WallLayer[] => m.wallTypes[id]?.bands[0]?.layers ?? [];
+const wallLayers = (m: Model, id: Id): readonly WallLayer[] => m.wallTypes[id]?.bands.at(-1)?.layers ?? [];
 
 /** „Tepelná izolace EPS“ → „tepelná izolace EPS“, zkratka na začátku („ŽB“) zůstane. */
 const lowerFirst = (name: string): string =>

@@ -78,9 +78,9 @@ export function RefLineButtons(props: {
   );
 }
 
-/** Souhrn skladby: tloušťka a vrstvy (materiál, tloušťka). */
+/** Souhrn skladby hlavního pásu: tloušťka a vrstvy (materiál, tloušťka). */
 export function CompositionSummary({ s, type }: { s: Session; type: WallType | undefined }) {
-  const band = type?.bands[0];
+  const band = type?.bands.at(-1);
   if (!band) return null;
   return (
     <div class="ib-composition">

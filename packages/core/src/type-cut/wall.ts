@@ -10,14 +10,15 @@ import { wallCut } from '../section/cut.ts';
 import { sectionFrame } from '../section/frame.ts';
 import type { WallType } from '../wall-type/types.ts';
 import { only, sceneWith } from './models.ts';
-import { cutPart, type TypeCut } from './types.ts';
+import { cutPart, shifted, type TypeCut } from './types.ts';
 
-/** Stavba se stěnou typu z jednoho výškového pásu, vysokou `height`. */
-function wallScene(project: Model, type: WallType, bandIndex: number, height: number) {
+/** Stavba se stěnou typu z jednoho výškového pásu (`null` = se všemi), vysokou `height`. */
+function wallScene(project: Model, type: WallType, bandIndex: number | null, height: number) {
   const base = sceneWith('wall', project);
   const wall0 = only(allWalls(base), 'stěnu');
-  const band = type.bands[bandIndex] ?? type.bands[0];
-  const own: WallType = { ...type, id: wall0.typeId, bands: band ? [{ ...band, height: null }] : [] };
+  const band = type.bands[bandIndex ?? type.bands.length - 1] ?? type.bands[0];
+  const one = band ? [{ ...band, height: null }] : [];
+  const own: WallType = { ...type, id: wall0.typeId, bands: bandIndex === null ? type.bands : one };
   const wall = { ...wall0, height: { ...wall0.height, top: { kind: 'height' as const, value: height } } };
   const model: Model = {
     ...base,
@@ -35,6 +36,17 @@ export function wallTypeCut(project: Model, type: WallType, bandIndex: number, h
   const points = [vec(3000, total), vec(3000, -500)];
   const f = sectionFrame({ points, direction: 'left', depth: 0 });
   return { own: wallCut(model, wall, f, null).map((p) => cutPart(p)), env: [], materials: model.materials };
+}
+
+/** Svislý řez celou stěnou se všemi výškovými pásy: x = 0 na vnějším líci hlavního pásu, y = 0 u paty. */
+export function wallTypeFull(project: Model, type: WallType, height: number): TypeCut {
+  const { model, wall, band } = wallScene(project, type, null, height);
+  // Řez začíná před stěnou: sokl může před hlavní pás vystupovat.
+  const before = 1000;
+  const total = (band?.layers ?? []).reduce((s, l) => s + l.thickness, 0) + before;
+  const f = sectionFrame({ points: [vec(3000, total), vec(3000, -before)], direction: 'left', depth: 0 });
+  const own = wallCut(model, wall, f, null).map((p) => cutPart(p));
+  return shifted({ own, env: [], materials: model.materials }, -before, 0);
 }
 
 export interface WallPlanCut extends TypeCut {
