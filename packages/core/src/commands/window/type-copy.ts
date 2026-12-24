@@ -7,7 +7,7 @@ import { nextMark, windowTypeInstanceIds } from '../../window/describe.ts';
 import type { OpeningFill, WindowType } from '../../window/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { putType, typeOf } from './shared.ts';
+import { freeWindowTypeName, putType, typeOf } from './shared.ts';
 
 /** Kusy typu `from` přejdou na typ `to` (rozměr kopie je stejný); cizí kus se odmítne. */
 function reassigned(m: Model, ids: readonly Id[], from: WindowType, to: Id): Model {
@@ -26,7 +26,7 @@ export const windowTypeDuplicate = defineCommand<{ typeId: Id; name?: string; op
   name: 'windowType.duplicate',
   label: 'Duplikovat typ okna / dveří',
   description:
-    'Kopie typu s další volnou značkou (a názvem „… kopie“). openingIds = kusy tohoto typu (okna, dveře, ' +
+    'Kopie typu s další volnou značkou (a názvem „… kopie“; obsazený název dostane číslo). openingIds = kusy tohoto typu (okna, dveře, ' +
     'střešní okna), které rovnou přejdou na kopii – ostatní zůstanou na původním typu („upravit jen kopii“). ' +
     'Vrací id nového typu.',
   group: 'Okno',
@@ -44,7 +44,7 @@ export const windowTypeDuplicate = defineCommand<{ typeId: Id; name?: string; op
       ...src,
       id: ctx.newId(),
       mark: nextMark(model, src.kind),
-      name: p.name ?? `${src.name} kopie`,
+      name: freeWindowTypeName(model, p.name ?? `${src.name} kopie`),
     };
     return { model: reassigned(putType(model, t), p.openingIds ?? [], src, t.id), created: [t.id] };
   },

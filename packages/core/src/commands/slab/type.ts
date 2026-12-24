@@ -2,11 +2,14 @@
 // Skladba typu desky je sdílená položka projektu (koncepce rozhraní 11a); musí být „pro desku“.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { nextTypeMark } from '../../model/next-mark.ts';
+import { uniqueName } from '../../model/unique-name.ts';
 import { putElements } from '../../model/update.ts';
 import { allSlabs, slabTypeUsage } from '../../slab/queries.ts';
 import { SLAB_FUNCTIONS, type SlabFunction, type SlabType } from '../../slab/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { assertFreeName } from '../type-names.ts';
 import { slabTypeOf } from './shared.ts';
 
 const put = (m: Model, t: SlabType): Model => ({ ...m, slabTypes: { ...m.slabTypes, [t.id]: t } });
@@ -47,7 +50,7 @@ export const slabTypeDuplicate = defineCommand<DuplicateParams>({
   description:
     'Vytvoří kopii typu desky. Bez ownComposition sdílí kopie stejnou skladbu (úprava vrstev platí pro oba); ' +
     's ownComposition: true dostane vlastní kopii skladby (jako Duplikovat v editoru typů). Kopie nemá ' +
-    'odkaz na knihovnu. mark = značka kopie (jinak stejná); slabIds = desky tohoto typu, které rovnou přejdou ' +
+    'odkaz na knihovnu. Obsazený název dostane číslo; mark = značka kopie (jinak další volná); slabIds = desky tohoto typu, které rovnou přejdou ' +
     'na kopii („upravit jen kopii“).',
   group: 'Typ desky',
   params: S.object(
@@ -62,13 +65,22 @@ export const slabTypeDuplicate = defineCommand<DuplicateParams>({
   ),
   run(model, p, ctx) {
     const { source: _s, ...t } = slabTypeOf(model, p.typeId);
-    const name = p.name ?? `${t.name} – kopie`;
+    const all = Object.values(model.slabTypes);
+    const name = uniqueName(
+      all.map((x) => x.name),
+      p.name ?? `${t.name} – kopie`,
+    );
     const own = p.ownComposition ? copyComposition(model, t.compositionId, name, ctx.newId) : null;
     const copy: SlabType = {
       ...t,
       id: ctx.newId(),
       name,
-      mark: p.mark ?? t.mark,
+      mark:
+        p.mark ??
+        nextTypeMark(
+          all.map((x) => x.mark),
+          t.mark,
+        ),
       compositionId: own?.id ?? t.compositionId,
     };
     const m = put(own?.model ?? model, copy);
@@ -91,7 +103,7 @@ export const slabTypeUpdate = defineCommand<SlabTypeUpdateParams>({
   name: 'slabType.update',
   label: 'Upravit typ desky',
   description:
-    'Změní typ desky: název, značku (např. D1, P1), skladbu (compositionId, musí být „pro desku“; ' +
+    'Změní typ desky: název (obsazený jiným typem odmítne), značku (např. D1, P1), skladbu (compositionId, musí být „pro desku“; ' +
     'změní tloušťku všech desek typu), nosná, výchozí funkci nových desek. Plochá střecha: upturn = ' +
     'vytažení hydroizolace po líci atiky nad povrch střechy (mm, výchozí 150), walkable = pochozí střecha ' +
     '(kontrola chce atiku nebo zábradlí aspoň 1000 mm nad povrchem).',
@@ -113,7 +125,9 @@ export const slabTypeUpdate = defineCommand<SlabTypeUpdateParams>({
     const t = slabTypeOf(model, typeId);
     if (p.name !== undefined && !p.name.trim()) fail('invalid', 'Název typu nesmí být prázdný');
     if (p.compositionId) checkComposition(model, p.compositionId);
-    return { model: put(model, { ...t, ...p }) };
+    const next = { ...t, ...p };
+    assertFreeName(model.slabTypes, t, next);
+    return { model: put(model, next) };
   },
 });
 

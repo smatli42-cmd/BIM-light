@@ -17,6 +17,7 @@ import { revealPatched } from '../../window/reveal.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { HANDLES, LOCKS, ROSETTES } from '../../window/hardware.ts';
 import { defineCommand, fail } from '../types.ts';
+import { assertFreeName } from '../type-names.ts';
 import { ROOF_PATCH_SCHEMA, roofPatched, type RoofPatch } from './roof-patch.ts';
 import { ANY_TEMPLATE_KEY, createFromTemplate, putType, syncInstances, typeOf } from './shared.ts';
 
@@ -215,6 +216,7 @@ export const windowTypeUpdate = defineCommand<Patch & { typeId: Id }>({
     if (lm && !model.materials[lm]) fail('not-found', `Materiál ${lm} neexistuje`);
     const dup = Object.values(model.windowTypes).find((x) => x.id !== t.id && x.mark === t.mark);
     if (dup) fail('invalid', `Značku ${t.mark} už má typ ${dup.name}`);
+    assertFreeName(model.windowTypes, typeOf(model, typeId), t);
     return { model: syncInstances(putType(model, t), t.id) };
   },
 });

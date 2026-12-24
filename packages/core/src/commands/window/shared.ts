@@ -2,6 +2,7 @@
 // rozměru typu, popisy parametrů pro AI.
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { uniqueName } from '../../model/unique-name.ts';
 import { putOpenings } from '../../model/update.ts';
 import { OPERATIONS, PANEL_FILLS } from '../../panel-grid/types.ts';
 import { windowInstancesOf, nextMark } from '../../window/describe.ts';
@@ -48,11 +49,23 @@ export const PANEL_PROPS: Record<string, JsonSchema> = {
   fill: S.enumOf(PANEL_FILLS, 'výplň: sklo, plná, žádná'),
 };
 
+/** Volný název typu okna / dveří: „X“, jinak „X (2)“, „X (3)“… */
+export const freeWindowTypeName = (m: Model, wanted: string): string =>
+  uniqueName(
+    Object.values(m.windowTypes).map((t) => t.name),
+    wanted,
+  );
+
 /** Nový typ ze šablony (s novým id a další volnou značkou). */
 export function createFromTemplate(m: Model, key: string, newId: IdGenerator, name?: string): WindowType {
   const tpl = templateByKey(key) ?? fail('not-found', `Šablona ${key} neexistuje`);
   const base = typeFromTemplate(tpl);
-  return { ...base, id: newId(), mark: nextMark(m, tpl.kind), ...(name ? { name } : {}) };
+  return {
+    ...base,
+    id: newId(),
+    mark: nextMark(m, tpl.kind),
+    ...(name ? { name: freeWindowTypeName(m, name) } : {}),
+  };
 }
 
 /** Typ projektu podle id, nebo podle šablony (už použitý typ téže šablony, jinak nový). */
