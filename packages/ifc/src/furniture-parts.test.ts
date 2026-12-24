@@ -2,10 +2,10 @@
 // předmět; materiál dílu má vlastní barvu a soubor je bez chyb.
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
-import { buildSample, findSample, sequentialIds } from '@bim-light/core';
+import { buildSample, cabinetSolids, findSample, sequentialIds } from '@bim-light/core';
 import { exportIfcReport } from './export.ts';
 import { cabinetPiece } from './furniture-pieces.ts';
-import { ifcReader, stepProblems } from './testing.ts';
+import { ifcReader, stepProblems, volumeOfSolids } from './testing.ts';
 
 const P = 'STAV-tvary-3d / D 6';
 let read: Awaited<ReturnType<typeof ifcReader>>;
@@ -49,5 +49,23 @@ describe(`${P}: export IFC`, () => {
     // Pěna, potah a knoflíky.
     expect(meshes).toHaveLength(3);
     expect(meshes.every((x) => 'closed' in x && x.closed)).toBe(true);
+  });
+
+  it.each([
+    ['calouneni', 'U1', 'křeslo s křídly'],
+    ['a3b', 'R1', 'recepce se zaobleným čelem'],
+  ])('revize 2026-12-24 / RN-99: %s %s – %s má v IFC jen uzavřené sítě a objem jako ve 3D', (key, mark) => {
+    const m = buildSample(findSample(key)!, sequentialIds());
+    const c = Object.values(m.cabinets).find((x) => x.mark === mark)!;
+    const piece = cabinetPiece(m, c, new Map(), new Map());
+    if (typeof piece === 'string') throw new Error(piece);
+    const meshes = piece.piece.groups.flatMap((g) => g.parts).filter((x) => 'triangles' in x);
+    expect(meshes.length).toBeGreaterThan(0);
+    expect(meshes.every((x) => 'closed' in x && x.closed)).toBe(true);
+    const f = read(exportIfcReport(m).text);
+    const { volume } = f.body(f.byGlobalId(WebIFC.IFCFURNITURE).get(c.id)!.expressID);
+    f.close();
+    const want = volumeOfSolids(cabinetSolids(m, c));
+    expect(Math.abs(volume / want - 1)).toBeLessThan(0.001);
   });
 });

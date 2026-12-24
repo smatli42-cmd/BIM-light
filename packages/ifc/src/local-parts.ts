@@ -153,6 +153,10 @@ function meshOf(tris: readonly (readonly P3[])[]): Mesh | null {
   return { points, triangles, closed: isClosedMesh(mesh) };
 }
 
+/** Trojúhelníky všech stěn jednoho konvexního kusu. */
+const fans = (s: CabinetSolid): Vec3[][] =>
+  s.faces.flatMap((f) => f.slice(1, -1).map((q, k) => [f[0] as Vec3, q, f[k + 2] as Vec3]));
+
 /**
  * Tělesa jednoho dílce (stejný dílec i materiál) v soustavě kusu: kvádr a vytažený obrys, když to tvar
  * dovolí (deska s výřezem je jeden obrys s dírou), jinak síť bez stěn mezi kusy.
@@ -166,5 +170,8 @@ export function localParts(solids: readonly CabinetSolid[], frame: Frame): Part[
   const boxes = extrusions(flat.map((s) => s.faces.map((f) => f.map(to))));
   if (boxes) return [...boxes, ...meshes];
   const rest = meshOf(cabinetTriangles(flat).map((t) => t.map(to)));
-  return rest ? [rest, ...meshes] : meshes;
+  if (rest?.closed) return [rest, ...meshes];
+  // Kusy, které na sebe nelícují celou stěnou (opěrák a křídla křesla, zaoblené čelo recepce), nedají jednu
+  // uzavřenou síť – každý kus je pak vlastní uzavřené těleso.
+  return [...flat.flatMap((s) => meshOf(fans(s).map((t) => t.map(to))) ?? []), ...meshes];
 }
