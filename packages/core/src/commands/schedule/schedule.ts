@@ -29,6 +29,7 @@ const FILTER: JsonSchema = S.object(
     onlyUsed: { type: 'boolean', description: 'legenda: jen použité typy' },
     cabinetIds: { type: 'array', items: S.id, description: 'dílce nábytku: jen tyto skříně' },
     roomIds: { type: 'array', items: S.id, description: 'výpis nábytku: jen kusy v těchto místnostech' },
+    viewId: { ...S.id, description: 'legenda situace: pohled, jehož podklady vysvětluje' },
   },
   [],
 );
@@ -71,6 +72,7 @@ function checkFilter(model: Model, f: Partial<ScheduleFilter> | undefined): void
   check(f?.storeyIds, model.storeys, 'podlaží');
   check(f?.cabinetIds, model.cabinets, 'skříň');
   check(f?.roomIds, model.rooms, 'místnost');
+  check(f?.viewId ? [f.viewId] : undefined, model.views, 'pohled');
 }
 
 const scheduleOf = (m: Model, id: Id) => m.schedules[id] ?? fail('not-found', `Výkaz ${id} neexistuje`);
@@ -87,7 +89,9 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'přesah, podbití; m²) / roof-lines (hrany střech pro klempíře: okap, štít, hřeben, nároží, úžlabí, prvek, ' +
     'délka m; seskupit kind + element, itemize false) / electro-legend (legenda elektro: skupina, popis, výška, ' +
     'umístění stěna / nábytek, Ks – i přístroje v nábytku) / footings (základy: pasy po částech, deska a štěrk; délka, beton m³, ' +
-    'ztracené bednění a bednění boků m², +3,5 % do výkopu zvlášť), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
+    'ztracené bednění a bednění boků m², +3,5 % do výkopu zvlášť) / plots (pozemky: vztah ke stavbě, výměra a druh z katastru, ' +
+    'čím dotčené, okolí do 20 m; vlastník jen ručně) / site-legend (legenda situace podle viditelných ' +
+    'podkladů, filtr viewId), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'Bez sloupců dostane všechna pole zdroje.',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),

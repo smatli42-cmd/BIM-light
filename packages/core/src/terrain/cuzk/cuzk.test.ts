@@ -155,7 +155,7 @@ describe('navrh-teren 3.1: odpověď služby je cizí vstup', () => {
 });
 
 describe('navrh-teren 3.1: povolené adresy jsou pevný seznam', () => {
-  it('jen pět služeb ČÚZK, celá cesta', async () => {
+  it('jen služby ČÚZK z pevného seznamu, celá cesta', async () => {
     const { net, asked } = fakeNet();
     await searchPlaces(net, 'Praha & https://zlo.cz/?x=');
     await fetchHeights(net, CENTER, 40);
@@ -163,7 +163,7 @@ describe('navrh-teren 3.1: povolené adresy jsou pevný seznam', () => {
     await fetchPhoto(net, BOX, 64);
     await fetchSiteParcels(net, BOX);
     expect(asked).toHaveLength(6);
-    expect(new Set(asked.map((a) => a.url.split('?')[0])).size).toBe(ALLOWED_SERVICES.length);
+    for (const { url } of asked) expect(ALLOWED_SERVICES).toContain(url.split('?')[0]);
     for (const { url } of asked) {
       expect(isAllowedUrl(url)).toBe(true);
       expect(new RegExp('^https://ags\\.cuzk\\.gov\\.cz/arcgis').test(url)).toBe(true);

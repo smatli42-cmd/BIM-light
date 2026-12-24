@@ -74,9 +74,61 @@ export interface Parcel {
   readonly landUse?: number;
   /** Vztah ke stavbě; chybí = okolní parcela. */
   readonly role?: ParcelRole;
+  /** Čím je pozemek stavbou dotčený, slovy uživatele; chybí = doplní program (site-plan/relation.ts). */
+  readonly effect?: string;
+  /** Vlastník: píše ho jen uživatel (`site.updateParcel`), program ho nikdy nestahuje. */
+  readonly owner?: string;
 }
 
-/** Letecký snímek: položený na terén, nebo podklad situace. */
+/** Katastrální území ve výřezu parcel. */
+export interface CadastreArea {
+  readonly code: number;
+  readonly name: string;
+  /** Má území digitální katastrální mapu? */
+  readonly digital: boolean;
+}
+
+/** Tvar značky katastrální mapy: čáry v mm na papíře kolem bodu vložení. */
+export type MapSymbol = readonly (readonly JtskPoint[])[];
+
+/** Značka v katastrální mapě (druh pozemku, budova). */
+export interface MapMark {
+  /** Klíč tvaru v `CadastreMap.symbols`. */
+  readonly symbol: string;
+  readonly at: JtskPoint;
+}
+
+/** Kresba katastrální mapy ve výřezu (navrh-situace 3.2): co k hranicím parcel z RÚIAN chybí. */
+export interface CadastreMap {
+  readonly origin: SiteOrigin;
+  readonly fetched: string;
+  /** Den, ke kterému katastr mapu vydal; chybí = neznámý. */
+  readonly dated?: string;
+  readonly box: JtskBox;
+  /** Vnitřní kresba (m S-JTSK): obrysy budov a předměty mapy. */
+  readonly lines: readonly (readonly JtskPoint[])[];
+  readonly marks: readonly MapMark[];
+  readonly symbols: Readonly<Record<string, MapSymbol>>;
+  /** Budovy: obrysy, první vnější, další díry. */
+  readonly buildings: readonly (readonly (readonly JtskPoint[])[])[];
+}
+
+/** Názvy ulic a adresy z RÚIAN ve výřezu. */
+export interface SiteNames {
+  readonly origin: SiteOrigin;
+  readonly fetched: string;
+  readonly box: JtskBox;
+  /** Osa ulice; název se píše podél ní. */
+  readonly streets: readonly { readonly name: string; readonly line: readonly JtskPoint[] }[];
+  /** Číslo domu („560/37“) u definičního bodu adresy. */
+  readonly addresses: readonly { readonly text: string; readonly at: JtskPoint }[];
+}
+
+/** Druh obrázku situace: letecký snímek (chybí), topografická mapa, obrázek katastrální mapy. */
+export type SiteImageKind = 'map' | 'cadastre';
+export const SITE_IMAGE_KINDS: readonly SiteImageKind[] = ['map', 'cadastre'];
+
+/** Obrázek: letecký snímek na terénu, nebo podklad situace. */
 export interface SiteImage {
   readonly id: Id;
   readonly origin: SiteOrigin;
@@ -87,6 +139,8 @@ export interface SiteImage {
   readonly data: string;
   /** `plan` = jen podklad situace; chybí = snímek terénu ve 3D (v situaci ho jde zapnout také). */
   readonly use?: 'plan';
+  /** Chybí = letecký snímek. */
+  readonly kind?: SiteImageKind;
 }
 
 /** Snímek položený na terén ve 3D (podklady situace na terénu neleží). */
@@ -101,4 +155,8 @@ export interface Site {
   /** Výřez, ze kterého parcely jsou – podle něj se kontrolují změny; chybí = okolí terénu. */
   readonly parcelsBox?: JtskBox;
   readonly images: readonly SiteImage[];
+  /** Území ve výřezu parcel (název do tabulky a uvedení zdroje). */
+  readonly areas?: readonly CadastreArea[];
+  readonly cadastre?: CadastreMap;
+  readonly names?: SiteNames;
 }

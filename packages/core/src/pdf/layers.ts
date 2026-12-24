@@ -109,12 +109,12 @@ export class PdfLayers {
 
   private find(p: Primitive, place: LayerPlace): readonly string[] {
     const { elementId, dimensionId, role } = p.source;
+    // Uvedení zdroje nemá vrstvu, takže ho v PDF nejde vypnout (navrh-situace 6.7).
+    if (role === SITE_ROLE.credit || elementId === SITE_ROLE.creditPad) return [];
     if (place === 'schedule') return [PDF_LAYER.schedules];
     const fixed = ROLE_LAYER.find(([re]) => re.test(role));
     if (fixed) return [this.name(fixed[1])];
     if (WALL_FINISH.test(role)) return [PDF_LAYER.fills, this.name('walls')];
-    // Uvedení zdroje nemá vrstvu, takže ho v PDF nejde vypnout (navrh-situace 6.7).
-    if (role === SITE_ROLE.credit) return [];
     if (p.kind === 'image') return [PDF_LAYER.photo];
     if (PARCEL.test(role) || (elementId && role === COVER_ROLE)) return [PDF_LAYER.parcels];
     if (TILE_JOINTS.test(role)) return [this.name('finishes')];

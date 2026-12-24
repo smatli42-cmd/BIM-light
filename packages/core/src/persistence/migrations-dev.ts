@@ -155,4 +155,7 @@ export const DEV_STEPS: Migrations = {
   },
   // 158 → 159 (bez převodu): výplň půdorysné značky typu předmětu má nepovinné otvory `holes`.
   158: (data) => data,
+  // 159 → 160 (bez převodu): situace S2 – pozemek má nepovinnou katastrální mapu, názvy ulic a území, parcela „čím je
+  // dotčená“ a vlastníka, obrázek druh, `sitePlan` předvolbu a otočení; výkaz zdroje `plots` a `site-legend`.
+  159: (data) => data,
 };

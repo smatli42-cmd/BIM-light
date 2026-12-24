@@ -7,13 +7,13 @@ import { SITUACE_PARCELS } from './situace-parcels.ts';
 import { SITUACE_PHOTO } from './situace-photo.ts';
 import type { Sample, SampleContext } from './types.ts';
 
-const FETCHED = '2026-12-23';
+export const FETCHED = '2026-12-23';
 /** Střed domu a výřez výkresu C.2 kolem něj (m S-JTSK). */
-const CENTER = [-741_694.91, -1_043_966.31] as const;
-const BOX = { x0: -741_792.41, y0: -1_044_035.31, x1: -741_597.41, y1: -1_043_897.31 };
-const [W, D] = [9000, 12_000];
+export const CENTER = [-741_694.91, -1_043_966.31] as const;
+export const BOX = { x0: -741_792.41, y0: -1_044_035.31, x1: -741_597.41, y1: -1_043_897.31 };
+export const [W, D] = [9000, 12_000];
 
-function house(c: SampleContext) {
+export function house(c: SampleContext) {
   const [a, b] = [vec(0, 0), vec(W, D)];
   c.run('wall.rectangle', { storeyId: c.storeyId, typeId: c.type('Zdivo 300'), a, b });
   const slab = { storeyId: c.storeyId, typeId: c.slabType('ŽB strop 250'), topOffset: 0 };
@@ -26,7 +26,7 @@ function house(c: SampleContext) {
   c.run('project.setGeoreference', { ...georef });
 }
 
-const parcelId = (c: SampleContext, number: string): Id =>
+export const parcelId = (c: SampleContext, number: string): Id =>
   c.model.site?.parcels.find((p) => p.number === number)?.id ?? '';
 
 export const SITUACE_SCENE: Sample = {

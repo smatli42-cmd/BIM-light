@@ -10,12 +10,28 @@ const PARCELS = `${RUIAN}/5/query`;
 const PARCEL_POINTS = `${RUIAN}/0/query`;
 const HEIGHTS = `${HOST}/arcgis2/rest/services/dmr5g/ImageServer/exportImage`;
 const PHOTO = `${HOST}/arcgis1/rest/services/ORTOFOTO/MapServer/export`;
+/** Základní topografická mapa. */
+const TOPO = `${HOST}/arcgis1/rest/services/ZTM/MapServer/export`;
+const ADDRESSES = `${RUIAN}/1/query`;
+const BUILDINGS = `${RUIAN}/3/query`;
+const STREETS = `${RUIAN}/4/query`;
+/** Katastrální území s údajem, jestli mají digitální mapu. */
+const AREAS = `${RUIAN}/7/query`;
+/** Obrázek katastrální mapy (WMS): i tam, kde mapa není digitální. */
+const CADASTRE_IMAGE = 'https://services.cuzk.gov.cz/wms/wms.asp';
+/** Digitální katastrální mapa jednoho území (ZIP se souborem DXF). */
+const cadastreDxf = (code: number) => `https://services.cuzk.gov.cz/dxf/ku/${code}.zip`;
 
 /** Jediné adresy, na které smí platforma sáhnout. */
-export const ALLOWED_SERVICES: readonly string[] = [GEOCODE, PARCELS, PARCEL_POINTS, HEIGHTS, PHOTO];
+export const ALLOWED_SERVICES: readonly string[] = [
+  GEOCODE, PARCELS, PARCEL_POINTS, HEIGHTS, PHOTO, TOPO, ADDRESSES, BUILDINGS, STREETS, AREAS, CADASTRE_IMAGE,
+]; // prettier-ignore
+/** Soubor katastrálního území: liší se jen šestimístný kód. */
+const ALLOWED_FILE = /^https:\/\/services\.cuzk\.gov\.cz\/dxf\/ku\/\d{6}\.zip$/;
 
-/** Je adresa jedna z povolených služeb? (celá cesta, jen parametry za otazníkem se liší) */
-export const isAllowedUrl = (url: string) => ALLOWED_SERVICES.some((a) => url.startsWith(`${a}?`));
+/** Je adresa jedna z povolených služeb? (celá cesta, jen parametry za otazníkem nebo kód území se liší) */
+export const isAllowedUrl = (url: string) =>
+  ALLOWED_SERVICES.some((a) => url.startsWith(`${a}?`)) || ALLOWED_FILE.test(url);
 
 const query = (base: string, params: Readonly<Record<string, string | number>>) =>
   `${base}?${Object.entries(params)
@@ -27,7 +43,7 @@ const bbox = (b: JtskBox) => [b.x0, b.y0, b.x1, b.y1].map((v) => v.toFixed(2)).j
 export const geocodeUrl = (text: string) =>
   query(GEOCODE, { SingleLine: text, outSR: 5514, maxLocations: 6, f: 'json' });
 
-const parcelQuery = (service: string, b: JtskBox, fields: string) =>
+const ruianQuery = (service: string, b: JtskBox, fields: string, shape = true) =>
   query(service, {
     geometry: bbox(b),
     geometryType: 'esriGeometryEnvelope',
@@ -35,14 +51,20 @@ const parcelQuery = (service: string, b: JtskBox, fields: string) =>
     outSR: 5514,
     spatialRel: 'esriSpatialRelIntersects',
     outFields: fields,
-    returnGeometry: 'true',
+    returnGeometry: String(shape),
     f: 'geojson',
   });
 
 const PARCEL_FIELDS =
   'id,cisloparcely,druhcislovanikod,katastralniuzemi,vymeraparcely,druhpozemkukod,zpusobyvyuzitipozemku';
-export const parcelsUrl = (b: JtskBox) => parcelQuery(PARCELS, b, PARCEL_FIELDS);
-export const parcelPointsUrl = (b: JtskBox) => parcelQuery(PARCEL_POINTS, b, 'id');
+export const parcelsUrl = (b: JtskBox) => ruianQuery(PARCELS, b, PARCEL_FIELDS);
+export const parcelPointsUrl = (b: JtskBox) => ruianQuery(PARCEL_POINTS, b, 'id');
+export const areasUrl = (b: JtskBox) => ruianQuery(AREAS, b, 'kod,nazev,existujedigitalnimapa', false);
+export const buildingsUrl = (b: JtskBox) => ruianQuery(BUILDINGS, b, 'kod');
+export const streetsUrl = (b: JtskBox) => ruianQuery(STREETS, b, 'kod,nazev');
+export const addressesUrl = (b: JtskBox) =>
+  ruianQuery(ADDRESSES, b, 'cislodomovni,cisloorientacni,cisloorientacnipismeno');
+export const cadastreDxfUrl = cadastreDxf;
 
 /** Výšky DMR 5G jako TIFF; `b` jsou okraje obrazových bodů, ne jejich středy. */
 export const heightsUrl = (b: JtskBox, cols: number, rows: number) =>
@@ -57,12 +79,33 @@ export const heightsUrl = (b: JtskBox, cols: number, rows: number) =>
     f: 'image',
   });
 
-export const photoUrl = (b: JtskBox, size: { readonly w: number; readonly h: number }) =>
-  query(PHOTO, {
+interface Pixels {
+  readonly w: number;
+  readonly h: number;
+}
+
+const mapExport = (service: string, b: JtskBox, size: Pixels) =>
+  query(service, {
     bbox: bbox(b),
     bboxSR: 5514,
     imageSR: 5514,
     size: `${size.w},${size.h}`,
     format: 'jpg',
     f: 'image',
+  });
+export const photoUrl = (b: JtskBox, size: Pixels) => mapExport(PHOTO, b, size);
+export const topoUrl = (b: JtskBox, size: Pixels) => mapExport(TOPO, b, size);
+
+export const cadastreImageUrl = (b: JtskBox, size: Pixels) =>
+  query(CADASTRE_IMAGE, {
+    SERVICE: 'WMS',
+    VERSION: '1.3.0',
+    REQUEST: 'GetMap',
+    LAYERS: 'KN',
+    STYLES: '',
+    CRS: 'EPSG:5514',
+    BBOX: bbox(b),
+    WIDTH: size.w,
+    HEIGHT: size.h,
+    FORMAT: 'image/jpeg',
   });

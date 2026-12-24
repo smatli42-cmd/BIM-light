@@ -3,11 +3,11 @@
 import { textWidth } from '../drawing/text-width.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import type { Georeference, Model } from '../model/types.ts';
+import type { Model } from '../model/types.ts';
 import type { Parcel } from '../terrain/types.ts';
 import type { View } from '../view/types.ts';
 import { planOf } from './backdrops.ts';
-import { boxesMeet, boxOf, inBox, toPlan, type PlanBox } from './frame.ts';
+import { boxesMeet, boxOf, inBox, planFrame, toPlan, type PlanBox, type PlanFrame } from './frame.ts';
 import { innerPoint, insideRings, pointInFrame } from './geometry.ts';
 
 export interface NumberSizes {
@@ -38,7 +38,8 @@ export interface NumberLayout {
 /** Volné místo kolem čísla (násobek výšky). */
 const PAD = 0.3;
 
-const boxAround = (p: Vec2, text: string, h: number): PlanBox => {
+/** Obálka vodorovného textu s volným místem kolem. */
+export const textBox = (p: Vec2, text: string, h: number): PlanBox => {
   const [w2, h2] = [textWidth(text, h) / 2 + PAD * h, h * (0.5 + PAD)];
   return { min: vec(p.x - w2, p.y - h2), max: vec(p.x + w2, p.y + h2) };
 };
@@ -47,10 +48,10 @@ interface Spot {
   readonly at: Vec2;
   readonly rings: readonly (readonly Vec2[])[];
 }
-const spots = new WeakMap<Parcel, { georef: Georeference; spot: Spot | null }>();
+const spots = new WeakMap<Parcel, { georef: PlanFrame; spot: Spot | null }>();
 
 /** Místo čísla podle katastru; parcela bez definičního bodu ho dostane uvnitř plochy. */
-function spotOf(g: Georeference, p: Parcel): Spot | null {
+function spotOf(g: PlanFrame, p: Parcel): Spot | null {
   const known = spots.get(p);
   if (known?.georef === g) return known.spot;
   const rings = p.rings.map((r) => r.map((q) => toPlan(g, q)));
@@ -63,7 +64,7 @@ function spotOf(g: Georeference, p: Parcel): Spot | null {
 
 /** Číslo celé uvnitř výřezu: zmenšený výřez o půlku textu. */
 const roomFor = (f: PlanBox, text: string, h: number): PlanBox => {
-  const b = boxAround(vec(0, 0), text, h);
+  const b = textBox(vec(0, 0), text, h);
   return { min: vec(f.min.x + b.max.x, f.min.y + b.max.y), max: vec(f.max.x - b.max.x, f.max.y - b.max.y) };
 };
 
@@ -79,7 +80,7 @@ function autoSpot(spot: Spot, text: string, h: number, frame: PlanBox | null): V
 }
 
 function place(m: Model, view: View, p: Parcel, sizes: NumberSizes): PlacedNumber | Id | null {
-  const g = m.project.georef;
+  const g = planFrame(m.project.georef, view.sitePlan);
   const spot = spotOf(g, p);
   if (!spot) return null;
   const heightMm = p.role === 'subject' ? sizes.subject : sizes.normal;
@@ -89,7 +90,7 @@ function place(m: Model, view: View, p: Parcel, sizes: NumberSizes): PlacedNumbe
   const at = own ? toPlan(g, own) : auto;
   if (!at) return p.id;
   const leader = !!own && !insideRings(at, spot.rings);
-  const box = boxAround(at, p.number, h);
+  const box = textBox(at, p.number, h);
   return { parcel: p, at, origin: auto ?? spot.at, moved: !!own, leader, heightMm, box };
 }
 
@@ -114,7 +115,7 @@ const memo: { key: readonly unknown[]; out: NumberLayout }[] = [];
 
 /** Rozmístění čísel pohledu; pamatuje se pro posledních pár pohledů. */
 export function numberLayout(m: Model, view: View, sizes: NumberSizes): NumberLayout {
-  const key = [m.site?.parcels, m.project.georef, view.sitePlan?.numbers, view.crop, view.scale, sizes.normal, sizes.subject]; // prettier-ignore
+  const key = [m.site?.parcels, planFrame(m.project.georef, view.sitePlan), view.sitePlan?.numbers, view.crop, view.scale, sizes.normal, sizes.subject]; // prettier-ignore
   const hit = memo.find((x) => x.key.every((v, i) => v === key[i]));
   if (hit) return hit.out;
   const out = layout(m, view, sizes);

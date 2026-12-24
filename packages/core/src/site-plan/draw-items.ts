@@ -13,6 +13,108 @@ const SIZE: ItemOption = {
   min: 1,
   max: 10,
 };
+const COVER: ItemOption = {
+  label: 'Krytí',
+  description: 'kolik procent plochy pod výplní zakryje (100 = neprůhledná)',
+  type: 'number',
+  min: 0,
+  max: 100,
+};
+const STEP: ItemOption = {
+  label: 'Po',
+  description: 'výškový rozdíl sousedních vrstevnic',
+  enum: ['0.25', '0.5', '1', '2', '5'],
+  names: { '0.25': '0,25 m', '0.5': '0,5 m', '1': '1 m', '2': '2 m', '5': '5 m' },
+};
+const ZERO: ItemOption = {
+  label: 'S výškou ±0,000',
+  description: 'pod číslem stavby napsat nadmořskou výšku ±0,000',
+  type: 'boolean',
+};
+
+const PLOT_ITEMS = [
+  {
+    ...PLAN,
+    key: 'site.subjectFill',
+    label: 'Situace – plocha řešeného pozemku',
+    description: 'Barva plochy řešeného pozemku v podkladu Barvy pozemků.',
+    options: { cover: COVER },
+    defaults: on(1, '#c62828', { options: { cover: 6 } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.affectedFill',
+    label: 'Situace – plocha dotčeného pozemku',
+    description: 'Barva plochy dotčených pozemků v podkladu Barvy pozemků.',
+    options: { cover: COVER },
+    defaults: on(1, '#e67814', { options: { cover: 18 } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.neighbourFill',
+    label: 'Situace – plocha sousedního pozemku',
+    description: 'Barva plochy sousedních pozemků v podkladu Barvy pozemků.',
+    options: { cover: COVER },
+    defaults: on(1, '#2463eb', { options: { cover: 9 } }),
+  },
+] as const;
+
+const MAP_ITEMS = [
+  {
+    ...PLAN,
+    key: 'site.cadastreLine',
+    label: 'Situace – vnitřní kresba katastru',
+    description: 'Obrysy budov a předměty katastrální mapy uvnitř parcel (pero 0,13).',
+    defaults: on(1, '#1b2130'),
+  },
+  {
+    ...PLAN,
+    key: 'site.building',
+    label: 'Situace – budovy podle katastru',
+    description: 'Plocha okolních budov.',
+    options: { cover: COVER },
+    defaults: on(1, '#969ea8', { options: { cover: 34 } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.mark',
+    label: 'Situace – značky katastru',
+    description: 'Značky druhů pozemků a budov, velikost na papíře podle předpisu.',
+    defaults: on(1, '#1b2130'),
+  },
+  {
+    ...PLAN,
+    key: 'site.contour',
+    label: 'Situace – vrstevnice',
+    description: 'Vrstevnice rostlého terénu (hnědě, pero 0,13) a jejich výškový rozdíl.',
+    options: { step: STEP },
+    defaults: on(1, '#8a5a2b', { options: { step: '1' } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.contourMajor',
+    label: 'Situace – hlavní vrstevnice',
+    description: 'Každá pátá vrstevnice s výškou v m n. m. (pero 0,35).',
+    options: { size: SIZE },
+    defaults: on(4, '#8a5a2b', { options: { size: 1.8 } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.street',
+    label: 'Situace – názvy ulic',
+    description: 'Název ulice podél její osy, velikost v milimetrech na papíře.',
+    options: { size: SIZE },
+    defaults: on(1, '#4b5563', { options: { size: 2.5 } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.address',
+    label: 'Situace – adresy',
+    description: 'Čísla popisná a orientační, velikost v milimetrech na papíře.',
+    options: { size: SIZE },
+    defaults: on(1, '#4b5563', { options: { size: 1.5 } }),
+  },
+] as const;
 
 export const SITE_ITEMS = [
   {
@@ -84,8 +186,32 @@ export const SITE_ITEMS = [
     ...PLAN,
     key: 'site.house',
     label: 'Situace – obrys stavby',
-    description: 'Obrys stavby a popis s výškou ±0,000 (červeně, pero 0,50).',
+    description: 'Obrys stavby (červeně, pero 0,50).',
     defaults: on(5, '#b3261e'),
+  },
+  {
+    ...PLAN,
+    key: 'site.houseNumber',
+    label: 'Situace – číslo stavby',
+    description: 'Číslo stavebního objektu a pod ním výška ±0,000, velikost v milimetrech na papíře.',
+    options: { size: SIZE, zero: ZERO },
+    defaults: on(1, '#1b2130', { options: { size: 2.5, zero: true } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.setback',
+    label: 'Situace – odstupy od hranic',
+    description: 'Kóty nejkratší vzdálenosti stavby od stran řešeného pozemku v metrech (pero 0,13).',
+    options: { size: SIZE },
+    defaults: on(1, '#1b2130', { options: { size: 2 } }),
+  },
+  {
+    ...PLAN,
+    key: 'site.callout',
+    label: 'Situace – popis řešeného pozemku',
+    description: 'Popis „řešený pozemek“ s odkazovou čarou, když je pozemek ve výkresu malý.',
+    options: { size: SIZE },
+    defaults: ALL({ visible: false, pen: 2, color: '#c62828', lineType: 'solid', options: { size: 3 } }),
   },
   {
     ...PLAN,
@@ -101,4 +227,6 @@ export const SITE_ITEMS = [
     description: 'Severka v pravém horním rohu výřezu.',
     defaults: on(1, '#1b2130'),
   },
+  ...PLOT_ITEMS,
+  ...MAP_ITEMS,
 ] as const;

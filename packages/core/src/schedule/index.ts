@@ -10,5 +10,6 @@ export { STATUS_LABELS } from './source-walls.ts';
 export * from './migrate-v21.ts';
 export * from './source-cabinets.ts';
 export { FURNITURE_SOURCE, furnitureScheduleDef } from './source-furniture.ts';
+export { legendView } from './source-site-legend.ts';
 export { APPLIANCES_SOURCE } from './source-appliances.ts';
 export { ROOF_LINES_SCHEDULE, ROOF_PLANES_SCHEDULE } from './source-roofs.ts';

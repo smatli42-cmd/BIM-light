@@ -22,6 +22,8 @@ import { APPLIANCES_SOURCE } from './source-appliances.ts';
 import { SANITARY_SOURCE } from './source-sanitary.ts';
 import { SHEETS_SOURCE } from './source-sheets.ts';
 import { ELECTRO_LEGEND_SOURCE } from './source-electro-legend.ts';
+import { PLOTS_SOURCE } from './source-plots.ts';
+import { SITE_LEGEND_SOURCE } from './source-site-legend.ts';
 import { ROOF_LINES_SOURCE, ROOF_PLANES_SOURCE } from './source-roofs.ts';
 import type { CellValue, ScheduleDef, ScheduleRow, ScheduleSource } from './types.ts';
 
@@ -49,6 +51,8 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   'roof-lines': ROOF_LINES_SOURCE,
   sheets: SHEETS_SOURCE,
   'electro-legend': ELECTRO_LEGEND_SOURCE,
+  plots: PLOTS_SOURCE,
+  'site-legend': SITE_LEGEND_SOURCE,
 };
 
 export interface ScheduleTableRow {

@@ -8,6 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { ScheduleTable } from '../schedule/compute.ts';
 import { formatCell } from '../schedule/fields.ts';
 import { scheduleTable } from '../schedule/table.ts';
+import { drawSiteLegend } from './legend-drawing.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 
 /** Rezerva na širší písmo v prohlížeči (jako text-place.ts). */
@@ -76,6 +77,8 @@ function cellText(c: Cell, look: SheetLook, id: Id): Primitive {
 
 /** Kresba tabulky výkazu; výkaz chybí = null. */
 export function drawScheduleTable(m: Model, scheduleId: Id): Drawing | null {
+  const def = m.schedules[scheduleId];
+  if (def?.source === 'site-legend') return drawSiteLegend(m, def);
   const t = scheduleTable(m, scheduleId);
   if (!t) return null;
   const look = sheetLook(m.display);

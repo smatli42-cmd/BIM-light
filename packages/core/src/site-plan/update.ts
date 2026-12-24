@@ -41,7 +41,10 @@ export function mergeParcels(
       const role = f.role ?? o?.role;
       // Stažení bez míst čísel (terén, výpadek služby) nechá místo z katastru, dokud leží v parcele.
       const labelAt = f.labelAt ?? (o?.labelAt && holds(f.rings, o.labelAt) ? o.labelAt : undefined);
-      return { ...f, id: o?.id ?? newId(), ...(role && { role }), ...(labelAt && { labelAt }) };
+      // Co napsal uživatel, stažení nepřepíše.
+      const effect = f.effect ?? o?.effect;
+      const own = { ...(role && { role }), ...(labelAt && { labelAt }), ...(effect && { effect }) };
+      return { ...f, id: o?.id ?? newId(), ...own, ...(o?.owner && { owner: o.owner }) };
     }),
     ...kept,
   ];

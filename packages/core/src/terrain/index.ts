@@ -8,7 +8,28 @@ export { Field } from './field.ts';
 export { terrainShape, type TerrainShape } from './surface-3d.ts';
 export * from './view-3d.ts';
 export { CuzkError } from './cuzk/error.ts';
-export * from './cuzk/client.ts';
+export {
+  fetchHeights,
+  fetchParcels,
+  fetchPhoto,
+  fetchSiteParcels,
+  NO_CADASTRE_MAP,
+  NO_REPLY,
+  OFFLINE,
+  readCoordinates,
+  searchPlaces,
+  TIMEOUT_MS,
+  type Heights,
+  type SiteParcels,
+} from './cuzk/client.ts';
+export {
+  fetchAreas,
+  fetchCadastre,
+  fetchCadastreImage,
+  fetchNames,
+  fetchTopo,
+  noDigitalMap,
+} from './cuzk/map-client.ts';
 export { ALLOWED_SERVICES, isAllowedUrl } from './cuzk/urls.ts';
 export { dmrGrid, insideCz, OUTSIDE } from './cuzk/heights.ts';
 export { touches, type Place } from './cuzk/replies.ts';

@@ -9,7 +9,13 @@ import { siteCredit } from './credit.ts';
 import { corners, type PlanBox } from './frame.ts';
 
 /** Role, které okno programu ukazuje v rohu místo v kresbě. */
-export const SITE_ROLE = { north: 'severka', credit: 'uvedení zdroje', number: 'číslo parcely' } as const;
+export const SITE_ROLE = {
+  north: 'severka',
+  credit: 'uvedení zdroje',
+  /** Označení světlého podkladu pod uvedením zdroje (id prvku, role zůstává podklad). */
+  creditPad: 'podklad zdroje',
+  number: 'číslo parcely',
+} as const;
 /** Text zdroje (mm na papíře). */
 const SMALL = 1.8;
 
@@ -22,12 +28,13 @@ export const pad = (box: PlanBox, color: string, id?: string): Primitive => ({
   source: { role: COVER_ROLE, ...(id && { elementId: id }) },
 });
 
-/** Severka (šipka k severu v kružnici a písmeno S), střed `c`, poloměr `r` mm situace. */
-export function north(gx: ElementGraphics, c: Vec2, r: number): Primitive[] {
+/** Severka (šipka k severu v kružnici a písmeno S), střed `c`, poloměr `r` mm situace, natočení `turn` rad. */
+export function north(gx: ElementGraphics, c: Vec2, r: number, turn = 0): Primitive[] {
   const ink = gx.item('site.north')?.stroke;
   if (!ink) return [];
   const source = { role: SITE_ROLE.north };
-  const at = (x: number, y: number) => vec(c.x + x * r, c.y + y * r);
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  const at = (x: number, y: number) => vec(c.x + (x * cos - y * sin) * r, c.y + (x * sin + y * cos) * r);
   const circle = Array.from({ length: 36 }, (_, i) =>
     at(Math.cos((i * Math.PI) / 18), Math.sin((i * Math.PI) / 18)),
   );
@@ -53,7 +60,7 @@ export function credit(m: Model, view: View, gx: ElementGraphics, frame: PlanBox
   const box = { min: vec(x - k, y - 1.5 * k), max: vec(x + (textWidth(text, SMALL) + 1) * k, y + 1.5 * k) };
   const paper = gx.item('site.numberPad')?.stroke.color;
   return [
-    ...(paper ? [pad(box, paper)] : []),
+    ...(paper ? [pad(box, paper, SITE_ROLE.creditPad)] : []),
     { kind: 'text', at: vec(x, y), text, heightMm: SMALL, angle: 0, align: 'left', color, source: { role: SITE_ROLE.credit } },
   ]; // prettier-ignore
 }

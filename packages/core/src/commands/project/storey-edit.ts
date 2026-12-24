@@ -11,7 +11,7 @@ import { storeyUse, withoutStoreyRefs } from '../../model/storey-use.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { groundStorey } from '../site-plan/view.ts';
+import { groundStorey } from '../site-plan/create.ts';
 import { relevelStorey } from './storey-keep.ts';
 
 const EPS = 0.001;

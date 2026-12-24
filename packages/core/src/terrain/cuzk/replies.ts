@@ -7,9 +7,9 @@ import { insideCz } from './heights.ts';
 const MAX_PARCELS = 3000;
 const MAX_POINTS = 200_000;
 
-type Rec = Readonly<Record<string, unknown>>;
-const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
-const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+export type Rec = Readonly<Record<string, unknown>>;
+export const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** Text UTF-8 bez TextDecoder (základ 9), po kusech kvůli délce. */
 export function utf8(bytes: Uint8Array): string {
@@ -24,7 +24,7 @@ export function utf8(bytes: Uint8Array): string {
 }
 
 /** JSON odpovědi; chybu služba posílá se stavem 200 jako `{ error }`. */
-function json(bytes: Uint8Array): Rec {
+export function json(bytes: Uint8Array): Rec {
   let v: unknown;
   try {
     v = JSON.parse(utf8(bytes));
@@ -36,7 +36,7 @@ function json(bytes: Uint8Array): Rec {
   // Oříznutá odpověď by se tvářila, že zbylé parcely zanikly.
   const more = isRec(v['properties']) ? v['properties'] : v;
   if (v['exceededTransferLimit'] === true || more['exceededTransferLimit'] === true)
-    throw new CuzkError('Ve výřezu je víc parcel, než ČÚZK najednou pošle. Zmenši ho.');
+    throw new CuzkError('Ve výřezu je víc prvků, než ČÚZK najednou pošle. Zmenši ho.');
   return v;
 }
 
@@ -78,7 +78,7 @@ export function readPlaces(bytes: Uint8Array): Place[] {
 }
 
 /** Obrys (uzavřený poslední bod vypuštěný); méně než 3 body nebo nečísla = null. */
-function ring(v: unknown): JtskPoint[] | null {
+export function ring(v: unknown): JtskPoint[] | null {
   if (!Array.isArray(v)) return null;
   const pts: JtskPoint[] = [];
   for (const p of v as unknown[]) {
@@ -91,7 +91,7 @@ function ring(v: unknown): JtskPoint[] | null {
   return pts.length >= 3 ? pts : null;
 }
 
-const polygons = (g: unknown): unknown[] => {
+export const polygons = (g: unknown): unknown[] => {
   if (!isRec(g) || !Array.isArray(g['coordinates'])) return [];
   if (g['type'] === 'Polygon') return [g['coordinates']];
   return g['type'] === 'MultiPolygon' ? (g['coordinates'] as unknown[]) : [];
