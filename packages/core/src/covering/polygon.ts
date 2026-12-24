@@ -130,3 +130,17 @@ export function unionRings(rings: readonly (readonly Vec2[])[], op: ClipOp = pc.
   const multis = solid.map((r) => [[ring(r)]] as MultiPolygon);
   return multis.length ? fromMulti(joined(multis, op)) : [];
 }
+
+/** Obrys s dírami jako jeden mnohoúhelník „klíčové dírky“ (most z prvního bodu k nejbližšímu bodu díry). */
+export function keyhole(p: PlanePolygon): Vec2[] {
+  const near = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
+  let poly = [...p.outer];
+  for (const h of p.holes) {
+    const start = poly[0];
+    if (!start || h.length < 3) continue;
+    const k = h.reduce((best, q, i) => (near(q, start) < near(h[best] as Vec2, start) ? i : best), 0);
+    const ring = [...h.slice(k), ...h.slice(0, k)];
+    poly = [start, ...ring, ring[0] as Vec2, ...poly];
+  }
+  return poly;
+}

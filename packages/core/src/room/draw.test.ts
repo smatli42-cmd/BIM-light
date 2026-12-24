@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
+import { pointInPolygon } from '../selection/pick.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { stampLayout } from './draw.ts';
@@ -45,6 +46,23 @@ describe('prvky stavby 9 / katalog pohledů: razítko místnosti v půdorysu', (
     f.run('element.setGraphicOverride', { elementIds: [id], effect: { fillColor: '#ffe9a8' } });
     const fill = roomPrims(f, id).find((p) => p.kind === 'fill');
     expect(fill?.kind === 'fill' && fill.color).toBe('#ffe9a8');
+  });
+
+  it('k rozhodnutí 12-24 / bod 17 (RV-83): výplň větší místnosti vynechá místnost uvnitř', () => {
+    const { f, id } = setup();
+    f.run('wall.rectangle', {
+      storeyId: f.storeyId,
+      typeId: f.type('Příčka 125'),
+      a: vec(1500, 1000),
+      b: vec(2500, 2000),
+    });
+    f.run('room.update', { roomId: id, point: vec(500, 500) });
+    const [wc = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500), name: 'WC' });
+    f.run('element.setGraphicOverride', { elementIds: [id, wc], effect: { fillColor: '#ffe9a8' } });
+    const covers = (room: string, x: number, y: number) =>
+      roomPrims(f, room).some((p) => p.kind === 'fill' && pointInPolygon(vec(x, y), p.polygon));
+    expect([covers(id, 2000, 1500), covers(wc, 2000, 1500)]).toEqual([false, true]);
+    expect([covers(id, 500, 500), covers(id, 3500, 2500)]).toEqual([true, true]);
   });
 
   it('základ 26: skrytá vrstva Místnosti = žádná kresba a nejde vybrat', () => {

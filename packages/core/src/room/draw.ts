@@ -2,6 +2,7 @@
 // Razítko = řádky textu podle údajů razítka stylu pohledu (`stamp.ts`), velikost písma pevná na papíře
 // (základ 29), barva, pero a výplň vždy z funkce grafiky (základy 11, 30): výplň dá barva kategorie
 // (patro 1), styl, pravidlo nebo přepis místnosti. Neuzavřená místnost ukáže varování místo ploch.
+import { difference, keyhole } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { ElementFacts } from '../style/conditions.ts';
@@ -136,6 +137,7 @@ export function drawRoom(
   fields: readonly RoomStampField[],
   gx: ElementGraphics,
   leader = true,
+  inside: readonly (readonly Vec2[])[] = [],
 ): Primitive[] {
   const eff = gx.effect;
   const paper = model.display.paperSizes;
@@ -143,14 +145,16 @@ export function drawRoom(
   const source = (role: string) => ({ elementId: r.id, role });
   const out: Primitive[] = [];
   if (eff.fillColor && g.outline.length) {
-    // Ostrovy (sloupy, komíny) jsou stěny – kreslí se přes výplň.
-    out.push({
-      kind: 'fill',
-      polygon: g.outline,
-      color: eff.fillColor,
-      transparency: eff.transparency,
-      source: source('výplň místnosti'),
-    });
+    // Ostrovy (sloupy, komíny) jsou stěny – kreslí se přes výplň; místnosti uvnitř (`inside`) se vynechají.
+    const plain = [{ outer: g.outline, holes: [] }];
+    for (const p of inside.length ? difference(plain, inside) : plain)
+      out.push({
+        kind: 'fill',
+        polygon: p.holes.length ? keyhole(p) : p.outer,
+        color: eff.fillColor,
+        transparency: eff.transparency,
+        source: source('výplň místnosti'),
+      });
   }
   out.push(...atticLines(r, g, gx, paper, scale));
   const lines = stampLines(model, r, g, fields);
