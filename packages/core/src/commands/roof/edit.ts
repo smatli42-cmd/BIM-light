@@ -1,10 +1,10 @@
 // Příkazy úprav střechy: hrana (sklon / štít / přesah), vlastnosti (typ, výška ref. čáry, okap), posun a kopie.
 // Roviny se po každé změně přepočítají samy (nic z nich se neukládá).
-import { add, type Vec2 } from '../../geometry/index.ts';
+import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { copiedRoof } from '../../roof/copy.ts';
+import { moveSelection } from '../../transform/registry.ts';
 import { EAVE_CUTS, ROOF_EDGE_KINDS, type EaveCut, type Roof, type RoofEdgeKind } from '../../roof/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -19,6 +19,7 @@ import {
   roofTypeOf,
   SLOPE_SCHEMA,
 } from './shared.ts';
+import { shiftRoofs } from './shift.ts';
 
 export const roofSetEdge = defineCommand<{
   roofId: Id;
@@ -138,21 +139,15 @@ export const roofMove = defineCommand<{ roofIds: Id[]; vector: Vec2; copy?: bool
   name: 'roof.move',
   label: 'Posunout střechu',
   description:
-    'Posune střechy o vektor v půdorysu (mm). copy = ponechat původní a vytvořit posunuté kopie ' +
+    'Posune střechy o vektor v půdorysu (mm) i s ručně upravenými trámy krovu. copy = ponechat původní a vytvořit posunuté kopie ' +
     '(vrací id kopií; kopie střechy vikýře je samostatná střecha).',
   group: 'Střecha',
   params: S.object({ roofIds: ROOF_IDS, vector: S.point, copy: { type: 'boolean' } }, ['roofIds', 'vector']),
   run(model, p, ctx) {
-    const out = p.roofIds.map((id) => {
-      const r = roofOf(model, id);
-      const moved = { ...r, outline: r.outline.map((q) => add(q, p.vector)) };
-      return p.copy ? { ...moved, id: ctx.newId() } : moved;
-    });
-    if (p.copy) {
-      const map = new Map(p.roofIds.map((id, i) => [id, (out[i] as Roof).id]));
-      const copies = out.map((r) => copiedRoof(model, r, map));
-      return { model: putElements(model, copies), created: copies.map((r) => r.id) };
-    }
-    return { model: putElements(model, out), created: [] };
+    if (p.copy) return shiftRoofs(model, p.roofIds, p.vector, ctx, true);
+    if (Math.hypot(p.vector.x, p.vector.y) < 1e-6) return { model };
+    // Přes společnou službu: s ručně upravenými trámy krovu jako posun myší.
+    p.roofIds.forEach((id) => roofOf(model, id));
+    return { model: moveSelection(model, { roofIds: p.roofIds }, { ...p.vector, z: 0 }, ctx) };
   },
 });

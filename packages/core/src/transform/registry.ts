@@ -22,6 +22,7 @@ import { drainMover } from './movers-drain.ts';
 import { draftMover } from './movers-draft.ts';
 import { symbolMover } from './movers-symbol.ts';
 import { relinkCopies } from './relink-copies.ts';
+import { withManualBeams } from './with-frames.ts';
 import type { CopyMaps, Mover, SelectionIds, SelectionKey, Vec3 } from './types.ts';
 
 export const MOVERS: readonly Mover[] = [
@@ -55,8 +56,9 @@ export const selectionSize = (sel: SelectionIds): number =>
 const isZero = (v: Vec3) => Math.hypot(v.x, v.y, v.z) < 1e-6;
 
 /** Posune vybrané prvky o vektor 3D (jeden krok Undo zajistí editor – je to jeden příkaz). */
-export function moveSelection(model: Model, sel: SelectionIds, v: Vec3, ctx: CommandContext): Model {
-  if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
+export function moveSelection(model: Model, picked: SelectionIds, v: Vec3, ctx: CommandContext): Model {
+  if (!selectionSize(picked)) fail('invalid', 'Nic není vybráno');
+  const sel = withManualBeams(model, picked);
   if (isZero(v)) fail('invalid', 'Vektor posunu je nulový');
   // Kóty terénu u rohu vycházejí z nakresleného místa, než se jejich stěna pohne (RD-72).
   const start = settleAnchors(model, (d) => !!sel.planLevelDimIds?.includes(d.id));

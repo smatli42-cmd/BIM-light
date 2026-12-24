@@ -33,6 +33,7 @@ import { draftShaper } from './movers-draft.ts';
 import { symbolShaper } from './movers-symbol.ts';
 import { relinkCopies } from './relink-copies.ts';
 import { turnDivisions, type TurnedRoom } from './turn-divisions.ts';
+import { withManualBeams } from './with-frames.ts';
 import { has, type CopyMaps, type SelectionIds, type SelectionKey } from './types.ts';
 
 export const SHAPERS: readonly Shaper[] = [
@@ -64,11 +65,12 @@ const vec = (t: Similarity) => ({ x: t.x, y: t.y, z: t.z });
 /** Zobrazí vybrané prvky shodností na místě (id zůstanou; napojené stěny se natáhnou). */
 export function transformSelection(
   model: Model,
-  sel: SelectionIds,
+  picked: SelectionIds,
   t: Similarity,
   ctx: CommandContext,
 ): Model {
-  if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
+  if (!selectionSize(picked)) fail('invalid', 'Nic není vybráno');
+  const sel = withManualBeams(model, picked);
   if (isTranslation(t)) return moveSelection(model, sel, vec(t), ctx);
   // Kóty terénu u rohu vycházejí z nakresleného místa, než se jejich stěna pohne (RD-72).
   const start = settleAnchors(model, (d) => !!sel.planLevelDimIds?.includes(d.id));

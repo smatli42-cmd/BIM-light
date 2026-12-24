@@ -15,8 +15,8 @@ import { slabOf } from '../commands/slab/shared.ts';
 import { withCarriedEdges } from '../slab/carry-edges.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
 import { detachedSegments, followsWalls, linkedWalls } from '../slab/edge-path.ts';
-import { roofMove } from '../commands/roof/edit.ts';
 import { roofOf } from '../commands/roof/shared.ts';
+import { shiftRoofs } from '../commands/roof/shift.ts';
 import { flat, type CopyMaps, type Mover, type Vec3 } from './types.ts';
 
 const lifted = (h: HeightBinding, z: number): HeightBinding => ({
@@ -156,10 +156,9 @@ export const slabMover: Mover = {
 export const roofMover: Mover = {
   key: 'roofIds',
   label: 'střechy',
-  move: (model, ids, v, ctx) =>
-    liftRoofs(roofMove.run(model, { roofIds: [...ids], vector: flat(v) }, ctx).model, ids, v.z),
+  move: (model, ids, v, ctx) => liftRoofs(shiftRoofs(model, ids, flat(v), ctx).model, ids, v.z),
   copy: (model, ids, vs, ctx, maps, sel) =>
-    planCopy((m, roofIds, vector) => roofMove.run(m, { roofIds, vector, copy: true }, ctx), liftRoofs)(
+    planCopy((m, roofIds, vector) => shiftRoofs(m, roofIds, vector, ctx, true), liftRoofs)(
       model,
       ids,
       vs,
