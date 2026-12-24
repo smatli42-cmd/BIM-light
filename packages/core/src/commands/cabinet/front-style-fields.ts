@@ -10,10 +10,11 @@ import {
   type FrontJoint,
   type FrontStyleSpec,
 } from '../../cabinet/front-style-types.ts';
+import { frameCutoutProblem } from '../../cabinet/front-cutouts.ts';
 import { frontCellOf } from '../../cabinet/front-grid.ts';
 import { frameFitsBox } from '../../cabinet/front-style-pieces.ts';
 import { isFront } from '../../cabinet/roles.ts';
-import type { CabinetBody } from '../../cabinet/types.ts';
+import type { Board, CabinetBody } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -153,6 +154,14 @@ export function styleMaterial(
   return { model: r.model, id: r.id };
 }
 
+/** Rám nového stylu nebo prosklení nesmí jít přes ruční výřez čela (RN-79). */
+export function checkFrameCutouts(m: Model, body: CabinetBody, on: (b: Board) => boolean): void {
+  for (const b of body.boards) {
+    const why = isFront(b) && on(b) ? frameCutoutProblem(m, body, b) : null;
+    if (why) fail('invalid', `${why} (smaž nebo zmenši výřez, nebo zúž vlysy)`);
+  }
+}
+
 /** Vlysy rámového stylu se musí vejít do všech čel skříní i typů skříní, která ho mají (světlost aspoň 20 mm). */
 export function checkStyleFits(model: Model, styleId: Id, cabinetIds?: readonly Id[]): void {
   const s = model.frontStyles[styleId];
@@ -178,5 +187,6 @@ export function checkStyleFits(model: Model, styleId: Id, cabinetIds?: readonly 
         `Vlysy ${s.stile} / ${s.rail} mm stylu „${s.name}“ se do čela ${Math.round(thin.length)} × ` +
           `${Math.round(thin.width)} mm ${name} nevejdou`,
       );
+    checkFrameCutouts(model, body, (b) => frontCellOf(body, b)?.styleId === styleId);
   }
 }

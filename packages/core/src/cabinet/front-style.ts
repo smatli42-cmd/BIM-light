@@ -76,7 +76,11 @@ export function glazingStyle(g: CabinetGlazing): ResolvedFrontStyle {
  * Styl čela dílce (dvířka a čela zásuvek); null = obyčejné plné čelo. Hladký styl bez vlastního materiálu
  * je totéž co žádný styl. Bez modelu jen prosklení E4c.
  */
-export function frontStyleOf(model: Model | undefined, c: Cabinet, b: Board): ResolvedFrontStyle | null {
+export function frontStyleOf(
+  model: Model | undefined,
+  c: Pick<Cabinet, 'fronts' | 'spaces'>,
+  b: Board,
+): ResolvedFrontStyle | null {
   if (!isFront(b)) return null;
   const cell = frontCellOf(c, b);
   if (!cell) return null;

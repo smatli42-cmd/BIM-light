@@ -71,7 +71,8 @@ function perBoard(model: Model, c: Cabinet, g?: ElementGraphics): CabinetSolid[]
     if (g && isClipId(x.boardId) && !g.item('cabinet.viewClips')) continue;
     // Profilový dílec (A3b), ohýbaná deska a lamely (A3d): tětivy jednoho kusu jedním obrysem.
     const grouped = isProfilePartId(x.boardId) || isPathPartId(x.boardId);
-    const k = holed.has(x.boardId) || grouped ? x.boardId : x.part ? partBodyKey(x.key) : x.key;
+    const own = x.part ? partBodyKey(x.key) : (x.whole ?? x.key);
+    const k = holed.has(x.boardId) || grouped ? x.boardId : own;
     by.set(k, [...(by.get(k) ?? []), x]);
   }
   return [...by.values()];

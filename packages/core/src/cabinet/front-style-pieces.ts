@@ -5,6 +5,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { boardBox, type LocalBox } from './frame.ts';
+import { frontHoles, holesIn } from './front-cutouts.ts';
 import { INFILL_GROOVE, MIN_OPENING, type FrameFrontSpec } from './front-style-types.ts';
 import type { ResolvedFrontStyle } from './front-style.ts';
 import { GLASS_NAMES } from './glazing.ts';
@@ -17,6 +18,8 @@ export interface FrontPiece {
   readonly part: 'board' | 'stile' | 'rail' | 'panel' | 'glass' | 'slat';
   readonly box: LocalBox;
   readonly poly?: readonly Vec2[];
+  /** Otvory výřezů v rovině čela (x, z); vlysy je nemají. */
+  readonly holes?: readonly (readonly Vec2[])[];
   /** Materiál kusu; chybí = materiál dílce čela (sklo: materiál role sklo). */
   readonly materialId?: Id | null;
 }
@@ -36,8 +39,19 @@ export function slatLayout(open: number, width: number, gap: number): { x: numbe
   return Array.from({ length: n }, (_, i) => ({ x: start + i * (w + gap), w }));
 }
 
-/** Kusy čela se stylem (tělesa, kresba, značka skla). */
+/** Kusy čela se stylem (tělesa, kresba, značka skla); výřez patří výplni, u čela bez rámu celému čelu. */
 export function frontPieces(b: Board, s: ResolvedFrontStyle): FrontPiece[] {
+  const pieces = piecesOf(b, s);
+  const all = b.cutouts?.length ? frontHoles(b) : [];
+  if (!all.length) return pieces;
+  return pieces.map((p) => {
+    const bar = pieces.length > 1 && (p.part === 'stile' || p.part === 'rail');
+    const holes = bar ? [] : holesIn(p.box, all);
+    return holes.length ? { ...p, holes } : p;
+  });
+}
+
+function piecesOf(b: Board, s: ResolvedFrontStyle): FrontPiece[] {
   const k = boardBox(b);
   if (s.kind === 'solid') return [{ part: 'board', box: k, ...own(s.materialId) }];
   if (s.kind === 'glass')

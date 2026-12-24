@@ -1,5 +1,6 @@
 // Hostitel výřezu (E4e, základ 19): pracovní deska, nebo dílec skříně. Čtení a zápis výřezů jedním místem –
 // ruční výřezy (cutout.add / remove, výřez pro sifon) i výřezy od předmětů (follow) jdou přes totéž.
+import { frameCutoutProblem } from '../../cabinet/front-cutouts.ts';
 import type { Board, Cabinet } from '../../cabinet/types.ts';
 import type { Cutout } from '../../cutout/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -44,6 +45,14 @@ export function putHostCutouts(m: Model, h: CutoutHost, cs: readonly Cutout[]): 
   if (h.worktopId) return putWorktop(m, withCutouts(worktopOf(m, h.worktopId), cs));
   const c = cabinetOf(m, h.cabinetId as Id);
   const b = boardOf(c, h.boardId);
+  // Nový nebo změněný výřez rámového čela se musí vejít do výplně (RN-79).
+  const why = frameCutoutProblem(
+    m,
+    c,
+    b,
+    cs.filter((x) => !b.cutouts?.includes(x)),
+  );
+  if (why) fail('invalid', why);
   return putCabinet(m, { ...c, boards: c.boards.map((x) => (x === b ? withCutouts(b, cs) : x)) });
 }
 

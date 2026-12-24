@@ -43,6 +43,8 @@ export interface CabinetSolid extends StairSolid {
   readonly mesh?: { readonly local: TriMesh; readonly place: MeshPlacement };
   /** Těleso vlastního dílu z 3D šablony (podnož, podpěra police); klíč `<díl>:<těleso>#<kus>`. */
   readonly part?: true;
+  /** Kus většího celku s výřezem (výplň dvířek): kusy se stejným klíčem se kreslí jedním obrysem. */
+  readonly whole?: string;
   /** Vrstva celá schovaná v potahu (pěna, podklad): řez ji kreslí, pohled ani 3D ne. */
   readonly inside?: true;
 }

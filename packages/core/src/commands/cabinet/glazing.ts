@@ -18,6 +18,7 @@ import type { GridNode, GridPath } from '../../panel-grid/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, ensureMaterial, GROUP } from './shared.ts';
+import { checkFrameCutouts } from './front-style-fields.ts';
 import { changeFronts } from './front-grid.ts';
 import { change } from './spaces.ts';
 
@@ -146,4 +147,5 @@ function checkFits(model: Model, p: Params): void {
       'invalid',
       `Vlysy ${g.stile} / ${g.rail} mm se do dvířek ${Math.round(thin.length)} × ${Math.round(thin.width)} mm nevejdou`,
     );
+  checkFrameCutouts(model, c, (b) => doors.includes(b));
 }
