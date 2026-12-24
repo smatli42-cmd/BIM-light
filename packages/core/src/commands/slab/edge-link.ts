@@ -9,7 +9,7 @@ import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { segmentHits } from '../../slab/contact.ts';
 import { relinkByContact } from '../../slab/contact-edges.ts';
 import { shapeFromEdges } from '../../slab/edge-link.ts';
-import { edgeStarts } from '../../slab/edge-path.ts';
+import { detachedSegments, edgeStarts } from '../../slab/edge-path.ts';
 import { allSlabs } from '../../slab/queries.ts';
 import { type Slab, type SlabEdge, type SlabEdgeLink, type SlabEdgeReference } from '../../slab/types.ts';
 import type { Wall } from '../../wall/types.ts';
@@ -34,7 +34,7 @@ export const slabLinkByContact = defineCommand<{ slabIds?: Id[]; storeyId?: Id }
     return {
       model: putElements(
         model,
-        targets.map((s) => relinkByContact(model, s)),
+        targets.map((s) => relinkByContact(model, s, detachedSegments(s), new Set())),
       ),
     };
   },

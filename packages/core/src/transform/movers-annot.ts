@@ -13,7 +13,7 @@ import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
 import { planLevelPoint, planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
 import { putSection, sectionOf } from '../commands/section/section.ts';
 import { fail } from '../commands/types.ts';
-import { flat, type Mover, type Vec3 } from './types.ts';
+import { flat, type Mover, type SelectionIds, type Vec3 } from './types.ts';
 
 /** Kóta s kótovací čárou posunutou o průmět vektoru (podél líce u příčné kóty, kolmo u délkové). */
 function shiftedDim(m: Model, d: Dimension, v: Vec2): Dimension {
@@ -57,13 +57,25 @@ export function mappedDim(d: Dimension, map: ReadonlyMap<Id, Id>, id: Id): Dimen
   return { ...d, ...fresh, refs: [a, b], ...(d.arc && arcWall && { arc: { ...d.arc, wallId: arcWall } }) };
 }
 
+/** Posouvá se s kótou i to, od čeho se její čára měří (první líc)? Pak čáru odnese ono (RD-73). */
+function carried(m: Model, d: Dimension, sel: SelectionIds): boolean {
+  if (d.kind === 'angular') return false;
+  const r = d.kind === 'length' ? d.ref : d.refs[0];
+  const own = isOutlineRef(r) ? r.ownerId : r.wallId;
+  const hosts = m.slabOpenings[own]?.hostIds ?? [];
+  return [own, ...hosts].some((id) => Object.values(sel).some((ids) => ids.includes(id)));
+}
+
 export const dimensionMover: Mover = {
   key: 'dimensionIds',
   label: 'kóty',
-  move: (model, ids, v) =>
+  move: (model, ids, v, _ctx, sel) =>
     putDimensions(
       model,
-      ids.map((id) => shiftedDim(model, dimensionOf(model, id), flat(v))),
+      ids
+        .map((id) => dimensionOf(model, id))
+        .filter((d) => !carried(model, d, sel))
+        .map((d) => shiftedDim(model, d, flat(v))),
     ),
   copy(model, ids, vs, ctx, maps) {
     const copies = vs.flatMap((_v, i) =>

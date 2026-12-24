@@ -3,9 +3,8 @@
 // rozpadlý na úsečky – obnoví se celá řada, kterou dotyk zase spojí do jedné obloukové hrany.
 import type { Model } from '../model/types.ts';
 import { contactEdges, relinkByContact } from './contact-edges.ts';
-import { edgeSegmentCount, edgeStarts } from './edge-path.ts';
+import { edgeSegmentCount, edgeStarts, mergeFree } from './edge-path.ts';
 import type { Slab, SlabEdge } from './types.ts';
-import { mergeFree } from './wall-contact.ts';
 
 const freed = ({ detached: _d, ...e }: SlabEdge): SlabEdge => e;
 

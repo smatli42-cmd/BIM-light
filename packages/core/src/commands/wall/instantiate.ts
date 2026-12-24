@@ -103,16 +103,16 @@ export interface InstantiateContext {
   readonly variant: VariantRef;
 }
 
-/** Vloží stěny podle popisu do podlaží; vrací model a id nových stěn. */
+/** Vloží stěny podle popisu do podlaží (jedno pro všechny, nebo každé stěně její – kopie domu); vrací model a id nových stěn. */
 export function instantiateWalls(
   model: Model,
-  storeyId: Id,
+  storeyId: Id | readonly Id[],
   specs: readonly WallSpec[],
   conns: readonly SpecConnection[],
   ctx: InstantiateContext,
 ): { model: Model; ids: Id[] } {
-  const storey = storeyOf(model, storeyId);
-  const walls: Wall[] = specs.map((s) => {
+  const walls: Wall[] = specs.map((s, i) => {
+    const storey = storeyOf(model, typeof storeyId === 'string' ? storeyId : (storeyId[i] ?? ''));
     wallTypeOf(model, s.typeId);
     assertPath(s.path);
     return {

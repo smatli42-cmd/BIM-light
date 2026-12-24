@@ -71,6 +71,35 @@ export function edgeStarts(edges: readonly SlabEdge[]): number[] {
 export const edgeSegmentCount = (edges: readonly SlabEdge[]): number =>
   edges.reduce((n, e) => n + (e.segments ?? 1), 0);
 
+export const isFree = (e: SlabEdge) => !e.link && !e.detached;
+
+/** Hrany `edges` s volnými hranami nahrazenými hranami z dotyku `fresh` (navázané a odpojené zůstanou). */
+export function mergeFree(edges: readonly SlabEdge[], fresh: readonly SlabEdge[]): SlabEdge[] {
+  const starts = edgeStarts(fresh);
+  const byStart = new Map(starts.map((k, i) => [k, fresh[i] as SlabEdge]));
+  const out: SlabEdge[] = [];
+  let k = 0;
+  for (let i = 0; i < edges.length; i++) {
+    const e = edges[i] as SlabEdge;
+    const f = byStart.get(k);
+    const m = f?.segments ?? 1;
+    const cover = edges.slice(i, i + m);
+    if (isFree(e) && f?.link && cover.length === m && cover.every((c) => isFree(c) && !c.segments)) {
+      out.push(f);
+      i += m - 1;
+      k += m;
+    } else {
+      out.push(e);
+      k += e.segments ?? 1;
+    }
+  }
+  return out;
+}
+
+/** Stěny, na které jsou hrany desky navázané; `map` = jejich kopie (kopie desky). */
+export const linkedWalls = (s: Slab, map?: ReadonlyMap<Id, Id>): ReadonlySet<Id> =>
+  new Set((s.edges ?? []).flatMap((e) => (e.link?.wallIds ?? []).map((id) => map?.get(id) ?? id)));
+
 /** Úsečky obrysu, které uživatel odpojil (zámek) – po úpravě tvaru se podle nich odpojení zachová. */
 export function detachedSegments(s: Slab): [Vec2, Vec2][] {
   const edges = s.edges ?? [];

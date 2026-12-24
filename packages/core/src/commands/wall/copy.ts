@@ -73,9 +73,10 @@ export function copyWallsComposed(
   ctx: CommandContext,
 ): { model: Model; ids: Id[] } {
   const walls = wallIds.map((id) => wallOf(model, id));
-  const storeyId = (walls[0] ?? fail('invalid', 'Nic není vybráno')).storeyId;
+  // Každá kopie patří podlaží svého originálu (výběr přes víc podlaží, RD-75).
+  const storeyIds = walls.length ? walls.map((w) => w.storeyId) : fail('invalid', 'Nic není vybráno');
   const specs = walls.map((w) => chain.reduce((s, t) => transformSpec(s, t), specOf(w, model)));
-  return instantiateWalls(model, storeyId, specs, connectionsWithin(model, [...wallIds]), ctx);
+  return instantiateWalls(model, storeyIds, specs, connectionsWithin(model, [...wallIds]), ctx);
 }
 
 export interface CopyParams {
@@ -88,14 +89,15 @@ export interface CopyParams {
 /** Kopie stěn; vazbu na střechu si nechají (střecha se může kopírovat s nimi – uklidí ji volající). */
 export function copyWalls(model: Model, p: CopyParams, ctx: CommandContext): { model: Model; created: Id[] } {
   const walls = p.wallIds.map((id) => wallOf(model, id));
-  const storeyId = (walls[0] ?? fail('invalid', 'Nic není vybráno')).storeyId;
+  // Každá kopie patří podlaží svého originálu (výběr přes víc podlaží, RD-75).
+  const storeyIds = walls.length ? walls.map((w) => w.storeyId) : fail('invalid', 'Nic není vybráno');
   const specs = walls.map((w) => specOf(w, model));
   const conns = connectionsWithin(model, p.wallIds);
   let m = p.replace ? deleteElements(model, p.wallIds) : model;
   const created: Id[] = [];
   for (const t of p.transforms) {
     const moved = specs.map((s) => transformSpec(s, t));
-    const r = instantiateWalls(m, storeyId, moved, conns, ctx);
+    const r = instantiateWalls(m, storeyIds, moved, conns, ctx);
     m = r.model;
     created.push(...r.ids);
   }

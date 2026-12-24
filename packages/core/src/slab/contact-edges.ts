@@ -14,7 +14,7 @@ import {
   verticalWalls,
   type Hit,
 } from './contact.ts';
-import { detachedSegments } from './edge-path.ts';
+import { detachedSegments, linkedWalls, mergeFree } from './edge-path.ts';
 import type { Slab, SlabEdge } from './types.ts';
 
 /** Leží úsečka P→Q na odpojené úsečce (stejná přímka, překryv)? */
@@ -96,13 +96,18 @@ export function contactEdges(
 
 /**
  * Deska s vazbami hran určenými znovu dotykem (vytvoření, úprava tvaru, posun samotné desky). Vazba na
- * místnost zůstává (hrany se z ní počítají). `detached` výchozí = odpojené úsečky současného obrysu.
+ * místnost zůstává (hrany se z ní počítají). `detached` výchozí = odpojené úsečky současného obrysu. `keep` =
+ * stěny s předností (výchozí dosavadní): hrana, která se jich dál dotýká, na nich zůstane – jinak by plochá
+ * střecha po posunu domu přešla z atik na stěny pod ní (RD-74).
  */
 export function relinkByContact(
   model: Model,
   s: Slab,
   detached: readonly [Vec2, Vec2][] = detachedSegments(s),
+  keep: ReadonlySet<Id> = linkedWalls(s),
 ): Slab {
   if (s.link) return s;
-  return { ...s, edges: contactEdges(model, s, s.outline, detached) };
+  const fresh = contactEdges(model, s, s.outline, detached);
+  if (!keep.size) return { ...s, edges: fresh };
+  return { ...s, edges: mergeFree(contactEdges(model, s, s.outline, detached, keep), fresh) };
 }

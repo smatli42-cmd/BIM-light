@@ -12,7 +12,8 @@ import { transformWalls } from '../commands/wall/move.ts';
 import { copyWalls } from '../commands/wall/copy.ts';
 import { slabMove } from '../commands/slab/edit.ts';
 import { slabOf } from '../commands/slab/shared.ts';
-import { followsWalls } from '../slab/edge-path.ts';
+import { relinkByContact } from '../slab/contact-edges.ts';
+import { detachedSegments, followsWalls, linkedWalls } from '../slab/edge-path.ts';
 import { roofMove } from '../commands/roof/edit.ts';
 import { roofOf } from '../commands/roof/shared.ts';
 import { flat, type CopyMaps, type Mover, type Vec3 } from './types.ts';
@@ -128,15 +129,19 @@ export const slabMover: Mover = {
     const m = own.length ? slabMove.run(model, { slabIds: own, vector: flat(v) }, ctx).model : model;
     return liftSlabs(m, ids, v.z);
   },
-  copy: (model, ids, vs, ctx, maps, sel) =>
-    planCopy((m, slabIds, vector) => slabMove.run(m, { slabIds, vector, copy: true }, ctx), liftSlabs)(
-      model,
-      ids,
-      vs,
-      ctx,
-      maps,
-      sel,
-    ),
+  copy(model, ids, vs, ctx, maps, sel) {
+    const run = (m: Model, slabIds: Id[], vector: Vec2) =>
+      slabMove.run(m, { slabIds, vector, copy: true }, ctx);
+    const r = planCopy(run, liftSlabs)(model, ids, vs, ctx, maps, sel);
+    // Kopie drží kopie stěn, na které je navázaný originál (RD-74).
+    const linked = maps.flatMap((map) =>
+      ids.flatMap((id) => {
+        const c = slabOf(r.model, map.get(id) ?? id);
+        return relinkByContact(r.model, c, detachedSegments(c), linkedWalls(slabOf(model, id), map));
+      }),
+    );
+    return { ...r, model: putElements(r.model, linked) };
+  },
   grips: (model, id) => {
     const s = slabOf(model, id);
     return s.outline.map((p) => ({ ...p, z: s.topOffset }));
