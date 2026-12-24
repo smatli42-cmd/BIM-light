@@ -14,7 +14,7 @@ T2–T5 a fáze B schváleny uživatelem a sloučeny do `main` 2026-12-22. Ukáz
 | T5 | vestavěné zařizovací předměty (schválení vzhledu) | v `main` 2026-12-22 |
 | T6 | IFC předmětů a nábytku na míru | hotovo 2026-12-22, `auto/ifc-predmety` |
 | B | hrany ve 3D (H), odečítání těles (O), skořepina (K), zaoblení a sklon (Z) (`SCHEMA_VERSION` 146, společné s T2) | v `main` 2026-12-22 |
-| J, P, L | sloučení dílů se zaobleným spojem, přechod po dráze, lem a šev, křeslo ušák (`SCHEMA_VERSION` 160) | náhled `nahledy/tvary-3d-2` |
+| J, P, L | sloučení dílů se zaobleným spojem, přechod po dráze, lem a šev, křeslo ušák (`SCHEMA_VERSION` 160) | v `main`, schváleno 2026-12-24 |
 | – | import GLB | – |
 
 ## T1 – akceptační list (testy `packages/core/src/mesh/`, `item/mesh-item.test.ts`)
