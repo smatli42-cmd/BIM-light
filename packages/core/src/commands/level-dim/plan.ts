@@ -10,6 +10,7 @@ import {
   type PlanLevelMarker,
 } from '../../level-dim/plan.ts';
 import { ANCHOR_TOL, carriedLevel, drawnLevel } from '../../level-dim/anchor.ts';
+import { markZ, RT_SOURCES, type RtSource } from '../../level-dim/rt-source.ts';
 import type { LevelRef } from '../../level-dim/types.ts';
 import { levelZ } from '../../level-dim/value.ts';
 import type { Model } from '../../model/types.ts';
@@ -37,8 +38,12 @@ const FIELDS: Record<string, JsonSchema> = {
   absolute: { type: 'boolean', description: 'absolutní kóta v m n. m. Bpv' },
   rt: {
     oneOf: [{ type: 'number' }, { type: 'null' }],
-    description: 'rostlý terén (mm k ±0,000), kóta terénu',
+    description: 'rostlý terén zadaný ručně (mm k ±0,000); null = z terénu projektu',
   },
+  rtSource: S.enumOf(
+    RT_SOURCES,
+    'odkud je RT: terrain = z terénu projektu (přepočítá se), manual = ručně (bez rt podrží dnešní výšku)',
+  ),
   ut: {
     oneOf: [{ type: 'number' }, { type: 'null' }],
     description: 'upravený terén (mm k ±0,000), kóta terénu',
@@ -50,8 +55,16 @@ type Fields = {
   absolute?: boolean;
   annotationLayerId?: Id;
   rt?: number | null;
+  rtSource?: RtSource;
   ut?: number | null;
 };
+
+/** Volba „z terénu / ručně“ jako uložené číslo: z terénu = prázdné, ručně bez čísla = výška, jakou má kóta teď. */
+function withSource(m: Model, d: PlanLevelDimension, source: RtSource | undefined): PlanLevelDimension {
+  if (!source || d.marker !== 'circle') return d;
+  if (source === 'terrain') return { ...d, rt: null };
+  return { ...d, rt: markZ(m, d, 'rt') ?? fail('invalid', 'Zadejte výšku RT – terén pod kótou není') };
+}
 
 /** Měřítko pohledu (velikost výchozího odsazení textu kóty terénu na papíře); bez pohledu 1:100. */
 const scaleOf = (m: Model, viewId?: Id) => (viewId ? (m.views[viewId]?.scale ?? 100) : 100);
@@ -75,7 +88,7 @@ export const planLevelDimCreate = defineCommand<
     'Vloží výškovou kótu do půdorysu podlaží: point = kótovaný bod (mm), textAt = poloha hodnoty (výchozí ' +
     'v bodě). Kótuje horní líc nejvyšší desky / podlahy pod bodem, jinak úroveň podlaží (ref jde zadat). ' +
     'marker = box (výška podlahy v rámečku) / circle (kóta terénu u nároží: rt = rostlý, ut = upravený ' +
-    'terén v mm k ±0,000; naváže se na roh stěny do 100 mm od bodu a posune se s ním; bez textAt je text ' +
+    'terén v mm k ±0,000; bez rt se RT bere z terénu projektu; naváže se na roh stěny do 100 mm od bodu a posune se s ním; bez textAt je text ' +
     'šikmo ven od budovy), ' +
     'viewId = pohled (skupina anotací = jeho aktivní).',
   group: 'Kóta',
@@ -101,7 +114,7 @@ export const planLevelDimCreate = defineCommand<
         ? { rt: p.rt ?? null, ut: p.ut ?? null, anchor: cornerAt(model, p.storeyId, p.point, ANCHOR_TOL) }
         : {}),
     };
-    return { model: put(model, d), created: [d.id] };
+    return { model: put(model, withSource(model, d, p.rtSource)), created: [d.id] };
   },
 });
 
@@ -132,15 +145,15 @@ export const planLevelDimUpdate = defineCommand<
   name: 'planLevelDim.update',
   label: 'Upravit výškovou kótu v půdorysu',
   description:
-    'Změní značku (box / circle), absolutní, RT / UT (rt, ut v mm), vrstvu, ref nebo zámek. Zamčenou jde jen ' +
+    'Změní značku (box / circle), absolutní, RT / UT (rt, ut v mm; rtSource = z terénu / ručně), vrstvu, ref nebo zámek. Zamčenou jde jen ' +
     'odemknout.',
   group: 'Kóta',
   params: S.object({ levelDimId: S.id, ref: REF, ...FIELDS, locked: { type: 'boolean' } }, ['levelDimId']),
   run(model, p) {
     const d = planOf(model, p.levelDimId);
-    const { levelDimId: _id, ...patch } = p;
-    if (d.locked && !Object.keys(patch).every((k) => k === 'locked'))
+    const { levelDimId: _id, rtSource, ...patch } = p;
+    if (d.locked && (rtSource || !Object.keys(patch).every((k) => k === 'locked')))
       fail('lock-violation', 'Výšková kóta je zamčená');
-    return { model: put(model, { ...d, ...patch }) };
+    return { model: put(model, withSource(model, { ...d, ...patch }, rtSource)) };
   },
 });

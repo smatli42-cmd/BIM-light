@@ -5,6 +5,7 @@ export * from './draw.ts';
 export * from './targets.ts';
 export * from './migrate-v32.ts';
 export * from './plan.ts';
+export * from './rt-source.ts';
 export * from './terrain.ts';
 export * from './opening.ts';
 export * from './arrow.ts';

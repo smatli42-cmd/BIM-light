@@ -6,6 +6,7 @@ import { checkFoundation } from '../footing/check.ts';
 import { checkDrainage } from '../flat-roof/check.ts';
 import { checkRoofWindows } from '../check/roof-windows.ts';
 import { checkDimTexts } from '../check/dim-text.ts';
+import { checkTerrainRt } from '../check/terrain-rt.ts';
 import { cabinetClashes } from '../cabinet/clash.ts';
 import { seatingClashes } from '../item/seating/index.ts';
 import { S } from '../commands/schema.ts';
@@ -20,7 +21,7 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     `short (stěna kratší než minLength, výchozí ${DEFAULT_MIN_LENGTH} mm), parapet (atika ploché střechy nižší ` +
     'než vytažení hydroizolace), fallGuard (pochozí střecha bez atiky nebo zábradlí 1000 mm), odvodnění ' +
     'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +
-    '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), roofWindowGap (dvě střešní okna v jedné rovině blíž než šířka krokve; wallIds = ' +
+    '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), terrainRt (ručně zadaný RT se od terénu liší o víc než 50 mm, levelDimIds), roofWindowGap (dvě střešní okna v jedné rovině blíž než šířka krokve; wallIds = ' +
     'id otvorů obou oken), furnitureWall / ' +
     'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
     'oprava cabinet.check › fix), partClash (podnož, podpěra police nebo čalounění naráží do dílce téhož kusu, úchytka na čalounění), ' +
@@ -37,6 +38,7 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     ...checkDrainage(m, p.storeyId),
     ...checkFoundation(m, p.storeyId),
     ...checkDimTexts(m, p.storeyId),
+    ...checkTerrainRt(m, p.storeyId),
     ...checkRoofWindows(m, p.storeyId),
     ...cabinetClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: x.kind,

@@ -14,6 +14,7 @@ import { levelMarkSize, levelTextSize } from './symbol.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { annotationState, styleOfView } from '../view/effective.ts';
+import { markZ, rtSourceOf } from './rt-source.ts';
 import type { LevelRef } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
 import {
@@ -42,7 +43,7 @@ export interface PlanLevelDimension {
   readonly textAt: Vec2;
   readonly marker: PlanLevelMarker;
   readonly absolute: boolean;
-  /** Kóta terénu: rostlý a upravený terén (mm k ±0,000) zadané číslem, dokud není terén v modelu. */
+  /** Kóta terénu: rostlý a upravený terén zadaný ručně (mm k ±0,000); RT chybí = z terénu (rt-source.ts). */
   readonly rt?: number | null;
   readonly ut?: number | null;
   /** Kóta terénu navázaná na roh stěny (posune se s ním); chybí = pevný bod. */
@@ -72,8 +73,12 @@ export const planLevelPoint = (model: Model, d: PlanLevelDimension): Vec2 =>
 
 /** Řádky textu kóty (rámeček: jedna hodnota; kroužek: RT / UT podle stylu); null = odkaz neplatí. */
 export function planLevelTexts(model: Model, d: PlanLevelDimension, style?: Style): string[] | null {
-  if (d.marker === 'circle')
-    return terrainLines(model, style, { rt: d.rt ?? null, ut: d.ut ?? null, absolute: d.absolute });
+  if (d.marker === 'circle') {
+    const [rt, ut] = [markZ(model, d, 'rt'), markZ(model, d, 'ut')];
+    const lines = terrainLines(model, style, { rt, ut, absolute: d.absolute });
+    // RT z terénu a upravený terén nezadaný: řádek „UT=?“ se nekreslí.
+    return rtSourceOf(d) === 'terrain' && rt !== null && ut === null ? lines.slice(0, 1) : lines;
+  }
   const z = levelZ(model, d.ref, { point: planLevelPoint(model, d) });
   if (z === null) return null;
   return [d.absolute ? absoluteText(model, z) : elevationText(z)];

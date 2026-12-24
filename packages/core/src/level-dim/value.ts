@@ -22,6 +22,8 @@ function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): numb
   return Math.round(z * 10) / 10;
 }
 import type { LevelRef } from './types.ts';
+import { groundZ } from '../terrain/drawing/ground-z.ts';
+import { markZ } from './rt-source.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import { getWall } from '../wall/queries.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
@@ -52,8 +54,10 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (ref.kind === 'terrain') return ref.z;
   if (ref.kind === 'terrainMark') {
     const mark = model.planLevelDims[ref.planLevelDimId];
-    return mark?.marker === 'circle' ? (mark[ref.which] ?? null) : null;
+    return mark?.marker === 'circle' ? markZ(model, mark, ref.which) : null;
   }
+  // Kóta na čáře terénu: výška v místě praporku; v půdorysu nemá smysl.
+  if (ref.kind === 'ground') return at && 's' in at ? groundLevelAt(model, at) : null;
   if (ref.kind === 'opening') return openingLevel(model, ref.openingId, ref.edge);
   if (ref.kind === 'draft') return draftPoint(model, ref.draftId, ref.vertex)?.y ?? null;
   if (ref.kind === 'board') return boardZ(model, ref.cabinetId, ref.boardId, ref.edge);
@@ -73,6 +77,11 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (el.category === 'roof') return null;
   const h = wallHeight(model, el);
   return ref.edge === 'top' ? h.top : h.bottom;
+}
+
+function groundLevelAt(model: Model, at: Extract<LevelAt, { s: unknown }>): number | null {
+  const z = groundZ(model, at.s.id, at.u);
+  return z === null ? null : Math.round(z);
 }
 
 /** Bod 2D kresby řezu (souřadnice výkresu u, z); null = kresba neexistuje nebo nepatří řezu. */

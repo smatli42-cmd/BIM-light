@@ -38,6 +38,22 @@ describe('navrh-teren T1a: AI založí terén, zeptá se na výšku a posadí d�
       contours: false,
       around: 50,
     });
+    // Výkresy (T1b): vrstevnice po metru, řez s průběhem terénu a kóty RT u domu z terénu.
+    c.ai.call('display.setItems', {
+      viewId: c.viewId,
+      items: { 'terrain.contour': { options: { step: '1' } } },
+    });
+    const [cut] = c.ai.call<string[]>('section.create', { start: { x: -8000, y: 2000 }, end: { x: 14_000, y: 2000 } }); // prettier-ignore
+    const profile = c.ai.call<{ points: [number, number][] }>('terrain.profile', { sectionId: cut, step: 2000 }); // prettier-ignore
+    expect(profile.points[4]).toEqual([8000, -500]);
+    expect(c.ai.call('terrain.profile', { start: { x: 0, y: 0 }, end: { x: 4000, y: 0 }, step: 4000 })).toEqual({ points: [[0, -500], [4000, -300]] }); // prettier-ignore
+    const [mark] = c.ai.call<string[]>('planLevelDim.create', { storeyId: c.storeyId, point: { x: 6300, y: 4300 }, marker: 'circle' }); // prettier-ignore
+    const marks = () => c.ai.call<{ id: string; rt: number; rtSource: string }[]>('planLevelDim.list', {});
+    expect(marks()).toMatchObject([{ id: mark, rt: -185, rtSource: 'terrain' }]);
+    expect(c.ai.call<string[]>('levelDim.terrain', { sectionId: cut })).toHaveLength(1);
+    expect(c.ai.call<{ text: string }[]>('levelDim.list', { sectionId: cut })[0]?.text).toBe('RT=-0,185');
+    c.ai.call('planLevelDim.update', { levelDimId: mark, rt: 0 });
+    expect(c.ai.call<{ kind: string }[]>('model.check', {}).map((i) => i.kind)).toContain('terrainRt');
     c.ai.call('terrain.delete', {});
     expect(() => at(0)).toThrow(/není terén/);
   });
