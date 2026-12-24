@@ -9,7 +9,8 @@ import { putDimensions } from '../model/update.ts';
 import { facePath } from '../dimension/measure.ts';
 import { isOutlineRef, type DimRef, type Dimension } from '../dimension/types.ts';
 import { dimensionOf } from '../commands/lookup.ts';
-import { planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
+import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
+import { planLevelPoint, planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
 import { putSection, sectionOf } from '../commands/section/section.ts';
 import { fail } from '../commands/types.ts';
 import { flat, type Mover, type Vec3 } from './types.ts';
@@ -80,9 +81,14 @@ export const dimensionMover: Mover = {
 const planDimOf = (m: Model, id: Id): PlanLevelDimension =>
   m.planLevelDims[id] ?? fail('not-found', `Výšková kóta ${id} neexistuje`);
 
-function shiftedLevel(m: Model, d: PlanLevelDimension, v: Vec3): PlanLevelDimension {
+function shiftedLevel(
+  m: Model,
+  d: PlanLevelDimension,
+  v: Vec3,
+  wallIds: readonly Id[] | undefined,
+): PlanLevelDimension {
   if (d.locked) fail('lock-violation', 'Výšková kóta je zamčená');
-  return { ...d, point: add(d.point, flat(v)), textAt: add(d.textAt, flat(v)) };
+  return carriedLevel(m, d, (p) => add(p, flat(v)), wallIds);
 }
 
 const putLevels = (m: Model, ds: readonly PlanLevelDimension[]): Model => ({
@@ -93,16 +99,16 @@ const putLevels = (m: Model, ds: readonly PlanLevelDimension[]): Model => ({
 export const planLevelDimMover: Mover = {
   key: 'planLevelDimIds',
   label: 'výškové kóty',
-  move: (model, ids, v) =>
+  move: (model, ids, v, _ctx, sel) =>
     putLevels(
       model,
-      ids.map((id) => shiftedLevel(model, planDimOf(model, id), v)),
+      ids.map((id) => shiftedLevel(model, planDimOf(model, id), v, sel.wallIds)),
     ),
-  copy(model, ids, vs, ctx, maps) {
+  copy(model, ids, vs, ctx, maps, sel) {
     const copies = vs.flatMap((v, i) =>
       ids.map((id) => {
-        const d = planDimOf(model, id);
-        const moved = { ...d, locked: false, point: add(d.point, flat(v)), textAt: add(d.textAt, flat(v)) };
+        const d = { ...drawnLevel(model, planDimOf(model, id)), locked: false };
+        const moved = shiftedLevel(model, d, v, sel.wallIds);
         const c = { ...moved, id: ctx.newId(), ref: planLevelRef(model, d.storeyId, moved.point) };
         maps[i]?.set(id, c.id);
         return c;
@@ -110,7 +116,7 @@ export const planLevelDimMover: Mover = {
     );
     return { model: putLevels(model, copies), created: copies.map((d) => d.id) };
   },
-  grips: (model, id) => [{ ...planDimOf(model, id).point, z: 0 }],
+  grips: (model, id) => [{ ...planLevelPoint(model, planDimOf(model, id)), z: 0 }],
 };
 
 export const sectionMover: Mover = {

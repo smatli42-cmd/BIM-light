@@ -7,6 +7,7 @@ import { copyAssemblies } from '../furniture-assembly/copy.ts';
 import { mirrorAssemblies } from '../furniture-assembly/mirror.ts';
 import { renumberCopies } from '../furniture/marks.ts';
 import { isTranslation } from '../group/placement.ts';
+import { settleAnchors } from '../level-dim/anchor.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { copySelection, moveSelection, selectionSize } from './registry.ts';
@@ -68,10 +69,12 @@ export function transformSelection(
 ): Model {
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   if (isTranslation(t)) return moveSelection(model, sel, vec(t), ctx);
+  // Kóty terénu u rohu vycházejí z nakresleného místa, než se jejich stěna pohne (RD-72).
+  const start = settleAnchors(model, (d) => !!sel.planLevelDimIds?.includes(d.id));
   const out = SHAPERS.reduce((m, sh) => {
     const ids = idsOf(sel, sh.key);
     return ids.length ? sh.transform(m, ids, t, ctx, sel) : m;
-  }, model);
+  }, start);
   return mirrorAssemblies(model, out, t, idsOf(sel, 'cabinetIds'));
 }
 

@@ -3,6 +3,7 @@
 // pak prvky v hostitelích a nakonec kóty – ty se přepojí na kopie prvků z mapy původní → kopie.
 import { copyAssemblies } from '../furniture-assembly/copy.ts';
 import { renumberCopies } from '../furniture/marks.ts';
+import { settleAnchors } from '../level-dim/anchor.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CommandContext } from '../commands/types.ts';
@@ -57,10 +58,12 @@ const isZero = (v: Vec3) => Math.hypot(v.x, v.y, v.z) < 1e-6;
 export function moveSelection(model: Model, sel: SelectionIds, v: Vec3, ctx: CommandContext): Model {
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   if (isZero(v)) fail('invalid', 'Vektor posunu je nulový');
+  // Kóty terénu u rohu vycházejí z nakresleného místa, než se jejich stěna pohne (RD-72).
+  const start = settleAnchors(model, (d) => !!sel.planLevelDimIds?.includes(d.id));
   return MOVERS.reduce((m, mv) => {
     const ids = idsOf(sel, mv.key);
     return ids.length ? mv.move(m, ids, v, ctx, sel) : m;
-  }, model);
+  }, start);
 }
 
 /** Kopie výběru pro každý vektor; vrací model, id všech kopií a mapy původní → kopie (po vektorech). */

@@ -5,11 +5,11 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import {
   PLAN_LEVEL_MARKERS,
-  planLevelPoint,
   planLevelRef,
   type PlanLevelDimension,
   type PlanLevelMarker,
 } from '../../level-dim/plan.ts';
+import { ANCHOR_TOL, carriedLevel, drawnLevel } from '../../level-dim/anchor.ts';
 import type { LevelRef } from '../../level-dim/types.ts';
 import { levelZ } from '../../level-dim/value.ts';
 import type { Model } from '../../model/types.ts';
@@ -55,9 +55,6 @@ type Fields = {
 
 /** Měřítko pohledu (velikost výchozího odsazení textu kóty terénu na papíře); bez pohledu 1:100. */
 const scaleOf = (m: Model, viewId?: Id) => (viewId ? (m.views[viewId]?.scale ?? 100) : 100);
-
-/** Kóta terénu se naváže na roh stěny do 100 mm od bodu (posune se s ním). */
-const ANCHOR_TOL = 100;
 
 /**
  * Skupina anotací: zadaná, aktivní skupina pohledu, nebo výchozí stylu prvního pohledu podlaží – jako
@@ -125,11 +122,7 @@ export const planLevelDimMove = defineCommand<{ levelDimId: Id; delta: Vec2; tex
     const add = (q: Vec2) => ({ x: q.x + p.delta.x, y: q.y + p.delta.y });
     if (p.textOnly) return { model: put(model, { ...d, textAt: add(d.textAt) }) };
     // Kóta terénu u rohu se kreslí v rohu: posune se odtud a drží se rohu v novém místě (nebo je volná).
-    const at = planLevelPoint(model, d);
-    const point = add(at);
-    const textAt = add({ x: d.textAt.x + at.x - d.point.x, y: d.textAt.y + at.y - d.point.y });
-    const anchor = d.anchor ? { anchor: cornerAt(model, d.storeyId, point, ANCHOR_TOL) } : {};
-    return { model: put(model, { ...d, point, textAt, ...anchor }) };
+    return { model: put(model, carriedLevel(model, drawnLevel(model, d), add, undefined)) };
   },
 });
 

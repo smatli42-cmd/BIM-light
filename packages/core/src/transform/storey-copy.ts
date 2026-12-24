@@ -106,9 +106,7 @@ function settle(model: Model, created: readonly Id[], maps: CopyMaps, storeyId: 
     if (room) m = { ...m, rooms: { ...m.rooms, [id]: { ...room, number: nextRoomNumber(m, storeyId) } } };
     const dim = m.planLevelDims[id];
     if (!dim) continue;
-    const wallId = dim.anchor && maps.find((x) => [...x.values()].includes(id))?.get(dim.anchor.wallId);
-    const anchor = dim.anchor && wallId ? { ...dim.anchor, wallId } : null;
-    const next = { ...dim, ref: planLevelRef(m, storeyId, dim.point), ...(dim.anchor && { anchor }) };
+    const next = { ...dim, ref: planLevelRef(m, storeyId, dim.point) };
     m = { ...m, planLevelDims: { ...m.planLevelDims, [id]: next } };
   }
   return m;

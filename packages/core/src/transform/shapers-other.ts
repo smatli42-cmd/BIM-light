@@ -22,6 +22,7 @@ import { roomOf } from '../commands/room/room.ts';
 import { putSection, sectionOf } from '../commands/section/section.ts';
 import { fail } from '../commands/types.ts';
 import { nextRoomNumber } from '../room/queries.ts';
+import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
 import { planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
 import type { Dimension } from '../dimension/types.ts';
 import type { ElectroElement } from '../electro/types.ts';
@@ -198,22 +199,23 @@ const putLevels = (m: Model, ds: readonly PlanLevelDimension[]): Model => ({
   planLevelDims: { ...m.planLevelDims, ...Object.fromEntries(ds.map((d) => [d.id, d])) },
 });
 
-function shapedLevel(d: PlanLevelDimension, t: Similarity): PlanLevelDimension {
+function shapedLevel(m: Model, d: PlanLevelDimension, t: Similarity, sel: SelectionIds): PlanLevelDimension {
   if (d.locked) fail('lock-violation', 'Výšková kóta je zamčená');
-  return { ...d, point: mapPt(t, d.point), textAt: mapPt(t, d.textAt) };
+  return carriedLevel(m, d, (p) => mapPt(t, p), sel.wallIds);
 }
 
 export const planLevelDimShaper: Shaper = {
   key: 'planLevelDimIds',
-  transform: (model, ids, t) =>
+  transform: (model, ids, t, _ctx, sel) =>
     putLevels(
       model,
-      ids.map((id) => shapedLevel(planDimOf(model, id), t)),
+      ids.map((id) => shapedLevel(model, planDimOf(model, id), t, sel)),
     ),
-  copy(model, ids, ts, ctx, maps) {
+  copy(model, ids, ts, ctx, maps, sel) {
     const copies = ts.flatMap((t, i) =>
       ids.map((id) => {
-        const moved = shapedLevel({ ...planDimOf(model, id), locked: false }, t);
+        const d = { ...drawnLevel(model, planDimOf(model, id)), locked: false };
+        const moved = shapedLevel(model, d, t, sel);
         const c = { ...moved, id: ctx.newId(), ref: planLevelRef(model, moved.storeyId, moved.point) };
         maps[i]?.set(id, c.id);
         return c;

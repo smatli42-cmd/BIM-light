@@ -18,6 +18,7 @@ import { unjoinFromRoofs } from './roof-links.ts';
 import { allConnections } from '../wall/queries.ts';
 import { detachWallsFrom } from '../wall-height/attach.ts';
 import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
+import { settleAnchors } from '../level-dim/anchor.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 
 /** Délkové kóty v řezu, jejichž některý cíl `hit` označí, zaniknou. */
@@ -63,7 +64,13 @@ function unhostSlabOpenings(model: Model, gone: ReadonlySet<Id>): Model {
 }
 
 /** Anotace navázané na smazané prvky zaniknou: výškové kóty k hranám, kóty v řezu, popisy skladby. */
-function withoutAnnotationsOf(input: Model, gone: ReadonlySet<Id>): Model {
+function withoutAnnotationsOf(before: Model, gone: ReadonlySet<Id>): Model {
+  // Kóta terénu u rohu mazané stěny zůstane jako volná na svém místě (RD-72).
+  const input = settleAnchors(
+    before,
+    (_, a) => gone.has(a.wallId),
+    () => null,
+  );
   const keep = <T>(rec: Readonly<Record<Id, T>> | undefined, ok: (x: T) => boolean) =>
     Object.fromEntries(Object.entries(rec ?? {}).filter(([, x]) => ok(x)));
   // Hrana prvku i hranice vrstev jeho skladby (RD-51).

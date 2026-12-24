@@ -7,7 +7,8 @@ import { dimensionWallIds } from '../dimension/measure.ts';
 import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts';
 import { endPoint, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import { cornerPoint, type CornerAnchor } from '../level-dim/terrain.ts';
+import { settleAnchors } from '../level-dim/anchor.ts';
+import type { CornerAnchor } from '../level-dim/terrain.ts';
 import type { Model } from '../model/types.ts';
 import { putDimensions, removeDimensions } from '../model/update.ts';
 import { followOpenings } from '../opening/follow.ts';
@@ -85,14 +86,7 @@ function anchors(before: Model, m: Model, e: MergeEnds, face: (f: WallFace) => W
     if (a.wallId === e.a.id) return a.end === e.aEnd ? null : a;
     return a.end === e.bEnd ? null : { wallId: e.a.id, end: e.aEnd, face: face(a.face) as 'ref' | 'opp' };
   };
-  const moved = Object.values(m.planLevelDims).flatMap((d) => {
-    const a = d.anchor;
-    if (!a || (a.wallId !== e.a.id && a.wallId !== e.b.id)) return [];
-    const anchor = next(a);
-    return anchor === a ? [] : [{ ...d, anchor, point: cornerPoint(before, a) ?? d.point }];
-  });
-  if (!moved.length) return m;
-  return { ...m, planLevelDims: { ...m.planLevelDims, ...Object.fromEntries(moved.map((d) => [d.id, d])) } };
+  return settleAnchors(m, (_, a) => next(a) !== a, next, before);
 }
 
 /**
