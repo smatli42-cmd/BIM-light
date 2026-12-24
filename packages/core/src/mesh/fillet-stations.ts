@@ -107,14 +107,20 @@ function sectionAt(
 /** Pokos dvou úseků v koutě mezi nimi; bez kouta se spojí přímo. */
 function mitre(x: Section, y: Section, gap: readonly Plane[], r: number): Section[] | null {
   const nooks = gap.filter((p) => p.nook);
+  // Koule je z obou stran skoro na témž místě a vynechaný kus spoje je krátký (špička válečku ve stěně): spojí se přímo.
+  const skipped = pathLength([x.s, ...gap.map((p) => p.s), y.s]);
+  const near = dist(x.c, y.c) < r / 2 && skipped < 2 * r ? [] : null;
   // Mezi dva kouty se koule nevešla vůbec.
-  if (nooks.length > 1) return null;
+  if (nooks.length > 1) return near;
   const s = nooks[0]?.s;
-  if (!s) return dist(x.s, y.s) < 4 * r ? [] : null;
+  if (!s) return dist(x.s, y.s) < 4 * r ? [] : near;
   const n = unit(add(x.t, y.t));
   const [p, q] = [slid(x, s, n, 4 * r), slid(y, s, n, 4 * r)];
-  if (!p || !q) return null;
-  return [{ ...p, c: mix(p.c, q.c, 0.5), a: mix(p.a, q.a, 0.5), b: mix(p.b, q.b, 0.5), t: n, line: true }];
+  if (!p || !q) return near;
+  const m = { ...p, c: mix(p.c, q.c, 0.5), a: mix(p.a, q.a, 0.5), b: mix(p.b, q.b, 0.5), t: n, line: true };
+  // Koule se do kouta sice nevešla, ale z obou stran došla skoro na totéž místo: pokos by se vracel zpátky.
+  const back = !follows(x, m, 0.02 * r) || !follows(m, y, 0.02 * r);
+  return (back && near) || [m];
 }
 
 /** Vynechá průřezy, které leží na spojnici sousedů. */
@@ -167,12 +173,12 @@ export function stripOf(
   // Krátký úsek mezi dvěma kouty: koule se kutálí rovnou z jednoho do druhého.
   const balls = chain.ends?.map((e) => corners.get(e.vertex)) ?? [];
   const between = balls.length === 2 && balls.every((x) => x);
-  if (!sections.length && !between) return { ...base, sections, tight: lengthOf(chain) > r };
+  if (!sections.length && !between) return { ...base, sections, tight: pathLength(chain.points) > r };
   const open = !closed && closeEnds(sections, planes, balls, chain, r);
   return { ...base, sections: thinned(sections, closed), tight: tight || open };
 }
 
-const lengthOf = ({ points }: SeamChain) =>
+const pathLength = (points: readonly Vec3[]) =>
   points.slice(1).reduce((sum, p, i) => sum + dist(p, at(points, i)), 0);
 
 interface Placed {

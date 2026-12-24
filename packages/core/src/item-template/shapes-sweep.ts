@@ -104,7 +104,7 @@ function straightRows(
   const own: ShapeCtx = one ? { ...c, issues: [] } : c;
   const [first, last] = [nth(places, 0).w, (places.at(-1) as Placed).w];
   const held = {
-    ...{ n: o.n, smooth: !!s.smooth },
+    ...{ n: o.n, smooth: !!s.smooth, tidy: true },
     start: one || first < 1e-6 ? o.start : 0,
     end: one || last > o.total - 1e-6 ? o.end : 0,
   };

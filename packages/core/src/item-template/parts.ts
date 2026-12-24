@@ -123,6 +123,7 @@ function solidsOf(
   i: number,
   issues: FormulaIssue[],
   profiles: TemplateProfiles,
+  joined: boolean,
 ): readonly PartSolid[] | null {
   const before = issues.length;
   const need = neededSizes(p);
@@ -146,14 +147,13 @@ function solidsOf(
   if (r < 0 || (r > 0 && 2 * r > Math.min(s.dx, s.dy)))
     issues.push({ path: `${path}.shape.r`, message: `zaoblení ${round(r)} – nejvýš polovina kratší strany` });
   if (issues.length > before) return null;
-  const isVoid = p.role === VOID_ROLE;
   const base = {
-    ...{ part: p.id, name: p.name, role: p.role, r, cut: isVoid || p.role === CUT_ROLE },
-    ...(isVoid && { void: true as const }),
+    ...{ part: p.id, name: p.name, role: p.role, r, cut: [VOID_ROLE, CUT_ROLE].includes(p.role) },
+    ...(p.role === VOID_ROLE && { void: true as const }),
     ...(fillet !== null && { fillet }),
   };
   if (p.shape.kind === 'box' || p.shape.kind === 'roundedBox') return [{ ...base, ...s }];
-  const g = shapeGeometry(p.shape, s, { path, scope, profiles, issues });
+  const g = shapeGeometry(p.shape, s, { path, scope, profiles, issues, joined });
   if (!g) return null;
   const solid: PartSolid = {
     ...base,
@@ -218,7 +218,9 @@ export function evaluateParts(
   const plain: PartSolid[] = [];
   const mirrors: { solid: PartSolid; axis: 'x' | 'y' }[] = [];
   const trims: PlacedTrim[] = [];
+  const targets = new Set(parts.flatMap((p) => (p.join ? [p.join.to] : [])));
   parts.forEach((p, k) => {
+    const joined = !!p.join || targets.has(p.id);
     const path = `parts[${k}]`;
     if (!shown(p, path, scope, issues)) return;
     const n = copyCount(p, path, scope, issues);
@@ -228,7 +230,7 @@ export function evaluateParts(
         if (job) trims.push({ job, axis: p.mirror });
         continue;
       }
-      const own = solidsOf(p, path, withRepeat(scope, i, n), i, issues, profiles);
+      const own = solidsOf(p, path, withRepeat(scope, i, n), i, issues, profiles, joined);
       if (!own) break;
       plain.push(...own);
       const { mirror } = p;

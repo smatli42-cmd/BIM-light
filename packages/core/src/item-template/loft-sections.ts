@@ -1,11 +1,11 @@
 // Obrysy přechodu a prohlubně na prstence (navrh-3d-tvary 5.1, T3–T4): výpočet vzorců, převzorkování, pořadí výšek,
 // stěna mezi obrysy a její zaoblené konce. Chyby s cestou obrysu.
-import type { Vec2 } from '../geometry/index.ts';
 import { sampleRing } from '../mesh/index.ts';
 import { selfCrossAt } from '../profile/contour.ts';
 import { slopedRing } from './loft-slope.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Formula, LoftSection } from './custom-types.ts';
+import { convex, untangled } from './loft-kink.ts';
 import { roundEnd, wallRows, type Row, type Uvw } from './loft-wall.ts';
 import { contourOf, contourProblem, num, type ShapeCtx } from './shape-context.ts';
 
@@ -48,15 +48,6 @@ function sectionRow(s: LoftSection, path: string, n: number, before: Row | null,
 
 export const mm = (v: number) => Math.round(v * 10) / 10;
 
-/** Vypuklý obrys nemůže protnout sám sebe – kontrola průniku se u něj nedělá. */
-function convex(pts: readonly Vec2[]): boolean {
-  const n = pts.length;
-  return pts.every((b, i) => {
-    const [a, d] = [pts[(i + n - 1) % n] as Vec2, pts[(i + 1) % n] as Vec2];
-    return (b.x - a.x) * (d.y - b.y) - (b.y - a.y) * (d.x - b.x) > -1e-6;
-  });
-}
-
 const areaOf = (r: Row) => Math.abs(signedArea(r.pts));
 
 /**
@@ -84,6 +75,8 @@ export interface SectionOptions {
   /** Zaoblení u prvního a posledního obrysu. */
   readonly start: number;
   readonly end: number;
+  /** Srovnat i drobné návraty u rohů (dráha; u přechodu po ose jen slučované díly, starší tvary se nemění). */
+  readonly tidy?: boolean;
 }
 
 /** Obrysy na prstence, pořadí výšek a stěna mezi nimi; `path` = seznam obrysů. */
@@ -107,7 +100,8 @@ export function sectionRows(
     });
     return null;
   }
-  const wall = heldWall(all, o);
+  const tidy = o.tidy || !!c.joined;
+  const wall = heldWall(all, o).map((r) => ({ ...r, pts: untangled(r.pts, tidy) }));
   const bad = wall.find((r) => !convex(r.pts) && selfCrossAt(r.pts));
   if (!bad) return wall;
   c.issues.push({

@@ -27,6 +27,8 @@ export interface ShapeCtx {
   readonly scope: FormulaScope;
   readonly profiles: TemplateProfiles;
   readonly issues: FormulaIssue[];
+  /** Díl se slučuje s jiným: rohy hladkého přechodu se srovnají, aby spoj neměl přeložené plošky. */
+  readonly joined?: boolean;
 }
 
 /** Bod tvaru se středem v bodě dílu `o`: příčné směry osy z → x, y; y → x, z; x → y, z a výška `w` po ose. */
