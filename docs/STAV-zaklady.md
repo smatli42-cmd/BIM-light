@@ -42,6 +42,9 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Příkazy** `footing.create` (sloupek, bod, čára), `footing.resize` (rozměr typu, `own` jen kus), `footing.update`
   (odsazení Y, natočení, čára). Dotazy ukazují i patky a sloupky bez základu.
 - **Rozhraní:** nástroj Patka, pas čarou, úchyty v půdorysu základů, info box a karta typu patky, 3D a kontroly.
+- **Kontrola rozdílu (2026-12-24):** pět chyb, riziko a drobnost opravené, testy `footing/revize-z2.test.ts`: typ patky pod
+  stěnou a při náhradě typu, zrcadlo odsazené patky, podklad u vlastního rozměru, přichytávání k základům, napojení
+  mezi variantami. Místní testy našly, že změna patky schodiště neobnovila ve 3D desku (`solids-3d/scene-inputs.ts`).
 - **Export IFC:** patka PAD_FOOTING, deska BASESLAB. **Ukázka** `zaklady-patky`.
 - **Testy:** `footing/pads.test.ts`, `footing/pads-views.test.ts`, `type-cut/footing-pad.test.ts`,
   `commands/footing/type.test.ts`, `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-pads.test.ts`,
@@ -134,9 +137,10 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 37. Tažení i `footing.resize` mění typ, tedy všechny stejné kusy (maketa N4); Alt nebo `own` jen tažený kus. U pasu pod
     stěnou se rozdíl rozdělí do obou přesahů. Podkladní vrstva se mění s ním. Rozměr v názvu typu se přepíše.
 38. Čtvercová patka zůstane při tažení čtvercová, Shift pustí strany zvlášť. Tažení zaokrouhluje na 10 mm, napsané číslo
-    platí přesně.
+    platí přesně. V editoru typů a v příkazu jsou šířka a délka dvě čísla, samotná šířka délku nemění.
 39. Každý úsek čáry je jeden pas, rohy se spojí podle polohy. Konec s ručním přesahem se nespojí. Šířka zdi nad pasem je
-    300 mm, mění ji pole navíc proti maketě (jen u metody Volná čára).
+    300 mm, mění ji pole navíc proti maketě (jen u metody Volná čára). K základům se přichytává jen v půdorysu základů
+    a s nástroji Pas a Patka, jinde nejsou vidět.
 40. Patky se betonují přímo do výkopu, výkop pod nimi nemá pracovní prostor.
 41. Patky schodiště dál patří schodišti: v půdorysu základů a ve výkazu jsou, do 3D *Jen základy* nepatří.
 42. Kontrola sloupku hlídá jen sloupky s patou do 100 mm nad podlahou podlaží, kde už základy stojí, a ne ty, které

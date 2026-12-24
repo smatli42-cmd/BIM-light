@@ -48,7 +48,8 @@ function whoUses({ s, kind, t }: P): string {
 function Replace(p: P & { close: () => void }) {
   const groups = p.kind.groups(p.s.model).map((g) => g.rows);
   const near = groups.find((rows) => rows.some((r) => r.id === p.t.id)) ?? [];
-  const others = [...near, ...groups.filter((g) => g !== near).flat()].filter((r) => r.id !== p.t.id);
+  const rest = p.kind.ownGroupOnly ? [] : groups.filter((g) => g !== near).flat();
+  const others = [...near, ...rest].filter((r) => r.id !== p.t.id);
   const [to, setTo] = useState(others[0]?.id ?? '');
   if (!others.length) return <p class="lt-note">Poslední typ smazat nejde – používá ho {whoUses(p)}.</p>;
   return (

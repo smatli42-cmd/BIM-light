@@ -29,7 +29,9 @@ export function footingGripPoints(m: Model, id: Id): (Vec2 | null)[] {
     const e = footingDimEdge(m, id, i);
     return e && middle(e.start, e.end);
   });
-  return [...sides, f.axis.start, f.axis.end];
+  // Samostatný pas se táhne za konec své čáry (drží rohy s dalšími pasy), pas pod stěnou za konec s přesahem.
+  const line = f.footing.place.on === 'line' ? f.base : f.axis;
+  return [...sides, line.start, line.end];
 }
 
 export function footingGripViews(s: Session, id: Id): SlabGripView[] {

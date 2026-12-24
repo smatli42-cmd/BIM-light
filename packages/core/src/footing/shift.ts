@@ -1,6 +1,7 @@
 // Posun samotného základu: samostatný celý, pas pod stěnou jen kolmo a patka pod sloupkem odsazením X, Y – ruční
 // úprava (návrh 3.4). Stěnou ani sloupkem se nikdy nehýbe.
-import { add, dot, tangentAt, translatePath, type Vec2 } from '../geometry/index.ts';
+import type { Beam } from '../beam/types.ts';
+import { add, dot, sub, tangentAt, translatePath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { solvedFooting, type FootingSolved } from './foundation.ts';
@@ -9,6 +10,25 @@ import type { Footing } from './types.ts';
 
 const tenth = (v: number) => Math.round(v * 10) / 10;
 
+/** Ruční odsazení a natočení patky vůči sloupku; nuly se nezapisují. */
+function withPadManual(f: Footing, v: { offset: number; offsetY: number; angle: number }): Footing {
+  const { offset: _x, offsetY: _y, angle: _a, ...rest } = f.manual ?? {};
+  const set = Object.fromEntries(Object.entries(v).filter(([, x]) => x));
+  const { manual: _old, ...plain } = f;
+  const manual = { ...rest, ...set };
+  return Object.keys(manual).length ? { ...plain, manual } : plain;
+}
+
+/** Patka pod sloupkem `post` tak, aby měla střed `at` a směr šířky `dir` (zrcadlo; obdélník je stejný po 180°). */
+export function padOnPost(m: Model, f: Footing, post: Beam, at: Vec2, dir: Vec2): Footing {
+  const foot = postFoot(m, post);
+  const d = padDir(foot.angle);
+  const v = sub(at, foot.at);
+  const deg = (Math.atan2(dir.y, dir.x) * 180) / Math.PI - foot.angle;
+  const angle = Math.round((deg - 180 * Math.round(deg / 180)) * 1e4) / 1e4;
+  return withPadManual(f, { offset: tenth(dot(v, d)), offsetY: tenth(dot(v, { x: -d.y, y: d.x })), angle });
+}
+
 /** Patka pod sloupkem: odsazení ve směru průřezu sloupku (nulové se nezapisuje). */
 function shiftedPad(m: Model, s: FootingSolved, v: Vec2): Footing {
   const f = s.footing;
@@ -16,10 +36,7 @@ function shiftedPad(m: Model, s: FootingSolved, v: Vec2): Footing {
   const d = padDir(postFoot(m, s.post).angle);
   const offset = tenth(s.values.offset + dot(v, d));
   const offsetY = tenth(s.values.offsetY + dot(v, { x: -d.y, y: d.x }));
-  const { offset: _x, offsetY: _y, ...rest } = f.manual ?? {};
-  const manual = { ...rest, ...(offset && { offset }), ...(offsetY && { offsetY }) };
-  const { manual: _old, ...plain } = f;
-  return Object.keys(manual).length ? { ...plain, manual } : plain;
+  return withPadManual(f, { offset, offsetY, angle: s.values.angle });
 }
 
 export function shiftedFooting(m: Model, s: FootingSolved, v: Vec2): Footing {

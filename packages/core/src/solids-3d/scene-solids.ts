@@ -10,7 +10,7 @@ import type { GraphicView } from '../view/types.ts';
 import { hasFill, openingFill3d, roofFill3d, roofWindowsOf } from './fill-solids-3d.ts';
 import { overlapping, withoutOverlap } from './overlaps.ts';
 import { keepSolids } from './item-mesh.ts';
-import { NOT_BUILT, openingsOn, partsWithout, ROOM_PARTS, sameRefs, ViewLook } from './scene-inputs.ts';
+import { builtInputs, NOT_BUILT, openingsOn, ROOM_PARTS, sameRefs, ViewLook } from './scene-inputs.ts';
 import { FIXED_KINDS, FREE_KINDS, type SolidKind } from './scene-kinds.ts';
 import { PartCache, slabKey, slabParts, wallKey, wallParts, type Stamp } from './scene-parts.ts';
 import { isShown, shownModel, type Shown } from './scene-shown.ts';
@@ -86,7 +86,7 @@ export class SolidScene {
 
   /** Značka stavby: nová, když se změnila část modelu nebo vzhled, na kterých stěny a desky mohou záviset. */
   private stampOf(model: Model, look: unknown): Stamp {
-    const inputs = [look, ...partsWithout(model, [...NOT_BUILT, ...ROOM_PARTS])];
+    const inputs = [look, ...builtInputs(model, [...NOT_BUILT, ...ROOM_PARTS])];
     if (!sameRefs(this.built?.inputs, inputs)) this.built = { inputs, stamp: Symbol('stavba') };
     return (this.built as { stamp: Stamp }).stamp;
   }

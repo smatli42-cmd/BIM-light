@@ -99,6 +99,7 @@ describe(`${M}: stěny, desky a střechy`, () => {
       'Podlahy',
       'Stropy podkroví',
       'Ploché střechy',
+      'Základové desky',
     ]);
     expect(slabs[3]?.rows[0]).toMatchObject({ mark: 'PS1', size: '5 vrstev · od 386 mm', count: 1 });
     expect(layerGroups(m, 'wallType').map((g) => g.rows.length)).toEqual([3, 4]);

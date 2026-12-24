@@ -3,7 +3,8 @@
 // Kopie s hostitelem dostane vztah ke kopii hostitele, kopie bez něj je samostatná.
 import { fail } from '../commands/types.ts';
 import { detachedFooting } from '../footing/detach.ts';
-import { shiftedFooting } from '../footing/shift.ts';
+import { footingUnder } from '../footing/resolve.ts';
+import { padOnPost, shiftedFooting } from '../footing/shift.ts';
 import { hostIdOf, solvedFooting, type FootingSolved } from '../footing/foundation.ts';
 import { padDir } from '../footing/pads.ts';
 import type { Footing, FoundationRelation } from '../footing/types.ts';
@@ -29,6 +30,7 @@ function copied(
   place: (f: Footing, i: number) => Footing,
   newId: () => Id,
   maps: CopyMaps,
+  hosted: (m: Model, s: FootingSolved, hostId: Id, i: number) => Footing = (_m, s) => s.footing,
 ) {
   const created: Footing[] = [];
   const relations: Record<Id, FoundationRelation> = {};
@@ -37,7 +39,7 @@ function copied(
       const s = solvedOf(m, id);
       const host = hostIdOf(s);
       const hostId = host ? maps[i]?.get(host) : undefined;
-      const base = hostId ? s.footing : place(detachedFooting(s), i);
+      const base = hostId ? hosted(m, s, hostId, i) : place(detachedFooting(s), i);
       const f = { ...base, id: newId() };
       created.push(f);
       maps[i]?.set(id, f.id);
@@ -57,6 +59,24 @@ function turnedPad(f: Footing, t: Similarity): Footing {
   const d = mapDir(t, padDir(angle));
   const deg = (Math.atan2(d.y, d.x) * 180) / Math.PI;
   return { ...f, place: { on: 'point', at: mapPt(t, at), angle: Math.round(deg * 1e6) / 1e6 + 0 } };
+}
+
+/** Zrcadlený sloupek má průřez natočený opačně, odsazení a natočení patky se proto přepočtou na zrcadlový obraz. */
+function mirroredPad(m: Model, s: FootingSolved, hostId: Id, t: Similarity): Footing {
+  const post = m.elements[hostId];
+  if (!t.mirrored || !s.pad || post?.category !== 'beam') return s.footing;
+  return padOnPost(m, s.footing, post, mapPt(t, s.pad.at), mapDir(t, padDir(s.pad.angle)));
+}
+
+/** Patky pod zrcadlenými sloupky; `before` = model před zrcadlením. */
+export function withMirroredPads(before: Model, m: Model, postIds: readonly Id[], t: Similarity): Model {
+  if (!t.mirrored) return m;
+  const moved = postIds.flatMap((id) => {
+    const f = footingUnder(before, id);
+    const s = f && solvedFooting(before, f.id);
+    return s?.pad ? [mirroredPad(m, s, id, t)] : [];
+  });
+  return moved.length ? put(m, moved) : m;
 }
 
 /** Shodnost na samostatný základ; zrcadlení přehodí i vnější stranu čáry. */
@@ -109,5 +129,13 @@ export const footingShaper: Shaper = {
       ids.map((id) => mapped(solvedOf(m, id).footing, t)),
     ),
   copy: (m, ids, ts, ctx, maps) =>
-    copied(m, ids, ts.length, (f, i) => mapped(f, ts[i] as Similarity), ctx.newId, maps),
+    copied(
+      m,
+      ids,
+      ts.length,
+      (f, i) => mapped(f, ts[i] as Similarity),
+      ctx.newId,
+      maps,
+      (now, s, host, i) => mirroredPad(now, s, host, ts[i] as Similarity),
+    ),
 };

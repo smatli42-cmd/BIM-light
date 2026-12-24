@@ -1,6 +1,7 @@
 // Společné vstupy přírůstkové 3D scény (nálezy 55-1, 56-1, 56-2): co z modelu nemá na tvar stavby vliv, vzhled
 // pohledu bez věcí, které tělesa nemění, a otvory podle hostitele.
 import type { Id } from '../ids/global-id.ts';
+import { groundPads } from '../footing/stair-pads.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { GraphicView } from '../view/types.ts';
@@ -23,9 +24,6 @@ export const NOT_BUILT: readonly Key[] = [
   'furnitureAssemblies',
   'frontStyles',
   'profiles',
-  'stairs',
-  'stairTypes',
-  'stairRules',
   'railings',
   'railingTypes',
   'railingRules',
@@ -57,6 +55,9 @@ export const NOT_BUILT: readonly Key[] = [
   'site',
 ];
 
+/** Schodiště: ze stavby na něm závisí jen deska, a to na jeho patkách (`builtInputs` je porovná hodnotou). */
+export const STAIR_PARTS: readonly Key[] = ['stairs', 'stairTypes', 'stairRules'];
+
 /** Místnosti a jejich povrchy: tvar stěn a desek na nich nezávisí. */
 export const ROOM_PARTS: readonly Key[] = ['rooms', 'roomCategories', 'coveringTypes'];
 
@@ -67,6 +68,12 @@ export function partsWithout(m: Model, skip: readonly Key[]): readonly unknown[]
     .filter(([k]) => !no.has(k))
     .map(([, v]) => v as unknown);
 }
+
+/** Vstupy stavby bez částí `skip`: změna schodiště ji přepočte, jen když se změní jeho patky v zemi. */
+export const builtInputs = (m: Model, skip: readonly Key[]): readonly unknown[] => [
+  ...partsWithout(m, [...skip, ...STAIR_PARTS]),
+  JSON.stringify(groundPads(m)),
+];
 
 /** Stejné vstupy jen podle totožnosti (velké tabulky se neporovnávají obsahem). */
 export const sameRefs = (a: readonly unknown[] | undefined, b: readonly unknown[]): boolean =>

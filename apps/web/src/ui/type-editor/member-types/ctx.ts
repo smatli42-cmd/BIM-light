@@ -25,6 +25,8 @@ export interface MemberKind {
   /** Kdo typ drží kromě kusů („nastavení krovu“); prázdné = nikdo. */
   readonly holders: (m: Model, id: Id) => string;
   readonly groups: (m: Model) => TypeGroup[];
+  /** Mazaný typ jde nahradit jen typem ze stejné skupiny (pas pasem, patka patkou). */
+  readonly ownGroupOnly?: boolean;
   /** Jméno kusů typu v pruhu nad náhledem („5 pasů“); chybí = kusy. */
   readonly words?: (m: Model, id: Id) => PieceWords;
 }

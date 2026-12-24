@@ -12,7 +12,7 @@ import {
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { stationAt } from '../opening/along.ts';
-import { inwardDir } from '../wall/auto-connect.ts';
+import { canJoinStatus, inwardDir } from '../wall/auto-connect.ts';
 import type { ConnectionType } from '../relation/types.ts';
 import { mainWidth, ownWidth } from './resolve.ts';
 import type { StripInput } from './strips.ts';
@@ -30,6 +30,10 @@ const TYPE = { start: 'ATSTART', end: 'ATEND' } as const;
 /** Shoda bodů (mm) a nejmenší úhel T styku (sinus, asi 3°). */
 const TOL = 1;
 const PARALLEL = 0.05;
+
+/** Spojí se jen pasy téže varianty; nový s bouraným ne (jako stěny). */
+const sameWorld = (a: StripInput, b: StripInput) =>
+  canJoinStatus(a.status, b.status) && JSON.stringify(a.variant) === JSON.stringify(b.variant);
 
 const openEnd = (s: StripInput, end: PathEnd) => s.free && s.values.ends[end === 'start' ? 0 : 1] === null;
 
@@ -72,7 +76,7 @@ export function freeJoins(strips: readonly StripInput[]): FreeJoin[] {
       joinsOf(
         s,
         end,
-        strips.filter((o) => o.id !== s.id && o.storeyId === s.storeyId),
+        strips.filter((o) => o.id !== s.id && o.storeyId === s.storeyId && sameWorld(s, o)),
       ).flatMap((relating): FreeJoin[] => {
         const own = { id: s.id, at: TYPE[end] };
         // Roh dvou kreslených pasů najdou oba konce, napojení je jedno.

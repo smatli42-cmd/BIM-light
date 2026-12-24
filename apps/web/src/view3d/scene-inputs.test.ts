@@ -6,11 +6,13 @@ import { kindsScene } from '../../../../packages/core/src/testing/kinds-scene.ts
 import { firstView3d } from '../testing/scene-3d.ts';
 import { FaceScene } from './scene-faces.ts';
 import {
+  builtInputs,
   FIXED_KINDS,
   FREE_KINDS,
   NOT_BUILT,
   ROOM_PARTS,
   roomSheets,
+  sameRefs,
   slabParts,
   trackModel,
   wallParts,
@@ -20,16 +22,23 @@ import { modelSolids } from './scene-model.ts';
 
 const models: [string, () => Model][] = [
   ['od každého druhu kus', () => kindsScene().model],
-  ...['povrchove-srafy', 'povrchy', 'skryti-pohled', 'krov', 'atika', 'plocha-strecha', 'strop-strecha'].map(
-    (key): [string, () => Model] => [
-      key,
-      () => {
-        const s = findSample(key);
-        if (!s) throw new Error(`Ukázka ${key} chybí`);
-        return buildSample(s, sequentialIds());
-      },
-    ],
-  ),
+  ...[
+    'povrchove-srafy',
+    'povrchy',
+    'skryti-pohled',
+    'krov',
+    'atika',
+    'plocha-strecha',
+    'strop-strecha',
+    'zaklady-patky',
+  ].map((key): [string, () => Model] => [
+    key,
+    () => {
+      const s = findSample(key);
+      if (!s) throw new Error(`Ukázka ${key} chybí`);
+      return buildSample(s, sequentialIds());
+    },
+  ]),
 ];
 
 /** Části modelu, které výpočet přečetl. */
@@ -65,4 +74,14 @@ describe.each(models)('fronta 55-1: vstupy scény – %s', (_, make) => {
           k.build(m, view, el, false),
         );
   });
+});
+
+it('navrh-zaklady Z2/6: změna patky schodiště obnoví ve 3D desku, změna schodiště bez patky ne', () => {
+  const m = buildSample(findSample('zaklady-patky')!, sequentialIds());
+  const [stair] = Object.values(m.stairs);
+  const inputs = (patch: object) =>
+    builtInputs({ ...m, stairs: { ...m.stairs, [stair!.id]: { ...stair!, ...patch } } }, NOT_BUILT);
+  expect(sameRefs(builtInputs(m, NOT_BUILT), inputs({ name: 'jiné' }))).toBe(true);
+  const startFooting = { ...stair!.startFooting!, width: 900 };
+  expect(sameRefs(builtInputs(m, NOT_BUILT), inputs({ startFooting }))).toBe(false);
 });

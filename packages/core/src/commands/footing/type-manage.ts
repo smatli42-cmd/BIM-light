@@ -53,7 +53,10 @@ export const footingTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id 
     if (used.length && !p.replacementId)
       fail('invalid', `Typ „${t.name}“ používá ${used.length} základů; zvol náhradu`);
     if (p.replacementId === t.id) fail('invalid', 'Náhrada musí být jiný typ');
-    const to = p.replacementId ? footingTypeOf(model, p.replacementId).id : t.id;
+    const next = p.replacementId ? footingTypeOf(model, p.replacementId) : t;
+    if (used.length && next.shape !== t.shape)
+      fail('invalid', 'Náhrada musí být stejného druhu: pas za pas, patka za patku');
+    const to = next.id;
     const m = putFootings(
       model,
       used.map((f) => ({ ...f, typeId: to })),
