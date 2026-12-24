@@ -11,7 +11,7 @@ Formát dat beze změny. Výškové pásy a zakončení vrstev jsou samostatná 
   náhled, `summary.ts` souhrny, `sec-*.tsx` sekce, `head.tsx` hlava a ⋯, `TemplateMenu.tsx` Nový ▾.
 - `apps/web/src/ui/layer-picture/` – kresby: řez, celá výška, půdorys, od vpusti k atice, okap, štít, 3D, dlaždice.
 - `packages/core/src/type-cut/` – geometrie řezů ze stejných generátorů jako výkres; `composition/thermal.ts` výpočet
-  U a dotaz `type.thermal`; `commands/composition/layer-tools.ts` rozdělit, kopie, vlastní skladba.
+  U a dotaz `type.thermal`; `wall-type/bands.ts` pásy typu, `wall/band-model.ts` stěna v dané výšce; `commands/composition/layer-tools.ts` rozdělit, kopie, vlastní skladba.
 
 ## Co bylo × kde je teď
 
@@ -35,7 +35,7 @@ Formát dat beze změny. Výškové pásy a zakončení vrstev jsou samostatná 
 | V přesahu (u vrstvy), materiál krokví | „V přesahu pokračuje“ a „Materiál krokví“ pod vybranou vrstvou |
 | Podbití okapu a štítu | Podbití |
 | Náhled půdorys / řez / 3D | záložky nad náhledem |
-| Stěna s více výškovými pásy (jen data) | Pás stěny nad seznamem; další pásy se neztratí |
+| Stěna s více výškovými pásy (jen data) | sekce Výškové pásy a Pás stěny nad seznamem vrstev |
 
 Nové: rozdělit a kopírovat vrstvu, U, čelní prkno, žlab, Nový u střech, kopie jen pro vybrané kusy.
 
@@ -88,6 +88,23 @@ Stěna z ukázky: hlavní pás omítka 10 · zdivo 300 · izolace 160 · omítka
 7. **AI** založí pásy, ustoupení i zakončení příkazy a přečte je dotazem `wallType.list`.
 8. **Stěna s jedním pásem** se nezmění: všechny dosavadní zlaté snímky zůstávají.
 
+### Maketa × program
+
+| Maketa (ST3, ST4) | Program | Shoda |
+| --- | --- | --- |
+| Sekce Výškové pásy: ikona, souhrn „2 pásy: sokl 800 · hlavní“ | stejně | ano |
+| Řádky shora dolů: číslo, tučný název, výběr skladby, mm nebo „zbytek“ | stejně, klik na číslo vybere pás | ano |
+| – | pod vybraným pásem Rozdělit a Smazat | navíc (22) |
+| Pole Ustoupení soklu, „+ Přidat pás“, poznámka | stejně; u třetího pásu „Ustoupení pásu 2“ | ano |
+| Skladba: přepínač Pás stěny (Hlavní / Sokl) | stejně | ano |
+| Celá výška: názvy pásů, kóty 800 a zbytek, strop, podlaha ±0,000, terén | stejně, pata stěny je na ±0,000 bez vlnovky | odchylka (23) |
+| Velký kruh „přechod pásů, zvětšeno“ s kótou 20 | stejně | ano |
+| Najetí na pás nebo ustoupení je zvýrazní v obrázku a naopak | stejně | ano |
+| Sekce Zakončení vrstev: ikona, souhrn „u otvorů obě · na konci obě“ | stejně | ano |
+| Dvě řady po čtyřech dlaždicích s obrázkem a popiskem | stejně; „vnější“ a „vnitřní“ na volném konci překryje celé čelo | odchylka (24) |
+| Poznámka o vrstvách s funkcí povrch | stejně | ano |
+| Půdorys s volným koncem a otvorem, zvýrazněné hrany | stejně, šrafy z knihovny projektu | ano (3) |
+
 ### Rozhodl Code (k potvrzení)
 
 16. **Hlavní pás je nejvyšší.** Referenční čára patří jemu, ostatní pásy se zarovnají na vnitřní líc jádra (jako Revit
@@ -100,5 +117,10 @@ Stěna z ukázky: hlavní pás omítka 10 · zdivo 300 · izolace 160 · omítka
     (`IfcMaterialLayerSetUsage`) umí jen stálou skladbu. Stěny s jedním pásem se vyvážejí beze změny.
 21. **Hranice s ostěním (etapa O1):** tady je jen přetažení povrchu přes volný konec a do otvoru. Tvar ostění, zateplení
     přes rám, parapet a nadpraží zůstávají u typu okna.
+22. **Rozdělit a Smazat** jsou pod vybraným pásem jako u vrstev; maketa je nekreslí, zadání je chce.
+23. **Celá výška** je skutečný řez typem: stěna začíná na ±0,000, protože typ výšku paty pod podlahou nezná. Kreslí se
+    3000 mm, u vysokých spodních pásů tolik, aby z hlavního zbylo 800 mm.
+24. **Jedna strana přes volný konec** překryje celé čelo. Maketa kreslí jen půlku a zbytek by zůstal holý.
+25. **Náhled 3D** ukazuje vybraný pás se všemi vrstvami, celou stěnu s pásy ukazuje Celá výška a model.
 
 Výpočet U je jeden (`thermalOf`), berou ho i popisky a výkaz stěn (`wallUValue`).
