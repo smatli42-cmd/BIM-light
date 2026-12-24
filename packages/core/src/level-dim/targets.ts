@@ -12,6 +12,7 @@ import { layerTargets, targetZ } from './targets-layers.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
 import type { Section } from '../section/types.ts';
 import { groundLines, groundZ } from '../terrain/drawing/ground-z.ts';
+import { terrainLook } from '../terrain/drawing/look.ts';
 import { sectionTerrainMarks } from './terrain-section.ts';
 import { boardTargets } from '../cabinet/board-refs.ts';
 
@@ -50,8 +51,10 @@ function terrainTargets(model: Model, s: Section): LevelTarget[] {
   );
 }
 
-/** Čára terénu v řezu a pohledu: kóta kdekoli na ní. */
+/** Čára terénu v řezu a pohledu: kóta kdekoli na ní. Skrytá čára se nechytá. */
 function groundTargets(model: Model, s: Section): LevelTarget[] {
+  const look = terrainLook(model, s);
+  if (!look?.gx.item('terrain.line') && !look?.gx.item('terrain.throughHouse')) return [];
   return groundLines(model, s.id).flatMap((l) => {
     const [a, b, mid] = [l[0], l.at(-1), l[Math.floor(l.length / 2)]];
     if (!a || !b || !mid) return [];

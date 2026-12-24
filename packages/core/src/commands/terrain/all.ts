@@ -126,12 +126,15 @@ export const terrainDelete = defineCommand<Record<string, never>>({
   name: 'terrain.delete',
   label: 'Odebrat terén',
   description:
-    'Odebere z projektu terén i s parcelami a leteckým snímkem. Podklady situace, poloha projektu a ±0,000 zůstanou.',
+    'Odebere z projektu terén i s parcelami a leteckým snímkem. Podklady situace, poloha projektu a ±0,000 zůstanou. ' +
+    'S terénem zmizí i výškové kóty na jeho čáře v řezech a pohledech.',
   group: 'Terén',
   params: S.object({}, []),
   run(model) {
     const { terrain: _t, ...site } = siteOf(model);
-    const { site: _site, ...rest } = model;
+    const { site: _site, ...others } = model;
+    const levelDims = Object.entries(model.levelDims).filter(([, d]) => d.ref.kind !== 'ground');
+    const rest = { ...others, levelDims: Object.fromEntries(levelDims) };
     // Podklady situace terénu nepatří a zůstávají.
     const images = site.images.filter((i) => i.use === 'plan');
     if (!site.parcelsBox && !images.length) return { model: rest };

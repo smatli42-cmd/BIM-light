@@ -18,7 +18,7 @@ function footingHint(s: Session, id: string): string {
 }
 
 export function selectHint(s: Session): string {
-  if (terrainSelected(s)) return 'Terén se vybírá klikem na vrstevnici nebo na jeho okraj. Del ho smaže.';
+  if (terrainSelected(s)) return 'Terén se vybírá klikem na vrstevnici nebo na čáru terénu. Del ho smaže.';
   if (s.selection.singleOpening)
     return 'Táhni otvor po stěně nebo na jinou stěnu; klik na číslo kóty ho posune. Del smaže.';
   if (s.selection.single)

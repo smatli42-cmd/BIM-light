@@ -91,6 +91,44 @@ describe('navrh-teren T1b 3–4: terén v řezu', () => {
     expect(through.every((l) => l.stroke.lineType === 'dashed')).toBe(true);
   });
 
+  it('navrh-teren T1b 4: garáž pod zahradou – uvnitř zemina není a co je v ní vidět, nezmizí; čára nad ní je plná', () => {
+    const { f, draw, at } = scene({ terrain: false });
+    // Suterén přesahuje přízemí na východ, strop má metr pod terénem.
+    const buildingId = Object.keys(f.model.buildings)[0];
+    const [cellar] = f.run('storey.create', { buildingId, name: '1.PP', elevation: -3800, height: 2600 });
+    const typeId = f.type('Zdivo 300');
+    const height = { baseStoreyId: cellar, baseOffset: 0, top: { kind: 'height', value: 2600 } };
+    f.run('wall.rectangle', { storeyId: cellar, typeId, a: vec(0, 0), b: vec(17_000, 8000), height });
+    f.run('terrain.create', { grid: HILL, georef: GEOREF });
+    const { all, frame } = draw('section', vec(-14_000, 4000), vec(26_000, 4000));
+    const [u, top] = [14_000 - frame.origin.x, at(vec(14_000, 4000))];
+    expect(top).toBeGreaterThan(-1200 + 500);
+    const inGarage = (p: Vec2) =>
+      p.x > 11_000 - frame.origin.x && p.x < 16_500 - frame.origin.x && p.y < -1250;
+    expect(soil(all).some((h) => pointInPolygon(vec(u, top - 100), h.polygon))).toBe(true);
+    expect(soil(all).some((h) => h.polygon.some(inGarage))).toBe(false);
+    // Vodorovná hrana zadní stěny u podlahy garáže zůstala.
+    const seen = along(all.filter((p): p is Of<'line'> => p.kind === 'line' && p.source.role === 'pohledová hrana')); // prettier-ignore
+    expect(seen.some(inGarage)).toBe(true);
+    const over = along(lines(all, TERRAIN_ROLE.line)).filter((p) => Math.abs(p.x - u) < 1000);
+    expect(over.length).toBeGreaterThan(5);
+  });
+
+  it('bouraný dům: kde je nakreslený, zemina v něm není; v novém stavu jde terén přes jeho místo', () => {
+    const { f, draw } = scene();
+    f.run('wall.setProperties', { wallIds: Object.keys(f.model.elements), status: 'demolished' });
+    const { s, all } = draw('section', vec(-10_000, 4000), vec(20_000, 4000));
+    const inHouse = (x: number) => x > 10_001 && x < 19_999;
+    expect(along(lines(all, TERRAIN_ROLE.line)).some((p) => inHouse(p.x))).toBe(false);
+    const fresh = Object.values(f.model.display.overrideCombinations).find(
+      (c) => c.name === 'Fáze – nový stav',
+    );
+    f.run('section.update', { sectionId: s.id, phaseFilterId: fresh?.id });
+    const next = drawSection(f.model, s.id).primitives;
+    expect(along(lines(next, TERRAIN_ROLE.line)).some((p) => inHouse(p.x))).toBe(true);
+    expect(lines(next, TERRAIN_ROLE.through)).toEqual([]);
+  });
+
   it('zemina je pruh 5 mm na papíře těsně pod čarou; výšku pruhu, pera i vypnutí řídí styl', () => {
     const { f, draw, at } = scene();
     const { all, s, frame } = draw('section', vec(-14_000, 4000), vec(23_000, 4000));

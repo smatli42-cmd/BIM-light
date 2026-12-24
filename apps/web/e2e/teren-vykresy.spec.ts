@@ -58,7 +58,14 @@ test('navrh-teren T1b 1–2: klik na vrstevnici vybere terén, rozteč a silná 
   await page.getByTestId('terrain-every').selectOption('2');
   await page.getByTestId('terrain-labels').uncheck();
   expect(await style(page, 'terrain.contourMajor')).toMatchObject([{ options: { every: '2', labels: false } }]); // prettier-ignore
-  await page.getByTestId('terrain-labels').blur();
+  // Vypnutí v půdorysu zhasne tenké i silné vrstevnice jedním krokem.
+  const plan = page.getByTestId('terrain-plan-contours');
+  await plan.uncheck();
+  await expect(page.getByTestId('ib-group-ter-vrstevnice-sum')).toHaveText('nekreslí se');
+  await plan.blur();
+  await page.keyboard.press('Control+z');
+  await expect(plan).toBeChecked();
+  await expect(page.getByTestId('ib-group-ter-vrstevnice-sum')).toHaveText('po 1 m, každá druhá silně');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('infobox-title')).toHaveText('Půdorys 1.NP');
 });

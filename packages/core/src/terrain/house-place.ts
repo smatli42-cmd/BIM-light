@@ -3,11 +3,16 @@
 import { unionRings } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { elementFacts } from '../style/conditions.ts';
+import { resolveGraphics } from '../style/graphics.ts';
+import type { GraphicView } from '../view/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
+import type { Slab } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { allWalls } from '../wall/queries.ts';
+import type { Wall } from '../wall/types.ts';
 
 /** Obrys, ve kterém terén ve výškách z0–z1 (mm od ±0,000) není. */
 export interface HousePlace {
@@ -34,9 +39,9 @@ const boxOf = (pts: readonly Vec2[]): HouseShape['box'] =>
       }
     : null;
 
-function compute(model: Model): HouseShape {
-  const built = <T extends { variant: { kind: string }; status: string }>(e: T) =>
-    e.variant.kind === 'main' && e.status !== 'demolished';
+const standing = (e: Wall | Slab) => e.variant.kind === 'main' && e.status !== 'demolished';
+
+function compute(model: Model, built: (e: Wall | Slab) => boolean): HouseShape {
   const walls = allWalls(model).filter(built);
   const slabs = allSlabs(model).filter(built);
   const all: Vec2[][] = [];
@@ -62,6 +67,19 @@ let last: { parts: readonly unknown[]; shape: HouseShape } | null = null;
 export function houseShape(m: Model): HouseShape {
   const parts = [m.elements, m.relations, m.storeys, m.wallTypes, m.slabTypes, m.compositions];
   if (last?.parts.every((p, i) => p === parts[i])) return last.shape;
-  last = { parts, shape: compute(m) };
+  last = { parts, shape: compute(m, standing) };
   return last.shape;
+}
+
+/** Je prvek hlavního modelu ve výkrese podle fáze (filtr rekonstrukce) a pravidel zobrazení? */
+export const inDrawing =
+  (m: Model, view: GraphicView) =>
+  (e: Wall | Slab): boolean =>
+    e.variant.kind === 'main' && resolveGraphics(m.display, view, elementFacts(m, e)).effect.visible;
+
+/** Tvar stavby pro jeden výkres: bouraný dům místo má, jen když ho výkres kreslí, nový jen mimo stávající stav. */
+export function houseShapeIn(m: Model, view: GraphicView): HouseShape {
+  const drawn = inDrawing(m, view);
+  const same = [...allWalls(m), ...allSlabs(m)].every((e) => drawn(e) === standing(e));
+  return same ? houseShape(m) : compute(m, drawn);
 }

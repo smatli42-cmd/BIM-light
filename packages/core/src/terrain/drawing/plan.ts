@@ -114,7 +114,7 @@ function contourLines(
   if (!thin && !thick) return [];
   const step = planContourStep(gx.itemState('terrain.contour').options, view.scale);
   const every = Number(thick?.options.every ?? 5);
-  const holes = storeyFootprint(m, view.storeyId);
+  const holes = storeyFootprint(m, view);
   const georef = m.project.georef;
   return terrainContours(t, step).flatMap(({ z, line }) => {
     const major = !!thick && every > 0 && Math.round(z / step) % every === 0;

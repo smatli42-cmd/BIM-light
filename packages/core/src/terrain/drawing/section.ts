@@ -15,7 +15,7 @@ import { DEFAULT_HALFTONE } from '../../style/layer-mode.ts';
 import { styleOfView } from '../../view/effective.ts';
 import { hatchLayerMode } from '../../view/hatch-layers.ts';
 import { HATCH_ORIGIN } from '../../wall/draw-hatch.ts';
-import { houseShape } from '../house-place.ts';
+import { houseShapeIn } from '../house-place.ts';
 import type { Terrain } from '../types.ts';
 import { BIG, cropLine, groundShapes, splitLine } from './ground-line.ts';
 import { TERRAIN_ROLE, terrainLine, terrainLook, type TerrainLook } from './look.ts';
@@ -45,11 +45,12 @@ const spread = (ring: readonly Vec2[]) => {
 };
 
 /**
- * Místa domu v řezu: od stropu podlaží, které u terénu stojí, až dolů. Podlaží vyložené vysoko nad terénem (převis)
- * zeminu pod sebou nechá.
+ * Místa domu v řezu: od stropu podlaží, které u terénu nebo pod ním stojí, až dolů. Podlaží vyložené vysoko nad
+ * terénem (převis) zeminu pod sebou nechá, nad stropem garáže pod zahradou zemina je.
  */
 export function houseColumns(
   m: Model,
+  s: Section,
   f: SectionFrame,
   part: SectionPart,
   cut: readonly CutItem[],
@@ -58,15 +59,13 @@ export function houseColumns(
   const footings = cut
     .filter((c) => m.footings[c.elementId])
     .flatMap((c) => c.pieces.flatMap((p) => p.shapes.map((s) => spread(s.outer))));
-  return houseShape(m).places.flatMap(({ ring, z0, z1 }) =>
+  return houseShapeIn(m, s).places.flatMap(({ ring, z0, z1 }) =>
     lineIntervals({ ...f, parts: [part] }, [ring]).flatMap(([u0, u1]) => {
       // Dům stojí na svých základech: spodek je základová spára.
       const own = footings.filter((x) => x.u1 > u0 && x.u0 < u1 && x.z1 > z0 - STANDS && x.z0 < z0);
       const base = Math.min(z0, ...own.map((x) => x.z0));
       const inside = lines.flatMap((l) => splitLine(l, [rect(u0, -BIG, u1, BIG)], []));
-      const stands = inside.some(
-        (p) => p.where === 'house' && p.points.some((q) => q.y >= base - STANDS && q.y <= z1),
-      );
+      const stands = inside.some((p) => p.where === 'house' && p.points.some((q) => q.y >= base - STANDS));
       return stands ? [rect(u0, -BIG, u1, z1)] : [];
     }),
   );
@@ -115,7 +114,7 @@ export function sectionTerrain(
   const [cover, band, lines]: [CutItem['pieces'][number]['shapes'][number][], Vec2[][], Primitive[]] = [[], [], []]; // prettier-ignore
   for (const part of f.parts) {
     const drawn = partLines(m, look.t, f, part);
-    const house = houseColumns(m, f, part, cut, drawn);
+    const house = houseColumns(m, s, f, part, cut, drawn);
     for (const l of drawn) {
       cover.push(...groundShapes(l, null, house, null));
       band.push(...groundShapes(l, depth, [...house, ...pieces], s.range).map(keyhole));

@@ -2,7 +2,13 @@
 // v pohledu a Okótovat u výkresu bez výběru. Vzhled mění styl pohledu, kóty vkládá příkaz levelDim.terrain.
 import type { Section } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { contourStep, setTerrainItem, terrainPart, type LookView } from '../../session/terrain-look.ts';
+import {
+  contourStep,
+  setTerrainItem,
+  setTerrainItems,
+  terrainPart,
+  type LookView,
+} from '../../session/terrain-look.ts';
 import { Group, Row } from '../infopanel/parts.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Input } from '../kit/Input.tsx';
@@ -27,11 +33,11 @@ export function ContoursGroup({ s }: { s: Session }) {
   const word = EVERY.find(([k]) => k === every)?.[1] ?? '';
   const sum = !thin.visible && !major.visible ? 'nekreslí se' : `po ${cz(step, step === 0.25 ? 2 : step % 1 ? 1 : 0)} m, ${every === '0' ? 'bez silných' : `${word} silně`}`; // prettier-ignore
   const show = (visible: boolean) => {
-    setTerrainItem(s, v, 'terrain.contour', { visible });
+    setTerrainItems(s, v, { 'terrain.contour': { visible }, 'terrain.contourMajor': { visible } });
   };
   return (
     <Group s={s} k="ter-vrstevnice" icon="contours" title="Vrstevnice" sum={sum}>
-      <Check on={thin.visible} testid="terrain-plan-contours" set={show}>
+      <Check on={thin.visible || major.visible} testid="terrain-plan-contours" set={show}>
         Kreslit v půdorysu
       </Check>
       <Seg<number>
