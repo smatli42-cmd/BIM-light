@@ -25,6 +25,8 @@ export interface ValueEditState {
   /** Pole pro text (přepis textu kóty) místo čísla. */
   readonly text?: boolean;
   readonly commit: (value: string) => void;
+  /** Rozepsaný text pole; klik mimo pole ho potvrdí (confirmValueEdit). */
+  typed?: string;
   /** Plocha s vlastním oknem, která pole kreslí (dim-surfaces.ts); chybí = hlavní okno. */
   readonly surface?: string;
 }

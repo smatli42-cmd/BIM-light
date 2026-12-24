@@ -27,6 +27,7 @@ ve 3D), do **řezu nebo fasády**, nebo na **výkresový list**. Postava ve fas�
 ## Jak na to
 
 - **Vložit:** paleta **Dokumentovat › Popis › Značka 2D** (Tab = další symbol), klik = bod vložení, druhý klik = natočení.
+  Obojí se přichytává jako při kreslení (Alt vypne), natočení i po 15°.
 - **Upravit:** vyber značku (zvýrazní se barvou výběru) – v info boxu natočení, **Zrcadlit vodorovně** (podle svislé osy značky) a **Zrcadlit svisle** (podle vodorovné osy; obě jdou spolu, osy se berou před natočením), poměr, maska, zámek a **Nahradit** jiným
   symbolem. Posun a otočení jako u ostatních prvků.
 - **Maskovací plocha:** bílá plocha pod značkou zakryje kresbu za ní (šrafu zdiva), i pod textem značky; kóty a popisky se kreslí

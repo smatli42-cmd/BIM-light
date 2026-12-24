@@ -66,10 +66,10 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 
 ## F. Ovládání a knihovny typů
 
-36. **Klik mimo rozepsané číslo kóty** (RR-27): číslo zahodí. Návrh: potvrdit ho jako u ostatních polí.
-37. **Číslo mimo rozsah** (RR-50): pole ho odmítne bez vysvětlení. Návrh: napsat povolený rozsah.
-38. **Stěna vytvořená z čáry:** nebere zvolenou referenční čáru. Návrh: převzít ji.
-39. **Vkládání 2D symbolů:** nepřichytává se k prvkům. Návrh: přichytávat jako při kreslení.
+36. **Klik mimo rozepsané číslo kóty** (RR-27): číslo zahodí. Návrh: potvrdit ho jako u ostatních polí. **Opraveno.**
+37. **Číslo mimo rozsah** (RR-50): pole ho odmítne bez vysvětlení. Návrh: napsat povolený rozsah. **Opraveno.**
+38. **Stěna vytvořená z čáry:** nebere zvolenou referenční čáru. Návrh: převzít ji. **Opraveno.**
+39. **Vkládání 2D symbolů:** nepřichytává se k prvkům. Návrh: přichytávat jako při kreslení. **Opraveno.**
 40. **Změna tloušťky stěny** (09-6): pokaždé založí nový typ. Návrh: použít stejný typ, pokud už existuje.
 41. **Stejné názvy typů oken a desek** (16-4, 17-3): dnes projdou. Návrh: kopie dostane další volné číslo a stejný název se
     odmítne.

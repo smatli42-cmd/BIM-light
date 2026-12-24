@@ -102,3 +102,14 @@
   color: var(--muted);
   font-size: var(--fs-sm);
 }
+
+/* Povolený rozsah u odmítnutého čísla (ui/kit/use-range.tsx). */
+.dim-row:has(.range-note) {
+  flex-wrap: wrap;
+}
+.range-note {
+  flex-basis: 100%;
+  text-align: right;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}

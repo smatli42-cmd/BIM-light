@@ -11,6 +11,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Input } from '../kit/Input.tsx';
+import { useRange } from '../kit/use-range.tsx';
 
 type Update = (p: Record<string, unknown>) => void;
 
@@ -66,6 +67,7 @@ function Columns({ def, update }: { def: ScheduleDef; update: Update }) {
 
 /** Legenda: jen použité typy; ostatní zdroje: mez odečtu otvorů. */
 function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
+  const range = useRange(0, Infinity, 'm²');
   if (def.source === 'wall-types')
     return (
       <label class="check">
@@ -78,13 +80,17 @@ function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
       </label>
     );
   return (
-    <label title="Rozpočtové zvyklosti se liší: menší otvory se z ploch neodečítají (objem vždy)">
+    <label
+      onInput={range.clear}
+      title="Rozpočtové zvyklosti se liší: menší otvory se z ploch neodečítají (objem vždy)"
+    >
       Neodečítat otvory do (m²)
       <NumberInput
         testid="schedule-min-opening"
         value={def.minOpeningArea}
-        onSet={(v) => v >= 0 && update({ minOpeningArea: v })}
+        onSet={(v) => range.fits(v) && update({ minOpeningArea: v })}
       />
+      {range.note}
     </label>
   );
 }

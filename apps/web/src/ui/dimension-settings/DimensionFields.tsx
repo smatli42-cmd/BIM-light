@@ -10,6 +10,7 @@ import {
 } from '@bim-light/core';
 import { DimensionLook } from './DimensionLook.tsx';
 import { FontPicker } from './FontPicker.tsx';
+import { useRange } from '../kit/use-range.tsx';
 
 type Dim = DimensionSettings;
 type Labels = Readonly<Record<keyof Dim, string>>;
@@ -20,9 +21,10 @@ const PENS = [1, 2, 3, 4, 5, 6, 7];
 
 function Num({ k, dim, labels, onSet }: { k: NumKey; dim: Dim; labels: Labels; onSet: OnSet }) {
   const [min, max] = DIMENSION_RANGES[k];
+  const range = useRange(min, max, k === 'decimals' ? '' : 'mm');
   const value = dim[k];
   return (
-    <label class="dim-row">
+    <label class="dim-row" onInput={range.clear}>
       {labels[k]}
       <input
         data-testid={`dim-${k}`}
@@ -31,12 +33,12 @@ function Num({ k, dim, labels, onSet }: { k: NumKey; dim: Dim; labels: Labels; o
         inputMode="decimal"
         onChange={(e) => {
           const v = parseNumber(e.currentTarget.value);
-          if (Number.isFinite(v) && v >= min && v <= max)
-            onSet({ [k]: k === 'decimals' ? Math.round(v) : v });
+          if (range.fits(v)) onSet({ [k]: k === 'decimals' ? Math.round(v) : v });
           else e.currentTarget.value = value === null ? '' : String(value).replace('.', ',');
         }}
       />
       {k === 'decimals' ? '' : <span class="muted">mm</span>}
+      {range.note}
     </label>
   );
 }

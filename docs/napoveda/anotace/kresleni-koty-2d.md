@@ -50,7 +50,7 @@ kolem kliku. Uzavřené tvary uvnitř zůstanou bez šrafy (**ostrůvky**), **I*
 - **Úhel (DAN)** – klik na dvě čáry, táhni do výseče, kterou chceš měřit.
 - **Délka oblouku (DAR)** – klik na oblouk, táhni polohu (⌒ 314,2).
 
-- **Dvojklik na kótu** (ve Výběru) otevře u textu pole s číslem: napiš nové a Enter – změní se **rozměr**
+- **Dvojklik na kótu** (ve Výběru) otevře u textu pole s číslem: napiš nové a Enter (nebo klikni jinam) – změní se **rozměr**
   (posune se kótovaná čára; u kóty bez vazby bod pod jejím koncem). Esc zruší. Text kóty dvojklik nikdy
   nepřepíše.
 - **Přepsat text…** (tlačítko ⋯ vedle textu vybrané kóty, panel vlastností, nebo pravé tlačítko na kótě) – jen `<>` se skutečnou hodnotou („cca <>“, „<> světlá“) nebo

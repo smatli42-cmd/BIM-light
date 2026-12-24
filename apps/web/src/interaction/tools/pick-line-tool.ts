@@ -53,6 +53,7 @@ export class PickLineTool implements Tool {
       path,
       status: s.options.newStatus,
       side: s.wallSide,
+      referenceLine: s.wallRefLine,
       autoCross: true,
       ...newWallParams(s),
     });

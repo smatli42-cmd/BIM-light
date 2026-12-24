@@ -6,6 +6,7 @@ import { isNumberKey } from '../session/ui-state.ts';
 import { cursorOnly } from './cursor-only.ts';
 import { handleKey } from './keyboard.ts';
 import { planSurface, type Surface } from './surface.ts';
+import { confirmValueEdit } from './value-edit.ts';
 import type { KeyInfo, PointerInfo } from './types.ts';
 
 export interface RawPointer {
@@ -60,7 +61,7 @@ export class Controller {
       return;
     }
     s.menu = null;
-    s.valueEdit = null;
+    confirmValueEdit(s);
     const p = this.info(r);
     this.track(p);
     if (this.surface.press?.(p)) return this.surface.changed('state');

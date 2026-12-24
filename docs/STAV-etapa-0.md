@@ -196,7 +196,8 @@ Opravy závad kroku 3:
 - Čelo konce, který se později napojí, se v kótě dál měří jako čára mezi konci líců (kóta nezmizí).
 - Délka stěny s nepřipojeným koncem se kótuje nástrojem Kóta: čelo volného konce + rovnoběžný líc (např. líc
   stěny v rohu na druhém konci). Kóta typu „délka“ přímo na čelo nejde (měřila by jen tloušťku).
-- Při kreslení s referenční čárou Osa leží kliknutá čára uprostřed stěny; Stěna z čáry a Obdélník berou dál líc.
+- Při kreslení s referenční čárou Osa leží kliknutá čára uprostřed stěny; Obdélník bere dál líc, Stěna z čáry
+  přebírá zvolenou referenční čáru (revize 2026-12-24, 38).
 
 Skupina A:
 - Napojená stěna v T končí na jedné čáře pro všechny své vrstvy (i její omítka dojde k jádru hostitele).

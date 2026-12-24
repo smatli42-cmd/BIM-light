@@ -50,7 +50,8 @@ Výběrem klik na čáru nebo do šrafy (Shift přidá, rámeček zleva celé, z
 body (u kružnice střed a poloměr, u oblouku konce a střed). Přesun, kopie, otočení, zrcadlení a pole jako
 u ostatních prvků; Del smaže, zamčenou kresbu nejde měnit. **Prodloužit** (Shift+E) dotáhne čáru, oblouk
 nebo řetězovou čáru ke stěně, trámu nebo jiné čáře, **Oříznout** (Shift+T) odstřihne kus mezi průsečíky
-(kružnice se změní v oblouk, střed čáry se vyřízne). **Stěna z čáry** (V) postaví stěnu i po úseku 2D čáry.
+(kružnice se změní v oblouk, střed čáry se vyřízne). **Stěna z čáry** (V) postaví stěnu i po úseku 2D čáry;
+na čáru přijde zvolená referenční čára stěny.
 
 ## Typický postup
 
