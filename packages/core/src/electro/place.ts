@@ -85,10 +85,12 @@ export function slotsOf(m: Model, el: ElectroElement): readonly string[] {
   return t?.symbol.kind === 'glyphs' ? t.symbol.glyphs : [];
 }
 
+/** Výchozí rozměry skříně rozvaděče (mm). */
+export const DEFAULT_BOARD: BoardSize = { width: 600, height: 800, depth: 150, recess: 0 };
+
 /** Rozměry skříně rozvaděče: typ + úpravy instance. */
 export function boardOf(m: Model, el: ElectroElement): BoardSize {
-  const base = electroTypeOf(m, el)?.board ?? { width: 600, height: 800, depth: 150, recess: 0 };
-  return { ...base, ...el.board };
+  return { ...DEFAULT_BOARD, ...electroTypeOf(m, el)?.board, ...el.board };
 }
 
 /** Délka liniového svítidla (mm). */

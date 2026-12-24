@@ -1,10 +1,12 @@
 // Příkazy elektro typů (koncepce 3: knihovna + vlastní značky, i přes AI): nový typ, kopie, úprava
 // (změna typu se projeví u všech instancí), smazání nepoužitého typu.
 import { GLYPHS } from '../../electro/glyphs.ts';
+import { DEFAULT_BOARD } from '../../electro/place.ts';
 import {
   BOARD_KINDS,
   ELECTRO_FAMILIES,
   ELECTRO_MOUNTS,
+  type BoardSize,
   type ElectroSymbol,
   type ElectroType,
   type SymbolShape,
@@ -85,7 +87,13 @@ const TYPE_PROPS: Record<string, JsonSchema> = {
   length: S.number('výchozí délka liniového svítidla (mm)', { exclusiveMinimum: 0 }),
 };
 
-type TypeProps = Partial<Omit<ElectroType, 'id' | 'source'>>;
+type TypeProps = Partial<Omit<ElectroType, 'id' | 'source' | 'board'>> & { board?: Partial<BoardSize> };
+
+/** Zadané vlastnosti; nezadané rozměry rozvaděče zůstanou (nový: výchozí) – z půlky rozměrů byla značka z nečísel (RD-57). */
+const propsOf = <P extends TypeProps>({ board, ...rest }: P, old?: BoardSize) => ({
+  ...rest,
+  ...(board && { board: { ...DEFAULT_BOARD, ...old, ...board } }),
+});
 
 function checkType(m: Model, t: ElectroType) {
   if (!t.name.trim()) fail('invalid', 'Typ potřebuje název');
@@ -131,7 +139,7 @@ export const electroTypeCreate = defineCommand<
       predefinedType: 'USERDEFINED',
       mount: p.defaultHeight === null ? 'ceiling' : 'wall',
       defaultHeight: 300,
-      ...p,
+      ...propsOf(p),
       id: ctx.newId(),
     };
     checkType(model, t);
@@ -163,7 +171,8 @@ export const electroTypeUpdate = defineCommand<TypeProps & { typeId: Id }>({
   params: S.object({ typeId: S.id, ...TYPE_PROPS }, ['typeId']),
   run(model, p) {
     const { typeId, ...props } = p;
-    const t: ElectroType = { ...electroTypeOf(model, typeId), ...props };
+    const old = electroTypeOf(model, typeId);
+    const t: ElectroType = { ...old, ...propsOf(props, old.board) };
     checkType(model, t);
     const els = Object.values(model.electroElements)
       .filter((e) => e.typeId === t.id)
