@@ -31,7 +31,6 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-24.
 
 ## Čeká na uživatele
 
-- **Rozhodnutí z revize:** `docs/revize/2026-12-24-k-rozhodnuti.md` (41 bodů s návrhem).
 - Body „Rozhodl Code (k potvrzení)“: `docs/STAV-rozhodnuti.md` a STAV oblastí (seznam v archivu, část „Čeká
   na rozhodnutí uživatele“).
 - Pozastaveno: vikýř etapy 2–4 (`docs/STAV-vikyr.md`), formulář pravidel kresby oken, stará řada schodiště S.

@@ -1,6 +1,7 @@
 # Revize 24. 12. 2026 – k rozhodnutí
 
-Jeden seznam ze všech pěti částí revize. U každého bodu je návrh; platí až po souhlasu uživatele. Podrobnosti
+Jeden seznam ze všech pěti částí revize. **Rozhodnuto 24. 12. 2026:** uživatel nechal
+rozhodnutí na koordinátorovi, platí návrh u každého bodu. Body 6–9 se sloučí po kontrole náhledu. Podrobnosti
 k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4 v `docs/fronta-nalezu.md`.
 
 ## A. Ochrana práce
