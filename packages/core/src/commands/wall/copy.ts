@@ -14,13 +14,14 @@ import {
 import { cleanPoint } from '../../group/placement.ts';
 import type { Id } from '../../ids/index.ts';
 import { deleteElements } from '../../rules/delete.ts';
-import type { WallSide } from '../../wall/types.ts';
+import type { Wall, WallSide } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
 import { dropFarRoofs } from './carried.ts';
 import { connectionsWithin, instantiateWalls, specOf, type WallSpec } from './instantiate.ts';
+import { withoutGenerators } from './paste-openings.ts';
 import { WALL_IDS } from './shared.ts';
 
 export type WallTransform =
@@ -67,6 +68,9 @@ export function transformSpec(s: WallSpec, t: WallTransform): WallSpec {
   return { ...s, path: tidy(path), side };
 }
 
+/** Kopírovaný otvor nepatří vikýři originálu (přerušení nadezdívky by měl v modelu dvakrát, RD-97). */
+const copySpecOf = (w: Wall, model: Model): WallSpec => withoutGenerators(specOf(w, model));
+
 /**
  * Kopie stěn složenou transformací (řetěz zleva doprava: např. zrcadlení, otočení, posun) – skupiny prvků
  * (přenos obsahu do otočené / zrcadlené propojené instance). Vrací model a id kopií v pořadí stěn.
@@ -80,7 +84,7 @@ export function copyWallsComposed(
   const walls = wallIds.map((id) => wallOf(model, id));
   // Každá kopie patří podlaží svého originálu (výběr přes víc podlaží, RD-75).
   const storeyIds = walls.length ? walls.map((w) => w.storeyId) : fail('invalid', 'Nic není vybráno');
-  const specs = walls.map((w) => chain.reduce((s, t) => transformSpec(s, t), specOf(w, model)));
+  const specs = walls.map((w) => chain.reduce((s, t) => transformSpec(s, t), copySpecOf(w, model)));
   return instantiateWalls(model, storeyIds, specs, connectionsWithin(model, [...wallIds]), ctx);
 }
 
@@ -96,7 +100,7 @@ export function copyWalls(model: Model, p: CopyParams, ctx: CommandContext): { m
   const walls = p.wallIds.map((id) => wallOf(model, id));
   // Každá kopie patří podlaží svého originálu (výběr přes víc podlaží, RD-75).
   const storeyIds = walls.length ? walls.map((w) => w.storeyId) : fail('invalid', 'Nic není vybráno');
-  const specs = walls.map((w) => specOf(w, model));
+  const specs = walls.map((w) => copySpecOf(w, model));
   const conns = connectionsWithin(model, p.wallIds);
   let m = p.replace ? deleteElements(model, p.wallIds) : model;
   const created: Id[] = [];

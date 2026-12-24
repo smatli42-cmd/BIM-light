@@ -60,3 +60,46 @@ describe('revize 2026-12-24 RD-89: otvor schodiště v podlaze podle místnosti'
     expect(hosts()).toEqual([[strop, floor].sort()]);
   });
 });
+
+describe('revize 2026-12-24 RD-96: díl schodiště mimo strop', () => {
+  it('RD-96: křížící se díly nevytvoří otvor, který neleží v žádné desce', () => {
+    const e = house();
+    e.slab(vec(0, 0), vec(14000, 6000));
+    const flight = (left: [number, number][], right: [number, number][]) => ({
+      kind: 'flight',
+      left: left.map(([x, y]) => vec(x, y)),
+      right: right.map(([x, y]) => vec(x, y)),
+    });
+    // prettier-ignore
+    const landing = [vec(3500, 10300), vec(4525, 5150), vec(4400, 6951), vec(3499, 6950)];
+    e.call('stair.create', {
+      storeyId: Object.values(e.model().storeys).sort((a, b) => a.elevation - b.elevation)[0]!.id,
+      footprint: [
+        flight(
+          [
+            [6650, 5150],
+            [4400, 5150],
+          ],
+          [
+            [6650, 6050],
+            [4400, 6050],
+          ],
+        ),
+        { kind: 'landing', outline: landing },
+        flight(
+          [
+            [4400, 6950],
+            [6651, 6950],
+          ],
+          [
+            [4401, 6050],
+            [6649, 6050],
+          ],
+        ),
+      ],
+    });
+    const holes = Object.values(e.model().slabOpenings);
+    expect(holes.length).toBeGreaterThan(0);
+    expect(holes.filter((o) => !o.hostIds.length)).toEqual([]);
+  });
+});

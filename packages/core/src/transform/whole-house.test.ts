@@ -164,3 +164,24 @@ describe('revize 2026-12-24 RD-90, RD-91: výměry nezávisí na natočení domu
     },
   );
 });
+
+describe('revize 2026-12-24 RD-97: kopie stěny s přerušením pod vikýřem', () => {
+  const m = model('vikyr-typ');
+  const gap = Object.values(m.openings).find((o) => o.generator?.key?.startsWith('kneeGap'))!;
+  const copies: [string, Record<string, unknown>][] = [
+    ['wall.copy', { transforms: [{ kind: 'translate', vector: vec(0, -20000) }] }],
+    ['selection.transform', { mirror: { a: vec(0, -9000), b: vec(1000, -9000) }, copy: true }],
+  ];
+  it.each(copies)('RD-97: %s – otvor kopie nepatří vikýři originálu', (name, params) => {
+    const e = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds(7) });
+    const r = e.execute(name, { wallIds: [gap.hostId], ...params });
+    expect(r.ok).toBe(true);
+    const gaps = Object.values(e.model.openings).filter((o) => o.generator?.key === gap.generator?.key);
+    expect(gaps.map((o) => o.id)).toEqual([gap.id]);
+    // Kopie si přerušení nechá jako obyčejný otvor.
+    const copied = allWalls(e.model).filter((w) => !m.elements[w.id]);
+    expect(copied).toHaveLength(1);
+    const own = Object.values(e.model.openings).filter((o) => o.hostId === copied[0]!.id);
+    expect(own.map((o) => [o.width, o.generator])).toEqual([[gap.width, undefined]]);
+  });
+});

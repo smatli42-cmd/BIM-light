@@ -109,14 +109,15 @@ export function stairHoleOutlines(model: Model, g: StairGeometry): StairHole[] {
     byStorey.set(s.storeyId, e);
   }
   return [...byStorey.entries()].flatMap(([storeyId, e]) =>
-    union([], e.rects).map((poly, i) => ({
-      key: `stair-hole:${storeyId}:${i}`,
-      storeyId,
-      outline: simplify(poly.outer),
-      hostIds: allSlabs(model)
-        .filter((s) => e.slabs.has(s.id) && polygonsOverlap(s.outline, poly.outer))
-        .map((s) => s.id),
-    })),
+    union([], e.rects).flatMap((poly, i): StairHole[] => {
+      const hosts = allSlabs(model).filter(
+        (s) => e.slabs.has(s.id) && polygonsOverlap(s.outline, poly.outer),
+      );
+      // Část schodiště mimo desku (křížící se díly rozdělí sjednocení) nemá co prořezávat (RD-96).
+      if (!hosts.length) return [];
+      const hostIds = hosts.map((s) => s.id);
+      return [{ key: `stair-hole:${storeyId}:${i}`, storeyId, outline: simplify(poly.outer), hostIds }];
+    }),
   );
 }
 
