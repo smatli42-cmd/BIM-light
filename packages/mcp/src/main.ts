@@ -4,6 +4,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { SCHEMA_VERSION } from '@bim-light/core';
+import './clip-guard.ts';
 import { Bridge } from './bridge.ts';
 import { Freshness, noticeText } from './freshness.ts';
 import { instructionsWith } from './instructions.ts';

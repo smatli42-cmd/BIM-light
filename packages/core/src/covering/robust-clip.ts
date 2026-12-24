@@ -2,6 +2,10 @@
 // knihovna pak občas spadne). Kde operace projde, je výsledek stejný jako z knihovny. Jádro volá knihovnu jen
 // přes tento soubor (RD-53: šikmá stěna shodila celý 3D pohled).
 import pc, { type Geom, type MultiPolygon, type Pair } from 'polygon-clipping';
+import SplayTree from 'splaytree';
+import { guardTree } from './tree-guard.ts';
+
+guardTree(SplayTree.prototype);
 
 export type ClipOp = (a: MultiPolygon, ...b: MultiPolygon[]) => MultiPolygon;
 type GeomOp = (a: Geom, ...b: Geom[]) => MultiPolygon;

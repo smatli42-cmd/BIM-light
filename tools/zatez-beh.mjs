@@ -22,6 +22,7 @@ export async function loadInputs() {
 
 /** Vedlejší proces: na zprávu se semínkem odpoví nálezy (zkrácenými na nejmenší příklad). */
 export async function serve(inputs, skip) {
+  await src('mcp/src/clip-guard.ts');
   const { stressRun } = await src(`${S}run.ts`);
   const { shrink, shrinkCross } = await src(`${S}shrink.ts`);
   const { signature } = await src(`${S}checks.ts`);

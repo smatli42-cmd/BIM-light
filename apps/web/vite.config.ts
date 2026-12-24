@@ -9,6 +9,9 @@ export default defineConfig({
   plugins: [preact()],
   // Vedlejší vlákno (kresba 3D pohledu) si knihovnu odečítání těles načítá až podle potřeby – to umí jen moduly.
   worker: { format: 'es' },
+  // Knihovna průniků ve verzi z modulů: balená verze pro prohlížeč nese strom úseček uvnitř a pojistka proti
+  // zacyklení (jádro covering/tree-guard.ts, RD-98) by na ni nedosáhla; testy navíc běží na stejném stromu.
+  resolve: { alias: { 'polygon-clipping': 'polygon-clipping/dist/polygon-clipping.esm.js' } },
   server: { port: 5173, strictPort: true },
   preview: { port: 4317, strictPort: true },
 });
