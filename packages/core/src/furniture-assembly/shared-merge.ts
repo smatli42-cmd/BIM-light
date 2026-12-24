@@ -40,7 +40,13 @@ function taken(b: Board, gens: readonly GenBoard[]): GenBoard[] {
   return [...line, ...own];
 }
 
-/** Dosavadní dílec ke každému novému: stejná řada, pak stejné místo, nakonec jen klíč. */
+/** Stejný název až na stranu: po zrcadlení sestavy je z levého bočního soklu pravý (RD-106). */
+const sameName = (a: string, b: string): boolean => {
+  const base = (s: string) => s.replace(/ (levý|pravý)$/, '');
+  return base(a) === base(b);
+};
+
+/** Dosavadní dílec ke každému novému: stejné místo, pak stejná řada (posunutá), nakonec jen klíč. */
 function pairs(free: readonly Board[], gens: readonly GenBoard[]): Map<GenBoard, Board> {
   const out = new Map<GenBoard, Board>();
   const left = new Set(free);
@@ -52,8 +58,8 @@ function pairs(free: readonly Board[], gens: readonly GenBoard[]): Map<GenBoard,
       left.delete(b);
     }
   };
+  pass((b, g) => sameName(b.name, g.name) && sameLine(b, g));
   pass(sameRow);
-  pass((b, g) => b.name === g.name && sameLine(b, g));
   pass((b, g) => b.gen === g.gen);
   return out;
 }
