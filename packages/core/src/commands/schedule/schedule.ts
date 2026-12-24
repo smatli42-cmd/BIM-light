@@ -61,6 +61,18 @@ function checked(model: Model, def: ScheduleDef): Model {
   return { ...model, schedules: { ...model.schedules, [def.id]: def } };
 }
 
+/** Zadaný výběr filtru musí v projektu být, jinak by výkaz zůstal potichu prázdný (RD-65). */
+function checkFilter(model: Model, f: Partial<ScheduleFilter> | undefined): void {
+  const check = (ids: readonly Id[] | undefined, has: Readonly<Record<Id, unknown>>, what: string) => {
+    const bad = ids?.filter((id) => !has[id]);
+    if (bad?.length)
+      fail('not-found', `Filtr výkazu: ${what} ${bad.map((id) => `„${id}“`).join(', ')} neexistuje`);
+  };
+  check(f?.storeyIds, model.storeys, 'podlaží');
+  check(f?.cabinetIds, model.cabinets, 'skříň');
+  check(f?.roomIds, model.rooms, 'místnost');
+}
+
 const scheduleOf = (m: Model, id: Id) => m.schedules[id] ?? fail('not-found', `Výkaz ${id} neexistuje`);
 
 export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource; name: string }>({
@@ -80,6 +92,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),
   run(model, p, ctx) {
+    checkFilter(model, p.filter);
     const grouped = (p.itemize ? undefined : SCHEDULE_SOURCE_DEFS[p.source].defaultGroupBy) ?? [];
     const def: ScheduleDef = {
       id: ctx.newId(),
@@ -114,6 +127,7 @@ export const scheduleUpdate = defineCommand<Editable & { scheduleId: Id }>({
   params: S.object({ scheduleId: S.id, ...EDITABLE }, ['scheduleId']),
   run(model, { scheduleId, filter, ...rest }) {
     const old = scheduleOf(model, scheduleId);
+    checkFilter(model, filter);
     const def: ScheduleDef = { ...old, ...rest, filter: { ...old.filter, ...filter } };
     return { model: checked(model, def) };
   },
