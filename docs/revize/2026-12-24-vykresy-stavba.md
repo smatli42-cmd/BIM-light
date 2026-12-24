@@ -41,9 +41,9 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-31 | `level-dim/terrain-section.ts` | Kóta terénu přesně na zalomení řezu se neukázala | opraveno |
 | RV-32 | `commands/level-dim/level-dim.ts`, `commands/section-dim/section-dim.ts` | Kóta v řezu šla navázat na bod 2D kresby jiného řezu | opraveno |
 | RV-33 | `hidden-lines/raster.ts` | Barevná perspektiva na výkrese: podlaha a stěna přes spodní okraj obrazu neměly barvu | opraveno |
-| RV-34 | `window/section-proj.ts`, `window/section-cut.ts` | Okna se v řezu kreslí i za hloubkou pohledu, mimo délku čáry řezu a nad rozsahem výšky; u zalomeného řezu se hloubka bere jen od prvního úseku | hotovo s testy v místní větvi `revize-rv-kresba`, čeká na schválení uživatele (mění kresbu) |
-| RV-35 | `section/projection.ts:63` | Dvě oddělené části prvku za rovinou (ramena desky do U) se spojí čarou přes mezeru | hotovo s testy v místní větvi `revize-rv-kresba`, čeká na schválení uživatele (mění kresbu) |
-| RV-36 | `section/occlude.ts:57`, `section/nearer.ts:38` | Šikmá stěna zakryje okno a šrafu, které jsou před ní | hotovo s testy v místní větvi `revize-rv-kresba`, čeká na schválení uživatele (mění kresbu) |
+| RV-34 | `window/section-proj.ts`, `window/section-cut.ts` | Okna se v řezu kreslí i za hloubkou pohledu, mimo délku čáry řezu a nad rozsahem výšky; u zalomeného řezu se hloubka bere jen od prvního úseku | hotovo v náhledu `nahledy/revize-kresba`, čeká na uživatele |
+| RV-35 | `section/projection.ts:63` | Dvě oddělené části prvku za rovinou (ramena desky do U) se spojí čarou přes mezeru | hotovo v náhledu `nahledy/revize-kresba`, čeká na uživatele |
+| RV-36 | `section/occlude.ts:57`, `section/nearer.ts:38` | Šikmá stěna zakryje okno a šrafu, které jsou před ní | hotovo v náhledu `nahledy/revize-kresba`, čeká na uživatele |
 | RV-37 | `section/items.ts`, `section/draw-fills.ts` | Okno ve vzdálené oblasti řezu není tence šedě jako jeho stěna | opraveno (zlaté snímky beze změny) |
 | RV-38 | `section/edge-level.ts:55` | Úchopy typového okna v řezu vždy skončí chybou „Rozměr určuje typ“ | opraveno |
 | RV-39 | `ifc/export.ts` | Vyloučený člen skupiny změnil v IFC i sousedy: delší napojená stěna a místnost bez objemu (0 místo 44,9 m³) | opraveno |

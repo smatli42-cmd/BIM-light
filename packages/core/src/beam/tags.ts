@@ -100,13 +100,14 @@ function one(m: Model, t: TagPlace, pos: number, o: TagOptions): Primitive[] {
 export function beamTagPrims(m: Model, places: readonly TagPlace[], o: TagOptions): Primitive[] {
   const shown = places.filter((t) => t.ring || t.label !== null);
   if (!shown.length) return [];
-  const cell = RING * o.sizes.labelText * o.scale * 1.5;
+  // Kroužky téže pozice se nesmí překrýt: do průměru kroužku platí první z nich (RD-88).
+  const ring = RING * o.sizes.labelText * o.scale;
   const seen = new Map<number, Vec2[]>();
   return shown.flatMap((t) => {
     const pos = beamPosition(m, t.beam.id);
     if (!pos) return [];
     const same = seen.get(pos) ?? [];
-    if (same.some((p) => Math.abs(p.x - t.at.x) < cell / 2 && Math.abs(p.y - t.at.y) < cell / 2)) return [];
+    if (same.some((p) => Math.hypot(p.x - t.at.x, p.y - t.at.y) < ring)) return [];
     seen.set(pos, [...same, t.at]);
     return one(m, t, pos, o);
   });

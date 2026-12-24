@@ -12,7 +12,7 @@ import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { FillPrefix } from './fill-items.ts';
-import { allInside, clipMarks, clipShapes, viewBoxes } from './view-clip.ts';
+import { allInside, clipMarks, clipShapes, viewBoxes, type DepthLine } from './view-clip.ts';
 import { viewMarks, type ViewMark } from './view-marks.ts';
 
 /** Převod roviny okna (x, z) v hloubce v do výkresu (u, z); null = okno není natočené k pohledu. */
@@ -101,7 +101,12 @@ export function fillElevation(
     .map((v) => ({ v, ...toFrame(f, bodyPoint(p, p.width / 2, v)) }))
     .sort((a, b) => a.d - b.d)[0] as { v: number; u: number; d: number };
   // Zalomený řez: každý úsek vidí jen své pásmo; okno se ořízne na výkres jako jeho stěna.
-  const view = viewBoxes(f, near.d, near.u);
+  const outside = near.v === p.frameDepth;
+  const line = (v: number): DepthLine => [
+    toFrame(f, bodyPoint(p, 0, v)),
+    toFrame(f, bodyPoint(p, p.width, v)),
+  ];
+  const view = viewBoxes(f, line(near.v), line(outside ? 0 : p.thickness));
   if (!view) return null;
   const map = mapper(p, f, near.v);
   if (!map) return null;
@@ -112,7 +117,6 @@ export function fillElevation(
     if (hasSash(sp.panel.op) && p.type.frame.sash > 0 && sp.panel.fill !== 'solid')
       rings.push(sp.polygon, sashInner(sp.polygon, p.type.frame.sash));
     else rings.push(sp.polygon);
-  const outside = near.v === p.frameDepth;
   const sills = opt.sills ? sillRings(p, f, outside) : [];
   const marks = viewMarks(p, { ...opt, outside }).map((k) => ({ ...k, points: k.points.map(map) }));
   const cover = polys([frameOuter(v).map(map)]);

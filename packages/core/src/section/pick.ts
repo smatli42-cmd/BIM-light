@@ -59,7 +59,8 @@ export function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionSha
     const e = extentInZone(f, planePolygon(foot));
     if (!e) return [];
     const shapes = crop(e.spans.map(([a, b]) => ({ outer: rect(a, bottom, b, top), holes: [] })));
-    return [{ id: o.id, category: 'opening' as const, depth: e.depth - 0.5, shapes }];
+    // Celý mimo rozsah výšky: na výkrese není, nesmí ho vzít ani výběr rámečkem.
+    return shapes.length ? [{ id: o.id, category: 'opening' as const, depth: e.depth - 0.5, shapes }] : [];
   });
 }
 

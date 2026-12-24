@@ -4,6 +4,7 @@
 import { clipRect, rect, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { SectionFrame } from '../section/frame.ts';
+import type { FramePoint } from '../section/front.ts';
 import type { ViewMark } from './view-marks.ts';
 
 export interface ViewBox {
@@ -15,9 +16,35 @@ export interface ViewBox {
 
 const BIG = 1e7;
 
-/** Části výkresu, kde je vidět rovina v hloubce d (měřeno od počátku), a její hloubka za rovinou úseku. */
-export function viewBoxes(f: SectionFrame, d: number, u: number): { boxes: ViewBox[]; depth: number } | null {
-  const seen = f.parts.filter((p) => d - p.d0 >= 0 && d - p.d0 <= f.depth);
+/** Vodorovná úsečka okna ve výkrese: od jednoho ostění k druhému (u po výkrese, d hloubka od počátku). */
+export type DepthLine = readonly [FramePoint, FramePoint];
+
+/** Rozsah u, kde je lineární hodnota (`ga` v místě a.u, `gb` v místě b.u) nezáporná; null = nikde na úsečce. */
+function positiveSpan([a, b]: DepthLine, ga: number, gb: number): [number, number] | null {
+  if (ga >= 0 && gb >= 0) return [-BIG, BIG];
+  if (ga < 0 && gb < 0) return null;
+  const u = a.u + ((b.u - a.u) * ga) / (ga - gb);
+  return (ga >= 0 ? a.u : b.u) < u ? [-BIG, u] : [u, BIG];
+}
+
+/**
+ * Části výkresu, kde je okno vidět, a hloubka jeho středu za rovinou úseku. `near` = bližší líc rámu (musí být za
+ * rovinou), `face` = líc stěny na téže straně: dokud ho hloubka pohledu zachytí, je v něm otvor, a tedy i okno.
+ * Okno v šikmé stěně zasahuje do pohledu třeba jen částí šířky.
+ */
+export function viewBoxes(
+  f: SectionFrame,
+  near: DepthLine,
+  face: DepthLine,
+): { boxes: ViewBox[]; depth: number } | null {
+  const seen = f.parts.flatMap((p) => {
+    const front = positiveSpan(near, near[0].d - p.d0, near[1].d - p.d0);
+    const far = p.d0 + f.depth;
+    const back = positiveSpan(face, far - face[0].d, far - face[1].d);
+    if (!front || !back) return [];
+    const [u0, u1] = [Math.max(p.u0, front[0], back[0]), Math.min(p.u1, front[1], back[1])];
+    return u1 > u0 ? [{ u0, u1, d0: p.d0 }] : [];
+  });
   const [first] = seen;
   if (!first) return null;
   const [z0, z1] = f.range ? [f.range.bottom, f.range.top] : [-BIG, BIG];
@@ -27,8 +54,9 @@ export function viewBoxes(f: SectionFrame, d: number, u: number): { boxes: ViewB
     if (last && p.u0 <= last.u1 + 1e-3) boxes[boxes.length - 1] = { ...last, u1: Math.max(last.u1, p.u1) };
     else boxes.push({ u0: p.u0, u1: p.u1, z0, z1 });
   }
-  const own = seen.find((p) => u >= p.u0 && u <= p.u1) ?? first;
-  return { boxes, depth: d - own.d0 };
+  const mid = { u: (near[0].u + near[1].u) / 2, d: (near[0].d + near[1].d) / 2 };
+  const own = seen.find((p) => mid.u >= p.u0 && mid.u <= p.u1) ?? first;
+  return { boxes, depth: mid.d - own.d0 };
 }
 
 /** Leží body celé v jedné části výkresu (nic se neořezává)? */

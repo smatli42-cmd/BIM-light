@@ -30,7 +30,8 @@ function pairTags(x: number) {
 
 describe('revize 2026-12-24 RD-88: značka párové kleštiny', () => {
   it('RD-88: dvě fošny těsně u sebe mají jednu značku, ať dům stojí kdekoli', () => {
-    for (let x = 0; x < 600; x += 37) expect(pairTags(x)(160)).toBe(1);
+    // 300 mm: kroužky (průměr 325 mm v 1:50) by se ještě překryly.
+    for (let x = 0; x < 600; x += 37) for (const gap of [160, 300]) expect(pairTags(x)(gap)).toBe(1);
   });
 
   it('RD-88: stejné prvky metr od sebe mají značku každý', () => {
