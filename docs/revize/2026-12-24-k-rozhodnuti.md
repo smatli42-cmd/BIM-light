@@ -50,16 +50,16 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 
 ## E. Nábytek
 
-26. **Skříň celá nad střechou** (RD-8): není nikde vidět. Návrh: založení odmítnout s hláškou.
-27. **Přesah pracovní desky** (RN-15): zruší ho i kolmá řada vzdálená 4 m. Návrh: roh počítat jen do 1 m.
-28. **Výřez v rámových a skleněných dvířkách** (RN-79): ve 3D a v pohledu chybí. Návrh: odečíst ho z výplně, přes rám nedovolit.
-29. **Posuvné dveře z desky a nožky** (RN-89): nožka stojí v soklové liště. Návrh: lištu i nožky měřit od líce dveří.
-30. **„Dekor na celou skříň“** (RN-90): přebarví i zrcadlo a sklo. Návrh: vynechat je.
-31. **Rozdělení tří zásuvek** (RN-91): dá 1 + 1. Návrh: 2 + 1.
-32. **Ručně zadaný počet klipů soklu** (RN-92): výpis a 3D se liší. Návrh: platí výpis.
-33. **Výška soklu při různých výškách** (RN-47): ukazuje jen první kus. Návrh: „různé“.
-34. **Podklad značky** (RN-28): nezakryje text. Návrh: rozšířit ho i pod text.
-35. **Otvor ve výplni značky předmětu** (RN-59): neuloží se. Návrh: doplnit ho; změní formát dat.
+26. **Skříň celá nad střechou** (RD-8): není nikde vidět. Návrh: založení odmítnout s hláškou. **Opraveno.**
+27. **Přesah pracovní desky** (RN-15): zruší ho i kolmá řada vzdálená 4 m. Návrh: roh počítat jen do 1 m. **Opraveno.**
+28. **Výřez v rámových a skleněných dvířkách** (RN-79): ve 3D a v pohledu chybí. Návrh: odečíst ho z výplně, přes rám nedovolit. **Opraveno.**
+29. **Posuvné dveře z desky a nožky** (RN-89): nožka stojí v soklové liště. Návrh: lištu i nožky měřit od líce dveří. **Opraveno.**
+30. **„Dekor na celou skříň“** (RN-90): přebarví i zrcadlo a sklo. Návrh: vynechat je. **Opraveno.**
+31. **Rozdělení tří zásuvek** (RN-91): dá 1 + 1. Návrh: 2 + 1. **Opraveno.**
+32. **Ručně zadaný počet klipů soklu** (RN-92): výpis a 3D se liší. Návrh: platí výpis. **Opraveno** (3D nechává nejvýš klip u každé přední nožky).
+33. **Výška soklu při různých výškách** (RN-47): ukazuje jen první kus. Návrh: „různé“. **Opraveno.**
+34. **Podklad značky** (RN-28): nezakryje text. Návrh: rozšířit ho i pod text. **Opraveno.**
+35. **Otvor ve výplni značky předmětu** (RN-59): neuloží se. Návrh: doplnit ho; změní formát dat. **Opraveno.**
 
 ## F. Ovládání a knihovny typů
 
