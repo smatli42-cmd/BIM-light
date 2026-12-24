@@ -11,6 +11,7 @@ import { CROSS_RULES } from '../rules/cross-rules.ts';
 import { allItems } from '../rules/items.ts';
 import { buildSample } from '../samples/build.ts';
 import { SAMPLES } from '../samples/index.ts';
+import { signedArea } from '../slab/geometry.ts';
 
 const beams = (m: Model) => Object.values(m.elements).filter((e): e is Beam => e.category === 'beam');
 
@@ -104,5 +105,34 @@ describe('revize 2026-12-24 RD-83: kopie domu má trámy zakončené na své st�
     const after = cuts(run(m, name, params));
     expect(after).toHaveLength(2 * was.length);
     expect(after.filter((id) => !m.elements[id])).toHaveLength(was.length);
+  });
+});
+
+describe('revize 2026-12-24 RD-87: deska si při pohybu domu bere vazby na své stěny', () => {
+  const m = model('vikyr-typ');
+  const slabs = (x: Model) => Object.values(x.elements).flatMap((e) => (e.category === 'slab' ? [e] : []));
+  const walls = (x: Model) =>
+    slabs(x).map((s) => (s.edges ?? []).flatMap((e) => e.link?.wallIds.join() ?? '-').sort());
+
+  it.each(WAYS)('RD-87: %s domu s vikýřem nechá desce tvar i stěny', (_n, name, params) => {
+    const after = run(m, name, params);
+    expect(walls(after)).toEqual(walls(m));
+    const size = (x: Model) => slabs(x).map((s) => Math.round(Math.abs(signedArea(s.outline)) / 1e4));
+    expect(size(after)).toEqual(size(m));
+  });
+
+  it('RD-87: zrcadlená kopie desky visí na kopiích svých stěn', () => {
+    const after = run(m, 'selection.transform', {
+      mirror: { a: vec(60000, 0), b: vec(60000, 1000) },
+      copy: true,
+    });
+    const linked = slabs(after)
+      .filter((s) => !m.elements[s.id])
+      .flatMap((s) => (s.edges ?? []).map((e) => e.link?.wallIds ?? []));
+    expect(linked).toHaveLength(4);
+    for (const ids of linked) {
+      expect(ids).toHaveLength(1);
+      expect(m.elements[ids[0] ?? '']).toBeUndefined();
+    }
   });
 });

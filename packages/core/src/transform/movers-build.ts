@@ -12,6 +12,7 @@ import { transformWalls } from '../commands/wall/move.ts';
 import { copyWalls } from '../commands/wall/copy.ts';
 import { slabMove } from '../commands/slab/edit.ts';
 import { slabOf } from '../commands/slab/shared.ts';
+import { withCarriedEdges } from '../slab/carry-edges.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
 import { detachedSegments, followsWalls, linkedWalls } from '../slab/edge-path.ts';
 import { roofMove } from '../commands/roof/edit.ts';
@@ -127,7 +128,10 @@ export const slabMover: Mover = {
     const walls = new Set(sel.wallIds ?? []);
     const own = ids.filter((id) => !followsWalls(slabOf(model, id), walls));
     const m = own.length ? slabMove.run(model, { slabIds: own, vector: flat(v) }, ctx).model : model;
-    return liftSlabs(m, ids, v.z);
+    const carried = own.map((id) =>
+      withCarriedEdges(slabOf(model, id), slabOf(m, id), (w) => (walls.has(w) ? w : undefined)),
+    );
+    return liftSlabs(putElements(m, carried), ids, v.z);
   },
   copy(model, ids, vs, ctx, maps, sel) {
     const run = (m: Model, slabIds: Id[], vector: Vec2) =>
@@ -136,8 +140,9 @@ export const slabMover: Mover = {
     // Kopie drží kopie stěn, na které je navázaný originál (RD-74).
     const linked = maps.flatMap((map) =>
       ids.flatMap((id) => {
-        const c = slabOf(r.model, map.get(id) ?? id);
-        return relinkByContact(r.model, c, detachedSegments(c), linkedWalls(slabOf(model, id), map));
+        const [s, c] = [slabOf(model, id), slabOf(r.model, map.get(id) ?? id)];
+        const placed = relinkByContact(r.model, c, detachedSegments(c), linkedWalls(s, map));
+        return withCarriedEdges(s, placed, (w) => map.get(w));
       }),
     );
     return { ...r, model: putElements(r.model, linked) };

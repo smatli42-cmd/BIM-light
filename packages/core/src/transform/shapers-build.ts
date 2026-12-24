@@ -14,6 +14,7 @@ import { dropPlace } from '../beam/follow.ts';
 import { turnedRotation } from '../beam/geometry.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
 import { carryDrains, copyDrains, mappedDrainage } from '../flat-roof/carry.ts';
+import { withCarriedEdges } from '../slab/carry-edges.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
 import { detachedSegments, followsWalls, linkedWalls } from '../slab/edge-path.ts';
 import { sub, type Vec2 } from '../geometry/index.ts';
@@ -64,16 +65,13 @@ export const wallShaper: Shaper = {
 };
 
 /** Deska zobrazená shodností; vazby hran se v novém místě určí znovu dotykem (odpojené zůstanou). */
-const shapedSlab = (m: Model, s: Slab, t: Similarity, map?: ReadonlyMap<Id, Id>): Slab => {
+const shapedSlab = (m: Model, s: Slab, t: Similarity, wallOf: (id: Id) => Id | undefined): Slab => {
   const holes = s.holes?.map((h) => mapOutline(t, h));
   const detached = detachedSegments(s).map(([a, b]) => mapOutline(t, [a, b]) as [Vec2, Vec2]);
   const { link: _l, ...rest } = s;
-  return relinkByContact(
-    m,
-    { ...rest, outline: mapOutline(t, s.outline), ...(holes && { holes }) },
-    detached,
-    linkedWalls(s, map),
-  );
+  const next = { ...rest, outline: mapOutline(t, s.outline), ...(holes && { holes }) };
+  const keep = new Set([...linkedWalls(s)].flatMap((id) => wallOf(id) ?? []));
+  return withCarriedEdges(s, relinkByContact(m, next, detached, keep), wallOf, t.mirrored);
 };
 
 export const slabShaper: Shaper = {
@@ -91,7 +89,7 @@ export const slabShaper: Shaper = {
     const m = carryDrains(putSlabOpenings(model, along), set, (p) => mapPt(t, p));
     const shaped = putElements(
       m,
-      ids.map((id) => shapedSlab(m, slabOf(m, id), t)),
+      ids.map((id) => shapedSlab(m, slabOf(m, id), t, (w) => (walls.has(w) ? w : undefined))),
     );
     // Zrcadlení obrátí pořadí bodů obrysu – zábradlí po hranách desky zůstane na svých hranách (revize 25-1).
     return liftSlabs(t.mirrored ? mirrorSlabEdges(shaped, set) : shaped, all, t.z);
@@ -102,7 +100,10 @@ export const slabShaper: Shaper = {
       ids.map((id) => {
         // Kopie: vazby hran podle dotyku v novém místě (obvykle žádné; se stěnami na kopiích stěn).
         const f = (p: Vec2) => mapPt(t, p);
-        const s = mappedDrainage(shapedSlab(model, slabOf(model, id), t, maps[i]), f);
+        const s = mappedDrainage(
+          shapedSlab(model, slabOf(model, id), t, (w) => maps[i]?.get(w)),
+          f,
+        );
         const c = { ...s, id: ctx.newId(), topOffset: s.topOffset + t.z };
         maps[i]?.set(id, c.id);
         m = copyDrains(m, id, c.id, f, ctx.newId);
