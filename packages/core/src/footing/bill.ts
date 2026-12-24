@@ -7,7 +7,7 @@ import { ringLength } from './rings.ts';
 import { wallPlace } from './candidates.ts';
 import { excavations } from './excavation.ts';
 import { foundation, mergedOutline, type FootingBody, type FootingSolved } from './foundation.ts';
-import { bodyVolume, round2 } from './quantities.ts';
+import { footingPartQuantities, round2 } from './quantities.ts';
 import { footingMark } from './resolve.ts';
 import { slabCoreThickness, slabsOn, slabVolume } from './summary.ts';
 import type { FootingPart } from './types.ts';
@@ -50,15 +50,6 @@ function elementOf(m: Model, s: FootingSolved, part: FootingPart): string {
   return wallPlace(m, s.wall) === 'střední' ? 'základový pas vnitřní' : 'základový pas obvodový';
 }
 
-/** Průřez části (mm²): u stupňovité části průměr obou stupňů. */
-function crossSection(s: FootingSolved, bodies: readonly FootingBody[], width: number): number {
-  const top = bodies[0]?.part.topWidth;
-  const h = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
-  if (bodies[0]?.part.profile !== 'step' || !top) return width * h;
-  const upper = 'fixed' in top ? top.fixed : Math.max(top.min, s.hostWidth + top.left + top.right);
-  return ((width + upper) / 2) * h;
-}
-
 /**
  * Svislé boky betonu pasů (m²) po tělesech. Počítá se po výškových pásech přes všechny pasy najednou (různě hluboké
  * se dotýkají jen částí výšky): obvod sloučeného obrysu pásu, rozdělený podle plochy těles.
@@ -85,17 +76,11 @@ function sideAreas(list: readonly FootingSolved[]): Map<FootingBody, number> {
 }
 
 function stripRows(m: Model, s: FootingSolved, sides: ReadonlyMap<FootingBody, number>): FoundationBillRow[] {
-  return s.type.parts.flatMap((part): FoundationBillRow[] => {
-    const bodies = s.bodies.filter((b) => b.part.id === part.id);
-    if (!bodies.length) return [];
-    const volume = bodies.reduce((t, b) => t + bodyVolume(b), 0);
-    const width = s.widths[part.id] ?? 0;
-    const height = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
-    const length = (volume * 1e9) / (crossSection(s, bodies, width) || 1) / 1000;
-    const isConcrete = s.concreteParts.has(part.id);
-    const side = bodies.reduce((t, b) => t + (sides.get(b) ?? 0), 0);
-    return [
-      {
+  return footingPartQuantities(s).map(
+    ({ part, bodies, volume, width, height, length }): FoundationBillRow => {
+      const isConcrete = s.concreteParts.has(part.id);
+      const side = bodies.reduce((t, b) => t + (sides.get(b) ?? 0), 0);
+      return {
         id: s.footing.id,
         mark: footingMark(m, s.footing),
         element: elementOf(m, s, part),
@@ -114,9 +99,9 @@ function stripRows(m: Model, s: FootingSolved, sides: ReadonlyMap<FootingBody, n
         ...(isConcrete && s.type.pour === 'pit' && { pitExtra: volume * PIT_EXTRA }),
         ...(part.formwork && { formwork: (length * height) / 1000 }),
         ...(!isConcrete && !part.formwork && { base: volume }),
-      },
-    ];
-  });
+      };
+    },
+  );
 }
 
 function slabRows(m: Model, list: readonly FootingSolved[]): FoundationBillRow[] {

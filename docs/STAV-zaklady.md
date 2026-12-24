@@ -101,3 +101,12 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     pasy samotné dají 14,78 m³. Řádek Celkem sčítá i kusy a délky, stejně jako ostatní výkazy.
 31. Výkaz základů je mezi výchozími výkazy nového projektu (rozhodnuto 24. 12. 2026). Pas, který prochází deskou, se odečte
     od desky ve výkazu, výkopu, řezu, 3D i IFC; bouraný základ novou desku neubírá.
+
+**Export IFC (24. 12. 2026, `packages/ifc/src/footing.ts`)**
+
+32. Základ v souboru má tvar po napojení (díl po pokos v rohu), stejná tělesa jako 3D a výkaz. Materiály částí jsou
+    `IfcMaterialConstituentSet`, k tělesu je váže `IfcShapeAspect` stejného jména.
+33. `Qto_FootingBaseQuantities` je za celý pas: délka bez průniku a šířka nejširší části, výška i objem včetně ztraceného
+    bednění. Části zvlášť, jako řádky výkazu, jsou v sadě `BIMlight_FootingParts`. Bednění boků a přirážka 3,5 % do výkopu
+    v IFC nejsou, výkaz je počítá navíc.
+34. Pas pod stěnou vyloučenou ze skupiny se exportuje (je i ve výkazu), jen bez vazby na ni.

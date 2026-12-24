@@ -82,6 +82,11 @@ a rozměry určí geolog a statik. Vyzkoušej na scéně [kontrola základů](uk
 
 Ve 3D okně zvol v info boxu *Podlaží › Jen základy*. Zůstanou pasy a deska a skupina *Základy* ukáže součty betonu.
 
+## Export IFC
+
+Pas jde do IFC jako `IfcFooting` i s vazbou na stěnu. Podkladní vrstva, beton a ztracené bednění jsou v něm zvlášť,
+každé se svým materiálem a objemem; součty sedí s výkazem základů.
+
 ## Časté potíže
 
 - **Pas v půdorysu podlaží nevidím.** Kreslí se jen v půdorysu základů, v řezu a ve 3D.

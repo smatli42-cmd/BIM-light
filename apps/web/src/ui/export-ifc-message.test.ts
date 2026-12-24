@@ -34,4 +34,16 @@ describe('revize 48-1: hláška po exportu IFC', () => {
       'Exportováno 126 prvků (bez doplňků a štafáže: 1): dum.ifc',
     );
   });
+
+  it('revize 48-1: obsah pozemku má v hlášce české jméno, letecké snímky se počítají zvlášť', () => {
+    const skipped = [{ kind: 'terrain' as const, id: 't', reason: 'projekt nemá polohu v S-JTSK' }];
+    const omitted = [
+      { kind: 'item' as const, id: 'x', reason: 'Kytka – doplněk a štafáž' },
+      { kind: 'siteImage' as const, id: 'y', reason: 'letecký snímek je jen podklad' },
+    ];
+    expect(ifcExportMessage({ written: 12, skipped, omitted }, 'dum.ifc')).toBe(
+      'Exportováno 12 prvků (bez doplňků a štafáže: 1, leteckých snímků: 1), 1 vynechán: ' +
+        'Terén – projekt nemá polohu v S-JTSK (dum.ifc)',
+    );
+  });
 });

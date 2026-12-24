@@ -1,12 +1,19 @@
 // Prostorová struktura IFC: projekt → pozemek → budova → podlaží (základ 1).
-// Pozemek model nemá; v IFC je obvyklý, proto vznikne jeden se stabilním GlobalId.
+// Projekt bez pozemku (terénu a parcel) dostane v IFC obvyklý pozemek se stabilním GlobalId.
 import { storeysOf, type Building, type Id, type Model } from '@bim-light/core';
 import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { en, str, type Raw } from './step.ts';
 
+/** Pozemek a jeho umístění (terén a parcely se umisťují vůči němu). */
+export interface SiteRefs {
+  readonly site: Raw;
+  readonly placement: Raw;
+}
+
 export interface SpatialRefs {
   readonly project: Raw;
+  readonly site: SiteRefs;
   /** Podlaží: entita a její umístění (stěny se umisťují vůči němu). */
   readonly storeys: ReadonlyMap<
     Id,
@@ -23,11 +30,11 @@ function aggregate(c: IfcContext, key: string, parent: Raw, children: Raw[]) {
 
 type StoreyRef = { entity: Raw; placement: Raw; elevation: number };
 
-function writeSite(c: IfcContext, m: Model, project: Raw): { site: Raw; placement: Raw } {
+function writeSite(c: IfcContext, m: Model, project: Raw): SiteRefs {
   const p = m.project;
   const sitePlacement = placement(c, null, { x: 0, y: 0, z: 0 });
   const site = c.w.add('IfcSite', [
-    str(derivedGlobalId(`${p.id}/site`)),
+    m.site ? gid(m.site.id) : str(derivedGlobalId(`${p.id}/site`)),
     null,
     str('Pozemek'),
     null,
@@ -101,5 +108,5 @@ export function writeSpatial(c: IfcContext, m: Model): SpatialRefs {
   const storeys = new Map<Id, StoreyRef>();
   const buildings = Object.values(m.buildings).map((b) => writeBuilding(c, m, b, site.placement, storeys));
   aggregate(c, `${p.id}/site-buildings`, site.site, buildings);
-  return { project, storeys };
+  return { project, site, storeys };
 }

@@ -116,14 +116,15 @@ export function convexBrep(c: IfcContext, faces: readonly (readonly BrepPoint[])
   return c.w.add('IfcFacetedBrep', [c.w.add('IfcClosedShell', [out])]);
 }
 
-/** Trojúhelníky jako IfcTriangulatedFaceSet; indexy bodů od 1. */
+/** Trojúhelníky jako IfcTriangulatedFaceSet; indexy bodů od 1. `closed` = uzavřené těleso (povrch terénu není). */
 export function faceSet(
   c: IfcContext,
   pts: readonly (readonly [number, number, number])[],
   tris: readonly (readonly number[])[],
+  closed = true,
 ): Raw {
   const list = c.w.add('IfcCartesianPointList3D', [pts]);
-  return c.w.add('IfcTriangulatedFaceSet', [list, null, bool(true), tris.map((t) => t.map(int)), null]);
+  return c.w.add('IfcTriangulatedFaceSet', [list, null, bool(closed), tris.map((t) => t.map(int)), null]);
 }
 
 /** Síť trojúhelníků [x, y, z, …] jako IfcTriangulatedFaceSet; `z0` = výška umístění. */

@@ -2,6 +2,7 @@
 import { polygonsArea } from '../covering/polygon.ts';
 import { pathLength } from '../geometry/index.ts';
 import type { FootingBody, FootingSolved } from './foundation.ts';
+import type { FootingPart } from './types.ts';
 
 export interface FootingQuantities {
   /** Objem betonových částí (m³). */
@@ -11,6 +12,40 @@ export interface FootingQuantities {
   /** Objem ztraceného bednění (m³). */
   readonly formworkVolume: number;
 }
+
+/** Část základu ve výkazu a v IFC: čistá délka (m) je bez průniku v rohu a v T, tedy objem / průřez. */
+export interface FootingPartQuantities {
+  readonly part: FootingPart;
+  readonly bodies: readonly FootingBody[];
+  /** m³ */
+  readonly volume: number;
+  /** mm */
+  readonly width: number;
+  readonly height: number;
+  /** m */
+  readonly length: number;
+}
+
+/** Průřez části (mm²): u stupňovité části průměr obou stupňů. */
+function crossSection(s: FootingSolved, bodies: readonly FootingBody[], width: number): number {
+  const top = bodies[0]?.part.topWidth;
+  const h = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
+  if (bodies[0]?.part.profile !== 'step' || !top) return width * h;
+  const upper = 'fixed' in top ? top.fixed : Math.max(top.min, s.hostWidth + top.left + top.right);
+  return ((width + upper) / 2) * h;
+}
+
+/** Míry základu po částech; část bez tělesa se vynechá. */
+export const footingPartQuantities = (s: FootingSolved): FootingPartQuantities[] =>
+  s.type.parts.flatMap((part): FootingPartQuantities[] => {
+    const bodies = s.bodies.filter((b) => b.part.id === part.id);
+    if (!bodies.length) return [];
+    const volume = bodies.reduce((t, b) => t + bodyVolume(b), 0);
+    const width = s.widths[part.id] ?? 0;
+    const height = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
+    const length = (volume * 1e9) / (crossSection(s, bodies, width) || 1) / 1000;
+    return [{ part, bodies, volume, width, height, length }];
+  });
 
 /** Objem a plocha na dvě místa; polovina vždy nahoru (14,775 → 14,78), ať okno, seznam i výkaz ukážou totéž. */
 export const round2 = (v: number): number => Math.round(v * 100 + 1e-6) / 100;

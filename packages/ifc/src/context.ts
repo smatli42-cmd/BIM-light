@@ -1,4 +1,6 @@
 // Společný základ souboru IFC: jednotky (mm), geometrický kontext a pomocníci pro body a umístění.
+import type { Georeference } from '@bim-light/core';
+import { northOf, writeGeoreference } from './georef.ts';
 import { ExportReport } from './report.ts';
 import { int, str, en, DERIVED, type Arg, type Raw, type StepWriter } from './step.ts';
 
@@ -48,11 +50,12 @@ function units(w: StepWriter): Raw {
   ]);
 }
 
-/** Založí jednotky a kontexty reprezentace (3D model, podkontexty Body a Axis). */
-export function createContext(w: StepWriter): IfcContext {
+/** Založí jednotky, kontexty reprezentace (3D model, podkontexty Body a Axis) a polohu v S-JTSK. */
+export function createContext(w: StepWriter, georef: Georeference): IfcContext {
   const origin = w.add('IfcAxis2Placement3D', [point3(w, 0, 0, 0), null, null]);
-  const north = w.add('IfcDirection', [[0, 1]]);
+  const north = w.add('IfcDirection', [northOf(georef)]);
   const model = w.add('IfcGeometricRepresentationContext', [null, str('Model'), int(3), 1e-5, origin, north]);
+  writeGeoreference(w, georef, model);
   const sub = (id: string, type: string, view: string) =>
     w.add('IfcGeometricRepresentationSubContext', [
       str(id),

@@ -38,6 +38,22 @@ export const volumeOfSolids = (solids: readonly { readonly faces: readonly (read
     0,
   );
 
+/** Hrany trojúhelníků bez protější hrany (body na 0,01 mm); uzavřené těleso nemá žádnou. */
+const openEdges = (tris: readonly Tri[]): number => {
+  const key = (p: readonly number[]) => p.map((v) => Math.round(v * 100) + 0).join();
+  const n = new Map<string, number>();
+  for (const t of tris) {
+    const k = t.map(key);
+    k.forEach((a, i) => {
+      const b = k[(i + 1) % 3] as string;
+      if (a === b) return;
+      const [id, by] = a < b ? [`${a}|${b}`, 1] : [`${b}|${a}`, -1];
+      n.set(id, (n.get(id) ?? 0) + by);
+    });
+  }
+  return [...n.values()].filter((v) => v !== 0).length;
+};
+
 export async function ifcReader() {
   const api = new WebIFC.IfcAPI();
   await api.Init();
@@ -47,12 +63,14 @@ export async function ifcReader() {
       const v = api.GetLineIDsWithType(id, type);
       return Array.from({ length: v.size() }, (_, i) => api.GetLine(id, v.get(i)) as Line);
     };
-    /** Obálka prvku v mm, osy modelu (web-ifc dává metry a osu y nahoru), a barvy jeho těles. */
+    /** Obálka prvku v mm, osy modelu (web-ifc dává metry a osu y nahoru), barvy, trojúhelníky a volné hrany jeho těles. */
     const body = (expressID: number) => {
       const mesh = api.GetFlatMesh(id, expressID);
       let box = EMPTY;
       const colors: string[] = [];
       let volume = 0;
+      let open = 0;
+      const triangles: Tri[] = [];
       for (let i = 0; i < mesh.geometries.size(); i++) {
         const g = mesh.geometries.get(i);
         const t = g.flatTransformation;
@@ -76,9 +94,11 @@ export async function ifcReader() {
             : [[pts[ix[i] as number], pts[ix[i + 1] as number], pts[ix[i + 2] as number]] as unknown as Tri],
         );
         volume += volumeOf(tris);
+        open += openEdges(tris);
+        for (const t of tris) triangles.push(t);
         colors.push([g.color.x, g.color.y, g.color.z, g.color.w].map((n) => n.toFixed(2)).join());
       }
-      return { box, volume, colors: [...new Set(colors)] };
+      return { box, volume, open, triangles, colors: [...new Set(colors)] };
     };
     const byGlobalId = (type: number) => new Map(lines(type).map((l) => [String(l.GlobalId?.value), l]));
     return { lines, body, byGlobalId, close: () => api.CloseModel(id) };

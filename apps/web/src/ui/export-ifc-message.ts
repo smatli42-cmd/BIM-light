@@ -1,11 +1,19 @@
 // Hláška po exportu IFC (revize 48-1): kolik prvků se zapsalo a které se vynechaly a proč. Výsledek exportu
 // jsou data z balíku IFC, tady se z nich jen skládá český text.
-import { kindName } from '@bim-light/core';
-import type { IfcExportResult } from '@bim-light/ifc';
+import { kindName, type ElementKind } from '@bim-light/core';
+import type { IfcExportResult, IfcKind } from '@bim-light/ifc';
 import { countLabel } from './skipped-notice.ts';
 
 /** Kolik vynechaných prvků hláška vyjmenuje; zbytek shrne počtem. */
 export const LISTED_SKIPPED = 3;
+
+/** Obsah pozemku není v registru druhů prvků, název má tady. */
+const SITE_NAMES: Partial<Record<IfcKind, string>> = {
+  terrain: 'Terén',
+  parcel: 'Parcela',
+  siteImage: 'Letecký snímek',
+};
+const nameOf = (kind: IfcKind): string => SITE_NAMES[kind] ?? kindName(kind as ElementKind)[0];
 
 const skippedLabel = (n: number): string =>
   `${n} ${n === 1 ? 'vynechán' : n >= 2 && n <= 4 ? 'vynechány' : 'vynecháno'}`;
@@ -16,10 +24,15 @@ export function ifcExportMessage(
   file: string,
 ): string {
   // Doplňky a štafáž do IFC nepatří (funkce typu) – hláška je jen spočítá, není to chyba.
-  const props = r.omitted?.length ? ` (bez doplňků a štafáže: ${r.omitted.length})` : '';
-  const done = `Exportováno ${countLabel(r.written)}${props}`;
+  const images = r.omitted?.filter((x) => x.kind === 'siteImage').length ?? 0;
+  const props = (r.omitted?.length ?? 0) - images;
+  const left = [
+    ...(props ? [`doplňků a štafáže: ${props}`] : []),
+    ...(images ? [`leteckých snímků: ${images}`] : []),
+  ];
+  const done = `Exportováno ${countLabel(r.written)}${left.length ? ` (bez ${left.join(', ')})` : ''}`;
   if (!r.skipped.length) return `${done}: ${file}`;
-  const listed = r.skipped.slice(0, LISTED_SKIPPED).map((s) => `${kindName(s.kind)[0]} – ${s.reason}`);
+  const listed = r.skipped.slice(0, LISTED_SKIPPED).map((s) => `${nameOf(s.kind)} – ${s.reason}`);
   const more = r.skipped.length - listed.length;
   const tail = more > 0 ? `; a další ${more}` : '';
   return `${done}, ${skippedLabel(r.skipped.length)}: ${listed.join('; ')}${tail} (${file})`;

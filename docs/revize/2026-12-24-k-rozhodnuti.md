@@ -77,7 +77,7 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 ## Samostatné úkoly do fronty (nic k rozhodnutí)
 
 - Rychlost skrytých čar u 3D pohledu na výkrese (RD-43), dnes u velkých modelů desítky sekund.
-- Export IFC: základové pasy, terén, umístění v S-JTSK; kontrola exportu nábytku.
+- Export IFC: základové pasy, terén, umístění v S-JTSK (**hotovo 24. 12.**); kontrola exportu nábytku.
 - Typ stěny s více výškovými pásy ve výkazu, 3D, řezu i IFC (už je ve frontě).
 - Po zrcadlení: přední křídlo posuvných dveří skříně, strana kličky u dvoukřídlého okna bez sloupku, natočení vzoru dlažby.
 - Nové podlaží pár centimetrů nad posledním (RD-29); hrana krokve těsně pod střechou v řezu.

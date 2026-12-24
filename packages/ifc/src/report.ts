@@ -3,9 +3,12 @@
 // (chybí podlaží nebo typ, geometrii nešlo spočítat, zápis spadl). Hlášku z toho skládá aplikace.
 import type { ElementKind, Id } from '@bim-light/core';
 
+/** Druh prvku v exportu: prvky z registru a obsah pozemku, který v registru druhů není. */
+export type IfcKind = ElementKind | 'terrain' | 'parcel' | 'siteImage';
+
 export interface IfcSkipped {
   /** Druh prvku z registru druhů jádra (wall, slab, opening…). */
-  readonly kind: ElementKind;
+  readonly kind: IfcKind;
   readonly id: Id;
   readonly reason: string;
 }
@@ -13,10 +16,10 @@ export interface IfcSkipped {
 /** Výsledek exportu: text souboru, počet zapsaných prvků a vynechané prvky. */
 export interface IfcExportResult {
   readonly text: string;
-  /** Zapsané prvky stavby: stěny, desky, střechy, trámy, schodiště, zábradlí, okna a dveře, otvory, místnosti, předměty, skříně a pracovní desky. */
+  /** Zapsané prvky stavby: stěny, desky, střechy, trámy, schodiště, zábradlí, okna a dveře, otvory, místnosti, předměty, skříně, pracovní desky, základy, terén a parcely. */
   readonly written: number;
   readonly skipped: readonly IfcSkipped[];
-  /** Prvky, které do IFC podle své funkce nepatří (doplněk a štafáž) – není to chyba. */
+  /** Prvky, které do IFC podle své funkce nepatří (doplněk a štafáž, letecký snímek) – není to chyba. */
   readonly omitted: readonly IfcSkipped[];
 }
 
@@ -30,7 +33,7 @@ export class ExportReport {
    * s textem chyby. Entity, které prvek stihl zapsat před chybou, v souboru zůstanou bez vazby – soubor je
    * dál platný (odkazy vedou jen na už zapsané entity).
    */
-  attempt(kind: ElementKind, id: Id, write: () => string | undefined): void {
+  attempt(kind: IfcKind, id: Id, write: () => string | undefined): void {
     try {
       const reason = write();
       if (typeof reason === 'string') this.skipped.push({ kind, id, reason });

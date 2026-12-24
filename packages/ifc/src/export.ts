@@ -1,6 +1,6 @@
 // Export do IFC4 (plán stěn Z3, Z4, Z5, Z7, desky D1, střechy S3, krov S4a, schodiště a zábradlí): projekt, pozemek, budova, podlaží, stěny,
 // desky, střechy (IfcRoof z IfcSlab ROOF) a trámy krovu se skladbou, výškou, otvory, stavem a vlastnostmi
-// (Pset_WallCommon), předměty a nábytek, skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
+// (Pset_WallCommon), předměty a nábytek, základy, terén, parcely a poloha v S-JTSK, skupiny prvků (IfcGroup + IfcRelAssignsToGroup). Výstup je text; zápis do souboru dělá aplikace přes Platform (základ 13).
 import {
   allBeams,
   allRailings,
@@ -34,6 +34,8 @@ import { writeRailings } from './railing.ts';
 import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
 import { writeFurniture } from './furniture.ts';
+import { writeFootings } from './footing.ts';
+import { writeSiteContent } from './site.ts';
 import type { IfcExportResult } from './report.ts';
 
 export const IFC_SCHEMA = 'IFC4';
@@ -134,10 +136,11 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const unusable = new SkipLog();
   const m = drawableModel(withoutExcludedParts(model), unusable);
   const w = new StepWriter();
-  const c = createContext(w);
+  const c = createContext(w, m.project.georef);
   for (const s of unusable.items) if (s.id) c.report.skipped.push({ ...s, id: s.id });
   const spatial = writeSpatial(c, m);
   const walls = writeWalls(c, m, spatial);
+  const footings = writeFootings(c, m, spatial.storeys, walls.byId);
   const slabs = writeSlabs(c, m, exported(m, allSlabs(m)), spatial.storeys);
   writeSlabOpenings(c, m, slabs.byId);
   const roofs = writeRoofs(c, m, exported(m, allRoofs(m)), spatial.storeys);
@@ -147,15 +150,16 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const railings = writeRailings(c, m, exported(m, allRailings(m)), spatial.storeys);
   const stairs = writeStairs(c, m, exported(m, allStairs(m)), spatial.storeys);
   const furniture = writeFurniture(c, m, spatial.storeys);
-  writeRelations(c, spatial, [walls, slabs, roofs, beams, windows, roofWindows, railings, stairs, furniture]);
+  const products = [walls, roofs, beams, railings, stairs, furniture];
+  writeRelations(c, spatial, [...products, slabs, windows, roofWindows, footings]);
+  writeSiteContent(c, m, spatial.site);
   connectRailings(c, m, stairs.byId, railings.byId);
   const spaces = writeSpaces(c, m, spatial.storeys);
-  const products = [walls, roofs, beams, railings, stairs, furniture].flatMap((g) => [...g.byId]);
   writeGroups(
     c,
     m,
     new Map<Id, Raw>([
-      ...products,
+      ...products.flatMap((g) => [...g.byId]),
       ...[...slabs.byId].map(([id, s]) => [id, s.entity] as const),
       // Otvor s výplní zastupuje okno / dveře, proto výplně až po otvorech (fronta 48-2).
       ...[...walls.openings].map(([id, o]) => [id, o.entity] as const),
