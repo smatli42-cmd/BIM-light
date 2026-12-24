@@ -101,10 +101,11 @@ function runWorker(queue, results, inputs, steps) {
         }
         give();
       });
-      child.on('exit', (code) => {
+      child.on('exit', (code, signal) => {
         clearTimeout(timer);
         // Došlá paměť proces ukončí bez zprávy – i to je nález.
-        if (code && !killed) lost('pád procesu', `proces skončil s kódem ${code} (nejspíš došla paměť)`);
+        if ((code || signal) && !killed)
+          lost('pád procesu', `proces skončil: ${code ?? signal} (nejspíš došla paměť)`);
         killed = false;
         if (queue.empty()) resolve();
         else start();

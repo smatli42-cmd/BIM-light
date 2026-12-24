@@ -16,7 +16,8 @@ import {
   type FlipX,
 } from './mirror-parts.ts';
 import { isRailId, RAIL_PREFIX, railRef } from './rails.ts';
-import { isSlideWing, wingIndex } from './sliding.ts';
+import { roleThickness } from './roles.ts';
+import { isSlideWing, trackPitch, wingIndex, wingTrack } from './sliding.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { Board, Cabinet, CorpusParams, SlopeLow, SpaceNode } from './types.ts';
@@ -154,6 +155,13 @@ function mirrorPieces(c: Cabinet, boards: readonly Board[], flip: FlipX): Partia
 const mirrorWing = (c: Cabinet, gen: string): string | null =>
   c.sliding && isSlideWing({ gen }) ? `slide:${c.sliding.leaves - 1 - wingIndex({ gen })}` : null;
 
+/** Křídlo s novým číslem patří na jinou kolej – posune se i to ručně upravené, které se už nepřepočítá. */
+function onTrack(c: Cabinet, b: Board, gen: string): Board {
+  if (!c.sliding || !isSlideWing(b)) return b;
+  const tracks = wingTrack(c.sliding, wingIndex(b)) - wingTrack(c.sliding, wingIndex({ gen }));
+  return tracks ? { ...b, y: b.y + tracks * trackPitch(roleThickness(c.roles, 'door')) } : b;
+}
+
 /** Výchozí název křídla podle jeho klíče; vlastní název zůstane. */
 const wingName = (name: string, gen: string) =>
   name.replace(/^křídlo posuvné \d+/, `křídlo posuvné ${wingIndex({ gen }) + 1}`);
@@ -176,7 +184,7 @@ export function mirroredCabinet(c: Cabinet): Cabinet {
     const x = mirrorBoard(b, flip);
     if (!b.gen) return x;
     const g = gen(b.gen);
-    return { ...x, name: isSlideWing(b) ? wingName(b.name, g) : mirrorName(b.name), gen: g };
+    return { ...onTrack(c, x, g), name: isSlideWing(b) ? wingName(b.name, g) : mirrorName(b.name), gen: g };
   });
   const out: Cabinet = {
     ...c,

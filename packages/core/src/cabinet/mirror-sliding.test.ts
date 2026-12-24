@@ -30,6 +30,24 @@ describe('revize 2026-12-24 RD-110: zrcadlená skříň s posuvnými dveřmi', (
     expect(now.map((w) => w.id)).toEqual(was.map((w) => w.id).reverse());
     expect(now.map((w) => [w.name, w.x])).toEqual(was.map((w) => [w.name, w.x]));
   });
+
+  it.each([2, 3, 4])('RD-110: ručně upravené křídlo z %s nezůstane na koleji souseda', (leaves) => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: vec(0, 0),
+      ...{ width: 2400, height: 2400, depth: 600, plinth: 0 },
+    }) as [string];
+    f.run('cabinet.setSliding', { cabinetId: id, sliding: { leaves } });
+    const wings = () => (f.model.cabinets[id] as Cabinet).boards.filter(isSlideWing);
+    const first = wings().find((b) => wingIndex(b) === 0)!;
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: first.id, z: first.z + 5 });
+    const depths = () => [...wings()].sort((a, b) => wingIndex(a) - wingIndex(b)).map((b) => b.y);
+    const was = depths();
+    f.run('selection.transform', { cabinetIds: [id], mirror: { a: vec(0, 0), b: vec(0, 1000) } });
+    expect(wings().find((b) => b.id === first.id)!.locked).toBe(true);
+    expect(depths()).toEqual(was);
+  });
 });
 
 describe('revize 2026-12-24 RD-114: zrcadlená skříň s vestavěnou lednicí', () => {
