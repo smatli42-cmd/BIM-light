@@ -1,7 +1,6 @@
 // Příkaz: otočit / zrcadlit výběr všech druhů prvků (pravidla-interakce: Příkazy nad výběrem; Skupiny
 // prvků 4): na místě (id zůstanou, napojené stěny se natáhnou) nebo kopií. Celé vybrané skupiny: na místě se
 // změní umístění instance (propojené stojí), kopie = nová instance Propojená / Samostatná (groups).
-import type { Id } from '../../ids/index.ts';
 import { placeGroups } from '../../group/in-place.ts';
 import { regroupCopies, wholeGroups, type GroupCopyMode } from '../../group/regroup.ts';
 import { copySelectionBy, transformSelection } from '../../transform/shape-registry.ts';
@@ -11,6 +10,7 @@ import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { scaleShape } from '../../drafting/ops/reshape.ts';
 import { bySimilarity, draftOnly, mapDrafts, type ShapeMap } from './draft-only.ts';
+import { dropAboveRoof } from '../cabinet/drop-hidden.ts';
 import { GROUPS_SCHEMA, pickSelection, SELECTION_HELP, SELECTION_PROPS } from './move-copy.ts';
 
 type Params = SelectionIds & {
@@ -93,8 +93,8 @@ export const selectionTransform = defineCommand<Params>({
       const whole = wholeGroups(model, new Set(ids)).map((g) => g.id);
       return { model: placeGroups(transformSelection(model, sel, t, ctx), whole, t) };
     }
-    const r = copySelectionBy(model, sel, [t], ctx);
+    const r = dropAboveRoof(model, copySelectionBy(model, sel, [t], ctx), ctx);
     const m = regroupCopies(model, r.model, ids, [t], r.maps, p.groups ?? 'linked', ctx);
-    return { model: m, created: r.created as Id[] };
+    return { model: m, created: r.created, notes: r.notes };
   },
 });

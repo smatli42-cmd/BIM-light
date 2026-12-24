@@ -6,6 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import { copySelection, moveSelection } from '../../transform/registry.ts';
 import { SELECTION_KEYS, type SelectionIds, type Vec3 } from '../../transform/types.ts';
 import { VECTOR3_SCHEMA } from '../beam/shared.ts';
+import { dropAboveRoof } from '../cabinet/drop-hidden.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import type { Model } from '../../model/types.ts';
@@ -61,24 +62,28 @@ function groupsOn(m: Model, before: Model, storeyId: Id): Model {
 /**
  * Kopie výběru + nové instance celých vybraných skupin (Propojená / Samostatná). S `storeyId` jiného
  * podlaží, než na kterém výběr leží, vzniknou kopie na něm (revize 50-1, transform/storey-copy.ts).
+ * Skříň celá nad střechou se vynechá (`keepHidden` ji nechá – knihovna atypů ji odmítne celou).
  */
 export function copyWithGroups(
   model: Model,
   p: SelectionIds & { groups?: GroupCopyMode; storeyId?: Id },
   vs: readonly Vec3[],
   ctx: CommandContext,
+  keepHidden = false,
 ) {
   const sel = pickSelection(p);
   const away = p.storeyId !== undefined && leavesStorey(model, sel, p.storeyId);
-  const r = away
+  const copied = away
     ? copySelectionToStorey(model, sel, vs, p.storeyId as Id, ctx)
     : copySelection(model, sel, vs, ctx);
+  const r = keepHidden ? { ...copied, notes: [] } : dropAboveRoof(model, copied, ctx);
   const ids = Object.values(sel).flatMap((x) => [...(x ?? [])]);
   const m = regroupCopies(model, r.model, ids, vs.map(translation), r.maps, p.groups ?? 'linked', ctx);
   return {
     model: away ? groupsOn(m, r.model, p.storeyId as Id) : m,
     created: r.created as Id[],
     maps: r.maps,
+    ...(r.notes.length && { notes: r.notes }),
   };
 }
 

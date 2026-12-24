@@ -6,12 +6,14 @@ import type { Model } from '../../model/types.ts';
 import { fail } from '../types.ts';
 import { putCabinet } from './shared.ts';
 
+export const aboveRoofMessage = (name: string): string =>
+  `${name} by byla celá nad střechou – sniž výšku nad podlahou nebo zvol jiné místo`;
+
 /** Model beze změny, nebo chyba, když je některá z nových skříní celá nad střechou. */
 export function belowRoof(model: Model, ids: readonly Id[]): Model {
   for (const id of ids) {
     const c = model.cabinets[id];
-    if (c && isAboveRoof(model, c))
-      fail('invalid', `${c.name} by byla celá nad střechou – sniž výšku nad podlahou nebo zvol jiné místo`);
+    if (c && isAboveRoof(model, c)) fail('invalid', aboveRoofMessage(c.name));
   }
   return model;
 }

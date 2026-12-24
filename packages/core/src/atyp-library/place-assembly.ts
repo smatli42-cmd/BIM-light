@@ -49,7 +49,8 @@ function pasteFlat(
   v: Vec2 & { z?: number },
   ctx: CommandContext,
 ): Pasted {
-  const r = pastePackage(m, flat(pkg), { storeyId, vector: { x: v.x, y: v.y, z: v.z ?? 0 } }, ctx);
+  const to = { storeyId, vector: { x: v.x, y: v.y, z: v.z ?? 0 }, keepHidden: true };
+  const r = pastePackage(m, flat(pkg), to, ctx);
   return { model: r.model, created: r.created, copies: r.copies };
 }
 

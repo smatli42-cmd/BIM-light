@@ -1,8 +1,10 @@
 // Skříň založená celá nad střechou (revize 2026-12-24, RD-8): nebyla by nikde vidět, příkaz ji odmítne.
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
+import { packSelection } from '../clipboard/pack.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
+import { checkIntegrity } from '../integrity/check.ts';
 import { buildSample } from '../samples/build.ts';
 import { findSample } from '../samples/index.ts';
 
@@ -53,5 +55,46 @@ describe(N, () => {
     expect(message(ed.execute('cabinet.create', { ...at, ...BOX, height: 2600 }))).toBe('prošlo');
     const far = { ...at, ...BOX, elevation: 9000, point: { x: -50000, y: 0 } };
     expect(message(ed.execute('cabinet.create', far))).toBe('prošlo');
+  });
+
+  it(`${N}: kopie skříně celé nad střechu se odmítne se stejnou hláškou (kopie, pole, vložení)`, () => {
+    const { ed, a12 } = loft();
+    const before = ed.model;
+    const cabinetIds = [a12.id];
+    const up = { x: 0, y: 0, z: 9000 };
+    const paste = { package: packSelection(before, { cabinetIds }), storeyId: a12.storeyId, vector: up };
+    const tries = [
+      ed.execute('selection.copy', { cabinetIds, vector: up }),
+      ed.execute('selection.copyArray', { cabinetIds, vector: up, count: 2 }),
+      ed.execute('clipboard.paste', paste),
+    ];
+    for (const r of tries) expect(message(r)).toContain('celá nad střechou');
+    expect(ed.model).toBe(before);
+  });
+
+  it(`${N}: z více vložených prvků se vynechá jen skříň nad střechou a hláška to řekne`, () => {
+    const { ed, a12, at } = loft();
+    const out = { x: -50000, y: 0 };
+    const box = { ...at, ...BOX };
+    const make = (point: typeof out, elevation: number) => {
+      const r = ed.execute('cabinet.create', { ...box, point, elevation });
+      if (!r.ok) throw new Error(r.error.message);
+      return r.created[0]!;
+    };
+    const cabinetIds = [make(out, 9000), make({ x: out.x + 600, y: 0 }, 0)];
+    const vector = { x: a12.position.x - out.x, y: a12.position.y - out.y, z: 0 };
+    const paste = { package: packSelection(ed.model, { cabinetIds }), storeyId: a12.storeyId, vector };
+    for (const [name, params] of [
+      ['selection.copy', { cabinetIds, vector }],
+      ['clipboard.paste', paste],
+    ] as const) {
+      const count = Object.keys(ed.model.cabinets).length;
+      const r = ed.execute(name, params);
+      if (!r.ok) throw new Error(r.error.message);
+      expect(r.created).toHaveLength(1);
+      expect(Object.keys(ed.model.cabinets)).toHaveLength(count + 1);
+      expect(r.notes?.join()).toContain('celá nad střechou');
+      expect(checkIntegrity(ed.model, { errorsOnly: true })).toEqual([]);
+    }
   });
 });

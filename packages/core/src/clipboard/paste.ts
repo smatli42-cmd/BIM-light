@@ -35,12 +35,16 @@ export interface PasteOptions {
   /** Posun od polohy v balíčku (místo vložení − základní bod). */
   readonly vector: Vec3;
   readonly groups?: GroupCopyMode;
+  /** Nevynechávat skříň celou nad střechou (knihovna atypů odmítne celou položku sama). */
+  readonly keepHidden?: boolean;
 }
 
 export interface PasteResult {
   readonly model: Model;
   readonly created: Id[];
   readonly uses: readonly DefinitionUse[];
+  /** Upozornění (skříň vynechaná nad střechou). */
+  readonly notes?: readonly string[];
   /** Id prvku v balíčku → id jeho kopie v projektu (knihovna Moje atypy přepojí sestavu). */
   readonly copies: ReadonlyMap<Id, Id>;
 }
@@ -108,6 +112,7 @@ export function pastePackage(
     { ...sel, groups: o.groups ?? 'linked', storeyId: o.storeyId },
     [o.vector],
     ctx,
+    o.keepHidden,
   );
   const created = r.created.filter((id) => !t.temp.has(id));
   const fresh = Object.keys(r.model.groups).filter((id) => !t.model.groups[id]);
@@ -129,5 +134,5 @@ export function pastePackage(
     if (to) copies.set(from, to);
   }
   const all = [...created, ...fresh.filter((id) => !created.includes(id))];
-  return { model, created: all, uses: defs.uses, copies };
+  return { model, created: all, uses: defs.uses, copies, ...(r.notes && { notes: r.notes }) };
 }

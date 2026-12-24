@@ -57,6 +57,6 @@ export const clipboardPaste = defineCommand<ClipboardPasteParams>({
       : vec3(p.vector ?? { x: 0, y: 0 });
     const opts = { storeyId: p.storeyId, vector: v, ...(p.groups && { groups: p.groups }) };
     const r = pastePackage(model, pkg, opts, ctx);
-    return { model: r.model, created: r.created };
+    return { model: r.model, created: r.created, ...(r.notes && { notes: r.notes }) };
   },
 });

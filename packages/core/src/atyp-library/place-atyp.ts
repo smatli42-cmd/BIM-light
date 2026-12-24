@@ -33,7 +33,7 @@ interface Pasted {
 /** Vloží balíček atypu na podlaží bez posunu; vrací model a nový atyp. */
 function paste(model: Model, pkg: ClipPackage, storeyId: Id, ctx: CommandContext, lift = 0): Pasted {
   const src = entryCabinet(pkg);
-  const r = pastePackage(model, pkg, { storeyId, vector: { x: 0, y: 0, z: lift } }, ctx);
+  const r = pastePackage(model, pkg, { storeyId, vector: { x: 0, y: 0, z: lift }, keepHidden: true }, ctx);
   const id = r.copies.get(src.id);
   const cabinet = id ? r.model.cabinets[id] : undefined;
   if (!cabinet) fail('invalid', `Atyp „${src.name}“ z knihovny nejde vložit`);

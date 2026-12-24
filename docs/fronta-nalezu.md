@@ -254,5 +254,4 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | P5-1 | nízký | D | Popisky v řezech (kontrola rozdílu 2026-12-23): počet popisek typu nábytku (`label/usage.ts` `drafts`) zahrnuje i ty, které řez nebo pohled pro zakrytí nekreslí. |
 | P5-2 | nízký | B | Popisky v řezech: oblouková stěna, kterou rovina řezu protne dvakrát, dostane jen jednu značku (`section-label/stands.ts` `tallest`). |
 | R1224-1 | nízký | A | Dům s odskokem (po revizi 24. 12.): přesahuje-li mírnější střecha nad strmější, vrstvy se v malém klínu prostupují a výkaz ho počítá dvakrát. Zjištěno čtením kódu, neověřeno měřením. |
-| R1224-2 | nízký | A | Skříň celá nad střechou se odmítne při založení a vložení z knihovny, ale kopie nebo vložení ze schránky pod nižší střechu ji vytvoří (doplněk k RD-8). |
 | R1224-3 | nízký | C | Test nabídky kóty v Editoru 2D (`apps/web/e2e/editor-2d.spec.ts`) prošel v CI 24. 12. až napodruhé; příčina nezjištěna. |

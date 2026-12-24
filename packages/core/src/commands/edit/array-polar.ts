@@ -4,7 +4,6 @@
 import { translateShape, shapeVertices } from '../../drafting/transform.ts';
 import type { Similarity } from '../../group/placement.ts';
 import { regroupCopies, type GroupCopyMode } from '../../group/regroup.ts';
-import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { selectionGrips } from '../../transform/registry.ts';
 import { copySelectionBy } from '../../transform/shape-registry.ts';
@@ -12,6 +11,7 @@ import type { SelectionIds, Vec3 } from '../../transform/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail, type CommandContext } from '../types.ts';
 import { bySimilarity, draftOnly, draftsCenter, mapDrafts } from './draft-only.ts';
+import { dropAboveRoof } from '../cabinet/drop-hidden.ts';
 import { copyWithGroups, pickSelection } from './move-copy.ts';
 
 const MAX = 500;
@@ -104,11 +104,12 @@ export function polarCopies(model: Model, p: Sel, polar: PolarParams, ctx: Comma
   const n = Math.max(grips.length, 1);
   const mid = { x: grips.reduce((s, q) => s + q.x, 0) / n, y: grips.reduce((s, q) => s + q.y, 0) / n };
   const ts = polarTransforms(polar, mid);
-  const r = copySelectionBy(model, sel, ts, ctx);
+  const r = dropAboveRoof(model, copySelectionBy(model, sel, ts, ctx), ctx);
   const ids = Object.values(sel).flatMap((x) => [...(x ?? [])]);
   return {
     model: regroupCopies(model, r.model, ids, ts, r.maps, p.groups ?? 'linked', ctx),
-    created: r.created as Id[],
+    created: r.created,
+    notes: r.notes,
   };
 }
 
