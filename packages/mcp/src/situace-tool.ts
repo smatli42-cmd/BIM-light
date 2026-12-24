@@ -1,24 +1,36 @@
-// Nástroj mostu site_fetchBackdrops (navrh-situace kap. 7, etapa S1): stáhne z ČÚZK parcely a letecký snímek kolem stavby
-// a vloží je do situace. Stahuje most, projekt mění příkazy jádra přes command_run – v souboru i v připojeném
+// Nástroj mostu site_fetchBackdrops (navrh-situace kap. 7, etapy S1 a S2): stáhne z ČÚZK podklady výkresu kolem stavby
+// a vloží je do situace stejnými příkazy jako okno Přidat podklady. Stahuje most, projekt mění příkazy jádra přes command_run – v souboru i v připojeném
 // programu stejně. Adresy jsou pevný seznam v jádře, AI je nezadává.
 import {
   boxAround,
   CuzkError,
-  fetchPhoto,
-  fetchSiteParcels,
+  fetchAreas,
+  fetchPart,
   isAllowedUrl,
-  photoSize,
+  SHEET_PARTS,
+  SITE_PART_NAMES,
+  SITE_PARTS,
   SITE_SHEETS,
+  storeCommands,
+  type CadastreArea,
   type DownloadRequest,
-  type JtskBox,
+  type FetchedParts,
   type JtskPoint,
+  type SitePart,
   type SiteSheet,
   type ToolDescription,
 } from '@bim-light/core';
 import { error, text, type McpResult } from './result.ts';
 
 export const SITUACE_TOOL = 'site.fetchBackdrops';
-const HOST = 'ags.cuzk.gov.cz (ČÚZK)';
+const HOST = 'ags.cuzk.gov.cz a services.cuzk.gov.cz (ČÚZK)';
+
+const partOption = (part: SitePart) => {
+  const sheets = SITE_SHEETS.filter((s) => SHEET_PARTS[s.key].includes(part)).map((s) => s.key);
+  const by =
+    sheets.length === SITE_SHEETS.length ? 'ano' : sheets.length ? `ano u ${sheets.join(', ')}` : 'ne';
+  return { type: 'boolean', description: `${SITE_PART_NAMES[part].toLocaleLowerCase('cs')} (výchozí ${by})` };
+};
 
 export const SITUACE_TOOLS: readonly ToolDescription[] = [
   {
@@ -27,8 +39,11 @@ export const SITUACE_TOOLS: readonly ToolDescription[] = [
       `Stáhne podklady situace z internetu: dotaz jde jen na ${HOST} a odejde v něm jen výřez mapy v S-JTSK, žádný údaj ` +
       'o projektu ani uživateli. Výřez je kolem stavby (poloha projektu), nebo kolem center; velikost a jemnost podle ' +
       'výkresu sheet: c1 = širší vztahy 780 × 554 m, c2 = katastrální situace 195 × 138 m, c3 = koordinační situace ' +
-      '113 × 80 m. Parcely uloží do projektu, snímek přidá a zapne v pohledu viewId (situace.create). dryRun: true jen ' +
-      'řekne, co a kam by odešlo. Když jedna služba neodpoví, druhý podklad zůstane.',
+      '113 × 80 m. Podle výkresu se vyberou i podklady (parcely, katastrální mapa v ostrých čarách, názvy ulic, letecký ' +
+      'snímek, topografická mapa), každý jde zapnout nebo vypnout. Uloží je do projektu a zapne v pohledu viewId ' +
+      '(situace.create); vzhled výkresu pak nastaví situace.applyPreset. Území bez digitální mapy vrátí u cadastre důvod: ' +
+      'nabídni uživateli obrázek mapy (picture: true). dryRun: true jen řekne, co a kam by odešlo. Když jedna služba ' +
+      'neodpoví, ostatní podklady zůstanou. Vlastníky nestahuje.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -39,8 +54,7 @@ export const SITUACE_TOOLS: readonly ToolDescription[] = [
           items: { type: 'number' },
           description: 'střed výřezu [východ, sever] v m S-JTSK (záporné); chybí = střed stavby',
         },
-        parcels: { type: 'boolean', description: 'parcely a čísla (výchozí ano)' },
-        photo: { type: 'boolean', description: 'letecký snímek (výchozí ano)' },
+        ...Object.fromEntries(SITE_PARTS.map((p) => [p, partOption(p)])),
         dryRun: { type: 'boolean', description: 'nic nestahovat, jen říct, kam se dotaz pošle' },
       },
       required: ['sheet'],
@@ -84,28 +98,61 @@ const attempt = async <T>(what: () => Promise<T>): Promise<T | { error: string }
   }
 };
 
-/** Stažený podklad: zápis do projektu vrátí, co se povedlo. */
-type Write = () => Promise<Record<string, unknown>>;
-
-async function parcels(run: Run, box: JtskBox, fetched: string): Promise<Write> {
-  const got = await fetchSiteParcels({ download }, box);
-  return async () => {
-    await call(run, 'site.setParcels', { parcels: got.parcels.map((p) => ({ ...p, fetched })), box });
-    return { count: got.parcels.length, numbersFromCadastre: got.labels };
-  };
+/** Co se podařilo, čísly pro AI. */
+function summary(part: SitePart, got: FetchedParts): Record<string, unknown> {
+  if (part === 'parcels') return { count: got.parcels?.length };
+  if (part === 'cadastre')
+    return {
+      lines: got.cadastre?.lines.length,
+      marks: got.cadastre?.marks.length,
+      dated: got.cadastre?.dated,
+    };
+  if (part === 'names') return { streets: got.names?.streets.length, addresses: got.names?.addresses.length };
+  return { kB: Math.round((got[part]?.length ?? 0) / 1024) };
 }
 
-async function photo(run: Run, box: JtskBox, s: SiteSheet, fetched: string, viewId: unknown): Promise<Write> {
-  const data = await fetchPhoto({ download }, box, photoSize(s));
-  const image = { box, data, origin: 'cuzk', fetched };
-  return async () => {
-    await call(run, 'site.addBackdrop', { image, ...(typeof viewId === 'string' && { viewId }) });
-    return { kB: Math.round(data.length / 1024), metresPerPoint: s.pixel };
-  };
-}
+type Result = FetchedParts | { readonly error: string };
+const failed = (r: Result): r is { readonly error: string } => 'error' in r;
 
 const isPoint = (v: unknown): v is JtskPoint =>
   Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number');
+
+interface Order {
+  readonly parts: readonly SitePart[];
+  readonly sheet: SiteSheet;
+  readonly box: ReturnType<typeof boxAround>;
+  readonly viewId: string | undefined;
+}
+
+/** Stáhne podklady a uloží je; výpadek jedné služby ostatní nezahodí. Jedno stažení = jeden krok Zpět. */
+async function fetchAll(run: Run, inBatch: InBatch, { parts, sheet, box, viewId }: Order) {
+  const net = { download };
+  const now = new Date();
+  const day = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  const mapped = parts.includes('parcels') || parts.includes('cadastre');
+  const known = mapped ? await attempt(() => fetchAreas(net, box)) : [];
+  const areas = Array.isArray(known) ? (known as CadastreArea[]) : undefined;
+  const order = { box, sheet, size: sheet, ...(areas && { areas }) };
+  const got = await Promise.all(
+    parts.map(async (p): Promise<[SitePart, Result]> => [p, await attempt(() => fetchPart(net, p, order))]),
+  );
+  return inBatch(async () => {
+    const out: Record<string, unknown> = {};
+    for (const [part, r] of got) {
+      if (failed(r)) {
+        out[part] = r;
+        continue;
+      }
+      out[part] = await attempt(async () => {
+        const all = { ...r, ...(areas && { areas }) };
+        for (const [name, params] of storeCommands(all, box, day, viewId))
+          await call(run, name, { ...params });
+        return summary(part, r);
+      });
+    }
+    return out;
+  });
+}
 
 /** Zápisy `write` jako jeden krok Zpět; uvnitř dávky, kterou otevřela AI, se k ní jen přidají. */
 export type InBatch = <T>(write: () => Promise<T>) => Promise<T>;
@@ -125,19 +172,11 @@ export async function fetchBackdrops(
     if (!center)
       return error('invalid', 'Projekt nemá polohu v S-JTSK (project.setGeoreference) – nebo zadej center');
     const box = boxAround(center, sheet);
-    const want = { parcels: args['parcels'] !== false, photo: args['photo'] !== false };
-    const sent = { to: HOST, sent: 'jen výřez mapy', box, ...want };
+    const parts = SITE_PARTS.filter((p) => args[p] ?? SHEET_PARTS[sheet.key].includes(p));
+    const sent = { to: HOST, sent: 'jen výřez mapy', box, parts };
     if (args['dryRun'] === true) return { content: [text({ dryRun: true, ...sent })] };
-    const now = new Date();
-    const day = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-    // Výpadek jedné služby druhý podklad nezahodí. Zapisuje se až po stažení všeho: jedno stažení = jeden krok Zpět.
-    const [p, f] = await Promise.all([
-      want.parcels ? attempt(() => parcels(run, box, day)) : null,
-      want.photo ? attempt(() => photo(run, box, sheet, day, args['viewId'])) : null,
-    ]);
-    const store = async (w: Write | { error: string } | null) => (typeof w === 'function' ? attempt(w) : w);
-    const out = await inBatch(async () => ({ ...sent, parcels: await store(p), photo: await store(f) }));
-    return { content: [text(out)] };
+    const viewId = typeof args['viewId'] === 'string' ? args['viewId'] : undefined;
+    return { content: [text({ ...sent, ...(await fetchAll(run, inBatch, { parts, sheet, box, viewId })) })] };
   } catch (e) {
     if (e instanceof CuzkError) return error('invalid', e.message);
     throw e;

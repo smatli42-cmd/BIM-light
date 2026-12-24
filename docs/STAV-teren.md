@@ -51,7 +51,12 @@ Terén je `IfcGeographicElement` TERRAIN v `IfcSite`, poloha `IfcMapConversion` 
     (jako bod 6). Projekt bez polohy ji nemá; terén a parcely se pak vynechají a zpráva to řekne.
 16. **Export IFC, pozemek:** projekt s terénem nebo parcelami má `IfcSite` s GlobalId z modelu, ostatní odvozené jako dosud.
 
+## Z T1b hotovo v situaci S2 (2026-12-24)
+
+Jen vrstevnice pro výkres C.3: `terrain/contours.ts` je počítá z trojúhelníků terénu, každá pátá je silnější a má výšku.
+Rozteč 0,5 až 5 m má pohled Situace. Zbytek T1b hotový není.
+
 ## Zatím nejde
 
-- Terén v půdorysu, řezu, pohledu a na výkrese (T1b), zaměření a DXF (T1c), úpravy a výkopy.
+- Terén v půdorysu, řezu a pohledu (T1b), zaměření a DXF (T1c), úpravy a výkopy.
 - Stažení z ČÚZK přes most k AI (`packages/mcp`); AI vloží výšky, které dostane.

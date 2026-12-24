@@ -62,7 +62,7 @@ it('navrh-situace S1 7 a 9: dryRun nic nepošle; parcely přijdou i bez snímku;
     photo: { error: expect.stringMatching(/není dostupná/) },
   });
   for (const [url] of fetch.mock.calls) {
-    expect(url).toMatch(/^https:\/\/ags\.cuzk\.gov\.cz\//);
+    expect(url).toMatch(/^https:\/\/(ags|services)\.cuzk\.gov\.cz\//);
     expect(decodeURIComponent(url)).not.toMatch(/dum|Situace/i);
   }
   const rows = await call('command_run', { name: 'site.parcels', args: {}, fields: ['number'] });
@@ -84,7 +84,7 @@ it('základy 6: jedno stažení je jeden krok Zpět; prázdné parcely nesmažou
     return Promise.resolve(new Response(body));
   });
   const done = await call('site_fetchBackdrops', { sheet: 'c3' });
-  expect(done).toMatchObject({ parcels: { count: 1 }, photo: { metresPerPoint: expect.any(Number) } });
+  expect(done).toMatchObject({ parcels: { count: 1 }, photo: { kB: expect.any(Number) } });
   expect(await numbers()).not.toBe(before);
   await call('history_undo', {});
   expect(await numbers()).toBe(before);
@@ -93,4 +93,38 @@ it('základy 6: jedno stažení je jeden krok Zpět; prázdné parcely nesmažou
   const empty = await call('site_fetchBackdrops', { sheet: 'c3', photo: false });
   expect(empty).toMatchObject({ parcels: { error: expect.stringMatching(/mapa tu není/) } });
   expect(await numbers()).toBe(before);
+});
+
+it('navrh-situace S2 6: území bez digitální mapy vrátí důvod, obrázek mapy se stáhne na pokyn', async () => {
+  const call = await project();
+  const areas = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        geometry: null,
+        properties: { kod: 670553, nazev: 'Vzorov', existujedigitalnimapa: '0' },
+      },
+    ],
+  };
+  const asked: string[] = [];
+  vi.stubGlobal('fetch', (url: string) => {
+    asked.push(url);
+    const q = new URL(url).searchParams;
+    if (url.includes('MapServer/7')) return Promise.resolve(new Response(JSON.stringify(areas)));
+    if (url.includes('wms.asp'))
+      return Promise.resolve(new Response(jpeg(Number(q.get('WIDTH')), Number(q.get('HEIGHT')))));
+    return Promise.resolve(new Response(JSON.stringify(PARCELS)));
+  });
+  const only = { sheet: 'c2', parcels: false, names: false, photo: false };
+  const plan = await call('site_fetchBackdrops', { ...only, dryRun: true });
+  expect(plan).toMatchObject({ parts: ['cadastre'] });
+  expect(asked).toEqual([]);
+  const none = await call('site_fetchBackdrops', only);
+  expect(none).toMatchObject({ cadastre: { error: expect.stringMatching(/^Území Vzorov nemá digitální/) } });
+  expect(asked.some((u) => u.includes('/dxf/'))).toBe(false);
+  const done = await call('site_fetchBackdrops', { ...only, cadastre: false, picture: true });
+  expect(done).toMatchObject({ picture: { kB: expect.any(Number) } });
+  const sources = await call('command_run', { name: 'site.sources', args: {} });
+  expect(JSON.stringify(sources)).toMatch(/"kind":\s*"cadastre"/);
 });
