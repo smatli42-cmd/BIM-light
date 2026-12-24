@@ -37,7 +37,7 @@ export const SLAB_TYPE_LIBRARY: readonly LibrarySlabType[] = [
     key: 'rc-base-300',
     name: 'ŽB základová deska 300',
     mark: 'D2',
-    slabFunction: 'structure',
+    slabFunction: 'base',
     loadBearing: true,
     layers: [L('gravel', 150, 'finish'), L('reinforced-concrete', 300, 'core')],
   },

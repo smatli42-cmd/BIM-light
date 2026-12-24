@@ -8,11 +8,16 @@ import type { ElementBase, LibraryRef } from '../model/types.ts';
 import type { EdgeStrip, SlabDrainage } from '../flat-roof/types.ts';
 
 /**
- * Funkce desky: nosná deska (strop, základová deska), skladba podlahy, strop podkroví (napojí se na střechu),
- * plochá střecha (IfcSlab ROOF, plocha-strecha P1 – spád, vpusti).
+ * Funkce desky: nosná deska (strop), skladba podlahy, strop podkroví (napojí se na střechu), plochá střecha
+ * (IfcSlab ROOF, plocha-strecha P1 – spád, vpusti), základová deska (IfcSlab BASESLAB, návrh základů 3.7) –
+ * chová se jako nosná.
  */
-export type SlabFunction = 'structure' | 'floor' | 'ceiling' | 'roof';
-export const SLAB_FUNCTIONS: readonly SlabFunction[] = ['structure', 'floor', 'ceiling', 'roof'];
+export type SlabFunction = 'structure' | 'floor' | 'ceiling' | 'roof' | 'base';
+export const SLAB_FUNCTIONS: readonly SlabFunction[] = ['structure', 'floor', 'ceiling', 'roof', 'base'];
+
+/** Nosná deska: strop nebo základová deska (stejné výšky, spoje a priority; liší se jen název a IFC). */
+export const isStructural = (s: { readonly slabFunction: SlabFunction }): boolean =>
+  s.slabFunction === 'structure' || s.slabFunction === 'base';
 
 /**
  * Napojení stropu na šikmou střechu (pokyn uživatele 2026-12-01, vzor Archicad, základ 24): uložený vztah,

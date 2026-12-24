@@ -157,4 +157,7 @@ export const DEV_STEPS: Migrations = {
   158: (data) => data,
   // 159 → 160 (bez převodu): díl šablony předmětu má sloučení `join` a tvary `sweep` (dráha) a `trim` (lem, šev).
   159: (data) => data,
+  // 160 → 161 (bez převodu): základ má tvar patka (místo `point`, délka částí, odsazení Y, natočení), spára patky
+  // je nepovinná, vztah `foundation` vede i na sloupek a deska má funkci `base` (základová).
+  160: (data) => data,
 };

@@ -36,7 +36,8 @@ export function projectV16toV17(input: Obj): Obj {
   for (const item of SLAB_TYPE_LIBRARY) {
     const ids = { type: `slab-type-${item.key}`, composition: `slab-${item.key}` };
     const { type, composition } = slabTypeFromLibrary(item, mats, ids);
-    slabTypes[type.id] = type;
+    // Funkci základová deska formát 17 neznal (přibyla ve 161).
+    slabTypes[type.id] = type.slabFunction === 'base' ? { ...type, slabFunction: 'structure' } : type;
     compositions[composition.id] = composition;
   }
   return { ...data, slabTypes, compositions };
