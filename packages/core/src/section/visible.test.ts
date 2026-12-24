@@ -5,6 +5,7 @@ import { vec } from '../geometry/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { sectionContent } from './content.ts';
 import { drawSection } from './draw.ts';
+import { sectionPickBox } from './pick.ts';
 
 /** Čáry prvku na výkrese řezu: [u0, z0, u1, z1]. */
 const lines = (f: Fixture, sectionId: string, id: string) =>
@@ -67,6 +68,39 @@ it('revize 12-24 RV-34: rozsah výšky řezu: řezané okno končí na horní me
   const s = make(f, 'section.create', { start: vec(6000, -1000), end: vec(6000, 1000), range });
   expect(top(lines(f, s, win))).toBeLessThanOrEqual(1500);
   expect(sectionContent(f.model, f.model.sections[s]!).fills[0]?.top).toBeLessThanOrEqual(1500);
+});
+
+it('revize 12-24 RV-34: okno celé nad rozsahem výšky nejde v řezu vybrat ani rámečkem', () => {
+  const f = fixture();
+  const { wall, win } = wallWithWindow(f);
+  const low = { bottom: -500, top: 600 };
+  const id = make(f, 'section.create', { start: vec(0, -1000), end: vec(8000, -1000), range: low });
+  const s = f.model.sections[id]!;
+  for (const crossing of [true, false]) {
+    expect(sectionPickBox(f.model, s, vec(100, 100), vec(300, 300), crossing)).not.toContain(win);
+    expect(sectionPickBox(f.model, s, vec(-900, -900), vec(9000, 5000), crossing)).toEqual([wall]);
+  }
+});
+
+it('revize 12-24 RV-34: hloubka pohledu končí uvnitř ostění: v otvoru stěny je vidět i okno', () => {
+  const f = fixture();
+  const { wall, win } = wallWithWindow(f);
+  // Pohled končí 10 mm za osou čáry stěny, rám okna je hlouběji.
+  const s = make(f, 'section.create', { start: vec(0, -1000), end: vec(8000, -1000), depth: 1010 });
+  expect(lines(f, s, wall).length).toBeGreaterThan(0);
+  expect(lines(f, s, win).length).toBeGreaterThan(0);
+});
+
+it('revize 12-24 RV-34: okno v šikmé stěně zčásti za hloubkou pohledu se kreslí po její mez', () => {
+  const f = fixture();
+  const wall = f.line(vec(0, 0), vec(8000, 4000));
+  const win = make(f, 'window.place', { wallId: wall, template: 'okno-1k', offset: 4000 });
+  // Stěna je v hloubce 1000 + u / 2; mez 3000 padne do šířky okna (u asi 3580–4380).
+  const s = make(f, 'section.create', { start: vec(0, -1000), end: vec(8000, -1000), depth: 3000 });
+  const right = (id: string) => Math.max(...lines(f, s, id).flatMap(([a = 0, , b = 0]) => [a, b]));
+  expect(lines(f, s, win).length).toBeGreaterThan(0);
+  expect(right(win)).toBeLessThan(4200);
+  expect(Math.abs(right(wall) - right(win))).toBeLessThan(400);
 });
 
 /** Leží některá vodorovná čára přes bod u? */

@@ -43,14 +43,19 @@ function positivePart(ring: readonly Vec2[], gap: (p: Vec2) => number): Vec2[] {
 /** Kusy rozdělené svislicemi v místech, kde se líc láme (v pásu mezi nimi je hloubka lineární). */
 function strips(pieces: readonly (readonly Vec2[])[], us: readonly number[]): (readonly Vec2[])[] {
   if (!us.length) return [...pieces];
-  const xs = [-BIG, ...[...new Set(us)].sort((a, b) => a - b), BIG];
-  return pieces.flatMap((r) =>
-    xs
+  const all = [...new Set(us)].sort((a, b) => a - b);
+  return pieces.flatMap((r) => {
+    // Jen zlomy uvnitř kusu – oblá stěna jich má desítky, kus většinou žádný.
+    const [u0, u1] = [Math.min(...r.map((p) => p.x)), Math.max(...r.map((p) => p.x))];
+    const inner = all.filter((u) => u > u0 + 1e-3 && u < u1 - 1e-3);
+    if (!inner.length) return [r];
+    const xs = [-BIG, ...inner, BIG];
+    return xs
       .slice(1)
       .flatMap((x1, i) =>
         clipRect(planePolygon(r), rect(xs[i] as number, -BIG, x1, BIG)).map((g) => g.outer),
-      ),
-  );
+      );
+  });
 }
 
 /** Smyčky ploch ostatních prvků, které zakryjí plochu `p`. */
