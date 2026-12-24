@@ -3,12 +3,12 @@
 import { pointAt } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { ringArea } from '../outline2d/union.ts';
 import type { Slab } from '../slab/types.ts';
 import { foundation, type FootingSolved } from './foundation.ts';
-import { slabOver } from './levels.ts';
+import { slabCoreBottom, slabOver } from './levels.ts';
 import { footingQuantities, round2 } from './quantities.ts';
 import { footingMark } from './resolve.ts';
+import { slabLayerVolume } from './slab-cuts.ts';
 
 export interface FoundationRow {
   readonly label: string;
@@ -36,11 +36,10 @@ export function slabCoreThickness(m: Model, s: Slab): number {
   return layers.filter((l) => l.function === 'core').reduce((t, l) => t + l.thickness, 0);
 }
 
-/** Objem nosné vrstvy desky (m³). */
+/** Objem nosné vrstvy desky bez pasů, které jí procházejí (m³). */
 export function slabVolume(m: Model, s: Slab): number {
-  const core = slabCoreThickness(m, s);
-  const holes = (s.holes ?? []).reduce((t, h) => t + Math.abs(ringArea(h)), 0);
-  return ((Math.abs(ringArea(s.outline)) - holes) * core) / 1e9;
+  const bottom = slabCoreBottom(m, s);
+  return slabLayerVolume(m, s, bottom, bottom + slabCoreThickness(m, s));
 }
 
 /** Součty podle klíče v pořadí prvního výskytu. */

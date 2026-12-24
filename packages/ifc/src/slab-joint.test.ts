@@ -134,7 +134,7 @@ it('revize 12-24 RV-41: vyloučený strop nenechá ve stěně díru, vyloučená
 it('revize 12-24 RV-74: štěrk desky v IFC i ve výkazu končí u líce pasu jako ve 3D', async () => {
   const m = buildSample(FOUNDATION, sequentialIds());
   const slab = Object.values(m.elements).find(
-    (e): e is Slab => e.category === 'slab' && footingSlabCuts(m, e, null).length > 0,
+    (e): e is Slab => e.category === 'slab' && footingSlabCuts(m, e).length > 0,
   )!;
   const layers = m.compositions[m.slabTypes[slab.typeId]!.compositionId]!.layers;
   // Ručně: každá vrstva = plocha desky × tloušťka, štěrk bez půdorysu pasů ve své výšce (pasy bez průniků).

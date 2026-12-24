@@ -124,7 +124,7 @@ function writePset(c: IfcContext, m: Model, s: Slab, entity: Raw, reference: str
 function body(c: IfcContext, m: Model, s: Slab): Raw {
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
   // Bez vrstev stěn přes čelo stropu; ostrovy podlahy (sloup v místnosti) = vnitřní křivky profilu.
-  // Štěrk a podsyp končí u líce základu: deska se tam rozdělí po výškách (stejný výpočet jako 3D a výkaz).
+  // Deska končí u líce základu: tam se rozdělí po výškách (stejný výpočet jako 3D a výkaz).
   const { bottom } = slabLevels(m, s);
   const at = (dz: number) =>
     dz < 0.01

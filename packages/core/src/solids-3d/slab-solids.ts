@@ -45,15 +45,15 @@ export function slabSolids(
       bottom: lv.bottom - 1,
       top: lv.top + 1,
     })),
+    // Deska končí u líce základu, který jí prochází (návrh základů 3.7).
+    ...footingCutters(model, slab),
   ];
   let z = lv.bottom;
   return comp.layers.flatMap((layer) => {
     const z0 = z;
     z += layer.thickness;
     const materialId = layer.materialId ?? null;
-    // Štěrk a podsyp končí u líce základu (návrh základů 3.7).
-    const footings = footingCutters(model, slab, materialId);
-    const slabs = sliceLayer([slab.outline], z0, z, [...cutters, ...footings]);
+    const slabs = sliceLayer([slab.outline], z0, z, cutters);
     if (!slabs.length) return [];
     const mat = materialId ? model.materials[materialId] : undefined;
     return [

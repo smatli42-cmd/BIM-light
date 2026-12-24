@@ -109,7 +109,7 @@ export function slabKey(m: Model, view: GraphicView, d: SlabElement, stamp: Stam
     slabLevels(m, d),
     slabHoles(m, view, d.id),
     slabCutsByWalls(m, d.id),
-    footingCutters(m, d, null),
+    footingCutters(m, d),
     type && m.compositions[type.compositionId],
     m.materials,
   ];

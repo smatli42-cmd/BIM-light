@@ -82,6 +82,8 @@ export type MemberKind =
 export interface SectionJoin {
   readonly order: number;
   readonly resolve: boolean;
+  /** Druhy, které ořízne vždy, i když mají materiál vyšší úrovně (základ prochází deskou). */
+  readonly through?: readonly string[];
 }
 
 export interface CrossRules {

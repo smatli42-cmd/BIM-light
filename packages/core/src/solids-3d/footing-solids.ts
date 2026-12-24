@@ -1,5 +1,5 @@
-// 3D tělesa základů: hranoly částí ze společného výpočtu (footing/foundation.ts) v barvě materiálu. Základ, který
-// zakrývá vrstvu desky pod nosnou částí (štěrk), ji vyřízne (návrh základů 3.7).
+// 3D tělesa základů: hranoly částí ze společného výpočtu (footing/foundation.ts) v barvě materiálu. Základ
+// procházející deskou ji vyřízne (návrh základů 3.7).
 import type { MultiPolygon } from 'polygon-clipping';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import { FOOTING_SUBJECT } from '../footing/draw-plan.ts';
@@ -57,9 +57,9 @@ export function footingSolids3d(m: Model, f: ShownFooting): Solid[] {
   return withLook(solids, f.look);
 }
 
-/** Čím základy vyříznou vrstvu desky z materiálu `materialId` (jen materiál s nižší předností). */
-export const footingCutters = (m: Model, slab: Slab, materialId: Id | null): Cutter[] =>
-  footingSlabCuts(m, slab, materialId).map((c) => ({
+/** Čím základy vyříznou desku, kterou procházejí. */
+export const footingCutters = (m: Model, slab: Slab): Cutter[] =>
+  footingSlabCuts(m, slab).map((c) => ({
     footprint: c.shape.outer,
     bottom: c.bottom,
     top: c.top,

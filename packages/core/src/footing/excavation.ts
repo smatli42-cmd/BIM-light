@@ -10,6 +10,7 @@ import { groundPads } from './stair-pads.ts';
 import { bodyVolume } from './quantities.ts';
 import { isFloorSlab, slabCoreBottom } from './levels.ts';
 import { cleanRing, snapRing } from './rings.ts';
+import { slabLayerVolume } from './slab-cuts.ts';
 
 export type ExcavationKind = 'trench' | 'pit' | 'pad';
 
@@ -62,9 +63,8 @@ function trenches(m: Model, storeyId: Id | undefined): Excavation[] {
   });
 }
 
-/** Jáma pod základovou deskou: spodní líc štěrku; základy procházející štěrkem se z něj odečtou. */
+/** Jáma pod základovou deskou: spodní líc štěrku; základy procházející deskou se z ní odečtou. */
 function slabPits(m: Model, storeyId: Id | undefined): Excavation[] {
-  const bodies = foundation(m).flatMap((s) => s.bodies);
   return allSlabs(m).flatMap((slab): Excavation[] => {
     if (storeyId && slab.storeyId !== storeyId) return [];
     if (slab.variant.kind !== 'main' || !isFloorSlab(m, slab)) return [];
@@ -81,10 +81,8 @@ function slabPits(m: Model, storeyId: Id | undefined): Excavation[] {
     const rows: ExcavationLayer[] = [];
     for (const l of layers) {
       if (z >= below - 0.5) break;
-      const mid = z + l.thickness / 2;
-      const through = mergedOutline(bodies.filter((b) => b.z0 < mid && b.z1 > mid));
-      const inside = Math.max(0, area - polygonsArea(through));
-      rows.push({ materialId: l.materialId, thickness: l.thickness, volume: (inside * l.thickness) / 1e9 });
+      const volume = slabLayerVolume(m, slab, z, z + l.thickness);
+      rows.push({ materialId: l.materialId, thickness: l.thickness, volume });
       z += l.thickness;
     }
     return [
@@ -95,7 +93,7 @@ function slabPits(m: Model, storeyId: Id | undefined): Excavation[] {
         area,
         workspace: 0,
         layers: rows,
-        structures: (area * (top - below)) / 1e9,
+        structures: slabLayerVolume(m, slab, below, top),
         sourceIds: [slab.id],
       },
     ];

@@ -130,11 +130,11 @@ export const BUILD_KINDS = {
   },
   /**
    * Základ (návrh základů, etapa Z1): obrys se počítá ze stěny a jejích napojení, posun ho osamostatní
-   * (movers-footing.ts). V řezu má přednost před štěrkem pod deskou (návrh 3.7).
+   * (movers-footing.ts). V řezu prochází deskou i štěrkem pod ní (návrh 3.7).
    */
   footing: {
     ...PLAIN_RULES,
-    sectionJoin: { order: 5, resolve: true },
+    sectionJoin: { order: 5, resolve: true, through: ['slab'] },
     part: 'footings',
     category: 'footing',
     home: 'storey',

@@ -28,13 +28,16 @@ function kindOf(model: Model, id: Id): ElementKind | null {
 interface Ranked {
   readonly item: number;
   readonly id: Id;
+  readonly kind: ElementKind | null;
   readonly join: SectionJoin;
   readonly rank: number;
   readonly rings: readonly (readonly Vec2[])[];
 }
 
-/** Má kus `a` přednost před kusem `b` (a ořízne b)? Úroveň materiálu, pořadí druhu, id prvku. */
+/** Má kus `a` přednost před kusem `b` (a ořízne b)? Průchozí druh (`through`), úroveň materiálu, pořadí druhu, id prvku. */
 function wins(a: Ranked, b: Ranked): boolean {
+  const [over, under] = [a.join.through?.includes(b.kind ?? ''), b.join.through?.includes(a.kind ?? '')];
+  if (over || under) return !!over;
   if (a.rank !== b.rank) return a.rank > b.rank;
   if (a.join.order !== b.join.order) return a.join.order > b.join.order;
   return a.id < b.id;
@@ -43,6 +46,7 @@ function wins(a: Ranked, b: Ranked): boolean {
 const ranked = (model: Model, item: number, id: Id, join: SectionJoin, p: CutPiece): Ranked => ({
   item,
   id,
+  kind: kindOf(model, id),
   join,
   rank: joinRank(model, p.materialId),
   rings: p.shapes.map((s) => s.outer),
