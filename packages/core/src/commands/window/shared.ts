@@ -64,7 +64,7 @@ export function createFromTemplate(m: Model, key: string, newId: IdGenerator, na
     ...base,
     id: newId(),
     mark: nextMark(m, tpl.kind),
-    ...(name ? { name: freeWindowTypeName(m, name) } : {}),
+    name: freeWindowTypeName(m, name || base.name),
   };
 }
 

@@ -107,10 +107,8 @@ test(`${M} / K1: tři varování, oprava tlačítkem je hned smaže, meze jdou z
   await expect(issues).toHaveCount(1);
 });
 
-test(`${M} / V1: výkaz základů z nového výkazu – beton a bednění`, async ({ page }) => {
+test(`${M} / V1: výkaz základů mezi výchozími výkazy – beton a bednění`, async ({ page }) => {
   await start(page, 'zaklady');
-  await id(page, 'schedule-source').selectOption('footings');
-  await id(page, 'schedule-new').click();
   await id(page, 'open-schedule-Výkaz základů').click();
   const row = page.getByRole('row', { name: /základový pas vnitřní/ });
   await expect(row).toContainText('3,16');

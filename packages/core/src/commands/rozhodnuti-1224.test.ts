@@ -112,6 +112,8 @@ describe(`${N} / bod 41 (16-4, 17-3): názvy a značky typů oken a desek`, () =
     const names = copies.map((id) => f.model.windowTypes[id]!.name);
     const base = f.model.windowTypes[a]!.name;
     expect(names).toEqual([`${base} kopie`, `${base} kopie (2)`, `${base} kopie (3)`]);
+    const [second = ''] = f.run('windowType.create', { template: 'okno-1k' });
+    expect(f.model.windowTypes[second]!.name).toBe(`${base} (2)`);
     expect(refused(f, 'windowType.update', { typeId: copies[0], name: base })).toMatch(/už v projektu je/);
   });
 
