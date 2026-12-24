@@ -12,6 +12,8 @@ import type { Id } from '../ids/index.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
 import { templateProfileIds } from '../item-template/profiles-used.ts';
 import type { Model } from '../model/types.ts';
+import { filterFor } from '../schedule/filter-scope.ts';
+import type { ScheduleFilter } from '../schedule/types.ts';
 import { cleanView } from '../template/strip.ts';
 import { GLOBAL_ITEMS, globalItem } from './globals.ts';
 import { GLOBALS_PART, partOf, STANDARDS_PARTS, STANDARDS_SLOTS, type StandardsPart } from './parts.ts';
@@ -139,8 +141,7 @@ function withKnownStoreys(slot: string, rec: Def, storeys: ReadonlyMap<Id, Id>):
     return { ...rec, storeyIds: ids.length ? ids : null };
   }
   if (slot === 'schedules') {
-    const filter = rec['filter'] as { storeyIds: readonly Id[] };
-    return { ...rec, filter: { ...filter, storeyIds: known(filter.storeyIds) } };
+    return { ...rec, filter: filterFor(rec['filter'] as ScheduleFilter, (id) => storeys.has(id)) };
   }
   return rec;
 }

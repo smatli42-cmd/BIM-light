@@ -5,6 +5,7 @@ import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import { buildSample } from '../samples/build.ts';
 import { HOUSE } from '../samples/house.ts';
+import { packStandards } from '../standards/package.ts';
 import { builtinTemplate, builtinTemplates, BUILTIN_BASIC, BUILTIN_HOUSE } from './builtin.ts';
 import { parseTemplate, serializeTemplate } from './file.ts';
 import { projectFromTemplate } from './new-project.ts';
@@ -122,6 +123,36 @@ describe('navrh-sablony-pohledy / část 4.2: nový projekt ze šablony', () => 
     expect(Object.keys(m.wallTypes)).toEqual(Object.keys(house.wallTypes));
     expect(Object.keys(m.display.styles)).toEqual(Object.keys(house.display.styles));
     expect(errors(m)).toEqual([]);
+  });
+});
+
+describe('revize 2026-12-24 RD-54: výkaz s výběrem podlaží, místností nebo skříní', () => {
+  const schedule = Object.values(house.schedules)[0];
+  const storeys = Object.values(house.storeys);
+  const ground = storeys.find((s) => s.elevation === 0)?.id ?? '';
+  const upper = storeys.find((s) => s.elevation > 0)?.id ?? '';
+  const filter = { ...schedule?.filter, storeyIds: [ground, upper], roomIds: ['m1'], cabinetIds: ['s1'] };
+  const source = { ...house, schedules: { x: { ...schedule, id: 'x', filter } } } as Template['project'];
+
+  it('RD-54: šablona bez prvků nechá jen svoje podlaží a výběr místností a skříní zruší', () => {
+    const all = templateModel(source).schedules['x']?.filter;
+    expect(all?.storeyIds).toEqual([ground, upper]);
+    const one = templateModel(source, { storeys: false, views: true, elements: false }).schedules['x']
+      ?.filter;
+    expect(one?.storeyIds).toEqual([ground]);
+    expect(one?.roomIds ?? one?.cabinetIds).toBeUndefined();
+  });
+
+  it('RD-54: šablona s prvky výběr nechá beze změny', () => {
+    const kept = templateModel(source, { storeys: true, views: true, elements: true });
+    expect(kept.schedules).toBe(source.schedules);
+  });
+
+  it('RD-54: převzetí nastavení do jiného projektu nepřenese výběr cizích podlaží, místností a skříní', () => {
+    const target = createEmptyProject(sequentialIds(5), 'cíl');
+    const f = packStandards(source, target).model.schedules['x']?.filter;
+    expect(f?.roomIds ?? f?.cabinetIds).toBeUndefined();
+    expect(f?.storeyIds).not.toContain(upper);
   });
 });
 

@@ -7,6 +7,7 @@ import type { RecordPart } from '../integrity/names.ts';
 import { RECORD_PARTS } from '../integrity/names.ts';
 import type { Model, Storey } from '../model/types.ts';
 import { DEFINITION_PARTS } from '../rules/parts.ts';
+import { filterFor } from '../schedule/filter-scope.ts';
 import type { View } from '../view/types.ts';
 import type { View3d } from '../view-3d/types.ts';
 import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from './types.ts';
@@ -63,6 +64,10 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
     const ids = v.storeyIds?.filter((id) => storeyIds.has(id)) ?? null;
     return { ...v, storeyIds: ids && ids.length ? ids : null };
   });
+  const schedules = Object.values(model.schedules).map((s) => ({
+    ...s,
+    filter: filterFor(s.filter, (id) => storeyIds.has(id)),
+  }));
   const { templateRef: _ref, ...project } = model.project;
   // Terén patří k poloze stavby (S-JTSK), a tu šablona nemá – do šablony nejde nikdy.
   const { site: _site, ...rest } = model;
@@ -73,6 +78,7 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
     storeys: byId(storeys),
     views: byId(parts.elements ? views : views.map(cleanView)),
     views3d: byId(parts.elements ? views3d : views3d.map(cleanView)),
+    schedules: parts.elements ? model.schedules : byId(schedules),
   };
   if (!parts.elements) {
     for (const p of TEMPLATE_ELEMENT_PARTS) out[p] = {};
