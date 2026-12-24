@@ -155,4 +155,6 @@ export const DEV_STEPS: Migrations = {
   },
   // 158 → 159 (bez převodu): výplň půdorysné značky typu předmětu má nepovinné otvory `holes`.
   158: (data) => data,
+  // 159 → 160 (bez převodu): díl šablony předmětu má sloučení `join` a tvary `sweep` (dráha) a `trim` (lem, šev).
+  159: (data) => data,
 };
