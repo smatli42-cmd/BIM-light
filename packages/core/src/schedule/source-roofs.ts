@@ -1,6 +1,7 @@
 // Šikmé střechy ve výkazu (STAV-strechy P3, akceptační list 1–4): roviny s plochou nad stavbou, přesahem
 // a podbitím (předvolba „Výkaz střech“) a hrany s délkou a klempířským prvkem (předvolba „Klempířské
 // prvky“, součty podle druhu). Výpočet v roof-edge/report.ts.
+import { isExcluded } from '../group/excluded.ts';
 import type { Model } from '../model/types.ts';
 import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
 import { allRoofs } from '../roof/queries.ts';
@@ -13,6 +14,7 @@ function filtered(m: Model, def: ScheduleDef): Roof[] {
   const f = def.filter;
   return allRoofs(m).filter(
     (r) =>
+      !isExcluded(m, r.id) &&
       (!f.storeyIds.length || f.storeyIds.includes(r.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(r.status)) &&
       (f.variants === 'all' || r.variant.kind === 'main'),

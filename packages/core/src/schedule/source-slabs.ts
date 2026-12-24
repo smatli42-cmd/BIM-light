@@ -2,6 +2,7 @@
 // obvod, tloušťka podle skladby typu a objem (plocha bez všech otvorů × tloušťka). Plocha bez otvorů
 // bere mez odečtu otvorů výkazu (jako u stěn: otvory do meze se neodečítají, z objemu vždy). Ruční
 // podlaha odečte půdorys stěn (`slabScheduleArea`).
+import { isExcluded } from '../group/excluded.ts';
 import { difference, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -32,6 +33,7 @@ export function filteredSlabs(m: Model, def: ScheduleDef): Slab[] {
   const f = def.filter;
   return allSlabs(m).filter(
     (s) =>
+      !isExcluded(m, s.id) &&
       (!f.storeyIds.length || f.storeyIds.includes(s.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(s.status)) &&
       (f.variants === 'all' || s.variant.kind === 'main'),
@@ -78,7 +80,10 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         ...counted.filter((o) => o.outline.length >= 3).map((o) => o.outline),
       ]);
       // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).
-      const byWalls = s.slabFunction === 'structure' ? slabCutsByWalls(m, s.id).map((c) => c.footprint) : [];
+      const byWalls =
+        s.slabFunction === 'structure'
+          ? slabCutsByWalls(m, s.id).flatMap((c) => (isExcluded(m, c.by) ? [] : [c.footprint]))
+          : [];
       const plan = slabPlan(m, s);
       const solid = cutArea(plan, [...walls, ...byWalls]);
       // Strop napojený na střechu: plocha podhledu a objem vrstev po pokosu (slab-roof/solids.ts).

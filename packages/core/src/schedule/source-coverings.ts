@@ -2,6 +2,7 @@
 // v zóně, ostění, podlaha, strop). Plochy jsou tytéž, které kreslí 3D a rozvinutý pohled (`covering/`).
 // Pravidlo výkazu: otvory do `minOpeningArea` m² se neodečítají; ostění podle `jambRule` (výchozí jen
 // u odečtených otvorů – běžná rozpočtová praxe). Délka = spodní hrana soklu bez dveří.
+import { isExcluded } from '../group/excluded.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import type { CoveringSurface } from '../covering/surface-types.ts';
 import { COVERING_KIND_LABELS } from '../covering/types.ts';
@@ -59,7 +60,8 @@ export const COVERINGS_SOURCE: ScheduleSourceDef = {
       roomSurfaces(m, r).flatMap((s): ScheduleRow[] => {
         const type = s.typeId ? m.coveringTypes[s.typeId] : undefined;
         const a = type && areas(m, def, s);
-        if (!type || !a) return [];
+        // Obklad vyloučené stěny (instance skupiny) ve stavbě není, místnost ale zůstává uzavřená.
+        if (!type || !a || (s.wallId && isExcluded(m, s.wallId))) return [];
         return [
           {
             room: `${r.number} ${r.name}`.trim(),

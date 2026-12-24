@@ -2,6 +2,7 @@
 // fronta 40-3): výpis schodišť – značka a typ, podlaží, počet výšek, h, b, sklon, šířka, konstrukční výška,
 // popis n × h × b; výpis dílů – díly skladby každého schodiště (druh, materiál, počet těles, objem, délka
 // pásu schodnice po sklonu). Obsah se počítá z modelu jako ostatní výkazy (filtr, seskupení, součty).
+import { isExcluded } from '../group/excluded.ts';
 import { convexVolume } from '../beam/vec3.ts';
 import type { Model } from '../model/types.ts';
 import { stairGeometryOf, allStairs } from '../stair/geometry.ts';
@@ -17,6 +18,7 @@ function filteredStairs(m: Model, def: ScheduleDef): Stair[] {
   const f = def.filter;
   return allStairs(m).filter(
     (s) =>
+      !isExcluded(m, s.id) &&
       (!f.storeyIds.length || f.storeyIds.includes(s.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(s.status)) &&
       (f.variants === 'all' || s.variant.kind === 'main'),

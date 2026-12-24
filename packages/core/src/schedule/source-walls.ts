@@ -1,4 +1,5 @@
 // Zdroj výkazu „stěny“ (plán stěn Z8): jeden řádek = jedna stěna; délka, plochy, objem a vlastnosti.
+import { isExcluded } from '../group/excluded.ts';
 import { pathLength } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
@@ -34,6 +35,7 @@ export function filteredWalls(m: Model, def: ScheduleDef): Wall[] {
   const f = def.filter;
   return allWalls(m).filter(
     (w) =>
+      !isExcluded(m, w.id) &&
       (!f.storeyIds.length || f.storeyIds.includes(w.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(w.status)) &&
       (f.variants === 'all' || w.variant.kind === 'main'),

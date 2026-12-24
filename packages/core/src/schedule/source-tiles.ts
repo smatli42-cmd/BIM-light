@@ -1,6 +1,7 @@
 // Zdroj výkazu „dlaždice“ (základ 8, prvky stavby 9 – spárořez): řádek = místnost × typ obkladu / dlažby
 // s počtem celých a řezaných dlaždic (každý odřez = jedna dlaždice) a celkem s prořezem (`wastePercent`
 // výkazu, výchozí 10 %, nahoru na celé kusy za místnost a typ). Spárořez je týž jako v kresbě a ve 3D.
+import { isExcluded } from '../group/excluded.ts';
 import { roomTiling, tileCounts, withWaste } from '../covering/tiles.ts';
 import { COVERING_KIND_LABELS } from '../covering/types.ts';
 import type { Model } from '../model/types.ts';
@@ -22,25 +23,27 @@ const format = (m: Model, typeId: string) => {
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const waste = def.wastePercent ?? DEFAULT_WASTE;
   return filteredRooms(m, def).flatMap((r) =>
-    tileCounts(roomTiling(m, r)).map((c) => {
-      const type = m.coveringTypes[c.typeId];
-      return {
-        room: `${r.number} ${r.name}`.trim(),
-        roomNumber: r.number,
-        roomName: r.name,
-        storey: m.storeys[r.storeyId]?.name ?? '',
-        status: STATUS_LABELS[r.status],
-        type: type?.name ?? '',
-        kind: type ? COVERING_KIND_LABELS[type.kind] : '',
-        format: format(m, c.typeId),
-        area: c.area / 1e6,
-        whole: c.whole,
-        cut: c.cut,
-        narrow: c.narrow,
-        total: c.whole + c.cut,
-        totalWithWaste: withWaste(c.whole + c.cut, waste),
-      };
-    }),
+    tileCounts(roomTiling(m, r).filter((t) => !t.surface.wallId || !isExcluded(m, t.surface.wallId))).map(
+      (c) => {
+        const type = m.coveringTypes[c.typeId];
+        return {
+          room: `${r.number} ${r.name}`.trim(),
+          roomNumber: r.number,
+          roomName: r.name,
+          storey: m.storeys[r.storeyId]?.name ?? '',
+          status: STATUS_LABELS[r.status],
+          type: type?.name ?? '',
+          kind: type ? COVERING_KIND_LABELS[type.kind] : '',
+          format: format(m, c.typeId),
+          area: c.area / 1e6,
+          whole: c.whole,
+          cut: c.cut,
+          narrow: c.narrow,
+          total: c.whole + c.cut,
+          totalWithWaste: withWaste(c.whole + c.cut, waste),
+        };
+      },
+    ),
   );
 }
 

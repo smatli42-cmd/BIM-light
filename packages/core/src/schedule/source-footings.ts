@@ -1,5 +1,6 @@
 // Zdroj výkazu „základy“ (návrh základů 3.11): řádek = část pasu, základová deska nebo podkladní vrstva. Beton
 // v průniku pasů je jednou; přirážka za betonáž do výkopu má vlastní sloupec, do objemu se nepočítá.
+import { isExcluded } from '../group/excluded.ts';
 import { foundationBill } from '../footing/bill.ts';
 import type { ScheduleRow, ScheduleDef } from './types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
@@ -11,6 +12,7 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const list = foundationBill(
     m,
     (x) =>
+      !isExcluded(m, x.id) &&
       (!f.storeyIds.length || f.storeyIds.includes(x.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(x.status)) &&
       (f.variants === 'all' || x.variant.kind === 'main'),

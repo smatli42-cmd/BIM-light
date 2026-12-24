@@ -1,5 +1,6 @@
 // Zdroj výkazu „trámy“ (S4a, základ 8): jeden řádek = jeden trám krovu; role, typ (značka, průřez,
 // materiál), délka řeziva, objem tělesa po zakončení konců a hmotnost (K3 – profily). S4d: pozice prvku a délka kusu (Kusovník krovu).
+import { isExcluded } from '../group/excluded.ts';
 import { beamCutLength, beamMass, beamSection, beamVolume } from '../beam/geometry.ts';
 import { profileLabel } from '../beam/profile.ts';
 import { groupNameOf } from './source-groups.ts';
@@ -15,6 +16,7 @@ function filteredBeams(m: Model, def: ScheduleDef): Beam[] {
   const f = def.filter;
   return allBeams(m).filter(
     (b) =>
+      !isExcluded(m, b.id) &&
       (!f.storeyIds.length || f.storeyIds.includes(b.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(b.status)) &&
       (f.variants === 'all' || b.variant.kind === 'main'),

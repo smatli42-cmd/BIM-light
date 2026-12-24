@@ -3,7 +3,7 @@
 // ani IFC. Otvor ve vyloučené stěně je vyloučený s ní. Napojení stěn se počítají z celého modelu.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { omitIds, removeElements } from '../model/update.ts';
+import { omitIds } from '../model/update.ts';
 
 const cache = new WeakMap<object, ReadonlySet<Id>>();
 
@@ -26,35 +26,38 @@ export function isExcluded(m: Model, id: Id): boolean {
   return set.has(id) || set.has(m.openings[id]?.hostId ?? '');
 }
 
-/** Model bez vyloučených prvků (výkazy). */
-export function withoutExcluded(m: Model): Model {
-  const set = excludedIds(m);
-  return set.size ? withoutParts(removeElements(m, set), m, set) : m;
-}
+const without = <T extends { id: Id }>(rec: Readonly<Record<Id, T>>, out: (x: T) => boolean): Id[] =>
+  Object.values(rec).flatMap((x) => (out(x) ? [x.id] : []));
 
 /**
  * Model bez vyloučených otvorů, místností a vybavení, ale se všemi stěnami, deskami, střechami a trámy: tvar
- * sousedů vyloučeného prvku (napojení, obrys místnosti) zůstane jako ve výkrese (IFC). Které prvky se zapíšou,
- * rozhodne volající přes `isExcluded`.
+ * sousedů vyloučeného prvku (napojení, obrys místnosti) zůstane jako ve výkrese (IFC, výkazy). Které prvky se
+ * zapíšou, rozhodne volající přes `isExcluded`.
  */
 export function withoutExcludedParts(m: Model): Model {
   const set = excludedIds(m);
-  return set.size ? withoutParts(m, m, set) : m;
-}
-
-function withoutParts(r: Model, m: Model, set: ReadonlySet<Id>): Model {
+  if (!set.size) return m;
+  const gone = (id: Id) => set.has(id);
   const ops = Object.values(m.openings).filter((o) => set.has(o.id) || set.has(o.hostId));
   return {
-    ...r,
+    ...m,
     openings: omitIds(
-      r.openings,
+      m.openings,
       ops.map((o) => o.id),
     ),
-    rooms: omitIds(r.rooms, set),
-    electroElements: omitIds(r.electroElements, set),
-    cabinets: omitIds(r.cabinets, set),
-    worktops: omitIds(r.worktops, set),
-    items: omitIds(r.items, set),
-    slabOpenings: omitIds(r.slabOpenings, set),
+    rooms: omitIds(m.rooms, set),
+    electroElements: omitIds(m.electroElements, set),
+    cabinets: omitIds(m.cabinets, set),
+    worktops: omitIds(m.worktops, set),
+    items: omitIds(m.items, set),
+    // Střešní okno nebo vpust ve vyloučené střeše je vyloučené s ní; otvor přes víc desek zůstane, dokud jedna zbývá.
+    slabOpenings: omitIds(m.slabOpenings, [
+      ...set,
+      ...without(m.slabOpenings, (o) => !!o.hostIds.length && o.hostIds.every(gone)),
+    ]),
+    drains: omitIds(
+      m.drains,
+      without(m.drains, (d) => gone(d.hostId)),
+    ),
   };
 }

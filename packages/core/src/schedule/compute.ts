@@ -1,6 +1,6 @@
 // Výpočet tabulky výkazu (základ 8): stejný postup pro všechny zdroje – filtr, zaokrouhlení, řazení,
 // seskupení, součty. Hodnoty se zaokrouhlí už na řádku, takže součet sedí s ručním přepočtem řádků.
-import { withoutExcluded } from '../group/excluded.ts';
+import { withoutExcludedParts } from '../group/excluded.ts';
 import type { Model } from '../model/types.ts';
 import { roundDecimals, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { LAYERS_SOURCE } from './source-layers.ts';
@@ -130,9 +130,10 @@ export function computeSchedule(m: Model, def: ScheduleDef): ScheduleTable {
   const known = new Map(source.fields.map((f) => [f.key, f]));
   const columns = def.fields.flatMap((k) => known.get(k) ?? []);
   const sortKeys = [...def.groupBy, def.sortBy ?? columns[0]?.key ?? ''];
-  // Prvek vyloučený z instance skupiny se nepočítá (skupiny-rozbor 8).
+  // Prvek vyloučený z instance skupiny se nepočítá (skupiny-rozbor 8), sousedy ale tvaruje dál jako ve výkrese:
+  // stěny, desky, střechy, trámy a schodiště proto vynechají až zdroje (`isExcluded`).
   const items = source
-    .rows(withoutExcluded(m), def)
+    .rows(withoutExcludedParts(m), def)
     .map((r) => rounded(r, source.fields))
     .sort((a, b) => sortKeys.reduce((c, k) => c || cmp(a[k], b[k]), 0));
   const rows: ScheduleTableRow[] = [];

@@ -1,5 +1,6 @@
 // Výměry stěny pro výkazy (plán stěn Z8): délka osy, výška, plochy boku a objemy po vrstvách.
 // Vše z geometrie po napojení (základ 4): objem vrstvy = plocha jejího obrysu v půdorysu × výška − otvory.
+import { isExcluded } from '../group/excluded.ts';
 import { clipRect, planePolygon } from '../covering/polygon.ts';
 import { offsetPath, pathLength, type Vec2 } from '../geometry/index.ts';
 import { overlapArea, wallLayerSlabCuts } from '../junction/slab-wall.ts';
@@ -82,7 +83,9 @@ const inside = (polys: Rings, ring: readonly Vec2[]): Rings =>
  * uvnitř okna přes dvě podlaží se neodečítá: tam stěnu ubral už otvor.
  */
 function slabVolume(m: Model, w: Wall, layer: number, polys: Rings, h: Range, through: readonly Opening[]) {
-  return wallLayerSlabCuts(m, w.id, layer).reduce((s, c) => {
+  // Vyloučený strop (instance skupiny) ve výkazu není, stěnu proto neubere.
+  const cuts = wallLayerSlabCuts(m, w.id, layer).filter((c) => !isExcluded(m, c.by));
+  return cuts.reduce((s, c) => {
     const [z0, z1] = [Math.max(c.bottom, h.bottom), Math.min(c.top, h.top)];
     if (z1 <= z0) return s;
     const inOpenings = through.reduce((a, o) => {

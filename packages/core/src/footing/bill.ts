@@ -180,7 +180,7 @@ function apportioned(rows: readonly FoundationBillRow[]): FoundationBillRow[] {
 /** Řádky výkazu základů, které projdou filtrem. */
 export function foundationBill(
   m: Model,
-  pass: (x: Pick<FoundationBillRow, 'storeyId' | 'status' | 'variant'>) => boolean,
+  pass: (x: Pick<FoundationBillRow, 'id' | 'storeyId' | 'status' | 'variant'>) => boolean,
 ): FoundationBillRow[] {
   const list = foundation(m).filter((s) => pass(s.footing));
   const sides = sideAreas(list);

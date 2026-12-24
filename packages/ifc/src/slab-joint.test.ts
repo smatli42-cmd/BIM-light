@@ -5,7 +5,7 @@ import * as WebIFC from 'web-ifc';
 import { slabCutsByWalls, wallLayerSlabCuts, type Model, type Slab } from '@bim-light/core';
 import { vec } from '../../core/src/geometry/index.ts';
 import { wallQuantities } from '../../core/src/schedule/quantities.ts';
-import { withoutExcluded } from '../../core/src/group/excluded.ts';
+import { removeElements } from '../../core/src/model/update.ts';
 import { ceilingMeasures } from '../../core/src/slab-roof/solids.ts';
 import { slabArea } from '../../core/src/slab/geometry.ts';
 import { fixture } from '../../core/src/testing/fixture.ts';
@@ -113,6 +113,6 @@ it('revize 12-24 RV-41: vyloučený strop nenechá ve stěně díru, vyloučená
   const [g] = f.run('group.create', { memberIds: [slab, other], name: 'Strop' });
   f.run('group.exclude', { groupId: g, memberIds: [slab] });
   const wall = await volumes(f.model, WebIFC.IFCWALL);
-  const full = withoutExcluded(f.model);
+  const full = removeElements(f.model, [slab]);
   for (const w of walls) expect.soft(wall(w)).toBeCloseTo(wallQuantities(full, f.wall(w), 0).volume, 2);
 });
