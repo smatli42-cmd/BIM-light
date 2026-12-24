@@ -3,6 +3,7 @@
 // obrysu), se zamkne – generátor ho dál nepřepíše a jen kontrola hlásí podchodnou výšku. Smazané schodiště
 // smaže své odemčené otvory, zamčené zůstanou jako běžné otvory.
 import type { Vec2 } from '../geometry/index.ts';
+import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putSlabOpenings, removeSlabOpenings } from '../model/update.ts';
@@ -139,6 +140,10 @@ function dropMissingWalls(m: Model): Model {
   };
 }
 
+/** Kóty na otvory, které přepočet smazal nebo jim ubral hranu (smazané schodiště, užší otvor), zaniknou (RD-77). */
+const dropHoleDims = (before: Model, m: Model): Model =>
+  before.slabOpenings === m.slabOpenings ? m : pruneOutlineDimensions(m, (r) => r.outline !== 'slabOpening');
+
 /** `notes` = upozornění příkazu: kóty a úpravy značky, které zanikly s hranou, podestou nebo stupněm. */
 export function followStairs(before: Model, after: Model, newId: IdGenerator, notes?: string[]): Model {
   const hadStairs = Object.keys(before.stairs ?? {}).length > 0;
@@ -147,7 +152,7 @@ export function followStairs(before: Model, after: Model, newId: IdGenerator, no
   let m = dropOrphanStairHoles(lockEdited(before, dropMissingWalls(after)));
   const stairs = Object.values(m.stairs ?? {});
   for (const s of stairs) m = generateStairHoles(m, s, newId);
-  return followStairAnnotations(before, m, notes);
+  return followStairAnnotations(before, dropHoleDims(after, m), notes);
 }
 
 /**

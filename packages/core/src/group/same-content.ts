@@ -36,5 +36,7 @@ export function sameContent(before: Model, after: Model, a: unknown, b: unknown)
   if (a === b) return true;
   const [x, y] = [rec(a), rec(b)];
   if (!x || !y) return false;
+  // Navázaný přepočet umí vrátit nový záznam se stejnými údaji (zábradlí na posunutém schodišti, RD-78).
+  if (JSON.stringify(x) === JSON.stringify(y)) return true;
   return sameButMark(x, y) || (before.storeys !== after.storeys && sameButStoreys(x, y));
 }
