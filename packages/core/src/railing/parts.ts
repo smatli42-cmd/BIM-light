@@ -60,7 +60,7 @@ export interface PostPlan {
   /** Úseky staničení ramen, kde stojí jen sloupky na stupních. */
   readonly sloped: readonly (readonly [number, number])[];
   /** Nášlap / podesta pod bodem; null = spodek trasy. */
-  readonly surface: (p: Vec2) => number | null;
+  readonly surface: (p: Vec3) => number | null;
 }
 
 export const NO_STAIR_POSTS: PostPlan = { fixed: [], sloped: [], surface: () => null };

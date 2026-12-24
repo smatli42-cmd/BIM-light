@@ -78,12 +78,21 @@ function winderPosts(
   });
 }
 
-/** Horní líc nášlapu nebo podesty schodiště pod bodem (v pásu šířky ramene + tolerance); null = mimo. */
-export function stairSurfaceZ(g: StairGeometry, width: number, p: Vec2, tol = 300): number | null {
+/**
+ * Horní líc nášlapu nebo podesty schodiště pod bodem trasy ve výšce `at` (v pásu šířky ramene + tolerance);
+ * null = mimo.
+ */
+export function stairSurfaceZ(
+  g: StairGeometry,
+  width: number,
+  p: Vec2,
+  at: number,
+  tol = 300,
+): number | null {
   for (const run of g.layout.runs) {
     const { rise: h, going: b } = run;
     if (run.winders) {
-      const z = winderSurface(g, run, p, tol);
+      const z = winderSurface(g, run, p, at, tol);
       if (z !== null) return z;
       continue;
     }
@@ -121,13 +130,18 @@ function distToOutline(o: readonly Vec2[], p: Vec2): number {
   return best;
 }
 
-/** Nášlap kosého stupně pod bodem (nejbližší stupeň ramene do vzdálenosti tol); null = mimo. */
-function winderSurface(g: StairGeometry, run: StairRun, p: Vec2, tol: number): number | null {
+/**
+ * Nášlap kosého stupně pod bodem (nejbližší stupeň ramene do vzdálenosti tol; ze stupňů nad sebou ten u výšky
+ * `at`); null = mimo.
+ */
+function winderSurface(g: StairGeometry, run: StairRun, p: Vec2, at: number, tol: number): number | null {
   let best: { d: number; z: number } | null = null;
   for (const t of g.layout.treads) {
     if (t.run !== run.index) continue;
-    const d = distToOutline(t.outline, p);
-    if (d <= tol && (!best || d < best.d)) best = { d, z: t.z };
+    const away = distToOutline(t.outline, p);
+    // Otáčka nad nebo pod trasou (aspoň dvě výšky daleko) se bere, jen když není nic bližšího.
+    const d = away + (Math.abs(t.z - at) > 2 * run.rise + 1 ? tol : 0);
+    if (away <= tol && (!best || d < best.d)) best = { d, z: t.z };
   }
   return best?.z ?? null;
 }

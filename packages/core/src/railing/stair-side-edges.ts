@@ -12,23 +12,30 @@ import { offsetRim } from './offset.ts';
 import type { RailingSide } from './types.ts';
 
 const TOL = 0.5;
+/** Tolik mm vedle leží totéž místo na další otáčce vřetena (lomená čára místo oblouku). */
+const NEAR = 5;
 
 /**
  * Délka po lomené čáře k bodu (průmět na nejbližší úsek); čára, která se vrací po sobě (vnitřní okraj U bez
- * zrcadla), má v témže místě dvě délky – bere se první od `from` dál.
+ * zrcadla, vřeteno přes 360°), má v témže místě víc délek – bere se první od `from` dál (RS-12).
  */
 function stationOn(line: readonly Vec2[], p: Vec2, from: number): number {
-  let [best, at, acc] = [Infinity, 0, 0];
+  const hits: { d: number; s: number }[] = [];
+  let acc = 0;
   for (let i = 1; i < line.length; i++) {
     const [a, b] = [line[i - 1] as Vec2, line[i] as Vec2];
     const L = dist(a, b);
     const t = L > 1e-9 ? Math.max(0, Math.min(L, dot(sub(p, a), sub(b, a)) / L)) : 0;
     const q = L > 1e-9 ? { x: a.x + ((b.x - a.x) * t) / L, y: a.y + ((b.y - a.y) * t) / L } : a;
-    const back = acc + t < from - TOL;
-    if (!back && dist(p, q) < best - 1e-6) [best, at] = [dist(p, q), acc + t];
+    if (acc + t >= from - TOL) hits.push({ d: dist(p, q), s: acc + t });
     acc += L;
   }
-  return at;
+  const best = Math.min(...hits.map((h) => h.d));
+  // První dost blízký úsek a od něj dál, dokud se čára k bodu přibližuje.
+  let i = hits.findIndex((h) => h.d < best + NEAR);
+  if (i < 0) return 0;
+  while (i + 1 < hits.length && (hits[i + 1] as { d: number }).d < (hits[i] as { d: number }).d - 1e-6) i++;
+  return (hits[i] as { s: number }).s;
 }
 
 /** Vrcholy lomené čáry mezi délkami sa a sb (bez krajních). */
@@ -119,7 +126,10 @@ export function edgeSidePath(g: StairGeometry, side: RailingSide, inset: number)
           l.outline.some((q, k) => onSeg(p, q, l.outline[(k + 1) % l.outline.length] as Vec2)),
         ),
       );
-      const path = land ? outlineBetween(land.outline, a, first, side === 'right') : [a, first];
+      // Roh obrysu v místě hrany ramene je v trase dvakrát – zalomení níž potřebuje poslední skutečný kus.
+      const path = (land ? outlineBetween(land.outline, a, first, side === 'right') : [a, first]).filter(
+        (p, k, all) => k === 0 || dist(p, all[k - 1] as Vec2) > TOL,
+      );
       const z = land?.z ?? run.zStart;
       path.forEach((p) => push(p, z));
       // Zalomení o stupeň před první podstupnicí, když poslední kus podesty vede ve směru ramene.

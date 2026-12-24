@@ -40,7 +40,8 @@ describe(`${N}: díly po obrysech stupňů a po ploškách`, () => {
       const body = of(solids, 'body');
       const tread = of(solids, 'tread');
       expect(body.length).toBeGreaterThan(0);
-      expect(of(solids, 'riser').length).toBe(g.layout.treads.length);
+      // Poslední podstupnice vede k podlaze nad (Rozhodl Code 99) – je jich tolik, kolik výšek.
+      expect(of(solids, 'riser').length).toBe(g.steps.risers);
       expect(matKey(e, body[0]?.materialId)).toBe('reinforced-concrete');
       expect(matKey(e, tread[0]?.materialId)).toBe('wood');
       // Stupnice k: vršek = stupnice z kostry, deska pod ní končí o tloušťku obkladu níž.

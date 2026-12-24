@@ -41,6 +41,9 @@ function plane(a: Vec3, b: Vec3, c: Vec3): (p: Vec2) => number {
   return (p) => a.z + (p.x - a.x) * gx + (p.y - a.y) * gy;
 }
 
+/** Kratší úhlopříčka: u zrcadleného stupně vyjde tatáž, objem nezávisí na směru otáčení. */
+const shorter = (a: Vec2, b: Vec2, c: Vec2, d: Vec2) => dist(a, b) <= dist(c, d);
+
 /** Podhled stupně mezi přední hranou `a` (výška z0) a zadní hranou `b` (výška z1). */
 export function treadSoffit(
   outline: readonly Vec2[],
@@ -66,7 +69,8 @@ export function treadSoffit(
   while (i < R.length - 1 || j < L.length - 1) {
     const [r, l] = [R[i], L[j]] as [Side[0], Side[0]];
     const [rn, ln] = [R[i + 1], L[j + 1]];
-    const right = !!rn && (!ln || rn.f <= ln.f);
+    const right =
+      !!rn && (!ln || (Math.abs(rn.f - ln.f) < 1e-6 ? shorter(rn.p, l.p, ln.p, r.p) : rn.f < ln.f));
     const tri = [v(r), v((right ? rn : ln) as Side[0]), v(l)] as [Vec3, Vec3, Vec3];
     if (right) i++;
     else j++;

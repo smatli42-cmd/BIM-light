@@ -9,6 +9,9 @@ export interface RailStation {
   readonly t: Vec2;
 }
 
+/** Váha výšky proti vzdálenosti v půdorysu: rozhoduje jen mezi místy nad sebou. */
+const Z_WEIGHT = 0.001;
+
 export class PathStations {
   readonly s: readonly number[];
   constructor(readonly path: readonly Vec3[]) {
@@ -74,8 +77,11 @@ export class PathStations {
     return out;
   }
 
-  /** Staničení nejbližšího bodu trasy k bodu p v půdorysu. */
-  locate(p: Vec2): number {
+  /**
+   * Staničení nejbližšího bodu trasy k bodu p v půdorysu. Trasa nad sebou (vřetenové přes 360°) má v témže místě
+   * víc staničení – s výškou `z` se vybere to, které jí je nejblíž.
+   */
+  locate(p: Vec2, z?: number): number {
     let best = { d: Infinity, s: 0 };
     for (let j = 1; j < this.path.length; j++) {
       const a = this.path[j - 1] as Vec3;
@@ -84,7 +90,8 @@ export class PathStations {
       const dy = b.y - a.y;
       const L = dx * dx + dy * dy;
       const k = L > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)) : 0;
-      const d = Math.hypot(p.x - (a.x + dx * k), p.y - (a.y + dy * k));
+      const off = z === undefined ? 0 : Math.abs(a.z + (b.z - a.z) * k - z) * Z_WEIGHT;
+      const d = Math.hypot(p.x - (a.x + dx * k), p.y - (a.y + dy * k)) + off;
       if (d < best.d - 1e-6) best = { d, s: (this.s[j - 1] as number) + Math.sqrt(L) * k };
     }
     return best.s;
