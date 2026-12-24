@@ -112,6 +112,9 @@ function withoutHoles(p: PlanePolygon, depth = 0): Vec2[][] {
   });
 }
 
+/** Obrys bez bodů, které po rozříznutí splynuly – řez přesně bodem kruhu jinak rozklad na trojúhelníky rozbije. */
+const distinct = (r: readonly Vec2[]): Vec2[] => r.filter((p, i) => !same(p, r[(i + 1) % r.length] as Vec2));
+
 /** Deska (obrys v rovině) minus výřezy jako konvexní kusy. */
 export function platePieces(
   outline: readonly PlanePolygon[],
@@ -119,5 +122,7 @@ export function platePieces(
 ): Vec2[][] {
   return difference(outline, holes)
     .flatMap((p) => withoutHoles(p))
+    .map(distinct)
+    .filter((r) => r.length > 2)
     .flatMap(convexOf);
 }
