@@ -115,4 +115,8 @@ export const cadastreImageUrl = (b: JtskBox, size: Pixels) =>
  * prohlížeči, proto není mezi povolenými službami.
  */
 export const cadastreViewUrl = ([e, n]: readonly [number, number]) =>
-  query('https://nahlizenidokn.cuzk.gov.cz/MapaIdentifikace.aspx', { l: 'KN', x: Math.round(e), y: Math.round(n) });
+  query('https://nahlizenidokn.cuzk.gov.cz/MapaIdentifikace.aspx', {
+    l: 'KN',
+    x: Math.round(e),
+    y: Math.round(n),
+  });

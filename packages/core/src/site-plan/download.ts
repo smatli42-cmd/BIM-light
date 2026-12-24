@@ -103,7 +103,11 @@ export function storeCommands(got: FetchedParts, box: JtskBox, day: string, view
   if (got.names) out.push(['site.setNames', { names: { ...got.names, box, ...from }, ...view }]);
   // Odspodu: mapa, snímek a nahoře obrázek katastru.
   const image = (data: string | undefined, kind?: 'map' | 'cadastre') =>
-    data && out.push(['site.addBackdrop', { image: { data, box, ...from, ...(kind && { kind }) }, ...view }]);
+    data &&
+    out.push([
+      'site.addBackdrop',
+      { image: { data, box, ...from, ...(kind && { kind }) }, ...(kind === 'cadastre' && areas), ...view },
+    ]);
   image(got.map, 'map');
   image(got.photo);
   image(got.picture, 'cadastre');

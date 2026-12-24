@@ -152,7 +152,7 @@ function placeDrawing(
   const title = d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
   return {
     drawing: d,
-    content: withoutOwnCredit(m, sheet, d, sourceDrawing(m, d.source)),
+    content: sourceDrawing(m, d.source),
     pending: sourcePending(m, d.source),
     failed: sourceFailed(m, d.source),
     scale: sourceInfo(m, d.source)?.scale ?? 1,
@@ -189,7 +189,7 @@ export function composeSheet(
   const fr = sheetFrame(sheet);
   const frame = frameRect(sheet.format, fr);
   const numbers = drawingNumbers(m, sheet);
-  const drawings = sheet.drawings.map((d, i) => {
+  const placed = sheet.drawings.map((d, i) => {
     const index = numbers[i] ?? 0;
     try {
       return placeDrawing(m, sheet, look, d, index);
@@ -200,6 +200,7 @@ export function composeSheet(
     }
   });
   const block = sheetBlockRect(m, sheet, frame);
+  const drawings = placed.map((p) => withoutOwnCredit(m, sheet, p, { all: placed, size, block }));
   const prims: Primitive[] = [
     ...(fr.trimMarks ? [rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim')] : []),
     rectLine(frame, fr.pen ? { ...look.frame, pen: fr.pen } : look.frame, 'frame'),

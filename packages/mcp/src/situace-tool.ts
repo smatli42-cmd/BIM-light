@@ -129,7 +129,7 @@ async function fetchAll(run: Run, inBatch: InBatch, { parts, sheet, box, viewId 
   const net = { download };
   const now = new Date();
   const day = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-  const mapped = parts.includes('parcels') || parts.includes('cadastre');
+  const mapped = parts.some((p) => p === 'parcels' || p === 'cadastre' || p === 'picture');
   const known = mapped ? await attempt(() => fetchAreas(net, box)) : [];
   const areas = Array.isArray(known) ? (known as CadastreArea[]) : undefined;
   const order = { box, sheet, size: sheet, ...(areas && { areas }) };

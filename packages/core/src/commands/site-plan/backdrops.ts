@@ -127,18 +127,25 @@ export const siteSetParcelRole = defineCommand<{ parcelIds: readonly Id[]; role:
   },
 });
 
-export const siteAddBackdrop = defineCommand<{ image: ImageParams; viewId?: Id }>({
+export const siteAddBackdrop = defineCommand<{
+  image: ImageParams;
+  areas?: readonly CadastreArea[];
+  viewId?: Id;
+}>({
   name: 'site.addBackdrop',
   label: 'Přidat obrázek podkladu',
   description:
     'Přidá do projektu letecký snímek, topografickou mapu (image.kind map) nebo obrázek katastrální mapy (cadastre) jako podklad situace. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
     'nad hrubšími snímky); v ostatních je v seznamu vypnutý. Na terén ve 3D se nepokládá.',
   group: GROUP,
-  params: S.object({ image: IMAGE, viewId: S.id }, ['image']),
+  params: S.object({ image: IMAGE, areas: AREAS, viewId: S.id }, ['image']),
   run(model, p, ctx) {
     const site = siteOf(model, ctx.newId);
     const image = { ...imageOf(p.image, ctx.newId), use: 'plan' as const };
-    const next: Model = { ...model, site: { ...site, images: [...site.images, image] } };
+    const next: Model = {
+      ...model,
+      site: { ...site, images: [...site.images, image], ...(p.areas && { areas: p.areas }) },
+    };
     if (!p.viewId) return { model: next, created: [image.id] };
     const v = siteViewOf(next, p.viewId);
     const list = viewBackdrops(next, v).filter((b) => b.id !== image.id);

@@ -8,7 +8,7 @@ import type { View } from '../view/types.ts';
 import { viewBackdrops } from './backdrops.ts';
 import { credit, north } from './corner.ts';
 import { siteGraphics, type SiteCtx } from './draw-context.ts';
-import { house, setbackDims } from './draw-house.ts';
+import { house, setbackBoxes, setbackDims } from './draw-house.ts';
 import { addresses, cadastre, contours, image, imagesBox, streets } from './draw-map.ts';
 import { boundaries, callout, number, numberSizes, plotFills } from './draw-parcels.ts';
 import { boxOf, northAngle, planFrame, toPlan, type PlanBox } from './frame.ts';
@@ -53,7 +53,11 @@ export function siteFrame(m: Model, view: View): PlanBox | null {
   return imagesBox({ m, g }, ids) ?? boxOf(rings) ?? siteHouse(m, g)?.box ?? null;
 }
 
-const numberBoxes = (c: SiteCtx) => siteNumbers(c.m, c.view, c.text).shown.map((n) => n.box);
+/** Místo obsazené čísly parcel a kótami odstupů. */
+const takenBoxes = (c: SiteCtx) => [
+  ...siteNumbers(c.m, c.view, c.text).shown.map((n) => n.box),
+  ...setbackBoxes(c),
+];
 
 const DRAW: Readonly<Record<DrawnBackdrop, (c: SiteCtx, b: Backdrop) => Primitive[]>> = {
   [NUMBERS]: (c, b) =>
@@ -62,8 +66,8 @@ const DRAW: Readonly<Record<DrawnBackdrop, (c: SiteCtx, b: Backdrop) => Primitiv
   [PLOTS]: plotFills,
   [CADASTRE]: cadastre,
   [CONTOURS]: contours,
-  [STREETS]: (c, b) => streets(c, b, numberBoxes(c)),
-  [ADDRESSES]: (c, b) => addresses(c, b, numberBoxes(c)),
+  [STREETS]: (c, b) => streets(c, b, takenBoxes(c)),
+  [ADDRESSES]: (c, b) => addresses(c, b, takenBoxes(c)),
 }; // prettier-ignore
 
 /** Kresba situace: odspodu podklady, stavba nad nimi; čísla nahoře v seznamu jdou i nad stavbu. */
@@ -93,7 +97,7 @@ export function drawSitePlan(m: Model, view: View, log?: SkipLog, screen?: SiteS
   if (!frame || screen) return out;
   const k = view.scale;
   out.push(
-    ...north(gx, vec(frame.max.x - 8 * k, frame.max.y - 10 * k), 5 * k, northAngle(g)),
+    ...north(gx, vec(frame.max.x - 11 * k, frame.max.y - 16 * k), 8 * k, northAngle(g)),
     ...credit(m, view, gx, frame),
   );
   return out;

@@ -46,7 +46,7 @@ export function north(gx: ElementGraphics, c: Vec2, r: number, turn = 0): Primit
       : []),
     { kind: 'line', points: circle, closed: true, stroke: ink, source },
     { kind: 'fill', polygon: arrow, color: ink.color, transparency: 0, source },
-    { kind: 'text', at: at(0, 1.45), text: 'S', heightMm: 2.5, angle: 0, bold: true, color: ink.color, source },
+    { kind: 'text', at: at(0, 1.45), text: 'S', heightMm: 3.5, angle: 0, bold: true, color: ink.color, source },
   ]; // prettier-ignore
 }
 

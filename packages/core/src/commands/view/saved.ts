@@ -76,6 +76,12 @@ export const viewDelete = defineCommand<{ viewId: Id }>({
   run(model, p) {
     const v = viewOf(model, p.viewId);
     if (!v.saved) fail('invalid', 'Pracovní okno podlaží smazat nejde');
-    return { model: { ...model, views: omitIds(model.views, [v.id]) } };
+    // Legenda situace patří jen k tomuto pohledu, bez něj by zůstal prázdný výkaz.
+    const legends = Object.values(model.schedules).filter((s) => s.filter.viewId === v.id);
+    const schedules = omitIds(
+      model.schedules,
+      legends.map((s) => s.id),
+    );
+    return { model: { ...model, views: omitIds(model.views, [v.id]), schedules } };
   },
 });

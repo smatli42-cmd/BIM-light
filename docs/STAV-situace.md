@@ -72,13 +72,18 @@ na stranu, asi 6 MB).
 23. **Dům stojí na výkrese vlevo od středu**, aby ho nezakryla legenda a razítko.
 24. **Výkres** se zařadí do složky *Situační výkresy*, číslo C.1 až C.3 dostane, když je volné. Formát A3, A3 a A2.
 25. **Změna předvolby na výkrese** přestaví i list, který z předvolby vznikl: formát, číslo i název.
-26. **Uvedení zdroje** stojí v legendě nad razítkem. Zmizí, jen když není vidět žádný podklad ČÚZK.
-27. **Území bez digitální mapy:** parcely se stáhnou jako dřív, místo DXF se nabídne obrázek mapy.
+26. **Uvedení zdroje** stojí v legendě nad razítkem. Když legenda na výkrese není celá vidět (smazaná, oříznutá,
+    překrytá, mimo papír), nese ho mapa sama. Zmizí, jen když není vidět žádný podklad ČÚZK.
+27. **Území bez digitální mapy:** parcely se stáhnou jako dřív, místo DXF se nabídne obrázek mapy. Zasahuje-li
+    výřez do obou, ukáže se obrázek pod ostrými čarami.
 28. **Tabulka pozemků** ukáže řešený, dotčené a sousední pozemky a neoznačené do 20 m jako *okolí*. Sloupec *Čím* doplní
     program (stavba, společná hranice, přes ulici), ruční text má přednost.
 29. **Vlastník** je sloupec vypnutý a prázdný. Odkaz do nahlížení otevře stránku ČÚZK až po kliku.
 30. **Název ulice** se vyhne stavbě a číslům parcel, jinak se vynechá.
 31. **Snímek leží nad topografickou mapou**, i když se stáhnou spolu.
+32. **Cizí parcela uvnitř řešeného pozemku** má také svůj odstup a stavba přes ni hlásí přesah.
+33. **Smazaný pohled** s sebou vezme svou legendu.
+34. **Severka na výkrese** má průměr 16 mm, podle maketových výkresů.
 
 ## Zatím nejde
 
