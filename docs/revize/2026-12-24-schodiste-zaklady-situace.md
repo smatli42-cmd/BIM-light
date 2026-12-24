@@ -48,9 +48,9 @@ a příčka daleko od pozednic krov nepřepočítává.
   kresbu šesti ukázek (`schodiste-vretenove-450`, `-oblouk-rameno`, `-oblouk-skladba`, `-zabihave`, `-zabihave-zony`,
   `-zabradli-okraje`). Návrh: schválit všechny čtyři najednou, nejdůležitější je zábradlí na vřetenovém schodišti.
 - **Pas procházející základovou deskou** (`footing/quantities.ts`): s horním lícem „spodek stěny“ se beton v průniku
-  počítá u pasu i u desky (příklad 19,2 + 14,6 m³, z toho dvakrát asi 4,4 m³). Návrh: průnik odečíst od desky.
-- **Výkaz základů** není mezi výchozími výkazy nového projektu (`docs/STAV-zaklady.md`, bod 31). Návrh: přidat ho.
-- **Posun samotné střechy:** ručně upravený trám krovu zůstane na starém místě. Návrh: posunout ho se střechou.
+  počítá u pasu i u desky (příklad 19,2 + 14,6 m³, z toho dvakrát asi 4,4 m³). Návrh: průnik odečíst od desky. **Opraveno.**
+- **Výkaz základů** není mezi výchozími výkazy nového projektu (`docs/STAV-zaklady.md`, bod 31). Návrh: přidat ho. **Opraveno.**
+- **Posun samotné střechy:** ručně upravený trám krovu zůstane na starém místě. Návrh: posunout ho se střechou. **Opraveno.**
 
 ## Neopraveno
 

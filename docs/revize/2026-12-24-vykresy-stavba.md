@@ -45,7 +45,7 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-35 | `section/projection.ts:63` | Dvě oddělené části prvku za rovinou (ramena desky do U) se spojí čarou přes mezeru | hotovo s testy v místní větvi `revize-rv-kresba`, čeká na schválení uživatele (mění kresbu) |
 | RV-36 | `section/occlude.ts:57`, `section/nearer.ts:38` | Šikmá stěna zakryje okno a šrafu, které jsou před ní | hotovo s testy v místní větvi `revize-rv-kresba`, čeká na schválení uživatele (mění kresbu) |
 | RV-37 | `section/items.ts`, `section/draw-fills.ts` | Okno ve vzdálené oblasti řezu není tence šedě jako jeho stěna | opraveno (zlaté snímky beze změny) |
-| RV-38 | `section/edge-level.ts:55` | Úchopy typového okna v řezu vždy skončí chybou „Rozměr určuje typ“ | čeká na uživatele |
+| RV-38 | `section/edge-level.ts:55` | Úchopy typového okna v řezu vždy skončí chybou „Rozměr určuje typ“ | opraveno |
 | RV-39 | `ifc/export.ts` | Vyloučený člen skupiny změnil v IFC i sousedy: delší napojená stěna a místnost bez objemu (0 místo 44,9 m³) | opraveno |
 | RV-40 | `drafting/pick.ts` | Rámeček hledal navázanou kótu 2D na starém místě, když se kótovaná čára posunula | opraveno |
 | RV-41 | `ifc/wall.ts`, `ifc/slab.ts` | Beton stropu uloženého ve stěně byl v IFC dvakrát: ve stropu i ve stěně (176 stěn v ukázkách, rozdíl přes 1 %) | opraveno |
@@ -65,7 +65,7 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-55 | `commands/wall/endpoint.ts` | Po zkrácení stěny zůstala příčka napojená na místo, kde stěna už není | opraveno |
 | RV-56 | `commands/opening/edit.ts` | Okno šlo přepnout na niku: zmizelo z výpisu, výplň zůstala uložená | opraveno |
 | RV-57 | `commands/wall/create.ts` | Nová stěna se napojila i na stěnu, které se nedotýká | opraveno |
-| RV-58 | `commands/wall/connect.ts`, `commands/wall-props` | Nová stěna je přerušená stěnou, která se po zkřížení označí jako bouraná | čeká na uživatele |
+| RV-58 | `commands/wall/connect.ts`, `commands/wall-props` | Nová stěna je přerušená stěnou, která se po zkřížení označí jako bouraná | opraveno |
 | RV-59 | `roof-overhang/edges.ts` | Stupňovitý dům: nižší křídlo střechy ztratilo ve výkazu i 3D krokve, parozábranu a podhled | opraveno |
 | RV-60 | `room/attic.ts` | Místnost pod dvěma překrytými střechami měla plochu dvakrát (72 místo 48 m²) | opraveno |
 | RV-61 | `room/attic.ts` | Střecha nižšího přístavku pod podlahou místnosti zmenšila její plochu (36 místo 48 m²) | opraveno |
@@ -79,8 +79,8 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-69 | `surface-pattern/faces.ts` | Plocha horního líce desky neodečetla otvor (16 místo 12 m²) | opraveno |
 | RV-70 | `slab-opening/geometry.ts` | Otvor, který se desky jen dotýká zleva, program přijal | opraveno |
 | RV-71 | `slab-roof/solids.ts:47` | Strop do L napojený na valbovou střechu do L má ve výkazu, 3D, řezu i IFC 19 místo asi 112 m² | opraveno: strop se dělí podle rovin střechy, výkaz, 3D, řez i IFC čtou stejná tělesa (`slab-roof/zones.ts`) |
-| RV-72 | `roof/skeleton-wave.ts:58` | Střecha s odskokem a různými sklony: roviny se překryjí nebo nechají díru | čeká na uživatele |
-| RV-73 | `roof/planes.ts:84`, `roof/corners.ts:29` | Stupňovitý dům s přesahem: okraj střechy u mezištítu jde šikmo | čeká na uživatele |
+| RV-72 | `roof/skeleton-wave.ts:58` | Střecha s odskokem a různými sklony: roviny se překryjí nebo nechají díru | opraveno |
+| RV-73 | `roof/planes.ts:84`, `roof/corners.ts:29` | Stupňovitý dům s přesahem: okraj střechy u mezištítu jde šikmo | opraveno |
 | RV-74 | `ifc/slab.ts` | Podkladní deska v IFC není oříznutá o základové pasy (29,2 místo 27,0 m³ v ukázce „zaklady“) | opraveno, i ve výkazu desek |
 | RV-75 | `schedule/quantities.ts` | Okno v obloukové stěně ubralo ve výkazu obdélník místo výseče (15,9 místo 16,2 m³) | opraveno |
 | RV-76 | `covering/slope-surfaces.ts` | Podhled pod dvěma překrytými střechami se ve výkazu počítal dvakrát (57 místo 48 m²) | opraveno |
@@ -90,8 +90,8 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-80 | `commands/wall-type/*`, `commands/composition/type-layers.ts` | Skladba přijala druhou proměnnou vrstvu, která se pak chovala jako stálá | opraveno |
 | RV-81 | `commands/covering/origin.ts` | Se spárami přes roh ohlásil posun počátku u 3 ze 4 stěn hotovo a nic neposunul | opraveno |
 | RV-82 | `commands/covering/region.ts` | Plocha „ke stropu“ bez zadaného typu dostala typ spodní zóny místo zóny ve svém středu | opraveno |
-| RV-83 | `room/draw.ts:149` | Barva místnosti překryje místnost uvnitř ní (WC uprostřed haly), když je menší místnost založená dřív | čeká na uživatele |
-| RV-84 | `window/library.ts:26` | Plné posuvné dveře mají spáru 10 mm jako prosklené, otvíravé 0; ve výpisu vyjde jiný rám | čeká na uživatele |
+| RV-83 | `room/draw.ts:149` | Barva místnosti překryje místnost uvnitř ní (WC uprostřed haly), když je menší místnost založená dřív | opraveno |
+| RV-84 | `window/library.ts:26` | Plné posuvné dveře mají spáru 10 mm jako prosklené, otvíravé 0; ve výpisu vyjde jiný rám | opraveno |
 | RV-85 | `roof-overhang/edges.ts` | RV-59 u zrcadlového domu: společná přední rovina ztratila 15 m² krokví, parozábrany a podhledu | opraveno |
 | RV-86 | `commands/roof/storey.ts` | Změna podlaží střechy se zachovanou výškou: zmizely středové vaznice, dolní kleštiny vyskočily | opraveno |
 | RV-87 | `commands/roof/storey.ts` | Tatáž změna posunula čelo vikýře ve fasádě a jeho střechu o rozdíl podlaží | opraveno |
@@ -103,7 +103,7 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 | RV-93 | `beam/place.ts` | Pozednice „k vnějšímu líci“ byla u domu do L ve vnitřním rohu u vnitřního líce | opraveno |
 | RV-94 | `roof/join-ridge.ts` | Střešní okno za vikýřem na hřeben nemělo ve střeše ostění (0,332 místo 0,368 m³) | opraveno |
 | RV-95 | `commands/slab/shared.ts` | Deska přijala obrys do osmičky, plocha a čistá plocha se pak lišily (6 a 10 m²) | opraveno |
-| RV-96 | `commands/slab/edit.ts:43` | Střecha změněná na nosnou desku si nechá vpusti, výkaz je dál počítá | čeká na uživatele |
+| RV-96 | `commands/slab/edit.ts:43` | Střecha změněná na nosnou desku si nechá vpusti, výkaz je dál počítá | opraveno |
 | RV-97 | `roof-frame/drawings.ts` | Řez „Příčná vazba“ neukázal okapy u přesahu nad 1,5 m | opraveno |
 | RV-98 | `commands/beam/place.ts` | Sloupek se postavil na strop nad sebou a zmizel | opraveno |
 | RV-99 | `beam/brace.ts`, `roof-frame/truss-braces.ts` | Pásek u obdélníkového sloupku se napojil v jiné výšce, než je zadaná | opraveno |
@@ -125,15 +125,15 @@ s příkazy a dotazy, `packages/ifc`. Podezření je chyba až tehdy, když ji d
 - RV-34, RV-35, RV-36: řezy a pohledy budou bez oken, která leží mimo jejich rozsah, bez čar přes mezery a se správným zakrýváním
   za šikmou stěnou. Opravy jsou hotové a vyzkoušené, ale mění výkresy 19 ukázek (v ukázce „řezy“ zmizí z řezů D, E, F a A1
   cizí okna), proto nejsou v programu, čekají v místní větvi `revize-rv-kresba`. Návrh: schválit a sloučit.
-- RV-38: typové okno v řezu. Návrh: nabídnout jen úchop parapetu, který okno posune beze změny výšky (jako Revit).
+- RV-38: typové okno v řezu. Návrh: nabídnout jen úchop parapetu, který okno posune beze změny výšky (jako Revit). **Opraveno.**
 - RV-58: když se jedna ze zkřížených stěn označí jako bouraná, nová stěna v tom místě zůstane přerušená. Návrh: nová stěna
-  má vést bouranou bez přerušení; změní kresbu bouraných stěn.
-- RV-72: dům s malým odskokem a různým sklonem obou částí. Návrh: v přechodu přidat svislý štítek, jak se to staví.
-- RV-73: mezištít stupňovitého domu. Návrh: okraj střechy vést rovnoběžně se štítem v celé délce.
+  má vést bouranou bez přerušení; změní kresbu bouraných stěn. **Opraveno.**
+- RV-72: dům s malým odskokem a různým sklonem obou částí. Návrh: v přechodu přidat svislý štítek, jak se to staví. **Opraveno.**
+- RV-73: mezištít stupňovitého domu. Návrh: okraj střechy vést rovnoběžně se štítem v celé délce. **Opraveno.**
 - RV-83: menší místnost uvnitř větší nemusí být vidět v barvě. Návrh: výplň větší místnosti vynechá místnosti uvnitř; změní
-  barevné půdorysy s takovou místností.
-- RV-84: výrobní rozměr plných posuvných dveří ve výpisu. Návrh: spára 0 jako u ostatních dveří s ocelovou zárubní.
-- RV-96: plochá střecha změněná na nosnou desku. Návrh: vpusti a kačírkový pás se při změně smažou (krok Zpět je vrátí).
+  barevné půdorysy s takovou místností. **Opraveno.**
+- RV-84: výrobní rozměr plných posuvných dveří ve výpisu. Návrh: spára 0 jako u ostatních dveří s ocelovou zárubní. **Opraveno.**
+- RV-96: plochá střecha změněná na nosnou desku. Návrh: vpusti a kačírkový pás se při změně smažou (krok Zpět je vrátí). **Opraveno.**
 
 ## Prošlé části
 

@@ -242,6 +242,8 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 ## Rozhodl Code (k potvrzení)
 
+- **Odskok a mezištít (2026-12-24, body 10 a 11 revize):** štítek mezi rovinami různého sklonu je štít jako každý
+  jiný, stěnu pod něj kreslí uživatel; závětrnou lištu má jen vyšší strana a dosednutí přesahu není úžlabí.
 - **Přesah střechy (2026-12-01, P1 + P2; otázky 1–4 návrhu bez odpovědi – výchozí řešení):**
   1. Hranice přesahu = svislá rovina nad referenční čárou hrany (vnější líc zdi; u střechy *podle obrysu
      budovy* je to líc nosného zdiva pod zateplením) s volitelným odsazením typu (+ ven).

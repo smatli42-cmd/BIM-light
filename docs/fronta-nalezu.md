@@ -87,11 +87,9 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 09-6 | nízký | D | `wall.setThickness` při každé tloušťce založí nový typ stěny bez původu; staré nepoužité typy zůstávají (`commands/wall/thickness.ts`). |
 | 11-1 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`wall-type/usage.ts`, `wallType.delete` přepíše i typ vikýře): „Použití typu stěny“ nezná typy vikýře – `wallType.purgeUnused` smaže typ, na který vikýř odkazuje (`commands/wall-type/edit.ts`). |
 | 11-2 | nízký | C | Mezipaměť spodku a vršku stěn vůči deskám je klíčovaná celým `Model` – každý příkaz i náhled ji zahodí (`wall-height/base-slab.ts`). *(podezření)* |
 | 12-2 | nízký | C | Tři mezipaměti napojení jsou globální proměnné modulu společné všem editorům a drží staré stěny (`junction/wall.ts`, `solve.ts`, `absent.ts`). |
-| 12-3 | nízký | A | Kříž dvou stěn se řeší jen v prvním průsečíku – oblouk protínající stěnu dvakrát se napojí jen jednou (`junction/solve.ts`). |
 
 ## Materiály a skladby
 
@@ -107,7 +105,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 15-1 | střední | B | Okna a dveře stojí mimo systém materiálů: barva rámu napevno, materiál jen text (`window/solids.ts`, `window/types.ts`). |
 | 14-1 | nízký | C | `openingsOf` při každém volání filtruje a řadí všechny otvory modelu; volá se pro každou stěnu (`opening/geometry.ts`). |
 | 15-2 | nízký | C | `tagOf` pro jedno okno projde všechny otvory a sestaví mapu označení – popisky stojí okna × otvory (`window/tags.ts`). |
-| 16-4 | nízký | D | `windowType.update` nehlídá jedinečný název typu, `duplicate` dá podruhé stejné „… kopie“ (`commands/window/type.ts`). |
 
 ## Desky
 
@@ -115,7 +112,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 |---|---|---|---|
 | 17-1 | nízký | B | Díra v desce existuje dvakrát: pole `holes` desky a samostatný otvor v desce (`slab/types.ts`, `slab-opening/types.ts`). |
 | 17-2 | nízký | C | Kontrola křížení hran obrysu desky porovnává každou hranu s každou – u obloukových obrysů tisíce porovnání (`slab/geometry.ts`). |
-| 17-3 | nízký | D | Typ desky nehlídá jedinečnou značku ani název (`commands/slab/type.ts`). |
 
 ## Střechy, krov, trámy, vikýř
 

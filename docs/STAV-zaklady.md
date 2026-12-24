@@ -99,4 +99,5 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     se nic nekreslí.
 30. Výkaz má navíc sloupce Bednění boků (odbedňovací, jen „do bednění“) a Podkladní vrstvy. Součet betonu je i s deskou,
     pasy samotné dají 14,78 m³. Řádek Celkem sčítá i kusy a délky, stejně jako ostatní výkazy.
-31. Výkaz základů není mezi výchozími výkazy projektu; založí se přes „+ Nový výkaz“.
+31. Výkaz základů je mezi výchozími výkazy nového projektu (rozhodnuto 24. 12. 2026). Pas, který prochází deskou, se odečte
+    od desky ve výkazu, výkopu, řezu, 3D i IFC; bouraný základ novou desku neubírá.

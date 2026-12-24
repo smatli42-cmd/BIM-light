@@ -29,27 +29,27 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 
 ## C. Střechy, stěny a výkresy (návrhy, zatím neudělané)
 
-10. **Dům s odskokem a různým sklonem** (RV-72): v přechodu dnes díra nebo překryv. Návrh: svislý štítek.
-11. **Stupňovitý dům s přesahem** (RV-73): okraj u mezištítu jde šikmo. Návrh: vést ho rovnoběžně se štítem.
-12. **Plochá střecha změněná na nosnou desku** (RV-96): výkaz dál počítá vpusti. Návrh: vpusti a kačírkový pás smazat.
-13. **Nová stěna přes bouranou** (RV-58): dnes je přerušená. Návrh: vést ji bez přerušení.
-14. **Stěna a oblouk se dvěma průsečíky** (12-3): napojí se jen první. Návrh: napojit oba.
-15. **Typové okno v řezu** (RV-38): úchopy vždy skončí chybou. Návrh: nechat jen úchop parapetu, který okno posune.
-16. **Plné posuvné dveře** (RV-84): spára 10 mm jako u prosklených. Návrh: 0 jako u ostatních plných dveří.
-17. **Místnost uvnitř větší** (RV-83): barva větší ji může překrýt. Návrh: větší výplň menší místnost vynechá.
+10. **Dům s odskokem a různým sklonem** (RV-72): v přechodu dnes díra nebo překryv. Návrh: svislý štítek. **Opraveno.**
+11. **Stupňovitý dům s přesahem** (RV-73): okraj u mezištítu jde šikmo. Návrh: vést ho rovnoběžně se štítem. **Opraveno.**
+12. **Plochá střecha změněná na nosnou desku** (RV-96): výkaz dál počítá vpusti. Návrh: vpusti a kačírkový pás smazat. **Opraveno** (příkaz řekne, že smazal vpusti a kačírkový pás).
+13. **Nová stěna přes bouranou** (RV-58): dnes je přerušená. Návrh: vést ji bez přerušení. **Opraveno.**
+14. **Stěna a oblouk se dvěma průsečíky** (12-3): napojí se jen první. Návrh: napojit oba. **Opraveno.**
+15. **Typové okno v řezu** (RV-38): úchopy vždy skončí chybou. Návrh: nechat jen úchop parapetu, který okno posune. **Opraveno.**
+16. **Plné posuvné dveře** (RV-84): spára 10 mm jako u prosklených. Návrh: 0 jako u ostatních plných dveří. **Opraveno.**
+17. **Místnost uvnitř větší** (RV-83): barva větší ji může překrýt. Návrh: větší výplň menší místnost vynechá. **Opraveno.**
 18. **Číslování kreseb na výkrese:** čísla přeskakují kvůli výkazům. Návrh: číslovat jen kresby s titulkem.
     **Opraveno.**
 19. **Číslo výkresu:** automatické může být stejné jako ručně zadané. Návrh: obsazené číslo přeskočit. **Opraveno.**
 20. **Vysvětlivka „výplň = úzký řez“:** je tam, i když je zvýraznění vypnuté. Návrh: psát ji jen se zapnutým zvýrazněním.
     **Opraveno.**
-21. **Posun samotné střechy:** ručně upravený trám krovu zůstane stát. Návrh: posunout ho se střechou.
-22. **Pozednice v kopii podlaží** (RD-85): zůstane volná. Návrh: držet ji zkopírované zdi.
-23. **Zakončení trámu k prvku za jeho opačným koncem** (RD-61): odřízne celý trám. Návrh: odmítnout s hláškou.
+21. **Posun samotné střechy:** ručně upravený trám krovu zůstane stát. Návrh: posunout ho se střechou. **Opraveno.**
+22. **Pozednice v kopii podlaží** (RD-85): zůstane volná. Návrh: držet ji zkopírované zdi. **Opraveno.**
+23. **Zakončení trámu k prvku za jeho opačným koncem** (RD-61): odřízne celý trám. Návrh: odmítnout s hláškou. **Opraveno.**
 
 ## D. Základy
 
-24. **Pas procházející deskou:** beton v průniku se počítá dvakrát (v příkladu asi 4,4 m³). Návrh: odečíst ho od desky.
-25. **Výkaz základů:** není mezi výchozími výkazy nového projektu. Návrh: přidat ho.
+24. **Pas procházející deskou:** beton v průniku se počítá dvakrát (v příkladu asi 4,4 m³). Návrh: odečíst ho od desky. **Opraveno.**
+25. **Výkaz základů:** není mezi výchozími výkazy nového projektu. Návrh: přidat ho. **Opraveno.**
 
 ## E. Nábytek
 
@@ -70,9 +70,9 @@ k číslům jsou v souborech `2026-12-24-<část>.md`, k číslům ve tvaru 08-4
 37. **Číslo mimo rozsah** (RR-50): pole ho odmítne bez vysvětlení. Návrh: napsat povolený rozsah. **Opraveno.**
 38. **Stěna vytvořená z čáry:** nebere zvolenou referenční čáru. Návrh: převzít ji. **Opraveno.**
 39. **Vkládání 2D symbolů:** nepřichytává se k prvkům. Návrh: přichytávat jako při kreslení. **Opraveno.**
-40. **Změna tloušťky stěny** (09-6): pokaždé založí nový typ. Návrh: použít stejný typ, pokud už existuje.
+40. **Změna tloušťky stěny** (09-6): pokaždé založí nový typ. Návrh: použít stejný typ, pokud už existuje. **Opraveno.**
 41. **Stejné názvy typů oken a desek** (16-4, 17-3): dnes projdou. Návrh: kopie dostane další volné číslo a stejný název se
-    odmítne.
+    odmítne. **Opraveno.**
 
 ## Samostatné úkoly do fronty (nic k rozhodnutí)
 
