@@ -32,7 +32,8 @@ import { drainShaper } from './movers-drain.ts';
 import { draftShaper } from './movers-draft.ts';
 import { symbolShaper } from './movers-symbol.ts';
 import { relinkCopies } from './relink-copies.ts';
-import type { CopyMaps, SelectionIds, SelectionKey } from './types.ts';
+import { turnDivisions, type TurnedRoom } from './turn-divisions.ts';
+import { has, type CopyMaps, type SelectionIds, type SelectionKey } from './types.ts';
 
 export const SHAPERS: readonly Shaper[] = [
   wallShaper,
@@ -75,7 +76,19 @@ export function transformSelection(
     const ids = idsOf(sel, sh.key);
     return ids.length ? sh.transform(m, ids, t, ctx, sel) : m;
   }, start);
-  return mirrorAssemblies(model, out, t, idsOf(sel, 'cabinetIds'));
+  const wallOf = (id: Id) => (has(sel.wallIds, id) ? id : null);
+  const rooms = idsOf(sel, 'roomIds').map((id) => ({ from: id, to: id, wallOf }));
+  return mirrorAssemblies(model, turnDivisions(model, out, t, rooms), t, idsOf(sel, 'cabinetIds'));
+}
+
+/** Zkopírované místnosti a jejich stěny (kopie → originál). */
+function copiedRooms(sel: SelectionIds, map: ReadonlyMap<Id, Id> = new Map()): TurnedRoom[] {
+  const back = new Map([...map].map(([from, to]) => [to, from]));
+  const wallOf = (id: Id) => back.get(id) ?? null;
+  return idsOf(sel, 'roomIds').flatMap((from) => {
+    const to = map.get(from);
+    return to ? [{ from, to, wallOf }] : [];
+  });
 }
 
 /** Kopie výběru pro každou shodnost; vrací model, id kopií a mapy původní → kopie (po shodnostech). */
@@ -98,11 +111,12 @@ export function copySelectionBy(
     created.push(...r.created);
   }
   if (!created.length) fail('invalid', 'Vybrané prvky se kopírovat nedají (řez se jen otáčí na místě).');
-  // Označení kopie stejně jako u posunuté kopie (registry.ts).
   const linked = relinkCopies(
     m,
     maps,
     ts.map((t) => t.mirrored),
   );
-  return { model: copyAssemblies(renumberCopies(linked, created), maps, ctx, ts), created, maps };
+  const turned = ts.reduce((x, t, i) => turnDivisions(model, x, t, copiedRooms(sel, maps[i])), linked);
+  // Označení kopie stejně jako u posunuté kopie (registry.ts).
+  return { model: copyAssemblies(renumberCopies(turned, created), maps, ctx, ts), created, maps };
 }
