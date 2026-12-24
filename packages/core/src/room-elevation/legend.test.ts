@@ -56,6 +56,17 @@ describe('připomínky výkres obkladu 2026-12-07 / A: rozpiska úprav se vzorky
     expect(coarse.filter((p) => p.kind === 'line' && !p.closed)).toHaveLength(0);
   });
 
+  it('revize 2026-12-24 / 20: vysvětlivka výplně úzkých řezů je jen se zapnutým zvýrazněním', () => {
+    const { f, id } = setup();
+    const notes = () =>
+      drawRoomElevation(f.model, id).primitives.flatMap((p) =>
+        p.kind === 'text' && p.text.startsWith('Křížek') ? [p.text] : [],
+      );
+    expect(notes()).toEqual(['Křížek s kroužkem = počátek spárořezu.']);
+    f.run('roomElevation.update', { roomElevationId: id, narrowCuts: true });
+    expect(notes()[0]).toContain('výplň = úzký řez');
+  });
+
   it('A4: velký formát se do čtverečku zmenší (aspoň 3 dlaždice), malý zůstane v měřítku', () => {
     const big = swatchTile({ width: 600, height: 1200, joint: 2, jointColor: '#888', align: 'corner' }, 200);
     expect(200 / (big.height + big.joint)).toBeCloseTo(3);

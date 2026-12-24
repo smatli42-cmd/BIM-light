@@ -53,7 +53,13 @@ function safeLegend(
 ) {
   try {
     const rows = c.coverings ? legendRows(c.model, panels) : [];
-    return drawLegend(c, rows, rows.length ? legendNotes(c.joints) : [], 0, bottom);
+    return drawLegend(
+      c,
+      rows,
+      rows.length ? legendNotes(c.joints, c.view.narrowCuts === true) : [],
+      0,
+      bottom,
+    );
   } catch (e) {
     skipped.push({
       kind: 'room',

@@ -82,6 +82,26 @@ describe('výkresy V2 – složky, číslování, umístění', () => {
     expect(s.editor.execute('sheet.update', { sheetId: a, number: 'D.1.1.10' }).ok).toBe(true);
   });
 
+  it('revize 2026-12-24 / 19: automatické číslo přeskočí číslo ručně zadané u jiného výkresu', () => {
+    const s = setup();
+    const add = (name: string) => s.ids('sheet.create', { folderId: s.folderId, name })[0] as string;
+    const num = (id: string) => sheetNumber(s.m(), sheet(s.m(), id));
+    const a = add('A');
+    const b = add('B');
+    s.ids('sheet.update', { sheetId: a, number: 'd.1.1.03' });
+    const c = add('C');
+    const d = add('D');
+    // C by podle pořadí mělo 03, to má ručně A; D pokračuje za ním a nikdo nemá totéž.
+    expect([a, b, c, d].map(num)).toEqual(['d.1.1.03', 'D.1.1.02', 'D.1.1.04', 'D.1.1.05']);
+    s.ids('sheet.update', { sheetId: a, number: null });
+    expect([a, b, c, d].map(num)).toEqual(['D.1.1.01', 'D.1.1.02', 'D.1.1.03', 'D.1.1.04']);
+    // Ruční číslo za automatickým: první výkres ho přeskočí, třetí zůstane podle pořadí.
+    s.ids('sheet.update', { sheetId: b, number: 'X' });
+    s.ids('sheet.move', { sheetId: b, index: 0 });
+    s.ids('sheet.update', { sheetId: b, number: 'D.1.1.01' });
+    expect([b, a, c, d].map(num)).toEqual(['D.1.1.01', 'D.1.1.02', 'D.1.1.03', 'D.1.1.04']);
+  });
+
   it(`${T} / 3.4: smazání složky nechá výkresy bez složky; předvolby mají i Atypy a Interiér (interiér 4.7)`, () => {
     const s = setup();
     const [a] = s.ids('sheet.create', { folderId: s.folderId });

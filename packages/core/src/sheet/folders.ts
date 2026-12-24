@@ -41,14 +41,31 @@ export function sheetsInFolder(m: Model, folderId: Id | null): Sheet[] {
     .sort(byOrder);
 }
 
-/** Automatické číslo výkresu podle pořadí ve složce (bez ručního přepisu). */
+/** Porovnání čísel výkresů nerozlišuje velikost písmen. */
+const numberKey = (n: string) => n.trim().toLocaleUpperCase('cs');
+
+/** Automatické číslo výkresu podle pořadí ve složce (bez ručního přepisu); ručně zadaná čísla ostatních přeskočí. */
 export function autoNumber(m: Model, sheet: Sheet): string {
   if (sheet.unnumbered) return '';
   const folder = sheet.folderId ? foldersOf(m)[sheet.folderId] : undefined;
   const list = sheetsInFolder(m, folder ? folder.id : null).filter((s) => !s.unnumbered);
-  const index = list.findIndex((s) => s.id === sheet.id) + 1;
-  const n = String(Math.max(index, 1)).padStart(folder?.digits ?? 2, '0');
-  return folder?.prefix ? `${folder.prefix}${folder.separator}${n}` : n;
+  const label = (index: number) => {
+    const n = String(index).padStart(folder?.digits ?? 2, '0');
+    return folder?.prefix ? `${folder.prefix}${folder.separator}${n}` : n;
+  };
+  const taken = new Set(
+    Object.values(sheetsOf(m)).flatMap((s) =>
+      s.id !== sheet.id && s.number !== undefined ? [numberKey(s.number)] : [],
+    ),
+  );
+  let last = 0;
+  for (const [i, s] of list.entries()) {
+    if (s.id !== sheet.id && s.number !== undefined) continue;
+    last = Math.max(last, i) + 1;
+    while (taken.has(numberKey(label(last)))) last++;
+    if (s.id === sheet.id) break;
+  }
+  return label(Math.max(last, 1));
 }
 
 /** Číslo výkresu: ručně přepsané, jinak automatické. */

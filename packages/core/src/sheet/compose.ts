@@ -20,7 +20,14 @@ import {
   titleBlockImages,
   type PaperImage,
 } from './title-block.ts';
-import { drawingTitlePos, titleLayout, titleTemplate, titleText, type TitleLayout } from './title.ts';
+import {
+  drawingNumbers,
+  drawingTitlePos,
+  titleLayout,
+  titleTemplate,
+  titleText,
+  type TitleLayout,
+} from './title.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
 
 /** Kresba pohledu na listu: primitiva v souřadnicích pohledu + převod na papír a ořez (mm papíru). */
@@ -34,7 +41,7 @@ export interface PlacedDrawing {
   /** Výpočet kresby skončil chybou, vidět je poslední povedená. */
   readonly failed: boolean;
   readonly rect: Rect;
-  /** Pořadí kresby na listu (1, 2…) pro titulek. */
+  /** Číslo kresby v titulku (1, 2…); 0 = nečísluje se. */
   readonly index: number;
   /** Titulek kresby (rozložení na papíře); null = skrytý. */
   readonly title: TitleLayout | null;
@@ -120,20 +127,26 @@ function missing(p: PlacedDrawing, look: SheetLook): Primitive[] {
 }
 
 /** Kresba, jejíž výpočet spadl: výkres se složí bez ní, na jejím místě je náhradní obdélník. */
-const brokenDrawing = (d: SheetDrawing, i: number): PlacedDrawing => ({
+const brokenDrawing = (d: SheetDrawing, index: number): PlacedDrawing => ({
   drawing: d,
   content: null,
   pending: false,
   failed: true,
   scale: 1,
   rect: { x: d.at.x - MISSING_SIZE.w / 2, y: d.at.y - MISSING_SIZE.h / 2, ...MISSING_SIZE },
-  index: i + 1,
+  index,
   title: null,
 });
 
-function placeDrawing(m: Model, sheet: Sheet, look: SheetLook, d: SheetDrawing, i: number): PlacedDrawing {
+function placeDrawing(
+  m: Model,
+  sheet: Sheet,
+  look: SheetLook,
+  d: SheetDrawing,
+  index: number,
+): PlacedDrawing {
   const rect = drawingRect(m, d);
-  const label = titleText(m, d, i + 1, titleTemplate(m, sheet, d));
+  const label = titleText(m, d, index, titleTemplate(m, sheet, d));
   const title = d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
   return {
     drawing: d,
@@ -142,7 +155,7 @@ function placeDrawing(m: Model, sheet: Sheet, look: SheetLook, d: SheetDrawing, 
     failed: sourceFailed(m, d.source),
     scale: sourceInfo(m, d.source)?.scale ?? 1,
     rect,
-    index: i + 1,
+    index,
     title,
   };
 }
@@ -162,13 +175,15 @@ export function composeSheet(
   const size = paperSize(sheet.format);
   const fr = sheetFrame(sheet);
   const frame = frameRect(sheet.format, fr);
+  const numbers = drawingNumbers(m, sheet);
   const drawings = sheet.drawings.map((d, i) => {
+    const index = numbers[i] ?? 0;
     try {
-      return placeDrawing(m, sheet, look, d, i);
+      return placeDrawing(m, sheet, look, d, index);
     } catch (e) {
       if (!onError) throw e;
       onError(d, e);
-      return brokenDrawing(d, i);
+      return brokenDrawing(d, index);
     }
   });
   const prims: Primitive[] = [

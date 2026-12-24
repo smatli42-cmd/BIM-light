@@ -31,9 +31,12 @@ export const LEGEND_COLUMNS: readonly Column[] = [
   { head: 'Úzké řezy', value: (r) => num(r.narrow), right: true },
 ];
 
-/** Vysvětlivky pod tabulkou (jen se spárořezem). */
-export const legendNotes = (joints: boolean): string[] =>
-  joints ? ['Křížek s kroužkem = počátek spárořezu, výplň = úzký řez (pod třetinu dlaždice).'] : [];
+/** Vysvětlivky pod tabulkou (jen se spárořezem); výplň úzkých řezů jen se zapnutým zvýrazněním. */
+export const legendNotes = (joints: boolean, narrowCuts: boolean): string[] => {
+  if (!joints) return [];
+  const origin = 'Křížek s kroužkem = počátek spárořezu';
+  return [narrowCuts ? `${origin}, výplň = úzký řez (pod třetinu dlaždice).` : `${origin}.`];
+};
 
 interface Ctx {
   readonly c: PanelCtx;

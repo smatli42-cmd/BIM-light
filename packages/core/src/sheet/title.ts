@@ -32,6 +32,20 @@ export function drawingTitlePos(look: SheetLook, d: SheetDrawing, r: Rect): Titl
   return defaultTitlePos(look);
 }
 
+const hasNumber = (template: string) =>
+  [...template.matchAll(/\{([^{}]+)\}/g)].some((f) => f[1]?.trim() === 'Číslo kresby');
+
+/**
+ * Čísla kreseb výkresu (0 = kresba se nečísluje). Číslo berou jen kresby, které ho v titulku ukazují: výkaz bez
+ * čísla, skrytý titulek nebo titulek s vlastním textem řadu nepřeruší.
+ */
+export function drawingNumbers(m: Model, sheet: Sheet): number[] {
+  let last = 0;
+  return sheet.drawings.map((d) =>
+    d.showTitle !== false && hasNumber(titleTemplate(m, sheet, d)) ? ++last : 0,
+  );
+}
+
 /** Text titulku: pole nahradí hodnotami, neznámé pole zůstane, jak je; přebytečné mezery pryč. */
 export function titleText(m: Model, d: SheetDrawing, index: number, template: string): string {
   const info = sourceInfo(m, d.source);

@@ -64,6 +64,35 @@ describe(`${T}: text s poli`, () => {
   });
 });
 
+describe('revize 2026-12-24 / 18: číslování kreseb', () => {
+  it('výkaz a kresba bez čísla v titulku řadu čísel nepřeruší', () => {
+    const x = setup();
+    const [scheduleId] = x.run('schedule.create', { name: 'Skladby', source: 'wall-types' });
+    x.run('sheet.place', { sheetId: x.sheetId, source: { kind: 'schedule', id: scheduleId } });
+    const plan = (at: number) =>
+      x.run('sheet.place', {
+        sheetId: x.sheetId,
+        source: { kind: 'storey', id: Object.keys(x.m().storeys)[0] },
+        at: { x: at, y: 100 },
+      });
+    plan(100);
+    plan(300);
+    const drawings = () => composeSheet(x.m(), x.sheetId)?.drawings ?? [];
+    const numbers = () => drawings().map((d) => d.title?.text.match(/^(\d+) {2}/)?.[1] ?? null);
+    expect(numbers()).toEqual(['1', null, '2', '3']);
+    const second = drawings()[2]?.drawing.id;
+    x.run('sheet.setDrawingTitle', { sheetId: x.sheetId, drawingId: second, showTitle: false });
+    expect(numbers()).toEqual(['1', null, null, '2']);
+    // Výkaz, kterému uživatel číslo do titulku připíše, se počítá.
+    x.run('sheet.setDrawingTitle', {
+      sheetId: x.sheetId,
+      drawingId: drawings()[1]?.drawing.id,
+      title: '{Číslo kresby}  {Název pohledu}',
+    });
+    expect(numbers()).toEqual(['1', '2', null, '3']);
+  });
+});
+
 describe(`${T}: poloha`, () => {
   it(`${T}: titulek nad kresbou jede s kresbou; null vrátí polohu pod kresbu; Zpět`, () => {
     const x = setup();
