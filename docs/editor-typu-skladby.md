@@ -2,7 +2,7 @@
 
 Zadání `docs/maketa-editor-typu-ostatni.md`, oddíly 2.1–2.3 a kroky 1–2 z oddílu 6. Schváleno a zapnuto
 natrvalo 2026-12-22 (staré formuláře stěn, desek a střech jsou smazané), ukázka `?ukazka=editor-typu-skladby`.
-Formát dat beze změny. Výškové pásy a zakončení vrstev jsou samostatná funkce níže.
+Formát dat beze změny. Výškové pásy a zakončení vrstev jsou samostatná funkce níže (formát 164).
 
 ## Kde co je
 
