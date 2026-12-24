@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { expect, type Page } from './base.ts';
-import { portFor, ROOT } from './worktree-port.ts';
+import { portFor, PREVIEW_PORT, ROOT } from './worktree-port.ts';
 
 /**
  * Testovací port 17330–17340 (horní část portů, které stránka zkouší): podle worktree (dvě sessions nepustí
@@ -14,6 +14,17 @@ import { portFor, ROOT } from './worktree-port.ts';
  */
 export const PORT = portFor(ROOT, Number(process.env['TEST_PARALLEL_INDEX'] ?? 0), 17330, 11);
 export const BIN = fileURLToPath(new URL('../../../packages/mcp/bin/bim-light-mcp.mjs', import.meta.url));
+
+/** Adresa, ze které most stránku přijme (LIVE_ORIGINS v jádře); jiný port odmítne i místní náhled. */
+export const PAGE_URL = 'http://localhost:4317/BIM-light/';
+
+/**
+ * Místní náhled ve worktree běží na jiném portu (MCP2312-1): prohlížeč testu má adresu 4317 a spojení vede na port
+ * náhledu. Seznam adres mostu se kvůli testu nerozšiřuje. V CI běží náhled rovnou na 4317.
+ */
+export const LAUNCH = {
+  args: PREVIEW_PORT === 4317 ? [] : [`--host-resolver-rules=MAP localhost:4317 localhost:${PREVIEW_PORT}`],
+};
 
 export type Result = Awaited<ReturnType<Client['callTool']>>;
 export type Content = { type: string; text?: string; data?: string; mimeType?: string };

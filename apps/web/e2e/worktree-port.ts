@@ -18,3 +18,6 @@ export function portFor(root: string, index: number, first: number, count: numbe
   const norm = root.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
   return first + ((hash(norm) + index) % count);
 }
+
+/** Port náhledu sestavení (vite preview): v CI pevný, místně podle worktree (playwright.config.ts). */
+export const PREVIEW_PORT = process.env['CI'] ? 4317 : portFor(ROOT, 0, 4320, 60);

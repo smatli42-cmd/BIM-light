@@ -14,6 +14,8 @@ import {
   connect,
   expectedSize,
   json,
+  LAUNCH,
+  PAGE_URL,
   picture,
   PORT,
   portTaken,
@@ -24,6 +26,7 @@ const N = 'navrh-most-nazivo / M1';
 const N2 = 'navrh-most-nazivo / M2';
 const N3 = 'navrh-most-nazivo / soubor vs. program';
 test.describe.configure({ mode: 'default' });
+test.use({ baseURL: PAGE_URL, launchOptions: LAUNCH });
 
 test(`${N}: Připojit AI → dávka se schodištěm → app_state → jeden krok Zpět; odpojení vrátí dávku`, async ({
   page,

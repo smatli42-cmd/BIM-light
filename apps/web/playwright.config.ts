@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { portFor, ROOT } from './e2e/worktree-port.ts';
+import { PREVIEW_PORT } from './e2e/worktree-port.ts';
 
 const ci = !!process.env['CI'];
 // CI sestaví aplikaci jednou a testy běží proti hotovému sestavení (revize 71-3); jinde si ho test sestaví sám.
@@ -9,8 +9,7 @@ const prebuilt = !!process.env['E2E_PREBUILT'];
 const quarantine = !!process.env['E2E_KARANTENA'];
 // Port náhledu: v CI pevný, místně podle worktree (průzkum postupu 4.3) – dvě sessions s e2e najednou by jinak
 // s reuseExistingServer testovaly cizí sestavení.
-const port = ci ? 4317 : portFor(ROOT, 0, 4320, 60);
-const url = `http://localhost:${port}/BIM-light/`;
+const url = `http://localhost:${PREVIEW_PORT}/BIM-light/`;
 
 // Testy běží proti sestavené stránce (vite preview), stejně jako na GitHub Pages.
 export default defineConfig({
@@ -35,7 +34,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `${prebuilt ? '' : 'npm run build && '}npm run preview -- --port ${port}`,
+    command: `${prebuilt ? '' : 'npm run build && '}npm run preview -- --port ${PREVIEW_PORT}`,
     cwd: '.',
     url,
     reuseExistingServer: !ci,
