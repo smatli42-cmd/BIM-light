@@ -1,5 +1,5 @@
-// Info box vybraného terénu (schválená maketa D1, D2): Podklad, Ve 3D, Poloha a Vzhled. Skupiny dalších etap
-// (vrstevnice v půdorysu, úpravy, objemy) se ukážou, až budou fungovat.
+// Info box vybraného terénu (schválená maketa D1, D2, PU1): Podklad, Vrstevnice, Ve 3D, Poloha a Vzhled. Skupiny
+// dalších etap (úpravy, objemy) se ukážou, až budou fungovat.
 import { isPlaced, terrainOptions, terrainPhoto, type GridSource } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { active3d } from '../../view3d/state.ts';
@@ -9,6 +9,7 @@ import { Button } from '../kit/Button.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 import { Popover } from '../kit/Popover.tsx';
 import { canReload, reloadAll, sideOf } from './open.ts';
+import { ContoursGroup } from './TerrainDrawing.tsx';
 import { Check, cz, Meters, Value } from './parts.tsx';
 import '../../styles/terrain.css';
 
@@ -137,6 +138,7 @@ export function TerrainInfo({ s }: { s: Session }) {
             </Button>
           )}
         </Group>
+        <ContoursGroup s={s} />
         <In3D s={s} />
         <Place s={s} />
         <Group s={s} k="ter-vzhled" icon="brush" title="Vzhled" sum="podle vrstvy Terén">

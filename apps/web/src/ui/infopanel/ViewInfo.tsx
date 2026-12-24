@@ -15,6 +15,7 @@ import { ScaleSelect } from '../ScaleSelect.tsx';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { FoundationGroup, Storeys3dRow } from '../footing/FoundationGroup.tsx';
 import { RulesGroup } from '../footing/RulesGroup.tsx';
+import { TerrainDrawingGroups } from '../terrain/TerrainDrawing.tsx';
 import { Group, Groups, InfoHead, Row } from './parts.tsx';
 import { CheckGroup } from './check-group.tsx';
 import { LabelGroup, LayersGroup, PickGroup } from './view-groups.tsx';
@@ -172,6 +173,7 @@ function ViewGroup({ s, kind }: { s: Session; kind: Kind }) {
 
 export function ViewInfo({ s }: { s: Session }) {
   const t = target(s);
+  const sec = t.kind === 'section' ? windowSection(s, s.active) : null;
   // V půdorysu základů jiné prvky nejsou: filtr výběru a hromadné popisky stěn tam nemají co dělat.
   const foundation = t.kind === 'plan' && s.view.kind === 'foundation';
   return (
@@ -180,6 +182,7 @@ export function ViewInfo({ s }: { s: Session }) {
       <Groups>
         <ViewGroup s={s} kind={t.kind} />
         {t.kind === '3d' && <FoundationGroup s={s} />}
+        {sec && <TerrainDrawingGroups s={s} sec={sec} />}
         <LayersGroup s={s} kind={t.kind} />
         {!foundation && <PickGroup s={s} />}
         {t.kind !== '3d' && !foundation && <LabelGroup s={s} />}

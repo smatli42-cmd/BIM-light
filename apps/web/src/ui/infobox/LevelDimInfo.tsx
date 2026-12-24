@@ -1,7 +1,14 @@
 // Info box výškové kóty (ČSN 01 3420): nástroj = výchozí relativní / absolutní kóta; vybraná kóta = hodnota
 // spočítaná z modelu, na co ukazuje, absolutní, praporek pod hranou (v řezu) / značka (v půdorysu), zámek,
 // smazání (příkazy levelDim.*, planLevelDim.*).
-import { planLevelTexts, type PlanLevelDimension } from '@bim-light/core';
+import {
+  elevationText,
+  planLevelTexts,
+  rtSourceOf,
+  terrainUnder,
+  type PlanLevelDimension,
+  type RtSource,
+} from '@bim-light/core';
 import { levelDimDefaults } from '../../session/section-defaults.ts';
 import { Check, refLabel, SectionLevelDim, SectionMarkerSelect } from './LevelDimSection.tsx';
 import type { Session } from '../../session/session.ts';
@@ -75,17 +82,18 @@ function PlanOne({ s, d }: { s: Session; d: PlanLevelDimension }) {
   const style = s.model.display.styles[s.view.styleId];
   const t = planLevelTexts(s.model, d, style);
   const terrain = d.marker === 'circle';
+  const under = terrain ? terrainUnder(s.model, d) : null;
   return (
     <Section
       title="Výšková kóta"
-      info="Rámeček: horní líc desky pod bodem z modelu. Kóta terénu: RT / UT zadané číslem, dokud terén není v modelu."
+      info="Rámeček: horní líc desky pod bodem z modelu. Kóta terénu: RT z terénu projektu nebo zadané ručně, UT ručně."
     >
       <div class="ib-row">
         <span class="muted">Hodnota</span>
         <strong data-testid="level-value">{t?.join(' / ') ?? '–'}</strong>
       </div>
       {terrain ? (
-        <TerrainFields rt={d.rt ?? null} ut={d.ut ?? null} prefix="level" onSet={upd} />
+        <TerrainFields rt={d.rt ?? null} ut={d.ut ?? null} under={under} prefix="level" onSet={upd} />
       ) : (
         <div class="ib-row">
           <span class="muted">Kótuje</span>
@@ -104,12 +112,16 @@ function PlanOne({ s, d }: { s: Session; d: PlanLevelDimension }) {
   );
 }
 
-/** Rostlý a upravený terén (mm k ±0,000); prázdné = neznámý („?“). */
+/**
+ * Rostlý a upravený terén (mm k ±0,000); prázdné = neznámý („?“). S terénem v projektu (`under` = jeho výška) má RT
+ * volbu „z terénu / ručně“.
+ */
 function TerrainFields(p: {
   rt: number | null;
   ut: number | null;
+  under?: number | null;
   prefix: string;
-  onSet: (patch: { rt?: number | null; ut?: number | null }) => void;
+  onSet: (patch: { rt?: number | null; ut?: number | null; rtSource?: RtSource }) => void;
 }) {
   const num = (label: string, key: 'rt' | 'ut', value: number | null) => (
     <label>
@@ -129,7 +141,20 @@ function TerrainFields(p: {
   );
   return (
     <>
-      {num('RT – rostlý terén (mm k ±0,000)', 'rt', p.rt)}
+      {typeof p.under === 'number' && (
+        <label>
+          RT – rostlý terén
+          <select
+            data-testid={`${p.prefix}-rt-source`}
+            value={rtSourceOf(p)}
+            onChange={(e) => p.onSet({ rtSource: e.currentTarget.value as RtSource })}
+          >
+            <option value="terrain">z terénu ({elevationText(p.under)})</option>
+            <option value="manual">ručně</option>
+          </select>
+        </label>
+      )}
+      {(typeof p.under !== 'number' || p.rt !== null) && num('RT – rostlý terén (mm k ±0,000)', 'rt', p.rt)}
       {num('UT – upravený terén (mm k ±0,000)', 'ut', p.ut)}
     </>
   );

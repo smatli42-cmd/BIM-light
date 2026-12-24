@@ -1,6 +1,7 @@
 // Nápověda nástroje Výběr ve stavovém řádku podle výběru; u vybrané místnosti s dlažbou i jak posunout
 // počátek spárořezu (krok B připomínek 2026-12-07 – uživatel tažení křížku nenašel).
 import { liveIssues } from '../../../session/check-issues.ts';
+import { terrainSelected } from '../../../session/terrain-ui.ts';
 import type { Session } from '../../../session/session.ts';
 import { is3DFocused, isFoundationOnly } from '../../../view3d/state.ts';
 import { floorOrigin } from './tile-origin-mode.ts';
@@ -17,6 +18,7 @@ function footingHint(s: Session, id: string): string {
 }
 
 export function selectHint(s: Session): string {
+  if (terrainSelected(s)) return 'Terén se vybírá klikem na vrstevnici nebo na jeho okraj. Del ho smaže.';
   if (s.selection.singleOpening)
     return 'Táhni otvor po stěně nebo na jinou stěnu; klik na číslo kóty ho posune. Del smaže.';
   if (s.selection.single)

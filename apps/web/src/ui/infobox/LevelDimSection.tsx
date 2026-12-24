@@ -53,6 +53,7 @@ export function refLabel(s: Session, ref: LevelDimension['ref']): string {
     return `${ref.boundary === 0 ? 'horní líc' : `hranice vrstev ${ref.boundary}`} – ${el?.category === 'roof' ? 'střecha' : 'deska'}`;
   }
   if (ref.kind === 'terrain') return 'terén (zadaná výška)';
+  if (ref.kind === 'ground') return 'rostlý terén v místě kóty';
   if (ref.kind === 'terrainMark')
     return `${ref.which === 'ut' ? 'upravený' : 'rostlý'} terén – kóta terénu z půdorysu`;
   if (ref.kind === 'storey') return `úroveň podlaží ${s.model.storeys[ref.storeyId]?.name ?? '?'}`;
