@@ -16,7 +16,7 @@ export const openingRevealQuery = defineQuery<{ openingId: string }, unknown>({
   label: 'Vrstvy v ostění otvoru',
   description:
     'Ostění otvoru: napojení vrstev vně a uvnitř (wall / none), přetažení zateplení přes rám a tloušťka zateplení ' +
-    'v ostění (mm, po přepisech otvoru) a vrstvy, které se do ostění zalomí: pořadí vrstvy ve stěně, materiál, ' +
+    'v ostění (mm, po přepisech otvoru) a vrstvy, které se do ostění zalomí: výškový pás (band) a pořadí vrstvy ve stěně, materiál, ' +
     'druh (finish = omítka / obklad, insulation = zateplení), strana, tloušťka, hloubka k rámu a plocha (m², po ' +
     'hraně stavebního otvoru, i oblouk, ozub a šikmina). Mění opening.setReveal, windowType.update, wallType.updateLayer.',
   group: 'Okno',
@@ -31,6 +31,7 @@ export const openingRevealQuery = defineQuery<{ openingId: string }, unknown>({
       insulationOverlap: insulationOverlapSetting(m, o),
       insulationReveal: insulationRevealSetting(m, o),
       layers: revealAreas(m, o).map((x) => ({
+        band: x.band,
         layer: x.layer,
         material: m.materials[x.materialId]?.name ?? '',
         kind: x.kind,

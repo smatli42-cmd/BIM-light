@@ -14,6 +14,8 @@ import { resolveGraphics } from '../style/graphics.ts';
 import { wallCutRelation } from '../wall/cut.ts';
 import { wallRoofSplit } from '../wall-roof/plan.ts';
 import { visibleWalls } from './visible-walls.ts';
+import { restylePlanLines } from '../reveal/restyle.ts';
+import { modelForReveals, revealLooks } from '../reveal/style.ts';
 import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { scopeOf, scopeShows } from '../layered/scope.ts';
 import { drawProjected, drawRefLine, filterLayers } from '../wall/draw-extras.ts';
@@ -85,7 +87,8 @@ export const isDimensionVisible = (model: Model, view: View, d: Dimension): bool
 
 function drawWalls(model: Model, view: View): Primitive[] {
   const vis = visibleWalls(model, view);
-  const geoms = allWallGeometry(vis.model, view.storeyId, view.cutPlane);
+  const looks = revealLooks(vis.model, view);
+  const geoms = allWallGeometry(modelForReveals(vis.model, looks), view.storeyId, view.cutPlane);
   const items: WallDrawItem[] = [];
   const look = drawLookup(model, view);
   const extra: Primitive[] = [];
@@ -108,7 +111,8 @@ function drawWalls(model: Model, view: View): Primitive[] {
     } else extra.push(...drawProjected(geom, g, cut));
     extra.push(...drawRefLine(geom, g), ...drawCoping(model, w, g));
   }
-  return [...drawWallItems(items, look), ...extra];
+  const plane = (model.storeys[view.storeyId]?.elevation ?? 0) + view.cutPlane;
+  return [...restylePlanLines(model, looks, geoms, plane, drawWallItems(items, look)), ...extra];
 }
 
 /** Otvory mimo rovinu řezu (čárkovaně, plán stěn Z4). */

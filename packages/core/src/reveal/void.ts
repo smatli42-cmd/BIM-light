@@ -3,6 +3,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
+import { wallGeometryBands } from '../wall/geometry-bands.ts';
 import type { Wall } from '../wall/types.ts';
 import { planPoint, type FillPlace } from '../window/place.ts';
 import { outward } from '../window/solid-geom.ts';
@@ -50,8 +51,14 @@ export function openingVoid3d(model: Model, o: Opening, wall: Wall): readonly nu
   const r = openingReveal(model, o, wall);
   if (!r?.shaped) return null;
   const pr = r.profile(NO_INSET);
-  const [over, T] = [overOf(r.place), r.place.thickness];
-  const parts = depthSteps(pr, 0, T).map(([a, b]) => {
+  const over = overOf(r.place);
+  // Líce všech výškových pásů: nad ustoupeným soklem jde stěna dál ven.
+  const faces = wallGeometryBands(model, wall).flatMap((b) => {
+    const own = b.model.openings[o.id];
+    return (own && openingReveal(b.model, own, b.wall)?.faces) ?? [];
+  });
+  const [near, far] = [Math.min(0, ...faces), Math.max(r.place.thickness, ...faces)];
+  const parts = depthSteps(pr, near, far).map(([a, b]) => {
     const e = Math.min(1e-3, (b - a) / 4);
     return { a, b, ra: ringAt(pr, a + e), rb: ringAt(pr, b - e) };
   });

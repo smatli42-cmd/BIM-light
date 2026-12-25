@@ -16,6 +16,7 @@ import type { Wall } from '../wall/types.ts';
 import { isShaped, profileOf, type Profile } from '../window/cut.ts';
 import { fillPlace, type FillPlace } from '../window/place.ts';
 import { STRAIGHT, type WindowType } from '../window/types.ts';
+import { hiddenReveal } from './hidden.ts';
 import { revealStack, type Inset, type RevealKind, type RevealSide, type RevealStack } from './stack.ts';
 
 /** Zalomený kousek vrstvy v souřadnicích otvoru: hloubky v0 < v1 od vnějšího líce. */
@@ -39,6 +40,8 @@ export interface OpeningReveal {
   readonly parts: readonly RevealPart[];
   /** Hloubky vrstvy `i` od vnějšího líce [blíž, dál]. */
   readonly range: (i: number) => readonly [number, number];
+  /** Líce stěny v hloubce od vnějšího líce okna; v jiném výškovém pásu, než kde je okno osazené, ne 0 a tloušťka. */
+  readonly faces: readonly [number, number];
   /** Tvar otvoru zmenšený o vrstvy v ostění. */
   readonly profile: (inset: Inset) => Profile;
 }
@@ -116,7 +119,11 @@ export function openingReveal(model: Model, o: Opening, wall: Wall): OpeningReve
 function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
   if (o.kind !== 'through') return null;
   const place = fillPlace(model, o) ?? voidPlace(model, o, wall);
-  const layers = frameLayers(model, wall, fracAt(wall, (place.s0 + place.s1) / 2));
+  // Styl pohledu smí omítku nebo zateplení v ostění skrýt (style.ts): vrstva pak končí na hraně otvoru.
+  const hide = hiddenReveal(o);
+  const layers = frameLayers(model, wall, fracAt(wall, (place.s0 + place.s1) / 2)).map((l) =>
+    hide.has(l.finish ? 'finish' : 'insulation') ? { ...l, reveal: 'stop' as const } : l,
+  );
   const [ext, int] = [sideOf(model, place, 'exterior'), sideOf(model, place, 'interior')];
   const outsideLow = place.inward > 0;
   const stack = revealStack({
@@ -131,6 +138,8 @@ function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
     const [a, b] = [(lo - place.vExt) * place.inward, (hi - place.vExt) * place.inward];
     return a <= b ? [a, b] : [b, a];
   };
+  const range = (i: number) => depthOf(layers[i]?.lo ?? 0, layers[i]?.hi ?? 0);
+  const ends = layers.flatMap((_, i) => range(i));
   const profiles = new Map<string, Profile>();
   return {
     place,
@@ -141,7 +150,8 @@ function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
       const [v0, v1] = depthOf(lo, hi);
       return { ...w, side: low === outsideLow ? 'exterior' : 'interior', v0, v1 };
     }),
-    range: (i) => depthOf(layers[i]?.lo ?? 0, layers[i]?.hi ?? 0),
+    range,
+    faces: ends.length ? [Math.min(...ends), Math.max(...ends)] : [0, place.thickness],
     profile: (inset) => {
       const key = `${inset.side}|${inset.bottom}`;
       let pr = profiles.get(key);

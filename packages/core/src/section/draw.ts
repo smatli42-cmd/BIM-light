@@ -4,6 +4,8 @@
 // Čáry a šrafu stěn, desek, střech a trámů dávají položky kresby (layered/look.ts, tovární hodnoty podle
 // podrobnosti), stejně schodiště a zábradlí (stair/solid-items.ts); nábytek zatím efekt a podrobnost (effectLook).
 // Úrovně podlaží a výškové kóty. Barvy, pera, šrafy jen z funkce grafiky a materiálů.
+import { restyleSectionLines } from '../reveal/restyle.ts';
+import { revealLooks } from '../reveal/style.ts';
 import type { Drawing, Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
@@ -297,7 +299,13 @@ function buildSection(input: Model, sectionId: Id) {
         ),
         mergedSeams(m, joined),
       ),
-      ...drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+      ...restyleSectionLines(
+        m,
+        revealLooks(m, s),
+        f,
+        cutItems.flatMap((x) => x.pieces),
+        drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+      ),
       // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
       ...drawFillCuts(fills),
       ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),

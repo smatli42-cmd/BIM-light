@@ -7,6 +7,7 @@ import { sectionFrame } from '../section/frame.ts';
 import { wallCut } from '../section/cut.ts';
 import { wallProjection } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
+import { wallRevealSolids } from '../solids-3d/reveal-solids.ts';
 import { wallSolids } from '../solids-3d/solids.ts';
 import { shapeArea } from '../solids-3d/slice.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -260,5 +261,41 @@ describe('ostění O1: vrstvy stěny v ostění otvoru', () => {
     const row = revealAreas(s.f.model, s.op()).find((r) => r.layer === 0)!;
     const depth = 475 - s.place().frameDepth - s.place().type.frame.depth;
     expect(row.area).toBeCloseTo((2 * s.op().height + s.op().width) * depth, 0);
+  });
+
+  it('navrh-nastaveni-zobrazeni / ostění: sokl – okno přes hranici pásu má v ostění vrstvy svého pásu', () => {
+    const s = setup();
+    // Sokl do výšky 1500 (okno od 900 do 2400): izolace 100 mm bez omítky v ostění.
+    s.f.run('wallType.addBand', { typeId: s.typeId, height: 1500 });
+    s.f.run('wallType.updateLayer', { typeId: s.typeId, bandIndex: 0, layerIndex: 3, reveal: 'stop' });
+    s.f.run('wallType.setBand', { typeId: s.typeId, bandIndex: 0, recess: 50 });
+    const low = 1500 - s.op().sill;
+    expect(low).toBe(600);
+    const rows = revealAreas(s.f.model, s.op());
+    const row = (band: number, layer: number) => rows.find((r) => r.band === band && r.layer === layer);
+    // Sokl: omítka vně jen v horním pásu; zateplení v obou, boky po výšce pásu.
+    expect(row(0, 3)).toBeUndefined();
+    expect(row(1, 3)!.area).toBeCloseTo((2 * (H - low) + W) * 230, 0);
+    expect(row(0, 0)!.area + row(1, 0)!.area).toBeCloseTo(
+      (2 * H + W) * (475 - 230 - s.place().type.frame.depth),
+      0,
+    );
+    expect(row(0, 2)!.area).toBeCloseTo(2 * low * row(0, 2)!.depth, 0);
+    // 3D: žádné těleso omítky v ostění pod hranicí pásu, zateplení tam je.
+    const wraps = wallRevealSolids(s.f.model, s.f.wall(s.w));
+    const zs = (mesh: readonly number[]) => mesh.filter((_, i) => i % 3 === 2);
+    const eps = wraps.filter((x) => x.kind === 'insulation');
+    expect(Math.min(...eps.flatMap((x) => zs(x.mesh)))).toBeCloseTo(s.op().sill, 3);
+    const cut = (offset: number) => {
+      const c = {
+        kind: 'section',
+        points: [vec(offset, -2000), vec(offset, 2000)],
+        depth: null,
+      } as unknown as Section;
+      return wallCut(s.f.model, s.f.wall(s.w), sectionFrame(c), null).filter((p) => p.layer === 2);
+    };
+    // Řez 20 mm uvnitř otvoru jde zateplením v ostění po celé výšce okna v obou pásech.
+    const span = cut(s.op().offset + 20).flatMap((p) => p.shapes.flatMap((x) => x.outer.map((q) => q.y)));
+    expect(Math.min(...span)).toBeLessThan(s.op().sill + 1);
   });
 });

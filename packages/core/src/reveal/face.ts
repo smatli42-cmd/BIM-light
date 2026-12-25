@@ -38,10 +38,12 @@ export function openingFace(model: Model, o: Opening, wall: Wall, side: 'ref' | 
   if (!r) return null;
   const p = r.place;
   const inside = side === p.fill.openSide;
-  const T = p.thickness;
-  const frame = o.fill ? p.frameDepth + (inside ? p.type.frame.depth : 0) : T / 2;
-  const [v, limit] = inside ? [T, Math.min(T, frame)] : [0, Math.max(0, frame)];
-  const face = r.layers.findIndex((_, i) => (inside ? r.range(i)[1] > T - 0.5 : r.range(i)[0] < 0.5));
+  const [near, far] = r.faces;
+  const frame = o.fill ? p.frameDepth + (inside ? p.type.frame.depth : 0) : (near + far) / 2;
+  const [v, limit] = inside ? [far, Math.min(far, frame)] : [near, Math.max(near, frame)];
+  const face = r.layers.findIndex((_, i) =>
+    inside ? r.range(i)[1] > far - 0.5 : r.range(i)[0] < near + 0.5,
+  );
   const inset = r.stack.own[face] ?? NO_INSET;
   const pr = r.profile(inset);
   const cuts =

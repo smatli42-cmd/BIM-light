@@ -1,7 +1,7 @@
 // Položky kresby společné oknům a dveřím (NZ3, akceptační list 2 a 5–6): stejné části mají okno i dveře, ale
 // každé svůj klíč (`window.*` / `door.*`) jako kategorie Okna a Dveře v Revitu – skrytí kování dveří neskryje
 // kování oken. Generátor volí předponu podle druhu typu (`fillPrefix`).
-import { FROM, type ItemDetail, type ItemValue } from '../style/items/types.ts';
+import { ALWAYS, FROM, type ItemDetail, type ItemValue } from '../style/items/types.ts';
 
 export type FillPrefix = 'window' | 'door';
 
@@ -43,7 +43,11 @@ const BACK: ItemValue = { visible: true, lineType: 'dashed-fine' };
  * `noun` = „okna“ / „dveří“ (2. pád do popisů).
  */
 export function fillItems<P extends FillPrefix>(p: P, group: string, it: string, noun: string) {
-  return [...planFillItems(p, group, it, noun), ...viewFillItems(p, group, noun)] as const;
+  return [
+    ...planFillItems(p, group, it, noun),
+    ...revealItems(p, group, noun),
+    ...viewFillItems(p, group, noun),
+  ] as const;
 }
 
 /** Půdorys a řez: kování, parapety, zábradlí, výplň proříznutá rovinou řezu. */
@@ -94,6 +98,35 @@ function planFillItems<P extends FillPrefix>(p: P, group: string, it: string, no
         form: FORM_OPTION,
         glass: GLASS_OPTION,
       },
+    },
+  ] as const;
+}
+
+/** Materiál stěny v ostění (O1): čáry má stěna, položka je jen skryje nebo přepíše (reveal/style.ts). */
+function revealItems<P extends FillPrefix>(p: P, group: string, noun: string) {
+  const common = {
+    kind: 'opening',
+    group,
+    views: ['plan', 'section', 'elevation'],
+    line: 'cut',
+    defaults: ALWAYS,
+  } as const;
+  return [
+    {
+      ...common,
+      key: `${p}.revealFinish` as const,
+      label: 'Omítka v ostění',
+      description:
+        `Půdorys, řez, pohled: omítka nebo obklad stěny zalomené do ostění ${noun}. Skrytá končí na hraně ` +
+        'otvoru; pero, barva a typ čáry platí v půdorysu a řezu. 3D ani výkaz se nemění.',
+    },
+    {
+      ...common,
+      key: `${p}.revealInsulation` as const,
+      label: 'Zateplení v ostění',
+      description:
+        `Půdorys, řez, pohled: zateplení stěny přetažené přes rám ${noun} a zalomené do ostění. Skryté končí ` +
+        'na hraně otvoru; pero, barva a typ čáry platí v půdorysu a řezu. 3D ani výkaz se nemění.',
     },
   ] as const;
 }

@@ -5,6 +5,7 @@ import { sectionFootings, type SectionFooting } from '../footing/section.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { removeElements, removeOpenings, removeRelations } from '../model/update.ts';
+import { modelForReveals, revealLooks } from '../reveal/style.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
@@ -71,7 +72,8 @@ export function sectionElements(model: Model, s: Section): SectionElements {
       hiddenOpenings.map((o) => o.id),
     );
   return {
-    model: m,
+    // Omítka a zateplení v ostění skryté stylem (reveal/style.ts).
+    model: modelForReveals(m, revealLooks(m, s)),
     walls: w.out.map(({ el, g }) => ({ wall: el, g })),
     slabs: sl.out.map(({ el, g }) => ({ slab: el, g })),
     roofs: rf.out.map(({ el, g }) => ({ roof: el, g })),
