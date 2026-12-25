@@ -17,10 +17,12 @@ function fitted(p: FootingPart): FootingPart {
   if (p.profile !== 'taper' || !top) return p;
   if ('fixed' in w) {
     const length = p.length ?? w.fixed;
+    // Bez vlastní délky je nahoře čtverec podle šířky.
+    const own = p.topLength ?? ('fixed' in top ? top.fixed : length);
     return {
       ...p,
       ...('fixed' in top && { topWidth: { fixed: Math.min(top.fixed, w.fixed) } }),
-      ...(p.topLength !== undefined && { topLength: Math.min(p.topLength, length) }),
+      ...((p.topLength !== undefined || own > length) && { topLength: Math.min(own, length) }),
     };
   }
   if ('fixed' in top) return p;

@@ -1,7 +1,7 @@
 // Základy po výškových pásech (návrh základů, kap. 8): v pásu se pasy spojí (strips.ts), patky přidají svůj obrys
 // a plocha se rozdělí beze zbytku a bez překryvu. Pas s odskoky má v pásu víc kusů po délce (stack.ts).
 import { difference, polygonsArea, unionRings, type PlanePolygon } from '../covering/polygon.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { arcData, gridCount, withGridCount, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
@@ -10,6 +10,7 @@ import { joinedLoft, loftAt, loftGroups, loftOf, lofts, type Loft } from './loft
 import { mergedOutline, type FootingBody } from './outline.ts';
 import { padRing } from './pads.ts';
 import { stripInput, type Prepared } from './prepare.ts';
+import { mainWidth, ownWidth } from './resolve.ts';
 import { cleanRing, snapRing } from './rings.ts';
 import type { StackCell } from './stack.ts';
 import type { GroundPad } from './stair-pads.ts';
@@ -173,6 +174,16 @@ function flatBand(
   return { z0, z1, shapes, items };
 }
 
+/** Dílky kružnice společné všem výškám zkosení: podle největšího obloukového pasu; bez oblouku null. */
+function arcGrid(list: readonly Prepared[]): number | null {
+  const radii = list.flatMap(({ pad, base, type, values }) =>
+    pad || base.path.kind !== 'arc'
+      ? []
+      : [arcData(base.path).radius + ownWidth(type, values, base.width, mainWidth(type, base.width))],
+  );
+  return radii.length ? gridCount(Math.max(...radii)) : null;
+}
+
 /** Pásy mezi výškami `z0` a `z1` shora dolů: rovný jeden, se zkosením tolik, kolikrát se tvar láme. */
 export function solveBands(
   m: Model,
@@ -183,9 +194,10 @@ export function solveBands(
 ): Band[] {
   const mid = (z0 + z1) / 2;
   if (!isSloped(list, mid)) return [flatBand(m, list, taken, z0, z1, mid)];
+  const grid = arcGrid(list);
   const known = new Map<number, Band>();
   const at = (z: number): Band => {
-    const band = known.get(z) ?? flatBand(m, list, taken, z0, z1, z);
+    const band = known.get(z) ?? withGridCount(grid, () => flatBand(m, list, taken, z0, z1, z));
     known.set(z, band);
     return band;
   };

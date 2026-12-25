@@ -12,6 +12,7 @@ import {
   pathLength,
   pointAt,
   splitPath,
+  withGridCount,
   withEnd,
   type Path,
   type PathEnd,
@@ -67,7 +68,8 @@ const VOID = 'footing-void';
 /** O kolik nosná vrstva přečnívá konec referenční čáry stěny (roh se stěnou bez základu). */
 function coreReach(m: Model, wall: Wall, end: PathEnd): number {
   if (wall.path.kind !== 'line') return 0;
-  const g = wallGeometry(m, wall);
+  // Skutečná stěna (výsledek se pamatuje) má vždy vlastní mřížku oblouků, ne společnou mřížku zkosení.
+  const g = withGridCount(null, () => wallGeometry(m, wall));
   if (g.cuts[end].join === 'free') return 0;
   const { start, end: stop } = wall.path;
   const len = pathLength(wall.path) || 1;

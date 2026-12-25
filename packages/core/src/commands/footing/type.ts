@@ -100,8 +100,23 @@ function checkPlan(shape: FootingType['shape'], p: PartInput): void {
     fail('invalid', `Část „${p.name}“ patky potřebuje pevnou šířku {fixed}`);
 }
 
+/** Je nahoře širší? Pevná šířka proti šířce podle stěny se porovná s nejmenší šířkou, tu má typ jistou. */
+function widerTop(top: FootingWidth, width: FootingWidth): boolean {
+  if ('fixed' in top || 'fixed' in width) {
+    const least = (w: FootingWidth) => ('fixed' in w ? w.fixed : w.min);
+    return least(top) > least(width);
+  }
+  return top.left > width.left || top.right > width.right || top.min > width.min;
+}
+
+/** Je patka nahoře delší? Bez zadané délky je dole i nahoře čtverec podle šířky. */
+function longerTop(p: PartInput, top: FootingWidth): boolean {
+  const fixed = (w: FootingWidth) => ('fixed' in w ? w.fixed : 0);
+  return (p.topLength ?? fixed(top)) > (p.length ?? fixed(p.width));
+}
+
 /** Zkosení potřebuje šířku nahoře a výšku, která se do části vejde; nahoře nesmí být část širší než dole. */
-function checkTaper(p: PartInput): void {
+function checkTaper(shape: FootingType['shape'], p: PartInput): void {
   if (p.profile !== 'taper') {
     if (p.taperHeight !== undefined)
       fail('invalid', `Výšku zkosení má jen zkosená část, „${p.name}“ zkosená není`);
@@ -112,15 +127,8 @@ function checkTaper(p: PartInput): void {
   if (!widthOk(top)) fail('invalid', `Část „${p.name}“ má nahoře zápornou šířku`);
   if (height !== 'rest' && slope > height)
     fail('invalid', `Zkosení ${slope} mm je vyšší než část „${p.name}“ (${height} mm)`);
-  const wider =
-    'fixed' in top && 'fixed' in width
-      ? top.fixed > width.fixed
-      : !('fixed' in top) &&
-        !('fixed' in width) &&
-        (top.left > width.left || top.right > width.right || top.min > width.min);
-  const base = 'fixed' in width ? width.fixed : 0;
-  const longer = (p.topLength ?? 0) > (p.length ?? (base || Infinity));
-  if (wider || longer) fail('invalid', `Zkosená část „${p.name}“ nesmí být nahoře širší než dole`);
+  if (widerTop(top, width) || (shape === 'pad' && longerTop(p, top)))
+    fail('invalid', `Zkosená část „${p.name}“ nesmí být nahoře širší než dole`);
 }
 
 function checkedParts(
@@ -136,7 +144,7 @@ function checkedParts(
     if (p.profile === 'step' && !p.topWidth)
       fail('invalid', `Stupňovitá část „${p.name}“ potřebuje topWidth`);
     checkPlan(shape, p);
-    checkTaper(p);
+    checkTaper(shape, p);
     if (!widthOk(p.width)) fail('invalid', `Část „${p.name}“ má zápornou šířku`);
     return { ...p, id: p.id ?? newId(), profile: p.profile ?? 'rect' };
   });

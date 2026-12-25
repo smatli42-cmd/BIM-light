@@ -198,7 +198,20 @@ describe(`${N}: patka, odskok, oblouk`, () => {
     const theta = 4 * Math.atan(0.5);
     const r = 4000 / Math.sin(theta / 2);
     expect(footingQuantities(s!).concrete).toBeCloseTo((0.42 * r * theta) / 1000, 2);
-    expect(s!.bodies.length).toBeLessThan(12);
+    expect(s!.bodies.length).toBe(2);
+  });
+
+  it.each([1500, 2500, 12000])(`${N}: oblouk o poloměru %i má hladký bok, žádné schody`, (R) => {
+    const f = fixture();
+    f.run('footing.create', {
+      ...{ storeyId: f.storeyId, typeId: taper(f, { width: { fixed: 1200 } }), bottom: -900 },
+      path: { kind: 'arc', start: p(R, 0), end: p(0, R), bulge: Math.tan(Math.PI / 8) },
+      top: { at: 'level', offset: -300 },
+    });
+    expect(list(f)[0]!.bodies.map((b) => [b.z0, b.z1, !!b.top])).toEqual([
+      [-600, -300, true],
+      [-900, -600, false],
+    ]);
   });
 });
 
