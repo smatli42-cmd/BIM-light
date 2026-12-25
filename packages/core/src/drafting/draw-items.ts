@@ -3,8 +3,7 @@
 // s textem volbu typu; dnešní volby `font` a `size` zůstanou jako „podle stylu“.
 import { fontOption } from '../style/items/paper-option.ts';
 import { sameIn, type DrawItem } from '../style/items/types.ts';
-import { DEFAULT_DRAWING_FONT } from '../style/drawing-font.ts';
-import { TEXT_DEFAULTS } from '../style/text-settings.ts';
+import { DEFAULT_DRAWING_FONT, TEXT_DEFAULTS } from '../style/font-name.ts';
 
 const base = {
   kind: 'draft',
