@@ -308,6 +308,9 @@ function houseDimensionStyle(c: SampleContext) {
   c.run('style.create', {
     name: 'Projekt – kóty v m',
     fromStyleId: project.id,
-    dimension: { marker: 'dot', unit: 'm', decimals: 2, trailingZeros: true, fontFamily: 'Arial Narrow' },
+    items: {
+      'dimension.marker': { options: { shape: 'dot' } },
+      'dimension.text': { options: { unit: 'm', decimals: 2, trailingZeros: true, font: 'Arial Narrow' } },
+    },
   });
 }

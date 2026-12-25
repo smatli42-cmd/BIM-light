@@ -59,6 +59,8 @@ export interface Row {
   readonly kind: 'item' | 'meaning';
   readonly label: string;
   readonly description: string;
+  /** Jde skrýt; false u významů čar a položek jen s volbami (písmo výkresu). */
+  readonly canHide: boolean;
   /** Vlastní volby položky z katalogu (pole v detailu se generují z popisu). */
   readonly options: Readonly<Record<string, ItemOption>>;
   readonly cells: readonly Cell[];
@@ -123,6 +125,7 @@ function meaningTable(model: Model): Pick<Table, 'columns' | 'rows'> {
     kind: 'meaning',
     label: first.def.label,
     description: first.def.description,
+    canHide: false,
     options: {},
     cells: perColumn.map((col, c) => {
       const r = col[i] as MeaningRow;
@@ -156,6 +159,7 @@ function itemTable(model: Model, view: TableView, mode: ColumnMode, group: strin
             // Položka cizí skupiny (povrchová šrafa stěny ve skupině Šrafy) nese název své skupiny.
             label: first.def.group === group ? first.def.label : `${first.def.group} – ${first.def.label}`,
             description: first.def.description,
+            canHide: !first.def.always,
             options: first.def.options ?? {},
             cells: perColumn.map((col) => itemCell(col[i] as ItemRow)),
           },

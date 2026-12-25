@@ -4,6 +4,7 @@ import { dist } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { drawSectionDims } from '../section-dim/draw.ts';
+import { DIMENSION_FORM_ITEMS, dimensionFormPatches, type DimensionForm } from './form.ts';
 
 type Line = Extract<Primitive, { kind: 'line' }>;
 type Text = Extract<Primitive, { kind: 'text' }>;
@@ -22,11 +23,13 @@ function setup() {
     viewId: f.viewId,
     offset: 2500,
   });
-  const set = (settings: Record<string, unknown>, reset = false) =>
-    f.run('style.setDimensionSettings', { styleId: f.style('Projekt'), settings, reset });
+  const set = (settings: Partial<DimensionForm>) =>
+    f.run('display.setItems', { styleId: f.style('Projekt'), items: dimensionFormPatches(settings) });
+  const reset = () =>
+    f.run('display.resetItems', { styleId: f.style('Projekt'), keys: DIMENSION_FORM_ITEMS });
   const prims = () => drawView(f.model, f.viewId).primitives.filter((p) => p.source.dimensionId === d);
   const role = <T extends Primitive>(r: string) => prims().filter((p) => p.source.role === r) as T[];
-  return { f, set, role };
+  return { f, set, reset, role };
 }
 
 describe('STAV-koty-nastaveni / generátor kót čte nastavení stylu', () => {
@@ -97,7 +100,7 @@ describe('STAV-koty-nastaveni / generátor kót čte nastavení stylu', () => {
   it('STAV-koty-nastaveni, Rozhodl Code 5: reset vrátí výchozí podle ČSN', () => {
     const t = setup();
     t.set({ marker: 'arrow', textHeight: 5 });
-    t.set({}, true);
+    t.reset();
     expect(t.role<Text>('číslo kóty')[0]?.heightMm).toBe(2.5);
     expect(t.role('značka kóty').every((p) => p.kind === 'line')).toBe(true);
   });
@@ -110,9 +113,9 @@ describe('STAV-koty-nastaveni / generátor kót čte nastavení stylu', () => {
       end: { x: 3000, y: 3000 },
       styleId: f.style('Projekt'),
     });
-    f.run('style.setDimensionSettings', {
+    f.run('display.setItems', {
       styleId: f.style('Projekt'),
-      settings: { marker: 'arrow', textHeight: 3 },
+      items: dimensionFormPatches({ marker: 'arrow', textHeight: 3 }),
     });
     const [sd] = f.run('sectionDim.create', {
       sectionId: sec,

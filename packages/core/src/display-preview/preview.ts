@@ -17,6 +17,10 @@ import type { ViewLocalOverrides } from '../view/types.ts';
 
 export type PreviewKind = 'plan' | 'section';
 
+/** Vzorek skupin anotací; kreslí se se všemi skupinami anotací, jinak by ve stylu, který je skrývá, nebyl vidět. */
+const ANNOTATION_SAMPLE = 'koty-styly';
+const ANNOTATIONS = { plan: ANNOTATION_SAMPLE, section: ANNOTATION_SAMPLE } as const;
+
 /** Ukázka (klíč ?ukazka=…) pro náhled skupiny v půdorysu a v řezu; chybí = skupina tam nic nemá. */
 const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, string>>>> = {
   'Významy čar': { plan: 'cara-nad-rezem', section: 'rez-okno-dvere' },
@@ -28,6 +32,10 @@ const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, strin
   Okna: { plan: 'okna-dvere', section: 'rez-okno-dvere' },
   Dveře: { plan: 'okna-dvere', section: 'rez-okno-dvere' },
   'Kóty oken a dveří': { plan: 'koty-oken', section: 'rez-okno-dvere' },
+  Kóty: ANNOTATIONS,
+  'Výškové kóty': ANNOTATIONS,
+  Popisky: ANNOTATIONS,
+  Texty: ANNOTATIONS,
   'Schodiště a zábradlí': { plan: 'nz5-schodiste-krov', section: 'nz5-schodiste-krov' },
   Krov: { plan: 'krov-pudorys', section: 'krov-rez' },
   Místnosti: { plan: 'mistnosti' },
@@ -115,11 +123,25 @@ export function displayPreview(
   return out;
 }
 
+/** Místní úprava se všemi skupinami anotací viditelnými. */
+const withAnnotations = (d: DisplaySettings, local: ViewLocalOverrides): ViewLocalOverrides => ({
+  ...local,
+  layerStates: {
+    ...local.layerStates,
+    ...Object.fromEntries(
+      Object.values(d.layers)
+        .filter((l) => l.kind === 'annotation')
+        .map((l) => [l.id, { visible: true, locked: false }]),
+    ),
+  },
+});
+
 function draw(d: DisplaySettings, key: string, kind: PreviewKind, target: PreviewTarget): Preview {
   const own = 'detail' in target ? detailDisplay(d, target.detail) : null;
   const display = own?.display ?? d;
   const styleId = own?.style.id ?? ('styleId' in target ? target.styleId : '');
-  const local = 'local' in target ? target.local : {};
+  const asked = 'local' in target ? target.local : {};
+  const local = key === ANNOTATION_SAMPLE ? withAnnotations(d, asked) : asked;
   const sample = sampleModel(key);
   const m: Model = { ...sample, display };
   let drawing: Drawing;

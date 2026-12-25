@@ -27,10 +27,12 @@ export const DIMENSION_FONT_SCENE: Sample = {
     const [narrow] = c.run('style.create', {
       name: 'Projekt – Arial Narrow',
       fromStyleId: project,
-      dimension: { fontFamily: 'Times New Roman', textBold: true },
+      items: {
+        'text.drawing': { options: { font: 'Arial Narrow' } },
+        'dimension.text': { options: { font: 'Times New Roman', bold: true } },
+      },
     });
     if (!narrow) return;
-    c.run('style.setDrawingFont', { styleId: narrow, fontFamily: 'Arial Narrow' });
     c.run('view.create', { storeyId: c.storeyId, styleId: narrow, name: 'Písmo – Arial Narrow' });
   },
 };

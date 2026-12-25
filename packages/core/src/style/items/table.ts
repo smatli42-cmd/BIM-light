@@ -43,7 +43,11 @@ export function viewItemRows(display: DisplaySettings, view: GraphicView): ItemR
  */
 export function detailItemRows(display: DisplaySettings, detail: ItemDetail): ItemRow[] {
   const meaning = (key: LineMeaningKey) => resolveMeaning(display, undefined, key);
-  return DRAW_ITEMS.map((def) => ({ def, spec: itemSpec(def, detail, [], meaning), stored: undefined }));
+  return DRAW_ITEMS.map((def) => ({
+    def,
+    spec: itemSpec(def, detail, [], meaning, display.paperSizes),
+    stored: undefined,
+  }));
 }
 
 /** Významy čar projektu (bez stylu), nebo účinné ve stylu. */
@@ -72,6 +76,8 @@ export const itemRowData = (r: ItemRow) => ({
   views: r.def.views,
   /** Jde nastavit pero, typ čáry a barva (jinak jen vidět / skrýt). */
   hasLine: r.def.line !== undefined,
+  /** Jde skrýt (jinak má jen volby). */
+  canHide: !r.def.always,
   visible: r.spec.visible.value,
   ...(r.def.line
     ? {
@@ -94,7 +100,10 @@ export const itemRowData = (r: ItemRow) => ({
   modified: r.stored !== undefined,
   why: {
     visible: r.spec.visible.why,
-    ...(r.def.line ? { pen: r.spec.pen.why, lineType: r.spec.lineType.why } : {}),
+    ...(r.def.line ? { pen: r.spec.pen.why, lineType: r.spec.lineType.why, color: r.spec.color.why } : {}),
+    ...(r.def.options
+      ? { options: Object.fromEntries(Object.entries(r.spec.options).map(([k, p]) => [k, p.why])) }
+      : {}),
   },
 });
 

@@ -8,9 +8,7 @@ import type { Model } from '../model/types.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
-import { viewDimensionSettings, type DimensionSettings } from '../style/dimension-settings.ts';
-import type { ResolvedEffect } from '../style/types.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { dimensionLookIn, type DimensionLook } from '../dimension/look.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { at, onSheet, sectionCabinets } from './section.ts';
 import { cabinetLegs } from './leg-clear.ts';
@@ -107,19 +105,18 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains
 
 /** Automatické kóty skříní v řezu a pohledu (položka kresby cabinet.viewDims). */
 export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame): Primitive[] {
-  const set = viewDimensionSettings(model.display, s);
   return sectionCabinets(model, s).flatMap(({ c, g }) => {
-    const eff = resolveGraphics(model.display, s, annotationFacts(`cabinet:${c.id}`, 'dimension')).effect;
-    if (!eff.visible) return [];
+    const look = dimensionLookIn(model.display, s, annotationFacts(`cabinet:${c.id}`, 'dimension'));
+    if (!look.visible) return [];
     const range = g.item('cabinet.viewLegRange') ? legRangeDims(model, c, f, s.scale) : [];
-    const own = range.flatMap((d) => drawAutoDim(c.id, d, set, s.scale, eff));
+    const own = range.flatMap((d) => drawAutoDim(c.id, d, look, s.scale));
     // Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost stylu
     // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
     if (!g.item('cabinet.viewDims') && !s.cabinetChains) return own;
-    // Pero, barva a čára jako u všech kót (pokyn uživatele 2026-12-12: „nastavit si je jak chci“): grafika
-    // kategorie kót a nastavení kót stylu, žádná zvláštní nábytková.
+    // Pero, barva a čára jako u všech kót (pokyn uživatele 2026-12-12: „nastavit si je jak chci“): položky
+    // kresby kót, žádná zvláštní nábytková.
     const auto = cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
-      drawAutoDim(c.id, d, set, s.scale, eff),
+      drawAutoDim(c.id, d, look, s.scale),
     );
     return [...own, ...auto];
   });
@@ -144,15 +141,9 @@ function legRangeDims(model: Model, c: Cabinet, f: SectionFrame, scale: number):
 }
 
 /** Kresba jedné automatické kóty (id kóty `cabinet:<skříň>/<klíč>` – editor podle něj kótu vybírá). */
-function drawAutoDim(
-  id: string,
-  d: CabinetAutoDim,
-  set: DimensionSettings,
-  scale: number,
-  g: ResolvedEffect,
-) {
+function drawAutoDim(id: string, d: CabinetAutoDim, look: DimensionLook, scale: number) {
   const dim = { id: `cabinet:${id}/${d.key}`, orientation: d.vertical ? 'vertical' : 'horizontal' } as const;
-  const out = drawSectionDim(dim, [d.a, d.b], set, scale, g);
+  const out = drawSectionDim(dim, [d.a, d.b], look, scale);
   const t = d.text;
   return t
     ? out.map((p) => (p.kind === 'text' && p.source.role === 'číslo kóty' ? { ...p, text: t } : p))

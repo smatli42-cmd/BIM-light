@@ -28,11 +28,17 @@ describe('návrh nastavení zobrazení 2.2: katalog položek kresby', () => {
     if (item.line) expect(LINE_MEANING_KEYS).toContain(item.line);
     for (const d of DETAILS) {
       const v = item.defaults[d];
-      expect(typeof v.visible, `${d}: tovární viditelnost`).toBe('boolean');
+      // Položka jen s volbami (písmo výkresu, NZ6) viditelnost nemá.
+      const always = 'always' in item && item.always;
+      expect(typeof v.visible, `${d}: tovární viditelnost`).toBe(always ? 'undefined' : 'boolean');
       // Každá volba má v každé podrobnosti tovární hodnotu (jinak by generátor dostal undefined).
       for (const name of Object.keys(item.options ?? {})) expect(v.options?.[name]).toBeDefined();
       // Položka bez významu čáry umí jen vidět / skrýt a své volby (rozsah skladby, NZ4).
-      if (!item.line) expect(Object.keys(v)).toEqual(item.options ? ['visible', 'options'] : ['visible']);
+      if (!item.line)
+        expect(Object.keys(v)).toEqual([
+          ...(always ? [] : ['visible']),
+          ...(item.options ? ['options'] : []),
+        ]);
     }
     for (const o of Object.values(item.options ?? {})) {
       expect(o.label.length).toBeGreaterThan(1);

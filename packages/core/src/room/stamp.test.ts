@@ -29,13 +29,16 @@ const styleId = (f: Fixture) => f.model.views[f.viewId]?.styleId as string;
 const cat = (f: Fixture, name: string) =>
   Object.values(f.model.roomCategories).find((c) => c.name === name)?.id as string;
 
+const stamp = (f: Fixture, fields: string[]) =>
+  f.run('display.setItems', { styleId: styleId(f), items: { 'room.stamp': { options: { fields } } } });
+
 describe('základy 27, 31 / prvky stavby 9: obsah razítka místnosti je data stylu', () => {
   it('základ 27: výchozí razítko = číslo, název, plocha', () => {
     const { f, id } = setup();
     expect(lines(f, id)).toEqual(['1.01', 'Pokoj', '12,00 m²']);
   });
 
-  it('základ 27: style.setRoomStamp – vybrané údaje v zadaném pořadí, prázdné se vynechají', () => {
+  it('základ 27: razítko ve stylu – vybrané údaje v zadaném pořadí, prázdné se vynechají', () => {
     const { f, id } = setup();
     f.run('room.update', {
       roomId: id,
@@ -47,19 +50,16 @@ describe('základy 27, 31 / prvky stavby 9: obsah razítka místnosti je data st
       note: 'okno na jih',
     });
     const fields = ['name', 'number', 'livingArea', 'utilityArea', 'height', 'floorLevel', 'category'];
-    f.run('style.setRoomStamp', {
-      styleId: styleId(f),
-      fields: [
-        ...fields,
-        'status',
-        'floorFinish',
-        'wallFinish',
-        'occupants',
-        'temperature',
-        'note',
-        'storey',
-      ],
-    });
+    stamp(f, [
+      ...fields,
+      'status',
+      'floorFinish',
+      'wallFinish',
+      'occupants',
+      'temperature',
+      'note',
+      'storey',
+    ]);
     expect(lines(f, id)).toEqual([
       'Pokoj',
       '1.01',
@@ -78,9 +78,10 @@ describe('základy 27, 31 / prvky stavby 9: obsah razítka místnosti je data st
 
   it('základ 31: razítko se přenáší s nastavením zobrazení (export / import)', () => {
     const { f } = setup();
-    f.run('style.setRoomStamp', { styleId: styleId(f), fields: ['number', 'volume'] });
+    stamp(f, ['number', 'volume']);
     const back = parseDisplayPackage(exportDisplayPackage(f.model.display));
-    expect(back.ok && back.settings.styles[styleId(f)]?.roomStamp).toEqual(['number', 'volume']);
+    const items = back.ok ? back.settings.styles[styleId(f)]?.items : undefined;
+    expect(items?.['room.stamp']?.options?.['fields']).toEqual(['number', 'volume']);
   });
 });
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { lockViolations } from '../constraints/locks.ts';
 import { vec } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { viewDimensionSettings } from '../style/dimension-settings.ts';
+import { viewDimensionSettings } from './look.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { viewDimensionLayouts } from '../view/dimension-layouts.ts';

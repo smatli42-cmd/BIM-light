@@ -93,7 +93,10 @@ describe('výšková kóta v půdorysu (české zvyklosti, Ardit)', () => {
     const ys = circleLine?.kind === 'line' ? circleLine.points.map((q) => q.y) : [];
     expect(Math.min(...ys)).toBeGreaterThan(500);
     const style = f.model.views[f.viewId]!.styleId;
-    f.run('style.setTerrainLabels', { styleId: style, ut: 'UT', show: 'ut' });
+    f.run('display.setItems', {
+      styleId: style,
+      items: { 'levelDim.terrain': { options: { ut: 'UT', show: 'ut' } } },
+    });
     expect(texts(prims(f, id as string))).toEqual(['UT=-0,150']);
   });
 

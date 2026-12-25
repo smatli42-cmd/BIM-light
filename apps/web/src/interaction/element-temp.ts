@@ -40,7 +40,7 @@ const square = (q: Vec2, half: number): ScreenRect => ({
 /** Značka prvku (elektro, vpusť) na obrazovce. */
 function markBox(s: Session, m: Model, id: Id): ScreenRect[] {
   const el = m.electroElements[id];
-  const disc = el && electroSymbolDisc(m, el, s.view.scale);
+  const disc = el && electroSymbolDisc(m, el, s.view);
   const ring = m.drains[id] ? drainOutline(m, m.drains[id], s.view.scale) : [];
   const r = disc?.radius ?? 0;
   const corners = disc ? [-r, r].map((d) => ({ x: disc.center.x + d, y: disc.center.y + d })) : ring;

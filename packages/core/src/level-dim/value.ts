@@ -21,6 +21,7 @@ function beamLevel(model: Model, b: Beam, edge: 'top' | 'bottom' | 'axis'): numb
   const z = edge === 'top' ? Math.max(...zs) : Math.min(...zs);
   return Math.round(z * 10) / 10;
 }
+import { seaLevelText, type LevelFormat } from './format.ts';
 import type { LevelRef } from './types.ts';
 import { groundZ } from '../terrain/drawing/ground-z.ts';
 import { markZ } from './rt-source.ts';
@@ -90,20 +91,11 @@ export function draftPoint(model: Model, draftId: Id, vertex: number): Vec2 | nu
   return d && d.owner.kind === 'section' ? (draftDimPoints(d)[vertex] ?? null) : null;
 }
 
-const metres = (mm: number) => (Math.abs(Math.round(mm)) / 1000).toFixed(3).replace('.', ',');
-
-/** Relativní kóta k ±0,000: ±0,000 / +2,750 / -0,450 (ČSN 01 3420). */
-export function elevationText(z: number): string {
-  const r = Math.round(z);
-  if (r === 0) return `±${metres(0)}`;
-  return `${r > 0 ? '+' : '-'}${metres(r)}`;
-}
+export { elevationText } from './format.ts';
 
 /** Absolutní kóta: nadmořská výška ve výškovém systému Bpv, „250,850 m n. m.“ */
-export function absoluteText(model: Model, z: number): string {
-  const mm = model.project.georef.elevationBpv * 1000 + z;
-  return `${mm < 0 ? '-' : ''}${metres(mm)} m n. m.`;
-}
+export const absoluteText = (model: Model, z: number, f?: LevelFormat): string =>
+  seaLevelText(model.project.georef.elevationBpv * 1000 + z, f);
 
 /** Vztah nuly k Bpv pro razítko a poznámku výkresu: „±0,000 = 250,850 m n. m. Bpv“. */
 export const zeroToBpv = (model: Model): string => `±0,000 = ${absoluteText(model, 0)} Bpv`;

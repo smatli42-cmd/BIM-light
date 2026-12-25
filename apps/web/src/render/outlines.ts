@@ -28,6 +28,7 @@ import {
   type Model,
   type PickKey,
   type Vec2,
+  type View,
 } from '@bim-light/core';
 import { pickedBoardOf } from '../session/cabinet-board.ts';
 import type { Selection } from '../session/selection.ts';
@@ -40,7 +41,7 @@ type Outliner<K extends ElementKind> = (
   m: Model,
   rec: KindRecords[K],
   walls: WallGeoms,
-  scale: number,
+  view: View,
 ) => OutlineLoop[];
 
 const closed = (loops: readonly (readonly Vec2[])[]): OutlineLoop[] =>
@@ -72,9 +73,9 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   // Pracovní deska (E4e) = obrys desky s přesahy.
   worktop: (m, w) => worktopOutlines(m, w).map((r) => [r, true]),
   // Elektro prvek = kruh kolem značky (velikost značky na papíře × měřítko; E2a).
-  electro: (m, el, _w, scale) => closed([electroOutline(m, el, scale)]),
+  electro: (m, el, _w, view) => closed([electroOutline(m, el, view)]),
   // Vpusť = kruh kolem značky.
-  drain: (m, d, _w, scale) => closed([drainOutline(m, d, scale)]),
+  drain: (m, d, _w, view) => closed([drainOutline(m, d, view.scale)]),
   // Základ (Z1) = obrysy jeho částí v půdorysu základů.
   footing: (m, f) => closed(footingOutlines(m, f.id)),
   opening: (m, o) => [[openingOutline(m, o), true]],
@@ -85,11 +86,11 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   },
 };
 
-/** Obrysy prvku pro zvýraznění; neznámé id nebo druh bez obrysu = []. `scale` = měřítko okna (značky). */
-export function outlinesOf(model: Model, id: Id, walls: WallGeoms, scale = 100): OutlineLoop[] {
+/** Obrysy prvku pro zvýraznění; neznámé id nebo druh bez obrysu = []. `view` = pohled okna (velikost značek na papíře). */
+export function outlinesOf(model: Model, id: Id, walls: WallGeoms, view: View): OutlineLoop[] {
   const it = itemOf(model, id);
   const fn = it && (OUTLINES[it.kind] as Outliner<ElementKind> | undefined);
-  return it && fn ? fn(model, it.record, walls, scale) : [];
+  return it && fn ? fn(model, it.record, walls, view) : [];
 }
 
 /** Klíče výběru, které se zvýrazňují obrysem: druhy z registru, které nejsou anotace. */

@@ -28,13 +28,9 @@ export const DIMENSION_SETTINGS_SCENE: Sample = {
     const [arrows] = c.run('style.create', {
       name: 'Projekt – šipky, m',
       fromStyleId: project,
-      dimension: {
-        marker: 'arrow',
-        markerSize: 2.5,
-        textBold: true,
-        unit: 'm',
-        decimals: 2,
-        trailingZeros: true,
+      items: {
+        'dimension.marker': { options: { shape: 'arrow', size: 2.5 } },
+        'dimension.text': { options: { bold: true, unit: 'm', decimals: 2, trailingZeros: true } },
       },
     });
     c.run('view.create', { storeyId: c.storeyId, styleId: arrows, name: 'Kóty – šipky, m' });

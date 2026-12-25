@@ -132,7 +132,7 @@ describe(T, SLOW, () => {
     s.viewport.zoomToBox(11000, -1000, 15000, 2000);
     const el = electro(base, 'wall');
     s.selection.only('electroIds', [el.id]);
-    const disc = electroSymbolDisc(s.model, el, s.view.scale)!;
+    const disc = electroSymbolDisc(s.model, el, s.view)!;
     const c = s.viewport.toScreen(disc.center);
     for (const v of tempDimViews(s)) {
       const r = v.textRect;

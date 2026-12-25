@@ -74,7 +74,7 @@ test.describe('místnosti v aplikaci', () => {
     const style = async () => {
       const m = await model(page);
       const v = Object.values(m.views)[0]!;
-      return m.display.styles[v.styleId]!.roomStamp;
+      return m.display.styles[v.styleId]!.items?.['room.stamp']?.options?.['fields'];
     };
     await expect.poll(style).toEqual(['number', 'name', 'occupants', 'area']);
   });

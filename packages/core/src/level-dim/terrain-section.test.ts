@@ -68,7 +68,10 @@ describe('ČSN 01 3420 / terén v řezu: výškové kóty terénu z kót u náro
     const sec = cross(f);
     f.run('levelDim.terrain', { sectionId: sec, planLevelDimIds: [marks[2]], which: 'ut' });
     f.run('planLevelDim.update', { levelDimId: marks[2], ut: -500 });
-    f.run('style.setTerrainLabels', { styleId: f.model.sections[sec]!.styleId, ut: 'upr. terén' });
+    f.run('display.setItems', {
+      styleId: f.model.sections[sec]!.styleId,
+      items: { 'levelDim.terrain': { options: { ut: 'upr. terén' } } },
+    });
     expect(list(f, sec).map((r) => r.text)).toEqual(['upr. terén=-0,500']);
     f.run('selection.delete', { planLevelDimIds: [marks[2]] });
     expect(list(f, sec)).toEqual([]);

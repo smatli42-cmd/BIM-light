@@ -4,12 +4,10 @@ import type { Category } from '../model/categories.ts';
 import type { Appearance } from '../appearance/types.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { LibraryRef } from '../model/types.ts';
-import type { DimensionSettings } from './dimension-settings.ts';
 import type { LineType } from '../line-type/library.ts';
 import type { LabelSpot, LabelType } from '../label/types.ts';
 import type { ItemValues, LineMeaningOverrides, LineMeanings } from './items/types.ts';
 import type { PaperSizes } from './paper-sizes.ts';
-import type { TextSettings } from './text-settings.ts';
 import type { SheetGraphics } from '../sheet/look.ts';
 
 /** Podrobnost kresby (základ 5): hrubá / střední / jemná. */
@@ -178,13 +176,6 @@ export { PAPER_SIZE_KEYS, type PaperSizes } from './paper-sizes.ts';
 
 export type CategoryGraphics = Partial<Readonly<Record<Category, GraphicEffect>>>;
 
-/** Popisky kóty terénu u nároží (RT = rostlý, UT = upravený terén) a které řádky se kreslí. */
-export interface TerrainLabels {
-  readonly rt: string;
-  readonly ut: string;
-  readonly show: 'both' | 'rt' | 'ut';
-}
-
 /** Styl zobrazení (základ 27). */
 export interface Style {
   readonly id: Id;
@@ -199,19 +190,8 @@ export interface Style {
   readonly overrideCombinationId: Id;
   /** Grafika podle kategorie v tomto stylu (patro 2). */
   readonly categoryGraphics: CategoryGraphics;
-  /** Popisky: co se popisuje (čísla místností, plochy…). */
-  readonly labels: Readonly<Record<string, boolean>>;
-  /** Údaje razítka místnosti v pořadí (room/stamp.ts); chybí = číslo, název, plocha. */
-  readonly roomStamp?: readonly string[];
   /** Spárořez dlažby v půdorysu (prvky stavby 9); chybí = jen při střední a jemné podrobnosti (Projekt). */
   readonly tileJoints?: boolean;
-  /**
-   * Výšková kóta vždy s plným trojúhelníkem (vzor Arditu); chybí / false = podle ČSN 01 3420: relativní
-   * nevyplněná, absolutní (Bpv) plná.
-   */
-  readonly levelMarkFilled?: boolean;
-  /** Kóta terénu v půdorysu: popisky rostlého / upraveného terénu a co se zobrazí; chybí = RT, UT, obojí. */
-  readonly terrainLabels?: TerrainLabels;
   /**
    * Hodnoty položek kresby (style/items/): jen odchylky od tovární hodnoty katalogu pro podrobnost stylu;
    * jedna hodnota na položku (rozhodnutí uživatele 2026-12-08). Do verze 12 `parts` (jen vidět / skrýt).
@@ -219,15 +199,6 @@ export interface Style {
   readonly items?: ItemValues;
   /** Významy čar, které má styl jinak než projekt (např. čáry nad rovinou řezu tenčeji). */
   readonly lineMeanings?: LineMeaningOverrides;
-  /**
-   * Nastavení kót (zakončení, pera, číslo, odkazové čáry, jednotky – style/dimension-settings.ts); chybí
-   * položka = z velikostí na papíře projektu. Migrace 10 → 11 ho stylům doplní celé.
-   */
-  readonly dimension?: Partial<DimensionSettings>;
-  /** Písmo výkresu stylu – jméno rodiny písma (style/drawing-font.ts); chybí = ISOCPEUR. */
-  readonly drawingFont?: string;
-  /** Výchozí výška a písmo textů a popisek 2D kresby (style/text-settings.ts); chybí = 2,5 mm, písmo výkresu. */
-  readonly text?: Partial<TextSettings>;
   readonly defaultScale: number;
   /** Měřítko šraf: násobí všechny rozměry šraf (0,5–3, výchozí 1). Mění velikost, ne tvar. */
   readonly hatchScale: number;

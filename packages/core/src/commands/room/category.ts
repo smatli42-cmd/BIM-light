@@ -1,9 +1,7 @@
-// Příkazy kategorií místností (Archicad Zone Category) a obsahu razítka místnosti ve stylu (základy 27, 31).
+// Příkazy kategorií místností (Archicad Zone Category).
 import type { Id } from '../../ids/index.ts';
-import { putRooms, setDisplay } from '../../model/update.ts';
+import { putRooms } from '../../model/update.ts';
 import { ROOM_AREA_KINDS, type RoomAreaKind, type RoomCategory } from '../../room/category.ts';
-import { ROOM_STAMP_FIELDS, type RoomStampField } from '../../room/stamp.ts';
-import { styleOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -74,29 +72,5 @@ export const roomCategoryDelete = defineCommand<{ categoryId: Id }>({
       .filter((r) => r.categoryId === p.categoryId)
       .map(({ categoryId: _c, ...r }) => r);
     return { model: putRooms({ ...model, roomCategories: rest }, freed) };
-  },
-});
-
-export const styleSetRoomStamp = defineCommand<{ styleId: Id; fields: RoomStampField[] }>({
-  name: 'style.setRoomStamp',
-  label: 'Obsah razítka místnosti',
-  description:
-    'Nastaví, které údaje ukazuje razítko místnosti a v jakém pořadí, pro všechna razítka v pohledech se ' +
-    `stylem. fields z: ${ROOM_STAMP_FIELDS.join(', ')}. Výchozí number, name, area.`,
-  group: 'Zobrazení',
-  params: S.object(
-    { styleId: S.id, fields: { type: 'array', items: S.enumOf(ROOM_STAMP_FIELDS, 'údaj razítka') } },
-    ['styleId', 'fields'],
-  ),
-  run(model, p) {
-    const style = styleOf(model, p.styleId);
-    const d = model.display;
-    const fields = [...new Set(p.fields)];
-    return {
-      model: setDisplay(model, {
-        ...d,
-        styles: { ...d.styles, [style.id]: { ...style, roomStamp: fields } },
-      }),
-    };
   },
 });

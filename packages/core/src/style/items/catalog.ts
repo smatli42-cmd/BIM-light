@@ -23,6 +23,10 @@ import { WINDOW_ITEMS } from '../../window/draw-items.ts';
 import { ROOF_WINDOW_ITEMS } from '../../roof-window/draw-items.ts';
 import { SITE_ITEMS } from '../../site-plan/draw-items.ts';
 import { TERRAIN_ITEMS } from '../../terrain/drawing/draw-items.ts';
+import { LEVEL_DIM_ITEMS } from '../../level-dim/draw-items.ts';
+import { COMPOSITION_TAG_ITEMS } from '../../composition-tag/draw-items.ts';
+import { TAG_ITEMS } from '../../tag/draw-items.ts';
+import { TEXT_ITEMS } from '../../drafting/draw-items.ts';
 import type { DrawItem } from './types.ts';
 
 /** Všechny položky v pořadí skupin okna Nastavení zobrazení. */
@@ -43,6 +47,10 @@ const ALL = [
   ...ELECTRO_DRAW_ITEMS,
   ...WORKTOP_ITEMS,
   ...DIMENSION_ITEMS,
+  ...LEVEL_DIM_ITEMS,
+  ...COMPOSITION_TAG_ITEMS,
+  ...TAG_ITEMS,
+  ...TEXT_ITEMS,
   ...BEAM_ITEMS,
   ...ROOM_ITEMS,
   ...SECTION_ITEMS,

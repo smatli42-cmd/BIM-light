@@ -17,13 +17,37 @@ const RULE: Rule = {
   effect: { lineColor: '#7a7a7a', hatch: 'none', fillColor: null, cutPen: 2 },
 };
 
+/** Tehdejší tvar stylu: přepínače razítka a barva kót v polích stylu (od NZ6 položky kresby), bez vzhledu šedé. */
+function styleV97({ halftone: _h, items: _i, ...s }: Style): Style {
+  const {
+    id,
+    name,
+    layerCombinationId,
+    detail,
+    overrideCombinationId,
+    categoryGraphics,
+    tileJoints,
+    ...rest
+  } = s;
+  return {
+    ...{ id, name, layerCombinationId, detail, overrideCombinationId, categoryGraphics },
+    labels: { roomNumber: false, roomName: true, roomArea: false, elevations: true },
+    tileJoints,
+    items: {
+      'cabinet.cutBold': { visible: false },
+      'cabinet.viewHidden': { visible: true, lineType: 'dashed-fine' },
+    },
+    dimension: { color: '#1f5fd1' },
+    ...rest,
+  } as Style;
+}
+
 export function withFurnitureDisplayV97(display: DisplaySettings): DisplaySettings {
   if (display.layers[F.annotations]) return display;
   const d = withFurnitureDisplay(display);
   const combo = d.layerCombinations[F.layerCombination];
   const style = d.styles[F.style];
   if (!combo || !style) return d;
-  const { halftone: _h, ...oldStyle } = style;
   const states = Object.fromEntries(
     Object.entries(combo.states).map(([id, { halftone: _x, ...st }]) => [id, st]),
   );
@@ -35,6 +59,6 @@ export function withFurnitureDisplayV97(display: DisplaySettings): DisplaySettin
       ...d.overrideCombinations,
       [F.combo]: { id: F.combo, name: 'Nábytek – stavba tence', ruleIds: [RULE.id] },
     },
-    styles: { ...d.styles, [style.id]: oldStyle as Style },
+    styles: { ...d.styles, [style.id]: styleV97(style) },
   };
 }

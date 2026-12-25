@@ -1,8 +1,10 @@
-// Písmo výkresu stylu (pokyn uživatele 2026-11-30: „nastavitelné písmo, co mám ve Windows“; Revit Text Font).
+// Písmo výkresu (pokyn uživatele 2026-11-30: „nastavitelné písmo, co mám ve Windows“; Revit Text Font).
 // Ukládá se jen jméno rodiny písma (text), ne soubor. Jádro canvas nezná: textové primitivum nese jméno
 // rodiny a vykreslení ho použije; nenainstalované písmo nahradí ISOCPEUR → osifont → Arial Narrow → bezpatkové.
 import type { Primitive } from '../drawing/primitives.ts';
-import type { Style } from './types.ts';
+import type { GraphicView } from '../view/types.ts';
+import { viewItemSpec } from './items/view-items.ts';
+import type { DisplaySettings } from './types.ts';
 
 /** Výchozí písmo výkresu (ISO 3098, pokyn uživatele 2026-11-30). */
 export const DEFAULT_DRAWING_FONT = 'ISOCPEUR';
@@ -21,9 +23,10 @@ export const COMMON_FONTS = [
 /** Nejdelší jméno rodiny písma (kontrola parametrů). */
 export const FONT_NAME_MAX = 100;
 
-/** Písmo výkresu stylu (chybí = výchozí). */
-export const styleDrawingFont = (style: Style | undefined): string =>
-  style?.drawingFont ?? DEFAULT_DRAWING_FONT;
+/** Písmo výkresu pohledu nebo řezu (položka text.drawing: styl + místní úprava). */
+export const viewDrawingFont = (display: DisplaySettings, view: GraphicView): string =>
+  cleanFontName(String(viewItemSpec(display, view, 'text.drawing').options['font']?.value ?? '')) ??
+  DEFAULT_DRAWING_FONT;
 
 /** Textům bez vlastního písma doplní písmo výkresu stylu (výchozí písmo se nezapisuje). */
 export function withDrawingFont(primitives: readonly Primitive[], font: string): Primitive[] {

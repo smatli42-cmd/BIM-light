@@ -4,6 +4,7 @@
 import {
   elevationText,
   planLevelTexts,
+  viewLevelLook,
   rtSourceOf,
   terrainUnder,
   type PlanLevelDimension,
@@ -79,8 +80,7 @@ function MarkerSelect(p: { value: 'box' | 'circle'; testid: string; onPick: (m: 
 function PlanOne({ s, d }: { s: Session; d: PlanLevelDimension }) {
   const upd = (patch: Record<string, unknown>) =>
     s.run('planLevelDim.update', { levelDimId: d.id, ...patch });
-  const style = s.model.display.styles[s.view.styleId];
-  const t = planLevelTexts(s.model, d, style);
+  const t = planLevelTexts(s.model, d, viewLevelLook(s.model.display, s.view));
   const terrain = d.marker === 'circle';
   const under = terrain ? terrainUnder(s.model, d) : null;
   return (

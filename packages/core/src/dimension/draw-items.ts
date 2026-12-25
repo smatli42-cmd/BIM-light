@@ -1,5 +1,6 @@
 // Položky kresby kót oken a dveří (ČSN 01 3420, dimension/opening-text.ts): dřívější „podprvky kresby“
-// (vidět / skrýt, rychlá volba v panelu Vrstvy). Kótovací čáru, zakončení a číslo doplní etapa NZ6.
+// (vidět / skrýt, rychlá volba v panelu Vrstvy). Kótovací čáru, zakončení a číslo mají line-items.ts.
+import { DIMENSION_LINE_ITEMS } from './line-items.ts';
 import type { DrawItem, ItemDetail, ItemValue } from '../style/items/types.ts';
 
 const part = (study: boolean, project: boolean): Readonly<Record<ItemDetail, ItemValue>> => ({
@@ -9,6 +10,7 @@ const part = (study: boolean, project: boolean): Readonly<Record<ItemDetail, Ite
 });
 
 export const DIMENSION_ITEMS = [
+  ...DIMENSION_LINE_ITEMS,
   {
     key: 'dimension.openingHeight',
     kind: 'dimension',

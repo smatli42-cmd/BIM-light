@@ -1,10 +1,10 @@
 // Kresba elektro prvku v půdorysu (koncepce 3, základy 5, 11, 29): značka v pevné velikosti na papíře,
 // kolmo k líci stěny, posunutá a natočená podle instance; popisek označení a výšky (výška jen když se
-// liší od výchozí výšky typu). Hrubá podrobnost bez popisků, posunutá značka má odkazovou čáru.
-import type { Primitive } from '../drawing/primitives.ts';
+// liší od výchozí výšky typu), posunutá značka má odkazovou čáru. Co se kreslí a čím, říkají položky kresby
+// `electro.*` (look.ts).
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, mul, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import type { Detail, PaperSizes, ResolvedEffect } from '../style/types.ts';
 import { drawShapes, type ShapeContext } from './draw-shapes.ts';
 import {
   electroFrame,
@@ -15,47 +15,50 @@ import {
   type ElectroFrame,
 } from './place.ts';
 import { shapesExtent, symbolShapes } from './symbol.ts';
-import { DEFAULT_ELECTRO_TEXT, DEFAULT_SYMBOL_SIZE, type ElectroElement } from './types.ts';
+import type { ElectroLook, ElectroTextLook } from './look.ts';
+import type { ElectroElement } from './types.ts';
 
-/** Co se kreslí: měřítko, podrobnost a popisky ze stylu. */
+/** Měřítko a vzhled z položek kresby. */
 export interface ElectroDrawOptions {
   readonly scale: number;
-  readonly detail: Detail;
-  readonly paper: PaperSizes;
-  readonly marks: boolean;
-  readonly heights: boolean;
-  /** Grafika slotu jiné skupiny než typ (datová a anténní zásuvka v rámečku); chybí = grafika prvku. */
-  readonly slotEffect?: (glyph: string) => ResolvedEffect | undefined;
+  readonly look: ElectroLook;
+  /** Čára slotu jiné skupiny než typ (datová a anténní zásuvka v rámečku); chybí = čára značky prvku. */
+  readonly slotStroke?: (glyph: string) => Stroke | null | undefined;
 }
 
 /** Popisek výšky: „+1150“ (mm nad podlahou), „−300“ pod podlahou. */
 export const heightLabel = (h: number): string => (h < 0 ? `−${Math.abs(h)}` : `+${h}`);
 
+type Line = ElectroTextLook & { readonly text: string };
+
 /** Řádky popisku prvku (označení, výška při odlišné výšce). */
-export function labelLines(m: Model, el: ElectroElement, o: Pick<ElectroDrawOptions, 'marks' | 'heights'>) {
-  const lines: string[] = [];
-  if (o.marks && el.mark) lines.push(el.mark);
+function labelLines(m: Model, el: ElectroElement, look: ElectroLook): Line[] {
   const h = electroHeight(m, el);
-  if (o.heights && h !== null && heightDiffers(m, el)) lines.push(heightLabel(h));
-  return lines;
+  return [
+    ...(look.mark && el.mark ? [{ ...look.mark, text: el.mark }] : []),
+    ...(look.height && h !== null && heightDiffers(m, el) ? [{ ...look.height, text: heightLabel(h) }] : []),
+  ];
 }
+
+/** Řádkování a mezera od značky (× výška textu). */
+const LINE = 1.3;
+const GAP = 0.4;
 
 /** Odhad šířky textu (mm na papíře) – stejný poměr jako razítko místnosti. */
 const textWidth = (t: string, h: number) => t.length * h * 0.62;
 
 function labels(
-  lines: string[],
+  lines: readonly Line[],
   f: ElectroFrame,
   ext: ReturnType<typeof shapesExtent>,
-  c: ShapeContext,
+  c: Pick<ShapeContext, 'unit' | 'source'>,
   o: ElectroDrawOptions,
   wall: boolean,
 ): Primitive[] {
-  const th = o.paper.electroText ?? DEFAULT_ELECTRO_TEXT;
-  const lh = th * 1.3 * o.scale;
-  const bw = Math.max(...lines.map((t) => textWidth(t, th))) * o.scale;
-  const bh = lines.length * lh;
-  const gap = th * 0.4 * o.scale;
+  const heights = lines.map((l) => l.size * LINE * o.scale);
+  const bw = Math.max(...lines.map((l) => textWidth(l.text, l.size))) * o.scale;
+  const bh = heights.reduce((a, h) => a + h, 0);
+  const gap = Math.max(...lines.map((l) => l.size)) * GAP * o.scale;
   let center: Vec2;
   if (wall) {
     const n = f.ey;
@@ -67,46 +70,48 @@ function labels(
     const right = Math.max(...[ext.x0, ext.x1].map((x) => toWorld(f, x * c.unit, 0).x - f.origin.x));
     center = { x: mid.x + right + gap + bw / 2, y: mid.y };
   }
-  return lines.map((text, i): Primitive => ({
-    kind: 'text',
-    at: { x: center.x, y: center.y + ((lines.length - 1) / 2 - i) * lh },
-    text,
-    heightMm: th,
-    angle: 0,
-    color: c.g.lineColor,
-    source: { ...c.source, role: 'popisek elektro' },
-  }));
+  let top = center.y + bh / 2;
+  return lines.map((l, i): Primitive => {
+    const h = heights[i] as number;
+    const at = { x: center.x, y: top - h / 2 };
+    top -= h;
+    return {
+      kind: 'text',
+      at,
+      text: l.text,
+      heightMm: l.size,
+      angle: 0,
+      color: l.color,
+      ...(l.font && { font: l.font }),
+      source: { ...c.source, role: 'popisek elektro' },
+    };
+  });
 }
 
 /** Primitiva jednoho prvku; prázdné, když hostitel nebo typ chybí. */
-export function drawElectroElement(
-  m: Model,
-  el: ElectroElement,
-  g: ResolvedEffect,
-  o: ElectroDrawOptions,
-): Primitive[] {
+export function drawElectroElement(m: Model, el: ElectroElement, o: ElectroDrawOptions): Primitive[] {
+  const { look } = o;
   const base = electroFrame(m, el);
-  if (!base || !g.visible) return [];
-  const sizeMm = el.symbol?.size ?? o.paper.electroSymbol ?? DEFAULT_SYMBOL_SIZE;
+  if (!base || !look.visible) return [];
+  const sizeMm = el.symbol?.size ?? look.symbolSize;
   const unit = sizeMm * o.scale;
   const f = symbolFrame(base, el, o.scale);
-  const c: ShapeContext = { frame: f, unit, sizeMm, g, source: { elementId: el.id, role: 'značka elektro' } };
-  const placed = symbolShapes(m, el, unit, o.detail);
+  const c = { frame: f, unit, sizeMm, source: { elementId: el.id, role: 'značka elektro' } };
+  const placed = symbolShapes(m, el, unit, look.board);
   const out = placed.flatMap((p) => {
-    const sg = p.glyph && o.slotEffect?.(p.glyph);
-    return drawShapes(p.shapes, p.dx, sg ? { ...c, g: sg } : c);
+    const stroke = (p.glyph && o.slotStroke?.(p.glyph)) || look.symbol;
+    return look.symbol && stroke ? drawShapes(p.shapes, p.dx, { ...c, stroke }) : [];
   });
-  if (o.detail === 'coarse') return out;
   const shifted = Math.hypot(f.origin.x - base.origin.x, f.origin.y - base.origin.y) > 1e-6;
-  if (shifted)
+  if (shifted && look.leader)
     out.push({
       kind: 'line',
       points: [base.origin, f.origin],
       closed: false,
-      stroke: { pen: g.layerPen, color: g.lineColor, lineType: g.lineType },
+      stroke: look.leader,
       source: { elementId: el.id, role: 'odkazová čára elektro' },
     });
-  const lines = labelLines(m, el, o);
+  const lines = labelLines(m, el, look);
   if (lines.length) out.push(...labels(lines, f, shapesExtent(placed), c, o, el.host.kind === 'wall'));
   return out;
 }

@@ -2,7 +2,7 @@
 // pohled na skříň, sada Nábytek, výšková kóta a kóta v řezu k hranám dílců, text a popiska v pohledu,
 // barva a typ čáry kót ve stylu. Kóty sledují změnu skříně a se skříní zmizí.
 import { describe, expect, it } from 'vitest';
-import { must, start } from './scenario-helpers.ts';
+import { itemRow, must, start } from './scenario-helpers.ts';
 
 const P = 'STAV-interier';
 
@@ -98,12 +98,9 @@ describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
     // Písmo a velikost textů (připomínka uživatele 2026-12-12): výchozí ve stylu, úprava vybraných.
     const secStyle = must(info.styles.find((s) => s.name === 'Nábytek')).id;
     c.ai.call('section.update', { ...sid, styleId: secStyle });
-    c.ai.call('style.setTextSettings', { styleId: secStyle, settings: { height: 3, fontFamily: 'Arial' } });
-    type TS = { textSettings: { height: number; fontFamily: string | null } };
-    expect(c.ai.call<TS>('style.dimensionSettings', { styleId: secStyle }).textSettings).toEqual({
-      height: 3,
-      fontFamily: 'Arial',
-    });
+    const text = { options: { size: 3, font: 'Arial' } };
+    c.ai.call('display.setItems', { styleId: secStyle, items: { 'text.draft': text } });
+    expect(itemRow(c, { styleId: secStyle }, 'text.draft').options.font?.value).toBe('Arial');
     const [note] = c.ai.call<string[]>('draft.create', {
       ...sid,
       shape: { kind: 'text', at: { x: 0, y: 2500 }, text: 'Poznámka' },
@@ -115,13 +112,9 @@ describe(`AI scénář: ${P} / kótování a popis nábytku v pohledu`, () => {
 
     // Barva a typ čáry kót ve stylu (STAV-interier 4).
     const furniture = must(info.styles.find((s) => s.name === 'Nábytek'));
-    c.ai.call('style.setDimensionSettings', {
-      styleId: furniture.id,
-      settings: { color: '#c80000', lineType: 'dashed-fine' },
-    });
-    type Settings = { settings: { color?: string | null; lineType?: string | null } };
-    const set = c.ai.call<Settings>('style.dimensionSettings', { styleId: furniture.id }).settings;
-    expect([set.color, set.lineType]).toEqual(['#c80000', 'dashed-fine']);
+    const red = { color: '#c80000', lineType: 'dashed-fine' };
+    c.ai.call('display.setItems', { styleId: furniture.id, items: { 'dimension.line': red } });
+    expect(itemRow(c, { styleId: furniture.id }, 'dimension.line')).toMatchObject(red);
 
     // Běžná kóta v půdorysu k ose levého boku a k vnějšímu líci pravého boku (pokyn uživatele 2026-12-12).
     const right = must(boards.filter((b) => b.name.includes('bok')).at(-1));

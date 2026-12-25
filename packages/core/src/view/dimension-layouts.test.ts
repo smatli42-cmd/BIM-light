@@ -5,7 +5,7 @@ import { layoutDimension } from '../dimension/layout.ts';
 import type { Id } from '../ids/index.ts';
 import { workCounts, workSince } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
-import { viewDimensionSettings } from '../style/dimension-settings.ts';
+import { viewDimensionSettings } from '../dimension/look.ts';
 import { viewDimensionLayouts } from './dimension-layouts.ts';
 import type { View } from './types.ts';
 

@@ -24,9 +24,9 @@ import { selectableSlabs } from '../slab/pick.ts';
 import { stairPlanLoops } from '../stair/pick.ts';
 import { symbolBounds } from '../symbol/draw.ts';
 import { viewScale } from '../drafting/text.ts';
-import { viewDimensionSettings } from '../style/dimension-settings.ts';
+import { dimensionLookIn } from '../dimension/look.ts';
 import type { SelectionKey } from '../transform/types.ts';
-import { isDimensionVisible } from '../view/draw-view.ts';
+import { dimensionFacts, isDimensionVisible } from '../view/draw-view.ts';
 import { isSelectable } from '../view/selectable.ts';
 import type { View } from '../view/types.ts';
 import { selectableWallGeometry } from './pick.ts';
@@ -50,7 +50,8 @@ export type BoxPicker = (c: BoxContext) => Id[];
 /** Body kóty (čára, odkazové čáry, místo čísla) pro výběr rámečkem. */
 export function dimensionPoints(model: Model, view: View, id: Id): Vec2[] {
   const d = model.dimensions[id];
-  const lay = d && layoutDimension(model, d, view.scale, viewDimensionSettings(model.display, view));
+  const lay =
+    d && layoutDimension(model, d, view.scale, dimensionLookIn(model.display, view, dimensionFacts(d)).set);
   if (!lay) return [];
   return [...lay.line, ...lay.extensions.flat(), lay.textAt];
 }

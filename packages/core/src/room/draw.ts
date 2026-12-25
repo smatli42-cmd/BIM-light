@@ -1,36 +1,20 @@
 // Kresba místnosti v půdorysu (prvky stavby 9, katalog pohledů: číslo, název, plocha; výplň volitelně).
-// Razítko = řádky textu podle údajů razítka stylu pohledu (`stamp.ts`), velikost písma pevná na papíře
+// Razítko = řádky textu podle položky kresby `room.stamp` (stamp-look.ts), velikost písma pevná na papíře
 // (základ 29), barva, pero a výplň vždy z funkce grafiky (základy 11, 30): výplň dá barva kategorie
 // (patro 1), styl, pravidlo nebo přepis místnosti. Neuzavřená místnost ukáže varování místo ploch.
 import { difference, keyhole } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
-import type { ElementFacts } from '../style/conditions.ts';
-import { variantKey } from '../style/conditions.ts';
-import type { ElementGraphics } from '../style/graphics.ts';
-import type { PaperSizes } from '../style/types.ts';
+import type { GraphicsResult } from '../style/graphics.ts';
+import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
 import type { RoomGeometry } from './geometry.ts';
 import type { Model } from '../model/types.ts';
 import { stampValue, type RoomStampField } from './stamp.ts';
+import { stampLook, type StampSizes } from './stamp-look.ts';
 import { drawRoomLeader } from './draw-leader.ts';
 import type { Room } from './types.ts';
 
-/** Fakta o místnosti pro funkci grafiky; barva kategorie je výchozí výplň (patro 1). */
-export function roomFacts(model: Model, r: Room): ElementFacts {
-  const cat = model.roomCategories[r.categoryId ?? ''];
-  const f = {
-    roomCategory: r.categoryId ?? '',
-    ...(cat && { ownDefault: { fillColor: cat.color } }),
-    id: r.id,
-    category: 'room' as const,
-    discipline: r.discipline,
-    status: r.status,
-    variant: variantKey(r.variant),
-    typeId: '',
-    materialIds: [],
-  };
-  return r.graphicOverride ? { ...f, graphicOverride: r.graphicOverride } : f;
-}
+export { roomFacts } from './facts.ts';
 
 const STATE_TEXT: Readonly<Record<RoomGeometry['state'], string | null>> = {
   ok: null,
@@ -48,7 +32,7 @@ export interface StampLine {
   readonly number: boolean;
 }
 
-/** Řádky razítka podle údajů razítka stylu (v pořadí, prázdné vynechá). */
+/** Řádky razítka podle zapnutých údajů (v pořadí, prázdné vynechá). */
 export function stampLines(
   model: Model,
   r: Room,
@@ -66,12 +50,12 @@ export function stampLines(
 /** Střed razítka (mm modelu). */
 export const stampCenter = (r: Room): Vec2 => r.stampAt ?? r.seed;
 
-/** Výška písma řádku na papíře (mm): číslo, ostatní řádky (paperSizes, základ 29). */
-const textMm = (l: StampLine, paper: PaperSizes) => (l.number ? paper.roomNumberText : paper.roomText);
+/** Výška písma řádku na papíře (mm): číslo, ostatní řádky. */
+const textMm = (l: StampLine, k: StampSizes) => (l.number ? k.numberSize : k.size);
 
 /** Rozložení razítka v modelu: posun každého řádku od středu (mm) a poloviční šířka a výška. */
-export function stampLayout(lines: readonly StampLine[], scale: number, paper: PaperSizes) {
-  const rows = lines.map((l) => textMm(l, paper) * scale * paper.roomLineSpacing);
+export function stampLayout(lines: readonly StampLine[], scale: number, sizes: StampSizes) {
+  const rows = lines.map((l) => textMm(l, sizes) * scale * sizes.spacing);
   const total = rows.reduce((a, h) => a + h, 0);
   let top = total / 2;
   const dy = rows.map((h) => {
@@ -79,7 +63,7 @@ export function stampLayout(lines: readonly StampLine[], scale: number, paper: P
     top -= h;
     return y;
   });
-  const widths = lines.map((l) => l.text.length * textMm(l, paper) * scale * 0.6);
+  const widths = lines.map((l) => l.text.length * textMm(l, sizes) * scale * 0.6);
   return { dy, halfW: Math.max(0, ...widths) / 2, halfH: total / 2 };
 }
 
@@ -90,7 +74,7 @@ export function stampLayout(lines: readonly StampLine[], scale: number, paper: P
 function atticLines(
   r: Room,
   g: RoomGeometry,
-  gx: ElementGraphics,
+  gx: GraphicsResult,
   paper: PaperSizes,
   scale: number,
 ): Primitive[] {
@@ -129,49 +113,56 @@ function atticLines(
   return out;
 }
 
+/** Výplň místnosti; místnosti uvnitř (`inside`) se vynechají. */
+function floorFill(r: Room, g: RoomGeometry, eff: ResolvedEffect, inside: Outlines): Primitive[] {
+  if (!eff.fillColor || !g.outline.length) return [];
+  const color = eff.fillColor;
+  // Ostrovy (sloupy, komíny) jsou stěny – kreslí se přes výplň.
+  const plain = [{ outer: g.outline, holes: [] }];
+  return (inside.length ? difference(plain, inside) : plain).map((p) => ({
+    kind: 'fill',
+    polygon: p.holes.length ? keyhole(p) : p.outer,
+    color,
+    transparency: eff.transparency,
+    source: { elementId: r.id, role: 'výplň místnosti' },
+  }));
+}
+
+type Outlines = readonly (readonly Vec2[])[];
+
+/** Razítko místnosti s odkazovou čarou (položky room.stamp a room.tagLeader). */
+function drawStamp(model: Model, r: Room, g: RoomGeometry, scale: number, gx: GraphicsResult): Primitive[] {
+  const look = stampLook(gx);
+  if (!look.visible) return [];
+  const lines = stampLines(model, r, g, look.fields);
+  const lay = stampLayout(lines, scale, look);
+  const c = stampCenter(r);
+  const text = lines.map((l, i): Primitive => ({
+    kind: 'text',
+    at: add(c, { x: 0, y: lay.dy[i] ?? 0 }),
+    text: l.text,
+    heightMm: textMm(l, look),
+    angle: 0,
+    ...(l.number && { bold: true }),
+    ...(look.font && { font: look.font }),
+    color: look.color,
+    source: { elementId: r.id, role: l.number ? 'číslo místnosti' : 'razítko místnosti' },
+  }));
+  return [...text, ...drawRoomLeader(r, { c, ...lay }, scale, gx)];
+}
+
 export function drawRoom(
   model: Model,
   r: Room,
   g: RoomGeometry,
   scale: number,
-  fields: readonly RoomStampField[],
-  gx: ElementGraphics,
-  leader = true,
-  inside: readonly (readonly Vec2[])[] = [],
+  gx: GraphicsResult,
+  inside: Outlines = [],
 ): Primitive[] {
-  const eff = gx.effect;
-  const paper = model.display.paperSizes;
-  if (!eff.visible) return [];
-  const source = (role: string) => ({ elementId: r.id, role });
-  const out: Primitive[] = [];
-  if (eff.fillColor && g.outline.length) {
-    // Ostrovy (sloupy, komíny) jsou stěny – kreslí se přes výplň; místnosti uvnitř (`inside`) se vynechají.
-    const plain = [{ outer: g.outline, holes: [] }];
-    for (const p of inside.length ? difference(plain, inside) : plain)
-      out.push({
-        kind: 'fill',
-        polygon: p.holes.length ? keyhole(p) : p.outer,
-        color: eff.fillColor,
-        transparency: eff.transparency,
-        source: source('výplň místnosti'),
-      });
-  }
-  out.push(...atticLines(r, g, gx, paper, scale));
-  const lines = stampLines(model, r, g, fields);
-  const lay = stampLayout(lines, scale, paper);
-  const c = stampCenter(r);
-  lines.forEach((l, i) => {
-    out.push({
-      kind: 'text',
-      at: add(c, { x: 0, y: lay.dy[i] ?? 0 }),
-      text: l.text,
-      heightMm: textMm(l, paper),
-      angle: 0,
-      ...(l.number && { bold: true }),
-      color: eff.lineColor,
-      source: source(l.number ? 'číslo místnosti' : 'razítko místnosti'),
-    });
-  });
-  if (leader) out.push(...drawRoomLeader(r, { c, ...lay }, scale, paper, eff));
-  return out;
+  if (!gx.effect.visible) return [];
+  return [
+    ...floorFill(r, g, gx.effect, inside),
+    ...atticLines(r, g, gx, model.display.paperSizes, scale),
+    ...drawStamp(model, r, g, scale, gx),
+  ];
 }

@@ -10,6 +10,10 @@ skupiny: []
 **stylu** pohledu, takže platí pro všechny pohledy a řezy se stejným stylem. Výchozí hodnoty odpovídají
 ČSN 01 3420.
 
+Okno je zkratka: tytéž hodnoty jsou v [Nastavení zobrazení](napoveda:nastaveni-zobrazeni) ve skupině **Kóty** jako
+položky *Kótovací čára*, *Odkazové čáry kóty*, *Zakončení kóty* a *Číslo kóty*. Tam jdou nastavit i jen pro jeden pohled, každé
+části vlastní barva a u hodnoty vidíš, odkud je.
+
 ## Jak na to
 
 - Nejrychleji od kóty: vyber kótu a v info boxu klikni na **Kótovací styl…**, nebo na kótě klikni pravým
@@ -19,7 +23,8 @@ skupiny: []
   aktivního pohledu půdorysu.
 - Každá změna se hned projeví na výkrese a **Ctrl+Z** ji vrátí. Číslo potvrdíš klávesou Enter nebo
   přechodem do dalšího pole.
-- Tlačítko **Výchozí (ČSN)** vrátí hodnoty podle normy. **Uložit jako styl…** založí nový styl s tímto
+- Má-li pohled kóty upravené jen pro sebe (sloupec *Tento pohled*), okno mění tuto místní úpravu a řekne to.
+- Tlačítko **Výchozí (ČSN)** vrátí hodnoty podle normy, ve stylu i v místní úpravě pohledu. **Uložit jako styl…** založí nový styl s tímto
   nastavením a použije ho v pohledu, ze kterého se okno otevřelo; původní styl se nezmění.
 
 ## Položky a výchozí hodnoty
@@ -30,9 +35,9 @@ Velikosti jsou v mm **na papíře** a nemění se s měřítkem. Měřítko měn
 | --- | --- | --- |
 | Zakončení | šikmá čárka 45° | také tečka, plná šipka, otevřená šipka (ISO 129-1) |
 | Velikost zakončení | 2 mm | délka čárky nebo šipky; tečka má průměr polovinu |
-| Pero zakončení | jako kótovací čára | vlastní pero zvýrazní čárku (Revit *Tick Mark Line Weight*) |
+| Pero zakončení | podle grafiky stylu | vlastní pero zvýrazní čárku (Revit *Tick Mark Line Weight*) |
 | Pero kótovací čáry | podle grafiky stylu | pravidla a přepisy grafiky dál platí |
-| Pero odkazových čar | jako kótovací čára | |
+| Pero odkazových čar | podle grafiky stylu | |
 | Výška čísla | 2,5 mm | výška číslic (ISO 3098); běžně 2,5 nebo 3,5 |
 | Tučné číslo | ne | |
 | Mezera čísla nad čarou | 1 mm | |
@@ -58,15 +63,15 @@ Ukládá se jen jméno písma, ne soubor. Když písmo v počítači chybí (pro
 ISOCPEUR, bez něj přiložený osifont. Výška čísla platí pro výšku číslic v každém písmu, takže číslo zůstane
 stejně vysoké i stejně daleko nad čarou.
 
-Kóty v **řezu** se řídí stylem řezu. Výškové kóty (trojúhelník) mají vlastní velikosti a toto nastavení
-nepoužívají.
+Kóty v **řezu** se řídí stylem řezu. Výškové kóty (trojúhelník) mají vlastní skupinu v okně Nastavení
+zobrazení – viz [Výškové kóty](napoveda:vyskove-koty).
 
 ## Pro AI
 
-Dotaz `style.dimensionSettings` vrátí hodnoty, výchozí hodnoty, české názvy, písmo výkresu a běžná písma.
-Písmo výkresu stylu nastaví `style.setDrawingFont`, písmo čísla `style.setDimensionSettings` s `fontFamily`. Příkaz
-`style.setDimensionSettings` nastaví více položek najednou; `reset` vrátí výchozí. Nový styl s nastavením:
-`style.create` s `dimension`.
+Dotaz `display.items` (styl nebo pohled) vrátí položky `dimension.line`, `dimension.extension`, `dimension.marker`,
+`dimension.text` a písmo výkresu `text.drawing` s volbami, českými názvy a důvodem; bez parametrů celý katalog a běžná
+písma. Zápis je `display.setItems`, návrat `display.resetItems` se skupinou `Kóty`, nový styl s nastavením
+`style.create` s `items`.
 
 **Typický postup:** otevři Nastavení kót → zakončení *Plná šipka*, výška čísla 3,5 → Uložit jako styl… →
 přepni pohledy, které mají šipky mít. Vyzkoušej na [ukázce nastavení kót](ukazka:nastaveni-kot) a [ukázce písma](ukazka:pismo-kot); souvisí

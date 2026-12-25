@@ -1,8 +1,10 @@
-// Výchozí písmo a výška textu a popisky 2D kresby ve stylu (připomínka uživatele 2026-12-12: „u textu nejde
-// menit pismo, velikost pisma“; koordinátor: výchozí hodnoty patří do stylu jako ostatní anotace – obdoba
-// Revit Text Type). Nový text dostane výšku ze stylu pohledu; písmo bez vlastního = písmo textů stylu, jinak
-// písmo výkresu stylu.
-import type { Style } from './types.ts';
+// Výchozí písmo a výška textu a popisky 2D kresby (připomínka uživatele 2026-12-12: „u textu nejde menit pismo,
+// velikost pisma“; obdoba Revit Text Type) z položky kresby `text.draft`: nový text dostane výšku pohledu; písmo bez
+// vlastního = písmo textů, jinak písmo výkresu.
+import type { GraphicView } from '../view/types.ts';
+import { cleanFontName } from './drawing-font.ts';
+import { viewItemSpec } from './items/view-items.ts';
+import type { DisplaySettings } from './types.ts';
 
 export interface TextSettings {
   /** Výška písma nového textu a popisky (mm na papíře, ČSN EN ISO 3098: 2,5). */
@@ -13,8 +15,12 @@ export interface TextSettings {
 
 export const TEXT_DEFAULTS: TextSettings = { height: 2.5, fontFamily: null };
 
-/** Nastavení textů stylu (chybí = výchozí). */
-export const styleTextSettings = (style: Style | undefined): TextSettings => ({
-  ...TEXT_DEFAULTS,
-  ...style?.text,
-});
+/** Nastavení textů pohledu nebo řezu (styl + místní úprava); bez pohledu výchozí. */
+export function viewTextSettings(display: DisplaySettings, view: GraphicView | undefined): TextSettings {
+  if (!view) return TEXT_DEFAULTS;
+  const { options } = viewItemSpec(display, view, 'text.draft');
+  return {
+    height: Number(options['size']?.value ?? TEXT_DEFAULTS.height),
+    fontFamily: cleanFontName(String(options['font']?.value ?? '')),
+  };
+}

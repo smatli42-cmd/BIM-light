@@ -10,7 +10,7 @@ function setup(fields: string[]) {
   f.run('wall.rectangle', { storeyId: f.storeyId, typeId, a: vec(0, 0), b: vec(1500, 1800) });
   const [id] = f.run('room.create', { storeyId: f.storeyId, point: vec(750, 900), name: 'WC' });
   const styleId = f.model.views[f.viewId]?.styleId as string;
-  f.run('style.setRoomStamp', { styleId, fields });
+  f.run('display.setItems', { styleId, items: { 'room.stamp': { options: { fields } } } });
   f.run('room.update', { roomId: id, stampAt: vec(3000, -2000) });
   return { f, id: id as string };
 }

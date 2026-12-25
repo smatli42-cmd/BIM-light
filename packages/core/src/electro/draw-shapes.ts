@@ -1,8 +1,7 @@
 // Tvary značky → primitiva kresby (základy 11, 29, 32): velikost v jednotkách značky (mm na papíře
 // × měřítko), pero, barva a typ čáry jen z funkce grafiky. Text je vždy čitelný (zdola nebo zprava).
-import type { Primitive, PrimitiveSource } from '../drawing/primitives.ts';
+import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import type { ResolvedEffect } from '../style/types.ts';
 import { toWorld, type ElectroFrame } from './place.ts';
 import type { SymbolShape } from './types.ts';
 
@@ -34,13 +33,13 @@ export interface ShapeContext {
   readonly unit: number;
   /** Velikost značky na papíře (mm) – pro výšku textu. */
   readonly sizeMm: number;
-  readonly g: ResolvedEffect;
+  readonly stroke: Stroke;
   readonly source: PrimitiveSource;
 }
 
 function shapePrimitive(s: SymbolShape, dx: number, c: ShapeContext): Primitive {
   const w = (p: Vec2) => toWorld(c.frame, (p.x + dx) * c.unit, p.y * c.unit);
-  const stroke = { pen: c.g.projectionPen, color: c.g.lineColor, lineType: c.g.lineType };
+  const { stroke } = c;
   const lineOf = (pts: Vec2[], closed: boolean): Primitive => ({
     kind: 'line',
     points: pts.map(w),
@@ -51,7 +50,7 @@ function shapePrimitive(s: SymbolShape, dx: number, c: ShapeContext): Primitive 
   const fillOf = (pts: Vec2[]): Primitive => ({
     kind: 'fill',
     polygon: pts.map(w),
-    color: c.g.lineColor,
+    color: c.stroke.color,
     transparency: 0,
     source: c.source,
   });
@@ -73,7 +72,7 @@ function shapePrimitive(s: SymbolShape, dx: number, c: ShapeContext): Primitive 
         text: s.text,
         heightMm: s.size * c.sizeMm,
         angle: readableAngle(c.frame.ex),
-        color: c.g.lineColor,
+        color: c.stroke.color,
         source: c.source,
       };
   }

@@ -44,6 +44,17 @@ export function furnitureLayerStates(layers: Readonly<Record<string, Layer>>): R
   return Object.fromEntries(states);
 }
 
+/** Kóty modře (pokyn uživatele 2026-12-12: „modre koty nabytku“) – ruční, výškové i automatické kóty skříní. */
+const BLUE = { color: FURNITURE_COLORS.dimensions } as const;
+const BLUE_DIMENSIONS = {
+  'dimension.line': BLUE,
+  'dimension.extension': BLUE,
+  'dimension.marker': BLUE,
+  'dimension.text': BLUE,
+  'levelDim.mark': BLUE,
+  'levelDim.text': BLUE,
+} as const;
+
 /** Tovární styl Nábytek. */
 export const FURNITURE_STYLE: Style = {
   id: F.style,
@@ -52,16 +63,15 @@ export const FURNITURE_STYLE: Style = {
   detail: 'fine',
   overrideCombinationId: F.combo,
   categoryGraphics: {},
-  labels: { roomNumber: false, roomName: true, roomArea: false, elevations: true },
   tileJoints: false,
   // Řez nábytkem tence (pokyn uživatele 2026-12-12), skryté hrany jemně čárkovaně; automatické kóty skříní
   // vypnuté jako všude („chci si to okotovat sam“, 2026-12-12).
   items: {
     'cabinet.cutBold': { visible: false },
     'cabinet.viewHidden': { visible: true, lineType: 'dashed-fine' },
+    'room.stamp': { options: { fields: ['name'] } },
+    ...BLUE_DIMENSIONS,
   },
-  // Kóty modře (pokyn uživatele 2026-12-12: „modre koty nabytku“) – ruční i automatické kóty skříní.
-  dimension: { color: FURNITURE_COLORS.dimensions },
   defaultScale: 25,
   hatchScale: 1,
   defaultAnnotationLayerId: F.annotations,

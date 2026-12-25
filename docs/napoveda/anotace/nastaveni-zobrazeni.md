@@ -7,7 +7,6 @@ skupiny: []
 ---
 **Nastavení zobrazení** je jedno okno, kde se určuje, **co se z prvku kreslí a jakou čarou**. Obdoba v Revitu
 je *Visibility / Graphics* a *Object Styles*, v Archicadu *Model View Options* a *Graphic Overrides*.
-Postupně do něj přibudou další prvky (schodiště, kóty).
 
 ## Tři pojmy
 
@@ -89,6 +88,21 @@ Nejčastější volby mění i info box vybraného schodiště (*Značka schodi�
 zapneš jen v jednom výkresu ve sloupci *Tento pohled* a změníš jí pero i barvu.
 
 Vyzkoušej na [ukázce schodiště a krovu](ukazka:nz5-schodiste-krov).
+
+## Kóty, výškové kóty, razítka, popisky a elektro
+
+Velikosti jsou v milimetrech na papíře. Dokud je nezměníš, platí *velikosti na papíře* projektu.
+
+- **Kóty** – *Kótovací čára*, *Odkazové čáry kóty*, *Zakončení kóty* a *Číslo kóty* (velikost, písmo, jednotky, desetinná místa).
+  Kóty mají na styl jedno nastavení; rychlé okno je [Nastavení kót](napoveda:nastaveni-kot).
+- **Výškové kóty** – *Značka výškové kóty*, *Hodnota výškové kóty* (počet míst, znaménko, zápis nuly), *Kóta terénu*.
+- **Místnosti** – *Razítko místnosti*: které údaje, v jakém pořadí a jak velké, a *Odkaz popisky místnosti*.
+- **Řezy a pohledy** – značka řezu v půdorysu: *Konce*, *Šipka* a *Písmeno*, každé se svou velikostí.
+- **Elektro** – *Elektro značka*, *Označení přístroje (okruh)*, *Výška přístroje*, odkaz posunuté značky, rozvaděč
+  a *Přístroje v nábytku*. Ve Studii tak skryješ označení okruhu a v Elektru ho necháš.
+- **Popisky** a **Texty** – popis skladby, značka stěny, texty výkresu a písmo výkresu (to jde jen změnit, ne skrýt).
+
+Vyzkoušej na [ukázce kót a popisků ve dvou stylech](ukazka:koty-styly).
 
 ## Proč má buňka takovou hodnotu
 

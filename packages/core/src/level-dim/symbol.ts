@@ -1,9 +1,12 @@
 // Značka výškové kóty podle ČSN 01 3420 (praporek): rovnoramenný pravoúhlý trojúhelník (vrcholový úhel 90°)
 // hrotem na kótované úrovni, vodorovné raménko na úrovni (širší než trojúhelník), text nad trojúhelníkem
 // (u praporku pod hranou pod ním). Relativní kóta nevyplněná, absolutní (Bpv) a terén plná; styl může
-// vyplňovat vždy (Ardit). Velikost na papíře (`paperSizes.levelMark`, základ 29), pero a barva z grafiky.
-import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+// vyplňovat vždy (Ardit). Velikost na papíře (základ 29), pero a barva z položek `levelDim.*` (look.ts).
+import type { Primitive, PrimitiveSource } from '../drawing/primitives.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import type { PaperSizes } from '../style/types.ts';
+import type { LevelLook } from './look.ts';
+import { levelText } from './text.ts';
 import { drawLevelArrow } from './arrow.ts';
 import type { LevelArmSide, LevelMarker } from './types.ts';
 
@@ -31,13 +34,12 @@ export const levelTextSize = (sizes: PaperSizes): number => sizes.levelText ?? s
 
 export function drawLevelSymbol(
   m: LevelSymbol,
-  sizes: PaperSizes,
+  look: LevelLook,
   scale: number,
-  g: ResolvedEffect,
   source: PrimitiveSource,
 ): Primitive[] {
-  if (m.marker === 'arrow') return drawLevelArrow(m, sizes, scale, g, source);
-  const h = levelMarkSize(sizes) * scale;
+  if (m.marker === 'arrow') return drawLevelArrow(m, look, scale, source);
+  const h = look.markSize * scale;
   const dir = m.below ? -1 : 1;
   const base = m.z + dir * h;
   // Vrcholový úhel 90° → polovina základny = výška.
@@ -46,30 +48,23 @@ export function drawLevelSymbol(
     { x: m.x - h, y: base },
     { x: m.x + h, y: base },
   ];
-  const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
-  const text = levelTextSize(sizes);
-  const out: Primitive[] = [
-    { kind: 'line', points: tri, closed: true, stroke, source },
-    {
-      kind: 'line',
-      points: [
+  const { mark, text } = look;
+  const line = (points: Vec2[], closed: boolean): Primitive[] =>
+    mark ? [{ kind: 'line', points, closed, stroke: mark, source }] : [];
+  return [
+    ...(m.filled && mark
+      ? [{ kind: 'fill', polygon: tri, color: mark.color, transparency: 0, source } as const]
+      : []),
+    ...line(tri, true),
+    ...line(
+      [
         { x: m.x - LEVEL_ARM * h, y: m.z },
         { x: m.x + LEVEL_ARM * h, y: m.z },
       ],
-      closed: false,
-      stroke,
-      source,
-    },
-    {
-      kind: 'text',
-      at: { x: m.x, y: base + dir * text * scale * 0.9 },
-      text: m.text,
-      heightMm: text,
-      angle: 0,
-      color: g.lineColor,
-      source,
-    },
+      false,
+    ),
+    ...(text
+      ? [levelText(look, text, { x: m.x, y: base + dir * look.textSize * scale * 0.9 }, m.text, source)]
+      : []),
   ];
-  if (m.filled) out.unshift({ kind: 'fill', polygon: tri, color: g.lineColor, transparency: 0, source });
-  return out;
 }

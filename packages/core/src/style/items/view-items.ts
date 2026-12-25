@@ -4,6 +4,7 @@
 // přidají pravidla a přepisy prvku.
 import type { Category } from '../../model/categories.ts';
 import type { GraphicView } from '../../view/types.ts';
+import type { PaperSizes } from '../paper-sizes.ts';
 import { LEVEL_NAMES } from '../reason.ts';
 import type { DisplaySettings, Style } from '../types.ts';
 import { drawItem } from './catalog.ts';
@@ -17,6 +18,8 @@ export interface ItemContext {
   /** Vlastní podrobnost druhu ve stylu (Style.categoryDetail, stěny hrubě v sadě Nábytek) = jeho předloha. */
   readonly kindDetail: Style['categoryDetail'];
   readonly meaning: (key: LineMeaningKey) => ResolvedMeaning;
+  /** Velikosti na papíře projektu: výchozí velikosti textů a značek. */
+  readonly paper: PaperSizes;
   /** Patro 2: hodnoty položek stylu. */
   readonly styleLayer: ItemLayer;
   /** Patro 4: místní úprava pohledu; u stylu bez pohledu prázdné. */
@@ -45,6 +48,7 @@ export function styleItemContext(display: DisplaySettings, style: Style): ItemCo
     detail: style.detail,
     kindDetail: style.categoryDetail,
     meaning: memoMeaning(display, style),
+    paper: display.paperSizes,
     styleLayer: layer(2, `styl ${style.name}`, style.items),
     viewLayer: layer(4, 'pohled', undefined),
   };
@@ -66,6 +70,7 @@ export function itemContext(display: DisplaySettings, view: GraphicView): ItemCo
       detail: view.local.detail ?? style?.detail ?? 'medium',
       kindDetail: style?.categoryDetail,
       meaning: memoMeaning(display, style),
+      paper: display.paperSizes,
       styleLayer: layer(2, `styl ${style?.name ?? '?'}`, style?.items),
       viewLayer: layer(4, `pohled ${view.name}`, view.local.items),
     };
@@ -85,7 +90,7 @@ export const itemDetail = (ctx: ItemContext, def: DrawItem): ItemDetail =>
   ctx.kindDetail?.[def.kind as Category] ?? ctx.detail;
 
 export const specIn = (ctx: ItemContext, def: DrawItem): ItemSpec =>
-  itemSpec(def, itemDetail(ctx, def), [ctx.styleLayer, ctx.viewLayer], ctx.meaning);
+  itemSpec(def, itemDetail(ctx, def), [ctx.styleLayer, ctx.viewLayer], ctx.meaning, ctx.paper);
 
 /** Účinné hodnoty položky ve stylu (bez pohledu). */
 export const styleItemSpec = (display: DisplaySettings, style: Style, key: string): ItemSpec =>

@@ -4,6 +4,7 @@
 import {
   arrowDrag,
   drawLevelSymbol,
+  viewLevelLook,
   type LevelMarker,
   type LevelTarget,
   type Model,
@@ -31,19 +32,15 @@ export function levelPreview(
   drag: LevelDrag | null,
   marker: LevelMarker = 'flag',
 ): Primitive[] {
-  const g = { ...model.display.baseGraphics, projectionPen: 1 };
+  const look = viewLevelLook(model.display, sec);
   const ghost = (
     x: number,
     z: number,
     o: { below?: boolean; marker?: LevelMarker; rise?: number; side?: 'left' | 'right' },
   ) =>
-    drawLevelSymbol(
-      { x, z, text: '', below: false, filled: false, ...o },
-      model.display.paperSizes,
-      sec.scale,
-      g,
-      { role: 'náhled' },
-    );
+    drawLevelSymbol({ x, z, text: '', below: false, filled: false, ...o }, look, sec.scale, {
+      role: 'náhled',
+    });
   if (drag?.moved && drag.arrow)
     return ghost(drag.at0, drag.z, {
       marker: 'arrow',

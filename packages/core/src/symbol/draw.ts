@@ -15,7 +15,7 @@ import { annotationFacts } from '../section/facts.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { styleTextSettings, TEXT_DEFAULTS } from '../style/text-settings.ts';
+import { viewTextSettings, TEXT_DEFAULTS } from '../style/text-settings.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { annotationState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
@@ -137,7 +137,7 @@ export function drawSymbol(
 /** Značky vlastníka v pohledu (půdorys, řez). */
 export function drawSymbols(m: Model, view: GraphicView, owner: SymbolOwner, log?: SkipLog): Primitive[] {
   const scale = viewScale(view);
-  const ts = styleTextSettings(m.display.styles[view.styleId]);
+  const ts = viewTextSettings(m.display, view);
   return visibleSymbols(m, view, owner).flatMap(
     each(log, 'symbol', (s) =>
       drawSymbol(

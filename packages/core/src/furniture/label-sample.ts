@@ -13,7 +13,7 @@ import type { PieceOutline } from '../label/leader.ts';
 import type { LabelType } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
-import { styleTextSettings } from '../style/text-settings.ts';
+import { viewTextSettings } from '../style/text-settings.ts';
 import type { GraphicView } from '../view/types.ts';
 import { pieceFootprint } from './facts.ts';
 import { furnitureTagLayout, type TagShape } from './tag.ts';
@@ -98,7 +98,7 @@ export function sampleLabel(
     locked: false,
   };
   const g = draftGraphics(m, view, d);
-  const ts = styleTextSettings(m.display.styles[view.styleId]);
+  const ts = viewTextSettings(m.display, view);
   return {
     lines,
     layout: furnitureTagLayout(shape, scale),

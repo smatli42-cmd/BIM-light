@@ -6,7 +6,7 @@ import { levelTargets } from '../level-dim/targets.ts';
 import { levelDimX } from '../level-dim/opening.ts';
 import { levelZ } from '../level-dim/value.ts';
 import { levelDimText } from '../level-dim/draw.ts';
-import { planLevelPoint, planLevelTexts } from '../level-dim/plan.ts';
+import { planLevelLook, planLevelPoint, planLevelTexts } from '../level-dim/plan.ts';
 import { markZ, rtSourceOf, terrainUnder } from '../level-dim/rt-source.ts';
 import { sectionDimPoints } from '../section-dim/draw.ts';
 import { sideTargets } from '../section-dim/value.ts';
@@ -67,8 +67,8 @@ export const planLevelDimList = defineQuery<{ storeyId?: string }, unknown>({
     Object.values(m.planLevelDims)
       .filter((d) => !p.storeyId || d.storeyId === p.storeyId)
       .map((d) => {
-        const style = Object.values(m.views).find((v) => v.storeyId === d.storeyId)?.styleId;
-        const lines = planLevelTexts(m, d, style ? m.display.styles[style] : undefined);
+        const view = Object.values(m.views).find((v) => v.storeyId === d.storeyId);
+        const lines = planLevelTexts(m, d, view && planLevelLook(m, view, d));
         const z = d.marker === 'box' ? levelZ(m, d.ref, { point: planLevelPoint(m, d) }) : null;
         const mark =
           d.marker === 'circle'

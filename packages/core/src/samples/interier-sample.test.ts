@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { FURNITURE_DISPLAY } from '../cabinet/furniture-display.ts';
 import { layoutDimension } from '../dimension/layout.ts';
 import { sequentialIds } from '../ids/index.ts';
-import { viewDimensionSettings } from '../style/dimension-settings.ts';
+import { viewDimensionSettings } from '../dimension/look.ts';
 import { buildSample, findSample } from './index.ts';
 
 it('STAV-interier 1–6: ukázka šatny – pohled ve stylu Nábytek, výškové kóty k dílcům, kóta boku, řetěz po osách polic, kóty v půdorysu, text a popiska', () => {

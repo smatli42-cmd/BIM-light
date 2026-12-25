@@ -7,7 +7,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
-import type { Style } from '../style/types.ts';
+import type { LevelLook } from './look.ts';
 import { planLevelPoint, type PlanLevelDimension } from './plan.ts';
 import { DEFAULT_TERRAIN_LABELS } from './terrain.ts';
 import { absoluteText, elevationText } from './value.ts';
@@ -54,13 +54,13 @@ export function sectionTerrainMarks(model: Model, s: Section): { id: Id; u: numb
 /** Text praporku kóty terénu podle popisků stylu: „UT=-0,150“ (absolutně „UT=250,850 m n. m.“). */
 export function terrainMarkText(
   model: Model,
-  style: Style | undefined,
+  look: Pick<LevelLook, 'terrain' | 'format'>,
   which: TerrainWhich,
   z: number,
   abs: boolean,
 ) {
-  const labels = style?.terrainLabels ?? DEFAULT_TERRAIN_LABELS;
-  return `${labels[which]}=${abs ? absoluteText(model, z) : elevationText(z)}`;
+  const word = (look.terrain ?? DEFAULT_TERRAIN_LABELS)[which];
+  return `${word}=${abs ? absoluteText(model, z, look.format) : elevationText(z, look.format)}`;
 }
 
 /**

@@ -1,5 +1,4 @@
 // JSON schéma balíčku zobrazení (základ 31): podle něj se kontroluje import a může ho číst AI.
-import { DIMENSION_SETTINGS_SCHEMA } from './dimension-schema.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { LINE_TYPES } from '../line-type/library.ts';
 import { ITEM_VALUES_SCHEMA, LINE_MEANING_OVERRIDES_SCHEMA, LINE_MEANINGS_SCHEMA } from './items/schema.ts';
@@ -106,13 +105,9 @@ export const STYLE_SCHEMA: JsonSchema = {
     },
     overrideCombinationId: str,
     categoryGraphics: { type: 'object' },
-    labels: { type: 'object' },
-    roomStamp: { type: 'array', items: str },
     tileJoints: { type: 'boolean' },
     items: ITEM_VALUES_SCHEMA,
     lineMeanings: LINE_MEANING_OVERRIDES_SCHEMA,
-    dimension: DIMENSION_SETTINGS_SCHEMA,
-    drawingFont: { type: 'string', description: 'písmo výkresu: jméno rodiny písma' },
     defaultScale: { type: 'number', exclusiveMinimum: 0 },
     hatchScale: { type: 'number', minimum: 0.5, maximum: 3, description: 'měřítko šraf' },
     defaultAnnotationLayerId: str,
@@ -122,11 +117,6 @@ export const STYLE_SCHEMA: JsonSchema = {
       description: 'vzhled vrstev ve stavu Šedá: blend = % prolnutí s bílou, effect = pevné hodnoty',
       properties: { blend: { type: 'number', minimum: 0, maximum: 100 }, effect: { type: 'object' } },
       required: ['blend'],
-    },
-    text: {
-      type: 'object',
-      description: 'výchozí výška (mm na papíře) a písmo textů a popisek 2D kresby',
-      properties: { height: { type: 'number' }, fontFamily: { oneOf: [str, { type: 'null' }] } },
     },
   },
 };

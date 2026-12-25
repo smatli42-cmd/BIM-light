@@ -2,7 +2,7 @@
 // výškové kóty terénu v řezu z kót terénu u nároží a Řez A jako rovina 3D řezu – stejný výsledek jako
 // tlačítka v záhlaví okna řezu a rozbalovač Řez v 3D okně.
 import { describe, expect, it } from 'vitest';
-import { must, room, start } from './scenario-helpers.ts';
+import { itemRow, must, room, start } from './scenario-helpers.ts';
 
 interface Level {
   ref: { kind: string; which?: string };
@@ -41,9 +41,9 @@ describe('AI scénář: řezy – terén, plné praporky, řez ve 3D', () => {
     expect(levels.map((l) => l.text).sort()).toEqual(['UT=-0,150', 'UT=-0,250']);
 
     const sec = must(c.ai.call<Section[]>('section.list').find((s) => s.id === cut));
-    c.ai.call('style.setLevelMarkFill', { styleId: sec.styleId, filled: true });
-    const dim = c.ai.call<{ levelMarkFilled: boolean }>('style.dimensionSettings', { viewId: cut });
-    expect(dim.levelMarkFilled).toBe(true);
+    const filled = { options: { filled: true } };
+    c.ai.call('display.setItems', { styleId: sec.styleId, items: { 'levelDim.mark': filled } });
+    expect(itemRow(c, { viewId: must(cut) }, 'levelDim.mark').options.filled?.value).toBe(true);
 
     const view3d = must(c.ai.call<{ id: string }[]>('view3d.list')[0]).id;
     c.ai.call('view3d.cutBySection', { viewId: view3d, sectionId: cut });

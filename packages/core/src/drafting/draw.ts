@@ -5,7 +5,7 @@ import { liveDraftShape } from '../furniture/label.ts';
 import { isTagShape } from '../furniture/tag.ts';
 import { labelTypeFor } from '../label/registry.ts';
 import { isFootingLabel } from '../footing/label-place.ts';
-import { styleTextSettings, TEXT_DEFAULTS, type TextSettings } from '../style/text-settings.ts';
+import { viewTextSettings, TEXT_DEFAULTS, type TextSettings } from '../style/text-settings.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { libraryHatch, NO_HATCH } from '../hatch/registry.ts';
 import type { Model } from '../model/types.ts';
@@ -125,7 +125,7 @@ export function drawDraft(
 /** Kresba 2D vlastníka v pohledu; šrafy pod čarami (Archicad: pořadí zobrazení šrafy pod čarami). */
 export function drawDrafts(model: Model, view: GraphicView, owner: DraftOwner, log?: SkipLog): Primitive[] {
   const items = visibleDrafts(model, view, owner);
-  const ts = styleTextSettings(model.display.styles[view.styleId]);
+  const ts = viewTextSettings(model.display, view);
   const order = (d: DraftItem) => (d.shape.kind === 'hatch' ? 0 : 1);
   return [...items]
     .sort((a, b) => order(a) - order(b))

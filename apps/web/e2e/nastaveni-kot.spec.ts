@@ -1,12 +1,26 @@
 // Prohlížečové testy: okno Nastavení kót (pokyn uživatele 2026-11-30, scéna ?ukazka=nastaveni-kot).
-// Změna v okně je příkaz style.setDimensionSettings; Ctrl+Z ji vrátí; okno jde otevřít i z vybrané kóty.
+// Změna v okně je příkaz display.setItems (NZ6); Ctrl+Z ji vrátí; okno jde otevřít i z vybrané kóty.
 import { expect, test, type Page } from './base.ts';
 
-interface Dim {
-  settings: { marker: string; textHeight: number; textBold: boolean };
+interface Item {
+  key: string;
+  color: string | null;
+  options: Record<string, { value: unknown }>;
 }
-const settings = (page: Page) =>
-  page.evaluate(() => (window.__bim!.query('style.dimensionSettings', {}) as Dim).settings);
+/** Položka kresby ve stylu aktivního půdorysu. */
+const item = (page: Page, key: string) =>
+  page.evaluate((k) => {
+    const viewId = Object.keys(window.__bim!.model().views)[0];
+    return (window.__bim!.query('display.items', { viewId }) as { items: Item[] }).items.find(
+      (i) => i.key === k,
+    )!;
+  }, key);
+const settings = async (page: Page) => {
+  const { options: o } = await item(page, 'dimension.text');
+  const marker = (await item(page, 'dimension.marker')).options['shape']!.value;
+  return { marker, textHeight: o['size']!.value, textBold: o['bold']!.value };
+};
+const font = async (page: Page, key: string) => (await item(page, key)).options['font']!.value;
 
 async function open(page: Page) {
   await page.goto('./?ukazka=nastaveni-kot');
@@ -53,22 +67,11 @@ test.describe('STAV-koty-nastaveni: okno Nastavení kót', () => {
     await page.getByTestId('dim-fontFamily').click();
     await page.getByTestId('dim-fontFamily').fill('Calibri');
     await page.getByTestId('dim-fontFamily').press('Enter');
-    const r = await page.evaluate(
-      () =>
-        window.__bim!.query('style.dimensionSettings', {}) as {
-          drawingFont: string;
-          settings: { fontFamily: string };
-        },
-    );
-    expect(r.drawingFont).toBe('Arial Narrow');
-    expect(r.settings.fontFamily).toBe('Calibri');
+    expect(await font(page, 'text.drawing')).toBe('Arial Narrow');
+    expect(await font(page, 'dimension.text')).toBe('Calibri');
     await page.getByTestId('dim-fontFamily').click();
     await page.getByTestId('dim-fontFamily-default').click();
-    const back = await page.evaluate(
-      () =>
-        (window.__bim!.query('style.dimensionSettings', {}) as { settings: { fontFamily: null } }).settings,
-    );
-    expect(back.fontFamily).toBeNull();
+    expect(await font(page, 'dimension.text')).toBe(''); // prázdné = písmo výkresu
   });
 
   test('STAV-interier 4 (připomínka uživatele 2026-12-17): volba barvy kót je vidět hned a je dost velká', async ({
@@ -79,15 +82,11 @@ test.describe('STAV-koty-nastaveni: okno Nastavení kót', () => {
     await expect(pick).toBeVisible();
     const box = await pick.boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(36);
+    const before = (await item(page, 'dimension.line')).color;
     await pick.fill('#0055ff');
-    const color = () =>
-      page.evaluate(
-        () =>
-          (window.__bim!.query('style.dimensionSettings', {}) as { settings: { color: string | null } })
-            .settings.color,
-      );
+    const color = async () => (await item(page, 'dimension.line')).color;
     expect(await color()).toBe('#0055ff');
     await page.getByTestId('dim-color-style').click();
-    expect(await color()).toBeNull();
+    expect(await color()).toBe(before);
   });
 });

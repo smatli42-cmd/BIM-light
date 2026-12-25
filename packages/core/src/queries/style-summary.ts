@@ -56,8 +56,6 @@ export function styleSummary(m: Model, s: Style) {
     items: Object.keys(s.items ?? {}).length,
     lineMeanings: Object.keys(s.lineMeanings ?? {}).length,
     categoryGraphics: Object.keys(s.categoryGraphics),
-    labels: s.labels,
-    drawingFont: s.drawingFont ?? null,
     usedBy: { count: styleUserCount(users), ...users },
   };
 }
@@ -69,7 +67,7 @@ export const styleSummaryQuery = defineQuery<{ styleId?: string }, unknown>({
     'Úplná sada stylu: předloha (presetOf), pořadí a skrytí v přepínači sad, předloha podrobnosti, kombinace ' +
     'vrstev (viditelné / skryté vrstvy, se kterými styly je sdílená), kombinace přepisů s pravidly, výchozí ' +
     'filtr rekonstrukce, měřítko, šrafy, skupina anotací pro nové kóty, počet upravených položek kresby ' +
-    'a významů čar, písmo a pohledy, které styl používají (usedBy). Bez styleId všechny styly v pořadí ' +
+    'a významů čar a pohledy, které styl používají (usedBy). Bez styleId všechny styly v pořadí ' +
     'přepínače. Úpravy: style.setOptions, style.rename, style.duplicate, style.delete, layerCombination.setStates.',
   group: 'Zobrazení',
   params: S.object({ styleId: S.id }, []),

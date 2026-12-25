@@ -99,11 +99,13 @@ describe('AI scénář: místnosti', () => {
     expect(row).toMatchObject({ category: 'Ateliér', livingArea: 24, utilityArea: 0, color: '#a0d0ff' });
     expect(row['props']).toMatchObject({ floorFinish: 'keramická dlažba', occupants: 3, temperature: 22 });
     const view = c.ai.call<{ style: { id: string } }>('view.info', { viewId: c.viewId });
-    c.ai.call('style.setRoomStamp', {
-      styleId: view.style.id,
-      fields: ['number', 'category', 'area', 'occupants'],
-    });
-    expect(() => c.ai.call('style.setRoomStamp', { styleId: view.style.id, fields: ['barva'] })).toThrow();
+    const stamp = (fields: string[]) =>
+      c.ai.call('display.setItems', {
+        styleId: view.style.id,
+        items: { 'room.stamp': { options: { fields } } },
+      });
+    stamp(['number', 'category', 'area', 'occupants']);
+    expect(() => stamp(['barva'])).toThrow();
     c.ai.call('room.update', { roomId: id, categoryId: living, color: null, occupants: null });
     const after = must(c.ai.call<(RoomRow & Record<string, unknown>)[]>('room.list')[0]);
     expect([after['color'], after['props']]).toEqual([
