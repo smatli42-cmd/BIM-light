@@ -97,6 +97,7 @@ prohlížeč na ně smí. Místa: Riegrovy sady a parcela 780/3 na Kampě.
   aktivní zóna ne, Pražská památková rezervace ano.
 - **Chyba přichází i se stavem 200** jako `{"error": …}`. Program ji čte jako „nezjištěno“.
 - **ČGS odmítá dlouhé adresy** (nad asi 2 000 znaků vrátí 404). Obrys pozemku se proto do dotazu zjednoduší.
+- **NPÚ týž den odpoledne zavíral spojení** i u jediného dotazu, proto ho program ukázal jako „nezjištěno“.
 - **ČGS jednou neodpověděla vůbec.** Výpadek jedné služby je běžný stav, ne výjimka.
 
 ## Naměřeno
@@ -198,5 +199,7 @@ na stranu, asi 6 MB).
 
 - Etapa S5: okolní domy, zpevněné plochy.
 - Územní plán (jen odkaz), památky UNESCO; ruční úprava řádku ochran v okně (jde příkazem `site.setLimits`).
+- **Odebrat terén smaže i seznam ochran a přípojky**, když projekt nemá stažené parcely ani podklad situace
+  (`commands/terrain/all.ts`, `terrain.delete`). Oprava čeká na sloučení T1c, které tentýž soubor mění.
 - Šachty, sklon a výškový průběh přípojky; pásmo stávajících sítí z obrázku (jejich osa není v datech).
 - Vlastní obrázek jako podklad.

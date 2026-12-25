@@ -19,6 +19,17 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 100) : ''
 const names = (rows: readonly Found[], ...fields: string[]) =>
   [...new Set(rows.map((r) => fields.map((f) => str(r[f])).find(Boolean) ?? ''))].filter(Boolean);
 
+/** Výčet do 100 znaků, zbytek „a další“: jedna služba s desítkami nálezů nesmí zaplnit řádek. */
+function list(items: readonly string[]): string {
+  const [first = '', ...rest] = [...new Set(items)].map((t) => t.slice(0, 100));
+  let text = first;
+  for (const [i, t] of rest.entries()) {
+    if (text.length + t.length > 100) return `${text} a další (${rest.length - i})`;
+    text += `, ${t}`;
+  }
+  return text;
+}
+
 /** Část řádku: dotaz, jak nález napsat a jak pojmenovat, když chybí. */
 interface Part {
   readonly key: AskKey;
@@ -28,9 +39,7 @@ interface Part {
 const part = (key: AskKey, miss: string, say: Part['say']): Part => ({ key, miss, say });
 /** „pásmo Slavín“; bez názvu jen „pásmo“. */
 const named = (key: AskKey, what: string, ...fields: string[]) =>
-  part(key, what, (rows) => [what, names(rows, ...fields).join(', ')].filter(Boolean).join(' '));
-
-const list = (items: readonly string[]) => [...new Set(items)].join(', ');
+  part(key, what, (rows) => [what, list(names(rows, ...fields))].filter(Boolean).join(' '));
 
 function combine(r: Replies, parts: readonly Part[], none = 'mimo'): Answer {
   const all = parts.map((p) => ({ p, got: r(p.key) }));
@@ -48,13 +57,13 @@ function monuments(r: Replies): Answer {
   const [near, here] = [['nationalNear', 'monumentNear'], ['nationalHere', 'monumentHere']].map((keys) => keys.map((k) => r(k as AskKey))) as [(Reply | null)[], (Reply | null)[]]; // prettier-ignore
   const rows = [...near, ...here].flatMap((x) => x?.rows ?? []);
   const lost = near.some((x) => !x);
-  if (!rows.length) return lost ? { state: 'unknown', text: UNKNOWN } : { state: 'no', text: 'žádná' };
+  if (!rows.length) return [...near, ...here].some((x) => !x) ? { state: 'unknown', text: UNKNOWN } : { state: 'no', text: 'žádná' };
   const count = new Set(rows.map((x) => x['PrStav_id'] ?? x[MONUMENT])).size;
   const all = names(rows, MONUMENT);
   const some = all.slice(0, 2).join(', ') + (all.length > 2 ? ' a další' : '');
   const more = near.some((x) => x?.more) ? 'víc než ' : '';
   const own = names(here.flatMap((x) => x?.rows ?? []), MONUMENT); // prettier-ignore
-  const on = own.length ? `; přímo na místě ${own.join(', ')}` : '';
+  const on = own.length ? `; přímo na místě ${list(own)}` : '';
   const miss = [...(lost ? ['část památek'] : []), ...(here.some((x) => !x) ? ['zda je přímo na místě'] : [])];
   return { state: 'yes', text: `${more}${count} (${some})${on}${miss.length ? `; ${UNKNOWN}: ${miss.join(', ')}` : ''}` };
 } // prettier-ignore
@@ -102,7 +111,7 @@ function trees(r: Replies): Answer {
   return combine(
     r,
     [
-      part('tree', 'památný strom', (x) => names(x, 'nazev').join(', ') || 'památný strom'),
+      part('tree', 'památný strom', (x) => list(names(x, 'nazev')) || 'památný strom'),
       part('treeBand', 'ochranné pásmo stromu', () => 'místo je v ochranném pásmu stromu'),
     ],
     'žádný',
@@ -124,7 +133,7 @@ function flood(r: Replies): Answer {
 function water(r: Replies): Answer {
   const zone = (rows: readonly Found[]) => {
     const steps = [...new Set(rows.map((x) => str(x['STUPEN'])))].filter(Boolean);
-    const name = names(rows, 'NAZEV_AKCE', 'NAZEV').join(', ');
+    const name = list(names(rows, 'NAZEV_AKCE', 'NAZEV'));
     return [name || 'ochranné pásmo', steps.length ? `stupeň ${steps.join(', ')}` : ''].filter(Boolean).join(', '); // prettier-ignore
   };
   return combine(r, [
@@ -151,7 +160,7 @@ const ACTIVITY = ['', 'aktivní', 'dočasně uklidněný', 'uklidněný'];
 function ground(r: Replies): Answer {
   const slide = (rows: readonly Found[]) => {
     const how = [...new Set(rows.map((x) => ACTIVITY[Number(x['aktivita'])] ?? ''))].filter(Boolean);
-    return ['sesuv', names(rows, 'nazev').join(', '), how.length ? `(${how.join(', ')})` : ''].filter(Boolean).join(' '); // prettier-ignore
+    return ['sesuv', list(names(rows, 'nazev')), how.length ? `(${how.join(', ')})` : ''].filter(Boolean).join(' '); // prettier-ignore
   };
   return combine(r, [
     named('mined', 'poddolované území', 'nazev'),
@@ -163,18 +172,20 @@ function soil(r: Replies): Answer {
   const got = r('soil');
   if (!got) return { state: 'unknown', text: UNKNOWN };
   const codes = names(got.rows, 'nazev').sort();
-  return { state: 'info', text: codes.join(', ') || 'v místě není' };
+  // Nález bez kódu není „v místě není“: služba jen neřekla, který to je.
+  if (got.rows.length && !codes.length) return { state: 'unknown', text: UNKNOWN };
+  return { state: 'info', text: list(codes) || 'v místě není' };
 }
 
 const NPU_ZONES: readonly Part[] = [
-  part('zone', 'zóna', (x) => names(x, MONUMENT).join(', ') || 'památková zóna'),
+  part('zone', 'zóna', (x) => list(names(x, MONUMENT)) || 'památková zóna'),
   named('reserve', 'rezervace', MONUMENT),
   named('landscapeZone', 'krajinná zóna', MONUMENT),
 ];
 
 export const LIMIT_ANSWERS: Readonly<Record<LimitKind, (r: Replies, at: JtskPoint) => Answer>> = {
   zone: (r) => combine(r, NPU_ZONES),
-  protection: (r) => combine(r, [part('protection', 'pásmo', (x) => names(x, MONUMENT).join(', ') || 'ochranné pásmo')]), // prettier-ignore
+  protection: (r) => combine(r, [part('protection', 'pásmo', (x) => list(names(x, MONUMENT)) || 'ochranné pásmo')]), // prettier-ignore
   monument: monuments,
   archaeology,
   radon,
