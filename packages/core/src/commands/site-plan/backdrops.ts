@@ -40,7 +40,7 @@ function rangeOf(parcels: readonly Parcel[]): JtskBox | undefined {
 }
 
 /** Posunutá čísla parcel, které v projektu už nejsou, zmizí s nimi. */
-function withoutLost(m: Model): Model {
+export function withoutLost(m: Model): Model {
   const ids = new Set(m.site?.parcels.map((p) => p.id));
   const views = Object.values(m.views).filter(
     (v) => v.sitePlan && Object.keys(v.sitePlan.numbers).some((id) => !ids.has(id)),

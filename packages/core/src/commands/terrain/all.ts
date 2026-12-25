@@ -7,6 +7,7 @@ import { isPlaced } from '../../terrain/place.ts';
 import type { Site, Terrain, TerrainSource } from '../../terrain/types.ts';
 import { projectSetGeoreference } from '../project/storey.ts';
 import { S } from '../schema.ts';
+import { withoutLost } from '../site-plan/backdrops.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
   GRID,
@@ -127,7 +128,7 @@ export const terrainUpdate = defineCommand<{ status?: Terrain['status'] } & Arou
       ...withAround(site, p, ctx.newId),
       terrain: p.status ? { ...site.terrain, status: p.status } : site.terrain,
     };
-    return { model: { ...model, site: next } };
+    return { model: withoutLost({ ...model, site: next }) };
   },
 });
 
@@ -148,7 +149,7 @@ export const terrainDelete = defineCommand<Record<string, never>>({
     const images = site.images.filter((i) => i.use === 'plan');
     const left: Site = { ...site, images, parcels: site.parcelsBox ? site.parcels : [] };
     const empty = Object.entries(left).every(([k, v]) => k === 'id' || (Array.isArray(v) && !v.length));
-    return { model: empty ? rest : { ...rest, site: left } };
+    return { model: withoutLost(empty ? rest : { ...rest, site: left }) };
   },
 });
 
@@ -166,7 +167,7 @@ export const terrainAddSource = defineCommand<Added & Around>({
     checkNear(model.project.georef, source);
     const m = withSources(model, site, [...site.terrain.sources, source]);
     return {
-      model: checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) }),
+      model: withoutLost(checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) })),
       created: [source.id],
     };
   },
@@ -192,7 +193,7 @@ export const terrainReplaceSource = defineCommand<{ sourceId: Id } & Added & Aro
       site,
       site.terrain.sources.map((x, i) => (i === at ? source : x)),
     );
-    return { model: checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) }) };
+    return { model: withoutLost(checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) })) };
   },
 });
 
