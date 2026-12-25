@@ -10,6 +10,11 @@ import { groundZ } from '../terrain/drawing/ground-z.ts';
 import { heightAtLocal, slopeAt, terrainRange } from '../terrain/height.ts';
 import { toJtsk } from '../terrain/place.ts';
 import { terrainPhoto, type Terrain } from '../terrain/types.ts';
+import { groundOf } from '../commands/terrain/survey.ts';
+import { waiting } from '../terrain/survey/decide.ts';
+import { isUsed } from '../terrain/survey/points.ts';
+import { BLEND, MAX_EDGE, terrainMesh } from '../terrain/survey/surface.ts';
+import { comparedText, SURVEY_QUERIES } from './terrain-survey.ts';
 import { defineQuery } from './types.ts';
 
 const need = (m: Model): Terrain => m.site?.terrain ?? fail('not-found', 'V projektu není terén');
@@ -43,7 +48,8 @@ export const terrainSummary = defineQuery<Record<string, never>, unknown>({
   label: 'Přehled terénu',
   description:
     'Terén projektu: podklady (id, původ, den stažení, rozměr v m, rozteč, počet bodů), nejnižší a nejvyšší výška ' +
-    '(m n. m.), počet parcel, letecký snímek a uvedení zdroje. Bez terénu exists = false.',
+    '(m n. m.), počet parcel, letecký snímek a uvedení zdroje. U zaměření (kind points) i soubor, počet bodů v terénu ' +
+    'a čekajících, posun a rozdíl proti ČÚZK (againstCuzk). Bez terénu exists = false.',
   group: 'Terén',
   params: S.object({}, []),
   run(m) {
@@ -56,10 +62,15 @@ export const terrainSummary = defineQuery<Record<string, never>, unknown>({
       status: t.status,
       sources: t.sources.map((s) => {
         const b = gridBox(s);
-        const { id, origin, fetched, step } = s;
+        const { id, kind, origin, fetched } = s;
         const size = { width: round2(b.x1 - b.x0), depth: round2(b.y1 - b.y0) };
-        return { id, origin, fetched, step, ...size, points: s.cols * s.rows };
+        if (s.kind === 'grid') return { id, kind, origin, fetched, step: s.step, ...size, points: s.cols * s.rows }; // prettier-ignore
+        const { file, shiftZ = 0, points } = s;
+        const counts = { points: points.filter(isUsed).length, waiting: waiting(points).length, excluded: points.filter((p) => p.state === 'excluded').length }; // prettier-ignore
+        return { id, kind, origin, fetched, file, shiftZ, ...size, ...counts, againstCuzk: comparedText(points, groundOf(t), shiftZ) }; // prettier-ignore
       }),
+      ...(terrainMesh(t) && { blend: t.blend ?? BLEND, maxEdge: t.maxEdge ?? MAX_EDGE }),
+      ...(t.surveyBoundary && { surveyBoundary: t.surveyBoundary }),
       minBpv: range && round2(range.min),
       maxBpv: range && round2(range.max),
       parcels: m.site?.parcels.length ?? 0,
@@ -112,4 +123,9 @@ export const terrainProfileQuery = defineQuery<ProfileParams, unknown>({
   },
 });
 
-export const TERRAIN_QUERIES = [terrainProfileQuery, terrainHeightAt, terrainSummary] as const;
+export const TERRAIN_QUERIES = [
+  terrainProfileQuery,
+  terrainHeightAt,
+  terrainSummary,
+  ...SURVEY_QUERIES,
+] as const;

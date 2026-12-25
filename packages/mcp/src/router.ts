@@ -4,6 +4,7 @@
 // stav programu; project_open s cestou přepne zpět na soubor; project_save v programu jen poradí (RC 4).
 import { error, TEMPLATE_TOOL_NAMES, type Bridge, type McpResult, type McpTool } from './bridge.ts';
 import { DXF_TOOL, dxfRunArgs } from './dxf-tools.ts';
+import { SURVEY_TOOL, surveyRunArgs } from './survey-tool.ts';
 import { FileError } from './files.ts';
 import { GUIDE_TOOL } from './guides.ts';
 import { noticeText, pageNotice, type UpdateNotice } from './freshness.ts';
@@ -137,7 +138,9 @@ export class Router {
     if (t.name === 'pdf.compare' || t.name === 'pdf.overlay') return this.compare(t.name, args);
     // Výkres PDF čte most sám, ať je připojený program, nebo soubor (navrh-pdf-podklad 5).
     if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);
-    if (t.name === DXF_TOOL) return this.importDxf(args);
+    if (t.name === DXF_TOOL) return this.runFile(() => dxfRunArgs(args));
+    if (t.name === SURVEY_TOOL)
+      return this.runFile(() => surveyRunArgs(args, new Date().toISOString().slice(0, 10)));
     if (t.name === NETWORK_TOOL) return networkInfo(args);
     if (t.name === SITUACE_TOOL)
       return fetchBackdrops(
@@ -196,10 +199,10 @@ export class Router {
     }
   }
 
-  /** Import DXF: soubor čte most, značky zakládá jádro přes command_run (v programu i v souboru). */
-  private async importDxf(args: Record<string, unknown>): Promise<McpResult> {
+  /** Soubor z disku (značky DXF, zaměření): čte ho most, práci udělá jádro přes command_run. */
+  private async runFile(read: () => Record<string, unknown>): Promise<McpResult> {
     try {
-      return await this.run('command_run', dxfRunArgs(args));
+      return await this.run('command_run', read());
     } catch (e) {
       if (e instanceof FileError) return error('file', e.message);
       throw e;

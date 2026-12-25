@@ -1,10 +1,10 @@
 // Příkazy terénu etapy T1a (navrh-teren kap. 7): vložit, upravit, smazat a měnit zdroje. Stahování není příkaz –
 // data přinese průvodce nebo AI a projekt se mění až tady, jedním krokem Zpět.
 import type { Id, IdGenerator } from '../../ids/index.ts';
-import type { Georeference, Model } from '../../model/types.ts';
+import type { Georeference } from '../../model/types.ts';
 import { gridBox } from '../../terrain/grid.ts';
 import { isPlaced } from '../../terrain/place.ts';
-import type { GridSource, Site, Terrain } from '../../terrain/types.ts';
+import type { Site, Terrain, TerrainSource } from '../../terrain/types.ts';
 import { projectSetGeoreference } from '../project/storey.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -19,9 +19,9 @@ import {
   type ImageParams,
   type ParcelParams,
 } from './params.ts';
-
-/** Nejdál od stavby (m) smí terén začínat: dál už ve 3D není co ukázat a poloha je nejspíš překlep. */
-const MAX_DISTANCE = 2000;
+import { checkNear, siteOf, sourceIndex, withSources } from './shared.ts';
+import { EDGE_FIELDS, SURVEY, surveyFrom, type SurveyParams } from './survey-params.ts';
+import { checked, SURVEY_COMMANDS } from './survey.ts';
 
 interface Around {
   readonly parcels?: readonly ParcelParams[];
@@ -34,7 +34,7 @@ const AROUND = { parcels: PARCELS, image: { oneOf: [IMAGE, { type: 'null' as con
  * Okolí terénu: parcely sloučí s podklady situace, snímek terénu vymění a snímky situace nechá být. Parcely jsou
  * z výřezu podkladu `from`; co patří jinému podkladu nebo situaci, zůstane.
  */
-function withAround(site: Site, p: Around, newId: IdGenerator, from?: GridSource): Site {
+function withAround(site: Site, p: Around, newId: IdGenerator, from?: TerrainSource): Site {
   const sources = site.terrain?.sources ?? [];
   const source = from ?? sources[0];
   // Bez podkladu `from` (terrain.update) nahradí parcely celý seznam, jen situaci nechá její.
@@ -49,30 +49,33 @@ function withAround(site: Site, p: Around, newId: IdGenerator, from?: GridSource
   };
 }
 
-const siteOf = (m: Model): Site & { readonly terrain: Terrain } =>
-  m.site?.terrain ? { ...m.site, terrain: m.site.terrain } : fail('not-found', 'V projektu není terén');
-
-function checkNear(g: Georeference, source: GridSource) {
-  const b = gridBox(source);
-  const away = (v: number, lo: number, hi: number) => Math.max(lo - v, 0, v - hi);
-  const d = Math.hypot(away(-g.sjtskY, b.x0, b.x1), away(-g.sjtskX, b.y0, b.y1));
-  if (d > MAX_DISTANCE)
-    fail('invalid', `Terén je ${Math.round(d / 100) / 10} km od stavby. Zkontroluj polohu projektu.`);
+/** Nový podklad z příkazu: síť výšek, nebo zaměření. */
+interface Added {
+  readonly grid?: GridParams;
+  readonly survey?: SurveyParams;
+}
+function sourceFrom(p: Added, newId: IdGenerator): TerrainSource {
+  if (!p.grid === !p.survey) fail('invalid', 'Zadej grid, nebo survey');
+  return p.grid ? gridOf(p.grid, newId) : surveyFrom(p.survey as SurveyParams, newId);
 }
 
-const withSources = (m: Model, site: Site & { terrain: Terrain }, sources: readonly GridSource[]): Model => ({
-  ...m,
-  site: { ...site, terrain: { ...site.terrain, sources } },
-});
+const createdSources = (p: Added, newId: IdGenerator): TerrainSource[] =>
+  p.grid && p.survey ? [gridOf(p.grid, newId), surveyFrom(p.survey, newId)] : [sourceFrom(p, newId)];
 
-export const terrainCreate = defineCommand<{ grid: GridParams; georef?: Georeference } & Around>({
+type CreateParams = Added & { georef?: Georeference; blend?: number; maxEdge?: number } & Around;
+
+export const terrainCreate = defineCommand<CreateParams>({
   name: 'terrain.create',
   label: 'Vložit terén',
   description:
-    'Vloží terén ze sítě výšek (m n. m., S-JTSK), případně s parcelami a leteckým snímkem. Dům se nehne, ' +
-    'terén se posadí pod něj podle polohy projektu; georef ji nastaví ve stejném kroku. Projekt má nejvýš jeden terén.',
+    'Vloží terén ze sítě výšek (grid, m n. m., S-JTSK), ze zaměření (survey), nebo z obojího, případně s parcelami ' +
+    'a leteckým snímkem. Dům se nehne, terén se posadí pod něj podle polohy projektu; georef ji nastaví ve stejném ' +
+    'kroku. Projekt má nejvýš jeden terén.',
   group: 'Terén',
-  params: S.object({ grid: GRID, georef: projectSetGeoreference.params, ...AROUND }, ['grid']),
+  params: S.object(
+    { grid: GRID, survey: SURVEY, georef: projectSetGeoreference.params, ...EDGE_FIELDS, ...AROUND },
+    [],
+  ),
   examples: [
     {
       grid: {
@@ -93,12 +96,18 @@ export const terrainCreate = defineCommand<{ grid: GridParams; georef?: Georefer
     const georef = p.georef ?? model.project.georef;
     if (!isPlaced(georef)) fail('invalid', 'Projekt nemá polohu v S-JTSK – zadej georef');
     const id = ctx.newId();
-    const terrain: Terrain = { id: ctx.newId(), status: 'existing', sources: [gridOf(p.grid, ctx.newId)] };
-    checkNear(georef, terrain.sources[0] as GridSource);
+    const terrain: Terrain = {
+      id: ctx.newId(),
+      status: 'existing',
+      sources: createdSources(p, ctx.newId),
+      ...(p.blend !== undefined && { blend: p.blend }),
+      ...(p.maxEdge !== undefined && { maxEdge: p.maxEdge }),
+    };
+    for (const s of terrain.sources) checkNear(georef, s);
     // Situace mohla podklady přinést dřív než terén: zůstanou.
     const site = withAround({ ...(model.site ?? { id, parcels: [], images: [] }), terrain }, p, ctx.newId);
     return {
-      model: { ...model, project: { ...model.project, georef: { ...georef } }, site },
+      model: checked({ ...model, project: { ...model.project, georef: { ...georef } }, site }),
       created: [terrain.id],
     };
   },
@@ -142,44 +151,44 @@ export const terrainDelete = defineCommand<Record<string, never>>({
   },
 });
 
-export const terrainAddSource = defineCommand<{ grid: GridParams }>({
+export const terrainAddSource = defineCommand<Added>({
   name: 'terrain.addSource',
   label: 'Přidat podklad terénu',
-  description: 'Přidá terénu další síť výšek. Kde se kryje s dřívějšími podklady, platí ta nová.',
+  description:
+    'Přidá terénu další síť výšek (grid) nebo zaměření (survey). Kde se sítě kryjí, platí ta nová; uvnitř hranice ' +
+    'zaměření platí vždy jen body geodeta.',
   group: 'Terén',
-  params: S.object({ grid: GRID }, ['grid']),
+  params: S.object({ grid: GRID, survey: SURVEY }, []),
   run(model, p, ctx) {
     const site = siteOf(model);
-    const source = gridOf(p.grid, ctx.newId);
+    const source = sourceFrom(p, ctx.newId);
     checkNear(model.project.georef, source);
-    return { model: withSources(model, site, [...site.terrain.sources, source]), created: [source.id] };
+    const m = withSources(model, site, [...site.terrain.sources, source]);
+    return { model: checked(m), created: [source.id] };
   },
 });
 
-const sourceIndex = (t: Terrain, id: Id) => {
-  const i = t.sources.findIndex((s) => s.id === id);
-  return i < 0 ? fail('not-found', 'Podklad terénu neexistuje') : i;
-};
-
-export const terrainReplaceSource = defineCommand<{ sourceId: Id; grid: GridParams } & Around>({
+export const terrainReplaceSource = defineCommand<{ sourceId: Id } & Added & Around>({
   name: 'terrain.replaceSource',
   label: 'Vyměnit podklad terénu',
   description:
-    'Vymění síť výšek podkladu (Načíst znovu, přesnější data); pořadí podkladů zůstane. Uvedené parcely ' +
+    'Vymění podklad (Načíst znovu, přesnější data): síť za síť, zaměření za zaměření; pořadí zůstane. Uvedené parcely ' +
     'a snímek nahradí dosavadní, neuvedené zůstanou.',
   group: 'Terén',
-  params: S.object({ sourceId: S.id, grid: GRID, ...AROUND }, ['sourceId', 'grid']),
+  params: S.object({ sourceId: S.id, grid: GRID, survey: SURVEY, ...AROUND }, ['sourceId']),
   run(model, p, ctx) {
     const site = siteOf(model);
     const at = sourceIndex(site.terrain, p.sourceId);
-    const source = { ...gridOf(p.grid, ctx.newId), id: p.sourceId };
+    const source = { ...sourceFrom(p, ctx.newId), id: p.sourceId };
+    if (site.terrain.sources[at]?.kind !== source.kind)
+      fail('invalid', 'Podklad je jiného druhu, přidej nový');
     checkNear(model.project.georef, source);
     const m = withSources(
       model,
       site,
       site.terrain.sources.map((x, i) => (i === at ? source : x)),
     );
-    return { model: { ...m, site: withAround(siteOf(m), p, ctx.newId, source) } };
+    return { model: checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) }) };
   },
 });
 
@@ -206,4 +215,5 @@ export const TERRAIN_COMMANDS = [
   terrainAddSource,
   terrainReplaceSource,
   terrainRemoveSource,
+  ...SURVEY_COMMANDS,
 ] as const;

@@ -62,7 +62,8 @@ describe(`${P}: seznam nástrojů`, () => {
     // 53: dxf_importFile (značky ze souboru DXF, navrh-znacky-2d Z4).
     // 55: site_fetchBackdrops (podklady situace z ČÚZK, navrh-situace S1).
     // 56: site_networkInfo (správce sítě v bodě, navrh-situace S3).
-    expect(tools.length).toBeLessThanOrEqual(56);
+    // 57: terrain_importFile (zaměření geodeta ze souboru, navrh-teren kap. 7, T1c).
+    expect(tools.length).toBeLessThanOrEqual(57);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

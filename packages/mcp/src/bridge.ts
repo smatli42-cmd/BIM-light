@@ -38,6 +38,7 @@ import { PDF_TOOL_NAMES, PDF_TOOLS, pdfTool } from './pdf/tools.ts';
 import { Sheets } from './pdf/sheets.ts';
 import { NO_3D_HINT, PROJECT_TOOLS } from './project-tools.ts';
 import { DXF_TOOLS } from './dxf-tools.ts';
+import { SURVEY_TOOLS } from './survey-tool.ts';
 import { SITUACE_TOOLS } from './situace-tool.ts';
 import { CLIP_CORE_TOOLS, CLIP_TOOLS, clipPaste, clipSave } from './clip-tools.ts';
 import { error, text, type McpResult } from './result.ts';
@@ -139,6 +140,7 @@ export class Bridge {
       ...STANDARDS_TOOLS,
       ...CLIP_TOOLS,
       ...DXF_TOOLS,
+      ...SURVEY_TOOLS,
       ...SITUACE_TOOLS,
       ...LIVE_TOOLS,
       ...PDF_TOOLS,
