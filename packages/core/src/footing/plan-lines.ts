@@ -8,6 +8,8 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { stationAt } from '../opening/along.ts';
 import { foundation, type FootingBody, type FootingSolved } from './foundation.ts';
+import { cuts, TOL } from './edge-cuts.ts';
+import { hullEdges, type HullEdge } from './hull-edges.ts';
 import { stepLines } from './plan-steps.ts';
 
 /** `step` = odskok základové spáry pasu; hrana hlubšího pasu pod mělčím je skrytá (`hidden`). */
@@ -32,34 +34,40 @@ interface Piece {
   readonly role: FootingLineRole;
 }
 
-const TOL = 0.05;
 /** Jak daleko od hrany se zkouší, co je na její levé a pravé straně (mm). */
 const SIDE = 0.5;
 
 const rings = (b: Pick<FootingBody, 'shape'>) => b.shape.flatMap((p) => [p.outer, ...p.holes]);
-
-/** Kde se na úsečce a → b mění okolí: průsečíky s hranami a vrcholy ostatních obrysů na ní (parametr 0–1). */
-function cuts(a: Vec2, b: Vec2, others: readonly (readonly Vec2[])[]): number[] {
-  const d = { x: b.x - a.x, y: b.y - a.y };
-  const len = Math.hypot(d.x, d.y);
-  const out = [0, 1];
-  const off = (p: Vec2) => ((p.x - a.x) * d.y - (p.y - a.y) * d.x) / len;
-  const along = (p: Vec2) => ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / (len * len);
-  for (const r of others)
-    r.forEach((p, i) => {
-      const q = r[(i + 1) % r.length] as Vec2;
-      const [op, oq] = [off(p), off(q)];
-      if (Math.abs(op) < TOL) out.push(along(p));
-      if (op * oq < 0) out.push(along(p) + ((along(q) - along(p)) * op) / (op - oq));
-    });
-  return [...new Set(out.filter((t) => t >= 0 && t <= 1))].sort((x, y) => x - y);
-}
 
 /** Leží hrana na zlomu skladby? Ten je uvnitř pasu, místo něj se kreslí čára odskoku. */
 const onSeam = (a: Vec2, b: Vec2, seams: readonly Seam[]): boolean =>
   seams.some((s) =>
     [a, b].every((p) => Math.abs((p.x - s.point.x) * s.tangent.x + (p.y - s.point.y) * s.tangent.y) < 1),
   );
+
+/** Hrany zkoseného základu nad obrysem dna: úseky, které zakrývá vyšší základ, jsou skryté. */
+function hullPieces(e: HullEdge, all: readonly Body[]): Piece[] {
+  const len = Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y);
+  if (len < 1) return [];
+  const n = { x: (-(e.b.y - e.a.y) / len) * SIDE, y: ((e.b.x - e.a.x) / len) * SIDE };
+  const at = (t: number): Vec2 => ({ x: e.a.x + (e.b.x - e.a.x) * t, y: e.a.y + (e.b.y - e.a.y) * t });
+  const over = all.filter((o) => o.z0 >= Math.max(e.za, e.zb) - TOL || o.low);
+  const ts = cuts(e.a, e.b, over.flatMap(rings));
+  const above = over.filter((o) => o.z0 >= Math.max(e.za, e.zb) - TOL).flatMap((o) => o.shape);
+  const low = over.filter((o) => o.low).flatMap((o) => o.shape);
+  return ts.slice(1).flatMap((t1, i): Piece[] => {
+    const t0 = ts[i] as number;
+    if ((t1 - t0) * len < TOL * 2) return [];
+    const m = at((t0 + t1) / 2);
+    const [l, r] = [
+      { x: m.x + n.x, y: m.y + n.y },
+      { x: m.x - n.x, y: m.y - n.y },
+    ];
+    if (insidePolygons(l, low) !== insidePolygons(r, low)) return [];
+    const hidden = insidePolygons(l, above) && insidePolygons(r, above);
+    return [{ a: at(t0), b: at(t1), role: hidden ? 'hidden' : 'top' }];
+  });
+}
 
 /** Úseky hrany a → b tělesa `body`, které se kreslí. */
 function edgePieces(a: Vec2, b: Vec2, body: Body, near: readonly Body[]): Piece[] {
@@ -146,7 +154,10 @@ export const footingLines = modelMemo(
   (m: Model): FootingLine[] => {
     const list = foundation(m);
     const all = list.flatMap(bodiesOf);
+    const hulls = hullEdges(m, false);
+    // Zkosený základ má z těles jen obrys dna, ostatní hrany dá společný obrys (hull-edges.ts).
     const edges = all.flatMap((body) => {
+      if (!body.low && hulls.has(body.footingId)) return [];
       const near = all.filter((o) => o !== body);
       return rings(body).flatMap((r) =>
         chained(
@@ -155,6 +166,12 @@ export const footingLines = modelMemo(
         ),
       );
     });
-    return [...edges, ...list.flatMap(stepLines)];
+    const slopes = [...hulls].flatMap(([id, own]) =>
+      chained(
+        id,
+        own.flatMap((e) => hullPieces(e, all)),
+      ),
+    );
+    return [...edges, ...slopes, ...list.flatMap(stepLines)];
   },
 );

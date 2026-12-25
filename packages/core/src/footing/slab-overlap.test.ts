@@ -40,7 +40,7 @@ describe(N, () => {
     const h = through();
     const { slab } = h;
     const parts = slabPartsOverFootings(h.model, slab, [{ outer: slab.outline, holes: [] }]);
-    const volume = parts.reduce((v, p) => v + polygonsArea(p.polygons) * (p.z1 - p.z0), 0) / 1e9;
+    const volume = parts.reduce((v, p) => v + polygonsArea(p.shape) * (p.z1 - p.z0), 0) / 1e9;
     expect.soft(volume).toBeCloseTo(2 * LAYER, 1);
     const [id = ''] = h.run('section.create', {
       start: vec(3000, -2000),

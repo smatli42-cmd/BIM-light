@@ -86,6 +86,22 @@ export interface PartLevel {
   readonly z1: number;
   /** Výška stupně celé části, když je díl jen její kus (odskok pasu). */
   readonly step?: number;
+  /** Zkosení celé části (od–do), když je díl jen její kus. */
+  readonly slope?: TaperRange;
+}
+
+/** Výšky, mezi kterými se zkosená část zužuje (mm nad ±0,000). */
+export interface TaperRange {
+  readonly z0: number;
+  readonly z1: number;
+}
+
+/** Zkosení dílu: drží se horního líce části, výšku nad typ i pod něj nese svislá část. */
+export function taperOf(p: PartLevel): TaperRange | null {
+  if (p.part.profile !== 'taper') return null;
+  if (p.slope) return p.slope;
+  const z0 = Math.max(p.z0, p.z1 - (p.part.taperHeight ?? 0));
+  return p.z1 - z0 > 0.01 ? { z0, z1: p.z1 } : null;
 }
 
 export interface PartLevels {

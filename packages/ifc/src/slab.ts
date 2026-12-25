@@ -12,11 +12,12 @@ import {
   type SlabType,
   type Status,
 } from '@bim-light/core';
-import { placement, point2, type IfcContext } from './context.ts';
+import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { LAYER_CATEGORY, material } from './materials.ts';
 import { bool, en, str, typed, type Raw } from './step.ts';
-import { profileOf, slabPolygons } from './slab-joint.ts';
+import { loftItems, loftRep } from './loft-shape.ts';
+import { slabPolygons } from './slab-joint.ts';
 import { joinedSlabBody } from './slab-roof.ts';
 import { meshFaceSet } from './brep.ts';
 
@@ -130,25 +131,10 @@ function writePset(c: IfcContext, m: Model, s: Slab, entity: Raw, reference: str
 }
 
 function body(c: IfcContext, m: Model, s: Slab): Raw {
-  const up = c.w.add('IfcDirection', [[0, 0, 1]]);
   // Bez vrstev stěn přes čelo stropu; ostrovy podlahy (sloup v místnosti) = vnitřní křivky profilu.
   // Deska končí u líce základu: tam se rozdělí po výškách (stejný výpočet jako 3D a výkaz).
-  const { bottom } = slabLevels(m, s);
-  const at = (dz: number) =>
-    dz < 0.01
-      ? c.origin
-      : c.w.add('IfcAxis2Placement3D', [c.w.add('IfcCartesianPoint', [[0, 0, dz]]), null, null]);
-  const solids = slabPartsOverFootings(m, s, slabPolygons(m, s)).flatMap(({ z0, z1, polygons }) =>
-    polygons.map((p) =>
-      c.w.add('IfcExtrudedAreaSolid', [
-        profileOf(c, p, (q) => point2(c.w, q.x, q.y)),
-        at(z0 - bottom),
-        up,
-        z1 - z0,
-      ]),
-    ),
-  );
-  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
+  const parts = slabPartsOverFootings(m, s, slabPolygons(m, s));
+  const rep = loftRep(c, loftItems(c, parts, slabLevels(m, s).bottom));
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 

@@ -140,3 +140,14 @@ export function partSpan(
   const mid = base.outward * (shift + v.offset);
   return { lo: mid - half, hi: mid + half };
 }
+
+interface Span {
+  readonly lo: number;
+  readonly hi: number;
+}
+
+/** Okraje horní plochy zkosené části: dolní okraje nikdy nepřesáhnou. */
+export function topSpan(low: Span, top: Span): Span {
+  const inside = (v: number) => Math.min(low.hi, Math.max(low.lo, v));
+  return { lo: inside(top.lo), hi: inside(top.hi) };
+}

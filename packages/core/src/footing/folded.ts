@@ -5,8 +5,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { stationAt } from '../opening/along.ts';
 import { stripExtentOf, type FootingSolved } from './foundation.ts';
-import type { PartLevel } from './levels.ts';
-import { ownWidth, partSpan } from './resolve.ts';
+import { taperOf, type PartLevel } from './levels.ts';
+import { ownWidth, partSpan, topSpan } from './resolve.ts';
 import type { FootingWidth } from './types.ts';
 
 export interface FoldedPart {
@@ -53,7 +53,14 @@ function partShape(
         return [at(z, lo), at(z, hi)] as const;
       })
     : [];
-  if (profile !== 'step' || !topWidth) return { materialId, outline: quad(at, z0, z1, lo, hi), rows, lo, hi };
+  if (profile === 'rect' || !topWidth) return { materialId, outline: quad(at, z0, z1, lo, hi), rows, lo, hi };
+  const taper = taperOf(x);
+  if (taper) {
+    const [up, mid] = [topSpan({ lo, hi }, span(topWidth)), taper.z0 - bottom];
+    const low = mid - z0 > 0.01 ? [at(z0, lo), at(mid, lo)] : [at(z0, lo)];
+    const high = mid - z0 > 0.01 ? [at(mid, hi), at(z0, hi)] : [at(z0, hi)];
+    return { materialId, outline: [...low, at(z1, up.lo), at(z1, up.hi), ...high], rows, lo, hi };
+  }
   const [top, mid] = [span(topWidth), (z0 + z1) / 2];
   const outline = [
     ...[at(z0, lo), at(mid, lo), at(mid, top.lo), at(z1, top.lo)],

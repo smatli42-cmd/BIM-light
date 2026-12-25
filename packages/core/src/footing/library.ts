@@ -67,6 +67,15 @@ export const FOOTING_LIBRARY: readonly LibraryFootingType[] = [
     name: 'Pas stupňovitý 800',
     parts: [BLOCKS, { ...strip(host(250, 800), 500), profile: 'step', topWidth: host(100, 500) }],
   },
+  {
+    key: 'strip-800-taper',
+    mark: 'Z4',
+    name: 'Pas zkosený 800',
+    parts: [
+      BLOCKS,
+      { ...strip(host(250, 800), 500), profile: 'taper', topWidth: host(50, 400), taperHeight: 250 },
+    ],
+  },
   { key: 'pad-500', mark: 'P1', name: 'Patka 500 × 500', shape: 'pad', parts: [pad(500, 800)] },
   {
     key: 'pad-900-step',

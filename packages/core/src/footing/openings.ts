@@ -1,9 +1,10 @@
 // Prostupy pasem (návrh základů 3.9, základ 19): poloha po délce hostitele jako otvor ve stěně (opening/along.ts), přes
 // celou šířku pasu. Odečtou se z hotových těles; půdorys, řez, 3D, výkaz i IFC berou tentýž tvar.
-import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+import { difference } from '../covering/polygon.ts';
 import type { Path, Vec2 } from '../geometry/index.ts';
 import { pointAtStation } from '../opening/along.ts';
-import type { FootingBody } from './outline.ts';
+import { loftVolume, reshapedLoft, slicedLoft } from './loft.ts';
+import { bodyWith, type FootingBody } from './outline.ts';
 import type { Prepared } from './prepare.ts';
 import { mainWidth, ownWidth, partSpan } from './resolve.ts';
 import { cleanRing, snapRing } from './rings.ts';
@@ -80,14 +81,15 @@ export function withoutOpenings(
       const z1 = zs[i] as number;
       const mid = (z0 + z1) / 2;
       const at = own.filter((c) => c.z0 < mid && c.z1 > mid).map((c) => c.ring);
-      const shape: readonly PlanePolygon[] = at.length ? difference(b.shape, at) : b.shape;
-      return shape.length ? [{ ...b, z0, z1, shape }] : [];
+      const whole = slicedLoft(b, z0, z1);
+      const left = at.length ? reshapedLoft(whole, (s) => difference(s, at)) : [whole];
+      return left.map((l) => bodyWith(b, l));
     });
   });
 }
 
 const volumeOf = (bodies: readonly FootingBody[]): number =>
-  bodies.reduce((v, b) => v + polygonsArea(b.shape) * (b.z1 - b.z0), 0) / 1e9;
+  bodies.reduce((v, b) => v + loftVolume(b), 0) / 1e9;
 
 /** Prostupy pasu s výškami nad ±0,000 v pořadí od začátku. */
 export function solveOpenings(p: Prepared, floor: number, bodies: readonly FootingBody[]): SolvedOpening[] {

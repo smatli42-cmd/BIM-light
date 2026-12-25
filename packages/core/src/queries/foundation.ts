@@ -9,16 +9,18 @@ import { earthStripOf, earthText } from '../footing/earth.ts';
 import { excavations } from '../footing/excavation.ts';
 import {
   foundation,
-  mergedOutline,
   stripExtentOf,
   type FootingBody,
   type FootingSolved,
   soleOf,
 } from '../footing/foundation.ts';
+import { taperOf, type PartLevel } from '../footing/levels.ts';
+import { loftVolume } from '../footing/loft.ts';
+import { mergedLofts } from '../footing/outline.ts';
 import { footingDetail } from '../footing/section-detail.ts';
 import { padExtent, type PadGeometry } from '../footing/pads.ts';
 import { footingLength, footingQuantities, round2, totalQuantities } from '../footing/quantities.ts';
-import { footingLocks, footingMark } from '../footing/resolve.ts';
+import { footingLocks, footingMark, widthOf } from '../footing/resolve.ts';
 import type { Model } from '../model/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -73,6 +75,21 @@ const alongOf = (m: Model, s: FootingSolved) => {
   };
 };
 
+/** Tvar užší nahoře: šířka (u patky i délka) nahoře a u zkoseného výška svislé části a zkosení. */
+const narrowOf = (s: FootingSolved, x: PartLevel) => {
+  const { id, profile, topWidth } = x.part;
+  if (profile === 'rect' || !topWidth) return { profile };
+  const pad = s.pad?.sizes[id];
+  const width = pad?.topWidth ?? Math.min(s.widths[id] ?? 0, widthOf(topWidth, s.hostWidth));
+  const taper = taperOf(x);
+  return {
+    profile,
+    topWidth: r(width),
+    ...(pad && { topLength: r(pad.topLength) }),
+    ...(taper && { vertical: r(taper.z0 - x.z0), taper: r(taper.z1 - taper.z0) }),
+  };
+};
+
 const STOREY = S.object({ storeyId: S.id }, []);
 
 const list = defineQuery<{ storeyId?: string }, unknown>({
@@ -86,8 +103,10 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
     'měří steps (odskoky: at, drop), segments (úseky from–to se spárou bottom) a openings (prostupy: at = osa, width, ' +
     'height, bottom = dno nad ±0,000, volume m³), foldedSections (sklopené řezy: at), ' +
     'earthStrip (zemnicí pásek: name, length m, outlets = vývody od začátku pasu; null = typ ho nemá), covered = má izolaci základu, parts = části shora dolů (name, ' +
-    'materiál, width, bottom, top), concrete m³, formwork m², locks = ruční úpravy. total = součty (průnik v rohu ' +
-    'jednou). free = nosné stěny nejnižšího podlaží bez základu, partitions = příčky. types = typy základů v projektu.',
+    'materiál, width, profile = rect, step (stupeň) nebo taper (zkosený), bottom, top; užší nahoře má topWidth a patka topLength, ' +
+    'zkosený výšku svislé části vertical a zkosení taper), concrete m³, formwork m², locks = ruční úpravy. total = součty (průnik v rohu ' +
+    'jednou). free = nosné stěny nejnižšího podlaží bez základu, partitions = příčky. types = typy základů v projektu ' +
+    'a jejich parts, jak je bere footingType.update.',
   group: 'Základy',
   params: STOREY,
   run: (m: Model, p) => {
@@ -120,6 +139,7 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
             name: x.part.name,
             material: m.materials[x.part.materialId]?.name ?? null,
             width: r(s.widths[x.part.id] ?? 0),
+            ...narrowOf(s, x),
             bottom: r(x.z0),
             top: r(x.z1),
           })),
@@ -131,8 +151,8 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
       total: { concrete: round2(total.concrete), formwork: round2(total.formwork) },
       free: c?.bearing ?? [],
       partitions: c?.others ?? [],
-      types: Object.values(m.footingTypes).map(({ id, mark, name, shape, earthStrip, cover }) => ({
-        ...{ id, mark, name, shape },
+      types: Object.values(m.footingTypes).map(({ id, mark, name, shape, parts, earthStrip, cover }) => ({
+        ...{ id, mark, name, shape, parts },
         earthStrip: earthStrip ?? null,
         cover: (cover ?? []).map((l) => ({ ...l, material: m.materials[l.materialId]?.name ?? null })),
       })),
@@ -154,26 +174,24 @@ const outline = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Obrys základů',
   description:
     'Sloučený obrys základů po výškových úrovních shora dolů: bottom / top nad ±0,000 (mm), polygons = plochy s dírami ' +
-    '(mm, spojené pasy bez dělicích čar), area m², volume m³. Ze stejného obrysu je půdorys základů, řez, 3D i objem; prostupy se tu neodečítají (ty jsou ve foundation.list).',
+    '(mm, spojené pasy bez dělicích čar), area m², volume m³; zkosená úroveň má polygons dole a topPolygons nahoře. Ze stejného obrysu je půdorys základů, řez, 3D i objem; prostupy se tu neodečítají (ty jsou ve foundation.list).',
   group: 'Základy',
   params: STOREY,
   run: (m: Model, p) => {
     const own = foundation(m).filter((s) => !p.storeyId || s.footing.storeyId === p.storeyId);
-    return levels(own.flatMap((s) => s.bodies)).flatMap((l) => {
-      const polys = mergedOutline(l.in);
-      const a = polygonsArea(polys);
-      return a
-        ? [
-            {
-              bottom: r(l.z0),
-              top: r(l.z1),
-              polygons: pts(polys),
-              area: area(polys),
-              volume: round2((a * (l.z1 - l.z0)) / 1e9),
-            },
-          ]
-        : [];
-    });
+    return levels(own.flatMap((s) => s.bodies)).flatMap((l) =>
+      mergedLofts(l.in, l.z0, l.z1)
+        .reverse()
+        .filter((x) => loftVolume(x) > 0)
+        .map((x) => ({
+          bottom: r(x.z0),
+          top: r(x.z1),
+          polygons: pts(x.shape),
+          ...(x.top && { topPolygons: pts(x.top) }),
+          area: area(x.shape),
+          volume: round2(loftVolume(x) / 1e9),
+        })),
+    );
   },
 });
 

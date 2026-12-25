@@ -1,7 +1,7 @@
 // Pas s odskoky po délce (návrh základů 3.6): úseky se stejnou základovou spárou a svislé skladby částí v nich. Horní
 // líc je rovný; beton výš položeného úseku se o překrytí protáhne nad nižší, jinak skladbu drží pravidla levels.ts.
 import type { FootingRange, PartLevel } from './levels.ts';
-import { partLevels } from './levels.ts';
+import { partLevels, taperOf } from './levels.ts';
 import type { FootingPart, FootingStep, FootingType } from './types.ts';
 
 /** Úsek pasu s jednou základovou spárou; `from`, `to` = mm od začátku pasu, `bottom` nad ±0,000. */
@@ -42,7 +42,8 @@ export const byPlace = (a: { readonly at: number }, b: { readonly at: number }):
 /** Díly skladby mimo výšky `z0`–`z1`. */
 function outside(p: PartLevel, z0: number, z1: number): PartLevel[] {
   if (p.z1 <= z0 || p.z0 >= z1) return [p];
-  const own = { step: (p.z0 + p.z1) / 2, ...p };
+  const slope = taperOf(p);
+  const own = { step: (p.z0 + p.z1) / 2, ...p, ...(slope && { slope }) };
   return [
     { ...own, z1: Math.min(p.z1, z0) },
     { ...own, z0: Math.max(p.z0, z1) },

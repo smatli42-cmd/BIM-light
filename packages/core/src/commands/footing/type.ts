@@ -44,11 +44,16 @@ const PART = S.object(
     id: { type: 'string', description: 'id části při úpravě; chybí = nová část' },
     name: { type: 'string', description: 'název části' },
     materialId: S.id,
-    profile: S.enumOf(['rect', 'step'], 'rect = obdélník, step = horní polovina užší (topWidth)'),
+    profile: S.enumOf(
+      ['rect', 'step', 'taper'],
+      'rect = obdélník, step = horní polovina užší (topWidth), taper = zkosený: dole width, nahoře topWidth, ' +
+        'zkosení vysoké taperHeight a pod ním svislá část (zbytek výšky)',
+    ),
     width: WIDTH,
     topWidth: WIDTH,
     length: S.number('patka: délka (mm); chybí = čtverec', { minimum: 1, maximum: 10000 }),
-    topLength: S.number('stupňovitá patka: délka horní části (mm)', { minimum: 1, maximum: 10000 }),
+    topLength: S.number('stupňovitá a zkosená patka: délka nahoře (mm)', { minimum: 1, maximum: 10000 }),
+    taperHeight: S.number('zkosený tvar: výška zkosení (mm)', { minimum: 1, maximum: 10000 }),
     height: {
       oneOf: [S.number('výška (mm)', { minimum: 1, maximum: 10000 }), { type: 'string', enum: ['rest'] }],
       description: 'výška, nebo rest = zbytek po ostatních částech',
@@ -59,7 +64,7 @@ const PART = S.object(
   ['name', 'materialId', 'width', 'height'],
 );
 
-type PartInput = Omit<FootingPart, 'id' | 'profile'> & { id?: Id; profile?: 'rect' | 'step' };
+type PartInput = Omit<FootingPart, 'id' | 'profile'> & { id?: Id; profile?: FootingPart['profile'] };
 export interface Fields extends Extras {
   name?: string;
   mark?: string;
@@ -95,6 +100,29 @@ function checkPlan(shape: FootingType['shape'], p: PartInput): void {
     fail('invalid', `Část „${p.name}“ patky potřebuje pevnou šířku {fixed}`);
 }
 
+/** Zkosení potřebuje šířku nahoře a výšku, která se do části vejde; nahoře nesmí být část širší než dole. */
+function checkTaper(p: PartInput): void {
+  if (p.profile !== 'taper') {
+    if (p.taperHeight !== undefined)
+      fail('invalid', `Výšku zkosení má jen zkosená část, „${p.name}“ zkosená není`);
+    return;
+  }
+  const { topWidth: top, width, taperHeight: slope, height } = p;
+  if (!top || !slope) fail('invalid', `Zkosená část „${p.name}“ potřebuje topWidth a taperHeight`);
+  if (!widthOk(top)) fail('invalid', `Část „${p.name}“ má nahoře zápornou šířku`);
+  if (height !== 'rest' && slope > height)
+    fail('invalid', `Zkosení ${slope} mm je vyšší než část „${p.name}“ (${height} mm)`);
+  const wider =
+    'fixed' in top && 'fixed' in width
+      ? top.fixed > width.fixed
+      : !('fixed' in top) &&
+        !('fixed' in width) &&
+        (top.left > width.left || top.right > width.right || top.min > width.min);
+  const base = 'fixed' in width ? width.fixed : 0;
+  const longer = (p.topLength ?? 0) > (p.length ?? (base || Infinity));
+  if (wider || longer) fail('invalid', `Zkosená část „${p.name}“ nesmí být nahoře širší než dole`);
+}
+
 function checkedParts(
   m: Model,
   shape: FootingType['shape'],
@@ -108,6 +136,7 @@ function checkedParts(
     if (p.profile === 'step' && !p.topWidth)
       fail('invalid', `Stupňovitá část „${p.name}“ potřebuje topWidth`);
     checkPlan(shape, p);
+    checkTaper(p);
     if (!widthOk(p.width)) fail('invalid', `Část „${p.name}“ má zápornou šířku`);
     return { ...p, id: p.id ?? newId(), profile: p.profile ?? 'rect' };
   });

@@ -78,7 +78,9 @@ export function footingSnapOutlines(model: Model, storeyId: Id, exclude?: Readon
       const own = { outline: 'footing' as const, ownerId: s.footing.id };
       const axis = (points: readonly Vec2[]) => ({ ...own, points, axis: true });
       const { start, end } = s.base;
-      const rings = s.bodies.flatMap((b) => b.shape.map((p) => ({ ...own, points: p.outer })));
+      const rings = s.bodies.flatMap((b) =>
+        [...b.shape, ...(b.top ?? [])].map((p) => ({ ...own, points: p.outer })),
+      );
       if (s.pad) return [...rings, { ...own, points: [s.pad.at] }];
       return s.base.kind === 'line' ? [...rings, axis([start, end])] : [axis([start]), axis([end])];
     });

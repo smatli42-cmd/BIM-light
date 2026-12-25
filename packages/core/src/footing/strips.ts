@@ -25,7 +25,7 @@ import { stationAt } from '../opening/along.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall, WallType } from '../wall/types.ts';
 import { stripRelations, stripKey } from './strip-joins.ts';
-import { mainWidth, ownWidth, partSpan, type FootingBase, type FootingValues } from './resolve.ts';
+import { mainWidth, ownWidth, partSpan, topSpan, type FootingBase, type FootingValues } from './resolve.ts';
 import type { FootingType, FootingWidth } from './types.ts';
 
 /** Základ připravený pro výpočet půdorysu. */
@@ -50,6 +50,8 @@ export interface StripPiece {
   readonly from: number;
   readonly to: number;
   readonly width: FootingWidth | null;
+  /** Zkosená část: šířka nahoře a kde mezi `width` (0) a ní (1) výška leží. */
+  readonly taper?: { readonly top: FootingWidth; readonly t: number };
 }
 export const WHOLE = { from: -Infinity, to: Infinity } as const;
 
@@ -90,17 +92,25 @@ function between(p: Path, length: number, { from, to }: StripPiece): Path {
   return from > 0 ? cut(head, from)[1] : head;
 }
 
+/** Okraje kusu od čáry středu; u zkosené části mezi okraji dole a nahoře (nahoře nikdy širší). */
+function edgesOf({ input: { base, values, type } }: StripAt, piece: StripPiece): { lo: number; hi: number } {
+  const span = (w: FootingWidth) => partSpan(w, ownWidth(type, values, base.width, w), base, values);
+  const low = span(piece.width ?? mainWidth(type, base.width));
+  if (!piece.taper) return low;
+  const { top, t } = piece.taper;
+  const high = topSpan(low, span(top));
+  return { lo: low.lo + (high.lo - low.lo) * t, hi: low.hi + (high.hi - low.hi) * t };
+}
+
 /** Pracovní stěna kusu základu: čára středu s posunem podle osy, jedna vrstva zadané šířky. */
 function virtualWall(s: StripAt, piece: StripPiece, k: number): { wall: Wall; type: WallType } {
-  const { base, values, type: footing } = s.input;
-  const use = piece.width ?? mainWidth(footing, base.width);
-  const width = ownWidth(footing, values, base.width, use);
-  const { lo, hi } = partSpan(use, width, base, values);
+  const { base } = s.input;
+  const { lo, hi } = edgesOf(s, piece);
   const id = stripKey(s, k);
   // Základ mimo tuto výšku není jádro ani nemá prioritu: napojený pas projde až na jeho vzdálený líc.
   const layer = {
     materialId: piece.width ? SOLID : VOID,
-    thickness: width,
+    thickness: hi - lo,
     function: piece.width ? ('core' as const) : ('other' as const),
     extendTop: 0,
     extendBottom: 0,

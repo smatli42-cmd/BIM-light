@@ -12,8 +12,10 @@ import { ceilingLayers, type CeilingLayer } from '../slab-roof/solids.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab as SlabElement } from '../slab/types.ts';
 import { ceilingLayerMesh } from './ceiling-mesh.ts';
-import { footingCutters } from './footing-solids.ts';
-import { sliceLayer, type Cutter } from './slice.ts';
+import { footingCutters, type TaperCutter } from './footing-solids.ts';
+import { loftEdges, loftMesh } from './loft-mesh.ts';
+import { taperedLayer } from './slab-taper.ts';
+import { sliceLayer } from './slice.ts';
 import { materialOpacity, type Solid } from './solids.ts';
 
 const FALLBACK_COLOR = '#c8c8c8';
@@ -33,7 +35,7 @@ export function slabSolids(
   if (!comp) return [];
   const lv = slabLevels(model, slab);
   // Ostrovy podlahy (sloup v místnosti) prořízne stejně jako otvor v desce.
-  const cutters: Cutter[] = [
+  const cutters: TaperCutter[] = [
     ...[...holes, ...(slab.holes ?? [])].map((footprint) => ({
       footprint,
       bottom: lv.bottom - 1,
@@ -53,8 +55,9 @@ export function slabSolids(
     const z0 = z;
     z += layer.thickness;
     const materialId = layer.materialId ?? null;
-    const slabs = sliceLayer([slab.outline], z0, z, cutters);
-    if (!slabs.length) return [];
+    const taper = taperedLayer(slab.outline, z0, z, cutters);
+    const slabs = taper ? [] : sliceLayer([slab.outline], z0, z, cutters);
+    if (!slabs.length && !taper?.length) return [];
     const mat = materialId ? model.materials[materialId] : undefined;
     return [
       {
@@ -63,6 +66,7 @@ export function slabSolids(
         color: mat?.color ?? FALLBACK_COLOR,
         opacity: materialOpacity(mat),
         slabs,
+        ...(taper && { mesh: loftMesh(taper), edges: loftEdges(taper) }),
       },
     ];
   });

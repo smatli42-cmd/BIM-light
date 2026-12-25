@@ -17,6 +17,7 @@ import { coverParts } from './cover.ts';
 import { footingFacts, footingSubject } from './facts.ts';
 import { foundation, type FootingBody, type FootingSolved } from './foundation.ts';
 import type { SolvedOpening } from './openings.ts';
+import { taperCut, taperView } from './section-taper.ts';
 import { stairPadsIn } from './slab-cuts.ts';
 
 export interface SectionFooting {
@@ -34,7 +35,7 @@ export function sectionFootings(m: Model, view: Section): SectionFooting[] {
   });
 }
 
-const rings = (b: FootingBody) => b.shape.flatMap((p) => [p.outer, ...p.holes]);
+const rings = (b: FootingBody) => [...b.shape, ...(b.top ?? [])].flatMap((p) => [p.outer, ...p.holes]);
 
 const CURVE = 24;
 
@@ -75,7 +76,9 @@ export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRang
   return [...s.type.parts, ...cover].flatMap((part) => {
     const boxes = [...s.bodies, ...s.cover]
       .filter((b) => b.part === part)
-      .flatMap((b) => lineIntervals(f, rings(b)).map(([u0, u1]) => rect(u0, b.z0, u1, b.z1)));
+      .flatMap((b): (readonly Vec2[])[] =>
+        b.top ? taperCut(b, f) : lineIntervals(f, rings(b)).map(([u0, u1]) => rect(u0, b.z0, u1, b.z1)),
+      );
     const solid = unionRings(boxes);
     return (holes.length ? difference(solid, holes) : solid).flatMap((shape): CutPiece[] => {
       const shapes = cropToRange([shape], range);
@@ -113,7 +116,7 @@ export function withoutStairPads(
   return boxes.length ? minus(pieces, boxes) : pieces;
 }
 
-/** Základ za rovinou řezu do hloubky pohledu: obdélníky těles s nejbližší hloubkou. */
+/** Základ za rovinou řezu do hloubky pohledu: obrysy těles s nejbližší hloubkou. */
 export function footingProjection(
   s: FootingSolved,
   f: SectionFrame,
@@ -126,11 +129,13 @@ export function footingProjection(
       .flat()
       .map((p) => toFrame(f, p));
     const ds = pts.map((p) => p.d - part.d0);
-    if (Math.min(...ds) < 0 || Math.min(...ds) > f.depth) return [];
+    const depth = Math.min(...ds);
+    if (depth < 0 || depth > f.depth) return [];
+    if (b.top) return taperView(b, f, part).map((box) => ({ box, depth }));
     const us = pts.map((p) => p.u);
     const u0 = Math.max(part.u0, Math.min(...us));
     const u1 = Math.min(part.u1, Math.max(...us));
-    return u1 > u0 ? [{ box: rect(u0, b.z0, u1, b.z1), depth: Math.min(...ds) }] : [];
+    return u1 > u0 ? [{ box: rect(u0, b.z0, u1, b.z1), depth }] : [];
   });
   if (!seen.length) return [];
   const shapes: PlanePolygon[] = cropToRange(unionRings(seen.map((x) => x.box)), range);
