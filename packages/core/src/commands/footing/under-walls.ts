@@ -1,7 +1,7 @@
 // Příkaz Založit pod stěnami (návrh 3.2): základy pod vybranými nebo všemi nosnými stěnami a k nim základová deska
 // jedním krokem. Stejný výsledek dá okno v programu i věta pro AI.
 import { BASE_SLAB, hasBaseSlab, outerWallIds } from '../../footing/base-slab.ts';
-import { footingCandidate, footingCandidates } from '../../footing/candidates.ts';
+import { footingCandidates } from '../../footing/candidates.ts';
 import { foundation, isBuried } from '../../footing/foundation.ts';
 import { round2, totalQuantities } from '../../footing/quantities.ts';
 import { footingUnder } from '../../footing/resolve.ts';
@@ -18,6 +18,7 @@ import { S } from '../schema.ts';
 import { slabOnWalls } from '../slab/on-walls.ts';
 import { CommandFailure, defineCommand, fail, type CommandContext } from '../types.ts';
 import { ensureMaterial } from '../wall-type/load.ts';
+import { buriedNote } from './buried.ts';
 import {
   BOTTOM_SCHEMA,
   checkDepth,
@@ -95,17 +96,6 @@ function chosenWalls(m: Model, p: Params): { wall: Wall; typeId?: string }[] {
     });
   const list = footingCandidates(m, p.storeyId)?.bearing ?? [];
   return list.map((c) => ({ wall: wallOf(m, c.wallId) }));
-}
-
-/** Které stěny pas nedostaly a proč (pas by neměl vlastní tvar). */
-function buriedNote(m: Model, ids: ReadonlySet<Id>): string {
-  const names = [...ids].map((id) => {
-    const c = footingCandidate(m, wallOf(m, id));
-    return `„${c.place} ${c.thickness}“`;
-  });
-  const who =
-    names.length > 1 ? `Stěny ${names.join(', ')} pas nedostaly` : `Stěna ${names[0]} pas nedostala`;
-  return `${who}: celý by ležel v jiném základu. Zkontroluj, jestli stěny neleží přes sebe.`;
 }
 
 /** Model s pasy pod těmito stěnami, základovou deskou a půdorysem základů. */

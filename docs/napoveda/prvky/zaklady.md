@@ -21,7 +21,8 @@ Vyzkoušej si to na
    Najeď na řádek a stěna se ukáže v půdorysu. **Vybrat stěny v půdorysu** pustí klikání do výkresu.
 3. Zkontroluj typ, horní líc a **základovou spáru** (úroveň, na které pas stojí, od ±0,000).
 4. **Založit** přidá pasy i základovou desku, pokud pod domem ještě není. Celé je to jeden krok Zpět.
-   Stěnu, jejíž pas by celý ležel v jiném základu (stěny přes sebe), program přeskočí a řekne to.
+   Stěnu, jejíž pas by celý ležel v jiném základu (stěny přes sebe), program přeskočí;
+   důvod je v okně u té stěny už předem.
 
 Po založení se otevře **půdorys základů**.
 

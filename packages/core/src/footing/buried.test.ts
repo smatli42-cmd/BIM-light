@@ -6,7 +6,7 @@ import { sequentialIds } from '../ids/index.ts';
 import { buildSample, findSample, type Sample } from '../samples/index.ts';
 import { aiClient } from '../testing/ai-client.ts';
 import type { Wall } from '../wall/types.ts';
-import { foundation } from './index.ts';
+import { excavations, foundation, foundationBill, totalQuantities } from './index.ts';
 
 const N = 'fronta R1225-1';
 const PARAMS = { bottom: -1300, typeId: 'strip-600-blocks' };
@@ -73,6 +73,46 @@ describe(`${N}: pas bez tvaru`, () => {
     h.ai.call(issue!.fix!.command, { ...issue!.fix!.params });
     expect(h.issues()).toEqual([]);
     expect(h.total()).toBe(total);
+  });
+
+  it(`${N}: footing.create pas bez tvaru odmítne stejnou hláškou jako Založit pod stěnami`, () => {
+    const h = house();
+    const walls = h.rectangle(5000, 4000);
+    const said = walls.map((wallId) => h.ai.raw('footing.create', { wallId, ...PARAMS }).error?.message);
+    // Pasy, kterým kus vlastního tvaru zbyl, vznikly; západní celý leží v západním pasu domu.
+    expect(said.filter(Boolean)).toHaveLength(1);
+    expect(said[3]).toMatch(/^Stěna „západní 465“ pas nedostala: celý by ležel v jiném základu\./);
+    expect(h.shapeless()).toEqual([]);
+    const before = h.ai.model();
+    const f = foundation(before).find((s) => s.wall && s.ends.start === 'joined')!;
+    const mid = { x: (f.axis.start.x + f.axis.end.x) / 2, y: (f.axis.start.y + f.axis.end.y) / 2 };
+    const at = { storeyId: f.footing.storeyId, at: mid, top: { at: 'level', offset: -850 }, bottom: -1200 };
+    expect(h.ai.raw('footing.create', at).error?.message).toMatch(/^Patka nevznikla: celá by ležela/);
+    expect(h.ai.model()).toBe(before);
+  });
+
+  it(`${N}: bouraný základ novému beton nebere – nová stěna na místě bourané dostane svůj pas`, () => {
+    const h = house();
+    const old = foundation(h.ai.model())[0]!;
+    const { storeyId, typeId, path } = old.wall!;
+    const sides = (id: string) =>
+      foundationBill(h.ai.model(), () => true).find((x) => x.id === id && x.sides)?.sides ?? 0;
+    const was = sides(old.footing.id);
+    h.ai.call('wall.setProperties', { wallIds: [old.wall!.id], status: 'demolished' });
+    // Pas bourané stěny se bourá s ní.
+    expect(h.ai.model().footings[old.footing.id]!.status).toBe('demolished');
+    const [wall = ''] = h.ai.call<string[]>('wall.create', { storeyId, typeId, path });
+    h.ai.call('footing.create', { wallId: wall, ...PARAMS });
+    const made = foundation(h.ai.model()).find((s) => s.wall?.id === wall)!;
+    const volume = (s: typeof made) => totalQuantities([s]).concrete;
+    expect(made.footing.status).toBe('new');
+    expect(volume(made)).toBeGreaterThan(2);
+    // Boky a výkop počítají jen nový pas, jako by bouraný nebyl.
+    // (na 0,1 m² – zbytek zaokrouhlení nese jiný řádek)
+    expect(Math.abs(sides(made.footing.id) - was)).toBeLessThan(0.1);
+    expect(excavations(h.ai.model()).flatMap((e) => e.sourceIds)).not.toContain(old.footing.id);
+    // Bouraný zůstává ve výpočtu se svým vlastním tvarem.
+    expect(volume(foundation(h.ai.model()).find((s) => s.footing.id === old.footing.id)!)).toBeGreaterThan(2);
   });
 
   it.each(['zaklady', 'zaklady-dum', 'zaklady-typy', 'zaklady-kontrola', 'zaklady-patky'])(

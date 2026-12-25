@@ -183,7 +183,9 @@ export function foundationBill(
   pass: (x: Pick<FoundationBillRow, 'id' | 'storeyId' | 'status' | 'variant'>) => boolean,
 ): FoundationBillRow[] {
   const list = foundation(m).filter((s) => pass(s.footing));
-  const sides = sideAreas(list);
+  // Bouraný a nový základ na stejném místě se nedotýkají – každý má své boky.
+  const gone = (s: FootingSolved) => s.footing.status === 'demolished';
+  const sides = new Map([...sideAreas(list.filter((s) => !gone(s))), ...sideAreas(list.filter(gone))]);
   return apportioned([
     ...list.flatMap((s) => footingRows(m, s, sides)),
     ...stairPadRows(m).filter(pass),
