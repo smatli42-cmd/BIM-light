@@ -55,3 +55,43 @@ test('navrh-situace S4 3: seznam vložím na výkres, je tam zdroj i den', async
   await expect(page.getByTestId('infobox-head')).toContainText('Ochrany a omezení');
   expect(asked).toEqual([]);
 });
+
+/** Řádky, kde se texty překrývají nebo přetékají, a nejužší sloupec údaje. */
+function rowLayout(page: Page) {
+  return page.locator('.sp-limit').evaluateAll((rows) => {
+    const inks = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].filter((r) => r.width > 0);
+    };
+    const hit = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+    const bad: string[] = [];
+    let value = Infinity;
+    for (const row of rows) {
+      const box = row.getBoundingClientRect();
+      const [, name, text, source] = [...row.children];
+      const parts = [name!, text!, source!].map(inks);
+      const out = parts.flat().some((r) => r.left < box.left - 0.5 || r.right > box.right + 0.5);
+      const over = parts.some((p, i) =>
+        parts.slice(i + 1).some((q) => p.some((a) => q.some((b) => hit(a, b)))),
+      );
+      if (out || over) bad.push(row.getAttribute('data-testid')!);
+      value = Math.min(value, text!.getBoundingClientRect().width);
+    }
+    return { bad, value };
+  });
+}
+
+test('navrh-situace S4: v okně širokém 1024 px se údaj nepřekrývá se zdrojem', async ({ page }) => {
+  await fakeNet(page, { down: 'geoportal.npu.cz' });
+  await openLimits(page);
+  await page.getByTestId('limits-find').click();
+  await expect(page.getByTestId('limits-find')).toHaveText('Zjistit znovu');
+  for (const width of [1024, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 768 });
+    const { bad, value } = await rowLayout(page);
+    expect(bad, `šířka ${width}`).toEqual([]);
+    expect(value, `šířka ${width}`).toBeGreaterThan(200);
+  }
+});

@@ -56,3 +56,21 @@
   max-height: 60vh;
   overflow: auto;
 }
+/* Úzké okno (kolem 1024 px): údaj jde pod název, aby měl místo a nepřekrýval se se zdrojem. */
+@media (max-width: 1279px) {
+  .sp-limit {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    row-gap: 0.17rem;
+    padding-block: 0.33rem;
+  }
+  .sp-limit > .tw-note,
+  .sp-limit > small {
+    grid-row: 1 / span 2;
+  }
+  .sp-limit > :is(b, span:not(.tw-note)) {
+    grid-column: 2;
+  }
+  .sp-limit > small {
+    grid-column: 3;
+  }
+}
