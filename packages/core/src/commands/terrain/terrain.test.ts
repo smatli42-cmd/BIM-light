@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { terrainDelete } from './all.ts';
 import { vec } from '../../geometry/index.ts';
 import { parseProject, serializeProject } from '../../persistence/project-file.ts';
 import { fixture } from '../../testing/fixture.ts';
@@ -101,6 +102,27 @@ describe('navrh-teren T1a 3: terén zůstane v souboru', () => {
 
   it('šablona z projektu terén nenese', () => {
     expect('site' in templateModel(withTerrain().model)).toBe(false);
+  });
+});
+
+describe('navrh-teren T1a 7: Odebrat terén bere jen to, co terénu patří', () => {
+  const deleted = (extra: object) => {
+    const f = fixture();
+    f.run('terrain.create', { grid: GRID, georef: GEOREF });
+    f.run('site.addUtility', { kind: 'water', points: [{ x: 0, y: 3000 }, { x: 4000, y: 3000 }] }); // prettier-ignore
+    const model = { ...f.model, site: { ...f.model.site!, ...extra } };
+    return { before: model.site, after: terrainDelete.run(model, {}, {} as never).model.site };
+  };
+
+  it('nakreslená přípojka zůstane i bez parcel a podkladů situace', () => {
+    const { before, after } = deleted({});
+    expect(after?.utilities).toEqual(before.utilities);
+    expect(after).not.toHaveProperty('terrain');
+  });
+
+  it('pole, které příkaz nezná, zůstane také', () => {
+    const { after } = deleted({ utilities: [], protections: [{ id: 'p' }] });
+    expect(after).toHaveProperty('protections', [{ id: 'p' }]);
   });
 });
 

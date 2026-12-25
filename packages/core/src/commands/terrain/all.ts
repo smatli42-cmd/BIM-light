@@ -135,8 +135,8 @@ export const terrainDelete = defineCommand<Record<string, never>>({
   name: 'terrain.delete',
   label: 'Odebrat terén',
   description:
-    'Odebere z projektu terén i s parcelami a leteckým snímkem. Podklady situace, poloha projektu a ±0,000 zůstanou. ' +
-    'S terénem zmizí i výškové kóty na jeho čáře v řezech a pohledech.',
+    'Odebere z projektu terén i s okolními parcelami a leteckým snímkem. Parcely a podklady situace, přípojky a ostatní ' +
+    'údaje pozemku, poloha projektu a ±0,000 zůstanou. S terénem zmizí i výškové kóty na jeho čáře v řezech a pohledech.',
   group: 'Terén',
   params: S.object({}, []),
   run(model) {
@@ -144,10 +144,11 @@ export const terrainDelete = defineCommand<Record<string, never>>({
     const { site: _site, ...others } = model;
     const levelDims = Object.entries(model.levelDims).filter(([, d]) => d.ref.kind !== 'ground');
     const rest = { ...others, levelDims: Object.fromEntries(levelDims) };
-    // Podklady situace terénu nepatří a zůstávají.
+    // Terénu patří jen on sám, jeho letecký snímek a okolní parcely (bez výřezu situace); ostatní v `site` zůstává.
     const images = site.images.filter((i) => i.use === 'plan');
-    if (!site.parcelsBox && !images.length) return { model: rest };
-    return { model: { ...rest, site: { ...site, images, parcels: site.parcelsBox ? site.parcels : [] } } };
+    const left: Site = { ...site, images, parcels: site.parcelsBox ? site.parcels : [] };
+    const empty = Object.entries(left).every(([k, v]) => k === 'id' || (Array.isArray(v) && !v.length));
+    return { model: empty ? rest : { ...rest, site: left } };
   },
 });
 
