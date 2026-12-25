@@ -68,9 +68,21 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Testy:** `footing/steps.test.ts`, `footing/openings.test.ts`, `footing/unrolled.test.ts`,
   `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-openings.test.ts`, `apps/web/e2e/zaklady-odskoky.spec.ts`.
 
+### Z4 – výkres základů (2026-12-25, čeká na schválení, náhled `zaklady-z4`, formát 168)
+
+- **Data** (formát 168): typ pasu má `earthStrip` (zemnicí pásek) a `cover` (vrstvy izolace), pas `earthOutlets`,
+  `foldedSections`, `covered` a posuny poznámek `noteOffset`. Popisek 2D kresby umí patřit základu (`link.spot`).
+- **Příkazy** `foundation.annotate`, `footing.addFoldedSection / updateFoldedSection / removeFoldedSection`,
+  `footing.setEarthOutlets`, `footing.setCovered`, `footing.setNoteOffset`. **Dotaz** `foundation.detail` (skladba v řezu).
+- **Rozhraní:** *Popsat základy* a *Základ v řezu* v info boxu pohledu, sekce *Výkres a izolace* u pasu, tažení poznámek
+  a sklopeného řezu, sekce Zemnicí pásek a Izolace základu v Editoru typů.
+- **Ukázka** `zaklady-vykres` s výkresem A2. **Testy:** `footing/annotate.test.ts`, `footing/detail.test.ts`,
+  `footing/earth.test.ts`, `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-vykres.spec.ts`.
+
 ## Zbývá
 
-- Další etapa je **Z4** – automatické popisky a výkres základů, zkosený profil. **Z5** – terén a zemnicí pásek, návrh odskoků podle terénu.
+- **Zkosený profil** pasu a patky (návrh kap. 5) je samostatný úkol, v Editoru typů zůstává šedě.
+- **Z5** – terén: hloubka a návrh odskoků podle terénu.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -165,7 +177,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     stojí na desce.
 43. Nový projekt má desku pod domem s funkcí základová. V řezech, vrstvách a výkazech se chová jako nosná.
 44. V kartě typu patky jsou Výchozí poloha a Kotvení jen údaj, jiná možnost zatím není. Navíc je Šířka stupně a pole
-    podkladní vrstvy. Zkosená patka je šedě (Z4).
+    podkladní vrstvy. Zkosená patka je šedě (samostatný úkol).
 
 **Prostupy a odskoky (Z3)**
 
@@ -184,10 +196,26 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 51. Info box pasu s odskoky má pořadí podle makety N5 a Vazba na stěnu je až dole. Sekce Prostupy v maketě není, řádek je
     stejný text jako popisek v půdorysu.
 52. Prostup vede kolmo přes celou šířku pasu. Číslo PR1… se přiděluje samo, dno se zadává od ±0,000. Popisek prostupu
-    nejde posunout, to přijde s popisky v Z4.
+    jde od Z4 posunout.
 53. Kontroly prostupu a odskoku jen varují; meze jsou ve skupině Zadané meze.
 54. `foundation.outline` vrací obrysy bez odečtu prostupů, objemy v `foundation.list` a ve výkazu jsou po odečtu.
 55. Obdélníkový prostup v místě, kde se stěna rozdělí, se rozdělí na dva díly, aby se beton odečetl celý; kruhový zůstane
     v části, kde má osu, a kontrola na něj upozorní. Kopie prostupu dostane další volné označení.
 56. Prostup základem je v paletě čtvrtý v rodině Základy. Plně rozvinutá paleta má proto o řádek víc a vejde se až od
     výšky okna asi 1 120 px; v 1920 × 1080 má Kreslit 2D příbuzné nástroje pod jednou ikonou. V 1366 × 768 beze změny.
+
+**Výkres základů (Z4)**
+
+57. Popisky jsou stávající popisky 2D kresby a kóty podlaží; vidět jsou jen v půdorysu základů. Stejné základy = stejný
+    typ, rozměry, výšky a obvodový / vnitřní; mají jeden popis, patky s počtem kusů. Místo si popisek najde sám.
+58. Popis zanikne se základem, u kterého stojí; *Popsat základy* ho doplní k dalšímu stejnému.
+59. Rámeček výšek nemá pas mezi dvěma stejně vysokými popsanými a pas, který rámeček dostal už v Z3.
+60. *Popsat základy* přidá i jeden sklopený řez na typ pasu. Příkaz umí jen část: popisy, kóty nebo řezy.
+61. Izolace základu je jen pod vnějšími stěnami, ručně jde u pasu zapnout i vypnout. V půdorysu se nekreslí, prostupy
+    se z ní neodečítají a v IFC zatím není. Zemnicí pásek v IFC není, patří do projektu elektro.
+62. Zemnicí pásek je v typu výchozí vypnutý. Vypíná se u typu, ve vrstvě *Zemnič* i ve stylu. Vývody se zadávají ručně.
+63. V detailu paty stojí stěna na hydroizolaci desky. Svislá hydroizolace i XPS jdou souvisle od pasu po 150 mm nad
+    podlahu. Zateplení přesahuje sokl o 26 mm (maketa 30), vyjde z tlouštěk vrstev.
+64. Zemina, zásyp a okapový chodník v detailu, legenda a poznámky na výkresu jsou 2D kresba ukázky.
+65. Vyplněné ztracené bednění se v ukázce šrafuje jako železobeton (jiný materiál v typu).
+66. Klik na poznámku nebo sklopený řez vybere pas. *Vrátit poznámky na místo* je v info boxu navíc proti maketě.

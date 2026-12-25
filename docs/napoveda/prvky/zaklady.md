@@ -51,9 +51,44 @@ s pasem nebo patkou, se počítá jednou.
 
 ## Půdorys základů
 
-Vlastní druh pohledu: jen základy, jejich osy, kóty a značky řezů, bez stěn, nábytku a šraf. Vznikne s prvním pasem
+Vlastní druh pohledu: jen základy, jejich osy, kóty, popisky a značky řezů, bez stěn a nábytku. Šrafu má jen
+sklopený řez. Vznikne s prvním pasem
 a najdeš ho v *Obsah › Pohledy*. Další založíš tamtéž přes *Nový prázdný půdorys…*, druh **Půdorys základů**.
 Kótuje se a na výkres se dává jako každý jiný půdorys. V běžném půdorysu podlaží se základy nekreslí.
+
+## Popsat základy
+
+V půdorysu základů, když není nic vybrané, klikni v info boxu na *Popsat najednou › Popsat základy*. Program doplní:
+
+- **popis** každého druhu pasu a patky; stejné kusy mají jeden popis, u patek s počtem,
+- **rámeček výšek**: nahoře horní líc, dole základová spára,
+- popis **zemnicího pásku**, **kóty** a jeden **sklopený řez** pro každý typ pasu.
+
+Podruhé doplní jen to, co chybí. Hotový výkres i s detailem je v ukázce [výkres základů](ukazka:zaklady-vykres).
+
+Popisek přetáhneš myší a smažeš klávesou Delete, jeho obsah změníš v *Editoru typů › Popisky*. Text se mění se
+základem. Poznámka prostupu a rámeček spáry u odskoku jdou přetáhnout také; zpátky je dá v info boxu pasu
+**Vrátit poznámky na místo**.
+
+## Sklopený řez
+
+Příčný řez pasem otočený přímo do půdorysu, se šrafou materiálu. V info boxu pasu dej *Výkres a izolace › Přidat sklopený
+řez*. Řez táhni podél pasu, nebo napiš vzdálenost od jeho začátku.
+
+## Zemnicí pásek
+
+Pásek zapneš v typu pasu, sekce **Zemnicí pásek**: rozměr a krytí betonem. Vede v ose pasů a v rozích se spojí sám.
+**Vývody** (kroužky) zadáš v info boxu pasu vzdálenostmi od začátku, oddělenými středníkem. Délku najdeš ve výkazu základů.
+Pro jeden pohled ho vypneš ve vrstvě *Zemnič* nebo ve stylu. Pásek je jen kresba a délka, návrh patří do projektu elektro.
+
+## Izolace základu a detail paty
+
+V typu pasu, sekce **Izolace základu**, přidej vrstvy od zdiva ven, třeba hydroizolaci a XPS. Jdou od pasu po spodek
+stěny, kde na ně naváže sokl. Mají je jen pasy pod vnějšími stěnami; u jednoho pasu to změníš v info boxu
+(*Výkres a izolace › Izolace základu*).
+
+Detail udělej jako řez přes patu stěny v měřítku 1 : 20. Info box řezu má skupinu **Základ v řezu**: skladbu
+od stěny po zásyp. Najetím na řádek se vrstva v řezu zvýrazní a naopak. Zásyp, zeminu a chodník dokresli ve 2D.
 
 ## Úpravy
 
@@ -107,6 +142,7 @@ pasu tlačítkem **Upravit v editoru typů…**, nebo přes *Správa typů › Z
 - **Osa, rohy a konce** – kde pas pod stěnou leží a o kolik přesahuje její volný konec.
 - **Výšky a odskoky** – kde je horní líc a která část vyplní zbytek výšky. *Modul* je výška tvárnice ztraceného bednění,
   *Překrytí v odskoku* přesah betonu mezi dvěma úrovněmi.
+- **Zemnicí pásek** a **Izolace základu** – viz výše.
 - **Beton a výkaz** – třída betonu a betonáž do bednění, nebo přímo do výkopu.
 
 U **typu patky** nastavíš tvar (obdélník, stupňovitá), šířku, délku, výšku a podkladní vrstvy.
