@@ -6,7 +6,8 @@ import Delaunator from 'delaunator';
 import { gridBox, gridHeightAt, gridHeights } from '../grid.ts';
 import type { GridSource, JtskBox, Terrain } from '../types.ts';
 import { TerrainMesh, type MeshTriangle } from './mesh.ts';
-import { heightOf, isSurvey, isUsed, surveysOf } from './points.ts';
+import { edgePoints, EdgeReader, shiftOf, type ResolvedEdge } from './edges.ts';
+import { isSurvey } from './points.ts';
 import { buildTin, type Point3, type Tin } from './tin.ts';
 
 export const BLEND = 10;
@@ -29,11 +30,38 @@ export function surveyTin(t: Terrain): Tin | null {
 const tins = new WeakMap<Terrain, Tin | null>();
 
 function makeTin(t: Terrain): Tin | null {
-  const points = surveysOf(t).flatMap((s) =>
-    s.points.filter(isUsed).map((p): Point3 => [p.e, p.n, heightOf(s, p.z)]),
-  );
-  return buildTin(points, t.maxEdge ?? MAX_EDGE, t.surveyBoundary);
+  const { reader, edges } = readEdges(t);
+  const points = reader.points.filter((p) => !reader.absorbed.has(p)).map((p): Point3 => [p.e, p.n, p.z]);
+  const strands = edges.flatMap((r) => reader.strands(r));
+  return buildTin(points, t.maxEdge ?? MAX_EDGE, t.surveyBoundary, strands);
 }
+
+interface Edges {
+  readonly reader: EdgeReader;
+  readonly edges: readonly ResolvedEdge[];
+}
+const edgesOf = new WeakMap<Terrain, Edges>();
+
+function readEdges(t: Terrain): Edges {
+  const known = edgesOf.get(t);
+  if (known) return known;
+  const points = edgePoints(t);
+  const lines = t.breaklines ?? [];
+  // Konec „z okolí“ čte výšku ze sítě samotných bodů, aby na hranách nezávisel.
+  const around = lines.some((l) => l.start === 'around' || l.end === 'around');
+  const plain = around ? buildTin(points.map((p) => [p.e, p.n, p.z]), t.maxEdge ?? MAX_EDGE, t.surveyBoundary) : null; // prettier-ignore
+  const mesh = plain && new TerrainMesh(trianglesOf(plain), 0, 1);
+  const reader = new EdgeReader(points, mesh && ((e, n) => mesh.heightAt(e, n)));
+  const out = { reader, edges: lines.map((l) => reader.resolve(l, shiftOf(t, l))) };
+  edgesOf.set(t, out);
+  return out;
+}
+
+/** Terénní hrany s dopočtenými výškami, v pořadí `terrain.breaklines`. */
+export const terrainEdges = (t: Terrain): readonly ResolvedEdge[] => readEdges(t).edges;
+
+const trianglesOf = (tin: Tin) =>
+  tin.triangles.map((k) => k.map((i) => tin.points[i] as Point3) as unknown as MeshTriangle);
 
 /** Vzdálenost bodů sítě od hranice zaměření a výškový rozdíl v nejbližším bodě hranice. */
 interface Reach {
@@ -188,10 +216,8 @@ function compute(t: Terrain): TerrainMesh {
   const grids = t.sources.filter((s): s is GridSource => !isSurvey(s));
   const step = grids.length ? Math.min(...grids.map((g) => g.step)) : 2;
   const tin = surveyTin(t);
-  const own = (tin?.triangles ?? []).map(
-    (k) => k.map((i) => tin?.points[i] as Point3) as unknown as MeshTriangle,
-  );
   if (!tin) return plain(grids, step);
+  const own = trianglesOf(tin);
   const survey = new TerrainMesh(own, own.length, step);
   const base = (e: number, n: number) => {
     for (let i = grids.length - 1; i >= 0; i--) {
