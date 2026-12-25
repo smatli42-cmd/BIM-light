@@ -7,7 +7,7 @@ import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { foundation, mergedOutline, soleOf, type FootingSolved } from './foundation.ts';
 import { groundPads } from './stair-pads.ts';
-import { bodyVolume } from './quantities.ts';
+import { loftVolume, reshapedLoft, type Loft } from './loft.ts';
 import { isFloorSlab, slabCoreBottom } from './levels.ts';
 import { cleanRing, snapRing } from './rings.ts';
 import { slabLayerVolume } from './slab-cuts.ts';
@@ -48,7 +48,9 @@ interface Sole {
 
 function solesOf(s: FootingSolved): Sole[] {
   const volume = (foot: readonly PlanePolygon[] | null) =>
-    s.net.reduce((v, b) => v + bodyVolume(foot ? { ...b, shape: intersectPolys(b.shape, foot) } : b), 0);
+    s.net
+      .flatMap((b): readonly Loft[] => (foot ? reshapedLoft(b, (x) => intersectPolys(x, foot)) : [b]))
+      .reduce((v, l) => v + loftVolume(l) / 1e9, 0);
   const many = s.segments.length > 1;
   return s.segments.map(({ bottom, foot }) => ({ s, bottom, foot, structures: volume(many ? foot : null) }));
 }

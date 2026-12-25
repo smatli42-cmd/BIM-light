@@ -12,19 +12,18 @@ import {
   foundationRelations,
   isBuried,
   soleOf,
-  type FootingBody,
   type FootingPart,
   type FootingSolved,
   type FootingType,
   type Id,
   type Model,
 } from '@bim-light/core';
-import { placement, point2, type IfcContext } from './context.ts';
+import { placement, type IfcContext } from './context.ts';
 import { writeFootingOpenings } from './footing-opening.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
+import { loftItems, loftRep, type LoftItem } from './loft-shape.ts';
 import { material } from './materials.ts';
 import { quantity, statusProp, textProp, writeProps, writeQuantities } from './props.ts';
-import { profileOf } from './slab-joint.ts';
 import { bool, en, str, type Raw } from './step.ts';
 
 type Storeys = ReadonlyMap<Id, { placement: Raw; elevation: number }>;
@@ -73,24 +72,12 @@ class FootingWriter {
     return made;
   }
 
-  private solids(bodies: readonly FootingBody[], z0: number): Raw[] {
-    const { c } = this;
-    const up = c.w.add('IfcDirection', [[0, 0, 1]]);
-    return bodies.flatMap((b) => {
-      const loc = c.w.add('IfcCartesianPoint', [[0, 0, b.z0 - z0]]);
-      const at = c.w.add('IfcAxis2Placement3D', [loc, null, null]);
-      return b.shape.map((p) =>
-        c.w.add('IfcExtrudedAreaSolid', [profileOf(c, p, (q) => point2(c.w, q.x, q.y)), at, up, b.z1 - b.z0]),
-      );
-    });
-  }
-
   body(s: FootingSolved, parts: readonly FootingPart[]): Raw {
-    const rep = (items: readonly Raw[]) =>
-      this.c.w.add('IfcShapeRepresentation', [this.c.body, str('Body'), str('SweptSolid'), items]);
+    const rep = (items: readonly LoftItem[]) => loftRep(this.c, items);
     const made = parts.map((part) => ({
       part,
-      items: this.solids(
+      items: loftItems(
+        this.c,
         s.bodies.filter((b) => b.part.id === part.id),
         s.range.bottom,
       ),

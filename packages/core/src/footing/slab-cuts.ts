@@ -8,21 +8,19 @@ import { slabLevels } from '../slab/geometry.ts';
 import { isStructural, type Slab } from '../slab/types.ts';
 import { foundation } from './foundation.ts';
 import { groundPads, type GroundPad } from './stair-pads.ts';
+import { loftAt, lofts, loftVolume, type Loft } from './loft.ts';
 import { cleanRing, snapRing } from './rings.ts';
 
-/** Výřez základu v desce: obrys a výšky (mm nad ±0,000). */
+/** Výřez základu v desce: obrys (u zkoseného základu dolní a horní) a výšky (mm nad ±0,000). */
 export interface FootingSlabCut {
   readonly shape: PlanePolygon;
+  readonly upper?: PlanePolygon;
   readonly bottom: number;
   readonly top: number;
 }
 
-/** Část desky se stejným půdorysem od `z0` do `z1`. */
-export interface SlabPart {
-  readonly z0: number;
-  readonly z1: number;
-  readonly polygons: readonly PlanePolygon[];
-}
+/** Část desky od `z0` do `z1` s půdorysem `shape`; u zkoseného základu se nahoře rozšíří na `top`. */
+export type SlabPart = Loft;
 
 const EPS = 0.01;
 
@@ -38,7 +36,12 @@ export function footingSlabCuts(m: Model, slab: Slab): FootingSlabCut[] {
   const own = foundation(m)
     .filter((s) => s.footing.variant.kind === 'main' && canJoinStatus(s.footing.status, slab.status))
     .flatMap((s) => s.bodies)
-    .flatMap((b) => b.shape.map((shape) => ({ shape, bottom: b.z0, top: b.z1 })));
+    .flatMap((b) =>
+      b.shape.map((shape, i): FootingSlabCut => {
+        const upper = b.top?.[i];
+        return { shape, ...(upper && { upper }), bottom: b.z0, top: b.z1 };
+      }),
+    );
   const stairs = stairPadsIn(m, slab).map((p) => ({
     shape: { outer: p.outline, holes: [] },
     bottom: p.bottom,
@@ -46,6 +49,11 @@ export function footingSlabCuts(m: Model, slab: Slab): FootingSlabCut[] {
   }));
   return [...own, ...stairs].filter((c) => c.top > lv.bottom && c.bottom < lv.top);
 }
+
+/** Vnější obrys výřezu ve výšce `z`. */
+const cutAt = (c: FootingSlabCut, z: number) =>
+  loftAt({ z0: c.bottom, z1: c.top, shape: [c.shape], ...(c.upper && { top: [c.upper] }) }, z)[0]?.outer ??
+  [];
 
 /** Deska s půdorysem `plan` po výškách bez základů; bez základů je to jedna část. */
 export function slabPartsOverFootings(
@@ -61,18 +69,19 @@ export function slabPartsOverFootings(
   return zs.slice(1).flatMap((z1, i): SlabPart[] => {
     const z0 = zs[i] as number;
     const at = cuts.filter((c) => c.bottom <= z0 + EPS && c.top >= z1 - EPS);
-    const polygons = at.length
-      ? difference(
-          plan,
-          at.map((c) => c.shape.outer),
-        )
-      : plan;
-    return polygons.length ? [{ z0, z1, polygons }] : [];
+    if (!at.length) return plan.length ? [{ z0, z1, shape: plan }] : [];
+    const left = (z: number) =>
+      difference(
+        plan,
+        at.map((c) => cutAt(c, z)),
+      );
+    if (at.some((c) => c.upper)) return lofts(z0, z1, left);
+    const shape = left(z0);
+    return shape.length ? [{ z0, z1, shape }] : [];
   });
 }
 
-const partsVolume = (parts: readonly SlabPart[]): number =>
-  parts.reduce((v, p) => v + polygonsArea(p.polygons) * (p.z1 - p.z0), 0);
+const partsVolume = (parts: readonly SlabPart[]): number => parts.reduce((v, p) => v + loftVolume(p), 0);
 
 /** Objem, který z desky s půdorysem `plan` zabraly základy (mm³). */
 export function footingVolumeInSlab(m: Model, slab: Slab, plan: readonly PlanePolygon[]): number {

@@ -3,6 +3,8 @@
 // jako výkres, výkaz a 3D (footing/foundation.ts, základ 4). Souřadnice: střed rohu = počátek, z = 0 horní líc.
 import type { PlanePolygon } from '../covering/polygon.ts';
 import { foundation, mergedOutline, type FootingBody, type FootingSolved } from '../footing/foundation.ts';
+import { hullEdgesOf } from '../footing/hull-edges.ts';
+import { loftTop } from '../footing/loft.ts';
 import type { FootingType } from '../footing/types.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -112,14 +114,14 @@ function spanAt(shape: readonly PlanePolygon[], x: number): readonly [number, nu
   return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
 }
 
-/** Obrys části složený z pásů nad sebou (stupňovitá část má dva). */
+/** Obrys části složený z pásů nad sebou (stupňovitá a zkosená část má dva). */
 function outlineOf(list: readonly FootingBody[], span: SpanOf): Vec2[] {
   const spans = list.flatMap((b) => {
-    const s = span(b.shape);
-    return s ? [{ s, b }] : [];
+    const [s, top] = [span(b.shape), span(b.top ?? b.shape)];
+    return s && top ? [{ s, top, b }] : [];
   });
-  const right = spans.flatMap(({ s, b }) => [vec(s[1], b.z1), vec(s[1], b.z0)]);
-  const left = [...spans].reverse().flatMap(({ s, b }) => [vec(s[0], b.z0), vec(s[0], b.z1)]);
+  const right = spans.flatMap(({ s, top, b }) => [vec(top[1], b.z1), vec(s[1], b.z0)]);
+  const left = [...spans].reverse().flatMap(({ s, top, b }) => [vec(s[0], b.z0), vec(top[0], b.z1)]);
   return [...right, ...left].reverse();
 }
 
@@ -165,6 +167,8 @@ export interface FootingTypePlan {
   readonly outline: readonly PlanePolygon[];
   /** Užší úrovně nad ní (bednění, horní stupeň) po částech. */
   readonly upper: readonly { readonly layer: number; readonly shapes: readonly PlanePolygon[] }[];
+  /** Nároží a úžlabí zkosených boků (z dolního rohu k hornímu). */
+  readonly slopes: readonly { readonly layer: number; readonly line: readonly [Vec2, Vec2] }[];
   /** Osy pasů. */
   readonly axes: readonly FootingSolved['axis'][];
 }
@@ -172,13 +176,26 @@ export interface FootingTypePlan {
 /** Půdorys rohu, T styku a volného konce. */
 export function footingTypePlan(s: Pick<FootingSample, 'type' | 'strips'>): FootingTypePlan {
   const bodies = s.strips.flatMap((x) => x.bodies);
+  const layerOf = (part: FootingBody['part']) => s.type.parts.findIndex((p) => p.id === part.id);
   const levels = [...new Set(bodies.map((b) => `${b.part.id}|${b.z0}`))].map((k) =>
     bodies.filter((b) => `${b.part.id}|${b.z0}` === k),
   );
-  const layer = (list: readonly FootingBody[]) => s.type.parts.findIndex((p) => p.id === list[0]?.part.id);
   return {
     outline: mergedOutline(bodies),
-    upper: levels.slice(0, -1).map((list) => ({ layer: layer(list), shapes: mergedOutline(list) })),
+    upper: levels.flatMap((list, i) => {
+      const [first] = list;
+      if (!first || (i === levels.length - 1 && !first.top)) return [];
+      return [
+        { layer: layerOf(first.part), shapes: mergedOutline(list.map((b) => ({ shape: loftTop(b) }))) },
+      ];
+    }),
+    slopes: [...hullEdgesOf(s.strips, false).values()]
+      .flat()
+      .flatMap(({ part, a, b, za, zb }) =>
+        za !== zb && Math.hypot(b.x - a.x, b.y - a.y) > 1
+          ? [{ layer: layerOf(part), line: [a, b] as const }]
+          : [],
+      ),
     axes: s.strips.map((x) => x.axis),
   };
 }
@@ -189,16 +206,19 @@ export interface FootingTypeSolid {
   readonly z0: number;
   readonly z1: number;
   readonly outline: readonly Vec2[];
+  /** Horní obrys zkoseného tělesa se stejným pořadím vrcholů. */
+  readonly top?: readonly Vec2[];
 }
 
-/** Tělesa vzoru pro 3D (hranoly po pasech a částech). */
+/** Tělesa vzoru pro 3D (hranoly a zkosené kusy po pasech a částech). */
 export const footingTypeSolids = (s: Pick<FootingSample, 'type' | 'strips'>): FootingTypeSolid[] =>
   s.strips.flatMap((x) =>
     x.bodies.flatMap((b) =>
-      b.shape.map((p) => ({
+      b.shape.map((p, i) => ({
         layer: s.type.parts.findIndex((q) => q.id === b.part.id),
         formwork: !!b.part.formwork,
         ...{ z0: b.z0, z1: b.z1, outline: p.outer },
+        ...(b.top?.[i] && { top: b.top[i].outer }),
       })),
     ),
   );

@@ -1,7 +1,6 @@
 // Položky výkazu základů (návrh 3.11): každý pas a patka po částech, patky schodiště, základová deska a štěrk pod ní.
 // Objemy jsou z těles společného výpočtu (foundation.ts), takže beton v rohu, v T a v průniku s deskou je jednou;
 // délka je bez průniku.
-import { polygonsArea } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
 import { ringLength } from './rings.ts';
@@ -9,7 +8,9 @@ import { wallPlace } from './candidates.ts';
 import { coverParts } from './cover.ts';
 import { earthStripOf, earthText } from './earth.ts';
 import { excavations } from './excavation.ts';
-import { foundation, mergedOutline, type FootingBody, type FootingSolved } from './foundation.ts';
+import { loftSides, loftVolume, slicedLoft } from './loft.ts';
+import { mergedLofts } from './outline.ts';
+import { foundation, type FootingBody, type FootingSolved } from './foundation.ts';
 import { padMain } from './pads.ts';
 import { footingPartQuantities, mainConcrete, round2 } from './quantities.ts';
 import { footingMark } from './resolve.ts';
@@ -73,8 +74,8 @@ function elementOf(m: Model, s: FootingSolved, part: FootingPart): string {
 }
 
 /**
- * Svislé boky betonu pasů (m²) po tělesech. Počítá se po výškových pásech přes všechny pasy najednou (různě hluboké
- * se dotýkají jen částí výšky): obvod sloučeného obrysu pásu, rozdělený podle plochy těles.
+ * Boky betonu pasů (m²) po tělesech, u zkosení ve skutečném sklonu. Počítá se po výškových pásech přes všechny pasy najednou (různě hluboké
+ * se dotýkají jen částí výšky): boky sloučeného obrysu pásu, rozdělené podle objemu těles.
  */
 function sideAreas(list: readonly FootingSolved[]): Map<FootingBody, number> {
   const all = list
@@ -85,12 +86,11 @@ function sideAreas(list: readonly FootingSolved[]): Map<FootingBody, number> {
   for (const [i, z1] of zs.slice(1).entries()) {
     const z0 = zs[i] ?? z1;
     const bodies = all.filter((b) => b.z0 < z1 && b.z1 > z0);
-    const around = mergedOutline(bodies)
-      .flatMap((p) => [p.outer, ...p.holes])
-      .reduce((t, r) => t + ringLength(r), 0);
-    const total = bodies.reduce((t, b) => t + polygonsArea(b.shape), 0) || 1;
-    for (const b of bodies) {
-      const share = (around * (z1 - z0) * (polygonsArea(b.shape) / total)) / 1e6;
+    const area = mergedLofts(bodies, z0, z1).reduce((t, l) => t + loftSides(l), 0);
+    const own = bodies.map((b) => loftVolume(slicedLoft(b, z0, z1)));
+    const total = own.reduce((t, v) => t + v, 0) || 1;
+    for (const [k, b] of bodies.entries()) {
+      const share = (area * ((own[k] ?? 0) / total)) / 1e6;
       out.set(b, (out.get(b) ?? 0) + share);
     }
   }
@@ -136,9 +136,7 @@ function extraRows(m: Model, s: FootingSolved): FoundationBillRow[] {
   const own = { id, mark: footingMark(m, s.footing), storeyId, status, variant, concreteClass: '' };
   const cover = coverParts(s.type).flatMap((part, i): FoundationBillRow[] => {
     const thickness = s.type.cover?.[i]?.thickness ?? 1;
-    const area = s.cover
-      .filter((b) => b.part === part)
-      .reduce((t, b) => t + (polygonsArea(b.shape) * (b.z1 - b.z0)) / thickness, 0);
+    const area = s.cover.filter((b) => b.part === part).reduce((t, b) => t + loftVolume(b) / thickness, 0);
     const size = `tl. ${mm(thickness)}`;
     return area
       ? [{ ...own, element: 'izolace základu', materialId: part.materialId, size, insulation: area / 1e6 }]

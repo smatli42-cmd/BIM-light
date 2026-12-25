@@ -9,7 +9,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { solveCovers } from './cover.ts';
-import { bodiesOf, breaks, footOf, solveBand, type Band } from './bands.ts';
+import { bodiesOf, breaks, footOf, solveBands, type Band } from './bands.ts';
 import type { FootingRange, PartLevel } from './levels.ts';
 import { solveOpenings, withoutOpenings, type SolvedOpening } from './openings.ts';
 import type { FootingBody } from './outline.ts';
@@ -100,7 +100,7 @@ function build(m: Model): FootingSolved[] {
   const [low, high] = [Math.min(...own), Math.max(...own)];
   const other = taken.flatMap((p) => [p.bottom, p.top]).filter((z) => z > low && z < high);
   const zs = [...new Set([...own, ...other])].sort((a, b) => b - a);
-  const bands = zs.slice(1).map((z0, i) => solveBand(m, list, taken, z0, zs[i] as number));
+  const bands = zs.slice(1).flatMap((z0, i) => solveBands(m, list, taken, z0, zs[i] as number));
   const covers = solveCovers(m, list);
   return list.map((p, i): FootingSolved => {
     const deep = [...bands].reverse().find((b) => b.items.some((x) => x.index === i))?.shapes[i];

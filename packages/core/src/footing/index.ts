@@ -30,6 +30,7 @@ export { soleAt, stepChoices, stepModule, stepRange, stripUnder } from './along.
 export { footingNotes, openingTexts, type PlanNote } from './plan-notes.ts';
 export { openingPlan } from './openings.ts';
 export { mergedOutline } from './outline.ts';
+export { loftAt, loftTop, loftVolume, type Loft } from './loft.ts';
 export {
   draggedDrop,
   snapAlong,

@@ -7,7 +7,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { stepModule } from './along.ts';
 import { solvedFooting, stripExtentOf, type SolvedOpening } from './foundation.ts';
-import type { PartLevel } from './levels.ts';
+import { taperOf, type PartLevel } from './levels.ts';
 import { mainConcrete } from './quantities.ts';
 import type { FootingPart } from './types.ts';
 
@@ -18,6 +18,8 @@ export interface UnrolledPart {
   readonly shape: readonly PlanePolygon[];
   /** Ložné spáry tvárnic po modulu bednění. */
   readonly rows: readonly (readonly [Vec2, Vec2])[];
+  /** Kde se bok láme ze svislého do zkosení. */
+  readonly slopes: readonly (readonly [Vec2, Vec2])[];
 }
 
 /** Svislá hrana odskoku: spodní konec je nižší spára, horní vyšší. */
@@ -69,7 +71,18 @@ function partOf(cells: readonly Cell[], part: FootingPart, main: boolean): Unrol
       ] as const;
     });
   });
-  return { part, main, shape: unionRings(own.map(({ z0, z1, c }) => rect(c.from, c.to, z0, z1))), rows };
+  const slopes = own.flatMap(({ c, ...level }) => {
+    const y = taperOf(level)?.z0;
+    if (y === undefined || y <= level.z0 || y >= level.z1) return [];
+    return [
+      [
+        { x: c.from, y },
+        { x: c.to, y },
+      ] as const,
+    ];
+  });
+  const shape = unionRings(own.map(({ z0, z1, c }) => rect(c.from, c.to, z0, z1)));
+  return { part, main, shape, rows, slopes };
 }
 
 /** Pas narovnaný po délce; patka a pas bez stěny žádný nemají. */

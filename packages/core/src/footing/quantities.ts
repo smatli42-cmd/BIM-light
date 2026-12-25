@@ -1,5 +1,6 @@
 // Objem betonu a plocha bednění základů ze sloučeného obrysu: průnik v rohu a v T se počítá jednou.
 import { polygonsArea } from '../covering/polygon.ts';
+import { loftVolume } from './loft.ts';
 import { mergedOutline } from './outline.ts';
 import { pathLength } from '../geometry/index.ts';
 import type { FootingBody, FootingSolved } from './foundation.ts';
@@ -35,13 +36,15 @@ export function mainConcrete(s: FootingSolved): FootingPart | undefined {
   return own.sort((a, b) => (s.widths[b.id] ?? 0) - (s.widths[a.id] ?? 0))[0];
 }
 
-/** Průřez části (mm²): u stupňovité části průměr obou stupňů. */
+/** Průřez části (mm²): u stupňovité části průměr obou stupňů, u zkosené svislá část a lichoběžník. */
 function crossSection(s: FootingSolved, bodies: readonly FootingBody[], width: number): number {
   const top = bodies[0]?.part.topWidth;
   const h = bodies.reduce((t, b) => t + b.z1 - b.z0, 0);
-  if (bodies[0]?.part.profile !== 'step' || !top) return width * h;
+  if (bodies[0]?.part.profile === 'rect' || !top) return width * h;
   const upper = 'fixed' in top ? top.fixed : Math.max(top.min, s.hostWidth + top.left + top.right);
-  return ((width + upper) / 2) * h;
+  if (bodies[0]?.part.profile === 'step') return ((width + upper) / 2) * h;
+  const slope = Math.min(h, bodies[0]?.part.taperHeight ?? 0);
+  return width * h - ((width - Math.min(width, upper)) / 2) * slope;
 }
 
 const volumeOf = (bodies: readonly FootingBody[]) => bodies.reduce((t, b) => t + bodyVolume(b), 0);
@@ -78,7 +81,7 @@ export const footingPartQuantities = (s: FootingSolved): FootingPartQuantities[]
 /** Objem a plocha na dvě místa; polovina vždy nahoru (14,775 → 14,78), ať okno, seznam i výkaz ukážou totéž. */
 export const round2 = (v: number): number => Math.round(v * 100 + 1e-6) / 100;
 
-export const bodyVolume = (b: FootingBody): number => (polygonsArea(b.shape) * (b.z1 - b.z0)) / 1e9;
+export const bodyVolume = (b: FootingBody): number => loftVolume(b) / 1e9;
 
 const NONE: FootingQuantities = { concrete: 0, formwork: 0, formworkVolume: 0 };
 

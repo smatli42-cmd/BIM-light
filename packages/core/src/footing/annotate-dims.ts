@@ -69,9 +69,9 @@ export function planFootingDims(m: Model, list: readonly FootingSolved[], k: num
   const v = { x: -u.y, y: u.x };
   const at = (a: number, b: number) => add(mul(u, a), mul(v, b));
 
-  // Řetěz podél nejdelšího pasu i s bedněním, druhý jen s okraji pasů.
+  // Řetěz podél nejdelšího pasu i s bedněním a hranami zkosení, druhý jen s okraji pasů.
   const outline = [0, 1];
-  const withForms = [0, 1, 5, 6];
+  const withForms = [0, 1, 5, 6, 7, 8];
   const cols = edgesAcross(m, strips, u, flat ? withForms : outline);
   const rows = edgesAcross(m, strips, v, flat ? outline : withForms);
   const [left, right] = [edgesAcross(m, strips, u, outline)[0], edgesAcross(m, strips, u, outline).at(-1)];
@@ -97,7 +97,8 @@ interface House {
   readonly k: number;
 }
 
-const SIDES = [0, 1, 2, 3];
+/** Boky a čela patky, u zkosené i její horní hrany. */
+const SIDES = [0, 1, 2, 3, 7, 8, 9, 10];
 
 /** Patky ve stejné řadě: vodorovně od okraje domu k okraji, svisle od nejbližšího okraje domu. */
 function padRows(m: Model, pads: readonly FootingSolved[], h: House): FootingDimRow[] {

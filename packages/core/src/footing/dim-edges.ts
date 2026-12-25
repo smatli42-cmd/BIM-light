@@ -1,14 +1,14 @@
 // Kóty k základům: stálé hrany pasu a patky (index se nemění ani po přidání dalších základů) – levý a pravý bok
-// nejširší části, čela, osa a boky bednění. Boky jdou až ke koncům osy, takže kóta sedí i v rohu, kde pas končí pokosem.
+// nejširší části, čela, osa, boky bednění a horní hrany zkosené části (boky a u patky i čela). Boky jdou až ke koncům osy, takže kóta sedí i v rohu, kde pas končí pokosem.
 import { dist, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { solvedFooting, type FootingSolved } from './foundation.ts';
 import { padExtent } from './pads.ts';
-import { mainWidth, ownWidth, partSpan } from './resolve.ts';
+import { mainWidth, ownWidth, partSpan, topSpan } from './resolve.ts';
 import type { FootingWidth } from './types.ts';
 
-export const FOOTING_DIM_EDGES = 7;
+export const FOOTING_DIM_EDGES = 11;
 
 type Edge = { readonly start: Vec2; readonly end: Vec2 };
 
@@ -33,6 +33,19 @@ function formworkSides(s: FootingSolved): readonly [number, number] | null {
   return [own.hi - axis, own.lo - axis];
 }
 
+/** Horní hrany zkosené části od osy: boky (mm, doleva kladně) a u patky polovina délky nahoře. */
+function taperTop(s: FootingSolved): { sides: readonly [number, number]; half: number | null } | null {
+  const part = s.type.parts.find((p) => p.profile === 'taper');
+  const size = part && s.pad?.sizes[part.id];
+  if (size) return { sides: [size.topWidth / 2, -size.topWidth / 2], half: size.topLength / 2 };
+  if (!part?.topWidth || s.pad) return null;
+  const base = { path: s.base, width: s.hostWidth, outward: s.outward };
+  const span = (w: FootingWidth) => partSpan(w, ownWidth(s.type, s.values, s.hostWidth, w), base, s.values);
+  const [own, main] = [topSpan(span(part.width), span(part.topWidth)), span(mainWidth(s.type, s.hostWidth))];
+  const axis = (main.lo + main.hi) / 2;
+  return { sides: [own.hi - axis, own.lo - axis], half: null };
+}
+
 /** Hrana patky nebo přímého pasu, nebo null (obloukový pas, neplatný index). */
 export function footingDimEdge(m: Model, id: Id, edge: number): Edge | null {
   const s = solvedFooting(m, id);
@@ -45,13 +58,23 @@ export function footingDimEdge(m: Model, id: Id, edge: number): Edge | null {
   // Osa je v ose nejširší části dna; boky leží souměrně kolem ní.
   const half = halfWidth(s, axis);
   const at = (p: Vec2, k: number): Vec2 => ({ x: p.x + n.x * k, y: p.y + n.y * k });
-  const edges: Edge[] = [
+  const forms = formworkSides(s);
+  const side = (k: number): Edge => ({ start: at(start, k), end: at(end, k) });
+  const taper = taperTop(s);
+  const d = { x: (end.x - start.x) / len, y: (end.y - start.y) / len };
+  const across = (o: number): Edge => {
+    const c = { x: (start.x + end.x) / 2 + d.x * o, y: (start.y + end.y) / 2 + d.y * o };
+    return { start: at(c, taper?.sides[0] ?? 0), end: at(c, taper?.sides[1] ?? 0) };
+  };
+  const edges: (Edge | null)[] = [
     { start: at(start, half), end: at(end, half) },
     { start: at(start, -half), end: at(end, -half) },
     { start: at(start, half), end: at(start, -half) },
     { start: at(end, half), end: at(end, -half) },
     { start, end },
-    ...(formworkSides(s) ?? []).map((k) => ({ start: at(start, k), end: at(end, k) })),
+    ...(forms ? forms.map(side) : [null, null]),
+    ...(taper ? taper.sides.map(side) : [null, null]),
+    ...(taper?.half ? [across(-taper.half), across(taper.half)] : []),
   ];
   return edges[edge] ?? null;
 }

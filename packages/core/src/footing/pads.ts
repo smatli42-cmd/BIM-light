@@ -11,7 +11,7 @@ import type { Footing, FootingPart, FootingType, FootingWidth } from './types.ts
 
 const RAD = Math.PI / 180;
 
-/** Rozměry části patky (mm); `top*` jen u stupňovité. */
+/** Rozměry části patky (mm); `top*` jen u stupňovité a zkosené. */
 export interface PadSize {
   readonly width: number;
   readonly length: number;
@@ -82,8 +82,9 @@ const fixedOf = (w: FootingWidth | undefined, or: number): number => (w && 'fixe
 export function partSize(p: FootingPart): PadSize {
   const width = fixedOf(p.width, 0);
   const length = p.length ?? width;
-  const topWidth = p.profile === 'step' ? fixedOf(p.topWidth, width) : width;
-  const topLength = p.profile === 'step' ? (p.topLength ?? (p.topWidth ? topWidth : length)) : length;
+  const narrow = p.profile !== 'rect';
+  const topWidth = narrow ? fixedOf(p.topWidth, width) : width;
+  const topLength = narrow ? (p.topLength ?? (p.topWidth ? topWidth : length)) : length;
   return { width, length, topWidth, topLength };
 }
 
@@ -136,11 +137,12 @@ export function padExtent(g: PadGeometry): { width: number; length: number } {
   };
 }
 
-/** Obrys části patky; `upper` = horní stupeň. */
-export function padRing(g: PadGeometry, part: FootingPart, upper: boolean): Vec2[] {
+/** Obrys části patky; `up` = 0 dole, 1 horní stupeň nebo plocha, mezi nimi zkosení. */
+export function padRing(g: PadGeometry, part: FootingPart, up: number): Vec2[] {
   const s = g.sizes[part.id];
   if (!s) return [];
-  return upper ? padRect(g.at, g.angle, s.topWidth, s.topLength) : padRect(g.at, g.angle, s.width, s.length);
+  const [w, l] = [s.width + (s.topWidth - s.width) * up, s.length + (s.topLength - s.length) * up];
+  return padRect(g.at, g.angle, w, l);
 }
 
 /** Středová čára patky ve směru délky (kóty k bokům a ose ji berou jako osu pasu). */

@@ -5,7 +5,8 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
-import type { PartLevel } from './levels.ts';
+import { taperOf, type PartLevel } from './levels.ts';
+import { joinedLoft, loftAt, loftGroups, loftOf, lofts, type Loft } from './loft.ts';
 import { mergedOutline, type FootingBody } from './outline.ts';
 import { padRing } from './pads.ts';
 import { stripInput, type Prepared } from './prepare.ts';
@@ -22,11 +23,30 @@ const stepOf = (p: PartLevel) => p.step ?? (p.z0 + p.z1) / 2;
 /** Šířka části ve výšce `z`. */
 const widthAt = (p: PartLevel, z: number): FootingWidth => (inStep(p, z) && p.part.topWidth) || p.part.width;
 
+/** Kde díl ve výšce `z` leží mezi dolním (0) a horním (1) obrysem části. */
+function upAt(p: PartLevel, z: number): number {
+  const s = taperOf(p);
+  if (s) return Math.min(1, Math.max(0, (z - s.z0) / (s.z1 - s.z0)));
+  return inStep(p, z) ? 1 : 0;
+}
+
+const levelsOf = (p: Prepared): PartLevel[] => [
+  ...p.parts,
+  ...(p.stack?.cells.flatMap((c) => c.parts) ?? []),
+];
+
 /** Výšky, ve kterých se skladba základu mění. */
 export const breaks = (p: Prepared): number[] =>
-  [...p.parts, ...(p.stack?.cells.flatMap((c) => c.parts) ?? [])].flatMap((x) =>
-    x.part.profile === 'step' ? [x.z0, stepOf(x), x.z1] : [x.z0, x.z1],
-  );
+  levelsOf(p).flatMap((x) => {
+    if (x.part.profile === 'step') return [x.z0, stepOf(x), x.z1];
+    const taper = taperOf(x);
+    const inner = taper ? [taper.z0, taper.z1].filter((z) => z > x.z0 && z < x.z1) : [];
+    return [x.z0, ...inner, x.z1];
+  });
+
+/** Je mezi výškami zkosení? Pak se pás počítá po kusech s rovnými boky. */
+const isSloped = (list: readonly Prepared[], z: number): boolean =>
+  list.some((p) => levelsOf(p).some((x) => x.z0 < z && x.z1 > z && upAt(x, z) > 0 && taperOf(x)));
 
 const same = (a: readonly PlanePolygon[], b: readonly PlanePolygon[]) =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -52,6 +72,8 @@ interface Item {
   readonly level: PartLevel;
   readonly segment: number;
   readonly shape: readonly PlanePolygon[];
+  /** Horní obrys zkoseného dílu; chybí = svislé boky. */
+  readonly top?: readonly PlanePolygon[];
 }
 
 export interface Band {
@@ -73,7 +95,9 @@ const levelAt = (parts: readonly PartLevel[], z: number) => parts.find((x) => x.
 function piecesOf(p: Prepared, z0: number, mid: number): Piece[] {
   const make = (parts: readonly PartLevel[], segment: number): Piece => {
     const level = levelAt(parts, mid);
-    return { ...WHOLE, level, segment, width: level && widthAt(level, mid) };
+    const top = level && taperOf(level) && level.part.topWidth;
+    const taper = top && { top, t: upAt(level, mid) };
+    return { ...WHOLE, level, segment, width: level && widthAt(level, mid), ...(taper && { taper }) };
   };
   const { stack, extent } = p;
   if (!stack || !extent) return [make(p.parts, 0)];
@@ -84,7 +108,13 @@ function piecesOf(p: Prepared, z0: number, mid: number): Piece[] {
     const next = make(c.parts, c.segment);
     const last = out[out.length - 1];
     const split = !before || (before.segment !== c.segment && (foot(before) || foot(c)));
-    if (last && !split && last.level?.part === next.level?.part && last.width === next.width) {
+    if (
+      last &&
+      !split &&
+      last.level?.part === next.level?.part &&
+      last.width === next.width &&
+      last.taper?.t === next.taper?.t
+    ) {
       before = c;
       continue;
     }
@@ -110,21 +140,22 @@ function rawItems(
 ): Raw[] {
   if (p.pad) {
     const level = levelAt(p.parts, z);
-    return level ? [{ index, level, segment: 0, rings: [padRing(p.pad, level.part, inStep(level, z))] }] : [];
+    return level ? [{ index, level, segment: 0, rings: [padRing(p.pad, level.part, upAt(level, z))] }] : [];
   }
   return pieces.flatMap(({ level, segment }, k) =>
     level ? [{ index, level, segment, rings: shape?.pieces[k] ?? [] }] : [],
   );
 }
 
-export function solveBand(
+/** Pás s obrysy dílů ve výšce `mid`. */
+function flatBand(
   m: Model,
   list: readonly Prepared[],
   taken: readonly GroundPad[],
   z0: number,
   z1: number,
+  mid: number,
 ): Band {
-  const mid = (z0 + z1) / 2;
   const pieces = list.map((p) => (p.pad ? [] : piecesOf(p, z0, mid)));
   const strips = list.flatMap((p, i): StripAt[] => {
     const input = stripInput(p);
@@ -142,6 +173,50 @@ export function solveBand(
   return { z0, z1, shapes, items };
 }
 
+/** Pásy mezi výškami `z0` a `z1` shora dolů: rovný jeden, se zkosením tolik, kolikrát se tvar láme. */
+export function solveBands(
+  m: Model,
+  list: readonly Prepared[],
+  taken: readonly GroundPad[],
+  z0: number,
+  z1: number,
+): Band[] {
+  const mid = (z0 + z1) / 2;
+  if (!isSloped(list, mid)) return [flatBand(m, list, taken, z0, z1, mid)];
+  const known = new Map<number, Band>();
+  const at = (z: number): Band => {
+    const band = known.get(z) ?? flatBand(m, list, taken, z0, z1, z);
+    known.set(z, band);
+    return band;
+  };
+  return loftGroups(z0, z1, (z) => at(z).items.map((x) => x.shape))
+    .reverse()
+    .map((g): Band => {
+      const { shapes, items } = at((g.z0 + g.z1) / 2);
+      const made = items.map((x, i) => {
+        const { shape, top } = loftOf(g.z0, g.z1, g.low[i] ?? [], g.high[i] ?? []);
+        return { ...x, shape, ...(top && { top }) };
+      });
+      return { z0: g.z0, z1: g.z1, shapes, items: made };
+    });
+}
+
+/** Díly téže části v pásu jako jedno těleso; zkosené se může po výšce rozdělit. */
+function partLofts(b: Band, items: readonly Item[]): Loft[] {
+  const one = items[0] as Item;
+  const { z0, z1 } = b;
+  if (items.length < 2) return [{ z0, z1, shape: one.shape, ...(one.top && { top: one.top }) }];
+  if (!items.some((x) => x.top)) return [{ z0, z1, shape: mergedOutline(items) }];
+  const at = (z: number) => mergedOutline(items.map((x) => ({ shape: loftAt({ ...x, z0, z1 }, z) })));
+  return lofts(z0, z1, at).reverse();
+}
+
+/** Těleso `low` a na něm `high` jako jedno, když boky pokračují. */
+function stacked(low: Loft, high: Loft): Loft | null {
+  if (low.top && high.top) return joinedLoft(low, high);
+  return !low.top && !high.top && same(high.shape, low.shape) ? { ...high, z0: low.z0 } : null;
+}
+
 /** Tělesa základu z pásů; pás rozdělený jen kvůli jinému základu se zase spojí. */
 export function bodiesOf(id: Id, i: number, bands: readonly Band[]): FootingBody[] {
   const bodies: FootingBody[] = [];
@@ -149,11 +224,13 @@ export function bodiesOf(id: Id, i: number, bands: readonly Band[]): FootingBody
     const own = b.items.filter((x) => x.index === i && x.shape.length);
     for (const part of new Set(own.map((x) => x.level.part))) {
       const items = own.filter((x) => x.level.part === part);
-      const shape = items.length > 1 ? mergedOutline(items) : (items[0]?.shape ?? []);
-      const k = bodies.map((x) => x.part).lastIndexOf(part);
-      const last = bodies[k];
-      if (last && last.z0 === b.z1 && same(last.shape, shape)) bodies[k] = { ...last, z0: b.z0 };
-      else bodies.push({ footingId: id, part, z0: b.z0, z1: b.z1, shape });
+      for (const l of partLofts(b, items)) {
+        const k = bodies.map((x) => x.part).lastIndexOf(part);
+        const last = bodies[k];
+        const one = last && last.z0 === l.z1 ? stacked(l, last) : null;
+        if (one) bodies[k] = { footingId: id, part, ...one };
+        else bodies.push({ footingId: id, part, ...l });
+      }
     }
   }
   return bodies;
