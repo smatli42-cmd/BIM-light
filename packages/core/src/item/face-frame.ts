@@ -13,8 +13,9 @@ import type { Model } from '../model/types.ts';
 import { allWorktops, worktopCabinets, worktopGeometry } from '../worktop/geometry.ts';
 import { cutsInside } from './face-cuts.ts';
 import { sideFrame, sideMountAt, sidePose } from './side-face.ts';
-import { itemShape } from './frame.ts';
-import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
+import { itemShape, itemTemplateOf } from './frame.ts';
+import { faceOf, isUpright, type FaceHost, type FaceMount, type MountSide } from './mount-types.ts';
+import { holds, type PanelSpot } from './panel-area.ts';
 import { faceHeight } from './seating/shape.ts';
 import type { Item } from './types.ts';
 
@@ -52,15 +53,24 @@ function boardFrame(m: Model, cabinetId: Id, boardId: string, side: MountSide): 
   return { ...f, origin, z0, storeyId: c.storeyId, angle: c.angle, rings: [boardOutlinePolygon(b)] };
 }
 
-/** Soustava plochy hostitele; null = hostitel zanikl (smazaná deska nebo dílec, dílec už není vodorovný). */
-export function faceFrame(m: Model, host: FaceHost, side: MountSide): FaceFrame | null {
-  if (side === 'side') return 'board' in host ? sideFrame(m, host.board[0], host.board[1]) : null;
-  return 'worktop' in host
-    ? worktopFrame(m, host.worktop, side, host.cabinet)
-    : boardFrame(m, host.board[0], host.board[1], side);
+/**
+ * Soustava plochy hostitele; null = hostitel zanikl (smazaná deska, dílec nebo stěna), nebo tuhle stranu nemá.
+ * `u` = místo na obloukové stěně.
+ */
+export function faceFrame(m: Model, host: FaceHost, side: MountSide, u?: number): FaceFrame | null {
+  if (isUpright(side)) return sideFrame(m, host, side, u);
+  if ('worktop' in host) return worktopFrame(m, host.worktop, side, host.cabinet);
+  return 'board' in host ? boardFrame(m, host.board[0], host.board[1], side) : null;
 }
 
 const inside = (f: FaceFrame, l: Vec2) => f.rings.some((r) => insideRing(l, r));
+
+/** Drží kus na vodorovné ploše: panel částí svého rubu (smí přesahovat), ostatní středem. */
+function onFlat(m: Model, it: Item, f: FaceFrame, at: PanelSpot): boolean {
+  if (!itemTemplateOf(m, it)?.panel) return inside(f, { x: at.u, y: at.v });
+  const s = itemShape(m, it);
+  return !!s && holds(f.rings, at, s.width, s.depth);
+}
 
 /** Střed kusu v půdorysu (bod je střed zadní hrany, čelo ve směru natočení). */
 function centreOf(m: Model, it: Item): Vec2 {
@@ -87,12 +97,13 @@ function faceElevation(m: Model, it: Item, f: FaceFrame, { host, side }: FaceMou
  * přesahuje plochu (J3).
  */
 export function facePose(m: Model, it: Item, mount: FaceMount) {
-  if (mount.side === 'side') return sidePose(m, it, mount);
+  if (isUpright(mount.side)) return sidePose(m, it, mount);
   const f = faceFrame(m, mount.host, mount.side);
-  if (!f || !inside(f, { x: mount.u, y: mount.v })) return null;
+  if (!f) return null;
   const rotation = norm(f.angle + mount.angle);
   // Tvar kusu závisí na uložení (osazení platí jen na horním líci).
   const at = { ...it, mount, rotation };
+  if (!onFlat(m, at, f, mount)) return null;
   const c = toPlan(f, mount.u, mount.v);
   const back = centreOf(m, { ...at, point: { x: 0, y: 0 } });
   const point = { x: c.x - back.x, y: c.y - back.y };
@@ -114,16 +125,27 @@ function anchorUnder(m: Model, h: { worktop: Id; cabinet?: Id }, p: Vec2): FaceH
   return c ? { worktop: h.worktop, cabinet: c.id } : { worktop: h.worktop };
 }
 
-/** Uložení na ploše z dnešní polohy kusu; null = hostitel neexistuje nebo střed kusu leží mimo plochu. */
-export function faceMountAt(m: Model, it: Item, host: FaceHost, side: MountSide): FaceMount | null {
-  if (side === 'side') return 'board' in host ? sideMountAt(m, it, host) : null;
-  const centre = centreOf(m, it);
+/**
+ * Uložení na ploše z dnešní polohy kusu; null = hostitel neexistuje nebo kus leží mimo plochu. Na svislé ploše
+ * z půdorysu nejde poznat otočení v ní – platí `angle`, jinak dosavadní.
+ */
+export function faceMountAt(
+  m: Model,
+  it: Item,
+  host: FaceHost,
+  side: MountSide,
+  angle = faceOf(it)?.angle ?? 0,
+): FaceMount | null {
+  if (isUpright(side)) return sideMountAt(m, it, host, side, angle);
+  // Tvar pro střed: panel na vodorovné ploše leží, i když dosud stál jinde.
+  const lying = { ...it, mount: { kind: 'face' as const, host, side, u: 0, v: 0, angle: 0 } };
+  const centre = centreOf(m, lying);
   const h = 'worktop' in host ? anchorUnder(m, host, centre) : host;
   const f = faceFrame(m, h, side);
   if (!f) return null;
   const l = toLocal(f, centre);
-  if (!inside(f, l)) return null;
-  return { kind: 'face', host: h, side, u: l.x, v: l.y, angle: norm(it.rotation - f.angle) };
+  const at = { u: l.x, v: l.y, angle: norm(it.rotation - f.angle) };
+  return onFlat(m, lying, f, at) ? { kind: 'face', host: h, side, ...at } : null;
 }
 
 /** Kandidát plochy pod bodem: hostitel a výška líce. */
@@ -160,7 +182,7 @@ function boardHits(m: Model, storeyId: Id, p: Vec2, side: MountSide): Hit[] {
  * (digestoř pod horní skříňkou). null = pod bodem žádná plocha.
  */
 export function faceUnder(m: Model, storeyId: Id, p: Vec2, side: MountSide): FaceHost | null {
-  if (side === 'side') return null; // svislý líc jen se zadaným dílcem (J6)
+  if (isUpright(side)) return null; // svislý líc jen se zadaným hostitelem (J6)
   if (side === 'top')
     for (const w of allWorktops(m)) {
       const f = w.storeyId === storeyId ? worktopFrame(m, w.id, side) : null;

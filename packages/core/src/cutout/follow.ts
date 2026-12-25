@@ -5,7 +5,7 @@
 import { cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import { itemFrame, itemShape, itemToPlan } from '../item/frame.ts';
-import { faceOf, type FaceHost } from '../item/mount-types.ts';
+import { faceOf, hostKey, isUpright, type FaceHost } from '../item/mount-types.ts';
 import { sideCutouts } from '../item/side-face.ts';
 import type { Item, ItemCut } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
@@ -13,9 +13,6 @@ import { allWorktops } from '../worktop/geometry.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Cutout } from './types.ts';
-
-/** Klíč hostitele výřezu: `w:<deska>` nebo `b:<skříň>:<dílec>`. */
-const keyOf = (h: FaceHost) => ('worktop' in h ? `w:${h.worktop}` : `b:${h.board[0]}:${h.board[1]}`);
 
 /** Body obrysu výřezu vůči středu v rovině hostitele před natočením o `angle` (°); zrcadlení kusu se projeví. */
 function polygonPoints(cut: ItemCut, at: (x: number, y: number) => Vec2, angle: number): Vec2[] | undefined {
@@ -47,6 +44,7 @@ function cutoutOf(m: Model, it: Item, host: FaceHost, cut: ItemCut, n: number, w
     const points = polygonPoints(cut, plan, it.rotation);
     return { ...own, x: c.x, y: c.y, angle: it.rotation, ...(points && { points }) };
   }
+  if (!('board' in host)) return null;
   const cab = m.cabinets?.[host.board[0]];
   const b = cab?.boards.find((x) => x.id === host.board[1]);
   if (!cab || !b) return null;
@@ -61,14 +59,14 @@ function cutoutOf(m: Model, it: Item, host: FaceHost, cut: ItemCut, n: number, w
 export function itemCutouts(m: Model, it: Item): { host: FaceHost; key: string; cutouts: Cutout[] } | null {
   const face = faceOf(it);
   if (!face || face.side === 'bottom' || it.status === 'demolished') return null;
-  if (face.side === 'side') {
+  if (isUpright(face.side)) {
     const cutouts = sideCutouts(m, it, face);
-    return cutouts.length ? { host: face.host, key: keyOf(face.host), cutouts } : null;
+    return cutouts.length ? { host: face.host, key: hostKey(face.host), cutouts } : null;
   }
   const s = itemShape(m, it);
   if (!s?.cuts?.length) return null;
   const cutouts = s.cuts.flatMap((c, n) => cutoutOf(m, it, face.host, c, n, s.width) ?? []);
-  return cutouts.length ? { host: face.host, key: keyOf(face.host), cutouts } : null;
+  return cutouts.length ? { host: face.host, key: hostKey(face.host), cutouts } : null;
 }
 
 const hasSourced = (m: Model) =>

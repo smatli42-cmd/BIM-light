@@ -1,13 +1,43 @@
-// Hostitel uloženého kusu (skříň nebo pracovní deska) podle uložení v přihrádce nebo na ploše.
+// Hostitel uloženého kusu (skříň nebo pracovní deska) podle uložení v přihrádce, na ploše nebo mezi skříněmi.
 import type { Id } from '../ids/index.ts';
-import { faceOf, slotOf } from './mount-types.ts';
+import { faceHostIds, faceOf, slotOf, type FaceHost, type ItemMount } from './mount-types.ts';
 import type { Item } from './types.ts';
 
-/** Skříň, ve které nebo na jejímž dílci kus leží (u kusu na pracovní desce její id). */
+/**
+ * Kus nábytku, ke kterému uložený předmět patří: skříň přihrádky nebo dílce, pracovní deska. Předmět na stěně
+ * a mezi dvěma skříněmi nepatří k žádnému kusu sám.
+ */
 export function itemHostId(it: Item): Id | undefined {
   const s = slotOf(it);
   if (s) return s.cabinetId;
   const f = faceOf(it);
   if (!f) return undefined;
-  return 'worktop' in f.host ? f.host.worktop : f.host.board[0];
+  const ids = faceHostIds(f.host);
+  return ids.worktop ?? ids.cabinet;
+}
+
+/** Patří předmět ke kusům `ids`? Panel mezi skříněmi jen k oběma najednou. */
+export function isHostedBy(it: Item, ids: ReadonlySet<Id>): boolean {
+  if (it.mount?.kind === 'between') return it.mount.cabinets.every((id) => ids.has(id));
+  return ids.has(itemHostId(it) ?? '');
+}
+
+/** Všechny kusy, na kterých uložení závisí (mezi skříněmi obě). */
+export function mountHostIds(m: ItemMount): Id[] {
+  if (m.kind === 'slot') return [m.cabinetId];
+  if (m.kind === 'between') return [...m.cabinets];
+  return Object.values(faceHostIds(m.host));
+}
+
+const mappedHost = (h: FaceHost, to: (id: Id) => Id): FaceHost => {
+  if ('board' in h) return { board: [to(h.board[0]), h.board[1]] };
+  if ('wall' in h) return { ...h, wall: to(h.wall) };
+  return { worktop: to(h.worktop), ...(h.cabinet && { cabinet: to(h.cabinet) }) };
+};
+
+/** Uložení na jiných kusech (kopie, nová verze atypu): každé id hostitele převede `to`. */
+export function mapMount(m: ItemMount, to: (id: Id) => Id): ItemMount {
+  if (m.kind === 'slot') return { ...m, cabinetId: to(m.cabinetId) };
+  if (m.kind === 'between') return { ...m, cabinets: [to(m.cabinets[0]), to(m.cabinets[1])] };
+  return { ...m, host: mappedHost(m.host, to) };
 }

@@ -1,22 +1,25 @@
-// Svislý líc dílce skříně (navrh-jednotny-predmet 5.1, J6 – uložení faceSide): kus na vnějším líci boku,
-// zad nebo čela, zády k dílci a čelem ven (el. zásuvka v boku skříňky). Rozhodl Code J6 3: líc = strana dílce
-// odvrácená od středu skříně; u po délce dílce od jeho rohu, v = výška středu kusu od spodní hrany dílce
-// (tytéž osy jako výřez v rovině dílce, cabinet/board-cutouts). Díly výřez leží za zády kusu (y < 0) a vyříznou
-// se do dílce jako obdélník dx × dz; natočení v ploše svislý líc nemá.
+// Svislá plocha pod kusem (navrh-jednotny-predmet 5.1, J6; STAV-nabytek-atyp / panel 2): kterákoli strana dílce skříně
+// (bok, příčka, záda, dvířka – zvenku i zevnitř) nebo líc stěny místnosti. Kus drží zády k ploše a čelem od ní.
+// Osy: u po délce dílce od jeho rohu (u stěny po její referenční čáře), v = výška středu kusu od spodní hrany dílce
+// (u stěny od podlahy) – tytéž osy jako výřez v rovině dílce. Díly výřez leží za zády kusu (y < 0) a vyříznou se
+// do dílce jako obdélník dx × dz.
 import { cabinetBox, cabinetFrame, toPlan } from '../cabinet/frame.ts';
 import { uncutBoard } from '../cabinet/plinth-cut.ts';
+import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Cutout } from '../cutout/types.ts';
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { FaceFrame } from './face-frame.ts';
-import { itemFrame, itemShape, itemToPlan } from './frame.ts';
-import type { FaceMount } from './mount-types.ts';
+import { itemFrame, itemShape, itemTemplateOf, itemToPlan, ownShape } from './frame.ts';
+import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
+import { holds } from './panel-area.ts';
 import type { Item, ItemCut } from './types.ts';
+import { wallFrame } from './wall-face.ts';
 
-/** Soustava svislého líce: ex = osa u, ey = vnější normála, z0 = spodní hrana dílce nad ±0. */
+/** Soustava svislé plochy: ex = osa u, ey = normála od plochy, z0 = spodní hrana dílce (podlaha u stěny) nad ±0. */
 export interface SideFrame extends FaceFrame {
-  /** Natočení kusu čelem ven (°). */
+  /** Natočení kusu čelem od plochy (°). */
   readonly facing: number;
   readonly length: number;
   readonly height: number;
@@ -24,55 +27,78 @@ export interface SideFrame extends FaceFrame {
   readonly low: number;
 }
 
-const rect = (l: number, w: number): Vec2[] => [
+export const sideRect = (l: number, w: number): Vec2[] => [
   { x: 0, y: 0 },
   { x: l, y: 0 },
   { x: l, y: w },
   { x: 0, y: w },
 ];
 
-/** Svislý líc dílce; null = skříň nebo dílec zanikl, nebo dílec je vodorovný. */
-export function sideFrame(m: Model, cabinetId: Id, boardId: string): SideFrame | null {
+type BoardSide = Exclude<MountSide, 'top' | 'bottom'>;
+
+/** Natočení kusu na straně dílce vůči skříni (°). */
+const FACING: Readonly<Record<BoardSide, number>> = { front: 0, right: 90, back: 180, left: 270 };
+
+/** Svislé strany dílce; vodorovný dílec žádnou nemá. */
+export const uprightSides = (b: Pick<Board, 'orientation'>): readonly BoardSide[] =>
+  b.orientation === 'flat' ? [] : b.orientation === 'side' ? ['left', 'right'] : ['front', 'back'];
+
+/** Vnější strana dílce: odvrácená od středu skříně (levý bok doleva, záda dozadu, dvířka dopředu). */
+export function outerSide(c: Cabinet, b: Board): MountSide | null {
+  const [near, far] = uprightSides(b);
+  if (!near || !far) return null;
+  const k = cabinetBox(c);
+  const mid = b.thickness / 2;
+  if (b.orientation === 'side') return b.x + mid >= k.x + k.dx / 2 ? far : near;
+  return b.y + mid >= k.y + k.dy / 2 ? far : near;
+}
+
+const turn = (a: number) => ((a % 360) + 360) % 360;
+
+/** Strana dílce; null = skříň nebo dílec zanikl, nebo tuhle stranu nemá. */
+function boardSide(m: Model, cabinetId: Id, boardId: string, side: MountSide): SideFrame | null {
   const c = m.cabinets?.[cabinetId];
   const b = c?.boards.find((x) => x.id === boardId);
-  if (!c || !b || b.orientation === 'flat') return null;
+  const own = b && uprightSides(b).find((x) => x === side);
+  if (!c || !b || !own) return null;
   const f = cabinetFrame(m, c);
   const whole = uncutBoard(b);
-  const k = cabinetBox(c);
-  const side = b.orientation === 'side';
-  // Vnější líc: odvrácený od středu skříně (levý bok ven doleva, zadní stěna dozadu).
-  const outward = side ? b.x + b.thickness / 2 >= k.x + k.dx / 2 : b.y + b.thickness / 2 >= k.y + k.dy / 2;
-  const sign = outward ? 1 : -1;
-  const at = side ? b.x + (outward ? b.thickness : 0) : b.y + (outward ? b.thickness : 0);
-  const origin = side ? toPlan(f, at, b.y) : toPlan(f, b.x, at);
-  const ex = side ? f.ey : f.ex;
-  const normal = side ? f.ex : f.ey;
-  const ey = { x: normal.x * sign, y: normal.y * sign };
-  const rel = side ? (outward ? 90 : 270) : outward ? 180 : 0;
-  const facing = (((c.angle + rel) % 360) + 360) % 360;
+  const across = b.orientation === 'side';
+  const far = own === 'right' || own === 'back';
+  const at = (across ? b.x : b.y) + (far ? b.thickness : 0);
+  const normal = across ? f.ex : f.ey;
+  const sign = far ? 1 : -1;
   return {
-    origin,
-    ex,
-    ey,
+    origin: across ? toPlan(f, at, b.y) : toPlan(f, b.x, at),
+    ex: across ? f.ey : f.ex,
+    ey: { x: normal.x * sign, y: normal.y * sign },
     z0: f.z0 + whole.z,
     storeyId: c.storeyId,
     angle: c.angle,
-    rings: [rect(whole.length, whole.width)],
-    facing,
+    rings: [sideRect(whole.length, whole.width)],
+    facing: turn(c.angle + FACING[own]),
     length: b.length,
     height: whole.width,
     low: b.z - whole.z,
   };
 }
 
-const sideOf = (m: Model, mount: FaceMount) =>
-  'board' in mount.host ? sideFrame(m, mount.host.board[0], mount.host.board[1]) : null;
+/** Svislá plocha hostitele; `u` = místo na obloukové stěně, kde plocha platí. */
+export function sideFrame(m: Model, host: FaceHost, side: MountSide, u?: number): SideFrame | null {
+  if ('board' in host) return boardSide(m, host.board[0], host.board[1], side);
+  return 'wall' in host ? wallFrame(m, host, u) : null;
+}
 
 const floorOf = (m: Model, f: SideFrame) => m.storeys[f.storeyId]?.elevation ?? 0;
 
+/** Je osa u při pohledu na plochu zprava doleva? */
+export const mirroredU = (f: Pick<SideFrame, 'ex' | 'ey'>): boolean => f.ex.y * f.ey.x - f.ex.x * f.ey.y < 0;
+
 /** Výřez dílu `cut` kusu v rovině dílce (střed u, v; šířka dx, výška dz). */
 function cutIn(m: Model, it: Item, f: SideFrame, cut: ItemCut, n: number, width: number): Cutout {
-  const p = itemToPlan(itemFrame(m, it, width), cut.x + cut.dx / 2, cut.y + cut.dy / 2);
+  const fr = itemFrame(m, it, width);
+  const p = itemToPlan(fr, cut.x + cut.dx / 2, cut.y + cut.dy / 2);
+  const turned = (cut.angle ?? 0) * (dot(fr.ex, f.ex) < 0 ? -1 : 1);
   return {
     id: n ? `${it.id}-${n + 1}` : it.id,
     shape: 'rect',
@@ -82,43 +108,68 @@ function cutIn(m: Model, it: Item, f: SideFrame, cut: ItemCut, n: number, width:
     source: it.id,
     x: dot(sub(p, f.origin), f.ex),
     y: it.elevation + floorOf(m, f) + cut.z + cut.dz / 2 - f.z0 - f.low,
-    angle: 0,
+    angle: turned,
   };
 }
 
-/** Výřezy kusu na svislém líci (v dnešní poloze kusu). */
+/** Výřezy kusu na svislé straně dílce (v dnešní poloze kusu); stěna se nevyřezává. */
 export function sideCutouts(m: Model, it: Item, mount: FaceMount): Cutout[] {
-  const f = sideOf(m, mount);
+  const f = 'wall' in mount.host ? null : sideFrame(m, mount.host, mount.side);
   const s = itemShape(m, it);
   if (!f || !s?.cuts?.length) return [];
   return s.cuts.map((c, n) => cutIn(m, it, f, c, n, s.width));
 }
 
-const within = (f: SideFrame, c: Cutout) =>
-  c.x - c.width / 2 > -0.01 &&
-  c.x + c.width / 2 < f.length + 0.01 &&
-  c.y - c.depth / 2 > -0.01 &&
-  c.y + c.depth / 2 < f.height - f.low + 0.01;
-
-/** Poloha kusu na svislém líci; null = dílec zanikl, střed mimo líc nebo výřez přes hranu dílce. */
-export function sidePose(m: Model, it: Item, mount: FaceMount) {
-  const f = sideOf(m, mount);
-  if (!f || mount.u < 0 || mount.u > f.length || mount.v < f.low || mount.v > f.height) return null;
-  const h = itemShape(m, { ...it, rotation: f.facing })?.height ?? 0;
-  const point = toPlan(f, mount.u, 0);
-  const elevation = f.z0 + mount.v - h / 2 - floorOf(m, f);
-  const at = { ...it, point, rotation: f.facing, elevation };
-  if (!sideCutouts(m, at, mount).every((c) => within(f, c))) return null;
-  return { storeyId: f.storeyId, point, rotation: f.facing, elevation };
+function within(f: SideFrame, c: Cutout): boolean {
+  const a = (c.angle * Math.PI) / 180;
+  const [cos, sin] = [Math.abs(Math.cos(a)), Math.abs(Math.sin(a))];
+  const [w, h] = [(c.width * cos + c.depth * sin) / 2, (c.width * sin + c.depth * cos) / 2];
+  return c.x - w > -0.01 && c.x + w < f.length + 0.01 && c.y - h > -0.01 && c.y + h < f.height - f.low + 0.01;
 }
 
-/** Uložení na svislém líci z dnešní polohy kusu (zadní hrana na líci); null = mimo líc. */
-export function sideMountAt(m: Model, it: Item, host: { board: readonly [Id, string] }): FaceMount | null {
-  const f = sideFrame(m, host.board[0], host.board[1]);
+/** Drží kus na ploše: panel částí svého rubu, ostatní středem. */
+function onSide(m: Model, it: Item, mount: FaceMount, f: SideFrame): boolean {
+  if (!itemTemplateOf(m, it)?.panel)
+    return mount.u >= 0 && mount.u <= f.length && mount.v >= f.low && mount.v <= f.height;
+  const s = ownShape(m, it);
+  const rings = f.low
+    ? [sideRect(f.length, f.height).map((p) => ({ x: p.x, y: Math.max(p.y, f.low) }))]
+    : f.rings;
+  const angle = mirroredU(f) ? -mount.angle : mount.angle;
+  return !!s && holds(rings, { ...mount, angle }, s.width, s.height);
+}
+
+/** Poloha kusu na svislé ploše; null = plocha zanikla, kus na ní nedrží nebo výřez jde přes hranu dílce. */
+export function sidePose(m: Model, it: Item, mount: FaceMount) {
+  const f = sideFrame(m, mount.host, mount.side, mount.u);
   if (!f) return null;
-  const h = itemShape(m, it)?.height ?? 0;
-  const u = dot(sub(it.point, f.origin), f.ex);
-  const v = it.elevation + floorOf(m, f) + h / 2 - f.z0;
-  if (u < 0 || u > f.length || v < f.low || v > f.height) return null;
-  return { kind: 'face', host, side: 'side', u, v, angle: 0 };
+  const on = { ...it, mount, rotation: f.facing };
+  if (!onSide(m, on, mount, f)) return null;
+  const h = itemShape(m, on)?.height ?? 0;
+  const point = toPlan(f, mount.u, 0);
+  const elevation = f.z0 + mount.v - h / 2 - floorOf(m, f);
+  const pose = { storeyId: f.storeyId, point, rotation: f.facing, elevation };
+  if (!sideCutouts(m, { ...on, ...pose }, mount).every((c) => within(f, c))) return null;
+  return pose;
+}
+
+/** Uložení na svislé ploše z dnešní polohy kusu (zadní hrana na líci) s natočením `angle`; null = nedrží na ní. */
+export function sideMountAt(
+  m: Model,
+  it: Item,
+  host: FaceHost,
+  side: MountSide,
+  angle: number,
+): FaceMount | null {
+  const at = { kind: 'face' as const, host, side, angle };
+  const u = 'wall' in host ? wallFrame(m, host)?.along(it.point) : undefined;
+  const f = sideFrame(m, host, side, u);
+  if (!f) return null;
+  const h = itemShape(m, { ...it, mount: { ...at, u: 0, v: 0 } })?.height ?? 0;
+  const mount: FaceMount = {
+    ...at,
+    u: u ?? dot(sub(it.point, f.origin), f.ex),
+    v: it.elevation + floorOf(m, f) + h / 2 - f.z0,
+  };
+  return onSide(m, { ...it, mount }, mount, f) ? mount : null;
 }

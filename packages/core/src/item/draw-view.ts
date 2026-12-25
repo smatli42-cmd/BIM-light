@@ -11,6 +11,7 @@ import { subjectState, detailOf } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { itemFrame, itemShape, itemToPlan } from './frame.ts';
+import { asHidden, panelCovered } from './panel-hidden.ts';
 import { itemPlanShapes, type FlatShape } from './symbol.ts';
 import type { Item } from './types.ts';
 
@@ -55,7 +56,8 @@ export function drawItemPlan(m: Model, it: Item, gx: ElementGraphics, view: View
   const s = itemShape(m, it);
   if (!s || !gx.effect.visible) return [];
   const f = itemFrame(m, it, s.width);
-  const shapes = itemPlanShapes(m, it, detailOf(m.display, view), s);
+  const seen = itemPlanShapes(m, it, detailOf(m.display, view), s);
+  const shapes = panelCovered(m, it) ? asHidden(seen) : seen;
   // Výplně pod čarami.
   const order = [...shapes.filter((x) => x.kind === 'fill'), ...shapes.filter((x) => x.kind !== 'fill')];
   const lines = order.flatMap((l) => itemPrimitive(l, gx, it.id, (p) => itemToPlan(f, p.x, p.y)));

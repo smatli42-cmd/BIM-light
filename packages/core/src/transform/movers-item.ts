@@ -4,6 +4,9 @@
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import { itemOutline } from '../item/frame.ts';
+import { flippedMount } from '../item/mirror-mount.ts';
+import { mapMount } from '../item/host-id.ts';
+import { faceOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { mapAngle, mapPt, type Shaper, type Similarity } from './similar.ts';
@@ -32,26 +35,15 @@ export function shapedItem(c: Item, t: Similarity): Item {
 }
 
 /**
- * Kopie uloženého kusu (S2, J1): s kopií skříně nebo desky jde na kopii hostitele. Spotřebič bez kopie skříně
- * stojí volně tam, kam ho kopie posunula; kus na ploše zůstane na téže ploše (followMounts ho uvolní, když
- * kopie na plochu nedopadne).
+ * Kopie uloženého kusu (S2, J1): s kopií skříně, desky nebo stěny jde na kopii hostitele. Spotřebič bez kopie skříně
+ * stojí volně tam, kam ho kopie posunula; kus na ploše a panel mezi skříněmi zůstane na témže hostiteli
+ * (followMounts ho uvolní, když na něj kopie nedopadne).
  */
-const anchorCopy = (id: Id | undefined, map: Map<Id, Id> | undefined) =>
-  id ? { cabinet: map?.get(id) ?? id } : {};
-
 function rehosted(c: Item, map: Map<Id, Id> | undefined): Item {
   const m = c.mount;
   if (!m) return c;
-  if (m.kind === 'face') {
-    const h = m.host;
-    const host =
-      'worktop' in h
-        ? { worktop: map?.get(h.worktop) ?? h.worktop, ...anchorCopy(h.cabinet, map) }
-        : { board: [map?.get(h.board[0]) ?? h.board[0], h.board[1]] as const };
-    return { ...c, mount: { ...m, host } };
-  }
-  const cabinetId = map?.get(m.cabinetId);
-  if (cabinetId) return { ...c, mount: { ...m, cabinetId } };
+  const to = (id: Id) => map?.get(id) ?? id;
+  if (m.kind !== 'slot' || map?.has(m.cabinetId)) return { ...c, mount: mapMount(m, to) };
   const { mount: _h, ...free } = c;
   return free;
 }
@@ -62,11 +54,11 @@ function copies<T>(
   list: readonly T[],
   maps: CopyMaps,
   newId: () => Id,
-  f: (c: Item, x: T) => Item,
+  f: (c: Item, x: T, map: Map<Id, Id> | undefined) => Item,
 ) {
   const out = list.flatMap((x, i) =>
     ids.map((id) => {
-      const c = rehosted({ ...f(itemOf(model, id), x), id: newId() }, maps[i]);
+      const c = rehosted({ ...f(itemOf(model, id), x, maps[i]), id: newId() }, maps[i]);
       maps[i]?.set(id, c.id);
       return c;
     }),
@@ -97,5 +89,11 @@ export const itemShaper: Shaper = {
       model,
       ids.map((id) => shapedItem(itemOf(model, id), t)),
     ),
-  copy: (model, ids, ts, ctx, maps) => copies(model, ids, ts, maps, ctx.newId, shapedItem),
+  copy: (model, ids, ts, ctx, maps) =>
+    copies(model, ids, ts, maps, ctx.newId, (c, t, map) => {
+      const x = shapedItem(c, t);
+      const host = faceOf(c)?.host;
+      // Kopie na zrcadlené kopii skříně: dílec je v zrcadle, uložení na něm taky.
+      return t.mirrored && host && 'board' in host && map?.has(host.board[0]) ? flippedMount(model, x) : x;
+    }),
 };

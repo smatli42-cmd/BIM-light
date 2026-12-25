@@ -15,7 +15,7 @@ import { fracAt } from '../wall/taper.ts';
 const TOL = 1e-6;
 
 /** Nová vzdálenost po stěně (stejná pravidla jako u otvoru, prvek má nulovou šířku). */
-function followOffset(s: number, before: Path, after: Path): number {
+export function followOffset(s: number, before: Path, after: Path): number {
   const sameStart = dist(before.start, after.start) < TOL;
   const sameEnd = dist(before.end, after.end) < TOL;
   const lb = pathLength(before);
@@ -50,7 +50,13 @@ function inBody(m: Model, w: Wall, p: Vec2): boolean {
  * (do tloušťky) bod leží, má přednost; jinak stěna, která už stála a bod leží v jejím těle. `skip` = dosavadní
  * hostitel (zkrácená stěna).
  */
-function hostAt(before: Model, after: Model, el: ElectroElement, p: Vec2, skip?: string): Wall | undefined {
+export function hostAt(
+  before: Model,
+  after: Model,
+  el: Pick<ElectroElement, 'storeyId'>,
+  p: Vec2,
+  skip?: string,
+): Wall | undefined {
   let best: { w: Wall; d: number; fresh: boolean } | undefined;
   for (const w of allWalls(after)) {
     if (w.id === skip || w.storeyId !== el.storeyId || w.outline) continue;

@@ -31,7 +31,8 @@ export const TEMPLATE_SCHEMA: JsonSchema = {
     'dresser = komoda, tvStand = TV stolek, sink = dřez do desky; spotřebiče: oven = trouba, ' +
     'microwave = mikrovlnka, compactOven = kompaktní trouba, dishwasher = myčka, fridge = lednice, ' +
     'coffeeMachine = kávovar, warmingDrawer = zásuvka na ohřev, hob = varná deska, hood = digestoř; ' +
-    'vybavení: radiator = radiátor deskový (topení pod stolem / pultem), printer = tiskárna kancelářská',
+    'vybavení: radiator = radiátor deskový (topení pod stolem / pultem), printer = tiskárna kancelářská; ' +
+    'cushionPanel = čalouněný panel (sedák, opěrák, polštář na dvířka, bok, stěnu nebo mezi skříně)',
 };
 
 /** Úplné a zkontrolované parametry šablony; česká chyba při rozporu. Vlastní šablona převede ano/ne na 1/0. */

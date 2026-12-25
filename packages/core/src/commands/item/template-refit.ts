@@ -7,7 +7,8 @@ import { customItemTemplate } from '../../item-template/adapter.ts';
 import { FUNCTION_RULES, typeFunctionFields } from '../../item/functions.ts';
 import type { CustomTemplate } from '../../item-template/custom-types.ts';
 import { resolveMeasures, type MeasureAdjust } from '../../item-template/measures.ts';
-import { itemShape } from '../../item/frame.ts';
+import { ownShape } from '../../item/frame.ts';
+import { isUpright } from '../../item/mount-types.ts';
 import type { Item, ItemParams, ItemType } from '../../item/types.ts';
 import { SEATING_NAMES } from '../../item/seating/types.ts';
 import type { Model } from '../../model/types.ts';
@@ -22,7 +23,8 @@ function storedMount(it: Item): ItemMountKind {
   const m = it.mount;
   if (!m) return 'free';
   if (m.kind === 'slot') return 'slot';
-  return m.side === 'side' ? 'faceSide' : m.side === 'bottom' ? 'faceBottom' : 'faceTop';
+  if (m.kind === 'between') return m.pose === 'seat' ? 'faceTop' : 'faceSide';
+  return isUpright(m.side) ? 'faceSide' : m.side === 'bottom' ? 'faceBottom' : 'faceTop';
 }
 
 /**
@@ -99,7 +101,7 @@ function refitItem(
   const { stale: _old, ...base } = it;
   const rest = base;
   if (!problem) return { item: { ...rest, params: r.params }, problem: null };
-  const shape = it.stale?.shape ?? itemShape(before, it);
+  const shape = ownShape(before, it);
   return {
     item: { ...rest, params: r.params, ...(shape && { stale: { message: problem, shape } }) },
     problem,

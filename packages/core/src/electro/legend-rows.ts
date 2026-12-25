@@ -49,6 +49,7 @@ function electroDevice(m: Model, el: ElectroElement): LegendDevice {
 /** Označení kusu nábytku, na kterém předmět je (skříň, jinak pracovní deska). */
 function pieceMark(m: Model, h: FaceHost): string {
   if ('board' in h) return m.cabinets?.[h.board[0]]?.mark ?? '';
+  if ('wall' in h) return '';
   const c = h.cabinet ? m.cabinets?.[h.cabinet]?.mark : undefined;
   return c ?? m.worktops?.[h.worktop]?.mark ?? '';
 }

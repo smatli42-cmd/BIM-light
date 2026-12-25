@@ -8,6 +8,7 @@ import { mirroredCabinet, mirrorSpan } from '../cabinet/mirror.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
+import { withMirroredMounts } from '../item/mirror-mount.ts';
 import type { Model } from '../model/types.ts';
 import { mapAngle, mapPt, type Shaper, type Similarity } from './similar.ts';
 import type { CopyMaps, Mover, Vec3 } from './types.ts';
@@ -89,9 +90,9 @@ export const cabinetMover: Mover = {
 
 export const cabinetShaper: Shaper = {
   key: 'cabinetIds',
-  transform: (model, ids, t) =>
+  transform: (model, ids, t, _ctx, sel) =>
     putCabinets(
-      model,
+      t.mirrored ? withMirroredMounts(model, new Set(ids), new Set(sel.itemIds)) : model,
       ids.map((id) => shapedCabinet(cabinetOf(model, id), t)),
     ),
   copy: (model, ids, ts, ctx, maps) => copies(model, ids, ts, maps, ctx.newId, shapedCabinet),

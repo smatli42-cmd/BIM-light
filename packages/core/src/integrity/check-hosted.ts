@@ -8,7 +8,7 @@ import type { Room } from '../room/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { checkHeight, checkPlaced, checkTop, checkVariant, req } from './check-elements.ts';
 import { each, who, type Owner, type Report } from './report.ts';
-import { faceHostIds, faceOf, slotOf } from '../item/mount-types.ts';
+import { betweenOf, faceHostIds, faceOf, slotOf } from '../item/mount-types.ts';
 
 function checkZones(
   r: Report,
@@ -174,6 +174,8 @@ export function checkHosted(r: Report): void {
     const ids = face && faceHostIds(face.host);
     if (ids?.worktop) r.ref(o, 'mount.host.worktop', 'worktops', ids.worktop);
     if (ids?.cabinet) r.ref(o, 'mount.host.board[0]', 'cabinets', ids.cabinet);
+    if (ids?.wall) r.element(o, 'mount.host.wall', ids.wall, 'wall');
+    betweenOf(it)?.cabinets.forEach((id, i) => r.ref(o, `mount.cabinets[${i}]`, 'cabinets', id));
   });
   each(r, 'electroElements', (e, o) => {
     checkPlaced(r, o, e);

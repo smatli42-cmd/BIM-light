@@ -5,6 +5,8 @@ import { boxOutline, cabinetBox, cabinetFrame } from '../../cabinet/frame.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { itemOutline } from '../../item/frame.ts';
+import { itemHostId } from '../../item/host-id.ts';
+import { faceOf, isUpright } from '../../item/mount-types.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -50,7 +52,8 @@ export const itemRotate90 = defineCommand<Params>({
   label: 'Otočit nábytek o 90°',
   description:
     'Otočí předměty itemIds a skříně cabinetIds o 90° (výchozí proti směru hodin, clockwise = po směru) ' +
-    'kolem středu jejich společného půdorysu – mezerník u vybraného nábytku. Jeden krok Zpět.',
+    'kolem středu jejich společného půdorysu – mezerník u vybraného nábytku. Kus na svislé ploše (bok, dvířka, ' +
+    'stěna) se otočí v ní. Jeden krok Zpět.',
   group: GROUP,
   params: S.object(
     {
@@ -68,6 +71,14 @@ export const itemRotate90 = defineCommand<Params>({
     let m = model;
     for (const id of p.itemIds ?? []) {
       const it = itemOf(m, id);
+      const face = faceOf(it);
+      if (face && isUpright(face.side)) {
+        // Kus na svislé ploše se otočí v ní (při pohledu na ni); jede-li s ním skříň, otočí se s ní.
+        const host = itemHostId(it);
+        if (!host || !p.cabinetIds?.includes(host))
+          m = putItem(m, { ...it, mount: { ...face, angle: (((face.angle + da) % 360) + 360) % 360 } });
+        continue;
+      }
       m = putItem(m, { ...it, point: turn(it.point, c, cw), rotation: norm(it.rotation + da) });
     }
     for (const id of p.cabinetIds ?? []) {

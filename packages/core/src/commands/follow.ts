@@ -11,6 +11,7 @@ import { followFootings } from '../footing/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followLabels } from '../furniture/label-follow.ts';
+import { followPanelMarks } from '../furniture/panel-marks.ts';
 import { followTypeMarks } from '../furniture/type-marks.ts';
 import { pruneLabelOffsets } from '../section-label/offsets.ts';
 import { followGroups } from '../group/follow.ts';
@@ -96,5 +97,5 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   const done = followFootings(b, done0, notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
-  return pruneLabelOffsets(followLabels(cut, followTypeMarks(b, done)));
+  return pruneLabelOffsets(followLabels(cut, followPanelMarks(b, followTypeMarks(b, done))));
 }

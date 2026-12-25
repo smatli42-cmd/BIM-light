@@ -18,7 +18,7 @@ import { rotationAbout, type Similarity } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { transformSelection } from '../transform/shape-registry.ts';
-import { itemHostId } from '../item/host-id.ts';
+import { isHostedBy } from '../item/host-id.ts';
 import { assemblyPieces, entryAssembly } from './pack.ts';
 import { pairPieces } from './pair.ts';
 import { libraryLink } from './place-atyp.ts';
@@ -189,8 +189,7 @@ function removeAssembly(m: Model, a: FurnitureAssembly): Model {
     sections: keep(m.sections, (s) => cuts.has(s.id)),
     cabinets: keep(m.cabinets, (c) => pieces.has(c.id)),
     items: keep(m.items, (it) => {
-      const h = itemHostId(it) ?? '';
-      return pieces.has(h) || tops.has(h);
+      return isHostedBy(it, pieces) || isHostedBy(it, tops);
     }),
     worktops: Object.fromEntries(
       Object.values(m.worktops)

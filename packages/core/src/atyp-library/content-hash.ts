@@ -8,7 +8,7 @@ import { uncutBoard } from '../cabinet/plinth-cut.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import { isDerivedCutout } from '../cutout/types.ts';
 import type { Id } from '../ids/index.ts';
-import { faceOf, slotOf } from '../item/mount-types.ts';
+import { betweenOf, faceOf, slotOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { fingerprint } from '../standards/fingerprint.ts';
@@ -19,8 +19,10 @@ import { assemblyPieces, hostedIn, worktopsOn } from './pack.ts';
 function mountBody(it: Item, ref: (id: Id | undefined) => string) {
   const slot = slotOf(it);
   if (slot) return { ...slot, cabinetId: ref(slot.cabinetId) };
+  const b = betweenOf(it);
+  if (b) return { ...b, cabinets: b.cabinets.map(ref) };
   const f = faceOf(it);
-  if (!f) return undefined;
+  if (!f || 'wall' in f.host) return undefined;
   const host = 'board' in f.host ? [ref(f.host.board[0]), f.host.board[1]] : ['deska', ref(f.host.cabinet)];
   return { ...f, host };
 }

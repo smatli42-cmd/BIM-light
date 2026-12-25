@@ -1,0 +1,34 @@
+// Uložení na dílcích zrcadlené skříně (pravidla-interakce: Přesun a kopie; cabinet/mirror.ts): dílec se překlopí zleva
+// doprava, předmět na něm s ním – levá strana je pravá, střed se měří od druhého konce, úhel je opačný.
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import type { FaceMount } from './mount-types.ts';
+import { faceOf } from './mount-types.ts';
+import type { Item } from './types.ts';
+
+function flipped(m: Model, f: FaceMount): FaceMount {
+  if (!('board' in f.host)) return f;
+  const [cabinetId, boardId] = f.host.board;
+  const b = m.cabinets?.[cabinetId]?.boards.find((x) => x.id === boardId);
+  if (!b) return f;
+  const angle = f.angle ? 360 - f.angle : 0;
+  if (b.orientation !== 'side') return { ...f, u: b.length - f.u, angle };
+  return { ...f, side: f.side === 'left' ? 'right' : f.side === 'right' ? 'left' : f.side, angle };
+}
+
+/** Kus s uložením v zrcadle; `m` = model s původní skříní. */
+export function flippedMount(m: Model, it: Item): Item {
+  const f = faceOf(it);
+  return f ? { ...it, mount: flipped(m, f) } : it;
+}
+
+/** Předměty na dílcích zrcadlených skříní `cabinets`; zrcadlené i samy (`own`) příznak dostanou u předmětů. */
+export function withMirroredMounts(m: Model, cabinets: ReadonlySet<Id>, own: ReadonlySet<Id>): Model {
+  const next = Object.values(m.items ?? {}).flatMap((it) => {
+    const h = faceOf(it)?.host;
+    if (!h || !('board' in h) || !cabinets.has(h.board[0])) return [];
+    const x = flippedMount(m, it);
+    return [[it.id, own.has(it.id) ? x : { ...x, mirrored: !it.mirrored }] as const];
+  });
+  return next.length ? { ...m, items: { ...m.items, ...Object.fromEntries(next) } } : m;
+}

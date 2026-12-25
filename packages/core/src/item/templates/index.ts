@@ -23,6 +23,7 @@ import { PRINTER, RADIATOR } from './room-equipment.ts';
 import { SINK } from './sink.ts';
 import { TABLE } from './table.ts';
 import { BATHTUB } from './bathtub.ts';
+import { CUSHION_PANEL } from './cushion-panel.ts';
 import { WC, WC_WALL } from './toilets.ts';
 import { WASHBASIN, WASHBASIN_TOP } from './washbasins.ts';
 import { HANDLE_BAR, HANDLE_EDGE, HANDLE_KNOB } from './handles.ts';
@@ -64,6 +65,7 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   wc: WC,
   wcWall: WC_WALL,
   bathtub: BATHTUB,
+  cushionPanel: CUSHION_PANEL,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

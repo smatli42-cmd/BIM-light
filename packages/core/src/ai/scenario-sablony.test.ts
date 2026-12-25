@@ -176,7 +176,7 @@ describe(`AI scénář: ${J6} – zásuvka do boku skříňky`, () => {
       mount,
     });
     const r = row(c, must(ez));
-    expect(r.mount).toMatchObject({ kind: 'face', side: 'side', u: 300, v: 600 });
+    expect(r.mount).toMatchObject({ kind: 'face', side: 'right', u: 300, v: 600 });
     expect(r.cutouts?.[0]).toMatchObject({ width: 60, depth: 60 });
     expect(r.cutouts?.[0]?.x).toBeCloseTo(300, 3);
     expect(r.cutouts?.[0]?.y).toBeCloseTo(600, 3);

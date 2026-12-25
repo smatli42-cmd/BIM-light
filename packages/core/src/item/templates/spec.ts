@@ -35,6 +35,9 @@ export interface FurniturePartSpec {
   fit(p: ItemParams, want: Partial<Record<TakeSide, number>>): ItemParams;
 }
 
+/** Čalouněný panel: šablona, která drží zády (y = 0) na jakékoli ploše, a míry, které převezme z místa. */
+export type PanelSpec = Omit<FurniturePartSpec, 'mount'>;
+
 export interface ItemTemplate {
   /** Klíč vestavěné šablony (ItemTemplateId), nebo id vlastní šablony projektu (PS2). */
   readonly id: string;
@@ -60,6 +63,8 @@ export interface ItemTemplate {
   readonly front?: boolean;
   /** Vlastní díl nábytku (úchytka, podnož, podpěra): kus se nevkládá, typ vybírá nábytek. */
   readonly part?: FurniturePartSpec;
+  /** Kus se vkládá jako samostatný panel na libovolnou plochu, stěnu nebo mezi skříně (STAV-nabytek-atyp / panel). */
+  readonly panel?: PanelSpec;
   /** Výchozí výška spodku nového kusu nad podlahou (digestoř); chybí = 0. */
   readonly elevation?: number;
   /** Povolená uložení kusu, první výchozí (J6); chybí = vestavěná šablona, uložení jako dosud. */

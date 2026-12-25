@@ -4,7 +4,7 @@
 import { toPlan } from '../cabinet/frame.ts';
 import type { Id } from '../ids/index.ts';
 import { faceFrame } from '../item/face-frame.ts';
-import { faceOf, type FaceHost, type FaceMount } from '../item/mount-types.ts';
+import { faceOf, hostKey, isUpright, type FaceHost, type FaceMount } from '../item/mount-types.ts';
 import { sideFrame } from '../item/side-face.ts';
 import type { Model } from '../model/types.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
@@ -21,12 +21,12 @@ const furniture = (id: Id, p: PiecePart): Obstacle => ({
   z: [p.z0, p.z1],
 });
 
-const hostId = (h: FaceHost): Id => ('worktop' in h ? h.worktop : h.board[0]);
+const hostId = (h: FaceHost): Id => ('worktop' in h ? h.worktop : 'board' in h ? h.board[0] : h.wall);
 
 /** Hrany plochy: vodorovná = celý obrys, svislý líc dílce = jen jeho dva konce. */
 function hostEdges(m: Model, mount: FaceMount): FacingEdge[] {
-  if (mount.side === 'side') {
-    const f = 'board' in mount.host ? sideFrame(m, mount.host.board[0], mount.host.board[1]) : null;
+  if (isUpright(mount.side)) {
+    const f = sideFrame(m, mount.host, mount.side, mount.u);
     if (!f) return [];
     const end = (u: number, s: number): FacingEdge => ({
       a: toPlan(f, u, -1e4),
@@ -46,10 +46,7 @@ function hostEdges(m: Model, mount: FaceMount): FacingEdge[] {
     : [];
 }
 
-const sameFace = (a: FaceMount, b: FaceMount) =>
-  a.side === b.side &&
-  hostId(a.host) === hostId(b.host) &&
-  ('board' in a.host ? a.host.board[1] : '') === ('board' in b.host ? b.host.board[1] : '');
+const sameFace = (a: FaceMount, b: FaceMount) => a.side === b.side && hostKey(a.host) === hostKey(b.host);
 
 function onFace(m: Model, mount: FaceMount, own: ReadonlySet<Id>): Obstacle[] {
   const beside = Object.values(m.items ?? {}).flatMap((it) => {

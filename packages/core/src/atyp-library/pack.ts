@@ -8,26 +8,23 @@ import { fail } from '../commands/types.ts';
 import { withOwnPlinth } from '../furniture-assembly/shared-follow.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { Id } from '../ids/index.ts';
-import { itemHostId } from '../item/host-id.ts';
-import { faceOf, slotOf } from '../item/mount-types.ts';
+import { isHostedBy, mapMount, mountHostIds } from '../item/host-id.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import type { AtypKind } from './types.ts';
 
 /** Kus přesunutý ze skříně `from` do skříně `to` (aktualizace atypu ponechá id skříně). */
 export function rehostItem(it: Item, from: Id, to: Id): Item {
-  const s = slotOf(it);
-  if (s?.cabinetId === from) return { ...it, mount: { ...s, cabinetId: to } };
-  const f = faceOf(it);
-  if (f && 'board' in f.host && f.host.board[0] === from)
-    return { ...it, mount: { ...f, host: { board: [to, f.host.board[1]] } } };
-  return it;
+  const m = it.mount;
+  return m && mountHostIds(m).includes(from)
+    ? { ...it, mount: mapMount(m, (id) => (id === from ? to : id)) }
+    : it;
 }
 
-/** Spotřebiče a kusy hostované ve skříních (nebo na pracovních deskách) `ids`. */
+/** Spotřebiče a kusy hostované ve skříních (nebo na pracovních deskách) `ids`; panel mezi skříněmi jen s oběma. */
 export const hostedIn = (m: Model, ids: ReadonlySet<Id>): Id[] =>
   Object.values(m.items)
-    .filter((it) => ids.has(itemHostId(it) ?? ''))
+    .filter((it) => isHostedBy(it, ids))
     .map((it) => it.id);
 
 /** Skříň bez čísla projektu, odkazu na pohledy výkresu a knihovnu (sama jde bez vazby společného dílu a se svým soklem). */

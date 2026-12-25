@@ -66,6 +66,7 @@ export const ITEM_TEMPLATES = [
   'wc',
   'wcWall',
   'bathtub',
+  'cushionPanel',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 
@@ -226,6 +227,8 @@ export interface ItemCut {
   readonly radius: number;
   /** Obrys v soustavě kusu (jen `polygon`). */
   readonly points?: readonly Vec2[];
+  /** Kus otočený na svislé ploše: natočení obdélníku dx × dz v ní (°); chybí = 0. */
+  readonly angle?: number;
 }
 
 export type SymbolDetail = 'coarse' | 'medium' | 'fine';

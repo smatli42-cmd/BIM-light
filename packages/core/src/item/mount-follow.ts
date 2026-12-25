@@ -3,18 +3,27 @@
 // uložení se přepočte z nové polohy; posun mimo plochu nebo zaniklý / zmenšený hostitel = kus zůstane volně
 // stát a příkaz vrátí upozornění (Rozhodl Code 5, nikdy potichu).
 import { followSlots } from '../appliance/host.ts';
+import { followOffset, hostAt } from '../electro/follow.ts';
+import { dot, pathLength, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { findWall } from '../wall/queries.ts';
+import { followBetween, itemLabel } from './between-follow.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
-import { faceOf, type FaceHost, type FaceMount, type ItemMount } from './mount-types.ts';
+import { itemTemplateOf } from './frame.ts';
+import { mapMount, mountHostIds } from './host-id.ts';
+import { faceOf, isUpright, type FaceHost, type FaceMount } from './mount-types.ts';
 import { hangsUnder } from './place-default.ts';
+import { sideFrame } from './side-face.ts';
 import type { Item } from './types.ts';
+import { nearFace, wallUnder } from './wall-face.ts';
 
 const close = (a: number, b: number) => Math.abs(a - b) < 0.01;
 
 /** Název hostitele do hlášky („pracovní deska PD1“, „dílec strop skříně A01“). */
 export function hostName(m: Model, h: FaceHost): string {
   if ('worktop' in h) return `pracovní deska ${m.worktops?.[h.worktop]?.mark ?? ''}`.trim();
+  if ('wall' in h) return 'stěna';
   const c = m.cabinets?.[h.board[0]];
   const b = c?.boards.find((x) => x.id === h.board[1]);
   return `${b ? `dílec ${b.name}` : 'dílec'} skříně ${c?.mark ?? ''}`.trim();
@@ -53,7 +62,8 @@ function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
     return false;
   // Změna vlastní šablony (PS2) mění tvar kusů – plocha je musí znovu usadit.
   if (before.itemTemplates !== m.itemTemplates) return false;
-  if (!('worktop' in h)) return before.cabinets?.[h.board[0]] === m.cabinets?.[h.board[0]];
+  if ('board' in h) return before.cabinets?.[h.board[0]] === m.cabinets?.[h.board[0]];
+  if ('wall' in h) return before.elements === m.elements && before.wallTypes === m.wallTypes;
   const w = m.worktops?.[h.worktop];
   return (
     !!w &&
@@ -67,9 +77,37 @@ function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
  * v Archicadu); jinak null. Zaniklý hostitel kus nepřeváže – zůstane volně (RC5).
  */
 function rehosted(m: Model, it: Item, side: FaceMount['side']): FaceMount | null {
+  if (isUpright(side)) {
+    const w = itemTemplateOf(m, it)?.panel ? wallUnder(m, it.storeyId, it.point, REACH) : null;
+    return w && faceMountAt(m, it, w, 'front');
+  }
   const look = side === 'bottom' && hangsUnder(m, it) ? 'top' : side;
   const h = faceUnder(m, it.storeyId, itemCentre(m, it), look);
   return h && faceMountAt(m, it, h, side);
+}
+
+/** Jak daleko od svislé plochy smí být posunutý kus, aby na ní zůstal (mm; jako elektro prvek u stěny). */
+const REACH = 300;
+
+/** Kus posunutý dál od své svislé plochy na ni už nepatří. */
+function away(m: Model, it: Item, mount: FaceMount): boolean {
+  const f = isUpright(mount.side) ? sideFrame(m, mount.host, mount.side, mount.u) : null;
+  return !!f && Math.abs(dot(sub(it.point, f.origin), f.ey)) > REACH;
+}
+
+/**
+ * Panel na stěně po změně stěn (základ 4, stejně jako elektro prvek): jde po referenční čáře se stěnou, po
+ * rozdělení nebo zániku přejde na stěnu, která pod ním stojí. null = stěna zmizela a jiná tu není.
+ */
+function onWall(before: Model, m: Model, it: Item, mount: FaceMount): FaceMount | null {
+  if (!('wall' in mount.host)) return mount;
+  const [was, now] = [findWall(before, mount.host.wall), findWall(m, mount.host.wall)];
+  if (!was) return now ? mount : null;
+  const u = now ? (now.path === was.path ? mount.u : followOffset(mount.u, was.path, now.path)) : null;
+  if (now && u !== null && u >= -1 && u <= pathLength(now.path) + 1)
+    return u === mount.u ? mount : { ...mount, u };
+  const w = hostAt(before, m, it, it.point, now?.id);
+  return w ? faceMountAt(m, it, { wall: w.id, face: nearFace(m, w, it.point).face }, 'front') : null;
 }
 
 /** Kus na ploše po příkazu: nová poloha z hostitele, nebo nové uložení z polohy; null = kus se uvolní. */
@@ -77,7 +115,8 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
   if (untouched(before, m, it, mount.host)) return it;
   const moved = movedItself(before, it, mount);
   const again = moved || newBase(before, m, mount.host);
-  const here = again ? faceMountAt(m, it, mount.host, mount.side) : mount;
+  const at = again ? faceMountAt(m, it, mount.host, mount.side) : onWall(before, m, it, mount);
+  const here = again && at && away(m, it, at) ? null : at;
   const next = here ?? (moved ? rehosted(m, it, mount.side) : null);
   const pose = next && facePose(m, it, next);
   if (!next || !pose) return null;
@@ -87,10 +126,10 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
 }
 
 function freeNote(before: Model, m: Model, it: Item, mount: FaceMount): string {
-  const what = `Předmět ${it.mark ?? m.itemTypes?.[it.typeId]?.mark ?? ''}`.trimEnd();
-  if (faceFrame(m, mount.host, mount.side))
+  const what = itemLabel(m, it);
+  if (faceFrame(m, mount.host, mount.side, mount.u))
     return `${what} zůstal volně na místě – už neleží na ploše (${hostName(m, mount.host)}).`;
-  const gone = 'worktop' in mount.host ? 'byla smazána' : 'zanikl';
+  const gone = 'board' in mount.host ? 'zanikl' : 'byla smazána';
   return `${what} zůstal volně na místě – ${hostName(before, mount.host)} ${gone}.`;
 }
 
@@ -113,27 +152,16 @@ export function followFaces(before: Model, m: Model, notes?: string[]): Model {
   return items === m.items ? m : { ...m, items };
 }
 
-/** Všechna uložení po příkazu: přihrádky, pak plochy. */
+/** Všechna uložení po příkazu: přihrádky, plochy, pak panely mezi skříněmi. */
 export function followMounts(before: Model, m: Model, notes?: string[]): Model {
-  return followFaces(before, followSlots(before, m, notes), notes);
-}
-
-/** Uložení na hostiteli podle `map` (starý kus → jeho nástupce); bez nástupce zůstává. */
-function mappedMount(mount: ItemMount, map: ReadonlyMap<Id, Id>): ItemMount {
-  const to = (id: Id) => map.get(id) ?? id;
-  if (mount.kind === 'slot') return { ...mount, cabinetId: to(mount.cabinetId) };
-  const h = mount.host;
-  if ('board' in h) return { ...mount, host: { board: [to(h.board[0]), h.board[1]] } };
-  return { ...mount, host: { worktop: to(h.worktop), ...(h.cabinet && { cabinet: to(h.cabinet) }) } };
+  return followBetween(before, followFaces(before, followSlots(before, m, notes), notes), notes);
 }
 
 /** Předměty uložené na kusech, které přenos mezi instancemi skupiny nahradil novými (RD-17). */
 export function relinkMounts(m: Model, map: ReadonlyMap<Id, Id>): Model {
-  const held = (x: ItemMount) =>
-    x.kind === 'slot' ? [x.cabinetId] : 'board' in x.host ? [x.host.board[0]] : [x.host.worktop];
   const next = Object.values(m.items ?? {}).flatMap((it) =>
-    it.mount && held(it.mount).some((id) => map.has(id))
-      ? [[it.id, { ...it, mount: mappedMount(it.mount, map) }] as const]
+    it.mount && mountHostIds(it.mount).some((id) => map.has(id))
+      ? [[it.id, { ...it, mount: mapMount(it.mount, (id) => map.get(id) ?? id) }] as const]
       : [],
   );
   return next.length ? { ...m, items: { ...m.items, ...Object.fromEntries(next) } } : m;

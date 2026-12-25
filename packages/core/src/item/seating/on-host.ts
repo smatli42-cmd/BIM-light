@@ -25,7 +25,8 @@ export function itemsHostedBy(m: Model, hosts: readonly Id[]): HostedItem[] {
     if (!type || face?.side !== 'top') return [];
     const h = face.host;
     const on =
-      'worktop' in h ? own.has(h.worktop) || (!!h.cabinet && own.has(h.cabinet)) : own.has(h.board[0]);
+      'worktop' in h ? own.has(h.worktop) || (!!h.cabinet && own.has(h.cabinet))
+        : 'board' in h && own.has(h.board[0]);
     if (!on) return [];
     const known = 'custom' in type.source || TEMPLATES[type.source.template];
     const seat = known ? seatingOf(typeTemplate(m, type), type, it.params) : null;
