@@ -3,6 +3,7 @@
 import { planOf, type Id, type Model, type Sheet, type SiteUtility, type View } from '@bim-light/core';
 import type { BackdropAdder } from '../ui/site/add.ts';
 import type { BackdropCheck } from '../ui/site/check.ts';
+import type { LimitsFinder } from '../ui/site/limits.ts';
 import type { NetworkAsk } from '../ui/site/network-info.ts';
 import type { Net } from '../ui/terrain/wizard-data.ts';
 import type { Session } from './session.ts';
@@ -28,6 +29,8 @@ export interface SiteUi {
   tableOf: Id | null;
   adder: BackdropAdder | null;
   check: BackdropCheck | null;
+  /** Okno Ochrany a omezení v místě. */
+  limits: LimitsFinder | null;
 }
 
 const empty = (): SiteUi => ({
@@ -41,6 +44,7 @@ const empty = (): SiteUi => ({
   tableOf: null,
   adder: null,
   check: null,
+  limits: null,
 });
 
 const states = new WeakMap<Session, SiteUi>();

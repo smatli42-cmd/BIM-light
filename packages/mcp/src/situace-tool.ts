@@ -92,7 +92,7 @@ export const SITUACE_TOOLS: readonly ToolDescription[] = [
 ];
 
 /** Stažení v mostu: stejná pravidla jako v prohlížeči (jen povolené adresy, bez přesměrování, limit času). */
-async function download(r: DownloadRequest): Promise<Uint8Array> {
+export async function download(r: DownloadRequest): Promise<Uint8Array> {
   if (!isAllowedUrl(r.url)) throw new Error('Adresa není mezi povolenými službami');
   const res = await fetch(r.url, { redirect: 'error', signal: AbortSignal.timeout(r.timeoutMs) });
   if (!res.ok) throw new Error(`Služba vrátila stav ${res.status}`);
@@ -100,10 +100,10 @@ async function download(r: DownloadRequest): Promise<Uint8Array> {
   return new Uint8Array(await res.arrayBuffer());
 }
 
-type Run = (name: string, args: Record<string, unknown>) => Promise<McpResult>;
+export type Run = (name: string, args: Record<string, unknown>) => Promise<McpResult>;
 
 /** Odpověď command_run jako data; chyba příkazu letí jako výjimka s jejím textem. */
-async function call<T>(run: Run, name: string, args: Record<string, unknown>): Promise<T> {
+export async function call<T>(run: Run, name: string, args: Record<string, unknown>): Promise<T> {
   const r = await run(name, args);
   const t = r.content.find((c) => c.type === 'text');
   const data = JSON.parse(t?.type === 'text' ? t.text : 'null') as T & { error?: { message: string } };
@@ -153,11 +153,16 @@ interface Order {
   readonly viewId: string | undefined;
 }
 
+/** Dnešní den v místním čase (RRRR-MM-DD). */
+export function today(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
 /** Stáhne podklady a uloží je; výpadek jedné služby ostatní nezahodí. Jedno stažení = jeden krok Zpět. */
 async function fetchAll(run: Run, inBatch: InBatch, { parts, sheet, box, viewId }: Order) {
   const net = { download };
-  const now = new Date();
-  const day = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  const day = today();
   const mapped = parts.some((p) => p === 'parcels' || p === 'cadastre' || p === 'picture');
   const known = mapped ? await attempt(() => fetchAreas(net, box)) : [];
   const areas = Array.isArray(known) ? (known as CadastreArea[]) : undefined;

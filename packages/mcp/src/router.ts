@@ -13,6 +13,7 @@ import { exportFromApp, exportFromFile, PDF_TIMEOUT_MS } from './pdf-export/tool
 import { hasSheetRef } from './pdf/sheet-ref.ts';
 import { unverified, type ModelOutlines } from './pdf/compare-tool.ts';
 import { PDF_TOOL_NAMES } from './pdf/tools.ts';
+import { fetchSiteLimits, LIMITS_TOOL } from './limits-tool.ts';
 import { fetchBackdrops, NETWORK_TOOL, networkInfo, SITUACE_TOOL } from './situace-tool.ts';
 import { LIVE_WARNING, reloadPages, withField } from './live-reload.ts';
 import { STANDARDS_TOOL_NAMES, type CoreCall } from './standards-tools.ts';
@@ -139,6 +140,8 @@ export class Router {
     if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);
     if (t.name === DXF_TOOL) return this.importDxf(args);
     if (t.name === NETWORK_TOOL) return networkInfo(args);
+    if (t.name === LIMITS_TOOL)
+      return fetchSiteLimits(args, (name, a) => this.run('command_run', { name, args: a }));
     if (t.name === SITUACE_TOOL)
       return fetchBackdrops(
         args,

@@ -2,6 +2,7 @@
 // skládá ze zdrojů v metrech S-JTSK (EPSG 5514: osa x na východ, y na sever, v ČR obojí záporné) s výškou v Bpv,
 // proto se s domem ani se změnou ±0,000 nepřepisuje. Další etapy přidají druhy zdrojů (`points` zaměření,
 // `manual` ručně), povinné hrany, úpravy terénu a výkopy jako nepovinná pole.
+import type { SiteLimits } from '../site-plan/limits/types.ts';
 import type { Id } from '../ids/index.ts';
 
 /** Bod S-JTSK v metrech, východ a sever (záporné hodnoty): Y = −e, X = −n. */
@@ -191,4 +192,6 @@ export interface Site {
   readonly names?: SiteNames;
   /** Přípojky a přeložky nakreslené v programu. */
   readonly utilities?: readonly SiteUtility[];
+  /** Ochrany a omezení v místě stavby. */
+  readonly limits?: SiteLimits;
 }

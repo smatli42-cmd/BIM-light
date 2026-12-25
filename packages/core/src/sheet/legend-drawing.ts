@@ -39,8 +39,8 @@ function swatch(r: LegendRow, y: number, id: string): Primitive[] {
   ];
 } // prettier-ignore
 
-/** Zalomí text zdroje na šířku pole. */
-function wrap(text: string, h: number, width: number): string[] {
+/** Zalomí text na šířku pole. */
+export function wrap(text: string, h: number, width: number): string[] {
   const out: string[] = [];
   for (const word of text.split(' ')) {
     const last = out.at(-1);

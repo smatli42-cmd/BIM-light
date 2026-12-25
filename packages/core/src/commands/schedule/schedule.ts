@@ -91,7 +91,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'umístění stěna / nábytek, Ks – i přístroje v nábytku) / footings (základy: pasy po částech, deska a štěrk; délka, beton m³, ' +
     'ztracené bednění a bednění boků m², +3,5 % do výkopu zvlášť) / plots (pozemky: vztah ke stavbě, výměra a druh z katastru, ' +
     'čím dotčené, okolí do 20 m; vlastník jen ručně) / site-legend (legenda situace podle viditelných ' +
-    'podkladů, filtr viewId), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
+    'podkladů, filtr viewId) / site-limits (ochrany a omezení v místě se zdroji a dnem), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'Bez sloupců dostane všechna pole zdroje.',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),

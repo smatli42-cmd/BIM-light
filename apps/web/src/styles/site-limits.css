@@ -1,0 +1,52 @@
+/* Okno Ochrany a omezení v místě (schválená maketa OM1); rozměry makety v px / 12 = rem. */
+.sp-limits .tw-map {
+  flex: none;
+  width: 35.83rem;
+}
+.sp-limit-photo {
+  opacity: 0.75;
+}
+.sp-limits .sp-limit-place {
+  fill: color-mix(in srgb, var(--danger) 18%, transparent);
+  stroke: var(--danger);
+  stroke-width: 2;
+}
+.sp-limits-side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.17rem 1.67rem;
+  overflow: auto;
+}
+.sp-limit {
+  display: grid;
+  grid-template-columns: 1.5rem 24.33rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  min-height: 3.08rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.sp-limit b {
+  font-weight: 600;
+}
+.sp-limit small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: right;
+}
+.sp-limit small i {
+  display: block;
+  font-style: normal;
+}
+.sp-limit-run {
+  color: var(--muted);
+}
+.sp-limits .dropdown-menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+  max-height: 60vh;
+  overflow: auto;
+}

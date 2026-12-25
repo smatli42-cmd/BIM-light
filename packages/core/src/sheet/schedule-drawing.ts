@@ -8,8 +8,9 @@ import type { Model } from '../model/types.ts';
 import type { ScheduleTable } from '../schedule/compute.ts';
 import { formatCell } from '../schedule/fields.ts';
 import { scheduleTable } from '../schedule/table.ts';
-import { drawSiteLegend } from './legend-drawing.ts';
+import { drawSiteLegend, wrap } from './legend-drawing.ts';
 import { sheetLook, type SheetLook } from './look.ts';
+import { drawNotes } from './schedule-notes.ts';
 
 /** Rezerva na širší písmo v prohlížeči (jako text-place.ts). */
 const WIDE_FONT = 1.25;
@@ -31,11 +32,20 @@ function cellTexts(t: ScheduleTable): string[][] {
   );
 }
 
-function columnWidths(t: ScheduleTable, rows: string[][], look: SheetLook): number[] {
+/** Buňka po řádcích textu: dlouhý text sloupce s `wrapMm` se zalomí. */
+const cellLines = (t: ScheduleTable, rows: string[][], h: number): string[][][] =>
+  rows.map((r, k) =>
+    r.map((s, i) => {
+      const wide = t.rows[k]?.kind === 'group' ? undefined : t.columns[i]?.wrapMm;
+      return wide && s ? wrap(s, h * (WIDE_FONT / 1.15), wide) : [s];
+    }),
+  );
+
+function columnWidths(t: ScheduleTable, rows: string[][][], look: SheetLook): number[] {
   const h = look.g.valueHeight;
   return t.columns.map((c, i) => {
     const items = rows.filter((_, k) => t.rows[k]?.kind !== 'group');
-    const texts = [head(c), ...items.map((r) => r[i] ?? '')];
+    const texts = [head(c), ...items.flatMap((r) => r[i] ?? '')];
     const w = Math.max(...texts.map((s) => textWidth(s, h) * WIDE_FONT));
     return Math.ceil(w + 2 * PAD * h);
   });
@@ -75,6 +85,23 @@ function cellText(c: Cell, look: SheetLook, id: Id): Primitive {
   };
 }
 
+/** Čáry tabulky: `ys` = vodorovné čáry shora dolů, `xs` = svislé zleva doprava. */
+function gridLines(t: ScheduleTable, xs: number[], ys: number[], look: SheetLook, id: Id): Primitive[] {
+  const [total, bottom] = [xs.at(-1) ?? 0, ys.at(-1) ?? 0];
+  const out = ys.map((y, k) => line([0, y], [total, y], k <= 1 ? look.block : look.grid, id));
+  out.push(line([0, 0], [0, bottom], look.block, id));
+  out.push(line([total, 0], [total, bottom], look.block, id));
+  // Vnitřní svislé čáry po řádcích: záhlaví skupiny je jedna buňka přes celou šířku.
+  [null, ...t.rows].forEach((r, k) => {
+    if (r?.kind === 'group') return;
+    for (const x of xs.slice(1, -1)) out.push(line([x, ys[k] ?? 0], [x, ys[k + 1] ?? 0], look.grid, id));
+  });
+  return out;
+}
+
+/** Řádkování zalomeného textu = výška písma × LINE. */
+const LINE = 1.5;
+
 /** Kresba tabulky výkazu; výkaz chybí = null. */
 export function drawScheduleTable(m: Model, scheduleId: Id): Drawing | null {
   const def = m.schedules[scheduleId];
@@ -84,34 +111,28 @@ export function drawScheduleTable(m: Model, scheduleId: Id): Drawing | null {
   const look = sheetLook(m.display);
   const h = look.g.valueHeight;
   const rowH = h * ROW;
-  const rows = cellTexts(t);
-  const widths = columnWidths(t, rows, look);
-  const xs = widths.reduce<number[]>((a, w) => [...a, (a.at(-1) ?? 0) + w], [0]);
+  const rows = [t.columns.map((c) => [head(c)]), ...cellLines(t, cellTexts(t), h)];
+  const xs = columnWidths(t, rows.slice(1), look).reduce<number[]>(
+    (a, w) => [...a, (a.at(-1) ?? 0) + w],
+    [0],
+  );
   const total = xs.at(-1) ?? 0;
-  const bottom = -rowH * (rows.length + 1);
-  const prims: Primitive[] = [];
-  const text = (row: string[], y: number, bold: boolean, numeric: (i: number) => boolean) =>
-    row.forEach((s, i) => {
-      if (!s) return;
-      const right = numeric(i);
+  const lines = rows.map((r) => Math.max(1, ...r.map((c) => c.length)));
+  // Bez zalomení přesně násobky výšky řádku.
+  const more = (k: number) => lines.slice(0, k).reduce((s, n) => s + (n - 1), 0) * h * LINE;
+  const ys = [...rows, null].map((_, k) => -rowH * k - more(k));
+  const texts = rows.flatMap((row, k) => {
+    const kind = k ? t.rows[k - 1]?.kind : 'head';
+    return row.flatMap((cell, i) => {
+      const right = !!k && kind !== 'group' && !!t.columns[i]?.unit;
       const x = right ? (xs[i + 1] ?? total) - PAD * h : (xs[i] ?? 0) + PAD * h;
-      prims.push(cellText({ x, y, text: s, bold, right }, look, scheduleId));
+      return cell.flatMap((text, n) => {
+        const y = (ys[k] ?? 0) - rowH / 2 - n * h * LINE;
+        return text ? [cellText({ x, y, text, bold: kind !== 'item', right }, look, scheduleId)] : [];
+      });
     });
-  text(t.columns.map(head), -rowH / 2, true, () => false);
-  rows.forEach((r, k) => {
-    const kind = t.rows[k]?.kind;
-    const numeric = (i: number) => kind !== 'group' && !!t.columns[i]?.unit;
-    text(r, -rowH * (k + 1.5), kind !== 'item', numeric);
   });
-  for (let k = 0; k <= rows.length + 1; k++)
-    prims.push(line([0, -rowH * k], [total, -rowH * k], k <= 1 ? look.block : look.grid, scheduleId));
-  prims.push(line([0, 0], [0, bottom], look.block, scheduleId));
-  prims.push(line([total, 0], [total, bottom], look.block, scheduleId));
-  // Vnitřní svislé čáry po řádcích: záhlaví skupiny je jedna buňka přes celou šířku.
-  [null, ...t.rows].forEach((r, k) => {
-    if (r?.kind === 'group') return;
-    for (const x of xs.slice(1, -1))
-      prims.push(line([x, -rowH * k], [x, -rowH * (k + 1)], look.grid, scheduleId));
-  });
-  return { scale: 1, primitives: prims };
+  const table = [...texts, ...gridLines(t, xs, ys, look, scheduleId)];
+  const notes = t.notes?.length ? drawNotes(t.notes, total, ys.at(-1) ?? 0, look, scheduleId) : null;
+  return { scale: 1, primitives: notes ? [notes.mask, ...table, ...notes.texts] : table };
 }

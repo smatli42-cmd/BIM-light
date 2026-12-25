@@ -10,6 +10,7 @@ import { activeTabOf, openSchedule } from '../../session/section-windows.ts';
 const NAMES: Partial<Record<ScheduleSource, string>> = {
   furniture: 'Výpis nábytku',
   footings: 'Výkaz základů',
+  'site-limits': 'Ochrany a omezení v místě',
 };
 
 export function Schedules({ s }: { s: Session }) {

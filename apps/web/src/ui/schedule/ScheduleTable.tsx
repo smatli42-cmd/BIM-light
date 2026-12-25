@@ -38,6 +38,11 @@ export function ScheduleTable({ t }: { t: Table }) {
           )}
         </tbody>
       </table>
+      {t.notes?.map((n) => (
+        <p key={n} class="muted" data-testid="schedule-note">
+          {n}
+        </p>
+      ))}
     </div>
   );
 }
