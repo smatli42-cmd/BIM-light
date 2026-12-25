@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { areasAnswer } from '../src/ui/terrain/fake-cuzk-map.ts';
 import { answer } from '../src/ui/terrain/fake-cuzk.ts';
-import { expect, test, type Page } from './base.ts';
+import { expect, test, type Locator, type Page } from './base.ts';
 
 const CUZK = /(ags|services|dmvs)\.cuzk\.gov\.cz/;
 
@@ -23,6 +23,23 @@ async function fakeNet(page: Page, state: { noPhoto?: boolean; noMap?: boolean; 
   return asked;
 }
 
+/** Počet čar hotové kresby: plátno je vidět dřív, než se poprvé vykreslí, a po přiblížení na výřez se kreslí znovu. */
+async function settledCount(canvas: Locator): Promise<number> {
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const n = Number(await canvas.getAttribute('data-primitives'));
+        const same = n > 0 && n === last;
+        last = n;
+        return same;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
+  return last;
+}
+
 async function openSite(page: Page) {
   await page.setViewportSize({ width: 1600, height: 950 });
   await page.goto('./?ukazka=situace');
@@ -36,7 +53,7 @@ test('navrh-situace S1 3, 5, 8: číslo táhnu a vrátím, snímek zeslabím, po
   await expect(page.getByTestId('hint')).toHaveText(/^Zdroj: ČÚZK, 2026, CC BY 4\.0/);
   // Vypnutý snímek změní kresbu, zapnutý ji vrátí.
   const canvas = page.getByTestId('site-canvas');
-  const all = Number(await canvas.getAttribute('data-primitives'));
+  const all = await settledCount(canvas);
   await page.getByTestId('backdrop-on-photo').uncheck();
   await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeLessThan(all);
   await page.getByTestId('backdrop-on-photo').check();
@@ -197,7 +214,7 @@ test('navrh-situace S3 1, 3: sítě po druzích, stálé upozornění, správce 
   const warning = page.getByTestId('network-warning');
   await expect(warning).toContainText('Sítě jsou orientační. Nenahrazují vyjádření správců');
   const canvas = page.getByTestId('site-canvas');
-  const all = Number(await canvas.getAttribute('data-primitives'));
+  const all = await settledCount(canvas);
   await page.getByTestId('network-on-gas').uncheck();
   await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeLessThan(all);
   await expect(page.getByTestId('network-on-water')).toBeChecked();
