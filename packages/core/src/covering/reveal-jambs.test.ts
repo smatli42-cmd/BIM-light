@@ -72,4 +72,40 @@ describe('navrh-nastaveni-zobrazeni / ostění: povrch místnosti v ostění', (
       if (x.jambPart === 'sill') expect(n.z).toBeCloseTo(1, 6);
     }
   });
+
+  it('navrh-nastaveni-zobrazeni / ostění: obklad do 1500 pokryje v šikmém ostění a v oblouku jen část pod 1500', () => {
+    for (const [template, splay] of [
+      ['okno-1k', 100],
+      ['okno-oblouk', 0],
+    ] as const) {
+      const reveals = splay ? { interior: { kind: 'splay', width: splay } } : {};
+      const s = scene(template, { reveals });
+      const roomId = Object.keys(s.f.model.rooms)[0]!;
+      const whole = areaOf(s, 'jamb');
+      const typeId = 'cov-tiling-300x600';
+      s.f.run('covering.setZones', {
+        roomId,
+        zones: [
+          { typeId, top: 1500 },
+          { typeId: null, top: null },
+        ],
+      });
+      const jambs = s.surfaces().filter((x) => x.place === 'jamb');
+      const side = jambs.filter((x) => x.jambPart === 'left' && x.typeId === typeId);
+      const sill = s.f.model.openings[s.id]!.sill;
+      const deep = Math.hypot(s.depth, splay);
+      expect(side.reduce((a, x) => a + x.area, 0) / 1e4).toBeCloseTo(((1500 - sill) * deep) / 1e4, 0);
+      expect(jambs.reduce((a, x) => a + x.area, 0) / 1e2).toBeCloseTo(whole / 1e2, 0);
+      expect(new Set(jambs.map((x) => x.id)).size).toBe(jambs.length);
+    }
+  });
+
+  it('navrh-nastaveni-zobrazeni / ostění: část tvarovaného okna nad stropem místnosti se nepočítá', () => {
+    const s = scene('okno-oblouk');
+    const roomId = Object.keys(s.f.model.rooms)[0]!;
+    const sill = s.f.model.openings[s.id]!.sill;
+    s.f.run('room.update', { roomId, top: { kind: 'height', value: sill + 800 } });
+    expect(areaOf(s, 'jamb', 'left') / 1e3).toBeCloseTo((800 * s.depth) / 1e3, 0);
+    expect(areaOf(s, 'jamb', 'head')).toBe(0);
+  });
 });

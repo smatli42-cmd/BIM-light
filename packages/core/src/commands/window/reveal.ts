@@ -30,13 +30,11 @@ function merged(
   old: RevealWraps | undefined,
   p: { exterior?: RevealWrap | 'type'; interior?: RevealWrap | 'type' },
 ) {
-  const next: { exterior?: RevealWrap; interior?: RevealWrap } = { ...old };
-  for (const side of ['exterior', 'interior'] as const) {
-    const v = p[side];
-    if (v === 'type') delete next[side];
-    else if (v) next[side] = v;
-  }
-  return Object.keys(next).length ? next : undefined;
+  const next = (['exterior', 'interior'] as const).flatMap((side) => {
+    const v = p[side] ?? old?.[side];
+    return v && v !== 'type' ? [[side, v] as const] : [];
+  });
+  return next.length ? (Object.fromEntries(next) as RevealWraps) : undefined;
 }
 
 interface SetReveal {

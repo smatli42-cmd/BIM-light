@@ -104,7 +104,9 @@ function restyleLine(line: Line, all: readonly Region[]): Primitive[] {
 const restyle = (lines: readonly Primitive[], all: readonly Region[]): Primitive[] =>
   all.length ? lines.flatMap((p) => (p.kind === 'line' ? restyleLine(p, all) : [p])) : [...lines];
 
-const kindOf = (fn: string | undefined): RevealKind => (fn === 'finish' ? 'finish' : 'insulation');
+/** Položka stylu vrstvy; jádro jen když se zalamuje (lícová přizdívka), jinak žádná. */
+const kindOf = (fn: string | undefined, reveal: string | undefined): RevealKind | null =>
+  fn === 'insulation' || fn === 'finish' ? fn : reveal === 'wrap' ? 'finish' : null;
 
 /** Světlost stavebního otvoru v půdorysu ve výšce `z` nad jeho spodkem. */
 function roughPlan(r: OpeningReveal, z: number): Vec2[][] {
@@ -129,7 +131,9 @@ export function restylePlanLines(
     const z = level >= lv.bottom && level <= lv.top ? level - lv.bottom : (lv.top - lv.bottom) / 2;
     return regions(look, roughPlan(r, z), (kind) =>
       merged(
-        geom.layers.filter((l) => kindOf(l.span.layer.function) === kind).flatMap((l) => [...l.polygons]),
+        geom.layers
+          .filter((l) => kindOf(l.span.layer.function, l.span.layer.reveal) === kind)
+          .flatMap((l) => [...l.polygons]),
       ),
     );
   });
@@ -152,7 +156,7 @@ export function restyleSectionLines(
     const hole = holeInSection(r.place, r.profile(NO_INSET), f, r.faces[0] - 1, r.faces[1] + 1);
     return regions(look, hole, (kind) =>
       own
-        .filter((p) => kindOf(p.fn) === kind)
+        .filter((p) => kindOf(p.fn, r.layers[p.layer ?? -1]?.reveal) === kind)
         .reduce<PlanePolygon[]>((a, p) => unionAll(a, [...p.shapes]), []),
     );
   });

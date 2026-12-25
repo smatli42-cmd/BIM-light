@@ -5,6 +5,7 @@ import { frameLayers, type FrameLayer } from '../junction/frame.ts';
 import type { Model } from '../model/types.ts';
 import { openingLevels, openingSpan, sillAboveStorey } from '../opening/geometry.ts';
 import {
+  DEFAULT_INSULATION_OVERLAP,
   insulationOverlapSetting,
   insulationRevealSetting,
   revealWrapSetting,
@@ -96,9 +97,12 @@ function sideOf(model: Model, p: FillPlace, side: 'exterior' | 'interior'): Reve
     : false;
   return {
     on: revealWrapSetting(model, o, side) === 'wall',
-    exterior: side === 'exterior',
+    // Prázdný otvor nemá vnější stranu okna: zateplení se zalomí jen s příznakem vrstvy, výchozí tloušťkou.
+    exterior: !!o.fill && side === 'exterior',
     overlap: o.fill && side === 'exterior' ? insulationOverlapSetting(model, o) : 0,
-    insulation: o.fill ? Math.max(insulationRevealSetting(model, o), insulationOverlapSetting(model, o)) : 0,
+    insulation: o.fill
+      ? Math.max(insulationRevealSetting(model, o), insulationOverlapSetting(model, o))
+      : DEFAULT_INSULATION_OVERLAP,
     bottom: p.aboveFloor > 0 && !board,
   };
 }
@@ -122,7 +126,7 @@ function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
   // Styl pohledu smí omítku nebo zateplení v ostění skrýt (style.ts): vrstva pak končí na hraně otvoru.
   const hide = hiddenReveal(o);
   const layers = frameLayers(model, wall, fracAt(wall, (place.s0 + place.s1) / 2)).map((l) =>
-    hide.has(l.finish ? 'finish' : 'insulation') ? { ...l, reveal: 'stop' as const } : l,
+    hide.has(l.insulation ? 'insulation' : 'finish') ? { ...l, reveal: 'stop' as const } : l,
   );
   const [ext, int] = [sideOf(model, place, 'exterior'), sideOf(model, place, 'interior')];
   const outsideLow = place.inward > 0;

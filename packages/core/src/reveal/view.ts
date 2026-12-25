@@ -21,12 +21,14 @@ export function openingInView(model: Model, o: Opening, wall: Wall, f: SectionFr
   if (!r) return null;
   const { place: p, layers } = r;
   const depth = (v: number) => toFrame(f, planPoint(p, p.width / 2, v)).d;
-  const v = depth(0) <= depth(p.thickness) ? 0 : p.thickness;
+  // Líce pásu, ve kterém se díváme: ustoupený sokl neleží v hloubce 0 od líce okna.
+  const [front, back] = r.faces;
+  const v = depth(front) <= depth(back) ? front : back;
   const at = (x: number) => toFrame(f, planPoint(p, x, v)).u;
   if (Math.abs(at(p.width) - at(0)) < 0.3 * p.width) return null;
   const face = layers.findIndex((_, i) => {
     const [a, b] = r.range(i);
-    return v > 0 ? b > v - 0.5 : a < 0.5;
+    return v === back ? b > v - 0.5 : a < v + 0.5;
   });
   const own = r.stack.own[face] ?? NO_INSET;
   if (!r.shaped && own.side <= 0 && own.bottom <= 0) return null;

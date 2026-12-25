@@ -3,7 +3,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { OpeningFace, RevealStep } from '../reveal/face.ts';
 import { v3, type PlaneFrame, type Vec3 } from './frame.ts';
-import { difference, planePolygon, type PlanePolygon } from './polygon.ts';
+import { difference, intersectPolys, planePolygon, type PlanePolygon } from './polygon.ts';
 import type { JambPart } from './surface-types.ts';
 
 export interface JambFacet {
@@ -38,6 +38,28 @@ const flat = (f: PlaneFrame, q: Vec3): Vec2 => {
   const d = minus(q, f.origin);
   return { x: dot(d, f.u), y: dot(d, f.v) };
 };
+
+/** Výškový rozsah plošky nad ±0,000. */
+export function heightsOf({ frame: f, polygons }: JambFacet): readonly [number, number] {
+  const zs = polygons.flatMap((p) => p.outer.map((q) => f.origin.z + q.x * f.u.z + q.y * f.v.z));
+  return [Math.min(...zs), Math.max(...zs)];
+}
+
+/** Část plošky mezi výškami `lo` a `hi` nad ±0,000 (zóny obkladu, strop místnosti); vodorovná zůstane celá. */
+export function clipHeight(facet: JambFacet, lo: number, hi: number): PlanePolygon[] {
+  const { frame: f, polygons } = facet;
+  const [z0, z1] = heightsOf(facet);
+  const slope = Math.hypot(f.u.z, f.v.z);
+  if (slope < 1e-6 || (z0 >= lo - 0.01 && z1 <= hi + 0.01)) return polygons;
+  // Směr stoupání v rovině a kolmo k němu; pruh mezi výškami je obdélník přes celou plošku.
+  const up = { x: f.u.z / slope, y: f.v.z / slope };
+  const far = 1e6;
+  const at = (z: number, side: number): Vec2 => {
+    const t = (z - f.origin.z) / slope;
+    return { x: up.x * t - up.y * side, y: up.y * t + up.x * side };
+  };
+  return intersectPolys(polygons, planePolygon([at(lo, far), at(lo, -far), at(hi, -far), at(hi, far)]));
+}
 
 /** Která část ostění hrana obrysu je. */
 function partOf(ring: readonly Vec2[], a: Vec2, b: Vec2): JambPart {

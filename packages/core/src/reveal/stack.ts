@@ -4,7 +4,7 @@
 //
 // Od jádra ven se tloušťky v ostění sčítají: vnější izolace (přetažení přes rám), na ní povrchy. Vrstva,
 // která se nezalomí, končí na hraně toho, co je pod ní. Povrch zahne, když je u líce (před první vrstvou
-// jiné funkce); s příznakem `reveal: 'wrap'` každá vrstva před jádrem, s `'stop'` žádná.
+// jiné funkce); s příznakem `reveal: 'wrap'` každá vrstva před jádrem (i proti typu stěny), s `'stop'` žádná.
 import type { FrameLayer } from '../junction/frame.ts';
 import type { LayerWrap } from '../wall-type/types.ts';
 
@@ -83,23 +83,33 @@ interface SidePlan {
   readonly outward: readonly FrameLayer[];
   /** Vrstvy, které se zalomí vlastní tloušťkou. */
   readonly bent: ReadonlySet<number>;
+  /** Izolace s příznakem „zalomit“. */
+  readonly lined: ReadonlySet<number>;
 }
+
+const indexes = (ls: readonly FrameLayer[]): ReadonlySet<number> => new Set(ls.map((l) => l.index));
 
 function sidePlan(sorted: readonly FrameLayer[], dir: Dir, side: RevealSide, byWall: boolean): SidePlan {
   const outer = outerLayers(sorted, dir);
   const first = outer.findIndex((l) => !l.finish);
   const face = first < 0 ? outer.length : first;
-  const bent = outer.filter((l, i) => side.on && byWall && !l.insulation && bends(l, i < face));
-  return { dir, side, outward: [...outer].reverse(), bent: new Set(bent.map((l) => l.index)) };
+  const bent = outer.filter(
+    (l, i) => side.on && !l.insulation && (byWall || l.reveal === 'wrap') && bends(l, i < face),
+  );
+  const lined = outer.filter((l) => side.on && l.insulation && l.reveal === 'wrap');
+  return { dir, side, outward: [...outer].reverse(), bent: indexes(bent), lined: indexes(lined) };
 }
 
 /** Kam zalomení strany dosáhne v tloušťce stěny: líc rámu, nebo u prázdného otvoru polovina těla. */
 function limits(sorted: readonly FrameLayer[], low: SidePlan, high: SidePlan, frame: RevealInput['frame']) {
-  const body = sorted.filter((l) => !low.bent.has(l.index) && !high.bent.has(l.index));
+  // U prázdného otvoru není ani zalomená izolace „tělo“, přes které vrstvy z obou stran dojdou do poloviny.
+  const goes = (p: SidePlan, l: FrameLayer) => p.bent.has(l.index) || (!frame && p.lined.has(l.index));
+  const body = sorted.filter((l) => !goes(low, l) && !goes(high, l));
   const lo = Math.min(...body.map((l) => l.lo));
   const hi = Math.max(...body.map((l) => l.hi));
   if (frame) return { low: Math.min(frame[0], hi), high: Math.max(frame[1], lo) };
-  const mid = !low.bent.size ? lo : !high.bent.size ? hi : (lo + hi) / 2;
+  const some = (p: SidePlan) => p.bent.size + p.lined.size > 0;
+  const mid = !some(low) ? lo : !some(high) ? hi : (lo + hi) / 2;
   return { low: mid, high: mid };
 }
 

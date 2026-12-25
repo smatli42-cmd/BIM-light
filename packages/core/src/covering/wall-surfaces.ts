@@ -71,8 +71,8 @@ export function faceOpenings(
     .filter((o) => statuses.includes(o.status) && (o.kind === 'through' || o.side === run.side))
     .flatMap((o) => {
       const lv = openingLevels(model, o, wall);
-      const own = openingFace(model, o, wall, side);
-      // Omítka zalomená do ostění otvor zmenší (O1).
+      // Omítka zalomená do ostění otvor zmenší (O1); otvor vlastního tvaru bez okna ostění nemá.
+      const own = o.profile.kind === 'rect' ? openingFace(model, o, wall, side) : null;
       const { side: d, bottom } = own?.inset ?? { side: 0, bottom: 0 };
       const v0 = lv.bottom - floorZ + bottom;
       const v1 = lv.top - floorZ - d;

@@ -1,5 +1,6 @@
 // Dotaz na ostění otvoru pro AI (etapa O1): které vrstvy stěny se do ostění zalomí, jak silné a hluboké jsou
 // a jakou mají plochu; vedle toho platné nastavení otvoru (přepis, jinak typ).
+import { fail } from '../commands/types.ts';
 import { S } from '../commands/schema.ts';
 import {
   insulationOverlapSetting,
@@ -22,8 +23,7 @@ export const openingRevealQuery = defineQuery<{ openingId: string }, unknown>({
   group: 'Okno',
   params: S.object({ openingId: S.id }, ['openingId']),
   run: (m, p) => {
-    const o = m.openings[p.openingId];
-    if (!o) throw new Error(`Otvor ${p.openingId} neexistuje`);
+    const o = m.openings[p.openingId] ?? fail('not-found', `Otvor ${p.openingId} neexistuje`);
     return {
       openingId: o.id,
       exterior: revealWrapSetting(m, o, 'exterior'),

@@ -97,12 +97,14 @@ describe(P, () => {
     if (!t) throw new Error('chybí typ');
     const cut = dormerTypeCut(dormerSample(e.model, t), -300, 4200);
     const xs = new Map<number, number>();
-    for (const p of cut.front)
-      if (p.layer !== null)
-        xs.set(
-          p.layer,
-          Math.min(...p.shapes.flatMap((s) => s.outer.map((q) => q.x)), xs.get(p.layer) ?? Infinity),
-        );
+    for (const p of cut.front) {
+      if (p.layer === null) continue;
+      // Poloha vrstvy u paty čela: v nadpraží vnitřní povrch pokračuje ostěním až k rámu okna (O1).
+      const points = p.shapes.flatMap((s) => s.outer);
+      const foot = Math.min(...points.map((q) => q.y));
+      const x = Math.min(...points.filter((q) => q.y < foot + 1).map((q) => q.x));
+      xs.set(p.layer, Math.min(x, xs.get(p.layer) ?? Infinity));
+    }
     const layers = e.model.wallTypes[t.frontWallTypeId]?.bands[0]?.layers ?? [];
     const names = [...xs]
       .sort((a, b) => a[1] - b[1])

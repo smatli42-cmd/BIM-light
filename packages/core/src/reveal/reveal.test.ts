@@ -13,8 +13,10 @@ import { shapeArea } from '../solids-3d/slice.ts';
 import { fixture } from '../testing/fixture.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { WallLayer } from '../wall-type/types.ts';
+import { wallGeometryBands } from '../wall/geometry-bands.ts';
 import { fillPlace } from '../window/place.ts';
 import { revealAreas } from './area.ts';
+import { openingInView } from './view.ts';
 
 const [W, H] = [1000, 1500];
 /** Omítka 15, zdivo 300, EPS 150, vnější omítka 10; rám 70 mm za lícem zdiva (hloubka 230 od vnějšího líce). */
@@ -297,5 +299,51 @@ describe('ostění O1: vrstvy stěny v ostění otvoru', () => {
     // Řez 20 mm uvnitř otvoru jde zateplením v ostění po celé výšce okna v obou pásech.
     const span = cut(s.op().offset + 20).flatMap((p) => p.shapes.flatMap((x) => x.outer.map((q) => q.y)));
     expect(Math.min(...span)).toBeLessThan(s.op().sill + 1);
+  });
+
+  it('navrh-nastaveni-zobrazeni / ostění: sokl v pohledu – díra je v obou pásech zmenšená o přetažení a omítku', () => {
+    const s = setup();
+    s.f.run('wallType.addBand', { typeId: s.typeId, height: 1500 });
+    s.f.run('wallType.setBand', { typeId: s.typeId, bandIndex: 0, recess: 50 });
+    const line = { kind: 'elevation', depth: null };
+    const views = [
+      [vec(0, -2000), vec(6000, -2000)],
+      [vec(6000, 3000), vec(0, 3000)],
+    ];
+    const outside = views.map((points) => {
+      const f = sectionFrame({ ...line, points } as unknown as Section);
+      const wall = s.f.wall(s.w);
+      return wallGeometryBands(s.f.model, wall).map((b) => {
+        const { hole } = openingInView(b.model, s.op(), b.wall, f)!;
+        const xs = hole.map((q) => q.x);
+        return Math.round(Math.max(...xs) - Math.min(...xs));
+      });
+    });
+    // Zevnitř omítka 15, zvenku přetažení 30 a omítka 10 – sokl i hlavní pás stejně.
+    expect(outside.map((x) => [...new Set(x)]).sort()).toEqual([[W - 30], [W - 80]].sort());
+  });
+
+  it('navrh-nastaveni-zobrazeni / ostění: „zalomit“ u vrstvy má přednost před typem stěny a platí i pro prázdný otvor', () => {
+    const s = setup();
+    s.f.run('wallType.setWrap', { typeId: s.typeId, openings: 'none' });
+    const kinds = () => revealAreas(s.f.model, s.op()).map((r) => r.layer);
+    expect(kinds()).not.toContain(0);
+    s.f.run('wallType.updateLayer', { typeId: s.typeId, layerIndex: 0, reveal: 'wrap' });
+    expect(kinds()).toContain(0);
+    // Prázdný otvor: zateplení se zalomí jen s příznakem „ano“, do poloviny stěny, 30 mm.
+    const [hole] = s.f.run('opening.create', {
+      wallId: s.w,
+      offset: 500,
+      width: 1000,
+      height: 1200,
+      sill: 900,
+    });
+    const own = () =>
+      revealAreas(s.f.model, s.f.model.openings[hole!]!).filter((r) => r.kind === 'insulation');
+    expect(own()).toEqual([]);
+    s.f.run('wallType.updateLayer', { typeId: s.typeId, layerIndex: 2, reveal: 'wrap' });
+    expect(own().map((r) => r.thickness)).toEqual([30]);
+    // Od zdiva (315) do poloviny mezi vnitřním lícem zdiva a nezalomenou vnější omítkou (15 + 475) / 2.
+    expect(own()[0]!.depth).toBeCloseTo(315 - 245, 3);
   });
 });

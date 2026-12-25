@@ -10,9 +10,9 @@ import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
 import type { FaceRun } from './faces.ts';
 import { verticalPlane, v3, type PlaneFrame } from './frame.ts';
-import { clipRect, planePolygon, polygonsArea, rect } from './polygon.ts';
+import { clipRect, planePolygon, polygonsArea, rect, type PlanePolygon } from './polygon.ts';
 import type { OpeningFace } from '../reveal/face.ts';
-import { shapedJambs } from './shaped-jambs.ts';
+import { clipHeight, heightsOf, shapedJambs } from './shaped-jambs.ts';
 import type { CoveringSurface, JambPart } from './surface-types.ts';
 import type { FaceOpening } from './wall-surfaces.ts';
 import { zoneBandAt, zoneBands, zonesFor, type ZoneBand } from './zones.ts';
@@ -86,22 +86,33 @@ function parts(fo: FaceOpening, run: FaceRun, depth: number, vb: number, vt: num
 
 type JambBase = Omit<CoveringSurface, 'id' | 'typeId' | 'polygons' | 'frame' | 'area'>;
 
-/** Ostění tvarovaného otvoru po ploškách; bez `jambAt` – spárořez ze stěny na oblouk nenavazuje. */
+/** Ostění tvarovaného otvoru po ploškách rozdělených do zón a oříznutých stropem; bez `jambAt` – spárořez ze stěny na oblouk nenavazuje. */
 function facetSurfaces(
   face: OpeningFace,
   base: JambBase,
   bottom: number,
   bands: readonly ZoneBand[],
-  level: { floorZ: number; vb: number },
+  level: { floorZ: number; vb: number; vt: number },
 ): CoveringSurface[] {
-  return shapedJambs(face, bottom).flatMap(({ part, frame, polygons, z }, i) => {
-    const v = z - level.floorZ;
-    const b = zoneBandAt(bands, v);
-    // Ploška nad stropem místnosti a spodek dveří v podlaze do povrchů nepatří.
-    if (!b || (part === 'sill' && v <= level.vb + 1)) return [];
-    const id = `${base.roomId}/jamb/${base.openingId}/${part}-${i}/${b.index}`;
-    const own = { id, zone: b.index, jambPart: part, typeId: b.typeId ?? null };
-    return [{ ...base, ...own, polygons, frame, area: polygonsArea(polygons) }];
+  return shapedJambs(face, bottom).flatMap((facet, i) => {
+    const { part, frame } = facet;
+    const [low, high] = heightsOf(facet).map((z) => z - level.floorZ) as [number, number];
+    const surface = (b: ZoneBand, polygons: readonly PlanePolygon[]): CoveringSurface => {
+      const id = `${base.roomId}/jamb/${base.openingId}/${part}-${i}/${b.index}`;
+      const own = { id, zone: b.index, jambPart: part, typeId: b.typeId ?? null };
+      return { ...base, ...own, polygons, frame, area: polygonsArea(polygons) };
+    };
+    if (high - low < 1) {
+      // Vodorovná ploška patří zóně, do které míří; nad stropem a v podlaze (spodek dveří) do povrchů nepatří.
+      const b = zoneBandAt(bands, part === 'sill' ? low + 1 : low - 1);
+      return b && low > level.vb + 1 && low < level.vt - 1 ? [surface(b, facet.polygons)] : [];
+    }
+    return bands.flatMap((b) => {
+      const [lo, hi] = [Math.max(b.v0, level.vb), Math.min(b.v1, level.vt)];
+      if (Math.min(hi, high) - Math.max(lo, low) < 0.01) return [];
+      const polygons = clipHeight(facet, lo + level.floorZ, hi + level.floorZ);
+      return polygons.length ? [surface(b, polygons)] : [];
+    });
   });
 }
 
