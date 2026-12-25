@@ -1,11 +1,14 @@
 // Stav rozhraní terénu (T1a): výběr terénu a otevřený průvodce. Terén není prvek podlaží, proto není v registru
 // druhů výběru; vybraný zůstává, dokud se nezmění výběr prvků nebo nástroj.
 import { terrainLineAt, type Primitive, type Vec2 } from '@bim-light/core';
+import type { SurveyWork } from '../ui/terrain/survey-work.ts';
 import type { TerrainWizard } from '../ui/terrain/wizard.ts';
 import type { Session } from './session.ts';
 
 interface TerrainUi {
   wizard: TerrainWizard | null;
+  /** Průvodce zaměřením; je-li otevřený, má přednost. */
+  survey: SurveyWork | null;
   /** Verze výběru, při které byl terén vybraný; null = není. */
   selectedAt: number | null;
 }
@@ -14,7 +17,7 @@ const states = new WeakMap<Session, TerrainUi>();
 
 export function terrainUi(s: Session): TerrainUi {
   let st = states.get(s);
-  if (!st) states.set(s, (st = { wizard: null, selectedAt: null }));
+  if (!st) states.set(s, (st = { wizard: null, survey: null, selectedAt: null }));
   return st;
 }
 

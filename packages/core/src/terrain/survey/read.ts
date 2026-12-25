@@ -47,9 +47,10 @@ export interface SurveyResult {
   readonly facts: SurveyFacts;
   readonly ask?: SurveyAsk;
   readonly pairing?: Pairing;
-  /** U výkresu: bod kresby → index v `points` (−1 = vynechaný). */
-  readonly ofMark?: ReadonlyMap<number, number>;
-  readonly ofText?: ReadonlyMap<number, number>;
+  /** Bod kresby nebo řádek seznamu → index v `points` (−1 = vynechaný). */
+  readonly ofMark: ReadonlyMap<number, number>;
+  /** Text bez bodu → index v `points`. */
+  readonly ofText: ReadonlyMap<number, number>;
 }
 
 export const isDxf = (text: string): boolean =>
@@ -78,7 +79,7 @@ function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
   const at = (role: string) => reading.columns?.indexOf(role as never) ?? -1;
   const [no, y, x, z, code] = [at('no'), at('y'), at('x'), at('z'), at('code')];
   const [first, second] = y < x ? [y, x] : [x, y];
-  return t.rows.flatMap((r): Draft[] => {
+  return t.rows.flatMap((r, mark): Draft[] => {
     const [a, b] = [numberOf(r[first] ?? ''), numberOf(r[second] ?? '')];
     if (a === null || b === null) return [];
     const text = z < 0 ? '' : (r[z] ?? '');
@@ -86,7 +87,7 @@ function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
     const tag = code < 0 ? '' : r.slice(code).join(' ').trim();
     const skip = !!tag && !!reading.skipCodes?.includes(tag);
     return [{
-      pair: [a, b], no: no < 0 ? '' : (r[no] ?? ''), z: height, from: 'column',
+      mark, pair: [a, b], no: no < 0 ? '' : (r[no] ?? ''), z: height, from: 'column',
       ...(text && { text }), ...(tag && { code: tag }),
       ...(height === null && { issue: 'missing' as const, state: 'waiting' as const }),
       ...(skip && { state: 'excluded' as const }),
@@ -94,7 +95,8 @@ function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
   });
 }
 
-const valueOf = (t: string) => known(numberOf(t.replace(/^\+/, '')));
+/** Výška napsaná v textu výkresu; nula nebo jiný text null. */
+export const valueOf = (t: string) => known(numberOf(t.replace(/^\+/, '')));
 
 function fromDrawing(c: DrawingContent, p: Pairing): Draft[] {
   // Skutečné Z platí, když ho má většina bodů a výšky v textech nejsou.
@@ -252,7 +254,9 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
       codes: codesOf(points),
     },
     ...(ask && { ask }),
-    ...(w.pairing && { pairing: w.pairing, ofMark, ofText }),
+    ...(w.pairing && { pairing: w.pairing }),
+    ofMark,
+    ofText,
   };
 }
 

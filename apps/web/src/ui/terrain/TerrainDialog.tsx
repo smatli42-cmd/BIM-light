@@ -7,16 +7,17 @@ import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { closeWizard } from './open.ts';
 import { cz, Note, Value } from './parts.tsx';
+import { SurveyDialog } from './SurveyDialog.tsx';
 import { PlaceStep, SourceStep } from './WizardLeft.tsx';
 import { WizardMap } from './WizardMap.tsx';
 import { WizardPreview } from './WizardPreview.tsx';
 import type { TerrainWizard } from './wizard.ts';
 import '../../styles/terrain.css';
 
-function Steps({ step }: { step: 1 | 2 }) {
+export function Steps({ step, names }: { step: number; names: readonly string[] }) {
   return (
     <span class="tw-steps">
-      {['Odkud', 'Poloha'].map((t, i) => (
+      {names.map((t, i) => (
         <span key={t} class={i + 1 === step ? 'on' : i + 1 < step ? 'done' : ''}>
           <i>{i + 1}</i>
           {t}
@@ -72,7 +73,17 @@ function Right({ w }: { w: TerrainWizard }) {
 
 function insert(s: Session, w: TerrainWizard) {
   const params = w.params();
-  if (!params || !s.run('terrain.create', params).ok) return;
+  if (!params) return;
+  const mark = s.editor.mark();
+  const { georef, ...around } = params;
+  // Terén už v projektu je (jen ze zaměření): okolí se k němu přidá.
+  const added = !!s.model.site?.terrain;
+  const same = JSON.stringify(georef) === JSON.stringify(s.model.project.georef);
+  const ok = added
+    ? (same || s.run('project.setGeoreference', { ...georef }).ok) && s.run('terrain.addSource', around).ok
+    : s.run('terrain.create', params).ok;
+  if (!ok) return s.editor.rollback(mark);
+  if (added && !same) s.editor.squash(mark, 'Přidat okolí z ČÚZK');
   closeWizard(s);
   selectTerrain(s);
   // Po vložení se ukáže 3D, tam je terén vidět celý.
@@ -111,7 +122,8 @@ function Buttons({ s, w }: { s: Session; w: TerrainWizard }) {
 }
 
 export function TerrainDialog({ s }: { s: Session }) {
-  const w = terrainUi(s).wizard;
+  const { wizard: w, survey } = terrainUi(s);
+  if (survey) return <SurveyDialog s={s} w={survey} />;
   if (!w) return null;
   // Výpadek (maketa PR4): jen mapa a Zkusit znovu, bez náhledu a Stáhnout.
   const down = !!w.error?.retry;
@@ -129,12 +141,12 @@ export function TerrainDialog({ s }: { s: Session }) {
       class="terrain-dialog"
       size="lg"
       modal
-      note={<Steps step={w.step} />}
+      note={<Steps names={['Odkud', 'Poloha']} step={w.step} />}
       onClose={() => closeWizard(s)}
       footStart={foot}
       footEnd={<Buttons s={s} w={w} />}
     >
-      {w.step === 1 ? <SourceStep w={w} /> : <PlaceStep w={w} />}
+      {w.step === 1 ? <SourceStep s={s} w={w} /> : <PlaceStep w={w} />}
       <WizardMap w={w} still={w.step === 2} />
       {!down && <Right w={w} />}
     </Dialog>

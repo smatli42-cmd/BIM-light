@@ -25,6 +25,7 @@ export type AreaSize = (typeof SIZES)[number];
 export const AREA = 500;
 /** Body strany leteckého snímku: přehled oblasti a snímek do projektu podle velikosti rámečku. */
 const PX = { area: 1200, 100: 700, 200: 1200, 300: 1500 } as const;
+const pixels = (size: number) => PX[size as AreaSize] ?? 1500;
 
 export type Net = Pick<Platform, 'download'>;
 export type JobKey = 'heights' | 'parcels' | 'photo';
@@ -103,9 +104,9 @@ export async function loadArea(net: Net, area: Area, want: Want, today: string, 
 }
 
 /** Ostrý snímek rámečku; když nejde, poslouží přehled oblasti. */
-export async function framePhoto(net: Net, box: JtskBox, size: AreaSize, area: Area): Promise<Photo | null> {
+export async function framePhoto(net: Net, box: JtskBox, size: number, area: Area): Promise<Photo | null> {
   try {
-    return { box, data: await fetchPhoto(net, box, PX[size]) };
+    return { box, data: await fetchPhoto(net, box, pixels(size)) };
   } catch {
     return area.photo ?? null;
   }

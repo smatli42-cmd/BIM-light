@@ -57,21 +57,28 @@ export function readNumber(text: string): number | null {
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 }
 
-/** Metry na tři místa; potvrdí Enter nebo opuštění pole, nesmysl vrátí původní hodnotu. */
-export function Meters(p: { value: number; testid: string; label: string; set: (m: number) => void }) {
-  const [text, setText] = useState(cz(p.value, 3));
+/** Metry na tři místa (nebo `digits`); potvrdí Enter nebo opuštění pole, nesmysl vrátí původní hodnotu. */
+export function Meters(p: {
+  value: number;
+  testid: string;
+  label: string;
+  digits?: number;
+  set: (m: number) => void;
+}) {
+  const show = (v: number) => cz(v, p.digits ?? 3);
+  const [text, setText] = useState(show(p.value));
   const last = useRef(p.value);
   const typing = () => {
     const was = last.current;
     last.current = p.value;
-    return text !== cz(was, 3) && text !== cz(p.value, 3);
+    return text !== show(was) && text !== show(p.value);
   };
-  useValueReset(p.value, typing, () => setText(cz(p.value, 3)));
+  useValueReset(p.value, typing, () => setText(show(p.value)));
   const cancelled = useRef(false);
   const commit = () => {
     const v = cancelled.current ? null : readNumber(text);
     cancelled.current = false;
-    if (v === null || v === p.value) setText(cz(p.value, 3));
+    if (v === null || v === p.value) setText(show(p.value));
     else p.set(v);
   };
   return (

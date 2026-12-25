@@ -1,5 +1,12 @@
 // Načíst znovu v info boxu terénu (navrh-teren T1a): stejné místo z ČÚZK jedním krokem Zpět, výpadek nic nezmění.
-import { buildSample, createGlobalId, findSample, gridBox, type DownloadRequest } from '@bim-light/core';
+import {
+  buildSample,
+  createGlobalId,
+  findSample,
+  gridBox,
+  type DownloadRequest,
+  type GridSource,
+} from '@bim-light/core';
 import { expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { answer } from './fake-cuzk.ts';
@@ -24,7 +31,7 @@ async function withTerrain(parcels = true) {
   expect(s.run('terrain.create', w.params()!).ok).toBe(true);
   return s;
 }
-const source = (s: Session) => s.model.site!.terrain!.sources[0]!;
+const source = (s: Session) => s.model.site!.terrain!.sources[0] as GridSource;
 
 it('navrh-teren T1a / Načíst znovu: stejný výřez, nové id zdroje ne, jeden krok Zpět', async () => {
   const s = await withTerrain();

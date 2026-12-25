@@ -125,6 +125,7 @@ export * from './composition/index.ts';
 export * from './check/walls.ts';
 export * from './integrity/index.ts';
 export * from './samples/index.ts';
+export { sampleSurveyFiles } from './samples/scenes-teren.ts';
 export * from './panel-grid/index.ts';
 export * from './window/index.ts';
 export { windowPlanPreview, windowPlanPreviewSvg, PLAN_PREVIEW_WALL } from './window/plan-preview.ts';

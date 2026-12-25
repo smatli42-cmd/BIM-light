@@ -10,32 +10,77 @@ import {
   CuzkError,
   type GridSource,
   type JtskBox,
+  type PointSource,
   type Site,
+  type TerrainSource,
 } from '@bim-light/core';
 import { browserPlatform } from '../../platform/browser.ts';
 import type { Session } from '../../session/session.ts';
 import { selectTerrain, terrainUi } from '../../session/terrain-ui.ts';
+import { SurveyWork } from './survey-work.ts';
 import { TerrainWizard } from './wizard.ts';
 import { dataParams, type Net } from './wizard-data.ts';
 
 export const todayIn = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
 
-export function openTerrain(s: Session) {
-  if (s.model.site?.terrain) return selectTerrain(s);
-  terrainUi(s).wizard = new TerrainWizard(
+const cuzkWizard = (s: Session) =>
+  new TerrainWizard(
     () => s.model,
     browserPlatform,
     todayIn(browserPlatform.now()),
     () => s.changed(),
   );
+
+export function openTerrain(s: Session) {
+  if (s.model.site?.terrain) return selectTerrain(s);
+  openAround(s);
+}
+
+/** Průvodce okolím z ČÚZK; s terénem ze zaměření okolí přidá. */
+export function openAround(s: Session) {
+  terrainUi(s).wizard = cuzkWizard(s);
+  s.changed();
+}
+
+/** Průvodce zaměřením; `old` = Načíst znovu. */
+export function openSurveyWizard(s: Session, old: PointSource | null = null): SurveyWork {
+  const w = new SurveyWork(
+    () => s.model,
+    browserPlatform,
+    todayIn(browserPlatform.now()),
+    () => s.changed(),
+    old,
+  );
+  terrainUi(s).survey = w;
+  s.changed();
+  return w;
+}
+
+/** Přepínač Z ČÚZK / Ze zaměření v průvodci: rozdělaná práce druhé strany zůstane až do zavření okna. */
+const parked = new WeakMap<Session, SurveyWork>();
+export function switchSource(s: Session, survey: boolean) {
+  const ui = terrainUi(s);
+  if (survey) {
+    ui.survey = parked.get(s) ?? openSurveyWizard(s);
+  } else {
+    if (ui.survey) parked.set(s, ui.survey);
+    ui.survey = null;
+    ui.wizard ??= cuzkWizard(s);
+  }
   s.changed();
 }
 
 export function closeWizard(s: Session) {
-  terrainUi(s).wizard?.close();
-  terrainUi(s).wizard = null;
+  const ui = terrainUi(s);
+  ui.wizard?.close();
+  ui.survey?.close();
+  parked.get(s)?.close();
+  parked.delete(s);
+  [ui.wizard, ui.survey] = [null, null];
   s.changed();
 }
+
+export const isGrid = (g: TerrainSource): g is GridSource => g.kind === 'grid';
 
 /** Strana sítě v metrech. */
 export const sideOf = (g: GridSource) => Math.round((g.cols - 1) * g.step);
@@ -50,7 +95,7 @@ function photoSource(site: Site): GridSource | undefined {
     const [gx, gy] = mid(gridBox(g));
     return Math.hypot(gx - x, gy - y);
   };
-  return [...(site.terrain?.sources ?? [])].sort((a, b) => away(a) - away(b))[0];
+  return (site.terrain?.sources ?? []).filter(isGrid).sort((a, b) => away(a) - away(b))[0];
 }
 
 /** Stáhne podklad a s ním parcely a snímek, když v projektu jsou = parametry terrain.replaceSource. */
@@ -96,7 +141,7 @@ export async function reloadSources(s: Session, list: readonly GridSource[], net
 
 /** Znovu stáhne všechny podklady z ČÚZK. */
 export const reloadAll = (s: Session, net: Net = browserPlatform) =>
-  reloadSources(s, s.model.site?.terrain?.sources.filter(canReload) ?? [], net);
+  reloadSources(s, s.model.site?.terrain?.sources.filter(isGrid).filter(canReload) ?? [], net);
 
 /** Jde síť stáhnout znovu? Jen čtverec na bodech služby. */
 export const canReload = (g: GridSource) => {

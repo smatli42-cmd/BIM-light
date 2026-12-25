@@ -1,6 +1,13 @@
 // Info box vybraného terénu (schválená maketa D1, D2, PU1): Podklad, Vrstevnice, Ve 3D, Poloha a Vzhled. Skupiny
 // dalších etap (úpravy, objemy) se ukážou, až budou fungovat.
-import { isPlaced, terrainOptions, terrainPhoto, type GridSource } from '@bim-light/core';
+import {
+  isPlaced,
+  isSurvey,
+  terrainOptions,
+  terrainPhoto,
+  type GridSource,
+  type TerrainSource,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { active3d } from '../../view3d/state.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -8,18 +15,17 @@ import { Group, Groups, InfoHead, Row } from '../infopanel/parts.tsx';
 import { Button } from '../kit/Button.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 import { Popover } from '../kit/Popover.tsx';
-import { canReload, reloadAll, sideOf } from './open.ts';
+import { AddSource, SurveyGroups, SurveySource } from './SurveyInfo.tsx';
+import { canReload, isGrid, reloadAll, sideOf } from './open.ts';
 import { ContoursGroup } from './TerrainDrawing.tsx';
 import { Check, cz, Meters, Value } from './parts.tsx';
 import '../../styles/terrain.css';
 
-const yearOf = (g: GridSource) => g.fetched.slice(0, 4);
+const yearOf = (g: TerrainSource) => g.fetched.slice(0, 4);
 const originOf = (g: GridSource) => (g.origin === 'cuzk' ? 'ČÚZK, orientační' : 'vlastní výšky');
 
-function Source({ s, g, only }: { s: Session; g: GridSource; only: boolean }) {
+function Source({ g, only, remove }: { g: GridSource; only: boolean; remove: () => void }) {
   const cuzk = g.origin === 'cuzk';
-  const remove = () =>
-    only ? s.run('terrain.delete', {}) : s.run('terrain.removeSource', { sourceId: g.id });
   return (
     <div class="tw-source" data-testid="terrain-source">
       <Icon name={cuzk ? 'import' : 'terrain'} size={18} />
@@ -122,22 +128,36 @@ export function TerrainInfo({ s }: { s: Session }) {
   const sources = s.model.site?.terrain?.sources ?? [];
   const first = sources[0];
   if (!first) return null;
-  const from = `${originOf(first)}, ${yearOf(first)}`;
-  const reload = sources.filter(canReload);
+  const surveys = sources.filter(isSurvey);
+  const grids = sources.filter(isGrid);
+  const cuzk = grids.some((g) => g.origin === 'cuzk');
+  const from = surveys.length
+    ? `zaměření${grids.length ? ' + ' : ''}${grids.length ? (cuzk ? 'ČÚZK' : 'vlastní výšky') : ''}`
+    : `${originOf(first as GridSource)}, ${yearOf(first)}`;
+  const reload = grids.filter(canReload);
+  const remove = (id: string) =>
+    sources.length === 1 ? s.run('terrain.delete', {}) : s.run('terrain.removeSource', { sourceId: id });
   return (
     <>
       <InfoHead icon="terrain" title="Terén" sub={`vybraný · ${from}`} />
       <Groups>
         <Group s={s} k="ter-podklad" icon="layers" title="Podklad" sum={from}>
-          {sources.map((g) => (
-            <Source key={g.id} s={s} g={g} only={sources.length === 1} />
+          {surveys.map((src) => (
+            <SurveySource key={src.id} s={s} src={src} remove={() => remove(src.id)} />
           ))}
-          {reload.length > 0 && (
-            <Button testid="terrain-reload" onClick={() => void reloadAll(s)}>
-              Načíst znovu
-            </Button>
-          )}
+          {grids.map((g) => (
+            <Source key={g.id} g={g} only={sources.length === 1} remove={() => remove(g.id)} />
+          ))}
+          <div class="ter-btns">
+            <AddSource s={s} around={grids.length > 0} />
+            {reload.length > 0 && (
+              <Button testid="terrain-reload" onClick={() => void reloadAll(s)}>
+                Načíst znovu
+              </Button>
+            )}
+          </div>
         </Group>
+        <SurveyGroups s={s} list={surveys} />
         <ContoursGroup s={s} />
         <In3D s={s} />
         <Place s={s} />

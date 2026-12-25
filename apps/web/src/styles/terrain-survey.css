@@ -1,0 +1,505 @@
+/* Průvodce zaměřením geodeta (schválená maketa docs/maketa-teren.md: PR2, DX1–DX4, PR3). Doplňuje terrain.css;
+   rozměry makety v px / 12 = rem. Kresba souboru je vždy na bílém papíře. */
+.tw-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.tw-cols {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.tw-cols.narrow .tw-left {
+  width: 26rem;
+  padding: 1rem 1.17rem;
+  gap: 0.67rem;
+}
+.tw-cols.narrow .tw-right {
+  width: 25.5rem;
+  padding: 1rem 1.17rem;
+}
+.tw-mid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.tw-top {
+  position: relative;
+  display: flex;
+  flex: none;
+  height: 58%;
+  border-bottom: 1px solid var(--line-strong);
+}
+.tw-top.map {
+  height: 63%;
+}
+.tw-top.map3 {
+  height: 66.8%;
+}
+
+/* Záložky */
+.tw-tabs {
+  display: flex;
+  flex: none;
+  gap: 0.33rem;
+  align-items: flex-end;
+  height: 3.5rem;
+  padding: 0 1.33rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.tw-tabs.tw-tabs button {
+  display: flex;
+  gap: 0.58rem;
+  align-items: center;
+  min-height: 0;
+  margin-bottom: -1px;
+  padding: 0.67rem 1.17rem 0.75rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  cursor: pointer;
+}
+.tw-tabs.tw-tabs [aria-selected='true'] {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+.tw-tabs i {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.42rem;
+  border-radius: 0.75rem;
+  background: var(--warn);
+  color: var(--surface);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Soubor, okolí, body mimo */
+.tw-box {
+  display: grid;
+  flex: none;
+  gap: 0.58rem;
+  padding: 0.83rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.tw-box > b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tw-box small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.tw-box .btn-link {
+  justify-self: start;
+}
+.tw-file,
+.tw-edge {
+  display: grid;
+  grid-template-columns: 2.17rem minmax(0, 1fr);
+  gap: 0.67rem;
+  align-items: center;
+}
+.tw-edge {
+  padding: 0.33rem 0.5rem;
+}
+.tw-file .icon,
+.tw-edge .icon {
+  color: var(--accent);
+}
+:is(.tw-file, .tw-edge, .tw-layer) :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.tw-file, .tw-edge) b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tw-edge small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.tw-mono {
+  flex: none;
+  margin: 0;
+  padding: 0.67rem 0.75rem;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font:
+    var(--fs-2xs) / 1.55 Consolas,
+    'Cascadia Mono',
+    monospace;
+  white-space: pre;
+}
+.tw-code[aria-pressed='false'] {
+  color: var(--muted);
+}
+
+/* Hladiny */
+.tw-layer {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) 10.5rem;
+  gap: 0.67rem;
+  align-items: center;
+}
+.tw-layer b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tw-layer.mu b {
+  font-weight: 400;
+}
+.tw-layer small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+}
+.tw-layer select {
+  width: 100%;
+  height: 2.42rem;
+  padding-right: 1.67rem;
+  padding-left: 0.5rem;
+  background-position: right 0.5rem center;
+}
+.tw-layer.mu select {
+  color: var(--muted);
+}
+
+/* Tabulka bodů */
+.tw-table {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--paper);
+}
+.tw-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.tw-table th {
+  position: sticky;
+  top: 0;
+  padding: 0.5rem 0.83rem;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.tw-table th select {
+  width: auto;
+  min-width: 0;
+  height: 2.42rem;
+  padding: 0 1.75rem 0 0.5rem;
+  background-position: right 0.42rem center;
+  field-sizing: content;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.tw-table td {
+  padding: 0.42rem 0.83rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tw-table .n {
+  text-align: right;
+}
+.tw-table .mu {
+  color: var(--muted);
+}
+.tw-table .off td {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.tw-table .off td:last-child {
+  color: var(--warn);
+  text-decoration: none;
+}
+.tw-table .off {
+  cursor: pointer;
+}
+.tw-table .on td {
+  background: var(--accent-soft);
+}
+
+/* Kresba souboru */
+.tw-drawing {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--map-paper);
+}
+.tw-drawing canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.tw-drawing canvas.join {
+  cursor: crosshair;
+}
+.tw-pop {
+  position: absolute;
+  width: 21.8rem;
+  padding: 0.92rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: translateY(-50%);
+}
+
+/* Otázky k bodům */
+.tw-answer {
+  display: grid;
+  gap: 0.67rem;
+}
+.tw-answer b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tw-answer small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+.tw-seg.tw-seg [aria-pressed='true'],
+.tw-seg.tw-seg [aria-pressed='true']:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.tw-write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.tw-issues {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.tw-mid .tw-issues {
+  padding: 0.5rem 0.83rem;
+}
+:is(.tw-right, .info) .tw-issues {
+  flex: none;
+}
+.tw-issues .tw-answer {
+  padding: 0.67rem 0.83rem;
+}
+.tw-issue.tw-issue {
+  display: grid;
+  grid-template-columns: 1.67rem minmax(0, 1fr) auto;
+  gap: 0.83rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.83rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.tw-issue.tw-issue:hover {
+  background: var(--hover);
+}
+.tw-issue.tw-issue.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.tw-issue b {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tw-issue small {
+  display: block;
+  font-size: var(--fs-xs);
+  opacity: 0.78;
+}
+.tw-issue.on em {
+  font-weight: 600;
+}
+.tw-issue em {
+  font-size: var(--fs-sm);
+  font-style: normal;
+}
+
+/* Mapa bodů a řez hranicí */
+.tw-map.plain svg {
+  background: var(--map-paper);
+}
+.tw-map.plain .tw-north text {
+  fill: var(--map-ink);
+}
+.tw-map.plain .tw-north circle {
+  stroke: var(--survey-muted);
+}
+.tw-house.move {
+  cursor: move;
+  pointer-events: all;
+}
+.tw-dot {
+  fill: var(--survey-dot);
+  stroke: var(--map-ink);
+  stroke-width: 0.9;
+}
+.tw-dot.bad {
+  fill: var(--survey-bad);
+}
+.tw-dot.pick {
+  cursor: pointer;
+}
+.tw-border {
+  fill: none;
+  stroke: var(--survey-border);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.tw-diff {
+  stroke: var(--map-paper);
+  stroke-width: 1.5;
+}
+rect.tw-diff {
+  stroke: none;
+}
+.tw-diff.ok {
+  fill: var(--survey-ok);
+}
+.tw-diff.up {
+  fill: var(--survey-unsure);
+}
+.tw-diff.down {
+  fill: var(--survey-moved);
+}
+.tw-diff-text {
+  fill: var(--map-ink);
+  stroke: var(--map-paper);
+  stroke-width: 3.5;
+  paint-order: stroke;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-anchor: middle;
+}
+.tw-hist,
+.tw-section {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+:is(.tw-hist, .tw-section) svg {
+  display: block;
+}
+:is(.tw-hist, .tw-section) text {
+  fill: var(--muted);
+  font-size: var(--fs-xs);
+  text-anchor: middle;
+}
+.tw-hist .start {
+  text-anchor: start;
+}
+.tw-hist .axis {
+  stroke: var(--line-strong);
+}
+.tw-hist .tick {
+  stroke: var(--muted);
+}
+.tw-section .zone {
+  fill: var(--accent-soft);
+}
+.tw-section :is(.edge, .ground) {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.3;
+}
+.tw-section .new {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+.tw-section .hot {
+  fill: var(--accent);
+  font-weight: 600;
+}
+.tw-section.step .new {
+  stroke: var(--danger);
+}
+.tw-section.step .hot {
+  fill: var(--danger);
+}
+.tw-section .end {
+  text-anchor: end;
+}
+.tw-legend {
+  display: flex;
+  gap: 1.5rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.tw-legend span {
+  display: flex;
+  gap: 0.58rem;
+  align-items: center;
+}
+.tw-legend i {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+}
+.tw-legend .ok {
+  background: var(--survey-ok);
+}
+.tw-legend :is(.moved, .down) {
+  background: var(--survey-moved);
+}
+.tw-legend :is(.unsure, .up) {
+  background: var(--survey-unsure);
+}
+.tw-legend .bad {
+  background: var(--survey-bad);
+}
+@media (width <= 1100px) {
+  .tw-right.keep {
+    display: flex;
+    width: 21rem;
+  }
+  .tw-left {
+    width: 21rem;
+  }
+}

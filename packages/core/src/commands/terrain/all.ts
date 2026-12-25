@@ -151,20 +151,23 @@ export const terrainDelete = defineCommand<Record<string, never>>({
   },
 });
 
-export const terrainAddSource = defineCommand<Added>({
+export const terrainAddSource = defineCommand<Added & Around>({
   name: 'terrain.addSource',
   label: 'Přidat podklad terénu',
   description:
-    'Přidá terénu další síť výšek (grid) nebo zaměření (survey). Kde se sítě kryjí, platí ta nová; uvnitř hranice ' +
-    'zaměření platí vždy jen body geodeta.',
+    'Přidá terénu další síť výšek (grid) nebo zaměření (survey), případně s parcelami a leteckým snímkem. Kde se ' +
+    'sítě kryjí, platí ta nová; uvnitř hranice zaměření platí vždy jen body geodeta.',
   group: 'Terén',
-  params: S.object({ grid: GRID, survey: SURVEY }, []),
+  params: S.object({ grid: GRID, survey: SURVEY, ...AROUND }, []),
   run(model, p, ctx) {
     const site = siteOf(model);
     const source = sourceFrom(p, ctx.newId);
     checkNear(model.project.georef, source);
     const m = withSources(model, site, [...site.terrain.sources, source]);
-    return { model: checked(m), created: [source.id] };
+    return {
+      model: checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) }),
+      created: [source.id],
+    };
   },
 });
 

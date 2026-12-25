@@ -1,4 +1,6 @@
 // Levý sloupec průvodce (maketa PR1, PR4 a „Poloha domu“ z PR3).
+import type { Session } from '../../session/session.ts';
+import { FromSwitch } from './SurveySource.tsx';
 import { cz, Check, Meters, Note, Value } from './parts.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Icon } from '../icons/Icon.tsx';
@@ -130,10 +132,11 @@ function Choices({ w }: { w: TerrainWizard }) {
 }
 
 /** Krok 1: Odkud. */
-export function SourceStep({ w }: { w: TerrainWizard }) {
+export function SourceStep({ s, w }: { s: Session; w: TerrainWizard }) {
   const failed = !!w.error || w.busy;
   return (
     <div class="tw-left">
+      {!s.model.site?.terrain && <FromSwitch s={s} survey={false} />}
       <Search w={w} />
       {failed ? (
         <>

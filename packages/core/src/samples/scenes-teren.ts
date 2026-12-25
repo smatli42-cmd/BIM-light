@@ -3,6 +3,7 @@
 import { vec } from '../geometry/index.ts';
 import { placedAt } from '../terrain/index.ts';
 import type { Sample, SampleContext } from './types.ts';
+import { inventedPoints, surveyDxf, surveyTxt } from './zamereni-ukazka.ts';
 
 /** Jihozápadní bod sítě (m S-JTSK); vymyšlené místo. */
 const [E0, N0] = [-700_100, -1_060_100];
@@ -122,4 +123,51 @@ export const TERRAIN_DRAWINGS: Sample = {
     for (const s of Object.values(c.model.sections))
       if (s.id === section || s.name.includes('Jižní')) c.run('levelDim.terrain', { sectionId: s.id });
   },
+};
+
+/** Vymyšlené zaměření pozemku na tomtéž kopci: 63 bodů po 6 m, o 6 cm výš než síť. */
+const surveyed = () => inventedPoints([E0 + 100, N0 + 100], (e, n) => height(e - E0, n - N0));
+
+/** Zkušební soubory od geodeta do průvodce (nabízí je ukázka `teren-zamereni-soubor`). */
+export function sampleSurveyFiles(): readonly { readonly name: string; readonly text: string }[] {
+  const points = surveyed();
+  const at = points[31] as (typeof points)[number];
+  const errors = { missing: 10, two: 23, typo: 16, orphan: [at.e + 2.6, at.n + 2.4, at.z] as const };
+  return [
+    { name: 'zamereni-ukazka.dxf', text: surveyDxf(points, { movedEach: 7, errors }) },
+    { name: 'zamereni-ukazka.txt', text: surveyTxt(points, { zero: ['001120004'] }) },
+    { name: 'zamereni-jadran.txt', text: surveyTxt(points.map((p) => ({ ...p, z: p.z + 0.4 })), { comma: true, split: ';' }) }, // prettier-ignore
+  ];
+}
+
+/** Kopec se zaměřením z výkresu DXF, čtyři body čekají na rozhodnutí. */
+export const TERRAIN_SURVEY: Sample = {
+  key: 'teren-zamereni',
+  title: 'Terén se zaměřením geodeta – spojení s okolím a body k vyřešení',
+  kind: 'scena',
+  date: '2026-12-25',
+  description:
+    'Vymyšlené zaměření z plochého výkresu DXF na vymyšleném kopci. Klik na terén: info box ukáže podklady, čtyři ' +
+    'body v K vyřešení (bez výšky, dva texty, překlep o 10 m, text bez bodu) a napojení na okolí. Odpověz na bod ' +
+    'a terén se hned změní; Ctrl+Z to vrátí.',
+  build(c) {
+    hillHouse(c);
+    const [file] = sampleSurveyFiles();
+    c.run('terrain.importSurvey', { ...{ text: file?.text, file: file?.name }, fetched: '2026-12-25' });
+    const list = c.model.site?.terrain?.sources.find((x) => x.kind === 'points')?.points ?? [];
+    const moved = list.flatMap((p, i) => (p.issue === 'moved' ? [i] : []));
+    c.run('terrain.acceptPoints', { points: moved });
+  },
+};
+
+/** Tentýž kopec bez zaměření: průvodce nabídne zkušební soubory. */
+export const TERRAIN_SURVEY_FILE: Sample = {
+  key: 'teren-zamereni-soubor',
+  title: 'Vložení zaměření ze souboru – průvodce se zkušebními soubory',
+  kind: 'scena',
+  date: '2026-12-25',
+  description:
+    'Klikni na terén a v info boxu dej Přidat… › Zaměření ze souboru…. Průvodce nabídne tři vymyšlené soubory: výkres ' +
+    'DXF s nejasnými body, seznam TXT a seznam o 0,40 m výš (starý systém Jadran). Nic se nestahuje.',
+  build: hillHouse,
 };

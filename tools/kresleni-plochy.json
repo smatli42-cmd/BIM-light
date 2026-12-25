@@ -25,6 +25,8 @@
     "apps/web/src/view3d/handles.ts": "úchyty ořezového kvádru a roviny řezu ve 3D (posun po jedné ose, ne kresba v rovině)",
     "apps/web/src/ui/assembly-editor/stage-zoom.ts": "posun pohledu editoru sestavy prostředním tlačítkem, ne kresba",
     "apps/web/src/ui/assembly-editor/stage-box.tsx": "výběr kusů oknem v editoru sestavy (pravidla výběru 2.7a jako boxOpOf v projektu), nic nekreslí ani neumisťuje",
+    "apps/web/src/ui/terrain/DrawingView.tsx": "posun a přiblížení výkresu od geodeta v průvodci, klik jen vybírá bod",
+    "apps/web/src/ui/terrain/SurveyMap.tsx": "přetažení domu na mapě zaměření v průvodci, nic se nekreslí",
     "apps/web/src/ui/library/furniture/tile-drag.ts": "práh tažení dlaždice nábytku: na kategorii přesun, ven z okna vložení nástrojem Atyp"
   },
   "prevod": {

@@ -107,6 +107,14 @@
   --map-frame: #2463eb;
   --map-house: rgb(36 99 235 / 55%);
   --map-shade: rgb(11 18 32 / 42%);
+  /* Zaměření geodeta: kresba souboru je vždy na bílém papíře, barvy podle makety DX1–DX4. */
+  --survey-ok: #1a7f43;
+  --survey-moved: #2463eb;
+  --survey-unsure: #c25e00;
+  --survey-bad: #d02b20;
+  --survey-muted: #8a93a3;
+  --survey-dot: #ffd54a;
+  --survey-border: #ff5a4d;
 }
 
 :root[data-theme='dark'] {

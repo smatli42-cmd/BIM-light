@@ -14,8 +14,10 @@ export {
   type SurveyResult,
 } from './survey/read.ts';
 export { accepted, changePoints, excluded, restored, waiting, withHeight } from './survey/decide.ts';
+export { joined } from './survey/join.ts';
+export { edgeSection, type EdgeSection } from './survey/edge-section.ts';
 export { ENOUGH, type Pairing } from './survey/pair.ts';
-export type { ContentRow, DrawingContent, DrawText } from './survey/dxf-content.ts';
+export type { ContentRow, DrawingContent, DrawText, RowKind } from './survey/dxf-content.ts';
 export { typoFix, checkPoints, type Ground } from './survey/checks.ts';
 export { compareWith, type Compared } from './survey/compare.ts';
 export { heightOf, isSurvey, isUsed, surveyBox, surveysOf } from './survey/points.ts';
