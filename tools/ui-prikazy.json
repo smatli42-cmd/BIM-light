@@ -345,6 +345,7 @@
   "opening.setFloorSplit",
   "opening.setInsulationOverlap",
   "opening.setPlanDisplay",
+  "opening.setReveal",
   "opening.setSillShape",
   "opening.setTag",
   "opening.setTagOffset",
