@@ -6,10 +6,11 @@ poradi: 96
 skupiny: [Situace]
 ---
 **Situace** je pohled shora na stavbu a její okolí. Sever je nahoře a dům je otočený podle natočení projektu. Pod
-stavbou leží podklady: parcely s čísly, katastrální mapa, letecký snímek a topografická mapa od ČÚZK (státní zeměměřický
-úřad).
+stavbou leží podklady: parcely s čísly, katastrální mapa, letecký snímek, topografická mapa a inženýrské sítě od ČÚZK (státní
+zeměměřický úřad).
 
-Vyzkoušej ji na [ukázce situace](ukazka:situace) nebo na [výkresech C.1 až C.3](ukazka:situace-vykresy).
+Vyzkoušej ji na [ukázce situace](ukazka:situace) na [výkresech C.1 až C.3](ukazka:situace-vykresy), nebo na
+[sítích a přípojkách](ukazka:situace-site).
 
 ## Jak založit situaci
 
@@ -57,6 +58,34 @@ a sousední pozemky.
 - **Nahoře** ▸ *podle domu* otočí mapu tak, aby dům stál rovně. Severka se otočí také.
 - Předvolba nic nestahuje. Když nějaký podklad v projektu chybí, program to řekne.
 
+## Inženýrské sítě
+
+Sítě jsou obrázek z **digitální technické mapy** kraje. V okně **Přidat** zaškrtni **Inženýrské sítě** (u C.3 už zaškrtnuté
+jsou), po stažení mají v info boxu vlastní skupinu.
+
+- Každý druh **vypneš zvlášť**. Barevný proužek vpravo otevře sílu a odebrání z projektu.
+- **Klik na síť** ukáže správce, způsob zaměření a materiál. Je to dotaz do technické mapy, funguje jen s internetem.
+- **Sítě jsou jen orientační.** Upozornění dole v okně i věta na výkrese jsou vidět, dokud je zapnutá aspoň jedna síť.
+  Vypnout ani smazat nejdou. Nenahrazují vyjádření správců ani vytyčení v terénu.
+- Druh, který mapa ve výřezu nemá, okno po stažení vyjmenuje. Neznamená to, že tam síť není.
+- **Polohopis** jsou obrubníky, zdi a stromy ze stejné mapy.
+- Službě, která do 20 s neodpoví, zůstane v projektu uložený obrázek s datem stažení.
+
+## Přípojky a ochranná pásma
+
+1. Info box ▸ **Moje přípojky** ▸ vyber druh ▸ **Nakreslit**. Před první přípojkou i sítěmi je skupina pod podklady.
+2. Klikej od stavby k řadu, nebo piš délku a `Enter` (`Tab` = úhel). `Backspace` vrátí bod, `Shift` drží směr, `Alt`
+   vypne přichycení. Chytá se k rohům stavby, hranicím parcel a hotovým přípojkám.
+3. `Enter` nebo dvojklik trasu dokončí, `Esc` kreslení ukončí.
+
+- **Vybraná přípojka** ukáže délku, pozemky pod sebou a pole pro průměr, hloubku a pásmo. Bod trasy přetáhni; tah za
+  střed úseku přidá lom. `Delete` ji smaže.
+- **Ochranné pásmo** je vybarvený pás po obou stranách podle zákona, předpis je pod polem. U elektřiny, plynu a sdělovacích
+  vedení vyber, jaké vedení to je. Vlastní šířku napiš do pole, prázdné pole vrátí hodnotu podle zákona.
+- Vodovodní a kanalizační přípojka zákonné pásmo nemá, program ukáže pásmo řadu (1,5 m). Závazné je vyjádření správce.
+- Pozemky pod přípojkami, které ještě nejsou označené, nabídne **Označit jako dotčené**.
+- Přípojky drží místo v terénu: posun nebo natočení domu je nepohne.
+
 ## Odstupy od hranic
 
 Označ svůj pozemek jako **řešený** (viz *Pozemky*). Situace pak ukáže kóty od stavby k jeho hranicím. Kóty se počítají
@@ -86,6 +115,7 @@ upraveno“) se doplní samy; věta zmizí, až když žádný podklad ČÚZK ne
 
 ## Časté potíže
 
+- **Klik na síť nic neukázal.** Klikni přesně na čáru, ne do mezery mezi čárkami; zmenšený pohled přiblíž.
 - **Snímek nepřišel.** Parcely zůstanou stažené, u snímku stiskni **Zkusit znovu**.
 - **Digitální katastrální mapa tu není.** V několika územích ji ČÚZK teprve dokončuje. Program řekne ve kterém a nabídne
   **Stáhnout obrázek mapy**; ten se dá tisknout, jen není z ostrých čar.

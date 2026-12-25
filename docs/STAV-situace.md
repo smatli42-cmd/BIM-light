@@ -25,6 +25,50 @@ Ukázka `?ukazka=situace-vykresy`. Bez přepínače: měnil se formát dat. Schv
 - **Odstupy** (`site-plan/setbacks.ts`) jsou kóty počítané z modelu, dotaz `site.setbacks`.
 - **Tabulka pozemků** je výkaz se zdrojem `plots`, **legenda** výkaz `site-legend`. Ruční údaje ukládá `site.updateParcel`.
 
+## Hotovo – S3 sítě, polohopis a přípojky (2026-12-25, SCHEMA 163, náhled, čeká na schválení)
+
+Ukázka `?ukazka=situace-site`, náhled `nahledy/situace-s3`. Bez přepínače: mění se formát dat.
+
+- **Obrázky z technické mapy** (`terrain/cuzk/technical-map.ts`): `SiteImage.kind` `survey` a `network` s druhem `layer`.
+  Každý druh je samostatný podklad. Upozornění a věta na výkrese: `site-plan/networks.ts`.
+- **Údaje o síti:** v okně `ui/site/network-info.ts`, pro AI nástroj mostu `site_networkInfo`. Neukládají se.
+- **Přípojky** `site.utilities` v modelu: příkazy `site.addUtility`, `site.updateUtility`, `site.deleteUtility`, dotaz
+  `site.utilities` (délka, pásmo, pozemky). Pásma jsou data `site-plan/zones.ts`, kresba `draw-utilities.ts`.
+- **Kreslení** `interaction/site/utility-tool.ts` (společný `DraftEngine`), úpravy `utility-edit.ts` (`PlaneDrag`),
+  přichycení `plan-snap.ts`.
+- **Přenos:** PDF má vrstvy *Inženýrské sítě*, *Polohopis* a *Přípojky*, IFC potrubí a kabel (`IfcPipeSegment`,
+  `IfcCableSegment`).
+
+## Ověřeno před S3 (25. 12. 2026)
+
+**Ochranná pásma** v úplném znění na zakonyprolidi.cz. V programu jsou jako data (`site-plan/zones.ts`).
+
+| Vedení | Na každou stranu | Předpis |
+| --- | --- | --- |
+| Vodovod, kanalizace do DN 500 včetně / nad | 1,5 m / 2,5 m od líce potrubí | 274/2001 Sb. § 23 odst. 3 |
+| totéž nad DN 200 a dno hlouběji než 2,5 m | o 1,0 m víc | 274/2001 Sb. § 23 odst. 3 |
+| Elektřina v zemi do 110 kV včetně / nad | 1 m / 3 m od krajního kabelu | 458/2000 Sb. § 46 odst. 5 |
+| Elektřina nadzemní do 1 kV | pásmo nemá | 458/2000 Sb. § 46 odst. 3 |
+| Nadzemní 1–35 kV: holé / izolované / závěsný kabel | 7 / 2 / 1 m od krajního vodiče | 458/2000 Sb. § 46 odst. 3 |
+| Nadzemní 35–110 kV: holé / izolované | 12 m / 5 m | 458/2000 Sb. § 46 odst. 3 |
+| Plynovod i přípojka do 4 bar: v zastavěném území / mimo | 1 m / 2 m | 458/2000 Sb. § 68 odst. 2 |
+| Plyn 4–40 bar / nad 40 bar | 2 m / 4 m | 458/2000 Sb. § 68 odst. 2 |
+| Teplo | 2,5 m od zařízení | 458/2000 Sb. § 87 odst. 2 |
+| Sdělovací vedení v zemi | 0,5 m od krajního vedení | 127/2005 Sb. § 102 odst. 2 |
+| Sdělovací vedení nadzemní | pevná hodnota není, určí stavební úřad | 127/2005 Sb. § 102 odst. 5 |
+
+- **Vodovodní a kanalizační přípojka zákonné pásmo nemá:** § 23 mluví jen o řadech a stokách, přípojka je podle § 3
+  samostatná stavba. Pásmo 1,5 m u přípojky je podle řadu a jako takové ho program označuje.
+- **Neověřeno:** číslo odstavce § 68 a to, že § 46 a § 87 platí i pro přípojku, plyne z definic v § 2, ne z výslovné věty.
+
+**Služba technické mapy** `dmvs.cuzk.gov.cz/api/wms/` odpovídá: `dtm_ti_ver` (sítě) a `dtm_zps_linie_body` (polohopis),
+jen PNG, 0,5 až 1,1 s na druh, 9 až 71 kB, nejvýš 8192 px na stranu, z webové stránky přístupná. Údaj o síti vrací jako
+JSON za 0,3 až 0,8 s. Samotná základní adresa bez názvu mapy vrací 404.
+
+**Licence je otevřená.** Popis služby ji neuvádí. Obecné podmínky síťových služeb ČÚZK (2016) dovolují bezplatné užití
+s uvedením „ČÚZK – on-line“; jestli platí i pro krajská data a jejich uložení v projektu, výslovně řečeno není. Program
+proto u sítí a polohopisu neuvádí CC BY 4.0.
+
 ## Naměřeno
 
 Praha, Riegrovy sady, okno 1600 × 950 bez grafické karty, 23. 12. 2026:
@@ -85,7 +129,26 @@ na stranu, asi 6 MB).
 33. **Smazaný pohled** s sebou vezme svou legendu.
 34. **Severka na výkrese** má průměr 16 mm, podle maketových výkresů.
 
+### S3
+
+35. **Pásmo vodovodní a kanalizační přípojky** je podle řadu, i když ho zákon pro přípojku nestanoví. Program to u hodnoty
+    píše, šířku jde přepsat.
+36. **Technická mapa je ve zdroji bez CC BY 4.0**, protože ji služba neuvádí: „sítě: digitální technická mapa, ČÚZK –
+    on-line, 2026“.
+37. **Nový výřez téže sítě nahradí starý**, když se překrývají; pořadí a síla zůstanou.
+38. **Druh, který mapa ve výřezu nemá, se neuloží**, okno ho po stažení vyjmenuje a nezavře se samo.
+39. **Když jeden druh nepřijde, neuloží se žádný.** Neúplné sítě by vypadaly jako úplné.
+40. **Dotaz na síť odejde jen po kliku na nakreslenou čáru** (do 8 px), jinak klik vybírá parcelu.
+41. **Sítě a polohopis stahuje předvolba C.3**, v C.1 a C.2 zaškrtnuté nejsou.
+42. **Legenda má navíc řádek „ochranné pásmo přípojky“**, na maketě C3 není; bez něj by pás na výkrese nebyl vysvětlený.
+43. **Přípojka se kreslí tlačítkem v info boxu.** Na maketě tlačítko není, kreslicí lišta v situaci nepracuje.
+44. **Přípojka má jen rovné úseky** a drží místo v terénu; posun domu ji nechá stát.
+45. **K sítím z obrázku se nepřichytává**, přesný bod nemají.
+46. **V projektu bez sítí a přípojek** zůstává pořadí skupin z S1, přípojky jsou až za podklady.
+47. **Sítě v ukázce jsou vymyšlené** v barvách technické mapy, protože licence skutečných není doložená.
+
 ## Zatím nejde
 
-- Etapy S3 až S5: polohopis, sítě, ochrany v místě, okolní domy, zpevněné plochy.
+- Etapy S4 a S5: ochrany v místě, okolní domy, zpevněné plochy.
+- Šachty, sklon a výškový průběh přípojky; pásmo stávajících sítí z obrázku (jejich osa není v datech).
 - Vlastní obrázek jako podklad.

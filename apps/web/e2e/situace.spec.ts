@@ -1,18 +1,19 @@
-// Prohlížečové testy situace (navrh-situace kap. 8, etapy S1 a S2) s falešnými odpověďmi ČÚZK: okno pohledu, posun čísla,
+// Prohlížečové testy situace (navrh-situace kap. 8, etapy S1 až S3) s falešnými odpověďmi ČÚZK: okno pohledu, posun čísla,
 // Přidat podklady, výpadek snímku a tisk bez internetu. Skutečné služby se nevolají.
 import { readFileSync } from 'node:fs';
 import { areasAnswer } from '../src/ui/terrain/fake-cuzk-map.ts';
 import { answer } from '../src/ui/terrain/fake-cuzk.ts';
 import { expect, test, type Page } from './base.ts';
 
-const CUZK = /(ags|services)\.cuzk\.gov\.cz/;
+const CUZK = /(ags|services|dmvs)\.cuzk\.gov\.cz/;
 
 /** Falešná síť; `noPhoto` = snímek neodpovídá, `noMap` = území bez digitální mapy. Vrací adresy, které program volal. */
-async function fakeNet(page: Page, state: { noPhoto?: boolean; noMap?: boolean } = {}) {
+async function fakeNet(page: Page, state: { noPhoto?: boolean; noMap?: boolean; noInfo?: boolean } = {}) {
   const asked: string[] = [];
   await page.route(CUZK, async (route) => {
     const url = route.request().url();
     asked.push(url);
+    if (state.noInfo && url.includes('GetFeatureInfo')) return route.abort();
     if (state.noPhoto && url.includes('ORTOFOTO')) return route.abort();
     return route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
@@ -176,4 +177,71 @@ test('navrh-situace S2 6: území bez digitální mapy řekne důvod a stáhne o
   await expect(page.getByTestId('add-dialog')).toHaveCount(0);
   await expect(page.getByTestId('backdrop-on-cadastreImage')).toBeChecked();
   expect(asked.some((u) => u.includes('/dxf/'))).toBe(false);
+});
+
+/** Ukázka S3 s koordinační situací. */
+async function openNetworks(page: Page) {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?ukazka=situace-site');
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('saved-view').filter({ hasText: 'Koordinační situace' }).click();
+  await expect(page.getByTestId('site-canvas')).toBeVisible();
+}
+
+test('navrh-situace S3 1, 3: sítě po druzích, stálé upozornění, správce po kliku a hláška bez internetu', async ({
+  page,
+}) => {
+  const state = { noInfo: true };
+  const asked = await fakeNet(page, state);
+  await openNetworks(page);
+  const warning = page.getByTestId('network-warning');
+  await expect(warning).toContainText('Sítě jsou orientační. Nenahrazují vyjádření správců');
+  const canvas = page.getByTestId('site-canvas');
+  const all = Number(await canvas.getAttribute('data-primitives'));
+  await page.getByTestId('network-on-gas').uncheck();
+  await expect.poll(async () => Number(await canvas.getAttribute('data-primitives'))).toBeLessThan(all);
+  await expect(page.getByTestId('network-on-water')).toBeChecked();
+  await expect(warning).toBeVisible();
+  expect(asked).toEqual([]);
+
+  // Vodorovný řez kresbou ulici se sítěmi určitě potká.
+  const box = (await canvas.boundingBox())!;
+  const info = page.getByTestId('network-info');
+  for (let x = 0.15; x < 0.5 && !(await info.isVisible()); x += 0.01)
+    await page.mouse.click(box.x + box.width * x, box.y + box.height * 0.45);
+  await expect(info).toContainText('Teď to nejde zjistit');
+  state.noInfo = false;
+  await page.getByTestId('network-close').click();
+  for (let x = 0.15; x < 0.5 && !(await info.isVisible()); x += 0.01)
+    await page.mouse.click(box.x + box.width * x, box.y + box.height * 0.45);
+  await expect(info).toContainText('Správce: Vymyšlená vodohospodářská společnost a.s.');
+  await expect(info).toContainText('Pořízeno přibližným zákresem, neúplná data');
+  expect(asked.every((u) => u.includes('GetFeatureInfo'))).toBe(true);
+});
+
+test('navrh-situace S3 4: přípojka myší a číslem, délka, pásmo podle zákona a dotčená ulice', async ({
+  page,
+}) => {
+  const asked = await fakeNet(page);
+  await openNetworks(page);
+  await expect(page.getByTestId('utility-water')).toContainText('12,4 m');
+  await expect(page.getByTestId('utility-suggested')).toContainText('4117');
+  await page.getByTestId('utility-suggested-mark').click();
+  await expect(page.getByTestId('utility-suggested')).toHaveCount(0);
+
+  await page.getByTestId('utility-next').selectOption('connection/gas');
+  await page.getByTestId('utility-draw').click();
+  await expect(page.getByTestId('hint')).toContainText('Klikni začátek: plynovodní přípojka');
+  const box = (await page.getByTestId('site-canvas').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.3);
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.3);
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.3, { steps: 3 });
+  await page.keyboard.type('8000');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('utility-gas')).toContainText('8,0 m');
+  await expect(page.getByTestId('utility-law')).toContainText('458/2000');
+  await page.keyboard.press('Delete');
+  await expect(page.getByTestId('utility-gas')).toHaveCount(0);
+  expect(asked).toEqual([]);
 });
