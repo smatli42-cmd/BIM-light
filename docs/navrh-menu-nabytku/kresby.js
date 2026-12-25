@@ -256,6 +256,12 @@ for (const k of ['hladke', 'ramova', 'cep', 'sklo', 'lamely', 'celosklo']) def('
 for (const k of ['madlo', 'knoflik', 'lista', 'tlacny', 'bez', 'tremen', 'knopek', 'plochy']) def('uch_' + k, () => uchyt(k));
 def('vzhled', () => styl('ramova', 21, 3, 34, 54) + R(49.6, 24, 2.4, 12, 'hf', 1));
 
+const uchP = (x, y, w, hh, d) => R(16, 4, 44, 52, 'gf') + R(x, y, w, hh, 'nf', 1.4) + D(d, 'dm');
+def('uchSvis', () => uchP(50, 20, 3, 20, 'M53 46H60M53 43v6M60 43v6'));
+def('uchNah', () => uchP(28, 12, 20, 3, 'M38 4v8M35 4h6'));
+def('uchStr', () => uchP(28, 28.5, 20, 3, 'M38 4v24M35 4h6M38 32v24M35 56h6'));
+def('uchDol', () => uchP(28, 45, 20, 3, 'M38 48v8M35 56h6'));
+
 /* Desky a tvary */
 def('volna', cab((c) => c.box(19, 26, 55, 29.4, 'n', 0.1, 0.9) + D('M37 34v10M32 39h10', 'nl2')));
 def('desky', () => { const q = O(6, 40, 0.36); return q.box(0, 0, 0, 150, 92, 9, 'n') + D(`M${q.p(62, 60, 9).map(n1)}L${q.p(102, 60, 9).map(n1)}L${q.p(102, 30, 9).map(n1)}L${q.p(62, 30, 9).map(n1)}Z`, 'hole2') + D('M8 52C22 40 44 58 68 44', 'tubn'); });
@@ -296,6 +302,7 @@ def('blokZas', () => deskaS((q) => q.box(44, 52, 10, 66, 16, 16, 'n') + [54, 74,
 def('zasPod', () => { const q = O(6, 30, 0.34); return q.box(0, 0, 0, 160, 80, 8, 'g') + q.box(30, -26, -22, 74, 60, 18, 'n') + R(q.p(56, -26, 0)[0], q.p(0, -26, -12)[1], 8, 2, 'hf', 1) + D('M9 30V56M56 30V56', 'legg'); });
 def('zlab', () => { const q = O(6, 30, 0.34); return q.box(0, 0, 0, 160, 80, 8, 'g') + q.box(22, 40, -26, 112, 18, 14, 'n') + D('M9 30V56M56 30V56', 'legg'); });
 def('zasBok', () => { const q = O(10, 55, 0.38); const a = q.p(100, 14, 62), b = q.p(100, 44, 62), c = q.p(100, 44, 92), d = q.p(100, 14, 92), m = q.p(100, 29, 77); return q.box(0, 0, 0, 100, 74, 122, 'g') + pg([a, b, c, d], 'nf') + E(m[0], m[1], 2.4, 3.4, 'nt'); });
+def('pr_dalsi', () => D('M24 14h28v8h-10v22h10v8H24v-8h10V22H24Z', 'nda') + D('M61 10v10M56 15h10', 'nl2'));
 def('predmet', () => deskaS((q) => q.box(30, 40, 10, 44, 26, 28, 'n') + E(...q.p(118, 46, 22), 6, 6, 'nf') + R(q.p(118, 46, 10)[0] - 1, q.p(118, 46, 22)[1] + 4, 2, 6, 'ns')));
 
 /* Sokl a nohy: spodek skříně */
@@ -306,6 +313,7 @@ def('soklZ', spodek((q) => q.box(0, 7, 0, 78, 27, 16, 'n') + korp(q, 16)));
 def('soklP', spodek((q) => q.box(0, -1, 0, 78, 35, 16, 'n') + korp(q, 16)));
 def('soklN', spodek((q) => [6, 64].map((x) => q.box(x, 24, 0, 6, 6, 16, 'n')).join('') + korp(q, 16) + pg([[18, 44.2], [54, 44.2], [54, 52], [18, 52]], 'ns') + [12, 53].map((x) => R(x, 44, 3.6, 10, 'nf')).join('')));
 def('soklProf', spodek((q) => q.box(-3, -3, 0, 84, 38, 9, 'n') + q.box(-1.5, -1.5, 9, 81, 36, 5, 'n') + korp(q, 14)));
+def('podAi', () => { const q = O(10, 36, 0.4); return q.box(0, 0, 0, 120, 60, 70, 'g') + D('M14 36L10 56M52 36L56 56M10 56H56', 'tubn') + D('M70 28L67 46', 'tubn') + D('M66 3c1 5 2 6 7 7c-5 1 -6 2 -7 7c-1 -5 -2 -6 -7 -7c5 -1 6 -2 7 -7Z', 'nf') + L(1, 57, 75, 57, 'flr'); });
 def('nohySoustr', () => { const q = O(10, 32, 0.4); return q.box(0, 0, 0, 120, 60, 60, 'g') + [16, 52].map((x) => noha(x, 32, 0.9)).join('') + L(1, 56, 75, 56, 'flr'); });
 function noha(x, y, k = 1) {
   return D(`M${n1(x - 3 * k)} ${y}h${6 * k}v${4 * k}c${4 * k} ${3 * k} ${2 * k} ${7 * k} ${-1 * k} ${8 * k}l${-0.8 * k} ${14 * k}h${-2.4 * k}l${-0.8 * k} ${-14 * k}c${-3 * k} ${-1 * k} ${-5 * k} ${-5 * k} ${-1 * k} ${-8 * k}Z`, 'nf');
@@ -348,6 +356,8 @@ def('odsaz', sikma(pg([[24, 40.5], [70, 20], [70, 14.8], [24, 35.4]], 'nda')));
 
 /* Kóty, výkres, výpis */
 def('kota', () => R(12, 6, 52, 34, 'gf') + D('M12 42v10M38 42v10M64 42v10M9 48h58M9 51l6 -6M35 51l6 -6M61 51l6 -6', 'dm') + T(25, 46, '639', 'txs') + T(51, 46, '450', 'txs'));
+def('kotaRet', () => R(12, 4, 52, 28, 'gf') + D('M25 4v28M38 4v28M51 4v28', 'th') + D('M12 34v6M25 34v6M38 34v6M51 34v6M64 34v6M9 38h58M12 44v8M64 44v8M9 50h58', 'dm') + T(18.5, 36.5, '¼', 'txs') + T(31.5, 36.5, '¼', 'txs') + T(44.5, 36.5, '¼', 'txs') + T(57.5, 36.5, '¼', 'txs'));
+def('rozpeti', cab((c) => D(`M${c.a} 32Q38 41 ${c.c} 32V34.6Q38 43.6 ${c.a} 34.6Z`, 'nf') + arr(14, 24, 62, 24)));
 def('kotaObn', () => R(18, 6, 44, 34, 'gf') + D('M18 42v10M62 42v10M15 48h50M15 51l6 -6M59 51l6 -6M10 6v34M7 9l6 -6M7 43l6 -6', 'dm') + D('M46 16a9 9 0 1 0 3 7M50 12v6h-6', 'ar'));
 def('kotaZam', () => R(8, 8, 26, 40, 'gf') + R(42, 8, 26, 40, 'gf') + D('M34 52h8', 'dm') + R(31, 26, 14, 11, 'nf', 2) + D('M34 26v-4c0 -5 8 -5 8 0v4', 'nl2'));
 def('vykres', () => R(8, 3, 60, 54, 'paper') + R(14, 9, 20, 26, 'gf') + R(40, 9, 12, 26, 'gf') + R(14, 41, 20, 9, 'gf') + D('M14 38h20', 'dm') + R(42, 44, 24, 11, 'nf') + D('M44 48h18M44 51h12', 'hl'));
@@ -408,6 +418,8 @@ def('d_satniD', () => R(14, 2, 48, 55, 'gf') + R(20, 8, 16, 34, 'gla') + [44, 52
 def('d_stul', () => stul('frame', { bn: 'g' })); def('d_stulJ', () => stul('legs', { bn: 'g', W: 176, k: 0.27 }));
 def('d_stulK', () => stul('pedestal', { bn: 'g', shape: 'round' })); def('d_stolek', () => stul('frame', { bn: 'g', H: 54, oy: 48 }));
 def('d_lavice', () => lavice('svisle'));
+def('d_zidle', () => { const q = O(20, 56, 0.42); return q.box(4, 40, 0, 5, 5, 96, 'g') + q.box(58, 40, 0, 5, 5, 96, 'g') + q.box(9, 41, 58, 49, 3, 34, 'g') + q.box(4, 2, 0, 5, 5, 44, 'g') + q.box(58, 2, 0, 5, 5, 44, 'g') + q.box(0, 0, 44, 67, 48, 6, 'g'); });
+def('d_predmety', () => { const q = O(6, 50, 0.4); return q.box(0, 0, 0, 40, 40, 40, 'g') + E(...q.p(84, 20, 24), 9, 9, 'gf') + R(q.p(84, 0, 0)[0] + 3, q.p(0, 0, 14)[1], 2, 8, 'gf') + q.box(118, 0, 0, 26, 26, 74, 'g'); });
 def('d_pult', PIC.navstev); def('d_deska', PIC.deskaVol); def('d_sestava', PIC.sestava);
 def('d_atyp', () => R(6, 5, 64, 50, 'gf', 3) + [[11, 10], [31, 10], [51, 10], [11, 32], [31, 32], [51, 32]].map(([x, y], i) => R(x, y, 14, 18, i === 1 ? 'nf' : 'gt', 1)).join(''));
 def('d_vestavna', () => R(4, 3, 68, 53, 'gf') + [20.700, 37.700, 54.700].map((x) => L(x, 3, x, 53, 'th')).join('') + D('M4 53H72', 'th') + L(1, 56, 75, 56, 'flr'));

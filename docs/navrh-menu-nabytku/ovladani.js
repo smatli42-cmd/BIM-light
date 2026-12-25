@@ -11,6 +11,7 @@ const STAVY = {
   novy: () => vychozi({ scena: 'novy' }),
   stul: () => vychozi({ scena: 'stul' }),
   dily: () => vychozi({ scena: 'skrinDil', page: 'aidily', dil: dilNovy('rozeta', null) }),
+  pricdil: () => vychozi({ scena: 'skrinDil', odkud: 'skrin', host: 'p1', strana: 1, sel: { k: 'dil', id: 'd' }, tab: 'nastavit', dil: { ...dilNovy('rozeta', { d: { x: 244, y: 41.6, w: 112, h: 426.8 }, x: 300, y: 130 }), poc: 2 } }),
   umisteni: () => vychozi({ scena: 'skrinDil', sel: { k: 'dil', id: 'd' }, tab: 'nastavit', dil: { ...dilNovy('rozeta', osa()), sym: true } }),
   ai: () => vychozi({ scena: 'skrinDil', page: 'aidily', ai: {}, dil: dilNovy('rozeta', null) }),
   sestava: () => vychozi({ scena: 'sestava' }),
@@ -32,12 +33,17 @@ const rekni = (t) => { S.rada = t; clearTimeout(cas); cas = setTimeout(() => { S
 
 function funkce(id, v) {
   if (id === 'kota') return rekni('Klikněte dva body a místo kóty.');
-  if (v) { S.v[v] = id; if (v === 'vzor' && S.scena !== 'lava') { S.arm = null; rekni('Vzor vybrán: klikněte na desku, dvířka nebo sedák.'); } else if (v === 'top' && id === 'top_vlastni') rekni('Obrys desky se kreslí v Editoru 2D.'); return; }
+  if (v) { S.v[v] = id; if (v === 'vzor' && S.sel && S.scena !== 'lava' && S.sel.k !== 'calouneni') { const n = vyberNazev(); vybrat('calouneni', S.sel.id); rekni(`Čalounění je na dílci ${n}.`); } else if (v === 'vzor' && S.scena !== 'lava' && !S.sel) { S.arm = null; rekni('Vzor vybrán: klikněte na desku, dvířka nebo sedák.'); } else if (v === 'top' && id === 'top_vlastni') rekni('Obrys desky se kreslí v Editoru 2D.'); return; }
   const g = F[id][2] || '.';
   if (g === 'ai') {
     if (S.scena === 'stul' && /^pod/.test(id)) { S.v.podnoz = { podX: 'pod_x', podL: 'pod_lich', podT: 'pod_tubka' }[id]; vybrat('podnozS', 'p'); return rekni('Podnož je pod deskou, přizpůsobila se jejím rozměrům.'); }
     if (/^pod/.test(id)) { M = novaSkrin(); S.scena = 'stul'; S.v.podnoz = { podX: 'pod_x', podL: 'pod_lich', podT: 'pod_tubka' }[id]; STAV = 'stul'; return vybrat('podnozS', 'p'); }
-    if (S.scena !== 'skrinDil') { S.scena = 'skrinDil'; S.sel = null; }
+    if (S.scena !== 'skrinDil') {
+      const v = S.sel;
+      S.odkud = S.scena; S.scena = 'skrinDil'; S.strana = 0;
+      S.host = S.odkud === 'stul' ? 'stul' : S.odkud === 'lava' ? 'operak' : S.odkud === 'sestava' || v?.k === 'celo' ? 'dvere' : v?.k === 'pricka' ? 'p1' : v?.k === 'police' ? 'dno' : v?.id === 'bokL' ? 'bokL' : 'bokP';
+      S.sel = null;
+    }
     S.dil = dilNovy(id, null); S.arm = 'ai'; return;
   }
   if (g[0] === '!') return rekni(g.slice(1));
@@ -65,9 +71,8 @@ document.addEventListener('click', (e) => {
   else if (d.ai) S.ai = {};
   else if ('vymod' in d) S.ai = { hotovo: true };
   else if ('uloz' in d) { S.ai = null; S.page = null; S.dil = dilNovy('rozeta', null); S.arm = 'ai'; rekni('Díl je v knihovně. Ukažte, kam patří.'); }
-  else if (d.druh) { const [i, j] = d.druh.split(':').map(Number), q = DRUHY[i][1][j]; const r = { d_satni: [360, 120], d_dvirka: [200, 120], d_vestavna: [400, 130], d_komoda: [200, 90], d_stul: [320, 160], d_stulJ: [360, 180], d_stulK: [220, 220], d_stolek: [220, 120], d_lavice: [320, 100], d_pult: [360, 140], d_deska: [320, 120], d_policeK: [200, 50], d_policeP: [200, 50], d_satniD: [180, 20], d_sestava: [460, 120] }[q[0]] || [180, 120]; S.druh = { o: q[0], n: q[1], r, v: /stul|lavice|deska/.test(q[0]) ? 750 : q[0] === 'd_stolek' ? 450 : 2100 }; }
-  else if ('umist' in d) S.arm = 'kus';
-  else if (d.m || d.p) { const k = d.m || d.p, s = d.m ? -1 : 1; if (k === 'poc') S.dil.poc = Math.min(4, Math.max(1, S.dil.poc + s)); else if (k === 'poli') S.poli = Math.min(5, Math.max(1, S.poli + s)); else S.v[k] = Math.min(k === 'pocet' ? 2 : 6, Math.max(1, (S.v[k] || { vice: 2, kridla: 3 }[k] || 1) + s)); }
+  else if (d.druh) { const [i, j] = d.druh.split(':').map(Number), q = DRUHY[i][1][j]; const r = { d_satni: [360, 120], d_dvirka: [200, 120], d_vestavna: [400, 130], d_komoda: [200, 90], d_stul: [320, 160], d_stulJ: [360, 180], d_stulK: [220, 220], d_stolek: [220, 120], d_lavice: [320, 100], d_pult: [360, 140], d_deska: [320, 120], d_policeK: [200, 50], d_policeP: [200, 50], d_satniD: [180, 20], d_sestava: [460, 120], d_zidle: [90, 90] }[q[0]] || [180, 120]; if (q[0] === 'd_atyp' || q[0] === 'd_predmety') { rekni(q[1] + ': otevře se obrázková knihovna přímo v panelu.'); return vykresli(); } S.arm = 'kus'; POS = null; S.druh = { o: q[0], n: q[1], r, v: /stul|lavice|deska/.test(q[0]) ? 750 : q[0] === 'd_stolek' ? 450 : 2100 }; }
+  else if (d.m || d.p) { const k = d.m || d.p, s = d.m ? -1 : 1; if (k === 'poc') S.dil.poc = Math.min(4, Math.max(1, S.dil.poc + s)); else if (k === 'poli') S.poli = Math.min(5, Math.max(1, S.poli + s)); else S.v[k] = Math.min(k === 'pocet' ? 2 : 6, Math.max(1, (S.v[k] || { vice: 2, kridla: 3, noh: 4 }[k] || 1) + s)); }
   else if ('rot' in d) S.dil.rot = (S.dil.rot + 90) % 360;
   else if ('zrc' in d) S.dil.zrc = !S.dil.zrc;
   else if ('sym' in d) S.dil.sym = !S.dil.sym;
@@ -84,9 +89,11 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'q') { S.q = e.target.value; const p = e.target.selectionStart; vykresli(); $('#q').focus(); $('#q').setSelectionRange(p, p); }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.dataset?.k === 'host') { S.host = Object.keys(NOSIC).find((q) => NOSIC[q][0] === e.target.value); S.strana = 0; const d = plochy()[0]; S.dil.p = { d, x: d.x + d.w / 2, y: d.y + d.h / 2 }; return vykresli(); }
+  if (e.target.dataset?.k === 'strana') { S.strana = e.target.selectedIndex; return vykresli(); }
   const k = e.target.dataset?.k, v = +String(e.target.value).replace(/\s/g, '');
   if (!k || !S.dil || Number.isNaN(v)) return;
-  if (k === 'px') S.dil.p.x = S.dil.p.d.x + v / MM; else if (k === 'py') S.dil.p.y = S.dil.p.d.y + v / MM; else S.dil[k] = v;
+  if (k === 'px') S.dil.p.x = S.dil.p.d.x + v / MM; else if (k === 'py') S.dil.p.y = S.dil.p.d.y + (v + ((S.dil.poc - 1) * S.dil.roz) / 2) / MM; else S.dil[k] = v;
   plocha();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.arm) S.arm = null; else if (S.page) S.page = null; else if (S.sel) zrus(); else return; vykresli(); } });

@@ -121,26 +121,38 @@ function dilKr(id, cx, cy, w, h, rot, zrc, cls = '') {
   if (id === 'rimsa') return g(R(-w / 2, -h / 2, w, h / 3, 'nf') + R(-w / 2 + 4, -h / 6, w - 8, h / 3, 'nt') + R(-w / 2 + 8, h / 6, w - 16, h / 3, 'ns'));
   return g(R(-w / 2, -h / 2, w, h, 'nda'));
 }
+/** Plochy, na které teď díl sedá: křídla dveří, nebo jedna deska rozvinutá čelem k nám. */
+function plochy() {
+  if (S.host === 'dvere') return DV;
+  const [, w, h] = NOSIC[S.host];
+  return [{ x: 300 - w / MM / 2, y: 255 - h / MM / 2, w: w / MM, h: h / MM }];
+}
 function prichyt(p) {
-  const d = DV.find((q) => p.x < q.x + q.w) || DV[1], near = (v, l) => l.reduce((a, b) => (Math.abs(b - v) < 9 ? b : a), v);
+  const l = plochy(), d = l.find((q) => p.x < q.x + q.w) || l[l.length - 1], near = (v, l) => l.reduce((a, b) => (Math.abs(b - v) < 9 ? b : a), v);
   const x = Math.min(d.x + d.w - 8, Math.max(d.x + 8, p.x)), y = Math.min(d.y + d.h - 8, Math.max(d.y + 8, p.y));
   return { d, x: near(x, [d.x + d.w / 2]), y: near(y, [d.y + d.h / 2, d.y + 60]) };
 }
 function skrinDil() {
   const { x, y, w, h, so } = SK, a = S.dil, dl = DILY.find((q) => q[0] === a.id);
-  let o = D(`M40 ${y + h}H560`, 'gl') + rc({ x, y, w, h: h - so - 30 }, 'gf') + rc({ x: x + 4, y: y + h - so - 30, w: w - 8, h: so + 30 }, 'gt');
-  o += DV.map((q) => rc(q, 'gf') + rc({ x: q.x + 22, y: q.y + 22, w: q.w - 44, h: q.h - 44 }, 'gt')).join('') + rc({ x: 292, y: 215, w: 2.4, h: 36 }, 'hn2') + rc({ x: 305.600, y: 215, w: 2.4, h: 36 }, 'hn2');
+  const dv = S.host === 'dvere', pl = plochy()[0], osaX = dv ? x + w / 2 : pl.x + pl.w / 2;
+  let o = '';
+  if (dv) o = D(`M40 ${y + h}H560`, 'gl') + rc({ x, y, w, h: h - so - 30 }, 'gf') + rc({ x: x + 4, y: y + h - so - 30, w: w - 8, h: so + 30 }, 'gt');
+  else {
+    const [n, , , st] = NOSIC[S.host], svis = pl.h > pl.w, vp = S.host === 'bokL' || S.host === 'p1' ? !S.strana : !!S.strana, hx = vp ? pl.x + pl.w + 16 : pl.x - 8;
+    o = rc(pl, 'gf') + T(300, pl.y - 10, `${n}, ${st[S.strana || 0].toLowerCase()} strana`, 'ktt') + (svis ? [0.17, 0.5, 0.76].map((q) => D(`M${pl.x} ${pl.y + pl.h * q}h${pl.w}`, 'hd')).join('') + `<text x="${hx}" y="${pl.y + pl.h / 2}" transform="rotate(-90 ${hx} ${pl.y + pl.h / 2})" text-anchor="middle" class="ktt">přední hrana</text>` : T(300, pl.y + pl.h + 18, 'přední hrana', 'ktt'));
+  }
+  if (dv) o += DV.map((q) => rc(q, 'gf') + rc({ x: q.x + 22, y: q.y + 22, w: q.w - 44, h: q.h - 44 }, 'gt')).join('') + rc({ x: 292, y: 215, w: 2.4, h: 36 }, 'hn2') + rc({ x: 305.600, y: 215, w: 2.4, h: 36 }, 'hn2');
   const kr = (p, cls) => {
     const [dw, dh] = [a.w / MM, a.h / MM], sp = a.roz / MM, n = a.poc;
     let r = '';
     for (let i = 0; i < n; i++) r += dilKr(a.id, p.x, p.y + (i - (n - 1) / 2) * sp, dw, dh, a.rot, a.zrc, cls);
-    if (a.sym) { const m = DV.find((q) => q !== p.d), mx = 2 * (x + w / 2) - p.x; if (m) for (let i = 0; i < n; i++) r += dilKr(a.id, mx, p.y + (i - (n - 1) / 2) * sp, dw, dh, -a.rot, !a.zrc, cls); }
+    if (a.sym) { const mx = 2 * osaX - p.x; if (Math.abs(mx - p.x) > 2) for (let i = 0; i < n; i++) r += dilKr(a.id, mx, p.y + (i - (n - 1) / 2) * sp, dw, dh, -a.rot, !a.zrc, cls); }
     const top = p.y - ((n - 1) * sp) / 2;
     return r + D(`M${n1(p.x)} ${p.d.y}V${p.d.y + p.d.h}`, 'hd') + kotaH(p.d.x, p.x, Math.min(p.d.y + p.d.h - 10, p.y + 60 + ((n - 1) * sp) / 2), mm(p.x - p.d.x), 'akt') + kotaV(p.d.y, top, p.d.x + 20, mm(top - p.d.y), 'akt');
   };
   if (S.arm === 'ai' && POS) o += `<g pointer-events="none">${rc(prichyt(POS).d, 'bunka on')}${kr(prichyt(POS), 'poloduch')}</g>`;
   else if (a.p) o += kr(a.p, '');
-  o += kotaH(x, x + w, y + h + 34, '1 800') + kotaV(y, y + h, x - 26, '2 250');
+  o += dv ? kotaH(x, x + w, y + h + 34, '1 800') + kotaV(y, y + h, x - 26, '2 250') : kotaH(pl.x, pl.x + pl.w, pl.y + pl.h + 44, mm(pl.w)) + kotaV(pl.y, pl.y + pl.h, pl.x - 34, mm(pl.h));
   return ['0 0 600 550', o, dl];
 }
 

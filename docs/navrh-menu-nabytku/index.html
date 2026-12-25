@@ -97,6 +97,7 @@ h3 { font-size: 1.2rem; font-weight: 600; color: var(--ink); margin: 0 0 0.5rem;
 /* Dlaždice */
 .dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .dl.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dl.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; } .dl.c4 .t { padding-inline: 0.1rem; } .dl.c4 span { font-size: 1.05rem; }
 .wide .dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wide .dl.c2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .t { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--btn-line); border-radius: 0.6rem; background: var(--btn); padding: 0.4rem 0.3rem 0.5rem; text-align: center; }
@@ -496,6 +497,12 @@ for (const k of ['hladke', 'ramova', 'cep', 'sklo', 'lamely', 'celosklo']) def('
 for (const k of ['madlo', 'knoflik', 'lista', 'tlacny', 'bez', 'tremen', 'knopek', 'plochy']) def('uch_' + k, () => uchyt(k));
 def('vzhled', () => styl('ramova', 21, 3, 34, 54) + R(49.6, 24, 2.4, 12, 'hf', 1));
 
+const uchP = (x, y, w, hh, d) => R(16, 4, 44, 52, 'gf') + R(x, y, w, hh, 'nf', 1.4) + D(d, 'dm');
+def('uchSvis', () => uchP(50, 20, 3, 20, 'M53 46H60M53 43v6M60 43v6'));
+def('uchNah', () => uchP(28, 12, 20, 3, 'M38 4v8M35 4h6'));
+def('uchStr', () => uchP(28, 28.5, 20, 3, 'M38 4v24M35 4h6M38 32v24M35 56h6'));
+def('uchDol', () => uchP(28, 45, 20, 3, 'M38 48v8M35 56h6'));
+
 /* Desky a tvary */
 def('volna', cab((c) => c.box(19, 26, 55, 29.4, 'n', 0.1, 0.9) + D('M37 34v10M32 39h10', 'nl2')));
 def('desky', () => { const q = O(6, 40, 0.36); return q.box(0, 0, 0, 150, 92, 9, 'n') + D(`M${q.p(62, 60, 9).map(n1)}L${q.p(102, 60, 9).map(n1)}L${q.p(102, 30, 9).map(n1)}L${q.p(62, 30, 9).map(n1)}Z`, 'hole2') + D('M8 52C22 40 44 58 68 44', 'tubn'); });
@@ -536,6 +543,7 @@ def('blokZas', () => deskaS((q) => q.box(44, 52, 10, 66, 16, 16, 'n') + [54, 74,
 def('zasPod', () => { const q = O(6, 30, 0.34); return q.box(0, 0, 0, 160, 80, 8, 'g') + q.box(30, -26, -22, 74, 60, 18, 'n') + R(q.p(56, -26, 0)[0], q.p(0, -26, -12)[1], 8, 2, 'hf', 1) + D('M9 30V56M56 30V56', 'legg'); });
 def('zlab', () => { const q = O(6, 30, 0.34); return q.box(0, 0, 0, 160, 80, 8, 'g') + q.box(22, 40, -26, 112, 18, 14, 'n') + D('M9 30V56M56 30V56', 'legg'); });
 def('zasBok', () => { const q = O(10, 55, 0.38); const a = q.p(100, 14, 62), b = q.p(100, 44, 62), c = q.p(100, 44, 92), d = q.p(100, 14, 92), m = q.p(100, 29, 77); return q.box(0, 0, 0, 100, 74, 122, 'g') + pg([a, b, c, d], 'nf') + E(m[0], m[1], 2.4, 3.4, 'nt'); });
+def('pr_dalsi', () => D('M24 14h28v8h-10v22h10v8H24v-8h10V22H24Z', 'nda') + D('M61 10v10M56 15h10', 'nl2'));
 def('predmet', () => deskaS((q) => q.box(30, 40, 10, 44, 26, 28, 'n') + E(...q.p(118, 46, 22), 6, 6, 'nf') + R(q.p(118, 46, 10)[0] - 1, q.p(118, 46, 22)[1] + 4, 2, 6, 'ns')));
 
 /* Sokl a nohy: spodek skříně */
@@ -546,6 +554,7 @@ def('soklZ', spodek((q) => q.box(0, 7, 0, 78, 27, 16, 'n') + korp(q, 16)));
 def('soklP', spodek((q) => q.box(0, -1, 0, 78, 35, 16, 'n') + korp(q, 16)));
 def('soklN', spodek((q) => [6, 64].map((x) => q.box(x, 24, 0, 6, 6, 16, 'n')).join('') + korp(q, 16) + pg([[18, 44.2], [54, 44.2], [54, 52], [18, 52]], 'ns') + [12, 53].map((x) => R(x, 44, 3.6, 10, 'nf')).join('')));
 def('soklProf', spodek((q) => q.box(-3, -3, 0, 84, 38, 9, 'n') + q.box(-1.5, -1.5, 9, 81, 36, 5, 'n') + korp(q, 14)));
+def('podAi', () => { const q = O(10, 36, 0.4); return q.box(0, 0, 0, 120, 60, 70, 'g') + D('M14 36L10 56M52 36L56 56M10 56H56', 'tubn') + D('M70 28L67 46', 'tubn') + D('M66 3c1 5 2 6 7 7c-5 1 -6 2 -7 7c-1 -5 -2 -6 -7 -7c5 -1 6 -2 7 -7Z', 'nf') + L(1, 57, 75, 57, 'flr'); });
 def('nohySoustr', () => { const q = O(10, 32, 0.4); return q.box(0, 0, 0, 120, 60, 60, 'g') + [16, 52].map((x) => noha(x, 32, 0.9)).join('') + L(1, 56, 75, 56, 'flr'); });
 function noha(x, y, k = 1) {
   return D(`M${n1(x - 3 * k)} ${y}h${6 * k}v${4 * k}c${4 * k} ${3 * k} ${2 * k} ${7 * k} ${-1 * k} ${8 * k}l${-0.8 * k} ${14 * k}h${-2.4 * k}l${-0.8 * k} ${-14 * k}c${-3 * k} ${-1 * k} ${-5 * k} ${-5 * k} ${-1 * k} ${-8 * k}Z`, 'nf');
@@ -588,6 +597,8 @@ def('odsaz', sikma(pg([[24, 40.5], [70, 20], [70, 14.8], [24, 35.4]], 'nda')));
 
 /* Kóty, výkres, výpis */
 def('kota', () => R(12, 6, 52, 34, 'gf') + D('M12 42v10M38 42v10M64 42v10M9 48h58M9 51l6 -6M35 51l6 -6M61 51l6 -6', 'dm') + T(25, 46, '639', 'txs') + T(51, 46, '450', 'txs'));
+def('kotaRet', () => R(12, 4, 52, 28, 'gf') + D('M25 4v28M38 4v28M51 4v28', 'th') + D('M12 34v6M25 34v6M38 34v6M51 34v6M64 34v6M9 38h58M12 44v8M64 44v8M9 50h58', 'dm') + T(18.5, 36.5, '¼', 'txs') + T(31.5, 36.5, '¼', 'txs') + T(44.5, 36.5, '¼', 'txs') + T(57.5, 36.5, '¼', 'txs'));
+def('rozpeti', cab((c) => D(`M${c.a} 32Q38 41 ${c.c} 32V34.6Q38 43.6 ${c.a} 34.6Z`, 'nf') + arr(14, 24, 62, 24)));
 def('kotaObn', () => R(18, 6, 44, 34, 'gf') + D('M18 42v10M62 42v10M15 48h50M15 51l6 -6M59 51l6 -6M10 6v34M7 9l6 -6M7 43l6 -6', 'dm') + D('M46 16a9 9 0 1 0 3 7M50 12v6h-6', 'ar'));
 def('kotaZam', () => R(8, 8, 26, 40, 'gf') + R(42, 8, 26, 40, 'gf') + D('M34 52h8', 'dm') + R(31, 26, 14, 11, 'nf', 2) + D('M34 26v-4c0 -5 8 -5 8 0v4', 'nl2'));
 def('vykres', () => R(8, 3, 60, 54, 'paper') + R(14, 9, 20, 26, 'gf') + R(40, 9, 12, 26, 'gf') + R(14, 41, 20, 9, 'gf') + D('M14 38h20', 'dm') + R(42, 44, 24, 11, 'nf') + D('M44 48h18M44 51h12', 'hl'));
@@ -648,6 +659,8 @@ def('d_satniD', () => R(14, 2, 48, 55, 'gf') + R(20, 8, 16, 34, 'gla') + [44, 52
 def('d_stul', () => stul('frame', { bn: 'g' })); def('d_stulJ', () => stul('legs', { bn: 'g', W: 176, k: 0.27 }));
 def('d_stulK', () => stul('pedestal', { bn: 'g', shape: 'round' })); def('d_stolek', () => stul('frame', { bn: 'g', H: 54, oy: 48 }));
 def('d_lavice', () => lavice('svisle'));
+def('d_zidle', () => { const q = O(20, 56, 0.42); return q.box(4, 40, 0, 5, 5, 96, 'g') + q.box(58, 40, 0, 5, 5, 96, 'g') + q.box(9, 41, 58, 49, 3, 34, 'g') + q.box(4, 2, 0, 5, 5, 44, 'g') + q.box(58, 2, 0, 5, 5, 44, 'g') + q.box(0, 0, 44, 67, 48, 6, 'g'); });
+def('d_predmety', () => { const q = O(6, 50, 0.4); return q.box(0, 0, 0, 40, 40, 40, 'g') + E(...q.p(84, 20, 24), 9, 9, 'gf') + R(q.p(84, 0, 0)[0] + 3, q.p(0, 0, 14)[1], 2, 8, 'gf') + q.box(118, 0, 0, 26, 26, 74, 'g'); });
 def('d_pult', PIC.navstev); def('d_deska', PIC.deskaVol); def('d_sestava', PIC.sestava);
 def('d_atyp', () => R(6, 5, 64, 50, 'gf', 3) + [[11, 10], [31, 10], [51, 10], [11, 32], [31, 32], [51, 32]].map(([x, y], i) => R(x, y, 14, 18, i === 1 ? 'nf' : 'gt', 1)).join(''));
 def('d_vestavna', () => R(4, 3, 68, 53, 'gf') + [20.700, 37.700, 54.700].map((x) => L(x, 3, x, 53, 'th')).join('') + D('M4 53H72', 'th') + L(1, 56, 75, 56, 'flr'));
@@ -684,8 +697,10 @@ const F = {
   hrana: ['Profil hrany', '', '.'], ohyb: ['Ohýbaná deska', '', '.'], lamely: ['Latě a lamely', '', '.'], listaK: ['Profil kolem', 'sokl, římsa', '!Profil obejde korpus po vybraných hranách.'], listaD: ['Profil po dráze', 'dráhu nakreslíte', '.'], trojuh: ['Trojúhel­níková podpěra', '', '.'],
   ca_hladke: ['Hladké', '', '='], ca_lem: ['Hladké s lemem', '', '='], ca_svisle: ['Svislé kanály', '', '='], ca_vodorovne: ['Vodorovné kanály', '', '='], ca_ctverce: ['Prošité čtverce', '', '='], ca_kosoctverce: ['Koso­čtverce', 's knoflíky', '='], ca_usak: ['Ušák', 'můj díl z AI', '='],
   konzole: ['Konzole L', '', '.'], konzoleV: ['Ohýbaná konzole', '', '.'], trny: ['Skryté trny', '', '.'], hacky: ['Háčky', '', '.'], vesLista: ['Věšáková lišta', '', '.'], zrcadlo: ['Zrcadlo', '', '.'], policka: ['Polička na desce', '', '.'],
-  led: ['LED pásek', '', '.'], pruchodka: ['Kabelová průchodka', 'ø 60', '.'], blokZas: ['Blok zásuvek', 'do desky', '.'], zasBok: ['El. zásuvka v boku', '', '.'], zlab: ['Kabelový žlab', '', '.'], zasPod: ['Zásuvka pod desku', '500 × 400', '.'], predmet: ['Předmět', '', '.'],
+  led: ['LED pásek', '', '.'], pruchodka: ['Kabelová průchodka', 'ø 60', '.'], blokZas: ['Blok zásuvek', 'do desky', '.'], zasBok: ['El. zásuvka v boku', '', '.'], zlab: ['Kabelový žlab', '', '.'], zasPod: ['Zásuvka pod desku', '500 × 400', '.'], predmet: ['Předmět', 'z knihovny i z AI', '.'],
   trouba: ['Trouba', '', '.'], mikro: ['Mikrovlnka', '', '.'], kompakt: ['Kompaktní trouba', '', '.'], ohrev: ['Zásuvka na ohřev', '', '.'], kavovar: ['Kávovar', '', '.'], mycka: ['Myčka', '', '.'], lednice: ['Lednice', '', '.'], varna: ['Varná deska', '', '.'], drez: ['Dřez', '', '.'], umyvadlo: ['Umyvadlo', '', '.'], digestor: ['Digestoř', '', '.'],
+  podAi: ['Podnož z AI', 'místo soklu', '='],
+  uchSvis: ['U boku', '', '='], uchNah: ['Nahoře', '', '='], uchStr: ['Střed', '', '='], uchDol: ['Dole', '', '='],
   sokl0: ['Bez soklu', '', '='], soklZ: ['Ustoupený', '', '='], soklP: ['Lícující', '', '='], soklN: ['Nožky s krycí lištou', '', '='], soklProf: ['Profilovaný', 'profil kolem', '='], nozky: ['Viditelné nožky', '', '='], kolecka: ['Kolečka', '', '='], nohySoustr: ['Soustru­žené nohy', 'můj díl z AI', '='],
   listaL: ['Lišta vlevo', '', '='], listaP: ['Lišta vpravo', '', '='], listaN: ['Lišta nahoře', '', '='], listyV: ['Dotáhnout ke stěnám', 'všechny strany', '='],
   sikmina: ['Podle střechy', '', '='], sikRuc: ['Ruční šikmina', '', '='], zaklop: ['Zaklopit deskou', '', '='],
@@ -694,6 +709,7 @@ const F = {
   pod_frame: ['Rám z profilu', '', '='], pod_legs: ['Čtyři nohy', '', '='], pod_pedestal: ['Centrální noha', '', '='], pod_x: ['Rám X', '', '='], pod_lich: ['Licho­běžník', '', '='], pod_tubka: ['Trubka ohýbaná', 'můj díl z AI', '='],
   top_rect: ['Obdélník', '', '='], top_round: ['Kruh', '', '='], top_zaob: ['Zaoblené rohy', '', '='], top_vlastni: ['Vlastní obrys', 'v Editoru 2D', '='],
   pr_4040: ['Jekl 40 × 40', '', '='], pr_6030: ['Jekl 60 × 30', '', '='], pr_80: ['Trubka ø 80', '', '='],
+  pr_dalsi: ['Jiný…', '', '='],
   sKryci: ['Krycí deska', '', '.'], sSokl: ['Společný sokl', '', '.'], sBok: ['Krycí bok', '', '.'], sZada: ['Krycí záda', '', '.'], sLista: ['Světelná lišta', '', '.'], sedak: ['Čalouněný sedák', '', '.'], operak: ['Čalouněný opěrák', '', '.'], vlastniS: ['Vlastní deska', '', '.'],
   pridatKus: ['Nová skříňka', 'do řady', '.'], sloucitS: ['Připojit sestavu', '', '.'], existS: ['Skříň z půdorysu', '', '.'],
   pracDeska: ['Pracovní deska', '', '.'], presah: ['Přesahy', '', '>presah'], deskaRoh: ['Rohy desky', 'rádius, zkosení', '.'], spojP: ['Spoj na pokos', '', '='], spojT: ['Spoj na tupo', '', '='], spojR: ['Spoj v řadě', '', '='],
@@ -705,19 +721,19 @@ const G = {
   vnitrek: ['Vnitřek', 'vnitrek', 'příčky, police, tyče', [['Rozdělit', 'pricka policeP kratka vice srovnat sloucit'], ['Police', 'policeN policeCast policeV'], ['Šatní tyče', 'tyc tyc2 tycV']]],
   cela: ['Čela', 'cela', 'dvířka, výklop, zásuvky', [['Dvířka a výklopy', 'dvL dvP dvPar vyklop sklop posuvne'], ['Zásuvky a výplně', 'zasuvky zasNest vypln otevrena jenDv nezavis']]],
   vzhled: ['Vzhled čel', 'vzhled', 'styl, sklo, lamely', [['Styl', 'st_hladke st_ramova st_cep st_sklo st_lamely st_celosklo', 'styl'], ['Usazení na korpusu', 'pantN pantP pantV', 'pant']], 'styl'],
-  uchytky: ['Úchytky', 'uch_madlo', 'druh a poloha', [['Druh', 'uch_madlo uch_knoflik uch_lista uch_tlacny uch_bez uch_tremen uch_knopek', 'uchytka']], 'uchytka'],
+  uchytky: ['Úchytky', 'uch_madlo', 'druh a poloha', [['Druh', 'uch_madlo uch_knoflik uch_lista uch_tlacny uch_bez uch_tremen uch_knopek', 'uchytka'], ['Kde na čele', 'uchSvis uchNah uchStr uchDol', 'uchP']], 'uchytka'],
   desky: ['Desky a tvary', 'desky', 'deska k ploše, výřez, ohyb', [['Přidat desku', 'deskaPl volna zdvojit ohyb lamely trojuh'], ['Upravit desku', 'vyrez vyrezT rozdelit obrys hrana listaD']]],
   calouneni: ['Čalounění', 'calouneni', 'sedák, opěrák, dvířka', [['Vzor – pak ukažte plochu', 'ca_hladke ca_lem ca_svisle ca_vodorovne ca_ctverce ca_kosoctverce ca_usak', 'vzor']], 'kamCal'],
   kovani: ['Doplňky', 'kovani', 'konzole, LED, háčky', [['Na desku zespodu', 'konzole konzoleV trny led zlab zasPod'], ['Na čelo a bok', 'hacky vesLista zrcadlo policka zasBok'], ['Na desku shora', 'pruchodka blokZas predmet']]],
-  vestavby: ['Vestavby', 'trouba', 'spotřebiče, dřez', [['Do přihrádky', 'trouba mikro kompakt ohrev kavovar lednice mycka integr'], ['Na pracovní desku', 'varna drez umyvadlo digestor']]],
-  sokl: ['Sokl a nohy', 'soklN', 'sokl, nožky, kolečka', [['Spodek skříně', 'sokl0 soklZ soklP soklN soklProf nozky kolecka nohySoustr', 'sokl']], 'sokl'],
+  vestavby: ['Vestavby', 'trouba', 'spotřebiče, dřez', [['Do přihrádky', 'trouba mikro kompakt ohrev kavovar lednice mycka integr'], ['Pracovní deska a na ni', 'pracDeska varna drez umyvadlo digestor']]],
+  sokl: ['Sokl a nohy', 'soklN', 'sokl, nožky, kolečka', [['Spodek skříně', 'sokl0 soklZ soklP soklN soklProf nozky kolecka nohySoustr podAi', 'sokl']], 'sokl'],
   listy: ['Lišty a šikmina', 'listyV', 'dolištování, střecha', [['Dolištování a profil kolem', 'listaL listaP listaN listyV listaK', 'lista'], ['Šikmina', 'sikmina sikRuc zaklop', 'sikmina']], 'listy'],
   aidily: ['Díly z AI', 'dilAi', 'podnož, noha, ozdoba'],
   sablony: ['Šablony a atypy', 'd_atyp', 'začít z hotového'],
   posuvne: ['Posuvné dveře', 'posuvne', '', [['Montáž', 'posMezi posPred', 'posM'], ['Výplň křídla', 'posDeska posZrc posSklo', 'posV']], 'posuvne'],
   // stůl
   deskaSt: ['Deska stolu', 'top_rect', 'tvar, rohy, hrana', [['Tvar desky', 'top_rect top_round top_zaob top_vlastni', 'top'], ['Úpravy', 'hrana vyrez vyrezT']], 'deskaSt'],
-  podnoz: ['Podnož', 'pod_frame', 'druh a profil', [['Druh', 'pod_frame pod_legs pod_pedestal pod_x pod_lich pod_tubka', 'podnoz'], ['Profil', 'pr_4040 pr_6030 pr_80', 'profil']], 'podnoz'],
+  podnoz: ['Podnož', 'pod_frame', 'druh a profil', [['Druh', 'pod_frame pod_legs pod_pedestal pod_x pod_lich pod_tubka', 'podnoz'], ['Profil', 'pr_4040 pr_6030 pr_80 pr_dalsi', 'profil']], 'podnoz'],
   doplnky: ['Doplňky desky', 'zasPod', 'zásuvka, průchodka', [['Klikněte do desky stolu', 'pruchodka blokZas zasPod zlab led predmet']]],
   // sestava
   kusy: ['Kusy', 'pridatKus', 'přidat skříňku', [['Přidat', 'pridatKus existS sloucitS']], 'kusy'],
@@ -727,7 +743,7 @@ const G = {
 const KATALOG = {
   skrin: 'vnitrek cela vzhled uchytky desky calouneni kovani vestavby sokl listy aidily sablony',
   stul: 'deskaSt podnoz doplnky calouneni desky aidily',
-  sestava: 'kusy spolecne pracdeska vestavby vzhled uchytky calouneni aidily',
+  sestava: 'kusy spolecne pracdeska sokl vestavby vzhled uchytky calouneni aidily',
 };
 const NASTAV = {
   skrin: [['Materiály', 'materialy', 'korpus dub, čela bílá, sokl dub', 'materialy'], ['Označení a poloha', 'oznaceni', 'S01, ve stěně vlevo', 'poloha'], ['Kóty a výkres', 'kota', 'kóty, řezy, legenda dílců', 'vykres'], ['Výpisy', 'vypis', '23 dílců, kování', 'vypisy'], ['Zámky a smazané díly', 'zamek', '1 zamčený, 0 smazaných', 'zamky'], ['Uložit do knihovny', 'ulozit', 'Moje atypy', 'ulozit']],
@@ -750,13 +766,19 @@ const VYBER = {
 const DRUHY = [
   ['Skříně', [['d_prazdny', 'Prázdný korpus', ''], ['d_satni', 'Šatní', 'tyč a police'], ['d_dvirka', 'S dvířky', ''], ['d_vestavna', 'S posuv­nými dveřmi', ''], ['d_komoda', 'Komoda', 'zásuvky'], ['d_podkrovi', 'Podkrovní', 'pod šikminu'], ['d_regal', 'Regál', 'bez zad'], ['d_kuchS', 'Kuchyňská spodní', ''], ['d_drez', 'Pod dřez', ''], ['d_kuchH', 'Kuchyňská horní', '']]],
   ['Stoly', [['d_stul', 'Pracovní', 'rám z jeklu'], ['d_stulJ', 'Jídelní', 'čtyři nohy'], ['d_stulK', 'Kulatý', 'centrální noha'], ['d_stolek', 'Konfe­renční', '']]],
-  ['Lavice, pulty', [['d_lavice', 'Lavice', 'sedák a opěrák'], ['d_pult', 'Recepční pult', 'se zvýšenou deskou'], ['d_deska', 'Volná deska', 'na podpěrách'], ['d_policeK', 'Police na konzolích', ''], ['d_policeP', 'Police plovoucí', 'skryté trny'], ['d_satniD', 'Šatní deska', 'na stěnu']]],
-  ['Sestavy', [['d_sestava', 'Kuchyňská linka', ''], ['d_satni', 'Šatní stěna', 'víc skříní v řadě'], ['d_atyp', 'Moje atypy', 'uložené kusy']]],
+  ['Sezení, pulty', [['d_lavice', 'Lavice', 'sedák a opěrák'], ['d_zidle', 'Židle', 'a křesla'], ['d_pult', 'Recepční pult', 'se zvýšenou deskou'], ['d_deska', 'Volná deska', 'na podpěrách'], ['d_policeK', 'Police na konzolích', ''], ['d_policeP', 'Police plovoucí', 'skryté trny'], ['d_satniD', 'Šatní deska', 'na stěnu']]],
+  ['Sestavy', [['d_sestava', 'Kuchyňská linka', ''], ['d_satni', 'Šatní stěna', 'víc skříní v řadě'], ['d_atyp', 'Moje atypy', 'uložené kusy'], ['d_predmety', 'Předměty', 'lampa, rostlina…']]],
 ];
 const DILY = [
   ['rozeta', 'ozdoba', 160, 160, 12], ['rimsa', 'ozdoba', 1800, 90, 60], ['uch_t', 'úchytka', 24, 190, 32], ['uch_k', 'úchytka', 32, 24, 26], ['nohaS', 'noha', 60, 150, 60],
   ['podX', 'podnož', 1300, 710, 600], ['podL', 'podnož', 1400, 710, 640], ['podT', 'podnož', 1200, 710, 620], ['ca_u', 'čalounění', 700, 900, 160], ['kon_v', 'podpěra', 25, 180, 200],
 ];
+/* Desky, na které jde položit díl z AI: [název, šířka, výška v mm, strany]. dvere = obě křídla skříně. */
+const NOSIC = {
+  dvere: ['Dvířka', 890, 2010, ['Vnější', 'Vnitřní']], bokL: ['Levý bok', 600, 2250, ['Vnější', 'Vnitřní']], bokP: ['Pravý bok', 600, 2250, ['Vnější', 'Vnitřní']],
+  p1: ['Příčka 1', 560, 2134, ['Levá', 'Pravá']], strop: ['Strop', 1764, 560, ['Horní', 'Spodní']], dno: ['Dno', 1764, 560, ['Spodní', 'Horní']],
+  stul: ['Deska stolu', 1600, 800, ['Horní', 'Spodní']], operak: ['Opěrák lavice', 1520, 660, ['Přední', 'Zadní']],
+};
 
 /* Kreslicí plocha: skříň, stůl, lavice, sestava a půdorys pro nový kus. Měřítko 1 bod = 5 mm. */
 const MM = 5;
@@ -881,26 +903,38 @@ function dilKr(id, cx, cy, w, h, rot, zrc, cls = '') {
   if (id === 'rimsa') return g(R(-w / 2, -h / 2, w, h / 3, 'nf') + R(-w / 2 + 4, -h / 6, w - 8, h / 3, 'nt') + R(-w / 2 + 8, h / 6, w - 16, h / 3, 'ns'));
   return g(R(-w / 2, -h / 2, w, h, 'nda'));
 }
+/** Plochy, na které teď díl sedá: křídla dveří, nebo jedna deska rozvinutá čelem k nám. */
+function plochy() {
+  if (S.host === 'dvere') return DV;
+  const [, w, h] = NOSIC[S.host];
+  return [{ x: 300 - w / MM / 2, y: 255 - h / MM / 2, w: w / MM, h: h / MM }];
+}
 function prichyt(p) {
-  const d = DV.find((q) => p.x < q.x + q.w) || DV[1], near = (v, l) => l.reduce((a, b) => (Math.abs(b - v) < 9 ? b : a), v);
+  const l = plochy(), d = l.find((q) => p.x < q.x + q.w) || l[l.length - 1], near = (v, l) => l.reduce((a, b) => (Math.abs(b - v) < 9 ? b : a), v);
   const x = Math.min(d.x + d.w - 8, Math.max(d.x + 8, p.x)), y = Math.min(d.y + d.h - 8, Math.max(d.y + 8, p.y));
   return { d, x: near(x, [d.x + d.w / 2]), y: near(y, [d.y + d.h / 2, d.y + 60]) };
 }
 function skrinDil() {
   const { x, y, w, h, so } = SK, a = S.dil, dl = DILY.find((q) => q[0] === a.id);
-  let o = D(`M40 ${y + h}H560`, 'gl') + rc({ x, y, w, h: h - so - 30 }, 'gf') + rc({ x: x + 4, y: y + h - so - 30, w: w - 8, h: so + 30 }, 'gt');
-  o += DV.map((q) => rc(q, 'gf') + rc({ x: q.x + 22, y: q.y + 22, w: q.w - 44, h: q.h - 44 }, 'gt')).join('') + rc({ x: 292, y: 215, w: 2.4, h: 36 }, 'hn2') + rc({ x: 305.600, y: 215, w: 2.4, h: 36 }, 'hn2');
+  const dv = S.host === 'dvere', pl = plochy()[0], osaX = dv ? x + w / 2 : pl.x + pl.w / 2;
+  let o = '';
+  if (dv) o = D(`M40 ${y + h}H560`, 'gl') + rc({ x, y, w, h: h - so - 30 }, 'gf') + rc({ x: x + 4, y: y + h - so - 30, w: w - 8, h: so + 30 }, 'gt');
+  else {
+    const [n, , , st] = NOSIC[S.host], svis = pl.h > pl.w, vp = S.host === 'bokL' || S.host === 'p1' ? !S.strana : !!S.strana, hx = vp ? pl.x + pl.w + 16 : pl.x - 8;
+    o = rc(pl, 'gf') + T(300, pl.y - 10, `${n}, ${st[S.strana || 0].toLowerCase()} strana`, 'ktt') + (svis ? [0.17, 0.5, 0.76].map((q) => D(`M${pl.x} ${pl.y + pl.h * q}h${pl.w}`, 'hd')).join('') + `<text x="${hx}" y="${pl.y + pl.h / 2}" transform="rotate(-90 ${hx} ${pl.y + pl.h / 2})" text-anchor="middle" class="ktt">přední hrana</text>` : T(300, pl.y + pl.h + 18, 'přední hrana', 'ktt'));
+  }
+  if (dv) o += DV.map((q) => rc(q, 'gf') + rc({ x: q.x + 22, y: q.y + 22, w: q.w - 44, h: q.h - 44 }, 'gt')).join('') + rc({ x: 292, y: 215, w: 2.4, h: 36 }, 'hn2') + rc({ x: 305.600, y: 215, w: 2.4, h: 36 }, 'hn2');
   const kr = (p, cls) => {
     const [dw, dh] = [a.w / MM, a.h / MM], sp = a.roz / MM, n = a.poc;
     let r = '';
     for (let i = 0; i < n; i++) r += dilKr(a.id, p.x, p.y + (i - (n - 1) / 2) * sp, dw, dh, a.rot, a.zrc, cls);
-    if (a.sym) { const m = DV.find((q) => q !== p.d), mx = 2 * (x + w / 2) - p.x; if (m) for (let i = 0; i < n; i++) r += dilKr(a.id, mx, p.y + (i - (n - 1) / 2) * sp, dw, dh, -a.rot, !a.zrc, cls); }
+    if (a.sym) { const mx = 2 * osaX - p.x; if (Math.abs(mx - p.x) > 2) for (let i = 0; i < n; i++) r += dilKr(a.id, mx, p.y + (i - (n - 1) / 2) * sp, dw, dh, -a.rot, !a.zrc, cls); }
     const top = p.y - ((n - 1) * sp) / 2;
     return r + D(`M${n1(p.x)} ${p.d.y}V${p.d.y + p.d.h}`, 'hd') + kotaH(p.d.x, p.x, Math.min(p.d.y + p.d.h - 10, p.y + 60 + ((n - 1) * sp) / 2), mm(p.x - p.d.x), 'akt') + kotaV(p.d.y, top, p.d.x + 20, mm(top - p.d.y), 'akt');
   };
   if (S.arm === 'ai' && POS) o += `<g pointer-events="none">${rc(prichyt(POS).d, 'bunka on')}${kr(prichyt(POS), 'poloduch')}</g>`;
   else if (a.p) o += kr(a.p, '');
-  o += kotaH(x, x + w, y + h + 34, '1 800') + kotaV(y, y + h, x - 26, '2 250');
+  o += dv ? kotaH(x, x + w, y + h + 34, '1 800') + kotaV(y, y + h, x - 26, '2 250') : kotaH(pl.x, pl.x + pl.w, pl.y + pl.h + 44, mm(pl.w)) + kotaV(pl.y, pl.y + pl.h, pl.x - 34, mm(pl.h));
   return ['0 0 600 550', o, dl];
 }
 
@@ -956,20 +990,21 @@ const $ = (s) => document.querySelector(s);
 const ik = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const I = { dal: 'M6 3l5 5-5 5', zpet: 'M10 3L5 8l5 5', x: 'M4 4l8 8M12 4l-8 8', kos: 'M3 4.5h10M6.5 4.500V3h3v1.500M4.500 4.500l.6 8.500h5.800l.6 -8.500M6.800 7v3.600M9.200 7v3.600', lupa: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3 3' };
 const S = {}, SMAZ = ['pricka', 'police', 'tyc', 'celo'];
-const vychozi = (o) => Object.assign(S, { scena: 'skrin', sel: null, tab: 'pridat', page: null, arm: null, q: '', v: { styl: 'st_ramova', uchytka: 'uch_madlo', sokl: 'soklZ', pant: 'pantN', vzor: 'ca_kosoctverce', podnoz: 'pod_frame', top: 'top_rect', profil: 'pr_4040', sikmina: 'sikmina', spoj: 'spojP', tyc: 'oval' }, poli: 2, pov: 0, dil: null, druh: null, filtr: 'vše', rada: '', ai: null }, o);
+const vychozi = (o) => Object.assign(S, { scena: 'skrin', sel: null, tab: 'pridat', page: null, arm: null, q: '', v: { styl: 'st_ramova', uchytka: 'uch_madlo', uchP: 'uchSvis', sokl: 'soklZ', pant: 'pantN', vzor: 'ca_kosoctverce', podnoz: 'pod_frame', top: 'top_rect', profil: 'pr_4040', sikmina: 'sikmina', spoj: 'spojP', tyc: 'oval' }, poli: 2, pov: 0, dil: null, host: 'dvere', strana: 0, odkud: null, druh: null, filtr: 'vše', rada: '', ai: null }, o);
 let wide = false;
 const NAZ = { skrin: ['Šatní skříň', 'S01', 'd_satni'], stul: ['Pracovní stůl', 'N02', 'd_stul'], sestava: ['Kuchyňská linka', 'K01, 7 kusů', 'd_sestava'], novy: ['Nový kus nábytku', 'vyberte druh', 'd_atyp'], skrinDil: ['Skříň s dvířky', 'S04', 'd_dvirka'], lava: ['Lavice', 'N05', 'd_lavice'] };
-const kat = () => (KATALOG[S.scena] || KATALOG.skrin).split(' ');
+const rod = () => (S.scena === 'skrinDil' && S.odkud) || S.scena;
+const kat = () => (KATALOG[rod()] || KATALOG.skrin).split(' ');
 
 /* ---- stavební kousky ---- */
 const dlazd = (id, o = {}) => {
   const [n, p] = F[id], on = o.volba ? S.v[o.volba] === id : S.arm === id;
   return `<button class="t" data-f="${id}"${o.volba ? ` data-v="${o.volba}"` : ''} aria-pressed="${on}">${picOf(PICOF[id] || id)}<span>${n}</span>${o.pod || p ? `<small>${o.pod || p}</small>` : ''}</button>`;
 };
-const dl = (ids, o) => `<div class="dl">${ids.split(' ').filter(Boolean).map((i) => dlazd(i, o)).join('')}</div>`;
+const dl = (ids, o) => `<div class="dl${/uchP|profil/.test(o?.volba) ? ' c4' : ''}">${ids.split(' ').filter(Boolean).map((i) => dlazd(i, o)).join('')}</div>`;
 const skup = (g) => { const [n, p, s] = G[g]; return `<button class="t" data-g="${g}">${picOf(p, p[0] === 'd' && p[1] === '_' ? 'seda' : '')}<span>${n}</span></button>`; };
 const cast = (n, h) => `<section>${n ? `<h3>${n}</h3>` : ''}${h}</section>`;
-const pole = (l, c = 3) => `<div class="pole${c !== 3 ? ' c' + c : ''}">${l.map(([n, v, j = 'mm', k]) => `<label class="f"><span>${n}</span><span class="bx">${Array.isArray(v) ? `<select${k ? ` data-k="${k}"` : ''}>${v.map((q) => `<option>${q}</option>`).join('')}</select>` : `<input value="${v}"${k ? ` data-k="${k}"` : ''} inputmode="${j ? 'numeric' : 'text'}">${j ? `<i>${j}</i>` : ''}`}</span></label>`).join('')}</div>`;
+const pole = (l, c = 3) => `<div class="pole${c !== 3 ? ' c' + c : ''}">${l.map(([n, v, j = 'mm', k]) => `<label class="f"><span>${n}</span><span class="bx">${Array.isArray(v) ? `<select${k ? ` data-k="${k}"` : ''}>${v.map((q, i) => `<option${k === 'strana' && i === S.strana ? ' selected' : ''}>${q}</option>`).join('')}</select>` : `<input value="${v}"${k ? ` data-k="${k}"` : ''} inputmode="${j ? 'numeric' : 'text'}">${j ? `<i>${j}</i>` : ''}`}</span></label>`).join('')}</div>`;
 const krok = (n, v, k) => `<div class="f"><span>${n}</span><div class="krok"><button data-m="${k}" aria-label="${n} méně">−</button><output>${v}</output><button data-p="${k}" aria-label="${n} více">+</button></div></div>`;
 const radek = (n, p, s, d, cur) => `<button class="rad" ${d}${cur ? ' aria-current="true"' : ''}>${picOf(p, p.startsWith('d_') ? 'seda' : '')}<span><b>${n}</b><small>${s}</small></span>${ik(I.dal)}</button>`;
 const mat = (n, v, c) => `<button class="mat" data-r="Vzorník materiálů: dekory, laky, látky."><i style="background:${c}"></i><span>${n}<small>${v}</small></span><em>Změnit</em></button>`;
@@ -979,13 +1014,13 @@ const zpet = (n) => `<button class="zpet" data-zpet>${ik(I.zpet)}${n}</button>`;
 
 /* ---- pole pod dlaždicemi skupiny ---- */
 const DOPL = {
-  styl: () => cast('Míry stylu', pole([['Šířka rámu', 80], ['Zapuštění', 6], ['Rozteč lamel', 40]])) + cast('Použít na', `<div class="dl c2">${['Všechna čela', 'Jen vybrané'].map((n, i) => `<button class="t" data-w="kde" aria-pressed="${(S.v.kde || 0) == i}" data-i="${i}"><span>${n}</span></button>`).join('')}</div>`) + tl([['Nový vlastní styl', 'Kopie stylu, kterou si upravíte a pojmenujete.']]),
-  uchytka: () => cast('Poloha', pole([['Od hrany', 40], ['Výška středu', 1050], ['Délka', 160]])) + tl([['Další úchytka z AI', '@aiNova']]),
+  styl: () => cast('Míry stylu', pole([['Šířka rámu', 80], ['Zapuštění', 6], ['Rozteč lamel', 40]])) + cast('Použít na', `<div class="dl c2">${['Všechna čela', 'Jen vybrané'].map((n, i) => `<button class="t" data-w="kde" aria-pressed="${(S.v.kde || 0) == i}" data-i="${i}"><span>${n}</span></button>`).join('')}</div>`) + tl([['Nový styl', 'Kopie stylu, kterou si upravíte a pojmenujete.'], ['Smazat styl', 'Smaže vlastní styl; čela, která ho mají, dostanou hladké.']]),
+  uchytka: () => cast('Míry', pole([['Od boku', 40], ['Od kraje', 60], ['Rozteč madla', ['128', '160', '192', '320'], '']])) + tl([['Další úchytka z AI', '@aiNova']]),
   kamCal: () => cast('Tloušťka a potah', pole([['Pěna', 40], ['Přesah hrany', 0]], 2)) + mat('Potah', 'látka petrolejová', LAT) + `<p class="pozn">Vzor jde na sedák, opěrák, dvířka, bok i zeď za lavicí.</p>`,
-  sokl: () => cast('Rozměry', pole([['Výška', 80], ['Ustoupení', 40], ['Rozteč noh', 600]])),
+  sokl: () => cast('Rozměry', pole([['Výška', 80], ['Ustoupení', 40]], 2)) + (/soklN|nozky|nohy|kolecka|podAi/.test(S.v.sokl) ? cast('Nožky', `<div class="pole">${krok('Počet', S.v.noh || 4, 'noh')}${pole([['Řada', ['Podle výšky', '80', '100', '120', '150']]], 1)}${pole([['Zadní', ['Ano', 'Ne']]], 1)}</div>` + pole([['Od čela', 50], ['Od zad', 50], ['Od boku', 60]])) + (S.v.sokl === 'soklN' ? pole([['Klipy lišty', ['Podle délky', '2', '3', '4']], ['Zapuštění', 40]], 2) : '') : ''),
   listy: () => (S.v.sikmina === 'sikRuc' ? cast('Ruční šikmina', pole([['Nízká strana', ['Vlevo', 'Vpravo', 'Vzadu', 'Vpředu']], ['Sklon', 38, '°'], ['Nízká výška', 900]])) : '') + cast('Šířky a odstup', pole([['Lišta vlevo', 50], ['Lišta vpravo', 50], ['Od střechy', 20]])),
   deskaSt: () => cast('Rozměry', pole([['Délka', 1600], ['Hloubka', 800], ['Tloušťka', 25]])) + mat('Deska', 'dub přírodní', DUB),
-  podnoz: () => cast('Rozměry', `<div class="pole">${krok('Podnoží', S.v.pocet || 1, 'pocet')}</div>`) + mat('Podnož', 'ocel, černý lak', CERNA) + tl([['Jiná podnož z AI', '@aidily']]),
+  podnoz: () => cast('Rozměry', `<div class="pole">${krok('Podnoží', S.v.pocet || 1, 'pocet')}${pole([['Od konců', 50]], 1)}${pole([['Od boků', 50]], 1)}</div>`) + mat('Podnož', 'ocel, černý lak', CERNA) + tl([['Jiná podnož z AI', '@aidily']]),
   presah: () => cast('Přesahy desky', pole([['Vpředu', 20], ['Vlevo', 0], ['Vpravo', 10], ['Tloušťka', 38], ['Výška hrany', 900]])) + mat('Deska', 'kompakt šedý', '#8b8f92'),
   posuvne: () => cast('Křídla', `<div class="pole">${krok('Počet křídel', S.v.kridla || 3, 'kridla')}${pole([['Počet kolejí', 2, '']], 1)}${pole([['Překrytí', 40]], 1)}</div>`) + `<button class="b p ful" data-r="Posuvné dveře zakryjí celou skříň.">Nasadit na skříň</button>`,
   kusy: () => cast('Pořadí v řadě', KUSY.map(([id, n, , , , , d]) => radek(n, { lednice: 'lednice', Z: 'd_kuchS', PAR: n[0] === 'H' ? 'd_kuchH' : 'd_drez', tr: 'trouba', V: 'mycka' }[d], id === 'k1' ? '600 × 1 960 × 600' : n[0] === 'H' ? '900 × 650 × 350' : 'spodní, 720 × 560', `data-s="kus:${id}"`, S.sel?.id === id)).join('')),
@@ -998,8 +1033,8 @@ function skupina(g) {
 }
 /* ---- díly z AI ---- */
 function strDily() {
-  const druhy = S.scena === 'stul' ? ['vše', 'podnož', 'noha', 'čalounění', 'ozdoba'] : ['vše', 'ozdoba', 'noha', 'úchytka', 'čalounění', 'podpěra'];
-  const l = DILY.filter((d) => (S.filtr === 'vše' || d[1] === S.filtr) && (S.scena === 'stul') === (d[1] === 'podnož' || (S.scena === 'stul' && /ozdoba|noha|čal/.test(d[1]))));
+  const druhy = rod() === 'stul' ? ['vše', 'podnož', 'noha', 'čalounění', 'ozdoba'] : ['vše', 'ozdoba', 'noha', 'úchytka', 'čalounění', 'podpěra'];
+  const l = DILY.filter((d) => (S.filtr === 'vše' || d[1] === S.filtr) && (rod() === 'stul' ? /podnož|ozdoba|noha|čal/.test(d[1]) : d[1] !== 'podnož'));
   return `<div class="tlac male" role="group" aria-label="Druh dílu">${druhy.map((d) => `<button class="b" data-fil="${d}" ${S.filtr === d ? 'style="background:var(--accent-soft);border-color:var(--accent)"' : ''}>${d}</button>`).join('')}</div>` +
     `<div class="dl">${l.map((d) => dlazd(d[0], { pod: d[1] })).join('')}<button class="t" data-ai="1">${picOf('ai')}<span>Nechat AI vymode&shy;lovat…</span></button></div>` +
     `<p class="pozn">Klikněte na díl a ukažte místo. Přichytí se na osu, hranu a roh plochy.</p>` + tl([['Spravovat díly…', 'Otevře Knihovnu › Vlastní šablony: přejmenovat, upravit, smazat.']]);
@@ -1014,13 +1049,16 @@ function strAi() {
     `<div class="tlac"><button class="b" data-r="Vyberete fotku nebo skicu z počítače.">Přidat skicu</button><button class="b p" data-vymod>Vymodelovat</button></div>`;
 }
 /* ---- nastavit ---- */
+/** Desky, které přicházejí v úvahu; vybraná je první. */
+const NOS = () => { const l = rod() === 'stul' ? ['stul'] : rod() === 'lava' ? ['operak'] : ['dvere', 'bokL', 'bokP', 'p1', 'strop', 'dno']; return [S.host, ...l.filter((k) => k !== S.host)]; };
 function nastavDil() {
   const a = S.dil, d = DILY.find((q) => q[0] === a.id);
   return cast('Míry', pole([['Šířka', a.w, 'mm', 'w'], ['Výška', a.h, 'mm', 'h'], ['Tloušťka', a.t, 'mm', 't']])) +
-    cast('Poloha na ploše', pole([['Od levé hrany', a.p ? Math.round((a.p.x - a.p.d.x) * MM) : '', 'mm', 'px'], ['Od horní hrany', a.p ? Math.round((a.p.y - a.p.d.y) * MM) : '', 'mm', 'py']], 2)) +
-    cast('Otočení a zrcadlení', `<div class="pole">${pole([['Úhel', a.rot, '°', 'rot']], 1)}<div class="f"><span>&nbsp;</span><button class="b ful" data-rot>+ 90°</button></div><div class="f"><span>&nbsp;</span><button class="b ful" data-zrc aria-pressed="${a.zrc}">Zrcadlit</button></div></div>`) +
-    cast('Počet', `<div class="pole">${krok('Pod sebou', a.poc, 'poc')}${pole([['Rozteč', a.roz, 'mm', 'roz']], 1)}<div class="f"><span>Druhé dveře</span><button class="b ful" data-sym style="${a.sym ? 'background:var(--accent-soft);border-color:var(--accent)' : ''}">${a.sym ? 'Souměrně' : 'Ne'}</button></div></div>`) +
-    mat('Materiál', 'jako čelo: lak bílý', BILA) + tl([['Vyměnit díl', '@aidily'], ['Upravit slovy', '@aiNova']]) + (d ? '' : '');
+    cast('Na čem drží', `<div class="pole c2">${pole([['Deska', NOS().map((k) => NOSIC[k][0]), '', 'host']], 1)}${pole([['Strana', NOSIC[S.host][3], '', 'strana']], 1)}</div>`) +
+    cast('Poloha na ploše', pole([['Od levé hrany', a.p ? Math.round((a.p.x - a.p.d.x) * MM) : '', 'mm', 'px'], ['Od horní hrany', a.p ? Math.round((a.p.y - a.p.d.y) * MM - ((a.poc - 1) * a.roz) / 2) : '', 'mm', 'py']], 2)) +
+    cast('Otočení', `<div class="pole">${pole([['Úhel', a.rot, '°', 'rot']], 1)}<div class="f"><span>&nbsp;</span><button class="b ful" data-rot>+ 90°</button></div><div class="f"><span>&nbsp;</span><button class="b ful" data-zrc aria-pressed="${a.zrc}">Zrcadlit</button></div></div>`) +
+    cast('Počet', `<div class="pole">${krok('Pod sebou', a.poc, 'poc')}${pole([['Rozteč', a.roz, 'mm', 'roz']], 1)}<div class="f"><span>${S.host === 'dvere' ? 'Druhé dveře' : 'Podle osy'}</span><button class="b ful" data-sym style="${a.sym ? 'background:var(--accent-soft);border-color:var(--accent)' : ''}">${a.sym ? 'Souměrně' : 'Ne'}</button></div></div>`) +
+    mat('Materiál', 'jako čelo: lak bílý', BILA) + tl([['Vyměnit', '@aidily'], ['Upravit slovy', '@aiNova']]) + (d ? '' : '');
 }
 function nastavVyber() {
   const s = S.sel, d = M.desky.find((q) => q.id === s.id);
@@ -1036,27 +1074,28 @@ function nastavVyber() {
   if (s.k === 'prihradka') return cast('Světlé rozměry', pole([['Šířka', 582], ['Výška', 1789], ['Hloubka', 560]])) + `<p class="pozn">Změna šířky posune příčku, ostatní přihrádky se dopočítají.</p>` + tl([['Srovnat s vedlejšími', 'Přihrádky mají stejnou šířku.'], ['Sloučit', 'Klikněte na přepážku, která má zmizet.']]);
   const p = s.k === 'pricka' || s.k === 'bok';
   return cast('Rozměry', pole([[p ? 'Výška' : 'Šířka', d ? Math.round((p ? d.h : d.w) * MM) : ''], ['Hloubka', 560], ['Tloušťka', 18]])) +
-    cast('Poloha', pole(p ? [['Od levého boku', d ? Math.round((d.x - 123.6) * MM) : ''], ['Zepředu', 20]] : [['Nad podlahou', d ? Math.round((480 - d.y - d.h) * MM) : ''], ['Zepředu', 20]], 2)) +
+    cast('Poloha', pole(p ? [['Od levého boku', d ? Math.round((d.x - 123.6) * MM) : ''], ['Zepředu', 20]] : [['Nad podlahou', d ? Math.round((480 - d.y - d.h) * MM) : ''], ['Zepředu', 20]], 2)) + (d?.n === 'Zdvojení příčky' ? cast('Zdvojení', pole([['Mezera', 2]], 2)) : '') +
     cast('Vzhled', mat('Dekor', 'dub přírodní, léta svisle', DUB) + mat('Hrana vpředu', 'ABS 2 mm, dub', DUB)) + cast('', radek('Název, role, natočení', 'oznaceni', d?.n || '', 'data-n="role"')) + tl([['Zamknout', 'Dílec drží ruční úpravu, změna skříně ho nepřepíše.']]);
 }
 const STR = {
+  rozpeti: ['Rozpětí polic', () => cast('Největší délka bez podpory', pole([['DTD 18', 800], ['DTD 25', 1000], ['MDF 19', 750], ['Masiv 20', 900], ['Sklo 8', 600]])) + `<p class="pozn">Delší polici program označí a nabídne příčku nebo konzoli.</p>`],
   role: ['Název, role, natočení', () => pole([['Název', vyberNazev(), '']], 1) + pole([['Role ve výpisu', ['Korpus', 'Police pevná', 'Police nastavitelná', 'Čelo', 'Záda', 'Lišta']], ['Natočení', ['Svisle', 'Vodorovně', 'Čelně']]], 2) + `<p class="pozn">Role určuje tloušťku, materiál a řádek ve výpisu dílců.</p>`],
-  materialy: ['Materiály', () => cast('Společné', mat('Korpus', 'dub přírodní', DUB) + mat('Čela', 'lak bílý mat', BILA) + mat('Sokl a lišty', 'dub přírodní', DUB) + mat('Kování', 'černá', CERNA)) + cast('Tloušťky', pole([['Korpus', 18], ['Čela', 18], ['Záda', 3]])) + tl([['Obarvit klikáním', 'Vyberte dekor a klikejte na dílce.'], ['Hrany', 'Hrany po stranách dílců.']])],
-  poloha: ['Označení a poloha', () => pole([['Označení', S.scena === 'skrin' ? 'S01' : 'N02', ''], ['Název', NAZ[S.scena][0], '']], 2) + pole([['Natočení', 0, '°'], ['Od podlahy', 0]], 2)],
-  vykres: ['Kóty a výkres', () => `<div class="dl">${[['kota', 'Přidat kótu', 'Klikněte dva body a místo kóty.'], ['kotaZam', 'Zamknout míru', 'Zamčená míra drží, dopočítá se zbytek.'], ['kotaObn', 'Obnovit kóty', 'Automatické kóty se vrátí.'], ['vykres', 'Výkres atypu', 'Založí pohledy a řezy na list.'], ['vypis', 'Legenda dílců', 'Pozice a tabulka na list.'], ['ve3d', 'Otevřít ve 3D', 'Ukáže skříň s otevřenými čely.']].map(([p, n, r]) => `<button class="t" data-r="${r}">${picOf(p)}<span>${n}</span></button>`).join('')}</div>`],
+  materialy: ['Materiály', () => cast('Společné', mat('Korpus', 'dub přírodní', DUB) + mat('Čela', 'lak bílý mat', BILA) + mat('Sokl a lišty', 'dub přírodní', DUB) + mat('Kování', 'černá', CERNA)) + cast('Tloušťky', pole([['Korpus', 18], ['Čela', 18], ['Záda', 3]])) + tl([['Obarvit klikáním', 'Vyberte dekor a klikejte na dílce.'], ['Hrany', 'Hrany po stranách dílců.']]) + radek('Rozpětí polic', 'rozpeti', 'kdy program upozorní na průhyb', 'data-n="rozpeti"')],
+  poloha: ['Označení a poloha', () => pole([['Označení', S.scena === 'skrin' ? 'S01' : 'N02', ''], ['Název', NAZ[rod()][0], '']], 2) + pole([['Natočení', 0, '°'], ['Od podlahy', 0]], 2)],
+  vykres: ['Kóty a výkres', () => `<div class="dl">${[['kota', 'Přidat kótu', 'Klikněte dva body a místo kóty.'], ['kotaZam', 'Zamknout míru', 'Zamčená míra drží, dopočítá se zbytek.'], ['kotaObn', 'Obnovit kóty', 'Automatické kóty se vrátí.'], ['kotaRet', 'Kóty po dílcích', 'Pohled ukáže řetěz dílců a čel, ne jen hlavní kóty.'], ['vykres', 'Výkres na list', 'Založí pohledy a řezy kusu na list, i u jediné skříně.'], ['vypis', 'Legenda dílců', 'Pozice a tabulka na list.'], ['ve3d', 'Otevřít ve 3D', 'Ukáže skříň s otevřenými čely.']].map(([p, n, r]) => `<button class="t" data-r="${r}">${picOf(p)}<span>${n}</span></button>`).join('')}</div>`],
   vypisy: ['Výpisy', () => `<div class="dl">${[['vypis', 'Dílce', 'Tabulka dílců s rozměry a hranami.'], ['hacky', 'Kování', 'Tabulka kování a počtů.'], ['trouba', 'Spotřebiče', 'Tabulka spotřebičů a výklenků.']].map(([p, n, r]) => `<button class="t" data-r="${r}">${picOf(p)}<span>${n}</span></button>`).join('')}</div>`],
   zamky: ['Zámky a smazané díly', () => cast('Zamčené', radek('Příčka 1', 'pricka', 'ruční poloha', 'data-r="Dílec se zase řídí skříní."')) + cast('Smazané', '<p class="pozn">Žádný dílec není smazaný.</p>') + `<div class="dl">${`<button class="t" data-r="Smazané dílce se vrátí.">${picOf('obnovit')}<span>Obnovit smazané</span></button>`}</div>`],
-  ulozit: ['Uložit do knihovny', () => pole([['Název', NAZ[S.scena][0], ''], ['Složka', ['Moje atypy', 'Šatny', 'Kuchyně']]], 1) + tl([['Uložit', 'Kus je v knihovně Moje atypy.', ' p']])],
+  ulozit: ['Uložit do knihovny', () => pole([['Název', NAZ[rod()][0], ''], ['Složka', ['Moje atypy', 'Šatny', 'Kuchyně']]], 1) + tl([['Uložit', 'Kus je v knihovně Moje atypy.', ' p']])],
 };
 function nastavVse() {
   const r = { stul: [['Délka', 1600], ['Hloubka', 800], ['Výška', 750]], sestava: [['Délka', 3000], ['Hloubka', 600], ['Prac. deska', 900]] }[S.scena] || [['Šířka', 1800], ['Výška', 2250], ['Hloubka', 600]];
-  return cast('Rozměry', pole(r)) + `<div>${(NASTAV[S.scena] || NASTAV.skrin).map(([n, p, s, g]) => radek(n, p, s, `data-n="${g}"`)).join('')}</div>` + tl([['Změnit slovy…', 'Napíšete, co změnit, a AI to provede najednou.'], ...(S.scena === 'sestava' ? [['Rozpustit sestavu', 'Kusy zůstanou na místě jako samostatné.']] : [])]);
+  return cast('Rozměry', pole(r)) + `<div>${(NASTAV[rod()] || NASTAV.skrin).map(([n, p, s, g]) => radek(n, p, s, `data-n="${g}"`)).join('')}</div>` + tl([['Změnit slovy…', 'Napíšete, co změnit, a AI to provede najednou.'], ...(S.scena === 'sestava' ? [['Rozpustit sestavu', 'Kusy zůstanou na místě jako samostatné.']] : [])]);
 }
 /* ---- nový kus ---- */
 function strNovy() {
-  if (S.druh) return zpet('Druhy nábytku') + `<div class="velky">${picOf(S.druh.o, 'seda')}</div>` + cast(S.druh.n, pole([['Šířka', S.druh.r[0] * MM], ['Hloubka', S.druh.r[1] * MM], ['Výška', S.druh.v]])) + `<button class="b p ful" data-umist>Ukázat místo v půdorysu</button><p class="pozn">Po umístění se otevře editor a tenhle panel nabídne vnitřek, čela, čalounění a doplňky.</p>`;
+  if (S.druh) return zpet('Druhy nábytku') + `<div class="velky">${picOf(S.druh.o, 'seda')}</div>` + cast(S.druh.n, pole([['Šířka', S.druh.r[0] * MM], ['Hloubka', S.druh.r[1] * MM], ['Výška', S.druh.v]])) + '<p class="pozn">Míry jde změnit hned i potom. Po umístění se otevře editor a panel nabídne, co jde přidat.</p>';
   const i = S.v.zal || 0;
-  return `<div class="dl">${DRUHY[i][1].map(([p, n, s], j) => `<button class="t" data-druh="${i}:${j}">${picOf(p, 'seda')}<span>${n}</span>${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>` + (i === 3 ? '<p class="pozn">Předměty, spotřebiče a uložené atypy najdete i v Knihovně nábytku.</p>' : '');
+  return `<div class="dl">${DRUHY[i][1].map(([p, n, s], j) => `<button class="t" data-druh="${i}:${j}">${picOf(p, 'seda')}<span>${n}</span>${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>` + (i === 3 ? '' : '');
 }
 /* ---- sestavení panelu ---- */
 const vyberNazev = () => { const s = S.sel; if (!s) return ''; const d = M.desky.find((q) => q.id === s.id); return { prihradka: 'Přihrádka', tyc: 'Šatní tyč', calouneni: 'Čalounění', dil: S.dil && F[S.dil.id][0], spolecny: S.spol && F[S.spol][0], celo: 'Čelo', podnozS: 'Podnož', deskaS: 'Deska stolu', kus: (KUSY.find((q) => q[0] === s.id) || [])[1] }[s.k] || d?.n || 'Deska'; };
@@ -1087,13 +1126,13 @@ function stranka() {
   return `<div class="dl kat">${kat().map(skup).join('')}</div>`;
 }
 function panel() {
-  const [n, p, o] = NAZ[S.scena], s = S.sel, nov = S.scena === 'novy';
+  const [n, p, o] = NAZ[rod()], s = S.sel, nov = S.scena === 'novy';
   const hd = `<div class="p-hd">${picOf(s ? vyberObr() : o, s ? '' : 'seda')}<div>${s ? `<button class="drob" data-zrus>${ik(I.zpet)}${n}</button>` : ''}<h2>${s ? vyberNazev() : n}</h2>${s ? '' : `<p>${p}</p>`}</div>${s ? `<div class="p-ak"><button class="x" data-r="${s.k === 'dil' ? '@smazDil' : SMAZ.includes(s.k) ? '@smaz' : 'Zmizí jen tenhle díl. Zpět ho vrátí.'}" aria-label="Smazat" title="Smazat">${ik(I.kos)}</button><button class="x" data-zrus aria-label="Zrušit výběr" title="Zrušit výběr">${ik(I.x)}</button></div>` : ''}</div>`;
   const seg = nov ? (S.druh ? '' : `<div class="seg" style="grid-auto-columns:auto">${DRUHY.map(([d], i) => `<button data-w="zal" data-i="${i}" aria-pressed="${(S.v.zal || 0) == i}">${d}</button>`).join('')}</div>`)
     : `<div class="seg"><button data-tab="pridat" aria-pressed="${S.tab === 'pridat'}">Přidat</button><button data-tab="nastavit" aria-pressed="${S.tab === 'nastavit'}">Nastavit</button></div>`;
   const uk = S.arm ? `<div class="ukaz" role="status"><span><b>${S.arm === 'kus' ? S.druh.n : S.arm === 'ai' ? F[S.dil.id][0] : F[S.arm][0]}</b><br>${napov()}</span>${S.arm === 'vice' ? krok('Počet', S.v.vice || 2, 'vice') : ''}<button class="x" data-stop title="Ukončit" aria-label="Ukončit nástroj">${ik(I.x)}</button></div>` : '';
   const naj = !nov && S.tab === 'pridat' && !S.page && !S.ai && !s ? `<div class="najdi">${ik(I.lupa)}<input id="q" placeholder="Najít funkci" aria-label="Najít funkci" value="${S.q}"></div>` : '';
-  const nav = wide && !nov ? `<div class="p-nav">${S.tab === 'pridat' ? (s ? `<button class="rad" data-zpet ${S.page ? '' : 'aria-current="true"'}>${picOf(vyberObr())}<span><b>${VYBER[s.k][0]}</b></span></button>` : '') + kat().map((g) => radek(G[g][0], G[g][1], '', `data-g="${g}"`, S.page === g)).join('') : `<button class="rad" data-zpet ${S.page ? '' : 'aria-current="true"'}>${picOf(s ? vyberObr() : 'rozmery')}<span><b>${s ? vyberNazev() : 'Rozměry'}</b></span></button>` + NASTAV[S.scena === 'stul' || S.scena === 'sestava' ? S.scena : 'skrin'].map(([a, b, , g]) => radek(a, b, '', `data-n="${g}"`, S.page === g)).join('')}</div>` : '';
+  const nav = wide && !nov ? `<div class="p-nav">${S.tab === 'pridat' ? (s ? `<button class="rad" data-zpet ${S.page ? '' : 'aria-current="true"'}>${picOf(vyberObr())}<span><b>${VYBER[s.k][0]}</b></span></button>` : '') + kat().map((g) => radek(G[g][0], G[g][1], '', `data-g="${g}"`, S.page === g)).join('') : `<button class="rad" data-zpet ${S.page ? '' : 'aria-current="true"'}>${picOf(s ? vyberObr() : 'rozmery')}<span><b>${s ? vyberNazev() : 'Rozměry'}</b></span></button>` + NASTAV[NASTAV[rod()] ? rod() : 'skrin'].map(([a, b, , g]) => radek(a, b, '', `data-n="${g}"`, S.page === g)).join('')}</div>` : '';
   $('#panel').innerHTML = hd + seg + naj + uk + `<div class="p-cols">${nav}<div class="p-in">${stranka()}</div></div>`;
 }
 function napov() {
@@ -1116,9 +1155,9 @@ function vykresli() {
   if (vykresli.key === key && sc) $('.p-in').scrollTop = sc;
   vykresli.key = key;
   $('.telo').classList.toggle('wide', wide);
-  const pal = (PAL[S.scena] || PAL.skrin).split(' ');
+  const pal = (PAL[rod()] || PAL.skrin).split(' ');
   $('#paleta').innerHTML = S.scena === 'novy' ? PUD.map(([n, k], i) => `<button data-r="${i === 3 ? 'Tady nábytek začíná: skříň, stůl, lavice, pult i sestava.' : 'Ostatní nástroje půdorysu se nemění.'}" title="${n}" aria-label="${n}" aria-pressed="${i === 3}">${pic(k, 76, 60, 'seda')}</button>`).join('') : pal.map((i) => `<button data-f="${i}" title="${i === 'kota' ? 'Kóta' : F[i][0]}" aria-label="${i === 'kota' ? 'Kóta' : F[i][0]}" aria-pressed="${S.arm === i}">${picOf(PICOF[i] || i)}</button>`).join('');
-  const [n, , o] = NAZ[S.scena];
+  const [n, , o] = NAZ[rod()];
   $('#karta2').classList.toggle('hide', S.scena === 'novy');
   $('#karta').textContent = S.scena === 'novy' ? '1.NP' : n;
   $('#nahled').innerHTML = S.scena === 'novy' ? '' : `<figure><figcaption>3D</figcaption>${S.scena === 'stul' ? pic(stul({ x: 'x' }[S.v.podnoz.slice(4)] || S.v.podnoz.slice(4), { bn: 'g', shape: S.v.top === 'top_round' ? 'round' : 'rect' })) : picOf(o, 'seda')}</figure><figure><figcaption>Půdorys</figcaption>${pic(R(8, 12, 60, S.scena === 'stul' ? 30 : 20, 'gf') + (S.scena === 'skrin' ? L(29.700, 12, 29.700, 32, 'gf') + L(49, 12, 49, 32, 'gf') : '') + D('M8 50H68M5 53l6 -6M65 53l6 -6', 'th'))}</figure>`;
@@ -1139,6 +1178,7 @@ const STAVY = {
   novy: () => vychozi({ scena: 'novy' }),
   stul: () => vychozi({ scena: 'stul' }),
   dily: () => vychozi({ scena: 'skrinDil', page: 'aidily', dil: dilNovy('rozeta', null) }),
+  pricdil: () => vychozi({ scena: 'skrinDil', odkud: 'skrin', host: 'p1', strana: 1, sel: { k: 'dil', id: 'd' }, tab: 'nastavit', dil: { ...dilNovy('rozeta', { d: { x: 244, y: 41.6, w: 112, h: 426.8 }, x: 300, y: 130 }), poc: 2 } }),
   umisteni: () => vychozi({ scena: 'skrinDil', sel: { k: 'dil', id: 'd' }, tab: 'nastavit', dil: { ...dilNovy('rozeta', osa()), sym: true } }),
   ai: () => vychozi({ scena: 'skrinDil', page: 'aidily', ai: {}, dil: dilNovy('rozeta', null) }),
   sestava: () => vychozi({ scena: 'sestava' }),
@@ -1160,12 +1200,17 @@ const rekni = (t) => { S.rada = t; clearTimeout(cas); cas = setTimeout(() => { S
 
 function funkce(id, v) {
   if (id === 'kota') return rekni('Klikněte dva body a místo kóty.');
-  if (v) { S.v[v] = id; if (v === 'vzor' && S.scena !== 'lava') { S.arm = null; rekni('Vzor vybrán: klikněte na desku, dvířka nebo sedák.'); } else if (v === 'top' && id === 'top_vlastni') rekni('Obrys desky se kreslí v Editoru 2D.'); return; }
+  if (v) { S.v[v] = id; if (v === 'vzor' && S.sel && S.scena !== 'lava' && S.sel.k !== 'calouneni') { const n = vyberNazev(); vybrat('calouneni', S.sel.id); rekni(`Čalounění je na dílci ${n}.`); } else if (v === 'vzor' && S.scena !== 'lava' && !S.sel) { S.arm = null; rekni('Vzor vybrán: klikněte na desku, dvířka nebo sedák.'); } else if (v === 'top' && id === 'top_vlastni') rekni('Obrys desky se kreslí v Editoru 2D.'); return; }
   const g = F[id][2] || '.';
   if (g === 'ai') {
     if (S.scena === 'stul' && /^pod/.test(id)) { S.v.podnoz = { podX: 'pod_x', podL: 'pod_lich', podT: 'pod_tubka' }[id]; vybrat('podnozS', 'p'); return rekni('Podnož je pod deskou, přizpůsobila se jejím rozměrům.'); }
     if (/^pod/.test(id)) { M = novaSkrin(); S.scena = 'stul'; S.v.podnoz = { podX: 'pod_x', podL: 'pod_lich', podT: 'pod_tubka' }[id]; STAV = 'stul'; return vybrat('podnozS', 'p'); }
-    if (S.scena !== 'skrinDil') { S.scena = 'skrinDil'; S.sel = null; }
+    if (S.scena !== 'skrinDil') {
+      const v = S.sel;
+      S.odkud = S.scena; S.scena = 'skrinDil'; S.strana = 0;
+      S.host = S.odkud === 'stul' ? 'stul' : S.odkud === 'lava' ? 'operak' : S.odkud === 'sestava' || v?.k === 'celo' ? 'dvere' : v?.k === 'pricka' ? 'p1' : v?.k === 'police' ? 'dno' : v?.id === 'bokL' ? 'bokL' : 'bokP';
+      S.sel = null;
+    }
     S.dil = dilNovy(id, null); S.arm = 'ai'; return;
   }
   if (g[0] === '!') return rekni(g.slice(1));
@@ -1193,9 +1238,8 @@ document.addEventListener('click', (e) => {
   else if (d.ai) S.ai = {};
   else if ('vymod' in d) S.ai = { hotovo: true };
   else if ('uloz' in d) { S.ai = null; S.page = null; S.dil = dilNovy('rozeta', null); S.arm = 'ai'; rekni('Díl je v knihovně. Ukažte, kam patří.'); }
-  else if (d.druh) { const [i, j] = d.druh.split(':').map(Number), q = DRUHY[i][1][j]; const r = { d_satni: [360, 120], d_dvirka: [200, 120], d_vestavna: [400, 130], d_komoda: [200, 90], d_stul: [320, 160], d_stulJ: [360, 180], d_stulK: [220, 220], d_stolek: [220, 120], d_lavice: [320, 100], d_pult: [360, 140], d_deska: [320, 120], d_policeK: [200, 50], d_policeP: [200, 50], d_satniD: [180, 20], d_sestava: [460, 120] }[q[0]] || [180, 120]; S.druh = { o: q[0], n: q[1], r, v: /stul|lavice|deska/.test(q[0]) ? 750 : q[0] === 'd_stolek' ? 450 : 2100 }; }
-  else if ('umist' in d) S.arm = 'kus';
-  else if (d.m || d.p) { const k = d.m || d.p, s = d.m ? -1 : 1; if (k === 'poc') S.dil.poc = Math.min(4, Math.max(1, S.dil.poc + s)); else if (k === 'poli') S.poli = Math.min(5, Math.max(1, S.poli + s)); else S.v[k] = Math.min(k === 'pocet' ? 2 : 6, Math.max(1, (S.v[k] || { vice: 2, kridla: 3 }[k] || 1) + s)); }
+  else if (d.druh) { const [i, j] = d.druh.split(':').map(Number), q = DRUHY[i][1][j]; const r = { d_satni: [360, 120], d_dvirka: [200, 120], d_vestavna: [400, 130], d_komoda: [200, 90], d_stul: [320, 160], d_stulJ: [360, 180], d_stulK: [220, 220], d_stolek: [220, 120], d_lavice: [320, 100], d_pult: [360, 140], d_deska: [320, 120], d_policeK: [200, 50], d_policeP: [200, 50], d_satniD: [180, 20], d_sestava: [460, 120], d_zidle: [90, 90] }[q[0]] || [180, 120]; if (q[0] === 'd_atyp' || q[0] === 'd_predmety') { rekni(q[1] + ': otevře se obrázková knihovna přímo v panelu.'); return vykresli(); } S.arm = 'kus'; POS = null; S.druh = { o: q[0], n: q[1], r, v: /stul|lavice|deska/.test(q[0]) ? 750 : q[0] === 'd_stolek' ? 450 : 2100 }; }
+  else if (d.m || d.p) { const k = d.m || d.p, s = d.m ? -1 : 1; if (k === 'poc') S.dil.poc = Math.min(4, Math.max(1, S.dil.poc + s)); else if (k === 'poli') S.poli = Math.min(5, Math.max(1, S.poli + s)); else S.v[k] = Math.min(k === 'pocet' ? 2 : 6, Math.max(1, (S.v[k] || { vice: 2, kridla: 3, noh: 4 }[k] || 1) + s)); }
   else if ('rot' in d) S.dil.rot = (S.dil.rot + 90) % 360;
   else if ('zrc' in d) S.dil.zrc = !S.dil.zrc;
   else if ('sym' in d) S.dil.sym = !S.dil.sym;
@@ -1212,9 +1256,11 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'q') { S.q = e.target.value; const p = e.target.selectionStart; vykresli(); $('#q').focus(); $('#q').setSelectionRange(p, p); }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.dataset?.k === 'host') { S.host = Object.keys(NOSIC).find((q) => NOSIC[q][0] === e.target.value); S.strana = 0; const d = plochy()[0]; S.dil.p = { d, x: d.x + d.w / 2, y: d.y + d.h / 2 }; return vykresli(); }
+  if (e.target.dataset?.k === 'strana') { S.strana = e.target.selectedIndex; return vykresli(); }
   const k = e.target.dataset?.k, v = +String(e.target.value).replace(/\s/g, '');
   if (!k || !S.dil || Number.isNaN(v)) return;
-  if (k === 'px') S.dil.p.x = S.dil.p.d.x + v / MM; else if (k === 'py') S.dil.p.y = S.dil.p.d.y + v / MM; else S.dil[k] = v;
+  if (k === 'px') S.dil.p.x = S.dil.p.d.x + v / MM; else if (k === 'py') S.dil.p.y = S.dil.p.d.y + (v + ((S.dil.poc - 1) * S.dil.roz) / 2) / MM; else S.dil[k] = v;
   plocha();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.arm) S.arm = null; else if (S.page) S.page = null; else if (S.sel) zrus(); else return; vykresli(); } });

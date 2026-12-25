@@ -89,6 +89,7 @@ h3 { font-size: 1.2rem; font-weight: 600; color: var(--ink); margin: 0 0 0.5rem;
 /* Dlaždice */
 .dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .dl.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dl.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; } .dl.c4 .t { padding-inline: 0.1rem; } .dl.c4 span { font-size: 1.05rem; }
 .wide .dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wide .dl.c2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .t { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--btn-line); border-radius: 0.6rem; background: var(--btn); padding: 0.4rem 0.3rem 0.5rem; text-align: center; }

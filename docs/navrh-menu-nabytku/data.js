@@ -20,8 +20,10 @@ const F = {
   hrana: ['Profil hrany', '', '.'], ohyb: ['Ohýbaná deska', '', '.'], lamely: ['Latě a lamely', '', '.'], listaK: ['Profil kolem', 'sokl, římsa', '!Profil obejde korpus po vybraných hranách.'], listaD: ['Profil po dráze', 'dráhu nakreslíte', '.'], trojuh: ['Trojúhel­níková podpěra', '', '.'],
   ca_hladke: ['Hladké', '', '='], ca_lem: ['Hladké s lemem', '', '='], ca_svisle: ['Svislé kanály', '', '='], ca_vodorovne: ['Vodorovné kanály', '', '='], ca_ctverce: ['Prošité čtverce', '', '='], ca_kosoctverce: ['Koso­čtverce', 's knoflíky', '='], ca_usak: ['Ušák', 'můj díl z AI', '='],
   konzole: ['Konzole L', '', '.'], konzoleV: ['Ohýbaná konzole', '', '.'], trny: ['Skryté trny', '', '.'], hacky: ['Háčky', '', '.'], vesLista: ['Věšáková lišta', '', '.'], zrcadlo: ['Zrcadlo', '', '.'], policka: ['Polička na desce', '', '.'],
-  led: ['LED pásek', '', '.'], pruchodka: ['Kabelová průchodka', 'ø 60', '.'], blokZas: ['Blok zásuvek', 'do desky', '.'], zasBok: ['El. zásuvka v boku', '', '.'], zlab: ['Kabelový žlab', '', '.'], zasPod: ['Zásuvka pod desku', '500 × 400', '.'], predmet: ['Předmět', '', '.'],
+  led: ['LED pásek', '', '.'], pruchodka: ['Kabelová průchodka', 'ø 60', '.'], blokZas: ['Blok zásuvek', 'do desky', '.'], zasBok: ['El. zásuvka v boku', '', '.'], zlab: ['Kabelový žlab', '', '.'], zasPod: ['Zásuvka pod desku', '500 × 400', '.'], predmet: ['Předmět', 'z knihovny i z AI', '.'],
   trouba: ['Trouba', '', '.'], mikro: ['Mikrovlnka', '', '.'], kompakt: ['Kompaktní trouba', '', '.'], ohrev: ['Zásuvka na ohřev', '', '.'], kavovar: ['Kávovar', '', '.'], mycka: ['Myčka', '', '.'], lednice: ['Lednice', '', '.'], varna: ['Varná deska', '', '.'], drez: ['Dřez', '', '.'], umyvadlo: ['Umyvadlo', '', '.'], digestor: ['Digestoř', '', '.'],
+  podAi: ['Podnož z AI', 'místo soklu', '='],
+  uchSvis: ['U boku', '', '='], uchNah: ['Nahoře', '', '='], uchStr: ['Střed', '', '='], uchDol: ['Dole', '', '='],
   sokl0: ['Bez soklu', '', '='], soklZ: ['Ustoupený', '', '='], soklP: ['Lícující', '', '='], soklN: ['Nožky s krycí lištou', '', '='], soklProf: ['Profilovaný', 'profil kolem', '='], nozky: ['Viditelné nožky', '', '='], kolecka: ['Kolečka', '', '='], nohySoustr: ['Soustru­žené nohy', 'můj díl z AI', '='],
   listaL: ['Lišta vlevo', '', '='], listaP: ['Lišta vpravo', '', '='], listaN: ['Lišta nahoře', '', '='], listyV: ['Dotáhnout ke stěnám', 'všechny strany', '='],
   sikmina: ['Podle střechy', '', '='], sikRuc: ['Ruční šikmina', '', '='], zaklop: ['Zaklopit deskou', '', '='],
@@ -30,6 +32,7 @@ const F = {
   pod_frame: ['Rám z profilu', '', '='], pod_legs: ['Čtyři nohy', '', '='], pod_pedestal: ['Centrální noha', '', '='], pod_x: ['Rám X', '', '='], pod_lich: ['Licho­běžník', '', '='], pod_tubka: ['Trubka ohýbaná', 'můj díl z AI', '='],
   top_rect: ['Obdélník', '', '='], top_round: ['Kruh', '', '='], top_zaob: ['Zaoblené rohy', '', '='], top_vlastni: ['Vlastní obrys', 'v Editoru 2D', '='],
   pr_4040: ['Jekl 40 × 40', '', '='], pr_6030: ['Jekl 60 × 30', '', '='], pr_80: ['Trubka ø 80', '', '='],
+  pr_dalsi: ['Jiný…', '', '='],
   sKryci: ['Krycí deska', '', '.'], sSokl: ['Společný sokl', '', '.'], sBok: ['Krycí bok', '', '.'], sZada: ['Krycí záda', '', '.'], sLista: ['Světelná lišta', '', '.'], sedak: ['Čalouněný sedák', '', '.'], operak: ['Čalouněný opěrák', '', '.'], vlastniS: ['Vlastní deska', '', '.'],
   pridatKus: ['Nová skříňka', 'do řady', '.'], sloucitS: ['Připojit sestavu', '', '.'], existS: ['Skříň z půdorysu', '', '.'],
   pracDeska: ['Pracovní deska', '', '.'], presah: ['Přesahy', '', '>presah'], deskaRoh: ['Rohy desky', 'rádius, zkosení', '.'], spojP: ['Spoj na pokos', '', '='], spojT: ['Spoj na tupo', '', '='], spojR: ['Spoj v řadě', '', '='],
@@ -41,19 +44,19 @@ const G = {
   vnitrek: ['Vnitřek', 'vnitrek', 'příčky, police, tyče', [['Rozdělit', 'pricka policeP kratka vice srovnat sloucit'], ['Police', 'policeN policeCast policeV'], ['Šatní tyče', 'tyc tyc2 tycV']]],
   cela: ['Čela', 'cela', 'dvířka, výklop, zásuvky', [['Dvířka a výklopy', 'dvL dvP dvPar vyklop sklop posuvne'], ['Zásuvky a výplně', 'zasuvky zasNest vypln otevrena jenDv nezavis']]],
   vzhled: ['Vzhled čel', 'vzhled', 'styl, sklo, lamely', [['Styl', 'st_hladke st_ramova st_cep st_sklo st_lamely st_celosklo', 'styl'], ['Usazení na korpusu', 'pantN pantP pantV', 'pant']], 'styl'],
-  uchytky: ['Úchytky', 'uch_madlo', 'druh a poloha', [['Druh', 'uch_madlo uch_knoflik uch_lista uch_tlacny uch_bez uch_tremen uch_knopek', 'uchytka']], 'uchytka'],
+  uchytky: ['Úchytky', 'uch_madlo', 'druh a poloha', [['Druh', 'uch_madlo uch_knoflik uch_lista uch_tlacny uch_bez uch_tremen uch_knopek', 'uchytka'], ['Kde na čele', 'uchSvis uchNah uchStr uchDol', 'uchP']], 'uchytka'],
   desky: ['Desky a tvary', 'desky', 'deska k ploše, výřez, ohyb', [['Přidat desku', 'deskaPl volna zdvojit ohyb lamely trojuh'], ['Upravit desku', 'vyrez vyrezT rozdelit obrys hrana listaD']]],
   calouneni: ['Čalounění', 'calouneni', 'sedák, opěrák, dvířka', [['Vzor – pak ukažte plochu', 'ca_hladke ca_lem ca_svisle ca_vodorovne ca_ctverce ca_kosoctverce ca_usak', 'vzor']], 'kamCal'],
   kovani: ['Doplňky', 'kovani', 'konzole, LED, háčky', [['Na desku zespodu', 'konzole konzoleV trny led zlab zasPod'], ['Na čelo a bok', 'hacky vesLista zrcadlo policka zasBok'], ['Na desku shora', 'pruchodka blokZas predmet']]],
-  vestavby: ['Vestavby', 'trouba', 'spotřebiče, dřez', [['Do přihrádky', 'trouba mikro kompakt ohrev kavovar lednice mycka integr'], ['Na pracovní desku', 'varna drez umyvadlo digestor']]],
-  sokl: ['Sokl a nohy', 'soklN', 'sokl, nožky, kolečka', [['Spodek skříně', 'sokl0 soklZ soklP soklN soklProf nozky kolecka nohySoustr', 'sokl']], 'sokl'],
+  vestavby: ['Vestavby', 'trouba', 'spotřebiče, dřez', [['Do přihrádky', 'trouba mikro kompakt ohrev kavovar lednice mycka integr'], ['Pracovní deska a na ni', 'pracDeska varna drez umyvadlo digestor']]],
+  sokl: ['Sokl a nohy', 'soklN', 'sokl, nožky, kolečka', [['Spodek skříně', 'sokl0 soklZ soklP soklN soklProf nozky kolecka nohySoustr podAi', 'sokl']], 'sokl'],
   listy: ['Lišty a šikmina', 'listyV', 'dolištování, střecha', [['Dolištování a profil kolem', 'listaL listaP listaN listyV listaK', 'lista'], ['Šikmina', 'sikmina sikRuc zaklop', 'sikmina']], 'listy'],
   aidily: ['Díly z AI', 'dilAi', 'podnož, noha, ozdoba'],
   sablony: ['Šablony a atypy', 'd_atyp', 'začít z hotového'],
   posuvne: ['Posuvné dveře', 'posuvne', '', [['Montáž', 'posMezi posPred', 'posM'], ['Výplň křídla', 'posDeska posZrc posSklo', 'posV']], 'posuvne'],
   // stůl
   deskaSt: ['Deska stolu', 'top_rect', 'tvar, rohy, hrana', [['Tvar desky', 'top_rect top_round top_zaob top_vlastni', 'top'], ['Úpravy', 'hrana vyrez vyrezT']], 'deskaSt'],
-  podnoz: ['Podnož', 'pod_frame', 'druh a profil', [['Druh', 'pod_frame pod_legs pod_pedestal pod_x pod_lich pod_tubka', 'podnoz'], ['Profil', 'pr_4040 pr_6030 pr_80', 'profil']], 'podnoz'],
+  podnoz: ['Podnož', 'pod_frame', 'druh a profil', [['Druh', 'pod_frame pod_legs pod_pedestal pod_x pod_lich pod_tubka', 'podnoz'], ['Profil', 'pr_4040 pr_6030 pr_80 pr_dalsi', 'profil']], 'podnoz'],
   doplnky: ['Doplňky desky', 'zasPod', 'zásuvka, průchodka', [['Klikněte do desky stolu', 'pruchodka blokZas zasPod zlab led predmet']]],
   // sestava
   kusy: ['Kusy', 'pridatKus', 'přidat skříňku', [['Přidat', 'pridatKus existS sloucitS']], 'kusy'],
@@ -63,7 +66,7 @@ const G = {
 const KATALOG = {
   skrin: 'vnitrek cela vzhled uchytky desky calouneni kovani vestavby sokl listy aidily sablony',
   stul: 'deskaSt podnoz doplnky calouneni desky aidily',
-  sestava: 'kusy spolecne pracdeska vestavby vzhled uchytky calouneni aidily',
+  sestava: 'kusy spolecne pracdeska sokl vestavby vzhled uchytky calouneni aidily',
 };
 const NASTAV = {
   skrin: [['Materiály', 'materialy', 'korpus dub, čela bílá, sokl dub', 'materialy'], ['Označení a poloha', 'oznaceni', 'S01, ve stěně vlevo', 'poloha'], ['Kóty a výkres', 'kota', 'kóty, řezy, legenda dílců', 'vykres'], ['Výpisy', 'vypis', '23 dílců, kování', 'vypisy'], ['Zámky a smazané díly', 'zamek', '1 zamčený, 0 smazaných', 'zamky'], ['Uložit do knihovny', 'ulozit', 'Moje atypy', 'ulozit']],
@@ -86,10 +89,16 @@ const VYBER = {
 const DRUHY = [
   ['Skříně', [['d_prazdny', 'Prázdný korpus', ''], ['d_satni', 'Šatní', 'tyč a police'], ['d_dvirka', 'S dvířky', ''], ['d_vestavna', 'S posuv­nými dveřmi', ''], ['d_komoda', 'Komoda', 'zásuvky'], ['d_podkrovi', 'Podkrovní', 'pod šikminu'], ['d_regal', 'Regál', 'bez zad'], ['d_kuchS', 'Kuchyňská spodní', ''], ['d_drez', 'Pod dřez', ''], ['d_kuchH', 'Kuchyňská horní', '']]],
   ['Stoly', [['d_stul', 'Pracovní', 'rám z jeklu'], ['d_stulJ', 'Jídelní', 'čtyři nohy'], ['d_stulK', 'Kulatý', 'centrální noha'], ['d_stolek', 'Konfe­renční', '']]],
-  ['Lavice, pulty', [['d_lavice', 'Lavice', 'sedák a opěrák'], ['d_pult', 'Recepční pult', 'se zvýšenou deskou'], ['d_deska', 'Volná deska', 'na podpěrách'], ['d_policeK', 'Police na konzolích', ''], ['d_policeP', 'Police plovoucí', 'skryté trny'], ['d_satniD', 'Šatní deska', 'na stěnu']]],
-  ['Sestavy', [['d_sestava', 'Kuchyňská linka', ''], ['d_satni', 'Šatní stěna', 'víc skříní v řadě'], ['d_atyp', 'Moje atypy', 'uložené kusy']]],
+  ['Sezení, pulty', [['d_lavice', 'Lavice', 'sedák a opěrák'], ['d_zidle', 'Židle', 'a křesla'], ['d_pult', 'Recepční pult', 'se zvýšenou deskou'], ['d_deska', 'Volná deska', 'na podpěrách'], ['d_policeK', 'Police na konzolích', ''], ['d_policeP', 'Police plovoucí', 'skryté trny'], ['d_satniD', 'Šatní deska', 'na stěnu']]],
+  ['Sestavy', [['d_sestava', 'Kuchyňská linka', ''], ['d_satni', 'Šatní stěna', 'víc skříní v řadě'], ['d_atyp', 'Moje atypy', 'uložené kusy'], ['d_predmety', 'Předměty', 'lampa, rostlina…']]],
 ];
 const DILY = [
   ['rozeta', 'ozdoba', 160, 160, 12], ['rimsa', 'ozdoba', 1800, 90, 60], ['uch_t', 'úchytka', 24, 190, 32], ['uch_k', 'úchytka', 32, 24, 26], ['nohaS', 'noha', 60, 150, 60],
   ['podX', 'podnož', 1300, 710, 600], ['podL', 'podnož', 1400, 710, 640], ['podT', 'podnož', 1200, 710, 620], ['ca_u', 'čalounění', 700, 900, 160], ['kon_v', 'podpěra', 25, 180, 200],
 ];
+/* Desky, na které jde položit díl z AI: [název, šířka, výška v mm, strany]. dvere = obě křídla skříně. */
+const NOSIC = {
+  dvere: ['Dvířka', 890, 2010, ['Vnější', 'Vnitřní']], bokL: ['Levý bok', 600, 2250, ['Vnější', 'Vnitřní']], bokP: ['Pravý bok', 600, 2250, ['Vnější', 'Vnitřní']],
+  p1: ['Příčka 1', 560, 2134, ['Levá', 'Pravá']], strop: ['Strop', 1764, 560, ['Horní', 'Spodní']], dno: ['Dno', 1764, 560, ['Spodní', 'Horní']],
+  stul: ['Deska stolu', 1600, 800, ['Horní', 'Spodní']], operak: ['Opěrák lavice', 1520, 660, ['Přední', 'Zadní']],
+};
