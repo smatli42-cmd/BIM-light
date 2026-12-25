@@ -40,6 +40,8 @@ describe(`${M} E1–E3: karta Základy`, () => {
       parts: 'ztracené bednění 300 · pas 600 × 500',
       axis: 'na střed zdiva · přesah konce 150',
       levels: 'pod deskou · modul 250',
+      earth: 'není',
+      cover: 'není',
       props: 'C16/20 – XC2 · IfcFooting',
     });
   });
@@ -161,5 +163,26 @@ describe(`${M} E1: úpravy částí`, () => {
     expect(withModule(z1, 0, 0)[0]).not.toHaveProperty('module');
     for (const parts of [next, restTo(z1, -1), withModule(z1, 0, 0)])
       expect(run(z1, parts)).toMatchObject({ ok: true });
+  });
+});
+
+describe('navrh-zaklady Z4: zemnicí pásek a izolace v typu', () => {
+  const v = buildSample(findSample('zaklady-vykres') as Sample, sequentialIds());
+  const strip = Object.values(v.footingTypes).find((t) => t.earthStrip)!;
+
+  it('maketa-zaklady E1: souhrny, pole a náhled mají pásek i vrstvy izolace se stejným klíčem', () => {
+    expect(footingSums(strip)).toMatchObject({ earth: 'FeZn 30 × 4 · krytí 50', cover: '4 + 120 mm' });
+    const defs = footingDefs(v, strip.id);
+    expect(defs.find((d) => d.id === 'footing-type-earth-cover')?.value).toBe(50);
+    const thick = defs.find((d) => d.id === 'footing-cover-2')!;
+    expect(thick.params(140)).toMatchObject({ cover: [{ thickness: 4 }, { thickness: 140 }] });
+    const svg = svgs(strip.id, v).find((x) => x.id === 're')!.svg;
+    for (const k of ['zem', 'iz1', 'iz2']) expect(svg).toContain(`data-d="${k}"`);
+  });
+
+  it('maketa-zaklady E1: typ bez pásku a izolace je v náhledu nemá', () => {
+    const svg = svgs(type('Z1').id).find((x) => x.id === 're')!.svg;
+    expect(svg).not.toContain('data-d="zem"');
+    expect(svg).not.toContain('data-d="iz1"');
   });
 });

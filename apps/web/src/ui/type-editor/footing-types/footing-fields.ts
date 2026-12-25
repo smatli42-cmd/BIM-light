@@ -1,8 +1,11 @@
 // Základy: číselná pole, souhrny sekcí a věty pod náhledem (docs/maketa-zaklady.md, typy.mjs).
+import { earthText } from '@bim-light/core';
 import type { FootingAxis, FootingPart, FootingType, FootingWidth, Model } from '@bim-light/core';
 import type { FieldHint } from '../../field-picture/active-field.ts';
 import { mm } from '../../field-picture/drawing.ts';
 import {
+  coverKey,
+  EARTH,
   fixedKey,
   leftKey,
   overKey,
@@ -59,6 +62,27 @@ function partDefs(t: FootingType, p: FootingPart, i: number): Omit<FieldDef, 'co
   ];
 }
 
+/** Krytí zemnicího pásku a tloušťky vrstev izolace. */
+function extraDefs(t: FootingType): Omit<FieldDef, 'command'>[] {
+  const cover = t.cover ?? [];
+  return [
+    ...(t.earthStrip
+      ? [
+          {
+            ...{ id: 'footing-type-earth-cover', label: 'Krytí betonem', k: EARTH, v: 're' },
+            value: t.earthStrip.cover,
+            params: (v: number) => ({ earthStrip: { cover: v } }),
+          },
+        ]
+      : []),
+    ...cover.map((l, i) => ({
+      ...{ id: `footing-cover-${i + 1}`, label: 'Tloušťka izolace', k: coverKey(i), v: 're' },
+      value: l.thickness,
+      params: (v: number) => ({ cover: cover.map((x, n) => (n === i ? { ...x, thickness: v } : x)) }),
+    })),
+  ];
+}
+
 export function footingDefs(m: Model, id: string): FieldDef[] {
   const t = m.footingTypes[id];
   if (!t) return [];
@@ -82,6 +106,7 @@ export function footingDefs(m: Model, id: string): FieldDef[] {
       ...{ id: 'footing-type-end', label: 'Přesah volného konce', k: 'end', v: 'pu', value: t.endExtension },
       params: (v: number) => ({ endExtension: v }),
     },
+    ...extraDefs(t),
   ];
   return list.map((d) => ({
     ...d,
@@ -123,6 +148,8 @@ export function footingSums(t: FootingType) {
     parts: t.parts.map(part).join(' · '),
     axis: `${AXIS_SUM[t.axis]} · přesah konce ${mm(t.endExtension)}`,
     levels: `${t.top === 'host' ? 'pod stěnou' : 'pod deskou'}${module ? ` · modul ${mm(module)}` : ''}`,
+    earth: t.earthStrip ? `${earthText(t.earthStrip)} · krytí ${mm(t.earthStrip.cover)}` : 'není',
+    cover: t.cover?.length ? t.cover.map((l) => mm(l.thickness)).join(' + ') + ' mm' : 'není',
     props: `${t.concreteClass} · IfcFooting`,
   };
 }
@@ -157,6 +184,16 @@ export function footingHelp(m: Model, id: string): Record<string, FieldHint> {
     mod: ['Modul', 'výška tvárnice; co na celé tvárnice nevyjde, dostane část pod ní.'],
     'over-step': ['Překrytí v odskoku', 'o kolik beton vyššího úseku přesahuje nad nižší.'],
     ax: ['Osa pasu', 'drží se nosné vrstvy stěny i po její změně.'],
+    [EARTH]: [
+      'Zemnicí pásek',
+      `v ose pasů, krytí ${mm(t?.earthStrip?.cover ?? 0)} mm. Napojí se sám v rozích a stycích.`,
+    ],
+    ...Object.fromEntries(
+      (t?.cover ?? []).map((l, i): [string, FieldHint] => [
+        coverKey(i),
+        ['Izolace základu', `${lower(m.materials[l.materialId]?.name ?? '')}, navazuje na sokl stěny.`],
+      ]),
+    ),
     end: ['Volný konec', 'pas přesahuje konec stěny.'],
     join: ['Roh a T', 'pasy se spojí samy, beton se počítá jednou.'],
     top: ['Horní líc', t?.top === 'host' ? 'sleduje spodek stěny.' : 'sleduje spodek základové desky.'],

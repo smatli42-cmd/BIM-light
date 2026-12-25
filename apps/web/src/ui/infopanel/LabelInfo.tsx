@@ -3,12 +3,10 @@
 // jeden příkaz label.* (jako AI), i pro víc popisek najednou.
 import {
   defaultLabelType,
-  furnitureFactsOf,
   LABEL_TARGET_DEFS,
   labelTypeFor,
   labelTypeUsage,
   type DraftItem,
-  type FurnitureFacts,
   type LabelType,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
@@ -20,6 +18,7 @@ import { Popover } from '../kit/Popover.tsx';
 import { editLabelType, openLabelType, setLabelUi } from '../label-editor/state.ts';
 import { labelsCount, sizeText } from '../label-editor/texts.ts';
 import { TypePick } from '../label-editor/TypePick.tsx';
+import { labelPiece, selectPieces, type LabelPiece } from './label-piece.ts';
 import { Group, Groups, InfoHead, Link } from './parts.tsx';
 
 type LabelShape = Extract<DraftItem['shape'], { kind: 'label' }>;
@@ -37,10 +36,11 @@ interface Props {
   s: Session;
   labels: readonly Linked[];
 }
+/** Místo popisky: nábytek, nebo popis, výšky a zemnicí pásek základu. */
+const spotOf = (d: Linked) => d.shape.link.spot ?? 'furniture';
 const typeOf = (s: Session, d: Linked): LabelType =>
-  labelTypeFor(s.model.display, 'furniture', d.shape.link.typeId).type;
-const factsOf = (s: Session, d: Linked): FurnitureFacts | null =>
-  furnitureFactsOf(s.model, d.shape.link.elementId);
+  labelTypeFor(s.model.display, spotOf(d), d.shape.link.typeId).type;
+const factsOf = (s: Session, d: Linked): LabelPiece | null => labelPiece(s.model, d.shape.link);
 const idsOf = (labels: readonly Linked[]) => labels.map((d) => d.id);
 
 /** Společná hodnota, nebo undefined, když se popisky liší. */
@@ -53,7 +53,7 @@ function TypeSection({ s, labels }: Props) {
   const first = labels[0] as Linked;
   const type = typeOf(s, first);
   const same = common(labels, (d) => typeOf(s, d).id) !== undefined;
-  const def = defaultLabelType(s.model.display, 'furniture');
+  const def = defaultLabelType(s.model.display, spotOf(first));
   const used = labelTypeUsage(s.model, type.id).labelIds.length;
   const isDefault = def.id === type.id;
   const labelIds = idsOf(labels);
@@ -175,19 +175,13 @@ function PlaceSection({ s, labels }: Props) {
   );
 }
 
-const size = (f: FurnitureFacts) => [f.width, f.depth, f.height].map((v) => Math.round(v)).join(' × ');
-
 function PieceSection({ s, labels }: Props) {
-  const all = labels.map((d) => factsOf(s, d)).filter((f): f is FurnitureFacts => !!f);
+  const all = labels.map((d) => factsOf(s, d)).filter((f): f is LabelPiece => !!f);
   const f = all[0];
   const one = labels.length === 1;
-  const sum = !f
-    ? 'prvek už v modelu není'
-    : one
-      ? `${f.mark} ${f.name} · ${size(f)}`
-      : `${all.length} prvků`;
+  const sum = !f ? 'prvek už v modelu není' : one ? `${f.mark} ${f.name} · ${f.size}` : `${all.length} prvků`;
   return (
-    <Group s={s} k="pop-prvek" icon={f?.kind === 'item' ? 'item' : 'cabinet'} title="Prvek" sum={sum}>
+    <Group s={s} k="pop-prvek" icon={f?.icon ?? 'cabinet'} title="Prvek" sum={sum}>
       {one && f && (
         <>
           <div class="ib5-row">
@@ -200,21 +194,12 @@ function PieceSection({ s, labels }: Props) {
           </div>
           <div class="ib5-row">
             <span>Rozměry</span>
-            <b>{size(f)}</b>
+            <b>{f.size}</b>
           </div>
         </>
       )}
       {f && (
-        <Link
-          icon="select"
-          testid="label-select-piece"
-          onClick={() => {
-            s.selection.clear();
-            const ids = (kind: string) => all.filter((x) => x.kind === kind).map((x) => x.id);
-            s.selection.add({ cabinetIds: ids('cabinet'), itemIds: ids('item') });
-            s.changed();
-          }}
-        >
+        <Link icon="select" testid="label-select-piece" onClick={() => selectPieces(s, all)}>
           Vybrat {one ? 'prvek' : 'prvky'}
         </Link>
       )}

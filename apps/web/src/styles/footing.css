@@ -108,3 +108,15 @@
   width: 7rem;
   text-align: center;
 }
+
+/* Sklopený řez: pole a křížek na řádku; vrstva základu v řezu zvýrazněná s kresbou (Z4, maketa R1). */
+.ft-fold {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+  align-items: end;
+}
+.ft-layer.lit {
+  background: var(--accent-soft, rgb(43 140 255 / 14%));
+  border-radius: 4px;
+}

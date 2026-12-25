@@ -3,6 +3,8 @@
 import {
   allFurnitureFacts,
   defaultSpotsOf,
+  footingLabelSubject,
+  type FootingSpot,
   homeSpot,
   LABEL_TARGET_DEFS,
   labelSubject,
@@ -48,12 +50,14 @@ export const SAMPLE_TEXT: Readonly<Record<LabelTarget, string>> = {
   window: 'Vzorové okno · 1500 × 1500',
   door: 'Vzorové dveře · 800 × 1970',
   wall: 'Vzorová stěna · Zdivo 300',
+  footing: 'Vzorový pas · 600 × 500',
 };
 export const TARGET_ICON: Readonly<Record<LabelTarget, IconName>> = {
   furniture: 'cabinet',
   window: 'rect',
   door: 'rect',
   wall: 'wall',
+  footing: 'footing',
 };
 /** Hodnota výběru „vzorový kus“ (pro každý druh zvlášť). */
 export const sampleKey = (t: LabelTarget): string => `sample:${t}`;
@@ -89,8 +93,20 @@ const walls = (m: Model): PreviewPiece[] =>
     return [{ id: w.id, text, mark: type.mark, storeyId: w.storeyId, roomId: null, icon: 'wall' }];
   });
 
-const allPieces = (m: Model, t: LabelTarget) =>
-  t === 'furniture' ? furniture(m) : t === 'wall' ? walls(m) : openings(m, t);
+const footings = (m: Model): PreviewPiece[] =>
+  Object.values(m.footings).flatMap((f): PreviewPiece[] => {
+    const v = f.variant.kind === 'main' ? labelValues(m, 'footing', f.id) : null;
+    if (!v) return [];
+    const mark = String(v['mark'] ?? '');
+    const text = `${mark} ${String(v['element'] ?? '')} · ${String(v['size'] ?? '')}`;
+    return [{ id: f.id, text, mark, storeyId: f.storeyId, roomId: null, icon: TARGET_ICON.footing }];
+  });
+
+const allPieces = (m: Model, t: LabelTarget) => {
+  if (t === 'furniture') return furniture(m);
+  if (t === 'footing') return footings(m);
+  return t === 'wall' ? walls(m) : openings(m, t);
+};
 
 /** Kusy do výběru: stejné skříně (stejné označení i rozměry) jen jednou. */
 export function piecesFor(m: Model, target: LabelTarget): PreviewPiece[] {
@@ -106,9 +122,10 @@ export function previewPiece(s: Session, target: LabelTarget): PreviewPiece | nu
   return allPieces(s.model, target).find((f) => f.id === pieceId) ?? piecesFor(s.model, target)[0] ?? null;
 }
 
-const viewOf = (m: Model, storeyId: Id | undefined): View | undefined => {
-  const all = Object.values(m.views);
-  return all.find((v) => v.storeyId === storeyId) ?? all[0];
+/** Pohled s okolím kusu; základ je vidět jen v půdorysu základů. */
+const viewOf = (m: Model, storeyId: Id | undefined, target: LabelTarget): View | undefined => {
+  const all = Object.values(m.views).filter((v) => (v.kind === 'foundation') === (target === 'footing'));
+  return all.find((v) => v.storeyId === storeyId) ?? all[0] ?? Object.values(m.views)[0];
 };
 
 /** Popiska jen v ose dveří: posunout nejde a odkazovou čáru nemá. */
@@ -142,7 +159,7 @@ const NOUN = { window: 'okno', door: 'dveře', wall: 'stěnu' } as const;
 export function previewOn(s: Session, type: LabelType): PreviewOn {
   const m = s.model;
   const piece = previewPiece(s, type.target);
-  const view = viewOf(m, piece?.storeyId) ?? null;
+  const view = viewOf(m, piece?.storeyId, type.target) ?? null;
   const scale = view ? ownerScale(m, { kind: 'storey', storeyId: view.storeyId }) : 50;
   const base = { piece, view, scale, opening: null, wall: null };
   if (type.target === 'furniture') {
@@ -154,6 +171,10 @@ export function previewOn(s: Session, type: LabelType): PreviewOn {
     const wall = wallLabelSubject(m, piece?.id ?? null);
     const at = view && openingLabelView(m, wall, view);
     return { ...base, subject: wall, wall, at, noun: NOUN.wall };
+  }
+  if (type.target === 'footing') {
+    const subject = footingLabelSubject(m, piece?.id ?? null, homeSpot(m.display, type) as FootingSpot);
+    return { ...base, subject, at: view && { model: m, view }, noun: 'základ' };
   }
   const subject = openingLabelSubject(m, type.target, piece?.id ?? null);
   const spot = homeSpot(m.display, type) as OpeningSpot;

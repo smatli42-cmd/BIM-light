@@ -40,7 +40,7 @@ const CENTER: Vec2 = { x: 0, y: 0 };
 export const previewOffset = (s: Session, t: LabelType): Vec2 => {
   const { offset } = labelUi(s);
   if (offset?.typeId === t.id) return offset.at;
-  return t.target === 'furniture' && t.shape.kind === 'shelf' ? BESIDE : CENTER;
+  return (t.target === 'furniture' || t.target === 'footing') && t.shape.kind === 'shelf' ? BESIDE : CENTER;
 };
 
 /** Otevře Editor typů na typu popisky; náhled ukáže tento kus. */

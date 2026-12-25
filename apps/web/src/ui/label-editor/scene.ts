@@ -3,6 +3,7 @@
 import {
   drawingToSvg,
   drawView,
+  footingLabelSubject,
   roomGeometry,
   openingLabelSample,
   openingLabelSubject,
@@ -86,7 +87,12 @@ function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSamp
   }
   const shelf = type.shape.kind === 'shelf' && type.leader.show === 'auto';
   const on = shelf ? CORNER : SAMPLE_SUBJECT;
-  const values = target === 'furniture' ? on.values : openingLabelSubject(m, target, null).values;
+  const values =
+    target === 'furniture'
+      ? on.values
+      : target === 'footing'
+        ? footingLabelSubject(m, null, 'footing').values
+        : openingLabelSubject(m, target, null).values;
   const offset = shelf ? { x: 11, y: 6 } : { x: 0, y: 0 };
   return { sample: sampleLabel(m, view, { type, subject: { ...on, values }, offset, scale: 1 }), scale: 1 };
 }

@@ -14,6 +14,7 @@ import { TempSection } from '../infobox/TempSection.tsx';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { FoundationGroup, Storeys3dRow } from '../footing/FoundationGroup.tsx';
+import { FootingDetailGroup, FootingLabelGroup } from '../footing/DrawingGroups.tsx';
 import { RulesGroup } from '../footing/RulesGroup.tsx';
 import { TerrainDrawingGroups } from '../terrain/TerrainDrawing.tsx';
 import { Group, Groups, InfoHead, Row } from './parts.tsx';
@@ -182,7 +183,9 @@ export function ViewInfo({ s }: { s: Session }) {
       <Groups>
         <ViewGroup s={s} kind={t.kind} />
         {t.kind === '3d' && <FoundationGroup s={s} />}
+        {sec && <FootingDetailGroup s={s} sectionId={sec.id} />}
         {sec && <TerrainDrawingGroups s={s} sec={sec} />}
+        {foundation && <FootingLabelGroup s={s} />}
         <LayersGroup s={s} kind={t.kind} />
         {!foundation && <PickGroup s={s} />}
         {t.kind !== '3d' && !foundation && <LabelGroup s={s} />}

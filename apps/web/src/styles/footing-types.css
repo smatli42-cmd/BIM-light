@@ -14,3 +14,18 @@
   width: 100%;
   min-width: 0;
 }
+/* Zemnicí pásek v řezu a řádek vrstvy izolace (Z4). */
+.ft .ft-zem {
+  fill: var(--dc, var(--ink));
+}
+.fp-root .ft-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.fp-root .ft-cover .fp-num {
+  width: 100%;
+  min-width: 0;
+}

@@ -1,13 +1,14 @@
-// Sekce typu základu (docs/maketa-zaklady.md, E1–E3): Části a tvar, Osa, rohy a konce, Výšky, Beton a výkaz. Zemnicí
-// pásek přijde se svou etapou.
+// Sekce typu základu (docs/maketa-zaklady.md, E1–E3): Části a tvar, Osa, rohy a konce, Výšky, Zemnicí pásek,
+// Izolace základu, Beton a výkaz.
 import type { FootingAxis, FootingTypeTop } from '@bim-light/core';
 import { Pick, Row, Seg, Value } from '../../field-picture/parts.tsx';
-import { AXIS_TILES, partKey, TOP_TILES, widthKey } from '../../footing-picture/index.ts';
+import { AXIS_TILES, coverKey, EARTH, partKey, TOP_TILES, widthKey } from '../../footing-picture/index.ts';
 import { IconNote, MaterialsLink, Note } from '../layer-types/controls.tsx';
 import type { MemberCtx } from '../member-types/ctx.ts';
 import { TextField, Tiles, type Tile } from '../shell/inputs.tsx';
 import { Num } from '../shell/num.tsx';
 import type { TypeSection } from '../shell/types.ts';
+import { CoverRows, EarthRows } from './extra-sections.tsx';
 import { AXIS_NAMES, footingSums } from './footing-fields.ts';
 import { PartList, type P } from './PartList.tsx';
 import { restTo } from './parts-edit.ts';
@@ -134,6 +135,14 @@ export function footingSections(c: MemberCtx): TypeSection[] {
     {
       ...{ id: 'levels', icon: 'tpl-range', title: 'Výšky a odskoky', sum: sum.levels, view: 're' },
       ...{ keys: 'top mod', body: () => <Levels {...p} /> },
+    },
+    {
+      ...{ id: 'zem', icon: 'seg-line', title: 'Zemnicí pásek', sum: sum.earth, view: 're' },
+      ...{ keys: EARTH, body: () => <EarthRows {...p} /> },
+    },
+    {
+      ...{ id: 'cover', icon: 'layers', title: 'Izolace základu', sum: sum.cover, view: 're' },
+      ...{ keys: (t.cover ?? []).map((_, i) => coverKey(i)).join(' '), body: () => <CoverRows {...p} /> },
     },
     {
       ...{ id: 'props', icon: 'contents', title: 'Beton a výkaz', sum: sum.props, view: 'd3' },

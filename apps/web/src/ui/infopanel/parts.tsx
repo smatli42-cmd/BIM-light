@@ -10,6 +10,8 @@ import '../../styles/infopanel.css';
 const DEFAULT_OPEN = [
   'pohled',
   'zaklady',
+  'zaklad-rez',
+  'popis-zaklady',
   'vyber',
   'list',
   'okr',

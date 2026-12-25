@@ -7,6 +7,7 @@ import {
   vec,
   widthOf,
   type FootingSample,
+  type FootingType,
   type FootingWidth,
   type TypeCut,
   type TypeCutPart,
@@ -19,6 +20,7 @@ import { note, wave } from '../layer-picture/notes.ts';
 import { dimOn } from '../stair-picture/shapes.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
 import { picture, rect, uid, type Mapper } from '../window-picture/base.ts';
+import { coverShapes, earthShape } from './extras.ts';
 import {
   fixedKey,
   leftKey,
@@ -51,8 +53,9 @@ const ys = (p: TypeCutPart): P2 => {
   return [Math.min(...all), Math.max(...all)];
 };
 
-function frame(cut: TypeCut, H: number, { w, h }: StageSize): Frame {
-  const left = Math.min(-HALF, ...cut.own.map((p) => xs(p)[0]));
+function frame(cut: TypeCut, t: FootingType, H: number, { w, h }: StageSize): Frame {
+  const cover = (t.cover ?? []).reduce((sum, l) => sum + l.thickness, 0);
+  const left = Math.min(-HALF - cover, ...cut.own.map((p) => xs(p)[0]));
   const right = Math.max(HALF, ...cut.own.map((p) => xs(p)[1]));
   const wide = right - left + 2 * AROUND.side;
   const above = AROUND.slab + AROUND.wall;
@@ -196,12 +199,14 @@ const overlapSketch = (overlap: number, w: number): string => {
 export function sectionPicture({ m, t }: FootingPicture, z: StageSize): string {
   const s = footingSample(m, t);
   const cut = footingTypeCut(s);
-  const f = frame(cut, s.height, z);
+  const f = frame(cut, t, s.height, z);
   const ink = new Ink(m, uid());
   ink.of(cut);
   const x = axisAt(s);
   const [a, b] = [f.map(x, AROUND.slab + AROUND.wall - 10), f.map(x, -f.H - 90)];
   const [t0, t1] = [f.map(f.left - 30, 0), f.map(f.right + AROUND.side + 10, 0)];
+  const base = cut.own.at(-1);
+  const under = t.top === 'host' ? 0 : AROUND.slab;
   const spara = f.map(f.right + 30, -f.H);
   const body =
     around(ink, s, cut, f) +
@@ -213,6 +218,8 @@ export function sectionPicture({ m, t }: FootingPicture, z: StageSize): string {
           courses(s, p, f),
       )
       .join('') +
+    (base ? coverShapes(ink, s, f.map, { face: -HALF, z: [ys(base)[1], under] }) : '') +
+    earthShape(s, f.map, base ? (xs(base)[0] + xs(base)[1]) / 2 : 0, -f.H) +
     `<g data-d="ax"><path class="sy ft-ax" d="M${f1(a[0])} ${f1(a[1])}V${f1(b[1])}"/></g>` +
     dims(s, cut, f) +
     overlapSketch(t.stepOverlap, z.w) +

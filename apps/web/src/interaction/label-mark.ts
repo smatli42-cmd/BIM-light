@@ -37,7 +37,7 @@ function pieceHit(s: Session, id: Id | null, scale: number): LabelHit | null {
   const { shape } = liveDraft(s.model, d);
   if (!isTagShape(shape) || !shape.link) return null;
   return {
-    target: 'furniture',
+    target: spotTarget(shape.link.spot ?? 'furniture'),
     elementId: shape.link.elementId,
     type: tagContent(shape).type,
     layout: furnitureTagLayout(shape, scale),

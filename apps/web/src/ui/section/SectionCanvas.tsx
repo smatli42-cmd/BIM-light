@@ -9,6 +9,7 @@ import { attachSurface, SectionSurface } from '../../interaction/section/surface
 import type { TrackerField } from '../../interaction/types.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { sectionNeedsPaint } from '../../render/window-paint.ts';
+import { hoverLayerAt } from '../../session/footing-detail.ts';
 import { onHistoryStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
@@ -68,7 +69,11 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
     onDrawingFontLoaded(schedule),
     canvasEvents({
       ...{ canvas, s, index, surface, controller },
-      moved: (at, buttons) => (at ? card.move(at, buttons) : card.hide()),
+      moved: (at, buttons) => {
+        if (at) card.move(at, buttons);
+        else card.hide();
+        hoverLayerAt(s, sectionId, at ? v.toWorld(at) : null);
+      },
       typed: () => card.sync(),
     }),
     onHistoryStep(s, () => surface.modelChanged()),

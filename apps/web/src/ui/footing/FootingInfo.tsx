@@ -19,6 +19,7 @@ import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { BottomField, dec, Info, mm, MmField, TopFields, TypeField, type Update } from './fields.tsx';
+import { DrawingSection } from './DrawingSection.tsx';
 import { OpeningsSection } from './OpeningsSection.tsx';
 import { AddStep, StepsSection } from './StepsSection.tsx';
 import { PadLevels, PadResult, PostSection } from './PadSections.tsx';
@@ -220,6 +221,7 @@ function StripSections(p: { s: Session; list: readonly FootingSolved[]; update: 
       {stepped ? <StepsSection s={p.s} f={stepped} update={p.update} /> : <HostSection {...p} />}
       <LevelSection {...p} />
       {one && one.openings.length > 0 && <OpeningsSection s={p.s} f={one} />}
+      <DrawingSection s={p.s} list={p.list} />
       <ResultSection list={p.list} />
       {stepped && <HostSection {...p} />}
     </>

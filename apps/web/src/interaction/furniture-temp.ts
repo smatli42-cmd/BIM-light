@@ -4,6 +4,7 @@
 import {
   dimPiece,
   furnitureTagLayout,
+  isFootingLabel,
   isTagShape,
   liveDraft,
   ModelLru,
@@ -37,6 +38,7 @@ function obstaclesOf(m: Model, p: DimPiece): Obstacle[] {
 function blockers(s: Session, m: Model): ScreenRect[] {
   const tags = Object.values(m.drafts).flatMap((d) => {
     if (d.owner.kind !== 'storey' || d.owner.storeyId !== s.storeyId || !isTagShape(d.shape)) return [];
+    if (isFootingLabel(d)) return [];
     const { shape } = liveDraft(m, d);
     if (!isTagShape(shape)) return [];
     return furnitureTagLayout(shape, s.view.scale).areas.map((a) =>

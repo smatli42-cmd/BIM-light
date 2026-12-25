@@ -4,6 +4,7 @@ import type { Session } from '../../../session/session.ts';
 import type { Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
 import { pressDraft } from './draft-modes.ts';
+import { pressFootingMark } from './footing-mark-modes.ts';
 import { pressPlanLevel } from './plan-level-modes.ts';
 import { pressSection } from './section-modes.ts';
 import { pressStairMark } from './stair-mark-mode.ts';
@@ -16,6 +17,7 @@ export const pressAnnotation = (s: Session, p: PointerInfo): Mode | null =>
   pressSection(s, p) ??
   pressPlanLevel(s, p) ??
   pressDraft(s, p) ??
+  pressFootingMark(s, p) ??
   pressWindowTag(s, p) ??
   pressWallTag(s, p) ??
   pressStairMark(s, p);

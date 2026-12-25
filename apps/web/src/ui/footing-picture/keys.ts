@@ -24,6 +24,10 @@ export const PAD_HEIGHT = 'hh';
 export const PAD_STEP = 'st';
 export const underKey = (i: number): string => `u${i + 1}`;
 
+/** Zemnicí pásek a vrstvy izolace základu (od zdiva ven). */
+export const EARTH = 'zem';
+export const coverKey = (i: number): string => `iz${i + 1}`;
+
 /** Číslo části z klíče dílu nebo míry („w2“, „o2l“ → 1). */
 export function partOfKey(key: string): number | null {
   const n = /^[lwos](\d+)[lrf]?$/.exec(key)?.[1];

@@ -9,12 +9,13 @@ import { storeyLevels } from '../../interaction/section/select/storey-level.ts';
 import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 import { sectionDrawing } from '../../render/drawings.ts';
 import { drawMarked } from '../../render/highlight.ts';
-import { AUX, drawGrips, drawMarks, drawPointerMarks } from '../../render/overlay.ts';
+import { AUX, drawGrips, drawMarks, drawPointerMarks, SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import { drawEdited } from '../../render/screen-layers.ts';
 import { paintLevel } from '../../render/storey-level.ts';
 import { editedIds } from '../../session/groups.ts';
+import { hoveredShapes } from '../../session/footing-detail.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Co potřebuje vykreslení: sezení, výřez, plocha interakce a jestli se výkres právě posouvá. */
@@ -56,6 +57,28 @@ function drawSelectedDrafts(r: RenderContext, c: SectionPaintCtx, o: SectionOver
     r.ctx,
     sel.flatMap((d) => draftGrips(d).map(at)),
   );
+}
+
+/** Vrstva základu zvýrazněná s řádkem info boxu (maketa R1). */
+function drawLayer(r: RenderContext, c: SectionPaintCtx, sectionId: string) {
+  const shapes = hoveredShapes(c.s, sectionId);
+  if (!shapes.length) return;
+  const { ctx } = r;
+  ctx.save();
+  ctx.fillStyle = ctx.strokeStyle = SELECT;
+  ctx.lineWidth = 2;
+  for (const x of shapes) {
+    ctx.beginPath();
+    for (const ring of [x.outer, ...x.holes]) {
+      ring.map((q) => c.v.toScreen(q)).forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+      ctx.closePath();
+    }
+    ctx.globalAlpha = 0.22;
+    ctx.fill('evenodd');
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawTool(r: RenderContext, c: SectionPaintCtx, o: SectionOverlay) {
@@ -114,6 +137,7 @@ export function sectionPainter(c: SectionPaintCtx, ctx: CanvasRenderingContext2D
     if (edited) drawEdited(r, d, edited);
     else drawDrawing(r, d);
     drawHighlight(r, c, d, o);
+    drawLayer(r, c, id);
     drawTool(r, c, o);
   };
 }
