@@ -392,7 +392,7 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
    otevírání dvířek ve všech stylech a podrobnostech; zásuvky nad sebou = jedna značka. Oblouk dvířek u čela
    zásuvky odpadl. Test `cabinet/drawer-plan-mark.test.ts`.
 
-### A2 – skutečný tvar šatní tyče (připomínka uživatele 2026-12-25, čeká na schválení, náhled `satni-tyc`)
+### A2 – skutečný tvar šatní tyče (připomínka uživatele 2026-12-25; schváleno uživatelem 26. 12. 2026)
 
 Akceptační list (testy `cabinet/rail-shape.test.ts`, web `view-shapes.test.ts`, IFC `furniture-parts.test.ts`):
 1. výchozí tyč ovál 15 × 30 v řezu, pohledu, 3D i IFC; 2. profil z knihovny přesně svým obrysem (i dutý
