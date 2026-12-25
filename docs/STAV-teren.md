@@ -49,7 +49,7 @@ se zkušebními soubory), nápověda *Terén*.
   `terrain.setSurveyBoundary`, `terrain.shiftSource`, dotazy k zaměření, most `terrain_importFile`.
 - **Rozhraní:** `ui/terrain/survey-work.ts` (stav bez obrazovky), okno `SurveyDialog.tsx`, info box `SurveyInfo.tsx`.
 
-## T2 terénní hrany, zídky a obrubníky (2026-12-25, SCHEMA 170, čeká na schválení)
+## Hotovo – T2 terénní hrany, zídky a obrubníky (2026-12-25, SCHEMA 172, schváleno 26. 12. 2026, v `main`)
 
 Náhled `nahledy/teren-t2`, ukázka `?ukazka=teren-hrany`, nápověda *Terén*.
 
@@ -164,7 +164,7 @@ Náhled `nahledy/teren-t2`, ukázka `?ukazka=teren-hrany`, nápověda *Terén*.
 59. **Hrana ze souboru** vznikne sama, jen když má aspoň dvě výšky a 0,3 m. Křížky bodů, katastr a hladiny čar mimo
     body jsou *jen podklad*.
 60. **Hrany z kódů** se jen nabízejí, a to když jejich čára ve výkresu není. Body se spojují podle čísel.
-61. **Formát** zůstal 170, role *kódy bodů* i volba vracení bodů se do něj vešly.
+61. **Formát** zůstal jeden (po sloučení s `main` 172), role *kódy bodů* i volba vracení bodů se do něj vešly.
 
 ## Zatím nejde
 
@@ -172,5 +172,6 @@ Náhled `nahledy/teren-t2`, ukázka `?ukazka=teren-hrany`, nápověda *Terén*.
   hladinám jejich starý význam.
 - Výška rozdělená na dva texty (metry a centimetry) a umístění výkresu dvěma body: samostatný úkol. Upravený terén,
   výkopy a stavební jáma (T3).
+- **T3 je odložený** (26. 12. 2026): přednost má nábytek.
 - Čtení DWG. Skutečné zaměření je vyzkoušené jedno, převedené z DWG do DXF.
 - Stažení z ČÚZK přes most k AI (`packages/mcp`); AI vloží výšky, které dostane.
