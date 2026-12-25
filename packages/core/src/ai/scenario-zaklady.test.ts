@@ -273,3 +273,63 @@ describe(`${Z4}: výkres základů`, () => {
     expect(rows()).not.toHaveProperty('cover');
   });
 });
+
+const ZT = 'navrh-zaklady zkosený tvar / AI';
+
+describe(`${ZT}: zkosený pas a patka`, () => {
+  interface Shapes {
+    footings: { wallPlace: string; concrete: number; parts: Record<string, unknown>[] }[];
+    types: { id: string; shape: string; parts: Record<string, unknown>[] }[];
+  }
+
+  it(`${ZT}: „dej domu zkosené pasy, nahoře 450, zkosení 300, a přidej zkosenou patku“`, () => {
+    const ai = house();
+    ai.call('foundation.createUnderWalls', { typeId: 'strip-800-taper', bottom: -1300 });
+    const list = () => ai.call<Shapes>('foundation.list');
+    const north = () => list().footings.find((f) => f.wallPlace === 'severní')!;
+    expect(north().parts[1]).toMatchObject({
+      ...{ profile: 'taper', width: 800, topWidth: 400, vertical: 250, taper: 250 },
+    });
+    const before = north().concrete;
+    const type = list().types[0]!;
+    ai.call('footingType.update', {
+      typeId: type.id,
+      parts: [
+        type.parts[0],
+        { ...type.parts[1], topWidth: { from: 'host', left: 75, right: 75, min: 450 }, taperHeight: 300 },
+      ],
+    });
+    expect(north().parts[1]).toMatchObject({ topWidth: 450, vertical: 200, taper: 300 });
+    expect(north().concrete).toBeLessThan(before);
+    const sloped = ai
+      .call<{ polygons: unknown[]; topPolygons?: unknown[]; volume: number }[]>('foundation.outline')
+      .filter((l) => l.topPolygons);
+    expect(sloped).toHaveLength(1);
+
+    const [padId = ''] = ai.call<string[]>('footingType.create', { from: 'pad-500', name: 'Patka zkosená' });
+    const pad = list().types.find((t) => t.id === padId)!;
+    ai.call('footingType.update', {
+      typeId: padId,
+      parts: [
+        {
+          ...{ ...pad.parts[0], profile: 'taper', height: 600, taperHeight: 300 },
+          ...{ width: { fixed: 800 }, topWidth: { fixed: 400 } },
+        },
+      ],
+    });
+    const [storeyId] = Object.keys(ai.model().storeys);
+    ai.call('footing.create', {
+      ...{ storeyId, typeId: padId, at: vec(-3000, -3000), top: { at: 'level', offset: -300 } },
+    });
+    // 0,8² × 0,3 + 0,3 / 3 × (0,64 + 0,16 + 0,32) = 0,304 m³.
+    expect(list().footings.at(-1)).toMatchObject({
+      concrete: 0.3,
+      parts: [{ profile: 'taper', topWidth: 400, topLength: 400, vertical: 300, taper: 300 }],
+    });
+    const wrong = ai.raw('footingType.update', {
+      typeId: padId,
+      parts: [{ ...list().types.find((t) => t.id === padId)!.parts[0], taperHeight: 700 }],
+    });
+    expect(wrong.error?.message).toMatch(/Zkosení 700 mm je vyšší než část/);
+  });
+});

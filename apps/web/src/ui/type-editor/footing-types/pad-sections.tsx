@@ -1,10 +1,13 @@
 // Sekce typu patky (docs/maketa-zaklady.md, E4): Tvar a rozměry, Poloha pod sloupkem, Podkladní vrstvy, Beton a výkaz.
-import { padMain, type FootingPart, type FootingType } from '@bim-light/core';
+import { padMain, type FootingPart, type FootingProfile, type FootingType } from '@bim-light/core';
 import { Btn, Row, Value } from '../../field-picture/parts.tsx';
 import {
   PAD_HEIGHT,
   PAD_LENGTH,
   PAD_STEP,
+  PAD_TAPER,
+  PAD_TOP_LENGTH,
+  PAD_UPRIGHT,
   PAD_WIDTH,
   SHAPE_TILES,
   underKey,
@@ -26,12 +29,7 @@ interface P {
 const SHAPES: readonly Tile[] = [
   ['rect', 'obdélník', SHAPE_TILES.rect],
   ['step', 'stupňovitá', SHAPE_TILES.step],
-  [
-    'taper',
-    'zkosená',
-    SHAPE_TILES.taper,
-    'Zkosený tvar zatím nejde – přijde spolu s odskoky a zkosenými pasy',
-  ],
+  ['taper', 'zkosená', SHAPE_TILES.taper],
 ];
 
 function Material({ c, t, part, id, label }: P & { part: FootingPart; id: string; label: string }) {
@@ -59,7 +57,7 @@ function Shape({ c, t }: P) {
         cols={3}
         items={SHAPES}
         value={main.profile}
-        onPick={(v) => void c.update({ parts: padShaped(t, v === 'step' ? 'step' : 'rect') })}
+        onPick={(v) => void c.update({ parts: padShaped(t, v as FootingProfile) })}
       />
       <Row label="Šířka × délka" k={`${PAD_WIDTH} ${PAD_LENGTH}`} v="re" box>
         <span class="ft-pair">
@@ -69,6 +67,18 @@ function Shape({ c, t }: P) {
       </Row>
       <Num c={c} id="footing-pad-height" />
       <Num c={c} id="footing-pad-step" />
+      {main.profile === 'taper' && (
+        <>
+          <Row label="Nahoře šířka × délka" k={`${PAD_STEP} ${PAD_TOP_LENGTH}`} v="re" box>
+            <span class="ft-pair">
+              <NumBox c={c} id="footing-pad-top-width" />
+              <NumBox c={c} id="footing-pad-top-length" />
+            </span>
+          </Row>
+          <Num c={c} id="footing-pad-upright" />
+          <Num c={c} id="footing-pad-taper" />
+        </>
+      )}
       <Row label="Materiál" k={PAD_WIDTH} v="re" box>
         <Material c={c} t={t} part={main} id="footing-pad-material" label="materiál patky" />
       </Row>
@@ -138,6 +148,11 @@ function Layers({ c, t }: P) {
   );
 }
 
+const SHAPE_KEYS = [
+  ...[PAD_WIDTH, PAD_LENGTH, PAD_HEIGHT, PAD_STEP],
+  ...[PAD_TOP_LENGTH, PAD_UPRIGHT, PAD_TAPER],
+].join(' ');
+
 export function padSections(c: MemberCtx, t: FootingType): TypeSection[] {
   const sum = padSums(t);
   const p = { c, t };
@@ -146,7 +161,7 @@ export function padSections(c: MemberCtx, t: FootingType): TypeSection[] {
   return [
     {
       ...{ id: 'parts', icon: 'cube', title: 'Tvar a rozměry', sum: sum.shape, view: 're' },
-      ...{ keys: [PAD_WIDTH, PAD_LENGTH, PAD_HEIGHT, PAD_STEP].join(' '), body: () => <Shape {...p} /> },
+      ...{ keys: SHAPE_KEYS, body: () => <Shape {...p} /> },
     },
     {
       ...{ id: 'place', icon: 'place-center', title: 'Poloha pod sloupkem', sum: sum.place, view: 'pu' },

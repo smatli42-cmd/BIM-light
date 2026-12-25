@@ -28,8 +28,14 @@ export function sampleHeight(t: FootingType, i: number): number {
 export const mainPart = (t: FootingType): number =>
   t.parts.reduce((best, p, i) => (partWidth(p) > partWidth(t.parts[best] ?? p) ? i : best), 0);
 
-export const patched = (t: FootingType, i: number, patch: Partial<FootingPart>): PartDraft[] =>
-  t.parts.map((p, n) => (n === i ? { ...p, ...patch } : p));
+/** Změna části; undefined = pole, které nový tvar nemá, zmizí. */
+export type PartPatch = { readonly [K in keyof FootingPart]?: FootingPart[K] | undefined };
+
+const known = (x: PartPatch): PartDraft =>
+  Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) as unknown as PartDraft;
+
+export const patched = (t: FootingType, i: number, patch: PartPatch): PartDraft[] =>
+  t.parts.map((p, n) => (n === i ? known({ ...p, ...patch }) : p));
 
 /** Přesune část `from` na místo `to` (shora dolů); null = zůstane. */
 export function moved(t: FootingType, from: number, to: number): PartDraft[] | null {
@@ -80,21 +86,32 @@ export function switchedWidth(w: FootingWidth, to: 'host' | 'fixed'): FootingWid
   return { from: 'host', left: over, right: over, min: Math.min(now, 500) };
 }
 
-/** Tvar části; horní stupeň je o 150 mm na každé straně užší. */
-export function reshaped(p: FootingPart, profile: FootingProfile): Partial<FootingPart> {
-  if (profile !== 'step' || p.topWidth) return { profile };
+/** Zkosení na polovinu výšky části; část se zbytkem výšky dostane jednu tvárnici. */
+export const slopeFor = (height: FootingPart['height']): number =>
+  height === 'rest' ? 250 : Math.round(height / 100) * 50 || height;
+
+/** Tvar části; nahoře je o 150 mm na každé straně užší. */
+export function reshaped(p: FootingPart, profile: FootingProfile): PartPatch {
+  const slope = profile === 'taper' ? { taperHeight: p.taperHeight ?? slopeFor(p.height) } : null;
+  return {
+    profile,
+    ...(p.taperHeight && !slope && { taperHeight: undefined }),
+    ...slope,
+    ...(profile !== 'rect' && !p.topWidth && { topWidth: narrower(p) }),
+  };
+}
+
+function narrower(p: FootingPart): FootingWidth {
   const now = widthOf(p.width, HOST);
   const less = Math.min(150, Math.max(0, Math.floor(now / 4)));
-  const topWidth: FootingWidth =
-    'fixed' in p.width
-      ? { fixed: now - 2 * less }
-      : {
-          from: 'host',
-          left: (now - HOST) / 2 - less,
-          right: (now - HOST) / 2 - less,
-          min: Math.max(1, Math.min(p.width.min, now) - 2 * less),
-        };
-  return { profile, topWidth };
+  return 'fixed' in p.width
+    ? { fixed: now - 2 * less }
+    : {
+        from: 'host',
+        left: (now - HOST) / 2 - less,
+        right: (now - HOST) / 2 - less,
+        min: Math.max(1, Math.min(p.width.min, now) - 2 * less),
+      };
 }
 
 /** Zbytek výšky vyplní část `to` (−1 = žádná); dosavadní dostane pevnou výšku z náhledu, modul jde s ním. */

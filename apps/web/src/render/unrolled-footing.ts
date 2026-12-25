@@ -121,6 +121,9 @@ function drawParts(ctx: Ctx, v: Viewport, u: UnrolledFooting) {
     ctx.strokeStyle = AUX;
     ctx.lineWidth = 2;
     ctx.stroke();
+    // Hrana, od které se bok zkosí.
+    ctx.lineWidth = 1;
+    for (const [a, b] of p.slopes) line(ctx, v.toScreen(a), v.toScreen(b));
   }
 }
 

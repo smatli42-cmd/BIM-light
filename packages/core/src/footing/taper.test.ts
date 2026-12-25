@@ -14,6 +14,7 @@ import {
   mergedOutline,
   type FootingSolved,
 } from './index.ts';
+import { hullEdges } from './hull-edges.ts';
 import { loftAt } from './loft.ts';
 import { footingCut } from './section.ts';
 
@@ -318,3 +319,19 @@ function meshVolume(m: readonly number[]): number {
   }
   return v;
 }
+
+describe(`${N}: roh pasů v různé hloubce`, () => {
+  it(`${N}: pas o 250 mm hlubší se v rohu spojí bez děr a v půdorysu nezůstanou falešné šikmé čáry`, () => {
+    const f = fixture();
+    const id = taper(f);
+    line(f, id, p(0, 0), p(6000, 0));
+    line(f, id, p(6000, 0), p(6000, 5000), -1150);
+    line(f, id, p(3000, 0), p(3000, 4000));
+    expect(gaps(f)).toEqual([]);
+    const skew = [...hullEdges(f.model, false).values()].flat().filter((e) => {
+      const [dx, dy] = [Math.abs(e.a.x - e.b.x), Math.abs(e.a.y - e.b.y)];
+      return dx > 1 && dy > 1 && Math.abs(dx - dy) > 1;
+    });
+    expect(skew).toEqual([]);
+  });
+});

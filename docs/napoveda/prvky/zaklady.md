@@ -145,7 +145,12 @@ pasu tlačítkem **Upravit v editoru typů…**, nebo přes *Správa typů › Z
 - **Zemnicí pásek** a **Izolace základu** – viz výše.
 - **Beton a výkaz** – třída betonu a betonáž do bednění, nebo přímo do výkopu.
 
-U **typu patky** nastavíš tvar (obdélník, stupňovitá), šířku, délku, výšku a podkladní vrstvy.
+U **typu patky** nastavíš tvar (obdélník, stupňovitá, zkosená), šířku, délku, výšku a podkladní vrstvy.
+
+**Zkosený tvar** pasu i patky má šířku dole, šířku nahoře, výšku svislé části a výšku zkosení (u patky i délku nahoře).
+Změna jedné výšky nechá druhou být a celková se dopočítá. Když je základ vyšší než typ, prodlouží se svislá část, zkosení
+zůstane u horního líce. V rozích, v T a u odskoku se zkosené boky potkají samy, i s obdélníkovým nebo stupňovitým pasem.
+Vyzkoušej na scéně [zkosené pasy a patky](ukazka:zaklady-zkosene).
 
 Kótu v náhledu přepíšeš kliknutím. **Duplikovat** založí kopii typu, **Upravit jen kopii…** ji rovnou přiřadí
 vybraným pasům.
@@ -176,7 +181,8 @@ Ve 3D okně zvol v info boxu *Podlaží › Jen základy*. Zůstanou pasy, patky
 ## Export IFC
 
 Pas i patka jdou do IFC jako `IfcFooting` i s vazbou na stěnu nebo sloupek, základová deska jako `IfcSlab` BASESLAB. Podkladní vrstva, beton a ztracené bednění jsou v něm zvlášť,
-každé se svým materiálem a objemem; součty sedí s výkazem základů.
+každé se svým materiálem a objemem; součty sedí s výkazem základů. Izolace základu je `IfcCovering` INSULATION po vrstvách u svého pasu, zemnicí pásek
+`IfcCableSegment` jako vodič; počet vývodů je ve vlastnostech.
 
 ## Časté potíže
 

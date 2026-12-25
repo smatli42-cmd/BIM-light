@@ -6,19 +6,31 @@ import {
   padSample,
   padTypeCut,
   vec,
+  type FootingProfile,
   type PadSample,
+  type PadSize,
   type TypeCut,
   type TypeCutPart,
   type Vec2,
 } from '@bim-light/core';
 import { dim, f1, mm, path } from '../field-picture/drawing.ts';
 import { renderSolids } from '../field-picture/render-solids.ts';
-import { box as solidBox, extrude, type P2 } from '../field-picture/solids.ts';
+import { box as solidBox, extrude, tapered, type P2 } from '../field-picture/solids.ts';
 import { Ink, layerShape, typeOutline } from '../layer-picture/layer-shape.ts';
 import { note, wave } from '../layer-picture/notes.ts';
 import type { StageSize, Turn } from '../type-editor/shell/types.ts';
 import { picture, rect, uid, type Mapper } from '../window-picture/base.ts';
-import { PAD_HEIGHT, PAD_LENGTH, PAD_STEP, PAD_WIDTH, underKey, type FootingPicture } from './keys.ts';
+import {
+  PAD_HEIGHT,
+  PAD_LENGTH,
+  PAD_STEP,
+  PAD_TAPER,
+  PAD_TOP_LENGTH,
+  PAD_UPRIGHT,
+  PAD_WIDTH,
+  underKey,
+  type FootingPicture,
+} from './keys.ts';
 
 /** Sloupek nad patkou, patní plech, trn a zemina kolem (mm). */
 const POST = { half: 70, foot: 60, top: 340 } as const;
@@ -88,7 +100,12 @@ function dims(s: PadSample, cut: TypeCut, half: number, map: Mapper): string {
   if (!main || !part) return '';
   const b = boxOf(main);
   const size = s.strips[0]?.pad?.sizes[part.id];
-  const step = size && part.profile === 'step' ? size.topWidth / 2 : 0;
+  const step = size && part.profile !== 'rect' ? size.topWidth / 2 : 0;
+  // Zkosená patka: uvnitř celkové výšky svislá část a zkosení.
+  const slope = part.profile === 'taper' ? Math.min(part.taperHeight ?? 0, b.y[1] - b.y[0]) : 0;
+  const mid = b.y[1] - slope;
+  const own = (a: number, c: number, k: string) =>
+    c - a > 0.5 ? dim(at(-half, a, -36, 0), at(-half, c, -36, 0), mm(c - a), { k, side: -9 }) : '';
   return (
     dim(at(b.x[0], -s.height, 0, 26), at(b.x[1], -s.height, 0, 26), mm(b.x[1] - b.x[0]), {
       k: PAD_WIDTH,
@@ -98,9 +115,11 @@ function dims(s: PadSample, cut: TypeCut, half: number, map: Mapper): string {
       .map((p) => {
         const { y } = boxOf(p);
         const k = p === main ? PAD_HEIGHT : underKey(p.layer ?? 0);
-        return dim(at(-half, y[0], -36, 0), at(-half, y[1], -36, 0), mm(y[1] - y[0]), { k, side: -9 });
+        const d = slope && p === main ? -62 : -36;
+        return dim(at(-half, y[0], d, 0), at(-half, y[1], d, 0), mm(y[1] - y[0]), { k, side: -9 });
       })
       .join('') +
+    (slope ? own(b.y[0], mid, PAD_UPRIGHT) + own(mid, b.y[1], PAD_TAPER) : '') +
     (step
       ? dim(at(-step, 0, 0, 14), at(step, 0, 0, 14), mm(2 * step), { k: PAD_STEP, side: 9, opt: true })
       : '')
@@ -126,6 +145,21 @@ export function padSection({ m, t }: FootingPicture, z: StageSize): string {
   return picture(z.w, z.h, ink.defs() + body, { label: 'Řez patkou', cls: 'lp mp ft' });
 }
 
+/** Horní stupeň, u zkosené patky horní plocha s nárožími a kótou délky při najetí. */
+function topOf(profile: FootingProfile, s: PadSize, map: Mapper): string {
+  if (profile === 'rect') return '';
+  const [w, l] = [s.topWidth / 2, s.topLength / 2];
+  const top = rect('ll', map(-w, l), map(w, -l), PAD_STEP);
+  if (profile === 'step') return top;
+  const edges = [1, -1].flatMap((x) =>
+    [1, -1].map((y) => path([map((x * s.width) / 2, (y * s.length) / 2), map(x * w, y * l)])),
+  );
+  return (
+    `${top}<path class="ll" data-d="${PAD_STEP} ${PAD_TOP_LENGTH}" d="${edges.join('')}"/>` +
+    dim(map(-w, -l), map(-w, l), mm(s.topLength), { k: PAD_TOP_LENGTH, side: -9, opt: true })
+  );
+}
+
 export function padPlan({ m, t }: FootingPicture, z: StageSize): string {
   const s = padSample(m, t);
   const pad = s.strips[0]?.pad;
@@ -147,7 +181,7 @@ export function padPlan({ m, t }: FootingPicture, z: StageSize): string {
   const body =
     under.join('') +
     sheet('m sa', hw, hl, `${PAD_WIDTH} ${PAD_LENGTH}`) +
-    (main.profile === 'step' ? sheet('ll', size.topWidth / 2, size.topLength / 2, PAD_STEP) : '') +
+    topOf(main.profile, size, map) +
     sheet('en', POST.half, POST.half) +
     `<g data-d="ax"><path class="sy ft-ax" d="${path([a, b])}${path([c, d])}"/></g>` +
     dim([p[0], p[1] + 26], [q[0], q[1] + 26], mm(size.width), { k: PAD_WIDTH, side: 9 }) +
@@ -162,15 +196,14 @@ export function padSolid(
 ): string {
   const s = padSample(m, t);
   const plane = { o: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0] } as const;
-  const own = footingTypeSolids(s).map((b) =>
-    extrude(
-      plane,
-      b.outline.map((p): P2 => [p.x, p.y]),
-      [b.z0, b.z1],
-      b.layer === mainOf(s) ? 'a' : 'b',
-      { k: keysOf(s, b.layer), bias: b.z1 },
-    ),
-  );
+  const own = footingTypeSolids(s).map((b) => {
+    const ring = (list: typeof b.outline) => list.map((p): P2 => [p.x, p.y]);
+    const tone = b.layer === mainOf(s) ? 'a' : 'b';
+    const o = { k: keysOf(s, b.layer), bias: b.z1 };
+    return b.top
+      ? tapered(ring(b.outline), ring(b.top), [b.z0, b.z1], tone, o)
+      : extrude(plane, ring(b.outline), [b.z0, b.z1], tone, o);
+  });
   const { half, foot } = POST;
   const post = solidBox([-half, half], [-half, half], [foot, 700], 'w', { bias: 300 });
   const view = { az: -55 + turn.az, el: Math.max(-10, Math.min(85, 24 + turn.el)) };

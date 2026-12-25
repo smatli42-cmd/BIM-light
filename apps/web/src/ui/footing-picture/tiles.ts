@@ -41,10 +41,16 @@ export const TOP_TILES: Readonly<Record<FootingTopAt, string>> = {
   ),
 };
 
-/** Tvar typu v miniatuře a ve vzoru: jen pas, pas s bedněním, stupňovitý pas. */
-type Look = 'plain' | 'blocks' | 'step';
+/** Tvar typu v miniatuře a ve vzoru: jen pas, pas s bedněním, stupňovitý a zkosený pas. */
+type Look = 'plain' | 'blocks' | 'step' | 'taper';
 const look = (parts: readonly { readonly profile: FootingProfile }[]): Look =>
-  parts.some((p) => p.profile === 'step') ? 'step' : parts.length > 1 ? 'blocks' : 'plain';
+  parts.find((p) => p.profile !== 'rect')?.profile === 'taper'
+    ? 'taper'
+    : parts.some((p) => p.profile === 'step')
+      ? 'step'
+      : parts.length > 1
+        ? 'blocks'
+        : 'plain';
 
 const THUMBS: Readonly<Record<Look, string>> = {
   blocks: mini(
@@ -54,9 +60,12 @@ const THUMBS: Readonly<Record<Look, string>> = {
   step: mini(
     '<rect class="yi" x="13" y="3" width="8" height="8"/><path class="yc" d="M9 11h16v9h6v10H3V20h6z"/>',
   ),
+  taper: mini(
+    '<rect class="yi" x="13" y="3" width="8" height="8"/><path class="yc" d="M11 11h12l8 11v8H3v-8z"/>',
+  ),
 };
 
-/** Patka v miniatuře: hranol, nebo dva stupně. */
+/** Patka v miniatuře: hranol, dva stupně, nebo zkosená. */
 const PAD_THUMBS = {
   rect: mini(
     '<path class="yc" d="M5 14l12-6 12 6v10l-12 6-12-6z"/><path class="en0" d="M5 14l12 6 12-6M17 20v10"/>',
@@ -64,8 +73,15 @@ const PAD_THUMBS = {
   step: mini(
     '<path class="yc" d="M3 20l14-6 14 6v5l-14 6-14-6z"/><path class="yc" d="M10 12l7-3 7 3v6l-7 3-7-3z"/>',
   ),
+  taper: mini(
+    '<path class="yc" d="M3 19l8-9 6-3 6 3 8 9v5l-14 6-14-6z"/><path class="en0" d="M11 10l6 3 6-3M3 19l14 6 14-6M17 13v17"/>',
+  ),
 };
-const padThumb = (t: FootingType) => PAD_THUMBS[look(t.parts) === 'step' ? 'step' : 'rect'];
+const padLook = (parts: Parameters<typeof look>[0]): FootingProfile => {
+  const l = look(parts);
+  return l === 'step' || l === 'taper' ? l : 'rect';
+};
+const padThumb = (t: FootingType) => PAD_THUMBS[padLook(t.parts)];
 
 export const footingThumb = (t: FootingType): string =>
   t.shape === 'pad' ? padThumb(t) : THUMBS[look(t.parts)];
@@ -74,9 +90,9 @@ const TEMPLATES: Readonly<Record<Look, string>> = {
   blocks: SHAPE_TILES.rect,
   plain: tile('<rect class="yc" x="20" y="6" width="26" height="32"/>'),
   step: SHAPE_TILES.step,
+  taper: SHAPE_TILES.taper,
 };
 export const templateTile = (
   parts: readonly { readonly profile: FootingProfile }[],
   shape: FootingShape = 'strip',
-): string =>
-  shape === 'pad' ? (look(parts) === 'step' ? SHAPE_TILES.step : SHAPE_TILES.rect) : TEMPLATES[look(parts)];
+): string => (shape === 'pad' ? SHAPE_TILES[padLook(parts)] : TEMPLATES[look(parts)]);

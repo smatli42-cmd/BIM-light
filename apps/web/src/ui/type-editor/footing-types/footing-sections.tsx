@@ -2,7 +2,16 @@
 // Izolace základu, Beton a výkaz.
 import type { FootingAxis, FootingTypeTop } from '@bim-light/core';
 import { Pick, Row, Seg, Value } from '../../field-picture/parts.tsx';
-import { AXIS_TILES, coverKey, EARTH, partKey, TOP_TILES, widthKey } from '../../footing-picture/index.ts';
+import {
+  AXIS_TILES,
+  coverKey,
+  EARTH,
+  partKey,
+  taperKey,
+  TOP_TILES,
+  uprightKey,
+  widthKey,
+} from '../../footing-picture/index.ts';
 import { IconNote, MaterialsLink, Note } from '../layer-types/controls.tsx';
 import type { MemberCtx } from '../member-types/ctx.ts';
 import { TextField, Tiles, type Tile } from '../shell/inputs.tsx';
@@ -122,7 +131,14 @@ export function footingSections(c: MemberCtx): TypeSection[] {
   if (!t) return [];
   const sum = footingSums(t);
   const p = { c, t };
-  const keys = t.parts.flatMap((_, i) => [partKey(i), widthKey(i), `o${i + 1}`, `s${i + 1}`]);
+  const keys = t.parts.flatMap((_, i) => [
+    partKey(i),
+    widthKey(i),
+    `o${i + 1}`,
+    `s${i + 1}`,
+    uprightKey(i),
+    taperKey(i),
+  ]);
   return [
     {
       ...{ id: 'parts', icon: 'layers', title: 'Části a tvar', sum: sum.parts, view: 're' },

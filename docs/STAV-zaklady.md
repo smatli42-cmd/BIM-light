@@ -82,9 +82,20 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Ukázka** `zaklady-vykres` s výkresem A2. **Testy:** `footing/annotate.test.ts`, `footing/detail.test.ts`,
   `footing/earth.test.ts`, `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-vykres.spec.ts`.
 
+### Zkosený tvar pasu a patky (2026-12-25, ke schválení, formát 170)
+
+- **Data** (formát 170): část typu má `taperHeight` (výška zkosení) k `profile: taper`, `topWidth` a u patky `topLength`.
+- **Výpočet:** zkosené těleso má dolní a horní obrys (`footing/loft.ts`), kde se tvar po výšce láme, se rozdělí. Z něj jde
+  půdorys, řez, pohled, 3D, rozvinutý pas, detail, výkaz, výkop, deska kolem i IFC. Ostatní základy se počítají jako dřív.
+- **Příkazy** `footingType.create / update` (typ v knihovně `strip-800-taper`), **dotazy** `foundation.list` (tvar, šířka
+  nahoře, svislá část, zkosení) a `foundation.outline` (`topPolygons`).
+- **Rozhraní:** zkosený tvar v Editoru typů u pasu i patky, pole, kóty v náhledu, půdorys a 3D.
+- **IFC:** skutečný tvar, izolace základu a zemnicí pásek.
+- **Ukázka** `zaklady-zkosene`. **Testy:** `footing/taper.test.ts`, `footing/taper-tools.test.ts`,
+  `ifc/footing-taper.test.ts`, `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-zkosene.spec.ts`.
+
 ## Zbývá
 
-- **Zkosený profil** pasu a patky (návrh kap. 5) je samostatný úkol, v Editoru typů zůstává šedě.
 - **Z5** – terén: hloubka a návrh odskoků podle terénu.
 
 ## Rozhodl Code (k potvrzení)
@@ -180,7 +191,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     stojí na desce.
 43. Nový projekt má desku pod domem s funkcí základová. V řezech, vrstvách a výkazech se chová jako nosná.
 44. V kartě typu patky jsou Výchozí poloha a Kotvení jen údaj, jiná možnost zatím není. Navíc je Šířka stupně a pole
-    podkladní vrstvy. Zkosená patka je šedě (samostatný úkol).
+    podkladní vrstvy. Zkosená patka viz body 68–78.
 
 **Prostupy a odskoky (Z3)**
 
@@ -215,7 +226,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 59. Rámeček výšek nemá pas mezi dvěma stejně vysokými popsanými a pas, který rámeček dostal už v Z3.
 60. *Popsat základy* přidá i jeden sklopený řez na typ pasu. Příkaz umí jen část: popisy, kóty nebo řezy.
 61. Izolace základu je jen pod vnějšími stěnami, ručně jde u pasu zapnout i vypnout. V půdorysu se nekreslí, prostupy
-    se z ní neodečítají a v IFC zatím není. Zemnicí pásek v IFC není, patří do projektu elektro.
+    se z ní neodečítají. V IFC jsou izolace i zemnicí pásek od zkoseného tvaru (bod 77).
 62. Zemnicí pásek je v typu výchozí vypnutý. Vypíná se u typu, ve vrstvě *Zemnič* i ve stylu. Vývody se zadávají ručně.
 63. V detailu paty stojí stěna na hydroizolaci desky. Svislá hydroizolace i XPS jdou souvisle od pasu po 150 mm nad
     podlahu. Zateplení přesahuje sokl o 26 mm (maketa 30), vyjde z tlouštěk vrstev.
@@ -224,3 +235,20 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 66. Klik na poznámku nebo sklopený řez vybere pas. *Vrátit poznámky na místo* je v info boxu navíc proti maketě.
 67. Popisky v zemině v detailu A mají čisté pozadí díky ostrůvkům (otvorům) ve šrafě ukázky; popisky 2D kresby vlastní
     podklad nemají (chtělo by to změnu formátu). Po posunu popisky ostrůvek zůstane, kde byl.
+
+**Zkosený tvar**
+
+68. Zkosení se drží horního líce části. Výšku navíc (vyšší patka, zbytek výšky pasu) nese svislá část, ta smí být i 0.
+69. Pole jsou svislá část a zkosení, celková výška se dopočítá. Změna celkové výšky mění svislou část.
+70. Nahoře nesmí být část širší než dole: příkaz to odmítne, při zúžení tažením se horní šířka zmenší s ní.
+71. Přepnutí na zkosený tvar: pas je nahoře o 150 mm na každé straně užší, patka o dvě pětiny; zkosení je půl výšky části.
+72. Volný konec pasu je svislý, zkosené jsou jen boky. Patka je zkosená na všech čtyřech stranách.
+73. Bednění počítá zkosený bok jeho skutečnou plochou v sklonu, ne průmětem.
+74. V půdorysu je plnou čarou základová spára, hrany zkosení a nároží mají čáru horního stupně. Hrany pod bedněním a deskou
+    jsou tam také, protože půdorys základů desku nekreslí.
+75. Izolace širší než horní plocha pasu sjede po zkosení dolů. Štěrk a deska vedle zkosení k němu dosednou.
+76. V rohu pasů s různou hloubkou je styk zkosených boků mírně zkroucená plocha; ve 3D a IFC ji tvoří dva trojúhelníky.
+    Kus se proto proti výkazu může lišit o litry, součet sedí.
+77. Zemnicí pásek je v IFC vodič (`IfcCableSegment` CONDUCTORSEGMENT) bez tvaru vývodů, jejich počet je ve vlastnostech.
+78. V knihovně je jen zkosený pas 800 podle návrhu; zkosenou patku uděláš přepnutím tvaru. Maketa zkosený tvar v Editoru
+    typů nemá rozkreslený, pole proto jdou podle stupňovitého a kóty výšek jsou vidět pořád.

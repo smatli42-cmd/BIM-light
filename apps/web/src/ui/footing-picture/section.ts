@@ -20,7 +20,7 @@ import { note, wave } from '../layer-picture/notes.ts';
 import { dimOn } from '../stair-picture/shapes.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
 import { picture, rect, uid, type Mapper } from '../window-picture/base.ts';
-import { coverShapes, earthShape } from './extras.ts';
+import { coverShapes, earthShape, type CoverSlope } from './extras.ts';
 import {
   fixedKey,
   leftKey,
@@ -28,6 +28,8 @@ import {
   partKey,
   rightKey,
   stepKey,
+  taperKey,
+  uprightKey,
   widthKey,
   type FootingPicture,
 } from './keys.ts';
@@ -140,24 +142,34 @@ function baseWidths(i: number, width: FootingWidth, [a, b]: P2, f: Frame, center
   );
 }
 
+/** Zkosená část: uvnitř celkové výšky svislá část a zkosení. */
+function taperHeights(i: number, slope: number, [y0, y1]: P2, at: (y: number) => P2, rest: boolean): string {
+  const mid = Math.max(y0, y1 - slope);
+  const own = (a: number, b: number, k: string, result = false) =>
+    b - a > 0.5 ? dimOn(at(a), at(b), mm(b - a), { k, side: -9, result }) : '';
+  return own(y0, mid, uprightKey(i), rest) + own(mid, y1, taperKey(i));
+}
+
 function dims(s: FootingSample, cut: TypeCut, f: Frame): string {
   const { type } = s;
   const heights = cut.own.map((p) => {
     const i = p.layer ?? 0;
     const part = type.parts[i];
     const [y0, y1] = ys(p);
-    const at = (y: number): P2 => {
+    const at = (y: number, d = part?.profile === 'taper' ? 66 : 40): P2 => {
       const q = f.map(f.left, y);
-      return [q[0] - 40, q[1]];
+      return [q[0] - d, q[1]];
     };
     const rest = part?.height === 'rest';
     const n = rest && part.module ? Math.round((y1 - y0) / part.module) : 0;
     const label = n ? `${n} × ${mm(part?.module ?? 0)}` : mm(y1 - y0);
-    return dimOn(at(y0), at(y1), label, {
+    const whole = dimOn(at(y0), at(y1), label, {
       k: `${partKey(i)}${n ? ' mod' : ''}`,
       side: -9,
       result: rest && !n,
     });
+    const own = (y: number) => at(y, 40);
+    return whole + (part?.taperHeight ? taperHeights(i, part.taperHeight, [y0, y1], own, rest) : '');
   });
   const base = cut.own.at(-1);
   const i = base?.layer ?? 0;
@@ -175,8 +187,14 @@ function dims(s: FootingSample, cut: TypeCut, f: Frame): string {
       p === base
         ? []
         : [wide((y0 + y1) / 2, xs(p)[1] - xs(p)[0], `${widthKey(p.layer ?? 0)} ${overKey(p.layer ?? 0)}`)];
-    if (at.profile === 'step' && at.topWidth)
-      list.push(wide(y1 - (y1 - y0) / 4, widthOf(at.topWidth, FOOTING_SAMPLE.host), stepKey(p.layer ?? 0)));
+    if (at.profile !== 'rect' && at.topWidth)
+      list.push(
+        wide(
+          at.profile === 'step' ? y1 - (y1 - y0) / 4 : y1,
+          widthOf(at.topWidth, FOOTING_SAMPLE.host),
+          stepKey(p.layer ?? 0),
+        ),
+      );
     return list;
   });
   const widths = base && part ? baseWidths(i, part.width, xs(base), f, type.axis === 'center') : '';
@@ -185,6 +203,15 @@ function dims(s: FootingSample, cut: TypeCut, f: Frame): string {
 
 /** Osa pasu: střed nejširší části, nebo líc, ke kterému se drží. */
 const axisAt = (s: FootingSample): number => ({ center: 0, outer: -HALF, inner: HALF })[s.type.axis];
+
+/** Zkosený bok nejnižší části na straně izolace. */
+function slopeOf(s: FootingSample, base: TypeCutPart): CoverSlope | null {
+  const high = s.type.parts[base.layer ?? -1]?.taperHeight;
+  if (!high) return null;
+  const [z0, z1] = ys(base);
+  const top = base.shapes.flatMap((x) => x.outer).filter((p) => z1 - p.y < 0.5);
+  return { top: [Math.min(...top.map((p) => p.x)), z1], low: [xs(base)[0], Math.max(z0, z1 - high)] };
+}
 
 /** Překrytí v odskoku není v příčném řezu vidět: při najetí na pole malé schéma pasu po délce vpravo nahoře. */
 const overlapSketch = (overlap: number, w: number): string => {
@@ -218,7 +245,9 @@ export function sectionPicture({ m, t }: FootingPicture, z: StageSize): string {
           courses(s, p, f),
       )
       .join('') +
-    (base ? coverShapes(ink, s, f.map, { face: -HALF, z: [ys(base)[1], under] }) : '') +
+    (base
+      ? coverShapes(ink, s, f.map, { face: -HALF, z: [ys(base)[1], under], slope: slopeOf(s, base) })
+      : '') +
     earthShape(s, f.map, base ? (xs(base)[0] + xs(base)[1]) / 2 : 0, -f.H) +
     `<g data-d="ax"><path class="sy ft-ax" d="M${f1(a[0])} ${f1(a[1])}V${f1(b[1])}"/></g>` +
     dims(s, cut, f) +

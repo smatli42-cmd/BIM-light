@@ -17,10 +17,19 @@ function cap(p: PlanePolygon, z: number, up: boolean): number[] {
   });
 }
 
+/**
+ * Boky se dělí úhlopříčkou od dolního bodu s menším x (y): styk dvou těles může být zkroucená plocha a obě ji pak
+ * mají stejnou, i když jdou po hraně proti sobě.
+ */
+export const loftDiagonal = (a: Vec2, b: Vec2): boolean => a.x < b.x || (a.x === b.x && a.y <= b.y);
+
 /** Bok mezi hranou dolního a horního obrysu; hrana, která se nahoře ztratí, dá jeden trojúhelník. */
 function side(a: P3, b: P3, c: P3, d: P3): number[] {
   const same = (p: P3, q: P3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.001;
-  return [...(same(a, b) ? [] : [...a, ...b, ...c]), ...(same(c, d) ? [] : [...a, ...c, ...d])];
+  const [low, high] = [!same(a, b), !same(c, d)];
+  if (loftDiagonal({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }))
+    return [...(low ? [...a, ...b, ...c] : []), ...(high ? [...a, ...c, ...d] : [])];
+  return [...(low ? [...a, ...b, ...d] : []), ...(high ? [...b, ...c, ...d] : [])];
 }
 
 /** Trojúhelníky [x, y, z, …] v mm, normály ven. */

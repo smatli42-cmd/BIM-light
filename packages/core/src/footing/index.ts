@@ -19,6 +19,7 @@ export * from './depth.ts';
 export * from './check.ts';
 export * from './bill.ts';
 export { coverParts, isCovered } from './cover.ts';
+export { earthStripBodies } from './earth-body.ts';
 export { earthStripOf, earthText, type SolvedEarthStrip } from './earth.ts';
 export { plannedFootings } from './annotate-labels.ts';
 export { footingFacts } from './facts.ts';

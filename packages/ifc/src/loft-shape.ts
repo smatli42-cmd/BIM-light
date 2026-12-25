@@ -1,7 +1,7 @@
 // Tělesa základů a desek kolem nich v IFC: svislý hranol = vytažený profil, zkosený kus = plnostěnné těleso
 // (IfcFacetedBrep), s dírou uzavřená síť. Druh zastoupení odpovídá tomu, co v něm je.
 import { type Loft, type PlanePolygon } from '@bim-light/core';
-import { loftMesh } from '@bim-light/core/solids-3d';
+import { loftDiagonal, loftMesh } from '@bim-light/core/solids-3d';
 import { facetedBrep, meshFaceSet } from './brep.ts';
 import { point2, type IfcContext } from './context.ts';
 import { profileOf } from './slab-joint.ts';
@@ -17,7 +17,10 @@ function tapered(c: IfcContext, l: Loft, p: PlanePolygon, q: PlanePolygon, z0: n
   if (p.holes.length)
     return { kind: 'mesh', raw: meshFaceSet(c, loftMesh([{ ...l, shape: [p], top: [q] }]), z0) };
   const at = (r: PlanePolygon['outer'], z: number) => r.map(({ x, y }) => ({ x, y, z: z - z0 }));
-  return { kind: 'brep', raw: facetedBrep(c, { bottom: at(p.outer, l.z0), top: at(q.outer, l.z1) }) };
+  return {
+    kind: 'brep',
+    raw: facetedBrep(c, { bottom: at(p.outer, l.z0), top: at(q.outer, l.z1) }, loftDiagonal),
+  };
 }
 
 /** Tělesa s výškami od `z0`. */

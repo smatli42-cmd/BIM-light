@@ -11,6 +11,23 @@ function resizedWidth(w: FootingWidth, host: number, width: number): FootingWidt
   return { ...w, left: w.left + by, right: w.right + by, min: Math.min(w.min, width) };
 }
 
+/** Zkosená část po zúžení nesmí zůstat nahoře širší než dole. */
+function fitted(p: FootingPart): FootingPart {
+  const [w, top] = [p.width, p.topWidth];
+  if (p.profile !== 'taper' || !top) return p;
+  if ('fixed' in w) {
+    const length = p.length ?? w.fixed;
+    return {
+      ...p,
+      ...('fixed' in top && { topWidth: { fixed: Math.min(top.fixed, w.fixed) } }),
+      ...(p.topLength !== undefined && { topLength: Math.min(p.topLength, length) }),
+    };
+  }
+  if ('fixed' in top) return p;
+  const least = (k: 'left' | 'right' | 'min') => Math.min(top[k], w[k]);
+  return { ...p, topWidth: { from: 'host', left: least('left'), right: least('right'), min: least('min') } };
+}
+
 /** Typ pasu, jehož nejširší část má nad nosnou vrstvou `host` šířku `width`. */
 export function stripResized(t: FootingType, host: number, width: number): FootingType {
   const main = mainWidth(t, host);
@@ -18,7 +35,9 @@ export function stripResized(t: FootingType, host: number, width: number): Footi
   return {
     ...t,
     name: renamed(t.name, { width: was, length: was }, { width, length: width }),
-    parts: t.parts.map((p) => (p.width === main ? { ...p, width: resizedWidth(main, host, width) } : p)),
+    parts: t.parts.map((p) =>
+      p.width === main ? fitted({ ...p, width: resizedWidth(main, host, width) }) : p,
+    ),
   };
 }
 
@@ -62,7 +81,7 @@ export function padResized(t: FootingType, width: number, length: number): Footi
   const parts = t.parts.map((p, i) => {
     if (i < from) return p;
     const s = partSize(p);
-    return sizedPart(p, s.width + dw, s.length + dl);
+    return fitted(sizedPart(p, s.width + dw, s.length + dl));
   });
   const now = { ...t, parts };
   return { ...now, name: padNameFor(t, now) };

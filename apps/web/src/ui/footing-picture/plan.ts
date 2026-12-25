@@ -76,11 +76,18 @@ export function planPicture({ m, t }: FootingPicture, z: StageSize): string {
     .filter((u) => t.parts[u.layer]?.formwork !== true)
     .map((u) => `<path class="ll" data-d="${partKey(u.layer)}" d="${ringsD(u.shapes, map)}"/>`)
     .join('');
+  const slopes = plan.slopes
+    .map(({ layer, line: [a, b] }) => {
+      const d = path([map(a.x, a.y), map(b.x, b.y)]);
+      return `<path class="ll" data-d="${partKey(layer)}" d="${d}"/>`;
+    })
+    .join('');
   const cut = (x0: number, x1: number) => wave(map(x0 - 40, side), map(x1 + 40, side));
   const d = map(0, HALF)[1];
   const body =
     `<path class="m sa" data-d="${partKey(base)} ${widthKey(base)}" d="${ringsD(plan.outline, map)}"/>` +
     upper +
+    slopes +
     `<path class="en" d="${path(WALL.map((p) => map(p[0], p[1])))}Z"/>` +
     `<g data-d="join">${circle(map(0, 0), px(430))}${circle(map(tee, 0), px(430))}</g>` +
     `<g data-d="ax"><path class="sy ft-ax" d="${axes}"/></g>` +

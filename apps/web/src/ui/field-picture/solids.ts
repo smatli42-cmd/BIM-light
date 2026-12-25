@@ -89,6 +89,28 @@ export function extrude(
   return { faces: [...caps, ...sides], g, ...opt };
 }
 
+/** Těleso mezi dolním a horním vodorovným obrysem se stejným počtem vrcholů proti směru hodin (zkosený základ). */
+export function tapered(
+  low: readonly P2[],
+  top: readonly P2[],
+  [a, b]: P2,
+  g: Tone,
+  opt: SolidOptions = {},
+): Solid {
+  const at = (p: P2, z: number): P3 => [p[0], p[1], z];
+  const sides = edgesOf(low).flatMap(([p, q], i): Face[] => {
+    const [r, s] = [top[(i + 1) % top.length] as P2, top[i] as P2];
+    const pts = [at(p, a), at(q, a), at(r, b), at(s, b)];
+    const n = cross(sub(pts[2] as P3, pts[0] as P3), sub(pts[3] as P3, pts[1] as P3));
+    return len(n) < 1e-6 ? [] : [{ pts, n: norm(n) }];
+  });
+  const caps: Face[] = [
+    { pts: top.map((p) => at(p, b)), n: Z, cap: true },
+    { pts: [...low].reverse().map((p) => at(p, a)), n: mul(Z, -1), cap: true },
+  ];
+  return { faces: [...caps, ...sides], g, ...opt };
+}
+
 const O: P3 = [0, 0, 0];
 /** Profil v rovině yz vytažený po x. */
 export const alongX = (pts: readonly P2[], x0: number, x1: number, g?: Tone, o?: SolidOptions): Solid =>

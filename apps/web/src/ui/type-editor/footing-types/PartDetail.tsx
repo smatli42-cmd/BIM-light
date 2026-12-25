@@ -1,13 +1,13 @@
 // Podrobnosti vybrané části pasu (docs/maketa-zaklady.md, E1): tvar, šířka podle stěny s přesahy nebo pevná, název
 // a jestli je část ztracené bednění.
 import type { FootingPart, FootingProfile, FootingType } from '@bim-light/core';
-import { Row, Seg } from '../../field-picture/parts.tsx';
-import { overKey, SHAPE_TILES, stepKey, widthKey } from '../../footing-picture/index.ts';
+import { Row, Seg, Value } from '../../field-picture/parts.tsx';
+import { overKey, SHAPE_TILES, stepKey, uprightKey, widthKey } from '../../footing-picture/index.ts';
 import type { MemberCtx } from '../member-types/ctx.ts';
 import { Check, TextField, Tiles, type Tile } from '../shell/inputs.tsx';
-import { NumBox } from '../shell/num.tsx';
+import { Num, NumBox } from '../shell/num.tsx';
 import { partField } from './footing-fields.ts';
-import { patched, reshaped, switchedWidth } from './parts-edit.ts';
+import { patched, reshaped, switchedWidth, type PartPatch } from './parts-edit.ts';
 
 interface D {
   readonly c: MemberCtx;
@@ -19,17 +19,17 @@ interface D {
 const SHAPES: readonly Tile[] = [
   ['rect', 'obdélník', SHAPE_TILES.rect],
   ['step', 'stupňovitý', SHAPE_TILES.step],
-  ['taper', 'zkosený', SHAPE_TILES.taper, 'Zkosený tvar zatím nejde – přijde spolu s patkami'],
+  ['taper', 'zkosený', SHAPE_TILES.taper],
 ];
 
-/** Přesahy vlevo a vpravo v jednom řádku a nejmenší šířka; `top` = horní stupeň. */
-function HostWidth({ c, i, top }: Pick<D, 'c' | 'i'> & { top?: boolean }) {
+/** Přesahy vlevo a vpravo v jednom řádku a nejmenší šířka; `top` = název šířky nahoře (Stupeň, Nahoře). */
+function HostWidth({ c, i, top }: Pick<D, 'c' | 'i'> & { top?: string }) {
   const name = (x: string) => partField(i, top ? `top-${x}` : x);
   const w = top ? stepKey(i) : widthKey(i);
   return (
     <>
       <Row
-        label={top ? 'Stupeň: přesah vlevo, vpravo' : 'Přesah vlevo, vpravo'}
+        label={top ? `${top}: přesah vlevo, vpravo` : 'Přesah vlevo, vpravo'}
         k={`${top ? w : overKey(i)} ${w}`}
         v="re"
         box
@@ -39,9 +39,25 @@ function HostWidth({ c, i, top }: Pick<D, 'c' | 'i'> & { top?: boolean }) {
           <NumBox c={c} id={name('right')} />
         </span>
       </Row>
-      <Row label={top ? 'Stupeň: nejmenší šířka' : 'Nejmenší šířka'} k={w} v="re">
+      <Row label={top ? `${top}: nejmenší šířka` : 'Nejmenší šířka'} k={w} v="re">
         <NumBox c={c} id={name('min')} />
       </Row>
+    </>
+  );
+}
+
+/** Zkosená část: svislá část a zkosení; svislá část, která bere zbytek výšky, se jen ukáže. */
+function Heights({ c, p, i }: D) {
+  return (
+    <>
+      {p.height === 'rest' ? (
+        <Value label="Svislá část" k={uprightKey(i)} v="re" testid={partField(i, 'upright')}>
+          zbytek výšky
+        </Value>
+      ) : (
+        <Num c={c} id={partField(i, 'upright')} />
+      )}
+      <Num c={c} id={partField(i, 'taper')} />
     </>
   );
 }
@@ -49,7 +65,8 @@ function HostWidth({ c, i, top }: Pick<D, 'c' | 'i'> & { top?: boolean }) {
 function Width(d: D) {
   const { c, t, p, i } = d;
   const fixed = 'fixed' in p.width;
-  const set = (patch: Partial<FootingPart>) => void c.update({ parts: patched(t, i, patch) });
+  const taper = p.profile === 'taper';
+  const set = (patch: PartPatch) => void c.update({ parts: patched(t, i, patch) });
   const pick = (to: 'host' | 'fixed') =>
     set({
       width: switchedWidth(p.width, to),
@@ -76,22 +93,23 @@ function Width(d: D) {
       ) : (
         <HostWidth c={c} i={i} />
       )}
-      {p.profile === 'step' &&
+      {p.profile !== 'rect' &&
         p.topWidth &&
         ('fixed' in p.topWidth ? (
-          <Row label="Šířka stupně" k={stepKey(i)} v="re">
+          <Row label={taper ? 'Šířka nahoře' : 'Šířka stupně'} k={stepKey(i)} v="re">
             <NumBox c={c} id={partField(i, 'top-fixed')} />
           </Row>
         ) : (
-          <HostWidth c={c} i={i} top />
+          <HostWidth c={c} i={i} top={taper ? 'Nahoře' : 'Stupeň'} />
         ))}
+      {taper && <Heights {...d} />}
     </>
   );
 }
 
 export function PartDetail(d: D) {
   const { c, t, p, i } = d;
-  const set = (patch: Partial<FootingPart>) => void c.update({ parts: patched(t, i, patch) });
+  const set = (patch: PartPatch) => void c.update({ parts: patched(t, i, patch) });
   return (
     <>
       <Tiles

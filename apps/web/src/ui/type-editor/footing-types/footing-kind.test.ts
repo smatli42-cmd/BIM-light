@@ -14,7 +14,16 @@ import '../type-kinds.ts';
 import { footingDefs, footingSize, footingSums } from './footing-fields.ts';
 import { FOOTING_KIND } from './footing-kind.tsx';
 import { padShaped, padSums, withUnder } from './pad-fields.ts';
-import { moved, reshaped, restTo, switchedWidth, withCopy, withModule, withNew } from './parts-edit.ts';
+import {
+  moved,
+  patched,
+  reshaped,
+  restTo,
+  switchedWidth,
+  withCopy,
+  withModule,
+  withNew,
+} from './parts-edit.ts';
 
 const M = 'maketa-zaklady';
 const m = buildSample(findSample('zaklady-typy') as Sample, sequentialIds());
@@ -184,5 +193,82 @@ describe('navrh-zaklady Z4: zemnicí pásek a izolace v typu', () => {
     const svg = svgs(type('Z1').id).find((x) => x.id === 're')!.svg;
     expect(svg).not.toContain('data-d="zem"');
     expect(svg).not.toContain('data-d="iz1"');
+  });
+});
+
+const T = 'navrh-zaklady zkosený tvar';
+
+describe(`${T}: Editor typů`, () => {
+  const house = buildSample(findSample('zaklady-zkosene') as Sample, sequentialIds());
+  const types = Object.values(house.footingTypes);
+  const strip = types.find((t) => t.shape !== 'pad' && t.parts.some((p) => p.profile === 'taper'))!;
+  const pad = types.find((t) => t.shape === 'pad')!;
+  const set = (s: Session, id: Id, field: string, v: number) => {
+    const d = FOOTING_KIND.defs(s.model, id).find((x) => x.id === field)!;
+    return s.run(d.command, d.params(v));
+  };
+
+  it(`${T}: pas – pole mění šířku dole i nahoře, svislou část a zkosení`, () => {
+    const s = new Session(house);
+    const part = () => s.model.footingTypes[strip.id]!.parts[1]!;
+    expect(footingSize(strip)).toBe('800 / 400 + 300');
+    expect(set(s, strip.id, 'footing-part-2-upright', 300)).toMatchObject({ ok: true });
+    expect(part()).toMatchObject({ height: 550, taperHeight: 250 });
+    expect(set(s, strip.id, 'footing-part-2-taper', 300)).toMatchObject({ ok: true });
+    expect(part()).toMatchObject({ height: 600, taperHeight: 300 });
+    expect(set(s, strip.id, 'footing-part-2-top-left', 80)).toMatchObject({ ok: true });
+    expect(part().topWidth).toMatchObject({ left: 80, right: 50 });
+    expect(set(s, strip.id, 'footing-part-2-top-left', 900)).toMatchObject({ ok: false });
+  });
+
+  it(`${T}: patka – pole mění rozměr nahoře i výšky, délka nahoře se šířkou nehne`, () => {
+    const s = new Session(house);
+    const part = () => s.model.footingTypes[pad.id]!.parts[0]!;
+    expect(padSums(pad).shape).toBe('zkosená 700 × 700 × 800');
+    set(s, pad.id, 'footing-pad-top-length', 400);
+    expect(part()).toMatchObject({ topWidth: { fixed: 300 }, topLength: 400 });
+    set(s, pad.id, 'footing-pad-upright', 200);
+    expect(part()).toMatchObject({ height: 700, taperHeight: 500 });
+    set(s, pad.id, 'footing-pad-width', 250);
+    expect(part()).toMatchObject({ width: { fixed: 250 }, topWidth: { fixed: 250 } });
+  });
+
+  it(`${T}: mezi obdélníkem, stupněm a zkosením se přepíná tam i zpět`, () => {
+    const s = new Session(house);
+    for (const [from, to] of [
+      ['taper', 'step'],
+      ['step', 'taper'],
+      ['taper', 'rect'],
+      ['rect', 'taper'],
+    ] as const) {
+      const [t, p] = [s.model.footingTypes[strip.id]!, s.model.footingTypes[pad.id]!];
+      expect([t.parts[1]!.profile, p.parts[0]!.profile]).toEqual([from, from]);
+      const parts = patched(t, 1, reshaped(t.parts[1]!, to));
+      expect(s.run('footingType.update', { typeId: t.id, parts })).toMatchObject({ ok: true });
+      expect(s.run('footingType.update', { typeId: p.id, parts: padShaped(p, to) })).toMatchObject({
+        ok: true,
+      });
+      const under = withUnder(s.model.footingTypes[pad.id]!);
+      expect(new Session(s.model).run('footingType.update', { typeId: p.id, parts: under }).ok).toBe(true);
+    }
+  });
+
+  it(`${T}: náhledy mají kóty zkosení, hrany boků v půdorysu a klíč každého pole`, () => {
+    for (const t of [strip, pad]) {
+      const views = svgs(t.id, house);
+      for (const v of views) expect(v.svg, v.id).not.toMatch(/NaN|undefined|Infinity/);
+      const seen = new Set(
+        views.flatMap((v) => [...v.svg.matchAll(/data-d="([^"]*)"/g)].flatMap((x) => tokens(x[1] ?? ''))),
+      );
+      const help = FOOTING_KIND.help(house, t.id);
+      const lost = FOOTING_KIND.defs(house, t.id)
+        .filter((d) => /upright|taper|top-/.test(d.id))
+        .filter((d) => {
+          const keys = tokens(d.k).map((k) => k.replace(/(?<=\d)(l|r|f|min)$/, ''));
+          return !keys.some((k) => seen.has(k) && k in help);
+        })
+        .map((d) => d.id);
+      expect(lost).toEqual([]);
+    }
   });
 });
