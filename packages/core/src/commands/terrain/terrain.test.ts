@@ -124,6 +124,19 @@ describe('navrh-teren T1a 7: Odebrat terén bere jen to, co terénu patří', ()
     const { after } = deleted({ utilities: [], protections: [{ id: 'p' }] });
     expect(after).toHaveProperty('protections', [{ id: 'p' }]);
   });
+
+  it('seznam ochran a omezení zůstane (situace S4)', () => {
+    const f = fixture();
+    f.run('terrain.create', { grid: GRID, georef: GEOREF });
+    f.run('site.setLimits', {
+      place: { label: 'pozemek 12/3', at: [-740_000, -1_045_000] },
+      rows: [{ kind: 'flood', state: 'no', text: 'mimo', checked: '2026-12-25' }],
+    });
+    const before = f.model.site!.limits;
+    f.run('terrain.delete', {});
+    expect(f.model.site).not.toHaveProperty('terrain');
+    expect(f.model.site?.limits).toEqual(before);
+  });
 });
 
 describe('navrh-teren T1a 5: špatná data příkaz odmítne a nic nezmění', () => {
