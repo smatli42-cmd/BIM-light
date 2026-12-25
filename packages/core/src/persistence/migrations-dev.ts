@@ -166,4 +166,7 @@ export const DEV_STEPS: Migrations = {
   // 162 → 163 (bez převodu): terén T1b – výšková kóta v řezu může mít cíl `ground` (čára rostlého terénu), kóta terénu
   // bez zadaného RT ho bere z terénu, styl a pohled mají položky `terrain.*`.
   162: (data) => data,
+  // 163 → 164 (bez převodu): situace S3 – pozemek má nepovinné přípojky `utilities`, obrázek druh `survey` a `network`
+  // s druhem sítě `layer` a smí být PNG.
+  163: (data) => data,
 };
