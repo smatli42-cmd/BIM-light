@@ -4,18 +4,24 @@ import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { metalMaterialId } from '../material/metal.ts';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample } from '../samples/build.ts';
+import { findSample } from '../samples/index.ts';
+import { zAt } from '../wall-roof/underside.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { drawSection } from '../section/draw.ts';
 import { effectiveFrame } from '../section/frame.ts';
 import { cabinetFittings } from './handles.ts';
 import { cabinetEditorSection, drawCabinetEditorView, editorBoardRects } from './editor-view.ts';
-import { cabinetFrame, toLocal } from './frame.ts';
+import { cabinetFrame, toLocal, toPlan } from './frame.ts';
 import { cabinetSolidPlans } from './part-clash.ts';
 import { railPieces } from './rail-shape.ts';
 import { cabinetRails } from './rails.ts';
 import { cabinetSectionCut } from './section.ts';
-import { cabinetSolids } from './solids.ts';
+import { cabinetCut, cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
 const P = 'STAV-nabytek-atyp / A2 skutečný tvar tyče';
@@ -166,11 +172,55 @@ describe(P, () => {
   it(`${P} 6: výběr drží tyč bez držáků, výpis se nemění`, () => {
     const { f, c } = wardrobe();
     const r = editorBoardRects(f.model, c(), 'front').find((x) => x.boardId === 'rail:r:t1')!;
-    expect(span(r.ring, 'y')).toBeCloseTo(30, 1);
+    expect([span(r.ring, 'x'), span(r.ring, 'y')]).toEqual([expect.closeTo(996, 1), expect.closeTo(30, 1)]);
     expect(cabinetFittings(c(), f.model).find((x) => x.kind === 'rail')).toMatchObject({
       name: 'Šatní tyč ovál 30 × 15, délka 996 mm (2 držáky)',
       count: 1,
     });
+  });
+
+  it(`${P} 6: pod šikminou se tyč i držáky seříznou, tyč celá nad ní není v tělesech ani v půdorysu`, () => {
+    const newId = sequentialIds();
+    const ed = new Editor(buildSample(findSample('nabytek')!, newId), {
+      registry: createCoreRegistry(),
+      newId,
+    });
+    const a12 = Object.values(ed.model.cabinets).find((x) => x.mark === 'A12')!;
+    const at = { storeyId: a12.storeyId, point: a12.position, angle: a12.angle };
+    const size = { width: 600, height: 2600, depth: 400, plinth: 0, shelves: 0, doors: 0 };
+    const made = ed.execute('cabinet.create', { ...at, ...size });
+    if (!made.ok) throw new Error(made.error.message);
+    const cabinetId = made.created[0] as string;
+    const c = () => ed.model.cabinets[cabinetId] as Cabinet;
+    const f = cabinetFrame(ed.model, c());
+    const faces = cabinetCut(ed.model, c()).faces;
+    const roofZ = (x: number, y: number) =>
+      Math.min(...faces.map((r) => zAt(r, toPlan(f, x, y))).filter(Number.isFinite)) - f.z0;
+    const put = (z: number) => {
+      const r = ed.execute('cabinet.setRails', {
+        cabinetId,
+        path: [],
+        rails: [{ id: 't1', kind: 'fixed', z }],
+      });
+      if (!r.ok) throw new Error(r.error.message);
+      const k = cabinetRails(c())[0]!.box;
+      const rail = cabinetSolids(ed.model, c()).filter((s) => s.boardId === 'rail:r:t1');
+      const view = Object.values(ed.model.views).find((v) => v.storeyId === c().storeyId)!;
+      const plan = drawView(ed.model, view.id).primitives.filter(
+        (p) => p.source.elementId === cabinetId && p.source.role?.startsWith('šatní tyč'),
+      );
+      return { k, rail, plan };
+    };
+    const low = put(300);
+    expect(low.rail.some((s) => s.clipped)).toBe(false);
+    const top = roofZ(low.k.x + low.k.dx / 2, low.k.y + low.k.dy / 2);
+    const cut = put(Math.round(top));
+    expect(cut.rail.length).toBeGreaterThan(0);
+    expect(cut.rail.some((s) => s.clipped)).toBe(true);
+    for (const p of cut.rail.flatMap((s) => s.faces.flat()))
+      expect(p.z).toBeLessThanOrEqual(Math.min(...faces.map((r) => zAt(r, p))) + 1);
+    const gone = put(2500);
+    expect([gone.rail, gone.plan]).toEqual([[], []]);
   });
 
   it(`${P} 3: držák tyče těsně pod deskou nezasahuje do desky`, () => {

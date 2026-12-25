@@ -121,10 +121,10 @@ function railsInSection(c: Cabinet, solids: readonly LocalSolid[], x: number, m?
   });
 }
 
-/** Šatní tyče přihrádek, kterými jde rovina půdorysu: nad rovinou čárkovaně, pod ní plně. */
-const railsInPlan = (c: Cabinet, z: number, m?: Model): CutRect[] =>
+/** Šatní tyče přihrádek, kterými jde rovina půdorysu: nad rovinou čárkovaně, pod ní plně; nad šikminou žádné. */
+const railsInPlan = (c: Cabinet, z: number, solids: readonly LocalSolid[], m?: Model): CutRect[] =>
   cabinetRails(c)
-    .filter((r) => r.room[0] <= z && z <= r.room[1])
+    .filter((r) => r.room[0] <= z && z <= r.room[1] && !isGone(r.id, solids))
     .flatMap((r) =>
       railPieces(m, r).map((p) => {
         const k = railPieceBox(p);
@@ -188,7 +188,7 @@ export function planShapes(
         ? cutPieces(of(solids, id), 'z', z, false)
         : [{ x0: k.x, x1: k.x + k.dx, z0: k.y, z1: k.y + k.dy, light: false }],
     );
-  return [...cut, ...railsInPlan(c, z, m), ...legsInPlan(c, legs)];
+  return [...cut, ...railsInPlan(c, z, solids, m), ...legsInPlan(c, legs)];
 }
 
 /** Světlé šířky sloupců přihrádek zleva (řetěz kót pod skříní). */
