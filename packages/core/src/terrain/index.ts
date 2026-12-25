@@ -24,6 +24,8 @@ export { ENOUGH, type Pairing } from './survey/pair.ts';
 export type { ContentRow, DrawingContent, DrawText, RowKind } from './survey/dxf-content.ts';
 export { typoFix, checkPoints, type Ground } from './survey/checks.ts';
 export { compareWith, type Compared } from './survey/compare.ts';
+export { unplaced, type Placing } from './survey/coords.ts';
+export type { Crossing as EdgeCrossing } from './survey/edge-net.ts';
 export { heightOf, isSurvey, isUsed, surveyBox, surveysOf } from './survey/points.ts';
 export { BLEND, MAX_EDGE, surveyTin, terrainEdges, terrainMesh } from './survey/surface.ts';
 export type { Tin } from './survey/tin.ts';

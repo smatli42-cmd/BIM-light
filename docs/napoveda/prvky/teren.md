@@ -25,22 +25,40 @@ objednej zaměření.
 
 ## Zaměření od geodeta
 
-Umí seznam bodů **TXT / CSV** a výkres **DXF**, i plochý, kde je výška jen napsaná u bodu. Soubor zůstane v počítači
-a jde vložit i bez internetu.
+Umí seznam bodů **TXT / CSV** a výkres **DXF**: plochý, kde je výška jen napsaná u bodu, s výškou v atributu značky
+i prostorový se skutečným Z. Soubor zůstane v počítači a jde vložit i bez internetu. Zrcadlený výkres program pozná
+a srovná. **DWG** nečte, ulož ho jako DXF.
 
 1. Paleta ▸ **Terén** ▸ **Ze zaměření** ▸ **Vybrat soubor…** Má-li projekt terén, je to v info boxu ▸ **Přidat…**
 2. **Co jsem přečetl:** u seznamu zkontroluj význam sloupců, u výkresu hladiny a to, jak program spojil bod s výškou.
    Číslo bodu, parcely ani potrubí se výškou nestanou.
 3. **K vyřešení:** bod bez výšky, se dvěma texty nebo s výškou, která nesedí k sousedům. Vyber odpověď; bez ní bod do
    terénu nevstoupí. **Spojit bod a text** spojí dvojici ručně: klikni na bod a pak na jeho výšku.
-4. **Stáhnout okolí** přidá terén z ČÚZK za hranicí a porovná s ním výšky. Odejde jen výřez mapy.
-5. **Poloha a napojení:** zkontroluj mapu, přechod na okolí a hranici, pak **Vložit terén**.
+4. **Hrany:** čáry z výkresu, které jsou zlomem terénu (níže).
+5. **Stáhnout okolí** přidá terén z ČÚZK za hranicí a porovná s ním výšky. Odejde jen výřez mapy.
+6. **Poloha a napojení:** zkontroluj mapu, přechod na okolí a hranici, pak **Vložit terén**.
 
 Body geodeta se nikdy nemění. Za hranicí se terén na délce přechodu (10 m) plynule vrátí k ČÚZK. Je-li celý soubor asi
 o 0,40 m výš, jde nejspíš o starý výškový systém **Jadran** a program nabídne posun.
 
 V info boxu zůstanou nevyřešené body, přechod a posun výšek. ⋯ ▸ **Načíst znovu ze souboru…** vymění body za novou verzi
-a zachová nastavení i tvoje opravy. Hrany a zídky program zatím neumí, čáry z výkresu jsou jen podklad.
+a zachová nastavení i tvoje opravy.
+
+## Terénní hrany, zídky a obrubníky
+
+**Terénní hrana** je čára, na které se terén láme: horní hrana a pata svahu, zídka, obrubník. Trojúhelníky terénu přes ni
+nepřejdou a vrstevnice se na ní zlomí. Hrany najdeš v průvodci v záložce **Hrany** a po vložení v info boxu terénu.
+
+- **Výšku** dostane čára z bodů, které na ní leží (do **Odchylky** 5 cm). Plný kroužek je bod geodeta, prázdný je
+  dopočtený mezi dvěma body.
+- **Konec za posledním bodem** je bez výšky, dokud nerozhodneš: **Uříznout**, **Vzít z okolí** (odhad), nebo **Zapsat**.
+- **Vybraná hrana je:** hrana svahu, zídka, obrubník, nebo jen podklad. Druh program odhadne podle jména hladiny.
+- **Zídka a obrubník** mají horní i dolní výšku: ze dvou výšek u bodu, ze dvou čar vedle sebe, nebo zapíšeš, jak je
+  zídka vysoká. **Níž je** určí, na které straně je pata.
+- **Hrana s méně než dvěma výškami** zůstane jen podkladem. Čáry bez jediné výšky (šrafy svahu) se vynechají.
+- **Zkřížené hrany** program v místě křížení rozdělí a ukáže je kroužkem. Liší-li se tam výšky, vezme průměr.
+
+V seznamu bodů označ hrany v **Kódy, které jsou hrana**: spojí se body s tím kódem, které jdou v seznamu po sobě.
 
 ## Úpravy
 
@@ -86,7 +104,8 @@ terén. Letecké snímky a vlastníci pozemků se neexportují.
 
 Letecký snímek, výšky a parcely: © ČÚZK, licence CC BY 4.0. Ukázky: [dům ve svahu](ukazka:teren),
 [terén ve výkresech](ukazka:teren-vykresy),
-[terén se zaměřením](ukazka:teren-zamereni), [zkušební soubory zaměření](ukazka:teren-zamereni-soubor).
+[terén se zaměřením](ukazka:teren-zamereni), [zkušební soubory zaměření](ukazka:teren-zamereni-soubor),
+[terénní hrany](ukazka:teren-hrany).
 
 ## Příkazy
 

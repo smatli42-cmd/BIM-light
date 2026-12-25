@@ -63,6 +63,8 @@ export function Meters(p: {
   testid: string;
   label: string;
   digits?: number;
+  /** Jednotka za číslem; chybí = m. */
+  unit?: string;
   set: (m: number) => void;
 }) {
   const show = (v: number) => cz(v, p.digits ?? 3);
@@ -100,7 +102,7 @@ export function Meters(p: {
           e.currentTarget.blur();
         }}
       />
-      <u>m</u>
+      <u>{p.unit ?? 'm'}</u>
     </span>
   );
 }

@@ -13,16 +13,21 @@ import {
   OUTSIDE,
   placedAt,
   surveyBox,
+  surveyTin,
+  terrainEdges,
   toJtsk,
+  type EdgeCrossing,
   type Georeference,
   type GridSource,
   type JtskPoint,
   type Model,
   type PointSource,
+  type ResolvedEdge,
   type Terrain,
   type Vec2,
 } from '@bim-light/core';
 import { SurveyFileWork } from './survey-file-work.ts';
+import { drafted } from './survey-draft.ts';
 import * as D from './wizard-data.ts';
 
 /** Okraj okolí za zaměřením (m) a největší síť výšek v jednom podkladu. */
@@ -54,7 +59,11 @@ export class SurveyWork extends SurveyFileWork {
     changed: () => void,
     old: PointSource | null = null,
   ) {
-    super(changed, old);
+    super(
+      changed,
+      old,
+      (current().site?.terrain?.breaklines ?? []).filter((l) => old && l.sourceId === old.id),
+    );
     const t = this.model.site?.terrain;
     this.shiftZ = old?.shiftZ ?? 0;
     if (!t?.sources.some(isSurvey)) return;
@@ -229,17 +238,31 @@ export class SurveyWork extends SurveyFileWork {
   get terrain(): Terrain | null {
     const { result, grids, shiftZ, blend, maxEdge, ring } = this;
     if (!result || result.ask) return null;
-    const key = [result.points, this.model.site?.terrain, this.ready, shiftZ, blend, maxEdge, ring];
+    const key = [
+      result.points,
+      result.edges,
+      this.model.site?.terrain,
+      this.ready,
+      shiftZ,
+      blend,
+      maxEdge,
+      ring,
+    ];
     if (this.made?.key.every((v, i) => v === key[i])) return this.made.terrain;
-    const others =
-      this.model.site?.terrain?.sources.filter((x) => isSurvey(x) && x.id !== this.old?.id) ?? [];
-    const survey: PointSource = { id: '', kind: 'points', origin: 'other', fetched: this.today, file: this.file?.name ?? '', points: result.points, reading: result.reading, ...(shiftZ && { shiftZ }) }; // prettier-ignore
-    const enough = result.points.filter((p) => !p.state && p.z !== null).length >= 3;
-    const terrain: Terrain | null = enough
-      ? { id: '', status: 'existing', sources: [...grids, ...others, survey], blend, maxEdge, ...(ring && { surveyBoundary: ring }) } // prettier-ignore
-      : null;
+    const terrain = drafted(this, result);
     this.made = { key, terrain };
     return terrain;
+  }
+
+  /** Hrany souboru s výškami, jaké budou v terénu. */
+  get edges(): readonly ResolvedEdge[] {
+    const { terrain } = this;
+    return terrain ? terrainEdges(terrain).filter((r) => r.line.sourceId === '') : [];
+  }
+
+  /** Kde se hrany souboru kříží. */
+  get crossings(): readonly EdgeCrossing[] {
+    return (this.terrain && surveyTin(this.terrain)?.crossings) ?? [];
   }
 
   /** Letecký snímek pod mapou: právě stažený, nebo ten z projektu. */

@@ -10,9 +10,11 @@ import { contentRows, contentText, countsOf, offsetText, ROLE_NAMES, rolesFor } 
 import type { SurveyTab } from './survey-file-work.ts';
 import type { SurveyWork } from './survey-work.ts';
 import { CompareTab } from './SurveyCompare.tsx';
-import { DrawingFile, EdgesTab, IssuesTab, JoinButton } from './SurveyTabs.tsx';
+import { openCount } from './edge-texts.ts';
+import { EdgesTab } from './EdgesTab.tsx';
+import { DrawingFile, IssuesTab, JoinButton } from './SurveyTabs.tsx';
 import { AroundBox } from './SurveySource.tsx';
-import { BaseNote, ShiftAsk } from './SurveyNotes.tsx';
+import { BaseNote, MirrorNote, ShiftAsk } from './SurveyNotes.tsx';
 
 const textu = (n: number) => count(n, 'text', 'texty', 'textů');
 
@@ -21,7 +23,7 @@ function Tabs({ w }: { w: SurveyWork }) {
   const tabs: readonly (readonly [SurveyTab, string, number])[] = [
     ['points', 'Body a výšky', 0],
     ['issues', 'K vyřešení', open],
-    ['edges', 'Hrany', 0],
+    ['edges', 'Hrany', openCount(w.edges)],
     ['cuzk', 'Proti ČÚZK', 0],
   ];
   return (
@@ -106,6 +108,7 @@ function PairNotes({ w }: { w: SurveyWork }) {
           {score >= ENOUGH * 100 ? ', proto tomu věřím' : ', zbytek projdi'}.
         </Note>
       )}
+      <MirrorNote w={w} />
       <BaseNote w={w} />
       {moved > 0 && (
         <>

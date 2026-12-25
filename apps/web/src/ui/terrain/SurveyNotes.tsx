@@ -67,6 +67,17 @@ export function ReadNotes({ w }: { w: SurveyWork }) {
   );
 } // prettier-ignore
 
+/** Zrcadlený výkres (navrh-teren T2 6). */
+export function MirrorNote({ w }: { w: SurveyWork }) {
+  if (!w.result?.facts.placing?.mirrored) return null;
+  return (
+    <Note kind="warn" icon="tpl-warn">
+      <b data-testid="survey-mirrored">Výkres je zrcadlený.</b> Poznal jsem to podle souřadnic a terén
+      srovnal. Kresba tady zůstává, jak je v souboru.
+    </Note>
+  );
+}
+
 /** Zkrácené výšky: kolik se přičetlo, nebo otázka. */
 export function BaseNote({ w }: { w: SurveyWork }) {
   const r = w.result;

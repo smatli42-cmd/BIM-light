@@ -24,7 +24,7 @@ function Foot({ w }: { w: SurveyWork }) {
     return text('Řez hranicí je v místě, kde se zaměření od ČÚZK liší nejvíc. Výšky jsou zvětšené.');
   if (w.doc?.format === 'txt') return text('Sloupec změníš v jeho hlavičce.');
   if (w.tab === 'issues') return text('Nic nedoplňuji potichu. Každé rozhodnutí je u bodu uložené.');
-  if (w.tab === 'edges') return text('Hrany přidá další verze programu, soubor pak jen načteš znovu.');
+  if (w.tab === 'edges') return text('Hrana s méně než dvěma výškami zůstane jen jako podklad.');
   return (
     <div class="tw-legend">
       {LEGENDS[w.tab].map(([k, t]) => (

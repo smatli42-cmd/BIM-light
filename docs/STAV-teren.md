@@ -49,6 +49,17 @@ se zkušebními soubory), nápověda *Terén*.
   `terrain.setSurveyBoundary`, `terrain.shiftSource`, dotazy k zaměření, most `terrain_importFile`.
 - **Rozhraní:** `ui/terrain/survey-work.ts` (stav bez obrazovky), okno `SurveyDialog.tsx`, info box `SurveyInfo.tsx`.
 
+## T2 terénní hrany, zídky a obrubníky (2026-12-25, SCHEMA 170, čeká na schválení)
+
+Náhled `nahledy/teren-t2`, ukázka `?ukazka=teren-hrany`, nápověda *Terén*.
+
+- **Hrany:** `terrain/survey/edges.ts` (výšky z bodů na čáře), `edge-net.ts` (křížení a rozdělení), `tin.ts` (povinné hrany
+  v síti), `edge-lines.ts` (čáry a kódy ze souboru), `edge-carry.ts` (Načíst znovu). Uložená je jen čára a rozhodnutí,
+  výšky se počítají. Všechny výstupy je berou z jedné sítě terénu.
+- **Čtení:** skutečné Z (`dxf-heights.ts`), atribut u své značky, zrcadlený výkres (`coords.ts`), rada u DWG.
+- **AI:** `terrain.addBreakline`, `terrain.setBreaklineHeights`, `terrain.removeBreaklines`, dotaz `terrain.breaklines`.
+- **Rozhraní:** záložka `EdgesTab.tsx`, info box `EdgesInfo.tsx`, stejné volby `EdgeOptions.tsx`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Po Enter se rovnou stáhne okolí 500 × 500 m** prvního nalezeného místa. Posun rámečku a jeho velikost pak už nic
@@ -119,9 +130,29 @@ se zkušebními soubory), nápověda *Terén*.
 42. **Proti maketě chybí:** *Ručně*, hrany a zídky (T2), „na trávníku“ (program z mapy nepozná) a zkoušení tří případů, které
     bylo jen v maketě. *Kódy, které jsou hrana* nahradily *Kódy, které patří do terénu*. Řez hranicí je skutečný.
 
+### T2 (2026-12-25)
+
+43. **Druh hrany** program odhadne z názvu hladiny (zídka, zeď, opěrná = zídka; obrub… = obrubník; jinak hrana svahu).
+    Změníš ho jedním výběrem.
+44. **Dvě výšky u bodu na zídce** platí obě, horní je hlava a dolní pata. U jiné čáry bod čeká v *K vyřešení*.
+45. **Dvě čáry vedle sebe** do 60 cm, jedna pořád výš, jsou jedna zídka; do rozdílu 25 cm obrubník.
+46. **Zídka v síti** má hlavu a patu 2 cm od sebe, svisle nad sebou síť dvě výšky mít nesmí.
+47. **Konec bez výšky** není předem vybraný (maketa ukazuje zvolené *Uříznout*). Dokud nerozhodneš, hrana končí u
+    posledního bodu a záložka má číslo.
+48. **Čáry bez jediné výšky** v seznamu nejsou, jinak by v něm byla každá šrafa svahu.
+49. **Zkřížené hrany** dostanou v místě křížení průměr výšek; proti zídce platí výška zídky.
+50. **Podezřelá výška** se u bodu na hraně porovnává jen podél ní, u volného bodu ne přes hranu.
+51. **Plochý výkres s jednou výškou** pro všechny čáry se bere jako výkres bez Z.
+52. **Hrana z kódů** v seznamu bodů se přeruší, když jsou body dál než 30 m od sebe.
+53. **Hrana smazaná příkazem** se po *Načíst znovu* vrátí. Natrvalo ji vypne *jen podklad*, proto info box u hran ze
+    souboru mazání nenabízí.
+54. **Ruční kreslení hrany myší** v programu není, umí ho příkaz `terrain.addBreakline`. Body zaměření se v půdorysu
+    nekreslí, nebylo by čeho se chytit.
+55. **Hrany se v půdorysu nekreslí** jako čáry, je vidět zlom vrstevnic.
+
 ## Zatím nejde
 
-- Hrany a zídky ze zaměření, dva texty metry + centimetry, umístění výkresu dvěma body (T2); upravený terén, výkopy a
-  stavební jáma (T3).
+- Výška rozdělená na dva texty (metry a centimetry) a umístění výkresu dvěma body: samostatný úkol. Upravený terén,
+  výkopy a stavební jáma (T3).
 - Čtení DWG. Skutečný soubor od geodeta zatím nikdo nevyzkoušel, jen vymyšlené.
 - Stažení z ČÚZK přes most k AI (`packages/mcp`); AI vloží výšky, které dostane.

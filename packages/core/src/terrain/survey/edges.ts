@@ -40,7 +40,7 @@ export type EdgeState = 'ok' | 'open' | 'low' | 'few' | 'off';
 export interface ResolvedEdge {
   readonly line: Breakline;
   readonly vertices: readonly EdgeVertex[];
-  /** Druhá, dolní čára, je-li nakreslená. */
+  /** Druhá, dolní čára, je-li nakreslená; u hrany svahu je to druhá hrana. */
   readonly foot: readonly EdgeVertex[];
   /** Kolik bodů geodeta na čáře leží. */
   readonly points: number;
@@ -197,13 +197,17 @@ export class EdgeReader {
       const heads = new Set(vertices.map((v) => `${v.e} ${v.n}`));
       for (const { p } of hits) if (!heads.has(`${p.e} ${p.n}`)) this.absorbed.add(p);
     }
-    return { vertices, length, points: new Set(hits.map((h) => h.p)).size };
+    return {
+      vertices,
+      length,
+      points: new Set(hits.map((h) => `${h.p.e.toFixed(3)} ${h.p.n.toFixed(3)}`)).size,
+    };
   }
 
   resolve(l: Breakline, shift = 0): ResolvedEdge {
     const { vertices, length, points } = this.read(l.vertices, l, shift);
     const { height: _h, ...plain } = l;
-    const foot = l.foot && isWall(l) ? this.read(l.foot, { ...plain, kind: 'slope' }, shift).vertices : [];
+    const foot = l.foot ? this.read(l.foot, { ...plain, kind: 'slope' }, shift).vertices : [];
     const known = vertices.filter((v) => v.z !== null).length;
     const open = {
       start: known > 0 && vertices[0]?.z === null && !l.start,
@@ -222,7 +226,7 @@ export class EdgeReader {
     const wall = isWall(l);
     const strand = (points: Strand['points']): Strand => ({ id: l.id, wall, points });
     const head = runs(v, (x) => x.z).map(strand);
-    if (l.foot && wall) return [...head, ...runs(r.foot, (x) => x.z).map(strand)];
+    if (l.foot) return [...head, ...runs(r.foot, (x) => x.z).map(strand)];
     const foot = runs(v, (x) => x.low);
     if (!foot.length) return head;
     const side = l.lowSide ?? lowSideOf(v, this.hash);

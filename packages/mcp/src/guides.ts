@@ -72,7 +72,7 @@ const SHARE_GUIDE = [
   'typ mění prvky). project_templateStatus = co se změnilo v šabloně, template_update = uložit nastavení do šablony',
   '(jen se souborem). Značky 2D z DXF (ramínka, postavy, zařizovací předměty): dxf_importFile {path, inspect: true},',
   'pak s options. Zaměření geodeta (TXT, CSV, DXF) do terénu: terrain_importFile {path, inspect: true}, pak bez',
-  'inspect; nejasné body dotazem terrain.surveyIssues.',
+  'inspect; nejasné body dotazem terrain.surveyIssues, terénní hrany a zídky terrain.breaklines.',
 ].join(' ');
 
 const PDF_GUIDE = [

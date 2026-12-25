@@ -11,19 +11,21 @@ export interface DrawingLook {
 }
 export interface DrawingShow {
   readonly links: boolean;
-  /** Zvýrazněné čáry, texty jen šedě. */
+  /** Kresba jako podklad pro terénní hrany: čáry šedě, bez textů. */
   readonly edges: boolean;
   /** Bod výkresu v modrém kruhu. */
   readonly focus: Vec2 | null;
   /** Vybraný bod kresby při ručním spojování. */
   readonly joining: number | null;
 }
-type Colours = Readonly<Record<'ink' | 'muted' | 'ok' | 'moved' | 'unsure' | 'bad' | 'paper', string>>;
+export type Colours = Readonly<
+  Record<'wide' | 'ink' | 'muted' | 'ok' | 'moved' | 'unsure' | 'bad' | 'paper', string>
+>;
 
 export function coloursOf(el: Element): Colours {
   const css = getComputedStyle(el);
   const v = (n: string) => css.getPropertyValue(n).trim();
-  return { ink: v('--map-ink'), muted: v('--survey-muted'), ok: v('--survey-ok'), moved: v('--survey-moved'), unsure: v('--survey-unsure'), bad: v('--survey-bad'), paper: v('--map-paper') }; // prettier-ignore
+  return { wide: v('--survey-wide'), ink: v('--map-ink'), muted: v('--survey-muted'), ok: v('--survey-ok'), moved: v('--survey-moved'), unsure: v('--survey-unsure'), bad: v('--survey-bad'), paper: v('--map-paper') }; // prettier-ignore
 }
 
 export const toPx = (l: DrawingLook, p: Vec2) =>
@@ -61,17 +63,17 @@ class Painter {
     return x > -m && x < this.l.w + m && y > -m && y < this.l.h + m;
   }
 
-  lines(wide: boolean) {
+  lines(dim: boolean) {
     const { x, l, c } = this;
-    x.lineWidth = wide ? 2.6 : 1.3;
-    x.strokeStyle = c.ink;
+    x.lineWidth = 1.3;
+    x.strokeStyle = dim ? c.wide : c.ink;
     x.beginPath();
     for (const line of this.d.lines)
       line.points.forEach((p, i) => (i ? x.lineTo(...toPx(l, p)) : x.moveTo(...toPx(l, p))));
     x.stroke();
   }
 
-  texts(heights: (row: string) => boolean, dim: boolean) {
+  texts(heights: (row: string) => boolean) {
     const { x, l, c } = this;
     x.textBaseline = 'middle';
     for (const t of this.d.texts) {
@@ -83,7 +85,7 @@ class Painter {
       if (t.deg) x.rotate((-t.deg * Math.PI) / 180);
       x.font = `${size.toFixed(1)}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`;
       x.textAlign = t.align;
-      x.fillStyle = !dim && heights(t.row) ? c.ink : c.muted;
+      x.fillStyle = heights(t.row) ? c.ink : c.muted;
       x.fillText(t.text, 0, 0);
       x.restore();
     }
@@ -189,7 +191,7 @@ export function paintDrawing(x: CanvasRenderingContext2D, l: DrawingLook, c: Col
   x.fillRect(0, 0, l.w, l.h);
   p.lines(show.edges);
   const heights = rows('heights');
-  p.texts((row) => heights.has(row), show.edges);
+  if (!show.edges) p.texts((row) => heights.has(row));
   p.marks(rows('points'));
   if (show.links) p.pairs(r);
   const from = show.joining === null ? undefined : d.marks[show.joining];

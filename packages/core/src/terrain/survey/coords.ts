@@ -72,6 +72,14 @@ export function placed(p: Placing, a: number, b: number): JtskPoint {
   return [round(-(y * p.unit + (p.shift?.[0] ?? 0))), round(-(x * p.unit + (p.shift?.[1] ?? 0)))];
 }
 
+/** Bod S-JTSK zpátky v souřadnicích výkresu. */
+export function unplaced(p: Placing, e: number, n: number): readonly [number, number] {
+  const [sa, sb] = p.signs ?? (p.negative ? [-1, -1] : [1, 1]);
+  const y = (-e - (p.shift?.[0] ?? 0)) / p.unit;
+  const x = (-n - (p.shift?.[1] ?? 0)) / p.unit;
+  return p.order === 'yx' ? [y * sa, x * sb] : [x * sa, y * sb];
+}
+
 const NUMBER = /^[+-]?\d+(?:[.,]\d+)?$/;
 /** Číslo s desetinnou tečkou i čárkou; jiný text null. */
 export const numberOf = (t: string): number | null => (NUMBER.test(t) ? Number(t.replace(',', '.')) : null);

@@ -109,7 +109,7 @@ describe('navrh-teren T1c: výkres DXF s výškou v textu', () => {
     expect(r.points[7]?.no).toBe('5008');
   });
 
-  it('navrh-teren T1c 8: hrany jsou jen podklad', () => {
+  it('navrh-teren T1c 8: čáry na hladině hran nejsou body ani výšky', () => {
     const roles = dxf().pairing?.roles;
     expect(roles).toMatchObject({ 'HRANY|lines': 'edges', 'BODY|cross': 'points', 'VYSKY|dec': 'heights', 'CISLA|int': 'numbers' }); // prettier-ignore
   });

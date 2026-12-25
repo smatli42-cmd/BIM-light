@@ -12,8 +12,9 @@ export const SURVEY_TOOLS: readonly ToolDescription[] = [
     name: SURVEY_TOOL,
     description:
       'Vloží do terénu zaměření geodeta ze souboru .txt, .csv nebo .dxf na disku. Nejdřív inspect: true – řekne, co je ' +
-      'v kterém sloupci nebo hladině, co není jasné a jak výšky sedí na ČÚZK, nic nezapíše. options = parametry ' +
-      'příkazu terrain.importSurvey bez text a file (columns, layers, base, shift, georef, sourceId…). Soubor se ' +
+      'v kterém sloupci nebo hladině, které čáry jsou terénní hrany, co není jasné a jak výšky sedí na ČÚZK, nic ' +
+      'nezapíše. Výška může být text u bodu, atribut bloku nebo skutečné Z. options = parametry ' +
+      'příkazu terrain.importSurvey bez text a file (columns, layers, edges, edgeCodes, base, shift, georef, sourceId…). Soubor se ' +
       'nikam neposílá. DWG převeď na DXF.',
     inputSchema: {
       type: 'object',
@@ -55,7 +56,13 @@ export function surveyRunArgs(args: Record<string, unknown>, today: string): Rec
   const text = readPath(path);
   const options = typeof args['options'] === 'object' && args['options'] ? args['options'] : {};
   if (args['inspect'] === true) {
-    const { georef: _g, sourceId: _s, fetched: _f, ...reading } = options as Record<string, unknown>;
+    const {
+      georef: _g,
+      sourceId: _s,
+      fetched: _f,
+      edges: _e,
+      ...reading
+    } = options as Record<string, unknown>;
     return { name: 'terrain.readSurvey', args: { ...reading, text } };
   }
   return {

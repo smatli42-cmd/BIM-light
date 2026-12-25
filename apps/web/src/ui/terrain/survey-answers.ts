@@ -30,7 +30,7 @@ const ASK: Readonly<Record<PointIssue, (p: SurveyPoint) => Question>> = {
     detail: `${own(p)} a ${p.other?.text ?? ''}`,
     ask: 'Která výška platí?',
     answers: [...two(p), SKIP],
-    hint: 'Mohou platit obě: hlava a pata zídky. Zídku se dvěma výškami program zatím neumí, vyber jednu.',
+    hint: 'Mohou platit obě: hlava a pata zídky. Pak zvol u hrany „zídka“.',
   }),
   same: (p) => ({
     title: `${name(p)}: dva body na jednom místě`,

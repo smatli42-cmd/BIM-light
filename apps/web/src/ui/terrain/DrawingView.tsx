@@ -10,6 +10,7 @@ import {
   type DrawingLook,
   type DrawingShow,
 } from './drawing-paint.ts';
+import { edgeAt, paintEdges, type DrawnLine } from './edge-paint.ts';
 import type { SurveyWork } from './survey-work.ts';
 import { decideOf, issuesOf } from './survey-view.ts';
 import { AnswerCard } from './SurveyIssues.tsx';
@@ -53,7 +54,22 @@ function hit(d: DrawingContent, r: SurveyResult, l: DrawingLook, x: number, y: n
   return { mark, text };
 }
 
-export function DrawingView(p: { w: SurveyWork; d: DrawingContent; r: SurveyResult; show: Omit<DrawingShow, 'focus' | 'joining'>; follow?: boolean }) {
+/** Terénní hrany nad výkresem, místa křížení a vybraná hrana. */
+export interface ShownEdges {
+  readonly lines: readonly DrawnLine[];
+  readonly crossings: readonly Vec2[];
+  readonly picked: string | null;
+}
+
+/** Pohled na celou hranu, nejvýš v měřítku makety. */
+function edgeView(l: DrawnLine, [w, h]: readonly [number, number]) {
+  const [xs, ys] = [l.at.map((p) => p.x), l.at.map((p) => p.y)];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const k = Math.min(16.5, (w - 90) / (x1 - x0 || 1), (h - 90) / (y1 - y0 || 1));
+  return { k: Math.max(0.5, k), c: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } };
+}
+
+export function DrawingView(p: { w: SurveyWork; d: DrawingContent; r: SurveyResult; show: Omit<DrawingShow, 'focus' | 'joining'>; follow?: boolean; edges?: ShownEdges }) {
   const { w, d, r } = p;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -73,6 +89,10 @@ export function DrawingView(p: { w: SurveyWork; d: DrawingContent; r: SurveyResu
   useEffect(() => {
     if (focus) setView((v) => ({ ...v, c: { x: focus.x + (size[0] * 0.17) / v.k, y: focus.y } }));
   }, [focus?.x, focus?.y, size[0]]);
+  const edge = p.edges?.lines.find((l) => l.r.line.id === p.edges?.picked);
+  useEffect(() => {
+    if (edge) setView(edgeView(edge, size));
+  }, [edge?.r.line.id, size[0], size[1]]);
   useLayoutEffect(() => {
     const [el, dpr] = [canvas.current, window.devicePixelRatio || 1];
     const x = el?.getContext('2d');
@@ -80,6 +100,7 @@ export function DrawingView(p: { w: SurveyWork; d: DrawingContent; r: SurveyResu
     [el.width, el.height] = [size[0] * dpr, size[1] * dpr];
     x.scale(dpr, dpr);
     paintDrawing(x, look, coloursOf(el), d, r, { ...p.show, focus, joining: w.joining });
+    if (p.edges) paintEdges(x, look, coloursOf(el), p.edges.lines, p.edges.crossings);
   });
   const wheel = (e: WheelEvent) => {
     e.preventDefault();
@@ -91,6 +112,10 @@ export function DrawingView(p: { w: SurveyWork; d: DrawingContent; r: SurveyResu
   };
   const click = (e: PointerEvent) => {
     const b = (e.currentTarget as Element).getBoundingClientRect();
+    if (p.edges) {
+      const id = edgeAt(look, p.edges.lines, e.clientX - b.left, e.clientY - b.top);
+      return id === null ? undefined : w.pickEdge(id);
+    }
     const got = hit(d, r, look, e.clientX - b.left, e.clientY - b.top);
     if (w.joining === -1) return got.mark >= 0 ? w.joinMark(got.mark) : undefined;
     if (w.joining !== null) return got.text >= 0 ? w.joinText(got.text) : got.mark >= 0 ? w.joinMark(got.mark) : undefined;

@@ -1,7 +1,7 @@
 // Společné části průvodce zaměřením (maketa PR2, PR4): přepínač zdroje, vybraný soubor, zpráva pro geodeta a okolí
 // z ČÚZK. Před stiskem Stáhnout okolí nic neodejde.
 import type { ComponentChildren } from 'preact';
-import { sampleSurveyFiles } from '@bim-light/core';
+import { sampleEdgeFiles, sampleSurveyFiles } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { terrainUi } from '../../session/terrain-ui.ts';
 import { pickSurveyFile } from '../../platform/survey-file.ts';
@@ -138,8 +138,11 @@ export function AroundBox({ w }: { w: SurveyWork }) {
 } // prettier-ignore
 
 /** Zkušební soubory jen v ukázce, ke které patří. */
-const samples = () =>
-  new URLSearchParams(location.search).get('ukazka')?.startsWith('teren-zamereni') ? sampleSurveyFiles() : [];
+const samples = (s: Session) => {
+  const key = new URLSearchParams(location.search).get('ukazka');
+  if (key === 'teren-hrany') return sampleEdgeFiles(s.model.project.georef);
+  return key?.startsWith('teren-zamereni') ? sampleSurveyFiles() : [];
+};
 
 /** Krok 1: výběr souboru. */
 export function FileStep({ s, w }: { s: Session; w: SurveyWork }) {
@@ -153,7 +156,7 @@ export function FileStep({ s, w }: { s: Session; w: SurveyWork }) {
           </Button>
         </div>
         <p class="tw-hint">{FILE_HINT}</p>
-        {samples().map((f) => (
+        {samples(s).map((f) => (
           <button
             type="button"
             class="btn-link"

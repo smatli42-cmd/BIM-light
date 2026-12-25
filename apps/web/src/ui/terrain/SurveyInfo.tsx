@@ -10,6 +10,7 @@ import { Popover } from '../kit/Popover.tsx';
 import { openAround, openSurveyWizard } from './open.ts';
 import { cz, Meters } from './parts.tsx';
 import { bodu } from './survey-answers.ts';
+import { EdgesGroup } from './EdgesInfo.tsx';
 import { chooseFile } from './SurveySource.tsx';
 import { IssueList } from './SurveyIssues.tsx';
 import '../../styles/terrain-survey.css';
@@ -86,6 +87,7 @@ export function SurveyGroups({ s, list }: { s: Session; list: readonly PointSour
       {list.map((src) => (
         <Issues key={src.id} s={s} src={src} />
       ))}
+      <EdgesGroup s={s} />
       <Group s={s} k="ter-napojeni" icon="join" title="Napojení na okolí" sum={blend ? `přechod ${cz(blend, 0)} m` : 'schod'}>
         <Row label="Přechod na">
           <Meters value={blend} digits={0} testid="terrain-blend" label="Šířka přechodu na okolí" set={(m) => s.run('terrain.setSurveyBoundary', { blend: m })} />

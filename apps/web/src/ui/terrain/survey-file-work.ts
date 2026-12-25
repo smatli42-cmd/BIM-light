@@ -1,10 +1,15 @@
 // Soubor od geodeta v průvodci (navrh-teren T1c, maketa PR2, DX1–DX3) bez obrazovky: jak se čte a co uživatel rozhodl
 // o bodech. Změna čtení rozhodnutí zachová. Nic neposílá a projekt nemění.
 import {
+  breaklinesFrom,
+  changeEdge,
   joined,
   openSurvey,
   readSurvey,
+  settledWalls,
+  type Breakline,
   type ColumnRole,
+  type EdgeChange,
   type Ground,
   type LayerRole,
   type PointSource,
@@ -32,6 +37,8 @@ export abstract class SurveyFileWork {
   /** Body, které při čtení čekaly: v seznamu zůstanou i po rozhodnutí. */
   asked: ReadonlyMap<number, SurveyPoint> = new Map();
   picked: number | null = null;
+  /** Vybraná hrana; null = první, která čeká. */
+  pickedEdge: string | null = null;
   /** Ruční spojování: null = nespojuje se, −1 = čeká na bod, jinak index bodu kresby. */
   joining: number | null = null;
   private user: NonNullable<ReadOptions['reading']> = {};
@@ -41,6 +48,8 @@ export abstract class SurveyFileWork {
     readonly changed: () => void,
     /** Načíst znovu: dosavadní zaměření, jeho čtení a rozhodnutí. */
     readonly old: PointSource | null,
+    /** Dosavadní hrany toho zaměření. */
+    private readonly oldEdges: readonly Breakline[] = [],
   ) {
     if (!old) return;
     const { format: _f, ...reading } = old.reading;
@@ -72,16 +81,23 @@ export abstract class SurveyFileWork {
       [this.file, this.doc, this.hint, this.tab, this.step] = [file, doc, undefined, 'points', 2];
       this.result = null;
       this.forget();
-      this.read(this.old?.points ?? []);
+      this.pickedEdge = null;
+      this.read(this.old?.points ?? [], this.oldEdges);
     } catch (e) {
       this.error = { title: 'Soubor nejde přečíst', detail: e instanceof Error ? e.message : String(e) };
     }
     this.changed();
   }
 
-  protected read(old: readonly SurveyPoint[] = this.points) {
+  protected read(old: readonly SurveyPoint[] = this.points, oldEdges = this.result?.edges ?? []) {
     if (!this.doc) return;
-    this.result = readSurvey(this.doc, { reading: this.user, hint: this.hint, ground: this.ground, old });
+    this.result = readSurvey(this.doc, {
+      reading: this.user,
+      hint: this.hint,
+      ground: this.ground,
+      old,
+      oldEdges,
+    });
     const asked = this.points.flatMap((p, i) => (p.state === 'waiting' ? [[i, p] as const] : []));
     this.asked = new Map(asked);
     this.picked = asked.find(([, p]) => p.issue !== 'moved')?.[0] ?? null;
@@ -125,6 +141,11 @@ export abstract class SurveyFileWork {
     this.change({ order, ...(was && now !== order && { columns: was.map((r) => swap[r] ?? r) }) });
   }
 
+  setEdgeCode(code: string, on: boolean) {
+    const codes = (this.result?.reading.edgeCodes ?? []).filter((c) => c !== code);
+    this.change({ edgeCodes: on ? [...codes, code] : codes });
+  }
+
   setCode(code: string, on: boolean) {
     const skip = (this.result?.reading.skipCodes ?? []).filter((c) => c !== code);
     this.change({ skipCodes: on ? skip : [...skip, code] });
@@ -139,7 +160,27 @@ export abstract class SurveyFileWork {
   }
 
   private put(points: readonly SurveyPoint[]) {
-    if (this.result) this.result = { ...this.result, points };
+    if (this.result) this.edgesOver(points, this.result.edges);
+    this.changed();
+  }
+
+  /** Hrany podle bodů: opravená výška bodu může hranu přidat, zídka vyřeší bod se dvěma výškami. */
+  private edgesOver(points: readonly SurveyPoint[], edges: readonly Breakline[]) {
+    if (!this.result) return;
+    const next = breaklinesFrom(this.result.drawn, points, edges);
+    this.result = { ...this.result, points: settledWalls(points, next), edges: next };
+  }
+
+  changeEdge(id: string, change: EdgeChange) {
+    if (!this.result) return;
+    this.pickedEdge = id;
+    const { points, edges } = this.result;
+    this.edgesOver(points, edges.map((l) => (l.id === id ? changeEdge(l, change) : l))); // prettier-ignore
+    this.changed();
+  }
+
+  pickEdge(id: string) {
+    this.pickedEdge = id;
     this.changed();
   }
 

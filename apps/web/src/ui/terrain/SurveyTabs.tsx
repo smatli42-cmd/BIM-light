@@ -1,10 +1,9 @@
-// Záložky průvodce nad výkresem DXF (maketa DX2, DX3): nejasné body, ruční spojení bodu s textem a hrany.
+// Záložky průvodce nad výkresem DXF (maketa DX2): nejasné body a ruční spojení bodu s textem.
 import type { Session } from '../../session/session.ts';
-import { Icon } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
 import { DrawingView } from './DrawingView.tsx';
 import { Note } from './parts.tsx';
-import { contentText, countsOf, issuesOf } from './survey-view.ts';
+import { countsOf, issuesOf } from './survey-view.ts';
 import type { SurveyWork } from './survey-work.ts';
 import { IssueList } from './SurveyIssues.tsx';
 import { chooseFile, FileBox } from './SurveySource.tsx';
@@ -84,43 +83,8 @@ export function IssuesTab({ s, w }: { s: Session; w: SurveyWork }) {
         <h5>Podle čeho to hlásím</h5>
         <Note icon="info"><b>Chybí</b> – u bodu není volný text.</Note>
         <Note icon="info"><b>Dva texty</b> – oba leží na místě, kde výška bývá.</Note>
-        <Note icon="info"><b>Nesedí</b> – jiná než sousedé i než ČÚZK.</Note>
+        <Note icon="info"><b>Nesedí</b> – jiná než sousedé i než ČÚZK. Skok přes hranu nebo zídku nevadí.</Note>
         <Note icon="info"><b>Text bez bodu</b> – vypadá jako výška, ale nikam nepatří.</Note>
-      </div>
-    </>
-  );
-} // prettier-ignore
-
-export function EdgesTab({ w }: { w: SurveyWork }) {
-  const { doc, result } = w;
-  if (doc?.format !== 'dxf' || !result) return null;
-  const rows = doc.drawing.rows.filter((r) => result.reading.layers?.[r.key] === 'edges');
-  return (
-    <>
-      <div class="tw-left">
-        <h5>Hrany v souboru</h5>
-        {rows.length ? (
-          rows.map((r) => (
-            <div class="tw-edge" key={r.key}>
-              <Icon name="terrain" size={18} />
-              <span>
-                <b>{r.layer}</b>
-                <small>{contentText(r)}</small>
-              </span>
-            </div>
-          ))
-        ) : (
-          <p class="tw-hint">Žádnou čáru jako terénní hranu nečtu. Přepneš to v záložce Body a výšky.</p>
-        )}
-        <p class="tw-hint">V kresbě jsou to ploché čáry. Výšku jim dají body, které na nich leží.</p>
-      </div>
-      <DrawingView w={w} d={doc.drawing} r={result} show={{ links: false, edges: true }} />
-      <div class="tw-right keep">
-        <h5>Co s nimi bude</h5>
-        <Note kind="warn" icon="tpl-warn">
-          <b data-testid="survey-edges-note">Hrany jsou zatím jen podklad.</b> Do terénu se nevloží, trojúhelníky přes
-          ně přejdou. Body na hranách v terénu jsou.
-        </Note>
       </div>
     </>
   );

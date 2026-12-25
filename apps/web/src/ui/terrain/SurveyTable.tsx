@@ -96,6 +96,7 @@ function Codes({ w }: { w: SurveyWork }) {
   const codes = w.result?.facts.codes ?? [];
   if (!codes.length) return null;
   const skip = w.result?.reading.skipCodes ?? [];
+  const edges = w.result?.reading.edgeCodes ?? [];
   return (
     <>
       <hr />
@@ -110,7 +111,19 @@ function Codes({ w }: { w: SurveyWork }) {
           );
         })}
       </div>
-      <p class="tw-hint">Vypni kódy, které na zemi neleží: střecha, šachta, vedení. Hrany z kódů zatím neumím.</p>
+      <p class="tw-hint">Vypni kódy, které na zemi neleží: střecha, šachta, vedení.</p>
+      <h5>Kódy, které jsou hrana</h5>
+      <div class="ter-btns">
+        {codes.slice(0, 30).filter(({ code }) => !skip.includes(code)).map(({ code, count: n }) => {
+          const on = edges.includes(code);
+          return (
+            <button type="button" class="btn tw-code" key={code} aria-pressed={on} title={bodu(n)} data-testid="survey-edge-code" onClick={() => w.setEdgeCode(code, !on)}>
+              {on ? `✓ ${code}` : code}
+            </button>
+          );
+        })}
+      </div>
+      <p class="tw-hint">Hrana = zlom terénu. Trojúhelníky přes ni nepřejdou. Tvoří ji body s tímto kódem, které jdou v seznamu po sobě.</p>
     </>
   );
 } // prettier-ignore
@@ -132,6 +145,11 @@ function Facts({ w }: { w: SurveyWork }) {
       </Value>
       {used.length > 0 && (
         <>
+          {w.edges.length > 0 && (
+            <Value label="Povinné hrany" testid="survey-edges">
+              {cz(w.edges.length, 0)}
+            </Value>
+          )}
           <Value label="Výšky" testid="survey-heights">
             {cz(least, 1)} – {cz(most, 1)} m
           </Value>

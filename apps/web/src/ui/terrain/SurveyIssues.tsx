@@ -18,7 +18,8 @@ export interface Issue {
   readonly now: SurveyPoint;
 }
 
-function WriteHeight({ near, set }: { near: number | undefined; set: (z: number) => void }) {
+export function WriteHeight(p: { near: number | undefined; label?: string; set: (z: number) => void }) {
+  const { near, set } = p;
   const [text, setText] = useState(near === undefined ? '' : cz(near, 2));
   const z = readNumber(text);
   return (
@@ -34,7 +35,7 @@ function WriteHeight({ near, set }: { near: number | undefined; set: (z: number)
           type="text"
           inputMode="decimal"
           autoFocus
-          aria-label="Výška bodu"
+          aria-label={p.label ?? 'Výška bodu'}
           data-testid="survey-write"
           value={text}
           onFocus={(e) => e.currentTarget.select()}

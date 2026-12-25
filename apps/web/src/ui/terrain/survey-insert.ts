@@ -13,7 +13,12 @@ type Step = readonly [command: string, params: Record<string, unknown>];
 export function surveySteps(w: SurveyWork): Step[] | null {
   const { result, file, model, old, ring, blend, maxEdge, shiftZ } = w;
   if (!result || !file || !w.terrain) return null;
-  const survey = { ...surveyData(result, file.name), fetched: w.today, ...(shiftZ && { shiftZ }) };
+  const survey = {
+    ...surveyData(result, file.name),
+    edges: result.edges,
+    fetched: w.today,
+    ...(shiftZ && { shiftZ }),
+  };
   const around = w.ready && dataParams(w.ready, w.today);
   if (!model.site?.terrain)
     return [

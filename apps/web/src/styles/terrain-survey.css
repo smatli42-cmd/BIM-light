@@ -40,6 +40,11 @@
   height: 66.8%;
 }
 
+.tw-top.edges {
+  height: 59.6%;
+  border-bottom: 0;
+}
+
 /* Záložky */
 .tw-tabs {
   display: flex;
@@ -357,6 +362,60 @@
 .tw-issue em {
   font-size: var(--fs-sm);
   font-style: normal;
+}
+
+/* Terénní hrany: seznam a průběh po délce */
+.tw-left .tw-edges,
+.info .tw-edges {
+  flex: 0 1 auto;
+  max-height: 17rem;
+  overflow: hidden auto;
+}
+.tw-edges .icon {
+  color: inherit;
+}
+.tw-left > select {
+  width: 100%;
+}
+.tw-section.tw-profile {
+  background: var(--paper);
+}
+.tw-profile text.start {
+  text-anchor: start;
+}
+.tw-profile .run {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.tw-profile .drop {
+  stroke: var(--line-strong);
+}
+.tw-profile circle {
+  stroke: var(--survey-ok);
+  stroke-width: 2;
+}
+.tw-profile .own circle {
+  fill: var(--survey-ok);
+}
+.tw-profile .own text {
+  fill: var(--ink);
+}
+.tw-profile .made circle {
+  fill: var(--paper);
+  stroke: var(--accent);
+}
+.tw-profile .made text {
+  fill: var(--accent);
+}
+.tw-profile .lost {
+  stroke: var(--survey-bad);
+  stroke-dasharray: 5 4;
+  stroke-width: 3;
+}
+.tw-profile .lost-text {
+  fill: var(--danger);
+  font-weight: 600;
 }
 
 /* Mapa bodů a řez hranicí */

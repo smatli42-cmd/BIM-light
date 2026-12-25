@@ -108,8 +108,7 @@ test('navrh-teren T1c 7, 8, 11: výkres DXF bez internetu, nejasné body čekaj�
   await expect(page.getByTestId('survey-left')).toHaveText('4');
   await shot(page, 'DX2');
   await page.getByTestId('survey-tab-edges').click();
-  await expect(page.getByTestId('survey-edges-note')).toBeVisible();
-  await shot(page, 'DX3');
+  await expect(page.getByTestId('edge-row').first()).toBeVisible();
   await page.getByTestId('survey-tab-cuzk').click();
   await expect(page.getByTestId('survey-hist')).toBeVisible();
   await shot(page, 'DX4');
