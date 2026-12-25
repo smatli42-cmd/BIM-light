@@ -22,6 +22,11 @@ function pointProblem(p: unknown): string | null {
   const at = p['textAt'];
   if (at !== undefined && !(Array.isArray(at) && at.length === 2 && finite(...(at as unknown[]))))
     return `bod ${name} má chybné místo textu`;
+  if (
+    p['low'] !== undefined &&
+    !(finite(p['low']) && p['z'] !== null && (p['low'] as number) <= (p['z'] as number))
+  )
+    return `bod ${name}: pata zídky musí být níž než hlava`;
   const other = p['other'];
   if (other !== undefined && (!isRec(other) || !finite(other['z'])))
     return `bod ${name} má chybnou druhou výšku`;

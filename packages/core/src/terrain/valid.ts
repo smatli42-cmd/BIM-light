@@ -7,6 +7,7 @@ import { imageBytes } from './image-size.ts';
 import { MAX_GRID_POINTS } from './grid.ts';
 import { pointsProblem } from './survey/valid.ts';
 import { NETWORK_LAYERS, SITE_IMAGE_KINDS, type GridSource, type JtskBox, type Site } from './types.ts';
+import { breaklinesProblem } from './valid-breakline.ts';
 import { utilityProblem } from './valid-utility.ts';
 import { areasOk, cadastreProblem, namesProblem } from './valid-map.ts';
 import { finite, isDay, isPoint, isRec, isRing } from './valid-shape.ts';
@@ -84,6 +85,7 @@ export function siteProblem(v: unknown): string | null {
   if (!(t['sources'] as unknown[]).every(source)) return 'zdroj terénu';
   const { surveyBoundary: ring, blend, maxEdge } = t;
   if (ring !== undefined && !isRing(ring)) return 'hranice zaměření';
+  if (t['breaklines'] !== undefined && breaklinesProblem(t['breaklines'])) return 'terénní hrany';
   return [blend, maxEdge].every((v) => v === undefined || (finite(v) && (v as number) >= 0))
     ? null
     : 'napojení zaměření';

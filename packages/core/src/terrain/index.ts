@@ -4,6 +4,7 @@ export { isPlaced, placedAt, toJtsk, toLocal as jtskToLocal, toLocalZ } from './
 export * from './height.ts';
 export { siteProblem } from './valid.ts';
 export * from './survey-types.ts';
+export * from './breakline-types.ts';
 export {
   openSurvey,
   readSurvey,

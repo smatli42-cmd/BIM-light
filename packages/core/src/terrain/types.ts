@@ -1,9 +1,10 @@
 // Pozemek a terén (navrh-teren kap. 4, etapa T1a): `Model.site` je jeden na projekt a není v podlaží. Terén se
 // skládá ze zdrojů v metrech S-JTSK (EPSG 5514: osa x na východ, y na sever, v ČR obojí záporné) s výškou v Bpv,
-// proto se s domem ani se změnou ±0,000 nepřepisuje. Zaměření geodeta je v survey-types.ts. Další etapy přidají
-// povinné hrany, úpravy terénu a výkopy jako nepovinná pole.
+// proto se s domem ani se změnou ±0,000 nepřepisuje. Zaměření geodeta je v survey-types.ts. Povinné hrany jsou
+// v breakline-types.ts. Další etapy přidají úpravy terénu a výkopy jako nepovinná pole.
 import type { SiteLimits } from '../site-plan/limits/types.ts';
 import type { Id } from '../ids/index.ts';
+import type { Breakline } from './breakline-types.ts';
 import type { PointSource } from './survey-types.ts';
 
 /** Bod S-JTSK v metrech, východ a sever (záporné hodnoty): Y = −e, X = −n. */
@@ -49,6 +50,8 @@ export interface Terrain {
   readonly status: 'existing' | 'new';
   /** Zdroje: sítě odspodu (kde se kryjí, platí ta později), za nimi zaměření – uvnitř jeho hranice platí jen ono. */
   readonly sources: readonly TerrainSource[];
+  /** Terénní hrany, zídky a obrubníky: trojúhelníky terénu přes ně nepřejdou. */
+  readonly breaklines?: readonly Breakline[];
   /** Hranice zaměření (m S-JTSK); chybí = obal bodů. */
   readonly surveyBoundary?: readonly JtskPoint[];
   /** Pás kolem zaměření (m), ve kterém se výškový rozdíl rozpustí; chybí = 10, 0 = bez úprav (schod). */

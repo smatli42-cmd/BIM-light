@@ -30,6 +30,8 @@ export interface SurveyPoint {
   readonly textAt?: readonly [x: number, y: number];
   /** Druhá možná výška u bodu se dvěma texty nebo u dvou bodů na jednom místě. */
   readonly other?: { readonly z: number; readonly text: string };
+  /** Výška paty zídky v tomto bodě; `z` je pak její hlava. */
+  readonly low?: number;
   readonly issue?: PointIssue;
   /** Obvyklá výška sousedů (m Bpv), když bod nesedí nebo výšku nemá. */
   readonly near?: number;
@@ -68,6 +70,8 @@ export interface SurveyReading {
   readonly shift?: readonly [y: number, x: number];
   /** Kódy bodů, které do terénu nepatří (střecha, šachta). */
   readonly skipCodes?: readonly string[];
+  /** Kódy bodů, které po sobě tvoří terénní hranu. */
+  readonly edgeCodes?: readonly string[];
 }
 
 /** Zaměření geodeta. */

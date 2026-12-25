@@ -193,4 +193,7 @@ export const DEV_STEPS: Migrations = {
     const display = data['display'] as Record<string, unknown> | undefined;
     return display ? { ...data, display: { ...displayV17toV18(display), schemaVersion: 18 } } : data;
   },
+  // 171 → 172 (bez převodu): terén T2 – terén má nepovinné terénní hrany `breaklines`, bod zaměření patu zídky `low`, čtení
+  // souboru kódy hran `edgeCodes`.
+  171: (data) => data,
 };
