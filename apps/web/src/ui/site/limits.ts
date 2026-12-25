@@ -98,7 +98,8 @@ export class LimitsFinder {
         this.fresh.set(r.kind, r);
         if (!this.closed) this.changed();
       });
-      if (!this.closed) this.apply(limitsCommand(place, rows));
+      if (!this.closed && !this.apply(limitsCommand(place, rows)))
+        this.error = 'Seznam se nepodařilo uložit.';
     } catch (e) {
       this.error = messageOf(e);
     }

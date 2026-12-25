@@ -110,6 +110,38 @@ describe(`${T} 2: „nezjištěno“ není „ne“`, () => {
     expect(more.row('boreholes').text).toMatch(/^víc než 1 v databázi/);
   }); // prettier-ignore
 
+  it('nález bez kódu půdy a výpadek dotazu na památku přímo v místě jsou nezjištěno, ne „není“', async () => {
+    const { row } = await ask('riegrovy', (u) => {
+      const key = askOf(u);
+      if (key.endsWith('Here')) throw new Error('výpadek');
+      if (key.endsWith('Near')) return { features: [] };
+      return key === 'soil' ? { features: [{ attributes: { nazev: null } }] } : undefined;
+    });
+    expect(row('monument')).toMatchObject({ state: 'unknown', text: 'nezjištěno' });
+    expect(row('soil')).toMatchObject({ state: 'unknown', text: 'nezjištěno' });
+  });
+
+  it('desítky nálezů se zkrátí a seznam se uloží celý', async () => {
+    const many = (field: string) => ({
+      features: Array.from({ length: 60 }, (_, i) => ({
+        attributes: { [field]: `${'Dlouhé jméno '.repeat(6)}${i}` },
+      })),
+    });
+    const { rows, row } = await ask('riegrovy', (u) => {
+      const key = askOf(u);
+      if (/^nature|birds|habitats/.test(key)) return many('NAZEV');
+      if (/^finds/.test(key)) return many('Nazev');
+      return /^slide|mined/.test(key) ? many('nazev') : undefined;
+    });
+    expect(row('nature').text).toMatch(/a další \(59\)/);
+    const editor = new Editor(createEmptyProject(sequentialIds()), {
+      registry: createCoreRegistry(),
+      newId: sequentialIds(9),
+    });
+    const [name, params] = limitsCommand(PLACES.riegrovy, rows);
+    expect(editor.execute(name, params)).toMatchObject({ ok: true });
+  });
+
   it('neodpoví nikdo: nic se neuloží, důvod je česky', async () => {
     await expect(ask('riegrovy', down('https'))).rejects.toThrow(NO_ANSWER);
   });
