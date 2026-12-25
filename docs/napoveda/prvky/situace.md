@@ -9,8 +9,8 @@ skupiny: [Situace]
 stavbou leží podklady: parcely s čísly, katastrální mapa, letecký snímek, topografická mapa a inženýrské sítě od ČÚZK (státní
 zeměměřický úřad).
 
-Vyzkoušej ji na [ukázce situace](ukazka:situace) na [výkresech C.1 až C.3](ukazka:situace-vykresy), nebo na
-[sítích a přípojkách](ukazka:situace-site).
+Vyzkoušej ji na [ukázce situace](ukazka:situace) na [výkresech C.1 až C.3](ukazka:situace-vykresy), na
+[sítích a přípojkách](ukazka:situace-site), nebo na [ochranách a omezeních](ukazka:situace-omezeni).
 
 ## Jak založit situaci
 
@@ -108,6 +108,23 @@ najde parcely se společnou hranicí a nabídne **Označit jako sousední**.
 v mapě. Text ve sloupci *Čím* doplní program, vlastní napíšeš v info boxu. **Vlastníka** program nikdy nestahuje: zapni
 jeho sloupec a jméno dopiš ručně, tlačítko **Otevřít v nahlížení do katastru** ukáže parcelu na stránce ČÚZK. Tabulka je
 výkaz *Pozemky*, na výkres ji vložíš jako každý výkaz.
+
+## Ochrany a omezení v místě
+
+Přehled na začátek projektu: památky, archeologie, záplavy, vodní zdroje, chráněná příroda, radon, sesuvy, poddolování,
+vrty, památné stromy a bonita půdy (BPEJ).
+
+1. Info box ▸ **Ochrany a omezení** ▸ **Zjistit, co v místě platí**. Okno se jen otevře, nic zatím neodejde.
+2. **Zjistit** se zeptá veřejných služeb. Odejde jen obrys řešeného pozemku; když žádný označený není, obrys stavby.
+3. **Vložit do výkresu** přidá seznam na nový nebo zvolený výkres, i se zdroji, dnem a upozorněním.
+
+- **Trojúhelník** = v místě platí. **Fajfka** = neplatí. **i** = údaj k zapsání, například radonový index.
+- **Otazník** = nezjištěno: služba neodpověděla nebo to neumí. **Neznamená to, že omezení není.**
+- Vpravo je zdroj a jak moc se na údaj dá spolehnout.
+- **Zjistit znovu** údaje obnoví. Když některá služba mlčí, zůstane u ní starší údaj se svým dnem.
+- Po přesunu stavby jinam okno i výkres napíšou, že seznam platí pro jiné místo.
+- **Územní plán** žádná společná služba nedává, řádek má odkaz na národní geoportál.
+- **Seznam nenahrazuje vyjádření úřadů.** Závazné je vyjádření příslušného úřadu.
 
 ## Tisk
 

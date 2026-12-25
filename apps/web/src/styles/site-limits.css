@@ -3,6 +3,12 @@
   flex: none;
   width: 35.83rem;
 }
+.sp-limits .tw-map svg {
+  background: var(--map-paper);
+}
+.sp-limit a {
+  color: var(--accent);
+}
 .sp-limit-photo {
   opacity: 0.75;
 }

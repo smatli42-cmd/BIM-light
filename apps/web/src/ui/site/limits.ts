@@ -21,7 +21,7 @@ import { messageOf, type Net } from '../terrain/wizard-data.ts';
 export interface ShownLimit extends LimitLine {
   /** Služba se právě ptá. */
   readonly run: boolean;
-  /** Den údaje, když se liší od dne posledního zjištění, nebo když služba teď neodpověděla. */
+  /** „údaj z 25. 12. 2026“, když je starší než poslední zjištění, nebo když služba teď neodpověděla. */
   readonly older: string | null;
 }
 
@@ -75,9 +75,15 @@ export class LimitsFinder {
       return {
         ...line,
         run: this.busy && !row,
-        older: day && last && day !== last && !this.busy ? limitDayText(day) : null,
+        older: this.busy || !day ? null : this.olderText(saved, day, last),
       };
     });
+  }
+
+  private olderText(l: LimitLine, day: string, last: string | undefined): string | null {
+    const silent = this.fresh.get(l.kind)?.state === 'unknown' && l.state !== 'unknown';
+    if (silent) return `teď nezjištěno, údaj z ${limitDayText(day)}`;
+    return day === last ? null : `údaj z ${limitDayText(day)}`;
   }
 
   async find(): Promise<void> {
