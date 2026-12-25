@@ -12,6 +12,8 @@ import {
   viewBackdrops,
   STREETS,
   ADDRESSES,
+  UTILITIES,
+  ZONES,
   type Backdrop,
   type Model,
   type View,
@@ -22,7 +24,33 @@ import { pickBackdrop } from '../../session/site-ui.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { cz } from '../terrain/parts.tsx';
 
-const IMAGE_FROM = { map: 'ZTM ČÚZK', cadastre: 'katastr nemovitostí' } as const;
+const IMAGE_FROM = {
+  map: 'ZTM ČÚZK',
+  cadastre: 'katastr nemovitostí',
+  survey: 'technická mapa',
+  network: 'technická mapa',
+} as const;
+
+/** Podklady bez sítí a přípojek: ty mají v info boxu vlastní skupiny. */
+export const otherBackdrops = (m: Model, v: View): readonly Backdrop[] =>
+  viewBackdrops(m, v).filter((b) => !imageOfBackdrop(m, b.id)?.layer && b.id !== UTILITIES && b.id !== ZONES);
+
+const SHORT: Readonly<Record<string, string>> = {
+  boundaries: 'parcely',
+  numbers: 'čísla',
+  survey: 'polohopis',
+  cadastre: 'katastrální mapa',
+  streets: 'ulice',
+  photo: 'snímek',
+  map: 'mapa',
+};
+
+/** „parcely, čísla, polohopis“: souhrn sbalené skupiny. */
+export function shortNames(m: Model, v: View): string {
+  const have = new Set(otherBackdrops(m, v).map((b) => rowKey(m, b.id)));
+  const names = Object.entries(SHORT).flatMap(([k, t]) => (have.has(k) ? [t] : []));
+  return `${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}` || 'žádné';
+}
 
 /** Zdroj kresleného podkladu slovem. */
 function drawnFrom(m: Model, v: View, id: string): string {
@@ -40,7 +68,8 @@ export function sourceOf(m: Model, v: View, id: string): string {
   if (isDrawn(id)) return drawnFrom(m, v, id);
   const i = imageOfBackdrop(m, id);
   const from = i?.origin === 'cuzk' ? (i.kind ? IMAGE_FROM[i.kind] : 'ortofoto ČÚZK') : 'vlastní obrázek';
-  if (!i || (m.site?.images.filter((x) => x.kind === i.kind).length ?? 0) < 2) return from;
+  if (!i || (m.site?.images.filter((x) => x.kind === i.kind && x.layer === i.layer).length ?? 0) < 2)
+    return from;
   return `${i.origin === 'cuzk' ? 'ČÚZK' : 'vlastní'}, ${Math.round(i.box.x1 - i.box.x0)} × ${Math.round(i.box.y1 - i.box.y0)} m`;
 }
 
@@ -116,8 +145,18 @@ function Grip(p: { name: string; testid: string; step: (d: number) => void; on: 
 }
 
 export function BackdropList({ s, v, picked }: { s: Session; v: View; picked: string | null }) {
-  const rows = viewBackdrops(s.model, v);
-  const { list, drag, grip } = useRowDrag((id, to) => moveBackdrop(s, v, id, to));
+  const rows = otherBackdrops(s.model, v);
+  // Řádek seznamu → místo mezi všemi podklady i se sítěmi.
+  const move = (id: string, to: number) => {
+    const at = rows[Math.max(0, Math.min(rows.length - 1, to))]?.id;
+    moveBackdrop(
+      s,
+      v,
+      id,
+      viewBackdrops(s.model, v).findIndex((b) => b.id === at),
+    );
+  };
+  const { list, drag, grip } = useRowDrag(move);
   return (
     <div class="sp-list" ref={list} data-testid="site-backdrops">
       {rows.map((b, i) => {
@@ -138,7 +177,7 @@ export function BackdropList({ s, v, picked }: { s: Session; v: View; picked: st
             <Grip
               name={name}
               testid={`backdrop-grip-${key}`}
-              step={(d) => moveBackdrop(s, v, b.id, i + d)}
+              step={(d) => move(b.id, i + d)}
               on={grip(b.id, i)}
             />
             <input

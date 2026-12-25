@@ -44,6 +44,7 @@
   },
   "sada-2d-jiny-ucel": {
     "apps/web/src/interaction/tools/floor-divide-tool.ts": "DraftEngine kreslí dělicí čáru podlahy (commit), ne 2D kresbu",
+    "apps/web/src/interaction/site/utility-tool.ts": "DraftEngine kreslí trasu přípojky v situaci (commit), ne 2D kresbu",
     "apps/web/src/interaction/tools/wall-outline-tool.ts": "DraftEngine kreslí obrys stěn (commit), ne 2D kresbu",
     "apps/web/src/ui/room-elevation/free-divide.ts": "DraftEngine kreslí dělicí čáru obkladu (commit), ne 2D kresbu"
   }

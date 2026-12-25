@@ -100,7 +100,7 @@ export function BackdropPart({ s, v, b }: { s: Session; v: View; b: Backdrop }) 
         set={(strength) => setBackdrop(s, v, b.id, { strength })}
       />
       {b.id === CONTOURS && <ContourStep s={s} v={v} />}
-      {i && <Casing s={s} v={v} />}
+      {i && !(i.kind === 'network' || i.kind === 'survey') && <Casing s={s} v={v} />}
       {gone && (
         <Button
           small

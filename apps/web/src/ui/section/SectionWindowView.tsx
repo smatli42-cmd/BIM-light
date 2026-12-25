@@ -10,8 +10,8 @@ import { CanvasOverlays } from '../Overlays.tsx';
 import { TempFrame } from '../TempFrame.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
 
-/** Tracker u kurzoru (stejná pole jako v půdorysu). */
-function TrackerBox({ t }: { t: SectionTrackerState }) {
+/** Tracker u kurzoru (stejná pole jako v půdorysu); má ho i okno situace. */
+export function TrackerBox({ t }: { t: SectionTrackerState }) {
   return (
     <div
       class="tracker"

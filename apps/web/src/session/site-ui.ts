@@ -1,24 +1,50 @@
 // Stav rozhraní situace (navrh-situace S1): vybraná parcela nebo podklad a otevřené okno. Parcely nejsou prvky podlaží,
 // proto nejsou v registru druhů výběru; do modelu ani do Zpět tenhle stav nepatří.
-import { planOf, type Id, type Model, type Sheet, type View } from '@bim-light/core';
+import { planOf, type Id, type Model, type Sheet, type SiteUtility, type View } from '@bim-light/core';
 import type { BackdropAdder } from '../ui/site/add.ts';
 import type { BackdropCheck } from '../ui/site/check.ts';
+import type { NetworkAsk } from '../ui/site/network-info.ts';
+import type { Net } from '../ui/terrain/wizard-data.ts';
 import type { Session } from './session.ts';
+
+/** Co se kreslí: druh vedení a jestli je to přípojka, nebo přeložka. */
+export type UtilityDraft = Pick<SiteUtility, 'kind' | 'purpose'>;
 
 export interface SiteUi {
   parcelId: Id | null;
   backdropId: string | null;
+  utilityId: Id | null;
+  /** Druh, který se nakreslí příště. */
+  next: UtilityDraft;
+  /** Pohled, ve kterém se kreslí přípojka. */
+  drawIn: Id | null;
+  /** Údaje o síti pod posledním klikem. */
+  network: NetworkAsk | null;
+  /** Síť pro dotaz na údaje; chybí = prohlížeč. */
+  net?: Net;
   /** Pohled, pod jehož mapou je tabulka pozemků. */
   tableOf: Id | null;
   adder: BackdropAdder | null;
   check: BackdropCheck | null;
 }
 
+const empty = (): SiteUi => ({
+  parcelId: null,
+  backdropId: null,
+  utilityId: null,
+  next: { kind: 'water', purpose: 'connection' },
+  drawIn: null,
+  network: null,
+  tableOf: null,
+  adder: null,
+  check: null,
+});
+
 const states = new WeakMap<Session, SiteUi>();
 
 export function siteUi(s: Session): SiteUi {
   let u = states.get(s);
-  if (!u) states.set(s, (u = { parcelId: null, backdropId: null, tableOf: null, adder: null, check: null }));
+  if (!u) states.set(s, (u = empty()));
   return u;
 }
 
@@ -50,11 +76,34 @@ export const pickedParcel = (s: Session) => {
 };
 
 export function pickParcel(s: Session, id: Id | null) {
-  Object.assign(siteUi(s), { parcelId: id, backdropId: null });
+  pick(s, { parcelId: id });
+}
+
+/** Vybraná přípojka; smazaná není vybraná. */
+export const pickedUtility = (s: Session): SiteUtility | null => {
+  const { utilityId } = siteUi(s);
+  return (utilityId && s.model.site?.utilities?.find((u) => u.id === utilityId)) || null;
+};
+
+/** Kolik věcí je v situaci vybráno: číslo parcely, přípojka, nebo síť pod posledním klikem. */
+export const sitePicks = (s: Session): number =>
+  pickedParcel(s) || pickedUtility(s) || siteUi(s).network ? 1 : 0;
+
+export function pickUtility(s: Session, id: Id) {
+  pick(s, { utilityId: id });
+}
+
+/** Vybraná je jen jedna věc; údaje o síti patřily k minulému kliku. */
+function pick(s: Session, what: Partial<SiteUi>) {
+  Object.assign(siteUi(s), { parcelId: null, backdropId: null, utilityId: null, network: null, ...what });
   s.changed();
 }
 
+/** Zapne a vypne kreslení přípojky v pohledu. */
+export function drawUtility(s: Session, viewId: Id | null) {
+  pick(s, { drawIn: viewId });
+}
+
 export function pickBackdrop(s: Session, id: string) {
-  Object.assign(siteUi(s), { parcelId: null, backdropId: id });
-  s.changed();
+  pick(s, { backdropId: id });
 }

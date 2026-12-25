@@ -5,6 +5,7 @@ import {
   jtskToPlan,
   planFrame,
   SITE_ROLE,
+  UTILITY_ROLE,
   type Drawing,
   type PlacedNumber,
   type Primitive,
@@ -13,11 +14,13 @@ import {
 } from '@bim-light/core';
 import type { SiteSurface } from '../../interaction/site/surface.ts';
 import { viewDrawing } from '../../render/drawings.ts';
-import { MARK_COLOR } from '../../render/highlight.ts';
+import { paintPlaneDrag } from '../../interaction/plane-drag-paint.ts';
+import { drawMarked, MARK_COLOR } from '../../render/highlight.ts';
+import { drawGrips, drawMarks, drawPointerMarks } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, drawPrimitive, pathOf, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { pickedParcel } from '../../session/site-ui.ts';
+import { pickedParcel, pickedUtility, siteUi } from '../../session/site-ui.ts';
 
 const onScreen = new WeakMap<Drawing, { readonly text: number; readonly d: Drawing }>();
 
@@ -76,7 +79,7 @@ function numberBox(r: RenderContext, n: PlacedNumber, at: Vec2, linked: boolean,
 }
 
 function drawPicked(r: RenderContext, surface: SiteSurface, d: Drawing) {
-  const { s, tool } = surface;
+  const { s, select: tool } = surface;
   const p = pickedParcel(s);
   if (!p) return;
   const { ctx } = r;
@@ -99,8 +102,8 @@ function drawPicked(r: RenderContext, surface: SiteSurface, d: Drawing) {
 }
 
 /** Číslo pod kurzorem: rámeček barvou předvýběru. */
-function drawHover({ ctx, v }: RenderContext, { tool, cursor }: SiteSurface) {
-  const n = cursor.inside && !tool.dragged ? tool.hovered : null;
+function drawHover({ ctx, v }: RenderContext, { select, tool, cursor }: SiteSurface) {
+  const n = cursor.inside && tool === select && !select.dragged ? select.hovered : null;
   if (!n) return;
   const [a, b] = [v.toScreen(n.box.min), v.toScreen(n.box.max)];
   ctx.strokeStyle = MARK_COLOR.hover;
@@ -109,12 +112,42 @@ function drawHover({ ctx, v }: RenderContext, { tool, cursor }: SiteSurface) {
   ctx.strokeRect(a.x, b.y, b.x - a.x, a.y - b.y);
 }
 
+/** Klik na síť: modrý kroužek jako na maketě SI1. */
+const CLICK_R = 9;
+
+/** Vybraná přípojka s úchyty, rozkreslená trasa, pomůcky tahu a místo dotazu na síť. */
+function drawUtility(r: RenderContext, surface: SiteSurface, d: Drawing) {
+  const { s, tool, select, cursor } = surface;
+  const { ctx, v } = r;
+  const own = pickedUtility(s);
+  for (const p of own && !select.line.dragView ? d.primitives : [])
+    if (p.source.elementId === own?.id && p.source.role === UTILITY_ROLE.line) drawMarked(r, p, 'select');
+  const o = tool.overlay();
+  drawMarks(ctx, v, o);
+  drawPointerMarks(ctx, v, o);
+  if (tool !== select) return;
+  drawGrips(
+    ctx,
+    select.line.grips.map((g) => ({ end: g.bend ? 'bend' : 'vertex', at: v.toScreen(g.at) })),
+  );
+  const drag = select.line.dragView;
+  if (drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), drag, cursor.screen);
+  const n = siteUi(s).network;
+  if (n?.viewId !== surface.viewId) return;
+  const at = v.toScreen(n.at);
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, CLICK_R, 0, Math.PI * 2);
+  ctx.strokeStyle = MARK_COLOR.select;
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+}
+
 /** Vykreslí situaci; při prvním kreslení přiblíží na výřez. Prázdná situace čeká na podklady. */
 export function sitePainter(canvas: HTMLCanvasElement, surface: SiteSurface, panning: () => boolean) {
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   let fitted: unknown = null;
   return () => {
-    const { s, viewport: v, view, tool } = surface;
+    const { s, viewport: v, view, select: tool } = surface;
     if (!view) return;
     // Nový výřez (přidané podklady) = nové přiblížení.
     const frame = view.crop ?? 'all';
@@ -127,7 +160,7 @@ export function sitePainter(canvas: HTMLCanvasElement, surface: SiteSurface, pan
     const d = screenDrawing(s, view, surface.textScale);
     canvas.dataset['primitives'] = String(d.primitives.length);
     canvas.dataset['view'] = JSON.stringify({ s: v.s, ox: v.ox, oy: v.oy });
-    canvas.style.cursor = panning() || tool.dragged ? 'grabbing' : tool.hovered ? 'grab' : 'default';
+    canvas.style.cursor = panning() || tool.dragged ? 'grabbing' : surface.tool !== tool ? 'crosshair' : tool.hovered ? 'grab' : 'default'; // prettier-ignore
     const ratio = globalThis.devicePixelRatio || 1;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.fillStyle = PAPER_BG[s.paper];
@@ -145,6 +178,7 @@ export function sitePainter(canvas: HTMLCanvasElement, surface: SiteSurface, pan
     drawDrawing(r, shown);
     drawPicked(r, surface, d);
     drawHover(r, surface);
+    drawUtility(r, surface, d);
   };
 }
 

@@ -8,7 +8,7 @@ import { siteUi } from '../../session/site-ui.ts';
 import { areasAnswer } from '../terrain/fake-cuzk-map.ts';
 import { answer } from '../terrain/fake-cuzk.ts';
 import { closeAdd, newSite, openAdd, openCheck } from './open.ts';
-import { dead, empty, network } from './site-kit.ts';
+import { dead, empty, network, withoutNetworks } from './site-kit.ts';
 
 describe('navrh-situace S1: Přidat podklady', () => {
   it('navrh-situace S1 9: otevření, výkres, zaškrtnutí ani tažení nic neposílají', () => {
@@ -38,7 +38,7 @@ describe('navrh-situace S1: Přidat podklady', () => {
     expect(a.pictures).toHaveLength(1);
     await a.download();
     for (const r of asked) {
-      expect(r.url).toMatch(/^https:\/\/(ags|services)\.cuzk\.gov\.cz\//);
+      expect(r.url).toMatch(/^https:\/\/(ags|services|dmvs)\.cuzk\.gov\.cz\//);
       expect(decodeURIComponent(r.url)).not.toMatch(new RegExp(`${s.model.project.name}|Situace`));
     }
   });
@@ -63,7 +63,7 @@ describe('navrh-situace S1: Přidat podklady', () => {
     let down = true;
     const { net, asked } = network((url) => (down && url.includes('ORTOFOTO') ? dead() : undefined));
     openAdd(s, view().id, net);
-    const a = siteUi(s).adder!;
+    const a = withoutNetworks(siteUi(s).adder!);
     await a.download();
     expect(s.model.site?.parcels).toHaveLength(1);
     expect(s.model.site?.images).toHaveLength(0);
@@ -83,7 +83,7 @@ describe('navrh-situace S1: Přidat podklady', () => {
     const { s, view } = empty();
     const { net, asked } = network();
     openAdd(s, view().id, net);
-    const adder = siteUi(s).adder!;
+    const adder = withoutNetworks(siteUi(s).adder!);
     const run = s.run.bind(s);
     s.run = (() => ({ ok: false, error: { code: 'busy', message: 'x' } })) as unknown as typeof s.run;
     await adder.download();
@@ -119,7 +119,7 @@ describe('navrh-situace 6.3: Zkontrolovat změny', () => {
   it('stejná data = Beze změny; výpadek jednoho podkladu druhý nezdrží; Nahradit nechá označení', async () => {
     const { s, view } = empty();
     openAdd(s, view().id, network().net);
-    await siteUi(s).adder!.download();
+    await withoutNetworks(siteUi(s).adder!).download();
     const id = s.model.site!.parcels[0]!.id;
     s.run('site.setParcelRole', { parcelIds: [id], role: 'subject' });
     await openCheck(s, network().net);

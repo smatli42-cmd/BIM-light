@@ -4,6 +4,7 @@ import {
   insideRings,
   jtskToPlan,
   planFrame,
+  networkWarning,
   siteCredit,
   siteNumbers,
   type Parcel,
@@ -13,10 +14,15 @@ import {
 } from '@bim-light/core';
 import { pickedParcel, pickParcel, siteUi } from '../../session/site-ui.ts';
 import type { Session } from '../../session/session.ts';
-import { EMPTY_OVERLAY, type KeyInfo, type PointerInfo, type Tool } from '../types.ts';
+import { askNetwork } from '../../ui/site/network-info.ts';
+import { Viewport } from '../../canvas/viewport.ts';
+import { UtilityEdit } from './utility-edit.ts';
+import { type KeyInfo, type PointerInfo, type Tool } from '../types.ts';
 
 /** Tažení začne až po tolika px, klik číslo nepohne. */
 const DRAG_PX = 4;
+/** Jak daleko od čáry sítě smí klik být (px). */
+const NETWORK_PX = 8;
 
 interface Drag {
   readonly n: PlacedNumber;
@@ -39,6 +45,8 @@ export function parcelAt(s: Session, v: View | null, p: Vec2): Parcel | null {
 
 export class SiteTool implements Tool {
   readonly id = 'select';
+  /** Klik a tah po hotové přípojce. */
+  readonly line: UtilityEdit;
   private drag: Drag | null = null;
   private over: PlacedNumber | null = null;
 
@@ -47,7 +55,10 @@ export class SiteTool implements Tool {
     private readonly view: () => View | null,
     /** Zvětšení čísel na obrazovce. */
     private readonly textScale: () => number = () => 1,
-  ) {}
+    private readonly viewport: Pick<Viewport, 'px' | 'toScreen'> = new Viewport(),
+  ) {
+    this.line = new UtilityEdit(s, view, this.viewport);
+  }
 
   /** Tažené číslo v nové poloze. */
   get dragged(): { readonly n: PlacedNumber; readonly at: Vec2 } | null {
@@ -82,8 +93,11 @@ export class SiteTool implements Tool {
     if (this.drag?.moving) return 'Pusť číslo na novém místě. Esc ho vrátí.';
     if (this.s.tool.id !== 'select') return 'Do situace se zatím nekreslí. Stavbu kresli v půdorysu.';
     if (siteUi(this.s).tableOf === this.view()?.id) return 'Tabulku vložíš na výkres jako každý výkaz.';
+    const own = this.line.hint();
+    if (own) return own;
     if (this.picked) return 'Číslo táhni, nebo ho vrať na místo z katastru.';
     const v = this.view();
+    if (v && networkWarning(this.s.model, v)) return 'Klik na síť ukáže správce a jak byla zaměřená.';
     const credit = v && siteCredit(this.s.model, v);
     return credit ? `Zdroj: ${credit.replace(/^Podklad: /, '')}.` : 'Klikni na parcelu nebo na její číslo.';
   };
@@ -91,11 +105,19 @@ export class SiteTool implements Tool {
   down(p: PointerInfo) {
     if (p.button !== 0) return;
     const n = this.numberAt(p.world);
+    if (!n && (this.line.down(p) || this.askNetwork(p.world))) return;
     this.drag = n && { n, from: p, at: n.at, moving: false };
     pickParcel(this.s, n?.parcel.id ?? parcelAt(this.s, this.view(), p.world)?.id ?? null);
   }
 
+  /** Klik na nakreslenou síť se zeptá technické mapy; jinam nikam nic nejde. */
+  private askNetwork(p: Vec2): boolean {
+    const v = this.view();
+    return !!v && askNetwork(this.s, v, p, this.viewport.px(NETWORK_PX));
+  }
+
   move(p: PointerInfo) {
+    if (this.line.move(p)) return;
     const d = this.drag;
     if (!d) return void (this.over = this.numberAt(p.world));
     const [dx, dy] = [p.world.x - d.from.world.x, p.world.y - d.from.world.y];
@@ -104,7 +126,7 @@ export class SiteTool implements Tool {
   }
 
   up(p: PointerInfo) {
-    if (p.button !== 0) return;
+    if (p.button !== 0 || this.line.up()) return;
     const d = this.drag;
     const v = this.view();
     this.drag = null;
@@ -115,17 +137,18 @@ export class SiteTool implements Tool {
 
   /** Delete a šipky patří prvkům stavby, které tu vybrat nejde: výběr z vedlejšího okna se nesmí změnit naslepo. */
   key(k: KeyInfo) {
-    return k.key === 'Delete' || k.key === 'Backspace' || k.key.startsWith('Arrow');
+    return this.line.key(k) || k.key === 'Delete' || k.key === 'Backspace' || k.key.startsWith('Arrow');
   }
 
   /** Esc: zruší tažení, pak výběr. */
   escape() {
+    if (this.line.escape()) return true;
     if (this.drag) this.drag = null;
     else if (pickedParcel(this.s)) pickParcel(this.s, null);
     else return false;
     return true;
   }
 
-  overlay = () => EMPTY_OVERLAY;
+  overlay = () => this.line.overlay();
   tracker = () => null;
 }

@@ -94,7 +94,7 @@ describe('navrh-situace S1: okno Situace', () => {
     expect(number('2268').moved).toBe(true);
     expect(number('2268').at.x).toBeCloseTo(to.x, -2);
     // Rámeček předvýběru jde s číslem.
-    expect(surface.tool.hovered?.at).toEqual(number('2268').at);
+    expect(surface.select.hovered?.at).toEqual(number('2268').at);
     s.undo();
     expect(number('2268').moved).toBe(false);
   });

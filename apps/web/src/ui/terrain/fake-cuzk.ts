@@ -1,6 +1,7 @@
 // Služby ČÚZK pro testy průvodce a e2e: vymyšlený kopec v přesném tvaru skutečných odpovědí. Skutečné služby se
 // v testech nikdy nevolají. V programu se nepoužívá.
 import { mapAnswer } from './fake-cuzk-map.ts';
+import { technicalAnswer } from './fake-technical-map.ts';
 
 const LATTICE = 128;
 
@@ -53,7 +54,7 @@ const json = (v: unknown) => new TextEncoder().encode(JSON.stringify(v));
 /** Odpověď podle adresy; snímek je jen hlavička JPEG o objednané velikosti (e2e dodá skutečný obrázek). */
 export function answer(url: string): Uint8Array {
   const q = new URL(url, 'https://ags.cuzk.gov.cz/').searchParams;
-  const map = mapAnswer(url);
+  const map = technicalAnswer(url) ?? mapAnswer(url);
   if (map) return map;
   const size = (q.get('size') ?? `${q.get('WIDTH')},${q.get('HEIGHT')}`).split(',').map(Number);
   const box = (q.get('bbox') ?? '').split(',').map(Number);

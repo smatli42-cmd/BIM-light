@@ -15,7 +15,7 @@ import {
 import type { Viewport } from '../canvas/viewport.ts';
 import { capRatio, drawingFont, fitCapHeight } from './drawing-font.ts';
 import { drawHatch } from './hatch.ts';
-import { pictureOf } from './image-cache.ts';
+import { pictureOf, tintedPicture } from './image-cache.ts';
 import { screenDash } from './line-dash.ts';
 import { canvasDpr, screenLineWidth } from './line-width.ts';
 import { forPaper, PAPER_BG, type Paper } from './paper.ts';
@@ -117,11 +117,12 @@ function image(r: RenderContext, p: Extract<Primitive, { kind: 'image' }>) {
   if (!f) return;
   r.ctx.save();
   r.ctx.globalAlpha = 1 - p.transparency / 100;
-  if (f.straight) r.ctx.drawImage(img, f.at.x, f.at.y, f.u.x, f.v.y);
+  const own = p.tint ? tintedPicture(img, p.tint) : img;
+  if (f.straight) r.ctx.drawImage(own, f.at.x, f.at.y, f.u.x, f.v.y);
   else {
     const [w, h] = [img.naturalWidth, img.naturalHeight];
     r.ctx.transform(f.u.x / w, f.u.y / w, f.v.x / h, f.v.y / h, f.at.x, f.at.y);
-    r.ctx.drawImage(img, 0, 0);
+    r.ctx.drawImage(own, 0, 0);
   }
   r.ctx.restore();
 }

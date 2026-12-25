@@ -1,5 +1,5 @@
 // Okno Přidat podklady (schválená maketa PK1): vlevo výkres a co stáhnout, uprostřed výřez, vpravo co přibude.
-import { SITE_PART_NAMES, SITE_SHEETS, type SitePart } from '@bim-light/core';
+import { NETWORK_WARNING, SITE_PART_NAMES, SITE_SHEETS, type SitePart } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { siteUi } from '../../session/site-ui.ts';
 import { Icon } from '../icons/Icon.tsx';
@@ -55,7 +55,7 @@ function Search({ a }: { a: BackdropAdder }) {
 }
 
 function JobNote({ a, j }: { a: BackdropAdder; j: Job }) {
-  const kind = j.state === 'ok' ? 'ok' : j.state === 'fail' ? 'bad' : undefined;
+  const kind = j.tell ? 'warn' : j.state === 'ok' ? 'ok' : j.state === 'fail' ? 'bad' : undefined;
   return (
     <div data-testid={`add-job-${j.part}`}>
       <Note {...(kind && { kind })} icon={kind === 'ok' ? 'tpl-ok' : kind ? 'tpl-warn' : 'import'}>
@@ -120,9 +120,11 @@ function Left({ a }: { a: BackdropAdder }) {
       {want('parcels')}
       {want('cadastre')}
       {want('names')}
+      {want('survey')}
       <h5>Obrázky</h5>
       {want('photo')}
       {want('map')}
+      {want('networks')}
       {a.want.picture && want('picture')}
       {a.jobs.length > 0 && (
         <>
@@ -196,6 +198,13 @@ function Right({ a }: { a: BackdropAdder }) {
       </div>
       <hr />
       {(a.want.parcels || a.want.cadastre || a.want.picture) && <MapNote a={a} />}
+      {a.want.networks && (
+        <div data-testid="add-networks-note">
+          <Note kind="warn" icon="tpl-warn">
+            <b>{NETWORK_WARNING.title}</b> Nenahrazují vyjádření správců.
+          </Note>
+        </div>
+      )}
       {a.want.photo && (
         <Note icon="info">
           {sharp
@@ -204,7 +213,10 @@ function Right({ a }: { a: BackdropAdder }) {
         </Note>
       )}
       <hr />
-      <Note icon="info">Zdroje: ČÚZK, CC BY 4.0. Na výkres se doplní samy.</Note>
+      <Note icon="info">
+        Zdroje: ČÚZK, CC BY 4.0{(a.want.networks || a.want.survey) && '; digitální technická mapa kraje'}. Na
+        výkres se doplní samy.
+      </Note>
     </div>
   );
 }
