@@ -25,6 +25,7 @@ import { joinRank } from '../join-priority/rank.ts';
 import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { LayerWrap, Wall } from '../wall/types.ts';
+import type { LayerReveal } from '../wall-type/types.ts';
 import { halfPlane, type Cut } from './half-plane.ts';
 
 export interface FrameLayer {
@@ -38,6 +39,8 @@ export interface FrameLayer {
   /** Tepelná izolace (přetažení zateplení přes rám okna). */
   readonly insulation?: boolean;
   readonly materialId: Id;
+  /** Příznak vrstvy do ostění otvoru (O1); chybí = podle funkce. */
+  readonly reveal?: LayerReveal;
   /** Sklon hranic lichoběžníkové stěny (změna offsetu na mm délky ve směru kreslení); chybí = 0. */
   readonly kLo?: number;
   readonly kHi?: number;
@@ -95,6 +98,7 @@ export function frameLayers(model: Model, wall: Wall, u = 0): FrameLayer[] {
     finish: s.layer.function === 'finish',
     insulation: s.layer.function === 'insulation',
     materialId: s.layer.materialId,
+    ...(s.layer.reveal ? { reveal: s.layer.reveal } : {}),
   }));
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { vec, type Vec2 } from '../geometry/index.ts';
-import { openingCutters, openingCuts3d } from '../opening/cutters.ts';
+import { openingCuts3d } from '../reveal/solid.ts';
 import { openingEdgePath } from '../opening/edges.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -58,7 +58,7 @@ describe('připomínka uživatele 2026-11-30 (okna 2): otvor v obloukové stěn�
       placement: { ref: 'exterior', offset: 60 },
       reveals: { exterior: { kind: 'rebate', width: 50, depth: 60, top: false } },
     });
-    const cut = openingCutters(f.model, op(), f.wall(op().hostId));
+    const cut = openingCuts3d(f.model, op(), f.wall(op().hostId)).cutters(0);
     expect(cut.length).toBeGreaterThan(0);
     for (const c of cut) expect(faceError(c.footprint)).toBeLessThan(1);
     const slice = fillPlanSlice(f.model, op(), 1500)!;
@@ -106,7 +106,7 @@ describe('připomínka uživatele 2026-11-30 (okna 2): otvor v obloukové stěn�
     const { f, op } = arcSetup('okno-oblouk');
     const cuts = openingCuts3d(f.model, op(), f.wall(op().hostId));
     // Jeden hranol přes celou výšku místo schodů po pásech.
-    expect(cuts.cutters).toHaveLength(1);
+    expect(cuts.cutters(0)).toHaveLength(1);
     expect(cuts.fillers.length).toBeGreaterThan(0);
     const zs = cuts.fillers.flatMap((x) => x.mesh.filter((_, i) => i % 3 === 2));
     const lv = op().sill + 0; // spodek stěny je 0

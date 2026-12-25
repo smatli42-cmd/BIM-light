@@ -6,10 +6,10 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
-import type { Wall } from '../wall/types.ts';
 import { openingShape, viewedType } from './outline.ts';
 import { fillPlace, planRing, type FillPlace } from './place.ts';
-import { rangeAt } from './shape.ts';
+import { insetConvex, isBottomEdge, rangeAt } from './shape.ts';
+import { NO_INSET, type Inset } from '../reveal/stack.ts';
 import type { Reveal, WindowType } from './types.ts';
 
 /** Přesah výřezu přes líc (jako OPENING_OVER u otvoru). */
@@ -30,11 +30,20 @@ interface Delta {
  */
 const rebateTo = (r: Reveal, zone: number): number => (r.depth > 0 ? Math.min(r.depth, zone) : zone);
 
-/** Změna šířky / výšky otvoru od ostění jednoho líce ve vzdálenosti `u` od líce (zóna k rámu délky `zone`). */
-function revealDelta(r: Reveal, u: number, zone: number): Delta {
+/** Konec ozubu pro obrys posunutý dovnitř o `inset`; stěna přes rám (záporná šířka) čelo ven nemá. */
+const rebateEnd = (r: Reveal, zone: number, inset: number): number =>
+  rebateTo(r, zone) - (r.width > 0 ? inset : 0);
+
+/**
+ * Změna šířky / výšky otvoru od ostění jednoho líce ve vzdálenosti `u` od líce (zóna k rámu délky `zone`).
+ * `inset` = obrys posunutý dovnitř o tloušťku vrstev v ostění (O1): vrstva obalí i čelo ozubu, takže ozub končí
+ * o `inset` dřív; u šikmého ostění se tloušťka měří kolmo k šikmině.
+ */
+function revealDelta(r: Reveal, u: number, zone: number, inset = 0): Delta {
   let d = 0;
-  if (r.kind === 'rebate' && u < rebateTo(r, zone)) d = r.width;
-  if (r.kind === 'splay' && zone > 0) d = r.width * Math.max(0, 1 - u / zone);
+  if (r.kind === 'rebate' && u < rebateEnd(r, zone, inset)) d = r.width;
+  if (r.kind === 'splay' && zone > 0)
+    d = r.width * Math.max(0, 1 - u / zone) - inset * (Math.hypot(1, r.width / zone) - 1);
   return { left: r.left ? d : 0, right: r.right ? d : 0, top: r.top ? d : 0 };
 }
 
@@ -66,12 +75,28 @@ export interface Profile {
   readonly delta: (v: number) => Delta;
   /** Hloubky, ve kterých se mění ostění (v ∈ [0, T]). */
   readonly samples: number[];
+  /** Hloubky, kde se ostění láme nebo skočí (konec ozubu, líce rámu), bez krajních lící. */
+  readonly breaks: readonly number[];
   readonly thickness: number;
   /** Přesah výřezu před vnější a za vnitřní líc. */
   readonly over: readonly [number, number];
 }
 
-export function profileOf(p: FillPlace): Profile {
+const maxZ = (pts: readonly Vec2[]) => Math.max(...pts.map((p) => p.y));
+const minZ = (pts: readonly Vec2[]) => Math.min(...pts.map((p) => p.y));
+const maxX = (pts: readonly Vec2[]) => Math.max(...pts.map((p) => p.x));
+const minX = (pts: readonly Vec2[]) => Math.min(...pts.map((p) => p.x));
+
+/** Obrys posunutý dovnitř: boky a nadpraží o `side`, spodní vodorovná hrana o `bottom`. */
+function insetOutline(outline: Vec2[], { side, bottom }: Inset): Vec2[] {
+  if (side <= 0 && bottom <= 0) return outline;
+  const most = Math.min(maxX(outline) - minX(outline), maxZ(outline) - minZ(outline)) / 2 - 0.5;
+  const [d, b] = [Math.min(side, most), Math.min(bottom, most)];
+  return insetConvex(outline, (i) => (isBottomEdge(outline, i) ? b : d));
+}
+
+/** Tvar otvoru s ostěním; `inset` = světlost po vrstvách v ostění této tloušťky (O1, reveal/). */
+export function profileOf(p: FillPlace, inset: Inset = NO_INSET): Profile {
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
   const T = p.thickness;
   const dExt = p.frameDepth;
@@ -82,15 +107,15 @@ export function profileOf(p: FillPlace): Profile {
   const delta = (depth: number): Delta =>
     swap(
       depth <= dExt
-        ? revealDelta(ex, depth, dExt)
+        ? revealDelta(ex, depth, dExt, inset.side)
         : depth >= T - dInt
-          ? revealDelta(inn, T - depth, dInt)
+          ? revealDelta(inn, T - depth, dInt, inset.side)
           : { left: 0, right: 0, top: 0 },
     );
   const e = 0.001;
   // Zlomy ostění: konec ozubu od líce a rám.
-  const extFrom = rebateTo(ex, dExt);
-  const intFrom = T - rebateTo(inn, dInt);
+  const extFrom = rebateEnd(ex, dExt, inset.side);
+  const intFrom = T - rebateEnd(inn, dInt, inset.side);
   const raw = [
     0,
     dExt,
@@ -105,7 +130,9 @@ export function profileOf(p: FillPlace): Profile {
   ];
   const samples = [...new Set(raw.filter((x) => x >= 0 && x <= T))].sort((a, b) => a - b);
   const over = [OVER + p.overExt, OVER + p.overInt] as const;
-  return { outline: openingShape(v), delta, samples, thickness: T, over };
+  const breaks = [extFrom, dExt, T - dInt, intFrom].filter((x) => x > 0 && x < T).sort((a, b) => a - b);
+  const outline = insetOutline(openingShape(v), inset);
+  return { outline, delta, samples, breaks, thickness: T, over };
 }
 
 /**
@@ -171,12 +198,10 @@ export function sliceAt(pr: Profile, z: number): Vec2[] | null {
   return best ? runPoly(pr, best) : null;
 }
 
-const maxZ = (pts: readonly Vec2[]) => Math.max(...pts.map((p) => p.y));
-
 /** Výškové hranice pásů výřezu nad spodkem otvoru. */
 export function bandLevels(p: FillPlace, pr: Profile, curved = p.type.shape.kind !== 'rect'): number[] {
-  const H = p.height;
-  const zs = [0, H];
+  const H = maxZ(pr.outline);
+  const zs = [Math.min(...pr.outline.map((q) => q.y)), H];
   if (curved) {
     const from = p.type.shape.kind === 'round' ? 0 : Math.max(0, H - p.width);
     for (let i = 1; i < ARC_BANDS; i++) zs.push(from + ((H - from) * i) / ARC_BANDS);
@@ -207,14 +232,6 @@ export function bandCutters(p: FillPlace, pr: Profile, zs: readonly number[]): F
   return out;
 }
 
-/** Svislé hranoly výřezu (řez): po pásech, oblouk a šikmé nadpraží schodovitě (3D viz cut-3d.ts). */
-export function fillCutters(model: Model, o: Opening): FillCutter[] | null {
-  const p = fillPlace(model, o);
-  if (!p || !isShaped(p)) return null;
-  const pr = profileOf(p);
-  return bandCutters(p, pr, bandLevels(p, pr));
-}
-
 /** Půdorys výřezu v rovině řezu (výška nad ±0,000) v (x, v), nebo null (obdélník bez ostění / mimo). */
 export function fillPlanSlice(
   model: Model,
@@ -226,6 +243,3 @@ export function fillPlanSlice(
   const poly = sliceAt(profileOf(p), level - p.bottom);
   return poly ? { place: p, poly } : null;
 }
-
-/** Hostitel výplně (pro volající, kteří mají jen otvor). */
-export const fillHost = (model: Model, o: Opening): Wall | null => fillPlace(model, o)?.wall ?? null;

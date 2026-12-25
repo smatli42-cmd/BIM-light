@@ -5,14 +5,14 @@ import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingCutters } from '../opening/cutters.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
+import { clearInSection } from '../reveal/section.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { inRect, polygonTouchesRect, type Rect } from '../selection/rect.ts';
 import { cropToRange } from './cut.ts';
 import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
-import { effectiveFrame, lineIntervals, type SectionFrame } from './frame.ts';
+import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { extentInZone, slabProjection, wallProjection } from './projection.ts';
 import { planePolygon } from '../covering/polygon.ts';
 import { sectionStairs } from './stairs.ts';
@@ -46,15 +46,8 @@ export function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionSha
   return openingsOf(m, wall.id).flatMap((o) => {
     const { bottom, top } = openingLevels(m, o, wall);
     const foot = openingFootprint(m, o, wall);
-    // Řezaný otvor = skutečné hranoly výřezu (přetažené zateplení, ostění), ne celý půdorys otvoru.
-    const cut = crop(
-      openingCutters(m, o, wall).flatMap((c) =>
-        lineIntervals(f, [[...c.footprint]]).map(([a, b]) => ({
-          outer: rect(a, c.bottom, b, c.top),
-          holes: [],
-        })),
-      ),
-    );
+    // Řezaný otvor = volný prostor ve svém tvaru i s ostěním; vrstvy zalomené do něj patří stěně.
+    const cut = crop(clearInSection(m, wall, o, f));
     if (cut.length) return [{ id: o.id, category: 'opening' as const, depth: -1.5, shapes: cut }];
     const e = extentInZone(f, planePolygon(foot));
     if (!e) return [];

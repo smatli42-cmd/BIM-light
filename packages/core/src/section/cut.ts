@@ -6,8 +6,8 @@ import { rect, difference, planePolygon, clipRect, type PlanePolygon } from '../
 import type { BandFrame } from '../hatch/band.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingCutters } from '../opening/cutters.ts';
-import { openingsOf } from '../opening/geometry.ts';
+import { openingsInSection } from '../reveal/section.ts';
+import { withWraps } from './wrap-pieces.ts';
 import { lintelBlocks } from '../window/lintel.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
@@ -37,6 +37,8 @@ export interface CutPiece {
   readonly crossCut?: boolean;
   /** Pořadí vrstvy ve skladbě typu (index dat); chybí = díl mimo skladbu (překlad, podbití). */
   readonly layer?: number;
+  /** Pás zateplení v ostění otvoru: vlastní směr šrafy, bez čáry proti vrstvě, ke které patří (O1). */
+  readonly strip?: true;
   /** Výškový pás skladby, kterému vrstva patří; chybí = stěna s jedním pásem a ostatní prvky. */
   readonly bandIndex?: number;
   /** Díl střechy mimo vrstvy: krokev v přesahu, podbití, čelní prkno, žlab (náhled typu, type-cut/). */
@@ -52,15 +54,6 @@ const LINTEL = 1000;
 /** Ořízne plochy na rozsah výšky řezu. */
 export function cropToRange(shapes: PlanePolygon[], range: SectionRange | null): PlanePolygon[] {
   return range ? clipRect(shapes, rect(-BIG, range.bottom, BIG, range.top)) : shapes;
-}
-
-/** Otvory stěny v řezu: úseky půdorysu otvoru na přímce řezu × výška otvoru. */
-function openingRects(model: Model, wall: Wall, f: SectionFrame): Vec2[][] {
-  return openingsOf(model, wall.id).flatMap((o) =>
-    openingCutters(model, o, wall).flatMap(({ footprint, bottom, top }) =>
-      lineIntervals(f, [[...footprint]]).map(([u0, u1]) => rect(u0, bottom, u1, top)),
-    ),
-  );
 }
 
 const vertical = (u: number, z0: number, z1: number, width: number): BandFrame => ({
@@ -138,14 +131,27 @@ function bandCut(
   cropped: boolean,
 ): LayerPiece[] {
   const g = b.geometry;
-  const holes = openingRects(b.model, b.wall, f);
+  const openings = openingsInSection(b.model, b.wall, f);
   const lintels = lintelRects(model, wall, f);
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
+    const holes = openings.holes(i);
     const { bottom, top, flatTop } = layerLevels(h, i, b.band);
     // Stěna pod střechou (střechy S3): vršek po rovinách spodního líce střechy.
     const prisms = wallLayerPrisms(model, wall, layer.polygons, bottom, flatTop);
-    return lineIntervals(f, layer.polygons).flatMap(([u0, u1]) => {
+    const crop = (x: PlanePolygon[]) =>
+      cropToRange(cropped ? clipRect(x, rect(-BIG, b.bottom, BIG, b.top)) : x, range);
+    const fn = layer.span.layer.function;
+    const base = {
+      elementId: wall.id,
+      materialId: layer.span.layer.materialId,
+      core: fn === 'core',
+      fn,
+      layer: i,
+      ...(h.bands.length === 1 ? {} : { bandIndex: b.band }),
+    };
+    const parts: LayerPiece[] = [];
+    const own = lineIntervals(f, layer.polygons).flatMap(([u0, u1]): LayerPiece[] => {
       // Uložení stropu (junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně ve své výšce.
       const slabs = wallLayerSlabCuts(model, wall.id, i, b.band).flatMap((c) =>
         lineIntervals(f, [c.footprint]).map(([a0, a1]) => rect(a0, c.bottom, a1, c.top)),
@@ -154,26 +160,13 @@ function bandCut(
         prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)),
         [...holes, ...slabs],
       );
-      const { body, parts } = splitLintels(whole, lintels);
-      const crop = (x: PlanePolygon[]) =>
-        cropToRange(cropped ? clipRect(x, rect(-BIG, b.bottom, BIG, b.top)) : x, range);
-      const shapes = crop(body);
-      const fn = layer.span.layer.function;
-      const piece: CutPiece = {
-        elementId: wall.id,
-        materialId: layer.span.layer.materialId,
-        core: fn === 'core',
-        fn,
-        layer: i,
-        ...(h.bands.length === 1 ? {} : { bandIndex: b.band }),
-        shapes,
-        band: vertical(u0, bottom, top, u1 - u0),
-      };
-      return [
-        ...(shapes.length ? [{ layer: i, piece }] : []),
-        ...lintelPieces(wall.id, fn, parts, lintels, [u0, u1], crop),
-      ];
+      const split = splitLintels(whole, lintels);
+      const shapes = crop(split.body);
+      parts.push(...lintelPieces(wall.id, fn, split.parts, lintels, [u0, u1], crop));
+      const piece: CutPiece = { ...base, shapes, band: vertical(u0, bottom, top, u1 - u0) };
+      return shapes.length ? [{ layer: i, piece }] : [];
     });
+    return [...withWraps(i, own, openings.wraps(i), base, crop), ...parts];
   });
 }
 

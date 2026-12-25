@@ -2,8 +2,9 @@
 // připomínka uživatele 2026-12-10 „u ostění se nestane vůbec nic … v půdorysu ani ve 3D“.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
-import { openingCuts3d } from '../opening/cutters.ts';
+import { openingCuts3d } from '../reveal/solid.ts';
 import { fixture } from '../testing/fixture.ts';
+import { wallSection } from '../wall/queries.ts';
 import { drawView } from '../view/draw-view.ts';
 import { fillPlanSlice, profileOf } from './cut.ts';
 import { fillPlace } from './place.ts';
@@ -18,7 +19,10 @@ function setup(wallType: string) {
   // Půdorys stěny u otvoru (výplně a čáry vrstev, které nese stěna, ne okno).
   const plan = () =>
     JSON.stringify(drawView(f.model, f.viewId).primitives.filter((p) => p.source.elementId === w));
-  const cut3d = () => JSON.stringify(openingCuts3d(f.model, f.model.openings[id]!, f.wall(w)).cutters);
+  const cut3d = () => {
+    const { cutters } = openingCuts3d(f.model, f.model.openings[id]!, f.wall(w));
+    return JSON.stringify(wallSection(f.model, f.wall(w)).layers.map((_, i) => cutters(i)));
+  };
   return { f, typeId: t as string, plan, cut3d };
 }
 

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
-import { openingCutters } from '../opening/cutters.ts';
 import { fixture } from '../testing/fixture.ts';
 import { wallJunction } from '../junction/wall.ts';
+import { clearInSection } from '../reveal/section.ts';
+import { sectionFrame } from '../section/frame.ts';
+import type { Section } from '../section/types.ts';
+import { wallSection } from '../wall/queries.ts';
 import { fillPlanSlice } from './cut.ts';
 import { fillPlace } from './place.ts';
 
@@ -64,13 +67,23 @@ describe('katalog okna-dveře 6, 10, 11: osazení, tvar a ostění', () => {
     expect([Math.min(...xs), Math.max(...xs)]).toEqual([-100, 1000]);
   });
 
-  it('katalog okna-dveře 10: půlkruhové okno řeže stěnu schodovitě po pásech, obdélník jedním hranolem', () => {
-    const rect = setup();
-    expect(openingCutters(rect.f.model, rect.op(), rect.f.wall(rect.w))).toHaveLength(1);
-    const arch = setup('okno-oblouk');
-    const cs = openingCutters(arch.f.model, arch.op(), arch.f.wall(arch.w));
-    expect(cs.length).toBeGreaterThan(8);
-    expect(cs[0]!.bottom).toBe(900);
-    expect(cs[cs.length - 1]!.top).toBe(900 + 1800);
+  it('katalog okna-dveře 10: řez podél stěny půlkruhovým oknem má přesný oblouk (O1, dřív schody po pásech)', () => {
+    const hole = (template: string) => {
+      const { f, op, w } = setup(template);
+      // Rovina řezu středem tloušťky stěny, pohled kolmo na ni.
+      const { ref, opp } = wallSection(f.model, f.wall(w)).faces;
+      const y = (ref + opp) / 2;
+      const cut = { kind: 'section', points: [vec(-500, y), vec(5500, y)], depth: null };
+      return clearInSection(f.model, f.wall(w), op(), sectionFrame(cut as unknown as Section));
+    };
+    expect(hole('okno-1k').map((r) => r.outer.length)).toEqual([4]);
+    const ring = hole('okno-oblouk')[0]?.outer;
+    const zs = ring!.map((q) => q.y);
+    expect([Math.min(...zs), Math.max(...zs)]).toEqual([900, 900 + 1800]);
+    const xs = ring!.map((q) => q.x);
+    const w = Math.max(...xs) - Math.min(...xs);
+    // Obdélník pod půlkruhem + půlkruh z 24 úseček.
+    const half = 12 * (w / 2) ** 2 * Math.sin(Math.PI / 24);
+    expect(area([...ring!])).toBeCloseTo(w * (1800 - w / 2) + half, 0);
   });
 });

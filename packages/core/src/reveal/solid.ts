@@ -1,0 +1,196 @@
+// Ostění otvoru ve 3D (O1): výřez pro každou vrstvu stěny podle toho, kam v ostění sahá, a zalomené kousky vrstev
+// jako uzavřená tělesa z materiálu své vrstvy. Kouty oblouku a šikminy vyplní window/cut-3d.ts. Z téhož výpočtu
+// (build.ts) kreslí i půdorys a řez, tělesa bere i export IFC.
+import type { Vec2 } from '../geometry/index.ts';
+import type { Model } from '../model/types.ts';
+import { openingFootprint } from '../opening/footprint.ts';
+import { openingLevels } from '../opening/geometry.ts';
+import { arcStep, densifyRing } from '../opening/jamb-map.ts';
+import type { Opening } from '../opening/types.ts';
+import type { Wall } from '../wall/types.ts';
+import type { FillCutter } from '../window/cut.ts';
+import { shapedCuts3d, type EdgeMask, type WallFiller } from '../window/cut-3d.ts';
+import { planPoint, planRing, type FillPlace } from '../window/place.ts';
+import { isCorner, outward } from '../window/solid-geom.ts';
+import { openingReveal, type OpeningReveal, type RevealPart } from './build.ts';
+import { placeOf } from './place-of.ts';
+import { depthSteps, ringAt } from './ring.ts';
+import type { Inset } from './stack.ts';
+
+export interface RevealCuts3d {
+  /** Hranoly výřezu pro vrstvu `layer` (index vrstvy jako ve wallGeometry). */
+  readonly cutters: (layer: number) => readonly FillCutter[];
+  readonly fillers: readonly WallFiller[];
+  readonly edgeMask?: EdgeMask;
+}
+
+type P3 = [number, number, number];
+
+/** Dva obrysy se stejným počtem bodů zhuštěné tak, aby sledovaly oblouk stěny. */
+function dense(p: FillPlace, outer: readonly Vec2[], inner: readonly Vec2[]) {
+  const pairs = outer.map((q, i) => ({ o: q, i: inner[i] as Vec2 }));
+  const mix = (a: Vec2, b: Vec2, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  return densifyRing(
+    pairs,
+    arcStep(p.wall.path),
+    (q) => q.o.x,
+    (a, b, t) => ({ o: mix(a.o, b.o, t), i: mix(a.i, b.i, t) }),
+  );
+}
+
+const onLine = (a: Vec2, b: Vec2, q: Vec2) =>
+  Math.abs((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)) < 1e-3 * Math.hypot(b.x - a.x, b.y - a.y);
+
+type Pair = { readonly o: Vec2; readonly i: Vec2 };
+
+/** Uzavřený prstenec mezi vnějším a vnitřním obrysem v hloubkách `va`–`vb` (obrysy se po hloubce smí měnit). */
+function tube(p: FillPlace, a: readonly Pair[], b: readonly Pair[], va: number, vb: number): number[] {
+  const mesh: number[] = [];
+  const w = (q: Vec2, v: number): P3 => {
+    const pt = planPoint(p, q.x, v);
+    return [pt.x, pt.y, p.bottom + q.y];
+  };
+  const quad = (q0: P3, q1: P3, q2: P3, q3: P3) => mesh.push(...q0, ...q1, ...q2, ...q0, ...q2, ...q3);
+  a.forEach((p0, k) => {
+    const n = (k + 1) % a.length;
+    const [p1, q0, q1] = [a[n] as Pair, b[k] as Pair, b[n] as Pair];
+    const strip = (x: Vec2, y: Vec2, x1: Vec2, y1: Vec2) => quad(w(x, va), w(y, va), w(y1, vb), w(x1, vb));
+    // Hrana bez vrstvy (podlaha dveří, parapet s deskou): prstenec je tu otevřený, zbudou jen paty boků.
+    if (onLine(p0.o, p1.o, p0.i) && onLine(p0.o, p1.o, p1.i)) {
+      strip(p0.o, p0.i, q0.o, q0.i);
+      strip(p1.i, p1.o, q1.i, q1.o);
+      return;
+    }
+    strip(p0.o, p1.o, q0.o, q1.o);
+    strip(p1.i, p0.i, q1.i, q0.i);
+    quad(w(p0.o, va), w(p0.i, va), w(p1.i, va), w(p1.o, va));
+    quad(w(q0.o, vb), w(q1.o, vb), w(q1.i, vb), w(q0.i, vb));
+  });
+  return outward(mesh);
+}
+
+const same = (a: readonly Vec2[], b: readonly Vec2[]) =>
+  a.length === b.length && a.every((q, i) => Math.hypot(q.x - (b[i]?.x ?? 0), q.y - (b[i]?.y ?? 0)) < 0.01);
+
+/** Hrany líce zalomeného kousku: rohy po hloubce a obrys tam, kde se ostění láme nebo končí. */
+function faceEdges(
+  p: FillPlace,
+  steps: readonly { a: Vec2[]; b: Vec2[]; va: number; vb: number }[],
+  seam: number,
+) {
+  const edges: number[] = [];
+  const w = (q: Vec2, v: number): P3 => {
+    const pt = planPoint(p, q.x, v);
+    return [pt.x, pt.y, p.bottom + q.y];
+  };
+  const loop = (pts: readonly Vec2[], v: number) =>
+    densifyRing(
+      pts,
+      arcStep(p.wall.path),
+      (q) => q.x,
+      (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }),
+    ).forEach((q, i, all) => edges.push(...w(q, v), ...w(all[(i + 1) % all.length] as Vec2, v)));
+  steps.forEach((s, k) => {
+    s.a.forEach((q, i) => {
+      if (isCorner(s.a, i)) edges.push(...w(q, s.va), ...w(s.b[i] as Vec2, s.vb));
+    });
+    const [prev, next] = [steps[k - 1], steps[k + 1]];
+    if (s.va !== seam && !(prev && same(prev.b, s.a))) loop(s.a, s.va);
+    if (s.vb !== seam && !(next && same(next.a, s.b))) loop(s.b, s.vb);
+  });
+  return edges;
+}
+
+function wrapFiller(r: OpeningReveal, w: RevealPart): WallFiller {
+  const p = r.place;
+  const [outer, inner] = [r.profile(w.from), r.profile(w.to)];
+  const breaks = [...new Set([...outer.breaks, ...inner.breaks])].sort((a, b) => a - b);
+  const steps = depthSteps({ ...outer, breaks }, w.v0, w.v1).map(([va, vb]) => {
+    const e = Math.min(1e-3, (vb - va) / 4);
+    const at = (pr: typeof outer, v: number) => ringAt(pr, v);
+    return {
+      va,
+      vb,
+      oa: at(outer, va + e),
+      ob: at(outer, vb - e),
+      a: at(inner, va + e),
+      b: at(inner, vb - e),
+    };
+  });
+  const mesh = steps.flatMap((s) => tube(p, dense(p, s.oa, s.a), dense(p, s.ob, s.b), s.va, s.vb));
+  return { layer: w.layer, mesh, edges: faceEdges(p, steps, seamOf(w)), reveal: w.kind };
+}
+
+/** Hloubka, kde zalomený kousek navazuje na svou vrstvu (čára se tam nekreslí). */
+const seamOf = (w: RevealPart): number => (w.side === 'exterior' ? w.v0 : w.v1);
+
+/** Skryje hranu vrstvy na styku s jejím zalomeným kouskem – omítka jde z líce do ostění plynule. */
+function seamMask(r: OpeningReveal): EdgeMask | null {
+  if (!r.parts.length) return null;
+  const seams = r.parts.map((w) => {
+    const v = seamOf(w);
+    return { v, ring: ringAt(r.profile(w.to), Math.min(w.v1 - 1e-3, Math.max(w.v0 + 1e-3, v))) };
+  });
+  const near = (q: Vec2, a: Vec2, b: Vec2) => {
+    const d = { x: b.x - a.x, y: b.y - a.y };
+    const t = Math.min(
+      1,
+      Math.max(0, ((q.x - a.x) * d.x + (q.y - a.y) * d.y) / (d.x * d.x + d.y * d.y || 1)),
+    );
+    return Math.hypot(q.x - a.x - d.x * t, q.y - a.y - d.y * t) < 0.5;
+  };
+  return (q) => {
+    const at = placeOf(r.place, { x: q[0], y: q[1] });
+    const z = { x: at.x, y: q[2] - r.place.bottom };
+    return seams.some(
+      (s) =>
+        Math.abs(at.y - s.v) < 0.5 &&
+        s.ring.some((a, i) => near(z, a, s.ring[(i + 1) % s.ring.length] as Vec2)),
+    );
+  };
+}
+
+/** Obdélníkový výřez zmenšený o vrstvy v ostění. */
+function boxCutter(p: FillPlace, inset: Inset, over: readonly [number, number]): FillCutter {
+  const [x0, x1] = [inset.side, p.width - inset.side];
+  return {
+    footprint: planRing(p, [
+      { x: x0, y: -over[0] },
+      { x: x1, y: -over[0] },
+      { x: x1, y: p.thickness + over[1] },
+      { x: x0, y: p.thickness + over[1] },
+    ]),
+    bottom: p.bottom + inset.bottom,
+    top: p.bottom + p.height - inset.side,
+  };
+}
+
+/** Výřez otvoru a výplně z materiálu vrstev pro 3D tělesa stěny. */
+export function openingCuts3d(model: Model, o: Opening, wall: Wall): RevealCuts3d {
+  const r = openingReveal(model, o, wall);
+  if (!r) {
+    const cut = [{ footprint: openingFootprint(model, o, wall), ...openingLevels(model, o, wall) }];
+    return { cutters: () => cut, fillers: [] };
+  }
+  const wraps = r.parts.map((w) => wrapFiller(r, w));
+  const seams = seamMask(r);
+  if (r.shaped) {
+    const c = shapedCuts3d(
+      r.place,
+      r.layers.map((l, i) => ({
+        layer: l.index,
+        range: r.range(i),
+        profile: r.profile(r.stack.own[i] ?? { side: 0, bottom: 0 }),
+      })),
+    );
+    const masks = [c.edgeMask, seams].filter((m): m is EdgeMask => !!m);
+    return {
+      cutters: c.cutters,
+      fillers: [...c.fillers, ...wraps],
+      ...(masks.length ? { edgeMask: (q) => masks.some((m) => m(q)) } : {}),
+    };
+  }
+  const { over } = r.profile({ side: 0, bottom: 0 });
+  const cuts = r.stack.own.map((own) => [boxCutter(r.place, own, over)]);
+  return { cutters: (i) => cuts[i] ?? [], fillers: wraps, ...(seams ? { edgeMask: seams } : {}) };
+}

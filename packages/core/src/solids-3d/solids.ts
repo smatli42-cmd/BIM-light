@@ -6,12 +6,13 @@ import type { Id } from '../ids/global-id.ts';
 import { wallLayerSlabCuts } from '../junction/slab-wall.ts';
 import { materialOpacity } from '../material/opacity.ts';
 import type { Model } from '../model/types.ts';
-import { openingCuts3d } from '../opening/cutters.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingsOf } from '../opening/geometry.ts';
+import { openingCuts3d } from '../reveal/solid.ts';
 import { layerLevels, wallHeight } from '../wall-height/resolve.ts';
 import { wallGeometryBands, type WallBandGeometry } from '../wall/geometry-bands.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
+import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import type { WallFiller } from '../window/cut-3d.ts';
 import { GLASS_OPACITY } from '../window/prisms.ts';
@@ -49,14 +50,15 @@ export interface Solid {
   readonly edgeMask?: (q: readonly [number, number, number]) => boolean;
 }
 
-/** Výřezy otvorů stěny, výplně koutů a místa bez hran (okna s obloukem). */
+/** Výřezy otvorů stěny po vrstvách skladby, výplně koutů a místa bez hran (okna s obloukem). */
 export function cutsOf(model: Model, wall: Wall) {
   const cuts = openingsOf(model, wall.id).map((o) => openingCuts3d(model, o, wall));
   const masks = cuts.flatMap((c) => (c.edgeMask ? [c.edgeMask] : []));
   const edgeMask = masks.length
     ? (q: readonly [number, number, number]) => masks.some((m) => m(q))
     : undefined;
-  return { cutters: cuts.flatMap((c) => c.cutters), fillers: cuts.flatMap((c) => c.fillers), edgeMask };
+  const layers = wallSection(model, wall).layers.map((_, i) => cuts.flatMap((c) => c.cutters(i)));
+  return { cutters: layers, fillers: cuts.flatMap((c) => c.fillers), edgeMask };
 }
 
 /** Kouty otvoru s obloukem / kruhem vrácené z materiálu vrstvy (hladký líc, window/cut-3d.ts v jádře). */
@@ -88,7 +90,12 @@ function fillerSolids(
 }
 
 /** Tělesa vrstev stěny v jednom výškovém pásu napojení (wallGeometryBands v jádře). */
-function bandSolids(model: Model, wall: Wall, b: WallBandGeometry, cutters: readonly Cutter[]): Solid[] {
+function bandSolids(
+  model: Model,
+  wall: Wall,
+  b: WallBandGeometry,
+  cutters: readonly (readonly Cutter[])[],
+): Solid[] {
   const g = b.geometry;
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
@@ -96,7 +103,7 @@ function bandSolids(model: Model, wall: Wall, b: WallBandGeometry, cutters: read
     const [bottom, top] = [Math.max(l.bottom, b.bottom), Math.min(l.top, b.top)];
     // Uložení stropu (jádro, junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně.
     const slabCuts = wallLayerSlabCuts(model, wall.id, i, b.band);
-    const sliced = sliceLayer(layer.polygons, bottom, top, [...cutters, ...slabCuts]);
+    const sliced = sliceLayer(layer.polygons, bottom, top, [...(cutters[i] ?? []), ...slabCuts]);
     // Stěna pod střechou (střechy S3): šikmý vršek po rovinách střechy.
     const roofed = roofClippedLayer(model, wall, sliced, l.flatTop);
     const slabs = roofed?.slabs ?? sliced;

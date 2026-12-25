@@ -32,7 +32,7 @@ export interface WallLayer {
   readonly variable?: LayerVariable;
   /**
    * Zalamuje se vrstva do ostění otvoru (O1)? Chybí = podle funkce: povrch u líce a vnější izolace ano, jádro
-   * a vnitřní izolace ne (opening/reveal-stack.ts).
+   * a vnitřní izolace ne (reveal/stack.ts).
    */
   readonly reveal?: LayerReveal;
 }

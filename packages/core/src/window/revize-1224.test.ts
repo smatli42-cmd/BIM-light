@@ -1,7 +1,7 @@
 // Nálezy revize 2026-12-24 u oken a otvorů (docs/revize/2026-12-24-vykresy-stavba.md).
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
-import { overlapCutters } from '../opening/overlap-cuts.ts';
+import { openingCuts3d } from '../reveal/solid.ts';
 import { fixture } from '../testing/fixture.ts';
 import { wallAt } from '../testing/junction.ts';
 import { wallSection } from '../wall/queries.ts';
@@ -37,8 +37,13 @@ describe('RV-47', () => {
   it('revize 12-24 RV-47: lichoběžníková stěna: přetažení zateplení ve 3D a řezu sahá na celou izolaci (150 mm)', () => {
     const { f, a, o } = setup(false);
     const ins = wallSection(f.model, f.wall(a), undefined, 2950 / 6000).layers[2]!;
-    const ys = overlapCutters(f.model, o, f.wall(a))![0]!.footprint.map((q) => q.y);
-    expect(Math.min(...ys)).toBeCloseTo(Math.min(ins.from, ins.to), 0);
+    const cuts = openingCuts3d(f.model, o, f.wall(a));
+    const xs = (i: number) => cuts.cutters(i)[0]!.footprint.map((q) => q.x);
+    // Díra v izolaci je užší o 30 mm na každé straně, pás v ostění začíná na její vnitřní hranici.
+    expect(Math.min(...xs(2)) - Math.min(...xs(1))).toBeCloseTo(30, 6);
+    const strip = cuts.fillers.find((x) => x.reveal === 'insulation')!;
+    const ys = strip.mesh.filter((_, i) => i % 3 === 1);
+    expect(Math.max(...ys)).toBeCloseTo(Math.min(ins.from, ins.to), 0);
   });
 });
 

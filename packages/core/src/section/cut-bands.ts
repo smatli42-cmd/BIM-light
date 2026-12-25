@@ -83,7 +83,13 @@ export function layerGroups(bands: readonly WallBandGeometry[]): Groups {
 
 /** Kousky stejné vrstvy slité do souvislých ploch (pořadí vrstev zachované). */
 export function mergeLayerPieces(pieces: readonly LayerPiece[], groups: Groups): CutPiece[] {
+  // Pás zateplení v ostění má vlastní směr šrafy, s vrstvou se neslévá.
+  const strips = pieces.filter((p) => p.piece.strip);
   const group = (p: LayerPiece) => groups.get(p.piece.bandIndex ?? 0)?.[p.layer] ?? 1e6 + p.layer;
-  const layers = [...new Set(pieces.map(group))].sort((a, b) => a - b);
-  return layers.flatMap((l) => merged(pieces.filter((p) => group(p) === l).map((p) => p.piece)));
+  const solid = pieces.filter((p) => !p.piece.strip);
+  const layers = [...new Set(solid.map(group))].sort((a, b) => a - b);
+  return [
+    ...layers.flatMap((l) => merged(solid.filter((p) => group(p) === l).map((p) => p.piece))),
+    ...strips.map((p) => p.piece),
+  ];
 }

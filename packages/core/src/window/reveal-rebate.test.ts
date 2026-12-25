@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
-import { fillCutters, profileOf, slicesAt } from './cut.ts';
-import { fillCuts3d } from './cut-3d.ts';
+import { openingCuts3d } from '../reveal/solid.ts';
+import { profileOf, slicesAt } from './cut.ts';
 import { fillPlace, planPoint } from './place.ts';
 import { sillOutlines, sillRing, sillSideOf } from './sill.ts';
 
@@ -13,34 +13,37 @@ function setup(template: string) {
   const w = f.line(vec(0, 0), vec(6000, 0), { typeId: f.type('Obvodová zateplená 465') });
   const [o, t] = f.run('window.place', { wallId: w, template, offset: 2000, openSide: 'ref' });
   const place = () => fillPlace(f.model, f.model.openings[o as string]!)!;
-  return { f, typeId: t as string, place, op: () => f.model.openings[o as string]! };
+  const cuts = () => openingCuts3d(f.model, f.model.openings[o as string]!, f.wall(w));
+  return { f, typeId: t as string, place, cuts };
 }
 
 describe('okna-dveře 11 / Rozhodl Code 37: zalomené ostění rozšíří otvor do stěny', () => {
   it('ozub nahoře vně i uvnitř: nad nadpražím jsou dva oddělené výřezy (u každého líce jeden)', () => {
-    const { f, typeId, place, op } = setup('okno-1k');
+    const { f, typeId, place, cuts } = setup('okno-1k');
     f.run('windowType.update', {
       typeId,
       reveals: { exterior: { kind: 'rebate', width: 40 }, interior: { kind: 'rebate', width: 40 } },
     });
     const p = place();
     expect(slicesAt(profileOf(p), p.height + 20)).toHaveLength(2);
-    const above = fillCutters(f.model, op())!.filter((c) => c.bottom >= p.bottom + p.height - 1e-6);
+    const above = cuts()
+      .cutters(1)
+      .filter((c) => c.bottom >= p.bottom + p.height - 1e-6);
     const bands = new Set(above.map((c) => c.bottom));
     expect(bands.size).toBeGreaterThan(0);
     for (const z of bands) expect(above.filter((c) => c.bottom === z)).toHaveLength(2);
   });
 
   it('kruhové okno: ozub nahoře nezvedne spodek otvoru (řez i 3D)', () => {
-    const { f, typeId, place, op } = setup('okno-kulate');
+    const { f, typeId, place, cuts } = setup('okno-kulate');
     f.run('windowType.update', { typeId, reveals: { exterior: { kind: 'rebate', top: false } } });
-    const low = (c: ReturnType<typeof fillCuts3d>) =>
+    const low = (c: ReturnType<typeof cuts>) =>
       JSON.stringify(
-        c!.fillers.map((x) => x.mesh.filter((_, i) => i % 3 === 2).filter((z) => z < place().bottom + 300)),
+        c.fillers.map((x) => x.mesh.filter((_, i) => i % 3 === 2).filter((z) => z < place().bottom + 300)),
       );
-    const before = low(fillCuts3d(f.model, op()));
+    const before = low(cuts());
     f.run('windowType.update', { typeId, reveals: { exterior: { top: true } } });
-    expect(low(fillCuts3d(f.model, op()))).toBe(before);
+    expect(low(cuts())).toBe(before);
     // U líce je otvor ve výšce 5 mm nad spodkem otevřený (dřív ho ozub nahoře posunul nahoru).
     const p = place();
     const ys = slicesAt(profileOf(p), p.height / 2 - 390).flatMap((poly) => poly.map((q) => q.y));

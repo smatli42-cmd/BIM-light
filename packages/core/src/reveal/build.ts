@@ -1,0 +1,152 @@
+// Ostění jednoho otvoru (O1): vrstvy stěny v místě otvoru, jejich dosah do ostění a zalomené kousky (stack.ts)
+// a tvar otvoru zmenšený o vrstvy (window/cut.ts, `profileOf` s posunem). Společný vstup pro půdorys (plan.ts),
+// řez a pohled (section.ts), 3D a IFC (solid.ts) i výkaz (area.ts). Počítá se z modelu, nic se neukládá.
+import { frameLayers, type FrameLayer } from '../junction/frame.ts';
+import type { Model } from '../model/types.ts';
+import { openingLevels, openingSpan, sillAboveStorey } from '../opening/geometry.ts';
+import {
+  insulationOverlapSetting,
+  insulationRevealSetting,
+  revealWrapSetting,
+} from '../opening/insulation-overlap.ts';
+import type { Opening } from '../opening/types.ts';
+import { wallSection } from '../wall/queries.ts';
+import { fracAt } from '../wall/taper.ts';
+import type { Wall } from '../wall/types.ts';
+import { isShaped, profileOf, type Profile } from '../window/cut.ts';
+import { fillPlace, type FillPlace } from '../window/place.ts';
+import { STRAIGHT, type WindowType } from '../window/types.ts';
+import { revealStack, type Inset, type RevealKind, type RevealSide, type RevealStack } from './stack.ts';
+
+/** Zalomený kousek vrstvy v souřadnicích otvoru: hloubky v0 < v1 od vnějšího líce. */
+export interface RevealPart {
+  readonly layer: number;
+  readonly kind: RevealKind;
+  readonly side: 'exterior' | 'interior';
+  readonly from: Inset;
+  readonly to: Inset;
+  readonly v0: number;
+  readonly v1: number;
+}
+
+export interface OpeningReveal {
+  /** Poloha ve stěně; prázdný otvor má zástupný typ bez rámu. */
+  readonly place: FillPlace;
+  /** Tvar okna nebo ostění jiné než obdélník s rovným ostěním. */
+  readonly shaped: boolean;
+  readonly layers: readonly FrameLayer[];
+  readonly stack: RevealStack;
+  readonly parts: readonly RevealPart[];
+  /** Hloubky vrstvy `i` od vnějšího líce [blíž, dál]. */
+  readonly range: (i: number) => readonly [number, number];
+  /** Tvar otvoru zmenšený o vrstvy v ostění. */
+  readonly profile: (inset: Inset) => Profile;
+}
+
+/** Zástupný typ prázdného otvoru: obdélník s rovným ostěním bez rámu. */
+const VOID_TYPE = {
+  kind: 'window',
+  shape: { kind: 'rect' },
+  frame: { width: 0, depth: 0, color: '', materialName: '', sash: 0 },
+  reveals: { exterior: STRAIGHT, interior: STRAIGHT },
+} as unknown as WindowType;
+
+function voidPlace(model: Model, o: Opening, wall: Wall): FillPlace {
+  const { s0, s1 } = openingSpan(o);
+  const { ref, opp } = wallSection(model, wall, undefined, fracAt(wall, (s0 + s1) / 2)).faces;
+  const [vExt, open] = [opp, ref];
+  const inward = open >= vExt ? 1 : -1;
+  const thickness = Math.abs(open - vExt);
+  return {
+    opening: o,
+    fill: { typeId: '', openSide: 'ref', mirror: false },
+    type: VOID_TYPE,
+    wall,
+    width: o.width,
+    height: o.height,
+    bottom: openingLevels(model, o, wall).bottom,
+    aboveFloor: sillAboveStorey(model, o, wall),
+    thickness,
+    vExt,
+    inward,
+    overExt: 0,
+    overInt: 0,
+    frameDepth: thickness / 2,
+    s0,
+    s1,
+    xAlongS: inward < 0,
+  };
+}
+
+/** Offsety líců rámu okna v otvoru (seřazené). */
+function frameFaces(p: FillPlace): [number, number] {
+  const a = p.vExt + p.inward * p.frameDepth;
+  const b = p.vExt + p.inward * (p.frameDepth + p.type.frame.depth);
+  return [Math.min(a, b), Math.max(a, b)];
+}
+
+/** Co se na jedné straně okna zalamuje; `board` = na spodní hraně leží parapetní deska nebo plech. */
+function sideOf(model: Model, p: FillPlace, side: 'exterior' | 'interior'): RevealSide {
+  const o = p.opening;
+  const board = o.fill
+    ? p.type.kind === 'door' || p.type.sills[side === 'exterior' ? 'outer' : 'inner'].on
+    : false;
+  return {
+    on: revealWrapSetting(model, o, side) === 'wall',
+    exterior: side === 'exterior',
+    overlap: o.fill && side === 'exterior' ? insulationOverlapSetting(model, o) : 0,
+    insulation: o.fill ? Math.max(insulationRevealSetting(model, o), insulationOverlapSetting(model, o)) : 0,
+    bottom: p.aboveFloor > 0 && !board,
+  };
+}
+
+const known = new WeakMap<Model, WeakMap<Opening, { wall: Wall; reveal: OpeningReveal | null }>>();
+
+/** Ostění průchozího otvoru `o` ve stěně `wall`; nika = null. Výsledek se pamatuje podle modelu. */
+export function openingReveal(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
+  let own = known.get(model);
+  if (!own) known.set(model, (own = new WeakMap()));
+  const hit = own.get(o);
+  if (hit?.wall === wall) return hit.reveal;
+  const reveal = build(model, o, wall);
+  own.set(o, { wall, reveal });
+  return reveal;
+}
+
+function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
+  if (o.kind !== 'through') return null;
+  const place = fillPlace(model, o) ?? voidPlace(model, o, wall);
+  const layers = frameLayers(model, wall, fracAt(wall, (place.s0 + place.s1) / 2));
+  const [ext, int] = [sideOf(model, place, 'exterior'), sideOf(model, place, 'interior')];
+  const outsideLow = place.inward > 0;
+  const stack = revealStack({
+    layers,
+    half: place.width / 2,
+    frame: o.fill ? frameFaces(place) : undefined,
+    wrap: model.wallTypes[wall.typeId]?.wrapOpenings,
+    low: outsideLow ? ext : int,
+    high: outsideLow ? int : ext,
+  });
+  const depthOf = (lo: number, hi: number): [number, number] => {
+    const [a, b] = [(lo - place.vExt) * place.inward, (hi - place.vExt) * place.inward];
+    return a <= b ? [a, b] : [b, a];
+  };
+  const profiles = new Map<string, Profile>();
+  return {
+    place,
+    shaped: isShaped(place),
+    layers,
+    stack,
+    parts: stack.wraps.map(({ lo, hi, low, ...w }) => {
+      const [v0, v1] = depthOf(lo, hi);
+      return { ...w, side: low === outsideLow ? 'exterior' : 'interior', v0, v1 };
+    }),
+    range: (i) => depthOf(layers[i]?.lo ?? 0, layers[i]?.hi ?? 0),
+    profile: (inset) => {
+      const key = `${inset.side}|${inset.bottom}`;
+      let pr = profiles.get(key);
+      if (!pr) profiles.set(key, (pr = profileOf(place, inset)));
+      return pr;
+    },
+  };
+}

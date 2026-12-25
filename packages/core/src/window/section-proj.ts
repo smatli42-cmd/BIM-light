@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { hasSash } from '../panel-grid/types.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
-import { frameInner, frameOuter, openingShape, sashInner, shapedGrid, viewedType } from './outline.ts';
+import { frameInner, frameOuter, sashInner, shapedGrid, viewedType } from './outline.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
@@ -21,14 +21,6 @@ function mapper(p: FillPlace, f: SectionFrame, v: number): ((q: Vec2) => Vec2) |
   const b = toFrame(f, bodyPoint(p, p.width, v));
   if (Math.abs(b.u - a.u) < 0.3 * p.width) return null;
   return (q) => ({ x: toFrame(f, bodyPoint(p, q.x, v)).u, y: p.bottom + q.y });
-}
-
-/** Obrys otvoru v pohledu (tvar okna) – nebo null (okno bokem / bez výplně / obdélník). */
-export function fillOpeningShape(model: Model, o: Opening, f: SectionFrame): Vec2[] | null {
-  const p = fillPlace(model, o);
-  if (!p || p.type.shape.kind === 'rect') return null;
-  const map = mapper(p, f, 0);
-  return map ? openingShape(viewedType(p.type, p.fill.mirror, p.width, p.height)).map(map) : null;
 }
 
 export interface FillElevation {

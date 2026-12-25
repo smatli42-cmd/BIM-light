@@ -3,7 +3,7 @@ import { vec, type Vec2 } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { fillPlace } from '../window/place.ts';
-import { openingCuts3d, openingCutters } from './cutters.ts';
+import { openingCuts3d } from '../reveal/solid.ts';
 
 /** Zateplená stěna 465 (omítka, zdivo 300, EPS 150) a okno; vrací plochu vrstvy izolace v řezu. */
 function setup() {
@@ -69,11 +69,11 @@ describe('pokyn uživatele 2026-11-30: zateplení přetažené přes rám okna (
     const wall = f.wall(o.hostId);
     const p = fillPlace(f.model, o)!;
     const cuts = openingCuts3d(f.model, o, wall);
-    expect(cuts.cutters).toHaveLength(2);
-    expect(Math.min(...cuts.cutters.map((c) => c.top))).toBeCloseTo(p.bottom + p.height - 30, 6);
-    expect(cuts.fillers).toHaveLength(1);
-    const layer = wallGeometry(f.model, wall, 1000).section.layers[cuts.fillers[0]!.layer]!;
-    expect(layer.layer.function).toBe('insulation');
-    expect(openingCutters(f.model, o, wall)).toHaveLength(2);
+    const { layers } = wallGeometry(f.model, wall, 1000).section;
+    const at = (fn: string) => layers.findIndex((l) => l.layer.function === fn);
+    expect(cuts.cutters(at('insulation'))[0]!.top).toBeCloseTo(p.bottom + p.height - 30, 6);
+    expect(cuts.cutters(at('core'))[0]!.top).toBeCloseTo(p.bottom + p.height, 6);
+    const strips = cuts.fillers.filter((x) => x.reveal === 'insulation');
+    expect(strips.map((x) => x.layer)).toEqual([at('insulation')]);
   });
 });

@@ -4,14 +4,10 @@
 // vytažené po hloubce vrstvy. Líc výplně je tak přesná křivka, ne schody po pásech. Půdorys a řez
 // zůstávají na pásech (cut.ts). Počítá se z modelu (základ 4), aplikace jen vykreslí.
 import type { Vec2 } from '../geometry/index.ts';
-import { frameLayers } from '../junction/frame.ts';
-import { fracAt } from '../wall/taper.ts';
-import type { Model } from '../model/types.ts';
-import { lengthAt, stationAt } from '../opening/along.ts';
+import { placeOf } from '../reveal/place-of.ts';
 import { arcStep } from '../opening/jamb-map.ts';
-import type { Opening } from '../opening/types.ts';
-import { bandCutters, bandLevels, isShaped, profileOf, type FillCutter, type Profile } from './cut.ts';
-import { fillPlace, planPoint, type FillPlace } from './place.ts';
+import { bandCutters, bandLevels, type FillCutter, type Profile } from './cut.ts';
+import { planPoint, type FillPlace } from './place.ts';
 
 /** Výplň koutu otvoru ve vrstvě stěny `layer` (index vrstvy jako ve wallGeometry). */
 export interface WallFiller {
@@ -20,13 +16,25 @@ export interface WallFiller {
   readonly mesh: number[];
   /** Hrany křivky na hranách výplně [x, y, z, x, y, z, …]. */
   readonly edges: number[];
+  /** Zalomený kousek vrstvy v ostění (omítka / zateplení, reveal/solid.ts); chybí = kout otvoru. */
+  readonly reveal?: 'finish' | 'insulation';
+}
+
+/** Skryje hrany stěny v bodech, kde vrátí true ([x, y, z] v mm). */
+export type EdgeMask = (q: readonly [number, number, number]) => boolean;
+
+/** Vrstva stěny u otvoru: hloubky od vnějšího líce a světlost, kterou v ní otvor má. */
+export interface LayerHole {
+  readonly layer: number;
+  readonly range: readonly [number, number];
+  readonly profile: Profile;
 }
 
 export interface FillCuts3d {
-  readonly cutters: FillCutter[];
+  readonly cutters: (layer: number) => readonly FillCutter[];
   readonly fillers: WallFiller[];
-  /** Skryje hrany stěny v koutech (obrys opsaného obdélníku): true = bod [x, y, z] leží ve výplni. */
-  readonly edgeMask?: (q: readonly [number, number, number]) => boolean;
+  /** Skryje hrany stěny v koutech (obrys opsaného obdélníku). */
+  readonly edgeMask?: EdgeMask;
 }
 
 const cross = (o: Vec2, a: Vec2, b: Vec2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -161,63 +169,73 @@ function layerFillers(p: FillPlace, pr: Profile, chain: Vec2[], sign: 1 | -1, va
   return { mesh, edges };
 }
 
-/** Výřez a výplně okna ve 3D, nebo null (bez výplně / obdélník bez ostění = běžný otvor). */
-export function fillCuts3d(model: Model, o: Opening): FillCuts3d | null {
-  const p = fillPlace(model, o);
-  if (!p || !isShaped(p)) return null;
-  const pr = profileOf(p);
-  if (p.type.shape.kind === 'rect') return { cutters: bandCutters(p, pr, bandLevels(p, pr)), fillers: [] };
+/** Obdélník opsaný obrysu světlosti. */
+function boxOf(pr: Profile): Profile {
   const xs = pr.outline.map((q) => q.x);
   const ys = pr.outline.map((q) => q.y);
   const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const box: Profile = {
-    ...pr,
-    outline: [
-      { x: x0, y: z0 },
-      { x: x1, y: z0 },
-      { x: x1, y: z1 },
-      { x: x0, y: z1 },
-    ],
-  };
-  const cutters = bandCutters(p, box, bandLevels(p, box, false));
-  const upper = hull(pr.outline, 1);
-  const lower = hull(pr.outline, -1);
-  const fillers = frameLayers(model, p.wall, fracAt(p.wall, (p.s0 + p.s1) / 2)).flatMap((l) => {
-    const [va, vb] = [(l.lo - p.vExt) * p.inward, (l.hi - p.vExt) * p.inward].sort((a, b) => a - b) as [
-      number,
-      number,
-    ];
-    const parts = [layerFillers(p, pr, upper, 1, va, vb), layerFillers(p, pr, lower, -1, va, vb)];
-    const mesh = parts.flatMap((x) => x.mesh);
-    return mesh.length ? [{ layer: l.index, mesh, edges: parts.flatMap((x) => x.edges) }] : [];
-  });
-  return { cutters, fillers, edgeMask: maskOf(p, pr, upper, lower) };
+  const outline = [
+    { x: x0, y: z0 },
+    { x: x1, y: z0 },
+    { x: x1, y: z1 },
+    { x: x0, y: z1 },
+  ];
+  return { ...pr, outline };
 }
 
-/** Bod je v koutě (mimo tvar otvoru o víc než 0,5 mm, ale v opsaném obdélníku). */
-function maskOf(p: FillPlace, pr: Profile, upper: Vec2[], lower: Vec2[]) {
-  const path = p.wall.path;
-  return (q: readonly [number, number, number]): boolean => {
-    const s = lengthAt(path, { x: q[0], y: q[1] });
-    const st = stationAt(path, s);
-    const off = (q[0] - st.point.x) * st.normal.x + (q[1] - st.point.y) * st.normal.y;
-    const v = (off - p.vExt) * p.inward;
-    if (v < -2 || v > pr.thickness + 2) return false;
-    const vv = Math.max(0, Math.min(pr.thickness, v));
-    const x = p.xAlongS ? s - p.s0 : p.s1 - s;
-    const z = q[2] - p.bottom;
-    const poly = [...shifted(upper, pr, vv, 1), ...shifted(lower, pr, vv, -1).reverse()];
-    const xs = poly.map((a) => a.x);
-    const zs = poly.map((a) => a.y);
-    const e = 1;
-    if (
-      x < Math.min(...xs) - e ||
-      x > Math.max(...xs) + e ||
-      z < Math.min(...zs) - e ||
-      z > Math.max(...zs) + e
-    )
-      return false;
-    return outsideBy(poly, { x, y: z }) > 0.5;
+/** Výřez a výplně koutů okna s tvarem nebo ostěním: každá vrstva má svou světlost (reveal/build.ts). */
+export function shapedCuts3d(p: FillPlace, layers: readonly LayerHole[]): FillCuts3d {
+  const rect = p.type.shape.kind === 'rect';
+  const cuts = new Map<number, FillCutter[]>();
+  const fillers: WallFiller[] = [];
+  const corners: Corner[] = [];
+  for (const { layer, range, profile: pr } of layers) {
+    const box = rect ? pr : boxOf(pr);
+    cuts.set(layer, bandCutters(p, box, bandLevels(p, box, false)));
+    if (rect) continue;
+    const [upper, lower] = [hull(pr.outline, 1), hull(pr.outline, -1)];
+    const [va, vb] = range;
+    const parts = [layerFillers(p, pr, upper, 1, va, vb), layerFillers(p, pr, lower, -1, va, vb)];
+    const mesh = parts.flatMap((x) => x.mesh);
+    if (mesh.length) fillers.push({ layer, mesh, edges: parts.flatMap((x) => x.edges) });
+    corners.push({ range, pr, upper, lower });
+  }
+  return {
+    cutters: (i) => cuts.get(i) ?? [],
+    fillers,
+    ...(rect ? {} : { edgeMask: maskOf(p, corners) }),
+  };
+}
+
+interface Corner {
+  readonly range: readonly [number, number];
+  readonly pr: Profile;
+  readonly upper: Vec2[];
+  readonly lower: Vec2[];
+}
+
+/**
+ * Bod v koutě některé vrstvy (mimo její světlost o víc než 0,5 mm, ale v opsaném obdélníku) hranu nemá; hrana
+ * na křivce kterékoli z vrstev v téže hloubce zůstane.
+ */
+function maskOf(p: FillPlace, corners: readonly Corner[]): EdgeMask {
+  return (q) => {
+    const at = placeOf(p, { x: q[0], y: q[1] });
+    const z = { x: at.x, y: q[2] - p.bottom };
+    const outs = corners.flatMap(({ range, pr, upper, lower }): number[] => {
+      if (at.y < range[0] - 2 || at.y > range[1] + 2) return [];
+      const v = Math.max(range[0], Math.min(range[1], at.y));
+      const poly = [...shifted(upper, pr, v, 1), ...shifted(lower, pr, v, -1).reverse()];
+      const [xs, zs] = [poly.map((a) => a.x), poly.map((a) => a.y)];
+      const e = 1;
+      const inBox =
+        z.x >= Math.min(...xs) - e &&
+        z.x <= Math.max(...xs) + e &&
+        z.y >= Math.min(...zs) - e &&
+        z.y <= Math.max(...zs) + e;
+      return inBox ? [outsideBy(poly, z)] : [];
+    });
+    return outs.some((d) => d > 0.5) && !outs.some((d) => Math.abs(d) <= 0.5);
   };
 }
 

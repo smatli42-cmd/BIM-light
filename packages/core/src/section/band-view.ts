@@ -16,6 +16,9 @@ import type { SectionFrame } from './frame.ts';
 /** Úsek stěny s jednou skladbou: půdorys a výšky. */
 export interface ViewBand {
   readonly geometry: WallGeometry;
+  /** Model a stěna v tomto pásu (vrstvy v ostění otvorů). */
+  readonly model: Model;
+  readonly wall: Wall;
   readonly bottom: number;
   readonly top: number;
   readonly flatTop: number;
@@ -26,13 +29,14 @@ export function viewBands(model: Model, wall: Wall): ViewBand[] {
   const h = wallHeight(model, wall);
   if (h.bands.length < 2) {
     const geometry = wallGeometry(model, wall, Number.NEGATIVE_INFINITY);
-    return [{ geometry, bottom: h.bottom, top: h.top, flatTop: h.flatTop }];
+    return [{ geometry, model, wall, bottom: h.bottom, top: h.top, flatTop: h.flatTop }];
   }
   return h.bands.map((b, i) => {
     const at = modelAtLevel(model, (b.bottom + b.top) / 2);
-    const geometry = wallGeometry(at, wallAtBand(model, wall, i), Number.NEGATIVE_INFINITY);
+    const own = wallAtBand(model, wall, i);
+    const geometry = wallGeometry(at, own, Number.NEGATIVE_INFINITY);
     const { flatTop } = layerLevels(h, -1, i);
-    return { geometry, bottom: b.bottom, top: b.top, flatTop };
+    return { geometry, model: at, wall: own, bottom: b.bottom, top: b.top, flatTop };
   });
 }
 
