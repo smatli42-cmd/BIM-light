@@ -24,7 +24,7 @@ trojúhelníků), počítá se jen po změně terénu, domu nebo polohy.
 Terén, parcely a poloha v S-JTSK: `packages/ifc/src/site.ts` a `georef.ts`, testy `site.test.ts` (čtení zpět web-ifc).
 Terén je `IfcGeographicElement` TERRAIN v `IfcSite`, poloha `IfcMapConversion` + `IfcProjectedCRS` EPSG:5514.
 
-## Hotovo – T1b vrstevnice, řez, pohled a kóty (2026-12-25, SCHEMA 163, čeká na schválení)
+## Hotovo – T1b vrstevnice, řez, pohled a kóty (2026-12-25, SCHEMA 163, schváleno 25. 12. 2026, v `main`)
 
 Náhled `nahledy/teren-t1b`, ukázka `?ukazka=teren-vykresy`, nápověda *Terén* a *Výškové kóty*.
 
