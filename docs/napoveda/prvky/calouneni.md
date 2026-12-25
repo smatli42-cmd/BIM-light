@@ -39,6 +39,26 @@ ten závisí na látce a na čalouníkovi. U vlastního tvaru se plocha potahu i
 [Čalouněný sedák a opěrák](napoveda:sestavy) přes víc skříněk má stejné obrázky vzorů: vyber díl a v **Rozměrech** klikni
 na vzor. **Hladká pěna** je výchozí.
 
+## Samostatný polštář nebo panel kamkoli
+
+**Čalouněný panel** je samostatný kus: nosná deska, pěna a potah s vlastní šířkou, výškou a tloušťkou (výchozí
+400 × 400 × 60). Vložíš ho nástrojem **Předmět › Čalouněný panel**; AI ho umí rovnou přidělat na místo. Vyzkoušej
+ve scéně [Čalouněný panel](ukazka:calouneny-panel).
+
+- **Na kteroukoli plochu:** dvířka, bok, příčka, záda, strop, dno, police, deska stolu – z obou stran – i na stěnu.
+  Jede se skříní i se stěnou a na jedné ploše jich může být víc.
+- **Přes hranu:** panel drží na jednom dílci a smí ho přesahovat, třeba přes boky dvou skříní vedle sebe. **Kontrola**
+  ohlásí jen skutečný problém: panel brání otevření dvířek, naráží do úchytky nebo do sousedního dílce.
+- **Mezi dvě skříně:** sedák nebo opěrák převezme šířku mezery (vůle 2 mm na každé straně) a při posunu skříně se
+  přizpůsobí. Když už nesedí, zůstane na místě a kontrola to řekne. Podpěry na bocích jsou ve výpisu.
+- **Opakování:** řada nebo mřížka stejných panelů souměrně podle osy plochy, jeden krok Zpět.
+
+V info boxu panelu je **Uložení**: vzdálenost od levé a spodní hrany, otočení v ploše, u sedáku výška sedu a tlačítko
+**Uvolnit**. Vzdálenosti platí při pohledu na plochu. Stejné panely mají stejné označení a ve výpisu jsou na jednom
+řádku; plochu potahu, pěnu a desku přidáš sloupci **Čalounění** a **Plocha potahu**.
+
+Vlastní tvar poslouží stejně: šablona s **Slouží jako › Čalounění desky** jde vložit i jako samostatný předmět.
+
 ## Vlastní tvar, který vzory neumí
 
 Čalouněním může být **kterýkoli tvar z editoru šablon**, i z víc dílů. Třeba opěrák s oblým okrajem a křídly (v ukázce
@@ -66,6 +86,8 @@ zadní strana předmětu dosedne na desku. Měkký povrch jde použít i v samos
 
 `cabinet.addFitting` a `cabinet.updateFitting` s druhem `upholstery`, u sestavy `assembly.addSharedPart`
 a `assembly.updateSharedPart`; vzory vypíše dotaz `cabinet.partTemplates`.
+Samostatný panel: `item.place` s `template: "cushionPanel"` a `mount` (plocha `face`, mezi skříně `between`), řada
+`item.array`, výpis `item.upholstery`, kontrola `cabinet.check`.
 
 ## Související
 

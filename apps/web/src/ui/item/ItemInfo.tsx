@@ -2,7 +2,10 @@
 // kusu generované z popisu šablony (základ 15 – rozsahy a volby z jádra), natočení, zrcadlení a výška.
 // Změna parametru mění jen tento kus (rozhodnutí uživatele 2026-12-12); hodnoty jdou do item.update.
 import {
+  betweenOf,
+  faceOf,
   fullParams,
+  isUpright,
   sourceKey,
   typeTemplate,
   type Item,
@@ -27,7 +30,16 @@ const OPTION_NAMES: Readonly<Record<string, string>> = {
   pedestal: 'Podnož',
   plinth: 'Sokl',
   legs: 'Nožky',
+  plain: 'Hladké',
+  channelsV: 'Svislé kanály',
+  channelsH: 'Vodorovné kanály',
+  squares: 'Prošité čtverce',
+  diamonds: 'Kosočtverce s knoflíky',
+  piped: 'Hladké s lemem',
 };
+
+/** Víc voleb se do řady tlačítek nevejde – seznam. */
+const MANY = 4;
 
 function ParamField({
   spec,
@@ -52,6 +64,19 @@ function ParamField({
           onChange={(e) => on(flag ? (e.currentTarget.checked ? 1 : 0) : e.currentTarget.checked)}
         />
         {spec.label}
+      </label>
+    );
+  if (spec.options && spec.options.length > MANY)
+    return (
+      <label>
+        {spec.label}
+        <select data-testid={testid} value={String(value)} onChange={(e) => on(e.currentTarget.value)}>
+          {spec.options.map((o) => (
+            <option key={o} value={o}>
+              {OPTION_NAMES[o] ?? o}
+            </option>
+          ))}
+        </select>
       </label>
     );
   if (spec.options)
@@ -120,14 +145,19 @@ function TypeSection(props: { s: Session; type: ItemType; it: Item; update: Upda
 }
 
 function PlaceSection({ it, update }: { it: Item; update: Update }) {
+  const face = faceOf(it);
+  const turned = !!betweenOf(it) || (!!face && isUpright(face.side));
   return (
     <Section title="Umístění">
-      <Num
-        label="Natočení (°)"
-        testid="item-rotation"
-        value={it.rotation}
-        on={(v) => update({ rotation: v })}
-      />
+      {/* Kus na svislé ploše a mezi skříněmi se otáčí s hostitelem, v ploše ho otočí Uložení. */}
+      {!turned && (
+        <Num
+          label="Natočení (°)"
+          testid="item-rotation"
+          value={it.rotation}
+          on={(v) => update({ rotation: v })}
+        />
+      )}
       <Num
         label="Výška nad podlahou (mm)"
         testid="item-elevation"

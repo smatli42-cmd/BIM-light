@@ -3,6 +3,25 @@
 Zadání: `docs/navrh-atyp-nabytek-2.md` (schváleno uživatelem 2026-12-15, Rozhodl Code 1–15 potvrzeny, A0
 zrušena, pořadí A1 → A2 → A3 → A4 → A5 → A6). Stabilní verze s PDF výkresu atypu po A1 + A2.
 
+## Čalouněný panel kamkoli (náhled `nahledy/calouneny-panel`, ukázka `?ukazka=calouneny-panel`)
+
+Zadání uživatele 2026-12-26, jádrová část etapy 4 menu nábytku. Akceptační list: 1 panel jako šablona předmětu,
+2 kterákoli plocha dílce z obou stran, 3 přesah a kontrola, 4 stěna, 5 sedák a opěrák mezi skříněmi, 6 řada a mřížka,
+7 kresba, výpis, IFC, 8 AI. Testy „STAV-nabytek-atyp / panel N“.
+
+### Rozhodl Code (k potvrzení)
+
+1. **Uložení:** ukládá se skutečná strana dílce (top, bottom, left, right, front, back); bez strany vodorovný dílec
+   nahoru, svislý ven. Vzdálenosti `edges` při pohledu na plochu, nezadaný směr = střed. Sklo a zrcadlo panel odmítne.
+2. **Přesah:** stačí, že na dílci leží 10 % rubu. Kontrola zkouší čela otevřená na 6, 50 a 100 %.
+3. **Stěna:** bez výšky spodek 500 mm. Panel odtažený víc než 300 mm od svislé plochy přejde na blízkou stěnu, nebo
+   zůstane volně s hláškou. Po rozdělení stěny drží na nové.
+4. **Mezi skříněmi:** mezera mezi dílci v pásmu panelu (bez čel), vůle 2 × 2 mm; sedák 450, opěrák 500 mm nad podlahou.
+   Skříně stejným směrem na jednom podlaží. Panel užší o víc než 10 mm už nedrží. Podpěry = 2 lišty délky panelu.
+5. **Stejné panely mají stejné označení** (jako stejné skříně) a rozměr šířka × výška × tloušťka, ať leží jakkoli.
+6. **Řada:** směr s víc kusy souměrně podle osy, bez rozteče stejné mezery; kusy jsou pak samostatné.
+7. **Rohy R** líce jdou nastavit zvlášť od zaoblení hran, i u čalounění dílců.
+
 ## A5b – Moje atypy (náhled `nahledy/moje-atypy`, ukázka `?ukazka=moje-atypy`)
 
 Zadání: návrh 3.13, A5 bod 5, kap. 6 body 1–5, P10. Akceptační list 1–8 a Rozhodl Code A5b-1 až A5b-8 schváleny

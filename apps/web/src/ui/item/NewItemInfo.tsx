@@ -35,7 +35,8 @@ const templateGroups = (m: Model): Group[] => {
     built.filter((t) => groupOf(templateOf(t).function) === g).map((t) => [t, templateOf(t).name] as const),
   ]);
   const own = Object.values(m.itemTemplates)
-    .filter((t) => !partMountOf(t))
+    // Šablona čalounění jde vložit i jako samostatný panel (STAV-nabytek-atyp / panel 1).
+    .filter((t) => !partMountOf(t) || partMountOf(t) === 'upholstery')
     .map((t) => [t.id, `${t.name} (vlastní)`] as const);
   return [...groups, ['Vlastní', own] as const].filter(([, xs]) => xs.length);
 };
