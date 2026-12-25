@@ -38,7 +38,7 @@ Náhled `nahledy/teren-t1b`, ukázka `?ukazka=teren-vykresy`, nápověda *Terén
 **Naměřeno** (ukázka `teren-vykresy`, 10 201 výšek, medián z 25 výpočtů bez mezipaměti): půdorys 32,5 ms (bez terénu
 2,2), řez 18,2 ms (16,9), pohled 14,8 ms (11,5). Po změně stěny se vrstevnice berou z paměti: půdorys 4,6 ms, řez 14,8 ms.
 
-## Čeká na schválení – T1c zaměření geodeta (2026-12-25, SCHEMA 166)
+## Hotovo – T1c zaměření geodeta (2026-12-25, SCHEMA 166, schváleno 25. 12. 2026, v `main`)
 
 Náhled `nahledy/teren-t1c`, ukázky `?ukazka=teren-zamereni` (vložené zaměření) a `?ukazka=teren-zamereni-soubor` (průvodce
 se zkušebními soubory), nápověda *Terén*.
