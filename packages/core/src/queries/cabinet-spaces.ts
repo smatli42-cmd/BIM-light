@@ -19,7 +19,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
   description:
     'Přihrádky skříně cabinetId: spaces (path = cesta pro cabinet.setSpace / splitSpace / setSpaceSize, ' +
     'x0 / x1 / z0 / z1 = světlost v pohledu na čelo v lokální soustavě skříně, width / height světlost, ' +
-    'shelves, front, hinge, drawers = počet zásuvek, drawerHeights = poměry výšek čel (null = stejné), overlay = druh pantu, handle = úchytka {kind, length} nebo null, rails = šatní tyče [{id, kind fixed / pullout, z = osa od spodku skříně, floor = nad podlahou, length}], fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
+    'shelves, pullOuts = výsuvné police, front, hinge, drawers = počet zásuvek, drawerHeights = poměry výšek čel (null = stejné), overlay = druh pantu, handle = úchytka {kind, length} nebo null, rails = šatní tyče [{id, kind fixed / pullout, z = osa od spodku skříně, floor = nad podlahou, length}], fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
     'dir cols / rows, frontOnly = jen čelo).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
@@ -43,6 +43,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
         width: r1(r.x1 - r.x0),
         height: r1(r.z1 - r.z0),
         shelves: panel.shelves,
+        pullOuts: panel.pullOuts ?? 0,
         front: panel.front,
         hinge: panel.hinge ?? null,
         drawers: panel.front === 'drawers' ? drawerCount(panel) : 0,

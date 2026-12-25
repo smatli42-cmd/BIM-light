@@ -2,7 +2,6 @@
 // čelo), sloučit, obsah (police, čelo), velikost (světlost; null = rovnoměrná, equal = srovnat na stejné).
 // Dílce se přestaví z přihrádek; zamčené a ruční dílce zůstanou. Každý příkaz = jeden krok Zpět.
 import {
-  drawerShare,
   DRAWER_HEIGHTS_SCHEMA,
   MAX_RUNNER,
   MIN_RUNNER,
@@ -17,6 +16,7 @@ import {
   withOversizeNotes,
   type HandleParam,
 } from './handle-type.ts';
+import { copies, withRail } from '../../cabinet/space-copies.ts';
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
@@ -73,35 +73,6 @@ export function change(
     if (e instanceof GridPathError) fail('invalid', e.message);
     throw e;
   }
-}
-
-/** Šatní tyč zapnout / vypnout (zkratka k cabinet.setRails): zapnutí přidá pevnou pod horní deskou. */
-function withRail(sp: CabinetSpace, on: boolean): CabinetSpace {
-  if (!on) return (({ rails: _r, ...x }) => x)(sp);
-  return sp.rails?.length ? sp : { ...sp, rails: [{ id: 't1', kind: 'fixed' }] };
-}
-
-/** Kopie přihrádky do n dílů; pár dvířek dělený na sloupce dá každému dílu jedna dvířka. */
-function copies(sp: CabinetSpace, dir: SplitDir, n: number, frontOnly = false): CabinetSpace[] {
-  // Vodorovně (připomínka uživatele – „dělí na víc částí“): díly nad sebou police nepřevezmou (dělí je
-  // příčka) a zásuvky se rozdělí; dělení jen čela police mezi díly rozdělí (žádná nezmizí). Svisle má
-  // každý sloupec police i zásuvky celé.
-  const share = (k: number, i: number) => Math.floor(k / n) + (i < k % n ? 1 : 0);
-  if (dir === 'rows') {
-    // Počet zásuvek se dělí, poměry výšek čel by k němu neseděly.
-    const { drawerHeights: _h, ...base } = sp;
-    return Array.from({ length: n }, (_, i) => ({
-      ...(i > 0 ? withRail(base, false) : base),
-      shelves: frontOnly ? share(sp.shelves, i) : 0,
-      ...(sp.pullOuts !== undefined && { pullOuts: frontOnly ? share(sp.pullOuts, i) : 0 }),
-      ...(sp.drawers !== undefined && { drawers: drawerShare(sp.drawers, n, i) }),
-    }));
-  }
-  return Array.from({ length: n }, (_, i): CabinetSpace => {
-    if (sp.front !== 'doors') return sp;
-    const hinge: DoorHinge = i < n / 2 ? 'left' : 'right';
-    return { ...sp, front: 'door', hinge };
-  });
 }
 
 export const cabinetSplitSpace = defineCommand<{
