@@ -106,6 +106,8 @@ export function SelectedPanel({ s, list, drafts }: { s: Session; list: readonly 
   const shown = {
     sill: common(list.map((p) => p.sill)),
     overlap: common(list.map((p) => p.overlap)),
+    insulationReveal: common(list.map((p) => p.insulationReveal)),
+    wrapExterior: common(list.map((p) => p.wraps.exterior)),
     mirror: common(list.map((p) => p.mirror)) ?? false,
   };
   return (

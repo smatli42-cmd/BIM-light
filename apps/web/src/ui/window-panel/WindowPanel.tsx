@@ -14,6 +14,7 @@ const PANEL_HELP: Readonly<Record<string, FieldHint>> = {
   ...HELP,
   sill: ['Výška nad podlahou', 'spodní hrana otvoru (parapet) nebo střešního okna; typ se nezmění.'],
   overlap: ['Zateplení přes rám', 'jen u těchto kusů; prázdné pole = podle typu.'],
+  'overlap insreveal': ['Zateplení v ostění', 'jen u těchto kusů; prázdné pole = podle typu.'],
   op: [
     'Otevírání tohoto kusu',
     'levé nebo pravé při pohledu zevnitř; obrátit = otevírat na druhou stranu stěny.',

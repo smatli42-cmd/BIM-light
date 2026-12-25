@@ -13,6 +13,7 @@ import type { Session } from '../../session/session.ts';
 import { NumField } from '../field-picture/NumField.tsx';
 import { mm } from '../field-picture/drawing.ts';
 import { Btn, Pick, Row, Value, type Option } from '../field-picture/parts.tsx';
+import { nameIn, REVEAL_WRAP_NAMES } from '../type-editor/window-types/options.ts';
 import { sampleType } from '../window-picture/tiles.ts';
 import { HandTiles } from './HandTiles.tsx';
 import { TypeField, type PanelSection, type TypeOptions } from './parts.tsx';
@@ -89,6 +90,55 @@ function Overlap({ s, list, ids }: { s: Session; list: readonly Piece[]; ids: st
   );
 }
 
+const SIDES = [
+  ['exterior', 'Vrstvy v ostění vně'],
+  ['interior', 'Vrstvy v ostění uvnitř'],
+] as const;
+const OWN_WRAPS: readonly Option[] = REVEAL_WRAP_NAMES;
+
+/** Napojení vrstev stěny do ostění jen u těchto kusů (O1); „z typu“ přepis zruší. */
+function Wraps({ s, list, ids }: { s: Session; list: readonly Piece[]; ids: string[] }) {
+  const run = (p: object) => s.run('opening.setReveal', { openingIds: ids, ...p });
+  const own = common(list.map((p) => p.insulationReveal ?? -1));
+  const type = common(list.map((p) => p.type.insulationReveal ?? 0));
+  return (
+    <>
+      <Row label="Zateplení v ostění" k="overlap insreveal" v="pl">
+        <NumField
+          testid="window-insulation-reveal"
+          value={own === -1 ? (type ?? 0) : own}
+          onSet={(insulation) => run({ insulation })}
+          {...(own === null
+            ? {}
+            : {
+                empty: {
+                  text: type === null ? 'z typu' : `z typu ${mm(type)}`,
+                  on: own === -1,
+                  onClear: () => run({ insulation: null }),
+                },
+              })}
+        />
+      </Row>
+      {SIDES.map(([side, label]) => {
+        const now = common(list.map((p) => p.wraps[side] ?? 'type'));
+        const ofType = common(list.map((p) => p.type.revealWrap?.[side] ?? 'wall'));
+        const name = ofType ? `z typu (${nameIn(REVEAL_WRAP_NAMES, ofType)})` : 'z typu';
+        return (
+          <Row key={side} label={label}>
+            <Pick
+              testid={`window-wrap-${side}`}
+              value={now ?? ''}
+              mixed={now === null}
+              options={[['type', name], ...OWN_WRAPS]}
+              onPick={(v) => run({ [side]: v })}
+            />
+          </Row>
+        );
+      })}
+    </>
+  );
+}
+
 const StatusRow = ({ list, onPick }: { list: readonly Piece[]; onPick: (v: string) => void }) => {
   const now = common(list.map((p) => p.status));
   return (
@@ -116,6 +166,7 @@ function WallPiece({ s, list, ids }: { s: Session; list: readonly Piece[]; ids: 
       )}
       <HandTiles s={s} list={list} ids={ids} />
       {framed && <Overlap s={s} list={list} ids={ids} />}
+      {framed && <Wraps s={s} list={list} ids={ids} />}
       <StatusRow list={list} onPick={(status) => update({ status })} />
     </>
   );

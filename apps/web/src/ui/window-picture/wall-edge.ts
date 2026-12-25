@@ -51,10 +51,23 @@ export function wallDepths(t: WindowType): WallDepths {
 
 export type EdgeSide = 'left' | 'right' | 'top';
 
-/** O kolik zateplení přesahuje do otvoru; 0 = rám leží před izolací, nebo stěna izolaci nemá. */
-export const insulationOver = (t: WindowType, d: WallDepths): number => {
-  const v = overlapOf(t);
+/** O kolik zateplení přesahuje přes rám; 0 = rám leží před izolací, stěna ji nemá, nebo se nezalamuje. */
+const overFrame = (t: WindowType, d: WallDepths): number => {
+  const v = t.revealWrap?.exterior === 'none' ? 0 : overlapOf(t);
   return v > 0 && d.insulation > 0 && d.front >= d.c0 - 1 ? v : 0;
+};
+
+/** Zateplení v ostění od hrany otvoru: přes rám, u hlouběji osazeného rámu aspoň zadaná tloušťka (jádro reveal/). */
+export function insulationPull(t: WindowType, d: WallDepths): number {
+  const over = overFrame(t, d);
+  const deep = d.insulation > 0 && d.front > d.c0 + 1 && !isFrameless(t) && t.revealWrap?.exterior !== 'none';
+  return Math.max(over > 0 ? t.joint + over : 0, deep ? (t.insulationReveal ?? 0) : 0);
+}
+
+/** Přesah přes rám pro kótu; 0, když zateplení v ostění drží jeho vlastní tloušťka. */
+export const insulationOver = (t: WindowType, d: WallDepths): number => {
+  const over = overFrame(t, d);
+  return over > 0 && insulationPull(t, d) <= t.joint + over ? over : 0;
 };
 
 /** Hloubka ostění od líce; 0 u zalomeného = až k rámu, šikmé jde k rámu vždy (window/cut.ts). */
@@ -78,8 +91,7 @@ export function openingEdge(t: WindowType, d: WallDepths, side: EdgeSide): P2[] 
   const { exterior: ex, interior: inn } = revealsAt(t, side);
   const outer = revealDepth(ex, d.front);
   const inner = d.total - revealDepth(inn, d.total - d.back);
-  const over = insulationOver(t, d);
-  const pull = over > 0 ? -(t.joint + over) : 0;
+  const pull = -insulationPull(t, d);
   const u = (v: number): number => {
     let r = v < d.c0 && v < d.front ? pull : 0;
     if (v < outer && ex.kind === 'rebate') r += ex.width;
@@ -97,6 +109,15 @@ export function openingEdge(t: WindowType, d: WallDepths, side: EdgeSide): P2[] 
       [u(b - 0.01), b],
     ];
   });
+}
+
+/** Pruh zateplení v ostění mezi zateplením stěny a rámem (souřadnice u, d); null = rám není hlouběji. */
+export function revealStrip(t: WindowType, d: WallDepths, side: EdgeSide): P2[] | null {
+  const pull = insulationPull(t, d);
+  if (!pull || d.front <= d.c0 + 1) return null;
+  const edge = openingEdge(t, d, side).filter(([, v]) => v >= d.c0 && v <= d.front);
+  const points = edge.slice(edge[0]?.[1] === d.c0 && edge[1]?.[1] === d.c0 ? 1 : 0);
+  return [...points, ...[...points].reverse().map(([u, v]): P2 => [u - pull, v])];
 }
 
 /** Mnohoúhelník vrstvy mezi hloubkami `a` a `b`, od hrany otvoru po `far` (v souřadnicích u, d). */

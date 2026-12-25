@@ -6,6 +6,7 @@ import {
   type LockKind,
   type PlacementRef,
   type Reveal,
+  type RevealWrap,
   type RoofRevealPlane,
   type RoofWindowSpec,
   type Rosette,
@@ -32,6 +33,11 @@ export const REVEALS: Named<Reveal['kind']> = [
   ['straight', 'rovné'],
   ['rebate', 'zalomené'],
   ['splay', 'šikmé'],
+];
+/** Napojení vrstev stěny do ostění (O1). */
+export const REVEAL_WRAP_NAMES: Named<RevealWrap> = [
+  ['wall', 'podle stěny'],
+  ['none', 'nezalamovat'],
 ];
 export const MOUNTS: Named<'standard' | 'recessed'> = [
   ['standard', 'standardní'],

@@ -14,6 +14,7 @@ import { elevation } from './elev.ts';
 import { plan } from './plan.ts';
 import { roofSection } from './roof-section.ts';
 import { section } from './section.ts';
+import { revealStrip, wallDepths } from './wall-edge.ts';
 
 const M = 'maketa-editor-typu';
 const model = buildSample(findSample('editor-typu-okna') as Sample, sequentialIds());
@@ -114,5 +115,20 @@ describe(`${M}: kresby z dat typu`, () => {
     expect(['sin', 'sout', 'lin'].map((k) => keysOf(draw(t, 'sc')).has(k))).toEqual([true, true, true]);
     expect(['sin', 'sout', 'lin'].map((k) => keysOf(draw(bare, 'sc')).has(k))).toEqual([false, false, false]);
     expect(keysOf(draw(byMark('O6'), 'sc')).has('rail')).toBe(true);
+  });
+});
+
+describe('navrh-nastaveni-zobrazeni / O1: zateplení v ostění v náhledu typu', () => {
+  it('navrh-nastaveni-zobrazeni / O1: rám hlouběji než zateplení ukáže pruh v ostění, „nezalamovat“ ho skryje', () => {
+    const t: WindowType = { ...byMark('O2'), placement: { ref: 'core', offset: 80 }, insulationReveal: 60 };
+    const width = (x: WindowType) => {
+      const us = (revealStrip(x, wallDepths(x), 'left') ?? []).map(([u]) => u);
+      return us.length ? Math.max(...us) - Math.min(...us) : 0;
+    };
+    expect(width(t)).toBe(60);
+    expect(width({ ...t, insulationReveal: 0 })).toBe(t.joint + 30);
+    expect(width({ ...t, placement: { ref: 'core', offset: 0 } })).toBe(0);
+    expect(width({ ...t, revealWrap: { exterior: 'none' } })).toBe(0);
+    expect(draw({ ...t, insulationReveal: 0 }, 'pl')).not.toBe(draw(t, 'pl'));
   });
 });

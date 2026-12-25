@@ -5,7 +5,7 @@ import { f1, line, poly, rad } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
 import { circle, corners, hatched, mapped, type Hatch, type Mapper } from './base.ts';
 import { isSolid, lintelHeight, picParts, type PicPanel } from './parts.ts';
-import { layerPolygon, openingEdge, type WallDepths } from './wall-edge.ts';
+import { layerPolygon, openingEdge, revealStrip, type WallDepths } from './wall-edge.ts';
 
 /** Spád vnějšího parapetu (praxe nejméně 3°, kreslí se 5°). */
 const FALL = Math.tan(rad(5));
@@ -73,6 +73,8 @@ function wallAbove(c: SectionScene): string {
     out += hatched(pts(d.c0, d.c1, lintel), c.id, 'c', 'lin linh linbear linmat');
     out += box(c, 'ws', [d.c0, d.c1], [top + lintel, top + far], 'core', 'm');
   } else out += hatched(pts(d.c0, d.c1), c.id, 'm', 'core');
+  const strip = revealStrip(t, d, 'top')?.map(([u, v]) => m(v, top + u));
+  if (strip) out += hatched(strip, c.id, 'i', 'overlap layers');
   return out + poly('pl', pts(d.c1, d.total));
 }
 

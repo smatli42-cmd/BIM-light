@@ -136,7 +136,10 @@ export function endsSection(c: LayerCtx, t: WallType): TypeSection {
           value={t.wrapEnds ?? 'both'}
           onPick={set('ends')}
         />
-        <Note>Zahýbají jen vrstvy s funkcí povrch. Zateplení přes rám a tvar ostění nastavuje typ okna.</Note>
+        <Note>
+          Platí pro povrchy; jednotlivou vrstvu zapneš nebo vypneš ve Skladbě (Zalomit do ostění). Zateplení
+          přes rám a tvar ostění nastavuje typ okna.
+        </Note>
       </>
     ),
   };

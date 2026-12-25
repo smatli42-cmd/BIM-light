@@ -1,12 +1,13 @@
 // Sekce okna a dveří ve stěně: Osazení a ostění, Parapety a zábradlí, Překlad.
-import { DEFAULT_LINTEL, type Reveal } from '@bim-light/core';
-import { Row, Sub } from '../../field-picture/parts.tsx';
+import { DEFAULT_INSULATION_OVERLAP, DEFAULT_LINTEL, type Reveal } from '@bim-light/core';
+import { NumField } from '../../field-picture/NumField.tsx';
+import { Row, Seg, Sub } from '../../field-picture/parts.tsx';
 import { MaterialPicker } from '../../materials/MaterialPicker.tsx';
 import { placeTile, revealTile } from '../../window-picture/tiles.ts';
 import { Check } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
 import { Choice, Num, type TypeCtx } from './controls.tsx';
-import { PLACES, REVEALS } from './options.ts';
+import { PLACES, REVEALS, REVEAL_WRAP_NAMES } from './options.ts';
 import { lintelSum, placeSum, sillsSum } from './summary.ts';
 
 const SIDES = [
@@ -56,6 +57,42 @@ function RevealFields({ c, side }: { c: TypeCtx; side: 'exterior' | 'interior' }
   );
 }
 
+const WRAP_SIDES = [
+  ['exterior', 'Vrstvy stěny vně'],
+  ['interior', 'Vrstvy stěny uvnitř'],
+] as const;
+
+/** Napojení vrstev stěny do ostění (O1): které vrstvy se zalamují, říká typ stěny. */
+function WrapFields({ c }: { c: TypeCtx }) {
+  const { t } = c;
+  return (
+    <>
+      <Row label="Zateplení v ostění" k="overlap insreveal" v="pl">
+        <NumField
+          testid="tf-insulation-reveal"
+          value={t.insulationReveal ?? 0}
+          onSet={(insulationReveal) => c.set({ insulationReveal })}
+        />
+      </Row>
+      {WRAP_SIDES.map(([side, label]) => (
+        <Row key={side} label={label} k={side === 'exterior' ? 'revex' : 'revin'} v="pl" box>
+          <Seg
+            label={label}
+            testid={`tf-wrap-${side}`}
+            options={REVEAL_WRAP_NAMES}
+            value={t.revealWrap?.[side] ?? 'wall'}
+            onPick={(v) => c.set({ revealWrap: { [side]: v } })}
+          />
+        </Row>
+      ))}
+      <p class="fp-note">
+        Zateplení v ostění platí, když je rám hlouběji než zateplení stěny; 0 = stejné jako přes rám. Které
+        vrstvy se do ostění zalomí, nastavuje typ stěny u vrstvy.
+      </p>
+    </>
+  );
+}
+
 function PlaceBody({ c }: { c: TypeCtx }) {
   const window = c.t.kind === 'window';
   return (
@@ -73,7 +110,17 @@ function PlaceBody({ c }: { c: TypeCtx }) {
         patch={(ref) => ({ placement: { ref } })}
       />
       <Num c={c} id="offset" />
-      {window && <Num c={c} id="overlap" />}
+      {window ? (
+        <Num c={c} id="overlap" />
+      ) : (
+        <Row label="Zateplení přes rám">
+          <NumField
+            testid="tf-overlap"
+            value={c.t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP}
+            onSet={(insulationOverlap) => c.set({ insulationOverlap })}
+          />
+        </Row>
+      )}
       {window && (
         <Check
           testid="tf-frameless"
@@ -90,6 +137,7 @@ function PlaceBody({ c }: { c: TypeCtx }) {
         <>
           <RevealFields c={c} side="exterior" />
           <RevealFields c={c} side="interior" />
+          <WrapFields c={c} />
         </>
       )}
     </>
@@ -102,7 +150,7 @@ export const placeSection = (c: TypeCtx): TypeSection => ({
   title: 'Osazení a ostění',
   sum: placeSum(c.t),
   view: 'pl',
-  keys: 'place off overlap revex revexw revexd revin revinw revind layers core',
+  keys: 'place off overlap insreveal revex revexw revexd revin revinw revind layers core',
   body: () => <PlaceBody c={c} />,
 });
 

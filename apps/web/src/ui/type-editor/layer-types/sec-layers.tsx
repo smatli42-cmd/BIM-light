@@ -25,6 +25,11 @@ const FUNCTIONS: readonly (readonly [LayerFunction, string])[] = [
   ['insulation', 'izolace'],
   ['finish', 'povrch'],
 ];
+const REVEALS: readonly Option[] = [
+  ['auto', 'auto'],
+  ['wrap', 'ano'],
+  ['stop', 'ne'],
+];
 const VARIABLES: readonly (readonly [LayerVariable | 'none', string])[] = [
   ['none', 'stálá'],
   ['slope', 've spádu'],
@@ -99,6 +104,18 @@ const wallDetail = (c: LayerCtx, i: number) => (
       on={c.layers[i]?.variable === 'slope'}
       onSet={(on) => updateLayer(c, i, { variable: on ? 'slope' : 'none' })}
     />
+    <Row label="Zalomit do ostění" box>
+      <Seg
+        label="Zalomit do ostění oken a dveří"
+        testid="layer-reveal"
+        options={REVEALS}
+        value={c.layers[i]?.reveal ?? 'auto'}
+        onPick={(reveal) => updateLayer(c, i, { reveal })}
+      />
+    </Row>
+    <Note>
+      <b>Auto</b> = povrch u líce a vnější zateplení ano, jádro a vnitřní izolace ne.
+    </Note>
   </>
 );
 

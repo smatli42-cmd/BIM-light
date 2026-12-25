@@ -9,6 +9,7 @@ import {
   type Id,
   type Model,
   type Opening,
+  type RevealWrap,
   type SlabOpening,
   type Status,
   type WindowType,
@@ -40,6 +41,9 @@ export interface Piece {
   readonly sill: number;
   /** Zateplení přes rám jen u tohoto kusu; null = podle typu. */
   readonly overlap: number | null;
+  /** Napojení vrstev v ostění a tloušťka zateplení jen u tohoto kusu; null = podle typu. */
+  readonly wraps: Readonly<Record<'exterior' | 'interior', RevealWrap | null>>;
+  readonly insulationReveal: number | null;
   readonly status: Status;
   readonly tag: string;
   readonly warnings: readonly string[];
@@ -59,6 +63,11 @@ function wallPiece(m: Model, o: Opening): Piece[] {
       mirror: o.fill.mirror,
       sill: tenth(openingSillHeight(m, o)),
       overlap: o.fill.insulationOverlap ?? null,
+      wraps: {
+        exterior: o.fill.revealWrap?.exterior ?? null,
+        interior: o.fill.revealWrap?.interior ?? null,
+      },
+      insulationReveal: o.fill.insulationReveal ?? null,
       status: o.status,
       tag: tagOf(m, o) ?? '',
       warnings: openingWarnings(m, o),
@@ -79,6 +88,8 @@ function roofPiece(m: Model, o: SlabOpening, rows: readonly RoofData[]): Piece[]
       mirror: o.fill.mirror,
       sill: roof.sill,
       overlap: null,
+      wraps: { exterior: null, interior: null },
+      insulationReveal: null,
       status: o.status,
       tag: o.fill.tag ?? '',
       warnings: roof.warnings,
@@ -138,7 +149,13 @@ export const handNames = (list: readonly Pick<Piece, 'type'>[]): Readonly<Record
 /** Typ, jak ho kus ukazuje v obrázku: jeho parapet, zateplení, zrcadlení a rozepsané hodnoty polí. */
 export function shownType(
   t: WindowType,
-  p: { readonly sill: number | null; readonly overlap: number | null; readonly mirror: boolean },
+  p: {
+    readonly sill: number | null;
+    readonly overlap: number | null;
+    readonly mirror: boolean;
+    readonly insulationReveal?: number | null;
+    readonly wrapExterior?: RevealWrap | null;
+  },
   drafts: Drafts,
 ): WindowType {
   const seen = p.mirror ? seenOutside(t) : t;
@@ -148,6 +165,8 @@ export function shownType(
     ...seen,
     sill: Math.max(0, sill),
     ...(overlap === undefined ? {} : { insulationOverlap: overlap }),
+    insulationReveal: drafts['window-insulation-reveal'] ?? p.insulationReveal ?? t.insulationReveal ?? 0,
+    ...(p.wrapExterior ? { revealWrap: { ...t.revealWrap, exterior: p.wrapExterior } } : {}),
   };
 }
 

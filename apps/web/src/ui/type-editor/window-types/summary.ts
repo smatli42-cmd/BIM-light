@@ -62,6 +62,7 @@ export function placeSum(t: WindowType): string {
     `${nameIn(PLACES, ref)}${off}`,
     t.kind === 'window' && (t.frameless ? 'bezrámové' : over),
     !t.frameless && `ostění ${kind(t.reveals.exterior)} / ${kind(t.reveals.interior)}`,
+    Object.values(t.revealWrap ?? {}).includes('none') && 'vrstvy se nezalamují',
   ]);
 }
 

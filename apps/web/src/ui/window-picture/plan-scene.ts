@@ -5,7 +5,7 @@ import { f1, line, poly, rad } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
 import { corners, hatched, mapped, type Hatch, type Mapper } from './base.ts';
 import { isSolid, picParts, sillSide, type PicPanel } from './parts.ts';
-import { layerPolygon, openingEdge, type WallDepths } from './wall-edge.ts';
+import { layerPolygon, openingEdge, revealStrip, type WallDepths } from './wall-edge.ts';
 
 export interface PlanScene {
   readonly t: WindowType;
@@ -51,6 +51,8 @@ function wall(c: PlanScene): string {
     };
     out += layer(0, d.plaster) + layer(d.plaster, d.c0, 'overlap layers', 'i');
     out += layer(d.c0, d.c1, 'core', 'm') + layer(d.c1, d.total);
+    const strip = revealStrip(t, d, side)?.map(([u, v]) => c.m(side === 'left' ? -u : t.width + u, v));
+    if (strip) out += hatched(strip, c.id, 'i', 'overlap layers');
   }
   return out;
 }

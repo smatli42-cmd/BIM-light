@@ -22,6 +22,10 @@ export const HELP: Readonly<Record<string, FieldHint>> = {
     'Přesah zateplení přes rám',
     'o kolik zateplení překrývá rám; praxe doporučuje nejméně 30 až 40 mm.',
   ],
+  'overlap insreveal': [
+    'Zateplení v ostění',
+    'nejmenší tloušťka zateplení v ostění, když je rám hlouběji než zateplení; 0 = jako přes rám.',
+  ],
   revex: ['Ostění vně', 'rovné, zalomené (otvor u líce širší) nebo šikmé; míra na stranu a hloubka od líce.'],
   'revex revexw': [
     'Ostění vně – na stranu',
