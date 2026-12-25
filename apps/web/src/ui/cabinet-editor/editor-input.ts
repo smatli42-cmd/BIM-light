@@ -32,6 +32,9 @@ import { editorToolOn } from '../../session/cabinet-tools.ts';
 import { lockTap, userDimTap, type DimMove } from './dim-drive.ts';
 import { edgeDragHost } from './edge-drag.ts';
 import { faceToolClick } from './face-tool.ts';
+import { insideToolClick } from './inside-tool.ts';
+import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
+import { menuPageOpen } from '../../session/cabinet-menu.ts';
 
 /** Klik do pohledu: číslo kóty → políčko; jinak výběr části (editorPick – Ctrl / Shift přidá). */
 export function click(
@@ -127,6 +130,7 @@ export function down(
   if (e.button !== 0) return null;
   if (placeBoardCutout(s, id, kind, v, q, e.altKey)) return (e.preventDefault(), null);
   if (faceToolClick(s, id, kind, v, q, e.shiftKey)) return (e.preventDefault(), null);
+  if (insideToolClick(s, id, kind, v, q)) return (e.preventDefault(), null);
   const tap = () => click(s, id, kind, v, q, e, ui);
   const host = dimToolOn(id) ? null : dragHost(s, id, kind, v, q, ui, tap);
   if (!host) return (tap(), null);
@@ -142,6 +146,8 @@ export function keyDown(s: Session, id: string, e: KeyboardEvent, ui?: Ui) {
   if (e.key === 'Escape' && escapeFaceTool(s, id)) return;
   if (e.key === 'Enter' && dimToolFinish(s, id, ui?.hover ?? null)) return e.preventDefault();
   if (e.key === 'Tab' && pickParentSpace(s, id)) e.preventDefault();
+  // Otevřenou stránku panelu zavře Esc okna, výběr zruší až další.
+  if (e.key === 'Escape' && menuPageOpen(id)) return;
   if (e.key === 'Escape' && !escapeDimTool(s, id)) pickSpaces(s, id, []);
 }
 
@@ -157,7 +163,7 @@ export function hover(
   shift = false,
 ): boolean {
   if (boardCutoutPlacing(id)) return ((ui.place = q), (ui.placeAlt = alt), true);
-  if (faceToolOf(id)) return ((ui.facePx = q), (ui.faceShift = shift), true);
+  if (faceToolOf(id) || insideToolOf(id)) return ((ui.facePx = q), (ui.faceShift = shift), true);
   const w = v.toWorld(q);
   const hit = dimToolOn(id) ? dimToolHit(s, id, kind, w, 8 / v.s) : null;
   const next = dimToolOn(id) ? (hit?.p ?? w) : null;

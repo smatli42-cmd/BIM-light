@@ -1,0 +1,99 @@
+// Záložka Přidat (maketa 1.1, 1.2, 1.4): přehled skupin, otevřená skupina, výsledky hledání, nebo jen to, co patří
+// k vybrané věci.
+import { menuOf, openMenuPage, pickKindOf } from '../../session/cabinet-menu.ts';
+import { CATALOG, GROUPS, isGroup, menuKind, OFFERS, SUB_NAMES, type SubId } from './catalog.ts';
+import type { MenuCtx } from './ctx.ts';
+import { GroupPage, SUB_PAGES } from './groups/index.tsx';
+import { dropPick } from './MenuHead.tsx';
+import { Act, Fn, Fns, Glyph, Grid, GroupTile, Note, Section } from './parts.tsx';
+import { searchFns } from './search.ts';
+import { usable } from './targets.ts';
+
+function Results({ x, query }: { x: MenuCtx; query: string }) {
+  const found = searchFns(x.s, x.c, query);
+  if (!found.length) return <Note>Nic takového tu není. Zkuste „police“, „polštář“ nebo „noha“.</Note>;
+  return (
+    <Grid>
+      {found.map((f) => (
+        <Fn key={f.id} x={x} id={f.id} note={GROUPS[f.group].name} />
+      ))}
+    </Grid>
+  );
+}
+
+/** Co jde připojit k vybrané věci; skupiny jen ty, které kus má. */
+function Offers({ x }: { x: MenuCtx }) {
+  const kind = pickKindOf(x.c);
+  if (!kind) return null;
+  const o = OFFERS[kind];
+  const groups = o.groups.filter((g) => CATALOG[menuKind(x.c)].includes(g));
+  const any = o.fns.some((id) => usable(x, id));
+  return (
+    <>
+      {any ? <Fns x={x} title={o.title} ids={o.fns} /> : <Note>K tomuhle dílu se nic nepřipojuje.</Note>}
+      {groups.length > 0 && (
+        <Section title="Další na stejné místo">
+          <Grid>
+            {groups.map((g) => (
+              <GroupTile key={g} x={x} g={g} />
+            ))}
+          </Grid>
+        </Section>
+      )}
+      <Act full testid="cm-all" run={() => dropPick(x)}>
+        Všechno, co jde přidat
+      </Act>
+    </>
+  );
+}
+
+/** Šipka zpět s názvem otevřené stránky; ze stránky ve skupině zpět do ní. */
+export const Back = ({ x, name, to = null }: { x: MenuCtx; name: string; to?: string | null }) => (
+  <button type="button" class="cp-b cm-zpet" data-testid="cm-back" onClick={() => openMenuPage(x.s, x.c, to)}>
+    <Glyph d="back" />
+    {name}
+  </button>
+);
+
+/** Skupina, do které podstránka patří. */
+const PARENT: Readonly<Record<SubId, 'cela' | 'desky'>> = {
+  posuvne: 'cela',
+  ohyby: 'desky',
+  profil: 'desky',
+  vyrezy: 'desky',
+  hrany: 'desky',
+};
+const isSub = (id: string | null): id is SubId => !!id && id in SUB_NAMES;
+
+export function AddTab({ x }: { x: MenuCtx }) {
+  const { page, query } = menuOf(x.c);
+  const picked = pickKindOf(x.c);
+  if (query && !page && !picked) return <Results x={x} query={query} />;
+  if (isSub(page)) {
+    const Body = SUB_PAGES[page];
+    return (
+      <>
+        <Back x={x} name={SUB_NAMES[page]} to={picked ? null : PARENT[page]} />
+        <Body x={x} />
+      </>
+    );
+  }
+  const all = CATALOG[menuKind(x.c)];
+  // V široké podobě je seznam skupin vlevo vždy vidět, takže vpravo je otevřená první skupina.
+  const g = isGroup(page) ? page : x.wide && !picked ? all[0] : null;
+  if (g)
+    return (
+      <>
+        {x.wide ? <h3 class="cm-nazev">{GROUPS[g].name}</h3> : <Back x={x} name={GROUPS[g].name} />}
+        <GroupPage x={x} g={g} />
+      </>
+    );
+  if (picked) return <Offers x={x} />;
+  return (
+    <Grid kind="kat">
+      {all.map((id) => (
+        <GroupTile key={id} x={x} g={id} />
+      ))}
+    </Grid>
+  );
+}

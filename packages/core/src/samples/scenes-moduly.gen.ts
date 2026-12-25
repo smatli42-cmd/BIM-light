@@ -61,6 +61,7 @@ export * as scenes_krov_vazby from './scenes-krov-vazby.ts';
 export * as scenes_krov from './scenes-krov.ts';
 export * as scenes_kuchyn from './scenes-kuchyn.ts';
 export * as scenes_materialy from './scenes-materialy.ts';
+export * as scenes_menu_nabytku from './scenes-menu-nabytku.ts';
 export * as scenes_menu_skupiny from './scenes-menu-skupiny.ts';
 export * as scenes_mistnost_odkaz from './scenes-mistnost-odkaz.ts';
 export * as scenes_mistnosti from './scenes-mistnosti.ts';

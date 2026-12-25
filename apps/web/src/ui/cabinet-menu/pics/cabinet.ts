@@ -1,5 +1,5 @@
 // Obrázky funkcí: otevřená skříň zepředu s hloubkou (jednobodová perspektiva) – deska, police, příčka, křídlo.
-import { D, L, n1, pg, R, type Draw, type P2 } from './base.ts';
+import { D, L, n1, pg, type Draw, type P2 } from './base.ts';
 
 export interface CabOpts {
   x0?: number;

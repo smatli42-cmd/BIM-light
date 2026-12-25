@@ -20,6 +20,8 @@ import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
 import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
 import { EditorPalette } from '../ui/cabinet-editor/EditorPalette.tsx';
+import { ShortcutPalette } from '../ui/cabinet-menu/ShortcutPalette.tsx';
+import { flag } from '../flags.ts';
 import { AssemblyPalette } from '../ui/assembly-editor/AssemblyPalette.tsx';
 import { TemplatePalette } from '../ui/template-editor/TemplatePalette.tsx';
 import { editedTemplate } from '../session/template-editor.ts';
@@ -79,7 +81,9 @@ function Palette({ s }: { s: Session }) {
   const t = editedTemplate(s);
   if (t) return <TemplatePalette key={t.id} s={s} t={t} />;
   if (a) return <AssemblyPalette key={a.id} s={s} a={a} />;
-  return c ? <EditorPalette key={c.id} s={s} c={c} /> : <ToolPalette s={s} />;
+  if (!c) return <ToolPalette s={s} />;
+  const CabinetPalette = flag('nabytek-menu') ? ShortcutPalette : EditorPalette;
+  return <CabinetPalette key={c.id} s={s} c={c} />;
 }
 
 /** Pracovní okno: běžné rozložení, nebo okno Editoru 2D přes celou plochu (ED2, přepínač ed2). */

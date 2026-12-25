@@ -1,0 +1,272 @@
+/* Levý panel nábytku podle schválené makety (docs/navrh-menu-nabytku/style.css, 1 rem = 12 px) a úzká paleta
+   zkratek. Pravidla panelu začínají .cab-r7-panel, aby přebila obecná pole a tlačítka panelů (controls.css);
+   dnešní pole uvnitř stránek (třídy cp-) mají styly v cabinet-panel.css a cabinet-fields.css. */
+.panel.cab-editor-props.cab-r7-panel:has(> .cm) {
+  overflow: hidden;
+}
+.cab-r7-panel .cm {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-size: var(--fs);
+}
+.cab-r7-panel .cm :is(h2, h3, p) {
+  margin: 0;
+}
+.cab-r7-panel .cm h3 {
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.cm-i {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hlava: obrázek, drobeček, název, koš a zrušení výběru. */
+.cm-hd {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr auto;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.9rem 1.1rem 0.6rem;
+}
+.cm-hd > .cm-pic {
+  width: 3.4rem;
+  height: 2.8rem;
+}
+.cab-r7-panel .cm-hd h2 {
+  color: var(--heading);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.cab-r7-panel .cm-hd p {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cab-r7-panel .cm-drob {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+}
+.cm-drob .cm-i {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.cm-drob:hover {
+  text-decoration: underline;
+}
+.cm-ak {
+  display: flex;
+}
+.cab-r7-panel .cm-x {
+  display: grid;
+  place-items: center;
+  width: var(--h-sm);
+  height: var(--h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+}
+.cab-r7-panel .cm-x:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* Přepínač: vybraná volba je bílá na šedém podkladu. */
+.cm-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 0 1.1rem 0.8rem;
+  padding: 0.2rem;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.cab-r7-panel .cm-seg > button {
+  height: 2.8rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+.cab-r7-panel .cm-seg > button:hover {
+  background: none;
+  color: var(--ink);
+}
+.cab-r7-panel .cm-seg > button[aria-pressed='true'] {
+  background: var(--btn);
+  box-shadow: var(--btn-shadow);
+  color: var(--ink);
+}
+
+.cm-najdi {
+  position: relative;
+  margin: 0 1.1rem 0.8rem;
+}
+.panel.cab-editor-props.cab-r7-panel .cm .cm-najdi input {
+  width: 100%;
+  height: 3rem;
+  min-height: 0;
+  padding: 0 0.9rem 0 2.9rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.cm-najdi .cm-i {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.9rem;
+  color: var(--muted);
+}
+
+/* Zapnutý nástroj. */
+.cm-ukaz {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0 1.1rem 0.8rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+.cm-ukaz b {
+  font-weight: 600;
+}
+.cm-vice {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.6rem;
+  align-items: end;
+}
+.cm-vice .cm-seg {
+  margin: 0;
+}
+.cab-r7-panel .cm-vice .cm-seg > button {
+  height: 2.6rem;
+}
+
+/* Stránka. */
+.cm-cols {
+  display: contents;
+}
+.cm-nav {
+  display: none;
+}
+.cm-in {
+  flex: 1;
+  min-height: 0;
+  padding: 0 1.1rem 1.2rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.cm-in > * + * {
+  margin-top: 1rem;
+}
+.cab-r7-panel .cm-in > .cp-warns:empty,
+.cab-r7-panel .cm-in > .cp-warns:empty + * {
+  margin-top: 0;
+}
+.cm-dnes {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.cm-dnes:empty {
+  display: none;
+}
+.cab-r7-panel .cm-zpet {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.8rem;
+  padding: 0 0.8rem 0 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--heading);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.cab-r7-panel .cm h3.cm-nazev {
+  display: flex;
+  align-items: center;
+  height: 2.8rem;
+  margin: 0;
+  color: var(--heading);
+  font-size: var(--fs-lg);
+}
+.cab-r7-panel .cm-zpet:hover {
+  background: var(--hover);
+}
+.cm-zpet .cm-i {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--muted);
+}
+.cab-r7-panel .cm .cm-pozn {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Úzká paleta zkratek. */
+.cm-pal {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 4.8rem;
+  padding: 0.6rem 0.4rem;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+.cm-pal > button {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  cursor: pointer;
+}
+.cm-pal > button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.cm-pal > button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cm-pal > button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.cm-pal svg {
+  width: 3rem;
+  height: 2.4rem;
+}

@@ -4,7 +4,10 @@
 import { faceToolAction, type FaceAction, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, drawSnapMarker, SELECT } from '../../render/overlay.ts';
-import { faceToolOf } from '../../session/cabinet-face-tool.ts';
+import { flag } from '../../flags.ts';
+import { pickBoard } from '../../session/cabinet-board.ts';
+import { faceToolOf, setFaceTool } from '../../session/cabinet-face-tool.ts';
+import { openMenuPage } from '../../session/cabinet-menu.ts';
 import type { Session } from '../../session/session.ts';
 import { boardRing, type EditorViewKind } from './editor-drawing.ts';
 
@@ -35,8 +38,22 @@ export function faceToolClick(
   if (!faceToolOf(id)) return false;
   const a = faceAt(s, id, kind, v, q, shift);
   if (typeof a === 'string') s.toast(a, 'bad');
-  else if (a) s.run(a.command.name, a.command.params);
+  else if (a) {
+    const r = s.run(a.command.name, a.command.params);
+    if (r.ok && flag('nabytek-menu')) pickResult(s, id, a.boardId, r.created);
+  }
   return true;
+}
+
+/** Menu nábytku (maketa 1.3): nová deska je vybraná a nástroj skončí; po otvoru deska a její výřezy. */
+function pickResult(s: Session, id: string, boardId: string, created: readonly string[]) {
+  const hole = faceToolOf(id) === 'hole';
+  setFaceTool(s, id, null);
+  const c = s.model.cabinets[id];
+  if (!c) return;
+  const made = c.boards.find((b) => created.includes(b.id));
+  pickBoard(s, id, hole ? boardId : (made?.id ?? boardId));
+  if (hole) openMenuPage(s, c, 'vyrezy', 'pridat');
 }
 
 function poly(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly Vec2[], closed: boolean) {

@@ -1,5 +1,5 @@
 // Obrázky funkcí: desky a tvary, čalounění – podle schválené makety (docs/navrh-menu-nabytku/kresby.js).
-import { into, pairs, pt, pg, n1, R, L, D, T, type PicSet } from './base.ts';
+import { into, pairs, pt, pg, n1, R, D, T, type PicSet } from './base.ts';
 import { cab } from './cabinet.ts';
 import { oblique } from './oblique.ts';
 import { cushion } from './upholstery.ts';

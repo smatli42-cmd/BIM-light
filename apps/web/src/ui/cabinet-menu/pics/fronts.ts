@@ -20,7 +20,7 @@ def(
 );
 def('dvPar', same(FRONTS, 'cela'));
 const zas = (hs: readonly number[], open: number) =>
-  cab((c) => {
+  cab(() => {
     let y = 3.5;
     const sum = hs.reduce((a, b) => a + b, 0);
     let s = '',

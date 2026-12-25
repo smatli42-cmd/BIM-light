@@ -5,11 +5,14 @@
 import type { Cabinet, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
+import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
 import type { Session } from '../../session/session.ts';
+import { flag } from '../../flags.ts';
 import { activate } from '../../session/windows.ts';
 import { CabinetEditorHead } from './CabinetEditorHead.tsx';
 import { CabinetPanel } from '../cabinet-panel/CabinetPanel.tsx';
-import { openGroupOf } from '../cabinet-panel/open-group.ts';
+import { MenuPanel } from '../cabinet-menu/MenuPanel.tsx';
+import { stageGroupOf } from '../cabinet-menu/stage.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Splitter } from '../layout/Splitter.tsx';
 import { Toasts } from '../Overlays.tsx';
@@ -28,12 +31,16 @@ type Kind = EditorViewKind | '3d';
 const LABEL: Record<Kind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys', '3d': '3D' };
 const ALL: readonly Kind[] = ['front', 'section', 'plan', '3d'];
 
-/** Panel vlevo: úvod nové skříně, jinak skupiny s obrázky (var. A) nebo vlastnosti vybraného dílce. */
-function PropsAside({ s, c }: { s: Session; c: Cabinet }) {
+/**
+ * Panel vlevo: úvod nové skříně, jinak skupiny s obrázky (var. A) nebo vlastnosti vybraného dílce;
+ * s přepínačem nabytek-menu panel Přidat / Nastavit.
+ */
+function PropsAside({ s, c, onParts }: { s: Session; c: Cabinet; onParts: () => void }) {
   const intro = cabinetIntro(s, c.id);
+  const Panel = flag('nabytek-menu') ? MenuPanel : CabinetPanel;
   return (
     <aside class="cab-editor-props panel cab-r7-panel" data-testid="cab-editor-props">
-      {intro ? <CabinetIntro s={s} f={intro} /> : <CabinetPanel s={s} c={c} />}
+      {intro ? <CabinetIntro s={s} f={intro} /> : <Panel s={s} c={c} onParts={onParts} />}
     </aside>
   );
 }
@@ -71,11 +78,11 @@ function StageWindow(p: {
 }) {
   const { s, index, c, suffix, main, set } = p;
   const [parts, setParts] = useState(false);
-  const bare = main === 'front' && openGroupOf(c.id) === 'vnitrek';
+  const bare = main === 'front' && stageGroupOf(c) === 'vnitrek';
   const view = `${LABEL[main]}${bare ? ' bez dvířek' : ''}`;
   return (
     <section class={`${p.cls} cab-r7`} data-testid={`window${suffix}`}>
-      {!suffix && <PropsAside s={s} c={c} />}
+      {!suffix && <PropsAside s={s} c={c} onParts={() => setParts(true)} />}
       {!suffix && <Splitter panel="cabinet" dir={1} />}
       <div class="cab-r7-main">
         <CabinetEditorHead
@@ -101,6 +108,9 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   const placing = boardCutoutPlacing(id);
   const c = s.model.cabinets?.[id];
   useEffect(() => void (placing && setMain(placing.view)), [placing]);
+  // Do vnitřku se vkládá v čele: zapnutý nástroj ho ukáže.
+  const inside = !!insideToolOf(id);
+  useEffect(() => void (inside && setMain('front')), [inside]);
   // Umisťování výřezu skončí se zavřením editoru i se smazáním skříně (kontrola rozdílu).
   useEffect(() => void (!c && placing && startBoardCutoutPlacing(s, null)), [c, placing]);
   useEffect(() => () => void (boardCutoutPlacing(id) && startBoardCutoutPlacing(s, null)), [id]);

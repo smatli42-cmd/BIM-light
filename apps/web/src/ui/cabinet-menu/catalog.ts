@@ -1,0 +1,215 @@
+// Nabídka levého panelu nábytku (schválená maketa docs/navrh-menu-nabytku/data.js): skupiny s obrázky, co je v nich, řádky
+// záložky Nastavit, zúžená nabídka podle vybrané věci a zkratky úzké palety. Jen data – akce má targets.ts,
+// obsah stránek groups/. Další etapa přidá cíl funkce a obsah své skupiny, tenhle seznam se nemění.
+import type { PickKind } from '../../session/cabinet-menu.ts';
+import type { FnId } from './fn-texts.ts';
+
+export type GroupId =
+  | 'vnitrek'
+  | 'cela'
+  | 'vzhled'
+  | 'uchytky'
+  | 'desky'
+  | 'calouneni'
+  | 'kovani'
+  | 'vestavby'
+  | 'sokl'
+  | 'listy'
+  | 'aidily'
+  | 'sablony'
+  | 'deskaSt'
+  | 'podnoz'
+  | 'doplnky';
+/** Stránky uvnitř skupin (vlastní pole jedné funkce). */
+export type SubId = 'posuvne' | 'ohyby' | 'profil' | 'vyrezy' | 'hrany';
+export type SetId = 'materialy' | 'poloha' | 'vykres' | 'vypisy' | 'zamky' | 'ulozit';
+export type PageId = GroupId | SubId | SetId;
+
+export interface Group {
+  readonly name: string;
+  readonly pic: string;
+  /** Části skupiny: nadpis a funkce. */
+  readonly parts: readonly (readonly [string, readonly FnId[]])[];
+}
+
+const g = (name: string, pic: string, ...parts: (readonly [string, readonly FnId[]])[]): Group => ({
+  name,
+  pic,
+  parts,
+});
+
+export const GROUPS: Readonly<Record<GroupId, Group>> = {
+  vnitrek: g(
+    'Vnitřek',
+    'vnitrek',
+    ['Rozdělit', ['pricka', 'policeP', 'kratka', 'vice', 'srovnat', 'sloucit']],
+    ['Police', ['policeN', 'policeCast', 'policeV']],
+    ['Šatní tyče', ['tyc', 'tyc2', 'tycV']],
+  ),
+  cela: g(
+    'Čela',
+    'cela',
+    ['Dvířka a výklopy', ['dvL', 'dvP', 'dvPar', 'vyklop', 'sklop', 'posuvne']],
+    ['Zásuvky a výplně', ['zasuvky', 'zasNest', 'vypln', 'otevrena', 'jenDv', 'nezavis']],
+  ),
+  vzhled: g(
+    'Vzhled čel',
+    'vzhled',
+    ['Styl', ['st_hladke', 'st_ramova', 'st_cep', 'st_sklo', 'st_lamely', 'st_celosklo']],
+    ['Usazení na korpusu', ['pantN', 'pantP', 'pantV']],
+  ),
+  uchytky: g(
+    'Úchytky',
+    'uch_madlo',
+    ['Druh', ['uch_madlo', 'uch_knoflik', 'uch_lista', 'uch_tlacny', 'uch_bez', 'uch_tremen', 'uch_knopek']],
+    ['Kde na čele', ['uchSvis', 'uchNah', 'uchStr', 'uchDol']],
+  ),
+  desky: g(
+    'Desky a tvary',
+    'desky',
+    ['Přidat desku', ['deskaPl', 'volna', 'zdvojit', 'ohyb', 'lamely', 'trojuh']],
+    ['Upravit desku', ['vyrez', 'vyrezT', 'rozdelit', 'obrys', 'hrana', 'listaD']],
+  ),
+  calouneni: g('Čalounění', 'calouneni', [
+    'Vzor',
+    ['ca_hladke', 'ca_lem', 'ca_svisle', 'ca_vodorovne', 'ca_ctverce', 'ca_kosoctverce', 'ca_usak'],
+  ]),
+  kovani: g(
+    'Doplňky',
+    'kovani',
+    ['Na desku zespodu', ['konzole', 'konzoleV', 'trny', 'led', 'zlab', 'zasPod']],
+    ['Na čelo a bok', ['hacky', 'vesLista', 'zrcadlo', 'policka', 'zasBok']],
+    ['Na desku shora', ['pruchodka', 'blokZas', 'predmet']],
+  ),
+  vestavby: g(
+    'Vestavby',
+    'trouba',
+    ['Do přihrádky', ['trouba', 'mikro', 'kompakt', 'ohrev', 'kavovar', 'lednice', 'mycka', 'integr']],
+    ['Pracovní deska a na ni', ['pracDeska', 'varna', 'drez', 'umyvadlo', 'digestor']],
+  ),
+  sokl: g('Sokl a nohy', 'soklN', [
+    'Spodek skříně',
+    ['sokl0', 'soklZ', 'soklP', 'soklN', 'soklProf', 'nozky', 'kolecka', 'nohySoustr', 'podAi'],
+  ]),
+  listy: g(
+    'Lišty a šikmina',
+    'listyV',
+    ['Dolištování a profil kolem', ['listaL', 'listaP', 'listaN', 'listyV', 'listaK']],
+    ['Šikmina', ['sikmina', 'sikRuc', 'zaklop']],
+  ),
+  aidily: g('Díly z AI', 'dilAi'),
+  sablony: g('Šablony a atypy', 'd_atyp'),
+  deskaSt: g(
+    'Deska stolu',
+    'top_rect',
+    ['Tvar desky', ['top_rect', 'top_round', 'top_zaob', 'top_vlastni']],
+    ['Úpravy', ['hrana', 'vyrez', 'vyrezT']],
+  ),
+  podnoz: g(
+    'Podnož',
+    'pod_frame',
+    ['Druh', ['pod_frame', 'pod_legs', 'pod_pedestal', 'pod_x', 'pod_lich', 'pod_tubka']],
+    ['Profil', ['pr_4040', 'pr_6030', 'pr_80', 'pr_dalsi']],
+  ),
+  doplnky: g('Doplňky desky', 'zasPod', [
+    'Klikněte do desky stolu',
+    ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'led', 'predmet'],
+  ]),
+};
+export const isGroup = (id: string | null): id is GroupId => !!id && id in GROUPS;
+
+type Kind = 'skrin' | 'stul';
+export const CATALOG: Readonly<Record<Kind, readonly GroupId[]>> = {
+  skrin: [
+    ...(['vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
+    ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+  ],
+  stul: ['deskaSt', 'podnoz', 'doplnky', 'calouneni', 'desky', 'aidily'],
+};
+
+export const SUB_NAMES: Readonly<Record<SubId, string>> = {
+  posuvne: 'Posuvné dveře',
+  ohyby: 'Ohýbané desky a lamely',
+  profil: 'Profil po dráze',
+  vyrezy: 'Výřezy desky',
+  hrany: 'Tvar a hrany desky',
+};
+
+/** Řádky záložky Nastavit: název a obrázek (souhrn pod názvem počítá set-rows.ts). */
+export const SETTINGS: Readonly<Record<SetId, readonly [name: string, pic: string]>> = {
+  materialy: ['Materiály', 'materialy'],
+  poloha: ['Označení a poloha', 'oznaceni'],
+  vykres: ['Kóty a výkres', 'kota'],
+  vypisy: ['Výpisy', 'vypis'],
+  zamky: ['Zámky a smazané díly', 'zamek'],
+  ulozit: ['Uložit do knihovny', 'ulozit'],
+};
+export const isSetting = (id: string | null): id is SetId => !!id && id in SETTINGS;
+
+/** Zúžená nabídka vybrané věci: nadpis, funkce k ní a skupiny „Další na stejné místo“. */
+export interface Offer {
+  readonly title: string;
+  readonly fns: readonly FnId[];
+  readonly groups: readonly GroupId[];
+}
+const o = (title: string, fns: readonly FnId[], groups: readonly GroupId[] = []): Offer => ({
+  title,
+  fns,
+  groups,
+});
+const ON_BOARD = ['calouneni', 'kovani', 'aidily'] as const;
+
+export const OFFERS: Readonly<Record<PickKind, Offer>> = {
+  prihradka: o(
+    'Do přihrádky',
+    ['pricka', 'policeP', 'policeN', 'policeCast', 'policeV', 'vice', 'tyc', 'tyc2', 'tycV'],
+    ['cela', 'vestavby', 'kovani'],
+  ),
+  pricka: o(
+    'K příčce',
+    ['policeL', 'policePr', 'policeObe', 'policeCast', 'zdvojit', 'rozdelit', 'vyrez', 'hrana', 'obrys'],
+    ON_BOARD,
+  ),
+  police: o(
+    'K polici',
+    ['kratka', 'tyc', 'led', 'konzole', 'trny', 'vyrez', 'hrana', 'rozdelit', 'obrys'],
+    ON_BOARD,
+  ),
+  bok: o(
+    'K boku',
+    ['deskaPl', 'vyrez', 'zasBok', 'hacky', 'vesLista', 'zrcadlo', 'listaK', 'hrana', 'obrys'],
+    ON_BOARD,
+  ),
+  deska: o(
+    'K desce',
+    ['deskaPl', 'vyrez', 'rozdelit', 'hacky', 'vesLista', 'zrcadlo', 'policka', 'hrana', 'obrys'],
+    ON_BOARD,
+  ),
+  celo: o(
+    'Na čelo',
+    ['jenDv', 'st_ramova', 'st_sklo', 'hacky', 'zrcadlo', 'vesLista'],
+    ['uchytky', 'calouneni', 'aidily'],
+  ),
+  tyc: o('K tyči', ['tyc2', 'policeP']),
+  calouneni: o('K čalounění', []),
+  kovani: o('Ke kování', []),
+  nozka: o('K nožkám', []),
+  podnozS: o('K podnoži', ['zlab'], ['aidily']),
+  deskaS: o(
+    'Na desku',
+    ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'led', 'predmet', 'vyrez', 'hrana'],
+    ['calouneni'],
+  ),
+};
+
+/** Zkratky úzké palety: deset nejčastějších funkcí (maketa 1.7). */
+export const SHORTCUTS: Readonly<Record<Kind, readonly FnId[]>> = {
+  skrin: [
+    ...(['pricka', 'policeP', 'policeN', 'tyc', 'deskaPl'] as const),
+    ...(['dvPar', 'zasuvky', 'ca_svisle', 'hacky', 'kota'] as const),
+  ],
+  stul: ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'led', 'kota'],
+};
+
+export const menuKind = (c: { readonly kind?: string | undefined }): Kind =>
+  c.kind === 'table' ? 'stul' : 'skrin';

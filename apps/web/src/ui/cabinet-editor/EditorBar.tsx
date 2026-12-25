@@ -3,6 +3,7 @@
 import type { Cabinet } from '@bim-light/core';
 import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
+import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 import type { Session } from '../../session/session.ts';
 import { BarMenu } from '../bottom/BarMenu.tsx';
@@ -11,6 +12,7 @@ import { SnapMenu } from '../bottom/SnapMenu.tsx';
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { useCursor } from '../use-session.ts';
+import { insideHint } from '../cabinet-menu/hints.ts';
 import { FACE_HINTS } from './face-hints.ts';
 import { cursorAt, mainView } from './main-view.ts';
 
@@ -46,6 +48,8 @@ function hintOf(id: string): string {
   if (boardCutoutPlacing(id)?.template) return 'Klikni do desky stolu, kam doplněk patří. Esc ukončí.';
   if (boardCutoutPlacing(id)) return 'Klikni do dílce, kam výřez patří. Esc ukončí.';
   if (dimToolOn(id)) return 'Klikni na body kóty, klik mimo skříň ji usadí. Esc ukončí.';
+  const inside = insideToolOf(id);
+  if (inside) return `${insideHint(inside.kind)} Esc ukončí.`;
   const face = faceToolOf(id);
   if (face) return `${FACE_HINTS[face].charAt(0).toUpperCase()}${FACE_HINTS[face].slice(1)}.`;
   return 'Klikni na přihrádku nebo dílec.';

@@ -5,15 +5,18 @@ import type { Id } from '@bim-light/core';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from './board-cutout-place.ts';
 import { dimToolOn, escapeDimTool, toggleDimTool } from './cabinet-dim-tool.ts';
 import { faceToolOf, setFaceTool } from './cabinet-face-tool.ts';
+import { insideToolOf, setInsideTool } from './cabinet-inside-tool.ts';
 import type { Session } from './session.ts';
 
 /** Je v editoru skříně zapnutý nějaký nástroj (jinak platí Vybrat)? */
-export const editorToolOn = (id: Id) => dimToolOn(id) || !!faceToolOf(id) || !!boardCutoutPlacing(id);
+export const editorToolOn = (id: Id) =>
+  dimToolOn(id) || !!faceToolOf(id) || !!insideToolOf(id) || !!boardCutoutPlacing(id);
 
 /** Vybrat: vypne všechny nástroje editoru. */
 export function selectEditorTool(s: Session, id: Id) {
   if (dimToolOn(id)) toggleDimTool(s, id);
   if (faceToolOf(id)) setFaceTool(s, id, null);
+  if (insideToolOf(id)) setInsideTool(s, id, null);
   if (boardCutoutPlacing(id)) startBoardCutoutPlacing(s, null);
   s.changed();
 }

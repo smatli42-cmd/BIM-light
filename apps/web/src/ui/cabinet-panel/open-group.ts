@@ -3,6 +3,7 @@
 import type { Cabinet, Id } from '@bim-light/core';
 import { pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
+import { flag } from '../../flags.ts';
 import { leavesOf, type GroupKey } from './summary.ts';
 
 let state: { readonly id: Id; readonly group: GroupKey | null } | null = null;
@@ -28,5 +29,7 @@ export function setOpenGroup(s: Session, c: Cabinet, group: GroupKey | null) {
 
 /** Klik na přihrádku ve velké kresbě: mimo skupiny přihrádky otevře Čela (schválená maketa okna). */
 export function openGroupForPick(id: Id) {
+  // Panel nabytek-menu se řídí výběrem sám (session/cabinet-menu.ts).
+  if (flag('nabytek-menu')) return;
   if (!perSpace(openGroupOf(id))) state = { id, group: 'cela' };
 }

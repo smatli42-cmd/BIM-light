@@ -1,0 +1,64 @@
+// Zapnutý nástroj v panelu nábytku a ve spodní liště: jméno funkce a co dělá klik do kresby.
+import type { Cabinet } from '@bim-light/core';
+import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
+import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
+import { faceToolOf } from '../../session/cabinet-face-tool.ts';
+import { insideToolOf, type InsideTool } from '../../session/cabinet-inside-tool.ts';
+import { FN, type FnId } from './fn-texts.ts';
+
+/** Dlaždice, která nástroj zapíná – karta nástroje se jmenuje stejně. */
+const TILE: Readonly<Record<InsideTool['kind'], FnId>> = {
+  divider: 'pricka',
+  fixedShelf: 'policeP',
+  shortDivider: 'kratka',
+  several: 'vice',
+  shelf: 'policeN',
+  shortShelf: 'policeCast',
+  pullout: 'policeV',
+  rail: 'tyc',
+  railPair: 'tyc2',
+  railPullout: 'tycV',
+  double: 'zdvojit',
+  boardLeft: 'policeL',
+  boardRight: 'policePr',
+  boardBoth: 'policeObe',
+  freeBoard: 'volna',
+  join: 'sloucit',
+};
+const INTO: ReadonlySet<string> = new Set(['several', 'rail', 'railPair', 'railPullout']);
+const FACE = {
+  add: ['Deska k ploše', 'Klikněte na plochu ve výšce, kde má deska být.'],
+  split: ['Rozdělit desku', 'Klikněte na desku v místě řezu. Shift dělí druhým směrem.'],
+  hole: ['Otvor nebo výřez', 'Klikněte na desku, kam otvor patří. Rozměr změníte potom.'],
+} as const;
+
+/** Nápověda nástroje vnitřku: podle toho, na co se klikne. */
+export function insideHint(kind: InsideTool['kind']): string {
+  if (kind === 'join') return 'Klikněte na přepážku, která má zmizet.';
+  if (kind === 'double') return 'Klikněte na příčku nebo pevnou polici.';
+  if (kind === 'shortDivider') return 'Klikněte pod polici, kde má příčka stát.';
+  if (kind.startsWith('board')) return 'Klikněte ve výšce, kde má být.';
+  if (INTO.has(kind)) return 'Klikněte do přihrádky.';
+  return kind === 'divider' ? 'Klikněte, kde má stát.' : 'Klikněte ve výšce, kde má být.';
+}
+
+export interface ToolCard {
+  readonly name: string;
+  readonly hint: string;
+}
+
+/** Zapnutý nástroj; null = platí výběr. */
+export function toolCard(c: Cabinet): ToolCard | null {
+  const inside = insideToolOf(c.id);
+  if (inside)
+    return {
+      name: FN[TILE[inside.kind]].name.replace(/\u00ad/g, ''),
+      hint: insideHint(inside.kind),
+    };
+  const face = faceToolOf(c.id);
+  if (face) return { name: FACE[face][0], hint: FACE[face][1] };
+  if (dimToolOn(c.id)) return { name: 'Kóta', hint: 'Klikněte na body, klik mimo skříň kótu usadí.' };
+  const p = boardCutoutPlacing(c.id);
+  if (p) return { name: p.template ? 'Doplněk desky' : 'Výřez', hint: 'Klikněte do desky, kam patří.' };
+  return null;
+}

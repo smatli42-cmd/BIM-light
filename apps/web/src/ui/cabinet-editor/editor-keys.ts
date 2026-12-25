@@ -2,13 +2,15 @@
 // v půdorysu a řezu, Delete smaže vybrané dílce / vyprázdní vybrané přihrádky. Jen v aktivním okně a mimo pole.
 import { fieldKeepsKey } from '../../keys/field.ts';
 import type { Session } from '../../session/session.ts';
-import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
+import { flag } from '../../flags.ts';
+import { pickBoard, pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { remove } from './editor-actions.ts';
 import { editorToolOn, escapeEditorTool } from '../../session/cabinet-tools.ts';
 import { backToAssembly, windowAssembly } from '../../session/assembly-editor.ts';
 import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
+import { closeMenuPage, menuPageOpen } from '../../session/cabinet-menu.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 
 const hasPick = (id: string) =>
@@ -16,6 +18,13 @@ const hasPick = (id: string) =>
   pickedAutoDimsOf(id).length > 0 ||
   pickedBoardsOf(id).length > 0 ||
   pickedSpacesOf(id).length > 0;
+
+/** Poslední Esc zruší výběr i s fokusem v panelu (menu nábytku; na plátně ho ruší plátno samo). */
+function dropPick(s: Session, id: string): boolean {
+  if (!flag('nabytek-menu') || !hasPick(id)) return false;
+  pickBoard(s, id, null);
+  return true;
+}
 
 export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: string): () => void {
   const onKey = (e: KeyboardEvent) => {
@@ -26,8 +35,8 @@ export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: stri
       if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();
       else s.redo();
     } else if (e.key === 'Escape') {
-      // Esc kdekoli v okně editoru (i po kliku na ikonu): rozdělaná kóta, pak nástroj → Vybrat.
-      if (e.defaultPrevented || !escapeEditorTool(s, id)) return;
+      // Esc kdekoli v okně editoru (i po kliku na ikonu): rozdělaná kóta, nástroj → Vybrat, stránka panelu.
+      if (e.defaultPrevented || !(escapeEditorTool(s, id) || closeMenuPage(s, id) || dropPick(s, id))) return;
     } else if (e.key === 'Delete' && !ctrl) {
       const c = s.model.cabinets?.[id];
       // Klávesa bez výběru nemaže nic (ikona koše bez výběru vyprázdní celou skříň).
@@ -41,7 +50,8 @@ export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: stri
   // Esc plátna, které výběr ruší, aby první Esc jen zrušil výběr).
   const onBack = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || fieldKeepsKey(e) || !canvas.closest('[data-testid="window"]')) return;
-    if (hasPick(id) || editorToolOn(id) || boardCutoutPlacing(id) || faceToolOf(id)) return;
+    if (hasPick(id) || editorToolOn(id) || boardCutoutPlacing(id) || faceToolOf(id) || menuPageOpen(id))
+      return;
     if (!windowAssembly(s, s.active)) return;
     e.preventDefault();
     e.stopPropagation();

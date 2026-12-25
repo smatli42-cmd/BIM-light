@@ -41,7 +41,14 @@ export * from './edge-drag.ts';
 export * from './handles.ts';
 export * from './handle-type.ts';
 export * from './handle-custom-list.ts';
-export { fittedPart, libraryParts, partTemplateId, partTemplates, type PlacedPart } from './custom-part.ts';
+export {
+  fittedPart,
+  libraryInProject,
+  libraryParts,
+  partTemplateId,
+  partTemplates,
+  type PlacedPart,
+} from './custom-part.ts';
 export { cabinetCustomParts, fittingItemBoxes, pickedFittingBox } from './custom-parts.ts';
 export * from './upholstery-types.ts';
 export { cushionsOf } from './upholstery-rows.ts';

@@ -136,7 +136,7 @@ function doubleBar(c: Cabinet, i: InsideIn): Made {
     nearest(bars, i.point);
   const at = host && barOfBoard(c, host.id);
   if (!host || !at) return 'Zdvojit jde příčka nebo pevná police – ve skříni zatím žádná není';
-  if (at.gap !== null) return 'Tahle deska už je zdvojená – mezeru změníš v Nastavit';
+  if (at.gap !== null) return 'Tahle deska už je zdvojená – mezera se mění v záložce Nastavit';
   const next = withTree(
     c,
     replaceAt<CabinetSpace>(spacesOf(c), at.path, (n) =>
@@ -184,7 +184,7 @@ function make(c: Cabinet, i: InsideIn): Made {
   if (i.kind === 'double') return doubleBar(c, i);
   if (i.kind === 'boardLeft' || i.kind === 'boardRight' || i.kind === 'boardBoth') return toBar(c, i);
   const s = spaceAtPoint(c, i.point.x, i.point.z);
-  if (!s) return 'Klikni do přihrádky skříně';
+  if (!s) return 'Tady není přihrádka skříně';
   switch (i.kind) {
     case 'divider':
       return divider(c, s, i.point);

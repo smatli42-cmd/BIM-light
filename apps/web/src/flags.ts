@@ -36,6 +36,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'nabytek-menu',
+    description: 'nový levý panel nábytku se všemi funkcemi jako obrázky (etapy 1–6)',
+    owner: 'nabytek',
+    until: '2027-01-09',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';
