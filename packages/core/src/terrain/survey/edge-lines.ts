@@ -25,16 +25,16 @@ export interface EdgePlacing {
 }
 
 /** Dlouhá čára po částech, které na sebe navazují. */
-function split(l: DrawnEdge): DrawnEdge[] {
+export function split(l: DrawnEdge): DrawnEdge[] {
   const out: DrawnEdge[] = [];
   for (let i = 0; i === 0 || i < l.vertices.length - 1; i += MAX_VERTICES - 1)
     out.push({ ...l, vertices: l.vertices.slice(i, i + MAX_VERTICES) });
   return out;
 }
 
-const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 /** Druh jen z názvu hladiny je nabídka, uživatel ho změní. */
-const kindOf = (layer: string): BreaklineKind =>
+export const kindOf = (layer: string): BreaklineKind =>
   /zidk|zed\b|zdi\b|operna/.test(plain(layer)) ? 'wall' : /obrub/.test(plain(layer)) ? 'kerb' : 'slope';
 
 /** Samostatné úsečky, které na sebe navazují, spojí do lomené čáry; v rozvětvení se nespojuje. */
@@ -87,26 +87,6 @@ export function drawingEdges(c: DrawingContent, reading: SurveyReading, to: Edge
     });
     return split({ name, kind: kindOf(name), vertices });
   });
-}
-
-/** Dál od sebe už body téhož kódu jednu hranu netvoří (m). */
-const NEXT = 30;
-
-/** Body s kódem hrany, které jdou v seznamu po sobě. */
-export function codeEdges(points: readonly (SurveyPoint | null)[], codes: readonly string[]): DrawnEdge[] {
-  const out: { name: string; kind: BreaklineKind; vertices: { e: number; n: number; z: null }[] }[] = [];
-  let last: SurveyPoint | null = null;
-  for (const p of points) {
-    const on = p?.code !== undefined && codes.includes(p.code) && p.state !== 'excluded';
-    if (on) {
-      const v = { e: p.e, n: p.n, z: null };
-      const near = last?.code === p.code && Math.hypot(last.e - p.e, last.n - p.n) <= NEXT;
-      if (near) out.at(-1)?.vertices.push(v);
-      else out.push({ name: p.code as string, kind: kindOf(p.code as string), vertices: [v] });
-    }
-    last = on ? p : null;
-  }
-  return out.filter((l) => l.vertices.length > 1).flatMap(split);
 }
 
 /** Výška čáry, která s body nesouhlasí, je plochý výkres s jednou výškou pro všechno. */

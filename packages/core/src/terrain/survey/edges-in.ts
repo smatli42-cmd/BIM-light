@@ -1,8 +1,9 @@
 // Hrany v souboru geodeta (navrh-teren 3.2, T2) a body, které na nich leží.
 import type { SurveyPoint, SurveyReading } from '../survey-types.ts';
 import { LOWEST, type Based } from './base.ts';
+import { codeEdges } from './code-edges.ts';
 import { placed, type Placing } from './coords.ts';
-import { codeEdges, drawingEdges, type DrawnEdge } from './edge-lines.ts';
+import { drawingEdges, type DrawnEdge } from './edge-lines.ts';
 import { EdgeReader } from './edges.ts';
 import type { SurveyFile } from './read.ts';
 
