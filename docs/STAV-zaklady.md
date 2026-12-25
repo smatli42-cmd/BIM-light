@@ -50,9 +50,9 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
   `commands/footing/type.test.ts`, `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-pads.test.ts`,
   `footing-types/footing-kind.test.ts`, `apps/web/e2e/zaklady-patky.spec.ts`.
 
-### Z3 – prostupy a odskoky (2026-12-25, čeká na schválení v `nahledy/zaklady-z3`)
+### Z3 – prostupy a odskoky (2026-12-25, schváleno 25. 12. 2026, v `main`, formát 167)
 
-- **Data** (formát 166): pas má `steps` (vzdálenost od začátku, výška), `openings` (prostupy) a ruční `stepOverlap`, typ
+- **Data** (formát 167): pas má `steps` (vzdálenost od začátku, výška), `openings` (prostupy) a ruční `stepOverlap`, typ
   výchozí překrytí, meze kontroly `opening`.
 - **Výpočet** v témže `footing/foundation.ts`: úseky spáry (`along.ts`, `stack.ts`), prostupy jako odečet tělesa
   (`openings.ts`), rozvinutý pas (`unrolled.ts`). Půdorys, řez, 3D, výkaz, výkop i IFC z nich.
@@ -70,7 +70,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 
 ## Zbývá
 
-- **Z4** – automatické popisky a výkres základů, zkosený profil. **Z5** – terén a zemnicí pásek, návrh odskoků podle terénu.
+- Další etapa je **Z4** – automatické popisky a výkres základů, zkosený profil. **Z5** – terén a zemnicí pásek, návrh odskoků podle terénu.
 
 ## Rozhodl Code (k potvrzení)
 
