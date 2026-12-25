@@ -2,7 +2,7 @@
 // Přepočet do mapy je v testu znovu podle vzorce normy IFC, ne voláním jádra.
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
-import { toJtsk, type Georeference, type Model } from '@bim-light/core';
+import { toJtsk, type Georeference, type GridSource, type Model } from '@bim-light/core';
 import { sequentialIds } from '../../core/src/ids/index.ts';
 import { buildSample, findSample } from '../../core/src/samples/index.ts';
 import { gridHeights } from '../../core/src/terrain/grid.ts';
@@ -108,7 +108,7 @@ describe('navrh-teren 4: terén v exportu IFC', () => {
       .find((x) => refs(x.RelatedElements).includes(t!.expressID));
     expect(ref(rel?.RelatingStructure)).toBe(site?.expressID);
 
-    const g = hill.site!.terrain!.sources[0]!;
+    const g = hill.site!.terrain!.sources[0] as GridSource;
     const { triangles, open: rim } = ifc.body(t!.expressID);
     expect(triangles).toHaveLength(2 * (g.cols - 1) * (g.rows - 1));
     // Povrch bez děr: volné jsou jen hrany po obvodu.

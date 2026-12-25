@@ -1,8 +1,9 @@
 // Pozemek a terén (navrh-teren kap. 4, etapa T1a): `Model.site` je jeden na projekt a není v podlaží. Terén se
 // skládá ze zdrojů v metrech S-JTSK (EPSG 5514: osa x na východ, y na sever, v ČR obojí záporné) s výškou v Bpv,
-// proto se s domem ani se změnou ±0,000 nepřepisuje. Další etapy přidají druhy zdrojů (`points` zaměření,
-// `manual` ručně), povinné hrany, úpravy terénu a výkopy jako nepovinná pole.
+// proto se s domem ani se změnou ±0,000 nepřepisuje. Zaměření geodeta je v survey-types.ts. Další etapy přidají
+// povinné hrany, úpravy terénu a výkopy jako nepovinná pole.
 import type { Id } from '../ids/index.ts';
+import type { PointSource } from './survey-types.ts';
 
 /** Bod S-JTSK v metrech, východ a sever (záporné hodnoty): Y = −e, X = −n. */
 export type JtskPoint = readonly [e: number, n: number];
@@ -38,15 +39,21 @@ export interface GridSource {
   readonly heights: string;
 }
 
-/** Zdroj terénu; T1c přidá `points` (zaměření) a `manual`. */
-export type TerrainSource = GridSource;
+/** Zdroj terénu: síť výšek, nebo zaměření geodeta. */
+export type TerrainSource = GridSource | PointSource;
 
 export interface Terrain {
   /** GlobalId rostlého terénu (IfcGeographicElement TERRAIN). */
   readonly id: Id;
   readonly status: 'existing' | 'new';
-  /** Zdroje odspodu: kde se kryjí, platí ten později v seznamu. */
+  /** Zdroje: sítě odspodu (kde se kryjí, platí ta později), za nimi zaměření – uvnitř jeho hranice platí jen ono. */
   readonly sources: readonly TerrainSource[];
+  /** Hranice zaměření (m S-JTSK); chybí = obal bodů. */
+  readonly surveyBoundary?: readonly JtskPoint[];
+  /** Pás kolem zaměření (m), ve kterém se výškový rozdíl rozpustí; chybí = 10, 0 = bez úprav (schod). */
+  readonly blend?: number;
+  /** Nejdelší hrana trojúhelníku na okraji zaměření (m); chybí = 15. */
+  readonly maxEdge?: number;
 }
 
 /** Vztah parcely ke stavbě (navrh-situace 6.6): řešený, dotčený, sousední pozemek. */

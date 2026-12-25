@@ -1,6 +1,7 @@
 // Síť výšek (navrh-teren kap. 4 a 5): uložení v centimetrech po 16 bitech, výška v bodě mezi body sítě.
 import { fromBase64, toBase64 } from './base64.ts';
-import type { GridSource, JtskBox } from './types.ts';
+import { surveyBox } from './survey/points.ts';
+import type { GridSource, JtskBox, TerrainSource } from './types.ts';
 
 /** Nejvíc bodů jedné sítě (navrh-teren 9, bod 3). */
 export const MAX_GRID_POINTS = 40_000;
@@ -42,12 +43,11 @@ export function gridHeights(g: GridSource): Float64Array {
   return out;
 }
 
-export const gridBox = (g: GridSource): JtskBox => ({
-  x0: g.x0,
-  y0: g.y0,
-  x1: g.x0 + (g.cols - 1) * g.step,
-  y1: g.y0 + (g.rows - 1) * g.step,
-});
+/** Rozsah podkladu: celá síť, nebo body zaměření. */
+export const gridBox = (g: TerrainSource): JtskBox =>
+  g.kind === 'points'
+    ? surveyBox(g)
+    : { x0: g.x0, y0: g.y0, x1: g.x0 + (g.cols - 1) * g.step, y1: g.y0 + (g.rows - 1) * g.step };
 
 /** Výška v bodě S-JTSK (m Bpv) přímkově mezi body sítě; mimo síť nebo u chybějících výšek null. */
 export function gridHeightAt(g: GridSource, e: number, n: number): number | null {

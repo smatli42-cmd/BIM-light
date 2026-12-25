@@ -7,7 +7,34 @@ import type { GridSource } from './types.ts';
 
 export type P3 = readonly [x: number, y: number, z: number];
 
-export class Field {
+/** Povrch, který se kreslí ve 3D: síť výšek, nebo společná síť se zaměřením (survey/mesh-field.ts). */
+export interface TerrainField {
+  /** Obrys oblasti (vypuklý, proti směru hodin). */
+  readonly corners: Vec2[];
+  /** Trojúhelníky povrchu v okolí oblasti. */
+  triangles(region: readonly Vec2[]): Iterable<readonly [P3, P3, P3]>;
+  height(p: Vec2): number;
+  normal(p: Vec2): P3;
+  breaks(a: Vec2, b: Vec2): number[];
+  /** Skutečný okraj povrchu, když není obdélník. */
+  readonly rim?: readonly (readonly [Vec2, Vec2])[];
+}
+
+/** Hladká normála plochy v bodě ze sklonu na délku `d` (mm) do stran. */
+export function smoothNormal(height: (p: Vec2) => number, p: Vec2, d: number): P3 {
+  const here = height(p);
+  const slope = (ux: number, uy: number) => {
+    const [a, b] = [height(vec(p.x - ux * d, p.y - uy * d)), height(vec(p.x + ux * d, p.y + uy * d))];
+    const [lo, hi] = [Number.isNaN(a) ? here : a, Number.isNaN(b) ? here : b];
+    const span = (Number.isNaN(a) ? 0 : d) + (Number.isNaN(b) ? 0 : d);
+    return span ? (hi - lo) / span : 0;
+  };
+  const [gx, gy] = [slope(1, 0), slope(0, 1)];
+  const len = Math.hypot(gx, gy, 1);
+  return [-gx / len, -gy / len, 1 / len];
+}
+
+export class Field implements TerrainField {
   private readonly z: Float64Array;
   constructor(
     readonly grid: GridSource,
@@ -56,20 +83,20 @@ export class Field {
 
   /** Hladká normála plochy v bodě (ze sklonu na délku jednoho pole). */
   normal(p: Vec2): P3 {
-    const d = this.grid.step * 1000;
-    const here = this.height(p);
-    const slope = (ux: number, uy: number) => {
-      const [a, b] = [
-        this.height(vec(p.x - ux * d, p.y - uy * d)),
-        this.height(vec(p.x + ux * d, p.y + uy * d)),
-      ];
-      const [lo, hi] = [Number.isNaN(a) ? here : a, Number.isNaN(b) ? here : b];
-      const span = (Number.isNaN(a) ? 0 : d) + (Number.isNaN(b) ? 0 : d);
-      return span ? (hi - lo) / span : 0;
-    };
-    const [gx, gy] = [slope(1, 0), slope(0, 1)];
-    const len = Math.hypot(gx, gy, 1);
-    return [-gx / len, -gy / len, 1 / len];
+    return smoothNormal((q) => this.height(q), p, this.grid.step * 1000);
+  }
+
+  *triangles(region: readonly Vec2[]): Generator<readonly [P3, P3, P3]> {
+    const { cols, rows } = this.grid;
+    const at = region.map((p) => this.cell(p));
+    const lo = (k: 0 | 1) => Math.max(0, Math.floor(Math.min(...at.map((q) => q[k]))));
+    const hi = (k: 0 | 1, n: number) => Math.min(n - 1, Math.ceil(Math.max(...at.map((q) => q[k]))));
+    for (let j = lo(1); j < hi(1, rows); j++)
+      for (let i = lo(0); i < hi(0, cols); i++) {
+        const [a, b, c, d] = [this.node(i, j), this.node(i + 1, j), this.node(i + 1, j + 1), this.node(i, j + 1)]; // prettier-ignore
+        yield [a, b, c];
+        yield [a, c, d];
+      }
   }
 
   /** Místa na úsečce a–b, kde se láme povrch (hrany trojúhelníků), jako seřazené t včetně 0 a 1. */

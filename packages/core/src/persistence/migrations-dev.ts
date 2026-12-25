@@ -172,4 +172,7 @@ export const DEV_STEPS: Migrations = {
   // 164 → 165 (bez převodu): situace S3 – pozemek má nepovinné přípojky `utilities`, obrázek druh `survey` a `network`
   // s druhem sítě `layer` a smí být PNG.
   164: (data) => data,
+  // 165 → 166 (bez převodu): terén T1c – zdroj terénu může být zaměření geodeta (`points`: body s původem výšky a nastavení
+  // čtení) a terén má nepovinnou hranici zaměření, přechod do okolí a nejdelší hranu na okraji.
+  165: (data) => data,
 };

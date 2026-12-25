@@ -3,12 +3,23 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Georeference, Model } from '../model/types.ts';
 import { gridBox, gridHeightAt, gridHeights } from './grid.ts';
 import { toJtsk, toLocalZ } from './place.ts';
-import type { Terrain } from './types.ts';
+import { terrainMesh } from './survey/surface.ts';
+import type { GridSource, Terrain } from './types.ts';
 
-/** Výška rostlého terénu v bodě S-JTSK (m Bpv); zdroj později v seznamu má přednost, mimo terén null. */
+/** Sítě výšek terénu, který zaměření nemá (jinak se bere společná síť trojúhelníků). */
+const gridsOf = (t: Terrain) => t.sources as readonly GridSource[];
+
+/** Výška rostlého terénu v bodě S-JTSK (m Bpv); zaměření a pak zdroj později v seznamu má přednost, mimo terén null. */
 export function heightAtJtsk(t: Terrain, e: number, n: number): number | null {
-  for (let i = t.sources.length - 1; i >= 0; i--) {
-    const z = gridHeightAt(t.sources[i] as Terrain['sources'][number], e, n);
+  const mesh = terrainMesh(t);
+  return mesh ? mesh.heightAt(e, n) : gridsAtJtsk(t, e, n);
+}
+
+/** Výška jen ze sítí výšek (ČÚZK), i když terén má zaměření: k porovnání a doplnění zkrácených výšek. */
+export function gridsAtJtsk(t: Terrain, e: number, n: number): number | null {
+  const grids = t.sources.filter((s): s is GridSource => s.kind === 'grid');
+  for (let i = grids.length - 1; i >= 0; i--) {
+    const z = gridHeightAt(grids[i] as GridSource, e, n);
     if (z !== null) return z;
   }
   return null;
@@ -57,8 +68,11 @@ export function slopeAt(t: Terrain, [e, n]: readonly [number, number], reach = 1
 /** Nejnižší a nejvyšší výška celého terénu (m Bpv); body překryté pozdějším zdrojem se nepočítají. */
 export function terrainRange(t: Terrain): { min: number; max: number } | null {
   let [min, max] = [Infinity, -Infinity];
-  t.sources.forEach((g, k) => {
-    const over = t.sources.slice(k + 1).map(gridBox);
+  const mesh = terrainMesh(t);
+  if (mesh) for (const [, , z] of mesh.triangles.flat()) [min, max] = [Math.min(min, z), Math.max(max, z)];
+  const grids = mesh ? [] : gridsOf(t);
+  grids.forEach((g, k) => {
+    const over = grids.slice(k + 1).map(gridBox);
     gridHeights(g).forEach((z, i) => {
       if (Number.isNaN(z)) return;
       const [e, n] = [g.x0 + (i % g.cols) * g.step, g.y0 + Math.floor(i / g.cols) * g.step];

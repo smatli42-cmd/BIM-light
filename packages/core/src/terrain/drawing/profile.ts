@@ -4,6 +4,8 @@ import { dist, type Vec2 } from '../../geometry/index.ts';
 import type { Georeference } from '../../model/types.ts';
 import { gridHeightAt } from '../grid.ts';
 import { toJtsk, toLocalZ } from '../place.ts';
+import type { TerrainMesh } from '../survey/mesh.ts';
+import { terrainMesh } from '../survey/surface.ts';
 import type { GridSource, Terrain } from '../types.ts';
 
 /** Bod průběhu: `s` = vzdálenost od začátku úsečky (mm), `z` = výška od ±0,000 (mm). */
@@ -56,12 +58,42 @@ function parabola(z1: number, z2: number, z3: number) {
   };
 }
 
+/** Průběh po síti se zaměřením: rovné úseky mezi hranami trojúhelníků. */
+function meshProfile(mesh: TerrainMesh, g: Georeference, a: Vec2, b: Vec2): ProfilePoint[][] {
+  const length = dist(a, b);
+  const ts = mesh.breaks(toJtsk(g, a), toJtsk(g, b));
+  const z = (t: number) => {
+    const h = mesh.heightAt(...toJtsk(g, lerp(a, b, t)));
+    return h === null ? null : toLocalZ(g, h);
+  };
+  const out: ProfilePoint[][] = [];
+  let open: ProfilePoint[] = [];
+  for (let i = 0; i + 1 < ts.length; i++) {
+    const [t0, t1] = [ts[i] as number, ts[i + 1] as number];
+    // Dva body uvnitř úseku dají přímku; na hraně by výška mohla patřit sousedovi.
+    const [p, q] = [z(t0 + (t1 - t0) / 4), z(t0 + ((t1 - t0) * 3) / 4)];
+    if (p === null || q === null) {
+      if (open.length > 1) out.push(simplified(open));
+      open = [];
+      continue;
+    }
+    const [z0, z1] = [p - (q - p) / 2, q + (q - p) / 2];
+    const last = open.at(-1);
+    if (!last || Math.abs(last.z - z0) > STEP) open.push({ s: t0 * length, z: z0 });
+    open.push({ s: t1 * length, z: z1 });
+  }
+  if (open.length > 1) out.push(simplified(open));
+  return out;
+}
+
 /** Průběh terénu nad úsečkou a–b; kde terén není, čára se přeruší. */
 export function terrainProfile(t: Terrain, g: Georeference, a: Vec2, b: Vec2): ProfilePoint[][] {
-  // Pozdější podklad v seznamu má přednost.
-  const sources = [...t.sources].reverse();
   const length = dist(a, b);
   if (length < 1e-6) return [];
+  const mesh = terrainMesh(t);
+  if (mesh) return meshProfile(mesh, g, a, b);
+  // Pozdější podklad v seznamu má přednost.
+  const sources = [...(t.sources as readonly GridSource[])].reverse();
   const ts = [...new Set([0, 1, ...sources.flatMap((s) => cells(s, g, a, b))])].sort((x, y) => x - y);
   const out: ProfilePoint[][] = [];
   let open: ProfilePoint[] = [];

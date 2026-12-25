@@ -4,6 +4,7 @@ import { fromBase64 } from './base64.ts';
 import { insideCz, OUTSIDE } from './cuzk/heights.ts';
 import { imageBytes } from './image-size.ts';
 import { MAX_GRID_POINTS } from './grid.ts';
+import { pointsProblem } from './survey/valid.ts';
 import { NETWORK_LAYERS, SITE_IMAGE_KINDS, type GridSource, type JtskBox, type Site } from './types.ts';
 import { utilityProblem } from './valid-utility.ts';
 import { areasOk, cadastreProblem, namesProblem } from './valid-map.ts';
@@ -75,6 +76,13 @@ export function siteProblem(v: unknown): string | null {
   const t = v['terrain'];
   if (t === undefined) return null;
   if (!isRec(t) || !Array.isArray(t['sources']) || !t['sources'].length) return 'terén';
-  const grid = (g: unknown) => isRec(g) && g['kind'] === 'grid' && !gridProblem(g as unknown as GridSource);
-  return (t['sources'] as unknown[]).every(grid) ? null : 'zdroj terénu';
+  const source = (g: unknown) =>
+    isRec(g) &&
+    (g['kind'] === 'points' ? !pointsProblem(g) : g['kind'] === 'grid' && !gridProblem(g as unknown as GridSource)); // prettier-ignore
+  if (!(t['sources'] as unknown[]).every(source)) return 'zdroj terénu';
+  const { surveyBoundary: ring, blend, maxEdge } = t;
+  if (ring !== undefined && !isRing(ring)) return 'hranice zaměření';
+  return [blend, maxEdge].every((v) => v === undefined || (finite(v) && (v as number) >= 0))
+    ? null
+    : 'napojení zaměření';
 }

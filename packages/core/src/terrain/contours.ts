@@ -1,6 +1,7 @@
 // Vrstevnice rostlého terénu (navrh-teren T1b; půdorys, 3D i situace C.3): čáry stejné výšky na trojúhelnících sítě, na
 // kterých se terén kreslí i ve 3D. Body v m S-JTSK, výšky v m Bpv.
 import { gridBox, gridHeights } from './grid.ts';
+import { terrainMesh } from './survey/surface.ts';
 import type { GridSource, JtskPoint, Terrain } from './types.ts';
 
 export interface Contour {
@@ -87,20 +88,25 @@ function triangles(g: GridSource, later: readonly GridSource[]): [Corner, Corner
   return out;
 }
 
+/** Trojúhelníky povrchu; se zaměřením společná síť (survey/surface.ts), jinak pole sítí výšek. */
+function surface(t: Terrain): readonly (readonly [Corner, Corner, Corner])[] {
+  const mesh = terrainMesh(t);
+  const grids = t.sources as readonly GridSource[];
+  return mesh ? mesh.triangles : grids.flatMap((g, k) => triangles(g, grids.slice(k + 1)));
+}
+
 function compute(t: Terrain, step: number): Contour[] {
   const levels = new Map<number, [JtskPoint, JtskPoint][]>();
-  t.sources.forEach((g, k) => {
-    for (const tri of triangles(g, t.sources.slice(k + 1))) {
-      const zs = tri.map((p) => p[2]);
-      for (let i = Math.ceil(Math.min(...zs) / step); i <= Math.floor(Math.max(...zs) / step); i++) {
-        const s = cut(tri, i * step);
-        if (!s) continue;
-        const list = levels.get(i);
-        if (list) list.push(s);
-        else levels.set(i, [s]);
-      }
+  for (const tri of surface(t)) {
+    const zs = tri.map((p) => p[2]);
+    for (let i = Math.ceil(Math.min(...zs) / step); i <= Math.floor(Math.max(...zs) / step); i++) {
+      const s = cut(tri, i * step);
+      if (!s) continue;
+      const list = levels.get(i);
+      if (list) list.push(s);
+      else levels.set(i, [s]);
     }
-  });
+  }
   return [...levels]
     .sort(([a], [b]) => a - b)
     .flatMap(([i, segments]) => chain(segments).map((line) => ({ z: i * step, major: i % 5 === 0, line })));

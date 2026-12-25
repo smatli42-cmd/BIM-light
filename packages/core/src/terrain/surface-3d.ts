@@ -4,12 +4,14 @@
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Georeference } from '../model/types.ts';
-import { Field, type P3 } from './field.ts';
+import { Field, type P3, type TerrainField } from './field.ts';
+import { MeshField } from './survey/mesh-field.ts';
+import { terrainMesh } from './survey/surface.ts';
 import type { HousePlace } from './house-place.ts';
 import { toLocal } from './place.ts';
 import { clipConvex, clipLine, contains, edgesOf, type HalfPlane } from './region.ts';
 import { clipToRegion, crossings, lerp, outside, splitZ } from './surface-cut.ts';
-import type { Site } from './types.ts';
+import type { GridSource, Site } from './types.ts';
 
 export interface TerrainShape {
   /** Povrch: trojúhelníky [x, y, z, …] v mm a hladké normály. */
@@ -70,10 +72,11 @@ class Builder {
   readonly mainContours: number[] = [];
   readonly parcels: number[] = [];
   private low = Infinity;
+  private readonly ground: (readonly P3[])[] = [];
 
   constructor(
     private readonly x: ShapeInput,
-    private readonly field: Field,
+    private readonly field: TerrainField,
     private readonly holes: readonly Hole[],
     private readonly region: readonly Vec2[],
     private readonly planes: readonly HalfPlane[],
@@ -132,6 +135,8 @@ class Builder {
     if (t.some((p) => Number.isNaN(p[2]))) return;
     let poly: readonly P3[] = t;
     if (!t.every((p) => contains(this.planes, vec(p[0], p[1])))) poly = clipToRegion(t, this.planes);
+    // Nepravidelný okraj zaměření: dno zeminy má obrys povrchu, ne celé oblasti.
+    if (this.field.rim && poly.length > 2) this.ground.push(poly);
     const { zMin, zMax } = this.x;
     const [below, above] = splitZ(poly, zMax);
     if (zMax < Infinity && above.length) this.cap(above.map((p): P3 => [p[0], p[1], zMax]));
@@ -139,16 +144,7 @@ class Builder {
   }
 
   surface() {
-    const { cols, rows } = this.field.grid;
-    const at = this.region.map((p) => this.field.cell(p));
-    const lo = (k: 0 | 1) => Math.max(0, Math.floor(Math.min(...at.map((q) => q[k]))));
-    const hi = (k: 0 | 1, n: number) => Math.min(n - 1, Math.ceil(Math.max(...at.map((q) => q[k]))));
-    for (let j = lo(1); j < hi(1, rows); j++)
-      for (let i = lo(0); i < hi(0, cols); i++) {
-        const [a, b, c, d] = [this.field.node(i, j), this.field.node(i + 1, j), this.field.node(i + 1, j + 1), this.field.node(i, j + 1)]; // prettier-ignore
-        this.cell([a, b, c]);
-        this.cell([a, c, d]);
-      }
+    for (const t of this.field.triangles(this.region)) this.cell(t);
   }
 
   /** Úsečky po povrchu mezi a–b: konce s výškou a místa pro dům (podlaží nad sebou), ve kterých leží střed. */
@@ -169,6 +165,15 @@ class Builder {
     }
   }
 
+  /** Okraj sítě se zaměřením uvnitř oblasti. */
+  private rim(): (readonly [Vec2, Vec2])[] {
+    return (this.field.rim ?? []).flatMap(([a, b]) => {
+      const t = clipLine(a, b, this.planes);
+      const at = (s: number) => vec(a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s);
+      return t ? [[at(t[0]), at(t[1])] as const] : [];
+    });
+  }
+
   /** Boky a dno zeminy po obvodu oblasti. */
   sides() {
     if (!this.top.length && !this.soil.length) return;
@@ -182,8 +187,9 @@ class Builder {
       this.soil.push(p[0], p[1], lo, q[0], q[1], lo, q[0], q[1], cq);
       this.soil.push(p[0], p[1], lo, q[0], q[1], cq, p[0], p[1], cp);
     };
-    this.region.forEach((a, k) => {
-      for (const [p, q, inside] of this.along(a, this.region[(k + 1) % this.region.length] as Vec2)) {
+    const edges = this.region.map((a, k) => [a, this.region[(k + 1) % this.region.length] as Vec2] as const);
+    for (const [a, b] of [...edges, ...this.rim()]) {
+      for (const [p, q, inside] of this.along(a, b)) {
         // Zemina jen mezi podlažími stavby, pod nimi a nad nimi.
         let from = base;
         for (const h of inside) {
@@ -192,9 +198,11 @@ class Builder {
         }
         wall(p, q, from, p[2], q[2]);
       }
-    });
-    const floor = this.region.map((p): P3 => [p.x, p.y, base]);
-    this.fan([...floor].reverse(), (a, b, c) => this.soil.push(...a, ...b, ...c));
+    }
+    for (const poly of this.field.rim ? this.ground : [this.region.map((p): P3 => [p.x, p.y, base])]) {
+      const floor = poly.map((p): P3 => [p[0], p[1], base]).reverse();
+      this.fan(floor, (a, b, c) => this.soil.push(...a, ...b, ...c));
+    }
   }
 
   /** Hranice parcel položené na povrch. */
@@ -221,7 +229,12 @@ export function terrainShape(x: ShapeInput): TerrainShape {
   const out = { top: [], normals: [], soil: [], contours: [], mainContours: [], parcels: [] } as {
     -readonly [K in keyof TerrainShape]: number[];
   };
-  const fields = (x.site.terrain?.sources ?? []).map((s) => new Field(s, x.georef));
+  const { terrain } = x.site;
+  const mesh = terrain && terrainMesh(terrain);
+  const grids = (terrain?.sources ?? []) as readonly GridSource[];
+  const fields: TerrainField[] = mesh
+    ? [new MeshField(mesh, x.georef)]
+    : grids.map((s) => new Field(s, x.georef));
   fields.forEach((field, k) => {
     const region = x.planes.reduce<Vec2[]>((r, h) => (r.length ? clipConvex(r, h) : r), field.corners);
     if (region.length < 3) return;
