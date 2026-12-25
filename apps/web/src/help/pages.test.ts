@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCoreRegistry, findSample } from '@bim-light/core';
+import { createCoreRegistry, drawItem, findSample } from '@bim-light/core';
 import { KEY_TABLE } from '../keys/key-table.ts';
 import { pageFromUrl, helpWindowUrl } from './help-state.ts';
 import type { Block, Inline } from './markdown.ts';
@@ -55,9 +55,9 @@ describe(`${T}: stránky nápovědy z docs/napoveda`, () => {
         }
         if (x.t === 'link' && x.href.startsWith('ukazka:'))
           expect(findSample(x.href.slice(7)), `${p.file}: ${x.href}`).toBeDefined();
-        // Kód tvaru „skupina.příkaz“ musí být příkaz nebo dotaz z registru (popis se neopisuje).
+        // Kód tvaru „skupina.příkaz“ musí být příkaz, dotaz nebo klíč položky kresby (popis se neopisuje).
         if (x.t === 'code' && /^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$/.test(x.v))
-          expect(!!r.get(x.v) || !!r.getQuery(x.v), `${p.file}: ${x.v}`).toBe(true);
+          expect(!!r.get(x.v) || !!r.getQuery(x.v) || !!drawItem(x.v), `${p.file}: ${x.v}`).toBe(true);
       }
     }
     for (const g of p.groups)
