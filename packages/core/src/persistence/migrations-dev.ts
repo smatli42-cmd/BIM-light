@@ -175,4 +175,7 @@ export const DEV_STEPS: Migrations = {
   // 165 → 166 (bez převodu): terén T1c – zdroj terénu může být zaměření geodeta (`points`: body s původem výšky a nastavení
   // čtení) a terén má nepovinnou hranici zaměření, přechod do okolí a nejdelší hranu na okraji.
   165: (data) => data,
+  // 166 → 167 (bez převodu): základový pas má nepovinné odskoky spáry (`steps`) a prostupy (`openings`), ruční překrytí
+  // betonu v odskoku (`manual.stepOverlap`) a kontroly základů mez prostupu (`foundationRules.opening`).
+  166: (data) => data,
 };

@@ -54,7 +54,7 @@ export interface FootingType {
   readonly axis: FootingAxis;
   /** Přesah volného konce za konec stěny (mm). */
   readonly endExtension: number;
-  /** Překrytí betonu v odskoku (mm, Z3). */
+  /** Překrytí betonu v odskoku (mm). */
   readonly stepOverlap: number;
   readonly concreteClass: string;
   readonly pour: FootingPour;
@@ -105,8 +105,40 @@ export interface FootingManual {
   readonly bottom?: number;
   /** Přesah začátku a konce (mm); null = podle typu a napojení. */
   readonly ends?: readonly [number | null, number | null];
+  /** Vlastní překrytí betonu v odskocích pasu (mm); chybí = podle typu. */
+  readonly stepOverlap?: number;
 }
 export type FootingLock = keyof FootingManual;
+
+/**
+ * Odskok základové spáry pasu (návrh 3.6): `at` = vzdálenost od začátku pasu (vnější konec tělesa) v mm, `drop` = o
+ * kolik je spára za ním níž (záporně výš). Horní líc zůstává, beton se překryje pod výš položenou částí.
+ */
+export interface FootingStep {
+  readonly id: Id;
+  readonly at: number;
+  readonly drop: number;
+}
+
+/**
+ * Prostup pasem (návrh 3.9, základ 19): poloha po délce hostitele jako otvor ve stěně, IFC IfcOpeningElement
+ * s IfcRelVoidsElement. Jde s pasem, proto je jeho součástí.
+ */
+export interface FootingOpening {
+  readonly id: Id;
+  readonly shape: 'rect' | 'circle';
+  /** Osa prostupu od začátku pasu (mm). */
+  readonly at: number;
+  /** Šířka po délce pasu a výška (mm); kruh má obě stejné (průměr). */
+  readonly width: number;
+  readonly height: number;
+  /** Dno od podlahy podlaží (mm). */
+  readonly bottom: number;
+  /** Označení PR1, co prostupem vede a profese. */
+  readonly mark: string;
+  readonly name?: string;
+  readonly discipline?: string;
+}
 
 /** Základ. `top` a `bottom` jsou hodnoty ze založení, účinné hodnoty s ručními úpravami dá resolve.ts. */
 export interface Footing {
@@ -126,6 +158,9 @@ export interface Footing {
   /** Základová spára od podlahy podlaží (mm); chybí jen u patky = horní líc − výška typu. */
   readonly bottom?: number;
   readonly manual?: FootingManual;
+  /** Odskoky spáry a prostupy – jen pas; pořadí podle vzdálenosti od začátku. */
+  readonly steps?: readonly FootingStep[];
+  readonly openings?: readonly FootingOpening[];
   readonly graphicOverride?: GraphicEffect;
 }
 
@@ -145,8 +180,15 @@ export interface FoundationRules {
   readonly depthInner: number;
   /** Nejmenší přesah pasu přes nosnou vrstvu stěny na každé straně. */
   readonly overhang: number;
+  /** Nejmenší beton kolem prostupu: od základové spáry, konce pasu a odskoku. */
+  readonly opening: number;
 }
-export const DEFAULT_FOUNDATION_RULES: FoundationRules = { depthOuter: 800, depthInner: 500, overhang: 100 };
+export const DEFAULT_FOUNDATION_RULES: FoundationRules = {
+  depthOuter: 800,
+  depthInner: 500,
+  overhang: 100,
+  opening: 100,
+};
 
 /** Výchozí základová spára od podlahy podlaží a hloubka upraveného terénu, když v projektu terén není (mm). */
 export const DEFAULT_FOOTING_BOTTOM = -1300;
