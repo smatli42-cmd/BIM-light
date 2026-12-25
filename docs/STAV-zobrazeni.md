@@ -7,6 +7,29 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
+### NZ6 – kóty, výškové kóty, razítka, popisky, značky řezů a elektro (2026-12-25, náhled `nahledy/nz6-koty-elektro`, čeká na schválení) – scéna `?ukazka=koty-styly`
+
+Nastavení kót, písmo výkresu a textů, razítko místnosti, plné praporky a popisky terénu jsou položky kresby
+(`dimension.*`, `levelDim.*`, `room.stamp`, `section.mark*`, `electro.*`, `compositionTag.*`, `tag.wall`, `text.*`). Zrušené
+příkazy: `style.setDimensionSettings`, `style.setDrawingFont`, `style.setTextSettings`, `style.setLevelMarkFill`,
+`style.setTerrainLabels`, `style.setRoomStamp`; dotaz `style.dimensionSettings`; parametr `dimension` u `style.create`
+(teď `items`). Vše umí `display.setItems` / `display.items`. Ráčna 12 → 4. Akceptační list:
+
+1. Bez úprav se nezmění žádný výkres (zlaté snímky beze změny, přibyl jen snímek scény).
+2. Styl: Zakončení kóty šipka, Číslo kóty v metrech na 2 místa → změní se ve všech pohledech stylu; stejné hodnoty jdou
+   nastavit jen v tomto pohledu a dají stejnou kresbu.
+3. Kóty mají jedno nastavení na styl; okno Nastavení kót je zkratka k týmž položkám.
+4. Výšková kóta: počet míst 0–3, znaménko plus vždy / nikdy, nula „±0,000“ / „0,000“.
+5. Studie skryje označení okruhu u zásuvek, výška zůstane; ve druhém stylu je označení vidět.
+6. Razítko: údaje a jejich pořadí ve stylu i místně; skryté razítko nemá odkaz a nejde vybrat klikem.
+7. Značka řezu: konce, šipka a písmeno zvlášť, každé s velikostí.
+8. „Proč“ řekne patro (velikosti na papíře projektu → styl → pohled), Obnovit výchozí hodnotu vrátí.
+9. Totéž příkazem `display.setItems` (scénář `ai/scenario-display-annotations.test.ts`).
+
+**Typy textu (TX)** navážou na položky s písmem a velikostí (`text.draft`, `dimension.text`, `levelDim.text`, `room.stamp`,
+`compositionTag.text`, `electro.mark`, `electro.height`): dostanou volbu „typ textu“, která velikost a písmo nahradí; volby
+`size` a `font` zůstanou jako odchylka. Všechny jdou jedním pomocníkem `style/items/paper-option.ts`.
+
 ### NZ5 – schodiště, zábradlí a krov (2026-12-23, náhled `nahledy/nz5`, čeká na schválení) – scéna `?ukazka=nz5-schodiste-krov`
 
 Značka schodiště (`style.stairSymbol`, 7 voleb), zakryté čáry, madlo, řez schodištěm a zábradlím a značka krovu jsou
@@ -438,6 +461,24 @@ Etapa NZ5:
 91. **Podrobnost kategorie** (bod 80) platí i pro položky schodiště a zábradlí; nastavit ji jde jen příkazem, žádný
     tovární styl ji u nich nemá.
 
+Etapa NZ6:
+
+92. **Každá část kóty je samostatná** (kótovací čára, odkazové čáry, zakončení, číslo); pero odkazových čar a zakončení
+    už nenásleduje kótovací čáru, výchozí je u všech pero z grafiky stylu (dnešní kresba).
+93. **Okno Nastavení kót** zapíše barvu do všech čtyř částí a typ čáry do obou čar najednou; jednotlivě to jde v okně
+    Nastavení zobrazení. „Výchozí (ČSN)“ vrátí styl i místní úpravu pohledu; „Uložit jako styl“ převezme i místní úpravu.
+94. **Rychlé volby** (okno kót, razítko v info boxu, Plné praporky) mění styl; má-li pohled položku upravenou místně, mění
+    místní úpravu (jako bod 88).
+95. **Výchozí velikosti** značek a textů jsou „velikosti na papíře“ projektu = patro 1; styl a pohled je přebijí.
+96. **Písmo výkresu a texty 2D kresby** jsou položky jen s volbami, skrýt nejdou (na to je skupina anotací).
+97. **Znaménko minus se píše vždy;** volba řídí jen plus. Stejný zápis má praporek, šipka, půdorys i kóta terénu.
+98. **Skryté razítko** nemá odkaz ani zásah myší. **Bez šipky** stojí písmeno řezu u konce čáry.
+99. **Kóta terénu** bere čáru a písmo ze značky a hodnoty výškové kóty; vlastní má jen slova RT / UT a co se píše.
+100. **Styl Nábytek** má modré i výškové kóty v půdorysu (dřív jen v řezu) – jedna barva pro celou skupinu.
+101. **Náhled skupin anotací** v okně kreslí vzorek z ukázky `koty-styly` se všemi skupinami anotací zapnutými, i když je
+     styl skrývá – jinak by nebylo vidět, co se nastavuje.
+102. **Dřívější nastavení kót a razítka ve stylech se nepřevádí** (vývojová fáze), platí výchozí.
+
 ## Otevřené
 
 - NZ4: čelní čára konce stěny a referenční čára zůstávají v grafice prvku (`endLines`, `refLine`, příkaz
@@ -465,7 +506,8 @@ Etapa NZ5:
   vynutil `editableViewOf`, zatím není (fronta SP2-1).
 - Sloupec „Tento pohled“ = půdorys nebo řez v aktivním okně; ve 3D okně je to podkladový půdorys (3D pohled
   položky kresby nemá). Pohled z listu výkresu zatím vybrat nejde (seznam pohledů je hotový, listy až s výkresy).
-- Ráčna: 12 míst čeká na NZ6 a převod nábytku (`tools/display-ratchet.json` je seznam práce).
+- Ráčna: 4 místa – spáry obkladu, popisky pohledu místnosti (převod nábytku) a skladba řezu podle podrobnosti (NZ7).
+- NZ6: kóty dílců skříně v řezu a pohledu místnosti mají vlastní volby skříně (převod nábytku).
 
 ## Návod pro NZ2–NZ8
 

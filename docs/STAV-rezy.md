@@ -63,7 +63,7 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
   celistvosti zná nový odkaz. Příkaz `levelDim.terrain` (sectionId, planLevelDimIds, which), roh je i cíl
   nástroje Výšková kóta (`levelDim.targets`), karta kóty ukazuje „upravený / rostlý terén“.
 - **Plné praporky:** tlačítko v záhlaví okna řezu (příkaz `style.setLevelMarkFill` stylu řezu, existoval jen
-  pro AI); stav vidí AI v `style.dimensionSettings` (`levelMarkFilled`).
+  pro AI); stav vidí AI v `style.dimensionSettings` (`levelMarkFilled`). Od NZ6 položka `levelDim.mark`, volba `filled`.
 - **Okótovat…** v záhlaví okna řezu: Terén (RT / UT) a Parapety a nadpraží (`levelDim.openings`).
 - **Řez A / Řez B ve 3D:** rozbalovač Řez v liště 3D okna nabízí řezy projektu; příkaz
   `view3d.cutBySection` uloží rovinu z `section.list → cutPlane3d`, kamera se natočí kolmo na řez;

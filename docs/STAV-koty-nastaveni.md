@@ -54,6 +54,7 @@ Velikosti v mm na papíře (základ 29), pera jen číslem (základ 32); null = 
 | 17 | Písmo výkresu stylu (všechny texty výkresu) | ISOCPEUR | pokyn uživatele 2026-11-30, Archicad Text Style |
 | 18 | Písmo čísla kót | jako písmo výkresu (null) | Revit Text Font |
 
+(Od NZ6, 2026-12-25, `display.setItems` s položkami `dimension.*` – `docs/STAV-zobrazeni.md`; dál původní znění.)
 Příkaz `style.setDimensionSettings` (reset = výchozí), dotaz `style.dimensionSettings`, `style.create` s
 `dimension` (Uložit jako styl). Okno **Nastavení kót** (Nastavení, panel Vrstvy, info box vybraných kót).
 Migrace zobrazení 10 → 11 a projektu 55 → 56: každý styl dostane úplné nastavení z dosavadních velikostí na
