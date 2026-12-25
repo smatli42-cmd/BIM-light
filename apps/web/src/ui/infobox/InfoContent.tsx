@@ -5,6 +5,7 @@ import { flag } from '../../flags.ts';
 import { NewFurnitureInfo } from './NewFurnitureInfo.tsx';
 import { NewSymbolInfo } from './NewSymbolInfo.tsx';
 import { NewFootingInfo } from '../footing/NewFootingInfo.tsx';
+import { NewOpeningInfo } from '../footing/OpeningsSection.tsx';
 import { NewPadInfo } from '../footing/NewPadInfo.tsx';
 import { NewItemInfo } from '../item/NewItemInfo.tsx';
 import { NewElectroInfo } from '../electro/NewElectroInfo.tsx';
@@ -60,6 +61,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'slab',
   'footing',
   'footingPad',
+  'footingOpening',
   'roof',
   'dormer',
   'roofWindow',
@@ -100,6 +102,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'slab') return <NewSlabInfo s={s} />;
   if (id === 'footing') return <NewFootingInfo s={s} />;
   if (id === 'footingPad') return <NewPadInfo s={s} />;
+  if (id === 'footingOpening') return <NewOpeningInfo s={s} />;
   if (id === 'roof') return <NewRoofInfo s={s} />;
   if (id === 'dormer') return <NewDormerInfo s={s} />;
   if (id === 'stair') return <NewStairInfo s={s} />;

@@ -73,3 +73,38 @@
 .ft-walls tbody tr.lit {
   background: var(--accent-soft);
 }
+
+/* Odskoky a prostupy pasu (Z3, maketa N5). */
+.ft-steps :is(th, td) {
+  padding: 0.6rem 0.4rem;
+}
+.ft-steps input {
+  width: 100%;
+  min-width: 0;
+}
+.ft-steps td:last-child {
+  width: 1%;
+}
+.ft-steps tbody tr.lit,
+.ft-opening.lit {
+  background: var(--accent-soft);
+}
+.ft-opening {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+}
+.ft-opening small {
+  color: var(--muted);
+}
+.ft-dim-edit {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+}
+.ft-dim-edit input {
+  width: 7rem;
+  text-align: center;
+}

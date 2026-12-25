@@ -1,12 +1,14 @@
 // Vybraný základ: pas (maketa N3) – typ, vazba na stěnu, výšky a výsledek; patka (N4) má sekce v PadSections.tsx. Každá změna je příkaz footing.update
 // (ruční úprava kusu, přežije přepočet); Zrušit ruční úpravy vrátí hodnoty ze založení a typu.
 import {
+  elevationText,
   footingCandidate,
   footingLength,
   footingLocks,
   footingQuantities,
   groundLevel,
   round2,
+  soleOf,
   solvedFooting,
   totalQuantities,
   type Footing,
@@ -17,6 +19,8 @@ import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { BottomField, dec, Info, mm, MmField, TopFields, TypeField, type Update } from './fields.tsx';
+import { OpeningsSection } from './OpeningsSection.tsx';
+import { AddStep, StepsSection } from './StepsSection.tsx';
 import { PadLevels, PadResult, PostSection } from './PadSections.tsx';
 
 const same = <T,>(xs: readonly T[]): boolean => xs.every((x) => JSON.stringify(x) === JSON.stringify(xs[0]));
@@ -90,9 +94,12 @@ function HostSection({ s, list, update }: { s: Session; list: readonly FootingSo
   );
 }
 
+/** Horní líc a spára; pas s odskoky má spáru na začátku a na konci a nejmenší krytí (maketa N5). */
 function LevelSection({ s, list, update }: { s: Session; list: readonly FootingSolved[]; update: Update }) {
   const first = list[0] as FootingSolved;
   const { range, floor, values } = first;
+  const stepped = list.length === 1 && first.segments.length > 1;
+  const ground = groundLevel(s.model, first.footing.storeyId);
   return (
     <Section
       title="Výšky"
@@ -109,13 +116,27 @@ function LevelSection({ s, list, update }: { s: Session; list: readonly FootingS
         bottom={values.bottom ?? range.bottom - floor}
         floor={floor}
         testid="footing"
+        {...(stepped && { label: 'Spára na začátku od ±0,000 (mm)' })}
         onSet={(bottom) => update({ bottom })}
       />
+      {stepped && (
+        <Info
+          label="Spára na konci"
+          testid="footing-bottom-end"
+          value={elevationText(first.segments[first.segments.length - 1]?.bottom ?? range.bottom)}
+        />
+      )}
       <Info
-        label="Pod upraveným terénem"
+        label={stepped ? 'Nejmenší krytí' : 'Pod upraveným terénem'}
         testid="footing-depth"
-        value={`${mm(groundLevel(s.model, first.footing.storeyId) - range.bottom)} mm`}
+        value={`${mm(ground - soleOf(first).high)} mm`}
       />
+      {list.length === 1 && !first.footing.steps && (
+        <>
+          <Info label="Odskoky" value="žádné" />
+          <AddStep s={s} f={first} />
+        </>
+      )}
     </Section>
   );
 }
@@ -190,6 +211,21 @@ function Actions({ s, footings }: { s: Session; footings: readonly Footing[] }) 
   );
 }
 
+/** Sekce pasu: bez odskoků podle makety N3, s odskoky podle N5 (vazba na stěnu až na konci). */
+function StripSections(p: { s: Session; list: readonly FootingSolved[]; update: Update }) {
+  const one = p.list.length === 1 ? p.list[0] : undefined;
+  const stepped = one?.footing.steps ? one : null;
+  return (
+    <>
+      {stepped ? <StepsSection s={p.s} f={stepped} update={p.update} /> : <HostSection {...p} />}
+      <LevelSection {...p} />
+      {one && one.openings.length > 0 && <OpeningsSection s={p.s} f={one} />}
+      <ResultSection list={p.list} />
+      {stepped && <HostSection {...p} />}
+    </>
+  );
+}
+
 export function SelectedFootingsInfo({ s, footings }: { s: Session; footings: readonly Footing[] }) {
   const [tab, setTab] = useState<'instance' | 'type'>('instance');
   const list = footings.flatMap((f) => solvedFooting(s.model, f.id) ?? []);
@@ -223,13 +259,8 @@ export function SelectedFootingsInfo({ s, footings }: { s: Session; footings: re
               <PadResult s={s} list={list} />
             </>
           )}
-          {shape === 'strip' && (
-            <>
-              <HostSection s={s} list={list} update={update} />
-              <LevelSection s={s} list={list} update={update} />
-            </>
-          )}
-          {shape !== 'pad' && <ResultSection list={list} />}
+          {shape === 'strip' && <StripSections s={s} list={list} update={update} />}
+          {!shape && <ResultSection list={list} />}
           <Actions s={s} footings={footings} />
         </>
       )}

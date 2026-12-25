@@ -2,18 +2,24 @@
 // s lehkou výplní, mělký pas a patka plnou čarou; číslo = pořadí varování v info boxu. Prvky rozhraní, netisknou se.
 import {
   bearingSpan,
+  foundation,
+  mergedOutline,
   offsetPath,
   postFoot,
   solvedFooting,
+  stripEdges,
+  stripPoint,
   tessellate,
   type CheckIssue,
+  type FootingStep,
   type Model,
   type Vec2,
 } from '@bim-light/core';
 import { issueMarks, type IssueMark } from '../session/check-issues.ts';
 import type { Session } from '../session/session.ts';
 import { uiPx } from '../session/ui-scale.ts';
-import { poly, WARN, type Ctx } from './overlay.ts';
+import { hoveredAlong } from '../session/footing-along.ts';
+import { poly, SELECT, WARN, type Ctx } from './overlay.ts';
 
 /** Nosná vrstva stěny nebo průřez sloupku v půdorysu. */
 function hostBand(m: Model, id: string): readonly Vec2[] {
@@ -27,7 +33,7 @@ function hostBand(m: Model, id: string): readonly Vec2[] {
 /** Co se obtáhne: u mělké spáry pas, jinak stěna, které se varování týká. */
 function outlineOf(m: Model, i: CheckIssue): readonly Vec2[] {
   if (i.kind === 'footingShallow')
-    return solvedFooting(m, i.wallIds[0] ?? '')?.bodies.at(-1)?.shape[0]?.outer ?? [];
+    return mergedOutline(solvedFooting(m, i.wallIds[0] ?? '')?.bodies ?? [])[0]?.outer ?? [];
   return hostBand(m, i.wallIds.at(-1) ?? '');
 }
 
@@ -71,6 +77,28 @@ function drawNumber(ctx: Ctx, at: Vec2, no: number) {
   ctx.fillText(String(no), at.x, at.y + 0.5);
   ctx.restore();
 }
+
+/** Odskok nebo prostup pod myší v info boxu či v rozvinutém pasu: zvýrazní se i v půdorysu (maketa N5). */
+export function drawHoveredAlong(ctx: Ctx, s: Session) {
+  const id = hoveredAlong(s);
+  if (!id || s.view.kind !== 'foundation') return;
+  ctx.save();
+  ctx.strokeStyle = SELECT;
+  ctx.lineWidth = 4;
+  for (const f of foundation(s.model)) {
+    const i = f.footing.steps ? f.segments.findIndex((x) => x.from === stepAt(f.footing.steps, id)) : -1;
+    const [lo, hi] = stripEdges(f);
+    const at = f.segments[i]?.from;
+    const line = at === undefined || i < 1 ? null : [stripPoint(f, at, lo), stripPoint(f, at, hi)];
+    const plan = f.openings.find((o) => o.opening.id === id)?.plan;
+    if (line) poly(ctx, s.viewport, line, false);
+    else if (plan) poly(ctx, s.viewport, plan);
+    else continue;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+const stepAt = (steps: readonly FootingStep[] | undefined, id: string) => steps?.find((x) => x.id === id)?.at;
 
 export function drawIssueMarks(ctx: Ctx, s: Session) {
   const marks = issueMarks(s);

@@ -89,6 +89,7 @@ const MODEL_GROUP: PalGroup = {
     fam('foundation', 'Základy', [
       t('footing', 'Pas', 'footing'),
       t('footingPad', 'Patka', 'footing-pad'),
+      t('footingOpening', 'Prostup základem', 'footing-opening'),
       FOUNDATION_WALLS,
     ]),
     fam('roof', 'Střecha', [

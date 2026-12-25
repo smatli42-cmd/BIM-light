@@ -1,5 +1,5 @@
 // Sekce typu základu (docs/maketa-zaklady.md, E1–E3): Části a tvar, Osa, rohy a konce, Výšky, Beton a výkaz. Zemnicí
-// pásek a odskoky přijdou se svými etapami.
+// pásek přijde se svou etapou.
 import type { FootingAxis, FootingTypeTop } from '@bim-light/core';
 import { Pick, Row, Seg, Value } from '../../field-picture/parts.tsx';
 import { AXIS_TILES, partKey, TOP_TILES, widthKey } from '../../footing-picture/index.ts';
@@ -71,7 +71,11 @@ function Levels({ c, t }: P) {
         />
       </Row>
       <Num c={c} id="footing-type-module" />
-      <Note>Základovou spáru má každý pas svoji. Modul 0 = zbytek se nedělí na tvárnice.</Note>
+      <Num c={c} id="footing-type-overlap" />
+      <Note>
+        Základovou spáru má každý pas svoji. Odskok jde po násobcích modulu. Modul 0 = zbytek se nedělí na
+        tvárnice.
+      </Note>
     </>
   );
 }
@@ -128,7 +132,7 @@ export function footingSections(c: MemberCtx): TypeSection[] {
       ...{ keys: 'ax end join', body: () => <Axis {...p} /> },
     },
     {
-      ...{ id: 'levels', icon: 'tpl-range', title: 'Výšky', sum: sum.levels, view: 're' },
+      ...{ id: 'levels', icon: 'tpl-range', title: 'Výšky a odskoky', sum: sum.levels, view: 're' },
       ...{ keys: 'top mod', body: () => <Levels {...p} /> },
     },
     {

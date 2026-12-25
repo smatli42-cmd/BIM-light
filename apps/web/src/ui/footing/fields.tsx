@@ -185,11 +185,12 @@ export function BottomField(p: {
   bottom: number;
   floor: number;
   testid: string;
+  label?: string;
   onSet: (v: number) => void;
 }) {
   return (
     <MmField
-      label="Základová spára od ±0,000 (mm)"
+      label={p.label ?? 'Základová spára od ±0,000 (mm)'}
       testid={`${p.testid}-bottom`}
       value={p.floor + p.bottom}
       onSet={(v) => v !== null && p.onSet(v - p.floor)}

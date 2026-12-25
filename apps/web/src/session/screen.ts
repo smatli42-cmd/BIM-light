@@ -15,6 +15,8 @@ export interface WindowState {
   siteViewId?: Id | null;
   /** Okno ukazuje rozvinutý pohled místnosti (výkres obkladu); přednost před řezem. */
   roomElevationId?: Id | null;
+  /** Okno ukazuje rozvinutý pas (základy Z3, session/footing-along.ts); přednost před řezem. */
+  footingId?: Id | null;
   /** Okno ukazuje editor skříně (navrh-editor-skrine E1); přednost před rozvinutým pohledem. */
   cabinetEditorId?: Id | null;
   /** Okno ukazuje editor sestavy nábytku (A5d); otevřený kus v ní je `cabinetEditorId`. */

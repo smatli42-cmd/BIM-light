@@ -65,6 +65,7 @@ export interface Fields {
   parts?: PartInput[];
   axis?: FootingType['axis'];
   endExtension?: number;
+  stepOverlap?: number;
   concreteClass?: string;
   pour?: FootingType['pour'];
   top?: FootingTypeTop;
@@ -76,6 +77,7 @@ export const FIELDS = {
   parts: { type: 'array' as const, minItems: 1, items: PART, description: 'části shora dolů' },
   axis: S.enumOf([...FOOTING_AXES], 'osa pasu vůči nosné vrstvě stěny'),
   endExtension: S.number('přesah volného konce za stěnu (mm)', MM),
+  stepOverlap: S.number('překrytí betonu v odskoku základové spáry (mm)', MM),
   concreteClass: { type: 'string' as const, description: 'třída betonu, např. C16/20 – XC2' },
   pour: S.enumOf(['formwork', 'pit'], 'betonáž do bednění (výkop + 600 mm), nebo do výkopu (pit)'),
   top: S.enumOf(['slab', 'host'], 'výchozí horní líc: slab = pod deskou, host = spodek stěny'),
@@ -121,6 +123,7 @@ export function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator)
     parts: p.parts ? checkedParts(m, t.shape, p.parts, newId) : t.parts,
     axis: p.axis ?? t.axis,
     endExtension: p.endExtension ?? t.endExtension,
+    stepOverlap: p.stepOverlap ?? t.stepOverlap,
     concreteClass: p.concreteClass?.trim() || t.concreteClass,
     pour: p.pour ?? t.pour,
   };

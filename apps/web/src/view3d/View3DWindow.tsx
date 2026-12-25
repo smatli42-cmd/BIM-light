@@ -110,7 +110,7 @@ function useKeys3D(s: Session, toggleWalk: () => void) {
 /** Vedle 3D stojí okno, které klávesy modelu nezpracuje (výkres, výkaz, výkres obkladu)? */
 function noPlanKeys(s: Session): boolean {
   const w = s.windows[s.active];
-  return !!w && ['sheet', 'schedule', 'roomElevation'].includes(currentTab(s, w).kind);
+  return !!w && ['sheet', 'schedule', 'roomElevation', 'footing'].includes(currentTab(s, w).kind);
 }
 
 function soloKey(s: Session, e: KeyboardEvent): boolean {

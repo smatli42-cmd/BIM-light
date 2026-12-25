@@ -73,6 +73,10 @@ export function footingDefs(m: Model, id: string): FieldDef[] {
             params: (v: number) => ({ parts: withModule(t, rest, v) }),
           },
         ]),
+    {
+      ...{ id: 'footing-type-overlap', label: 'Překrytí v odskoku', k: 'over-step', v: 're' },
+      ...{ value: t.stepOverlap, params: (v: number) => ({ stepOverlap: v }) },
+    },
     ...t.parts.flatMap((p, i) => partDefs(t, p, i)),
     {
       ...{ id: 'footing-type-end', label: 'Přesah volného konce', k: 'end', v: 'pu', value: t.endExtension },
@@ -151,6 +155,7 @@ export function footingHelp(m: Model, id: string): Record<string, FieldHint> {
   return {
     ...Object.fromEntries(parts ?? []),
     mod: ['Modul', 'výška tvárnice; co na celé tvárnice nevyjde, dostane část pod ní.'],
+    'over-step': ['Překrytí v odskoku', 'o kolik beton vyššího úseku přesahuje nad nižší.'],
     ax: ['Osa pasu', 'drží se nosné vrstvy stěny i po její změně.'],
     end: ['Volný konec', 'pas přesahuje konec stěny.'],
     join: ['Roh a T', 'pasy se spojí samy, beton se počítá jednou.'],
