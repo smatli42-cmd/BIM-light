@@ -184,6 +184,14 @@ describe('navrh-teren T2 4: zídka a obrubník', () => {
     check(terrain(pairs, [line(ends, { kind: 'wall' })]));
   });
 
+  it('kontrola rozdílu T2: nižší bod u zídky zůstane v síti, dokud ho pata nenahradí', () => {
+    const one = flats([...head, { ...head[0]!, n: head[0]!.n - 0.04, z: 250 }], 250, 250.8);
+    const t = terrain(one, [line(ends, { kind: 'wall' })]);
+    expect(terrainEdges(t)[0]!.state).toBe('low');
+    const low = one.at(-1)!;
+    expect(heightAtJtsk(t, low.e, low.n)).toBeCloseTo(250, 6);
+  });
+
   it('navrh-teren 3.2: zídka bez dolní výšky ji nehádá, je zatím hranou a hlásí se', () => {
     const t = terrain(pts, [line(ends, { kind: 'wall' })]);
     expect(terrainEdges(t)[0]!.state).toBe('low');

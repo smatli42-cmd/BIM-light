@@ -7,7 +7,7 @@ import { saneHeight } from './survey/valid.ts';
 export const MAX_BREAKLINES = 5000;
 export const MAX_VERTICES = 2000;
 /** Nejvíc vrcholů všech hran dohromady. */
-const MAX_TOTAL = 40_000;
+export const MAX_TOTAL = 40_000;
 
 const optional = (v: unknown, ok: (x: number) => boolean) =>
   v === undefined || (finite(v) && ok(v as number));

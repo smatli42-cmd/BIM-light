@@ -236,7 +236,7 @@ export class SurveyWork extends SurveyFileWork {
 
   /** Terén, jaký po vložení bude; stejné zadání = tentýž objekt. Bez tří bodů null. */
   get terrain(): Terrain | null {
-    const { result, grids, shiftZ, blend, maxEdge, ring } = this;
+    const { result, shiftZ, blend, maxEdge, ring } = this;
     if (!result || result.ask) return null;
     const key = [
       result.points,

@@ -3,11 +3,13 @@
 import type { Breakline, BreaklineKind, BreakVertex } from '../breakline-types.ts';
 import type { SurveyPoint, SurveyReading } from '../survey-types.ts';
 import type { JtskPoint } from '../types.ts';
+import { MAX_BREAKLINES, MAX_TOTAL, MAX_VERTICES } from '../valid-breakline.ts';
 import { median } from './coords.ts';
 import type { DrawingContent, DrawLine } from './dxf-content.ts';
 import { carryEdges } from './edge-carry.ts';
 import { EdgeReader, wallPoints, type EdgePoint, type ResolvedEdge } from './edges.ts';
 import { isUsed } from './points.ts';
+import { saneHeight } from './valid.ts';
 
 /** Čára ze souboru v m S-JTSK. */
 export interface DrawnEdge {
@@ -20,6 +22,14 @@ export interface EdgePlacing {
   readonly at: (x: number, y: number) => JtskPoint;
   /** Zkrácená výška doplněná o stovky. */
   readonly up: (z: number, e: number, n: number) => number;
+}
+
+/** Dlouhá čára po částech, které na sebe navazují. */
+function split(l: DrawnEdge): DrawnEdge[] {
+  const out: DrawnEdge[] = [];
+  for (let i = 0; i === 0 || i < l.vertices.length - 1; i += MAX_VERTICES - 1)
+    out.push({ ...l, vertices: l.vertices.slice(i, i + MAX_VERTICES) });
+  return out;
 }
 
 const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -66,14 +76,16 @@ export function joinedLines(lines: readonly DrawLine[]): DrawLine[] {
 /** Čáry z hladin, které mají význam „terénní hrany“. */
 export function drawingEdges(c: DrawingContent, reading: SurveyReading, to: EdgePlacing): DrawnEdge[] {
   const layer = new Map(c.rows.map((r) => [r.key, r.layer]));
-  return joinedLines(c.lines.filter((l) => reading.layers?.[l.row] === 'edges')).map((l) => {
+  return joinedLines(c.lines.filter((l) => reading.layers?.[l.row] === 'edges')).flatMap((l) => {
     const name = layer.get(l.row) ?? '';
     const vertices = l.points.map((p, i) => {
       const [e, n] = to.at(p.x, p.y);
       const z = l.zs?.[i] ?? null;
-      return { e, n, z: z === null ? null : to.up(z, e, n) };
+      const real = z === null ? null : to.up(z, e, n);
+      // Výška mimo republiku (čáry nakreslené ve 3 m) není výška terénu.
+      return { e, n, z: real !== null && saneHeight(real) ? real : null };
     });
-    return { name, kind: kindOf(name), vertices };
+    return split({ name, kind: kindOf(name), vertices });
   });
 }
 
@@ -94,7 +106,7 @@ export function codeEdges(points: readonly (SurveyPoint | null)[], codes: readon
     }
     last = on ? p : null;
   }
-  return out.filter((l) => l.vertices.length > 1);
+  return out.filter((l) => l.vertices.length > 1).flatMap(split);
 }
 
 /** Výška čáry, která s body nesouhlasí, je plochý výkres s jednou výškou pro všechno. */
@@ -160,7 +172,23 @@ function paired(list: readonly ResolvedEdge[]): Breakline[] {
 } // prettier-ignore
 
 /** Hrany, které mají v souboru aspoň jednu výšku; stejná jména se očíslují. */
-export function breaklinesFrom(drawn: readonly DrawnEdge[], points: readonly SurveyPoint[], old: readonly Breakline[] = []): Breakline[] {
+export const breaklinesFrom = (drawn: readonly DrawnEdge[], points: readonly SurveyPoint[], old: readonly Breakline[] = []): Breakline[] =>
+  capped(allEdges(drawn, points, old)); // prettier-ignore
+
+/** Kolik hran se do projektu vejde; další zůstanou podkladem a okno to řekne. */
+export function capped(list: readonly Breakline[]): Breakline[] {
+  let total = 0;
+  return list.slice(0, MAX_BREAKLINES).filter((l) => (total += l.vertices.length) <= MAX_TOTAL);
+}
+
+/** Čáry, které mají aspoň dvě výšky z bodů: přes jiné (šrafy svahu) se výšky bodů porovnávají dál. */
+export function solidLines(drawn: readonly DrawnEdge[], points: readonly SurveyPoint[]): DrawnEdge['vertices'][] {
+  const list = points.flatMap(({ e, n, z, state }): EdgePoint[] => (z === null || state === 'excluded' ? [] : [{ e, n, z }]));
+  const reader = new EdgeReader(list, null);
+  return drawn.filter((l) => l.vertices.filter((v) => v.z !== null).length > 1 || reader.resolve({ id: '', kind: 'slope', name: '', vertices: l.vertices.map(({ e, n }) => ({ e, n })) }).points > 1).map((l) => l.vertices);
+} // prettier-ignore
+
+export function allEdges(drawn: readonly DrawnEdge[], points: readonly SurveyPoint[], old: readonly Breakline[] = []): Breakline[] {
   if (!drawn.length) return [];
   const used = points.filter(isUsed);
   const real = used.filter((p) => p.from === 'z').length > used.length / 2;

@@ -178,7 +178,7 @@ function completed(list: Draft[], l: Breakline, ground: Ground | null): Draft[] 
 
 export class EdgeReader {
   private readonly hash: Hash;
-  /** Nižší body u zídky: nahrazuje je její pata, do sítě samy nejdou. */
+  /** Nižší body u zídky, které nahradila její pata; platí po `strands`. */
   readonly absorbed = new Set<EdgePoint>();
 
   constructor(
@@ -193,10 +193,6 @@ export class EdgeReader {
     const draft = draftOf(line, hits, l, shift);
     const length = (draft.at(-1) as Draft).at;
     const vertices = completed(turned(draft, length), l, this.ground);
-    if (isWall(l)) {
-      const heads = new Set(vertices.map((v) => `${v.e} ${v.n}`));
-      for (const { p } of hits) if (!heads.has(`${p.e} ${p.n}`)) this.absorbed.add(p);
-    }
     return {
       vertices,
       length,
@@ -219,7 +215,16 @@ export class EdgeReader {
     return { line: l, vertices, foot, points, length, open, state };
   }
 
-  /** Čáry, které hrana do sítě přinese. */
+  /** Nižší body u zídky se vyřadí jen tam, kde je její pata v síti opravdu nahradí. */
+  private absorb({ line: l, vertices }: ResolvedEdge, foot: readonly Strand['points'][]) {
+    const tol = l.tolerance ?? TOLERANCE;
+    const heads = new Set(vertices.map((v) => `${v.e} ${v.n}`));
+    const covered = new PlaneHash(foot.flat(), 5, (p) => [p[0], p[1]]);
+    for (const { p } of hitsOn(l.vertices, this.hash, tol))
+      if (!heads.has(`${p.e} ${p.n}`) && covered.near(p.e, p.n, 2 * tol).length) this.absorbed.add(p);
+  }
+
+  /** Čáry, které hrana do sítě přinese; u zídky vyplní i `absorbed`. */
   strands(r: ResolvedEdge): Strand[] {
     if (r.state === 'off' || r.state === 'few') return [];
     const { line: l, vertices: v } = r;
@@ -229,6 +234,7 @@ export class EdgeReader {
     if (l.foot) return [...head, ...runs(r.foot, (x) => x.z).map(strand)];
     const foot = runs(v, (x) => x.low);
     if (!foot.length) return head;
+    this.absorb(r, foot);
     const side = l.lowSide ?? lowSideOf(v, this.hash);
     return [...head, ...foot.map((p) => strand(offsetLine(p, side, WALL_GAP)))];
   }

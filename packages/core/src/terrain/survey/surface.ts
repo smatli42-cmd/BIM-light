@@ -31,8 +31,9 @@ const tins = new WeakMap<Terrain, Tin | null>();
 
 function makeTin(t: Terrain): Tin | null {
   const { reader, edges } = readEdges(t);
-  const points = reader.points.filter((p) => !reader.absorbed.has(p)).map((p): Point3 => [p.e, p.n, p.z]);
+  // Čáry první: řeknou, které body nahradila pata zídky.
   const strands = edges.flatMap((r) => reader.strands(r));
+  const points = reader.points.filter((p) => !reader.absorbed.has(p)).map((p): Point3 => [p.e, p.n, p.z]);
   return buildTin(points, t.maxEdge ?? MAX_EDGE, t.surveyBoundary, strands);
 }
 

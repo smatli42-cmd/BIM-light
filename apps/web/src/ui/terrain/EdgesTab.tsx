@@ -123,6 +123,11 @@ export function EdgesTab({ w }: { w: SurveyWork }) {
           <b>Čárkovaně: bez výšky.</b> Za posledním bodem ji nehádám.
         </Note>
         <Crossings w={w} />
+        {(result.facts.edgesLeft ?? 0) > 0 && (
+          <Note kind="warn" icon="tpl-warn">
+            <b>Hran je moc,</b> {cz(result.facts.edgesLeft ?? 0, 0)} zůstalo jen jako podklad. Vypni hladiny, které terén nelámou.
+          </Note>
+        )}
         {r && (
           <>
             <hr />

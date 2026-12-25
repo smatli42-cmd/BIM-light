@@ -136,6 +136,13 @@ describe('navrh-teren T2 5: tentýž terén z textu, z atributu i ze skutečnéh
     ).toContain('z');
   });
 
+  it('kontrola rozdílu T2: čáry nakreslené v nesmyslné výšce výšku nedají a zaměření jde načíst', () => {
+    const low = { ...flat, lines: flat.lines.map((l) => ({ ...l, zs: l.points.map((_, i) => 3 + i) })) };
+    const lines = read({ heights: 'z' }, {}, low).edges;
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.flatMap((l) => l.vertices).some((v) => v.z !== undefined)).toBe(false);
+  });
+
   it('navrh-teren T2 5: plochý výkres nakreslený celý v jedné výšce výšku čárám nedá', () => {
     const one = { ...flat, lines: flat.lines.map((l) => ({ ...l, zs: l.points.map(() => 180) })) };
     const lines = read({ heights: 'z' }, {}, one).edges;

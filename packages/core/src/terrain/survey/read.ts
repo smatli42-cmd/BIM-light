@@ -11,7 +11,7 @@ import { known, median, numberOf, placed, placingOf, valueOf, type Placing } fro
 import { readDrawing, type DrawingContent } from './dxf-content.ts';
 import { baseOf, type Based } from './base.ts';
 import { settledWalls } from './edge-change.ts';
-import { breaklinesFrom, type DrawnEdge } from './edge-lines.ts';
+import { allEdges, capped, solidLines, type DrawnEdge } from './edge-lines.ts';
 import { edgesIn, onEdges } from './edges-in.ts';
 import { rejoined } from './join.ts';
 import { ENOUGH, pairDrawing, pointFor, type PairOptions, type Pairing } from './pair.ts';
@@ -50,6 +50,8 @@ export interface SurveyFacts {
   readonly outside: number;
   readonly doubled: number;
   readonly thinned: number;
+  /** Hrany, které se do projektu nevešly. */
+  readonly edgesLeft?: number;
   readonly codes: readonly { readonly code: string; readonly count: number }[];
 }
 export interface SurveyResult {
@@ -216,7 +218,8 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
     merged.length > MAX_SURVEY_POINTS ? thinned(merged, MAX_SURVEY_POINTS, onEdges(w.drawn, merged)) : merged;
   const fresh = thin ?? merged;
   // Nejdřív rozhodnutí uživatele: opravený bod se znovu nehlásí a sousedy nekazí.
-  const points = checkPoints(o.old ? carryOver(fresh, o.old) : fresh, o.ground, w.drawn.map((l) => l.vertices)); // prettier-ignore
+  const decided = o.old ? carryOver(fresh, o.old) : fresh;
+  const points = checkPoints(decided, o.ground, solidLines(w.drawn, decided));
   const place = (p: { e: number; n: number }) => `${Math.round(p.e * 100)} ${Math.round(p.n * 100)}`;
   const index = new Map(points.map((p, i) => [place(p), i]));
   const [ofMark, ofText] = [new Map<number, number>(), new Map<number, number>()];
@@ -250,8 +253,10 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
     ofText,
   };
   const all = w.file.format === 'dxf' && o.old ? rejoined(r, w.file.drawing, o.old) : points;
-  const edges = breaklinesFrom(w.drawn, all, o.oldEdges);
-  return { ...r, points: settledWalls(all, edges), edges };
+  const found = allEdges(w.drawn, all, o.oldEdges);
+  const edges = capped(found);
+  const left = found.length - edges.length;
+  return { ...r, points: settledWalls(all, edges), edges, ...(left && { facts: { ...r.facts, edgesLeft: left } }) }; // prettier-ignore
 }
 
 /** Zaměření připravené do příkazu. */
