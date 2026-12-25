@@ -58,6 +58,10 @@
   --fs-lg: 1.5rem;
   --fs-xl: 1.7rem;
   --fs-2xl: 2.5rem;
+  /* Texty v obrázcích funkcí: body kresby 76 × 60, zvětší se s obrázkem. */
+  --fs-pic-s: 7.5px;
+  --fs-pic: 9px;
+  --fs-pic-l: 11px;
   /* Stíny: nabídka (--shadow-1), okno (--shadow-2 = dnešní --shadow). */
   --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.18);
   --shadow-2: var(--shadow);
