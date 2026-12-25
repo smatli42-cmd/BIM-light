@@ -88,7 +88,7 @@ function SizeRow({ s, list, ids, size, sided }: Props & { size: Size; sided: boo
     <Row label={sided ? `${size.label} na stranách` : size.label} k={size.k} v={size.v}>
       <NumField
         testid={size.testid}
-        value={own === -1 ? (base ?? 0) : own}
+        value={own === -1 ? base : own}
         onSet={set}
         {...(own === null
           ? {}

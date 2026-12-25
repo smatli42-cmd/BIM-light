@@ -7,6 +7,7 @@ const N = 'navrh-nastaveni-zobrazeni / O1';
 interface Reveal {
   exterior: string;
   interior: string;
+  insulationOverlap: number;
   insulationOverlapTop: number;
   insulationReveal: number;
   insulationRevealTop: number;
@@ -103,4 +104,32 @@ test(`${N}: zateplení nahoře – najetí ukáže řez, kus i typ zvlášť, od
   await fill('tf-overlapTop', '');
   await fill('tf-insRevealTop', '');
   expect(await reveal(page, id)).toMatchObject({ insulationOverlapTop: 30, insulationRevealTop: 40 });
+});
+
+test(`${N}: víc oken s různou mírou v typu – šipka v prázdném poli nic nezapíše, napsaná míra platí všem`, async ({
+  page,
+}) => {
+  await open(page);
+  const ids = await page.evaluate(() => {
+    const m = window.__bim!.model();
+    const all = Object.values(m.openings).filter((o) => o.fill && !o.fill.insulationOverlapTop);
+    const a = all[0]!;
+    const b = all.find((o) => o.fill!.typeId !== a.fill!.typeId)!;
+    window.__bim!.run('windowType.update', { typeId: b.fill!.typeId, insulationOverlap: 55 });
+    window.__bim!.pickOpenings([a.id, b.id]);
+    return [a.id, b.id];
+  });
+  await section(page, 'fp-sec-reveal-head');
+  const field = page.getByTestId('window-insulation-overlap');
+  await expect(field).toHaveAttribute('placeholder', 'z typu');
+  await field.press('ArrowUp');
+  await field.press('Enter');
+  const own = await page.evaluate(
+    (all) => all.map((id) => window.__bim!.model().openings[id]!.fill!.insulationOverlap ?? null),
+    ids,
+  );
+  expect(own).toEqual([null, null]);
+  await field.fill('45');
+  await field.press('Enter');
+  for (const id of ids) expect((await reveal(page, id)).insulationOverlap).toBe(45);
 });

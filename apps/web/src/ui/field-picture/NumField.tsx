@@ -77,7 +77,7 @@ export function NumField(p: NumFieldProps) {
         data-testid={p.testid}
         data-typing={text === null ? undefined : ''}
         value={text ?? shown}
-        placeholder={p.value === null ? '— různé —' : (p.empty?.text ?? '')}
+        placeholder={p.value === null && !p.empty?.on ? '— různé —' : (p.empty?.text ?? '')}
         onInput={(e) => edit(e.currentTarget.value)}
         onKeyDown={onKeyDown}
         onBlur={commit}

@@ -142,13 +142,12 @@ function wrapFiller(r: OpeningReveal, w: RevealPart): WallFiller {
 /** Hloubka, kde zalomený kousek navazuje na svou vrstvu (čára se tam nekreslí). */
 const seamOf = (w: RevealPart): number => (w.side === 'exterior' ? w.v0 : w.v1);
 
+type Side = readonly [Vec2, Vec2];
+const sides = (ring: readonly Vec2[]): Side[] => ring.map((a, i) => [a, ring[(i + 1) % ring.length] as Vec2]);
+
 /** Skryje hranu vrstvy na styku s jejím zalomeným kouskem – omítka jde z líce do ostění plynule. */
 function seamMask(r: OpeningReveal): EdgeMask | null {
   if (!r.parts.length) return null;
-  const seams = r.parts.map((w) => {
-    const v = seamOf(w);
-    return { v, ring: ringAt(r.profile(w.to), Math.min(w.v1 - 1e-3, Math.max(w.v0 + 1e-3, v))) };
-  });
   const near = (q: Vec2, a: Vec2, b: Vec2) => {
     const d = { x: b.x - a.x, y: b.y - a.y };
     const t = Math.min(
@@ -157,14 +156,21 @@ function seamMask(r: OpeningReveal): EdgeMask | null {
     );
     return Math.hypot(q.x - a.x - d.x * t, q.y - a.y - d.y * t) < 0.5;
   };
+  const seams = r.parts.map((w) => {
+    const v = seamOf(w);
+    const at = Math.min(w.v1 - 1e-3, Math.max(w.v0 + 1e-3, v));
+    const [from, ring] = [sides(ringAt(r.profile(w.from), at)), sides(ringAt(r.profile(w.to), at))];
+    // Kde vrstva do ostění nezachází (nahoře 0, parapet), nic nenavazuje a hrana zůstane.
+    const still = ([a, b]: Side, i: number) => {
+      const f = from[i];
+      return !!f && near(a, ...f) && near(b, ...f);
+    };
+    return { v, edges: ring.filter((e, i) => !still(e, i)) };
+  });
   return (q) => {
     const at = placeOf(r.place, { x: q[0], y: q[1] });
     const z = { x: at.x, y: q[2] - r.place.bottom };
-    return seams.some(
-      (s) =>
-        Math.abs(at.y - s.v) < 0.5 &&
-        s.ring.some((a, i) => near(z, a, s.ring[(i + 1) % s.ring.length] as Vec2)),
-    );
+    return seams.some((s) => Math.abs(at.y - s.v) < 0.5 && s.edges.some((e) => near(z, ...e)));
   };
 }
 

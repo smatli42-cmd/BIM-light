@@ -11,6 +11,7 @@ import { insetOutline, topIsTangent } from '../window/inset.ts';
 import { ARC_SEGMENTS, shapeOutline } from '../window/shape.ts';
 import type { WindowShape } from '../window/types.ts';
 import { revealAreas } from './area.ts';
+import { openingCuts3d } from './solid.ts';
 import { openingInView } from './view.ts';
 
 const N = 'navrh-nastaveni-zobrazeni / ostění nahoře';
@@ -54,6 +55,20 @@ function openEdges(mesh: readonly number[]): number {
 }
 
 describe(`${N}: obdélníkové okno`, () => {
+  it(`${N}: 3D – kde zateplení do ostění nezachází (nahoře 0), zůstane hrana vrstvy v nadpraží`, () => {
+    const s = setup();
+    // Skryje se hrana uprostřed nadpraží `drop` mm pod stavebním otvorem v některé hloubce stěny?
+    const hidden = (drop: number) => {
+      const mask = openingCuts3d(s.f.model, s.op(), s.f.wall(s.w)).edgeMask!;
+      const z = s.place().bottom + H - drop;
+      return Array.from({ length: 1001 }, (_, i) => i - 500).some((y) => mask([2500, y, z]));
+    };
+    type(s, { insulationOverlap: 30, insulationOverlapTop: 0 });
+    expect(hidden(0)).toBe(false);
+    type(s, { insulationOverlapTop: 30 });
+    expect(hidden(30)).toBe(true);
+  });
+
   it(`${N}: výchozí = stejné jako na stranách; táž hodnota zapsaná zvlášť nic nezmění`, () => {
     const s = setup();
     const all = () => [plans(s), [0, 2, 3].map((i) => inSection(s, i)), volume(s, 2), seen(s)];
@@ -163,6 +178,21 @@ describe(`${N}: oblouk, šikmina a kruh`, () => {
       return Math.abs(((((d + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI);
     });
     expect(Math.max(...turns)).toBeLessThan((Math.PI / ARC_SEGMENTS) * 1.01);
+  });
+
+  it(`${N}: nízký půlkruh – pata oblouku neklesne pod parapet, obrys se nekříží`, () => {
+    const low = shapeOutline({ kind: 'arch' }, { x0: 0, x1: 900, z0: 0, z1: 500 });
+    for (const bottom of [0, 20]) {
+      const pts = insetOutline(low, { side: 30, top: 120, bottom });
+      expect(pts).toHaveLength(low.length);
+      expect(Math.min(...pts.map((q) => q.y))).toBeCloseTo(bottom, 6);
+      expect(Math.max(...pts.map((q) => q.y))).toBeCloseTo(380, 0);
+      pts.forEach((a, i) => {
+        const [b, c] = [pts[(i + 1) % pts.length]!, pts[(i + 2) % pts.length]!];
+        const l = Math.hypot(b.x - a.x, b.y - a.y) * Math.hypot(c.x - b.x, c.y - b.y);
+        expect(((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)) / l).toBeGreaterThan(-1e-6);
+      });
+    }
   });
 
   it(`${N}: segment – horní míra po celém oblouku, i když je pata za bokem; počet bodů se nezmění`, () => {
