@@ -51,6 +51,7 @@ const POINT: JsonSchema = S.object(
     code: { type: 'string', description: 'kód bodu' },
     from: S.enumOf(HEIGHT_FROMS, 'odkud výška je'),
     text: { type: 'string', description: 'původní znění výšky' },
+    textAt: NUMBERS('místo ručně přiřazeného textu ve výkresu'),
     other: S.object({ z: { type: 'number' }, text: { type: 'string' } }, ['z', 'text']),
     issue: S.enumOf(POINT_ISSUES, 'co není jasné'),
     near: { type: 'number', description: 'obvyklá výška sousedů' },

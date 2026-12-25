@@ -1,5 +1,5 @@
 // Vložení zaměření do projektu (navrh-teren T1c): nový terén, nebo podklad k dosavadnímu; vždy jeden krok Zpět.
-import { isPlaced, surveyData } from '@bim-light/core';
+import { isPlaced, isSurvey, surveyData } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { selectTerrain } from '../../session/terrain-ui.ts';
 import { open3D } from '../../view3d/state.ts';
@@ -22,9 +22,12 @@ export function surveySteps(w: SurveyWork): Step[] | null {
     ];
   const g = model.project.georef;
   const moved = !isPlaced(g) || g.elevationBpv !== w.zero;
+  // Nové body mohou ležet mimo dosavadní hranici: nejdřív pryč s ní, nová se nastaví nakonec.
+  const reset = !!model.site.terrain.surveyBoundary && model.site.terrain.sources.some(isSurvey);
   return [
     ...(moved ? [['project.setGeoreference', { ...w.georef }] as const] : []),
     ...(around ? [['terrain.addSource', around] as const] : []),
+    ...(reset ? [['terrain.setSurveyBoundary', { ring: null }] as const] : []),
     old ? ['terrain.replaceSource', { sourceId: old.id, survey }] : ['terrain.addSource', { survey }],
     ['terrain.setSurveyBoundary', { ring, blend, maxEdge }],
   ];

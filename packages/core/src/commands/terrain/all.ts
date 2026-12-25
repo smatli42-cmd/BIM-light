@@ -207,7 +207,10 @@ export const terrainRemoveSource = defineCommand<{ sourceId: Id }>({
     sourceIndex(site.terrain, p.sourceId);
     const sources = site.terrain.sources.filter((s) => s.id !== p.sourceId);
     if (!sources.length) fail('invalid', 'Terén má jen tento podklad. Smaž celý terén.');
-    return { model: withSources(model, site, sources) };
+    // Vlastní hranice patří zaměření: bez něj by ořízla to příští.
+    const { surveyBoundary: _b, ...terrain } = site.terrain;
+    const left = sources.some((s) => s.kind === 'points') ? site.terrain : terrain;
+    return { model: withSources(model, { ...site, terrain: left }, sources) };
   },
 });
 

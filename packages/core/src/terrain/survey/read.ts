@@ -4,8 +4,9 @@ import type { PointSource, SurveyPoint, SurveyReading } from '../survey-types.ts
 import { insideCz } from '../cuzk/heights.ts';
 import { carryOver } from './carry.ts';
 import { checkPoints, mergeSame, type Ground } from './checks.ts';
-import { median, numberOf, placed, placingOf, type Placing } from './coords.ts';
+import { known, median, numberOf, placed, placingOf, valueOf, type Placing } from './coords.ts';
 import { readDrawing, type DrawingContent } from './dxf-content.ts';
+import { rejoined } from './join.ts';
 import { ENOUGH, pairDrawing, pointFor, type PairOptions, type Pairing } from './pair.ts';
 import { columnsOf, readTable, type SurveyTable } from './table.ts';
 import { thinned } from './thin.ts';
@@ -49,6 +50,8 @@ export interface SurveyResult {
   readonly pairing?: Pairing;
   /** Bod kresby nebo řádek seznamu → index v `points` (−1 = vynechaný). */
   readonly ofMark: ReadonlyMap<number, number>;
+  /** Kolik přičíst ke zkrácené výšce v místě bodu. */
+  readonly add: (z: number, e: number, n: number) => number;
   /** Text bez bodu → index v `points`. */
   readonly ofText: ReadonlyMap<number, number>;
 }
@@ -72,8 +75,6 @@ interface Draft extends Pick<SurveyPoint, 'no' | 'code' | 'from' | 'text' | 'iss
 }
 
 const round2 = (v: number) => Math.round(v * 1000) / 1000;
-/** Výška 0 nebo prázdná je chybějící. */
-const known = (z: number | null) => (z === null || z === 0 ? null : z);
 
 function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
   const at = (role: string) => reading.columns?.indexOf(role as never) ?? -1;
@@ -94,9 +95,6 @@ function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
     }]; // prettier-ignore
   });
 }
-
-/** Výška napsaná v textu výkresu; nula nebo jiný text null. */
-export const valueOf = (t: string) => known(numberOf(t.replace(/^\+/, '')));
 
 function fromDrawing(c: DrawingContent, p: Pairing): Draft[] {
   // Skutečné Z platí, když ho má většina bodů a výšky v textech nejsou.
@@ -186,8 +184,8 @@ export function readSurvey(file: SurveyFile, o: ReadOptions = {}): SurveyResult 
     if (!ok || !drafts.length) ask = 'columns';
   } else {
     const { layers, offset, anchor } = reading;
-    const known = offset && { at: offset, anchor: anchor ?? 'start' };
-    pairing = pairDrawing(file.drawing, { layers, offset: known, hint: o.hint });
+    const given = offset && { at: offset, anchor: anchor ?? 'start' };
+    pairing = pairDrawing(file.drawing, { layers, offset: given, hint: o.hint });
     reading = { ...reading, layers: pairing.roles, ...(pairing.offset && { offset: pairing.offset.at.map(round2) as unknown as readonly [number, number], anchor: pairing.offset.anchor }) }; // prettier-ignore
     drafts = fromDrawing(file.drawing, pairing);
     if (!pairing.offset && drafts.every((d) => d.z === null)) ask = 'pattern';
@@ -208,7 +206,7 @@ export function readSurvey(file: SurveyFile, o: ReadOptions = {}): SurveyResult 
     const up = (v: number) => round2(v + based.add(v, e, n));
     return { ...rest, e, n, z: z === null ? null : up(z), ...(otherZ && { other: { z: up(otherZ.z), text: otherZ.text } }) }; // prettier-ignore
   });
-  return finish({ raw, drafts, reading, pairing, ask, base: based.base, placing, file }, o);
+  return finish({ raw, drafts, reading, pairing, ask, based, placing, file }, o);
 }
 
 interface Work {
@@ -217,7 +215,7 @@ interface Work {
   readonly reading: SurveyReading;
   readonly pairing: Pairing | undefined;
   readonly ask: SurveyAsk | undefined;
-  readonly base: number;
+  readonly based: Based;
   readonly placing: Placing | null;
   readonly file: SurveyFile;
 }
@@ -239,14 +237,15 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
     if (d.label !== undefined) ofText.set(d.label, k);
   });
   const ask = w.ask ?? (thin ? undefined : 'many');
-  return {
+  const r: SurveyResult = {
     points,
+    add: w.based.add,
     reading: w.reading,
     facts: {
       points: list.filter((p) => p.issue !== 'orphan').length,
       withHeight: list.filter((p) => p.z !== null && p.issue !== 'orphan').length,
       placing: w.placing,
-      base: w.base,
+      base: w.based.base,
       unread: w.file.format === 'txt' ? w.file.table.unread : 0,
       outside: w.raw.length - list.length,
       doubled,
@@ -258,6 +257,7 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
     ofMark,
     ofText,
   };
+  return w.file.format === 'dxf' && o.old ? { ...r, points: rejoined(r, w.file.drawing, o.old) } : r;
 }
 
 /** Zaměření připravené do příkazu. */

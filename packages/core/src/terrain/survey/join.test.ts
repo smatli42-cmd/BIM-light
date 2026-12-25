@@ -53,3 +53,28 @@ it('navrh-teren T1c 5 / řez hranicí: s přechodem plynule, bez úprav skok u h
   expect(Math.abs(step.delta)).toBeGreaterThan(0.8);
   expect(jump(step.surface)).toBeGreaterThan(2 * jump(smooth.surface));
 });
+
+it('kontrola rozdílu T1c / ruční spojení přežije nové čtení, bez textu geodeta se zahodí', () => {
+  const { d, r } = drawing();
+  const at = r.points.findIndex((p) => p.issue === 'missing');
+  const link = r.pairing!.links.find((l) => !l.other && !r.points[r.ofMark.get(l.mark)!]!.state)!;
+  const from = r.ofMark.get(link.mark)!;
+  const old = joined(r, d, keyOf(r.ofMark, at), link.text ?? -1)!;
+  // Čte se znovu s okolím: spojení zůstane a výšky dostanou stovky.
+  const again = readSurvey({ format: 'dxf', drawing: d }, { old, ground: () => 250 });
+  expect(again.points[at]).toMatchObject({ z: r.points[from]!.z! + again.facts.base, checked: true });
+  expect(again.points[from]).toMatchObject({ z: null, issue: 'missing' });
+  const without = { ...d, texts: d.texts.map((t, i) => (i === link.text ? { ...t, text: '51.11' } : t)) };
+  expect(readSurvey({ format: 'dxf', drawing: without }, { old }).points[at]!.z).toBeNull();
+});
+
+it('kontrola rozdílu T1c / svah přes stovku: ruční spojení i potvrzený bod berou stovky podle místa', () => {
+  const { d, r } = drawing();
+  const at = r.points.findIndex((p) => p.issue === 'missing');
+  const low = { ...d, texts: d.texts.map((t, i) => (i === keyOf(r.ofText, r.points.findIndex((p) => p.issue === 'orphan')) ? { ...t, text: '00.80' } : t)) }; // prettier-ignore
+  const spot = r.points[at]!;
+  const ground = (e: number, n: number) => (Math.hypot(e - spot.e, n - spot.n) < 1 ? 301 : 250);
+  const now = readSurvey({ format: 'dxf', drawing: low }, { ground });
+  const text = low.texts.findIndex((t) => t.text === '00.80');
+  expect(joined(now, low, keyOf(now.ofMark, at), text)![at]!.z).toBe(300.8);
+});

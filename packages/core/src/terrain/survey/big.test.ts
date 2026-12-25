@@ -24,5 +24,8 @@ describe('navrh-teren kap. 5: velké zaměření', () => {
     expect(r.ask).toBeUndefined();
     expect(r.points.length).toBeLessThanOrEqual(40_000);
     expect(r.facts.thinned).toBe(44_000 - r.points.length);
+    const mesh = terrainMesh({ id: 't', status: 'existing', maxEdge: 1000, sources: [{ id: 's', kind: 'points', origin: 'other', fetched: '2026-12-25', file: 'x', points: r.points, reading: r.reading }] })!; // prettier-ignore
+    const worst = points.reduce((m, p) => Math.max(m, Math.abs((mesh.heightAt(p.e, p.n) ?? 0) - p.z)), 0);
+    expect(worst).toBeLessThanOrEqual(0.0201);
   });
 });

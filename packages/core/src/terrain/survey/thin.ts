@@ -6,28 +6,45 @@ import { buildTin, type Point3 } from './tin.ts';
 
 const DEVIATION = 0.02;
 
-/** Zředí body pod strop; null = ani tak se nevejdou. */
-export function thinned(points: readonly SurveyPoint[], max = MAX_SURVEY_POINTS): SurveyPoint[] | null {
-  let kept = [...points];
-  for (let round = 0; kept.length > max && round < 8; round++) {
-    const base = kept.filter((p, i) => (i + round) % 2 === 0 || !isUsed(p) || p.checked);
-    const tin = buildTin(
-      base.filter(isUsed).map((p): Point3 => [p.e, p.n, p.z]),
-      1e9,
-    );
-    if (!tin) return null;
-    const mesh = new TerrainMesh(tin.triangles.map((t) => t.map((i) => tin.points[i] as Point3) as unknown as MeshTriangle), 0, 1); // prettier-ignore
-    const stay = new Set(base);
-    let room = kept.length - max;
-    const next = kept.filter((p) => {
-      if (stay.has(p) || room <= 0) return true;
-      const z = mesh.heightAt(p.e, p.n);
-      if (z === null || Math.abs(z - (p.z as number)) > DEVIATION) return true;
-      room--;
-      return false;
-    });
-    if (next.length === kept.length && round > 1) return null;
-    kept = next;
+const meshOf = (points: readonly SurveyPoint[]): TerrainMesh | null => {
+  const tin = buildTin(points.filter(isUsed).map((p): Point3 => [p.e, p.n, p.z]), 1e9);
+  return tin && new TerrainMesh(tin.triangles.map((t) => t.map((i) => tin.points[i] as Point3) as unknown as MeshTriangle), 0, 1);
+}; // prettier-ignore
+
+const off = (mesh: TerrainMesh, p: SurveyPoint) => {
+  const z = mesh.heightAt(p.e, p.n);
+  return z === null || Math.abs(z - (p.z as number)) > DEVIATION;
+};
+
+/** Vrátí vynechané body, které by síť bez nich minula o víc než povolenou odchylku. */
+function mended(all: readonly SurveyPoint[], kept: ReadonlySet<SurveyPoint>): Set<SurveyPoint> | null {
+  const out = new Set(kept);
+  for (;;) {
+    const mesh = meshOf([...out]);
+    if (!mesh) return null;
+    const back = all.filter((p) => !out.has(p) && off(mesh, p));
+    if (!back.length) return out;
+    for (const p of back) out.add(p);
   }
-  return kept.length > max ? null : kept;
+}
+
+/** Zředí body pod strop; null = ani tak se nevejdou. Odchylka se měří vždy proti všem bodům ze souboru. */
+export function thinned(points: readonly SurveyPoint[], max = MAX_SURVEY_POINTS): SurveyPoint[] | null {
+  if (points.length <= max) return [...points];
+  // Rezerva na body, které se po kontrole vrátí.
+  const goal = Math.floor(max * 0.95);
+  let kept = new Set(points);
+  for (let round = 0; kept.size > max && round < 8; round++) {
+    const list = [...kept];
+    const base = list.filter((p, i) => (i + round) % 2 === 0 || !isUsed(p) || p.checked);
+    const mesh = meshOf(base);
+    if (!mesh) return null;
+    const stay = new Set(base);
+    let room = list.length - goal;
+    const next = list.filter((p) => stay.has(p) || room <= 0 || off(mesh, p) || room-- <= 0);
+    const checked = mended(points, new Set(next));
+    if (!checked || (checked.size >= kept.size && round > 1)) return null;
+    kept = checked;
+  }
+  return kept.size > max ? null : points.filter((p) => kept.has(p));
 }

@@ -26,6 +26,8 @@ export interface SurveyPoint {
   readonly from: HeightFrom;
   /** Původní znění výšky v souboru („49.57“). */
   readonly text?: string;
+  /** Kde v souřadnicích výkresu leží text, který k bodu přiřadil uživatel; při dalším čtení se spojí znovu. */
+  readonly textAt?: readonly [x: number, y: number];
   /** Druhá možná výška u bodu se dvěma texty nebo u dvou bodů na jednom místě. */
   readonly other?: { readonly z: number; readonly text: string };
   readonly issue?: PointIssue;

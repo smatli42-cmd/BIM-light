@@ -63,3 +63,8 @@ export function placed(p: Placing, a: number, b: number): JtskPoint {
 const NUMBER = /^[+-]?\d+(?:[.,]\d+)?$/;
 /** Číslo s desetinnou tečkou i čárkou; jiný text null. */
 export const numberOf = (t: string): number | null => (NUMBER.test(t) ? Number(t.replace(',', '.')) : null);
+
+/** Výška 0 nebo prázdná je chybějící. */
+export const known = (z: number | null) => (z === null || z === 0 ? null : z);
+/** Výška napsaná v textu výkresu; nula nebo jiný text null. */
+export const valueOf = (t: string) => known(numberOf(t.replace(/^\+/, '')));

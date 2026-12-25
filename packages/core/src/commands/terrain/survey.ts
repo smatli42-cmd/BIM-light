@@ -117,6 +117,8 @@ function change(model: Model, id: Id | undefined, at: readonly number[], f: (p: 
   const wrong = at.find((i) => !s.points[i]);
   if (wrong !== undefined) fail('not-found', `Bod ${wrong} v zaměření není`);
   const points = changePoints(s.points, at, f);
+  const low = at.map((i) => points[i]).find((q) => q && isUsed(q) && !saneHeight(q.z));
+  if (low) fail('invalid', `Bod ${low.no || 'bez čísla'}: výška musí být mezi 50 a 1700 m n. m. Zapiš mu správnou, nebo ho vynech.`); // prettier-ignore
   if (points.filter(isUsed).length < 3) fail('invalid', 'V terénu musí zůstat aspoň tři body zaměření');
   const next = { ...s, points };
   return { model: checked(withSources(model, site, site.terrain.sources.map((x) => (x.id === s.id ? next : x)))) }; // prettier-ignore

@@ -19,6 +19,9 @@ function pointProblem(p: unknown): string | null {
   if (!has(HEIGHT_FROMS, p['from'])) return `bod ${name} nemá původ výšky`;
   if (!has([undefined, 'waiting', 'excluded'], p['state']) || !has([undefined, ...POINT_ISSUES], p['issue']))
     return `bod ${name} má neznámý stav`;
+  const at = p['textAt'];
+  if (at !== undefined && !(Array.isArray(at) && at.length === 2 && finite(...(at as unknown[]))))
+    return `bod ${name} má chybné místo textu`;
   const other = p['other'];
   if (other !== undefined && (!isRec(other) || !finite(other['z'])))
     return `bod ${name} má chybnou druhou výšku`;

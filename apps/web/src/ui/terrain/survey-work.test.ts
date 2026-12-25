@@ -169,3 +169,41 @@ it('navrh-teren T1c: přepnutí na Z ČÚZK a zpět rozdělanou práci neztratí
   switchSource(s, true);
   expect(terrainUi(s).survey).not.toBe(w);
 });
+
+it('kontrola rozdílu T1c / potvrzené body dostanou přičtené stovky stejně jako ostatní', () => {
+  const w = wizard(project());
+  w.load(file(0));
+  const moved = w.points.flatMap((p, i) => (p.issue === 'moved' ? [i] : []));
+  w.decide(moved, accepted);
+  w.setBase(200);
+  for (const i of moved) expect(w.points[i]).toMatchObject({ checked: true });
+  for (const p of w.points.filter(isUsed)) expect(p.z).toBeGreaterThan(240);
+});
+
+it('kontrola rozdílu T1c / vypnutý kód vyřadí i dřív potvrzený bod', () => {
+  const w = wizard(project());
+  w.load(file(1));
+  const at = w.points.findIndex((p) => p.code === 'plot' && !p.state);
+  w.decide([at], accepted);
+  w.setCode('plot', false);
+  expect(w.points[at]!.state).toBe('excluded');
+});
+
+it('kontrola rozdílu T1c / Načíst znovu s jinou částí pozemku: stará vlastní hranice nevadí', () => {
+  const s = project();
+  const w = wizard(s);
+  w.load(file(1));
+  const used = w.points.filter(isUsed);
+  w.setEdge({ ring: [used[0]!, used[8]!, used[40]!].map((p) => [p.e, p.n] as const) });
+  expect(insertSurvey(s, w)).toBe(true);
+  const again = wizard(s, surveysOf(s.model.site!.terrain!)[0]!);
+  const rows = file(1)
+    .text.trim()
+    .split('\n')
+    .map((r) => r.split('  '));
+  const east = rows.map(([no, y, ...rest]) => [no, (Number(y) - 300).toFixed(2), ...rest].join('  '));
+  again.load({ ...file(1), text: east.join('\n') });
+  again.setEdge({ ring: null });
+  expect(insertSurvey(s, again)).toBe(true);
+  expect(s.model.site!.terrain!.surveyBoundary).toBeUndefined();
+});

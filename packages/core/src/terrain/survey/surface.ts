@@ -19,6 +19,16 @@ const within = (b: JtskBox, e: number, n: number) => e > b.x0 && e < b.x1 && n >
 
 /** Síť bodů všech zaměření; bez tří použitelných bodů null. */
 export function surveyTin(t: Terrain): Tin | null {
+  const known = tins.get(t);
+  if (known !== undefined) return known;
+  const tin = makeTin(t);
+  tins.set(t, tin);
+  return tin;
+}
+/** Terén se nemění na místě, síť téhož terénu se počítá jednou (okno ji bere při každém překreslení). */
+const tins = new WeakMap<Terrain, Tin | null>();
+
+function makeTin(t: Terrain): Tin | null {
   const points = surveysOf(t).flatMap((s) =>
     s.points.filter(isUsed).map((p): Point3 => [p.e, p.n, heightOf(s, p.z)]),
   );
