@@ -172,4 +172,7 @@ export const DEV_STEPS: Migrations = {
   // 164 → 165 (bez převodu): situace S3 – pozemek má nepovinné přípojky `utilities`, obrázek druh `survey` a `network`
   // s druhem sítě `layer` a smí být PNG.
   164: (data) => data,
+  // 165 → 166 (bez převodu): situace S4 – pozemek má nepovinný seznam ochran a omezení `limits`, výkaz zdroj
+  // `site-limits`.
+  165: (data) => data,
 };
