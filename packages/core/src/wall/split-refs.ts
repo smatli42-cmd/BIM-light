@@ -218,7 +218,13 @@ function coverings(room: Room, s: SplitParts): Room {
  * části a na svém místě. `before` = model před příkazem.
  */
 export function rehostAfterSplit(before: Model, m: Model, s: SplitParts): Model {
-  const out = splitFooting(annotations(dimensions(before, groups(m, s), s), s), s.w.id, s.b.id, s.newId);
+  const out = splitFooting(
+    before,
+    annotations(dimensions(before, groups(m, s), s), s),
+    s.w.id,
+    s.b.id,
+    s.newId,
+  );
   const mid = (pts: readonly Vec2[]) => pts[Math.floor(pts.length / 2)] ?? pts[0];
   return {
     ...out,

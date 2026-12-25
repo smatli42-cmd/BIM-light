@@ -134,3 +134,26 @@ export const FOUNDATION_PADS: Sample = {
     c.run('schedule.create', { source: 'footings', name: 'Výkaz základů' });
   },
 };
+
+export const FOUNDATION_STEPS: Sample = {
+  key: 'zaklady-odskoky',
+  title: 'Základy: odskoky a prostupy',
+  description:
+    'Založený dům ve svahu. Obsah › Pohledy › Základy: východní pas má dva odskoky po 500, středním a západním ' +
+    'vedou prostupy PR1 a PR2. Vyber východní pas a v info boxu klikni na Rozvinutý pas – svislou hranu odskoku ' +
+    'táhni, výška jde po 250. Nový prostup: paleta Základy › Prostup základem.',
+  kind: 'scena',
+  date: '2026-12-25',
+  build(c) {
+    const [, east = '', , west = '', middle = ''] = founded(c);
+    for (const at of [1600, 5200]) c.run('footing.addStep', { footingId: east, at, drop: 500 });
+    c.run('footing.addOpening', {
+      ...{ footingId: middle, at: 9165, width: 250, height: 250, bottom: -1150 },
+      ...{ name: 'kanalizace DN 125', discipline: 'ZTI' },
+    });
+    c.run('footing.addOpening', {
+      ...{ footingId: west, at: 7065, width: 300, height: 150, bottom: -700 },
+      name: 'voda, elektro',
+    });
+  },
+};

@@ -9,6 +9,7 @@ const FIELDS: readonly (readonly [keyof FoundationRules, string])[] = [
   ['depthOuter', 'Hloubka'],
   ['depthInner', 'Uvnitř domu'],
   ['overhang', 'Přesah pasu'],
+  ['opening', 'Kolem prostupu'],
 ];
 
 function Limit({ s, field, label }: { s: Session; field: keyof FoundationRules; label: string }) {

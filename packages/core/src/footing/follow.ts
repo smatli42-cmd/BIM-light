@@ -57,7 +57,8 @@ function withoutGoneDims(before: Model, m: Model): Model {
 /** Skupina vrstev Základy přijde do projektu až s prvním základem (projekt bez základů se nemění). */
 function withLayer(m: Model): Model {
   if (!Object.keys(m.footings).length) return m;
-  const display = withFoundationLayer(m.display);
+  const openings = Object.values(m.footings).some((f) => f.openings?.length);
+  const display = withFoundationLayer(m.display, openings);
   return display === m.display ? m : { ...m, display };
 }
 

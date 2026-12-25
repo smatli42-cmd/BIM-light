@@ -12,11 +12,10 @@ import type { Footing, FootingManual } from './types.ts';
 /** Střed nosné vrstvy i s odsazením, prodloužený na krajní body obrysu; oblouk zůstane mezi konci osy. */
 function fullPath(s: FootingSolved): Path {
   const p = offsetPath(s.base, s.outward * s.values.offset);
-  const low = s.bodies[s.bodies.length - 1];
   if (p.kind === 'arc' && Math.abs(p.bulge) > 1e-9 && arcData(p).radius) return p;
   const len = dist(p.start, p.end) || 1;
   const d = { x: (p.end.x - p.start.x) / len, y: (p.end.y - p.start.y) / len };
-  const pts = low?.shape.flatMap((x) => x.outer) ?? [];
+  const pts = s.segments.flatMap((x) => x.foot).flatMap((x) => x.outer);
   if (!pts.length) return p;
   const u = pts.map((q) => (q.x - p.start.x) * d.x + (q.y - p.start.y) * d.y);
   const at = (t: number): Vec2 => ({ x: p.start.x + d.x * t, y: p.start.y + d.y * t });

@@ -28,6 +28,8 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   footingShallow: '⚠',
   footingOffset: '⚠',
   footingBuried: '⚠',
+  footingOpening: '⚠',
+  footingStep: '⚠',
 };
 
 function Fix({ s, fix, rerun }: { s: Session; fix: CheckFix; rerun: () => void }) {

@@ -84,6 +84,8 @@ export interface PartLevel {
   readonly part: FootingPart;
   readonly z0: number;
   readonly z1: number;
+  /** Výška stupně celé části, když je díl jen její kus (odskok pasu). */
+  readonly step?: number;
 }
 
 export interface PartLevels {

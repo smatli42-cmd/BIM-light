@@ -55,6 +55,8 @@ export interface FootingValues {
   /** null = patka podle výšky typu. */
   readonly bottom: number | null;
   readonly ends: readonly [number | null, number | null];
+  /** Překrytí betonu v odskoku (mm). */
+  readonly stepOverlap: number;
 }
 
 /** Hodnoty, které platí: ruční úprava, jinak typ a založení. */
@@ -70,6 +72,7 @@ export function footingValues(type: FootingType, f: Footing): FootingValues {
     top: h.top ?? f.top,
     bottom: h.bottom ?? f.bottom ?? null,
     ends: h.ends ?? [null, null],
+    stepOverlap: h.stepOverlap ?? type.stepOverlap,
   };
 }
 

@@ -6,7 +6,13 @@ import { footingCandidates, wallPlace } from '../footing/candidates.ts';
 import { footingLikeOn, foundationRules, postsWithoutFooting, unsupportedWalls } from '../footing/check.ts';
 import { groundLevel } from '../footing/depth.ts';
 import { excavations } from '../footing/excavation.ts';
-import { foundation, mergedOutline, type FootingBody } from '../footing/foundation.ts';
+import {
+  foundation,
+  mergedOutline,
+  stripExtentOf,
+  type FootingBody,
+  type FootingSolved,
+} from '../footing/foundation.ts';
 import { padExtent, type PadGeometry } from '../footing/pads.ts';
 import { footingLength, footingQuantities, round2, totalQuantities } from '../footing/quantities.ts';
 import { footingLocks, footingMark } from '../footing/resolve.ts';
@@ -26,6 +32,30 @@ const padOf = (g: PadGeometry) => {
   return { at: { x: r(g.at.x), y: r(g.at.y) }, angle: round2(g.angle), width: r(width), length: r(length) };
 };
 
+/** Pas po délce: odskoky, úseky se stejnou spárou a prostupy (mm od začátku pasu). */
+const alongOf = (m: Model, s: FootingSolved) => {
+  const length = r(stripExtentOf(m, s)?.length ?? 0);
+  return {
+    stripLength: length,
+    steps: (s.footing.steps ?? []).map((x) => ({ id: x.id, at: r(x.at), drop: r(x.drop) })),
+    segments: s.segments.map((x) => ({ from: r(x.from), to: r(x.to || length), bottom: r(x.bottom) })),
+    openings: s.openings.map(
+      ({ opening: { id, mark, name, discipline, shape, at, width, height }, z0, volume }) => ({
+        id,
+        mark,
+        name: name ?? null,
+        discipline: discipline ?? null,
+        shape,
+        at: r(at),
+        width: r(width),
+        height: r(height),
+        bottom: r(z0),
+        volume: Math.round(volume * 1e4) / 1e4,
+      }),
+    ),
+  };
+};
+
 const STOREY = S.object({ storeyId: S.id }, []);
 
 const list = defineQuery<{ storeyId?: string }, unknown>({
@@ -35,7 +65,9 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
     'Základy projektu: id, mark, typ, shape = strip (pas) nebo pad (patka), stěna nad pasem (wallId, wallPlace = světová strana nebo ' +
     'střední) nebo sloupek nad patkou (postId), obojí null = samostatný; pad = střed, natočení, šířka a délka patky; ' +
     'top / bottom = horní líc a základová spára nad ±0,000 (mm), belowGround = hloubka pod upraveným terénem, axis, ' +
-    'offset, ends = volný (free) nebo spojený (joined) konec, length = délka osy, parts = části shora dolů (name, ' +
+    'offset, ends = volný (free) nebo spojený (joined) konec, length = délka osy, stripLength = celá délka od začátku pasu, od kterého se ' +
+    'měří steps (odskoky: at, drop), segments (úseky from–to se spárou bottom) a openings (prostupy: at = osa, width, ' +
+    'height, bottom = dno nad ±0,000, volume m³), parts = části shora dolů (name, ' +
     'materiál, width, bottom, top), concrete m³, formwork m², locks = ruční úpravy. total = součty (průnik v rohu ' +
     'jednou). free = nosné stěny nejnižšího podlaží bez základu, partitions = příčky. types = typy základů v projektu.',
   group: 'Základy',
@@ -65,6 +97,7 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
           offset: s.values.offset,
           ends: [s.ends.start, s.ends.end],
           length: r(footingLength(s)),
+          ...(!s.pad && alongOf(m, s)),
           parts: s.parts.map((x) => ({
             name: x.part.name,
             material: m.materials[x.part.materialId]?.name ?? null,
@@ -99,7 +132,7 @@ const outline = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Obrys základů',
   description:
     'Sloučený obrys základů po výškových úrovních shora dolů: bottom / top nad ±0,000 (mm), polygons = plochy s dírami ' +
-    '(mm, spojené pasy bez dělicích čar), area m², volume m³. Ze stejného obrysu je půdorys základů, řez, 3D i objem.',
+    '(mm, spojené pasy bez dělicích čar), area m², volume m³. Ze stejného obrysu je půdorys základů, řez, 3D i objem; prostupy se tu neodečítají (ty jsou ve foundation.list).',
   group: 'Základy',
   params: STOREY,
   run: (m: Model, p) => {

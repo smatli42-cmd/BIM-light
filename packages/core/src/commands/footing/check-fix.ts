@@ -32,7 +32,7 @@ export const projectSetFoundationRules = defineCommand<Partial<FoundationRules>>
   description:
     'Nastaví meze kontroly základů (mm): depthOuter = nejmenší hloubka základové spáry pod upraveným terénem u obvodové stěny ' +
     '(výchozí 800), depthInner = totéž uvnitř domu (500), overhang = nejmenší přesah pasu přes nosnou vrstvu ' +
-    'stěny (100). Neuvedené hodnoty zůstanou. Program jen hlídá zadané číslo, rozměry a únosnost posoudí statik.',
+    'stěny (100), opening = nejmenší vzdálenost prostupu od spáry, rohu a odskoku (100). Neuvedené hodnoty zůstanou. Program jen hlídá zadané číslo, rozměry a únosnost posoudí statik.',
   group: 'Projekt',
   examples: [{ depthOuter: 1000 }],
   params: S.object(
@@ -40,6 +40,7 @@ export const projectSetFoundationRules = defineCommand<Partial<FoundationRules>>
       depthOuter: S.number('hloubka u obvodu (mm)', LIMIT),
       depthInner: S.number('hloubka uvnitř (mm)', LIMIT),
       overhang: S.number('přesah pasu (mm)', LIMIT),
+      opening: S.number('beton kolem prostupu (mm)', LIMIT),
     },
     [],
   ),

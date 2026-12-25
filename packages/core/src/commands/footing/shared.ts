@@ -1,5 +1,5 @@
 // Společné pro příkazy základů: vyhledání, typ z knihovny, vztah ke stěně a půdorys základů s prvním základem.
-import { foundation, type FootingSolved } from '../../footing/foundation.ts';
+import { foundation, soleOf, type FootingSolved } from '../../footing/foundation.ts';
 import {
   DEFAULT_FOOTING_KEY,
   DEFAULT_PAD_KEY,
@@ -217,11 +217,11 @@ export function footingUnderWall(
 /** Základová spára musí ležet pod horním lícem aspoň o 100 mm. */
 export function checkDepth(m: Model, ids: readonly Id[]): Model {
   const own = new Set(ids);
-  const bad = foundation(m).find((s) => own.has(s.footing.id) && s.range.top - s.range.bottom < 100);
+  const bad = foundation(m).find((s) => own.has(s.footing.id) && s.range.top - soleOf(s).high < 100);
   if (bad)
     fail(
       'invalid',
-      `Základová spára ${Math.round(bad.range.bottom)} musí být pod horním lícem základu ${Math.round(bad.range.top)} (aspoň o 100 mm)`,
+      `Základová spára ${Math.round(soleOf(bad).high)} musí být pod horním lícem základu ${Math.round(bad.range.top)} (aspoň o 100 mm)`,
     );
   return m;
 }

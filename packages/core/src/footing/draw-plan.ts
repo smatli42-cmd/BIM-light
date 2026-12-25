@@ -1,25 +1,36 @@
 // Kresba půdorysu základů: čáry spojených pasů, patek a patek schodiště, osy pasů a sloupky nad patkami přes
 // funkci grafiky; bez výplně a šraf (návrh 3.10).
-import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { each, group, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { tessellate, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import type { ItemKey } from '../style/items/catalog.ts';
+import type { LayerSubject } from '../style/layer-tree.ts';
+import { levelTextSize } from '../level-dim/symbol.ts';
 import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { footingFacts, footingSubject } from './facts.ts';
 import { foundation, type FootingSolved } from './foundation.ts';
 import { postFoot } from './pads.ts';
+import { footingNotes, type PlanNote } from './plan-notes.ts';
+import { openingLines } from './plan-steps.ts';
 import { footingLines, type FootingLineRole } from './plan-lines.ts';
 import { groundPads } from './stair-pads.ts';
 
-const ITEM = { outline: 'footing.outline', top: 'footing.top', hidden: 'footing.hidden' } as const;
+const ITEM = {
+  outline: 'footing.outline',
+  top: 'footing.top',
+  hidden: 'footing.hidden',
+  step: 'footing.step',
+} as const;
 const ROLE: Record<FootingLineRole, string> = {
   outline: 'obrys základu',
   top: 'horní hrana základu',
   hidden: 'skrytá hrana základu',
+  step: 'odskok základové spáry',
 };
 
 /** Patky schodiště leží ve vrstvě Patky; samy jsou díly schodiště. */
@@ -27,6 +38,55 @@ const STAIR_PAD = { kind: 'footing', category: 'footing', shape: 'pad' } as cons
 
 const line = (id: Id, role: string, points: readonly Vec2[], closed: boolean, stroke: Stroke) =>
   ({ kind: 'line', points, closed, stroke, source: { elementId: id, role } }) as const;
+
+/** Prostupy leží ve vrstvě Prostupy, ostatní grafiku mají podle svého pasu. */
+const openingSubject = (m: Model, s: FootingSolved) => ({
+  ...footingSubject(m, s.footing),
+  shape: 'opening',
+});
+
+function graphicsOf(m: Model, view: View, s: FootingSolved, layer: LayerSubject) {
+  if (!subjectState(m.display, view, layer).visible) return null;
+  const gx = resolveGraphics(m.display, view, { ...footingFacts(m, s.footing), layer });
+  return gx.effect.visible ? gx : null;
+}
+
+function drawOpenings(m: Model, view: View, s: FootingSolved): Primitive[] {
+  const gx = s.openings.length ? graphicsOf(m, view, s, openingSubject(m, s)) : null;
+  if (!gx) return [];
+  const id = s.footing.id;
+  const lines = (role: string, item: ItemKey, list: readonly (readonly Vec2[])[]) => {
+    const stroke = gx.item(item)?.stroke;
+    return stroke ? list.map((p) => line(id, role, p, false, stroke)) : [];
+  };
+  return openingLines(s).flatMap((o) => [
+    ...lines('prostup základem', 'footing.opening', o.sides),
+    ...lines('úhlopříčky prostupu', 'footing.openingCross', o.cross),
+  ]);
+}
+
+/** Výška spáry v rámečku a popisek prostupu. */
+function drawNote(m: Model, view: View, s: FootingSolved, n: PlanNote, heightMm: number): Primitive[] {
+  const level = n.kind === 'level';
+  const gx = graphicsOf(m, view, s, level ? footingSubject(m, s.footing) : openingSubject(m, s));
+  const stroke = gx?.item(level ? 'footing.level' : 'footing.openingLabel')?.stroke;
+  if (!stroke) return [];
+  const role = level ? 'výška základové spáry' : 'popisek prostupu';
+  const source = { elementId: n.footingId, role };
+  return [
+    line(n.footingId, role, n.line, n.closed, stroke),
+    ...n.texts.map((t) => ({ kind: 'text', ...t, heightMm, angle: 0, color: stroke.color, source }) as const),
+  ];
+}
+
+function drawNotes(m: Model, view: View, list: readonly FootingSolved[]): Primitive[] {
+  const heightMm = levelTextSize(m.display.paperSizes);
+  const byId = new Map(list.map((s) => [s.footing.id, s]));
+  return footingNotes(list, heightMm * view.scale).flatMap((n) => {
+    const s = byId.get(n.footingId);
+    return s ? drawNote(m, view, s, n, heightMm) : [];
+  });
+}
 
 /** Boky sloupku protažené na trojnásobek průřezu (značka „#“ nad patkou). */
 export function postMarks(outline: readonly Vec2[]): [Vec2, Vec2][] {
@@ -58,6 +118,7 @@ function drawOne(m: Model, view: View, s: FootingSolved): Primitive[] {
     ...(post && s.post
       ? postMarks(postFoot(m, s.post).outline).map((p) => line(id, 'sloupek nad patkou', p, false, post))
       : []),
+    ...drawOpenings(m, view, s),
   ];
 }
 
@@ -88,5 +149,15 @@ export function drawFootings(m: Model, view: View, log?: SkipLog): Primitive[] {
   const own = foundation(m)
     .filter((s) => s.footing.storeyId === view.storeyId && s.footing.variant.kind === 'main')
     .map((s) => ({ s, id: s.footing.id }));
-  return [...own.flatMap(each(log, 'footing', ({ s }) => drawOne(m, view, s))), ...drawStairPads(m, view)];
+  return [
+    ...own.flatMap(each(log, 'footing', ({ s }) => drawOne(m, view, s))),
+    ...drawStairPads(m, view),
+    ...group(log, 'footing', () =>
+      drawNotes(
+        m,
+        view,
+        own.map((x) => x.s),
+      ),
+    ),
+  ];
 }

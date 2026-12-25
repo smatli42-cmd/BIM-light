@@ -9,7 +9,7 @@ import { wallPlace } from './candidates.ts';
 import { excavations } from './excavation.ts';
 import { foundation, mergedOutline, type FootingBody, type FootingSolved } from './foundation.ts';
 import { padMain } from './pads.ts';
-import { footingPartQuantities, round2 } from './quantities.ts';
+import { footingPartQuantities, mainConcrete, round2 } from './quantities.ts';
 import { footingMark } from './resolve.ts';
 import { stairPadRows } from './bill-stairs.ts';
 import { slabCoreThickness, slabsOn, slabVolume } from './summary.ts';
@@ -41,16 +41,21 @@ export interface FoundationBillRow {
 const mm = (v: number) => String(Math.round(v));
 
 /** Rozměr ve výkazu: průřez pasu, u patky šířka × délka × výška. */
-const sizeOf = (s: FootingSolved, part: FootingPart, width: number, height: number): string => {
+const sizeOf = (
+  s: FootingSolved,
+  part: FootingPart,
+  width: number,
+  heights: readonly [number, number],
+): string => {
   const pad = s.pad?.sizes[part.id];
-  return pad ? `${mm(pad.width)} × ${mm(pad.length)} × ${mm(height)}` : `${mm(width)} × ${mm(height)}`;
+  // Pas s odskoky: nejnižší až nejvyšší úsek.
+  const height = [...new Set(heights.map(mm))].join('–');
+  return pad ? `${mm(pad.width)} × ${mm(pad.length)} × ${height}` : `${mm(width)} × ${height}`;
 };
 
 /** Hlavní betonová část typu (nejširší); ostatní se jmenují podle svého názvu. */
 function mainPart(s: FootingSolved): FootingPart | undefined {
-  if (s.pad) return padMain(s.type);
-  const own = s.type.parts.filter((p) => s.concreteParts.has(p.id));
-  return own.sort((a, b) => (s.widths[b.id] ?? 0) - (s.widths[a.id] ?? 0))[0];
+  return s.pad ? padMain(s.type) : mainConcrete(s);
 }
 
 function elementOf(m: Model, s: FootingSolved, part: FootingPart): string {
@@ -92,7 +97,7 @@ function footingRows(
   sides: ReadonlyMap<FootingBody, number>,
 ): FoundationBillRow[] {
   return footingPartQuantities(s).map(
-    ({ part, bodies, volume, width, height, length }): FoundationBillRow => {
+    ({ part, bodies, volume, width, heights, length }): FoundationBillRow => {
       const isConcrete = s.concreteParts.has(part.id);
       const side = bodies.reduce((t, b) => t + (sides.get(b) ?? 0), 0);
       return {
@@ -109,10 +114,10 @@ function footingRows(
             ? s.type.concreteClass
             : '',
         ...(!s.pad && { length }),
-        size: sizeOf(s, part, width, height),
+        size: sizeOf(s, part, width, heights),
         ...(isConcrete && { concrete: volume, ...(side && { sides: side }) }),
         ...(isConcrete && s.type.pour === 'pit' && { pitExtra: volume * PIT_EXTRA }),
-        ...(part.formwork && { formwork: (length * height) / 1000 }),
+        ...(part.formwork && { formwork: (volume * 1000) / (width || 1) }),
         ...(!isConcrete && !part.formwork && { base: volume }),
       };
     },
