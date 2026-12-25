@@ -7,7 +7,7 @@ Scény `?ukazka=nastaveni-zobrazeni` a `?ukazka=nastaveni-zobrazeni-okno`, nápo
 
 ## Hotovo
 
-### NZ6 – kóty, výškové kóty, razítka, popisky, značky řezů a elektro (2026-12-25, náhled `nahledy/nz6-koty-elektro`, čeká na schválení) – scéna `?ukazka=koty-styly`
+### NZ6 – kóty, výškové kóty, razítka, popisky, značky řezů a elektro (schváleno uživatelem 2026-12-25, v `main`, formát 171) – scéna [`?ukazka=koty-styly`](https://smatli42-cmd.github.io/BIM-light/?ukazka=koty-styly)
 
 Nastavení kót, písmo výkresu a textů, razítko místnosti, plné praporky a popisky terénu jsou položky kresby
 (`dimension.*`, `levelDim.*`, `room.stamp`, `section.mark*`, `electro.*`, `compositionTag.*`, `tag.wall`, `text.*`). Zrušené
