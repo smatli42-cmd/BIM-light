@@ -58,6 +58,8 @@ export type Primitive =
       /** `data:` adresa JPEG nebo PNG. */
       readonly src: string;
       readonly transparency: number;
+      /** Přebarví kresbu průhledného obrázku na jednu barvu (síť s vlastní barvou ve stylu); chybí = jak přišel. */
+      readonly tint?: string;
       readonly source: PrimitiveSource;
     }
   | {

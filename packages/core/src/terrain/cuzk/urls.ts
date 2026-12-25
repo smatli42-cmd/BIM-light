@@ -1,6 +1,6 @@
 // Služby ČÚZK pro terén (navrh-teren 2.4 a 3.1). Adresy jsou pevné v kódu: uživatel ani AI je nezadává a jinam se
 // nic neposílá. Odejde jen hledaný text a výřez mapy.
-import type { JtskBox } from '../types.ts';
+import type { JtskBox, JtskPoint, NetworkLayer } from '../types.ts';
 
 const HOST = 'https://ags.cuzk.gov.cz';
 const RUIAN = `${HOST}/arcgis/rest/services/RUIAN/Vyhledavaci_sluzba_nad_daty_RUIAN/MapServer`;
@@ -19,12 +19,16 @@ const STREETS = `${RUIAN}/4/query`;
 const AREAS = `${RUIAN}/7/query`;
 /** Obrázek katastrální mapy (WMS): i tam, kde mapa není digitální. */
 const CADASTRE_IMAGE = 'https://services.cuzk.gov.cz/wms/wms.asp';
+/** Digitální technická mapa krajů (WMS): inženýrské sítě a polohopis. */
+const NETWORKS = 'https://dmvs.cuzk.gov.cz/api/wms/dtm_ti_ver';
+const SURVEY = 'https://dmvs.cuzk.gov.cz/api/wms/dtm_zps_linie_body';
 /** Digitální katastrální mapa jednoho území (ZIP se souborem DXF). */
 const cadastreDxf = (code: number) => `https://services.cuzk.gov.cz/dxf/ku/${code}.zip`;
 
 /** Jediné adresy, na které smí platforma sáhnout. */
 export const ALLOWED_SERVICES: readonly string[] = [
   GEOCODE, PARCELS, PARCEL_POINTS, HEIGHTS, PHOTO, TOPO, ADDRESSES, BUILDINGS, STREETS, AREAS, CADASTRE_IMAGE,
+  NETWORKS, SURVEY,
 ]; // prettier-ignore
 /** Soubor katastrálního území: liší se jen šestimístný kód. */
 const ALLOWED_FILE = /^https:\/\/services\.cuzk\.gov\.cz\/dxf\/ku\/\d{6}\.zip$/;
@@ -96,19 +100,54 @@ const mapExport = (service: string, b: JtskBox, size: Pixels) =>
 export const photoUrl = (b: JtskBox, size: Pixels) => mapExport(PHOTO, b, size);
 export const topoUrl = (b: JtskBox, size: Pixels) => mapExport(TOPO, b, size);
 
+const wmsMap = (b: JtskBox, size: Pixels, layers: string) => ({
+  SERVICE: 'WMS',
+  VERSION: '1.3.0',
+  REQUEST: 'GetMap',
+  LAYERS: layers,
+  STYLES: '',
+  CRS: 'EPSG:5514',
+  BBOX: bbox(b),
+  WIDTH: size.w,
+  HEIGHT: size.h,
+});
+
 export const cadastreImageUrl = (b: JtskBox, size: Pixels) =>
-  query(CADASTRE_IMAGE, {
-    SERVICE: 'WMS',
-    VERSION: '1.3.0',
-    REQUEST: 'GetMap',
-    LAYERS: 'KN',
-    STYLES: '',
-    CRS: 'EPSG:5514',
-    BBOX: bbox(b),
-    WIDTH: size.w,
-    HEIGHT: size.h,
-    FORMAT: 'image/jpeg',
+  query(CADASTRE_IMAGE, { ...wmsMap(b, size, 'KN'), FORMAT: 'image/jpeg' });
+
+/** Jména druhů sítí ve službě. */
+const NETWORK_NAME: Readonly<Record<NetworkLayer, string>> = {
+  power: 'el_ved',
+  telecom: 'el_kom',
+  water: 'voda',
+  sewer: 'kan',
+  gas: 'plyn',
+  heat: 'teplo',
+};
+const CLEAR_PNG = { FORMAT: 'image/png', TRANSPARENT: 'TRUE' } as const;
+
+export const networkImageUrl = (b: JtskBox, size: Pixels, layer: NetworkLayer) =>
+  query(NETWORKS, { ...wmsMap(b, size, NETWORK_NAME[layer]), ...CLEAR_PNG });
+export const surveyImageUrl = (b: JtskBox, size: Pixels) =>
+  query(SURVEY, { ...wmsMap(b, size, 'dtm_zps_linie_body'), ...CLEAR_PNG });
+
+/** Okolí bodu (m), na které se dotaz na údaje o síti ptá, a jeho obrázek: služba hledá pár bodů kolem středu. */
+const ASK = { half: 10, px: 200 } as const;
+export const networkInfoUrl = ([e, n]: JtskPoint, layers: readonly NetworkLayer[]) => {
+  const names = layers.map((l) => NETWORK_NAME[l]).join(',');
+  const { half, px } = ASK;
+  const around = { x0: e - half, y0: n - half, x1: e + half, y1: n + half };
+  return query(NETWORKS, {
+    ...wmsMap(around, { w: px, h: px }, names),
+    REQUEST: 'GetFeatureInfo',
+    QUERY_LAYERS: names,
+    I: px / 2,
+    J: px / 2,
+    INFO_FORMAT: 'application/json',
+    FEATURE_COUNT: 10,
+    FORMAT: 'image/png',
   });
+};
 
 /**
  * Stránka Nahlížení do katastru s parcelou v bodě `at`. Program ji nestahuje: otevře ji uživatel tlačítkem ve svém

@@ -5,12 +5,13 @@ import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { View } from '../view/types.ts';
-import { viewBackdrops } from './backdrops.ts';
+import { imageOfBackdrop, viewBackdrops } from './backdrops.ts';
 import { credit, north } from './corner.ts';
 import { siteGraphics, type SiteCtx } from './draw-context.ts';
 import { house, setbackBoxes, setbackDims } from './draw-house.ts';
 import { addresses, cadastre, contours, image, imagesBox, streets } from './draw-map.ts';
 import { boundaries, callout, number, numberSizes, plotFills } from './draw-parcels.ts';
+import { utilities, zones } from './draw-utilities.ts';
 import { boxOf, northAngle, planFrame, toPlan, type PlanBox } from './frame.ts';
 import { siteHouse } from './house.ts';
 import { numberLayout, type NumberLayout } from './numbers.ts';
@@ -23,6 +24,8 @@ import {
   NUMBERS,
   PLOTS,
   STREETS,
+  UTILITIES,
+  ZONES,
   type Backdrop,
   type DrawnBackdrop,
 } from './types.ts';
@@ -64,6 +67,8 @@ const DRAW: Readonly<Record<DrawnBackdrop, (c: SiteCtx, b: Backdrop) => Primitiv
     siteNumbers(c.m, c.view, c.text).shown.flatMap((n) => number(c, n, b.strength)),
   [BOUNDARIES]: boundaries,
   [PLOTS]: plotFills,
+  [UTILITIES]: utilities,
+  [ZONES]: zones,
   [CADASTRE]: cadastre,
   [CONTOURS]: contours,
   [STREETS]: (c, b) => streets(c, b, takenBoxes(c)),
@@ -85,7 +90,9 @@ export function drawSitePlan(m: Model, view: View, log?: SkipLog, screen?: SiteS
     if (isDrawn(b.id)) out.push(...DRAW[b.id](c, b));
     else {
       out.push(...image(c, b));
-      onPhoto = true;
+      // Technická mapa je průhledná: čísla a hranice nad ní světlý podklad nepotřebují.
+      const { kind } = imageOfBackdrop(m, b.id) ?? {};
+      onPhoto ||= kind !== 'network' && kind !== 'survey';
     }
   };
   if (gx.effect.visible) [...list].reverse().forEach((b) => b !== top && add(b));

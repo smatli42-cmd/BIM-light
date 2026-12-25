@@ -68,7 +68,7 @@ const NAMES: JsonSchema = S.object(
 type Loose<T extends { origin: unknown }> = Omit<T, 'origin'> & Partial<Pick<T, 'origin'>>;
 
 /** Zapne nově přidanou kresbu v pohledu, ze kterého přišla. */
-function switchOn(m: Model, viewId: Id | undefined, ids: readonly string[]): Model {
+export function switchOn(m: Model, viewId: Id | undefined, ids: readonly string[]): Model {
   if (!viewId) return m;
   const v = siteViewOf(m, viewId);
   const backdrops = viewBackdrops(m, v).map((b) => (ids.includes(b.id) ? { ...b, visible: true } : b));

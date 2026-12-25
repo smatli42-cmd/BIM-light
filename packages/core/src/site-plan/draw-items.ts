@@ -1,5 +1,6 @@
 // Položky kresby situace (navrh-situace 6.5 až 6.7, základy 11, 32): barvy, pera a velikosti čísel jsou data, vše jde
 // změnit stylem i pohledem.
+import { NETWORK_ITEMS } from './networks/draw-items.ts';
 import type { ItemDetail, ItemOption, ItemValue } from '../style/items/types.ts';
 
 const ALL = (v: ItemValue): Readonly<Record<ItemDetail, ItemValue>> => ({ coarse: v, medium: v, fine: v });
@@ -229,4 +230,5 @@ export const SITE_ITEMS = [
   },
   ...PLOT_ITEMS,
   ...MAP_ITEMS,
+  ...NETWORK_ITEMS,
 ] as const;

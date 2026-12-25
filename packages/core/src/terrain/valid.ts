@@ -2,9 +2,10 @@
 // problém, null = v pořádku.
 import { fromBase64 } from './base64.ts';
 import { insideCz, OUTSIDE } from './cuzk/heights.ts';
-import { jpegSize } from './cuzk/replies.ts';
+import { imageBytes } from './image-size.ts';
 import { MAX_GRID_POINTS } from './grid.ts';
-import { SITE_IMAGE_KINDS, type GridSource, type JtskBox, type Site } from './types.ts';
+import { NETWORK_LAYERS, SITE_IMAGE_KINDS, type GridSource, type JtskBox, type Site } from './types.ts';
+import { utilityProblem } from './valid-utility.ts';
 import { areasOk, cadastreProblem, namesProblem } from './valid-map.ts';
 import { finite, isDay, isPoint, isRec, isRing } from './valid-shape.ts';
 
@@ -33,18 +34,20 @@ export function imageProblem(i: {
   data: string;
   fetched: string;
   kind?: unknown;
+  layer?: unknown;
 }): string | null {
   const { box: b, data } = i;
   if (i.kind !== undefined && !(SITE_IMAGE_KINDS as readonly unknown[]).includes(i.kind))
     return 'neznámý druh obrázku';
+  if ((i.kind === 'network') !== (NETWORK_LAYERS as readonly unknown[]).includes(i.layer))
+    return 'u obrázku sítě chybí druh sítě';
   if (!isRec(b) || !finite(b.x0, b.y0, b.x1, b.y1) || b.x1 <= b.x0 || b.y1 <= b.y0)
     return 'snímek má chybný rozsah';
   if (!isDay(i.fetched)) return 'den stažení snímku musí být RRRR-MM-DD';
-  const head = 'data:image/jpeg;base64,';
-  if (typeof data !== 'string' || !data.startsWith(head)) return 'snímek musí být JPEG';
+  if (typeof data !== 'string' || !/^data:image\/(jpeg|png);base64,/.test(data))
+    return 'snímek musí být JPEG nebo PNG';
   if (data.length > MAX_IMAGE) return 'snímek je příliš velký';
-  const bytes = fromBase64(data.slice(head.length));
-  return bytes && jpegSize(bytes) ? null : 'snímek je poškozený';
+  return imageBytes(data) ? null : 'snímek je poškozený';
 }
 
 export const ringsProblem = (rings: unknown): string | null =>
@@ -65,6 +68,9 @@ export function siteProblem(v: unknown): string | null {
   const { cadastre, names } = v as unknown as Site;
   if (cadastre !== undefined && cadastreProblem(cadastre)) return 'katastrální mapa';
   if (names !== undefined && namesProblem(names)) return 'názvy ulic';
+  const { utilities } = v;
+  if (utilities !== undefined && !(Array.isArray(utilities) && !utilities.some(utilityProblem)))
+    return 'přípojky';
   if (v['areas'] !== undefined && !areasOk(v['areas'])) return 'katastrální území';
   const t = v['terrain'];
   if (t === undefined) return null;

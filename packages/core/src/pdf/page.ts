@@ -1,5 +1,6 @@
 // Jedna stránka PDF = jeden výkres ve skutečné velikosti papíru: kresby pohledů oříznuté svým rámečkem, nad nimi
 // rámeček, razítko a titulky, nakonec obrázky (stejné pořadí jako okno výkresu).
+import { imageKey } from '../drawing/image-frame.ts';
 import type { PDFContext, PDFRef } from 'pdf-lib';
 import type { Model } from '../model/types.ts';
 import { siteNumbers } from '../site-plan/draw.ts';
@@ -77,7 +78,7 @@ async function commonOf(
   page: PageResources,
 ): Promise<Common> {
   const all = sheet.drawings.flatMap((d) => d.content?.primitives ?? []);
-  await job.images.prepare(all.flatMap((p) => (p.kind === 'image' ? [p.src] : [])));
+  await job.images.prepare(all.flatMap((p) => (p.kind === 'image' ? [imageKey(p)] : [])));
   return {
     out,
     text: new PdfText(job.res),

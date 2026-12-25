@@ -4,6 +4,7 @@ import type { Model } from '../model/types.ts';
 import type { JtskPoint, Parcel, ParcelRole } from '../terrain/types.ts';
 import { innerPoint, sharedLength } from './geometry.ts';
 import { HOUSE_NUMBER, siteHouse } from './house.ts';
+import { crossedBy } from './utilities.ts';
 import { landKindName, landUseName } from './land.ts';
 
 export const RELATION_NAMES: Readonly<Record<ParcelRole | 'around', string>> = {
@@ -53,6 +54,8 @@ const touching = (p: Parcel, list: readonly Parcel[]) =>
 /** Čím je pozemek dotčený, pokud to uživatel nenapsal. */
 function autoEffect(m: Model, p: Parcel, own: readonly Parcel[], streets: readonly Parcel[]): string {
   if (p.role === 'subject') return siteHouse(m) ? `stavba ${HOUSE_NUMBER}` : '';
+  const lines = crossedBy(m, p.id);
+  if (lines) return lines;
   const shared = touching(p, own);
   if (shared >= 0.5) return `společná hranice ${Math.round(shared)} m`;
   return !p.role && touching(p, streets) >= 0.5 ? 'přes ulici' : '';
@@ -64,7 +67,7 @@ let last: { key: readonly unknown[]; rows: readonly PlotRow[] } | null = null;
 /** Řešený, dotčené a sousední pozemky a neoznačené parcely do 20 m od řešeného. */
 export function plotRows(m: Model): readonly PlotRow[] {
   const parcels = m.site?.parcels ?? [];
-  const key = [parcels, siteHouse(m)];
+  const key = [parcels, siteHouse(m), m.site?.utilities];
   if (last?.key.every((v, i) => v === key[i])) return last.rows;
   const own = parcels.filter((p) => p.role === 'subject');
   const streets = parcels.filter((p) => !own.includes(p) && isStreet(p) && touching(p, own) >= 0.5);

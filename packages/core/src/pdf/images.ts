@@ -1,6 +1,6 @@
 // Obrázky na výkrese (logo kanceláře): PNG a JPEG se vloží beze změny, jednoduché SVG se zapíše vektorově (svg.ts)
 // a složitější (s textem, přechody) převede na PNG hostitel. Obrázek drží poměr stran a stojí uprostřed obdélníku.
-import type { ImageFrame } from '../drawing/image-frame.ts';
+import { readImageKey, type ImageFrame } from '../drawing/image-frame.ts';
 import { JpegEmbedder, PngEmbedder, type PDFContext, type PDFRef } from 'pdf-lib';
 import type { PaperImage } from '../sheet/title-block.ts';
 import type { PdfPalette } from './colors.ts';
@@ -50,6 +50,16 @@ function fromBase64(text: string): Uint8Array {
   return Uint8Array.from(out);
 }
 
+/** PNG k vložení; `tint` přebarví kresbu na jednu barvu, krytí bodů zůstane. */
+async function pngOf(bytes: Uint8Array, tint: string | undefined): Promise<PngEmbedder> {
+  const e = await PngEmbedder.for(bytes);
+  if (!tint) return e;
+  const rgb = [1, 3, 5].map((i) => parseInt(tint.slice(i, i + 2), 16));
+  const { rgbChannel } = (e as unknown as { image: { rgbChannel: Uint8Array } }).image;
+  for (let i = 0; i < rgbChannel.length; i++) rgbChannel[i] = rgb[i % 3] as number;
+  return e;
+}
+
 export class PdfImages {
   private readonly done = new Map<string, Picture | null>();
 
@@ -61,7 +71,8 @@ export class PdfImages {
     private readonly converted: ReadonlyMap<string, Uint8Array> | undefined,
   ) {}
 
-  private async load(src: string): Promise<Picture | null> {
+  private async load(key: string): Promise<Picture | null> {
+    const { src, tint } = readImageKey(key);
     const data = readDataUrl(src);
     const name = `I${this.done.size + 1}`;
     if (data?.type === 'image/svg+xml') {
@@ -75,7 +86,7 @@ export class PdfImages {
     const png = this.converted?.get(src) ?? (data?.type === 'image/png' ? data.bytes : null);
     const jpeg = data?.type === 'image/jpeg' ? cleanJpeg(data.bytes) : null;
     if (!png && !jpeg) throw new Error('druh obrázku export neumí');
-    const e = png ? await PngEmbedder.for(png) : await JpegEmbedder.for((jpeg as CleanJpeg).bytes);
+    const e = png ? await pngOf(png, tint) : await JpegEmbedder.for((jpeg as CleanJpeg).bytes);
     const [w, h] = !png && jpeg?.swapped ? [e.height, e.width] : [e.width, e.height];
     const turn = png ? undefined : jpeg?.turn;
     return { w, h, ref: await e.embedIntoContext(this.ctx), name, vector: false, ...(turn && { turn }) };

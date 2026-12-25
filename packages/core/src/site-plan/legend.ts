@@ -2,14 +2,19 @@
 // podklad zmizí i z ní. Tabulku i kresbu na výkrese dává společný mechanismus výkazů (základ 8).
 import type { Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
-import type { ParcelRole } from '../terrain/types.ts';
+import { NETWORK_LAYERS, type ParcelRole } from '../terrain/types.ts';
 import type { View } from '../view/types.ts';
 import { viewBackdrops } from './backdrops.ts';
 import { numberOption, seeThrough, siteGraphics } from './draw-context.ts';
 import { contourStep } from './draw-map.ts';
 import { planFrame } from './frame.ts';
 import { HOUSE_NUMBER, siteHouse } from './house.ts';
-import { BOUNDARIES, CADASTRE, CONTOURS, PLOTS, type DrawnBackdrop } from './types.ts';
+import { NETWORK_ITEM } from './networks/draw-items.ts';
+import { UTILITY_ITEM } from './draw-utilities.ts';
+import { NETWORK_NAMES, shownImages } from './networks.ts';
+import { BOUNDARIES, CADASTRE, CONTOURS, PLOTS, UTILITIES, ZONES, type DrawnBackdrop } from './types.ts';
+import { utilityWord } from './utilities.ts';
+import { bandHalf } from './zones.ts';
 
 export interface LegendRow {
   readonly key: string;
@@ -47,6 +52,26 @@ function plotRow(gx: Look, role: ParcelRole, on: (id: DrawnBackdrop) => boolean)
   return shown ? { ...base, stroke: own, ...(role === 'subject' && { fill: { color: own.color, transparency: 100 } }) } : null; // prettier-ignore
 }
 
+/** Přípojky podle druhu, jejich pásma a stávající sítě z technické mapy. */
+function networkRows(m: Model, view: View, gx: Look, on: (id: DrawnBackdrop) => boolean): LegendRow[] {
+  const own = (m.site?.utilities ?? []).filter((u) => gx.item(UTILITY_ITEM[u.kind]));
+  const words = new Map(own.map((u) => [utilityWord(u), u]));
+  const banded = on(ZONES) ? own.find((u) => bandHalf(u) > 0) : undefined;
+  const band = banded && gx.item(UTILITY_ITEM[banded.kind]);
+  const layers = new Set(shownImages(m, view).flatMap((i) => i.layer ?? []));
+  return [
+    ...(on(UTILITIES) ? [...words] : []).flatMap(([label, u]): LegendRow[] => {
+      const stroke = gx.item(UTILITY_ITEM[u.kind])?.stroke;
+      return stroke ? [{ key: `utility-${label}`, label, stroke }] : [];
+    }),
+    ...(band ? [{ key: 'zones', label: 'ochranné pásmo přípojky', fill: { color: band.stroke.color, transparency: seeThrough(numberOption(band, 'cover', 16)) } }] : []),
+    ...NETWORK_LAYERS.flatMap((l): LegendRow[] => {
+      const stroke = layers.has(l) ? gx.item(NETWORK_ITEM[l])?.stroke : null;
+      return stroke ? [{ key: `network-${l}`, label: `${NETWORK_NAMES[l].toLocaleLowerCase('cs')}, stávající orientačně`, stroke }] : [];
+    }),
+  ];
+} // prettier-ignore
+
 /** Řádky legendy pohledu Situace shora dolů. */
 export function siteLegend(m: Model, view: View): LegendRow[] {
   const gx = siteGraphics(m, view);
@@ -82,5 +107,6 @@ export function siteLegend(m: Model, view: View): LegendRow[] {
     });
   if (on(CONTOURS))
     line('contour', 'site.contour', `vrstevnice po ${String(contourStep({ gx })).replace('.', ',')} m`);
+  rows.push(...networkRows(m, view, gx, on));
   return rows.filter((r) => !!r);
 }

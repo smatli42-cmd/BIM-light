@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
 import { legendView } from '../schedule/source-site-legend.ts';
 import { SITE_ROLE } from '../site-plan/corner.ts';
-import { siteCredit } from '../site-plan/credit.ts';
+import { siteNotes } from '../site-plan/credit.ts';
 import { siteLegend, type LegendRow } from '../site-plan/legend.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { sheetLook, type SheetLook } from './look.ts';
@@ -69,7 +69,7 @@ export function drawSiteLegend(m: Model, def: ScheduleDef): Drawing | null {
   const look = sheetLook(m.display);
   const rows = siteLegend(m, view);
   const small = look.g.labelHeight;
-  const credit = wrap(siteCredit(m, view) ?? '', small, WIDTH - 2 * MARGIN).filter(Boolean);
+  const credit = siteNotes(m, view).flatMap((t) => wrap(t, small, WIDTH - 2 * MARGIN));
   const line = small * 1.7;
   const height = 2 * MARGIN - 1 + rows.length * ROW + credit.length * line;
   const frame = box(0, 0, WIDTH, height);
