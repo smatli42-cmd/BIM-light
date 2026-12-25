@@ -19,6 +19,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import { placement, type IfcContext } from './context.ts';
+import { writeFootingExtras } from './footing-extras.ts';
 import { writeFootingOpenings } from './footing-opening.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { loftItems, loftRep, type LoftItem } from './loft-shape.ts';
@@ -38,7 +39,7 @@ function partName(parts: readonly FootingPart[], p: FootingPart): string {
 const predefined = (t: FootingType) => en(t.shape === 'pad' ? 'PAD_FOOTING' : 'STRIP_FOOTING');
 
 class FootingWriter {
-  private readonly mats = new Map<Id, Raw>();
+  readonly mats = new Map<Id, Raw>();
   private readonly sets = new Map<string, Raw>();
 
   constructor(
@@ -229,9 +230,10 @@ export function writeFootings(c: IfcContext, m: Model, storeys: Storeys) {
       if (s && isBuried(s)) return 'nemá vlastní tvar: celý leží v jiném základu';
       if (!s?.bodies.length) return missing(m, f.typeId);
       const entity = w.footing(s, storey);
+      const extras = writeFootingExtras(c, m, s, entity, storey, w.mats);
       const t = byType.get(f.typeId) ?? { type: w.type(s), els: [] };
       byType.set(f.typeId, { ...t, els: [...t.els, entity] });
-      byStorey.set(f.storeyId, [...(byStorey.get(f.storeyId) ?? []), entity]);
+      byStorey.set(f.storeyId, [...(byStorey.get(f.storeyId) ?? []), entity, ...extras]);
       byId.set(f.id, entity);
     });
   }
