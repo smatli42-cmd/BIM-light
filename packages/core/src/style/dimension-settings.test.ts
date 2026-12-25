@@ -12,9 +12,6 @@ describe('STAV-koty-nastaveni / výchozí hodnoty = dosavadní vzhled (ČSN 01 3
     expect(dimensionDefaults(PAPER_SIZES)).toEqual({
       marker: 'tick',
       markerSize: 2,
-      markerPen: null,
-      linePen: null,
-      extensionPen: null,
       fontFamily: null,
       textHeight: 2.5,
       textBold: false,
@@ -57,7 +54,14 @@ describe('STAV-koty-nastaveni / migrace zobrazení 10 → 11 a projektu 55 → 5
       styles: { a: { id: 'a', name: 'Projekt' } },
     });
     const a = (out['styles'] as Styles)['a'];
-    expect(a?.dimension).toEqual({ ...dimensionDefaults(PAPER_SIZES), textHeight: 3.5, markerSize: 3 });
+    expect(a?.dimension).toEqual({
+      ...dimensionDefaults(PAPER_SIZES),
+      markerPen: null,
+      linePen: null,
+      extensionPen: null,
+      textHeight: 3.5,
+      markerSize: 3,
+    });
   });
   it('uložené položky stylu zůstanou', () => {
     const out = displayV10toV11({ styles: { a: { id: 'a', dimension: { marker: 'arrow' } } } });

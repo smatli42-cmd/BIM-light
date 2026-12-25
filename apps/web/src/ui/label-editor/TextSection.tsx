@@ -1,5 +1,5 @@
 // Sekce Písmo, čára a výplň (maketa P16): převzatá hodnota je šedě „podle stylu“, vlastní ji nahradí.
-import { LABEL_LIMITS, styleDrawingFont, styleTextSettings, type LabelType } from '@bim-light/core';
+import { LABEL_LIMITS, viewDrawingFont, viewTextSettings, type LabelType } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { FontPicker } from '../dimension-settings/FontPicker.tsx';
 import { IconButton } from '../icons/Icon.tsx';
@@ -22,8 +22,8 @@ interface Props {
 /** Písmo výkresu podle stylu prvního pohledu projektu. */
 function styleFont(s: Session): string {
   const view = Object.values(s.model.views)[0];
-  const style = view && s.model.display.styles[view.styleId];
-  return (style && (styleTextSettings(style).fontFamily ?? styleDrawingFont(style))) || 'písmo výkresu';
+  if (!view) return 'písmo výkresu';
+  return viewTextSettings(s.model.display, view).fontFamily ?? viewDrawingFont(s.model.display, view);
 }
 
 function FontField({ s, type, upd }: Props) {

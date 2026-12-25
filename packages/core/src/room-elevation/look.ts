@@ -8,6 +8,7 @@ import type { CoveringType } from '../covering/types.ts';
 import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
 import type { Opening } from '../opening/types.ts';
+import { stampLook } from '../room/stamp-look.ts';
 import { roomFacts } from '../room/draw.ts';
 import type { Room } from '../room/types.ts';
 import { annotationFacts } from '../section/facts.ts';
@@ -52,8 +53,10 @@ export function elevationLook(model: Model, view: RoomElevation, room: Room) {
       narrow: g({ ...base, ownDefault: { fillColor: NARROW_CUT_FILL } }),
     };
   };
+  const own = resolveGraphics(model.display, view, { ...roomFacts(model, room), ownDefault: {} });
   return {
-    room: g({ ...roomFacts(model, room), ownDefault: {} }),
+    room: own.effect,
+    stamp: stampLook(own),
     annotation: g(annotationFacts(view.id, 'dimension')),
     opening: (o: Opening) => g(openingFacts(model, o)),
     keyPlan: g({

@@ -12,6 +12,10 @@ export interface JsonSchema {
   readonly items?: JsonSchema;
   readonly minItems?: number;
   readonly maxItems?: number;
+  /** Prvky pole se nesmí opakovat (jen jednoduché hodnoty). */
+  readonly uniqueItems?: boolean;
+  /** Nejdelší text (znaků). */
+  readonly maxLength?: number;
   readonly enum?: readonly (string | number | boolean | null)[];
   readonly minimum?: number;
   readonly maximum?: number;
@@ -57,6 +61,7 @@ function checkObject(s: JsonSchema, v: Record<string, unknown>, at: string, out:
 function checkArray(s: JsonSchema, v: unknown[], at: string, out: string[]) {
   if (s.minItems !== undefined && v.length < s.minItems) out.push(`${at}: nejméně ${s.minItems} položek`);
   if (s.maxItems !== undefined && v.length > s.maxItems) out.push(`${at}: nejvýš ${s.maxItems} položek`);
+  if (s.uniqueItems && new Set(v).size < v.length) out.push(`${at}: hodnoty se nesmí opakovat`);
   if (s.items) v.forEach((item, i) => validate(s.items as JsonSchema, item, `${at}[${i}]`, out));
 }
 
@@ -92,6 +97,8 @@ export function validate(s: JsonSchema, v: unknown, at = 'params', out: string[]
   if (t === 'number' || t === 'integer') checkNumber(s, v as number, at, out);
   if (t === 'string' && s.pattern && !new RegExp(s.pattern).test(v as string))
     out.push(`${at}: neplatný tvar (${s.description ?? s.pattern})`);
+  if (t === 'string' && s.maxLength !== undefined && (v as string).length > s.maxLength)
+    out.push(`${at}: nejvýš ${s.maxLength} znaků`);
   if (t === 'object') checkObject(s, v as Record<string, unknown>, at, out);
   if (t === 'array') checkArray(s, v as unknown[], at, out);
   return out;

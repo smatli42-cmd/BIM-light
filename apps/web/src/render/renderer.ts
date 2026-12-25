@@ -6,10 +6,9 @@ import {
   dimensionFacts,
   drawDimension,
   openingDimOptions,
-  resolveGraphics,
   type Model,
   type Primitive,
-  viewDimensionSettings,
+  dimensionLookIn,
 } from '@bim-light/core';
 import { windowFooting } from '../session/footing-along.ts';
 import type { Session } from '../session/session.ts';
@@ -94,10 +93,9 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawRoofLabels(ctx, s, model);
   drawFrameLocks(ctx, s, model);
   for (const d of o.draftDims ?? []) {
-    const g = resolveGraphics(s.model.display, s.view, dimensionFacts(d)).effect;
+    const look = dimensionLookIn(s.model.display, s.view, dimensionFacts(d));
     const opts = openingDimOptions(s.model.display, s.view);
-    const dimSet = viewDimensionSettings(s.model.display, s.view);
-    for (const p of drawDimension(s.model, d, s.view.scale, dimSet, g, opts)) drawPrimitive(r, p, AUX);
+    for (const p of drawDimension(s.model, d, s.view.scale, look, opts)) drawPrimitive(r, p, AUX);
   }
   for (const t of o.tempDims ?? []) drawTempDim(ctx, t);
   if (s.tool.id === 'select') {

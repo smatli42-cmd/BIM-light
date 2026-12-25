@@ -1,10 +1,11 @@
 // Výšková kóta šipkou s odkazovou čarou (detail skladby, vzor uživatele 2026-11-30; obdobně ISO 7519 a česká
 // praxe detailů): otevřená šipka (dvě čárky pod 45° do „V“) hrotem na kótované hraně, z hrotu svislá odkazová
 // čára k lomu, z lomu vodorovné rameno; hodnota stojí nad ramenem, zarovnaná k jeho začátku (u lomu).
-// Kóta spodní hrany (`below`) je zrcadlená dolů – šipka hrotem nahoru, text dál nad ramenem. Vše jedním perem
-// z grafiky; velikost šipky, lom a písmo pevně na papíře (základ 29), měřítko násobí jen mm modelu.
-import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+// Kóta spodní hrany (`below`) je zrcadlená dolů – šipka hrotem nahoru, text dál nad ramenem. Čáry a hodnota
+// z položek `levelDim.*`; velikost šipky, lom a písmo pevně na papíře (základ 29), měřítko násobí jen mm modelu.
+import type { Primitive, PrimitiveSource } from '../drawing/primitives.ts';
+import type { LevelLook } from './look.ts';
+import { levelText } from './text.ts';
 import { textWidth } from './terrain.ts';
 import { ARROW_RISE, type LevelArmSide } from './types.ts';
 
@@ -19,26 +20,27 @@ export interface LevelArrow {
 }
 
 /** Délka čárky šipky (průmět, mm papíru) z velikosti praporku – vzor: šipka menší než praporek. */
-const arrowSize = (sizes: PaperSizes) => (sizes.levelMark ?? sizes.labelText) * 0.5;
-const textSize = (sizes: PaperSizes) => sizes.levelText ?? sizes.labelText;
+const ARROW_SHARE = 0.5;
+
+type Sizes = Pick<LevelLook, 'markSize' | 'textSize'>;
 
 /** Body značky v mm výkresu: hrot, lom, konec ramene, kotva textu (levý / pravý okraj), výška písma. */
-export function arrowLayout(m: LevelArrow, sizes: PaperSizes, scale: number) {
+export function arrowLayout(m: LevelArrow, look: Sizes, scale: number) {
   const dir = m.below ? -1 : 1;
   const sd = m.side === 'left' ? -1 : 1;
-  const th = textSize(sizes);
+  const th = look.textSize;
   const gap = th * 0.4 * scale;
   const knee = { x: m.x, y: m.z + dir * (m.rise ?? ARROW_RISE) * scale };
   const len = textWidth(m.text || '+0,000', th * scale) + 2 * gap;
   const end = { x: m.x + sd * len, y: knee.y };
   // Kotva textu = střed výšky verzálek (vykreslení), mezera nad ramenem jako ve vzoru.
   const text = { x: m.x + sd * gap, y: knee.y + gap + (th * scale) / 2 };
-  return { dir, sd, knee, end, text, th, a: arrowSize(sizes) * scale };
+  return { dir, sd, knee, end, text, th, a: look.markSize * ARROW_SHARE * scale };
 }
 
 /** Obdélník značky (hrot až konec ramene s textem) pro výběr a tažení, mm výkresu. */
-export function arrowBox(m: LevelArrow, sizes: PaperSizes, scale: number) {
-  const l = arrowLayout(m, sizes, scale);
+export function arrowBox(m: LevelArrow, look: Sizes, scale: number) {
+  const l = arrowLayout(m, look, scale);
   const top = l.text.y + (l.th * scale) / 2;
   const ys = [m.z, l.knee.y, top];
   return {
@@ -51,35 +53,19 @@ export function arrowBox(m: LevelArrow, sizes: PaperSizes, scale: number) {
 
 export function drawLevelArrow(
   m: LevelArrow,
-  sizes: PaperSizes,
+  look: LevelLook,
   scale: number,
-  g: ResolvedEffect,
   source: PrimitiveSource,
 ): Primitive[] {
-  const l = arrowLayout(m, sizes, scale);
-  const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
-  const line = (points: { x: number; y: number }[]): Primitive => ({
-    kind: 'line',
-    points,
-    closed: false,
-    stroke,
-    source,
-  });
+  const l = arrowLayout(m, look, scale);
+  const line = (points: { x: number; y: number }[]): Primitive[] =>
+    look.mark ? [{ kind: 'line', points, closed: false, stroke: look.mark, source }] : [];
   const tip = { x: m.x, y: m.z };
   return [
     // Otevřená šipka: dvě čárky pod 45° hrotem na hranu (ne trojúhelník, ne výplň).
-    line([{ x: m.x - l.a, y: m.z + l.dir * l.a }, tip, { x: m.x + l.a, y: m.z + l.dir * l.a }]),
-    line([tip, l.knee, l.end]),
-    {
-      kind: 'text',
-      at: l.text,
-      text: m.text,
-      heightMm: l.th,
-      angle: 0,
-      color: g.lineColor,
-      align: l.sd > 0 ? 'left' : 'right',
-      source,
-    },
+    ...line([{ x: m.x - l.a, y: m.z + l.dir * l.a }, tip, { x: m.x + l.a, y: m.z + l.dir * l.a }]),
+    ...line([tip, l.knee, l.end]),
+    ...(look.text ? [levelText(look, look.text, l.text, m.text, source, l.sd > 0 ? 'left' : 'right')] : []),
   ];
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { drawSection } from '../section/draw.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
+import { viewLevelLook } from './look.ts';
 import { drawLevelSymbol } from './symbol.ts';
 import { levelTargets } from './targets.ts';
 import { levelZ } from './value.ts';
@@ -10,12 +11,10 @@ const v = (x: number, y: number) => ({ x, y });
 const lines = (ps: readonly Primitive[]) => ps.flatMap((p) => (p.kind === 'line' ? [p] : []));
 
 function arrow(f: Fixture, scale: number, o: { below?: boolean; side?: 'left' | 'right' } = {}) {
-  const g = { ...f.model.display.baseGraphics };
   return drawLevelSymbol(
     { x: 0, z: 7951, text: '+7,951', below: o.below ?? false, filled: false, marker: 'arrow', rise: 4, ...o },
-    f.model.display.paperSizes,
+    viewLevelLook(f.model.display, f.model.views[f.viewId]!),
     scale,
-    g,
     { role: 'x' },
   );
 }

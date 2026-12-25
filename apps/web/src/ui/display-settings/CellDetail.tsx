@@ -125,7 +125,7 @@ export function CellDetail(p: Props) {
         {row.label} · {column.name}
       </strong>
       <p class="muted">{row.description}</p>
-      {row.kind === 'item' && (
+      {row.canHide && (
         <label class="dim-row">
           <input
             type="checkbox"
@@ -141,7 +141,7 @@ export function CellDetail(p: Props) {
       {row.kind === 'item' && <OptionFields {...p} />}
       {row.kind === 'item' && <LabelTypeLink s={s} item={row.key} />}
       <dl class="ds-why" data-testid="ds-why">
-        {row.kind === 'item' && <Why label="vidět" r={cell.why.visible} />}
+        {row.canHide && <Why label="vidět" r={cell.why.visible} />}
         {line && <Why label="pero" r={cell.why.pen} />}
         {line && <Why label="typ čáry" r={cell.why.lineType} />}
         {line && <Why label="barva" r={cell.why.color} />}

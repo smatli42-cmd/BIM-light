@@ -6,8 +6,8 @@ poradi: 5
 nastroje: [levelDim]
 skupiny: []
 ---
-**Výšková kóta** ukazuje výšku hrany nad ±0,000 v metrech na 3 desetinná místa, vždy se znaménkem
-(*+7,951*, *−0,150*, *±0,000*). Hodnota se počítá z modelu – po změně výšky prvku nebo skladby se sama
+**Výšková kóta** ukazuje výšku hrany nad ±0,000 v metrech. Výchozí zápis má 3 desetinná místa a znaménko
+(*+7,951*, *−0,150*, *±0,000*); změnit ho jde ve stylu, viz *Zápis výšky* níže. Hodnota se počítá z modelu – po změně výšky prvku nebo skladby se sama
 přepočítá. V řezu má dva tvary značky:
 
 - **Praporek** (ČSN 01 3420) – trojúhelník hrotem na úrovni, text nad ním. Výchozí, pro řezy a pohledy.
@@ -62,6 +62,16 @@ Podle ČSN 01 3420 je relativní kóta (k ±0,000) **prázdný** trojúhelník, 
 **plný**. Tlačítko **Plné praporky** v záhlaví okna řezu přepne styl řezu tak, že jsou plné všechny praporky
 (jako v Arditu) – platí pro všechny řezy a pohledy se stejným stylem, znovu stisknuté vrátí ČSN. Ctrl+Z vrátí.
 
+## Zápis výšky a vzhled ve stylu
+
+Ozubené kolečko **Nastavení stylu** ▸ skupina **Výškové kóty**. Platí pro styl, nebo jen pro *Tento pohled*:
+
+- **Hodnota výškové kóty** – velikost, písmo, desetinná místa, znaménko plus a zápis nuly.
+- **Značka výškové kóty** – velikost, čára a *Vždy plný trojúhelník*.
+- **Kóta terénu** – co se píše (RT, UT, obojí) a jejich popisky.
+
+Vyzkoušej na [ukázce kót ve dvou stylech](ukazka:koty-styly).
+
 ## Typický postup – detail skladby střechy
 
 Otevři řez detailu (měřítko 1:20), nástroj Výšková kóta, tvar **šipka**, klik na horní líc skladby – vznikne
@@ -77,6 +87,6 @@ které překáží, táhni po výkrese. Vyzkoušej v ukázce [Řez – kóty ter
 
 `planLevelDim.update` s `rtSource: "terrain" | "manual"` přepne RT; kóta na čáře terénu má
 `ref: { kind: "ground" }`, výšky terénu podél řezu vrátí dotaz `terrain.profile`. `levelDim.terrain` (sectionId, volitelně planLevelDimIds a which: ut / rt / both) vloží kóty terénu s odkazem
-`ref: { kind: "terrainMark", planLevelDimId, which }`; plné praporky `style.setLevelMarkFill`, stav ukáže
-`style.dimensionSettings` (levelMarkFilled). `levelDim.create` s `marker: "arrow"` (volitelně `rise` v mm papíru a `side`), cíle včetně hranic vrstev
+`ref: { kind: "terrainMark", planLevelDimId, which }`; plné praporky, zápis výšky a popisky terénu
+nastaví `display.setItems` (položky `levelDim.mark` a `levelDim.text`), stav ukáže `display.items`. `levelDim.create` s `marker: "arrow"` (volitelně `rise` v mm papíru a `side`), cíle včetně hranic vrstev
 (`ref: { kind: "layer", elementId, boundary }`, 0 = horní líc) vrací dotaz `levelDim.targets`.

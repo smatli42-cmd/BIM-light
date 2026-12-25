@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
-import { cleanFontName, DEFAULT_DRAWING_FONT } from './drawing-font.ts';
+import { cleanFontName, DEFAULT_DRAWING_FONT, viewDrawingFont } from './drawing-font.ts';
 import { displayV11toV12, projectV56toV57 } from './migrate-v11.ts';
 
 type Text = Extract<Primitive, { kind: 'text' }>;
@@ -24,31 +24,33 @@ function setup() {
   });
   const texts = () => drawView(f.model, f.viewId).primitives.filter((p): p is Text => p.kind === 'text');
   const dimText = () => texts().find((t) => t.source.dimensionId === d);
-  return { f, styleId, texts, dimText };
+  const font = (key: string, name: string | null) =>
+    f.run('display.setItems', { styleId, items: { [key]: { options: { font: name } } } });
+  return { f, styleId, texts, dimText, font };
 }
 
 describe('STAV-koty-nastaveni / písmo (pokyn uživatele 2026-11-30: písmo, co mám ve Windows)', () => {
   it('STAV-koty-nastaveni 17: výchozí písmo výkresu ISOCPEUR – texty písmo nenesou (vykreslení dá výchozí)', () => {
     const t = setup();
-    expect(t.f.model.display.styles[t.styleId]?.drawingFont).toBe(DEFAULT_DRAWING_FONT);
+    expect(viewDrawingFont(t.f.model.display, t.f.model.views[t.f.viewId]!)).toBe(DEFAULT_DRAWING_FONT);
     expect(t.dimText()?.font).toBeUndefined();
   });
 
   it('STAV-koty-nastaveni 17: písmo výkresu stylu dostanou všechny texty výkresu', () => {
     const t = setup();
-    t.f.run('style.setDrawingFont', { styleId: t.styleId, fontFamily: 'Arial Narrow' });
+    t.font('text.drawing', 'Arial Narrow');
     expect(t.texts().length).toBeGreaterThan(0);
     expect(t.texts().every((x) => x.font === 'Arial Narrow')).toBe(true);
-    t.f.run('style.setDrawingFont', { styleId: t.styleId, fontFamily: null });
+    t.font('text.drawing', null);
     expect(t.dimText()?.font).toBeUndefined();
   });
 
   it('STAV-koty-nastaveni 18: písmo čísla kót přebije písmo výkresu; null = písmo výkresu', () => {
     const t = setup();
-    t.f.run('style.setDrawingFont', { styleId: t.styleId, fontFamily: 'Arial Narrow' });
-    t.f.run('style.setDimensionSettings', { styleId: t.styleId, settings: { fontFamily: 'Calibri' } });
+    t.font('text.drawing', 'Arial Narrow');
+    t.font('dimension.text', 'Calibri');
     expect(t.dimText()?.font).toBe('Calibri');
-    t.f.run('style.setDimensionSettings', { styleId: t.styleId, settings: { fontFamily: null } });
+    t.font('dimension.text', null);
     expect(t.dimText()?.font).toBe('Arial Narrow');
   });
 
@@ -56,8 +58,8 @@ describe('STAV-koty-nastaveni / písmo (pokyn uživatele 2026-11-30: písmo, co 
     expect(cleanFontName('  "Segoe UI";  ')).toBe('Segoe UI');
     expect(cleanFontName('   ')).toBeNull();
     const t = setup();
-    t.f.run('style.setDrawingFont', { styleId: t.styleId, fontFamily: '  ' });
-    expect(t.f.model.display.styles[t.styleId]?.drawingFont).toBe(DEFAULT_DRAWING_FONT);
+    t.font('text.drawing', '  ');
+    expect(viewDrawingFont(t.f.model.display, t.f.model.views[t.f.viewId]!)).toBe(DEFAULT_DRAWING_FONT);
   });
 
   it('migrace zobrazení 11 → 12 a projektu 56 → 57: ISOCPEUR a písmo čísla null, vlastní hodnota zůstane', () => {

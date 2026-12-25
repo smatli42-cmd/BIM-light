@@ -1,16 +1,15 @@
 // Kresba délkové kóty v řezu podle ČSN (jako kóta v půdorysu): kótovací čára, šikmé čárky na koncích, krátké
-// odkazové čáry, číslo nad čarou (u svislé kóty natočené, čitelné zprava). Pero, barva z funkce grafiky
-// (kategorie kót), zakončení, velikosti a formát z nastavení kót stylu řezu (základy 11, 29). Viditelnost podle skupiny anotací (základ 28).
+// odkazové čáry, číslo nad čarou (u svislé kóty natočené, čitelné zprava). Čáry, barvy, velikosti a formát
+// z položek kresby `dimension.*` (dimension/look.ts, základy 11, 29). Viditelnost podle skupiny anotací (základ 28).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import { formatDimension } from '../dimension/format.ts';
+import { dimensionLookIn, type DimensionLook } from '../dimension/look.ts';
 import { drawMarker } from '../dimension/marker.ts';
 import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { Section } from '../section/types.ts';
-import { resolveGraphics } from '../style/graphics.ts';
-import { viewDimensionSettings, type DimensionSettings } from '../style/dimension-settings.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import type { DimensionSettings } from '../style/dimension-settings.ts';
 import { annotationState } from '../view/effective.ts';
 import type { SectionDimension } from './types.ts';
 import { sectionRefCoord } from './value.ts';
@@ -79,7 +78,7 @@ function sectionDimText(
   mid: Vec2,
   set: DimensionSettings,
   scale: number,
-  g: ResolvedEffect,
+  color: string,
 ): Primitive {
   const vertical = d.orientation === 'vertical';
   const gap = (set.textGap + set.textHeight / 2) * scale;
@@ -91,7 +90,7 @@ function sectionDimText(
     angle: vertical ? Math.PI / 2 : 0,
     ...(set.textBold ? { bold: true } : {}),
     ...(set.fontFamily ? { font: set.fontFamily } : {}),
-    color: set.color ?? g.lineColor,
+    color,
     source: { dimensionId: d.id, role: 'číslo kóty' },
   };
 }
@@ -99,52 +98,31 @@ function sectionDimText(
 /** Šikmá čárka v řezu vždy „/“ (dosavadní vzhled i u svislé kóty). */
 const TICK_DIR = { x: 1, y: 0 };
 
-/** Kóta v řezu podle nastavení kót stylu řezu (zakončení, pera, číslo, jednotky). */
+/** Kóta v řezu podle vzhledu z položek kresby (zakončení, čáry, číslo, jednotky). */
 export function drawSectionDim(
   d: DimLike,
   pts: [Vec2, Vec2],
-  set: DimensionSettings,
+  look: DimensionLook,
   scale: number,
-  g: ResolvedEffect,
   reach: DimReach = [null, null],
 ): Primitive[] {
-  const st = (pen: number | null, lineType = set.lineType ?? 'solid'): Stroke => ({
-    pen: pen ?? g.projectionPen,
-    color: set.color ?? g.lineColor,
-    lineType,
-  });
-  const [lineSt, extSt, markSt] = [
-    st(set.linePen),
-    st(set.extensionPen ?? set.linePen),
-    st(set.markerPen ?? set.linePen, 'solid'),
-  ];
+  const { set } = look;
   const source = (role: string) => ({ dimensionId: d.id, role });
-  const line = (points: Vec2[], role: string, stroke: Stroke): Primitive => ({
-    kind: 'line',
-    points,
-    closed: false,
-    stroke,
-    source: source(role),
-  });
+  const line = (points: Vec2[], role: string, stroke: Stroke | null): Primitive[] =>
+    stroke ? [{ kind: 'line', points, closed: false, stroke, source: source(role) }] : [];
   const [a, b] = pts;
   const vertical = d.orientation === 'vertical';
   const dir = norm(sub(b, a));
   const over = set.lineExtension * scale;
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  const out: Primitive[] = [line([sub(a, mul(dir, over)), add(b, mul(dir, over))], 'kótovací čára', lineSt)];
+  const out = line([sub(a, mul(dir, over)), add(b, mul(dir, over))], 'kótovací čára', look.line);
   for (const [i, p] of [a, b].entries()) {
-    out.push(
-      ...drawMarker(
-        set.marker,
-        { at: p, dir: set.marker === 'tick' ? TICK_DIR : dir, mid },
-        set.markerSize * scale,
-        markSt,
-        source('značka kóty'),
-      ),
-    );
-    out.push(line(extension(p, vertical, set, scale, reach[i] ?? null), 'odkazová čára', extSt));
+    const at = { at: p, dir: set.marker === 'tick' ? TICK_DIR : dir, mid };
+    if (look.marker)
+      out.push(...drawMarker(set.marker, at, set.markerSize * scale, look.marker, source('značka kóty')));
+    out.push(...line(extension(p, vertical, set, scale, reach[i] ?? null), 'odkazová čára', look.extension));
   }
-  out.push(sectionDimText(d, a, b, mid, set, scale, g));
+  if (look.text !== null) out.push(sectionDimText(d, a, b, mid, set, scale, look.text));
   return out;
 }
 
@@ -158,13 +136,13 @@ export function drawSectionDims(model: Model, s: Section, log?: SkipLog): Primit
       )
         return [];
       const pts = sectionDimPoints(model, s, d);
-      const g = resolveGraphics(
+      const look = dimensionLookIn(
         model.display,
         s,
         annotationFacts(d.id, 'dimension', { kind: 'sectionDim' }, d.annotationLayerId),
-      ).effect;
-      return pts && g.visible
-        ? drawSectionDim(d, pts, viewDimensionSettings(model.display, s), s.scale, g, [
+      );
+      return pts && look.visible
+        ? drawSectionDim(d, pts, look, s.scale, [
             sectionRefReach(model, s, d.a),
             sectionRefReach(model, s, d.b),
           ])

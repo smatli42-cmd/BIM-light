@@ -1,12 +1,12 @@
 // Výškové kóty řezu v kresbě řezu (ČSN 01 3420): praporek na úrovni, kterou kóta odkazuje (přepočítá se
-// z modelu), v poloze `at` po výkrese. Viditelnost podle skupiny anotací (základ 28), pero a barva z funkce
-// grafiky (kategorie kót), výplň trojúhelníku: absolutní kóta, nebo styl „vždy plné“.
+// z modelu), v poloze `at` po výkrese. Viditelnost podle skupiny anotací (základ 28), vzhled z položek kresby
+// `levelDim.*` (look.ts), výplň trojúhelníku: absolutní kóta, terén, nebo volba „vždy plný“.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { Section } from '../section/types.ts';
-import { resolveGraphics } from '../style/graphics.ts';
-import { annotationState, styleOfView } from '../view/effective.ts';
+import { annotationState } from '../view/effective.ts';
+import { levelLookIn, type LevelLook } from './look.ts';
 import { drawLevelSymbol } from './symbol.ts';
 import { levelDimX } from './opening.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
@@ -16,23 +16,41 @@ import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { terrainMarkText } from './terrain-section.ts';
 
 /** Text výškové kóty v řezu: „+2,750“, absolutně „250,850 m n. m.“, kóta terénu „UT=-0,150“ (popisky stylu). */
-export function levelDimText(model: Model, s: Section, d: LevelDimension, z: number): string {
-  if (d.ref.kind === 'terrainMark')
-    return terrainMarkText(model, styleOfView(model.display, s), d.ref.which, z, d.absolute);
-  if (d.ref.kind === 'ground')
-    return terrainMarkText(model, styleOfView(model.display, s), 'rt', z, d.absolute);
-  return d.absolute ? absoluteText(model, z) : elevationText(z);
+export function levelDimText(
+  model: Model,
+  s: Section,
+  d: LevelDimension,
+  z: number,
+  look = levelDimLook(model, s, d),
+): string {
+  if (d.ref.kind === 'terrainMark') return terrainMarkText(model, look, d.ref.which, z, d.absolute);
+  if (d.ref.kind === 'ground') return terrainMarkText(model, look, 'rt', z, d.absolute);
+  return d.absolute ? absoluteText(model, z, look.format) : elevationText(z, look.format);
 }
 
+const TERRAIN_REFS: readonly string[] = ['terrain', 'terrainMark', 'ground'];
+
+/** Vzhled kóty z položek kresby v řezu nebo pohledu. */
+export const levelDimLook = (model: Model, s: Section, d: LevelDimension): LevelLook =>
+  levelLookIn(
+    model.display,
+    s,
+    annotationFacts(d.id, 'dimension', { kind: 'levelDim' }, d.annotationLayerId),
+  );
+
 /** Výšková kóta jako značka (bod, text, výplň); null = odkaz už neplatí. */
-export function levelDimSymbol(model: Model, s: Section, d: LevelDimension) {
+export function levelDimSymbol(
+  model: Model,
+  s: Section,
+  d: LevelDimension,
+  look = levelDimLook(model, s, d),
+) {
   const x = levelDimX(model, s, d);
   const z = x === null ? null : levelZ(model, d.ref, { s, u: x });
   if (z === null || x === null) return null;
   // ČSN 01 3420 (rozhodnutí uživatele): relativní prázdná, absolutní a terén plné.
-  const terrain = ['terrain', 'terrainMark', 'ground'].includes(d.ref.kind);
-  const filled = d.absolute || terrain || styleOfView(model.display, s).levelMarkFilled === true;
-  const text = levelDimText(model, s, d, z);
+  const filled = d.absolute || TERRAIN_REFS.includes(d.ref.kind) || look.filled;
+  const text = levelDimText(model, s, d, z, look);
   const arrow =
     d.marker === 'arrow' ? { marker: d.marker, side: d.side ?? 'right', rise: d.rise ?? ARROW_RISE } : {};
   return { x, z, text, below: d.below, filled, ...arrow };
@@ -49,18 +67,11 @@ export function drawLevelDims(model: Model, s: Section, log?: SkipLog): Primitiv
       )
         return [];
       if (d.ref.kind === 'opening' && !openings) return [];
-      const sym = levelDimSymbol(model, s, d);
+      const look = levelDimLook(model, s, d);
+      if (!look.visible || (!look.terrain && TERRAIN_REFS.includes(d.ref.kind))) return [];
+      const sym = levelDimSymbol(model, s, d, look);
       if (!sym) return [];
-      const eff = resolveGraphics(
-        model.display,
-        s,
-        annotationFacts(d.id, 'dimension', { kind: 'levelDim' }, d.annotationLayerId),
-      ).effect;
-      if (!eff.visible) return [];
-      // Barva kót stylu (STAV-interier 4) platí i pro výškové kóty; značka zůstává plnou čarou jako zakončení.
-      const color = styleOfView(model.display, s).dimension?.color;
-      const g = color ? { ...eff, lineColor: color } : eff;
-      return drawLevelSymbol(sym, model.display.paperSizes, s.scale, g, {
+      return drawLevelSymbol(sym, look, s.scale, {
         dimensionId: d.id,
         role: 'výšková kóta',
       });

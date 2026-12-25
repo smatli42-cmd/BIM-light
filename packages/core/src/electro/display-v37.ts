@@ -21,8 +21,22 @@ export const electroComboV37 = (id: string): OverrideCombination => ({
   ruleIds: [RULE_ID],
 });
 
-/** Styl bez pozdějších položek (povrchové šrafy, vzhled šedé). */
-export const electroStyleV37 = ({ items: _i, halftone: _h, ...s }: Style): Style => s;
+/** Přepínače popisků, které styl tehdy měl (od NZ6 položky kresby). */
+const LABELS_V37 = {
+  roomNumber: true,
+  roomName: true,
+  roomArea: false,
+  elevations: true,
+  electroMarks: true,
+  electroHeights: true,
+};
+
+/** Styl bez pozdějších položek (povrchové šrafy, vzhled šedé) a s tehdejšími přepínači popisků. */
+export function electroStyleV37({ items: _i, halftone: _h, ...s }: Style): Style {
+  const { id, name, layerCombinationId, detail, overrideCombinationId, categoryGraphics, ...rest } = s;
+  const head = { id, name, layerCombinationId, detail, overrideCombinationId, categoryGraphics };
+  return { ...head, labels: LABELS_V37, ...rest } as Style;
+}
 
 /** Kombinace vrstev bez stavu Šedá. */
 export const electroCombinationV37 = (c: LayerCombination): LayerCombination => ({

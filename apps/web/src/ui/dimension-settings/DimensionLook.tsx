@@ -1,21 +1,19 @@
 // Barva a typ čáry kót (STAV-interier 4, pokyn uživatele 2026-12-12 „vlastni kotovaci styl vcetne barvy
-// kot“). Barva null = z grafiky stylu (kategorie kót, u kót skříně položka Kóty
-// skříně); typ čáry null = plná. Zakončení zůstává plné.
+// kot“). Barva se zapíše do čar, zakončení i čísla, typ čáry do
+// kótovací a odkazových čar; null = podle grafiky stylu. Zakončení zůstává plné.
 import { LineTypePicker } from '../line-pick/LinePickers.tsx';
-import { type DimensionSettings, type LineType } from '@bim-light/core';
+import { dimensionFieldLabel, type DimensionForm, type LineType } from '@bim-light/core';
 
-type Dim = DimensionSettings;
 type P = {
-  dim: Dim;
-  labels: Readonly<Record<keyof Dim, string>>;
-  onSet: (p: Partial<Dim>) => void;
+  dim: DimensionForm;
+  onSet: (p: Partial<DimensionForm>) => void;
 };
 
 /** Typ čáry kót: výběr s náhledem (ED2b). */
-function LineTypeRow({ dim, labels, onSet }: P) {
+function LineTypeRow({ dim, onSet }: P) {
   return (
     <div class="dim-row">
-      {labels.lineType}
+      {dimensionFieldLabel('lineType')}
       <LineTypePicker
         value={dim.lineType ?? 'solid'}
         testid="dim-lineType"
@@ -26,11 +24,11 @@ function LineTypeRow({ dim, labels, onSet }: P) {
   );
 }
 
-export function DimensionLook({ dim, labels, onSet }: P) {
+export function DimensionLook({ dim, onSet }: P) {
   return (
     <>
       <div class="dim-row dim-color-row">
-        {labels.color}
+        {dimensionFieldLabel('color')}
         {dim.color == null ? (
           <span class="dim-color-note">podle stylu</span>
         ) : (
@@ -51,7 +49,7 @@ export function DimensionLook({ dim, labels, onSet }: P) {
           onChange={(e) => onSet({ color: e.currentTarget.value })}
         />
       </div>
-      <LineTypeRow dim={dim} labels={labels} onSet={onSet} />
+      <LineTypeRow dim={dim} onSet={onSet} />
     </>
   );
 }

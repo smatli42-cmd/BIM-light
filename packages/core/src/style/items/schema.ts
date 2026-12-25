@@ -15,10 +15,19 @@ const LINE_TYPE = S.enumOf(LINE_TYPES, 'typ čáry');
 const MEANING = S.enumOf(LINE_MEANING_KEYS, 'význam čáry');
 
 function optionSchema(o: ItemOption): JsonSchema {
+  if (o.enum && o.list)
+    return {
+      type: 'array',
+      description: o.description,
+      items: S.enumOf(o.enum, o.label),
+      uniqueItems: true,
+    };
   if (o.enum) return S.enumOf(o.enum, o.description);
+  if (o.type === 'text' || o.type === 'font')
+    return { type: 'string', description: o.description, maxLength: o.type === 'font' ? 100 : 20 };
   if (o.type === 'number')
     return {
-      type: 'number',
+      type: o.integer ? 'integer' : 'number',
       description: o.description,
       ...(o.min !== undefined ? { minimum: o.min } : {}),
       ...(o.max !== undefined ? { maximum: o.max } : {}),
@@ -36,7 +45,7 @@ export function itemValueSchema(def: DrawItem, patch: boolean): JsonSchema {
     additionalProperties: false,
     description: def.label,
     properties: {
-      visible: orNull({ type: 'boolean' }, patch),
+      ...(def.always ? {} : { visible: orNull({ type: 'boolean' }, patch) }),
       ...(def.line
         ? {
             line: orNull(MEANING, patch),

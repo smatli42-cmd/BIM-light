@@ -1,13 +1,13 @@
 // Výškové kóty terénu v řezu a pohledu jedním příkazem (ČSN 01 3420; Revit Spot Elevation na terénu,
 // Archicad Level Dimension): z kót terénu u nároží v půdorysu (kroužek RT / UT) vloží do řezu praporky
 // navázané na ně – upravený terén nad čarou, rostlý pod ní (dva praporky se nepřekryjí ani při stejné výšce).
-// Co se vkládá (RT, UT, obojí), říká styl řezu (`terrainLabels.show`), nebo parametr `which`.
+// Co se vkládá (RT, UT, obojí), říká položka kresby `levelDim.terrain` řezu (volba show), nebo parametr `which`.
 import type { Id } from '../../ids/index.ts';
 import { sectionTerrainMarks, terrainMarkOf } from '../../level-dim/terrain-section.ts';
+import { viewLevelLook } from '../../level-dim/look.ts';
 import { DEFAULT_TERRAIN_LABELS } from '../../level-dim/terrain.ts';
 import type { LevelDimension } from '../../level-dim/types.ts';
 import { sectionAnnotationLayer } from '../section/annotation-layer.ts';
-import { styleOfView } from '../../view/effective.ts';
 import { S } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
@@ -82,7 +82,7 @@ export const levelDimTerrain = defineCommand<{ sectionId: Id; planLevelDimIds?: 
     const s = sectionOf(model, p.sectionId);
     const want = p.planLevelDimIds && new Set(p.planLevelDimIds);
     const marks = sectionTerrainMarks(model, s).filter((x) => !want || want.has(x.id));
-    const show = p.which ?? (styleOfView(model.display, s).terrainLabels ?? DEFAULT_TERRAIN_LABELS).show;
+    const show = p.which ?? (viewLevelLook(model.display, s).terrain ?? DEFAULT_TERRAIN_LABELS).show;
     const kinds = (['ut', 'rt'] as const).filter((w) => show === 'both' || show === w);
     if (!marks.length) return onGround(model, s, show, ctx.newId, !!want);
     const has = new Set(

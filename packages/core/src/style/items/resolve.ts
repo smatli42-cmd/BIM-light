@@ -3,6 +3,7 @@
 // položky od patra 1 po patro 6 (vyšší vyhrává), 3. položka je vidět, když je vidět prvek i položka.
 // Ke každé vlastnosti se vrací „proč“ (patro a zdroj).
 import type { LineType } from '../../line-type/library.ts';
+import type { PaperSizes } from '../paper-sizes.ts';
 import type { Level, Reason } from '../reason.ts';
 import type { EffectKey, ResolvedEffect } from '../types.ts';
 import type { ResolvedMeaning } from './meanings.ts';
@@ -94,6 +95,17 @@ function pick<K extends Field>(
   return null;
 }
 
+/** Patro 1: výchozí velikosti voleb z velikostí na papíře projektu (základ 29). */
+function paperLayer(def: DrawItem, paper: PaperSizes | undefined): ItemLayer[] {
+  const options = Object.entries(def.options ?? {}).flatMap(([name, o]): [string, number][] => {
+    const size = o.paper?.sizes.map((k) => paper?.[k]).find((v) => v !== undefined);
+    return size === undefined ? [] : [[name, size * (o.paper?.times ?? 1)]];
+  });
+  if (!options.length) return [];
+  const items = { [def.key]: { options: Object.fromEntries(options) } };
+  return [{ level: 1, levelName: 'velikosti na papíře', source: 'velikosti na papíře projektu', items }];
+}
+
 function optionParts(def: DrawItem, layers: readonly ItemLayer[]): Record<string, ItemPart<OptionValue>> {
   const out: Record<string, ItemPart<OptionValue>> = {};
   for (const layer of layers)
@@ -107,13 +119,15 @@ function optionParts(def: DrawItem, layers: readonly ItemLayer[]): Record<string
 
 /**
  * Hodnoty položky ze seznamu pater (od nejnižšího). Patro 1 = tovární hodnota katalogu pro podrobnost;
- * pero a typ čáry, které žádné patro nenastaví, se berou z významu čáry (`meaning`).
+ * pero a typ čáry, které žádné patro nenastaví, se berou z významu čáry (`meaning`), velikosti textů a značek
+ * z velikostí na papíře projektu (`paper`).
  */
 export function itemSpec(
   def: DrawItem,
   detail: ItemDetail,
   layers: readonly ItemLayer[],
   meaning: (key: LineMeaningKey) => ResolvedMeaning,
+  paper?: PaperSizes,
 ): ItemSpec {
   const factory: ItemLayer = {
     level: 1,
@@ -131,7 +145,7 @@ export function itemSpec(
     pen: pick(def, all, 'pen') ?? m.pen,
     lineType: pick(def, all, 'lineType') ?? m.lineType,
     color: pick(def, all, 'color') ?? { value: null, why: elementColor(factory) },
-    options: optionParts(def, all),
+    options: optionParts(def, [factory, ...paperLayer(def, paper), ...layers]),
   };
 }
 

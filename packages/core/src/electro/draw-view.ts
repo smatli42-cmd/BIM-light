@@ -4,9 +4,10 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { categoryState, detailOf, styleOfView } from '../view/effective.ts';
+import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
-import { drawElectroElement, type ElectroDrawOptions } from './draw.ts';
+import { drawElectroElement } from './draw.ts';
+import { electroLook } from './look.ts';
 import type { ElectroElement } from './types.ts';
 import { SLOT_GROUP } from './groups.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
@@ -41,16 +42,8 @@ export function electroFacts(m: Model, el: ElectroElement, groupId?: string): El
 
 export function drawElectro(m: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(m.display, view, 'electrical').visible) return [];
-  const style = styleOfView(m.display, view);
-  const base = {
-    scale: view.scale,
-    detail: detailOf(m.display, view),
-    paper: m.display.paperSizes,
-    marks: style.labels['electroMarks'] !== false,
-    heights: style.labels['electroHeights'] !== false,
-  };
-  const effect = (el: ElectroElement, groupId?: string) =>
-    resolveGraphics(m.display, view, electroFacts(m, el, groupId)).effect;
+  const graphics = (el: ElectroElement, groupId?: string) =>
+    resolveGraphics(m.display, view, electroFacts(m, el, groupId));
   // Přístroje v nábytku (J4): dočasné prvky jen pro kresbu; položka kresby je skryje (Rozhodl Code 8).
   const inFurniture = itemVisibleInView(m.display, view, 'electro.inFurniture')
     ? furnitureDevices(m, view.storeyId)
@@ -59,14 +52,14 @@ export function drawElectro(m: Model, view: View, log?: SkipLog): Primitive[] {
     each(log, 'electro', (el) => {
       if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') return [];
       const own = m.electroTypes[el.typeId]?.groupId;
-      const o: ElectroDrawOptions = {
-        ...base,
-        slotEffect: (glyph) => {
+      return drawElectroElement(m, el, {
+        scale: view.scale,
+        look: electroLook(graphics(el)),
+        slotStroke: (glyph) => {
           const gid = SLOT_GROUP[glyph];
-          return gid && gid !== own ? effect(el, gid) : undefined;
+          return gid && gid !== own ? graphics(el, gid).item('electro.symbol')?.stroke : undefined;
         },
-      };
-      return drawElectroElement(m, el, effect(el), o);
+      });
     }),
   );
 }

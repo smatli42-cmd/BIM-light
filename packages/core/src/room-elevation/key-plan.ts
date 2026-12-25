@@ -9,7 +9,6 @@ import { clipRect, difference, rect, union, type PlanePolygon } from '../coverin
 import { boundingShapes, boundingWalls } from '../room/bounding.ts';
 import { stampCenter, stampLayout, stampLines } from '../room/draw.ts';
 import { roomInfo } from '../room/queries.ts';
-import { DEFAULT_ROOM_STAMP, stampFields } from '../room/stamp.ts';
 import { simplePieces } from '../section/pieces.ts';
 import { wallThicknesses } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
@@ -119,21 +118,22 @@ function marks(c: PanelCtx, panels: readonly RoomElevationPanel[], at: (p: Vec2)
   });
 }
 
-/** Razítko místnosti (údaje razítka stylu pohledu, jinak číslo, název, plocha). */
+/** Razítko místnosti (položka kresby room.stamp jako v půdorysu). */
 function stamp(c: PanelCtx, at: (p: Vec2) => Vec2): Primitive[] {
-  const style = c.model.display.styles[c.view.styleId];
-  const fields = style ? stampFields(style) : [...DEFAULT_ROOM_STAMP];
-  const lines = stampLines(c.model, c.room, roomInfo(c.model, c.room), fields);
-  const lay = stampLayout(lines, c.scale, c.paper);
+  const look = c.look.stamp;
+  if (!look.visible) return [];
+  const lines = stampLines(c.model, c.room, roomInfo(c.model, c.room), look.fields);
+  const lay = stampLayout(lines, c.scale, look);
   const center = at(stampCenter(c.room));
   return lines.map((l, i) => ({
     kind: 'text',
     at: { x: center.x, y: center.y + (lay.dy[i] ?? 0) },
     text: l.text,
-    heightMm: l.number ? c.paper.roomNumberText : c.paper.roomText,
+    heightMm: l.number ? look.numberSize : look.size,
     angle: 0,
     ...(l.number && { bold: true }),
-    color: c.look.room.lineColor,
+    ...(look.font && { font: look.font }),
+    color: look.color,
     source: { elementId: c.room.id, role: l.number ? 'číslo místnosti' : 'razítko místnosti' },
   }));
 }

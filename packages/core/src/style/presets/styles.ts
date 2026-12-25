@@ -16,7 +16,6 @@ export interface StylePreset {
   readonly defaultAnnotationKey: string;
   readonly comboKey: string;
   readonly categoryGraphics: CategoryGraphics;
-  readonly labels: Readonly<Record<string, boolean>>;
 }
 
 export const STYLE_PRESETS: readonly StylePreset[] = [
@@ -29,7 +28,6 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     defaultAnnotationKey: 'dims-study',
     comboKey: 'none',
     categoryGraphics: { wall: { fillColor: WALL_FILL, lineColor: '#000000', hatch: 'none' } },
-    labels: { roomNumber: true, roomName: true, roomArea: true, elevations: false },
   },
   {
     key: 'project',
@@ -40,6 +38,5 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     defaultAnnotationKey: 'dims-dsp',
     comboKey: 'none',
     categoryGraphics: { wall: { fillColor: null, hatch: 'material' } },
-    labels: { roomNumber: true, roomName: true, roomArea: true, elevations: true },
   },
 ];

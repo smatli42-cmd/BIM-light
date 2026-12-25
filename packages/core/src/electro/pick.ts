@@ -4,15 +4,20 @@ import { add, mul, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { isSelectable } from '../view/selectable.ts';
-import type { View } from '../view/types.ts';
+import type { GraphicView, View } from '../view/types.ts';
 import { electroFrame, symbolFrame } from './place.ts';
-import { DEFAULT_SYMBOL_SIZE, type ElectroElement } from './types.ts';
+import { electroSymbolSize } from './look.ts';
+import type { ElectroElement } from './types.ts';
+
+/** Pohled, ve kterém značka leží: velikost z jeho stylu, měřítko. */
+type PlanScale = GraphicView & { readonly scale: number };
 
 /** Střed značky a její poloměr v mm modelu; null = hostitel chybí. */
-export function electroSymbolDisc(m: Model, el: ElectroElement, scale: number) {
+export function electroSymbolDisc(m: Model, el: ElectroElement, view: PlanScale) {
+  const { scale } = view;
   const base = electroFrame(m, el);
   if (!base) return null;
-  const unit = (el.symbol?.size ?? m.display.paperSizes.electroSymbol ?? DEFAULT_SYMBOL_SIZE) * scale;
+  const unit = electroSymbolSize(m, view, el) * scale;
   const f = symbolFrame(base, el, scale);
   const center = el.host.kind === 'wall' ? add(f.origin, mul(f.ey, unit / 2)) : f.origin;
   return { center, radius: unit * 0.75 };
@@ -24,7 +29,7 @@ export function electroAt(m: Model, view: View, p: Vec2, tol: number): Id[] {
   for (const el of Object.values(m.electroElements)) {
     if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') continue;
     if (!isSelectable(m, view, el.id)) continue;
-    const disc = electroSymbolDisc(m, el, view.scale);
+    const disc = electroSymbolDisc(m, el, view);
     if (!disc) continue;
     const d = Math.hypot(disc.center.x - p.x, disc.center.y - p.y);
     if (d <= disc.radius + tol) hits.push({ id: el.id, d });
@@ -33,8 +38,8 @@ export function electroAt(m: Model, view: View, p: Vec2, tol: number): Id[] {
 }
 
 /** Obrys značky pro zvýraznění výběru (kruh jako oblast kliku, 16 bodů); hostitel chybí = []. */
-export function electroOutline(m: Model, el: ElectroElement, scale: number): Vec2[] {
-  const disc = electroSymbolDisc(m, el, scale);
+export function electroOutline(m: Model, el: ElectroElement, view: PlanScale): Vec2[] {
+  const disc = electroSymbolDisc(m, el, view);
   if (!disc) return [];
   return Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * 2 * Math.PI;

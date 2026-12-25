@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
+import { dimensionFormPatches } from '../dimension/form.ts';
 import { drawSection } from '../section/draw.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawCabinetEditorView } from '../cabinet/editor-view.ts';
@@ -30,7 +31,7 @@ describe('STAV-interier 4 – kótovací styl', () => {
   it('STAV-interier 4: barva a typ čáry kót stylu řezu platí pro automatické kóty skříní (čára i číslo)', () => {
     const { f, cid, sid } = scene();
     const styleId = f.model.sections[sid]!.styleId;
-    f.run('style.setDimensionSettings', { styleId, settings: { color: RED, lineType: 'dashed' } });
+    f.run('display.setItems', { styleId, items: dimensionFormPatches({ color: RED, lineType: 'dashed' }) });
     const ps = drawSection(f.model, sid).primitives.filter((p) =>
       String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
     );
@@ -56,7 +57,7 @@ describe('STAV-interier 4 – kótovací styl', () => {
         { wallId: w, face: 'end' },
       ],
     });
-    f.run('style.setDimensionSettings', { styleId, settings: { color: RED } });
+    f.run('display.setItems', { styleId, items: dimensionFormPatches({ color: RED }) });
     const ps = drawView(f.model, viewId).primitives.filter((p) => p.source.dimensionId);
     expect(ps.length).toBeGreaterThan(0);
     for (const p of ps) expect(colorOf(p)).toBe(RED);
@@ -65,7 +66,7 @@ describe('STAV-interier 4 – kótovací styl', () => {
   it('STAV-interier 4: kóty v editoru skříně mají barvu kót stylu', () => {
     const { f, cid } = scene();
     for (const styleId of Object.keys(f.model.display.styles))
-      f.run('style.setDimensionSettings', { styleId, settings: { color: RED } });
+      f.run('display.setItems', { styleId, items: dimensionFormPatches({ color: RED }) });
     const ps = drawCabinetEditorView(f.model, cid, 'section').primitives.filter((p) =>
       String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),
     );
@@ -77,10 +78,10 @@ describe('STAV-interier 4 – kótovací styl', () => {
     const f = fixture();
     const styleId = Object.keys(f.model.display.styles)[0]!;
     expect(() =>
-      f.run('style.setDimensionSettings', { styleId, settings: { lineType: 'vlnovka' } }),
+      f.run('display.setItems', { styleId, items: dimensionFormPatches({ lineType: 'vlnovka' as never }) }),
     ).toThrow();
   });
-  it('STAV-interier 4 (kontrola rozdílu): barva kót stylu platí i pro výškovou kótu k hraně dílce v řezu', () => {
+  it('STAV-interier 4 (kontrola rozdílu): barva výškových kót stylu platí i pro kótu k hraně dílce v řezu', () => {
     const { f, cid, sid } = scene();
     const board = f.model.cabinets![cid]!.boards[0]!;
     f.run('levelDim.create', {
@@ -88,9 +89,10 @@ describe('STAV-interier 4 – kótovací styl', () => {
       ref: { kind: 'board', cabinetId: cid, boardId: board.id, edge: 'top' },
       at: 1200,
     });
-    f.run('style.setDimensionSettings', {
+    const mark = { color: RED };
+    f.run('display.setItems', {
       styleId: f.model.sections[sid]!.styleId,
-      settings: { color: RED },
+      items: { 'levelDim.mark': mark, 'levelDim.text': mark },
     });
     const lid = Object.keys(f.model.levelDims)[0];
     const ps = drawSection(f.model, sid).primitives.filter((p) => lid && p.source.dimensionId === lid);

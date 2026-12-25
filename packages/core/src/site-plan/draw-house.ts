@@ -5,7 +5,7 @@ import { readableAngle } from '../dimension/layout-text.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { textWidth } from '../drawing/text-width.ts';
 import { mul, norm, sub, vec, type Vec2 } from '../geometry/index.ts';
-import { viewDimensionSettings } from '../style/dimension-settings.ts';
+import { viewDimensionSettings } from '../dimension/look.ts';
 import { numberOption, type SiteCtx } from './draw-context.ts';
 import { cover } from './draw-parcels.ts';
 import { HOUSE_NUMBER, siteHouse, zeroLevel } from './house.ts';

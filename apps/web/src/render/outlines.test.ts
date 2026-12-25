@@ -62,15 +62,15 @@ describe('revize 04-3: zvýraznění výběru obrysem podle registru druhů', ()
     expect(outlined(s.selection).sort()).toEqual(Object.values(ids).sort());
     const walls = allWallGeometry(s.model, s.storeyId, s.view.cutPlane);
     for (const [name, id] of Object.entries(ids)) {
-      const loops = outlinesOf(s.model, id, walls);
+      const loops = outlinesOf(s.model, id, walls, s.view);
       expect(loops.length, name).toBeGreaterThan(0);
       for (const [points] of loops) expect(points.length, name).toBeGreaterThan(1);
     }
     // Schodiště = nášlapy (víc smyček), zábradlí a střecha = otevřené čáry.
-    expect(outlinesOf(s.model, ids['stair']!, walls).length).toBeGreaterThan(5);
-    expect(outlinesOf(s.model, ids['railing']!, walls)[0]?.[1]).toBe(false);
-    expect(outlinesOf(s.model, ids['roof']!, walls)[0]?.[1]).toBe(false);
-    expect(outlinesOf(s.model, dim as Id, walls)).toEqual([]);
-    expect(outlinesOf(s.model, 'neexistuje', walls)).toEqual([]);
+    expect(outlinesOf(s.model, ids['stair']!, walls, s.view).length).toBeGreaterThan(5);
+    expect(outlinesOf(s.model, ids['railing']!, walls, s.view)[0]?.[1]).toBe(false);
+    expect(outlinesOf(s.model, ids['roof']!, walls, s.view)[0]?.[1]).toBe(false);
+    expect(outlinesOf(s.model, dim as Id, walls, s.view)).toEqual([]);
+    expect(outlinesOf(s.model, 'neexistuje', walls, s.view)).toEqual([]);
   });
 });

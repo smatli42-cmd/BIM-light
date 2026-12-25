@@ -127,7 +127,7 @@ describe(P, () => {
     );
     expect(dims.length).toBeGreaterThan(0);
     for (const p of dims) if (p.kind === 'line') expect(p.stroke.color).toBe(FURNITURE_COLORS.dimensions);
-    f.run('style.setDimensionSettings', { styleId: F.style, settings: { linePen: 4 } });
+    f.run('display.setItems', { styleId: F.style, items: { 'dimension.line': { pen: 4 } } });
     const line = drawSection(f.model, sid).primitives.find(
       (p) =>
         p.source.role === 'kótovací čára' && String(p.source.dimensionId ?? '').startsWith(`cabinet:${cid}/`),

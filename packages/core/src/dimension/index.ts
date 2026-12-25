@@ -14,3 +14,5 @@ export * from './outline-pick.ts';
 export * from './text-shift.ts';
 export * from './outline-temp.ts';
 export * from './opening-text.ts';
+export * from './look.ts';
+export * from './form.ts';

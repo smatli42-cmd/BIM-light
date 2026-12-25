@@ -35,12 +35,15 @@ test('STAV Další krok / řezy: Plné praporky ve stylu a Kóty terénu příka
   const styleFilled = () =>
     page.evaluate((id) => {
       const m = window.__bim!.model();
-      return m.display.styles[m.sections[id]!.styleId]!.levelMarkFilled === true;
+      return (
+        m.display.styles[m.sections[id]!.styleId]!.items?.['levelDim.mark']?.options?.['filled'] === true
+      );
     }, a);
   expect(await styleFilled()).toBe(false);
   await page.evaluate((id) => {
     const m = window.__bim!.model();
-    window.__bim!.run('style.setLevelMarkFill', { styleId: m.sections[id]!.styleId, filled: true });
+    const items = { 'levelDim.mark': { options: { filled: true } } };
+    window.__bim!.run('display.setItems', { styleId: m.sections[id]!.styleId, items });
   }, a);
   expect(await styleFilled()).toBe(true);
   await page.keyboard.press('Control+z');

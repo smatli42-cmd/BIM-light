@@ -107,7 +107,7 @@ export const ROOM_SCENES: readonly Sample[] = [
       c.run('covering.assign', { roomId: living, place: 'ceiling', typeId: 'cov-paint-white' });
       const styleId = c.model.views[c.viewId]?.styleId;
       const fields = ['number', 'name', 'area', 'floorFinish', 'wallFinish', 'ceilingFinish'];
-      if (styleId) c.run('style.setRoomStamp', { styleId, fields });
+      if (styleId) c.run('display.setItems', { styleId, items: { 'room.stamp': { options: { fields } } } });
     },
   },
   {
@@ -157,7 +157,7 @@ export const ROOM_SCENES: readonly Sample[] = [
       }
       const styleId = c.model.views[c.viewId]?.styleId;
       const fields = ['number', 'name', 'area', 'category', 'floorFinish', 'temperature'];
-      if (styleId) c.run('style.setRoomStamp', { styleId, fields });
+      if (styleId) c.run('display.setItems', { styleId, items: { 'room.stamp': { options: { fields } } } });
     },
   },
 ];

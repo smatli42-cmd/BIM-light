@@ -1,7 +1,7 @@
 // Výšková kóta v půdorysu (české zvyklosti, vzor Arditu): značka **rámeček** = výška horního líce podlahy /
 // desky v bodě (relativně k ±0,000) v obdélníku tenkou čarou, bez praporku – asociativní k desce (jinak
 // k úrovni podlaží). Značka **kroužek** = kóta terénu u nároží (RT / UT, terrain.ts) navázaná na roh stěny.
-// Anotace podlaží se skupinou anotací a zámkem (základ 28); pero a barva z grafiky kategorie kót.
+// Anotace podlaží se skupinou anotací a zámkem (základ 28); vzhled z položek `levelDim.*`.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -9,11 +9,11 @@ import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { pointInSlab } from '../slab/pick.ts';
 import { allSlabs } from '../slab/queries.ts';
-import type { PaperSizes, ResolvedEffect, Style } from '../style/types.ts';
-import { levelMarkSize, levelTextSize } from './symbol.ts';
+import type { GraphicView } from '../view/types.ts';
+import { LEVEL_FORMAT } from './format.ts';
+import { levelLookIn, type LevelLook } from './look.ts';
 import { annotationFacts } from '../section/facts.ts';
-import { resolveGraphics } from '../style/graphics.ts';
-import { annotationState, styleOfView } from '../view/effective.ts';
+import { annotationState } from '../view/effective.ts';
 import { markZ, rtSourceOf } from './rt-source.ts';
 import type { LevelRef } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
@@ -72,16 +72,20 @@ export const planLevelPoint = (model: Model, d: PlanLevelDimension): Vec2 =>
   (d.anchor && cornerPoint(model, d.anchor)) || d.point;
 
 /** Řádky textu kóty (rámeček: jedna hodnota; kroužek: RT / UT podle stylu); null = odkaz neplatí. */
-export function planLevelTexts(model: Model, d: PlanLevelDimension, style?: Style): string[] | null {
+export function planLevelTexts(
+  model: Model,
+  d: PlanLevelDimension,
+  look: Pick<LevelLook, 'terrain' | 'format'> = { terrain: null, format: LEVEL_FORMAT },
+): string[] | null {
   if (d.marker === 'circle') {
     const [rt, ut] = [markZ(model, d, 'rt'), markZ(model, d, 'ut')];
-    const lines = terrainLines(model, style, { rt, ut, absolute: d.absolute });
+    const lines = terrainLines(model, look, { rt, ut, absolute: d.absolute });
     // RT z terénu a upravený terén nezadaný: řádek „UT=?“ se nekreslí.
     return rtSourceOf(d) === 'terrain' && rt !== null && ut === null ? lines.slice(0, 1) : lines;
   }
   const z = levelZ(model, d.ref, { point: planLevelPoint(model, d) });
   if (z === null) return null;
-  return [d.absolute ? absoluteText(model, z) : elevationText(z)];
+  return [d.absolute ? absoluteText(model, z, look.format) : elevationText(z, look.format)];
 }
 
 /** Rámeček kolem hodnoty (tenká čára). */
@@ -94,13 +98,13 @@ function boxMark(at: Vec2, point: Vec2, text: string, th: number, p: Painter): P
     { x: at.x + w, y: at.y + h },
     { x: at.x - w, y: at.y + h },
   ];
-  const out = [p.line(box, true), p.text(at, text)];
+  const out = [...p.line(box, true), ...p.text(at, text)];
   // Odkazová čára (Revit „Leader“): hodnota je mimo kótovaný bod → čára od bodu k bližší straně rámečku.
   const dx = point.x - at.x;
   const dy = point.y - at.y;
   if (Math.abs(dx) > w || Math.abs(dy) > h) {
     const k = Math.min(w / Math.abs(dx || 1e-9), h / Math.abs(dy || 1e-9));
-    out.push(p.line([point, { x: at.x + dx * k, y: at.y + dy * k }]));
+    out.push(...p.line([point, { x: at.x + dx * k, y: at.y + dy * k }]));
   }
   return out;
 }
@@ -110,23 +114,30 @@ export function drawPlanLevel(
   d: PlanLevelDimension,
   lines: readonly string[],
   point: Vec2,
-  sizes: PaperSizes,
+  look: LevelLook,
   scale: number,
-  g: ResolvedEffect,
 ): Primitive[] {
-  const th = levelTextSize(sizes) * scale;
-  const p = painter(d.id, g, levelTextSize(sizes));
+  const th = look.textSize * scale;
+  const p = painter(d.id, look);
   const shift = { x: point.x - d.point.x, y: point.y - d.point.y };
   const textAt = { x: d.textAt.x + shift.x, y: d.textAt.y + shift.y };
   if (d.marker === 'box') return boxMark(textAt, point, lines[0] ?? '', th, p);
-  const r = (levelMarkSize(sizes) / 2) * scale;
+  const r = (look.markSize / 2) * scale;
   return drawTerrainMark({ point, textAt, lines }, r, th, p);
 }
+
+/** Vzhled kóty z položek kresby v půdorysu. */
+export const planLevelLook = (model: Model, view: GraphicView, d: PlanLevelDimension): LevelLook =>
+  levelLookIn(
+    model.display,
+    view,
+    annotationFacts(d.id, 'dimension', { kind: 'planLevelDim' }, d.annotationLayerId),
+  );
 
 /** Výškové kóty podlaží pohledu (půdorys): skupina anotací, funkce grafiky (kategorie kót). */
 export function drawPlanLevels(
   model: Model,
-  view: { storeyId: Id; scale: number } & Parameters<typeof resolveGraphics>[1],
+  view: { storeyId: Id; scale: number } & GraphicView,
   log?: SkipLog,
 ): Primitive[] {
   return Object.values(model.planLevelDims ?? {}).flatMap(
@@ -136,14 +147,10 @@ export function drawPlanLevels(
         !annotationState(model.display, view, { kind: 'planLevelDim' }, d.annotationLayerId).visible
       )
         return [];
-      const lines = planLevelTexts(model, d, styleOfView(model.display, view));
-      const g = resolveGraphics(
-        model.display,
-        view,
-        annotationFacts(d.id, 'dimension', { kind: 'planLevelDim' }, d.annotationLayerId),
-      ).effect;
-      if (!lines || !g.visible) return [];
-      return drawPlanLevel(d, lines, planLevelPoint(model, d), model.display.paperSizes, view.scale, g);
+      const look = planLevelLook(model, view, d);
+      if (!look.visible || (d.marker === 'circle' && !look.terrain)) return [];
+      const lines = planLevelTexts(model, d, look);
+      return lines ? drawPlanLevel(d, lines, planLevelPoint(model, d), look, view.scale) : [];
     }),
   );
 }

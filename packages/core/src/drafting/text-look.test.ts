@@ -32,7 +32,10 @@ describe(P, () => {
     expect(TEXT_DEFAULTS).toEqual({ height: 2.5, fontFamily: null });
     const [a] = f.run('draft.create', { sectionId: sid, shape: { kind: 'text', at: vec(0, 0), text: 'A' } });
     expect(f.model.drafts[a as string]!.shape).toMatchObject({ height: 2.5 });
-    f.run('style.setTextSettings', { styleId, settings: { height: 3.5, fontFamily: 'Arial' } });
+    f.run('display.setItems', {
+      styleId,
+      items: { 'text.draft': { options: { size: 3.5, font: 'Arial' } } },
+    });
     const [b] = f.run('draft.create', {
       sectionId: sid,
       shape: { kind: 'text', at: vec(0, 500), text: 'B' },

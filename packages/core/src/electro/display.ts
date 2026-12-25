@@ -65,17 +65,10 @@ export const ELECTRO_STYLE: Style = {
   detail: 'medium',
   overrideCombinationId: E.combo,
   categoryGraphics: {},
-  labels: {
-    roomNumber: true,
-    roomName: true,
-    roomArea: false,
-    elevations: true,
-    electroMarks: true,
-    electroHeights: true,
-  },
   tileJoints: false,
-  // Povrchové šrafy (navrh-povrchove-srafy, Rozhodl Code 10): Elektro je nekreslí, jde zapnout.
-  items: SURFACE_PATTERNS_OFF,
+  // Povrchové šrafy (navrh-povrchove-srafy, Rozhodl Code 10): Elektro je nekreslí, jde zapnout. Razítko místnosti
+  // bez plochy (katalog pohledů).
+  items: { ...SURFACE_PATTERNS_OFF, 'room.stamp': { options: { fields: ['number', 'name'] } } },
   defaultScale: 50,
   hatchScale: 1,
   defaultAnnotationLayerId: E.annotations,

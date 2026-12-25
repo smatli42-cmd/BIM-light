@@ -150,7 +150,7 @@ export function resolveGraphics(
     forItems ??= itemLayers(layers);
     const why = reasons as GraphicsResult['why'];
     const def = drawItem(key) as DrawItem;
-    return itemState(itemSpec(def, itemDetail(ctx, def), forItems, ctx.meaning), effect, why);
+    return itemState(itemSpec(def, itemDetail(ctx, def), forItems, ctx.meaning, ctx.paper), effect, why);
   };
   const look = display.styles[view.styleId]?.halftone ?? DEFAULT_HALFTONE;
   const cutLayer = () => hatchLayerMode(display, view, 'cut');

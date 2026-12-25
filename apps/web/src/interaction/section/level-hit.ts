@@ -3,8 +3,8 @@
 import {
   arrowBox,
   levelDimSymbol,
-  levelMarkSize,
   LEVEL_ARM,
+  viewLevelLook,
   type Id,
   type LevelMarker,
   type Model,
@@ -23,8 +23,8 @@ export interface LevelHit {
 export function levelDimAt(model: Model, sectionId: Id, v: Viewport, p: Vec2): LevelHit | null {
   const sec = model.sections[sectionId];
   if (!sec) return null;
-  const sizes = model.display.paperSizes;
-  const h = levelMarkSize(sizes) * sec.scale;
+  const look = viewLevelLook(model.display, sec);
+  const h = look.markSize * sec.scale;
   const tol = v.px(3);
   for (const d of Object.values(model.levelDims)) {
     if (d.sectionId !== sec.id) continue;
@@ -32,7 +32,7 @@ export function levelDimAt(model: Model, sectionId: Id, v: Viewport, p: Vec2): L
     if (!sym) continue;
     const hit = { id: d.id, z: sym.z, at: sym.x, marker: sym.marker ?? 'flag' } as const;
     if (sym.marker === 'arrow') {
-      const b = arrowBox(sym, sizes, sec.scale);
+      const b = arrowBox(sym, look, sec.scale);
       if (p.x >= b.x0 - tol && p.x <= b.x1 + tol && p.y >= b.y0 - tol && p.y <= b.y1 + tol) return hit;
       continue;
     }

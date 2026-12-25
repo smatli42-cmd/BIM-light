@@ -15,7 +15,7 @@ import {
 import { pieceTypeId } from '../label/piece-type.ts';
 import { linkedLabelText } from '../../furniture/label.ts';
 import { cleanFontName } from '../../style/drawing-font.ts';
-import { styleTextSettings } from '../../style/text-settings.ts';
+import { viewTextSettings } from '../../style/text-settings.ts';
 import { labelTypesOf } from '../../label/registry.ts';
 import { LABEL_SPOTS, spotTarget } from '../../label/types.ts';
 import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
@@ -83,19 +83,17 @@ export function putDraft(m: Model, d: DraftItem): Model {
   return { ...m, display, drafts: { ...m.drafts, [d.id]: d } };
 }
 
-/** Styl pohledu, ve kterém kresba vlastníka leží: řez, nebo první pohled podlaží; papír styl nemá. */
-function ownerStyle(m: Model, owner: DraftOwner) {
+/** Pohled, ve kterém kresba vlastníka leží: řez, nebo první pohled podlaží; papír pohled nemá. */
+function ownerView(m: Model, owner: DraftOwner) {
   if (isPaperOwner(owner)) return undefined;
-  const view =
-    owner.kind === 'section'
-      ? m.sections[owner.sectionId]
-      : Object.values(m.views).find((v) => owner.kind === 'storey' && v.storeyId === owner.storeyId);
-  return view ? m.display.styles[view.styleId] : undefined;
+  return owner.kind === 'section'
+    ? m.sections[owner.sectionId]
+    : Object.values(m.views).find((v) => owner.kind === 'storey' && v.storeyId === owner.storeyId);
 }
 
 /** Výška textů stylu pohledu, ve kterém kresba vlastníka leží (mm na papíře). */
 export const ownerTextHeight = (m: Model, owner: DraftOwner): number =>
-  styleTextSettings(ownerStyle(m, owner)).height;
+  viewTextSettings(m.display, ownerView(m, owner)).height;
 
 /**
  * Text a popiska bez výšky dostanou výšku textů stylu pohledu (připomínka uživatele 2026-12-12: výchozí

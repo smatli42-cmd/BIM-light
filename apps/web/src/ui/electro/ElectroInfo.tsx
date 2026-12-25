@@ -1,7 +1,7 @@
 // Vybraný elektro prvek v info boxu (návrh elektro K2 3.4, E2a): typ (jen typy se stejným osazením),
 // osazení (poloha podél stěny, strana, výška), označení, velikost značky a délka liniového svítidla.
 // Každá změna = electro.update (jeden krok Zpět); prázdná výška = výška typu.
-import { electroHeight, lengthOf, type ElectroElement } from '@bim-light/core';
+import { electroHeight, electroSymbolSize, lengthOf, type ElectroElement } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
@@ -85,7 +85,7 @@ function OneElectro({ s, el }: { s: Session; el: ElectroElement }) {
         <Num
           label="Velikost značky (mm)"
           testid="electro-symbol-size"
-          value={el.symbol?.size ?? s.model.display.paperSizes.electroSymbol ?? 4}
+          value={electroSymbolSize(s.model, s.view, el)}
           on={(v) => update({ symbol: { ...el.symbol, size: v } })}
         />
         {linear && (

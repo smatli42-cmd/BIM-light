@@ -5,8 +5,7 @@
 // style.setParts a view.setParts zůstávají do etapy NZ7.
 import type { Id } from '../../ids/index.ts';
 import { putView, setDisplay } from '../../model/update.ts';
-import { DIMENSION_SETTINGS_SCHEMA } from '../../style/dimension-schema.ts';
-import type { DimensionSettings } from '../../style/dimension-settings.ts';
+import { ITEM_PATCHES_SCHEMA } from '../../style/items/schema.ts';
 import { withItems, type ItemPatches } from '../../style/items/store.ts';
 import { DRAWING_PART_KEYS } from '../../style/parts.ts';
 import type { Style } from '../../style/types.ts';
@@ -39,20 +38,23 @@ interface CreateParams {
   fromStyleId?: Id;
   preset?: NewStylePreset;
   parts?: Record<string, boolean>;
-  dimension?: Partial<DimensionSettings>;
+  items?: ItemPatches;
 }
+
+/** Položky kresby nového stylu: `parts` (jen vidět / skrýt) a přes ně `items` (všechny hodnoty). */
+const withCreateItems = (style: Style, p: CreateParams): Style =>
+  withItems(withItems(style, asPatches(p.parts ?? {})), p.items ?? {});
 
 /** Nový styl jako kopie existujícího s vlastní kopií kombinace vrstev. */
 function copyOf(model: Model, p: CreateParams, fromId: Id, ids: { style: Id; combo: Id }) {
   const from = styleOf(model, fromId);
   const combo = model.display.layerCombinations[from.layerCombinationId];
-  const { source: _s, ...rest } = withItems(from, asPatches(p.parts ?? {}));
+  const { source: _s, ...rest } = withCreateItems(from, p);
   const style: Style = {
     ...rest,
     id: ids.style,
     name: p.name.trim(),
     layerCombinationId: combo ? ids.combo : from.layerCombinationId,
-    ...(p.dimension ? { dimension: { ...from.dimension, ...p.dimension } } : {}),
   };
   return { style, combo: combo ? { ...combo, id: ids.combo, name: style.name } : null };
 }
@@ -60,9 +62,7 @@ function copyOf(model: Model, p: CreateParams, fromId: Id, ids: { style: Id; com
 /** Nový styl z tovární předlohy (Studie / Projekt / Elektro / prázdný) nad vrstvami projektu. */
 function fromPreset(model: Model, p: CreateParams, preset: NewStylePreset, ids: { style: Id; combo: Id }) {
   const made = styleFromPreset(model.display, preset, ids, p.name.trim());
-  const style = withItems(made.style, asPatches(p.parts ?? {}));
-  const dimension = p.dimension ? { ...made.style.dimension, ...p.dimension } : made.style.dimension;
-  return { style: { ...style, ...(dimension ? { dimension } : {}) }, combo: made.combo };
+  return { style: withCreateItems(made.style, p), combo: made.combo };
 }
 
 export const styleCreate = defineCommand<CreateParams>({
@@ -71,8 +71,8 @@ export const styleCreate = defineCommand<CreateParams>({
   description:
     'Založí nový styl s vlastní kombinací vrstev: kopii stylu fromStyleId (id v project.info), nebo z tovární ' +
     'předlohy preset (study = Studie, project = Projekt, electro = Elektro, empty = vše vidět bez přepisů); ' +
-    'jedno z nich je povinné. parts rovnou nastaví podprvky kresby (dotaz style.parts), dimension nastavení ' +
-    'kót (dotaz style.dimensionSettings). Nový styl je v přepínači sad poslední. Pohledy se nemění.',
+    'jedno z nich je povinné. parts rovnou nastaví, co je vidět (dotaz style.parts), items ' +
+    'všechny hodnoty položek kresby jako display.setItems (kóty, písmo, razítka…). Nový styl je v přepínači sad poslední. Pohledy se nemění.',
   group: 'Zobrazení',
   params: S.object(
     {
@@ -80,7 +80,7 @@ export const styleCreate = defineCommand<CreateParams>({
       fromStyleId: S.id,
       preset: S.enumOf(NEW_STYLE_PRESETS, 'tovární předloha'),
       parts: PARTS,
-      dimension: DIMENSION_SETTINGS_SCHEMA,
+      items: ITEM_PATCHES_SCHEMA,
     },
     ['name'],
   ),

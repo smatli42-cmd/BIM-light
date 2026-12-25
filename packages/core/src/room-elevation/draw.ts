@@ -8,8 +8,9 @@ import { showsTileJoints } from '../covering/draw-joints.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
-import { viewDimensionSettings } from '../style/dimension-settings.ts';
-import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
+import { dimensionLookIn } from '../dimension/look.ts';
+import { annotationFacts } from '../section/facts.ts';
+import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { categoryState, detailOf } from '../view/effective.ts';
 import { drawPanelDims, panelBottom } from './draw-dims.ts';
 import { drawPanel, type PanelCtx } from './draw-panel.ts';
@@ -138,7 +139,7 @@ function compute(model: Model, id: Id): Placed {
   if (!view || !room)
     return { drawing: { scale: view?.scale ?? 25, primitives: [], skipped: [] }, viewports: [] };
   const c = panelCtx(model, view, room);
-  const set = viewDimensionSettings(model.display, view);
+  const look = dimensionLookIn(model.display, view, annotationFacts(view.id, 'dimension'));
   const out: Primitive[] = [];
   const viewports: ElevationViewport[] = [];
   const add1: AddViewport = (key, kind, label, prims) => {
@@ -153,7 +154,7 @@ function compute(model: Model, id: Id): Placed {
   let bottom = 0;
   panels.forEach((p, i) => {
     try {
-      add1(p.key, 'panel', panelLabel(p), [...drawPanel(c, p), ...drawPanelDims(c, p, set)]);
+      add1(p.key, 'panel', panelLabel(p), [...drawPanel(c, p), ...drawPanelDims(c, p, look)]);
       bottom = Math.min(bottom, panelBottom(c, base[i] as RoomElevationPanel));
     } catch (e) {
       skipped.push({
@@ -170,7 +171,7 @@ function compute(model: Model, id: Id): Placed {
       : ['Místnost nemá uzavřený obrys, nebo stěna už k ní nepatří.'];
     out.push(...drawLegend(c, [], lines, 0, 0));
   }
-  const font = styleDrawingFont(model.display.styles[view.styleId]);
+  const font = viewDrawingFont(model.display, view);
   return { drawing: { scale: view.scale, primitives: withDrawingFont(out, font), skipped }, viewports };
 }
 

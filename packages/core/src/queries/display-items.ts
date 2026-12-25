@@ -4,6 +4,7 @@
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import type { Model } from '../model/types.ts';
+import { COMMON_FONTS } from '../style/drawing-font.ts';
 import { DRAW_ITEMS, DRAW_ITEM_GROUPS } from '../style/items/catalog.ts';
 import { LINE_MEANING_DEFS } from '../style/items/meanings.ts';
 import {
@@ -26,6 +27,7 @@ const catalog = () => ({
   groups: DRAW_ITEM_GROUPS,
   meanings: LINE_MEANING_DEFS,
   items: DRAW_ITEMS.map((d) => ({ ...d, hasLine: d.line !== undefined })),
+  commonFonts: COMMON_FONTS,
 });
 
 export const displayItems = defineQuery<{ styleId?: string; viewId?: string; detail?: ItemDetail }, unknown>({
@@ -37,7 +39,7 @@ export const displayItems = defineQuery<{ styleId?: string; viewId?: string; det
     'pero – číslo nebo pero prvku cut / projection / layer, typ čáry, barva – null = barva prvku, volby) ' +
     'pro styl styleId, nebo pro pohled či řez viewId (styl + místní úprava). modified = upraveno oproti ' +
     'výchozímu, why = patro 1–6 a zdroj. Bez parametrů katalog s továrními hodnotami pro hrubou / střední / ' +
-    'jemnou podrobnost; detail = coarse / medium / fine vrátí tovární hodnoty té podrobnosti (sloupce ' +
+    'jemnou podrobnost a běžná písma (commonFonts); detail = coarse / medium / fine vrátí tovární hodnoty té podrobnosti (sloupce ' +
     '„Podrobnosti“ v okně, bez stylu, jen ke čtení). Zápis: display.setItems, display.setLineMeanings, návrat: display.resetItems.',
   group: 'Zobrazení',
   params: S.object(

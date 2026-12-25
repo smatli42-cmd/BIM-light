@@ -1,13 +1,12 @@
 // Značka řezu v půdorysu (české zvyklosti, ČSN 01 3130): na koncích krátké velmi tlusté úsečky, mezi nimi
 // tenká čerchovaná čára, u obou konců šipka ve směru pohledu a písmeno řezu. Je to anotace: viditelnost
-// podle skupiny anotací řezu (základ 28), pera a barva z funkce grafiky (kategorie značek, základ 11),
-// velikosti na papíře (základ 29) odvozené od výšky popisu. Kreslí se v půdorysech podlaží, která řez
+// podle skupiny anotací řezu (základ 28), čáry a velikosti z položek kresby `section.mark*` (základy 11, 29). Kreslí se v půdorysech podlaží, která řez
 // protíná (podle rozsahu výšky; bez rozsahu ve všech). Pohledy (fasády) značku v půdorysu nemají.
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { add, dist, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import type { ResolvedEffect } from '../style/types.ts';
+import { resolveGraphics, type GraphicsResult } from '../style/graphics.ts';
+import type { ItemKey } from '../style/items/catalog.ts';
 import { annotationState } from '../view/effective.ts';
 import { sectionSubject } from '../view/item-layer.ts';
 import type { View } from '../view/types.ts';
@@ -15,9 +14,7 @@ import { annotationFacts } from './facts.ts';
 import { sectionFrame } from './frame.ts';
 import type { Section } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
-import { MARK_SIZES, placeEnd, type MarkRect } from './mark-place.ts';
-
-export { MARK_SIZES };
+import { LETTER_AT, MARK_HEAD, placeEnd, type MarkRect } from './mark-place.ts';
 
 /** Protíná řez podlaží pohledu? */
 export function sectionOnStorey(model: Model, s: Section, storeyId: string): boolean {
@@ -26,18 +23,16 @@ export function sectionOnStorey(model: Model, s: Section, storeyId: string): boo
   return s.range.bottom < st.elevation + st.height && s.range.top > st.elevation;
 }
 
-function arrow(at: Vec2, look: Vec2, h: number, g: ResolvedEffect, stroke: Stroke): Primitive[] {
-  const tip = add(at, mul(look, MARK_SIZES.arrow * h));
+function arrow(at: Vec2, look: Vec2, len: number, stroke: Stroke): Primitive[] {
+  const tip = add(at, mul(look, len));
   const side = { x: -look.y, y: look.x };
-  const back = sub(tip, mul(look, MARK_SIZES.head * h * 1.6));
-  const head = [
-    tip,
-    add(back, mul(side, MARK_SIZES.head * h * 0.5)),
-    sub(back, mul(side, MARK_SIZES.head * h * 0.5)),
-  ];
+  const head = len * MARK_HEAD;
+  const back = sub(tip, mul(look, head * 1.6));
+  const polygon = [tip, add(back, mul(side, head * 0.5)), sub(back, mul(side, head * 0.5))];
+  const source = { role: 'šipka řezu' };
   return [
-    { kind: 'line', points: [at, tip], closed: false, stroke, source: { role: 'šipka řezu' } },
-    { kind: 'fill', polygon: head, color: g.lineColor, transparency: 0, source: { role: 'šipka řezu' } },
+    { kind: 'line', points: [at, tip], closed: false, stroke, source },
+    { kind: 'fill', polygon, color: stroke.color, transparency: 0, source },
   ];
 }
 
@@ -67,61 +62,62 @@ const markGraphics = (model: Model, view: View, s: Section) =>
  * vypnutá (položka section.markLine) – neviditelná čára nebere klik prvkům pod sebou.
  */
 export function sectionMarkLines(model: Model, view: View, s: Section): (readonly [Vec2, Vec2])[] {
-  if (!markGraphics(model, view, s).item('section.markLine'))
-    return tickLines(s.points, MARK_SIZES.end * model.display.paperSizes.labelText * view.scale);
+  const g = markGraphics(model, view, s);
+  if (!g.item('section.markLine')) return tickLines(s.points, sizeOf(g, 'section.markEnd') * view.scale);
   return s.points.slice(1).map((b, i) => [s.points[i] as Vec2, b] as const);
 }
 
-/** Značka jednoho řezu v měřítku pohledu. */
+/** Velikost části značky na papíře (mm). */
+const sizeOf = (g: GraphicsResult, key: ItemKey) => Number(g.itemState(key).options['size']);
+
+/** Konce značky: krajní body a směr ven po přímce řezu. */
+function markEnds(pts: readonly Vec2[]): [Vec2, Vec2][] {
+  const n = pts.length;
+  const [a, a1, b1, b] = [pts[0], pts[1], pts[n - 2], pts[n - 1]] as [Vec2, Vec2, Vec2, Vec2];
+  return [
+    [a, norm(sub(a, a1))],
+    [b, norm(sub(b, b1))],
+  ];
+}
+
+/** Značka jednoho řezu v měřítku pohledu; části jsou položky `section.mark*`. */
 export function drawSectionMark(
   s: Section,
-  gx: ElementGraphics,
+  gx: GraphicsResult,
   scale: number,
-  labelText: number,
   taken: MarkRect[] = [],
 ): Primitive[] {
-  const g = gx.effect;
-  if (!g.visible) return [];
-  const h = labelText * scale;
-  const f = sectionFrame(s);
+  if (!gx.effect.visible) return [];
+  const { look } = sectionFrame(s);
   const pts = s.points;
-  const thick: Stroke = { pen: g.cutPen, color: g.lineColor, lineType: 'solid' };
-  const trace = gx.item('section.markLine');
   const src = { elementId: s.id, role: 'značka řezu' };
-  const out: Primitive[] = trace
-    ? [{ kind: 'line', points: pts, closed: false, stroke: trace.stroke, source: src }]
-    : [];
-  for (const points of tickLines(pts, MARK_SIZES.end * h))
-    out.push({ kind: 'line', points, closed: false, stroke: thick, source: src });
-  const n = pts.length;
-  const ends: [Vec2, Vec2][] = [
-    [pts[0] as Vec2, norm(sub(pts[0] as Vec2, pts[1] as Vec2))],
-    [pts[n - 1] as Vec2, norm(sub(pts[n - 1] as Vec2, pts[n - 2] as Vec2))],
-  ];
-  const thin: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
-  for (const [end, dir] of ends) {
+  const line = (points: readonly Vec2[], stroke: Stroke | undefined, source = src): Primitive[] =>
+    stroke ? [{ kind: 'line', points, closed: false, stroke, source }] : [];
+  const out = line(pts, gx.item('section.markLine')?.stroke);
+  const thick = gx.item('section.markEnd')?.stroke;
+  for (const p of tickLines(pts, sizeOf(gx, 'section.markEnd') * scale)) out.push(...line(p, thick));
+  const [thin, letter] = [gx.item('section.markArrow')?.stroke, gx.item('section.markLetter')?.stroke];
+  if (!thin && !letter) return out;
+  // Bez šipky stojí písmeno u konce čáry.
+  const arrowMm = thin ? sizeOf(gx, 'section.markArrow') : 0;
+  const letterMm = letter ? sizeOf(gx, 'section.markLetter') : 0;
+  const size = { arrow: arrowMm * scale, letter: letterMm * scale };
+  for (const [end, dir] of markEnds(pts)) {
     // Překryv s jinou značkou: ozdoba konce se posune po přímce řezu ven a k řezu ji vede odkazová čára.
-    const p = placeEnd(end, dir, f.look, h, s.mark, taken);
-    if (dist(p, end) > 1e-6)
+    const p = placeEnd(end, dir, look, size, s.mark, taken);
+    if (dist(p, end) > 1e-6) out.push(...line([end, p], thin, { ...src, role: 'odkaz značky řezu' }));
+    if (thin) out.push(...arrow(p, look, size.arrow, thin));
+    if (letter)
       out.push({
-        kind: 'line',
-        points: [end, p],
-        closed: false,
-        stroke: thin,
-        source: { ...src, role: 'odkaz značky řezu' },
+        kind: 'text',
+        at: add(p, mul(look, size.arrow + size.letter * LETTER_AT)),
+        text: s.mark,
+        heightMm: letterMm,
+        angle: 0,
+        bold: true,
+        color: letter.color,
+        source: src,
       });
-    out.push(...arrow(p, f.look, h, g, thin));
-    const at = add(p, mul(f.look, (MARK_SIZES.arrow + MARK_SIZES.letter * 0.7) * h));
-    out.push({
-      kind: 'text',
-      at,
-      text: s.mark,
-      heightMm: labelText * MARK_SIZES.letter,
-      angle: 0,
-      bold: true,
-      color: g.lineColor,
-      source: src,
-    });
   }
   return out;
 }
@@ -134,7 +130,7 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
       if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
       if (!annotationState(model.display, view, sectionSubject(s), s.annotationLayerId).visible) return [];
       const g = markGraphics(model, view, s);
-      return drawSectionMark(s, g, view.scale, model.display.paperSizes.labelText, taken);
+      return drawSectionMark(s, g, view.scale, taken);
     }),
   );
 }

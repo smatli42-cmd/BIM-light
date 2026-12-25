@@ -71,7 +71,7 @@ describe('návrh elektro K2 3.4: výběr elektro prvku (E2a)', () => {
   it('návrh elektro K2 3.4 / 1: klik do značky vybere, tažení posune po stěně, mezerník přehodí stranu', () => {
     const { s, plan, px, click, space, els } = setup();
     const el = els().find((e) => e.typeId === 'et-socket2')!;
-    const c = electroSymbolDisc(s.model, el, s.view.scale)!.center;
+    const c = electroSymbolDisc(s.model, el, s.view)!.center;
     click(c);
     expect(s.selection.of('electroIds')).toEqual([el.id]);
     plan.controller.down(px(c));
@@ -89,7 +89,7 @@ describe('návrh elektro K2 3.4: výběr elektro prvku (E2a)', () => {
     const style = Object.values(s.model.display.styles).find((x) => x.name === 'Elektro')!;
     s.run('view.setStyle', { viewId: s.viewId, styleId: style.id });
     const el = Object.values(s.model.electroElements)[0]!;
-    const c = electroSymbolDisc(s.model, el, s.view.scale)!.center;
+    const c = electroSymbolDisc(s.model, el, s.view)!.center;
     plan.controller.down(px({ x: c.x - 600, y: c.y - 600 }));
     plan.controller.move(px({ x: c.x + 600, y: c.y + 600 }));
     plan.controller.up(px({ x: c.x + 600, y: c.y + 600 }));

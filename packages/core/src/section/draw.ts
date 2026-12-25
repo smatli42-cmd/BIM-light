@@ -47,7 +47,7 @@ import { drawCabinetSectionMarks } from '../cabinet/section.ts';
 import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
 import { drawingTerrain } from '../terrain/drawing/index.ts';
-import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
+import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
 import type { Slab } from '../slab/types.ts';
@@ -304,9 +304,7 @@ function buildSection(input: Model, sectionId: Id) {
         ...ext,
         range: s.range,
         scale: s.scale,
-        sizes: model.display.paperSizes,
         g,
-        filled: styleOfView(model.display, s).levelMarkFilled === true,
       }),
       ...drawSectionAnnotations(model, s, log),
       ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
@@ -315,7 +313,7 @@ function buildSection(input: Model, sectionId: Id) {
       ),
     ],
   );
-  const font = styleDrawingFont(model.display.styles[s.styleId]);
+  const font = viewDrawingFont(model.display, s);
   const drawing: Drawing = {
     scale: s.scale,
     primitives: withDrawingFont(primitives, font),

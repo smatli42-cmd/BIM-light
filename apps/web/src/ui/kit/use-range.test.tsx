@@ -1,5 +1,5 @@
 // Revize 2026-12-24, 37 (RR-50): odmítnuté číslo řekne povolený rozsah a hodnota zůstane.
-import { SCHEDULE_SOURCE_DEFS, styleOfView, type ScheduleDef } from '@bim-light/core';
+import { SCHEDULE_SOURCE_DEFS, viewDimensionSettings, type ScheduleDef } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
@@ -31,7 +31,7 @@ it(`${R}: výška čísla kóty a písma mimo rozsah ukáže povolený rozsah, p
   expect(s.model).toBe(before);
   type(root, 'dim-textHeight', '3');
   expect(note(root)).toBeNull();
-  expect(styleOfView(s.model.display, s.view).dimension?.textHeight).toBe(3);
+  expect(viewDimensionSettings(s.model.display, s.view).textHeight).toBe(3);
   type(root, 'style-text-height', '99');
   expect(note(root)).toBe('Povoleno 1 až 20 mm');
 });

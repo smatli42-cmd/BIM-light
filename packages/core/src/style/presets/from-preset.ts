@@ -4,8 +4,6 @@
 // má každý projekt jiná). Prázdná předloha = vše vidět, bez přepisů a úprav, střední podrobnost, 1:50.
 import { ELECTRO_DISPLAY, ELECTRO_STYLE, electroLayerStates } from '../../electro/display.ts';
 import type { Id } from '../../ids/index.ts';
-import { dimensionDefaults } from '../dimension-settings.ts';
-import { DEFAULT_DRAWING_FONT } from '../drawing-font.ts';
 import type {
   DisplaySettings,
   Layer,
@@ -55,11 +53,7 @@ function annotationLayer(d: DisplaySettings, key: string): Id {
 
 /** Styl (bez id, názvu a kombinace vrstev) a stavy vrstev nové kombinace z předlohy. */
 function presetParts(d: DisplaySettings, preset: NewStylePreset) {
-  const common = {
-    dimension: dimensionDefaults(d.paperSizes),
-    drawingFont: DEFAULT_DRAWING_FONT,
-    hatchScale: 1,
-  };
+  const common = { hatchScale: 1 };
   if (preset === 'electro') {
     const { id: _i, name: _n, layerCombinationId: _l, ...rest } = ELECTRO_STYLE;
     const combo = d.overrideCombinations[ELECTRO_DISPLAY.combo]
@@ -79,7 +73,6 @@ function presetParts(d: DisplaySettings, preset: NewStylePreset) {
     detail: p.detail,
     overrideCombinationId: overrideCombo(d, empty ? 'none' : p.comboKey),
     categoryGraphics: empty ? {} : p.categoryGraphics,
-    labels: p.labels,
     defaultScale: p.defaultScale,
     defaultAnnotationLayerId: annotationLayer(d, p.defaultAnnotationKey),
   };

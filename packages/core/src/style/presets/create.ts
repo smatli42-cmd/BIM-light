@@ -1,7 +1,5 @@
 // Sestaví výchozí nastavení zobrazení projektu z předvoleb (vrstvy, pravidla, kombinace, styly, pera).
 import type { Id, IdGenerator } from '../../ids/index.ts';
-import { dimensionDefaults } from '../dimension-settings.ts';
-import { DEFAULT_DRAWING_FONT } from '../drawing-font.ts';
 import { defaultLineMeanings } from '../items/meanings.ts';
 import { defaultPenTable } from '../pens.ts';
 import type { DisplaySettings, Layer, LayerCombination, OverrideCombination, Rule, Style } from '../types.ts';
@@ -59,12 +57,9 @@ function buildStyles(
       detail: s.detail,
       overrideCombinationId: comboId(s.comboKey),
       categoryGraphics: s.categoryGraphics,
-      labels: s.labels,
       defaultScale: s.defaultScale,
       hatchScale: 1,
       defaultAnnotationLayerId: layerId(s.defaultAnnotationKey),
-      dimension: dimensionDefaults(PAPER_SIZES),
-      drawingFont: DEFAULT_DRAWING_FONT,
     };
   });
   return { styles, layerCombos };

@@ -6,6 +6,7 @@ import { projectV32toV33 } from './migrate-v32.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { levelTargetPick, levelTargets } from './targets.ts';
 import type { Slab } from '../slab/types.ts';
+import { viewLevelLook } from './look.ts';
 import { drawLevelSymbol } from './symbol.ts';
 import { absoluteText, elevationText, zeroToBpv } from './value.ts';
 
@@ -45,14 +46,10 @@ describe('ČSN 01 3420: výškové kóty v řezu', () => {
 
   it('ČSN 01 3420 / praporek: pravoúhlý rovnoramenný trojúhelník hrotem na úrovni, raménko, text nad', () => {
     const f = fixture();
-    const g = { ...f.model.display.baseGraphics };
-    const ps = drawLevelSymbol(
-      { x: 0, z: 3000, text: '+3,000', below: false, filled: false },
-      f.model.display.paperSizes,
-      50,
-      g,
-      { role: 'x' },
-    );
+    const look = viewLevelLook(f.model.display, f.model.views[f.viewId]!);
+    const ps = drawLevelSymbol({ x: 0, z: 3000, text: '+3,000', below: false, filled: false }, look, 50, {
+      role: 'x',
+    });
     const tri = ps.find((p) => p.kind === 'line' && p.closed);
     const h = 2.5 * 50;
     expect(tri?.kind === 'line' && tri.points).toEqual([v(0, 3000), v(-h, 3000 + h), v(h, 3000 + h)]);
@@ -62,27 +59,20 @@ describe('ČSN 01 3420: výškové kóty v řezu', () => {
     const text = ps.find((p) => p.kind === 'text');
     expect(text?.kind === 'text' && text.at.y).toBeGreaterThan(3000 + h);
     expect(ps.some((p) => p.kind === 'fill')).toBe(false);
-    const below = drawLevelSymbol(
-      { x: 0, z: 0, text: '', below: true, filled: true },
-      f.model.display.paperSizes,
-      50,
-      g,
-      { role: 'x' },
-    );
+    const below = drawLevelSymbol({ x: 0, z: 0, text: '', below: true, filled: true }, look, 50, {
+      role: 'x',
+    });
     expect(below.some((p) => p.kind === 'fill')).toBe(true);
     expect(below.find((p) => p.kind === 'text')?.kind === 'text').toBe(true);
   });
 
   it('základ 29: velikost praporku je v nastavení zobrazení (paperSizes.levelMark), ne v generátoru', () => {
     const f = fixture();
-    const sizes = { ...f.model.display.paperSizes, levelMark: 3.5 };
-    const ps = drawLevelSymbol(
-      { x: 0, z: 0, text: '', below: false, filled: false },
-      sizes,
-      100,
-      f.model.display.baseGraphics,
-      { role: 'x' },
-    );
+    f.run('display.setPaperSizes', { paperSizes: { levelMark: 3.5 } });
+    const look = viewLevelLook(f.model.display, f.model.views[f.viewId]!);
+    const ps = drawLevelSymbol({ x: 0, z: 0, text: '', below: false, filled: false }, look, 100, {
+      role: 'x',
+    });
     const tri = ps.find((p) => p.kind === 'line' && p.closed);
     expect(tri?.kind === 'line' && tri.points[1]?.y).toBe(350);
   });
@@ -117,7 +107,10 @@ describe('ČSN 01 3420: výškové kóty v řezu', () => {
     const filled = (id: string) => marks(f, sec, id).some((p) => p.kind === 'fill');
     expect([filled(rel as string), filled(abs as string)]).toEqual([false, true]);
     expect(textOf(marks(f, sec, abs as string))).toBe('0,000 m n. m.');
-    f.run('style.setLevelMarkFill', { styleId: f.style('Projekt'), filled: true });
+    f.run('display.setItems', {
+      styleId: f.style('Projekt'),
+      items: { 'levelDim.mark': { options: { filled: true } } },
+    });
     expect(filled(rel as string)).toBe(true);
   });
 

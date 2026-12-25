@@ -1,8 +1,7 @@
 // Tvary značky prvku v jednotkách značky (koncepce 3): sloty ze znaků vedle sebe, vlastní tvary, liniové
-// svítidlo a rozvaděč ve skutečné velikosti (mm modelu převedené na jednotky). Podrobnost (základ 5):
-// hrubá = jen obrys rozvaděče, jemná = u zapuštěného rozvaděče i líc stěny přes skříň.
+// svítidlo a rozvaděč ve skutečné velikosti (mm modelu převedené na jednotky). Co má rozvaděč uvnitř
+// obrysu, říkají položky kresby `electro.boardMark` a `electro.boardFace`.
 import type { Model } from '../model/types.ts';
-import type { Detail } from '../style/types.ts';
 import { GLYPHS } from './glyphs.ts';
 import { fill, line, rect, text, v } from './glyph-shapes.ts';
 import { boardOf, electroTypeOf, lengthOf, slotsOf } from './place.ts';
@@ -14,6 +13,12 @@ export interface PlacedShapes {
   readonly shapes: readonly SymbolShape[];
   /** Znak slotu (rámeček: každý slot má barvu své skupiny). */
   readonly glyph?: string;
+}
+
+/** Co se kreslí uvnitř obrysu rozvaděče: značka druhu a líc stěny přes zapuštěnou skříň. */
+export interface BoardParts {
+  readonly mark: boolean;
+  readonly face: boolean;
 }
 
 const SLOT_GAP = 0.1;
@@ -36,15 +41,15 @@ function slotShapes(keys: readonly string[]): PlacedShapes[] {
   });
 }
 
-function boardShapes(m: Model, el: ElectroElement, unit: number, detail: Detail): SymbolShape[] {
+function boardShapes(m: Model, el: ElectroElement, unit: number, parts: BoardParts): SymbolShape[] {
   const b = boardOf(m, el);
   const t = electroTypeOf(m, el);
   const w = b.width / unit / 2;
   const y0 = -b.recess / unit;
   const y1 = (b.depth - b.recess) / unit;
   const out: SymbolShape[] = [rect(-w, y0, w, y1)];
-  if (detail === 'fine' && b.recess > 0) out.push(line(v(-w, 0), v(w, 0)));
-  if (detail === 'coarse' || t?.symbol.kind !== 'board') return out;
+  if (parts.face && b.recess > 0) out.push(line(v(-w, 0), v(w, 0)));
+  if (!parts.mark || t?.symbol.kind !== 'board') return out;
   const d = y1 - y0;
   // Legenda uživatele: hlavní = plný pruh uprostřed (2/3 šířky, 1/3 hloubky), datový = úhlopříčka a „D“.
   const bar = [
@@ -74,7 +79,7 @@ function linearShapes(m: Model, el: ElectroElement, unit: number, lines: 1 | 2):
 }
 
 /** Všechny tvary značky prvku. `unit` = mm modelu na jednotku značky. */
-export function symbolShapes(m: Model, el: ElectroElement, unit: number, detail: Detail): PlacedShapes[] {
+export function symbolShapes(m: Model, el: ElectroElement, unit: number, parts: BoardParts): PlacedShapes[] {
   const t = electroTypeOf(m, el);
   if (!t) return [];
   switch (t.symbol.kind) {
@@ -85,7 +90,7 @@ export function symbolShapes(m: Model, el: ElectroElement, unit: number, detail:
     case 'linear':
       return [{ dx: 0, shapes: linearShapes(m, el, unit, t.symbol.lines) }];
     case 'board':
-      return [{ dx: 0, shapes: boardShapes(m, el, unit, detail) }];
+      return [{ dx: 0, shapes: boardShapes(m, el, unit, parts) }];
   }
 }
 

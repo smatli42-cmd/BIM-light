@@ -47,8 +47,8 @@ import { drawPlanLevels } from '../level-dim/plan.ts';
 import { drawSymbols } from '../symbol/draw.ts';
 import { drawDrafts } from '../drafting/draw.ts';
 import { drawElectro } from '../electro/draw-view.ts';
-import { viewDimensionSettings } from '../style/dimension-settings.ts';
-import { styleDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
+import { dimensionLookIn } from '../dimension/look.ts';
+import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { each, group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { ElementKind } from '../rules/kind-types.ts';
@@ -147,7 +147,6 @@ function drawTags(model: Model, view: View, log: SkipLog): Primitive[] {
 /** Trvalé kóty podlaží; kóta s neplatným odkazem (revize 28-1) se přeskočí a zapíše. */
 function drawDimensions(model: Model, view: View, log: SkipLog): Primitive[] {
   const dimOpts = openingDimOptions(model.display, view);
-  const dimSet = viewDimensionSettings(model.display, view);
   return Object.values(model.dimensions).flatMap(
     each(log, 'dimension', (d) => {
       if (!isDimensionVisible(model, view, d)) return [];
@@ -156,8 +155,8 @@ function drawDimensions(model: Model, view: View, log: SkipLog): Primitive[] {
         log.add('dimension', d.id, why);
         return [];
       }
-      const g = resolveGraphics(model.display, view, dimensionFacts(d)).effect;
-      return drawDimension(model, d, view.scale, dimSet, g, dimOpts);
+      const look = dimensionLookIn(model.display, view, dimensionFacts(d));
+      return drawDimension(model, d, view.scale, look, dimOpts);
     }),
   );
 }
@@ -192,7 +191,7 @@ export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing
   const model = drawableModel(input, log);
   const part = (kind: ElementKind, draw: () => Primitive[]) => group(log, kind, draw);
   const finish = (out: Primitive[]): Drawing => {
-    const font = styleDrawingFont(model.display.styles[view.styleId]);
+    const font = viewDrawingFont(model.display, view);
     const primitives = withDrawingFont(withoutHidden(model, view, out), font);
     return { scale: view.scale, primitives, skipped: log.items };
   };

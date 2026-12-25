@@ -2,8 +2,7 @@
 // stejný tvar – nahoře kolečko s číslem konstrukce, z něj svislá čára dolů a z ní vodorovné čárky k řádkům
 // vrstev (vpravo nebo vlevo); odkazová čára vychází vždy dole ze svislé čáry a přes zadané body protne
 // konstrukci kolmo. Řádky zarovnané vlevo / na střed / vpravo kotvou textu (písmo měří až vykreslení, jádro
-// šířku jen odhaduje). Pero a barva z funkce grafiky (kategorie popisů), písmo = výška popisu, řádkování
-// jako razítko místnosti (základ 29); viditelnost podle skupiny anotací (základ 28).
+// šířku jen odhaduje). Čáry, písmo a řádkování z položek kresby `compositionTag.*` (základy 11, 29); viditelnost podle skupiny anotací (základ 28).
 import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { circle, textWidth } from '../level-dim/terrain.ts';
@@ -11,16 +10,43 @@ import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { Section } from '../section/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
+import { cleanFontName } from '../style/drawing-font.ts';
 import { annotationState } from '../view/effective.ts';
 import { tagLayout, type TagLayout } from './content.ts';
 import type { CompositionTag, CompositionTagOptions } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
+/** Velikosti popisu na papíře: výška písma (mm) a řádkování (× výška). */
+type TagSize = Pick<CompositionTagLook, 'textSize' | 'spacing'>;
+
+/** Vzhled popisu z položek kresby `compositionTag.*`; null = část se nekreslí. */
+export interface CompositionTagLook {
+  readonly visible: boolean;
+  readonly line: Stroke | null;
+  readonly text: string | null;
+  readonly textSize: number;
+  readonly spacing: number;
+  readonly font: string | null;
+}
+
+export function compositionTagLook(m: Model, s: Section, tag: CompositionTag): CompositionTagLook {
+  const facts = annotationFacts(tag.id, 'label', { kind: 'compositionTag' }, tag.annotationLayerId);
+  const g = resolveGraphics(m.display, s, facts);
+  const text = g.itemState('compositionTag.text');
+  return {
+    visible: g.effect.visible,
+    line: g.item('compositionTag.line')?.stroke ?? null,
+    text: text.visible ? text.color : null,
+    textSize: Number(text.options['size']),
+    spacing: Number(text.options['spacing']),
+    font: cleanFontName(String(text.options['font'] ?? '')),
+  };
+}
+
 /** Rozměry popisu v mm modelu: výška písma, řádek, poloměr kolečka, čárka k řádku, mezera. */
-function metrics(sizes: PaperSizes, scale: number) {
-  const th = sizes.labelText * scale;
-  return { th, lh: th * sizes.roomLineSpacing, r: th * 0.95, tick: th * 0.9, gap: th * 0.3 };
+function metrics(look: TagSize, scale: number) {
+  const th = look.textSize * scale;
+  return { th, lh: th * look.spacing, r: th * 0.95, tick: th * 0.9, gap: th * 0.3 };
 }
 type Metrics = ReturnType<typeof metrics>;
 
@@ -44,13 +70,8 @@ function block(l: TagLayout, side: CompositionTagOptions['side'], k: Metrics) {
 }
 
 /** Obdélník popisky (kolečko, svislá čára, řádky) pro výběr a tažení: x0, x1, y0, y1 v mm modelu. */
-export function tagTextBox(
-  l: TagLayout,
-  side: CompositionTagOptions['side'],
-  sizes: PaperSizes,
-  scale: number,
-) {
-  const k = metrics(sizes, scale);
+export function tagTextBox(l: TagLayout, side: CompositionTagOptions['side'], look: TagSize, scale: number) {
+  const k = metrics(look, scale);
   const h = head(l, k);
   const b = block(l, side, k);
   const x = [l.end.x - k.r, l.end.x + k.r, b.far];
@@ -58,25 +79,32 @@ export function tagTextBox(
 }
 
 interface Painter {
-  readonly line: (points: Vec2[], role: string, closed?: boolean) => Primitive;
-  readonly text: (at: Vec2, t: string, role: string, align?: 'left' | 'center' | 'right') => Primitive;
+  readonly line: (points: Vec2[], role: string, closed?: boolean) => Primitive[];
+  readonly text: (at: Vec2, t: string, role: string, align?: 'left' | 'center' | 'right') => Primitive[];
 }
 
-function painter(id: string, sizes: PaperSizes, g: ResolvedEffect): Painter {
-  const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
+function painter(id: string, look: CompositionTagLook): Painter {
   const source = (role: string): PrimitiveSource => ({ dimensionId: id, role });
+  const { line, text } = look;
   return {
-    line: (points, role, closed = false) => ({ kind: 'line', points, closed, stroke, source: source(role) }),
-    text: (at, t, role, align) => ({
-      kind: 'text',
-      at,
-      text: t,
-      heightMm: sizes.labelText,
-      angle: 0,
-      color: g.lineColor,
-      source: source(role),
-      ...(align ? { align } : {}),
-    }),
+    line: (points, role, closed = false) =>
+      line ? [{ kind: 'line', points, closed, stroke: line, source: source(role) }] : [],
+    text: (at, t, role, align) =>
+      text
+        ? [
+            {
+              kind: 'text',
+              at,
+              text: t,
+              heightMm: look.textSize,
+              angle: 0,
+              color: text,
+              ...(look.font && { font: look.font }),
+              source: source(role),
+              ...(align ? { align } : {}),
+            },
+          ]
+        : [],
   };
 }
 
@@ -100,8 +128,8 @@ function drawRows(tag: CompositionTag, l: TagLayout, k: Metrics, p: Painter): Pr
           : at - b.dir * w;
     const end = b.dir * (edge - b.dir * k.gap - x) > k.tick ? edge - b.dir * k.gap : x + b.dir * k.tick;
     return [
-      p.line([vec(x, y), vec(end, y)], 'čárka řádku'),
-      p.text(vec(at, y), t, i === 0 && tag.title ? 'název skladby' : 'vrstva skladby', tag.align),
+      ...p.line([vec(x, y), vec(end, y)], 'čárka řádku'),
+      ...p.text(vec(at, y), t, i === 0 && tag.title ? 'název skladby' : 'vrstva skladby', tag.align),
     ];
   });
 }
@@ -109,18 +137,17 @@ function drawRows(tag: CompositionTag, l: TagLayout, k: Metrics, p: Painter): Pr
 export function drawCompositionTag(
   tag: CompositionTag,
   l: TagLayout,
-  sizes: PaperSizes,
+  look: CompositionTagLook,
   scale: number,
-  g: ResolvedEffect,
 ): Primitive[] {
-  const k = metrics(sizes, scale);
-  const p = painter(tag.id, sizes, g);
+  const k = metrics(look, scale);
+  const p = painter(tag.id, look);
   const h = head(l, k);
   // Odkazová čára od konstrukce ke konci a dál svisle nahoru přes řádky ke kolečku.
-  const out: Primitive[] = [p.line([...l.path, vec(l.end.x, h.top)], 'odkazová čára')];
+  const out = p.line([...l.path, vec(l.end.x, h.top)], 'odkazová čára');
   if (h.center) {
-    out.push(p.line(circle(h.center, k.r, 0, 2 * Math.PI), 'kolečko popisu', true));
-    out.push(p.text(h.center, l.mark as string, 'číslo konstrukce'));
+    out.push(...p.line(circle(h.center, k.r, 0, 2 * Math.PI), 'kolečko popisu', true));
+    out.push(...p.text(h.center, l.mark as string, 'číslo konstrukce'));
   }
   return [...out, ...drawRows(tag, l, k, p)];
 }
@@ -135,12 +162,8 @@ export function drawCompositionTags(model: Model, s: Section, log?: SkipLog): Pr
       )
         return [];
       const l = tagLayout(model, s, tag);
-      const g = resolveGraphics(
-        model.display,
-        s,
-        annotationFacts(tag.id, 'label', { kind: 'compositionTag' }, tag.annotationLayerId),
-      ).effect;
-      return l && g.visible ? drawCompositionTag(tag, l, model.display.paperSizes, s.scale, g) : [];
+      const look = compositionTagLook(model, s, tag);
+      return l && look.visible ? drawCompositionTag(tag, l, look, s.scale) : [];
     }),
   );
 }

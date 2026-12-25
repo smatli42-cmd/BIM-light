@@ -5,6 +5,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { stampLayout } from './draw.ts';
+import { stampLookIn } from './stamp-look.ts';
 import { roomStampsAt, roomsAt } from './pick.ts';
 
 const setup = () => {
@@ -98,13 +99,14 @@ describe('prvky stavby 9 / katalog pohledů: razítko místnosti v půdorysu', (
       { text: 'podlaha: dubové parkety', number: false },
       { text: '20 °C', number: false },
     ];
+    const look = stampLookIn(f.model, f.model.views[f.viewId]!, f.model.rooms[id]!);
     for (const scale of [100, 50]) {
-      const b = stampLayout(lines, scale, f.model.display.paperSizes);
+      const b = stampLayout(lines, scale, look);
       expect(2 * b.halfW).toBeLessThan(3000);
       expect(2 * b.halfH).toBeLessThan(3000);
     }
     // Řádkování 1,3 × výška textu: řádky na sebe navazují bez velkých mezer.
-    const two = stampLayout(lines.slice(0, 2), 100, f.model.display.paperSizes);
+    const two = stampLayout(lines.slice(0, 2), 100, look);
     expect(two.halfH * 2).toBeCloseTo((2.5 + 1.8) * 100 * 1.3, 6);
     expect(id).toBeTruthy();
   });

@@ -1,10 +1,12 @@
 // Pole detailu buňky, která se generují z popisu položky (základ 15, NZ2): barva čáry a vlastní volby položky
-// (výčet, číslo, ano / ne podle `ItemOption`). Prázdná hodnota = výchozí z nižšího patra.
+// (výčet, seznam, číslo, text, písmo, ano / ne podle `ItemOption`). Prázdná hodnota = výchozí z nižšího patra.
 import type { ItemOption, OptionValue } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { setCell } from './actions.ts';
 import type { Cell, Column, Row } from './table-model.ts';
+import { FontPicker } from '../dimension-settings/FontPicker.tsx';
 import { Input } from '../kit/Input.tsx';
+import { OrderedChecks } from '../kit/OrderedChecks.tsx';
 
 interface Props {
   s: Session;
@@ -115,9 +117,72 @@ function BooleanField(p: FieldProps) {
   );
 }
 
-/** Pole volby podle popisu: výčet, číslo, jinak ano / ne. */
+function TextField(p: FieldProps) {
+  const { stored, value, set, id } = fieldState(p);
+  return (
+    <label class="dim-row" title={p.o.description}>
+      {p.o.label}
+      <Input
+        data-testid={id}
+        disabled={!p.column.editable}
+        placeholder={`výchozí ${String(value ?? '')}`}
+        value={stored === undefined ? '' : String(stored)}
+        empty
+        onChange={(e) => set(e.currentTarget.value.trim())}
+      />
+    </label>
+  );
+}
+
+function FontField(p: FieldProps) {
+  const { stored, value, set, id } = fieldState(p);
+  if (!p.column.editable)
+    return (
+      <div class="dim-row">
+        {p.o.label} <span class="muted">{String(value || 'písmo výkresu')}</span>
+      </div>
+    );
+  return (
+    <FontPicker
+      testid={id}
+      label={p.o.label}
+      value={stored ? String(stored) : null}
+      nullLabel={`výchozí (${String(value || 'písmo výkresu')})`}
+      onSet={(font) => set(font ?? '')}
+    />
+  );
+}
+
+/** Volba-seznam: údaje v pořadí (razítko místnosti). */
+function ListField(p: FieldProps) {
+  const { stored, value, id } = fieldState(p);
+  const save = (next: string[] | null) => setCell(p.s, p.column, p.row, { options: { [p.name]: next } });
+  return (
+    <fieldset class="ds-list" title={p.o.description}>
+      <legend>{p.o.label}</legend>
+      <OrderedChecks
+        all={p.o.enum ?? []}
+        on={(value ?? []) as readonly string[]}
+        names={p.o.names ?? {}}
+        testid={id}
+        disabled={!p.column.editable}
+        save={save}
+      />
+      {stored !== undefined && p.column.editable && (
+        <button class="ds-reset" data-testid={`${id}-reset`} title="Výchozí údaje" onClick={() => save(null)}>
+          ↺
+        </button>
+      )}
+    </fieldset>
+  );
+}
+
+/** Pole volby podle popisu: seznam, výčet, písmo, text, číslo, jinak ano / ne. */
 function OptionField(p: FieldProps) {
+  if (p.o.list) return <ListField {...p} />;
   if (p.o.enum) return <EnumField {...p} />;
+  if (p.o.type === 'font') return <FontField {...p} />;
+  if (p.o.type === 'text') return <TextField {...p} />;
   return p.o.type === 'number' ? <NumberField {...p} /> : <BooleanField {...p} />;
 }
 

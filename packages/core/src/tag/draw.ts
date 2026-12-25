@@ -8,7 +8,7 @@ import type { LabelType } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { TEXT_DEFAULTS } from '../style/text-settings.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { resolveGraphics, type GraphicsResult } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { annotationState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
@@ -35,11 +35,16 @@ export function tagFacts(m: Model, t: WallTag, trial?: LabelType): ElementFacts 
   };
 }
 
+/** Čára a barva značky z položky kresby `tag.wall`; null = skrytá. */
+export function tagEffect(g: GraphicsResult): ResolvedEffect | null {
+  const st = g.item('tag.wall')?.stroke;
+  return st ? { ...g.effect, projectionPen: st.pen, lineColor: st.color, lineType: st.lineType } : null;
+}
+
 /** Vzhled značky v pohledu; null = skrytá (skupina anotací, styl nebo přepis). Platí pro kresbu i klik. */
 export function shownTagGraphics(m: Model, view: View, t: WallTag): ResolvedEffect | null {
   if (!annotationState(m.display, view, { kind: 'tag' }, t.annotationLayerId).visible) return null;
-  const g = resolveGraphics(m.display, view, tagFacts(m, t)).effect;
-  return g.visible ? g : null;
+  return tagEffect(resolveGraphics(m.display, view, tagFacts(m, t)));
 }
 
 const ROLES: Readonly<Record<string, string>> = { 'kolečko popisky': 'kroužek značky', text: 'značka typu' };

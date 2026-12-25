@@ -6,7 +6,7 @@ import type { Id } from '../../ids/index.ts';
 import type { LabelLayout } from '../../label/layout.ts';
 import type { Model } from '../../model/types.ts';
 import { openingsOf } from '../../opening/geometry.ts';
-import { viewDimensionSettings } from '../../style/dimension-settings.ts';
+import { viewDimensionSettings } from '../../dimension/look.ts';
 import { wallGeometry } from '../../wall/geometry.ts';
 import { getWall } from '../../wall/queries.ts';
 import { openingLabel, tagSpot } from '../../window/opening-label.ts';

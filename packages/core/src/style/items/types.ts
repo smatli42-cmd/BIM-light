@@ -4,6 +4,7 @@
 import type { Stroke } from '../../drawing/primitives.ts';
 import type { LineType } from '../../line-type/library.ts';
 import type { ElementKind } from '../../rules/kind-types.ts';
+import type { PaperSizes } from '../paper-sizes.ts';
 
 /** Podrobnost kresby (základ 5); od NZ1 jen předloha továrních hodnot položek. */
 export type ItemDetail = 'coarse' | 'medium' | 'fine';
@@ -38,19 +39,34 @@ export type LineMeanings = Readonly<Record<LineMeaningKey, LineMeaning>>;
 /** Přepis významů čar ve stylu: jen to, co má styl jinak. */
 export type LineMeaningOverrides = Partial<Readonly<Record<LineMeaningKey, Partial<LineMeaning>>>>;
 
-export type OptionValue = string | number | boolean;
+export type OptionValue = string | number | boolean | readonly string[];
+
+/** Výchozí velikost z velikostí na papíře projektu (základ 29): první zadaná z `sizes`, krát `times`. */
+export interface PaperDefault {
+  readonly sizes: readonly (keyof PaperSizes)[];
+  readonly times?: number;
+}
 
 /** Popis vlastní volby položky (základ 15): z něj vzniká pole v okně, kontrola příkazu i schéma balíčku. */
 export interface ItemOption {
   readonly label: string;
   readonly description: string;
-  /** Výčet hodnot (první podoba volby); u čísla `min` / `max`; bez obojího = ano / ne. */
+  /**
+   * Výčet hodnot (první podoba volby), s `list` seznam hodnot v pořadí; u čísla `min` / `max`; `text` = krátký
+   * text, `font` = jméno písma (prázdné = písmo výkresu); bez obojího = ano / ne.
+   */
   readonly enum?: readonly string[];
   /** Česká jména hodnot výčtu (okno, nápověda); chybí = hodnota sama. */
   readonly names?: Readonly<Record<string, string>>;
-  readonly type?: 'number' | 'boolean';
+  readonly type?: 'number' | 'boolean' | 'text' | 'font';
+  /** Hodnota = vybrané hodnoty výčtu v pořadí (údaje razítka místnosti). */
+  readonly list?: boolean;
   readonly min?: number;
   readonly max?: number;
+  /** Jen celé číslo (počet desetinných míst). */
+  readonly integer?: boolean;
+  /** Výchozí hodnotu dají velikosti na papíře projektu; hodnota v `defaults` platí, když v projektu chybí. */
+  readonly paper?: PaperDefault;
 }
 
 /** Hodnota položky v jednom patře; co chybí, bere se z nižšího patra. */
@@ -91,6 +107,8 @@ export interface DrawItem {
   readonly options?: Readonly<Record<string, ItemOption>>;
   /** Další skupiny okna, ve kterých se položka ukazuje také (povrchová šrafa stěny i ve skupině Šrafy). */
   readonly alsoIn?: readonly string[];
+  /** Položka jen s volbami, skrýt nejde (písmo a výška textů výkresu). */
+  readonly always?: boolean;
   /** Rychlá volba v panelu Vrstvy (dřívější „podprvky kresby“). */
   readonly quick?: boolean;
 }

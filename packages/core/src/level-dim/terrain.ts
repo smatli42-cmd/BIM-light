@@ -2,13 +2,14 @@
 // polovinou a malým čtvercem bodu, šikmá odkazová čára k vodorovné poličce, nad ní „RT=-0,150“ (rostlý
 // terén), pod ní „UT=-0,150“ (upravený terén). Terén zatím v modelu není – RT a UT jsou čísla u značky
 // (mm k ±0,000); až bude terén, vezmou se z něj. Značka je navázaná na roh stěny (líc u konce stěny), takže
-// se s ním posune. Popisky a co se zobrazí (RT, UT, obojí) jsou ve stylu (`Style.terrainLabels`).
+// se s ním posune. Popisky a co se zobrazí (RT, UT, obojí) řídí položka kresby `levelDim.terrain`.
 import { textWidth } from '../drawing/text-width.ts';
-import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
+import type { Primitive, PrimitiveSource } from '../drawing/primitives.ts';
 import { dist, endPoint, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import type { ResolvedEffect, Style, TerrainLabels } from '../style/types.ts';
+import type { LevelLook, TerrainLabels } from './look.ts';
+import { levelText } from './text.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { allWalls } from '../wall/queries.ts';
 import { modelEnvelope } from '../section/elevations.ts';
@@ -49,11 +50,12 @@ export function cornerPoint(model: Model, a: CornerAnchor): Vec2 | null {
 /** Řádky textu kóty terénu podle stylu: „RT=-0,150“, „UT=-0,150“ (absolutně „m n. m.“). */
 export function terrainLines(
   model: Model,
-  style: Style | undefined,
+  look: Pick<LevelLook, 'terrain' | 'format'>,
   v: { rt: number | null; ut: number | null; absolute: boolean },
 ): string[] {
-  const l = style?.terrainLabels ?? DEFAULT_TERRAIN_LABELS;
-  const fmt = (z: number) => (v.absolute ? absoluteText(model, z) : elevationText(z));
+  const l = look.terrain ?? DEFAULT_TERRAIN_LABELS;
+  const fmt = (z: number) =>
+    v.absolute ? absoluteText(model, z, look.format) : elevationText(z, look.format);
   const row = (label: string, z: number | null) => `${label}=${z === null ? '?' : fmt(z)}`;
   const rows: string[] = [];
   if (l.show !== 'ut') rows.push(row(l.rt, v.rt));
@@ -70,19 +72,20 @@ export const circle = (c: Vec2, r: number, a0: number, a1: number, n = 24): Vec2
     return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) };
   });
 
+/** Pero kóty: skrytá značka nebo hodnota = prázdný seznam. */
 export interface Painter {
-  readonly text: (at: Vec2, t: string) => Primitive;
-  readonly line: (points: Vec2[], closed?: boolean) => Primitive;
-  readonly fill: (polygon: Vec2[]) => Primitive;
+  readonly text: (at: Vec2, t: string) => Primitive[];
+  readonly line: (points: Vec2[], closed?: boolean) => Primitive[];
+  readonly fill: (polygon: Vec2[]) => Primitive[];
 }
 
-export function painter(id: Id, g: ResolvedEffect, th: number): Painter {
+export function painter(id: Id, look: LevelLook): Painter {
   const source: PrimitiveSource = { dimensionId: id, role: 'výšková kóta' };
-  const stroke: Stroke = { pen: g.projectionPen, color: g.lineColor, lineType: 'solid' };
+  const { mark, text } = look;
   return {
-    text: (at, t) => ({ kind: 'text', at, text: t, heightMm: th, angle: 0, color: g.lineColor, source }),
-    line: (points, closed = false) => ({ kind: 'line', points, closed, stroke, source }),
-    fill: (polygon) => ({ kind: 'fill', polygon, color: g.lineColor, transparency: 0, source }),
+    text: (at, t) => (text ? [levelText(look, text, at, t, source)] : []),
+    line: (points, closed = false) => (mark ? [{ kind: 'line', points, closed, stroke: mark, source }] : []),
+    fill: (polygon) => (mark ? [{ kind: 'fill', polygon, color: mark.color, transparency: 0, source }] : []),
   };
 }
 
@@ -106,13 +109,13 @@ export function drawTerrainMark(
   ];
   const [top, bottom] = m.lines;
   const out = [
-    p.fill(circle(m.point, r, 0, Math.PI)),
-    p.line(circle(m.point, r, 0, 2 * Math.PI), true),
-    p.line(square, true),
-    p.line([m.point, m.textAt, end]),
+    ...p.fill(circle(m.point, r, 0, Math.PI)),
+    ...p.line(circle(m.point, r, 0, 2 * Math.PI), true),
+    ...p.line(square, true),
+    ...p.line([m.point, m.textAt, end]),
   ];
-  if (top) out.push(p.text({ x: mid, y: m.textAt.y + th * 0.8 }, top));
-  if (bottom) out.push(p.text({ x: mid, y: m.textAt.y - th * 0.8 }, bottom));
+  if (top) out.push(...p.text({ x: mid, y: m.textAt.y + th * 0.8 }, top));
+  if (bottom) out.push(...p.text({ x: mid, y: m.textAt.y - th * 0.8 }, bottom));
   return out;
 }
 

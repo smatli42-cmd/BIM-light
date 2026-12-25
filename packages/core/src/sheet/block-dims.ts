@@ -10,7 +10,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { shapeVertices } from '../drafting/transform.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
-import { dimensionDefaults } from '../style/dimension-settings.ts';
+import { paperDimensionLook } from '../dimension/look.ts';
 import { sheetLook } from './look.ts';
 import type { BlockDim, BlockDimRef, TitleBlock } from './types.ts';
 
@@ -112,7 +112,7 @@ export function drawBlockDim(m: Model, b: DimFrame, d: BlockDim): Primitive[] {
   if (!pts) return [];
   const look = sheetLook(m.display);
   const g = { ...m.display.baseGraphics, projectionPen: look.g.gridPen };
-  return drawSectionDim(d, pts, dimensionDefaults(m.display.paperSizes), 1, g);
+  return drawSectionDim(d, pts, paperDimensionLook(m.display.paperSizes, g), 1);
 }
 
 /** Kresba kót razítka v souřadnicích razítka (jen editor razítka). */

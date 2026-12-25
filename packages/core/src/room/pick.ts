@@ -7,11 +7,10 @@ import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { isSelectable } from '../view/draw-view.ts';
-import { styleOfView } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { stampCenter, stampLayout, stampLines } from './draw.ts';
 import { allRoomGeometry } from './queries.ts';
-import { stampFields } from './stamp.ts';
+import { stampLookIn } from './stamp-look.ts';
 
 /** Místnost pohledu připravená pro zásah myší: obrys s ostrovy a rámeček razítka (půlrozměry v mm). */
 interface RoomPick {
@@ -27,13 +26,13 @@ interface RoomPick {
  */
 const roomPicks = viewMemo((model, view): readonly RoomPick[] => {
   countWork('roomPick');
-  const fields = stampFields(styleOfView(model.display, view));
   const geo = allRoomGeometry(model, view.storeyId);
   return Object.values(model.rooms)
     .filter((r) => r.variant.kind === 'main' && isSelectable(model, view, r.id))
     .map((r) => {
       const g = geo.get(r.id);
-      const b = g && stampLayout(stampLines(model, r, g, fields), view.scale, model.display.paperSizes);
+      const look = stampLookIn(model, view, r);
+      const b = g && look.visible && stampLayout(stampLines(model, r, g, look.fields), view.scale, look);
       return {
         id: r.id,
         outline: g?.outline ?? [],

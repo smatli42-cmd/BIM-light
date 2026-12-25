@@ -137,3 +137,18 @@
 .ds-why dd {
   margin: 0;
 }
+/* Volba-seznam (údaje razítka): řádky pod sebou, šipky pořadí vpravo. */
+.ds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+.ds-list .ib-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
