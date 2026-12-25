@@ -228,3 +228,48 @@ describe(`${Z3}: odskoky a prostupy`, () => {
     expect(strip('východní').segments.map((s) => s.bottom)).toEqual([-1300, -1800]);
   });
 });
+
+const Z4 = 'navrh-zaklady Z4/AI';
+
+describe(`${Z4}: výkres základů`, () => {
+  interface Notes {
+    footings: { id: string; typeId: string; wallPlace: string }[];
+  }
+
+  it(`${Z4}: „dej do pasů zemnicí pásek a izolaci, popiš základy a řekni, co je u paty stěny“`, () => {
+    const ai = house();
+    ai.call('foundation.createUnderWalls', { typeId: 'strip-600-blocks', bottom: -1300 });
+    const list = ai.call<Notes>('foundation.list').footings;
+    const south = list.find((f) => f.wallPlace === 'jižní')!;
+    const [xps] = ai.call<string[]>('material.load', { keys: ['insulation-xps'] });
+    ai.call('footingType.update', {
+      ...{ typeId: south.typeId, earthStrip: {} },
+      cover: [{ materialId: xps, thickness: 120 }],
+    });
+    const { storeyId } = ai.model().footings[south.id]!;
+    const labels = () => ai.call<unknown[]>('label.list', { storeyId, target: 'footing' }).length;
+    ai.call('foundation.annotate', { storeyId });
+    const count = labels();
+    expect(count).toBeGreaterThan(3);
+    ai.call('foundation.annotate', { storeyId });
+    expect(labels()).toBe(count);
+    ai.call('footing.setEarthOutlets', { footingId: south.id, at: [300] });
+    const [cut] = ai.call<string[]>('footing.addFoldedSection', { footingId: south.id, at: 2000 });
+    ai.call('footing.updateFoldedSection', { footingId: south.id, sectionId: cut, at: 2500 });
+    expect(ai.model().footings[south.id]).toMatchObject({ earthOutlets: [300] });
+    expect(ai.model().footings[south.id]!.foldedSections).toContainEqual({ id: cut, at: 2500 });
+    const [sectionId] = ai.call<string[]>('section.create', {
+      points: [vec(3000, 1500), vec(3000, -1500)],
+      depth: 500,
+    });
+    const rows = () =>
+      Object.fromEntries(
+        ai
+          .call<{ rows: { key: string; value: string }[] }>('foundation.detail', { sectionId })
+          .rows.map((r) => [r.key, r.value]),
+      );
+    expect(rows()).toMatchObject({ cover: 'XPS 120', earth: 'FeZn 30 × 4', formwork: '300, 2 × 250' });
+    ai.call('footing.setCovered', { footingIds: [south.id], covered: false });
+    expect(rows()).not.toHaveProperty('cover');
+  });
+});

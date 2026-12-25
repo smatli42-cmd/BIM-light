@@ -4,6 +4,7 @@ import { vec } from '../geometry/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawnFoundation } from '../testing/drawn-foundation.ts';
 import { solvedFooting } from './foundation.ts';
+import { footingDetail } from './section-detail.ts';
 
 const N = 'navrh-zaklady Z4';
 
@@ -61,5 +62,22 @@ describe(`${N}/4: detail paty 1 : 20`, () => {
     expect([covered(h.north), covered(h.middle)]).toEqual([false, true]);
     h.run('footing.setCovered', { footingIds: [h.north, h.middle], covered: null });
     expect([covered(h.north), covered(h.middle)]).toEqual([true, false]);
+  });
+
+  it(`${N}, maketa R1: panel Základ v řezu vypíše skladbu od stěny po zásyp a zná plochy vrstev`, () => {
+    const h = detail();
+    const d = footingDetail(h.model, h.sectionId)!;
+    expect(d).toMatchObject({ footingId: h.west });
+    expect(d.title).toMatch(/^pas Z1, deska /);
+    const rows = Object.fromEntries(d.rows.map((r) => [r.key, r]));
+    expect(rows['membrane']!.value).toBe('u desky, sokl +0,150');
+    expect(rows['cover']!.value).toBe('XPS 120');
+    expect(rows['formwork']!.value).toBe('300, 2 × 250');
+    expect(rows['footing']!.value).toBe('600 × 500, C16/20');
+    expect(rows['earth']!.value).toBe('FeZn 30 × 4');
+    for (const r of d.rows) expect([r.key, r.shapes.length > 0]).toEqual([r.key, r.key !== 'backfill']);
+    // Řez mimo základy nic nehlásí.
+    const [away = ''] = h.run('section.create', { start: vec(-9000, 2000), end: vec(-8000, 2000) });
+    expect(footingDetail(h.model, away)).toBeNull();
   });
 });

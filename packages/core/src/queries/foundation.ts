@@ -15,6 +15,7 @@ import {
   type FootingSolved,
   soleOf,
 } from '../footing/foundation.ts';
+import { footingDetail } from '../footing/section-detail.ts';
 import { padExtent, type PadGeometry } from '../footing/pads.ts';
 import { footingLength, footingQuantities, round2, totalQuantities } from '../footing/quantities.ts';
 import { footingLocks, footingMark } from '../footing/resolve.ts';
@@ -218,4 +219,19 @@ const unsupported = defineQuery<{ storeyId?: string }, unknown>({
   }),
 });
 
-export const FOUNDATION_QUERIES = [list, outline, excavation, unsupported] as const;
+const detail = defineQuery<{ sectionId: string }, unknown>({
+  name: 'foundation.detail',
+  label: 'Základ v řezu',
+  description:
+    'Co řez sectionId protíná u paty stěny: title („pas Z1, deska ZD1“), footingId a rows = řádky key, label, value ' +
+    '(stěna, podlaha, hydroizolace, deska, štěrk, izolace soklu, ztracené bednění, pas, zemnič). null = řez základem ' +
+    'nevede.',
+  group: 'Základy',
+  params: S.object({ sectionId: S.id }, ['sectionId']),
+  run: (m: Model, p) => {
+    const d = footingDetail(m, p.sectionId);
+    return d && { ...d, rows: d.rows.map(({ key, label, value }) => ({ key, label, value })) };
+  },
+});
+
+export const FOUNDATION_QUERIES = [list, outline, excavation, unsupported, detail] as const;

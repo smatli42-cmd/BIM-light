@@ -20,10 +20,13 @@ export * from './check.ts';
 export * from './bill.ts';
 export { coverParts, isCovered } from './cover.ts';
 export { earthStripOf, earthText, type SolvedEarthStrip } from './earth.ts';
+export { plannedFootings } from './annotate-labels.ts';
+export { shownFootingNotes } from './draw-plan.ts';
+export { foldedDrawings, type FoldedDrawing } from './folded.ts';
 export { footingLines } from './plan-lines.ts';
 export { stripEdges, stripPoint } from './plan-steps.ts';
 export { soleAt, stepChoices, stepModule, stepRange, stripUnder } from './along.ts';
-export { footingNotes, openingTexts } from './plan-notes.ts';
+export { footingNotes, openingTexts, type PlanNote } from './plan-notes.ts';
 export { openingPlan } from './openings.ts';
 export { mergedOutline } from './outline.ts';
 export {
@@ -35,5 +38,6 @@ export {
   type UnrolledStep,
 } from './unrolled.ts';
 export * from './summary.ts';
+export { footingDetail, type FootingDetail, type FootingDetailRow } from './section-detail.ts';
 export { footingLabelSubject } from './label-sample.ts';
 export { isFootingLabel, isFootingLink } from './label-place.ts';

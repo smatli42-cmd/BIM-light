@@ -1,5 +1,6 @@
-// Zemnicí pásek v půdorysu základů i v řezu a sklopený řez v půdorysu základů (návrh 3.10, maketa V1): pásek čárkovaně v ose pasu s kroužky vývodů,
-// sklopený řez se šrafou materiálů a tenkým obrysem na podkladu v barvě papíru. Vše přes funkci grafiky.
+// Zemnicí pásek v půdorysu základů i v řezu a sklopený řez v půdorysu základů (návrh 3.10, maketa V1): pásek čárkovaně
+// v ose pasu s kroužky vývodů, sklopený řez se šrafou materiálů a tenkým obrysem na podkladu v barvě papíru. Vše přes funkci grafiky.
+import type { PlanePolygon } from '../covering/polygon.ts';
 import { rect } from '../covering/polygon.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { offsetPath, tessellate, type Vec2 } from '../geometry/index.ts';
@@ -56,7 +57,7 @@ export function earthStroke(
   m: Model,
   view: GraphicView,
   s: FootingSolved,
-  item: 'footing.earth' | 'footing.earthCut' = 'footing.earth',
+  item: 'footing.earth' | 'footing.earthOutlet' | 'footing.earthCut' = 'footing.earth',
 ): Stroke | null {
   if (!s.type.earthStrip || s.pad) return null;
   const layer = { ...footingSubject(m, s.footing), shape: 'earth' };
@@ -74,14 +75,12 @@ export function drawEarthStrip(
   const earth = stroke && earthStripOf(m, s);
   if (!stroke || !earth) return [];
   const id = s.footing.id;
+  const outlet = earthStroke(m, view, s, 'footing.earthOutlet');
   return [
     line(id, 'zemnicí pásek', tessellate(earth.path), false, stroke),
-    ...earth.outlets.flatMap((p) => {
+    ...(outlet ? earth.outlets : []).flatMap((p) => {
       const ring = circle(p, OUTLET * view.scale);
-      return [
-        mask(id, ring),
-        line(id, 'vývod zemnicího pásku', ring, true, { ...stroke, lineType: 'solid' }),
-      ];
+      return [mask(id, ring), ...(outlet ? [line(id, 'vývod zemnicího pásku', ring, true, outlet)] : [])];
     }),
   ];
 }
@@ -108,23 +107,33 @@ export function drawFoldedSections(
 /** Nejmenší kresba tloušťky pásku na papíře (mm), aby byl v detailu vidět. */
 const MIN_CUT = 0.6;
 
-/** Zemnicí pásek v řezu: na výšku nad základovou spárou úseku, kterým řez prochází. */
-export function drawEarthCut(m: Model, view: Section, s: FootingSolved, f: SectionFrame): Primitive[] {
-  const stroke = view.kind === 'section' && earthStroke(m, view, s, 'footing.earthCut');
-  const earth = stroke && earthStripOf(m, s);
-  if (!stroke || !earth) return [];
+/** Plochy pásku v řezu: na výšku nad základovou spárou úseku, kterým řez prochází. */
+export function earthCutShapes(
+  m: Model,
+  view: Pick<Section, 'range' | 'scale'>,
+  s: FootingSolved,
+  f: SectionFrame,
+): PlanePolygon[] {
+  const earth = earthStripOf(m, s);
+  if (!earth) return [];
   const half = Math.max(earth.strip.thickness, MIN_CUT * view.scale) / 2;
   const side = (o: number) => tessellate(offsetPath(earth.path, o));
   const ring = [...side(half), ...side(-half).reverse()];
   const start = stripExtentOf(m, s)?.start ?? 0;
-  return lineIntervals(f, [ring]).flatMap(([u0, u1]): Primitive[] => {
+  return lineIntervals(f, [ring]).flatMap(([u0, u1]) => {
     const at = lengthAt(s.base, atFrame(f, (u0 + u1) / 2, f.parts[0]?.d0 ?? 0)) - start;
     const z0 = soleAt(s, at) + earth.strip.cover;
-    const shapes = cropToRange([{ outer: rect(u0, z0, u1, z0 + earth.strip.width), holes: [] }], view.range);
-    // Role masky: plná ploška musí ležet nad šrafou betonu, ne pod ní (drawing/paint-order.ts).
-    return shapes.flatMap((x) => [
-      mask(s.footing.id, x.outer, stroke.color),
-      line(s.footing.id, 'zemnicí pásek', x.outer, true, stroke),
-    ]);
+    return cropToRange([{ outer: rect(u0, z0, u1, z0 + earth.strip.width), holes: [] }], view.range);
   });
+}
+
+/** Zemnicí pásek v řezu. */
+export function drawEarthCut(m: Model, view: Section, s: FootingSolved, f: SectionFrame): Primitive[] {
+  const stroke = view.kind === 'section' && earthStroke(m, view, s, 'footing.earthCut');
+  if (!stroke) return [];
+  // Role masky: plná ploška musí ležet nad šrafou betonu, ne pod ní (drawing/paint-order.ts).
+  return earthCutShapes(m, view, s, f).flatMap((x) => [
+    mask(s.footing.id, x.outer, stroke.color),
+    line(s.footing.id, 'zemnicí pásek', x.outer, true, stroke),
+  ]);
 }

@@ -82,6 +82,20 @@ function drawNote(m: Model, view: View, s: FootingSolved, n: PlanNote, heightMm:
   ];
 }
 
+/** Poznámky, které půdorys základů ukazuje (výběr a posun myší); vypnutá položka nebo skrytý základ = žádná. */
+export function shownFootingNotes(m: Model, view: View): PlanNote[] {
+  if (view.kind !== 'foundation') return [];
+  const heightMm = levelTextSize(m.display.paperSizes);
+  const list = foundation(m).filter(
+    (s) => s.footing.storeyId === view.storeyId && s.footing.variant.kind === 'main',
+  );
+  const byId = new Map(list.map((s) => [s.footing.id, s]));
+  return footingNotes(list, heightMm * view.scale).filter((n) => {
+    const s = byId.get(n.footingId);
+    return !!s && drawNote(m, view, s, n, heightMm).length > 0;
+  });
+}
+
 function drawNotes(m: Model, view: View, list: readonly FootingSolved[]): Primitive[] {
   const heightMm = levelTextSize(m.display.paperSizes);
   const byId = new Map(list.map((s) => [s.footing.id, s]));

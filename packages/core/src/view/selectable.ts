@@ -2,6 +2,7 @@
 // (`selectable`), prvek leží v pohledu, není skrytý a jeho vrstva (kategorie, u anotací skupina anotací) je
 // viditelná a nezamčená. Dřív funkce znala jen stěny, desky, střechy, trámy, místnosti, otvory a kóty.
 import { isFootingDimension } from '../dimension/types.ts';
+import { isFootingLabel } from '../footing/label-place.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { railingCutIn } from '../railing/draw-view.ts';
@@ -22,6 +23,8 @@ import type { View } from './types.ts';
 function inFoundationPlan(model: Model, view: View, it: ModelItem): boolean {
   if (view.kind !== 'foundation') return false;
   if (it.kind === 'section') return sectionOnStorey(model, it.record, view.storeyId);
+  // Z 2D kresby podlaží tu jsou jen popisky základů (Popsat základy).
+  if (it.kind === 'draft') return isFootingLabel(it.record) && itemStorey(model, it) === view.storeyId;
   return (it.kind === 'footing' || it.kind === 'dimension') && it.record.storeyId === view.storeyId;
 }
 
@@ -34,6 +37,7 @@ export function inPlanView(model: Model, view: View, it: ModelItem): boolean {
   if (view.kind === 'site') return false;
   if (it.kind === 'dimension' && isFootingDimension(it.record) !== (view.kind === 'foundation')) return false;
   if (it.kind === 'footing' || view.kind === 'foundation') return inFoundationPlan(model, view, it);
+  if (it.kind === 'draft' && isFootingLabel(it.record)) return false;
   if (it.kind === 'stair') {
     const g = stairGeometry(model, it.record);
     return typeof g !== 'string' && stairCutIn(model, it.record, view, g.bottom, g.top) !== undefined;

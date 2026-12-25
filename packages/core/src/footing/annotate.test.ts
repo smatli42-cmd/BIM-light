@@ -5,6 +5,7 @@ import { liveDraft } from '../furniture/label.ts';
 import type { Model } from '../model/types.ts';
 import { drawnFoundation, roleOf } from '../testing/drawn-foundation.ts';
 import { drawView } from '../view/draw-view.ts';
+import { isSelectable } from '../view/selectable.ts';
 
 const N = 'navrh-zaklady Z4';
 const labels = (m: Model): string[] =>
@@ -31,6 +32,14 @@ describe(`${N}/1: Popsat základy`, () => {
     expect(h.annotate()).toEqual([]);
     expect(h.model.drafts).toEqual(before.drafts);
     expect(h.model.dimensions).toEqual(before.dimensions);
+  });
+
+  it(`${N}/1: popisek jde vybrat jen v půdorysu základů, v běžném půdorysu není`, () => {
+    const h = drawnFoundation();
+    h.annotate(['labels']);
+    const [id = ''] = Object.keys(h.model.drafts);
+    expect(isSelectable(h.model, h.plan(), id)).toBe(true);
+    expect(isSelectable(h.model, h.model.views[h.viewId]!, id)).toBe(false);
   });
 
   it(`${N}/1: smazaný popis i kótu doplní zpátky, ostatní nechá, a jde vybrat jen část`, () => {

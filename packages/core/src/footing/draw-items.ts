@@ -96,8 +96,17 @@ export const FOOTING_ITEMS = [
     key: 'footing.earth',
     label: 'Základ – zemnicí pásek',
     description:
-      'Půdorys základů: zemnicí pásek v ose pasů a kroužky vývodů (čárkovaně, pero 0,35, okrová). Vypnuté = nekreslí se.',
+      'Půdorys základů: zemnicí pásek v ose pasů (čárkovaně, pero 0,35, okrová). Vypnuté = nekreslí se.',
     line: 'hidden',
+    defaults: ALL({ visible: true, pen: 4, color: EARTH }),
+  },
+  {
+    ...PLAN,
+    key: 'footing.earthOutlet',
+    label: 'Základ – vývod zemnicího pásku',
+    description:
+      'Půdorys základů: kroužek v místě vývodu zemnicího pásku ze základu (plně, pero 0,35, okrová).',
+    line: 'projection',
     defaults: ALL({ visible: true, pen: 4, color: EARTH }),
   },
   {
