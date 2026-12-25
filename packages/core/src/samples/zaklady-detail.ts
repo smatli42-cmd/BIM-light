@@ -1,5 +1,6 @@
 // Detail A – pata obvodové stěny 1 : 20 (docs/maketa-zaklady.md R1): řez východní stěnou, zemina a okapový chodník,
 // kóty, výšky a popisy. Zemina, zásyp a chodník jsou 2D kresba řezu, konstrukce model. Vymyšlená data, jen příkazy.
+import { textBox } from '../drafting/text.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { W } from './loft-house-plan.ts';
@@ -9,6 +10,9 @@ import type { SampleContext } from './types.ts';
 const CUT_Y = 2100;
 const FROM = 1500;
 const TO = 1300;
+const SCALE = 20;
+/** Volné místo kolem textu v zemině (mm modelu). */
+const PAD = 15;
 /** Bod detailu: x od vnitřního líce omítky (ven záporně), z od ±0,000. */
 const at = (x: number, z: number): Vec2 => ({ x: x + FROM, y: z });
 const GROUND = -300;
@@ -21,6 +25,49 @@ const poly = (pts: Points) => ({
   closed: true,
 });
 
+/** Popis na poličce: hrot, začátek poličky, text nad ní a druhý řádek pod ní. */
+type Note = readonly [readonly [number, number], readonly [number, number], string, string?];
+
+function noteShapes([tip, [x, z], text, below]: Note) {
+  const height = 2.5;
+  const elbow = at(x, z);
+  const label = { kind: 'label' as const, tip: at(...tip), elbow, text, height, marker: 'dot' as const };
+  if (!below) return [label];
+  const left = x < tip[0];
+  const align = left ? ('right' as const) : ('left' as const);
+  const second = { kind: 'text' as const, at: at(x + (left ? -12 : 12), z - 62), text: below, height, align };
+  return [label, second];
+}
+
+/** Ostrůvky šrafy zeminy pod texty (šrafa by je rušila); za krajem řezu už šrafa není. */
+const clearings = (rows: readonly Note[]): Points[] =>
+  rows.flatMap(noteShapes).map((shape) => {
+    const box = textBox(shape, SCALE);
+    const [a, c] = [box[0] as Vec2, box[2] as Vec2];
+    const x = (v: number) => Math.min(v - FROM, TO - 1);
+    const [x0, x1] = [x(a.x - PAD), x(c.x + PAD)];
+    return [
+      [x0, a.y - PAD],
+      [x1, a.y - PAD],
+      [x1, c.y + PAD],
+      [x0, c.y + PAD],
+    ];
+  });
+
+/** Popisy v rostlém terénu vpravo dole a popisy ostatní. */
+const BURIED: readonly Note[] = [
+  [[-80, -680], [560, -640], 'ztracené bednění 300, 2 × 250', 'zálivka C16/20, výztuž podle statika'],
+  [[60, -1080], [560, -960], 'základový pas 600 × 500', 'prostý beton C16/20 – XC2'],
+  [[-150, -1235], [560, -1440], 'zemnicí pásek FeZn 30 × 4'],
+];
+const NOTES: readonly Note[] = [
+  ...BURIED,
+  [[-400, 480], [-640, 560], 'zateplení EPS 150', 'přesahuje sokl o 26'],
+  [[-317, -30], [-640, 310], 'hydroizolace vytažená', 'na sokl'],
+  [[-380, -120], [-640, 50], 'sokl XPS 120', 'dolů až na pas'],
+  [[-760, -380], [-1000, -165], 'okapový chodník'],
+];
+
 class Detail {
   constructor(
     private readonly c: SampleContext,
@@ -31,10 +78,10 @@ class Detail {
     return this.c.run('draft.create', { sectionId: this.sectionId, shape, ...props })[0] ?? '';
   }
 
-  hatch(hatchId: string, pts: Points, outline = false): void {
+  hatch(hatchId: string, pts: Points, outline = false, holes: readonly Points[] = []): void {
     const boundary = poly(pts);
     this.draw(
-      { kind: 'hatch', boundary, holes: [], hatchId, hatchPen: 1, fillColor: null, outline },
+      { kind: 'hatch', boundary, holes: holes.map(poly), hatchId, hatchPen: 1, fillColor: null, outline },
       { pen: 2 },
     );
   }
@@ -46,16 +93,8 @@ class Detail {
     );
   }
 
-  /** Popis na poličce; druhý řádek leží pod ní. */
-  note(tip: readonly [number, number], shelf: readonly [number, number], text: string, below?: string): void {
-    this.draw({ kind: 'label', tip: at(...tip), elbow: at(...shelf), text, marker: 'dot' });
-    const [x, z] = shelf;
-    const left = x < tip[0];
-    if (below)
-      this.draw({
-        ...{ kind: 'text', at: at(x + (left ? -12 : 12), z - 62), text: below },
-        ...{ height: 2.5, align: left ? 'right' : 'left' },
-      });
+  note(n: Note): void {
+    for (const shape of noteShapes(n)) this.draw(shape);
   }
 
   dim(a: readonly [number, number], b: readonly [number, number], line: readonly [number, number]): void {
@@ -80,7 +119,7 @@ class Detail {
 /** Rostlý terén, zásyp výkopu, okapový chodník a čára upraveného terénu. */
 function soil(d: Detail): void {
   const [out, pit] = [-FROM, -1385];
-  d.hatch('hatch.teren', [
+  const terrain: Points = [
     [out, -1650],
     [TO, -1650],
     [TO, -450],
@@ -89,7 +128,8 @@ function soil(d: Detail): void {
     [-1065, -1300],
     [pit, ground(pit)],
     [out, ground(out)],
-  ]);
+  ];
+  d.hatch('hatch.teren', terrain, false, clearings(BURIED));
   d.hatch('hatch.zasypy', [
     [-465, -1300],
     [-1065, -1300],
@@ -162,16 +202,6 @@ function layers(d: Detail): void {
   });
 }
 
-function notes(d: Detail): void {
-  d.note([-80, -680], [560, -640], 'ztracené bednění 300, 2 × 250', 'zálivka C16/20, výztuž podle statika');
-  d.note([60, -1080], [560, -960], 'základový pas 600 × 500', 'prostý beton C16/20 – XC2');
-  d.note([-150, -1235], [560, -1440], 'zemnicí pásek FeZn 30 × 4');
-  d.note([-400, 480], [-640, 560], 'zateplení EPS 150', 'přesahuje sokl o 26');
-  d.note([-317, -30], [-640, 310], 'hydroizolace vytažená', 'na sokl');
-  d.note([-380, -120], [-640, 50], 'sokl XPS 120', 'dolů až na pas');
-  d.note([-760, -380], [-1000, -165], 'okapový chodník');
-}
-
 /** Výztuž desky KARI a spára mezi tvárnicemi ztraceného bednění. */
 function parts(d: Detail): void {
   d.line(
@@ -205,7 +235,7 @@ function measures(d: Detail): void {
 /** Řez A východní stěnou; vrací id řezu. */
 export function footDetail(c: SampleContext, styleId: Id): Id {
   const [sectionId = ''] = c.run('section.create', {
-    ...{ name: 'Detail A – pata obvodové stěny', mark: 'A', scale: 20, styleId, depth: 50 },
+    ...{ name: 'Detail A – pata obvodové stěny', mark: 'A', scale: SCALE, styleId, depth: 50 },
     ...{ start: { x: W + FROM, y: CUT_Y }, end: { x: W - TO, y: CUT_Y } },
     range: { bottom: -1650, top: 780 },
   });
@@ -213,7 +243,7 @@ export function footDetail(c: SampleContext, styleId: Id): Id {
   soil(d);
   parts(d);
   layers(d);
-  notes(d);
+  for (const n of NOTES) d.note(n);
   measures(d);
   return sectionId;
 }

@@ -68,7 +68,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Testy:** `footing/steps.test.ts`, `footing/openings.test.ts`, `footing/unrolled.test.ts`,
   `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-openings.test.ts`, `apps/web/e2e/zaklady-odskoky.spec.ts`.
 
-### Z4 – výkres základů (2026-12-25, čeká na schválení, náhled `zaklady-z4`, formát 169)
+### Z4 – výkres základů (schváleno 25. 12. 2026, v `main`, formát 169)
 
 - **Data** (formát 169): typ pasu má `earthStrip` (zemnicí pásek) a `cover` (vrstvy izolace), pas `earthOutlets`,
   `foldedSections`, `covered` a posuny poznámek `noteOffset`. Popisek 2D kresby umí patřit základu (`link.spot`).
@@ -222,3 +222,5 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 64. Zemina, zásyp a okapový chodník v detailu, legenda a poznámky na výkresu jsou 2D kresba ukázky.
 65. Vyplněné ztracené bednění se v ukázce šrafuje jako železobeton (jiný materiál v typu).
 66. Klik na poznámku nebo sklopený řez vybere pas. *Vrátit poznámky na místo* je v info boxu navíc proti maketě.
+67. Popisky v zemině v detailu A mají čisté pozadí díky ostrůvkům (otvorům) ve šrafě ukázky; popisky 2D kresby vlastní
+    podklad nemají (chtělo by to změnu formátu). Po posunu popisky ostrůvek zůstane, kde byl.
