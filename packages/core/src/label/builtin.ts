@@ -19,6 +19,15 @@ const BASE: Omit<LabelType, 'id' | 'name'> = {
   leader: { show: 'auto', path: 'straight', end: 'none' },
 };
 
+/** Základy (docs/maketa-zaklady.md V1): polička s tečkou v pasu, písmo 2,8 mm. */
+const FOOTING: Omit<LabelType, 'id' | 'name'> = {
+  ...BASE,
+  target: 'footing',
+  shape: { kind: 'shelf', fill: null, long: 'oval' },
+  size: { mm: 8, ratio: 3.2 },
+  leader: { show: 'auto', path: 'straight', end: 'dot' },
+};
+
 /** Kolečko okna a dveří: označení kusu, bez výplně (kresba 2026-11-30). */
 const OPENING: Omit<LabelType, 'id' | 'name'> = {
   ...BASE,
@@ -63,6 +72,43 @@ export const BUILTIN_LABEL_TYPES: readonly LabelType[] = [
     size: { mm: 6.25, ratio: 2.5 },
     leader: { ...BASE.leader, show: 'off' },
   },
+  {
+    ...FOOTING,
+    id: 'label-footing-text',
+    name: 'Popis základu',
+    rows: [
+      {
+        parts: [
+          { field: 'mark' },
+          { field: 'element', prefix: ' ' },
+          { field: 'size', prefix: ' ' },
+          { field: 'strength', prefix: ', ' },
+        ],
+      },
+      {
+        parts: [{ field: 'formwork' }, { field: 'pieces', suffix: ' ks' }, { field: 'posts', prefix: ', ' }],
+      },
+    ],
+  },
+  {
+    // Dvojitý rámeček: nahoře vrch základu, dole základová spára.
+    ...FOOTING,
+    id: 'label-footing-level',
+    name: 'Výšky základu',
+    rows: [{ parts: [{ field: 'top' }] }, { parts: [{ field: 'bottom' }] }],
+    lineAfter: 1,
+    shape: { kind: 'rect', fill: 'paper', long: 'oval' },
+    size: { mm: 4, ratio: 1.6 },
+  },
+  {
+    ...FOOTING,
+    id: 'label-footing-earth',
+    name: 'Zemnicí pásek',
+    rows: [
+      { parts: [{ text: 'zemnicí pásek ' }, { field: 'earth' }] },
+      { parts: [{ text: 'v pasu' }, { field: 'earthOutlets', prefix: ', ' }] },
+    ],
+  },
 ];
 
 export const BUILTIN_DEFAULTS: Readonly<Record<LabelSpot, Id>> = {
@@ -71,6 +117,9 @@ export const BUILTIN_DEFAULTS: Readonly<Record<LabelSpot, Id>> = {
   'door.tag': 'label-door-circle',
   'door.label': 'label-door-size',
   wall: 'label-wall-mark',
+  footing: 'label-footing-text',
+  'footing.level': 'label-footing-level',
+  'footing.earth': 'label-footing-earth',
 };
 
 /** Předloha nového typu: kolečko téhož druhu prvku. */
@@ -79,6 +128,7 @@ export const NEW_TYPE_BASE = {
   window: 'label-window-circle',
   door: 'label-door-circle',
   wall: 'label-wall-mark',
+  footing: 'label-footing-text',
 } as const;
 
 export const builtinLabelType = (id: Id): LabelType | undefined =>

@@ -4,6 +4,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleField, ScheduleSourceDef } from '../schedule/fields.ts';
 import { ROOF_FIELDS } from '../schedule/source-roof-windows.ts';
+import { FOOTING_LABEL_SOURCE } from '../schedule/source-footing-label.ts';
 import { FURNITURE_SOURCE } from '../schedule/source-furniture.ts';
 import { WALLS_SOURCE } from '../schedule/source-walls.ts';
 import { WINDOWS_SOURCE } from '../schedule/source-windows.ts';
@@ -108,6 +109,24 @@ export const LABEL_TARGET_DEFS: Readonly<Record<LabelTarget, TargetDef>> = {
     ],
     tableOnly: ['count'],
     aliases: { nazev: 'type', u: 'uValue' },
+  },
+  footing: {
+    group: 'Základy',
+    genitive: 'základu',
+    plural: 'základů',
+    source: () => FOOTING_LABEL_SOURCE,
+    mark: 'mark',
+    thousands: true,
+    fieldGroups: [
+      ['Označení', ['mark', 'type', 'element', 'pieces', 'posts']],
+      ['Rozměry', ['size', 'width', 'height', 'length', 'formwork']],
+      ['Výšky', ['top', 'bottom']],
+      ['Materiál', ['concreteClass', 'strength', 'concrete']],
+      ['Zemnicí pásek', ['earth', 'earthOutlets']],
+      ['Umístění', ['storey']],
+      ['Stav', ['status', 'variant']],
+    ],
+    tableOnly: [],
   },
 };
 

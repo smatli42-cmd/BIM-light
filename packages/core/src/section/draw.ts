@@ -35,6 +35,7 @@ import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
 import { coverRings, ringsOf, simplePieces } from './pieces.ts';
 import type { Section } from './types.ts';
+import { drawEarthCut } from '../footing/draw-marks.ts';
 import { sectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
 import { mergedSeams, withoutSeams } from './merged-seams.ts';
@@ -298,6 +299,7 @@ function buildSection(input: Model, sectionId: Id) {
       ...beamCutCrosses(model, joined),
       ...stairSteelFills(model, joined),
       ...ground.primitives,
+      ...group(log, 'footing', () => els.footings.flatMap((x) => drawEarthCut(m, s, x.s, f))),
       ...drawLevels({
         ...ext,
         range: s.range,

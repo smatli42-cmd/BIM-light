@@ -32,6 +32,7 @@ function withNewIds(f: Footing, newId: () => Id, others: readonly Footing[]): Fo
     ...f,
     ...(f.steps && { steps: f.steps.map((x) => ({ ...x, id: newId() })) }),
     ...(openings.length && { openings }),
+    ...(f.foldedSections && { foldedSections: f.foldedSections.map((x) => ({ ...x, id: newId() })) }),
   };
 }
 

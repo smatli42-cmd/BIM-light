@@ -27,10 +27,11 @@ export interface ShownFooting {
 }
 
 export function shownFootings(m: Model, view: GraphicView): ShownFooting[] {
-  return foundation(m).flatMap(({ footing: f, net: bodies }) => {
+  return foundation(m).flatMap(({ footing: f, net, cover }) => {
     if (f.variant.kind !== 'main' || !viewShows(m, view, f.id)) return [];
     if (!subjectState(m.display, view, footingSubject(m, f)).visible) return [];
     const { effect } = resolveGraphics(m.display, view, footingFacts(m, f));
+    const bodies = cover.length ? [...net, ...cover] : net;
     return effect.visible ? [{ id: f.id, storeyId: f.storeyId, bodies, look: lookOf(effect) }] : [];
   });
 }

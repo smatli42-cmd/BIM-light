@@ -7,6 +7,7 @@ import { omitIds, removeDimensions } from '../model/update.ts';
 import { withFoundationLayer } from '../style/presets/foundation-layer.ts';
 import { withDetached } from './detach.ts';
 import { solvedFooting } from './foundation.ts';
+import { isFootingLabel } from './label-place.ts';
 import { footingMark, foundationRelations } from './resolve.ts';
 import type { Footing } from './types.ts';
 
@@ -41,10 +42,18 @@ function withHost(before: Model, m: Model, f: Footing, host: ElementBase): Model
   return { ...m, footings: { ...m.footings, [f.id]: { ...f, storeyId: host.storeyId, status } } };
 }
 
-/** Kóty zaniklých základů zaniknou s nimi. */
-function withoutGoneDims(before: Model, m: Model): Model {
-  const gone = new Set(Object.keys(before.footings).filter((id) => !m.footings[id]));
-  if (!gone.size) return m;
+/** Kóty a popisky zaniklých základů zaniknou s nimi. */
+function withoutGone(before: Model, model: Model): Model {
+  const gone = new Set(Object.keys(before.footings).filter((id) => !model.footings[id]));
+  if (!gone.size) return model;
+  const labels = Object.values(model.drafts).filter(
+    (d) => isFootingLabel(d) && d.shape.kind === 'label' && gone.has(d.shape.link?.elementId ?? ''),
+  );
+  const drafts = omitIds(
+    model.drafts,
+    labels.map((d) => d.id),
+  );
+  const m = labels.length ? { ...model, drafts } : model;
   const dims = Object.values(m.dimensions).filter((d) => dimensionOutlineIds(d).some((id) => gone.has(id)));
   return dims.length
     ? removeDimensions(
@@ -58,13 +67,17 @@ function withoutGoneDims(before: Model, m: Model): Model {
 function withLayer(m: Model): Model {
   if (!Object.keys(m.footings).length) return m;
   const openings = Object.values(m.footings).some((f) => f.openings?.length);
-  const display = withFoundationLayer(m.display, openings);
+  const earth = Object.values(m.footings).some((f) => m.footingTypes[f.typeId]?.earthStrip);
+  const display = withFoundationLayer(m.display, { openings, earth });
   return display === m.display ? m : { ...m, display };
 }
 
 export function followFootings(before: Model, m: Model, notes?: string[]): Model {
   const same =
-    before.elements === m.elements && before.footings === m.footings && before.relations === m.relations;
+    before.elements === m.elements &&
+    before.footings === m.footings &&
+    before.footingTypes === m.footingTypes &&
+    before.relations === m.relations;
   if (same) return m;
   let out = m;
   for (const r of foundationRelations(m)) {
@@ -74,5 +87,5 @@ export function followFootings(before: Model, m: Model, notes?: string[]): Model
     else if (host?.category !== 'wall' && host?.category !== 'beam') out = lostHost(before, out, f, notes);
     else out = withHost(before, out, f, host);
   }
-  return withLayer(withoutGoneDims(before, out));
+  return withLayer(withoutGone(before, out));
 }

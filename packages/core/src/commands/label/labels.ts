@@ -1,7 +1,9 @@
 // Příkazy popisek prvků (docs/navrh-editor-popisek.md, kap. 6): typ popisky a odkazová čára; přidání je v add.ts,
 // posun v move.ts, přepis označení v set-mark.ts. Popisky oken, dveří a značky stěn mají data jinde než nábytek.
 import type { Id } from '../../ids/index.ts';
+import { isFootingLabel } from '../../footing/label-place.ts';
 import { labelTypesOf } from '../../label/registry.ts';
+import { labelTargetOf } from '../../label/usage.ts';
 import type { Model } from '../../model/types.ts';
 import { findWall } from '../../wall/queries.ts';
 import { S } from '../schema.ts';
@@ -11,7 +13,7 @@ import { change, linkedLabels, targets } from './linked.ts';
 import { labelMove } from './move.ts';
 import { labeledOpenings, PLACE, setOpeningLeader, setOpeningType, type PlaceParam } from './opening-type.ts';
 import { ELEMENTS, GROUP, LABELS, TYPE } from './params.ts';
-import { setPieceType } from './piece-type.ts';
+import { setPieceType, setSpotType } from './piece-type.ts';
 import { labelSetMark } from './set-mark.ts';
 import { selectedWallTags, setWallTagType } from './wall-type.ts';
 
@@ -55,10 +57,13 @@ export const labelSetType = defineCommand<{
     const { openings, tags, pieces } = split(model, p);
     const m = setWallTagType(setOpeningType(model, openings, p.place, p.typeId), tags, p.typeId);
     if (!pieces) return { model: m };
-    const ids = linkedLabels(m, pieces).map((d) => d.shape.link.elementId);
-    if (type && type.target !== 'furniture')
+    const all = linkedLabels(m, pieces);
+    if (type && all.some((d) => labelTargetOf(d) !== type.target))
       fail('invalid', `Typ popisky „${type.name}“ je pro jiný druh prvku`);
-    return { model: setPieceType(m, ids, p.typeId) };
+    // Základ má víc popisek s různým obsahem, typ proto dostane jen ta vybraná.
+    const own = setSpotType(m, all.filter(isFootingLabel), p.typeId);
+    const ids = all.filter((d) => !isFootingLabel(d)).map((d) => d.shape.link.elementId);
+    return { model: ids.length ? setPieceType(own, ids, p.typeId) : own };
   },
 });
 

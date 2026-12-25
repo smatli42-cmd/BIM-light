@@ -77,9 +77,10 @@ function checkStairAndRailingTypes(r: Report): void {
     r.ref(o, 'posts.materialId', 'materials', t.posts.materialId);
     r.ref(o, 'infill.materialId', 'materials', t.infill.materialId);
   });
-  each(r, 'footingTypes', (t, o) =>
-    t.parts.forEach((p, i) => r.ref(o, `parts[${i}].materialId`, 'materials', req(p.materialId))),
-  );
+  each(r, 'footingTypes', (t, o) => {
+    t.parts.forEach((p, i) => r.ref(o, `parts[${i}].materialId`, 'materials', req(p.materialId)));
+    t.cover?.forEach((l, i) => r.ref(o, `cover[${i}].materialId`, 'materials', req(l.materialId)));
+  });
   // Překlad nad otvorem (window/lintel.ts): null = Železobeton z knihovny.
   each(r, 'windowTypes', (t, o) => {
     r.ref(o, 'lintel.materialId', 'materials', t.lintel?.materialId);

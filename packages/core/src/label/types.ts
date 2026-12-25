@@ -4,27 +4,30 @@
 import type { Id } from '../ids/index.ts';
 
 /** Druh prvku, kterému typ patří; po vytvoření se nemění. */
-export type LabelTarget = 'furniture' | 'window' | 'door' | 'wall';
-export const LABEL_TARGETS: readonly LabelTarget[] = ['furniture', 'window', 'door', 'wall'];
+export type LabelTarget = 'furniture' | 'window' | 'door' | 'wall' | 'footing';
+export const LABEL_TARGETS: readonly LabelTarget[] = ['furniture', 'window', 'door', 'wall', 'footing'];
 
 /**
  * Místo popisky u prvku (návrh 3.1): nábytek volně na kusu i vedle něj, okno a dveře před lícem v ose
- * (`*.tag`), dveře navíc v ose otvoru přes stěnu (`door.label`), stěna u líce (`wall`, značka typu). Každé
+ * (`*.tag`), dveře navíc v ose otvoru přes stěnu (`door.label`), stěna u líce (`wall`, značka typu), základ v půdorysu
+ * základů popisem (`footing`), rámečkem výšek (`footing.level`) a popisem zemnicího pásku (`footing.earth`). Každé
  * místo má svůj výchozí typ. Klíče míst oken a dveří jsou zároveň položky kresby, které popisku ve stylu
  * zapínají.
  */
-export type LabelSpot = 'furniture' | 'window.tag' | 'door.label' | 'door.tag' | 'wall';
+export type FootingSpot = 'footing' | 'footing.level' | 'footing.earth';
+export type LabelSpot = 'furniture' | 'window.tag' | 'door.label' | 'door.tag' | 'wall' | FootingSpot;
 /** Místa popisek oken a dveří. */
-export type OpeningSpot = Exclude<LabelSpot, 'furniture' | 'wall'>;
+export type OpeningSpot = Exclude<LabelSpot, 'furniture' | 'wall' | FootingSpot>;
 /** Místa popisek druhu prvku; první je hlavní (platí, když ho nikdo neřekne). */
 export const LABEL_SPOTS: Readonly<Record<LabelTarget, readonly [LabelSpot, ...LabelSpot[]]>> = {
   furniture: ['furniture'],
   window: ['window.tag'],
   door: ['door.label', 'door.tag'],
   wall: ['wall'],
+  footing: ['footing', 'footing.level', 'footing.earth'],
 };
-export const spotTarget = (s: LabelSpot): LabelTarget =>
-  s === 'furniture' || s === 'wall' ? s : s === 'window.tag' ? 'window' : 'door';
+const SPOT_TARGET = new Map(LABEL_TARGETS.flatMap((t) => LABEL_SPOTS[t].map((s) => [s, t] as const)));
+export const spotTarget = (s: LabelSpot): LabelTarget => SPOT_TARGET.get(s) as LabelTarget;
 
 export type LengthUnit = 'mm' | 'cm' | 'm';
 export const LENGTH_UNITS: readonly LengthUnit[] = ['mm', 'cm', 'm'];

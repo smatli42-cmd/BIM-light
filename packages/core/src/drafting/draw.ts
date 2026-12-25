@@ -4,6 +4,7 @@
 import { liveDraftShape } from '../furniture/label.ts';
 import { isTagShape } from '../furniture/tag.ts';
 import { labelTypeFor } from '../label/registry.ts';
+import { isFootingLabel } from '../footing/label-place.ts';
 import { styleTextSettings, TEXT_DEFAULTS, type TextSettings } from '../style/text-settings.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { libraryHatch, NO_HATCH } from '../hatch/registry.ts';
@@ -33,9 +34,11 @@ export const ownedBy = (d: DraftItem, owner: DraftOwner): boolean =>
 
 /** Položky vlastníka viditelné v pohledu (skupina anotací zapnutá, položka v pohledu neskrytá – revize 34-2). */
 export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {
+  const inFoundation = (view as { readonly kind?: string }).kind === 'foundation';
   return Object.values(model.drafts ?? {}).filter(
     (d) =>
       ownedBy(d, owner) &&
+      isFootingLabel(d) === inFoundation &&
       annotationState(model.display, view, draftSubject(d), d.annotationLayerId).visible &&
       viewShows(model, view, d.id),
   );
@@ -44,7 +47,7 @@ export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner
 /** Vlastní čára položky; popiska prvku ji nemá, pero jí dá její typ (navrh-editor-popisek 3.5). */
 function ownLine(model: Model, d: DraftItem): Pick<ElementFacts, 'ownDefault' | 'ownDefaultSource'> {
   if (!isTagShape(d.shape)) return { ownDefault: draftOwnEffect(d), ownDefaultSource: 'vlastnost čáry' };
-  const { type } = labelTypeFor(model.display, 'furniture', d.shape.link?.typeId);
+  const { type } = labelTypeFor(model.display, d.shape.link?.spot ?? 'furniture', d.shape.link?.typeId);
   return {
     ownDefault: type.pen === null ? {} : { projectionPen: type.pen },
     ownDefaultSource: `typ popisky ${type.name}`,

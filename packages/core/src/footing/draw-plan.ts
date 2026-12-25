@@ -12,11 +12,13 @@ import { levelTextSize } from '../level-dim/symbol.ts';
 import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
+import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { footingFacts, footingSubject } from './facts.ts';
 import { foundation, type FootingSolved } from './foundation.ts';
 import { postFoot } from './pads.ts';
 import { footingNotes, type PlanNote } from './plan-notes.ts';
 import { openingLines } from './plan-steps.ts';
+import { drawEarthStrip, drawFoldedSections, earthStroke } from './draw-marks.ts';
 import { footingLines, type FootingLineRole } from './plan-lines.ts';
 import { groundPads } from './stair-pads.ts';
 
@@ -75,6 +77,7 @@ function drawNote(m: Model, view: View, s: FootingSolved, n: PlanNote, heightMm:
   const source = { elementId: n.footingId, role };
   return [
     line(n.footingId, role, n.line, n.closed, stroke),
+    ...(n.leader ? [line(n.footingId, role, n.leader, false, stroke)] : []),
     ...n.texts.map((t) => ({ kind: 'text', ...t, heightMm, angle: 0, color: stroke.color, source }) as const),
   ];
 }
@@ -100,12 +103,13 @@ export function postMarks(outline: readonly Vec2[]): [Vec2, Vec2][] {
   });
 }
 
-function drawOne(m: Model, view: View, s: FootingSolved): Primitive[] {
+function drawOne(m: Model, view: View, s: FootingSolved, look: DrawLookup): Primitive[] {
   const id = s.footing.id;
   if (!subjectState(m.display, view, footingSubject(m, s.footing)).visible) return [];
   const gx = resolveGraphics(m.display, view, footingFacts(m, s.footing));
   if (!gx.effect.visible) return [];
-  const axis = s.pad ? null : gx.item('footing.axis')?.stroke;
+  // Zemnicí pásek vede v ose pasu, osa by se s ním kryla.
+  const axis = s.pad || earthStroke(m, view, s) ? null : gx.item('footing.axis')?.stroke;
   const post = s.post && gx.item('footing.post')?.stroke;
   return [
     ...footingLines(m)
@@ -119,6 +123,7 @@ function drawOne(m: Model, view: View, s: FootingSolved): Primitive[] {
       ? postMarks(postFoot(m, s.post).outline).map((p) => line(id, 'sloupek nad patkou', p, false, post))
       : []),
     ...drawOpenings(m, view, s),
+    ...drawFoldedSections(m, s, gx, look),
   ];
 }
 
@@ -145,12 +150,14 @@ function drawStairPads(m: Model, view: View): Primitive[] {
     });
 }
 
-export function drawFootings(m: Model, view: View, log?: SkipLog): Primitive[] {
+export function drawFootings(m: Model, view: View, look: DrawLookup, log?: SkipLog): Primitive[] {
   const own = foundation(m)
     .filter((s) => s.footing.storeyId === view.storeyId && s.footing.variant.kind === 'main')
     .map((s) => ({ s, id: s.footing.id }));
   return [
-    ...own.flatMap(each(log, 'footing', ({ s }) => drawOne(m, view, s))),
+    // Pásek pod sklopeným řezem sousedního pasu.
+    ...own.flatMap(each(log, 'footing', ({ s }) => drawEarthStrip(m, view, s))),
+    ...own.flatMap(each(log, 'footing', ({ s }) => drawOne(m, view, s, look))),
     ...drawStairPads(m, view),
     ...group(log, 'footing', () =>
       drawNotes(

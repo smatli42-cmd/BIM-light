@@ -12,7 +12,8 @@ const linkOf = (d: DraftItem) => (d.shape.kind === 'label' ? d.shape.link : unde
 export function withLabelType(d: DraftItem, typeId: Id | null): DraftItem {
   const link = linkOf(d);
   if (!link) return d;
-  const next = { elementId: link.elementId, ...(typeId && { typeId }) };
+  const { typeId: _old, ...rest } = link;
+  const next = { ...rest, ...(typeId && { typeId }) };
   return { ...d, shape: { ...(d as Linked).shape, link: next } };
 }
 
@@ -21,6 +22,12 @@ export const pieceTypeId = (m: Model, elementId: Id): Id | undefined =>
   Object.values(m.drafts)
     .map(linkOf)
     .find((l) => l?.elementId === elementId && l.typeId)?.typeId;
+
+/** Druh typu patří k místu popisky: základ má popis, výšky a pásek zvlášť. */
+export const setSpotType = (m: Model, labels: readonly DraftItem[], typeId: Id | null): Model => ({
+  ...m,
+  drafts: { ...m.drafts, ...Object.fromEntries(labels.map((d) => [d.id, withLabelType(d, typeId)])) },
+});
 
 /** Dá typ popiskám kusů na všech výkresech (i zamčeným – zámek drží polohu); null = výchozí typ projektu. */
 export function setPieceType(m: Model, elementIds: readonly Id[], typeId: Id | null): Model {

@@ -5,10 +5,10 @@ import type { Id } from '../ids/index.ts';
 import type { LabelLine } from '../label/compose.ts';
 import type { LabelLayout } from '../label/layout.ts';
 import type { PieceOutline } from '../label/leader.ts';
-import type { LabelSpot, LabelType } from '../label/types.ts';
+import type { FootingSpot, LabelSpot, LabelType } from '../label/types.ts';
 
-/** Místa popisek, které umí nakreslit řez a pohled; nábytek má popisku vloženou (2D kresba). */
-export type SectionSpot = Exclude<LabelSpot, 'furniture'>;
+/** Místa popisek, které umí nakreslit řez a pohled; nábytek a základ ji mají vloženou (2D kresba). */
+export type SectionSpot = Exclude<LabelSpot, 'furniture' | FootingSpot>;
 
 /** Položka kresby stylu, která popisku v řezu a pohledu zapíná (výchozí vypnuté). */
 export const SECTION_SPOT_ITEM = {

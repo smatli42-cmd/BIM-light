@@ -1,6 +1,6 @@
 // Posun popisky od středu jejího prvku (docs/navrh-editor-popisek.md, kap. 6 a P5): popiska nábytku je vložená do
 // výkresu a posouvá se sama, popisky oken, dveří a stěn v řezu a pohledu kreslí prvek a posun drží výkres.
-import { pieceOutline } from '../../furniture/piece-outline.ts';
+import { linkedOutline } from '../../furniture/linked-outline.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { withLabelOffset } from '../../section-label/offsets.ts';
@@ -50,7 +50,7 @@ function moveOwn(m: Model, p: MoveParams, own: readonly (readonly [Id, SectionSp
 
 function movePiece(m: Model, d: LinkedLabel, offset: Vec2 | null): Model {
   const { x, y } = offset ?? { x: 0, y: 0 };
-  const at = pieceOutline(m, d.shape.link.elementId, d.owner)?.center ?? d.shape.tip;
+  const at = linkedOutline(m, d.shape.link, d.owner)?.center ?? d.shape.tip;
   return putDraft(m, { ...d, shape: { ...d.shape, tip: at, elbow: { x: at.x + x, y: at.y + y } } });
 }
 

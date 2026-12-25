@@ -5,7 +5,7 @@ import type { DraftItem, LabelLink } from '../drafting/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { linkedLabelText } from './label.ts';
-import { pieceOutline } from './piece-outline.ts';
+import { linkedExists, linkedOutline } from './linked-outline.ts';
 import { isTagShape } from './tag.ts';
 
 const same = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y) < 1e-6;
@@ -19,8 +19,7 @@ function untouched(before: Model, d: DraftItem): boolean {
 
 /** Popiska kusu, který tímhle příkazem zmizel: uloží se poslední živý text. */
 function lastText(before: Model, m: Model, d: DraftItem, link: LabelLink): DraftItem | null {
-  const exists = (x: Model) => !!(x.cabinets?.[link.elementId] ?? x.items?.[link.elementId]);
-  if (exists(m) || !exists(before)) return null;
+  if (linkedExists(m, link) || !linkedExists(before, link)) return null;
   const text = linkedLabelText(before, link);
   return text && d.shape.kind === 'label' && d.shape.text !== text
     ? { ...d, shape: { ...d.shape, text } }
@@ -35,7 +34,7 @@ export function followLabels(before: Model, m: Model): Model {
     if (!isTagShape(s) || !s.link) continue;
     const last = lastText(before, m, d, s.link);
     if (last) moved[d.id] = last;
-    const c = pieceOutline(m, s.link.elementId, d.owner)?.center;
+    const c = linkedOutline(m, s.link, d.owner)?.center;
     if (!c || same(c, s.tip)) continue;
     const elbow = untouched(before, d)
       ? { x: s.elbow.x + c.x - s.tip.x, y: s.elbow.y + c.y - s.tip.y }

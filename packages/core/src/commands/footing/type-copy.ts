@@ -17,5 +17,6 @@ export function copied(m: Model, from: FootingType, newId: IdGenerator): Footing
     name: freeFootingTypeName(m, `${from.name} (kopie)`),
     mark: freeFootingMark(m, from.mark),
     parts: from.parts.map((p) => ({ ...p, id: newId() })),
+    ...(from.cover && { cover: from.cover.map((l) => ({ ...l, id: newId() })) }),
   };
 }

@@ -73,17 +73,18 @@ function seenInSection(m: Model, sectionId: Id, elementId: Id | undefined): bool
   return !!s && !!elementId && pieceSeen(m, s, elementId, sectionLabeling(m, sectionId).sight);
 }
 
-function furnitureRows(m: Model, owner: DraftOwner | null, elementId: Id | undefined) {
+function linkedRows(m: Model, owner: DraftOwner | null, elementId: Id | undefined) {
   return linked(m, owner).flatMap((d) => {
     const s = liveDraft(m, d).shape;
     if (!isTagShape(s) || (elementId && s.link?.elementId !== elementId)) return [];
     const l = furnitureTagLayout(s, ownerScale(m, d.owner));
     return {
       id: d.id,
-      target: 'furniture',
+      target: spotTarget(s.link?.spot ?? 'furniture'),
+      ...(s.link?.spot && { spot: s.link.spot }),
       owner: d.owner,
       elementId: s.link?.elementId,
-      ...rowInfo(m, 'furniture', s.link?.typeId, l, s.leader),
+      ...rowInfo(m, s.link?.spot ?? 'furniture', s.link?.typeId, l, s.leader),
       rows: tagContent(s).lines.map((x) => x.text),
       at: point(s.elbow),
       ...(d.owner.kind === 'section' && { visible: seenInSection(m, d.owner.sectionId, s.link?.elementId) }),
@@ -158,7 +159,8 @@ export const labelList = defineQuery<ListParams, unknown>({
     'lícem, axis = v ose dveří) a visible = kreslí je některý půdorys podlaží. Značky stěn (target wall) mají side = strana stěny, posouvá je wallTag.move. ' +
     'Se sectionId i popisky oken, dveří a řezaných stěn, které výkres kreslí (zapíná je styl: window.viewTag, ' +
     'door.viewTag, door.viewLabel, wall.sectionTag); moved = posunuté přes label.move. Popiska nábytku v řezu má ' +
-    'visible = kus je tam vidět.',
+    'visible = kus je tam vidět. Popisky základů (target footing, spot = footing popis, footing.level výšky, ' +
+    'footing.earth zemnicí pásek) jsou v půdorysu základů, doplní je foundation.annotate.',
   group: GROUP,
   params: S.object({ storeyId: S.id, sectionId: S.id, elementId: S.id, target: TARGET }, []),
   run(m, p) {
@@ -168,7 +170,7 @@ export const labelList = defineQuery<ListParams, unknown>({
         ? { kind: 'section', sectionId: p.sectionId }
         : null;
     const rows = [
-      ...furnitureRows(m, owner, p.elementId),
+      ...linkedRows(m, owner, p.elementId),
       ...(p.sectionId
         ? sectionRows(m, p.sectionId, p.elementId)
         : [...openingRows(m, p.storeyId, p.elementId), ...wallRows(m, p.storeyId, p.elementId)]),

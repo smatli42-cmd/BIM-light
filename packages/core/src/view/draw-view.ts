@@ -17,12 +17,10 @@ import { visibleWalls } from './visible-walls.ts';
 import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { scopeOf, scopeShows } from '../layered/scope.ts';
 import { drawProjected, drawRefLine, filterLayers } from '../wall/draw-extras.ts';
-import type { DrawLookup } from '../wall/draw-hatch.ts';
 import { modelAtCut } from '../wall/band-model.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
-import { annotationState, styleOfView } from './effective.ts';
-import { scaleHatch } from '../hatch/scale.ts';
-import type { Hatch } from '../hatch/types.ts';
+import { annotationState } from './effective.ts';
+import { drawLookup } from './draw-lookup.ts';
 import type { View } from './types.ts';
 import { viewShows } from './hidden.ts';
 import { hasExcluded } from '../group/excluded.ts';
@@ -84,22 +82,6 @@ export const isDimensionVisible = (model: Model, view: View, d: Dimension): bool
   isFootingDimension(d) === (view.kind === 'foundation') &&
   annotationState(model.display, view, { kind: 'dimension' }, d.annotationLayerId).visible &&
   viewShows(model, view, d.id);
-
-/** Materiály a šrafy projektu pro kresbu (šrafy v měřítku šraf stylu). */
-function drawLookup(model: Model, view: View): DrawLookup {
-  const k = styleOfView(model.display, view).hatchScale ?? 1;
-  const scaled = new Map<string, Hatch | undefined>();
-  return {
-    material: (id) => model.materials[id],
-    hatch: (id) => {
-      if (!scaled.has(id)) {
-        const h = model.display.hatches[id];
-        scaled.set(id, h && scaleHatch(h, k));
-      }
-      return scaled.get(id);
-    },
-  };
-}
 
 function drawWalls(model: Model, view: View): Primitive[] {
   const vis = visibleWalls(model, view);

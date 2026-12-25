@@ -17,6 +17,7 @@ import { linkedLabelText } from '../../furniture/label.ts';
 import { cleanFontName } from '../../style/drawing-font.ts';
 import { styleTextSettings } from '../../style/text-settings.ts';
 import { labelTypesOf } from '../../label/registry.ts';
+import { spotTarget } from '../../label/types.ts';
 import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -110,12 +111,14 @@ export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): Dr
   return { ...s, text, height, ...font };
 }
 
-/** Navázaná popiska nábytku (I1c): kus musí existovat, uložený text = aktuální text z údajů kusu. */
+/** Navázaná popiska nábytku nebo základu (I1c): prvek musí existovat, uložený text = aktuální text z údajů kusu. */
 function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, link: LabelLink) {
-  const own = link.typeId ?? pieceTypeId(m, link.elementId);
-  if (own && labelTypesOf(m.display)[own]?.target !== 'furniture')
-    fail('not-found', `Typ popisky nábytku ${own} neexistuje`);
-  const to: LabelLink = { elementId: link.elementId, ...(own && { typeId: own }) };
+  // Základ má víc popisek různého obsahu, vlastní typ jedné proto ostatní nepřebírají.
+  const own = link.typeId ?? (link.spot ? undefined : pieceTypeId(m, link.elementId));
+  if (own && labelTypesOf(m.display)[own]?.target !== spotTarget(link.spot ?? 'furniture'))
+    fail('not-found', `Typ popisky ${own} pro tento druh prvku neexistuje`);
+  const { typeId: _t, ...place } = link;
+  const to: LabelLink = { ...place, ...(own && { typeId: own }) };
   // Smazaný kus: vazba i poslední text zůstanou (popiska jde dál upravit); nová vazba se ověří v draft.create.
   const live = linkedLabelText(m, to) ?? s.text;
   // leader null = podle typu popisky, neukládá se.

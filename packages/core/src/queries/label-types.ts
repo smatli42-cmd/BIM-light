@@ -48,7 +48,7 @@ export const labelTypeList = defineQuery<{ target?: LabelTarget }, unknown>({
   name: 'labelType.list',
   label: 'Typy popisek',
   description:
-    'Typy popisek nábytku, oken, dveří a stěn v projektu: id, název, isDefault (výchozí pro druh; u dveří defaultPlaces: ' +
+    'Typy popisek nábytku, oken, dveří, stěn a základů v projektu: id, název, isDefault (výchozí pro druh; u dveří defaultPlaces: ' +
     'axis = v ose dveří, tag = kolečko), řádky (text s poli v závorkách, umístění), tvar, velikost a písmo v mm na ' +
     'papíře, pero, odkazová čára a usage (kolik popisek typ používá a na kterých výkresech; hidden = kolik jich ' +
     'styly teď nekreslí). Změna labelType.update, výběr typu label.setType, výchozí labelType.setDefault.',
@@ -64,7 +64,7 @@ export const labelTypeFields = defineQuery<{ target?: LabelTarget; elementId?: I
   name: 'labelType.fields',
   label: 'Pole popisky',
   description:
-    'Pole, která jde dát do řádku popisky (stejná jako ve výpisu nábytku, u oken, dveří a stěn v jejich výkazu): klíč, název, jednotka, skupina a podle ' +
+    'Pole, která jde dát do řádku popisky (stejná jako ve výpisu nábytku, u oken, dveří, stěn a základů v jejich výkazu): klíč, název, jednotka, skupina a podle ' +
     'čeho se dá zapsat podmínka řádku. S elementId i hodnota u toho prvku.',
   group: GROUP,
   params: S.object({ target: TARGET, elementId: S.id }, []),

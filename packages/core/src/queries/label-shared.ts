@@ -5,7 +5,7 @@ import { LABEL_TARGETS, type LabelSpot } from '../label/types.ts';
 
 export const TARGET = S.enumOf(
   LABEL_TARGETS,
-  'druh prvku: furniture = nábytek, window = okna, door = dveře, wall = stěny',
+  'druh prvku: furniture = nábytek, window = okna, door = dveře, wall = stěny, footing = základy',
 );
 export const GROUP = 'Popisky';
 export const r1 = (v: number) => Math.round(v * 10) / 10;

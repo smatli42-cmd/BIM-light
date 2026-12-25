@@ -1,5 +1,5 @@
 // Skupina vrstev Základy (návrh základů 3.11): kořen a podkategorie Pasy a Patky. Prostupy přijdou s prvním
-// prostupem, podkladní vrstvy a zemnič se svými prvky. Skupina přijde s prvním základem (footing/follow.ts). Stálá id – doplnění do
+// prostupem, Zemnič s prvním typem se zemnicím páskem. Skupina přijde s prvním základem (footing/follow.ts). Stálá id – doplnění do
 // každého projektu dá stejný výsledek.
 import type { Id } from '../../ids/index.ts';
 import type { DisplaySettings, Layer } from '../types.ts';
@@ -15,6 +15,15 @@ const OPENINGS: Layer = {
   key: 'foundations.openings',
   parentId: FOUNDATION_LAYER_ID,
   match: { kinds: ['footing'], shapes: ['opening'] },
+};
+
+const EARTH: Layer = {
+  ...OWN,
+  id: treeLayerId('foundations.earth'),
+  name: 'Zemnič',
+  key: 'foundations.earth',
+  parentId: FOUNDATION_LAYER_ID,
+  match: { kinds: ['footing'], shapes: ['earth'] },
 };
 
 const BASE: readonly Layer[] = [
@@ -36,8 +45,11 @@ const BASE: readonly Layer[] = [
   },
 ];
 
-export function withFoundationLayer(d: DisplaySettings, openings = false): DisplaySettings {
-  const LAYERS = openings ? [...BASE, OPENINGS] : BASE;
+export function withFoundationLayer(
+  d: DisplaySettings,
+  has: { readonly openings?: boolean; readonly earth?: boolean } = {},
+): DisplaySettings {
+  const LAYERS = [...BASE, ...(has.openings ? [OPENINGS] : []), ...(has.earth ? [EARTH] : [])];
   const own = LAYERS.filter((l) => !d.layers[l.id]);
   if (!own.length) return d;
   const add = Object.fromEntries(own.map((l) => [l.id, l]));

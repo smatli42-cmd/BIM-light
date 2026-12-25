@@ -5,6 +5,7 @@ import { polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { footingCandidates, wallPlace } from '../footing/candidates.ts';
 import { footingLikeOn, foundationRules, postsWithoutFooting, unsupportedWalls } from '../footing/check.ts';
 import { groundLevel } from '../footing/depth.ts';
+import { earthStripOf, earthText } from '../footing/earth.ts';
 import { excavations } from '../footing/excavation.ts';
 import {
   foundation,
@@ -33,6 +34,17 @@ const padOf = (g: PadGeometry) => {
   return { at: { x: r(g.at.x), y: r(g.at.y) }, angle: round2(g.angle), width: r(width), length: r(length) };
 };
 
+const earthOf = (m: Model, s: FootingSolved) => {
+  const e = earthStripOf(m, s);
+  return (
+    e && {
+      name: earthText(e.strip),
+      length: round2(e.length),
+      outlets: (s.footing.earthOutlets ?? []).map(r),
+    }
+  );
+};
+
 /** Pas po délce: odskoky, úseky se stejnou spárou a prostupy (mm od začátku pasu). */
 const alongOf = (m: Model, s: FootingSolved) => {
   const length = r(stripExtentOf(m, s)?.length ?? 0);
@@ -54,6 +66,9 @@ const alongOf = (m: Model, s: FootingSolved) => {
         volume: Math.round(volume * 1e4) / 1e4,
       }),
     ),
+    foldedSections: (s.footing.foldedSections ?? []).map((x) => ({ id: x.id, at: r(x.at) })),
+    earthStrip: earthOf(m, s),
+    covered: s.cover.length > 0,
   };
 };
 
@@ -68,7 +83,8 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
     'top / bottom = horní líc a základová spára nad ±0,000 (mm), belowGround = nejmenší hloubka pod upraveným terénem, axis, ' +
     'offset, ends = volný (free) nebo spojený (joined) konec, length = délka osy, stripLength = celá délka od začátku pasu, od kterého se ' +
     'měří steps (odskoky: at, drop), segments (úseky from–to se spárou bottom) a openings (prostupy: at = osa, width, ' +
-    'height, bottom = dno nad ±0,000, volume m³), parts = části shora dolů (name, ' +
+    'height, bottom = dno nad ±0,000, volume m³), foldedSections (sklopené řezy: at), ' +
+    'earthStrip (zemnicí pásek: name, length m, outlets = vývody od začátku pasu; null = typ ho nemá), covered = má izolaci základu, parts = části shora dolů (name, ' +
     'materiál, width, bottom, top), concrete m³, formwork m², locks = ruční úpravy. total = součty (průnik v rohu ' +
     'jednou). free = nosné stěny nejnižšího podlaží bez základu, partitions = příčky. types = typy základů v projektu.',
   group: 'Základy',
@@ -114,7 +130,11 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
       total: { concrete: round2(total.concrete), formwork: round2(total.formwork) },
       free: c?.bearing ?? [],
       partitions: c?.others ?? [],
-      types: Object.values(m.footingTypes).map(({ id, mark, name, shape }) => ({ id, mark, name, shape })),
+      types: Object.values(m.footingTypes).map(({ id, mark, name, shape, earthStrip, cover }) => ({
+        ...{ id, mark, name, shape },
+        earthStrip: earthStrip ?? null,
+        cover: (cover ?? []).map((l) => ({ ...l, material: m.materials[l.materialId]?.name ?? null })),
+      })),
     };
   },
 });

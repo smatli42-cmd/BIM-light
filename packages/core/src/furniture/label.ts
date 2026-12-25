@@ -8,12 +8,12 @@ import { labelValues } from '../label/fields.ts';
 import { labelTypeFor } from '../label/registry.ts';
 import type { LabelType } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
-import { pieceOutline } from './piece-outline.ts';
+import { linkedOutline } from './linked-outline.ts';
 import { isTagShape, type TagShape } from './tag.ts';
 
 /** Typ popisky a její živé řádky; lines null = kus neexistuje. */
 function linkedLines(m: Model, link: LabelLink): { type: LabelType; lines: LabelLine[] | null } {
-  const { type } = labelTypeFor(m.display, 'furniture', link.typeId);
+  const { type } = labelTypeFor(m.display, link.spot ?? 'furniture', link.typeId);
   const values = labelValues(m, type.target, link.elementId);
   return { type, lines: values && composeLines(type, values) };
 }
@@ -29,7 +29,7 @@ export function liveDraftShape(m: Model, s: DraftShape, owner: DraftOwner): Draf
   if (!isTagShape(s) || !s.link) return s;
   const { type, lines } = linkedLines(m, s.link);
   if (!lines) return { ...s, tag: { type, lines: storedLines(type, s.text), piece: null } } as TagShape;
-  const piece = pieceOutline(m, s.link.elementId, owner);
+  const piece = linkedOutline(m, s.link, owner);
   const live: TagShape = { ...s, text: linesText(lines), tag: { type, lines, piece } };
   return live;
 }

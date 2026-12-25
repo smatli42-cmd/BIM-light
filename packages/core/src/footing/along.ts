@@ -5,7 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { lengthAt, pointAtStation } from '../opening/along.ts';
 import { foundation, stripExtentOf, type FootingSolved } from './foundation.ts';
-import type { Footing, FootingOpening, FootingStep, FootingType } from './types.ts';
+import type { FoldedSection, Footing, FootingOpening, FootingStep, FootingType } from './types.ts';
 
 /** Mezi čím smí ležet odskok (mm od začátku pasu): mezi konci čáry středu, roh a T patří krajnímu úseku. */
 export function stepRange(m: Model, s: FootingSolved): readonly [number, number] | null {
@@ -45,6 +45,27 @@ export function withAlong(
     ...(openings.length && { openings: [...openings].sort(by) }),
   };
 }
+
+/** Pas se sklopenými řezy a vývody zemnicího pásku na nových místech. */
+export function withMarks(
+  f: Footing,
+  sections: readonly FoldedSection[],
+  outlets: readonly { readonly at: number }[],
+): Footing {
+  const { foldedSections: _s, earthOutlets: _o, ...rest } = f;
+  return {
+    ...rest,
+    ...(sections.length && { foldedSections: [...sections].sort((a, b) => a.at - b.at) }),
+    ...(outlets.length && { earthOutlets: outlets.map((x) => x.at).sort((a, b) => a - b) }),
+  };
+}
+
+export const outletsOf = (f: Footing): { readonly at: number }[] =>
+  (f.earthOutlets ?? []).map((at) => ({ at }));
+
+/** Má pas něco, co se měří od jeho začátku? */
+export const hasAlong = (f: Footing): boolean =>
+  !!(f.steps || f.openings || f.foldedSections || f.earthOutlets);
 
 /** Další volné označení PR1, PR2… v projektu. */
 export function freeMark(footings: readonly Footing[]): string {

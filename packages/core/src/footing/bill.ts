@@ -6,6 +6,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
 import { ringLength } from './rings.ts';
 import { wallPlace } from './candidates.ts';
+import { coverParts } from './cover.ts';
+import { earthStripOf, earthText } from './earth.ts';
 import { excavations } from './excavation.ts';
 import { foundation, mergedOutline, type FootingBody, type FootingSolved } from './foundation.ts';
 import { padMain } from './pads.ts';
@@ -26,6 +28,8 @@ export interface FoundationBillRow {
   readonly status: Status;
   readonly variant: VariantRef;
   readonly materialId: Id;
+  /** Materiál slovem, když v knihovně projektu není (zemnicí pásek). */
+  readonly materialName?: string;
   readonly concreteClass: string;
   /** Čistá délka pasu (m); patka a deska ji nemají. */
   readonly length?: number;
@@ -36,6 +40,8 @@ export interface FoundationBillRow {
   readonly sides?: number;
   readonly base?: number;
   readonly pitExtra?: number;
+  /** Plocha izolace základu (m²). */
+  readonly insulation?: number;
 }
 
 const mm = (v: number) => String(Math.round(v));
@@ -124,6 +130,37 @@ function footingRows(
   );
 }
 
+/** Izolace základu po vrstvách a zemnicí pásek. */
+function extraRows(m: Model, s: FootingSolved): FoundationBillRow[] {
+  const { id, storeyId, status, variant } = s.footing;
+  const own = { id, mark: footingMark(m, s.footing), storeyId, status, variant, concreteClass: '' };
+  const cover = coverParts(s.type).flatMap((part, i): FoundationBillRow[] => {
+    const thickness = s.type.cover?.[i]?.thickness ?? 1;
+    const area = s.cover
+      .filter((b) => b.part === part)
+      .reduce((t, b) => t + (polygonsArea(b.shape) * (b.z1 - b.z0)) / thickness, 0);
+    const size = `tl. ${mm(thickness)}`;
+    return area
+      ? [{ ...own, element: 'izolace základu', materialId: part.materialId, size, insulation: area / 1e6 }]
+      : [];
+  });
+  const earth = earthStripOf(m, s);
+  if (!earth) return cover;
+  const { strip, length } = earth;
+  const size = `${mm(strip.width)} × ${mm(strip.thickness)}`;
+  return [
+    ...cover,
+    {
+      ...own,
+      element: `zemnicí pásek ${earthText(strip)}`,
+      materialId: '',
+      materialName: strip.name,
+      size,
+      length,
+    },
+  ];
+}
+
 function slabRows(m: Model, list: readonly FootingSolved[]): FoundationBillRow[] {
   const pits = excavations(m).filter((e) => e.kind === 'pit');
   return slabsOn(m, list).flatMap((slab) => {
@@ -160,7 +197,7 @@ function slabRows(m: Model, list: readonly FootingSolved[]): FoundationBillRow[]
   });
 }
 
-const SUMS = ['length', 'concrete', 'formwork', 'sides', 'base', 'pitExtra'] as const;
+const SUMS = ['length', 'concrete', 'formwork', 'sides', 'base', 'pitExtra', 'insulation'] as const;
 
 /**
  * Zaokrouhlení na dvě místa tak, aby součet řádků téže značky dal přesně zaokrouhlený celek (14,78 m³ jako okno Založit
@@ -193,6 +230,7 @@ export function foundationBill(
   const sides = new Map([...sideAreas(list.filter((s) => !gone(s))), ...sideAreas(list.filter(gone))]);
   return apportioned([
     ...list.flatMap((s) => footingRows(m, s, sides)),
+    ...list.flatMap((s) => extraRows(m, s)),
     ...stairPadRows(m).filter(pass),
     ...slabRows(m, list).filter(pass),
   ]);

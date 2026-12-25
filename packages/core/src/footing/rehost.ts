@@ -4,7 +4,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds } from '../model/update.ts';
-import { freeMark, rebase, setBottom, soleAt, withAlong } from './along.ts';
+import { freeMark, hasAlong, outletsOf, rebase, setBottom, soleAt, withAlong, withMarks } from './along.ts';
 import { solvedFooting, stripExtentOf, type FootingSolved } from './foundation.ts';
 import { footingUnder, foundationRelations } from './resolve.ts';
 import type { Footing, FootingManual, FootingOpening, FootingStep } from './types.ts';
@@ -60,7 +60,8 @@ function splitAlong(
     const to = rebase(before, old, m, s);
     const own = <T extends { readonly at: number }>(list: readonly T[] = []) =>
       list.filter((x) => mine(x.at)).map((x) => ({ ...x, at: to(x.at) }));
-    return withAlong(s.footing, own(old.footing.steps), own(openings));
+    const f = withMarks(s.footing, own(old.footing.foldedSections), own(outletsOf(old.footing)));
+    return withAlong(f, own(old.footing.steps), own(openings));
   };
   const b = part(second, (at) => at > cut);
   return putAll(m, [part(first, (at) => at <= cut), setBottom(b, soleAt(old, cut) - old.floor)]);
@@ -80,7 +81,7 @@ export function splitFooting(before: Model, m: Model, wallId: Id, newWallId: Id,
       [rel]: { id: rel, kind: 'foundation', footingId: copy.id, hostId: newWallId },
     },
   };
-  const old = f.steps || f.openings ? solvedFooting(before, f.id) : null;
+  const old = hasAlong(f) ? solvedFooting(before, f.id) : null;
   return old ? splitAlong(before, out, old, [f.id, copy.id], newId) : out;
 }
 
@@ -108,18 +109,29 @@ function mergeAlong(before: Model, m: Model, keptId: Id, goneId: Id): Model {
   const [kept, gone] = [solvedFooting(before, keptId), solvedFooting(before, goneId)];
   const now = solvedFooting(m, keptId);
   const own = [kept, goneId === keptId ? null : gone].flatMap((s) => (s ? [s] : []));
-  if (!now || !own.some((s) => s.footing.steps || s.footing.openings)) return m;
+  if (!now || !own.some((s) => hasAlong(s.footing))) return m;
+  const marks = own.map((s) => {
+    const to = rebase(before, s, m, now);
+    const at = <T extends { readonly at: number }>(list: readonly T[] = []) =>
+      list.map((x) => ({ ...x, at: to(x.at) }));
+    return { sections: at(s.footing.foldedSections), outlets: at(outletsOf(s.footing)) };
+  });
+  const base = withMarks(
+    now.footing,
+    marks.flatMap((x) => x.sections),
+    marks.flatMap((x) => x.outlets),
+  );
   const openings = own.flatMap((s): FootingOpening[] => {
     const to = rebase(before, s, m, now);
     return (s.footing.openings ?? []).map((o) => ({ ...o, at: to(o.at) }));
   });
-  if (!own.some((s) => s.footing.steps)) return putAll(m, [withAlong(now.footing, [], openings)]);
+  if (!own.some((s) => s.footing.steps)) return putAll(m, [withAlong(base, [], openings)]);
   const levels = own.flatMap((s) => levelsOn(before, s, m, now)).sort((a, b) => a.at - b.at);
   const steps = levels.slice(1).flatMap((x, i): FootingStep[] => {
     const drop = Math.round((levels[i] as Level).bottom - x.bottom);
     return drop ? [{ id: x.id, at: x.at, drop }] : [];
   });
-  const f = withAlong(now.footing, steps, openings);
+  const f = withAlong(base, steps, openings);
   return putAll(m, [setBottom(f, (levels[0] as Level).bottom - now.floor)]);
 }
 

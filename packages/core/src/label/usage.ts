@@ -12,7 +12,7 @@ import { itemVisibleInView } from '../style/items/view-items.ts';
 import { fillKind } from '../window/tags.ts';
 import { SECTION_SPOT_ITEM } from '../section-label/types.ts';
 import { labelTypeFor } from './registry.ts';
-import { LABEL_SPOTS, type LabelSpot, type LabelTarget, type OpeningSpot } from './types.ts';
+import { LABEL_SPOTS, spotTarget, type LabelSpot, type LabelTarget, type OpeningSpot } from './types.ts';
 
 export interface LabelPlace {
   readonly id: Id;
@@ -40,9 +40,9 @@ export interface LabelUsage {
   readonly places: readonly LabelPlace[];
 }
 
-/** Popiska 2D kresby navázaná na prvek a její druh (jen nábytek; okna a dveře mají popisku generovanou). */
+/** Popiska 2D kresby navázaná na prvek a její druh (nábytek, základ; okna a dveře mají popisku generovanou). */
 export const labelTargetOf = (d: DraftItem): LabelTarget | null =>
-  d.shape.kind === 'label' && d.shape.link ? 'furniture' : null;
+  d.shape.kind === 'label' && d.shape.link ? spotTarget(d.shape.link.spot ?? 'furniture') : null;
 
 const planName = (m: Model, storeyId: Id) => `${m.storeys[storeyId]?.name ?? ''} – půdorys`;
 
@@ -102,9 +102,10 @@ class Counter {
   drafts() {
     for (const d of Object.values(this.m.drafts)) {
       if (!labelTargetOf(d) || d.shape.kind !== 'label') continue;
-      const t = this.of('furniture', d.shape.link?.typeId);
+      const t = this.of(d.shape.link?.spot ?? 'furniture', d.shape.link?.typeId);
       t.labelIds.push(d.id);
-      this.put(t, draftOwnerId(d.owner), placeName(this.m, d.owner));
+      const footing = labelTargetOf(d) === 'footing';
+      this.put(t, draftOwnerId(d.owner), placeName(this.m, d.owner) + (footing ? ' základů' : ''));
     }
   }
 

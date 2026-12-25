@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
+import { solveCovers } from './cover.ts';
 import { bodiesOf, breaks, footOf, solveBand, type Band } from './bands.ts';
 import type { FootingRange, PartLevel } from './levels.ts';
 import { solveOpenings, withoutOpenings, type SolvedOpening } from './openings.ts';
@@ -56,6 +57,8 @@ export interface FootingSolved {
   readonly bodies: readonly FootingBody[];
   /** Tělesa po odečtu prostupů: objem, výkaz a 3D (bez prostupů tatáž). */
   readonly net: readonly FootingBody[];
+  /** Vrstvy izolace základu od pasu po spodek stěny (cover.ts); bez izolace prázdné. */
+  readonly cover: readonly FootingBody[];
   /** Začátek a délka pasu s odskoky nebo prostupy (pro ostatní `stripExtentOf`). */
   readonly extent: StripExtent | null;
   /** Úseky se stejnou základovou spárou; bez odskoků jeden. */
@@ -98,6 +101,7 @@ function build(m: Model): FootingSolved[] {
   const other = taken.flatMap((p) => [p.bottom, p.top]).filter((z) => z > low && z < high);
   const zs = [...new Set([...own, ...other])].sort((a, b) => b - a);
   const bands = zs.slice(1).map((z0, i) => solveBand(m, list, taken, z0, zs[i] as number));
+  const covers = solveCovers(m, list);
   return list.map((p, i): FootingSolved => {
     const deep = [...bands].reverse().find((b) => b.items.some((x) => x.index === i))?.shapes[i];
     const { base, stack, ...rest } = p;
@@ -113,6 +117,7 @@ function build(m: Model): FootingSolved[] {
       widths: widthsOf(p),
       bodies,
       net: withoutOpenings(bodies, openings),
+      cover: covers.get(p.footing.id) ?? [],
       segments: segmentsOf(p, i, bands),
       cells: stack?.cells ?? null,
       joints: stack?.cells.slice(1).map((c) => c.from + (p.extent?.start ?? 0)) ?? [],

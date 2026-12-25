@@ -44,6 +44,7 @@ export const defaultSpotsOf = (d: Display, t: LabelType): LabelSpot[] =>
 
 /** Místo, na kterém se typ ukazuje: kde je výchozí, jinak text na čáře v ose dveří a ostatní před lícem. */
 export function homeSpot(d: Display, t: LabelType): LabelSpot {
+  if (t.target === 'footing') return defaultSpotsOf(d, t)[0] ?? 'footing';
   if (t.target !== 'door') return LABEL_SPOTS[t.target][0];
   return defaultSpotsOf(d, t)[0] ?? (t.shape.kind === 'shelf' ? 'door.label' : 'door.tag');
 }

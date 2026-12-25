@@ -21,6 +21,7 @@ import {
   TYPE_SCHEMA,
 } from './shared.ts';
 import { copied, usedBy } from './type-copy.ts';
+import { EXTRA_FIELDS, withExtras, type Extras } from './type-extras.ts';
 
 const MM = { minimum: 0, maximum: 10000 };
 const WIDTH = {
@@ -59,7 +60,7 @@ const PART = S.object(
 );
 
 type PartInput = Omit<FootingPart, 'id' | 'profile'> & { id?: Id; profile?: 'rect' | 'step' };
-export interface Fields {
+export interface Fields extends Extras {
   name?: string;
   mark?: string;
   parts?: PartInput[];
@@ -81,6 +82,7 @@ export const FIELDS = {
   concreteClass: { type: 'string' as const, description: 'třída betonu, např. C16/20 – XC2' },
   pour: S.enumOf(['formwork', 'pit'], 'betonáž do bednění (výkop + 600 mm), nebo do výkopu (pit)'),
   top: S.enumOf(['slab', 'host'], 'výchozí horní líc: slab = pod deskou, host = spodek stěny'),
+  ...EXTRA_FIELDS,
 };
 
 const widthOk = (w: FootingWidth) => ('fixed' in w ? w.fixed > 0 : w.min > 0 || w.left + w.right > -100);
@@ -115,7 +117,7 @@ export function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator)
   const mark = p.mark?.trim();
   if (mark && Object.values(m.footingTypes).some((x) => x.id !== t.id && x.mark === mark))
     fail('invalid', `Značku ${mark} už má jiný typ základu`);
-  return {
+  const next: FootingType = {
     ...t,
     ...(p.top && { top: p.top }),
     name: p.name?.trim() || t.name,
@@ -127,6 +129,7 @@ export function applied(m: Model, t: FootingType, p: Fields, newId: IdGenerator)
     concreteClass: p.concreteClass?.trim() || t.concreteClass,
     pour: p.pour ?? t.pour,
   };
+  return withExtras(m, next, p, newId);
 }
 
 export const footingTypeCreate = defineCommand<Fields & { from?: string }>({

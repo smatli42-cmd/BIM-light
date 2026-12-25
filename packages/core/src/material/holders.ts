@@ -104,7 +104,9 @@ const HOLDERS: Holders = {
   // Části základu (ztracené bednění, pas).
   footingTypes: (t, f) => {
     const parts = t.parts.map((p) => one(p, f));
-    return parts.some((p, i) => p !== t.parts[i]) ? { ...t, parts } : t;
+    const cover = t.cover?.map((l) => one(l, f));
+    const same = parts.every((p, i) => p === t.parts[i]) && !cover?.some((l, i) => l !== t.cover?.[i]);
+    return same ? t : { ...t, parts, ...(cover && { cover }) };
   },
   // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
   // drží materiál přes typ.

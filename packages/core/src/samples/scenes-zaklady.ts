@@ -81,7 +81,7 @@ export const FOUNDATION_CHECK: Sample = {
 };
 
 /** Pergola před domem: dva sloupky s patním plechem 60 mm nad patkou, vaznice a krokve se neřeší. */
-function pergola(c: SampleContext): readonly string[] {
+export function pergola(c: SampleContext): readonly string[] {
   const [typeId = ''] = c.run('beamType.create', {
     name: 'Pergola 140 × 140',
     width: 140,

@@ -27,7 +27,7 @@ export const isTagShape = (s: DraftShape): s is TagShape => s.kind === 'label' &
 
 /** Obsah bez modelu: uložený text ve vestavěném typu. */
 function storedContent(s: TagShape): TagContent {
-  const type = builtinLabelType(BUILTIN_DEFAULTS.furniture) as LabelType;
+  const type = builtinLabelType(BUILTIN_DEFAULTS[s.link?.spot ?? 'furniture']) as LabelType;
   return { type, lines: storedLines(type, s.text), piece: null };
 }
 

@@ -3,6 +3,8 @@ import type { ItemDetail, ItemValue } from '../style/items/types.ts';
 
 const GROUP = 'Základy';
 const ALL = (v: ItemValue): Readonly<Record<ItemDetail, ItemValue>> => ({ coarse: v, medium: v, fine: v });
+/** Barva zemnicího pásku na výkresech základů. */
+const EARTH = '#8a5a00';
 const PLAN = { kind: 'footing', group: GROUP, views: ['plan'] } as const;
 
 export const FOOTING_ITEMS = [
@@ -88,6 +90,34 @@ export const FOOTING_ITEMS = [
     description: 'Půdorys základů: boky sloupku nad patkou, čerchovaně s přetažením přes roh (pero 0,18).',
     line: 'axis',
     defaults: ALL({ visible: true, pen: 2 }),
+  },
+  {
+    ...PLAN,
+    key: 'footing.earth',
+    label: 'Základ – zemnicí pásek',
+    description:
+      'Půdorys základů: zemnicí pásek v ose pasů a kroužky vývodů (čárkovaně, pero 0,35, okrová). Vypnuté = nekreslí se.',
+    line: 'hidden',
+    defaults: ALL({ visible: true, pen: 4, color: EARTH }),
+  },
+  {
+    ...PLAN,
+    key: 'footing.folded',
+    label: 'Základ – sklopený řez',
+    description:
+      'Půdorys základů: obrys příčného řezu pasem sklopeného do výkresu, se šrafou materiálů (pero 0,25).',
+    line: 'projection',
+    defaults: ALL({ visible: true, pen: 3 }),
+  },
+  {
+    kind: 'footing',
+    group: GROUP,
+    views: ['section'],
+    key: 'footing.earthCut',
+    label: 'Základ – zemnicí pásek v řezu',
+    description: 'Řez: průřez zemnicího pásku v pasu nad základovou spárou (plný, okrová).',
+    line: 'projection',
+    defaults: ALL({ visible: true, pen: 2, color: EARTH }),
   },
   {
     kind: 'footing',

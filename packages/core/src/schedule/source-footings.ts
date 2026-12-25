@@ -17,9 +17,9 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
       (!f.statuses.length || f.statuses.includes(x.status)) &&
       (f.variants === 'all' || x.variant.kind === 'main'),
   );
-  return list.map(({ id: _i, storeyId, status, variant, materialId, ...r }) => ({
+  return list.map(({ id: _i, storeyId, status, variant, materialId, materialName, ...r }) => ({
     ...r,
-    material: m.materials[materialId]?.name ?? '',
+    material: m.materials[materialId]?.name ?? materialName ?? '',
     storey: m.storeys[storeyId]?.name ?? '',
     status: STATUS_LABELS[status],
     variant: variantLabel(m, { variant }),
@@ -40,6 +40,7 @@ export const FOOTINGS_SOURCE: ScheduleSourceDef = {
     num('sides', 'Bednění boků', 'm²', 2),
     num('base', 'Podkladní vrstvy', 'm³', 2),
     num('pitExtra', '+3,5 % do výkopu', 'm³', 2),
+    num('insulation', 'Izolace základu', 'm²', 2),
     text('material', 'Materiál'),
     text('concreteClass', 'Třída betonu'),
     text('storey', 'Podlaží'),

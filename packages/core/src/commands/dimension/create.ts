@@ -43,7 +43,7 @@ export const OUTLINE_REF_SCHEMA: JsonSchema = S.object(
         'seznam dává stair.drawing), nebo dílec skříně cabinet (ownerId = skříň, boardId = dílec z ' +
         'cabinet.list; hrana 0–3 obrys dílce: čelo, pravý bok, záda, levý bok, 4 = osa po šířce, 5 = osa po ' +
         'hloubce – střednice boku či příčky; bod 0–3 rohy), nebo základ footing v půdorysu základů (jen hrana: 0 levý bok, ' +
-        '1 pravý bok, 2 a 3 čela, 4 osa)',
+        '1 pravý bok, 2 a 3 čela, 4 osa, 5 a 6 levý a pravý bok ztraceného bednění)',
     ),
     ownerId: S.id,
     boardId: { type: 'string', description: 'dílec skříně (jen outline cabinet)' },

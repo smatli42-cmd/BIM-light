@@ -13,6 +13,7 @@ import type { Slab } from '../slab/types.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
+import { coverParts } from './cover.ts';
 import { footingFacts, footingSubject } from './facts.ts';
 import { foundation, type FootingBody, type FootingSolved } from './foundation.ts';
 import type { SolvedOpening } from './openings.ts';
@@ -63,8 +64,9 @@ function openingCut(o: SolvedOpening, f: SectionFrame): Vec2[][] {
 /** Řezané kusy základu: jeden na materiál části a úsek čáry řezu. */
 export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const holes = s.openings.flatMap((o) => openingCut(o, f));
-  return s.type.parts.flatMap((part) => {
-    const boxes = s.bodies
+  const cover = coverParts(s.type);
+  return [...s.type.parts, ...cover].flatMap((part) => {
+    const boxes = [...s.bodies, ...s.cover]
       .filter((b) => b.part === part)
       .flatMap((b) => lineIntervals(f, rings(b)).map(([u0, u1]) => rect(u0, b.z0, u1, b.z1)));
     const solid = unionRings(boxes);
@@ -78,7 +80,7 @@ export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRang
         {
           elementId: s.footing.id,
           materialId: part.materialId,
-          core: true,
+          core: !cover.includes(part),
           shapes,
           band: horizontal(Math.min(...us), Math.max(...us), z0, z1 - z0),
         },
