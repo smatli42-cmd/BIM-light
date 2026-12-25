@@ -39,6 +39,15 @@ Ukázka `?ukazka=situace-site`. Bez přepínače: měnil se formát dat. Schvál
 - **Přenos:** PDF má vrstvy *Inženýrské sítě*, *Polohopis* a *Přípojky*, IFC potrubí a kabel (`IfcPipeSegment`,
   `IfcCableSegment`).
 
+## Hotovo – S4 ochrany a omezení v místě (2026-12-25, SCHEMA 166, náhled `situace-s4`, čeká na schválení)
+
+Ukázka `?ukazka=situace-omezeni`. Bez přepínače: mění se formát dat.
+
+- Okno *Ochrany a omezení v místě* podle makety `OM1`, otevírá se z info boxu situace. 13 řádků, 34 dotazů na 5 serverů.
+- Příkazy `site.setLimits` a `situace.placeLimits`, dotaz `site.limits`, nástroj mostu `site_fetchLimits`.
+- Výkaz *Ochrany a omezení v místě* na výkrese: zdroj a den u řádku, pod ním upozornění.
+- Číslo formátu se před sloučením srovná s náhledy `teren-t1c` a `zaklady-z3`.
+
 ## Ověřeno před S3 (25. 12. 2026)
 
 **Ochranná pásma** v úplném znění na zakonyprolidi.cz. V programu jsou jako data (`site-plan/zones.ts`).
@@ -168,8 +177,26 @@ na stranu, asi 6 MB).
 46. **V projektu bez sítí a přípojek** zůstává pořadí skupin z S1, přípojky jsou až za podklady.
 47. **Sítě v ukázce jsou vymyšlené** v barvách technické mapy, protože licence skutečných není doložená.
 
+### S4
+
+48. **„Ne“ jen když odpověděly všechny služby řádku.** Chybová odpověď, prázdná odpověď bez seznamu i chybějící údaj jsou
+    „nezjištěno“. Najde-li něco jen část služeb, text řekne, co zjištěno není.
+49. **Archeologie:** ÚAN I a II je „ano“, ÚAN III a IV jen informace, protože nález nejde nikdy vyloučit.
+50. **Ptá se na řešené pozemky**, bez nich na stavbu. Obrys je o 0,5 m menší, aby se nepočítal soused za hranicí.
+51. **Výpadek na stejném místě nechá starší údaj** s jeho dnem; na jiném místě se seznam nahradí celý. Ruční zápis přes
+    příkaz služba nepřepíše.
+52. **Okno se otevře bez dotazu.** Dokud seznam není, je hlavní tlačítko *Zjistit* místo *Hotovo*. Zavření během
+    zjišťování nic neuloží.
+53. **Vložit do výkresu** je nabídka: nový výkres, nebo některý z projektu. Kde seznam už je, výkres se jen otevře.
+54. **Názvy řádků** „Památková zóna nebo rezervace“ a „Památkové ochranné pásmo“ jsou širší než na maketě, protože
+    služba vrací obojí. Navíc je řádek BPEJ (je v zadání, na maketě chybí).
+55. **Spolehlivost** stojí u zdroje („NPÚ · nezávazné“), sloupec je proto širší než na maketě.
+56. **Licence NPÚ zůstává otevřená**, služba ji neuvádí; v okně i na výkrese je jen zdroj.
+57. **Zásah do `terrain/`** je jen připojení: pole v datech místa, kontrola souboru a povolené adresy.
+
 ## Zatím nejde
 
-- Etapy S4 a S5: ochrany v místě, okolní domy, zpevněné plochy.
+- Etapa S5: okolní domy, zpevněné plochy.
+- Územní plán (jen odkaz), památky UNESCO; ruční úprava řádku ochran v okně (jde příkazem `site.setLimits`).
 - Šachty, sklon a výškový průběh přípojky; pásmo stávajících sítí z obrázku (jejich osa není v datech).
 - Vlastní obrázek jako podklad.

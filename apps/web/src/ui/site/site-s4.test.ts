@@ -71,6 +71,16 @@ it('navrh-situace S4 2: bez internetu to okno řekne a starý seznam zůstane', 
   expect(s.model.site?.limits).toEqual(before);
 });
 
+it('navrh-situace S4 2: starší údaj, který služba teď nepotvrdila, to u sebe řekne i tentýž den', async () => {
+  const s = sample();
+  const { f } = open(s, (u) => u.includes('geoportal.npu.cz'));
+  await f.find();
+  const zone = f.lines.find((l) => l.kind === 'zone');
+  expect(zone?.state).toBe('yes');
+  expect(zone?.older).toBe('teď nezjištěno, údaj z 25. 12. 2026');
+  expect(f.lines.find((l) => l.kind === 'tree')?.older).toBeNull();
+});
+
 it('navrh-situace S4: zavření uprostřed zjišťování nic neuloží', async () => {
   const { s } = empty();
   const { f } = open(s);

@@ -14,7 +14,7 @@ export function drawNotes(
   look: SheetLook,
   id: Id,
 ): { mask: Primitive; texts: Primitive[] } {
-  const h = look.g.labelHeight;
+  const h = look.g.valueHeight;
   const step = h * 1.7;
   const lines = notes.flatMap((t) => wrap(t, h, width));
   const bottom = top - step * (lines.length + 0.5);

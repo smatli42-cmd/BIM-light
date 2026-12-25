@@ -50,7 +50,7 @@ function Row({ l }: { l: ShownLimit }) {
       <Value l={l} />
       <small>
         {[l.row ? sourceName(l.row) : def.source.name, trust].filter(Boolean).join(' · ')}
-        {l.older && <i>údaj z {l.older}</i>}
+        {l.older && <i>{l.older}</i>}
       </small>
     </div>
   );

@@ -19,7 +19,6 @@ async function openLimits(page: Page) {
   await page.goto('./?ukazka=situace-omezeni');
   await page.getByTestId('ct-views').click();
   await page.getByTestId('saved-view').filter({ hasText: 'Koordinační situace' }).click();
-  await page.getByTestId('ib-group-sit-ochrany-head').click();
   await page.getByTestId('limits-open').click();
   await expect(page.getByTestId('limits-dialog')).toBeVisible();
 }
@@ -42,7 +41,7 @@ test('navrh-situace S4 1, 2: seznam z projektu bez dotazu, po Zjistit znovu mlč
   await page.getByTestId('limits-find').click();
   await expect(page.getByTestId('limits-find')).toHaveText('Zjistit znovu');
   await expect(page.getByTestId('limit-tree')).toHaveAttribute('data-state', 'no');
-  await expect(page.getByTestId('limit-zone')).toContainText('údaj z 25. 12. 2026');
+  await expect(page.getByTestId('limit-zone')).toContainText('teď nezjištěno, údaj z 25. 12. 2026');
   expect(asked.length).toBeGreaterThan(20);
 });
 
@@ -53,6 +52,6 @@ test('navrh-situace S4 3: seznam vložím na výkres, je tam zdroj i den', async
   await expect(page.getByTestId('limits-place-sheet').filter({ hasText: 'už tam je' })).toHaveCount(1);
   await page.getByTestId('limits-place-new').click();
   await expect(page.getByTestId('limits-dialog')).toHaveCount(0);
-  await expect(page.getByTestId('infobox')).toContainText('Ochrany a omezení');
+  await expect(page.getByTestId('infobox-head')).toContainText('Ochrany a omezení');
   expect(asked).toEqual([]);
 });
