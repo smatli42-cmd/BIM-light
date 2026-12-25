@@ -55,4 +55,4 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
 | Široký panel: seznam vlevo, stránka vpravo | shoda | – |
 | Úzká paleta zkratek | shoda | zkratka, která na vybranou věc nejde, je šedá; LED u stolu přidá etapa 7 |
 | Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty, stůl | dnešní pole v nové kostře | podobu z makety dostanou etapy 3, 5 a 6 |
-| Díly z AI, Šablony a atypy | rozcestník do dnešních míst | etapa 3 a 4 |
+| Díly z AI, Šablony a atypy | rozcestník do dnešních míst | etapy 3 a 4 |
