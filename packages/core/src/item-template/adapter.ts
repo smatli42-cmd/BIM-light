@@ -102,7 +102,7 @@ let cachedWith = solidKernelVersion();
 const NO_PROFILES: TemplateProfiles = {};
 
 /** Díl nábytku: k čemu slouží a jak převezme rozměry (STAV-tvary-3d D). */
-function partFields(t: CustomTemplate): Pick<ItemTemplate, 'front' | 'part'> {
+function partFields(t: CustomTemplate): Pick<ItemTemplate, 'front' | 'part' | 'panel'> {
   const mount = partMountOf(t);
   if (!mount) return {};
   const part = {
@@ -110,7 +110,8 @@ function partFields(t: CustomTemplate): Pick<ItemTemplate, 'front' | 'part'> {
     takes: takesOf(t),
     fit: (p: ItemParams, want: Partial<Record<TakeSide, number>>) => fitTakes(t, p, want),
   };
-  return { ...(mount === 'front' && { front: true }), part };
+  const { mount: _, ...panel } = part;
+  return { ...(mount === 'front' && { front: true }), part, ...(mount === 'upholstery' && { panel }) };
 }
 
 /** Vlastní šablona jako `ItemTemplate` (jedna instance na objekt šablony a profilů projektu). */

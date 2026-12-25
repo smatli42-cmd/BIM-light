@@ -43,6 +43,7 @@ const upholstery = (p: Pattern): CustomTemplateDef => ({
     mm('podklad', 'Podklad (0 = přímo na desku)', 0, 0, 30),
     ...(p.params ?? []),
     mm('zaoblení', 'Zaoblení hran', p.radius, 3, 60),
+    mm('rohy', 'Zaoblení rohů (0 = jako hrany)', 0, 0, 1000),
   ],
   derived: [
     // Zaoblení a prošití se podřídí tenké pěně a malé ploše, ať změna desky díl nerozbije.
@@ -50,6 +51,7 @@ const upholstery = (p: Pattern): CustomTemplateDef => ({
       key: 'r',
       formula: `min(zaoblení, pěna - 4, 0.4 * šířka, 0.4 * výška${p.room ? `, ${p.room}` : ''})`,
     },
+    { key: 'roh', formula: 'min(rohy, šířka / 2 - 2, výška / 2 - 2)' },
     ...(p.pitch ? [{ key: 'hloubka', formula: 'min(prošití, pěna - 6)' }] : []),
   ],
   roles: [...ROLES, ...(p.roles ?? [])],
@@ -57,7 +59,7 @@ const upholstery = (p: Pattern): CustomTemplateDef => ({
     {
       ...{ id: 'c', name: 'Čalounění', role: 'foam' },
       shape: {
-        ...{ kind: 'cushion', axis: 'y', pattern: p.pattern, radius: 'r' },
+        ...{ kind: 'cushion', axis: 'y', pattern: p.pattern, radius: 'r', corner: 'roh' },
         ...(p.pitch !== undefined && { pitch: p.pitch, depth: 'hloubka' }),
         base: { role: 'board', t: 'podklad' },
         cover: { role: 'fabric', t: 2 },

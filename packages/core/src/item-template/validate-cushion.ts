@@ -33,6 +33,8 @@ export function cushionIssues(s: CushionShape, path: string, roles: readonly str
       message: `vzor „${String(s.pattern)}“ – ${known.join(', ')}${didYouMean(String(s.pattern), known)}`,
     });
   if (!isFormula(s.radius)) out.push({ path: `${path}.radius`, message: 'chybí zaoblení radius' });
+  if (s.corner !== undefined && !isFormula(s.corner))
+    out.push({ path: `${path}.corner`, message: 'zaoblení rohů je vzorec nebo číslo' });
   const p = s.pitch;
   const two = Array.isArray(p) && p.length === 2 && p.every(isFormula);
   if (p === undefined ? s.pattern !== 'plain' : !two && !isFormula(p))

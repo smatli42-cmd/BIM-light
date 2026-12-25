@@ -3,6 +3,7 @@
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { at, flipTriangles, type TriMesh } from '../mesh/index.ts';
+import { hasCorner, inCorner } from './cushion-corner.ts';
 import type { Relief } from './cushion-relief.ts';
 
 /** Rozměry těla: líc w × h, celková tloušťka, podklad pod pěnou a zaoblení. */
@@ -12,6 +13,8 @@ export interface BodySize {
   readonly thickness: number;
   readonly base: number;
   readonly radius: number;
+  /** Zaoblení rohů při pohledu na líc; nejvýš `radius` = roh drží jen zaoblení hran. */
+  readonly corner: number;
 }
 
 /** Místo na obvodu: bod sítě líce a směr ven. */
@@ -19,6 +22,8 @@ export interface RimSpot {
   readonly node: number;
   readonly p: Vec2;
   readonly dir: Vec2;
+  /** Místo bez zaoblení rohů – v něm platí hloubka prošití. */
+  readonly raw: Vec2;
 }
 
 const RIGHT = Math.PI / 2;
@@ -27,14 +32,15 @@ export const arcParts = (r: number): number =>
   r < 0.5 ? 0 : Math.min(6, Math.max(2, Math.ceil(Math.sqrt(r))));
 
 /** Obvod líce proti směru hodin; roh se vějířem směrů. */
-export function rimOf(f: Relief, radius: number): RimSpot[] {
+export function rimOf(f: Relief, s: BodySize): RimSpot[] {
   const [nu, nv] = [f.us.length - 1, f.vs.length - 1];
-  const spot = (i: number, j: number, a: number): RimSpot => ({
-    node: i * (nv + 1) + j,
-    p: { x: at(f.us, i), y: at(f.vs, j) },
-    dir: { x: Math.cos(a), y: Math.sin(a) },
-  });
-  const parts = arcParts(radius);
+  const spot = (i: number, j: number, a: number): RimSpot => {
+    const raw = { x: at(f.us, i), y: at(f.vs, j) };
+    const dir = { x: Math.cos(a), y: Math.sin(a) };
+    return { node: i * (nv + 1) + j, raw, dir, ...inCorner(s, raw) };
+  };
+  // Vlastní zaoblení rohu má směr v každém bodě obvodu, vějíř v rohu nepotřebuje.
+  const parts = hasCorner(s) ? 0 : arcParts(s.radius);
   const corner = (i: number, j: number, from: number) =>
     parts
       ? Array.from({ length: parts + 1 }, (_, q) => spot(i, j, from + (RIGHT * q) / parts))
@@ -58,7 +64,7 @@ export function rimPoint(s: BodySize, f: Relief, q: RimSpot, a: number, inset: n
   const r = s.radius - inset;
   const full = s.thickness - s.radius + r * Math.cos(a);
   const reach = Math.max(0, r) * Math.sin(a);
-  return { x: q.p.x + q.dir.x * reach, y: q.p.y + q.dir.y * reach, z: sunk(s, f, q.p, full) };
+  return { x: q.p.x + q.dir.x * reach, y: q.p.y + q.dir.y * reach, z: sunk(s, f, q.raw, full) };
 }
 
 /** Výška po prošití: stlačí se jen pěna nad podkladem. */
@@ -96,7 +102,7 @@ function faceTriangles(f: Relief): number[] {
 /** Povrch od líce po spodní okraj ve výšce `bottom`. */
 function surface(s: BodySize, f: Relief, rim: readonly RimSpot[], inset: number, bottom: number): Surface {
   const points: Vec3[] = f.us.flatMap((x) =>
-    f.vs.map((y) => ({ x, y, z: sunk(s, f, { x, y }, s.thickness - inset) })),
+    f.vs.map((y) => ({ ...inCorner(s, { x, y }).p, z: sunk(s, f, { x, y }, s.thickness - inset) })),
   );
   const triangles = faceTriangles(f);
   const rings: number[][] = [rim.map((q) => q.node)];
@@ -168,7 +174,8 @@ export function baseRing(s: BodySize, f: Relief, rim: readonly RimSpot[], inset:
   const r = Math.max(0, s.radius - inset);
   const [nu, nv] = [f.us.length - 1, f.vs.length - 1];
   const corners = new Set([0, nv, nu * (nv + 1), nu * (nv + 1) + nv]);
+  const round = hasCorner(s);
   return rim
-    .filter((q) => corners.has(q.node))
+    .filter((q) => corners.has(q.node) || (round && !!inCorner(s, q.raw).dir))
     .map((q) => ({ x: q.p.x + q.dir.x * r, y: q.p.y + q.dir.y * r }));
 }

@@ -16,12 +16,13 @@ export const CUSHION_PATTERN_NAMES: Readonly<Record<CushionPattern, string>> = {
 
 /** Popis tvaru pro AI (itemTemplate.language). */
 export const CUSHION_HELP =
-  '{ kind: "cushion", axis, pattern, pitch, depth, radius, base, cover, buttons, piping } – měkký prošívaný povrch ' +
+  '{ kind: "cushion", axis, pattern, pitch, depth, radius, corner, base, cover, buttons, piping } – měkký prošívaný povrch ' +
   '(sedák, opěrák, čelo postele, stěnový panel) v kvádru dílu dx × dy × dz: rovná spodní plocha je na začátku osy ' +
   'axis, měkký líc na jejím konci (sedák axis z, opěrák y). pattern plain = hladký, vertical = kanály se švy podél ' +
   'druhé příčné osy, horizontal = podél první, squares = prošité čtverce, diamonds = kosočtverce; pitch = rozteč ' +
   'prošití (vzorec, nebo [podél první, podél druhé osy]), upraví se na celý počet dílků, takže na kraji nezbude ' +
-  'proužek; depth = hloubka prošití, radius = zaoblení hran i rohů (nejvýš polovina rozteče a tloušťka pěny). Role ' +
+  'proužek; depth = hloubka prošití, radius = zaoblení hran i rohů (nejvýš polovina rozteče a tloušťka pěny), corner = větší zaoblení rohů při ' +
+  'pohledu na líc (nejvýš polovina kratší strany; 0 nebo chybí = jen radius). Role ' +
   'dílu = pěna; base { role, t } = podkladní deska pod pěnou, cover { role, t } = potah přes líc i boky (běžně t 2), ' +
   'buttons { role, d } = knoflíky v křížení švů (jen squares a diamonds), piping { role, d } = lem po obvodu líce; ' +
   'míra 0 vrstvu vypne. Rozměry dílu jsou celá obálka i s podkladem a lemem. Bez vrstev je to jedno měkké těleso; ' +
@@ -53,6 +54,8 @@ export interface CushionShape {
   readonly depth?: Formula;
   /** Zaoblení hran a rohů. */
   readonly radius: Formula;
+  /** Zaoblení rohů při pohledu na líc; chybí nebo menší než `radius` = jen zaoblení hran. */
+  readonly corner?: Formula;
   /** Podkladní deska pod pěnou (0 = bez ní). */
   readonly base?: CushionLayer;
   /** Potah přes pěnu i hrany podkladu. */
@@ -82,6 +85,8 @@ export interface CushionInfo {
   /** Průměr a délka lemu (0 = bez lemu). */
   readonly piping: number;
   readonly pipingLength: number;
+  /** Zaoblení rohů (jen když je větší než zaoblení hran). */
+  readonly corner?: number;
 }
 
 /** Výchozí materiál role v měkkém povrchu (klíč knihovny materiálů); jiná role ho nemá. */

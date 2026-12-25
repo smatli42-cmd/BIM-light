@@ -1,6 +1,7 @@
 // Reliéf prošití (STAV-calouneni 4): dělení líce na síť bodů, hloubka prošití v bodě, švy a místa knoflíků. Počet
 // dílků vyjde z rozměru a rozteče, krajní dílek je vždy celý – proužek na kraji nevznikne.
 import type { Vec2 } from '../geometry/index.ts';
+import { cornerLines } from './cushion-corner.ts';
 import type { CushionPattern } from './cushion-types.ts';
 
 export interface ReliefSpec {
@@ -9,6 +10,8 @@ export interface ReliefSpec {
   readonly w: number;
   readonly h: number;
   readonly radius: number;
+  /** Zaoblení rohů líce (cushion-corner.ts). */
+  readonly corner: number;
   readonly cells: readonly [number, number];
   readonly depth: number;
   readonly buttons: boolean;
@@ -38,16 +41,23 @@ interface Lines {
   readonly half: (i: number) => number;
 }
 
-/** Směr bez švů: jen kraje. */
-const plainLines = (size: number, r: number): Lines => ({ at: [r, size - r], half: () => 0 });
+/** Směr bez švů: jen kraje a dělení zaoblených rohů. */
+const plainLines = (size: number, r: number, corner: number): Lines => {
+  const lead = cornerLines(r, corner);
+  return { at: [...lead, ...lead.map((x) => size - x).reverse()], half: () => 0 };
+};
 
 /** `k` bodů na půlku dílku; `arch` = hustěji u švu (oblý kanál), jinak rovnoměrně. */
-function cellLines(size: number, r: number, n: number, k: number, arch: boolean): Lines {
+function cellLines(size: number, r: number, corner: number, n: number, k: number, arch: boolean): Lines {
   const hu = size / n / 2;
   const at: number[] = [];
   // Krajní půlka: u kanálů je rovná (stačí jeden úsek), u kosočtverců se v ní mění rozšíření švu.
-  const edge = arch ? 1 : Math.max(1, Math.round((k * (hu - r)) / hu));
-  for (let s = 0; s < edge; s++) at.push(r + ((hu - r) * s) / edge);
+  const parts = arch ? 1 : Math.max(1, Math.round((k * (hu - r)) / hu));
+  const even = Array.from({ length: parts }, (_, s) => r + ((hu - r) * s) / parts);
+  const extra = cornerLines(r, corner).filter((x) => x < hu - 1 && even.every((y) => Math.abs(x - y) > 1));
+  const lead = [...even, ...extra].sort((a, b) => a - b);
+  const edge = lead.length;
+  at.push(...lead);
   for (let i = 1; i < 2 * n - 1; i++)
     for (let s = 0; s < k; s++) {
       const x = arch
@@ -57,8 +67,7 @@ function cellLines(size: number, r: number, n: number, k: number, arch: boolean)
         : s / k;
       at.push(hu * (i + x));
     }
-  at.push(size - hu);
-  for (let s = 1; s <= edge; s++) at.push(size - hu + ((hu - r) * s) / edge);
+  at.push(size - hu, ...lead.map((x) => size - x).reverse());
   return { at, half: (i) => edge + (i - 1) * k };
 }
 
@@ -154,9 +163,13 @@ export function reliefOf(s: ReliefSpec, k: number): Relief {
   const flat = s.pattern === 'plain';
   const curved = s.pattern !== 'diamonds';
   const u =
-    flat || s.pattern === 'horizontal' ? plainLines(s.w, s.radius) : cellLines(s.w, s.radius, n, k, curved);
+    flat || s.pattern === 'horizontal'
+      ? plainLines(s.w, s.radius, s.corner)
+      : cellLines(s.w, s.radius, s.corner, n, k, curved);
   const v =
-    flat || s.pattern === 'vertical' ? plainLines(s.h, s.radius) : cellLines(s.h, s.radius, m, k, curved);
+    flat || s.pattern === 'vertical'
+      ? plainLines(s.h, s.radius, s.corner)
+      : cellLines(s.h, s.radius, s.corner, m, k, curved);
   const buttons = buttonsOf(s);
   const fill = (x: number, y: number) =>
     s.pattern === 'diamonds'

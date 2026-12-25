@@ -2,6 +2,7 @@
 import type { Vec3 } from '../covering/frame.ts';
 import { at, type TriMesh } from '../mesh/index.ts';
 import { rimPoint, surfaceHeight, type BodySize, type RimSpot } from './cushion-body.ts';
+import { inCorner } from './cushion-corner.ts';
 import type { Relief } from './cushion-relief.ts';
 
 /** Dílků šňůry lemu po obvodu průřezu. */
@@ -33,11 +34,12 @@ export function buttonsMesh(s: BodySize, f: Relief, d: number, sides: number): T
       [r * 0.65, rim + dome * 0.75],
     ] as const;
     const o = points.length;
-    points.push({ x: b.x, y: b.y, z: low }, { x: b.x, y: b.y, z: rim + dome });
+    const c = inCorner(s, b).p;
+    points.push({ x: c.x, y: c.y, z: low }, { x: c.x, y: c.y, z: rim + dome });
     for (const [q, z] of rings)
       for (let i = 0; i < sides; i++) {
         const a = (2 * Math.PI * i) / sides;
-        points.push({ x: b.x + q * Math.cos(a), y: b.y + q * Math.sin(a), z });
+        points.push({ x: c.x + q * Math.cos(a), y: c.y + q * Math.sin(a), z });
       }
     const node = (k: number, i: number) => o + 2 + k * sides + (i % sides);
     for (let i = 0; i < sides; i++) {

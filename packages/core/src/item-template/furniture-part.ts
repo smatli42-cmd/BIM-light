@@ -1,5 +1,5 @@
 // Vlastní šablona jako díl nábytku (STAV-tvary-3d D): úchytka čela, podnož stolu, podpěra police, čalounění desky. K čemu předmět
-// slouží, říká jeho jediné uložení; `takes` určuje, které míry díl převezme od stolu nebo police (ostatní drží
+// slouží, říká jeho jediné uložení (čalounění smí mít i uložení samostatného předmětu); `takes` určuje, které míry díl převezme od stolu nebo police (ostatní drží
 // pevné, jako natažení komponenty v Archicadu). Kus se nevkládá – typ dílu vybírá nábytek.
 import type { ItemParams } from '../item/types.ts';
 import { MESH_SHAPE_KINDS, VOID_ROLE, type CustomTemplateDef, type TemplateTakes } from './custom-types.ts';
@@ -148,6 +148,8 @@ export function furniturePartIssues(d: CustomTemplateDef): FormulaIssue[] {
   const out = takesIssues(d, mount);
   if (!mount) return out;
   const name = PART_MOUNT_NAMES[mount];
+  // Čalounění smí být i samostatný předmět (STAV-nabytek-atyp / panel 1): panel drží na jakékoli ploše.
+  if (mount === 'upholstery') return out;
   if ((d.mounts ?? []).length > 1)
     out.push({ path: 'mounts', message: `${name} má jen uložení „${mount}“ – ostatní uložení odeber` });
   if (d.function !== 'hardware')

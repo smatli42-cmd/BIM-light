@@ -3,6 +3,7 @@
 import type { Vec3 } from '../covering/frame.ts';
 import { MAX_TRIANGLES, mapMesh, outwardMesh, type TriMesh } from '../mesh/index.ts';
 import { arcParts, baseRing, cushionBody, cushionCover, rimOf, type BodySize } from './cushion-body.ts';
+import { cornerSaving, hasCorner } from './cushion-corner.ts';
 import { cellCount, reliefOf, type Relief } from './cushion-relief.ts';
 import { buttonsMesh, buttonTriangles, PIPING_SIDES, pipingLength, pipingMesh } from './cushion-trim.ts';
 import type { CushionInfo, CushionShape } from './cushion-types.ts';
@@ -38,6 +39,7 @@ interface Sizes {
   readonly pitch: readonly [number, number];
   readonly depth: number;
   readonly radius: number;
+  readonly corner: number;
   readonly base: number;
   readonly cover: number;
   readonly buttons: number;
@@ -60,6 +62,7 @@ function sizesOf(s: CushionShape, c: ShapeCtx): Sizes | null {
     pitch,
     depth: s.pattern === 'plain' ? 0 : get(s.depth, 'depth'),
     radius: get(s.radius, 'radius'),
+    corner: get(s.corner, 'corner'),
     base: get(s.base?.t, 'base.t'),
     cover: get(s.cover?.t, 'cover.t'),
     buttons: get(s.buttons?.d, 'buttons.d'),
@@ -77,7 +80,10 @@ function bodyOf(s: CushionShape, z: Sizes, b: PartBox): { size: BodySize; over: 
   // Potah se kolem hrany musí ohnout: poloměr je aspoň o milimetr větší než jeho tloušťka.
   const radius = z.cover ? Math.max(z.radius, z.cover + REST) : z.radius;
   const over = z.piping ? Math.max(0, z.piping / 2 - radius * (1 - Math.SQRT1_2)) : 0;
-  return { size: { w: w - 2 * over, h: h - 2 * over, thickness: t - over, base: z.base, radius }, over };
+  return {
+    size: { w: w - 2 * over, h: h - 2 * over, thickness: t - over, base: z.base, radius, corner: z.corner },
+    over,
+  };
 }
 
 /** Meze tvaru; hláška říká, která hodnota a kolik smí být nejvýš. */
@@ -105,6 +111,8 @@ function limits(
   const half = Math.min(k.w, k.h) / 2 - REST;
   if (k.radius > half)
     return fail('radius', `zaoblení ${mm(k.radius)} mm – nejvýš ${mm(half)} (polovina kratší strany)`);
+  if (k.corner > half)
+    return fail('corner', `zaoblení rohů ${mm(k.corner)} mm – nejvýš ${mm(half)} (polovina kratší strany)`);
   if (s.pattern === 'plain') return true;
   const [alongU, alongV] = [s.pattern !== 'horizontal', s.pattern !== 'vertical'];
   const pitch = Math.min(alongU ? k.w / cells[0] : Infinity, alongV ? k.h / cells[1] : Infinity);
@@ -168,8 +176,10 @@ function finest(s: CushionShape, z: Sizes, k: BodySize, cells: readonly [number,
 }
 
 /** Čistá plocha potahu: líc a boky přes celou tloušťku i s podkladem. */
-const coverArea = ([w, h, t]: readonly number[]) =>
-  (w as number) * (h as number) + 2 * ((w as number) + (h as number)) * (t as number);
+function coverArea([w, h, t]: readonly [number, number, number], corner: number): number {
+  const less = cornerSaving(corner);
+  return w * h - less.area + (2 * (w + h) - less.length) * t;
+}
 
 /** Tělesa čalounění v kvádru dílu; null = chyba (nahlášená s cestou). */
 export function cushion(b: PartBox, s: CushionShape, c: ShapeCtx): Cushion | null {
@@ -181,7 +191,7 @@ export function cushion(b: PartBox, s: CushionShape, c: ShapeCtx): Cushion | nul
   const fine = finest(s, z, k, cells, c);
   if (!fine) return null;
   const { relief, sides } = fine;
-  const rim = rimOf(relief, k.radius);
+  const rim = rimOf(relief, k);
   const place = (p: Vec3) => placeOn(b, s.axis, p.x + over, p.y + over, p.z);
   const put = (m: TriMesh) => outwardMesh(mapMesh(m, place));
   const inside = z.cover ? ({ inside: true } as const) : {};
@@ -203,13 +213,15 @@ export function cushion(b: PartBox, s: CushionShape, c: ShapeCtx): Cushion | nul
       : []),
   ].map((x) => x as CushionSolid);
   const size = across(s.axis, b);
+  const corner = hasCorner(k) ? k.corner : 0;
   const info: CushionInfo = {
     pattern: s.pattern,
     axis: s.axis,
     size,
     base: z.base,
     foam: size[2] - z.base,
-    area: coverArea(size),
+    area: coverArea(size, corner),
+    ...(corner && { corner }),
     cells,
     pitch: [k.w / cells[0], k.h / cells[1]],
     buttons: relief.buttons.length,
