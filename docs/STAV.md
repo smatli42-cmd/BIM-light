@@ -2,7 +2,7 @@
 
 Jedna obrazovka. Aktualizuje **koordinátor jednou denně**; pracovní sessions sem nepíšou (historie je v `git log`
 a v popisech PR, rozhodnutí oblastí v `docs/STAV-<oblast>.md`). Stav do 2026-12-09 včetně Hotovo, Otevřené
-a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-24.
+a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-25.
 
 ## Teď
 
@@ -17,14 +17,16 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-24.
 - **Velká revize 24. 12. 2026 hotová** (`docs/revize/2026-12-24-*.md`), všech 41 bodů k rozhodnutí je v `main`.
   Zátěžová zkouška `tools/zatez.mjs`, krátká běží v CI.
 - **V `main` od 24. 12. 2026 odpoledne a večer:** 3D tvary 2 a křeslo ušák (formát 160), situace S2 s výkresy C.1–C.3
-  (formát 161), export základů, terénu a polohy do IFC, rychlejší skryté čáry 3D pohledu na výkrese.
-- **Běží:** sloučení základů Z2 (schváleno 24. 12., formát 162, `auto/zaklady-z2`), terén T1b (`nahledy/teren-t1b`),
-  výškové pásy a zakončení vrstev stěn (`nahledy/steny-pasy`).
+  (formát 161), export základů, terénu a polohy do IFC, rychlejší skryté čáry 3D pohledu na výkrese, v noci
+  základy Z2 (formát 162).
+- **Čeká na schválení:** terén T1b (`nahledy/teren-t1b`), výškové pásy a zakončení vrstev stěn (`nahledy/steny-pasy`).
+  Obě větve mají formát 163; druhá sloučená dostane 164, jiný střet mezi nimi není.
+- **Běží:** situace S3 (`nahledy/situace-s3`), oprava základových pasů bez tvaru (R1225-1, `auto/oprava-pasy-ifc`).
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Po běžících pracích:** terén T1c (zaměření, DXF), situace S3 (sítě a přípojky), základy Z3 (prostupy a odskoky).
+0. **Po běžících pracích:** terén T1c (zaměření, DXF), základy Z3 (prostupy), situace S4 (ochrany v místě).
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
 2. **Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno): šikmé čáry, výběr a mazání čáry,
