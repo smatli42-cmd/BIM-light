@@ -12,6 +12,8 @@ import {
   partKey,
   rightKey,
   stepKey,
+  taperKey,
+  uprightKey,
   widthKey,
 } from '../../footing-picture/index.ts';
 import type { FieldDef } from '../shell/kind.ts';
@@ -36,14 +38,43 @@ function widthDefs(
   });
   if ('fixed' in w)
     return [
-      def('fixed', step ? 'Šířka stupně' : 'Pevná šířka', `${fixedKey(own)} ${own}`, w.fixed, (fixed) => ({
-        fixed,
-      })),
+      def(
+        'fixed',
+        step ? (t.parts[i]?.profile === 'taper' ? 'Šířka nahoře' : 'Šířka stupně') : 'Pevná šířka',
+        `${fixedKey(own)} ${own}`,
+        w.fixed,
+        (fixed) => ({
+          fixed,
+        }),
+      ),
     ];
   return [
     def('left', 'Přesah vlevo', leftKey(over), w.left, (left) => ({ ...w, left })),
     def('right', 'Přesah vpravo', rightKey(over), w.right, (right) => ({ ...w, right })),
     def('min', 'Nejmenší šířka', `${own}min`, w.min, (min) => ({ ...w, min })),
+  ];
+}
+
+/** Zkosená část: změna jedné z obou výšek nechá druhou, celková výška se dopočítá. */
+function taperDefs(t: FootingType, p: FootingPart, i: number): Omit<FieldDef, 'command'>[] {
+  const { height, taperHeight: slope } = p;
+  if (p.profile !== 'taper' || slope === undefined) return [];
+  const def = (
+    id: string,
+    label: string,
+    k: string,
+    value: number,
+    make: (v: number) => Partial<FootingPart>,
+  ) => ({
+    ...{ id: partField(i, id), label, k, v: 're', value },
+    params: (v: number) => ({ parts: patched(t, i, make(v)) }),
+  });
+  if (height === 'rest')
+    return [def('taper', 'Výška zkosení', taperKey(i), slope, (taperHeight) => ({ taperHeight }))];
+  const upright = height - slope;
+  return [
+    def('upright', 'Výška svislé části', uprightKey(i), upright, (v) => ({ height: v + slope })),
+    def('taper', 'Výška zkosení', taperKey(i), slope, (v) => ({ taperHeight: v, height: upright + v })),
   ];
 }
 
@@ -58,7 +89,8 @@ function partDefs(t: FootingType, p: FootingPart, i: number): Omit<FieldDef, 'co
           },
         ]),
     ...widthDefs(t, i, 'width', p.width),
-    ...(p.profile === 'step' && p.topWidth ? widthDefs(t, i, 'topWidth', p.topWidth) : []),
+    ...(p.profile !== 'rect' && p.topWidth ? widthDefs(t, i, 'topWidth', p.topWidth) : []),
+    ...taperDefs(t, p, i),
   ];
 }
 
@@ -121,7 +153,7 @@ export function footingSize(t: FootingType): string {
   const main = t.parts[i];
   if (!main) return '';
   const height = main.height === 'rest' ? 'zbytek výšky' : mm(main.height);
-  const top = main.profile === 'step' && main.topWidth ? partWidth({ width: main.topWidth }) : null;
+  const top = main.profile !== 'rect' && main.topWidth ? partWidth({ width: main.topWidth }) : null;
   const base = top === null ? `${mm(partWidth(main))} × ${height}` : `${mm(partWidth(main))} / ${mm(top)}`;
   const others = t.parts.filter((_, n) => n !== i).map((p) => mm(partWidth(p)));
   return [base, ...others].join(' + ');
@@ -177,7 +209,14 @@ export function footingHelp(m: Model, id: string): Record<string, FieldHint> {
       ],
     ],
     [overKey(i), ['Přesah', 'o kolik je pas širší než nosná vrstva stěny.']],
-    [stepKey(i), ['Horní stupeň', 'užší horní polovina výšky části.']],
+    [
+      stepKey(i),
+      p.profile === 'taper'
+        ? ['Šířka nahoře', 'na horním líci části, boky se k ní zkosí.']
+        : ['Horní stupeň', 'užší horní polovina výšky části.'],
+    ],
+    [uprightKey(i), ['Svislá část', 'plná šířka od základové spáry; nese i výšku navíc.']],
+    [taperKey(i), ['Zkosení', 'měří se od horního líce části.']],
   ]);
   return {
     ...Object.fromEntries(parts ?? []),

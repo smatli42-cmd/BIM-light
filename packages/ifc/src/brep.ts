@@ -50,8 +50,12 @@ function twisted(q: readonly BrepPoint[]): boolean {
   return l > 0 && Math.max(...ds) - Math.min(...ds) > 0.01;
 }
 
-/** Uzavřené těleso hranolu (normály ven); stěny bez plochy se vynechají, zkroucená plocha jsou trojúhelníky (jako ve 3D). */
-export function facetedBrep(c: IfcContext, s: BrepPrism): Raw {
+/** Uzavřené těleso hranolu (normály ven); stěny bez plochy se vynechají, zkroucená plocha jsou trojúhelníky (jako ve 3D). `diagonal` = vede úhlopříčka od začátku dolní hrany? */
+export function facetedBrep(
+  c: IfcContext,
+  s: BrepPrism,
+  diagonal: (a: BrepPoint, b: BrepPoint) => boolean = () => true,
+): Raw {
   const n = s.bottom.length;
   // Body, které splynou (hranol seříznutý do břitu), jsou v souboru jednou.
   const known = new Map<string, Raw>();
@@ -82,9 +86,12 @@ export function facetedBrep(c: IfcContext, s: BrepPrism): Raw {
     const [a, b, d, e] = [s.bottom[i], s.bottom[j], s.top[j], s.top[i]] as BrepPoint[];
     const quad = [a, b, d, e] as BrepPoint[];
     if (!twisted(quad)) add(quad);
-    else {
+    else if (diagonal(a as BrepPoint, b as BrepPoint)) {
       add([a, b, d] as BrepPoint[]);
       add([a, d, e] as BrepPoint[]);
+    } else {
+      add([a, b, e] as BrepPoint[]);
+      add([b, d, e] as BrepPoint[]);
     }
   }
   const shell = c.w.add('IfcClosedShell', [faces]);

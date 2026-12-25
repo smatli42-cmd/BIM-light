@@ -6,14 +6,24 @@ import {
   partSize,
   sizedPart,
   type FootingPart,
+  type FootingProfile,
   type FootingType,
   type Model,
 } from '@bim-light/core';
 import type { FieldHint } from '../../field-picture/active-field.ts';
 import { mm } from '../../field-picture/drawing.ts';
-import { PAD_HEIGHT, PAD_LENGTH, PAD_STEP, PAD_WIDTH, underKey } from '../../footing-picture/index.ts';
+import {
+  PAD_HEIGHT,
+  PAD_LENGTH,
+  PAD_STEP,
+  PAD_TAPER,
+  PAD_TOP_LENGTH,
+  PAD_UPRIGHT,
+  PAD_WIDTH,
+  underKey,
+} from '../../footing-picture/index.ts';
 import type { FieldDef } from '../shell/kind.ts';
-import type { PartDraft } from './parts-edit.ts';
+import { slopeFor, type PartDraft } from './parts-edit.ts';
 
 type Def = Omit<FieldDef, 'command'>;
 
@@ -56,6 +66,44 @@ function underDefs(t: FootingType, main: FootingPart, p: FootingPart, i: number)
   ];
 }
 
+/** Zkosená patka: šířka a délka nahoře, svislá část a zkosení (celková výška se dopočítá). */
+function taperDefs(t: FootingType, main: FootingPart): Def[] {
+  const { topWidth, topLength } = partSize(main);
+  const [height, slope] = [Number(main.height), main.taperHeight ?? 0];
+  const top = (width: number, length: number) => {
+    const { topLength: _l, ...rest } = main;
+    const next = { ...rest, topWidth: { fixed: width }, ...(length !== width && { topLength: length }) };
+    return { parts: withPart(t, main, next) };
+  };
+  const high = (upright: number, taperHeight: number) => ({
+    parts: withPart(t, main, { ...main, height: upright + taperHeight, taperHeight }),
+  });
+  return [
+    {
+      ...{ id: 'footing-pad-top-width', label: 'Šířka nahoře', k: PAD_STEP, v: 're', value: topWidth },
+      params: (v) => top(v, topLength),
+    },
+    {
+      ...{
+        id: 'footing-pad-top-length',
+        label: 'Délka nahoře',
+        k: PAD_TOP_LENGTH,
+        v: 'pu',
+        value: topLength,
+      },
+      params: (v) => top(topWidth, v),
+    },
+    {
+      ...{ id: 'footing-pad-upright', label: 'Výška svislé části', k: PAD_UPRIGHT, v: 're' },
+      ...{ value: height - slope, params: (v: number) => high(v, slope) },
+    },
+    {
+      ...{ id: 'footing-pad-taper', label: 'Výška zkosení', k: PAD_TAPER, v: 're', value: slope },
+      params: (v) => high(height - slope, v),
+    },
+  ];
+}
+
 export function padDefs(t: FootingType): Def[] {
   const main = padMain(t);
   if (!main) return [];
@@ -81,19 +129,23 @@ export function padDefs(t: FootingType): Def[] {
           },
         ]
       : []),
+    ...(main.profile === 'taper' ? taperDefs(t, main) : []),
     ...t.parts.flatMap((p, i) => (p === main ? [] : underDefs(t, main, p, i))),
   ];
 }
 
-/** Stupňovitá patka má horní polovinu o dvě pětiny užší; obdélník stupeň zahodí. */
-export function padShaped(t: FootingType, profile: 'rect' | 'step'): PartDraft[] {
+/** Stupňovitá a zkosená patka je nahoře o dvě pětiny užší; mezi nimi rozměr nahoře zůstane, obdélník ho zahodí. */
+export function padShaped(t: FootingType, profile: FootingProfile): PartDraft[] {
   const main = padMain(t);
   if (!main) return [...t.parts];
-  const { topWidth: _w, topLength: _l, ...rest } = main;
+  const { topWidth, topLength, taperHeight: _t, ...rest } = main;
   const { width, length } = partSize(main);
   const top = (v: number) => Math.round((v * 0.6) / 50) * 50 || v;
-  const step = { topWidth: { fixed: top(width) }, ...(length !== width && { topLength: top(length) }) };
-  return withPart(t, main, { ...rest, profile, ...(profile === 'step' && step) });
+  const slope = profile === 'taper' && { taperHeight: slopeFor(main.height) };
+  if (topWidth && profile !== 'rect')
+    return withPart(t, main, { ...rest, profile, topWidth, ...(topLength && { topLength }), ...slope });
+  const narrow = { topWidth: { fixed: top(width) }, ...(length !== width && { topLength: top(length) }) };
+  return withPart(t, main, { ...rest, profile, ...(profile !== 'rect' && narrow), ...slope });
 }
 
 export const withMaterial = (t: FootingType, part: FootingPart, materialId: string): PartDraft[] =>
@@ -104,7 +156,13 @@ export function withUnder(t: FootingType): PartDraft[] {
   const main = padMain(t);
   if (!main) return [...t.parts];
   const { width, length } = partSize(main);
-  const { id: _id, topWidth: _w, topLength: _l, ...rest } = sizedPart(main, width + 200, length + 200);
+  const {
+    id: _id,
+    topWidth: _w,
+    topLength: _l,
+    taperHeight: _t,
+    ...rest
+  } = sizedPart(main, width + 200, length + 200);
   return [...t.parts, { ...rest, name: 'Podkladní vrstva', profile: 'rect', height: 100 }];
 }
 
@@ -116,16 +174,22 @@ export function padSizeText(m: Model, t: FootingType): string {
   const main = padMain(t);
   if (!main) return '';
   const { width, topWidth } = partSize(main);
-  if (main.profile === 'step') return `${mm(width)} / ${mm(topWidth)}`;
+  if (main.profile !== 'rect') return `${mm(width)} / ${mm(topWidth)}`;
   const name = (m.materials[main.materialId]?.name ?? '').toLocaleLowerCase('cs');
   return name === 'beton prostý' ? 'prostý beton' : name;
 }
+
+const PAD_SHAPES: Readonly<Record<FootingProfile, string>> = {
+  rect: 'obdélník',
+  step: 'stupňovitá',
+  taper: 'zkosená',
+};
 
 export function padSums(t: FootingType) {
   const main = padMain(t);
   const size = main ? partSize(main) : null;
   const under = t.parts.filter((p) => p !== main);
-  const shape = main?.profile === 'step' ? 'stupňovitá' : 'obdélník';
+  const shape = PAD_SHAPES[main?.profile ?? 'rect'];
   return {
     shape: size ? `${shape} ${mm(size.width)} × ${mm(size.length)} × ${mm(Number(main?.height))}` : '',
     place: 'na střed',
@@ -149,7 +213,13 @@ export function padHelp(count: number, t: FootingType): Record<string, FieldHint
     [PAD_WIDTH]: plan,
     [PAD_LENGTH]: plan,
     [PAD_HEIGHT]: ['Výška', 'horní líc zůstane, posune se základová spára.'],
-    [PAD_STEP]: ['Horní stupeň', 'užší horní polovina výšky.'],
+    [PAD_STEP]:
+      main?.profile === 'taper'
+        ? ['Šířka nahoře', 'na horním líci, boky se k ní zkosí.']
+        : ['Horní stupeň', 'užší horní polovina výšky.'],
+    [PAD_TOP_LENGTH]: ['Délka nahoře', 'na horním líci, čela se k ní zkosí.'],
+    [PAD_UPRIGHT]: ['Svislá část', 'plný rozměr od základové spáry.'],
+    [PAD_TAPER]: ['Zkosení', 'měří se od horního líce.'],
     anch: ['Kotvení sloupku', 'značka v řezu, výrobek vybere statik.'],
     ax: ['Střed', 'patka sedí pod osou sloupku.'],
   };
