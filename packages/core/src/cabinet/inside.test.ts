@@ -52,6 +52,13 @@ describe(`${P} – příčky a pevné police`, () => {
     expect(s.c()).toEqual(before);
   });
 
+  it(`${P} / světlá míra: šířka druhé přihrádky posune příčku, první se dopočítá`, () => {
+    const s = empty();
+    s.add('divider', 618, 1000);
+    s.f.run('cabinet.setSpaceSize', { cabinetId: s.id, path: [1], size: 1000 });
+    expect(s.widths()).toEqual([782, 1000]);
+  });
+
   it(`${P} / příčka přesně uprostřed dělí rovnoměrně i po změně šířky skříně`, () => {
     const s = empty();
     s.add('divider', 918, 1000);

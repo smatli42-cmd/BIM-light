@@ -33,7 +33,7 @@ import {
 import { removedAfterMerge, removedAfterSplit } from '../../cabinet/removed.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { GridPathError, mergeAt, nodeAt, replaceAt, setSplit } from '../../panel-grid/edit.ts';
+import { GridPathError, mergeAt, nodeAt, partSizes, replaceAt, setSplit } from '../../panel-grid/edit.ts';
 import type { GridPath, GridSplit, SplitDir } from '../../panel-grid/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
@@ -279,9 +279,10 @@ export const cabinetSetSpaceSize = defineCommand<{
       if (sp.kind !== 'split') throw new GridPathError('Přihrádka neleží v dělení');
       const split = sp as GridSplit<CabinetSpace>;
       if (!split.children[i]) throw new GridPathError(`V dělení není díl ${i}`);
+      // Bez dílu „zbytek“ by se zadaná světlost poměrně zmenšila – uvolní se soused (partSizes).
       const sizes = equal
         ? split.sizes.map(() => null)
-        : split.sizes.map((v, k) => (k !== i ? v : size == null ? null : Math.round(size)));
+        : partSizes(split.sizes, i, size == null ? null : Math.round(size));
       return setSplit(root, at, { sizes });
     });
     return { ...r, model: withAttached(r.model, cabinetOf(model, cabinetId)) };
