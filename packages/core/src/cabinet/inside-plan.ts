@@ -219,3 +219,13 @@ export function planInside(c: Cabinet, i: InsideIn): InsidePlan | string {
   const ghosts = m.created.flatMap((id) => ghost(m.cabinet, id));
   return { cabinet: m.cabinet, created: m.created, ghosts, dims: m.dims ?? [] };
 }
+
+/** Sloučit: přepážka pod kurzorem (nejbližší příčka nebo pevná police), která zmizí; text = proč to nejde. */
+export function planJoin(c: Cabinet, p: InsidePoint): { boardId: string; ghost: InsideRect } | string {
+  const bar = nearest(
+    c.boards.filter((b) => b.gen?.startsWith('bar:') && barOfBoard(c, b.id)),
+    p,
+  );
+  if (!bar) return 'Ve skříni není příčka ani pevná police, která by šla zrušit';
+  return { boardId: bar.id, ghost: ghost(c, bar.id)[0] as InsideRect };
+}

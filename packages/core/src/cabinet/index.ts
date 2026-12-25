@@ -24,7 +24,7 @@ export * from './editor-spaces.ts';
 export * from './editor-appliances.ts';
 export * from './spaces.ts';
 export { hasPlacedShelves } from './inside-shelves.ts';
-export { planInside } from './inside-plan.ts';
+export { planInside, planJoin } from './inside-plan.ts';
 export { equalRoot } from './inside-equal.ts';
 export * from './inside-types.ts';
 export * from './drawers.ts';

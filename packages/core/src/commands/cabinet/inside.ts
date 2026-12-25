@@ -1,11 +1,14 @@
 // Příkazy vkládání do vnitřku skříně (menu nábytku, etapa 1 – maketa schválená 26. 12. 2026): jeden příkaz pro
 // všechny věci, které se dávají klikem na místo, a srovnání přihrádek na stejné. Plán i náhled: inside-plan.ts.
+import { joinAtBar } from '../../cabinet/inside-join.ts';
 import { equalSpaces } from '../../cabinet/inside-equal.ts';
 import { planInside } from '../../cabinet/inside-plan.ts';
 import { freeShelves } from '../../cabinet/inside-shelves.ts';
 import { INSIDE_KINDS, INSIDE_NAMES, MAX_SEVERAL, type InsideKind } from '../../cabinet/inside-types.ts';
-import { spacesOf } from '../../cabinet/spaces.ts';
+import { spaceKey, spacesOf } from '../../cabinet/spaces.ts';
 import type { Id } from '../../ids/index.ts';
+import { slotOf } from '../../item/mount-types.ts';
+import type { Model } from '../../model/types.ts';
 import type { GridPath, SplitDir } from '../../panel-grid/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -87,5 +90,39 @@ export const cabinetEqualizeSpaces = defineCommand<{ cabinetId: Id; path: GridPa
       return typeof next === 'string' ? fail('invalid', next) : next;
     });
     return { ...r, model: withAttached(r.model, before) };
+  },
+});
+
+/** Spotřebiče v přihrádkách po sloučení na svých místech; ze zaniklé přihrádky je nejdřív nutné kus odebrat. */
+function withSlots(m: Model, cabinetId: Id, moves: ReadonlyMap<string, GridPath>): Model {
+  const items = { ...m.items };
+  for (const it of Object.values(m.items)) {
+    const slot = slotOf(it);
+    if (slot?.cabinetId !== cabinetId) continue;
+    const path = moves.get(spaceKey(slot.path));
+    if (!path) fail('invalid', 'V přihrádce, která by zmizela, stojí spotřebič – nejdřív ho odeber');
+    items[it.id] = { ...it, mount: { ...slot, path } };
+  }
+  return { ...m, items };
+}
+
+export const cabinetJoinSpaces = defineCommand<{ cabinetId: Id; boardId: string }>({
+  name: 'cabinet.joinSpaces',
+  label: 'Sloučit přihrádky',
+  description:
+    'Zruší jednu příčku nebo pevnou polici boardId a sloučí přihrádky, které odděluje; ostatní příčky a police ' +
+    'zůstanou stát. Obsah má sloučená přihrádka po první (levé / horní). Celé dělení zruší cabinet.mergeSpace.',
+  group: GROUP,
+  params: S.object(
+    { cabinetId: S.id, boardId: { type: 'string', description: 'příčka nebo pevná police' } },
+    ['cabinetId', 'boardId'],
+  ),
+  run(model, { cabinetId, boardId }) {
+    const c = corpusOf(model, cabinetId);
+    const board = c.boards.find((b) => b.id === boardId);
+    if (!board) fail('not-found', `Dílec ${boardId} ve skříni není`);
+    const r = joinAtBar(c, board);
+    if (typeof r === 'string') fail('invalid', r);
+    return { model: withAttached(withSlots(putCabinet(model, r.cabinet), cabinetId, r.moves), c) };
   },
 });
