@@ -39,14 +39,14 @@ Ukázka `?ukazka=situace-site`. Bez přepínače: měnil se formát dat. Schvál
 - **Přenos:** PDF má vrstvy *Inženýrské sítě*, *Polohopis* a *Přípojky*, IFC potrubí a kabel (`IfcPipeSegment`,
   `IfcCableSegment`).
 
-## Hotovo – S4 ochrany a omezení v místě (2026-12-25, SCHEMA 166, náhled `situace-s4`, čeká na schválení)
+## Hotovo – S4 ochrany a omezení v místě (2026-12-25, SCHEMA 168, schváleno, v `main`)
 
-Ukázka `?ukazka=situace-omezeni`. Bez přepínače: mění se formát dat.
+Ukázka `?ukazka=situace-omezeni`. Bez přepínače: měnil se formát dat. Schváleno 25. 12. 2026. Další etapa je S5.
 
 - Okno *Ochrany a omezení v místě* podle makety `OM1`, otevírá se z info boxu situace. 13 řádků, 34 dotazů na 5 serverů.
 - Příkazy `site.setLimits` a `situace.placeLimits`, dotaz `site.limits`, nástroj mostu `site_fetchLimits`.
 - Výkaz *Ochrany a omezení v místě* na výkrese: zdroj a den u řádku, pod ním upozornění.
-- Číslo formátu se před sloučením srovná s náhledy `teren-t1c` a `zaklady-z3`.
+- V okně širokém pod 1280 px jde údaj pod název druhu, aby se nepřekrýval se zdrojem.
 
 ## Ověřeno před S3 (25. 12. 2026)
 
@@ -97,7 +97,8 @@ prohlížeč na ně smí. Místa: Riegrovy sady a parcela 780/3 na Kampě.
   aktivní zóna ne, Pražská památková rezervace ano.
 - **Chyba přichází i se stavem 200** jako `{"error": …}`. Program ji čte jako „nezjištěno“.
 - **ČGS odmítá dlouhé adresy** (nad asi 2 000 znaků vrátí 404). Obrys pozemku se proto do dotazu zjednoduší.
-- **NPÚ týž den odpoledne zavíral spojení** i u jediného dotazu, proto ho program ukázal jako „nezjištěno“.
+- **NPÚ 25. 12. 2026 odpoledne zavíral spojení** i u jediného dotazu, proto ho program ukázal jako „nezjištěno“.
+  Při sloučení týž den už zase odpovídal a všechny čtyři památkové řádky pro Riegrovy sady vyšly jako v ukázce.
 - **ČGS jednou neodpověděla vůbec.** Výpadek jedné služby je běžný stav, ne výjimka.
 
 ## Naměřeno
