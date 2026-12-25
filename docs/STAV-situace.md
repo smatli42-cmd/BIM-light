@@ -25,7 +25,7 @@ Ukázka `?ukazka=situace-vykresy`. Bez přepínače: měnil se formát dat. Schv
 - **Odstupy** (`site-plan/setbacks.ts`) jsou kóty počítané z modelu, dotaz `site.setbacks`.
 - **Tabulka pozemků** je výkaz se zdrojem `plots`, **legenda** výkaz `site-legend`. Ruční údaje ukládá `site.updateParcel`.
 
-## Hotovo – S3 sítě, polohopis a přípojky (2026-12-25, SCHEMA 163, náhled, čeká na schválení)
+## Hotovo – S3 sítě, polohopis a přípojky (2026-12-25, SCHEMA 164, náhled, čeká na schválení)
 
 Ukázka `?ukazka=situace-site`, náhled `nahledy/situace-s3`. Bez přepínače: mění se formát dat.
 
