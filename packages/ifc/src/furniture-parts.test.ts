@@ -51,6 +51,19 @@ describe(`${P}: export IFC`, () => {
     expect(meshes.every((x) => 'closed' in x && x.closed)).toBe(true);
   });
 
+  it('STAV-nabytek-atyp / A2 skutečný tvar tyče 1, 2: v IFC je tyč vytažený obrys profilu, jekl s dutinou', () => {
+    const m = buildSample(findSample('atyp-a2')!, sequentialIds());
+    expect(stepProblems(exportIfcReport(m).text)).toEqual([]);
+    const c = Object.values(m.cabinets).find((x) => x.mark === 'A23')!;
+    const piece = cabinetPiece(m, c, new Map(), new Map());
+    if (typeof piece === 'string') throw new Error(piece);
+    const steel = piece.piece.groups.find((g) => g.look.name === 'Ocel')!;
+    const swept = steel.parts.flatMap((x) => ('axis' in x && x.hi - x.lo > 300 ? [x] : []));
+    expect(swept).toHaveLength(5); // ovál, kruh, jekl; výsuvná lišta a vodicí tyč
+    expect(swept.filter((x) => x.holes?.length === 1)).toHaveLength(1);
+    expect(swept.filter((x) => (x.outer?.length ?? 0) > 12)).toHaveLength(3);
+  });
+
   it.each([
     ['calouneni', 'U1', 'křeslo s křídly'],
     ['a3b', 'R1', 'recepce se zaobleným čelem'],

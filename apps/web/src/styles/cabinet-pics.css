@@ -108,8 +108,9 @@
   stroke-dasharray: 3 2;
 }
 .d-rail {
+  fill: color-mix(in srgb, var(--accent) 14%, var(--field));
   stroke: var(--accent);
-  stroke-width: 2;
+  stroke-width: 0.9;
 }
 /* Značka otevírání a neviditelné hrany. */
 .d-sw {

@@ -22,6 +22,8 @@ type Picked = readonly number[] | null;
 /** Nejmenší tloušťka police a mezera mezi čely jedné přihrádky (body obrázku), ať se čáry neslijí. */
 const MIN_SHELF = 2.4;
 const MIN_GAP = 1.6;
+/** Nejmenší výška šatní tyče v obrázku (body). */
+const MIN_RAIL = 2.6;
 
 export const toPx = ({ x, y, k }: Place, r: Rect): Px => ({
   x: x + r.x0 * k,
@@ -73,10 +75,20 @@ function Shelves({ e, at, c }: { e: Elevation; at: Place; c: string }) {
 function Rails({ e, at }: { e: Elevation; at: Place }) {
   return (
     <>
-      {e.rails.map((s, i) => {
-        const r = toPx(at, s);
-        const y = r.y + r.h / 2;
-        return <L key={i} x1={r.x} y1={y} x2={r.x + r.w} y2={y} c="d-rail" />;
+      {e.rails.map((r, i) => {
+        // Malý obrázek: tyč aspoň na čitelnou výšku, ať obě hrany nesplynou v jednu čáru.
+        const zc = (r.z0 + r.z1) / 2;
+        const k = Math.max(1, MIN_RAIL / ((r.z1 - r.z0) * at.k));
+        return r.parts.map((ps, j) => (
+          <polygon
+            key={`${i}:${j}`}
+            points={polyPx(
+              at,
+              ps.map((p) => ({ x: p.x, y: zc + (p.y - zc) * k })),
+            )}
+            class="d-rail"
+          />
+        ));
       })}
     </>
   );

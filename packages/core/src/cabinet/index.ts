@@ -46,6 +46,7 @@ export { sidesOf, upholsterySide } from './upholstery-side.ts';
 export { isBaseId } from './custom-base.ts';
 export { partUses, usesText } from './part-uses.ts';
 export * from './rails.ts';
+export { railPieceBox, railPieces } from './rail-shape.ts';
 export * from './rail-drag.ts';
 export { faceEdgeTree, isFaceBoard } from './front-edge.ts';
 export * from './front-grid.ts';

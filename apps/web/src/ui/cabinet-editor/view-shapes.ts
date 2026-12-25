@@ -10,7 +10,8 @@ import {
   legBox,
   LEG_PREFIX,
   plinthRail,
-  railBox,
+  railPieceBox,
+  railPieces,
   cabinetRails,
   isFront,
   isShapedBoard,
@@ -33,6 +34,10 @@ export interface CutRect extends Rect {
   readonly dash?: boolean;
   /** Skutečný tvar řezu, když to není obdélník (dílec seříznutý šikminou). */
   readonly poly?: readonly Vec2[];
+  /** Dutiny tvaru `poly` (trubka, jekl). */
+  readonly holes?: readonly (readonly Vec2[])[];
+  /** Kování vlastního tvaru: není to seříznutý dílec, obrys skříně zůstává. */
+  readonly fitting?: boolean;
 }
 
 const union = (rs: readonly Rect[]): Rect => ({
@@ -101,6 +106,33 @@ function legsInPlan(c: Cabinet, legs: readonly LocalBox[]): CutRect[] {
   return [...(bar ? [bar] : []), ...round];
 }
 
+/** Šatní tyče v řezu: pevná průřezem profilu (i s dutinou), výsuvná řezem svých kusů; pod šikminou z těles. */
+function railsInSection(c: Cabinet, solids: readonly LocalSolid[], x: number, m?: Model): CutRect[] {
+  return cabinetRails(c).flatMap((r) => {
+    const own = of(solids, r.id);
+    if (solids.length && (!own.length || r.kind === 'pullout' || own.some((s) => s.clipped)))
+      return cutPieces(own, 'x', x, true).map((p) => ({ ...p, fitting: true }));
+    return railPieces(m, r).flatMap((p): CutRect[] => {
+      const k = railPieceBox(p);
+      if (x < k.x || x > k.x + k.dx) return [];
+      const box = { x0: k.y, x1: k.y + k.dy, z0: k.z, z1: k.z + k.dz, light: true, fitting: true };
+      return [p.axis === 'x' ? { ...box, poly: p.section.outer, holes: p.section.holes } : box];
+    });
+  });
+}
+
+/** Šatní tyče přihrádek, kterými jde rovina půdorysu: nad rovinou čárkovaně, pod ní plně. */
+const railsInPlan = (c: Cabinet, z: number, m?: Model): CutRect[] =>
+  cabinetRails(c)
+    .filter((r) => r.room[0] <= z && z <= r.room[1])
+    .flatMap((r) =>
+      railPieces(m, r).map((p) => {
+        const k = railPieceBox(p);
+        const dash = r.z >= z;
+        return { x0: k.x, x1: k.x + k.dx, z0: k.y, z1: k.y + k.dy, light: true, ...(dash && { dash }) };
+      }),
+    );
+
 /**
  * Dílce řezané svislou rovinou editoru, zleva čelo, vpravo záda. Se `solids` i seříznuté šikminou, se zaklopením
  * a s výřezy.
@@ -109,17 +141,11 @@ export function sectionShapes(
   c: Cabinet,
   solids: readonly LocalSolid[] = [],
   legs: readonly LocalBox[] = [],
+  m?: Model,
 ): readonly CutRect[] {
   const x = cabinetBox(c).x + editorCutOf(c);
   const uneven = unevenBoards(c, solids);
-  const rails = cabinetRails(c).flatMap((r) => {
-    const k = railBox(c, r.id);
-    return k ? [{ id: r.id as string, k, light: true }] : [];
-  });
-  const items = [
-    ...c.boards.map((b) => ({ id: b.id as string, k: boardBox(b), light: LIGHT.has(b.role) })),
-    ...rails,
-  ];
+  const items = c.boards.map((b) => ({ id: b.id as string, k: boardBox(b), light: LIGHT.has(b.role) }));
   const shown = items
     .filter(({ k }) => k.x <= x && x <= k.x + k.dx)
     .flatMap(({ id, k, light }) =>
@@ -128,7 +154,12 @@ export function sectionShapes(
         : [{ x0: k.y, x1: k.y + k.dy, z0: k.z, z1: k.z + k.dz, light }],
     );
   // Nožky pod řezanou lištou, ať její obrys zůstane celý.
-  return [...legsInSection(legs), ...shown, ...cutPieces(of(solids, 'cover'), 'x', x, false)];
+  return [
+    ...legsInSection(legs),
+    ...shown,
+    ...railsInSection(c, solids, x, m),
+    ...cutPieces(of(solids, 'cover'), 'x', x, false),
+  ];
 }
 
 /** Vodorovné dílce v půdorysu nejsou: rovina jde mezi policemi. */
@@ -143,6 +174,7 @@ export function planShapes(
   leaf: number,
   solids: readonly LocalSolid[] = [],
   legs: readonly LocalBox[] = [],
+  m?: Model,
 ): readonly CutRect[] {
   const r = laidSpaces(c).spaces[leaf]?.rect;
   const all = c.boards.filter((b) => !isFlat(b) && b.role !== 'drawerBox' && b.role !== 'plinth');
@@ -156,7 +188,7 @@ export function planShapes(
         ? cutPieces(of(solids, id), 'z', z, false)
         : [{ x0: k.x, x1: k.x + k.dx, z0: k.y, z1: k.y + k.dy, light: false }],
     );
-  return [...cut, ...legsInPlan(c, legs)];
+  return [...cut, ...railsInPlan(c, z, m), ...legsInPlan(c, legs)];
 }
 
 /** Světlé šířky sloupců přihrádek zleva (řetěz kót pod skříní). */

@@ -286,6 +286,10 @@ Ukázka [atyp A2](ukazka:atyp-a2).
   panel vybrané tyče ji ukáže i **nad podlahou**. Výšku změníš tahem tyče v čele nebo řezu (po 10 mm,
   přichytí se k 1 000 / 1 700 / 2 000 nad podlahou, Alt po 1 mm), číslem v panelu nebo **řídicí kótou**
   k ose tyče (`cabinet.setRails`). V seznamu dílců je pevná tyč s délkou a 2 držáky, výsuvná zvlášť.
+- **Tvar tyče** – tyč se kreslí skutečným průřezem: výchozí ovál 30 × 15, nebo profil vybraný v panelu tyče
+  (*Profil*, *Upravit profil…*), i kruh, jekl s dutinou nebo nesouměrný tvar. V řezu editoru je profil otočený
+  jako v editoru profilů (čelo vlevo, záda vpravo). Úprava profilu se hned projeví ve všech skříních. Na koncích
+  jsou držáky, výsuvná tyč má lištu a pod ní vodicí tyč. Ukázka: šatna A23.
 - **Nezávislá čela** – bez výběru dílce zaškrtni *Čela nezávisle na přihrádkách*: dnešní čela se zkopírují
   do vlastní mřížky čel (jako v Polyboardu) a dál se mění zvlášť – vnitřek skříně se nehne. Vyber dvířka:
   čelo (dvířka, pár, zásuvky, výplň, otevřené), pant, druh pantu, úchytka, prosklení, šířka, **Rozdělit

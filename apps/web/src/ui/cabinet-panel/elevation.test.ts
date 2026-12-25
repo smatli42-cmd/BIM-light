@@ -62,6 +62,11 @@ describe('obrázky panelu skříně R7', () => {
     expect(after.spaces[0]!.hit.x0).toBe(after.spaces[0]!.x0);
     expect(after.inside).toHaveLength(2);
     expect(after.rails).toHaveLength(1);
+    // Připomínka uživatele 2026-12-25: tyč se dvěma hranami a držáky na koncích, ne jediná čára.
+    const heights = after.rails[0]!.parts.map((ps) =>
+      Math.round(Math.max(...ps.map((p) => p.y)) - Math.min(...ps.map((p) => p.y))),
+    );
+    expect(heights).toEqual([30, 46, 46]);
   });
 
   it(`${P}: Vzhled čel – šest stylů z knihovny, vybraný je styl přihrádky, bez stylu Hladké`, () => {

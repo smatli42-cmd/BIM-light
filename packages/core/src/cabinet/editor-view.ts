@@ -4,6 +4,7 @@
 // (Rozhodl Code editoru 5).
 import { isLegId } from './leg-solids.ts';
 import { isRailId } from './rails.ts';
+import { isRailHolder } from './rail-solids.ts';
 import { newSection } from '../commands/section/shape.ts';
 import type { Drawing } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
@@ -159,6 +160,8 @@ export function editorBoardRects(
     const id = isFittingId(x.boardId) ? fittingPickId(x.boardId) : x.boardId;
     if (id === 'cover' || (id.includes(':') && ![isRailId, isLegId, isFittingId].some((f) => f(id))))
       continue;
+    // Držáky tyče přesahují její profil – výběr a kóty drží tyč sama.
+    if (isRailHolder(x)) continue;
     const acc = by.get(id) ?? { u: [], z: [], d: [] };
     for (const p of x.faces.flat()) {
       const q = toFrame(f, p);

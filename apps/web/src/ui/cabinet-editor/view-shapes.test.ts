@@ -1,6 +1,6 @@
 // Velká kresba editoru skříně podle schválené makety okna: řezy a kóty se počítají z dílců jádra a výřez
 // ukazuje skříň v její vlastní soustavě, i když v domě stojí natočená.
-import { boardBox, buildSample, findSample, sequentialIds, viewMap, type Id } from '@bim-light/core';
+import { boardBox, buildSample, findSample, railBox, sequentialIds, viewMap, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import { cutCabinet, pickedLeaves, withCut } from '../../session/cabinet-cut.ts';
@@ -34,6 +34,29 @@ const find = (key: string, mark: string) => {
 };
 
 describe('velká kresba editoru skříně', () => {
+  it('STAV-nabytek-atyp / A2 skutečný tvar tyče 1–3: řez editoru průřezem profilu, půdorys hranami a držáky', () => {
+    const { s, c, run } = mock();
+    const rails = (profileId: string | null) =>
+      run('cabinet.setRails', { path: [0], rails: [{ id: 't1', kind: 'fixed', z: 700, profileId }] });
+    const cut = () => {
+      const m = s.model;
+      return sectionShapes(withCut(c(), 0), localSolids(m, c()), [], m).filter((r) => r.fitting);
+    };
+    rails(null);
+    // Ovál 15 × 30, ne obdélník.
+    expect(cut()).toHaveLength(1);
+    expect(cut()[0]!.poly!.length).toBeGreaterThan(12);
+    const tube = s.run('profile.create', { form: 'tube', dims: { d: 30, t: 2 }, name: 'Trubka' });
+    rails(tube.ok ? tube.created[0]! : null);
+    expect(cut()).toHaveLength(1);
+    expect(cut()[0]!.holes).toHaveLength(1);
+    const plan = planShapes(c(), 0, localSolids(s.model, c()), [], s.model);
+    const box = railBox(c(), 'rail:0:t1')!;
+    const inPlan = plan.filter((r) => r.dash && r.z0 >= box.y - 20 && r.z1 <= box.y + box.dy + 20);
+    expect(inPlan).toHaveLength(3);
+    expect(inPlan[0]).toMatchObject({ z0: box.y, z1: box.y + box.dy });
+  });
+
   it(`${P}: řez jde vybranou přihrádkou – police, čelo vlevo, záda vpravo; posunutý řez má přednost`, () => {
     const { s, c, id, run } = mock();
     expect(sectionShapes(withCut(c(), 0)).filter((r) => r.light)).toHaveLength(3);

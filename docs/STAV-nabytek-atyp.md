@@ -392,6 +392,23 @@ scénář AI `ai/scenario-atyp-a2.test.ts`, ukázka `samples/atyp-a2-sample.test
    otevírání dvířek ve všech stylech a podrobnostech; zásuvky nad sebou = jedna značka. Oblouk dvířek u čela
    zásuvky odpadl. Test `cabinet/drawer-plan-mark.test.ts`.
 
+### A2 – skutečný tvar šatní tyče (připomínka uživatele 2026-12-25, čeká na schválení, náhled `satni-tyc`)
+
+Akceptační list (testy `cabinet/rail-shape.test.ts`, web `view-shapes.test.ts`, IFC `furniture-parts.test.ts`):
+1. výchozí tyč ovál 15 × 30 v řezu, pohledu, 3D i IFC; 2. profil z knihovny přesně svým obrysem (i dutý
+a nesouměrný), úprava hned všude; 3. čelo a půdorys obrysové hrany a držáky; 4. řez z kovu přes funkci
+grafiky; 5. výsuvná = lišta, vodicí tyč, čela výsuvu; 6. výběr, tah, kóty, náraz a výpis beze změny.
+
+Rozhodl Code: tvar se čte živě z profilu projektu (kopie v tyči drží jméno a rozměr), formát dat se nemění.
+Průřez: x profilu do hloubky skříně, na výšku střed obalu = osa tyče. Držák = ovál s přesahem 8 mm, tl. 5 mm,
+u desky seříznutý. Tyč má materiál Ocel (jinak první kov projektu); šrafu v řezu dá jen styl, který ji má
+u nábytku zapnutou (výchozí styly nábytek nešrafují). Obrys s odchylkou do 0,05 mm, ať je tah plynulý. Náraz se
+hlídá podle obalu tyče.
+
+Stejné zjednodušení jinde (neopraveno): dutý profil nohy, lubu, lišty a lamely se v řezu kreslí plný (oprava sahá
+do kolizí a IFC); rám dvířek s profilem vlysu se kreslí obdélníkem, profil je jen ve výpisu; knihovní madlo,
+knoflík a úchytková lišta, věšáková lišta, háčky, kolečka a nožky z kování jsou kvádry.
+
 ## A3b – dílce z obrysu, profil hrany, profilové dílce (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=a3b`)
 
 Uživatel 2026-12-16: „schvaluji“ (včetně rozšíření o lištu po dráze z Editoru 2D); přepínač `a3b` zapnut natrvalo.
