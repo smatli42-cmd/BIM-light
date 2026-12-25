@@ -5,6 +5,7 @@
 // v řezu u (po výkrese) a z (výška nad ±0,000).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { LabelSpot } from '../label/types.ts';
 import type { LineType } from '../style/types.ts';
 
 /**
@@ -148,9 +149,13 @@ export type DraftDimRef =
   | { readonly draftId: Id; readonly vertex: number }
   | { readonly base: true };
 
-/** Popiska navázaná na kus: id skříně / předmětu a vlastní typ popisky (chybí = výchozí typ projektu). */
+/** Popiska navázaná na kus: id skříně / předmětu / základu a vlastní typ popisky (chybí = výchozí typ projektu). */
 export interface LabelLink {
   readonly elementId: Id;
+  /** Místo popisky u prvku (label/types.ts); chybí = nábytek. */
+  readonly spot?: LabelSpot;
+  /** Základ: kde na pasu odkazová čára začíná (0 = začátek osy, 1 = konec); chybí = střed. */
+  readonly along?: number;
   /** Typ z `display.labelTypes` (label/): obsah, tvar a velikost popisky. */
   readonly typeId?: Id;
 }

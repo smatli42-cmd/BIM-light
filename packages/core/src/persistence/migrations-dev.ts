@@ -181,4 +181,7 @@ export const DEV_STEPS: Migrations = {
   // 167 → 168 (bez převodu): situace S4 – pozemek má nepovinný seznam ochran a omezení `limits`, výkaz zdroj
   // `site-limits`.
   167: (data) => data,
+  // 168 → 169 (bez převodu): základy Z4 – typ má nepovinný zemnicí pásek `earthStrip` a izolaci `cover`, pas sklopené řezy,
+  // vývody, izolaci ručně a posuny poznámek, vazba popisky `link` místo `spot` a polohu `along`.
+  168: (data) => data,
 };

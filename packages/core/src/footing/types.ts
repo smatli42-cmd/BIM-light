@@ -44,6 +44,27 @@ export const FOOTING_AXES: readonly FootingAxis[] = ['center', 'outer', 'inner']
 /** Betonáž: do bednění (jáma s pracovním prostorem), nebo přímo do výkopu. */
 export type FootingPour = 'formwork' | 'pit';
 
+/** Zemnicí pásek v pasu (návrh kap. 4, etapa Z4): na výšku v ose pasu nad základovou spárou. Kreslí se, model ho nenese. */
+export interface EarthStrip {
+  /** Materiál v popisku a výkazu, např. FeZn. */
+  readonly name: string;
+  /** Průřez (mm) a krytí betonem od základové spáry. */
+  readonly width: number;
+  readonly thickness: number;
+  readonly cover: number;
+}
+export const DEFAULT_EARTH_STRIP: EarthStrip = { name: 'FeZn', width: 30, thickness: 4, cover: 50 };
+
+/**
+ * Vrstva izolace základu (návrh kap. 6, detail paty): na vnější straně nosné vrstvy od horního líce pasu po spodek
+ * stěny, kde na ni navazuje sokl. Pořadí od zdiva ven (hydroizolace, XPS).
+ */
+export interface FootingCoverLayer {
+  readonly id: Id;
+  readonly materialId: Id;
+  readonly thickness: number;
+}
+
 /** Typ základu (kopie s odkazem na knihovnu, základ 21). */
 export interface FootingType {
   readonly id: Id;
@@ -60,6 +81,10 @@ export interface FootingType {
   readonly pour: FootingPour;
   /** Výchozí horní líc nových pasů typu; chybí = pod deskou. Vlastní úroveň má jen kus. */
   readonly top?: FootingTypeTop;
+  /** Zemnicí pásek; chybí = typ ho nemá. Jen pas. */
+  readonly earthStrip?: EarthStrip;
+  /** Izolace základu pod vnějšími stěnami; chybí = žádná. Jen pas. */
+  readonly cover?: readonly FootingCoverLayer[];
   readonly source?: LibraryRef;
 }
 
@@ -118,6 +143,14 @@ export interface FootingStep {
   readonly id: Id;
   readonly at: number;
   readonly drop: number;
+  /** Posun rámečku s výškou spáry za odskokem proti místu, které si najde sám (mm). */
+  readonly noteOffset?: Vec2;
+}
+
+/** Sklopený řez pasem v půdorysu základů (návrh 3.10): `at` = místo řezu od začátku pasu (mm). */
+export interface FoldedSection {
+  readonly id: Id;
+  readonly at: number;
 }
 
 /**
@@ -138,6 +171,8 @@ export interface FootingOpening {
   readonly mark: string;
   readonly name?: string;
   readonly discipline?: string;
+  /** Posun popisku proti místu, které si najde sám (mm). */
+  readonly noteOffset?: Vec2;
 }
 
 /** Základ. `top` a `bottom` jsou hodnoty ze založení, účinné hodnoty s ručními úpravami dá resolve.ts. */
@@ -161,6 +196,14 @@ export interface Footing {
   /** Odskoky spáry a prostupy – jen pas; pořadí podle vzdálenosti od začátku. */
   readonly steps?: readonly FootingStep[];
   readonly openings?: readonly FootingOpening[];
+  /** Posun rámečku s výškou spáry prvního úseku (mm). */
+  readonly noteOffset?: Vec2;
+  /** Sklopené řezy v půdorysu; jen pas. */
+  readonly foldedSections?: readonly FoldedSection[];
+  /** Vývody zemnicího pásku ke svodům (mm od začátku pasu); jen typ se zemnicím páskem. */
+  readonly earthOutlets?: readonly number[];
+  /** Izolace základu: true / false ručně, chybí = podle stěny (jen vnější). */
+  readonly covered?: boolean;
   readonly graphicOverride?: GraphicEffect;
 }
 
