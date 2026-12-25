@@ -9,8 +9,25 @@ export const ARC_TOLERANCE = 0.5;
 /** Nejdelší krok mřížky (kvůli vzhledu malých oblouků). */
 const MAX_STEP = (3 * Math.PI) / 180;
 
+let fixed: number | null = null;
+
+/**
+ * Výpočet `f` se stejným počtem dílků `n` na všech kružnicích. Zkosený oblouk má v každé výšce jiný poloměr; s vlastní
+ * mřížkou by se počet bodů po výšce měnil a bok by se rozpadl na desítky kusů.
+ */
+export function withGridCount<T>(n: number | null, f: () => T): T {
+  const before = fixed;
+  fixed = n;
+  try {
+    return f();
+  } finally {
+    fixed = before;
+  }
+}
+
 /** Počet dílků celé kružnice o poloměru `r`. */
 export function gridCount(r: number): number {
+  if (fixed) return fixed;
   const rr = Math.round(r * 100) / 100;
   if (rr <= ARC_TOLERANCE) return 120;
   const step = Math.min(MAX_STEP, 2 * Math.acos(1 - ARC_TOLERANCE / rr));

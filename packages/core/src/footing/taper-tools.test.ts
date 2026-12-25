@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
+import { aiClient } from '../testing/ai-client.ts';
 import { footingSnapOutlines } from '../snap/outline-snap.ts';
 import { footingDimEdges } from './dim-edges.ts';
 import { earthStripBodies, foundation, unrolledFooting } from './index.ts';
@@ -69,5 +70,19 @@ describe(`${N}: nástroje`, () => {
     expect(padResized(pad.type, 250, 700).parts[0]).toMatchObject({
       ...{ width: { fixed: 250 }, topWidth: { fixed: 250 } },
     });
+  });
+
+  it(`${N}: patka bez vlastní délky nahoře nesmí být delší než dole (příkaz i zkrácení)`, () => {
+    const part = pad.type.parts[0]!;
+    const { topLength: _l, ...plain } = part;
+    const square = { ...pad.type, parts: [{ ...plain, width: { fixed: 1000 }, topWidth: { fixed: 600 } }] };
+    expect(padResized(square, 1000, 500).parts[0]).toMatchObject({ length: 500, topLength: 500 });
+    const ai = aiClient(m);
+    const set = (typeId: string, x: object) => ai.raw('footingType.update', { typeId, parts: [x] }).error;
+    const long = { ...plain, width: { fixed: 1200 }, length: 600, topWidth: { fixed: 800 } };
+    expect(set(pad.type.id, long)?.message).toMatch(/nahoře širší než dole/);
+    expect(set(pad.type.id, { ...long, topLength: 600 })).toBeUndefined();
+    const strip = strips[0]!.type;
+    expect(set(strip.id, { ...strip.parts[1]!, topWidth: { fixed: 2000 } })?.message).toMatch(/nahoře širší/);
   });
 });
