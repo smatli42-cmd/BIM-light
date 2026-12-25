@@ -309,6 +309,8 @@
 .tw-issues {
   display: grid;
   flex: 1;
+  /* Dlouhý seznam se posouvá, řádky se nemačkají. */
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 2px;
   min-height: 0;

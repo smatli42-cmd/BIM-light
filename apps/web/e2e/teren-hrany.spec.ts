@@ -50,6 +50,19 @@ test('navrh-teren T2 2 / maketa DX3: konec paty svahu bez výšky čeká a rozho
   await shot(page, 'DX3-horni');
 });
 
+test('navrh-teren T2 2: v nízkém okně se seznam hran posouvá, řádky se nemačkají', async ({ page }) => {
+  await openFile(page, 0);
+  await page.getByTestId('survey-tab-edges').click();
+  const cut = () =>
+    page
+      .getByTestId('edge-row')
+      .evaluateAll((l) => l.filter((r) => r.scrollHeight > r.clientHeight + 1).length);
+  const list = page.getByTestId('edge-row').first().locator('..');
+  await page.setViewportSize({ width: 1366, height: 420 });
+  await expect.poll(() => list.evaluate((l) => l.scrollHeight > l.clientHeight)).toBe(true);
+  expect(await cut()).toBe(0);
+});
+
 test('navrh-teren T2 6: zrcadlený výkres program pozná, srovná a hrany v něm najde', async ({ page }) => {
   await openFile(page, 1);
   await expect(page.getByTestId('survey-mirrored')).toBeVisible();

@@ -14,8 +14,9 @@ export interface Link {
   readonly how: 'pattern' | 'near' | null;
   /** Další text na místě, kde výška bývá. */
   readonly other?: number;
-  /** Text s číslem bodu. */
+  /** Text s číslem bodu a s jeho kódem. */
   readonly no?: number;
+  readonly code?: number;
 }
 export interface Pairing {
   readonly roles: Readonly<Record<string, LayerRole>>;
@@ -51,13 +52,14 @@ function assign(
   }
 }
 
-function numbersFor(marks: readonly Indexed<Mark>[], texts: readonly Indexed<DrawText>[]): Map<number, number> {
+/** Číslo nebo kód ke každému bodu; `loose` = zbylé texty i kousek odsunuté (v násobcích výšky písma). */
+function labelsFor(marks: readonly Indexed<Mark>[], texts: readonly Indexed<DrawText>[], loose = 0.8): Map<number, number> {
   const h = heightOf(texts);
   const out = ownTexts(marks, texts);
   const vote = voteAll(marks, texts, h);
   if (!vote) return out;
   const hash = new PlaneHash(texts, h * REACH, (t) => [t.item.x, t.item.y]);
-  assign(within(marks, hash, h * REACH, (m, t) => gap(offsetOf(m, t, vote.anchor), vote.at), 0.8), out, new Set(out.values()));
+  assign(within(marks, hash, h * REACH, (m, t) => gap(offsetOf(m, t, vote.anchor), vote.at), loose), out, new Set(out.values()));
   return out;
 } // prettier-ignore
 
@@ -90,8 +92,12 @@ export function pairDrawing(c: DrawingContent, o: PairOptions = {}): Pairing {
   const h = heightOf(texts);
   const taken = ownTexts(marks, texts);
   const used = new Set(taken.values());
-  const numbers = numbersFor(marks, rowsOf(c.texts, roles, 'numbers'));
-  const number = (i: number) => (numbers.has(i) ? { no: numbers.get(i) as number } : {});
+  const numbers = labelsFor(marks, rowsOf(c.texts, roles, 'numbers'));
+  const codes = labelsFor(marks, rowsOf(c.texts, roles, 'codes'), 2.5);
+  const number = (i: number) => {
+    const [no, code] = [numbers.get(i), codes.get(i)];
+    return { ...(no !== undefined && { no }), ...(code !== undefined && { code }) };
+  };
   const free = (): Pairing => ({ roles, links: marks.map((m) => ({ mark: m.i, text: taken.get(m.i) ?? null, how: taken.has(m.i) ? 'pattern' : null, ...number(m.i) })), offset: null, score: taken.size / (marks.length || 1), height: h || 1, orphans: texts.filter((t) => !used.has(t.i)).map((t) => t.i) }); // prettier-ignore
   if (!marks.length || !texts.length) return free();
   const hash = new PlaneHash(texts, h * REACH, (t) => [t.item.x, t.item.y]);

@@ -3,6 +3,7 @@
 import { vec } from '../geometry/index.ts';
 import { placedAt } from '../terrain/index.ts';
 import type { Sample, SampleContext } from './types.ts';
+import { codedDxf, codedPoints } from './zamereni-kody.ts';
 import { inventedPoints, surveyDxf, surveyTxt } from './zamereni-ukazka.ts';
 
 /** Jihozápadní bod sítě (m S-JTSK); vymyšlené místo. */
@@ -140,6 +141,7 @@ export function sampleSurveyFiles(): readonly { readonly name: string; readonly 
     { name: 'zamereni-ukazka.dxf', text: surveyDxf(points, { movedEach: 7, errors }) },
     { name: 'zamereni-ukazka.txt', text: surveyTxt(points, { zero: ['001120004'] }) },
     { name: 'zamereni-jadran.txt', text: surveyTxt(points.map((p) => ({ ...p, z: p.z + 0.4 })), { comma: true, split: ';' }) }, // prettier-ignore
+    { name: 'zamereni-kody.dxf', text: codedDxf(codedPoints((x, y) => height(100 + x, 100 + y)), [E0 + 100, N0 + 100]) }, // prettier-ignore
   ];
 }
 
@@ -174,7 +176,8 @@ export const TERRAIN_SURVEY_FILE: Sample = {
   kind: 'scena',
   date: '2026-12-25',
   description:
-    'Klikni na terén a v info boxu dej Přidat… › Zaměření ze souboru…. Průvodce nabídne tři vymyšlené soubory: výkres ' +
-    'DXF s nejasnými body, seznam TXT a seznam o 0,40 m výš (starý systém Jadran). Nic se nestahuje.',
+    'Klikni na terén a v info boxu dej Přidat… › Zaměření ze souboru…. Průvodce nabídne čtyři vymyšlené soubory: výkres ' +
+    'DXF s nejasnými body, seznam TXT, seznam o 0,40 m výš (starý systém Jadran) a výkres s kódy bodů, kde jsou i ' +
+    'body na střeše. Nic se nestahuje.',
   build: hillHouse,
 };

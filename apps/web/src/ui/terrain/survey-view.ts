@@ -38,6 +38,7 @@ export const ROLE_NAMES: Readonly<Record<LayerRole, string>> = {
   points: 'body',
   heights: 'výšky',
   numbers: 'čísla bodů',
+  codes: 'kódy bodů',
   edges: 'terénní hrany',
   none: 'jen podklad',
 };
@@ -48,7 +49,7 @@ const MARKS = ['point', 'block', 'cross', 'circle'];
 export function rolesFor(r: ContentRow): readonly LayerRole[] {
   if (MARKS.includes(r.kind)) return ['points', 'none'];
   if (r.kind === 'dims') return ['none'];
-  return r.kind === 'lines' ? ['edges', 'none'] : ['heights', 'numbers', 'none'];
+  return r.kind === 'lines' ? ['edges', 'none'] : ['heights', 'numbers', 'codes', 'none'];
 }
 
 const texts = (n: number) => count(n, 'text', 'texty', 'textů');
@@ -72,7 +73,7 @@ export function contentText(r: ContentRow): string {
 
 /** Řádky obsahu: nejdřív to, z čeho je terén. */
 export function contentRows(f: SurveyFile & { format: 'dxf' }, r: SurveyResult): ContentRow[] {
-  const order: readonly LayerRole[] = ['points', 'heights', 'numbers', 'edges', 'none'];
+  const order: readonly LayerRole[] = ['points', 'heights', 'numbers', 'codes', 'edges', 'none'];
   const at = (c: ContentRow) => order.indexOf(r.reading.layers?.[c.key] ?? 'none');
   return [...f.drawing.rows].sort((a, b) => at(a) - at(b));
 }

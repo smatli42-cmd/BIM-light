@@ -6,6 +6,7 @@ import { DWG_ADVICE, isDwg } from '../../dxf/decode.ts';
 import { DxfError } from '../../dxf/types.ts';
 import { insideCz } from '../cuzk/heights.ts';
 import { carryOver } from './carry.ts';
+import { codeMeaning, isBuildingCode, type CodeMeaning } from './codes.ts';
 import { checkPoints, mergeSame, type Ground } from './checks.ts';
 import { median, placed, placingOf, type Placing } from './coords.ts';
 import { fromDrawing, fromTable, type Draft } from './drafts.ts';
@@ -13,6 +14,7 @@ import { readDrawing, type DrawingContent } from './dxf-content.ts';
 import { baseOf, type Based } from './base.ts';
 import { settledWalls } from './edge-change.ts';
 import { allEdges, capped, solidLines, type DrawnEdge } from './edge-lines.ts';
+import { isWall } from './edges.ts';
 import { edgesIn, onEdges } from './edges-in.ts';
 import { rejoined } from './join.ts';
 import { pairDrawing, type PairOptions, type Pairing } from './pair.ts';
@@ -53,7 +55,17 @@ export interface SurveyFacts {
   readonly thinned: number;
   /** Hrany, které se do projektu nevešly. */
   readonly edgesLeft?: number;
-  readonly codes: readonly { readonly code: string; readonly count: number }[];
+  readonly codes: readonly CodeCount[];
+  /** Kódy na stavbě (střecha, atika): bez vrácení (`keepCodes`) do terénu nejdou. */
+  readonly building: readonly CodeCount[];
+  /** Kódy, které zjevně znamenají hranu: program je jen navrhne, zapne je `edgeCodes`. */
+  readonly edgeCodes: readonly EdgeCode[];
+}
+/** Kód hrany; `drawn` = jeho body už spojuje čára ve výkresu. */
+export type EdgeCode = CodeCount & CodeMeaning & { readonly drawn: boolean };
+export interface CodeCount {
+  readonly code: string;
+  readonly count: number;
 }
 export interface SurveyResult {
   readonly points: readonly SurveyPoint[];
@@ -73,8 +85,9 @@ export interface SurveyResult {
   readonly ofText: ReadonlyMap<number, number>;
 }
 
+/** Výkres začíná první sekcí; před ní smí být poznámky (skupina 999), řádky končí LF i CRLF. */
 export const isDxf = (text: string): boolean =>
-  /^\s*(?:999\s[^\n]*\n\s*)*0\s*\r?\n\s*SECTION/.test(text.slice(0, 2000));
+  /^\s*(?:999[^\S\n]*\n[^\n]*\n\s*)*0\s*\n\s*SECTION/.test(text.slice(0, 8000));
 
 export function openSurvey(text: string): SurveyFile {
   if (isDwg(text)) throw new DxfError(DWG_ADVICE);
@@ -85,11 +98,21 @@ export function openSurvey(text: string): SurveyFile {
 
 const round2 = (v: number) => Math.round(v * 1000) / 1000;
 
-const codesOf = (points: readonly SurveyPoint[]) => {
+const codesOf = (points: readonly SurveyPoint[]): CodeCount[] => {
   const count = new Map<string, number>();
   for (const p of points) if (p.code) count.set(p.code, (count.get(p.code) ?? 0) + 1);
   return [...count].map(([code, n]) => ({ code, count: n })).sort((a, b) => b.count - a.count);
 };
+
+/** Kódy hran a to, jestli jejich body už spojuje čára ve výkresu. */
+function edgeCodesOf(points: readonly SurveyPoint[], codes: readonly CodeCount[], drawn: readonly DrawnEdge[]): EdgeCode[] {
+  const known = codes.flatMap((c) => {
+    const means = codeMeaning(c.code);
+    return means && c.count > 1 ? [{ ...c, ...means }] : [];
+  });
+  const on = known.length && drawn.length ? onEdges(drawn.filter((l) => !l.byCode), points) : null;
+  return known.map((c) => ({ ...c, drawn: !!on && points.filter((p) => p.code === c.code && on.has(p)).length > c.count / 2 }));
+} // prettier-ignore
 
 /** Dál než 2 km od ostatních je překlep nebo popis mimo výkres. */
 const FAR = 2000;
@@ -110,7 +133,7 @@ export function readSurvey(file: SurveyFile, o: ReadOptions = {}): SurveyResult 
     const given = offset && { at: offset, anchor: anchor ?? 'start' };
     pairing = pairDrawing(file.drawing, { layers, offset: given, hint: o.hint });
     reading = { ...reading, layers: pairing.roles, ...(pairing.offset && { offset: pairing.offset.at.map(round2) as unknown as readonly [number, number], anchor: pairing.offset.anchor }) }; // prettier-ignore
-    drafts = fromDrawing(file.drawing, pairing);
+    drafts = fromDrawing(file.drawing, pairing, reading);
     if (!pairing.offset && drafts.every((d) => d.z === null)) ask = 'pattern';
   }
   const placing = placingOf(drafts.map((d) => d.pair), { order: reading.order, shift: reading.shift, drawing: file.format === 'dxf' }); // prettier-ignore
@@ -145,6 +168,23 @@ interface Work {
   readonly file: SurveyFile;
 }
 
+/** Bod kresby a text bez bodu → pořadí v bodech zaměření. */
+function indexesOf(w: Work, points: readonly SurveyPoint[]) {
+  const place = (p: { e: number; n: number }) => `${Math.round(p.e * 100)} ${Math.round(p.n * 100)}`;
+  // Na jednom místě může ležet i vynechaný roh střechy: přednost má bod na zemi.
+  const index = new Map<string, number>();
+  for (const out of [true, false])
+    points.forEach((p, i) => (p.state === 'excluded') === out && index.set(place(p), i));
+  const [ofMark, ofText] = [new Map<number, number>(), new Map<number, number>()];
+  w.drafts.forEach((d, i) => {
+    const p = w.raw[i];
+    const k = p ? (index.get(place(p)) ?? -1) : -1;
+    if (d.mark !== undefined) ofMark.set(d.mark, k);
+    if (d.label !== undefined) ofText.set(d.label, k);
+  });
+  return { ofMark, ofText };
+}
+
 function finish(w: Work, o: ReadOptions): SurveyResult {
   const list = w.raw.filter((p): p is SurveyPoint => p !== null);
   const { points: merged, doubled } = mergeSame(list);
@@ -153,17 +193,11 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
   const fresh = thin ?? merged;
   // Nejdřív rozhodnutí uživatele: opravený bod se znovu nehlásí a sousedy nekazí.
   const decided = o.old ? carryOver(fresh, o.old) : fresh;
-  const points = checkPoints(decided, o.ground, solidLines(w.drawn, decided));
-  const place = (p: { e: number; n: number }) => `${Math.round(p.e * 100)} ${Math.round(p.n * 100)}`;
-  const index = new Map(points.map((p, i) => [place(p), i]));
-  const [ofMark, ofText] = [new Map<number, number>(), new Map<number, number>()];
-  w.drafts.forEach((d, i) => {
-    const p = w.raw[i];
-    const k = p ? (index.get(place(p)) ?? -1) : -1;
-    if (d.mark !== undefined) ofMark.set(d.mark, k);
-    if (d.label !== undefined) ofText.set(d.label, k);
-  });
+  const walls = w.drawn.filter(isWall).map((l) => l.vertices);
+  const points = checkPoints(decided, o.ground, solidLines(w.drawn, decided), walls);
+  const { ofMark, ofText } = indexesOf(w, points);
   const ask = w.ask ?? (thin ? undefined : 'many');
+  const codes = codesOf(points);
   const r: SurveyResult = {
     points,
     edges: [],
@@ -179,7 +213,9 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
       outside: w.raw.length - list.length,
       doubled,
       thinned: merged.length - fresh.length,
-      codes: codesOf(points),
+      codes,
+      building: codes.filter(({ code }) => isBuildingCode(code)),
+      edgeCodes: [],
     },
     ...(ask && { ask }),
     ...(w.pairing && { pairing: w.pairing }),
@@ -190,7 +226,8 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
   const found = allEdges(w.drawn, all, o.oldEdges);
   const edges = capped(found);
   const left = found.length - edges.length;
-  return { ...r, points: settledWalls(all, edges), edges, ...(left && { facts: { ...r.facts, edgesLeft: left } }) }; // prettier-ignore
+  const facts = { ...r.facts, edgeCodes: edgeCodesOf(all, codes, w.drawn), ...(left && { edgesLeft: left }) }; // prettier-ignore
+  return { ...r, points: settledWalls(all, edges), edges, facts }; // prettier-ignore
 }
 
 /** Zaměření připravené do příkazu. */

@@ -3,7 +3,8 @@ import { expect, it } from 'vitest';
 import type { Breakline, BreakVertex } from '../breakline-types.ts';
 import { breaklinesProblem } from '../valid-breakline.ts';
 import { carryEdges } from './edge-carry.ts';
-import { breaklinesFrom, codeEdges, solidLines, type DrawnEdge } from './edge-lines.ts';
+import { codeEdges } from './code-edges.ts';
+import { breaklinesFrom, solidLines, type DrawnEdge } from './edge-lines.ts';
 import type { SurveyPoint } from '../survey-types.ts';
 
 const [E, N] = [-700_100, -1_060_100];

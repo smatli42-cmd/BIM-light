@@ -207,3 +207,21 @@ it('kontrola rozdílu T1c / Načíst znovu s jinou částí pozemku: stará vlas
   expect(insertSurvey(s, again)).toBe(true);
   expect(s.model.site!.terrain!.surveyBoundary).toBeUndefined();
 });
+
+it('navrh-teren 3.2: body na stavbě jdou jedním stiskem vrátit a zas vynechat, hrany z kódů jedním stiskem spojit', () => {
+  const w = wizard(project());
+  w.load(file(3));
+  const out = () => w.points.filter((p) => p.state === 'excluded').length;
+  const roof = w.result!.facts.building.map((c) => c.code);
+  expect([out(), countsOf(w).open]).toEqual([10, 0]);
+  w.setCodes(roof, true);
+  expect([out(), countsOf(w).open]).toEqual([0, 10]);
+  w.setCodes(roof, false);
+  expect([out(), countsOf(w).open]).toEqual([10, 0]);
+  w.setCode('ROH', false);
+  expect(out()).toBe(14);
+  w.setCode('ROH', true);
+  const hrany = w.edges.length;
+  w.setEdgeCodes(['HH', 'DH'], true);
+  expect(w.edges.length).toBe(hrany + 2);
+});

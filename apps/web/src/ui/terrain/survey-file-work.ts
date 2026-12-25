@@ -3,6 +3,7 @@
 import {
   breaklinesFrom,
   changeEdge,
+  isBuildingCode,
   joined,
   openSurvey,
   readSurvey,
@@ -142,13 +143,28 @@ export abstract class SurveyFileWork {
   }
 
   setEdgeCode(code: string, on: boolean) {
-    const codes = (this.result?.reading.edgeCodes ?? []).filter((c) => c !== code);
-    this.change({ edgeCodes: on ? [...codes, code] : codes });
+    this.setEdgeCodes([code], on);
+  }
+
+  setEdgeCodes(list: readonly string[], on: boolean) {
+    const codes = (this.result?.reading.edgeCodes ?? []).filter((c) => !list.includes(c));
+    this.change({ edgeCodes: on ? [...codes, ...list] : codes });
   }
 
   setCode(code: string, on: boolean) {
-    const skip = (this.result?.reading.skipCodes ?? []).filter((c) => c !== code);
-    this.change({ skipCodes: on ? skip : [...skip, code] });
+    this.setCodes([code], on);
+  }
+
+  /** Kódy do terénu, nebo ven; kód na stavbě se do terénu vrací výslovně. */
+  setCodes(codes: readonly string[], on: boolean) {
+    const { skipCodes = [], keepCodes = [] } = this.result?.reading ?? {};
+    const [skip, keep] = [skipCodes, keepCodes].map((l) => l.filter((c) => !codes.includes(c))) as [string[], string[]]; // prettier-ignore
+    const building = codes.filter(isBuildingCode);
+    const others = codes.filter((c) => !isBuildingCode(c));
+    this.change({
+      skipCodes: on ? skip : [...skip, ...others],
+      keepCodes: on ? [...keep, ...building] : keep,
+    });
   }
 
   // --- Body k rozhodnutí ---

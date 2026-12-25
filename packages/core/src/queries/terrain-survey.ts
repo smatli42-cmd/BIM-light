@@ -41,7 +41,7 @@ export const terrainReadSurvey = defineQuery<{ text: string } & Omit<SurveyReadi
   label: 'Přečíst zaměření nanečisto',
   description:
     'Řekne, co by terrain.importSurvey ze souboru přečetl, nic nevloží: druh souboru, sloupce nebo obsah hladin a jejich ' +
-    'význam, posun textů, kolik metrů se přičte, prvních 20 bodů, body k rozhodnutí, terénní hrany a rozdíl proti ČÚZK. ask = na co ' +
+    'význam, posun textů, kódy bodů (facts.building = na stavbě, vynechané, vrátí je keepCodes; facts.edgeCodes = nejspíš hrany, zapne je edgeCodes), kolik metrů se přičte, prvních 20 bodů, body k rozhodnutí, terénní hrany a rozdíl proti ČÚZK. ask = na co ' +
     'je potřeba odpověď (columns, shift, base, pattern, place), než jde soubor vložit.',
   group: 'Terén',
   params: S.object(FILE_FIELDS, ['text']),

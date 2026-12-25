@@ -14,7 +14,7 @@ export const SURVEY_TOOLS: readonly ToolDescription[] = [
       'Vloží do terénu zaměření geodeta ze souboru .txt, .csv nebo .dxf na disku. Nejdřív inspect: true – řekne, co je ' +
       'v kterém sloupci nebo hladině, které čáry jsou terénní hrany, co není jasné a jak výšky sedí na ČÚZK, nic ' +
       'nezapíše. Výška může být text u bodu, atribut bloku nebo skutečné Z. options = parametry ' +
-      'příkazu terrain.importSurvey bez text a file (columns, layers, edges, edgeCodes, base, shift, georef, sourceId…). Soubor se ' +
+      'příkazu terrain.importSurvey bez text a file (columns, layers, edges, edgeCodes, keepCodes, base, shift, georef, sourceId…). Soubor se ' +
       'nikam neposílá. DWG převeď na DXF.',
     inputSchema: {
       type: 'object',

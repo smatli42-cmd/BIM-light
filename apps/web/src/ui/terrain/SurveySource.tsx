@@ -56,9 +56,9 @@ export function FileBox(p: { name: string; detail: string; children?: ComponentC
   );
 }
 
-export const FILE_HINT = 'Umí TXT, CSV a DXF. Soubor DWG si nech uložit jako DXF.';
+export const FILE_HINT = 'Umí TXT, CSV a DXF. Místo DWG požádej geodeta o DXF.';
 const MESSAGE =
-  'TXT: číslo, Y, X, výška, kód. S-JTSK, Bpv. DXF stačí 2D, výška napsaná u bodu, body, výšky a hrany v různých hladinách. Prosím ne DWG.';
+  'TXT: číslo, Y, X, výška, kód. S-JTSK, Bpv. DXF stačí 2D, výška a kód napsané u bodu, body, výšky a hrany v různých hladinách. Prosím ne DWG.';
 
 export function ForSurveyor({ s }: { s: Session }) {
   const copy = () =>

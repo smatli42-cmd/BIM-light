@@ -1,7 +1,7 @@
 // Hrany v souboru geodeta (navrh-teren 3.2, T2) a body, které na nich leží.
 import type { SurveyPoint, SurveyReading } from '../survey-types.ts';
 import { LOWEST, type Based } from './base.ts';
-import { codeEdges } from './code-edges.ts';
+import { byNumber, codeEdges } from './code-edges.ts';
 import { placed, type Placing } from './coords.ts';
 import { drawingEdges, type DrawnEdge } from './edge-lines.ts';
 import { EdgeReader } from './edges.ts';
@@ -9,7 +9,7 @@ import type { SurveyFile } from './read.ts';
 
 const round2 = (v: number) => Math.round(v * 1000) / 1000;
 
-/** Hrany ze souboru: čáry výkresu, nebo body s kódem hrany. */
+/** Hrany ze souboru: čáry výkresu a body s kódem hrany (ve výkresu podle čísel bodů). */
 export function edgesIn(
   file: SurveyFile,
   reading: SurveyReading,
@@ -17,9 +17,11 @@ export function edgesIn(
   based: Based,
   raw: readonly (SurveyPoint | null)[],
 ): DrawnEdge[] {
-  if (file.format === 'txt') return codeEdges(raw, reading.edgeCodes ?? []);
+  const codes = reading.edgeCodes ?? [];
+  if (file.format === 'txt') return codeEdges(raw, codes);
   const up = (z: number, e: number, n: number) => round2(z + (z < LOWEST ? based.add(z, e, n) : 0));
-  return drawingEdges(file.drawing, reading, { at: (x, y) => placed(placing, x, y), up });
+  const lines = drawingEdges(file.drawing, reading, { at: (x, y) => placed(placing, x, y), up });
+  return codes.length ? [...lines, ...codeEdges(byNumber(raw), codes)] : lines;
 }
 
 /** Body ležící na hranách: zředit se nesmí. */

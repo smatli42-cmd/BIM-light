@@ -3,11 +3,12 @@ import type { ColumnRole, SurveyPoint } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Button } from '../kit/Button.tsx';
 import { cz, Value } from './parts.tsx';
-import { bodu, count } from './survey-answers.ts';
+import { count } from './survey-answers.ts';
 import { decideOf, issuesOf, sizeText } from './survey-view.ts';
 import type { SurveyWork } from './survey-work.ts';
 import { IssueList } from './SurveyIssues.tsx';
 import { ReadNotes } from './SurveyNotes.tsx';
+import { CodeNotes, Codes } from './SurveyCodes.tsx';
 import { AroundBox, chooseFile, FILE_HINT, FileBox, ForSurveyor, FromSwitch } from './SurveySource.tsx';
 
 const NAMES: Readonly<Record<ColumnRole, string>> = { no: 'Číslo bodu', y: 'Y', x: 'X', z: 'Výška', code: 'Kód', skip: 'nečíst' }; // prettier-ignore
@@ -92,42 +93,6 @@ function Table({ w }: { w: SurveyWork }) {
   );
 }
 
-function Codes({ w }: { w: SurveyWork }) {
-  const codes = w.result?.facts.codes ?? [];
-  if (!codes.length) return null;
-  const skip = w.result?.reading.skipCodes ?? [];
-  const edges = w.result?.reading.edgeCodes ?? [];
-  return (
-    <>
-      <hr />
-      <h5>Kódy, které patří do terénu</h5>
-      <div class="ter-btns">
-        {codes.slice(0, 30).map(({ code, count: n }) => {
-          const on = !skip.includes(code);
-          return (
-            <button type="button" class="btn tw-code" key={code} aria-pressed={on} title={bodu(n)} data-testid="survey-code" onClick={() => w.setCode(code, !on)}>
-              {on ? `✓ ${code}` : code}
-            </button>
-          );
-        })}
-      </div>
-      <p class="tw-hint">Vypni kódy, které na zemi neleží: střecha, šachta, vedení.</p>
-      <h5>Kódy, které jsou hrana</h5>
-      <div class="ter-btns">
-        {codes.slice(0, 30).filter(({ code }) => !skip.includes(code)).map(({ code, count: n }) => {
-          const on = edges.includes(code);
-          return (
-            <button type="button" class="btn tw-code" key={code} aria-pressed={on} title={bodu(n)} data-testid="survey-edge-code" onClick={() => w.setEdgeCode(code, !on)}>
-              {on ? `✓ ${code}` : code}
-            </button>
-          );
-        })}
-      </div>
-      <p class="tw-hint">Hrana = zlom terénu. Trojúhelníky přes ni nepřejdou. Tvoří ji body s tímto kódem, které jdou v seznamu po sobě.</p>
-    </>
-  );
-} // prettier-ignore
-
 function Facts({ w }: { w: SurveyWork }) {
   const used = w.points.filter((p) => !p.state && p.z !== null);
   const zs = used.map((p) => p.z as number);
@@ -190,6 +155,7 @@ export function TableStep({ s, w }: { s: Session; w: SurveyWork }) {
         <Facts w={w} />
         <hr />
         <ReadNotes w={w} />
+        <CodeNotes w={w} />
         <AroundBox w={w} />
         {issues.length > 0 && (
           <>

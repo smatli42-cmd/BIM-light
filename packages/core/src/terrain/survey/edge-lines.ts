@@ -4,6 +4,7 @@ import type { Breakline, BreaklineKind, BreakVertex } from '../breakline-types.t
 import type { SurveyPoint, SurveyReading } from '../survey-types.ts';
 import type { JtskPoint } from '../types.ts';
 import { MAX_BREAKLINES, MAX_TOTAL, MAX_VERTICES } from '../valid-breakline.ts';
+import { plain } from './codes.ts';
 import { median } from './coords.ts';
 import type { DrawingContent, DrawLine } from './dxf-content.ts';
 import { carryEdges } from './edge-carry.ts';
@@ -15,6 +16,8 @@ import { saneHeight } from './valid.ts';
 export interface DrawnEdge {
   readonly name: string;
   readonly kind: BreaklineKind;
+  /** Spojené z kódů bodů, ne nakreslené. */
+  readonly byCode?: true;
   readonly vertices: readonly { readonly e: number; readonly n: number; readonly z: number | null }[];
 }
 
@@ -32,7 +35,6 @@ export function split(l: DrawnEdge): DrawnEdge[] {
   return out;
 }
 
-export const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 /** Druh jen z názvu hladiny je nabídka, uživatel ho změní. */
 export const kindOf = (layer: string): BreaklineKind =>
   /zidk|zed\b|zdi\b|operna/.test(plain(layer)) ? 'wall' : /obrub/.test(plain(layer)) ? 'kerb' : 'slope';
@@ -73,7 +75,12 @@ export function joinedLines(lines: readonly DrawLine[]): DrawLine[] {
   });
 }
 
-/** Čáry z hladin, které mají význam „terénní hrany“. */
+/** Kratší čára (m) je značka bodu nebo šrafa, ne zlom terénu. */
+export const SHORTEST = 0.3;
+const lengthOf = (l: DrawnEdge) =>
+  l.vertices.slice(1).reduce((s, v, i) => s + Math.hypot(v.e - (l.vertices[i]?.e ?? v.e), v.n - (l.vertices[i]?.n ?? v.n)), 0); // prettier-ignore
+
+/** Čáry z hladin, které mají význam „terénní hrany“; čárky značek bodů mezi nimi nejsou. */
 export function drawingEdges(c: DrawingContent, reading: SurveyReading, to: EdgePlacing): DrawnEdge[] {
   const layer = new Map(c.rows.map((r) => [r.key, r.layer]));
   return joinedLines(c.lines.filter((l) => reading.layers?.[l.row] === 'edges')).flatMap((l) => {
@@ -85,7 +92,8 @@ export function drawingEdges(c: DrawingContent, reading: SurveyReading, to: Edge
       // Výška mimo republiku (čáry nakreslené ve 3 m) není výška terénu.
       return { e, n, z: real !== null && saneHeight(real) ? real : null };
     });
-    return split({ name, kind: kindOf(name), vertices });
+    const line: DrawnEdge = { name, kind: kindOf(name), vertices };
+    return lengthOf(line) < SHORTEST ? [] : split(line);
   });
 }
 
@@ -181,8 +189,12 @@ export function allEdges(drawn: readonly DrawnEdge[], points: readonly SurveyPoi
   const carried = carryEdges(lines, old);
   const seen = carried
     .map((l) => reader.resolve(l))
-    // Čára, na které u bodů čekají dvě výšky, je v seznamu, aby šla označit za zídku.
-    .filter((r) => r.vertices.some((v) => v.z !== null) || wallPoints(points, { ...r.line, kind: 'wall' }).length);
+    // Čekající dvě výšky na čáře se počítají také, aby šla označit za zídku. S jedinou výškou hrana sama nevznikne.
+    .filter((r) => {
+      const known = r.vertices.filter((v) => v.z !== null).length;
+      const waits = wallPoints(points, { ...r.line, kind: 'wall' }).length;
+      return known + waits >= (taken.has(r.line.id) ? 1 : 2);
+    });
   const settled = new Set(old.map((l) => l.id));
   const fresh = seen.filter((r) => !settled.has(r.line.id));
   const all = [...seen.filter((r) => settled.has(r.line.id)).map((r) => r.line), ...paired(fresh)];

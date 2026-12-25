@@ -13,6 +13,7 @@ import { CompareTab } from './SurveyCompare.tsx';
 import { openCount } from './edge-texts.ts';
 import { EdgesTab } from './EdgesTab.tsx';
 import { DrawingFile, IssuesTab, JoinButton } from './SurveyTabs.tsx';
+import { CodeNotes, Codes } from './SurveyCodes.tsx';
 import { AroundBox } from './SurveySource.tsx';
 import { BaseNote, MirrorNote, ShiftAsk } from './SurveyNotes.tsx';
 
@@ -135,6 +136,7 @@ function PointsTab({ s, w }: { s: Session; w: SurveyWork }) {
   if (doc?.format !== 'dxf' || !result) return null;
   const c = countsOf(w);
   const all = w.points.filter((p) => p.issue !== 'orphan').length;
+  const out = w.points.filter((p) => p.state === 'excluded').length;
   const sure = w.points.filter((p) => !p.state && p.z !== null).length;
   return (
     <>
@@ -155,6 +157,7 @@ function PointsTab({ s, w }: { s: Session; w: SurveyWork }) {
         <div>
           <Value label="Bodů" testid="survey-all">{cz(all, 0)}</Value>
           <Value label="Spojeno jistě" testid="survey-used">{cz(sure, 0)}</Value>
+          {out > 0 && <Value label="Vynecháno" testid="survey-out">{cz(out, 0)}</Value>}
           <Value label="Text posunutý jinam" testid="survey-moved">{cz(c.moved, 0)}</Value>
           <Value label="K vyřešení" testid="survey-open">
             {c.open ? [c.points && bodu(c.points), c.orphans && textu(c.orphans)].filter(Boolean).join(', ') : '0'}
@@ -162,7 +165,9 @@ function PointsTab({ s, w }: { s: Session; w: SurveyWork }) {
         </div>
         <hr />
         <PairNotes w={w} />
+        <CodeNotes w={w} />
         <AroundBox w={w} />
+        <Codes w={w} />
       </div>
     </>
   );

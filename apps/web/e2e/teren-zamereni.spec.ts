@@ -145,3 +145,28 @@ test('navrh-teren T1c 12: v kresbě spojím bod s jeho výškou dvěma kliknutí
   await expect(page.getByText('Teď klikni na jeho výšku.')).toHaveCount(0);
   await expect(page.getByTestId('survey-issue').filter({ hasText: '✓' })).toHaveCount(1);
 });
+
+test('navrh-teren 3.2: výkres s kódy – body na střeše vynechané, vrátit jedním stiskem, hrany z kódů nabídnuté', async ({
+  page,
+}) => {
+  await fakeNet(page, { down: true });
+  await page.setViewportSize(SIZE);
+  await page.goto('./?ukazka=teren-zamereni-soubor');
+  await page.getByTestId('tool-terrain').click();
+  await page.getByTestId('terrain-add').click();
+  await page.getByTestId('terrain-add-survey').click();
+  await page.getByTestId('survey-sample').nth(3).click();
+  await expect(page.getByTestId('survey-building')).toHaveText('Na stavbě: 10 bodů');
+  await expect(page.getByTestId('survey-out')).toHaveText('10');
+  await expect(page.getByTestId('survey-open')).toHaveText('0');
+  await shot(page, 'kody');
+  await page.getByTestId('survey-building-switch').click();
+  await expect(page.getByTestId('survey-open')).toHaveText('10 bodů');
+  await page.getByTestId('survey-building-switch').click();
+  await expect(page.getByTestId('survey-out')).toHaveText('10');
+  await page.getByTestId('survey-edge-join').click();
+  await expect(page.getByTestId('survey-edge-offer')).toHaveCount(0);
+  await page.getByTestId('survey-tab-edges').click();
+  await expect(page.getByTestId('edge-row')).toHaveCount(3);
+  await shot(page, 'kody-hrany');
+});

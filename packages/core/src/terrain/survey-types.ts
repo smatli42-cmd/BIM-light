@@ -21,7 +21,7 @@ export interface SurveyPoint {
   readonly n: number;
   /** Výška v m Bpv bez posunu celého souboru; null = neznámá. */
   readonly z: number | null;
-  /** Kód bodu ze seznamu (ter, hrana, plot…). */
+  /** Kód bodu ze seznamu nebo z textu u bodu (ter, hrana, plot…). */
   readonly code?: string;
   readonly from: HeightFrom;
   /** Původní znění výšky v souboru („49.57“). */
@@ -46,8 +46,8 @@ export type ColumnRole = 'no' | 'y' | 'x' | 'z' | 'code' | 'skip';
 export const COLUMN_ROLES: readonly ColumnRole[] = ['no', 'y', 'x', 'z', 'code', 'skip'];
 
 /** Význam obsahu hladiny DXF. */
-export type LayerRole = 'points' | 'heights' | 'numbers' | 'edges' | 'none';
-export const LAYER_ROLES: readonly LayerRole[] = ['points', 'heights', 'numbers', 'edges', 'none'];
+export type LayerRole = 'points' | 'heights' | 'numbers' | 'codes' | 'edges' | 'none';
+export const LAYER_ROLES: readonly LayerRole[] = ['points', 'heights', 'numbers', 'codes', 'edges', 'none'];
 
 export type TextAnchor = 'start' | 'mid' | 'end' | 'dot';
 export const TEXT_ANCHORS: readonly TextAnchor[] = ['start', 'mid', 'end', 'dot'];
@@ -70,6 +70,8 @@ export interface SurveyReading {
   readonly shift?: readonly [y: number, x: number];
   /** Kódy bodů, které do terénu nepatří (střecha, šachta). */
   readonly skipCodes?: readonly string[];
+  /** Kódy na stavbě, které program sám vynechává (survey/codes.ts) a uživatel je do terénu vrátil. */
+  readonly keepCodes?: readonly string[];
   /** Kódy bodů, které po sobě tvoří terénní hranu. */
   readonly edgeCodes?: readonly string[];
 }

@@ -20,6 +20,8 @@ const WRITE: Answer = { kind: 'write', label: 'Zapsat' };
 const SKIP: Answer = { kind: 'exclude', label: 'Vynechat' };
 const height = (z: number): Answer => ({ kind: 'height', z, label: m2(z) });
 const name = (p: SurveyPoint) => (p.no ? `Bod ${p.no}` : 'Bod bez čísla');
+/** Kód od geodeta napoví, co bod je. */
+const codeText = (p: SurveyPoint) => (p.code ? `, kód ${p.code}` : '');
 const nearText = (p: SurveyPoint) => (p.near === undefined ? '' : `Okolní body mají kolem ${m2(p.near)}. `);
 
 const two = (p: SurveyPoint) => [p.z, p.other?.z].flatMap((z) => (z === null || z === undefined ? [] : [height(z)])); // prettier-ignore
@@ -41,7 +43,7 @@ const ASK: Readonly<Record<PointIssue, (p: SurveyPoint) => Question>> = {
   }),
   missing: (p) => ({
     title: `${name(p)}: bez výšky`,
-    detail: p.text ? `v souboru je ${p.text}` : 'v okolí není volný text',
+    detail: `${p.text ? `v souboru je ${p.text}` : 'v okolí není volný text'}${codeText(p)}`,
     ask: 'Co s ním?',
     answers: [WRITE, SKIP],
     hint: `${nearText(p)}Číslo sám nedoplním.`,
@@ -51,10 +53,10 @@ const ASK: Readonly<Record<PointIssue, (p: SurveyPoint) => Question>> = {
     const by = fix === null ? 0 : Math.round(Math.abs((p.z ?? 0) - fix));
     return {
       title: `${name(p)}: nesedí k sousedům`,
-      detail: `${m2(p.z ?? 0)}, sousedé ${m2(p.near ?? 0)}`,
+      detail: `${m2(p.z ?? 0)}${p.near === undefined ? '' : `, sousedé ${m2(p.near)}`}${codeText(p)}`,
       ask: fix === null ? 'Platí tahle výška?' : `Nejspíš překlep o ${by} m`,
       answers: [...(fix === null ? [] : [height(fix)]), height(p.z ?? 0), ...(fix === null ? [WRITE] : []), SKIP], // prettier-ignore
-      hint: 'Může jít i o šachtu, obrubník nebo výkop. Rozhodneš ty.',
+      hint: 'Může jít i o střechu, šachtu nebo výkop. Rozhodneš ty.',
     };
   },
   orphan: (p) => ({

@@ -71,7 +71,7 @@ function codepage(b: Uint8Array, high: string): string {
 const ascii = (b: Uint8Array, n: number) => String.fromCharCode(...b.subarray(0, n));
 
 export const DWG_ADVICE =
-  'Soubor je DWG, ten program číst neumí. Převeď ho na DXF (ODA File Converter, LibreCAD nebo AutoCAD › Uložit jako DXF).';
+  'Soubor je DWG, ten program číst neumí. Požádej geodeta o DXF, nebo ho ulož z AutoCADu (Uložit jako › DXF). Převeď ho klidně i zdarma: ODA File Converter nebo LibreDWG.';
 export const isDwg = (head: string): boolean => /^AC\d{4}/.test(head);
 
 /** Soubor, který textovým DXF není, dostane radu, co s ním. */

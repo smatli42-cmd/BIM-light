@@ -1,5 +1,6 @@
 // Bod přečtený ze seznamu nebo z výkresu, ještě bez umístění v S-JTSK (navrh-teren 3.2).
 import type { SurveyPoint, SurveyReading } from '../survey-types.ts';
+import { isSkipped } from './codes.ts';
 import { known, numberOf, valueOf } from './coords.ts';
 import type { DrawingContent } from './dxf-content.ts';
 import { ENOUGH, pointFor, type Pairing } from './pair.ts';
@@ -24,7 +25,7 @@ export function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
     const text = z < 0 ? '' : (r[z] ?? '');
     const height = known(numberOf(text));
     const tag = code < 0 ? '' : r.slice(code).join(' ').trim();
-    const skip = !!tag && !!reading.skipCodes?.includes(tag);
+    const skip = !!tag && isSkipped(tag, reading);
     return [{
       mark, pair: [a, b], no: no < 0 ? '' : (r[no] ?? ''), z: height, from: 'column',
       ...(text && { text }), ...(tag && { code: tag }),
@@ -34,7 +35,7 @@ export function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
   });
 }
 
-export function fromDrawing(c: DrawingContent, p: Pairing): Draft[] {
+export function fromDrawing(c: DrawingContent, p: Pairing, reading: SurveyReading): Draft[] {
   // Skutečné Z platí, když ho má většina bodů a výšky v textech nejsou.
   const marks = p.links.map((l) => c.marks[l.mark]);
   const real =
@@ -61,9 +62,14 @@ export function fromDrawing(c: DrawingContent, p: Pairing): Draft[] {
     }; // prettier-ignore
   });
   const { offset } = p;
-  if (!offset || real) return out;
+  const coded = out.map((d, i): Draft => {
+    const at = p.links[i]?.code;
+    const code = at === undefined ? '' : (c.texts[at]?.text ?? '');
+    return code ? { ...d, code, ...(isSkipped(code, reading) && { state: 'excluded' as const }) } : d;
+  });
+  if (!offset || real) return coded;
   return [
-    ...out,
+    ...coded,
     ...p.orphans.flatMap((i): Draft[] => {
       const t = c.texts[i] as DrawingContent['texts'][number];
       const [at, z] = [pointFor(t, offset), valueOf(t.text)];

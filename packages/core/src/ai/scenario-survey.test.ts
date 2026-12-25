@@ -1,6 +1,7 @@
 // Scénář AI: zaměření geodeta do terénu z ČÚZK (navrh-teren T1c): přečíst nanečisto, vložit, vyřešit nejasné body,
 // napojení, posun a Načíst znovu. Data jsou vymyšlená.
 import { describe, expect, it } from 'vitest';
+import { codedDxf, codedPoints } from '../samples/zamereni-kody.ts';
 import { inventedPoints, surveyDxf, surveyTxt } from '../samples/zamereni-ukazka.ts';
 import { must, start } from './scenario-helpers.ts';
 
@@ -80,5 +81,25 @@ describe('navrh-teren T1c: AI vloží zaměření', () => {
     expect(call(surveyTxt(POINTS.map((p) => ({ ...p, e: p.e + 700_000, n: p.n + 1_000_000 }))))).toThrow(/shift/); // prettier-ignore
     expect(call(surveyDxf(POINTS), { base: 200 })).not.toThrow();
     expect(call(surveyDxf(POINTS), { layers: { 'VYSKY|dec': 'cokoli' } })).toThrow(/povoleno/);
+  });
+});
+
+describe('navrh-teren T2: AI vloží výkres s kódy bodů', () => {
+  it('navrh-teren 3.2: body na střeše vynechá, hrany z kódů zapne, vrácená střecha čeká', () => {
+    const c = start();
+    const text = codedDxf(
+      codedPoints((x, y) => hill(E0 + x, N0 + y)),
+      [E0, N0],
+    );
+    const seen = c.ai.call<{ facts: { building: { code: string }[]; edgeCodes: { code: string }[] } }>('terrain.readSurvey', { text }); // prettier-ignore
+    expect(seen.facts.building.map((b) => b.code)).toEqual(['STRECHA', 'ATIKA', 'strecha hreben']);
+    const edgeCodes = seen.facts.edgeCodes.map((b) => b.code);
+    const base = { text, file: 'vymysl.dxf', fetched: day, georef };
+    const [, id] = c.ai.call<string[]>('terrain.importSurvey', { ...base, edgeCodes });
+    const count = (state: string) => c.ai.call<{ count: number }>('terrain.points', { state }).count;
+    expect([count('excluded'), count('waiting')]).toEqual([10, 0]);
+    expect(c.ai.call<{ breaklines: { name: string }[] }>('terrain.breaklines').breaklines.map((l) => l.name)).toEqual(['KRESBA', 'HH', 'DH']); // prettier-ignore
+    c.ai.call('terrain.importSurvey', { ...base, sourceId: id, keepCodes: ['STRECHA'] });
+    expect([count('excluded'), count('waiting')]).toEqual([6, 4]);
   });
 });

@@ -22,6 +22,7 @@ export { joined } from './survey/join.ts';
 export { edgeSection, type EdgeSection } from './survey/edge-section.ts';
 export { ENOUGH, type Pairing } from './survey/pair.ts';
 export type { ContentRow, DrawingContent, DrawText, RowKind } from './survey/dxf-content.ts';
+export { codeMeaning, isBuildingCode, isSkipped } from './survey/codes.ts';
 export { typoFix, checkPoints, type Ground } from './survey/checks.ts';
 export { compareWith, type Compared } from './survey/compare.ts';
 export { unplaced, type Placing } from './survey/coords.ts';

@@ -92,7 +92,7 @@ export function EdgesTab({ w }: { w: SurveyWork }) {
           <EdgeRows list={edges} picked={r?.line.id ?? null} pick={(id) => w.pickEdge(id)} />
         ) : (
           <p class="tw-hint" data-testid="edges-none">
-            Žádná čára s výškou tu není. Které čáry jsou terénní hrany, přepneš v záložce Body a výšky.
+            Žádná čára s aspoň dvěma výškami tu není. Které čáry jsou terénní hrany, přepneš v záložce Body a výšky.
           </p>
         )}
         <p class="tw-hint">V kresbě jsou to ploché čáry. Výšku jim dají body, které na nich leží.</p>

@@ -32,18 +32,20 @@ export const READING_FIELDS: Readonly<Record<string, JsonSchema>> = {
   layers: {
     type: 'object',
     description:
-      'význam obsahu hladin DXF: klíč „hladina|druh“ z terrain.readSurvey, hodnota points / heights / numbers / edges / none',
+      'význam obsahu hladin DXF: klíč „hladina|druh“ z terrain.readSurvey, hodnota points / heights / numbers / codes / edges / none',
   },
   offset: NUMBERS('posun textu výšky od bodu [vpravo, nahoru] v násobcích výšky písma'),
   anchor: S.enumOf(TEXT_ANCHORS, 'od kterého místa textu se posun měří'),
   order: S.enumOf(['yx', 'xy'], 'pořadí souřadnic; chybí = pozná se z velikosti čísel'),
   base: { type: 'number', description: 'kolik m přičíst ke zkráceným výškám (49.57 → 249,57: 200)' },
   shift: NUMBERS('kolik m přičíst ke zkráceným nebo místním souřadnicím [Y, X]'),
-  skipCodes: { type: 'array', items: { type: 'string' }, description: 'kódy bodů, které do terénu nepatří' },
+  skipCodes: { type: 'array', items: { type: 'string' }, description: 'kódy bodů, které do terénu nepatří; body na stavbě (střecha, atika, hřeben, komín…) se vynechají i bez toho' }, // prettier-ignore
+  keepCodes: { type: 'array', items: { type: 'string' }, description: 'kódy na stavbě (facts.building), které do terénu přesto patří' }, // prettier-ignore
   edgeCodes: {
     type: 'array',
     items: { type: 'string' },
-    description: 'kódy bodů, které v seznamu po sobě tvoří terénní hranu',
+    description:
+      'kódy bodů, které v seznamu (ve výkresu podle čísel bodů) po sobě tvoří terénní hranu; návrh je ve facts.edgeCodes',
   },
 };
 
