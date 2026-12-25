@@ -59,6 +59,24 @@ describe(`${N} 3: kontrola hlásí jen skutečný problém`, () => {
     expect(all[0]).toContain(`brání otevření dílce ${b!.name}`);
   });
 
+  it(`${N} 3: přesah na dvířka vedlejší stejné skříně – dílce mají v obou skříních stejná čísla`, () => {
+    const f = fixture();
+    const [a, b] = [plain(f), plain(f, 800)];
+    const [mine, other] = [doors(f, a)[1]!, doors(f, b)[0]!];
+    expect(boards(f, b).some((x) => x.id === mine.id)).toBe(true);
+    panel(f, a, mine.id, { edges: { right: -100 } }, { width: 300 });
+    const all = messages(f).join();
+    expect(all).toContain(`brání otevření dílce ${other.name} skříně ${f.model.cabinets[b]!.mark}`);
+    // Náraz do stejnojmenného dílce vedlejší skříně se nevynechá.
+    const g = fixture();
+    const c = plain(g);
+    const d = cabinet(g, 800, { depth: 700, doors: 0 });
+    const side = named(g, c, 'bok pravý').id;
+    expect(named(g, d, 'bok pravý').id).toBe(side);
+    panel(g, c, side, {});
+    expect(messages(g).join()).toContain('naráží do dílce bok levý');
+  });
+
   it(`${N} 3: náraz do úchytky na týchž dvířkách`, () => {
     const f = fixture();
     const cab = cabinet(f, 0);
@@ -140,6 +158,15 @@ describe(`${N} 7: výpis a kresba`, () => {
     const row = t.rows.find((r) => JSON.stringify(r).includes('400 × 400 × 60'));
     expect(JSON.stringify(row)).toContain('podklad 400 × 400 × 18');
     expect(t.rows.filter((r) => JSON.stringify(r).includes('400 × 400 × 60'))).toHaveLength(1);
+  });
+
+  it(`${N} 7: přepsané označení jednoho panelu platí pro všechny stejné a číslování ho nechá`, () => {
+    const f = fixture();
+    const cab = plain(f);
+    const ids = ['bok pravý', 'bok levý', 'strop'].map((n) => panel(f, cab, named(f, cab, n).id, {}));
+    f.run('furniture.setMark', { elementId: ids[1], mark: 'P7' });
+    f.run('furniture.renumberMarks', {});
+    expect(ids.map((id) => f.model.items[id]!.mark)).toEqual(['P7', 'P7', 'P7']);
   });
 
   it(`${N} 5: panel mezi skříněmi má ve výpisu první skříně dvě podpěry`, () => {

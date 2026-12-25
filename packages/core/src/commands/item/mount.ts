@@ -3,6 +3,7 @@
 // dvěma skříněmi. Kus mimo plochu je chyba příkazu (Rozhodl Code 6).
 import type { ItemMountKind } from '../../item-template/custom-types.ts';
 import { betweenState } from '../../item/between.ts';
+import { freeItem } from '../../item/frame.ts';
 import { betweenOf, isUpright, type BetweenMount } from '../../item/mount-types.ts';
 import { hangsUnder } from '../../item/place-default.ts';
 import { typeTemplate } from '../../item/template-for.ts';
@@ -14,7 +15,7 @@ import { putInHost, resolveHost } from '../appliance/host.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { fail, type CommandContext } from '../types.ts';
 import { onFace } from './mount-face.ts';
-import type { BetweenParam, MountParam } from './mount-schema.ts';
+import type { BetweenParam, FreePose, MountParam } from './mount-schema.ts';
 import { itemTypeOf, putItem } from './shared.ts';
 
 /** Druh uložení z parametru (navrh-jednotny-predmet 5.1: free / faceTop / faceBottom / faceSide / slot). */
@@ -68,7 +69,17 @@ function onBetween(m: Model, item: Item, p: BetweenParam): Model {
   };
   const s = betweenState(m, item, mount);
   if (s.problem || !s.place) return fail('invalid', `Panel mezi skříně nejde: ${s.problem ?? 'nemá polohu'}`);
-  return putItem(m, { ...item, ...s.place, mount });
+  const { laid: _laid, ...it } = item;
+  return putItem(m, { ...it, ...s.place, mount });
+}
+
+/** Volný kus: zůstane, jak ležel; panel jde postavit (stand), položit (lie) nebo obrátit lícem dolů (hang). */
+function onFloor(m: Model, it: Item, pose?: FreePose): Item {
+  const { laid, ...free } = freeItem(m, it);
+  if (!pose) return laid ? { ...free, laid } : free;
+  if (!typeTemplate(m, itemTypeOf(m, it.typeId)).panel)
+    fail('invalid-params', 'mount.pose: položit nebo postavit volně jde jen čalouněný panel');
+  return pose === 'stand' ? free : { ...free, laid: { kind: pose } };
 }
 
 /** Bod pro výběr přihrádky (chybí = skříň bez volné přihrádky je chyba) a kus, který se nepočítá. */
@@ -94,8 +105,8 @@ export function withMount(
   allowedMount(m, it, p);
   if (p.kind === 'face') return onFace(m, it, p, { here: !!o.here, height: !!o.height, stands: !!o.stands });
   if (p.kind === 'between') return onBetween(m, it, p);
-  const { mount: _old, ...free } = it;
-  if (p.kind === 'free') return putItem(m, free);
+  if (p.kind === 'free') return putItem(m, onFloor(m, it, p.pose));
+  const { mount: _old, laid: _laid, ...free } = it;
   const type = itemTypeOf(m, it.typeId);
   const h = resolveHost(m, type, p, o.at, notes, o.except);
   return h ? putInHost(m, free, h, ctx) : putItem(m, free);

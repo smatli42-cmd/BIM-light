@@ -6,7 +6,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { itemOutline } from '../../item/frame.ts';
 import { itemHostId } from '../../item/host-id.ts';
-import { faceOf, isUpright } from '../../item/mount-types.ts';
+import { betweenOf, faceOf, isUpright } from '../../item/mount-types.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -65,6 +65,8 @@ export const itemRotate90 = defineCommand<Params>({
   ),
   run(model, p) {
     if (!p.itemIds?.length && !p.cabinetIds?.length) fail('invalid-params', 'zadej itemIds nebo cabinetIds');
+    const only = p.itemIds?.every((id) => betweenOf(itemOf(model, id))) && !p.cabinetIds?.length;
+    if (only) fail('invalid', 'Panel mezi skříněmi se otáčí jen s nimi – vyber i skříně, nebo ho uvolni');
     const c = pivotOf(model, p);
     const cw = !!p.clockwise;
     const da = cw ? -90 : 90;

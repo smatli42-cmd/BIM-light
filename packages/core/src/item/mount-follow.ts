@@ -10,7 +10,7 @@ import type { Model } from '../model/types.ts';
 import { findWall } from '../wall/queries.ts';
 import { followBetween, itemLabel } from './between-follow.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
-import { itemTemplateOf } from './frame.ts';
+import { freeItem, itemTemplateOf } from './frame.ts';
 import { mapMount, mountHostIds } from './host-id.ts';
 import { faceOf, isUpright, type FaceHost, type FaceMount } from './mount-types.ts';
 import { hangsUnder } from './place-default.ts';
@@ -145,8 +145,7 @@ export function followFaces(before: Model, m: Model, notes?: string[]): Model {
       items = { ...items, [it.id]: next };
       continue;
     }
-    const { mount: _m, ...free } = it;
-    items = { ...items, [it.id]: free };
+    items = { ...items, [it.id]: freeItem(m, it) };
     notes?.push(freeNote(before, m, it, mount));
   }
   return items === m.items ? m : { ...m, items };

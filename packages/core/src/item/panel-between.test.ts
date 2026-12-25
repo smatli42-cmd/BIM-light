@@ -54,6 +54,40 @@ describe(`${N} 5: mezi dvěma skříněmi`, () => {
     ).toThrow(/cushionPanel/);
   });
 
+  it(`${N} 5: otočit jde sedák jen se skříněmi, samotný zůstane na místě`, () => {
+    const f = fixture();
+    const [a, b] = [cabinet(f, 0), cabinet(f, 1500)];
+    const id = panel(f, { kind: 'between', cabinets: [a, b] });
+    const before = f.model.items[id];
+    const alone = f.editor.execute('item.rotate90', { itemIds: [id] });
+    expect(!alone.ok && alone.error.message).toContain('vyber i skříně');
+    f.editor.execute('selection.transform', { itemIds: [id], rotate: { center: { x: 0, y: 0 }, angle: 90 } });
+    expect(f.model.items[id]).toEqual(before);
+    f.run('item.rotate90', { itemIds: [id], cabinetIds: [a, b] });
+    expect(f.model.items[id]).toMatchObject({ rotation: 90, mount: before!.mount });
+  });
+
+  it(`${N} 5: uvolněný sedák zůstane ležet tam, kde byl; volně ho jde i postavit`, () => {
+    const f = fixture();
+    const [a, b] = [cabinet(f, 0), cabinet(f, 1500)];
+    const id = panel(f, { kind: 'between', cabinets: [a, b] });
+    const box = boxIn(f, id, a);
+    f.run('item.update', { itemId: id, mount: { kind: 'free' } });
+    expect(f.model.items[id]).toMatchObject({ laid: { kind: 'lie' } });
+    expect(f.model.items[id]!.mount).toBeUndefined();
+    expect(boxIn(f, id, a)).toEqual(box);
+    f.run('item.update', { itemId: id, mount: { kind: 'free', pose: 'stand' } });
+    expect(f.model.items[id]!.laid).toBeUndefined();
+    const { z } = boxIn(f, id, a);
+    expect(z[1]! - z[0]!).toBeCloseTo(400, 0);
+    f.run('item.update', { itemId: id, mount: { kind: 'free', pose: 'lie' } });
+    f.run('item.update', {
+      itemId: id,
+      mount: { kind: 'face', host: { board: [a, board(f, a, 'bok pravý').id] } },
+    });
+    expect(f.model.items[id]!.laid).toBeUndefined();
+  });
+
   it(`${N} 5: smazaná skříň sedák uvolní, položit ho jde na korpus`, () => {
     const f = fixture();
     const [a, b] = pair(f);

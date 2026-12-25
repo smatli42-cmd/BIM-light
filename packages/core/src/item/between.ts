@@ -167,6 +167,9 @@ export function movedBetween(m: Model, it: Item, mount: BetweenMount): BetweenMo
   const at = betweenState(m, it, mount).place;
   const c = m.cabinets?.[mount.cabinets[0]];
   if (!at || !c) return null;
+  // Otočený samotný panel se nikam neposunul – natočení mu dávají skříně.
+  const turn = (((it.rotation - at.rotation) % 360) + 360) % 360;
+  if (Math.min(turn, 360 - turn) > 0.5) return mount;
   const f = cabinetFrame(m, c);
   const [was, now] = [toLocal(f, at.point), toLocal(f, it.point)];
   const width = ownShape(m, it)?.width ?? 0;

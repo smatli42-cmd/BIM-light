@@ -6,7 +6,7 @@
 // předmětů (I3) se symbolem.
 import type { ApplianceSpec } from '../appliance/types.ts';
 import type { ItemFunction } from './functions.ts';
-import type { ItemMount } from './mount-types.ts';
+import type { ItemMount, ItemPose } from './mount-types.ts';
 import type { SeatedFace, Seating } from './seating/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -121,6 +121,8 @@ export interface Item {
    * a výška se pak počítají z hostitele (point, rotation, elevation jsou odvozená kopie). Chybí = volně.
    */
   readonly mount?: ItemMount;
+  /** Poloha volného kusu, který zůstal ležet nebo otočený po uvolnění z plochy; chybí = stojí podle šablony. */
+  readonly laid?: ItemPose;
   readonly storeyId: Id;
   /** Označení kusu (N01, I1c); chybí = automaticky podle pořadí přidání (furniture/marks.ts). */
   readonly mark?: string;

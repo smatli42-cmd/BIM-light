@@ -5,21 +5,22 @@ import type { Vec3 } from '../covering/frame.ts';
 import { templatePlan } from '../item-template/plan.ts';
 import type { PartSolid } from '../item-template/parts.ts';
 import { mapMesh, pointsBox, type TriMesh } from '../mesh/index.ts';
-import { isUpright } from './mount-types.ts';
+import { isUpright, type ItemPose } from './mount-types.ts';
 import { prismsOf } from './shape-solids.ts';
 import type { ItemTemplate } from './templates/spec.ts';
 import type { Item, ItemBox, ItemCut, ItemShape } from './types.ts';
 
-/** Leží lícem nahoru, visí lícem dolů, nebo stojí otočený o `deg` (v soustavě kusu, od osy x k ose z). */
-export type Pose = { readonly kind: 'lie' | 'hang' } | { readonly kind: 'spin'; readonly deg: number };
-
 const norm = (a: number) => ((a % 360) + 360) % 360;
 
-/** Poloha tvaru podle uložení; null = jak ho nakreslila šablona. */
-export function poseOf(t: Pick<ItemTemplate, 'panel'>, it: Pick<Item, 'mount' | 'mirrored'>): Pose | null {
+/** Poloha tvaru podle uložení (volný kus si pamatuje, jak ležel); null = jak ho nakreslila šablona. */
+export function poseOf(
+  t: Pick<ItemTemplate, 'panel'>,
+  it: Pick<Item, 'mount' | 'mirrored' | 'laid'>,
+): ItemPose | null {
   const m = it.mount;
-  if (m?.kind === 'between') return m.pose === 'seat' && t.panel ? { kind: 'lie' } : null;
-  if (m?.kind !== 'face') return null;
+  if (!m) return it.laid ?? null;
+  if (m.kind === 'between') return m.pose === 'seat' && t.panel ? { kind: 'lie' } : null;
+  if (m.kind !== 'face') return null;
   if (!isUpright(m.side)) return t.panel ? { kind: m.side === 'top' ? 'lie' : 'hang' } : null;
   // Zrcadlený kus má osu x obráceně, úhel v ploše se proto v jeho soustavě otočí.
   const deg = norm(it.mirrored ? -m.angle : m.angle);
@@ -31,7 +32,7 @@ interface Turn {
   readonly size: Pick<ItemShape, 'width' | 'depth' | 'height'>;
 }
 
-function turnOf(s: ItemShape, pose: Pose): Turn {
+function turnOf(s: ItemShape, pose: ItemPose): Turn {
   const { width: w, depth: d, height: h } = s;
   if (pose.kind !== 'spin') {
     const size = { width: w, depth: h, height: d };
@@ -83,7 +84,7 @@ const planSolid = (b: ItemBox, i: number): PartSolid => ({
   ...(b.cord && { cord: b.cord }),
 });
 
-function turned(s: ItemShape, pose: Pose): ItemShape {
+function turned(s: ItemShape, pose: ItemPose): ItemShape {
   const { to, size } = turnOf(s, pose);
   // Díly drží společné sítě (lem na potahu): stejná síť se převede jednou.
   const done = new Map<TriMesh, TriMesh>();
@@ -105,7 +106,7 @@ function turned(s: ItemShape, pose: Pose): ItemShape {
 const DONE = new WeakMap<ItemShape, Map<string, ItemShape>>();
 
 /** Tvar v poloze; stejný tvar a poloha = stejný objekt (umístěné sítě si ho pamatují). */
-export function posedShape(s: ItemShape, pose: Pose | null): ItemShape {
+export function posedShape(s: ItemShape, pose: ItemPose | null): ItemShape {
   if (!pose) return s;
   const key = pose.kind === 'spin' ? String(pose.deg) : pose.kind;
   const known = DONE.get(s) ?? new Map<string, ItemShape>();

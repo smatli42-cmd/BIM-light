@@ -153,7 +153,7 @@ function completed(it: Item, p: FaceParam): FaceParam {
 /** Kus na ploše: zadaný hostitel, nebo plocha pod středem kusu. */
 export function onFace(m: Model, item: Item, param: FaceParam, o: FaceOpts): Model {
   const p = completed(item, param);
-  const { mount: _old, ...it } = item;
+  const { mount: _old, laid: _laid, ...it } = item;
   const given = p.host && hostOf(m, it, p.host, o.here || o.stands);
   const side = sideOf(m, it, p, given);
   // Kus pod deskou visí pod plochou, na které by stál (Rozhodl Code J3 1).

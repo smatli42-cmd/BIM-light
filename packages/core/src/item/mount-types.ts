@@ -57,6 +57,12 @@ export interface BetweenMount {
   readonly fit: BetweenFit;
 }
 
+/**
+ * Poloha tvaru, když kus nestojí tak, jak ho nakreslila šablona: leží lícem nahoru, visí lícem dolů, nebo stojí
+ * otočený o `deg` (v soustavě kusu, od osy x k ose z).
+ */
+export type ItemPose = { readonly kind: 'lie' | 'hang' } | { readonly kind: 'spin'; readonly deg: number };
+
 /** Kus v přihrádce skříně (cesta a stálé id přihrádky jako v S2). */
 export type SlotMount = { readonly kind: 'slot' } & ApplianceHost;
 

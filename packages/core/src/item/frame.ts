@@ -41,6 +41,14 @@ export function itemTemplateOf(m: Model, it: Item): ItemTemplate | undefined {
   return t && ('custom' in t.source || TEMPLATES[t.source.template]) ? typeTemplate(m, t) : undefined;
 }
 
+/** Kus uvolněný z uložení: zůstane na místě tak, jak na něm ležel nebo byl otočený. */
+export function freeItem(m: Model, it: Item): Item {
+  const { mount, ...free } = it;
+  const tpl = itemTemplateOf(m, it);
+  const laid = mount && tpl && poseOf(tpl, it);
+  return laid ? { ...free, laid } : free;
+}
+
 /** Tvar, jak ho kreslí šablona (panel stojí zády k ploše) – bez položení a otočení podle uložení. */
 export function ownShape(m: Model, it: Item, tpl = itemTemplateOf(m, it)): ItemShape | null {
   if (it.stale) return it.stale.shape;

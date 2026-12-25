@@ -46,9 +46,13 @@ export interface BetweenParam {
   readonly fit?: BetweenFit;
 }
 
+const FREE_POSES = ['stand', 'lie', 'hang'] as const;
+/** Volný panel: stojí, leží lícem nahoru, lícem dolů. */
+export type FreePose = (typeof FREE_POSES)[number];
+
 /** Uložení v parametrech příkazu. */
 export type MountParam =
-  | { readonly kind: 'free' }
+  | { readonly kind: 'free'; readonly pose?: FreePose }
   | { readonly kind: 'slot'; readonly cabinetId: Id; readonly path?: readonly number[] }
   | FaceParam
   | BetweenParam;
@@ -112,7 +116,7 @@ const BETWEEN_SCHEMA = S.object(
 
 export const MOUNT_SCHEMA: JsonSchema = {
   description:
-    'uložení kusu: { kind: "free" } volně; { kind: "slot", cabinetId, path? } spotřebič v přihrádce skříně; ' +
+    'uložení kusu: { kind: "free", pose? } volně; { kind: "slot", cabinetId, path? } spotřebič v přihrádce skříně; ' +
     '{ kind: "face", side?, host?, u?, v?, angle?, edges? } na ploše – top = stojí na desce (dřez, ' +
     'mikrovlnka, průchodka), bottom = visí pod dílcem (vestavná digestoř pod horní skříňkou, zásuvka a žlab ' +
     'pod deskou stolu – u nich je bottom výchozí), left / right / front / back = strana svislého dílce v osách skříně ' +
@@ -124,7 +128,16 @@ export const MOUNT_SCHEMA: JsonSchema = {
     'přesahovat (dvoje dvířka, dvě skříně vedle sebe). { kind: "between", cabinets: [skříň, skříň], pose?, level?, ' +
     'offset?, fit? } panel mezi dvěma skříněmi (sedák, opěrák): drží na jejich bocích, šířka z mezery',
   oneOf: [
-    S.object({ kind: S.enumOf(['free'], 'volně') }, ['kind']),
+    S.object(
+      {
+        kind: S.enumOf(['free'], 'volně'),
+        pose: S.enumOf(
+          FREE_POSES,
+          'jen panel: stand = stojí, lie = leží lícem nahoru, hang = lícem dolů; chybí = zůstane, jak je',
+        ),
+      },
+      ['kind'],
+    ),
     S.object({ kind: S.enumOf(['slot'], 'v přihrádce'), cabinetId: S.id, path: HOST_PATH_SCHEMA }, [
       'kind',
       'cabinetId',

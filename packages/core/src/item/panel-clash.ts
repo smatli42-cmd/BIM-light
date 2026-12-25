@@ -44,8 +44,8 @@ interface Piece {
   readonly solids: readonly CabinetSolid[];
   readonly plans: readonly SolidPlan[];
   readonly box: Box2;
-  /** Dílec, na kterém panel leží. */
-  readonly host: string | null;
+  /** Skříň a dílec, na kterém panel leží. */
+  readonly host: readonly [Id, string] | null;
 }
 
 /** Skříň s tělesy ve vrstvách. */
@@ -78,7 +78,7 @@ function pieceOf(m: Model, it: Item): Piece | null {
   const host = faceOf(it)?.host;
   return {
     ...{ it, name: itemLabel(m, it), axes: { ex, ey }, solids, plans, box: wide(plans) },
-    host: host && 'board' in host ? host.board[1] : null,
+    host: host && 'board' in host ? host.board : null,
   };
 }
 
@@ -104,11 +104,14 @@ function boardName(c: Cabinet, id: string): string {
   return `${b ? `dílce ${b.name}` : 'kování nebo doplňku'} skříně ${c.mark || c.name}`;
 }
 
+/** Panel leží na dílci `boardId` skříně `c` (čísla dílců se v každé skříni opakují). */
+const liesOn = (p: Piece, c: Cabinet, boardId: string) => p.host?.[0] === c.id && p.host[1] === boardId;
+
 /** Nárazy panelu do dílců, úchytek a kování skříně, jedna hláška na dílec. */
 function bodyClashes(p: Piece, b: Body): PanelClash[] {
   const by = new Map<string, SolidPlan[]>();
   for (const q of b.plans)
-    if (idOf(q) !== p.host && boxesMeet(q.box, p.box)) by.set(idOf(q), [...(by.get(idOf(q)) ?? []), q]);
+    if (!liesOn(p, b.c, idOf(q)) && boxesMeet(q.box, p.box)) by.set(idOf(q), [...(by.get(idOf(q)) ?? []), q]);
   return [...by].flatMap(([id, plans]) => {
     const x = hitOf(p.axes, p.plans, plans);
     return x
@@ -134,11 +137,11 @@ function openClashes(m: Model, p: Piece, b: Body, others: readonly Body[]): Pane
       const way = mv.get(front.id);
       if (!way) return [];
       // Čelo, jeho úchytka a korpus zásuvky mají společný pohyb; panel na jiném čele stojí – otevírá se jen jedno.
-      const still = (q: SolidPlan) => mv.get(idOf(q)) !== way;
-      const [body, against] =
-        p.host && mv.get(p.host) === way
-          ? [moveAll(p.solids, way), others.flatMap((o) => o.plans.filter(still))]
-          : [moveAll(own, way), p.plans];
+      const still = (o: Body) => (q: SolidPlan) => o.c.id !== b.c.id || mv.get(idOf(q)) !== way;
+      const rides = p.host?.[0] === b.c.id && mv.get(p.host[1]) === way;
+      const [body, against] = rides
+        ? [moveAll(p.solids, way), others.flatMap((o) => o.plans.filter(still(o)))]
+        : [moveAll(own, way), p.plans];
       const x = hitOf(p.axes, body, against);
       if (x)
         return [
@@ -209,6 +212,19 @@ function betweenClash(m: Model, p: Piece): PanelClash[] {
 const sameVariant = (a: Item | Cabinet, b: Item | Cabinet) =>
   a.storeyId === b.storeyId && JSON.stringify(a.variant) === JSON.stringify(b.variant);
 
+const ONE = new WeakMap<Model, Map<Id, PanelClash[]>>();
+
+/** Nálezy jednoho panelu; info box se ptá při každém překreslení, stejný model se proto počítá jednou. */
+export function clashesOfPanel(m: Model, itemId: Id): PanelClash[] {
+  const it = m.items?.[itemId];
+  if (!it?.mount || !itemTemplateOf(m, it)?.panel) return [];
+  const known = ONE.get(m) ?? new Map<Id, PanelClash[]>();
+  ONE.set(m, known);
+  const out = known.get(itemId) ?? panelClashes(m, { itemId, storeyId: it.storeyId });
+  known.set(itemId, out);
+  return out;
+}
+
 /** Nálezy všech panelů (volitelně podlaží, jeden panel, nebo skříň, které se nález týká). */
 export function panelClashes(
   m: Model,
@@ -229,9 +245,11 @@ export function panelClashes(
       return plans.length ? [{ c, plans, box: wide(plans) }] : [];
     });
   const out = pieces.flatMap((p, i) => {
+    // Dvojice panelů se hlásí jednou; u jednoho panelu proti všem ostatním.
     if (opts.itemId && p.it.id !== opts.itemId) return [];
+    const against = opts.itemId ? pieces.filter((q) => q !== p) : pieces.slice(0, i);
     const near = bodies.filter((b) => sameVariant(b.c, p.it) && boxesMeet(b.box, p.box, NEAR));
-    const rest = pieces.slice(0, i).filter((q) => sameVariant(q.it, p.it) && boxesMeet(q.box, p.box));
+    const rest = against.filter((q) => sameVariant(q.it, p.it) && boxesMeet(q.box, p.box));
     return [
       ...near.flatMap((b) => bodyClashes(p, b)),
       ...near.flatMap((b) => openClashes(m, p, b, near)),

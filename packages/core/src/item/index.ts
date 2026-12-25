@@ -30,7 +30,7 @@ export * from './seating/index.ts';
 export { faceFrame, faceUnder, type FaceFrame } from './face-frame.ts';
 export { hostName as mountHostName } from './mount-follow.ts';
 export { betweenState, type BetweenState } from './between.ts';
-export { panelClashes, type PanelClash } from './panel-clash.ts';
+export { panelClashes, clashesOfPanel, type PanelClash } from './panel-clash.ts';
 export { faceEdges } from './face-edges.ts';
 export {
   FUNCTION_RULES,

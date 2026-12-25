@@ -2,6 +2,7 @@
 // mezery; když už nesedí, vazba zůstane a příkaz i kontrola to ohlásí. Smazaná skříň panel uvolní.
 import type { Model } from '../model/types.ts';
 import { betweenState, movedBetween } from './between.ts';
+import { freeItem } from './frame.ts';
 import { betweenOf, type BetweenMount } from './mount-types.ts';
 import type { Item } from './types.ts';
 
@@ -37,17 +38,12 @@ const same = (a: Item, b: Item) =>
   close(a.elevation, b.elevation) &&
   JSON.stringify([a.mount, a.params]) === JSON.stringify([b.mount, b.params]);
 
-const freed = (it: Item): Item => {
-  const { mount: _m, ...free } = it;
-  return free;
-};
-
 function follow(before: Model, m: Model, it: Item, mount: BetweenMount): { it: Item; note?: string } {
   const what = itemLabel(m, it);
   if (mount.cabinets.some((id) => !m.cabinets?.[id]))
-    return { it: freed(it), note: `${what} zůstal volně na místě – skříň vedle něj byla smazána.` };
+    return { it: freeItem(m, it), note: `${what} zůstal volně na místě – skříň vedle něj byla smazána.` };
   const next = movedItself(before, it, mount) ? movedBetween(m, it, mount) : mount;
-  if (!next) return { it: freed(it), note: `${what} zůstal volně na místě – už neleží mezi skříněmi.` };
+  if (!next) return { it: freeItem(m, it), note: `${what} zůstal volně na místě – už neleží mezi skříněmi.` };
   const s = betweenState(m, it, next);
   const out = s.place ? { ...it, ...s.place, mount: next } : { ...it, mount: next };
   const old = before.items?.[it.id];

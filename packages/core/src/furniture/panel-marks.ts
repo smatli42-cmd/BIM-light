@@ -20,13 +20,18 @@ function panelGroups(m: Model): Map<string, Item[]> {
   return out;
 }
 
-/** Označení skupiny: to, které drží nezměněný kus, jinak jiné vlastní, jinak nejmenší volné. */
+/** Označení skupiny: nově zapsané, pak to, které drží nezměněný kus, jinak jiné vlastní, jinak nejmenší volné. */
 function claimed(b: Model, group: readonly Item[], used: ReadonlySet<string>): string | undefined {
-  const kept = group.filter((it) => {
-    const old = b.items?.[it.id];
-    return old && old.mark === it.mark && keyOf(old) === keyOf(it);
-  });
-  return [...kept, ...group].map((it) => it.mark?.trim()).find((x) => !!x && !used.has(x));
+  const was = (it: Item) => b.items?.[it.id];
+  const same = group.filter((it) => was(it) && keyOf(was(it) as Item) === keyOf(it));
+  // Přepsané označení jednoho kusu platí pro všechny stejné (furniture.setMark, label.setMark).
+  const written = same.filter((it) => was(it)?.mark !== it.mark);
+  const kept = same.filter((it) => was(it)?.mark === it.mark);
+  // Ručně zapsané přežije hromadné číslování.
+  const byHand = [...written, ...kept].filter((it) => it.manualMark);
+  return [...byHand, ...written, ...kept, ...group]
+    .map((it) => it.mark?.trim())
+    .find((x) => !!x && !used.has(x));
 }
 
 /** Model se společným označením stejných panelů; `b` = model před příkazem. */
