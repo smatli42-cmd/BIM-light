@@ -55,6 +55,19 @@ describe(P, () => {
     expect(kinds(() => (null as unknown as { x: number }).x)).toHaveLength(1);
   });
 
+  it(`${P}: základ přesunutý celý do jiného export vynechá schválně, jiný vynechaný základ je nález`, () => {
+    const f = fixture();
+    const line = (y: number) => ({ kind: 'line', start: vec(0, y), end: vec(5000, y) });
+    const strip = { storeyId: f.storeyId, width: 600, top: { at: 'level', offset: -800 }, bottom: -1200 };
+    f.run('footing.create', { ...strip, path: line(0) });
+    const [id = ''] = f.run('footing.create', { ...strip, path: line(3000) }) as string[];
+    const skipped = [{ kind: 'footing', id, reason: 'nemá vlastní tvar' }];
+    const found = () => outputProblems(f.model, [['IFC', () => ({ skipped })]]);
+    expect(found()).toHaveLength(1);
+    f.run('selection.move', { footingIds: [id], vector: vec(0, -3000) });
+    expect(found()).toEqual([]);
+  });
+
   it(`${P}: stejné semínko dá stejný průběh, otisk nálezu nezávisí na id`, () => {
     const run = () => stressRun({ base: house().model, corpus: new Map(), seed: 7, steps: 15 });
     expect(run().steps).toEqual(run().steps);

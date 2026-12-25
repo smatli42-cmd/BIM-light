@@ -1,6 +1,7 @@
 // Zátěžová zkouška: co musí platit po každém příkazu a na konci posloupnosti (zmrazený model, celistvost,
 // uložení a otevření, výstupy – půdorysy, řezy, výkazy, výkresy, 3D).
 import { dropUnusedOutlines } from '../../cabinet/board-outline-block.ts';
+import { checkFoundation } from '../../footing/check.ts';
 import { checkIntegrity } from '../../integrity/check.ts';
 import type { IntegrityIssue } from '../../integrity/types.ts';
 import { nonFinitePath } from '../../model/non-finite.ts';
@@ -99,12 +100,26 @@ const SOURCES: readonly (readonly [SheetSourceKind, keyof Model])[] = [
   ['view3d', 'views3d'],
 ];
 
-function attempt(what: string, run: () => unknown): Problem | null {
+interface Skipped {
+  readonly kind: string;
+  readonly id?: string;
+  readonly reason: string;
+}
+
+/** Vynechání, které program dělá schválně a uživateli ho řekne. */
+function expected(m: Model, x: Skipped): boolean {
+  // Skříň celá nad střechou nemá díly (nález RD-8, čeká na uživatele).
+  if (x.kind === 'cabinet') return x.reason === 'nemá žádné těleso';
+  // Základ přesunutý celý do jiného tvar nemá; kontrola modelu na něj upozorní a nabídne smazání (R1225-1).
+  if (x.kind !== 'footing') return false;
+  return checkFoundation(m).some((i) => i.kind === 'footingBuried' && i.wallIds.includes(x.id ?? ''));
+}
+
+function attempt(m: Model, what: string, run: () => unknown): Problem | null {
   try {
     const r = run();
-    const skipped = (r as { skipped?: { kind: string; reason: string }[] } | null)?.skipped ?? [];
-    // Skříň celá nad střechou nemá díly (nález RD-8, čeká na uživatele).
-    const s = skipped.find((x) => !(x.kind === 'cabinet' && x.reason === 'nemá žádné těleso'));
+    const skipped = (r as { skipped?: Skipped[] } | null)?.skipped ?? [];
+    const s = skipped.find((x) => !expected(m, x));
     if (s) return { kind: `výstup ${what}`, message: `nevykreslený prvek ${s.kind}: ${s.reason}` };
     const bad = typeof r === 'object' ? nonFinitePath(r) : null;
     return bad ? { kind: `výstup ${what}`, message: `nečíslo v ${bad}` } : null;
@@ -123,10 +138,10 @@ export function outputProblems(m: Model, extra: readonly Output[] = []): Problem
   const out: (Problem | null)[] = [];
   for (const [kind, part] of SOURCES)
     for (const id of Object.keys(m[part] as object))
-      out.push(attempt(kind, () => sourceDrawing(m, { kind, id })));
-  for (const id of Object.keys(m.sheets)) out.push(attempt('výkres', () => composeSheet(m, id)));
-  out.push(attempt('3D', () => solids(m)));
-  for (const [name, run] of extra) out.push(attempt(name, () => run(m)));
+      out.push(attempt(m, kind, () => sourceDrawing(m, { kind, id })));
+  for (const id of Object.keys(m.sheets)) out.push(attempt(m, 'výkres', () => composeSheet(m, id)));
+  out.push(attempt(m, '3D', () => solids(m)));
+  for (const [name, run] of extra) out.push(attempt(m, name, () => run(m)));
   return out.filter((p) => p !== null);
 }
 
