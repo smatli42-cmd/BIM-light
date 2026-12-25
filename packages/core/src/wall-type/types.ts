@@ -30,7 +30,16 @@ export interface WallLayer {
    * jádro (`variableLayerIndex`). Každý druh je ve skladbě nejvýš jednou.
    */
   readonly variable?: LayerVariable;
+  /**
+   * Zalamuje se vrstva do ostění otvoru (O1)? Chybí = podle funkce: povrch u líce a vnější izolace ano, jádro
+   * a vnitřní izolace ne (opening/reveal-stack.ts).
+   */
+  readonly reveal?: LayerReveal;
 }
+
+/** Vrstva v ostění otvoru: zalomí se k rámu, nebo skončí na hraně otvoru. */
+export type LayerReveal = 'wrap' | 'stop';
+export const LAYER_REVEALS: readonly LayerReveal[] = ['wrap', 'stop'];
 
 /** Druh proměnné vrstvy: spádová (lichoběžníková stěna), vyrovnávací (jen deska). */
 export type LayerVariable = 'slope' | 'level';

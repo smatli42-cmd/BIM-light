@@ -196,4 +196,7 @@ export const DEV_STEPS: Migrations = {
   // 171 → 172 (bez převodu): terén T2 – terén má nepovinné terénní hrany `breaklines`, bod zaměření patu zídky `low`, čtení
   // souboru kódy hran `edgeCodes`.
   171: (data) => data,
+  // 172 → 173 (bez převodu): ostění O1 – vrstva skladby má nepovinný příznak `reveal`, typ okna i výplň otvoru napojení
+  // vrstev `revealWrap` a tloušťku izolace v ostění `insulationReveal`.
+  172: (data) => data,
 };

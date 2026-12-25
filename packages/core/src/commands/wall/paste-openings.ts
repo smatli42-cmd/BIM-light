@@ -3,6 +3,7 @@
 import type { Model } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
 import { FLOOR_SPLITS, PLAN_DISPLAYS } from '../../opening/types.ts';
+import { REVEAL_WRAPS } from '../../window/types.ts';
 import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import type { WallSpec } from './instantiate.ts';
@@ -10,6 +11,8 @@ import type { WallSpec } from './instantiate.ts';
 const mm = (what: string) => S.number(what, { exclusiveMinimum: 0 });
 const REF_OPP = S.enumOf(['ref', 'opp'], 'líc: referenční, nebo protilehlý');
 const SILL_SHAPE = S.enumOf(['straight', 'wall'], 'parapet: rovný, nebo podle stěny');
+
+const REVEAL_WRAP = S.enumOf(REVEAL_WRAPS, 'napojení vrstev: podle stěny, nebo nezalamovat');
 
 const PROFILE: JsonSchema = {
   description: 'tvar otvoru: obdélník, nebo mnohoúhelník',
@@ -29,6 +32,8 @@ const FILL = S.object(
     mirror: { type: 'boolean' },
     sillShape: S.object({ inner: SILL_SHAPE, outer: SILL_SHAPE }, []),
     insulationOverlap: S.number('přetažení zateplení přes rám (mm)'),
+    insulationReveal: S.number('tloušťka izolace v ostění (mm)'),
+    revealWrap: S.object({ exterior: REVEAL_WRAP, interior: REVEAL_WRAP }, []),
     tag: { type: 'string' },
     tagOffset: S.point,
     labelTypes: S.object({ 'window.tag': S.id, 'door.label': S.id, 'door.tag': S.id }, []),

@@ -33,6 +33,19 @@ export interface Reveal {
 }
 export const REVEAL_KINDS = ['straight', 'rebate', 'splay'] as const;
 
+/**
+ * Napojení vrstev stěny na okno (O1): podle stěny (příznaky vrstev a zakončení typu stěny), nebo nezalamovat –
+ * vrstvy skončí na hraně otvoru, i zateplení.
+ */
+export type RevealWrap = 'wall' | 'none';
+export const REVEAL_WRAPS: readonly RevealWrap[] = ['wall', 'none'];
+
+/** Napojení zvlášť vně a uvnitř; chybí = podle stěny (u kusu podle typu). */
+export interface RevealWraps {
+  readonly exterior?: RevealWrap;
+  readonly interior?: RevealWrap;
+}
+
 /** Vztažné místo osazení v tloušťce stěny (Archicad Reveal depth, Ardit „od vnějšího líce“). */
 export type PlacementRef = 'center' | 'exterior' | 'core' | 'interior';
 export const PLACEMENT_REFS: readonly PlacementRef[] = ['center', 'exterior', 'core', 'interior'];
@@ -130,6 +143,10 @@ export interface WindowType {
   readonly props: WindowProps;
   /** Přetažení vnějšího zateplení přes rám (mm, pokyn uživatele 2026-11-30); chybí = 30. */
   readonly insulationOverlap?: number;
+  /** Nejmenší tloušťka izolace v ostění před rámem (mm, O1); chybí nebo 0 = stejná jako přetažení. */
+  readonly insulationReveal?: number;
+  /** Napojení vrstev stěny vně a uvnitř (O1); chybí = podle stěny. */
+  readonly revealWrap?: RevealWraps;
   /**
    * Bezrámové okno (vzor uživatele 2026-12-10): stěna vně i uvnitř přesahuje celý rám – ostění je zalomené
    * o šířku rámu až k rámu (window/cut.ts revealsOf); chybí = ne.
@@ -193,6 +210,10 @@ export interface OpeningFill {
   readonly sillShape?: { readonly inner?: 'straight' | 'wall'; readonly outer?: 'straight' | 'wall' };
   /** Přetažení zateplení přes rám jen u této instance (mm); chybí = podle typu. */
   readonly insulationOverlap?: number;
+  /** Tloušťka izolace v ostění jen u této instance (mm); chybí = podle typu. */
+  readonly insulationReveal?: number;
+  /** Napojení vrstev stěny jen u této instance (strana, která chybí = podle typu). */
+  readonly revealWrap?: RevealWraps;
   /** Označení v popisce (O01, D01…); chybí = automaticky podle pořadí (window/tag-number.ts). */
   readonly tag?: string;
   /** Poloha popisky (kroužku) v půdorysu, posun od středu otvoru na líci (mm); chybí = výchozí. */
