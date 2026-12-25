@@ -169,4 +169,7 @@ export const DEV_STEPS: Migrations = {
   // 163 → 164 (bez převodu): výškový pás typu stěny má nepovinné posunutí líce (`offset`) a typ stěny nepovinné
   // zakončení povrchu u otvorů a na volném konci (`wrapOpenings`, `wrapEnds`).
   163: (data) => data,
+  // 164 → 165 (bez převodu): situace S3 – pozemek má nepovinné přípojky `utilities`, obrázek druh `survey` a `network`
+  // s druhem sítě `layer` a smí být PNG.
+  164: (data) => data,
 };
