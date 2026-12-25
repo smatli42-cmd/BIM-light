@@ -14,7 +14,7 @@ export type FootingWidth =
   | { readonly from: 'host'; readonly left: number; readonly right: number; readonly min: number }
   | { readonly fixed: number };
 
-/** Tvar části v příčném řezu; `step` = horní polovina užší (`topWidth`). `taper` (zkosená) přijde se Z4. */
+/** Tvar části v příčném řezu; `step` = horní polovina užší (`topWidth`), `taper` = nahoře se zužuje na `topWidth`. */
 export type FootingProfile = 'rect' | 'step' | 'taper';
 
 /** Část základu po výšce, shora dolů (těleso jednoho základu se svým materiálem). */
@@ -23,12 +23,14 @@ export interface FootingPart {
   readonly name: string;
   readonly materialId: Id;
   readonly profile: FootingProfile;
-  /** Šířka horního stupně (jen `step`). */
+  /** Šířka horního stupně, u `taper` horní plochy. */
   readonly topWidth?: FootingWidth;
   readonly width: FootingWidth;
   /** Patka: délka (mm, napříč šířce) a délka horního stupně; chybí = stejná jako šířka. */
   readonly length?: number;
   readonly topLength?: number;
+  /** Výška zkosení (mm, jen `taper`), shora z výšky části; pod ním je část svislá. */
+  readonly taperHeight?: number;
   /** Výška v mm, nebo `rest` = zbytek mezi horním lícem a pevnými částmi (nejvýš jedna část). */
   readonly height: number | 'rest';
   /** Modul výšky zbytku (výška tvárnice); co nevyjde na násobek, dostane část pod ní. */
