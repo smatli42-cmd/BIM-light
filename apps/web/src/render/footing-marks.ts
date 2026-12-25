@@ -79,9 +79,9 @@ function drawNumber(ctx: Ctx, at: Vec2, no: number) {
 }
 
 /** Odskok nebo prostup pod myší v info boxu či v rozvinutém pasu: zvýrazní se i v půdorysu (maketa N5). */
-export function drawHoveredAlong(ctx: Ctx, s: Session) {
+export function drawHoveredAlong(ctx: Ctx, s: Session, w: Pick<Session, 'view' | 'viewport'> = s) {
   const id = hoveredAlong(s);
-  if (!id || s.view.kind !== 'foundation') return;
+  if (!id || w.view.kind !== 'foundation') return;
   ctx.save();
   ctx.strokeStyle = SELECT;
   ctx.lineWidth = 4;
@@ -91,8 +91,8 @@ export function drawHoveredAlong(ctx: Ctx, s: Session) {
     const at = f.segments[i]?.from;
     const line = at === undefined || i < 1 ? null : [stripPoint(f, at, lo), stripPoint(f, at, hi)];
     const plan = f.openings.find((o) => o.opening.id === id)?.plan;
-    if (line) poly(ctx, s.viewport, line, false);
-    else if (plan) poly(ctx, s.viewport, plan);
+    if (line) poly(ctx, w.viewport, line, false);
+    else if (plan) poly(ctx, w.viewport, plan);
     else continue;
     ctx.stroke();
   }

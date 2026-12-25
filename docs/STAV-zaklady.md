@@ -60,6 +60,10 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
   odskoky a prostupy vrací `foundation.list`. **Kontroly** `footingOpening`, `footingStep`.
 - **Rozhraní:** sekce Odskoky a Prostupy v info boxu pasu, okno Rozvinutý pas (`render/unrolled-footing.ts`,
   `interaction/unrolled-*.ts`), nástroj Prostup základem, Překrytí v odskoku v editoru typů.
+- **Kontrola rozdílu (2026-12-25):** dvě chyby, pět rizik a tři drobnosti opravené, testy `footing/revize-z3.test.ts`:
+  označení prostupu u kopie, osamostatněný oblouk, odskok mimo zkrácený pas, posun odskoku mimo modul, stěna rozdělená
+  v prostupu, šikmá čára v rohu pasů s různou spárou, nejmenší krytí v dotazu, Ctrl+Z během tahu, náhled nástroje bez
+  přepočtu.
 - **Export IFC:** prostup `IfcOpeningElement`. **Ukázka** `zaklady-odskoky`.
 - **Testy:** `footing/steps.test.ts`, `footing/openings.test.ts`, `footing/unrolled.test.ts`,
   `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-openings.test.ts`, `apps/web/e2e/zaklady-odskoky.spec.ts`.
@@ -172,7 +176,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 47. Čára odskoku má pero 0,70 čárkovaně podle makety (tabulka v návrhu má 0,35). Hrana hlubšího pasu pod mělčím je
     perem skrytých hran.
 48. Rámeček s výškou spáry má každý úsek pasu s odskoky a každý pas ve styku, kde se spáry liší. Proto přibyly čtyři
-    výšky i na zlatém snímku ukázky `zaklady-kontrola`, která takový styk má.
+    výšky i na zlatém snímku ukázky `zaklady-kontrola`, která takový styk má. V jejím rohu zmizely dvě šikmé čáry.
 49. Tlačítko **Rozvinutý pas** v info boxu je navíc proti maketě: okno se otevře i bez přidání odskoku. Po *Přidat
     odskok* se otevře samo. Když by pas z polovičního okna vypadl, půdorys se přiblíží na celý dům.
 50. Terén je v rozvinutém pasu vodorovně v hloubce, ze které se počítá krytí; šikmo bude s terénem (Z5). „Podle terénu“
@@ -183,3 +187,5 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     nejde posunout, to přijde s popisky v Z4.
 53. Kontroly prostupu a odskoku jen varují; meze jsou ve skupině Zadané meze.
 54. `foundation.outline` vrací obrysy bez odečtu prostupů, objemy v `foundation.list` a ve výkazu jsou po odečtu.
+55. Obdélníkový prostup v místě, kde se stěna rozdělí, se rozdělí na dva díly, aby se beton odečetl celý; kruhový zůstane
+    v části, kde má osu, a kontrola na něj upozorní. Kopie prostupu dostane další volné označení.

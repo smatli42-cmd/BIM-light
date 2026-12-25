@@ -1,6 +1,6 @@
 // Prostupy pasem (návrh základů 3.9): přidat, upravit, odebrat. Prostup je otvor v pasu, jde s ním a drží vzdálenost
 // od jeho začátku.
-import { withAlong } from '../../footing/along.ts';
+import { freeMark, withAlong } from '../../footing/along.ts';
 import { solvedFooting, soleOf, stripExtentOf, type FootingSolved } from '../../footing/foundation.ts';
 import type { FootingOpening } from '../../footing/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -20,12 +20,6 @@ interface Fields {
   mark?: string;
   name?: string;
   discipline?: string;
-}
-
-/** Další volné označení PR1, PR2… v projektu. */
-function freeMark(m: Model): string {
-  const taken = new Set(Object.values(m.footings).flatMap((f) => (f.openings ?? []).map((o) => o.mark)));
-  for (let i = 1; ; i++) if (!taken.has(`PR${i}`)) return `PR${i}`;
 }
 
 const mm = (v: number) => String(Math.round(v)).replace('-', '−');
@@ -116,7 +110,7 @@ export const footingAddOpening = defineCommand<
     const s = stripOf(model, p.footingId);
     const { at, width, bottom } = p;
     const bare = { id: ctx.newId(), shape: 'rect' as const, at, width, height: width, bottom };
-    const o = changed({ ...bare, mark: freeMark(model) }, p);
+    const o = changed({ ...bare, mark: freeMark(Object.values(model.footings)) }, p);
     checkInside(model, s, o);
     const next = withOpenings(model, s, [...(s.footing.openings ?? []), o]);
     return { model: checkCuts(next, p.footingId, o.id), created: [o.id] };
@@ -134,9 +128,12 @@ export const footingUpdateOpening = defineCommand<Fields & { footingId: Id; open
     const s = stripOf(model, p.footingId);
     const old = openingOf(s, p.openingId);
     const o = changed(old, p);
-    checkInside(model, s, o);
+    // Název nebo označení jde opravit i u prostupu, který po zkrácení stěny leží mimo pas.
+    const moved = [p.shape, p.at, p.width, p.height, p.bottom].some((x) => x !== undefined);
+    if (moved) checkInside(model, s, o);
     const list = (s.footing.openings ?? []).map((x) => (x === old ? o : x));
-    return { model: checkCuts(withOpenings(model, s, list), p.footingId, o.id) };
+    const next = withOpenings(model, s, list);
+    return { model: moved ? checkCuts(next, p.footingId, o.id) : next };
   },
 });
 

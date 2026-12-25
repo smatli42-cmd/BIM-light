@@ -46,6 +46,12 @@ export function withAlong(
   };
 }
 
+/** Další volné označení PR1, PR2… v projektu. */
+export function freeMark(footings: readonly Footing[]): string {
+  const taken = new Set(footings.flatMap((f) => (f.openings ?? []).map((o) => o.mark)));
+  for (let i = 1; ; i++) if (!taken.has(`PR${i}`)) return `PR${i}`;
+}
+
 const tenth = (v: number) => Math.round(v * 10) / 10;
 
 /** Převod vzdálenosti od začátku pasu `from` na vzdálenost od začátku pasu `to` (v jiném modelu) přes bod v půdorysu. */

@@ -2,12 +2,13 @@
 // sám se od nich odsadí (pas jen kolmo, ruční úprava – návrh základů 3.4). Samostatný základ se posouvá celý.
 // Kopie s hostitelem dostane vztah ke kopii hostitele, kopie bez něj je samostatná.
 import { fail } from '../commands/types.ts';
+import { freeMark } from '../footing/along.ts';
 import { detachedFooting } from '../footing/detach.ts';
 import { footingUnder } from '../footing/resolve.ts';
 import { padOnPost, shiftedFooting } from '../footing/shift.ts';
 import { hostIdOf, solvedFooting, type FootingSolved } from '../footing/foundation.ts';
 import { padDir } from '../footing/pads.ts';
-import type { Footing, FoundationRelation } from '../footing/types.ts';
+import type { Footing, FootingOpening, FoundationRelation } from '../footing/types.ts';
 import { add, translatePath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -22,12 +23,17 @@ const put = (m: Model, list: readonly Footing[]): Model => ({
   footings: { ...m.footings, ...Object.fromEntries(list.map((f) => [f.id, f])) },
 });
 
-/** Odskoky a prostupy kopie jsou nové (prostup má v IFC vlastní GlobalId). */
-const withNewIds = (f: Footing, newId: () => Id): Footing => ({
-  ...f,
-  ...(f.steps && { steps: f.steps.map((x) => ({ ...x, id: newId() })) }),
-  ...(f.openings && { openings: f.openings.map((x) => ({ ...x, id: newId() })) }),
-});
+/** Odskoky a prostupy kopie jsou nové: prostup má v IFC vlastní GlobalId a v projektu vlastní označení. */
+function withNewIds(f: Footing, newId: () => Id, others: readonly Footing[]): Footing {
+  const openings: FootingOpening[] = [];
+  for (const o of f.openings ?? [])
+    openings.push({ ...o, id: newId(), mark: freeMark([...others, { ...f, openings }]) });
+  return {
+    ...f,
+    ...(f.steps && { steps: f.steps.map((x) => ({ ...x, id: newId() })) }),
+    ...(openings.length && { openings }),
+  };
+}
 
 /** Kopie: pod kopií hostitele, nebo samostatná na místě `place`. */
 function copied(
@@ -40,6 +46,7 @@ function copied(
   hosted: (m: Model, s: FootingSolved, hostId: Id, i: number) => Footing = (_m, s) => s.footing,
 ) {
   const created: Footing[] = [];
+  const known = Object.values(m.footings);
   const relations: Record<Id, FoundationRelation> = {};
   for (let i = 0; i < count; i++)
     for (const id of ids) {
@@ -47,7 +54,7 @@ function copied(
       const host = hostIdOf(s);
       const hostId = host ? maps[i]?.get(host) : undefined;
       const base = hostId ? hosted(m, s, hostId, i) : place(detachedFooting(s), i);
-      const f = withNewIds({ ...base, id: newId() }, newId);
+      const f = withNewIds({ ...base, id: newId() }, newId, [...known, ...created]);
       created.push(f);
       maps[i]?.set(id, f.id);
       if (hostId) {

@@ -11,6 +11,7 @@ import {
   type Primitive,
   viewDimensionSettings,
 } from '@bim-light/core';
+import { windowFooting } from '../session/footing-along.ts';
 import type { Session } from '../session/session.ts';
 import { gripViews, permDimViews, slabGripViews } from '../interaction/hits.ts';
 import { tempDimViews } from '../interaction/temp-layout.ts';
@@ -113,7 +114,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawOverlay(ctx, s, o);
 }
 
-/** Neaktivní okno: jen kresba jeho pohledu (bez nástrojů, výběru a pomocných značek). */
+/** Neaktivní okno: jen kresba jeho pohledu (bez nástrojů a pomocných značek, výběr jen u rozvinutého pasu). */
 export function renderPassive(ctx: CanvasRenderingContext2D, s: Session, index: number) {
   const w = s.windows[index];
   const view = w ? s.model.views[w.viewId] : undefined;
@@ -129,4 +130,10 @@ export function renderPassive(ctx: CanvasRenderingContext2D, s: Session, index: 
     hairline: !s.screen.trueWeight,
   };
   drawDrawing(r, viewDrawing(s, s.model, view.id));
+  // Vedle rozvinutého pasu je v půdorysu dál vidět, o který pas a odskok jde.
+  if (windowFooting(s, s.active)) {
+    const plan = { view, viewport: w.viewport };
+    drawFootingSelection(ctx, plan, s.selection.of('footingIds'), s.model);
+    drawHoveredAlong(ctx, s, plan);
+  }
 }

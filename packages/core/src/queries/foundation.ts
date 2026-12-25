@@ -12,6 +12,7 @@ import {
   stripExtentOf,
   type FootingBody,
   type FootingSolved,
+  soleOf,
 } from '../footing/foundation.ts';
 import { padExtent, type PadGeometry } from '../footing/pads.ts';
 import { footingLength, footingQuantities, round2, totalQuantities } from '../footing/quantities.ts';
@@ -64,7 +65,7 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
   description:
     'Základy projektu: id, mark, typ, shape = strip (pas) nebo pad (patka), stěna nad pasem (wallId, wallPlace = světová strana nebo ' +
     'střední) nebo sloupek nad patkou (postId), obojí null = samostatný; pad = střed, natočení, šířka a délka patky; ' +
-    'top / bottom = horní líc a základová spára nad ±0,000 (mm), belowGround = hloubka pod upraveným terénem, axis, ' +
+    'top / bottom = horní líc a základová spára nad ±0,000 (mm), belowGround = nejmenší hloubka pod upraveným terénem, axis, ' +
     'offset, ends = volný (free) nebo spojený (joined) konec, length = délka osy, stripLength = celá délka od začátku pasu, od kterého se ' +
     'měří steps (odskoky: at, drop), segments (úseky from–to se spárou bottom) a openings (prostupy: at = osa, width, ' +
     'height, bottom = dno nad ±0,000, volume m³), parts = části shora dolů (name, ' +
@@ -92,7 +93,7 @@ const list = defineQuery<{ storeyId?: string }, unknown>({
           wallPlace: s.wall ? wallPlace(m, s.wall) : null,
           top: r(s.range.top),
           bottom: r(s.range.bottom),
-          belowGround: r(groundLevel(m, s.footing.storeyId) - s.range.bottom),
+          belowGround: r(groundLevel(m, s.footing.storeyId) - soleOf(s).high),
           axis: s.values.axis,
           offset: s.values.offset,
           ends: [s.ends.start, s.ends.end],

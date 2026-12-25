@@ -144,20 +144,26 @@ export function drawPointerMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   if (o.box) drawSelectBox(ctx, o.box);
 }
 
+/** Půdorys, do kterého se výběr kreslí: aktivní, nebo okno vedle rozvinutého pasu. */
+interface PlanWindow {
+  readonly view: Session['view'];
+  readonly viewport: Viewport;
+}
+
 /** Vybraný pas (maketa N3): výplň obrysu dna a čerchovaná osa. */
-export function drawFootingSelection(ctx: Ctx, s: Session, ids: readonly Id[], model: Model) {
-  if (s.view.kind !== 'foundation') return;
+export function drawFootingSelection(ctx: Ctx, w: PlanWindow, ids: readonly Id[], model: Model) {
+  if (w.view.kind !== 'foundation') return;
   for (const f of ids.flatMap((id) => solvedFooting(model, id) ?? [])) {
     fillAll(
       ctx,
-      s.viewport,
+      w.viewport,
       mergedOutline(f.bodies).map((p) => p.outer),
       0.2,
     );
     ctx.setLineDash([9, 3, 2, 3]);
     ctx.strokeStyle = SELECT;
     ctx.lineWidth = 1.3;
-    poly(ctx, s.viewport, tessellate(f.axis), false);
+    poly(ctx, w.viewport, tessellate(f.axis), false);
     ctx.stroke();
     ctx.setLineDash([]);
   }

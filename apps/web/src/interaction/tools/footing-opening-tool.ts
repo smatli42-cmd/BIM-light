@@ -2,7 +2,7 @@
 // Osa se chytá středu pasu, odskoků a jiných prostupů (Alt vypne), psané číslo = vzdálenost od začátku pasu.
 import {
   snapAlong,
-  solvedFooting,
+  stripEdges,
   stripPoint,
   stripUnder,
   unrolledFooting,
@@ -38,7 +38,8 @@ export class FootingOpeningTool implements Tool {
     const hit = stripUnder(model, storeyId, p.world);
     const u = hit && unrolledFooting(model, hit.strip.footing.id);
     if (!hit || !u) return null;
-    const { at, label } = snapAlong(u, hit.at, viewport.px(SNAP_PX), { free: p.alt });
+    const { width } = footingOpeningDefaults(this.s);
+    const { at, label } = snapAlong(u, hit.at, viewport.px(SNAP_PX), { free: p.alt, width });
     return { strip: hit.strip, at, label, length: u.length };
   }
 
@@ -92,15 +93,15 @@ export class FootingOpeningTool implements Tool {
     return true;
   }
 
-  /** Obrys prostupu, který by klik udělal; null = příkaz by ho odmítl. */
+  /** Obrys prostupu přes celou šířku pasu; příkaz se při pohybu myši nezkouší (přepočet všech základů). */
   private planned(): readonly Vec2[] | null {
-    const { place, s } = this;
-    const at = this.typed ? Number(this.typed) : place?.at;
-    const m = place && s.editor.preview('footing.addOpening', this.params(at));
-    const id = place?.strip.footing.id ?? '';
-    const known = new Set(s.model.footings[id]?.openings?.map((o) => o.id));
-    const strip = m && solvedFooting(m, id);
-    return strip?.openings.find((o) => !known.has(o.opening.id))?.plan ?? null;
+    const { place } = this;
+    if (!place) return null;
+    const at = this.typed ? Number(this.typed) : place.at;
+    const half = footingOpeningDefaults(this.s).width / 2;
+    const [lo, hi] = stripEdges(place.strip);
+    const corner = (x: number, o: number) => stripPoint(place.strip, x, o);
+    return [corner(at - half, lo), corner(at + half, lo), corner(at + half, hi), corner(at - half, hi)];
   }
 
   overlay(): Overlay {

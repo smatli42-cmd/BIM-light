@@ -185,11 +185,11 @@ const axisAt = (s: FootingSample): number => ({ center: 0, outer: -HALF, inner: 
 
 /** Překrytí v odskoku není v příčném řezu vidět: při najetí na pole malé schéma pasu po délce vpravo nahoře. */
 const overlapSketch = (overlap: number, w: number): string => {
-  const x = w - 220;
-  const d = `M${x} 46H${x + 110}V68H${x + 195}V90H${x + 60}V68H${x}Z`;
+  const x = w - 148;
+  const d = `M${x} 36H${x + 85}V51H${x + 140}V66H${x + 45}V51H${x}Z`;
   return (
     `<g data-d="over-step"><path class="lo opt" fill="none" d="${d}"/></g>` +
-    dimOn([x + 60, 34], [x + 110, 34], mm(overlap), { k: 'over-step', side: -9, opt: true })
+    dimOn([x + 45, 26], [x + 85, 26], mm(overlap), { k: 'over-step', side: -9, opt: true })
   );
 };
 

@@ -55,6 +55,17 @@ export function badOpenings(s: FootingSolved, name: string, r: FoundationRules):
   });
 }
 
+/** Odskok, který po zkrácení nebo rozdělení stěny leží mimo pas a spáru nemění. */
+export function lostSteps(s: FootingSolved, name: string): CheckIssue[] {
+  const lost = (s.footing.steps ?? []).filter((x) => !s.segments.slice(1).some((g) => g.from === x.at));
+  return lost.map((x) => ({
+    kind: 'footingStep',
+    wallIds: [s.footing.id],
+    at: place(s, Math.min(x.at, s.extent?.length ?? 0)),
+    message: `${name}: odskok ${Math.round(x.drop)} ve vzdálenosti ${Math.round(x.at)} leží mimo pas a spáru nemění. Posuň ho, nebo ho odeber.`,
+  }));
+}
+
 export function highSteps(s: FootingSolved, name: string): CheckIssue[] {
   const main = mainConcrete(s);
   return s.segments.slice(1).flatMap((x, i): CheckIssue[] => {

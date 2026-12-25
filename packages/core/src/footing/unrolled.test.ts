@@ -32,8 +32,9 @@ describe(`${N}: rozvinutý pas`, () => {
   });
 
   it(`${N}: tažení chytá střed, prostupy a odskoky, jinak po 10 mm; výška jde po modulu`, () => {
-    expect(snapAlong(u, 1604, 5, { free: false })).toEqual({ at: 1600, label: 'odskok' });
-    expect(snapAlong(u, 1604, 5, { free: false, except: u.steps[0]!.id })).toEqual({ at: 1600, label: null });
+    expect(snapAlong(u, 1604, 5, { free: false, width: 250 })).toEqual({ at: 1600, label: 'odskok' });
+    // Odskok se na jiný odskok nechytá, dva na jednom místě stát nesmí.
+    expect(snapAlong(u, 1604, 5, { free: false })).toEqual({ at: 1600, label: null });
     expect(snapAlong(u, 4400, 40, { free: false }).label).toBe('střed pasu');
     expect(snapAlong(u, 4400.4, 40, { free: true })).toEqual({ at: 4400, label: null });
     expect(draggedDrop(u, u.steps[0]!, -140)).toBe(750);
