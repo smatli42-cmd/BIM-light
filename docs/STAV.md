@@ -19,14 +19,17 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-25.
 - **V `main` od 24. 12. 2026 odpoledne a večer:** 3D tvary 2 a křeslo ušák (formát 160), situace S2 s výkresy C.1–C.3
   (formát 161), export základů, terénu a polohy do IFC, rychlejší skryté čáry 3D pohledu na výkrese, v noci
   základy Z2 (formát 162).
-- **Čeká na schválení:** terén T1b (`nahledy/teren-t1b`), výškové pásy a zakončení vrstev stěn (`nahledy/steny-pasy`).
-  Obě větve mají formát 163; druhá sloučená dostane 164, jiný střet mezi nimi není.
-- **Běží:** situace S3 (`nahledy/situace-s3`), oprava základových pasů bez tvaru (R1225-1, `auto/oprava-pasy-ifc`).
+- **V `main` od 25. 12. 2026 (schváleno týž den):** terén T1b (formát 163), výškové pásy a zakončení vrstev stěn (164),
+  situace S3 sítě a přípojky (165), terén T1c zaměření (166), základy Z3 prostupy a odskoky (167), situace S4 ochrany
+  v místě (168), základy Z4 popisky, výkres a detail (169). Opravy: základové pasy bez tvaru (R1225-1), Odebrat
+  terén nechá přípojky.
+- **Běží:** nic. Terén T2 (hrany a zídky) je připravený ke spuštění.
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Po běžících pracích:** terén T1c (zaměření, DXF), základy Z3 (prostupy), situace S4 (ochrany v místě).
+0. **Teď na řadě:** terén T2 (hrany a zídky), situace S5 (okolní domy ve 3D), základy – zkosený profil, terén T3
+   (upravený terén), pak základy Z5 podle terénu.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
 2. **Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno): šikmé čáry, výběr a mazání čáry,
