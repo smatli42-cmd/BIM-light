@@ -82,7 +82,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Ukázka** `zaklady-vykres` s výkresem A2. **Testy:** `footing/annotate.test.ts`, `footing/detail.test.ts`,
   `footing/earth.test.ts`, `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-vykres.spec.ts`.
 
-### Zkosený tvar pasu a patky (2026-12-25, ke schválení, formát 170)
+### Zkosený tvar pasu a patky (schváleno uživatelem 2026-12-25, v `main`, formát 170)
 
 - **Data** (formát 170): část typu má `taperHeight` (výška zkosení) k `profile: taper`, `topWidth` a u patky `topLength`.
 - **Výpočet:** zkosené těleso má dolní a horní obrys (`footing/loft.ts`), kde se tvar po výšce láme, se rozdělí. Z něj jde
@@ -91,7 +91,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
   nahoře, svislá část, zkosení) a `foundation.outline` (`topPolygons`).
 - **Rozhraní:** zkosený tvar v Editoru typů u pasu i patky, pole, kóty v náhledu, půdorys a 3D.
 - **IFC:** skutečný tvar, izolace základu a zemnicí pásek.
-- **Ukázka** `zaklady-zkosene`. **Testy:** `footing/taper.test.ts`, `footing/taper-tools.test.ts`,
+- **Ukázka** [`zaklady-zkosene`](https://smatli42-cmd.github.io/BIM-light/?ukazka=zaklady-zkosene). **Testy:** `footing/taper.test.ts`, `footing/taper-tools.test.ts`,
   `ifc/footing-taper.test.ts`, `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-zkosene.spec.ts`.
 
 ## Zbývá
