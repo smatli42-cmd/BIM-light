@@ -189,3 +189,5 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 54. `foundation.outline` vrací obrysy bez odečtu prostupů, objemy v `foundation.list` a ve výkazu jsou po odečtu.
 55. Obdélníkový prostup v místě, kde se stěna rozdělí, se rozdělí na dva díly, aby se beton odečetl celý; kruhový zůstane
     v části, kde má osu, a kontrola na něj upozorní. Kopie prostupu dostane další volné označení.
+56. Prostup základem je v paletě čtvrtý v rodině Základy. Plně rozvinutá paleta má proto o řádek víc a vejde se až od
+    výšky okna asi 1 120 px; v 1920 × 1080 má Kreslit 2D příbuzné nástroje pod jednou ikonou. V 1366 × 768 beze změny.

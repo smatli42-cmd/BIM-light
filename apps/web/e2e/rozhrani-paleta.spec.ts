@@ -22,7 +22,10 @@ test(`${T}: v nízkém okně se zespodu slučují příbuzné nástroje jako v m
   await expect.poll(() => levels(page)).toBe('112');
   await page.setViewportSize({ width: 1920, height: 1000 });
   await expect.poll(() => levels(page)).toBe('001');
+  // Prostup základem (Z3) přidal řádek: všechny nástroje najednou až od výšky asi 1 120 px.
   await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect.poll(() => levels(page)).toBe('001');
+  await page.setViewportSize({ width: 1920, height: 1160 });
   await expect.poll(() => levels(page)).toBe('000');
 });
 
