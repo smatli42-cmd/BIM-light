@@ -52,7 +52,7 @@ export interface LayerTarget {
   readonly effect: string;
 }
 
-const { extendTop: _t, extendBottom: _b, ...FIELDS } = LAYER_FIELDS;
+const { extendTop: _t, extendBottom: _b, reveal: _r, ...FIELDS } = LAYER_FIELDS;
 type LayerFields = Pick<LayerPatch, 'materialId' | 'thickness' | 'function' | 'variable'>;
 
 const put = (t: LayerTarget, m: Model, typeId: Id, layers: readonly WallLayer[]) =>

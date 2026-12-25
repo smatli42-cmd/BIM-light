@@ -27,7 +27,7 @@ export interface RevealCuts3d {
 type P3 = [number, number, number];
 
 /** Dva obrysy se stejným počtem bodů zhuštěné tak, aby sledovaly oblouk stěny. */
-function dense(p: FillPlace, outer: readonly Vec2[], inner: readonly Vec2[]) {
+export function dense(p: FillPlace, outer: readonly Vec2[], inner: readonly Vec2[]) {
   const pairs = outer.map((q, i) => ({ o: q, i: inner[i] as Vec2 }));
   const mix = (a: Vec2, b: Vec2, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   return densifyRing(
@@ -69,7 +69,8 @@ function tube(p: FillPlace, a: readonly Pair[], b: readonly Pair[], va: number, 
   return outward(mesh);
 }
 
-const same = (a: readonly Vec2[], b: readonly Vec2[]) =>
+/** Stejné obrysy (na setinu mm). */
+export const same = (a: readonly Vec2[], b: readonly Vec2[]) =>
   a.length === b.length && a.every((q, i) => Math.hypot(q.x - (b[i]?.x ?? 0), q.y - (b[i]?.y ?? 0)) < 0.01);
 
 /** Hrany líce zalomeného kousku: rohy po hloubce a obrys tam, kde se ostění láme nebo končí. */
@@ -101,11 +102,11 @@ function faceEdges(
   return edges;
 }
 
-function wrapFiller(r: OpeningReveal, w: RevealPart): WallFiller {
-  const p = r.place;
+/** Kousky prstence mezi světlostmi `w.from` a `w.to` mezi zlomy ostění. */
+function ringSteps(r: OpeningReveal, w: Pick<RevealPart, 'from' | 'to' | 'v0' | 'v1'>) {
   const [outer, inner] = [r.profile(w.from), r.profile(w.to)];
   const breaks = [...new Set([...outer.breaks, ...inner.breaks])].sort((a, b) => a - b);
-  const steps = depthSteps({ ...outer, breaks }, w.v0, w.v1).map(([va, vb]) => {
+  return depthSteps({ ...outer, breaks }, w.v0, w.v1).map(([va, vb]) => {
     const e = Math.min(1e-3, (vb - va) / 4);
     const at = (pr: typeof outer, v: number) => ringAt(pr, v);
     return {
@@ -117,7 +118,18 @@ function wrapFiller(r: OpeningReveal, w: RevealPart): WallFiller {
       b: at(inner, vb - e),
     };
   });
-  const mesh = steps.flatMap((s) => tube(p, dense(p, s.oa, s.a), dense(p, s.ob, s.b), s.va, s.vb));
+}
+
+/** Uzavřené těleso prstence vrstvy v ostění (zalomený kousek i vrstva přetažená přes hranu otvoru ve své hloubce). */
+export function ringMesh(r: OpeningReveal, w: Pick<RevealPart, 'from' | 'to' | 'v0' | 'v1'>): number[] {
+  const p = r.place;
+  return ringSteps(r, w).flatMap((s) => tube(p, dense(p, s.oa, s.a), dense(p, s.ob, s.b), s.va, s.vb));
+}
+
+function wrapFiller(r: OpeningReveal, w: RevealPart): WallFiller {
+  const p = r.place;
+  const steps = ringSteps(r, w);
+  const mesh = ringMesh(r, w);
   return { layer: w.layer, mesh, edges: faceEdges(p, steps, seamOf(w)), reveal: w.kind };
 }
 

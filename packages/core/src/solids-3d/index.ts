@@ -16,6 +16,7 @@ export * from './item-solids.ts';
 export * from './overlaps.ts';
 export * from './patches.ts';
 export * from './railing-solids.ts';
+export * from './reveal-solids.ts';
 export * from './roof-solids.ts';
 export * from './same-data.ts';
 export * from './scene-inputs.ts';

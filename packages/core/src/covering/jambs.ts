@@ -1,8 +1,9 @@
 // Ostění otvoru jako malé plochy (prvky stavby 9): boky, nadpraží, parapet (spodní plocha, ne u dveří)
-// a u niky dno. Hloubka ostění: nika celá; průchozí otvor do poloviny tloušťky stěny (okna a dveře
-// zatím nejsou – s nimi ostění skončí u rámu, etapa 4). Zatím jen obdélníkový otvor.
+// a u niky dno. Hloubka ostění: nika celá, okno a dveře k rámu, prázdný průchozí otvor do poloviny tloušťky
+// stěny. Oblouk, šikmina a ozub: plošky v shaped-jambs.ts.
 import { add, dist, leftNormal, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { openingLevels } from '../opening/geometry.ts';
 import type { Room } from '../room/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
@@ -10,6 +11,8 @@ import type { Wall } from '../wall/types.ts';
 import type { FaceRun } from './faces.ts';
 import { verticalPlane, v3, type PlaneFrame } from './frame.ts';
 import { clipRect, planePolygon, polygonsArea, rect } from './polygon.ts';
+import type { OpeningFace } from '../reveal/face.ts';
+import { shapedJambs } from './shaped-jambs.ts';
 import type { CoveringSurface, JambPart } from './surface-types.ts';
 import type { FaceOpening } from './wall-surfaces.ts';
 import { zoneBandAt, zoneBands, zonesFor, type ZoneBand } from './zones.ts';
@@ -81,6 +84,27 @@ function parts(fo: FaceOpening, run: FaceRun, depth: number, vb: number, vt: num
   return out;
 }
 
+type JambBase = Omit<CoveringSurface, 'id' | 'typeId' | 'polygons' | 'frame' | 'area'>;
+
+/** Ostění tvarovaného otvoru po ploškách; bez `jambAt` – spárořez ze stěny na oblouk nenavazuje. */
+function facetSurfaces(
+  face: OpeningFace,
+  base: JambBase,
+  bottom: number,
+  bands: readonly ZoneBand[],
+  level: { floorZ: number; vb: number },
+): CoveringSurface[] {
+  return shapedJambs(face, bottom).flatMap(({ part, frame, polygons, z }, i) => {
+    const v = z - level.floorZ;
+    const b = zoneBandAt(bands, v);
+    // Ploška nad stropem místnosti a spodek dveří v podlaze do povrchů nepatří.
+    if (!b || (part === 'sill' && v <= level.vb + 1)) return [];
+    const id = `${base.roomId}/jamb/${base.openingId}/${part}-${i}/${b.index}`;
+    const own = { id, zone: b.index, jambPart: part, typeId: b.typeId ?? null };
+    return [{ ...base, ...own, polygons, frame, area: polygonsArea(polygons) }];
+  });
+}
+
 /** Plochy ostění otvorů úseku líce, rozdělené do zón stěny. */
 export function jambSurfaces(
   model: Model,
@@ -98,7 +122,22 @@ export function jambSurfaces(
       // Lichoběžníková stěna: tloušťka v místě otvoru (STAV-steny-tvar).
       const at = fracAt(wall, o.offset + o.width / 2);
       const thickness = wallSection(model, wall, undefined, at).thickness;
-      const depth = o.kind === 'niche' ? Math.min(o.depth, thickness) : thickness / 2;
+      const depth = o.kind === 'niche' ? Math.min(o.depth, thickness) : (fo.face?.depth ?? thickness / 2);
+      if (depth < 1) return [];
+      const base = {
+        roomId: room.id,
+        storeyId: room.storeyId,
+        place: 'jamb' as const,
+        wallId: wall.id,
+        side: run.side,
+        run: level.runIndex,
+        openingId: o.id,
+        length: 0,
+        openings: [],
+      };
+      if (fo.face?.shaped)
+        return facetSurfaces(fo.face, base, openingLevels(model, o, wall).bottom, bands, level);
+      const jambAt = { u0: fo.u0, u1: fo.u1, v0: fo.v0, v1: fo.v1, depth };
       return parts(fo, run, depth, level.vb, level.vt, level.floorZ).flatMap((p) => {
         const whole = planePolygon(rect(...p.box));
         const pieces: [ZoneBand | undefined, typeof whole][] =
@@ -108,23 +147,15 @@ export function jambSurfaces(
         return pieces
           .filter(([b, polys]) => b && polys.length)
           .map(([b, polygons]) => ({
+            ...base,
+            jambAt,
             id: `${room.id}/jamb/${o.id}/${p.part}/${b?.index ?? 0}`,
-            roomId: room.id,
-            storeyId: room.storeyId,
-            place: 'jamb' as const,
-            wallId: wall.id,
-            side: run.side,
-            run: level.runIndex,
             zone: b?.index ?? 0,
-            openingId: o.id,
             jambPart: p.part,
-            jambAt: { u0: fo.u0, u1: fo.u1, v0: fo.v0, v1: fo.v1, depth },
             typeId: b?.typeId ?? null,
             polygons,
             frame: p.frame,
             area: polygonsArea(polygons),
-            length: 0,
-            openings: [],
           }));
       });
     });

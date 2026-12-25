@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { pointAtStation } from '../opening/along.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
+import { openingFace, type OpeningFace } from '../reveal/face.ts';
 import { boundingStatuses } from '../room/bounding.ts';
 import type { Room } from '../room/types.ts';
 import { wallSection } from '../wall/queries.ts';
@@ -50,6 +51,8 @@ export interface FaceOpening {
   readonly v1: number;
   /** Obrys otvoru v rovině (u, v). */
   readonly outline: readonly Vec2[];
+  /** Světlost v líci a hloubka k rámu; nika = null. */
+  readonly face: OpeningFace | null;
 }
 
 /** Otvory stěny, které líc úseku protínají (průchozí; nika jen ze stejné strany). */
@@ -68,18 +71,23 @@ export function faceOpenings(
     .filter((o) => statuses.includes(o.status) && (o.kind === 'through' || o.side === run.side))
     .flatMap((o) => {
       const lv = openingLevels(model, o, wall);
-      const v0 = lv.bottom - floorZ;
-      const v1 = lv.top - floorZ;
+      const own = openingFace(model, o, wall, side);
+      // Omítka zalomená do ostění otvor zmenší (O1).
+      const { side: d, bottom } = own?.inset ?? { side: 0, bottom: 0 };
+      const v0 = lv.bottom - floorZ + bottom;
+      const v1 = lv.top - floorZ - d;
       const uAt = (s: number) => run.uOf(pointAtStation(wall.path, s, face(s)));
-      const ua = uAt(o.offset);
-      const ub = uAt(o.offset + o.width);
+      const ua = uAt(o.offset + d);
+      const ub = uAt(o.offset + o.width - d);
       const [u0, u1] = ua <= ub ? [ua, ub] : [ub, ua];
       if (u1 <= 1 || u0 >= run.length - 1) return [];
       const outline =
         o.profile.kind === 'polygon'
           ? o.profile.points.map((p) => ({ x: uAt(o.offset + p.x), y: v0 + p.y }))
-          : rect(u0, v0, u1, v1);
-      return [{ opening: o, u0, u1, v0, v1, outline }];
+          : own?.shaped
+            ? own.outline.map((p) => ({ x: uAt(p.x), y: lv.bottom - floorZ + p.y }))
+            : rect(u0, v0, u1, v1);
+      return [{ opening: o, u0, u1, v0, v1, outline, face: own }];
     });
 }
 

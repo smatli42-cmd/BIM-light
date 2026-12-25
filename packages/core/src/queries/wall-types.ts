@@ -39,7 +39,7 @@ export const wallTypeList = defineQuery<Record<string, never>, unknown>({
     'původ v knihovně, zahnutí povrchů u otvorů a na volném konci (none / exterior / interior / both) ' +
     'a výškové pásy zdola (název, výška, tloušťka, offset = posun pásu ven, recess = ustoupení líce za ' +
     'hlavní pás) s vrstvami od referenční strany (materiál id + název, tloušťka, ' +
-    'funkce, prodloužení nahoře a dole).',
+    'funkce, prodloužení nahoře a dole, reveal = zalomení do ostění otvorů wrap / stop, chybí = podle funkce).',
   group: 'Typ stěny',
   params: S.object({}, []),
   run: (m) => Object.values(m.wallTypes).map((t) => typeRow(m, t)),

@@ -15,6 +15,7 @@ export * from './schedule/index.ts';
 export * from './tag/index.ts';
 export * from './wall-height/index.ts';
 export * from './opening/index.ts';
+export { openingVoid3d } from './reveal/void.ts';
 export * from './slab/index.ts';
 export * from './roof/index.ts';
 export * from './beam/index.ts';

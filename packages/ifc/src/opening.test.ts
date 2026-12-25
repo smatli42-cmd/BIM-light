@@ -37,7 +37,8 @@ describe('plan-steny / Z4: export otvorů do IFC (ověřeno knihovnou web-ifc)',
     api.StreamAllMeshes(m.id, (mesh) => {
       if (mesh.geometries.size() > 0) meshes++;
     });
-    expect(meshes).toBe(4);
+    // Stěny místnosti a omítka zalomená do ostění otvoru (O1).
+    expect(meshes).toBe(4 + m.lines(WebIFC.IFCCOVERING).length);
     m.close();
   });
 

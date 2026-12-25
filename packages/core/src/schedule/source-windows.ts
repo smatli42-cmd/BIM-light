@@ -17,6 +17,7 @@ import {
   SHAPE_NAMES,
 } from '../window/describe.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
+import { revealArea, revealAreas } from '../reveal/area.ts';
 import { groupNameOf } from './source-groups.ts';
 import { ROOF_FIELDS, roofWindowRows } from './source-roof-windows.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
@@ -83,6 +84,9 @@ export const WINDOWS_SOURCE: ScheduleSourceDef = {
     text('group', 'Skupina'),
     text('status', 'Stav'),
     text('variant', 'Varianta'),
+    num('revealFinishExt', 'Povrch v ostění vně', 'm²', 2),
+    num('revealFinishInt', 'Povrch v ostění uvnitř', 'm²', 2),
+    num('revealInsulation', 'Zateplení v ostění', 'm²', 2),
     ...ROOF_FIELDS,
   ],
   rows: (m, def) => [...wallRows(m, def), ...roofWindowRows(m, def)],
@@ -109,6 +113,9 @@ function rowOf(m: Model, o: Opening | undefined, tags: ReturnType<typeof allTags
   const t = fill && m.windowTypes[fill.typeId];
   if (!o || !t) return undefined;
   const fr = frameSize(t);
+  const reveal = revealAreas(m, o);
+  const m2 = (kind: 'finish' | 'insulation', side: 'exterior' | 'interior') =>
+    revealArea(reveal, kind, side) / 1e6;
   return {
     mark: t.mark,
     tag: tags.get(o.id) ?? '',
@@ -139,5 +146,8 @@ function rowOf(m: Model, o: Opening | undefined, tags: ReturnType<typeof allTags
     group: groupNameOf(m, o.id),
     status: STATUS_LABELS[o.status],
     variant: variantLabel(m, o),
+    revealFinishExt: m2('finish', 'exterior'),
+    revealFinishInt: m2('finish', 'interior'),
+    revealInsulation: m2('insulation', 'exterior') + m2('insulation', 'interior'),
   };
 }

@@ -4,20 +4,38 @@
 import {
   openingAcross,
   openingsOf,
+  openingVoid3d,
   openingSpan,
   pointAtStation,
+  wallHeight,
   type Model,
   type Opening,
   type Vec2,
   type Wall,
 } from '@bim-light/core';
+import { meshFaceSet } from './brep.ts';
 import { placement, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { en, str, type Raw } from './step.ts';
 
 const OVER = 1;
 
+/** Otvor okna s obloukem, šikminou nebo ozubem ve skutečném tvaru; obdélník = null (stačí kvádr). */
+function shapedBody(c: IfcContext, m: Model, o: Opening, wall: Wall, to: (p: Vec2) => [number, number]) {
+  const solids = openingVoid3d(m, o, wall);
+  if (!solids) return null;
+  const items = solids.map((mesh) => meshFaceSet(c, localMesh(mesh, to), wallHeight(m, wall).bottom));
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Tessellation'), items]);
+  return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
+}
+
+/** Síť v místních souřadnicích stěny (z zůstává nad ±0,000). */
+export const localMesh = (mesh: readonly number[], to: (p: Vec2) => [number, number]): number[] =>
+  mesh.flatMap((x, i) => (i % 3 ? [] : [...to({ x, y: mesh[i + 1] ?? 0 }), mesh[i + 2] ?? 0]));
+
 function body(c: IfcContext, m: Model, o: Opening, wall: Wall, to: (p: Vec2) => [number, number]): Raw {
+  const real = shapedBody(c, m, o, wall, to);
+  if (real) return real;
   const host = wall.path;
   const { s0, s1 } = openingSpan(o);
   const [a, b] = openingAcross(m, o);

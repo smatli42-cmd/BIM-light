@@ -74,7 +74,11 @@ export function columnAt(ring: readonly Vec2[], x: number): readonly [number, nu
 
 /** Úseky hloubky [v0, v1], ve kterých se světlost mění plynule (mezi zlomy ostění). */
 export function depthSteps(pr: Profile, v0: number, v1: number): [number, number][] {
-  const at = [v0, ...pr.breaks.filter((b) => b > v0 + EPS && b < v1 - EPS), v1];
+  // Zlomy k sobě blíž než setina mm (zaokrouhlení) jsou jeden.
+  const inner = pr.breaks.filter(
+    (b, i, all) => b > v0 + 0.01 && b < v1 - 0.01 && !(b - (all[i - 1] ?? -Infinity) < 0.01),
+  );
+  const at = [v0, ...inner, v1];
   return at.slice(1).map((b, i) => [at[i] as number, b]);
 }
 

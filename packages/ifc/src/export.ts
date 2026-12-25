@@ -25,6 +25,7 @@ import { writeCoping } from './coping.ts';
 import { writeSlabs } from './slab.ts';
 import { writeSlabOpenings } from './slab-opening.ts';
 import type { WrittenOpenings } from './opening.ts';
+import { writeReveals } from './reveal.ts';
 import { writeWindows } from './window.ts';
 import { writeRoofWindows } from './roof-window.ts';
 import { writeSpaces } from './space.ts';
@@ -75,10 +76,12 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
       const entity = writeWall(c, m, wall, storey, type, openings);
       byId.set(wall.id, entity);
       const coping = writeCoping(c, m, wall, entity, storey, mats);
+      const reveals = writeReveals(c, m, wall, entity, storey, mats);
       byStorey.set(wall.storeyId, [
         ...(byStorey.get(wall.storeyId) ?? []),
         entity,
         ...(coping ? [coping] : []),
+        ...reveals,
       ]);
       const els = [...(byType.get(wall.typeId)?.els ?? []), entity];
       byType.set(wall.typeId, { type: type.wallType, els });

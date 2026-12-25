@@ -30,7 +30,8 @@ describe('plan-steny / Z5: export obloukové stěny do IFC (ověřeno knihovnou 
     api.StreamAllMeshes(id, (mesh) => {
       if (mesh.geometries.size() > 0) meshes++;
     });
-    expect(meshes).toBe(1);
+    // Stěna a omítka zalomená do ostění (O1).
+    expect(meshes).toBe(1 + ids(WebIFC.IFCCOVERING).size());
     api.CloseModel(id);
   });
 });

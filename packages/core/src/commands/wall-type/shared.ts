@@ -9,7 +9,9 @@ import { mainBandIndex } from '../../wall-type/bands.ts';
 import { typeHasCore } from '../../wall-type/composition.ts';
 import {
   LAYER_FUNCTIONS,
+  LAYER_REVEALS,
   type HeightBand,
+  type LayerReveal,
   type LayerVariable,
   type WallLayer,
   type WallType,
@@ -32,6 +34,11 @@ export const LAYER_FIELDS: Record<string, JsonSchema> = {
       'level = vyrovnávací vrstva desky (terče, štěrkové lože – horní líc nad ní vodorovný), none = žádná; ' +
       'každý druh jen jednou ve skladbě',
   ),
+  reveal: S.enumOf(
+    ['auto', ...LAYER_REVEALS],
+    'ostění otvorů: wrap = vrstva se zalomí k rámu, stop = skončí na hraně otvoru, auto = podle funkce ' +
+      '(povrch u líce a vnější izolace ano, jádro a vnitřní izolace ne)',
+  ),
 };
 
 export const LAYER_SCHEMA = S.object(LAYER_FIELDS, ['materialId', 'thickness', 'function']);
@@ -47,17 +54,32 @@ export const LAYER_INDEX: JsonSchema = {
 };
 
 export type LayerInput = Pick<WallLayer, 'materialId' | 'thickness' | 'function'> &
-  Partial<Pick<WallLayer, 'extendTop' | 'extendBottom'>> & { variable?: LayerVariable | 'none' };
+  Partial<Pick<WallLayer, 'extendTop' | 'extendBottom'>> &
+  Flags;
 
-export const toLayer = ({ variable, ...l }: LayerInput): WallLayer => ({
+/** Příznaky vrstvy, které jde vrátit na výchozí. */
+interface Flags {
+  variable?: LayerVariable | 'none';
+  reveal?: LayerReveal | 'auto';
+}
+
+export const toLayer = ({ variable, reveal, ...l }: LayerInput): WallLayer => ({
   extendTop: 0,
   extendBottom: 0,
   ...l,
   ...(variable && variable !== 'none' ? { variable } : {}),
+  ...(reveal && reveal !== 'auto' ? { reveal } : {}),
 });
 
-/** Zadané vlastnosti vrstvy: `variable: 'none'` příznak sejme. */
-export type LayerPatch = Partial<Omit<WallLayer, 'variable'>> & { variable?: LayerVariable | 'none' };
+/** Zadané vlastnosti vrstvy: `variable: 'none'` a `reveal: 'auto'` příznak sejmou. */
+export type LayerPatch = Partial<Omit<WallLayer, 'variable' | 'reveal'>> & Flags;
+
+/** Příznak zalomení do ostění po úpravě. */
+function withReveal(l: WallLayer, reveal: Flags['reveal']): WallLayer {
+  if (reveal === undefined) return l;
+  const { reveal: _old, ...plain } = l;
+  return reveal === 'auto' ? plain : { ...plain, reveal };
+}
 
 /**
  * Vrstvy s upravenou vrstvou `index`. Proměnná vrstva každého druhu (spádová, vyrovnávací) je ve skladbě
@@ -65,10 +87,10 @@ export type LayerPatch = Partial<Omit<WallLayer, 'variable'>> & { variable?: Lay
  */
 export function patchLayer(layers: readonly WallLayer[], index: number, patch: LayerPatch): WallLayer[] {
   const plain = ({ variable: _v, ...l }: WallLayer): WallLayer => l;
-  const { variable, ...rest } = patch;
+  const { variable, reveal, ...rest } = patch;
   return layers.map((l, i) => {
     if (i === index) {
-      const next = { ...l, ...rest };
+      const next = withReveal({ ...l, ...rest }, reveal);
       if (variable === undefined) return next;
       return variable === 'none' ? plain(next) : { ...next, variable };
     }

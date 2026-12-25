@@ -17,7 +17,7 @@ import { fillPlace } from '../window/place.ts';
 import { sillAboveStorey } from '../opening/geometry.ts';
 import { sillShapeOf, sillSideOf } from '../window/sill.ts';
 import { allTags } from '../window/tags.ts';
-import { insulationOverlapSetting } from '../opening/insulation-overlap.ts';
+import { DEFAULT_INSULATION_OVERLAP, insulationOverlapSetting } from '../opening/insulation-overlap.ts';
 import type { WindowType } from '../window/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -86,6 +86,9 @@ export function typeSummary(m: Model, t: WindowType) {
     placement: t.placement,
     reveals: t.reveals,
     frameless: t.frameless ?? false,
+    insulationOverlap: t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP,
+    insulationReveal: t.insulationReveal ?? 0,
+    revealWrap: { exterior: 'wall', interior: 'wall', ...t.revealWrap },
     sills: {
       inner: { ...t.sills.inner, side: sillSideOf(t, 'inner') },
       outer: { ...t.sills.outer, side: sillSideOf(t, 'outer') },
@@ -111,7 +114,8 @@ export const windowTypeList = defineQuery<{ kind?: 'window' | 'door' }, unknown>
   label: 'Typy oken a dveří',
   description:
     'Typy oken a dveří v projektu: značka, název, druh, rozměr otvoru a rámu, spára, parapet, tvar, rám, ' +
-    'osazení, ostění, parapety, překlad (lintel: on, height, bearing, materialId; null = bez), dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
+    'osazení, ostění, přetažení zateplení přes rám (insulationOverlap), zateplení v ostění (insulationReveal), ' +
+    'napojení vrstev stěny (revealWrap vně / uvnitř: wall / none), parapety, překlad (lintel: on, height, bearing, materialId; null = bez), dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
     's cestami (path pro windowType.setPanel / splitPanel), počet instancí.',
   group: 'Okno',
   params: S.object({ kind: S.enumOf(['window', 'door'], 'jen okna / dveře') }, []),
