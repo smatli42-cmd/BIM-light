@@ -5,7 +5,7 @@ import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { View } from '../view/types.ts';
-import { siteCredit } from './credit.ts';
+import { siteNotes } from './credit.ts';
 import { corners, type PlanBox } from './frame.ts';
 
 /** Role, které okno programu ukazuje v rohu místo v kresbě. */
@@ -50,17 +50,21 @@ export function north(gx: ElementGraphics, c: Vec2, r: number, turn = 0): Primit
   ]; // prettier-ignore
 }
 
-/** Uvedení zdroje v levém dolním rohu výřezu; skrýt nejde, barvu bere z čísel. */
+/** Uvedení zdroje a upozornění na orientační sítě v levém dolním rohu výřezu; skrýt nejde, barvu bere z čísel. */
 export function credit(m: Model, view: View, gx: ElementGraphics, frame: PlanBox): Primitive[] {
-  const text = siteCredit(m, view);
-  if (!text) return [];
+  // Odspodu zdroj, nad ním upozornění.
+  const lines = siteNotes(m, view);
+  if (!lines.length) return [];
   const k = view.scale;
   const color = gx.item('site.number')?.stroke.color ?? gx.effect.lineColor;
   const [x, y] = [frame.min.x + 2 * k, frame.min.y + 2.5 * k];
-  const box = { min: vec(x - k, y - 1.5 * k), max: vec(x + (textWidth(text, SMALL) + 1) * k, y + 1.5 * k) };
+  const row = SMALL * 1.7 * k;
+  const wide = Math.max(...lines.map((t) => textWidth(t, SMALL)));
+  const top = y + (lines.length - 1) * row + 1.5 * k;
+  const box = { min: vec(x - k, y - 1.5 * k), max: vec(x + (wide + 1) * k, top) };
   const paper = gx.item('site.numberPad')?.stroke.color;
   return [
     ...(paper ? [pad(box, paper, SITE_ROLE.creditPad)] : []),
-    { kind: 'text', at: vec(x, y), text, heightMm: SMALL, angle: 0, align: 'left', color, source: { role: SITE_ROLE.credit } },
+    ...lines.map((text, i): Primitive => ({ kind: 'text', at: vec(x, y + i * row), text, heightMm: SMALL, angle: 0, align: 'left', color, source: { role: SITE_ROLE.credit } })),
   ]; // prettier-ignore
 }

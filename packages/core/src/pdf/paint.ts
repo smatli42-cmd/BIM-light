@@ -1,6 +1,6 @@
 // Kresba z jádra na stránku PDF: stejná primitiva a stejné pořadí jako na obrazovce (drawing/paint-order.ts), ale
 // v mm papíru a se skutečnou tloušťkou čar podle tabulky per (základy 29, 32).
-import { imageFrame, type ImageFrame } from '../drawing/image-frame.ts';
+import { imageFrame, imageKey, type ImageFrame } from '../drawing/image-frame.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import { paintOrder } from '../drawing/paint-order.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -123,7 +123,7 @@ function image(t: PaintTarget, p: Of<'image'>): void {
   const r = imageFrame(p, t.at);
   if (!r) return;
   t.out.layers(t.layersOf(p));
-  t.image?.(p.src, r, 1 - p.transparency / 100);
+  t.image?.(imageKey(p), r, 1 - p.transparency / 100);
 }
 
 function primitive(t: PaintTarget, p: Primitive): void {

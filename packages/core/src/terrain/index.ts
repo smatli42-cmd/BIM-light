@@ -34,6 +34,13 @@ export {
   fetchTopo,
   noDigitalMap,
 } from './cuzk/map-client.ts';
+export {
+  fetchNetwork,
+  fetchNetworkInfo,
+  fetchNetworks,
+  fetchSurvey,
+  type NetworkInfo,
+} from './cuzk/technical-map.ts';
 export { ALLOWED_SERVICES, cadastreViewUrl, isAllowedUrl } from './cuzk/urls.ts';
 export { dmrGrid, insideCz, OUTSIDE } from './cuzk/heights.ts';
 export { touches, type Place } from './cuzk/replies.ts';

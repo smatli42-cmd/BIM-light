@@ -5,6 +5,8 @@ import { COVER_ROLE, type Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { SITE_ROLE } from '../site-plan/corner.ts';
+import { NETWORK_ROLE } from '../site-plan/draw-map.ts';
+import { UTILITY_ROLE } from '../site-plan/draw-utilities.ts';
 import type { SheetSourceKind } from '../sheet/types.ts';
 import { layerPath } from '../style/layer-tree.ts';
 import type { Layer } from '../style/types.ts';
@@ -18,6 +20,9 @@ export const PDF_LAYER = {
   drafting: '2D kresba',
   parcels: 'Parcely',
   photo: 'Letecký snímek',
+  networks: 'Inženýrské sítě',
+  survey: 'Polohopis',
+  utilities: 'Přípojky',
   other: 'Ostatní',
 } as const;
 
@@ -38,6 +43,7 @@ const ROLE_LAYER: readonly (readonly [RegExp, string])[] = [
 const WALL_FINISH = /^(barva úpravy|povrch|vzorek úpravy)$/;
 /** Podklady situace (site-plan/draw.ts). */
 const PARCEL = /^(hranice parcely|lem hranice|číslo parcely|odkazová čára čísla)$/;
+const UTILITY_ROLES: ReadonlySet<string> = new Set(Object.values(UTILITY_ROLE));
 const TILE_JOINTS = /^spárořez$/;
 /** Vzor na ploše kreslený čarami (taška, dlažba) je šrafa. */
 const PATTERN = /^povrchová šrafa$/;
@@ -81,6 +87,9 @@ export class PdfLayers {
       PDF_LAYER.schedules,
       PDF_LAYER.frame,
       PDF_LAYER.parcels,
+      PDF_LAYER.utilities,
+      PDF_LAYER.networks,
+      PDF_LAYER.survey,
       PDF_LAYER.photo,
       PDF_LAYER.other,
     ];
@@ -115,7 +124,15 @@ export class PdfLayers {
     const fixed = ROLE_LAYER.find(([re]) => re.test(role));
     if (fixed) return [this.name(fixed[1])];
     if (WALL_FINISH.test(role)) return [PDF_LAYER.fills, this.name('walls')];
-    if (p.kind === 'image') return [PDF_LAYER.photo];
+    if (p.kind === 'image')
+      return [
+        role === NETWORK_ROLE
+          ? PDF_LAYER.networks
+          : role === 'polohopis'
+            ? PDF_LAYER.survey
+            : PDF_LAYER.photo,
+      ];
+    if (UTILITY_ROLES.has(role)) return [PDF_LAYER.utilities];
     if (PARCEL.test(role) || (elementId && role === COVER_ROLE)) return [PDF_LAYER.parcels];
     if (TILE_JOINTS.test(role)) return [this.name('finishes')];
     const id = elementId ?? dimensionId;

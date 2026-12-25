@@ -11,13 +11,15 @@ import {
   NUMBERS,
   PLOTS,
   STREETS,
+  UTILITIES,
+  ZONES,
   type Backdrop,
   type DrawnBackdrop,
   type SitePresetKey,
 } from './types.ts';
 
-/** Obrázky podle druhu: letecký snímek, topografická mapa, obrázek katastrální mapy. */
-export type ImageSlot = 'photo' | 'map' | 'cadastreImage';
+/** Obrázky podle druhu: letecký snímek, topografická mapa, obrázek katastrální mapy, polohopis a všechny sítě. */
+export type ImageSlot = 'photo' | 'map' | 'cadastreImage' | 'survey' | 'network';
 type Look = Pick<Backdrop, 'visible' | 'strength'>;
 
 export interface SitePreset {
@@ -53,6 +55,10 @@ export const SITE_PRESETS: readonly SitePreset[] = [
       photo: off(75),
       map: on(85),
       cadastreImage: off(),
+      survey: off(),
+      network: off(),
+      [UTILITIES]: off(),
+      [ZONES]: off(),
     },
     items: {
       'site.subject': { pen: 4 },
@@ -88,6 +94,10 @@ export const SITE_PRESETS: readonly SitePreset[] = [
       photo: off(45),
       map: off(),
       cadastreImage: off(),
+      survey: off(),
+      network: off(),
+      [UTILITIES]: off(),
+      [ZONES]: off(),
     },
     items: {
       'site.affected': hidden,
@@ -116,6 +126,10 @@ export const SITE_PRESETS: readonly SitePreset[] = [
       photo: off(50),
       map: off(),
       cadastreImage: off(),
+      survey: on(50),
+      network: on(70),
+      [UTILITIES]: on(),
+      [ZONES]: on(),
     },
     items: {
       'site.affected': hidden,
@@ -124,6 +138,8 @@ export const SITE_PRESETS: readonly SitePreset[] = [
     },
     switches: [
       { label: 'Parcely a čísla', of: [BOUNDARIES, NUMBERS] },
+      { label: 'Polohopis', of: ['survey'] },
+      { label: 'Inženýrské sítě', of: ['network'] },
       { label: 'Vrstevnice', of: [CONTOURS] },
       { label: 'Letecký snímek', of: ['photo'] },
     ],
@@ -134,11 +150,14 @@ export const sitePreset = (key: SitePresetKey | undefined): SitePreset | undefin
   SITE_PRESETS.find((p) => p.key === key);
 
 export const slotOf = (i: Pick<SiteImage, 'kind'> | undefined): ImageSlot =>
-  i?.kind === 'map' ? 'map' : i?.kind === 'cadastre' ? 'cadastreImage' : 'photo';
+  i?.kind === 'cadastre' ? 'cadastreImage' : (i?.kind ?? 'photo');
 
-const IMAGE_ORDER: readonly ImageSlot[] = ['cadastreImage', 'photo', 'map'];
-/** Pořadí obrázků shora: katastr, letecký snímek a dole topografická mapa. */
+const IMAGE_ORDER: readonly ImageSlot[] = ['network', 'survey', 'cadastreImage', 'photo', 'map'];
+/** Pořadí obrázků shora: průhledné sítě a polohopis, katastr, letecký snímek a dole topografická mapa. */
 export const imageRank = (i: Pick<SiteImage, 'kind'> | undefined): number => IMAGE_ORDER.indexOf(slotOf(i));
+
+/** Co je vidět v pohledu bez předvolby hned, jakmile to v projektu je. */
+const SHOWN: readonly string[] = [NUMBERS, BOUNDARIES, UTILITIES, ZONES];
 
 /** Zapnutí a síla podkladu, který pohled ještě nezná. */
 export function defaultLook(
@@ -149,5 +168,6 @@ export function defaultLook(
   const look = sitePreset(key)?.look[isDrawn(id) ? id : slotOf(image)];
   // Obrázek se sám nezapne ani v předvolbě: o výměně podkladu rozhoduje příkaz, který ho přidal.
   if (look) return isDrawn(id) ? look : { ...look, visible: false };
-  return { visible: id === NUMBERS || id === BOUNDARIES, strength: 100 };
+  // Polohopis je jen podklad pod sítěmi a hranicemi (maketa SI1).
+  return { visible: SHOWN.includes(id), strength: image?.kind === 'survey' ? 60 : 100 };
 }

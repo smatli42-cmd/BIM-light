@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { backdropName, viewBackdrops } from '../site-plan/backdrops.ts';
 import { siteLegend } from '../site-plan/legend.ts';
 import { siteCredit } from '../site-plan/credit.ts';
+import { networkWarning } from '../site-plan/networks.ts';
 import { siteNumbers } from '../site-plan/draw.ts';
 import { siteCenter } from '../site-plan/house.ts';
 import { landKindName, landUseName } from '../site-plan/land.ts';
@@ -15,6 +16,7 @@ import { suggestedNeighbours } from '../site-plan/neighbours.ts';
 import { round2 } from '../terrain/grid.ts';
 import { toLocal } from '../terrain/place.ts';
 import type { View } from '../view/types.ts';
+import { siteUtilities } from './site-utilities.ts';
 import { defineQuery } from './types.ts';
 
 export const siteParcels = defineQuery<Record<string, never>, unknown>({
@@ -65,6 +67,7 @@ function planOut(m: Model, v: View) {
     droppedNumbers: dropped.map((id) => numbers.get(id)),
     legend: siteLegend(m, v).map((r) => r.label),
     credit: siteCredit(m, v),
+    warning: networkWarning(m, v),
   };
 }
 
@@ -72,9 +75,9 @@ export const siteSources = defineQuery<{ viewId?: Id }, unknown>({
   name: 'site.sources',
   label: 'Podklady situace',
   description:
-    'Střed stavby v S-JTSK (center; null = projekt nemá polohu), podklady projektu: parcely (počet, den stažení) a obrázky (id, druh photo / map / cadastre, původ, den stažení, rozsah v m S-JTSK, ' +
+    'Střed stavby v S-JTSK (center; null = projekt nemá polohu), podklady projektu: parcely (počet, den stažení) a obrázky (id, druh photo / map / cadastre / survey = polohopis / network = síť a její layer, původ, den stažení, rozsah v m S-JTSK, ' +
     'velikost v kB), katastrální mapa, názvy ulic a adresy, katastrální území (digital false = mapa je jen jako obrázek) ' +
-    'a pohledy Situace (předvolba výkresu, podklady shora dolů, síla, posunutá a vynechaná čísla, legenda, uvedení zdroje). viewId = jen ' +
+    'a pohledy Situace (předvolba výkresu, podklady shora dolů, síla, posunutá a vynechaná čísla, legenda, uvedení zdroje, warning = upozornění na orientační sítě). viewId = jen ' +
     'jeden pohled.',
   group: 'Situace',
   params: S.object({ viewId: S.id }, []),
@@ -89,6 +92,7 @@ export const siteSources = defineQuery<{ viewId?: Id }, unknown>({
       images: (site?.images ?? []).map((i) => ({
         id: i.id,
         kind: i.kind ?? 'photo',
+        ...(i.layer && { layer: i.layer }),
         origin: i.origin,
         fetched: i.fetched,
         box: i.box,
@@ -145,4 +149,4 @@ export const siteSetbacks = defineQuery<Record<string, never>, unknown>({
   },
 });
 
-export const SITE_PLAN_QUERIES = [siteParcels, siteSources, siteSetbacks] as const;
+export const SITE_PLAN_QUERIES = [siteParcels, siteSources, siteSetbacks, siteUtilities] as const;

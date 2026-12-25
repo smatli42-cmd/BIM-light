@@ -26,7 +26,21 @@ export type { NumberLayout, PlacedNumber } from './numbers.ts';
 export { insideRings } from './geometry.ts';
 export { landKindName, landUseName } from './land.ts';
 export { suggestedNeighbours } from './neighbours.ts';
-export { siteCredit } from './credit.ts';
+export { siteCredit, siteNotes } from './credit.ts';
+export { NETWORK_NAMES, NETWORK_WARNING, networkWarning, shownImages } from './networks.ts';
+export { siteSnap, type SiteSnap } from './snap-site.ts';
+export { networkLayersAt } from './network-at.ts';
+export { NETWORK_ITEM, NETWORK_COLOR } from './networks/draw-items.ts';
+export { zoneBand, UTILITY_ITEM, UTILITY_ROLE } from './draw-utilities.ts';
+export {
+  crossings,
+  suggestedAffected,
+  utilityLength,
+  utilityName,
+  utilityWord,
+  type Crossing,
+} from './utilities.ts';
+export { bandHalf, zoneOf, zoneRules, type Zone, type ZoneRule } from './zones.ts';
 export { siteCenter, siteHouse } from './house.ts';
 export { compareParcels, type ParcelChanges } from './update.ts';
 export * from './sheets.ts';

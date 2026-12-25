@@ -36,7 +36,7 @@ export const situaceSetBackdrops = defineCommand<{ viewId: Id; backdrops: readon
   description:
     'Zapnutí, síla a pořadí podkladů v jednom pohledu Situace, shora dolů (první je nahoře). id = numbers (čísla parcel), ' +
     'boundaries (hranice), plots (barvy pozemků), cadastre (budovy a značky katastrální mapy), contours (vrstevnice), ' +
-    'streets (ulice), addresses (adresy), nebo id obrázku ze site.sources. Neuvedené podklady zůstanou pod uvedenými. ' +
+    'streets (ulice), addresses (adresy), utilities (přípojky), zones (jejich ochranná pásma), nebo id obrázku ze site.sources. Neuvedené podklady zůstanou pod uvedenými. ' +
     'Jiné pohledy se nezmění.',
   group: GROUP,
   params: S.object(
@@ -50,7 +50,7 @@ export const situaceSetBackdrops = defineCommand<{ viewId: Id; backdrops: readon
             id: {
               type: 'string',
               description:
-                'numbers, boundaries, plots, cadastre, contours, streets, addresses, nebo id obrázku',
+                'numbers, boundaries, plots, cadastre, contours, streets, addresses, utilities, zones, nebo id obrázku',
             },
             visible: { type: 'boolean' },
             strength: S.number('síla v %', { minimum: MIN_STRENGTH, maximum: 100 }),

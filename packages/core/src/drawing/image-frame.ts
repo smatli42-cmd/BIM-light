@@ -28,3 +28,13 @@ export function imageFrame(
   const straight = Math.abs(u.y) < EPS * Math.abs(u.x) && Math.abs(v.x) < EPS * Math.abs(v.y);
   return { at: nw, u, v, straight };
 }
+
+/** Klíč obrázku v PDF: adresa a za ní barva, na kterou se přebarví. */
+export const imageKey = (p: { readonly src: string; readonly tint?: string }): string =>
+  p.tint ? `${p.src}#${p.tint}` : p.src;
+
+/** Adresa a barva z klíče. */
+export function readImageKey(key: string): { readonly src: string; readonly tint?: string } {
+  const m = /^(data:image\/png;.*)#(#[0-9a-f]{6})$/is.exec(key);
+  return m ? { src: m[1] as string, tint: m[2] as string } : { src: key };
+}

@@ -14,8 +14,14 @@ export const CONTOURS = 'contours';
 export const STREETS = 'streets';
 export const ADDRESSES = 'addresses';
 
+/** Přípojky nakreslené v programu a jejich ochranná pásma. */
+export const UTILITIES = 'utilities';
+export const ZONES = 'zones';
+
 /** Kreslené podklady ve výchozím pořadí shora. */
-export const DRAWN_BACKDROPS = [NUMBERS, BOUNDARIES, STREETS, ADDRESSES, CONTOURS, CADASTRE, PLOTS] as const;
+export const DRAWN_BACKDROPS = [
+  NUMBERS, UTILITIES, BOUNDARIES, STREETS, ADDRESSES, CONTOURS, CADASTRE, ZONES, PLOTS,
+] as const; // prettier-ignore
 export type DrawnBackdrop = (typeof DRAWN_BACKDROPS)[number];
 export const isDrawn = (id: string): id is DrawnBackdrop =>
   (DRAWN_BACKDROPS as readonly string[]).includes(id);

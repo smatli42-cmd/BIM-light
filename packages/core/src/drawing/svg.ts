@@ -86,6 +86,16 @@ function fill(polygon: readonly Vec2[], color: string, opacity: number, f: Frame
   return `<polygon points="${polygon.map(f.at).join(' ')}" fill="${esc(color)}"${op}${seam}/>`;
 }
 
+/** Obrázek přebarvený na jednu barvu: krytí bodů zůstane. */
+function tinted({ tint = '', ...p }: ImageOf, f: Frame): string {
+  const id = `barva-${tint.replace(/[^0-9a-z]/gi, '')}`;
+  return (
+    `<filter id="${id}"><feFlood flood-color="${esc(tint)}"/><feComposite in2="SourceGraphic" operator="in"/></filter>` +
+    `<g filter="url(#${id})">${image(p, f)}</g>`
+  );
+}
+
+type ImageOf = Extract<Primitive, { kind: 'image' }>;
 function image(p: Extract<Primitive, { kind: 'image' }>, f: Frame): string {
   const at = (q: Vec2) => {
     const [x, y] = f.at(q).split(',').map(Number);
@@ -93,6 +103,7 @@ function image(p: Extract<Primitive, { kind: 'image' }>, f: Frame): string {
   };
   const r = p.src ? imageFrame(p, at) : null;
   if (!r) return '';
+  if (p.tint) return tinted(p, f);
   const op = p.transparency > 0 ? ` opacity="${n(1 - p.transparency / 100)}"` : '';
   const end = `preserveAspectRatio="none"${op} href="${esc(p.src)}"/>`;
   if (r.straight)

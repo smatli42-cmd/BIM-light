@@ -7,6 +7,8 @@ import {
   type GridSource,
   type JtskBox,
   type JtskPoint,
+  NETWORK_LAYERS,
+  type NetworkLayer,
   type Parcel,
   type ParcelRole,
   SITE_IMAGE_KINDS,
@@ -53,6 +55,7 @@ export interface ImageParams {
   readonly origin?: SiteOrigin;
   readonly fetched: string;
   readonly kind?: SiteImageKind;
+  readonly layer?: NetworkLayer;
 }
 
 export const ORIGIN = S.enumOf(['cuzk', 'other'], 'cuzk = data ČÚZK, other = jiná (výchozí)');
@@ -128,21 +131,27 @@ export const BOX: JsonSchema = {
   description: 'výřez v m S-JTSK (záporné): jihozápadní a severovýchodní roh',
 };
 
+export const NETWORK_LAYER = S.enumOf(
+  NETWORK_LAYERS,
+  'druh sítě: power = elektřina, telecom = sdělovací, water = vodovod, sewer = kanalizace, gas = plyn, heat = teplo',
+);
+
 export const IMAGE: JsonSchema = {
   ...S.object(
     {
       box: BOX,
-      data: { type: 'string', description: 'data:image/jpeg;base64,…' },
+      data: { type: 'string', description: 'data:image/jpeg;base64,… nebo data:image/png;base64,…' },
       origin: ORIGIN,
       fetched: DAY,
       kind: S.enumOf(
         SITE_IMAGE_KINDS,
-        'map = topografická mapa, cadastre = obrázek katastrální mapy; chybí = letecký snímek',
+        'map = topografická mapa, cadastre = obrázek katastrální mapy, survey = polohopis a network = inženýrská síť z technické mapy; chybí = letecký snímek',
       ),
+      layer: NETWORK_LAYER,
     },
     ['box', 'data', 'fetched'],
   ),
-  description: 'obrázek podkladu: rozsah v m S-JTSK a JPEG',
+  description: 'obrázek podkladu: rozsah v m S-JTSK a JPEG nebo PNG',
 };
 
 export const check = (problem: string | null) => {
@@ -197,6 +206,7 @@ export function parcelsOf(
 
 export function imageOf(p: ImageParams, newId: IdGenerator): SiteImage {
   check(imageProblem(p));
-  const { box, data, fetched, kind } = p;
-  return { id: newId(), origin: p.origin ?? 'other', fetched, box, data, ...(kind && { kind }) };
+  const { box, data, fetched, kind, layer } = p;
+  const what = { ...(kind && { kind }), ...(layer && { layer }) };
+  return { id: newId(), origin: p.origin ?? 'other', fetched, box, data, ...what };
 }

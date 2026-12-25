@@ -124,9 +124,16 @@ export interface SiteNames {
   readonly addresses: readonly { readonly text: string; readonly at: JtskPoint }[];
 }
 
-/** Druh obrázku situace: letecký snímek (chybí), topografická mapa, obrázek katastrální mapy. */
-export type SiteImageKind = 'map' | 'cadastre';
-export const SITE_IMAGE_KINDS: readonly SiteImageKind[] = ['map', 'cadastre'];
+/** Druh vedení technické infrastruktury: síť z technické mapy i přípojka nakreslená v programu. */
+export type NetworkLayer = 'power' | 'telecom' | 'water' | 'sewer' | 'gas' | 'heat';
+export const NETWORK_LAYERS: readonly NetworkLayer[] = ['power', 'telecom', 'water', 'sewer', 'gas', 'heat'];
+
+/**
+ * Druh obrázku situace: letecký snímek (chybí), topografická mapa, obrázek katastrální mapy, polohopis a inženýrská síť
+ * z digitální technické mapy.
+ */
+export type SiteImageKind = 'map' | 'cadastre' | 'survey' | 'network';
+export const SITE_IMAGE_KINDS: readonly SiteImageKind[] = ['map', 'cadastre', 'survey', 'network'];
 
 /** Obrázek: letecký snímek na terénu, nebo podklad situace. */
 export interface SiteImage {
@@ -135,12 +142,35 @@ export interface SiteImage {
   /** Den stažení RRRR-MM-DD. */
   readonly fetched: string;
   readonly box: JtskBox;
-  /** `data:image/jpeg;base64,…`; snímek se pod svým id nikdy nemění. */
+  /** `data:image/jpeg;base64,…`, u technické mapy průhledné PNG; snímek se pod svým id nikdy nemění. */
   readonly data: string;
   /** `plan` = jen podklad situace; chybí = snímek terénu ve 3D (v situaci ho jde zapnout také). */
   readonly use?: 'plan';
   /** Chybí = letecký snímek. */
   readonly kind?: SiteImageKind;
+  /** Druh sítě na obrázku (`kind: 'network'`). */
+  readonly layer?: NetworkLayer;
+}
+
+/** Přípojka, nebo přeložka stávající sítě. */
+export type UtilityPurpose = 'connection' | 'relocation';
+export const UTILITY_PURPOSES: readonly UtilityPurpose[] = ['connection', 'relocation'];
+
+/** Vedení nakreslené v programu (IfcPipeSegment, IfcCableSegment). Délka a dotčené pozemky se počítají. */
+export interface SiteUtility {
+  readonly id: Id;
+  readonly kind: NetworkLayer;
+  readonly purpose: UtilityPurpose;
+  /** Trasa (m S-JTSK). */
+  readonly points: readonly JtskPoint[];
+  /** Jmenovitý průměr potrubí (mm). */
+  readonly dn?: number;
+  /** Hloubka dna pod povrchem (m). */
+  readonly depth?: number;
+  /** Řádek tabulky ochranných pásem (site-plan/zones.ts); chybí = první pro daný druh. */
+  readonly zoneKey?: string;
+  /** Pásmo na každou stranu zadané ručně (m); chybí = podle předpisu. */
+  readonly zone?: number;
 }
 
 /** Snímek položený na terén ve 3D (podklady situace na terénu neleží). */
@@ -159,4 +189,6 @@ export interface Site {
   readonly areas?: readonly CadastreArea[];
   readonly cadastre?: CadastreMap;
   readonly names?: SiteNames;
+  /** Přípojky a přeložky nakreslené v programu. */
+  readonly utilities?: readonly SiteUtility[];
 }

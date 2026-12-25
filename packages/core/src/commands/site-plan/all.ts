@@ -1,4 +1,4 @@
-// Příkazy situace (navrh-situace, etapy S1 a S2).
+// Příkazy situace (navrh-situace, etapy S1 až S3).
 import {
   siteAddBackdrop,
   siteRemoveBackdrop,
@@ -10,6 +10,7 @@ import { situaceCreate } from './create.ts';
 import { siteSetCadastre, siteSetNames, siteUpdateParcel } from './map.ts';
 import { situaceApplyPreset } from './preset.ts';
 import { situaceCreateSheet } from './sheet.ts';
+import { siteAddUtility, siteDeleteUtility, siteUpdateUtility } from './utilities.ts';
 import { situaceMoveNumber, situaceSetBackdrops, situaceSetFrame } from './view.ts';
 
 export const SITE_PLAN_COMMANDS = [
@@ -25,6 +26,9 @@ export const SITE_PLAN_COMMANDS = [
   siteSetCadastre,
   siteSetNames,
   siteUpdateParcel,
+  siteAddUtility,
+  siteUpdateUtility,
+  siteDeleteUtility,
   situaceApplyPreset,
   situaceCreateSheet,
 ] as const;

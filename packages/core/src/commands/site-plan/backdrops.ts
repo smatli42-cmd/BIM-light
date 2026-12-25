@@ -3,9 +3,9 @@
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { imageOfBackdrop, pixelOf, viewBackdrops } from '../../site-plan/backdrops.ts';
-import { imageRank } from '../../site-plan/presets.ts';
+import { defaultLook, imageRank } from '../../site-plan/presets.ts';
 import { suggestedNeighbours } from '../../site-plan/neighbours.ts';
-import type { CadastreArea, JtskBox, Parcel, ParcelRole, Site } from '../../terrain/types.ts';
+import type { CadastreArea, JtskBox, Parcel, ParcelRole, Site, SiteImage } from '../../terrain/types.ts';
 import { S } from '../schema.ts';
 import {
   BOX,
@@ -127,6 +127,16 @@ export const siteSetParcelRole = defineCommand<{ parcelIds: readonly Id[]; role:
   },
 });
 
+const isClear = (i: SiteImage) => i.kind === 'network' || i.kind === 'survey';
+const sameMap = (a: SiteImage, b: SiteImage) => a.kind === b.kind && a.layer === b.layer;
+
+/** Zapne v pohledu podklad, který v něm už své místo má. */
+function shown(m: Model, viewId: Id, id: Id): Model {
+  const v = siteViewOf(m, viewId);
+  const backdrops = viewBackdrops(m, v).map((b) => (b.id === id ? { ...b, visible: true } : b));
+  return withPlan(m, v, { backdrops });
+}
+
 export const siteAddBackdrop = defineCommand<{
   image: ImageParams;
   areas?: readonly CadastreArea[];
@@ -135,17 +145,21 @@ export const siteAddBackdrop = defineCommand<{
   name: 'site.addBackdrop',
   label: 'Přidat obrázek podkladu',
   description:
-    'Přidá do projektu letecký snímek, topografickou mapu (image.kind map) nebo obrázek katastrální mapy (cadastre) jako podklad situace. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
+    'Přidá do projektu letecký snímek, topografickou mapu (image.kind map), obrázek katastrální mapy (cadastre), polohopis ' +
+    '(survey) nebo inženýrskou síť (network a layer) jako podklad situace. Polohopis a stejný druh sítě nahradí starší, ' +
+    'který zasahuje do stejného místa. Sítě jsou jen orientační, nenahrazují vyjádření správců. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
     'nad hrubšími snímky); v ostatních je v seznamu vypnutý. Na terén ve 3D se nepokládá.',
   group: GROUP,
   params: S.object({ image: IMAGE, areas: AREAS, viewId: S.id }, ['image']),
   run(model, p, ctx) {
     const site = siteOf(model, ctx.newId);
-    const image = { ...imageOf(p.image, ctx.newId), use: 'plan' as const };
-    const next: Model = {
-      ...model,
-      site: { ...site, images: [...site.images, image], ...(p.areas && { areas: p.areas }) },
-    };
+    const fresh = { ...imageOf(p.image, ctx.newId), use: 'plan' as const };
+    // Průhledné obrázky přes sebe by síť ukázaly dvakrát: starší ze stejného místa vypadne, jeho místo v pohledech zůstane.
+    const old = site.images.filter((i) => isClear(i) && sameMap(i, fresh) && !apart(i.box, fresh.box));
+    const image = { ...fresh, id: old[0]?.id ?? fresh.id };
+    const images = [...site.images.filter((i) => !old.includes(i)), image];
+    const next: Model = { ...model, site: { ...site, images, ...(p.areas && { areas: p.areas }) } };
+    if (old[0]) return { model: p.viewId ? shown(next, p.viewId, image.id) : next, created: [image.id] };
     if (!p.viewId) return { model: next, created: [image.id] };
     const v = siteViewOf(next, p.viewId);
     const list = viewBackdrops(next, v).filter((b) => b.id !== image.id);
@@ -155,7 +169,8 @@ export const siteAddBackdrop = defineCommand<{
       const below = other ? imageRank(other) - imageRank(image) : -1;
       return !!other && (below > 0 || (below === 0 && pixelOf(other) >= pixelOf(image)));
     });
-    const own = { id: image.id, visible: true, strength: 100 };
+    const strength = isClear(image) ? defaultLook(v.sitePlan?.preset, image.id, image).strength : 100;
+    const own = { id: image.id, visible: true, strength };
     const backdrops = over < 0 ? [...list, own] : [...list.slice(0, over), own, ...list.slice(over)];
     return { model: withPlan(next, v, { backdrops }), created: [image.id] };
   },
@@ -171,7 +186,9 @@ export const siteReplaceBackdrop = defineCommand<{ backdropId: Id; image: ImageP
     const site = model.site;
     const old = site?.images.find((i) => i.id === p.backdropId);
     if (!site || !old) return fail('not-found', 'Podklad v projektu není');
-    const image = { ...old, ...imageOf(p.image, ctx.newId), id: old.id };
+    // Druh obrázku zůstává, i když ho volající neuvede.
+    const own = { ...(old.kind && { kind: old.kind }), ...(old.layer && { layer: old.layer }) };
+    const image = { ...old, ...imageOf({ ...own, ...p.image }, ctx.newId), id: old.id };
     return {
       model: { ...model, site: { ...site, images: site.images.map((i) => (i === old ? image : i)) } },
     };

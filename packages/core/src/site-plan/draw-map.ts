@@ -8,6 +8,7 @@ import { clipLine } from '../terrain/cuzk/dxf-map.ts';
 import type { JtskPoint } from '../terrain/types.ts';
 import { imageName, imageOfBackdrop } from './backdrops.ts';
 import { alongText, faded, netAreas, numberOption, seeThrough, type SiteCtx } from './draw-context.ts';
+import { NETWORK_COLOR, NETWORK_ITEM } from './networks/draw-items.ts';
 import {
   boxesMeet,
   boxFromPlan,
@@ -22,16 +23,24 @@ import { siteHouse } from './house.ts';
 import { textBox } from './numbers.ts';
 import type { Backdrop } from './types.ts';
 
-export function image({ m, g }: SiteCtx, b: Backdrop): Primitive[] {
+/** Role obrázků sítí (vrstva PDF, předvýběr). */
+export const NETWORK_ROLE = 'inženýrská síť';
+
+export function image({ m, g, gx }: SiteCtx, b: Backdrop): Primitive[] {
   const img = imageOfBackdrop(m, b.id);
   if (!img?.data) return [];
+  const net = img.layer && { layer: img.layer, item: gx.item(NETWORK_ITEM[img.layer]) };
+  if (net && !net.item) return [];
+  const color = net?.item?.stroke.color;
+  const tint = net && color && color.toLowerCase() !== NETWORK_COLOR[net.layer] ? { tint: color } : {};
   return [
     {
       kind: 'image',
       polygon: cornersToPlan(g, img.box),
       src: img.data,
       transparency: 100 - b.strength,
-      source: { elementId: b.id, role: imageName(img).toLocaleLowerCase('cs') },
+      ...tint,
+      source: { elementId: b.id, role: net ? NETWORK_ROLE : imageName(img).toLocaleLowerCase('cs') },
     },
   ];
 }
