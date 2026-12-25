@@ -26,6 +26,7 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   footingMissing: '⚠',
   footingShallow: '⚠',
   footingOffset: '⚠',
+  footingBuried: '⚠',
 };
 
 function Fix({ s, fix, rerun }: { s: Session; fix: CheckFix; rerun: () => void }) {

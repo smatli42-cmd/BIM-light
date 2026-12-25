@@ -1,8 +1,8 @@
 // Příkaz Založit pod stěnami (návrh 3.2): základy pod vybranými nebo všemi nosnými stěnami a k nim základová deska
 // jedním krokem. Stejný výsledek dá okno v programu i věta pro AI.
 import { BASE_SLAB, hasBaseSlab, outerWallIds } from '../../footing/base-slab.ts';
-import { footingCandidates } from '../../footing/candidates.ts';
-import { foundation } from '../../footing/foundation.ts';
+import { footingCandidate, footingCandidates } from '../../footing/candidates.ts';
+import { foundation, isBuried } from '../../footing/foundation.ts';
 import { round2, totalQuantities } from '../../footing/quantities.ts';
 import { footingUnder } from '../../footing/resolve.ts';
 import type { FootingTop } from '../../footing/types.ts';
@@ -97,6 +97,38 @@ function chosenWalls(m: Model, p: Params): { wall: Wall; typeId?: string }[] {
   return list.map((c) => ({ wall: wallOf(m, c.wallId) }));
 }
 
+/** Které stěny pas nedostaly a proč (pas by neměl vlastní tvar). */
+function buriedNote(m: Model, ids: ReadonlySet<Id>): string {
+  const names = [...ids].map((id) => {
+    const c = footingCandidate(m, wallOf(m, id));
+    return `„${c.place} ${c.thickness}“`;
+  });
+  const who =
+    names.length > 1 ? `Stěny ${names.join(', ')} pas nedostaly` : `Stěna ${names[0]} pas nedostala`;
+  return `${who}: celý by ležel v jiném základu. Zkontroluj, jestli stěny neleží přes sebe.`;
+}
+
+/** Model s pasy pod těmito stěnami, základovou deskou a půdorysem základů. */
+function founded(model: Model, walls: ReturnType<typeof chosenWalls>, p: Params, ctx: CommandContext) {
+  const storeyId = walls[0]?.wall.storeyId ?? '';
+  let m = model;
+  const made: Id[] = [];
+  for (const w of walls) {
+    const t = ensureFootingType(m, w.typeId ?? p.typeId, ctx.newId);
+    if (t.type.shape !== 'strip') fail('invalid', 'Pod stěnu patří typ pasu, ne patky');
+    const n = { wall: w.wall, type: t.type, top: p.top, bottom: p.bottom };
+    const { footing, relation } = footingUnderWall(n, ctx.newId, ctx.variant);
+    m = putFootings(t.model, [footing]);
+    m = { ...m, relations: { ...m.relations, [relation.id]: relation } };
+    made.push(footing.id);
+  }
+  const base = p.slab !== false && !hasBaseSlab(m, storeyId) ? withBaseSlab(m, storeyId, ctx) : null;
+  m = placedFootings(base?.model ?? m, made, p);
+  m = withFoundationView(m, storeyId, ctx.newId);
+  checkDepth(m, made);
+  return { model: m, made, base, own: foundation(m).filter((s) => made.includes(s.footing.id)) };
+}
+
 export const createUnderWalls = defineCommand<Params>({
   name: 'foundation.createUnderWalls',
   label: 'Založit pod stěnami',
@@ -105,8 +137,8 @@ export const createUnderWalls = defineCommand<Params>({
     'stěnami) vznikne pas typu typeId, pas jde za stěnou a v rozích a T se pasy spojí samy. walls = jen tyto stěny ' +
     '(i příčky), každá může mít vlastní typeId. bottom = základová spára od podlahy podlaží (výchozí −1300), top = horní ' +
     'líc (výchozí spodek nosné vrstvy desky), axis / offset / extension = osa a přesah volných konců. slab: true (výchozí) přidá základovou desku ZD1 (železobeton 150, ' +
-    'štěrk 150), když pod podlažím nosná deska není. S prvním základem vznikne půdorys základů. Vrací počet pasů, ' +
-    'beton m³ a bednění m².',
+    'štěrk 150), když pod podlažím nosná deska není. S prvním základem vznikne půdorys základů. Stěna, jejíž pas by celý ležel ' +
+    'v jiném základu, se přeskočí (skippedWallIds). Vrací počet pasů, beton m³ a bednění m².',
   group: GROUP,
   examples: [
     { typeId: 'strip-600-blocks', bottom: -1300 },
@@ -132,34 +164,32 @@ export const createUnderWalls = defineCommand<Params>({
   run(model, p, ctx) {
     if (p.storeyId) storeyOf(model, p.storeyId);
     const walls = chosenWalls(model, p);
-    const first = walls[0]?.wall ?? fail('invalid', 'Žádná nosná stěna bez základu – všechny už základ mají');
-    let m = model;
-    const made: Id[] = [];
-    for (const w of walls) {
-      const t = ensureFootingType(m, w.typeId ?? p.typeId, ctx.newId);
-      if (t.type.shape !== 'strip') fail('invalid', 'Pod stěnu patří typ pasu, ne patky');
-      const n = { wall: w.wall, type: t.type, top: p.top, bottom: p.bottom };
-      const { footing, relation } = footingUnderWall(n, ctx.newId, ctx.variant);
-      m = putFootings(t.model, [footing]);
-      m = { ...m, relations: { ...m.relations, [relation.id]: relation } };
-      made.push(footing.id);
+    if (!walls.length) fail('invalid', 'Žádná nosná stěna bez základu – všechny už základ mají');
+    let r = founded(model, walls, p, ctx);
+    const buried = new Set<Id>();
+    // Vynechaný pas změní napojení sousedů, proto se zbylé stěny založí znovu, dokud nemají tvar všechny.
+    for (let lost = r.own.filter(isBuried); lost.length; lost = r.own.filter(isBuried)) {
+      for (const s of lost) if (s.wall) buried.add(s.wall.id);
+      const rest = walls.filter((w) => !buried.has(w.wall.id));
+      if (!rest.length) fail('invalid', buriedNote(model, buried));
+      r = founded(model, rest, p, ctx);
     }
-    const base =
-      p.slab !== false && !hasBaseSlab(m, first.storeyId) ? withBaseSlab(m, first.storeyId, ctx) : null;
-    m = placedFootings(base?.model ?? m, made, p);
-    m = withFoundationView(m, first.storeyId, ctx.newId);
-    checkDepth(m, made);
-    const own = foundation(m).filter((s) => made.includes(s.footing.id));
+    const { model: m, made, own, base } = r;
     const q = totalQuantities(own);
     return {
       model: m,
       created: [...made, ...(base?.id ? [base.id] : [])],
-      notes: [...heightNotes(own), ...(base?.note ? [base.note] : [])],
+      notes: [
+        ...(buried.size ? [buriedNote(model, buried)] : []),
+        ...heightNotes(own),
+        ...(base?.note ? [base.note] : []),
+      ],
       output: {
         footings: made.length,
         concrete: round2(q.concrete),
         formwork: round2(q.formwork),
         slabId: base?.id ?? null,
+        skippedWallIds: [...buried],
       },
     };
   },

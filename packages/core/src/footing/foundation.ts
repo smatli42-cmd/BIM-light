@@ -225,6 +225,9 @@ export const hostIdOf = (s: FootingSolved): Id | null => s.wall?.id ?? s.post?.i
 export const solvedFooting = (m: Model, id: Id): FootingSolved | null =>
   foundation(m).find((s) => s.footing.id === id) ?? null;
 
+/** Základ, který celý leží v jiných: výšku má, ale beton v průniku patří dřívějšímu základu, takže nemá tvar. */
+export const isBuried = (s: FootingSolved): boolean => !s.bodies.length && s.range.top > s.range.bottom;
+
 /** Sloučený obrys těles (jedna plocha z dílů, i s dírami). */
 export function mergedOutline(bodies: readonly Pick<FootingBody, 'shape'>[]): PlanePolygon[] {
   const all = bodies.flatMap((b) => b.shape);

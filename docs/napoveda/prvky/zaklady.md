@@ -21,6 +21,7 @@ Vyzkoušej si to na
    Najeď na řádek a stěna se ukáže v půdorysu. **Vybrat stěny v půdorysu** pustí klikání do výkresu.
 3. Zkontroluj typ, horní líc a **základovou spáru** (úroveň, na které pas stojí, od ±0,000).
 4. **Založit** přidá pasy i základovou desku, pokud pod domem ještě není. Celé je to jeden krok Zpět.
+   Stěnu, jejíž pas by celý ležel v jiném základu (stěny přes sebe), program přeskočí a řekne to.
 
 Po založení se otevře **půdorys základů**.
 
@@ -99,10 +100,11 @@ V půdorysu základů klikni v info boxu na *Kontrola › Zkontrolovat podlaží
 
 - nosnou stěnu nebo sloupek u země, které nemají základ,
 - pas nebo patku, jejichž spára je mělčí, než je zadáno,
-- pas nebo patku, které leží mimo stěnu či sloupek nebo je málo přesahují.
+- pas nebo patku, které leží mimo stěnu či sloupek nebo je málo přesahují,
+- pas nebo patku, které celé leží v jiném základu, a nemají proto vlastní tvar.
 
 Místa jsou v půdorysu červeně a s číslem. Pod varováním je oprava, když jde udělat jedním krokem (**Založit pas**,
-**Vrátit pod stěnu**). Čísla, která program hlídá, změníš ve skupině **Zadané meze**. Program jen upozorňuje: hloubku
+**Vrátit pod stěnu**, **Smazat pas**). Čísla, která program hlídá, změníš ve skupině **Zadané meze**. Program jen upozorňuje: hloubku
 a rozměry určí geolog a statik. Vyzkoušej na scéně [kontrola základů](ukazka:zaklady-kontrola).
 
 ## 3D jen se základy

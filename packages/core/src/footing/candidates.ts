@@ -1,6 +1,7 @@
 // Stěny pro Založit pod stěnami (návrh 3.2): nosné stěny podlaží bez základu, pod kterými nestojí jiná nosná
 // stěna; příčky stojí na desce a dají se přidat ručně. Poloha stěny v domě slovem pro okno a info box.
 import { insidePolygons } from '../covering/clip-line.ts';
+import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { cross, pathLength, pointAt, sub, tangentAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
@@ -42,6 +43,13 @@ function coreRing(m: Model, w: Wall): Vec2[] {
     return { x: p.x - d.y * by, y: p.y + d.x * by };
   };
   return [at(0, inner), at(1, inner), at(1, outer), at(0, outer)];
+}
+
+/** Leží nosná vrstva přímé stěny v půdorysu celá na těchto plochách (základech)? */
+export function coreCovered(m: Model, w: Wall, shapes: readonly PlanePolygon[]): boolean {
+  if (w.path.kind !== 'line') return false;
+  const cuts = shapes.filter((p) => !p.holes.length).map((p) => p.outer);
+  return polygonsArea(difference([{ outer: coreRing(m, w), holes: [] }], cuts)) < 100;
 }
 
 /** Stojí stěna na jiné nosné stěně pod sebou? */

@@ -189,4 +189,20 @@ describe('navrh-zaklady 4: pasy v exportu IFC', () => {
     expect(r.written).toBe(exportIfcReport(house).written - 2);
     expect(stepProblems(r.text)).toEqual([]);
   });
+
+  it('fronta R1225-1: pas uložený bez tvaru (celý v jiném) export vynechá a řekne proč', () => {
+    const [a] = Object.values(house.footings) as [Model['footings'][string]];
+    const rel = foundationRelations(house).find((x) => x.footingId === a.id)!;
+    const m: Model = {
+      ...house,
+      footings: { ...house.footings, dvojnik: { ...a, id: 'dvojnik' } },
+      relations: { ...house.relations, vazba: { ...rel, id: 'vazba', footingId: 'dvojnik' } },
+    };
+    const r = exportIfcReport(m);
+    expect(r.skipped).toEqual([
+      { kind: 'footing', id: 'dvojnik', reason: 'nemá vlastní tvar: celý leží v jiném základu' },
+    ]);
+    expect(r.written).toBe(exportIfcReport(house).written);
+    expect(stepProblems(r.text)).toEqual([]);
+  });
 });

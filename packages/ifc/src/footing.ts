@@ -9,6 +9,7 @@ import {
   footingPartQuantities,
   foundation,
   foundationRelations,
+  isBuried,
   type FootingBody,
   type FootingPart,
   type FootingSolved,
@@ -222,6 +223,7 @@ export function writeFootings(c: IfcContext, m: Model, storeys: Storeys) {
       const storey = storeys.get(f.storeyId);
       const s = foundation(m).find((x) => x.footing.id === f.id);
       if (!storey) return `podlaží ${f.storeyId} neexistuje`;
+      if (s && isBuried(s)) return 'nemá vlastní tvar: celý leží v jiném základu';
       if (!s?.bodies.length) return missing(m, f.typeId);
       const entity = w.footing(s, storey);
       const t = byType.get(f.typeId) ?? { type: w.type(s), els: [] };
