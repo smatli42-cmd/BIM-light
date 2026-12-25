@@ -10,6 +10,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { PATH_SCHEMA, S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { refuseBuried } from './buried.ts';
 import { placedFooting, type PlaceParams } from './place-new.ts';
 import {
   BOTTOM_SCHEMA,
@@ -38,7 +39,7 @@ export const footingCreate = defineCommand<CreateParams>({
     'Založí jeden základ; zadej právě jedno místo. wallId = pas pod stěnou (i pod příčkou): osa, šířka, rohy a konce ' +
     'se počítají ze stěny a jdou s ní. postId = patka pod sloupkem (trám s rolí post), jde s ním. path + storeyId = ' +
     'samostatný pas po čáře středu (zídka, plot), rohy s dalšími pasy se spojí samy. at + storeyId = samostatná patka. ' +
-    'Pod celý dům použij foundation.createUnderWalls.',
+    'Základ, který by celý ležel v jiném, se nezaloží. Pod celý dům použij foundation.createUnderWalls.',
   group: GROUP,
   examples: [
     { wallId: 'WALL_ID', typeId: 'strip-600-blocks', bottom: -1300 },
@@ -78,6 +79,7 @@ export const footingCreate = defineCommand<CreateParams>({
     const bare = relation ? { ...put, relations: { ...put.relations, [relation.id]: relation } } : put;
     const m = withFoundationView(placedFootings(bare, [footing.id], p), footing.storeyId, ctx.newId);
     checkDepth(m, [footing.id]);
+    refuseBuried(model, m, footing.id);
     return { model: m, created: [footing.id], notes: notesOf(m, [footing.id]) };
   },
 });

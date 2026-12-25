@@ -1,6 +1,7 @@
 // Nástroj Základy (Z1, Z2, maketa N1 a N2): výchozí nastavení nového pasu a patky a rozpracované okno Založit pod stěnami.
 // Stav rozhraní mimo model, jeden na session; model mění jen příkazy footing.create a foundation.createUnderWalls.
 import {
+  BURIED_WHY,
   DEFAULT_FOOTING_BOTTOM,
   DEFAULT_FOOTING_KEY,
   DEFAULT_LINE_WIDTH,
@@ -222,6 +223,30 @@ export function underWallsParams(s: Session, u: UnderWalls) {
 export function plannedFootings(s: Session, command: string, params: object | null): FootingSolved[] {
   const preview = params && s.editor.preview(command, params);
   return preview ? addedFootings(s.model, preview) : [];
+}
+
+/** Stěny, které příkaz přeskočí (pas by neměl vlastní tvar), a hláška, když nevznikne nic. */
+export interface SkippedWalls {
+  readonly ids: ReadonlySet<Id>;
+  readonly message: string | null;
+}
+const NONE: SkippedWalls = { ids: new Set(), message: null };
+const skipped = new WeakMap<Model, { key: string; value: SkippedWalls }>();
+
+/** Zkouška příkazu nanečisto; drží se podle modelu a parametrů, okno se ptá při každém pohybu myši. */
+export function skippedWalls(s: Session, params: ReturnType<typeof underWallsParams>): SkippedWalls {
+  if (!params || plannedFootings(s, 'foundation.createUnderWalls', params).length === params.walls.length)
+    return NONE;
+  const key = JSON.stringify(params);
+  const known = skipped.get(s.model);
+  if (known?.key === key) return known.value;
+  const { result } = s.editor.dryRun('foundation.createUnderWalls', params);
+  const all = params.walls.map((w) => w.wallId);
+  const value: SkippedWalls = result.ok
+    ? { ids: new Set(result.output?.['skippedWallIds'] as readonly Id[]), message: null }
+    : { ids: new Set(result.error.message.includes(BURIED_WHY) ? all : []), message: result.error.message };
+  skipped.set(s.model, { key, value });
+  return value;
 }
 
 /** Obrysy těchto pasů pro náhled v půdorysu. */

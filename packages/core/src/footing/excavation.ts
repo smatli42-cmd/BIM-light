@@ -43,7 +43,7 @@ function trenches(m: Model, storeyId: Id | undefined): Excavation[] {
   const groups = new Map<string, ReturnType<typeof foundation>[number][]>();
   for (const s of foundation(m)) {
     if (s.footing.variant.kind !== 'main' || !s.bodies.length) continue;
-    if (storeyId && s.footing.storeyId !== storeyId) continue;
+    if (s.footing.status === 'demolished' || (storeyId && s.footing.storeyId !== storeyId)) continue;
     const key = `${s.type.shape}|${s.range.bottom}|${s.type.pour}`;
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }

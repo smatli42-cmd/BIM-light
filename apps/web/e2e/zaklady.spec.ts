@@ -228,3 +228,37 @@ test(`${N}: celý postup bez chyb v konzoli`, async ({ page }) => {
   expect(await footings(page)).toHaveLength(4);
   expect(errors).toEqual([]);
 });
+
+test('fronta R1225-1: okno u stěny přes stávající předem řekne, že pas nedostane, a proč', async ({
+  page,
+}) => {
+  await start(page, 'zaklady');
+  await page.evaluate(() => {
+    const h = window.__bim!;
+    const w = Object.values(h.model().elements).find((e) => e.category === 'wall') as unknown as {
+      storeyId: string;
+      typeId: string;
+    };
+    const at = { storeyId: w.storeyId, typeId: w.typeId, a: { x: 0, y: 0 } };
+    h.run('wall.rectangle', { ...at, b: { x: 5000, y: 4000 } });
+  });
+  await startTool(page);
+  await page.getByTestId('footing-under-walls').click();
+  const dlg = page.getByTestId('under-walls');
+  await expect(dlg.getByTestId('under-walls-skipped')).toHaveCount(2);
+  await expect(dlg.getByTestId('under-walls-skipped').first()).toHaveText(
+    'Pas nedostane: celý by ležel v jiném základu.',
+  );
+  await expect(dlg.getByTestId('under-walls-summary')).toContainText('Vzniknou 2 pasy');
+  await shot(page, 'okno-preskocena-stena');
+  // Zůstanou-li zaškrtnuté jen přeskočené, okno řekne totéž místo hlášky o výškách.
+  const rows = dlg.getByTestId('under-walls-row');
+  for (const row of await rows.all())
+    if (
+      !(await row.getByTestId('under-walls-skipped').count()) &&
+      (await row.getByRole('checkbox').isChecked())
+    )
+      await row.getByRole('checkbox').uncheck();
+  await expect(dlg.getByTestId('under-walls-why')).toContainText('celý by ležel v jiném základu');
+  await expect(dlg.getByTestId('under-walls-create')).toBeDisabled();
+});

@@ -7,7 +7,8 @@ import { difference, polygonsArea, unionAll, unionRings, type PlanePolygon } fro
 import { pointAt, type Path, type PathEnd, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status } from '../model/types.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import type { Wall } from '../wall/types.ts';
 import { footingRange, partLevels, wallStand, type FootingRange, type PartLevel } from './levels.ts';
 import { isPad, padAxis, padGeometry, padRing, postFoot, type PadGeometry } from './pads.ts';
@@ -117,12 +118,17 @@ const same = (a: readonly PlanePolygon[], b: readonly PlanePolygon[]) =>
 
 type Rings = readonly (readonly Vec2[])[];
 
-/** Díly jednoho pásu bez překryvu: co už patří dřívějšímu základu, další nemá (styk bez napojení). */
-function disjoint(rings: readonly Rings[]): PlanePolygon[][] {
+/**
+ * Díly jednoho pásu bez překryvu: co už patří dřívějšímu základu, další nemá (styk bez napojení). Bouraný základ
+ * novému beton nebere a naopak – nikdy nestojí vedle sebe (stejně jako bouraná a nová stěna).
+ */
+function disjoint(rings: readonly Rings[], status: readonly Status[]): PlanePolygon[][] {
   const own = rings.map((r) => r.map((outer) => ({ outer, holes: [] })));
   const total = polygonsArea(unionRings(rings.flat()));
   if (Math.abs(own.reduce((s, o) => s + polygonsArea(o), 0) - total) < 100) return own;
-  return own.map((o, i) => difference(o, rings.slice(0, i).flat()));
+  const together = (i: number) => (_r: Rings, j: number) =>
+    j < i && canJoinStatus(status[i] ?? 'new', status[j] ?? 'new');
+  return own.map((o, i) => difference(o, rings.filter(together(i)).flat()));
 }
 
 interface Band {
@@ -159,9 +165,10 @@ function solveBand(
     if (!p.pad) return shapes[i]?.rings ?? [];
     return part ? [padRing(p.pad, part.part, inStep(part, mid))] : [];
   });
-  const first = taken.filter((p) => p.bottom < mid && p.top > mid).map((p) => p.outline);
-  const clean = [first, ...rings].map((r) => r.map((x) => cleanRing(snapRing(x))));
-  return { z0, z1, at, shapes, polys: disjoint(clean).slice(1) };
+  const first = taken.filter((p) => p.bottom < mid && p.top > mid);
+  const clean = [...first.map((p) => [p.outline]), ...rings].map((r) => r.map((x) => cleanRing(snapRing(x))));
+  const status = [...first.map((p) => p.status), ...list.map((p) => p.footing.status)];
+  return { z0, z1, at, shapes, polys: disjoint(clean, status).slice(first.length) };
 }
 
 /** Tělesa základu z pásů; pás rozdělený jen kvůli jinému základu se zase spojí. */
@@ -227,6 +234,9 @@ export const solvedFooting = (m: Model, id: Id): FootingSolved | null =>
 
 /** Základ, který celý leží v jiných: výšku má, ale beton v průniku patří dřívějšímu základu, takže nemá tvar. */
 export const isBuried = (s: FootingSolved): boolean => !s.bodies.length && s.range.top > s.range.bottom;
+
+/** Důvod, proč takový pas nevznikne (řádek okna Založit pod stěnami i hláška příkazu). */
+export const BURIED_WHY = 'celý by ležel v jiném základu';
 
 /** Sloučený obrys těles (jedna plocha z dílů, i s dírami). */
 export function mergedOutline(bodies: readonly Pick<FootingBody, 'shape'>[]): PlanePolygon[] {

@@ -2,7 +2,7 @@
 // tady se řeší jen vztahy. Smazaná stěna nebo sloupek vezme svůj základ s sebou; ručně upravený zůstane samostatně
 // na svém místě. Stěna ani sloupek se od základu nikdy nehnou.
 import { dimensionOutlineIds } from '../dimension/outline-ref.ts';
-import type { Model } from '../model/types.ts';
+import type { ElementBase, Model } from '../model/types.ts';
 import { omitIds, removeDimensions } from '../model/update.ts';
 import { withFoundationLayer } from '../style/presets/foundation-layer.ts';
 import { withDetached } from './detach.ts';
@@ -31,6 +31,14 @@ function lostHost(before: Model, m: Model, f: Footing, notes?: string[]): Model 
       rel.map((r) => r.id),
     ),
   };
+}
+
+/** Podlaží jde za hostitelem vždy, stav (bourání) dokud ho základ měl stejný jako hostitel. */
+function withHost(before: Model, m: Model, f: Footing, host: ElementBase): Model {
+  const was = before.elements[host.id];
+  const status = was && was.status === f.status ? host.status : f.status;
+  if (f.storeyId === host.storeyId && f.status === status) return m;
+  return { ...m, footings: { ...m.footings, [f.id]: { ...f, storeyId: host.storeyId, status } } };
 }
 
 /** Kóty zaniklých základů zaniknou s nimi. */
@@ -63,8 +71,7 @@ export function followFootings(before: Model, m: Model, notes?: string[]): Model
     const host = out.elements[r.hostId];
     if (!f) out = { ...out, relations: omitIds(out.relations, [r.id]) };
     else if (host?.category !== 'wall' && host?.category !== 'beam') out = lostHost(before, out, f, notes);
-    else if (f.storeyId !== host.storeyId)
-      out = { ...out, footings: { ...out.footings, [f.id]: { ...f, storeyId: host.storeyId } } };
+    else out = withHost(before, out, f, host);
   }
   return withLayer(withoutGoneDims(before, out));
 }

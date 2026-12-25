@@ -3,6 +3,7 @@
 // Čísla jsou z náhledu téhož příkazu, který spustí Založit (foundation.createUnderWalls).
 import {
   BASE_SLAB,
+  BURIED_WHY,
   footingLength,
   hasBaseSlab,
   round2,
@@ -18,9 +19,11 @@ import {
   newFootingTop,
   newFootingType,
   plannedFootings,
+  skippedWalls,
   underWalls,
   underWallsParams,
   wallRows,
+  type SkippedWalls,
   type UnderWalls,
   type WallRow,
 } from '../../session/footing-state.ts';
@@ -51,8 +54,25 @@ function TypeCell({ s, u, row, on }: { s: Session; u: UnderWalls; row: WallRow; 
   );
 }
 
-function Row(p: { s: Session; u: UnderWalls; row: WallRow; planned: ReadonlyMap<Id, FootingSolved> }) {
-  const { s, u, row, planned } = p;
+interface RowsProps {
+  readonly s: Session;
+  readonly u: UnderWalls;
+  readonly planned: ReadonlyMap<Id, FootingSolved>;
+  readonly skipped: SkippedWalls;
+}
+
+/** Proč zaškrtnutá stěna pas nedostane; u skupiny příček kolik z nich. */
+function Skipped({ row, skipped }: { row: WallRow; skipped: SkippedWalls }) {
+  const n = row.walls.filter((w) => skipped.ids.has(w.wallId)).length;
+  if (!n) return null;
+  return (
+    <div class="warn" data-testid="under-walls-skipped">
+      {n < row.walls.length ? `${n}× ` : ''}Pas nedostane: {BURIED_WHY}.
+    </div>
+  );
+}
+
+function Row({ s, u, row, planned, skipped }: RowsProps & { readonly row: WallRow }) {
   const ids = row.walls.map((w) => w.wallId);
   const on = ids.filter((id) => u.picked.has(id));
   const all = on.length === ids.length;
@@ -90,7 +110,10 @@ function Row(p: { s: Session; u: UnderWalls; row: WallRow; planned: ReadonlyMap<
           onChange={toggle}
         />
       </td>
-      <td>{row.name}</td>
+      <td>
+        {row.name}
+        <Skipped row={row} skipped={skipped} />
+      </td>
       <td>{row.place}</td>
       <td>
         <TypeCell s={s} u={u} row={row} on={on.length > 0} />
@@ -138,10 +161,15 @@ function SlabRow({ s, u }: { s: Session; u: UnderWalls }) {
 }
 
 /** Co vznikne, nebo proč to nejde. */
-function Summary({ s, u, list }: { s: Session; u: UnderWalls; list: readonly FootingSolved[] }) {
+function Summary(p: { s: Session; u: UnderWalls; list: readonly FootingSolved[]; why: string | null }) {
+  const { s, u, list, why } = p;
   if (!u.picked.size) return <p class="muted">Zaškrtni stěny, které mají dostat základ.</p>;
   if (!list.length)
-    return <p class="warn">S těmito výškami to nejde: základová spára musí být pod horním lícem.</p>;
+    return (
+      <p class="warn" data-testid="under-walls-why">
+        {why ?? 'S těmito výškami to nejde: základová spára musí být pod horním lícem.'}
+      </p>
+    );
   const slab = u.slab && !hasBaseSlab(s.model, u.storeyId) ? ' a deska' : '';
   const verb = list.length === 1 || list.length > 4 ? 'Vznikne' : 'Vzniknou';
   return (
@@ -152,13 +180,7 @@ function Summary({ s, u, list }: { s: Session; u: UnderWalls; list: readonly Foo
   );
 }
 
-function Walls(p: {
-  s: Session;
-  u: UnderWalls;
-  rows: readonly WallRow[];
-  planned: ReadonlyMap<Id, FootingSolved>;
-}) {
-  const { s, u, rows, planned } = p;
+function Walls({ rows, ...p }: RowsProps & { readonly rows: readonly WallRow[] }) {
   return (
     <table class="ft-walls">
       <thead>
@@ -172,7 +194,7 @@ function Walls(p: {
       </thead>
       <tbody>
         {rows.map((row) => (
-          <Row key={row.key} s={s} u={u} row={row} planned={planned} />
+          <Row key={row.key} {...p} row={row} />
         ))}
       </tbody>
     </table>
@@ -227,7 +249,9 @@ export function UnderWallsDialog({ s }: { s: Session }) {
 function Opened({ s, u }: { s: Session; u: UnderWalls }) {
   useRoomForPlan(s);
   const rows = wallRows(s.model, u.storeyId);
-  const list = plannedFootings(s, 'foundation.createUnderWalls', underWallsParams(s, u));
+  const params = underWallsParams(s, u);
+  const list = plannedFootings(s, 'foundation.createUnderWalls', params);
+  const skipped = skippedWalls(s, params);
   const planned = new Map(list.flatMap((f) => (f.wall ? [[f.wall.id, f] as const] : [])));
   return (
     <Dialog
@@ -258,10 +282,10 @@ function Opened({ s, u }: { s: Session; u: UnderWalls }) {
         </>
       }
     >
-      <Walls s={s} u={u} rows={rows} planned={planned} />
+      <Walls s={s} u={u} rows={rows} planned={planned} skipped={skipped} />
       <Heights s={s} u={u} />
       <SlabRow s={s} u={u} />
-      <Summary s={s} u={u} list={list} />
+      <Summary s={s} u={u} list={list} why={skipped.message} />
     </Dialog>
   );
 }
