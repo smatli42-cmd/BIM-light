@@ -35,6 +35,15 @@ export class UtilityTool implements Tool {
     );
   }
 
+  private no = 0;
+
+  /** Nástroj pro kreslení číslo `no`; body z předchozího zahodí. */
+  current(no: number): this {
+    if (no !== this.no) while (this.engine.escape());
+    this.no = no;
+    return this;
+  }
+
   private commit(shape: DraftShape) {
     const v = this.view();
     if (shape.kind !== 'polyline' || !v) return;

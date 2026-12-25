@@ -23,9 +23,16 @@ const isCable = (u: SiteUtility) => u.kind === 'power' || u.kind === 'telecom';
 function axis(c: IfcContext, m: Model, u: SiteUtility): Raw {
   const g = m.project.georef;
   const terrain = m.site?.terrain;
-  const points = u.points.map((q) => {
-    const p = jtskToLocal(g, q);
-    const ground = (terrain && heightAtLocal(terrain, g, p)) ?? 0;
+  const flat = u.points.map((q) => jtskToLocal(g, q));
+  const heights = flat.map((p) => (terrain ? heightAtLocal(terrain, g, p) : null) ?? null);
+  // Bod mimo terén vezme výšku nejbližšího bodu trasy na terénu, jinak by osa skočila o celý rozdíl výšek.
+  const near = (i: number) =>
+    heights
+      .map((h, k) => ({ h, d: Math.abs(k - i) }))
+      .filter((x) => x.h !== null)
+      .sort((a, b) => a.d - b.d)[0]?.h ?? 0;
+  const points = flat.map((p, i) => {
+    const ground = heights[i] ?? near(i);
     return point3(c.w, p.x, p.y, ground - (u.depth ?? 0) * 1000 + (u.depth ? (u.dn ?? 0) / 2 : 0));
   });
   return c.w.add('IfcPolyline', [points]);

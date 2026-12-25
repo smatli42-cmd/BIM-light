@@ -48,7 +48,7 @@ export class SiteSurface implements Surface {
   }
 
   get tool(): SiteTool | UtilityTool {
-    return siteUi(this.s).drawIn === this.viewId ? this.draw : this.select;
+    return siteUi(this.s).drawIn === this.viewId ? this.draw.current(siteUi(this.s).drawNo) : this.select;
   }
 
   get view(): View | null {

@@ -103,7 +103,7 @@ export class SiteTool implements Tool {
   };
 
   down(p: PointerInfo) {
-    if (p.button !== 0) return;
+    if (p.button !== 0 || this.line.active) return;
     const n = this.numberAt(p.world);
     if (!n && (this.line.down(p) || this.askNetwork(p.world))) return;
     this.drag = n && { n, from: p, at: n.at, moving: false };
