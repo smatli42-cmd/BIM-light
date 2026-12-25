@@ -16,7 +16,7 @@ import { LegFields } from './LegFields.tsx';
 import { SpaceMore } from './space-more.tsx';
 import type { PanelCtx } from './CabinetPanel.tsx';
 
-const NO_CORPUS =
+export const NO_CORPUS =
   'Skříň nemá korpus z parametrů. Rozměry mají její dílce – vyber dílec v kresbě, nebo začni šablonou.';
 
 const corpus = (s: Session, c: Cabinet, p: Record<string, unknown>) =>

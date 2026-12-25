@@ -73,7 +73,7 @@ export function detailValue(m: Model, c: Cabinet, k: RowKey): string {
   }
 }
 
-function Place({ ctx }: { ctx: PanelCtx }) {
+export function Place({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
   const upd = (key: string, v: number) => s.run('cabinet.update', { cabinetId: c.id, [key]: v });
   return (
@@ -90,7 +90,7 @@ function Place({ ctx }: { ctx: PanelCtx }) {
   );
 }
 
-function Mark({ ctx }: { ctx: PanelCtx }) {
+export function Mark({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
   const upd = (key: string, v: string) => s.run('cabinet.update', { cabinetId: c.id, [key]: v });
   return (
@@ -101,7 +101,7 @@ function Mark({ ctx }: { ctx: PanelCtx }) {
   );
 }
 
-function Fittings({ ctx }: { ctx: PanelCtx }) {
+export function Fittings({ ctx }: { ctx: PanelCtx }) {
   const { hinges, runners } = moving(ctx.c);
   const list = cabinetFittings(ctx.c, ctx.s.model);
   // Závěsy na sklo má výpis jako vlastní řádek.

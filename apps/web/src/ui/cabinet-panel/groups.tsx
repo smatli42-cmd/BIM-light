@@ -25,7 +25,7 @@ function setRoles(s: Session, c: Cabinet, roles: readonly BoardRole[], materialI
   s.changed();
 }
 
-function Materials({ ctx }: { ctx: PanelCtx }) {
+export function Materials({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
   const mats = Object.values(s.model.materials).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   return (

@@ -66,19 +66,14 @@ export function SpacePicker({ ctx, mode }: { ctx: PanelCtx; mode: 'in' | 'front'
   );
 }
 
-export function Fronts({ ctx }: { ctx: PanelCtx }) {
-  const { c } = ctx;
+/** Druh čela vybrané přihrádky a počet zásuvek. */
+export function FrontKinds({ ctx }: { ctx: PanelCtx }) {
   const { leaf, set } = useLeaf(ctx);
   if (!leaf) return null;
   const sp = leaf.panel;
   const kinds = KINDS.map(([v, name]) => ({ v, name, pic: <FrontKindPic kind={v} /> }));
-  const overlays = DOOR_OVERLAYS.map((v) => {
-    const [name, note] = OVERLAYS[v];
-    return { v, name, note, pic: <HingePic c={c} kind={v} /> };
-  });
   return (
     <>
-      <SpacePicker ctx={ctx} mode="front" />
       <Tiles
         testid="cp-front"
         label="Čelo přihrádky"
@@ -96,18 +91,39 @@ export function Fronts({ ctx }: { ctx: PanelCtx }) {
           on={(drawers) => set({ drawers })}
         />
       )}
-      {sp.front !== 'none' && (
-        <>
-          <Sub note="půdorys rohu">Jak dvířka kryjí bok</Sub>
-          <Tiles
-            testid="cp-overlay"
-            label="Jak dvířka kryjí bok"
-            value={sp.overlay ?? 'full'}
-            items={overlays}
-            on={(overlay) => set({ overlay })}
-          />
-        </>
-      )}
+    </>
+  );
+}
+
+/** Jak dvířka vybrané přihrádky kryjí bok (druh pantu); otevřená přihrádka nic. */
+export function Overlays({ ctx }: { ctx: PanelCtx }) {
+  const { leaf, set } = useLeaf(ctx);
+  if (!leaf || leaf.panel.front === 'none') return null;
+  const items = DOOR_OVERLAYS.map((v) => {
+    const [name, note] = OVERLAYS[v];
+    return { v, name, note, pic: <HingePic c={ctx.c} kind={v} /> };
+  });
+  return (
+    <>
+      <Sub note="půdorys rohu">Jak dvířka kryjí bok</Sub>
+      <Tiles
+        testid="cp-overlay"
+        label="Jak dvířka kryjí bok"
+        value={leaf.panel.overlay ?? 'full'}
+        items={items}
+        on={(overlay) => set({ overlay })}
+      />
+    </>
+  );
+}
+
+export function Fronts({ ctx }: { ctx: PanelCtx }) {
+  if (!useLeaf(ctx).leaf) return null;
+  return (
+    <>
+      <SpacePicker ctx={ctx} mode="front" />
+      <FrontKinds ctx={ctx} />
+      <Overlays ctx={ctx} />
       <SlidingDoors ctx={ctx} />
     </>
   );

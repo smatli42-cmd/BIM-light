@@ -186,7 +186,7 @@ function handleValue(m: Model, sp: CabinetSpace): string {
   return tpl ? `${TPL}${tpl}` : (handleKindOf(m, sp.handle) ?? 'none');
 }
 
-function Handles({ m, sp, set }: { m: Model; sp: CabinetSpace; set: Set }) {
+export function Handles({ m, sp, set }: { m: Model; sp: CabinetSpace; set: Set }) {
   const handles = (['none', ...CABINET_HANDLE_KINDS] as const).map((v) => ({
     v: v as string,
     name: HANDLES[v],
@@ -219,28 +219,27 @@ function Handles({ m, sp, set }: { m: Model; sp: CabinetSpace; set: Set }) {
   );
 }
 
-export function Look({ ctx }: { ctx: PanelCtx }) {
+/** Proč vzhled čela vybrané přihrádky nastavit nejde; null = jde. */
+export function lookProblem(ctx: PanelCtx): string | null {
+  const leaf = leavesOf(ctx.c)[ctx.sel];
+  if (!leaf || !hasFronts(ctx.c))
+    return 'Skříň je celá otevřená. Vzhled čel se nastaví, až jí ve skupině Čela dáš dvířka nebo zásuvky.';
+  if (SWINGS.includes(leaf.panel.front)) return null;
+  return `Přihrádka ${ctx.sel + 1} nemá dvířka ani zásuvky. Vyber jinou klikem do výkresu, nebo jí dej čelo ve skupině Čela.`;
+}
+
+/** Styl čela vybrané přihrádky a jeho úprava. */
+export function Styles({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
-  const { leaf, set } = useLeaf(ctx);
-  if (!leaf || !hasFronts(c))
-    return (
-      <Cap>Skříň je celá otevřená. Vzhled čel se nastaví, až jí ve skupině Čela dáš dvířka nebo zásuvky.</Cap>
-    );
+  const { leaf } = useLeaf(ctx);
+  if (!leaf) return null;
   const sp = leaf.panel;
-  if (!SWINGS.includes(sp.front))
-    return (
-      <Cap>
-        Přihrádka {ctx.sel + 1} nemá dvířka ani zásuvky. Vyber jinou klikem do výkresu, nebo jí dej čelo ve
-        skupině Čela.
-      </Cap>
-    );
   const pickStyle = (v: string) =>
     s.run('cabinet.setFrontStyle', {
       cabinetId: c.id,
       path: leaf.path,
       ...(v.startsWith(TPL) ? { template: v.slice(TPL.length) } : { styleId: v === PLAIN ? null : v }),
     });
-  const n = leavesOf(c).length;
   return (
     <>
       <Tiles
@@ -253,8 +252,20 @@ export function Look({ ctx }: { ctx: PanelCtx }) {
       <More label="Upravit styl: vlysy, spoj, výplň" testid="cp-style-more">
         <StyleEdit ctx={ctx} style={sp.styleId ? s.model.frontStyles[sp.styleId] : undefined} />
       </More>
-      <Handles m={s.model} sp={sp} set={set} />
-      <LookMore ctx={ctx} path={leaf.path} sp={sp} />
+    </>
+  );
+}
+
+export function Look({ ctx }: { ctx: PanelCtx }) {
+  const { leaf, set } = useLeaf(ctx);
+  const why = lookProblem(ctx);
+  if (!leaf || why) return <Cap>{why}</Cap>;
+  const n = leavesOf(ctx.c).length;
+  return (
+    <>
+      <Styles ctx={ctx} />
+      <Handles m={ctx.s.model} sp={leaf.panel} set={set} />
+      <LookMore ctx={ctx} path={leaf.path} sp={leaf.panel} />
       {n > 1 && (
         <Cap>
           Platí pro <b>přihrádku {ctx.sel + 1}</b> z {n}. Jinou vybereš klikem do výkresu.

@@ -84,7 +84,7 @@ export function FittingFields({ s, c, f }: { s: Session; c: Cabinet; f: CabinetF
 type Add = readonly [key: string, label: string, run: () => void];
 
 /** Co jde na dílec přidat (podle natočení a role). */
-function additions(s: Session, c: Cabinet, b: Board): Add[] {
+export function additions(s: Session, c: Cabinet, b: Board): Add[] {
   const fit =
     (kind: string, more: Record<string, unknown> = {}) =>
     () =>

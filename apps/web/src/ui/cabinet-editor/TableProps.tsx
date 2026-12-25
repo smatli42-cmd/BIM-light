@@ -38,7 +38,7 @@ const COUNTS = [
   ['2', 'dvě na koncích'],
 ] as const;
 
-function place(s: Session, c: Cabinet, template: ItemTemplateId) {
+export function placeAccessory(s: Session, c: Cabinet, template: ItemTemplateId) {
   const top = tableTop(c);
   if (!top) return;
   const size = sizeOf(template);
@@ -52,30 +52,37 @@ function place(s: Session, c: Cabinet, template: ItemTemplateId) {
   });
 }
 
+/** Doplňky na desce stolu s rozměrem a křížkem k odebrání. */
+export function AccessoryList({ s, c }: { s: Session; c: Cabinet }) {
+  return (
+    <ul class="table-acc">
+      {tableAccessories(s.model, c.id).map((it) => {
+        const t = s.model.itemTypes[it.typeId];
+        const p = { ...t?.params, ...it.params };
+        const size = p.diameter !== undefined ? `ø ${p.diameter}` : `${p.width} × ${p.depth}`;
+        return (
+          <li key={it.id} data-testid={`table-acc-${it.id}`}>
+            {t?.name} {size}
+            <IconButton
+              icon="close"
+              label="Odebrat doplněk"
+              onClick={() => s.run('item.delete', { itemIds: [it.id] })}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Accessories({ s, c }: { s: Session; c: Cabinet }) {
   const waiting = boardCutoutPlacing(c.id)?.template;
   return (
     <div data-testid="table-accessories">
       <h3>Doplňky desky</h3>
-      <ul class="table-acc">
-        {tableAccessories(s.model, c.id).map((it) => {
-          const t = s.model.itemTypes[it.typeId];
-          const p = { ...t?.params, ...it.params };
-          const size = p.diameter !== undefined ? `ø ${p.diameter}` : `${p.width} × ${p.depth}`;
-          return (
-            <li key={it.id} data-testid={`table-acc-${it.id}`}>
-              {t?.name} {size}
-              <IconButton
-                icon="close"
-                label="Odebrat doplněk"
-                onClick={() => s.run('item.delete', { itemIds: [it.id] })}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <AccessoryList s={s} c={c} />
       {ACCESSORIES.map((k) => (
-        <Button key={k} testid={`table-add-${k}`} onClick={() => place(s, c, k)}>
+        <Button key={k} testid={`table-add-${k}`} onClick={() => placeAccessory(s, c, k)}>
           {waiting === k ? 'Klikni do desky…' : `+ ${TEMPLATES[k].name}`}
         </Button>
       ))}
@@ -83,28 +90,31 @@ function Accessories({ s, c }: { s: Session; c: Cabinet }) {
   );
 }
 
-/** Vlastnosti stolu místo skupin skříně. */
-export function TableProps({ s, c }: { s: Session; c: Cabinet }) {
+const setTable = (s: Session, c: Cabinet, p: Record<string, unknown>) =>
+  s.run('cabinet.setTable', { cabinetId: c.id, ...p });
+
+/** Rozměry stolu; kruh má jen průměr. */
+export function TableSizes({ s, c }: { s: Session; c: Cabinet }) {
   const t = c.table;
   if (!t) return null;
-  const set = (p: Record<string, unknown>) => s.run('cabinet.setTable', { cabinetId: c.id, ...p });
+  return (
+    <>
+      <Num label="Šířka (ø)" testid="table-width" value={t.width} on={(width) => setTable(s, c, { width })} />
+      {t.shape === 'rect' && (
+        <Num label="Hloubka" testid="table-depth" value={t.depth} on={(depth) => setTable(s, c, { depth })} />
+      )}
+      <Num label="Výška" testid="table-height" value={t.height} on={(height) => setTable(s, c, { height })} />
+    </>
+  );
+}
+
+/** Podnož stolu: druh, u vlastní počet, jinak profil. */
+export function TableBase({ s, c }: { s: Session; c: Cabinet }) {
+  const t = c.table;
+  if (!t) return null;
   const key = s.model.profiles[t.profileId ?? '']?.source?.itemId ?? '';
   return (
-    <div data-testid="table-props">
-      <h3>Stůl</h3>
-      <Pick
-        label="Tvar desky"
-        testid="table-shape"
-        value={t.shape}
-        items={SHAPES}
-        on={(v) => set({ shape: v })}
-      />
-      <Num label="Šířka (ø)" testid="table-width" value={t.width} on={(v) => set({ width: v })} />
-      {t.shape === 'rect' && (
-        <Num label="Hloubka" testid="table-depth" value={t.depth} on={(v) => set({ depth: v })} />
-      )}
-      <Num label="Výška" testid="table-height" value={t.height} on={(v) => set({ height: v })} />
-      <h3>Podnož</h3>
+    <>
       <TableBaseTiles s={s} c={c} />
       {t.base === 'custom' ? (
         t.shape === 'rect' && (
@@ -113,7 +123,7 @@ export function TableProps({ s, c }: { s: Session; c: Cabinet }) {
             testid="table-base-count"
             value={String(t.baseCount ?? 1)}
             items={COUNTS}
-            on={(v) => set({ baseCount: Number(v) })}
+            on={(v) => setTable(s, c, { baseCount: Number(v) })}
           />
         )
       ) : (
@@ -122,9 +132,30 @@ export function TableProps({ s, c }: { s: Session; c: Cabinet }) {
           testid="table-profile"
           value={key}
           items={BASE_PROFILES}
-          on={(v) => set({ template: v })}
+          on={(v) => setTable(s, c, { template: v })}
         />
       )}
+    </>
+  );
+}
+
+/** Vlastnosti stolu místo skupin skříně. */
+export function TableProps({ s, c }: { s: Session; c: Cabinet }) {
+  const t = c.table;
+  if (!t) return null;
+  return (
+    <div data-testid="table-props">
+      <h3>Stůl</h3>
+      <Pick
+        label="Tvar desky"
+        testid="table-shape"
+        value={t.shape}
+        items={SHAPES}
+        on={(shape) => setTable(s, c, { shape })}
+      />
+      <TableSizes s={s} c={c} />
+      <h3>Podnož</h3>
+      <TableBase s={s} c={c} />
       <p class="hint">Tah hrany desky v editoru mění velikost stolu; ručně upravená noha zůstane zamčená.</p>
       <Accessories s={s} c={c} />
     </div>

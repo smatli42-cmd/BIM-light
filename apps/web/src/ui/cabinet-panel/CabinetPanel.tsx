@@ -3,10 +3,7 @@
 // a souhrn hodnot. V úzkém panelu je otevřená jedna skupina pod svým řádkem, v širokém (od 45 rem) je seznam
 // vlevo a skupina má celou pravou stranu. Vybraný dílec, tyč nebo kování ukáže místo skupin svoje vlastnosti.
 import { CABINET_TEMPLATES, FITTING_PREFIX, type Cabinet } from '@bim-light/core';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { askAi } from '../../ai/ai-actions.ts';
-import { aiState } from '../../ai/ai-state.ts';
-import { svgToPng } from '../../ai/svg-png.ts';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import { EditorProps, Warnings } from '../cabinet-editor/EditorProps.tsx';
@@ -15,11 +12,13 @@ import { TableProps } from '../cabinet-editor/TableProps.tsx';
 import { Thumb } from '../cabinet-editor/TemplatePick.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
+import { AskWords } from './AskWords.tsx';
 import { Chevron } from './fields.tsx';
 import { GroupBody } from './groups.tsx';
 import { currentLeaf, groupSummary, GROUPS, leavesOf, type GroupKey } from './summary.ts';
 import { openGroupOf, setOpenGroup } from './open-group.ts';
 import { GroupIcon } from './pics-groups.tsx';
+import { PIC_W, useWide } from './use-wide.ts';
 import '../../styles/cabinet-panel.css';
 import '../../styles/cabinet-fields.css';
 import '../../styles/cabinet-pics.css';
@@ -33,27 +32,6 @@ export interface PanelCtx {
   /** Široký panel (seznam vlevo, skupina vpravo) a šířka obrázku v bodech (12 = 1 rem). */
   readonly wide: boolean;
   readonly w: number;
-}
-
-/** Od této šířky panelu (rem) jsou skupiny vedle seznamu; šířka obrázků v úzkém a širokém panelu. */
-const WIDE_FROM = 45;
-const PIC_W = { narrow: 248, wide: 356 };
-
-/** Je panel široký? Měří se v rem, ať rozhoduje velikost rozhraní i tah dělítka. */
-function useWide() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 12;
-      setWide(el.offsetWidth / rem >= WIDE_FROM);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return { ref, wide };
 }
 
 function Templates({ s, c }: { s: Session; c: Cabinet }) {
@@ -85,48 +63,6 @@ function Templates({ s, c }: { s: Session; c: Cabinet }) {
         ))
       }
     </Dropdown>
-  );
-}
-
-/** Pole „Změnit slovy“: text pošle AI se skříní; okno AI ukáže náhled změny k Potvrdit / Zahodit. */
-function AskWords({ s, c }: { s: Session; c: Cabinet }) {
-  const [text, setText] = useState('');
-  const send = () => {
-    const t = text.trim();
-    if (!t) return;
-    void askAi(s, `Skříň ${c.mark} (id ${c.id}): ${t}`, { toPng: svgToPng });
-    aiState(s).request++;
-    setText('');
-    s.changed();
-  };
-  return (
-    <form
-      class="cp-ask"
-      onSubmit={(e) => {
-        e.preventDefault();
-        send();
-      }}
-    >
-      <label for="cp-ask">Změnit slovy</label>
-      <div class="cp-aif">
-        <textarea
-          id="cp-ask"
-          data-testid="cp-ask"
-          rows={1}
-          placeholder="dvířka na dvě poloviny, 3 police"
-          value={text}
-          onInput={(e) => setText(e.currentTarget.value)}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' || e.shiftKey) return;
-            e.preventDefault();
-            send();
-          }}
-        />
-        <button type="submit" class="btn btn-sm btn-primary" data-testid="cp-ask-send">
-          Upravit
-        </button>
-      </div>
-    </form>
   );
 }
 
@@ -197,7 +133,7 @@ interface GroupsProps {
 }
 
 /** Vybrané je jen čalounění: potah má v panelu vlastní materiál, dekor desek na něj nepatří. */
-const onlyUpholstery = (c: Cabinet, ids: readonly string[]) =>
+export const onlyUpholstery = (c: Cabinet, ids: readonly string[]) =>
   ids.every((id) => c.fittings?.some((f) => f.kind === 'upholstery' && FITTING_PREFIX + f.id === id));
 
 export function CabinetPanel({ s, c }: { s: Session; c: Cabinet }) {

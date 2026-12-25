@@ -63,7 +63,7 @@ const DEPTHS = [250, 300, 350, 400, 450, 500, 550, 600, 650];
 const DEPTH_ITEMS = [['', 'podle hloubky'] as const, ...DEPTHS.map((d) => [String(d), `${d} mm`] as const)];
 
 /** Délka výsuvu zásuvek: kratší zásuvka kolem sifonu; prázdné = podle hloubky skříně. */
-function DrawerDepth({ ctx, path, sp }: Props) {
+export function DrawerDepth({ ctx, path, sp }: Props) {
   if (sp.front !== 'drawers') return null;
   const set = (v: string) =>
     ctx.s.run('cabinet.setSpace', { cabinetId: ctx.c.id, path, drawerDepth: v ? Number(v) : null });
