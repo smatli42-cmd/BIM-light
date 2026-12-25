@@ -178,4 +178,7 @@ export const DEV_STEPS: Migrations = {
   // 166 → 167 (bez převodu): základový pas má nepovinné odskoky spáry (`steps`) a prostupy (`openings`), ruční překrytí
   // betonu v odskoku (`manual.stepOverlap`) a kontroly základů mez prostupu (`foundationRules.opening`).
   166: (data) => data,
+  // 167 → 168 (bez převodu): situace S4 – pozemek má nepovinný seznam ochran a omezení `limits`, výkaz zdroj
+  // `site-limits`.
+  167: (data) => data,
 };
