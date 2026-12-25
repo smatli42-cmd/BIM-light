@@ -36,7 +36,10 @@ export interface FurniturePartSpec {
 }
 
 /** Čalouněný panel: šablona, která drží zády (y = 0) na jakékoli ploše, a míry, které převezme z místa. */
-export type PanelSpec = Omit<FurniturePartSpec, 'mount'>;
+export type PanelSpec = Omit<FurniturePartSpec, 'mount'> & {
+  /** Řada a mřížka je jeden kus: parametry cols, rows, gap a joined (item/panel-grid.ts). */
+  readonly grid?: true;
+};
 
 export interface ItemTemplate {
   /** Klíč vestavěné šablony (ItemTemplateId), nebo id vlastní šablony projektu (PS2). */

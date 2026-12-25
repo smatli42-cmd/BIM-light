@@ -50,8 +50,12 @@ ve scéně [Čalouněný panel](ukazka:calouneny-panel).
 - **Přes hranu:** panel drží na jednom dílci a smí ho přesahovat, třeba přes boky dvou skříní vedle sebe. **Kontrola**
   ohlásí jen skutečný problém: panel brání otevření dvířek, naráží do úchytky nebo do sousedního dílce.
 - **Mezi dvě skříně:** sedák nebo opěrák převezme šířku mezery (vůle 2 mm na každé straně) a při posunu skříně se
-  přizpůsobí. Když už nesedí, zůstane na místě a kontrola to řekne. Podpěry na bocích jsou ve výpisu.
-- **Opakování:** řada nebo mřížka stejných panelů souměrně podle osy plochy, jeden krok Zpět.
+  přizpůsobí; přepsaná šířka už platí napevno. Když mezera zanikne nebo skříň smažeš, zůstane s poslední mírou
+  a kontrola to řekne. V mezeře je jeden sedák a jeden opěrák, ten se postaví na výšku sedu. Podpěry jsou ve výpisu.
+- **Řada a mřížka:** jeden kus s počtem polí vedle sebe a nad sebou a s mezerou. Přidané pole nehne levým horním
+  rohem, na menší desce panel pole ubere. Sedák z víc polí má pod nimi jednu desku.
+- **Vyplnit desku a souměrně podle osy** (zatím příkazem nebo přes AI): deska se zaplní poli a dřívější panely na ní
+  nahradí; druhý panel se přidá zrcadlově, u dvoukřídlé skříně na druhá dvířka.
 
 V info boxu panelu je **Uložení**: vzdálenost od levé a spodní hrany, otočení v ploše, u sedáku výška sedu a tlačítko
 **Uvolnit** (panel zůstane ležet, kde je). Vzdálenosti platí při pohledu na plochu. Stejné panely mají stejné označení

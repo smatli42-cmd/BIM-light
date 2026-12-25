@@ -32,6 +32,7 @@ export { hostName as mountHostName } from './mount-follow.ts';
 export { betweenState, type BetweenState } from './between.ts';
 export { panelClashes, clashesOfPanel, type PanelClash } from './panel-clash.ts';
 export { faceEdges } from './face-edges.ts';
+export { fieldsThatFit } from './face-fields.ts';
 export {
   FUNCTION_RULES,
   ITEM_FUNCTIONS,

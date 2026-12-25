@@ -84,7 +84,9 @@ function itemBase(m: Model, it: Item): PieceBase {
     material: [...new Set(mats)].join(', '),
     outline: itemOutline(m, it),
     at: it.point,
-    ...(soft && { upholstery: { text: soft.about, area: soft.area } }),
+    ...(soft && {
+      upholstery: { text: soft.count > 1 ? `${soft.count} × ${soft.about}` : soft.about, area: soft.area },
+    }),
   };
 }
 

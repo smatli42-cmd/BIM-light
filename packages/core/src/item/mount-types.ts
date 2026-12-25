@@ -48,7 +48,8 @@ export type BetweenFit = (typeof BETWEEN_FITS)[number];
 /** Kus mezi dvěma kusy nábytku: drží na jejich bocích, míra jde z mezery mezi nimi. */
 export interface BetweenMount {
   readonly kind: 'between';
-  readonly cabinets: readonly [Id, Id];
+  /** Skříně po stranách; null = smazaná (panel drží poslední míru a kontrola ho hlásí). */
+  readonly cabinets: readonly [Id | null, Id | null];
   readonly pose: BetweenPose;
   /** Sedák: výška sedu (horní líc), opěrák: spodní hrana; nad podlahou podlaží (mm). */
   readonly level: number;

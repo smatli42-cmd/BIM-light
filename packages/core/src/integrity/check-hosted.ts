@@ -175,7 +175,7 @@ export function checkHosted(r: Report): void {
     if (ids?.worktop) r.ref(o, 'mount.host.worktop', 'worktops', ids.worktop);
     if (ids?.cabinet) r.ref(o, 'mount.host.board[0]', 'cabinets', ids.cabinet);
     if (ids?.wall) r.element(o, 'mount.host.wall', ids.wall, 'wall');
-    betweenOf(it)?.cabinets.forEach((id, i) => r.ref(o, `mount.cabinets[${i}]`, 'cabinets', id));
+    betweenOf(it)?.cabinets.forEach((id, i) => id && r.ref(o, `mount.cabinets[${i}]`, 'cabinets', id));
   });
   each(r, 'electroElements', (e, o) => {
     checkPlaced(r, o, e);

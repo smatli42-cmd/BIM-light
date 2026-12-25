@@ -7,10 +7,12 @@ import type { Id } from '../../ids/index.ts';
 import type { Item, ItemParams } from '../../item/types.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { nicheProblem } from '../../appliance/host.ts';
+import { keptCorner } from '../../item/face-fields.ts';
 import { faceUnder, itemCentre } from '../../item/face-frame.ts';
+import { itemTemplateOf } from '../../item/frame.ts';
 import { defaultFaceSide, hangsUnder, hoodElevation } from '../../item/place-default.ts';
 import { followFaces } from '../../item/mount-follow.ts';
-import { betweenOf, faceOf, isUpright, type FaceMount } from '../../item/mount-types.ts';
+import { betweenOf, faceOf, isUpright, type BetweenMount, type FaceMount } from '../../item/mount-types.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -31,6 +33,7 @@ import { faceMountFor } from './mount-face.ts';
 import { MOUNT_SCHEMA, type MountParam } from './mount-schema.ts';
 import { checkSeated, seatingNotes, SEATING_SCHEMA, typeSeated } from './seating.ts';
 import { newItemType } from './types.ts';
+import type { TemplateTakes } from '../../item-template/custom-types.ts';
 import type { Seating } from '../../item/seating/index.ts';
 import { typeFunction } from '../../item/functions.ts';
 import { sourceKey, sourceOf, typeTemplate } from '../../item/template-for.ts';
@@ -243,16 +246,34 @@ function updateItem(model: Model, p: UpdateParams, ctx: CommandContext): { model
     return { model: out, ...(notes.length && { notes }) };
   }
   const face = faceOf(it);
-  if (face) return { model: putItem(model, { ...next, mount: slid(model, next, face, p) }) };
+  if (face) return { model: putItem(model, { ...next, mount: slid(model, it, next, face, p) }) };
   const between = betweenOf(it);
-  const width = typeTemplate(model, type).panel?.takes.width;
-  const own = !!between && between.fit !== 'none' && !!width && p.params?.[width] !== undefined;
-  const note = `Šířku panelu určuje mezera mezi skříněmi – vlastní šířka platí jen s mount { kind: "between", fit: "none" }`;
-  return { model: putItem(model, next), ...(own && { notes: [note] }) };
+  const own = between && ownWidth(between, typeTemplate(model, type).panel?.takes, p.params);
+  return {
+    model: putItem(model, own ? { ...next, mount: own } : next),
+    ...(own && own.fit === 'none' && { notes: [OWN_WIDTH] }),
+  };
+}
+
+const OWN_WIDTH =
+  'Šířka panelu je teď vlastní a mezeře mezi skříněmi se nepřizpůsobí – zpět podle mezery mount { kind: "between", fit: "width" }';
+
+/** Přepsaná míra panelu mezi skříněmi platí: šířka přestane jít z mezery, u fit both i druhý rozměr. */
+function ownWidth(
+  b: BetweenMount,
+  takes: TemplateTakes | undefined,
+  p: ItemParams = {},
+): BetweenMount | undefined {
+  const set = (key: string | undefined) => !!key && p[key] !== undefined;
+  if (b.fit !== 'none' && set(takes?.width)) return { ...b, fit: 'none' };
+  return b.fit === 'both' && set(takes?.height) ? { ...b, fit: 'width' } : undefined;
 }
 
 /** Uložení po změně kusu na ploše (Rozhodl Code 6): posun mimo plochu je chyba, ne tiché uvolnění. */
-function slid(m: Model, next: Item, face: FaceMount, p: UpdateParams): FaceMount {
+function slid(m: Model, it: Item, next: Item, face: FaceMount, p: UpdateParams): FaceMount {
+  // Panel: přidaná pole ani jiná míra nehnou levým horním rohem (maketa menu nábytku 4.9).
+  const still = !p.point && p.rotation === undefined && p.elevation === undefined;
+  if (p.params && still && itemTemplateOf(m, next)?.panel) return keptCorner(m, it, next, face);
   if (!isUpright(face.side)) {
     if (p.elevation !== undefined)
       fail('invalid', 'elevation: předmět leží na ploše – výšku dává plocha; nejdřív mount { kind: "free" }');

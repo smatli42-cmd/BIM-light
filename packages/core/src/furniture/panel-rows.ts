@@ -6,6 +6,8 @@ import type { Id } from '../ids/index.ts';
 import { betweenState } from '../item/between.ts';
 import { itemTemplateOf, ownShape } from '../item/frame.ts';
 import { betweenOf, faceOf } from '../item/mount-types.ts';
+import { fieldCount, gridOf } from '../item/panel-grid.ts';
+import { cushionField, onOneBoard } from '../item/templates/cushion-panel.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 
@@ -24,7 +26,11 @@ export const allPanels = (m: Model): Item[] =>
 /** Skříň, v jejímž výpisu panel je: hostitel, u panelu mezi skříněmi první z nich. */
 function ownerOf(it: Item): Id | null {
   const host = faceOf(it)?.host;
-  return host ? ('board' in host ? host.board[0] : null) : (betweenOf(it)?.cabinets[0] ?? null);
+  return host
+    ? 'board' in host
+      ? host.board[0]
+      : null
+    : (betweenOf(it)?.cabinets.find((id) => !!id) ?? null);
 }
 
 export const panelsOnCabinet = (m: Model, cabinetId: Id): Item[] =>
@@ -33,13 +39,33 @@ export const panelsOnCabinet = (m: Model, cabinetId: Id): Item[] =>
 /** Řádky čalounění panelů: stejný typ, míry a vzor dohromady. */
 export function panelRows(m: Model, panels: readonly Item[]): UpholsteryRow[] {
   const parts = panels.flatMap((it) => {
-    const [type, shape] = [m.itemTypes[it.typeId], ownShape(m, it)];
-    return type && shape ? [{ mount: 'upholstery' as const, type, shape }] : [];
+    const [t, type] = [itemTemplateOf(m, it), m.itemTypes[it.typeId]];
+    const n = fieldCount(gridOf(t, it.params));
+    // Panel z víc polí: řádek je jedno pole, kusy jejich počet.
+    const shape = ownShape(m, n > 1 ? { ...it, params: cushionField(it.params) } : it);
+    return type && shape
+      ? Array.from({ length: n }, () => ({ mount: 'upholstery' as const, type, shape }))
+      : [];
   });
   return [...upholsteryRows(m, parts).values()];
 }
 
-/** Podpěry panelů, které drží na bocích dvou skříní. */
+/** Společné desky pod poli panelů. */
+function boardRows(m: Model, panels: readonly Item[]): SupportRow[] {
+  const by = new Map<string, SupportRow>();
+  for (const it of panels) {
+    const s = onOneBoard(it.params) && gridOf(itemTemplateOf(m, it), it.params) ? ownShape(m, it) : null;
+    if (!s) continue;
+    const size = [s.width, s.height, Number(it.params['board'])].map((v) => Math.round(v)).join(' × ');
+    by.set(size, {
+      ...{ name: `Společná deska čalouněného panelu ${size}`, kind: 'bracket', length: Math.round(s.width) },
+      count: (by.get(size)?.count ?? 0) + 1,
+    });
+  }
+  return [...by.values()];
+}
+
+/** Podpěry panelů, které drží na bocích dvou skříní, a společné desky pod poli. */
 export function supportRows(m: Model, panels: readonly Item[]): SupportRow[] {
   const by = new Map<number, number>();
   for (const it of panels) {
@@ -47,8 +73,9 @@ export function supportRows(m: Model, panels: readonly Item[]): SupportRow[] {
     const length = mount && betweenState(m, it, mount).support;
     if (length) by.set(Math.round(length), (by.get(Math.round(length)) ?? 0) + 2);
   }
-  return [...by].map(([length, count]) => ({
+  const strips = [...by].map(([length, count]) => ({
     ...{ kind: 'bracket' as const, length, count },
     name: `Podpěra panelu na boku skříně (lišta), délka ${length} mm`,
   }));
+  return [...strips, ...boardRows(m, panels)];
 }

@@ -3,13 +3,22 @@
 // chyba příkazu, která říká, co zadat.
 import { insideRing } from '../../covering/clip-line.ts';
 import { hardFace } from '../../cabinet/upholstery-side.ts';
+import { itemLabel } from '../../item/between-follow.ts';
+import { shrunkParams } from '../../item/face-fields.ts';
 import { centreFromEdges, faceExtent } from '../../item/face-edges.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from '../../item/face-frame.ts';
 import { itemTemplateOf } from '../../item/frame.ts';
-import { faceOf, isUpright, type FaceHost, type FaceMount, type MountSide } from '../../item/mount-types.ts';
+import {
+  faceOf,
+  hostKey,
+  isUpright,
+  type FaceHost,
+  type FaceMount,
+  type MountSide,
+} from '../../item/mount-types.ts';
 import { hangsUnder } from '../../item/place-default.ts';
 import { outerSide, uprightSides } from '../../item/side-face.ts';
-import type { Item } from '../../item/types.ts';
+import type { Item, ItemParams } from '../../item/types.ts';
 import { nearFace } from '../../item/wall-face.ts';
 import type { Model } from '../../model/types.ts';
 import { findWall } from '../../wall/queries.ts';
@@ -132,7 +141,12 @@ function bottomAt(m: Model, it: Item, base: FaceMount): FaceEdges {
   return { bottom: it.elevation + (m.storeys[f.storeyId]?.elevation ?? 0) - f.z0 };
 }
 
+/** Hláška o polích, která se na menší desku nevešla. */
+const fewer = (m: Model, it: Item, p: ItemParams) =>
+  `${itemLabel(m, it)}: na menší ploše zůstalo ${String(p['cols'])} × ${String(p['rows'])} polí, víc se jich nevejde.`;
+
 export interface FaceOpts {
+  readonly notes?: string[];
   /** Bod kusu zadal příkaz – platí jako poloha na ploše. */
   readonly here: boolean;
   /** Výšku spodku zadal příkaz. */
@@ -153,7 +167,8 @@ function completed(it: Item, p: FaceParam): FaceParam {
 /** Kus na ploše: zadaný hostitel, nebo plocha pod středem kusu. */
 export function onFace(m: Model, item: Item, param: FaceParam, o: FaceOpts): Model {
   const p = completed(item, param);
-  const { mount: _old, laid: _laid, ...it } = item;
+  const { mount: _old, laid: _laid, ...bare } = item;
+  let it: Item = bare;
   const given = p.host && hostOf(m, it, p.host, o.here || o.stands);
   const side = sideOf(m, it, p, given);
   // Kus pod deskou visí pod plochou, na které by stál (Rozhodl Code J3 1).
@@ -172,6 +187,12 @@ export function onFace(m: Model, item: Item, param: FaceParam, o: FaceOpts): Mod
   if (!faceFrame(m, host, side)) fail('invalid-params', hostError(m, host, side));
   checkGlass(m, it, host);
   const base: FaceMount = { kind: 'face', host, side, u: 0, v: 0, angle: p.angle ?? 0 };
+  const from = faceOf(item);
+  if (from && (hostKey(from.host) !== hostKey(host) || from.side !== side)) {
+    const params = shrunkParams(m, it, base);
+    if (params !== it.params) o.notes?.push(fewer(m, item, params));
+    it = { ...it, params };
+  }
   // Vodorovná plocha bez polohy: rozhoduje bod kusu a jeho natočení.
   const stays = o.here || !given || (o.stands && !itemTemplateOf(m, it)?.panel);
   const plain = !isUpright(side) && stays && p.u === undefined && p.v === undefined && !p.edges;

@@ -9,10 +9,11 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { findWall } from '../wall/queries.ts';
 import { followBetween, itemLabel } from './between-follow.ts';
+import { shrunkParams } from './face-fields.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
 import { freeItem, itemTemplateOf } from './frame.ts';
 import { mapMount, mountHostIds } from './host-id.ts';
-import { faceOf, isUpright, type FaceHost, type FaceMount } from './mount-types.ts';
+import { faceOf, hostKey, isUpright, type FaceHost, type FaceMount } from './mount-types.ts';
 import { hangsUnder } from './place-default.ts';
 import { sideFrame } from './side-face.ts';
 import type { Item } from './types.ts';
@@ -118,11 +119,13 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
   const at = again ? faceMountAt(m, it, mount.host, mount.side) : onWall(before, m, it, mount);
   const here = again && at && away(m, it, at) ? null : at;
   const next = here ?? (moved ? rehosted(m, it, mount.side) : null);
-  const pose = next && facePose(m, it, next);
+  const params = next && hostKey(next.host) !== hostKey(mount.host) ? shrunkParams(m, it, next) : it.params;
+  const own = params === it.params ? it : { ...it, params };
+  const pose = next && facePose(m, own, next);
   if (!next || !pose) return null;
   const changed = JSON.stringify(next) !== JSON.stringify(mount);
   if (!changed && samePose(it, pose)) return it;
-  return { ...it, ...pose, mount: next };
+  return { ...own, ...pose, mount: next };
 }
 
 function freeNote(before: Model, m: Model, it: Item, mount: FaceMount): string {

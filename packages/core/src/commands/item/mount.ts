@@ -2,6 +2,7 @@
 // s parametrem `mount` – volně, v přihrádce skříně (S2), na ploše desky, dílce nebo stěny (mount-face.ts), nebo mezi
 // dvěma skříněmi. Kus mimo plochu je chyba příkazu (Rozhodl Code 6).
 import type { ItemMountKind } from '../../item-template/custom-types.ts';
+import { itemLabel } from '../../item/between-follow.ts';
 import { betweenState } from '../../item/between.ts';
 import { freeItem } from '../../item/frame.ts';
 import { betweenOf, isUpright, type BetweenMount } from '../../item/mount-types.ts';
@@ -51,26 +52,45 @@ function allowedMount(m: Model, it: Item, p: MountParam): void {
 /** Výchozí výška sedu a spodní hrany opěráku (mm nad podlahou). */
 const LEVEL = { seat: 450, back: 500 } as const;
 
+/** Ostatní panely v mezeře mezi týmiž dvěma skříněmi. */
+const inGap = (m: Model, it: Item, [a, b]: readonly [Id, Id]): Item[] =>
+  Object.values(m.items).filter((x) => {
+    const ids = betweenOf(x)?.cabinets;
+    return x.id !== it.id && x.status !== 'demolished' && !!ids?.includes(a) && ids.includes(b);
+  });
+
 /** Panel mezi dvěma skříněmi; co příkaz nezadal, zůstane z dosavadního uložení. */
-function onBetween(m: Model, item: Item, p: BetweenParam): Model {
+function onBetween(m: Model, item: Item, p: BetweenParam, notes: string[]): Model {
   const old = betweenOf(item);
-  const cabinets =
-    p.cabinets ??
-    old?.cabinets ??
-    fail('invalid-params', 'mount.cabinets: panel mezi skříněmi potřebuje dvě skříně [id, id]');
+  const [a, b] = p.cabinets ?? old?.cabinets ?? [];
+  if (!a || !b)
+    return fail('invalid-params', 'mount.cabinets: panel mezi skříněmi potřebuje dvě skříně [id, id]');
+  const cabinets = [a, b] as const;
   for (const id of cabinets) cabinetOf(m, id);
   const pose = p.pose ?? old?.pose ?? 'seat';
   const kept = old?.pose === pose ? old : undefined;
+  const others = inGap(m, item, cabinets);
+  const seat = others.find((x) => betweenOf(x)?.pose === 'seat');
+  // Opěrák se postaví na výšku sedu, když v mezeře sedák je.
+  const base = pose === 'back' && seat ? (betweenOf(seat)?.level ?? LEVEL.back) : LEVEL[pose];
   const mount: BetweenMount = {
     ...{ kind: 'between', cabinets, pose },
-    level: p.level ?? kept?.level ?? LEVEL[pose],
+    level: p.level ?? kept?.level ?? base,
     offset: p.offset ?? kept?.offset ?? 0,
     fit: p.fit ?? old?.fit ?? 'width',
   };
   const s = betweenState(m, item, mount);
   if (s.problem || !s.place) return fail('invalid', `Panel mezi skříně nejde: ${s.problem ?? 'nemá polohu'}`);
   const { laid: _laid, ...it } = item;
-  return putItem(m, { ...it, ...s.place, mount });
+  // V jedné mezeře je nejvýš jeden sedák a jeden opěrák: nový nahradí dosavadní.
+  const gone = others.filter((x) => betweenOf(x)?.pose === pose);
+  if (gone.length)
+    notes.push(
+      `Nahradil ${pose === 'seat' ? 'sedák' : 'opěrák'}, který v mezeře byl: ${gone.map((x) => itemLabel(m, x)).join(', ')}`,
+    );
+  const drop = new Set(gone.map((x) => x.id));
+  const items = Object.fromEntries(Object.entries(m.items).filter(([id]) => !drop.has(id)));
+  return putItem({ ...m, items }, { ...it, ...s.place, mount });
 }
 
 /** Volný kus: zůstane, jak ležel; panel jde postavit (stand), položit (lie) nebo obrátit lícem dolů (hang). */
@@ -103,8 +123,9 @@ export function withMount(
   o: MountOpts = {},
 ): Model {
   allowedMount(m, it, p);
-  if (p.kind === 'face') return onFace(m, it, p, { here: !!o.here, height: !!o.height, stands: !!o.stands });
-  if (p.kind === 'between') return onBetween(m, it, p);
+  if (p.kind === 'face')
+    return onFace(m, it, p, { notes, here: !!o.here, height: !!o.height, stands: !!o.stands });
+  if (p.kind === 'between') return onBetween(m, it, p, notes);
   if (p.kind === 'free') return putItem(m, onFloor(m, it, p.pose));
   const { mount: _old, laid: _laid, ...free } = it;
   const type = itemTypeOf(m, it.typeId);

@@ -35,15 +35,16 @@ describe(`AI scénář: ${P} – polštář na bok a sedák mezi skříně`, () 
       mount: { kind: 'face', host: { board: [a, side.id] } },
       array: { rows: 2 },
     });
-    expect(two).toHaveLength(2);
+    expect(two).toHaveLength(1);
     const [seat] = c.ai.call<string[]>('item.place', {
       ...{ template: 'cushionPanel', params: { height: 400 } },
       mount: { kind: 'between', cabinets: [a, b], level: 450 },
     });
     const items = () => c.ai.call<{ items: ItemRow[] }>('item.list', {}).items;
-    expect(items()).toHaveLength(3);
+    expect(items()).toHaveLength(2);
+    expect(must(items().find((x) => x.id === two[0])).params).toMatchObject({ rows: 2, width: 400 });
     expect(must(items().find((x) => x.id === seat)).params).toMatchObject({ width: 696, height: 400 });
-    expect(must(items().find((x) => x.id === two[1])).mount).toMatchObject({ kind: 'face', side: 'left' });
+    expect(must(items().find((x) => x.id === two[0])).mount).toMatchObject({ kind: 'face', side: 'left' });
 
     const out = c.ai.call<{ panels: { count: number; length: number }[]; supports: { count: number }[] }>(
       'item.upholstery',
@@ -55,6 +56,12 @@ describe(`AI scénář: ${P} – polštář na bok a sedák mezi skříně`, () 
     ]);
     expect(out.supports).toMatchObject([{ count: 2 }]);
     expect(c.ai.call('cabinet.check', {})).toEqual([]);
+
+    // Panel z jednoho kusu: vyplnit bok, druhý bok zrcadlově nejde z osy – chyba řekne proč.
+    c.ai.call('item.fillFace', { itemId: must(two[0]) });
+    expect(must(items().find((x) => x.id === two[0])).params).toMatchObject({ cols: 1, rows: 2 });
+    const twin = c.ai.raw('item.mirrorOnFace', { itemId: must(two[0]) });
+    expect(JSON.stringify(twin)).toMatch(/na ose plochy/);
 
     const bad = c.ai.raw('item.update', {
       itemId: must(two[0]),

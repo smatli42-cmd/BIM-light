@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { itemTemplateOf, ownShape } from './frame.ts';
 import type { BetweenMount } from './mount-types.ts';
+import { fieldCount, gridOf } from './panel-grid.ts';
 import { fullParams, paramsProblem } from './templates/spec.ts';
 import type { Item, ItemParams } from './types.ts';
 
@@ -76,8 +77,9 @@ const lowest = (l: readonly Box[], k: keyof Box) => Math.min(...l.map((b) => b[k
 const highest = (l: readonly Box[], k: keyof Box) => Math.max(...l.map((b) => b[k]));
 
 function pairOf(m: Model, ids: BetweenMount['cabinets']): Pair | string {
-  const [a, b] = ids.map((id) => m.cabinets?.[id]);
-  if (!a || !b) return 'skříň vedle panelu neexistuje';
+  const [a, b] = ids.map((id) => (id ? m.cabinets?.[id] : undefined));
+  if (!a || !b)
+    return 'skříň vedle něj byla smazaná – dej ho mezi jiné dvě skříně (mount.cabinets), nebo ho uvolni';
   if (a.id === b.id) return 'panel potřebuje dvě různé skříně';
   if (a.storeyId !== b.storeyId) return `skříně ${label(a)} a ${label(b)} jsou v různých podlažích`;
   const turn = (((b.angle - a.angle) % 360) + 360) % 360;
@@ -118,7 +120,9 @@ function gapIn(m: Model, mount: BetweenMount, p: Pair, k: Band): { x0: number; x
   if (!l.length || !r.length) {
     const what =
       mount.pose === 'seat' ? `ve výšce sedu ${mm(mount.level)} mm` : `ve výšce ${mm(mount.level)} mm`;
-    const names = mount.cabinets.map((id) => m.cabinets?.[id]).map((c) => (c ? label(c) : ''));
+    const names = mount.cabinets
+      .map((id) => (id ? m.cabinets?.[id] : undefined))
+      .map((c) => (c ? label(c) : ''));
     return `${what} nemá panel na ${l.length || r.length ? 'jedné straně' : 'žádné straně'} bok, na kterém by držel (skříně ${names.join(', ')})`;
   }
   const [x0, x1] = [highest(l, 'x1'), lowest(r, 'x0')];
@@ -146,7 +150,10 @@ export function betweenState(m: Model, it: Item, mount: BetweenMount): BetweenSt
   if (typeof gap === 'string') return { problem: gap };
   const wide = gap.x1 - gap.x0;
   const other = mount.pose === 'seat' ? band.y1 - band.y0 : band.z1 - band.z0;
-  const params = t.panel.fit(fullParams(t, it.params), {
+  const full = fullParams(t, it.params);
+  // Sedák z víc polí potřebuje pod sebou jednu desku, jinak by prostřední pole neměla na čem ležet.
+  const whole = fieldCount(gridOf(t, full)) > 1 ? { ...full, joined: true } : full;
+  const params = t.panel.fit(whole, {
     ...(mount.fit !== 'none' && { width: Math.floor(wide - 2 * BETWEEN_CLEARANCE + 1e-6) }),
     ...(mount.fit === 'both' && { height: Math.floor(other + 1e-6) }),
   });
@@ -165,7 +172,7 @@ export function betweenState(m: Model, it: Item, mount: BetweenMount): BetweenSt
 /** Uložení po posunu panelu samotného: posun do hloubky mění odsazení, svislý výšku; do strany drží mezera. */
 export function movedBetween(m: Model, it: Item, mount: BetweenMount): BetweenMount | null {
   const at = betweenState(m, it, mount).place;
-  const c = m.cabinets?.[mount.cabinets[0]];
+  const c = m.cabinets?.[mount.cabinets[0] ?? ''];
   if (!at || !c) return null;
   // Otočený samotný panel se nikam neposunul – natočení mu dávají skříně.
   const turn = (((it.rotation - at.rotation) % 360) + 360) % 360;

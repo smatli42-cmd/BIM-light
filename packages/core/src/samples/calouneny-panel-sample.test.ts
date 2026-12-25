@@ -15,9 +15,7 @@ describe('STAV-nabytek-atyp / panel: ukázka calouneny-panel', () => {
       if (k?.kind === 'between') return k.pose;
       return k?.kind === 'face' ? ('wall' in k.host ? 'wall' : k.side) : 'free';
     });
-    expect(kinds.sort()).toEqual(
-      ['back', 'front', 'left', 'left', 'right', 'seat', 'top', 'wall', 'wall', 'wall', 'wall'].sort(),
-    );
+    expect(kinds.sort()).toEqual(['back', 'front', 'left', 'right', 'seat', 'top', 'wall']);
     expect(checkIntegrity(m)).toEqual([]);
     expect(cabinetClashes(m).map((x) => x.message)).toEqual([]);
     expect(panelClashes(m).map((x) => x.message)).toEqual([]);

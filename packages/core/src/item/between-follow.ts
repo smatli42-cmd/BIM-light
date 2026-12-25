@@ -1,5 +1,5 @@
 // Panel mezi skříněmi po příkazu (STAV-nabytek-atyp / panel 5): po posunu nebo změně skříní převezme novou šířku
-// mezery; když už nesedí, vazba zůstane a příkaz i kontrola to ohlásí. Smazaná skříň panel uvolní.
+// mezery; když už nesedí nebo skříň zmizela, vazba zůstane s poslední mírou a příkaz i kontrola to ohlásí.
 import type { Model } from '../model/types.ts';
 import { betweenState, movedBetween } from './between.ts';
 import { freeItem } from './frame.ts';
@@ -18,7 +18,7 @@ function untouched(before: Model, m: Model, it: Item, mount: BetweenMount): bool
     before.storeys === m.storeys &&
     before.itemTypes === m.itemTypes &&
     before.itemTemplates === m.itemTemplates &&
-    mount.cabinets.every((id) => before.cabinets?.[id] === m.cabinets?.[id])
+    mount.cabinets.every((id) => !id || before.cabinets?.[id] === m.cabinets?.[id])
   );
 }
 
@@ -40,12 +40,14 @@ const same = (a: Item, b: Item) =>
 
 function follow(before: Model, m: Model, it: Item, mount: BetweenMount): { it: Item; note?: string } {
   const what = itemLabel(m, it);
-  if (mount.cabinets.some((id) => !m.cabinets?.[id]))
-    return { it: freeItem(m, it), note: `${what} zůstal volně na místě – skříň vedle něj byla smazána.` };
-  const next = movedItself(before, it, mount) ? movedBetween(m, it, mount) : mount;
+  const [a, b] = mount.cabinets.map((id) => (id && m.cabinets?.[id] ? id : null));
+  const lost = a !== mount.cabinets[0] || b !== mount.cabinets[1];
+  const left: BetweenMount = lost ? { ...mount, cabinets: [a ?? null, b ?? null] } : mount;
+  const next = movedItself(before, it, mount) ? movedBetween(m, it, left) : left;
   if (!next) return { it: freeItem(m, it), note: `${what} zůstal volně na místě – už neleží mezi skříněmi.` };
   const s = betweenState(m, it, next);
-  const out = s.place ? { ...it, ...s.place, mount: next } : { ...it, mount: next };
+  // Mezera zanikla nebo do ní panel nesedí: zůstane s poslední mírou na místě a kontrola ho hlásí.
+  const out = s.place && !s.problem ? { ...it, ...s.place, mount: next } : { ...it, mount: next };
   const old = before.items?.[it.id];
   const was =
     old && betweenOf(old) ? betweenState(before, old, betweenOf(old) as BetweenMount).problem : undefined;

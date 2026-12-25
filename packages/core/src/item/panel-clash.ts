@@ -203,7 +203,13 @@ function betweenClash(m: Model, p: Piece): PanelClash[] {
   if (!mount || !why) return [];
   return [
     {
-      ...{ kind: 'panelClash', itemId: p.it.id, otherId: mount.cabinets[0], depth: 0, at: p.it.point },
+      ...{
+        kind: 'panelClash',
+        itemId: p.it.id,
+        otherId: mount.cabinets.find((id) => !!id) ?? p.it.id,
+        depth: 0,
+        at: p.it.point,
+      },
       message: `${p.name}: ${why}`,
     },
   ];

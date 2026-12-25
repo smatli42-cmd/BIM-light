@@ -30,8 +30,8 @@ export const PANEL_SCENE: Sample = {
   date: '2026-12-26',
   description:
     'Dva moduly s mezerou 900 mm. Mezi nimi drží sedák (šířku převzal z mezery, výška sedu 450) a opěrák; na levém ' +
-    'boku levého modulu jsou dva čtvercové polštáře 300 × 300, na dvířkách pravého modulu kosočtverce, na vnitřní ' +
-    'straně příčky panel s kanály, na horní desce podsedák a na stěně vpravo opěrák ze čtyř panelů. Zkus: posuň pravý ' +
+    'boku levého modulu panel ze dvou polí 300 × 300, na dvířkách pravého modulu kosočtverce, na vnitřní ' +
+    'straně příčky panel s kanály, na horní desce podsedák a na stěně vpravo opěrák 2 × 2 pole. Zkus: posuň pravý ' +
     'modul – sedák se přizpůsobí; klikni na polštář a v info boxu změň vzdálenost od hrany nebo otočení; ve 3D ' +
     'otevři dvířka – panel jede s nimi. Výpis nábytku sečte stejné panely do jednoho řádku.',
   build(c) {

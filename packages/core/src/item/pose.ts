@@ -3,12 +3,10 @@
 // jeho soustava – půdorys, pohled, řez, 3D, IFC i přichytávání z něj čtou beze změny.
 import type { Vec3 } from '../covering/frame.ts';
 import { templatePlan } from '../item-template/plan.ts';
-import type { PartSolid } from '../item-template/parts.ts';
-import { mapMesh, pointsBox, type TriMesh } from '../mesh/index.ts';
 import { isUpright, type ItemPose } from './mount-types.ts';
-import { prismsOf } from './shape-solids.ts';
+import { boxMover, planSolid } from './shape-move.ts';
 import type { ItemTemplate } from './templates/spec.ts';
-import type { Item, ItemBox, ItemCut, ItemShape } from './types.ts';
+import type { Item, ItemCut, ItemShape } from './types.ts';
 
 const norm = (a: number) => ((a % 360) + 360) % 360;
 
@@ -54,46 +52,15 @@ function turnOf(s: ItemShape, pose: ItemPose): Turn {
   };
 }
 
-function turnedBox(b: ItemBox, to: Turn['to'], mesh: (m: TriMesh) => TriMesh): ItemBox {
-  const pieces = b.mesh ? undefined : prismsOf(b).map((p) => ({ a: p.a.map(to), b: p.b.map(to) }));
-  const own = b.mesh && mesh(b.mesh);
-  const pts = own?.points ?? pieces?.flatMap((p) => [...p.a, ...p.b]) ?? [];
-  const { round: _r, ...rest } = b;
-  return {
-    ...rest,
-    ...(pts.length && pointsBox(pts)),
-    ...(pieces && { pieces }),
-    ...(own && { mesh: own }),
-    ...(b.skin && { skin: mesh(b.skin) }),
-    ...(b.cord && { cord: { line: b.cord.line.map(to), on: mesh(b.cord.on) } }),
-  };
-}
-
 /** Výřez otočený v ploše: střed se posune, tvar nese úhel. */
 function turnedCut(c: ItemCut, to: Turn['to'], deg: number): ItemCut {
   const p = to({ x: c.x + c.dx / 2, y: c.y, z: c.z + c.dz / 2 });
   return { ...c, x: p.x - c.dx / 2, z: p.z - c.dz / 2, angle: deg };
 }
 
-const planSolid = (b: ItemBox, i: number): PartSolid => ({
-  ...{ part: `${b.role}:${i}`, name: b.name ?? b.role, role: b.role },
-  ...{ x: b.x, y: b.y, z: b.z, dx: b.dx, dy: b.dy, dz: b.dz, r: 0, cut: false },
-  ...(b.pieces && { kind: 'extrusion' as const, pieces: b.pieces }),
-  ...(b.mesh && { mesh: b.mesh }),
-  ...(b.inside && { inside: b.inside }),
-  ...(b.cord && { cord: b.cord }),
-});
-
 function turned(s: ItemShape, pose: ItemPose): ItemShape {
   const { to, size } = turnOf(s, pose);
-  // Díly drží společné sítě (lem na potahu): stejná síť se převede jednou.
-  const done = new Map<TriMesh, TriMesh>();
-  const mesh = (m: TriMesh) => {
-    const out = done.get(m) ?? mapMesh(m, to);
-    done.set(m, out);
-    return out;
-  };
-  const boxes = s.boxes.map((b) => turnedBox(b, to, mesh));
+  const boxes = s.boxes.map(boxMover(to));
   const cuts = pose.kind === 'spin' ? s.cuts?.map((c) => turnedCut(c, to, pose.deg)) : undefined;
   return {
     ...size,

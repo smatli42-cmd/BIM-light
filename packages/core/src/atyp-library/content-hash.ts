@@ -20,7 +20,7 @@ function mountBody(it: Item, ref: (id: Id | undefined) => string) {
   const slot = slotOf(it);
   if (slot) return { ...slot, cabinetId: ref(slot.cabinetId) };
   const b = betweenOf(it);
-  if (b) return { ...b, cabinets: b.cabinets.map(ref) };
+  if (b) return { ...b, cabinets: b.cabinets.map((id) => ref(id ?? undefined)) };
   const f = faceOf(it);
   if (!f || 'wall' in f.host) return undefined;
   const host = 'board' in f.host ? [ref(f.host.board[0]), f.host.board[1]] : ['deska', ref(f.host.cabinet)];

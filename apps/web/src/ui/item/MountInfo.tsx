@@ -69,7 +69,7 @@ function BetweenFields({ s, it, mount }: { s: Session; it: Item; mount: BetweenM
 }
 
 function betweenText(s: Session, mount: BetweenMount): string {
-  const names = mount.cabinets.map((id) => s.model.cabinets[id]?.mark ?? '');
+  const names = mount.cabinets.map((id) => (id && s.model.cabinets[id]?.mark) || 'smazaná');
   return `${mount.pose === 'seat' ? 'sedák' : 'opěrák'} mezi skříněmi ${names.join(' a ')}`;
 }
 

@@ -18,14 +18,14 @@ export function itemHostId(it: Item): Id | undefined {
 
 /** Patří předmět ke kusům `ids`? Panel mezi skříněmi jen k oběma najednou. */
 export function isHostedBy(it: Item, ids: ReadonlySet<Id>): boolean {
-  if (it.mount?.kind === 'between') return it.mount.cabinets.every((id) => ids.has(id));
+  if (it.mount?.kind === 'between') return it.mount.cabinets.every((id) => !!id && ids.has(id));
   return ids.has(itemHostId(it) ?? '');
 }
 
 /** Všechny kusy, na kterých uložení závisí (mezi skříněmi obě). */
 export function mountHostIds(m: ItemMount): Id[] {
   if (m.kind === 'slot') return [m.cabinetId];
-  if (m.kind === 'between') return [...m.cabinets];
+  if (m.kind === 'between') return m.cabinets.filter((id): id is Id => !!id);
   return Object.values(faceHostIds(m.host));
 }
 
@@ -38,6 +38,9 @@ const mappedHost = (h: FaceHost, to: (id: Id) => Id): FaceHost => {
 /** Uložení na jiných kusech (kopie, nová verze atypu): každé id hostitele převede `to`. */
 export function mapMount(m: ItemMount, to: (id: Id) => Id): ItemMount {
   if (m.kind === 'slot') return { ...m, cabinetId: to(m.cabinetId) };
-  if (m.kind === 'between') return { ...m, cabinets: [to(m.cabinets[0]), to(m.cabinets[1])] };
+  if (m.kind === 'between') {
+    const [a, b] = m.cabinets;
+    return { ...m, cabinets: [a && to(a), b && to(b)] };
+  }
   return { ...m, host: mappedHost(m.host, to) };
 }

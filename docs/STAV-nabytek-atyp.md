@@ -16,11 +16,14 @@ Zadání uživatele 2026-12-26, jádrová část etapy 4 menu nábytku. Akcepta�
 2. **Přesah:** stačí, že na dílci leží 10 % rubu. Kontrola zkouší čela otevřená na 6, 50 a 100 %.
 3. **Stěna:** bez výšky spodek 500 mm. Panel odtažený víc než 300 mm od svislé plochy přejde na blízkou stěnu, nebo
    zůstane volně s hláškou. Po rozdělení stěny drží na nové.
-4. **Mezi skříněmi:** mezera mezi dílci v pásmu panelu (bez čel), vůle 2 × 2 mm; sedák 450, opěrák 500 mm nad podlahou.
-   Skříně stejným směrem na jednom podlaží. Panel užší o víc než 10 mm už nedrží. Podpěry = 2 lišty délky panelu.
+4. **Mezi skříněmi:** mezera mezi dílci v pásmu panelu (bez čel), vůle 2 × 2 mm; sedák 450 mm nad podlahou, opěrák na
+   výšce sedu, bez sedáku 500. Panel užší o víc než 10 mm už nedrží. Podpěry = 2 lišty délky panelu. Přepsaná šířka
+   přestane jít z mezery. Zánik mezery nebo smazaná skříň: poslední míra zůstane a kontrola to hlásí (koordinátor).
+   Deska pod sedákem je součást tloušťky panelu, vypne ji nosná deska 0.
 5. **Stejné panely mají stejné označení** (jako stejné skříně; přepsání jednoho změní
    všechny) a rozměr šířka × výška × tloušťka, ať leží jakkoli.
-6. **Řada:** směr s víc kusy souměrně podle osy, bez rozteče stejné mezery; kusy jsou pak samostatné.
+6. **Řada a mřížka** je jeden kus s počtem polí a jednou mezerou (maketa 4.9), výpis počítá pole. Nejvýš 100 polí.
+   Sedák z víc polí má jednu společnou desku. Tvar z AI řadu dělá ze samostatných kusů (maketa 4.7).
 7. **Rohy R** líce jdou nastavit zvlášť od zaoblení hran, i u čalounění dílců.
 8. **Uvolněný panel** zůstane ležet nebo otočený přesně tam, kde byl; volně ho jde i postavit, položit nebo obrátit.
    Samotný panel mezi skříněmi se neotáčí, otočí se s nimi.
