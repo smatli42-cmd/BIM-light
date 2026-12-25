@@ -3,7 +3,9 @@
 import type { Id } from '../ids/index.ts';
 import { foundationHouse } from './foundation-house.ts';
 import { pergola } from './scenes-zaklady.ts';
-import type { SampleContext } from './types.ts';
+import type { Sample, SampleContext } from './types.ts';
+import { footDetail } from './zaklady-detail.ts';
+import { foundationSheet } from './zaklady-list.ts';
 
 const material = (c: SampleContext, name: string): Id =>
   Object.values(c.model.materials).find((m) => m.name === name)?.id ?? '';
@@ -63,6 +65,9 @@ export function drawnHouse(c: SampleContext): DrawnHouse {
   const of = (id: Id) => under.get(id) ?? '';
   const house = { north: of(north), east: of(east), south: of(south), west: of(west), middle: of(middle) };
   const typeId = c.model.footings[house.north]?.typeId;
+  // Vylité bednění se na výkrese šrafuje jako železobeton (legenda makety V1).
+  const blocks = c.model.footingTypes[typeId ?? '']?.parts.find((p) => p.formwork);
+  c.run('material.update', { materialId: blocks?.materialId, hatchId: 'hatch.beton-vyztuzeny' });
   c.run('footingType.update', {
     typeId,
     earthStrip: {},
@@ -74,9 +79,63 @@ export function drawnHouse(c: SampleContext): DrawnHouse {
   return house;
 }
 
-export function drawnSample(c: SampleContext): DrawnHouse {
-  const h = drawnHouse(c);
-  pergola(c);
-  c.run('foundation.annotate', { storeyId: c.storeyId });
-  return h;
+/** Podlaha 1.NP bez nosné vrstvy: EPS 100, anhydrit 45, vinyl 5 (maketa R1). */
+function floor(c: SampleContext, wallIds: readonly Id[]): void {
+  const layer = (name: string, thickness: number, fn: string) => ({
+    ...{ materialId: material(c, name), thickness, function: fn },
+  });
+  const [typeId = ''] = c.run('slabType.create', {
+    ...{ name: 'Podlaha P1', mark: 'P1', slabFunction: 'floor', loadBearing: false },
+    layers: [
+      layer('Tepelná izolace EPS', 100, 'insulation'),
+      layer('Anhydrit', 45, 'core'),
+      layer('Vinyl dub', 5, 'finish'),
+    ],
+  });
+  c.run('slab.create', {
+    storeyId: c.storeyId,
+    typeId,
+    topOffset: 0,
+    walls: { wallIds, reference: 'face' },
+  });
 }
+
+/** Prostupy PR1 a PR2 a vývody zemnicího pásku v rozích podle makety V1. */
+function details(c: SampleContext, h: DrawnHouse): void {
+  c.run('footing.addOpening', {
+    ...{ footingId: h.north, at: 9775, width: 250, height: 250, bottom: -1150 },
+    ...{ name: 'kanalizace DN 125', discipline: 'ZTI' },
+  });
+  c.run('footing.addOpening', {
+    ...{ footingId: h.west, at: 7065, width: 300, height: 150, bottom: -700 },
+    name: 'voda, elektro',
+  });
+  c.run('footing.setEarthOutlets', { footingId: h.south, at: [300, 11430] });
+  c.run('footing.setEarthOutlets', { footingId: h.north, at: [11430] });
+}
+
+export const FOUNDATION_DRAWING: Sample = {
+  key: 'zaklady-vykres',
+  title: 'Základy: výkres základů a detail paty',
+  description:
+    'Založený dům s výkresem základů A2: popsaný půdorys 1 : 50, detail paty 1 : 20, výkaz a legenda. Otevři Obsah › ' +
+    'Pohledy › Základy: v info boxu je Popsat základy, popisky a kóty jdou posunout, sklopený řez táhni podél pasu. ' +
+    'Zemnicí pásek a izolaci základu má typ Z1 (Editor typů). List je v Obsah › Výkresy.',
+  kind: 'scena',
+  date: '2026-12-25',
+  build(c) {
+    const h = drawnHouse(c);
+    const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
+    const walls = Object.values(c.model.elements).filter((e) => e.category === 'wall');
+    floor(
+      c,
+      walls.slice(0, 4).map((w) => w.id),
+    );
+    pergola(c);
+    details(c, h);
+    const sectionId = footDetail(c, style?.id ?? '');
+    c.run('foundation.annotate', { storeyId: c.storeyId });
+    const plan = Object.values(c.model.views).find((v) => v.kind === 'foundation');
+    foundationSheet(c, plan?.id ?? '', sectionId);
+  },
+};

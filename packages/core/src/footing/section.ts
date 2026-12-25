@@ -61,6 +61,13 @@ function openingCut(o: SolvedOpening, f: SectionFrame): Vec2[][] {
   );
 }
 
+const standing = (u0: number, u1: number, z0: number, z1: number): CutPiece['band'] => ({
+  path: { kind: 'line', start: { x: u1, y: z0 }, end: { x: u1, y: z1 } },
+  sideA: 0,
+  sideB: u1 - u0,
+  extend: 0,
+});
+
 /** Řezané kusy základu: jeden na materiál části a úsek čáry řezu. */
 export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const holes = s.openings.flatMap((o) => openingCut(o, f));
@@ -75,6 +82,7 @@ export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRang
       if (!shapes.length) return [];
       const us = shape.outer.map((p) => p.x);
       const zs = shape.outer.map((p) => p.y);
+      const [u0, u1] = [Math.min(...us), Math.max(...us)];
       const [z0, z1] = [Math.min(...zs), Math.max(...zs)];
       return [
         {
@@ -82,7 +90,8 @@ export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRang
           materialId: part.materialId,
           core: !cover.includes(part),
           shapes,
-          band: horizontal(Math.min(...us), Math.max(...us), z0, z1 - z0),
+          // Izolace na boku základu stojí jako vrstva stěny, ostatní části leží.
+          band: cover.includes(part) ? standing(u0, u1, z0, z1) : horizontal(u0, u1, z0, z1 - z0),
         },
       ];
     });

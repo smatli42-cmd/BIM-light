@@ -184,6 +184,7 @@ export * as scenes_vykresy from './scenes-vykresy.ts';
 export * as scenes_vyskova_sipka from './scenes-vyskova-sipka.ts';
 export * as scenes_zabradli_upravy from './scenes-zabradli-upravy.ts';
 export * as scenes_zabradli from './scenes-zabradli.ts';
+export * as scenes_zaklady_vykres from './scenes-zaklady-vykres.ts';
 export * as scenes_zaklady from './scenes-zaklady.ts';
 export * as scenes_zarizovaci_predmety from './scenes-zarizovaci-predmety.ts';
 export * as scenes_znacky_dxf from './scenes-znacky-dxf.ts';
