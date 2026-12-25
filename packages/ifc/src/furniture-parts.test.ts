@@ -2,7 +2,7 @@
 // předmět; materiál dílu má vlastní barvu a soubor je bez chyb.
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
-import { buildSample, cabinetSolids, findSample, sequentialIds } from '@bim-light/core';
+import { buildSample, cabinetSolids, findSample, itemSolids, sequentialIds } from '@bim-light/core';
 import { exportIfcReport } from './export.ts';
 import { cabinetPiece } from './furniture-pieces.ts';
 import { ifcReader, stepProblems, volumeOfSolids } from './testing.ts';
@@ -74,6 +74,21 @@ describe(`${P}: export IFC`, () => {
       const { volume } = f.body(written.get(c.id)!.expressID);
       const want = volumeOfSolids(cabinetSolids(m, c));
       expect(Math.abs(volume / want - 1), c.mark).toBeLessThan(0.002);
+    }
+    f.close();
+  });
+
+  it('STAV-nabytek-atyp / panel 7: samostatné čalouněné panely jsou v IFC jako uzavřené sítě na svém místě', () => {
+    const m = buildSample(findSample('calouneny-panel')!, sequentialIds());
+    const r = exportIfcReport(m);
+    expect(stepProblems(r.text)).toEqual([]);
+    expect(r.skipped).toEqual([]);
+    const f = read(r.text);
+    const written = f.byGlobalId(WebIFC.IFCFURNITURE);
+    for (const it of Object.values(m.items)) {
+      const { volume } = f.body(written.get(it.id)!.expressID);
+      const want = volumeOfSolids(itemSolids(m, it));
+      expect(Math.abs(volume / want - 1), it.mark).toBeLessThan(0.001);
     }
     f.close();
   });

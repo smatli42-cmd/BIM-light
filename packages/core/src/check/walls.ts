@@ -40,7 +40,8 @@ export type CheckKind =
   | DrainageCheckKind
   | CabinetClashKind
   | FootingCheckKind
-  | 'seatingClash';
+  | 'seatingClash'
+  | 'panelClash';
 
 export interface CheckIssue {
   readonly kind: CheckKind;

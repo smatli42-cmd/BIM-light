@@ -103,7 +103,13 @@ export const FREE_KINDS: readonly SolidKind[] = [
     key: (_, open) => [open],
     build: (m, _, c, open) => cabinetSolids3d(m, c, open),
   }),
-  kind<Item>({ kind: 'item', seen: [], shown: shownItems, build: (m, _, it) => itemSolids3d(m, it) }),
+  kind<Item>({
+    kind: 'item',
+    seen: [],
+    shown: shownItems,
+    key: (_, open) => [open],
+    build: (m, _, it, open) => itemSolids3d(m, it, open),
+  }),
   kind<Worktop>({
     kind: 'worktop',
     seen: [],

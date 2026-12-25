@@ -71,7 +71,7 @@ const width = (p: readonly Vec2[], n: Vec2) => {
 };
 
 /** Průnik dvojice díl × dílec: rozsah výšek, půdorysná hloubka a místo. */
-interface Overlap {
+export interface Overlap {
   readonly z0: number;
   readonly z1: number;
   readonly wide: number;
@@ -79,7 +79,7 @@ interface Overlap {
 }
 
 /** Průnik jedné vrstvy; null = jen dotyk. */
-function overlap(f: CabinetFrame, a: SolidPlan, b: SolidPlan): Overlap | null {
+export function overlap(f: Pick<CabinetFrame, 'ex' | 'ey'>, a: SolidPlan, b: SolidPlan): Overlap | null {
   const [z0, z1] = [Math.max(a.z0, b.z0), Math.min(a.z1, b.z1)];
   if (z1 - z0 <= TOL || !boxesMeet(a.box, b.box)) return null;
   const x = clipConvex(a.hull, b.hull);
@@ -91,7 +91,7 @@ function overlap(f: CabinetFrame, a: SolidPlan, b: SolidPlan): Overlap | null {
 }
 
 /** Vrstvy téhož nárazu dohromady – jinak by hloubka nikdy nepřesáhla výšku vrstvy. */
-const joined = (a: Overlap | undefined, b: Overlap): Overlap =>
+export const joined = (a: Overlap | undefined, b: Overlap): Overlap =>
   a
     ? {
         z0: Math.min(a.z0, b.z0),

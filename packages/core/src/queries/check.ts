@@ -8,6 +8,7 @@ import { checkRoofWindows } from '../check/roof-windows.ts';
 import { checkDimTexts } from '../check/dim-text.ts';
 import { checkTerrainRt } from '../check/terrain-rt.ts';
 import { cabinetClashes } from '../cabinet/clash.ts';
+import { panelClashes } from '../item/panel-clash.ts';
 import { seatingClashes } from '../item/seating/index.ts';
 import { S } from '../commands/schema.ts';
 import type { Id } from '../ids/index.ts';
@@ -26,7 +27,8 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
     'oprava cabinet.check › fix), partClash (podnož, podpěra police nebo čalounění naráží do dílce téhož kusu, úchytka na čalounění), ' +
     'seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
-    '[předmět, skříň]), základy: footingMissing (nosná stěna nebo sloupek bez základu na podlaží, kde už základy jsou), footingShallow ' +
+    '[předmět, skříň]), panelClash (čalouněný panel naráží, brání otevření nebo nesedí mezi skříněmi; wallIds = [panel, ' +
+    'skříň, stěna nebo panel]), základy: footingMissing (nosná stěna nebo sloupek bez základu na podlaží, kde už základy jsou), footingShallow ' +
     '(spára mělčí než mez), footingOffset (pas mimo stěnu; meze project.setFoundationRules), footingBuried (základ celý v jiném, nemá tvar), footingOpening (prostup u spáry, rohu nebo odskoku), ' +
     'footingStep (odskok vyšší než beton pasu). Každé má ' +
     'stěny, místo (mm) a text; fix = {command, params} oprava jedním příkazem. ' +
@@ -50,6 +52,12 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     ...seatingClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: 'seatingClash' as const,
       wallIds: [x.itemId, x.cabinetId],
+      at: x.at,
+      message: x.message,
+    })),
+    ...panelClashes(m, { storeyId: p.storeyId }).map((x) => ({
+      kind: x.kind,
+      wallIds: [x.itemId, x.otherId],
       at: x.at,
       message: x.message,
     })),

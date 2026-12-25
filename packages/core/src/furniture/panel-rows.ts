@@ -1,0 +1,54 @@
+// Výpis čalouněných panelů pro čalouníka a truhláře (STAV-nabytek-atyp / panel 7): stejné panely na jednom řádku –
+// kusy, rozměr, plocha potahu, pěna, deska. Řádky dělá tentýž výpočet jako čalounění dílců skříně; panel mezi skříněmi
+// má navíc podpěry na bocích.
+import { upholsteryRows, type UpholsteryRow } from '../cabinet/upholstery-rows.ts';
+import type { Id } from '../ids/index.ts';
+import { betweenState } from '../item/between.ts';
+import { itemTemplateOf, ownShape } from '../item/frame.ts';
+import { betweenOf, faceOf } from '../item/mount-types.ts';
+import type { Item } from '../item/types.ts';
+import type { Model } from '../model/types.ts';
+
+/** Podpěry panelů mezi skříněmi: lišta na každém boku. */
+export interface SupportRow {
+  readonly name: string;
+  readonly kind: 'bracket';
+  readonly length: number;
+  readonly count: number;
+}
+
+/** Čalouněné panely projektu (bez bouraných). */
+export const allPanels = (m: Model): Item[] =>
+  Object.values(m.items ?? {}).filter((it) => it.status !== 'demolished' && !!itemTemplateOf(m, it)?.panel);
+
+/** Skříň, v jejímž výpisu panel je: hostitel, u panelu mezi skříněmi první z nich. */
+function ownerOf(it: Item): Id | null {
+  const host = faceOf(it)?.host;
+  return host ? ('board' in host ? host.board[0] : null) : (betweenOf(it)?.cabinets[0] ?? null);
+}
+
+export const panelsOnCabinet = (m: Model, cabinetId: Id): Item[] =>
+  allPanels(m).filter((it) => ownerOf(it) === cabinetId);
+
+/** Řádky čalounění panelů: stejný typ, míry a vzor dohromady. */
+export function panelRows(m: Model, panels: readonly Item[]): UpholsteryRow[] {
+  const parts = panels.flatMap((it) => {
+    const [type, shape] = [m.itemTypes[it.typeId], ownShape(m, it)];
+    return type && shape ? [{ mount: 'upholstery' as const, type, shape }] : [];
+  });
+  return [...upholsteryRows(m, parts).values()];
+}
+
+/** Podpěry panelů, které drží na bocích dvou skříní. */
+export function supportRows(m: Model, panels: readonly Item[]): SupportRow[] {
+  const by = new Map<number, number>();
+  for (const it of panels) {
+    const mount = betweenOf(it);
+    const length = mount && betweenState(m, it, mount).support;
+    if (length) by.set(Math.round(length), (by.get(Math.round(length)) ?? 0) + 2);
+  }
+  return [...by].map(([length, count]) => ({
+    ...{ kind: 'bracket' as const, length, count },
+    name: `Podpěra panelu na boku skříně (lišta), délka ${length} mm`,
+  }));
+}

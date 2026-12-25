@@ -14,7 +14,8 @@ import { cabinetCustomParts } from './custom-parts.ts';
 import { placedFaces } from '../item/mesh-place.ts';
 import type { MeshPlacement } from '../mesh/index.ts';
 
-type Move = (p: Vec3) => Vec3;
+/** Pohyb bodu v půdorysu a výšce. */
+export type Move = (p: Vec3) => Vec3;
 
 const turn = (axis: Vec2, deg: number): Move => {
   const a = (deg * Math.PI) / 180;
@@ -37,8 +38,8 @@ function slideOpen(c: Cabinet, b: Board): number {
   return (slideDir(sl, i) || -1) * (b.length - sl.overlap);
 }
 
-/** Pohyb dílců podle id (dvířka, čela zásuvek a jejich korpusy, úchytky čel). */
-function moves(model: Model, c: Cabinet): Map<string, Move> {
+/** Pohyb dílců podle id (dvířka, čela zásuvek a jejich korpusy, úchytky čel); `part` = jak moc je otevřeno (0–1). */
+export function openMoves(model: Model, c: Cabinet, part = 1): Map<string, Move> {
   const f = cabinetFrame(model, c);
   const out = new Map<string, Move>();
   // Čelo zásuvky přihrádky `front:K:i` → korpus `drawer:K:i:…`, pole nezávislých čel `face:K:i` → `drawer:fK:i:…`.
@@ -50,19 +51,19 @@ function moves(model: Model, c: Cabinet): Map<string, Move> {
     const k = boardBox(b);
     if (isSlideWing(b)) {
       const v = slideOpen(c, b);
-      if (v) out.set(b.id, shift(mul(f.ex, v)));
+      if (v) out.set(b.id, shift(mul(f.ex, v * part)));
       continue;
     }
     if (b.role === 'door') {
       const h = hingeEdges(b);
-      const m = turn(toPlan(f, h.hinge, k.y + k.dy), h.left ? -90 : 90);
+      const m = turn(toPlan(f, h.hinge, k.y + k.dy), (h.left ? -90 : 90) * part);
       out.set(b.id, m).set(`handle:${b.id}`, m);
     }
     if (b.role !== 'drawerFront') continue;
     const key = drawerKey(b);
     const box = c.boards.filter((x) => key && x.gen?.startsWith(`drawer:${key}:`));
     const runner = Math.max(0, ...box.map((x) => boardBox(x).dy));
-    const m = shift(mul(f.ey, -(runner || 300) / 2));
+    const m = shift(mul(f.ey, (-(runner || 300) / 2) * part));
     out.set(b.id, m).set(`handle:${b.id}`, m);
     for (const x of box) out.set(x.id, m);
   }
@@ -86,26 +87,26 @@ function movedPlace(p: MeshPlacement, mv: Move): MeshPlacement {
   return { ...p, key: `${p.key}|open|${way}`, point: (q) => mv(p.point(q)), dir };
 }
 
-function moved(s: CabinetSolid, mv: Move): CabinetSolid {
+/** Těleso po pohybu dílce (i předmět uložený na čele). */
+export function movedSolid<T extends CabinetSolid>(s: T, mv: Move): T {
   if (!s.mesh) return { ...s, faces: s.faces.map((face) => face.map(mv)) };
-  const { key, materialId, boardId, clipped, part, inside } = s;
   const mesh = { local: s.mesh.local, place: movedPlace(s.mesh.place, mv) };
-  const flags = { ...(part && { part }), ...(inside && { inside }) };
-  // Trojúhelníky se spočítají, jen když je někdo chce (3D bere síť přímo).
-  return {
-    get faces() {
-      return placedFaces(mesh.local, mesh.place);
+  // Trojúhelníky se spočítají, jen když je někdo chce (3D bere síť přímo) – kopie je nesmí číst.
+  return Object.defineProperties(
+    {},
+    {
+      ...Object.getOwnPropertyDescriptors(s),
+      mesh: { value: mesh, enumerable: true },
+      faces: { get: () => placedFaces(mesh.local, mesh.place), enumerable: true },
     },
-    ...{ key, materialId, boardId, clipped, mesh },
-    ...flags,
-  };
+  ) as T;
 }
 
 /** Tělesa skříně s otevřenými dvířky a povysunutými zásuvkami (jen pro 3D). */
 export function openCabinetSolids(model: Model, c: Cabinet): CabinetSolid[] {
-  const m = moves(model, c);
+  const m = openMoves(model, c);
   return cabinetSolids(model, c).map((s) => {
     const mv = m.get(s.boardId);
-    return mv ? moved(s, mv) : s;
+    return mv ? movedSolid(s, mv) : s;
   });
 }

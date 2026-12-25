@@ -8,6 +8,7 @@ import { cabinetRails } from './rails.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { sharedClips } from '../furniture-assembly/plinth-legs.ts';
 import { CLIP_NAME, legRows } from './legs.ts';
+import { panelRows, panelsOnCabinet, supportRows } from '../furniture/panel-rows.ts';
 import { customPartRows } from './custom-parts.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
 import { itemFittingRows } from './item-fittings.ts';
@@ -205,6 +206,10 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   for (const [k, f] of customPartRows(model, c)) rows.set(`part|${k}`, f);
   // Doplňky stolu (J3): průchodky, blok zásuvek, zásuvka pod deskou, kabelový žlab – předměty na dílcích.
   for (const a of itemFittingRows(model, c.id)) rows.set(`acc|${a.name}`, a);
+  // Samostatné čalouněné panely na dílcích a podpěry panelů mezi skříněmi (STAV-nabytek-atyp / panel 7).
+  const panels = model ? panelsOnCabinet(model, c.id) : [];
+  if (model && panels.length)
+    [...panelRows(model, panels), ...supportRows(model, panels)].forEach((r, i) => rows.set(`panel|${i}`, r));
   const glassHinges = c.boards.reduce(
     (n, b) =>
       n + (b.role === 'door' && frontStyleOf(model, c, b)?.kind === 'glass' ? hingeCount(boardBox(b).dz) : 0),

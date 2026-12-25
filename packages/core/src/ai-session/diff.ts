@@ -4,6 +4,7 @@
 import { RECORD_PARTS, type RecordPart } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
 import { cabinetClashes } from '../cabinet/clash.ts';
+import { panelClashes } from '../item/panel-clash.ts';
 import { seatingClashes } from '../item/seating/index.ts';
 import { stairFindings } from '../stair/checks.ts';
 import { allStairs, stairGeometry } from '../stair/geometry.ts';
@@ -61,7 +62,8 @@ export function findingRows(m: Model): FindingRow[] {
   });
   const cabinets = cabinetClashes(m).map((x) => ({ cabinetId: x.cabinetId, key: x.kind, text: x.message }));
   const seats = seatingClashes(m).map((x) => ({ itemId: x.itemId, key: 'seatingClash', text: x.message }));
-  return [...stairs, ...cabinets, ...seats];
+  const panels = panelClashes(m).map((x) => ({ itemId: x.itemId, key: x.kind, text: x.message }));
+  return [...stairs, ...cabinets, ...seats, ...panels];
 }
 
 /** Co v nálezech přibylo a co zmizelo (oprava často rozbije něco jiného – AI to musí vidět). */

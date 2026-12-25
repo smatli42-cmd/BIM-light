@@ -5,13 +5,14 @@ import { boxOutline, cabinetBox, cabinetFrame } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import { itemShape, itemOutline } from '../item/frame.ts';
+import { itemShape, itemOutline, itemTemplateOf, ownShape } from '../item/frame.ts';
 import type { Item } from '../item/types.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import type { RoomGeometry } from '../room/geometry.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { panelRows } from './panel-rows.ts';
 import { furnitureMarks, furniturePieces, type PieceKind } from './marks.ts';
 
 export interface FurnitureFacts {
@@ -33,6 +34,8 @@ export interface FurnitureFacts {
   /** Střed půdorysu (bod, podle kterého se hledá místnost). */
   readonly center: Vec2;
   readonly outline: readonly Vec2[];
+  /** Samostatný čalouněný panel: vzor, deska, pěna a čistá plocha potahu (m²). */
+  readonly upholstery?: { readonly text: string; readonly area: number };
 }
 
 const centroid = (pts: readonly Vec2[], fallback: Vec2): Vec2 =>
@@ -45,7 +48,15 @@ const centroid = (pts: readonly Vec2[], fallback: Vec2): Vec2 =>
 
 const matName = (m: Model, id: Id | null | undefined) => (id ? (m.materials[id]?.name ?? '') : '');
 
-function cabinetBase(m: Model, c: Cabinet) {
+/** Údaje kusu bez polohy v místnosti. */
+interface PieceBase extends Pick<
+  FurnitureFacts,
+  'name' | 'width' | 'depth' | 'height' | 'material' | 'outline' | 'upholstery'
+> {
+  readonly at: Vec2;
+}
+
+function cabinetBase(m: Model, c: Cabinet): PieceBase {
   const k = cabinetBox(c);
   const outline = boxOutline(cabinetFrame(m, c), k);
   const r = c.roles.carcass;
@@ -56,9 +67,12 @@ function cabinetBase(m: Model, c: Cabinet) {
   return { name: c.name, width: k.dx, depth: k.dy, height: k.dz, material, outline, at: c.position };
 }
 
-function itemBase(m: Model, it: Item) {
+function itemBase(m: Model, it: Item): PieceBase {
   const t = m.itemTypes?.[it.typeId];
-  const s = itemShape(m, it);
+  // Panel se uvádí ve vlastních mírách šířka × výška × tloušťka, ať leží jakkoli – jinak by se stejné nesečetly.
+  const own = itemTemplateOf(m, it)?.panel ? ownShape(m, it) : null;
+  const s = own ? { width: own.width, depth: own.height, height: own.depth } : itemShape(m, it);
+  const [soft] = own ? panelRows(m, [it]) : [];
   const mats = Object.values(t?.materials ?? {}).flatMap((id) =>
     id && matName(m, id) ? [matName(m, id)] : [],
   );
@@ -70,6 +84,7 @@ function itemBase(m: Model, it: Item) {
     material: [...new Set(mats)].join(', '),
     outline: itemOutline(m, it),
     at: it.point,
+    ...(soft && { upholstery: { text: soft.about, area: soft.area } }),
   };
 }
 
@@ -134,6 +149,7 @@ export const allFurnitureFacts = modelMemo(
           room: roomLabel(m, roomId),
           center,
           outline: b.outline,
+          ...(b.upholstery && { upholstery: b.upholstery }),
         },
       ];
     });

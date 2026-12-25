@@ -6,6 +6,9 @@ import type { Model } from '../model/types.ts';
 import type { PlacedPart } from './custom-part.ts';
 import { isOwnBox, softMeasure } from './upholstery-measure.ts';
 
+/** Čalouněný kus pro výpis: pole na dílci skříně nebo samostatný panel. */
+export type SoftPart = Pick<PlacedPart, 'mount' | 'type' | 'shape'>;
+
 export const COVER_NOTE = 'bez přídavku na prošití a záložky';
 
 const mm = (v: number) => String(Math.round(v));
@@ -36,6 +39,7 @@ export function cushionText(i: CushionInfo): string {
   const [w, h] = i.size;
   return [
     patternText(i),
+    ...(i.corner ? [`rohy R ${mm(i.corner)}`] : []),
     i.base ? `podklad ${mm(w)} × ${mm(h)} × ${mm(i.base)}` : 'přímo na desku',
     `pěna ${mm(i.foam)}`,
     ...(i.piping ? [`lem Ø ${mm(i.piping)}, ${(i.pipingLength / 1000).toFixed(1).replace('.', ',')} m`] : []),
@@ -44,6 +48,8 @@ export function cushionText(i: CushionInfo): string {
 
 export interface UpholsteryRow {
   readonly name: string;
+  /** Vzor, podklad a pěna slovy. */
+  readonly about: string;
   readonly kind: 'upholstery';
   readonly length: number;
   readonly width: number;
@@ -61,21 +67,21 @@ export interface UpholsteryRow {
 }
 
 /** Čalounění z vlastního tvaru: obálka a pěna; vzor knihovny ho nemá. */
-function ownText(p: PlacedPart, volume: number): string[] {
+function ownText(p: SoftPart, volume: number): string[] {
   const { width, height, depth, boxes } = p.shape;
   const size = [width, height, depth].map(mm).join(' × ');
   return boxes.some(isOwnBox) ? [`vlastní tvar ${size} mm, pěna ${m3(volume)} m³`] : [];
 }
 
 /** Popis pole: vzory měkkých povrchů a vlastní tvar. */
-const aboutOf = (m: Model, p: PlacedPart): string =>
+const aboutOf = (m: Model, p: SoftPart): string =>
   [...cushionsOf(p).map(cushionText), ...ownText(p, softMeasure(m, p.type, p.shape).volume)].join(' + ');
 
 /** Klíč řádku: stejný typ, rozměr a vzor pole patří na jeden řádek. */
-const keyOf = (m: Model, p: PlacedPart) =>
+const keyOf = (m: Model, p: SoftPart) =>
   [p.type.id, ...cushionsOf(p).map((i) => i.size.map(mm).join('x')), aboutOf(m, p)].join('|');
 
-const materialsOf = (m: Model, p: PlacedPart) => {
+const materialsOf = (m: Model, p: SoftPart) => {
   const names = p.shape.boxes.map((b) => {
     const id = p.type.materials[b.role];
     return (id && m.materials[id]?.name) || '';
@@ -84,13 +90,13 @@ const materialsOf = (m: Model, p: PlacedPart) => {
 };
 
 /** Řádky čalounění kusu; klíč = jeden druh pole. */
-export function upholsteryRows(m: Model, parts: readonly PlacedPart[]): Map<string, UpholsteryRow> {
-  const groups = new Map<string, PlacedPart[]>();
+export function upholsteryRows(m: Model, parts: readonly SoftPart[]): Map<string, UpholsteryRow> {
+  const groups = new Map<string, SoftPart[]>();
   for (const p of parts.filter((x) => x.mount === 'upholstery'))
     groups.set(keyOf(m, p), [...(groups.get(keyOf(m, p)) ?? []), p]);
   return new Map(
     [...groups].map(([key, [p, ...more]]) => {
-      const one = p as PlacedPart;
+      const one = p as SoftPart;
       const [count, cushions] = [more.length + 1, cushionsOf(one)];
       const sum = (f: (i: CushionInfo) => number) => cushions.reduce((n, i) => n + f(i), 0) * count;
       const soft = softMeasure(m, one.type, one.shape);
@@ -100,6 +106,7 @@ export function upholsteryRows(m: Model, parts: readonly PlacedPart[]): Map<stri
         key,
         {
           name: `Čalounění ${one.type.name}: ${aboutOf(m, one)}, potah ${m2(area)} m² ${COVER_NOTE}`,
+          about: aboutOf(m, one),
           kind: 'upholstery' as const,
           ...{ length: Math.round(width), width: Math.round(height), thickness: Math.round(depth) },
           ...{ count, area: area / 1e6, volume: (soft.volume * count) / 1e9, buttons: sum((i) => i.buttons) },

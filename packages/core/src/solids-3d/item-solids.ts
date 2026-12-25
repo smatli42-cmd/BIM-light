@@ -2,7 +2,9 @@
 // seskupené po materiálech role; role bez materiálu (čalounění, matrace) dostane neutrální barvu role.
 // Jen předměty hlavní varianty ve viditelné vrstvě Nábytek, po pravidlech grafiky a skrytí v pohledu.
 import type { Vec3 } from '../covering/frame.ts';
+import { openMoves, movedSolid } from '../cabinet/open.ts';
 import { itemFacts } from '../item/draw-view.ts';
+import { faceOf } from '../item/mount-types.ts';
 import { itemRoleColor } from '../item/role-color.ts';
 import { type ItemSolid, itemSolids } from '../item/solids.ts';
 import type { Item } from '../item/types.ts';
@@ -18,9 +20,18 @@ import { materialOpacity, type Solid } from './solids.ts';
 
 const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 
-export function itemSolids3d(model: Model, it: Item): Solid[] {
+/** Tělesa kusu; při otevřených skříních jede kus uložený na dvířkách nebo čele zásuvky s ním. */
+function solidsOf(model: Model, it: Item, open: boolean): ItemSolid[] {
+  const all = itemSolids(model, it).filter((k) => !k.inside);
+  const host = open ? faceOf(it)?.host : undefined;
+  const c = host && 'board' in host ? model.cabinets?.[host.board[0]] : undefined;
+  const mv = c && host && 'board' in host ? openMoves(model, c).get(host.board[1]) : undefined;
+  return mv ? all.map((s) => movedSolid(s, mv)) : all;
+}
+
+export function itemSolids3d(model: Model, it: Item, open = false): Solid[] {
   const groups = new Map<string, ItemSolid[]>();
-  for (const x of itemSolids(model, it).filter((k) => !k.inside)) {
+  for (const x of solidsOf(model, it, open)) {
     const key = x.materialId ?? `role:${x.role}`;
     groups.set(key, [...(groups.get(key) ?? []), x]);
   }
