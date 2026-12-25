@@ -2,18 +2,11 @@
 // velikost pisma“; obdoba Revit Text Type) z položky kresby `text.draft`: nový text dostane výšku pohledu; písmo bez
 // vlastního = písmo textů, jinak písmo výkresu.
 import type { GraphicView } from '../view/types.ts';
-import { cleanFontName } from './drawing-font.ts';
+import { cleanFontName, TEXT_DEFAULTS, type TextSettings } from './font-name.ts';
 import { viewItemSpec } from './items/view-items.ts';
 import type { DisplaySettings } from './types.ts';
 
-export interface TextSettings {
-  /** Výška písma nového textu a popisky (mm na papíře, ČSN EN ISO 3098: 2,5). */
-  readonly height: number;
-  /** Písmo textů a popisek bez vlastního písma; null = písmo výkresu stylu. */
-  readonly fontFamily: string | null;
-}
-
-export const TEXT_DEFAULTS: TextSettings = { height: 2.5, fontFamily: null };
+export { TEXT_DEFAULTS, type TextSettings };
 
 /** Nastavení textů pohledu nebo řezu (styl + místní úprava); bez pohledu výchozí. */
 export function viewTextSettings(display: DisplaySettings, view: GraphicView | undefined): TextSettings {
