@@ -36,9 +36,9 @@ h1, h2, h3, p { margin: 0; }
 .hide { display: none !important; }
 
 /* Přepínač stavů makety – není součást programu */
-.stavy { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line-strong); }
+.stavy { display: flex; flex-wrap: wrap; gap: 0.2rem; align-items: center; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line-strong); }
 .stavy b { font-weight: 600; margin-right: 0.4rem; }
-.stavy button { height: 2.5rem; padding: 0 0.8rem; border-radius: 0.6rem; color: var(--ink); white-space: nowrap; }
+.stavy button { height: 2.5rem; padding: 0 0.6rem; border-radius: 0.6rem; color: var(--ink); white-space: nowrap; }
 .stavy button:hover { background: var(--hover); }
 .stavy button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 .stavy .sep { width: 1px; height: 1.8rem; background: var(--line-strong); margin: 0 0.4rem; }
@@ -91,6 +91,9 @@ h3 { font-size: 1.2rem; font-weight: 600; color: var(--ink); margin: 0 0 0.5rem;
 .dl.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dl.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; } .dl.c4 .t { padding-inline: 0.1rem; } .dl.c4 span { font-size: 1.05rem; }
 .wide .dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.radky { display: grid; gap: 0.6rem; }
+.dl.vzory, .wide .dl.vzory { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; } .dl.vzory .t { padding: 0.3rem; }
+.dl.nizke .pic { max-height: 5.4rem; }
 .wide .dl.c2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .t { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--btn-line); border-radius: 0.6rem; background: var(--btn); padding: 0.4rem 0.3rem 0.5rem; text-align: center; }
 .t:hover { background: var(--btn-hover); border-color: var(--line-strong); }

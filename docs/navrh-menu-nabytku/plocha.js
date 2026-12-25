@@ -127,8 +127,43 @@ function plochy() {
   const [, w, h] = NOSIC[S.host];
   return [{ x: 300 - w / MM / 2, y: 255 - h / MM / 2, w: w / MM, h: h / MM }];
 }
+/* Čalouněný panel: samostatný kus, sl × poc polí s mezerou mez; p.x, p.y = střed celé skupiny. */
+const polePan = (a) => { const [w, h] = a.rot % 180 === 90 ? [a.h, a.w] : [a.w, a.h]; return [w / MM, h / MM]; };
+const celek = (a) => { const [w, h] = polePan(a), m = a.mez / MM; return [a.sl * w + (a.sl - 1) * m, a.poc * h + (a.poc - 1) * m]; };
+/** Drží skupinu uvnitř desky; co je větší než deska, sedne na její střed. */
+const vejdi = (a, d, x, y) => { const [W, H] = celek(a), v = (c, o, D0, L0) => (L0 >= D0 ? o + D0 / 2 : Math.min(o + D0 - L0 / 2, Math.max(o + L0 / 2, c))); return { d, x: v(x, d.x, d.w, W), y: v(y, d.y, d.h, H) }; };
+const vejdeSe = (a, d) => { const [w, h] = polePan(a), m = a.mez / MM; return [Math.max(1, Math.floor((d.w + m + 0.01) / (w + m))), Math.max(1, Math.floor((d.h + m + 0.01) / (h + m)))]; };
+/** Změna počtu nebo míry: levý horní roh skupiny zůstane, kde je. */
+const zmenPan = (a, f) => { const p = a.p, [W, H] = p ? celek(a) : [], x = p && p.x - W / 2, y = p && p.y - H / 2; f(a); if (p) { const [w, h] = celek(a); a.p = vejdi(a, p.d, x + w / 2, y + h / 2); } };
+/** Na menší desce skupina ubere pole, aby nepřečnívala. */
+const zmensi = (a) => { const [sl, r] = vejdeSe(a, plochy()[0]); a.sl = Math.min(a.sl, sl); a.poc = Math.min(a.poc, r); };
+const sousedi = (d) => S.hot.filter((q) => q.id === 'panel' && q.host === S.host && q.strana === S.strana && q.p.d.x === d.x);
+function prichytPanel(a, d, p) {
+  const [W, H] = celek(a), tx = [d.x + W / 2, d.x + d.w / 2, d.x + d.w - W / 2], ty = [d.y + H / 2, d.y + d.h / 2, d.y + d.h - H / 2];
+  for (const q of sousedi(d)) { const [w, h] = celek(q); tx.push(q.p.x, q.p.x - (w + W) / 2, q.p.x + (w + W) / 2); ty.push(q.p.y, q.p.y - (h + H) / 2, q.p.y + (h + H) / 2); }
+  const near = (v, l) => { const b = l.reduce((m, c) => (Math.abs(c - v) < Math.abs(m - v) ? c : m)); return Math.abs(b - v) < 11 ? b : v; };
+  const x = near(p.x, tx), y = near(p.y, ty);
+  return { ...vejdi(a, d, x, y), lx: x !== p.x, ly: y !== p.y };
+}
+function panKr(a, p, osaX, akt, kde = '') {
+  const [W, H] = celek(a), [w, h] = polePan(a), m = a.mez / MM, l = p.x - W / 2, t = p.y - H / 2;
+  let r = '';
+  const sit = (cx, zr) => { for (let i = 0; i < a.sl; i++) for (let j = 0; j < a.poc; j++) r += `<g transform="translate(${n1(cx - W / 2 + i * (w + m) + w / 2)} ${n1(t + j * (h + m) + h / 2)}) rotate(${zr ? -a.rot : a.rot})">${calo(a.vz.slice(3), -a.w / MM / 2, -a.h / MM / 2, a.w / MM, a.h / MM, 1.7)}</g>`; };
+  sit(p.x);
+  const mx = 2 * osaX - p.x;
+  if (a.sym && Math.abs(mx - p.x) >= W - 0.5) sit(mx, 1);
+  r = `<g class="${akt ? '' : 'seda'}"${kde ? ` data-s="panel:${kde}"` : ''}>${r}</g>`;
+  if (!akt) return r;
+  if (p.lx) r += D(`M${n1(p.x)} ${p.d.y}V${p.d.y + p.d.h}`, 'hd');
+  if (p.ly) r += D(`M${p.d.x} ${n1(p.y)}H${p.d.x + p.d.w}`, 'hd');
+  if (l - p.d.x > 1) r += kotaH(p.d.x, l, n1(Math.min(p.d.y + p.d.h - 8, t + H + 22)), mm(l - p.d.x), 'akt') + D(`M${n1(l)} ${n1(t + H)}v14`, 'hd');
+  if (t - p.d.y > 1) r += kotaV(p.d.y, t, n1(p.x), mm(t - p.d.y), 'akt');
+  return r;
+}
 function prichyt(p) {
-  const l = plochy(), d = l.find((q) => p.x < q.x + q.w) || l[l.length - 1], near = (v, l) => l.reduce((a, b) => (Math.abs(b - v) < 9 ? b : a), v);
+  const l = plochy(), d = l.find((q) => p.x < q.x + q.w) || l[l.length - 1];
+  if (S.dil.id === 'panel') return prichytPanel(S.dil, d, p);
+  const near = (v, l) => l.reduce((a, b) => (Math.abs(b - v) < 9 ? b : a), v);
   const x = Math.min(d.x + d.w - 8, Math.max(d.x + 8, p.x)), y = Math.min(d.y + d.h - 8, Math.max(d.y + 8, p.y));
   return { d, x: near(x, [d.x + d.w / 2]), y: near(y, [d.y + d.h / 2, d.y + 60]) };
 }
@@ -138,11 +173,16 @@ function skrinDil() {
   let o = '';
   if (dv) o = D(`M40 ${y + h}H560`, 'gl') + rc({ x, y, w, h: h - so - 30 }, 'gf') + rc({ x: x + 4, y: y + h - so - 30, w: w - 8, h: so + 30 }, 'gt');
   else {
-    const [n, , , st] = NOSIC[S.host], svis = pl.h > pl.w, vp = S.host === 'bokL' || S.host === 'p1' ? !S.strana : !!S.strana, hx = vp ? pl.x + pl.w + 16 : pl.x - 8;
-    o = rc(pl, 'gf') + T(300, pl.y - 10, `${n}, ${st[S.strana || 0].toLowerCase()} strana`, 'ktt') + (svis ? [0.17, 0.5, 0.76].map((q) => D(`M${pl.x} ${pl.y + pl.h * q}h${pl.w}`, 'hd')).join('') + `<text x="${hx}" y="${pl.y + pl.h / 2}" transform="rotate(-90 ${hx} ${pl.y + pl.h / 2})" text-anchor="middle" class="ktt">přední hrana</text>` : T(300, pl.y + pl.h + 18, 'přední hrana', 'ktt'));
+    const [n, , , st] = NOSIC[S.host], svis = pl.h > pl.w, vp = /bokL$|^p1$/.test(S.host) ? !S.strana : !!S.strana, hx = vp ? pl.x + pl.w + 16 : pl.x - 8;
+    const str = `${st[S.strana || 0].toLowerCase()} strana`;
+    if (S.host === 'zed') o = rc(pl, 'gf') + D(`M${pl.x - 24} ${pl.y + pl.h}h${pl.w + 48}`, 'gl') + rc({ x: pl.x + pl.w - 200, y: pl.y + pl.h - 180, w: 200, h: 180 }, 'gt') + T(pl.x + pl.w - 100, pl.y + pl.h - 84, 'Komoda S02', 'ktt') + T(300, pl.y - 10, 'Stěna místnosti', 'ktt');
+    else if (S.host === 'zada') o = rc(pl, 'gf') + T(300, pl.y - 10, `Záda, ${str}`, 'ktt') + [0.36, 0.7].map((q) => D(`M${pl.x + pl.w * q} ${pl.y}v${pl.h}`, 'hd')).join('');
+    else o = rc(pl, 'gf') + T(300, pl.y - 10, `${S.host.startsWith('k2') ? 'Komoda S02: ' : ''}${S.host.startsWith('k2') ? n.toLowerCase() : n}, ${str}`, 'ktt') + (svis ? [0.17, 0.5, 0.76].map((q) => D(`M${pl.x} ${pl.y + pl.h * q}h${pl.w}`, 'hd')).join('') + `<text x="${hx}" y="${pl.y + pl.h / 2}" transform="rotate(-90 ${hx} ${pl.y + pl.h / 2})" text-anchor="middle" class="ktt">přední hrana</text>` : T(300, pl.y + pl.h + 18, 'přední hrana', 'ktt'));
   }
   if (dv) o += DV.map((q) => rc(q, 'gf') + rc({ x: q.x + 22, y: q.y + 22, w: q.w - 44, h: q.h - 44 }, 'gt')).join('') + rc({ x: 292, y: 215, w: 2.4, h: 36 }, 'hn2') + rc({ x: 305.600, y: 215, w: 2.4, h: 36 }, 'hn2');
+  for (const [i, q] of S.hot.entries()) if (q.host === S.host && q.strana === S.strana) o += q.id === 'panel' ? panKr(q, q.p, osaX, 0, S.arm ? '' : i) : '';
   const kr = (p, cls) => {
+    if (a.id === 'panel') return `<g class="${cls}">${panKr(a, p, osaX, 1, S.arm ? '' : 'd')}</g>`;
     const [dw, dh] = [a.w / MM, a.h / MM], sp = a.roz / MM, n = a.poc;
     let r = '';
     for (let i = 0; i < n; i++) r += dilKr(a.id, p.x, p.y + (i - (n - 1) / 2) * sp, dw, dh, a.rot, a.zrc, cls);
@@ -153,7 +193,59 @@ function skrinDil() {
   if (S.arm === 'ai' && POS) o += `<g pointer-events="none">${rc(prichyt(POS).d, 'bunka on')}${kr(prichyt(POS), 'poloduch')}</g>`;
   else if (a.p) o += kr(a.p, '');
   o += dv ? kotaH(x, x + w, y + h + 34, '1 800') + kotaV(y, y + h, x - 26, '2 250') : kotaH(pl.x, pl.x + pl.w, pl.y + pl.h + 44, mm(pl.w)) + kotaV(pl.y, pl.y + pl.h, pl.x - 34, mm(pl.h));
-  return ['0 0 600 550', o, dl];
+  return [S.host === 'zed' ? '-70 -40 740 640' : '0 0 600 550', o, dl];
+}
+
+/* Mezera mezi dvěma kusy: dětská stěna ze tří skříněk. Míry v cm, šikmý pohled jako u lavice. */
+const MODULY = [['Skříňka s dvířky', 0, 60, 'P'], ['Zásuvky', 165, 50, 'Z'], ['Regál', 285, 50, 'R']], MH = 150, MD = 45;
+const MEZERY = [[60, 105], [215, 70]], MQ = [18, 352, 1.6];
+/** Do které mezery ukazuje kurzor (−1 = do žádné). */
+const kteraMez = (p) => (p ? MEZERY.findIndex(([x, w]) => (p.x - MQ[0]) / MQ[2] > x && (p.x - MQ[0]) / MQ[2] < x + w) : -1);
+const sirkaMez = (m) => m.w || MEZERY[m.g][1] * 10;
+const meziNovy = (k, g) => { const s = S.mezi.find((q) => q.g === g && q.k === 'sedakMezi'); return { id: 'm' + NOVE++, k, g, vz: S.v.vzor, n: 1, w: 0, t: 60, hl: 450, v: k === 'sedakMezi' ? 420 : s ? s.v : 420, vy: 600, dd: 0 }; };
+function vzorSedu(q, z, x, w, zz, d) {
+  const ln = (a, b) => q.ln([x + a[0], a[1], zz], [x + b[0], b[1], zz], 'cl'), n = Math.max(2, Math.round(w / 14)), r = [];
+  if (/svisle|ctverce/.test(z) && z !== 'kosoctverce') for (let i = 1; i < n; i++) r.push(ln([(w * i) / n, 0], [(w * i) / n, d]));
+  if (z === 'vodorovne' || z === 'ctverce') for (const j of [0.33, 0.66]) r.push(ln([0, d * j], [w, d * j]));
+  if (z === 'kosoctverce') for (let i = 0; i < n; i++) for (const j of [0, 0.5]) { const a = (w * i) / n, b = (w * (i + 1)) / n; r.push(ln([a, d * j], [b, d * (j + 0.5)]) + ln([b, d * j], [a, d * (j + 0.5)])); }
+  if (z === 'lem') r.push(ln([3, 4], [w - 3, 4]) + ln([w - 3, 4], [w - 3, d - 4]) + ln([w - 3, d - 4], [3, d - 4]) + ln([3, d - 4], [3, 4]));
+  return r.join('');
+}
+function meziKr(q, m) {
+  const [x0, sir] = MEZERY[m.g], W = sirkaMez(m) / 10, x = x0 + (sir - W) / 2, t = m.t / 10, f = W / m.n, z = m.vz.slice(3);
+  let r = '';
+  for (let i = 0; i < m.n; i++) {
+    const a = x + i * f + 0.3, w = f - 0.6;
+    if (m.k === 'sedakMezi') { const d = m.hl / 10, v = m.v / 10; r += (i || m.dd ? '' : q.box(x, 0, v - t - 1.8, W, d, 1.8, 'n')) + q.box(a, 0, v - t, w, d, t, 'c') + vzorSedu(q, z, a, w, v, d); }
+    else { const b = m.v / 10, h = m.vy / 10, y = MD - t; r += q.box(a, y, b, w, t, h, 'c') + calo(z, ...q.p(a, y, b + h), w * MQ[2], h * MQ[2], 1.6); }
+  }
+  return r;
+}
+function mezera() {
+  const q = O(...MQ), s = S.sel?.k === 'mezi' && S.mezi.find((m) => m.id === S.sel.id), g = F[S.arm]?.[2] === 'mezi' ? kteraMez(POS) : -1, k = MQ[2];
+  const nove = g < 0 ? null : meziNovy(S.arm, g);
+  const skr = ([, x, w, d]) => {
+    const [ax, ay] = q.p(x, 0, MH), r = { x0: ax + 2, y0: ay + 2, x1: ax + w * k - 2, y1: MQ[1] - 14 }, st = (ay + MQ[1]) / 2;
+    return q.box(x, 0, 0, w, MD, MH, 'g') + (d === 'Z' ? celoKresba({ ...r, y0: st, druh: 'Z' }, 'gf') + rc({ x: r.x0 + 3, y: r.y0 + 2, w: w * k - 10, h: st - r.y0 - 6 }, 'gt') : d === 'P' ? celoKresba({ ...r, druh: 'P' }, 'gf') + `<g class="seda">${calo('hladke', ax + w * k / 2 - 30, ay + 26, 60, 60, 1.4)}</g>` : [0, 1, 2, 3].map((i) => rc({ x: r.x0 + 3, y: r.y0 + 2 + i * 55, w: w * k - 10, h: 50 }, 'gt')).join(''));
+  };
+  let o = D(`M6 ${MQ[1]}H594`, 'gl');
+  MODULY.forEach((m, i) => {
+    o += skr(m);
+    const [x, w] = MEZERY[i] || [];
+    if (!w) return;
+    if (S.arm && g === i) o += rc({ x: q.p(x, 0, 0)[0], y: q.p(0, 0, MH)[1], w: w * k, h: MH * k }, 'bunka on', 'pointer-events="none"');
+    for (const kk of ['operakMezi', 'sedakMezi']) for (const m2 of [...S.mezi, ...(nove && !S.mezi.some((z) => z.g === g && z.k === S.arm) ? [nove] : [])]) if (m2.g === i && m2.k === kk) o += `<g class="${m2 === nove ? 'poloduch' : m2 === s ? '' : 'seda'} klik"${m2 === nove ? ' pointer-events="none"' : ` data-s="mezi:${m2.id}"`}>${meziKr(q, m2)}</g>`;
+  });
+  const a = nove || s;
+  if (a) {
+    const [x] = MEZERY[a.g], hl = a.k === 'sedakMezi' ? 0 : MD - a.t / 10, X = q.p(x, hl, 0)[0], y = (c) => q.p(0, hl, c / 10)[1];
+    o += a.k === 'sedakMezi' ? kotaV(y(a.v), MQ[1], n1(X + 24), mm(a.v / MM), 'akt') : kotaV(y(a.v + a.vy), y(a.v), n1(X - 7), mm(a.vy / MM), 'akt');
+  }
+  o += M.body.filter((b) => b.ku).map((b) => bodKr(b, 'nf')).join('');
+  if (S.arm && POS && F[S.arm]?.[2] !== 'mezi' && F[S.arm]) o += `<g pointer-events="none">${bodKr({ ...POS, n: F[S.arm][0] }, 'duch')}</g>`;
+  const X = (c) => MQ[0] + c * k;
+  o += MODULY.map(([, x, w]) => kotaH(X(x), X(x + w), MQ[1] + 30, mm((w * 10) / MM))).join('') + MEZERY.map(([x, w], i) => kotaH(X(x), X(x + w), MQ[1] + 30, mm((w * 10) / MM), a?.g === i ? 'akt' : '')).join('') + kotaH(X(0), X(335), MQ[1] + 56, '3 350');
+  return ['0 0 600 430', o];
 }
 
 /* Stůl, lavice, sestava, půdorys */

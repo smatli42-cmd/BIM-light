@@ -19,6 +19,7 @@ const F = {
   volna: ['Volná deska', '', 'h'], rozdelit: ['Rozdělit desku', '', '.'], vyrez: ['Otvor nebo výřez', '', '.'], vyrezT: ['Výřez podle předmětu', '', '.'], obrys: ['Vlastní obrys', '', '.'],
   hrana: ['Profil hrany', '', '.'], ohyb: ['Ohýbaná deska', '', '.'], lamely: ['Latě a lamely', '', '.'], listaK: ['Profil kolem', 'sokl, římsa', '!Profil obejde korpus po vybraných hranách.'], listaD: ['Profil po dráze', 'dráhu nakreslíte', '.'], trojuh: ['Trojúhel­níková podpěra', '', '.'],
   ca_hladke: ['Hladké', '', '='], ca_lem: ['Hladké s lemem', '', '='], ca_svisle: ['Svislé kanály', '', '='], ca_vodorovne: ['Vodorovné kanály', '', '='], ca_ctverce: ['Prošité čtverce', '', '='], ca_kosoctverce: ['Koso­čtverce', 's knoflíky', '='], ca_usak: ['Ušák', 'můj díl z AI', '='],
+  calDeska: ['Celá deska', 'bok, dvířka, sedák', '='], calPanel: ['Panel', 'kus s vlastní mírou', '='], sedakMezi: ['Sedák mezi skříně', '', 'mezi'], operakMezi: ['Opěrák mezi skříně', '', 'mezi'], panelZed: ['Panel na stěnu', '', '='], panel: ['Čalouněný panel', '', 'ai'],
   konzole: ['Konzole L', '', '.'], konzoleV: ['Ohýbaná konzole', '', '.'], trny: ['Skryté trny', '', '.'], hacky: ['Háčky', '', '.'], vesLista: ['Věšáková lišta', '', '.'], zrcadlo: ['Zrcadlo', '', '.'], policka: ['Polička na desce', '', '.'],
   led: ['LED pásek', '', '.'], pruchodka: ['Kabelová průchodka', 'ø 60', '.'], blokZas: ['Blok zásuvek', 'do desky', '.'], zasBok: ['El. zásuvka v boku', '', '.'], zlab: ['Kabelový žlab', '', '.'], zasPod: ['Zásuvka pod desku', '500 × 400', '.'], predmet: ['Předmět', 'z knihovny i z AI', '.'],
   trouba: ['Trouba', '', '.'], mikro: ['Mikrovlnka', '', '.'], kompakt: ['Kompaktní trouba', '', '.'], ohrev: ['Zásuvka na ohřev', '', '.'], kavovar: ['Kávovar', '', '.'], mycka: ['Myčka', '', '.'], lednice: ['Lednice', '', '.'], varna: ['Varná deska', '', '.'], drez: ['Dřez', '', '.'], umyvadlo: ['Umyvadlo', '', '.'], digestor: ['Digestoř', '', '.'],
@@ -46,7 +47,7 @@ const G = {
   vzhled: ['Vzhled čel', 'vzhled', 'styl, sklo, lamely', [['Styl', 'st_hladke st_ramova st_cep st_sklo st_lamely st_celosklo', 'styl'], ['Usazení na korpusu', 'pantN pantP pantV', 'pant']], 'styl'],
   uchytky: ['Úchytky', 'uch_madlo', 'druh a poloha', [['Druh', 'uch_madlo uch_knoflik uch_lista uch_tlacny uch_bez uch_tremen uch_knopek', 'uchytka'], ['Kde na čele', 'uchSvis uchNah uchStr uchDol', 'uchP']], 'uchytka'],
   desky: ['Desky a tvary', 'desky', 'deska k ploše, výřez, ohyb', [['Přidat desku', 'deskaPl volna zdvojit ohyb lamely trojuh'], ['Upravit desku', 'vyrez vyrezT rozdelit obrys hrana listaD']]],
-  calouneni: ['Čalounění', 'calouneni', 'sedák, opěrák, dvířka', [['Vzor – pak ukažte plochu', 'ca_hladke ca_lem ca_svisle ca_vodorovne ca_ctverce ca_kosoctverce ca_usak', 'vzor']], 'kamCal'],
+  calouneni: ['Čalounění', 'calouneni', 'sedák, opěrák, dvířka', [['Vzor – pak ukažte plochu', 'ca_hladke ca_lem ca_svisle ca_vodorovne ca_ctverce ca_kosoctverce ca_usak', 'vzor'], ['Co čalounit', 'calDeska calPanel', 'calKam'], ['Mezi skříně a na stěnu', 'sedakMezi operakMezi panelZed']], 'kamCal'],
   kovani: ['Doplňky', 'kovani', 'konzole, LED, háčky', [['Na desku zespodu', 'konzole konzoleV trny led zlab zasPod'], ['Na čelo a bok', 'hacky vesLista zrcadlo policka zasBok'], ['Na desku shora', 'pruchodka blokZas predmet']]],
   vestavby: ['Vestavby', 'trouba', 'spotřebiče, dřez', [['Do přihrádky', 'trouba mikro kompakt ohrev kavovar lednice mycka integr'], ['Pracovní deska a na ni', 'pracDeska varna drez umyvadlo digestor']]],
   sokl: ['Sokl a nohy', 'soklN', 'sokl, nožky, kolečka', [['Spodek skříně', 'sokl0 soklZ soklP soklN soklProf nozky kolecka nohySoustr podAi', 'sokl']], 'sokl'],
@@ -60,7 +61,7 @@ const G = {
   doplnky: ['Doplňky desky', 'zasPod', 'zásuvka, průchodka', [['Klikněte do desky stolu', 'pruchodka blokZas zasPod zlab led predmet']]],
   // sestava
   kusy: ['Kusy', 'pridatKus', 'přidat skříňku', [['Přidat', 'pridatKus existS sloucitS']], 'kusy'],
-  spolecne: ['Společné díly', 'sKryci', '', [['Ukažte první a poslední kus', 'sKryci sSokl sBok sZada sLista sedak operak vlastniS']]],
+  spolecne: ['Společné díly', 'sKryci', '', [['Ukažte první a poslední kus', 'sKryci sSokl sBok sZada sLista sedak operak vlastniS'], ['Do mezery mezi kusy', 'sedakMezi operakMezi']]],
   pracdeska: ['Pracovní deska', 'pracDeska', 'rohy, spoje, výřezy', [['Deska', 'pracDeska presah deskaRoh vyrez'], ['Spoj v rohu', 'spojP spojT spojR', 'spoj']], 'presah'],
 };
 const KATALOG = {
@@ -81,6 +82,7 @@ const VYBER = {
   bok: ['K boku', 'deskaPl vyrez zasBok hacky vesLista zrcadlo listaK hrana obrys', 'calouneni kovani aidily'],
   tyc: ['K tyči', 'tyc2 policeP'],
   calouneni: ['K čalounění', 'sedak operak'],
+  panel: ['K panelu', 'calPanel panelZed sedakMezi operakMezi'], mezi: ['Do mezery', 'sedakMezi operakMezi calPanel panelZed'],
   dil: ['K dílu', ''], celo: ['Na čelo', 'jenDv st_ramova st_sklo hacky zrcadlo vesLista', 'uchytky calouneni aidily'],
   podnozS: ['K podnoži', 'zlab', 'aidily'], deskaS: ['Na desku', 'pruchodka blokZas zasPod zlab led predmet vyrez hrana', 'calouneni'],
   spolecny: ['Vedle dílu', 'sKryci sSokl sBok sZada sLista'],
@@ -101,4 +103,12 @@ const NOSIC = {
   dvere: ['Dvířka', 890, 2010, ['Vnější', 'Vnitřní']], bokL: ['Levý bok', 600, 2250, ['Vnější', 'Vnitřní']], bokP: ['Pravý bok', 600, 2250, ['Vnější', 'Vnitřní']],
   p1: ['Příčka 1', 560, 2134, ['Levá', 'Pravá']], strop: ['Strop', 1764, 560, ['Horní', 'Spodní']], dno: ['Dno', 1764, 560, ['Spodní', 'Horní']],
   stul: ['Deska stolu', 1600, 800, ['Horní', 'Spodní']], operak: ['Opěrák lavice', 1520, 660, ['Přední', 'Zadní']],
+  zada: ['Záda', 1764, 2134, ['Vnitřní', 'Vnější']], police: ['Pevná police', 650, 560, ['Horní', 'Spodní']],
+  k2bokL: ['Levý bok', 450, 900, ['Vnější', 'Vnitřní']], k2bokP: ['Pravý bok', 450, 900, ['Vnější', 'Vnitřní']], k2horni: ['Horní deska', 1000, 450, ['Horní', 'Spodní']], zed: ['Stěna', 3000, 2600, ['Líc']],
 };
+/* Čalouněný panel jde na kterýkoli kus: [název kusu, jeho desky]. Které kusy jsou po ruce, záleží na tom, odkud se přišlo. */
+const PKUSY = {
+  s01: ['Šatní skříň S01', ['bokL', 'bokP', 'p1', 'dvere', 'zada', 'police', 'strop', 'dno']], s02: ['Komoda S02', ['k2bokL', 'k2bokP', 'k2horni']],
+  stul: ['Pracovní stůl N02', ['stul']], lava: ['Lavice N05', ['operak']], zed: ['Stěna místnosti', ['zed']],
+};
+KATALOG.mezera = KATALOG.sestava; NASTAV.mezera = NASTAV.sestava;
