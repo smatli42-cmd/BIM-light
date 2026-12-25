@@ -19,12 +19,20 @@ export const HELP: Readonly<Record<string, FieldHint>> = {
   place: ['Osazení v tloušťce stěny', 'od kterého líce se poloha rámu měří; čárkovaně vztažný líc.'],
   off: ['Odsazení', 'posun rámu od zvoleného líce dovnitř stěny.'],
   overlap: [
-    'Přesah zateplení přes rám',
-    'o kolik zateplení překrývá rám; praxe doporučuje nejméně 30 až 40 mm.',
+    'Zateplení přes rám na stranách',
+    'o kolik zateplení překrývá rám vlevo a vpravo; praxe doporučuje nejméně 30 až 40 mm.',
+  ],
+  overlaptop: [
+    'Zateplení přes rám nahoře',
+    'o kolik zateplení překrývá rám v nadpraží; prázdné = stejně jako na stranách, 0 = vůbec.',
   ],
   'overlap insreveal': [
-    'Zateplení v ostění',
+    'Zateplení v ostění na stranách',
     'nejmenší tloušťka zateplení v ostění, když je rám hlouběji než zateplení; 0 = jako přes rám.',
+  ],
+  'overlaptop insrevealtop': [
+    'Zateplení v ostění nahoře',
+    'totéž v nadpraží; prázdné = stejně jako na stranách, 0 = jako přes rám nahoře.',
   ],
   revex: ['Ostění vně', 'rovné, zalomené (otvor u líce širší) nebo šikmé; míra na stranu a hloubka od líce.'],
   'revex revexw': [

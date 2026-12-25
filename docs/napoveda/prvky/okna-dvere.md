@@ -92,8 +92,9 @@ Vyzkoušej na [ukázce členění](ukazka:editor-typu-okna-2).
 **Info panel** vybraného okna, dveří i střešního okna:
 
 - Nahoře je obrázek kusu; najetí na pole přepne pohled a míru ukáže oranžově.
-- *Tento kus* mění jen vybrané kusy: typ, parapet, otevírání (**mezerník** = levé ↔ pravé), zateplení přes rám, stav.
+- *Tento kus* mění jen vybrané kusy: typ, parapet, otevírání (**mezerník** = levé ↔ pravé), stav.
   Víc kusů s různou hodnotou ukáže „— různé —“ a nic se nezapíše, dokud hodnotu nezadáš.
+- *Ostění a zateplení* má zateplení přes rám a v ostění jen pro vybrané kusy, na stranách a nahoře zvlášť.
 - *Typ* je jen ke čtení: **Upravit typ…** otevře Editor typů, **Kopie typu pro tento kus** založí nový typ a dá ho
   jen vybraným kusům.
 - *Označení* má číslo okna, přečíslování a typ popisky; *Zobrazení* skrytí, seskupení a kreslení v půdorysu.
@@ -112,7 +113,7 @@ klik do půlky zbytku → **Esc** → klik na krajní pole → *otvíravě-sklop
 - **Co v popisce stojí a jak vypadá**, určuje její typ; v info boxu jde vybrat jiný a otevřít jeho úpravu:
   [Popisky prvků](napoveda:popisky-prvku).
 - **Zateplení přes rám:** vnější izolace stěny přesahuje přes rám okna (výchozí 30 mm) v půdorysu, řezu i 3D;
-  hodnota je v info panelu okna (*Zateplení přes rám*) a v typu.
+  hodnota je v info panelu okna (*Ostění a zateplení*) a v typu, na stranách a nahoře zvlášť.
 - Pro AI: `opening.setTag`, `opening.renumberTags`, `opening.setTagOffset`, `opening.setInsulationOverlap`;
   označení a přetažení vrací `window.list`. Vyzkoušej na [ukázce popisek](ukazka:okna-popisky).
 
@@ -121,20 +122,29 @@ klik do půlky zbytku → **Esc** → klik na krajní pole → *otvíravě-sklop
 Vrstvy stěny pokračují do ostění až k rámu – i u oblouku, zkosení a zalomeného ostění. Stejně je ukáže
 půdorys, řez, pohled i 3D a jejich plocha je ve výkazu.
 
+**Kde se to nastavuje:** celý typ v *Editor typů › Okna a dveře › Osazení a ostění*, jen jeden kus v panelu vybraného
+okna v sekci *Ostění a zateplení* (odkaz dole v ní otevře typ rovnou na správném místě), které vrstvy se zalamují
+v typu stěny.
+
 - **Které vrstvy se zalomí**, říká typ stěny: *Editor typů › Stěny › Skladba*, rozbalená vrstva, *Zalomit do
   ostění* (auto / ano / ne). *Auto* = omítka u líce a vnější zateplení ano, jádro a vnitřní izolace ne. Stěna se
   soklem použije v ostění vrstvy toho pásu, kterým okno prochází.
 - **Napojení na okno nebo dveře** je v typu okna, sekce *Osazení a ostění*: *Vrstvy stěny vně / uvnitř*
   (podle stěny / nezalamovat), *Zateplení přes rám* a *Zateplení v ostění* – nejmenší tloušťka zateplení, když je
   rám hlouběji než zateplení stěny (0 = stejná jako přes rám).
-- **Jen jedno okno:** vyber ho, sekce *Tento kus* má stejná pole; *z typu* přepis zruší.
+- **Na stranách a nahoře zvlášť:** obojí má druhé pole *nahoře* pro nadpraží. Prázdné = stejné jako na stranách,
+  0 = nahoře zateplení rám nepřekrývá. Najetí na pole *nahoře* ukáže řez, na pole *na stranách* půdorys. U půlkruhu
+  tloušťka od paty k vrcholu plynule přejde, nízký oblouk má horní míru celý; kulaté okno má jednu míru dokola. Dole
+  zateplení není, je tam parapet.
+- **Jen jedno okno:** vyber ho, sekce *Ostění a zateplení* má stejná pole; vymazané pole platí zase podle typu.
 - **Skrýt nebo přebarvit v jednom výkresu:** *Nastavení zobrazení › Okna* (nebo *Dveře*) › *Omítka v ostění* a
   *Zateplení v ostění*. Mění jen kresbu, 3D a výkaz zůstanou.
 - **Plochy:** výkaz oken má sloupce *Povrch v ostění vně / uvnitř* a *Zateplení v ostění*; povrchy místností
   počítají ostění od líce omítky k rámu.
 
 **Typický postup:** okno je zapuštěné do zdiva a ostění chceš zateplit 40 mm → *Upravit typ…* → *Osazení a
-ostění* → *Zateplení v ostění* 40. Pro AI `opening.setReveal`, `windowType.update` › `insulationReveal`, `revealWrap`,
+ostění* → *Zateplení v ostění na stranách* 40, nahoře se bere totéž. Pro AI `opening.setReveal` (`overlapTop`,
+`insulationTop`), `windowType.update` › `insulationReveal`, `insulationOverlapTop`, `insulationRevealTop`, `revealWrap`,
 `wallType.updateLayer` › `reveal`, dotaz `opening.reveal`. Vyzkoušej na [ukázce ostění](ukazka:osteni).
 
 ## Co je vidět – směr otevírání, kování, parapety, popis

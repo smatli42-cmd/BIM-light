@@ -49,6 +49,7 @@ test(`${M} / 7: najetí na Parapet přepne na řez s mírou; změna platí jen p
   await expect(page.getByTestId('fp-preview')).toHaveAttribute('data-by', 'field');
   await fill(page, 'window-sill', '700');
   expect((await placed(page, 'O2')).map((o) => o.sill)).toEqual([700, 900, 900, 900, 900, 900]);
+  await page.getByTestId('fp-sec-reveal-head').click();
   await fill(page, 'window-insulation-overlap', '10');
   await fill(page, 'window-insulation-overlap', '');
   expect((await placed(page, 'O2'))[0]!.fill!.insulationOverlap).toBeUndefined();

@@ -62,7 +62,7 @@ test(`${M} / 5.1: najetí na pole přepne pohled a zvýrazní míru, psaní pře
   await page.getByTestId('tf-overlap').hover();
   expect(await view(page)).toBe('pl');
   await expect(page.locator('.ts-stage .hot').first()).toBeAttached();
-  await expect(page.getByTestId('type-hint')).toContainText('Přesah zateplení přes rám – ');
+  await expect(page.getByTestId('type-hint')).toContainText('Zateplení přes rám na stranách – ');
   await page.getByTestId('type-search').hover();
   await expect.poll(() => view(page)).toBe('el');
   // Rozepsaná hodnota jen kreslí; model změní Enter, Ctrl+Z ji vrátí a okno zůstane otevřené.

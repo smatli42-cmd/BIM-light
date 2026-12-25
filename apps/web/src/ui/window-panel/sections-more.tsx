@@ -134,7 +134,7 @@ export function hostSection(
   return {
     id: 'host',
     icon: 'place-under',
-    title: 'Podlaha a ostění',
+    title: 'Podlaha a tvar otvoru',
     sum: words.filter(Boolean).join(' · '),
     body: <HostBody s={s} list={list} ops={ops} show={{ doors, floor, arc }} />,
   };

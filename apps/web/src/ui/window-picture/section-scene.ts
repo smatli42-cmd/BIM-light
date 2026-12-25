@@ -68,13 +68,13 @@ function wallAbove(c: SectionScene): string {
   const pts = (a: number, b: number, to = far) => layerPolygon(edge, a, b, to).map(([u, v]) => m(v, top + u));
   let out = '';
   if (d.plaster) out += poly('pl', pts(0, d.plaster));
-  if (d.insulation) out += hatched(pts(d.plaster, d.c0), c.id, 'i', 'overlap layers');
+  if (d.insulation) out += hatched(pts(d.plaster, d.c0), c.id, 'i', 'overlaptop layers');
   if (lintel) {
     out += hatched(pts(d.c0, d.c1, lintel), c.id, 'c', 'lin linh linbear linmat');
     out += box(c, 'ws', [d.c0, d.c1], [top + lintel, top + far], 'core', 'm');
   } else out += hatched(pts(d.c0, d.c1), c.id, 'm', 'core');
   const strip = revealStrip(t, d, 'top')?.map(([u, v]) => m(v, top + u));
-  if (strip) out += hatched(strip, c.id, 'i', 'overlap layers');
+  if (strip) out += hatched(strip, c.id, 'i', 'overlaptop layers');
   return out + poly('pl', pts(d.c1, d.total));
 }
 

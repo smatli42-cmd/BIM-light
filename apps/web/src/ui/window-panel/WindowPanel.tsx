@@ -9,12 +9,16 @@ import { NewPanel } from './NewPanel.tsx';
 import type { NewKind, Piece } from './pieces.ts';
 import { SelectedPanel } from './SelectedPanel.tsx';
 
+const OWN = 'jen u těchto kusů; prázdné pole = podle typu.';
+
 /** Stejné věty jako Editor typů; pole kusu říkají, že typ nemění. */
 const PANEL_HELP: Readonly<Record<string, FieldHint>> = {
   ...HELP,
   sill: ['Výška nad podlahou', 'spodní hrana otvoru (parapet) nebo střešního okna; typ se nezmění.'],
-  overlap: ['Zateplení přes rám', 'jen u těchto kusů; prázdné pole = podle typu.'],
-  'overlap insreveal': ['Zateplení v ostění', 'jen u těchto kusů; prázdné pole = podle typu.'],
+  overlap: ['Zateplení přes rám na stranách', OWN],
+  overlaptop: ['Zateplení přes rám nahoře', OWN],
+  'overlap insreveal': ['Zateplení v ostění na stranách', OWN],
+  'overlaptop insrevealtop': ['Zateplení v ostění nahoře', OWN],
   op: [
     'Otevírání tohoto kusu',
     'levé nebo pravé při pohledu zevnitř; obrátit = otevírat na druhou stranu stěny.',

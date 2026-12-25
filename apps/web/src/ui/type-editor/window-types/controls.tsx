@@ -37,6 +37,36 @@ export function Num({ c, id }: { c: TypeCtx; id: NumId }) {
   );
 }
 
+/** Horní míra zateplení: prázdné pole = stejná jako na stranách (`own` = vlastní hodnota typu). */
+export function TopNum({
+  c,
+  id,
+  own,
+}: {
+  c: TypeCtx;
+  id: 'overlapTop' | 'insRevealTop';
+  own: number | undefined;
+}) {
+  const f = numDef(id);
+  const typed = c.typed(id);
+  const [clear] = Object.keys(f.patch(0, c.t));
+  return (
+    <Row label={labelOf(id, c.t)} k={f.k} v={viewOf(id, c.t)}>
+      <NumField
+        testid={fieldName(id)}
+        value={typed ?? f.get(c.t)}
+        onSet={(v) => c.set(f.patch(v, c.t))}
+        empty={{
+          text: 'jako strany',
+          words: true,
+          on: own === undefined && typed === undefined,
+          onClear: () => c.set({ [clear as string]: null }),
+        }}
+      />
+    </Row>
+  );
+}
+
 /** Dlaždice s názvy z options.ts; `draw` = obrázek volby, `patch` = zápis. */
 export function Choice<T extends string>(p: {
   c: TypeCtx;

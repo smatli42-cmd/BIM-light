@@ -10,11 +10,13 @@ export type WindowChoice =
   /** `from` = šablona, ze které typ vznikl: zmizí-li typ krokem Zpět, vkládá se dál ona. */
   | { readonly typeId: Id; readonly from?: string };
 
+type Requested = 'grid' | 'dims' | 'place';
+
 interface WindowUi {
   choice: Record<WindowKind, WindowChoice>;
   mirror: boolean;
   /** Sekce, kterou má okno Editoru typů při příštím vykreslení otevřít. */
-  section: 'grid' | 'dims' | null;
+  section: Requested | null;
   /** Je v Editoru typů otevřené členění? */
   gridOpen: boolean;
   /** Parapet dalších vložených oken (null = výchozí z typu). */
@@ -61,7 +63,7 @@ export function choiceSize(s: Session, kind: WindowKind): { width: number; heigh
   return tpl ?? { width: 900, height: 1200, sill: kind === 'door' ? 0 : 900 };
 }
 
-function openTypes(s: Session, typeId: Id, section: 'grid' | 'dims') {
+function openTypes(s: Session, typeId: Id, section: Requested) {
   const u = windowUi(s);
   u.section = section;
   u.gridOpen = section === 'grid';
@@ -72,6 +74,9 @@ function openTypes(s: Session, typeId: Id, section: 'grid' | 'dims') {
 
 /** Úprava členění okna: Editor typů otevřený na sekci Členění (dvojklik, Ctrl+T, „Upravit graficky“). */
 export const openWindowEditor = (s: Session, typeId: Id) => openTypes(s, typeId, 'grid');
+
+/** Editor typů otevřený na sekci Osazení a ostění (odkaz z info panelu okna). */
+export const openWindowReveal = (s: Session, typeId: Id) => openTypes(s, typeId, 'place');
 
 /** Co je z typu okna otevřené: členění (`graphic`), jiná sekce Editoru typů (`types`), nebo nic. */
 export function openWindowEditorKind(s: Session): { open: 'graphic' | 'types' | 'none'; typeId: Id | null } {

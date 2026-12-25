@@ -1,6 +1,5 @@
 // Souhrny sekcí typu okna / dveří (docs/maketa-editor-typu.md, pravidlo 3): co je nastavené, aniž se sekce otevře.
 import {
-  DEFAULT_INSULATION_OVERLAP,
   HANDLE_NAMES,
   liningOf,
   OPERATION_NAMES,
@@ -13,6 +12,7 @@ import {
 } from '@bim-light/core';
 import { mm } from '../../field-picture/drawing.ts';
 import { fieldText } from '../../field-picture/NumField.tsx';
+import { overlapOf } from '../../window-picture/parts.ts';
 import { FLASHINGS, PLACES, PLANES, REVEALS, ROSETTES, SHAPES, nameIn } from './options.ts';
 
 const dot = (parts: readonly (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
@@ -57,10 +57,11 @@ export function placeSum(t: WindowType): string {
   const { ref, offset } = t.placement;
   const kind = (r: Reveal) => nameIn(REVEALS, r.kind);
   const off = offset ? ` ${offset < 0 ? '−' : '+'} ${mm(Math.abs(offset))}` : '';
-  const over = `zateplení přes rám ${mm(t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP)}`;
+  const [side, top] = [overlapOf(t), overlapOf(t, true)];
+  const over = `zateplení přes rám ${mm(side)}${top === side ? '' : ` / nahoře ${mm(top)}`}`;
   return dot([
     `${nameIn(PLACES, ref)}${off}`,
-    t.kind === 'window' && (t.frameless ? 'bezrámové' : over),
+    (t.kind === 'window' || top !== side) && (t.frameless ? 'bezrámové' : over),
     !t.frameless && `ostění ${kind(t.reveals.exterior)} / ${kind(t.reveals.interior)}`,
     Object.values(t.revealWrap ?? {}).includes('none') && 'vrstvy se nezalamují',
   ]);

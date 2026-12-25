@@ -3,7 +3,7 @@
 // (osazené na střed) stojí v příčce 140 s omítkou (docs/maketa-editor-typu.md, část 3).
 import type { Reveal, WindowType } from '@bim-light/core';
 import type { P2 } from '../field-picture/solids.ts';
-import { isFrameless, overlapOf } from './parts.ts';
+import { isFrameless, overlapOf, revealThickness } from './parts.ts';
 
 export interface WallDepths {
   /** Hranice vrstev od vnějšího líce: omítka, zateplení, jádro (c0..c1), celková tloušťka. */
@@ -52,22 +52,22 @@ export function wallDepths(t: WindowType): WallDepths {
 export type EdgeSide = 'left' | 'right' | 'top';
 
 /** O kolik zateplení přesahuje přes rám; 0 = rám leží před izolací, stěna ji nemá, nebo se nezalamuje. */
-const overFrame = (t: WindowType, d: WallDepths): number => {
-  const v = t.revealWrap?.exterior === 'none' ? 0 : overlapOf(t);
+const overFrame = (t: WindowType, d: WallDepths, side: EdgeSide): number => {
+  const v = t.revealWrap?.exterior === 'none' ? 0 : overlapOf(t, side === 'top');
   return v > 0 && d.insulation > 0 && d.front >= d.c0 - 1 ? v : 0;
 };
 
 /** Zateplení v ostění od hrany otvoru: přes rám, u hlouběji osazeného rámu aspoň zadaná tloušťka (jádro reveal/). */
-export function insulationPull(t: WindowType, d: WallDepths): number {
-  const over = overFrame(t, d);
+export function insulationPull(t: WindowType, d: WallDepths, side: EdgeSide): number {
+  const over = overFrame(t, d, side);
   const deep = d.insulation > 0 && d.front > d.c0 + 1 && !isFrameless(t) && t.revealWrap?.exterior !== 'none';
-  return Math.max(over > 0 ? t.joint + over : 0, deep ? (t.insulationReveal ?? 0) : 0);
+  return Math.max(over > 0 ? t.joint + over : 0, deep ? revealThickness(t, side === 'top') : 0);
 }
 
 /** Přesah přes rám pro kótu; 0, když zateplení v ostění drží jeho vlastní tloušťka. */
-export const insulationOver = (t: WindowType, d: WallDepths): number => {
-  const over = overFrame(t, d);
-  return over > 0 && insulationPull(t, d) <= t.joint + over ? over : 0;
+export const insulationOver = (t: WindowType, d: WallDepths, side: EdgeSide): number => {
+  const over = overFrame(t, d, side);
+  return over > 0 && insulationPull(t, d, side) <= t.joint + over ? over : 0;
 };
 
 /** Hloubka ostění od líce; 0 u zalomeného = až k rámu, šikmé jde k rámu vždy (window/cut.ts). */
@@ -91,7 +91,7 @@ export function openingEdge(t: WindowType, d: WallDepths, side: EdgeSide): P2[] 
   const { exterior: ex, interior: inn } = revealsAt(t, side);
   const outer = revealDepth(ex, d.front);
   const inner = d.total - revealDepth(inn, d.total - d.back);
-  const pull = -insulationPull(t, d);
+  const pull = -insulationPull(t, d, side);
   const u = (v: number): number => {
     let r = v < d.c0 && v < d.front ? pull : 0;
     if (v < outer && ex.kind === 'rebate') r += ex.width;
@@ -113,7 +113,7 @@ export function openingEdge(t: WindowType, d: WallDepths, side: EdgeSide): P2[] 
 
 /** Pruh zateplení v ostění mezi zateplením stěny a rámem (souřadnice u, d); null = rám není hlouběji. */
 export function revealStrip(t: WindowType, d: WallDepths, side: EdgeSide): P2[] | null {
-  const pull = insulationPull(t, d);
+  const pull = insulationPull(t, d, side);
   if (!pull || d.front <= d.c0 + 1) return null;
   const edge = openingEdge(t, d, side).filter(([, v]) => v >= d.c0 && v <= d.front);
   const points = edge.slice(edge[0]?.[1] === d.c0 && edge[1]?.[1] === d.c0 ? 1 : 0);

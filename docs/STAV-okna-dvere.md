@@ -397,7 +397,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 54. Editor typů, 2. část (2026-12-23, zapnuto natrvalo): grafický editor okna (body 34 a části F3 níže o „Editoru
     okna“ a info boxu Instance / Typ) nahradilo členění v náhledu Editoru typů a info panel; rozhodnutí 16–30
     v `docs/editor-typu-okna.md`.
-55. Ostění O1 (2026-12-25, náhled `nahledy/osteni`): stav před etapou a rozhodnutí 1–11 v `docs/osteni-o1.md`.
+55. Ostění O1 (2026-12-25, náhled `nahledy/osteni`): stav před etapou a rozhodnutí 1–17 v `docs/osteni-o1.md`;
+    zateplení nahoře zvlášť podle připomínky uživatele z téhož dne.
 
 ## Další krok (čeká na uživatele)
 

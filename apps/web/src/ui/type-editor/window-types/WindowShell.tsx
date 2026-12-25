@@ -133,7 +133,7 @@ function openRequested(s: Session) {
   const ui = windowUi(s);
   if (!ui.section) return;
   memory.only(ui.section);
-  memory.setTab('el');
+  memory.setTab(ui.section === 'place' ? 'pl' : 'el');
   ui.section = null;
 }
 

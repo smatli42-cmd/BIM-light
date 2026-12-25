@@ -44,6 +44,9 @@ function shownNums(t: WindowType): NumId[] {
     ...(['offset', 'overlap', 'revExW', 'revExD', 'revInW', 'revInD', 'lintelH', 'lintelBear'] as const),
     ...(['sillInOver', 'sillInSide', 'sillInTh', 'sillOutOver', 'sillOutSide', 'railing'] as const),
   ];
+  wallOnly.push('overlapTop', 'insReveal', 'insRevealTop');
+  // Rám v líci zateplení: tloušťka v ostění se neuplatní, říká to věta pod polem.
+  const deep = !t.roof && wallDepths(t).front > wallDepths(t).c0 + 1 && wallDepths(t).insulation > 0;
   const off: Partial<Record<NumId, boolean>> = {
     rise: !('rise' in t.shape),
     // Míra, kterou typ nepoužívá – pod polem je věta proč (sec-size, sec-hardware).
@@ -52,6 +55,9 @@ function shownNums(t: WindowType): NumId[] {
     sash: t.frame.sash === 0 || ['O5', 'O8'].includes(t.mark),
     joint: t.joint === 0,
     overlap: t.kind === 'door',
+    overlapTop: t.kind === 'door',
+    insReveal: !deep,
+    insRevealTop: !deep,
     handleH: t.hardware.handle === 'none' || !!t.roof,
     hinges: !!t.roof || ['O5', 'O8', 'D5', 'D7'].includes(t.mark),
     revExW: t.reveals.exterior.kind === 'straight',
@@ -75,7 +81,10 @@ describe(`${M}: kresby z dat typu`, () => {
       exterior: { ...byMark('O2').reveals.exterior, kind: 'rebate' as const, width: 60, depth: 80 },
       interior: { ...byMark('O2').reveals.interior, kind: 'splay' as const, width: 100 },
     };
-    const missing = [...types, { ...byMark('O2'), reveals }].flatMap((t) =>
+    // Zapuštěný rám: pruh zateplení v ostění má svou tloušťku na stranách i nahoře.
+    const place = { ref: 'core' as const, offset: 80 };
+    const deep = { ...byMark('O2'), placement: place, insulationReveal: 20, insulationRevealTop: 25 };
+    const missing = [...types, { ...byMark('O2'), reveals }, deep].flatMap((t) =>
       shownNums(t)
         .filter((id) => !keysOf(draw(t, viewOf(id, t))).has(numDef(id).k.split(' ').at(-1) ?? ''))
         .map((id) => `${t.mark} ${id} (${viewOf(id, t)})`),
@@ -130,5 +139,20 @@ describe('navrh-nastaveni-zobrazeni / O1: zateplení v ostění v náhledu typu'
     expect(width({ ...t, placement: { ref: 'core', offset: 0 } })).toBe(0);
     expect(width({ ...t, revealWrap: { exterior: 'none' } })).toBe(0);
     expect(draw({ ...t, insulationReveal: 0 }, 'pl')).not.toBe(draw(t, 'pl'));
+  });
+
+  it('navrh-nastaveni-zobrazeni / O1 nahoře: horní míra mění jen řez a má v něm svou kótu; kulaté okno ji nemá', () => {
+    const same = (x: WindowType, v: string) => draw(x, v).replace(/wp\d+/g, 'wp');
+    const t: WindowType = { ...byMark('O2'), placement: { ref: 'core', offset: 0 } };
+    const top = { ...t, insulationOverlapTop: 70 };
+    expect(same(top, 'pl')).toBe(same(t, 'pl'));
+    expect(same(top, 'sc')).not.toBe(same(t, 'sc'));
+    expect(same({ ...t, insulationOverlapTop: 30 }, 'sc')).toBe(same(t, 'sc'));
+    expect(keysOf(draw(top, 'sc')).has('overlaptop')).toBe(true);
+    expect(keysOf(draw(top, 'pl')).has('overlap')).toBe(true);
+    const deep = { ...t, placement: { ref: 'core', offset: 80 }, insulationRevealTop: 60 } as const;
+    expect(keysOf(draw(deep, 'sc')).has('insrevealtop')).toBe(true);
+    const round: WindowType = { ...t, shape: { kind: 'round' } };
+    expect(same({ ...round, insulationOverlapTop: 70 }, 'sc')).toBe(same(round, 'sc'));
   });
 });

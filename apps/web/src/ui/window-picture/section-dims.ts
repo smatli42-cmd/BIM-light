@@ -4,7 +4,7 @@ import type { P2 } from '../field-picture/solids.ts';
 import { isSolid, lintelHeight, picParts } from './parts.ts';
 import { BOARD_TOP, railingDepth } from './section-scene.ts';
 import type { SectionFrame } from './section.ts';
-import { insulationOver } from './wall-edge.ts';
+import { insulationOver, insulationPull } from './wall-edge.ts';
 
 /** Výšky vpravo: parapet, otvor, překlad. */
 function heights({ t, d, x, y, side }: SectionFrame): string {
@@ -36,13 +36,20 @@ function head({ t, d, x, y }: SectionFrame): string {
   const xf = x(d.front) - 9;
   const at: P2 = [x(d.front) - 24, y((top + low) / 2)];
   g += dim([xf, y(low)], [xf, y(top)], mm(t.frame.width), { k: 'fw', opt: true, at });
-  const over = insulationOver(t, d);
+  const edge = t.sill + t.height;
+  const pull = insulationPull(t, d, 'top');
+  if (pull && d.front > d.c0 + 1) {
+    const xp = x((d.c0 + d.front) / 2);
+    const at: P2 = [xp, y(edge - pull) + 9];
+    g += dim([xp, y(edge - pull)], [xp, y(edge)], mm(pull), { k: 'insrevealtop', opt: true, at });
+  }
+  const over = insulationOver(t, d, 'top');
   if (!over) return g;
   const xo = x(d.c0 * 0.45);
   return (
     g +
     dim([xo, y(top - over)], [xo, y(top)], mm(over), {
-      k: 'overlap',
+      k: 'overlaptop',
       opt: true,
       at: [xo - 16, y(top - over / 2)],
     })

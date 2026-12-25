@@ -4,7 +4,7 @@ import { dim, f1, hotLine, mm } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
 import { isSolid, picParts, sillSide } from './parts.ts';
 import { leafLength, type PlanFrame } from './plan.ts';
-import { insulationOver, revealDepth, revealsAt } from './wall-edge.ts';
+import { insulationOver, insulationPull, revealDepth, revealsAt } from './wall-edge.ts';
 
 const REF_NAME: Readonly<Record<PlacementRef, string>> = {
   core: 'líc jádra',
@@ -24,11 +24,18 @@ function frameDims({ t, d, s, left: m }: PlanFrame): string {
   });
   const y = d.back + 26 / s;
   out += dim(m(t.joint, y), m(edge, y), mm(t.frame.width), { k: 'fw', opt: true, side: 9 });
-  const over = insulationOver(t, d);
+  const over = insulationOver(t, d, 'left');
   if (over) {
     const mid = d.c0 * 0.45;
     const at: P2 = [m(t.joint + over, 0)[0] + 18, m(0, mid)[1]];
     out += dim(m(t.joint, mid), m(t.joint + over, mid), mm(over), { k: 'overlap', opt: true, at });
+  }
+  // Rám hlouběji než zateplení: tloušťka pruhu v ostění od hrany otvoru.
+  const pull = insulationPull(t, d, 'left');
+  if (pull && d.front > d.c0 + 1) {
+    const v = (d.c0 + d.front) / 2;
+    const at: P2 = [m(pull, 0)[0] + 18, m(0, v)[1]];
+    out += dim(m(0, v), m(pull, v), mm(pull), { k: 'insreveal', opt: true, at });
   }
   if (t.joint <= 0) return out;
   const v = d.front - 8 / s;

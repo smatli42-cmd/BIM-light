@@ -7,7 +7,9 @@ const N = 'navrh-nastaveni-zobrazeni / O1';
 interface Reveal {
   exterior: string;
   interior: string;
+  insulationOverlapTop: number;
   insulationReveal: number;
+  insulationRevealTop: number;
   layers: { kind: string }[];
 }
 
@@ -37,7 +39,7 @@ test(`${N}: u jednoho okna jde napojení vrstev a zateplení v ostění přepsat
   await open(page);
   const id = await first(page);
   await page.evaluate((x) => window.__bim!.pickOpenings([x]), id);
-  await section(page, 'fp-sec-piece-head');
+  await section(page, 'fp-sec-reveal-head');
   await page.getByTestId('window-wrap-interior').selectOption('none');
   expect((await reveal(page, id)).interior).toBe('none');
   await page.getByTestId('window-insulation-reveal').fill('60');
@@ -55,11 +57,50 @@ test(`${N}: typ okna – vrstvy vně nezalamovat a tloušťka zateplení v ostě
   await page.evaluate((x) => window.__bim!.pickOpenings([x]), id);
   await page.keyboard.press('Control+t');
   await section(page, 'fp-sec-place-head');
-  await page.getByTestId('tf-insulation-reveal').fill('50');
-  await page.getByTestId('tf-insulation-reveal').press('Enter');
+  await page.getByTestId('tf-insReveal').fill('50');
+  await page.getByTestId('tf-insReveal').press('Enter');
   expect((await reveal(page, id)).insulationReveal).toBe(50);
   await page.getByTestId('tf-wrap-exterior-none').click();
   const now = await reveal(page, id);
   expect(now.exterior).toBe('none');
   expect(now.layers.map((l) => l.kind)).not.toContain('insulation');
+});
+
+test(`${N}: zateplení nahoře – najetí ukáže řez, kus i typ zvlášť, odkaz z panelu otevře Osazení a ostění`, async ({
+  page,
+}) => {
+  await open(page);
+  const id = await first(page);
+  await page.evaluate((x) => window.__bim!.pickOpenings([x]), id);
+  await expect(page.getByTestId('fp-sec-reveal-head')).toContainText('Ostění a zateplení');
+  await expect(page.getByTestId('fp-sec-reveal-sum')).toHaveText('přes rám 30 · z typu');
+  await section(page, 'fp-sec-reveal-head');
+  const view = page.getByTestId('fp-preview');
+  await page.getByTestId('window-insulation-overlap-top').hover();
+  await expect(view).toHaveAttribute('data-view', 'sc');
+  await page.getByTestId('window-insulation-overlap').hover();
+  await expect(view).toHaveAttribute('data-view', 'pl');
+  const fill = async (testid: string, v: string) => {
+    await page.getByTestId(testid).fill(v);
+    await page.getByTestId(testid).press('Enter');
+  };
+  await fill('window-insulation-overlap-top', '0');
+  expect((await reveal(page, id)).insulationOverlapTop).toBe(0);
+  await expect(page.getByTestId('fp-sec-reveal-sum')).toHaveText('přes rám 30 · nahoře 0 · vlastní');
+  await fill('window-insulation-overlap-top', '');
+  expect((await reveal(page, id)).insulationOverlapTop).toBe(30);
+
+  await page.getByTestId('window-open-reveal').click();
+  await expect(page.getByTestId('fp-sec-place-head')).toHaveAttribute('aria-expanded', 'true');
+  const stage = page.getByTestId('type-editor-dialog').locator('[data-view]').first();
+  await page.getByTestId('tf-overlapTop').hover();
+  await expect(stage).toHaveAttribute('data-view', 'sc');
+  await page.getByTestId('tf-overlap').hover();
+  await expect(stage).toHaveAttribute('data-view', 'pl');
+  await fill('tf-overlapTop', '60');
+  await fill('tf-insRevealTop', '70');
+  expect(await reveal(page, id)).toMatchObject({ insulationOverlapTop: 60, insulationRevealTop: 70 });
+  await fill('tf-overlapTop', '');
+  await fill('tf-insRevealTop', '');
+  expect(await reveal(page, id)).toMatchObject({ insulationOverlapTop: 30, insulationRevealTop: 40 });
 });

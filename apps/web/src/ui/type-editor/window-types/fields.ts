@@ -10,6 +10,7 @@ import {
   type Reveal,
   type WindowType,
 } from '@bim-light/core';
+import { hasTop, overlapOf, revealThickness } from '../../window-picture/parts.ts';
 import type { Unit } from '../../field-picture/number-step.ts';
 
 /** Část parametrů windowType.update (bez typeId). */
@@ -28,6 +29,8 @@ export interface NumDef {
 }
 
 const DEFAULT_FLASHING = 50;
+/** Kulaté okno má jednu míru po obvodu, ostatní zvlášť strany a nahoře. */
+const sided = (t: WindowType, name: string) => (hasTop(t) ? `${name} na stranách` : name);
 const steel = (t: WindowType) => t.kind === 'door' && t.frame.materialName !== 'plast';
 
 const reveal = (side: 'exterior' | 'interior', key: 'width' | 'depth'): NumDef => {
@@ -122,11 +125,32 @@ const WALL = {
     patch: (offset) => ({ placement: { offset } }),
   },
   overlap: {
-    label: 'Zateplení přes rám',
+    label: (t) => sided(t, 'Zateplení přes rám'),
     k: 'overlap',
     v: 'pl',
     get: (t) => t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP,
     patch: (insulationOverlap) => ({ insulationOverlap }),
+  },
+  overlapTop: {
+    label: 'Zateplení přes rám nahoře',
+    k: 'overlaptop',
+    v: 'sc',
+    get: (t) => overlapOf(t, true),
+    patch: (insulationOverlapTop) => ({ insulationOverlapTop }),
+  },
+  insReveal: {
+    label: (t) => sided(t, 'Zateplení v ostění'),
+    k: 'overlap insreveal',
+    v: 'pl',
+    get: (t) => revealThickness(t),
+    patch: (insulationReveal) => ({ insulationReveal }),
+  },
+  insRevealTop: {
+    label: 'Zateplení v ostění nahoře',
+    k: 'overlaptop insrevealtop',
+    v: 'sc',
+    get: (t) => revealThickness(t, true),
+    patch: (insulationRevealTop) => ({ insulationRevealTop }),
   },
   revExW: reveal('exterior', 'width'),
   revExD: reveal('exterior', 'depth'),

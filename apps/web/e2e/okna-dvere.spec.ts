@@ -98,6 +98,7 @@ test.describe('okna a dveře v aplikaci', () => {
       )
       .toEqual(['O01', 'O07']);
     await page.getByTestId('fp-sec-piece-head').click();
+    await page.getByTestId('fp-sec-reveal-head').click();
     await page.getByTestId('window-insulation-overlap').fill('20');
     await page.getByTestId('window-insulation-overlap').press('Enter');
     await expect

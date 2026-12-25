@@ -73,7 +73,7 @@ Editor typů na sekci Členění.
 22. **Levé / pravé** obrátí jen kusy, které tu stranu nemají. Dvoukřídlé okno není levé ani pravé (tak to počítá
     i jádro), dlaždice proto ukazují celé okno *jako typ* a *zrcadlově*; maketa má u O2 „levé / pravé“.
     *Obrátit* = otevírání na druhou stranu stěny.
-23. **Podlaha a ostění** je sekce navíc (maketa ji nemá): výška dveří nad podlahou, podlaha v otvoru, ostění
+23. **Podlaha a tvar otvoru** (dřív Podlaha a ostění) je sekce navíc (maketa ji nemá): výška dveří nad podlahou, podlaha v otvoru, ostění
     a parapety v obloukové stěně. Ukáže se jen, když je co nastavit.
 24. **Zobrazení** má navíc *Seskupit* a *V půdorysu* – oboje umí dnešní info box, jinde by chybělo.
 25. **Různé typy ve výběru:** místo náhledu obrázky typů s počty (jako u trámů), klik nechá vybrané jen kusy typu.

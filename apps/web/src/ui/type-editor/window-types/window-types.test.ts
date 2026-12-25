@@ -22,10 +22,9 @@ const byMark = (mark: string) => Object.values(model.windowTypes).find((t) => t.
 
 describe(`${M}: okno Okna a dveře`, () => {
   it(`${M} / 5.2: kóta patří nejpřesnějšímu poli, sklon ukázkové střechy se nepřepisuje`, () => {
-    expect(['w', 'overlap', 'revin revinw', 'seat mount', 'slope', 'layers'].map(numOfDim)).toEqual([
-      ...['width', 'overlap', 'revInW', 'seat'],
-      ...[null, null],
-    ]);
+    expect(
+      ['w', 'overlap', 'overlaptop', 'revin revinw', 'seat mount', 'slope', 'layers'].map(numOfDim),
+    ).toEqual([...['width', 'overlap', 'overlapTop', 'revInW', 'seat'], ...[null, null]]);
     expect(bestMatch('revin revinw', ['revex', 'revin', 'revin revinw'])).toBe(2);
     expect(bestMatch('nic', ['w'])).toBe(-1);
   });
@@ -43,6 +42,7 @@ describe(`${M}: okno Okna a dveře`, () => {
     expect(gridText(half)).toBe('2 díly nad sebou: pevné · otvíravé L');
     expect(gridText({ ...half, sizes: [1200, null] })).toMatch(/^2 díly nad sebou/);
     expect(placeSum(byMark('O2'))).toBe('líc jádra · zateplení přes rám 30 · ostění rovné / rovné');
+    expect(placeSum({ ...byMark('O2'), insulationOverlapTop: 0 })).toContain('přes rám 30 / nahoře 0');
     expect(placeSum(byMark('D1'))).toBe('líc jádra · ostění rovné / rovné');
     expect(liningSum(model, byMark('O9'))).toBe('nahoře vodorovně · dole svisle · sádrokarton 12,5');
   });

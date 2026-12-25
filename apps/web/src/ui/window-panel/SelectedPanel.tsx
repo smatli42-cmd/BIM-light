@@ -13,6 +13,7 @@ import { TileButton } from '../type-editor/shell/inputs.tsx';
 import { Head, Sections, type PanelSection } from './parts.tsx';
 import { pieceSection } from './PieceSection.tsx';
 import { common, piecesText, shownType, titleOf, typeCounts, typeLine, type Piece } from './pieces.ts';
+import { revealSection } from './RevealSection.tsx';
 import { hostSection, tagSection, viewSection } from './sections-more.tsx';
 import { typeSection } from './TypeSection.tsx';
 import { panelLayers, thumb } from './views.ts';
@@ -63,6 +64,7 @@ function sections(s: Session, list: readonly Piece[], ops: Opening[]): PanelSect
   const host = ops.length ? hostSection(s, list, ops) : null;
   return [
     pieceSection(s, list),
+    ...(ops.length ? [revealSection(s, list)] : []),
     type
       ? typeSection(s, type, {
           label: list.length === 1 ? 'Kopie typu pro tento kus' : `Kopie typu pro ${piecesText(list.length)}`,
@@ -107,6 +109,8 @@ export function SelectedPanel({ s, list, drafts }: { s: Session; list: readonly 
     sill: common(list.map((p) => p.sill)),
     overlap: common(list.map((p) => p.overlap)),
     insulationReveal: common(list.map((p) => p.insulationReveal)),
+    overlapTop: common(list.map((p) => p.overlapTop)),
+    insulationRevealTop: common(list.map((p) => p.insulationRevealTop)),
     wrapExterior: common(list.map((p) => p.wraps.exterior)),
     mirror: common(list.map((p) => p.mirror)) ?? false,
   };

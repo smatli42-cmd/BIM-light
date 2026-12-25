@@ -14,6 +14,7 @@ import {
   windowPanelMode,
   type Piece,
 } from './pieces.ts';
+import { revealSum } from './RevealSection.tsx';
 import { typeGroups } from './PieceSection.tsx';
 import { panelLayers, thumb } from './views.ts';
 
@@ -74,6 +75,17 @@ describe(`${P}: vybrané kusy a jejich společné hodnoty`, () => {
     expect(handNames(pick('O1')).left).toBe('levé');
     expect(handNames(pick('O2')).left).toBe('jako typ');
     expect(handNames(pick('O1', 'O2')).right).toBe('zrcadlově');
+  });
+});
+
+describe('navrh-nastaveni-zobrazeni / O1: sekce Ostění a zateplení', () => {
+  it('navrh-nastaveni-zobrazeni / O1: souhrn řekne míru na stranách, jinou nahoře a jestli platí jen pro kus', () => {
+    const [p] = pick('O2');
+    if (!p) throw new Error('okno O2 chybí');
+    expect(revealSum([p])).toBe('přes rám 30 · z typu');
+    expect(revealSum([{ ...p, overlapTop: 0 }])).toBe('přes rám 30 · nahoře 0 · vlastní');
+    expect(revealSum([{ ...p, overlap: 45 }])).toBe('přes rám 45 · vlastní');
+    expect(revealSum([p, { ...p, overlapTop: 0 }])).toBe('přes rám 30 · nahoře různé · vlastní');
   });
 });
 

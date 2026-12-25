@@ -200,8 +200,18 @@ export function seenOutside(t: WindowType): WindowType {
 }
 
 /** Přesah zateplení přes rám; bezrámové okno rám zakryje celý samo. */
-export const overlapOf = (t: WindowType): number =>
-  isFrameless(t) ? 0 : (t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP);
+export const overlapOf = (t: WindowType, top = false): number => {
+  if (isFrameless(t)) return 0;
+  const side = t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP;
+  return top && hasTop(t) ? (t.insulationOverlapTop ?? side) : side;
+};
+/** Zateplení v ostění u hlouběji osazeného rámu; 0 = stejné jako přes rám. */
+export const revealThickness = (t: WindowType, top = false): number => {
+  const side = t.insulationReveal ?? 0;
+  return top && hasTop(t) ? (t.insulationRevealTop ?? side) : side;
+};
+/** Má okno horní hranu s vlastní mírou? Kulaté má jednu míru po celém obvodu. */
+export const hasTop = (t: WindowType): boolean => t.shape.kind !== 'round';
 export const isFrameless = (t: WindowType): boolean => !!t.frameless && t.kind === 'window';
 export const sillSide = (t: WindowType, side: 'inner' | 'outer'): number => t.sills[side].side ?? 20;
 export const lintelHeight = (t: WindowType): number => (t.lintel?.on ? t.lintel.height : 0);

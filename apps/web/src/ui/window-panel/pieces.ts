@@ -44,6 +44,9 @@ export interface Piece {
   /** Napojení vrstev v ostění a tloušťka zateplení jen u tohoto kusu; null = podle typu. */
   readonly wraps: Readonly<Record<'exterior' | 'interior', RevealWrap | null>>;
   readonly insulationReveal: number | null;
+  /** Zateplení nahoře jen u tohoto kusu; null = podle typu. */
+  readonly overlapTop: number | null;
+  readonly insulationRevealTop: number | null;
   readonly status: Status;
   readonly tag: string;
   readonly warnings: readonly string[];
@@ -68,6 +71,8 @@ function wallPiece(m: Model, o: Opening): Piece[] {
         interior: o.fill.revealWrap?.interior ?? null,
       },
       insulationReveal: o.fill.insulationReveal ?? null,
+      overlapTop: o.fill.insulationOverlapTop ?? null,
+      insulationRevealTop: o.fill.insulationRevealTop ?? null,
       status: o.status,
       tag: tagOf(m, o) ?? '',
       warnings: openingWarnings(m, o),
@@ -90,6 +95,8 @@ function roofPiece(m: Model, o: SlabOpening, rows: readonly RoofData[]): Piece[]
       overlap: null,
       wraps: { exterior: null, interior: null },
       insulationReveal: null,
+      overlapTop: null,
+      insulationRevealTop: null,
       status: o.status,
       tag: o.fill.tag ?? '',
       warnings: roof.warnings,
@@ -154,6 +161,8 @@ export function shownType(
     readonly overlap: number | null;
     readonly mirror: boolean;
     readonly insulationReveal?: number | null;
+    readonly overlapTop?: number | null;
+    readonly insulationRevealTop?: number | null;
     readonly wrapExterior?: RevealWrap | null;
   },
   drafts: Drafts,
@@ -161,10 +170,14 @@ export function shownType(
   const seen = p.mirror ? seenOutside(t) : t;
   const sill = drafts['window-sill'] ?? p.sill ?? t.sill;
   const overlap = drafts['window-insulation-overlap'] ?? p.overlap ?? t.insulationOverlap;
+  const overlapTop = drafts['window-insulation-overlap-top'] ?? p.overlapTop ?? t.insulationOverlapTop;
+  const thickTop = drafts['window-insulation-reveal-top'] ?? p.insulationRevealTop ?? t.insulationRevealTop;
   return {
     ...seen,
     sill: Math.max(0, sill),
     ...(overlap === undefined ? {} : { insulationOverlap: overlap }),
+    ...(overlapTop === undefined ? {} : { insulationOverlapTop: overlapTop }),
+    ...(thickTop === undefined ? {} : { insulationRevealTop: thickTop }),
     insulationReveal: drafts['window-insulation-reveal'] ?? p.insulationReveal ?? t.insulationReveal ?? 0,
     ...(p.wrapExterior ? { revealWrap: { ...t.revealWrap, exterior: p.wrapExterior } } : {}),
   };
