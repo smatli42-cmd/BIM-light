@@ -1,5 +1,5 @@
-// Okno Situace jako plocha služby interakce (základ 20): vlastní výřez v souřadnicích situace (sever nahoře), jediný
-// nástroj výběru a tažení čísel. Kreslicí nástroje půdorysu tu nepracují.
+// Okno Situace jako plocha služby interakce (základ 20): vlastní výřez v souřadnicích situace (sever nahoře), výběr
+// s tažením čísel a kreslení přípojek. Kreslicí nástroje půdorysu tu nepracují.
 import {
   numberSizes,
   siteFrame,
@@ -13,9 +13,11 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { ChangeKind } from '../../session/notify.ts';
 import type { Session } from '../../session/session.ts';
+import { siteUi } from '../../session/site-ui.ts';
 import type { Surface, SurfaceCursor } from '../surface.ts';
 import type { ToolId } from '../types.ts';
 import { SiteTool } from './tool.ts';
+import { UtilityTool } from './utility-tool.ts';
 
 /** Přiblížení širších vztahů C.1 (780 m) na běžnou obrazovku. */
 const MIN_ZOOM = 0.0002;
@@ -26,7 +28,8 @@ const STEP = 1.15;
 
 export class SiteSurface implements Surface {
   cursor: SurfaceCursor = { screen: { x: 0, y: 0 }, world: { x: 0, y: 0 }, inside: false };
-  readonly tool: SiteTool;
+  readonly select: SiteTool;
+  readonly draw: UtilityTool;
 
   constructor(
     readonly s: Session,
@@ -35,11 +38,17 @@ export class SiteSurface implements Surface {
     private readonly repaint: () => void,
   ) {
     viewport.min = MIN_ZOOM;
-    this.tool = new SiteTool(
+    this.select = new SiteTool(
       s,
       () => this.view,
       () => this.textScale,
+      viewport,
     );
+    this.draw = new UtilityTool(s, () => this.view, viewport);
+  }
+
+  get tool(): SiteTool | UtilityTool {
+    return siteUi(this.s).drawIn === this.viewId ? this.draw : this.select;
   }
 
   get view(): View | null {

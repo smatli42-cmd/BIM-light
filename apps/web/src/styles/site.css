@@ -240,3 +240,109 @@
   width: 2rem;
   height: 0.83rem;
 }
+
+/* Sítě a přípojky (maketa SI1) */
+.sp-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.67rem;
+  align-items: center;
+  min-height: 2.1rem;
+}
+.sp-line.sp-line button {
+  min-height: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.sp-line i {
+  display: block;
+  width: 1.83rem;
+  height: 0.33rem;
+  border-radius: var(--r-xs);
+}
+.sp-own.sp-own {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+.sp-own.sp-own.on {
+  color: var(--accent);
+}
+.sp-own b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sp-draw select {
+  flex: 1;
+  min-width: 0;
+}
+.sp-net {
+  position: absolute;
+  top: 5.17rem;
+  right: 2.83rem;
+  box-sizing: border-box;
+  width: 26rem;
+  max-width: calc(100% - 4rem);
+  max-height: calc(100% - 11rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.sp-net h4 {
+  margin: 0 1.5rem 0.5rem 0;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.sp-net p {
+  margin: 0 0 0.67rem;
+}
+.sp-net.sp-net button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+.sp-warn {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  display: flex;
+  gap: 0.83rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.67rem 1rem;
+  border: 1px solid var(--warn);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+.sp-warn .icon {
+  flex: none;
+  color: var(--warn);
+}

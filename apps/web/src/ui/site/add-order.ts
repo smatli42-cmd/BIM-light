@@ -6,6 +6,7 @@ import {
   fromPlan,
   houseShape,
   isPlaced,
+  NETWORK_NAMES,
   NO_CADASTRE_MAP,
   noDigitalMap,
   partBytes,
@@ -21,6 +22,7 @@ import {
   siteSheetOf,
   toJtsk,
   type CadastreArea,
+  type FetchedParts,
   type Georeference,
   type Id,
   type JtskBox,
@@ -38,7 +40,15 @@ export interface Job {
   readonly part: SitePart;
   readonly state: 'run' | 'ok' | 'fail';
   readonly text: string;
+  /** Hotové, ale uživatel si má přečíst proč něco chybí: okno se samo nezavře. */
+  readonly tell?: boolean;
 }
+
+/** Druhy sítí, které technická mapa ve výřezu nemá. */
+export const missingText = ({ noNetworks }: FetchedParts): string | null =>
+  noNetworks?.length
+    ? `V technické mapě tu není: ${noNetworks.map((l) => NETWORK_NAMES[l].toLowerCase()).join(', ')}. To neznamená, že tu síť není.`
+    : null;
 /** Nejmenší a největší výřez při tažení za roh (m). */
 const SIDE = [20, 1000] as const;
 

@@ -3,6 +3,7 @@ import type { DownloadRequest, View } from '@bim-light/core';
 import { windowSite } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
 import { answer } from '../terrain/fake-cuzk.ts';
+import type { BackdropAdder } from './add.ts';
 import { newSite } from './open.ts';
 
 /** Služba neodpověděla do limitu. */
@@ -32,4 +33,11 @@ export function empty() {
   });
   newSite(s);
   return { s, view: () => windowSite(s, s.active) as View };
+}
+
+/** Okno Přidat jen s podklady etapy S1: bez polohopisu a sítí technické mapy, které C.3 zaškrtne také. */
+export function withoutNetworks(a: BackdropAdder): BackdropAdder {
+  a.setWant('survey', false);
+  a.setWant('networks', false);
+  return a;
 }

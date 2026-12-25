@@ -22,7 +22,7 @@ import {
   type SitePresetKey,
 } from '@bim-light/core';
 import { messageOf, type Net } from '../terrain/wizard-data.ts';
-import { BackdropOrder, type Job } from './add-order.ts';
+import { BackdropOrder, missingText, type Job } from './add-order.ts';
 
 export interface Got {
   readonly box: JtskBox;
@@ -90,7 +90,7 @@ export class BackdropAdder extends BackdropOrder {
       await this.findAreas(box, todo, live);
       const got: Partial<Record<SitePart, FetchedParts>> = {};
       await Promise.all(
-        todo.map((p) => this.job(p, live, async () => void (got[p] = await this.load(p, box)))),
+        todo.map((p) => this.job(p, live, async () => missingText((got[p] = await this.load(p, box))))),
       );
       const saved = SITE_PARTS.filter((p) => got[p]);
       if (!live() || !saved.length) return;
@@ -125,7 +125,9 @@ export class BackdropAdder extends BackdropOrder {
 
   /** Všechno zaškrtnuté je v projektu. */
   get finished(): boolean {
-    return !this.busy && !this.error && this.jobs.length > 0 && this.jobs.every((j) => j.state === 'ok');
+    return (
+      !this.busy && !this.error && this.jobs.length > 0 && this.jobs.every((j) => j.state === 'ok' && !j.tell)
+    );
   }
 
   close() {
@@ -167,16 +169,16 @@ export class BackdropAdder extends BackdropOrder {
     if (photo.status === 'rejected') throw photo.reason;
   }
 
-  private async job(part: SitePart, live: () => boolean, work: () => Promise<void>) {
-    const report = (state: Job['state'], text: string) => {
+  private async job(part: SitePart, live: () => boolean, work: () => Promise<string | null>) {
+    const report = (state: Job['state'], text: string, tell = false) => {
       if (!live()) return;
-      this.jobs = [...this.jobs.filter((j) => j.part !== part), { part, state, text }];
+      this.jobs = [...this.jobs.filter((j) => j.part !== part), { part, state, text, ...(tell && { tell }) }];
       this.changed();
     };
     report('run', 'stahuji…');
     try {
-      await work();
-      report('ok', 'staženo');
+      const note = await work();
+      report('ok', note ?? 'staženo', !!note);
     } catch (e) {
       report('fail', messageOf(e));
     }

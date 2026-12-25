@@ -9,7 +9,7 @@ import { activeSite } from '../../interaction/site/surface.ts';
 import { fieldHint } from '../../session/field-hint.ts';
 import { groupHint } from '../../session/group-inner.ts';
 import { shownView, windowSheet } from '../../session/section-windows.ts';
-import { siteSheetHint } from '../../session/site-ui.ts';
+import { sitePicks, siteSheetHint } from '../../session/site-ui.ts';
 import type { Session } from '../../session/session.ts';
 import { LayerGroup, ZoomGroup } from '../bottom/groups.tsx';
 import { TraceGroup } from '../bottom/trace.tsx';
@@ -95,7 +95,7 @@ function Status({ s }: { s: Session }) {
       </span>
       <span class="muted status-info" data-fixed>
         {terrainUnderMouse(s, w) ?? `X ${Math.round(w.x)} Y ${Math.round(w.y)}`} · výběr{' '}
-        {s.selection.ids().length + (terrainSelected(s) ? 1 : 0)}
+        {activeSite(s) ? sitePicks(s) : s.selection.ids().length + (terrainSelected(s) ? 1 : 0)}
       </span>
     </>
   );

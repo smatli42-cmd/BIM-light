@@ -6,8 +6,10 @@ import {
   fetchCadastre,
   fetchCadastreImage,
   fetchNames,
+  fetchNetwork,
   fetchPhoto,
   fetchSiteParcels,
+  fetchSurvey,
   fetchTopo,
   gridBox,
   imageName,
@@ -36,7 +38,14 @@ export interface Fresh {
   readonly parts?: FetchedParts;
   readonly data?: string;
 }
-const FETCH_IMAGE = { map: fetchTopo, cadastre: fetchCadastreImage } as const;
+const FETCH_IMAGE = { map: fetchTopo, cadastre: fetchCadastreImage, survey: fetchSurvey } as const;
+
+/** Stejný výřez obrázku znovu ze stejné služby. */
+function fetchImage(net: Net, i: SiteImage): Promise<string> {
+  const px = photoPixels(i) ?? { w: 1200, h: 1200 };
+  if (i.layer) return fetchNetwork(net, i.box, px, i.layer);
+  return (i.kind && i.kind !== 'network' ? FETCH_IMAGE[i.kind] : fetchPhoto)(net, i.box, px);
+}
 
 /** „2026-12-23“ → „23. 12. 2026“. */
 export const dayText = (iso: string | undefined): string =>
@@ -74,7 +83,7 @@ export class BackdropCheck {
     const row = (key: string, name: string, when: string): CheckRow =>
       ({ key, name, when: `staženo ${when}`, state: 'run', text: 'Ptám se ČÚZK…' }); // prettier-ignore
     const images = this.images;
-    const twins = (i: SiteImage) => images.filter((x) => x.kind === i.kind).length > 1;
+    const twins = (i: SiteImage) => images.filter((x) => x.kind === i.kind && x.layer === i.layer).length > 1;
     const size = (b: JtskBox) => `${Math.round(b.x1 - b.x0)} × ${Math.round(b.y1 - b.y0)} m`;
     this.rows = [
       ...(m.site?.parcels.length && parcelsBox(m) ? [row('parcels', 'Parcely a čísla', dayText(parcelsDay(m)))] : []),
@@ -158,8 +167,7 @@ export class BackdropCheck {
 
   private async image(id: string): Promise<string | null> {
     const i = this.images.find((x) => x.id === id) as SiteImage;
-    const fetch = i.kind ? FETCH_IMAGE[i.kind] : fetchPhoto;
-    const data = await fetch(this.net, i.box, photoPixels(i) ?? { w: 1200, h: 1200 });
+    const data = await fetchImage(this.net, i);
     if (data === i.data) return null;
     this.fresh.set(id, { key: id, box: i.box, data });
     return i.kind ? 'Je novější mapa' : 'Je novější snímek';

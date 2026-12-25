@@ -11,6 +11,7 @@ import { onImageLoaded } from '../../render/image-cache.ts';
 import { sectionNeedsPaint } from '../../render/window-paint.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
+import type { SectionTrackerState } from '../section/SectionCanvas.tsx';
 import { sitePainter } from './site-paint.ts';
 
 /** Tisk situace má jít i bez internetu: jeho knihovny se načtou v klidu po otevření okna. */
@@ -19,9 +20,23 @@ function warmPrint(): () => void {
   return () => clearTimeout(t);
 }
 
-function attach(canvas: HTMLCanvasElement, s: Session, viewId: string, index: number): () => void {
+/** Místo pro okénko délky a úhlu u kurzoru (px). */
+const TRACKER_PX = 180;
+
+interface CanvasProps {
+  readonly s: Session;
+  readonly viewId: string;
+  readonly index: number;
+  readonly onTracker: (t: SectionTrackerState | null) => void;
+}
+
+function attach(canvas: HTMLCanvasElement, { s, viewId, index, onTracker }: CanvasProps): () => void {
   let frame = 0;
   const schedule = () => {
+    const fields = surface.cursor.inside ? surface.tool.tracker() : null;
+    // U pravého kraje okna by délka zmizela za okrajem.
+    const { x, y } = surface.cursor.screen;
+    onTracker(fields && { fields, at: { x: Math.min(x, canvas.clientWidth - TRACKER_PX), y } });
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint()));
   };
   const v = new Viewport();
@@ -53,9 +68,10 @@ function attach(canvas: HTMLCanvasElement, s: Session, viewId: string, index: nu
   return () => offs.forEach((off) => off());
 }
 
-export function SiteCanvas({ s, viewId, index }: { s: Session; viewId: string; index: number }) {
+export function SiteCanvas(p: CanvasProps) {
+  const { s, viewId, index } = p;
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => (ref.current ? attach(ref.current, s, viewId, index) : undefined), [s, viewId, index]);
+  useEffect(() => (ref.current ? attach(ref.current, p) : undefined), [s, viewId, index]);
   return (
     <canvas
       ref={ref}

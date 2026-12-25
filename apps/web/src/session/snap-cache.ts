@@ -103,7 +103,7 @@ const GRID_SNAP_DEFAULT = 100;
  * Rastr a krok kurzoru (standard ručního kreslení 2.10). Přichytává k rastru jen krok rastru F9 (zobrazení F7
  * ne); bez F9 se volný bod zaokrouhlí jen pod hranicí viditelnosti (`cursorStep`).
  */
-function gridOptions(s: Session, tolerance: number): Partial<SnapOptions> {
+export function gridOptions(s: Session, tolerance: number): Partial<SnapOptions> {
   const roundStep = cursorStep(ROUND_STEP, SNAP_PX / tolerance);
   if (!s.screen.gridSnap) return { grid: null, roundStep };
   return { grid: s.options.grid || s.screen.step || GRID_SNAP_DEFAULT, gridLock: true, roundStep };

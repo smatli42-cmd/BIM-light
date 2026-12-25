@@ -1,8 +1,12 @@
 // Okno Situace (navrh-situace S1, maketa SA1): pohled shora, sever nahoře; štítek vlevo nahoře, severka vpravo.
 import { northAngle, planFrame, planOf, viewBackdrops, type View } from '@bim-light/core';
+import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { siteUi } from '../../session/site-ui.ts';
+import type { SectionTrackerState } from '../section/SectionCanvas.tsx';
+import { TrackerBox } from '../section/SectionWindowView.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
+import { NetworkPopover, NetworkWarning } from './NetworkNotes.tsx';
 import { PlotTable } from './plot-table.tsx';
 import { SiteCanvas } from './SiteCanvas.tsx';
 import '../../styles/site.css';
@@ -18,6 +22,7 @@ export const NorthArrow = ({ x, y, turn = 0 }: { x: number; y: number; turn?: nu
 
 export function SiteWindowView(p: { s: Session; index: number; v: View; cls: string }) {
   const { s, index, v } = p;
+  const [tracker, setTracker] = useState<SectionTrackerState | null>(null);
   const suffix = index === s.active ? '' : '-passive';
   const empty = !viewBackdrops(s.model, v).some((b) => b.visible);
   const turn = northAngle(planFrame(s.model.project.georef, planOf(v)));
@@ -28,7 +33,7 @@ export function SiteWindowView(p: { s: Session; index: number; v: View; cls: str
         <span class="view-label" data-testid={`site-label${suffix}`}>
           {v.name} · {table ? 'Pozemky' : `1 : ${v.scale}`}
         </span>
-        <SiteCanvas s={s} viewId={v.id} index={index} />
+        <SiteCanvas s={s} viewId={v.id} index={index} onTracker={setTracker} />
         <svg
           class="sp-corner"
           width="60"
@@ -44,6 +49,9 @@ export function SiteWindowView(p: { s: Session; index: number; v: View; cls: str
             Situace je zatím bez podkladů. Parcely a letecký snímek přidáš v info boxu: Podklady › Přidat.
           </p>
         )}
+        {tracker && <TrackerBox t={tracker} />}
+        <NetworkPopover s={s} v={v} />
+        <NetworkWarning s={s} v={v} />
         {table && <PlotTable s={s} v={v} />}
       </main>
     </section>
