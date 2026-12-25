@@ -6,15 +6,20 @@
 // která se nezalomí, končí na hraně toho, co je pod ní. Povrch zahne, když je u líce (před první vrstvou
 // jiné funkce); s příznakem `reveal: 'wrap'` každá vrstva před jádrem (i proti typu stěny), s `'stop'` žádná.
 import type { FrameLayer } from '../junction/frame.ts';
+import type { SideTop } from '../opening/insulation-overlap.ts';
 import type { LayerWrap } from '../wall-type/types.ts';
 
-/** Vzdálenost od hrany stavebního otvoru dovnitř (mm): boky a nadpraží, spodní hrana. */
+/** Vzdálenost od hrany stavebního otvoru dovnitř (mm): boky, nadpraží, spodní hrana. */
 export interface Inset {
   readonly side: number;
+  readonly top: number;
   readonly bottom: number;
 }
 
-export const NO_INSET: Inset = { side: 0, bottom: 0 };
+export const NO_INSET: Inset = { side: 0, top: 0, bottom: 0 };
+
+/** Zasahuje vrstva do otvoru na některé hraně? */
+export const reaches = (i: Inset): boolean => i.side > 0 || i.top > 0 || i.bottom > 0;
 
 export type RevealKind = 'finish' | 'insulation';
 
@@ -44,10 +49,10 @@ export interface RevealSide {
   readonly on: boolean;
   /** Vnější strana okna: izolace se zalomí i bez příznaku. */
   readonly exterior: boolean;
-  /** Přetažení zateplení přes rám (mm), 0 = bez. */
-  readonly overlap: number;
+  /** Přetažení zateplení přes rám na stranách a nahoře (mm), 0 = bez. */
+  readonly overlap: SideTop;
   /** Nejmenší tloušťka zateplení v ostění, když rám leží hlouběji než izolace (mm). */
-  readonly insulation: number;
+  readonly insulation: SideTop;
   /** Povrch zalomit i dole (otvor s parapetem bez parapetní desky). */
   readonly bottom: boolean;
 }
@@ -124,26 +129,33 @@ function stackSide(
   // Rám v líci izolace: jen přetažení. Rám hlouběji: izolace pokračuje v ostění aspoň zadanou tloušťkou.
   const thickness = (l: FrameLayer) => {
     const deeper = p.dir < 0 ? limit > l.hi + 1e-6 : limit < l.lo - 1e-6;
-    return Math.min(half, Math.max(0, p.side.overlap, deeper ? p.side.insulation : 0));
+    const of = (k: keyof SideTop) =>
+      Math.min(half, Math.max(0, p.side.overlap[k], deeper ? p.side.insulation[k] : 0));
+    return { side: of('side'), top: of('top') };
   };
+  const deepen = (by: SideTop, bottom: number): Inset => ({
+    side: Math.min(half, depth.side + by.side),
+    top: Math.min(half, depth.top + by.top),
+    bottom,
+  });
   let depth: Inset = NO_INSET;
   let insulated = false;
   const wrapTo = (l: FrameLayer, kind: RevealKind, to: Inset) => {
     const [lo, hi] = p.dir < 0 ? [l.hi, limit] : [limit, l.lo];
-    if (hi - lo > 1e-6 && to.side - depth.side > 1e-6)
+    if (hi - lo > 1e-6 && Math.max(to.side - depth.side, to.top - depth.top) > 1e-6)
       out.push({ layer: l.index, kind, from: depth, to, lo, hi, low: p.dir < 0 });
     depth = to;
   };
   for (const l of p.outward) {
     const insulates = l.insulation && p.side.on && (l.reveal ? l.reveal === 'wrap' : p.side.exterior);
-    const thick = insulates && !insulated ? thickness(l) : 0;
-    if (thick > 0) {
+    const thick = insulates && !insulated ? thickness(l) : { side: 0, top: 0 };
+    if (thick.side > 0 || thick.top > 0) {
       insulated = true;
-      wrapTo(l, 'insulation', { side: Math.min(half, depth.side + thick), bottom: depth.bottom });
+      wrapTo(l, 'insulation', deepen(thick, depth.bottom));
     } else if (p.bent.has(l.index)) {
       const a = l.hi - l.lo;
       const bottom = depth.bottom + (p.side.bottom ? a : 0);
-      wrapTo(l, 'finish', { side: Math.min(half, depth.side + a), bottom });
+      wrapTo(l, 'finish', deepen({ side: a, top: a }, bottom));
     }
     own.set(l.index, depth);
   }

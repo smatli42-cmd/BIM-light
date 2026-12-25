@@ -8,7 +8,7 @@ import type { Wall } from '../wall/types.ts';
 import { planPoint } from '../window/place.ts';
 import { openingReveal } from './build.ts';
 import { ringAt } from './ring.ts';
-import { NO_INSET } from './stack.ts';
+import { NO_INSET, reaches } from './stack.ts';
 
 export interface OpeningView {
   readonly hole: Vec2[];
@@ -31,7 +31,7 @@ export function openingInView(model: Model, o: Opening, wall: Wall, f: SectionFr
     return v === back ? b > v - 0.5 : a < v + 0.5;
   });
   const own = r.stack.own[face] ?? NO_INSET;
-  if (!r.shaped && own.side <= 0 && own.bottom <= 0) return null;
+  if (!r.shaped && !reaches(own)) return null;
   const map = (q: Vec2): Vec2 => ({ x: at(q.x), y: p.bottom + q.y });
   const pr = r.profile(own);
   const hole = ringAt(pr, v);

@@ -8,7 +8,8 @@ import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { openingShape, viewedType } from './outline.ts';
 import { fillPlace, planRing, type FillPlace } from './place.ts';
-import { insetConvex, isBottomEdge, rangeAt } from './shape.ts';
+import { insetOutline } from './inset.ts';
+import { rangeAt } from './shape.ts';
 import { NO_INSET, type Inset } from '../reveal/stack.ts';
 import type { Reveal, WindowType } from './types.ts';
 
@@ -37,14 +38,16 @@ const rebateEnd = (r: Reveal, zone: number, inset: number): number =>
 /**
  * Změna šířky / výšky otvoru od ostění jednoho líce ve vzdálenosti `u` od líce (zóna k rámu délky `zone`).
  * `inset` = obrys posunutý dovnitř o tloušťku vrstev v ostění (O1): vrstva obalí i čelo ozubu, takže ozub končí
- * o `inset` dřív; u šikmého ostění se tloušťka měří kolmo k šikmině.
+ * o tloušťku dřív (nahoře o horní); u šikmého ostění se tloušťka měří kolmo k šikmině.
  */
-function revealDelta(r: Reveal, u: number, zone: number, inset = 0): Delta {
-  let d = 0;
-  if (r.kind === 'rebate' && u < rebateEnd(r, zone, inset)) d = r.width;
-  if (r.kind === 'splay' && zone > 0)
-    d = r.width * Math.max(0, 1 - u / zone) - inset * (Math.hypot(1, r.width / zone) - 1);
-  return { left: r.left ? d : 0, right: r.right ? d : 0, top: r.top ? d : 0 };
+function revealDelta(r: Reveal, u: number, zone: number, inset: Inset): Delta {
+  const by = (thick: number): number => {
+    if (r.kind === 'rebate') return u < rebateEnd(r, zone, thick) ? r.width : 0;
+    if (r.kind !== 'splay' || zone <= 0) return 0;
+    return r.width * Math.max(0, 1 - u / zone) - thick * (Math.hypot(1, r.width / zone) - 1);
+  };
+  const side = by(inset.side);
+  return { left: r.left ? side : 0, right: r.right ? side : 0, top: r.top ? by(inset.top) : 0 };
 }
 
 /**
@@ -83,17 +86,6 @@ export interface Profile {
 }
 
 const maxZ = (pts: readonly Vec2[]) => Math.max(...pts.map((p) => p.y));
-const minZ = (pts: readonly Vec2[]) => Math.min(...pts.map((p) => p.y));
-const maxX = (pts: readonly Vec2[]) => Math.max(...pts.map((p) => p.x));
-const minX = (pts: readonly Vec2[]) => Math.min(...pts.map((p) => p.x));
-
-/** Obrys posunutý dovnitř: boky a nadpraží o `side`, spodní vodorovná hrana o `bottom`. */
-function insetOutline(outline: Vec2[], { side, bottom }: Inset): Vec2[] {
-  if (side <= 0 && bottom <= 0) return outline;
-  const most = Math.min(maxX(outline) - minX(outline), maxZ(outline) - minZ(outline)) / 2 - 0.5;
-  const [d, b] = [Math.min(side, most), Math.min(bottom, most)];
-  return insetConvex(outline, (i) => (isBottomEdge(outline, i) ? b : d));
-}
 
 /** Tvar otvoru s ostěním; `inset` = světlost po vrstvách v ostění této tloušťky (O1, reveal/). */
 export function profileOf(p: FillPlace, inset: Inset = NO_INSET): Profile {
@@ -107,30 +99,21 @@ export function profileOf(p: FillPlace, inset: Inset = NO_INSET): Profile {
   const delta = (depth: number): Delta =>
     swap(
       depth <= dExt
-        ? revealDelta(ex, depth, dExt, inset.side)
+        ? revealDelta(ex, depth, dExt, inset)
         : depth >= T - dInt
-          ? revealDelta(inn, T - depth, dInt, inset.side)
+          ? revealDelta(inn, T - depth, dInt, inset)
           : { left: 0, right: 0, top: 0 },
     );
   const e = 0.001;
-  // Zlomy ostění: konec ozubu od líce a rám.
-  const extFrom = rebateEnd(ex, dExt, inset.side);
-  const intFrom = T - rebateEnd(inn, dInt, inset.side);
-  const raw = [
-    0,
-    dExt,
-    T - dInt,
-    T,
-    extFrom - e,
-    extFrom + e,
-    dExt - e,
-    T - dInt + e,
-    intFrom - e,
-    intFrom + e,
-  ];
+  // Zlomy ostění: konec ozubu od líce (na stranách a nahoře podle tloušťky vrstev) a rám.
+  const ends = [...new Set([inset.side, inset.top])].flatMap((thick) => [
+    rebateEnd(ex, dExt, thick),
+    T - rebateEnd(inn, dInt, thick),
+  ]);
+  const raw = [0, dExt, T - dInt, T, dExt - e, T - dInt + e, ...ends.flatMap((x) => [x - e, x + e])];
   const samples = [...new Set(raw.filter((x) => x >= 0 && x <= T))].sort((a, b) => a - b);
   const over = [OVER + p.overExt, OVER + p.overInt] as const;
-  const breaks = [extFrom, dExt, T - dInt, intFrom].filter((x) => x > 0 && x < T).sort((a, b) => a - b);
+  const breaks = [dExt, T - dInt, ...ends].filter((x) => x > 0 && x < T).sort((a, b) => a - b);
   const outline = insetOutline(openingShape(v), inset);
   return { outline, delta, samples, breaks, thickness: T, over };
 }

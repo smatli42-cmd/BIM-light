@@ -66,4 +66,20 @@ describe('navrh-nastaveni-zobrazeni / ostění: export do IFC', () => {
     expect(m.lines(WebIFC.IFCRELCOVERSBLDGELEMENTS)).toHaveLength(1);
     m.close();
   });
+
+  it('navrh-nastaveni-zobrazeni / ostění nahoře: zateplení má v IFC nahoře vlastní tloušťku, i 0', () => {
+    const { f, id } = scene('okno-1k');
+    const toFrame = fillPlace(f.model, f.model.openings[id]!)!.frameDepth;
+    for (const top of [80, 0]) {
+      f.run('opening.setReveal', { openingIds: [id], overlapTop: top, insulationTop: top });
+      const text = exportIfc(f.model);
+      expect(stepProblems(text)).toEqual([]);
+      const m = open(text);
+      const eps = m.lines(WebIFC.IFCCOVERING).find((c) => c.PredefinedType?.value === 'INSULATION')!;
+      const b = m.body(eps.expressID);
+      expect(b.open).toBe(0);
+      expect(b.volume / 1e6).toBeCloseTo(((W * H - (W - 60) * (H - top)) * toFrame) / 1e6, 1);
+      m.close();
+    }
+  });
 });

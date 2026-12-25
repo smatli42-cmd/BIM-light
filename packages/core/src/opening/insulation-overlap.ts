@@ -21,6 +21,35 @@ export function insulationRevealSetting(model: Model, o: Opening): number {
   return o.fill?.insulationReveal ?? t?.insulationReveal ?? 0;
 }
 
+/** Míra zateplení na stranách a nahoře (mm). */
+export interface SideTop {
+  readonly side: number;
+  readonly top: number;
+}
+
+/**
+ * Horní míra: instance > typ > stejná jako na stranách. Kulaté okno horní hranu nemá, má jednu míru po celém
+ * obvodu; bezrámové 0.
+ */
+function withTop(
+  model: Model,
+  o: Opening,
+  side: number,
+  key: 'insulationOverlapTop' | 'insulationRevealTop',
+): SideTop {
+  const t = o.fill ? model.windowTypes[o.fill.typeId] : undefined;
+  if ((t?.frameless && t.kind === 'window') || t?.shape.kind === 'round') return { side, top: side };
+  return { side, top: o.fill?.[key] ?? t?.[key] ?? side };
+}
+
+/** Přetažení zateplení přes rám na stranách a nahoře. */
+export const insulationOverlaps = (model: Model, o: Opening): SideTop =>
+  withTop(model, o, insulationOverlapSetting(model, o), 'insulationOverlapTop');
+
+/** Nejmenší tloušťka izolace v ostění na stranách a nahoře. */
+export const insulationReveals = (model: Model, o: Opening): SideTop =>
+  withTop(model, o, insulationRevealSetting(model, o), 'insulationRevealTop');
+
 /** Napojení vrstev vně / uvnitř: instance > typ > podle stěny. */
 export function revealWrapSetting(model: Model, o: Opening, side: 'exterior' | 'interior'): RevealWrap {
   const t = o.fill ? model.windowTypes[o.fill.typeId] : undefined;

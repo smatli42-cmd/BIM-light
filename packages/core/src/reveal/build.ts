@@ -6,8 +6,8 @@ import type { Model } from '../model/types.ts';
 import { openingLevels, openingSpan, sillAboveStorey } from '../opening/geometry.ts';
 import {
   DEFAULT_INSULATION_OVERLAP,
-  insulationOverlapSetting,
-  insulationRevealSetting,
+  insulationOverlaps,
+  insulationReveals,
   revealWrapSetting,
 } from '../opening/insulation-overlap.ts';
 import type { Opening } from '../opening/types.ts';
@@ -95,14 +95,16 @@ function sideOf(model: Model, p: FillPlace, side: 'exterior' | 'interior'): Reve
   const board = o.fill
     ? p.type.kind === 'door' || p.type.sills[side === 'exterior' ? 'outer' : 'inner'].on
     : false;
+  const [over, own] = [insulationOverlaps(model, o), insulationReveals(model, o)];
+  const plain = DEFAULT_INSULATION_OVERLAP;
   return {
     on: revealWrapSetting(model, o, side) === 'wall',
     // Prázdný otvor nemá vnější stranu okna: zateplení se zalomí jen s příznakem vrstvy, výchozí tloušťkou.
     exterior: !!o.fill && side === 'exterior',
-    overlap: o.fill && side === 'exterior' ? insulationOverlapSetting(model, o) : 0,
+    overlap: o.fill && side === 'exterior' ? over : { side: 0, top: 0 },
     insulation: o.fill
-      ? Math.max(insulationRevealSetting(model, o), insulationOverlapSetting(model, o))
-      : DEFAULT_INSULATION_OVERLAP,
+      ? { side: Math.max(own.side, over.side), top: Math.max(own.top, over.top) }
+      : { side: plain, top: plain },
     bottom: p.aboveFloor > 0 && !board,
   };
 }
@@ -157,7 +159,7 @@ function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
     range,
     faces: ends.length ? [Math.min(...ends), Math.max(...ends)] : [0, place.thickness],
     profile: (inset) => {
-      const key = `${inset.side}|${inset.bottom}`;
+      const key = `${inset.side}|${inset.top}|${inset.bottom}`;
       let pr = profiles.get(key);
       if (!pr) profiles.set(key, (pr = profileOf(place, inset)));
       return pr;

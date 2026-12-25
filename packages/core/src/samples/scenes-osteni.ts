@@ -1,5 +1,5 @@
-// Testovací scéna ostění (návrh nastavení zobrazení, etapa O1): zateplená stěna s vnější omítkou a šesti okny –
-// rovné, bez zalomení, ozub, půlkruh, zkosené a dveře; vedle stěna se soklem a oknem přes hranici pásů.
+// Testovací scéna ostění (návrh nastavení zobrazení, etapa O1): zateplená stěna s vnější omítkou a sedmi výplněmi –
+// rovné, bez zalomení, ozub, půlkruh, zkosené, dveře a okno s jinou mírou nahoře; vedle stěna se soklem a oknem přes hranici pásů.
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -48,16 +48,17 @@ export const REVEAL_SCENE: Sample = {
   date: '2026-12-25',
   description:
     'Zateplená stěna, okna zapuštěná 60 mm za líc zdiva. Zleva: rovné okno (zateplení v ostění 40 mm), stejné okno ' +
-    'bez zalomení (přepis jen u kusu), zalomené ostění, půlkruhové okno, zkosené okno a dveře; vpravo stěna se ' +
-    'soklem 800 mm a oknem přes hranici pásů. Zkus: 1) klik na první okno ▸ Tento kus: Zateplení v ostění a Vrstvy v ' +
-    'ostění vně / uvnitř. 2) Upravit typ… ▸ Osazení a ostění: totéž pro celý typ. 3) Editor typů ▸ Stěny ▸ ' +
-    'Skladba ▸ vrstva: Zalomit do ostění. 4) Řez A a pohled ukazují totéž v nadpraží. 5) Nastavení zobrazení ▸ ' +
+    'bez zalomení (přepis jen u kusu), zalomené ostění, půlkruhové okno, zkosené okno, dveře a okno se zateplením ' +
+    'nahoře 90 mm; vpravo stěna se soklem 800 mm a oknem přes hranici pásů. Zkus: 1) klik na okno ▸ Ostění a ' +
+    'zateplení: na stranách a nahoře zvlášť, jen tento kus. 2) odkaz Ostění celého typu… otevře Editor typů ▸ ' +
+    'Osazení a ostění: totéž pro celý typ. 3) Editor typů ▸ Stěny ▸ ' +
+    'Skladba ▸ vrstva: Zalomit do ostění. 4) Řezy a pohled ukazují totéž v nadpraží, jinou míru nahoře Řez C. 5) Nastavení zobrazení ▸ ' +
     'Okna ▸ Zateplení v ostění: skrýt nebo přebarvit – 3D ani výkaz se nezmění.',
   build(c) {
     const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id ?? '';
     c.run('view.setStyle', { viewId: c.viewId, styleId });
     const main = wallType(c, 'Obvodová zateplená s omítkou');
-    const wall = c.line(vec(0, 0), vec(13000, 0), { typeId: main });
+    const wall = c.line(vec(0, 0), vec(15000, 0), { typeId: main });
     put(c, wall, 'okno-1k', 1200, { insulationReveal: 40 });
     const plain = put(c, wall, 'okno-1k', 3200);
     c.run('opening.setReveal', { openingIds: [plain], exterior: 'none', interior: 'none' });
@@ -68,18 +69,20 @@ export const REVEAL_SCENE: Sample = {
     put(c, wall, 'okno-oblouk', 7800, { insulationReveal: 40 });
     put(c, wall, 'okno-sikme', 9900, { insulationReveal: 40 });
     put(c, wall, 'dvere-1k', 11900, { insulationReveal: 40 });
+    const head = put(c, wall, 'okno-1k', 13700, { insulationReveal: 40 });
+    c.run('opening.setReveal', { openingIds: [head], overlapTop: 90, insulationTop: 90 });
     const low = wallType(c, 'Obvodová zateplená se soklem 800');
     c.run('wallType.addBand', { typeId: low, height: 800 });
     c.run('wallType.setBand', { typeId: low, bandIndex: 0, recess: 20 });
-    const plinth = c.line(vec(14500, 0), vec(18000, 0), { typeId: low });
+    const plinth = c.line(vec(16500, 0), vec(20000, 0), { typeId: low });
     const id = c.run('window.place', {
       wallId: plinth,
       template: 'okno-1k',
-      center: vec(16250, 0),
+      center: vec(18250, 0),
       sill: 400,
     })[0];
     c.run('opening.flipFill', { openingIds: [id], side: true });
-    for (const x of [1200, 7800])
+    for (const x of [1200, 7800, 13700])
       c.run('section.create', { start: vec(x, -2500), end: vec(x, 2500), styleId });
   },
 };

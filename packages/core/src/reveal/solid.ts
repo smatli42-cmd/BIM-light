@@ -15,7 +15,7 @@ import { isCorner, outward } from '../window/solid-geom.ts';
 import { openingReveal, type OpeningReveal, type RevealPart } from './build.ts';
 import { placeOf } from './place-of.ts';
 import { depthSteps, ringAt } from './ring.ts';
-import type { Inset } from './stack.ts';
+import { NO_INSET, type Inset } from './stack.ts';
 
 export interface RevealCuts3d {
   /** Hranoly výřezu pro vrstvu `layer` (index vrstvy jako ve wallGeometry). */
@@ -51,14 +51,20 @@ function tube(p: FillPlace, a: readonly Pair[], b: readonly Pair[], va: number, 
     return [pt.x, pt.y, p.bottom + q.y];
   };
   const quad = (q0: P3, q1: P3, q2: P3, q3: P3) => mesh.push(...q0, ...q1, ...q2, ...q0, ...q2, ...q3);
+  // Hrana bez vrstvy: vnitřní obrys leží na vnějším.
+  const bare = a.map((p0, k) => {
+    const p1 = a[(k + 1) % a.length] as Pair;
+    return onLine(p0.o, p1.o, p0.i) && onLine(p0.o, p1.o, p1.i);
+  });
   a.forEach((p0, k) => {
     const n = (k + 1) % a.length;
     const [p1, q0, q1] = [a[n] as Pair, b[k] as Pair, b[n] as Pair];
     const strip = (x: Vec2, y: Vec2, x1: Vec2, y1: Vec2) => quad(w(x, va), w(y, va), w(y1, vb), w(x1, vb));
-    // Hrana bez vrstvy (podlaha dveří, parapet s deskou): prstenec je tu otevřený, zbudou jen paty boků.
-    if (onLine(p0.o, p1.o, p0.i) && onLine(p0.o, p1.o, p1.i)) {
-      strip(p0.o, p0.i, q0.o, q0.i);
-      strip(p1.i, p1.o, q1.i, q1.o);
+    // Podlaha dveří, parapet s deskou, nadpraží bez zateplení: prstenec je tu otevřený, zbudou jen paty sousedů.
+    if (bare[k]) {
+      const foot = (r: Pair) => Math.hypot(r.o.x - r.i.x, r.o.y - r.i.y) > 1e-6;
+      if (!bare[(k || a.length) - 1] && foot(p0)) strip(p0.o, p0.i, q0.o, q0.i);
+      if (!bare[n] && foot(p1)) strip(p1.i, p1.o, q1.i, q1.o);
       return;
     }
     strip(p0.o, p1.o, q0.o, q1.o);
@@ -173,7 +179,7 @@ function boxCutter(p: FillPlace, inset: Inset, over: readonly [number, number]):
       { x: x0, y: p.thickness + over[1] },
     ]),
     bottom: p.bottom + inset.bottom,
-    top: p.bottom + p.height - inset.side,
+    top: p.bottom + p.height - inset.top,
   };
 }
 
@@ -192,7 +198,7 @@ export function openingCuts3d(model: Model, o: Opening, wall: Wall): RevealCuts3
       r.layers.map((l, i) => ({
         layer: l.index,
         range: r.range(i),
-        profile: r.profile(r.stack.own[i] ?? { side: 0, bottom: 0 }),
+        profile: r.profile(r.stack.own[i] ?? NO_INSET),
       })),
     );
     const masks = [c.edgeMask, seams].filter((m): m is EdgeMask => !!m);
@@ -202,7 +208,7 @@ export function openingCuts3d(model: Model, o: Opening, wall: Wall): RevealCuts3
       ...(masks.length ? { edgeMask: (q) => masks.some((m) => m(q)) } : {}),
     };
   }
-  const { over } = r.profile({ side: 0, bottom: 0 });
+  const { over } = r.profile(NO_INSET);
   const cuts = r.stack.own.map((own) => [boxCutter(r.place, own, over)]);
   return { cutters: (i) => cuts[i] ?? [], fillers: wraps, ...(seams ? { edgeMask: seams } : {}) };
 }

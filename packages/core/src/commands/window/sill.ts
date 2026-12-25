@@ -41,8 +41,9 @@ export const openingSetInsulationOverlap = defineCommand<{ openingIds: Id[]; ove
   name: 'opening.setInsulationOverlap',
   label: 'Přetažení zateplení přes rám',
   description:
-    'Jen u těchto oken / dveří: o kolik se vnější zateplení stěny přetáhne přes rám (mm, česká praxe ETICS ' +
-    '20–30, 0 = bez). null = podle typu (výchozí 30). Platí ve stěně s vnější izolační vrstvou.',
+    'Jen u těchto oken / dveří: o kolik se vnější zateplení stěny přetáhne přes rám na stranách (mm, česká ' +
+    'praxe ETICS 20–30, 0 = bez). null = podle typu (výchozí 30). Nahoře platí totéž, když nemá vlastní míru ' +
+    '(opening.setReveal overlapTop). Platí ve stěně s vnější izolační vrstvou.',
   group: 'Okno',
   params: S.object(
     {

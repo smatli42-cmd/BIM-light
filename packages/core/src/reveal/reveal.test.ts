@@ -1,130 +1,17 @@
 // Ostění O1 (navrh-nastaveni-zobrazeni, řádek „Ostění – návaznost vrstev“, rozhodnutí 14): které vrstvy se zalomí,
 // jejich míry ve všech kresbách z jednoho výpočtu a plochy podle ručního výpočtu.
 import { describe, expect, it } from 'vitest';
-import { polygonsArea } from '../covering/polygon.ts';
-import { vec, type Vec2 } from '../geometry/index.ts';
+import { vec } from '../geometry/index.ts';
 import { sectionFrame } from '../section/frame.ts';
 import { wallCut } from '../section/cut.ts';
 import { wallProjection } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
 import { wallRevealSolids } from '../solids-3d/reveal-solids.ts';
-import { wallSolids } from '../solids-3d/solids.ts';
-import { shapeArea } from '../solids-3d/slice.ts';
-import { fixture } from '../testing/fixture.ts';
-import { wallGeometry } from '../wall/geometry.ts';
+import { H, inSection, setup, volume, W, wallHeightOf } from '../testing/reveal-fixture.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { wallGeometryBands } from '../wall/geometry-bands.ts';
-import { fillPlace } from '../window/place.ts';
 import { revealAreas } from './area.ts';
 import { openingInView } from './view.ts';
-
-const [W, H] = [1000, 1500];
-/** Omítka 15, zdivo 300, EPS 150, vnější omítka 10; rám 70 mm za lícem zdiva (hloubka 230 od vnějšího líce). */
-function setup(o: { template?: string } = {}) {
-  const f = fixture();
-  const known = f.model.wallTypes[f.type('Obvodová zateplená 465')]!.bands[0]!.layers;
-  const mat = (i: number) => known[i]!.materialId;
-  const layer = (materialId: string, thickness: number, fn: string) => ({
-    materialId,
-    thickness,
-    function: fn,
-  });
-  const [typeId] = f.run('wallType.create', {
-    name: 'Zkouška ostění',
-    layers: [
-      layer(mat(0), 15, 'finish'),
-      layer(mat(1), 300, 'core'),
-      layer(mat(2), 150, 'insulation'),
-      layer(mat(0), 10, 'finish'),
-    ],
-  });
-  const w = f.line(vec(0, 0), vec(6000, 0), { typeId });
-  const area = (polys: readonly (readonly Vec2[])[]) =>
-    polys.reduce((s, p) => s + polygonsArea([{ outer: p, holes: [] }]), 0);
-  const plan = (i: number) => area(wallGeometry(f.model, f.wall(w), 1500).layers[i]!.polygons);
-  // Plná stěna bez otvoru (na volných koncích se povrchy zalomí taky).
-  const full = [0, 1, 2, 3].map(plan);
-  const [id, t] = f.run('window.place', { wallId: w, template: o.template ?? 'okno-1k', offset: 2500 });
-  f.run('windowType.update', { typeId: t, width: W, height: H, placement: { ref: 'core', offset: 70 } });
-  const op = () => f.model.openings[id!]!;
-  if (fillPlace(f.model, op())!.frameDepth !== 230 || !outsideIsInsulation(f, op))
-    f.run('opening.flipFill', { openingIds: [id], side: true });
-  return {
-    f,
-    w,
-    id: id!,
-    t: t!,
-    op,
-    typeId: typeId!,
-    place: () => fillPlace(f.model, op())!,
-    /** O kolik otvor zmenší plochu vrstvy v půdorysu. */
-    hole: (i: number) => full[i]! - plan(i),
-    length: (i: number) => full[i]! / [15, 300, 150, 10][i]!,
-  };
-}
-
-type F = ReturnType<typeof fixture>;
-const outsideIsInsulation = (f: F, op: () => F['model']['openings'][string]) => {
-  const p = fillPlace(f.model, op())!;
-  const l = wallGeometry(f.model, f.wall(op().hostId), 1000).section.layers;
-  return Math.min(Math.abs(l[3]!.from - p.vExt), Math.abs(l[3]!.to - p.vExt)) < 1e-6;
-};
-
-/** Řez středem okna kolmo ke stěně: plocha vrstvy `i` v otvoru (nadpraží) a pod ním. */
-function inSection(s: ReturnType<typeof setup>, i: number) {
-  const x = s.op().offset + W / 2;
-  const cut = { kind: 'section', points: [vec(x, -2000), vec(x, 2000)], depth: null } as unknown as Section;
-  const pieces = wallCut(s.f.model, s.f.wall(s.w), sectionFrame(cut), null).filter((p) => p.layer === i);
-  return pieces.reduce((sum, p) => sum + polygonsArea(p.shapes), 0);
-}
-
-const wallHeightOf = (s: ReturnType<typeof setup>) => {
-  const g = wallCut(
-    s.f.model,
-    s.f.wall(s.w),
-    sectionFrame({
-      kind: 'section',
-      points: [vec(100, -2000), vec(100, 2000)],
-      depth: null,
-    } as unknown as Section),
-    null,
-  );
-  const zs = g.flatMap((p) => p.shapes.flatMap((x) => x.outer.map((q) => q.y)));
-  return Math.max(...zs) - Math.min(...zs);
-};
-
-/** Objem sítě trojúhelníků. */
-function meshVolume(m: readonly number[]): number {
-  let v = 0;
-  for (let i = 0; i + 8 < m.length; i += 9) {
-    const [a, b, c, d, e, f, g, h, k] = m.slice(i, i + 9) as [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ];
-    v += a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g);
-  }
-  return v / 6;
-}
-
-/** Objem vrstvy `materialId` ve 3D (mm³). */
-function volume(s: ReturnType<typeof setup>, i: number): number {
-  const mat = s.f.model.wallTypes[s.typeId]!.bands[0]!.layers[i]!.materialId;
-  return wallSolids(s.f.model, s.f.wall(s.w))
-    .filter((x) => x.materialId === mat)
-    .reduce(
-      (sum, x) =>
-        sum +
-        (x.mesh ? meshVolume(x.mesh) : x.slabs.reduce((a, b) => a + shapeArea(b.shape) * (b.z1 - b.z0), 0)),
-      0,
-    );
-}
 
 describe('ostění O1: vrstvy stěny v ostění otvoru', () => {
   it('navrh-nastaveni-zobrazeni / ostění: výchozí – povrchy a vnější izolace se zalomí k rámu, jádro ne', () => {

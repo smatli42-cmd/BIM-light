@@ -9,6 +9,7 @@ import type { Opening } from '../opening/types.ts';
 import { wallGeometryBands } from '../wall/geometry-bands.ts';
 import { getWall } from '../wall/queries.ts';
 import type { Profile } from '../window/cut.ts';
+import { edgePart, topIsTangent } from '../window/inset.ts';
 import { openingReveal, type OpeningReveal, type RevealPart } from './build.ts';
 import { depthSteps, ringAt } from './ring.ts';
 import { NO_INSET, type Inset, type RevealKind } from './stack.ts';
@@ -20,8 +21,9 @@ export interface RevealAreaRow {
   readonly materialId: Id;
   readonly kind: RevealKind;
   readonly side: 'exterior' | 'interior';
-  /** Tloušťka vrstvy v ostění (mm). */
+  /** Tloušťka vrstvy v ostění na stranách a nahoře (mm). */
   readonly thickness: number;
+  readonly thicknessTop: number;
   /** Hloubka od líce (povrch) nebo od konce vrstvy (zateplení) k rámu (mm). */
   readonly depth: number;
   /** Plocha (mm²). */
@@ -44,22 +46,32 @@ const areaIn = (ring: readonly Vec2[], h: Heights): number => {
   return polygonsArea(clipRect(planePolygon(ring), rect(-1e6, lo, 1e6, hi)));
 };
 
-/** Plášť světlosti mezi hloubkami `v0` a `v1` ve výškách `h`; `bottom` = počítá se i spodní hrana. */
-function mantle(pr: Profile, [v0, v1]: readonly [number, number], bottom: boolean, h: Heights): number {
+/** Hrany obrysu, na kterých vrstva je. */
+type Covers = (part: ReturnType<typeof edgePart>) => boolean;
+
+/** Čelo ozubu: rozdíl světlostí před zlomem a za ním podél hran s vrstvou. */
+const shoulder = (a: readonly Vec2[], b: readonly Vec2[], covers: Covers, h: Heights): number =>
+  a.reduce((sum, p, i) => {
+    const n = (i + 1) % a.length;
+    const [q, p1, q1] = [a[n], b[i], b[n]];
+    if (!q || !p1 || !q1 || !covers(edgePart(a, i))) return sum;
+    return sum + areaIn([p, q, q1, p1], h);
+  }, 0);
+
+/** Plášť světlosti mezi hloubkami `v0` a `v1` ve výškách `h`. */
+function mantle(pr: Profile, [v0, v1]: readonly [number, number], covers: Covers, h: Heights): number {
   let sum = 0;
-  let last: number | null = null;
+  let last: Vec2[] | null = null;
   for (const [a, b] of depthSteps(pr, v0, v1)) {
     const e = Math.min(1e-3, (b - a) / 4);
     const [ra, rb] = [ringAt(pr, a + e), ringAt(pr, b - e)];
-    // Čelo ozubu: rozdíl světlostí před zlomem a za ním.
-    if (last !== null) sum += Math.abs(areaIn(ra, h) - last);
-    last = areaIn(rb, h);
-    const low = Math.min(...ra.map((q) => q.y));
+    if (last) sum += shoulder(last, ra, covers, h);
+    last = rb;
     ra.forEach((p, i) => {
       const n = (i + 1) % ra.length;
       const [q, p1, q1] = [ra[n], rb[i], rb[n]];
       if (!q || !p1 || !q1) return;
-      if (!bottom && Math.abs(p.y - low) < 1e-6 && Math.abs(q.y - low) < 1e-6) return;
+      if (!covers(edgePart(ra, i))) return;
       sum += stripArea(p, q, p1, q1, b - a) * share((p.y + p1.y) / 2, (q.y + q1.y) / 2, h);
     });
   }
@@ -83,7 +95,7 @@ function span(r: OpeningReveal, w: RevealPart): [number, number] {
   return w.side === 'exterior' ? [r.faces[0], w.v1] : [w.v0, r.faces[1]];
 }
 
-const thicker = (from: Inset, to: Inset) => Math.round((to.side - from.side) * 10) / 10;
+const thicker = (w: RevealPart, k: keyof Inset) => Math.round((w.to[k] - w.from[k]) * 10) / 10;
 
 /** Vrstvy v ostění otvoru a jejich plochy po výškových pásech stěny; nika = prázdné. */
 export function revealAreas(model: Model, o: Opening): RevealAreaRow[] {
@@ -99,20 +111,29 @@ export function revealAreas(model: Model, o: Opening): RevealAreaRow[] {
   });
 }
 
+/** Kde kousek leží: tečný oblouk má u paty míru stran, kulaté okno vrstvy po celém obvodu. */
+function coversOf(w: RevealPart, outline: readonly Vec2[], round: boolean): Covers {
+  const on = (k: keyof Inset) => w.to[k] - w.from[k] > 1e-6;
+  const top = on('top') || (on('side') && topIsTangent(outline));
+  const parts = { side: on('side'), top, bottom: on('bottom') };
+  return (part) => round || parts[part];
+}
+
 function bandAreas(r: OpeningReveal, band: number, h: Heights): RevealAreaRow[] {
   const rough = r.profile(NO_INSET);
   return r.parts.map((w) => {
     const depths = span(r, w);
-    const bottom = w.to.bottom > w.from.bottom || r.place.type.shape.kind === 'round';
+    const covers = coversOf(w, rough.outline, r.place.type.shape.kind === 'round');
     return {
       band,
       layer: w.layer,
       materialId: r.layers.find((l) => l.index === w.layer)?.materialId ?? '',
       kind: w.kind,
       side: w.side,
-      thickness: thicker(w.from, w.to),
+      thickness: thicker(w, 'side'),
+      thicknessTop: thicker(w, 'top'),
       depth: depths[1] - depths[0],
-      area: mantle(rough, depths, bottom, h),
+      area: mantle(rough, depths, covers, h),
     };
   });
 }

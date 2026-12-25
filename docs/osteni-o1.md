@@ -51,6 +51,33 @@ půdorys, řez, pohled, 3D, IFC, povrchy místností, výkaz oken a dotaz `openi
 11. **Zlaté snímky:** jeden výpočet pro všechny výkresy znamená, že i běžné okno má v řezu omítku a zateplení v
     nadpraží a v pohledu menší otvor o přetažení. Půdorysy běžných oken se nezměnily.
 
+## Zateplení nahoře zvlášť (připomínka uživatele 2026-12-25)
+
+„U zateplení přes rám by mělo mít nastavení i nahoře přes rám okna, ne jenom na stranách.“
+
+| Co má vyjít | Test |
+|---|---|
+| přes rám i v ostění: na stranách a nahoře, nahoře výchozí jako na stranách, smí být 0 | `reveal/reveal-top.test.ts` |
+| typ i jeden kus s návratem na typ, příkazy a dotaz `opening.reveal` | tamtéž, `ai/scenario-osteni.test.ts` |
+| řez, pohled, 3D, IFC a výkaz ano, půdorys beze změny; bezrámové okno beze změny | tamtéž, `ifc/src/reveal.test.ts` |
+| pole „nahoře“ přepne náhled na řez a míru zvýrazní, „na stranách“ na půdorys | `window-picture.test.ts`, `e2e/osteni.spec.ts` |
+| sekce panelu *Ostění a zateplení* se souhrnem a odkazem na typ | `window-panel.test.ts`, `e2e/osteni.spec.ts` |
+
+Data: `insulationOverlapTop`, `insulationRevealTop` u typu i kusu (chybí = strany, u kusu typ); `windowType.update`
+(null = jako strany), `opening.setReveal` › `overlapTop`, `insulationTop` (null = podle typu).
+
+Rozhodl Code (k potvrzení):
+
+12. **Oblouk:** půlkruh navazuje na strany tečně, tloušťka proto od paty (míra stran) k vrcholu (horní míra) plynule
+    přechází. Nízký oblouk (segment) má se stranou roh, platí v něm horní míra po celém oblouku; šikmé nadpraží se měří
+    kolmo k šikmině.
+13. **Kulaté okno** má jednu míru po celém obvodu (v praxi stejný límec dokola); pole „nahoře“ se u něj neukazuje.
+14. **Ozub:** čelo ozubu obalí zateplení na stranách a nahoře každé svou tloušťkou.
+15. **Kus bez vlastní horní míry:** platí horní míra typu; když ji nemá ani typ, míra na stranách včetně přepisu kusu.
+16. **Panel:** pole ostění se přestěhovala ze sekce *Tento kus* do vlastní sekce *Ostění a zateplení*; dosavadní
+    *Podlaha a ostění* se jmenuje *Podlaha a tvar otvoru*, aby se nepletly.
+17. **Výkaz ploch** nepočítá hranu, na které zateplení není (0 nahoře = jen boky).
+
 ## Mimo O1
 
 Zárubně (O2), pouzdra (O3), okapnička a lišty v nadpraží, izolace pod parapetem.

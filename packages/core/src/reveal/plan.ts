@@ -71,7 +71,7 @@ function straightGaps(r: OpeningReveal, wall: Wall): Gap[] {
   return r.layers.map((l, i) => {
     const reach = Math.min(half, r.stack.own[i]?.side ?? 0);
     const extras = r.stack.wraps
-      .filter((w) => w.layer === l.index)
+      .filter((w) => w.layer === l.index && w.to.side - w.from.side > 1e-6)
       .flatMap((w) => [
         quad(wall, o, s0 + w.from.side, s0 + w.to.side, w.lo, w.hi, sl),
         quad(wall, o, s1 - w.to.side, s1 - w.from.side, w.lo, w.hi, sl),

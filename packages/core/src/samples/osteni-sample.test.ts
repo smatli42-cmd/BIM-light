@@ -12,9 +12,16 @@ describe(P, () => {
 
   it(`${P}: všechny výplně mají omítku i zateplení v ostění, jen přepsaný kus ne`, () => {
     const kinds = openings.map((o) => [...new Set(revealAreas(m, o).map((r) => r.kind))].sort().join('+'));
-    expect(kinds).toHaveLength(7);
+    expect(kinds).toHaveLength(8);
     expect(kinds.filter((k) => k === '')).toHaveLength(1);
-    expect(kinds.filter((k) => k === 'finish+insulation')).toHaveLength(6);
+    expect(kinds.filter((k) => k === 'finish+insulation')).toHaveLength(7);
+  });
+
+  it(`${P}: právě jedno okno má nahoře jinou tloušťku zateplení než na stranách`, () => {
+    const eps = openings.map((o) => revealAreas(m, o).find((r) => r.kind === 'insulation'));
+    expect(eps.filter((r) => r && r.thickness !== r.thicknessTop)).toMatchObject([
+      { thickness: 40, thicknessTop: 90 },
+    ]);
   });
 
   it(`${P}: model je celistvý`, () => {

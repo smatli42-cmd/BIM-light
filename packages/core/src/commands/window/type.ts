@@ -36,6 +36,11 @@ export const windowTypeCreate = defineCommand<{ template: string; name?: string 
   },
 });
 
+/** Horní míra zateplení; null = stejná jako na stranách. */
+const TOP = (description: string): JsonSchema => ({
+  oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }],
+  description: `${description}; null = stejné jako na stranách`,
+});
 const num = (d: string) => S.number(d, { minimum: 0 });
 /** Parapet: zapnuto, přesah přes líc, přesah do stran za ostění (připomínka uživatele 2026-12-10). */
 const SILL = {
@@ -91,10 +96,12 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   ),
   door: S.object({ leaf: num('tloušťka křídla (mm)'), threshold: num('výška prahu (mm)') }, []),
   railing: num('zábradlí: výška nad spodkem otvoru (mm), 0 = bez'),
-  insulationOverlap: num('přetažení vnějšího zateplení přes rám (mm, výchozí 30, 0 = bez)'),
+  insulationOverlap: num('přetažení vnějšího zateplení přes rám na stranách (mm, výchozí 30, 0 = bez)'),
   insulationReveal: num(
-    'tloušťka zateplení v ostění (mm), když je rám hlouběji než izolace; 0 = stejná jako přetažení přes rám',
+    'tloušťka zateplení v ostění na stranách (mm), když je rám hlouběji než izolace; 0 = stejná jako přetažení přes rám',
   ),
+  insulationOverlapTop: TOP('přetažení vnějšího zateplení přes rám nahoře (mm, 0 = bez)'),
+  insulationRevealTop: TOP('tloušťka zateplení v ostění nahoře (mm, 0 = stejná jako přetažení nahoře)'),
   revealWrap: REVEAL_WRAP_SCHEMA,
   frameless: {
     type: 'boolean',
@@ -133,23 +140,40 @@ const UPDATE_PROPS: Record<string, JsonSchema> = {
   },
 };
 
+/** Horní míry zateplení; null = stejné jako na stranách. */
+interface TopPatch {
+  insulationOverlapTop?: number | null;
+  insulationRevealTop?: number | null;
+}
+
 type Patch = Partial<
   Omit<
     WindowType,
-    'shape' | 'frame' | 'placement' | 'reveals' | 'sills' | 'door' | 'props' | 'hardware' | 'lintel' | 'roof'
+    | 'shape'
+    | 'frame'
+    | 'placement'
+    | 'reveals'
+    | 'sills'
+    | 'door'
+    | 'props'
+    | 'hardware'
+    | 'lintel'
+    | 'roof'
+    | keyof TopPatch
   >
-> & {
-  roof?: RoofPatch;
-  lintel?: Partial<Omit<WindowLintel, 'materialId'>> & { materialId?: string | null };
-  shape?: { kind: WindowShape['kind']; rise?: number; high?: 'left' | 'right' };
-  frame?: Partial<WindowType['frame']>;
-  placement?: Partial<WindowType['placement']>;
-  reveals?: { exterior?: Partial<Reveal>; interior?: Partial<Reveal> };
-  sills?: { inner?: Partial<WindowType['sills']['inner']>; outer?: Partial<WindowType['sills']['outer']> };
-  door?: Partial<WindowType['door']>;
-  hardware?: Partial<WindowType['hardware']>;
-  props?: Partial<WindowType['props']>;
-};
+> &
+  TopPatch & {
+    roof?: RoofPatch;
+    lintel?: Partial<Omit<WindowLintel, 'materialId'>> & { materialId?: string | null };
+    shape?: { kind: WindowShape['kind']; rise?: number; high?: 'left' | 'right' };
+    frame?: Partial<WindowType['frame']>;
+    placement?: Partial<WindowType['placement']>;
+    reveals?: { exterior?: Partial<Reveal>; interior?: Partial<Reveal> };
+    sills?: { inner?: Partial<WindowType['sills']['inner']>; outer?: Partial<WindowType['sills']['outer']> };
+    door?: Partial<WindowType['door']>;
+    hardware?: Partial<WindowType['hardware']>;
+    props?: Partial<WindowType['props']>;
+  };
 
 function shapeOf(s: NonNullable<Patch['shape']>, old: WindowShape): WindowShape {
   const rise = s.rise ?? ('rise' in old ? old.rise : 300);
@@ -159,11 +183,23 @@ function shapeOf(s: NonNullable<Patch['shape']>, old: WindowShape): WindowShape 
   return { kind: s.kind };
 }
 
+const TOPS = ['insulationOverlapTop', 'insulationRevealTop'] as const;
+
+/** Typ s horními mírami zateplení; null ji zruší. */
+function topsPatched(t: WindowType, p: TopPatch): WindowType {
+  return TOPS.reduce((now, key) => {
+    const v = p[key];
+    if (v === undefined) return now;
+    const { [key]: _old, ...rest } = now;
+    return v === null ? rest : { ...rest, [key]: v };
+  }, t);
+}
+
 /** Typ po úpravě (vnořené části se slučují). */
 export function patched(t: WindowType, p: Patch): WindowType {
   const r = t.reveals;
   return {
-    ...t,
+    ...topsPatched(t, p),
     ...(p.name !== undefined ? { name: p.name } : {}),
     ...(p.mark !== undefined ? { mark: p.mark } : {}),
     ...(p.width !== undefined ? { width: p.width } : {}),

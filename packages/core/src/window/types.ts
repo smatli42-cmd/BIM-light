@@ -143,8 +143,12 @@ export interface WindowType {
   readonly props: WindowProps;
   /** Přetažení vnějšího zateplení přes rám (mm, pokyn uživatele 2026-11-30); chybí = 30. */
   readonly insulationOverlap?: number;
+  /** Přetažení zateplení přes rám nahoře (mm, pokyn uživatele 2026-12-25); chybí = stejné jako na stranách. */
+  readonly insulationOverlapTop?: number;
   /** Nejmenší tloušťka izolace v ostění před rámem (mm, O1); chybí nebo 0 = stejná jako přetažení. */
   readonly insulationReveal?: number;
+  /** Tloušťka izolace v ostění nahoře (mm); chybí = stejná jako na stranách. */
+  readonly insulationRevealTop?: number;
   /** Napojení vrstev stěny vně a uvnitř (O1); chybí = podle stěny. */
   readonly revealWrap?: RevealWraps;
   /**
@@ -210,8 +214,12 @@ export interface OpeningFill {
   readonly sillShape?: { readonly inner?: 'straight' | 'wall'; readonly outer?: 'straight' | 'wall' };
   /** Přetažení zateplení přes rám jen u této instance (mm); chybí = podle typu. */
   readonly insulationOverlap?: number;
+  /** Přetažení nahoře jen u této instance (mm); chybí = podle typu. */
+  readonly insulationOverlapTop?: number;
   /** Tloušťka izolace v ostění jen u této instance (mm); chybí = podle typu. */
   readonly insulationReveal?: number;
+  /** Tloušťka izolace v ostění nahoře jen u této instance (mm); chybí = podle typu. */
+  readonly insulationRevealTop?: number;
   /** Napojení vrstev stěny jen u této instance (strana, která chybí = podle typu). */
   readonly revealWrap?: RevealWraps;
   /** Označení v popisce (O01, D01…); chybí = automaticky podle pořadí (window/tag-number.ts). */

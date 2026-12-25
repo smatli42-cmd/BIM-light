@@ -8,7 +8,10 @@ const N = 'navrh-nastaveni-zobrazeni / O1';
 interface Reveal {
   exterior: string;
   interior: string;
+  insulationOverlap: number;
+  insulationOverlapTop: number;
   insulationReveal: number;
+  insulationRevealTop: number;
   layers: { kind: string; side: string; area: number }[];
 }
 
@@ -34,6 +37,27 @@ describe(`AI scénář: ${N} – ostění`, () => {
     const typeOfWindow = must(c.ai.model().openings[a]?.fill).typeId;
     c.ai.call('windowType.update', { typeId: typeOfWindow, insulationReveal: 40 });
     expect([reveal(a).insulationReveal, reveal(b).insulationReveal]).toEqual([40, 40]);
+    // Nahoře přes rám nic, jen u prvního okna 20; „null“ přepis zruší a typ se vrátí na „jako na stranách“.
+    const tops = (id: string) => [reveal(id).insulationOverlapTop, reveal(id).insulationRevealTop];
+    expect(tops(a)).toEqual([30, 40]);
+    c.ai.call('windowType.update', {
+      typeId: typeOfWindow,
+      insulationOverlapTop: 0,
+      insulationRevealTop: 0,
+    });
+    c.ai.call('opening.setReveal', { openingIds: [a], overlapTop: 20, insulationTop: 50 });
+    expect([tops(a), tops(b)]).toEqual([
+      [20, 50],
+      [0, 0],
+    ]);
+    c.ai.call('opening.setReveal', { openingIds: [a], overlapTop: null, insulationTop: null });
+    expect(tops(a)).toEqual([0, 0]);
+    c.ai.call('windowType.update', {
+      typeId: typeOfWindow,
+      insulationOverlapTop: null,
+      insulationRevealTop: null,
+    });
+    expect(tops(b)).toEqual([30, 40]);
     // 2) Jeden kus: nic se nezalamuje; druhý zůstane podle stěny a „type“ přepis zruší.
     c.ai.call('opening.setReveal', { openingIds: [a], exterior: 'none', interior: 'none' });
     expect(reveal(a).layers).toEqual([]);

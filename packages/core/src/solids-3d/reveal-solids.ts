@@ -5,7 +5,7 @@ import type { Model } from '../model/types.ts';
 import { openingsOf } from '../opening/geometry.ts';
 import { openingReveal } from '../reveal/build.ts';
 import { ringMesh } from '../reveal/solid.ts';
-import { NO_INSET, type RevealKind } from '../reveal/stack.ts';
+import { NO_INSET, reaches, type RevealKind } from '../reveal/stack.ts';
 import type { CutPlane3d } from '../view-3d/types.ts';
 import { wallGeometryBands } from '../wall/geometry-bands.ts';
 import type { Wall } from '../wall/types.ts';
@@ -47,7 +47,7 @@ function openingSolids(model: Model, id: Id, wall: Wall): RevealSolid[] {
   if (!r) return [];
   const over = r.stack.own.flatMap((to, i) => {
     const l = r.layers[i];
-    if (!l || (to.side <= 0 && to.bottom <= 0)) return [];
+    if (!l || !reaches(to)) return [];
     const [v0, v1] = r.range(i);
     const kind: RevealKind = l.finish ? 'finish' : 'insulation';
     return [{ kind, layer: l.index, from: NO_INSET, to, v0, v1 }];

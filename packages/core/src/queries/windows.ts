@@ -17,7 +17,7 @@ import { fillPlace } from '../window/place.ts';
 import { sillAboveStorey } from '../opening/geometry.ts';
 import { sillShapeOf, sillSideOf } from '../window/sill.ts';
 import { allTags } from '../window/tags.ts';
-import { DEFAULT_INSULATION_OVERLAP, insulationOverlapSetting } from '../opening/insulation-overlap.ts';
+import { DEFAULT_INSULATION_OVERLAP, insulationOverlaps } from '../opening/insulation-overlap.ts';
 import type { WindowType } from '../window/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -88,6 +88,8 @@ export function typeSummary(m: Model, t: WindowType) {
     frameless: t.frameless ?? false,
     insulationOverlap: t.insulationOverlap ?? DEFAULT_INSULATION_OVERLAP,
     insulationReveal: t.insulationReveal ?? 0,
+    insulationOverlapTop: t.insulationOverlapTop ?? null,
+    insulationRevealTop: t.insulationRevealTop ?? null,
     revealWrap: { exterior: 'wall', interior: 'wall', ...t.revealWrap },
     sills: {
       inner: { ...t.sills.inner, side: sillSideOf(t, 'inner') },
@@ -115,6 +117,7 @@ export const windowTypeList = defineQuery<{ kind?: 'window' | 'door' }, unknown>
   description:
     'Typy oken a dveří v projektu: značka, název, druh, rozměr otvoru a rámu, spára, parapet, tvar, rám, ' +
     'osazení, ostění, přetažení zateplení přes rám (insulationOverlap), zateplení v ostění (insulationReveal), ' +
+    'obojí nahoře zvlášť (insulationOverlapTop, insulationRevealTop; null = stejné jako na stranách), ' +
     'napojení vrstev stěny (revealWrap vně / uvnitř: wall / none), parapety, překlad (lintel: on, height, bearing, materialId; null = bez), dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
     's cestami (path pro windowType.setPanel / splitPanel), počet instancí.',
   group: 'Okno',
@@ -133,7 +136,7 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
     'Instance oken a dveří (otvory s výplní): id otvoru, stěna, podlaží, typ a značka, poloha (offset ' +
     'po stěně), šířka × výška, parapet, strana otvírání (openSide), zrcadlení, L / P (ČSN EN 12519), ' +
     'hloubka rámu od vnějšího líce (frameDepth), tloušťka stěny, označení v popisce (tag: O01, D01…), ' +
-    'přetažení zateplení přes rám (insulationOverlap, mm) a u obloukové stěny tvar parapetů (sillShape: ' +
+    'přetažení zateplení přes rám na stranách a nahoře (insulationOverlap, insulationOverlapTop, mm) a u obloukové stěny tvar parapetů (sillShape: ' +
     'straight = rovný, wall = podle stěny).',
   group: 'Okno',
   params: S.object({ storeyId: S.id, typeId: S.id }, []),
@@ -166,7 +169,8 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
             hand: handOf(pl.type, pl.fill),
             frameDepth: Math.round(pl.frameDepth * 10) / 10,
             thickness: pl.thickness,
-            insulationOverlap: insulationOverlapSetting(m, o),
+            insulationOverlap: insulationOverlaps(m, o).side,
+            insulationOverlapTop: insulationOverlaps(m, o).top,
             ...(pl.wall.path.kind === 'arc'
               ? { sillShape: { inner: sillShapeOf(pl.fill, 'inner'), outer: sillShapeOf(pl.fill, 'outer') } }
               : {}),

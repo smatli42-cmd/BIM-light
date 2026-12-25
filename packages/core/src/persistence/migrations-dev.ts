@@ -197,6 +197,6 @@ export const DEV_STEPS: Migrations = {
   // souboru kódy hran `edgeCodes`.
   171: (data) => data,
   // 172 → 173 (bez převodu): ostění O1 – vrstva skladby má nepovinný příznak `reveal`, typ okna i výplň otvoru napojení
-  // vrstev `revealWrap` a tloušťku izolace v ostění `insulationReveal`.
+  // vrstev `revealWrap` a tloušťku izolace v ostění `insulationReveal`; obojí i přetažení má nepovinnou horní míru (`…Top`).
   172: (data) => data,
 };

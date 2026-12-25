@@ -189,7 +189,7 @@ export function openingsInSection(model: Model, wall: Wall, f: SectionFrame): Op
   const memo = new Map<string, Vec2[][]>();
   const hole = (r: OpeningReveal, layer: number) => {
     const own = r.stack.own[layer] ?? NO_INSET;
-    const key = `${r.place.opening.id}|${own.side}|${own.bottom}`;
+    const key = `${r.place.opening.id}|${own.side}|${own.top}|${own.bottom}`;
     let h = memo.get(key);
     if (!h) memo.set(key, (h = holeInSection(r.place, r.profile(own), f)));
     return h;

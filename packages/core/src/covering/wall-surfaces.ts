@@ -7,6 +7,7 @@ import { pointAtStation } from '../opening/along.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { openingFace, type OpeningFace } from '../reveal/face.ts';
+import { NO_INSET } from '../reveal/stack.ts';
 import { boundingStatuses } from '../room/bounding.ts';
 import type { Room } from '../room/types.ts';
 import { wallSection } from '../wall/queries.ts';
@@ -73,9 +74,9 @@ export function faceOpenings(
       const lv = openingLevels(model, o, wall);
       // Omítka zalomená do ostění otvor zmenší (O1); otvor vlastního tvaru bez okna ostění nemá.
       const own = o.profile.kind === 'rect' ? openingFace(model, o, wall, side) : null;
-      const { side: d, bottom } = own?.inset ?? { side: 0, bottom: 0 };
+      const { side: d, top, bottom } = own?.inset ?? NO_INSET;
       const v0 = lv.bottom - floorZ + bottom;
-      const v1 = lv.top - floorZ - d;
+      const v1 = lv.top - floorZ - top;
       const uAt = (s: number) => run.uOf(pointAtStation(wall.path, s, face(s)));
       const ua = uAt(o.offset + d);
       const ub = uAt(o.offset + o.width - d);
