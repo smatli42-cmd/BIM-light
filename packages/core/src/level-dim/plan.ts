@@ -11,7 +11,7 @@ import { pointInSlab } from '../slab/pick.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { GraphicView } from '../view/types.ts';
 import { LEVEL_FORMAT } from './format.ts';
-import { levelLookIn, type LevelLook } from './look.ts';
+import { levelLookIn, levelLookShown, type LevelLook } from './look.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { annotationState } from '../view/effective.ts';
 import { markZ, rtSourceOf } from './rt-source.ts';
@@ -134,6 +134,19 @@ export const planLevelLook = (model: Model, view: GraphicView, d: PlanLevelDimen
     annotationFacts(d.id, 'dimension', { kind: 'planLevelDim' }, d.annotationLayerId),
   );
 
+/** Vzhled kóty, která je v půdorysu vidět; null = nekreslí se. Jedna odpověď pro kresbu i zásah myší. */
+export function shownPlanLevelLook(
+  model: Model,
+  view: { storeyId: Id } & GraphicView,
+  d: PlanLevelDimension,
+): LevelLook | null {
+  if (d.storeyId !== view.storeyId) return null;
+  if (!annotationState(model.display, view, { kind: 'planLevelDim' }, d.annotationLayerId).visible)
+    return null;
+  const look = planLevelLook(model, view, d);
+  return levelLookShown(look, d.marker === 'circle') ? look : null;
+}
+
 /** Výškové kóty podlaží pohledu (půdorys): skupina anotací, funkce grafiky (kategorie kót). */
 export function drawPlanLevels(
   model: Model,
@@ -142,14 +155,8 @@ export function drawPlanLevels(
 ): Primitive[] {
   return Object.values(model.planLevelDims ?? {}).flatMap(
     each(log, 'planLevelDim', (d) => {
-      if (
-        d.storeyId !== view.storeyId ||
-        !annotationState(model.display, view, { kind: 'planLevelDim' }, d.annotationLayerId).visible
-      )
-        return [];
-      const look = planLevelLook(model, view, d);
-      if (!look.visible || (d.marker === 'circle' && !look.terrain)) return [];
-      const lines = planLevelTexts(model, d, look);
+      const look = shownPlanLevelLook(model, view, d);
+      const lines = look && planLevelTexts(model, d, look);
       return lines ? drawPlanLevel(d, lines, planLevelPoint(model, d), look, view.scale) : [];
     }),
   );

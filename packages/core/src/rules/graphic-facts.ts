@@ -5,7 +5,7 @@ import { itemFacts } from '../item/draw-view.ts';
 import { worktopFacts } from '../worktop/draw-view.ts';
 import { footingFacts } from '../footing/facts.ts';
 import { draftFacts } from '../drafting/draw.ts';
-import { electroFacts } from '../electro/draw-view.ts';
+import { electroFacts } from '../electro/facts.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { roomFacts } from '../room/draw.ts';

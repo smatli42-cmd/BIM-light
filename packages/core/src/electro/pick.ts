@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { isSelectable } from '../view/selectable.ts';
 import type { GraphicView, View } from '../view/types.ts';
 import { electroFrame, symbolFrame } from './place.ts';
-import { electroSymbolSize } from './look.ts';
+import { electroLookIn, electroSymbolSize } from './look.ts';
 import type { ElectroElement } from './types.ts';
 
 /** Pohled, ve kterém značka leží: velikost z jeho stylu, měřítko. */
@@ -29,6 +29,7 @@ export function electroAt(m: Model, view: View, p: Vec2, tol: number): Id[] {
   for (const el of Object.values(m.electroElements)) {
     if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') continue;
     if (!isSelectable(m, view, el.id)) continue;
+    if (!electroLookIn(m, view, el).symbol) continue; // skrytá značka nebere klik
     const disc = electroSymbolDisc(m, el, view);
     if (!disc) continue;
     const d = Math.hypot(disc.center.x - p.x, disc.center.y - p.y);

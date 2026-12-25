@@ -1,15 +1,7 @@
 // Výběr výškové kóty v půdorysu nástrojem Výběr: klik na hodnotu (rámeček) nebo kroužek vybere (Shift přidá),
 // tažení ji posune (u kroužku tažení hodnoty posune jen hodnotu, kroužek zůstane), Del smaže.
 // Mění se jen příkazem planLevelDim.move (stejně jako AI).
-import {
-  annotationState,
-  planLevelLook,
-  planLevelPoint,
-  roundTo,
-  sub,
-  type Id,
-  type Vec2,
-} from '@bim-light/core';
+import { planLevelPoint, roundTo, shownPlanLevelLook, sub, type Id, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { Overlay, PointerInfo } from '../../types.ts';
@@ -18,12 +10,8 @@ import type { Overlay, PointerInfo } from '../../types.ts';
 function planLevelUnder(s: Session, p: PointerInfo): { id: Id; text: boolean } | null {
   const k = s.view.scale;
   for (const d of Object.values(s.model.planLevelDims)) {
-    if (
-      d.storeyId !== s.view.storeyId ||
-      !annotationState(s.model.display, s.view, { kind: 'planLevelDim' }, d.annotationLayerId).visible
-    )
-      continue;
-    const look = planLevelLook(s.model, s.view, d);
+    const look = shownPlanLevelLook(s.model, s.view, d);
+    if (!look) continue;
     const th = look.textSize * k;
     // Kóta terénu navázaná na roh stěny se kreslí posunutá s rohem.
     const pt = planLevelPoint(s.model, d);
@@ -36,7 +24,7 @@ function planLevelUnder(s: Session, p: PointerInfo): { id: Id; text: boolean } |
         : (p.world.x - textAt.x) * Math.sign(textAt.x - pt.x || 1) - w;
     if (Math.abs(dx) <= w && Math.abs(p.world.y - textAt.y) <= box) return { id: d.id, text: true };
     const r = (look.markSize / 2) * k + s.viewport.px(3);
-    if (d.marker === 'circle' && Math.hypot(p.world.x - pt.x, p.world.y - pt.y) <= r)
+    if (look.mark && d.marker === 'circle' && Math.hypot(p.world.x - pt.x, p.world.y - pt.y) <= r)
       return { id: d.id, text: false };
   }
   return null;

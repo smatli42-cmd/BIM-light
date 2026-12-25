@@ -59,12 +59,16 @@ const markGraphics = (model: Model, view: View, s: Section) =>
 
 /**
  * Úsečky značky, za které se řez v půdorysu chytá: celá čára, nebo jen konce a zalomení, když je čára mezi nimi
- * vypnutá (položka section.markLine) – neviditelná čára nebere klik prvkům pod sebou.
+ * vypnutá (položka section.markLine) – neviditelná čára nebere klik prvkům pod sebou. Bez konců zbývají šipky.
  */
 export function sectionMarkLines(model: Model, view: View, s: Section): (readonly [Vec2, Vec2])[] {
   const g = markGraphics(model, view, s);
-  if (!g.item('section.markLine')) return tickLines(s.points, sizeOf(g, 'section.markEnd') * view.scale);
-  return s.points.slice(1).map((b, i) => [s.points[i] as Vec2, b] as const);
+  if (g.item('section.markLine')) return s.points.slice(1).map((b, i) => [s.points[i] as Vec2, b] as const);
+  if (g.item('section.markEnd')) return tickLines(s.points, sizeOf(g, 'section.markEnd') * view.scale);
+  const part = (['section.markArrow', 'section.markLetter'] as const).find((k) => g.item(k));
+  if (!part) return [];
+  const out = mul(sectionFrame(s).look, sizeOf(g, part) * view.scale);
+  return markEnds(s.points).map(([end]) => [end, add(end, out)] as const);
 }
 
 /** Velikost části značky na papíře (mm). */

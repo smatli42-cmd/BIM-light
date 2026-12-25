@@ -465,14 +465,16 @@ Etapa NZ6:
 
 92. **Každá část kóty je samostatná** (kótovací čára, odkazové čáry, zakončení, číslo); pero odkazových čar a zakončení
     už nenásleduje kótovací čáru, výchozí je u všech pero z grafiky stylu (dnešní kresba).
-93. **Okno Nastavení kót** zapíše barvu do všech čtyř částí a typ čáry do obou čar najednou; jednotlivě to jde v okně
-    Nastavení zobrazení. „Výchozí (ČSN)“ vrátí styl i místní úpravu pohledu; „Uložit jako styl“ převezme i místní úpravu.
+93. **Okno Nastavení kót** zapíše barvu do všech čtyř částí a do výškových kót (jako dřív v řezu) a typ čáry do obou čar
+    najednou; jednotlivě to jde v okně Nastavení zobrazení. „Výchozí (ČSN)“ vrátí styl i místní úpravu pohledu; „Uložit
+    jako styl“ převezme i místní úpravu kót a písem.
 94. **Rychlé volby** (okno kót, razítko v info boxu, Plné praporky) mění styl; má-li pohled položku upravenou místně, mění
     místní úpravu (jako bod 88).
 95. **Výchozí velikosti** značek a textů jsou „velikosti na papíře“ projektu = patro 1; styl a pohled je přebijí.
 96. **Písmo výkresu a texty 2D kresby** jsou položky jen s volbami, skrýt nejdou (na to je skupina anotací).
 97. **Znaménko minus se píše vždy;** volba řídí jen plus. Stejný zápis má praporek, šipka, půdorys i kóta terénu.
-98. **Skryté razítko** nemá odkaz ani zásah myší. **Bez šipky** stojí písmeno řezu u konce čáry.
+98. **Co se nekreslí, nejde vybrat:** razítko, výšková kóta, kóta terénu, popis skladby, elektro značka, délková kóta
+    bez všech částí i značka řezu (chytá se jen za viditelnou část). **Bez šipky** stojí písmeno řezu u konce čáry.
 99. **Kóta terénu** bere čáru a písmo ze značky a hodnoty výškové kóty; vlastní má jen slova RT / UT a co se píše.
 100. **Styl Nábytek** má modré i výškové kóty v půdorysu (dřív jen v řezu) – jedna barva pro celou skupinu.
 101. **Náhled skupin anotací** v okně kreslí vzorek z ukázky `koty-styly` se všemi skupinami anotací zapnutými, i když je

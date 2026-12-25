@@ -32,11 +32,14 @@ const [LINE, EXT, MARK, TEXT] = [
   ['dimension.text'],
 ] as const;
 
+const LEVELS = ['levelDim.mark', 'levelDim.text'] as const;
+
 const FIELDS: Readonly<Record<DimensionField, Field>> = {
   marker: { items: MARK, option: 'shape', label: 'Zakončení' },
   markerSize: { items: MARK, option: 'size', label: 'Velikost zakončení' },
   markerPen: { items: MARK, prop: 'pen', label: 'Pero zakončení' },
-  color: { items: [...LINES, ...MARK, ...TEXT], prop: 'color', label: 'Barva kót' },
+  // Barva platí i pro výškové kóty (STAV-interier 4).
+  color: { items: [...LINES, ...MARK, ...TEXT, ...LEVELS], prop: 'color', label: 'Barva kót' },
   lineType: { items: LINES, prop: 'lineType', label: 'Typ čáry kót' },
   linePen: { items: LINE, prop: 'pen', label: 'Pero kótovací čáry' },
   extensionPen: { items: EXT, prop: 'pen', label: 'Pero odkazových čar' },
@@ -54,8 +57,15 @@ const FIELDS: Readonly<Record<DimensionField, Field>> = {
   thousandsSeparator: { items: TEXT, option: 'thousands', label: 'Mezera mezi tisíci' },
 };
 
-/** Položky, které okno upravuje. */
+/** Položky kót, které okno upravuje celé (Výchozí ČSN). */
 export const DIMENSION_FORM_ITEMS: readonly ItemKey[] = [...LINES, ...MARK, ...TEXT];
+/** Všechno, co okno mění: kóty, barva výškových kót a písmo výkresu a textů (Uložit jako styl). */
+export const DIMENSION_DIALOG_ITEMS: readonly ItemKey[] = [
+  ...DIMENSION_FORM_ITEMS,
+  ...LEVELS,
+  'text.drawing',
+  'text.draft',
+];
 
 export const dimensionFieldLabel = (k: DimensionField): string => FIELDS[k].label;
 

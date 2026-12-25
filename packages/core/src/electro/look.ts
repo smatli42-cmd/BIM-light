@@ -3,9 +3,9 @@
 import type { Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { cleanFontName } from '../style/drawing-font.ts';
-import type { GraphicsResult } from '../style/graphics.ts';
-import { viewItemSpec } from '../style/items/view-items.ts';
+import { resolveGraphics, type GraphicsResult } from '../style/graphics.ts';
 import type { GraphicView } from '../view/types.ts';
+import { electroFacts } from './facts.ts';
 import type { BoardParts } from './symbol.ts';
 import type { ElectroElement } from './types.ts';
 
@@ -44,6 +44,10 @@ export const electroLook = (g: GraphicsResult): ElectroLook => ({
   height: textLook(g, 'electro.height'),
 });
 
+/** Vzhled prvku v pohledu (6 pater i s přepisem prvku) – pro zásah myší a obrys výběru. */
+export const electroLookIn = (m: Model, view: GraphicView, el: ElectroElement): ElectroLook =>
+  electroLook(resolveGraphics(m.display, view, electroFacts(m, el)));
+
 /** Velikost značky v pohledu na papíře (mm): vlastní velikost prvku, jinak položka `electro.symbol`. */
 export const electroSymbolSize = (m: Model, view: GraphicView, el: ElectroElement): number =>
-  el.symbol?.size ?? Number(viewItemSpec(m.display, view, 'electro.symbol').options['size']?.value);
+  el.symbol?.size ?? electroLookIn(m, view, el).symbolSize;

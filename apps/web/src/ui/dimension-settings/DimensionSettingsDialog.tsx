@@ -3,6 +3,7 @@
 // nad položkami kresby `dimension.*` a `text.*`: změna je příkaz display.setItems a hned se projeví na výkrese; Uložit jako styl založí
 // nový styl (style.create) a použije ho v pohledu. Otevírá se z Nastavení, panelu Vrstvy i vybrané kóty.
 import {
+  DIMENSION_DIALOG_ITEMS,
   DIMENSION_FORM_ITEMS,
   dimensionForm,
   dimensionFormPatches,
@@ -28,7 +29,7 @@ function saveAsStyle(s: Session, v: LookView, sectionId: string | null) {
   const style = styleOfView(s.model.display, v);
   const name = window.prompt('Název nového stylu', `${style.name} – kóty`)?.trim();
   if (!name) return;
-  const keys = localKeys(v, DIMENSION_FORM_ITEMS);
+  const keys = localKeys(v, DIMENSION_DIALOG_ITEMS);
   const items = Object.fromEntries(keys.map((k) => [k, v.local.items?.[k]]));
   oneStep(s, 'Nový styl z nastavení kót', () => {
     const r = s.run('style.create', { name, fromStyleId: style.id, items });
@@ -38,6 +39,13 @@ function saveAsStyle(s: Session, v: LookView, sectionId: string | null) {
   });
 }
 
+/** Výchozí (ČSN): kóty celé a barva, kterou okno dalo výškovým kótám; jejich zápis výšky zůstane. */
+const reset = (s: Session, v: LookView) =>
+  oneStep(s, 'Výchozí nastavení kót', () => {
+    resetLookItems(s, v, DIMENSION_FORM_ITEMS);
+    setLookItems(s, v, dimensionFormPatches({ color: null }));
+  });
+
 /** Tlačítka okna: Výchozí (ČSN), Uložit jako styl…, Hotovo. */
 function Actions({ s, v, sectionId }: { s: Session; v: LookView; sectionId: string | null }) {
   return (
@@ -45,7 +53,7 @@ function Actions({ s, v, sectionId }: { s: Session; v: LookView; sectionId: stri
       <button
         data-testid="dim-settings-reset"
         title="Šikmá čárka 2 mm, číslo 2,5 mm 1 mm nad čarou, mm (ČSN 01 3420)"
-        onClick={() => resetLookItems(s, v, DIMENSION_FORM_ITEMS)}
+        onClick={() => reset(s, v)}
       >
         Výchozí (ČSN)
       </button>
@@ -68,7 +76,7 @@ export function DimensionSettingsDialog({ s }: { s: Session }) {
   if (sectionId && !sec) return null;
   const v: LookView = sec ?? s.view;
   const style = styleOfView(s.model.display, v);
-  const own = localKeys(v, [...DIMENSION_FORM_ITEMS, 'text.drawing', 'text.draft']).length > 0;
+  const own = localKeys(v, DIMENSION_DIALOG_ITEMS).length > 0;
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && close(s)}>
       <div

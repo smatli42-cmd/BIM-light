@@ -3,6 +3,7 @@
 import {
   compositionTagLook,
   drawCompositionTag,
+  shownTagLook,
   tagLayout,
   tagTextBox,
   type CompositionTag,
@@ -20,12 +21,12 @@ export function tagAt(sp: SectionSpace, p: Vec2): Id | null {
   const m = s.model;
   const tol = sp.px(4);
   for (const t of Object.values(m.compositionTags)) {
-    if (t.sectionId !== sec.id) continue;
-    const l = tagLayout(m, sec, t);
+    const look = shownTagLook(m, sec, t);
+    const l = look && tagLayout(m, sec, t);
     if (!l) continue;
-    const b = tagTextBox(l, t.side, compositionTagLook(m, sec, t), sec.scale);
+    const b = tagTextBox(l, t.side, look, sec.scale);
     const inBox = p.x >= b.x0 - tol && p.x <= b.x1 + tol && p.y >= b.y0 - tol && p.y <= b.y1 + tol;
-    const onLine = l.path.some((a, i) => i > 0 && segDist(p, l.path[i - 1] as Vec2, a) <= tol);
+    const onLine = !!look.line && l.path.some((a, i) => i > 0 && segDist(p, l.path[i - 1] as Vec2, a) <= tol);
     if (inBox || onLine) return t.id;
   }
   return null;
