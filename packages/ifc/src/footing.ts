@@ -4,12 +4,14 @@
 // těleso a materiál: IfcMaterialConstituentSet, k části tvaru ho váže IfcShapeAspect stejného jména.
 import {
   allFootings,
+  bodyVolume,
   footingMark,
   padExtent,
   footingPartQuantities,
   foundation,
   foundationRelations,
   isBuried,
+  soleOf,
   type FootingBody,
   type FootingPart,
   type FootingSolved,
@@ -18,6 +20,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import { placement, point2, type IfcContext } from './context.ts';
+import { writeFootingOpenings } from './footing-opening.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { material } from './materials.ts';
 import { quantity, statusProp, textProp, writeProps, writeQuantities } from './props.ts';
@@ -118,13 +121,24 @@ class FootingWriter {
     const { c } = this;
     const parts = footingPartQuantities(s);
     const main = parts.reduce((a, b) => (b.width > a.width ? b : a));
-    const volume = parts.reduce((t, p) => t + p.volume, 0);
+    const sum = (of: (p: (typeof parts)[number]) => number) => parts.reduce((t, p) => t + of(p), 0);
     writeQuantities(c, `${s.footing.id}/qto`, entity, 'Qto_FootingBaseQuantities', [
       quantity(c, 'Length', 'Length', s.pad ? padExtent(s.pad).length : main.length * 1000),
       quantity(c, 'Length', 'Width', main.width),
-      quantity(c, 'Length', 'Height', s.range.top - s.range.bottom),
-      quantity(c, 'Volume', 'GrossVolume', volume),
-      quantity(c, 'Volume', 'NetVolume', volume),
+      // Pas s odskoky: nejvyšší úsek.
+      quantity(c, 'Length', 'Height', s.range.top - soleOf(s).low),
+      quantity(
+        c,
+        'Volume',
+        'GrossVolume',
+        sum((p) => p.bodies.reduce((t, b) => t + bodyVolume(b), 0)),
+      ),
+      quantity(
+        c,
+        'Volume',
+        'NetVolume',
+        sum((p) => p.volume),
+      ),
     ]);
     // Beton a ztracené bednění zvlášť: stejné řádky jako výkaz základů.
     const rows = parts.map((p) =>
@@ -168,13 +182,14 @@ class FootingWriter {
     const f = s.footing;
     const parts = s.type.parts.filter((p) => s.bodies.some((b) => b.part.id === p.id));
     const at = { x: 0, y: 0, z: s.range.bottom - storey.elevation };
+    const place = placement(c, storey.placement, at);
     const entity = c.w.add('IfcFooting', [
       str(modelGlobalId(f.id)),
       null,
       str(s.type.name),
       null,
       str(s.type.name),
-      placement(c, storey.placement, at),
+      place,
       this.body(s, parts),
       str(footingMark(m, f)),
       predefined(s.type),
@@ -187,6 +202,7 @@ class FootingWriter {
     const concrete = textProp(c, 'StrengthClass', s.type.concreteClass);
     writeProps(c, `${f.id}/pset-concrete`, entity, 'Pset_ConcreteElementGeneral', concrete);
     this.quantities(s, entity);
+    writeFootingOpenings(c, s, entity, place);
     return entity;
   }
 }

@@ -1,9 +1,11 @@
 // Základy v řezu: tělesa ze společného výpočtu (foundation.ts) proříznutá svislou rovinou, šrafa materiálu části.
 // Štěrk a podsyp desky ořízne u líce základu spojování řezaných kusů podle materiálů (section/joins.ts, návrh 3.7).
-import { rect, unionRings, type PlanePolygon } from '../covering/polygon.ts';
+import { difference, rect, unionRings, type PlanePolygon } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { lengthAt } from '../opening/along.ts';
 import { cropToRange, horizontal, type CutPiece } from '../section/cut.ts';
-import { lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
+import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import { minus } from '../section/cut-minus.ts';
 import type { Section, SectionRange } from '../section/types.ts';
@@ -13,6 +15,7 @@ import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import { footingFacts, footingSubject } from './facts.ts';
 import { foundation, type FootingBody, type FootingSolved } from './foundation.ts';
+import type { SolvedOpening } from './openings.ts';
 import { stairPadsIn } from './slab-cuts.ts';
 
 export interface SectionFooting {
@@ -32,13 +35,40 @@ export function sectionFootings(m: Model, view: Section): SectionFooting[] {
 
 const rings = (b: FootingBody) => b.shape.flatMap((p) => [p.outer, ...p.holes]);
 
+const CURVE = 24;
+
+/**
+ * Prostup v řezu: průnik jeho obrysu s rovinou. Kruh se řeže po oblouku – napříč pasem je vidět výška tětivy, podél
+ * pasu celý kruh.
+ */
+function openingCut(o: SolvedOpening, f: SectionFrame): Vec2[][] {
+  const [r, zc] = [o.opening.height / 2, (o.z0 + o.z1) / 2];
+  return f.parts.flatMap((part) =>
+    lineIntervals({ ...f, parts: [part] }, [o.plan]).map(([u0, u1]) => {
+      if (o.opening.shape === 'rect') return rect(u0, o.z0, u1, o.z1);
+      const us = Array.from(
+        { length: CURVE + 1 },
+        (_, i) => u0 + ((u1 - u0) * (1 - Math.cos((Math.PI * i) / CURVE))) / 2,
+      );
+      const arc = us.map((x) => {
+        const off = lengthAt(o.path, atFrame(f, x, part.d0)) - o.station;
+        return { x, half: Math.sqrt(Math.max(0, r * r - off * off)) };
+      });
+      const side = (k: 1 | -1) => arc.map(({ x, half }) => ({ x, y: zc + k * half }));
+      return [...side(-1), ...side(1).reverse()];
+    }),
+  );
+}
+
 /** Řezané kusy základu: jeden na materiál části a úsek čáry řezu. */
 export function footingCut(s: FootingSolved, f: SectionFrame, range: SectionRange | null): CutPiece[] {
+  const holes = s.openings.flatMap((o) => openingCut(o, f));
   return s.type.parts.flatMap((part) => {
     const boxes = s.bodies
       .filter((b) => b.part === part)
       .flatMap((b) => lineIntervals(f, rings(b)).map(([u0, u1]) => rect(u0, b.z0, u1, b.z1)));
-    return unionRings(boxes).flatMap((shape): CutPiece[] => {
+    const solid = unionRings(boxes);
+    return (holes.length ? difference(solid, holes) : solid).flatMap((shape): CutPiece[] => {
       const shapes = cropToRange([shape], range);
       if (!shapes.length) return [];
       const us = shape.outer.map((p) => p.x);

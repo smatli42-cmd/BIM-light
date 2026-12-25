@@ -181,3 +181,50 @@ describe(`${Z2}: patky, zídka a rozměry`, () => {
     expect(said('footing.setType', { footingIds: [id], typeId: 'strip-400' })).toMatch(/jen typ/);
   });
 });
+
+const Z3 = 'navrh-zaklady Z3/AI';
+
+describe(`${Z3}: odskoky a prostupy`, () => {
+  interface Along {
+    footings: {
+      id: string;
+      wallPlace: string;
+      stripLength: number;
+      steps: { id: string; at: number; drop: number }[];
+      segments: { from: number; to: number; bottom: number }[];
+      openings: { id: string; mark: string; at: number; bottom: number; volume: number }[];
+    }[];
+    total: { concrete: number };
+  }
+
+  it(`${Z3}: „východní pas dej ve svahu po půl metru níž a středním pasem protáhni kanalizaci“`, () => {
+    const ai = house();
+    ai.call('foundation.createUnderWalls', { typeId: 'strip-600-blocks', bottom: -1300 });
+    const strip = (place: string) =>
+      ai.call<Along>('foundation.list').footings.find((f) => f.wallPlace === place)!;
+    const footingId = strip('východní').id;
+    expect(strip('východní')).toMatchObject({ stripLength: 8830, steps: [], openings: [] });
+    const refused = ai.raw('footing.addStep', { footingId, at: 1600, drop: 300 });
+    expect(refused.error?.message).toMatch(/Použij 250 nebo 500/);
+    for (const at of [1600, 5200]) ai.call('footing.addStep', { footingId, at, drop: 500 });
+    expect(strip('východní').segments).toEqual([
+      { from: 0, to: 1600, bottom: -1300 },
+      { from: 1600, to: 5200, bottom: -1800 },
+      { from: 5200, to: 8830, bottom: -2300 },
+    ]);
+    const middle = strip('střední').id;
+    const pipe = { footingId: middle, at: 9600, width: 250, height: 250, bottom: -1150 };
+    const [openingId] = ai.call<string[]>('footing.addOpening', { ...pipe, name: 'kanalizace DN 125' });
+    expect(strip('střední').openings).toMatchObject([
+      { mark: 'PR1', at: 9600, bottom: -1150, volume: 0.0375 },
+    ]);
+    ai.call('footing.updateOpening', { footingId: middle, openingId, bottom: -1300 });
+    const kinds = () => ai.call<{ kind: string }[]>('model.check').map((i) => i.kind);
+    expect(kinds()).toContain('footingOpening');
+    ai.call('footing.removeOpening', { footingId: middle, openingId });
+    const [first] = strip('východní').steps;
+    ai.call('footing.updateStep', { footingId, stepId: first!.id, at: 2000 });
+    ai.call('footing.removeStep', { footingId, stepId: first!.id });
+    expect(strip('východní').segments.map((s) => s.bottom)).toEqual([-1300, -1800]);
+  });
+});

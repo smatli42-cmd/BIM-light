@@ -33,6 +33,48 @@ export const FOOTING_ITEMS = [
   },
   {
     ...PLAN,
+    key: 'footing.step',
+    label: 'Základ – odskok základové spáry',
+    description:
+      'Půdorys základů: čára přes pas v místě, kde se mění úroveň základové spáry (čárkovaně, pero 0,70).',
+    line: 'hidden',
+    defaults: ALL({ visible: true, pen: 6 }),
+  },
+  {
+    ...PLAN,
+    key: 'footing.opening',
+    label: 'Základ – prostup pasem',
+    description: 'Půdorys základů: boky prostupu přes pas (čárkovaně, pero 0,35).',
+    line: 'hidden',
+    defaults: ALL({ visible: true, pen: 4 }),
+  },
+  {
+    ...PLAN,
+    key: 'footing.openingCross',
+    label: 'Základ – úhlopříčky prostupu',
+    description: 'Půdorys základů: tenké úhlopříčky v prostupu (čárkovaně, pero 0,18).',
+    line: 'hidden',
+    defaults: ALL({ visible: true, pen: 2 }),
+  },
+  {
+    ...PLAN,
+    key: 'footing.level',
+    label: 'Základ – výška základové spáry',
+    description:
+      'Půdorys základů: rámeček s výškou spáry u úseků pasu s odskoky a u pasů, které se stýkají v různých výškách.',
+    line: 'projection',
+    defaults: ALL({ visible: true, pen: 2 }),
+  },
+  {
+    ...PLAN,
+    key: 'footing.openingLabel',
+    label: 'Základ – popisek prostupu',
+    description: 'Půdorys základů: označení, rozměr a dno prostupu na odkazové čáře (pero 0,18).',
+    line: 'projection',
+    defaults: ALL({ visible: true, pen: 2 }),
+  },
+  {
+    ...PLAN,
     key: 'footing.axis',
     label: 'Základ – osy pasů',
     description: 'Půdorys základů: osa pasu mezi konci (čerchovaně, pero 0,18).',

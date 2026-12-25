@@ -22,6 +22,13 @@ const put = (m: Model, list: readonly Footing[]): Model => ({
   footings: { ...m.footings, ...Object.fromEntries(list.map((f) => [f.id, f])) },
 });
 
+/** Odskoky a prostupy kopie jsou nové (prostup má v IFC vlastní GlobalId). */
+const withNewIds = (f: Footing, newId: () => Id): Footing => ({
+  ...f,
+  ...(f.steps && { steps: f.steps.map((x) => ({ ...x, id: newId() })) }),
+  ...(f.openings && { openings: f.openings.map((x) => ({ ...x, id: newId() })) }),
+});
+
 /** Kopie: pod kopií hostitele, nebo samostatná na místě `place`. */
 function copied(
   m: Model,
@@ -40,7 +47,7 @@ function copied(
       const host = hostIdOf(s);
       const hostId = host ? maps[i]?.get(host) : undefined;
       const base = hostId ? hosted(m, s, hostId, i) : place(detachedFooting(s), i);
-      const f = { ...base, id: newId() };
+      const f = withNewIds({ ...base, id: newId() }, newId);
       created.push(f);
       maps[i]?.set(id, f.id);
       if (hostId) {

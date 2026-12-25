@@ -7,6 +7,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { candidateUnderAxis } from './attach.ts';
+import { badOpenings, highSteps } from './check-along.ts';
 import { missingPads, offPost, shallowPad, unsupportedPosts } from './check-pads.ts';
 import {
   coreCovered,
@@ -16,7 +17,7 @@ import {
   type WallPlace,
 } from './candidates.ts';
 import { groundLevel } from './depth.ts';
-import { foundation, isBuried, type FootingSolved } from './foundation.ts';
+import { foundation, isBuried, soleOf, type FootingSolved } from './foundation.ts';
 import { footingBase, footingMark, partSpan, mainWidth, ownWidth } from './resolve.ts';
 import {
   DEFAULT_FOOTING_BOTTOM,
@@ -25,12 +26,15 @@ import {
   type FoundationRules,
 } from './types.ts';
 
-export type FootingCheckKind = 'footingMissing' | 'footingShallow' | 'footingOffset' | 'footingBuried';
+export type FootingCheckKind =
+  'footingMissing' | 'footingShallow' | 'footingOffset' | 'footingBuried' | 'footingOpening' | 'footingStep';
 export const FOOTING_CHECKS: readonly FootingCheckKind[] = [
   'footingMissing',
   'footingShallow',
   'footingOffset',
   'footingBuried',
+  'footingOpening',
+  'footingStep',
 ];
 
 export const foundationRules = (m: Model): FoundationRules => ({
@@ -138,7 +142,7 @@ const nameOf = (m: Model, s: FootingSolved, wall: Wall | null) => {
 };
 
 function shallow(m: Model, s: FootingSolved, wall: Wall | null, r: FoundationRules): CheckIssue[] {
-  const depth = Math.round(groundLevel(m, s.footing.storeyId) - s.range.bottom);
+  const depth = Math.round(groundLevel(m, s.footing.storeyId) - soleOf(s).high);
   const limit = placeOf(m, wall) === 'střední' ? r.depthInner : r.depthOuter;
   if (depth >= limit) return [];
   const where = depth >= 0 ? `${depth} mm pod terénem` : `${-depth} mm nad terénem`;
@@ -226,5 +230,11 @@ export function checkFoundation(m: Model, storeyId?: Id): CheckIssue[] {
     ...list.filter(isBuried).map((s) => buried(m, s, wallOf(s))),
     ...shaped.flatMap((s) => (s.pad ? shallowPad(m, s, r) : shallow(m, s, wallOf(s), r))),
     ...shaped.flatMap((s) => (s.pad ? offPost(m, s) : offWall(m, s, wallOf(s), r))),
+    ...shaped
+      .filter((s) => s.extent)
+      .flatMap((s) => {
+        const name = nameOf(m, s, wallOf(s));
+        return [...highSteps(s, name), ...badOpenings(s, name, r)];
+      }),
   ];
 }

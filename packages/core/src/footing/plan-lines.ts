@@ -6,9 +6,12 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
-import { foundation, type FootingBody } from './foundation.ts';
+import { stationAt } from '../opening/along.ts';
+import { foundation, type FootingBody, type FootingSolved } from './foundation.ts';
+import { stepLines } from './plan-steps.ts';
 
-export type FootingLineRole = 'outline' | 'top' | 'hidden';
+/** `step` = odskok základové spáry pasu; hrana hlubšího pasu pod mělčím je skrytá (`hidden`). */
+export type FootingLineRole = 'outline' | 'top' | 'hidden' | 'step';
 
 export interface FootingLine {
   readonly footingId: Id;
@@ -17,8 +20,12 @@ export interface FootingLine {
   readonly closed: boolean;
 }
 
-/** Základ stojí spodní hranou tělesa na základové spáře (těleso dna). */
-type Body = FootingBody & { readonly low: boolean };
+/** Základ stojí spodní hranou tělesa na základové spáře (těleso dna); `seams` = zlomy skladby pasu s odskoky. */
+type Body = FootingBody & { readonly low: boolean; readonly seams: readonly Seam[] };
+interface Seam {
+  readonly point: Vec2;
+  readonly tangent: Vec2;
+}
 interface Piece {
   readonly a: Vec2;
   readonly b: Vec2;
@@ -48,10 +55,16 @@ function cuts(a: Vec2, b: Vec2, others: readonly (readonly Vec2[])[]): number[] 
   return [...new Set(out.filter((t) => t >= 0 && t <= 1))].sort((x, y) => x - y);
 }
 
+/** Leží hrana na zlomu skladby? Ten je uvnitř pasu, místo něj se kreslí čára odskoku. */
+const onSeam = (a: Vec2, b: Vec2, seams: readonly Seam[]): boolean =>
+  seams.some((s) =>
+    [a, b].every((p) => Math.abs((p.x - s.point.x) * s.tangent.x + (p.y - s.point.y) * s.tangent.y) < 1),
+  );
+
 /** Úseky hrany a → b tělesa `body`, které se kreslí. */
 function edgePieces(a: Vec2, b: Vec2, body: Body, near: readonly Body[]): Piece[] {
   const len = Math.hypot(b.x - a.x, b.y - a.y);
-  if (len < TOL) return [];
+  if (len < TOL || onSeam(a, b, body.seams)) return [];
   const n = { x: (-(b.y - a.y) / len) * SIDE, y: ((b.x - a.x) / len) * SIDE };
   const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const ts = cuts(a, b, near.flatMap(rings));
@@ -110,14 +123,27 @@ function chained(footingId: Id, pieces: readonly Piece[]): FootingLine[] {
   });
 }
 
+/** Tělesa základu pro kresbu; pas s odskoky má dno po úsecích a ostatní tělesa jsou nad ním. */
+function bodiesOf(s: FootingSolved): Body[] {
+  if (s.segments.length < 2)
+    return s.bodies.map((b, i) => ({ ...b, low: i === s.bodies.length - 1, seams: [] }));
+  const seams = s.joints.map((x) => stationAt(s.base, x));
+  const soles = s.segments.flatMap(({ foot, bottom, parts }): Body[] => {
+    const low = parts[parts.length - 1];
+    return low
+      ? [{ footingId: s.footing.id, part: low.part, z0: bottom, z1: low.z1, shape: foot, low: true, seams }]
+      : [];
+  });
+  return [...s.bodies.map((b) => ({ ...b, low: false, seams })), ...soles];
+}
+
 /** Čáry všech základů; drží se podle modelu. */
 export const footingLines = modelMemo(
   () => '',
   (m: Model): FootingLine[] => {
-    const all: Body[] = foundation(m).flatMap((s) =>
-      s.bodies.map((b, i) => ({ ...b, low: i === s.bodies.length - 1 })),
-    );
-    return all.flatMap((body) => {
+    const list = foundation(m);
+    const all = list.flatMap(bodiesOf);
+    const edges = all.flatMap((body) => {
       const near = all.filter((o) => o !== body);
       return rings(body).flatMap((r) =>
         chained(
@@ -126,5 +152,6 @@ export const footingLines = modelMemo(
         ),
       );
     });
+    return [...edges, ...list.flatMap(stepLines)];
   },
 );

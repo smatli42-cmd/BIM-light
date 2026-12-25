@@ -140,7 +140,7 @@ export function rehostToMerged(
     const at = electroFrame(before, el)?.origin;
     return at ? [hostOnWall(m, el, merged, at)] : [];
   });
-  const out = mergedFooting(annotations(before, m, b, merged, sameDirection), b.id, merged.id);
+  const out = mergedFooting(before, annotations(before, m, b, merged, sameDirection), b.id, merged.id);
   return {
     ...out,
     electroElements: { ...out.electroElements, ...Object.fromEntries(electro.map((el) => [el.id, el])) },

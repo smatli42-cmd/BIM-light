@@ -41,6 +41,7 @@ interface UpdateParams {
   top?: Partial<FootingTop>;
   bottom?: number;
   ends?: [number | null, number | null];
+  stepOverlap?: number | null;
   mark?: string;
   followWall?: boolean;
   path?: Path;
@@ -54,14 +55,16 @@ const sizeOr = (next: number | null | undefined, now: number | undefined) =>
 function manualOf(f: Footing, p: UpdateParams): FootingManual {
   const now = f.manual ?? {};
   const base = now.top ?? f.top;
-  const { width: _w, length: _l, ends: _e, ...rest } = now;
+  const { width: _w, length: _l, ends: _e, stepOverlap: _s, ...rest } = now;
   const [width, length] = [sizeOr(p.width, now.width), sizeOr(p.length, now.length)];
+  const stepOverlap = sizeOr(p.stepOverlap, now.stepOverlap);
   const ends = p.ends ? (p.ends.some((x) => x !== null) ? p.ends : undefined) : now.ends;
   return {
     ...rest,
     ...(width !== undefined && { width }),
     ...(length !== undefined && { length }),
     ...(ends && { ends }),
+    ...(stepOverlap !== undefined && { stepOverlap }),
     ...(p.axis && { axis: p.axis }),
     ...(p.offset !== undefined && { offset: p.offset }),
     ...(p.offsetY !== undefined && { offsetY: p.offsetY }),
@@ -79,7 +82,8 @@ const withManual = (f: Footing, manual: FootingManual): Footing => {
 /** Co k tvaru nepatří, se odmítne slovy – jinak by se hodnota zapsala a nic neudělala. */
 function checkFits(m: Model, f: Footing, p: UpdateParams): void {
   const pad = m.footingTypes[f.typeId]?.shape === 'pad';
-  if (pad && (p.axis || p.ends)) fail('invalid', 'Patka osu ani přesahy konců nemá – jsou jen u pasu');
+  if (pad && (p.axis || p.ends || p.stepOverlap !== undefined))
+    fail('invalid', 'Patka osu, přesahy konců ani překrytí v odskoku nemá – jsou jen u pasu');
   if (!pad && [p.offsetY, p.angle, p.length].some((x) => x !== undefined))
     fail('invalid', 'Odsazení Y, natočení a délka jsou jen u patky');
   if (f.place.on === 'point' && (p.offset || p.offsetY))
@@ -137,7 +141,7 @@ export const footingUpdate = defineCommand<UpdateParams>({
     'vrstvě stěny (center střed, outer / inner líc v líci s vnější / vnitřní stranou), offset = odsazení osy kladně ' +
     'ven, width = šířka nejširší části (null = podle typu). Patka: offset a offsetY = odsazení X, Y od osy sloupku ve ' +
     'směru jeho průřezu, angle = natočení, width a length = vlastní rozměr kusu. top = horní líc, bottom = základová spára od podlahy ' +
-    'podlaží, ends = přesah začátku a konce v mm (null = podle typu a napojení), mark = vlastní označení, ' +
+    'podlaží, ends = přesah začátku a konce v mm (null = podle typu a napojení), stepOverlap = překrytí betonu v odskocích (null = podle typu), mark = vlastní označení, ' +
     'path = nová čára jednoho samostatného pasu, followWall: false = základ se od stěny nebo sloupku osamostatní, true = vrátí se pod něj.',
   group: GROUP,
   examples: [
@@ -174,6 +178,10 @@ export const footingUpdate = defineCommand<UpdateParams>({
         maxItems: 2,
         items: { oneOf: [S.number('přesah (mm)', { minimum: -5000, maximum: 5000 }), { type: 'null' }] },
         description: 'přesah [začátek, konec]; null = podle typu a napojení',
+      },
+      stepOverlap: {
+        oneOf: [S.number('překrytí (mm)', { minimum: 0, maximum: 5000 }), { type: 'null' as const }],
+        description: 'překrytí betonu v odskocích pasu; null = podle typu',
       },
       mark: { type: 'string', description: 'vlastní označení; prázdné = značka typu' },
       path: PATH_SCHEMA,

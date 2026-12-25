@@ -19,4 +19,16 @@ export * from './depth.ts';
 export * from './check.ts';
 export * from './bill.ts';
 export { footingLines } from './plan-lines.ts';
+export { stripEdges, stripPoint } from './plan-steps.ts';
+export { soleAt, stepChoices, stepModule, stepRange } from './along.ts';
+export { openingTexts } from './plan-notes.ts';
+export { openingPlan } from './openings.ts';
+export {
+  draggedDrop,
+  snapAlong,
+  unrolledFooting,
+  type UnrolledFooting,
+  type UnrolledPart,
+  type UnrolledStep,
+} from './unrolled.ts';
 export * from './summary.ts';

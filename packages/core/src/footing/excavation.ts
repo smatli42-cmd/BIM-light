@@ -1,11 +1,11 @@
 // Podklad pro výkopy (návrh kap. 5): obrys dna sloučený po úrovních včetně desky, její podsyp a patky schodiště.
 // Zemní práce z něj udělají jámy a rýhy; tady se nic neukládá.
-import { polygonsArea, unionRings, type PlanePolygon } from '../covering/polygon.ts';
+import { intersectPolys, polygonsArea, unionRings, type PlanePolygon } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
-import { foundation, mergedOutline } from './foundation.ts';
+import { foundation, mergedOutline, soleOf, type FootingSolved } from './foundation.ts';
 import { groundPads } from './stair-pads.ts';
 import { bodyVolume } from './quantities.ts';
 import { isFloorSlab, slabCoreBottom } from './levels.ts';
@@ -38,27 +38,44 @@ export interface Excavation {
 
 const WORKSPACE = 600;
 
+/** Úsek základu s jednou úrovní dna a objemem konstrukcí nad ním. */
+interface Sole {
+  readonly s: FootingSolved;
+  readonly bottom: number;
+  readonly foot: readonly PlanePolygon[];
+  readonly structures: number;
+}
+
+function solesOf(s: FootingSolved): Sole[] {
+  const volume = (foot: readonly PlanePolygon[] | null) =>
+    s.net.reduce((v, b) => v + bodyVolume(foot ? { ...b, shape: intersectPolys(b.shape, foot) } : b), 0);
+  const many = s.segments.length > 1;
+  return s.segments.map(({ bottom, foot }) => ({ s, bottom, foot, structures: volume(many ? foot : null) }));
+}
+
 /** Dna pasů a patek: spojená po stejném tvaru, úrovni a způsobu betonáže. */
 function trenches(m: Model, storeyId: Id | undefined): Excavation[] {
-  const groups = new Map<string, ReturnType<typeof foundation>[number][]>();
+  const groups = new Map<string, Sole[]>();
   for (const s of foundation(m)) {
     if (s.footing.variant.kind !== 'main' || !s.bodies.length) continue;
     if (s.footing.status === 'demolished' || (storeyId && s.footing.storeyId !== storeyId)) continue;
-    const key = `${s.type.shape}|${s.range.bottom}|${s.type.pour}`;
-    groups.set(key, [...(groups.get(key) ?? []), s]);
+    for (const sole of solesOf(s)) {
+      const key = `${s.type.shape}|${sole.bottom}|${s.type.pour}`;
+      groups.set(key, [...(groups.get(key) ?? []), sole]);
+    }
   }
   return [...groups.values()].map((list) => {
-    const low = list.flatMap((s) => s.bodies.slice(-1));
-    const outline = mergedOutline(low);
+    const outline = mergedOutline(list.map((x) => ({ shape: x.foot })));
+    const { s, bottom } = list[0] as Sole;
     return {
-      kind: list[0]?.pad ? 'pad' : 'trench',
-      level: Math.round(list[0]?.range.bottom ?? 0),
+      kind: s.pad ? 'pad' : 'trench',
+      level: Math.round(bottom),
       outline,
       area: polygonsArea(outline),
-      workspace: list[0]?.type.pour === 'pit' ? 0 : WORKSPACE,
+      workspace: s.type.pour === 'pit' ? 0 : WORKSPACE,
       layers: [],
-      structures: list.flatMap((s) => s.bodies).reduce((v, b) => v + bodyVolume(b), 0),
-      sourceIds: list.map((s) => s.footing.id),
+      structures: list.reduce((v, x) => v + x.structures, 0),
+      sourceIds: [...new Set(list.map((x) => x.s.footing.id))],
     };
   });
 }
@@ -71,7 +88,7 @@ function slabPits(m: Model, storeyId: Id | undefined): Excavation[] {
     const type = m.slabTypes[slab.typeId];
     const { bottom, top } = slabLevels(m, slab);
     const layers = (type && m.compositions[type.compositionId]?.layers) || [];
-    const under = foundation(m).some((s) => s.footing.storeyId === slab.storeyId && s.range.bottom < top);
+    const under = foundation(m).some((s) => s.footing.storeyId === slab.storeyId && soleOf(s).low < top);
     // Jen deska na zemi: pod ní jsou základy, nebo má podsyp pod nosnou vrstvou.
     if (!under) return [];
     const outer = cleanRing(snapRing(slab.outline));
