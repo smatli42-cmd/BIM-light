@@ -1,7 +1,7 @@
 # Kontrola nabídek: co se po předělání grafiky ztratilo
 
 Stav k 25. 12. 2026. Podnět uživatele: při předělávání grafiky mohly z nabídek vypadnout hotové funkce.
-Srovnává se stav **před** (`c24e5e1b2`, 17. 12. 2026) a **teď** (`07e514b56`), navíc 61 mezistavů mezi nimi,
+Srovnává se stav **před** (`c24e5e1b2`, 17. 12. 2026) a **teď** (`07e514b56`), navíc 68 mezistavů mezi nimi,
 aby se našlo i to, co mezitím přibylo a hned zase zmizelo.
 
 ## 1. Výsledek
