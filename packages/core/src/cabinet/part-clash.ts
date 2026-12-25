@@ -40,7 +40,8 @@ const TOP: MeshView = { flat: (p) => ({ x: p.x, y: p.y }), depth: (p) => -p.z };
 
 /** Půdorysné obálky tělesa; vlastní díl po vrstvách, dílec jednou obálkou. */
 export function cabinetSolidPlans(s: CabinetSolid): SolidPlan[] {
-  const whole = solidPlan(s);
+  if (s.bulk === null) return [];
+  const whole = solidPlan(s.bulk ? { ...s, faces: s.bulk } : s);
   const { z0, z1 } = whole;
   if (!s.part || whole.hull.length < 3) return [whole];
   const n = Math.min(MAX_LAYERS, Math.max(1, Math.ceil((z1 - z0) / LAYER)));

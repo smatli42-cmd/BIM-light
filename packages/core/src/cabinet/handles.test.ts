@@ -98,7 +98,8 @@ describe('E3 – úchytky', () => {
     const hidden = drawCabinetEditorView(f.model, id, 'front').primitives.filter(
       (p) => p.source.role === `skrytý dílec rail:0:t1`,
     );
-    expect(hidden).toHaveLength(1);
+    // Tyč a dva držáky (skutečný tvar tyče 2026-12-25).
+    expect(hidden).toHaveLength(3);
   });
 
   it(`E3 šatní tyč / kontrola E3: v přihrádce užší než 100 mm tyč není (ani těleso, ani řádek kování)`, () => {

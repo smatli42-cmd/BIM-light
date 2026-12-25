@@ -3,6 +3,7 @@
 // konvexních kusů). Zaklopená šikmina přidá šikmý dílec zaklopení (cover.ts), ostatní dílce končí pod ním,
 // dvířka před korpusem až na šikmině. Klíč tělesa = id dílce, další kusy `:2`, `:3`; zaklopení `cover:1`…
 // (3D okno, později export glTF s označením dílců, kap. 3c).
+import type { Vec3 } from '../covering/frame.ts';
 import { boardCutoutFaces } from './board-cutouts.ts';
 import { isShapedBoard } from './board-outline.ts';
 import { notchParts } from './plinth-cut.ts';
@@ -18,7 +19,7 @@ import { coverPieces, type CoverPiece } from './cover.ts';
 import { cabinetHandles } from './handles.ts';
 import { customHandleSolids } from './handle-custom.ts';
 import { customPartSolids } from './custom-parts.ts';
-import { cabinetRails } from './rails.ts';
+import { railSolids } from './rail-solids.ts';
 import { slidingTracks } from './sliding-tracks.ts';
 import { boardPlanRing } from './draw-shaped.ts';
 import { boardBox, boxOutline, cabinetFrame, type CabinetFrame } from './frame.ts';
@@ -49,6 +50,8 @@ export interface CabinetSolid extends StairSolid {
   readonly whole?: string;
   /** Vrstva celá schovaná v potahu (pěna, podklad): řez ji kreslí, pohled ani 3D ne. */
   readonly inside?: true;
+  /** Hlídání nárazu místo tohoto kusu počítá s jiným tělesem (šatní tyč s plným obalem); null = kus vynechá. */
+  readonly bulk?: readonly (readonly Vec3[])[] | null;
 }
 
 /** Tělesa jednoho dílce pod plochami `roof` (šikmina). Celý nad šikminou = []. */
@@ -176,6 +179,7 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
     ...boards,
     ...cover,
     ...handleSolids(model, c, cut),
+    ...railSolids(model, c, cut.faces),
     ...legSolids(model, c),
     ...profilePartSolids(model, c),
     ...pathPartSolids(model, c),
@@ -184,7 +188,7 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
 }
 
 /**
- * Tělesa kování: úchytky `handle:<čelo>`, šatní tyče `rail:<přihrádka>:<tyč>`, pojezdy posuvných dveří
+ * Tělesa kování: úchytky `handle:<čelo>`, pojezdy posuvných dveří
  * `track:bottom` / `track:top` (materiál zatím bez – šedá).
  */
 function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
@@ -192,7 +196,6 @@ function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[]
   const handles = cabinetHandles(c, model);
   const items = [
     ...handles.filter((h) => !h.custom).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
-    ...cabinetRails(c).map((r) => ({ id: r.id, box: r.box })),
     ...slidingTracks(c).map((r) => ({ id: r.id, box: r.box })),
     // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).
     ...fittingItems(c).flatMap((it) =>

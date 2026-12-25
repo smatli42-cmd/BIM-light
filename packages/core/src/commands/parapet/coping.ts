@@ -12,6 +12,7 @@ import {
   type WallCoping,
 } from '../../parapet/types.ts';
 import type { Wall } from '../../wall/types.ts';
+import { metalMaterialId } from '../../material/metal.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -21,9 +22,9 @@ type CopingInput = Partial<WallCoping>;
 
 /** Výchozí materiál plechu: Ocel, jinak první kov projektu. */
 export function defaultCopingMaterial(model: Model): Id {
-  const ms = Object.values(model.materials);
-  const m = ms.find((x) => x.name === 'Ocel') ?? ms.find((x) => x.category === 'Kov');
-  return m?.id ?? fail('not-found', 'Projekt nemá materiál pro plech (kov) – zadejte materialId');
+  return (
+    metalMaterialId(model) ?? fail('not-found', 'Projekt nemá materiál pro plech (kov) – zadejte materialId')
+  );
 }
 
 function withCoping(model: Model, w: Wall, c: CopingInput | null): Wall {

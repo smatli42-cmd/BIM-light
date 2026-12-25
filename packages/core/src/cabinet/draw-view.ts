@@ -13,6 +13,7 @@ import { drawProfilePartsPlan } from './draw-shaped.ts';
 import { drawCustomPartsPlan } from './custom-part-section.ts';
 import { drawPathPartsPlan } from './path-parts-draw.ts';
 import { drawLegsPlan } from './leg-solids.ts';
+import { drawRailsPlan } from './rail-solids.ts';
 import { cabinetFrame } from './frame.ts';
 import { cabinetMaterialIds } from './materials.ts';
 import { cabinetCut } from './solids.ts';
@@ -48,6 +49,7 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
         return [
           ...drawCabinetPlan(c, f, gx, cover),
           ...drawLegsPlan(model, c, f, gx),
+          ...drawRailsPlan(model, c, f, gx),
           ...drawProfilePartsPlan(model, c, f, gx),
           ...drawPathPartsPlan(model, c, f, gx),
           ...drawCustomPartsPlan(model, c, gx),

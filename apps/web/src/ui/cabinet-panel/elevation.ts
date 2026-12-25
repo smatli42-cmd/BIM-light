@@ -8,6 +8,8 @@ import {
   cabinetLegs,
   cabinetRails,
   fittingItemBoxes,
+  railPieceBox,
+  railPieces,
   frontSpacePath,
   frontStyleOf,
   isFront,
@@ -20,6 +22,7 @@ import {
   type DoorHinge,
   type FrontStyleSpec,
   type Model,
+  type Vec2,
 } from '@bim-light/core';
 
 /** Obdélník v pohledu zepředu (mm, z nahoru). */
@@ -49,6 +52,11 @@ export interface ElevSpace extends Rect {
   readonly drawers: number;
 }
 
+/** Šatní tyč: obal a obrysy kusů zepředu (tyč, držáky; výsuvná čelně lišta, tyč a čelo výsuvu). */
+export interface ElevRail extends Rect {
+  readonly parts: readonly (readonly Vec2[])[];
+}
+
 export interface Elevation {
   readonly w: number;
   readonly h: number;
@@ -60,7 +68,7 @@ export interface Elevation {
   readonly body: readonly Rect[];
   /** Příčky, pevné a stavitelné police. */
   readonly inside: readonly Rect[];
-  readonly rails: readonly Rect[];
+  readonly rails: readonly ElevRail[];
   /** Lišty dolištování a kování na dílcích (jen velká kresba editoru). */
   readonly fillers: readonly Rect[];
   readonly fittings: readonly Rect[];
@@ -70,6 +78,21 @@ export interface Elevation {
 
 type Box = { x: number; z: number; dx: number; dz: number };
 const rect = (k: Box): Rect => ({ x0: k.x, x1: k.x + k.dx, z0: k.z, z1: k.z + k.dz });
+
+const corners = (r: Rect): Vec2[] => [
+  { x: r.x0, y: r.z0 },
+  { x: r.x1, y: r.z0 },
+  { x: r.x1, y: r.z1 },
+  { x: r.x0, y: r.z1 },
+];
+
+const railsOf = (model: Model, c: Cabinet): ElevRail[] =>
+  cabinetRails(c).map((r) => ({
+    ...rect(r.box),
+    parts: railPieces(model, r).map((p) =>
+      p.axis === 'y' ? p.section.outer : corners(rect(railPieceBox(p))),
+    ),
+  }));
 
 const union = (rs: readonly Rect[]): Rect => ({
   x0: Math.min(...rs.map((r) => r.x0)),
@@ -124,7 +147,7 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
     }),
     body: of((b) => !HIDDEN.has(b.role) && !isInside(b)),
     inside: of(isInside),
-    rails: cabinetRails(c).map((r) => rect(r.box)),
+    rails: railsOf(model, c),
     fillers: of((b) => b.role === 'filler' && !isFace(b)),
     fittings: (c.fittings ?? []).flatMap((f) => fittingItemBoxes(model, c, f).flat().map(rect)),
     fronts,

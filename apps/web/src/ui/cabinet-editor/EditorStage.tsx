@@ -51,15 +51,20 @@ export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' |
   const solids = localSolids(m, c);
   const legs = legBoxes(m, c);
   const rects = plan
-    ? planShapes(c, pickedLeaves(c)[0] ?? 0, solids, legs)
-    : sectionShapes(cut, solids, legs);
+    ? planShapes(c, pickedLeaves(c)[0] ?? 0, solids, legs, m)
+    : sectionShapes(cut, solids, legs, m);
   const cls = (r: CutRect) => (r.dash ? 'd-hid' : r.light ? 'd-cut2' : 'd-cut');
   return (
     <>
-      {out && !rects.some((r) => r.poly && !r.dash) && <R {...toPx(at, out)} c="d-out" />}
+      {out && !rects.some((r) => r.poly && !r.dash && !r.fitting) && <R {...toPx(at, out)} c="d-out" />}
       {rects.map((r, i) =>
         r.poly ? (
-          <polygon key={i} points={polyPx(at, r.poly)} class={cls(r)} />
+          <path
+            key={i}
+            d={[r.poly, ...(r.holes ?? [])].map((ps) => `M${polyPx(at, ps)}Z`).join('')}
+            fill-rule="evenodd"
+            class={cls(r)}
+          />
         ) : (
           <R key={i} {...toPx(at, r)} c={cls(r)} />
         ),
