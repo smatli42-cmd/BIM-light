@@ -1,0 +1,65 @@
+// Souřadnice ze souboru → S-JTSK (navrh-teren 3.2): pořadí os, znaménka a jednotky pozná z velikosti čísel. V celé
+// republice je X větší než Y, takže se osy nedají splést; co na S-JTSK nesedí, potřebuje posun od uživatele.
+import type { JtskPoint } from '../types.ts';
+
+/** Meze S-JTSK v ČR (m). */
+const Y = [431_000, 905_000] as const;
+const X = [935_000, 1_228_000] as const;
+export const isY = (v: number) => v >= Y[0] && v <= Y[1];
+export const isX = (v: number) => v >= X[0] && v <= X[1];
+
+/** Zkoušené jednotky: metry, milimetry, centimetry. */
+export const UNITS = [1, 0.001, 0.01] as const;
+
+export interface Placing {
+  readonly unit: number;
+  readonly order: 'yx' | 'xy';
+  /** Čísla v souboru jsou záporná (výkres se severem nahoře). */
+  readonly negative: boolean;
+  readonly shift?: readonly [y: number, x: number];
+}
+
+export const median = (list: readonly number[]): number => {
+  const s = [...list].sort((a, b) => a - b);
+  return s[s.length >> 1] ?? NaN;
+};
+
+/** Dvojice čísel leží v ČR; vrátí jednotku a pořadí. */
+export function fits(a: number, b: number): Pick<Placing, 'unit' | 'order'> | null {
+  const [p, q] = [Math.abs(a), Math.abs(b)];
+  for (const unit of UNITS) {
+    if (isY(p * unit) && isX(q * unit)) return { unit, order: 'yx' };
+    if (isX(p * unit) && isY(q * unit)) return { unit, order: 'xy' };
+  }
+  return null;
+}
+
+/** Jak čísla převést; null = na S-JTSK nesedí a je potřeba posun. `drawing` = výkres, osa x na východ. */
+export function placingOf(
+  pairs: readonly (readonly [number, number])[],
+  o: { order?: 'yx' | 'xy' | undefined; shift?: readonly [number, number] | undefined; drawing?: boolean },
+): Placing | null {
+  const [a, b] = [median(pairs.map((p) => p[0])), median(pairs.map((p) => p[1]))];
+  const negative = a < 0 && b < 0;
+  if (o.shift) {
+    // Místní souřadnice výkresu mají východ doprava, seznam bodů Y a X kladné.
+    return { unit: 1, order: o.order ?? 'yx', negative: negative || !!o.drawing, shift: o.shift };
+  }
+  const got = fits(a, b);
+  return got && { ...got, order: o.order ?? got.order, negative };
+}
+
+/** Bod S-JTSK (m, východ a sever) z dvojice čísel. */
+export function placed(p: Placing, a: number, b: number): JtskPoint {
+  const sign = p.negative ? -1 : 1;
+  const [y, x] = p.order === 'yx' ? [a, b] : [b, a];
+  const round = (v: number) => Math.round(v * 1e4) / 1e4;
+  return [
+    round(-(sign * y * p.unit + (p.shift?.[0] ?? 0))),
+    round(-(sign * x * p.unit + (p.shift?.[1] ?? 0))),
+  ];
+}
+
+const NUMBER = /^[+-]?\d+(?:[.,]\d+)?$/;
+/** Číslo s desetinnou tečkou i čárkou; jiný text null. */
+export const numberOf = (t: string): number | null => (NUMBER.test(t) ? Number(t.replace(',', '.')) : null);

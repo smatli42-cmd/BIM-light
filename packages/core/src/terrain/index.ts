@@ -3,6 +3,24 @@ export { cropGrid, gridBox, gridHeightAt, gridRange, MAX_GRID_POINTS } from './g
 export { isPlaced, placedAt, toJtsk, toLocal as jtskToLocal, toLocalZ } from './place.ts';
 export * from './height.ts';
 export { siteProblem } from './valid.ts';
+export * from './survey-types.ts';
+export {
+  openSurvey,
+  readSurvey,
+  surveyData,
+  type ReadOptions,
+  type SurveyAsk,
+  type SurveyFile,
+  type SurveyResult,
+} from './survey/read.ts';
+export { accepted, changePoints, excluded, restored, waiting, withHeight } from './survey/decide.ts';
+export { ENOUGH, type Pairing } from './survey/pair.ts';
+export type { ContentRow, DrawingContent, DrawText } from './survey/dxf-content.ts';
+export { typoFix, checkPoints, type Ground } from './survey/checks.ts';
+export { compareWith, type Compared } from './survey/compare.ts';
+export { heightOf, isSurvey, isUsed, surveyBox, surveysOf } from './survey/points.ts';
+export { BLEND, MAX_EDGE, surveyTin, terrainMesh } from './survey/surface.ts';
+export type { Tin } from './survey/tin.ts';
 export { houseShape, type HouseShape } from './house-place.ts';
 export { Field } from './field.ts';
 export { terrainShape, type TerrainShape } from './surface-3d.ts';

@@ -1,0 +1,260 @@
+// Soubor od geodeta → zaměření (navrh-teren 3.2): společná cesta okna, příkazu i AI. Co program nepozná jistě,
+// vrátí jako otázku (`ask`) nebo jako bod, který čeká; nic nedoplňuje potichu.
+import type { PointSource, SurveyPoint, SurveyReading } from '../survey-types.ts';
+import { insideCz } from '../cuzk/heights.ts';
+import { carryOver } from './carry.ts';
+import { checkPoints, mergeSame, type Ground } from './checks.ts';
+import { median, numberOf, placed, placingOf, type Placing } from './coords.ts';
+import { readDrawing, type DrawingContent } from './dxf-content.ts';
+import { ENOUGH, pairDrawing, pointFor, type PairOptions, type Pairing } from './pair.ts';
+import { columnsOf, readTable, type SurveyTable } from './table.ts';
+import { thinned } from './thin.ts';
+
+/** Rozebraný soubor: čte se jednou, nastavení čtení se pak mění bez nového rozboru. */
+export type SurveyFile =
+  | { readonly format: 'txt'; readonly table: SurveyTable }
+  | { readonly format: 'dxf'; readonly drawing: DrawingContent };
+
+export interface ReadOptions {
+  /** Uložené nebo uživatelem změněné nastavení čtení. */
+  readonly reading?: Partial<SurveyReading>;
+  readonly hint?: PairOptions['hint'];
+  /** Výška ČÚZK (nebo terénu projektu) v bodě S-JTSK; bez ní zkrácené výšky potřebují odpověď. */
+  readonly ground?: Ground | undefined;
+  /** Dosavadní body: rozhodnutí uživatele se přenesou. */
+  readonly old?: readonly SurveyPoint[];
+}
+
+/** Na co se program musí zeptat, než jde pokračovat. */
+export type SurveyAsk = 'columns' | 'shift' | 'base' | 'pattern' | 'place' | 'many';
+
+export interface SurveyFacts {
+  /** Bodů v souboru a z nich těch s výškou. */
+  readonly points: number;
+  readonly withHeight: number;
+  readonly placing: Placing | null;
+  /** Kolik metrů program přičetl ke zkráceným výškám. */
+  readonly base: number;
+  readonly unread: number;
+  readonly outside: number;
+  readonly doubled: number;
+  readonly thinned: number;
+  readonly codes: readonly { readonly code: string; readonly count: number }[];
+}
+export interface SurveyResult {
+  readonly points: readonly SurveyPoint[];
+  readonly reading: SurveyReading;
+  readonly facts: SurveyFacts;
+  readonly ask?: SurveyAsk;
+  readonly pairing?: Pairing;
+  /** U výkresu: bod kresby → index v `points` (−1 = vynechaný). */
+  readonly ofMark?: ReadonlyMap<number, number>;
+  readonly ofText?: ReadonlyMap<number, number>;
+}
+
+export const isDxf = (text: string): boolean =>
+  /^\s*(?:999\s[^\n]*\n\s*)*0\s*\r?\n\s*SECTION/.test(text.slice(0, 2000));
+
+export function openSurvey(text: string): SurveyFile {
+  return isDxf(text)
+    ? { format: 'dxf', drawing: readDrawing(text) }
+    : { format: 'txt', table: readTable(text) };
+}
+
+/** Bod před umístěním: dvojice souřadnic ze souboru a výška, jak je napsaná. */
+interface Draft extends Pick<SurveyPoint, 'no' | 'code' | 'from' | 'text' | 'issue' | 'state'> {
+  readonly pair: readonly [number, number];
+  readonly z: number | null;
+  readonly otherZ?: { readonly z: number; readonly text: string };
+  readonly mark?: number;
+  readonly label?: number;
+}
+
+const round2 = (v: number) => Math.round(v * 1000) / 1000;
+/** Výška 0 nebo prázdná je chybějící. */
+const known = (z: number | null) => (z === null || z === 0 ? null : z);
+
+function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
+  const at = (role: string) => reading.columns?.indexOf(role as never) ?? -1;
+  const [no, y, x, z, code] = [at('no'), at('y'), at('x'), at('z'), at('code')];
+  const [first, second] = y < x ? [y, x] : [x, y];
+  return t.rows.flatMap((r): Draft[] => {
+    const [a, b] = [numberOf(r[first] ?? ''), numberOf(r[second] ?? '')];
+    if (a === null || b === null) return [];
+    const text = z < 0 ? '' : (r[z] ?? '');
+    const height = known(numberOf(text));
+    const tag = code < 0 ? '' : r.slice(code).join(' ').trim();
+    const skip = !!tag && !!reading.skipCodes?.includes(tag);
+    return [{
+      pair: [a, b], no: no < 0 ? '' : (r[no] ?? ''), z: height, from: 'column',
+      ...(text && { text }), ...(tag && { code: tag }),
+      ...(height === null && { issue: 'missing' as const, state: 'waiting' as const }),
+      ...(skip && { state: 'excluded' as const }),
+    }]; // prettier-ignore
+  });
+}
+
+const valueOf = (t: string) => known(numberOf(t.replace(/^\+/, '')));
+
+function fromDrawing(c: DrawingContent, p: Pairing): Draft[] {
+  // Skutečné Z platí, když ho má většina bodů a výšky v textech nejsou.
+  const marks = p.links.map((l) => c.marks[l.mark]);
+  const real = !p.offset && marks.filter((m) => m && Math.abs(m.z) > 0.5).length > marks.length * ENOUGH;
+  const out = p.links.map((l): Draft => {
+    const m = c.marks[l.mark] as DrawingContent['marks'][number];
+    const base = { pair: [m.x, m.y] as const, no: l.no === undefined ? '' : (c.texts[l.no]?.text ?? ''), mark: l.mark }; // prettier-ignore
+    if (real) {
+      const z = known(m.z);
+      return { ...base, z, from: 'z', ...(z === null && { issue: 'missing', state: 'waiting' }) };
+    }
+    const t = l.text === null ? undefined : c.texts[l.text];
+    if (!t) return { ...base, z: null, from: 'text', issue: 'missing', state: 'waiting' };
+    const z = valueOf(t.text);
+    const from = t.attribute ? ('attribute' as const) : ('text' as const);
+    const other = l.other === undefined ? undefined : c.texts[l.other];
+    const second = other && valueOf(other.text);
+    const issue = z === null ? 'missing' : second ? 'two' : l.how === 'near' ? 'moved' : undefined;
+    return {
+      ...base, z, from, text: t.text, ...(issue && { issue, state: 'waiting' as const }),
+      ...(other && second && { otherZ: { z: second, text: other.text } }),
+    }; // prettier-ignore
+  });
+  const { offset } = p;
+  if (!offset || real) return out;
+  return [
+    ...out,
+    ...p.orphans.flatMap((i): Draft[] => {
+      const t = c.texts[i] as DrawingContent['texts'][number];
+      const [at, z] = [pointFor(t, offset), valueOf(t.text)];
+      return z === null ? [] : [{ pair: [at.x, at.y], no: '', z, from: 'text', text: t.text, issue: 'orphan', state: 'waiting', label: i }]; // prettier-ignore
+    }),
+  ];
+}
+
+/** Nejnižší výška v ČR je 115 m: co je níž, je zkrácené o stovky. */
+const LOWEST = 115;
+
+interface Based {
+  readonly add: (z: number, e: number, n: number) => number;
+  readonly base: number;
+  readonly ask: boolean;
+}
+
+function baseOf(list: readonly { z: number; e: number; n: number }[], o: ReadOptions): Based {
+  const fixed = o.reading?.base;
+  if (fixed !== undefined) return { add: () => fixed, base: fixed, ask: false };
+  const none = { add: () => 0, base: 0, ask: false };
+  if (!list.length || median(list.map((p) => p.z)) >= LOWEST) return none;
+  const hundreds = (z: number, e: number, n: number) => {
+    const g = o.ground?.(e, n);
+    return g === null || g === undefined ? null : Math.round((g - z) / 100) * 100;
+  };
+  const got = list.flatMap((p) => hundreds(p.z, p.e, p.n) ?? []);
+  if (got.length < Math.min(3, list.length)) return { ...none, ask: true };
+  const base = median(got);
+  // Svah přes celou stovku (299,5 → 300,8 psané 99.5 a 00.8): stovky podle místa.
+  const add = (z: number, e: number, n: number) => {
+    const own = hundreds(z, e, n) ?? base;
+    return z < 100 && Math.abs(own - base) === 100 && Math.abs((o.ground?.(e, n) ?? 0) - z - own) < 5
+      ? own
+      : base;
+  };
+  return { add, base, ask: false };
+}
+
+const codesOf = (points: readonly SurveyPoint[]) => {
+  const count = new Map<string, number>();
+  for (const p of points) if (p.code) count.set(p.code, (count.get(p.code) ?? 0) + 1);
+  return [...count].map(([code, n]) => ({ code, count: n })).sort((a, b) => b.count - a.count);
+};
+
+/** Dál než 2 km od ostatních je překlep nebo popis mimo výkres. */
+const FAR = 2000;
+
+export function readSurvey(file: SurveyFile, o: ReadOptions = {}): SurveyResult {
+  let reading: SurveyReading = { ...o.reading, format: file.format };
+  let pairing: Pairing | undefined;
+  let drafts: Draft[];
+  let ask: SurveyAsk | undefined;
+  if (file.format === 'txt') {
+    const columns = reading.columns ?? columnsOf(file.table) ?? undefined;
+    const ok = columns?.includes('y') && columns.includes('x');
+    if (columns) reading = { ...reading, columns };
+    drafts = ok ? fromTable(file.table, reading) : [];
+    if (!ok || !drafts.length) ask = 'columns';
+  } else {
+    const { layers, offset, anchor } = reading;
+    const known = offset && { at: offset, anchor: anchor ?? 'start' };
+    pairing = pairDrawing(file.drawing, { layers, offset: known, hint: o.hint });
+    reading = { ...reading, layers: pairing.roles, ...(pairing.offset && { offset: pairing.offset.at.map(round2) as unknown as readonly [number, number], anchor: pairing.offset.anchor }) }; // prettier-ignore
+    drafts = fromDrawing(file.drawing, pairing);
+    if (!pairing.offset && drafts.every((d) => d.z === null)) ask = 'pattern';
+  }
+  const placing = placingOf(drafts.map((d) => d.pair), { order: reading.order, shift: reading.shift, drawing: file.format === 'dxf' }); // prettier-ignore
+  if (!ask && !placing) ask = 'shift';
+  const at = drafts.map((d) => (placing ? placed(placing, ...d.pair) : ([0, 0] as const)));
+  const [me, mn] = [median(at.map((p) => p[0])), median(at.map((p) => p[1]))];
+  const inside = at.map(([e, n]) => insideCz(e, n) && Math.hypot(e - me, n - mn) < FAR);
+  if (!ask && !inside.includes(true)) ask = 'place';
+  const heights = drafts.flatMap((d, i) => (inside[i] && d.z !== null ? [{ z: d.z, e: at[i]?.[0] as number, n: at[i]?.[1] as number }] : [])); // prettier-ignore
+  const based = baseOf(heights, o);
+  if (!ask && based.ask) ask = 'base';
+  const raw = drafts.map((d, i): SurveyPoint | null => {
+    if (!inside[i]) return null;
+    const [e, n] = at[i] as readonly [number, number];
+    const { pair: _p, otherZ, mark: _m, label: _l, z, ...rest } = d;
+    const up = (v: number) => round2(v + based.add(v, e, n));
+    return { ...rest, e, n, z: z === null ? null : up(z), ...(otherZ && { other: { z: up(otherZ.z), text: otherZ.text } }) }; // prettier-ignore
+  });
+  return finish({ raw, drafts, reading, pairing, ask, base: based.base, placing, file }, o);
+}
+
+interface Work {
+  readonly raw: readonly (SurveyPoint | null)[];
+  readonly drafts: readonly Draft[];
+  readonly reading: SurveyReading;
+  readonly pairing: Pairing | undefined;
+  readonly ask: SurveyAsk | undefined;
+  readonly base: number;
+  readonly placing: Placing | null;
+  readonly file: SurveyFile;
+}
+
+function finish(w: Work, o: ReadOptions): SurveyResult {
+  const list = w.raw.filter((p): p is SurveyPoint => p !== null);
+  const { points: merged, doubled } = mergeSame(list);
+  const thin = thinned(merged);
+  const fresh = thin ?? merged;
+  // Nejdřív rozhodnutí uživatele: opravený bod se znovu nehlásí a sousedy nekazí.
+  const points = checkPoints(o.old ? carryOver(fresh, o.old) : fresh, o.ground);
+  const place = (p: { e: number; n: number }) => `${Math.round(p.e * 100)} ${Math.round(p.n * 100)}`;
+  const index = new Map(points.map((p, i) => [place(p), i]));
+  const [ofMark, ofText] = [new Map<number, number>(), new Map<number, number>()];
+  w.drafts.forEach((d, i) => {
+    const p = w.raw[i];
+    const k = p ? (index.get(place(p)) ?? -1) : -1;
+    if (d.mark !== undefined) ofMark.set(d.mark, k);
+    if (d.label !== undefined) ofText.set(d.label, k);
+  });
+  const ask = w.ask ?? (thin ? undefined : 'many');
+  return {
+    points,
+    reading: w.reading,
+    facts: {
+      points: list.filter((p) => p.issue !== 'orphan').length,
+      withHeight: list.filter((p) => p.z !== null && p.issue !== 'orphan').length,
+      placing: w.placing,
+      base: w.base,
+      unread: w.file.format === 'txt' ? w.file.table.unread : 0,
+      outside: w.raw.length - list.length,
+      doubled,
+      thinned: merged.length - fresh.length,
+      codes: codesOf(points),
+    },
+    ...(ask && { ask }),
+    ...(w.pairing && { pairing: w.pairing, ofMark, ofText }),
+  };
+}
+
+/** Zaměření připravené do příkazu. */
+export const surveyData = (r: SurveyResult, file: string): Pick<PointSource, 'file' | 'points' | 'reading'> => ({ file, points: r.points, reading: r.reading }); // prettier-ignore
