@@ -1,6 +1,6 @@
-# Levý panel nábytku – maketa ke schválení
+# Levý panel nábytku – schválená maketa
 
-Stav: návrh z 25. 12. 2026, čeká na schválení. V programu není nic změněno.
+Stav: **schváleno 26. 12. 2026.** Staví se po etapách (oddíl 5) za přepínačem `?flags=nabytek-menu`.
 
 - Klikací maketa: https://claude.ai/artifact/7FUZSXscvHUP3mV2zeiho8 (soukromá). Totéž v repu:
   `docs/navrh-menu-nabytku/index.html`, skládá se příkazem `node docs/navrh-menu-nabytku/sestav.mjs`.
