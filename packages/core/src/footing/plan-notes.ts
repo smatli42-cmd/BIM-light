@@ -4,7 +4,7 @@
 import { insidePolygons } from '../covering/clip-line.ts';
 import { intersectPolys, polygonsArea, rect, type PlanePolygon } from '../covering/polygon.ts';
 import { textWidth } from '../drawing/text-width.ts';
-import { endPoint, type PathEnd, type Vec2 } from '../geometry/index.ts';
+import { endPoint, pathLength, type PathEnd, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { elevationText } from '../level-dim/value.ts';
 import { stationAt } from '../opening/along.ts';
@@ -110,7 +110,7 @@ function levelNotes(s: FootingSolved, th: number, layout: Layout): PlanNote[] {
 function spanOf(s: FootingSolved): [number, number] {
   const { point, tangent } = stationAt(s.base, 0);
   const along = (p: Vec2) => (p.x - point.x) * tangent.x + (p.y - point.y) * tangent.y;
-  return s.base.kind === 'line' ? [along(s.axis.start), along(s.axis.end)] : [0, along(s.base.end)];
+  return s.base.kind === 'line' ? [along(s.axis.start), along(s.axis.end)] : [0, pathLength(s.base)];
 }
 
 /** Dva řádky popisku prostupu: označení s tím, co jím vede, rozměr a dno. */

@@ -5,6 +5,7 @@ import { arcData, dist, offsetPath, type Path, type Vec2 } from '../geometry/ind
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds } from '../model/update.ts';
+import { lengthAt, pointAtStation } from '../opening/along.ts';
 import type { FootingSolved } from './foundation.ts';
 import { foundationRelations } from './resolve.ts';
 import type { Footing, FootingManual } from './types.ts';
@@ -45,11 +46,21 @@ function detachedPad(s: FootingSolved, pad: NonNullable<FootingSolved['pad']>): 
 export function detachedFooting(s: FootingSolved): Footing {
   if (s.pad) return detachedPad(s, s.pad);
   const { offset: _o, ...kept } = s.footing.manual ?? {};
+  const path = fullPath(s);
+  const { steps, openings } = s.footing;
+  // Oblouk začne až na konci osy: odskoky a prostupy zůstanou na svém místě v půdorysu.
+  const onPath = <T extends { readonly at: number }>(list: readonly T[]) =>
+    list.map((x) => {
+      const at = lengthAt(path, pointAtStation(s.base, x.at + (s.extent?.start ?? 0), 0));
+      return { ...x, at: Math.round(at * 10) / 10 };
+    });
   return {
     ...s.footing,
+    ...(steps && { steps: onPath(steps) }),
+    ...(openings && { openings: onPath(openings) }),
     place: {
       on: 'line',
-      path: fullPath(s),
+      path,
       width: s.hostWidth,
       ...(s.outward < 0 && { outward: s.outward }),
     },

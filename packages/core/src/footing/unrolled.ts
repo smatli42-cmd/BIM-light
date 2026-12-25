@@ -102,22 +102,28 @@ export interface AlongSnap {
   readonly label: string | null;
 }
 
-/** Přichycení po délce pasu: střed, kraje prostupů a ostatní odskoky; jinak po 10 mm. */
+/**
+ * Přichycení po délce pasu; `width` = šířka taženého prostupu (hranou k sousednímu), bez ní se táhne odskok: střed, kraje prostupů a ostatní odskoky; jinak po 10 mm. */
 export function snapAlong(
   u: UnrolledFooting,
   at: number,
   reach: number,
-  o: { readonly free: boolean; readonly except?: Id },
+  o: { readonly free: boolean; readonly except?: Id; readonly width?: number },
 ): AlongSnap {
   const whole = { at: Math.round(at / (o.free ? 1 : 10)) * (o.free ? 1 : 10), label: null };
   if (o.free) return whole;
+  const own = o.width ?? 0;
   const targets = [
     { at: u.length / 2, label: 'střed pasu' },
-    ...u.steps.filter((x) => x.id !== o.except).map((x) => ({ at: x.at, label: 'odskok' })),
+    // Odskok na odskoku stát nesmí.
+    ...(o.width === undefined ? [] : u.steps.map((x) => ({ at: x.at, label: 'odskok' }))),
     ...u.openings
       .filter((x) => x.opening.id !== o.except)
       .flatMap(({ opening: { at: c, width: w, mark } }) =>
-        [c - w / 2, c, c + w / 2].map((x, i) => ({ at: x, label: i === 1 ? `osa ${mark}` : `kraj ${mark}` })),
+        [c - (w + own) / 2, c, c + (w + own) / 2].map((x, i) => ({
+          at: x,
+          label: i === 1 ? `osa ${mark}` : `kraj ${mark}`,
+        })),
       ),
   ];
   const [best] = targets

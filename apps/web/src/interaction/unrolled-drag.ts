@@ -78,7 +78,7 @@ function openingMove(u: UnrolledFooting, id: Id, v: Viewport, d: Vec2, free: boo
   const by = typed || free ? 1 : 10;
   const snap = typed
     ? { at: x.at + d.x, label: null }
-    : snapAlong(u, x.at + (along ? d.x : 0), v.px(SNAP_PX), { free, except: id });
+    : snapAlong(u, x.at + (along ? d.x : 0), v.px(SNAP_PX), { free, except: id, width: x.width });
   const at = along ? Math.max(x.width / 2, Math.min(u.length - x.width / 2, snap.at)) : x.at;
   const bottom = along ? x.bottom : Math.round((x.bottom + d.y) / by) * by;
   const move: Move = {

@@ -4,7 +4,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { omitIds } from '../model/update.ts';
-import { rebase, setBottom, soleAt, withAlong } from './along.ts';
+import { freeMark, rebase, setBottom, soleAt, withAlong } from './along.ts';
 import { solvedFooting, stripExtentOf, type FootingSolved } from './foundation.ts';
 import { footingUnder, foundationRelations } from './resolve.ts';
 import type { Footing, FootingManual, FootingOpening, FootingStep } from './types.ts';
@@ -30,15 +30,37 @@ const putAll = (m: Model, list: readonly Footing[]): Model => ({
 });
 
 /** Odskoky a prostupy původního pasu rozdělené mezi obě části; druhá začíná na spáře v místě rozdělení. */
-function splitAlong(before: Model, m: Model, old: FootingSolved, ids: readonly [Id, Id]): Model {
+/** Obdélníkový prostup přes místo rozdělení: každá část drží svůj díl, aby se beton odečetl celý. */
+function cutOpenings(m: Model, f: Footing, cut: number, newId: () => Id): FootingOpening[] {
+  const openings: FootingOpening[] = [];
+  const mark = freeMark(Object.values(m.footings));
+  for (const o of f.openings ?? []) {
+    const [a, b] = [o.at - o.width / 2, o.at + o.width / 2];
+    if (o.shape !== 'rect' || a > cut - 1 || b < cut + 1) openings.push(o);
+    else {
+      const rest = { ...o, id: newId(), mark, at: (cut + b) / 2, width: b - cut };
+      openings.push({ ...o, at: (a + cut) / 2, width: cut - a }, rest);
+    }
+  }
+  return openings;
+}
+
+function splitAlong(
+  before: Model,
+  m: Model,
+  old: FootingSolved,
+  ids: readonly [Id, Id],
+  newId: () => Id,
+): Model {
   const [first, second] = ids.map((id) => solvedFooting(m, id));
   if (!first || !second) return m;
   const cut = rebase(m, second, before, old)(-(stripExtentOf(m, second)?.start ?? 0));
+  const openings = cutOpenings(before, old.footing, cut, newId);
   const part = (s: FootingSolved, mine: (at: number) => boolean): Footing => {
     const to = rebase(before, old, m, s);
     const own = <T extends { readonly at: number }>(list: readonly T[] = []) =>
       list.filter((x) => mine(x.at)).map((x) => ({ ...x, at: to(x.at) }));
-    return withAlong(s.footing, own(old.footing.steps), own(old.footing.openings));
+    return withAlong(s.footing, own(old.footing.steps), own(openings));
   };
   const b = part(second, (at) => at > cut);
   return putAll(m, [part(first, (at) => at <= cut), setBottom(b, soleAt(old, cut) - old.floor)]);
@@ -59,7 +81,7 @@ export function splitFooting(before: Model, m: Model, wallId: Id, newWallId: Id,
     },
   };
   const old = f.steps || f.openings ? solvedFooting(before, f.id) : null;
-  return old ? splitAlong(before, out, old, [f.id, copy.id]) : out;
+  return old ? splitAlong(before, out, old, [f.id, copy.id], newId) : out;
 }
 
 interface Level {

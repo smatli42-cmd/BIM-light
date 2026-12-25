@@ -139,7 +139,10 @@ export class UnrolledSurface {
   };
 
   key = (e: KeyboardEvent) => {
-    if (!this.drag?.key(e.key)) return;
+    if (!this.drag) return;
+    // Během tahu se historie ani výběr nemění (Ctrl+Z, Del), tah by se jinak vrátil k cizímu kroku.
+    const history = e.ctrlKey || e.metaKey || e.key === 'Delete' || e.key === 'Backspace';
+    if (!this.drag.key(e.key) && !history) return;
     e.preventDefault();
     e.stopPropagation();
     this.settle();

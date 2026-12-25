@@ -7,7 +7,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { candidateUnderAxis } from './attach.ts';
-import { badOpenings, highSteps } from './check-along.ts';
+import { badOpenings, highSteps, lostSteps } from './check-along.ts';
 import { missingPads, offPost, shallowPad, unsupportedPosts } from './check-pads.ts';
 import {
   coreCovered,
@@ -234,7 +234,7 @@ export function checkFoundation(m: Model, storeyId?: Id): CheckIssue[] {
       .filter((s) => s.extent)
       .flatMap((s) => {
         const name = nameOf(m, s, wallOf(s));
-        return [...highSteps(s, name), ...badOpenings(s, name, r)];
+        return [...highSteps(s, name), ...lostSteps(s, name), ...badOpenings(s, name, r)];
       }),
   ];
 }

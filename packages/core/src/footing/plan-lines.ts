@@ -70,7 +70,10 @@ function edgePieces(a: Vec2, b: Vec2, body: Body, near: readonly Body[]): Piece[
   const ts = cuts(a, b, near.flatMap(rings));
   const polys = (f: (o: Body) => boolean): PlanePolygon[] => near.filter(f).flatMap((o) => o.shape);
   // I s vlastním tělesem: spára má po jedné straně jeho a po druhé souseda.
-  const same = (o: Body) => Math.abs(o.z1 - body.z1) < TOL && o.part.materialId === body.part.materialId;
+  // Beton jednoho a bednění druhého pasu ve stejné výšce hranu nemají (roh pasů s různou spárou).
+  const same = (o: Body) =>
+    Math.abs(o.z1 - body.z1) < TOL &&
+    (o.footingId !== body.footingId || o.part.materialId === body.part.materialId);
   const level = [...body.shape, ...polys(same)];
   const above = polys((o) => o.z0 >= body.z1 - TOL);
   const low = body.low ? [] : polys((o) => o.low);

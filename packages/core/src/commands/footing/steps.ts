@@ -18,9 +18,10 @@ export function stripOf(m: Model, id: Id): FootingSolved {
 
 const mm = (v: number) => String(Math.round(v)).replace('-', '−');
 
-function checkStep(m: Model, s: FootingSolved, step: FootingStep): void {
+/** `keep` = výška se nemění: po sloučení pasů nebo změně typu na modul vyjít nemusí. */
+function checkStep(m: Model, s: FootingSolved, step: FootingStep, keep = false): void {
   if (!step.drop) fail('invalid', 'Výška odskoku nesmí být 0; odskok odebere footing.removeStep');
-  const choices = stepChoices(s.type, step.drop);
+  const choices = keep ? [] : stepChoices(s.type, step.drop);
   if (choices.length)
     fail(
       'invalid',
@@ -79,7 +80,7 @@ export const footingUpdateStep = defineCommand<{ footingId: Id; stepId: Id; at?:
     const s = stripOf(model, p.footingId);
     const old = stepOf(s, p.stepId);
     const step = { ...old, at: p.at ?? old.at, drop: p.drop ?? old.drop };
-    checkStep(model, s, step);
+    checkStep(model, s, step, step.drop === old.drop);
     return withSteps(
       model,
       s,
