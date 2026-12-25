@@ -68,14 +68,17 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 - **Testy:** `footing/steps.test.ts`, `footing/openings.test.ts`, `footing/unrolled.test.ts`,
   `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-openings.test.ts`, `apps/web/e2e/zaklady-odskoky.spec.ts`.
 
-### Z4 – výkres základů (2026-12-25, čeká na schválení, náhled `zaklady-z4`, formát 168)
+### Z4 – výkres základů (2026-12-25, čeká na schválení, náhled `zaklady-z4`, formát 169)
 
-- **Data** (formát 168): typ pasu má `earthStrip` (zemnicí pásek) a `cover` (vrstvy izolace), pas `earthOutlets`,
+- **Data** (formát 169): typ pasu má `earthStrip` (zemnicí pásek) a `cover` (vrstvy izolace), pas `earthOutlets`,
   `foldedSections`, `covered` a posuny poznámek `noteOffset`. Popisek 2D kresby umí patřit základu (`link.spot`).
 - **Příkazy** `foundation.annotate`, `footing.addFoldedSection / updateFoldedSection / removeFoldedSection`,
   `footing.setEarthOutlets`, `footing.setCovered`, `footing.setNoteOffset`. **Dotaz** `foundation.detail` (skladba v řezu).
 - **Rozhraní:** *Popsat základy* a *Základ v řezu* v info boxu pohledu, sekce *Výkres a izolace* u pasu, tažení poznámek
   a sklopeného řezu, sekce Zemnicí pásek a Izolace základu v Editoru typů.
+- **Kontrola rozdílu (2026-12-25):** čtyři chyby, čtyři rizika a dvě drobnosti opravené, testy `footing/revize-z4.test.ts`:
+  místo značek po osamostatnění, typ jen pro vybranou popisku, přepis označení, vrácení poznámek jedním krokem, místo
+  popisky v `draft.update`, výchozí typ výšek a pásku, značky za koncem zkráceného pasu, otočení poznámek, sloučení stěn.
 - **Ukázka** `zaklady-vykres` s výkresem A2. **Testy:** `footing/annotate.test.ts`, `footing/detail.test.ts`,
   `footing/earth.test.ts`, `ai/scenario-zaklady.test.ts`, `apps/web/e2e/zaklady-vykres.spec.ts`.
 

@@ -3,7 +3,14 @@
 import type { Id } from '../ids/index.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { BUILTIN_DEFAULTS, BUILTIN_LABEL_TYPES } from './builtin.ts';
-import { LABEL_SPOTS, spotTarget, type LabelSpot, type LabelTarget, type LabelType } from './types.ts';
+import {
+  LABEL_SPOTS,
+  spotTarget,
+  type FootingSpot,
+  type LabelSpot,
+  type LabelTarget,
+  type LabelType,
+} from './types.ts';
 
 type Types = Readonly<Record<Id, LabelType>>;
 const byId = (list: readonly LabelType[]): Types => Object.fromEntries(list.map((t) => [t.id, t]));
@@ -42,9 +49,17 @@ export function defaultLabelType(d: Display, spot: LabelSpot): LabelType {
 export const defaultSpotsOf = (d: Display, t: LabelType): LabelSpot[] =>
   LABEL_SPOTS[t.target].filter((s) => defaultLabelType(d, s).id === t.id);
 
+/** Místo popisky základu podle polí typu: výšky mají horní líc a spáru, pásek svůj rozměr, ostatní je popis. */
+export function footingSpotOf(t: LabelType): FootingSpot {
+  const fields = new Set(t.rows.flatMap((r) => r.parts.flatMap((p) => ('field' in p ? [p.field] : []))));
+  if (fields.has('mark') || fields.has('size')) return 'footing';
+  if (fields.has('earth')) return 'footing.earth';
+  return fields.has('top') || fields.has('bottom') ? 'footing.level' : 'footing';
+}
+
 /** Místo, na kterém se typ ukazuje: kde je výchozí, jinak text na čáře v ose dveří a ostatní před lícem. */
 export function homeSpot(d: Display, t: LabelType): LabelSpot {
-  if (t.target === 'footing') return defaultSpotsOf(d, t)[0] ?? 'footing';
+  if (t.target === 'footing') return defaultSpotsOf(d, t)[0] ?? footingSpotOf(t);
   if (t.target !== 'door') return LABEL_SPOTS[t.target][0];
   return defaultSpotsOf(d, t)[0] ?? (t.shape.kind === 'shelf' ? 'door.label' : 'door.tag');
 }

@@ -54,7 +54,7 @@ function copied(
       const s = solvedOf(m, id);
       const host = hostIdOf(s);
       const hostId = host ? maps[i]?.get(host) : undefined;
-      const base = hostId ? hosted(m, s, hostId, i) : place(detachedFooting(s), i);
+      const base = hostId ? hosted(m, s, hostId, i) : place(detachedFooting(m, s), i);
       const f = withNewIds({ ...base, id: newId() }, newId, [...known, ...created]);
       created.push(f);
       maps[i]?.set(id, f.id);
@@ -94,8 +94,36 @@ export function withMirroredPads(before: Model, m: Model, postIds: readonly Id[]
   return moved.length ? put(m, moved) : m;
 }
 
+/** Ručně posunuté poznámky základu se otočí a zrcadlí s ním. */
+function turnedNotes(f: Footing, t: Similarity): Footing {
+  const turn = <T extends { readonly noteOffset?: Vec2 }>(x: T): T =>
+    x.noteOffset ? { ...x, noteOffset: mapDir(t, x.noteOffset) } : x;
+  return {
+    ...turn(f),
+    ...(f.steps && { steps: f.steps.map(turn) }),
+    ...(f.openings && { openings: f.openings.map(turn) }),
+  };
+}
+
+/** Pasy pod otočenými a zrcadlenými stěnami; vybraný pas si poznámky otočí sám. */
+export function withTurnedNotes(
+  m: Model,
+  wallIds: readonly Id[],
+  t: Similarity,
+  sel: readonly Id[] = [],
+): Model {
+  const list = wallIds.flatMap((id) => footingUnder(m, id) ?? []).filter((f) => !sel.includes(f.id));
+  return list.length
+    ? put(
+        m,
+        list.map((f) => turnedNotes(f, t)),
+      )
+    : m;
+}
+
 /** Shodnost na samostatný základ; zrcadlení přehodí i vnější stranu čáry. */
-const mapped = (f: Footing, t: Similarity): Footing => {
+const mapped = (was: Footing, t: Similarity): Footing => {
+  const f = turnedNotes(was, t);
   if (f.place.on === 'point') return turnedPad(f, t);
   const g = onLine(f, (p) => mapPath(t, p));
   if (!t.mirrored || g.place.on !== 'line') return g;
@@ -151,6 +179,6 @@ export const footingShaper: Shaper = {
       (f, i) => mapped(f, ts[i] as Similarity),
       ctx.newId,
       maps,
-      (now, s, host, i) => mirroredPad(now, s, host, ts[i] as Similarity),
+      (now, s, host, i) => turnedNotes(mirroredPad(now, s, host, ts[i] as Similarity), ts[i] as Similarity),
     ),
 };

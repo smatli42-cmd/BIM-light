@@ -21,6 +21,7 @@ export * from './bill.ts';
 export { coverParts, isCovered } from './cover.ts';
 export { earthStripOf, earthText, type SolvedEarthStrip } from './earth.ts';
 export { plannedFootings } from './annotate-labels.ts';
+export { footingFacts } from './facts.ts';
 export { shownFootingNotes } from './draw-plan.ts';
 export { foldedDrawings, type FoldedDrawing } from './folded.ts';
 export { footingLines } from './plan-lines.ts';

@@ -186,7 +186,27 @@ export const footingSetNoteOffset = defineCommand<{
   },
 });
 
+export const footingResetNotes = defineCommand<{ footingId: Id }>({
+  name: 'footing.resetNotes',
+  label: 'Vrátit poznámky základu na místo',
+  description:
+    'Zruší všechny ruční posuny poznámek pasu najednou (popisky prostupů a rámečky spáry, footing.setNoteOffset).',
+  group: GROUP,
+  params: S.object({ footingId: FOOTING_ID }, ['footingId']),
+  run(model, p) {
+    const f = stripOf(model, p.footingId).footing;
+    const { steps, openings } = f;
+    const next: Footing = {
+      ...moved(f, null),
+      ...(steps && { steps: steps.map((x) => moved(x, null)) }),
+      ...(openings && { openings: openings.map((x) => moved(x, null)) }),
+    };
+    return { model: putFootings(model, [next]) };
+  },
+});
+
 export const FOOTING_DRAWING_COMMANDS = [
+  footingResetNotes,
   footingAddFoldedSection,
   footingUpdateFoldedSection,
   footingRemoveFoldedSection,

@@ -33,7 +33,7 @@ import type { WallMotion } from '../wall/propagate.ts';
 import { wallChain } from '../group/placement.ts';
 import { liftRoofs, liftSlabs, liftWalls, mapOpenings } from './movers-build.ts';
 import { relinked, withItsRoof, withPlace, type Relink } from './movers-beam.ts';
-import { withMirroredPads } from './movers-footing.ts';
+import { withMirroredPads, withTurnedNotes } from './movers-footing.ts';
 import {
   mapDir,
   mapEdges,
@@ -54,14 +54,15 @@ const shapedWall = (w: Wall, t: Similarity): Wall => ({
 
 export const wallShaper: Shaper = {
   key: 'wallIds',
-  transform(model, ids, t) {
+  transform(model, ids, t, _ctx, sel) {
     const moved = ids.map((id) => shapedWall(wallOf(model, id), t));
     const motion = new Map<Id, WallMotion>(ids.map((id) => [id, both('free')]));
     const own = new Set(ids);
     const fills = Object.values(model.openings).filter((o) => o.fill && own.has(o.hostId));
     const turn = (o: Opening) => withTurnedTag(t.mirrored ? withMirroredFill(o) : o, (v) => mapDir(t, v));
     const turned = fills.length ? putOpenings(model, fills.map(turn)) : model;
-    return liftWalls(applyWallChanges(turned, moved, motion), ids, t.z);
+    const next = liftWalls(applyWallChanges(turned, moved, motion), ids, t.z);
+    return withTurnedNotes(next, ids, t, sel.footingIds);
   },
   copy(model, ids, ts, ctx, maps: CopyMaps) {
     let m = model;

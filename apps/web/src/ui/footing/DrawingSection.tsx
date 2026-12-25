@@ -117,18 +117,12 @@ function Folded({ s, f }: P) {
 /** Ručně posunuté poznámky pasu zpátky na místo, které si najdou samy. */
 function NotesBack({ s, f }: P) {
   const { footing } = f;
-  const moved = [
-    ...(footing.noteOffset ? [{}] : []),
-    ...(footing.steps ?? []).filter((x) => x.noteOffset).map((x) => ({ stepId: x.id })),
-    ...(footing.openings ?? []).filter((x) => x.noteOffset).map((x) => ({ openingId: x.id })),
-  ];
-  if (!moved.length) return null;
+  const list = [footing, ...(footing.steps ?? []), ...(footing.openings ?? [])];
+  if (!list.some((x) => x.noteOffset)) return null;
   return (
     <button
       data-testid="footing-notes-back"
-      onClick={() =>
-        moved.forEach((p) => s.run('footing.setNoteOffset', { footingId: footing.id, ...p, offset: null }))
-      }
+      onClick={() => s.run('footing.resetNotes', { footingId: footing.id })}
     >
       Vrátit poznámky na místo
     </button>

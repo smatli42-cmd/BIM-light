@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { omitIds } from '../model/update.ts';
 import { lengthAt, pointAtStation } from '../opening/along.ts';
 import { outletsOf } from './along.ts';
-import type { FootingSolved } from './foundation.ts';
+import { stripExtentOf, type FootingSolved } from './foundation.ts';
 import { foundationRelations } from './resolve.ts';
 import type { Footing, FootingManual } from './types.ts';
 
@@ -44,15 +44,16 @@ function detachedPad(s: FootingSolved, pad: NonNullable<FootingSolved['pad']>): 
  * Pas po osamostatnění: čára nese odsazení, osa a vnější strana zůstanou, takže se části nepohnou ani u osy
  * v líci a nesouměrného přesahu (`hostWidth` = šířka nosné vrstvy, ze které se dál počítají).
  */
-export function detachedFooting(s: FootingSolved): Footing {
+export function detachedFooting(m: Model, s: FootingSolved): Footing {
   if (s.pad) return detachedPad(s, s.pad);
   const { offset: _o, ...kept } = s.footing.manual ?? {};
   const path = fullPath(s);
+  const start = stripExtentOf(m, s)?.start ?? 0;
   const { steps, openings, foldedSections, earthOutlets } = s.footing;
   // Oblouk začne až na konci osy: odskoky, prostupy, sklopené řezy a vývody zůstanou na svém místě v půdorysu.
   const onPath = <T extends { readonly at: number }>(list: readonly T[]) =>
     list.map((x) => {
-      const at = lengthAt(path, pointAtStation(s.base, x.at + (s.extent?.start ?? 0), 0));
+      const at = lengthAt(path, pointAtStation(s.base, x.at + start, 0));
       return { ...x, at: Math.round(at * 10) / 10 };
     });
   return {
@@ -80,7 +81,7 @@ export function detachedFooting(s: FootingSolved): Footing {
 
 /** Model s osamostatněným základem a bez jeho vztahu ke stěně nebo sloupku. */
 export function withDetached(m: Model, s: FootingSolved): Model {
-  const f = detachedFooting(s);
+  const f = detachedFooting(m, s);
   const gone: Id[] = foundationRelations(m)
     .filter((r) => r.footingId === f.id)
     .map((r) => r.id);

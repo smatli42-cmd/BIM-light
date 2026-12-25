@@ -23,8 +23,10 @@ export const earthText = (e: EarthStrip): string => `${e.name} ${e.width} × ${e
 export function earthStripOf(m: Model, s: FootingSolved): SolvedEarthStrip | null {
   const strip = s.type.earthStrip;
   if (!strip || s.pad || !s.bodies.some((b) => polygonsArea(b.shape) > 1)) return null;
-  const start = stripExtentOf(m, s)?.start ?? 0;
-  const outlets = (s.footing.earthOutlets ?? []).map((at) => {
+  const { start = 0, length = Infinity } = stripExtentOf(m, s) ?? {};
+  // Vývod za koncem zkráceného pasu se nekreslí.
+  const shown = (s.footing.earthOutlets ?? []).filter((at) => at <= length + 0.5);
+  const outlets = shown.map((at) => {
     const { point, normal } = stationAt(s.base, start + at);
     // Osa pasu může být proti čáře středu nosné vrstvy posunutá.
     const own = axisOffset(s);

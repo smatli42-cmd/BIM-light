@@ -69,8 +69,8 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
   run(model, p, ctx) {
     const owner = ownerOf(p);
     const link = p.shape.kind === 'label' ? p.shape.link : undefined;
-    if (link && !furnitureFactsOf(model, link.elementId))
-      fail('not-found', `link: skříň ani předmět ${link.elementId} neexistuje`);
+    if (link && !furnitureFactsOf(model, link.elementId) && !model.footings[link.elementId])
+      fail('not-found', `link: skříň, předmět ani základ ${link.elementId} neexistuje`);
     checkDimRefs(model, owner, p.shape);
     const id = ctx.newId();
     const put = putDraft(model, {
@@ -165,7 +165,7 @@ export const draftUpdate = defineCommand<
             base.kind === 'hatch'
               ? { ...base, ...hatchPatch }
               : base.kind === 'text' || base.kind === 'label'
-                ? textOnly(unlinkedText(m, base, textPatch), textPatch)
+                ? textOnly(unlinkedText(m, base, textPatch), withSpot(base, textPatch))
                 : base;
           const { role, ...own } = props;
           const { role: _old, ...kept } = d;
@@ -193,6 +193,15 @@ function unlinkedText(m: Model, s: DraftShape, patch: Record<string, unknown>): 
   if (s.kind !== 'label' || !s.link || patch['link'] !== null) return s;
   const text = linkedLabelText(m, s.link) ?? s.text;
   return { ...s, text: text.split('\n').join(' – ') };
+}
+
+/** Vazba na stejný základ bez udaného místa zůstane na svém (popis, výšky, pásek). */
+function withSpot(s: DraftShape, patch: Record<string, unknown>): Record<string, unknown> {
+  const link = patch['link'] as LabelLink | null | undefined;
+  const old = s.kind === 'label' ? s.link : undefined;
+  if (!link || link.spot || !old?.spot || old.elementId !== link.elementId) return patch;
+  const { spot, along } = old;
+  return { ...patch, link: { spot, ...(along !== undefined && { along }), ...link } };
 }
 
 /** Vlastnosti textu na tvar: zarovnání jen u textu, barva textu a zakončení jen u popisky. */

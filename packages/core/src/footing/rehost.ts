@@ -127,9 +127,13 @@ function mergeAlong(before: Model, m: Model, keptId: Id, goneId: Id): Model {
   });
   if (!own.some((s) => s.footing.steps)) return putAll(m, [withAlong(base, [], openings)]);
   const levels = own.flatMap((s) => levelsOn(before, s, m, now)).sort((a, b) => a.at - b.at);
+  const notes = new Map(
+    own.flatMap((s) => (s.footing.steps ?? []).map((x) => [x.id, x.noteOffset] as const)),
+  );
   const steps = levels.slice(1).flatMap((x, i): FootingStep[] => {
     const drop = Math.round((levels[i] as Level).bottom - x.bottom);
-    return drop ? [{ id: x.id, at: x.at, drop }] : [];
+    const noteOffset = notes.get(x.id);
+    return drop ? [{ id: x.id, at: x.at, drop, ...(noteOffset && { noteOffset }) }] : [];
   });
   const f = withAlong(base, steps, openings);
   return putAll(m, [setBottom(f, (levels[0] as Level).bottom - now.floor)]);

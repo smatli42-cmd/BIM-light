@@ -68,7 +68,8 @@ export function foldedDrawings(m: Model, s: FootingSolved): FoldedDrawing[] {
   if (!extent) return [];
   return (s.footing.foldedSections ?? []).flatMap(({ id, at }): FoldedDrawing[] => {
     const seg = s.segments.find((x) => at < x.to) ?? s.segments[s.segments.length - 1];
-    if (!seg?.parts.length) return [];
+    // Pas se mohl zkrátit; značka za koncem čeká, až se zase prodlouží.
+    if (!seg?.parts.length || at > extent.length + 0.5) return [];
     const { point, tangent, normal } = stationAt(s.base, extent.start + at);
     const height = Math.max(...seg.parts.map((p) => p.z1)) - seg.bottom;
     const right = tangent.x > 1e-6 || (Math.abs(tangent.x) <= 1e-6 && tangent.y > 0) ? 1 : -1;

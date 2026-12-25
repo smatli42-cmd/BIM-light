@@ -3,6 +3,7 @@
 import {
   builtinLabelType,
   defaultLabelType,
+  footingSpotOf,
   LABEL_SPOTS,
   labelTypesFor,
   type LabelTarget,
@@ -46,7 +47,7 @@ const defaultChoices = (t: LabelType) =>
       ] as const)
     : ([
         {
-          spot: LABEL_SPOTS[t.target][0],
+          spot: t.target === 'footing' ? footingSpotOf(t) : LABEL_SPOTS[t.target][0],
           label: 'Nastavit jako výchozí',
           testid: 'label-type-default',
           params: {},

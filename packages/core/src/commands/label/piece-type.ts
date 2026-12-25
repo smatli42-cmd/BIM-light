@@ -38,10 +38,10 @@ export function setPieceType(m: Model, elementIds: readonly Id[], typeId: Id | n
   return next.length ? { ...m, drafts: { ...m.drafts, ...Object.fromEntries(next) } } : m;
 }
 
-/** Typ zadaný popisce `d` (link.typeId v příkazech 2D kresby) dostanou i ostatní popisky jejího kusu. */
+/** Typ zadaný popisce `d` (link.typeId v příkazech 2D kresby) dostanou i ostatní popisky jejího kusu; u základu ne. */
 export function spreadPieceType(m: Model, d: DraftItem | undefined, given: Id | undefined): Model {
   const link = d && linkOf(d);
-  return link && given ? setPieceType(m, [link.elementId], given) : m;
+  return link && given && !link.spot ? setPieceType(m, [link.elementId], given) : m;
 }
 
 /** Popisky `ids` bez typu, který projekt nezná (vložení z jiného projektu) = podle výchozího typu. */

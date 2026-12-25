@@ -17,7 +17,7 @@ import { linkedLabelText } from '../../furniture/label.ts';
 import { cleanFontName } from '../../style/drawing-font.ts';
 import { styleTextSettings } from '../../style/text-settings.ts';
 import { labelTypesOf } from '../../label/registry.ts';
-import { spotTarget } from '../../label/types.ts';
+import { LABEL_SPOTS, spotTarget } from '../../label/types.ts';
 import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -112,7 +112,9 @@ export function withTextDefaults(m: Model, owner: DraftOwner, s: DraftShape): Dr
 }
 
 /** Navázaná popiska nábytku nebo základu (I1c): prvek musí existovat, uložený text = aktuální text z údajů kusu. */
-function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, link: LabelLink) {
+function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'label' }, given: LabelLink) {
+  // Popiska základu bez udaného místa je popis.
+  const link: LabelLink = m.footings[given.elementId] && !given.spot ? { ...given, spot: 'footing' } : given;
   // Základ má víc popisek různého obsahu, vlastní typ jedné proto ostatní nepřebírají.
   const own = link.typeId ?? (link.spot ? undefined : pieceTypeId(m, link.elementId));
   if (own && labelTypesOf(m.display)[own]?.target !== spotTarget(link.spot ?? 'furniture'))
@@ -129,7 +131,9 @@ function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'la
 
 export const LINK_SCHEMA: JsonSchema = S.object(
   {
-    elementId: { ...S.id, description: 'skříň nebo předmět (furniture.list)' },
+    elementId: { ...S.id, description: 'skříň nebo předmět (furniture.list), nebo základ (se spot)' },
+    spot: S.enumOf(LABEL_SPOTS.footing, 'jen základ: popis, výšky, nebo zemnicí pásek; chybí = nábytek'),
+    along: S.number('jen pas: díl délky (0–1), kde začíná odkazová čára', { minimum: 0, maximum: 1 }),
     typeId: { ...S.id, description: 'typ popisky (labelType.list); chybí = výchozí typ projektu' },
   },
   ['elementId'],

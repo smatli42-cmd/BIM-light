@@ -1,5 +1,7 @@
 // Příkazy typů popisek (docs/navrh-editor-popisek.md, kap. 6): jedna věta uživatele = jeden příkaz. Změna typu
 // se projeví u všech popisek, které ho používají, na všech výkresech; jedna změna = jeden krok Zpět.
+import { isFootingLabel } from '../../footing/label-place.ts';
+import { footingSpotOf } from '../../label/registry.ts';
 import type { Id } from '../../ids/index.ts';
 import { builtinLabelType, NEW_TYPE_BASE } from '../../label/builtin.ts';
 import { defaultLabelType, defaultSpotsOf, labelTypesFor, labelTypesOf } from '../../label/registry.ts';
@@ -17,7 +19,7 @@ import {
   spotOf,
   type PlaceParam,
 } from './opening-type.ts';
-import { setPieceType, withLabelType } from './piece-type.ts';
+import { setPieceType, setSpotType, withLabelType } from './piece-type.ts';
 import { TYPE_FIELDS, type TypeFields } from './schema.ts';
 import { freeLabelName, labelTypeOf, putLabelType, withTypes } from './store.ts';
 import { retypeWallTags, selectedWallTags, setWallTagType } from './wall-type.ts';
@@ -116,8 +118,14 @@ const duplicate = defineCommand<{
     const given = p.elementIds ?? [];
     const labels = p.labelIds ?? [];
     const tags = selectedWallTags(m, [...labels, ...given]);
+    // Základ má popisek víc, kopii dostane jen vybraná.
+    const spots = labels.flatMap((id) => {
+      const d = m.drafts[id];
+      return d && isFootingLabel(d) && t.target === 'footing' ? [d] : [];
+    });
+    const onFooting = new Set(spots.map((d) => d.id));
     const pieces = labels
-      .filter((id) => !m.wallTags[id])
+      .filter((id) => !m.wallTags[id] && !onFooting.has(id))
       .map((id) => {
         const d = m.drafts[id];
         return d?.shape.kind === 'label' && d.shape.link && labelTargetOf(d) === t.target
@@ -127,18 +135,23 @@ const duplicate = defineCommand<{
     const openings = labeledOpenings(m, given);
     const known = new Set([...openings.map((o) => o.id), ...tags.map((x) => x.wallId)]);
     if (given.some((id) => !known.has(id))) fail('not-found', 'V elementIds smí být jen okna, dveře a stěny');
-    const own = setOpeningType(setPieceType(m, pieces, copy.id), openings, p.place, copy.id);
+    const own = setOpeningType(
+      setPieceType(setSpotType(m, spots, copy.id), pieces, copy.id),
+      openings,
+      p.place,
+      copy.id,
+    );
     return { model: setWallTagType(own, tags, copy.id), created: [copy.id] };
   },
 });
 
 /** Popisky s vlastním typem `from` dostanou `to`; null = podle výchozího typu. */
-function retype(m: Model, from: Id, to: Id | null): Model {
-  const own = Object.values(m.drafts).filter(
-    (d) => d.shape.kind === 'label' && d.shape.link?.typeId === from,
-  );
-  if (!own.length) return m;
-  const next = own.map((d) => [d.id, withLabelType(d, to)] as const);
+function retype(m: Model, from: Id, to: (spot: LabelSpot) => Id | null): Model {
+  const next = Object.values(m.drafts).flatMap((d) => {
+    const link = d.shape.kind === 'label' ? d.shape.link : undefined;
+    return link?.typeId === from ? [[d.id, withLabelType(d, to(link.spot ?? 'furniture'))] as const] : [];
+  });
+  if (!next.length) return m;
   return { ...m, drafts: { ...m.drafts, ...Object.fromEntries(next) } };
 }
 
@@ -166,7 +179,7 @@ const remove = defineCommand<{ typeId: Id; replaceWith?: Id }>({
     // Náhrada výchozím typem místa = popisky dál sledují výchozí typ, vlastní nemají.
     const own = (spot: LabelSpot) =>
       spots.includes(spot) || defaultLabelType(model.display, spot).id === to.id ? null : to.id;
-    const tagged = retypeWallTags(retype(model, t.id, own('furniture')), t.id, own('wall'));
+    const tagged = retypeWallTags(retype(model, t.id, own), t.id, own('wall'));
     const m = withTypes(retypeOpenings(tagged, t.id, own), types);
     if (!spots.length) return { model: m };
     const labelDefaults = { ...m.display.labelDefaults, ...Object.fromEntries(spots.map((x) => [x, to.id])) };
@@ -194,12 +207,14 @@ const setDefault = defineCommand<{ typeId: Id; place?: PlaceParam }>({
   label: 'Nastavit výchozí typ popisky',
   description:
     'Nastaví typ jako výchozí pro jeho druh prvku. Dostanou ho nové popisky i všechny, které nemají vlastní typ. ' +
-    'Dveře mají výchozí typy dva: place axis (v ose dveří, výchozí) a tag (kolečko s označením).',
+    'Dveře mají výchozí typy dva: place axis (v ose dveří, výchozí) a tag (kolečko s označením). Základ má tři ' +
+    '(popis, výšky, zemnicí pásek), místo se pozná podle polí typu.',
   group: GROUP,
   params: S.object({ typeId: TYPE_ID, place: PLACE }, ['typeId']),
   run(model, p) {
     const t = labelTypeOf(model, p.typeId);
-    const labelDefaults = { ...model.display.labelDefaults, [spotOf(t.target, p.place)]: t.id };
+    const spot = t.target === 'footing' ? footingSpotOf(t) : spotOf(t.target, p.place);
+    const labelDefaults = { ...model.display.labelDefaults, [spot]: t.id };
     const m = { ...model, display: { ...model.display, labelDefaults } };
     return { model: m, output: impact(m, t) };
   },

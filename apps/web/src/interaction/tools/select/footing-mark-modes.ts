@@ -2,6 +2,8 @@
 // a sklopený řez podél pasu (footing.updateFoldedSection). Stisk zároveň vybere pas; klik bez tažení jen vybere.
 import {
   foldedDrawings,
+  footingFacts,
+  resolveGraphics,
   isSelectable,
   plannedFootings,
   pointInPolygon,
@@ -121,6 +123,11 @@ function markUnder(s: Session, p: PointerInfo): { id: Id; drag: () => Mode } | n
   if (note && free(note.footingId)) return { id: note.footingId, drag: () => new NoteDrag(s, p, note) };
   for (const f of plannedFootings(s.model, s.view.storeyId)) {
     if (!f.footing.foldedSections || !free(f.footing.id)) continue;
+    if (
+      !resolveGraphics(s.model.display, s.view, footingFacts(s.model, f.footing)).item('footing.folded')
+        ?.stroke
+    )
+      continue;
     const d = foldedDrawings(s.model, f).find((x) => pointInPolygon(p.world, x.box));
     const at = f.footing.foldedSections.find((x) => x.id === d?.id)?.at;
     if (d && at !== undefined) return { id: f.footing.id, drag: () => new FoldDrag(s, p, f, d.id, at) };

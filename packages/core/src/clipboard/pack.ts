@@ -78,7 +78,7 @@ function withDependents(model: Model, ids: readonly Id[]): Set<Id> {
 function aloneFooting(source: Model, items: ReadonlySet<Id>, f: Footing): Footing {
   const s = solvedFooting(source, f.id);
   const host = s && hostIdOf(s);
-  return s && host && !items.has(host) ? detachedFooting(s) : f;
+  return s && host && !items.has(host) ? detachedFooting(source, s) : f;
 }
 
 /** Prvky, skupiny, podlaží jejich budov a napojení stěn uvnitř výběru. */
