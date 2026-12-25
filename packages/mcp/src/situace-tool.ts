@@ -5,8 +5,12 @@ import {
   boxAround,
   CuzkError,
   fetchAreas,
+  fetchNetworkInfo,
+  insideCz,
   fetchPart,
   isAllowedUrl,
+  NETWORK_LAYERS,
+  OUTSIDE,
   SHEET_PARTS,
   SITE_PART_NAMES,
   SITE_PARTS,
@@ -23,7 +27,9 @@ import {
 import { error, text, type McpResult } from './result.ts';
 
 export const SITUACE_TOOL = 'site.fetchBackdrops';
-const HOST = 'ags.cuzk.gov.cz a services.cuzk.gov.cz (ČÚZK)';
+export const NETWORK_TOOL = 'site.networkInfo';
+const DMVS = 'dmvs.cuzk.gov.cz';
+const HOST = `ags.cuzk.gov.cz, services.cuzk.gov.cz a ${DMVS} (ČÚZK)`;
 
 const partOption = (part: SitePart) => {
   const sheets = SITE_SHEETS.filter((s) => SHEET_PARTS[s.key].includes(part)).map((s) => s.key);
@@ -40,10 +46,11 @@ export const SITUACE_TOOLS: readonly ToolDescription[] = [
       'o projektu ani uživateli. Výřez je kolem stavby (poloha projektu), nebo kolem center; velikost a jemnost podle ' +
       'výkresu sheet: c1 = širší vztahy 780 × 554 m, c2 = katastrální situace 195 × 138 m, c3 = koordinační situace ' +
       '113 × 80 m. Podle výkresu se vyberou i podklady (parcely, katastrální mapa v ostrých čarách, názvy ulic, letecký ' +
-      'snímek, topografická mapa), každý jde zapnout nebo vypnout. Uloží je do projektu a zapne v pohledu viewId ' +
+      'snímek, topografická mapa, polohopis a inženýrské sítě z digitální technické mapy), každý jde zapnout nebo vypnout. Uloží je do projektu a zapne v pohledu viewId ' +
       '(situace.create); vzhled výkresu pak nastaví situace.applyPreset. Území bez digitální mapy vrátí u cadastre důvod: ' +
       'nabídni uživateli obrázek mapy (picture: true). dryRun: true jen řekne, co a kam by odešlo. Když jedna služba ' +
-      'neodpoví, ostatní podklady zůstanou. Vlastníky nestahuje.',
+      'neodpoví, ostatní podklady zůstanou. Vlastníky nestahuje. Sítě jsou jen orientační obrázek: vždy ' +
+      'uživateli řekni, že nenahrazují vyjádření správců ani vytyčení. none = druhy, které v mapě nejsou; síť tam přesto být může.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -66,6 +73,22 @@ export const SITUACE_TOOLS: readonly ToolDescription[] = [
       { sheet: 'c3', viewId: 'VIEW_ID' },
     ],
   },
+  {
+    name: NETWORK_TOOL,
+    description:
+      `Zeptá se digitální technické mapy (${DMVS}), jaké sítě vedou v bodě at: druh, správce, způsob pořízení, materiál a ` +
+      'den vložení do mapy. Odejde jen bod v S-JTSK. Údaj je orientační, nenahrazuje vyjádření správce. Projekt nemění.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        at: { type: 'array', items: { type: 'number' }, description: 'bod [východ, sever] v m S-JTSK (záporné)' },
+      },
+      required: ['at'],
+      additionalProperties: false,
+    },
+    readOnly: true,
+    examples: [{ at: [-741713.7, -1043953.8] }],
+  }, // prettier-ignore
 ];
 
 /** Stažení v mostu: stejná pravidla jako v prohlížeči (jen povolené adresy, bez přesměrování, limit času). */
@@ -108,7 +131,13 @@ function summary(part: SitePart, got: FetchedParts): Record<string, unknown> {
       dated: got.cadastre?.dated,
     };
   if (part === 'names') return { streets: got.names?.streets.length, addresses: got.names?.addresses.length };
-  return { kB: Math.round((got[part]?.length ?? 0) / 1024) };
+  if (part === 'networks')
+    return {
+      layers: Object.keys(got.networks ?? {}),
+      none: got.noNetworks,
+      warning: 'orientační, nenahrazují vyjádření správců',
+    };
+  return { kB: Math.round((got[part]?.length ?? 0) / 1024) }; // prettier-ignore
 }
 
 type Result = FetchedParts | { readonly error: string };
@@ -181,4 +210,16 @@ export async function fetchBackdrops(
     if (e instanceof CuzkError) return error('invalid', e.message);
     throw e;
   }
+}
+
+/** Údaje o síti v bodě: totéž co klik na síť v okně Situace. */
+export async function networkInfo(args: Record<string, unknown>): Promise<McpResult> {
+  const { at } = args;
+  if (!isPoint(at)) return error('invalid', 'at musí být [východ, sever] v m S-JTSK');
+  if (!insideCz(...at)) return error('invalid', OUTSIDE);
+  const found = await attempt(() => fetchNetworkInfo({ download }, at, NETWORK_LAYERS));
+  if (!Array.isArray(found)) return error('invalid', (found as { error: string }).error);
+  return {
+    content: [text({ to: DMVS, at, networks: found, note: 'Orientační údaj, ověř u správce sítě.' })],
+  };
 }

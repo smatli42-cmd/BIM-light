@@ -4,7 +4,7 @@
 import type { ElementKind, Id } from '@bim-light/core';
 
 /** Druh prvku v exportu: prvky z registru a obsah pozemku, který v registru druhů není. */
-export type IfcKind = ElementKind | 'terrain' | 'parcel' | 'siteImage';
+export type IfcKind = ElementKind | 'terrain' | 'parcel' | 'utility' | 'siteImage';
 
 export interface IfcSkipped {
   /** Druh prvku z registru druhů jádra (wall, slab, opening…). */

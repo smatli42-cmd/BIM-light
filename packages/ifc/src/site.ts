@@ -14,6 +14,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import { faceSet } from './brep.ts';
+import { writeUtilities } from './utilities.ts';
 import { placement, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { areaProp, quantity, statusProp, textProp, writeProps, writeQuantities } from './props.ts';
@@ -162,6 +163,7 @@ export function writeSiteContent(c: IfcContext, m: Model, site: SiteRefs): void 
       isPlaced(m.project.georef) ? writeTerrain(c, m, terrain, site) : NO_PLACE,
     );
   writeParcels(c, m, parcels, site);
+  writeUtilities(c, m, site);
   for (const i of images)
-    c.report.omitted.push({ kind: 'siteImage', id: i.id, reason: 'letecký snímek je jen podklad' });
+    c.report.omitted.push({ kind: 'siteImage', id: i.id, reason: i.kind ? 'obrázek mapy je jen podklad' : 'letecký snímek je jen podklad' }); // prettier-ignore
 }
