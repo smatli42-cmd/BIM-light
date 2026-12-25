@@ -41,17 +41,42 @@ const OPTION_NAMES: Readonly<Record<string, string>> = {
 /** Víc voleb se do řady tlačítek nevejde – seznam. */
 const MANY = 4;
 
-function ParamField({
-  spec,
-  value,
-  on,
-  testid,
-}: {
+interface FieldProps {
   spec: ParamSpec;
   value: unknown;
   on: (v: unknown) => void;
   testid: string;
-}) {
+}
+
+function OptionField({ spec, value, on, testid }: FieldProps) {
+  const options = spec.options ?? [];
+  if (options.length > MANY)
+    return (
+      <label>
+        {spec.label}
+        <select data-testid={testid} value={String(value)} onChange={(e) => on(e.currentTarget.value)}>
+          {options.map((o) => (
+            <option key={o} value={o}>
+              {OPTION_NAMES[o] ?? o}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  return (
+    <label>
+      {spec.label}
+      <Seg
+        testid={testid}
+        value={String(value)}
+        items={options.map((o) => [o, OPTION_NAMES[o] ?? o] as const)}
+        on={on}
+      />
+    </label>
+  );
+}
+
+function ParamField({ spec, value, on, testid }: FieldProps) {
   // Ano/ne vlastní šablony (PS2) se ukládá jako 1 / 0.
   const flag = spec.unit === 'ano/ne';
   if (typeof spec.default === 'boolean' || flag)
@@ -66,31 +91,7 @@ function ParamField({
         {spec.label}
       </label>
     );
-  if (spec.options && spec.options.length > MANY)
-    return (
-      <label>
-        {spec.label}
-        <select data-testid={testid} value={String(value)} onChange={(e) => on(e.currentTarget.value)}>
-          {spec.options.map((o) => (
-            <option key={o} value={o}>
-              {OPTION_NAMES[o] ?? o}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  if (spec.options)
-    return (
-      <label>
-        {spec.label}
-        <Seg
-          testid={testid}
-          value={String(value)}
-          items={spec.options.map((o) => [o, OPTION_NAMES[o] ?? o] as const)}
-          on={on}
-        />
-      </label>
-    );
+  if (spec.options) return <OptionField {...{ spec, value, on, testid }} />;
   return (
     <Num
       label={`${spec.label}${spec.unit === 'ks' ? ' (ks)' : ''}`}

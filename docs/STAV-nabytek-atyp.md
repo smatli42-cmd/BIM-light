@@ -18,9 +18,12 @@ Zadání uživatele 2026-12-26, jádrová část etapy 4 menu nábytku. Akcepta�
    zůstane volně s hláškou. Po rozdělení stěny drží na nové.
 4. **Mezi skříněmi:** mezera mezi dílci v pásmu panelu (bez čel), vůle 2 × 2 mm; sedák 450, opěrák 500 mm nad podlahou.
    Skříně stejným směrem na jednom podlaží. Panel užší o víc než 10 mm už nedrží. Podpěry = 2 lišty délky panelu.
-5. **Stejné panely mají stejné označení** (jako stejné skříně) a rozměr šířka × výška × tloušťka, ať leží jakkoli.
+5. **Stejné panely mají stejné označení** (jako stejné skříně; přepsání jednoho změní
+   všechny) a rozměr šířka × výška × tloušťka, ať leží jakkoli.
 6. **Řada:** směr s víc kusy souměrně podle osy, bez rozteče stejné mezery; kusy jsou pak samostatné.
 7. **Rohy R** líce jdou nastavit zvlášť od zaoblení hran, i u čalounění dílců.
+8. **Uvolněný panel** zůstane ležet nebo otočený přesně tam, kde byl; volně ho jde i postavit, položit nebo obrátit.
+   Samotný panel mezi skříněmi se neotáčí, otočí se s nimi.
 
 ## A5b – Moje atypy (náhled `nahledy/moje-atypy`, ukázka `?ukazka=moje-atypy`)
 

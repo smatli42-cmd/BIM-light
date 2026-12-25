@@ -3,10 +3,10 @@
 // příkazem item.update { mount }, jaký má AI.
 import {
   betweenOf,
+  clashesOfPanel,
   faceEdges,
   faceOf,
   mountHostName,
-  panelClashes,
   type BetweenMount,
   type FaceMount,
   type Item,
@@ -88,7 +88,7 @@ export function MountSection({ s, it }: { s: Session; it: Item }) {
       </div>
       {face && <FaceFields s={s} it={it} face={face} />}
       {between && <BetweenFields s={s} it={it} mount={between} />}
-      {panelClashes(s.model, { itemId: it.id }).map((c) => (
+      {clashesOfPanel(s.model, it.id).map((c) => (
         <p key={c.message} class="ib-warn" data-testid="item-panel-clash">
           {c.message}
         </p>

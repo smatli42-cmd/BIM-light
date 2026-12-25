@@ -8,6 +8,7 @@ import {
   sourceOf,
   templateFor,
   templateOf,
+  type ItemType,
   type Model,
   type Seating,
 } from '@bim-light/core';
@@ -77,6 +78,25 @@ function NewSeating({ s, d, on }: { s: Session; d: ItemDefaults; on: (v: Seating
   );
 }
 
+function TypePick(p: { types: readonly ItemType[]; value: string | null; on: (id: string | null) => void }) {
+  if (!p.types.length) return null;
+  return (
+    <label>
+      Typ
+      <select
+        data-testid="item-new-type"
+        value={p.types.some((t) => t.id === p.value) ? (p.value ?? '') : ''}
+        onChange={(e) => p.on(e.currentTarget.value || null)}
+      >
+        <option value="">{`první typ šablony (${p.types[0]?.mark})`}</option>
+        {p.types.map((t) => (
+          <option key={t.id} value={t.id}>{`${t.mark} ${t.name}`}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function NewItemInfo({ s }: { s: Session }) {
   const d = itemDefaults(s);
   const set = (p: Partial<ItemDefaults>) => {
@@ -96,21 +116,7 @@ export function NewItemInfo({ s }: { s: Session }) {
           on={(v) => set({ typeId: null, seating: null, template: v })}
         />
         <NewSeating s={s} d={d} on={(seating) => set({ seating })} />
-        {types.length > 0 && (
-          <label>
-            Typ
-            <select
-              data-testid="item-new-type"
-              value={types.some((t) => t.id === d.typeId) ? (d.typeId ?? '') : ''}
-              onChange={(e) => set({ typeId: e.currentTarget.value || null, seating: null })}
-            >
-              <option value="">{`první typ šablony (${types[0]?.mark})`}</option>
-              {types.map((t) => (
-                <option key={t.id} value={t.id}>{`${t.mark} ${t.name}`}</option>
-              ))}
-            </select>
-          </label>
-        )}
+        <TypePick types={types} value={d.typeId} on={(typeId) => set({ typeId, seating: null })} />
         <Num
           label="Natočení čela (°)"
           testid="item-new-rotation"

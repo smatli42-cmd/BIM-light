@@ -54,8 +54,8 @@ ve scéně [Čalouněný panel](ukazka:calouneny-panel).
 - **Opakování:** řada nebo mřížka stejných panelů souměrně podle osy plochy, jeden krok Zpět.
 
 V info boxu panelu je **Uložení**: vzdálenost od levé a spodní hrany, otočení v ploše, u sedáku výška sedu a tlačítko
-**Uvolnit**. Vzdálenosti platí při pohledu na plochu. Stejné panely mají stejné označení a ve výpisu jsou na jednom
-řádku; plochu potahu, pěnu a desku přidáš sloupci **Čalounění** a **Plocha potahu**.
+**Uvolnit** (panel zůstane ležet, kde je). Vzdálenosti platí při pohledu na plochu. Stejné panely mají stejné označení
+a ve výpisu jsou na jednom řádku; plochu potahu, pěnu a desku přidáš sloupci **Čalounění** a **Plocha potahu**.
 
 Vlastní tvar poslouží stejně: šablona s **Slouží jako › Čalounění desky** jde vložit i jako samostatný předmět.
 
