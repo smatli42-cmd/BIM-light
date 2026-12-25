@@ -1,6 +1,6 @@
 // Rychlá smyčka agenta (docs/postup-ci-prepinace.md, průzkum docs/vyzkum-postup-ai.md 4.6): Stop hook Claude Code
 // (.claude/settings.json) před koncem tahu spustí typy (tsc) dotčených balíků a testy, které změněné soubory
-// používají (vitest related). Při chybě skončí kódem 2 – agent nesmí skončit a dostane výpis chyby. Celé CI
+// používají (vitest related); u změny webu i seznam příkazů v rozhraní (ui-prikazy.mjs). Při chybě skončí kódem 2 – agent nesmí skončit a dostane výpis chyby. Celé CI
 // (e2e, všechny testy) zůstává pojistkou: vitest related nevidí testy, ke kterým vede cesta jen přes registr.
 // Ručně: node tools/rychla-kontrola.mjs  (vypnout: RYCHLA_KONTROLA=0)
 import { spawn, execFileSync } from 'node:child_process';
@@ -52,6 +52,10 @@ export function testTargets(files, testsIn = (_dir) => []) {
   }
   return [...out];
 }
+
+/** Změna webu může přidat nebo ztratit příkaz v rozhraní: srovnat se seznamem tools/ui-prikazy.json. */
+export const touchesUi = (files) =>
+  files.some((f) => /^apps\/web\/src\/.*\.tsx?$/.test(f) && !/\.test\./.test(f));
 
 const testsInDir = (root) => (dir) =>
   readdirSync(join(root, dir))
@@ -112,6 +116,8 @@ async function check(root, files) {
     const args = [vitest, 'related', '--run', '--passWithNoTests', '--reporter=dot', workers, ...testable];
     jobs.push(run(root, args).then((r) => ({ name: 'testy (vitest related)', ...r })));
   }
+  if (touchesUi(files) && existsSync(join(root, 'tools/ui-prikazy.mjs')))
+    jobs.push(run(root, ['tools/ui-prikazy.mjs']).then((r) => ({ name: 'příkazy v rozhraní', ...r })));
   return (await Promise.all(jobs)).flat();
 }
 

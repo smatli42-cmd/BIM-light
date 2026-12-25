@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { limited, projectsFor, testTargets, testWorkers } from './rychla-kontrola.mjs';
+import { limited, projectsFor, testTargets, testWorkers, touchesUi } from './rychla-kontrola.mjs';
 
 const T = 'postup-ci-prepinace / rychlá smyčka';
 
@@ -9,6 +9,12 @@ describe(`${T}: Stop hook vybírá kontroly podle změněných souborů`, () => 
     expect(projectsFor(['packages/core/src/wall/geometry.ts'])).toHaveLength(4);
     expect(projectsFor(['apps/web/src/flags.ts', 'docs/STAV.md'])).toEqual(['apps/web']);
     expect(projectsFor(['docs/STAV.md'])).toEqual([]);
+  });
+
+  it(`${T} 1b: změna webu srovná i seznam příkazů v rozhraní; testy, e2e a jádro ne`, () => {
+    expect(touchesUi(['apps/web/src/ui/WallInfo.tsx'])).toBe(true);
+    const other = ['apps/web/src/ui/a.test.ts', 'apps/web/e2e/a.spec.ts', 'packages/core/src/index.ts'];
+    expect(touchesUi(other)).toBe(false);
   });
 
   it(`${T} 2: soubor jádra → testy jeho složky; e2e a dokumenty se nepouštějí`, () => {

@@ -62,6 +62,7 @@ Hlídač hledá tyto změny:
 - **příkaz ubylý z rozhraní** (řádek zmizel z `tools/ui-prikazy.json`): projde jen s řádkem
   `Rozhraní: <důvod>`. Seznam všech příkazů, které jde spustit z rozhraní, porovnává se zdrojáky test
   `tools/ui-prikazy.test.mjs`; obnoví ho `node tools/ui-prikazy.mjs --obnovit` (i po přidání nové funkce).
+  Rozdíl ohlásí už rychlá kontrola na konci tahu.
   Hlídají se příkazy, ne jednotlivá pole a tlačítka;
 - **`SCHEMA_VERSION`**: v rozsahu ji smí měnit nejvýš jeden commit a jen o +1. Úloha Sloučení do main
   větev nepřestaví, když verzi mezitím zvýšil i `main`. Dvě větve by jinak tiše sdílely jedno číslo pro

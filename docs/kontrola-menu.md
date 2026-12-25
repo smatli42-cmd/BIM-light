@@ -141,7 +141,7 @@ Levý panel ani paleta editoru se tu neměnily, připravuje se jejich nová podo
 
 ## 6. Pojistka
 
-`tools/ui-prikazy.json` drží 699 příkazů, které jde spustit z rozhraní. Test `tools/ui-prikazy.test.mjs` v CI
+`tools/ui-prikazy.json` drží příkazy (701), které jde spustit z rozhraní. Test `tools/ui-prikazy.test.mjs` v CI
 seznam srovná se zdrojáky. Zmizelý příkaz test zastaví. Je-li to úmysl, seznam obnoví
 `node tools/ui-prikazy.mjs --obnovit` a zpráva commitu musí mít řádek `Rozhraní: <důvod>` (`tools/hlidac-zmen.mjs`).
 Nespoléhá na to, že soubor existuje: komponenta, kterou nikdo nevykreslí, se nepočítá.
