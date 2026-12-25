@@ -61,7 +61,7 @@ export function columnsOf(c: Cabinet): number | null {
 
 /**
  * Krokovač smí počet měnit jen u stejných přihrádek s rovnými šířkami: mění ho sloučením a novým dělením,
- * takže by obsah dalších přihrádek ztratil. Jinak se dělení upraví v liště nad kresbou.
+ * takže by obsah dalších přihrádek ztratil. Jinak se dělení upraví tlačítky Rozdělit přihrádku nebo v paletě.
  */
 export function columnsStep(c: Cabinet): number | null {
   const n = columnsOf(c);

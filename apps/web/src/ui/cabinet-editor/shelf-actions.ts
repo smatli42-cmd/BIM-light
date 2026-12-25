@@ -26,8 +26,10 @@ function rowsParent(c: Cabinet, path: GridPath): GridPath | null {
 export function fixedShelf(s: Session, c: Cabinet, less: boolean) {
   if (!less) {
     // Dělení a police obou dílů = jeden krok Zpět i u jedné přihrádky.
+    const paths = leaves(c);
+    if (!paths.length) return s.toast('Pevná police: nejdřív klikni v kresbě na přihrádku');
     const mark = s.editor.mark();
-    for (const path of leaves(c)) add(s, s.model.cabinets?.[c.id] ?? c, path);
+    for (const path of paths) add(s, s.model.cabinets?.[c.id] ?? c, path);
     s.editor.squash(mark, 'Pevná police');
     return s.changed();
   }

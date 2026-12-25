@@ -3,7 +3,11 @@
 // víc kroků = jeden krok Zpět.
 import { LEG_HEIGHT, spacesOf, type Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { Cap, Check, Num, Step, Tiles } from './fields.tsx';
+import { pickSpaces } from '../../session/cabinet-board.ts';
+import { merge } from '../cabinet-editor/editor-actions.ts';
+import { addBoard } from '../cabinet-editor/one-actions.ts';
+import { Button } from '../kit/Button.tsx';
+import { Cap, Check, Num, Step, Sub, Tiles } from './fields.tsx';
 import { SpacePicker, useLeaf } from './groups-fronts.tsx';
 import { AxonPic } from './pics-cabinet.tsx';
 import { PlinthPic, type PlinthKind } from './pics-tiles.tsx';
@@ -143,6 +147,38 @@ function LeafFields({ ctx }: { ctx: PanelCtx }) {
   );
 }
 
+/**
+ * Pevné desky vybrané přihrádky (připomínka uživatele 2026-12-25: v novém panelu dělení deskou chybělo):
+ * příčka, pevná police a sloučení – totéž co ikony Rozdělit a Sloučit v paletě vlevo.
+ */
+function BoardFields({ ctx }: { ctx: PanelCtx }) {
+  const { s, c } = ctx;
+  const { leaf } = useLeaf(ctx);
+  if (!leaf) return null;
+  const join = () => {
+    pickSpaces(s, c.id, [leaf.path]);
+    merge(s, c);
+  };
+  return (
+    <>
+      <Sub>{`Rozdělit přihrádku ${ctx.sel + 1} deskou`}</Sub>
+      <div class="cp-row2">
+        <Button testid="cp-add-divider" onClick={() => addBoard(s, c, leaf.path, 'cols')}>
+          Příčka svisle
+        </Button>
+        <Button testid="cp-add-fixed" onClick={() => addBoard(s, c, leaf.path, 'rows')}>
+          Pevná police
+        </Button>
+        {leaf.path.length > 0 && (
+          <Button testid="cp-join" onClick={join}>
+            Sloučit
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}
+
 export function Inside({ ctx }: { ctx: PanelCtx }) {
   const { s, c } = ctx;
   const fixed = columnsStep(c) === null;
@@ -157,10 +193,11 @@ export function Inside({ ctx }: { ctx: PanelCtx }) {
         min={1}
         max={6}
         disabled={fixed}
-        note={fixed ? 'Přihrádky se liší – jejich počet změň nástroji nad kresbou' : undefined}
+        note={fixed ? 'Přihrádky se liší – jejich počet změň tlačítky Rozdělit přihrádku níže' : undefined}
         on={(n) => setColumns(s, c, n)}
       />
       <LeafFields ctx={ctx} />
+      <BoardFields ctx={ctx} />
       {leaf && <SpaceMore ctx={ctx} path={leaf.path} sp={leaf.panel} />}
     </>
   );

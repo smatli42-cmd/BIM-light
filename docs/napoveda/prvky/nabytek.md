@@ -131,7 +131,8 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu 
 - **Rozdělit** *Svisle* (příčka) nebo *Vodorovně* (pevná police) na zadaný počet dílů (výchozí 2);
   vodorovné díly začnou bez polic, zásuvky se mezi ně rozdělí (tři na 2 + 1). Přepínač *Rozdělit jen dvířka* (vlevo od
   ikon dělení) udělá jen spáru v čele – třeba dvoje dvířka nad sebou – a uvnitř nepřibude police ani
-  příčka. *Sloučit* dělení zruší.
+  příčka. *Sloučit* dělení zruší. Nejdřív vyber přihrádku klikem do kresby. Totéž je v panelu ve skupině
+  *Vnitřek* pod *Rozdělit přihrádku deskou*: *Příčka svisle*, *Pevná police* a *Sloučit*.
 - **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
   *Srovnat na stejné* udělá všechny díly dělení stejné.
 

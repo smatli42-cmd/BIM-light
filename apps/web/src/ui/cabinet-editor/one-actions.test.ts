@@ -2,9 +2,9 @@
 // jeden klik = právě jedna entita, Shift + klik jednu ubere. Řádky tabulky STAV-nabytek, Rozhodl Code 80.
 import { handleTemplateOf, handleTypeIds, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
-import { pickSpaces } from '../../session/cabinet-board.ts';
+import { pickBoard, pickSpaces } from '../../session/cabinet-board.ts';
 import { Session } from '../../session/session.ts';
-import { doorLeaf, fillerStep, handleOne, rail, shelves, split } from './one-actions.ts';
+import { doorLeaf, fillerStep, handleOne, PICK_SPACE, rail, shelves, split } from './one-actions.ts';
 import { fixedShelf } from './shelf-actions.ts';
 
 const P = 'připomínka uživatele (nábytek 2026-12-12, po jedné)';
@@ -132,3 +132,16 @@ describe('vkládání po jedné – klik jedna, Shift + klik jedna pryč', () =>
 function countRails(c: { spaces?: unknown }): number {
   return (JSON.stringify(c.spaces ?? {}).match(/"kind":"(fixed|pullout)"/g) ?? []).length;
 }
+
+it('připomínka uživatele (skříně 2026-12-25): dělení bez vybrané přihrádky nemlčí, řekne, co vybrat', () => {
+  const { s, id, c, n } = cab();
+  const texts = () => s.toasts.map((x) => x.text);
+  split(s, c(), 'cols', 'board');
+  pickSpaces(s, id, []);
+  split(s, c(), 'rows', 'board');
+  expect([n('divider'), n('shelfFixed'), texts()]).toEqual([1, 0, [PICK_SPACE]]);
+  pickBoard(s, id, c().boards[0]!.id);
+  fixedShelf(s, c(), false);
+  expect(n('shelfFixed')).toBe(0);
+  expect(texts()[1]).toMatch(/^Pevná police: nejdřív klikni/);
+});

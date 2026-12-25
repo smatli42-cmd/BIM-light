@@ -12,6 +12,7 @@ import {
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import { each, handle, leaves, merge, spaceAt, targets } from './editor-actions.ts';
+import { fixedShelf } from './shelf-actions.ts';
 import { nodeAt, spacesOf } from '@bim-light/core';
 
 const leafOf = (c: Cabinet, path: GridPath) => nodeAt(spacesOf(c), path).kind === 'panel';
@@ -25,6 +26,17 @@ export function shelves(s: Session, c: Cabinet, less = false) {
   });
 }
 
+/** Nic k rozdělení (výběr je prázdný u rozdělené skříně, celé dělení nebo dílec): klik nesmí mlčet. */
+export const PICK_SPACE = 'Nejdřív klikni v kresbě na přihrádku, do které má deska přibýt.';
+
+/** Pevná deska do přihrádky `path` z panelu Vnitřek: svisle příčka, vodorovně pevná police. */
+export function addBoard(s: Session, c: Cabinet, path: GridPath, dir: 'cols' | 'rows') {
+  pickSpaces(s, c.id, [path]);
+  if (dir === 'cols') return split(s, c, 'cols', 'board');
+  fixedShelf(s, c, false);
+  pickSpaces(s, c.id, [[...path, 0]]);
+}
+
 /** Čím dělit: deskou, nebo jen čelem (spára v čele bez desky). */
 export type SplitMode = 'board' | 'front';
 
@@ -35,6 +47,7 @@ export type SplitMode = 'board' | 'front';
 export function split(s: Session, c: Cabinet, dir: 'cols' | 'rows', mode: SplitMode, less = false) {
   if (less) return merge(s, c);
   const paths = targets(c).filter((p) => leafOf(c, p));
+  if (!paths.length) return s.toast(PICK_SPACE);
   each(s, 'Rozdělit přihrádky', paths, (path) =>
     s.run('cabinet.splitSpace', { cabinetId: c.id, path, dir, count: 2, frontOnly: mode === 'front' }),
   );
