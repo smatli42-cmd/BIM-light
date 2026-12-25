@@ -80,7 +80,7 @@
   min-width: 1.5rem;
   height: 1.5rem;
   padding: 0 0.42rem;
-  border-radius: 0.75rem;
+  border-radius: var(--r-lg);
   background: var(--warn);
   color: var(--surface);
   font-size: var(--fs-xs);
