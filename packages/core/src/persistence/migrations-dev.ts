@@ -172,4 +172,7 @@ export const DEV_STEPS: Migrations = {
   // 164 → 165 (bez převodu): situace S3 – pozemek má nepovinné přípojky `utilities`, obrázek druh `survey` a `network`
   // s druhem sítě `layer` a smí být PNG.
   164: (data) => data,
+  // 165 → 166 (bez převodu): základový pas má nepovinné odskoky spáry (`steps`) a prostupy (`openings`), ruční překrytí
+  // betonu v odskoku (`manual.stepOverlap`) a kontroly základů mez prostupu (`foundationRules.opening`).
+  165: (data) => data,
 };
