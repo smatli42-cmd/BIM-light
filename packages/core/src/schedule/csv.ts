@@ -15,5 +15,6 @@ export function scheduleToCsv(t: ScheduleTable): string {
       .map(cell)
       .join(';'),
   );
-  return [head.join(';'), ...lines].join('\r\n') + '\r\n';
+  const notes = t.notes?.length ? ['', ...t.notes.map(cell)] : [];
+  return [head.join(';'), ...lines, ...notes].join('\r\n') + '\r\n';
 }

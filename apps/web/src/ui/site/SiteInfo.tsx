@@ -13,6 +13,7 @@ import { openAdd, openCheck } from './open.ts';
 import { openPlotTable, PlotTableInfo } from './plot-table.tsx';
 import { BackdropPart } from './site-backdrop.tsx';
 import { Networks, networkRows } from './site-networks.tsx';
+import { Limits } from './site-limits.tsx';
 import { NumberPart } from './site-picked.tsx';
 import { Plots } from './site-plots.tsx';
 import { Utilities, UtilityPart } from './site-utilities.tsx';
@@ -161,6 +162,7 @@ export function SiteInfo({ s, v }: { s: Session; v: View }) {
         {b && <BackdropPart s={s} v={v} b={b} />}
         {!rest && list.length > 0 && <Utilities s={s} v={v} />}
         <Plots s={s} p={p} table={() => openPlotTable(s, v)} />
+        <Limits s={s} />
       </Groups>
     </>
   );

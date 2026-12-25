@@ -35,6 +35,7 @@ const DEFAULT_OPEN = [
   'sit-zapnute',
   'sit-sloupce',
   'sit-vlastnik',
+  'sit-ochrany',
 ];
 const opened = new WeakMap<Session, Set<string>>();
 

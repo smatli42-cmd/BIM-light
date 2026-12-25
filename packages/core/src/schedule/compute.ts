@@ -24,6 +24,7 @@ import { SHEETS_SOURCE } from './source-sheets.ts';
 import { ELECTRO_LEGEND_SOURCE } from './source-electro-legend.ts';
 import { PLOTS_SOURCE } from './source-plots.ts';
 import { SITE_LEGEND_SOURCE } from './source-site-legend.ts';
+import { SITE_LIMITS_SOURCE } from './source-site-limits.ts';
 import { ROOF_LINES_SOURCE, ROOF_PLANES_SOURCE } from './source-roofs.ts';
 import type { CellValue, ScheduleDef, ScheduleRow, ScheduleSource } from './types.ts';
 
@@ -53,6 +54,7 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   'electro-legend': ELECTRO_LEGEND_SOURCE,
   plots: PLOTS_SOURCE,
   'site-legend': SITE_LEGEND_SOURCE,
+  'site-limits': SITE_LIMITS_SOURCE,
 };
 
 export interface ScheduleTableRow {
@@ -68,6 +70,8 @@ export interface ScheduleTable {
   readonly name: string;
   readonly columns: readonly ScheduleField[];
   readonly rows: readonly ScheduleTableRow[];
+  /** Texty pod tabulkou (zdroje, upozornění); chybí = zdroj je nemá. */
+  readonly notes?: readonly string[];
 }
 
 const cmp = (a: CellValue | undefined, b: CellValue | undefined) =>
@@ -157,5 +161,6 @@ export function computeSchedule(m: Model, def: ScheduleDef): ScheduleTable {
   }
   if (items.length && columns.some((c) => c.sum))
     rows.push({ kind: 'total', cells: aggregate(items, columns, false), label: 'Celkem' });
-  return { id: def.id, name: def.name, columns, rows };
+  const notes = source.notes?.(m);
+  return { id: def.id, name: def.name, columns, rows, ...(notes?.length && { notes }) };
 }

@@ -16,7 +16,7 @@ import { laidOut } from './refit.ts';
 import { GROUP, siteViewOf } from './view.ts';
 
 /** Složka Situační výkresy (C): první taková v projektu, jinak nová. */
-function situationFolder(m: Model, ctx: CommandContext): { model: Model; id: Id } {
+export function situationFolder(m: Model, ctx: CommandContext): { model: Model; id: Id } {
   const prefix = folderPreset('situace')?.prefix;
   const own = Object.values(m.sheetFolders).find((f) => f.prefix === prefix);
   if (own) return { model: m, id: own.id };

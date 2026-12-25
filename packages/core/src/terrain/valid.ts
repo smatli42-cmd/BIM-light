@@ -2,6 +2,7 @@
 // problém, null = v pořádku.
 import { fromBase64 } from './base64.ts';
 import { insideCz, OUTSIDE } from './cuzk/heights.ts';
+import { limitsProblem } from '../site-plan/limits/valid.ts';
 import { imageBytes } from './image-size.ts';
 import { MAX_GRID_POINTS } from './grid.ts';
 import { pointsProblem } from './survey/valid.ts';
@@ -72,6 +73,7 @@ export function siteProblem(v: unknown): string | null {
   const { utilities } = v;
   if (utilities !== undefined && !(Array.isArray(utilities) && !utilities.some(utilityProblem)))
     return 'přípojky';
+  if (v['limits'] !== undefined && limitsProblem(v['limits'])) return 'ochrany a omezení';
   if (v['areas'] !== undefined && !areasOk(v['areas'])) return 'katastrální území';
   const t = v['terrain'];
   if (t === undefined) return null;

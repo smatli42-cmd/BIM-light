@@ -17,6 +17,7 @@ import { round2 } from '../terrain/grid.ts';
 import { toLocal } from '../terrain/place.ts';
 import type { View } from '../view/types.ts';
 import { siteUtilities } from './site-utilities.ts';
+import { siteLimits } from './site-limits.ts';
 import { defineQuery } from './types.ts';
 
 export const siteParcels = defineQuery<Record<string, never>, unknown>({
@@ -149,4 +150,4 @@ export const siteSetbacks = defineQuery<Record<string, never>, unknown>({
   },
 });
 
-export const SITE_PLAN_QUERIES = [siteParcels, siteSources, siteSetbacks, siteUtilities] as const;
+export const SITE_PLAN_QUERIES = [siteParcels, siteSources, siteSetbacks, siteUtilities, siteLimits] as const;

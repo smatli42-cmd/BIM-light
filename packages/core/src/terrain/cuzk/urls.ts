@@ -1,5 +1,6 @@
 // Služby ČÚZK pro terén (navrh-teren 2.4 a 3.1). Adresy jsou pevné v kódu: uživatel ani AI je nezadává a jinam se
 // nic neposílá. Odejde jen hledaný text a výřez mapy.
+import { LIMIT_SERVICES } from '../../site-plan/limits/services.ts';
 import type { JtskBox, JtskPoint, NetworkLayer } from '../types.ts';
 
 const HOST = 'https://ags.cuzk.gov.cz';
@@ -28,7 +29,7 @@ const cadastreDxf = (code: number) => `https://services.cuzk.gov.cz/dxf/ku/${cod
 /** Jediné adresy, na které smí platforma sáhnout. */
 export const ALLOWED_SERVICES: readonly string[] = [
   GEOCODE, PARCELS, PARCEL_POINTS, HEIGHTS, PHOTO, TOPO, ADDRESSES, BUILDINGS, STREETS, AREAS, CADASTRE_IMAGE,
-  NETWORKS, SURVEY,
+  NETWORKS, SURVEY, ...LIMIT_SERVICES,
 ]; // prettier-ignore
 /** Soubor katastrálního území: liší se jen šestimístný kód. */
 const ALLOWED_FILE = /^https:\/\/services\.cuzk\.gov\.cz\/dxf\/ku\/\d{6}\.zip$/;

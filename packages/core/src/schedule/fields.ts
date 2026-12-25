@@ -15,6 +15,8 @@ export interface ScheduleField {
   readonly sum: boolean;
   /** Sečtený řádek ukáže první hodnotu, i když se liší (název stejných skříní); chybí = prázdná buňka. */
   readonly first?: boolean;
+  /** Na výkrese se delší text zalomí na tuto šířku (mm); chybí = sloupec je široký podle nejdelšího textu. */
+  readonly wrapMm?: number;
 }
 
 export interface ScheduleSourceDef {
@@ -27,6 +29,8 @@ export interface ScheduleSourceDef {
   readonly defaultGroupBy?: readonly string[];
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
   rows(model: Model, def: ScheduleDef): ScheduleRow[];
+  /** Texty, které jdou s tabulkou všude (okno, výkres, CSV) a nejdou smazat. */
+  notes?(model: Model): readonly string[];
   /** Hodnoty jednotlivých prvků podle id, bez filtru (popiska prvku); chybí = zdroj je po prvcích nedává. */
   values?(model: Model): Pick<ReadonlyMap<Id, ScheduleRow>, 'get'>;
 }

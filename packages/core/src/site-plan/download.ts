@@ -5,6 +5,7 @@ import { fetchPhoto, fetchSiteParcels, NO_CADASTRE_MAP, type Net } from '../terr
 import { fetchAreas, fetchCadastre, fetchCadastreImage, fetchNames, fetchTopo, noDigitalMap } from '../terrain/cuzk/map-client.ts'; // prettier-ignore
 import { fetchNetworks, fetchSurvey } from '../terrain/cuzk/technical-map.ts';
 import { NETWORK_LAYERS, type CadastreArea, type CadastreMap, type JtskBox, type NetworkLayer, type Parcel, type SiteImageKind, type SiteNames } from '../terrain/types.ts'; // prettier-ignore
+import type { LimitPlace, LimitRow } from './limits/types.ts';
 import { photoSize, type SiteSheet, type SiteSheetKey } from './sheets.ts';
 
 /** Co jde stáhnout; `picture` = obrázek katastrální mapy pro území bez digitální mapy. */
@@ -134,3 +135,9 @@ export function storeCommands(got: FetchedParts, box: JtskBox, day: string, view
   for (const l of [...NETWORK_LAYERS].reverse()) image(got.networks?.[l], 'network', l);
   return out;
 }
+
+/** Příkaz, který uloží zjištěné ochrany a omezení místa `place` (`fetchLimits`). */
+export const limitsCommand = (place: LimitPlace, rows: readonly LimitRow[]): StoreCommand => [
+  'site.setLimits',
+  { rows, place: { label: place.label, at: place.at } },
+];

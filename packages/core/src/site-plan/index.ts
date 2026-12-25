@@ -46,6 +46,7 @@ export { compareParcels, type ParcelChanges } from './update.ts';
 export * from './sheets.ts';
 export {
   fetchPart,
+  limitsCommand,
   partBytes,
   partPixels,
   SHEET_PARTS,
@@ -61,4 +62,5 @@ export { siteSwitches, type SiteSwitch } from './switches.ts';
 export { contourStep } from './draw-map.ts';
 export { SITE_PRESETS, sitePreset, type ImageSlot, type SitePreset } from './presets.ts';
 export { cadastreName, landText, parcelPoint, plotRows, RELATION_NAMES, type PlotRow } from './relation.ts';
+export * from './limits/index.ts';
 export { setbacks, type Setback } from './setbacks.ts';

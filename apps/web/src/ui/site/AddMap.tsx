@@ -18,9 +18,11 @@ interface Drag {
 /** Výřez C.1 s okrajem se do mapy vejde celý (m). */
 const SHOWN = [803, 610] as const;
 
-const path = (pts: readonly Pt[]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}z`;
+export const mapPath = (pts: readonly Pt[]) =>
+  `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}z`;
 
-function useSize() {
+/** Rozměr mapy v okně. */
+export function useMapSize() {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Pt>([596, 596]);
   useEffect(() => {
@@ -113,7 +115,7 @@ function Empty({ a }: { a: BackdropAdder }) {
 }
 
 export function AddMap({ a }: { a: BackdropAdder }) {
-  const { box, size } = useSize();
+  const { box, size } = useMapSize();
   const [width, height] = size;
   const k = Math.min(width / SHOWN[0], height / SHOWN[1]);
   // Mapa stojí, dokud se nezvolí jiný výkres nebo místo.
@@ -122,7 +124,7 @@ export function AddMap({ a }: { a: BackdropAdder }) {
   const at = px(a.center ?? mid);
   const handlers = useDrag(a, k, () => at);
   const parcels = a.want.parcels ? a.knownParcels : [];
-  const lines = parcels.flatMap((p) => p.rings.map((r) => path(r.map(px)))).join('');
+  const lines = parcels.flatMap((p) => p.rings.map((r) => mapPath(r.map(px)))).join('');
   if (!a.center || (!a.pictures.length && !lines))
     return (
       <div class="tw-map" ref={box} data-testid="add-map">
@@ -139,7 +141,7 @@ export function AddMap({ a }: { a: BackdropAdder }) {
         })}
         <path class="tw-parcel-halo" d={lines} />
         <path class="tw-parcel" d={lines} />
-        <path class="sp-house" d={a.subject.map((r) => path(r.map(px))).join('')} />
+        <path class="sp-house" d={a.subject.map((r) => mapPath(r.map(px))).join('')} />
         <Frame a={a} at={at} k={k} size={size} />
         <NorthArrow x={width - 30} y={46} />
       </svg>

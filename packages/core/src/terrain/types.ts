@@ -2,6 +2,7 @@
 // skládá ze zdrojů v metrech S-JTSK (EPSG 5514: osa x na východ, y na sever, v ČR obojí záporné) s výškou v Bpv,
 // proto se s domem ani se změnou ±0,000 nepřepisuje. Zaměření geodeta je v survey-types.ts. Další etapy přidají
 // povinné hrany, úpravy terénu a výkopy jako nepovinná pole.
+import type { SiteLimits } from '../site-plan/limits/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { PointSource } from './survey-types.ts';
 
@@ -198,4 +199,6 @@ export interface Site {
   readonly names?: SiteNames;
   /** Přípojky a přeložky nakreslené v programu. */
   readonly utilities?: readonly SiteUtility[];
+  /** Ochrany a omezení v místě stavby. */
+  readonly limits?: SiteLimits;
 }

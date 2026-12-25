@@ -20,6 +20,7 @@ import { UnderWallsDialog } from './footing/UnderWallsDialog.tsx';
 import { LibraryDialog } from './library/LibraryDialog.tsx';
 import { AddDialog } from './site/AddDialog.tsx';
 import { CheckDialog } from './site/CheckDialog.tsx';
+import { LimitsDialog } from './site/LimitsDialog.tsx';
 import { TerrainDialog } from './terrain/TerrainDialog.tsx';
 
 export function FloatingDialogs({ s }: { s: Session }) {
@@ -63,6 +64,7 @@ export function FloatingDialogs({ s }: { s: Session }) {
       <Guard name="Podklady situace" floating>
         <AddDialog s={s} />
         <CheckDialog s={s} />
+        <LimitsDialog s={s} />
       </Guard>
       <Guard name="Založit pod stěnami" floating>
         <UnderWallsDialog s={s} />
