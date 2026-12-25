@@ -51,7 +51,13 @@ const OF_BOARD = new Set(['vyrezy', 'hrany', 'calouneni', 'kovani']);
 /** Tyhle věci otevřou rovnou Nastavit (maketa 1.2). */
 const SET_FIRST = new Set<PickKind>(['celo', 'tyc', 'calouneni', 'kovani', 'nozka', 'podnozS', 'deskaS']);
 
-let state: MenuState | null = null;
+/** Stav po skříních: dvě okna vedle sebe s editory dvou skříní si ho nepřepisují. */
+const states = new Map<Id, MenuState>();
+
+function put(next: MenuState): MenuState {
+  states.set(next.id, next);
+  return next;
+}
 
 function boardKind(c: Cabinet, b: Board): PickKind {
   if (c.kind === 'table') return b.id === tableTop(c)?.id ? 'deskaS' : b.gen ? 'podnozS' : 'deska';
@@ -85,17 +91,16 @@ function survives(page: string | null, kind: PickKind | null): boolean {
 /** Stav panelu sladěný s dnešním výběrem. */
 export function menuOf(c: Cabinet): MenuState {
   const pick = JSON.stringify([pickedBoardsOf(c.id), pickedSpacesOf(c.id)]);
-  if (state?.id === c.id && state.pick === pick) return state;
-  const same = state?.id === c.id ? state : null;
+  const same = states.get(c.id);
+  if (same?.pick === pick) return same;
   const kind = pickKindOf(c);
   const page = same && survives(same.page, kind) ? same.page : null;
   const tab = page ? (same?.tab ?? 'pridat') : kind && SET_FIRST.has(kind) ? 'nastavit' : 'pridat';
-  state = { id: c.id, tab, page, query: '', pick };
-  return state;
+  return put({ id: c.id, tab, page, query: '', pick });
 }
 
 function patch(s: Session, c: Cabinet, p: Partial<Omit<MenuState, 'id' | 'pick'>>) {
-  state = { ...menuOf(c), ...p };
+  put({ ...menuOf(c), ...p });
   s.changed();
 }
 
@@ -112,22 +117,23 @@ export function openMenuPage(s: Session, c: Cabinet, page: string | null, tab: M
 export function openPageWithSpace(s: Session, c: Cabinet, page: string, path: GridPath) {
   openMenuPage(s, c, page, 'pridat');
   pickSpaces(s, c.id, [path]);
-  state = { ...menuOf(c), auto: true };
+  put({ ...menuOf(c), auto: true });
 }
 
 /** Zruší výběr, který si vzala stránka, a ne uživatel. */
 export function dropAutoPick(s: Session, id: Id) {
-  if (state?.id === id && state.auto) pickSpaces(s, id, []);
+  if (states.get(id)?.auto) pickSpaces(s, id, []);
 }
 
 /** Je v panelu otevřená stránka? Esc ji zavře dřív, než zruší výběr. */
-export const menuPageOpen = (id: Id) => state?.id === id && state.page !== null;
+export const menuPageOpen = (id: Id) => !!states.get(id)?.page;
 
 /** Esc: zavře stránku; vrací, jestli nějaká byla. */
 export function closeMenuPage(s: Session, id: Id): boolean {
-  if (!menuPageOpen(id) || !state) return false;
+  const state = states.get(id);
+  if (!state?.page) return false;
   dropAutoPick(s, id);
-  state = { ...state, page: null };
+  put({ ...state, page: null });
   s.changed();
   return true;
 }

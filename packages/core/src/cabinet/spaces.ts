@@ -15,6 +15,7 @@ import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
 import { roleThickness } from './roles.ts';
 import { frontRect, fronts, innerRect } from './fronts.ts';
+import { placedShelves, relaxed, settled } from './placed-shelves.ts';
 import { pulloutProblem, shelves } from './shelves-gen.ts';
 import { toAxis } from './grid-axis.ts';
 import { behindSliding, slideZone, slidingWings } from './sliding.ts';
@@ -189,7 +190,13 @@ export function rebuildCabinet(
     rolesChanged: fromRoles !== c.roles,
   };
   const old = c.spaces ? followCorpus(was, c.corpus, corpus, spaces, gen) : was;
-  const boards = buildBoards(corpus, spaces, c.roles, old, new Set(c.removed ?? []), c.fronts, c.sliding);
+  // Police posazené do výšky drží jen výšku, zbytek jim určí přihrádka (placed-shelves.ts).
+  const before = () => (c.corpus && c.spaces ? gen.from(c.corpus, c.spaces) : []);
+  const placed = placedShelves(was, before);
+  const free = relaxed(old, placed);
+  const built = buildBoards(corpus, spaces, c.roles, free, new Set(c.removed ?? []), c.fronts, c.sliding);
+  const lay = layoutSpaces(corpus, spaces, (r) => roleThickness(c.roles, r)).panels;
+  const boards = settled(built, old, placed, (k) => lay.find((x) => key(x.path) === k)?.rect);
   return withoutGoneBoards(c, { ...c, corpus, spaces, boards });
 }
 
@@ -236,6 +243,20 @@ export function buildBoards(
 /** Přihrádky skříně (chybí = jedna podle korpusu). */
 export const spacesOf = (c: Cabinet): SpaceNode =>
   c.spaces ?? (c.corpus ? spacesFromCorpus(c.corpus) : { kind: 'panel', shelves: 0, front: 'none' });
+
+/** Police posazené do výšky (id dílců) podle dnešních přihrádek. */
+export const placedOf = (c: Cabinet) =>
+  placedShelves(c.boards.map(uncutBoard), () =>
+    c.corpus && c.spaces
+      ? generateBoards(c.corpus, c.spaces, c.roles, !!c.removed?.includes('back'), c.fronts, c.sliding)
+      : [],
+  );
+
+/** Posazené police `ids` zpět do výšek, které měly v `was`. */
+export function withPlaced(c: Cabinet, was: readonly Board[], ids: ReadonlySet<string>): Cabinet {
+  const lay = laidSpaces(c).spaces;
+  return { ...c, boards: settled(c.boards, was, ids, (k) => lay.find((x) => key(x.path) === k)?.rect) };
+}
 
 /** Přihrádky skříně s polohou (pro dotaz cabinet.spaces a editor). */
 export function laidSpaces(c: Cabinet) {

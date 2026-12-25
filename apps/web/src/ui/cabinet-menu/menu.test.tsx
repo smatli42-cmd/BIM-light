@@ -48,6 +48,22 @@ describe(`${T} 1.1 katalog`, () => {
 });
 
 describe(`${T} 1.2 výběr zúží nabídku`, () => {
+  it(`${T} 1.1: editory dvou skříní vedle sebe mají každý svůj stav panelu`, () => {
+    const r = menuRig(MenuPanel);
+    r.show('nic', 'nastavit');
+    const storeyId = Object.keys(r.s.model.storeys)[0];
+    const made = r.s.run('cabinet.create', {
+      storeyId,
+      point: { x: 5000, y: 0 },
+      width: 800,
+      height: 900,
+      depth: 600,
+    });
+    const other = r.s.model.cabinets[made.ok ? (made.created[0] as string) : ''] as Cabinet;
+    expect(menuOf(other).tab).toBe('pridat');
+    expect(menuOf(r.c()).tab).toBe('nastavit');
+  });
+
   it(`${T} 1.2: příčka nabídne desku vlevo, vpravo a na obě strany; Všechno, co jde přidat výběr zruší`, () => {
     const r = menuRig(MenuPanel);
     r.show('pricka', 'pridat');

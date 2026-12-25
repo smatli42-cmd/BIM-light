@@ -12,7 +12,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
-import { AUX, drawSnapMarker, FLASH, poly, seg, type Ctx } from '../../render/overlay.ts';
+import { drawSnapMarker, FLASH, poly, seg, SELECT, type Ctx } from '../../render/overlay.ts';
 import { pickBoard, pickSpaces } from '../../session/cabinet-board.ts';
 import { insideToolOf, setInsideTool, type InsideTool } from '../../session/cabinet-inside-tool.ts';
 import type { Session } from '../../session/session.ts';
@@ -101,7 +101,7 @@ function paintDim(ctx: Ctx, at: (p: Vec2) => Vec2, d: InsideDim) {
   const w = ctx.measureText(text).width + 6;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
   ctx.fillRect(x - w / 2, y - size * 0.7, w, size * 1.4);
-  ctx.fillStyle = AUX;
+  ctx.fillStyle = SELECT;
   ctx.fillText(text, x, y);
 }
 
@@ -121,11 +121,11 @@ export function paintInsideTool(
   const map = viewMap(s.model, c, 'front');
   const at = (p: Vec2) => v.toScreen(map.to(p));
   ctx.save();
-  // Zrušená přepážka červeně, nové věci v barvě pomůcek.
-  ctx.strokeStyle = plan.joins ? FLASH : AUX;
+  // Zrušená přepážka červeně, nové věci v barvě výběru, obojí čárkovaně (maketa).
+  ctx.strokeStyle = plan.joins ? FLASH : SELECT;
   ctx.fillStyle = ctx.strokeStyle;
   ctx.lineWidth = plan.joins ? 2 : 1.5;
-  if (plan.joins) ctx.setLineDash([5, 3]);
+  ctx.setLineDash([5, 3]);
   for (const g of plan.ghosts) {
     ctx.globalAlpha = plan.joins ? 0.3 : 0.35;
     const [a, , b] = corners(g).map(at) as [Vec2, Vec2, Vec2, Vec2];

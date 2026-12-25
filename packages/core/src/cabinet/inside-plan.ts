@@ -16,6 +16,7 @@ import {
   withTree,
   type LaidSpace,
 } from './inside-split.ts';
+import { joinAtBar } from './inside-join.ts';
 import {
   INSIDE_NAMES,
   MAX_SEVERAL,
@@ -227,5 +228,7 @@ export function planJoin(c: Cabinet, p: InsidePoint): { boardId: string; ghost: 
     p,
   );
   if (!bar) return 'Ve skříni není příčka ani pevná police, která by šla zrušit';
+  const done = joinAtBar(c, bar);
+  if (typeof done === 'string') return done;
   return { boardId: bar.id, ghost: ghost(c, bar.id)[0] as InsideRect };
 }

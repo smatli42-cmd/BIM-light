@@ -62,4 +62,36 @@ describe(P, () => {
     expect(s.widths()).toEqual([1800]);
     expect(planJoin(s.c(), { x: 900, z: 900 })).toMatch(/není příčka/);
   });
+
+  it(`${P}: pevná police vedle příčky zůstane a natáhne se; dělené obě strany program odmítne`, () => {
+    const s = three();
+    s.add('divider', 900, 1000);
+    const [shelf] = s.add('fixedShelf', 400, 1000);
+    s.join(900, 500);
+    const b = s.c().boards.find((x) => x.id === shelf);
+    expect(b && Math.round(b.length)).toBe(1800);
+    s.f.editor.undo();
+    s.add('fixedShelf', 1400, 1500);
+    expect(planJoin(s.c(), { x: 900, z: 500 })).toMatch(/na jedné straně/);
+  });
+
+  it(`${P}: kování na zrušené polici zmizí s ní a její číslo nedostane jiná deska`, () => {
+    const s = three();
+    const [bar] = s.add('fixedShelf', 900, 1000);
+    s.f.run('cabinet.addFitting', { cabinetId: s.id, kind: 'bracket', host: bar as string });
+    expect(s.c().fittings).toHaveLength(1);
+    s.join(900, 1000);
+    expect(s.c().fittings ?? []).toHaveLength(0);
+    expect(s.c().boards.some((b) => b.id === bar)).toBe(false);
+  });
+
+  it(`${P}: police posazená do výšky se po sloučení natáhne přes celou přihrádku`, () => {
+    const s = three();
+    s.add('divider', 900, 1000);
+    const [shelf] = s.add('shelf', 400, 700);
+    const z = s.c().boards.find((b) => b.id === shelf)?.z;
+    s.join(900, 1000);
+    const b = s.c().boards.find((x) => x.id === shelf);
+    expect([b?.z, b && Math.round(b.length)]).toEqual([z, 1800]);
+  });
 });

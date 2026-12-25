@@ -153,6 +153,29 @@ describe(`${P} – police`, () => {
     ]);
   });
 
+  it(`${P} / posazená police: méně polic ji zruší, užší přihrádka zkrátí, výška zůstane`, () => {
+    const s = empty();
+    s.add('divider', 900, 1000);
+    const [p] = s.add('shelf', 400, 709);
+    s.f.run('cabinet.setSpaceSize', { cabinetId: s.id, path: [0], size: 500 });
+    expect(s.box(p as string)).toMatchObject({ dx: 500, z: 700 });
+    s.f.run('cabinet.setSpace', { cabinetId: s.id, path: [0], shelves: 0 });
+    expect(s.c().boards.some((b) => b.id === p)).toBe(false);
+  });
+
+  it(`${P} / příčka přes posazenou polici: dekor, číslo a kování police zůstanou`, () => {
+    const s = empty();
+    const [p] = s.add('shelf', 900, 1609);
+    const materialId = Object.keys(s.f.model.materials)[0] as string;
+    s.f.run('cabinet.setBoard', { cabinetId: s.id, boardId: p as string, materialId });
+    s.f.run('cabinet.addFitting', { cabinetId: s.id, kind: 'bracket', host: p as string });
+    s.add('divider', 618, 1000);
+    const shelves = s.c().boards.filter((b) => b.role === 'shelfAdjustable');
+    expect(shelves.map((b) => b.materialId)).toEqual([materialId, materialId]);
+    expect(shelves[0]?.id).toBe(p);
+    expect(s.c().fittings?.map((f) => f.host)).toEqual([p]);
+  });
+
   it(`${P} / výsuvná police a police v části šířky od bližší strany`, () => {
     const s = empty();
     const [pull] = s.add('pullout', 900, 409);

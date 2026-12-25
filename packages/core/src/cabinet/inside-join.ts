@@ -4,14 +4,18 @@
 import { replaceAt } from '../panel-grid/edit.ts';
 import type { GridPath, GridSplit } from '../panel-grid/types.ts';
 import { barOfBoard } from './double.ts';
+import { GONE } from './inside-shelves.ts';
 import { withTree } from './inside-split.ts';
-import { laidSpaces, spaceKey, spacesOf } from './spaces.ts';
+import { relaxed, unlocked } from './placed-shelves.ts';
+import { laidSpaces, placedOf, spaceKey, spacesOf, withPlaced } from './spaces.ts';
 import type { Board, Cabinet, CabinetSpace, SpaceNode } from './types.ts';
 
 type Split = GridSplit<CabinetSpace>;
 
 const isPanel = (n: SpaceNode): n is CabinetSpace => n.kind === 'panel';
-const firstLeaf = (n: SpaceNode): CabinetSpace => (isPanel(n) ? n : firstLeaf(n.children[0] as SpaceNode));
+/** Uzel stromu na cestě. */
+const nodeAt = (n: SpaceNode, path: GridPath): SpaceNode =>
+  path.reduce((x: SpaceNode, i) => (isPanel(x) ? x : (x.children[i] as SpaceNode)), n);
 /** Každý uzel jako vlastní objekt – podle něj se po sloučení pozná, kam se přihrádka přesunula. */
 const unique = (n: SpaceNode): SpaceNode =>
   isPanel(n) ? { ...n } : { ...n, children: n.children.map((k) => unique(k as SpaceNode)) };
@@ -44,24 +48,28 @@ function replaced(c: Cabinet, n: Split, at: GridPath, i: number, count: 1 | 2, k
   return out;
 }
 
-/** Sloučí díly a a b vedle sebe; vnořené dělení téhož směru přijde jen o svůj krajní díl. */
+/**
+ * Sloučí díly a a b vedle sebe; vnořené dělení téhož směru přijde jen o svůj krajní díl. Je-li jeden z dílů dělený
+ * napříč, natáhnou se jeho desky přes obě přihrádky; jsou-li dělené oba, sloučit nejde (null).
+ */
 function joined(
   c: Cabinet,
   pair: readonly [SpaceNode, SpaceNode],
   paths: readonly [GridPath, GridPath],
   dir: string,
-): SpaceNode {
+): SpaceNode | null {
   const [a, b] = pair;
   if (!isPanel(a) && a.dir === dir) {
     const i = a.children.length - 1;
     const kid = joined(c, [a.children[i] as SpaceNode, b], [[...paths[0], i], paths[1]], dir);
-    return replaced(c, a as Split, paths[0], i, 1, kid);
+    return kid && replaced(c, a as Split, paths[0], i, 1, kid);
   }
   if (!isPanel(b) && b.dir === dir) {
     const kid = joined(c, [a, b.children[0] as SpaceNode], [paths[0], [...paths[1], 0]], dir);
-    return replaced(c, b as Split, paths[1], 0, 1, kid);
+    return kid && replaced(c, b as Split, paths[1], 0, 1, kid);
   }
-  return isPanel(a) ? a : firstLeaf(a);
+  if (isPanel(b)) return a;
+  return isPanel(a) ? b : null;
 }
 
 /** Staré cesty uzlů → nové (podle totožnosti uzlu ve stromu). */
@@ -95,20 +103,14 @@ export function joinAtBar(c: Cabinet, board: Board): Joined | string {
   const i = Number(/^bar:[^:]+:(\d+)/.exec(board.gen ?? '')?.[1] ?? 0);
   const bar = `bar:${spaceKey(at.path)}:`;
   const before = unique(spacesOf(c));
-  const after = replaceAt<CabinetSpace>(before, at.path, (n) => {
-    const s = n as Split;
-    const pair = [s.children[i] as SpaceNode, s.children[i + 1] as SpaceNode] as const;
-    const kid = joined(
-      c,
-      pair,
-      [
-        [...at.path, i],
-        [...at.path, i + 1],
-      ],
-      s.dir,
-    );
-    return replaced(c, s, at.path, i, 2, kid);
-  });
+  const s = nodeAt(before, at.path) as Split;
+  const sides = [
+    [...at.path, i],
+    [...at.path, i + 1],
+  ] as const;
+  const kid = joined(c, [nodeAt(before, sides[0]), nodeAt(before, sides[1])], sides, s.dir);
+  if (!kid) return 'Na obou stranách jsou další desky napříč – nejdřív slouč přihrádky na jedné straně';
+  const after = replaceAt<CabinetSpace>(before, at.path, () => replaced(c, s, at.path, i, 2, kid));
   const map = moves(before, after);
   const moved = (gen: string): string | null => {
     const m = GEN.exec(gen);
@@ -122,11 +124,13 @@ export function joinAtBar(c: Cabinet, board: Board): Joined | string {
     const n = own && Number(k) > i ? Number(k) - 1 : k;
     return `${m[1]}:${spaceKey(to)}:${[n, ...rest].join(':')}`;
   };
-  const boards = c.boards.flatMap((b) => {
+  const placed = placedOf(c);
+  const boards = relaxed(c.boards, placed).map((b) => {
     const gen = b.gen && moved(b.gen);
-    return b.gen ? (gen ? [{ ...b, gen }] : []) : [b];
+    return !b.gen ? b : gen ? { ...b, gen } : { ...unlocked(b), gen: GONE + b.gen };
   });
   const removed = c.removed?.map(moved).filter((g): g is string => !!g);
   const next = withTree({ ...c, boards }, after, removed);
-  return typeof next === 'string' ? next : { cabinet: next, moves: map };
+  if (typeof next === 'string') return next;
+  return { cabinet: withPlaced(next, c.boards, placed), moves: map };
 }

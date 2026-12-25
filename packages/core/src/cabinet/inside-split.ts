@@ -2,7 +2,7 @@
 // v polovině. Nové dělení se vnoří do přihrádky, takže cesty sousedů, jejich spotřebiče a smazané dílce zůstanou.
 import type { GridPath, GridRect, GridSplit, SplitDir } from '../panel-grid/types.ts';
 import { replaceAt } from '../panel-grid/edit.ts';
-import { placedByPart, putShelves, withoutShelves } from './inside-shelves.ts';
+import { handShelves, placedByPart, putShelves } from './inside-shelves.ts';
 import { BELOW_TOP, type SpaceRail } from './rails.ts';
 import { removedAfterSplit } from './removed.ts';
 import { roleThickness } from './roles.ts';
@@ -95,7 +95,7 @@ function divided(
   const node: GridSplit<CabinetSpace> = { kind: 'split', dir, sizes, children: kids, bar: null };
   const pair = s.panel.front === 'doors' && dir === 'cols';
   const next = withTree(
-    placed ? withoutShelves(c, s.path) : c,
+    placed ? handShelves(c, s.path, placed) : c,
     replaceAt<CabinetSpace>(spacesOf(c), s.path, () => node),
     removedAfterSplit(c.removed, s.path, children.length, pair),
   );

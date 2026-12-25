@@ -3,6 +3,7 @@
 // přihrádky se police v ručních výškách přenesou do nových dílů, aby neprocházely příčkou.
 import type { GridPath, GridRect } from '../panel-grid/types.ts';
 import { replaceAt } from '../panel-grid/edit.ts';
+import { unlocked } from './placed-shelves.ts';
 import { spaceKey, spacesOf } from './spaces.ts';
 import type { Board, Cabinet, CabinetSpace, SpaceNode } from './types.ts';
 
@@ -42,11 +43,7 @@ export function addShelf(
 /** Police přihrádky zase rovnoměrně: zámky pryč, výšky dopočte přestavba. */
 export const freeShelves = (c: Cabinet, path: GridPath): Cabinet => ({
   ...c,
-  boards: c.boards.map((b) => {
-    if (!inSpace(b, path)) return b;
-    const { locked: _, ...free } = b;
-    return free;
-  }),
+  boards: c.boards.map((b) => (inSpace(b, path) ? unlocked(b) : b)),
 });
 
 /** Má přihrádka police v ručních výškách? */
@@ -58,33 +55,53 @@ export interface ShelfPart {
   readonly path: GridPath;
 }
 
-/** Police v ručních výškách podle dílů: pro každý díl jejich výšky (nastavitelné, výsuvné). */
+/** Police v ručních výškách podle dílů: pro každý díl ty, které v něm stojí (nastavitelné, výsuvné). */
 export function placedByPart(c: Cabinet, path: GridPath, parts: readonly ShelfPart[]) {
   const all = shelvesIn(c, path);
   if (!all.some((b) => b.locked)) return null;
-  const zs = (r: GridRect, kind: ShelfKind) =>
-    all.filter((b) => b.gen?.startsWith(kind) && b.z >= r.z0 && b.z + b.thickness <= r.z1).map((b) => b.z);
-  return parts.map((p) => ({ path: p.path, shelf: zs(p.rect, 'shelf'), pullout: zs(p.rect, 'pullout') }));
+  const within = (r: GridRect, kind: ShelfKind) =>
+    all.filter((b) => b.gen?.startsWith(kind) && b.z >= r.z0 && b.z + b.thickness <= r.z1);
+  return parts.map((p) => ({
+    path: p.path,
+    shelf: within(p.rect, 'shelf'),
+    pullout: within(p.rect, 'pullout'),
+  }));
 }
 
 export type PlacedShelves = NonNullable<ReturnType<typeof placedByPart>>;
 
-/** Skříň bez polic původní přihrádky (před dělením) – jinak by zamčené zůstaly stát přes příčku. */
-export const withoutShelves = (c: Cabinet, path: GridPath): Cabinet => ({
-  ...c,
-  boards: c.boards.filter((b) => !inSpace(b, path)),
-});
-
-/** Po dělení: police dílů do původních výšek. */
-export function putShelves(c: Cabinet, placed: PlacedShelves): Cabinet {
-  const at = new Map<string, number>();
+/** Klíč dílce v dílu přihrádky → police, ze které vznikne. */
+function sources(placed: PlacedShelves): ReadonlyMap<string, Board> {
+  const out = new Map<string, Board>();
   for (const p of placed) {
-    p.shelf.forEach((z, i) => at.set(genOf('shelf', p.path, i), z));
-    p.pullout.forEach((z, i) => at.set(genOf('pullout', p.path, i), z));
+    p.shelf.forEach((b, i) => out.set(genOf('shelf', p.path, i), b));
+    p.pullout.forEach((b, i) => out.set(genOf('pullout', p.path, i), b));
   }
+  return out;
+}
+
+/** Klíč dílce, který zanikne: přestavba ho zruší i s tím, co na něm stojí, a jeho číslo nedá jinému. */
+export const GONE = 'gone:';
+
+/** Před dělením: police přejde do prvního dílu, ve kterém stojí (kování a dekor zůstanou na ní), jiná zanikne. */
+export function handShelves(c: Cabinet, path: GridPath, placed: PlacedShelves): Cabinet {
+  const gens = new Map<string, string>();
+  for (const [gen, b] of sources(placed)) if (!gens.has(b.id)) gens.set(b.id, gen);
+  const boards = c.boards.map((b) =>
+    inSpace(b, path) ? { ...unlocked(b), gen: gens.get(b.id) ?? GONE + b.gen } : b,
+  );
+  return { ...c, boards };
+}
+
+/** Po dělení: police dílů do původních výšek; další kus téže police má stejný dekor. */
+export function putShelves(c: Cabinet, placed: PlacedShelves): Cabinet {
+  const from = sources(placed);
   const boards = c.boards.map((b) => {
-    const z = b.gen ? at.get(b.gen) : undefined;
-    return z === undefined ? b : { ...b, z, locked: true };
+    const src = b.gen ? from.get(b.gen) : undefined;
+    if (!src) return b;
+    const { cutouts: _c, outline: _o, outlineBlockId: _i, edgeProfiles: _e, ...plain } = src;
+    const whole = src.id === b.id && src.length === b.length && src.width === b.width;
+    return { ...(whole ? src : plain), ...b, z: src.z, locked: true };
   });
   return { ...c, boards };
 }

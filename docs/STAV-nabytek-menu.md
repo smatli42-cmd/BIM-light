@@ -26,7 +26,10 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
 3. **Příčka pod polici** visí pod nejbližší deskou nad kliknutím, výchozí výška 400 mm.
 4. **Dvě tyče:** horní 60 mm pod deskou, spodní v půlce výšky.
 5. **Deska k příčce** rozdělí přilehlou přihrádku (je to pevná police). U ruční desky vznikne samostatný dílec.
-6. **Sloučit** ruší jen kliknutou přepážku, obsah má první přihrádka. Stojí-li ve druhé spotřebič, program odmítne.
+6. **Sloučit** ruší jen kliknutou přepážku, obsah má první přihrádka. Je-li jedna z obou dělená napříč, její desky
+   se natáhnou přes celou šířku; jsou-li dělené obě, nebo stojí-li v zaniklé spotřebič, program odmítne a řekne proč.
+   **Police posazená do výšky** drží jen výšku: šířku a hloubku má podle přihrádky a s ubráním polic zmizí. Platí i
+   v dnešním panelu (dřív ručně posunutá police zůstala ve staré šířce a procházela příčkou).
 7. **Skupina, která nastavuje jednu přihrádku** (Čela, Vzhled, Úchytky, Vestavby), si bez výběru vezme první; šipka
    zpět ten výběr zase zruší.
 8. **Esc:** nástroj → stránka → výběr.
