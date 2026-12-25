@@ -69,6 +69,27 @@ JSON za 0,3 až 0,8 s. Samotná základní adresa bez názvu mapy vrací 404.
 s uvedením „ČÚZK – on-line“; jestli platí i pro krajská data a jejich uložení v projektu, výslovně řečeno není. Program
 proto u sítí a polohopisu neuvádí CC BY 4.0.
 
+## Ověřeno před S4 (25. 12. 2026)
+
+Dotazy z webové stránky (hlavička `Origin`), bez přihlášení. Všechny služby z kap. 5 návrhu odpovídají za 0,1 až 0,7 s a
+prohlížeč na ně smí. Místa: Riegrovy sady a parcela 780/3 na Kampě.
+
+| Služba | Co z ní bereme | Licence podle služby |
+|---|---|---|
+| NPÚ `Tematicke/CP_UAP` | památkové zóny, rezervace, ochranná pásma, kulturní památky | **neuvádí**, jen „NPÚ“ |
+| NPÚ `ISAD/Uzemi_archeologickeho_nalezu_public` | archeologie (ÚAN I, II, IV) | **neuvádí** |
+| VÚV `isvs_voda` | Q100, Q20, Q5, aktivní zóna, ochranná pásma vodních zdrojů, CHOPAV | CC BY 4.0 (kap. 5) |
+| AOPK `ChranUzemi`, `Natura2000` | chráněná území, Natura 2000 | CC BY 4.0 |
+| ČGS `radon50`, `svahove_deformace`, `poddolovana_uzemi`, `Vrtna_prozkoumanost` | radon, sesuvy, poddolování, vrty | CC BY 4.0 |
+| ČÚZK RÚIAN | BPEJ, památné stromy a jejich pásma | CC BY 4.0 |
+
+- **Licence NPÚ zůstává otevřená.** V programu i na výkrese je u NPÚ jen zdroj, bez licence.
+- **Riegrovy sady:** památková zóna Vinohrady, Žižkov, Vršovice; radon střední; Q100 ne. **Kampa:** Q100 Vltavy ano,
+  aktivní zóna ne, Pražská památková rezervace ano.
+- **Chyba přichází i se stavem 200** jako `{"error": …}`. Program ji čte jako „nezjištěno“.
+- **ČGS odmítá dlouhé adresy** (nad asi 2 000 znaků vrátí 404). Obrys pozemku se proto do dotazu zjednoduší.
+- **ČGS jednou neodpověděla vůbec.** Výpadek jedné služby je běžný stav, ne výjimka.
+
 ## Naměřeno
 
 Praha, Riegrovy sady, okno 1600 × 950 bez grafické karty, 23. 12. 2026:
