@@ -38,6 +38,17 @@ Náhled `nahledy/teren-t1b`, ukázka `?ukazka=teren-vykresy`, nápověda *Terén
 **Naměřeno** (ukázka `teren-vykresy`, 10 201 výšek, medián z 25 výpočtů bez mezipaměti): půdorys 32,5 ms (bez terénu
 2,2), řez 18,2 ms (16,9), pohled 14,8 ms (11,5). Po změně stěny se vrstevnice berou z paměti: půdorys 4,6 ms, řez 14,8 ms.
 
+## Čeká na schválení – T1c zaměření geodeta (2026-12-25, SCHEMA 165)
+
+Náhled `nahledy/teren-t1c`, ukázky `?ukazka=teren-zamereni` (vložené zaměření) a `?ukazka=teren-zamereni-soubor` (průvodce
+se zkušebními soubory), nápověda *Terén*.
+
+- **Čtení:** `terrain/survey/` – seznam bodů (`table.ts`), výkres přes `dxf/` (`dxf-content.ts`), párování bodu s výškou,
+  kontroly a `decide`. Síť se zaměřením `surface.ts`, řez hranicí `edge-section.ts`.
+- **AI:** `terrain.importSurvey`, `terrain.addSource`, `terrain.setPointHeight` / `acceptPoints` / `excludePoints`,
+  `terrain.setSurveyBoundary`, `terrain.shiftSource`, dotazy k zaměření, most `terrain_importFile`.
+- **Rozhraní:** `ui/terrain/survey-work.ts` (stav bez obrazovky), okno `SurveyDialog.tsx`, info box `SurveyInfo.tsx`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Po Enter se rovnou stáhne okolí 500 × 500 m** prvního nalezeného místa. Posun rámečku a jeho velikost pak už nic
@@ -87,7 +98,30 @@ Náhled `nahledy/teren-t1b`, ukázka `?ukazka=teren-vykresy`, nápověda *Terén
 30. **Text v liště** proti maketě říká „klikem na vrstevnici nebo na čáru terénu“, protože okraj terénu se v půdorysu
     nekreslí.
 
+### T1c (2026-12-25)
+
+31. **Terén se zaměřením je jedna síť trojúhelníků.** Uvnitř hranice platí jen geodet, i kde okolí má hustší síť. Víc
+    zaměření se slévá do jednoho. Terén jen z ČÚZK se nezměnil.
+32. **Přechod na okolí** končí přesně v zadané vzdálenosti, za ní platí ČÚZK. Přechod 0 = schod na hranici.
+33. **Zkrácené výšky** (medián pod 115 m) se doplní podle okolí po stovkách, i když pozemek stovku přechází. Bez okolí
+    se program zeptá, kolik přičíst, a dřív dál nepustí.
+34. **Bod mimo** se pozná proti ČÚZK podle odchylky od sousedních rozdílů, bez okolí podle šesti sousedů. Opravu program
+    navrhne jen u rozdílu 10 nebo 100 m.
+35. **Odsunutý text** do terénu bez potvrzení nevstoupí, stejně jako všechny body v *K vyřešení*. Zůstanou uložené
+    u zaměření a řeší se v info boxu. V situaci se zatím nekreslí.
+36. **Načíst znovu** páruje body podle čísla a polohy a zachová význam sloupců a hladin, opravy, vyřazení i posun.
+37. **Nad 40 000 bodů** se zaměření zředí tak, aby se terén nezměnil o víc než 2 cm; okno to řekne.
+38. **Skutečné Z a atribut bloku** se čtou, když v souboru není lepší text. Plná podpora patří do T2.
+39. **Okolí** se stahuje tlačítkem v kroku 2 nebo 3, velikost 100, 200, 300 m podle zaměření, nejvýš 390 m. Větší
+    zaměření okolí celé nepokryje. Bez okolí jde terén vložit.
+40. **Vlastní hranice** = klikání na body zaměření po obvodu. Volně kreslená čára by neměla výšku.
+41. **Dům jde na mapě táhnout**, jen když projekt nemá polohu. Jinak se poloha nemění.
+42. **Proti maketě chybí:** *Ručně*, hrany a zídky (T2), „na trávníku“ (program z mapy nepozná) a zkoušení tří případů, které
+    bylo jen v maketě. *Kódy, které jsou hrana* nahradily *Kódy, které patří do terénu*. Řez hranicí je skutečný.
+
 ## Zatím nejde
 
-- Zaměření a DXF (T1c), upravený terén, výkopy a stavební jáma.
+- Hrany a zídky ze zaměření, dva texty metry + centimetry, umístění výkresu dvěma body (T2); upravený terén, výkopy a
+  stavební jáma (T3).
+- Čtení DWG. Skutečný soubor od geodeta zatím nikdo nevyzkoušel, jen vymyšlené.
 - Stažení z ČÚZK přes most k AI (`packages/mcp`); AI vloží výšky, které dostane.

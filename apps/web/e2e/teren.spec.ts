@@ -1,42 +1,9 @@
 // Prohlížečové testy terénu (navrh-teren, etapa T1a): průvodce Vložit terén s falešnými odpověďmi ČÚZK, terén ve
 // 3D, info box, výpadek služby a otevření bez internetu. Skutečné služby se nevolají.
-import { answer } from '../src/ui/terrain/fake-cuzk.ts';
 import { expect, test, type Page } from './base.ts';
+import { fakeNet } from './teren-helpers.ts';
 
-const CUZK = /ags\.cuzk\.gov\.cz/;
 const terrain = (page: Page) => page.evaluate(() => window.__bim3d?.terrain() ?? null);
-
-/** Snímek o objednané velikosti: světlá a tmavá pole, ať je poznat, že na povrchu leží. */
-const photo = (page: Page, px: number) =>
-  page.evaluate((n) => {
-    const c = document.createElement('canvas');
-    c.width = c.height = n;
-    const x = c.getContext('2d')!;
-    for (let i = 0; i < 100; i++) {
-      x.fillStyle = (i + Math.floor(i / 10)) % 2 ? '#5f7f52' : '#7f9a68';
-      x.fillRect(((i % 10) * n) / 10, (Math.floor(i / 10) * n) / 10, n / 10, n / 10);
-    }
-    return c.toDataURL('image/jpeg', 0.8).split(',')[1]!;
-  }, px);
-
-/** Falešná síť; `down` = výšky neodpovídají. Vrací adresy, které program volal. */
-async function fakeNet(page: Page, state: { down: boolean } = { down: false }) {
-  const asked: string[] = [];
-  await page.route(CUZK, async (route) => {
-    const url = route.request().url();
-    asked.push(url);
-    const headers = { 'access-control-allow-origin': '*' };
-    if (state.down && url.includes('dmr5g')) return route.abort();
-    if (!url.includes('ORTOFOTO')) return route.fulfill({ headers, body: Buffer.from(answer(url)) });
-    const px = Number(new URL(url).searchParams.get('size')!.split(',')[0]);
-    return route.fulfill({
-      headers,
-      contentType: 'image/jpeg',
-      body: Buffer.from(await photo(page, px), 'base64'),
-    });
-  });
-  return asked;
-}
 
 async function openWizard(page: Page) {
   await page.setViewportSize({ width: 1600, height: 950 });

@@ -6,7 +6,7 @@ poradi: 95
 skupiny: [Terén]
 ---
 **Terén** je povrch pozemku kolem domu. V projektu je jeden, nepatří žádnému podlaží a je uložený celý: po
-stažení funguje i bez internetu. Je vidět ve 3D, v půdorysu, v řezu i v pohledech. Zaměření od geodeta přijde dál.
+stažení funguje i bez internetu. Je vidět ve 3D, v půdorysu, v řezu i v pohledech.
 
 ## Jak vložit terén
 
@@ -22,6 +22,25 @@ Má-li projekt polohu, rámeček začíná na domě a poloha se nezmění. **Dů
 
 **Přesnost:** výšky jsou z modelu DMR 5G, orientačně 0,18 m na volné ploše a 0,30 m v porostu. Pro povolení a stavbu
 objednej zaměření.
+
+## Zaměření od geodeta
+
+Umí seznam bodů **TXT / CSV** a výkres **DXF**, i plochý, kde je výška jen napsaná u bodu. Soubor zůstane v počítači
+a jde vložit i bez internetu.
+
+1. Paleta ▸ **Terén** ▸ **Ze zaměření** ▸ **Vybrat soubor…** Má-li projekt terén, je to v info boxu ▸ **Přidat…**
+2. **Co jsem přečetl:** u seznamu zkontroluj význam sloupců, u výkresu hladiny a to, jak program spojil bod s výškou.
+   Číslo bodu, parcely ani potrubí se výškou nestanou.
+3. **K vyřešení:** bod bez výšky, se dvěma texty nebo s výškou, která nesedí k sousedům. Vyber odpověď; bez ní bod do
+   terénu nevstoupí. **Spojit bod a text** spojí dvojici ručně: klikni na bod a pak na jeho výšku.
+4. **Stáhnout okolí** přidá terén z ČÚZK za hranicí a porovná s ním výšky. Odejde jen výřez mapy.
+5. **Poloha a napojení:** zkontroluj mapu, přechod na okolí a hranici, pak **Vložit terén**.
+
+Body geodeta se nikdy nemění. Za hranicí se terén na délce přechodu (10 m) plynule vrátí k ČÚZK. Je-li celý soubor asi
+o 0,40 m výš, jde nejspíš o starý výškový systém **Jadran** a program nabídne posun.
+
+V info boxu zůstanou nevyřešené body, přechod a posun výšek. ⋯ ▸ **Načíst znovu ze souboru…** vymění body za novou verzi
+a zachová nastavení i tvoje opravy. Hrany a zídky program zatím neumí, čáry z výkresu jsou jen podklad.
 
 ## Úpravy
 
@@ -66,7 +85,8 @@ terén. Letecké snímky a vlastníci pozemků se neexportují.
 - **Terén je vysoko nebo nízko.** Oprav ±0,000 ve skupině Poloha.
 
 Letecký snímek, výšky a parcely: © ČÚZK, licence CC BY 4.0. Ukázky: [dům ve svahu](ukazka:teren),
-[terén ve výkresech](ukazka:teren-vykresy).
+[terén ve výkresech](ukazka:teren-vykresy),
+[terén se zaměřením](ukazka:teren-zamereni), [zkušební soubory zaměření](ukazka:teren-zamereni-soubor).
 
 ## Příkazy
 
