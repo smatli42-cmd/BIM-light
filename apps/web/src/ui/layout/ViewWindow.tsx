@@ -22,6 +22,8 @@ import { windowAssembly } from '../../session/assembly-editor.ts';
 import { AssemblyEditorWindowView } from '../assembly-editor/AssemblyEditorWindowView.tsx';
 import { windowTemplate } from '../../session/template-editor.ts';
 import { TemplateEditorWindowView } from '../template-editor/TemplateEditorWindowView.tsx';
+import { windowFooting } from '../../session/footing-along.ts';
+import { UnrolledWindowView } from '../footing/UnrolledWindowView.tsx';
 import { SiteWindowView } from '../site/SiteWindowView.tsx';
 import { SheetWindowView } from '../sheet/SheetWindowView.tsx';
 import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowView.tsx';
@@ -55,6 +57,8 @@ export function ViewWindow(p: { s: Session; controller: Controller; index: numbe
   if (tpl) return <TemplateEditorWindowView s={p.s} index={p.index} t={tpl} cls={cls} />;
   const re = windowRoomElevation(p.s, p.index);
   if (re) return <RoomElevationWindowView s={p.s} index={p.index} e={re} cls={cls} />;
+  const strip = windowFooting(p.s, p.index);
+  if (strip) return <UnrolledWindowView key={strip} s={p.s} index={p.index} id={strip} cls={cls} />;
   const site = windowSite(p.s, p.index);
   if (site) return <SiteWindowView s={p.s} index={p.index} v={site} cls={cls} />;
   const sec = windowSection(p.s, p.index);

@@ -50,9 +50,23 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
   `commands/footing/type.test.ts`, `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-pads.test.ts`,
   `footing-types/footing-kind.test.ts`, `apps/web/e2e/zaklady-patky.spec.ts`.
 
+### Z3 – prostupy a odskoky (2026-12-25, čeká na schválení v `nahledy/zaklady-z3`)
+
+- **Data** (formát 165): pas má `steps` (vzdálenost od začátku, výška), `openings` (prostupy) a ruční `stepOverlap`, typ
+  výchozí překrytí, meze kontroly `opening`.
+- **Výpočet** v témže `footing/foundation.ts`: úseky spáry (`along.ts`, `stack.ts`), prostupy jako odečet tělesa
+  (`openings.ts`), rozvinutý pas (`unrolled.ts`). Půdorys, řez, 3D, výkaz, výkop i IFC z nich.
+- **Příkazy** `footing.addStep / updateStep / removeStep`, `footing.addOpening / updateOpening / removeOpening`; úseky,
+  odskoky a prostupy vrací `foundation.list`. **Kontroly** `footingOpening`, `footingStep`.
+- **Rozhraní:** sekce Odskoky a Prostupy v info boxu pasu, okno Rozvinutý pas (`render/unrolled-footing.ts`,
+  `interaction/unrolled-*.ts`), nástroj Prostup základem, Překrytí v odskoku v editoru typů.
+- **Export IFC:** prostup `IfcOpeningElement`. **Ukázka** `zaklady-odskoky`.
+- **Testy:** `footing/steps.test.ts`, `footing/openings.test.ts`, `footing/unrolled.test.ts`,
+  `ai/scenario-zaklady.test.ts`, `packages/ifc/src/footing-openings.test.ts`, `apps/web/e2e/zaklady-odskoky.spec.ts`.
+
 ## Zbývá
 
-- Další etapa je **Z3** (prostupy a automatické popisky), potom **Z4** odskoky a zkosený profil.
+- **Z4** – automatické popisky a výkres základů, zkosený profil. **Z5** – terén a zemnicí pásek, návrh odskoků podle terénu.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -147,4 +161,25 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     stojí na desce.
 43. Nový projekt má desku pod domem s funkcí základová. V řezech, vrstvách a výkazech se chová jako nosná.
 44. V kartě typu patky jsou Výchozí poloha a Kotvení jen údaj, jiná možnost zatím není. Navíc je Šířka stupně a pole
-    podkladní vrstvy. Zkosená patka je šedě (Z4), Prostup základem v paletě není (Z3).
+    podkladní vrstvy. Zkosená patka je šedě (Z4).
+
+**Prostupy a odskoky (Z3)**
+
+45. Začátek pasu je jeho vnější konec na straně, kde začíná stěna (v ukázce sever, v maketě N5 jih). Odskok i prostup se
+    od něj měří na 0,1 mm. Odskok smí být jen mezi osami krajních styků.
+46. Výška odskoku jde po modulu části, která vyplňuje zbytek; typ bez modulu vezme jakoukoli. Kladná spáru snižuje,
+    záporná zvedá.
+47. Čára odskoku má pero 0,70 čárkovaně podle makety (tabulka v návrhu má 0,35). Hrana hlubšího pasu pod mělčím je
+    perem skrytých hran.
+48. Rámeček s výškou spáry má každý úsek pasu s odskoky a každý pas ve styku, kde se spáry liší. Proto přibyly čtyři
+    výšky i na zlatém snímku ukázky `zaklady-kontrola`, která takový styk má.
+49. Tlačítko **Rozvinutý pas** v info boxu je navíc proti maketě: okno se otevře i bez přidání odskoku. Po *Přidat
+    odskok* se otevře samo. Když by pas z polovičního okna vypadl, půdorys se přiblíží na celý dům.
+50. Terén je v rozvinutém pasu vodorovně v hloubce, ze které se počítá krytí; šikmo bude s terénem (Z5). „Podle terénu“
+    je zakázané.
+51. Info box pasu s odskoky má pořadí podle makety N5 a Vazba na stěnu je až dole. Sekce Prostupy v maketě není, řádek je
+    stejný text jako popisek v půdorysu.
+52. Prostup vede kolmo přes celou šířku pasu. Číslo PR1… se přiděluje samo, dno se zadává od ±0,000. Popisek prostupu
+    nejde posunout, to přijde s popisky v Z4.
+53. Kontroly prostupu a odskoku jen varují; meze jsou ve skupině Zadané meze.
+54. `foundation.outline` vrací obrysy bez odečtu prostupů, objemy v `foundation.list` a ve výkazu jsou po odečtu.

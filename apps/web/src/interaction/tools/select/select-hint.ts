@@ -1,5 +1,7 @@
 // Nápověda nástroje Výběr ve stavovém řádku podle výběru; u vybrané místnosti s dlažbou i jak posunout
 // počátek spárořezu (krok B připomínek 2026-12-07 – uživatel tažení křížku nenašel).
+import { unrolledFooting } from '@bim-light/core';
+import { unrolledOpen } from '../../../session/footing-along.ts';
 import { liveIssues } from '../../../session/check-issues.ts';
 import { terrainSelected } from '../../../session/terrain-ui.ts';
 import type { Session } from '../../../session/session.ts';
@@ -11,6 +13,8 @@ const ofPads = (n: number) => (n === 2 ? 'obě patky' : `všech ${n} patek`);
 /** Vybraný základ v jeho půdorysu (maketa N3, N4). */
 function footingHint(s: Session, id: string): string {
   const typeId = s.model.footings[id]?.typeId ?? '';
+  const module = unrolledOpen(s, id) && unrolledFooting(s.model, id)?.module;
+  if (module) return `Táhni svislou hranu odskoku. Modul výšky ${module} mm.`;
   if (s.model.footingTypes[typeId]?.shape !== 'pad')
     return 'Táhni hranu pro šířku, konec pro přesah. Alt = jen tento pas.';
   const n = Object.values(s.model.footings).filter((f) => f.typeId === typeId).length;

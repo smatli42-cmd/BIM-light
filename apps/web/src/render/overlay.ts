@@ -1,6 +1,7 @@
 // Pomocné značky přes výkres: světle modré [R, katalog kreslení 2] – přichycení, pomocné čáry,
 // uzly, dočasné kóty, zámky a kolečka. Jsou to prvky rozhraní, ne kresba modelu.
 import {
+  mergedOutline,
   isOutlineRef,
   allWallGeometry,
   edgePath,
@@ -147,7 +148,12 @@ export function drawPointerMarks(ctx: Ctx, v: Viewport, o: Overlay) {
 export function drawFootingSelection(ctx: Ctx, s: Session, ids: readonly Id[], model: Model) {
   if (s.view.kind !== 'foundation') return;
   for (const f of ids.flatMap((id) => solvedFooting(model, id) ?? [])) {
-    fillAll(ctx, s.viewport, f.bodies.at(-1)?.shape.map((p) => p.outer) ?? [], 0.2);
+    fillAll(
+      ctx,
+      s.viewport,
+      mergedOutline(f.bodies).map((p) => p.outer),
+      0.2,
+    );
     ctx.setLineDash([9, 3, 2, 3]);
     ctx.strokeStyle = SELECT;
     ctx.lineWidth = 1.3;

@@ -183,6 +183,16 @@ function dims(s: FootingSample, cut: TypeCut, f: Frame): string {
 /** Osa pasu: střed nejširší části, nebo líc, ke kterému se drží. */
 const axisAt = (s: FootingSample): number => ({ center: 0, outer: -HALF, inner: HALF })[s.type.axis];
 
+/** Překrytí v odskoku není v příčném řezu vidět: při najetí na pole malé schéma pasu po délce vpravo nahoře. */
+const overlapSketch = (overlap: number, w: number): string => {
+  const x = w - 220;
+  const d = `M${x} 46H${x + 110}V68H${x + 195}V90H${x + 60}V68H${x}Z`;
+  return (
+    `<g data-d="over-step"><path class="lo opt" fill="none" d="${d}"/></g>` +
+    dimOn([x + 60, 34], [x + 110, 34], mm(overlap), { k: 'over-step', side: -9, opt: true })
+  );
+};
+
 export function sectionPicture({ m, t }: FootingPicture, z: StageSize): string {
   const s = footingSample(m, t);
   const cut = footingTypeCut(s);
@@ -205,6 +215,7 @@ export function sectionPicture({ m, t }: FootingPicture, z: StageSize): string {
       .join('') +
     `<g data-d="ax"><path class="sy ft-ax" d="M${f1(a[0])} ${f1(a[1])}V${f1(b[1])}"/></g>` +
     dims(s, cut, f) +
+    overlapSketch(t.stepOverlap, z.w) +
     note([t1[0] + 8, t1[1]], 'horní líc', 'start') +
     note([spara[0] + 8, spara[1]], 'základová spára', 'start') +
     `<g data-d="top"><path class="lo opt" d="M${f1(t0[0])} ${f1(t0[1])}H${f1(t1[0])}"/></g>`;

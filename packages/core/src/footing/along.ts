@@ -1,8 +1,10 @@
 // Pas po délce: kam smí odskok a prostup, modul odskoku a přenos obojího na jiný pas (rozdělení a sloučení stěn).
+import { insidePolygons } from '../covering/clip-line.ts';
 import { pathLength, type Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { lengthAt, pointAtStation } from '../opening/along.ts';
-import { stripExtentOf, type FootingSolved } from './foundation.ts';
+import { foundation, stripExtentOf, type FootingSolved } from './foundation.ts';
 import type { Footing, FootingOpening, FootingStep, FootingType } from './types.ts';
 
 /** Mezi čím smí ležet odskok (mm od začátku pasu): mezi konci čáry středu, roh a T patří krajnímu úseku. */
@@ -51,4 +53,19 @@ export function rebase(mf: Model, from: FootingSolved, mt: Model, to: FootingSol
   const [a, b] = [stripExtentOf(mf, from), stripExtentOf(mt, to)];
   const point = (at: number): Vec2 => pointAtStation(from.base, at + (a?.start ?? 0), 0);
   return (at) => tenth(lengthAt(to.base, point(at)) - (b?.start ?? 0));
+}
+
+export interface StripSpot {
+  readonly strip: FootingSolved;
+  /** Vzdálenost od začátku pasu (mm). */
+  readonly at: number;
+}
+
+/** Pas podlaží pod bodem půdorysu a vzdálenost od jeho začátku (nástroj Prostup základem). */
+export function stripUnder(m: Model, storeyId: Id, p: Vec2): StripSpot | null {
+  const strip = foundation(m).find(
+    (s) => !s.pad && s.footing.storeyId === storeyId && s.bodies.some((b) => insidePolygons(p, b.shape)),
+  );
+  const x = strip && stripExtentOf(m, strip);
+  return x ? { strip, at: lengthAt(strip.base, p) - x.start } : null;
 }

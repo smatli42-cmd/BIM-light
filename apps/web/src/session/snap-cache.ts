@@ -65,7 +65,10 @@ export class SnapCache {
 
 /** Základy chytají, kde jsou vidět: v jejich půdorysu a při kreslení základů (tam jsou čárkovaně). */
 const snapsFootings = (s: Session): boolean =>
-  s.view.kind === 'foundation' || s.tool.id === 'footing' || s.tool.id === 'footingPad';
+  s.view.kind === 'foundation' ||
+  s.tool.id === 'footing' ||
+  s.tool.id === 'footingPad' ||
+  s.tool.id === 'footingOpening';
 
 export type SnapRequest = Partial<SnapOptions> & { alt?: boolean };
 

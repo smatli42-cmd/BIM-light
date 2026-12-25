@@ -29,6 +29,9 @@ const OWN_ICONS = {
   // Základy (schválená maketa základů, N1): pas s nadezdívkou, víc stěn najednou, poloha osy pasu.
   footing: ['M9 3v9H4v7h16v-7h-5V3', 'M9 12h6'],
   'footing-pad': ['M4 14l8-4 8 4-8 4z', 'M4 14v3l8 4 8-4v-3', 'M10.5 12.5V4h3v8.5'],
+  // Odskok a prostup podle schválené makety základů (N5, N1).
+  'footing-step': ['M3 7h7v5h6v5h5', 'M3 12h2', 'M5 14v3', 'M8 17h3', 'M11 19v2', 'M14 21h3', 'M19 21h2'],
+  'footing-opening': ['M4 7h16v10H4z', 'M9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0'],
   'footing-line': [
     'M4 8L20 5',
     'M4 14l16-3',

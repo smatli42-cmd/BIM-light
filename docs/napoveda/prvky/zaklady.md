@@ -3,7 +3,7 @@ id: zaklady
 nazev: Základy
 oddil: Prvky stavby
 poradi: 32
-nastroje: [footing, footingPad]
+nastroje: [footing, footingPad, footingOpening]
 skupiny: [Základy]
 ---
 **Základový pas** je pruh betonu pod nosnou stěnou. Pas v BIM-light patří ke své stěně: když ji posuneš, prodloužíš
@@ -72,6 +72,30 @@ patky její rozměr. Číslo jde při tažení napsat. Rozměr se mění v typu,
 
 Co změníš ručně, zůstane i po přepočtu. **Zrušit ruční úpravy** vrátí hodnoty podle typu a založení.
 
+## Odskok základové spáry
+
+Ve svahu pas klesá po schodech: horní líc zůstává, spára jde dolů. Vyzkoušej na scéně
+[odskoky a prostupy](ukazka:zaklady-odskoky).
+
+1. Klikni na pas v půdorysu základů a v info boxu dej **Přidat odskok**.
+2. Vedle půdorysu se otevře **Rozvinutý pas**, tedy pas narovnaný po délce. Svislou hranu odskoku táhni do stran
+   (vzdálenost od začátku pasu) nebo nahoru a dolů (výška). Číslo jde při tažení napsat, **Alt** vypne přichytávání.
+3. Kótu úseku pod pasem přepíšeš kliknutím. Vzdálenost i výšku přepíšeš také v tabulce **Odskoky**; záporná výška
+   spáru zvedne.
+
+Výška jde po celých tvárnicích. Napíšeš-li 300, program nabídne 250 nebo 500. Beton vyššího úseku přesahuje nad nižší
+o **překrytí** (výchozí 600 mm z typu). V půdorysu je odskok čárkovaně a každý úsek má výšku spáry v rámečku. Stejně se
+kreslí místo, kde se potkají dva pasy v různých výškách.
+
+## Prostup základem
+
+Otvor v pasu pro kanalizaci nebo vodu: nástroj **Základy › Prostup základem**, v info boxu nastav tvar, rozměr, dno
+a co jím vede, a klikni na pas. Číslo a **Enter** udělá prostup přesně v zadané vzdálenosti od začátku pasu.
+
+Prostup jde s pasem a drží vzdálenost od jeho začátku. Beton se odečte z výkazu, v IFC je jako otvor. Upravíš ho
+v info boxu pasu v části **Prostupy**, nebo tažením v okně Rozvinutý pas. Kontrola základů upozorní na prostup blízko
+rohu, odskoku nebo spáry; posoudí ho statik.
+
 ## Typ pasu
 
 Typ říká, z čeho pas je a jak je široký. Změna typu se projeví na **všech** pasech, které ho mají. Otevřeš ho v info boxu
@@ -81,7 +105,8 @@ pasu tlačítkem **Upravit v editoru typů…**, nebo přes *Správa typů › Z
 - **Části a tvar** – části shora dolů, každá s materiálem, výškou a šířkou. Šířka je buď *stěna + přesah* (mění se
   s tloušťkou stěny), nebo pevná. **Přidat část** přidá podkladní vrstvu pod vybranou část.
 - **Osa, rohy a konce** – kde pas pod stěnou leží a o kolik přesahuje její volný konec.
-- **Výšky** – kde je horní líc a která část vyplní zbytek výšky. *Modul* je výška tvárnice ztraceného bednění.
+- **Výšky a odskoky** – kde je horní líc a která část vyplní zbytek výšky. *Modul* je výška tvárnice ztraceného bednění,
+  *Překrytí v odskoku* přesah betonu mezi dvěma úrovněmi.
 - **Beton a výkaz** – třída betonu a betonáž do bednění, nebo přímo do výkopu.
 
 U **typu patky** nastavíš tvar (obdélník, stupňovitá), šířku, délku, výšku a podkladní vrstvy.

@@ -20,9 +20,10 @@ export * from './check.ts';
 export * from './bill.ts';
 export { footingLines } from './plan-lines.ts';
 export { stripEdges, stripPoint } from './plan-steps.ts';
-export { soleAt, stepChoices, stepModule, stepRange } from './along.ts';
+export { soleAt, stepChoices, stepModule, stepRange, stripUnder } from './along.ts';
 export { openingTexts } from './plan-notes.ts';
 export { openingPlan } from './openings.ts';
+export { mergedOutline } from './outline.ts';
 export {
   draggedDrop,
   snapAlong,

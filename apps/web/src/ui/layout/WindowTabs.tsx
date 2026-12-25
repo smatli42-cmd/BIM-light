@@ -2,7 +2,8 @@
 // název, značka uloženého pohledu a skupina záložek okna pro lištu přes celé okno (TabStrip, revize R2).
 import type { Session } from '../../session/session.ts';
 import { closeTab, currentTab, showPlanTab, windowTabs, type ViewTab } from '../../session/tabs.ts';
-import { activate } from '../../session/windows.ts';
+import { stripPlace } from '../../session/footing-along.ts';
+import { activate, setLayout } from '../../session/windows.ts';
 import { sheetName, sheetNumber, viewDiff, type Model } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import type { IconName } from '../icons/paths.ts';
@@ -15,6 +16,7 @@ export function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'schedule') return 'table';
   if (t.kind === '3d') return 'cube';
   if (t.kind === 'roomElevation') return 'elevation';
+  if (t.kind === 'footing') return 'footing-step';
   if (t.kind === 'sheet') return 'sheet';
   if (t.kind === 'cabinet') return 'cabinet';
   if (t.kind === 'assembly') return 'assembly';
@@ -30,6 +32,8 @@ function sheetTabLabel(m: Model, id: string): string {
   return n ? `${n} · ${sheetName(m, sh)}` : sheetName(m, sh);
 }
 
+const capital = (t: string) => t.charAt(0).toLocaleUpperCase('cs') + t.slice(1);
+
 /** Název záložky: podlaží u pracovního okna („1.NP“), jinak název pohledu, řezu, výkazu. */
 export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'plan') {
@@ -41,6 +45,7 @@ export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'section') return s.model.sections[t.id]?.name ?? '?';
   if (t.kind === 'schedule') return s.model.schedules[t.id]?.name ?? '?';
   if (t.kind === 'roomElevation') return s.model.roomElevations[t.id]?.name ?? '?';
+  if (t.kind === 'footing') return `${capital(stripPlace(s, t.id))} pas – rozvinutý`;
   if (t.kind === 'sheet') return sheetTabLabel(s.model, t.id);
   if (t.kind === 'assembly')
     return assemblyTabLabel(s, t.id, s.windows.find((w) => w.assemblyEditorId === t.id)?.cabinetEditorId);
@@ -79,6 +84,13 @@ export function windowTabGroup(s: Session, index: number) {
     if (t.kind === '3d') open3DView(s, t.id);
     else showPlanTab(s, index, t);
   };
-  const close = (t: ViewTab) => closeTab(s, index, t, pick);
+  // Rozvinutý pas, který je v druhém okně sám: zavře se i okno.
+  const alone = (t: ViewTab) =>
+    t.kind === 'footing' && s.windows.length > 1 && windowTabs(s, index).length < 2;
+  const close = (t: ViewTab) => {
+    if (!alone(t)) return closeTab(s, index, t, pick);
+    activate(s, 1 - index);
+    setLayout(s, 1);
+  };
   return { tabs: windowTabs(s, index), current: currentTab(s, w), pick, close };
 }

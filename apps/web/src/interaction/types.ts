@@ -50,6 +50,7 @@ export type ToolId =
   | 'slab'
   | 'footing'
   | 'footingPad'
+  | 'footingOpening'
   | 'roof'
   | 'dormer'
   | 'roofWindow'
