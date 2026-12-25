@@ -5,6 +5,7 @@ import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import type { Migrations } from './migrate.ts';
 import { displayV16toV17 } from '../style/migrate-v157.ts';
+import { displayV17toV18 } from '../style/migrate-v169.ts';
 
 export const DEV_STEPS: Migrations = {
   // 110 → 111 (vývojová fáze, bez převodu): Editor 2D ED2 – bloky `blocks` (prázdné), vlastník kresby `block`,
@@ -184,4 +185,10 @@ export const DEV_STEPS: Migrations = {
   // 168 → 169 (bez převodu): základy Z4 – typ má nepovinný zemnicí pásek `earthStrip` a izolaci `cover`, pas sklopené řezy,
   // vývody, izolaci ručně a posuny poznámek, vazba popisky `link` místo `spot` a polohu `along`.
   168: (data) => data,
+  // 169 → 170 (bez převodu – jen verze nastavení zobrazení 18): NZ6 – kóty, písmo, razítko místnosti, výškové kóty
+  // a popisky terénu jsou položky kresby stylu a pohledu; dřívější pole stylu přestanou působit.
+  169: (data) => {
+    const display = data['display'] as Record<string, unknown> | undefined;
+    return display ? { ...data, display: { ...displayV17toV18(display), schemaVersion: 18 } } : data;
+  },
 };
