@@ -291,6 +291,14 @@ def('konzoleV', () => zed([22, 50].map((x) => D(`M${x} 27v18c0 -10 -4 -14 -12 -1
 def('trny', () => zed(naZdi(34, 'g') + [16, 30, 46, 60].map((x) => L(x + 3, 30, x - 5, 36, 'tubd')).join('')));
 def('hacky', () => R(6, 4, 64, 52, 'gf') + [20, 38, 56].map((x) => E(x, 20, 3, 3, 'nf') + D(`M${x} 22v8c0 6 -7 6 -7 0`, 'tubn')).join(''));
 def('vesLista', () => R(6, 4, 64, 52, 'gf') + R(12, 17, 52, 6, 'nf', 1.4) + [20, 32, 44, 56].map((x) => D(`M${x} 23v5c0 4 -5 4 -5 0`, 'tubn')).join(''));
+/* Čalounění: celá deska × samostatný panel, výplň mezery mezi kusy */
+const korpusC = (f) => { const q = O(13, 56, 0.4); return L(1, 56, 75, 56, 'flr') + q.box(0, 0, 0, 92, 56, 112, 'g') + f(q); };
+def('calDeska', () => korpusC((q) => calo('kosoctverce', ...q.p(2, 0, 110), 88 * 0.4, 108 * 0.4, 0.9)));
+def('calPanel', () => korpusC((q) => q.box(22, -10, 42, 50, 10, 50, 'n') + calo('kosoctverce', ...q.p(22, -10, 92), 50 * 0.4, 50 * 0.4, 0.8)));
+const mezipic = (f) => { const q = O(3, 55, 0.31), s = (x) => q.box(x, 0, 0, 44, 45, 150, 'g') + q.ln([x, 0, 75], [x + 44, 0, 75], 'th'); return L(1, 55, 75, 55, 'flr') + s(0) + f(q) + s(156); };
+def('sedakMezi', () => mezipic((q) => q.box(44, 0, 34, 112, 45, 12, 'c')));
+def('operakMezi', () => mezipic((q) => q.box(44, 37, 46, 112, 8, 70, 'c') + calo('svisle', ...q.p(44, 37, 116), 112 * 0.31, 70 * 0.31, 0.8) + q.box(44, 0, 36, 112, 37, 10, 'g')));
+def('panelZed', () => R(4, 3, 68, 47, 'wall') + L(1, 50, 75, 50, 'flr') + R(30, 13, 26, 26, 'ns', 2) + calo('kosoctverce', 26, 10, 26, 26, 0.9));
 def('zrcadlo', () => R(6, 4, 64, 52, 'gf') + R(22, 9, 32, 42, 'gla') + shine(22, 9, 32, 42) + [[27, 9], [49, 9], [27, 51], [49, 51]].map(([x, y]) => R(x - 2, y - 1.5, 4, 3, 'nf')).join(''));
 def('policka', () => { const q = O(16, 34, 0.36); return R(6, 4, 64, 52, 'gf') + q.box(0, -40, 0, 124, 40, 7, 'n'); });
 def('kolecka', () => { const q = O(12, 44, 0.36); return q.box(0, 0, 0, 120, 62, 92, 'g') + [15, 52].map((x) => R(x - 1.5, 44, 7, 4, 'ns') + E(x + 2, 51, 4.6, 4.6, 'nf') + E(x + 2, 51, 1.5, 1.5, 'nt')).join('') + L(1, 56, 75, 56, 'flr'); });

@@ -35,20 +35,20 @@ const DESKA = ['name', 'role', 'orientation', 'x', 'y', 'z', 'length', 'width', 
 
 const MAPA: Readonly<Record<string, Entry>> = {
   // Vznik kusu
-  'Skříň na míru, prázdný korpus': etapa(3),
+  'Skříň na míru, prázdný korpus': etapa(4),
   'Šablony skříní (šatní, dvířka, komoda, podkrovní, regál, kuchyňské, pod dřez)': page(
     'sablony',
     ...['doors', 'wardrobe', 'attic', 'kitchen-base', 'kitchen-sink', 'chest', 'open-back'].map(
       (k) => `cm-template-${k}`,
     ),
   ),
-  'Stoly: pracovní, jídelní, kulatý, konferenční': etapa(3),
-  Lavice: etapa(3),
-  'Židle a křesla': etapa(3),
-  'Ostatní předměty': etapa(3),
-  'Pult se zvýšenou deskou (`cabinet.addLedge`)': etapa(3),
-  'Volná deska na podpěrách (`cabinet.createTop`)': etapa(3),
-  'Police na konzolích, plovoucí, šatní deska': etapa(3),
+  'Stoly: pracovní, jídelní, kulatý, konferenční': etapa(4),
+  Lavice: etapa(4),
+  'Židle a křesla': etapa(4),
+  'Ostatní předměty': etapa(4),
+  'Pult se zvýšenou deskou (`cabinet.addLedge`)': etapa(4),
+  'Volná deska na podpěrách (`cabinet.createTop`)': etapa(4),
+  'Police na konzolích, plovoucí, šatní deska': etapa(4),
   'Sestava, šatní stěna': etapa(6),
   'Moje atypy: vložit': page('sablony', 'cm-atyps'),
   'Moje atypy: uložit': [page('sablony', 'cm-save'), set('ulozit', 'cm-save-atyp', 'cab-save-type-ok')],
@@ -137,7 +137,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
   'Profil hrany po stranách': [fn('desky', 'hrana'), props('bok', 'edge-profile-0', 'edge-profile-3')],
   'Ohýbaná deska, ohyb jen části hrany (`fromAt/toAt`)': [fn('desky', 'ohyb'), page('ohyby', 'bent-add')],
   'Latě a lamely': [fn('desky', 'lamely'), page('ohyby', 'slats-add')],
-  'Trojúhelníková podpěra (`addBoard triangle`)': etapa(2),
+  'Trojúhelníková podpěra (`addBoard triangle`)': etapa(3),
   'Profil po dráze': [fn('desky', 'listaD'), page('profil', 'profile-part-add')],
   'Profil kolem korpusu': [page('listy', 'cm-profile'), page('sokl', 'cm-profile')],
   'Rozměry, poloha, název, role, natočení, dekor, hrana': props(
@@ -152,6 +152,13 @@ const MAPA: Readonly<Record<string, Entry>> = {
   ],
   // Čalounění a doplňky
   'Šest vzorů, vlastní vzor z AI': [fn('calouneni', ...VZORY), { sel: 'bok', ids: ['cm-group-calouneni'] }],
+  '**Čalouněný panel s vlastní mírou na libovolnou desku a stranu**': etapa(2),
+  'Panel: přichycení, míry od hran, otočení, souměrně podle osy': etapa(2),
+  'Panel: řada a mřížka s mezerou, vyplnit desku': etapa(2),
+  'Panel: přesunout na jinou desku nebo jiný kus': etapa(2),
+  'Panel na stěnu místnosti': etapa(2),
+  'Jiný tvar panelu od AI': etapa(2),
+  'Sedák a opěrák mezi skříně, šířka z mezery': etapa(2),
   'Pěna, pole, rozteč, odsazení, potah, strana desky': po(['cm-group-calouneni', 'cm-fn-ca_hladke'], {
     sel: 'bok',
     ids: ['fitting-U-side', 'fitting-U-thickness', 'fitting-U-cols', 'fitting-U-inset-top'],
@@ -164,11 +171,11 @@ const MAPA: Readonly<Record<string, Entry>> = {
     fn('kovani', 'hacky', 'vesLista', 'zrcadlo', 'policka'),
     of('celo', 'hacky', 'vesLista', 'zrcadlo'),
   ],
-  'Totéž na bok a příčku': etapa(2),
-  'Kolečka a nožky pod dno (`addFitting caster / foot`)': etapa(2),
+  'Totéž na bok a příčku': etapa(3),
+  'Kolečka a nožky pod dno (`addFitting caster / foot`)': etapa(3),
   'LED pásek': etapa(7),
-  'Elektrická zásuvka v boku': etapa(4),
-  'Vlastní nebo knihovní předmět přímo v editoru skříně a stolu': etapa(4),
+  'Elektrická zásuvka v boku': etapa(2),
+  'Vlastní nebo knihovní předmět přímo v editoru skříně a stolu': etapa(2),
   'Průchodka, blok zásuvek, zásuvka pod desku, žlab': stul(
     fn('doplnky', 'pruchodka', 'blokZas', 'zasPod', 'zlab'),
   ),
@@ -220,7 +227,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
     stul(fn('deskaSt', 'hrana')),
     stul(page('deskaSt', 'table-width', 'table-depth', 'table-height')),
   ],
-  'Tloušťka desky': etapa(3),
+  'Tloušťka desky': etapa(4),
   'Materiály, označení a poloha stolu': stul(set(null, 'cm-set-materialy', 'cm-set-poloha')),
   'Podnož: rám, čtyři nohy, centrální, X, lichoběžník, z AI': stul(
     page(
@@ -232,14 +239,14 @@ const MAPA: Readonly<Record<string, Entry>> = {
     stul(page('podnoz', 'table-profile')),
     stul(po(['table-base-tpl:x-frame'], page('podnoz', 'table-base-count'))),
   ],
-  'Jiný profil podnože': etapa(3),
-  'Odsazení podnože od konců a od boků': etapa(3),
+  'Jiný profil podnože': etapa(4),
+  'Odsazení podnože od konců a od boků': etapa(4),
   // Díly z AI
   'Knihovna vlastních tvarů s obrázky': page('aidily', 'cm-ai-library'),
-  'Ruční umístění dílu na libovolnou desku a stranu': etapa(4),
-  'Míry, poloha od hran, otočení, zrcadlení': etapa(4),
-  'Počet s roztečí, souměrně podle osy': etapa(4),
-  'Vymodelovat slovy a skicou': etapa(4),
+  'Ruční umístění dílu na libovolnou desku a stranu': etapa(2),
+  'Míry, poloha od hran, otočení, zrcadlení': etapa(2),
+  'Počet s roztečí, souměrně podle osy': etapa(2),
+  'Vymodelovat slovy a skicou': etapa(2),
   'Úprava tvaru po částech': 'mimo',
   // Sestava, pracovní deska, vestavby
   'Přidat kus, skříň z půdorysu, připojit sestavu': etapa(6),
@@ -281,6 +288,14 @@ describe(T, () => {
     const names = rows().map((r) => r.name);
     expect(names.length).toBeGreaterThan(90);
     expect(Object.keys(MAPA).sort()).toEqual([...names].sort());
+  });
+
+  it(`${T}: čísla čekajících etap souhlasí s dokumentem`, () => {
+    const wrong = rows().filter((r) => {
+      const e = MAPA[r.name];
+      return typeof e === 'object' && 'etapa' in e && e.etapa !== Number.parseInt(r.stage);
+    });
+    expect(wrong.map((r) => `${r.name}: ${r.stage}`)).toEqual([]);
   });
 
   it(`${T}: co dnes editor umí, nesmí čekat na další etapu`, () => {

@@ -1,5 +1,5 @@
 // Díly z AI a Šablony a atypy: dnešní cesty (Knihovna › Vlastní šablony, šablony rozdělení skříně, Moje atypy).
-// Výběr dílu a místo na desce přidá etapa 4.
+// Výběr dílu a místo na desce přidá etapa 2.
 import { CABINET_TEMPLATES, type Cabinet } from '@bim-light/core';
 import { OWN_TEMPLATES_CAT, setFurnitureUi } from '../../../session/furniture-library-state.ts';
 import { openLibrary } from '../../../session/library-state.ts';

@@ -1,7 +1,7 @@
 // Složí maketu do jednoho souboru index.html: node docs/navrh-menu-nabytku/sestav.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 const f = (n) => readFileSync(new URL(n, import.meta.url), 'utf8');
-const stavy = [['prehled', 'Nic nevybráno'], ['prihradka', 'Přihrádka'], ['pricka', 'Příčka'], ['tyc', 'Šatní tyč'], ['calouneni', 'Čalounění'], ['novy', 'Nový kus'], ['stul', 'Stůl'], ['dily', 'Díly z AI'], ['umisteni', 'Umístěný díl'], ['ai', 'AI modeluje'], ['sestava', 'Sestava']];
+const stavy = [['prehled', 'Nic nevybráno'], ['prihradka', 'Přihrádka'], ['pricka', 'Příčka'], ['tyc', 'Šatní tyč'], ['calouneni', 'Čalounění'], ['calpanel', 'Panel na boku'], ['mezi', 'Sedák mezi skříněmi'], ['novy', 'Nový kus'], ['stul', 'Stůl'], ['dily', 'Díly z AI'], ['umisteni', 'Umístěný díl'], ['ai', 'AI modeluje'], ['sestava', 'Sestava']];
 writeFileSync(new URL('index.html', import.meta.url), `<!DOCTYPE html>
 <html lang="cs">
 <head>

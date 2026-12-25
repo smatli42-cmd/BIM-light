@@ -1,4 +1,4 @@
-// Skupiny stolu: Deska stolu, Podnož a Doplňky desky z dnešních polí (podobu z makety jim dá etapa 3).
+// Skupiny stolu: Deska stolu, Podnož a Doplňky desky z dnešních polí (podobu z makety jim dá etapa 4).
 import { AccessoryList, TableBase, TableSizes } from '../../cabinet-editor/TableProps.tsx';
 import { GROUPS, type GroupId } from '../catalog.ts';
 import type { MenuCtx } from '../ctx.ts';

@@ -1,12 +1,14 @@
 # Levý panel nábytku – schválená maketa
 
-Stav: **schváleno 26. 12. 2026.** Staví se po etapách (oddíl 5) za přepínačem `?flags=nabytek-menu`.
+Stav: **schváleno 26. 12. 2026.** Staví se po etapách (oddíl 5) za přepínačem `?flags=nabytek-menu`. Téhož dne doplněn
+čalouněný panel (oddíl 1 bod 9), ten uživatel zatím neviděl.
 
 - Klikací maketa: https://claude.ai/artifact/7FUZSXscvHUP3mV2zeiho8 (soukromá). Totéž v repu:
   `docs/navrh-menu-nabytku/index.html`, skládá se příkazem `node docs/navrh-menu-nabytku/sestav.mjs`.
 - Zdroje: `kresby.js` obrázky funkcí, `data.js` co je ve které skupině, `plocha.js` kresba a náhled pod kurzorem,
   `panel.js` panel, `ovladani.js` klikání, `style.css` tokeny z `docs/prirucka-vzhledu.md`.
-- Přímý odkaz na stav: `#pricka`, `#stul-podnoz`, `#prehled-calouneni`, `#spolecny`, `#pricdil`, široká podoba `#pricka-siroky`.
+- Přímý odkaz na stav: `#pricka`, `#stul-podnoz`, `#prehled-calouneni`, `#spolecny`, `#pricdil`, `#calpanel`, `#mezi`,
+  `#pricka-calPanel`, široká podoba `#pricka-siroky`.
 
 ## 1. Jak panel funguje
 
@@ -23,6 +25,16 @@ Stav: **schváleno 26. 12. 2026.** Staví se po etapách (oddíl 5) za přepína
    skica → návrh → uložit a umístit. Ruční 3D modelování v návrhu není.
 7. **Úzká paleta ikon** zůstává jen jako rychlá zkratka; každá její funkce má místo v panelu.
 8. **Široká podoba** má skupiny vlevo jako seznam a stránku vpravo, obrázky po čtyřech.
+9. **Čalounění má nahoře volbu: Celá deska, nebo Panel.** Celá deska = dosavadní chování. Panel = samostatný kus
+   s vlastní mírou (výchozí 400 × 400 × 60), stejné vzory. Vzor i míry jdou změnit předem i potom.
+   - *Kam:* kterákoli deska kteréhokoli kusu (bok, příčka, dvířka, záda, police, strop, dno, deska stolu, opěrák)
+     z obou stran a stěna místnosti. Deska se ukáže čelem, kus a desku mění pole „Na čem drží“.
+   - *Přichycení:* hrany desky, její osy, hrany a osy sousedních panelů. Čárkovaná čára ukáže, čeho se panel chytil.
+   - *Potom:* odstupy od čtyř hran, řada a mřížka s mezerou, otočení, souměrně podle osy, Vyplnit desku,
+     Přesunout jinam (na jinou desku i jiný kus).
+   - *Další panel* převezme míry předchozího. Jiný tvar vymodeluje AI („Jiný tvar panelu od AI“).
+10. **Sedák a opěrák mezi skříně:** klik do mezery mezi dvěma kusy, šířka se převezme z mezery a drží se jí. Výška
+    sedu, hloubka a tloušťka jsou pole. Obrázky jsou v Čalounění i ve Společných dílech sestavy.
 
 ## 2. Soupis funkcí
 
@@ -33,18 +45,18 @@ Kde dnes: **P** panel, **V** vlastnosti po vybrání dílce, **I** úzká paleta
 
 | Funkce | Dnes | V novém panelu | E |
 | --- | --- | --- | --- |
-| Skříň na míru, prázdný korpus | O nástroj | Nový kus › Skříně | 3 |
-| Šablony skříní (šatní, dvířka, komoda, podkrovní, regál, kuchyňské, pod dřez) | O knihovna, P Šablona | Nový kus › Skříně; Přidat › Šablony a atypy | 3 |
-| Stoly: pracovní, jídelní, kulatý, konferenční | O knihovna | Nový kus › Stoly | 3 |
-| Lavice | – (jen složit, asi 8 kliků) | Nový kus › Sezení, pulty | 3 |
-| Židle a křesla | O Předmět (v knihovně je kategorie prázdná) | Nový kus › Sezení, pulty | 3 |
-| Ostatní předměty | O Předmět | Nový kus › Sestavy › Předměty | 3 |
-| Pult se zvýšenou deskou (`cabinet.addLedge`) | AI | Nový kus › Sezení, pulty | 3 |
-| Volná deska na podpěrách (`cabinet.createTop`) | AI | Nový kus › Sezení, pulty | 3 |
-| Police na konzolích, plovoucí, šatní deska | O knihovna | Nový kus › Sezení, pulty | 3 |
+| Skříň na míru, prázdný korpus | O nástroj | Nový kus › Skříně | 4 |
+| Šablony skříní (šatní, dvířka, komoda, podkrovní, regál, kuchyňské, pod dřez) | O knihovna, P Šablona | Nový kus › Skříně; Přidat › Šablony a atypy | 4 |
+| Stoly: pracovní, jídelní, kulatý, konferenční | O knihovna | Nový kus › Stoly | 4 |
+| Lavice | – (jen složit, asi 8 kliků) | Nový kus › Sezení, pulty | 4 |
+| Židle a křesla | O Předmět (v knihovně je kategorie prázdná) | Nový kus › Sezení, pulty | 4 |
+| Ostatní předměty | O Předmět | Nový kus › Sestavy › Předměty | 4 |
+| Pult se zvýšenou deskou (`cabinet.addLedge`) | AI | Nový kus › Sezení, pulty | 4 |
+| Volná deska na podpěrách (`cabinet.createTop`) | AI | Nový kus › Sezení, pulty | 4 |
+| Police na konzolích, plovoucí, šatní deska | O knihovna | Nový kus › Sezení, pulty | 4 |
 | Sestava, šatní stěna | O výběr více kusů | Nový kus › Sestavy | 6 |
-| Moje atypy: vložit | O knihovna | Nový kus › Sestavy; Šablony a atypy | 3 |
-| Moje atypy: uložit | D | Šablony a atypy; Nastavit › Uložit do knihovny | 3 |
+| Moje atypy: vložit | O knihovna | Nový kus › Sestavy; Šablony a atypy | 4 |
+| Moje atypy: uložit | D | Šablony a atypy; Nastavit › Uložit do knihovny | 4 |
 | Správa knihovny, složky, přenos mezi projekty | O knihovna | zůstává v okně Knihovna – je to správa souborů, ne úprava kusu; vede tam „Spravovat díly…“ | – |
 
 ### Vnitřek
@@ -95,33 +107,40 @@ Kde dnes: **P** panel, **V** vlastnosti po vybrání dílce, **I** úzká paleta
 | --- | --- | --- | --- |
 | Libovolný dílec ve skříni | V, jen při zavřeném editoru | Desky a tvary › Volná deska; role a natočení v Nastavit | 1 |
 | Rozdělit desku | I Na plochu | Desky a tvary; výběr desky | 1 |
-| Otvor, výřez, výřez pro sifon | I Na plochu, V | Desky a tvary; výběr desky | 2 |
-| Výřez podle tvaru předmětu | V | Desky a tvary | 2 |
-| Vlastní obrys v Editoru 2D | V | Desky a tvary; výběr desky | 2 |
-| Profil hrany po stranách | V | Desky a tvary; výběr desky | 2 |
+| Otvor, výřez, výřez pro sifon | I Na plochu, V | Desky a tvary; výběr desky | 3 |
+| Výřez podle tvaru předmětu | V | Desky a tvary | 3 |
+| Vlastní obrys v Editoru 2D | V | Desky a tvary; výběr desky | 3 |
+| Profil hrany po stranách | V | Desky a tvary; výběr desky | 3 |
 | Ohýbaná deska, ohyb jen části hrany (`fromAt/toAt`) | P Podrobnosti; AI | Desky a tvary | 5 |
 | Latě a lamely | P Podrobnosti | Desky a tvary | 5 |
-| Trojúhelníková podpěra (`addBoard triangle`) | AI | Desky a tvary | 2 |
+| Trojúhelníková podpěra (`addBoard triangle`) | AI | Desky a tvary | 3 |
 | Profil po dráze | P Podrobnosti | Desky a tvary | 5 |
 | Profil kolem korpusu | P Podrobnosti | Lišty a šikmina; Sokl a nohy | 5 |
-| Rozměry, poloha, název, role, natočení, dekor, hrana | V | Nastavit desku | 2 |
-| Zámek ruční úpravy | I | Nastavit desku; Nastavit › Zámky | 2 |
-| Smazat, obnovit smazané | I, D | koš v hlavě panelu; Nastavit › Zámky | 2 |
+| Rozměry, poloha, název, role, natočení, dekor, hrana | V | Nastavit desku | 3 |
+| Zámek ruční úpravy | I | Nastavit desku; Nastavit › Zámky | 3 |
+| Smazat, obnovit smazané | I, D | koš v hlavě panelu; Nastavit › Zámky | 3 |
 
 ### Čalounění a doplňky
 
 | Funkce | Dnes | V novém panelu | E |
 | --- | --- | --- | --- |
-| Šest vzorů, vlastní vzor z AI | V po vybrání desky | Čalounění; výběr desky | 2 |
-| Pěna, pole, rozteč, odsazení, potah, strana desky | V | Nastavit čalounění | 2 |
-| Konzole L, ohýbaná, vlastní z AI, skryté trny | V text | Doplňky; výběr police | 2 |
-| Háčky, věšáková lišta, zrcadlo, polička na čelo | V text | Doplňky; výběr čela | 2 |
-| Totéž na bok a příčku | – | Doplňky; výběr boku a příčky | 2 |
-| Kolečka a nožky pod dno (`addFitting caster / foot`) | AI | Sokl a nohy | 2 |
+| Šest vzorů, vlastní vzor z AI | V po vybrání desky | Čalounění; výběr desky | 3 |
+| **Čalouněný panel s vlastní mírou na libovolnou desku a stranu** | – | Čalounění › Panel | 2 |
+| Panel: přichycení, míry od hran, otočení, souměrně podle osy | – | náhled v kresbě; Nastavit panel | 2 |
+| Panel: řada a mřížka s mezerou, vyplnit desku | – | Nastavit panel › Řada a mřížka | 2 |
+| Panel: přesunout na jinou desku nebo jiný kus | – | Nastavit panel › Na čem drží, Přesunout jinam | 2 |
+| Panel na stěnu místnosti | – | Čalounění › Panel na stěnu | 2 |
+| Jiný tvar panelu od AI | O editor šablon | Čalounění › Panel | 2 |
+| Sedák a opěrák mezi skříně, šířka z mezery | – | Čalounění; Společné díly sestavy | 2 |
+| Pěna, pole, rozteč, odsazení, potah, strana desky | V | Nastavit čalounění | 3 |
+| Konzole L, ohýbaná, vlastní z AI, skryté trny | V text | Doplňky; výběr police | 3 |
+| Háčky, věšáková lišta, zrcadlo, polička na čelo | V text | Doplňky; výběr čela | 3 |
+| Totéž na bok a příčku | – | Doplňky; výběr boku a příčky | 3 |
+| Kolečka a nožky pod dno (`addFitting caster / foot`) | AI | Sokl a nohy | 3 |
 | LED pásek | – | Doplňky; výběr police | 7 |
-| Elektrická zásuvka v boku | O Předmět v půdorysu | Doplňky | 4 |
-| Vlastní nebo knihovní předmět přímo v editoru skříně a stolu | – (jen v půdorysu) | Doplňky › Předmět; stůl › Doplňky desky | 4 |
-| Průchodka, blok zásuvek, zásuvka pod desku, žlab | V u stolu | Doplňky; stůl › Doplňky desky | 3 |
+| Elektrická zásuvka v boku | O Předmět v půdorysu | Doplňky | 2 |
+| Vlastní nebo knihovní předmět přímo v editoru skříně a stolu | – (jen v půdorysu) | Doplňky › Předmět; stůl › Doplňky desky | 2 |
+| Průchodka, blok zásuvek, zásuvka pod desku, žlab | V u stolu | Doplňky; stůl › Doplňky desky | 4 |
 
 ### Sokl, lišty, šikmina, nastavení
 
@@ -148,25 +167,25 @@ Kde dnes: **P** panel, **V** vlastnosti po vybrání dílce, **I** úzká paleta
 
 | Funkce | Dnes | V novém panelu | E |
 | --- | --- | --- | --- |
-| Deska obdélník, kruh | V text | Deska stolu | 3 |
-| Deska se zaoblenými rohy, vlastní obrys | V Tvar dílce | Deska stolu | 3 |
-| Rozměry a hrana | V | Deska stolu; Nastavit | 3 |
-| Tloušťka desky | AI | Deska stolu | 3 |
-| Materiály, označení a poloha stolu | – v panelu chybí | Nastavit | 3 |
-| Podnož: rám, čtyři nohy, centrální, X, lichoběžník, z AI | V | Podnož; Díly z AI | 3 |
-| Profil (3 druhy) a počet podnoží | V text | Podnož | 3 |
-| Jiný profil podnože | AI | Podnož › Jiný… | 3 |
-| Odsazení podnože od konců a od boků | AI jednou hodnotou | Podnož › Rozměry | 3, 7 |
+| Deska obdélník, kruh | V text | Deska stolu | 4 |
+| Deska se zaoblenými rohy, vlastní obrys | V Tvar dílce | Deska stolu | 4 |
+| Rozměry a hrana | V | Deska stolu; Nastavit | 4 |
+| Tloušťka desky | AI | Deska stolu | 4 |
+| Materiály, označení a poloha stolu | – v panelu chybí | Nastavit | 4 |
+| Podnož: rám, čtyři nohy, centrální, X, lichoběžník, z AI | V | Podnož; Díly z AI | 4 |
+| Profil (3 druhy) a počet podnoží | V text | Podnož | 4 |
+| Jiný profil podnože | AI | Podnož › Jiný… | 4 |
+| Odsazení podnože od konců a od boků | AI jednou hodnotou | Podnož › Rozměry | 4, 7 |
 
 ### Díly z AI
 
 | Funkce | Dnes | V novém panelu | E |
 | --- | --- | --- | --- |
-| Knihovna vlastních tvarů s obrázky | O Vlastní šablony | Díly z AI | 4 |
-| Ruční umístění dílu na libovolnou desku a stranu | AI (`item.place`), jen vnější strana | Díly z AI: plocha, náhled, přichycení | 4 |
-| Míry, poloha od hran, otočení, zrcadlení | O předmět v půdorysu | Nastavit díl | 4 |
-| Počet s roztečí, souměrně podle osy | – | Nastavit díl | 4 |
-| Vymodelovat slovy a skicou | AI přes most, O editor šablon | Díly z AI › Nechat AI vymodelovat… | 4 |
+| Knihovna vlastních tvarů s obrázky | O Vlastní šablony | Díly z AI | 2 |
+| Ruční umístění dílu na libovolnou desku a stranu | AI (`item.place`), jen vnější strana | Díly z AI: plocha, náhled, přichycení | 2 |
+| Míry, poloha od hran, otočení, zrcadlení | O předmět v půdorysu | Nastavit díl | 2 |
+| Počet s roztečí, souměrně podle osy | – | Nastavit díl | 2 |
+| Vymodelovat slovy a skicou | AI přes most, O editor šablon | Díly z AI › Nechat AI vymodelovat… | 2 |
 | Úprava tvaru po částech | O editor šablon | zůstává v editoru šablon; z panelu „Upravit slovy“ a „Spravovat díly…“ | – |
 
 ### Sestava, pracovní deska, vestavby
@@ -199,16 +218,18 @@ a úprava tvaru po částech v editoru šablon.
 | Lavice s polstrováním | asi 8, bez šablony | 4: Nábytek, Sezení, Lavice, místo |
 | Police k jedné příčce | 3–4, začíná jen v ikonách | 3: příčka, Deska vlevo, výška |
 | Čalounění desky | 4 přes textovou nabídku | 3: deska, Čalounění, vzor |
+| Čalouněný čtverec na bok skříně | nejde | 4: bok, Čalounění, Panel, místo |
+| Sedák mezi dvě skříně | nejde | 3: Čalounění, Sedák mezi skříně, mezera |
 | Podnož od AI na stůl | 1 z vlastností stolu | 2: Podnož, obrázek |
 | Ozdobný díl od AI na příčku | nejde | 4: příčka, Díly z AI, díl, místo |
 
 ### Co návrh napravuje navíc
 
 - Stůl ukazuje celou paletu skříně a její příkazy končí chybou „je stůl – nemá korpus“. Nově má stůl vlastní
-  skupiny i zkratky, kde nic takového není (E3).
-- Stůl se vkládá do počátku podlaží. Nově na místo kliknutí (E3).
-- Židle jsou v jiném nástroji než ostatní nábytek. Nově na stejném místě (E3).
-- Stoly a uložené atypy nemají náhled. Nově má obrázek každý druh (E3).
+  skupiny i zkratky, kde nic takového není (E4).
+- Stůl se vkládá do počátku podlaží. Nově na místo kliknutí (E4).
+- Židle jsou v jiném nástroji než ostatní nábytek. Nově na stejném místě (E4).
+- Stoly a uložené atypy nemají náhled. Nově má obrázek každý druh (E4).
 - Nápověda `nabytek.md` a `stoly.md` popisuje staré rozhraní. Přepisuje se v každé etapě s tím, co mění.
 
 ## 3. Průzkum praxe
@@ -240,7 +261,7 @@ od hran. Z toho vychází zúžená nabídka a umístění dílů z AI.
 
 1. Přidat a Nastavit jsou dvě záložky, ne jeden dlouhý seznam. Dosavadních osm skupin z 17. 12. se do nich rozdělí.
 2. Otevřená je vždy jedna skupina. Na okně 1366 × 768 se většina vejde celá;
-   nejdelší (nastavení čalounění) se posune asi o půl výšky.
+   nejdelší (Čalounění s volbou Panel) se posune asi o výšku okna.
 3. Úzká paleta ikon zůstává jako zkratka s deseti nejčastějšími funkcemi.
 4. Smazat je koš v hlavě panelu, na stejném místě u každé vybrané věci.
 5. Usazení dvířek je ve Vzhledu čel, profil kolem korpusu v Lištách, protože se nastavují pro celou skříň.
@@ -248,19 +269,27 @@ od hran. Z toho vychází zúžená nabídka a umístění dílů z AI.
 7. Díl z AI drží na ploše dílce a jede s ním. Řada a souměrnost jsou samostatné kusy, ne nový druh dílu.
    Hostitel se dá změnit i dodatečně („Na čem drží“).
 8. Posuvné dveře mají vlastní stránku, protože zakrývají celou skříň, ne jednu přihrádku.
-9. Obrázky mají stejný jazyk jako dnes: šedé stojí, modré se přidá. Nakreslené jsou znovu, ve stejném pohledu.
+9. Řada a mřížka panelů je jeden kus s počtem, na menší desce pole ubere. Přidávání pole nehne levým horním rohem.
+10. Pod sedákem mezi skříněmi je deska 18 mm, jde vypnout. Bez ní by sedák neměl na čem ležet.
+11. Opěrák se postaví na výšku sedu, pokud v mezeře sedák je. V jedné mezeře je nejvýš jeden sedák a jeden opěrák.
+12. „Vyplnit desku“ nahradí panely, které na stejné straně desky už jsou.
+13. Obrázky mají stejný jazyk jako dnes: šedé stojí, modré se přidá. Nakreslené jsou znovu, ve stejném pohledu.
 
 ## 5. Etapy (každá asi jeden den práce Code)
 
 | E | Co přinese | Soubory | Formát dat |
 | --- | --- | --- | --- |
 | **1** | Kostra Přidat / Nastavit, výběr zúží nabídku, celý Vnitřek, deska k příčce, zdvojení, srovnat, hledání | `cabinet-panel/CabinetPanel.tsx`, `groups*.tsx`, nové `add-panel.tsx`, `pics-add-*.tsx`; `cabinet-editor/face-tool.ts`, `editor-input.ts`, `palette-groups.ts` | ne |
-| **2** | Čalounění, doplňky i na bok a příčku, výřezy a hrany obrázkem; Nastavit desku | `cabinet-editor/EditorProps.tsx`, `UpholsteryFields.tsx`, `FittingProps.tsx`, `BoardShape.tsx`; `cabinet-panel/upholstery-tiles.tsx` | ne |
-| **3** | Nový kus nábytku, stoly obrázkem s vlastní paletou, lavice, pult, volná deska, židle | `ui/furniture/FurnitureMenu.tsx`, `cabinet-editor/TableProps.tsx`, `CabinetIntro.tsx`; jádro `cabinet/table-templates.ts` a šablony lavice a pultu | ne (lavice a pult = šablony z dnešních dílů) |
-| **4** | Díly z AI: knihovna, ruční umístění na každou desku s náhledem, předměty v editoru, otočení, zrcadlení, počet, „Nechat AI vymodelovat…“ | `ui/library/furniture/OwnTemplates.tsx`, `ui/item`, nový nástroj na ploše editoru; jádro `item/side-face.ts`, `commands/item/place.ts` | nejspíš ne, viz oddíl 6 |
+| **2** | Umístění dílů a čalouněný panel. Díly z AI: knihovna, ruční umístění na každou desku s náhledem, předměty v editoru, otočení, zrcadlení, počet, „Nechat AI vymodelovat…“. Čalounění › Panel na každou desku, na jiný kus a na stěnu, řada a mřížka, sedák a opěrák mezi skříně | `ui/library/furniture/OwnTemplates.tsx`, `ui/item`, nový nástroj na ploše editoru; jádro `item/side-face.ts`, `commands/item/place.ts`; pro panel `cabinet-editor/UpholsteryFields.tsx`, `cabinet-panel/upholstery-tiles.tsx`, `ui/assembly-editor/SharedDetail.tsx` | podle jádra panelu, viz oddíl 6 |
+| **3** | Čalounění celé desky, doplňky i na bok a příčku, výřezy a hrany obrázkem; Nastavit desku | `cabinet-editor/EditorProps.tsx`, `UpholsteryFields.tsx`, `FittingProps.tsx`, `BoardShape.tsx`; `cabinet-panel/upholstery-tiles.tsx` | ne |
+| **4** | Nový kus nábytku, stoly obrázkem s vlastní paletou, lavice, pult, volná deska, židle | `ui/furniture/FurnitureMenu.tsx`, `cabinet-editor/TableProps.tsx`, `CabinetIntro.tsx`; jádro `cabinet/table-templates.ts` a šablony lavice a pultu | ne (lavice a pult = šablony z dnešních dílů) |
 | **5** | Čela, vzhled, úchytky, sokl, lišty, šikmina a tyč s řezem v nové podobě; materiály, kóty, výpisy | `cabinet-panel/groups-fronts.tsx`, `groups-look.tsx`, `groups-shape.tsx`, `groups-adv.tsx`, `sliding.tsx`, `cabinet-editor/RailProfile.tsx` | ne |
 | **6** | Sestava, pracovní deska a vestavby obrázkem | `ui/assembly-editor/AssemblyPanel.tsx`, `AssemblyWorktops.tsx`, `SharedDetail.tsx`, `cabinet-editor/SpaceAppliance.tsx` | ne |
 | **7** | Nové funkce: výklop a sklopná dvířka, LED pásek, nohy a podnož z AI pro skříň, lavici a sestavu, různé odsazení podnože | jádro `cabinet/types.ts`, `fronts.ts`, `fittings.ts`, `legs.ts`, `item-template/furniture-part.ts` | **ano**, jedno zvýšení čísla |
+
+Pořadí od 26. 12.: umístění dílů a panel (původně etapa 4) jde hned po etapě 1, potom čalounění a doplňky (původně 2)
+a stoly (původně 3). Čísla v soupisu i v oddílu 6 jsou už nová. Etapa 2 je proti původní delší; když se nevejde do dne,
+půjde sedák a opěrák mezi skříně zvlášť.
 
 Každá etapa jde za jeden společný přepínač `?flags=`. Starý panel zůstává, dokud nejsou hotové etapy 1 až 6.
 Obrázky, na které ještě nedošlo, vedou do dnešních polí, takže se mezi etapami nic neztratí.
@@ -270,14 +299,21 @@ Obrázky, na které ještě nedošlo, vedou do dnešních polí, takže se mezi 
 - **Hotové, chybí jen ovládání** (etapy 1 až 6): výsuvné police, různé zásuvky, kolečka a nožky, trojúhelníková
   podpěra, volná deska, zvýšená deska pultu, rozpětí polic, ohyb části hrany, rohy pracovní desky, digestoř, kóty
   po dílcích, výkres samotné skříně, nový a smazaný styl čela, klipy lišty, profil podnože a tloušťka desky stolu.
-- **Doplňky na bok a příčku (E2):** háčky a lišta se dnes počítají jen na přední plochu desky. Doplnit stranu desky
+- **Doplňky na bok a příčku (E3):** háčky a lišta se dnes počítají jen na přední plochu desky. Doplnit stranu desky
   (u čalounění už je) a výpočet na bočních plochách. Nepovinný údaj, ověřit, zda zvedne číslo formátu.
-- **Lavice a pult (E3):** chybí šablony. Lavice = skříňka, opěrák a dvě čalounění; pult = skříňka a zvýšená deska.
+- **Lavice a pult (E4):** chybí šablony. Lavice = skříňka, opěrák a dvě čalounění; pult = skříňka a zvýšená deska.
 - **Pracovní deska na jediné skříňce (E6):** program sestavu založí sám, uživatel ji nemusí řešit.
-- **Díl z AI na ploše (E4):** `item.place` umí svislou plochu dílce, ale jen vnější stranu a bez otočení v ploše.
+- **Díl z AI na ploše (E2):** `item.place` umí svislou plochu dílce, ale jen vnější stranu a bez otočení v ploše.
   Doplnit otočení (úhel už v datech je) a vnitřní stranu. Vnitřní strana je nová volba, ověřit, zda zvedne číslo
   formátu. Míry dílu jsou parametry kusu, zvětšit jde hned. Počet a souměrnost = několik kusů jedním krokem Zpět.
-- **Zaoblený a vlastní tvar desky stolu (E3):** obrys dílce jádro umí. Ověřit, že ho změna rozměrů stolu nepřepíše;
+- **Čalouněný panel (E2):** jádro dělá samostatně session panel-kamkoli, o formátu dat rozhodne ona. Maketa potřebuje:
+  - kus s vlastní šířkou, výškou, tloušťkou, vzorem a potahem; čalounění je dnes vlastnost desky, ne samostatný kus,
+  - hostitele = dílec kteréhokoli kusu a jeho stranu, nebo stěnu místnosti; při posunu hostitele jede panel s ním,
+  - polohu od hran, úhel v ploše, počet vedle sebe a nad sebou, mezeru, souměrnost podle osy,
+  - změnu hostitele příkazem, i na jiný kus, a řádek ve výpisu (kus, míry, látka).
+- **Sedák a opěrák mezi skříně (E2):** kus mezi dvěma sousedy, šířka se počítá z mezery, dokud ji uživatel nepřepíše.
+  Určit, co se stane, když mezera zanikne nebo se jeden soused smaže (návrh: míra zůstane a program to ohlásí).
+- **Zaoblený a vlastní tvar desky stolu (E4):** obrys dílce jádro umí. Ověřit, že ho změna rozměrů stolu nepřepíše;
   kdyby přepsala, bude tvar součástí stolu a formát dat se zvýší o 1.
 - **Výklop (E7):** pant má dnes jen stranu vlevo a vpravo. Doplnit nahoře a dole, značku v pohledu a otevření ve 3D.
 - **LED pásek (E7):** nový druh doplňku na desce, délka podle desky, řádek ve výpisu.
@@ -291,4 +327,5 @@ Obrázky, na které ještě nedošlo, vedou do dnešních polí, takže se mezi 
 
 Snímky všech stavů a stránek skupin na 1366 × 768 (světlý vzhled), vybrané stavy v širokém panelu, v tmavém
 vzhledu a na šířce 390 a 720 bodů. Žádný text není oříznutý a stránka se neposouvá do strany. Skript klikl postupně na
-563 tlačítek panelu bez chyby. Soupis byl porovnán s podrobným soupisem koordinátora z 25. 12. (kód main 3a2fc3b31). Kresba na ploše je zjednodušená: ukazuje náhled a přichycení, ne přesné chování programu.
+585 tlačítek panelu bez chyby. Soupis byl porovnán s podrobným soupisem koordinátora z 25. 12. (kód main 3a2fc3b31). Nové stavy panelu a sedáku
+prošly stejnou kontrolou 26. 12. a dalším průchodem 291 tlačítek. Kresba na ploše je zjednodušená: ukazuje náhled a přichycení, ne přesné chování programu.

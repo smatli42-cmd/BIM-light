@@ -18,6 +18,10 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
 2. Vlastní pole skupiny = nová stránka v `groups/` a jeden řádek v `GROUP_PAGES`.
 3. V `soupis.test.tsx` vyměň `etapa(n)` za místo v panelu.
 
+Čísla etap jsou podle nového pořadí (2 = umístění dílů a čalouněný panel, 3 = čalounění a doplňky, 4 = nový kus
+a stoly). Skupina Čalounění dostane v etapě 2 nahoře volbu *Celá deska / Panel*: dnešní obsah stránky (`groups/on-board.tsx`)
+je celý část *Celá deska*. *Výkres atypu* a *Kóty skříní po dílcích* se podle `docs/kontrola-menu.md` 5 nevracejí.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Police sedne na výšku kliknutí** (střed desky), ostatní ručně umístěné zůstanou stát. Rovnoměrně je rozmístí
@@ -36,7 +40,7 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
 9. **Do vnitřku se vkládá v pohledu Čelo**; zapnutí nástroje na něj samo přepne.
 10. **Zdvojit příčku** zdvojí všechny příčky téže řady: model drží zdvojení u celého dělení (formát dat se v etapě
     neměnil). Zdvojit jen jednu by chtělo změnu formátu.
-11. **Vzory čalounění a doplňky bez vybrané desky** jen řeknou, co nejdřív kliknout (klik rovnou na desku přidá etapa 2).
+11. **Vzory čalounění a doplňky bez vybrané desky** jen řeknou, co nejdřív kliknout (klik rovnou na desku přidá etapa 3).
 
 ## Maketa × program (1366 × 768)
 
@@ -54,5 +58,5 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
 | Nastavit přihrádku | shoda | navíc *Rovnoměrná* a *Obsah* (počet polic, délka zásuvek), aby se neztratila dnešní pole |
 | Široký panel: seznam vlevo, stránka vpravo | shoda | – |
 | Úzká paleta zkratek | shoda | zkratka, která na vybranou věc nejde, je šedá; LED u stolu přidá etapa 7 |
-| Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty, stůl | dnešní pole v nové kostře | podobu z makety dostanou etapy 3, 5 a 6 |
-| Díly z AI, Šablony a atypy | rozcestník do dnešních míst | etapy 3 a 4 |
+| Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty, stůl | dnešní pole v nové kostře | podobu z makety dostanou etapy 4, 5 a 6 |
+| Díly z AI, Šablony a atypy | rozcestník do dnešních míst | etapy 2 a 4 |
