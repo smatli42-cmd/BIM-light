@@ -17,8 +17,8 @@ import { projectSetGeoreference } from '../project/storey.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { check, DAY } from './params.ts';
-import { checkNear, siteOf, surveyOf, withSources } from './shared.ts';
-import { EDGE_FIELDS, NUMBERS, READING_FIELDS, surveyFrom } from './survey-params.ts';
+import { checkNear, siteOf, surveyOf, withEdges, withSources } from './shared.ts';
+import { edgesFrom, EDGE_FIELDS, NUMBERS, READING_FIELDS, surveyFrom } from './survey-params.ts';
 
 const ASKS: Readonly<Record<SurveyAsk, string>> = {
   columns: 'V souboru nepoznám souřadnice Y a X. Zadej columns.',
@@ -56,19 +56,22 @@ interface ImportParams extends Omit<SurveyReading, 'format'> {
   readonly fetched: string;
   readonly sourceId?: Id;
   readonly georef?: Georeference;
+  readonly edges?: boolean;
 }
 
-/** Zaměření z textu souboru; `old` = Načíst znovu. */
-function readInto(model: Model, p: ImportParams, old: PointSource | undefined, newId: IdGenerator): PointSource {
-  const { text, file, fetched, sourceId: _s, georef: _g, ...reading } = p;
+/** Zaměření a hrany z textu souboru; `old` = Načíst znovu. */
+function readInto(model: Model, p: ImportParams, old: PointSource | undefined, newId: IdGenerator) {
+  const { text, file, fetched, sourceId: _s, georef: _g, edges: _e, ...reading } = p;
+  const oldEdges = old ? (model.site?.terrain?.breaklines ?? []).filter((l) => l.sourceId === old.id) : [];
   const saved = old && { ...old.reading };
   const doc = opened(text);
   check(layersProblem(reading.layers));
   if (saved && saved.format !== doc.format) fail('invalid', 'Soubor je jiného druhu než dosavadní. Vlož ho jako nový.'); // prettier-ignore
-  const r = readSurvey(doc, { reading: { ...saved, ...reading }, ground: groundOf(model.site?.terrain), old: old?.points ?? [] }); // prettier-ignore
+  const r = readSurvey(doc, { reading: { ...saved, ...reading }, ground: groundOf(model.site?.terrain), old: old?.points ?? [], oldEdges }); // prettier-ignore
   if (r.ask) fail('invalid', ASKS[r.ask]);
   const made = surveyFrom({ ...surveyData(r, file), fetched, ...(old?.shiftZ && { shiftZ: old.shiftZ }) }, newId);
-  return old ? { ...made, id: old.id, origin: old.origin } : made;
+  const source: PointSource = old ? { ...made, id: old.id, origin: old.origin } : made;
+  return { source, edges: p.edges === false ? null : edgesFrom(r.edges, source.id, newId, oldEdges) };
 } // prettier-ignore
 
 export const terrainImportSurvey = defineCommand<ImportParams>({
@@ -76,27 +79,28 @@ export const terrainImportSurvey = defineCommand<ImportParams>({
   label: 'Vložit zaměření',
   description:
     'Vloží zaměření geodeta ze souboru TXT, CSV (číslo, Y, X, výška, kód) nebo 2D DXF s výškou napsanou u bodu a spojí ' +
-    'ho s okolím z ČÚZK. Bez terénu ho založí. sourceId = Načíst znovu (stejné čtení, opravy bodů zůstanou). Nejasné ' +
+    'ho s okolím z ČÚZK. Čáry na hladinách edges se stanou terénními hranami (terrain.breaklines). Bez terénu ho založí. sourceId = Načíst znovu (stejné čtení, opravy bodů zůstanou). Nejasné ' +
     'body čekají (terrain.surveyIssues). Před vložením ukáže přečtení terrain.readSurvey.',
   group: 'Terén',
-  params: S.object({ ...FILE_FIELDS, file: { type: 'string', description: 'jméno souboru' }, fetched: DAY, sourceId: S.id, georef: projectSetGeoreference.params }, ['text', 'file', 'fetched']), // prettier-ignore
+  params: S.object({ ...FILE_FIELDS, file: { type: 'string', description: 'jméno souboru' }, fetched: DAY, sourceId: S.id, georef: projectSetGeoreference.params, edges: { type: 'boolean', description: 'vložit i terénní hrany, zídky a obrubníky z čar s výškou; výchozí ano' } }, ['text', 'file', 'fetched']), // prettier-ignore
   run(model, p, ctx) {
     const georef = p.georef ?? model.project.georef;
     const old = p.sourceId === undefined ? undefined : surveyOf(siteOf(model).terrain, p.sourceId);
-    const source = readInto(model, p, old, ctx.newId);
+    const { source, edges } = readInto(model, p, old, ctx.newId);
+    const withLines = (m: Model) => checked(edges ? withEdges(m, source.id, edges) : m);
     if (!isPlaced(georef)) fail('invalid', 'Projekt nemá polohu v S-JTSK – zadej georef');
     checkNear(georef, source);
     const placed = { ...model, project: { ...model.project, georef: { ...georef } } };
     if (!model.site?.terrain) {
       const terrain: Terrain = { id: ctx.newId(), status: 'existing', sources: [source] };
       const site = { ...(model.site ?? { id: ctx.newId(), parcels: [], images: [] }), terrain };
-      return { model: checked({ ...placed, site }), created: [terrain.id, source.id] };
+      return { model: withLines({ ...placed, site }), created: [terrain.id, source.id] };
     }
     const site = siteOf(model);
     const sources = old
       ? site.terrain.sources.map((s) => (s.id === old.id ? source : s))
       : [...site.terrain.sources, source];
-    return { model: checked(withSources(placed, site, sources)), ...(!old && { created: [source.id] }) };
+    return { model: withLines(withSources(placed, site, sources)), ...(!old && { created: [source.id] }) };
   },
 });
 

@@ -9,6 +9,7 @@ import { keyOf, readDxfFile } from '../../dxf/read.ts';
 import { DxfError, type DxfFile, type Rec } from '../../dxf/types.ts';
 import { need, numOf, pointOf, strOf } from '../../dxf/values.ts';
 import { median } from './coords.ts';
+import { heightLookup, type HeightLookup } from './dxf-heights.ts';
 
 export type MarkKind = 'point' | 'block' | 'cross' | 'circle';
 export type TextKind = 'dec' | 'decOther' | 'int' | 'frac' | 'text';
@@ -16,6 +17,8 @@ export type RowKind = MarkKind | TextKind | 'lines' | 'dims';
 
 export interface Mark extends Vec2 {
   readonly z: number;
+  /** Vložení bloku s atributy; jeho texty mají stejné číslo. */
+  readonly insert?: number;
   readonly row: string;
 }
 export interface DrawText extends Vec2 {
@@ -27,9 +30,12 @@ export interface DrawText extends Vec2 {
   readonly deg: number;
   readonly row: string;
   readonly attribute: boolean;
+  readonly insert?: number;
 }
 export interface DrawLine {
   readonly points: readonly Vec2[];
+  /** Skutečné výšky vrcholů (m), když je výkres má; vrchol bez výšky null. */
+  readonly zs?: readonly (number | null)[];
   readonly row: string;
 }
 /** Obsah jednoho druhu v jedné hladině; klíč „hladina|druh“. */
@@ -58,9 +64,17 @@ interface RawText extends Omit<DrawText, 'row'> {
   readonly layer: string;
 }
 interface Raw {
-  readonly marks: { x: number; y: number; z: number; layer: string; kind: MarkKind; name?: string }[];
+  readonly marks: {
+    x: number;
+    y: number;
+    z: number;
+    layer: string;
+    kind: MarkKind;
+    name?: string;
+    insert?: number;
+  }[];
   readonly texts: RawText[];
-  readonly shapes: { shape: DraftShape; layer: string }[];
+  readonly shapes: { shape: DraftShape; layer: string; z?: HeightLookup }[];
   readonly dims: Map<string, number>;
 }
 
@@ -73,6 +87,7 @@ class Reader {
   readonly raw: Raw = { marks: [], texts: [], shapes: [], dims: new Map() };
   private readonly used = new Map<string, number>();
   private count = 0;
+  private inserts = 0;
 
   constructor(private readonly file: DxfFile) {
     for (const r of file.entities)
@@ -103,14 +118,22 @@ class Reader {
     else if (r.type !== 'ATTDEF' && r.type !== 'HATCH') this.shapes(r, m, layer);
   }
 
-  private mark(m: Affine, p: Vec2, z: number, layer: string, kind: MarkKind, name?: string) {
-    this.raw.marks.push({ ...applyTo(m, p), z, layer, kind, ...(name && { name }) });
+  private mark(
+    m: Affine,
+    p: Vec2,
+    z: number,
+    layer: string,
+    kind: MarkKind,
+    more: { name?: string; insert?: number } = {},
+  ) {
+    this.raw.marks.push({ ...applyTo(m, p), z, layer, kind, ...more }); // prettier-ignore
   }
 
-  private shapes(r: Rec, m: Affine, layer: string) {
+  private shapes(r: Rec, m: Affine, layer: string, insert?: number) {
+    const z = heightLookup(r, m);
     const turn = (Math.atan2(m.b, m.a) * 180) / Math.PI;
     for (const s of entityShapes(r) ?? []) {
-      if (s.kind !== 'text') this.raw.shapes.push({ shape: mapAffine(s, m), layer });
+      if (s.kind !== 'text') this.raw.shapes.push({ shape: mapAffine(s, m), layer, ...(z && { z }) });
       else
         this.raw.texts.push({
           ...applyTo(m, s.at),
@@ -120,6 +143,7 @@ class Reader {
           deg: degOf(r) + turn,
           layer,
           attribute: r.type === 'ATTRIB',
+          ...(insert !== undefined && { insert }),
         });
     }
   }
@@ -130,9 +154,10 @@ class Reader {
     const attribs = r.children.filter((a) => a.type === 'ATTRIB' && strOf(a, 1)?.trim());
     const flip = isFlipped(r) ? FLIP : IDENTITY;
     const at = applyTo(flip, pointOf(r, 10));
-    for (const a of attribs) this.shapes(a, m, (strOf(a, 8) ?? layer).trim());
+    const own = attribs.length ? ++this.inserts : undefined;
+    for (const a of attribs) this.shapes(a, m, (strOf(a, 8) ?? layer).trim(), own);
     if (attribs.length || (this.used.get(name) ?? 0) >= 3)
-      this.mark(m, at, numOf(r, 30, 0), layer, 'block', name);
+      this.mark(m, at, numOf(r, 30, 0), layer, 'block', { name, ...(own && { insert: own }) });
     else if (block && depth < 5) {
       const put = [translate(at.x, at.y), flip, rotate(numOf(r, 50, 0)), scale(numOf(r, 41, 1), numOf(r, 42, 1)), translate(-block.base.x, -block.base.y)]; // prettier-ignore
       this.walk(block.records, put.reduce(compose, m), layer, depth + 1);
@@ -225,7 +250,7 @@ export function readDrawing(text: string): DrawingContent {
     return key;
   };
   const at = (p: Vec2) => ({ x: p.x * unit, y: p.y * unit });
-  const marks = single([...raw.marks, ...got.marks], unit).map((m) => ({ ...at(m), z: m.z * unit, row: add(m.layer, m.kind, m.name, m.name) })); // prettier-ignore
+  const marks = single([...raw.marks, ...got.marks], unit).map((m) => ({ ...at(m), z: m.z * unit, row: add(m.layer, m.kind, m.name, m.name), ...(m.insert && { insert: m.insert }) })); // prettier-ignore
   // Desetinná čísla jinou velikostí písma (kóty, popisy vrstevnic) jsou v hladině zvlášť.
   const sizes = new Map<string, number>();
   for (const layer of new Set(raw.texts.map((t) => t.layer)))
@@ -244,9 +269,12 @@ export function readDrawing(text: string): DrawingContent {
     };
   });
   const lines = got.rest
-    .map(({ shape, layer }) => ({ points: lineOf(shape).map(at), layer }))
-    .filter((l) => l.points.length > 1)
-    .map(({ points, layer }) => ({ points, row: add(layer, 'lines') }));
+    .map(({ shape, layer, z }) => ({ raw: lineOf(shape), layer, z }))
+    .filter((l) => l.raw.length > 1)
+    .map(({ raw: list, layer, z }): DrawLine => {
+      const zs = z && list.map((p) => z(p, unit));
+      return { points: list.map(at), row: add(layer, 'lines'), ...(zs?.some((v) => v !== null) && { zs }) };
+    });
   for (const [layer, n] of raw.dims) rows.set(`${layer}|dims`, { layer, kind: 'dims', count: n });
   return { marks, texts, lines, unit, rows: [...rows].map(([key, r]) => ({ key, ...r })) };
 }

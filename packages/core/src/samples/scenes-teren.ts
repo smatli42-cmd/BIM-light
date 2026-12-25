@@ -10,6 +10,9 @@ const [E0, N0] = [-700_100, -1_060_100];
 const SIDE = 101;
 const STEP = 2;
 
+/** Výška vymyšleného kopce v bodě S-JTSK. */
+export const hillAt = (e: number, n: number) => height(e - E0, n - N0);
+
 /** Výška vymyšleného kopce (m Bpv): svah asi 13 % k severozápadu s mírnými vlnami. */
 const height = (x: number, y: number) =>
   250.2 +
@@ -32,7 +35,7 @@ const parcel = (number: string, areaM2: number, pts: readonly (readonly [number,
 });
 
 /** Dům 11 × 8 m se sedlovou střechou uprostřed kopce. */
-function hillHouse(c: SampleContext) {
+export function hillHouse(c: SampleContext) {
   const typeId = Object.values(c.model.roofTypes).find((t) => t.name === 'Šikmá střecha, pálená krytina')?.id;
   const wallIds = c.run('wall.rectangle', {
     storeyId: c.storeyId,
@@ -153,7 +156,11 @@ export const TERRAIN_SURVEY: Sample = {
   build(c) {
     hillHouse(c);
     const [file] = sampleSurveyFiles();
-    c.run('terrain.importSurvey', { ...{ text: file?.text, file: file?.name }, fetched: '2026-12-25' });
+    c.run('terrain.importSurvey', {
+      ...{ text: file?.text, file: file?.name },
+      fetched: '2026-12-25',
+      edges: false,
+    });
     const list = c.model.site?.terrain?.sources.find((x) => x.kind === 'points')?.points ?? [];
     const moved = list.flatMap((p, i) => (p.issue === 'moved' ? [i] : []));
     c.run('terrain.acceptPoints', { points: moved });

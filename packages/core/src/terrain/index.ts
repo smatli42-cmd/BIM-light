@@ -14,6 +14,9 @@ export {
   type SurveyFile,
   type SurveyResult,
 } from './survey/read.ts';
+export { changeEdge, settledWalls, type EdgeChange } from './survey/edge-change.ts';
+export { breaklinesFrom } from './survey/edge-lines.ts';
+export { EdgeReader, edgesOver, TOLERANCE, type EdgeVertex, type ResolvedEdge } from './survey/edges.ts';
 export { accepted, changePoints, excluded, restored, waiting, withHeight } from './survey/decide.ts';
 export { joined } from './survey/join.ts';
 export { edgeSection, type EdgeSection } from './survey/edge-section.ts';
@@ -22,7 +25,7 @@ export type { ContentRow, DrawingContent, DrawText, RowKind } from './survey/dxf
 export { typoFix, checkPoints, type Ground } from './survey/checks.ts';
 export { compareWith, type Compared } from './survey/compare.ts';
 export { heightOf, isSurvey, isUsed, surveyBox, surveysOf } from './survey/points.ts';
-export { BLEND, MAX_EDGE, surveyTin, terrainMesh } from './survey/surface.ts';
+export { BLEND, MAX_EDGE, surveyTin, terrainEdges, terrainMesh } from './survey/surface.ts';
 export type { Tin } from './survey/tin.ts';
 export { houseShape, type HouseShape } from './house-place.ts';
 export { Field } from './field.ts';

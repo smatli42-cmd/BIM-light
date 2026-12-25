@@ -1,6 +1,7 @@
 // Rozhodnutí uživatele při Načíst znovu (navrh-teren T1c 13): opravené, potvrzené a vyřazené body se přenesou podle
 // čísla bodu, jinak podle polohy.
 import type { SurveyPoint } from '../survey-types.ts';
+import { headAndFoot } from './decide.ts';
 
 const key = (p: SurveyPoint) => `${Math.round(p.e * 20)} ${Math.round(p.n * 20)}`;
 const place = (p: SurveyPoint) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => `${Math.round(p.e * 20) + i} ${Math.round(p.n * 20) + j}`)); // prettier-ignore
@@ -11,6 +12,7 @@ function carried(p: SurveyPoint, old: SurveyPoint): SurveyPoint {
   // Kód bodu, který uživatel vypnul, platí i pro dřív potvrzené body.
   if (p.state === 'excluded') return p;
   if (old.from === 'manual') return { ...plain, z: old.z, from: 'manual', checked: true };
+  if (old.low !== undefined && p.other) return headAndFoot(p);
   // Ze dvou výšek platí tatáž z dvojice, i když geodet čísla změnil.
   if (old.other && p.other) return { ...plain, z: old.z === old.other.z ? p.other.z : p.z, checked: true };
   // Potvrzená výška platí, dokud ji geodet v souboru nezmění; stovky a posun se berou z nového čtení.

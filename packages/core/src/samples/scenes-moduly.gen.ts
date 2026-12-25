@@ -166,6 +166,7 @@ export * as scenes_strechy from './scenes-strechy.ts';
 export * as scenes_stresni_okna from './scenes-stresni-okna.ts';
 export * as scenes_strop_strecha from './scenes-strop-strecha.ts';
 export * as scenes_tab_karta from './scenes-tab-karta.ts';
+export * as scenes_teren_hrany from './scenes-teren-hrany.ts';
 export * as scenes_teren from './scenes-teren.ts';
 export * as scenes_tram_v_rezu from './scenes-tram-v-rezu.ts';
 export * as scenes_trasovani from './scenes-trasovani.ts';

@@ -70,14 +70,15 @@ function codepage(b: Uint8Array, high: string): string {
 
 const ascii = (b: Uint8Array, n: number) => String.fromCharCode(...b.subarray(0, n));
 
+export const DWG_ADVICE =
+  'Soubor je DWG, ten program číst neumí. Převeď ho na DXF (ODA File Converter, LibreCAD nebo AutoCAD › Uložit jako DXF).';
+export const isDwg = (head: string): boolean => /^AC\d{4}/.test(head);
+
 /** Soubor, který textovým DXF není, dostane radu, co s ním. */
 function checkKind(b: Uint8Array) {
   if (b.length > DXF_LIMITS.size) tooBig(b.length);
   const head = ascii(b, 22);
-  if (/^AC\d{4}/.test(head))
-    throw new DxfError(
-      'Soubor je DWG, ten program číst neumí. Převeď ho na DXF (ODA File Converter, LibreCAD nebo AutoCAD › Uložit jako DXF).',
-    );
+  if (isDwg(head)) throw new DxfError(DWG_ADVICE);
   if (head.startsWith('AutoCAD Binary DXF'))
     throw new DxfError('Soubor je binární DXF. Ulož výkres znovu jako textové (ASCII) DXF.');
 }

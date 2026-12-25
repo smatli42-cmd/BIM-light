@@ -1,14 +1,22 @@
 // Soubor od geodeta → zaměření (navrh-teren 3.2): společná cesta okna, příkazu i AI. Co program nepozná jistě,
 // vrátí jako otázku (`ask`) nebo jako bod, který čeká; nic nedoplňuje potichu.
+import type { Breakline } from '../breakline-types.ts';
 import type { PointSource, SurveyPoint, SurveyReading } from '../survey-types.ts';
+import { DWG_ADVICE, isDwg } from '../../dxf/decode.ts';
+import { DxfError } from '../../dxf/types.ts';
 import { insideCz } from '../cuzk/heights.ts';
 import { carryOver } from './carry.ts';
 import { checkPoints, mergeSame, type Ground } from './checks.ts';
 import { known, median, numberOf, placed, placingOf, valueOf, type Placing } from './coords.ts';
 import { readDrawing, type DrawingContent } from './dxf-content.ts';
+import { baseOf, type Based } from './base.ts';
+import { settledWalls } from './edge-change.ts';
+import { breaklinesFrom, type DrawnEdge } from './edge-lines.ts';
+import { edgesIn, onEdges } from './edges-in.ts';
 import { rejoined } from './join.ts';
 import { ENOUGH, pairDrawing, pointFor, type PairOptions, type Pairing } from './pair.ts';
 import { columnsOf, readTable, type SurveyTable } from './table.ts';
+import { MAX_SURVEY_POINTS } from './points.ts';
 import { thinned } from './thin.ts';
 
 /** Rozebraný soubor: čte se jednou, nastavení čtení se pak mění bez nového rozboru. */
@@ -24,6 +32,8 @@ export interface ReadOptions {
   readonly ground?: Ground | undefined;
   /** Dosavadní body: rozhodnutí uživatele se přenesou. */
   readonly old?: readonly SurveyPoint[];
+  /** Dosavadní hrany: druh, konce a zapsané výšky se přenesou. */
+  readonly oldEdges?: readonly Breakline[];
 }
 
 /** Na co se program musí zeptat, než jde pokračovat. */
@@ -44,6 +54,10 @@ export interface SurveyFacts {
 }
 export interface SurveyResult {
   readonly points: readonly SurveyPoint[];
+  /** Terénní hrany, které mají v souboru aspoň jednu výšku. */
+  readonly edges: readonly Breakline[];
+  /** Čáry, ze kterých hrany jsou; po rozhodnutí o bodech se z nich přečtou znovu. */
+  readonly drawn: readonly DrawnEdge[];
   readonly reading: SurveyReading;
   readonly facts: SurveyFacts;
   readonly ask?: SurveyAsk;
@@ -60,6 +74,7 @@ export const isDxf = (text: string): boolean =>
   /^\s*(?:999\s[^\n]*\n\s*)*0\s*\r?\n\s*SECTION/.test(text.slice(0, 2000));
 
 export function openSurvey(text: string): SurveyFile {
+  if (isDwg(text)) throw new DxfError(DWG_ADVICE);
   return isDxf(text)
     ? { format: 'dxf', drawing: readDrawing(text) }
     : { format: 'txt', table: readTable(text) };
@@ -99,7 +114,10 @@ function fromTable(t: SurveyTable, reading: SurveyReading): Draft[] {
 function fromDrawing(c: DrawingContent, p: Pairing): Draft[] {
   // Skutečné Z platí, když ho má většina bodů a výšky v textech nejsou.
   const marks = p.links.map((l) => c.marks[l.mark]);
-  const real = !p.offset && marks.filter((m) => m && Math.abs(m.z) > 0.5).length > marks.length * ENOUGH;
+  const real =
+    !p.offset &&
+    p.score < ENOUGH &&
+    marks.filter((m) => m && Math.abs(m.z) > 0.5).length > marks.length * ENOUGH;
   const out = p.links.map((l): Draft => {
     const m = c.marks[l.mark] as DrawingContent['marks'][number];
     const base = { pair: [m.x, m.y] as const, no: l.no === undefined ? '' : (c.texts[l.no]?.text ?? ''), mark: l.mark }; // prettier-ignore
@@ -129,37 +147,6 @@ function fromDrawing(c: DrawingContent, p: Pairing): Draft[] {
       return z === null ? [] : [{ pair: [at.x, at.y], no: '', z, from: 'text', text: t.text, issue: 'orphan', state: 'waiting', label: i }]; // prettier-ignore
     }),
   ];
-}
-
-/** Nejnižší výška v ČR je 115 m: co je níž, je zkrácené o stovky. */
-const LOWEST = 115;
-
-interface Based {
-  readonly add: (z: number, e: number, n: number) => number;
-  readonly base: number;
-  readonly ask: boolean;
-}
-
-function baseOf(list: readonly { z: number; e: number; n: number }[], o: ReadOptions): Based {
-  const fixed = o.reading?.base;
-  if (fixed !== undefined) return { add: () => fixed, base: fixed, ask: false };
-  const none = { add: () => 0, base: 0, ask: false };
-  if (!list.length || median(list.map((p) => p.z)) >= LOWEST) return none;
-  const hundreds = (z: number, e: number, n: number) => {
-    const g = o.ground?.(e, n);
-    return g === null || g === undefined ? null : Math.round((g - z) / 100) * 100;
-  };
-  const got = list.flatMap((p) => hundreds(p.z, p.e, p.n) ?? []);
-  if (got.length < Math.min(3, list.length)) return { ...none, ask: true };
-  const base = median(got);
-  // Svah přes celou stovku (299,5 → 300,8 psané 99.5 a 00.8): stovky podle místa.
-  const add = (z: number, e: number, n: number) => {
-    const own = hundreds(z, e, n) ?? base;
-    return z < 100 && Math.abs(own - base) === 100 && Math.abs((o.ground?.(e, n) ?? 0) - z - own) < 5
-      ? own
-      : base;
-  };
-  return { add, base, ask: false };
 }
 
 const codesOf = (points: readonly SurveyPoint[]) => {
@@ -197,7 +184,7 @@ export function readSurvey(file: SurveyFile, o: ReadOptions = {}): SurveyResult 
   const inside = at.map(([e, n]) => insideCz(e, n) && Math.hypot(e - me, n - mn) < FAR);
   if (!ask && !inside.includes(true)) ask = 'place';
   const heights = drafts.flatMap((d, i) => (inside[i] && d.z !== null ? [{ z: d.z, e: at[i]?.[0] as number, n: at[i]?.[1] as number }] : [])); // prettier-ignore
-  const based = baseOf(heights, o);
+  const based = baseOf(heights, { base: o.reading?.base, ground: o.ground });
   if (!ask && based.ask) ask = 'base';
   const raw = drafts.map((d, i): SurveyPoint | null => {
     if (!inside[i]) return null;
@@ -206,10 +193,12 @@ export function readSurvey(file: SurveyFile, o: ReadOptions = {}): SurveyResult 
     const up = (v: number) => round2(v + based.add(v, e, n));
     return { ...rest, e, n, z: z === null ? null : up(z), ...(otherZ && { other: { z: up(otherZ.z), text: otherZ.text } }) }; // prettier-ignore
   });
-  return finish({ raw, drafts, reading, pairing, ask, based, placing, file }, o);
+  const drawn = placing ? edgesIn(file, reading, placing, based, raw) : [];
+  return finish({ raw, drafts, reading, pairing, ask, based, placing, file, drawn }, o);
 }
 
 interface Work {
+  readonly drawn: readonly DrawnEdge[];
   readonly raw: readonly (SurveyPoint | null)[];
   readonly drafts: readonly Draft[];
   readonly reading: SurveyReading;
@@ -223,10 +212,11 @@ interface Work {
 function finish(w: Work, o: ReadOptions): SurveyResult {
   const list = w.raw.filter((p): p is SurveyPoint => p !== null);
   const { points: merged, doubled } = mergeSame(list);
-  const thin = thinned(merged);
+  const thin =
+    merged.length > MAX_SURVEY_POINTS ? thinned(merged, MAX_SURVEY_POINTS, onEdges(w.drawn, merged)) : merged;
   const fresh = thin ?? merged;
   // Nejdřív rozhodnutí uživatele: opravený bod se znovu nehlásí a sousedy nekazí.
-  const points = checkPoints(o.old ? carryOver(fresh, o.old) : fresh, o.ground);
+  const points = checkPoints(o.old ? carryOver(fresh, o.old) : fresh, o.ground, w.drawn.map((l) => l.vertices)); // prettier-ignore
   const place = (p: { e: number; n: number }) => `${Math.round(p.e * 100)} ${Math.round(p.n * 100)}`;
   const index = new Map(points.map((p, i) => [place(p), i]));
   const [ofMark, ofText] = [new Map<number, number>(), new Map<number, number>()];
@@ -239,6 +229,8 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
   const ask = w.ask ?? (thin ? undefined : 'many');
   const r: SurveyResult = {
     points,
+    edges: [],
+    drawn: w.drawn,
     add: w.based.add,
     reading: w.reading,
     facts: {
@@ -257,7 +249,9 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
     ofMark,
     ofText,
   };
-  return w.file.format === 'dxf' && o.old ? { ...r, points: rejoined(r, w.file.drawing, o.old) } : r;
+  const all = w.file.format === 'dxf' && o.old ? rejoined(r, w.file.drawing, o.old) : points;
+  const edges = breaklinesFrom(w.drawn, all, o.oldEdges);
+  return { ...r, points: settledWalls(all, edges), edges };
 }
 
 /** Zaměření připravené do příkazu. */

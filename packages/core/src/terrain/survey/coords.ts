@@ -16,6 +16,10 @@ export interface Placing {
   readonly order: 'yx' | 'xy';
   /** Čísla v souboru jsou záporná (výkres se severem nahoře). */
   readonly negative: boolean;
+  /** Znaménka obou čísel ve výkresu, když nejsou stejná. */
+  readonly signs?: readonly [first: number, second: number];
+  /** Výkres je zrcadlený (osy mají opačný smysl otáčení než mapa); souřadnice ho srovnají. */
+  readonly mirrored?: true;
   readonly shift?: readonly [y: number, x: number];
 }
 
@@ -46,18 +50,26 @@ export function placingOf(
     return { unit: 1, order: o.order ?? 'yx', negative: negative || !!o.drawing, shift: o.shift };
   }
   const got = fits(a, b);
-  return got && { ...got, order: o.order ?? got.order, negative };
+  if (!got) return null;
+  const order = o.order ?? got.order;
+  const [sa, sb] = [a < 0 ? -1 : 1, b < 0 ? -1 : 1] as const;
+  // Východ = −Y, sever = −X: prohozené osy nebo opačné znaménko jen u jedné otočí výkres naruby.
+  const mirrored = !!o.drawing && sa * sb * (order === 'yx' ? 1 : -1) < 0;
+  return {
+    ...got,
+    order,
+    negative,
+    ...(sa !== sb && { signs: [sa, sb] as const }),
+    ...(mirrored && { mirrored }),
+  };
 }
 
 /** Bod S-JTSK (m, východ a sever) z dvojice čísel. */
 export function placed(p: Placing, a: number, b: number): JtskPoint {
-  const sign = p.negative ? -1 : 1;
-  const [y, x] = p.order === 'yx' ? [a, b] : [b, a];
+  const [sa, sb] = p.signs ?? (p.negative ? [-1, -1] : [1, 1]);
+  const [y, x] = p.order === 'yx' ? [a * sa, b * sb] : [b * sb, a * sa];
   const round = (v: number) => Math.round(v * 1e4) / 1e4;
-  return [
-    round(-(sign * y * p.unit + (p.shift?.[0] ?? 0))),
-    round(-(sign * x * p.unit + (p.shift?.[1] ?? 0))),
-  ];
+  return [round(-(y * p.unit + (p.shift?.[0] ?? 0))), round(-(x * p.unit + (p.shift?.[1] ?? 0)))];
 }
 
 const NUMBER = /^[+-]?\d+(?:[.,]\d+)?$/;

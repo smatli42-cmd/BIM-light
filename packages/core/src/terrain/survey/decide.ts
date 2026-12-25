@@ -2,13 +2,20 @@
 // Načíst znovu (carry.ts).
 import type { SurveyPoint } from '../survey-types.ts';
 
-const plain = ({ issue: _i, state: _s, ...p }: SurveyPoint): SurveyPoint => p;
+const plain = ({ issue: _i, state: _s, low: _l, ...p }: SurveyPoint): SurveyPoint => p;
 
 /** Výška bodu; jedna z výšek v souboru zůstane „ze souboru“, jiná je zapsaná ručně. */
 export function withHeight(p: SurveyPoint, z: number): SurveyPoint {
   const own = p.z !== null && Math.abs(p.z - z) < 0.0005;
   const other = p.other !== undefined && Math.abs(p.other.z - z) < 0.0005;
   return { ...plain(p), z, checked: true, ...(!own && !other && { from: 'manual' as const }) };
+}
+
+/** Platí obě výšky bodu: vyšší je hlava zídky, nižší pata. */
+export function headAndFoot(p: SurveyPoint): SurveyPoint {
+  if (p.z === null || !p.other) return p;
+  const [low, z] = [Math.min(p.z, p.other.z), Math.max(p.z, p.other.z)];
+  return { ...plain(p), z, low, checked: true };
 }
 
 /** Bod platí, jak je; bez výšky potvrdit nejde. */

@@ -28,15 +28,19 @@ function mended(all: readonly SurveyPoint[], kept: ReadonlySet<SurveyPoint>): Se
   }
 }
 
-/** Zředí body pod strop; null = ani tak se nevejdou. Odchylka se měří vždy proti všem bodům ze souboru. */
-export function thinned(points: readonly SurveyPoint[], max = MAX_SURVEY_POINTS): SurveyPoint[] | null {
+/** Zředí body pod strop, body na hranách (`keep`) nikdy; null = ani tak se nevejdou. Odchylka se měří vždy proti všem bodům ze souboru. */
+export function thinned(
+  points: readonly SurveyPoint[],
+  max = MAX_SURVEY_POINTS,
+  keep: ReadonlySet<SurveyPoint> = new Set(),
+): SurveyPoint[] | null {
   if (points.length <= max) return [...points];
   // Rezerva na body, které se po kontrole vrátí.
   const goal = Math.floor(max * 0.95);
   let kept = new Set(points);
   for (let round = 0; kept.size > max && round < 8; round++) {
     const list = [...kept];
-    const base = list.filter((p, i) => (i + round) % 2 === 0 || !isUsed(p) || p.checked);
+    const base = list.filter((p, i) => (i + round) % 2 === 0 || !isUsed(p) || p.checked || keep.has(p));
     const mesh = meshOf(base);
     if (!mesh) return null;
     const stay = new Set(base);

@@ -13,7 +13,7 @@ import { terrainPhoto, type Terrain } from '../terrain/types.ts';
 import { groundOf } from '../commands/terrain/survey.ts';
 import { waiting } from '../terrain/survey/decide.ts';
 import { isUsed } from '../terrain/survey/points.ts';
-import { BLEND, MAX_EDGE, terrainMesh } from '../terrain/survey/surface.ts';
+import { BLEND, MAX_EDGE, terrainEdges, terrainMesh } from '../terrain/survey/surface.ts';
 import { comparedText, SURVEY_QUERIES } from './terrain-survey.ts';
 import { defineQuery } from './types.ts';
 
@@ -49,7 +49,7 @@ export const terrainSummary = defineQuery<Record<string, never>, unknown>({
   description:
     'Terén projektu: podklady (id, původ, den stažení, rozměr v m, rozteč, počet bodů), nejnižší a nejvyšší výška ' +
     '(m n. m.), počet parcel, letecký snímek a uvedení zdroje. U zaměření (kind points) i soubor, počet bodů v terénu ' +
-    'a čekajících, posun a rozdíl proti ČÚZK (againstCuzk). Bez terénu exists = false.',
+    'a čekajících, posun a rozdíl proti ČÚZK (againstCuzk), počet terénních hran a kolik čeká na výšku. Bez terénu exists = false.',
   group: 'Terén',
   params: S.object({}, []),
   run(m) {
@@ -71,6 +71,7 @@ export const terrainSummary = defineQuery<Record<string, never>, unknown>({
       }),
       ...(terrainMesh(t) && { blend: t.blend ?? BLEND, maxEdge: t.maxEdge ?? MAX_EDGE }),
       ...(t.surveyBoundary && { surveyBoundary: t.surveyBoundary }),
+      ...(t.breaklines && { breaklines: { count: t.breaklines.length, open: terrainEdges(t).filter((r) => r.state === 'open' || r.state === 'low').length } }), // prettier-ignore
       minBpv: range && round2(range.min),
       maxBpv: range && round2(range.max),
       parcels: m.site?.parcels.length ?? 0,

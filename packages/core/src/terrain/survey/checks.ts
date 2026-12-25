@@ -2,6 +2,7 @@
 // s nálezem čeká na rozhodnutí a do terénu nevstoupí; program číslo nikdy nedoplní sám.
 import type { SurveyPoint } from '../survey-types.ts';
 import { median } from './coords.ts';
+import { EdgeWalls } from './edge-cross.ts';
 import { PlaneHash } from './hash.ts';
 
 export type Ground = (e: number, n: number) => number | null;
@@ -10,11 +11,21 @@ const NEIGHBOURS = 6;
 /** Nejmenší odchylka (m), která je k řešení. */
 const LEAST = 0.8;
 
-/** Nejbližší body s výškou. */
-function around(hash: PlaneHash<SurveyPoint>, p: SurveyPoint, step: number): SurveyPoint[] {
+/**
+ * Nejbližší body s výškou na téže straně hran; málo jich = nic se neporovnává. Bod na hraně se měří s ostatními body
+ * téže hrany, body cizí hrany jsou zlom svahu a neporovnávají se.
+ */
+function around(hash: PlaneHash<SurveyPoint>, p: SurveyPoint, step: number, walls: EdgeWalls): SurveyPoint[] {
+  const own = walls.empty ? new Set<number>() : walls.on([p.e, p.n]);
+  const shares = (q: SurveyPoint) => [...walls.on([q.e, q.n])].some((l) => own.has(l));
+  const fits = (q: SurveyPoint) => {
+    if (own.size) return shares(q);
+    return !walls.on([q.e, q.n]).size && !walls.between([p.e, p.n], [q.e, q.n]);
+  };
+  const enough = own.size ? 3 : NEIGHBOURS;
   for (let r = step; r < step * 40; r *= 2) {
-    const got = hash.near(p.e, p.n, r).filter((q) => q !== p);
-    if (got.length < NEIGHBOURS) continue;
+    const got = hash.near(p.e, p.n, r).filter((q) => q !== p && (walls.empty || fits(q)));
+    if (got.length < enough) continue;
     const d = (q: SurveyPoint) => Math.hypot(q.e - p.e, q.n - p.n);
     return got.sort((a, b) => d(a) - d(b)).slice(0, NEIGHBOURS);
   }
@@ -44,7 +55,13 @@ export function mergeSame(points: readonly SurveyPoint[]): { points: SurveyPoint
   return { points: out, doubled };
 }
 
-export function checkPoints(points: readonly SurveyPoint[], ground?: Ground): SurveyPoint[] {
+/** `edges` = terénní hrany: skok výšky přes ně chyba není. */
+export function checkPoints(
+  points: readonly SurveyPoint[],
+  ground?: Ground,
+  edges: ConstructorParameters<typeof EdgeWalls>[0] = [],
+): SurveyPoint[] {
+  const walls = new EdgeWalls(edges);
   const known = points.filter((p) => p.z !== null && p.issue !== 'orphan' && p.state !== 'excluded');
   if (known.length < 4) return [...points];
   const [es, ns] = [known.map((p) => p.e), known.map((p) => p.n)];
@@ -62,7 +79,7 @@ export function checkPoints(points: readonly SurveyPoint[], ground?: Ground): Su
   const limit = Math.max(LEAST, 5 * median(all.map((v) => Math.abs(v - usual))));
   return points.map((p) => {
     if (p.checked || p.state === 'excluded') return p;
-    const list = around(hash, p, step);
+    const list = around(hash, p, step, walls);
     if (!list.length) return p;
     const near = Math.round(median(list.map((q) => q.z as number)) * 100) / 100;
     if (p.z === null) return { ...p, near };
@@ -71,7 +88,7 @@ export function checkPoints(points: readonly SurveyPoint[], ground?: Ground): Su
     let bad = Math.abs(p.z - near) > 3 * Math.max(spread > 5 ? LEAST : spread, LEAST);
     const mine = rest.get(p);
     const theirs = list.flatMap((q) => rest.get(q) ?? []);
-    if (mine !== undefined && theirs.length > 3) bad = Math.abs(mine - median(theirs)) > limit;
+    if (mine !== undefined && theirs.length > 2) bad = Math.abs(mine - median(theirs)) > limit;
     return bad ? { ...p, issue: 'suspect' as const, state: 'waiting' as const, near } : p;
   });
 }

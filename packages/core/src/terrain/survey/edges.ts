@@ -1,6 +1,7 @@
 // Výšky terénních hran (navrh-teren 3.2): plochá čára je dostane z bodů, které na ní leží, mezi nimi klesá rovnoměrně.
 // Za posledním známým bodem program výšku nehádá. Nic se neukládá – oprava bodu opraví i hranu.
 import type { Breakline, BreakVertex, EdgeHeightFrom } from '../breakline-types.ts';
+import type { SurveyPoint } from '../survey-types.ts';
 import type { Terrain } from '../types.ts';
 import { PlaneHash } from './hash.ts';
 import { lowSideOf, offsetLine } from './edge-side.ts';
@@ -252,3 +253,21 @@ export const edgePoints = (t: Terrain): EdgePoint[] =>
 /** O kolik je posunutý soubor, ze kterého hrana je. */
 export const shiftOf = (t: Terrain, l: Breakline): number =>
   surveysOf(t).find((s) => s.id === l.sourceId)?.shiftZ ?? 0;
+
+/** Body na zídce, u kterých čekají dvě výšky: platí obě, hlava a pata. */
+export function wallPoints(points: readonly SurveyPoint[], l: Breakline): number[] {
+  if (!isWall(l)) return [];
+  const at = new Map<EdgePoint, number>();
+  points.forEach((p, i) => {
+    if (p.state === 'waiting' && p.z !== null && p.other) at.set({ e: p.e, n: p.n, z: p.z }, i);
+  });
+  const hash: Hash = new PlaneHash([...at.keys()], 5, (p) => [p.e, p.n]);
+  return hitsOn(l.vertices, hash, l.tolerance ?? TOLERANCE).map((h) => at.get(h.p) as number);
+}
+
+/** Hrany nad body jednoho zaměření, bez posunu souboru (okno před vložením a čtení nanečisto). */
+export function edgesOver(points: readonly SurveyPoint[], lines: readonly Breakline[], ground: Ground | null = null): ResolvedEdge[] {
+  const list = points.filter(isUsed).map(({ e, n, z, low }): EdgePoint => ({ e, n, z, ...(low !== undefined && { low }) })); // prettier-ignore
+  const reader = new EdgeReader(list, ground);
+  return lines.map((l) => reader.resolve(l));
+} // prettier-ignore

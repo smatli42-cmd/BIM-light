@@ -1,5 +1,6 @@
 // Parametry zaměření v příkazech terénu a jejich převod do modelu (navrh-teren T1c).
-import type { IdGenerator } from '../../ids/index.ts';
+import type { Id, IdGenerator } from '../../ids/index.ts';
+import { BREAKLINE_KINDS, END_RULES, type Breakline } from '../../terrain/breakline-types.ts';
 import { COLUMN_ROLES, HEIGHT_FROMS, POINT_ISSUES, TEXT_ANCHORS } from '../../terrain/survey-types.ts';
 import type { PointSource, SurveyPoint, SurveyReading } from '../../terrain/survey-types.ts';
 import { isUsed } from '../../terrain/survey/points.ts';
@@ -18,7 +19,11 @@ export interface SurveyParams {
   readonly shiftZ?: number;
   readonly origin?: SiteOrigin;
   readonly fetched: string;
+  /** Terénní hrany ze souboru; u výměny bez nich zůstanou dosavadní. */
+  readonly edges?: readonly EdgeParams[];
 }
+/** Hrana bez id nebo s id dosavadní hrany, kterou nahradí. */
+export type EdgeParams = Omit<Breakline, 'id' | 'sourceId'> & { readonly id?: Id };
 
 export const NUMBERS = (description: string): JsonSchema => ({ type: 'array', minItems: 2, maxItems: 2, items: { type: 'number' }, description }); // prettier-ignore
 
@@ -35,6 +40,11 @@ export const READING_FIELDS: Readonly<Record<string, JsonSchema>> = {
   base: { type: 'number', description: 'kolik m přičíst ke zkráceným výškám (49.57 → 249,57: 200)' },
   shift: NUMBERS('kolik m přičíst ke zkráceným nebo místním souřadnicím [Y, X]'),
   skipCodes: { type: 'array', items: { type: 'string' }, description: 'kódy bodů, které do terénu nepatří' },
+  edgeCodes: {
+    type: 'array',
+    items: { type: 'string' },
+    description: 'kódy bodů, které v seznamu po sobě tvoří terénní hranu',
+  },
 };
 
 const READING: JsonSchema = {
@@ -52,6 +62,7 @@ const POINT: JsonSchema = S.object(
     from: S.enumOf(HEIGHT_FROMS, 'odkud výška je'),
     text: { type: 'string', description: 'původní znění výšky' },
     textAt: NUMBERS('místo ručně přiřazeného textu ve výkresu'),
+    low: { type: 'number', description: 'výška paty zídky v bodě; z je pak hlava' },
     other: S.object({ z: { type: 'number' }, text: { type: 'string' } }, ['z', 'text']),
     issue: S.enumOf(POINT_ISSUES, 'co není jasné'),
     near: { type: 'number', description: 'obvyklá výška sousedů' },
@@ -59,6 +70,35 @@ const POINT: JsonSchema = S.object(
     checked: { type: 'boolean', description: 'rozhodl uživatel' },
   },
   ['e', 'n'],
+);
+
+const VERTEX: JsonSchema = S.object(
+  { e: { type: 'number' }, n: { type: 'number' }, z: { type: 'number', description: 'výška v m Bpv, jen skutečná z výkresu nebo zapsaná' }, low: { type: 'number', description: 'dolní výška zídky' }, from: S.enumOf(['z', 'manual'], 'odkud výška je') },
+  ['e', 'n'],
+); // prettier-ignore
+
+/** Volby hrany společné pro příkazy hran i celé zaměření. */
+export const EDGE_OPTIONS = {
+  name: { type: 'string', description: 'jméno do seznamu' },
+  tolerance: { type: 'number', minimum: 0.001, maximum: 1, description: 'jak daleko smí bod od čáry ležet (m); výchozí 0,05' }, // prettier-ignore
+} satisfies Readonly<Record<string, JsonSchema>>;
+
+export const EDGE_KIND = S.enumOf(BREAKLINE_KINDS, 'slope = hrana svahu, wall = zídka, kerb = obrubník, none = jen podklad'); // prettier-ignore
+const RULE = S.enumOf(END_RULES, 'konec bez výšky: cut = uříznout, around = z okolních bodů');
+
+const EDGE: JsonSchema = S.object(
+  {
+    id: S.id,
+    kind: EDGE_KIND,
+    ...EDGE_OPTIONS,
+    vertices: { type: 'array', minItems: 2, items: VERTEX },
+    foot: { type: 'array', minItems: 2, items: VERTEX, description: 'druhá, dolní čára zídky' },
+    start: RULE,
+    end: RULE,
+    height: { type: 'number', description: 'výška zídky (m)' },
+    lowSide: S.enumOf(['left', 'right'], 'na které straně je níž'),
+  },
+  ['kind', 'name', 'vertices'],
 );
 
 export const SURVEY: JsonSchema = {
@@ -69,6 +109,11 @@ export const SURVEY: JsonSchema = {
       reading: READING,
       shiftZ: { type: 'number', description: 'posun výšek celého souboru (m)' },
       origin: ORIGIN,
+      edges: {
+        type: 'array',
+        items: EDGE,
+        description: 'terénní hrany ze souboru; jejich výšky se počítají z bodů na nich',
+      },
       fetched: DAY,
     },
     ['file', 'points', 'fetched'],
@@ -82,6 +127,17 @@ export const EDGE_FIELDS: Readonly<Record<string, JsonSchema>> = {
   blend: { type: 'number', minimum: 0, maximum: 100, description: 'pás kolem zaměření (m), kde se výškový rozdíl rozpustí; výchozí 10, 0 = bez úprav (schod)' }, // prettier-ignore
   maxEdge: { type: 'number', minimum: 1, maximum: 1000, description: 'nejdelší hrana trojúhelníku na okraji zaměření (m); výchozí 15' }, // prettier-ignore
 };
+
+/** Hrany zaměření do modelu; `old` = dosavadní hrany, jejichž id zůstane. */
+export function edgesFrom(
+  edges: readonly EdgeParams[],
+  sourceId: Id,
+  newId: IdGenerator,
+  old: readonly Breakline[] = [],
+): Breakline[] {
+  const known = new Set(old.map((l) => l.id));
+  return edges.map((l) => ({ ...l, id: l.id !== undefined && known.has(l.id) ? l.id : newId(), sourceId }));
+}
 
 export function surveyFrom(p: SurveyParams, newId: IdGenerator): PointSource {
   const points = p.points.map((q): SurveyPoint => {

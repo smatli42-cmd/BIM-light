@@ -1,7 +1,7 @@
 // Příkazy terénu etapy T1a (navrh-teren kap. 7): vložit, upravit, smazat a měnit zdroje. Stahování není příkaz –
 // data přinese průvodce nebo AI a projekt se mění až tady, jedním krokem Zpět.
 import type { Id, IdGenerator } from '../../ids/index.ts';
-import type { Georeference } from '../../model/types.ts';
+import type { Georeference, Model } from '../../model/types.ts';
 import { gridBox } from '../../terrain/grid.ts';
 import { isPlaced } from '../../terrain/place.ts';
 import type { Site, Terrain, TerrainSource } from '../../terrain/types.ts';
@@ -20,8 +20,9 @@ import {
   type ImageParams,
   type ParcelParams,
 } from './params.ts';
-import { checkNear, siteOf, sourceIndex, withSources } from './shared.ts';
-import { EDGE_FIELDS, SURVEY, surveyFrom, type SurveyParams } from './survey-params.ts';
+import { checkNear, siteOf, sourceIndex, withEdges, withSources } from './shared.ts';
+import { edgesFrom, EDGE_FIELDS, SURVEY, surveyFrom, type SurveyParams } from './survey-params.ts';
+import { BREAKLINE_COMMANDS } from './breaklines.ts';
 import { checked, SURVEY_COMMANDS } from './survey.ts';
 
 interface Around {
@@ -62,6 +63,13 @@ function sourceFrom(p: Added, newId: IdGenerator): TerrainSource {
 
 const createdSources = (p: Added, newId: IdGenerator): TerrainSource[] =>
   p.grid && p.survey ? [gridOf(p.grid, newId), surveyFrom(p.survey, newId)] : [sourceFrom(p, newId)];
+
+/** Hrany vloženého zaměření; výměna bez hran nechá dosavadní, jejich výšky se dopočítají z nových bodů. */
+function addedEdges(m: Model, p: Added, source: TerrainSource, newId: IdGenerator): Model {
+  if (!p.survey?.edges || source.kind !== 'points') return m;
+  const old = siteOf(m).terrain.breaklines?.filter((l) => l.sourceId === source.id);
+  return withEdges(m, source.id, edgesFrom(p.survey.edges, source.id, newId, old));
+}
 
 type CreateParams = Added & { georef?: Georeference; blend?: number; maxEdge?: number } & Around;
 
@@ -107,8 +115,10 @@ export const terrainCreate = defineCommand<CreateParams>({
     for (const s of terrain.sources) checkNear(georef, s);
     // Situace mohla podklady přinést dřív než terén: zůstanou.
     const site = withAround({ ...(model.site ?? { id, parcels: [], images: [] }), terrain }, p, ctx.newId);
+    const made = { ...model, project: { ...model.project, georef: { ...georef } }, site };
+    const survey = terrain.sources.find((s) => s.kind === 'points');
     return {
-      model: checked({ ...model, project: { ...model.project, georef: { ...georef } }, site }),
+      model: checked(survey ? addedEdges(made, p, survey, ctx.newId) : made),
       created: [terrain.id],
     };
   },
@@ -165,7 +175,7 @@ export const terrainAddSource = defineCommand<Added & Around>({
     const site = siteOf(model);
     const source = sourceFrom(p, ctx.newId);
     checkNear(model.project.georef, source);
-    const m = withSources(model, site, [...site.terrain.sources, source]);
+    const m = addedEdges(withSources(model, site, [...site.terrain.sources, source]), p, source, ctx.newId);
     return {
       model: withoutLost(checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) })),
       created: [source.id],
@@ -188,11 +198,8 @@ export const terrainReplaceSource = defineCommand<{ sourceId: Id } & Added & Aro
     if (site.terrain.sources[at]?.kind !== source.kind)
       fail('invalid', 'Podklad je jiného druhu, přidej nový');
     checkNear(model.project.georef, source);
-    const m = withSources(
-      model,
-      site,
-      site.terrain.sources.map((x, i) => (i === at ? source : x)),
-    );
+    const sources = site.terrain.sources.map((x, i) => (i === at ? source : x));
+    const m = addedEdges(withSources(model, site, sources), p, source, ctx.newId);
     return { model: withoutLost(checked({ ...m, site: withAround(siteOf(m), p, ctx.newId, source) })) };
   },
 });
@@ -209,10 +216,10 @@ export const terrainRemoveSource = defineCommand<{ sourceId: Id }>({
     sourceIndex(site.terrain, p.sourceId);
     const sources = site.terrain.sources.filter((s) => s.id !== p.sourceId);
     if (!sources.length) fail('invalid', 'Terén má jen tento podklad. Smaž celý terén.');
-    // Vlastní hranice patří zaměření: bez něj by ořízla to příští.
-    const { surveyBoundary: _b, ...terrain } = site.terrain;
+    // Vlastní hranice a hrany patří zaměření: bez něj by hranice ořízla to příští.
+    const { surveyBoundary: _b, breaklines: _l, ...terrain } = site.terrain;
     const left = sources.some((s) => s.kind === 'points') ? site.terrain : terrain;
-    return { model: withSources(model, { ...site, terrain: left }, sources) };
+    return { model: withEdges(withSources(model, { ...site, terrain: left }, sources), p.sourceId, null) };
   },
 });
 
@@ -224,4 +231,5 @@ export const TERRAIN_COMMANDS = [
   terrainReplaceSource,
   terrainRemoveSource,
   ...SURVEY_COMMANDS,
+  ...BREAKLINE_COMMANDS,
 ] as const;

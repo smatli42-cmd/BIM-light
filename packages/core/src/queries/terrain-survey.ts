@@ -10,6 +10,8 @@ import type { PointSource, SurveyPoint, SurveyReading } from '../terrain/survey-
 import { typoFix, type Ground } from '../terrain/survey/checks.ts';
 import { compareWith } from '../terrain/survey/compare.ts';
 import { waiting } from '../terrain/survey/decide.ts';
+import { edgesOver, type ResolvedEdge } from '../terrain/survey/edges.ts';
+import { surveyTin, terrainEdges } from '../terrain/survey/surface.ts';
 import { isUsed } from '../terrain/survey/points.ts';
 import { readSurvey } from '../terrain/survey/read.ts';
 import type { Terrain } from '../terrain/types.ts';
@@ -25,10 +27,13 @@ export function comparedText(points: readonly SurveyPoint[], ground: Ground | un
   return { median, spread, over, outliers, verdict };
 }
 
-const at = (g: Georeference, p: SurveyPoint) => {
+const at = (g: Georeference, p: { readonly e: number; readonly n: number }) => {
   const q = toLocal(g, [p.e, p.n]);
   return { x: Math.round(q.x), y: Math.round(q.y) };
 };
+const cm = (v: number) => Math.round(v * 1000) / 1000;
+const edgeRow = (r: ResolvedEdge) => ({ name: r.line.name, kind: r.line.kind, state: r.state, open: r.open, length: cm(r.length), points: r.points }); // prettier-ignore
+const vertexRow = (g: Georeference, v: ResolvedEdge['vertices'][number]) => ({ vertex: v.own, at: at(g, v), along: cm(v.at), z: v.z === null ? null : cm(v.z), ...(v.low !== null && { low: cm(v.low) }), from: v.from }); // prettier-ignore
 const row = (g: Georeference, p: SurveyPoint & { index: number }) => ({ ...p, at: at(g, p) });
 
 export const terrainReadSurvey = defineQuery<{ text: string } & Omit<SurveyReading, 'format'>, unknown>({
@@ -36,7 +41,7 @@ export const terrainReadSurvey = defineQuery<{ text: string } & Omit<SurveyReadi
   label: 'Přečíst zaměření nanečisto',
   description:
     'Řekne, co by terrain.importSurvey ze souboru přečetl, nic nevloží: druh souboru, sloupce nebo obsah hladin a jejich ' +
-    'význam, posun textů, kolik metrů se přičte, prvních 20 bodů, body k rozhodnutí a rozdíl proti ČÚZK. ask = na co ' +
+    'význam, posun textů, kolik metrů se přičte, prvních 20 bodů, body k rozhodnutí, terénní hrany a rozdíl proti ČÚZK. ask = na co ' +
     'je potřeba odpověď (columns, shift, base, pattern, place), než jde soubor vložit.',
   group: 'Terén',
   params: S.object(FILE_FIELDS, ['text']),
@@ -53,6 +58,7 @@ export const terrainReadSurvey = defineQuery<{ text: string } & Omit<SurveyReadi
       ...(file.format === 'txt' && { head: file.table.head }),
       points: r.points.slice(0, 20),
       waiting: waiting(r.points).slice(0, 50),
+      edges: edgesOver(r.points, r.edges).slice(0, 100).map(edgeRow),
       againstCuzk: comparedText(r.points, ground),
     };
   },
@@ -103,4 +109,32 @@ export const terrainPoints = defineQuery<{ sourceId?: Id; state?: string; near?:
   },
 }); // prettier-ignore
 
-export const SURVEY_QUERIES = [terrainReadSurvey, terrainSurveyIssues, terrainPoints] as const;
+export const terrainBreaklines = defineQuery<{ id?: Id }, unknown>({
+  name: 'terrain.breaklines',
+  label: 'Terénní hrany',
+  description:
+    'Terénní hrany, zídky a obrubníky: druh, délka (m), kolik bodů geodeta na čáře leží, state (ok; open = konec bez výšky ' +
+    'čeká na rozhodnutí; low = zídka bez dolní výšky; few = méně než dvě výšky, jen podklad; off = vypnutá), vrcholy ' +
+    '(vertex = pořadí, at v mm stavby, z a low v m Bpv, from = point / z / manual / between = dopočteno / around = odhad) ' +
+    'a místa, kde se hrany zkřížily (crossings, výšky obou). S id jen jedna. Mění je terrain.setBreaklineHeights.',
+  group: 'Terén',
+  params: S.object({ id: S.id }, []),
+  run(m, { id }) {
+    const t = terrainOf(m);
+    const g = m.project.georef;
+    const list = terrainEdges(t).filter((r) => id === undefined || r.line.id === id);
+    if (id !== undefined && !list.length) fail('not-found', 'Hrana neexistuje');
+    const rows = list.map((r) => {
+      const { tolerance, height, lowSide, start, end, sourceId } = r.line;
+      const set = { tolerance, height, lowSide, start, end, sourceId };
+      const rules = Object.fromEntries(Object.entries(set).filter(([, v]) => v !== undefined));
+      return { id: r.line.id, ...edgeRow(r), ...rules, vertices: r.vertices.map((v) => vertexRow(g, v)), ...(r.foot.length && { foot: r.foot.map((v) => vertexRow(g, v)) }) }; // prettier-ignore
+    });
+    const crossings = (surveyTin(t)?.crossings ?? [])
+      .filter((c) => id === undefined || c.a === id || c.b === id)
+      .map((c) => ({ a: c.a, b: c.b, at: at(g, { e: c.at[0], n: c.at[1] }), za: cm(c.za), zb: cm(c.zb) }));
+    return { breaklines: rows, crossings };
+  },
+});
+
+export const SURVEY_QUERIES = [terrainReadSurvey, terrainSurveyIssues, terrainPoints, terrainBreaklines] as const; // prettier-ignore

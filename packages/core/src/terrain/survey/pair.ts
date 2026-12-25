@@ -112,6 +112,19 @@ function voteAll(
   return best;
 }
 
+/** Atribut bloku patří své značce, ať u ní leží kdekoli: značka → text. */
+function ownTexts(marks: readonly Indexed<Mark>[], texts: readonly Indexed<DrawText>[]): Map<number, number> {
+  const at = new Map<number, number>();
+  for (const { item, i } of texts)
+    if (item.insert !== undefined && !at.has(item.insert)) at.set(item.insert, i);
+  const out = new Map<number, number>();
+  for (const { item, i } of marks) {
+    const text = item.insert === undefined ? undefined : at.get(item.insert);
+    if (text !== undefined) out.set(i, text);
+  }
+  return out;
+}
+
 const heightOf = (texts: readonly Indexed<DrawText>[]) => median(texts.map((t) => t.item.h));
 const MARKS = ['point', 'block', 'cross', 'circle'];
 const isMark = (r: ContentRow) => MARKS.includes(r.kind);
@@ -126,7 +139,9 @@ function guess(c: DrawingContent): Record<string, LayerRole> {
   for (const row of c.rows) {
     if (row.kind !== 'dec' || row.count < 3) continue;
     const texts = indexed(c.texts, new Set([row.key]));
-    const vote = voteAll(marks, texts, heightOf(texts));
+    const own = new Set(ownTexts(marks, texts).keys());
+    const seen = voteAll(marks, texts, heightOf(texts));
+    const vote = own.size > (seen?.marks.size ?? 0) ? { at: [0, 0] as const, anchor: 'start' as const, marks: own } : seen; // prettier-ignore
     if (vote && vote.marks.size >= 3 && (!best || vote.marks.size > best.vote.marks.size))
       best = { row, vote };
   }
@@ -153,7 +168,8 @@ function numbersRow(c: DrawingContent, roles: Record<string, LayerRole>): string
     const texts = indexed(c.texts, new Set([row.key]));
     const vote = voteAll(marks, texts, heightOf(texts));
     const unique = new Set(texts.map((t) => t.item.text)).size;
-    if (vote && vote.marks.size > marks.length * 0.5 && unique > texts.length * 0.9) return row.key;
+    const hits = Math.max(vote?.marks.size ?? 0, ownTexts(marks, texts).size);
+    if (hits > marks.length * 0.5 && unique > texts.length * 0.9) return row.key;
   }
   return null;
 }
@@ -178,11 +194,11 @@ function assign(
 
 function numbersFor(marks: readonly Indexed<Mark>[], texts: readonly Indexed<DrawText>[]): Map<number, number> {
   const h = heightOf(texts);
+  const out = ownTexts(marks, texts);
   const vote = voteAll(marks, texts, h);
-  const out = new Map<number, number>();
   if (!vote) return out;
   const hash = new PlaneHash(texts, h * REACH, (t) => [t.item.x, t.item.y]);
-  assign(within(marks, hash, h * REACH, (m, t) => gap(offsetOf(m, t, vote.anchor), vote.at), 0.8), out, new Set());
+  assign(within(marks, hash, h * REACH, (m, t) => gap(offsetOf(m, t, vote.anchor), vote.at), 0.8), out, new Set(out.values()));
   return out;
 } // prettier-ignore
 
@@ -213,7 +229,11 @@ export function pairDrawing(c: DrawingContent, o: PairOptions = {}): Pairing {
   const marks = rowsOf(c.marks, roles, 'points');
   const texts = rowsOf(c.texts, roles, 'heights').filter((t) => /\d/.test(t.item.text));
   const h = heightOf(texts);
-  const free = (): Pairing => ({ roles, links: marks.map((m) => ({ mark: m.i, text: null, how: null })), offset: null, score: 0, height: h || 1, orphans: texts.map((t) => t.i) }); // prettier-ignore
+  const taken = ownTexts(marks, texts);
+  const used = new Set(taken.values());
+  const numbers = numbersFor(marks, rowsOf(c.texts, roles, 'numbers'));
+  const number = (i: number) => (numbers.has(i) ? { no: numbers.get(i) as number } : {});
+  const free = (): Pairing => ({ roles, links: marks.map((m) => ({ mark: m.i, text: taken.get(m.i) ?? null, how: taken.has(m.i) ? 'pattern' : null, ...number(m.i) })), offset: null, score: taken.size / (marks.length || 1), height: h || 1, orphans: texts.filter((t) => !used.has(t.i)).map((t) => t.i) }); // prettier-ignore
   if (!marks.length || !texts.length) return free();
   const hash = new PlaneHash(texts, h * REACH, (t) => [t.item.x, t.item.y]);
   const dist = (v: Offset) => (m: Mark, t: DrawText) => gap(offsetOf(m, t, v.anchor), v.at);
@@ -223,23 +243,20 @@ export function pairDrawing(c: DrawingContent, o: PairOptions = {}): Pairing {
   let offset: Offset | null = hm && ht ? hinted(marks, hash, h, hm, ht) : (o.offset ?? null);
   const found = offset && (hm || rate(offset) >= ENOUGH) ? null : voteAll(marks, texts, h);
   if (found && rate(found) >= ENOUGH) offset = found;
-  if (!offset) return { ...free(), score: found ? rate(found) : 0 };
-  const taken = new Map<number, number>();
-  const used = new Set<number>();
+  if (!offset) return { ...free(), score: Math.max(found ? rate(found) : 0, free().score) };
   assign(within(marks, hash, reach(offset), dist(offset), CLOSE), taken, used);
   const sure = new Set(taken.keys());
   assign(within(marks.filter((m) => !sure.has(m.i)), hash, h * NEAR * 1.5, (m, t) => centre(m, t) / h, NEAR).filter((p) => !used.has(p.text)), taken, used); // prettier-ignore
   const extra = new Map<number, number>();
   assign(within(marks.filter((m) => sure.has(m.i)), hash, reach(offset), dist(offset), 1.4).filter((p) => !used.has(p.text)), extra, used); // prettier-ignore
-  const no = numbersFor(marks, rowsOf(c.texts, roles, 'numbers'));
   const links = marks.map(({ i }): Link => {
-    const [text, other, number] = [taken.get(i) ?? null, extra.get(i), no.get(i)];
+    const [text, other] = [taken.get(i) ?? null, extra.get(i)];
     return {
       mark: i,
       text,
       how: text === null ? null : sure.has(i) ? 'pattern' : 'near',
       ...(other !== undefined && { other }),
-      ...(number !== undefined && { no: number }),
+      ...number(i),
     };
   });
   const { at, anchor } = offset;
