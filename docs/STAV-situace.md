@@ -25,9 +25,9 @@ Ukázka `?ukazka=situace-vykresy`. Bez přepínače: měnil se formát dat. Schv
 - **Odstupy** (`site-plan/setbacks.ts`) jsou kóty počítané z modelu, dotaz `site.setbacks`.
 - **Tabulka pozemků** je výkaz se zdrojem `plots`, **legenda** výkaz `site-legend`. Ruční údaje ukládá `site.updateParcel`.
 
-## Hotovo – S3 sítě, polohopis a přípojky (2026-12-25, SCHEMA 164, náhled, čeká na schválení)
+## Hotovo – S3 sítě, polohopis a přípojky (2026-12-25, SCHEMA 165, schváleno, v `main`)
 
-Ukázka `?ukazka=situace-site`, náhled `nahledy/situace-s3`. Bez přepínače: mění se formát dat.
+Ukázka `?ukazka=situace-site`. Bez přepínače: měnil se formát dat. Schváleno 25. 12. 2026. Další etapa je S4.
 
 - **Obrázky z technické mapy** (`terrain/cuzk/technical-map.ts`): `SiteImage.kind` `survey` a `network` s druhem `layer`.
   Každý druh je samostatný podklad. Upozornění a věta na výkrese: `site-plan/networks.ts`.
@@ -59,7 +59,7 @@ Ukázka `?ukazka=situace-site`, náhled `nahledy/situace-s3`. Bez přepínače: 
 
 - **Vodovodní a kanalizační přípojka zákonné pásmo nemá:** § 23 mluví jen o řadech a stokách, přípojka je podle § 3
   samostatná stavba. Pásmo 1,5 m u přípojky je podle řadu a jako takové ho program označuje.
-- **Neověřeno:** číslo odstavce § 68 a to, že § 46 a § 87 platí i pro přípojku, plyne z definic v § 2, ne z výslovné věty.
+- **Neověřeno:** číslo odstavce § 68 a to, že § 46 a § 87 platí i pro přípojku, plyne z definic v § 2, ne z výslovné věty. Info box přípojky to u předpisu píše jako „neověřeno“ (`unverified` v datech pásem).
 
 **Služba technické mapy** `dmvs.cuzk.gov.cz/api/wms/` odpovídá: `dtm_ti_ver` (sítě) a `dtm_zps_linie_body` (polohopis),
 jen PNG, 0,5 až 1,1 s na druh, 9 až 71 kB, nejvýš 8192 px na stranu, z webové stránky přístupná. Údaj o síti vrací jako
