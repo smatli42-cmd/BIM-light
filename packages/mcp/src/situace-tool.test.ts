@@ -62,7 +62,7 @@ it('navrh-situace S1 7 a 9: dryRun nic nepošle; parcely přijdou i bez snímku;
     photo: { error: expect.stringMatching(/není dostupná/) },
   });
   for (const [url] of fetch.mock.calls) {
-    expect(url).toMatch(/^https:\/\/(ags|services)\.cuzk\.gov\.cz\//);
+    expect(url).toMatch(/^https:\/\/(ags|services|dmvs)\.cuzk\.gov\.cz\//);
     expect(decodeURIComponent(url)).not.toMatch(/dum|Situace/i);
   }
   const rows = await call('command_run', { name: 'site.parcels', args: {}, fields: ['number'] });
@@ -127,4 +127,23 @@ it('navrh-situace S2 6: území bez digitální mapy vrátí důvod, obrázek ma
   expect(done).toMatchObject({ picture: { kB: expect.any(Number) } });
   const sources = await call('command_run', { name: 'site.sources', args: {} });
   expect(JSON.stringify(sources)).toMatch(/"kind":\s*"cadastre"/);
+});
+
+it('navrh-situace S3 3: AI se zeptá na síť v bodě; odejde jen bod, výpadek vrátí důvod', async () => {
+  const call = await project();
+  const asked: string[] = [];
+  const properties = { objektovytypnazev: 'Trasa vodovodní sítě', nazevspravce: 'Vymyšlené vodovody' };
+  let up = true;
+  vi.stubGlobal('fetch', (url: string) => {
+    asked.push(url);
+    return up
+      ? Promise.resolve(new Response(JSON.stringify({ features: [{ properties }] })))
+      : Promise.reject(new TypeError('offline'));
+  });
+  const at = [-741_648.6, -1_043_967.4];
+  const ok = await call('site_networkInfo', { at });
+  expect(JSON.stringify(ok)).toContain('Vymyšlené vodovody');
+  expect(asked.every((u) => u.startsWith('https://dmvs.cuzk.gov.cz/api/wms/dtm_ti_ver?'))).toBe(true);
+  up = false;
+  expect(JSON.stringify(await call('site_networkInfo', { at }))).toMatch(/není dostupná/);
 });

@@ -217,3 +217,30 @@ describe('navrh-teren 4: terén v exportu IFC', () => {
     expect(r.text).not.toMatch(/IFCGEOGRAPHICELEMENT|GEOMETRICCURVESET/);
   });
 });
+
+describe('navrh-situace S3 4: přípojky v IFC', () => {
+  it('potrubí a kabel na pozemku, délka a pásmo ve vlastnostech, trasa v S-JTSK na místě', () => {
+    const m = buildSample(findSample('situace-site')!, sequentialIds());
+    const { text, skipped } = exportIfcReport(m);
+    expect(stepProblems(text)).toEqual([]);
+    expect(skipped.filter((x) => JSON.stringify(x).includes('řípojk'))).toEqual([]);
+    const ifc = open(text);
+    expect(ifc.lines(WebIFC.IFCPIPESEGMENT)).toHaveLength(2);
+    expect(ifc.lines(WebIFC.IFCCABLESEGMENT)).toHaveLength(1);
+    expect(text).toMatch(/IFCPROPERTYSINGLEVALUE\('ProtectionZone',\$,IFC\w+\('1,5 m na/);
+    const lengths = [...text.matchAll(/IFCQUANTITYLENGTH\('Length',\$,\$,(\d+)\.?(\d*)/g)].map((x) => Number(`${x[1]}.${x[2]}`)); // prettier-ignore
+    for (const l of [12_400, 18_000, 8400]) expect(lengths.some((x) => Math.abs(x - l) < 15)).toBe(true);
+    const { toMap } = conversion(ifc);
+    const points = new Map(ifc.lines(WebIFC.IFCCARTESIANPOINT).map((p) => [p.expressID, p.Coordinates]));
+    const axis = ifc.lines(WebIFC.IFCPOLYLINE).map((p) =>
+      refs(p.Points).map((id) => {
+        const c = (points.get(id) as unknown as unknown[]).map(num);
+        return toMap([c[0] ?? 0, c[1] ?? 0, c[2] ?? 0]);
+      }),
+    );
+    for (const u of m.site!.utilities!) {
+      const [e, n] = u.points.at(-1)!;
+      expect(axis.some((l) => l.some((p) => Math.hypot(p[0] - e, p[1] - n) < 0.01))).toBe(true);
+    }
+  });
+});
