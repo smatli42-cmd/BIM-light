@@ -184,4 +184,6 @@ export const DEV_STEPS: Migrations = {
   // 168 → 169 (bez převodu): základy Z4 – typ má nepovinný zemnicí pásek `earthStrip` a izolaci `cover`, pas sklopené řezy,
   // vývody, izolaci ručně a posuny poznámek, vazba popisky `link` místo `spot` a polohu `along`.
   168: (data) => data,
+  // 169 → 170 (bez převodu): zkosený tvar základu – část typu má nepovinnou výšku zkosení `taperHeight`.
+  169: (data) => data,
 };
