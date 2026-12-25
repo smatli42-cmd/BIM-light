@@ -18,6 +18,8 @@ export interface SiteUi {
   next: UtilityDraft;
   /** Pohled, ve kterém se kreslí přípojka. */
   drawIn: Id | null;
+  /** Pořadí kreslení: nové nezačíná rozkreslenou trasou z minula. */
+  drawNo: number;
   /** Údaje o síti pod posledním klikem. */
   network: NetworkAsk | null;
   /** Síť pro dotaz na údaje; chybí = prohlížeč. */
@@ -34,6 +36,7 @@ const empty = (): SiteUi => ({
   utilityId: null,
   next: { kind: 'water', purpose: 'connection' },
   drawIn: null,
+  drawNo: 0,
   network: null,
   tableOf: null,
   adder: null,
@@ -101,7 +104,7 @@ function pick(s: Session, what: Partial<SiteUi>) {
 
 /** Zapne a vypne kreslení přípojky v pohledu. */
 export function drawUtility(s: Session, viewId: Id | null) {
-  pick(s, { drawIn: viewId });
+  pick(s, { drawIn: viewId, drawNo: siteUi(s).drawNo + 1 });
 }
 
 export function pickBackdrop(s: Session, id: string) {

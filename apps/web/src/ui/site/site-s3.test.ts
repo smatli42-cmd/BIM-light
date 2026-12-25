@@ -6,6 +6,7 @@ import {
   jtskToPlan,
   planFrame,
   sequentialIds,
+  siteNumbers,
   utilityLength,
   type Vec2,
   type View,
@@ -164,6 +165,41 @@ describe(`${T} 4: kreslení přípojky myší`, () => {
     expect(plan(0)).toHaveLength(3);
     press('Delete');
     expect(own()).toHaveLength(2);
+  });
+});
+
+describe(`${T}: nálezy kontroly rozdílu`, () => {
+  it('přípojka jde vybrat i v pohledu, který si podklady ještě neuložil', () => {
+    const { s, id, plan, click } = open();
+    const { sitePlan, ...rest } = s.model.views[id]!;
+    const backdrops = sitePlan!.backdrops.filter((b) => b.id !== 'utilities' && b.id !== 'zones');
+    s.editor.load({
+      ...s.model,
+      views: { ...s.model.views, [id]: { ...rest, sitePlan: { ...sitePlan!, backdrops } } },
+    });
+    const [a, b] = plan(0) as [Vec2, Vec2];
+    click({ x: a.x * 0.7 + b.x * 0.3, y: a.y * 0.7 + b.y * 0.3 });
+    expect(pickedUtility(s)?.kind).toBe('water');
+  });
+
+  it('zvednutý bod položený na číslo parcely číslo nechytí', () => {
+    const { s, surface, plan, click, mouse, at, view } = open();
+    pickUtility(s, s.model.site!.utilities![0]!.id);
+    click(plan(0)[1]!);
+    const n = siteNumbers(s.model, view(), surface.textScale).shown.find((x) => x.parcel.number === '4117')!;
+    click(n.at);
+    expect(plan(0)[1]!.x).toBeCloseTo(n.at.x, -1);
+    mouse.move(at({ x: n.at.x + 9000, y: n.at.y }));
+    expect(surface.select.dragged).toBeNull();
+  });
+
+  it('Ukončit zahodí rozkreslenou trasu, další kreslení začíná od začátku', () => {
+    const { s, id, surface, click } = open();
+    drawUtility(s, id);
+    click({ x: 20_000, y: -20_000 });
+    drawUtility(s, null);
+    drawUtility(s, id);
+    expect(surface.tool.hint()).toMatch(/^Klikni začátek/);
   });
 });
 

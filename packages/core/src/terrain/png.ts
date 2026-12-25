@@ -1,5 +1,6 @@
 // Čtení PNG z technické mapy bez prohlížeče (základ 9): rozměr a krytí bodů. Podle krytí program pozná prázdný výřez
 // a síť pod kurzorem, takže dotaz na údaje o síti odejde, jen když na místě něco nakresleného je.
+import { CuzkError } from './cuzk/error.ts';
 import { inflate } from './cuzk/inflate.ts';
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -41,6 +42,14 @@ function chunks(b: Uint8Array): Chunks {
   return { data, alpha };
 }
 
+function unpacked(data: Uint8Array, size: number): Uint8Array {
+  try {
+    return inflate(data, size);
+  } catch {
+    throw new CuzkError('Obrázek z technické mapy přišel poškozený.');
+  }
+}
+
 const paeth = (a: number, b: number, c: number) => {
   const p = a + b - c;
   const [x, y, z] = [Math.abs(p - a), Math.abs(p - b), Math.abs(p - c)];
@@ -73,7 +82,7 @@ export function pngAlpha(b: Uint8Array): { w: number; h: number; alpha: Uint8Arr
   const line = Math.ceil((w * bits) / 8);
   const { data, alpha: palette } = chunks(b);
   // Dva bajty hlavičky zlib vepředu a kontrolní součet vzadu.
-  const raw = inflate(data.subarray(2), (line + 1) * h);
+  const raw = unpacked(data.subarray(2), (line + 1) * h);
   unfilter(raw, line, Math.max(1, bits / 8));
   const alpha = new Uint8Array(w * h);
   for (let y = 0; y < h; y++)

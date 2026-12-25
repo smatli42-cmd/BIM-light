@@ -1,6 +1,14 @@
 // Úpravy hotové přípojky v situaci: klik ji vybere, úchyty jsou body trasy a středy úseků (tah za střed přidá lom), napsané
 // číslo je přesný posun. Tah je společná služba PlaneDrag, výsledek uloží site.updateUtility.
-import { zoneBand, bandHalf, jtskToPlan, type SiteUtility, type Vec2, type View } from '@bim-light/core';
+import {
+  zoneBand,
+  bandHalf,
+  jtskToPlan,
+  viewBackdrops,
+  type SiteUtility,
+  type Vec2,
+  type View,
+} from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 import { pickedUtility, pickParcel, pickUtility } from '../../session/site-ui.ts';
@@ -42,7 +50,8 @@ export class UtilityEdit {
     u.points.map((p) => jtskToPlan(frameOf(this.s, this.view()), p));
 
   private shown(id: 'utilities' | 'zones'): boolean {
-    return !!this.view()?.sitePlan?.backdrops.some((b) => b.id === id && b.visible);
+    const v = this.view();
+    return !!v && viewBackdrops(this.s.model, v).some((b) => b.id === id && b.visible);
   }
 
   /** Úchyty vybrané přípojky. */
@@ -62,6 +71,11 @@ export class UtilityEdit {
     const list = (this.s.model.site?.utilities ?? []).map((u) => ({ u, d: near(u) }));
     const best = list.sort((a, b) => a.d - b.d)[0];
     return best && best.d <= this.viewport.px(PICK_PX) ? best.u : null;
+  }
+
+  /** Bod je zvednutý: další klik ho položí, i kdyby pod ním bylo číslo parcely. */
+  get active(): boolean {
+    return !!this.drag?.active;
   }
 
   /** Klik na úchyt nebo čáru; false = nic tu není. */

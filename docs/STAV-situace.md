@@ -135,7 +135,7 @@ na stranu, asi 6 MB).
     píše, šířku jde přepsat.
 36. **Technická mapa je ve zdroji bez CC BY 4.0**, protože ji služba neuvádí: „sítě: digitální technická mapa, ČÚZK –
     on-line, 2026“.
-37. **Nový výřez téže sítě nahradí starý**, když se překrývají; pořadí a síla zůstanou.
+37. **Nový výřez téže sítě nahradí starý**, když ho zakryje aspoň z poloviny; pořadí a síla zůstanou. Jinak zůstanou oba.
 38. **Druh, který mapa ve výřezu nemá, se neuloží**, okno ho po stažení vyjmenuje a nezavře se samo.
 39. **Když jeden druh nepřijde, neuloží se žádný.** Neúplné sítě by vypadaly jako úplné.
 40. **Dotaz na síť odejde jen po kliku na nakreslenou čáru** (do 8 px), jinak klik vybírá parcelu.

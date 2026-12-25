@@ -127,6 +127,13 @@ export const siteSetParcelRole = defineCommand<{ parcelIds: readonly Id[]; role:
   },
 });
 
+/** Zabírá nový výřez aspoň polovinu starého? Malý výřez uvnitř velkého velký nenahradí, přišel by o zbytek území. */
+const covers = (fresh: JtskBox, old: JtskBox): boolean => {
+  const w = Math.min(fresh.x1, old.x1) - Math.max(fresh.x0, old.x0);
+  const h = Math.min(fresh.y1, old.y1) - Math.max(fresh.y0, old.y0);
+  return w > 0 && h > 0 && w * h * 2 >= (old.x1 - old.x0) * (old.y1 - old.y0);
+};
+
 const isClear = (i: SiteImage) => i.kind === 'network' || i.kind === 'survey';
 const sameMap = (a: SiteImage, b: SiteImage) => a.kind === b.kind && a.layer === b.layer;
 
@@ -147,7 +154,7 @@ export const siteAddBackdrop = defineCommand<{
   description:
     'Přidá do projektu letecký snímek, topografickou mapu (image.kind map), obrázek katastrální mapy (cadastre), polohopis ' +
     '(survey) nebo inženýrskou síť (network a layer) jako podklad situace. Polohopis a stejný druh sítě nahradí starší, ' +
-    'který zasahuje do stejného místa. Sítě jsou jen orientační, nenahrazují vyjádření správců. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
+    'kterému zakryje aspoň polovinu plochy. Sítě jsou jen orientační, nenahrazují vyjádření správců. viewId = pohled Situace, ve kterém se hned zapne (pod parcelami, ' +
     'nad hrubšími snímky); v ostatních je v seznamu vypnutý. Na terén ve 3D se nepokládá.',
   group: GROUP,
   params: S.object({ image: IMAGE, areas: AREAS, viewId: S.id }, ['image']),
@@ -155,7 +162,7 @@ export const siteAddBackdrop = defineCommand<{
     const site = siteOf(model, ctx.newId);
     const fresh = { ...imageOf(p.image, ctx.newId), use: 'plan' as const };
     // Průhledné obrázky přes sebe by síť ukázaly dvakrát: starší ze stejného místa vypadne, jeho místo v pohledech zůstane.
-    const old = site.images.filter((i) => isClear(i) && sameMap(i, fresh) && !apart(i.box, fresh.box));
+    const old = site.images.filter((i) => isClear(i) && sameMap(i, fresh) && covers(fresh.box, i.box));
     const image = { ...fresh, id: old[0]?.id ?? fresh.id };
     const images = [...site.images.filter((i) => !old.includes(i)), image];
     const next: Model = { ...model, site: { ...site, images, ...(p.areas && { areas: p.areas }) } };

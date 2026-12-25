@@ -60,9 +60,10 @@ function withFields(m: Model, old: SiteUtility, p: Fields): SiteUtility {
     const v = p[k] === undefined ? old[k] : p[k];
     return v === null || v === undefined ? {} : { [k]: v };
   };
-  // Druh pásma patří druhu vedení: po změně druhu platí výchozí.
+  // Pásmo patří druhu vedení: po změně druhu platí výchozí, i když bylo zadané ručně.
   const zoneKey = p.zoneKey === undefined && kind !== old.kind ? {} : set('zoneKey');
-  const next = { id: old.id, kind, purpose, points, ...set('dn'), ...set('depth'), ...set('zone'), ...zoneKey } as SiteUtility; // prettier-ignore
+  const zone = p.zone === undefined && kind !== old.kind ? {} : set('zone');
+  const next = { id: old.id, kind, purpose, points, ...set('dn'), ...set('depth'), ...zone, ...zoneKey } as SiteUtility; // prettier-ignore
   check(utilityProblem(next));
   if (next.zoneKey && !zoneRules(kind).some((r) => r.key === next.zoneKey))
     fail(
@@ -115,7 +116,8 @@ export const siteAddUtility = defineCommand<
     const site = siteOf(model, ctx.newId);
     const next = withUtilities({ ...model, site }, [...(site.utilities ?? []), own]);
     return {
-      model: switchOn(next, viewId, [UTILITIES, ZONES]),
+      // Zamčený pohled zůstane, jak je; přípojka je prvek projektu a nakreslená trasa se nesmí zahodit.
+      model: switchOn(next, viewId && model.views[viewId]?.locked ? undefined : viewId, [UTILITIES, ZONES]),
       created: [own.id],
       ...affected(next),
     };

@@ -21,13 +21,17 @@ const fetchPng = (net: Net, url: string, want: Pixels, name: string) =>
 export const fetchSurvey = async (net: Net, box: JtskBox, px: Pixels): Promise<string> =>
   (await fetchPng(net, surveyImageUrl(box, px), px, 'Polohopis přišel')).data;
 
-/** Jeden druh sítí jako `data:` adresa PNG, i když na něm nic není. */
+/** Jeden druh sítí jako `data:` adresa PNG; prázdný obrázek je chyba, uloženou síť nahradit nesmí. */
 export const fetchNetwork = async (
   net: Net,
   box: JtskBox,
   px: Pixels,
   layer: NetworkLayer,
-): Promise<string> => (await fetchPng(net, networkImageUrl(box, px, layer), px, 'Sítě přišly')).data;
+): Promise<string> => {
+  const { data, bytes } = await fetchPng(net, networkImageUrl(box, px, layer), px, 'Sítě přišly');
+  if (blankPng(bytes)) throw new CuzkError('Technická mapa teď tenhle druh sítě ve výřezu nemá.');
+  return data;
+};
 
 export interface Networks {
   readonly layers: Partial<Record<NetworkLayer, string>>;

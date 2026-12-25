@@ -10,7 +10,12 @@ import { composeSheet } from '../sheet/compose.ts';
 import { toBase64 } from '../terrain/base64.ts';
 import { boxAround } from './sheets.ts';
 import { siteCenter } from './house.ts';
-import { fetchNetworkInfo, fetchNetworks, readNetworkInfo } from '../terrain/cuzk/technical-map.ts';
+import {
+  fetchNetwork,
+  fetchNetworkInfo,
+  fetchNetworks,
+  readNetworkInfo,
+} from '../terrain/cuzk/technical-map.ts';
 import { pngAlpha } from '../terrain/png.ts';
 import { onePng } from '../terrain/testing-png.ts';
 import type { NetworkLayer } from '../terrain/types.ts';
@@ -113,6 +118,24 @@ describe(`${T} 1 a 2: sítě z technické mapy`, () => {
     expect(addNetwork('water')).toBe(a);
     expect(e.model.site!.images.filter((i) => i.kind === 'network')).toHaveLength(2);
     expect(viewBackdrops(e.model, view()).find((b) => b.id === a)!.strength).toBe(40);
+  });
+
+  it('malý výřez uvnitř velkého velký nenahradí, jinak by druhý pohled přišel o zbytek území', () => {
+    const big = boxAround(CENTER, { width: 780, depth: 554 });
+    const image = {
+      box: big,
+      data: png(78, 55, () => true),
+      kind: 'network',
+      layer: 'water',
+      origin: 'cuzk',
+      fetched: DAY,
+    };
+    const a = run('site.addBackdrop', { image }).created[0]!;
+    const b = addNetwork('water');
+    expect(b).not.toBe(a);
+    expect(e.model.site!.images.filter((i) => i.layer === 'water').map((i) => i.box.x1 - i.box.x0)).toEqual([
+      780, 100,
+    ]);
   });
 
   it('základy 11: jiná barva sítě ve stylu obrázek přebarví, výchozí ne', () => {
@@ -271,6 +294,17 @@ describe(`${T} 4: vlastní přípojky`, () => {
     expect(e.model.site!.utilities).toBeUndefined();
   });
 
+  it('změna druhu zruší i ruční pásmo; zamčený pohled přidání nezastaví a nezmění se', () => {
+    const id = water({ zone: 12 }).created[0]!;
+    run('site.updateUtility', { utilityId: id, kind: 'gas' });
+    expect(e.model.site!.utilities![0]!.zone).toBeUndefined();
+    run('view.setLock', { viewId: view().id, locked: true, onConflict: 'reset' });
+    const before = view();
+    water();
+    expect(e.model.site!.utilities).toHaveLength(2);
+    expect(view()).toBe(before);
+  });
+
   it('projekt bez polohy přípojku odmítne s návodem', () => {
     run('project.setGeoreference', { sjtskY: 0, sjtskX: 0, rotationDeg: 0, elevationBpv: 0 });
     const r = e.execute('site.addUtility', {
@@ -313,6 +347,13 @@ describe(`${T} 5: stažení sítí`, () => {
   it('jeden druh neodpoví do 20 s: nevrátí se nic, neúplné sítě by vypadaly jako úplné', async () => {
     const slow = net((url) => (url.includes('=voda') ? null : onePng(8, 8, () => true)));
     await expect(fetchNetworks(slow, BOX, px)).rejects.toThrow(/do 20 s/);
+  });
+
+  it('prázdný nebo poškozený obrázek uloženou síť nenahradí', async () => {
+    const blank = net(() => onePng(8, 8, () => false));
+    await expect(fetchNetwork(blank, BOX, px, 'water')).rejects.toThrow(/ve výřezu nemá/);
+    const broken = net(() => onePng(8, 8, () => true).map((b, i) => (i > 41 && i < 60 ? 255 : b)));
+    await expect(fetchNetwork(broken, BOX, px, 'water')).rejects.toThrow(/technické mapy přišel poškozený/);
   });
 
   it('krytí bodů PNG se přečte přesně', () => {
