@@ -74,6 +74,10 @@ export function dimensionLook(g: GraphicsResult): DimensionLook {
   };
 }
 
+/** Kreslí se z kóty aspoň jedna část? */
+export const dimensionLookShown = (l: DimensionLook): boolean =>
+  l.visible && !!(l.line ?? l.extension ?? l.marker ?? l.text);
+
 /** Vzhled kóty s danými fakty v pohledu. */
 export const dimensionLookIn = (
   display: DisplaySettings,

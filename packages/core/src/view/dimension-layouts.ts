@@ -7,7 +7,7 @@ import { layoutDimension, type DimensionLayout } from '../dimension/layout.ts';
 import { measureDimension } from '../dimension/measure.ts';
 import type { Dimension } from '../dimension/types.ts';
 import { viewMemo } from '../memo/model-memo.ts';
-import { dimensionLookIn } from '../dimension/look.ts';
+import { dimensionLookIn, dimensionLookShown } from '../dimension/look.ts';
 import { dimensionFacts, isDimensionVisible } from './draw-view.ts';
 
 /** Viditelná trvalá kóta pohledu: rozložení v mm modelu, text čísla a výška písma na papíře (mm). */
@@ -23,7 +23,9 @@ export const viewDimensionLayouts = viewMemo((model, view): readonly DimensionPl
   const out: DimensionPlacement[] = [];
   for (const dim of Object.values(model.dimensions)) {
     if (!isDimensionVisible(model, view, dim)) continue;
-    const paper = dimensionLookIn(model.display, view, dimensionFacts(dim)).set;
+    const look = dimensionLookIn(model.display, view, dimensionFacts(dim));
+    if (!dimensionLookShown(look)) continue; // nic se nekreslí, není co vybrat
+    const paper = look.set;
     const layout = layoutDimension(model, dim, view.scale, paper);
     if (!layout) continue;
     const text = dimensionText(dim, measureDimension(model, dim), paper);

@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { Section } from '../section/types.ts';
 import { annotationState } from '../view/effective.ts';
-import { levelLookIn, type LevelLook } from './look.ts';
+import { levelLookIn, levelLookShown, type LevelLook } from './look.ts';
 import { drawLevelSymbol } from './symbol.ts';
 import { levelDimX } from './opening.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
@@ -56,25 +56,25 @@ export function levelDimSymbol(
   return { x, z, text, below: d.below, filled, ...arrow };
 }
 
-export function drawLevelDims(model: Model, s: Section, log?: SkipLog): Primitive[] {
+/**
+ * Vzhled kóty, která je v řezu vidět; null = nekreslí se (skupina anotací, skrytý terén nebo výšky otvorů, žádná
+ * část). Jedna odpověď pro kresbu i zásah myší.
+ */
+export function shownLevelLook(model: Model, s: Section, d: LevelDimension): LevelLook | null {
+  if (d.sectionId !== s.id) return null;
+  if (!annotationState(model.display, s, { kind: 'levelDim' }, d.annotationLayerId).visible) return null;
   // Výškové kóty otvorů jsou položka stylu (Studie ne, Projekt ano; Rozhodl Code okna 23).
-  const openings = openingDimOptions(model.display, s).levels;
+  if (d.ref.kind === 'opening' && !openingDimOptions(model.display, s).levels) return null;
+  const look = levelDimLook(model, s, d);
+  return levelLookShown(look, TERRAIN_REFS.includes(d.ref.kind)) ? look : null;
+}
+
+export function drawLevelDims(model: Model, s: Section, log?: SkipLog): Primitive[] {
   return Object.values(model.levelDims ?? {}).flatMap(
     each(log, 'levelDim', (d) => {
-      if (
-        d.sectionId !== s.id ||
-        !annotationState(model.display, s, { kind: 'levelDim' }, d.annotationLayerId).visible
-      )
-        return [];
-      if (d.ref.kind === 'opening' && !openings) return [];
-      const look = levelDimLook(model, s, d);
-      if (!look.visible || (!look.terrain && TERRAIN_REFS.includes(d.ref.kind))) return [];
-      const sym = levelDimSymbol(model, s, d, look);
-      if (!sym) return [];
-      return drawLevelSymbol(sym, look, s.scale, {
-        dimensionId: d.id,
-        role: 'výšková kóta',
-      });
+      const look = shownLevelLook(model, s, d);
+      const sym = look && levelDimSymbol(model, s, d, look);
+      return sym ? drawLevelSymbol(sym, look, s.scale, { dimensionId: d.id, role: 'výšková kóta' }) : [];
     }),
   );
 }

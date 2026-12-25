@@ -152,18 +152,22 @@ export function drawCompositionTag(
   return [...out, ...drawRows(tag, l, k, p)];
 }
 
+/** Vzhled popisu, který je v řezu vidět; null = nekreslí se. Jedna odpověď pro kresbu i zásah myší. */
+export function shownTagLook(model: Model, s: Section, tag: CompositionTag): CompositionTagLook | null {
+  if (tag.sectionId !== s.id) return null;
+  if (!annotationState(model.display, s, { kind: 'compositionTag' }, tag.annotationLayerId).visible)
+    return null;
+  const look = compositionTagLook(model, s, tag);
+  return look.visible && (look.line || look.text) ? look : null;
+}
+
 /** Popisy skladby v řezu (skupina anotací, funkce grafiky kategorie popisů). */
 export function drawCompositionTags(model: Model, s: Section, log?: SkipLog): Primitive[] {
   return Object.values(model.compositionTags ?? {}).flatMap(
     each(log, 'compositionTag', (tag) => {
-      if (
-        tag.sectionId !== s.id ||
-        !annotationState(model.display, s, { kind: 'compositionTag' }, tag.annotationLayerId).visible
-      )
-        return [];
-      const l = tagLayout(model, s, tag);
-      const look = compositionTagLook(model, s, tag);
-      return l && look.visible ? drawCompositionTag(tag, l, look, s.scale) : [];
+      const look = shownTagLook(model, s, tag);
+      const l = look && tagLayout(model, s, tag);
+      return l ? drawCompositionTag(tag, l, look, s.scale) : [];
     }),
   );
 }

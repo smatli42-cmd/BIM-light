@@ -57,6 +57,10 @@ export function levelLook(g: GraphicsResult): LevelLook {
   };
 }
 
+/** Kreslí se z kóty aspoň jedna část? Kóta terénu jen se zapnutou položkou `levelDim.terrain`. */
+export const levelLookShown = (l: LevelLook, terrain: boolean): boolean =>
+  l.visible && (l.mark !== null || l.text !== null) && (!terrain || l.terrain !== null);
+
 /** Vzhled kóty s danými fakty v pohledu nebo řezu. */
 export const levelLookIn = (display: DisplaySettings, view: GraphicView, f: ElementFacts): LevelLook =>
   levelLook(resolveGraphics(display, view, f));

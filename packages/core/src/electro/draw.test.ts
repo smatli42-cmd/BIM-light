@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveGraphics } from '../style/graphics.ts';
 import { drawView } from '../view/draw-view.ts';
-import { electroFacts } from './draw-view.ts';
+import { electroFacts } from './facts.ts';
 import { bbox, electroFixture, primitivesOf, T, texts } from './test-helpers.ts';
 
 type F = ReturnType<typeof electroFixture>;

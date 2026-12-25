@@ -8,6 +8,12 @@ import type { Primitive } from '../../drawing/primitives.ts';
 import { dimensionForm, dimensionFormPatches } from '../../dimension/form.ts';
 import { sequentialIds } from '../../ids/index.ts';
 import { elevationText, LEVEL_FORMAT } from '../../level-dim/format.ts';
+import { shownLevelLook } from '../../level-dim/draw.ts';
+import { shownPlanLevelLook } from '../../level-dim/plan.ts';
+import { shownTagLook } from '../../composition-tag/draw.ts';
+import { electroAt, electroSymbolDisc } from '../../electro/pick.ts';
+import { sectionMarkLines } from '../../section/mark.ts';
+import { viewDimensionLayouts } from '../../view/dimension-layouts.ts';
 import { roomStampsAt } from '../../room/pick.ts';
 import { stampCenter } from '../../room/draw.ts';
 import { buildSample } from '../../samples/build.ts';
@@ -157,5 +163,73 @@ describe(`${N}: položky kót, popisků a elektra`, () => {
       dimensionFormPatches({ color: null, linePen: null, extensionLength: null }),
     );
     expect(form()).toMatchObject({ color: null, linePen: null, extensionLength: null });
+  });
+});
+
+describe(`${N} / základ 11: co se nekreslí, nejde vybrat (kontrola rozdílu 2026-12-25)`, () => {
+  const hide = (...keys: string[]): ItemPatches =>
+    Object.fromEntries(keys.map((k) => [k, { visible: false }]));
+
+  it(`${N}: skrytá elektro značka nebere klik; přepis prvku v pohledu změní i oblast kliku`, () => {
+    const { ed, set } = setup();
+    const el = Object.values(base.electroElements)[0]!;
+    const view = () => ed.model.views[plan.id]!;
+    const disc = () => electroSymbolDisc(ed.model, el, view())!;
+    const at = disc().center;
+    const [radius, picked] = [disc().radius, () => electroAt(ed.model, view(), at, 1)];
+    expect(picked()).toEqual([el.id]);
+    // Přepis prvku v pohledu zatím umí příkaz jen u stěn a místností, funkce grafiky ho čte u všech.
+    const own = { items: { 'electro.symbol': { options: { size: 12 } } } };
+    const wide = electroSymbolDisc(ed.model, el, { ...view(), elementOverrides: { [el.id]: own } })!;
+    expect(wide.radius).toBeGreaterThan(radius * 1.5);
+    set({ viewId: plan.id }, hide('electro.symbol'));
+    expect(picked()).toEqual([]);
+  });
+
+  it(`${N}: kóta bez všech částí nemá na obrazovce číslo ani zámek; s jednou částí ano`, () => {
+    const { ed, set } = setup();
+    const shown = () => viewDimensionLayouts(ed.model, ed.model.views[plan.id]!).length;
+    const all = shown();
+    expect(all).toBeGreaterThan(0);
+    set({ viewId: plan.id }, hide('dimension.line', 'dimension.extension', 'dimension.marker'));
+    expect(shown()).toBe(all);
+    set({ viewId: plan.id }, hide('dimension.text'));
+    expect(shown()).toBe(0);
+  });
+
+  it(`${N}: značka řezu se chytá jen za to, co je vidět – čára, konce, šipky, nic`, () => {
+    const { ed, set } = setup();
+    const lines = () => sectionMarkLines(ed.model, ed.model.views[plan.id]!, cut);
+    const length = () => lines().reduce((n, [a, b]) => n + Math.hypot(a.x - b.x, a.y - b.y), 0);
+    const full = length();
+    set({ viewId: plan.id }, hide('section.markLine'));
+    expect(length()).toBeLessThan(full / 2);
+    set({ viewId: plan.id }, hide('section.markEnd'));
+    expect(lines()).toHaveLength(2);
+    set({ viewId: plan.id }, hide('section.markArrow', 'section.markLetter'));
+    expect(lines()).toEqual([]);
+  });
+
+  it(`${N}: výšková kóta, kóta terénu a popis skladby bez viditelné části nejsou k výběru`, () => {
+    const { ed, set } = setup();
+    const view = () => ed.model.views[plan.id]!;
+    const sec = () => ed.model.sections[cut.id]!;
+    const plans = () =>
+      Object.values(ed.model.planLevelDims)
+        .filter((d) => shownPlanLevelLook(ed.model, view(), d))
+        .map((d) => d.marker);
+    expect(plans().sort()).toEqual(['box', 'circle']);
+    set({ viewId: plan.id }, hide('levelDim.terrain'));
+    expect(plans()).toEqual(['box']);
+    set({ viewId: plan.id }, hide('levelDim.mark', 'levelDim.text'));
+    expect(plans()).toEqual([]);
+    const levels = () => Object.values(ed.model.levelDims).filter((d) => shownLevelLook(ed.model, sec(), d));
+    const tags = () =>
+      Object.values(ed.model.compositionTags).filter((t) => shownTagLook(ed.model, sec(), t));
+    expect([levels().length > 0, tags().length > 0]).toEqual([true, true]);
+    set({ viewId: cut.id }, hide('levelDim.mark', 'levelDim.text', 'compositionTag.line'));
+    expect([levels().length, tags().length > 0]).toEqual([0, true]);
+    set({ viewId: cut.id }, hide('compositionTag.text'));
+    expect(tags()).toEqual([]);
   });
 });
