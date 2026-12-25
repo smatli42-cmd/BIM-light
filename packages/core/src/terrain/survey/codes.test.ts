@@ -66,6 +66,12 @@ describe('navrh-teren 3.2: výkres od geodeta s kódy bodů', () => {
     }
   });
 
+  it('navrh-teren 3.2: hrany z kódů nenabídne, když ve výkresu nejsou čísla a nejde poznat pořadí bodů', () => {
+    const r = readSurvey(openSurvey(codedDxf(POINTS.map((p) => ({ ...p, no: '' })), AT))); // prettier-ignore
+    expect(r.facts.codes?.map((c) => c.code)).toContain('HH');
+    expect(r.facts.edgeCodes).toEqual([]);
+  });
+
   it('navrh-teren 3.2: křížky bodů, mapa, obrys střechy ani čára s jedním bodem hrany nejsou', () => {
     const r = dxf();
     expect(r.reading.layers).toMatchObject({ 'Vrstva 8|lines': 'none', 'KN|lines': 'none', 'KRESBA|lines': 'edges' }); // prettier-ignore
@@ -96,7 +102,7 @@ it('navrh-teren 3.2: body s kódem HH a DH nečekají jen proto, že ČÚZK zlom
 
 describe('navrh-teren 3.2: význam kódů a hladin', () => {
   it.each(['STRECHA', 'střecha hřeben', 'Atika', 'ROH STŘECHY', 'OKAP', 'římsa', 'KOMIN', 'strop', 'BALKÓN'])('na stavbě: %s', (code) => expect(isBuildingCode(code)).toBe(true)); // prettier-ignore
-  it.each(['TEREN', 'STROM', 'ASF', 'okapový chodník', 'HŘEBEN SVAHU', 'STAVBA BAZENU', 'PATA KOMÍNA', 'ROH', 'ZD', 'SACHTA'])('na zemi: %s', (code) => expect(isBuildingCode(code)).toBe(false)); // prettier-ignore
+  it.each(['TEREN', 'STROM', 'ASF', 'okapový chodník', 'HŘEBEN SVAHU', 'STAVBA BAZENU', 'PATA KOMÍNA', 'PATA_KOMINA', 'ROH', 'ZD', 'SACHTA'])('na zemi: %s', (code) => expect(isBuildingCode(code)).toBe(false)); // prettier-ignore
   it.each([
     ['HH', 'slope'],
     ['ZIDKA VRCH', 'wall'],
@@ -109,7 +115,14 @@ describe('navrh-teren 3.2: význam kódů a hladin', () => {
   ])('hrana: %s = %s', (code, kind) => expect(codeMeaning(code)?.kind).toBe(kind));
   it('hladiny katastru jsou jen podklad', () => {
     for (const l of ['KN', '1_KN_hranice', 'Katastr', 'PARCELY', 'Hranice pozemku']) expect(isCadastreLayer(l)).toBe(true); // prettier-ignore
-    for (const l of ['Hranice svahu', 'KNIHOVNA', 'HRANY', 'Pata svahu'])
+    for (const l of [
+      'Hranice svahu',
+      'HRANICE_ZPEVNENYCH_PLOCH',
+      'hranice trávníku',
+      'KNIHOVNA',
+      'HRANY',
+      'Pata svahu',
+    ])
       expect(isCadastreLayer(l)).toBe(false);
   });
   it('navrh-teren T2 6: rada u DWG řekne geodeta, AutoCAD i volné převodníky', () => {

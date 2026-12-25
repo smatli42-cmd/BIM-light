@@ -12,7 +12,7 @@ const GROUND = /teren|chodni|svah|\bpat[ay]\b|dlazb/;
 
 /** Bod je zjevně na stavbě, ne na zemi. */
 export const isBuildingCode = (code: string): boolean => {
-  const t = plain(code);
+  const t = plain(code).replace(/_/g, ' ');
   return BUILDING.test(t) && !GROUND.test(t);
 };
 
@@ -45,6 +45,8 @@ export function codeMeaning(code: string): CodeMeaning | null {
 }
 
 const CADASTRE = /(^|[^a-z])(kn|kmd|dkm)([^a-z]|$)|katastr|parcel|hranic/;
+/** Hranice něčeho jiného než pozemku zlom terénu být může. */
+const NOT_PLOT = /svah|teren|zpevn|ploch|cest|komunik|vozov|chodn|trav|zelen/;
 /** Hladina s hranicemi pozemků: čáry jsou jen podklad. */
 export const isCadastreLayer = (layer: string): boolean =>
-  CADASTRE.test(plain(layer)) && !/svah|teren/.test(plain(layer));
+  CADASTRE.test(plain(layer)) && !NOT_PLOT.test(plain(layer));

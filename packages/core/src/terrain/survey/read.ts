@@ -14,6 +14,7 @@ import { readDrawing, type DrawingContent } from './dxf-content.ts';
 import { baseOf, type Based } from './base.ts';
 import { settledWalls } from './edge-change.ts';
 import { allEdges, capped, solidLines, type DrawnEdge } from './edge-lines.ts';
+import { byNumber, codeEdges } from './code-edges.ts';
 import { isWall } from './edges.ts';
 import { edgesIn, onEdges } from './edges-in.ts';
 import { rejoined } from './join.ts';
@@ -104,14 +105,16 @@ const codesOf = (points: readonly SurveyPoint[]): CodeCount[] => {
   return [...count].map(([code, n]) => ({ code, count: n })).sort((a, b) => b.count - a.count);
 };
 
-/** Kódy hran a to, jestli jejich body už spojuje čára ve výkresu. */
-function edgeCodesOf(points: readonly SurveyPoint[], codes: readonly CodeCount[], drawn: readonly DrawnEdge[]): EdgeCode[] {
+/** Kódy hran, které jdou spojit nebo už spojené čárou ve výkresu jsou; `order` = body v pořadí spojování. */
+function edgeCodesOf(points: readonly SurveyPoint[], codes: readonly CodeCount[], drawn: readonly DrawnEdge[], order: readonly (SurveyPoint | null)[]): EdgeCode[] {
   const known = codes.flatMap((c) => {
     const means = codeMeaning(c.code);
     return means && c.count > 1 ? [{ ...c, ...means }] : [];
   });
   const on = known.length && drawn.length ? onEdges(drawn.filter((l) => !l.byCode), points) : null;
-  return known.map((c) => ({ ...c, drawn: !!on && points.filter((p) => p.code === c.code && on.has(p)).length > c.count / 2 }));
+  return known
+    .map((c) => ({ ...c, drawn: !!on && points.filter((p) => p.code === c.code && on.has(p)).length > c.count / 2 }))
+    .filter((c) => c.drawn || codeEdges(order, [c.code]).length > 0);
 } // prettier-ignore
 
 /** Dál než 2 km od ostatních je překlep nebo popis mimo výkres. */
@@ -226,7 +229,7 @@ function finish(w: Work, o: ReadOptions): SurveyResult {
   const found = allEdges(w.drawn, all, o.oldEdges);
   const edges = capped(found);
   const left = found.length - edges.length;
-  const facts = { ...r.facts, edgeCodes: edgeCodesOf(all, codes, w.drawn), ...(left && { edgesLeft: left }) }; // prettier-ignore
+  const facts = { ...r.facts, edgeCodes: edgeCodesOf(all, codes, w.drawn, w.file.format === 'dxf' ? byNumber(all) : all), ...(left && { edgesLeft: left }) }; // prettier-ignore
   return { ...r, points: settledWalls(all, edges), edges, facts }; // prettier-ignore
 }
 
