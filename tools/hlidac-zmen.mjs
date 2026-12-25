@@ -1,7 +1,7 @@
 // Hlídač změn v CI (docs/postup-ci-prepinace.md, průzkum docs/vyzkum-postup-ai.md 4.6 „ochrana proti podvádění“):
 // v každém commitu rozsahu najde smazané a přeskočené testy, ubyté testy, změněné zlaté snímky a změnu SCHEMA_VERSION.
 // Smazání / přeskočení testů a změna snímků projdou jen se zdůvodněním ve zprávě commitu („Testy: …“,
-// „Snímky: …“); SCHEMA_VERSION smí v rozsahu změnit jen jeden commit, o +1.
+// „Snímky: …“), stejně tak ubytí příkazu ze seznamu tools/ui-prikazy.json („Rozhraní: …“); SCHEMA_VERSION smí v rozsahu změnit jen jeden commit, o +1.
 // Použití: node tools/hlidac-zmen.mjs <základ> <vrchol>
 //          node tools/hlidac-zmen.mjs --soubeh-schema <základ> <main> <vrchol>   (sloučení větve do main)
 import { execFileSync } from 'node:child_process';
@@ -10,6 +10,8 @@ import { pathToFileURL } from 'node:url';
 export const SCHEMA_FILE = 'packages/core/src/model/types.ts';
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|mjs)$/;
 const GOLDEN = /^tools\/vzory\/zlate-snimky|-snapshots\//;
+/** Seznam příkazů, které jde spustit z rozhraní (tools/ui-prikazy.mjs). */
+const UI_LIST = 'tools/ui-prikazy.json';
 const SKIP = /\b(it|test|describe)\.(skip|only|fixme|todo)\b|\.(skipIf|runIf)\(/;
 const DECL = /^\s*(it|test)(\.[a-zA-Z]+(\([^)]*\))?)*\s*\(/;
 
@@ -23,6 +25,7 @@ export function justification(messages) {
       (/test/i.test(text) &&
         /smaz|přeskoč|preskoc|skip|karant|odstran|zruš|přesun|rozděl|sloučen|nahrazen/i.test(text)),
     golden: /^\s*snímky:/im.test(text) || /snímk|snimk|snapshot|otisk/i.test(text),
+    ui: /^\s*rozhraní:\s*\S/im.test(text),
   };
 }
 
@@ -48,6 +51,14 @@ export function analyze(nameStatus, patch) {
   return { deleted, skipped, golden, testDelta: declared };
 }
 
+/** Příkazy, které v rozdílu (`git diff -U0`) seznamu tools/ui-prikazy.json ubyly. */
+export function lostCommands(patch) {
+  const names = (sign) =>
+    patch.split('\n').flatMap((l) => new RegExp(`^\\${sign}\\s*"([^"]+)"`).exec(l)?.[1] ?? []);
+  const kept = new Set(names('+'));
+  return names('-').filter((n) => !kept.has(n));
+}
+
 /** Hodnota SCHEMA_VERSION ze zdrojového textu (null = nenalezena). */
 export function schemaValue(source) {
   const m = /export const SCHEMA_VERSION = (\d+);/.exec(source ?? '');
@@ -64,6 +75,8 @@ export function problems(found, why, schema) {
   }
   if (!why.golden && found.golden.length)
     out.push(`Změněné zlaté snímky bez zdůvodnění: ${found.golden.join(', ')}`);
+  if (!why.ui && found.lostUi?.length)
+    out.push(`Z rozhraní ubyly příkazy bez zdůvodnění „Rozhraní: …“: ${found.lostUi.join(', ')}`);
   if (schema.commits > 1) out.push(`SCHEMA_VERSION mění ${schema.commits} commity – smí jen jeden.`);
   if (
     schema.from !== null &&
@@ -110,7 +123,10 @@ function checkCommit(sha) {
     .flatMap((l) => l.split('\t').slice(1))
     .filter((p) => TEST_FILE.test(p));
   const patch = tests.length ? git('diff', '-U0', '-M', `${sha}^`, sha, '--', ...new Set(tests)) : '';
-  const found = analyze(nameStatus, patch);
+  const found = {
+    ...analyze(nameStatus, patch),
+    lostUi: lostCommands(git('diff', '-U0', `${sha}^`, sha, '--', UI_LIST)),
+  };
   const why = justification([git('log', '-1', '--format=%B', sha)]);
   return problems(found, why, { commits: 0, from: null, to: null }).map((p) => `${sha.slice(0, 8)}: ${p}`);
 }
@@ -146,7 +162,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const p of found) console.log(`::error title=Hlídač změn::${p}`);
   if (found.length) {
     console.log(
-      'Zdůvodnění patří do zprávy commitu: řádek „Testy: …“ nebo „Snímky: …“ (docs/postup-ci-prepinace.md).',
+      'Zdůvodnění patří do zprávy commitu: řádek „Testy: …“, „Snímky: …“ nebo „Rozhraní: …“ (docs/postup-ci-prepinace.md).',
     );
     process.exitCode = 1;
   }

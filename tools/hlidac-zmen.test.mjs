@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyze, justification, problems, schemaValue } from './hlidac-zmen.mjs';
+import { analyze, justification, lostCommands, problems, schemaValue } from './hlidac-zmen.mjs';
 
 const T = 'postup-ci-prepinace / hlídač změn';
 const none = { commits: 0, from: 84, to: 84 };
@@ -64,5 +64,15 @@ describe(`${T}: zdůvodnění a výsledek`, () => {
     expect(problems(ok, why, { commits: 1, from: 84, to: 85 })).toEqual([]);
     expect(problems(ok, why, { commits: 2, from: 84, to: 86 })).toHaveLength(2);
     expect(schemaValue('export const SCHEMA_VERSION = 84;')).toBe(84);
+  });
+
+  it(`${T} 7: příkaz ubylý ze seznamu rozhraní chce řádek „Rozhraní: …“, přesun čárky ne`, () => {
+    const patch = `--- a/tools/ui-prikazy.json\n+++ b/tools/ui-prikazy.json\n-  "wall.trim",\n-  "zone.move",\n+  "zone.move"\n`;
+    const found = { deleted: [], skipped: [], golden: [], testDelta: 0, lostUi: lostCommands(patch) };
+    expect(found.lostUi).toEqual(['wall.trim']);
+    expect(problems(found, justification(['nová podoba panelu stěny']), none)).toHaveLength(1);
+    expect(problems(found, justification(['panel\n\nRozhraní: nahradil ho nástroj Do rohu']), none)).toEqual(
+      [],
+    );
   });
 });

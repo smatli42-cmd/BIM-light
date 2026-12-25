@@ -59,6 +59,10 @@ Hlídač hledá tyto změny:
   projdou jen s řádkem `Testy: <důvod>` ve zprávě commitu. Stačí i věta jako „rozdělení testů…“;
 - **změněné zlaté snímky** (`tools/vzory/zlate-snimky*`, `*-snapshots/`): projdou jen se `Snímky: <důvod>`.
   Stačí i zmínka o snímcích nebo otiscích;
+- **příkaz ubylý z rozhraní** (řádek zmizel z `tools/ui-prikazy.json`): projde jen s řádkem
+  `Rozhraní: <důvod>`. Seznam všech příkazů, které jde spustit z rozhraní, porovnává se zdrojáky test
+  `tools/ui-prikazy.test.mjs`; obnoví ho `node tools/ui-prikazy.mjs --obnovit` (i po přidání nové funkce).
+  Hlídají se příkazy, ne jednotlivá pole a tlačítka;
 - **`SCHEMA_VERSION`**: v rozsahu ji smí měnit nejvýš jeden commit a jen o +1. Úloha Sloučení do main
   větev nepřestaví, když verzi mezitím zvýšil i `main`. Dvě větve by jinak tiše sdílely jedno číslo pro
   dva formáty. Pak přestav ručně a zvyš verzi znovu nad hodnotu v `main`.
