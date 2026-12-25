@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
 import { parseProject, serializeProject } from '../persistence/index.ts';
+import { DISPLAY_SCHEMA_VERSION } from './presets/create.ts';
 import { exportDisplayPackage, parseDisplayPackage } from './package.ts';
 
 const N = 'navrh-nastaveni-zobrazeni / NZ5';
@@ -30,5 +31,5 @@ it(`${N}: projekt verze 157 se značkou schodiště ve stylu se otevře`, () => 
   const r = parseProject(text);
   if (!r.ok) throw new Error(r.error);
   expect(JSON.stringify(r.model.display)).not.toContain('stairSymbol');
-  expect(r.model.display.schemaVersion).toBe(17);
+  expect(r.model.display.schemaVersion).toBe(DISPLAY_SCHEMA_VERSION);
 });
