@@ -57,6 +57,9 @@ Náhled `nahledy/teren-t2`, ukázka `?ukazka=teren-hrany`, nápověda *Terén*.
   v síti), `edge-lines.ts` (čáry a kódy ze souboru), `edge-carry.ts` (Načíst znovu). Uložená je jen čára a rozhodnutí,
   výšky se počítají. Všechny výstupy je berou z jedné sítě terénu.
 - **Čtení:** skutečné Z (`dxf-heights.ts`), atribut u své značky, zrcadlený výkres (`coords.ts`), rada u DWG.
+- **Podle prvního skutečného zaměření:** kódy bodů `codes.ts` (stavba, hrana, katastr), body na stavbě bez kódu
+  `raised.ts`, podezřelé výšky `checks.ts`, hrany z kódů `code-edges.ts`, okno `SurveyCodes.tsx`. Čtvrtý zkušební soubor
+  v `?ukazka=teren-zamereni-soubor`, vymyšlený.
 - **AI:** `terrain.addBreakline`, `terrain.setBreaklineHeights`, `terrain.removeBreaklines`, dotaz `terrain.breaklines`.
 - **Rozhraní:** záložka `EdgesTab.tsx`, info box `EdgesInfo.tsx`, stejné volby `EdgeOptions.tsx`.
 
@@ -150,9 +153,24 @@ Náhled `nahledy/teren-t2`, ukázka `?ukazka=teren-hrany`, nápověda *Terén*.
     nekreslí, nebylo by čeho se chytit.
 55. **Hrany se v půdorysu nekreslí** jako čáry, je vidět zlom vrstevnic.
 
+### T2 – první skutečné zaměření (2026-12-25)
+
+56. **Body na stavbě** se poznají podle slova v kódu (střecha, hřeben, okap, římsa, atika, komín, strop, balkon…) a do
+    terénu předem nejdou. Vrácené body projdou kontrolou výšek jako ostatní.
+57. **Bez kódů** čeká v *K vyřešení* skupina bodů o metry výš než okolí a bod víc než 2,5 m nad ČÚZK. Strmý svah
+    s řadou bodů se tím nezachytí, skupina větší než třetina zaměření také ne.
+58. **Podezřelá výška** se porovnává jen s body, které samy sedí. Bod u rohu domu tak nepokazí sousedé ze střechy.
+    U bodu s kódem hrany nebo zídky se skok výšky čeká.
+59. **Hrana ze souboru** vznikne sama, jen když má aspoň dvě výšky a 0,3 m. Křížky bodů, katastr a hladiny čar mimo
+    body jsou *jen podklad*.
+60. **Hrany z kódů** se jen nabízejí, a to když jejich čára ve výkresu není. Body se spojují podle čísel.
+61. **Formát** zůstal 170, role *kódy bodů* i volba vracení bodů se do něj vešly.
+
 ## Zatím nejde
 
+- Hlava zídky, jejíž body nemají čísla po sobě, se z kódů nespojí. *Načíst znovu* u zaměření vloženého dřív nechá
+  hladinám jejich starý význam.
 - Výška rozdělená na dva texty (metry a centimetry) a umístění výkresu dvěma body: samostatný úkol. Upravený terén,
   výkopy a stavební jáma (T3).
-- Čtení DWG. Skutečný soubor od geodeta zatím nikdo nevyzkoušel, jen vymyšlené.
+- Čtení DWG. Skutečné zaměření je vyzkoušené jedno, převedené z DWG do DXF.
 - Stažení z ČÚZK přes most k AI (`packages/mcp`); AI vloží výšky, které dostane.

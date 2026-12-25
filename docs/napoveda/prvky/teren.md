@@ -27,16 +27,23 @@ objednej zaměření.
 
 Umí seznam bodů **TXT / CSV** a výkres **DXF**: plochý, kde je výška jen napsaná u bodu, s výškou v atributu značky
 i prostorový se skutečným Z. Soubor zůstane v počítači a jde vložit i bez internetu. Zrcadlený výkres program pozná
-a srovná. **DWG** nečte, ulož ho jako DXF.
+a srovná. **DWG** nečte: požádej geodeta o DXF, nebo ho z AutoCADu ulož jako DXF. Bez AutoCADu ho převede ODA File
+Converter nebo LibreDWG (oba zdarma).
 
 1. Paleta ▸ **Terén** ▸ **Ze zaměření** ▸ **Vybrat soubor…** Má-li projekt terén, je to v info boxu ▸ **Přidat…**
 2. **Co jsem přečetl:** u seznamu zkontroluj význam sloupců, u výkresu hladiny a to, jak program spojil bod s výškou.
-   Číslo bodu, parcely ani potrubí se výškou nestanou.
+   Číslo bodu, parcely ani potrubí se výškou nestanou. Křížky bodů, katastr a hladiny, na kterých body neleží, jsou
+   předem **jen podklad**.
 3. **K vyřešení:** bod bez výšky, se dvěma texty nebo s výškou, která nesedí k sousedům. Vyber odpověď; bez ní bod do
    terénu nevstoupí. **Spojit bod a text** spojí dvojici ručně: klikni na bod a pak na jeho výšku.
 4. **Hrany:** čáry z výkresu, které jsou zlomem terénu (níže).
 5. **Stáhnout okolí** přidá terén z ČÚZK za hranicí a porovná s ním výšky. Odejde jen výřez mapy.
 6. **Poloha a napojení:** zkontroluj mapu, přechod na okolí a hranici, pak **Vložit terén**.
+
+**Body na stavbě.** Geodet píše k bodu i kód, co na něm zaměřil. Střecha, hřeben, okap, římsa, atika, komín, strop nebo
+balkon na zemi neleží, proto je program předem vynechá a ukáže, kolik jich je. **Vrátit do terénu** je vrátí, **Vynechat** je
+zase vynechá. Když kódy nepozná, nastav u jejich hladiny **kódy bodů**. V souboru bez kódů program hledá body
+o metry výš než okolí a nechá je v *K vyřešení*.
 
 Body geodeta se nikdy nemění. Za hranicí se terén na délce přechodu (10 m) plynule vrátí k ČÚZK. Je-li celý soubor asi
 o 0,40 m výš, jde nejspíš o starý výškový systém **Jadran** a program nabídne posun.
@@ -58,7 +65,11 @@ nepřejdou a vrstevnice se na ní zlomí. Hrany najdeš v průvodci v záložce 
 - **Hrana s méně než dvěma výškami** zůstane jen podkladem. Čáry bez jediné výšky (šrafy svahu) se vynechají.
 - **Zkřížené hrany** program v místě křížení rozdělí a ukáže je kroužkem. Liší-li se tam výšky, vezme průměr.
 
-V seznamu bodů označ hrany v **Kódy, které jsou hrana**: spojí se body s tím kódem, které jdou v seznamu po sobě.
+**Hrany z kódů.** U kódů jako HH a DH (horní a dolní hrana svahu), pata, zídka nebo obrubník program nabídne **Spojit do
+hran**, když jejich čára ve výkresu chybí. Spojí body s tím kódem, které jdou v pořadí čísel po sobě. Výsledek zkontroluj
+v kresbě. Další kódy označíš v **Kódy, které jsou hrana**.
+
+Čára kratší než 0,3 m a čára s jediným bodem hranou samy nejsou.
 
 ## Úpravy
 
