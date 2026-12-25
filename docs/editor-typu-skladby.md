@@ -60,7 +60,7 @@ Nové: rozdělit a kopírovat vrstvu, U, čelní prkno, žlab, Nový u střech, 
 14. **Stěna s více pásy** otevře horní (hlavní) pás a U se počítá pro něj; `type.thermal` umí i jiný (`bandIndex`).
 15. **Typ, který drží jen vikýř**, to v pruhu řekne („typ vikýře V1“); při mazání přejde i vikýř na náhradu.
 
-## Výškové pásy a zakončení vrstev (větev `nahledy/steny-pasy`)
+## Výškové pásy a zakončení vrstev (formát 164, schváleno 25. 12. 2026, v `main`)
 
 Zadání: maketa editoru typů, stěna, varianta A (sekce `bands` a `ends`, oddíl 6 bod 6), základ 10
 a `rozhodnuti-prvky-stavby.md` („skládaná stěna“). Praxe: Revit má skládanou stěnu z podstěn s odsazením a zvlášť
