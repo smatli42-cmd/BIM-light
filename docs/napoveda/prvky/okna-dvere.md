@@ -116,6 +116,27 @@ klik do půlky zbytku → **Esc** → klik na krajní pole → *otvíravě-sklop
 - Pro AI: `opening.setTag`, `opening.renumberTags`, `opening.setTagOffset`, `opening.setInsulationOverlap`;
   označení a přetažení vrací `window.list`. Vyzkoušej na [ukázce popisek](ukazka:okna-popisky).
 
+## Omítka a zateplení v ostění
+
+Vrstvy stěny pokračují do ostění až k rámu – i u oblouku, zkosení a zalomeného ostění. Stejně je ukáže
+půdorys, řez, pohled i 3D a jejich plocha je ve výkazu.
+
+- **Které vrstvy se zalomí**, říká typ stěny: *Editor typů › Stěny › Skladba*, rozbalená vrstva, *Zalomit do
+  ostění* (auto / ano / ne). *Auto* = omítka u líce a vnější zateplení ano, jádro a vnitřní izolace ne. Stěna se
+  soklem použije v ostění vrstvy toho pásu, kterým okno prochází.
+- **Napojení na okno nebo dveře** je v typu okna, sekce *Osazení a ostění*: *Vrstvy stěny vně / uvnitř*
+  (podle stěny / nezalamovat), *Zateplení přes rám* a *Zateplení v ostění* – nejmenší tloušťka zateplení, když je
+  rám hlouběji než zateplení stěny (0 = stejná jako přes rám).
+- **Jen jedno okno:** vyber ho, sekce *Tento kus* má stejná pole; *z typu* přepis zruší.
+- **Skrýt nebo přebarvit v jednom výkresu:** *Nastavení zobrazení › Okna* (nebo *Dveře*) › *Omítka v ostění* a
+  *Zateplení v ostění*. Mění jen kresbu, 3D a výkaz zůstanou.
+- **Plochy:** výkaz oken má sloupce *Povrch v ostění vně / uvnitř* a *Zateplení v ostění*; povrchy místností
+  počítají ostění od líce omítky k rámu.
+
+**Typický postup:** okno je zapuštěné do zdiva a ostění chceš zateplit 40 mm → *Upravit typ…* → *Osazení a
+ostění* → *Zateplení v ostění* 40. Pro AI `opening.setReveal`, `windowType.update` › `insulationReveal`, `revealWrap`,
+`wallType.updateLayer` › `reveal`, dotaz `opening.reveal`. Vyzkoušej na [ukázce ostění](ukazka:osteni).
+
 ## Co je vidět – směr otevírání, kování, parapety, popis
 
 Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne program natvrdo. Okna a dveře

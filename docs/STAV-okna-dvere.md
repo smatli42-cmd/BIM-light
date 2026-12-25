@@ -397,23 +397,23 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 54. Editor typů, 2. část (2026-12-23, zapnuto natrvalo): grafický editor okna (body 34 a části F3 níže o „Editoru
     okna“ a info boxu Instance / Typ) nahradilo členění v náhledu Editoru typů a info panel; rozhodnutí 16–30
     v `docs/editor-typu-okna.md`.
+55. Ostění O1 (2026-12-25, náhled `nahledy/osteni`): stav před etapou a rozhodnutí 1–10 v `docs/osteni-o1.md`.
 
 ## Další krok (čeká na uživatele)
 
+- Schválení náhledu `nahledy/osteni` (vrstvy stěny v ostění).
 - Schválení náhledu `nahledy/okna-znacky` (značky oken podle vzoru 2026-12-10); vzor značek dveří zatím chybí.
 
 ## Otevřené
 
 - Okna a dveře v řezu hotová 2026-12-07 (v `docs/STAV-rezy.md`); formulář pravidel kresby
   (`docs/formular-okna-dvere*.json`) čeká na uživatele. Překlad zatím jen v řezu – v půdorysu (čárkovaně)
-  a ve 3D chybí; schod ostění (ozub) v řezu, řez podél okna, kování v řezu.
+  a ve 3D chybí; řez podél okna, kování v řezu.
 - Značky oken: oblouková stěna – parapet kreslí celý obrys (ne jen od líce); klička štulpu ve 3D a pohledu
   zatím na obou křídlech.
-- IFC: IfcOpeningElement u okna s tvarem (oblouk, kruh) je dál kvádr; tvar má jen tělo okna.
 - Kóta otvoru k ose okna (Revit) jako volba.
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), výběr sloupku a více polí
   Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).
-- Okno nad rovinou řezu kreslit i s rámem čárkovaně. Přetažení zateplení u oken s tvarem / ostěním
-  (3D a řez) a pás izolace v ostění v řezu. Tažení popisky okna nemá e2e test (jen příkaz a jádro).
+- Okno nad rovinou řezu kreslit i s rámem čárkovaně. Tažení popisky okna nemá e2e test (jen příkaz a jádro).
 - Značky otvírání (trojúhelníky) ve fasádě.
 - Později podle katalogu část 8 (střešní okno, šambrány, příčky ve skle, stínění…).
