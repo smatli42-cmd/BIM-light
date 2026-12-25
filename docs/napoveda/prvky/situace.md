@@ -83,6 +83,7 @@ jsou), po stažení mají v info boxu vlastní skupinu.
 - **Ochranné pásmo** je vybarvený pás po obou stranách podle zákona, předpis je pod polem. U elektřiny, plynu a sdělovacích
   vedení vyber, jaké vedení to je. Vlastní šířku napiš do pole, prázdné pole vrátí hodnotu podle zákona.
 - Vodovodní a kanalizační přípojka zákonné pásmo nemá, program ukáže pásmo řadu (1,5 m). Závazné je vyjádření správce.
+- **(neověřeno)** za předpisem: u přípojky elektřiny a tepla není ověřená platnost pásma, u plynu číslo odstavce.
 - Pozemky pod přípojkami, které ještě nejsou označené, nabídne **Označit jako dotčené**.
 - Přípojky drží místo v terénu: posun nebo natočení domu je nepohne.
 

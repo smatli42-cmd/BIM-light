@@ -240,7 +240,7 @@ test('navrh-situace S3 4: přípojka myší a číslem, délka, pásmo podle zá
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('utility-gas')).toContainText('8,0 m');
-  await expect(page.getByTestId('utility-law')).toContainText('458/2000');
+  await expect(page.getByTestId('utility-law')).toContainText('458/2000 Sb. § 68 odst. 2 (neověřeno)');
   await page.keyboard.press('Delete');
   await expect(page.getByTestId('utility-gas')).toHaveCount(0);
   expect(asked).toEqual([]);

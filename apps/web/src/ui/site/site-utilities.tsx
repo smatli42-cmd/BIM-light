@@ -145,7 +145,7 @@ export function Utilities({ s, v }: { s: Session; v: View }) {
 
 /** Ochranné pásmo: předpis, výběr druhu vedení a ruční hodnota. */
 function Zone({ u, set }: { u: SiteUtility; set: (patch: object) => void }) {
-  const { side, law, note } = zoneOf(u);
+  const { side, law, note, unverified } = zoneOf(u);
   const rules = zoneRules(u.kind);
   return (
     <>
@@ -174,7 +174,8 @@ function Zone({ u, set }: { u: SiteUtility; set: (patch: object) => void }) {
         />
       </Row>
       <p class="tw-hint" data-testid="utility-law">
-        Na každou stranu, {law}.{note && ` ${note}`}
+        Na každou stranu, {law}
+        {unverified && ' (neověřeno)'}.{note && ` ${note}`}
       </p>
     </>
   );
