@@ -14,7 +14,7 @@ import { clipSolidByRoof } from './clip-solid.ts';
 import { boardBox, boxOutline, cabinetFrame, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
 import { railPieceBox, railPieces, type RailPiece } from './rail-shape.ts';
 import { cabinetRails, isRailId } from './rails.ts';
-import type { CabinetSolid } from './solids.ts';
+import { cabinetCut, cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
 const HOLDER = '/holder';
@@ -75,15 +75,21 @@ export function drawRailsPlan(m: Model, c: Cabinet, f: CabinetFrame, gx: Element
   const seen = gx.item('cabinet.boards')?.stroke;
   const hidden = gx.item('cabinet.hidden')?.stroke;
   if (!seen && !hidden) return [];
-  return cabinetRails(c).flatMap((r) =>
-    railPieces(m, r).flatMap((p): Primitive[] => {
-      const k = railPieceBox(p);
-      // Tyč a čela výsuvu jsou pod vlastní lištou, i když skříň nahoře desku nemá.
-      const below = r.kind === 'pullout' && p.part !== 'track';
-      const stroke = below || underBoard(c, k) ? hidden : seen;
-      if (!stroke) return [];
-      const source = { elementId: c.id, role: `šatní tyč ${r.id}` };
-      return [{ kind: 'line', points: boxOutline(f, k), closed: true, stroke, source }];
-    }),
-  );
+  const rails = cabinetRails(c);
+  if (!rails.length) return [];
+  // Tyč celá nad šikminou nemá těleso, v půdorysu tedy také není.
+  const kept = cabinetCut(m, c).faces.length ? new Set(cabinetSolids(m, c).map((s) => s.boardId)) : null;
+  return rails
+    .filter((r) => !kept || kept.has(r.id))
+    .flatMap((r) =>
+      railPieces(m, r).flatMap((p): Primitive[] => {
+        const k = railPieceBox(p);
+        // Tyč a čela výsuvu jsou pod vlastní lištou, i když skříň nahoře desku nemá.
+        const below = r.kind === 'pullout' && p.part !== 'track';
+        const stroke = below || underBoard(c, k) ? hidden : seen;
+        if (!stroke) return [];
+        const source = { elementId: c.id, role: `šatní tyč ${r.id}` };
+        return [{ kind: 'line', points: boxOutline(f, k), closed: true, stroke, source }];
+      }),
+    );
 }

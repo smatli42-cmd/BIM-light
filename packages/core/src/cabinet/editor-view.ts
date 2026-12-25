@@ -160,10 +160,11 @@ export function editorBoardRects(
     const id = isFittingId(x.boardId) ? fittingPickId(x.boardId) : x.boardId;
     if (id === 'cover' || (id.includes(':') && ![isRailId, isLegId, isFittingId].some((f) => f(id))))
       continue;
-    // Držáky tyče přesahují její profil – výběr a kóty drží tyč sama.
+    // Držáky tyče přesahují její profil – výběr a kóty drží obal celé tyče, seříznutou její zbytek.
+    const whole = x.clipped ? null : x.bulk;
     if (isRailHolder(x)) continue;
     const acc = by.get(id) ?? { u: [], z: [], d: [] };
-    for (const p of x.faces.flat()) {
+    for (const p of (whole ?? x.faces).flat()) {
       const q = toFrame(f, p);
       acc.u.push(q.u);
       acc.d.push(q.d);

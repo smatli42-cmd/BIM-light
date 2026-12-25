@@ -400,7 +400,7 @@ a nesouměrný), úprava hned všude; 3. čelo a půdorys obrysové hrany a drž
 grafiky; 5. výsuvná = lišta, vodicí tyč, čela výsuvu; 6. výběr, tah, kóty, náraz a výpis beze změny.
 
 Rozhodl Code: tvar se čte živě z profilu projektu (kopie v tyči drží jméno a rozměr), formát dat se nemění.
-Průřez: x profilu do hloubky skříně, na výšku střed obalu = osa tyče. Držák = ovál s přesahem 8 mm, tl. 5 mm,
+Průřez: x profilu do hloubky skříně, na výšku střed obalu = osa tyče. Držák = ovál s přesahem 8 mm (u profilu nad 32 mm čtvrtina jeho menší strany), tl. 5 mm,
 u desky seříznutý. Tyč má materiál Ocel (jinak první kov projektu); šrafu v řezu dá jen styl, který ji má
 u nábytku zapnutou (výchozí styly nábytek nešrafují). Obrys s odchylkou do 0,05 mm, ať je tah plynulý. Náraz se
 hlídá podle obalu tyče.
