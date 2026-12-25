@@ -52,7 +52,7 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 
 ### Z3 – prostupy a odskoky (2026-12-25, čeká na schválení v `nahledy/zaklady-z3`)
 
-- **Data** (formát 165): pas má `steps` (vzdálenost od začátku, výška), `openings` (prostupy) a ruční `stepOverlap`, typ
+- **Data** (formát 166): pas má `steps` (vzdálenost od začátku, výška), `openings` (prostupy) a ruční `stepOverlap`, typ
   výchozí překrytí, meze kontroly `opening`.
 - **Výpočet** v témže `footing/foundation.ts`: úseky spáry (`along.ts`, `stack.ts`), prostupy jako odečet tělesa
   (`openings.ts`), rozvinutý pas (`unrolled.ts`). Půdorys, řez, 3D, výkaz, výkop i IFC z nich.
