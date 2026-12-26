@@ -1,7 +1,7 @@
 // Info box výkazu (revize rozhraní R5, maketa var. A): okno výkazu je aktivní → hlavička výkazu a skupiny
 // Sloupce a Filtr se souhrnem. Sloupce a filtr se nastavují dál v okně výkazu (u tabulky, kde je výsledek
 // vidět); info box říká, co výkaz ukazuje (Rozhodl Code R5).
-import type { ScheduleDef } from '@bim-light/core';
+import { NO_DIMS, pictureSettings, SCHEDULE_SOURCE_DEFS, type ScheduleDef } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Group, Groups, InfoHead } from './parts.tsx';
 
@@ -19,11 +19,26 @@ export function filterSummary(s: Session, d: ScheduleDef): string {
   return f.statuses.length ? `${where}, jen ${f.statuses.join(', ')}` : where;
 }
 
+/** „tabulka, obrázek 1:50 s kótami“, „karty bez obrázku“. */
+export function lookSummary(d: ScheduleDef): string {
+  const form = d.form === 'cards' ? 'karty' : 'tabulka';
+  const p = pictureSettings(SCHEDULE_SOURCE_DEFS[d.source], d);
+  if (!p?.on) return `${form} bez obrázku`;
+  return `${form}, obrázek 1:${p.scale}${p.dims === NO_DIMS ? '' : ' s kótami'}`;
+}
+
 export function ScheduleInfo({ s, d }: { s: Session; d: ScheduleDef }) {
   return (
     <>
       <InfoHead icon="table" title={d.name} sub="výkaz" />
       <Groups>
+        {SCHEDULE_SOURCE_DEFS[d.source].picture && (
+          <Group s={s} k="vz" icon="table" title="Vzhled" sum={lookSummary(d)}>
+            <p class="ib5-cap">
+              Tabulka nebo karty, obrázek prvku, jeho měřítko a kóty – nastavuje se v okně výkazu.
+            </p>
+          </Group>
+        )}
         <Group s={s} k="sl" icon="contents" title="Sloupce" sum={columnsSummary(d.fields.length)}>
           <p class="ib5-cap">
             Které údaje výkaz ukáže a v jakém pořadí – nastavuje se v okně výkazu nad tabulkou.

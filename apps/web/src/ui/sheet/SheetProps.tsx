@@ -15,6 +15,7 @@ import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
 import { TitleRows } from './SheetTitleProps.tsx';
 import { Button } from '../kit/Button.tsx';
+import { ScheduleRows } from './ScheduleRows.tsx';
 import { View3DRows } from './View3DRows.tsx';
 import { Input } from '../kit/Input.tsx';
 
@@ -105,6 +106,7 @@ export function DrawingRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawi
       </p>
       {info && info.scaleText === undefined && <ScaleRow s={s} d={d} scale={info.scale} />}
       {d.source.kind === 'view3d' && <View3DRows s={s} source={d.source} />}
+      {d.source.kind === 'schedule' && <ScheduleRows s={s} sh={sh} d={d} />}
       {others.length > 0 && (
         <p class="muted" data-testid="sheet-drawing-also">
           Velikost patří pohledu – pohled je také na {others.join(', ')}.

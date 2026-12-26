@@ -8,6 +8,9 @@ import { activeTabOf, openSchedule } from '../../session/section-windows.ts';
 
 /** Názvy výkazů, které mají zavedené jméno. */
 const NAMES: Partial<Record<ScheduleSource, string>> = {
+  windows: 'Výpis oken',
+  doors: 'Výpis dveří',
+  'roof-windows': 'Výpis střešních oken',
   furniture: 'Výpis nábytku',
   footings: 'Výkaz základů',
   'site-limits': 'Ochrany a omezení v místě',

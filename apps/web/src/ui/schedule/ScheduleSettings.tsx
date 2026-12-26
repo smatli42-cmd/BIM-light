@@ -1,6 +1,7 @@
 // Nastavení výkazu (plán stěn Z8): sloupce, seskupení, po prvcích, filtr stavu a odečet otvorů.
 // Každá změna je příkaz schedule.update (jeden krok Zpět, stejně jako přes AI).
 import { FurnitureFilter } from './FurnitureFilter.tsx';
+import { LookSettings } from './LookSettings.tsx';
 import {
   SCHEDULE_SOURCE_DEFS,
   STATUS_LABELS,
@@ -65,9 +66,10 @@ function Columns({ def, update }: { def: ScheduleDef; update: Update }) {
   );
 }
 
-/** Legenda: jen použité typy; ostatní zdroje: mez odečtu otvorů. */
+/** Legenda: jen použité typy; okna a dveře nic (plochy nepočítají); ostatní zdroje: mez odečtu otvorů. */
 function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
   const range = useRange(0, Infinity, 'm²');
+  if (SCHEDULE_SOURCE_DEFS[def.source].picture) return null;
   if (def.source === 'wall-types')
     return (
       <label class="check">
@@ -109,6 +111,7 @@ export function ScheduleSettings({ s, def }: { s: Session; def: ScheduleDef }) {
           onChange={(e) => update({ name: e.currentTarget.value })}
         />
       </label>
+      <LookSettings def={def} update={update} />
       <label>
         Seskupit podle
         <select
