@@ -10,16 +10,19 @@ import type { Item, ItemCut, ItemShape } from './types.ts';
 
 const norm = (a: number) => ((a % 360) + 360) % 360;
 
+type Back = Pick<ItemTemplate, 'panel' | 'front' | 'part' | 'mounts'>;
+
+/** Kus drží zády k ploše (panel, úchytka, konzole, ozdoba jen na svislou stranu): na vodorovné ploše leží. */
+export const backMounted = (t: Back): boolean =>
+  !!t.panel || !!t.front || t.part?.mount === 'shelfSupport' || !!t.mounts?.every((k) => k === 'faceSide');
+
 /** Poloha tvaru podle uložení (volný kus si pamatuje, jak ležel); null = jak ho nakreslila šablona. */
-export function poseOf(
-  t: Pick<ItemTemplate, 'panel'>,
-  it: Pick<Item, 'mount' | 'mirrored' | 'laid'>,
-): ItemPose | null {
+export function poseOf(t: Back, it: Pick<Item, 'mount' | 'mirrored' | 'laid'>): ItemPose | null {
   const m = it.mount;
   if (!m) return it.laid ?? null;
   if (m.kind === 'between') return m.pose === 'seat' && t.panel ? { kind: 'lie' } : null;
   if (m.kind !== 'face') return null;
-  if (!isUpright(m.side)) return t.panel ? { kind: m.side === 'top' ? 'lie' : 'hang' } : null;
+  if (!isUpright(m.side)) return backMounted(t) ? { kind: m.side === 'top' ? 'lie' : 'hang' } : null;
   // Zrcadlený kus má osu x obráceně, úhel v ploše se proto v jeho soustavě otočí.
   const deg = norm(it.mirrored ? -m.angle : m.angle);
   return deg ? { kind: 'spin', deg } : null;
@@ -30,8 +33,13 @@ interface Turn {
   readonly size: Pick<ItemShape, 'width' | 'depth' | 'height'>;
 }
 
-function turnOf(s: ItemShape, pose: ItemPose): Turn {
+/** Jen uvnitř: úchytka je nakreslená naležato na čele (z = od čela), jako kus se napřed postaví zády k ploše. */
+type Turned = ItemPose | { readonly kind: 'up' };
+
+function turnOf(s: ItemShape, pose: Turned): Turn {
   const { width: w, depth: d, height: h } = s;
+  if (pose.kind === 'up')
+    return { size: { width: w, depth: h, height: d }, to: (p) => ({ x: p.x, y: p.z, z: d - p.y }) };
   if (pose.kind !== 'spin') {
     const size = { width: w, depth: h, height: d };
     return pose.kind === 'lie'
@@ -58,7 +66,7 @@ function turnedCut(c: ItemCut, to: Turn['to'], deg: number): ItemCut {
   return { ...c, x: p.x - c.dx / 2, z: p.z - c.dz / 2, angle: deg };
 }
 
-function turned(s: ItemShape, pose: ItemPose): ItemShape {
+function turned(s: ItemShape, pose: Turned): ItemShape {
   const { to, size } = turnOf(s, pose);
   const boxes = s.boxes.map(boxMover(to));
   const cuts = pose.kind === 'spin' ? s.cuts?.map((c) => turnedCut(c, to, pose.deg)) : undefined;
@@ -73,7 +81,7 @@ function turned(s: ItemShape, pose: ItemPose): ItemShape {
 const DONE = new WeakMap<ItemShape, Map<string, ItemShape>>();
 
 /** Tvar v poloze; stejný tvar a poloha = stejný objekt (umístěné sítě si ho pamatují). */
-export function posedShape(s: ItemShape, pose: ItemPose | null): ItemShape {
+export function posedShape(s: ItemShape, pose: Turned | null): ItemShape {
   if (!pose) return s;
   const key = pose.kind === 'spin' ? String(pose.deg) : pose.kind;
   const known = DONE.get(s) ?? new Map<string, ItemShape>();

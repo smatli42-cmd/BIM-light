@@ -50,6 +50,11 @@ export const partSchema = (description: string): JsonSchema => ({
 export const sameParams = (a: ItemParams, b: ItemParams): boolean =>
   Object.keys({ ...a, ...b }).every((k) => a[k] === b[k]);
 
+/** Šablona dílu vkládaného rukou: vzor knihovny se přidá do projektu, jiný klíč projde beze změny. */
+export function libraryTemplate(model: Model, ctx: CommandContext, key: string): { model: Model; id: Id } {
+  return Object.hasOwn(PART_LIBRARY, key) ? projectTemplate(model, ctx, key, 'template') : { model, id: key };
+}
+
 /**
  * Id šablony v projektu: vlastní šablona, nebo vzor knihovny (klíč PART_LIBRARY), který se do projektu přidá;
  * vzor, který v projektu už je (týž název a použití), se nepřidává znovu.
@@ -105,7 +110,7 @@ export function partTypeOfTemplate(
 }
 
 /** Typ stejného tvaru s materiály `want`: tentýž, nalezený, nebo nový vedle původního. */
-function typeWithMaterials(
+export function typeWithMaterials(
   model: Model,
   ctx: CommandContext,
   typeId: Id,

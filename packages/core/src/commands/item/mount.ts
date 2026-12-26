@@ -30,6 +30,9 @@ function mountKind(m: Model, it: Item, p: Exclude<MountParam, BetweenParam>): It
   return side === 'bottom' ? 'faceBottom' : 'faceTop';
 }
 
+/** Kus položený rukou na vybranou plochu (menu nábytku, Díly z AI): plochu určil člověk, šablona ji neomezuje. */
+export const byHand = (p?: MountParam): boolean => p?.kind === 'face' && !!p.host;
+
 /** Vlastní šablona povoluje jen svá uložení (J6, Rozhodl Code J6 2); vestavěné šablony a panely beze změny. */
 function allowedMount(m: Model, it: Item, p: MountParam): void {
   const t = typeTemplate(m, itemTypeOf(m, it.typeId));
@@ -40,7 +43,7 @@ function allowedMount(m: Model, it: Item, p: MountParam): void {
       'mount: mezi skříně jde jen čalouněný panel – šablona cushionPanel, nebo vlastní šablona s uložením upholstery (itemTemplate.setInfo › mounts)',
     );
   }
-  if (!t.mounts || t.panel) return;
+  if (!t.mounts || t.panel || byHand(p)) return;
   const kind = mountKind(m, it, p);
   if (!t.mounts.includes(kind))
     fail(

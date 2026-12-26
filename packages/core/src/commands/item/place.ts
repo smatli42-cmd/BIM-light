@@ -13,6 +13,7 @@ import { itemTemplateOf } from '../../item/frame.ts';
 import { defaultFaceSide, hangsUnder, hoodElevation } from '../../item/place-default.ts';
 import { followFaces } from '../../item/mount-follow.ts';
 import { betweenOf, faceOf, isUpright, type BetweenMount, type FaceMount } from '../../item/mount-types.ts';
+import { libraryTemplate } from '../cabinet/part-type.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -28,7 +29,8 @@ import {
 } from './shared.ts';
 import type { ArraySpec } from '../../item/face-array.ts';
 import { arrayed, ARRAY_FIELDS } from './array.ts';
-import { withMount } from './mount.ts';
+import { dressed, MATERIALS_SCHEMA, redressed } from './dress.ts';
+import { byHand, withMount } from './mount.ts';
 import { faceMountFor } from './mount-face.ts';
 import { MOUNT_SCHEMA, type MountParam } from './mount-schema.ts';
 import { checkSeated, seatingNotes, SEATING_SCHEMA, typeSeated } from './seating.ts';
@@ -51,11 +53,14 @@ interface PlaceParams {
   status?: Status;
   seating?: Seating;
   array?: ArraySpec;
+  materials?: Readonly<Record<string, Id>>;
 }
 
 /** Typ pro vložení: zadaný, první typ šablony v projektu, nebo nový ze šablony. */
 function typeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
   const got = anyTypeFor(model, p, ctx);
+  if (byHand(p.mount))
+    return typeSeated(got.model, got.type, p.seating, ctx.newId, !model.itemTypes[got.type.id]);
   // Úchytka čela (J5) se samostatně nevkládá – drží ji pravidlo pole čel skříně.
   if (typeTemplate(got.model, got.type).front)
     fail(
@@ -76,9 +81,13 @@ function typeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
 function anyTypeFor(model: Model, p: PlaceParams, ctx: CommandContext) {
   if (p.typeId) return { model, type: itemTypeOf(model, p.typeId) };
   if (!p.template) return fail('invalid-params', 'typeId nebo template: předmět potřebuje typ nebo šablonu');
-  const src = sourceOf(model, p.template);
-  const have = src && Object.values(model.itemTypes).find((t) => sourceKey(t.source) === sourceKey(src));
-  return have ? { model, type: have } : newItemType(model, ctx, p.template, {});
+  // Díl z knihovny dílů (PART_LIBRARY) se do projektu přidá sám.
+  const { model: m, id } = sourceOf(model, p.template)
+    ? { model, id: p.template }
+    : libraryTemplate(model, ctx, p.template);
+  const src = sourceOf(m, id);
+  const have = src && Object.values(m.itemTypes).find((t) => sourceKey(t.source) === sourceKey(src));
+  return have ? { model: m, type: have } : newItemType(m, ctx, id, {});
 }
 
 export const itemPlace = defineCommand<PlaceParams>({
@@ -100,7 +109,8 @@ export const itemPlace = defineCommand<PlaceParams>({
     'na ploše, výšku dá plocha (elevation se nezadává), kus pak jde s deskou; host chybí = plocha pod ' +
     'point (nebo střed u, v v ploše či vzdálenosti edges místo point). Čalouněný panel (cushionPanel, vlastní ' +
     'šablona s uložením upholstery) jde na kterýkoli dílec, stěnu i mezi dvě skříně (mount between) – jen s mount, ' +
-    'bez point, a smí plochu přesahovat; víc stejných najednou = item.array. Bez mount: dřez, varná deska, průchodka a blok zásuvek ' +
+    'bez point, a smí plochu přesahovat; díl nábytku (cabinet.partTemplates: úchytka, konzole, ozdoba) jde s mount ' +
+    'face a host na kterýkoli dílec, vzor knihovny se přidá sám; víc stejných najednou = item.array. Bez mount: dřez, varná deska, průchodka a blok zásuvek ' +
     '(model s dílem výřez) se samy položí na plochu pod sebou a vyříznou v ní výřez (bez plochy = chyba; ' +
     'výřez přes hranu plochy = chyba; volně jen s mount free – pak bez výřezu); zásuvka pod deskou a kabelový ' +
     'žlab visí pod deskou stolu pod sebou; vestavná digestoř pod horní ' +
@@ -122,12 +132,13 @@ export const itemPlace = defineCommand<PlaceParams>({
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
       mount: MOUNT_SCHEMA,
       seating: SEATING_SCHEMA,
+      materials: MATERIALS_SCHEMA,
       array: { ...S.object(ARRAY_FIELDS, []), description: 'řada nebo mřížka na ploše (jako item.array)' },
     },
     [],
   ),
   run(model, p, ctx) {
-    const r = typeFor(model, p, ctx);
+    const r = dressed(typeFor(model, p, ctx), ctx, p.materials);
     const notes: string[] = [];
     const storeyId = placeStorey(model, p);
     const point = p.point ?? (hasPlace(p.mount) ? { x: 0, y: 0 } : undefined);
@@ -217,6 +228,7 @@ interface UpdateParams {
   status?: Status;
   mount?: MountParam;
   seating?: Seating;
+  materials?: Readonly<Record<string, Id>>;
 }
 
 function updateItem(model: Model, p: UpdateParams, ctx: CommandContext): { model: Model; notes?: string[] } {
@@ -331,11 +343,14 @@ export const itemUpdate = defineCommand<UpdateParams>({
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new'),
       mount: MOUNT_SCHEMA,
       seating: SEATING_SCHEMA,
+      materials: MATERIALS_SCHEMA,
     },
     ['itemId'],
   ),
-  run: (model, p, ctx) =>
-    p.seating ? updateSeated(model, { ...p, seating: p.seating }, ctx) : updateItem(model, p, ctx),
+  run: (given, { materials, ...p }, ctx) => {
+    const model = materials ? redressed(given, p.itemId, materials, ctx) : given;
+    return p.seating ? updateSeated(model, { ...p, seating: p.seating }, ctx) : updateItem(model, p, ctx);
+  },
 });
 
 export const itemDelete = defineCommand<{ itemIds: Id[] }>({

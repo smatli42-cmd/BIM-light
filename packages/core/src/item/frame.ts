@@ -54,6 +54,7 @@ export function ownShape(m: Model, it: Item, tpl = itemTemplateOf(m, it)): ItemS
   if (it.stale) return it.stale.shape;
   const t = itemTypeOf(m, it);
   if (!t || !tpl) return null;
+  if (tpl.front) return posedShape(tpl.build(it.params), { kind: 'up' });
   return faceOf(it)?.side === 'top' ? seatedShape(tpl, t, it.params) : tpl.build(it.params);
 }
 
