@@ -4,7 +4,7 @@ import { must, start } from '../ai/scenario-helpers.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { drawView } from '../view/draw-view.ts';
-import type { CoverRow } from './report.ts';
+import { coverRow, type CoverRow } from './report.ts';
 
 const S = 'STAV-zakryvani-pudorys';
 type Client = ReturnType<typeof start>;
@@ -292,9 +292,34 @@ describe(`${S} 3: digestoř nakreslená značkou z jednoho druhu čar nezmizí`,
       return new Set(linesOf(c, hood).map((l) => l.stroke.lineType));
     };
     expect(at('coarse')).toEqual(new Set(['solid']));
+    expect(linesOf(c, hood)[0]?.source.role).toBe('předmět outline');
     expect(row(c, hob).state).not.toBe('visible');
     expect(at('medium')).toEqual(new Set(['dashed-fine']));
     expect(row(c, hob).state).toBe('visible');
+  });
+});
+
+describe(`${S} 4: dotaz vyjmenuje všechny kusy, které zakrývají`, () => {
+  it(`${S} 4 / nízký kus napůl pod dvěma stoly má v coveredBy oba`, () => {
+    const c = start();
+    const params = { width: 800, depth: 800, height: 750, chairs: 0 };
+    const tables = [-400, 400].map((x) => place(c, 'table', x, 0, { params }));
+    const low = place(c, 'nightstand', 0, -100, { params: { width: 600, depth: 600, height: 400 } });
+    expect(
+      row(c, low)
+        .coveredBy.map((x) => x.id)
+        .sort(),
+    ).toEqual([...tables].sort());
+  });
+
+  it(`${S} 4 / vadný kus se přeskočí, dotaz na ostatní kusy funguje dál`, () => {
+    const { c, chair } = dining();
+    const bad = place(c, 'nightstand', 4000, 0);
+    const m = c.ai.model();
+    const view = must(m.views[c.viewId]);
+    const broken = { ...m, items: { ...m.items, [bad]: { ...must(m.items[bad]), params: null as never } } };
+    expect(coverRow(broken, view, chair)?.state).toBe('partly');
+    expect(coverRow(broken, view, bad)).toBeNull();
   });
 });
 

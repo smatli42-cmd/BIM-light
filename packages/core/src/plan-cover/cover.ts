@@ -83,9 +83,8 @@ function coverLine(l: Line, p: DrawnPiece, rules: Rules, tally: Tally, out: Prim
     const whole = runs.length === 1;
     const { points, closed } = whole ? l : { points: r.points, closed: false };
     if (r.by) {
-      const len = lengthOf(points, closed);
-      tally.hidden += len;
-      tally.by.set(r.by, (tally.by.get(r.by) ?? 0) + len);
+      tally.hidden += lengthOf(points, closed);
+      for (const [id, len] of r.under) tally.by.set(id, (tally.by.get(id) ?? 0) + len);
     }
     const stroke = r.by ? covered : l.stroke;
     if (stroke) out.push({ ...l, points, closed, stroke });

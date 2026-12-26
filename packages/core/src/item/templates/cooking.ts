@@ -82,7 +82,7 @@ const CANOPY = 80;
 
 function hoodPlan(p: ItemParams): ItemShape['plan'] {
   const [w, d] = [num(p, 'width'), num(p, 'depth')];
-  const outline = rect(0, 0, w, d);
+  const outline = rect(0, 0, w, d, 'outline');
   const chimney = rect((w - CHIMNEY) / 2, 0, CHIMNEY, CHIMNEY, 'inner');
   const lines = p['style'] === 'chimney' ? [outline, chimney] : [outline];
   return { coarse: [outline], medium: lines, fine: lines };

@@ -24,6 +24,8 @@ export interface Run {
   readonly points: Vec2[];
   /** Kus, který úsek zakrývá; null = úsek je vidět. */
   readonly by: Id | null;
+  /** Délky zakryté jednotlivými kusy (úsek může ležet pod víc kusy za sebou). */
+  readonly under: readonly (readonly [Id, number])[];
 }
 
 const at = (a: Vec2, b: Vec2, t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -103,7 +105,11 @@ function segmentRuns(q: Rules, a: Vec2, b: Vec2): Run[] {
     t0 = t1;
   }
   if (uneven) refine(bits, state, len);
-  return bits.map((x) => ({ points: [at(a, b, x.t0), at(a, b, x.t1)], by: x.by }));
+  return bits.map((x) => ({
+    points: [at(a, b, x.t0), at(a, b, x.t1)],
+    by: x.by,
+    under: x.by ? [[x.by, (x.t1 - x.t0) * len]] : [],
+  }));
 }
 
 /** Hranice viditelné a zakryté části na nerovném povrchu: půlením mezi středy sousedních úseků. */
@@ -140,13 +146,22 @@ function joined(runs: readonly Run[], closed: boolean): Run[] {
   const out: Run[] = [];
   for (const r of runs) {
     const last = out.at(-1);
-    if (last && !last.by === !r.by) last.points.push(...r.points.slice(1));
-    else out.push({ points: [...r.points], by: r.by });
+    if (last && !last.by === !r.by)
+      out[out.length - 1] = {
+        points: [...last.points, ...r.points.slice(1)],
+        by: last.by,
+        under: [...last.under, ...r.under],
+      };
+    else out.push(r);
   }
   const [first, last] = [out[0], out.at(-1)];
   if (closed && first && last && first !== last && !first.by === !last.by) {
     out.pop();
-    out[0] = { points: [...last.points, ...first.points.slice(1)], by: first.by };
+    out[0] = {
+      points: [...last.points, ...first.points.slice(1)],
+      by: first.by,
+      under: [...last.under, ...first.under],
+    };
   }
   return out;
 }

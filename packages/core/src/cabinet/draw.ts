@@ -62,12 +62,13 @@ function outlineOf(f: CabinetFrame, c: Cabinet, boards: readonly Board[]): (read
   if (!boards.some(isShaped)) return [boxOutline(f, cabinetBox(c, boards))];
   // Čela jedné roviny jako jeden pás sahající až ke korpusu: spáry mezi dvířky obrys nerozdělí.
   const rows = new Map<number, Board[]>();
-  for (const b of boards.filter(isFront)) rows.set(b.y, [...(rows.get(b.y) ?? []), b]);
+  const isRow = (b: Board) => isFront(b) && b.orientation === 'front';
+  for (const b of boards.filter(isRow)) rows.set(b.y, [...(rows.get(b.y) ?? []), b]);
   const fronts = [...rows.values()].map((row) => {
     const k = cabinetBox(c, row);
     return boxOutline(f, { ...k, dy: k.dy + FRONT_GAP });
   });
-  const rest = boards.filter((b) => !isFront(b)).map((b) => boardPlanRing(f, b));
+  const rest = boards.filter((b) => !isRow(b)).map((b) => boardPlanRing(f, b));
   return unionRings([...rest, ...fronts]).map((p) => p.outer);
 }
 

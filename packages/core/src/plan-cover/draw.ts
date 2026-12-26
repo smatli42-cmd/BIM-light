@@ -1,6 +1,6 @@
 // Nábytek v kresbě půdorysu: skříně, předměty a pracovní desky a jejich vzájemné zakrytí podle výšky.
 import { drawCabinets } from '../cabinet/draw-view.ts';
-import { group, type SkipLog } from '../draw-guard/skip-log.ts';
+import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { drawItems } from '../item/draw-view.ts';
 import { viewMemo } from '../memo/model-memo.ts';
@@ -26,7 +26,14 @@ export function drawFurniture(m: Model, view: View, log: SkipLog): Primitive[] {
   }
 }
 
-/** Zakrytí všech kusů v půdorysu (info box, dotaz furniture.planCover). */
-export const furnitureCover = viewMemo(
-  (m, view): CoveredFurniture['pieces'] => coverFurniture(m, view, uncovered(m, view)).pieces,
-);
+/**
+ * Zakrytí všech kusů v půdorysu (info box, dotaz furniture.planCover). Vadný kus se přeskočí jako v kresbě; proč,
+ * řekne dotaz drawing.skipped.
+ */
+export const furnitureCover = viewMemo((m, view): CoveredFurniture['pieces'] => {
+  try {
+    return coverFurniture(m, view, uncovered(m, view, new SkipLog())).pieces;
+  } catch {
+    return new Map();
+  }
+});

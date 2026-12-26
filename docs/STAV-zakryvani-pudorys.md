@@ -51,7 +51,8 @@ Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírá
 6. **Vlastní výkres atypu a sestavy, editor** ukazují svůj kus vždy celý.
 7. Hrana ležící přesně na obrysu vyššího kusu zůstává (dotyk). Čáry už čárkované uvnitř kusu se v zakryté části
    nekreslí ani při zapnuté čárkované.
-8. **Židle, které jsou jen značkou u stolu** (šablona stolu s počtem židlí), se pod deskou také nekreslí.
+8. **Židle, které jsou jen značkou u stolu** (šablona stolu s počtem židlí), se pod deskou také nekreslí. Nejsou to
+   kusy v modelu, proto je pod deskou neukáže ani volba čárkovaně, sklo nebo *Vždy vespod*; k tomu slouží vložené židle.
 9. **Kulatý a tvarovaný kus** má v Projektu skutečný obrys; dosud se kreslil obdélník kolem něj a zakrývání by na něj
    nesedělo.
 10. **Digestoř** měla čárkovanou čáru napevno v šabloně, teď o ní rozhoduje volba stylu pro horní kusy.
