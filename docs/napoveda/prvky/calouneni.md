@@ -54,7 +54,7 @@ ve scéně [Čalouněný panel](ukazka:calouneny-panel).
   a kontrola to řekne. V mezeře je jeden sedák a jeden opěrák, ten se postaví na výšku sedu. Podpěry jsou ve výpisu.
 - **Řada a mřížka:** jeden kus s počtem polí vedle sebe a nad sebou a s mezerou. Přidané pole nehne levým horním
   rohem, na menší desce panel pole ubere. Sedák z víc polí má pod nimi jednu desku.
-- **Vyplnit desku a souměrně podle osy** (zatím příkazem nebo přes AI): deska se zaplní poli a dřívější panely na ní
+- **Vyplnit desku a souměrně podle osy** ([nový levý panel](napoveda:nabytek-panel), příkaz nebo AI): deska se zaplní poli a dřívější panely na ní
   nahradí; druhý panel se přidá zrcadlově, u dvoukřídlé skříně na druhá dvířka.
 
 V info boxu panelu je **Uložení**: vzdálenost od levé a spodní hrany, otočení v ploše, u sedáku výška sedu a tlačítko

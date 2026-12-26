@@ -45,6 +45,34 @@ Klikni v kresbě na přihrádku nebo díl. Panel nabídne jen to, co k němu pat
 *Všechno, co jde přidat* dole výběr zruší a vrátí celý přehled. Koš nahoře díl smaže, křížek zruší výběr.
 Esc postupně vypne nástroj, zavře stránku a zruší výběr.
 
+## Čalouněný panel, sedák a díly rukou
+
+Vyzkoušej ve scéně [Čalouněný panel](ukazka:calouneny-panel).
+
+1. **Čalounění › Panel.** Nastav míry, vzor a potah.
+2. Najeď na desku v pohledu Čelo, Řez, Půdorys nebo ve 3D. Modře svítí deska, na které panel bude držet, a míry od hran.
+3. Klikni. Panel se přichytí na hranu, osu desky a sousední panel.
+
+- **Přesně číslem:** napiš vzdálenost zleva, Tab, vzdálenost shora a Enter. Mezerník otočí o 90°, C nabídne další místo
+  k přichycení, Alt přichycení vypne, Esc nástroj ukončí.
+- **Deska, na kterou z pohledu nevidíš:** vyber ji v *Na čem drží*. Kresba ji ukáže rozvinutou. Stejně vybereš jinou skříň
+  nebo stěnu místnosti.
+- **Sedák a opěrák mezi skříně:** klikni do mezery. Šířka se převezme z mezery, výšku sedu nastavíš v poli.
+- **V půdorysu projektu:** *Předmět › Čalouněný panel*. U boku skříně se panel přidělá na bok, u stěny na stěnu,
+  v mezeře vznikne sedák.
+
+Hotový panel posuneš tažením. V *Nastavit* jsou míry od čtyř hran, úhel, řada a mřížka, *Vyplnit desku*, *Podle osy*
+(druhý panel zrcadlově) a *Přesunout jinam*.
+
+**Díly z AI** mají stejné umístění: ozdoba, noha, úchytka nebo podpěra na kteroukoli desku, s otočením, zrcadlením
+a počtem pod sebou. *Vyměnit* dá na stejné místo jiný díl.
+
+**Nechat AI vymodelovat…**
+
+1. Vyber, k čemu díl bude, popiš ho a zadej míry.
+2. *Zkopírovat zadání* a vlož ho do okna AI, které je připojené k programu (Soubor › Připojit AI). Skicu přilož tam.
+3. Hotový díl se v panelu sám ukáže. *Umístit* ho dá do ruky, *Zkopírovat úpravu* pošle AI další přání.
+
 ## Nastavit
 
 - **Celý kus:** šířka, výška, hloubka, *Změnit slovy…* a řádky Materiály, Označení a poloha, Kóty a výkres,
@@ -53,5 +81,6 @@ Esc postupně vypne nástroj, zavře stránku a zruší výběr.
   *Rovnoměrná* znamená, že se přihrádka dělí o zbytek s ostatními.
 - **Díl:** rozměry, poloha, role, dekor, výřezy a hrany. Ručně upravený díl drží zámek.
 
-Příkazy pro AI: `cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`.
+Příkazy pro AI: `cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`,
+`item.place`, `item.update`, `item.array`, `item.fillFace`, `item.mirrorOnFace`.
 Ostatní o skříni: [Nábytek na míru](napoveda:nabytek).

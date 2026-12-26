@@ -12,6 +12,17 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
   i mezi pevnými díly. Náhled i příkaz počítá jedna funkce (`planInside`). Formát dat se nezměnil.
 - Soupis funkcí hlídá `soupis.test.tsx`: každý řádek dokumentu musí mít v panelu tlačítko nebo pole.
 
+## Etapa 2 (26. 12. 2026): díly z AI a čalouněný panel rukou
+
+- **Čalounění:** nahoře *Celá deska / Panel*. Panel, sedák, opěrák i díl z knihovny se vezmou do ruky a klikem položí
+  v pohledu Čelo, Řez, Půdorys, ve 3D, na rozvinutou desku a v řadě skříní; panel i nástrojem Předmět v půdorysu projektu.
+- **Jeden výpočet pro všechny pohledy:** jádro `item/face-spot.ts` (místo pod kurzorem), `face-snap.ts` (přichycení),
+  `gap-spot.ts` (mezery v řadě); web `session/item-place-tool.ts` (co je v ruce), `interaction/item-placer.ts` (náhled,
+  klávesy, zápis), `interaction/item-drag.ts` (tah hotového kusu), `ui/item-place/` (pole a obrázky společné pro menu).
+- **Díly z AI:** knihovna s filtrem a obrázky, *Nechat AI vymodelovat…* složí zadání k vložení do připojené AI a hotový díl
+  se sám ukáže. Příkazy jsou dosavadní, přibyl parametr `materials` u `item.place` a `item.update` (potah jednoho kusu).
+- Ukázka `?ukazka=calouneny-panel&flags=nabytek-menu` (dva moduly, mezera, rozeta a noha v knihovně dílů).
+
 ### Jak přidat další etapu
 
 1. Funkce už v katalogu je; dokud nemá cíl, panel ji neukáže. Přidej cíl do `targets-*.ts`.
@@ -19,8 +30,7 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
 3. V `soupis.test.tsx` vyměň `etapa(n)` za místo v panelu.
 
 Čísla etap jsou podle nového pořadí (2 = umístění dílů a čalouněný panel, 3 = čalounění a doplňky, 4 = nový kus
-a stoly). Skupina Čalounění dostane v etapě 2 nahoře volbu *Celá deska / Panel*: dnešní obsah stránky (`groups/on-board.tsx`)
-je celý část *Celá deska*. *Výkres atypu* a *Kóty skříní po dílcích* se podle `docs/kontrola-menu.md` 5 nevracejí.
+a stoly). *Výkres atypu* a *Kóty skříní po dílcích* se podle `docs/kontrola-menu.md` 5 nevracejí.
 
 ## Rozhodl Code (k potvrzení)
 
@@ -42,6 +52,23 @@ je celý část *Celá deska*. *Výkres atypu* a *Kóty skříní po dílcích* 
     neměnil). Zdvojit jen jednu by chtělo změnu formátu.
 11. **Vzory čalounění a doplňky bez vybrané desky** jen řeknou, co nejdřív kliknout (klik rovnou na desku přidá etapa 3).
 
+Etapa 2:
+
+- **E2-1 Díl položený rukou smí na kteroukoli desku**, i úchytka a konzole, které si jinak drží čelo a police (mění J6 2).
+  Na vodorovné desce leží zády na desce.
+- **E2-2 Panel se měří ke krajům, díl ke svému středu** (podle makety). Panel i díl drží uvnitř desky; s klávesou Alt
+  se nepřichytí a smí přesahovat.
+- **E2-3 Rozvinutá deska** se ukáže, když je deska vybraná v panelu nebo když kus není z pohledu vidět zepředu. Klik na
+  malý pohled ji schová. Ve 3D se jen umisťuje a přesouvá tlačítkem *Přesunout jinam*, tah myší je ve 2D.
+- **E2-4 Souměrně podle osy** je přepínač: druhý klik zrcadlový kus zase smaže.
+- **E2-5 Čísla z klávesnice** jsou vzdálenost zleva, po Tab shora; v mezeře výška sedu. Nový sedák má 420 mm,
+  opěrák naváže na sedák.
+- **E2-6 V půdorysu projektu** rozhoduje pořadí: mezera mezi skříněmi (sedák), bok skříně, horní deska, stěna. Na stěně má
+  střed 1 200 mm nad podlahou, na boku je v půlce výšky; pak se změní mírami od hran.
+- **E2-7 Potah** mění jen vybraný panel (program mu založí vlastní typ).
+- **E2-8 „Vymodelovat“** zatím jen zkopíruje zadání pro AI připojenou k programu. AI v okně programu umí jen schodiště
+  a potřebuje vlastní klíč, takže tlačítko by nic neudělalo. Skicu přiloží uživatel v okně AI.
+
 ## Maketa × program (1366 × 768)
 
 | Stav makety | Program | Odchylka a důvod |
@@ -59,4 +86,22 @@ je celý část *Celá deska*. *Výkres atypu* a *Kóty skříní po dílcích* 
 | Široký panel: seznam vlevo, stránka vpravo | shoda | – |
 | Úzká paleta zkratek | shoda | zkratka, která na vybranou věc nejde, je šedá; LED u stolu přidá etapa 7 |
 | Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty, stůl | dnešní pole v nové kostře | podobu z makety dostanou etapy 4, 5 a 6 |
-| Díly z AI, Šablony a atypy | rozcestník do dnešních míst | etapy 2 a 4 |
+| Šablony a atypy | rozcestník do dnešních míst | etapa 4 |
+
+Etapa 2 (snímky `menu-nabytku-e2/` ve složce poznámek):
+
+| Stav makety | Program | Odchylka a důvod |
+| --- | --- | --- |
+| Čalounění: Co čalounit, dvě dlaždice | shoda | – |
+| Panel: karta nástroje, Na čem drží, Míry panelu, Vzor, Potah | shoda | navíc zaoblení rohů a hran a rozteč vzoru (zadání bod 1); Kus má volbu *ukážu myší* |
+| Mezi skříně a na stěnu | shoda | – |
+| Jiný tvar panelu od AI | shoda | – |
+| Nastavit panel: Míry, Na čem drží, Od hran, Řada a mřížka, Otočení, Vyplnit, Vzhled | shoda | ve Vzhledu navíc zaoblení a rozteč |
+| Rozvinutá deska s kótami a „přední hrana“ | shoda | kusy uvnitř skříně čárkovaně jen tam, kde se desky dotýkají |
+| Sedák mezi skříněmi: všechna pole a poznámka | shoda | navíc *Mezera* mezi poli a *Přesunout do jiné mezery*; šířka 896 = mezera 900 bez vůle 2 mm na stranách |
+| Opěrák | shoda | místo *Drží na Stěně / Zádech* je *Od zadní hrany* (drží ho skříně, stačí jedna míra) |
+| Řada skříní s kótami | čelní pohled | maketa má šikmý pohled; čelní má stejné míry a jde do něj přesně kliknout |
+| Díly z AI: filtr, dlaždice s druhem, poslední Nechat AI vymodelovat | shoda | vlastní díl je označený *vlastní*; dole *Spravovat díly…* (dnešní cesta) |
+| Umístěný díl: Míry, Na čem drží, Poloha, Otočení, Počet, Materiál | shoda | míry jsou ty, které má šablona dílu; navíc výběr *Kus* (jiná skříň) |
+| AI modeluje: K čemu díl bude, Popis, míry | shoda | místo *Přidat skicu* a *Vymodelovat* je *Zkopírovat zadání* (E2-8) |
+| Zásuvka v boku, vlastní předmět na desku | shoda | – |
