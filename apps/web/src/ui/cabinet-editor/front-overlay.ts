@@ -4,12 +4,14 @@
 import {
   editorDims,
   editorPlanDims,
-  frontViewMap,
+  viewMap,
   editorSpaceRects,
   type Cabinet,
   type EditorDim,
   type EditorSpaceRect,
   type Model,
+  type SpotView,
+  type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
@@ -127,11 +129,13 @@ export function paintPlanDims(
   return editorPlanDims(m, c).map((d) => paintDim(ctx, v, d));
 }
 
-/** Lokální body (0, 0) a (1000, 1000) čela na plátně – pro testy (x0, y0, x1, y1). */
-export function localMarks(v: Viewport, m: Model, c: Cabinet): number[] {
-  const map = frontViewMap(m, c);
+/** Lokální body (0, 0) a (1000, 1000) pohledu na plátně – pro testy (x0, y0, x1, y1). */
+export function localMarks(v: Viewport, m: Model, c: Cabinet, kind: SpotView): number[] {
+  const map = ({ x, y }: Vec2) => viewMap(m, c, kind).to({ x, y });
   const r = (n: number) => Math.round(n * 10) / 10;
-  return [map(0, 0), map(1000, 1000)].map((p) => v.toScreen(p)).flatMap((p) => [r(p.x), r(p.y)]);
+  return [map({ x: 0, y: 0 }), map({ x: 1000, y: 1000 })]
+    .map((p) => v.toScreen(p))
+    .flatMap((p) => [r(p.x), r(p.y)]);
 }
 
 /** Číslo kóty pod bodem obrazovky. */

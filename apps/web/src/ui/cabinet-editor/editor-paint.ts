@@ -88,8 +88,8 @@ export function paintView(
   const labels = drag ? [] : overlays(ctx, v, s, c, kind, ui);
   if (kind === 'plan') paintCutLine(canvas, ctx, v, s.model, c, ui.cut);
   publishDims(canvas, labels);
-  // Převod pro testy: lokální (0, 0) a (1000, 1000) skříně na plátně čela (kóty po dílcích už nejsou).
-  if (kind === 'front') canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c));
+  // Převod pro testy: lokální (0, 0) a (1000, 1000) skříně na plátně pohledu (kóty po dílcích už nejsou).
+  canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c, kind));
   paintEditorAids(ctx, v, s, c, kind, ui);
   paintPickedBoards(ctx, v, s.model, id, kind);
   return labels;

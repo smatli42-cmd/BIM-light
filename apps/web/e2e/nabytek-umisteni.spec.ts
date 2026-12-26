@@ -177,3 +177,35 @@ test(`${T} 1.9: panel ve 3D – náhled na ploše pod kurzorem a klik`, async ({
   await expect.poll(async () => (await items(page)).length).toBe(n + 1);
   await shot(page, 'panel-3d');
 });
+
+test(`${T} 1.9: panel v Řezu na bok a v Půdorysu na horní desku, tah ho posune po ploše`, async ({
+  page,
+}) => {
+  await openEditor(page);
+  await tap(page, 'cm-group-calouneni');
+  for (const [kind, x, y, side] of [
+    ['section', 225, 500, /"side":"(left|right)"/],
+    ['plan', 400, 225, /"side":"top"/],
+  ] as const) {
+    await tap(page, `cab-editor-small-${kind}`);
+    await tap(page, 'cm-fn-calPanel');
+    const main = page.getByTestId('cab-editor-main');
+    const p = await frontPoint(page, x, y);
+    await page.mouse.move(p.x, p.y, { steps: 4 });
+    await expect(main, kind).toHaveAttribute('data-place', side);
+    const n = (await items(page)).length;
+    await click(page, p);
+    await expect.poll(async () => (await items(page)).length).toBe(n + 1);
+    await shot(page, `panel-${kind}`);
+    const mount = async () => JSON.stringify((await items(page)).at(-1)?.mount);
+    const was = await mount();
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x + 20, p.y + 12, { steps: 4 });
+    await page.mouse.move(p.x + 34, p.y + 20, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(mount, kind).not.toBe(was);
+    await tap(page, 'cm-unpick');
+    await tap(page, 'cm-group-calouneni');
+  }
+});

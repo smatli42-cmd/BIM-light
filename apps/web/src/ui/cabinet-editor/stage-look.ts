@@ -90,7 +90,7 @@ function paintStage(
   }
   if (kind === 'plan') paintCutLine(canvas, ctx, v, s.model, cutCabinet(c), ui.cut);
   publishDims(canvas, labels);
-  if (kind === 'front') canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c));
+  canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c, kind));
   paintEditorAids(ctx, v, s, c, kind, ui);
   paintPickedBoards(ctx, v, s.model, c.id, kind);
   return labels;

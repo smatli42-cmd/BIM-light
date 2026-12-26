@@ -63,6 +63,13 @@ describe(`AI scénář: ${P} – polštář na bok a sedák mezi skříně`, () 
     const twin = c.ai.raw('item.mirrorOnFace', { itemId: must(two[0]) });
     expect(JSON.stringify(twin)).toMatch(/na ose plochy/);
 
+    // Jiný potah jen jednoho kusu (menu nábytku E2): druhý panel zůstane, jak je.
+    const fabrics = c.ai.call<{ id: string; name: string }[]>('material.list', {});
+    const other = must(fabrics.at(-1));
+    c.ai.call('item.update', { itemId: must(two[0]), materials: { fabric: other.id } });
+    const typeOf = (id: string) => (items().find((x) => x.id === id) as unknown as { typeId: string }).typeId;
+    expect(typeOf(must(two[0]))).not.toBe(typeOf(must(seat)));
+
     const bad = c.ai.raw('item.update', {
       itemId: must(two[0]),
       mount: { kind: 'face', host: { board: [a, side.id] }, side: 'top' },
