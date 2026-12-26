@@ -1,6 +1,7 @@
 // Čalounění se zakládá a nastavuje v editoru nábytku jako pracovní deska (docs/STAV-nabytek-menu.md, E2; pokyn uživatele
 // 2026-12-26): skupina v editoru sestavy, spojení skříní kolem mezery, v projektu jen souhrn. Data vymyšlená.
 import {
+  assemblyView,
   cabinetRow,
   gapsIn,
   itemPickId,
@@ -23,6 +24,7 @@ import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 import { TARGETS } from '../cabinet-menu/targets.ts';
 import { takeSeat } from '../item-place/take.ts';
+import { softAt, softShapes } from './soft-pics.tsx';
 import { softUnfold } from './soft-stage.tsx';
 
 const on = { menu: true };
@@ -122,6 +124,17 @@ describe(`${N} 1: v editoru sestavy`, () => {
   });
 });
 
+describe(`${N} 1: klik do pohledu na sestavu`, () => {
+  it(`${N} 1: panel na stěně za kusem jde vybrat vedle kusu, zakrytý kusem ne`, () => {
+    const { s, a, asm, place } = setup();
+    const it = place({ kind: 'face', host: { behind: a }, u: 400, v: 1000 });
+    const v = assemblyView(s.model, asm());
+    const at = (z: number, covered: boolean) =>
+      softAt(softShapes(s.model, asm(), v), 'front', null, 400, z, covered)?.id;
+    expect([at(1100, false), at(900, true), at(1700, false)]).toEqual([it.id, undefined, undefined]);
+  });
+});
+
 describe(`${N} 4: sedák mezi skříněmi mimo sestavu`, () => {
   it(`${N} 4: klik nic nezaloží a nabídne spojit; přijetí spojí, vloží a otevře editor sestavy – jeden krok Zpět`, () => {
     const { s, a, c, asm, intoGap } = setup(false);
@@ -191,6 +204,20 @@ describe(`${N} 2: v projektu`, () => {
     expect(textOf(byId(root, 'item-editor-open'))).toBe('Seskupit a upravit v editoru');
     act(() => fire(byId(root, 'item-editor-open'), 'click'));
     expect(softItem(s, asm())?.id).toBe(seat.id);
+  });
+
+  it(`${N} 2: panel na pracovní desce (AI) – volné skříně seskupí a otevře editor sestavy s vybraným panelem`, () => {
+    const { s, a, b, asm, root, draw, panel, place } = setup(false);
+    const w = s.run('worktop.create', { cabinetIds: [a] });
+    const it = place({ kind: 'face', host: { worktop: w.ok ? w.created[0] : '' } });
+    draw(<SelectedItemsInfo s={s} items={[it]} />);
+    expect(textOf(byId(root, 'item-editor-open'))).toBe('Seskupit a upravit v editoru');
+    act(() => fire(byId(root, 'item-editor-open'), 'click'));
+    expect(asm().memberIds).not.toContain(b);
+    expect(softItem(s, asm())?.id).toBe(it.id);
+    expect(softUnfold(s, asm(), 'front')).toMatchObject({ kind: 'face' });
+    panel();
+    expect(ids(root)).toContain('cm-item-width');
   });
 
   it(`${N} 2, 6: nástroj Předmět nenabízí čalouněný panel, jiné předměty ano; bez přepínače jako dřív`, () => {

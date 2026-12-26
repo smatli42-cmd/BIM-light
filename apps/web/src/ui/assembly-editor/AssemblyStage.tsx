@@ -219,9 +219,9 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   useDragEvents(s, drag, toMm, () => setDrag(null));
   const pickBox = useStageBox({ s, a, v, kind, cut, toMm, pieceAt });
   const pick = useDimPick(s, a, kind, ref.current, toMm, at);
-  /** S Ctrl / Shift se vybírají kusy. */
+  /** S Ctrl / Shift se vybírají kusy; panel na stěně za kusem jen tam, kde ho kus nezakrývá. */
   const softUnder = (e: PointerEvent, m: Mm | null) =>
-    m && !(e.ctrlKey || e.shiftKey) ? softAt(softOf(s.model, a, v), kind, cut, m.x, m.y) : null;
+    m && !(e.ctrlKey || e.shiftKey) ? softAt(softOf(s.model, a, v), kind, cut, m.x, m.y, !!pieceAt(m)) : null;
   const down = (e: PointerEvent) => {
     const m = toMm(e);
     stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box: pickBox, setDrag, soft: softUnder(e, m) });

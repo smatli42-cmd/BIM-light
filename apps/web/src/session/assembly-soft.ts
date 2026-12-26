@@ -6,6 +6,7 @@ import {
   faceOf,
   betweenOf,
   itemPickId,
+  itemsOfAssembly,
   orderedMembers,
   pickedItem,
   type Cabinet,
@@ -82,11 +83,34 @@ export function joinGap(s: Session, [p, q]: readonly [Id, Id]): FurnitureAssembl
   return r.ok ? assemblyOfMember(s.model, p) : null;
 }
 
-/** Potřebuje panel nejdřív spojit skříně, mezi kterými drží? */
+/** Pracovní deska, na které panel drží (z AI). */
+const worktopOf = (s: Session, it: Item) => {
+  const h = faceOf(it)?.host;
+  return h && 'worktop' in h ? s.model.worktops[h.worktop] : undefined;
+};
+
+/** Sestava, které panel patří. */
+const ownerOf = (s: Session, it: Item): FurnitureAssembly | null =>
+  Object.values(s.model.furnitureAssemblies).find((a) =>
+    itemsOfAssembly(s.model, a).some((x) => x.id === it.id),
+  ) ?? null;
+
+/** Potřebuje panel nejdřív spojit skříně, mezi kterými nebo na jejichž desce drží? */
 export const needsJoin = (s: Session, it: Item): boolean => {
   const b = betweenOf(it);
-  return !!b && !!b.cabinets[0] && !!b.cabinets[1] && !gapAssembly(s, b.cabinets);
+  if (b) return !!b.cabinets[0] && !!b.cabinets[1] && !gapAssembly(s, b.cabinets);
+  return !!worktopOf(s, it) && !ownerOf(s, it);
 };
+
+/** Sestava panelu na pracovní desce; deska mimo sestavu ji založí ze svých skříněk (jako WorktopEditLink.tsx). */
+function worktopAssembly(s: Session, it: Item): FurnitureAssembly | null {
+  const w = worktopOf(s, it);
+  const own = w && ownerOf(s, it);
+  if (!w || own) return own ?? null;
+  if (!w.cabinetIds.length) s.toast('Deska nemá skříňky – sestavu z ní nejde založit.', 'bad');
+  else s.run('assembly.create', { memberIds: w.cabinetIds });
+  return ownerOf(s, it);
+}
 
 /** „Upravit v editoru“ z projektu: editor kusu, na kterém panel drží; mezi skříněmi editor jejich sestavy. */
 export function editFurniturePart(s: Session, it: Item) {
@@ -96,7 +120,10 @@ export function editFurniturePart(s: Session, it: Item) {
   const c = host ? s.model.cabinets[host] : undefined;
   const joined = p && q ? joinGap(s, [p, q]) : null;
   if (p && q && !joined) return;
-  const a = joined ?? (c?.shared ? (s.model.furnitureAssemblies[c.shared.assemblyId] ?? null) : null);
+  const a =
+    joined ??
+    worktopAssembly(s, it) ??
+    (c?.shared ? (s.model.furnitureAssemblies[c.shared.assemblyId] ?? null) : null);
   if (a) {
     openAssemblyEditor(s, a.id);
     return pickSoft(s, a, it);

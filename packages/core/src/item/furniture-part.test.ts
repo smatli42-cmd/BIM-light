@@ -203,4 +203,19 @@ describe(`${N}: panel na stěně za kusem`, () => {
     const [cable, oven] = [put('grommet'), put('microwave')];
     expect([cable, oven].map((id) => isFurniturePart(f.model, f.model.items[id]!))).toEqual([true, false]);
   });
+
+  it(`${N} 3: propojené skupiny – kopie skupiny vezme panel, změna obsahu ho v druhé nezdvojí`, () => {
+    const f = fixture();
+    const cab = cabinet(f, 0);
+    const [group] = f.run('group.create', { memberIds: [f.line({ x: 0, y: 900 }, { x: 800, y: 900 }), cab] });
+    const host = { board: [cab, board(f, cab, 'bok levý').id] };
+    panel(f, { kind: 'face', host }, { width: 300, height: 300 });
+    f.run('group.copy', { groupId: group, vector: { x: 4000, y: 0 } });
+    const hosts = () => Object.values(f.model.items).map((it) => JSON.stringify(faceOf(it)?.host));
+    expect(new Set(hosts()).size).toBe(2);
+    f.run('cabinet.setCorpus', { cabinetId: cab, depth: 480 });
+    expect(hosts()).toHaveLength(2);
+    expect(new Set(hosts()).size).toBe(2);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
 });

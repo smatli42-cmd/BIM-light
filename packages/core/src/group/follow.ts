@@ -164,6 +164,16 @@ function keepAssemblies(m: Model, groupId: Id, old: readonly { id: Id; mark: str
   return followSharedParts(withMemberMarks(out));
 }
 
+/**
+ * Panel nebo díl na kusu skupiny, který sám členem není, jde s kusem při kopii (furniture-part.ts); do propojené
+ * instance se nepřenáší – má svoje a ty přejdou na nový kus (relinkMounts).
+ */
+function withoutStray(base: Model, m: Model, groupId: Id): Model {
+  const own = new Set(leafMembers(m, groupId));
+  const stray = Object.keys(m.items ?? {}).filter((id) => !base.items?.[id] && !own.has(id));
+  return stray.length ? { ...m, items: omit(m.items, stray) } : m;
+}
+
 /** Přenese obsah zdrojové instance do cílové (transformace = rozdíl jejich umístění). */
 export function propagate(m: Model, source: Group, target: Group, ctx: CommandContext): Model {
   const nested = nestedGroups(m, target.id);
@@ -186,7 +196,11 @@ export function propagate(m: Model, source: Group, target: Group, ctx: CommandCo
         ? copyGroupContent(base, source.id, rel, ctx)
         : copyContentToStorey(base, source.id, rel, target.storeyId, ctx);
     const placed = keepAssemblies(
-      { ...r.model, groups: { ...r.model.groups, [target.id]: { ...target, memberIds: r.memberIds } } },
+      withoutStray(
+        base,
+        { ...r.model, groups: { ...r.model.groups, [target.id]: { ...target, memberIds: r.memberIds } } },
+        target.id,
+      ),
       target.id,
       old,
     );

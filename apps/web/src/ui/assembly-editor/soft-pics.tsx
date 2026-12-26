@@ -55,7 +55,7 @@ export function withSoft(
 }
 
 /** Kusy sestavy s obálkou v její soustavě (jednou na model). */
-function softShapes(m: Model, a: FurnitureAssembly, v: AssemblyView): SoftShape[] {
+export function softShapes(m: Model, a: FurnitureAssembly, v: AssemblyView): SoftShape[] {
   let byA = memo.get(m);
   if (!byA) memo.set(m, (byA = new Map()));
   let out = byA.get(a);
@@ -100,13 +100,14 @@ function hiddenIn(v: AssemblyView, it: Item, b: AxisBox): boolean {
 const inCut = (q: SoftShape, kind: AssemblyViewKind, cut: number | null) =>
   kind !== 'section' || cut === null || (q.box.x0 < cut && q.box.x1 > cut);
 
-/** Kus pod bodem pohledu (mm); menší vyhrává. */
+/** Kus pod bodem pohledu (mm); menší vyhrává. `covered` = je tam i skříň, ta panel na stěně za sebou zakrývá. */
 export function softAt(
   list: readonly SoftShape[],
   kind: AssemblyViewKind,
   cut: number | null,
   x: number,
   z: number,
+  covered: boolean,
 ): Item | null {
   const size = (q: SoftShape) => {
     const r = flat(q.box, kind);
@@ -114,7 +115,9 @@ export function softAt(
   };
   const hits = list.filter((q) => {
     const r = flat(q.box, kind);
-    return inCut(q, kind, cut) && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+    return (
+      inCut(q, kind, cut) && !(covered && isBehind(q.it)) && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1
+    );
   });
   return hits.sort((p, q) => size(p) - size(q))[0]?.it ?? null;
 }
