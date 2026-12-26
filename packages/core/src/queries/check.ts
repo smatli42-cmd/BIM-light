@@ -29,7 +29,7 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     'seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
     '[předmět, skříň]), panelClash (čalouněný panel naráží, brání otevření nebo nesedí mezi skříněmi; wallIds = [panel, ' +
     'skříň, stěna nebo panel]), základy: footingMissing (nosná stěna nebo sloupek bez základu na podlaží, kde už základy jsou), footingShallow ' +
-    '(spára mělčí než mez), footingOffset (pas mimo stěnu; meze project.setFoundationRules), footingBuried (základ celý v jiném, nemá tvar), footingOpening (prostup u spáry, rohu nebo odskoku), ' +
+    '(spára mělčí než mez), footingOffset (pas mimo stěnu; meze project.setFoundationRules), footingBuried (základ celý v jiném, nemá tvar), footingFlat (základ nemá výšku – horní líc pod tlustou deskou není nad spárou), footingOpening (prostup u spáry, rohu nebo odskoku), ' +
     'footingStep (odskok vyšší než beton pasu). Každé má ' +
     'stěny, místo (mm) a text; fix = {command, params} oprava jedním příkazem. ' +
     'Volitelně jen podlaží storeyId.',

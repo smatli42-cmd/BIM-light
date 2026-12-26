@@ -4,6 +4,7 @@ import type { CheckIssue } from '../check/walls.ts';
 import { aiClient } from '../testing/ai-client.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample, findSample, type Sample } from '../samples/index.ts';
+import { foundation } from './foundation.ts';
 
 const N = 'navrh-zaklady Z1/8';
 
@@ -109,5 +110,47 @@ describe('navrh-zaklady 3.12: mělká spára a pas mimo stěnu', () => {
     h.fix(own[0]);
     expect(h.issues()).toEqual([]);
     expect(h.strip('východní').id).toBe(id);
+  });
+});
+
+describe('fronta-nalezu-2 VO2612-1: základ bez výšky pod tlustou deskou', () => {
+  const V = 'fronta-nalezu-2 VO2612-1';
+  /** Vrstva navíc na všech deskách domu: skladba roste dolů a stáhne s sebou horní líc základů. */
+  function thicken(h: ReturnType<typeof house>, thickness: number) {
+    const m = h.ai.model();
+    const materialId = Object.keys(m.materials)[0];
+    for (const typeId of new Set(
+      Object.values(m.elements).flatMap((e) => (e.category === 'slab' ? [e.typeId] : [])),
+    ))
+      h.ai.call('slabType.addLayer', { typeId, layer: { materialId, thickness, function: 'finish' } });
+  }
+
+  it(`${V}: pás bez výšky se hlásí s důvodem a radou, jiné hlášení o něm ani o stěně nad ním není`, () => {
+    const h = house();
+    const ids = h.list().footings.map((f) => f.id);
+    expect(h.issues()).toEqual([]);
+    thicken(h, 12000);
+    const issues = h.issues();
+    expect(issues.map((i) => [i.kind, i.wallIds])).toEqual(ids.map((id) => ['footingFlat', [id]]));
+    expect(issues[0]?.message).toMatch(
+      /^.+ pas Z1 nemá výšku: .*pod deskou je 12\d{3} mm pod podlahou, základová spára jen 1300 mm\. .*Prohlub spáru, nebo ztenči skladbu desky\.$/,
+    );
+  });
+
+  it(`${V}: patka bez výšky se hlásí také, patka s kladnou výškou ne`, () => {
+    const h = house();
+    const { storeyId } = foundation(h.ai.model())[0]!.footing;
+    const pad = (x: number, bottom: number) => {
+      const [id = ''] = h.ai.call<string[]>('footing.create', { storeyId, at: { x, y: 2000 } });
+      h.ai.call('footing.update', { footingIds: [id], bottom });
+      return id;
+    };
+    const [shallow, deep] = [pad(2000, -1100), pad(3500, -20000)];
+    thicken(h, 12000);
+    const flat = h
+      .issues()
+      .filter((i) => i.kind === 'footingFlat' && [shallow, deep].includes(i.wallIds[0]!));
+    expect(flat.map((i) => i.wallIds)).toEqual([[shallow]]);
+    expect(flat[0]?.message).toMatch(/^Patka .+ nemá výšku: .+ Prohlub spáru, nebo ztenči skladbu desky\.$/);
   });
 });

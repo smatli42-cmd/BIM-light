@@ -8,6 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { candidateUnderAxis } from './attach.ts';
 import { badOpenings, highSteps, lostSteps } from './check-along.ts';
+import { flatFooting, isFlat } from './check-flat.ts';
 import { missingPads, offPost, shallowPad, unsupportedPosts } from './check-pads.ts';
 import {
   coreCovered,
@@ -26,16 +27,16 @@ import {
   type FoundationRules,
 } from './types.ts';
 
-export type FootingCheckKind =
-  'footingMissing' | 'footingShallow' | 'footingOffset' | 'footingBuried' | 'footingOpening' | 'footingStep';
-export const FOOTING_CHECKS: readonly FootingCheckKind[] = [
+export const FOOTING_CHECKS = [
   'footingMissing',
   'footingShallow',
   'footingOffset',
   'footingBuried',
+  'footingFlat',
   'footingOpening',
   'footingStep',
-];
+] as const;
+export type FootingCheckKind = (typeof FOOTING_CHECKS)[number];
 
 export const foundationRules = (m: Model): FoundationRules => ({
   ...DEFAULT_FOUNDATION_RULES,
@@ -201,7 +202,7 @@ function offWall(m: Model, s: FootingSolved, wall: Wall | null, r: FoundationRul
 
 /** Základ bez tvaru (celý v jiném) je v modelu navíc; pas jde smazat, stěnu nese ten druhý. */
 function buried(m: Model, s: FootingSolved, wall: Wall | null): CheckIssue {
-  const name = s.pad ? `Patka ${footingMark(m, s.footing)}` : nameOf(m, s, wall);
+  const name = titleOf(m, s, wall);
   const fix = {
     label: 'Smazat pas',
     command: 'footing.delete',
@@ -216,18 +217,22 @@ function buried(m: Model, s: FootingSolved, wall: Wall | null): CheckIssue {
   };
 }
 
+const titleOf = (m: Model, s: FootingSolved, wall: Wall | null) =>
+  s.pad ? `Patka ${footingMark(m, s.footing)}` : nameOf(m, s, wall);
+
 /** Všechna varování základů (podlaží volitelně). */
 export function checkFoundation(m: Model, storeyId?: Id): CheckIssue[] {
   const list = main(m, storeyId);
   if (!list.length) return [];
   const r = foundationRules(m);
-  const shaped = list.filter((s) => !isBuried(s));
+  const shaped = list.filter((s) => !isBuried(s) && !isFlat(s));
   const under = new Map([...looseUnder(m, list)].map(([w, s]) => [s.footing.id, m.elements[w] as Wall]));
   const wallOf = (s: FootingSolved) => s.wall ?? under.get(s.footing.id) ?? null;
   return [
     ...missing(m, storeyId),
     ...[...new Set(list.map((s) => s.footing.storeyId))].flatMap((id) => missingPads(m, id, list)),
     ...list.filter(isBuried).map((s) => buried(m, s, wallOf(s))),
+    ...list.filter(isFlat).map((s) => flatFooting(s, titleOf(m, s, wallOf(s)))),
     ...shaped.flatMap((s) => (s.pad ? shallowPad(m, s, r) : shallow(m, s, wallOf(s), r))),
     ...shaped.flatMap((s) => (s.pad ? offPost(m, s) : offWall(m, s, wallOf(s), r))),
     ...shaped

@@ -68,7 +68,7 @@ describe(P, () => {
     expect(found()).toEqual([]);
   });
 
-  it(`${P}: základ bez výšky pod tlustou deskou je známý nález VO2612-1, chybějící tělo jinak ne`, () => {
+  it(`${P}: základ bez výšky hlásí kontrola modelu (VO2612-1), export ho vynechá; jiný vynechaný je nález`, () => {
     const f = fixture();
     const path = { kind: 'line', start: vec(0, 0), end: vec(5000, 0) };
     const strip = { storeyId: f.storeyId, path, width: 600, bottom: -1200 };

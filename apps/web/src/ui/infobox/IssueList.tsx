@@ -29,6 +29,7 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   footingShallow: '⚠',
   footingOffset: '⚠',
   footingBuried: '⚠',
+  footingFlat: '⚠',
   footingOpening: '⚠',
   footingStep: '⚠',
 };
