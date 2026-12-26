@@ -1,0 +1,38 @@
+---
+id: vypis-oken-dveri
+nazev: Výpis oken a výpis dveří
+oddil: Prvky stavby
+poradi: 41
+skupiny: [Výkazy]
+---
+Každý projekt má dva výpisy: **Výpis oken** (i se střešními okny, balkonovými dveřmi a HS portálem – vyrábí je
+výrobce oken) a **Výpis dveří**. Obsah se počítá z modelu, takže po každé změně sedí. Najdeš je v *Obsah › Výkazy*.
+Stejné kusy jsou na jednom řádku s počtem; jiný rozměr, parapet nebo levé / pravé = další řádek.
+
+## Obrázek a podoba
+
+V okně výkazu vpravo (ozubené kolo nastavení skryje a zase ukáže):
+
+- **Podoba** – klikni na obrázek: *Tabulka* má obrázek v řádku, *Karty* dají na každý řádek jedno pole s velkým
+  obrázkem nahoře a údaji pod ním.
+- **Obrázek prvku** – jeden přepínač. Schéma ukazuje členění, tvar a značku otevírání, u dveří i kliku.
+- **Měřítko** – jedno pro celý výpis, výchozí 1 : 50. Větší obrázek dostane větší řádek nebo kartu, nikdy se neořízne.
+- **Kóty šířky a výšky** – *bez*, *otvor* (stavební otvor), *rám* (výrobní rozměr, u dveří *zárubeň*), nebo *obojí*.
+- **Pohled** – okna *zvenku* (výchozí) nebo *zevnitř*; dveře *ze strany otevírání*, odkud platí levé a pravé.
+- **Sloupce** – u dveří třeba průchod, zárubeň, práh, požární odolnost a kování; u oken parapet, zasklení, Uw
+  a otevírání. Zasklení, Uw a odolnost vyplníš v Editoru typů.
+
+## Na výkres a do PDF
+
+- **Umístit na výkresy** založí výkres s výpisem a otevře ho. Dlouhý výpis se zlomí do sloupců nebo řad karet a co se
+  nevejde, pokračuje na dalším listu („Výpis dveří – pokračování“). Formát se zvolí tak, aby stačily nejvýš dva listy.
+- Na výkres, který už máš, přetáhni výkaz v Organizátoru. Vybraný výkaz má vlevo *Lámat po (mm)* nebo *Karet v řadě*.
+- PDF má obrázky jako čáry (jdou zvětšit bez ztráty). **CSV** je bez obrázků.
+
+**Typický postup:** *Obsah › Výkazy › Výpis dveří* → *Karty* → měřítko 1 : 25 → *Umístit na výkresy* → *Exportovat
+PDF…*. Vyzkoušej na [ukázce výpisů](ukazka:vypis-oken). Pro AI `schedule.update` (`picture`, `form`),
+`sheet.placeSchedule` a `sheet.scheduleLayout`; co jde zvolit, vrátí `schedule.fields`.
+
+## Příkazy
+
+<!-- generuje: prikazy Výkazy -->

@@ -24,7 +24,7 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 - Příkazy `window.place`, `opening.setFill / removeFill / flipFill`, `windowType.create / update / duplicate /
   delete / splitPanel / mergePanel / setPanel / setSplit / setGrid / resetGrid / copyGrid`; rozměr instance
   určuje typ (`opening.update` šířku okna odmítne). Dotazy `window.list`, `windowType.list` (i pole s cestami),
-  `windowTemplate.list`; `opening.list` vrací `fill`. Výkaz zdroj `windows` + „Výpis oken a dveří“.
+  `windowTemplate.list`; `opening.list` vrací `fill`. Výkaz zdroj `windows` (od 2026-12-26 i `doors`, bod 57).
   AI scénář `ai/scenario-windows.test.ts`.
 
 ### F2 kresba (2026-11-29)
@@ -57,7 +57,7 @@ Scéna `?ukazka=okna-dvere` (i s `&3d`); nástroje Okno (Shift+O) a Dveře (Shif
 
 ### F4 výstupy (2026-11-29)
 
-- **Výpis oken a dveří** (zdroj výkazu `windows`, hotový z F1): značka, druh, typ, počet, otvor a rám š × v,
+- **Výpis oken a dveří** (od 2026-12-26 dva výpisy, bod 57): značka, druh, typ, počet, otvor a rám š × v,
   parapet, otevírání, L / P, materiál; seskupený podle značky (Obsah → Výkazy).
 - **IFC** (`packages/ifc/src/window.ts`, `window-enums.ts`): IfcWindow / IfcDoor (Tag = značka, OverallWidth /
   Height, PartitioningType / OperationType), IfcRelFillsElement k IfcOpeningElement, IfcWindowType /
@@ -202,7 +202,7 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 7. Parapety se zapouštějí 20 mm do ostění na každé straně a leží na spodním ostění (spodek = dno otvoru):
    vnitřní deska tloušťky typu od líce rámu k vnitřnímu líci + přesah, vnější plech 20 mm od líce rámu ven
    + přesah (dosedá k rámu, rám se nezvedá).
-8. Balkonové dveře a HS portál jsou dveře (IfcDoor), ve výpisu mezi dveřmi.
+8. Balkonové dveře a HS portál jsou dveře (IfcDoor); ve výpisu od 2026-12-26 mezi okny (bod 57).
 9. Zkratky Shift+O (Okno) a Shift+D (Dveře) – O je Otvor, D je Kóta; v Revitu WN / DR.
 10. Editor okna je velké okno přes pracovní plochu (ne skutečný režim výkresu); Ctrl+Z v něm vrací změny typu.
 11. Rozdělit pole sloupkem: nové pole má závěsy na druhé straně (dvoukřídlé okno), příčkou stejné.
@@ -404,6 +404,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     vlysu; štulp jen hlavní křídlo (otvíravě-sklopné, jinak širší, při shodě pravé). Okenní klička jen zevnitř, mušle
     z obou stran, štít 230 mm, zámek se nekreslí. Střešní okno: madlo nahoře / klička dole, výlez klička z boku.
     Tvary `window/handle-mesh.ts`; návrh `nahledy/tvary-profilu` má vlastní úchytky nábytku – po schválení sjednotit.
+57. Výpis oken a výpis dveří zvlášť, se schématem prvku, jako tabulka nebo karty, i na výkresech (pokyn uživatele
+    2026-12-26): zjištěná praxe a rozhodnutí 1–9 k potvrzení jsou v `docs/vypis-oken-dveri.md`.
 
 ## Další krok (čeká na uživatele)
 

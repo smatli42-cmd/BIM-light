@@ -7,7 +7,7 @@ nastroje: [window, door]
 skupiny: [Okno]
 ---
 Okno a dveře jsou **výplň otvoru ve stěně**: otvor stěnu vyřízne, okno do něj sedne podle typu (rám, křídla,
-ostění, parapety). Půdorysná značka, řez, pohled, 3D i výpis oken se počítají z modelu.
+ostění, parapety). Půdorysná značka, řez, pohled, 3D i [výpis oken a výpis dveří](napoveda:vypis-oken-dveri) se počítají z modelu.
 
 ## Okno v obloukové stěně
 

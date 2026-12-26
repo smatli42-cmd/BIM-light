@@ -80,7 +80,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
 - **Výkaz a legenda na výkrese**: v Organizátoru ve sloupci Projekt › *Výkazy a legendy* táhni
-  výkaz na výkres. Je to stejná tabulka jako v okně výkazu – po změně modelu se sama přepočítá. Titulek je
+  výkaz na výkres (nebo v okně výkazu *Umístit na výkresy*, dlouhý výkaz se rozdělí na víc listů). Je to stejná tabulka jako v okně výkazu – po změně modelu se sama přepočítá. Titulek je
   název výkazu nad tabulkou.
 - **Seznam výkresů:** nový výkaz se zdrojem *Výkresy (seznam výkresů)* – číslo, název, formát a měřítko v pořadí
   Organizátoru. Dej ho na titulní list jako každý výkaz.
