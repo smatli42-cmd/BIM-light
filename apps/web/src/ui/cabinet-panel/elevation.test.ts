@@ -94,4 +94,31 @@ describe('Vlastnosti při otevřeném editoru skříně', () => {
     openCabinetEditor(s, id);
     expect(infoBoxHidden(s)).toBe(true);
   });
+
+  it('připomínka 2026-12-26, bod 12: čelně otočený dílec s obloukem má v čele editoru skutečný tvar, ne obdélník', () => {
+    const { s, run, c } = mock();
+    const size = { orientation: 'front', thickness: 18, x: 100, y: -20, z: 80, length: 400, width: 500 };
+    const added = run('cabinet.addBoard', { role: 'carcass', ...size });
+    run('cabinet.setBoardOutline', {
+      boardId: added.ok ? added.created[0] : '',
+      contour: {
+        points: [
+          { x: 0, y: 0 },
+          { x: 400, y: 0 },
+          { x: 400, y: 300 },
+          { x: 200, y: 500 },
+          { x: 0, y: 500 },
+        ],
+        bulges: [0, 0, 0.4142, 0, 0],
+      },
+    });
+    const drawn = cabinetElevation(s.model, c()).body.filter((b) => b.outline);
+    expect(drawn).toHaveLength(1);
+    const outer = drawn[0]?.outline?.outer ?? [];
+    const has = (x: number, y: number) =>
+      outer.some((p) => Math.abs(p.x - x) < 0.01 && Math.abs(p.y - y) < 0.01);
+    expect(has(100, 80) && has(500, 380) && has(300, 580)).toBe(true);
+    expect(has(500, 580)).toBe(false);
+    expect(outer.length).toBeGreaterThan(8);
+  });
 });

@@ -1,13 +1,13 @@
 // Skříň zepředu v obrázku panelu (schválená maketa var. A, draw.js): obrys, sokl a buď vnitřek bez dvířek
 // (`in`), nebo čela se stylem, úchytkami a značkou otevírání (`front`). Modré je jen to, co skupina mění.
 // Obdélníky dílců počítá elevation.ts z jádra; tady se jen převedou na body obrázku.
-import type { Vec2 } from '@bim-light/core';
+import type { PlanePolygon, Vec2 } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
 import type { FrontCut } from '../cabinet-editor/solid-shapes.ts';
 import { R, L, type Px } from './draw.tsx';
 import { Face, PlacedHandle, Slide, Swing } from './face-pic.tsx';
-import type { ElevFront, ElevHandle, Elevation, Rect } from './elevation.ts';
+import type { ElevBoard, ElevFront, ElevHandle, Elevation, Rect } from './elevation.ts';
 
 /** Umístění skříně v obrázku: levý dolní roh a bodů na mm. */
 export interface Place {
@@ -60,6 +60,17 @@ function frontPx(at: Place, f: ElevFront, all: readonly ElevFront[]): Px {
   return { x: r.x + left, y: r.y + up, w: r.w - left - right, h: r.h - up - down };
 }
 
+const outlinePath = (at: Place, o: PlanePolygon, f = (ps: readonly Vec2[]) => ps) =>
+  [o.outer, ...o.holes].map((ps) => `M${polyPx(at, f(ps))}Z`).join('');
+
+/** Dílec: obdélník, nebo skutečný tvar nakresleného obrysu. */
+const Panel = ({ b, at }: { b: ElevBoard; at: Place }) =>
+  b.outline ? (
+    <path class="d-bd" fill-rule="evenodd" d={outlinePath(at, b.outline)} />
+  ) : (
+    <R {...toPx(at, b)} c="d-bd" />
+  );
+
 function Shelves({ e, at, c }: { e: Elevation; at: Place; c: string }) {
   return (
     <>
@@ -99,7 +110,7 @@ function Inside({ e, at, sel, hl }: { e: Elevation; at: Place; sel: Picked; hl: 
   return (
     <>
       {e.body.map((b, i) => (
-        <R key={i} {...toPx(at, b)} c="d-bd" />
+        <Panel key={i} b={b} at={at} />
       ))}
       {e.spaces.map((s, i) => sel?.includes(i) && <R key={i} {...toPx(at, s)} c="d-pick" />)}
       <Shelves e={e} at={at} c={hl ? 'd-hl' : 'd-bd'} />
@@ -129,12 +140,7 @@ function Handle({ h, at }: { h: ElevHandle; at: Place }) {
   return (
     <>
       {h.outlines.map((o, i) => (
-        <path
-          key={i}
-          class="d-hd"
-          fill-rule="evenodd"
-          d={[o.outer, ...o.holes].map((ps) => `M${polyPx(at, grown(ps))}Z`).join('')}
-        />
+        <path key={i} class="d-hd" fill-rule="evenodd" d={outlinePath(at, o, grown)} />
       ))}
     </>
   );
@@ -147,7 +153,7 @@ function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: bo
   return (
     <>
       {e.body.map((b, i) => (
-        <R key={`b${i}`} {...toPx(at, b)} c="d-bd" />
+        <Panel key={`b${i}`} b={b} at={at} />
       ))}
       <Shelves e={e} at={at} c="d-bd" />
       <Rails e={e} at={at} />
@@ -155,7 +161,9 @@ function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: bo
         const r = frontPx(at, f, e.fronts);
         return (
           <g key={f.id}>
-            <Face r={r} style={f.style} k={at.k} on={hl && (!sel || sel.includes(f.space))} />
+            <Clip at={at} area={f.outline && [f.outline.outer]} lines={f.outline && [f.outline.outer]}>
+              <Face r={r} style={f.style} k={at.k} on={hl && (!sel || sel.includes(f.space))} />
+            </Clip>
             {p.mark && f.hinge && <Swing r={r} hinge={f.hinge} />}
             {p.mark && f.slide !== undefined && <Slide r={r} dir={f.slide} />}
             {f.handle && <Handle h={f.handle} at={at} />}

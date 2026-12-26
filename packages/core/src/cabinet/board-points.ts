@@ -1,6 +1,7 @@
 // Body kóty na dílci v řezu a pohledu (připomínka uživatele 2026-12-26, bod 11): vrcholy nakresleného obrysu – rohy a
 // začátky i konce oblouků – a jednotlivé lamely obkladu. Odkaz drží dílec a pořadí vrcholu, ne souřadnici (základ 4).
 import type { Vec3 } from '../covering/frame.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -8,7 +9,7 @@ import { turnPoint } from '../piece-drawing/turn.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
 import { boardLocalPoint } from './board-cutouts.ts';
-import { boardOutline } from './board-outline.ts';
+import { boardOutline, boardOutlineHoles, boardOutlinePolygon } from './board-outline.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { SLAT_PREFIX, slatLayoutOf } from './slat-clad.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -21,6 +22,17 @@ export function outlinePoints(m: Model, c: Cabinet, b: Board): Vec3[] {
     const q = boardLocalPoint(b, p, 0);
     return { ...toPlan(f, q.x, q.y), z: f.z0 + q.z };
   });
+}
+
+/** Skutečný tvar čelně otočeného dílce zepředu (mm soustavy skříně, y = výška); bez nakresleného obrysu null. */
+export function boardFaceOutline(b: Board): PlanePolygon | null {
+  if (!b.outline || b.orientation !== 'front') return null;
+  const flat = (ps: readonly Vec2[]) =>
+    ps.map((p) => {
+      const q = boardLocalPoint(b, p, 0);
+      return { x: q.x, y: q.z };
+    });
+  return { outer: flat(boardOutlinePolygon(b)), holes: boardOutlineHoles(b).map(flat) };
 }
 
 const boardOf = (m: Model, cabinetId: Id, boardId: Id) => {

@@ -93,6 +93,7 @@ export * from './section-dims.ts';
 export { FURNITURE_DISPLAY, FURNITURE_STYLE, withFurnitureDisplay } from './furniture-display.ts';
 export { boardLabelAt, boardLabelText } from './board-label.ts';
 export * from './board-outline.ts';
+export { boardFaceOutline } from './board-points.ts';
 export * from './board-edges.ts';
 export * from './board-outline-block.ts';
 export * from './part-path-block.ts';

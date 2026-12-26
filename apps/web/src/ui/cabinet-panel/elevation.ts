@@ -3,6 +3,7 @@
 // nekreslí od ruky. Čistá funkce, testuje ji vitest; čáry a barvy dává elevation-pic.tsx.
 import {
   boardBox,
+  boardFaceOutline,
   cabinetBox,
   cabinetHandles,
   cabinetLegs,
@@ -38,6 +39,11 @@ export interface Rect {
   readonly z1: number;
 }
 
+/** Dílec v pohledu zepředu; `outline` = skutečný tvar dílce s nakresleným obrysem (oblouk, otvor). */
+export interface ElevBoard extends Rect {
+  readonly outline?: PlanePolygon;
+}
+
 export interface ElevHandle {
   readonly kind: CabinetHandleKind;
   readonly box: Rect | null;
@@ -45,7 +51,7 @@ export interface ElevHandle {
   readonly outlines: readonly PlanePolygon[];
 }
 
-export interface ElevFront extends Rect {
+export interface ElevFront extends ElevBoard {
   readonly id: string;
   /** Pořadí přihrádky, které čelo patří; −1 = nezávislé čelo nebo ruční dílec. */
   readonly space: number;
@@ -79,7 +85,7 @@ export interface Elevation {
   /** Nožky (skříň na nožkách); za soklovou lištou skryté. */
   readonly legs: readonly Rect[];
   /** Boky, dno, strop a ruční dílce. */
-  readonly body: readonly Rect[];
+  readonly body: readonly ElevBoard[];
   /** Příčky, pevné a stavitelné police. */
   readonly inside: readonly Rect[];
   readonly rails: readonly ElevRail[];
@@ -92,6 +98,11 @@ export interface Elevation {
 
 type Box = { x: number; z: number; dx: number; dz: number };
 const rect = (k: Box): Rect => ({ x0: k.x, x1: k.x + k.dx, z0: k.z, z1: k.z + k.dz });
+
+const boardRect = (b: Board): ElevBoard => {
+  const outline = boardFaceOutline(b);
+  return { ...rect(boardBox(b)), ...(outline && { outline }) };
+};
 
 const corners = (r: Rect): Vec2[] => [
   { x: r.x0, y: r.z0 },
@@ -129,7 +140,7 @@ function frontsOf(model: Model, c: Cabinet, keys: readonly string[]): ElevFront[
     const path = frontSpacePath(b);
     const h = handles.get(b.id);
     return {
-      ...rect(boardBox(b)),
+      ...boardRect(b),
       id: b.id,
       space: path ? keys.indexOf(path.join('.')) : -1,
       ...(isSlideWing(b)
@@ -152,7 +163,7 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
   );
   const box = cabinetBox(c);
   const plinth = c.boards.find((b) => b.role === 'plinth');
-  const of = (f: (b: Board) => boolean) => c.boards.filter(f).map((b) => rect(boardBox(b)));
+  const of = (f: (b: Board) => boolean) => c.boards.filter(f).map(boardRect);
   return {
     w: c.corpus?.width ?? box.dx,
     h: c.corpus?.height ?? box.dz,
