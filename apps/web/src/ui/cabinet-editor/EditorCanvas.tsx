@@ -17,7 +17,7 @@ import { DimMoveMenu } from './DimMoveMenu.tsx';
 import { fit, type EditorViewKind } from './editor-drawing.ts';
 import { attachEditorInput } from './editor-host.ts';
 import type { Ui } from './editor-input.ts';
-import { attachEditorKeys } from './editor-keys.ts';
+import { useEditorKeys } from './use-editor-keys.ts';
 import { paintView } from './editor-paint.ts';
 import type { DimLabel } from './front-overlay.ts';
 import { setMainView } from './main-view.ts';
@@ -86,7 +86,6 @@ function attach(
   // Pohyb kurzoru kresbu nemění (číslo polohy ukazuje jen spodní lišta).
   const off = s.subscribe((what) => what !== 'cursor' && schedule());
   const offFont = onDrawingFontLoaded(schedule);
-  const offKeys = main ? attachEditorKeys(canvas, s, id) : () => undefined;
   const offMouse = attachEditorInput(canvas, s, id, kind, main, v, ui, schedule);
   const offView = win !== undefined ? announce(win, v, schedule, () => (fitted = false)) : () => undefined;
   return () => {
@@ -96,7 +95,6 @@ function attach(
     observer.disconnect();
     off();
     offFont();
-    offKeys();
     if (main) {
       resetDimTool();
       resetFaceTool();
@@ -120,6 +118,7 @@ export function EditorCanvas(p: {
   const [dim, setDim] = useState<DimLabel | null>(null);
   const [move, setMove] = useState<DimMove | null>(null);
   const ui = useRef<Ui>({ labels: [], onDim: setDim, onMove: setMove, cut: null, hover: null });
+  useEditorKeys(ref, p.s, p.id, p.main);
   useEffect(
     () =>
       ref.current

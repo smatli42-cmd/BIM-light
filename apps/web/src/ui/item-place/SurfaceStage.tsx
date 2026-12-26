@@ -11,7 +11,7 @@ import type { Project } from '../../interaction/item-paint.ts';
 import type { Ctx } from '../../render/overlay.ts';
 import { PX_PER_PAPER_MM } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
-import { attachEditorKeys } from '../cabinet-editor/editor-keys.ts';
+import { useEditorKeys } from '../cabinet-editor/use-editor-keys.ts';
 import { LocalViewport, ptPx } from '../cabinet-editor/local-viewport.ts';
 import { setMainView } from '../cabinet-editor/main-view.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
@@ -73,7 +73,6 @@ function attach(
   redraw();
   const offs = [
     p.s.subscribe(redraw),
-    attachEditorKeys(canvas, p.s, p.id),
     attachPlaceSurface(canvas, p.s, p.id, v, slot, () => view().surface, redraw),
     setMainView(p.win, {
       zoom: (k) => (v.zoomAt({ x: v.width / 2, y: v.height / 2 }, k), redraw()),
@@ -102,6 +101,7 @@ export function SurfaceStage(p: {
   const last = useRef<Placed | null>(null);
   const view = useRef(p.view);
   view.current = p.view;
+  useEditorKeys(ref, p.s, p.id);
   useEffect(() => {
     if (!ref.current) return undefined;
     return attach(

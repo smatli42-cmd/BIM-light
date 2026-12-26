@@ -6,7 +6,7 @@ import { cabinetFrame, editorItems, pickedItem, type Cabinet, type Model } from 
 import { Vector3 } from 'three';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { attachEditorKeys } from './editor-keys.ts';
+import { useEditorKeys } from './use-editor-keys.ts';
 import { setMainView } from './main-view.ts';
 import { usePick3d } from './editor-3d-pick.ts';
 import { Place3d } from './Place3d.tsx';
@@ -92,10 +92,7 @@ export function Editor3D(p: {
   useLook(p.s, viewer);
   // Velké 3D: Ctrl+Z / Ctrl+Y / Delete jako ve 2D pohledech editoru (připomínka uživatele 11 – test chytil,
   // že s 3D ve velkém okně klávesy nefungovaly).
-  useEffect(() => {
-    const el = ref.current;
-    return el ? attachEditorKeys(el, p.s, p.c.id) : undefined;
-  }, [p.s, p.c.id]);
+  useEditorKeys(ref, p.s, p.c.id);
   useEffect(() => {
     if (!viewer) return;
     // Spotřebiče v přihrádkách skříně (připomínka uživatele 2026-12-14) s tělesy jako ve 3D modelu.
