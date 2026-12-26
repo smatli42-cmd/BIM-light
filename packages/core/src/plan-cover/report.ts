@@ -7,6 +7,7 @@ import type { View } from '../view/types.ts';
 import type { PieceCover } from './cover.ts';
 import type { AboveMode } from './draw-items.ts';
 import { furnitureCover } from './draw.ts';
+import type { OrderFrom } from './piece.ts';
 import type { PlanOrder } from './types.ts';
 
 export type CoverState = 'visible' | 'partly' | 'covered' | 'notDrawn';
@@ -15,7 +16,9 @@ export interface CoverRow {
   readonly id: Id;
   readonly mark: string;
   readonly name: string;
+  /** Platné pořadí a odkud je: volba kusu, typu předmětu, nebo výchozí podle výšky. */
   readonly order: PlanOrder | 'auto';
+  readonly orderFrom: OrderFrom;
   readonly state: CoverState;
   /** Zakrytá část délky čar kusu v procentech. */
   readonly percent: number;
@@ -36,6 +39,8 @@ export interface CoverRow {
 function labelOf(m: Model, id: Id): { mark: string; name: string } {
   const w = m.worktops?.[id];
   if (w) return { mark: w.mark, name: w.name };
+  const sym = m.symbols?.[id];
+  if (sym) return { mark: '', name: `značka ${m.blocks[sym.blockId]?.name ?? ''}`.trim() };
   const it = m.items?.[id];
   const name = m.cabinets?.[id]?.name ?? (it && itemTypeOf(m, it)?.name) ?? '';
   return { mark: furnitureMarks(m).get(id) ?? '', name };
@@ -50,12 +55,13 @@ const stateOf = (c: PieceCover): CoverState => {
 function rowOf(m: Model, view: View, all: ReadonlyMap<Id, PieceCover>, c: PieceCover): CoverRow {
   const zero = m.storeys[view.storeyId]?.elevation ?? 0;
   const top = (x: PieceCover) =>
-    Math.round(x.piece.parts().reduce((a, p) => Math.max(a, p.top), -Infinity) - zero);
+    Math.round(x.piece.parts().own.reduce((a, p) => Math.max(a, p.top), -Infinity) - zero);
   const by = [...c.by].sort((a, b) => b[1] - a[1]).flatMap(([id]) => all.get(id) ?? []);
   return {
     id: c.piece.id,
     ...labelOf(m, c.piece.id),
     order: c.piece.order ?? 'auto',
+    orderFrom: c.piece.orderFrom,
     state: stateOf(c),
     percent: c.total > 0 ? Math.round((100 * c.hidden) / c.total) : 0,
     top: top(c),

@@ -91,18 +91,25 @@ function uprightInverse(place: MeshPlacement): { to: (p: Vec2) => Vec2; dz: numb
   };
 }
 
+/** Část sítě výš než `z` shora. */
+const higherMesh = (m: TriMesh, z: number) => meshSilhouette(m, TOP, { near: FULL_DEPTH.near, far: -z });
+
 function meshParts(local: TriMesh, place: MeshPlacement): Omit<CoverPart, 'glass'>[] {
   const back = uprightInverse(place);
   const m = back ? local : placedMesh(local, place);
   const { shape, ray, top } = fromTop(m);
   const [to, dz] = back ? [back.to, back.dz] : [(p: Vec2) => p, 0];
   const at = back ? (p: Vec2): Vec2 => place.point({ ...p, z: 0 }) : (p: Vec2) => p;
+  const placed = (r: readonly Vec2[]) => r.map(at).map(({ x, y }) => ({ x, y }));
+  const above = (z: number) =>
+    higherMesh(m, z - dz).map((p) => ({ outer: placed(p.outer), holes: p.holes.map(placed) }));
   return shape.map((poly) => {
-    const rings = [poly.outer, ...poly.holes].map((r) => r.map(at).map(({ x, y }) => ({ x, y })));
+    const rings = [poly.outer, ...poly.holes].map(placed);
     return {
       rings,
       box: boxOf(rings[0] ?? []),
       top: top + dz,
+      above,
       heightAt: (p) => {
         const d = ray(to(p));
         return d === null ? null : dz - d;

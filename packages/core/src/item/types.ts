@@ -100,6 +100,8 @@ export interface ItemType {
   readonly seating?: Seating;
   /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
   readonly planSymbols?: Partial<Readonly<Record<SymbolDetail, CustomSymbol>>>;
+  /** Pořadí v půdorysu všech kusů typu, které nemají vlastní; chybí = podle výšky (plan-cover). */
+  readonly planOrder?: PlanOrder;
 }
 
 /** Upravená značka typu: tvary v soustavě předmětu a velikost, ve které byla nakreslená (natahuje se). */
@@ -140,8 +142,8 @@ export interface Item {
   /** Parametry kusu (úplná sada šablony – rozhodnutí uživatele 2026-12-12). */
   readonly params: ItemParams;
   readonly graphicOverride?: GraphicEffect;
-  /** Pořadí v půdorysu proti ostatnímu nábytku: vždy navrchu / vespod; chybí = podle výšky (plan-cover). */
-  readonly planOrder?: PlanOrder;
+  /** Pořadí v půdorysu proti ostatnímu nábytku; auto = podle výšky, i když typ říká jinak; chybí = podle typu. */
+  readonly planOrder?: PlanOrder | 'auto';
   /**
    * Kus po změně vlastní šablony neprošel kontrolou (navrh-p2b-sablony 4.4): drží stará tělesa a nese chybu;
    * zmizí při další úspěšné změně. Chybí = v pořádku.

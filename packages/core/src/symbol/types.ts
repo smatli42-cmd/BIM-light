@@ -29,7 +29,17 @@ export interface SymbolInstance {
   /** Maskovací plocha pod značkou (zakryje model pod sebou, ne anotace). */
   readonly mask?: boolean;
   readonly locked?: boolean;
+  /**
+   * Pořadí proti nábytku v půdorysu (plan-cover): auto = podle výšky `planHeight`, bottom = vždy vespod; chybí =
+   * vždy navrchu, nábytek ji nezakrývá a ona nezakrývá jeho.
+   */
+  readonly planOrder?: 'auto' | 'bottom';
+  /** Výška značky nad podlahou podlaží pro pořadí podle výšky (mm); chybí = SYMBOL_PLAN_HEIGHT. */
+  readonly planHeight?: number;
 }
+
+/** Výchozí výška značky v pořadí podle výšky: sedák židle (mm nad podlahou). */
+export const SYMBOL_PLAN_HEIGHT = 450;
 
 /** Kategorie značek (kap. 7): dělí menu 2D značek uvnitř oddílu Modelové / Výkresové. */
 export interface SymbolCategory {

@@ -6,6 +6,32 @@ import { openFlag } from './nabytek-helpers.ts';
 
 const S = 'STAV-zakryvani-pudorys';
 
+test(`${S} 6 a 7: pořadí u židle na hlavní stránce panelu, u typu a u značky 2D`, async ({ page }) => {
+  await openFlag(page, '&ukazka=zakryvani-pudorys');
+  await page.evaluate(() => window.__bim!.setView(0.08, -300, 620));
+  // Odsunutá židle s vlastní značkou: volba je hned v panelu, bez další stránky.
+  await clickAt(page, 11800, 4500);
+  await expect(page.getByTestId('cabinet-item-menu')).toBeVisible();
+  await expect(page.getByTestId('plan-order-type')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('plan-order-of-type-top').click();
+  const types = () =>
+    page.evaluate(() => Object.values(window.__bim!.model().itemTypes).map((x) => x.planOrder ?? ''));
+  await expect.poll(types).toContain('top');
+  await page.getByTestId('plan-order-bottom').click();
+  await expect(page.getByTestId('plan-order-bottom')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+
+  // Značka 2D: vespod → podle výšky s polem výška.
+  await clickAt(page, 11000, 3120);
+  await expect(page.getByTestId('symbol-order-bottom')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('plan-order-why')).toContainText('Zčásti zakrytý');
+  await page.getByTestId('symbol-order-auto').click();
+  await expect(page.getByTestId('symbol-order-height')).toHaveValue('450');
+  await page.getByTestId('symbol-order-height').fill('900');
+  await page.getByTestId('symbol-order-height').press('Enter');
+  await expect(page.getByTestId('plan-order-why')).toContainText('celý vidět');
+});
+
 test(`${S} 4: pořadí v půdorysu pro víc kusů jedním klikem, Zpět, věta proč`, async ({ page }) => {
   await openFlag(page, '&ukazka=zakryvani-pudorys');
   await page.evaluate(() => window.__bim!.setView(0.08, 60, 620));

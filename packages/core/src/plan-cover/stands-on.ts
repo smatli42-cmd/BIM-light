@@ -37,7 +37,7 @@ export function standingBottom(m: Model, id: Id, depth = 0): number {
 
 /** Záznamy, ze kterých se poloha a tvar kusu počítá (on sám a vše, na čem stojí). */
 export function recordsUnder(m: Model, id: Id, depth = 0): unknown[] {
-  const own = m.cabinets?.[id] ?? m.items?.[id] ?? m.worktops?.[id];
+  const own = m.cabinets?.[id] ?? m.items?.[id] ?? m.worktops?.[id] ?? m.symbols?.[id];
   const under = depth < 4 ? standsOn(m, id) : [];
   return [own, ...under.flatMap((x) => recordsUnder(m, x, depth + 1))];
 }

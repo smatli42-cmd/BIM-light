@@ -21,7 +21,7 @@ export const symbolList = defineQuery<{ storeyId?: string; sectionId?: string; s
   label: 'Značky 2D',
   description:
     'Vrátí vložené značky 2D: id, blockId, název a kategorii značky, vlastníka (storeyId / sectionId / sheetId), ' +
-    'bod vložení, natočení, zrcadlení, poměr, skupinu anotací, masku, zámek a obálku v souřadnicích vlastníka ' +
+    'bod vložení, natočení, zrcadlení, poměr, skupinu anotací, masku, zámek, pořadí proti nábytku (planOrder, planHeight; chybí = vždy navrchu) a obálku v souřadnicích vlastníka ' +
     '(u výkresové značky v půdorysu podle měřítka prvního půdorysu). Filtr storeyId / sectionId / sheetId. ' +
     'Zápis: symbol.place / update / replace / explode / copyTo, mazání selection.delete › symbolIds.',
   group: 'Anotace',

@@ -13,9 +13,15 @@ v Revitu to obcházel neviditelnou modelovou čárou. Ukázka `?ukazka=zakryvani
 3. **Kusy celé nad rovinou řezu:** zakryjí spodní (Studie) / čárkovaně a nezakrývají (Projekt) / nekreslit. Vysoká
    skříň, kterou rovina protíná, zakrývá vždy.
 4. **Výjimka u kusu:** Podle výšky / Vždy navrchu / Vždy vespod, i pro víc kusů; příkaz pro AI a dotaz „proč a čím“.
+5. **Vlastní značka předmětu** (připomínka uživatele 26. 12. 2026): výška v každém místě značky je výška 3D tělesa pod
+   ní, mimo těleso výška nejbližšího dílu. Zasunutá židle vyjde stejně s vlastní značkou i bez ní, platí i pro výplně.
+   Bez tělesa: u sezení výška sedu, jinak výška předmětu.
+6. **Pořadí i u typu** předmětu; u kusu přibylo *Podle typu* (výchozí) a kus má přednost. Volba je na hlavní stránce
+   panelu židle.
+7. **Značka 2D bez tělesa:** Vždy navrchu (výchozí) / Podle výšky se zadanou výškou / Vždy vespod.
 
-Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírání, texty, kóty a elektro se nezakrývají; vlastní
-2D značka zakrývá obrysem ve výšce předmětu; sklo nezakrývá; stejná výška a dotyk nic; natočené kusy skutečným tvarem.
+Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírání, texty, kóty a elektro se nezakrývají;
+sklo nezakrývá; stejná výška a dotyk nic; natočené kusy skutečným tvarem.
 
 ## Jak je to postavené
 
@@ -25,8 +31,12 @@ Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírá
   kus nad rovinou řezu.
 - `remember.ts`, `piece.ts`, `cover.ts` – paměť podle kusu: při posunu jednoho kusu se přepočítají jen on a kusy, kterých
   se dotýká. Test „paměť dává stejný výsledek jako výpočet od začátku“.
-- Styl: `furniture.covered`, `furniture.above`, `furniture.glass`. Data: nepovinné `planOrder` u skříně, předmětu
-  a pracovní desky, `SCHEMA_VERSION` 177. Příkaz `furniture.setPlanOrder`, dotaz `furniture.planCover`.
+- `symbol-parts.ts` – díly vlastní značky: její obrys rozdělený podle těles předmětu; přesah po políčkách mezi hranami
+  dílů. `fills.ts` – výplně a šrafy po dílech, ne podle výšky celého kusu.
+- Značka 2D s volbou *Podle výšky* nebo *Vždy vespod* se kreslí s nábytkem (`plan-cover/draw.ts`), jinak jako dosud po něm.
+- Styl: `furniture.covered`, `furniture.above`, `furniture.glass`. Data: nepovinné `planOrder` u skříně, předmětu,
+  typu předmětu, pracovní desky a značky 2D (u ní i `planHeight`), `SCHEMA_VERSION` 177. Příkazy
+  `furniture.setPlanOrder`, `symbol.update`, dotaz `furniture.planCover`.
 
 ## Rychlost (posun jednoho kusu, medián, měřeno místně 26. 12. 2026)
 
@@ -59,8 +69,10 @@ Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírá
 11. **Formát 177**, ne 178 podle zadání: hlídač dovolí jen +1 proti `main` (tam je po etapě 7 formát 176). Kdo se bude
    slučovat později, přečísluje.
 
+12. **Výchozí výška značky 2D** při *Podle výšky* je 450 mm (sedák); značka zakrývá obrysem uzavřených čar a výplní,
+    jinak obalem všech čar. Vůči rovině řezu se neposuzuje a pod vyšším kusem zmizí i její text.
+13. **Skříň a pracovní deska typ nemají**, proto u nich *Podle typu* není.
+
 ## Zbývá
 
-- U samotného předmětu je volba pořadí až na stránce *Typ a šablona*; patří na hlavní stránku panelu
-  (`cabinet-menu/item/ItemPanel.tsx`, jedna řádka `<PlanOrder>`), až na panelu nebude pracovat jiná session.
 - Vzorový půdorys kuchyně od uživatele: podle něj případně změnit výchozí volbu horních skříněk.

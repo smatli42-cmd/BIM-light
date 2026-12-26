@@ -230,7 +230,10 @@ export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing
     ...part('beam', () => drawBeams(model, view, drawLookup(model, view), log)),
     ...part('electro', () => drawElectro(model, view, log)),
     // Značky 2D pod anotacemi (maska značky nezakryje kóty ani popisy).
-    ...part('symbol', () => drawSymbols(model, view, { kind: 'storey', storeyId: view.storeyId }, log)),
+    // Značka s pořadím podle výšky nebo vespod se kreslí s nábytkem (drawFurniture).
+    ...part('symbol', () =>
+      drawSymbols(model, view, { kind: 'storey', storeyId: view.storeyId }, log, (s) => !s.planOrder),
+    ),
     ...part('dimension', () => drawDimensions(model, view, log)),
     ...holes.filter((p) => p.kind === 'text'),
     ...part('tag', () => drawTags(model, view, log)),

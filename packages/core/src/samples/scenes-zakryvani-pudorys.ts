@@ -1,5 +1,5 @@
 // Testovací scéna „zakrývání nábytku v půdorysu“ (docs/STAV-zakryvani-pudorys.md): jídelní stůl se zasunutými
-// židlemi, kulatý stůl, psací stůl s kontejnerem, linka s horními skříňkami, pult s nástavcem a skleněný stolek.
+// židlemi (i s vlastní značkou a jako značka 2D), kulatý stůl, psací stůl s kontejnerem, linka s horními skříňkami, pult s nástavcem a skleněný stolek.
 // Vymyšlené rozměry, jen příkazy z registru.
 import { vec } from '../geometry/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -88,6 +88,44 @@ function glass(c: SampleContext): void {
   });
 }
 
+/** Obrys vlastní značky židle 450 × 520: vyklenutá záda a zaoblený sedák. */
+const CHAIR_BACK = [vec(0, 90), vec(20, 30), vec(110, 0), vec(340, 0), vec(430, 30), vec(450, 90)];
+const CHAIR_SEAT = [vec(430, 90), vec(420, 470), vec(370, 520), vec(80, 520), vec(30, 470), vec(20, 90)];
+
+/** Stůl, kde židle mají vlastní půdorysnou značku, a dvě značky 2D židle bez tělesa. */
+function ownSymbols(c: SampleContext): void {
+  const params = { width: 2400, depth: 900, height: 750, chairs: 0 };
+  c.run('item.place', { template: 'table', ...at(c, 11000, 4200), params });
+  const chair = (x: number, y: number, rotation: number) =>
+    c.run('item.place', { template: 'chair', ...at(c, x, y), rotation })[0];
+  const chairs = [
+    chair(10200, 4380, 0),
+    chair(11000, 4380, 0),
+    chair(11800, 4850, 0),
+    chair(10200, 3120, 180),
+  ];
+  const typeId = c.model.items[chairs[0] ?? '']?.typeId;
+  const [own] = c.run('itemType.duplicate', { typeId, name: 'Židle s vlastní značkou', itemIds: chairs });
+  for (const detail of ['coarse', 'medium', 'fine'])
+    c.run('itemType.setSymbol', {
+      ...{ typeId: own, detail, width: 450, depth: 520 },
+      shapes: [
+        { kind: 'fill', points: [...CHAIR_BACK, ...CHAIR_SEAT] },
+        { kind: 'line', points: CHAIR_BACK, closed: true, role: 'outline' },
+        { kind: 'line', points: CHAIR_SEAT, closed: true, role: 'outline' },
+      ],
+    });
+  // Značka 2D: jen čáry; vespod ji stůl zakryje, navrchu (výchozí) se kreslí přes něj.
+  const [blockId] = c.run('block.create', { name: 'Židle 2D', purpose: 'symbol', units: 'model' });
+  for (const points of [CHAIR_BACK, CHAIR_SEAT])
+    c.run('draft.create', {
+      ...{ blockId, pen: 3 },
+      shape: { kind: 'polyline', path: { points, bulges: points.map(() => 0), closed: true } },
+    });
+  c.run('symbol.place', { storeyId: c.storeyId, blockId, at: vec(10775, 3120), planOrder: 'bottom' });
+  c.run('symbol.place', { storeyId: c.storeyId, blockId, at: vec(11575, 3120) });
+}
+
 export const ZAKRYVANI_PUDORYS_SCENE: Sample = {
   key: 'zakryvani-pudorys',
   title: 'Zakrývání nábytku v půdorysu podle výšky',
@@ -96,13 +134,15 @@ export const ZAKRYVANI_PUDORYS_SCENE: Sample = {
   description:
     'Vyšší kus v půdorysu zakryje nižší: sedáky pod deskou stolu zmizí, opěradla zůstanou. Jídelní stůl (jedna židle ' +
     'odsunutá), kulatý stůl, psací stůl s kontejnerem, kuchyňská linka s dřezem, varnou deskou, digestoří a horními ' +
-    'skříňkami, pult s nástavcem a skleněný stolek, který nezakrývá. Zkus: posuň židli pod stůl a zpět; vyber židli a ' +
+    'skříňkami, pult s nástavcem a skleněný stolek, který nezakrývá. Vpravo stůl, kde židle mají vlastní půdorysnou ' +
+    'značku, a dole u něj dvě značky 2D: levá vespod (stůl ji zakryje), pravá navrchu. ' +
+    'Zkus: posuň židli pod stůl a zpět; vyber židli a ' +
     'v info boxu › Pořadí v půdorysu › Vždy navrchu; přepni styl Studie a Projekt (horní skříňky plně / čárkovaně); ' +
     'Nastavení zobrazení › Nábytek › Nábytek zakrytý jiným kusem. AI: „které kusy jsou v půdorysu zakryté a čím?“.',
   build(c) {
     const walls = c.run('wall.chain', {
       ...{ storeyId: c.storeyId, typeId: c.type('Zdivo 300') },
-      points: [vec(0, 0), vec(0, 6600), vec(9400, 6600), vec(9400, 0)],
+      points: [vec(0, 0), vec(0, 6600), vec(12800, 6600), vec(12800, 0)],
       closed: true,
     });
     dining(c);
@@ -111,5 +151,6 @@ export const ZAKRYVANI_PUDORYS_SCENE: Sample = {
     kitchen(c, walls[1]);
     counter(c);
     glass(c);
+    ownSymbols(c);
   },
 };

@@ -21,10 +21,23 @@ const named = (r: readonly CoverRow[], name: string) => r.filter((x) => x.name.i
 
 describe(S, () => {
   it(`${S} / zasunuté židle jsou zčásti pod stoly, odsunutá je celá vidět`, () => {
-    const chairs = named(rows.medium, 'Židle');
+    const chairs = named(rows.medium, 'Židle').filter((x) => !/značk/.test(x.name));
     expect(chairs).toHaveLength(12);
     expect(chairs.filter((x) => x.state === 'visible')).toHaveLength(1);
     expect(chairs.filter((x) => x.state === 'covered')).toHaveLength(0);
+  });
+  it(`${S} / židle s vlastní značkou: zasunuté zčásti pod stolem, odsunutá celá vidět, stůl nezakrývají`, () => {
+    for (const r of [rows.coarse, rows.medium]) {
+      const own = named(r, 'Židle s vlastní značkou');
+      expect(own.map((x) => x.state).sort()).toEqual(['partly', 'partly', 'partly', 'visible']);
+      const table = own[0]?.coveredBy[0]?.id;
+      expect(r.find((x) => x.id === table)).toMatchObject({ name: 'Stůl', state: 'visible' });
+    }
+  });
+  it(`${S} / značka 2D vespod je zčásti pod stolem, značka navrchu do pořadí nevstupuje`, () => {
+    expect(named(rows.medium, 'značka Židle 2D')).toMatchObject([
+      { order: 'bottom', state: 'partly', coveredBy: [{ name: 'Stůl' }] },
+    ]);
   });
   it(`${S} / kontejner je celý pod psacím stolem`, () => {
     expect(named(rows.medium, 'Kontejner')).toMatchObject([

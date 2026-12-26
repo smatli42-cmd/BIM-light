@@ -1,10 +1,12 @@
-// Nábytek v kresbě půdorysu: skříně, předměty a pracovní desky a jejich vzájemné zakrytí podle výšky.
+// Nábytek v kresbě půdorysu: skříně, předměty, pracovní desky a značky 2D, které do pořadí vstupují, a jejich
+// vzájemné zakrytí podle výšky.
 import { drawCabinets } from '../cabinet/draw-view.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { drawItems } from '../item/draw-view.ts';
 import { viewMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
+import { drawSymbols } from '../symbol/draw.ts';
 import type { View } from '../view/types.ts';
 import { drawWorktops } from '../worktop/draw-view.ts';
 import { coverFurniture, type CoveredFurniture } from './cover.ts';
@@ -13,6 +15,9 @@ const uncovered = (m: Model, view: View, log?: SkipLog): Primitive[] => [
   ...group(log, 'cabinet', () => drawCabinets(m, view, log)),
   ...group(log, 'item', () => drawItems(m, view, log)),
   ...group(log, 'worktop', () => drawWorktops(m, view, log)),
+  ...group(log, 'symbol', () =>
+    drawSymbols(m, view, { kind: 'storey', storeyId: view.storeyId }, log, (s) => !!s.planOrder),
+  ),
 ];
 
 /** Čáry nábytku podlaží. Spadne-li výpočet zakrytí, kreslí se nábytek celý a chyba se zapíše. */

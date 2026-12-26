@@ -13,6 +13,7 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
 import { Check, Num } from '../../cabinet-panel/fields.tsx';
+import { PlanOrder } from '../../furniture/PlanOrder.tsx';
 import { SelectedItemsInfo } from '../../item/ItemInfo.tsx';
 import { SeatingSection } from '../../item/SeatingInfo.tsx';
 import { MatRow } from '../material.tsx';
@@ -75,6 +76,7 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
           ))}
         </Section>
       )}
+      <PlanOrder s={s} ids={[it.id]} />
       <div class="cm-sez">
         <Row
           testid="cm-item-poloha"

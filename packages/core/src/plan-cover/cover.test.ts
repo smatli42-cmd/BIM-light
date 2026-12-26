@@ -216,6 +216,8 @@ describe(`${S} 2 a 4: zakrytá část a výjimka u kusu`, () => {
     c.ai.call('furniture.setPlanOrder', { elementIds: [chair, table], order: 'bottom' });
     expect(row(c, chair).coveredBy).toMatchObject([{ id: table, reason: 'height' }]);
     c.ai.call('furniture.setPlanOrder', { elementIds: [chair, table], order: 'auto' });
+    for (const id of [chair, table]) expect(row(c, id)).toMatchObject({ order: 'auto', orderFrom: 'piece' });
+    c.ai.call('furniture.setPlanOrder', { elementIds: [chair], order: 'type' });
     expect(c.ai.model().items[chair]).not.toHaveProperty('planOrder');
     c.ai.call('furniture.setPlanOrder', { elementIds: [table], order: 'bottom' });
     expect(row(c, chair).state).toBe('visible');
@@ -256,10 +258,8 @@ describe(`${S} hrany: sklo a vlastní značka`, () => {
         { kind: 'line', points: ring, closed: true, role: 'outline' },
       ],
     });
-    // Značka je ve výšce celého předmětu (850): nad deskou (750), zakrývá tedy desku.
-    expect(row(c, chair).state).toBe('visible');
-    expect(row(c, table).coveredBy.map((x) => x.id)).toEqual([chair]);
-    c.ai.call('item.update', { itemId: table, params: { height: 900 } });
+    // Značka má výšku tělesa pod sebou: sedák (450) pod deskou (750) zmizí, i když opěradlo sahá do 850.
+    expect(row(c, table).state).toBe('visible');
     const fill = drawView(c.ai.model(), c.viewId).primitives.find(
       (p) => p.kind === 'fill' && p.source.elementId === chair,
     ) as Extract<Primitive, { kind: 'fill' }>;

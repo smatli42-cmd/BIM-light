@@ -135,21 +135,29 @@ export function drawSymbol(
 }
 
 /** Značky vlastníka v pohledu (půdorys, řez). */
-export function drawSymbols(m: Model, view: GraphicView, owner: SymbolOwner, log?: SkipLog): Primitive[] {
+export function drawSymbols(
+  m: Model,
+  view: GraphicView,
+  owner: SymbolOwner,
+  log?: SkipLog,
+  which: (s: SymbolInstance) => boolean = () => true,
+): Primitive[] {
   const scale = viewScale(view);
   const ts = viewTextSettings(m.display, view);
-  return visibleSymbols(m, view, owner).flatMap(
-    each(log, 'symbol', (s) =>
-      drawSymbol(
-        m,
-        s,
-        scale,
-        (d) => resolveGraphics(m.display, view, symbolFacts(m, s, d)).effect,
-        scale,
-        ts,
+  return visibleSymbols(m, view, owner)
+    .filter(which)
+    .flatMap(
+      each(log, 'symbol', (s) =>
+        drawSymbol(
+          m,
+          s,
+          scale,
+          (d) => resolveGraphics(m.display, view, symbolFacts(m, s, d)).effect,
+          scale,
+          ts,
+        ),
       ),
-    ),
-  );
+    );
 }
 
 /** Značky listu (mm papíru, 1 : 1); grafika jako 2D kresba listu – papír styl nemá. */

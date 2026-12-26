@@ -43,4 +43,40 @@ describe(`AI scénář: ${S}`, () => {
     expect(ask(lamp)).toMatchObject({ state: 'notDrawn', aboveCutPlane: 'none' });
     expect(c.ai.raw('furniture.setPlanOrder', { elementIds: ['neni'], order: 'top' }).ok).toBe(false);
   });
+
+  it(`${S} 4 / „všechny židle vždy navrchu, jen tahle podle výšky“ a značka 2D pod stolem`, () => {
+    const c = start();
+    const at = (x: number, y: number) => ({ storeyId: c.storeyId, point: { x, y } });
+    const params = { width: 1600, depth: 800, height: 750, chairs: 0 };
+    const [table] = c.ai.call<string[]>('item.place', { template: 'table', ...at(0, 0), params });
+    const chairs = [-500, 500].map((x) =>
+      must(c.ai.call<string[]>('item.place', { template: 'chair', ...at(x, -920), rotation: 180 })[0]),
+    );
+    const ask = (elementId: unknown) =>
+      c.ai.call<CoverRow>('furniture.planCover', { viewId: c.viewId, elementId });
+    const { items } = c.ai.call<{ items: { id: string; typeId: string }[] }>('item.list');
+    const typeIds = [...new Set(items.filter((x) => chairs.includes(x.id)).map((x) => x.typeId))];
+    c.ai.call('furniture.setPlanOrder', { typeIds, order: 'top' });
+    c.ai.call('furniture.setPlanOrder', { elementIds: [chairs[0]], order: 'auto' });
+    expect(chairs.map((id) => ask(id).orderFrom)).toEqual(['piece', 'type']);
+    expect(chairs.map((id) => ask(id).state)).toEqual(['partly', 'visible']);
+
+    const [blockId] = c.ai.call<string[]>('block.create', {
+      name: 'Taburet',
+      purpose: 'symbol',
+      units: 'model',
+    });
+    c.ai.call('draft.create', { blockId, shape: { kind: 'circle', center: { x: 0, y: 0 }, radius: 200 } });
+    const place = {
+      storeyId: c.storeyId,
+      blockId,
+      at: { x: 0, y: -800 },
+      planOrder: 'auto',
+      planHeight: 430,
+    };
+    const [symbol] = c.ai.call<string[]>('symbol.place', place);
+    expect(ask(symbol)).toMatchObject({ state: 'partly', top: 430, coveredBy: [{ id: table }] });
+    c.ai.call('symbol.update', { ids: [symbol], planOrder: 'top' });
+    expect(c.ai.raw('furniture.planCover', { viewId: c.viewId, elementId: symbol }).ok).toBe(false);
+  });
 });

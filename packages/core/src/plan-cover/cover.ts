@@ -6,10 +6,10 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { View } from '../view/types.ts';
 import { drawingPieces } from './atyp-focus.ts';
-import { visibleFill } from './fills.ts';
+import { visibleArea, type AreaPrimitive } from './fills.ts';
 import { pieceOf, type DrawnPiece } from './piece.ts';
-import { lineRuns, type Over, type Rules } from './split.ts';
-import { boxesMeet, boxOf, type CoverPart } from './types.ts';
+import { isCovered, lineRuns, type Over, type Rules } from './split.ts';
+import { boxesMeet, boxOf, type CoverPart, type PieceParts } from './types.ts';
 
 type Line = Extract<Primitive, { kind: 'line' }>;
 
@@ -45,12 +45,13 @@ function innerHidden(p: DrawnPiece): (l: Line) => boolean {
     (x) => own && same(x?.stroke, own),
   );
   return (l) =>
-    l.source.role === 'předmět hidden' ||
-    (!l.source.role.startsWith('předmět') && !seen && same(own, l.stroke));
+    !p.symbol &&
+    (l.source.role === 'předmět hidden' ||
+      (!l.source.role.startsWith('předmět') && !seen && same(own, l.stroke)));
 }
 
 const usable = (o: DrawnPiece): readonly CoverPart[] =>
-  o.glassCovers ? o.parts() : o.parts().filter((x) => !x.glass);
+  o.glassCovers ? o.parts().covers : o.parts().covers.filter((x) => !x.glass);
 
 const mayCover = (o: DrawnPiece, p: DrawnPiece): boolean =>
   o !== p && !o.dashed && o.rank >= p.rank && boxesMeet(o.box, p.box);
@@ -91,15 +92,6 @@ function coverLine(l: Line, p: DrawnPiece, rules: Rules, tally: Tally, out: Prim
   }
 }
 
-/** Výplně značky: zakrývá vše, co je výš než vršek předmětu nebo má přednost. */
-function coverFill(f: Extract<Primitive, { kind: 'fill' }>, p: DrawnPiece, rules: Rules): Primitive[] {
-  const box = boxOf(f.polygon);
-  const higher = rules.overs.flatMap((o) =>
-    o.parts.filter((x) => boxesMeet(x.box, box) && (o.piece.rank > p.rank || x.top > rules.top + 0.5)),
-  );
-  return visibleFill(f, higher);
-}
-
 /** Horní kus čárkovaně: všechny jeho viditelné hrany čarou položky, vnitřní zakryté a výplně se vynechají. */
 function asAbove(p: DrawnPiece, prims: readonly Primitive[]): Primitive[] {
   const stroke = p.g.item('furniture.above')?.stroke;
@@ -120,15 +112,17 @@ interface Done extends Tally {
 }
 const DONE = new WeakMap<DrawnPiece, Done>();
 
+const NOTHING: PieceParts = { own: [], covers: [] };
+const isArea = (x: Primitive): x is AreaPrimitive => x.kind === 'fill' || x.kind === 'hatch';
+
 function drawPiece(p: DrawnPiece, prims: readonly Primitive[], overs: readonly Over[], tally: Tally) {
-  const own = overs.length ? p.parts() : [];
-  const top = own.reduce((a, x) => Math.max(a, x.top), -Infinity);
-  const rules: Rules = { rank: p.rank, own, top, overs };
+  const { own, covers } = overs.length ? p.parts() : NOTHING;
+  const rules: Rules = { rank: p.rank, own, overs, loose: own !== covers };
   const out: Primitive[] = [];
   for (const x of p.dashed ? asAbove(p, prims) : prims) {
     if (x.kind === 'line' && !MARK.test(x.source.role)) coverLine(x, p, rules, tally, out);
-    else if (x.kind === 'fill' && overs.length) out.push(...coverFill(x, p, rules));
-    else out.push(x);
+    else if (isArea(x) && overs.length) out.push(...visibleArea(x, p.rank, rules));
+    else if (!(p.symbol && x.kind === 'text' && isCovered(rules, x.at))) out.push(x);
   }
   return out;
 }
@@ -145,7 +139,7 @@ function coverPiece(p: DrawnPiece, prims: readonly Primitive[], all: readonly Dr
   return done;
 }
 
-/** Kresba nábytku podlaží se zakrytím podle výšky; `prims` = čáry skříní, předmětů a pracovních desek. */
+/** Kresba nábytku podlaží se zakrytím podle výšky; `prims` = čáry skříní, předmětů, desek a značek 2D. */
 export function coverFurniture(m: Model, view: View, prims: readonly Primitive[]): CoveredFurniture {
   const byId = new Map<Id, Primitive[]>();
   const loose: Primitive[] = [];
@@ -169,7 +163,7 @@ export function coverFurniture(m: Model, view: View, prims: readonly Primitive[]
     return out;
   });
   // Výplně značek pod všemi čarami, ať nižší značka nepřekryje obrys kusu nakresleného dřív.
-  const fills = out.filter((x) => x.kind === 'fill');
-  const primitives = fills.length ? [...fills, ...out.filter((x) => x.kind !== 'fill')] : out;
+  const fills = out.filter(isArea);
+  const primitives = fills.length ? [...fills, ...out.filter((x) => !isArea(x))] : out;
   return { primitives: loose.length ? [...primitives, ...loose] : primitives, pieces };
 }

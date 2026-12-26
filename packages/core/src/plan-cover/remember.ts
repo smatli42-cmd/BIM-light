@@ -17,6 +17,7 @@ const FREE: ReadonlySet<string> = new Set<keyof Model>([
   'drafts',
   'sheets',
   'groups',
+  'symbols',
   'display',
 ]);
 

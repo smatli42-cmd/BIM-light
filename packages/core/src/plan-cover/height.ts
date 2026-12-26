@@ -19,6 +19,41 @@ export function partHeight(part: CoverPart, p: Vec2): number | null {
   return part.heightAt ? part.heightAt(p) : part.top;
 }
 
+/** Nejbližší bod obrysu dílu a vzdálenost k němu. */
+function onRing(part: CoverPart, p: Vec2): { readonly q: Vec2; readonly d: number } {
+  let best = { q: p, d: Infinity };
+  for (const r of part.rings)
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [a, b] = [r[j] as Vec2, r[i] as Vec2];
+      const [dx, dy] = [b.x - a.x, b.y - a.y];
+      const len = dx * dx + dy * dy;
+      const t = len ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len)) : 0;
+      const q = { x: a.x + t * dx, y: a.y + t * dy };
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < best.d) best = { q, d };
+    }
+  return best;
+}
+
+/** O kolik smí být díl dál než nejbližší, aby se bral za stejně blízký (mm) – noha a opěradlo na téže hraně. */
+const TIE = 1;
+
+/** Díl nejblíž bodu mimo kus a jeho výška tam; ze stejně blízkých ten nejvyšší. */
+export function nearestPart(parts: readonly CoverPart[], p: Vec2): { part: CoverPart; h: number } | null {
+  const near = parts.map((part) => ({ part, ...onRing(part, p) }));
+  const d = near.reduce((a, x) => Math.min(a, x.d), Infinity);
+  let best: { part: CoverPart; h: number } | null = null;
+  for (const x of near) {
+    if (x.d > d + TIE) continue;
+    // Výška nerovného dílu těsně za jeho obrysem.
+    const k = x.d > 0 ? 1 + TIE / x.d : 1;
+    const inner = { x: p.x + (x.q.x - p.x) * k, y: p.y + (x.q.y - p.y) * k };
+    const h = partHeight(x.part, inner) ?? x.part.top;
+    if (!best || h > best.h) best = { part: x.part, h };
+  }
+  return best;
+}
+
 /** Nejvyšší díl v bodě; null = žádný. */
 export function heightAt(parts: readonly CoverPart[], p: Vec2): number | null {
   let best: number | null = null;

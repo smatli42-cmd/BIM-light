@@ -3,6 +3,7 @@
 import { parseNumber, type SymbolInstance } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { SymbolPlanOrder } from '../furniture/PlanOrder.tsx';
 import { Input } from '../kit/Input.tsx';
 
 export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: readonly SymbolInstance[] }) {
@@ -12,64 +13,67 @@ export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: reado
   const blocks = Object.values(s.model.blocks).filter((b) => b.purpose === 'symbol');
   const update = (p: Record<string, unknown>) => s.run('symbol.update', { ids, ...p });
   return (
-    <Section title={`Značka – ${s.model.blocks[first.blockId]?.name ?? '?'}`} testid="symbol-info">
-      <label>
-        Natočení °{' '}
-        <Input
-          data-testid="symbol-angle"
-          type="number"
-          value={first.angleDeg}
-          onChange={(e) => {
-            const angleDeg = parseNumber(e.currentTarget.value);
-            if (Number.isFinite(angleDeg)) update({ angleDeg });
-            else e.currentTarget.value = String(first.angleDeg);
-          }}
-        />
-      </label>
-      <label class="check">
-        <input
-          data-testid="symbol-mirror-h"
-          type="checkbox"
-          checked={first.mirrorH}
-          onChange={() => update({ mirrorH: !first.mirrorH })}
-        />
-        Zrcadlit vodorovně
-      </label>
-      <label class="check">
-        <input
-          data-testid="symbol-mirror-v"
-          type="checkbox"
-          checked={first.mirrorV}
-          onChange={() => update({ mirrorV: !first.mirrorV })}
-        />
-        Zrcadlit svisle
-      </label>
-      <label class="check">
-        <input
-          data-testid="symbol-mask"
-          type="checkbox"
-          checked={!!first.mask}
-          onChange={() => update({ mask: !first.mask })}
-        />
-        Maskovací plocha
-      </label>
-      <label>
-        Nahradit{' '}
-        <select
-          value={first.blockId}
-          onChange={(e) => s.run('symbol.replace', { ids, blockId: e.currentTarget.value })}
-        >
-          {blocks.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button onClick={() => s.run('symbol.explode', { ids, viewId: s.viewId })}>Rozložit</button>
-      <button onClick={() => s.run('selection.delete', { symbolIds: ids })}>
-        Smazat <kbd>Del</kbd>
-      </button>
-    </Section>
+    <>
+      <Section title={`Značka – ${s.model.blocks[first.blockId]?.name ?? '?'}`} testid="symbol-info">
+        <label>
+          Natočení °{' '}
+          <Input
+            data-testid="symbol-angle"
+            type="number"
+            value={first.angleDeg}
+            onChange={(e) => {
+              const angleDeg = parseNumber(e.currentTarget.value);
+              if (Number.isFinite(angleDeg)) update({ angleDeg });
+              else e.currentTarget.value = String(first.angleDeg);
+            }}
+          />
+        </label>
+        <label class="check">
+          <input
+            data-testid="symbol-mirror-h"
+            type="checkbox"
+            checked={first.mirrorH}
+            onChange={() => update({ mirrorH: !first.mirrorH })}
+          />
+          Zrcadlit vodorovně
+        </label>
+        <label class="check">
+          <input
+            data-testid="symbol-mirror-v"
+            type="checkbox"
+            checked={first.mirrorV}
+            onChange={() => update({ mirrorV: !first.mirrorV })}
+          />
+          Zrcadlit svisle
+        </label>
+        <label class="check">
+          <input
+            data-testid="symbol-mask"
+            type="checkbox"
+            checked={!!first.mask}
+            onChange={() => update({ mask: !first.mask })}
+          />
+          Maskovací plocha
+        </label>
+        <label>
+          Nahradit{' '}
+          <select
+            value={first.blockId}
+            onChange={(e) => s.run('symbol.replace', { ids, blockId: e.currentTarget.value })}
+          >
+            {blocks.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button onClick={() => s.run('symbol.explode', { ids, viewId: s.viewId })}>Rozložit</button>
+        <button onClick={() => s.run('selection.delete', { symbolIds: ids })}>
+          Smazat <kbd>Del</kbd>
+        </button>
+      </Section>
+      <SymbolPlanOrder s={s} symbols={symbols} />
+    </>
   );
 }

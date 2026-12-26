@@ -5,7 +5,15 @@ import { coverText } from './PlanOrder.tsx';
 
 const S = 'STAV-zakryvani-pudorys 4';
 const ROW: CoverRow = {
-  ...{ id: 'z', mark: 'N01', name: 'Židle', order: 'auto', state: 'visible', percent: 0 },
+  ...{
+    id: 'z',
+    mark: 'N01',
+    name: 'Židle',
+    order: 'auto',
+    state: 'visible',
+    percent: 0,
+    orderFrom: 'default',
+  },
   ...{ top: 850, aboveCutPlane: null, coveredBy: [] },
 };
 const over = (n: number, reason: 'height' | 'order' = 'height') => ({

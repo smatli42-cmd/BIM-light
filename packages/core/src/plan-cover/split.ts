@@ -1,7 +1,7 @@
 // Rozdělení čáry kusu na viditelné a zakryté úseky podle výšky dílů ostatních kusů.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import { heightAt } from './height.ts';
+import { heightAt, nearestPart } from './height.ts';
 import { boxOf, boxesMeet, type Box2, type CoverPart, type CoverPiece } from './types.ts';
 
 /** Odstup bodů po stranách čáry (mm): čára na hraně dílu není zakrytá, spára mezi díly ano. */
@@ -53,9 +53,9 @@ function cutsWith(a: Vec2, b: Vec2, len: number, parts: readonly CoverPart[], ou
 export interface Rules {
   readonly rank: number;
   readonly own: readonly CoverPart[];
-  /** Výška kusu mimo jeho díly. */
-  readonly top: number;
   readonly overs: readonly Over[];
+  /** Čáry kusu smějí ležet mimo jeho tělesa (vlastní značka): výška se hledá i mezi hranami dílů. */
+  readonly loose: boolean;
 }
 
 /** Kus, který zakrývá bod; při víc kusech ten nejvýš. */
@@ -71,12 +71,26 @@ function coverAt(q: Rules, p: Vec2, own: number): Id | null {
   return best?.id ?? null;
 }
 
+/** Je místo (text značky) pod vyšším kusem? */
+export const isCovered = (q: Rules, p: Vec2): boolean =>
+  coverAt(q, p, heightAt(q.own, p) ?? nearestPart(q.own, p)?.h ?? -Infinity) !== null;
+
+const sidesOf = (p: Vec2, n: Vec2): [Vec2, Vec2] => [
+  { x: p.x + n.x * SIDE, y: p.y + n.y * SIDE },
+  { x: p.x - n.x * SIDE, y: p.y - n.y * SIDE },
+];
+
+/** Nejvyšší díl kusu v bodech; null = všechny leží mimo něj. */
+function ownHeight(q: Rules, points: readonly Vec2[]): number | null {
+  const own = Math.max(...points.map((x) => heightAt(q.own, x) ?? -Infinity));
+  return Number.isFinite(own) ? own : null;
+}
+
 /** Zakrytí bodu čáry: zakrytá jsou obě místa těsně vedle ní. */
 function stateAt(q: Rules, p: Vec2, n: Vec2): Id | null {
-  const l = { x: p.x + n.x * SIDE, y: p.y + n.y * SIDE };
-  const r = { x: p.x - n.x * SIDE, y: p.y - n.y * SIDE };
-  const own = Math.max(...[p, l, r].map((x) => heightAt(q.own, x) ?? -Infinity));
-  const h = Number.isFinite(own) ? own : q.top;
+  const [l, r] = sidesOf(p, n);
+  // Čára mimo tělesa kusu (značka přesahuje předmět) má výšku nejbližšího dílu.
+  const h = ownHeight(q, [p, l, r]) ?? nearestPart(q.own, p)?.h ?? -Infinity;
   const left = coverAt(q, l, h);
   return left === null ? null : coverAt(q, r, h) && left;
 }
@@ -92,7 +106,14 @@ function segmentRuns(q: Rules, a: Vec2, b: Vec2): Run[] {
   cutsWith(a, b, len, q.own, ts);
   for (const o of q.overs) cutsWith(a, b, len, o.parts, ts);
   const box = boxOf([a, b]);
-  const uneven = curved(q.own, box) || q.overs.some((o) => curved(o.parts, box));
+  const outside = (t: number) => {
+    const p = at(a, b, t);
+    return ownHeight(q, [p, ...sidesOf(p, n)]) === null;
+  };
+  const uneven =
+    (q.loose && [0.05, 0.5, 0.95].some(outside)) ||
+    curved(q.own, box) ||
+    q.overs.some((o) => curved(o.parts, box));
   if (uneven) for (let k = 1; k * STEP < len; k++) ts.push((k * STEP) / len);
   const cuts = ts.filter((t) => t >= 0 && t <= 1).sort((x, y) => x - y);
   const state = (t: number) => stateAt(q, at(a, b, t), n);

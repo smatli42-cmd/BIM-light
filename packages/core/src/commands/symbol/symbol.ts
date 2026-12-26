@@ -2,7 +2,7 @@
 // Kus odkazuje na blok účelu Značka; kreslí ho jen kreslič jeho vlastníka (podlaží, řez, výkres).
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import type { SymbolInstance } from '../../symbol/types.ts';
+import { SYMBOL_PLAN_HEIGHT, type SymbolInstance } from '../../symbol/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -32,6 +32,31 @@ const MASK: JsonSchema = {
   description: 'maskovací plocha: zakryje model pod značkou, ne anotace',
 };
 
+const ORDER = S.enumOf(
+  ['top', 'auto', 'bottom'],
+  'pořadí proti nábytku, jen značka v půdorysu: top = vždy navrchu (výchozí), auto = podle výšky planHeight ' +
+    '(vyšší kus ji zakryje, nižší zakryje ona), bottom = vždy vespod (nábytek ji zakryje)',
+);
+const HEIGHT = S.number(`výška značky nad podlahou pro planOrder auto (mm, výchozí ${SYMBOL_PLAN_HEIGHT})`, {
+  minimum: 0,
+});
+
+type SymbolOrder = 'top' | 'auto' | 'bottom';
+
+/** Značka s pořadím proti nábytku; mimo půdorys žádný nábytek pod značkou není. */
+function withOrder(s: SymbolInstance, p: { planOrder?: SymbolOrder; planHeight?: number }): SymbolInstance {
+  if (p.planOrder === undefined && p.planHeight === undefined) return s;
+  if (s.owner.kind !== 'storey') return fail('invalid', 'Pořadí proti nábytku má jen značka v půdorysu');
+  const { planOrder, planHeight, ...rest } = s;
+  const order = p.planOrder ?? planOrder ?? 'top';
+  const height = p.planHeight ?? planHeight;
+  return {
+    ...rest,
+    ...(order !== 'top' && { planOrder: order }),
+    ...(height !== undefined && { planHeight: height }),
+  };
+}
+
 const ids = (p: { ids: Id[] }): Id[] => (p.ids.length ? p.ids : fail('invalid', 'Nic není vybráno'));
 
 export const symbolPlace = defineCommand<
@@ -44,6 +69,8 @@ export const symbolPlace = defineCommand<
     scale?: number;
     annotationLayerId?: Id;
     mask?: boolean;
+    planOrder?: SymbolOrder;
+    planHeight?: number;
   }
 >({
   name: 'symbol.place',
@@ -52,7 +79,7 @@ export const symbolPlace = defineCommand<
     'Vloží značku 2D (blok účelu Značka, dotaz block.list) do půdorysu podlaží (storeyId), řezu / pohledu ' +
     '(sectionId) nebo na výkres (sheetId); jinde se nekreslí, ani ve 3D. at = bod vložení (mm vlastníka), ' +
     'angleDeg, mirrorH / mirrorV (zrcadlení podle svislé / vodorovné osy značky), scale (poměr), annotationLayerId (výchozí: štafáž, vegetace a vozidla do skupiny ' +
-    'Štafáž, ostatní jako 2D kresba), mask = maskovací plocha. Výkresová značka má stejnou velikost na papíře ' +
+    'Štafáž, ostatní jako 2D kresba), mask = maskovací plocha, planOrder a planHeight = pořadí proti nábytku. Výkresová značka má stejnou velikost na papíře ' +
     'v každém měřítku, modelová je ve skutečné velikosti. Není ve výkazech ani v IFC. Vrátí id značky.',
   group: 'Anotace',
   params: S.object(
@@ -66,6 +93,8 @@ export const symbolPlace = defineCommand<
       scale: SCALE,
       annotationLayerId: S.id,
       mask: MASK,
+      planOrder: ORDER,
+      planHeight: HEIGHT,
     },
     ['blockId', 'at'],
   ),
@@ -85,7 +114,7 @@ export const symbolPlace = defineCommand<
       annotationLayerId: symbolLayer(model, b, owner, p.annotationLayerId),
       ...(p.mask && { mask: true }),
     };
-    return { model: putSymbols(model, [s]), created: [s.id] };
+    return { model: putSymbols(model, [withOrder(s, p)]), created: [s.id] };
   },
 });
 
@@ -98,11 +127,13 @@ export const symbolUpdate = defineCommand<{
   annotationLayerId?: Id;
   mask?: boolean;
   locked?: boolean;
+  planOrder?: SymbolOrder;
+  planHeight?: number;
 }>({
   name: 'symbol.update',
   label: 'Upravit značku',
   description:
-    'Upraví vložené značky: angleDeg, mirrorH / mirrorV (zrcadlení podle svislé / vodorovné osy značky, nezávislé), scale (poměr), annotationLayerId, mask (maskovací plocha), locked. ' +
+    'Upraví vložené značky: angleDeg, mirrorH / mirrorV (zrcadlení podle svislé / vodorovné osy značky, nezávislé), scale (poměr), annotationLayerId, mask (maskovací plocha), locked, planOrder (pořadí proti nábytku v půdorysu) a planHeight. ' +
     'Kresbu značky mění Editor 2D (blok) – pro všechny výskyty.',
   group: 'Anotace',
   params: S.object(
@@ -115,6 +146,8 @@ export const symbolUpdate = defineCommand<{
       annotationLayerId: S.id,
       mask: MASK,
       locked: { type: 'boolean' },
+      planOrder: ORDER,
+      planHeight: HEIGHT,
     },
     ['ids'],
   ),
@@ -133,13 +166,14 @@ export const symbolUpdate = defineCommand<{
         locked: p.locked,
       }).filter(([, v]) => v !== undefined),
     );
-    const onlyUnlock = Object.keys(change).every((k) => k === 'locked');
+    const ordered = p.planOrder !== undefined || p.planHeight !== undefined;
+    const onlyUnlock = !ordered && Object.keys(change).every((k) => k === 'locked');
     if (!onlyUnlock && list.some((s) => s.locked && p.locked !== false))
       fail('lock-violation', 'Značka je zamčená');
     return {
       model: putSymbols(
         model,
-        list.map((s) => ({ ...s, ...change })),
+        list.map((s) => withOrder({ ...s, ...change }, p)),
       ),
     };
   },

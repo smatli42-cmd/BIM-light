@@ -6,42 +6,49 @@ import { cutoutHoles } from '../cutout/outline.ts';
 import { difference } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import { itemFrame, itemShape, itemToPlan, itemTypeOf } from '../item/frame.ts';
+import { itemFrame, itemShape, itemTemplateOf, itemToPlan, itemTypeOf } from '../item/frame.ts';
 import { itemSolids } from '../item/solids.ts';
 import { itemPlanShapes, symbolSound } from '../item/symbol.ts';
 import type { Item, SymbolDetail } from '../item/types.ts';
 import { materialOpacity } from '../material/opacity.ts';
 import type { Model } from '../model/types.ts';
-import { convexHull } from '../outline2d/union.ts';
 import { worktopGeometry } from '../worktop/geometry.ts';
 import type { Worktop } from '../worktop/types.ts';
+import { partOf } from './areas.ts';
 import { remember } from './remember.ts';
 import { solidParts } from './solid-parts.ts';
-import { boxOf, type CoverPart } from './types.ts';
+import { symbolAreas, symbolParts } from './symbol-parts.ts';
+import type { CoverPart, PieceParts } from './types.ts';
 
 const glassIn = (m: Model) => (id: Id | null) => !!id && materialOpacity(m.materials[id]) < 1;
 
-export const cabinetParts = remember('roof', (m, c: Cabinet) => solidParts(cabinetSolids(m, c), glassIn(m)));
+/** Kus bez vlastní značky: zakrývá i leží ve výšce svých dílů. */
+const same = (parts: readonly CoverPart[]): PieceParts => ({ covers: parts, own: parts });
 
-/** Vlastní značka zakrývá svým obrysem (uzavřené čáry a výplně, jinak obal) ve výšce celého předmětu. */
-function symbolParts(m: Model, it: Item, detail: SymbolDetail): CoverPart[] {
+export const cabinetParts = remember('roof', (m, c: Cabinet) =>
+  same(solidParts(cabinetSolids(m, c), glassIn(m))),
+);
+
+/** Výška značky předmětu bez tělesa nad jeho spodkem: u sezení výška sedu, jinak výška předmětu. */
+export function symbolHeight(m: Model, it: Item, height: number): number {
+  const spec = itemTemplateOf(m, it)?.params.find((x) => /^výška sed/i.test(x.label));
+  const seat = spec && Number(it.params[spec.key] ?? spec.default);
+  return seat && Number.isFinite(seat) ? seat : height;
+}
+
+/** Vlastní značka zakrývá svým obrysem, výšku má podle těles předmětu pod ní. */
+function ownSymbolParts(m: Model, it: Item, detail: SymbolDetail): PieceParts {
   const s = itemShape(m, it);
-  if (!s) return [];
+  if (!s) return same([]);
   const f = itemFrame(m, it, s.width);
-  const shapes = itemPlanShapes(m, it, detail, s);
-  const top = f.z0 + Math.max(s.height, ...s.boxes.map((b) => b.z + b.dz));
   const at = (r: readonly Vec2[]) => r.map((p) => itemToPlan(f, p.x, p.y));
-  const areas = shapes.flatMap((x) => {
-    if (x.points.length < 3) return [];
-    if (x.kind === 'fill') return [[x.points, ...(x.holes ?? [])]];
-    return x.closed && x.role !== 'hidden' ? [[x.points]] : [];
-  });
-  const hull = convexHull(shapes.flatMap((x) => x.points));
-  const list = areas.length || hull.length < 3 ? areas : [[hull]];
-  return list.map((rings) => {
-    const placed = rings.map(at);
-    return { rings: placed, box: boxOf(placed[0] ?? []), top };
-  });
+  const shapes = itemPlanShapes(m, it, detail, s).map((x) => ({
+    points: at(x.points),
+    ...(x.kind === 'fill' && x.holes && { holes: x.holes.map(at) }),
+    closed: x.kind === 'fill' || (x.closed && x.role !== 'hidden'),
+  }));
+  const body = solidParts(itemSolids(m, it), glassIn(m));
+  return symbolParts(symbolAreas(shapes), body, f, f.z0 + symbolHeight(m, it, s.height));
 }
 
 /** Spodek předmětu nad ±0 (závěsné svítidlo z vlastní šablony má tělesa až pod stropem). */
@@ -54,20 +61,18 @@ export const itemBottom = remember('own', (m, it: Item): number => {
 const itemPartsIn = remember('own', (m, it: Item, detail) => {
   const own = itemTypeOf(m, it)?.planSymbols?.[detail as SymbolDetail];
   return own && symbolSound(own)
-    ? symbolParts(m, it, detail as SymbolDetail)
-    : solidParts(itemSolids(m, it), glassIn(m));
+    ? ownSymbolParts(m, it, detail as SymbolDetail)
+    : same(solidParts(itemSolids(m, it), glassIn(m)));
 });
 export const itemParts = (m: Model, it: Item, detail: SymbolDetail) => itemPartsIn(m, it, detail);
 
 /** Pracovní deska: její obrys bez výřezů (otvorem je vidět dřez); tvar závisí na skříňkách, proto bez paměti. */
-export function worktopParts(m: Model, w: Worktop): readonly CoverPart[] {
+export function worktopParts(m: Model, w: Worktop): PieceParts {
   const g = worktopGeometry(m, w);
-  if (!g) return [];
+  if (!g) return same([]);
   const glass = glassIn(m)(w.materialId);
-  return difference(g.outline, cutoutHoles(w.cutouts)).map((p) => ({
-    rings: [p.outer, ...p.holes],
-    box: boxOf(p.outer),
-    top: g.z1,
-    ...(glass && { glass: true as const }),
-  }));
+  const parts = difference(g.outline, cutoutHoles(w.cutouts)).map((p) =>
+    partOf(p, { top: g.z1, ...(glass && { glass: true as const }) }),
+  );
+  return same(parts);
 }

@@ -39,7 +39,7 @@ describe(`${S}: nové díly z etapy 7`, () => {
     for (const c of Object.values(m.cabinets)) {
       const seen = cabinetSolids(m, c).filter((x) => !x.inside);
       expect(seen.filter((x) => !solidParts([x], () => false).length).map((x) => x.key)).toEqual([]);
-      expect(cabinetParts(m, c).length).toBeGreaterThanOrEqual(seen.length);
+      expect(cabinetParts(m, c).covers.length).toBeGreaterThanOrEqual(seen.length);
     }
     const ids = (mark: string) => cabinetSolids(m, marked(mark)).map((x) => x.boardId);
     for (const mark of ['H1', 'K1', 'K2', 'L1'])

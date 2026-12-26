@@ -1,5 +1,6 @@
 // Zakrývání nábytku v půdorysu (STAV-zakryvani-pudorys): kus = prvek s vlastní kresbou, složený z dílů.
 // Díl = plocha shora s výškou; podle ní jádro rozhodne, která čára jiného kusu je pod ním.
+import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 
@@ -21,8 +22,16 @@ export interface CoverPart {
   readonly top: number;
   /** Výška povrchu v bodě u nerovného dílu; null = bod mimo povrch. Chybí = všude `top`. */
   readonly heightAt?: (p: Vec2) => number | null;
+  /** Plocha nerovného dílu, která je výš než `z`; chybí = celý díl má výšku `top`. */
+  readonly above?: (z: number) => readonly PlanePolygon[];
   /** Průhledný materiál (sklo): nezakrývá, dokud to styl nezapne. */
   readonly glass?: true;
+}
+
+/** Díly jednoho kusu: `covers` zakrývají ostatní, `own` určují výšku jeho vlastních čar a výplní. */
+export interface PieceParts {
+  readonly covers: readonly CoverPart[];
+  readonly own: readonly CoverPart[];
 }
 
 /** Kus v kresbě půdorysu připravený k zakrývání. */
@@ -36,7 +45,7 @@ export interface CoverPiece {
   readonly dashed: boolean;
   readonly glassCovers: boolean;
   /** Díly kusu; počítají se, až když se kus s něčím překrývá. */
-  readonly parts: () => readonly CoverPart[];
+  readonly parts: () => PieceParts;
 }
 
 export const boxOf = (pts: readonly Vec2[]): Box2 => {
