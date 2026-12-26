@@ -14,7 +14,7 @@ import { followElectro } from '../electro/follow.ts';
 import { followLabels } from '../furniture/label-follow.ts';
 import { followPanelMarks } from '../furniture/panel-marks.ts';
 import { followTypeMarks } from '../furniture/type-marks.ts';
-import { followPieces } from '../piece-drawing/follow.ts';
+import { followPieces, handOverPieces } from '../piece-drawing/follow.ts';
 import { pruneLabelOffsets } from '../section-label/offsets.ts';
 import { followGroups } from '../group/follow.ts';
 import { rivalSources } from '../group/rival-sources.ts';
@@ -74,7 +74,11 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Uložené předměty jdou za přihrádkou, deskou nebo dílcem (S2, J1); zaniklý hostitel je nechá volně stát.
   const cabs = followMounts(
     b,
-    followWorktops(b, followCabinetAnnotations(b, followAssemblies(b, m, notes)), notes),
+    followWorktops(
+      b,
+      followCabinetAnnotations(b, handOverPieces(b, followAssemblies(b, m, notes), notes)),
+      notes,
+    ),
     notes,
   );
   // Popisky nábytku za svými kusy ještě před přenosem mezi instancemi skupin (ten je kopíruje i s kusy).

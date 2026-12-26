@@ -43,6 +43,7 @@ export function offered(source: Model, part: StandardsPart): Def[] {
 
 /** Proč položku nejde převzít (šablona předmětu s kresleným profilem – navrh-p2b-sablony PS8), jinak nic. */
 function refused(source: Model, slot: string, rec: Def): string | undefined {
+  if (slot === 'views3d' && rec['piece']) return 'pohled patří výkresu kusu nábytku';
   if (slot !== 'itemTemplates') return undefined;
   const ids = templateProfileIds(rec as unknown as CustomTemplate);
   const drawn = ids.map((id) => source.profiles[id]).find((p) => p?.shape.kind === 'drawn');

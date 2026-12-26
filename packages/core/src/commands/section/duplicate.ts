@@ -4,7 +4,10 @@
 // Duplicate bez Detailing. Model (prvky) se nemění.
 import type { Id } from '../../ids/index.ts';
 import { uniqueName } from '../../model/unique-name.ts';
+import type { Model } from '../../model/types.ts';
+import { pieceSections } from '../../piece-drawing/names.ts';
 import { nextMarkFor } from '../../section/marks.ts';
+import { nextSectionMark, type Section } from '../../section/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { putSection, sectionOf } from './section.ts';
@@ -12,6 +15,10 @@ import { putSection, sectionOf } from './section.ts';
 /** Název kopie: „Řez A (2)“, „Řez A (3)“… (číslo za názvem zdroje se nezdvojí, jako view.save). */
 export const copyName = (taken: readonly string[], name: string): string =>
   uniqueName(taken, name.replace(/ \(\d+\)$/, ''));
+
+/** Označení kopie ve výkresu kusu: řez další písmeno výkresu, pohled stejná strana. */
+const pieceMark = (m: Model, s: Section, drawingId: Id): string =>
+  s.kind === 'section' ? nextSectionMark(pieceSections(m, drawingId).map((x) => x.mark)) : s.mark;
 
 export const sectionDuplicate = defineCommand<{ sectionId: Id; name?: string }>({
   name: 'section.duplicate',
@@ -24,7 +31,9 @@ export const sectionDuplicate = defineCommand<{ sectionId: Id; name?: string }>(
   run(model, p, ctx) {
     const src = sectionOf(model, p.sectionId);
     const all = Object.values(model.sections);
-    const mark = nextMarkFor(model, src.kind, src.purpose);
+    const mark = src.piece
+      ? pieceMark(model, src, src.piece.drawingId)
+      : nextMarkFor(model, src.kind, src.purpose);
     const name =
       p.name?.trim() ||
       copyName(
@@ -33,7 +42,14 @@ export const sectionDuplicate = defineCommand<{ sectionId: Id; name?: string }>(
       );
     // Kopie automatického pohledu je obyčejný pohled: neposouvá se s domem na stranu podle své značky.
     const { auto: _auto, ...own } = src;
-    const copy = { ...own, id: ctx.newId(), name, mark };
+    // Kopie pohledu výkresu kusu zůstane ve výkresu a název si drží (jinak by ho přepsal název kusu).
+    const copy = {
+      ...own,
+      id: ctx.newId(),
+      name,
+      mark,
+      ...(src.piece && { piece: { ...src.piece, named: true } }),
+    };
     return { model: putSection(model, copy), created: [copy.id] };
   },
 });

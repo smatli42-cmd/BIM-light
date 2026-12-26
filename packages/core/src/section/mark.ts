@@ -16,8 +16,9 @@ import type { Section } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { LETTER_AT, MARK_HEAD, placeEnd, type MarkRect } from './mark-place.ts';
 
-/** Protíná řez podlaží pohledu? */
+/** Protíná řez podlaží pohledu? Řezy výkresu kusu v domě značku nemají (ani se v něm nevybírají). */
 export function sectionOnStorey(model: Model, s: Section, storeyId: string): boolean {
+  if (s.piece) return false;
   const st = model.storeys[storeyId];
   if (!st || !s.range) return !!st;
   return s.range.bottom < st.elevation + st.height && s.range.top > st.elevation;
@@ -133,7 +134,7 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
   const taken: MarkRect[] = [];
   return Object.values(model.sections ?? {}).flatMap(
     each(log, 'section', (s) => {
-      if (s.kind !== 'section' || s.piece || !sectionOnStorey(model, s, view.storeyId)) return [];
+      if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
       if (!annotationState(model.display, view, sectionSubject(s), s.annotationLayerId).visible) return [];
       const g = markGraphics(model, view, s);
       return drawSectionMark(s, g, view.scale, taken);

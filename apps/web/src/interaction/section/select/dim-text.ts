@@ -38,7 +38,9 @@ export class SectionDimTextMode implements Mode {
     this.shift = Math.abs(next) <= this.sp.px(6) ? 0 : next;
   }
 
-  up() {
+  up(p: PointerInfo) {
+    // Rychlý tah: puštění může přijít bez předchozího pohybu.
+    this.move(p);
     this.active = false;
     if (this.shift === null) return this.click();
     this.sp.s.run('sectionDim.update', { dimId: this.d.id, textShift: this.shift });

@@ -13,10 +13,16 @@ import type { View3d } from '../view-3d/types.ts';
 import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from './types.ts';
 
 /**
- * Definice, které přesto patří prvkům: napojení stěn, sestavy nábytku, rozvinuté pohledy místností a výkresy (kreslí pohledy
+ * Definice, které přesto patří prvkům: napojení stěn, sestavy nábytku, rozvinuté pohledy místností, výkresy kusů a výkresy (kreslí pohledy
  * projektu). Složky výkresů v šabloně zůstanou (struktura dokumentace kanceláře).
  */
-const ELEMENT_BOUND: readonly RecordPart[] = ['relations', 'furnitureAssemblies', 'roomElevations', 'sheets'];
+const ELEMENT_BOUND: readonly RecordPart[] = [
+  'relations',
+  'furnitureAssemblies',
+  'roomElevations',
+  'sheets',
+  'pieceDrawings',
+];
 
 /** Části modelu, které šablona bez prvků vyprázdní. */
 export const TEMPLATE_ELEMENT_PARTS: readonly RecordPart[] = RECORD_PARTS.filter(
@@ -60,7 +66,9 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
   const buildingIds = new Set(storeys.map((s) => s.buildingId));
   let views = Object.values(model.views).filter((v) => storeyIds.has(v.storeyId));
   if (!parts.views) views = onePerStorey(views);
-  const views3d = Object.values(model.views3d).map((v) => {
+  // 3D pohled výkresu kusu patří kusu, ten v šabloně bez prvků není.
+  const own3d = Object.values(model.views3d).filter((v) => parts.elements || !v.piece);
+  const views3d = own3d.map((v) => {
     const ids = v.storeyIds?.filter((id) => storeyIds.has(id)) ?? null;
     return { ...v, storeyIds: ids && ids.length ? ids : null };
   });

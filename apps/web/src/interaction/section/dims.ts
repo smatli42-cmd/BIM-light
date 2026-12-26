@@ -22,6 +22,9 @@ export interface SectionDimHit {
   readonly offset: number;
 }
 
+/** Jak daleko od kótovací čáry může číslo být (mm papíru). */
+const NUMBER_REACH = 12;
+
 /** Stojí kurzor na čísle kóty (i posunutém mimo kótu)? */
 export function onDimNumber(sp: SectionSpace, d: SectionDimension, p: Vec2): boolean {
   const got = sp.sec && sectionDimView(sp.s.model, sp.sec, d);
@@ -38,7 +41,11 @@ export function sectionDimAt(sp: SectionSpace, p: Vec2): SectionDimHit | null {
   for (const d of Object.values(s.model.sectionDims)) {
     if (d.sectionId !== sec.id) continue;
     const pts = sectionDimPoints(s.model, sec, d);
-    if (pts && (segDist(p, pts[0], pts[1]) <= sp.px(HIT_PX) || onDimNumber(sp, d, p)))
+    if (!pts) continue;
+    // Číslo stojí u čáry: vzdálené kóty nemusí počítat celou kresbu (výkres s mnoha kótami při pohybu myši).
+    const across = Math.abs(d.orientation === 'vertical' ? p.x - pts[0].x : p.y - pts[0].y);
+    const near = across <= NUMBER_REACH * sec.scale + sp.px(3);
+    if (segDist(p, pts[0], pts[1]) <= sp.px(HIT_PX) || (near && onDimNumber(sp, d, p)))
       return { id: d.id, vertical: d.orientation === 'vertical', offset: d.offset };
   }
   return null;

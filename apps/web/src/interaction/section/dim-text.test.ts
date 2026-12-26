@@ -3,7 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { sectionDimView, type Section } from '@bim-light/core';
 import { driveSection, sampleSession } from '../../testing/section-driver.ts';
+import type { PointerInfo } from '../types.ts';
 import { sectionDimMenu } from './dim-menu.ts';
+import { SectionDimTextMode } from './select/dim-text.ts';
+import type { SectionSpace } from './space.ts';
 
 const P = 'připomínka 2026-12-26, bod 11';
 
@@ -47,6 +50,24 @@ describe(`${P}: číslo kóty v pohledu`, () => {
     expect(dim().textShift).toBe(700);
     expect(dim().offset).toBe(-500);
     expect(number().x).toBeCloseTo(at.x + 700, 3);
+  });
+
+  it(`${P}: rychlý tah, u kterého puštění přijde bez pohybu, číslo také posune`, () => {
+    const { s, sec, dim, number, d } = front();
+    const at = number();
+    d.click(at.x, at.y);
+    const p = (x: number) => ({ screen: { x: x / 5, y: 0 }, world: { x, y: at.y } }) as PointerInfo;
+    let clicked = false;
+    const mode = new SectionDimTextMode(
+      { s, sec, px: (n: number) => n } as SectionSpace,
+      dim(),
+      p(at.x),
+      () => {
+        clicked = true;
+      },
+    );
+    mode.up(p(at.x + 300));
+    expect([clicked, dim().textShift]).toEqual([false, 300]);
   });
 
   it(`${P}: Esc během tahu číslo nechá, nabídka kóty ho vrátí doprostřed`, () => {

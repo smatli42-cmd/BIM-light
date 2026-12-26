@@ -3,6 +3,7 @@
 import type { CommandContext } from '../commands/types.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { restorePieceDims } from '../piece-drawing/relink.ts';
 import { CommandFailure } from '../commands/types.ts';
 import { followRailings } from '../railing/follow.ts';
 import { refreshStairHoles } from '../stair/follow.ts';
@@ -16,6 +17,7 @@ import { copyContentToStorey } from './storeys.ts';
 import { lostAnnotations, lostAnnotationsNote, lostRailings, LOST_RAILINGS_NOTE } from './follow-notes.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
+import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import { relinkPieces } from '../furniture/label.ts';
 import { followTerrainLevels } from '../level-dim/terrain-section.ts';
 import { relinkMounts } from '../item/mount-follow.ts';
@@ -250,7 +252,9 @@ export function keepLabels(
     withOpenings(before, prev, m, pairs),
     newId,
   );
-  return relinkMounts(relinkPieces(keepItemMarks(held, prev, map, fresh), map), map);
+  const linked = relinkMounts(relinkPieces(keepItemMarks(held, prev, map, fresh), map), map);
+  // Výkresy kusů instance přejdou na nové kusy i s kótami; kóta k dílci, který už není, zanikne.
+  return followCabinetAnnotations(prev, restorePieceDims(prev, linked, map));
 }
 
 /**
