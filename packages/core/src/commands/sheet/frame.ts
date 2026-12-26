@@ -18,15 +18,17 @@ interface FrameParams {
   right?: number;
   pen?: number | null;
   trimMarks?: boolean;
+  visible?: boolean;
 }
 
 /** Nový rámeček: zadané hodnoty přepíšou uložené, pen null = pero z grafiky listu. */
 function nextFrame(cur: SheetFrame, p: FrameParams): SheetFrame {
-  const { pen: oldPen, ...old } = cur;
+  const { pen: oldPen, hidden: wasHidden, ...old } = cur;
+  const hidden = p.visible === undefined ? wasHidden : !p.visible;
   const pen = p.pen === undefined ? oldPen : (p.pen ?? undefined);
   const keys = ['top', 'bottom', 'left', 'right', 'trimMarks'] as const;
   const set = Object.fromEntries(keys.filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
-  return { ...old, ...set, ...(pen !== undefined && { pen }) };
+  return { ...old, ...set, ...(pen !== undefined && { pen }), ...(hidden && { hidden }) };
 }
 
 export const sheetSetFrame = defineCommand<FrameParams>({
@@ -35,7 +37,7 @@ export const sheetSetFrame = defineCommand<FrameParams>({
   description:
     'Nastaví rámeček vybraných výkresů: okraje top / bottom / left / right (mm od kraje listu; výchozí 10, vlevo ' +
     '20 na vazbu), pen = číslo pera čáry rámečku (null = pero z grafiky listu), trimMarks = ořez listu (tenká ' +
-    'čára na okraji papíru). Razítko se drží pravého dolního rohu rámečku. Stav ukáže sheet.drawings › frame.',
+    'čára na okraji papíru), visible: false = čára rámečku se nekreslí (okraje platí dál). Razítko se drží pravého dolního rohu rámečku. Stav ukáže sheet.drawings › frame.',
   group: 'Výkresy',
   params: S.object(
     {
@@ -49,6 +51,7 @@ export const sheetSetFrame = defineCommand<FrameParams>({
         description: 'pero čáry rámečku 1–7 (ISO 128); null = pero z grafiky listu',
       },
       trimMarks: { type: 'boolean' },
+      visible: { type: 'boolean', description: 'kreslit čáru rámečku' },
     },
     ['sheetIds'],
   ),

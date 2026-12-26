@@ -74,6 +74,7 @@ function sheetContent(m: Model, sheetId: Id) {
         scale: info?.scale ?? null,
         missing: !info,
         at: d.at,
+        rotation: d.rotation ?? 0,
         rect: drawingRect(m, d),
         title: d.title ?? null,
         titleTemplate: titleTemplate(m, s, d),

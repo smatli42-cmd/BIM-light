@@ -4,6 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { sectionFrame } from '../section/frame.ts';
+import type { PieceViewRef } from '../piece-drawing/types.ts';
 import { frameRect, sheetFrame, type Rect } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { sourceInfo } from './source.ts';
@@ -25,7 +26,7 @@ export interface SheetSnapResult {
 
 /** Světová osa kresby: papír = at + (svět − start) / měřítko. Klíč říká, které souřadnice modelu to jsou. */
 interface WorldAxis {
-  readonly key: 'wx' | 'wy' | 'z';
+  readonly key: 'wx' | 'wy' | 'z' | `u:${string}`;
   /** Světová souřadnice bodu `anchor`. */
   readonly start: number;
 }
@@ -34,16 +35,31 @@ const EPS = 1e-6;
 
 /** Osy kresby, které jdou svázat s jinou kresbou (x na papíře, y na papíře). */
 function worldAxes(m: Model, d: SheetDrawing): { x?: WorldAxis; y?: WorldAxis } {
+  // Otočená kresba má osy prohozené – drží se jen okrajů a os rámečku.
+  if (d.rotation) return {};
   if (d.source.kind === 'view')
     return { x: { key: 'wx', start: d.anchor.x }, y: { key: 'wy', start: d.anchor.y } };
   if (d.source.kind !== 'section') return {};
   const sec = m.sections[d.source.id];
   if (!sec || sec.points.length < 2) return {};
+  // Pohledy jednoho kusu: řada má společné výšky, půdorys a vodorovný řez společnou osu s čelem.
+  if (sec.piece) return pieceAxes(sec.piece, d);
   const f = sectionFrame({ ...sec, depth: sec.depth });
   const y: WorldAxis = { key: 'z', start: d.anchor.y };
   // Osa u řezu jde po ose x modelu jen u pohledu „na sever“ (vpravo = +x); jinak jde vázat jen výška.
   if (Math.abs(f.right.x - 1) < EPS) return { x: { key: 'wx', start: d.anchor.x + f.origin.x }, y };
   return { y };
+}
+
+/** Osy pohledu výkresu kusu; klíč nese výkres, ať se neváže k domu ani k jinému kusu. */
+function pieceAxes(
+  { drawingId, side, plane }: PieceViewRef,
+  d: SheetDrawing,
+): { x?: WorldAxis; y?: WorldAxis } {
+  const x: WorldAxis = { key: `u:${drawingId}`, start: d.anchor.x };
+  if (plane !== undefined) return { x };
+  const y: WorldAxis = { key: 'z', start: d.anchor.y };
+  return side === 'front' || side === 'sectionLong' ? { x, y } : { y };
 }
 
 interface Candidate {

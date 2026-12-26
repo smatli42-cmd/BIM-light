@@ -2,6 +2,7 @@
 // hodnotou z informací o projektu a řádky vybrané kresby (pohled, měřítko, titulek, odebrat).
 // Každá změna = jeden příkaz (sheet.update, sheet.setDrawingTitle…) = jeden krok Zpět.
 import {
+  SHEET_TURNS,
   sheetName,
   sheetNumber,
   SOURCE_KIND_LABEL,
@@ -76,6 +77,28 @@ function ScaleRow({ s, d, scale }: { s: Session; d: SheetDrawing; scale: number 
   );
 }
 
+/** Otočení kresby na listu (sheet.rotateDrawing); výkaz a legenda se neotáčejí. */
+function TurnRow({ s, sheetId, d }: { s: Session; sheetId: string; d: SheetDrawing }) {
+  return (
+    <label class="pi-row">
+      <span class="pi-label">Otočení</span>
+      <select
+        data-testid="sheet-drawing-turn"
+        value={String(d.rotation ?? 0)}
+        onChange={(e) =>
+          s.run('sheet.rotateDrawing', { sheetId, drawingId: d.id, rotation: Number(e.currentTarget.value) })
+        }
+      >
+        {SHEET_TURNS.map((t) => (
+          <option key={t} value={String(t)}>
+            {t}°
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /** Ořez kresby: úchopy rámečku na plátně, tady jen nápověda a zrušení (sheet.cropDrawing). */
 function CropRow({ s, sheetId, d }: { s: Session; sheetId: string; d: SheetDrawing }) {
   return (
@@ -105,6 +128,7 @@ export function DrawingRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawi
         {SOURCE_KIND_LABEL[d.source.kind]}: {info?.name ?? 'chybí pohled'}
       </p>
       {info && info.scaleText === undefined && <ScaleRow s={s} d={d} scale={info.scale} />}
+      {info && d.source.kind !== 'schedule' && <TurnRow s={s} sheetId={sh.id} d={d} />}
       {d.source.kind === 'view3d' && <View3DRows s={s} source={d.source} />}
       {d.source.kind === 'schedule' && <ScheduleRows s={s} sh={sh} d={d} />}
       {others.length > 0 && (

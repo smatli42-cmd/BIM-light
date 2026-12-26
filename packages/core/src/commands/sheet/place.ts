@@ -4,8 +4,9 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
-import { boxCenter, freeSpot, sourceSize } from '../../sheet/layout.ts';
+import { boxCenter, drawingRect, freeSpot, sourceSize } from '../../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceExists } from '../../sheet/source.ts';
+import { SHEET_TURNS, type SheetTurn } from '../../sheet/turn.ts';
 import { SHEET_SOURCE_KINDS, type Sheet, type SheetDrawing, type SheetSource } from '../../sheet/types.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName, workingViewOf } from '../../view/working.ts';
@@ -139,4 +140,40 @@ export const sheetRemoveDrawing = defineCommand<{ sheetId: Id; drawingId: Id }>(
   },
 });
 
-export const SHEET_DRAWING_COMMANDS = [sheetPlace, sheetMoveDrawing, sheetRemoveDrawing] as const;
+export const sheetRotateDrawing = defineCommand<{ sheetId: Id; drawingId: Id; rotation: SheetTurn }>({
+  name: 'sheet.rotateDrawing',
+  label: 'Otočit kresbu na listu',
+  description:
+    'Otočí kresbu pohledu na výkrese: rotation = 0, 90, 180 nebo 270 stupňů proti směru hodin (celkové natočení, ne ' +
+    'přírůstek). Rámeček zůstane středem na místě, texty a kóty jsou dál čitelné zdola nebo zprava. Pohled sám ani ' +
+    'jeho kresba na jiném listu se nezmění. Výkaz a legenda otočit nejdou.',
+  group: 'Výkresy',
+  params: S.object(
+    {
+      sheetId: S.id,
+      drawingId: S.id,
+      rotation: { type: 'integer', enum: [...SHEET_TURNS], description: 'stupně proti směru hodin' },
+    },
+    ['sheetId', 'drawingId', 'rotation'],
+  ),
+  examples: [{ sheetId: 'SHEET_ID', drawingId: 'DRAWING_ID', rotation: 90 }],
+  run(model, p) {
+    const s = sheetOf(model, p.sheetId);
+    const { rotation: _was, ...d } = drawingOf(s, p.drawingId);
+    if (d.source.kind === 'schedule') fail('invalid', 'Výkaz ani legenda na listu otočit nejde');
+    const next: SheetDrawing = { ...d, ...(p.rotation && { rotation: p.rotation }) };
+    const [a, b] = [drawingRect(model, drawingOf(s, d.id)), drawingRect(model, next)];
+    const at = {
+      x: d.at.x + a.x + a.w / 2 - b.x - b.w / 2,
+      y: d.at.y + a.y + a.h / 2 - b.y - b.h / 2,
+    };
+    return { model: putSheet(model, withDrawing(s, { ...next, at })) };
+  },
+});
+
+export const SHEET_DRAWING_COMMANDS = [
+  sheetPlace,
+  sheetMoveDrawing,
+  sheetRotateDrawing,
+  sheetRemoveDrawing,
+] as const;

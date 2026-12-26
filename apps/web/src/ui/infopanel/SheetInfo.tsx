@@ -124,6 +124,14 @@ function FrameGroup({ s, sh, k = 'okr' }: Part) {
           ))}
         </select>
       </Row>
+      <Row label="Čára rámečku">
+        <input
+          type="checkbox"
+          data-testid="sheet-frame-visible"
+          checked={!fr.hidden}
+          onChange={(e) => set({ visible: e.currentTarget.checked })}
+        />
+      </Row>
       <Row label="Ořez listu">
         <input
           type="checkbox"

@@ -76,7 +76,10 @@ export function cropParams(m: Model, sheetId: string, c: CropDrag) {
   const d = p.drawing;
   const a = fromPaper(d, p.scale, { x: c.rect.x, y: c.rect.y });
   const b = fromPaper(d, p.scale, { x: c.rect.x + c.rect.w, y: c.rect.y + c.rect.h });
-  return { sheetId, drawingId: c.id, crop: { min: a, max: b } };
+  // Otočená kresba má rohy rámečku v pohledu prohozené.
+  const min = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) };
+  const max = { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) };
+  return { sheetId, drawingId: c.id, crop: { min, max } };
 }
 
 /** Kurzor nad hranou: ↔, ↕ nebo úhlopříčka v rohu. */

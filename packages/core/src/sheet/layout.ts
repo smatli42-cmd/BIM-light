@@ -7,6 +7,7 @@ import type { Rect } from './formats.ts';
 import { frameRect, sheetFrame } from './formats.ts';
 import { sourceBox, sourceInfo, type Box } from './source.ts';
 import { sheetBlockRect } from './title-block.ts';
+import { turnedPoint, unturnedPoint } from './turn.ts';
 import type { Sheet, SheetDrawing, SheetSource } from './types.ts';
 
 /** Náhradní velikost kresby chybějícího pohledu (mm na papíře). */
@@ -15,11 +16,14 @@ export const MISSING_SIZE = { w: 60, h: 30 } as const;
 export const TITLE_GAP = 4;
 export const PLACE_GAP = 10;
 
+/** Co z kresby určuje převod na papír. */
+type PlacedAt = Pick<SheetDrawing, 'anchor' | 'at' | 'rotation'>;
+
 /** Převod bodu kresby pohledu na papír. */
-export const toPaper = (d: Pick<SheetDrawing, 'anchor' | 'at'>, scale: number, p: Vec2): Vec2 => ({
-  x: d.at.x + (p.x - d.anchor.x) / scale,
-  y: d.at.y + (p.y - d.anchor.y) / scale,
-});
+export const toPaper = (d: PlacedAt, scale: number, p: Vec2): Vec2 => {
+  const q = turnedPoint(d, p);
+  return { x: d.at.x + (q.x - d.anchor.x) / scale, y: d.at.y + (q.y - d.anchor.y) / scale };
+};
 
 /** Obdélník kresby na papíře (mm). */
 export function drawingRect(m: Model, d: SheetDrawing): Rect {
@@ -29,14 +33,12 @@ export function drawingRect(m: Model, d: SheetDrawing): Rect {
     return { x: d.at.x - MISSING_SIZE.w / 2, y: d.at.y - MISSING_SIZE.h / 2, ...MISSING_SIZE };
   const a = toPaper(d, info.scale, box.min);
   const b = toPaper(d, info.scale, box.max);
-  return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
 }
 
 /** Bod papíru (mm) zpět do souřadnic pohledu kresby (ořez úchopy). */
-export const fromPaper = (d: Pick<SheetDrawing, 'anchor' | 'at'>, scale: number, p: Vec2): Vec2 => ({
-  x: d.anchor.x + (p.x - d.at.x) * scale,
-  y: d.anchor.y + (p.y - d.at.y) * scale,
-});
+export const fromPaper = (d: PlacedAt, scale: number, p: Vec2): Vec2 =>
+  unturnedPoint(d, { x: d.anchor.x + (p.x - d.at.x) * scale, y: d.anchor.y + (p.y - d.at.y) * scale });
 
 /** Střed rozsahu kresby pohledu = výchozí `anchor` nové kresby. */
 export function boxCenter(box: Box | null): Vec2 {

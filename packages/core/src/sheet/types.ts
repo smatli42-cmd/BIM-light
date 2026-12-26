@@ -3,6 +3,7 @@
 // neukládá jako obrázek (základ 4). Měřítko a výřez patří pohledu (Rozhodl Code návrhu 3).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { SheetTurn } from './turn.ts';
 
 /**
  * Druh pohledu, který kresba ukazuje: uložený pohled podlaží, řez / pohled, výkres místnosti (obkladu), výkaz
@@ -47,6 +48,8 @@ export interface SheetDrawing {
   readonly anchor: Vec2;
   /** Poloha bodu `anchor` na papíře (mm od levého dolního rohu listu). */
   readonly at: Vec2;
+  /** Otočení kresby na papíře kolem kotvy (stupně proti směru hodin); chybí = neotočená (sheet/turn.ts). */
+  readonly rotation?: SheetTurn;
   /**
    * Přepis celého titulku jen pro tuto kresbu – text s poli ({Číslo kresby}, {Název pohledu}, {Měřítko});
    * chybí = vzor výkresu (`Sheet.titleTemplate`), jinak výchozí vzor z grafiky listu (šablona).
@@ -185,5 +188,7 @@ export interface SheetFrame {
   readonly left: number;
   readonly right: number;
   readonly pen?: number;
+  /** Čára rámečku se nekreslí (okraje a místo razítka zůstávají). */
+  readonly hidden?: boolean;
   readonly trimMarks: boolean;
 }

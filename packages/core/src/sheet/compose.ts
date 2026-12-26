@@ -30,6 +30,7 @@ import {
   titleText,
   type TitleLayout,
 } from './title.ts';
+import { turnedDrawing } from './turn.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
 
 /** Kresba pohledu na listu: primitiva v souřadnicích pohledu + převod na papír a ořez (mm papíru). */
@@ -150,9 +151,10 @@ function placeDrawing(
   const rect = drawingRect(m, d);
   const label = titleText(m, d, index, titleTemplate(m, sheet, d));
   const title = d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
+  const content = sourceDrawing(m, d.source);
   return {
     drawing: d,
-    content: sourceDrawing(m, d.source),
+    content: content && turnedDrawing(d, content),
     pending: sourcePending(m, d.source),
     failed: sourceFailed(m, d.source),
     scale: sourceInfo(m, d.source)?.scale ?? 1,
@@ -203,7 +205,7 @@ export function composeSheet(
   const drawings = placed.map((p) => withoutOwnCredit(m, sheet, p, { all: placed, size, block }));
   const prims: Primitive[] = [
     ...(fr.trimMarks ? [rectLine({ x: 0, y: 0, w: size.width, h: size.height }, look.trim, 'trim')] : []),
-    rectLine(frame, fr.pen ? { ...look.frame, pen: fr.pen } : look.frame, 'frame'),
+    ...(fr.hidden ? [] : [rectLine(frame, fr.pen ? { ...look.frame, pen: fr.pen } : look.frame, 'frame')]),
     ...blockCover(block, drawings),
     ...drawTitleBlock(m, sheet, frame, look),
     ...drawSheetSymbols(m, sheetId, (d) => paperEffect(m, d, look)),
