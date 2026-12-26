@@ -13,6 +13,7 @@ import type { Model } from '../model/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { subjectState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
+import { partSolids, shownPart, wholeOf } from '../piece-drawing/scope.ts';
 import type { GraphicView } from '../view/types.ts';
 import { meshPart } from './item-mesh.ts';
 import { materialOpacity, type Solid } from './solids.ts';
@@ -25,7 +26,9 @@ const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
  */
 export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard = false): Solid[] {
   // Pěna a podklad celé pod potahem ve 3D nejsou vidět (STAV-calouneni 5).
-  const all = (open ? openCabinetSolids(model, c) : cabinetSolids(model, c)).filter((x) => !x.inside);
+  const whole = wholeOf(c);
+  const drawn = open ? openCabinetSolids(model, whole) : cabinetSolids(model, whole);
+  const all = partSolids(c, drawn).filter((x) => !x.inside);
   const groups = new Map<string, CabinetSolid[]>();
   for (const x of all) {
     const k = `${perBoard ? x.boardId : ''}|${x.materialId ?? ''}`;
@@ -67,10 +70,12 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard
 /** Skříně, které 3D pohled ukáže. */
 export const shownCabinets = (model: Model, view: GraphicView): Cabinet[] =>
   subjectState(model.display, view, { kind: 'cabinet', category: 'furniture' }).visible
-    ? Object.values(model.cabinets ?? {}).filter(
-        (c) =>
-          c.variant.kind === 'main' &&
-          viewShows(model, view, c.id) &&
-          resolveGraphics(model.display, view, cabinetFacts(c, model)).effect.visible,
-      )
+    ? Object.values(model.cabinets ?? {})
+        .filter(
+          (c) =>
+            c.variant.kind === 'main' &&
+            viewShows(model, view, c.id) &&
+            resolveGraphics(model.display, view, cabinetFacts(c, model)).effect.visible,
+        )
+        .map((c) => shownPart(model, view, c))
     : [];

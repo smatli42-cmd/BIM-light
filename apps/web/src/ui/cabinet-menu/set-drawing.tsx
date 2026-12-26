@@ -1,10 +1,11 @@
-// Nastavit › Kóty a výkres, Výpisy (maketa): kóty kusu, legenda a 3D; tabulky dílců, kování a spotřebičů. Výkres skříně
-// na list a kóty po dílcích uživatel zrušil (STAV-nabytek bod 82), příkazy jádra zůstávají pro AI.
+// Nastavit › Kóty a výkres, Výpisy (maketa): kóty kusu, legenda a 3D; tabulky dílců, kování a spotřebičů. Výkres kusu
+// (připomínka 2026-12-26) nahradil zrušený výkres atypu (STAV-nabytek bod 82).
 import { allApplianceFacts, slotOf, type Cabinet, type Model } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { openLegend, show3d } from '../cabinet-editor/head-actions.ts';
 import { Fittings } from '../cabinet-panel/groups-adv.tsx';
+import { PieceDrawingBox } from '../piece-drawing/PieceDrawingBox.tsx';
 import type { MenuCtx } from './ctx.ts';
 import { Fn, Grid, Note, Section, Tile } from './parts.tsx';
 
@@ -18,26 +19,31 @@ function lockDim({ s, c }: MenuCtx) {
 export function DrawingPage({ x }: { x: MenuCtx }) {
   const { s, c } = x;
   return (
-    <Grid>
-      <Fn x={x} id="kota" />
-      <Tile testid="cm-dim-lock" name="Zamknout míru" pic="kotaZam" run={() => lockDim(x)} />
-      <Tile
-        testid="cm-dims-reset"
-        name="Obnovit kóty"
-        pic="kotaObn"
-        title="Vrátí smazané automatické kóty pohledů"
-        run={() => s.run('cabinet.resetAutoDims', { cabinetId: c.id })}
-      />
-      <Tile testid="cm-legend" name="Legenda dílců" pic="vypis" run={() => openLegend(s)} />
-      <Tile testid="cm-3d" name="Otevřít ve 3D" pic="ve3d" run={() => show3d(s, false)} />
-      <Tile
-        testid="cm-3d-open"
-        name="Ve 3D otevřená"
-        pic="ve3d"
-        title="Skříně s otevřenými dvířky a povysunutými zásuvkami (jen zobrazení)"
-        run={() => show3d(s, true)}
-      />
-    </Grid>
+    <>
+      <Grid>
+        <Fn x={x} id="kota" />
+        <Tile testid="cm-dim-lock" name="Zamknout míru" pic="kotaZam" run={() => lockDim(x)} />
+        <Tile
+          testid="cm-dims-reset"
+          name="Obnovit kóty"
+          pic="kotaObn"
+          title="Vrátí smazané automatické kóty pohledů"
+          run={() => s.run('cabinet.resetAutoDims', { cabinetId: c.id })}
+        />
+        <Tile testid="cm-legend" name="Legenda dílců" pic="vypis" run={() => openLegend(s)} />
+        <Tile testid="cm-3d" name="Otevřít ve 3D" pic="ve3d" run={() => show3d(s, false)} />
+        <Tile
+          testid="cm-3d-open"
+          name="Ve 3D otevřená"
+          pic="ve3d"
+          title="Skříně s otevřenými dvířky a povysunutými zásuvkami (jen zobrazení)"
+          run={() => show3d(s, true)}
+        />
+      </Grid>
+      <Section title="Výkres kusu">
+        <PieceDrawingBox key={c.id} s={s} id={c.id} />
+      </Section>
+    </>
   );
 }
 

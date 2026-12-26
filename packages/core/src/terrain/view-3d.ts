@@ -43,7 +43,8 @@ export const terrainFacts = (t: Terrain): ElementFacts => ({
 /** Je terén v pohledu vidět? (vrstva, pravidla, skryté prvky, dočasné skrytí a izolace) */
 export function terrainShown(m: Model, v: GraphicView): boolean {
   const t = m.site?.terrain;
-  if (!t) return false;
+  // Výkres kusu nábytku ukazuje jen kus.
+  if (!t || v.piece) return false;
   if (!categoryState(m.display, v, 'terrain').visible || v.hiddenElements?.includes(t.id)) return false;
   const temp = v.temporary;
   if (temp && temp.elementIds.includes(t.id) !== (temp.mode === 'isolate')) return false;

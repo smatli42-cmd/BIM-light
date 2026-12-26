@@ -11,7 +11,6 @@ import {
 } from '@bim-light/core';
 import { openAssemblyEditor } from '../../session/assembly-editor.ts';
 import { selectIds } from '../../session/groups.ts';
-import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Txt } from '../cabinet/fields.tsx';
 import { LibraryLink } from '../atyp-library/LibraryLink.tsx';
@@ -19,18 +18,10 @@ import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
 import { HostedItems } from '../item/HostedItems.tsx';
 import { MenuButton } from './MenuButton.tsx';
 import { RowList } from '../group-edit/MemberList.tsx';
+import { PieceDrawingSection } from '../piece-drawing/PieceDrawingSection.tsx';
 import { AssemblyAddButtons } from './AssemblyParts.tsx';
 
 export { selectedAssembly } from '../../session/assembly-editor.ts';
-
-export function openDrawing(s: Session, a: FurnitureAssembly) {
-  const r = s.run('assembly.createDrawingViews', { assemblyId: a.id });
-  const id = s.model.furnitureAssemblies[a.id]?.drawing?.frontId;
-  if (r.ok && id) {
-    s.toast(`Výkres atypu ${a.mark}: půdorys, pohled A, řezy členů a legenda jsou ve složce Atypy`);
-    openSection(s, id);
-  }
-}
 
 /** S1: Upravit v editoru jako první tlačítko a seznam Členové sestavy (návrh 3.3, 3.4). */
 function AssemblyTop({ s, a }: { s: Session; a: FurnitureAssembly }) {
@@ -65,9 +56,7 @@ export function AssemblyInfo({ s, a }: { s: Session; a: FurnitureAssembly }) {
       />
       <LibraryLink s={s} id={a.id} link={a.library} />
       <AssemblyAddButtons s={s} a={a} />
-      <button data-testid="assembly-drawing" onClick={() => openDrawing(s, a)}>
-        Výkres atypu sestavy
-      </button>
+      <PieceDrawingSection s={s} id={a.id} />
       <button
         data-testid="assembly-dissolve"
         title="Členové zůstanou jako samostatné atypy s vlastním označením; společné díly se smažou"

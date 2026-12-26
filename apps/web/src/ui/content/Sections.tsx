@@ -10,6 +10,7 @@ import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { activeSectionId, openSection } from '../../session/section-windows.ts';
 import { duplicateSection } from '../../session/view-actions.ts';
+import { PieceDrawings } from './PieceDrawings.tsx';
 import { RoomElevations } from './RoomElevations.tsx';
 import { useRowMenu } from './RowMenu.tsx';
 import { PURPOSE_NAMES } from '../infobox/SectionFields.tsx';
@@ -98,7 +99,7 @@ function byPurpose(items: Section[]): [Section['purpose'] | null, Section[]][] {
 }
 
 function Group(p: { title: string; kind: Section['kind']; s: Session }) {
-  const items = Object.values(p.s.model.sections).filter((x) => x.kind === p.kind);
+  const items = Object.values(p.s.model.sections).filter((x) => x.kind === p.kind && !x.piece);
   const restore = p.kind === 'elevation' && canRestore(p.s);
   return (
     <>
@@ -140,6 +141,7 @@ export function Sections({ s }: { s: Session }) {
     <>
       <Group title="Řezy" kind="section" s={s} />
       <Group title="Pohledy" kind="elevation" s={s} />
+      <PieceDrawings s={s} />
       <RoomElevations s={s} />
     </>
   );

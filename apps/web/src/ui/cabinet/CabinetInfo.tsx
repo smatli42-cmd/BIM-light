@@ -13,6 +13,7 @@ import { HostedItems } from '../item/HostedItems.tsx';
 import { AssemblyButtons } from '../assembly/AssemblyInfo.tsx';
 import { SharedPartInfo } from '../assembly/SharedPartInfo.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
+import { PieceDrawingSection } from '../piece-drawing/PieceDrawingSection.tsx';
 import { CabinetBoards, CabinetRoles } from './CabinetBoards.tsx';
 import { CabinetParts } from './CabinetParts.tsx';
 import { CabinetSlope } from './CabinetSlope.tsx';
@@ -103,6 +104,7 @@ function OneCabinet({ s, c }: { s: Session; c: Cabinet }) {
           on={(v) => upd('elevation', v)}
         />
       </Section>
+      <PieceDrawingSection s={s} id={c.id} />
       <CabinetCorpus s={s} c={c} />
       {c.corpus && <CabinetFillers s={s} c={c} />}
       <CabinetSlope s={s} c={c} />

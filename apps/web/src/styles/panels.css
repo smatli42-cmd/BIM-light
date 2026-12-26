@@ -140,3 +140,13 @@
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* Výkres kusu: volba pohledů ve dvou sloupcích, pohledy v Obsahu odsazené pod názvem kusu. */
+.piece-views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 0.6rem;
+}
+.piece-view-row {
+  padding-left: 0.8rem;
+}

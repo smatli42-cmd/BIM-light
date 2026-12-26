@@ -14,6 +14,7 @@ import {
   type ParamSpec,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { PieceDrawingSection } from '../piece-drawing/PieceDrawingSection.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
@@ -210,6 +211,7 @@ function OneItem({ s, it, seated }: { s: Session; it: Item; seated: boolean }) {
           <FurnitureFacts s={s} id={it.id} />
         </Section>
       )}
+      <PieceDrawingSection s={s} id={it.id} />
       <TypeSection s={s} type={type} it={it} update={update} />
       <Section title="Šablona" info="Šablonu kusu jde uložit jako .json a načíst v jiném projektu (PS8).">
         <div data-testid="item-template-name">{t.name}</div>

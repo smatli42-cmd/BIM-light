@@ -10,7 +10,8 @@ import { softPiece } from '../../session/assembly-soft.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
-import { openDrawing } from '../assembly/AssemblyInfo.tsx';
+import { DEFAULT_SIDES } from '@bim-light/core';
+import { makePieceDrawing } from '../../session/piece-drawing.ts';
 import { openLegend, show3d } from '../cabinet-editor/head-actions.ts';
 import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
@@ -164,11 +165,11 @@ function Head(p: {
           <Button
             small
             testid="asm-editor-atyp"
-            title="Výkres atypu sestavy: půdorys, pohled A, řezy členů a legenda (složka Atypy)"
-            onClick={() => openDrawing(s, a)}
+            title="Výkres kusu: samostatné pohledy jen na tuto sestavu, bez okolí (v Obsahu pod jejím názvem)"
+            onClick={() => makePieceDrawing(s, a.id, { sides: DEFAULT_SIDES, view3d: false })}
           >
             <Icon name="sheet" size={16} />
-            Výkres atypu sestavy
+            Výkres kusu
           </Button>
         </>
       }

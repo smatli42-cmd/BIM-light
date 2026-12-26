@@ -9,7 +9,7 @@ import {
   type Model,
 } from '@bim-light/core';
 import type { ComponentType } from 'preact';
-import { openDrawing } from '../../assembly/AssemblyInfo.tsx';
+import { PieceDrawingBox } from '../../piece-drawing/PieceDrawingBox.tsx';
 import { SaveAtypButton } from '../../atyp-library/SaveAtypButton.tsx';
 import { Txt } from '../../cabinet/fields.tsx';
 import { openLegend, show3d } from '../../cabinet-editor/head-actions.ts';
@@ -99,18 +99,13 @@ const Drawing: Page = ({ x }) => {
     <>
       <Grid>
         <AsmTile x={x} id="kota" />
-        <Tile
-          testid="asm-drawing"
-          name="Výkres atypu"
-          note="na list"
-          pic="vykres"
-          run={() => openDrawing(s, a)}
-        />
         <Tile testid="cm-legend" name="Legenda dílců" pic="vypis" run={() => openLegend(s)} />
         <Tile testid="cm-3d" name="Ukázat ve 3D" pic="ve3d" run={() => show3d(s, false)} />
         <Tile testid="cm-3d-open" name="Ve 3D otevřená" pic="ve3d" run={() => show3d(s, true)} />
       </Grid>
-      <Note>Výkres atypu založí půdorys, pohled, řezy kusů a legendu do složky Atypy.</Note>
+      <Section title="Výkres kusu">
+        <PieceDrawingBox key={a.id} s={s} id={a.id} />
+      </Section>
     </>
   );
 };
