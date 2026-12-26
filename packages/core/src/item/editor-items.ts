@@ -1,6 +1,7 @@
 // Panely a díly v pohledech editoru skříně: výběr klikem a obrys vybraného kusu (docs/maketa-menu-nabytku.md 1.10).
 // Označení výběru nese druh věci – `panel:`, `dil:` nebo `mezi:` + id kusu, stejně jako tyč a kování mají své předpony.
-import { boardBox, cabinetFrame, toLocal } from '../cabinet/frame.ts';
+import { editorCutOf } from '../cabinet/editor-cut.ts';
+import { boardBox, cabinetBox, cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import { editorItems } from '../cabinet/editor-view.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
@@ -61,7 +62,7 @@ export function itemViewBox(m: Model, c: Cabinet, view: SpotView, it: Item) {
   };
 }
 
-function boardNear(b: Board, view: SpotView, p: Vec2): number | null {
+function boardNear(b: Board, view: SpotView, p: Vec2, from: number): number | null {
   const k = boardBox(b);
   const [x, dx, y, dy, near] =
     view === 'front'
@@ -69,12 +70,13 @@ function boardNear(b: Board, view: SpotView, p: Vec2): number | null {
       : view === 'section'
         ? [k.y, k.dy, k.z, k.dz, k.x]
         : [k.x, k.dx, k.y, k.dy, -(k.z + k.dz)];
+  if (view === 'section' && k.x + k.dx <= from) return null;
   return p.x > x && p.x < x + dx && p.y > y && p.y < y + dy ? near : null;
 }
 
 /**
  * Panel nebo díl pod bodem pohledu editoru, nejbližší k pozorovateli; kus schovaný za dílcem ne. `skip` = dílce, které
- * pohled neukazuje (dvířka).
+ * pohled neukazuje (dvířka); v řezu se nepočítá nic před rovinou řezu.
  */
 export function editorItemAt(
   m: Model,
@@ -84,13 +86,14 @@ export function editorItemAt(
   tol: number,
   skip?: (b: Board) => boolean,
 ): string | null {
+  const from = view === 'section' ? cabinetBox(c).x + editorCutOf(c) : -Infinity;
   const hits = editorItems(m, c.id).flatMap((it) => {
     const pick = itemPickId(m, it);
     const k = pick && itemViewBox(m, c, view, it);
     const on = k && p.x >= k.x0 - tol && p.x <= k.x1 + tol && p.y >= k.y0 - tol && p.y <= k.y1 + tol;
-    return on ? [{ pick, near: k.near }] : [];
+    return on && k.near >= from ? [{ pick, near: k.near }] : [];
   });
-  const boards = c.boards.flatMap((b) => (skip?.(b) ? [] : (boardNear(b, view, p) ?? [])));
+  const boards = c.boards.flatMap((b) => (skip?.(b) ? [] : (boardNear(b, view, p, from) ?? [])));
   const front = Math.min(Infinity, ...boards);
   const best = hits.filter((h) => h.near < front + 0.5).sort((a, b) => a.near - b.near)[0];
   return best?.pick ?? null;

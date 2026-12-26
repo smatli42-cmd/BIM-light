@@ -3,19 +3,23 @@
 import type { Model } from '../model/types.ts';
 import { faceFrame, type FaceFrame } from './face-frame.ts';
 import { itemShape } from './frame.ts';
-import { isUpright, type FaceMount } from './mount-types.ts';
+import { isUpright, type FaceHost, type FaceMount, type MountSide } from './mount-types.ts';
 import { mirroredU, sideFrame } from './side-face.ts';
 import type { Item } from './types.ts';
 
-/** Rozsah plochy a velikost kusu v ní; `flip` = osa u jde při pohledu zprava doleva. */
-interface Extent {
+/** Rozsah plochy; `flip` = osa u jde při pohledu zprava doleva. */
+export interface FaceRange {
   readonly u0: number;
   readonly u1: number;
   readonly v0: number;
   readonly v1: number;
+  readonly flip: boolean;
+}
+
+/** Rozsah plochy a velikost kusu v ní. */
+interface Extent extends FaceRange {
   readonly w: number;
   readonly h: number;
-  readonly flip: boolean;
 }
 
 function flatSize(f: FaceFrame) {
@@ -26,20 +30,25 @@ function flatSize(f: FaceFrame) {
   return { u0, u1, v0, v1 };
 }
 
+/** Rozsah plochy hostitele; null = plocha neexistuje. */
+export function faceRange(m: Model, host: FaceHost, side: MountSide, u?: number): FaceRange | null {
+  if (!isUpright(side)) {
+    const f = faceFrame(m, host, side);
+    return f && { ...flatSize(f), flip: false };
+  }
+  const f = sideFrame(m, host, side, u);
+  return f && { u0: 0, u1: f.length, v0: f.low, v1: f.height, flip: mirroredU(f) };
+}
+
 /** Rozsah plochy a obálka kusu v ní; null = plocha nebo typ neexistuje. */
 export function faceExtent(m: Model, it: Item, mount: FaceMount): Extent | null {
   const s = itemShape(m, { ...it, mount });
-  if (!s) return null;
-  if (isUpright(mount.side)) {
-    const f = sideFrame(m, mount.host, mount.side, mount.u);
-    if (!f) return null;
-    return { u0: 0, u1: f.length, v0: f.low, v1: f.height, w: s.width, h: s.height, flip: mirroredU(f) };
-  }
-  const f = faceFrame(m, mount.host, mount.side);
-  if (!f) return null;
+  const r = s && faceRange(m, mount.host, mount.side, mount.u);
+  if (!r) return null;
+  if (isUpright(mount.side)) return { ...r, w: s.width, h: s.height };
   const a = (mount.angle * Math.PI) / 180;
   const [c, q] = [Math.abs(Math.cos(a)), Math.abs(Math.sin(a))];
-  return { ...flatSize(f), w: s.width * c + s.depth * q, h: s.width * q + s.depth * c, flip: false };
+  return { ...r, w: s.width * c + s.depth * q, h: s.width * q + s.depth * c };
 }
 
 /** Vzdálenosti krajů kusu od hran plochy (mm, záporná = přesah). */

@@ -4,7 +4,8 @@ import { boardBox, cabinetBox } from '../cabinet/frame.ts';
 import { isFront } from '../cabinet/roles.ts';
 import type { Model } from '../model/types.ts';
 import { faceExtent } from './face-edges.ts';
-import type { FaceHost, FaceMount } from './mount-types.ts';
+import { itemsOnFace } from './face-snap.ts';
+import { faceOf, type FaceHost, type FaceMount } from './mount-types.ts';
 import type { Item } from './types.ts';
 
 /** Čelo zrcadlově proti hostiteli podle svislé osy skříně. */
@@ -43,4 +44,18 @@ export function twinOf(
     return 'kus leží na ose plochy – posuň ho ke straně, druhý by ho překrýval';
   const angle = mount.angle ? 360 - mount.angle : 0;
   return { mount: { ...mount, ...(host && { host }), u, angle }, mirrored: !it.mirrored };
+}
+
+/** Hotový zrcadlový protějšek kusu; null = žádný není. */
+export function twinItem(m: Model, it: Item): Item | null {
+  const mount = faceOf(it);
+  const twin = mount && twinOf(m, it, mount);
+  if (!twin || typeof twin === 'string') return null;
+  const near = (a: number, b: number) => Math.abs(a - b) < 1;
+  return (
+    itemsOnFace(m, twin.mount, it.id).find((x) => {
+      const f = faceOf(x);
+      return !!f && x.typeId === it.typeId && near(f.u, twin.mount.u) && near(f.v, twin.mount.v);
+    }) ?? null
+  );
 }

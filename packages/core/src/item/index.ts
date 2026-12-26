@@ -27,13 +27,13 @@ export {
 } from './symbol-edit.ts';
 export * from './mount-types.ts';
 export * from './seating/index.ts';
-export { faceFrame, faceUnder, type FaceFrame } from './face-frame.ts';
+export { faceFrame, faceMountAt, faceUnder, type FaceFrame } from './face-frame.ts';
 export { hostName as mountHostName } from './mount-follow.ts';
 export { betweenState, type BetweenState } from './between.ts';
 export { panelClashes, clashesOfPanel, type PanelClash } from './panel-clash.ts';
 export { faceEdges } from './face-edges.ts';
 export { fieldsThatFit } from './face-fields.ts';
-export { centreFromEdges, faceExtent } from './face-edges.ts';
+export { centreFromEdges, faceExtent, faceRange, type FaceRange } from './face-edges.ts';
 export * from './face-spot.ts';
 export * from './face-snap.ts';
 export * from './draft.ts';
@@ -42,7 +42,8 @@ export * from './editor-items.ts';
 export { facePose } from './face-frame.ts';
 export { ghostBox, type GhostBox } from './ghost-box.ts';
 export { wallUnder, nearFace } from './wall-face.ts';
-export { mirroredU, sideFrame, uprightSides } from './side-face.ts';
+export { mirroredU, outerSide, sideFrame, uprightSides } from './side-face.ts';
+export { twinItem } from './face-twin.ts';
 export { backMounted } from './pose.ts';
 export {
   FUNCTION_RULES,
