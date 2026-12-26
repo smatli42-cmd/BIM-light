@@ -10,6 +10,8 @@ export default tseslint.config(
       '**/dist/**',
       '**/node_modules/**',
       'docs/reference/**',
+      // Klikací maketa: skripty stránky se sdílenými globálními názvy, ne kód programu.
+      'docs/navrh-menu-nabytku/**',
       '**/playwright-report/**',
       '**/test-results/**',
       // Pracovní kopie jiných sessions (worktree) mají vlastní kontrolu.
