@@ -6,10 +6,13 @@
 // vrátí a výkres i náhled se hned překreslí.
 import { shownView, windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { useSession } from '../use-session.ts';
 import { CellDetail } from './CellDetail.tsx';
 import { ItemTable } from './ItemTable.tsx';
+import { loadDisplayPackage, saveDisplayPackage } from './package-actions.ts';
+import { PaperSizesCard } from './PaperSizes.tsx';
 import { PreviewPanel } from './PreviewPanel.tsx';
 import { closeDisplaySettings, displayUi, setDisplayUi, type Look } from './state.ts';
 import { MEANINGS_GROUP, displayTable, filterRows, type ColumnMode, type Table } from './table-model.ts';
@@ -137,6 +140,25 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
       note="Změna se hned projeví na výkrese; Ctrl+Z ji vrátí."
       closeTestid="display-settings-close"
       onClose={() => closeDisplaySettings(s)}
+      footStart={
+        <>
+          <PaperSizesCard s={s} />
+          <Button
+            testid="ds-package-load"
+            title="Styly, vrstvy, pravidla a pera ze souboru JSON"
+            onClick={() => void loadDisplayPackage(s)}
+          >
+            Načíst balíček zobrazení…
+          </Button>
+          <Button
+            testid="ds-package-save"
+            title="Uloží styly, vrstvy, pravidla a pera projektu do souboru pro jiný projekt"
+            onClick={() => void saveDisplayPackage(s)}
+          >
+            Uložit balíček…
+          </Button>
+        </>
+      }
     >
       <Toolbar s={s} />
       <div class="ds-body">
