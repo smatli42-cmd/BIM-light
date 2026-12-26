@@ -465,6 +465,7 @@
   "sheet.place",
   "sheet.placeSchedule",
   "sheet.removeDrawing",
+  "sheet.scheduleLayout",
   "sheet.setDrawingTitle",
   "sheet.setFrame",
   "sheet.setTitlePos",
