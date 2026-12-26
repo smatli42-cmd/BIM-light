@@ -3,7 +3,7 @@
 Zadání `docs/maketa-menu-nabytku.md` (schváleno 26. 12. 2026), **zapnuto natrvalo 26. 12. 2026** (etapy 1–6, uživatel:
 „Ano, zapnout“), ukázka `?ukazka=menu-nabytku`, nápověda `docs/napoveda/prvky/nabytek-panel.md`.
 Panel platí pro skříň, stůl, lavici, pult, volnou desku, polici, sestavu i předmět.
-Etapa 7 (výklop, LED, nohy z AI, ukázka `?ukazka=vyklopy-nohy`) čeká na schválení v náhledu `nahledy/nabytek-e7`.
+Etapa 7 (výklop, LED, nohy z AI, ukázka `?ukazka=vyklopy-nohy`): schváleno 26. 12. 2026.
 
 ## Zapnutí (26. 12. 2026): co se smazalo a kam se to přesunulo
 
@@ -348,7 +348,7 @@ Zapnutí:
 - **Z-6** Police se stejným rozpětím mají nahoře v panelu jednu hlášku („Police d7, d8: rozpětí…“), dřív jich čtyři
   zabraly půl panelu. *Uložit do knihovny…* v hlavě editoru je běžné tlačítko.
 
-Etapa 7:
+Etapa 7 (potvrzeno se schválením etapy 26. 12. 2026):
 
 - **E7-1 Značka výklopu:** čáry vedou z rohů u závěsů a vrchol je u úchytky, stejně jako u dvířek s pantem na boku
   (pokyn uživatele 11. 12. 2026). Zadání etapy psalo vrchol u pantů; to je zvyk některých jiných zemí a kresba by si
