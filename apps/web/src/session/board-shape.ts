@@ -13,8 +13,16 @@ export function editBoardOutline(s: Session, cabinetId: Id, boardId: string): bo
 }
 
 /** Otevře dráhu lišty v okně Editoru 2D (plane = jiná rovina: dráha začne výchozí čarou); false = chybí. */
-export function editProfilePath(s: Session, cabinetId: Id, partId: string, plane?: PartPlane): boolean {
+export function editProfilePath(
+  s: Session,
+  cabinetId: Id,
+  partId: string,
+  plane?: PartPlane,
+  /** Těsně před otevřením okna: sloučit přípravné kroky (okno si pak bere značku pro Hotovo a Zahodit). */
+  ready?: () => void,
+): boolean {
   if (!s.run('cabinet.editProfilePath', { cabinetId, partId, ...(plane && { plane }) }).ok) return false;
+  ready?.();
   const part = s.model.cabinets[cabinetId]?.profileParts?.find((x) => x.id === partId);
   return !!part?.pathBlockId && openEditor2D(s, part.pathBlockId);
 }

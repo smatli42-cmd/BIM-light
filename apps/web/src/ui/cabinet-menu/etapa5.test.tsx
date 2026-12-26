@@ -13,6 +13,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { paintClick, paintToolOf } from '../../session/cabinet-paint-tool.ts';
 import { asmRig } from '../../testing/asm-rig.tsx';
+import { closeEditor2D, editor2dBlock } from '../../session/editor2d.ts';
 import { menuRig } from '../../testing/menu-rig.tsx';
 import { byId, fire, installDom } from '../../testing/tiny-dom.ts';
 
@@ -201,5 +202,49 @@ describe(`${M}: lišty a šikmina`, () => {
     r.click('cm-fn-zaklop');
     expect(on()).toBe(slopeOf(r.c()).cover);
     expect(r.c()).not.toBe(before);
+  });
+});
+
+describe(`${M}: kresba v Editoru 2D a Zpět`, () => {
+  const cases = [
+    ['Profil po dráze', 'profil', 'cm-part-add'],
+    ['vlastní profil tyče', null, 'cm-rail-own'],
+  ] as const;
+  for (const [name, page, button] of cases)
+    for (const ok of [true, false])
+      it(`${M}: ${name}, ${ok ? 'Hotovo' : 'Zahodit'} v Editoru 2D: Zpět vrátí skříň před klik`, () => {
+        const r = rig();
+        if (page) r.show('nic', 'pridat', page);
+        else r.show('tyc', 'nastavit');
+        const before = JSON.stringify(r.c());
+        r.click(button);
+        expect(editor2dBlock(r.s)).toBeTruthy();
+        expect(JSON.stringify(r.c())).not.toBe(before);
+        closeEditor2D(r.s, ok, 'skip');
+        for (let i = 0; i < 2 && JSON.stringify(r.c()) !== before; i++) r.undo();
+        expect(JSON.stringify(r.c())).toBe(before);
+      });
+});
+
+describe(`${M}: opakovaný klik a smíšený výběr`, () => {
+  it(`${M}: druhý klik na Zásuvky různé nechá zapsané výšky`, () => {
+    const r = rig();
+    r.show('prihradka', 'pridat', 'cela');
+    r.click('cm-fn-zasNest');
+    r.write('cm-drawer-1', 150);
+    const own = r.heights([1, 1]);
+    r.click('cm-fn-zasNest');
+    expect(r.heights([1, 1])).toEqual(own);
+  });
+
+  it(`${M}: Nový styl při různých stylech čel nic nepřepíše`, () => {
+    const r = rig();
+    r.show('celo', 'pridat', 'vzhled');
+    r.click('cm-fn-st_ramova');
+    r.click('cm-scope-all');
+    const before = styles(r);
+    expect(new Set(before).size).toBeGreaterThan(1);
+    r.click('cm-style-new');
+    expect(styles(r)).toEqual(before);
   });
 });

@@ -82,9 +82,11 @@ export function assemblyLook(s: Session, a: FurnitureAssembly, ids: readonly Id[
     scopes.map(([v]) => v),
   );
   const only = scope === 'picked';
+  // Vybraný kus bez čel (otevřená skříňka) změnu ostatních nehlásí jako chybu.
+  const fronted = own.filter((c) => swings(c).length);
   return {
     ...{ s, scopes, scope, cabinet: null, setScope: (v) => setLookScope(s, a.id, pick, v) },
-    at: only ? own.map((c) => ({ cabinetId: c.id })) : [{ assemblyId: a.id }],
+    at: only ? (fronted.length ? fronted : own).map((c) => ({ cabinetId: c.id })) : [{ assemblyId: a.id }],
     fields: (only ? own : pieces).flatMap(swings),
   };
 }

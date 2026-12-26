@@ -301,6 +301,7 @@ Etapa 5:
 - **E5-9 Sestava:** vzhled a úchytky bez výběru mění celou sestavu, vybrané kusy jen sebe. Díl z AI se položí na kterýkoli kus;
   u vybraného dílu *Vyměnit* jen jeho, nebo všechny stejné.
 - **E5-10 Prosklení bez stylu** (starší skříně) zůstává upravit, nové jde jen stylem.
+- **E5-11 Opakovaný klik:** *Zásuvky různé* nechá výšky zapsané v mm být. *Nový styl* potřebuje čela s jedním stylem.
 
 ## Maketa × program (1366 × 768)
 

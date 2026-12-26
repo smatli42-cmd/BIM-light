@@ -5,13 +5,20 @@ import type { Id } from '@bim-light/core';
 import { openEditor2D } from './editor2d.ts';
 import type { Session } from './session.ts';
 
-/** Otevře profil v okně Editoru 2D; false = profil neexistuje nebo převod selhal. */
-export function editProfile(s: Session, profileId: Id): boolean {
+/**
+ * Otevře profil v okně Editoru 2D; false = profil neexistuje nebo převod selhal. `ready` běží těsně před otevřením:
+ * sloučí přípravné kroky dřív, než si okno vezme značku pro Hotovo a Zahodit.
+ */
+export function editProfile(s: Session, profileId: Id, ready?: () => void): boolean {
   const p = s.model.profiles[profileId];
   if (!p) return false;
-  if (p.shape.kind === 'drawn') return openEditor2D(s, p.shape.blockId);
+  if (p.shape.kind === 'drawn') {
+    ready?.();
+    return openEditor2D(s, p.shape.blockId);
+  }
   const r = s.run('profile.toDrawn', { profileId });
   const blockId = r.ok ? r.created[0] : undefined;
+  ready?.();
   return !!blockId && openEditor2D(s, blockId);
 }
 

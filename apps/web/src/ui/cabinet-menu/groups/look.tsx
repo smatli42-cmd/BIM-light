@@ -111,6 +111,8 @@ function Styles({ l, now }: { l: Look; now: FrontStyle | null | undefined }) {
 /** Kopie dnešního stylu, kterou čela v rozsahu hned dostanou. */
 function copyStyle(l: Look, now: FrontStyle | null | undefined) {
   const { s } = l;
+  if (now === undefined)
+    return s.toast('Čela mají různé styly. Nejdřív vyberte jeden, z něj se udělá kopie.');
   const mark = s.editor.mark();
   const {
     id: _id,

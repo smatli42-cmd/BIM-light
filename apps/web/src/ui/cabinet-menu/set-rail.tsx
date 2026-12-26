@@ -43,8 +43,7 @@ function draw(x: MenuCtx, r: CabinetRail) {
   const made = s.run('profile.create', { template: 'oval-30x15', name: 'Vlastní profil tyče' });
   const id = made.ok ? made.created[0] : undefined;
   if (!id || !change(x, r, { profileId: id })) return s.editor.rollback(mark);
-  editProfile(s, id);
-  s.editor.squash(mark, 'Vlastní profil tyče');
+  editProfile(s, id, () => s.editor.squash(mark, 'Vlastní profil tyče'));
   s.changed();
 }
 

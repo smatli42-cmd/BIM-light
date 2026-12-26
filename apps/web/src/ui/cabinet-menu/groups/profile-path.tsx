@@ -79,8 +79,9 @@ function NewPart({ x }: { x: MenuCtx }) {
     });
     const id = r.ok ? r.created[0] : undefined;
     if (!id) return;
-    editProfilePath(s, c.id, id, plane === 'plan' ? undefined : plane);
-    s.editor.squash(mark, 'Profil po dráze');
+    editProfilePath(s, c.id, id, plane === 'plan' ? undefined : plane, () =>
+      s.editor.squash(mark, 'Profil po dráze'),
+    );
     s.changed();
   };
   return (

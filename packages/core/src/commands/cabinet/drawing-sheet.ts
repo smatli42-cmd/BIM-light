@@ -70,7 +70,7 @@ export const cabinetCreateDrawingSheet = defineCommand<{ cabinetId: Id }>({
   description:
     'Výkres jedné skříně na listu: založí chybějící pohledy (jako cabinet.createDrawingViews) a rozmístí pohled A, ' +
     'řezy, půdorys a legendu dílců na nový list nejmenšího formátu, kam se vejdou (A3 až A0). Když už list s pohledem ' +
-    'A skříně existuje, jen na něj doplní, co chybí. Vrátí id listu jako první.',
+    'A skříně existuje, jen na něj doplní, co chybí. Nový list je v created první; existující tam není, najde ho dotaz sheet.list.',
   group: GROUP,
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
   examples: [{ cabinetId: 'cab1' }],

@@ -58,11 +58,12 @@ export function setFront({ s, c }: Ctx, at: FrontAt, patch: Record<string, unkno
 const front = (patch: Record<string, unknown>, test: (cell: FrontCell) => boolean) =>
   onFront('Čela', (x, at) => setFront(x, at, patch), test);
 
-/** Zásuvky různé: spodní vysoká, ostatní nízké; počet zůstane. */
+/** Zásuvky různé: spodní vysoká, ostatní nízké; počet zůstane. Už různé výšky (třeba zapsané v mm) klik nemění. */
 const uneven: Target = onFront(
   'Zásuvky různé',
   (x, at) => {
     const cell = frontFieldAt(x.c, at.path, at.fronts)?.cell;
+    if (cell?.front === 'drawers' && cell.drawerHeights) return;
     const n = cell?.front === 'drawers' ? Math.max(2, drawerCount(cell)) : 3;
     const drawerHeights = Array.from({ length: n }, (_, i) => (i ? 1 : 2.2));
     setFront(x, at, { front: 'drawers', drawerHeights });
