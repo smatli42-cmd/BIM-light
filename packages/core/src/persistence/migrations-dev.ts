@@ -199,4 +199,7 @@ export const DEV_STEPS: Migrations = {
   // 172 → 173 (bez převodu): ostění O1 – vrstva skladby má nepovinný příznak `reveal`, typ okna i výplň otvoru napojení
   // vrstev `revealWrap` a tloušťku izolace v ostění `insulationReveal`; obojí i přetažení má nepovinnou horní míru (`…Top`).
   172: (data) => data,
+  // 173 → 174 (bez převodu): výpis oken a výpis dveří zvlášť – zdroj výkazu `doors`, výkaz má nepovinný obrázek `picture`
+  // a podobu `form`, vložený výkaz na výkrese lomení `source.layout`.
+  173: (data) => data,
 };
