@@ -64,6 +64,7 @@ export * as scenes_kuchyn from './scenes-kuchyn.ts';
 export * as scenes_lavice_pult from './scenes-lavice-pult.ts';
 export * as scenes_linka from './scenes-linka.ts';
 export * as scenes_materialy from './scenes-materialy.ts';
+export * as scenes_menu_cela from './scenes-menu-cela.ts';
 export * as scenes_menu_desky from './scenes-menu-desky.ts';
 export * as scenes_menu_nabytku from './scenes-menu-nabytku.ts';
 export * as scenes_menu_skupiny from './scenes-menu-skupiny.ts';

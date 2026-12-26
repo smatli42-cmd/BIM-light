@@ -126,6 +126,33 @@ a počtem pod sebou. *Vyměnit* dá na stejné místo jiný díl.
 2. *Zkopírovat zadání* a vlož ho do okna AI, které je připojené k programu (Soubor › Připojit AI). Skicu přilož tam.
 3. Hotový díl se v panelu sám ukáže. *Umístit* ho dá do ruky, *Zkopírovat úpravu* pošle AI další přání.
 
+## Čela, vzhled a úchytky
+
+Vyzkoušej ve scéně [Čela, úchytky, sokl](ukazka:menu-cela).
+
+1. Klikni v kresbě na přihrádku a v *Čela* vyber obrázek: dvířka, pár, zásuvky, výplň nebo otevřená.
+2. **Zásuvky různé** vloží zásuvky s vyšší spodní. Pod dlaždicemi má každá svou výšku v mm. Zbytek vezme spodní zásuvka,
+   takže součet vždy sedí s přihrádkou.
+3. **Vzhled čel:** klik na styl se hned ukáže v kresbě. *Použít na* určí, jestli platí pro všechna čela, jen vybrané, nebo
+   celou sestavu. Míry vlysů, sklo a lamely jsou pod tím. *Nový styl* založí vlastní kopii, *Smazat styl* dá čelům hladké.
+4. **Úchytky:** druh, pak *Kde na čele* obrázkem (svisle, nahoře, uprostřed, dole) a rozteč z řady nebo mírou.
+   *Vrátit výchozí místo* zruší vlastní polohu.
+
+- **Čelo nezávislé na přihrádkách** dá čelům vlastní dělení: jdou rozdělit a sloučit bez ohledu na vnitřek. Druhý klik
+  vrátí čela podle přihrádek; ruční dělení se tím ztratí, vrátí ho Zpět.
+- **Posuvné dveře** mají vlastní stránku: před korpusem nebo mezi boky, výplň, počet křídel a kolejí, překrytí.
+
+## Tyč, tvary, sokl a lišty
+
+- **Šatní tyč:** klikni na ni v kresbě. *Nastavit* ukáže řezy profilů, druh (pevná, výsuvná) a výšku od dna i od podlahy.
+  *Vlastní profil* otevře Editor 2D.
+- **Ohýbaná deska** jde podle obrysu vodorovné desky: vyber hrany v obrázku a napiš, kde na první a poslední hraně začíná
+  a končí. **Latě a lamely** mají rozteč nebo počet, **Profil po dráze** nakreslíš v Editoru 2D.
+- **Sokl a nohy:** bez soklu, ustoupený, lícující, nožky s lištou, viditelné nožky nebo kolečka. Pod obrázky je výška,
+  ustoupení, počet nožek a odstupy od čela, zad a boků.
+- **Lišty a šikmina:** klik lištu zapne, druhý ji odebere. *Dotáhnout* ji natáhne ke stěně a stropu. Šikminu bere skříň ze
+  střechy, nebo ji zadáš ručně.
+
 ## Kuchyňská linka a šatní stěna
 
 Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
@@ -139,7 +166,9 @@ Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
    poloměr. Rovný spoj má míru od levého konce, roh linky do L jde *Na pokos* nebo *Na tupo*.
 5. **Vestavby:** klikni na spotřebič a pak na skříňku. Nevejde-li se, panel napíše, jakou niku potřebuje. *Varná deska*,
    *Dřez* a *Umyvadlo* se kladou na pracovní desku, *Digestoř* přijde nad varnou desku.
-6. **Nastavit** (nic není vybrané): délka, hloubka a výška desky celé linky, materiály všech kusů, výkres atypu, výpisy,
+6. **Vzhled čel, Úchytky, Díly z AI:** změna platí pro celou sestavu. Vybereš-li kusy (v kresbě nebo tlačítky nahoře),
+   platí jen pro ně. Díl z knihovny vezmeš do ruky a klikem položíš na kterýkoli kus.
+7. **Nastavit** (nic není vybrané): délka, hloubka a výška desky celé linky, materiály všech kusů, výkres atypu, výpisy,
    uložení do knihovny, *Rozpustit sestavu*.
 
 Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku položí a sestavu založí sama.
@@ -148,6 +177,10 @@ Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku polož
 
 - **Celý kus:** šířka, výška, hloubka, *Změnit slovy…* a řádky Materiály, Označení a poloha, Kóty a výkres,
   Výpisy, Zámky a smazané díly, Uložit do knihovny.
+- **Materiály:** dekory a tloušťky korpusu, čel, zad a soklu, hrany. *Obarvit klikáním*: vyber vzorek a klikej na dílce,
+  Esc ho odloží. *Rozpětí polic* je tabulka, podle které program hlídá průhyb.
+- **Kóty a výkres:** kóta, zámek míry, *Kóty po dílcích*, *Výkres na list* (pohled, řezy, půdorys a legenda jedné skříně),
+  legenda a otevření ve 3D. **Výpisy:** dílce, kování, spotřebiče.
 - **Lavice:** výška sedu i s čalouněním, opěrák ano / ne a jeho výška, skříňka otevřená, se zásuvkami nebo dvířky.
 - **Recepční pult:** pracovní výška, výška a hloubka zvýšené desky pro návštěvy.
 - **Přihrádka:** světlá šířka a výška. Změna posune příčku nebo pevnou polici, ostatní přihrádky se dopočítají.
@@ -165,6 +198,8 @@ osazení na desku).
 Příkazy pro AI: `cabinet.createFromTemplate`, `cabinet.createTable`, `cabinet.setTable`, `cabinet.setKit`,
 `cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`,
 `cabinet.addFitting`, `cabinet.updateFitting`, `cabinet.addAccessory`, `cabinet.setUnderside`, `cutout.add`,
+`cabinet.setFrontLook`, `cabinet.setDrawerHeight`, `cabinet.setRails`, `cabinet.setPlinth`, `cabinet.setShelfSpans`,
+`cabinet.setViewChains`, `cabinet.createDrawingSheet`,
 `assembly.createRow`, `assembly.addCabinet`, `assembly.moveMember`, `assembly.setSize`, `assembly.setMaterial`,
 `assembly.addSharedPart`, `worktop.create`, `worktop.update`, `worktop.setCorners`, `appliance.placeHood`,
 `item.place`, `item.update`, `item.array`, `item.fillFace`, `item.mirrorOnFace`.
