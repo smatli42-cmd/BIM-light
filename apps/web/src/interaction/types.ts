@@ -115,7 +115,9 @@ export type ToolId =
   | 'blockFromSelection'
   | 'floorDivide'
   | 'cutoutPlace'
-  | 'atyp';
+  | 'atyp'
+  // Nový kus nábytku z přehledu s obrázky (menu nábytku E4).
+  | 'newFurniture';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */
 export interface Overlay {

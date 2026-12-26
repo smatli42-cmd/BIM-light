@@ -8,7 +8,9 @@ import { menuOf, openMenuPage, type MenuTab } from '../session/cabinet-menu.ts';
 import { selectEditorTool } from '../session/cabinet-tools.ts';
 import { Session } from '../session/session.ts';
 import { byId, El, fire, ids } from './tiny-dom.ts';
+import { setNewFurniture, type NewFurniture } from '../session/new-furniture.ts';
 import type { MenuPanel as Panel } from '../ui/cabinet-menu/MenuPanel.tsx';
+import type { NewPanel as Overview } from '../ui/cabinet-menu/new/NewPanel.tsx';
 
 export type Picked =
   'nic' | 'prihradka' | 'zasuvky' | 'pricka' | 'police' | 'bok' | 'celo' | 'tyc' | 'panel' | 'dil' | 'mezi';
@@ -110,4 +112,14 @@ export function menuRig(MenuPanel: typeof Panel, kind: 'skrin' | 'stul' = 'skrin
       draw();
     },
   };
+}
+
+/** Tlačítka přehledu „Nový kus nábytku“ na dané záložce nebo stránce. */
+export function newRig(NewPanel: typeof Overview, state: Partial<NewFurniture>): string[] {
+  const s = new Session();
+  s.setTool('newFurniture');
+  setNewFurniture(s, state);
+  const root = new El('div');
+  act(() => render(<NewPanel s={s} />, root as never));
+  return ids(root);
 }

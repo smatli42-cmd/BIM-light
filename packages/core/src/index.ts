@@ -31,6 +31,7 @@ export {
   setSolidKernel,
   type ManifoldModule,
   type SolidKernel,
+  meshSilhouette,
 } from './mesh/index.ts';
 export {
   edges3d,

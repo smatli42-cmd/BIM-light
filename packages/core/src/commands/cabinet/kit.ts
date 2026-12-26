@@ -149,7 +149,7 @@ function resizeCounter(model: Model, c: Cabinet, p: KitIn): Model {
 }
 
 /** Kus s novými mírami podle svého druhu (lavice, pult, z dílců, běžný korpus). */
-function resized(model: Model, id: Id, p: KitIn, ctx: CommandContext): Model {
+export function resized(model: Model, id: Id, p: KitIn, ctx: CommandContext): Model {
   const c = cabinetOf(model, id);
   if (c.kind === 'table') fail('invalid', `${c.name} je stůl – rozměry mění cabinet.setTable`);
   const kind = kitOf(c)?.kind ?? null;

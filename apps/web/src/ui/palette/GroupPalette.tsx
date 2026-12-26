@@ -103,6 +103,7 @@ function Family(p: {
   mark: boolean;
   /** Nástroj, který zapne už klik na ikonu (když žádný z rodiny zapnutý není). */
   arm?: string | undefined;
+  quiet?: boolean | undefined;
 }) {
   const { tools, list } = p;
   const on = list
@@ -110,6 +111,27 @@ function Family(p: {
     .find((x) => !tools.get(x.id)?.state && tools.get(x.id)?.pressed);
   const icon = tools.get(on?.id ?? list[0]?.id ?? '')?.icon ?? 'select';
   const arm = p.arm ? tools.get(p.arm) : undefined;
+  const face = (
+    <>
+      <Icon name={icon} size={SIZE} />
+      {p.mark && <span class="flyout-mark" aria-hidden="true" />}
+    </>
+  );
+  if (p.quiet && arm && !on && !arm.disabled)
+    return (
+      <div class="cpal-fam">
+        <button
+          type="button"
+          class="cpal-b"
+          data-testid={`pal-${p.id}`}
+          aria-label={p.name}
+          title={tip(p.name, arm)}
+          onClick={arm.run}
+        >
+          {face}
+        </button>
+      </div>
+    );
   return (
     <div class={`cpal-fam${p.up ? ' up' : ''}`}>
       <Dropdown
@@ -119,12 +141,7 @@ function Family(p: {
         title={on && on.label !== p.name ? `${p.name} – ${on.label}` : p.name}
         pressed={!!on}
         onOpen={() => arm && !on && !arm.disabled && arm.run(new MouseEvent('click'))}
-        button={
-          <>
-            <Icon name={icon} size={SIZE} />
-            {p.mark && <span class="flyout-mark" aria-hidden="true" />}
-          </>
-        }
+        button={face}
       >
         {(close) => <FamilyMenu tools={tools} name={p.name} list={list} arm={p.arm} close={close} />}
       </Dropdown>
@@ -137,7 +154,13 @@ function Cell({ tools, tool, up }: { tools: PalEntries; tool: PalTool; up: boole
   if (!list) return <Single tools={tools} tool={tool} />;
   const arm = tool.arm ? list[0]?.id : undefined;
   return (
-    <Family tools={tools} id={tool.id} name={tool.label} list={list} up={up} mark={!tool.menu} arm={arm} />
+    <Family
+      {...{ tools, list, up, arm }}
+      id={tool.id}
+      name={tool.label}
+      mark={!tool.menu}
+      quiet={tool.quiet}
+    />
   );
 }
 

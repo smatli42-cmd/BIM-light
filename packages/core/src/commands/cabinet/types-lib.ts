@@ -16,9 +16,11 @@ import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { resized } from './kit.ts';
 import { putNewCabinet } from './put-new.ts';
 import { cabinetOf, GROUP } from './shared.ts';
+import { cabinetSetTable } from './table.ts';
 
 const typeOf = (m: Model, id: Id): CabinetType =>
   m.cabinetTypes[id] ?? fail('not-found', `Typ skříně ${id} v knihovně skříní není`);
@@ -81,6 +83,22 @@ interface PlaceParams {
   angle?: number;
   wallId?: Id;
   status?: Status;
+  width?: number;
+  depth?: number;
+  height?: number;
+}
+
+/** Kus z typu s jinými mírami, než má uložené tělo (menu nábytku E4): stůl jako stůl, ostatní jako cabinet.setKit. */
+function sized(model: Model, c: Cabinet, p: PlaceParams, ctx: CommandContext): { model: Model; c: Cabinet } {
+  const own = { width: p.width, depth: p.depth, height: p.height };
+  const size = Object.fromEntries(Object.entries(own).filter(([, v]) => v !== undefined));
+  if (!Object.keys(size).length) return { model, c };
+  const m = { ...model, cabinets: { ...model.cabinets, [c.id]: c } };
+  const out =
+    c.kind === 'table'
+      ? cabinetSetTable.run(m, { cabinetId: c.id, ...size }, ctx).model
+      : resized(m, c.id, size, ctx);
+  return { model: out, c: cabinetOf(out, c.id) };
 }
 
 export const cabinetTypePlace = defineCommand<PlaceParams>({
@@ -88,7 +106,8 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
   label: 'Vložit skříň z knihovny',
   description:
     'Vloží do projektu novou skříň z typu skříně typeId (knihovna skříní, cabinetType.list): volně levým ' +
-    'předním rohem v bodě point s natočením angle (storeyId), nebo zády ke stěně wallId (point = střed šířky).',
+    'předním rohem v bodě point s natočením angle (storeyId), nebo zády ke stěně wallId (point = střed šířky). ' +
+    'width, depth a height přepíšou míry typu jen u nového kusu.',
   group: GROUP,
   params: S.object(
     {
@@ -97,6 +116,9 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
       point: S.point,
       angle: S.number('natočení šířky skříně (°), výchozí 0'),
       wallId: { ...S.id, description: 'stěna, ke které skříň přiléhá zády' },
+      width: S.number('šířka nového kusu (mm), výchozí podle typu', { minimum: 100 }),
+      depth: S.number('hloubka nového kusu (mm), výchozí podle typu', { minimum: 50 }),
+      height: S.number('výška nového kusu (mm), výchozí podle typu', { minimum: 10 }),
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
     },
     ['typeId', 'point'],
@@ -113,7 +135,7 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
       category: 'furniture',
       discipline: 'architecture',
     } as const;
-    const free: Cabinet = {
+    const own: Cabinet = {
       ...head,
       ...freeBody(t.body),
       // Označení atypu je jedinečné pro skříň – vložená skříň dostane nejmenší volné (I1c).
@@ -124,9 +146,10 @@ export const cabinetTypePlace = defineCommand<PlaceParams>({
       position: { x: p.point.x, y: p.point.y },
       angle: p.angle ?? 0,
     };
+    const { model: m, c: free } = sized(model, own, p, ctx);
     const box = cabinetBox(free);
-    const c = wall ? { ...free, ...againstWall(model, wall, p.point, box.dx, box.dy) } : free;
-    return { model: putNewCabinet(model, c), created: [c.id] };
+    const c = wall ? { ...free, ...againstWall(m, wall, p.point, box.dx, box.dy) } : free;
+    return { model: putNewCabinet(m, c), created: [c.id] };
   },
 });
 

@@ -149,4 +149,5 @@ export function toolLabel(s: Session): string {
 const OTHER_LABELS: Partial<Record<string, string>> = {
   zoomwin: 'Přiblížit oknem',
   atyp: 'Vložit z Moje atypy',
+  newFurniture: 'Nový kus nábytku',
 };

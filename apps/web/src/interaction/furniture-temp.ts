@@ -20,6 +20,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { boxOf, gapViews, sideOf } from './gap-view.ts';
+import { crossView } from './temp-view.ts';
 import type { ScreenRect } from './screen.ts';
 import type { TempDimView } from './temp-view.ts';
 import { cabinetGripViews } from './tools/select/cabinet-ops.ts';
@@ -75,6 +76,29 @@ export interface GhostPiece {
   readonly host?: FaceMount['host'] | null;
   /** Kus visí pod plochou (zásuvka, žlab). */
   readonly under?: boolean;
+}
+
+/** Odstup kóty šířky před čelem náhledu (px). */
+const WIDTH_OFF = 26;
+
+/** Kóta šířky před čelem vkládaného kusu (maketa menu nábytku, scéna Nový kus). */
+export function ghostWidthView(s: Session, outline: readonly Vec2[]): TempDimView | null {
+  const [from, to] = outline;
+  if (!from || !to) return null;
+  const value = Math.hypot(to.x - from.x, to.y - from.y);
+  if (!value) return null;
+  const dir = { x: (to.x - from.x) / value, y: (to.y - from.y) / value };
+  const off = -s.viewport.px(WIDTH_OFF);
+  const move = (p: Vec2) => ({ x: p.x - dir.y * off, y: p.y + dir.x * off });
+  return crossView(
+    s,
+    {
+      ...{ kind: 'outline', side: 'y-', own: null, other: { outline: 'cabinet', ownerId: 'new' } },
+      ...{ from: move(from), to: move(to), dir, value, parallel: true },
+    },
+    { x: -dir.y, y: dir.x },
+    { key: 'new-width' },
+  );
 }
 
 /** Dočasné kóty náhledu při vkládání skříně a předmětu. */

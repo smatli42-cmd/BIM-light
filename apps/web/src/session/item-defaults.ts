@@ -1,6 +1,6 @@
 // Výchozí nastavení nového předmětu (nástroj Předmět, volný nábytek P1): šablona, typ (null = typ šablony
 // v projektu, jinak nový) a natočení čela. Stav rozhraní mimo model, jeden na session.
-import type { Id, Seating } from '@bim-light/core';
+import type { Id, ItemParams, Seating } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export interface ItemDefaults {
@@ -10,6 +10,8 @@ export interface ItemDefaults {
   rotation: number;
   /** Osazení do desky vybrané před vložením; null = podle typu (základ 19). */
   seating: Seating | null;
+  /** Míry kusu změněné před vložením; platí jen pro šablonu, u které vznikly. */
+  own?: { readonly template: string; readonly params: ItemParams } | null;
 }
 
 const states = new WeakMap<Session, ItemDefaults>();

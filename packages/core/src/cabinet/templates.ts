@@ -27,6 +27,8 @@ export interface CabinetTemplate {
   readonly siphon?: boolean;
   /** Korpus bez zad (E4a): dno, strop a police do plné hloubky. */
   readonly noBack?: boolean;
+  /** Posuvné dveře přes celé čelo (vestavěná skříň) s výchozím nastavením. */
+  readonly sliding?: boolean;
   /**
    * Skříň bez korpusu, jen z dílců (police, deska na stěnu – E4b): dílce a kování (host = pořadí dílce).
    * Chybí = korpus z rozměrů a přihrádek.
@@ -92,6 +94,13 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
       ],
       [350, null],
     ),
+  },
+  {
+    key: 'sliding',
+    category: 'wardrobe',
+    name: 'Vestavěná s posuvnými dveřmi',
+    ...{ width: 1800, height: 2400, depth: 650, plinth: 80, sliding: true },
+    spaces: split('cols', [sp('none', { rails: [{ id: 't1', kind: 'fixed' }] }), sp('none', { shelves: 5 })]),
   },
   {
     key: 'attic',

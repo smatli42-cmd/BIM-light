@@ -3,31 +3,11 @@
 // Změna pole se hned ukáže (cabinet.setCorpus po vrácení na stav po založení), Vytvořit vše sloučí do
 // jednoho kroku Zpět „Nová skříň“, Zrušit skříň zahodí. Stejný postup časem převezmou editory typů.
 import type { HistoryMark, Id, Model } from '@bim-light/core';
+import { CABINET_START, type CabinetForm } from './cabinet-start.ts';
 import { openCabinetEditor } from './section-windows.ts';
 import type { Session } from './session.ts';
 
-export interface CabinetForm {
-  width: number;
-  height: number;
-  depth: number;
-  thickness: number;
-  plinthOn: boolean;
-  plinth: number;
-  /** Předsazený sokl (přes celou šířku, líc v líci dvířek / korpusu – STAV-nabytek 83). */
-  plinthFlush: boolean;
-  back: boolean;
-}
-
-export const CABINET_START: CabinetForm = {
-  width: 800,
-  height: 2000,
-  depth: 600,
-  thickness: 18,
-  plinthOn: true,
-  plinth: 80,
-  plinthFlush: false,
-  back: true,
-};
+export { CABINET_START, type CabinetForm };
 
 interface Intro {
   id: Id;

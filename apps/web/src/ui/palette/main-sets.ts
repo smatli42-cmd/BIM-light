@@ -146,6 +146,24 @@ const DRAW_WITH_SYMBOL: PalGroup = { ...DRAW, tools: [...DRAW.tools, t('symbol',
 
 export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW_WITH_SYMBOL] };
 
+/** Nábytek nového menu (přepínač nabytek-menu, E4): první je přehled druhů s obrázky, prázdný korpus je v něm. */
+const NEW_FURNITURE: PalTool = {
+  ...fam('furniture', 'Nábytek', [
+    t('newFurniture', 'Nový kus nábytku', 'cabinet'),
+    withMenu(t('item', 'Předmět', 'item'), FURNITURE_LIB),
+    t('electro', 'Elektro', 'electro'),
+  ]),
+  quiet: true,
+};
+
+export const MENU_MODEL_SET: PalSet = {
+  ...MODEL_SET,
+  groups: MODEL_SET.groups.map((g) => ({
+    ...g,
+    tools: g.tools.map((x) => (x.id === NEW_FURNITURE.id ? NEW_FURNITURE : x)),
+  })),
+};
+
 /** Výkres: Na výkres (pohled, výkaz, kóta, popis) a Kreslit 2D; palety uvnitř papíru zmizí. */
 export const SHEET_SET: PalSet = {
   select: SELECT,

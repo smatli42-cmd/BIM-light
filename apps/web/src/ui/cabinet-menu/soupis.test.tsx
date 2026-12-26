@@ -4,14 +4,18 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { MenuTab } from '../../session/cabinet-menu.ts';
-import { menuRig, type Picked } from '../../testing/menu-rig.tsx';
+import type { NewPage, NewTab } from '../../session/new-furniture-pieces.ts';
+import { menuRig, newRig, type Picked } from '../../testing/menu-rig.tsx';
 import { installDom } from '../../testing/tiny-dom.ts';
 
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
+const { NewPanel } = await import('./new/NewPanel.tsx');
 
 interface Place {
   readonly kus?: 'stul';
+  /** Přehled „Nový kus nábytku“ vedle půdorysu: záložka nebo stránka, která id ukáže. */
+  readonly novy?: { readonly tab?: NewTab; readonly page?: NewPage };
   readonly sel?: Picked;
   readonly tab?: MenuTab;
   readonly page?: string;
@@ -28,6 +32,14 @@ const set = (p: string | null, ...ids: string[]): Place => ({ tab: 'nastavit', .
 const props = (sel: Picked, ...ids: string[]): Place => ({ sel, tab: 'nastavit', ids });
 const stul = (p: Place): Place => ({ ...p, kus: 'stul' });
 const po = (kliky: readonly string[], p: Place): Place => ({ ...p, po: kliky });
+const novy = (tab: NewTab, ...ids: string[]): Place => ({
+  novy: { tab },
+  ids: ids.map((i) => `cm-new-${i}`),
+});
+const novyPage = (p: NewPage, ...ids: string[]): Place => ({
+  novy: { page: p },
+  ids: ids.map((i) => `cm-new-${i}`),
+});
 const etapa = (n: number) => ({ etapa: n });
 
 const VZORY = ['ca_hladke', 'ca_lem', 'ca_svisle', 'ca_vodorovne', 'ca_ctverce', 'ca_kosoctverce'];
@@ -35,22 +47,32 @@ const DESKA = ['name', 'role', 'orientation', 'x', 'y', 'z', 'length', 'width', 
 
 const MAPA: Readonly<Record<string, Entry>> = {
   // Vznik kusu
-  'Skříň na míru, prázdný korpus': etapa(4),
-  'Šablony skříní (šatní, dvířka, komoda, podkrovní, regál, kuchyňské, pod dřez)': page(
-    'sablony',
-    ...['doors', 'wardrobe', 'attic', 'kitchen-base', 'kitchen-sink', 'chest', 'open-back'].map(
-      (k) => `cm-template-${k}`,
+  'Skříň na míru, prázdný korpus': novy('skrine', 'd_prazdny'),
+  'Šablony skříní (šatní, dvířka, komoda, podkrovní, regál, kuchyňské, pod dřez)': [
+    page(
+      'sablony',
+      ...['doors', 'wardrobe', 'attic', 'kitchen-base', 'kitchen-sink', 'chest', 'open-back'].map(
+        (k) => `cm-template-${k}`,
+      ),
     ),
-  ),
-  'Stoly: pracovní, jídelní, kulatý, konferenční': etapa(4),
-  Lavice: etapa(4),
-  'Židle a křesla': etapa(4),
-  'Ostatní předměty': etapa(4),
-  'Pult se zvýšenou deskou (`cabinet.addLedge`)': etapa(4),
-  'Volná deska na podpěrách (`cabinet.createTop`)': etapa(4),
-  'Police na konzolích, plovoucí, šatní deska': etapa(4),
+    novy(
+      'skrine',
+      ...['d_satni', 'd_dvirka', 'd_vestavna', 'd_komoda', 'd_podkrovi', 'd_regal'],
+      ...['d_kuchS', 'd_drez', 'd_kuchH'],
+    ),
+  ],
+  'Stoly: pracovní, jídelní, kulatý, konferenční': novy('stoly', 'd_stul', 'd_stulJ', 'd_stulK', 'd_stolek'),
+  Lavice: novy('sezeni', 'd_lavice'),
+  'Židle a křesla': [
+    novy('sezeni', 'd_zidle'),
+    novyPage('zidle', 'item-chair', 'item-armchair', 'item-sofa', 'item-cornerSofa'),
+  ],
+  'Ostatní předměty': [novy('sestavy', 'd_predmety'), novyPage('predmety', 'item-bed', 'item-washbasin')],
+  'Pult se zvýšenou deskou (`cabinet.addLedge`)': novy('sezeni', 'd_pult'),
+  'Volná deska na podpěrách (`cabinet.createTop`)': novy('sezeni', 'd_deska'),
+  'Police na konzolích, plovoucí, šatní deska': novy('sezeni', 'd_policeK', 'd_policeP', 'd_satniD'),
   'Sestava, šatní stěna': etapa(6),
-  'Moje atypy: vložit': page('sablony', 'cm-atyps'),
+  'Moje atypy: vložit': [page('sablony', 'cm-atyps'), novyPage('atypy', 'library')],
   'Moje atypy: uložit': [page('sablony', 'cm-save'), set('ulozit', 'cm-save-atyp', 'cab-save-type-ok')],
   'Správa knihovny, složky, přenos mezi projekty': page('aidily', 'cm-ai-library'),
   // Vnitřek
@@ -348,6 +370,10 @@ describe(T, () => {
     ),
   )(`${T}: %s má v panelu tlačítko nebo pole`, (_, entry) => {
     for (const p of Array.isArray(entry) ? (entry as readonly Place[]) : [entry as Place]) {
+      if (p.novy) {
+        expect(newRig(NewPanel, p.novy)).toEqual(expect.arrayContaining([...p.ids]));
+        continue;
+      }
       const rig = menuRig(MenuPanel, p.kus);
       rig.show(p.sel ?? 'nic', p.tab ?? 'pridat', p.page ?? null);
       for (const id of p.po ?? []) rig.click(id);

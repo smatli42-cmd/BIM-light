@@ -22,7 +22,7 @@ const WORDS: Readonly<Record<string, string>> = {
 };
 const MAX = 18;
 
-const plain = (t: string) =>
+export const plain = (t: string) =>
   t
     .normalize('NFD')
     .replace(/[\u0300-\u036f\u00ad]/g, '')

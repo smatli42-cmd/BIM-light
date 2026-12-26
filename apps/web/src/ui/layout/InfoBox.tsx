@@ -7,6 +7,7 @@ import { BeamPanel, beamPanelMode } from '../beam-panel/BeamPanel.tsx';
 import { WindowPanel } from '../window-panel/WindowPanel.tsx';
 import { windowPanelMode } from '../window-panel/pieces.ts';
 import { r5Panel } from '../infopanel/r5-panel.tsx';
+import { NewPanel, newPanelOn } from '../cabinet-menu/new/NewPanel.tsx';
 import { useSession } from '../use-session.ts';
 import { toolLabel } from './tool-defs.ts';
 import { editHeading } from '../group-edit/MemberList.tsx';
@@ -23,6 +24,7 @@ function heading(s: Session): { title: string; sub: string } {
 
 export function InfoBox({ s }: { s: Session }) {
   useSession(s);
+  if (newPanelOn(s)) return <NewPanel s={s} />;
   const r5 = r5Panel(s);
   if (r5)
     return (

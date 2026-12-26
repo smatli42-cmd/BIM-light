@@ -14,6 +14,8 @@ export interface PalTool {
   readonly family?: readonly PalTool[];
   /** Klik na rodinu rovnou zapne její první nástroj (nástroje kreslení); jinak jen otevře nabídku. */
   readonly arm?: boolean;
+  /** První klik jen zapne první nástroj, nabídku otevře až další (jinak by zakryla panel nástroje). */
+  readonly quiet?: boolean;
   /** Nástroj, který vždy otevře nabídku svých režimů (Na plochu v editoru skříně, Předmět), bez trojúhelníku. */
   readonly menu?: readonly PalTool[];
   /** Ikona, nástroj plochy nebo akce okna – pro mapu akcí sady (hlavní paleta, výkres, Editor 2D, razítko). */

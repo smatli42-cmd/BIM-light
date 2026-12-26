@@ -102,3 +102,7 @@ export * from './leg-clear.ts';
 export * from './leg-solids.ts';
 export * from './leg-drag.ts';
 export { fittingSide, fittingSides, hasSide } from './fitting-side.ts';
+export { DEFAULT_RADIUS, topShapeOf, type TopShape } from './table-outline.ts';
+export { kitState, type KitState } from './kit-state.ts';
+export { KIT_BACK, KIT_SEAT, KIT_WORKTOP, kitBoard } from './kit.ts';
+export { BENCH_STORAGES, type BenchStorage } from './templates-kits.ts';

@@ -70,6 +70,7 @@
   "cabinet.applyBoardOutline",
   "cabinet.applyProfilePath",
   "cabinet.create",
+  "cabinet.createFromTemplate",
   "cabinet.createTable",
   "cabinet.deleteBentBoard",
   "cabinet.deleteBoards",

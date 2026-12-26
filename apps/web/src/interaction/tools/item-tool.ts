@@ -58,7 +58,11 @@ export class ItemTool implements Tool {
     const template = sourceKey(source);
     const t = templateFor(m, source);
     const own = Object.values(m.itemTypes).find((x) => sourceKey(x.source) === template);
-    return { d, type, template, t, params: fullParams(t, (type ?? own)?.params ?? {}) };
+    const params = d.own?.template === d.template ? d.own.params : {};
+    return {
+      ...{ d, type, template, t, own: params },
+      params: fullParams(t, { ...(type ?? own)?.params, ...params }),
+    };
   }
 
   /** Skříň pod bodem, když nástroj vkládá spotřebič s vestavnou nikou (jinak undefined). */
@@ -82,7 +86,7 @@ export class ItemTool implements Tool {
   }
 
   private params(at: Vec2) {
-    const { d, type, template } = this.spec();
+    const { d, type, template, own } = this.spec();
     const cabinetId = this.cabinetAt(at);
     const face = cabinetId ? null : this.faceAt(at);
     return {
@@ -94,6 +98,7 @@ export class ItemTool implements Tool {
       ...(cabinetId && { mount: { kind: 'slot', cabinetId } }),
       ...(face && { mount: { kind: 'face', host: face } }),
       ...(d.seating && { seating: d.seating }),
+      ...(Object.keys(own).length > 0 && { params: own }),
     };
   }
 
