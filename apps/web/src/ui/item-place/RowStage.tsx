@@ -12,6 +12,7 @@ import {
   type RowGap,
   type RowPiece,
 } from '@bim-light/core';
+import { useEffect, useState } from 'preact/hooks';
 import { itemOnScreen, paintItem } from '../../interaction/item-paint.ts';
 import { paintLevel, paintPlace } from '../../interaction/place-paint.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
@@ -20,7 +21,6 @@ import type { Session } from '../../session/session.ts';
 import { FrontShape } from '../cabinet-editor/EditorStage.tsx';
 import { DimH, Floor, R } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
-import { useCursor } from '../use-session.ts';
 import { SurfaceStage, type SurfaceView } from './SurfaceStage.tsx';
 
 interface Row {
@@ -87,9 +87,16 @@ function activeGap(s: Session, c: Cabinet, row: Row): RowGap | null {
   return (ids && row.gaps.find((g) => inGap(g, ids))) ?? null;
 }
 
+/** Řada se překreslí, jen když kurzor přejde do jiné mezery, ne při každém pohybu (revize 58-1). */
+function useGapHover(s: Session, id: string) {
+  const under = () => placeStateOf(id)?.at?.gap?.x0 ?? null;
+  const [, set] = useState(under);
+  useEffect(() => s.subscribe(() => set(under())), [s, id]);
+}
+
 function Picture(p: { s: Session; c: Cabinet; row: Row; at: Place; w: number }) {
   const { s, c, row, at } = p;
-  useCursor(s);
+  useGapHover(s, c.id);
   const X = (v: number) => at.x + v * at.k;
   const on = activeGap(s, c, row);
   const xs = row.pieces.flatMap(({ box }) => [box.x, box.x + box.dx]);
