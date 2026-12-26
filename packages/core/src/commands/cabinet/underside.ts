@@ -3,7 +3,6 @@
 import { bottomBoard, UNDERSIDE_HEIGHT, undersideOf, type UndersideKind } from '../../board-job/underside.ts';
 import { FEET_OFFSET, feetHeight } from '../../cabinet/custom-feet.ts';
 import { nextFittingId, UNDER_INSET, type CabinetFitting } from '../../cabinet/fittings.ts';
-import type { Cabinet } from '../../cabinet/types.ts';
 import { onSharedPlinth } from '../../furniture-assembly/plinth-legs.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';

@@ -21,23 +21,27 @@ export const SLED = 'sled-base';
 
 export interface Feet {
   readonly s: Session;
-  /** Kus, ze kterého se čtou míry. */
+  /** Kus, ze kterého se čtou míry; chybí, když kusy sestavy stojí každý na něčem jiném. */
   readonly c: Cabinet | undefined;
+  /** Některé kusy sestavy stojí na nohách, ale ne všechny na stejných. */
+  readonly mixed: boolean;
   /** Stojí na tomhle druhu (a tvaru) všechny kusy? */
   readonly is: (test: (u: Underside | null) => boolean) => boolean;
   readonly set: (p: Record<string, unknown>) => boolean;
 }
 
 export const cabinetFeet = (s: Session, c: Cabinet): Feet => ({
-  ...{ s, c },
+  ...{ s, c, mixed: false },
   is: (test) => test(undersideOf(c)),
   set: (p) => s.run('cabinet.setUnderside', { cabinetId: c.id, ...p }).ok,
 });
 
 export function assemblyFeet(s: Session, a: FurnitureAssembly): Feet {
   const list = standingMembers(s.model, a);
+  const kinds = list.map((c) => undersideOf(c)).map((u) => (u ? `${u.kind} ${u.typeId ?? ''}` : ''));
+  const mixed = new Set(kinds).size > 1;
   return {
-    ...{ s, c: list.find((c) => undersideOf(c)) ?? list[0] },
+    ...{ s, c: mixed ? undefined : list[0], mixed },
     is: (test) => list.length > 0 && list.every((c) => test(undersideOf(c))),
     set: (p) => s.run('assembly.setUnderside', { id: a.id, ...p }).ok,
   };

@@ -14,7 +14,10 @@ export function marks(r: GridRect, p: CabinetSpace, y: (z: number) => number, k:
   const [x0, x1, y0, y1] = [r.x0 * k, r.x1 * k, y(r.z1), y(r.z0)];
   const ym = (y0 + y1) / 2;
   const out: string[] = [];
-  if (p.front === 'door') {
+  if (p.front === 'door' && (p.hinge === 'top' || p.hinge === 'bottom')) {
+    const [h, o] = p.hinge === 'top' ? [y0, y1] : [y1, y0];
+    out.push(`M${x0} ${h}L${(x0 + x1) / 2} ${o}L${x1} ${h}`);
+  } else if (p.front === 'door') {
     const [h, o] = p.hinge === 'right' ? [x1, x0] : [x0, x1];
     out.push(`M${h} ${y0}L${o} ${ym}L${h} ${y1}`);
   }

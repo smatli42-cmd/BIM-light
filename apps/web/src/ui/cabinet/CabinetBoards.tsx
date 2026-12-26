@@ -12,7 +12,9 @@ import {
   type Board,
   type BoardRole,
   type Cabinet,
+  type DoorHinge,
 } from '@bim-light/core';
+import { hingesFor } from './hinges.ts';
 import { pickBoard, pickedBoardOf } from '../../session/cabinet-board.ts';
 import { BoardCutouts } from '../cutout/CutoutList.tsx';
 import type { Session } from '../../session/session.ts';
@@ -27,12 +29,12 @@ const ORIENT = [
   ['side', 'Svislý příčný'],
   ['flat', 'Vodorovný'],
 ] as const;
-const HINGES = [
+const HINGES: readonly (readonly [DoorHinge, string])[] = [
   ['left', 'Závěs vlevo'],
   ['right', 'Závěs vpravo'],
   ['top', 'Výklop'],
   ['bottom', 'Sklopná'],
-] as const;
+];
 
 const roleItems = BOARD_ROLES.map((r) => [r, ROLE_NAMES[r]] as const);
 const materials = (s: Session) =>
@@ -156,7 +158,7 @@ function BoardFront({ s, c, b, set }: { s: Session; c: Cabinet; b: Board; set: S
         <Seg
           testid="cabinet-board-hinge"
           value={b.hinge ?? 'left'}
-          items={HINGES}
+          items={hingesFor(HINGES, b.hinge)}
           on={(v) => set('hinge', v)}
         />
       )}

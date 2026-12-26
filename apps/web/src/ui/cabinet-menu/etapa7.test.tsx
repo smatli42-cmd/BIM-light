@@ -183,6 +183,18 @@ describe(`${M}: nohy a podnož z AI v Sokl a nohy`, () => {
     expect(kinds()).toEqual(before);
   });
 
+  it(`${M}: sestava s různými nohami míry nenabídne, dlaždice je sjednotí`, () => {
+    const r = asmRig(AssemblyMenu);
+    r.show('nic', 'pridat', 'sokl');
+    const first = must(standingMembers(r.s.model, r.a())[0]);
+    r.click('cm-fn-podAi');
+    r.s.run('cabinet.setUnderside', { cabinetId: first.id, kind: 'none' });
+    r.draw();
+    expect(r.ids()).not.toContain('cm-under-height');
+    r.click('cm-fn-podAi');
+    expect(r.ids()).toContain('cm-under-height');
+  });
+
   it(`${M}: noha z knihovny dílů v sestavě přijde pod všechny kusy na podlaze`, () => {
     const r = asmRig(AssemblyMenu);
     r.show('nic', 'pridat', 'aidily');

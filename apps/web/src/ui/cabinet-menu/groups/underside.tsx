@@ -20,6 +20,13 @@ const COUNTS = {
 const TITLE = { caster: 'Kolečka', foot: 'Nožky', base: 'Podnož' } as const;
 
 export function UndersideFields({ f }: { f: Feet }) {
+  if (f.mixed)
+    return (
+      <Note>
+        Kusy sestavy stojí každý na něčem jiném. Míry změníte u jednotlivého kusu, dlaždice nahoře dá všem
+        stejné nohy.
+      </Note>
+    );
   const now = f.c && undersideOf(f.c);
   if (!now) return null;
   const set = (p: object) => f.set({ kind: now.kind, ...p });
