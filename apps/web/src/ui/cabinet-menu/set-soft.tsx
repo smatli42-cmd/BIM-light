@@ -22,7 +22,7 @@ import { MaterialRow } from '../item-place/MaterialRow.tsx';
 import { PATTERN_TILES } from '../item-place/patterns.ts';
 import { FN } from './fn-texts.ts';
 import { ownPatterns, SOFT_KEYS } from './own-parts.ts';
-import { Section, Stepper } from './parts.tsx';
+import { Section, Stepper, Tile } from './parts.tsx';
 import { Pic } from './Pic.tsx';
 import type { FittingCtx as P } from './set-fitting.tsx';
 
@@ -34,29 +34,23 @@ function Patterns({ x: { s }, f, tid, upd }: P) {
       const tile = PATTERN_TILES[i] ?? 'ca_hladke';
       const key = `upholstery-${k}`;
       const id = libraryInProject(s.model, key);
-      return { key, id: id ?? key, name: FN[tile].name.replace('\u00ad', ''), pic: <Pic name={tile} /> };
+      return { key, id: id ?? key, name: FN[tile].name, note: FN[tile].note, pic: <Pic name={tile} /> };
     }),
     ...ownPatterns(s.model).map((t) => ({
-      ...{ key: t.id, id: t.id, name: t.name },
+      ...{ key: t.id, id: t.id, name: t.name, note: 'můj díl z AI' },
       pic: <PartPic m={s.model} id={t.id} />,
     })),
   ];
   return (
-    <Section title={`Vzor: ${tiles.find((t) => t.id === now)?.name.toLowerCase() ?? 'vlastní'}`}>
-      <div class="cm-dl vzory" role="group" aria-label="Vzor" data-testid={`${tid}-pattern`}>
+    <Section title="Vzor">
+      <div class="cm-dl" role="group" aria-label="Vzor" data-testid={`${tid}-pattern`}>
         {tiles.map((t) => (
-          <button
+          <Tile
             key={t.key}
-            type="button"
-            class="cp-b cm-t"
-            data-testid={`${tid}-pattern-${t.key}`}
-            title={t.name}
-            aria-label={t.name}
-            aria-pressed={t.id === now}
-            onClick={() => upd({ part: { template: t.id } })}
-          >
-            {t.pic}
-          </button>
+            {...{ name: t.name, note: t.note, pic: t.pic, on: t.id === now }}
+            testid={`${tid}-pattern-${t.key}`}
+            run={() => upd({ part: { template: t.id } })}
+          />
         ))}
       </div>
     </Section>

@@ -16,6 +16,7 @@ import { CutoutRows, ShapePick } from '../cutout/CutoutList.tsx';
 import { pickedBoard, type MenuCtx } from './ctx.ts';
 import { Act, Fn, Grid, Note, Section } from './parts.tsx';
 import { PICK_BOARD } from './targets-boards.ts';
+import '../../styles/cabinet-menu-boards.css';
 
 export type OnBoard = { x: MenuCtx; b: Board };
 const mm = (v: number) => Math.round(v).toLocaleString('cs-CZ');
@@ -54,7 +55,9 @@ export function Cutouts({ x, b }: OnBoard) {
       )}
       {b.orientation === 'flat' && (
         <Section title="Podle tvaru předmětu">
-          <ShapePick s={s} host={host} storeyId={c.storeyId} />
+          <div class="cm-popis">
+            <ShapePick s={s} host={host} storeyId={c.storeyId} />
+          </div>
           <Note>Tvar předmětu nakreslete 2D kresbou v půdorysu nad deskou, pak ho tady vyberte.</Note>
         </Section>
       )}
@@ -118,7 +121,9 @@ export function NameRole({ x, b }: OnBoard) {
     .sort((p, q) => p[1].localeCompare(q[1], 'cs'));
   return (
     <>
-      <Txt label="Název" testid="cabinet-board-name" value={b.name} on={(name) => set({ name })} />
+      <div class="cm-popis">
+        <Txt label="Název" testid="cabinet-board-name" value={b.name} on={(name) => set({ name })} />
+      </div>
       <div class="cp-row2">
         <Select
           label="Role ve výpisu"

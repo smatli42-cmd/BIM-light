@@ -161,7 +161,8 @@ const MAPA: Readonly<Record<string, Entry>> = {
   'Profil po dráze': [fn('desky', 'listaD'), page('profil', 'profile-part-add')],
   'Profil kolem korpusu': [page('listy', 'cm-profile'), page('sokl', 'cm-profile')],
   'Rozměry, poloha, název, role, natočení, dekor, hrana': [
-    props('pricka', 'tb-palette', 'cm-board-decor', ...DESKA.map((k) => `cabinet-board-${k}`)),
+    po(['cm-board-palette'], props('pricka', 'tb-palette')),
+    props('pricka', 'cm-board-decor', ...DESKA.map((k) => `cabinet-board-${k}`)),
     po(['cm-board-role'], props('pricka', ...ROLE.map((k) => `cabinet-board-${k}`))),
     po(['cm-board-hrany'], props('pricka', 'edge-profile-0')),
   ],
@@ -263,7 +264,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
   ],
   'Materiály, tloušťky, hrany, obarvit klikáním': [
     set('materialy', 'cp-mat-carcass', 'cp-mat-door', 'cp-mat-more'),
-    props('bok', 'tb-paint-target'),
+    po(['cm-board-palette'], props('bok', 'tb-paint-target')),
   ],
   'Označení, název, natočení, výška nad podlahou': set(
     'poloha',

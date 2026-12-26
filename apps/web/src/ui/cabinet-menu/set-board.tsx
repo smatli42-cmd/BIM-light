@@ -17,7 +17,7 @@ import { menuOf, openMenuPage } from '../../session/cabinet-menu.ts';
 import { OverlayPick } from '../cabinet/OverlayPick.tsx';
 import { FrontProps } from '../cabinet-editor/FrontProps.tsx';
 import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
-import { Num } from '../cabinet-panel/fields.tsx';
+import { More, Num } from '../cabinet-panel/fields.tsx';
 import { plural } from '../cabinet-panel/summary.ts';
 import { MaterialRow } from '../item-place/MaterialRow.tsx';
 import { Back } from './AddTab.tsx';
@@ -136,24 +136,23 @@ function Look({ x: { s, c }, b }: OnBoard) {
   const at = { cabinetId: c.id, boardId: b.id };
   return (
     <Section title="Vzhled">
-      <div class="cp-decor">
-        <span>Dekor</span>
-        <PaletteBar s={s} c={c} />
-      </div>
       <MaterialRow
         s={s}
         testid="cm-board-decor"
-        label="Materiál"
+        label="Dekor"
         value={boardMaterialId(c, b)}
         on={(materialId) => s.run('cabinet.setBoard', { ...at, materialId })}
       />
       {b.materialId !== undefined && (
         <div class="cm-tlac cm-pod">
           <Act testid="cm-board-by-role" run={() => s.run('cabinet.setBoard', { ...at, useRole: true })}>
-            Materiál zase podle role
+            Dekor zase podle role
           </Act>
         </div>
       )}
+      <More label="Dekory z knihovny" testid="cm-board-palette">
+        <PaletteBar s={s} c={c} />
+      </More>
     </Section>
   );
 }

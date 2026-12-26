@@ -8,6 +8,7 @@ import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { cabinetSetCorpus, cabinetUpdate } from './edit.ts';
 import { cabinetAddFitting, cabinetRemoveFitting } from './fittings.ts';
 import { cabinetOf, corpusOf, GROUP } from './shared.ts';
+import { keepInPlace } from './underside-keep.ts';
 
 const KINDS = ['caster', 'foot', 'none'] as const;
 interface UndersideIn {
@@ -25,7 +26,7 @@ function lifted(model: Model, id: Id, lift: number, ctx: CommandContext): Model 
   const height = c.elevation + (c.corpus?.height ?? 0) - elevation;
   if (height < 100) fail('invalid', 'Na korpus by nezbyla výška – zadej nižší kolečka nebo nožky');
   const m = cabinetSetCorpus.run(model, { cabinetId: id, height, plinth: 0, plinthStyle: 'recessed' }, ctx);
-  return cabinetUpdate.run(m.model, { cabinetId: id, elevation }, ctx).model;
+  return keepInPlace(c, cabinetUpdate.run(m.model, { cabinetId: id, elevation }, ctx).model, id);
 }
 
 export const cabinetSetUnderside = defineCommand<UndersideIn>({
@@ -33,7 +34,7 @@ export const cabinetSetUnderside = defineCommand<UndersideIn>({
   label: 'Kolečka a nožky pod dno',
   description:
     'Postaví skříň cabinetId místo soklu na kolečka (kind caster) nebo viditelné nožky (foot) pod dnem: sokl zmizí, ' +
-    'korpus se zvedne o height a celková výška zůstane. count = 4 v rozích nebo 6. Opakovaně jen změní druh, výšku ' +
+    'korpus se zvedne o height, celková výška i ruční díly, výřezy a háčky zůstanou na místě. count = 4 v rozích nebo 6. Opakovaně jen změní druh, výšku ' +
     'a počet; none je odebere a skříň postaví na zem. Sokl vrátí cabinet.setCorpus › plinth. Na jinou desku než dno ' +
     'je cabinet.addFitting › caster / foot.',
   group: GROUP,

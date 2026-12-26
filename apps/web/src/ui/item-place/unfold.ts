@@ -2,6 +2,7 @@
 // boku“ a „Sedák mezi skříněmi“): zvolená nebo vybraná plocha, kterou pohled vidí jen z hrany nebo vůbec, a věci
 // mezi skříněmi.
 import {
+  boardPlaneView,
   editorSpot,
   faceHostIds,
   faceFrame,
@@ -18,8 +19,10 @@ import {
   type SpotView,
 } from '@bim-light/core';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
+import { menuOf } from '../../session/cabinet-menu.ts';
 import { cutCabinet } from '../../session/cabinet-cut.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
+import { faceOfBoard } from './face-names.ts';
 
 export type Unfold =
   | { readonly kind: 'row'; readonly key: string }
@@ -34,6 +37,14 @@ function seen(m: Model, c: Cabinet, view: SpotView, mount: FaceMount, bare: bool
   return spot?.seen === 'both' && spot.side === mount.side && hostKey(spot.host) === hostKey(mount.host);
 }
 
+/** Otevřená stránka Výřezy desky: deska čelem, když ji pohled vidí jen z hrany. */
+function holes(c: Cabinet, view: SpotView | '3d'): Unfold | null {
+  if (view === '3d' || menuOf(c).page !== 'vyrezy') return null;
+  const b = c.boards.find((x) => x.id === pickedBoardsOf(c.id)[0]);
+  if (!b || boardPlaneView(b) === view) return null;
+  return { kind: 'face', face: faceOfBoard(c, b), key: `vyrezy:${b.id}` };
+}
+
 export function unfoldOf(m: Model, c: Cabinet, view: SpotView | '3d', bare: boolean): Unfold | null {
   const t = placeToolOf(c.id);
   if (t) {
@@ -44,7 +55,7 @@ export function unfoldOf(m: Model, c: Cabinet, view: SpotView | '3d', bare: bool
   }
   const pick = pickedBoardsOf(c.id)[0];
   const it = pickedItem(m, pick);
-  if (!pick || !it) return null;
+  if (!pick || !it) return holes(c, view);
   if (itemKindOf(pick) === 'mezi') return { kind: 'row', key: pick };
   const mount = it.mount;
   if (mount?.kind !== 'face') return null;

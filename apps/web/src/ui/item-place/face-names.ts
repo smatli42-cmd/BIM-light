@@ -35,10 +35,13 @@ export function boardName(c: Cabinet, b: Board): string {
   return same.length > 1 ? `${name} ${same.findIndex((x) => x.id === b.id) + 1}` : name;
 }
 
-/** Je dílec krajní bok (ne příčka)? */
+/** Je dílec krajní bok (ne příčka)? Věci přidané na bok zvenku (polička, zrcadlo) se nepočítají. */
 const isEnd = (c: Cabinet, b: Board) => {
-  const k = cabinetBox(c);
-  return b.orientation === 'side' && (b.x < k.x + 1 || b.x + b.thickness > k.x + k.dx - 1);
+  if (b.orientation !== 'side') return false;
+  const own = c.boards.filter((x) => x.gen && x.orientation === 'side');
+  const all = own.length ? own : c.boards.filter((x) => x.orientation === 'side');
+  const [x0, x1] = [Math.min(...all.map((x) => x.x)), Math.max(...all.map((x) => x.x + x.thickness))];
+  return b.x < x0 + 1 || b.x + b.thickness > x1 - 1;
 };
 
 export function sideName(c: Cabinet, b: Board, side: MountSide): string {

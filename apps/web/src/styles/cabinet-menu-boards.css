@@ -1,0 +1,56 @@
+/* Menu nábytku, etapa 3: pole nástroje v ruce, seznam výřezů a štítky polí převzatých z dosavadního panelu. */
+.cm-job {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0 1.1rem 0.9rem;
+}
+.cm .cutouts {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cm .cutouts > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.cm .cutout-fields {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  font-weight: 400;
+}
+.cm .cutout-nudge {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, 2.4rem) minmax(0, 1fr);
+  gap: 0.3rem;
+  align-items: end;
+}
+.cab-r7-panel .cm .cutout-nudge > button {
+  min-width: 0;
+  padding: 0;
+}
+.cab-r7-panel .cm :is(.cutout-fields, .cm-popis) label,
+.cab-r7-panel .cm label.cm-popis {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.cab-r7-panel .cm :is(.cutout-fields, .cm-popis) :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}

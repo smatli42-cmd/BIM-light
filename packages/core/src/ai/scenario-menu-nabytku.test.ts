@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
 const P = 'maketa-menu-nabytku 1.3';
+const E3 = 'maketa-menu-nabytku 3.4–3.6';
 
 interface Row {
   id: string;
@@ -47,5 +48,43 @@ describe(`AI scénář: ${P}`, () => {
     const before = count();
     c.ai.call('cabinet.joinSpaces', { cabinetId, boardId: dividers[1] });
     expect(count()).toBe(before - 1);
+  });
+
+  it(`${E3}: háčky na bok, podpěra, výřez, kolečka a čalounění jedním příkazem jako klik v menu`, () => {
+    const c = start();
+    const [left] = room(c);
+    const cabinetId = must(
+      c.ai.call<string[]>('cabinet.create', {
+        ...{ wallId: left, point: { x: 200, y: 1500 } },
+        ...{ width: 900, height: 2000, depth: 500, plinth: 80 },
+      })[0],
+    );
+    const boards = () => must(c.ai.call<Row[]>('cabinet.list', { cabinetId })[0]).boards;
+    const [shelfId] = c.ai.call<string[]>('cabinet.addInside', {
+      ...{ cabinetId, kind: 'fixedShelf', point: { x: 450, z: 1200 } },
+    });
+    const side = must(boards().find((b) => b.orientation === 'side'));
+    const shelf = must(boards().find((b) => b.id === shelfId));
+    c.ai.call('cabinet.addFitting', {
+      ...{ cabinetId, kind: 'hook', host: side.id, side: 'left', count: 3, x: 80, z: 1600 },
+    });
+    c.ai.call('cabinet.addAccessory', {
+      ...{ cabinetId, kind: 'mirror', host: side.id, side: 'left', width: 300, height: 700, x: 100, z: 700 },
+    });
+    c.ai.call('cabinet.addFitting', {
+      ...{ cabinetId, kind: 'upholstery', host: side.id, side: 'right', thickness: 40 },
+      part: { template: 'upholstery-channels-v' },
+    });
+    c.ai.call('cutout.add', { cabinetId, boardId: shelf.id, shape: 'circle', x: 100, y: 100, width: 60 });
+    c.ai.call('cabinet.addBoard', {
+      ...{ cabinetId, role: 'carcass', name: 'podpěra', orientation: 'side', triangle: 'top-right' },
+      ...{ x: 440, y: 200, z: shelf.z - 250, length: 250, width: 250 },
+    });
+    const n = boards().length;
+    c.ai.call('cabinet.setUnderside', { cabinetId, kind: 'caster', height: 75 });
+    // Sokl zmizel, zrcadlo a podpěra zůstaly.
+    expect(boards().length).toBe(n - 1);
+    expect(boards().map((b) => b.role)).toContain('mirror');
+    expect(boards().map((b) => b.role)).not.toContain('plinth');
   });
 });

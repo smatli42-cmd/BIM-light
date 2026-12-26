@@ -98,7 +98,10 @@ export function paintJob(ctx: Ctx, to: Project, s: Session, id: Id): { readonly 
   paintMeasures(ctx, to, s, id, p);
   const pts = (p.solids.length ? p.solids.flat() : faceMiddle(s, p)).map(to);
   const mid = { x: avg(pts.map((q) => q.x)), y: avg(pts.map((q) => q.y)) };
-  if (p.label) drawSnapMarker(ctx, mid, p.label);
+  // Značka přichycení pod tělesem, ať popisek nezakryje míru ani náhled.
+  const low = Math.max(...pts.map((q) => q.y)) + 24;
+  ctx.textAlign = 'start';
+  if (p.label) drawSnapMarker(ctx, { x: mid.x, y: low }, p.label);
   if (p.problem) paintProblem(ctx, mid, p.problem);
   return { mount: p.problem ? { problem: p.problem } : p.command };
 }

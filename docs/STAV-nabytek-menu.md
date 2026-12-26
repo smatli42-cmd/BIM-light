@@ -31,6 +31,34 @@ Etapy 2 a 4 uživatel schválil 26. 12. 2026. Přepínač zůstává vypnutý a 
   se sám ukáže. Příkazy jsou dosavadní, přibyl parametr `materials` u `item.place` a `item.update` (potah jednoho kusu).
 - Ukázka `?ukazka=calouneny-panel&flags=nabytek-menu` (dva moduly, mezera, rozeta a noha v knihovně dílů).
 
+## Etapa 3 (26. 12. 2026): klik na desku – čalounění, doplňky, výřez, podpěra; Nastavit desku
+
+Ukázka `?ukazka=menu-desky&flags=nabytek-menu`. Formát dat se nezměnil.
+
+- **Jeden plán pro náhled i klik:** jádro `board-job/` (`planBoardJob`) vrátí těleso náhledu, míry od hran a příkaz, který klik
+  spustí. Web: úkon `job` v `session/item-place-tool.ts`, míry `board-job-draft.ts`, zápis `interaction/board-placer.ts`,
+  kresba `board-paint.ts`. Pohledy, přichycení a psaná čísla jsou společné s panelem z etapy 2.
+- **Panel:** `targets-job.ts` (co vezme klik do ruky), `job-fields.tsx` (deska, strana, míry), `board-pages.tsx`,
+  `set-board.tsx`, `set-fitting.tsx`, `set-soft.tsx`, `groups/soft.tsx`, `on-board.tsx`, `underside.tsx`.
+- **Jádro nově:** `cabinet.setUnderside` (kolečka, nožky), parametr `x` u `cabinet.addAccessory`. Ostatní příkazy jsou dosavadní.
+- **Rozvinutá deska** kreslí čárkovaně i výřezy a kování, které na ní už jsou; stránka Výřezy desky ji otevře sama.
+
+### Dosavadní pole → nové místo
+
+| Dosud | V novém panelu |
+| --- | --- |
+| Název, role, natočení, materiál včetně „podle role“ a „bez materiálu“, druh soklu | Nastavit desku › Název, role, natočení |
+| Délka, šířka, tloušťka, x, y, z | Nastavit desku › Rozměry, Poloha (výška nově nad podlahou) |
+| Odemknout, smazat | Nastavit desku dole a koš v hlavě; obnovit v Zámky a smazané díly |
+| Usazení čela, strana závěsu, výplň a profil čela | Nastavit čelo |
+| Mezera zdvojené desky, rozpětí police | Nastavit desku › Zdvojení, Na desce |
+| Kování na dílci (seznam, přidání, úchyty zrcadla) | Nastavit desku › Na desce; přidání Doplňky |
+| Výřezy (tvar, odstupy, šipky, míry, natočení), sifon, tvar z 2D kresby | Desky a tvary i Nastavit › Otvory a výřezy |
+| Obrys v Editoru 2D, zpět na obdélník, profily hran | Nastavit desku › Tvar a hrany |
+| Čalounění: vzor, pole, spára, rozteč, míry vzoru, pěna, odsazení, strana, materiály | Nastavit čalounění |
+| Kování: strana, počet, rozteč, délka, výška, poloha, tvar konzole | Nastavit kování |
+| Paleta dekorů s volbou Výběr / Čela / Role / Skříň | Nastavit desku › Dekory z knihovny |
+
 ## Etapa 4 (26. 12. 2026): nový kus obrázkem, stoly, lavice, pult, volná deska, židle
 
 Ukázka `?ukazka=lavice-pult&flags=nabytek-menu`. První kolo formát dat nemění, druhé (nohy stolu) ho mění společně s etapou 2 (175).
@@ -92,7 +120,7 @@ a stoly). *Výkres atypu* a *Kóty skříní po dílcích* se podle `docs/kontro
 9. **Do vnitřku se vkládá v pohledu Čelo**; zapnutí nástroje na něj samo přepne.
 10. **Zdvojit příčku** zdvojí všechny příčky téže řady: model drží zdvojení u celého dělení (formát dat se v etapě
     neměnil). Zdvojit jen jednu by chtělo změnu formátu.
-11. **Vzory čalounění a doplňky bez vybrané desky** jen řeknou, co nejdřív kliknout (klik rovnou na desku přidá etapa 3).
+11. **Vzory čalounění a doplňky bez vybrané desky** šly do etapy 3 jen s vybranou deskou; teď stačí klik na desku.
 
 Etapa 2:
 
@@ -116,6 +144,20 @@ Etapa 2:
 - **E2-10 Spojení kolem mezery:** volné skříně založí novou sestavu, volná se přidá k sestavě druhé, dvě sestavy se
   sloučí. Spojení i vložení je jeden krok Zpět.
 - **E2-11 Panel celý uvnitř skříně** (na příčce) se v pohledech na sestavu nekreslí; vybereš ho v seznamu nebo ve 3D.
+
+Etapa 3:
+
+- **E3-1 Vybraná deska a vzor nebo konzole:** použije se hned na ní. Háčky, lišta, zrcadlo, polička a výřez potřebují místo, proto se
+  deska rozvine a čeká na klik.
+- **E3-2 Přesah hrany** z makety je *Odsazení od hran* (od nuly výš); přesah přes desku jádro neumí.
+- **E3-3 Druhé čalounění na téže straně** program odmítne a řekne proč; vzor se mění v Nastavit. Nové má pěnu 40 mm.
+- **E3-4 Podpěra** jde jen pod vodorovnou desku, stojí u její zadní hrany a má tloušťku a materiál korpusu.
+- **E3-5 Kolečka a viditelné nožky** nahradí sokl a celková výška zůstane. Police, ruční díly, výřezy, háčky a panely zůstanou nad
+  podlahou, kde byly.
+- **E3-6 Výřez smí přes hranu** (zářez), jeho střed ale musí ležet na desce.
+- **E3-7 Vlastní obrys, profil hrany a výřez podle předmětu** dál chtějí vybranou desku: nemají místo, na které by se klikalo.
+- **E3-8 Výška desky** v Nastavit je nad podlahou, ne od spodku korpusu (liší se jen u kusů na kolečkách a závěsných).
+- **E3-9 Vnější a vnitřní strana boku** se pozná podle boků skříně; polička nebo zrcadlo zvenku už názvy nezmění.
 
 Etapa 4:
 
@@ -199,3 +241,17 @@ Etapa 2 (snímky `menu-nabytku-e2/` ve složce poznámek):
 | Umístěný díl: Míry, Na čem drží, Poloha, Otočení, Počet, Materiál | shoda | míry jsou ty, které má šablona dílu; navíc výběr *Kus* (jiná skříň) |
 | AI modeluje: K čemu díl bude, Popis, míry | shoda | místo *Přidat skicu* a *Vymodelovat* je *Zkopírovat zadání* (E2-8) |
 | Zásuvka v boku, vlastní předmět na desku | shoda | – |
+
+Etapa 3 (snímky vedle sebe `menu-nabytku-e3/vedle-*.png` ve složce poznámek):
+
+| Stav makety | Program | Odchylka a důvod |
+| --- | --- | --- |
+| Čalounění › Celá deska: vzor, pak plocha | shoda | po kliku na vzor navíc *Na čem drží* (jinak nejde vybrat stranu, kterou pohled nevidí); Ušák nemá předlohu, vzniká jako vlastní vzor od AI |
+| Nastavit čalounění: Vzor, Rozměry, Odsazení, Materiály | shoda | navíc spára mezi poli a *Další míry vzoru*, aby se neztratila dnešní pole |
+| Desky a tvary: Přidat desku, Upravit desku | shoda | – |
+| Náhled výřezu, háčků a podpěry | podle stylu makety | maketa ho nekreslí; stejný jako u čalouněného panelu |
+| Nastavit desku: Rozměry, Poloha, Vzhled, Název a role, zámek | shoda | Poloha má tři míry; *Hrana vpředu* je řádek Tvar a hrany (profil má každá strana); navíc Na desce, Otvory a výřezy |
+| Výřezy desky, Tvar a hrany | podle stylu makety | maketa je nekreslí |
+| Doplňky: Na desku zespodu, Na čelo a bok | shoda | vybraná deska skryje, co na ni nejde; navíc konzole od AI |
+| Nastavit háčky, lištu, konzoli | podle stylu makety | maketa je nekreslí; stejná pole jako dosud |
+| Sokl a nohy: Kolečka, Viditelné nožky | shoda | vlastní řada *Pod dno místo soklu*; zbytek skupiny je v dnešní podobě |

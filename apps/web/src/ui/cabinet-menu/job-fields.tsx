@@ -14,6 +14,7 @@ import { Num, Select } from '../cabinet-panel/fields.tsx';
 import { boardIdOf, boardOptions, faceOfBoard, sideOptions } from '../item-place/face-names.ts';
 import { Section, Tabs } from './parts.tsx';
 import { jobFits } from './targets-job.ts';
+import '../../styles/cabinet-menu-boards.css';
 
 type Field = readonly [key: string, label: string, unit?: string];
 const FIELDS: Readonly<Record<Exclude<DraftKey, 'soft'>, readonly Field[]>> = {
@@ -122,7 +123,7 @@ export function JobFields({ x: { s, c } }: { x: { readonly s: Session; readonly 
   if (!t?.job) return null;
   const aimed = t.job.kind !== 'support' && !(t.job.kind === 'fitting' && !draftKeyOf(t.job));
   return (
-    <div class="cm-dnes" data-testid="cm-job">
+    <div class="cm-job" data-testid="cm-job">
       {aimed && <OnBoard s={s} c={c} job={t.job} face={t.face} />}
       <Sizes s={s} c={c} job={t.job} />
     </div>

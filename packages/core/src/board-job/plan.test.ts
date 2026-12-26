@@ -10,6 +10,7 @@ import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { planBoardJob } from './plan.ts';
 import type { BoardJob, JobAim, JobPlan } from './types.ts';
+import type { Board } from '../cabinet/types.ts';
 import { undersideOf } from './underside.ts';
 
 const T = 'maketa-menu-nabytku 3.6';
@@ -192,5 +193,37 @@ describe('maketa-menu-nabytku 3.1: kolečka a nožky pod dno', () => {
     expect([t.c().elevation, top(), t.c().fittings?.length]).toEqual([120, 2000, 1]);
     t.f.run('cabinet.setUnderside', { cabinetId: t.id, kind: 'none' });
     expect([t.c().elevation, top(), undersideOf(t.c())]).toEqual([0, 2000, null]);
+  });
+
+  it('maketa-menu-nabytku 3.1: ruční deska, háčky, výřez a zamčený bok zůstanou nad podlahou, kde byly', () => {
+    const t = cab();
+    const by = (test: (b: Board) => boolean) => t.c().boards.find(test) as Board;
+    const left = by((b) => b.name === 'bok levý');
+    const run = (name: string, p: object) => t.f.run(name, { cabinetId: t.id, ...p });
+    run('cabinet.addAccessory', { kind: 'mirror', host: left.id, side: 'left', height: 600, x: 80, z: 900 });
+    run('cabinet.addFitting', { kind: 'hook', host: left.id, side: 'left', count: 2, x: 80, z: 1700 });
+    run('cutout.add', { boardId: left.id, shape: 'circle', x: 200, y: 500, width: 60 });
+    run('cabinet.setBoard', { boardId: left.id, length: left.length - 20 });
+    const mount = { kind: 'face', host: { board: [t.id, left.id] }, side: 'left', u: 200, v: 1300 };
+    const params = { width: 300, height: 300 };
+    const [panel] = t.f.run('item.place', { template: 'cushionPanel', mount, params }) as [string];
+    const state = () => {
+      const [c, side] = [t.c(), by((b) => b.id === left.id)];
+      const up = c.elevation;
+      return {
+        mirror: up + by((b) => b.role === 'mirror').z,
+        hook: up + (c.fittings?.find((f) => f.kind === 'hook')?.z ?? NaN),
+        cut: up + side.z + (side.cutouts?.[0]?.y ?? NaN),
+        top: up + side.z + side.width,
+        panel: up + side.z + ((t.f.model.items[panel]?.mount as { v?: number } | undefined)?.v ?? NaN),
+      };
+    };
+    const before = state();
+    run('cabinet.setUnderside', { kind: 'caster', height: 75 });
+    expect(state()).toEqual(before);
+    expect(by((b) => b.id === left.id)).toMatchObject({ locked: true, z: 0, width: 1925 });
+    run('cabinet.setUnderside', { kind: 'none' });
+    expect(state()).toEqual(before);
+    expect(by((b) => b.id === left.id)).toMatchObject({ z: 0, width: 2000 });
   });
 });

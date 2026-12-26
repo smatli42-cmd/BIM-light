@@ -73,7 +73,7 @@ function Hardware(p: P) {
         </Section>
       )}
       <Section title="Rozměry a místo">
-        <div class="cp-row2">
+        <div class="cp-row2 cm-popis">
           {sides.length > 0 && (
             <Select
               label={b.orientation === 'flat' ? 'U hrany' : 'Strana desky'}

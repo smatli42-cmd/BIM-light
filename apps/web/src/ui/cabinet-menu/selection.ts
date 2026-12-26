@@ -72,7 +72,7 @@ export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
       return 'Čalounění';
     case 'kovani': {
       const f = c.fittings?.find((x) => FITTING_PREFIX + x.id === ids[0]);
-      return f ? FITTING_NAMES[f.kind] : 'Kování';
+      return f ? upper(FITTING_NAMES[f.kind]) : 'Kování';
     }
     case 'panel':
     case 'dil':

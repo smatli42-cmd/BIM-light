@@ -74,6 +74,27 @@ Klikni v kresbě na přihrádku nebo díl. Panel nabídne jen to, co k němu pat
 *Všechno, co jde přidat* dole výběr zruší a vrátí celý přehled. Koš nahoře díl smaže, křížek zruší výběr.
 Esc postupně vypne nástroj, zavře stránku a zruší výběr.
 
+## Klik na desku: čalounění, doplňky, výřez, podpěra
+
+Vyzkoušej ve scéně [Klik na desku](ukazka:menu-desky). Desku nemusíš vybírat předem.
+
+1. Klikni na obrázek, třeba *Čalounění › Kosočtverce* nebo *Doplňky › Háčky*.
+2. Najeď na desku v pohledu Čelo, Řez, Půdorys nebo ve 3D. Pod kurzorem je náhled a míry od levé a horní hrany.
+3. Klikni. Hotová věc je vybraná v *Nastavit*, kde ji upravíš nebo smažeš.
+
+- **Přesně číslem:** napiš vzdálenost zleva, Tab, vzdálenost shora a Enter. C nabídne další přichycení, Alt ho vypne.
+- **Celá deska:** šest vzorů a tvoje vzory z AI. Vybraná deska se očalouní hned, pěnu, pole, rozteč, odsazení od hran,
+  potah a stranu změníš v *Nastavit*. Sklo a zrcadlo čalounit nejde.
+- **Doplňky na bok, příčku, záda i čelo:** háčky, věšáková lišta, zrcadlo, polička. *Na čem drží* vybere desku a stranu,
+  třeba vnitřní stranu boku; kresba ji ukáže rozvinutou. Hotové háčky a lištu dá jinam *Přesunout jinam*.
+- **Konzole a skryté trny** patří pod polici, místo si najdou samy. Tvar konzole vymodeluje i AI.
+- **Otvor nebo výřez:** obdélník nebo kruh. Na stránce *Výřezy desky* změníš míry, polohu, natočení a výřez smažeš.
+  Je tam i výřez pro sifon a výřez podle tvaru předmětu nakresleného v půdorysu.
+- **Tvar a hrany desky:** vlastní obrys v Editoru 2D (*Hotovo* vrátí zpět do skříně) a profil každé hrany.
+- **Trojúhelníková podpěra** stojí pod deskou u zadní hrany. Ve výpisu je jako podpěra.
+- **Kolečka, Viditelné nožky** ve skupině *Sokl a nohy* nahradí sokl. Skříň zůstane stejně vysoká a police, výřezy
+  i háčky zůstanou, kde byly.
+
 ## Čalouněný panel, sedák a díly rukou
 
 Vyzkoušej ve scéně [Čalouněný panel](ukazka:calouneny-panel).
@@ -113,7 +134,10 @@ a počtem pod sebou. *Vyměnit* dá na stejné místo jiný díl.
 - **Recepční pult:** pracovní výška, výška a hloubka zvýšené desky pro návštěvy.
 - **Přihrádka:** světlá šířka a výška. Změna posune příčku nebo pevnou polici, ostatní přihrádky se dopočítají.
   *Rovnoměrná* znamená, že se přihrádka dělí o zbytek s ostatními.
-- **Díl:** rozměry, poloha, role, dekor, výřezy a hrany. Ručně upravený díl drží zámek.
+- **Díl:** rozměry, poloha, dekor a řádky *Otvory a výřezy*, *Tvar a hrany*, *Název, role, natočení*. *Na desce* vypíše, co
+  na dílu drží. Ručně upravený díl drží zámek, *Odemknout* ho vrátí pravidlům skříně. Smazaný díl vrátí *Zámky a smazané
+  díly* u celého kusu.
+- **Čalounění a kování:** vzor, míry, strana desky, potah, u konzole tvar.
 
 ## Židle, křeslo a jiný předmět
 
@@ -122,5 +146,6 @@ osazení na desku).
 
 Příkazy pro AI: `cabinet.createFromTemplate`, `cabinet.createTable`, `cabinet.setTable`, `cabinet.setKit`,
 `cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`,
+`cabinet.addFitting`, `cabinet.updateFitting`, `cabinet.addAccessory`, `cabinet.setUnderside`, `cutout.add`,
 `item.place`, `item.update`, `item.array`, `item.fillFace`, `item.mirrorOnFace`.
 Ostatní o skříni: [Nábytek na míru](napoveda:nabytek).

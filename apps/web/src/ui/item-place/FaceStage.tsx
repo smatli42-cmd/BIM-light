@@ -17,6 +17,7 @@ import type { Session } from '../../session/session.ts';
 import { DimH, DimV, L, R, Txt } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { cabinetName, faceTitle } from './face-names.ts';
+import { FaceMarks } from './face-marks.tsx';
 import { faceMap, faceView } from './face-surface.ts';
 import { SurfaceStage } from './SurfaceStage.tsx';
 
@@ -103,6 +104,7 @@ function Picture(p: { m: Model; own: string; face: Face; at: Place; w: number })
       {joints(m, face).map((b, i) => (
         <L key={i} x1={X(b.a.x)} y1={Y(b.a.y)} x2={X(b.b.x)} y2={Y(b.b.y)} c="d-hid" />
       ))}
+      <FaceMarks m={m} face={face} at={(q) => ({ x: X(q.x), y: Y(q.y) })} />
       {before(m, face).map((r) => (
         <g key={r.name}>
           <R x={X(r.x0)} y={Y(r.z1)} w={(r.x1 - r.x0) * at.k} h={(r.z1 - r.z0) * at.k} c="d-bd" />

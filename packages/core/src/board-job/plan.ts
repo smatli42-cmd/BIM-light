@@ -163,7 +163,8 @@ function support(i: In, j: SupportJob): Made {
     ...place(r),
     spans: r.spans.filter((s) => s.key === 'left'),
     guides: r.guides.filter((g) => g.axis === 'u'),
-    label: r.guides.some((g) => g.axis === 'u') ? r.label : null,
+    // Jen vodorovné přichycení: výška podpěry je daná deskou.
+    label: r.guides.some((g) => g.axis === 'u') ? (r.label?.split(', ')[0] ?? null) : null,
     command: { name: 'cabinet.addBoard', params: { cabinetId: c.id, ...board } },
     solids: [wedgeSolid(m, c, [x, x + t], tri)],
   };
