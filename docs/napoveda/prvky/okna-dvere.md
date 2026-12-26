@@ -179,7 +179,6 @@ Značka otevírání v pohledu: obě čáry vycházejí z rohů u pantů a sbíh
 i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj – mají typ čáry nastavitelný zvlášť).
 
 **Ve 3D** jsou kličky oken a kliky dveří vidět vždy, bez ohledu na styl; polohu a druh určuje otevírání a kování typu.
-Vyzkoušej na [ukázce otevírání oken](ukazka:okna-otevirani).
 Ve Studii i v Projektu se kreslí všechny značky; volba stylu **Jen hlavní směr** (u položky Směr otevírání
 v pohledu) nechá u otvíravě-sklopného okna jen značku z boku.
 
