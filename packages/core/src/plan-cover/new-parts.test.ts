@@ -1,12 +1,15 @@
 // Zakrývání v půdorysu a díly z etapy 7 menu nábytku (výklop, LED pásek, nohy a podnož z AI, šikmé nohy stolu):
 // zakrývají a jsou zakrývané jako ostatní dílce (STAV-zakryvani-pudorys 1).
 import { beforeAll, describe, expect, it } from 'vitest';
+import { drawCabinets } from '../cabinet/draw-view.ts';
 import { cabinetSolids } from '../cabinet/solids.ts';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
+import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { buildSample } from '../samples/build.ts';
+import { SLIDING_DOORS_SCENE } from '../samples/scenes-posuvne-dvere.ts';
 import { FLAPS_LEGS_SCENE } from '../samples/scenes-vyklopy-nohy.ts';
 import { loadTestKernel } from '../testing/solid-kernel.ts';
 import { drawView } from '../view/draw-view.ts';
@@ -23,6 +26,10 @@ beforeAll(async () => {
   m = buildSample(FLAPS_LEGS_SCENE, sequentialIds());
   viewId = Object.keys(m.views)[0] ?? '';
 });
+const must = <T>(x: T | undefined): T => {
+  if (x === undefined) throw new Error('Chybí očekávaná hodnota');
+  return x;
+};
 const marked = (mark: string) => {
   const c = Object.values(m.cabinets).find((x) => x.mark === mark);
   if (!c) throw new Error(`Ukázka nemá ${mark}`);
@@ -68,5 +75,23 @@ describe(`${S}: nové díly z etapy 7`, () => {
     expect(roles(x, k1.id).every((r) => r.startsWith('otevírání'))).toBe(true);
     expect(view && coverRow(x, view, h1.id)?.state).toBe('covered');
     expect(roles(x, h1.id).filter((r) => r.startsWith('otevírání'))).toHaveLength(1);
+  });
+});
+
+describe('STAV-zakryvani-pudorys 14: posuvné dveře', () => {
+  it('STAV-zakryvani-pudorys 14 / osy kolejí, kolejnice a šipky zůstanou i u horní skříně', () => {
+    const x = buildSample(SLIDING_DOORS_SCENE, sequentialIds());
+    const plan = must(Object.values(x.views)[0]);
+    const style = must(Object.values(x.display.styles).find((s) => s.name === 'Nábytek'));
+    const view = { ...plan, styleId: style.id };
+    const model = { ...x, views: { ...x.views, [view.id]: view } };
+    const marks = (list: readonly Primitive[]) =>
+      list
+        .filter((p) => /^(kolej|kolejnice|posun) /.test(p.source.role))
+        .map((p) => `${p.source.elementId} ${p.source.role}`)
+        .sort();
+    const own = marks(drawCabinets(model, view));
+    expect(own.length).toBeGreaterThan(10);
+    expect(marks(drawView(model, view.id).primitives)).toEqual(own);
   });
 });

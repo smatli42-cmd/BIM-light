@@ -35,7 +35,7 @@ sklo nezakrývá; stejná výška a dotyk nic; natočené kusy skutečným tvare
   dílů. `fills.ts` – výplně a šrafy po dílech, ne podle výšky celého kusu.
 - Značka 2D s volbou *Podle výšky* nebo *Vždy vespod* se kreslí s nábytkem (`plan-cover/draw.ts`), jinak jako dosud po něm.
 - Styl: `furniture.covered`, `furniture.above`, `furniture.glass`. Data: nepovinné `planOrder` u skříně, předmětu,
-  typu předmětu, pracovní desky a značky 2D (u ní i `planHeight`), `SCHEMA_VERSION` 177. Příkazy
+  typu předmětu, pracovní desky a značky 2D (u ní i `planHeight`), `SCHEMA_VERSION` 178. Příkazy
   `furniture.setPlanOrder`, `symbol.update`, dotaz `furniture.planCover`.
 
 ## Rychlost (posun jednoho kusu, medián, měřeno místně 26. 12. 2026)
@@ -69,13 +69,12 @@ výpočet je asi 6× delší a opakuje se po změně typu nebo materiálu.
 9. **Kulatý a tvarovaný kus** má v Projektu skutečný obrys; dosud se kreslil obdélník kolem něj a zakrývání by na něj
    nesedělo.
 10. **Digestoř** měla čárkovanou čáru napevno v šabloně, teď o ní rozhoduje volba stylu pro horní kusy.
-11. **Formát 177**, ne 178 podle zadání: hlídač dovolí jen +1 proti `main` (tam je po etapě 7 formát 176). Kdo se bude
-   slučovat později, přečísluje.
-
+11. **Formát 178**: 177 mají posuvné dveře, které šly do `main` dřív.
 12. **Výchozí výška značky 2D** při *Podle výšky* je 450 mm (sedák); značka zakrývá obrysem uzavřených čar a výplní,
     jinak obalem všech čar. Vůči rovině řezu se neposuzuje a pod vyšším kusem zmizí i její text. S touto
     volbou se kreslí v pořadí nábytku, tedy i pod stěnami; přes ně jde jen *Vždy navrchu*.
 13. **Skříň a pracovní deska typ nemají**, proto u nich *Podle typu* není.
+14. **Posuvné dveře:** osy kolejí, dolní kolejnice a šipky posunu jsou značka otevírání, nezakrývají se.
 
 ## Zbývá
 
