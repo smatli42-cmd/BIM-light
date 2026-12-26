@@ -117,17 +117,3 @@
 .fp-root .wnp-labels :is(button.link, label) {
   font-size: var(--fs-sm);
 }
-
-/* Slovo „mezerník“ v návodu: klik udělá totéž co klávesa. */
-.fp-root .wnp-key {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.fp-root .wnp-key:hover {
-  text-decoration: underline;
-}

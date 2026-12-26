@@ -15,9 +15,10 @@ import { NumField } from '../field-picture/NumField.tsx';
 import { panelStore } from '../field-picture/panel-memory.ts';
 import { Pick, Row } from '../field-picture/parts.tsx';
 import { Preview } from '../field-picture/Preview.tsx';
+import { Icon } from '../icons/Icon.tsx';
 import { Check } from '../type-editor/shell/inputs.tsx';
 import { sampleType } from '../window-picture/tiles.ts';
-import { Head, Sections, TypeField, type PanelSection, type TypeOptions } from './parts.tsx';
+import { Head, Sections, TileRow, TypeField, type PanelSection, type TypeOptions } from './parts.tsx';
 import { ANCHORS, STATUS, typeGroups, typeParam } from './PieceSection.tsx';
 import { shownType, sizeText, type NewKind } from './pieces.ts';
 import { typeSection } from './TypeSection.tsx';
@@ -107,20 +108,22 @@ function WallFields({ s, kind, type }: { s: Session; kind: WindowKind; type: Win
         </Row>
       )}
       <StatusRow s={s} />
-      <p class="fp-note">
-        Klikni na stěnu. Strana kurzoru určí, kam se otevírá;{' '}
+      <TileRow label="Otevírání" note="mezerník" k="op" v="el">
         <button
           type="button"
-          class="wnp-key"
+          class="fp-tile"
           data-testid="new-window-mirror"
           aria-pressed={u.mirror}
-          title="Zrcadlit levé ↔ pravé"
+          title="Zrcadlit levé ↔ pravé – mezerník"
           onClick={() => ((u.mirror = !u.mirror), s.changed())}
         >
-          mezerník
-        </button>{' '}
-        zrcadlí.
-      </p>
+          <span class="fp-tile-pic wnp-flip">
+            <Icon name="mirror" size={26} />
+          </span>
+          <span class="fp-tile-name">zrcadlit</span>
+        </button>
+      </TileRow>
+      <p class="fp-note">Klikni na stěnu. Strana kurzoru určí, kam se otevírá.</p>
     </>
   );
 }
