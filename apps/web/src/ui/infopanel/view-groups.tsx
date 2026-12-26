@@ -1,7 +1,14 @@
 // Skupiny info boxu pohledu (revize rozhraní R5, maketa var. A): Vrstvy a kóty (i Nastavení kót), Co jde
 // vybrat (štítky), Popsat najednou a Kontrola jako řádky-odkazy. Volají tytéž příkazy a dotazy jako dřív
 // (wallTag.tagAll, label.addAll, model.check, model.integrity).
-import { activeAnnotationLayer, styleOfView, type Id } from '@bim-light/core';
+import {
+  activeAnnotationLayer,
+  openingDimOptions,
+  openingsWithoutLevels,
+  styleOfView,
+  type Id,
+} from '@bim-light/core';
+import { useMemo } from 'preact/hooks';
 import { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -120,11 +127,34 @@ export function PickGroup({ s }: { s: Session }) {
   );
 }
 
+/** Výškové kóty parapetů a nadpraží všech oken a dveří řezu; bez nekótovaného otvoru řádek není. */
+function OpeningLevelsLink({ s, sectionId }: { s: Session; sectionId: Id }) {
+  const sec = s.model.sections[sectionId];
+  const missing = useMemo(() => (sec ? openingsWithoutLevels(s.model, sec) : []), [s.model, sec]);
+  if (!sec || !missing.length) return null;
+  const run = () => {
+    const shown = openingDimOptions(s.model.display, sec).levels;
+    if (s.run('levelDim.openings', { sectionId }).ok && !shown)
+      s.toast('Kóty jsou vložené, ale styl tohoto řezu výškové kóty otvorů nekreslí.');
+  };
+  return (
+    <Link
+      icon="level-dim"
+      testid="section-opening-levels"
+      title="Doplní výškové kóty parapetu a nadpraží všem oknům a dveřím, které je v tomto řezu ještě nemají"
+      onClick={run}
+    >
+      Okótovat parapety a nadpraží
+    </Link>
+  );
+}
+
 /** Popsat najednou v řezu / pohledu: popiska nábytku, který je v něm vidět. */
 function SectionLabelGroup({ s, sectionId }: { s: Session; sectionId: Id }) {
   return (
     <Group s={s} k="popis" icon="comp-tag" title="Popsat najednou" sum="okna, dveře, nábytek">
       <SectionLabelParts s={s} sectionId={sectionId} />
+      <OpeningLevelsLink s={s} sectionId={sectionId} />
       <Link
         icon="cabinet"
         testid="section-furniture-labels"

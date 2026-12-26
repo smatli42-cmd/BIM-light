@@ -98,3 +98,15 @@ export function sectionOpenings(model: Model, s: Section): { id: Id; at: Opening
     return at ? [{ id: o.id, at }] : [];
   });
 }
+
+/** Otvory viditelné v řezu, kterým chybí výšková kóta parapetu nebo nadpraží. */
+export function openingsWithoutLevels(model: Model, s: Section): Id[] {
+  const has = new Set(
+    Object.values(model.levelDims).flatMap((d) =>
+      d.sectionId === s.id && d.ref.kind === 'opening' ? [`${d.ref.openingId}:${d.ref.edge}`] : [],
+    ),
+  );
+  return sectionOpenings(model, s).flatMap(({ id }) =>
+    has.has(`${id}:sill`) && has.has(`${id}:head`) ? [] : [id],
+  );
+}
