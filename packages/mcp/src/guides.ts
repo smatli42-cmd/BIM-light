@@ -26,7 +26,8 @@ export const PART_GUIDE =
   'Vlastní podnož stolu nebo podpěra police z 3D předmětu: cabinet.partTemplates vypíše hotové i vzorové (rám X, ' +
   'lichoběžníkový rám, ohýbaná konzole); novou slož podle itemTemplate.language › furnitureParts (mounts ' +
   '["tableBase"] / ["shelfSupport"], takes = převzaté míry) → cabinet.setTable { basePart: { template }, ' +
-  'baseCount } nebo cabinet.addFitting / updateFitting { part: { template } }; náraz do dílců hlásí ' +
+  'baseCount } (nohu mounts ["leg"] cabinet.setTableLeg { part }, pod skříň a lavici cabinet.setUnderside ' +
+  '{ kind: "foot" nebo "base", part }) nebo cabinet.addFitting / updateFitting { part: { template } }; náraz do dílců hlásí ' +
   'cabinet.check (partClash). Čalounění na desku (sedák, opěrák, čelo postele, dvířka, stěnový panel): ' +
   'cabinet.addFitting { kind: "upholstery", host: dílec, part: { template: "upholstery-diamonds" }, side, inset, ' +
   'cols, rows }; vlastní vzor = šablona s mounts ["upholstery"] a tvarem cushion.';

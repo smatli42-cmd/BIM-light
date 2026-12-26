@@ -35,6 +35,10 @@ export interface TableBar {
   readonly profileId?: Id;
   /** Natočení profilu (°). */
   readonly roll?: number;
+  /** Sklon (°), šířka paty (mm) a tvar nohy z AI; `typeId` null = noha z profilu, i když ostatní mají tvar z AI. */
+  readonly tilt?: number;
+  readonly tip?: number;
+  readonly typeId?: Id | null;
 }
 
 export interface TableParams {
@@ -58,6 +62,12 @@ export interface TableParams {
   readonly insetSide?: number;
   /** Natočení profilu všech nohou (°); chybí = 0. */
   readonly legRoll?: number;
+  /** Sklon nohou od svislé (°): pata stojí na místě, vršek se nakloní ke středu stolu; chybí = svislé. */
+  readonly legTilt?: number;
+  /** Šířka nohy u podlahy (mm, delší strana průřezu) – kuželová noha; chybí = stejná jako nahoře. */
+  readonly legTip?: number;
+  /** Tvar nohou ze šablony nohy nábytku (AI); profil pak platí jen pro luby. */
+  readonly legTypeId?: Id;
   /** Profil lubů, je-li jiný než profil nohou. */
   readonly railProfileId?: Id;
   /** Natočení profilu lubů (°); chybí = delší stranou na výšku. */

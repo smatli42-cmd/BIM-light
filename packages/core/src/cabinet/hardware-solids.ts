@@ -46,7 +46,7 @@ export function hardwareSolids(model: Model, c: Cabinet, cut: CabinetCut): Cabin
   return [
     ...handles.flatMap((h) => customHandleSolids(model, f, h)),
     ...handles.flatMap((h) =>
-      h.custom || !h.box ? [] : shaped(`handle:${h.frontId}`, handleParts(h.kind, h.box), [h.box]),
+      h.custom || !h.box ? [] : shaped(`handle:${h.frontId}`, handleParts(h.kind, h.box, h.low), [h.box]),
     ),
     ...slidingTracks(c).flatMap((r) => boxed(r.id, r.box)),
     ...fittingItems(c).flatMap((it) => {

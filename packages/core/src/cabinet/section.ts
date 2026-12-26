@@ -37,7 +37,9 @@ import { isShapedBoard } from './board-outline.ts';
 import { isProfilePartId } from './profile-part.ts';
 import { isPathPartId } from './slat-clad.ts';
 import type { Vec3 } from '../covering/frame.ts';
-import type { Cabinet } from './types.ts';
+import { flapOf } from './door-types.ts';
+import { flapSwing } from './flap.ts';
+import type { Board, Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
 import { trimmedSolids } from '../item/mesh-place.ts';
 import { nicheFrames } from './niche-marks.ts';
@@ -196,6 +198,14 @@ function wholeBoards(solids: readonly CabinetSolid[]): Map<string, CabinetSolid>
  * Úhlopříčky otevírání na čele dvířek, které je k pozorovateli: obě čáry vycházejí z rohů na straně pantů
  * a sbíhají se uprostřed strany úchytky (připomínka uživatele 2026-12-11).
  */
+/** Dráha otevření výklopu v řezu vedeném napříč dvířky; jiný směr nebo řez mimo dvířka = null. */
+function flapInSection(f: SectionFrame, cf: ReturnType<typeof cabinetFrame>, b: Board): Vec2[] | null {
+  const k = boardBox(b);
+  const [a, z] = [k.x, k.x + k.dx].map((x) => at(f, toPlan(cf, x, k.y)));
+  if (!a || !z || Math.abs(a.u - z.u) > k.dx / 100 || a.d * z.d > 0) return null;
+  return flapSwing(b, (y, h) => ({ x: at(f, toPlan(cf, k.x, y)).u, y: cf.z0 + h }));
+}
+
 function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const cf = cabinetFrame(model, c);
   const u = (p: Vec3) => at(f, p).u;
@@ -204,6 +214,9 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
     const wing = isSlideWing(b);
     if (!wing && b.role !== 'door' && b.role !== 'drawerFront') return [];
     const k = boardBox(b);
+    const flap = b.role === 'door' && flapOf(b);
+    const swing = flap && flapInSection(f, cf, b);
+    if (swing) return [line(swing, stroke, c.id, `otevírání ${b.id}`)];
     const front = at(f, toPlan(cf, k.x + k.dx / 2, k.y)).d;
     const back = at(f, toPlan(cf, k.x + k.dx / 2, k.y + k.dy)).d;
     // Čelo musí mířit k pozorovateli (dvířka z boku nebo zezadu značku nemají).
@@ -231,9 +244,11 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
       return [mark([pt(ul, l[0]), pt(ur, r[1])]), mark([pt(ul, l[1]), pt(ur, r[0])])];
     }
     // Čelo spotřebiče bez strany závěsu (myčka, S2) je sklopné: čáry z dolních rohů, vrchol nahoře uprostřed.
-    if (tiltFront(c, b)) {
+    // Výklop nahoru (E7) zrcadlově: z horních rohů, vrchol dole uprostřed u úchytky.
+    if (flap || tiltFront(c, b)) {
       const [l, r] = [zAt(ul), zAt(ur)];
       const top = zAt((ul + ur) / 2);
+      if (flap === 'top') return [mark([pt(ul, l[1]), pt((ul + ur) / 2, top[0]), pt(ur, r[1])])];
       return [mark([pt(ul, l[0]), pt((ul + ur) / 2, top[1]), pt(ur, r[0])])];
     }
     // Varianta A (pokyn uživatele 2026-12-11): čáry z rohů u pantů, vrchol uprostřed strany úchytky.

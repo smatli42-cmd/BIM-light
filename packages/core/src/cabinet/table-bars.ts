@@ -1,12 +1,13 @@
 // Nohy a luby stolu s podnoží z profilu (atyp A4, etapa 4 nohy): čtyři rohové nohy a u rámu obvodové luby
 // z pravidla, k nim nohy a luby přidané a upravené zvlášť (table.ts › bars). Lub vede od nohy k noze na tupo; noha pod
-// lubem je o jeho výšku kratší. Dráha nohy má dva body, šikmá noha je přidá sem.
+// lubem je o jeho výšku kratší. Dráha nohy má dva body: patu a vršek (šikmá noha, table-leg-shape.ts).
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { profileSize } from '../profile/profile.ts';
 import type { ProfileDef } from '../profile/types.ts';
+import { headAxes, lean, legSize, legTypeOf, taperOf } from './table-leg-shape.ts';
 import { barSize, CORNERS, legAxes, placed, underTop, type BarSize } from './table-bar-place.ts';
 import type { ShapedTable, TableBar } from './table.ts';
 
@@ -20,6 +21,9 @@ export interface BarShape {
   readonly profileId: Id;
   readonly roll: number;
   readonly path: readonly Vec3[];
+  /** Měřítko průřezu u podlahy a noha z AI (table-leg-shape.ts). */
+  readonly taper?: number;
+  readonly typeId?: Id;
   /** Noha: průřez v půdorysu; lub: šířka a výška průřezu. */
   readonly size: BarSize;
 }
@@ -45,7 +49,10 @@ export function barRoll(p: ShapedTable, kind: BarKind, prof: ProfileDef, own?: T
 }
 
 interface Leg extends BarShape {
+  /** Osa pod deskou (u šikmé nohy jinde než pata). */
   readonly at: Vec2;
+  /** Posun osy k středu stolu na 1 mm výšky. */
+  readonly lean: Vec2;
 }
 
 function legsOf(m: Model, p: ShapedTable, top: number): Leg[] {
@@ -55,18 +62,35 @@ function legsOf(m: Model, p: ShapedTable, top: number): Leg[] {
     const prof = profileOf(m, p, 'leg', b);
     if (!prof) return [];
     const roll = barRoll(p, 'leg', prof, b);
-    const size = barSize(prof, roll);
+    const size = legSize(m, p, prof, roll, top, b);
     const { xs, ys } = legAxes(p, size);
     const corner = CORNERS[key];
     const x = b?.x ?? { side: corner?.[0] ?? ('mid' as const) };
     const y = b?.y ?? { side: corner?.[1] ?? ('mid' as const) };
     const raw = { x: placed(x, p.width, xs, size.w), y: placed(y, p.depth, ys, size.h) };
-    const at = b?.x || b?.y ? underTop(p, raw, size) : raw;
+    const foot = b?.x || b?.y ? underTop(p, raw, size) : raw;
+    const l = lean(p, foot, top, b);
+    const at = { x: foot.x + l.x * top, y: foot.y + l.y * top };
     const path = [
-      { ...at, z: 0 },
+      { ...foot, z: 0 },
       { ...at, z: top },
     ];
-    return [{ key, kind: 'leg' as const, name: 'noha', profileId: prof.id, roll, path, size, at }];
+    const [taper, typeId] = [taperOf(p, prof, b), legTypeOf(p, b)];
+    const shape = { ...(taper && { taper }), ...(typeId && { typeId }) };
+    return [
+      {
+        key,
+        kind: 'leg' as const,
+        name: 'noha',
+        profileId: prof.id,
+        roll,
+        path,
+        size,
+        at,
+        lean: l,
+        ...shape,
+      },
+    ];
   });
 }
 
@@ -88,8 +112,8 @@ function railShape(m: Model, p: ShapedTable, top: number, key: string, ends: (z:
   return [{ key, kind: 'rail' as const, name, profileId: prof.id, roll, path, size } satisfies BarShape];
 }
 
-/** Bod na líci nohy na cestě od její osy k `to`. */
-function legFace(leg: Leg, to: Vec2): Vec2 {
+/** Bod na líci nohy na cestě od její osy k `to`; k šikmé noze lub výšky `h` dojde i dolní hranou. */
+function legFace(leg: Leg, to: Vec2, h: number): Vec2 {
   const [dx, dy] = [to.x - leg.at.x, to.y - leg.at.y];
   const n = Math.hypot(dx, dy) || 1;
   const [ux, uy] = [dx / n, dy / n];
@@ -97,7 +121,8 @@ function legFace(leg: Leg, to: Vec2): Vec2 {
     Math.abs(ux) > 1e-9 ? leg.size.w / 2 / Math.abs(ux) : Infinity,
     Math.abs(uy) > 1e-9 ? leg.size.h / 2 / Math.abs(uy) : Infinity,
   );
-  return { x: leg.at.x + ux * t, y: leg.at.y + uy * t };
+  const back = Math.max(0, (ux * leg.lean.x + uy * leg.lean.y) * h);
+  return { x: leg.at.x + ux * (t - back), y: leg.at.y + uy * (t - back) };
 }
 
 function frameRails(m: Model, p: ShapedTable, legs: readonly Leg[], top: number): BarShape[] {
@@ -105,7 +130,7 @@ function frameRails(m: Model, p: ShapedTable, legs: readonly Leg[], top: number)
   return Object.entries(FRAME_RAILS).flatMap(([key, [ka, kb]]) => {
     const [a, b] = [ka, kb].map((k) => legs.find((l) => l.key === k));
     if (!a || !b || (p.base !== 'frame' && !own.has(key))) return [];
-    return railShape(m, p, top, key, () => [legFace(a, b.at), legFace(b, a.at)]);
+    return railShape(m, p, top, key, (z) => [legFace(a, b.at, z.h), legFace(b, a.at, z.h)]);
   });
 }
 
@@ -124,7 +149,7 @@ function railEnd(
   const leg = legs.find(
     (l) => Math.abs(l.at[u] - at) < (l.size[su] + z.w) / 2 && Math.abs(l.at[v] - line) < l.size[sv] / 2 + 5,
   );
-  if (leg) return leg.at[v] + (o.dir * leg.size[sv]) / 2;
+  if (leg) return leg.at[v] + o.dir * (leg.size[sv] / 2 - Math.max(0, o.dir * leg.lean[v] * z.h));
   const [a, b] = [edge?.path[0], edge?.path[1]];
   if (!edge || !a || !b) return line;
   const k = (at - a[u]) / (b[u] - a[u] || 1);
@@ -136,7 +161,7 @@ interface End {
 }
 
 function addedRails(m: Model, p: ShapedTable, legs: readonly Leg[], frame: readonly BarShape[], top: number) {
-  const { xs, ys } = legAxes(p, legs.find((l) => CORNERS[l.key])?.size ?? { w: 40, h: 40 });
+  const { xs, ys } = headAxes(p, legs.find((l) => CORNERS[l.key])?.size ?? { w: 40, h: 40 }, top);
   const edge = (k: string) => frame.find((r) => r.key === `rail:${k}`);
   return (p.bars ?? [])
     .filter((b) => barKind(b.key) === 'rail' && !FRAME_RAILS[b.key])
@@ -172,7 +197,9 @@ function shortened(leg: Leg, rails: readonly BarShape[], top: number): Leg {
   });
   if (CORNERS[leg.key] || !over.length) return leg;
   const z = top - Math.max(...over.map((r) => r.size.h));
-  return { ...leg, path: leg.path.map((q, i) => (i ? { ...q, z } : q)) };
+  const down = top - z;
+  const end = { x: leg.at.x - leg.lean.x * down, y: leg.at.y - leg.lean.y * down, z };
+  return { ...leg, path: leg.path.map((q, i) => (i ? end : q)) };
 }
 
 /** Všechny nohy a luby stolu pod deskou (`top` = její spodní líc) bez smazaných. */
@@ -184,13 +211,5 @@ export function tableBars(m: Model, p: ShapedTable, top: number, removed: Readon
   const tall = all.filter(keep).filter((l) => shortened(l, frame, top) === l);
   const rails = [...frame, ...addedRails(m, p, tall, frame, top).filter(keep)];
   const legs = all.filter(keep).map((l) => shortened(l, rails, top));
-  return [...legs, ...rails].map(({ key, kind, name, profileId, roll, path, size }) => ({
-    key,
-    kind,
-    name,
-    profileId,
-    roll,
-    path,
-    size,
-  }));
+  return [...legs.map(({ at: _at, lean: _lean, ...leg }): BarShape => leg), ...rails];
 }

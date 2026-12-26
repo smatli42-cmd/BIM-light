@@ -20,7 +20,7 @@ export interface SoftJob {
 /** Kování: háčky a lišta na místo kliknutí, konzole, trny, kolečka a nožky na celou desku. */
 export interface FittingJob {
   readonly kind: 'fitting';
-  readonly fitting: Exclude<FittingKind, 'upholstery' | 'mirrorClip'>;
+  readonly fitting: Exclude<FittingKind, 'upholstery' | 'mirrorClip' | 'led' | 'base'>;
   /** Vlastní tvar konzole: id šablony nebo klíč vzoru. */
   readonly template?: string;
   readonly count?: number;

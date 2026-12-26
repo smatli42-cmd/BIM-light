@@ -114,7 +114,7 @@ export const itemTemplateSetInfo = defineCommand<{
     'Změní údaje vlastní šablony: markPrefix (předpona značky typu, ST → ST1), function (funkce předmětu), mounts ' +
     '(kam se dá uložit, první je výchozí), seating (osazení do desky: { kinds, above, maxAbove, rim }, null = bez; ' +
     'jen s mounts faceTop) a description. K čemu předmět slouží: mounts ["front"] = úchytka čela, ["tableBase"] = ' +
-    'podnož stolu, ["shelfSupport"] = podpěra police, ["upholstery"] = čalounění desky (funkce se sama nastaví na kování, návratem na jiné uložení na ' +
+    'podnož stolu nebo skříně, ["leg"] = noha nábytku, ["shelfSupport"] = podpěra police, ["upholstery"] = čalounění desky (funkce se sama nastaví na kování, návratem na jiné uložení na ' +
     'nábytek); takes { width, depth, height = klíč míry, count 1 | 2 } = co díl převezme od stolu, police nebo desky, ' +
     'null = podle názvů měr. Název mění itemTemplate.rename.',
   group: GROUP,

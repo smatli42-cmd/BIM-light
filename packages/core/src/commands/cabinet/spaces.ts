@@ -20,6 +20,7 @@ import { copies, withRail } from '../../cabinet/space-copies.ts';
 import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
+  HINGE_DOC,
   DOOR_OVERLAYS,
   MAX_DRAWERS,
   SPACE_FRONTS,
@@ -174,7 +175,7 @@ export const cabinetSetSpace = defineCommand<{
   label: 'Obsah přihrádky',
   description:
     'Obsah přihrádky path: počet nastavitelných polic shelves, z toho navíc výsuvné police pullOuts (na výsuvech, dole; bez pevné police), čelo front (none = otevřená, door = dvířka, ' +
-    'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge, ' +
+    'doors = pár dvířek, filler = výplň bez otevírání, drawers = zásuvky), u jedněch dvířek závěs hinge (left, right, top = výklop nahoru, bottom = sklopná dvířka), ' +
     'u zásuvek jejich počet drawers (výchozí 3), nestejné zásuvky drawerHeights = poměry výšek čel odspodu ' +
     '([2, 1, 1] = spodní dvojnásobná, počet z délky pole; null = zase stejné), délka výsuvu drawerDepth (250–650 po 50, null = podle hloubky) a druh pantu čela overlay (full = naložený přes bok, half = ' +
     'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). ' +
@@ -198,7 +199,7 @@ export const cabinetSetSpace = defineCommand<{
         ],
       },
       overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu čela: full naložený / half polonaložený / inset vložený'),
-      hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
+      hinge: S.enumOf(DOOR_HINGES, `jedna dvířka, závěs: ${HINGE_DOC}`),
       rail: { type: 'boolean', description: 'šatní tyč pod horní deskou přihrádky' },
       handle: HANDLE_SCHEMA,
     },

@@ -5,7 +5,13 @@ import { thinnedPosition } from '../../cabinet/board-edit.ts';
 import { restoredKit } from '../../cabinet/kit.ts';
 import { withoutGoneBoards } from '../../cabinet/board-gone.ts';
 import { ROLE_NAMES } from '../../cabinet/roles.ts';
-import { BOARD_ORIENTATIONS, DOOR_HINGES, type Board, type BoardRole } from '../../cabinet/types.ts';
+import {
+  BOARD_ORIENTATIONS,
+  DOOR_HINGES,
+  HINGE_DOC,
+  type Board,
+  type BoardRole,
+} from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
@@ -39,7 +45,7 @@ export const BOARD_FIELDS: Record<string, JsonSchema> = {
   width: S.number('druhý rozměr v rovině desky (front, side: výška; flat: do hloubky)', { minimum: 1 }),
   thickness: S.number('tloušťka (mm)', { minimum: 1 }),
   materialId: { oneOf: [S.id, { type: 'null' }], description: 'vlastní materiál; null = bez materiálu' },
-  hinge: S.enumOf(DOOR_HINGES, 'dvířka: závěs left / right při pohledu zepředu'),
+  hinge: S.enumOf(DOOR_HINGES, `dvířka, závěs při pohledu zepředu: ${HINGE_DOC}`),
 };
 
 export const cabinetSetBoard = defineCommand<SetBoardParams>({

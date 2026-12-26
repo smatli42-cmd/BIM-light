@@ -19,6 +19,7 @@ import {
 import { allWalls } from '../wall/queries.ts';
 import { boxOutline, cabinetBox, cabinetFrame, type CabinetFrame } from './frame.ts';
 import { boardObstacles, fittingHits, turnedFittings } from './fitting-clash.ts';
+import { flapHits, flapsOf } from './flap-clash.ts';
 import { cabinetSolidPlans, partClashes } from './part-clash.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -192,22 +193,26 @@ function cabinetPairClashes(cabs: readonly CabPlan[]): CabinetClash[] {
   return out;
 }
 
-/** Kování na zvolené straně desky: naráží do dílců svého kusu, do stěn a do sousedních kusů. */
+/** Kování na zvolené straně desky a otevřený výklop: naráží do dílců svého kusu, do stěn a do sousedních kusů. */
 function fittingClashes(m: Model, cabs: readonly CabPlan[]): CabinetClash[] {
-  const sided = cabs.filter((a) => turnedFittings(a.c).length);
+  const sided = cabs.filter((a) => turnedFittings(a.c).length || flapsOf(a.c).length);
   if (!sided.length) return [];
   const walls = allWalls(m).map((w) => wallPlan(m, w));
   return sided.flatMap((a) => {
     const near = cabs.filter((b) => b !== a && b.c.storeyId === a.c.storeyId && b.key === a.key);
-    return fittingHits(a.c, [a.f.ex, a.f.ey], a.solids(), [
-      ...boardObstacles(a.c, a.solids(), true),
+    const around = [
       ...near.flatMap((b) => boardObstacles(b.c, b.solids(), false)),
       ...walls
         .filter((w) => w.wall.storeyId === a.c.storeyId)
         .map((w) => ({
           ...{ otherId: w.wall.id, name: 'stěny', hull: w.outline, box: w.box, z0: w.bottom, z1: w.top },
         })),
-    ]);
+    ];
+    const own = turnedFittings(a.c).length ? boardObstacles(a.c, a.solids(), true) : [];
+    return [
+      ...fittingHits(a.c, [a.f.ex, a.f.ey], a.solids(), [...own, ...around]),
+      ...flapHits(a.c, a.f, around),
+    ];
   });
 }
 

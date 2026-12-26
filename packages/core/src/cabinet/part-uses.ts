@@ -3,6 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import { PART_MOUNT_NAMES, type PartMount } from '../item-template/furniture-part.ts';
 import type { Model } from '../model/types.ts';
+import type { FittingKind } from './fittings.ts';
 import { handleTypeIds } from './handle-type.ts';
 import type { CabinetBody } from './types.ts';
 
@@ -14,15 +15,29 @@ export interface PartUse {
   readonly mount: PartMount;
 }
 
+const MOUNT_OF: Partial<Record<FittingKind, PartMount>> = {
+  bracket: 'shelfSupport',
+  upholstery: 'upholstery',
+  foot: 'leg',
+  base: 'tableBase',
+};
+
+/** Typy podnože a nohou stolu (i nohy zamčené ruční úpravou). */
+const tableTypes = ({ table: t, profileParts }: CabinetBody, mount: PartMount) =>
+  mount === 'tableBase'
+    ? [t?.baseTypeId]
+    : mount === 'leg'
+      ? [t?.legTypeId, ...(t?.bars ?? []).map((b) => b.typeId), ...(profileParts ?? []).map((p) => p.typeId)]
+      : [];
+
 const uses = (c: CabinetBody, ids: ReadonlySet<Id>): PartMount[] => [
   ...([...handleTypeIds(c.spaces), ...handleTypeIds(c.fronts)].some((id) => ids.has(id))
     ? (['front'] as const)
     : []),
-  ...(c.table?.baseTypeId && ids.has(c.table.baseTypeId) ? (['tableBase'] as const) : []),
-  ...(['shelfSupport', 'upholstery'] as const).filter((mount) =>
-    c.fittings?.some(
-      (f) => f.typeId && ids.has(f.typeId) && (f.kind === 'upholstery') === (mount === 'upholstery'),
-    ),
+  ...(['tableBase', 'shelfSupport', 'upholstery', 'leg'] as const).filter(
+    (mount) =>
+      c.fittings?.some((f) => f.typeId && ids.has(f.typeId) && MOUNT_OF[f.kind] === mount) ||
+      tableTypes(c, mount).some((id) => !!id && ids.has(id)),
   ),
 ];
 

@@ -12,9 +12,9 @@ import { panelRows, panelsOnCabinet, supportRows } from '../furniture/panel-rows
 import { customPartRows } from './custom-parts.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
 import { itemFittingRows } from './item-fittings.ts';
-import { frontHardware } from './front-hardware.ts';
+import { flapOf } from './door-types.ts';
+import { doorHingeCount, frontHardware } from './front-hardware.ts';
 import { frontStyleOf } from './front-style.ts';
-import { hingeCount } from './glazing.ts';
 import type { Model } from '../model/types.ts';
 import { hingeEdges, isFront } from './roles.ts';
 import { isPullout } from './shelves-gen.ts';
@@ -41,6 +41,8 @@ export interface CabinetHandle {
   readonly box: LocalBox | null;
   /** Tělesa vlastního madla (STAV-p2b KOV); vestavěné úchytky kreslí kvádr `box`. */
   readonly custom?: HandleShape;
+  /** Úchytková lišta na dolní hraně čela (výklop nahoru). */
+  readonly low?: boolean;
 }
 
 const EDGE_OFFSET = 40;
@@ -65,7 +67,9 @@ function handleBox(c: Cabinet, b: Board, spec: CabinetHandleSpec, info: HandleIn
   if (info.kind === 'edge') {
     const len = Math.min(info.size || k.dx, k.dx);
     const [lip, out] = [shape.depth, shape.height];
-    return { x: k.x + (k.dx - len) / 2, y: k.y - out, z: k.z + k.dz - lip, dx: len, dy: out, dz: lip };
+    // Výklop se bere za dolní hranu.
+    const z = flapOf(b) === 'top' ? k.z : k.z + k.dz - lip;
+    return { x: k.x + (k.dx - len) / 2, y: k.y - out, z, dx: len, dy: out, dz: lip };
   }
   const drawer = b.role === 'drawerFront';
   const [size, len, depth] = [shape.width, shape.depth, shape.height];
@@ -75,23 +79,27 @@ function handleBox(c: Cabinet, b: Board, spec: CabinetHandleSpec, info: HandleIn
   const [w, h] = flat ? [fit(k.dx), size] : [size, fit(k.dz)];
   // Vodorovné madlo a zásuvka na střed šířky, svislé u hrany dvířek na straně úchytky.
   let xc = k.x + k.dx / 2;
-  if (!drawer && !flat) {
+  if (!drawer && !flat && !flapOf(b)) {
     const xh = hingeEdges(b).handle;
     const off = Math.min(spec.side ?? EDGE_OFFSET, k.dx / 2);
     xc = xh > k.x + k.dx / 2 ? xh - off : xh + off;
   }
-  const z = handleZ(c, k, h, spec, drawer) - h / 2;
+  const z = handleZ(c, b, h, spec) - h / 2;
   return { x: xc - w / 2, y: k.y - depth, z, dx: w, dy: depth, dz: h };
 }
 
-/** Madlo vodorovně: zásuvka výchozí, dvířka svisle, knoflík nikdy. */
+/** Madlo vodorovně: zásuvka, výklop a sklopná dvířka výchozí, ostatní dvířka svisle, knoflík nikdy. */
 const isFlat = (b: Board, spec: CabinetHandleSpec, info: HandleInfo) =>
   info.kind === 'bar' &&
-  (spec.orient ?? (b.role === 'drawerFront' ? 'horizontal' : 'vertical')) === 'horizontal';
+  (spec.orient ?? (b.role === 'drawerFront' || flapOf(b) ? 'horizontal' : 'vertical')) === 'horizontal';
 
 /** Střed úchytky na výšku (lokální z): nahoře / dole s odsazením od hrany, uprostřed, nebo podle pravidla. */
-function handleZ(c: Cabinet, k: LocalBox, h: number, spec: CabinetHandleSpec, drawer: boolean): number {
-  const place = spec.place ?? (drawer ? 'middle' : null);
+function handleZ(c: Cabinet, b: Board, h: number, spec: CabinetHandleSpec): number {
+  const k = boardBox(b);
+  const flap = flapOf(b);
+  // Výklop a sklopná dvířka mají úchytku naproti závěsům.
+  const rule = b.role === 'drawerFront' ? 'middle' : flap === 'top' ? 'bottom' : flap ? 'top' : null;
+  const place = spec.place ?? rule;
   if (!place) return doorZ(c, k, h);
   const off = Math.min(spec.edge ?? END_OFFSET, Math.max(0, (k.dz - h) / 2));
   if (place === 'top') return k.z + k.dz - off - h / 2;
@@ -135,7 +143,15 @@ export function cabinetHandles(c: Cabinet, model: Model | undefined): CabinetHan
     const box = handleBox(c, b, spec, info);
     const length = info.kind === 'edge' ? Math.round(box?.dx ?? 0) : info.size;
     const custom = info.custom && box && { shape: info.shape, flat: isFlat(b, spec, info) };
-    const h = { frontId: b.id, kind: info.kind, typeId: info.type?.id ?? null, length, box };
+    const low = info.kind === 'edge' && flapOf(b) === 'top';
+    const h = {
+      frontId: b.id,
+      kind: info.kind,
+      typeId: info.type?.id ?? null,
+      length,
+      box,
+      ...(low && { low }),
+    };
     return [custom ? { ...h, custom } : h];
   });
 }
@@ -158,6 +174,7 @@ export interface FittingRow {
     | 'railPullout'
     | 'glassHinge'
     | 'hinge'
+    | 'lift'
     | 'runner'
     | 'track'
     | 'roller'
@@ -202,7 +219,7 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   if (pins)
     rows.set('pin', { name: 'Kolík police Ø 5 mm (řada děr po 32 mm)', kind: 'pin', length: 5, count: pins });
   // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
-  for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}`, f);
+  for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}|${f.name}`, f);
   for (const [k, f] of customPartRows(model, c)) rows.set(`part|${k}`, f);
   // Doplňky stolu (J3): průchodky, blok zásuvek, zásuvka pod deskou, kabelový žlab – předměty na dílcích.
   for (const a of itemFittingRows(model, c.id)) rows.set(`acc|${a.name}`, a);
@@ -211,8 +228,7 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   if (model && panels.length)
     [...panelRows(model, panels), ...supportRows(model, panels)].forEach((r, i) => rows.set(`panel|${i}`, r));
   const glassHinges = c.boards.reduce(
-    (n, b) =>
-      n + (b.role === 'door' && frontStyleOf(model, c, b)?.kind === 'glass' ? hingeCount(boardBox(b).dz) : 0),
+    (n, b) => n + (b.role === 'door' && frontStyleOf(model, c, b)?.kind === 'glass' ? doorHingeCount(b) : 0),
     0,
   );
   if (glassHinges)

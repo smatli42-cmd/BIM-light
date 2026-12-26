@@ -6,11 +6,13 @@ import type { Contour } from '../profile/types.ts';
 import type { BentBoard } from './bent-board.ts';
 import { boardOutlineEdges } from './board-edges.ts';
 import { boardOutline } from './board-outline.ts';
+import { mirroredHinge } from './door-types.ts';
 import { boardBox } from './frame.ts';
 import type { PartPathFollow } from './path-follow.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import type { SlatClad, SlatHost } from './slat-clad.ts';
 import { TABLE_GEN, type BarAt, type TableBar, type TableParams } from './table.ts';
+import { legTypeOf } from './table-leg-shape.ts';
 import type { Board, Cabinet } from './types.ts';
 
 export type FlipX = (x: number) => number;
@@ -37,7 +39,7 @@ function mirrorCutout(c: Cutout, length: number): Cutout {
 export function mirrorBoard(b: Board, flip: FlipX): Board {
   const k = boardBox(b);
   const at: Board = { ...b, x: flip(k.x + k.dx) };
-  const hinged = b.hinge ? { ...at, hinge: b.hinge === 'left' ? ('right' as const) : ('left' as const) } : at;
+  const hinged = b.hinge ? { ...at, hinge: mirroredHinge(b.hinge) } : at;
   if (b.orientation === 'side') {
     if (!b.miter) return hinged;
     const { faceHigh, ...ends } = b.miter;
@@ -91,11 +93,12 @@ export function mirrorTable(t: TableParams): TableParams {
     ...b,
     key: mirrorPartGen(TABLE_GEN + b.key).slice(TABLE_GEN.length),
     ...(b.x && { x: mirrorAt(b.x) }),
-    ...(b.roll !== undefined && b.key.startsWith('leg:') && { roll: neg(b.roll) }),
+    // Noha z AI se zrcadlí se stranou stolu, natočení má od své strany.
+    ...(b.roll !== undefined && !legTypeOf(t, b) && b.key.startsWith('leg:') && { roll: neg(b.roll) }),
   });
   return {
     ...t,
-    ...(t.legRoll !== undefined && { legRoll: neg(t.legRoll) }),
+    ...(t.legRoll !== undefined && !t.legTypeId && { legRoll: neg(t.legRoll) }),
     ...(t.bars && { bars: t.bars.map(bar) }),
   };
 }
@@ -111,7 +114,7 @@ export function mirrorProfilePart(p: CabinetProfilePart, flip: FlipX): CabinetPr
     ...((p.plane === 'left' || p.plane === 'right') && { plane: SIDE_PLANE[p.plane] }),
     ...(p.gen && { gen: mirrorPartGen(p.gen) }),
     // Průřez nohy se překlopí, natočení jde na druhou stranu.
-    ...(same && p.roll && p.gen?.startsWith('table:leg:') && { roll: -p.roll }),
+    ...(same && p.roll && !p.typeId && p.gen?.startsWith('table:leg:') && { roll: -p.roll }),
   };
 }
 

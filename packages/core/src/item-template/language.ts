@@ -183,7 +183,7 @@ const FRONT_HANDLE = {
 /** Podnož stolu a podpěra police (STAV-tvary-3d D): uložení, osy, převzaté míry a postup. */
 const FURNITURE_PARTS = {
   mounts:
-    'mounts ["tableBase"] = podnož stolu, ["shelfSupport"] = podpěra (konzole) police, ["upholstery"] = čalounění ' +
+    'mounts ["tableBase"] = podnož stolu, skříně nebo lavice, ["leg"] = jedna noha (program ji rozmístí a zrcadlí), ["shelfSupport"] = podpěra (konzole) police, ["upholstery"] = čalounění ' +
     'desky; jediné uložení, function ' +
     '"hardware"; kus se nevkládá (item.place = chyba)',
   takes:
@@ -192,7 +192,8 @@ const FURNITURE_PARTS = {
     'stolu). Bez takes se berou míry pojmenované šířka, hloubka / vyložení, výška. count 2 = na stůl patří dvě. Čalounění ' +
     'převezme šířku a výšku plochy desky; depth = míra tloušťky pěny, kterou jde u kusu změnit, jinak drží svou',
   axes:
-    'x podél stolu / police, y od zad dopředu, z nahoru; vršek obálky dosedne pod desku nebo polici, zadní ' +
+    'Noha (leg) = levá přední: x od vnějšího boku dovnitř, y od středu k přednímu kraji, z od podlahy; převezme ' +
+    'jen výšku, vršek obálky dosedne pod desku nebo dno, pravé a zadní nohy jsou zrcadla. Ostatní: x podél stolu / police, y od zad dopředu, z nahoru; vršek obálky dosedne pod desku nebo polici, zadní ' +
     'rovina podpěry (y = 0) na stěnu nebo záda. Převzaté míry musí být skutečné rozměry obálky. ' +
     'Čalounění: x po šířce plochy, z nahoru po ploše, y od desky ven – zadní rovina (y = 0) leží na desce, měkký tvar ' +
     'cushion má proto axis y. Čalouněním smí být kterýkoli tvar a víc dílů (kvádr, obrys, přechod, rotace, trubka, ' +

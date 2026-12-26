@@ -8,6 +8,8 @@ import type { Model } from '../model/types.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
 import { fittingItems, fittingSolidId } from './fittings.ts';
 import { hingeEdges } from './roles.ts';
+import { flapOf } from './door-types.ts';
+import { flapMove } from './flap.ts';
 import { isSlideWing, slideDir, wingIndex, wingTrack } from './sliding.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -57,7 +59,10 @@ export function openMoves(model: Model, c: Cabinet, part = 1): Map<string, Move>
     }
     if (b.role === 'door') {
       const h = hingeEdges(b);
-      const m = turn(toPlan(f, h.hinge, k.y + k.dy), (h.left ? -90 : 90) * part);
+      // Výklop a sklopná dvířka kolem vodorovné osy (flap.ts).
+      const m = flapOf(b)
+        ? flapMove(f, b, part)
+        : turn(toPlan(f, h.hinge, k.y + k.dy), (h.left ? -90 : 90) * part);
       out.set(b.id, m).set(`handle:${b.id}`, m);
     }
     if (b.role !== 'drawerFront') continue;
@@ -89,7 +94,9 @@ function movedPlace(p: MeshPlacement, mv: Move): MeshPlacement {
     return { x: q.x - zero.x, y: q.y - zero.y, z: q.z - zero.z };
   };
   // Klíč nese i pohyb: jiná strana závěsu = jiné místo, i když kus stojí stejně.
-  const way = [zero, mv({ x: 1, y: 0, z: 0 })].map((q) => [q.x, q.y, q.z].join()).join('|');
+  const way = [zero, mv({ x: 1, y: 0, z: 0 }), mv({ x: 0, y: 0, z: 1 })]
+    .map((q) => [q.x, q.y, q.z].join())
+    .join('|');
   return { ...p, key: `${p.key}|open|${way}`, point: (q) => mv(p.point(q)), dir };
 }
 

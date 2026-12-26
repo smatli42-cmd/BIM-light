@@ -2,18 +2,19 @@
 // slouží, říká jeho jediné uložení (čalounění smí mít i uložení samostatného předmětu); `takes` určuje, které míry díl převezme od stolu nebo police (ostatní drží
 // pevné, jako natažení komponenty v Archicadu). Kus se nevkládá – typ dílu vybírá nábytek.
 import type { ItemParams } from '../item/types.ts';
-import { MESH_SHAPE_KINDS, VOID_ROLE, type CustomTemplateDef, type TemplateTakes } from './custom-types.ts';
+import type { CustomTemplateDef, TemplateTakes } from './custom-types.ts';
 import type { FormulaIssue } from './formula/ast.ts';
 import { didYouMean } from './formula/names.ts';
 import type { ParamDef } from './measures.ts';
 
-export const PART_MOUNTS = ['front', 'tableBase', 'shelfSupport', 'upholstery'] as const;
+export const PART_MOUNTS = ['front', 'tableBase', 'shelfSupport', 'upholstery', 'leg'] as const;
 export type PartMount = (typeof PART_MOUNTS)[number];
 export const PART_MOUNT_NAMES: Readonly<Record<PartMount, string>> = {
   front: 'úchytka čela',
-  tableBase: 'podnož stolu',
+  tableBase: 'podnož',
   shelfSupport: 'podpěra police',
   upholstery: 'čalounění desky',
+  leg: 'noha nábytku',
 };
 const isPartMount = (k: string): k is PartMount => (PART_MOUNTS as readonly string[]).includes(k);
 
@@ -31,6 +32,7 @@ export const TAKES_OF: Readonly<Record<PartMount, readonly TakeSide[]>> = {
   tableBase: TAKE_SIDES,
   shelfSupport: ['depth'],
   upholstery: TAKE_SIDES,
+  leg: ['height'],
 };
 
 /** K čemu šablona slouží jako díl nábytku; null = samostatný předmět. */
@@ -100,7 +102,7 @@ function takesIssues(d: CustomTemplateDef, mount: PartMount | null): FormulaIssu
       {
         path: 'takes',
         message:
-          'převzaté míry má jen podnož stolu (tableBase), podpěra (shelfSupport) a čalounění (upholstery)',
+          'převzaté míry má jen podnož (tableBase), noha (leg), podpěra (shelfSupport) a čalounění (upholstery)',
       },
     ];
   const allowed: readonly string[] = TAKES_OF[mount];
@@ -125,23 +127,6 @@ function takesIssues(d: CustomTemplateDef, mount: PartMount | null): FormulaIssu
   return out;
 }
 
-/** Úchytku čela otáčí skříň z hranolů – sítě a odečítání zatím neumí (KOV). */
-const frontShapeIssues = (d: CustomTemplateDef): FormulaIssue[] =>
-  (d.parts ?? []).flatMap((p, i) => [
-    ...(p.role === VOID_ROLE
-      ? [{ path: `parts[${i}].role`, message: 'úchytka čela zatím odečítání dílů neumí' }]
-      : []),
-    ...(MESH_SHAPE_KINDS.includes(p.shape?.kind)
-      ? [
-          {
-            path: `parts[${i}].shape.kind`,
-            message:
-              'úchytka čela zatím rotaci a trubku neumí (ani přechod) – použij válec nebo profil po dráze (pathProfile)',
-          },
-        ]
-      : []),
-  ]);
-
 /** Díl nábytku (KOV, Rozhodl Code KOV 2; D): jediné uložení, funkce kování, platné převzaté míry. */
 export function furniturePartIssues(d: CustomTemplateDef): FormulaIssue[] {
   const mount = partMountOf(d);
@@ -154,5 +139,5 @@ export function furniturePartIssues(d: CustomTemplateDef): FormulaIssue[] {
     out.push({ path: 'mounts', message: `${name} má jen uložení „${mount}“ – ostatní uložení odeber` });
   if (d.function !== 'hardware')
     out.push({ path: 'function', message: `${name} (uložení „${mount}“) má funkci „hardware“ (kování)` });
-  return mount === 'front' ? [...out, ...frontShapeIssues(d)] : out;
+  return out;
 }

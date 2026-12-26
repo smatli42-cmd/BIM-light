@@ -47,6 +47,7 @@ const OF_MOUNT: Readonly<Record<PartMount, PartKind>> = {
   tableBase: 'podnož',
   shelfSupport: 'podpěra',
   upholstery: 'čalounění',
+  leg: 'noha',
 };
 
 /** Druh vlastní šablony: díl nábytku podle uložení, jinak noha podle názvu, nebo ozdobný díl. */

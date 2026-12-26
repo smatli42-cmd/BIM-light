@@ -3,6 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roleThickness } from './roles.ts';
+import { legSize } from './table-leg-shape.ts';
 import { barSize, CORNERS, legAxes, type BarSize } from './table-bar-place.ts';
 import { barKind, barRoll, FRAME_RAILS, tableBars, type BarKind, type BarShape } from './table-bars.ts';
 import { tableOutline } from './table-build.ts';
@@ -78,6 +79,10 @@ function bound(
 export interface BarEdit {
   readonly profileId?: Id;
   readonly roll?: number;
+  /** Sklon (°), šířka paty (mm; 0 = bez zúžení) a noha z AI (null = zpět na profil). */
+  readonly tilt?: number;
+  readonly tip?: number;
+  readonly typeId?: Id | null;
   /** Mezera od konce a od boku desky k líci nohy. */
   readonly inset?: number;
   readonly insetSide?: number;
@@ -92,6 +97,9 @@ const without = (b: TableBar, keys: readonly (keyof TableBar)[]): TableBar => ({
   ...(b.y && !keys.includes('y') && { y: b.y }),
   ...(b.profileId && !keys.includes('profileId') && { profileId: b.profileId }),
   ...(b.roll !== undefined && !keys.includes('roll') && { roll: b.roll }),
+  ...(b.tilt !== undefined && !keys.includes('tilt') && { tilt: b.tilt }),
+  ...(b.tip !== undefined && !keys.includes('tip') && { tip: b.tip }),
+  ...(b.typeId !== undefined && !keys.includes('typeId') && { typeId: b.typeId }),
 });
 
 /** Bez vlastních hodnot `keys` u nohou nebo lubů (společná hodnota platí pro všechny). */
@@ -128,6 +136,38 @@ function commonInsets(p: ShapedTable, at: TableBar, size: BarSize, e: BarEdit) {
   };
 }
 
+/** Sklon, zúžení a tvar z AI všem nohám; noha z AI má sklon i zúžení ve svém tvaru. */
+function shapeAllLegs(t0: TableParams, e: BarEdit): TableParams {
+  let t = t0;
+  if (e.typeId !== undefined || e.profileId) {
+    const { legTypeId: _t, ...rest } = cleared(t, 'leg', ['typeId']);
+    t = { ...rest, ...(e.typeId && { legTypeId: e.typeId }) };
+  }
+  if (e.tilt !== undefined || e.typeId) {
+    const { legTilt: _t, ...rest } = cleared(t, 'leg', ['tilt']);
+    t = { ...rest, ...(e.tilt && { legTilt: e.tilt }) };
+  }
+  if (e.tip !== undefined || e.typeId) {
+    const { legTip: _t, ...rest } = cleared(t, 'leg', ['tip']);
+    t = { ...rest, ...(e.tip && { legTip: e.tip }) };
+  }
+  return t;
+}
+
+/** Totéž jedné noze; hodnota jako u ostatních se neukládá, prostá noha mezi nohami z AI ano (null). */
+function shapeLeg(t: TableParams, bar: TableBar, e: BarEdit): TableBar {
+  let b = bar;
+  if (e.typeId !== undefined || e.profileId) {
+    b = without(b, ['typeId']);
+    const typeId = e.typeId ?? null;
+    if (typeId !== (t.legTypeId ?? null)) b = { ...b, typeId };
+  }
+  if (e.typeId) return without(b, ['tilt', 'tip']);
+  if (e.tilt !== undefined) b = { ...b, tilt: e.tilt };
+  if (e.tip !== undefined) b = { ...b, tip: e.tip };
+  return b;
+}
+
 /** Úprava všech nohou; luby si při změně profilu nohou nechají dosavadní. */
 function editAllLegs(m: Model, c: Cabinet, key: string, e: BarEdit): TableParams {
   const { p } = tableSetup(c);
@@ -146,6 +186,7 @@ function editAllLegs(m: Model, c: Cabinet, key: string, e: BarEdit): TableParams
     const { legRoll: _r, ...rest } = cleared(t, 'leg', ['roll']);
     t = { ...rest, ...(e.roll && { legRoll: e.roll }) };
   }
+  t = shapeAllLegs(t, e);
   if ([e.inset, e.insetSide, e.x, e.y].every((v) => v === undefined)) return t;
   const shape = barsOf(m, c).find((b) => b.key === key);
   const bar = barAt(t, key);
@@ -184,12 +225,13 @@ function editAllRails(t: TableParams, e: BarEdit): TableParams {
 
 /** Poloha jedné nohy nebo lubu po úpravě; velikost a automatické osy už s novým profilem. */
 export function movedBar(m: Model, c: Cabinet, bar: TableBar, e: BarEdit): TableBar {
-  const { p } = tableSetup(c);
+  const { p, top } = tableSetup(c);
   const kind = barKind(bar.key);
   const prof =
     m.profiles[bar.profileId ?? (kind === 'rail' ? p.railProfileId : undefined) ?? p.profileId ?? ''];
   if (!prof) return bar;
-  const size = barSize(prof, barRoll(p, kind, prof, bar));
+  const roll = barRoll(p, kind, prof, bar);
+  const size = kind === 'leg' ? legSize(m, p, prof, roll, top, bar) : barSize(prof, roll);
   const [w, h] = kind === 'leg' ? [size.w, size.h] : [size.w, size.w];
   const auto = legAxes(p, kind === 'leg' ? size : { w, h });
   const corner = CORNERS[bar.key];
@@ -219,7 +261,7 @@ export function editBar(m: Model, c: Cabinet, key: string, all: boolean, e: BarE
     ...(e.profileId && { profileId: e.profileId }),
     ...(e.roll !== undefined && { roll: e.roll }),
   };
-  return putBar(t, movedBar(m, c, look, e));
+  return putBar(t, movedBar(m, c, barKind(key) === 'leg' ? shapeLeg(t, look, e) : look, e));
 }
 
 /** Vrátí nohu nebo lub (nebo všechny) do pravidla; přidané zůstanou na svém místě. */
@@ -227,16 +269,22 @@ export function autoBar(t: TableParams, key: string, all: boolean): TableParams 
   const kind = barKind(key);
   const mine = (k: string) => (all ? barKind(k) === kind : k === key);
   const plain = cleared(
-    cleared(t, kind, ['profileId', 'roll'], mine),
+    cleared(t, kind, ['profileId', 'roll', 'tilt', 'tip', 'typeId'], mine),
     kind,
     ['x', 'y'],
     (k) => mine(k) && !isAddedBar(t, k),
   );
   if (!all) return plain;
-  const { legRoll, railRoll, railProfileId, ...rest } = plain;
+  const { legRoll, railRoll, railProfileId, legTilt, legTip, legTypeId, ...rest } = plain;
   return kind === 'leg'
     ? { ...rest, ...(railRoll !== undefined && { railRoll }), ...(railProfileId && { railProfileId }) }
-    : { ...rest, ...(legRoll !== undefined && { legRoll }) };
+    : {
+        ...rest,
+        ...(legRoll !== undefined && { legRoll }),
+        ...(legTilt !== undefined && { legTilt }),
+        ...(legTip !== undefined && { legTip }),
+        ...(legTypeId && { legTypeId }),
+      };
 }
 
 /** Stůl bez přidané nohy nebo lubu; dílec z pravidla si smazání pamatuje v `removed` skříně. */

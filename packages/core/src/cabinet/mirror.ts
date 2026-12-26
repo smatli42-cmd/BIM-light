@@ -17,6 +17,7 @@ import {
 } from './mirror-parts.ts';
 import { isRailId, RAIL_PREFIX, railRef } from './rails.ts';
 import { roleThickness } from './roles.ts';
+import { mirroredHinge } from './door-types.ts';
 import { isSlideWing, trackPitch, wingIndex, wingTrack } from './sliding.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
@@ -29,7 +30,7 @@ export function mirrorSpaces<N extends SpaceNode | FrontNode>(n: N): N {
   if (n.kind !== 'split') {
     // Čelo spotřebiče bez strany závěsu je sklopné (myčka), se stranou se otvírá jako dvířka (lednice, RD-114).
     if (n.front !== 'door' && !(n.front === 'integrated' && n.hinge)) return n;
-    return { ...n, hinge: (n.hinge ?? 'left') === 'left' ? 'right' : 'left' };
+    return { ...n, hinge: mirroredHinge(n.hinge ?? 'left') };
   }
   const children = (n.children as N[]).map((x) => mirrorSpaces(x));
   return (

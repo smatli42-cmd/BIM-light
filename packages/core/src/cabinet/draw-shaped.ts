@@ -52,7 +52,8 @@ export function drawProfilePartsPlan(
   return (c.profileParts ?? []).flatMap((part) => {
     const p = m.profiles[part.profileId];
     if (!p) return [];
-    const plan = (part.plane ?? 'plan') === 'plan';
+    // Šikmá a kuželová noha shora obalem paty i vršku.
+    const plan = (part.plane ?? 'plan') === 'plan' && !part.level;
     return partSegments(part, p).flatMap((s) => {
       const role = `profilový dílec ${part.id}:${s.index}`;
       const pts = s.pieces.flatMap((pc) => [...pc.start, ...pc.end]);

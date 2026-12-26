@@ -3,6 +3,7 @@
 // výsuvu (korpus zásuvky = bočnice dlouhé jako výsuv). Celoskleněná dvířka mají vlastní závěs na sklo;
 // posuvná křídla místo závěsů kolejnice, vozíky a vodítka.
 import type { Model } from '../model/types.ts';
+import { flapOf } from './door-types.ts';
 import { boardBox } from './frame.ts';
 import { frontCellOf } from './front-grid.ts';
 import { frontStyleOf } from './front-style.ts';
@@ -13,7 +14,7 @@ import type { Board, Cabinet } from './types.ts';
 
 export interface HardwareRow {
   readonly name: string;
-  readonly kind: 'hinge' | 'runner' | 'track' | 'roller' | 'guide' | 'frame';
+  readonly kind: 'hinge' | 'lift' | 'runner' | 'track' | 'roller' | 'guide' | 'frame';
   readonly length: number;
   readonly count: number;
 }
@@ -33,6 +34,15 @@ function runnerRows(lengths: readonly number[], what: string): HardwareRow[] {
 /** Integrované čelo nese spotřebič, skříň pro ně závěsy nemá (STAV-nabytek-spotrebice S2). */
 const onAppliance = (c: Cabinet, b: Board) => frontCellOf(c, b)?.front === 'integrated';
 
+/** Kování, které drží otevřený výklop nebo sklopená dvířka (jedna sada na čelo). */
+const LIFT_NAMES = {
+  top: 'Výklopné kování s tlumením (sada na čelo)',
+  bottom: 'Vzpěra sklopných dvířek s brzdou (pár na čelo)',
+} as const;
+
+/** Závěsů na dvířkách: podle výšky, u výklopu a sklopných dvířek podle šířky. */
+export const doorHingeCount = (b: Board): number => hingeCount(flapOf(b) ? boardBox(b).dx : boardBox(b).dz);
+
 /** Závěsy dvířek (bez celoskleněných) a výsuvy zásuvek (pár na zásuvku, po délkách). */
 export function frontHardware(c: Cabinet, model?: Model): HardwareRow[] {
   const hinges = c.boards.reduce(
@@ -42,12 +52,19 @@ export function frontHardware(c: Cabinet, model?: Model): HardwareRow[] {
       !isSlideWing(b) &&
       !onAppliance(c, b) &&
       frontStyleOf(model, c, b)?.kind !== 'glass'
-        ? hingeCount(boardBox(b).dz)
+        ? doorHingeCount(b)
         : 0),
     0,
   );
   const rows: HardwareRow[] = [];
+  const flaps = c.boards.filter(
+    (b) => b.role === 'door' && flapOf(b) && !isSlideWing(b) && !onAppliance(c, b),
+  );
   if (hinges) rows.push({ name: 'Závěs nábytkový 110° s tlumením', kind: 'hinge', length: 0, count: hinges });
+  for (const [side, name] of Object.entries(LIFT_NAMES)) {
+    const count = flaps.filter((b) => flapOf(b) === side).length;
+    if (count) rows.push({ name, kind: 'lift', length: 0, count });
+  }
   const drawers = c.boards.filter((b) => b.role === 'drawerBox' && isDrawerSide(b.gen)).map((b) => b.length);
   const pulls = c.boards.filter(isPullout).map((b) => b.width);
   return [...rows, ...runnerRows(drawers, 'zásuvky'), ...runnerRows(pulls, 'police'), ...slidingRows(c)];

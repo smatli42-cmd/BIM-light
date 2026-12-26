@@ -7,7 +7,7 @@ import { DOOR_GAP, type Ctx, type Thick } from './corpus.ts';
 import { drawerFronts } from './drawers.ts';
 import type { FrontCell } from './front-grid.ts';
 import type { Gen } from './spaces.ts';
-import type { CabinetSpace, CorpusParams, DoorOverlay } from './types.ts';
+import type { CabinetSpace, CorpusParams, DoorHinge, DoorOverlay } from './types.ts';
 
 const EPS = 0.5;
 
@@ -112,7 +112,7 @@ export function fronts(
         ...{ length: w, thickness: t('filler') },
       },
     ];
-  const leaf = (name: string, i: number, x: number, len: number, hinge?: 'left' | 'right'): Gen => ({
+  const leaf = (name: string, i: number, x: number, len: number, hinge?: DoorHinge): Gen => ({
     ...base,
     role: 'door',
     name,

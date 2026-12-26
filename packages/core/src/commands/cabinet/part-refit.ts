@@ -2,12 +2,14 @@
 // se musí jen výška stolu podle podnože s pevnou výškou. Co po změně nesedí, příkaz oznámí a nábytek nechá být.
 import { rebuildTable, tableOutline } from '../../cabinet/table-build.ts';
 import { tableProblem } from '../../cabinet/table-shapes.ts';
+import { partTypeIds } from '../../cabinet/materials.ts';
 import type { Cabinet, CabinetBody } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 
+/** Podnož nebo nohy stolu z typů `ids`; šířka nohy mění i její osu. */
 const usesBase = (c: CabinetBody, ids: ReadonlySet<Id>) =>
-  !!c.table?.baseTypeId && ids.has(c.table.baseTypeId);
+  !!c.table && partTypeIds({ ...c, fittings: [] }).some((id) => ids.has(id));
 
 /** Hláška o výšce stolu, kterou určila podnož; null = výška zůstala. */
 export const heightNote = (name: string, was: number, now: number): string | null =>

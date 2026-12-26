@@ -19,7 +19,8 @@ export function mirrorFittingSide(x: CabinetFitting, before: Cabinet, after: Cab
   const side = x.side || auto !== want ? want : undefined;
   const { left, right, ...rest } = x.inset ?? {};
   const inset = { ...rest, ...(right && { left: right }), ...(left && { right: left }) };
-  return { ...x, ...(side && { side }), ...(x.inset && { inset }) };
+  const edge = x.edge && (FLIP[x.edge] ?? x.edge);
+  return { ...x, ...(side && { side }), ...(x.inset && { inset }), ...(edge && { edge }) };
 }
 
 /** Háčky a věšáková lišta se zadanou polohou zleva; ostatní kování se rozmístí podle dílce samo. */

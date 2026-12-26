@@ -30,7 +30,11 @@ const width = (p: readonly Vec2[], n: Vec2) => {
 };
 const boardOf = (p: SolidPlan) => (p.solid as CabinetSolid).boardId;
 
-function hit(a: SolidPlan, o: Obstacle, axes: readonly [Vec2, Vec2]): { depth: number; at: Vec2 } | null {
+export function planHit(
+  a: Omit<SolidPlan, 'solid'>,
+  o: Obstacle,
+  axes: readonly [Vec2, Vec2],
+): { depth: number; at: Vec2 } | null {
   const high = Math.min(a.z1, o.z1) - Math.max(a.z0, o.z0);
   if (high <= TOL || !boxesMeet(a.box, o.box)) return null;
   const x = clipConvex(a.hull, o.hull);
@@ -42,7 +46,7 @@ function hit(a: SolidPlan, o: Obstacle, axes: readonly [Vec2, Vec2]): { depth: n
 }
 
 export const turnedFittings = (c: Cabinet): CabinetFitting[] =>
-  (c.fittings ?? []).filter((f) => !f.typeId && isTurned(c, f));
+  (c.fittings ?? []).filter((f) => !f.typeId && (f.kind === 'led' || isTurned(c, f)));
 
 /** Nárazy kování kusu `c` (tělesa `plans` v půdorysu) do překážek; za každou dvojici jedna hláška. */
 export function fittingHits(
@@ -60,7 +64,7 @@ export function fittingHits(
     for (const o of obstacles) {
       if (o.otherId === c.id && o.boardId === f.host) continue;
       for (const p of own) {
-        const h = hit(p, o, axes);
+        const h = planHit(p, o, axes);
         const key = `${o.otherId}|${o.boardId ?? ''}`;
         const depth = Math.round(h?.depth ?? 0);
         if (!h || (by.get(key)?.depth ?? 0) >= depth) continue;

@@ -206,7 +206,8 @@ export { ITEM_FUNCTIONS, type ItemFunction } from '../item/functions.ts';
 /**
  * Povolená uložení kusu (navrh-jednotny-predmet 3.2); `slot` = v přihrádce skříně; `front` = úchytka čela
  * skříně (KOV): kus se nevkládá, typ vybírá pravidlo pole čel (cabinet.setSpace › handle); `tableBase` = podnož
- * stolu, `shelfSupport` = podpěra police (STAV-tvary-3d D, furniture-part.ts), `upholstery` = čalounění desky.
+ * stolu nebo skříně, `shelfSupport` = podpěra police (STAV-tvary-3d D, furniture-part.ts), `upholstery` = čalounění
+ * desky, `leg` = noha stolu, skříně nebo lavice.
  */
 export const ITEM_MOUNT_KINDS = [
   'free',
@@ -218,6 +219,7 @@ export const ITEM_MOUNT_KINDS = [
   'tableBase',
   'shelfSupport',
   'upholstery',
+  'leg',
 ] as const;
 export type ItemMountKind = (typeof ITEM_MOUNT_KINDS)[number];
 

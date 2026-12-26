@@ -178,13 +178,20 @@ function keptBars(p: TableIn, was: TableParams | undefined, base: TableBase, sha
   const side = shape === 'round' ? undefined : (p.insetSide ?? was?.insetSide);
   const out = side === undefined ? {} : { insetSide: side };
   if (!was || !LEG_BASES.includes(base) || !LEG_BASES.includes(was.base)) return out;
-  const { legRoll, railRoll, railProfileId } = was;
-  const bars = was.bars?.filter((b) => base === was.base || b.key.startsWith('leg:'));
+  const { legRoll, railRoll, railProfileId, legTilt, legTip } = was;
+  // Nový profil celé podnože vrátí nohy z AI na profil.
+  const profile = !!p.profileId || !!p.template;
+  const bars = was.bars
+    ?.filter((b) => base === was.base || b.key.startsWith('leg:'))
+    .map(({ typeId, ...b }) => (typeId === undefined || profile ? b : { ...b, typeId }));
   return {
     ...out,
     ...(legRoll !== undefined && { legRoll }),
     ...(railRoll !== undefined && { railRoll }),
-    ...(railProfileId && !p.profileId && !p.template && { railProfileId }),
+    ...(legTilt !== undefined && { legTilt }),
+    ...(legTip !== undefined && { legTip }),
+    ...(was.legTypeId && !profile && { legTypeId: was.legTypeId }),
+    ...(railProfileId && !profile && { railProfileId }),
     ...(bars?.length && { bars }),
   };
 }

@@ -16,7 +16,7 @@ const onFace = (kind: FittingKind) => kind === 'hook' || kind === 'hangerRail' |
 
 /** Kování, u kterého jde zvolit strana desky (čalounění má vlastní výpočet v upholstery-side.ts). */
 export const hasSide = (kind: FittingKind): boolean =>
-  isSupport(kind) || onFace(kind) || kind === 'upholstery';
+  isSupport(kind) || onFace(kind) || kind === 'upholstery' || kind === 'led';
 
 /** Strany, které kování na dílci má: široké plochy desky, u konzole a trnů hrany police. */
 export const fittingSides = (kind: FittingKind, b: Pick<Board, 'orientation'>): readonly UpholsterySide[] =>
@@ -33,6 +33,8 @@ export function fittingSide(
 ): UpholsterySide | undefined {
   const sides = fittingSides(f.kind, b);
   if (f.side && sides.includes(f.side)) return f.side;
+  // Svítí se pod polici, z boku a příčky dovnitř kusu.
+  if (f.kind === 'led') return b.orientation === 'flat' ? 'bottom' : upholsterySide(c, b, undefined);
   return isSupport(f.kind)
     ? 'back'
     : onFace(f.kind) || f.kind === 'upholstery'
@@ -46,6 +48,7 @@ export function isTurned(c: Cabinet, f: CabinetFitting): boolean {
   return (
     !!b &&
     f.kind !== 'upholstery' &&
+    f.kind !== 'led' &&
     hasSide(f.kind) &&
     (!!f.side || (onFace(f.kind) && b.orientation === 'side'))
   );

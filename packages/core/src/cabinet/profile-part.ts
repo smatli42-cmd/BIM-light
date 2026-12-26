@@ -29,6 +29,12 @@ export interface CabinetProfilePart {
   readonly pathBlockId?: Id;
   /** Natočení profilu kolem dráhy (°, proti směru hodin při pohledu po dráze); chybí = 0. */
   readonly roll?: number;
+  /** Měřítko průřezu na začátku dráhy (kuželová noha: pata / vršek); chybí = stejný průřez. */
+  readonly taper?: number;
+  /** Průřez i konce vodorovné – šikmá noha stojí celou patou na podlaze a dosedne pod desku. */
+  readonly level?: boolean;
+  /** Noha ze šablony (AI): tvar dá typ předmětu, profil a dráha jen polohu a výšku. */
+  readonly typeId?: Id;
   /** Jiný materiál než materiál role; chybí = podle role. */
   readonly materialId?: Id | null;
   /** Klíč dílce z generátoru stolu (table:leg:fl…, A4); chybí = ruční dílec. */

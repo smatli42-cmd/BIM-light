@@ -48,7 +48,10 @@ describe(`AI scénář: ${P} – vlastní podnož a podpěra`, () => {
     expect(hard.map((x) => [x.name, x.mount, x.inProject])).toEqual([
       ['Rám X', 'tableBase', false],
       ['Rám lichoběžník', 'tableBase', false],
+      ['Ližiny', 'tableBase', false],
       ['Ohýbaná konzole', 'shelfSupport', false],
+      ['Kuželová noha', 'leg', false],
+      ['Vlásenková noha', 'leg', false],
     ]);
     const lang = run('itemTemplate.language').data as {
       furnitureParts: { exampleBase: CustomTemplateDef };

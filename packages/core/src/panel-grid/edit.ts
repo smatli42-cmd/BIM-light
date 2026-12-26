@@ -58,7 +58,9 @@ export function splitPanel(
   return replaceAt(root, path, (n) => {
     if (n.kind !== 'panel') throw new GridPathError('Dělit jde jen pole');
     const sizes = at !== undefined && at > 0 ? [at, null] : [null, null];
-    const second: GridPanel = { ...n, hinge: n.hinge === 'left' ? 'right' : 'left' };
+    // Výklop a sklopná dvířka skříně mají závěs nahoře nebo dole i v druhé polovině.
+    const flap = ['top', 'bottom'].includes(n.hinge);
+    const second: GridPanel = flap ? n : { ...n, hinge: n.hinge === 'left' ? 'right' : 'left' };
     const s: GridSplit = { kind: 'split', dir, sizes, children: [n, dir === 'cols' ? second : n], bar };
     return s;
   });

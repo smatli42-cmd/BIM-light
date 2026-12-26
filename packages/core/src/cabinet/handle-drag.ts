@@ -4,6 +4,7 @@
 // na straně úchytky (po 10 mm, přichycení k výchozím 40). free = po 1 mm bez přichycení.
 import type { Vec2 } from '../geometry/index.ts';
 import { boardBox } from './frame.ts';
+import { flapOf } from './door-types.ts';
 import { frontCellRef } from './front-grid.ts';
 import { cabinetHandles } from './handles.ts';
 import { hingeEdges } from './roles.ts';
@@ -52,7 +53,7 @@ export function handleDrag(
     if (!free && edge === 60) labels.push('výchozí odsazení');
   } else labels.push('střed čela');
   let side: number | undefined;
-  const vertical = h.box.dz > h.box.dx && b.role !== 'drawerFront';
+  const vertical = h.box.dz > h.box.dx && b.role !== 'drawerFront' && !flapOf(b);
   if (vertical) {
     side = step(Math.abs(hingeEdges(b).handle - p.x), free, 40, tol);
     if (!free && side === 40) labels.push('od hrany 40');

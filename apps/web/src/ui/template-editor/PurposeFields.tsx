@@ -22,12 +22,14 @@ const TAKE_LABELS: Readonly<Record<PartMount, Partial<Record<TakeSide, string>>>
   tableBase: { width: 'Šířka stolu', depth: 'Hloubka stolu', height: 'Výška pod desku' },
   shelfSupport: { depth: 'Hloubka police' },
   upholstery: { width: 'Šířka plochy desky', height: 'Výška plochy desky', depth: 'Tloušťka pěny' },
+  leg: { height: 'Výška pod desku nebo dno' },
 };
 const HINTS: Readonly<Record<PartMount, string>> = {
   front: 'Vybereš ji ve skříni: Vzhled čel › Úchytka.',
   tableBase: 'Vybereš ji ve stole: Podnož. Vršek předmětu dosedne pod desku.',
   shelfSupport: 'Vybereš ji u police: Kování › Konzole. Vršek dosedne pod polici, zadní strana na stěnu.',
   upholstery: 'Vybereš ho u dílce: Přidat › Čalounění. Zadní strana předmětu dosedne na desku.',
+  leg: 'Noha stolu, skříně nebo lavice. Kresli levou přední, ostatní jsou její zrcadla.',
 };
 
 type Set = (patch: Record<string, unknown>) => void;

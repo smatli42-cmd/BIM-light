@@ -4,6 +4,7 @@
 import { boardBox } from './frame.ts';
 import { frontCellRef, laidFronts } from './front-grid.ts';
 import { mostOverlap, overlapArea } from './front-inside.ts';
+import { flapOf } from './door-types.ts';
 import { hingeEdges, roleThickness } from './roles.ts';
 import { laidSpaces } from './spaces.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -25,11 +26,28 @@ function uprights(c: Cabinet) {
 const zTouch = (a: { z0: number; z1: number }, k: { z: number; dz: number }) =>
   Math.min(a.z1, k.z + k.dz) - Math.max(a.z0, k.z) > EPS;
 
+/** Výklop a sklopná dvířka: za hranou závěsů musí být strop, dno nebo pevná police; přes příčku jdou běžně. */
+function flapProblems(c: Cabinet, b: Board, name: string): string[] {
+  const k = boardBox(b);
+  const z = flapOf(b) === 'top' ? k.z + k.dz : k.z;
+  const held = c.boards
+    .filter((x) => x.orientation === 'flat' && (x.role === 'carcass' || x.role === 'shelfFixed'))
+    .map(boardBox)
+    .some(
+      (x) =>
+        z >= x.z - REACH &&
+        z <= x.z + x.dz + REACH &&
+        Math.min(x.x + x.dx, k.x + k.dx) - Math.max(x.x, k.x) > EPS,
+    );
+  return held ? [] : [`${name}: pant na desce chybí – za hranou závěsů není strop, dno ani pevná police`];
+}
+
 /** Hlášky dvířek: pant bez opory, dvířka přes příčku. */
 function doorProblems(c: Cabinet, b: Board, name: string): string[] {
   const k = boardBox(b);
   const ups = uprights(c).filter((u) => zTouch(u, k));
   const out: string[] = [];
+  if (flapOf(b)) return flapProblems(c, b, name);
   const edges = b.hinge === undefined ? [] : [hingeEdges({ hinge: b.hinge, x: k.x, length: k.dx }).hinge];
   for (const x of edges)
     if (!ups.some((u) => x >= u.x0 - REACH && x <= u.x1 + REACH))

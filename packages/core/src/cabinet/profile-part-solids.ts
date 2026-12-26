@@ -98,22 +98,27 @@ function chordOf(
   plane: (i: number) => Vec3,
 ) {
   const pt = (i: number) => e.pts[i % e.pts.length] as Vec3;
+  const upright = { x: 0, y: 0, z: 1 };
   return (i: number) => {
     const d = dirs[i] as Vec3;
-    const { r, u } = planeAxes(d, part.plane ?? 'plan');
+    // Šikmá noha má průřez i konce vodorovné; kuželová je u začátku dráhy v měřítku `taper`.
+    const { r, u } = part.level ? axes(upright) : planeAxes(d, part.plane ?? 'plan');
+    const thin = i === 0 ? (part.taper ?? 1) : 1;
     const [a, b, ma, mb] = [pt(i), pt(i + 1), plane(i), plane(i + 1)];
     const onto = (base: Vec3, m: Vec3, q: Q) => {
+      if (part.level) return add(base, add(mul(r, q.x), mul(u, q.y)));
       const off = add(mul(r, q.x), mul(u, q.y));
       return add(add(base, off), mul(d, -dot(off, m) / dot(d, m)));
     };
+    const start = (q: Q) => onto(a, ma, thin === 1 ? q : { x: q.x * thin, y: q.y * thin });
     return {
-      len: (q: Q) => dot(sub(onto(b, mb, q), onto(a, ma, q)), d),
+      len: (q: Q) => dot(sub(onto(b, mb, q), start(q)), d),
       cut: (polys: readonly Q[][]): PartPiece[] =>
         polys.map((poly) => ({
-          start: poly.map((q) => onto(a, ma, q)),
+          start: poly.map(start),
           end: poly.map((q) => onto(b, mb, q)),
         })),
-      rail: (q: Q, end: boolean) => (end ? onto(b, mb, q) : onto(a, ma, q)),
+      rail: (q: Q, end: boolean) => (end ? onto(b, mb, q) : start(q)),
       arc: !!e.arc[i],
     };
   };
@@ -124,6 +129,8 @@ const ROUGH_CHORDS = 12;
 
 /** Kusy profilového dílce; kus nulové délky se vynechá. */
 export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegment[] {
+  // Noha z AI má tvar ze šablony (custom-feet.ts).
+  if (part.typeId) return [];
   const e = expandPath(part);
   const { local, hollow } = sectionOf(part, p);
   const n = e.pts.length;
@@ -139,7 +146,12 @@ export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegme
     const { before, after } = around(i);
     return norm(before && after ? add(before, after) : ((after ?? before) as Vec3));
   };
+  // Šikmá noha: úhel vodorovného řezu od kolmého.
+  const slant = part.level
+    ? Math.round((Math.acos(Math.min(1, (dirs[0] as Vec3).z)) * 1800) / Math.PI) / 10
+    : 0;
   const cut = (i: number) => {
+    if (part.level) return slant;
     const { before, after } = around(i);
     return before && after && e.joint[i % n] ? deg(before, after) : 0;
   };

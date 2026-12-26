@@ -209,10 +209,126 @@ export const BENT_BRACKET: CustomTemplateDef = {
   ],
 };
 
+/** Ližiny: dva obdélníkové rámy z jeklu na koncích spojené podélníky; pod stůl, skříň i lavici. */
+export const SLED_BASE: CustomTemplateDef = {
+  name: 'Ližiny',
+  markPrefix: 'PD',
+  function: 'hardware',
+  mounts: ['tableBase'],
+  takes: { width: 'šířka', depth: 'hloubka', height: 'výška' },
+  params: [
+    mm('šířka', 'Šířka', 1200, 200, 3500),
+    mm('hloubka', 'Hloubka', 400, 150, 1500),
+    mm('výška', 'Výška', 150, 60, 1200),
+    mm('jekl', 'Strana jeklu', 20, 10, 80),
+  ],
+  checks: [{ formula: 'min(výška, hloubka) > 2.5*jekl', message: 'Ližiny jsou na tak silný jekl moc malé.' }],
+  roles: ROLES,
+  parts: [
+    ...(['0', 'výška - jekl'] as const).map((z, i) => ({
+      ...{
+        id: `p${i}`,
+        name: i ? 'Příčník pod dnem' : 'Ližina',
+        role: 'metal',
+        shape: { kind: 'box' as const },
+      },
+      ...{ x: '0', y: '0', z, dx: 'jekl', dy: 'hloubka', dz: 'jekl' },
+      repeat: { count: '2', dx: 'šířka - jekl' },
+    })),
+    ...(['0', 'hloubka - jekl'] as const).flatMap((y, i) => [
+      {
+        ...{ id: `s${i}`, name: 'Stojka', role: 'metal', shape: { kind: 'box' as const } },
+        ...{ x: '0', y, z: 'jekl', dx: 'jekl', dy: 'jekl', dz: 'výška - 2*jekl' },
+        repeat: { count: '2', dx: 'šířka - jekl' },
+      },
+      {
+        ...{ id: `l${i}`, name: 'Podélník', role: 'metal', shape: { kind: 'box' as const } },
+        ...{ x: 'jekl', y, z: 'výška - jekl', dx: 'šířka - 2*jekl', dy: 'jekl', dz: 'jekl' },
+      },
+    ]),
+  ],
+};
+
+/** Soustružená kuželová noha. */
+export const TURNED_LEG: CustomTemplateDef = {
+  name: 'Kuželová noha',
+  markPrefix: 'NO',
+  function: 'hardware',
+  mounts: ['leg'],
+  takes: { height: 'výška' },
+  params: [
+    mm('výška', 'Výška', 150, 40, 1100),
+    mm('horní', 'Průměr nahoře', 50, 20, 150),
+    mm('dolní', 'Průměr dole', 28, 10, 150),
+  ],
+  checks: [{ formula: 'horní >= dolní', message: 'Kuželová noha se zužuje dolů – dolní průměr zmenši.' }],
+  roles: [{ key: 'metal', label: 'Noha' }],
+  parts: [
+    {
+      id: 'n',
+      name: 'Noha',
+      role: 'metal',
+      shape: {
+        kind: 'revolve',
+        axis: 'z',
+        profile: { points: [[0, 0], ['dolní/2', 0], ['horní/2', 'výška'], [0, 'výška']] }, // prettier-ignore
+      },
+      ...{ x: 'horní/2', y: 'horní/2', z: '0' },
+    },
+  ],
+};
+
+/** Vlásenková noha: ohnutý prut s plechem pod desku, špička ve vnějším předním rohu. */
+export const HAIRPIN_LEG: CustomTemplateDef = {
+  name: 'Vlásenková noha',
+  markPrefix: 'NO',
+  function: 'hardware',
+  mounts: ['leg'],
+  takes: { height: 'výška' },
+  params: [
+    mm('výška', 'Výška', 400, 120, 1100),
+    mm('plech', 'Strana plechu', 110, 70, 200),
+    mm('prut', 'Průměr prutu', 12, 6, 20),
+  ],
+  derived: [
+    { key: 'h', formula: 'výška - 5' },
+    { key: 'r', formula: 'prut/2' },
+  ],
+  roles: ROLES,
+  parts: [
+    {
+      id: 'p',
+      name: 'Prut',
+      role: 'metal',
+      shape: {
+        kind: 'tube',
+        d: 'prut',
+        path: [
+          { x: 'plech - prut', y: 'plech - prut', z: 'h' },
+          { x: 'r + 2*prut', y: 'plech - prut', z: 'r' },
+          { x: 'prut', y: 'plech - r - 2*prut', z: 'r' },
+          { x: 'prut', y: 'prut', z: 'h' },
+        ],
+      },
+      ...{ x: '0', y: '0', z: '0' },
+    },
+    {
+      id: 'd',
+      name: 'Plech pod desku',
+      role: 'metal',
+      shape: { kind: 'box' },
+      ...{ x: '0', y: '0', z: 'h', dx: 'plech', dy: 'plech', dz: '5' },
+    },
+  ],
+};
+
 /** Vzorové díly knihovny podle klíče (parametr `template` příkazů nábytku). */
 export const PART_LIBRARY: Readonly<Record<string, { mount: PartMount; def: CustomTemplateDef }>> = {
   'x-frame': { mount: 'tableBase', def: X_FRAME },
   'trapezoid-frame': { mount: 'tableBase', def: TRAPEZOID_FRAME },
+  'sled-base': { mount: 'tableBase', def: SLED_BASE },
+  'turned-leg': { mount: 'leg', def: TURNED_LEG },
+  'hairpin-leg': { mount: 'leg', def: HAIRPIN_LEG },
   'bent-bracket': { mount: 'shelfSupport', def: BENT_BRACKET },
   ...Object.fromEntries(
     Object.entries(UPHOLSTERY_LIBRARY).map(([key, def]) => [key, { mount: 'upholstery' as const, def }]),

@@ -126,8 +126,8 @@ describe(O, () => {
     const idle = evaluateTemplate(def(box('a', 0, 200), hole({ x: 900 })));
     expect(idle.issues).toEqual([]);
     expect(idle.notes![0]).toMatch(/otvor .*nedotýká/);
-    expect(first({ ...def(box('a', 0, 200), hole()), mounts: ['front'], function: 'hardware' })?.path).toBe(
-      'parts[1].role',
-    );
+    expect(
+      first({ ...def(box('a', 0, 200), hole()), mounts: ['front'], function: 'hardware' }),
+    ).toBeUndefined();
   });
 });
