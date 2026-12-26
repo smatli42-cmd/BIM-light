@@ -1,7 +1,7 @@
 // Výška vybraných stěn (plán stěn Z3, základ 12): spodek = podlaží + odsazení, vršek = úroveň podlaží
 // (seznam s názvy podlaží, uloženo jako podlaží + N) + odsazení, pevná výška („nespojeno“), vršek k desce nad stěnou (desky D4, Revit Attach Top), nebo ke
 // střeše (S3). Volba Vršek je jedna: jiná volba u stěny připojené ke střeše ji odpojí (hlášení uživatele
-// 2026-11-28). Zápis jedním příkazem wall.setHeight, wall.attachTop nebo wall.attachRoof.
+// 2026-11-28). Zápis jedním příkazem wall.setHeight, wall.attachTop, wall.detachTop nebo wall.attachRoof.
 import {
   resolveHeight,
   roofAboveWall,
@@ -57,6 +57,22 @@ function pickTop(s: Session, walls: Wall[], c: WallTopChoice, set: (next: Input)
   set({ baseOffset: first.height.baseOffset, top: c.kind === 'height' ? value : storey });
 }
 
+/** Odpojit vršek od desky (Revit Detach Top) – jen u stěn, které k desce připojené jsou. */
+function DetachTop({ s, walls }: { s: Session; walls: Wall[] }) {
+  const wallIds = walls.filter((w) => w.height.top.kind === 'slab').map((w) => w.id);
+  if (!wallIds.length) return null;
+  return (
+    <button
+      type="button"
+      data-testid="wall-detach-top"
+      title="Výška zůstane, vršek se dál řídí podlažím"
+      onClick={() => s.run('wall.detachTop', { wallIds })}
+    >
+      Odpojit vršek od desky
+    </button>
+  );
+}
+
 export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
   const first = walls[0];
   if (!first) return null;
@@ -102,6 +118,7 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
           onSet={(v) => setEach((own) => ({ baseOffset: own.baseOffset, top: withOffset(own.top, top, v) }))}
         />
       )}
+      <DetachTop s={s} walls={walls} />
       <p class="muted" data-testid="h-result">
         Výška {Math.round(r.top - r.bottom)} mm (spodek {Math.round(r.bottom)}, vršek {Math.round(r.top)} nad
         ±0){slabName(s, top)}
