@@ -7,7 +7,7 @@ import type { EditorDim, EditorDimTarget } from './editor-spaces.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { isLegId, LEG_PREFIX, legBox } from './leg-solids.ts';
 import { cabinetLegs } from './leg-clear.ts';
-import { corpusFace, frontFace, isLegs, legFront, LEG_DEFAULTS, type LegPoint } from './legs.ts';
+import { corpusFace, frontFace, isLegs, LEG_DEFAULTS, legFrontOf, type LegPoint } from './legs.ts';
 import type { Board, Cabinet, CabinetDimView } from './types.ts';
 import { viewMap } from './user-dims.ts';
 
@@ -92,7 +92,7 @@ export function legDrag(
   const deep = Math.min(MAX_INSET, Math.max(r, (k.depth - face) / 2 - r));
   // Pravidlo bez ručního čísla (skříň bez dvířek má přední nožky dál).
   const { front: _own, ...auto } = k.legs ?? {};
-  const ruleFront = legFront({ ...k, legs: auto }, face - frontFace(c), !!c.plinthShared);
+  const ruleFront = legFrontOf({ ...c, corpus: { ...k, legs: auto } });
   if (to.y !== undefined && q.row === 'front')
     legs.front = settle(to.y - face, [ruleFront], free, tol, r, deep);
   if (to.y !== undefined && q.row === 'rear')

@@ -63,7 +63,9 @@ export function plinthSetbackGrip(m: Model, id: Id): PlinthSetbackGrip | null {
 }
 
 /** Lišta na nožkách: 50 mm za lícem čel (navrh-nozky S2), jen když tam sokl kusů opravdu je. */
-const snaps = (b: SharedBox) => [
+const snaps = (b: SharedBox) => allSnaps(b).filter((q) => q.y >= b.yg);
+const allSnaps = (b: SharedBox) => [
+  ...(Number.isFinite(b.yg) ? [{ y: b.yg, label: 'za vodítkem dveří' }] : []),
   ...(b.yp > b.y0 + 0.5 && Math.abs(b.yp - b.yc) > 0.5
     ? [{ y: b.yp, label: `${Math.round(b.yp - b.y0)} mm za lícem čel` }]
     : []),
@@ -82,7 +84,9 @@ export function dragPlinthSetback(
   if (!p) return null;
   const hit = o.exact === undefined && !o.free ? snaps(p.b).find((q) => Math.abs(q.y - y) <= o.tol) : null;
   const raw = o.exact ?? (hit ? hit.y : y) - p.b.yc;
-  const overhang = hit || o.free || o.exact !== undefined ? Math.round(raw) : Math.round(raw / STEP) * STEP;
+  const set = hit || o.free || o.exact !== undefined ? Math.round(raw) : Math.round(raw / STEP) * STEP;
+  // Před vodítko dveří před korpusem čelo soklu nejde.
+  const overhang = Math.max(set, Math.ceil(p.b.yg - p.b.yc));
   const at = p.b.yc + overhang;
   const error =
     p.b.y1 - at < MIN_BEHIND

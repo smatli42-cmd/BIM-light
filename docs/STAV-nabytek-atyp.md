@@ -173,8 +173,8 @@ Průzkum, zdroje a výchozí míry: `docs/navrh-posuvne-dvere.md`. Nahrazuje bod
    boky a s dveřmi vpředu. Skříň do 1500 mm výšky dostane malé kování sama, vyšší deskové nebo rámové.
 2. Zrcadlo a sklo si mezi boky vezmou rámové kování, deska deskové; rozpor zadaný najednou program odmítne.
 3. Dveře před korpusem jen ve 2 kolejích, se soklem nebo zavěšením aspoň 60 mm (malá skříňka 30), bez předsazeného soklu.
-   Sokl (i společný sokl sestavy), kolečka a nohy stojí za vodítkem, strop ustoupí za pojezd. Když se kolečka odeberou,
-   skříň na zemi dostane sokl stejné výšky.
+   Sokl (i společný sokl sestavy), kolečka a nohy stojí za vodítkem i při ručně zadaném menším odstupu, strop
+   ustoupí za pojezd. Když se kolečka odeberou, skříň na zemi dostane sokl stejné výšky.
 4. Ruční míry přebije jen uživatel; jiné kování začne se svými. Ručně zúžená kolejnice stáhne křídla k sobě.
 5. Křídlo mimo rozsah výrobce je upozornění, ne chyba.
 6. Vozíky a vodítka jen v jemné podrobnosti a ve 3D, dolní kolejnice v půdorysu čárkovaně, schované kolejnice se

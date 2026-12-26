@@ -2,9 +2,11 @@
 // dvířky, vzdálenost od čela skříně, šířka kolejnic, pojezdy před korpusem).
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
+import { dragPlinthSetback } from '../furniture-assembly/shared-setback.ts';
 import { fixture } from '../testing/fixture.ts';
 import { fittingItems } from './fittings.ts';
 import { boardBox, cabinetBox, cabinetFrame, toPlan } from './frame.ts';
+import { cabinetLegs } from './leg-clear.ts';
 import { slidingFacts } from './sliding-check.ts';
 import { slidingPieces, slidingTracks } from './sliding-tracks.ts';
 import { isSlideWing, wingIndex } from './sliding.ts';
@@ -158,7 +160,48 @@ describe(P, () => {
     const guide = slidingTracks(s.c()).at(-1)!.box;
     const face = cabinetFrame(s.f.model, plinth);
     const y = toPlan(face, 0, cabinetBox(plinth).y).y;
-    expect(y).toBeGreaterThanOrEqual(toPlan(cabinetFrame(s.f.model, s.c()), 0, guide.y + guide.dy).y - 0.01);
+    const back = toPlan(cabinetFrame(s.f.model, s.c()), 0, guide.y + guide.dy).y - 0.01;
+    expect(y).toBeGreaterThanOrEqual(back);
+    // Ani zadané nebo tažené zapuštění čelo do vodítka nepustí.
+    s.f.run('assembly.updateSharedPart', { id: pid, overhang: 0 });
+    const now = s.f.model.cabinets[pid as string]!;
+    expect(toPlan(cabinetFrame(s.f.model, now), 0, cabinetBox(now).y).y).toBeGreaterThanOrEqual(back);
+    const drag = dragPlinthSetback(s.f.model, pid as string, s.c().position.y, { tol: 5 })!;
+    expect(drag.overhang).toBeGreaterThanOrEqual(46);
+  });
+
+  it(`${P}: boční sokl sestavy vodítko neposune – kolem jde stejně jako bez posuvných dveří`, () => {
+    const sides = (system: string) => {
+      const s = scene({ system });
+      const [aid] = s.f.run('assembly.create', { memberIds: [s.id] });
+      const [pid] = s.f.run('assembly.addSharedPart', { assemblyId: aid, kind: 'plinth', returns: 'both' });
+      const k = cabinetBox(s.f.model.cabinets[pid as string]!);
+      return k.dx;
+    };
+    expect(sides('front')).toBeCloseTo(sides('board'), 6);
+  });
+
+  it(`${P}: ručně zadaná kolečka a nožky u předku ustoupí za vodítko, když přijdou dveře před korpus`, () => {
+    const s = scene();
+    s.f.run('cabinet.setUnderside', { cabinetId: s.id, kind: 'foot', height: 100, front: 30 });
+    s.set({ system: 'front' });
+    const guide = () => slidingTracks(s.c()).at(-1)!.box;
+    const front = Math.min(...fittingItems(s.c()).flatMap((i) => i.boxes.map((b) => b.y)));
+    expect(front).toBeGreaterThanOrEqual(guide().y + guide().dy);
+    const legs = scene();
+    legs.f.run('cabinet.setCorpus', { cabinetId: legs.id, plinthStyle: 'legs', legs: { front: 30 } });
+    legs.set({ system: 'front' });
+    const l = cabinetLegs(legs.f.model, legs.c())!;
+    const g = slidingTracks(legs.c()).at(-1)!.box;
+    expect(Math.min(...l.points.map((p) => p.y)) - l.diameter / 2).toBeGreaterThanOrEqual(g.y + g.dy);
+  });
+
+  it(`${P}: tloušťka korpusu, se kterou by přihrádky zmizely, se u posuvných dveří odmítne`, () => {
+    const s = scene({}, { width: 700 });
+    s.f.run('cabinet.splitSpace', { cabinetId: s.id, path: [], dir: 'cols', count: 8 });
+    const was = s.c();
+    expect(() => s.f.run('cabinet.setRole', { cabinetId: s.id, role: 'carcass', thickness: 80 })).toThrow();
+    expect(s.c()).toEqual(was);
   });
 
   it(`${P}: tažení zavěšené skříně dolů nepustí dveře před korpusem pod podlahu`, () => {

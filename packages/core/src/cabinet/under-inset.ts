@@ -27,10 +27,10 @@ export function frontInset(c: Cabinet, f: Pick<CabinetFitting, 'typeId'>): numbe
     : Math.max(UNDER_INSET, guide && Math.ceil(guide) + HALF);
 }
 
-/** Kování pod dnem s doplněným odstupem od předku. */
+/** Kování pod dnem s doplněným odstupem od předku; ruční odstup menší než vodítko ustoupí za něj. */
 export function withFrontInset(c: Cabinet, f: CabinetFitting): CabinetFitting {
   const under = f.kind === 'caster' || f.kind === 'foot' || f.kind === 'base';
   const host = under && c.sliding && c.boards.find((b) => b.id === f.host);
-  if (!host || host.gen !== 'bottom' || f.inset?.bottom !== undefined) return f;
-  return { ...f, inset: { ...f.inset, bottom: frontInset(c, f) } };
+  if (!host || host.gen !== 'bottom' || !guideReach(c)) return f;
+  return { ...f, inset: { ...f.inset, bottom: Math.max(f.inset?.bottom ?? 0, frontInset(c, f)) } };
 }

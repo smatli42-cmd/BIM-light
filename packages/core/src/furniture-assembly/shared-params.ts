@@ -10,4 +10,8 @@ export const paramsOf = (
 });
 
 /** Zapuštění čela soklu za líc korpusů: zadané, jinak jako vlastní sokl kusů (zapuštěný 0, předsazený před líc). */
-export const plinthOverhang = (s: SharedBinding, b: SharedBox): number => s.params.overhang ?? b.yp - b.yc;
+export const plinthSet = (s: SharedBinding, b: SharedBox): number => s.params.overhang ?? b.yp - b.yc;
+
+/** Totéž pro čelo soklu: nikdy ne v místě vodítka dveří před korpusem, které visí vpředu pod dnem. */
+export const plinthOverhang = (s: SharedBinding, b: SharedBox): number =>
+  Math.max(plinthSet(s, b), b.yg - b.yc);

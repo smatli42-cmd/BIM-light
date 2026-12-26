@@ -206,7 +206,10 @@ export const cabinetSetRole = defineCommand<RoleParams>({
     }
     // Kolejnice, křídla i ústup vnitřku vycházejí z tloušťky čel a korpusu: dveře se zkontrolují a skříň přestaví.
     if (p.thickness && next.sliding && next.corpus && next.spaces) {
-      const why = cabinetSlidingProblem(next);
+      const why =
+        spacesProblem(next.corpus, next.spaces, next.roles) ??
+        (next.fronts ? facesProblem(next, next.fronts) : null) ??
+        cabinetSlidingProblem(next);
       if (why) fail('invalid', why);
       return { model: putCabinet(model, rebuildCabinet(next, next.corpus, next.spaces, c.roles)) };
     }

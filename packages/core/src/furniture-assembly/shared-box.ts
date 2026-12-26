@@ -80,15 +80,14 @@ export function rangeBox(m: Model, axis: CabinetFrame, cabs: readonly Cabinet[])
   const lo = (f: (b: SharedBox) => number) => Math.min(...bs.map(f));
   const hi = (f: (b: SharedBox) => number) => Math.max(...bs.map(f));
   const yp = lo((b) => b.yp);
-  const yg = hi((b) => b.yg);
   return {
     x0: lo((b) => b.x0),
     x1: hi((b) => b.x1),
     y0: lo((b) => b.y0),
     yc: lo((b) => b.yc),
     y1: hi((b) => b.y1),
-    yp: Math.max(Number.isFinite(yp) ? yp : lo((b) => b.yc), yg),
-    yg,
+    yp: Number.isFinite(yp) ? yp : lo((b) => b.yc),
+    yg: hi((b) => b.yg),
     z0: lo((b) => b.z0),
     z1: hi((b) => b.z1),
     gap: hi((b) => b.gap),

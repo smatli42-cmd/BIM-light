@@ -2,7 +2,7 @@
 import type { Id } from '../ids/index.ts';
 import type { FittingKind } from '../cabinet/fittings.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
-import { FEET_OFFSET, frontInset, UNDER_INSET } from '../cabinet/under-inset.ts';
+import { FEET_OFFSET, UNDER_INSET, withFrontInset } from '../cabinet/under-inset.ts';
 
 export type UndersideKind = Extract<FittingKind, 'caster' | 'foot' | 'base'>;
 export const UNDERSIDE_HEIGHT: Readonly<Record<UndersideKind, number>> = { caster: 75, foot: 100, base: 100 };
@@ -34,7 +34,7 @@ export function undersideOf(c: Cabinet): Underside | null {
     ...{ fittingId: f.id, kind, height: f.height ?? UNDERSIDE_HEIGHT[kind] },
     count: f.count ?? (kind === 'base' ? 1 : 4),
     ...(f.typeId && { typeId: f.typeId }),
-    front: at.bottom ?? frontInset(c, f),
+    front: withFrontInset(c, f).inset?.bottom ?? usual,
     rear: at.top ?? usual,
     side: at.left ?? usual,
   };

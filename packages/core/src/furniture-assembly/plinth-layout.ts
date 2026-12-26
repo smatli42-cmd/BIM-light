@@ -15,7 +15,7 @@ import type { RowEnd } from './row-links.ts';
 import { rowOutline, type OutlineEdge } from './row-outline.ts';
 import { across, opposite, reach, withReach, type Rect, type Side } from './row-sides.ts';
 import { endSide, rectIn, type AssemblyRow, type AssemblyRows } from './rows.ts';
-import { paramsOf, plinthOverhang } from './shared-params.ts';
+import { paramsOf, plinthSet } from './shared-params.ts';
 import { memberBox } from './shared-box.ts';
 import { partRows } from './shared-range.ts';
 import type { FurnitureAssembly, SharedBinding } from './types.ts';
@@ -42,11 +42,12 @@ const styleOf = (r: AssemblyRow) => {
 
 /**
  * Zapuštění bočního a zadního soklu za líc boku a zad (S8, S12): na nožkách a předsazený stejně jako vpředu za
- * lícem čel, zapuštěný v líci korpusu.
+ * lícem čel, zapuštěný v líci korpusu. Vodítko posuvných dveří je jen vpředu, boky a záda neposouvá.
  */
 const sideInset = (s: SharedBinding, r: AssemblyRow): number => {
   const st = styleOf(r);
-  return Math.max(0, st === 'legs' || st === 'flush' ? frontInset(s, r) : plinthOverhang(s, r.box));
+  const set = plinthSet(s, r.box);
+  return Math.max(0, st === 'legs' || st === 'flush' ? r.box.yc + set - r.box.y0 : set);
 };
 
 /** Nejkratší díl (jako MIN_SHARED_LENGTH u tahu za konec dílu). */

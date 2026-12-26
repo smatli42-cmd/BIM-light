@@ -94,8 +94,9 @@ const along = (n: number, x0: number, x1: number): number[] =>
  * Pod společným soklem (`shared`) vlastní lišta není – její zapuštění a tloušťka nožku neposunou.
  */
 export function legFront(p: CorpusParams, lip: number, shared = false, rail = 0): number {
-  if (p.legs?.front !== undefined) return p.legs.front;
   const l = legsOf(p);
+  if (p.legs?.front !== undefined)
+    return rail ? Math.max(p.legs.front, rail + l.diameter / 2 - lip) : p.legs.front;
   const { setback, thickness } = shared ? LEG_DEFAULTS : l;
   return Math.max(LEG_DEFAULTS.front, Math.max(setback, rail) + behindRail(thickness, l.diameter) - lip);
 }
