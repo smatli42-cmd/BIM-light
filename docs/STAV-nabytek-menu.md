@@ -93,6 +93,36 @@ Ukázka `?ukazka=lavice-pult&flags=nabytek-menu`. První kolo formát dat neměn
 | Předmět, výběr šablony | Sezení, pulty › Židle; Sestavy › Předměty |
 | Knihovna nábytku, Moje atypy | Sestavy › Moje atypy, *Otevřít okno Knihovna…* |
 
+## Etapa 6 (26. 12. 2026): sestava, společné díly, pracovní deska, vestavby
+
+Ukázka `?ukazka=linka&flags=nabytek-menu`. Formát dat beze změny (175).
+
+- **Panel sestavy** `cabinet-menu/assembly/`: `catalog.ts` (co kde je), `targets.ts` (co udělá klik), `*-pages.tsx` (Přidat),
+  `set-*.tsx` (Nastavit), úzká paleta `AsmPalette.tsx`. Stav `session/assembly-menu.ts`, nástroje `session/assembly-tool.ts`
+  (první a poslední kus, spotřebič do skříňky, výřez desky). Zapíná se v `AssemblyEditorWindowView.tsx`.
+- **Nové příkazy:** `assembly.createRow` (linka, šatní stěna), `assembly.addCabinet`, `assembly.moveMember`,
+  `assembly.setSize` (celek i jeden kus), `assembly.setMaterial`; `worktop.create` s `assembly: true` založí sestavu sama.
+- **Rovné spoje desky** se vrátily: míra od levého konce, `worktop.update › joints`.
+- **Jediná skříňka:** Vestavby › Pracovní deska v jejím editoru (`targets-worktop.ts`).
+
+### Kam se přestěhoval dosavadní panel sestavy (hlídá `soupis.test.tsx`)
+
+| Dosud | V novém panelu |
+| --- | --- |
+| Název sestavy | Nastavit › Označení a poloha |
+| Seznam kusů (výběr, dvojklik, ×) | Kusy › Pořadí v řadě |
+| + Přidat kus, Přidat skříň do sestavy | Kusy › Skříň z půdorysu |
+| Sloučit s jinou | Kusy › Připojit sestavu |
+| Společné díly, + Společný díl | Společné díly; pole v Nastavit vybraného dílu |
+| Sokl všech kusů, výška, hlášky a Opravit | Sokl a nohy |
+| Pracovní desky, vynechaná skříňka | Pracovní deska |
+| Deska: tloušťka, přesahy, materiál, značka, název | Nastavit vybranou desku |
+| Deska: spoj v rohu, rohy, výřezy | Nastavit desku › Spoje, Rohy, Výřezy |
+| Čalounění a díly | Čalounění |
+| Detail kusu (vnitřek, posun) | Nastavit vybraný kus |
+| Přihrádka: spotřebič, nika, čelo | Vestavby po výběru skříňky |
+| Uložit atyp, Rozpustit, Výkres atypu, Legenda, 3D | Nastavit (hlava editoru zůstala beze změny) |
+
 ### Jak přidat další etapu
 
 1. Funkce už v katalogu je; dokud nemá cíl, panel ji neukáže. Přidej cíl do `targets-*.ts`.
@@ -194,6 +224,26 @@ Spojení etap 2 a 4:
 - **S-4 Díly z AI** nabízejí lavice, pult, volná deska a police stejné jako skříň. Šipka zpět z *Předmět na desku* vede
   do Doplňků desky všude, kde ta skupina je.
 
+Etapa 6:
+
+- **E6-1 Výchozí linka:** moduly 600, druhá skříňka pod dřez, horní skříňky, sokl zapuštěný, deska ve výšce 900. Hloubka
+  skříněk 560 (maketa má 600): běžná hloubka korpusu, s přesahem má deska 580. Šatní stěna: skříně kolem 1 000 mm, výška 2 200.
+- **E6-2 Rozměry celku:** délku dostane poslední skříňka, hloubka drží záda, výška je výška pracovní desky. Linka do L se
+  jedním číslem neprodlouží. Šířka jednoho kusu posune kusy vpravo i s deskou.
+- **E6-3 Posunout v řadě** vymění kus se sousedem; konce řady a deska stojí. Nová skříňka převezme výšku, hloubku a sokl
+  od souseda a kusy za ní odsune.
+- **E6-4 Společný díl:** jsou-li kusy vybrané, vznikne hned; jinak první a poslední klikem, nebo *Přes celou řadu*. Krycímu
+  boku stačí jeden klik.
+- **E6-5 Spotřebič** bez vybrané skříňky je nástroj: klik na skříňku ho osadí. Bez vybrané přihrádky jde do té, která sedí.
+  Nevejde-li se, vloží se a panel řekne proč (jako dnes).
+- **E6-6 Roh desky má jen poloměr.** Zkosení jádro neumí a chtělo by změnu formátu dat.
+- **E6-7 Nový spoj v řadě** přijde do půlky nejdelšího kusu desky, míra se přepíše.
+- **E6-8 Digestoř** stojí sama (není svázaná s varnou deskou) a v kresbě se nevybírá; výšku nad deskou a smazání má
+  ve Vestavbách. Narazí-li do horní skříňky, panel to řekne a nabídne ji smazat.
+- **E6-9 Vzhled čel, Úchytky, Díly z AI** v sestavě: seznam kusů, klik otevře kus na správné stránce. Podobu dá etapa 5.
+- **E6-10 Materiály sestavy** platí pro všechny kusy najednou; jiný dekor jednoho kusu se nastaví v jeho editoru.
+- **E6-11** Bod 17 už neplatí: Kuchyňská linka a Šatní stěna v přehledu jsou.
+
 ## Maketa × program (1366 × 768)
 
 | Stav makety | Program | Odchylka a důvod |
@@ -210,7 +260,7 @@ Spojení etap 2 a 4:
 | Nastavit přihrádku | shoda | navíc *Rovnoměrná* a *Obsah* (počet polic, délka zásuvek), aby se neztratila dnešní pole |
 | Široký panel: seznam vlevo, stránka vpravo | shoda | – |
 | Úzká paleta zkratek | shoda | zkratka, která na vybranou věc nejde, je šedá; LED u stolu přidá etapa 7 |
-| Nový kus: záložky, dlaždice druhů | shoda | navíc hledání (zadání); chybí Kuchyňská linka a Šatní stěna (etapa 6) |
+| Nový kus: záložky, dlaždice druhů | shoda | navíc hledání (zadání); Kuchyňská linka a Šatní stěna od etapy 6 |
 | Nový kus: vybraný druh, náhled, míry | shoda | výchozí míry podle šablon programu; Označení v rozbalovači, ať se neztratí |
 | Nový kus: paleta vlevo | shoda | paleta programu je dvousloupcová |
 | Stůl: přehled skupin, paleta zkratek | shoda | LED je šedá do etapy 7; nahoře navíc druhy podnože (bod 27) |
@@ -255,3 +305,18 @@ Etapa 3 (snímky vedle sebe `menu-nabytku-e3/vedle-*.png` ve složce poznámek):
 | Doplňky: Na desku zespodu, Na čelo a bok | shoda | vybraná deska skryje, co na ni nejde; navíc konzole od AI |
 | Nastavit háčky, lištu, konzoli | podle stylu makety | maketa je nekreslí; stejná pole jako dosud |
 | Sokl a nohy: Kolečka, Viditelné nožky | shoda | vlastní řada *Pod dno místo soklu*; zbytek skupiny je v dnešní podobě |
+
+Etapa 6 (snímky `menu-nabytku-e6/` ve složce poznámek):
+
+| Stav makety | Program | Odchylka a důvod |
+| --- | --- | --- |
+| Nový kus › Sestavy: linka, šatní stěna, atypy, předměty | shoda | – |
+| Sestava: hlava, devět skupin, paleta zkratek | shoda | počítají se skutečné kusy včetně horních skříněk |
+| Kusy: Přidat, Pořadí v řadě | shoda | v řádku × místo šipky (vyjmout, dnešní funkce); obrázek podle druhu skříňky, spotřebič v ní se nekreslí |
+| Společné díly, Do mezery mezi kusy | shoda | – |
+| Nastavit společný díl | shoda | navíc Řada, upozornění na délku a pole, která díl dnes má (pěna, vratky soklu, název) |
+| Pracovní deska: Deska, Spoj, Přesahy | shoda | u rohu jen rádius (E6-6); nadpis *Spoj v rohu a v řadě* |
+| Rohy, Spoje a Výřezy desky | podle stylu makety | maketa je nekreslí: půdorys desky, pole a dlaždice jako jinde |
+| Vestavby: Do přihrádky, Pracovní deska a na ni | shoda | navíc seznam skříněk a vložených věcí s × |
+| Nastavit sestavu: Rozměry, pět řádků, Změnit slovy, Rozpustit | shoda | hloubka je hloubka skříněk (E6-1) |
+| Nastavit kus, novou skříňku, varnou desku, digestoř | podle stylu makety | maketa je nekreslí |

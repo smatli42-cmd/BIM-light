@@ -109,7 +109,7 @@ Vyzkoušej ve scéně [Čalouněný panel](ukazka:calouneny-panel).
   nebo stěnu za kusem.
 - **Sedák a opěrák mezi skříně:** klikni do mezery. Šířka se převezme z mezery, výšku sedu nastavíš v poli.
 - **Na stěnu za kusem:** *Panel na stěnu* – visí na stěně, ale patří kusu a jde s ním.
-- **V sestavě:** editor sestavy má tytéž dlaždice ve skupině *Čalounění a díly*. Sedák a opěrák mezi skříněmi patří
+- **V sestavě:** editor sestavy má tytéž dlaždice ve skupině *Čalounění*. Sedák a opěrák mezi skříněmi patří
   sestavě; volné skříně program nabídne spojit.
 
 V projektu má panel jen souhrn, *Upravit v editoru* a *Smazat*.
@@ -125,6 +125,24 @@ a počtem pod sebou. *Vyměnit* dá na stejné místo jiný díl.
 1. Vyber, k čemu díl bude, popiš ho a zadej míry.
 2. *Zkopírovat zadání* a vlož ho do okna AI, které je připojené k programu (Soubor › Připojit AI). Skicu přilož tam.
 3. Hotový díl se v panelu sám ukáže. *Umístit* ho dá do ruky, *Zkopírovat úpravu* pošle AI další přání.
+
+## Kuchyňská linka a šatní stěna
+
+Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
+
+1. V přehledu *Nový kus nábytku* otevři **Sestavy › Kuchyňská linka** (nebo *Šatní stěna*), uprav délku a klikni ke stěně.
+   Skříňky i pracovní deska stojí naráz a otevře se editor sestavy. Jeden krok Zpět je zase odebere.
+2. **Kusy:** *Nová skříňka* do řady, *Skříň z půdorysu*, *Připojit sestavu*. Klik v seznamu kus vybere, křížek ho vyjme.
+   V *Nastavit* má kus šířku a tlačítka *Doleva* a *Doprava*; kusy vedle uhnou.
+3. **Společné díly:** klikni na *Krycí deska* (sokl, bok, záda, lišta…), pak na první a poslední kus, nebo na *Přes celou řadu*.
+4. **Pracovní deska:** přesahy, tloušťka, rohy, spoje a výřezy. *Rohy* a *Spoje* ukážou půdorys desky: klikni na roh a napiš
+   poloměr. Rovný spoj má míru od levého konce, roh linky do L jde *Na pokos* nebo *Na tupo*.
+5. **Vestavby:** klikni na spotřebič a pak na skříňku. Nevejde-li se, panel napíše, jakou niku potřebuje. *Varná deska*,
+   *Dřez* a *Umyvadlo* se kladou na pracovní desku, *Digestoř* přijde nad varnou desku.
+6. **Nastavit** (nic není vybrané): délka, hloubka a výška desky celé linky, materiály všech kusů, výkres atypu, výpisy,
+   uložení do knihovny, *Rozpustit sestavu*.
+
+Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku položí a sestavu založí sama.
 
 ## Nastavit
 
@@ -147,5 +165,7 @@ osazení na desku).
 Příkazy pro AI: `cabinet.createFromTemplate`, `cabinet.createTable`, `cabinet.setTable`, `cabinet.setKit`,
 `cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`,
 `cabinet.addFitting`, `cabinet.updateFitting`, `cabinet.addAccessory`, `cabinet.setUnderside`, `cutout.add`,
+`assembly.createRow`, `assembly.addCabinet`, `assembly.moveMember`, `assembly.setSize`, `assembly.setMaterial`,
+`assembly.addSharedPart`, `worktop.create`, `worktop.update`, `worktop.setCorners`, `appliance.placeHood`,
 `item.place`, `item.update`, `item.array`, `item.fillFace`, `item.mirrorOnFace`.
 Ostatní o skříni: [Nábytek na míru](napoveda:nabytek).
