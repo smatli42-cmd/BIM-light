@@ -28,14 +28,14 @@ Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírá
 - Styl: `furniture.covered`, `furniture.above`, `furniture.glass`. Data: nepovinné `planOrder` u skříně, předmětu
   a pracovní desky, `SCHEMA_VERSION` 177. Příkaz `furniture.setPlanOrder`, dotaz `furniture.planCover`.
 
-## Rychlost (posun jednoho kusu, medián; zatížený počítač, vývojový běh)
+## Rychlost (posun jednoho kusu, medián, měřeno místně 26. 12. 2026)
 
 | Model | Kresba nábytku | Zakrytí navíc | První výpočet |
 | --- | --- | --- | --- |
-| Ukázkový dům, Studie | 18 ms | 0,4 ms | 46 ms |
-| 200 kusů, hrubá | 6 ms | 3 ms | 77 ms |
-| 200 kusů, střední | 6 ms | 3 ms | 48 ms |
-| 200 kusů, jemná | 9 ms | 4 ms | 60 ms |
+| Ukázkový dům, Studie | 8 ms | 0,2 ms | 22 ms |
+| 200 kusů, hrubá | 2,3 ms | 1,0 ms | 29 ms |
+| 200 kusů, střední | 2,4 ms | 1,0 ms | 23 ms |
+| 200 kusů, jemná | 3,8 ms | 1,5 ms | 25 ms |
 
 ## Rozhodl Code (k potvrzení)
 

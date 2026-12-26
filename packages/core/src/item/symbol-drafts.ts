@@ -55,7 +55,14 @@ export function symbolDrafts(shapes: readonly SymbolShape[], fillColor: string):
     const shape: DraftShape =
       a && b && !more && !s.closed
         ? { kind: 'line', a, b }
-        : { kind: 'polyline', path: { points: s.points, bulges: s.points.map(() => 0), closed: s.closed } };
+        : {
+            kind: 'polyline',
+            path: {
+              points: s.points,
+              bulges: s.points.slice(s.closed ? 0 : 1).map(() => 0),
+              closed: s.closed,
+            },
+          };
     return { shape, role: ROLE_OF[s.role], lineType };
   });
 }
