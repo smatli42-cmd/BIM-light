@@ -36,7 +36,7 @@ export function UndersideFields({ f }: { f: Feet }) {
   return (
     <Section title={now.kind === 'foot' && now.typeId ? 'Nohy' : TITLE[now.kind]}>
       <div class="cm-dnes">
-        <div class="cp-row4">
+        <div class="cp-row2">
           {mm('height', 'Výška')}
           {mm('front', 'Od čela')}
           {mm('rear', 'Od zad')}

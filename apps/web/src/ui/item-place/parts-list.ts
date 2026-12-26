@@ -15,9 +15,11 @@ import type { Kind } from '../cabinet-menu/catalog.ts';
 
 export type PartKind = 'ozdoba' | 'noha' | 'úchytka' | 'čalounění' | 'podpěra' | 'podnož';
 const CABINET_PARTS: readonly PartKind[] = ['ozdoba', 'noha', 'úchytka', 'čalounění', 'podpěra'];
+/** Vzory podnoží vysokých jako stůl; pod dno skříně nejdou. */
+export const TABLE_ONLY = ['x-frame', 'trapezoid-frame'];
 export const FILTERS: Readonly<Record<Kind, readonly PartKind[]>> = {
-  skrin: CABINET_PARTS,
-  lavice: CABINET_PARTS,
+  skrin: [...CABINET_PARTS, 'podnož'],
+  lavice: [...CABINET_PARTS, 'podnož'],
   pult: CABINET_PARTS,
   deska: CABINET_PARTS,
   police: CABINET_PARTS,
@@ -77,7 +79,7 @@ export function partsFor(m: Model, kind: Kind): readonly PartEntry[] {
   const library = PART_MOUNTS.flatMap((mount) =>
     libraryParts(m, mount).map((t) => built(t.id, t.name, OF_MOUNT[mount])),
   );
-  return [...own, ...handles.map((t) => built(t, templateOf(t).name, 'úchytka')), ...library].filter((p) =>
-    FILTERS[kind].includes(p.kind),
+  return [...own, ...handles.map((t) => built(t, templateOf(t).name, 'úchytka')), ...library].filter(
+    (p) => FILTERS[kind].includes(p.kind) && (kind === 'stul' || !TABLE_ONLY.includes(p.key)),
   );
 }

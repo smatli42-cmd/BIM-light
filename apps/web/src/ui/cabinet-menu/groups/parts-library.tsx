@@ -9,6 +9,7 @@ import { placeToolOf } from '../../../session/item-place-tool.ts';
 import { openLibrary } from '../../../session/library-state.ts';
 import type { Session } from '../../../session/session.ts';
 import { DilPic } from '../../item-place/DilPic.tsx';
+import type { Feet } from '../feet.ts';
 import { putStanding } from '../stand.ts';
 import { FILTERS, partsFor, type PartEntry, type PartKind } from '../../item-place/parts-list.ts';
 import { takePart } from '../../item-place/take.ts';
@@ -51,11 +52,13 @@ interface PartsProps {
   readonly onNew?: () => void;
   /** Díly, které se vymění spolu s vybraným. */
   readonly also?: readonly Item[];
+  /** Pod co přijde noha a podnož (sestava: pod všechny kusy). */
+  readonly under?: Feet;
 }
 
-function use({ x, before, also }: PartsProps, p: PartEntry) {
+function use({ x, before, also, under }: PartsProps, p: PartEntry) {
   const { s, c } = x;
-  if (putStanding(s, c, p.key)) return;
+  if (putStanding(s, c, p.key, under)) return;
   const it = pickKindOf(c) === 'dil' && pickedItem(s.model, pickedBoardsOf(c.id)[0]);
   if (it) return swap(x, it, p.key, also);
   before?.();

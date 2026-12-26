@@ -163,4 +163,16 @@ test(`${T}: sestava – vzhled čel celé lince, jen vybranému kusu a zpět`, a
   await shot(page, 'sestava-uchytky');
   await tap(page, 'cm-back', 'cm-group-aidily');
   await shot(page, 'sestava-dily');
+  // Etapa 7: nohy pod všemi kusy na podlaze.
+  await tap(page, 'cm-unpick', 'cm-back', 'cm-group-sokl', 'cm-fn-nohySoustr');
+  const legs = () =>
+    page.evaluate(() => {
+      const m = window.__bim!.model();
+      const ids = Object.values(m.furnitureAssemblies)[0]!.memberIds;
+      return ids.filter((id) => m.cabinets[id]!.fittings?.some((f) => f.kind === 'foot')).length;
+    });
+  expect(await legs()).toBeGreaterThan(1);
+  await shot(page, 'sestava-sokl');
+  await page.keyboard.press('Control+z');
+  await expect.poll(legs).toBe(0);
 });

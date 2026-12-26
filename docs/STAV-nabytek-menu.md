@@ -3,6 +3,7 @@
 Zadání `docs/maketa-menu-nabytku.md` (schváleno 26. 12. 2026), **zapnuto natrvalo 26. 12. 2026** (etapy 1–6, uživatel:
 „Ano, zapnout“), ukázka `?ukazka=menu-nabytku`, nápověda `docs/napoveda/prvky/nabytek-panel.md`.
 Panel platí pro skříň, stůl, lavici, pult, volnou desku, polici, sestavu i předmět.
+Etapa 7 (výklop, LED, nohy z AI, ukázka `?ukazka=vyklopy-nohy`) čeká na schválení v náhledu `nahledy/nabytek-e7`.
 
 ## Zapnutí (26. 12. 2026): co se smazalo a kam se to přesunulo
 
@@ -179,7 +180,7 @@ a sestavu popisují tabulky u etap 4 a 6, vybranou desku tabulka u etapy 3.
 
 ## Etapa 7 – jádro (26. 12. 2026): výklop, LED, nohy z AI, šikmé nohy, úchytka
 
-Jen jádro a příkazy, ovládání v panelu přijde zvlášť. Formát dat 176, ukázka `?ukazka=vyklopy-nohy`.
+Formát dat 176, ukázka `?ukazka=vyklopy-nohy`.
 
 - **Dvířka:** `hinge` má i `top` a `bottom` (`cabinet/flap.ts` pohyb a značky, `flap-clash.ts` náraz při otevírání).
 - **LED:** druh kování `led` (`cabinet/led.ts`), pole `side`, `edge`, `offset`, `ends`, `recessed`; délka se neukládá.
@@ -188,9 +189,15 @@ Jen jádro a příkazy, ovládání v panelu přijde zvlášť. Formát dat 176,
 - **Nohy stolu:** `legTilt`, `legTip`, `legTypeId`, u jedné nohy `tilt`, `tip`, `typeId` (`cabinet/table-leg-shape.ts`);
   `cabinet.setTableLeg` s `tilt`, `tip`, `part`. Dílec šikmé nohy má `level` (vodorovné konce) a `taper`.
 - **Vzory knihovny:** `turned-leg` kuželová noha, `hairpin-leg` vlásenková noha, `sled-base` ližiny.
-- **Na ovládání čeká:** obrázek skříně a souhrn v panelu (`cabinet-panel/`) znají jen závěs vlevo a vpravo a výklop
-  zatím ukazují jako levý; *Sokl a nohy* neumí podnož z AI (nabídne 4 nebo 6 kusů). Kresba, 3D a výpis jsou správně.
 - **Úchytka z AI:** rotace, trubka, přechod i odečítání; zákaz ve `furniture-part.ts` zmizel.
+
+### Ovládání v panelu
+
+- **Čela:** cíle `vyklop`, `sklop` v `targets-fronts.ts`; závěs nahoře a dole i v *Nastavit*, u desky a ve starém panelu.
+- **LED:** úkon `fitting: 'led'` v `board-job/plan.ts`, míry `set-fitting.tsx › Led`.
+- **Nohy pod dnem:** `feet.ts` jeden popis pro skříň i sestavu, stránka `groups/underside.tsx`; `stand.ts` dá nohu
+  a podnož z knihovny dílů rovnou na místo. Kusy sestavy na podlaze `furniture-assembly/standing.ts`.
+- **Noha stolu:** `groups/leg-shape.tsx`, dnešní hodnoty čte `legShapeOf`. Testy `etapa7.test.tsx`, `nabytek-menu-vyklopy.spec.ts`.
 
 ### Jak přidat další etapu
 
@@ -356,6 +363,11 @@ Etapa 7:
   Šířka u podlahy se zadává v mm. Luby jdou k posunutým vrškům.
 - **E7-6 Sestava na nohách** smaže společný sokl ve stejném kroku Zpět; vrátí ho *Společné díly › Sokl*.
 - **E7-7 Náraz otevřeného křídla** se hlídá jen u výklopu a sklopných dvířek, proti kusům a stěnám.
+- **E7-8 LED na boku zepředu** přijde dovnitř skříně; vnější stranu jde zvolit v *Nastavit*.
+- **E7-9 Dvě podnože na koncích,** které se vedle sebe nevejdou, dostanou každá třetinu délky dna.
+- **E7-10 Sokl po nohách:** v sestavě klik na sokl nohy odebere a sokl vrátí, vše jeden krok Zpět. Noha z knihovny dílů
+  přijde v sestavě pod všechny kusy, s jedním vybraným kusem jen pod něj.
+- **E7-11 Šikmá a kuželová** jedním klikem: sklon 8° a dole 60 % šířky profilu, obojí jde přepsat.
 
 ## Maketa × program (1366 × 768)
 
@@ -372,7 +384,7 @@ Etapa 7:
 | Nastavit celý kus | shoda | *Změnit slovy…* je hned pod rozměry (zadání etapy), ne pod řádky |
 | Nastavit přihrádku | shoda | navíc *Rovnoměrná* a *Obsah* (počet polic, délka zásuvek), aby se neztratila dnešní pole |
 | Široký panel: seznam vlevo, stránka vpravo | shoda | – |
-| Úzká paleta zkratek | shoda | zkratka, která na vybranou věc nejde, je šedá; LED u stolu přidá etapa 7 |
+| Úzká paleta zkratek | shoda | zkratka, která na vybranou věc nejde, je šedá |
 | Nový kus: záložky, dlaždice druhů | shoda | navíc hledání (zadání); Kuchyňská linka a Šatní stěna od etapy 6 |
 | Nový kus: vybraný druh, náhled, míry | shoda | výchozí míry podle šablon programu; Označení v rozbalovači, ať se neztratí |
 | Nový kus: paleta vlevo | shoda | paleta programu je dvousloupcová |
@@ -438,14 +450,28 @@ Etapa 5 (snímky vedle sebe `menu-nabytku-e5/vedle-*.png` ve složce poznámek):
 
 | Co v maketě | Program | Důvod rozdílu |
 | --- | --- | --- |
-| Čela: dvířka, zásuvky stejné a různé, výplň, otevřená | shoda | Výklop a sklopná dvířka přidá etapa 7 |
+| Čela: dvířka, zásuvky stejné a různé, výplň, otevřená | shoda | – |
 | Vzhled čel: styly, usazení, míry stylu | shoda, navíc *Použít na* | rozsah chce akceptační list; místo zapuštění tloušťka výplně |
 | Úchytky: druh, kde na čele, odstup a rozteč | shoda, navíc *Vrátit výchozí místo* | starý panel to uměl; díly z AI se ukážou, až v projektu jsou |
 | Posuvné dveře | shoda; křídla a koleje se ukážou po nasazení | klik na obrázek dveře rovnou nasadí |
 | Tyč: profily, druh, poloha | shoda bez řádku Povrch | tyč povrch v datech nemá |
-| Sokl a nohy | shoda | soustružené nohy a podnož z AI jsou etapa 7 |
+| Sokl a nohy | shoda | – |
 | Lišty a šikmina | shoda | *Zaklopit* svítí, jen když šikmina je |
 | Desky a tvary | shoda | – |
 | Materiály: vzorek, název, Změnit; tloušťky; rozpětí polic | shoda bez Kování | Obarvit klikáním a Hrany jsou rovnou na stránce, ne za tlačítkem |
 | Kóty a výkres | shoda, 3D jsou dvě dlaždice | celý kus a otevřená skříň |
 | Sestava: vzhled, úchytky, díly z AI | shoda, navíc tlačítka kusů | výběr kusu bez kreslení |
+
+Etapa 7 (snímky vedle sebe `menu-nabytku-e7/vedle-*.png` ve složce poznámek):
+
+| Co v maketě | Program | Důvod rozdílu |
+| --- | --- | --- |
+| Čela: Výklop nahoru, Sklopná dvířka | shoda | – |
+| Nastavit čelo: Druh se šesti obrázky | shoda, navíc Zásuvky různé, Pevná výplň, Otevřená, Integrovaná | od etapy 5, aby se neztratila dnešní pole |
+| Doplňky: LED pásek | shoda | žlab a zásuvka pod desku jsou ve skříni od etapy 3 vynechané |
+| Doplňky desky stolu: LED pásek | shoda | – |
+| Nastavit LED | navíc | maketa stránku nemá; pole jako u ostatního kování |
+| Sokl a nohy: Soustružené nohy, Podnož z AI | shoda, navíc *Další nohy a podnože* | vlastní díly z AI jinak nejde vybrat |
+| Nožky: počet, řady, odstupy | Počet 4 / 6 (podnož 1 / 2) a odstupy od čela, zad a boku | řady určuje počet |
+| Sestava: Sokl a nohy | nohy v druhé části stránky | nahoře zůstal sokl všech kusů z etapy 6 |
+| Nastavit nohu (`nohy-stolu.png`) | shoda, navíc *Sklon a zúžení*, *Noha z AI* | slíbeno do etapy 7 |

@@ -97,18 +97,20 @@ Vyzkoušej ve scéně [Klik na desku](ukazka:menu-desky). Desku nemusíš vybír
 
 ## Výklop, LED pásek, nohy z AI
 
-Tyhle věci zatím umí AI (slovy) a příkazy, tlačítka v panelu přibudou. Vyzkoušej ve scéně
-[Výklop, LED, nohy z AI](ukazka:vyklopy-nohy).
+Vyzkoušej ve scéně [Výklop, LED, nohy z AI](ukazka:vyklopy-nohy).
 
-- **Výklop nahoru a sklopná dvířka:** závěs čela je nahoře nebo dole. Značka v pohledu jde z rohů u závěsů k úchytce,
-  v půdorysu je čárkovaně obrys otevřeného křídla. Úchytka je vodorovně naproti závěsům, ve výpisu přibude výklopné
-  kování nebo vzpěra. Kontrola ohlásí kus nebo stěnu, do které otevírané křídlo narazí.
-- **LED pásek:** v hliníkovém profilu pod policí, pod dnem, na stropu nebo na boku. Délku má podle desky a se šířkou
-  skříně se změní sám; výchozí je 25 mm od přední hrany. Jde i zapustit. Do legendy elektro nepatří.
-- **Nohy a podnož z AI** pod skříní, lavicí i celou sestavou: kuželová a vlásenková noha a ližiny jsou hotové, jiné
-  vymodeluje AI. Výška kusu zůstane, zmenší se korpus. Společný sokl sestavy přitom zmizí.
-- **Šikmé a kuželové nohy stolu:** sklon ve stupních a šířka u podlahy. Pata stojí na místě, vršek se nakloní ke středu
-  stolu. Noha stolu může být i z AI; nakreslí se levá přední, ostatní jsou její zrcadla.
+- **Výklop nahoru a sklopná dvířka:** *Čela › Výklop nahoru* nebo *Sklopná dvířka*; hotové čelo změníš v *Nastavit*
+  obrázkem. Značka v pohledu jde z rohů u závěsů k úchytce, v půdorysu je čárkovaně obrys otevřeného křídla. Úchytka
+  je naproti závěsům, ve výpisu přibude výklopné kování. Kontrola ohlásí kus nebo stěnu, do které křídlo narazí.
+- **LED pásek:** *Doplňky › LED pásek* a klik na polici, dno, strop nebo bok; na vybranou polici se vloží hned, u stolu
+  (*Doplňky desky*) pod desku. Na bok kliknutý zepředu přijde dovnitř skříně. V *Nastavit* zvolíš stranu, hranu, odstupy
+  a *Zapuštěný*. Délku má podle desky. Do legendy elektro nepatří.
+- **Nohy a podnož z AI:** *Sokl a nohy › Soustružené nohy* nebo *Podnož z AI*, pod skříň, lavici i celou sestavu. Níž
+  napíšeš výšku, odstupy a počet, *Další nohy a podnože* ukážou tvé díly. Druhý klik je odebere. Výška kusu zůstane,
+  zmenší se korpus. Společný sokl sestavy přitom zmizí, *Ustoupený* sokl ho kusům vrátí.
+- **Šikmé a kuželové nohy stolu:** klikni na nohu a vyplň *Sklon* a *Šířka dole*, nebo dej *Šikmá a kuželová*. Pata
+  stojí na místě, vršek se nakloní ke středu. *Noha z AI* dá noze jiný tvar, druhý klik vrátí profil. *Jen tahle* změní
+  jednu nohu.
 - **Úchytka z AI** může být i soustružená, z ohnuté trubky nebo s otvorem.
 
 ## Čalouněný panel, sedák a díly rukou

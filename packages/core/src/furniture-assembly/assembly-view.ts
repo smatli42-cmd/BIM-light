@@ -1,6 +1,7 @@
 // Editor sestavy (A5d, akceptační list 2, 3, 7): dílce všech kusů a společných dílů v soustavě sestavy (osa x po
 // čele prvního člena, y dozadu, z od podlaží) – z nich web kreslí čelo, půdorys a řez celé sestavy. Kusy mimo
 // osu (roh L) se vezmou obálkou dílce v soustavě sestavy.
+import { undersideOf } from '../board-job/underside.ts';
 import {
   boardBox,
   cabinetFrame,
@@ -96,8 +97,10 @@ export function boxUnion(list: readonly AxisBox[]): AxisBox | null {
 
 function piece(m: Model, axis: CabinetFrame, c: Cabinet, shared: boolean): AssemblyPiece | null {
   const boards = c.boards.map((b) => ({ id: b.id, role: b.role, ...axisBox(m, axis, c, boardBox(b)) }));
-  const box = boxUnion(boards);
-  if (!box) return null;
+  const all = boxUnion(boards);
+  if (!all) return null;
+  // Kus na nohách nebo kolečkách sahá až na podlahu.
+  const box = { ...all, z0: Math.min(all.z0, c.elevation - (undersideOf(c)?.height ?? 0)) };
   const f = cabinetFrame(m, c);
   const along = f.ex.x * axis.ex.x + f.ex.y * axis.ex.y > 0.999;
   const x = toLocal(axis, f.origin).x;

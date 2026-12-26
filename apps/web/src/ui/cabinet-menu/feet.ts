@@ -13,12 +13,11 @@ import {
   type Underside,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { TABLE_ONLY } from '../item-place/parts-list.ts';
 
 /** Vzory knihovny za dlaždicemi makety. */
 export const TURNED = 'turned-leg';
 export const SLED = 'sled-base';
-/** Podnože vysoké jako stůl pod skříň nejdou. */
-const TABLE_ONLY = ['x-frame', 'trapezoid-frame'];
 
 export interface Feet {
   readonly s: Session;

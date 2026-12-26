@@ -183,6 +183,15 @@ describe(`${M}: nohy a podnož z AI v Sokl a nohy`, () => {
     expect(kinds()).toEqual(before);
   });
 
+  it(`${M}: noha z knihovny dílů v sestavě přijde pod všechny kusy na podlaze`, () => {
+    const r = asmRig(AssemblyMenu);
+    r.show('nic', 'pridat', 'aidily');
+    r.click('cm-dil-hairpin-leg');
+    const all = standingMembers(r.s.model, r.a()).map((c) => undersideOf(c)?.kind);
+    expect(all.length).toBeGreaterThan(1);
+    expect(new Set(all)).toEqual(new Set(['foot']));
+  });
+
   it(`${M}: vlastní noha z knihovny dílů přijde sama pod dno, u stolu jako všechny nohy`, () => {
     const r = rig();
     expect(putStanding(r.s, r.c(), 'hairpin-leg')).toBe(true);

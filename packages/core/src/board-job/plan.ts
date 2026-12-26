@@ -7,6 +7,7 @@ import type { Board, Cabinet } from '../cabinet/types.ts';
 import { freeUpholsterySide, hardFace, upholsterySide } from '../cabinet/upholstery-side.ts';
 import type { FaceSpot } from '../item/face-spot.ts';
 import type { MountSide } from '../item/mount-types.ts';
+import { outerSide, uprightSides } from '../item/side-face.ts';
 import type { Model } from '../model/types.ts';
 import { boxSolid, softSolids, throughSolid, wedgeSolid } from './ghost.ts';
 import { withSupportType } from './part-ghost.ts';
@@ -121,7 +122,10 @@ function under({ m, c, b }: In, j: FittingJob): Made {
 /** LED pásek jde po celé délce desky: pod vodorovnou, na svislé na straně, na kterou se kliklo. */
 function led({ m, c, b, spot }: In): Made {
   if (b.role === 'mirror') return no('Na zrcadlo LED pásek nepatří. Ukažte jinou desku.');
-  const side = b.orientation === 'flat' ? {} : { side: spot.side };
+  // Bok z hrany (pohled zepředu) nemá stranu pod kurzorem: pásek svítí dovnitř kusu.
+  const out = b.orientation === 'side' && spot.seen !== 'both' ? outerSide(c, b) : null;
+  const inner = out && uprightSides(b).find((q) => q !== out);
+  const side = b.orientation === 'flat' ? {} : { side: inner ?? spot.side };
   const own = { kind: 'led', host: b.id, ...side } as const;
   return {
     command: { name: 'cabinet.addFitting', params: { cabinetId: c.id, ...own } },

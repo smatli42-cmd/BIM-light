@@ -37,6 +37,14 @@ describe(`${N} 2: editor sestavy – kusy v soustavě sestavy`, () => {
     expect(Math.round(v.box!.x1 - v.box!.x0)).toBe(1400);
   });
 
+  it('maketa-menu-nabytku 2, etapa 7: sestava na nohách sahá v kresbě až na podlahu', () => {
+    const { f, a } = line();
+    f.run('assembly.setUnderside', { id: a.id, kind: 'foot', height: 150 });
+    const v = assemblyView(f.model, f.model.furnitureAssemblies[a.id]!);
+    expect(v.box?.z0).toBe(0);
+    expect(v.pieces.map((p) => p.box.z0)).toEqual([0, 0]);
+  });
+
   it(`${N} 3: řez v místě kusu protne jen ten kus a díly pod ním`, () => {
     const { f, a } = line();
     const v = assemblyView(f.model, a);

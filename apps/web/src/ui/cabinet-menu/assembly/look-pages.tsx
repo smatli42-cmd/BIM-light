@@ -18,6 +18,7 @@ import type { Session } from '../../../session/session.ts';
 import { DilPic } from '../../item-place/DilPic.tsx';
 import { holderText } from '../../item-place/face-names.ts';
 import { menuCtx } from '../ctx.ts';
+import { assemblyFeet } from '../feet.ts';
 import { HandleBody } from '../groups/handles.tsx';
 import { LookBody } from '../groups/look.tsx';
 import { NewPart } from '../groups/new-part.tsx';
@@ -137,6 +138,10 @@ const holder = ({ s, a, wide }: AsmCtx) => {
   return c && menuCtx(s, c, wide, () => {});
 };
 
+/** Noha a podnož z knihovny přijde pod všechny kusy; s vybraným kusem jen pod něj. */
+const underAll = (x: AsmCtx) =>
+  assemblyPicks(x.a.id).length === 1 && pickedPieces(x)[0] ? {} : { under: assemblyFeet(x.s, x.a) };
+
 export function AsmPartsPage({ x }: { x: AsmCtx }) {
   const { s, a } = x;
   const own = holder(x);
@@ -157,6 +162,7 @@ export function AsmPartsPage({ x }: { x: AsmCtx }) {
           dropTools(x);
           holdSoft(a, own.c.id);
         }}
+        {...underAll(x)}
         onNew={() => openAsmPage(s, a, 'novyDil', 'pridat')}
         {...(swap && swap.scope === 'all' && { also: swap.all })}
       />
@@ -167,5 +173,5 @@ export function AsmPartsPage({ x }: { x: AsmCtx }) {
 
 export function AsmNewPart({ x }: { x: AsmCtx }) {
   const own = holder(x);
-  return own && <NewPart x={own} before={() => holdSoft(x.a, own.c.id)} />;
+  return own && <NewPart x={own} {...underAll(x)} before={() => holdSoft(x.a, own.c.id)} />;
 }

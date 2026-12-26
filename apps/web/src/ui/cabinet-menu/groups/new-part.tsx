@@ -18,6 +18,7 @@ import { Num } from '../../cabinet-panel/fields.tsx';
 import { DilPic } from '../../item-place/DilPic.tsx';
 import { takePart } from '../../item-place/take.ts';
 import type { MenuCtx } from '../ctx.ts';
+import type { Feet } from '../feet.ts';
 import { Grid, Note, Section, Tile } from '../parts.tsx';
 import { putStanding } from '../stand.ts';
 
@@ -108,14 +109,22 @@ function Change({ x, t }: { x: MenuCtx; t: CustomTemplate }) {
   );
 }
 
+interface Props {
+  readonly x: MenuCtx;
+  /** Co udělat, než se díl vezme do ruky (sestava si zapamatuje kus). */
+  readonly before?: () => void;
+  /** Pod co přijde noha a podnož (sestava: pod všechny kusy). */
+  readonly under?: Feet;
+}
+
 /** Díl, který AI právě uložila. */
-function Ready({ x, id, before }: { x: MenuCtx; id: Id; before?: (() => void) | undefined }) {
+function Ready({ x, id, before, under }: Props & { id: Id }) {
   const { s, c } = x;
   const t = s.model.itemTemplates[id] as CustomTemplate;
   const put = () => {
     setPartBrief(s, { known: null });
     before?.();
-    if (!putStanding(s, c, id)) takePart(s, c, id);
+    if (!putStanding(s, c, id, under)) takePart(s, c, id);
   };
   return (
     <>
@@ -192,11 +201,11 @@ function Brief({ x }: { x: MenuCtx }) {
   );
 }
 
-/** `before` = co udělat, než se díl vezme do ruky (sestava si zapamatuje kus). */
-export function NewPart({ x, before }: { x: MenuCtx; before?: () => void }) {
+export function NewPart(props: Props) {
+  const { x } = props;
   const { s, c } = x;
   const ready = newPartOf(s.model, partBrief(s));
-  if (ready) return <Ready key={ready} x={x} id={ready} before={before} />;
+  if (ready) return <Ready key={ready} {...props} id={ready} />;
   const it = pickedItem(s.model, pickedBoardsOf(c.id)[0]);
   const source = it && s.model.itemTypes[it.typeId]?.source;
   const t = source && 'custom' in source ? s.model.itemTemplates[source.custom] : undefined;

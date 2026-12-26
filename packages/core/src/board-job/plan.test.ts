@@ -316,6 +316,8 @@ describe('maketa-menu-nabytku 3.4 a 3.6: co klik nesmí udělat a náhled vlastn
       const [box] = fittingItemBoxes(t.f.model, t.c(), f).flat();
       near(t.local(p), { x: box!.x, y: box!.y, z: box!.z, dx: box!.dx, dy: box!.dy, dz: box!.dz });
     }
+    const edge = t.plan({ kind: 'fitting', fitting: 'led' }, t.spot(side, 'left', 0, 100, 'v'));
+    expect(edge.command.params).toMatchObject({ side: 'right' });
     const [mirror] = t.f.run('cabinet.addAccessory', {
       ...{ cabinetId: t.id, kind: 'mirror', host: side, side: 'left' },
     }) as [string];
