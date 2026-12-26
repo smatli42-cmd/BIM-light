@@ -323,6 +323,8 @@ Zapnutí:
 - **Z-3** Rozepsané číslo se zapíše i při kliku do kresby na jinou věc; dřív se ztratilo.
 - **Z-5** Osazení do desky je u vybraného umyvadla první a u nového předmětu hned pod mírami (`STAV-predmet.md` 14).
 - **Z-4** Dvojklik na kus v seznamu sestavy ho otevře, i když první klik přepne na Nastavit.
+- **Z-6** Police se stejným rozpětím mají nahoře v panelu jednu hlášku („Police d7, d8: rozpětí…“), dřív jich čtyři
+  zabraly půl panelu. *Uložit do knihovny…* v hlavě editoru je běžné tlačítko.
 
 ## Maketa × program (1366 × 768)
 

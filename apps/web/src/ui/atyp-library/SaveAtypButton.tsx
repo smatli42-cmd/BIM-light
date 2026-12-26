@@ -26,6 +26,8 @@ function SaveToLibraryButton({ s, id, link, suggest, testid = 'atyp-save' }: Pro
   return (
     <>
       <button
+        type="button"
+        class="btn"
         data-testid={testid}
         title="Uloží kus do knihovny Nábytek (mimo projekt)"
         onClick={() => setOpen(true)}
