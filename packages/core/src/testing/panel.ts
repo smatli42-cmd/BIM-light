@@ -3,27 +3,36 @@ import { cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import { itemSolids } from '../item/solids.ts';
 import type { Fixture } from './fixture.ts';
 
+function must<T>(v: T | undefined): T {
+  if (v === undefined) throw new Error('v testovacím modelu to není');
+  return v;
+}
+
 export const cabinet = (f: Fixture, x: number, more: object = {}) =>
-  f.run('cabinet.create', {
-    storeyId: f.storeyId,
-    point: { x, y: 0 },
-    ...{ width: 800, height: 900, depth: 500, plinth: 0, doors: 2 },
-    ...more,
-  })[0]!;
+  must(
+    f.run('cabinet.create', {
+      storeyId: f.storeyId,
+      point: { x, y: 0 },
+      ...{ width: 800, height: 900, depth: 500, plinth: 0, doors: 2 },
+      ...more,
+    })[0],
+  );
 
 export const board = (f: Fixture, id: string, test: string | RegExp) =>
-  f.model.cabinets[id]!.boards.find((b) =>
-    typeof test === 'string' ? b.name === test : test.test(b.gen ?? ''),
-  )!;
+  must(
+    must(f.model.cabinets[id]).boards.find((b) =>
+      typeof test === 'string' ? b.name === test : test.test(b.gen ?? ''),
+    ),
+  );
 
 export const panel = (f: Fixture, mount: object, params: object = {}, more: object = {}) =>
-  f.run('item.place', { template: 'cushionPanel', mount, params, ...more })[0]!;
+  must(f.run('item.place', { template: 'cushionPanel', mount, params, ...more })[0]);
 
 /** Obálka panelu v soustavě skříně. */
 export function boxIn(f: Fixture, id: string, cab: string) {
-  const c = f.model.cabinets[cab]!;
+  const c = must(f.model.cabinets[cab]);
   const fr = cabinetFrame(f.model, c);
-  const pts = itemSolids(f.model, f.model.items[id]!).flatMap((s) => s.faces.flat());
+  const pts = itemSolids(f.model, must(f.model.items[id])).flatMap((s) => s.faces.flat());
   const l = pts.map((p) => ({ ...toLocal(fr, p), z: p.z - fr.z0 }));
   const range = (k: 'x' | 'y' | 'z') => [
     Math.round(Math.min(...l.map((p) => p[k])) * 10) / 10,

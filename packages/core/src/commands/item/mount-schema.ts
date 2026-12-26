@@ -104,7 +104,9 @@ const BETWEEN_SCHEMA = S.object(
     kind: S.enumOf(['between'], 'mezi dvěma skříněmi'),
     cabinets: pairOf(S.id),
     pose: S.enumOf(BETWEEN_POSES, 'seat = sedák (výchozí), back = opěrák'),
-    level: S.number('sedák: výška sedu, výchozí 450; opěrák: spodní hrana, výchozí 500 (mm nad podlahou)'),
+    level: S.number(
+      'sedák: výška sedu, výchozí 450; opěrák: spodní hrana, výchozí výška sedu v mezeře, jinak 500 (mm nad podlahou)',
+    ),
     offset: S.number('sedák od předních hran, opěrák od zadních (mm), výchozí 0'),
     fit: S.enumOf(
       BETWEEN_FITS,
@@ -126,7 +128,8 @@ export const MOUNT_SCHEMA: JsonSchema = {
     'střed plochy; angle = natočení v ploše (na svislé proti směru hodin při pohledu na ni); poloha a výška se pak ' +
     'řídí plochou. Díl výřez za zády se vyřízne do dílce (zásuvka v boku). Čalouněný panel smí plochu ' +
     'přesahovat (dvoje dvířka, dvě skříně vedle sebe). { kind: "between", cabinets: [skříň, skříň], pose?, level?, ' +
-    'offset?, fit? } panel mezi dvěma skříněmi (sedák, opěrák): drží na jejich bocích, šířka z mezery',
+    'offset?, fit? } panel mezi dvěma skříněmi (sedák, opěrák): drží na jejich bocích, šířka z mezery, dokud ji ' +
+    'nepřepíšeš v params; v mezeře je jeden sedák a jeden opěrák, nový nahradí dosavadní',
   oneOf: [
     S.object(
       {
