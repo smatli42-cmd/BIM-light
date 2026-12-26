@@ -163,11 +163,11 @@ výpis kování. Formát dat `Cabinet.sliding` (SCHEMA 123 → 124), proto náhl
    vždy. Půdorys beze změny – osy kolejí ukazují koleje, kolejnice leží pod a nad rovinou řezu. Dotaz
    `cabinet.parts` vrací `tracks`.
 
-### Skutečné kování a míry (2026-12-26, náhled `nahledy/posuvne-dvere`, SCHEMA 177, čeká na schválení)
+### Skutečné kování a míry (schváleno uživatelem 2026-12-26, SCHEMA 177)
 
 Průzkum, zdroje a výchozí míry: `docs/navrh-posuvne-dvere.md`. Nahrazuje body 2, 8 a 9 výše.
 
-**Rozhodl Code (k potvrzení):**
+**Rozhodl Code (potvrzeno se schválením 2026-12-26):**
 
 1. Pět druhů kování místo volby „mezi boky / před korpusem“: deska a rám mezi boky, před korpusem, malá skříňka mezi
    boky a s dveřmi vpředu. Skříň do 1500 mm výšky dostane malé kování sama, vyšší deskové nebo rámové.
