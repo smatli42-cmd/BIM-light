@@ -1,7 +1,7 @@
 # Ostění – návaznost vrstev (etapa O1)
 
-Zadání: `docs/navrh-nastaveni-zobrazeni.md` (stavební detaily, etapa O1, rozhodnutí 14). Scéna `?ukazka=osteni`,
-náhled `nahledy/osteni`. Stav 2026-12-25.
+Zadání: `docs/navrh-nastaveni-zobrazeni.md` (stavební detaily, etapa O1, rozhodnutí 14). Scéna `?ukazka=osteni`;
+stav 2026-12-25. O1 schváleno uživatelem 26. 12. 2026.
 
 ## Co fungovalo před O1
 
