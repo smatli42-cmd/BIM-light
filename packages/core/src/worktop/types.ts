@@ -5,6 +5,7 @@
 import type { Cutout } from '../cutout/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Status, VariantRef } from '../model/types.ts';
+import type { PlanOrder } from '../plan-cover/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 
 /** Přesah desky přes skříňky (mm): vpředu přes čela, vzadu, na volném levém / pravém konci řady. */
@@ -77,4 +78,6 @@ export interface Worktop {
   /** Spoje v rozích a v T (E4f / 2); chybí = rohy bez spáry. */
   readonly junctions?: readonly WorktopJunction[];
   readonly graphicOverride?: GraphicEffect;
+  /** Pořadí v půdorysu proti ostatnímu nábytku: vždy navrchu / vespod; chybí = podle výšky (plan-cover). */
+  readonly planOrder?: PlanOrder;
 }

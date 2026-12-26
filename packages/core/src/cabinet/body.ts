@@ -18,6 +18,7 @@ export function cabinetBody(c: Cabinet) {
     library: _l,
     drawing: _d,
     graphicOverride: _g,
+    planOrder: _po,
     editorCut: _c,
     dims: _dm,
     hiddenDims: _h,

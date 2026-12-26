@@ -107,6 +107,7 @@ export function updateAtyp(
     ...(old.dims && { dims: dimsOnUpdated(old, p.cabinet) }),
     ...(old.hiddenDims && { hiddenDims: old.hiddenDims }),
     ...(old.graphicOverride && { graphicOverride: old.graphicOverride }),
+    ...(old.planOrder && { planOrder: old.planOrder }),
     ...(old.editorCut && { editorCut: old.editorCut }),
     library: libraryLink(meta),
   };

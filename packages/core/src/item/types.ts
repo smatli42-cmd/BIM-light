@@ -8,6 +8,7 @@ import type { ApplianceSpec } from '../appliance/types.ts';
 import type { ItemFunction } from './functions.ts';
 import type { ItemMount, ItemPose } from './mount-types.ts';
 import type { SeatedFace, Seating } from './seating/types.ts';
+import type { PlanOrder } from '../plan-cover/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -139,6 +140,8 @@ export interface Item {
   /** Parametry kusu (úplná sada šablony – rozhodnutí uživatele 2026-12-12). */
   readonly params: ItemParams;
   readonly graphicOverride?: GraphicEffect;
+  /** Pořadí v půdorysu proti ostatnímu nábytku: vždy navrchu / vespod; chybí = podle výšky (plan-cover). */
+  readonly planOrder?: PlanOrder;
   /**
    * Kus po změně vlastní šablony neprošel kontrolou (navrh-p2b-sablony 4.4): drží stará tělesa a nese chybu;
    * zmizí při další úspěšné změně. Chybí = v pořádku.

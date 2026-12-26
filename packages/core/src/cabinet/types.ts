@@ -28,6 +28,7 @@ import type { Id } from '../ids/index.ts';
 import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
 import type { SharedBinding } from '../furniture-assembly/types.ts';
 import type { GridNode } from '../panel-grid/types.ts';
+import type { PlanOrder } from '../plan-cover/types.ts';
 import type { GraphicEffect } from '../style/types.ts';
 
 /** Role dílce: podle ní materiál, dekor a hrana (legenda výkresu po skupinách, návrh kap. 3a). */
@@ -318,6 +319,8 @@ export interface Cabinet {
   /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */
   readonly slope?: CabinetSlope;
   readonly graphicOverride?: GraphicEffect;
+  /** Pořadí v půdorysu proti ostatnímu nábytku: vždy navrchu / vespod; chybí = podle výšky (plan-cover). */
+  readonly planOrder?: PlanOrder;
   /** Pohledy výkresu atypu (cabinet.createDrawingViews); odkaz bez cíle se ignoruje a založí znovu. */
   readonly drawing?: CabinetDrawingRefs;
   /** Kování na dílcích (E4b): konzole, trny, háčky, věšáková lišta, úchyt zrcadla; chybí = žádné. */

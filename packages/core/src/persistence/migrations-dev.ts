@@ -215,4 +215,7 @@ export const DEV_STEPS: Migrations = {
   // 176 → 177 (bez převodu): posuvné dveře podle kování – `sliding.system` místo `mount`, nepovinná nosná kolejnice `carrier` a
   // ruční míry `gap`, `setback`, `topRailWidth` / `topRailHeight`, `bottomRailWidth` / `bottomRailHeight`.
   176: (data) => data,
+  // 177 → 178 (bez převodu): zakrývání v půdorysu – skříň, předmět a pracovní deska mají nepovinné pořadí
+  // `planOrder`.
+  177: (data) => data,
 };
