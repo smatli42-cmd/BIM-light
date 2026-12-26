@@ -2,10 +2,12 @@
 // osazení (poloha podél stěny, strana, výška), označení, velikost značky a délka liniového svítidla.
 // Každá změna = electro.update (jeden krok Zpět); prázdná výška = výška typu.
 import { electroHeight, electroSymbolSize, lengthOf, type ElectroElement } from '@bim-light/core';
+import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { TextField } from '../infobox/RoomFields.tsx';
+import { ElectroTypeCard } from './ElectroTypeCard.tsx';
 import { FAMILY_NAMES, setHeight } from './NewElectroInfo.tsx';
 
 const SIDES = [
@@ -73,6 +75,17 @@ function OneElectro({ s, el }: { s: Session; el: ElectroElement }) {
     <div data-testid="electro-info">
       <Section title="Elektro prvek" info="Typ dává výchozí výšku, značku a popisky.">
         <TypeField s={s} el={el} update={update} />
+        <ElectroTypeCard
+          s={s}
+          typeId={el.typeId}
+          copyLabel="Kopie typu pro tuto značku"
+          onCopy={(copy) =>
+            oneStep(s, 'Kopie elektro typu', () => {
+              const typeId = copy();
+              if (typeId) update({ typeId });
+            })
+          }
+        />
         <TextField
           label="Označení"
           testid="electro-mark"

@@ -7,6 +7,7 @@ import { currentSet, switchSet } from '../../session/sets.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { TextField } from '../infobox/RoomFields.tsx';
+import { ElectroTypeCard } from './ElectroTypeCard.tsx';
 
 /** Napsaná výška osazení: prázdné = podle typu (null), nečíslo se nezapíše. */
 export function setHeight(text: string, set: (height: number | null) => void) {
@@ -85,6 +86,17 @@ export function NewElectroInfo({ s }: { s: Session }) {
       >
         <SetNotice s={s} />
         <TypePick s={s} />
+        {id && (
+          <ElectroTypeCard
+            s={s}
+            typeId={id}
+            copyLabel="Kopie typu pro nové značky"
+            onCopy={(copy) => {
+              const typeId = copy();
+              if (typeId) set({ typeId });
+            }}
+          />
+        )}
         {type?.defaultHeight !== null && (
           <TextField
             label={`Výška osazení (prázdné = ${type?.defaultHeight ?? ''})`}
