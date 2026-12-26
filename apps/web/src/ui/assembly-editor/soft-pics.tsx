@@ -17,6 +17,7 @@ import {
   type Vec2,
   type Vec3,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { flat, type AssemblyViewKind } from './assembly-pics.tsx';
 
@@ -29,8 +30,32 @@ export interface SoftShape {
 
 const memo = new WeakMap<Model, Map<FurnitureAssembly, SoftShape[]>>();
 
+/** Kusy k nakreslení; bez přepínače nabytek-menu žádné. */
+export const softOf = (m: Model, a: FurnitureAssembly, v: AssemblyView): SoftShape[] =>
+  flag('nabytek-menu') ? softShapes(m, a, v) : [];
+
+type Rect = ReturnType<typeof flat>;
+
+/** Obálka pohledu i s čalouněním (panel na stěně nad skříní by jinak vypadl z malého pohledu). */
+export function withSoft(
+  b: Rect | null,
+  list: readonly SoftShape[],
+  kind: AssemblyViewKind,
+  cut: number | null,
+): Rect | null {
+  if (!b) return null;
+  const all = [b, ...list.filter((q) => inCut(q, kind, cut)).map((q) => flat(q.box, kind))];
+  return {
+    ...b,
+    x0: Math.min(...all.map((r) => r.x0)),
+    x1: Math.max(...all.map((r) => r.x1)),
+    z0: Math.min(...all.map((r) => r.z0)),
+    z1: Math.max(...all.map((r) => r.z1)),
+  };
+}
+
 /** Kusy sestavy s obálkou v její soustavě (jednou na model). */
-export function softShapes(m: Model, a: FurnitureAssembly, v: AssemblyView): SoftShape[] {
+function softShapes(m: Model, a: FurnitureAssembly, v: AssemblyView): SoftShape[] {
   let byA = memo.get(m);
   if (!byA) memo.set(m, (byA = new Map()));
   let out = byA.get(a);

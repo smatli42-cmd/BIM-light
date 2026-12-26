@@ -21,7 +21,7 @@ test(`${P}: polštář na boku – vzdálenost od hrany, vzor a Zpět z info box
   // Na svislé ploše se neotáčí v půdorysu, jen v ploše.
   await expect(page.getByTestId('item-rotation')).toHaveCount(0);
   const left = page.getByTestId('item-mount-left');
-  await expect(left).toHaveValue('75');
+  await expect(left).toHaveValue('66');
   await left.fill('100');
   await left.press('Enter');
   const moved = async () => {
@@ -32,7 +32,7 @@ test(`${P}: polštář na boku – vzdálenost od hrany, vzor a Zpět z info box
       )
       .filter((d) => d > 0);
   };
-  await expect.poll(moved).toEqual([25]);
+  await expect.poll(moved).toEqual([34]);
   await page.getByTestId('undo').click();
   await expect.poll(moved).toEqual([]);
   await page.getByTestId('item-param-pattern').selectOption({ label: 'Kosočtverce s knoflíky' });

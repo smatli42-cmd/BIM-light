@@ -13,7 +13,7 @@ function sizes(it: Item): string {
   const p = it.params;
   const all = [p['width'], p['height'], p['thickness'] ?? p['depth']].filter((v) => typeof v === 'number');
   const n = Number(p['cols'] ?? 1) * Number(p['rows'] ?? 1);
-  return `${all.map(num).join(' × ')} mm${n > 1 ? `, ${n} polí` : ''}`;
+  return `${all.map(num).join(' × ')} mm${n > 1 ? `, ${n} ${n < 5 ? 'pole' : 'polí'}` : ''}`;
 }
 
 export function FurniturePartInfo({ s, it }: { s: Session; it: Item }) {

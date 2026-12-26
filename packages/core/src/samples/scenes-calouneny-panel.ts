@@ -48,6 +48,8 @@ export const PANEL_SCENE: Sample = {
     c.run('cabinet.splitSpace', { cabinetId: a.id, path: [], dir: 'cols', count: 2 });
     c.run('cabinet.setSpace', { cabinetId: b.id, path: [], front: 'doors', handle: null });
     const cabinets = [a.id, b.id];
+    // Sestava dřív než čalounění: srovná hloubku korpusů, panely se pak vystředí.
+    c.run('assembly.create', { memberIds: cabinets, name: 'Koutek v dětském pokoji' });
     cushion(
       c,
       { kind: 'between', cabinets, level: 450 },
@@ -86,7 +88,6 @@ export const PANEL_SCENE: Sample = {
       template: rosette,
       mount: { kind: 'face', host: { board: [b.id, second?.id] } },
     });
-    c.run('assembly.create', { memberIds: cabinets, name: 'Koutek v dětském pokoji' });
     const styleId = Object.values(c.model.display.styles).find((x) => x.name === 'Projekt')?.id;
     c.run('view.setDetail', { viewId: c.viewId, detail: 'fine' });
     const view = { direction: 'left', scale: 20, styleId };

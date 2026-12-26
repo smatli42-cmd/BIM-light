@@ -21,6 +21,7 @@ import { MoreMenu, type MoreRow } from '../bottom/MoreMenu.tsx';
 import { useOverflow } from '../bottom/overflow.ts';
 import { EditorBar } from '../cabinet-editor/EditorBar.tsx';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
+import { assemblySoftHint } from '../cabinet-menu/hints.ts';
 import { assemblyHint, editedAssembly } from '../../session/assembly-editor.ts';
 import { editedTemplate } from '../../session/template-editor.ts';
 import { TemplateBar } from '../template-editor/TemplateBar.tsx';
@@ -73,7 +74,7 @@ function Status({ s }: { s: Session }) {
   // obkladu jeho nápověda (počátek spárořezu, zóny).
   const asm = editedAssembly(s);
   const hint = asm
-    ? assemblyHint(s, asm)
+    ? (assemblySoftHint(s, asm) ?? assemblyHint(s, asm))
     : (layerDragHint(s) ??
       s.elevationEdit.status ??
       cycleStatus(s) ??

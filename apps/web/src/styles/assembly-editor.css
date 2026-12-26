@@ -297,3 +297,19 @@
 .join-offer > .btn {
   flex: none;
 }
+
+/* Řádek čalounění: název a pod ním místo, kde kus drží. */
+.asm-soft-row > button:first-child {
+  display: block;
+  height: auto;
+  padding-block: 0.5rem;
+}
+.asm-soft-row > button:first-child > small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+.asm-soft-row.active > button:first-child > small {
+  color: inherit;
+}

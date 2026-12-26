@@ -5,6 +5,7 @@ import { clickAt } from './helpers.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';
 
 const T = 'maketa-menu-nabytku';
+const N = 'STAV-nabytek-menu / Čalounění v editoru';
 type Mount = Record<string, unknown> & { kind: string };
 type It = { id: string; mount?: Mount; params: Record<string, unknown> };
 
@@ -19,13 +20,21 @@ async function shot(page: Page, name: string) {
   if (dir) await page.screenshot({ path: `${dir}/${name}.png` });
 }
 
-/** Ukázka se dvěma moduly s mezerou 900 mm, otevřený editor levého modulu. */
-async function openEditor(page: Page) {
+/** Ukázka se dvěma moduly v sestavě s mezerou 900 mm, otevřený editor sestavy. */
+async function openAssembly(page: Page) {
   await openFlag(page, '&flags=nabytek-menu&ukazka=calouneny-panel');
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.15, 100, 600));
   await clickAt(page, 1500, 2700);
-  await page.getByTestId('cabinet-open-editor').click();
+  await page.getByTestId('assembly-editor-open').click();
+  await expect(page.getByTestId('assembly-panel')).toBeVisible();
+}
+
+/** Editor levého modulu té sestavy. */
+async function openEditor(page: Page) {
+  await openAssembly(page);
+  await page.locator('[data-testid^="asm-row-"]').first().click();
+  await page.getByTestId('asm-open-piece').click();
   await expect(page.getByTestId('cabinet-menu')).toBeVisible();
 }
 
@@ -119,8 +128,10 @@ test(`${T} 6.4: sedák klikem do mezery převezme šířku, výška sedu je pole
   await page.mouse.move(p.x, p.y, { steps: 4 });
   await expect(row).toHaveAttribute('data-place', /"between"/);
   await shot(page, 'sedak-nahled');
+  // Sedák patří sestavě: dlaždice otevřela její editor.
+  await expect(page.getByTestId('assembly-panel')).toBeVisible();
   await click(page, p);
-  await expect(page.getByTestId('cm-title')).toHaveText('Sedák mezi skříněmi');
+  await expect(page.getByTestId('asm-soft-title')).toHaveText('Sedák mezi skříněmi');
   await expect(page.getByTestId('cm-item-width')).toHaveValue('896');
   await expect(page.getByTestId('cm-item-level')).toHaveValue('420');
   await shot(page, 'sedak-mezi');
@@ -208,4 +219,49 @@ test(`${T} 1.9: panel v Řezu na bok a v Půdorysu na horní desku, tah ho posun
     await tap(page, 'cm-unpick');
     await tap(page, 'cm-group-calouneni');
   }
+});
+
+test(`${N} 1, 5: editor sestavy – výběr polštáře klikem, panel na stěnu za kusem a smazání`, async ({
+  page,
+}) => {
+  await openAssembly(page);
+  await shot(page, 'sestava');
+  // Klik na polštář na dvířkách pravého modulu.
+  await page.getByTestId('asm-stage-front').getByTestId('asm-soft-pic').nth(5).click();
+  await expect(page.getByTestId('asm-detail-soft')).toBeVisible();
+  await shot(page, 'sestava-panel');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('asm-detail-soft')).toHaveCount(0);
+  await tap(page, 'asm-soft-panelZed');
+  const face = page.getByTestId('cab-face-stage');
+  await expect(face).toBeVisible();
+  const p = await onSurface(page, 'cab-face-stage', 400, 2000);
+  await page.mouse.move(p.x, p.y, { steps: 4 });
+  await expect(face).toHaveAttribute('data-place', /"behind"/);
+  await shot(page, 'sestava-stena-nahled');
+  const n = (await items(page)).length;
+  await click(page, p);
+  await expect.poll(async () => (await items(page)).length).toBe(n + 1);
+  await expect(page.getByTestId('asm-soft-title')).toHaveText('Čalouněný panel');
+  await shot(page, 'sestava-stena');
+  await page.keyboard.press('Delete');
+  await expect.poll(async () => (await items(page)).length).toBe(n);
+  await tap(page, 'asm-small-3d');
+  await expect(page.getByTestId('asm-stage').locator('canvas').first()).toBeVisible();
+  await tap(page, 'asm-soft-calPanel');
+  await shot(page, 'sestava-3d');
+});
+
+test(`${N} 2: v projektu má polštář jen souhrn, Upravit v editoru a Smazat`, async ({ page }) => {
+  await openFlag(page, '&flags=nabytek-menu&ukazka=calouneny-panel');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.evaluate(() => window.__bim!.setView(0.3, 200, 1000));
+  await clickAt(page, 765, 2775);
+  await expect(page.getByTestId('item-part-summary')).toContainText(
+    'bok levý, vnější strana · 300 × 300 × 60 mm, 2 pole',
+  );
+  await expect(page.getByTestId('item-param-width')).toHaveCount(0);
+  await shot(page, 'projekt-souhrn');
+  await tap(page, 'item-editor-open');
+  await expect(page.getByTestId('cm-title')).toHaveText('Čalouněný panel');
 });

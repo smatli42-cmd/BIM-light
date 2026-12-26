@@ -8,7 +8,6 @@ import { useState } from 'preact/hooks';
 import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../session/assembly-editor.ts';
 import { asmDimClick, asmDimToolOn, pickAsmDim } from '../../session/assembly-dim-tool.ts';
 import { pickSoft, softItem } from '../../session/assembly-soft.ts';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { FrontDims, FrontTags, PlanDims } from './assembly-dims.tsx';
@@ -30,7 +29,7 @@ import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } fro
 
 import { EditorJunctionMarks } from './EditorJunctionMarks.tsx';
 import { editorWorktops, WorktopPic } from './worktop-pics.tsx';
-import { softAt, SoftPic, softShapes } from './soft-pics.tsx';
+import { softAt, softOf, SoftPic, withSoft, type SoftShape } from './soft-pics.tsx';
 import { hit } from './stage-hit.ts';
 import { useStageZoom, zoomed } from './stage-zoom.ts';
 import { usePicBox } from './use-pic-box.ts';
@@ -47,8 +46,9 @@ export function fitPlace(
   w: number,
   h: number,
   main: boolean,
+  soft: readonly SoftShape[] = [],
 ): Place | null {
-  const b = viewRect(v, kind, cut);
+  const b = withSoft(viewRect(v, kind, cut), soft, kind, cut);
   if (!b) return null;
   const [t, r0, d, l] = main ? PAD_MAIN : PAD_THUMB;
   // Vpravo v půdorysu dvě svislé kóty hloubek řad (maketa s3).
@@ -77,7 +77,7 @@ export function ViewPic(p: {
   cut: number | null;
 }) {
   const { s, v, kind, at, sel, main } = p;
-  const soft = flag('nabytek-menu') ? softShapes(s.model, p.a, v) : [];
+  const soft = softOf(s.model, p.a, v);
   const picked = softItem(s, p.a)?.id;
   const softs = (under: boolean) => (
     <SoftPic list={soft} kind={kind} at={at} sel={picked} cut={p.cut} under={under} />
@@ -210,7 +210,7 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   const one = sels.length > 1 ? null : sel;
   const cut = kind === 'section' ? cutOf(v, sel) : null;
   const zoom = useStageZoom(ref.current, scale, kind);
-  const fit = box && fitPlace(v, kind, cut, box.w, box.h, true);
+  const fit = box && fitPlace(v, kind, cut, box.w, box.h, true, softOf(s.model, a, v));
   const at = fit && zoomed(fit, zoom);
   const g = stageGrips(s, v, kind, one, drag);
   const toMm = (e: MouseEvent) => mmAt(ref.current, at, scale, e);
@@ -221,9 +221,7 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   const pick = useDimPick(s, a, kind, ref.current, toMm, at);
   /** S Ctrl / Shift se vybírají kusy. */
   const softUnder = (e: PointerEvent, m: Mm | null) =>
-    m && flag('nabytek-menu') && !(e.ctrlKey || e.shiftKey)
-      ? softAt(softShapes(s.model, a, v), kind, cut, m.x, m.y)
-      : null;
+    m && !(e.ctrlKey || e.shiftKey) ? softAt(softOf(s.model, a, v), kind, cut, m.x, m.y) : null;
   const down = (e: PointerEvent) => {
     const m = toMm(e);
     stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box: pickBox, setDrag, soft: softUnder(e, m) });

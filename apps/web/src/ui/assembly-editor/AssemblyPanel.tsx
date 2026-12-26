@@ -204,6 +204,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
   return (
     <div class="cp asm-panel" data-testid="assembly-panel">
       <PanelHead s={s} a={a} />
+      {soft && <AssemblySoftDetail s={s} a={a} />}
       <div class="cp-acc">
         <Group
           k="pieces"
@@ -239,7 +240,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
         <Worktops s={s} a={a} pick={pick} open={!pickShared && !soft} />
         {menu && <SoftGroup s={s} a={a} open={!pickShared} />}
       </div>
-      {soft ? <AssemblySoftDetail s={s} a={a} /> : <Detail s={s} a={a} id={pick} />}
+      {!soft && <Detail s={s} a={a} id={pick} />}
       <SaveAtypButton
         s={s}
         id={a.id}

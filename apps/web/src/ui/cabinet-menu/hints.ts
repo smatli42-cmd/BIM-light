@@ -1,4 +1,7 @@
 // Zapnutý nástroj v panelu nábytku a ve spodní liště: jméno funkce a co dělá klik do kresby.
+import type { FurnitureAssembly } from '@bim-light/core';
+import { softItem, softPiece } from '../../session/assembly-soft.ts';
+import type { Session } from '../../session/session.ts';
 import type { Cabinet } from '@bim-light/core';
 import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
@@ -74,4 +77,12 @@ export function toolCard(c: Cabinet): ToolCard | null {
   const p = boardCutoutPlacing(c.id);
   if (p) return { name: p.template ? 'Doplněk desky' : 'Výřez', hint: 'Klikněte do desky, kam patří.' };
   return null;
+}
+
+/** Nápověda spodní lišty editoru sestavy při práci s čalouněním; null = platí nápověda výběru kusů. */
+export function assemblySoftHint(s: Session, a: FurnitureAssembly): string | null {
+  const c = softPiece(s, a);
+  if (c && placeToolOf(c.id)) return `${placeHint(c.id)} Esc ukončí.`;
+  const it = softItem(s, a);
+  return it && `Vybrán ${it.mark || 'díl'} – pole jsou vlevo nahoře; Delete smaže, Esc zruší výběr.`;
 }

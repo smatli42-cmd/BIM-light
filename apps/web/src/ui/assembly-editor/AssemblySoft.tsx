@@ -1,6 +1,6 @@
 // Čalounění v panelu editoru sestavy (docs/STAV-nabytek-menu.md, E2; pokyn uživatele 2026-12-26: „je to stejné jako
-// u pracovní desky“): seznam panelů, sedáků a opěráků sestavy s ×, pod ním dlaždice z makety menu nábytku a pole nástroje
-// nebo vybraného panelu. Díl na desce se nastavuje v editoru svého kusu.
+// u pracovní desky“): dlaždice z makety menu nábytku, pod nimi seznam panelů, sedáků a opěráků sestavy s ×. Pole nástroje
+// nebo vybraného panelu jsou nahoře v panelu. Díl na desce se nastavuje v editoru svého kusu.
 import {
   itemPickKind,
   itemsOfAssembly,
@@ -8,6 +8,7 @@ import {
   type FurnitureAssembly,
   type Item,
 } from '@bim-light/core';
+import { useEffect, useRef } from 'preact/hooks';
 import { editFurniturePart, holdSoft, pickSoft, softItem, softPiece } from '../../session/assembly-soft.ts';
 import { dropSoft } from '../../session/assembly-soft-ref.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
@@ -62,13 +63,13 @@ function Tiles({ s, a, c }: P & { c: Cabinet }) {
 
 function SoftRow({ s, a, it, on }: P & { it: Item; on: boolean }) {
   return (
-    <li class={`ib-row asm-row${on ? ' active' : ''}`}>
+    <li class={`ib-row asm-row asm-soft-row${on ? ' active' : ''}`}>
       <button
         data-testid={`asm-soft-row-${it.id}`}
         onClick={() => (on ? dropSoft(s, a.id) : pickSoft(s, a, it))}
       >
         <b>{it.mark}</b> {itemName(s.model, it)}
-        <small> {holderText(s.model, it)}</small>
+        <small>{holderText(s.model, it)}</small>
       </button>
       <button
         class="ib-x"
@@ -88,12 +89,12 @@ export function AssemblySoftRows({ s, a }: P) {
   const picked = softItem(s, a);
   return (
     <>
+      <div class="cm asm-cm">{c && <Tiles s={s} a={a} c={c} />}</div>
       <ul class="ib-list">
         {itemsOfAssembly(s.model, a).map((it) => (
           <SoftRow key={it.id} s={s} a={a} it={it} on={it.id === picked?.id} />
         ))}
       </ul>
-      <div class="cm asm-cm">{c && <Tiles s={s} a={a} c={c} />}</div>
     </>
   );
 }
@@ -103,11 +104,17 @@ export function AssemblySoftDetail({ s, a }: P) {
   const c = softPiece(s, a);
   const it = softItem(s, a);
   const hold = c && placeToolOf(c.id);
+  const top = useRef<HTMLDivElement>(null);
+  // Seznam bývá odrolovaný dolů: nová pole nahoře jsou hned vidět.
+  useEffect(
+    () => top.current?.firstElementChild?.scrollIntoView?.({ block: 'nearest' }),
+    [hold?.tile, it?.id],
+  );
   if (!c || !(hold || it)) return null;
   const x = menuCtx(s, c, false, () => {});
   const own = it && itemPickKind(s.model, it) === 'dil';
   return (
-    <div class="cm cp asm-cm asm-soft" data-testid="asm-detail-soft">
+    <div ref={top} class="cm cp asm-cm asm-soft" data-testid="asm-detail-soft">
       {hold ? (
         <>
           <ToolStrip x={x} />

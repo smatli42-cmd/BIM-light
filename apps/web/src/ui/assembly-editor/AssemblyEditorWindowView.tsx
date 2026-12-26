@@ -23,6 +23,7 @@ import { AssemblyEditor3D, AssemblySmall3D } from './AssemblyEditor3D.tsx';
 import { useAssemblyKeys } from './assembly-keys.ts';
 import { AssemblyPanel } from './AssemblyPanel.tsx';
 import { AssemblyStage, ViewPic, cutOf, fitPlace } from './AssemblyStage.tsx';
+import { softOf } from './soft-pics.tsx';
 import { SoftStage, softTitle, useSoftUnfold } from './soft-stage.tsx';
 import { usePicBox } from './use-pic-box.ts';
 import '../../styles/cabinet-atyp.css';
@@ -47,7 +48,7 @@ function Thumb(p: { s: Session; a: FurnitureAssembly; kind: Kind; onSwap: () => 
   const v = assemblyView(s.model, a);
   const sel = assemblyPick(a.id);
   const cut = kind === 'section' ? cutOf(v, sel) : null;
-  const at = box && kind !== '3d' ? fitPlace(v, kind, cut, box.w, box.h, false) : null;
+  const at = box && kind !== '3d' ? fitPlace(v, kind, cut, box.w, box.h, false, softOf(s.model, a, v)) : null;
   const mark = memberMarks(s.model, a).get(cutPiece(s, a) ?? '');
   const click = (e: MouseEvent) => {
     const d = down.current;
