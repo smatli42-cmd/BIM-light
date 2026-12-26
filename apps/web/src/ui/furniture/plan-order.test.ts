@@ -1,7 +1,7 @@
 // Věta „proč“ u pořadí nábytku v půdorysu (STAV-zakryvani-pudorys 4).
 import { describe, expect, it } from 'vitest';
-import type { CoverRow } from '@bim-light/core';
-import { coverText } from './PlanOrder.tsx';
+import type { CoverRow, Model } from '@bim-light/core';
+import { coverText, sharedOrder } from './PlanOrder.tsx';
 
 const S = 'STAV-zakryvani-pudorys 4';
 const ROW: CoverRow = {
@@ -37,5 +37,18 @@ describe(`${S}: věta, čím je kus zakrytý`, () => {
     expect(coverText({ ...ROW, state: 'notDrawn', aboveCutPlane: 'none' })).toBe(
       'Celý nad rovinou řezu: styl ho v půdorysu nekreslí.',
     );
+  });
+});
+
+describe(`${S} a 6: společná hodnota výběru`, () => {
+  const model = (type: object) =>
+    ({
+      ...{ cabinets: { c: { id: 'c' } }, items: { i: { id: 'i', typeId: 't' } }, worktops: {} },
+      itemTypes: { t: { id: 't', ...type } },
+    }) as unknown as Model;
+  it(`${S} / předmět se řídí typem; ve výběru se skříní ukáže platnou hodnotu`, () => {
+    expect(sharedOrder(model({}), ['i'], true)).toBe('type');
+    expect(sharedOrder(model({}), ['i', 'c'], false)).toBe('auto');
+    expect(sharedOrder(model({ planOrder: 'top' }), ['i', 'c'], false)).toBe('');
   });
 });

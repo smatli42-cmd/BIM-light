@@ -31,7 +31,9 @@ export const cabinetParts = remember('roof', (m, c: Cabinet) =>
 
 /** Výška značky předmětu bez tělesa nad jeho spodkem: u sezení výška sedu, jinak výška předmětu. */
 export function symbolHeight(m: Model, it: Item, height: number): number {
-  const spec = itemTemplateOf(m, it)?.params.find((x) => /^výška sed/i.test(x.label));
+  const spec = itemTemplateOf(m, it)?.params.find(
+    (x) => x.key === 'seat' || (/výška/i.test(x.label) && /sed/i.test(x.label)),
+  );
   const seat = spec && Number(it.params[spec.key] ?? spec.default);
   return seat && Number.isFinite(seat) ? seat : height;
 }

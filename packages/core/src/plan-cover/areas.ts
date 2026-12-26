@@ -28,5 +28,5 @@ export const withoutAll = (area: readonly PlanePolygon[], cut: readonly PlanePol
 
 /** Plocha jako díl dané výšky. */
 export function partOf(p: PlanePolygon, more: Omit<CoverPart, 'rings' | 'box'>): CoverPart {
-  return { rings: [p.outer, ...p.holes], box: boxOf(p.outer), ...more };
+  return { ...more, rings: [p.outer, ...p.holes], box: boxOf(p.outer) };
 }

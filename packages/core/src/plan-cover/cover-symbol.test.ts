@@ -3,13 +3,19 @@
 import { describe, expect, it } from 'vitest';
 import { must, start } from '../ai/scenario-helpers.ts';
 import { polygonsArea, unionRings } from '../covering/polygon.ts';
+import type { Vec3 } from '../covering/frame.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { typeSymbol } from '../item/symbol.ts';
+import { facesMesh } from '../mesh/index.ts';
 import { drawView } from '../view/draw-view.ts';
+import { symbolHeight } from './piece-parts.ts';
 import type { CoverRow } from './report.ts';
+import { solidParts } from './solid-parts.ts';
+import { symbolParts } from './symbol-parts.ts';
 
 const S = 'STAV-zakryvani-pudorys značka';
+const FRAME = { origin: { x: 50, y: 0 }, ex: { x: 1, y: 0 }, ey: { x: 0, y: 1 }, width: 100, z0: 0 };
 type Client = ReturnType<typeof start>;
 
 const box = (x0: number, y0: number, x1: number, y1: number): Vec2[] => [
@@ -39,10 +45,20 @@ const primsOf = (c: Client, id: string): Primitive[] =>
   drawView(c.ai.model(), c.viewId).primitives.filter((p) => p.source.elementId === id);
 const row = (c: Client, elementId: string) =>
   c.ai.call<CoverRow>('furniture.planCover', { viewId: c.viewId, elementId });
-/** Čáry kusu jako seřazené body na mm. */
+/** Čára bez dělicích bodů uvnitř rovného úseku. */
+const corners = (pts: readonly Vec2[]) =>
+  pts.filter((p, i) => {
+    const [a, b] = [pts[i - 1], pts[i + 1]];
+    if (!a || !b) return true;
+    const area = (p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x);
+    return Math.abs(area) > 0.01 * Math.hypot(b.x - a.x, b.y - a.y);
+  });
+/** Čáry kusu jako seřazené rohy na mm. */
 const drawn = (c: Client, id: string) =>
   primsOf(c, id)
-    .flatMap((p) => (p.kind === 'line' ? [p.points.map((q) => `${Math.round(q.x)},${Math.round(q.y)}`)] : []))
+    .flatMap((p) =>
+      p.kind === 'line' ? [corners(p.points).map((q) => `${Math.round(q.x)},${Math.round(q.y)}`)] : [],
+    )
     .map((pts) => pts.join(' '))
     .sort();
 const fillsOf = (c: Client, id: string) =>
@@ -105,5 +121,46 @@ describe(`${S}: výška z tělesa pod značkou`, () => {
       shapes: [fill(box(0, 0, 1600, 800))],
     });
     expect(areaOf(fillsOf(c, table))).toBeCloseTo((1600 * 800 - 450 * 60) / 1e4, 1);
+  });
+});
+
+describe(`${S}: šikmá tělesa a sítě`, () => {
+  /** Klín 100 × 100: výška roste od 0 (x = 0) do 100 (x = 100). */
+  const wedge = () => {
+    const p = (x: number, y: number, z: number) => ({ x, y, z });
+    const [a, b, c, d] = [p(0, 0, 0), p(100, 0, 0), p(100, 100, 0), p(0, 100, 0)];
+    const [e, f] = [p(100, 0, 100), p(100, 100, 100)];
+    return [[a, d, c, b], [a, e, f, d], [b, c, f, e], [a, b, e], [d, f, c]]; // prettier-ignore
+  };
+  const solid = (more: object) => ({ faces: wedge(), materialId: null, ...more });
+  const mesh = () => {
+    const faces = wedge();
+    const local = facesMesh(faces);
+    return solid({ mesh: { local, place: { point: (q: Vec3) => q, dir: (q: Vec3) => q } } });
+  };
+
+  it.each([
+    ['šikmé těleso', () => solid({})],
+    ['síť', mesh],
+  ])(`${S} / %s: plocha výš než z je jen vyšší část, i pod vlastní značkou`, (_name, make) => {
+    const body = solidParts([make() as never], () => false);
+    const areas = [{ outer: box(0, 0, 100, 100), holes: [] }];
+    const { covers } = symbolParts(areas, body, FRAME, 0);
+    for (const part of [...body, ...covers]) {
+      const high = must(part.above)(60);
+      expect(polygonsArea(high)).toBeCloseTo(40 * 100, -1);
+      expect(Math.min(...high.flatMap((p) => p.outer.map((q) => q.x)))).toBeCloseTo(60, 0);
+    }
+  });
+});
+
+describe(`${S}: předmět bez tělesa`, () => {
+  it(`${S} / značka bez tělesa má výšku sedu, jiný předmět svou výšku`, () => {
+    const { c, table, chair } = dining(400);
+    const m = c.ai.model();
+    expect(symbolHeight(m, must(m.items[chair]), 850)).toBe(450);
+    expect(symbolHeight(m, must(m.items[table]), 750)).toBe(750);
+    const flat = symbolParts([{ outer: box(0, 0, 450, 520), holes: [] }], [], FRAME, 450);
+    expect(flat.covers.map((x) => x.top)).toEqual([450]);
   });
 });

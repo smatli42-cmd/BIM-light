@@ -2,6 +2,7 @@
 // povrchu. Zakrývá tedy skutečný tvar dílu včetně oblouků a otvorů, ne obdélník kusu.
 import type { CabinetSolid } from '../cabinet/solids.ts';
 import type { Vec3 } from '../covering/frame.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { placedMesh } from '../item/mesh-place.ts';
@@ -37,6 +38,18 @@ function slopeOfFace(f: readonly Vec3[]): { a: number; b: number; c: number } | 
   return { a, b, c: o.z - a * o.x - b * o.y };
 }
 
+/** Část konvexního obrysu, nad kterou je rovina stěny výš než `z`. */
+function clipAbove(ring: readonly Vec2[], s: { a: number; b: number; c: number }, z: number): Vec2[] {
+  const over = (p: Vec2) => s.a * p.x + s.b * p.y + s.c - z;
+  return ring.flatMap((p, i) => {
+    const q = ring[(i + 1) % ring.length] as Vec2;
+    const [u, v] = [over(p), over(q)];
+    const t = u / (u - v);
+    const cut = u * v < 0 ? [{ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }] : [];
+    return u >= 0 ? [p, ...cut] : cut;
+  });
+}
+
 /** Konvexní těleso (stěny normálou ven): obal shora; šikmý vršek nese výšku v bodě. */
 function convexPart(faces: readonly (readonly Vec3[])[]): Omit<CoverPart, 'glass'> | null {
   const pts = faces.flat();
@@ -52,6 +65,10 @@ function convexPart(faces: readonly (readonly Vec3[])[]): Omit<CoverPart, 'glass
   const planes = outward(faces.map((f) => [...f])).flatMap((f) => slopeOfFace(f) ?? []);
   return {
     ...base,
+    above: (z) => {
+      const high = planes.reduce((r, s) => clipAbove(r, s, z), ring);
+      return top > z && high.length > 2 ? [{ outer: high, holes: [] }] : [];
+    },
     heightAt: (p) => Math.min(top, ...planes.map((s) => s.a * p.x + s.b * p.y + s.c)),
   };
 }
@@ -91,8 +108,19 @@ function uprightInverse(place: MeshPlacement): { to: (p: Vec2) => Vec2; dz: numb
   };
 }
 
-/** Část sítě výš než `z` shora. */
-const higherMesh = (m: TriMesh, z: number) => meshSilhouette(m, TOP, { near: FULL_DEPTH.near, far: -z });
+const HIGHER = new WeakMap<TriMesh, Map<number, PlanePolygon[]>>();
+
+/** Část sítě výš než `z` shora; stejná síť a výška se počítá jednou (posun kusu výšky nemění). */
+function higherMesh(m: TriMesh, z: number): PlanePolygon[] {
+  let byZ = HIGHER.get(m);
+  if (!byZ) HIGHER.set(m, (byZ = new Map()));
+  const key = Math.round(z * 10) / 10;
+  const old = byZ.get(key);
+  if (old) return old;
+  const out = meshSilhouette(m, TOP, { near: FULL_DEPTH.near, far: -key });
+  byZ.set(key, out);
+  return out;
+}
 
 function meshParts(local: TriMesh, place: MeshPlacement): Omit<CoverPart, 'glass'>[] {
   const back = uprightInverse(place);

@@ -73,9 +73,10 @@ function TypeOrder({ s, type }: { s: Session; type: ItemType }) {
   );
 }
 
-/** Společná hodnota kusů; prázdná = liší se. Předmět bez vlastní volby se řídí typem. */
-function sharedOrder(m: Model, ids: readonly Id[]): string {
-  const orders = new Set(ids.map((id) => recordOf(m, id)?.planOrder ?? (m.items[id] ? 'type' : 'auto')));
+/** Společná hodnota kusů; prázdná = liší se. Předmět bez vlastní volby se řídí typem, ve výběru se skříní platí ta. */
+export function sharedOrder(m: Model, ids: readonly Id[], byType: boolean): string {
+  const ofType = (id: Id) => m.itemTypes[m.items[id]?.typeId ?? '']?.planOrder ?? 'auto';
+  const orders = new Set(ids.map((id) => recordOf(m, id)?.planOrder ?? (byType ? 'type' : ofType(id))));
   return orders.size === 1 ? [...orders].join('') : '';
 }
 
@@ -96,7 +97,7 @@ export function PlanOrder({ s, ids }: { s: Session; ids: readonly Id[] }) {
       <div class={allItems ? 'plan-order-four' : ''}>
         <Seg
           testid="plan-order"
-          value={sharedOrder(m, ids)}
+          value={sharedOrder(m, ids, allItems)}
           items={allItems ? [BY_TYPE, ...ORDERS] : ORDERS}
           on={(order) => s.run('furniture.setPlanOrder', { elementIds: pieces.map((x) => x.id), order })}
         />

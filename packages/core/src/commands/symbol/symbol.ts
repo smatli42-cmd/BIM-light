@@ -2,7 +2,7 @@
 // Kus odkazuje na blok účelu Značka; kreslí ho jen kreslič jeho vlastníka (podlaží, řez, výkres).
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import { SYMBOL_PLAN_HEIGHT, type SymbolInstance } from '../../symbol/types.ts';
+import { SYMBOL_PLAN_HEIGHT, type SymbolInstance, type SymbolOwner } from '../../symbol/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -205,6 +205,13 @@ const OWNERS: JsonSchema = {
   items: S.object(SYMBOL_OWNER_FIELDS, []),
 };
 
+/** Pořadí proti nábytku platí jen v půdorysu, kopie do řezu a na výkres ho nenese. */
+function forOwner(s: SymbolInstance, owner: SymbolOwner): SymbolInstance {
+  if (owner.kind === 'storey') return s;
+  const { planOrder: _order, planHeight: _height, ...rest } = s;
+  return rest;
+}
+
 export const symbolCopyTo = defineCommand<{ ids: Id[]; owners: SymbolOwnerParams[] }>({
   name: 'symbol.copyTo',
   label: 'Kopírovat značku do…',
@@ -217,7 +224,7 @@ export const symbolCopyTo = defineCommand<{ ids: Id[]; owners: SymbolOwnerParams
     const owners = p.owners.map((o) => symbolOwner(model, o));
     if (!owners.length) fail('invalid-params', 'Chybí cíl kopie (owners)');
     const copies = owners.flatMap((owner) =>
-      list.map((s) => ({ ...s, id: ctx.newId(), owner, locked: false })),
+      list.map((s) => ({ ...forOwner(s, owner), id: ctx.newId(), owner, locked: false })),
     );
     return { model: putSymbols(model, copies), created: copies.map((s) => s.id) };
   },

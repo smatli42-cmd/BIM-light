@@ -47,6 +47,9 @@ sklo nezakrývá; stejná výška a dotyk nic; natočené kusy skutečným tvare
 | 200 kusů, střední | 2,4 ms | 1,0 ms | 23 ms |
 | 200 kusů, jemná | 3,8 ms | 1,5 ms | 25 ms |
 
+Židle s vlastní značkou (160 z 200 kusů, i s výplní): posun jedné židle přidá asi 1,7× tolik co bez značek. První
+výpočet je asi 6× delší a opakuje se po změně typu nebo materiálu.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Praxe.** Revit pořadí mezi rodinami spolehlivě neřeší (jen u čar a výplní uvnitř rodiny), odtud obcházky;
@@ -70,7 +73,8 @@ sklo nezakrývá; stejná výška a dotyk nic; natočené kusy skutečným tvare
    slučovat později, přečísluje.
 
 12. **Výchozí výška značky 2D** při *Podle výšky* je 450 mm (sedák); značka zakrývá obrysem uzavřených čar a výplní,
-    jinak obalem všech čar. Vůči rovině řezu se neposuzuje a pod vyšším kusem zmizí i její text.
+    jinak obalem všech čar. Vůči rovině řezu se neposuzuje a pod vyšším kusem zmizí i její text. S touto
+    volbou se kreslí v pořadí nábytku, tedy i pod stěnami; přes ně jde jen *Vždy navrchu*.
 13. **Skříň a pracovní deska typ nemají**, proto u nich *Podle typu* není.
 
 ## Zbývá

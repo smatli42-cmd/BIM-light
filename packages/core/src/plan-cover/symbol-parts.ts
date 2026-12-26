@@ -6,7 +6,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { ItemFrame } from '../item/frame.ts';
 import { convexHull } from '../outline2d/union.ts';
 import { overlap, partOf, without } from './areas.ts';
-import { nearestPart } from './height.ts';
+import { nearestPart, topParts } from './height.ts';
 import type { CoverPart, PieceParts } from './types.ts';
 
 /** Tvar značky pro její obrys; `closed` = obrys plochy, jinak jen čára. */
@@ -94,15 +94,16 @@ const under = (area: readonly PlanePolygon[], x: CoverPart): CoverPart[] =>
   );
 
 /**
- * Díly značky s plochami `areas` (v půdorysu) nad tělesy `body`. Bez těles má celá značka výšku `flat` (výška sedu,
+ * Díly značky s plochami `areas` (v půdorysu) nad tělesy `solids`. Bez těles má celá značka výšku `flat` (výška sedu,
  * jinak výška předmětu).
  */
 export function symbolParts(
   areas: readonly PlanePolygon[],
-  body: readonly CoverPart[],
+  solids: readonly CoverPart[],
   f: ItemFrame,
   flat: number,
 ): PieceParts {
+  const body = topParts(solids);
   if (!body.length) {
     const parts = areas.map((p) => partOf(p, { top: flat }));
     return { covers: parts, own: parts };

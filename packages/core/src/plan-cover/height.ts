@@ -54,6 +54,21 @@ export function nearestPart(parts: readonly CoverPart[], p: Vec2): { part: Cover
   return best;
 }
 
+/** Bod dílu, i přesně na jeho obrysu. */
+const reaches = (part: CoverPart, p: Vec2) => partHeight(part, p) !== null || onRing(part, p).d < 0.1;
+
+/** Leží díl `x` celý pod plným vodorovným dílem `y` (noha pod sedákem)? Výšku shora pak neurčuje. */
+function isUnder(x: CoverPart, y: CoverPart): boolean {
+  if (y.heightAt || y.glass || y.rings.length > 1 || y.top < x.top) return false;
+  const [a, b] = [x.box, y.box];
+  const boxed = a.x0 >= b.x0 - 0.1 && a.x1 <= b.x1 + 0.1 && a.y0 >= b.y0 - 0.1 && a.y1 <= b.y1 + 0.1;
+  return boxed && (x.rings[0] ?? []).every((p) => reaches(y, p));
+}
+
+/** Jen díly, které jsou shora aspoň kouskem vidět; ze dvou stejných zůstane první. */
+export const topParts = (parts: readonly CoverPart[]): CoverPart[] =>
+  parts.filter((x, i) => !parts.some((y, j) => i !== j && isUnder(x, y) && (j < i || !isUnder(y, x))));
+
 /** Nejvyšší díl v bodě; null = žádný. */
 export function heightAt(parts: readonly CoverPart[], p: Vec2): number | null {
   let best: number | null = null;

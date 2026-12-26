@@ -131,5 +131,10 @@ describe(`${S}: značka 2D bez tělesa`, () => {
     });
     const p = { sectionId, blockId, at: { x: 0, y: 0 }, planOrder: 'bottom' };
     expect(c.ai.raw('symbol.place', p).ok).toBe(false);
+    // Kopie do řezu pořadí nenese.
+    c.ai.call('symbol.update', { ids: [id], planOrder: 'auto', planHeight: 300 });
+    const [copy] = c.ai.call<string[]>('symbol.copyTo', { ids: [id], owners: [{ sectionId }] });
+    expect(c.ai.model().symbols[must(copy)]).not.toHaveProperty('planOrder');
+    expect(c.ai.model().symbols[must(copy)]).not.toHaveProperty('planHeight');
   });
 });
