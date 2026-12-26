@@ -47,6 +47,10 @@ test(`${T}: tlačítka kót stěny se vejdou do nejužšího info boxu a okótuj
   await open(page);
   await room(page);
   await page.evaluate(() => document.documentElement.style.setProperty('--infobox-w', '20rem'));
+  // Plátno se po změně šířky info boxu přeměří až s dalším snímkem; dřívější klik by stěnu minul.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))),
+  );
   await clickAt(page, 4150, 800);
   const box = (await page.getByTestId('infobox').boundingBox())!;
   for (const id of ['wall-dim', 'wall-dim-walls']) {
