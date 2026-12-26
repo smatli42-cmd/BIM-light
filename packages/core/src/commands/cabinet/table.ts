@@ -3,11 +3,23 @@
 // Stůl je atyp druhu table (Rozhodl Code 9) – dílce jsou dál volně upravitelné (cabinet.setBoard,
 // cabinet.setProfilePart); ručně upravený dílec je zamčený a přestavba ho nepřepíše.
 import { withNewMark } from '../furniture/marks.ts';
-import { rebuildTable } from '../../cabinet/table-build.ts';
+import { isRectContour, storedOutline } from '../../cabinet/board-outline.ts';
+import { rebuildTable, tableOutline } from '../../cabinet/table-build.ts';
+import {
+  DEFAULT_RADIUS,
+  ovalContour,
+  refitOutline,
+  roundedContour,
+  TOP_SHAPES,
+  type TopShape,
+} from '../../cabinet/table-outline.ts';
+import type { Contour } from '../../profile/types.ts';
+import { CONTOUR, contourIn, type ContourIn } from '../profile/shared.ts';
+import { checkContour } from './outline.ts';
 import {
   isTable,
   TABLE_BASES,
-  TABLE_SHAPES,
+  TABLE_TOP,
   tableProblem,
   type TableBase,
   type TableParams,
@@ -32,7 +44,20 @@ const FIELDS: Record<string, JsonSchema> = {
   width: S.number('šířka desky (mm); kulatý stůl = průměr', { minimum: 300 }),
   depth: S.number('hloubka desky (mm); u kulatého stolu se nepoužije (= průměr)', { minimum: 300 }),
   height: S.number('výška stolu po horní líc desky (mm), obvykle 750', { minimum: 250 }),
-  shape: S.enumOf(TABLE_SHAPES, 'tvar desky: rect (obdélník) / round (kruh); výchozí rect'),
+  shape: S.enumOf(
+    TOP_SHAPES,
+    'tvar desky: rect (obdélník) / round (kruh) / rounded (zaoblené rohy, radius) / oval / contour (vlastní obrys); ' +
+      'výchozí rect. Tvar zůstane i při změně šířky, hloubky a tloušťky',
+  ),
+  radius: S.number('poloměr zaoblení rohů (mm), výchozí 80; sám o sobě znamená shape rounded', {
+    minimum: 1,
+    maximum: 2000,
+  }),
+  contour: {
+    ...CONTOUR,
+    description:
+      'vlastní obrys desky (mm od levého předního rohu); obal dá šířku a hloubku, když nejsou zadané',
+  },
   base: S.enumOf(
     TABLE_BASES,
     'podnož: frame = rám z profilu (4 nohy a luby), legs = 4 nohy, pedestal = centrální noha s patkou, custom = vlastní (basePart); výchozí frame',
@@ -56,7 +81,9 @@ interface TableIn {
   width?: number;
   depth?: number;
   height?: number;
-  shape?: TableShape;
+  shape?: TopShape;
+  radius?: number;
+  contour?: ContourIn;
   base?: TableBase;
   basePart?: PartParam;
   baseCount?: 1 | 2;
@@ -69,6 +96,38 @@ interface TableIn {
 
 /** Výchozí profil podle podnože: jekl 40 × 40 (rám, nohy), trubka ø 80 (centrální noha). */
 const defaultTemplate = (base: TableBase) => (base === 'pedestal' ? 'tube-80x3' : 'rhs-40x40');
+
+/** Zadaný tvar desky; poloměr nebo obrys samotný tvar určí, undefined = beze změny. */
+function shapeOf(p: TableIn): TopShape | undefined {
+  const shape = p.shape ?? (p.contour ? 'contour' : p.radius !== undefined ? 'rounded' : undefined);
+  if (p.contour && shape !== 'contour') fail('invalid-params', 'contour patří jen k shape contour');
+  if (p.radius !== undefined && shape !== 'rounded')
+    fail('invalid-params', 'radius patří jen k shape rounded');
+  if (shape === 'contour' && !p.contour)
+    fail('invalid-params', 'shape contour potřebuje contour (obrys desky)');
+  return shape;
+}
+
+/** Vlastní obrys s kontrolou a obalem v počátku. */
+const ownContour = (p: TableIn) => {
+  if (!p.contour) return null;
+  const raw = contourIn(p.contour);
+  checkContour(raw);
+  return storedOutline(raw);
+};
+
+/** Obrys desky na rozměru stolu: undefined = dosavadní, null = obdélník. */
+function wantedOutline(p: TableIn, t: TableParams): Contour | null | undefined {
+  const shape = shapeOf(p);
+  if (!shape || shape === 'round') return undefined;
+  if (shape === 'rect') return null;
+  if (shape === 'oval') return ovalContour(t.width, t.depth);
+  if (shape === 'rounded') return roundedContour(t.width, t.depth, p.radius ?? DEFAULT_RADIUS);
+  const own = ownContour(p);
+  if (!own || isRectContour(own.contour)) return null;
+  const [length, width] = [own.box.x1 - own.box.x0, own.box.y1 - own.box.y0];
+  return refitOutline({ outline: own.contour, length, width }, t.width, t.depth);
+}
 
 /** Druh podnože: zadaný; vlastní díl = custom, profil u vlastní podnože = zpět na rám. */
 function baseOf(p: TableIn, was: TableParams | undefined): TableBase {
@@ -106,7 +165,9 @@ function customParams(
 
 /** Parametry stolu ze vstupu a předchozích hodnot; profil ze šablony se založí ve stejném kroku. */
 function params(m: Model, p: TableIn, was: TableParams | undefined, ctx: CommandContext) {
-  const shape = p.shape ?? was?.shape ?? 'rect';
+  const asked = shapeOf(p);
+  const shape: TableShape = asked ? (asked === 'round' ? 'round' : 'rect') : (was?.shape ?? 'rect');
+  const box = ownContour(p)?.box;
   const base = baseOf(p, was);
   if (base === 'custom' && (p.profileId || p.template))
     fail('invalid-params', 'vlastní podnož nemá profil – vynech profileId a template');
@@ -122,8 +183,9 @@ function params(m: Model, p: TableIn, was: TableParams | undefined, ctx: Command
             { ...(p.profileId && { profileId: p.profileId }), template: p.template ?? defaultTemplate(base) },
             ctx,
           );
-  const width = p.width ?? was?.width ?? 1600;
-  const depth = shape === 'round' ? width : (p.depth ?? was?.depth ?? 800);
+  const width = p.width ?? (box ? Math.round(box.x1 - box.x0) : (was?.width ?? 1600));
+  const depth =
+    shape === 'round' ? width : (p.depth ?? (box ? Math.round(box.y1 - box.y0) : (was?.depth ?? 800)));
   const inset = p.inset ?? was?.inset;
   const foot = p.foot ?? (base === 'pedestal' && p.width === undefined ? was?.foot : undefined);
   const t: TableParams = {
@@ -137,28 +199,41 @@ function params(m: Model, p: TableIn, was: TableParams | undefined, ctx: Command
     : { model: pick.model, table: t, soft: false };
 }
 
+const unlockedTop = (c: Cabinet): Cabinet => ({
+  ...c,
+  boards: c.boards.map((b) => {
+    if (b.gen !== TABLE_TOP || !b.locked) return b;
+    const { locked: _l, hold: _h, ...free } = b;
+    return free;
+  }),
+});
+
 /** Stůl s načtenými materiály rolí, tloušťkou desky a přestavěnými dílci (kontrola rozměrů). */
 function built(
   m: Model,
   c: Cabinet,
   want: { table: TableParams; soft: boolean },
-  topThickness: number | undefined,
+  p: TableIn,
   ctx: CommandContext,
 ) {
+  const { topThickness } = p;
   let r = withRoleMaterial(m, c, 'tableTop', ctx.newId);
   r = withRoleMaterial(r.model, r.cabinet, 'base', ctx.newId);
-  let cab = r.cabinet;
+  // Nově zadaný tvar platí i pro desku zamčenou ruční úpravou.
+  let cab = shapeOf(p) ? unlockedTop(r.cabinet) : r.cabinet;
   if (topThickness !== undefined)
     cab = { ...cab, roles: { ...cab.roles, tableTop: { ...cab.roles.tableTop, thickness: topThickness } } };
   let t = want.table;
+  const outline = wantedOutline(p, t);
+  const shaped = (x: TableParams) => ({ ...x, outline: tableOutline(cab, x, outline) });
   // Dvě podnože doporučené šablonou, které se nevejdou, nahradí jedna (zadaný počet je naopak chyba).
-  if (want.soft && t.baseCount && tableProblem(r.model, cab.roles, t)) {
+  if (want.soft && t.baseCount && tableProblem(r.model, cab.roles, shaped(t))) {
     const { baseCount: _n, ...one } = t;
     t = one;
   }
-  const why = tableProblem(r.model, cab.roles, t);
+  const why = tableProblem(r.model, cab.roles, shaped(t));
   if (why) fail('invalid', why);
-  const cabinet = rebuildTable(r.model, cab, t);
+  const cabinet = rebuildTable(r.model, cab, t, outline);
   const note = heightNote(cab.name, t.height, cabinet.table?.height ?? t.height);
   return { model: r.model, cabinet, notes: note ? { notes: [note] } : {} };
 }
@@ -177,7 +252,7 @@ export const cabinetCreateTable = defineCommand<CreateIn>({
   name: 'cabinet.createTable',
   label: 'Stůl',
   description:
-    'Nábytek: vloží stůl na míru (atyp druhu stůl): deska šířka × hloubka (kulatá: průměr) ve výšce height ' +
+    'Nábytek: vloží stůl na míru (atyp druhu stůl): deska šířka × hloubka (kulatá: průměr; zaoblené rohy shape rounded, ovál oval, vlastní obrys contour) ve výšce height ' +
     'a podnož z profilu knihovny – rám z jeklu (4 nohy a luby), 4 nohy, nebo centrální noha s patkou. point = ' +
     'levý přední roh desky, angle natočení šířky (°). Profil celé podnože mění cabinet.setTable, doplňky ' +
     '(průchodka grommet, blok zásuvek powerBlock, zásuvka pod deskou deskDrawer, kabelový žlab cableTray) ' +
@@ -214,10 +289,11 @@ export const cabinetCreateTable = defineCommand<CreateIn>({
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
       ...FIELDS,
     },
-    ['storeyId', 'point', 'width', 'height'],
+    ['storeyId', 'point', 'height'],
   ),
   run(model0, p, ctx) {
     storeyOf(model0, p.storeyId);
+    if (p.width === undefined && !p.contour) fail('invalid-params', 'width: zadej šířku desky, nebo contour');
     const r = defaultRoles(model0, ctx.newId);
     const t = params(r.model, p, undefined, ctx);
     const empty: Cabinet = {
@@ -237,7 +313,7 @@ export const cabinetCreateTable = defineCommand<CreateIn>({
       boards: [],
       kind: 'table',
     };
-    const b = built(t.model, empty, t, p.topThickness, ctx);
+    const b = built(t.model, empty, t, p, ctx);
     const cabinet = withNewMark(b.model, b.cabinet, p.mark);
     return { model: putNewCabinet(b.model, cabinet), created: [cabinet.id], ...b.notes };
   },
@@ -255,6 +331,7 @@ export const cabinetSetTable = defineCommand<TableIn & { cabinetId: Id }>({
   examples: [
     { cabinetId: 'CABINET_ID', template: 'rhs-60x30' },
     { cabinetId: 'CABINET_ID', width: 1800 },
+    { cabinetId: 'CABINET_ID', shape: 'rounded', radius: 100 },
     { cabinetId: 'CABINET_ID', basePart: { template: 'TEMPLATE_ID' }, baseCount: 2 },
   ],
   params: S.object({ cabinetId: S.id, ...FIELDS }, ['cabinetId']),
@@ -262,7 +339,7 @@ export const cabinetSetTable = defineCommand<TableIn & { cabinetId: Id }>({
     const c = cabinetOf(model0, p.cabinetId);
     if (!isTable(c)) fail('invalid', `${c.name} není stůl (cabinet.createTable)`);
     const t = params(model0, p, c.table, ctx);
-    const b = built(t.model, c, t, p.topThickness, ctx);
+    const b = built(t.model, c, t, p, ctx);
     return { model: putCabinet(b.model, b.cabinet), ...b.notes };
   },
 });

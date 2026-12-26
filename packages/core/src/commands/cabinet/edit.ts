@@ -5,7 +5,7 @@ import { turnedPlanDims } from '../../cabinet/dim-keep.ts';
 import { rotationAbout } from '../../group/placement.ts';
 import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
 import { LEG_HEIGHT } from '../../cabinet/legs.ts';
-import { rebuildTable } from '../../cabinet/table-build.ts';
+import { rebuildTable, tableOutline } from '../../cabinet/table-build.ts';
 import { tableProblem } from '../../cabinet/table.ts';
 import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
 import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
@@ -186,7 +186,10 @@ export const cabinetSetRole = defineCommand<RoleParams>({
     const next = { ...c, roles: { ...c.roles, [role]: spec }, boards };
     // Stůl (atyp A4): nová tloušťka desky nebo podnože přestaví stůl, výška stolu zůstane.
     if (next.kind === 'table' && next.table) {
-      const why = tableProblem(model, next.roles, next.table);
+      const why = tableProblem(model, next.roles, {
+        ...next.table,
+        outline: tableOutline(next, next.table),
+      });
       if (why) fail('invalid', why);
       return { model: putCabinet(model, rebuildTable(model, next, next.table)) };
     }

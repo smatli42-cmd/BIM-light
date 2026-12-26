@@ -1,6 +1,6 @@
 // Nábytek po změně šablony nebo typu vlastního dílu (STAV-tvary-3d D 7): tvar se odvozuje při kreslení, přepočítat
 // se musí jen výška stolu podle podnože s pevnou výškou. Co po změně nesedí, příkaz oznámí a nábytek nechá být.
-import { rebuildTable } from '../../cabinet/table-build.ts';
+import { rebuildTable, tableOutline } from '../../cabinet/table-build.ts';
 import { tableProblem } from '../../cabinet/table.ts';
 import type { Cabinet, CabinetBody } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -21,7 +21,8 @@ export function refitTables(m: Model, typeIds: Iterable<Id>): { model: Model; no
     if (!c.table || !usesBase(c, ids)) return c;
     const out = rebuildTable(m, c as unknown as Cabinet, c.table);
     const height = heightNote(name, c.table.height, out.table?.height ?? c.table.height);
-    const why = out.table && tableProblem(m, out.roles, out.table);
+    const why =
+      out.table && tableProblem(m, out.roles, { ...out.table, outline: tableOutline(out, out.table) });
     if (height) notes.push(height);
     if (why) notes.push(`${name}: ${why}`);
     return out as unknown as T;

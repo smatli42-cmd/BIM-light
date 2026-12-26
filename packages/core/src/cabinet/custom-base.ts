@@ -5,7 +5,8 @@ import type { Model } from '../model/types.ts';
 import { fittedPart, fittedProblem, placePart, type FittedPart, type PlacedPart } from './custom-part.ts';
 import type { CabinetFrame } from './frame.ts';
 import { roleThickness } from './roles.ts';
-import { TABLE_INSET, TABLE_TOP, type TableParams } from './table.ts';
+import { insideFactor } from './table-outline.ts';
+import { TABLE_INSET, TABLE_TOP, type ShapedTable } from './table.ts';
 import type { Cabinet } from './types.ts';
 
 type Roles = Cabinet['roles'];
@@ -13,32 +14,35 @@ type Roles = Cabinet['roles'];
 export const BASE_PREFIX = 'base:';
 export const isBaseId = (id: string): boolean => id.startsWith(BASE_PREFIX);
 
-const under = (roles: Roles, p: TableParams) => p.height - roleThickness(roles, 'tableTop');
+const under = (roles: Roles, p: ShapedTable) => p.height - roleThickness(roles, 'tableTop');
 
 /** Prostor podnože pod deskou; dvě podnože šířku nepřebírají (rám na konci stolu je úzký). */
-function room(roles: Roles, p: TableParams) {
+function room(roles: Roles, p: ShapedTable) {
   const inset = p.inset ?? TABLE_INSET;
   const height = under(roles, p);
   if (p.shape === 'round') {
     const side = Math.max(0, Math.round((p.width / 2 - inset) * Math.SQRT2));
     return { width: side, depth: side, height };
   }
-  const depth = p.depth - 2 * inset;
-  return p.baseCount === 2 ? { depth, height } : { width: p.width - 2 * inset, depth, height };
+  // Zaoblená a oválná deska: podnož se zmenší, aby pod ní nečněla (dvě na koncích se zmenší jen do hloubky).
+  const half = { x: p.width / 2 - inset, y: p.depth / 2 - inset };
+  const s = insideFactor(p.outline, p.width, p.depth, half, inset);
+  const depth = Math.round(2 * half.y * s);
+  return p.baseCount === 2 ? { depth, height } : { width: Math.round(2 * half.x * s), depth, height };
 }
 
-export const customBase = (m: Model, roles: Roles, p: TableParams): FittedPart | null =>
+export const customBase = (m: Model, roles: Roles, p: ShapedTable): FittedPart | null =>
   p.base === 'custom' ? fittedPart(m, p.baseTypeId, 'tableBase', room(roles, p)) : null;
 
 /** Stůl s výškou podle podnože, když ji šablona nepřizpůsobí (deska nesmí viset ve vzduchu). */
-export function levelTable(m: Model, roles: Roles, p: TableParams): TableParams {
+export function levelTable(m: Model, roles: Roles, p: ShapedTable): ShapedTable {
   const h = customBase(m, roles, p)?.shape.height ?? 0;
   if (h <= 0 || Math.abs(h - under(roles, p)) < 0.5) return p;
   return { ...p, height: Math.round((h + roleThickness(roles, 'tableTop')) * 10) / 10 };
 }
 
 /** Proč vlastní podnož pod desku nejde; null = v pořádku. */
-export function customBaseProblem(m: Model, roles: Roles, p: TableParams): string | null {
+export function customBaseProblem(m: Model, roles: Roles, p: ShapedTable): string | null {
   const x = customBase(m, roles, p);
   if (!x) return 'Vlastní podnož potřebuje typ ze šablony, která slouží jako podnož stolu';
   const why = fittedProblem(x);
@@ -57,12 +61,13 @@ export function customBaseProblem(m: Model, roles: Roles, p: TableParams): strin
 /** Usazené podnože stolu. */
 export function tableBases(m: Model, c: Cabinet, f: CabinetFrame): PlacedPart[] {
   const t = c.table;
-  const x = t && customBase(m, c.roles, t);
+  const top = c.boards.find((b) => b.gen === TABLE_TOP);
+  const x = t && customBase(m, c.roles, { ...t, outline: t.shape === 'rect' ? top?.outline : undefined });
   if (!t || !x) return [];
   const { width: w, depth: d } = x.shape;
   const inset = t.inset ?? TABLE_INSET;
   const back = (t.depth + d) / 2;
-  const hostId = c.boards.find((b) => b.gen === TABLE_TOP)?.id ?? '';
+  const hostId = top?.id ?? '';
   const at = (i: number, left: number, mirrored = false) =>
     placePart(
       f,

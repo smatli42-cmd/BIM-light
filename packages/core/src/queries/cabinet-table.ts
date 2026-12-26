@@ -4,6 +4,7 @@ import { sourceKey } from '../item/template-for.ts';
 import { itemsOnCabinet } from '../cabinet/item-fittings.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
 import { isTable, TABLE_BASE_NAMES, tableTop } from '../cabinet/table.ts';
+import { topShapeOf } from '../cabinet/table-outline.ts';
 import { TABLE_TEMPLATES } from '../cabinet/table-templates.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
@@ -14,7 +15,7 @@ export const cabinetTableQuery = defineQuery<{ cabinetId?: string }, unknown>({
   label: 'Stoly na míru',
   description:
     'Stoly (cabinet.createTable): pro každý id, mark, name, table = tvar, podnož, šířka, hloubka, výška, ' +
-    'profileId a profile (název profilu), top = deska (boardId, tloušťka, výřezy), base = nohy, luby, sloup ' +
+    'profileId a profile (název profilu), top = deska (boardId, shape = skutečný tvar rect / round / rounded + radius / oval / contour, tloušťka, výřezy), base = nohy, luby, sloup ' +
     '(partId, gen, locked = ručně upravené), items = předměty na dílcích stolu (průchodka, blok zásuvek, zásuvka pod deskou, žlab, tiskárna: id, template, name, mount = hostitel, líc, střed u, v v ploše; výřezy viz top.cutouts se source = id předmětu; nový doplněk = item.place s mount face, host board [stůl, deska], u, v). templates = ' +
     'šablony stolů z nabídky Nábytek › Stoly (parametry pro cabinet.createTable).',
   group: 'Nábytek',
@@ -34,6 +35,7 @@ export const cabinetTableQuery = defineQuery<{ cabinetId?: string }, unknown>({
           profile: (c.table && m.profiles[c.table.profileId ?? '']?.name) ?? null,
           top: top && {
             boardId: top.id,
+            ...(c.table && topShapeOf(c.table, top)),
             thickness: top.thickness,
             locked: !!top.locked,
             cutouts: top.cutouts ?? [],

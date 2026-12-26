@@ -133,6 +133,29 @@ describe(`${N}: obrys a výška ze skříněk`, () => {
     expect(g.joints).toHaveLength(1);
   });
 
+  it('kontrola-menu 5 / spoje pracovní desky: spoje jdou zadat po vložení, zrušit a drží vedle zaoblených rohů', () => {
+    const { f, cabs } = kitchen();
+    const id = create(f, cabs);
+    const whole = geo(f, id).outline[0]!.outer;
+    const corner = whole.reduce((a, q) => (q.x - q.y > a.x - a.y ? q : a));
+    f.run('worktop.setCorners', { worktopId: id, corners: [{ at: corner, radius: 120 }] });
+    const rounded = geo(f, id).outline[0]!.outer.length;
+    expect(rounded).toBeGreaterThan(whole.length);
+    f.run('worktop.update', { worktopId: id, joints: [600, 1200] });
+    let g = geo(f, id);
+    expect([g.pieces.length, g.joints.length]).toEqual([3, 2]);
+    expect(g.outline[0]!.outer).toHaveLength(rounded);
+    // Jiná úprava spoje ani roh nezruší.
+    f.run('worktop.update', { worktopId: id, thickness: 40 });
+    expect(geo(f, id).pieces).toHaveLength(3);
+    f.run('worktop.setCorners', { worktopId: id, corners: null });
+    g = geo(f, id);
+    expect([g.pieces.length, g.outline[0]!.outer.length]).toEqual([3, whole.length]);
+    f.run('worktop.update', { worktopId: id, joints: [] });
+    g = geo(f, id);
+    expect([g.pieces.length, g.joints.length]).toEqual([1, 0]);
+  });
+
   it(`${N} 3: nemožné hodnoty příkaz odmítne česky`, () => {
     const { f, cabs } = kitchen();
     const id = create(f, cabs.slice(0, 2));

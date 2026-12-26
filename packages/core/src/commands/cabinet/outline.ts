@@ -18,6 +18,7 @@ import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { remapFollows } from './follow-remap.ts';
 import { keepItemsInPlan } from './keep-items.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
+import { isFreeTableTop, reshapeTableTop } from './table-edge.ts';
 
 export const boardIn = (c: Cabinet, id: string): Board =>
   c.boards.find((b) => b.id === id) ?? fail('not-found', `Dílec ${id} ve skříni ${c.mark || c.id} není`);
@@ -30,14 +31,19 @@ export const withBoard = (c: Cabinet, b: Board): Cabinet => ({
 
 /** Skříň s dílcem s novým obrysem; vazby ohýbaných desek a lamel na jeho hrany se přemapují (A3d-1). */
 function withOutline(model: Model, c: Cabinet, b: Board): { model: Model; notes?: string[] } {
-  const r = remapFollows(c, withBoard(c, b), b.id);
+  const was = boardIn(c, b.id);
+  const free = { ...c, boards: c.boards.map((x) => (x.id === b.id ? b : x)) };
+  const isTop = isFreeTableTop(c, was);
+  const r = remapFollows(c, isTop ? free : withBoard(c, b), b.id);
+  const table = isTop ? reshapeTableTop(model, r.cabinet, was, b) : null;
+  if (table) return { model: table, ...(r.notes.length && { notes: r.notes }) };
   const next = putCabinet(model, r.cabinet);
   const m = b.orientation === 'flat' ? keepItemsInPlan(model, next, c.id) : next;
   return { model: m, ...(r.notes.length && { notes: r.notes }) };
 }
 
 /** Kontrola zadaného obrysu: aspoň 3 body, bez křížení, otvory uvnitř, aspoň 10 mm. */
-function checkContour(c: Contour): void {
+export function checkContour(c: Contour): void {
   const pts = ringPolygon(c);
   if (pts.length < 3) fail('invalid', 'Obrys dílce potřebuje aspoň tři body');
   const x = selfCrossAt(pts);
@@ -111,7 +117,7 @@ export const cabinetSetBoardOutline = defineCommand<{
     'Tvar desky dílce (A3b), vodorovné i svislé – zaoblená bočnice, zaoblit roh bočnice nebo čela (svislá ' +
     'bočnice: x po hloubce, y po výšce): contour = obrys v rovině dílce (x po délce, y po šířce od rohu, mm; ' +
     'bulges = vyboulení úseků, oblouk R200 přes 90° = 0,4142; holes = otvory), null = zpět obdélník. Dílec ' +
-    'dostane obalový rozměr (výpis „tvar dle výkresu“), roh se posune o začátek obalu. Přeorientuje obrys ' +
+    'dostane obalový rozměr (výpis „tvar dle výkresu“), roh se posune o začátek obalu. Deska stolu zůstane odemčená: stůl převezme obal a tvar drží i při další změně rozměrů. Přeorientuje obrys ' +
     'a přečísluje hrany, proto po něm vždy zavolej cabinet.boardEdges (indexy hran, profily a odsazení se ' +
     'vážou na nová čísla). V okně Editoru 2D: cabinet.editBoardOutline a cabinet.applyBoardOutline.',
   group: GROUP,

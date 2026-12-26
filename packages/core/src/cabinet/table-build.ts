@@ -4,10 +4,12 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { withoutGoneBoards } from './board-gone.ts';
+import type { Contour } from '../profile/types.ts';
+import { refitOutline } from './table-outline.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import { nextBoardId } from './spaces.ts';
 import { levelTable } from './custom-base.ts';
-import { isTableGen, tableShapes, type TableParams } from './table.ts';
+import { isTableGen, tableShapes, tableTop, type TableParams } from './table.ts';
 import type { Board, Cabinet } from './types.ts';
 
 interface Keyed {
@@ -48,11 +50,21 @@ const look = (was: { readonly name: string; readonly materialId?: Id | null }) =
   ...(was.materialId !== undefined && { materialId: was.materialId }),
 });
 
-/** Desce navíc výřezy a při stejném tvaru i profily hran. */
+/** Obrys desky po přestavbě: `want` = nový tvar (null = obdélník), jinak dosavadní na novém rozměru. */
+export function tableOutline(c: Cabinet, p: TableParams, want?: Contour | null): Contour | undefined {
+  if (p.shape === 'round' || want === null) return undefined;
+  if (want) return want;
+  const top = tableTop(c);
+  return top && c.table?.shape !== 'round' ? refitOutline(top, p.width, p.depth) : undefined;
+}
+
+/** Desce navíc výřezy a při stejném tvaru i profily hran a kresba obrysu. */
 const keptBoard = (was: Board, now: Omit<Board, 'id'>): Partial<Board> => ({
   ...look(was),
   ...(was.cutouts?.length && { cutouts: was.cutouts }),
-  ...(was.edgeProfiles && !was.outline === !now.outline && { edgeProfiles: was.edgeProfiles }),
+  ...(was.outlineBlockId && { outlineBlockId: was.outlineBlockId }),
+  ...(was.edgeProfiles &&
+    was.outline?.points.length === now.outline?.points.length && { edgeProfiles: was.edgeProfiles }),
 });
 
 const nextPartId = (taken: readonly Keyed[]) => {
@@ -62,11 +74,12 @@ const nextPartId = (taken: readonly Keyed[]) => {
   return `p${i}`;
 };
 
-/** Stůl s parametry `p` a přestavěnou deskou a podnoží. */
-export function rebuildTable(model: Model, c: Cabinet, given: TableParams): Cabinet {
+/** Stůl s parametry `given` a přestavěnou deskou a podnoží; tvar desky zůstane, nebo je `want` (null = obdélník). */
+export function rebuildTable(model: Model, c: Cabinet, given: TableParams, want?: Contour | null): Cabinet {
   // Vlastní podnož s pevnou výškou určí výšku stolu – deska na ní leží.
-  const p = levelTable(model, c.roles, given);
-  const shapes = tableShapes(model, c.roles, p);
+  const shaped = levelTable(model, c.roles, { ...given, outline: tableOutline(c, given, want) });
+  const shapes = tableShapes(model, c.roles, shaped);
+  const { outline: _o, ...p } = shaped;
   const removed = new Set(c.removed ?? []);
   const boards = merge<Board>(c.boards, shapes.boards, removed, nextBoardId, keptBoard);
   const parts = merge<CabinetProfilePart>(c.profileParts ?? [], shapes.parts, removed, nextPartId, look);

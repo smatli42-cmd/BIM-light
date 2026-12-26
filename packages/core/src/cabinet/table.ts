@@ -11,6 +11,7 @@ import type { Contour } from '../profile/types.ts';
 import { customBaseProblem } from './custom-base.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import { roleThickness } from './roles.ts';
+import { insideFactor } from './table-outline.ts';
 import type { Board, Cabinet } from './types.ts';
 
 export const TABLE_SHAPES = ['rect', 'round'] as const;
@@ -75,10 +76,12 @@ export interface TableShapes {
 }
 
 type Roles = Cabinet['roles'];
+/** Stůl s obrysem desky (zaoblená, oválná, vlastní tvar); kruh a obdélník obrys nemají. */
+export type ShapedTable = TableParams & { readonly outline?: Contour | undefined };
 /** Stůl s podnoží z profilu knihovny. */
-type ProfileTable = TableParams & { readonly profileId: Id };
+type ProfileTable = ShapedTable & { readonly profileId: Id };
 
-function topBoard(p: TableParams, roles: Roles): GenBoard {
+function topBoard(p: TableParams, roles: Roles, outline?: Contour): GenBoard {
   const t = roleThickness(roles, 'tableTop');
   return {
     gen: TABLE_TOP,
@@ -86,7 +89,7 @@ function topBoard(p: TableParams, roles: Roles): GenBoard {
     name: 'deska stolu',
     orientation: 'flat',
     ...{ x: 0, y: 0, z: p.height - t, length: p.width, width: p.depth, thickness: t },
-    ...(p.shape === 'round' && { outline: circleContour(p.width) }),
+    ...(p.shape === 'round' ? { outline: circleContour(p.width) } : outline && { outline }),
   };
 }
 
@@ -99,17 +102,23 @@ const part = (gen: string, name: string, path: Vec3[], profileId: Id, roll = 0):
   ...(roll && { roll }),
 });
 
-/** Osy nohou (x, y): u obdélníku odsazené od rohů, u kulaté desky v rozích vepsaného čtverce. */
-function legAxes(p: TableParams, pw: number, ph: number): { xs: [number, number]; ys: [number, number] } {
+/**
+ * Osy nohou (x, y): u obdélníku odsazené od rohů, u kulaté desky v rozích vepsaného čtverce; u zaoblené a oválné
+ * desky přisunuté ke středu, aby noha nečněla ven (table-outline.ts).
+ */
+function legAxes(p: ShapedTable, pw: number, ph: number): { xs: [number, number]; ys: [number, number] } {
   const inset = p.inset ?? TABLE_INSET;
   if (p.shape === 'round') {
     const r = p.width / 2;
     const a = Math.max(0, (r - inset) / Math.SQRT2 - Math.max(pw, ph) / 2);
     return { xs: [r - a, r + a], ys: [r - a, r + a] };
   }
+  const half = { x: p.width / 2 - inset, y: p.depth / 2 - inset };
+  const s = insideFactor(p.outline, p.width, p.depth, half, inset);
+  const [dx, dy] = [half.x * (1 - s), half.y * (1 - s)];
   return {
-    xs: [inset + pw / 2, p.width - inset - pw / 2],
-    ys: [inset + ph / 2, p.depth - inset - ph / 2],
+    xs: [inset + pw / 2 + dx, p.width - inset - pw / 2 - dx],
+    ys: [inset + ph / 2 + dy, p.depth - inset - ph / 2 - dy],
   };
 }
 
@@ -185,8 +194,8 @@ function pedestal(p: ProfileTable, roles: Roles, under: number): TableShapes {
 }
 
 /** Vygenerované dílce stolu: deska a podnož (bez id; prázdná podnož, když profil v projektu není). */
-export function tableShapes(model: Model, roles: Roles, t: TableParams): TableShapes {
-  const top = topBoard(t, roles);
+export function tableShapes(model: Model, roles: Roles, t: ShapedTable): TableShapes {
+  const top = topBoard(t, roles, t.outline);
   const under = top.z;
   const prof = t.base !== 'custom' && t.profileId ? model.profiles[t.profileId] : undefined;
   if (!prof) return { boards: [top], parts: [] };
@@ -200,7 +209,7 @@ export function tableShapes(model: Model, roles: Roles, t: TableParams): TableSh
 }
 
 /** Proč stůl nejde postavit (hláška příkazu); null = v pořádku. */
-export function tableProblem(model: Model, roles: Roles, p: TableParams): string | null {
+export function tableProblem(model: Model, roles: Roles, p: ShapedTable): string | null {
   const t = roleThickness(roles, 'tableTop');
   if (p.width < 300 || p.depth < 300) return 'Deska stolu musí mít aspoň 300 × 300 mm';
   if (p.height < t + 200) return `Výška stolu musí být aspoň ${t + 200} mm (deska ${t} mm a podnož)`;
