@@ -4,11 +4,12 @@ import { menuOf, openMenuPage, pickKindOf } from '../../session/cabinet-menu.ts'
 import { AskWords } from '../cabinet-panel/AskWords.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { Back } from './AddTab.tsx';
-import { isSetting, menuKind, SETTINGS, type SetId } from './catalog.ts';
+import { isSetSub, isSetting, menuKind, SET_SUBS, SETTINGS, type SetId } from './catalog.ts';
 import type { MenuCtx } from './ctx.ts';
 import { TableNum, TopSize } from './groups/table.tsx';
 import { KitFields } from './kit-fields.tsx';
 import { Act, Row, Section } from './parts.tsx';
+import { SpansPage } from './set-materials.tsx';
 import { SET_PAGES, setSummary } from './set-pages.tsx';
 import { SetPick } from './set-pick.tsx';
 
@@ -70,6 +71,13 @@ export function SetTab({ x }: { x: MenuCtx }) {
       </>
     );
   }
+  if (isSetSub(page))
+    return (
+      <>
+        <Back x={x} name={SET_SUBS[page][0]} to={SET_SUBS[page][1]} />
+        <SpansPage x={x} />
+      </>
+    );
   if (pickKindOf(c)) return <SetPick x={x} />;
   const kind = menuKind(c);
   return (

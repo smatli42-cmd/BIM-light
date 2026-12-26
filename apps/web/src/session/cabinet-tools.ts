@@ -7,6 +7,7 @@ import { dimToolOn, escapeDimTool, toggleDimTool } from './cabinet-dim-tool.ts';
 import { faceToolOf, setFaceTool } from './cabinet-face-tool.ts';
 import { insideToolOf, setInsideTool } from './cabinet-inside-tool.ts';
 import { legToolOf, setLegTool } from './cabinet-leg-tool.ts';
+import { paintToolOf, setPaintTool } from './cabinet-paint-tool.ts';
 import { placeToolOf, setPlaceTool } from './item-place-tool.ts';
 import type { Session } from './session.ts';
 
@@ -17,7 +18,8 @@ export const editorToolOn = (id: Id) =>
   !!insideToolOf(id) ||
   !!legToolOf(id) ||
   !!boardCutoutPlacing(id) ||
-  !!placeToolOf(id);
+  !!placeToolOf(id) ||
+  !!paintToolOf(id);
 
 /** Vybrat: vypne všechny nástroje editoru. */
 export function selectEditorTool(s: Session, id: Id) {
@@ -27,6 +29,7 @@ export function selectEditorTool(s: Session, id: Id) {
   if (legToolOf(id)) setLegTool(s, id, null);
   if (boardCutoutPlacing(id)) startBoardCutoutPlacing(s, null);
   if (placeToolOf(id)) setPlaceTool(s, id, null);
+  if (paintToolOf(id)) setPaintTool(s, id, null);
   s.changed();
 }
 

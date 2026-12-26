@@ -11,34 +11,24 @@ import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickKindOf, type PickKind } from '../../session/cabinet-menu.ts';
 import type { Session } from '../../session/session.ts';
 import { toggleLock } from '../cabinet-editor/editor-actions.ts';
-import { EditorProps } from '../cabinet-editor/EditorProps.tsx';
-import { ProfilePartRow } from '../cabinet-editor/ProfileParts.tsx';
-import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
 import { Check, Num, Step } from '../cabinet-panel/fields.tsx';
-import { FrontKinds, useLeaf } from '../cabinet-panel/groups-fronts.tsx';
 import { DrawerDepth } from '../cabinet-panel/space-more.tsx';
-import { frontsAt, type MenuCtx } from './ctx.ts';
+import type { MenuCtx } from './ctx.ts';
+import { Fixed } from './fixed.tsx';
 import { GroupPage } from './groups/index.tsx';
+import { LegSettings } from './groups/plinth.tsx';
+import { PartFields } from './groups/profile-path.tsx';
 import { LegPage } from './groups/table-leg.tsx';
-import { Act, Grid, GroupTile, Note, Section } from './parts.tsx';
+import { Act, Note, Section } from './parts.tsx';
 import { boardPageOf, SetBoard } from './set-board.tsx';
 import { SetFitting } from './set-fitting.tsx';
+import { SetFront } from './set-front.tsx';
 import { SetItem } from './set-item.tsx';
+import { SetRail } from './set-rail.tsx';
 import { clearOf, type Clear } from './space-size.ts';
 import { TARGETS } from './targets.ts';
 
 const same = (a: GridPath, b: GridPath) => a.join() === b.join();
-
-/** Míra jen ke čtení (hloubka, celá šířka skříně). */
-export const Fixed = ({ label, value }: { label: string; value: number }) => (
-  <div class="cp-num">
-    <span>{label}</span>
-    <span class="cp-in cm-fixed">
-      {value}
-      <i>mm</i>
-    </span>
-  </div>
-);
 
 function Clearance(p: { s: Session; c: Cabinet; label: string; testid: string; v: Clear }) {
   const { s, c, v } = p;
@@ -149,14 +139,6 @@ function Space({ x }: { x: MenuCtx }) {
   );
 }
 
-/** Dekor tyče a nožek; deska ho má v set-board.tsx. */
-const Decor = ({ x: { s, c } }: { x: MenuCtx }) => (
-  <div class="cp-decor">
-    <span>Dekor</span>
-    <PaletteBar s={s} c={c} />
-  </div>
-);
-
 /** Zámek ruční úpravy: jen dílce, které staví skříň (ruční dílec přestavba nemění). */
 function Lock({ x: { s, c } }: { x: MenuCtx }) {
   const own = pickedBoardsOf(c.id).flatMap((id) => c.boards.filter((b) => b.id === id && b.gen));
@@ -176,35 +158,10 @@ function Lock({ x: { s, c } }: { x: MenuCtx }) {
   );
 }
 
-function FrontFields({ x }: { x: MenuCtx }) {
-  const { leaf } = useLeaf(x);
-  const own = frontsAt(x.c)?.[0]?.fronts;
-  if (own || !leaf) return null;
-  return (
-    <>
-      <Section title="Druh">
-        <div class="cm-dnes">
-          <FrontKinds ctx={x} />
-        </div>
-      </Section>
-      <Section title="Vzhled čela">
-        <Grid>
-          <GroupTile x={x} g="vzhled" />
-          <GroupTile x={x} g="uchytky" />
-        </Grid>
-      </Section>
-    </>
-  );
-}
-
-/** Vybraná lišta z profilu: rovina, kresba dráhy a smazání. */
-function Strip({ x: { s, c } }: { x: MenuCtx }) {
-  const p = pickedProfilePart(c, pickedBoardsOf(c.id)[0] ?? '');
-  return p ? (
-    <ul class="plain-list cm-dnes">
-      <ProfilePartRow key={`${p.id}:${p.plane ?? 'plan'}`} s={s} c={c} p={p} />
-    </ul>
-  ) : null;
+/** Vybraná lišta z profilu: strany nebo dráha, průřez a smazání. */
+function Strip({ x }: { x: MenuCtx }) {
+  const p = pickedProfilePart(x.c, pickedBoardsOf(x.c.id)[0] ?? '');
+  return p ? <PartFields x={x} p={p} /> : null;
 }
 
 const TABLE_PART: Partial<Record<PickKind, 'podnoz' | 'deskaSt'>> = {
@@ -219,18 +176,13 @@ export function SetPick({ x }: { x: MenuCtx }) {
   if (kind === 'noha' || kind === 'lub') return <LegPage x={x} />;
   if (kind === 'lista') return <Strip x={x} />;
   if (kind === 'calouneni' || kind === 'kovani') return <SetFitting x={x} />;
-  if (kind === 'tyc' || kind === 'nozka')
-    return (
-      <div class="cm-dnes">
-        <Decor x={x} />
-        <EditorProps s={x.s} c={x.c} />
-      </div>
-    );
+  if (kind === 'tyc') return <SetRail x={x} />;
+  if (kind === 'nozka') return <LegSettings x={x} />;
   if (boardPageOf(x)) return <SetBoard x={x} />;
   const part = kind && TABLE_PART[kind];
   return (
     <>
-      {kind === 'celo' && <FrontFields x={x} />}
+      {kind === 'celo' && <SetFront x={x} />}
       {part && <GroupPage x={x} g={part} />}
       <SetBoard x={x} />
       <Lock x={x} />

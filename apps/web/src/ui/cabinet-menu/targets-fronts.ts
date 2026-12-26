@@ -1,26 +1,45 @@
-// Cíle čel, vzhledu, úchytek a vestavěných spotřebičů: působí na vybranou přihrádku nebo vybrané čelo. Bez výběru se
-// otevře stránka skupiny, kde se přihrádka vybere klikem do obrázku.
+// Cíle čel, vzhledu, úchytek a vestavěných spotřebičů. Čela působí na vybranou přihrádku nebo vybrané čelo (bez výběru se
+// otevře stránka, která první přihrádku vybere), vzhled a úchytky na rozsah „Použít na“ (look.ts).
 import {
-  handleRequest,
+  drawerCount,
+  frontFieldAt,
   type CabinetHandleKind,
   type DoorOverlay,
+  type FrontCell,
+  type HandleOrient,
+  type HandlePlace,
   type ItemTemplateId,
 } from '@bim-light/core';
-import { openMenuPage, setMenuTab } from '../../session/cabinet-menu.ts';
+import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { each } from '../cabinet-editor/editor-actions.ts';
-import type { GroupId, PageId } from './catalog.ts';
-import { frontsAt, type FrontAt } from './ctx.ts';
+import type { PageId } from './catalog.ts';
+import { frontsAt, spacesAt, type FrontAt } from './ctx.ts';
+import { independent } from './fronts-own.ts';
+import { applyLook, cabinetLook, common, handleKey, handleParam } from './look.ts';
 import { openGroup } from './open.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
 
 const corpus = ({ c }: Ctx) => !!c.corpus;
 
+/** Obsah polí ve výběru. */
+export const cellsAt = ({ c }: Ctx): FrontCell[] =>
+  (frontsAt(c) ?? []).flatMap((at) => frontFieldAt(c, at.path, at.fronts)?.cell ?? []);
+const every = (x: Ctx, test: (cell: FrontCell) => boolean) => {
+  const cells = cellsAt(x);
+  return cells.length > 0 && cells.every(test);
+};
+
 /** Změna vybraných polí čel jako jeden krok Zpět; bez výběru stránka skupiny. */
-const onFront = (group: GroupId, label: string, run: (x: Ctx, at: FrontAt) => void): Target => ({
+const onFront = (
+  label: string,
+  run: (x: Ctx, at: FrontAt) => void,
+  test?: (cell: FrontCell) => boolean,
+): Target => ({
   can: corpus,
+  ...(test && { on: (x: Ctx) => every(x, test) }),
   run: (x) => {
     const at = frontsAt(x.c);
-    if (!at) return openGroup(x.s, x.c, group);
+    if (!at) return openGroup(x.s, x.c, 'cela');
     each(
       x.s,
       label,
@@ -31,60 +50,100 @@ const onFront = (group: GroupId, label: string, run: (x: Ctx, at: FrontAt) => vo
 });
 
 /** Obsah pole: přihrádka cabinet.setSpace, nezávislé čelo cabinet.setFront. */
-function setFront({ s, c }: Ctx, at: FrontAt, patch: Record<string, unknown>) {
+export function setFront({ s, c }: Ctx, at: FrontAt, patch: Record<string, unknown>) {
   const p = { cabinetId: c.id, path: at.path, ...patch };
   if (at.fronts) s.run('cabinet.setFront', p);
   else s.run('cabinet.setSpace', p);
 }
-const front = (patch: Record<string, unknown>) => onFront('cela', 'Čela', (x, at) => setFront(x, at, patch));
+const front = (patch: Record<string, unknown>, test: (cell: FrontCell) => boolean) =>
+  onFront('Čela', (x, at) => setFront(x, at, patch), test);
+
+/** Zásuvky různé: spodní vysoká, ostatní nízké; počet zůstane. */
+const uneven: Target = onFront(
+  'Zásuvky různé',
+  (x, at) => {
+    const cell = frontFieldAt(x.c, at.path, at.fronts)?.cell;
+    const n = cell?.front === 'drawers' ? Math.max(2, drawerCount(cell)) : 3;
+    const drawerHeights = Array.from({ length: n }, (_, i) => (i ? 1 : 2.2));
+    setFront(x, at, { front: 'drawers', drawerHeights });
+  },
+  (cell) => cell.front === 'drawers' && !!cell.drawerHeights,
+);
+
+const look = (label: string, patch: Record<string, unknown>, on: (x: Ctx) => boolean): Target => ({
+  can: corpus,
+  on,
+  run: (x) => void applyLook(cabinetLook(x), label, patch),
+});
 const overlay = (v: DoorOverlay) =>
-  onFront('vzhled', 'Usazení dvířek', (x, at) => setFront(x, at, { overlay: v }));
-const handle = (kind: CabinetHandleKind | null) =>
-  onFront('uchytky', 'Úchytka', (x, at) => setFront(x, at, { handle: kind ? handleRequest(kind) : null }));
-
-const style = (template: string | null) =>
-  onFront('vzhled', 'Styl čela', ({ s, c }, at) =>
-    s.run('cabinet.setFrontStyle', {
-      ...{ cabinetId: c.id, path: at.path },
-      ...(template ? { template } : { styleId: null }),
-      ...(at.fronts && { fronts: true }),
-    }),
+  look(
+    'Usazení dvířek',
+    { overlay: v },
+    (x) => common(cabinetLook(x), (f) => f.cell.overlay ?? 'full') === v,
   );
+const handle = (kind: CabinetHandleKind | 'none') =>
+  look('Úchytka', { handle: handleParam(kind) }, (x) => {
+    const l = cabinetLook(x);
+    return common(l, (f) => handleKey(l, f)) === kind;
+  });
 
-/** Místo úchytky na čele: přihrádka má pole ve skupině, nezávislé čelo ve svých vlastnostech. */
-const handlePlace: Target = {
-  can: corpus,
-  run: ({ s, c }) => (frontsAt(c)?.[0]?.fronts ? setMenuTab(s, c, 'nastavit') : openGroup(s, c, 'uchytky')),
-};
+/** Styl ze šablony; null = hladké čelo. */
+const style = (template: string | null): Target =>
+  look('Styl čela', template ? { template } : { styleId: null }, (x) => {
+    const id = common(cabinetLook(x), (f) => f.cell.styleId ?? (f.cell.glazing ? 'glazing' : null));
+    if (id === undefined) return false;
+    if (!id) return !template;
+    const own = Object.values(x.s.model.frontStyles).find((q) => q.source?.itemId === (template ?? 'hladke'));
+    return own?.id === id;
+  });
 
-const page = (id: PageId): Target => ({
+/** Místo úchytky na čele: svisle u boku, nebo vodorovně nahoře, uprostřed a dole. */
+const handleAt = (orient: HandleOrient, place: HandlePlace | null): Target =>
+  look('Místo úchytky', { orient, ...(place && { place }) }, (x) => {
+    const l = cabinetLook(x);
+    if (orient === 'vertical') return common(l, (f) => f.cell.handle?.orient) === orient;
+    return common(l, (f) => `${f.cell.handle?.orient}/${f.cell.handle?.place}`) === `${orient}/${place}`;
+  });
+
+const page = (id: PageId, on?: (x: Ctx) => boolean): Target => ({
   can: corpus,
+  ...(on && { on }),
   run: ({ s, c }) => openMenuPage(s, c, id, 'pridat'),
 });
-const appliance = (template: ItemTemplateId) =>
-  onFront('vestavby', 'Spotřebič', ({ s, c }, at) =>
-    s.run('item.place', { template, mount: { kind: 'slot', cabinetId: c.id, path: at.path } }),
-  );
+const appliance = (template: ItemTemplateId): Target => ({
+  can: corpus,
+  run: ({ s, c }) => {
+    const paths = spacesAt(c);
+    if (!paths) return openGroup(s, c, 'vestavby');
+    each(s, 'Spotřebič', paths, (path) =>
+      s.run('item.place', { template, mount: { kind: 'slot', cabinetId: c.id, path } }),
+    );
+  },
+});
 
 /** Rozdělit jen dvířka nad sebou (rows) nebo vedle sebe (cols): spára v čele bez desky. */
 export const splitFront = (dir: 'rows' | 'cols') =>
-  onFront('cela', 'Rozdělit jen dvířka', ({ s, c }, at) => {
+  onFront('Rozdělit jen dvířka', ({ s, c }, at) => {
     const p = { cabinetId: c.id, path: at.path, dir };
     if (at.fronts) s.run('cabinet.splitFront', p);
     else s.run('cabinet.splitSpace', { ...p, count: 2, frontOnly: true });
   });
 
+const door = (side: 'left' | 'right') =>
+  front({ front: 'door', hinge: side }, (q) => q.front === 'door' && (q.hinge ?? 'left') === side);
+
 export const FRONT_TARGETS: Targets = {
-  dvL: front({ front: 'door', hinge: 'left' }),
-  dvP: front({ front: 'door', hinge: 'right' }),
-  dvPar: front({ front: 'doors' }),
-  zasuvky: front({ front: 'drawers' }),
-  vypln: front({ front: 'filler' }),
-  otevrena: front({ front: 'none' }),
-  integr: front({ front: 'integrated' }),
+  dvL: door('left'),
+  dvP: door('right'),
+  dvPar: front({ front: 'doors' }, (q) => q.front === 'doors'),
+  zasuvky: front({ front: 'drawers', drawerHeights: null }, (q) => q.front === 'drawers' && !q.drawerHeights),
+  zasNest: uneven,
+  vypln: front({ front: 'filler' }, (q) => q.front === 'filler'),
+  otevrena: front({ front: 'none' }, (q) => q.front === 'none'),
+  integr: front({ front: 'integrated' }, (q) => q.front === 'integrated'),
   jenDv: splitFront('rows'),
-  nezavis: page('cela'),
-  posuvne: page('posuvne'),
+  nezavis: { can: corpus, on: ({ c }) => !!c.fronts, run: ({ s, c }) => independent(s, c, !c.fronts) },
+  posuvne: page('posuvne', ({ c }) => !!c.sliding),
   st_hladke: style(null),
   st_ramova: style('ramove-dub'),
   st_cep: style('ramove-cep'),
@@ -98,11 +157,11 @@ export const FRONT_TARGETS: Targets = {
   uch_knoflik: handle('knob'),
   uch_lista: handle('edge'),
   uch_tlacny: handle('push'),
-  uch_bez: handle(null),
-  uchSvis: handlePlace,
-  uchNah: handlePlace,
-  uchStr: handlePlace,
-  uchDol: handlePlace,
+  uch_bez: handle('none'),
+  uchSvis: handleAt('vertical', null),
+  uchNah: handleAt('horizontal', 'top'),
+  uchStr: handleAt('horizontal', 'middle'),
+  uchDol: handleAt('horizontal', 'bottom'),
   trouba: appliance('oven'),
   mikro: appliance('microwave'),
   kompakt: appliance('compactOven'),

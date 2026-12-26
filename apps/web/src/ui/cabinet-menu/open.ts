@@ -7,7 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { leavesOf } from '../cabinet-panel/summary.ts';
 import type { GroupId } from './catalog.ts';
 
-const PER_SPACE: ReadonlySet<GroupId> = new Set(['cela', 'vzhled', 'uchytky', 'vestavby']);
+const PER_SPACE: ReadonlySet<GroupId> = new Set(['cela', 'vestavby']);
 
 export function openGroup(s: Session, c: Cabinet, g: GroupId) {
   if (!PER_SPACE.has(g)) dropAutoPick(s, c.id);

@@ -12,7 +12,7 @@ interface AsmPlace {
 
 const fn = (page: string, ...ids: string[]): AsmPlace => ({ page, ids: ids.map((i) => `cm-fn-${i}`) });
 /** Funkce na stránce editoru sestavy, nabídka vybrané věci a pole Nastavit. */
-const asm = (p: string, ...ids: string[]): AsmPlace => ({
+export const asm = (p: string, ...ids: string[]): AsmPlace => ({
   ...{ sestava: 'nic', page: p, ids: ids.map((i) => `cm-fn-${i}`) },
 });
 const asmTo = (sestava: AsmPicked, ...ids: string[]): AsmPlace => ({

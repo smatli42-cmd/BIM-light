@@ -95,13 +95,20 @@ export const ASM_GROUPS: Readonly<Record<AsmGroup, Group>> = {
 export const ASM_CATALOG = Object.keys(ASM_GROUPS) as readonly AsmGroup[];
 export const isAsmGroup = (id: string | null): id is AsmGroup => !!id && id in ASM_GROUPS;
 
-/** Stránky uvnitř skupiny Kusy. */
+/** Stránky uvnitř skupiny; skupinu, do které patří, má ASM_PARENT. */
 export const ASM_SUBS = {
   novaSkrinka: 'Nová skříňka do řady',
   zPudorysu: 'Skříň z půdorysu',
   sestavy: 'Připojit sestavu',
+  novyDil: 'Nechat AI vymodelovat',
 } as const;
 export type AsmSub = keyof typeof ASM_SUBS;
+export const ASM_PARENT: Readonly<Record<AsmSub, AsmGroup>> = {
+  novaSkrinka: 'kusy',
+  zPudorysu: 'kusy',
+  sestavy: 'kusy',
+  novyDil: 'aidily',
+};
 export const isAsmSub = (id: string | null): id is AsmSub => !!id && id in ASM_SUBS;
 
 /** Řádky Nastavit celé sestavy: název a obrázek. */
@@ -130,11 +137,15 @@ export const isTopSetting = (id: string | null): id is TopSetting => !!id && id 
 export const ASM_OFFERS: Readonly<
   Record<AsmKind, { title: string; fns: readonly AsmFn[]; groups: readonly AsmGroup[] }>
 > = {
-  kus: { title: 'Ke skříňce', fns: ['pridatKus', 'pracDeska', 'sBok'], groups: ['vestavby'] },
+  kus: {
+    title: 'Ke skříňce',
+    fns: ['pridatKus', 'pracDeska', 'sBok'],
+    groups: ['vestavby', 'vzhled', 'uchytky', 'aidily'],
+  },
   vice: {
     title: 'Přes vybrané kusy',
     fns: ['pracDeska', 'sKryci', 'sSokl', 'sZada', 'sLista', 'sedak', 'operak', 'vlastniS'],
-    groups: [],
+    groups: ['vzhled', 'uchytky'],
   },
   spolecny: {
     title: 'Vedle dílu',

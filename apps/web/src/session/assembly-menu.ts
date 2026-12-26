@@ -36,8 +36,14 @@ export function asmKind(s: Session, a: FurnitureAssembly): AsmKind | null {
   return c ? (c.shared ? 'spolecny' : 'kus') : null;
 }
 
-/** Spotřebič se vybírá podle skříňky: klik na ni nechá stránku Vestavby otevřenou. */
-const survives = (page: string | null, kind: AsmKind | null) => page === 'vestavby' && kind === 'kus';
+/** Stránky, které výběr jen zpřesní: spotřebič jde do kliknuté skříňky, vzhled a úchytky na vybrané kusy, díl se vymění. */
+const KEEP: Readonly<Record<string, readonly (AsmKind | null)[]>> = {
+  vestavby: ['kus'],
+  vzhled: ['kus', 'vice', null],
+  uchytky: ['kus', 'vice', null],
+  aidily: ['kus', 'dil', null],
+};
+const survives = (page: string | null, kind: AsmKind | null) => !!page && !!KEEP[page]?.includes(kind);
 
 /** Víc kusů jen nabízí, co přes ně natáhnout; ostatní výběr otevře rovnou Nastavit (maketa 1.2). */
 const tabFor = (kind: AsmKind | null): MenuTab => (kind && kind !== 'vice' ? 'nastavit' : 'pridat');

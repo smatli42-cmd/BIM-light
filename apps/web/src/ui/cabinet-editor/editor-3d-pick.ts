@@ -2,6 +2,7 @@
 // atyp-a1): krátký klik (do 4 px, jinak otáčení) vybere dílec pod kurzorem stejně jako klik v čele, řezu
 // a půdorysu – paprsek prohlížeče jako ve 3D okně projektu (Viewer.pickAll), Ctrl / Shift přidá nebo ubere,
 // klik mimo dílce výběr zruší. Panel dílce a Delete jdou přes společný výběr (session/cabinet-board.ts).
+import { paintClick } from '../../session/cabinet-paint-tool.ts';
 import {
   isLegId,
   itemPickId,
@@ -58,6 +59,7 @@ export function usePick3d(s: Session, c: Cabinet, viewer: Viewer | null, on: boo
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       if (placeClick(s, c.id)) return;
       const id = partAt3d(s, viewer, c, e.clientX - r.left, e.clientY - r.top);
+      if (paintClick(s, c.id, id)) return;
       // Dřív vybraná kóta by jinak dostala Delete místo dílce (v čele a řezu ji ruší klik sám).
       if (pickedDimOf(c.id)) pickDim(s, c.id, null);
       if (pickedAutoDimsOf(c.id).length) pickAutoDim(s, c.id, null);

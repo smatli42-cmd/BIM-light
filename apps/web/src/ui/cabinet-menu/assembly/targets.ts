@@ -42,7 +42,7 @@ export interface AsmTarget {
 }
 
 /** Odloží, co je v ruce: rozdělaný díl, výřez, kótu, čalounění i přidávání kusů. */
-function dropTools({ s, a }: Asm) {
+export function dropTools({ s, a }: Asm) {
   stopAsmTool(s, a.id);
   stopAdding(s);
   if (asmDimToolOn(a.id)) toggleAsmDimTool(s, a.id);

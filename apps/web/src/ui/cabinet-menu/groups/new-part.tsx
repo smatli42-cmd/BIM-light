@@ -109,12 +109,13 @@ function Change({ x, t }: { x: MenuCtx; t: CustomTemplate }) {
 }
 
 /** Díl, který AI právě uložila. */
-function Ready({ x, id }: { x: MenuCtx; id: Id }) {
+function Ready({ x, id, before }: { x: MenuCtx; id: Id; before?: (() => void) | undefined }) {
   const { s, c } = x;
   const t = s.model.itemTemplates[id] as CustomTemplate;
   const table = kindOfTemplate(t) === 'podnož';
   const put = () => {
     setPartBrief(s, { known: null });
+    before?.();
     if (table) s.run('cabinet.setTable', { cabinetId: c.id, basePart: { template: id } });
     else takePart(s, c, id);
   };
@@ -193,10 +194,11 @@ function Brief({ x }: { x: MenuCtx }) {
   );
 }
 
-export function NewPart({ x }: { x: MenuCtx }) {
+/** `before` = co udělat, než se díl vezme do ruky (sestava si zapamatuje kus). */
+export function NewPart({ x, before }: { x: MenuCtx; before?: () => void }) {
   const { s, c } = x;
   const ready = newPartOf(s.model, partBrief(s));
-  if (ready) return <Ready key={ready} x={x} id={ready} />;
+  if (ready) return <Ready key={ready} x={x} id={ready} before={before} />;
   const it = pickedItem(s.model, pickedBoardsOf(c.id)[0]);
   const source = it && s.model.itemTypes[it.typeId]?.source;
   const t = source && 'custom' in source ? s.model.itemTemplates[source.custom] : undefined;

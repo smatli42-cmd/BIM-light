@@ -20,14 +20,20 @@ export const library = (s: Session, cat: string | null) => {
   openLibrary(s, 'furniture');
 };
 
-/** Jiný díl na stejném místě; jeden krok Zpět. */
-function swap({ s, c }: MenuCtx, it: Item, template: string) {
+/** Jiný díl na stejném místě, `also` = i u dalších stejných dílů; jeden krok Zpět. */
+function swap({ s, c }: MenuCtx, it: Item, template: string, also: readonly Item[] = []) {
   const mark = s.editor.mark();
-  const r = s.run('item.place', { template, mount: it.mount, status: it.status });
-  if (!r.ok || !s.run('item.delete', { itemIds: [it.id] }).ok) return s.editor.rollback(mark);
-  s.editor.squash(mark, 'Vyměnit díl');
-  const made = r.created[0] && s.model.items[r.created[0]];
-  pickBoard(s, c.id, (made && itemPickId(s.model, made)) ?? null);
+  const list = [it, ...also.filter((q) => q.id !== it.id)];
+  const made: string[] = [];
+  for (const q of list) {
+    const r = s.run('item.place', { template, mount: q.mount, status: q.status });
+    if (!r.ok || !r.created[0]) return s.editor.rollback(mark);
+    made.push(r.created[0]);
+  }
+  if (!s.run('item.delete', { itemIds: list.map((q) => q.id) }).ok) return s.editor.rollback(mark);
+  s.editor.squash(mark, list.length > 1 ? 'Vyměnit díly' : 'Vyměnit díl');
+  const first = s.model.items[made[0] ?? ''];
+  pickBoard(s, c.id, (first && itemPickId(s.model, first)) ?? null);
 }
 
 /** Dlouhé slovo se v úzké dlaždici zalomí mezi slabikami se spojovníkem. */
@@ -36,16 +42,29 @@ const soft = (name: string) =>
     w.replace(/(?<=\p{L}{4})(?=[^aeiouyáéěíóúůý][aeiouyáéěíóúůý]\p{L})/giu, '\u00ad'),
   );
 
-function use(x: MenuCtx, p: PartEntry) {
+interface PartsProps {
+  readonly x: MenuCtx;
+  /** Než se díl vezme do ruky (sestava si zapamatuje kus a odloží jiné nástroje). */
+  readonly before?: () => void;
+  /** Kam vede „Nechat AI vymodelovat“; chybí = stránka panelu skříně. */
+  readonly onNew?: () => void;
+  /** Díly, které se vymění spolu s vybraným. */
+  readonly also?: readonly Item[];
+}
+
+function use({ x, before, also }: PartsProps, p: PartEntry) {
   const { s, c } = x;
   // Podnož drží pod deskou stolu sama, ostatní díly ukáže myš.
   if (p.kind === 'podnož')
     return s.run('cabinet.setTable', { cabinetId: c.id, basePart: { template: p.key } });
   const it = pickKindOf(c) === 'dil' && pickedItem(s.model, pickedBoardsOf(c.id)[0]);
-  return it ? swap(x, it, p.key) : takePart(s, c, p.key);
+  if (it) return swap(x, it, p.key, also);
+  before?.();
+  return takePart(s, c, p.key);
 }
 
-export function AiParts({ x }: { x: MenuCtx }) {
+export function AiParts(props: PartsProps) {
+  const { x, onNew } = props;
   const { s, c } = x;
   const kinds = FILTERS[menuKind(c)];
   const [only, setOnly] = useState<PartKind | null>(null);
@@ -70,14 +89,14 @@ export function AiParts({ x }: { x: MenuCtx }) {
             note={p.own ? `${p.kind}, vlastní` : p.kind}
             pic={p.pic ?? <DilPic m={s.model} id={p.key} />}
             on={placeToolOf(c.id)?.tile === `dil:${p.key}`}
-            run={() => void use(x, p)}
+            run={() => void use(props, p)}
           />
         ))}
         <Tile
           testid="cm-ai-new"
           name="Nechat AI vymode\u00adlovat…"
           pic="ai"
-          run={() => openMenuPage(s, c, 'novyDil', 'pridat')}
+          run={onNew ?? (() => openMenuPage(s, c, 'novyDil', 'pridat'))}
         />
       </Grid>
       <Note>

@@ -14,6 +14,7 @@ import {
 import { Num } from '../../cabinet-panel/fields.tsx';
 import { Act, Grid, Note, Row, Section, Tabs, Tile } from '../parts.tsx';
 import type { AsmSub } from './catalog.ts';
+import { AsmNewPart } from './look-pages.tsx';
 import { markIn, piecePic, pieceSize } from './names.ts';
 import { AsmTiles, ItemRow, type AsmCtx } from './parts.tsx';
 import { pickedPieces } from './targets.ts';
@@ -161,4 +162,5 @@ export const SUB_BODIES: Readonly<Record<AsmSub, Page>> = {
   novaSkrinka: NewPiece,
   zPudorysu: FromPlan,
   sestavy: JoinPage,
+  novyDil: AsmNewPart,
 };

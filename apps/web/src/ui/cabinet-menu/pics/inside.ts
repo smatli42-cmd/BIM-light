@@ -1,6 +1,7 @@
 // Obrázky funkcí: Vnitřek (příčky, police, šatní tyče) – podle schválené makety (docs/navrh-menu-nabytku/kresby.js).
 import { into, pt, n1, R, L, D, E, arr, type PicSet } from './base.ts';
 import { cab, hanger, type Cab } from './cabinet.ts';
+import { railSection } from './parts.ts';
 
 export const INSIDE: PicSet = {};
 const def = into(INSIDE);
@@ -115,3 +116,5 @@ def(
       ),
   ),
 );
+// Profil tyče: skutečný řez v poměru.
+for (const kind of ['oval', 'kruh', 'trubka', 'jekl', 'vlastni']) def(`rez_${kind}`, () => railSection(kind));

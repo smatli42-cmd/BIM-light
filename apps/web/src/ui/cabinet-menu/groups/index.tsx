@@ -1,9 +1,6 @@
 // Obsah skupin panelu nábytku. Skupina bez vlastní stránky ukáže dlaždice svých funkcí z catalog.ts; vlastní stránku
 // mají ty, které nastavují dnešní pole. Další etapa vymění jen řádek své skupiny.
 import type { ComponentType } from 'preact';
-import { PathParts } from '../../cabinet-editor/PathParts.tsx';
-import { ProfileParts } from '../../cabinet-editor/ProfileParts.tsx';
-import { SlidingDoors } from '../../cabinet-panel/sliding.tsx';
 import { GROUPS, type GroupId, type SubId } from '../catalog.ts';
 import { CutoutsPage, ShapePage } from '../board-pages.tsx';
 import type { MenuCtx } from '../ctx.ts';
@@ -13,10 +10,15 @@ import { NewPart } from './new-part.tsx';
 import { AiParts, Objects } from './parts-library.tsx';
 import { Soft } from './soft.tsx';
 import { Appliances, FrontPage, HandlePage, LookPage } from './fronts.tsx';
+import { SlidingPage } from './sliding.tsx';
 import { Fittings } from './on-board.tsx';
 import { Accessories, Base, Top } from './table.tsx';
 import { BaseProfiles } from './table-profiles.tsx';
-import { FillersPage, PlinthPage } from './body.tsx';
+import { BentPage } from './bent.tsx';
+import { PlinthPage } from './plinth.tsx';
+import { PathPage } from './profile-path.tsx';
+import { SlatsPage } from './slats.tsx';
+import { StripsPage } from './strips.tsx';
 
 type Page = ComponentType<{ x: MenuCtx }>;
 
@@ -28,7 +30,7 @@ export const GROUP_PAGES: Readonly<Partial<Record<GroupId, Page>>> = {
   calouneni: Soft,
   kovani: Fittings,
   sokl: PlinthPage,
-  listy: FillersPage,
+  listy: StripsPage,
   aidily: AiParts,
   sablony: Templates,
   deskaSt: Top,
@@ -52,21 +54,10 @@ export function GroupPage({ x, g }: { x: MenuCtx; g: GroupId }) {
 
 export const SUB_PAGES: Readonly<Record<SubId, Page>> = {
   podProfil: BaseProfiles,
-  posuvne: ({ x }) => (
-    <div class="cm-dnes">
-      <SlidingDoors ctx={x} />
-    </div>
-  ),
-  ohyby: ({ x }) => (
-    <div class="cm-dnes">
-      <PathParts s={x.s} c={x.c} />
-    </div>
-  ),
-  profil: ({ x }) => (
-    <div class="cm-dnes">
-      <ProfileParts s={x.s} c={x.c} />
-    </div>
-  ),
+  posuvne: SlidingPage,
+  ohyby: BentPage,
+  lamely: SlatsPage,
+  profil: PathPage,
   vyrezy: CutoutsPage,
   hrany: ShapePage,
   novyDil: NewPart,

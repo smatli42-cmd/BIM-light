@@ -335,3 +335,60 @@
   font-size: var(--fs-xs);
   white-space: pre-wrap;
 }
+
+/* Etapa 5: výšky čel zásuvek pod sebou se součtem. */
+.cm-vysky {
+  display: grid;
+  gap: 0.5rem;
+}
+.cab-r7-panel .cm .cm-soucet {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Etapa 5: hrany desky shora, úsek pro ohýbanou desku se vybírá klikem. */
+.cm-hrany {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.cm-hrany g {
+  cursor: pointer;
+}
+.cm-hrany path {
+  fill: none;
+  stroke-linecap: round;
+}
+.cm-hrany .hit {
+  stroke: transparent;
+  stroke-width: 14;
+}
+.cm-hrany .cara {
+  stroke: var(--line-strong);
+  stroke-width: 2.5;
+}
+.cm-hrany g:hover .cara {
+  stroke: var(--ink);
+}
+.cm-hrany .on .cara {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+/* Obarvit klikáním: vzorky dekorů, vybraný drží v ruce. */
+.cm-vzorky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.cab-r7-panel .cm-vzorky .cab-swatch {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.cab-r7-panel .cm-vzorky .cab-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--accent);
+}

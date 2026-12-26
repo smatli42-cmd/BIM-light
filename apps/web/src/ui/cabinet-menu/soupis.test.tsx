@@ -21,6 +21,7 @@ import {
   type Place,
 } from './soupis-mista.ts';
 import { SESTAVA } from './assembly/soupis-rows.ts';
+import { CELA, TVARY } from './soupis-tvary.ts';
 
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
@@ -83,53 +84,19 @@ const MAPA: Readonly<Record<string, Entry>> = {
     of('prihradka', 'policeCast'),
     of('pricka', 'policeCast'),
   ],
-  'Rozpětí polic, tabulka pro hlídání průhybu (`setShelfSpans`)': etapa(5),
   '**Deska k příčce vlevo, vpravo, na obě strany**': of('pricka', 'policeL', 'policePr', 'policeObe'),
   'Deska k libovolné ploše': fn('desky', 'deskaPl'),
   'Šatní tyč pevná, výsuvná': [fn('vnitrek', 'tyc', 'tycV'), of('prihradka', 'tyc', 'tycV')],
   'Dvě tyče nad sebou': [fn('vnitrek', 'tyc2'), of('tyc', 'tyc2')],
-  'Tyč: profil se skutečným řezem, vlastní profil': props('tyc', 'rail-profile', 'rail-profile-edit'),
-  'Tyč: výška, druh, délka výsuvu': props('tyc', 'rail-kind', 'rail-z', 'rail-floor'),
   'Zdvojená příčka': [of('pricka', 'zdvojit'), fn('desky', 'zdvojit')],
   'Mezera zdvojení': po(
     ['cm-tab-pridat', 'cm-fn-zdvojit', 'cm-tab-nastavit'],
     props('pricka', 'board-double-gap'),
   ),
-  // Čela, vzhled, úchytky
-  'Pant vlevo, vpravo, pár, otevřená, výplň': page(
-    'cela',
-    ...['left', 'right', 'doors', 'none', 'filler'].map((k) => `cp-front-${k}`),
-  ),
-  'Zásuvky stejné a jejich počet': [
-    page('cela', 'cp-front-drawers'),
-    po(['cp-front-drawers'], page('cela', 'cp-drawers')),
-  ],
-  'Zásuvky různých výšek (`drawerHeights`)': etapa(5),
+  // Čela, vzhled, úchytky, tvary, sokl a lišty
+  ...CELA,
+  ...TVARY,
   'Výklop nahoru, sklopná dvířka': etapa(7),
-  'Rozdělit jen dvířka': [page('cela', 'cm-split-rows', 'cm-split-cols'), of('celo', 'jenDv')],
-  'Čelo nezávislé na přihrádkách, sloučit čela': page('cela', 'fronts-independent'),
-  'Posuvné dveře: křídla, montáž, koleje, výplň': [
-    page('cela', 'cm-sliding'),
-    po(['cp-sliding-sliding'], page('posuvne', 'cp-sliding-leaves', 'cp-sliding-tracks')),
-  ],
-  'Usazení naložené, polonaložené, vložené': page(
-    'vzhled',
-    'cp-overlay-full',
-    'cp-overlay-half',
-    'cp-overlay-inset',
-  ),
-  'Styl čela, míry stylu, sklo, lamely': page(
-    'vzhled',
-    ...['none', 'tpl:ramove-dub', 'tpl:ramove-sklo', 'tpl:ramove-lamely', 'more'].map((k) => `cp-style-${k}`),
-  ),
-  'Vlastní styl: nový, smazat': etapa(5),
-  'Styl a úchytka jen jednoho čela': props('celo', 'cm-group-vzhled', 'cm-group-uchytky'),
-  'Úchytka: druh, vlastní z AI': page(
-    'uchytky',
-    ...['none', 'bar', 'knob', 'edge', 'push'].map((k) => `cp-handle-${k}`),
-  ),
-  'Úchytka: kde na čele': page('uchytky', 'handle-orient', 'handle-place-at', 'handle-side', 'handle-edge'),
-  'Rozteč madla': page('uchytky', 'cm-handle-length'),
   // Desky a tvary
   'Libovolný dílec ve skříni': [
     fn('desky', 'volna'),
@@ -154,15 +121,11 @@ const MAPA: Readonly<Record<string, Entry>> = {
     fn('desky', 'hrana'),
     po(['cm-board-hrany'], props('bok', 'edge-profile-0', 'edge-profile-3')),
   ],
-  'Ohýbaná deska, ohyb jen části hrany (`fromAt/toAt`)': [fn('desky', 'ohyb'), page('ohyby', 'bent-add')],
-  'Latě a lamely': [fn('desky', 'lamely'), page('ohyby', 'slats-add')],
   'Trojúhelníková podpěra (`addBoard triangle`)': [
     fn('desky', 'trojuh'),
     of('police', 'trojuh'),
     po(['cm-fn-trojuh'], page('desky', 'cm-job-depth', 'cm-job-height')),
   ],
-  'Profil po dráze': [fn('desky', 'listaD'), page('profil', 'profile-part-add')],
-  'Profil kolem korpusu': [page('listy', 'cm-profile'), page('sokl', 'cm-profile')],
   'Rozměry, poloha, název, role, natočení, dekor, hrana': [
     po(['cm-board-palette'], props('pricka', 'tb-palette')),
     props('pricka', 'cm-board-decor', ...DESKA.map((k) => `cabinet-board-${k}`)),
@@ -243,31 +206,10 @@ const MAPA: Readonly<Record<string, Entry>> = {
     fn('doplnky', 'pruchodka', 'blokZas', 'zasPod', 'zlab'),
   ),
   // Sokl, lišty, šikmina, nastavení
-  'Bez soklu, ustoupený, lícující, nožky s lištou, viditelné nožky': page(
-    'sokl',
-    ...['none', 'recessed', 'flush', 'legs'].map((k) => `cp-plinth-${k}`),
-  ),
-  'Nožky: počet, řada, od čela, zad a boku, zadní, zapuštění': po(
-    ['cp-plinth-legs'],
-    page('sokl', 'cp-leg-more'),
-  ),
-  'Klipy krycí lišty': etapa(5),
   'Nohy a podnož z AI pro skříň, lavici a sestavu': etapa(7),
-  'Lišty vlevo, vpravo, nahoře, dotáhnout': page(
-    'listy',
-    ...['cp-filler-left', 'cp-filler-right', 'cp-filler-top', 'cp-fillers-fit'],
-  ),
-  'Šikmina podle střechy, ruční, zaklopení': page(
-    'listy',
-    ...['cabinet-slope-cover', 'cabinet-slope-lock', 'cabinet-slope-offset'],
-  ),
   'Šířka, výška, hloubka': [
     set(null, 'cm-width', 'cm-height', 'cm-depth'),
     stul(set(null, 'table-width', 'table-depth', 'table-height')),
-  ],
-  'Materiály, tloušťky, hrany, obarvit klikáním': [
-    set('materialy', 'cp-mat-carcass', 'cp-mat-door', 'cp-mat-more'),
-    po(['cm-board-palette'], props('bok', 'tb-paint-target')),
   ],
   'Označení, název, natočení, výška nad podlahou': set(
     'poloha',
@@ -277,8 +219,6 @@ const MAPA: Readonly<Record<string, Entry>> = {
     'cp-elevation',
   ),
   'Kóta, zamknout míru, obnovit kóty': set('vykres', 'cm-fn-kota', 'cm-dim-lock', 'cm-dims-reset'),
-  'Kóty po dílcích v pohledu (`setViewChains`)': etapa(5),
-  'Výkres samotné skříně': etapa(5),
   'Legenda dílců, otevřít ve 3D': set('vykres', 'cm-legend', 'cm-3d', 'cm-3d-open'),
   'Seznam dílců, kování, spotřebiče': set('vypisy', 'cm-parts', 'cm-list-fittings', 'cm-list-appliances'),
   'Změnit slovy (AI)': [set(null, 'cm-words'), po(['cm-words'], set(null, 'cp-ask'))],

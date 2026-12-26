@@ -5,7 +5,6 @@ import {
   boardMaterialId,
   FITTING_NAMES,
   FITTING_PREFIX,
-  frontCellRef,
   frontSpacePath,
   ROLE_NAMES,
   shelfSpans,
@@ -15,7 +14,6 @@ import {
 import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { menuOf, openMenuPage } from '../../session/cabinet-menu.ts';
 import { OverlayPick } from '../cabinet/OverlayPick.tsx';
-import { FrontProps } from '../cabinet-editor/FrontProps.tsx';
 import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
 import { More, Num } from '../cabinet-panel/fields.tsx';
 import { plural } from '../cabinet-panel/summary.ts';
@@ -240,7 +238,7 @@ export const boardPageOf = (x: MenuCtx) => {
 };
 
 export function SetBoard({ x }: { x: MenuCtx }) {
-  const { s, c } = x;
+  const { c } = x;
   const b = pickedBoard(c);
   if (!b) return null;
   const page = boardPageOf(x);
@@ -254,7 +252,6 @@ export function SetBoard({ x }: { x: MenuCtx }) {
     );
   }
   const n = pickedBoardsOf(c.id).length;
-  const cell = frontCellRef(b);
   return (
     <div class="cm-dnes" data-testid="board-props">
       {n > 1 && <Note>{`Vybráno ${n}. Dekor platí pro všechny, míry pro první: ${b.name}.`}</Note>}
@@ -262,7 +259,6 @@ export function SetBoard({ x }: { x: MenuCtx }) {
       <DoubleGap x={x} b={b} />
       <Front x={x} b={b} />
       <Look x={x} b={b} />
-      {n === 1 && cell?.grid === 'fronts' && <FrontProps s={s} c={c} path={cell.path as number[]} />}
       {n === 1 && <Holding x={x} b={b} />}
       {n === 1 && <Rows x={x} b={b} />}
     </div>

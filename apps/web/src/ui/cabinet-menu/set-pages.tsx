@@ -1,115 +1,30 @@
-// Stránky záložky Nastavit celého kusu: Materiály, Označení a poloha, Kóty a výkres, Výpisy, Zámky a smazané díly,
-// Uložit do knihovny. Dnešní pole a akce v nové kostře (podobu z makety jim dá etapa 5).
-import {
-  allApplianceFacts,
-  atypKindOf,
-  barKeyOf,
-  profilePickId,
-  slotOf,
-  type Cabinet,
-  type Model,
-} from '@bim-light/core';
+// Stránky záložky Nastavit celého kusu: Označení a poloha, Zámky a smazané díly, Uložit do knihovny. Materiály má
+// set-materials.tsx, Kóty a výkres a Výpisy set-drawing.tsx.
+import { atypKindOf, barKeyOf, profilePickId, type Cabinet } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import { pickBoard } from '../../session/cabinet-board.ts';
-import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
-import { openLegend, show3d } from '../cabinet-editor/head-actions.ts';
 import { SaveTypeForm } from '../cabinet-editor/SaveTypeForm.tsx';
-import { Materials } from '../cabinet-panel/groups.tsx';
-import { fittingsText, Fittings, Mark, Place } from '../cabinet-panel/groups-adv.tsx';
+import { fittingsText, Mark, Place } from '../cabinet-panel/groups-adv.tsx';
 import { groupSummary, plural } from '../cabinet-panel/summary.ts';
 import { menuKind, type SetId } from './catalog.ts';
 import type { MenuCtx } from './ctx.ts';
-import { PieceMaterials, pieceMatText } from './material.tsx';
-import { Act, Fn, Grid, Note, Section, Tile } from './parts.tsx';
+import { pieceMatText } from './material.tsx';
+import { Act, Grid, Note, Section, Tile } from './parts.tsx';
+import { DrawingPage, ListsPage } from './set-drawing.tsx';
+import { MaterialsPage } from './set-materials.tsx';
 
 type Page = ComponentType<{ x: MenuCtx }>;
 
-const MaterialsPage: Page = ({ x }) =>
-  menuKind(x.c) === 'skrin' ? (
-    <div class="cm-dnes">
-      <Materials ctx={x} />
-    </div>
-  ) : (
-    <PieceMaterials x={x} />
-  );
-
 const PlacePage: Page = ({ x }) => (
   <div class="cm-dnes">
-    <Mark ctx={x} />
+    <div class="cp-row2">
+      <Mark ctx={x} />
+    </div>
     <Place ctx={x} />
   </div>
 );
-
-/** Zámek míry: vybraná kóta se zamkne hned, bez ní věta, kde zámek je. */
-function lockDim({ s, c }: MenuCtx) {
-  const dim = c.dims?.find((d) => d.id === pickedDimOf(c.id));
-  if (!dim) return s.toast('Vyberte v kresbě vlastní kótu, nebo klikněte na zámek u jejího čísla.');
-  s.run('cabinet.lockDim', { cabinetId: c.id, dimId: dim.id, segment: 0, locked: !dim.locked?.[0] });
-}
-
-const DrawingPage: Page = ({ x }) => {
-  const { s, c } = x;
-  return (
-    <Grid>
-      <Fn x={x} id="kota" />
-      <Tile testid="cm-dim-lock" name="Zamknout míru" pic="kotaZam" run={() => lockDim(x)} />
-      <Tile
-        testid="cm-dims-reset"
-        name="Obnovit kóty"
-        pic="kotaObn"
-        title="Vrátí smazané automatické kóty pohledů"
-        run={() => s.run('cabinet.resetAutoDims', { cabinetId: c.id })}
-      />
-      <Tile testid="cm-legend" name="Legenda dílců" pic="vypis" run={() => openLegend(s)} />
-      <Tile testid="cm-3d" name="Ukázat ve 3D" pic="ve3d" run={() => show3d(s, false)} />
-      <Tile
-        testid="cm-3d-open"
-        name="Ve 3D otevřená"
-        pic="ve3d"
-        title="Skříně s otevřenými dvířky a povysunutými zásuvkami (jen zobrazení)"
-        run={() => show3d(s, true)}
-      />
-    </Grid>
-  );
-};
-
-const appliancesOf = (m: Model, c: Cabinet) =>
-  allApplianceFacts(m).filter((f) => {
-    const it = m.items[f.id];
-    return it && slotOf(it)?.cabinetId === c.id;
-  });
-
-const ListsPage: Page = ({ x }) => {
-  const list = appliancesOf(x.s.model, x.c);
-  return (
-    <>
-      <Grid>
-        <Tile testid="cm-parts" name="Dílce" note="tabulka pod kresbou" pic="vypis" run={x.onParts} />
-      </Grid>
-      <Section title="Kování">
-        <div class="cm-dnes" data-testid="cm-list-fittings">
-          <Fittings ctx={x} />
-        </div>
-      </Section>
-      <Section title="Spotřebiče">
-        <div data-testid="cm-list-appliances">
-          {list.length ? (
-            list.map((f) => (
-              <div key={f.id} class="cp-fit">
-                <span>{f.kind}</span>
-                <b>{f.mark}</b>
-              </div>
-            ))
-          ) : (
-            <Note>Ve skříni není žádný spotřebič.</Note>
-          )}
-        </div>
-      </Section>
-    </>
-  );
-};
 
 /** Ručně zamčené nohy a luby stolu. */
 const lockedBars = (c: Cabinet) => c.profileParts?.filter((p) => p.locked && barKeyOf(p.gen)) ?? [];
@@ -211,7 +126,7 @@ export function setSummary({ s, c }: MenuCtx, id: SetId): string {
     case 'poloha':
       return [c.mark, c.name].filter(Boolean).join(', ');
     case 'vykres':
-      return 'kóty, legenda dílců, 3D';
+      return 'kóty, výkres na list, legenda, 3D';
     case 'vypisy':
       return `${plural(c.boards.length, 'dílec', 'dílce', 'dílců')}, ${fittingsText(c)}`;
     case 'zamky': {

@@ -23,9 +23,11 @@ export type GroupId =
   | 'doplnky';
 /** Stránky uvnitř skupin (vlastní pole jedné funkce). */
 export type SubId =
-  'podProfil' | 'posuvne' | 'ohyby' | 'profil' | 'vyrezy' | 'hrany' | 'novyDil' | 'predmety';
+  'podProfil' | 'posuvne' | 'ohyby' | 'lamely' | 'profil' | 'vyrezy' | 'hrany' | 'novyDil' | 'predmety';
 export type SetId = 'materialy' | 'poloha' | 'vykres' | 'vypisy' | 'zamky' | 'ulozit';
-export type PageId = GroupId | SubId | SetId;
+/** Stránka pod řádkem Nastavit. */
+export type SetSubId = 'rozpeti';
+export type PageId = GroupId | SubId | SetId | SetSubId;
 
 export interface Group {
   readonly name: string;
@@ -147,7 +149,8 @@ export const CATALOG: Readonly<Record<Kind, readonly GroupId[]>> = {
 export const SUB_NAMES: Readonly<Record<SubId, string>> = {
   podProfil: 'Profil podnože',
   posuvne: 'Posuvné dveře',
-  ohyby: 'Ohýbané desky a lamely',
+  ohyby: 'Ohýbaná deska',
+  lamely: 'Latě a lamely',
   profil: 'Profil po dráze',
   vyrezy: 'Výřezy desky',
   hrany: 'Tvar a hrany desky',
@@ -164,6 +167,11 @@ export const SETTINGS: Readonly<Record<SetId, readonly [name: string, pic: strin
   zamky: ['Zámky a smazané díly', 'zamek'],
   ulozit: ['Uložit do knihovny', 'ulozit'],
 };
+/** Stránky pod řádky Nastavit: název a řádek, ke kterému patří. */
+export const SET_SUBS: Readonly<Record<SetSubId, readonly [name: string, parent: SetId]>> = {
+  rozpeti: ['Rozpětí polic', 'materialy'],
+};
+export const isSetSub = (id: string | null): id is SetSubId => !!id && id in SET_SUBS;
 export const isSetting = (id: string | null): id is SetId => !!id && id in SETTINGS;
 
 /** Zúžená nabídka vybrané věci: nadpis, funkce k ní a skupiny „Další na stejné místo“. */

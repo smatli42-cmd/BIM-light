@@ -7,6 +7,7 @@ import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 import { insideToolOf, type InsideTool } from '../../session/cabinet-inside-tool.ts';
+import { paintToolOf } from '../../session/cabinet-paint-tool.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
 import { legToolOf, type LegTool } from '../../session/cabinet-leg-tool.ts';
 import { FN, type FnId } from './fn-texts.ts';
@@ -107,6 +108,8 @@ export function toolCard(c: Cabinet): ToolCard | null {
     };
   const face = faceToolOf(c.id);
   if (face) return { name: FACE[face][0], hint: FACE[face][1] };
+  if (paintToolOf(c.id))
+    return { name: 'Obarvit klikáním', hint: 'Klikejte na dílce, každý dostane vybraný dekor.' };
   if (dimToolOn(c.id)) return { name: 'Kóta', hint: 'Klikněte na body, klik mimo skříň kótu usadí.' };
   const p = boardCutoutPlacing(c.id);
   if (p) return { name: p.template ? 'Doplněk desky' : 'Výřez', hint: 'Klikněte do desky, kam patří.' };

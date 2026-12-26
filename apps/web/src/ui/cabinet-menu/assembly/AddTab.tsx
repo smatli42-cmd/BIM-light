@@ -8,6 +8,7 @@ import {
   ASM_FN,
   ASM_GROUPS,
   ASM_OFFERS,
+  ASM_PARENT,
   ASM_SUBS,
   ASM_WORDS,
   isAsmGroup,
@@ -84,7 +85,7 @@ export function AsmAddTab({ x }: { x: AsmCtx }) {
     const Body = SUB_BODIES[page];
     return (
       <>
-        <AsmBack x={x} name={ASM_SUBS[page]} to={picked ? null : 'kusy'} />
+        <AsmBack x={x} name={ASM_SUBS[page]} to={picked && page !== 'novyDil' ? null : ASM_PARENT[page]} />
         <Body x={x} />
       </>
     );

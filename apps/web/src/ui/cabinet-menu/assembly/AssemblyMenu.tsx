@@ -36,16 +36,20 @@ import '../../../styles/cabinet-menu.css';
 import '../../../styles/cabinet-menu-parts.css';
 import '../../../styles/cabinet-menu-top.css';
 
-/** Panel, sedák nebo opěrák; díl z AI na dílci se nastavuje ve svém kusu. */
+/** Panel, sedák, opěrák nebo díl z AI; díl na desce kusu má i cestu do jeho editoru. */
 function SetSoft({ x }: { x: AsmCtx }) {
   const { s, a, wide } = x;
   const [c, it] = [softPiece(s, a), softItem(s, a)];
   if (!c || !it) return null;
-  if (asmKind(s, a) === 'calouneni') return <SetItem x={menuCtx(s, c, wide, () => {})} />;
+  const own = <SetItem x={menuCtx(s, c, wide, () => {})} />;
+  if (asmKind(s, a) === 'calouneni') return own;
   return (
-    <Act testid="asm-soft-open" run={() => editFurniturePart(s, it)}>
-      Upravit v editoru kusu
-    </Act>
+    <>
+      {own}
+      <Act testid="asm-soft-open" run={() => editFurniturePart(s, it)}>
+        Upravit v editoru kusu
+      </Act>
+    </>
   );
 }
 

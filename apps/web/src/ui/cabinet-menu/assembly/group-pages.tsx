@@ -1,16 +1,14 @@
 // Stránky skupin v editoru sestavy: dlaždice funkcí a pod nimi seznam toho, co v sestavě už je.
-import { orderedMembers, sharedParts, worktopsOfAssembly } from '@bim-light/core';
+import { sharedParts, worktopsOfAssembly } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import {
   assemblyPick,
   assemblyPicks,
   dropAssemblyPick,
-  openAssemblyPiece,
   setAssemblyPick,
   toggleAssemblyPick,
 } from '../../../session/assembly-editor.ts';
 import { softPiece } from '../../../session/assembly-soft.ts';
-import { openMenuPage } from '../../../session/cabinet-menu.ts';
 import { placeToolOf } from '../../../session/item-place-tool.ts';
 import { AssemblyPlinth } from '../../assembly-editor/AssemblyPlinth.tsx';
 import { AssemblySoftRows } from '../../assembly-editor/AssemblySoft.tsx';
@@ -18,10 +16,11 @@ import { PANEL } from '../../item-place/take.ts';
 import { sizeSummary } from '../../worktop/worktop-summary.ts';
 import { menuCtx } from '../ctx.ts';
 import { OwnPanel } from '../groups/soft.tsx';
-import { Note, Row, Section } from '../parts.tsx';
+import { Section } from '../parts.tsx';
 import { ASM_GROUPS, type AsmGroup } from './catalog.ts';
 import type { Asm } from './deck.ts';
-import { markIn, piecePic, SHARED_PICS } from './names.ts';
+import { SHARED_PICS } from './names.ts';
+import { AsmHandlePage, AsmLookPage, AsmPartsPage } from './look-pages.tsx';
 import { AsmTiles, ItemRow, type AsmCtx } from './parts.tsx';
 import { PiecesPage } from './row-pages.tsx';
 import { BuiltIns, DeckRows } from './deck-pages.tsx';
@@ -113,30 +112,6 @@ const PlinthPage: Page = ({ x }) => (
   </>
 );
 
-/** Čela, úchytky a díly z AI patří jednotlivým kusům: řádek otevře kus rovnou na správné stránce. */
-const inPiece =
-  (page: 'vzhled' | 'uchytky' | 'aidily', what: string): Page =>
-  ({ x: { s, a } }) => (
-    <>
-      <Note>{what} se nastavují ve skříňce. Klik ji otevře, zpět vede drobeček nahoře.</Note>
-      <Section>
-        {orderedMembers(s.model, a).map((c) => (
-          <Row
-            key={c.id}
-            testid={`asm-open-${page}-${markIn(s.model, a, c)}`}
-            name={c.name || c.mark}
-            note={markIn(s.model, a, c)}
-            pic={piecePic(s.model, c)}
-            run={() => {
-              openAssemblyPiece(s, c.id);
-              openMenuPage(s, c, page, 'pridat');
-            }}
-          />
-        ))}
-      </Section>
-    </>
-  );
-
 const SoftPage: Page = ({ x: { s, a, wide } }) => {
   const c = softPiece(s, a);
   const hold = c && placeToolOf(c.id);
@@ -156,8 +131,8 @@ export const ASM_PAGES: Readonly<Record<AsmGroup, Page>> = {
   pracdeska: WorktopPage,
   sokl: PlinthPage,
   vestavby: BuiltIns,
-  vzhled: inPiece('vzhled', 'Čela'),
-  uchytky: inPiece('uchytky', 'Úchytky'),
+  vzhled: AsmLookPage,
+  uchytky: AsmHandlePage,
   calouneni: SoftPage,
-  aidily: inPiece('aidily', 'Díly z AI'),
+  aidily: AsmPartsPage,
 };

@@ -70,6 +70,7 @@ const PARENT: Readonly<Record<SubId, GroupId>> = {
   podProfil: 'podnoz',
   posuvne: 'cela',
   ohyby: 'desky',
+  lamely: 'desky',
   profil: 'desky',
   vyrezy: 'desky',
   hrany: 'desky',

@@ -1,0 +1,124 @@
+// Cíle Soklu a noh, Lišt a šikminy a tvarů po dráze: klik na obrázek spodek nebo lištu hned změní, modrý rámeček ukáže, co
+// skříň má. Míry jsou pod dlaždicemi na téže stránce.
+import {
+  LEG_HEIGHT,
+  slopeFromRoof,
+  slopeOf,
+  undersideOf,
+  type Cabinet,
+  type PlinthStyle,
+} from '@bim-light/core';
+import { menuOf, openMenuPage } from '../../session/cabinet-menu.ts';
+import { fitFillers } from '../cabinet/CabinetFillers.tsx';
+import type { PageId } from './catalog.ts';
+import { addAround, aroundOf, pickPart } from './groups/profile-around.tsx';
+import type { Ctx, Target, Targets } from './targets.ts';
+
+const page = (id: PageId): Target => ({ run: ({ s, c }) => openMenuPage(s, c, id, 'pridat') });
+/** Z palety nebo nabídky otevře i stránku s mírami; na ní samé zůstane, kde je. */
+const show = ({ s, c }: Ctx, id: PageId) => {
+  if (menuOf(c).page !== id) openMenuPage(s, c, id, 'pridat');
+};
+
+const DEFAULT_PLINTH = 80;
+const styleOf = (c: Cabinet): PlinthStyle | 'none' | null =>
+  undersideOf(c) ? null : c.corpus?.plinth ? (c.corpus.plinthStyle ?? 'recessed') : 'none';
+
+/** Spodek skříně: sokl místo koleček a nožek pod dnem, vše jeden krok Zpět. */
+const plinth = (v: PlinthStyle | 'none'): Target => ({
+  can: ({ c }) => !!c.corpus,
+  on: ({ c }) => styleOf(c) === v,
+  run: (x) => {
+    const { s, c } = x;
+    const k = c.corpus;
+    if (!k) return;
+    const mark = s.editor.mark();
+    if (undersideOf(c)) s.run('cabinet.setUnderside', { cabinetId: c.id, kind: 'none' });
+    const height = k.plinth > 0 ? k.plinth : v === 'legs' ? LEG_HEIGHT : DEFAULT_PLINTH;
+    const r = s.run('cabinet.setCorpus', {
+      cabinetId: c.id,
+      ...(v === 'none' ? { plinth: 0 } : { plinth: height, plinthStyle: v }),
+    });
+    if (!r.ok) return s.editor.rollback(mark);
+    s.editor.squash(mark, 'Spodek skříně');
+    s.changed();
+    show(x, 'sokl');
+  },
+});
+
+/** Profil kolem korpusu u podlahy (sokl) a nahoře (římsa); druhé kliknutí vlastní profil jen vybere. */
+const around = (at: 'sokl' | 'listy'): Target => ({
+  can: ({ c }) => !!c.corpus,
+  on: ({ c }) => aroundOf(c).some((p) => (at === 'sokl' ? isLow(c, p) : !isLow(c, p))),
+  run: (x) => {
+    const { c } = x;
+    const have = aroundOf(c).find((p) => (at === 'sokl' ? isLow(c, p) : !isLow(c, p)));
+    if (have) return pickPart(x, have.id);
+    const z = at === 'sokl' ? 0 : Math.max(0, (c.corpus?.height ?? 0) - 100);
+    if (addAround(x, z, at === 'sokl' ? 'profilovaný sokl' : 'římsa')) show(x, at);
+  },
+});
+/** Leží profil ve spodní polovině skříně? */
+const isLow = (c: Cabinet, p: { path: readonly { z: number }[] }) =>
+  (p.path[0]?.z ?? 0) < (c.corpus?.height ?? 0) / 2;
+
+const FILLER = 50;
+/** Lišta na straně: zapne šířku k sousedovi nebo 50 mm, podruhé ji odebere. */
+const filler = (side: 'left' | 'right' | 'top'): Target => ({
+  can: ({ c }) => !!c.corpus,
+  on: ({ c }) => !!c.corpus?.fillers?.[side],
+  run: (x) => {
+    const { s, c } = x;
+    const width = c.corpus?.fillers?.[side] ? 0 : FILLER;
+    s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [side]: width } });
+    show(x, 'listy');
+  },
+});
+
+const slope = (on: (x: Ctx) => boolean, run: (x: Ctx) => void): Target => ({
+  can: ({ c }) => !!c.corpus,
+  on,
+  run: (x) => {
+    run(x);
+    show(x, 'listy');
+  },
+});
+const setSlope = ({ s, c }: Ctx, p: object) => s.run('cabinet.setSlope', { cabinetId: c.id, ...p });
+
+export const BODY_TARGETS: Targets = {
+  ohyb: page('ohyby'),
+  lamely: page('lamely'),
+  listaD: page('profil'),
+  sokl0: plinth('none'),
+  soklZ: plinth('recessed'),
+  soklP: plinth('flush'),
+  soklN: plinth('legs'),
+  soklProf: around('sokl'),
+  listaK: around('listy'),
+  listaL: filler('left'),
+  listaP: filler('right'),
+  listaN: filler('top'),
+  listyV: {
+    can: ({ c }) => !!c.corpus,
+    run: (x) => {
+      fitFillers(x.s, x.c);
+      show(x, 'listy');
+    },
+  },
+  sikmina: slope(
+    ({ s, c }) => !slopeOf(c).manual && !!slopeFromRoof(s.model, c),
+    (x) => {
+      if (slopeOf(x.c).manual) return void setSlope(x, { lock: false });
+      if (!slopeFromRoof(x.s.model, x.c))
+        x.s.toast('Nad skříní není šikmá střecha. Šikminu zadáte dlaždicí Ruční šikmina.');
+    },
+  ),
+  sikRuc: slope(
+    ({ c }) => !!slopeOf(c).manual,
+    (x) => setSlope(x, { lock: !slopeOf(x.c).manual }),
+  ),
+  zaklop: slope(
+    ({ c }) => slopeOf(c).cover,
+    (x) => setSlope(x, { cover: !slopeOf(x.c).cover }),
+  ),
+};
