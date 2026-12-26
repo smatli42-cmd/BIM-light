@@ -55,6 +55,20 @@ Přepínač **Sloupce** nahoře určuje, kam se zapisuje:
 Zaškrtávátka v panelu **Vrstvy** (kování, parapety, popisky oken…) jsou rychlá volba pro tento pohled. Zapisují
 do stejného místa jako sloupec *Tento pohled*.
 
+## Vzhled jen vybrané stěny
+
+Vyber stěnu (nebo víc stěn) a v info boxu otevři **Vlastní vzhled**: barva a typ čar, obrys v řezu, výplň a šrafa.
+Přepínač určí, jestli to platí **Všude**, nebo **Jen tento pohled**. Volba *podle stylu* hodnotu zruší. Že má stěna
+vlastní vzhled, je vidět v hlavičce info boxu; **Vrátit podle stylu** zruší všechno najednou.
+
+## Velikosti na papíře a balíček zobrazení
+
+Dole v okně Nastavení zobrazení:
+
+- **Velikosti na papíře** – výšky textů a značek v mm, stejné v každém měřítku. Styl může mít svou velikost jinak.
+- **Uložit balíček…** uloží styly, vrstvy, pravidla a pera do souboru, **Načíst balíček zobrazení…** je převezme
+  do jiného projektu. Program se zeptá, co se stejnými názvy: *Ponechat obojí*, nebo *Nahradit*. Prvky modelu se nemění.
+
 ## Vrstvy, šrafy a jen jádro (stěny, desky, střechy)
 
 Stěna, deska a střecha mají stejné položky: *Obrys řezu*, *Hranice vrstev*, *Hranice nosného jádra*, *Výplň

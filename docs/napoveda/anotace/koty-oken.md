@@ -34,8 +34,9 @@ je výška číslic a velkých písmen.
   v jedné řadě), nebo celá stěna řetěz *líc – otvor – pilíř – … – líc*. Řada stojí 600 mm před vnějším
   lícem okna.
 - **Okótovat celou stěnu** (`dimension.wholeWall`) – řetěz i celková délka; otvory v řetězu mají i výšku pod čarou.
-- **Výškové kóty parapetu a nadpraží** v řezu a pohledu: příkaz `levelDim.openings` (všechny otvory, které
-  řez protíná nebo jsou v pohledu vidět), nebo nástroj Výšková kóta – klik na parapet nebo nadpraží okna.
+- **Výškové kóty parapetu a nadpraží** v řezu a pohledu: info box řezu › *Popsat najednou* › **Okótovat
+  parapety a nadpraží** (`levelDim.openings`; všechny otvory, které řez protíná nebo jsou v pohledu vidět), nebo
+  nástroj Výšková kóta – klik na parapet nebo nadpraží okna.
   Praporek parapetu je nad čarou, nadpraží pod ní; **jde s oknem** – posun okna nebo změna parapetu ho
   posune.
 

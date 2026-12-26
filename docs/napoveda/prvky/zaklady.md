@@ -96,6 +96,7 @@ Klikni na pas v půdorysu základů, v řezu nebo ve 3D. Info box ukáže:
 
 - **Vazba na stěnu** – pod kterou stěnou pas je, odsazení osy (kladně ven z domu) a přesah volného konce.
   Vypnuté *Jde se stěnou* pas osamostatní.
+  Posunutý pas nebo patku vrátí na místo tlačítko **Vrátit pod stěnu** (**Vrátit pod sloupek**); vlastní šířka zůstane.
 - **Výšky** – horní líc (spodek základové desky, spodek stěny, nebo vlastní) a základová spára.
 - **Výsledek** – délka osy, beton a plocha ztraceného bednění.
 

@@ -96,16 +96,16 @@ neměl ovládání ani 17. 12. (kromě zrušených a nahrazených z kapitoly 2).
 | --- | --- | --- |
 | Výkresy | ✔ smazat výkres, smazat složku (⋯ v seznamu výkresů, 26. 12. 2026) | `sheet.delete`, `sheetFolder.delete` |
 | Pohledy a řezy | ✔ duplikovat řez a výkres obkladu (⋯ v Obsahu › Projekt, 26. 12. 2026) | `section.duplicate`, `roomElevation.duplicate` |
-| Místnosti | vlastní funkce místností: přidat, barva, smazat | `roomCategory.create / update / delete` |
-| Místnosti | hranice světlé výšky podkroví | `project.setRoomAreaRules` |
-| Elektro | vlastní typ značky, kopie, úprava, smazání | `electroType.create / duplicate / update / delete` |
+| Místnosti | ✔ vlastní funkce místností: přidat, barva, smazat (info box místnosti, Kategorie › Upravit funkce, 26. 12. 2026) | `roomCategory.create / update / delete` |
+| Místnosti | ✔ hranice světlé výšky podkroví (info box místnosti pod šikminou, 26. 12. 2026) | `project.setRoomAreaRules` |
+| Elektro | ✔ kopie, úprava a smazání vlastního typu značky (info box, Upravit typ, 26. 12. 2026) | `electroType.create / duplicate / update / delete` |
 | Stěny | ✔ odpojit vršek od desky (info box, Výška a úroveň, 26. 12. 2026) | `wall.detachTop` |
-| Vzhled | přepsat barvu, čáru nebo šrafu jen vybraného prvku | `element.setGraphicOverride` |
-| Zobrazení | velikosti textů na papíře, načíst balíček zobrazení | `display.setPaperSizes`, `display.import` |
-| Střechy | smazat typ vpusti; meze spádu pro kontrolu | `drainType.delete`, `project.setDrainageRules` |
-| Střešní okna | meze kontroly parapetu | `project.setRoofWindowRules` |
-| Základy | vrátit ručně posunutý pas pod stěnu | `footing.alignToWall` |
-| Řezy | výškové kóty parapetů a nadpraží najednou | `levelDim.openings` |
+| Vzhled | ✔ přepsat barvu, čáru nebo šrafu jen vybrané stěny (info box, Vlastní vzhled, 26. 12. 2026) | `element.setGraphicOverride` |
+| Zobrazení | ✔ velikosti textů na papíře, načíst balíček zobrazení (dole v Nastavení zobrazení, 26. 12. 2026) | `display.setPaperSizes`, `display.import` |
+| Střechy | ✔ smazat typ vpusti; meze spádu pro kontrolu (info box ploché střechy, 26. 12. 2026) | `drainType.delete`, `project.setDrainageRules` |
+| Střešní okna | ✔ meze kontroly parapetu (info box střešního okna, 26. 12. 2026) | `project.setRoofWindowRules` |
+| Základy | ✔ vrátit ručně posunutý pas pod stěnu (info box základu, 26. 12. 2026) | `footing.alignToWall` |
+| Řezy | ✔ výškové kóty parapetů a nadpraží najednou (info box řezu, Popsat najednou, 26. 12. 2026) | `levelDim.openings` |
 
 **Není potřeba (řeší jiný příkaz nebo jen pro AI):**
 

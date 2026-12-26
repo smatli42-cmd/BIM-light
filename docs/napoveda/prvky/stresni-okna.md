@@ -63,8 +63,8 @@ Typicky: dvě okna 600 mm od sebe – klikni na jedno, na číslo k druhému a n
   okna* (Studie ne, Projekt ano). Typ s lemováním *bez* ho nemá.
 - **Kontroly** (varování, ne zákaz): spodní hrana pod 850 mm u otevíravého okna, horní hrana pod 1850 mm
   (výhled vestoje), sklon mimo rozsah typu, otvor přes hranu roviny (hřeben, nároží, úžlabí) a dvě okna
-  blíž než 100 mm. Výlez výšky nehlídá. Hranice jsou v projektu (`project.setRoofWindowRules`), převezmou
-  se i ze šablony.
+  blíž než 100 mm. Výlez výšky nehlídá. Hranice změníš v info boxu okna tlačítkem **Meze kontroly**
+  (`project.setRoofWindowRules`); platí pro celý projekt a převezmou se i ze šablony.
 - **Zkontrolovat podlaží** (info box pohledu › *Kontrola*) navíc upozorní na dvě okna v jedné rovině, mezi která se
   nevejde krokev: řekne která, jaká je mezera a kolik je potřeba. Klik je vybere; nic se neposouvá.
 

@@ -64,7 +64,7 @@ sekce **Spád**.
 
 - **Typy vpustí:** *Nový typ* vytvoří V1, V2… (druh jednoúrovňová / dvouúrovňová / vyhřívaná / podtlaková,
   DN). U každé vpusti vyber typ; značka se kreslí u kroužku. Obsah › Výkazy › **Výpis vpustí** sečte kusy
-  podle typů.
+  podle typů. Koš u typu ho smaže; používá-li ho nějaká vpusť, program předem řekne, že zůstane bez typu se svým DN.
 - **Pojistný přepad** (chrlič): *Osadit přepad…* a klik k atice. Do atiky přijde otvor 200 × 100 se spodní
   hranou 50 mm nad povrchem v místě kliku; AI ho bez bodu osadí do nejnižšího místa u atiky. Výkres střechy
   kreslí chrlič přes atiku se šipkou ven. Velikost a výšku změníš jako u otvoru.
@@ -75,7 +75,7 @@ sekce **Spád**.
 - **Kontrola odvodnění** (v sekci Spád, v Kontrole podlaží a dotazem `roof.drainageCheck`): méně než 2 vpusti
   bez přepadu; vpusť blíž než 1 m k atice nebo prostupu; plocha k vpusti nad 250 m² (DN 100, jiné DN úměrně);
   spád pod 1,75 %; úžlabí pod 0,5 %; přepad výš nad nejnižším místem u atik než vytažení hydroizolace.
-  Hranice mění AI příkazem `project.setDrainageRules`.
+  Hranice změníš tlačítkem **Meze kontroly** hned u výsledků (`project.setDrainageRules`); platí pro celý projekt.
 
 ## Vzory skladeb, terasa na terčích a zelená střecha
 

@@ -24,6 +24,12 @@ schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a ob
   **Tažení razítka** ho posune (obrys stojí).
 - **Razítko zpět do místnosti** v info boxu vrátí razítko do bodu uvnitř.
 
+- **Vlastní funkce místností:** pod polem Kategorie klikni na **Upravit funkce**. Funkci přidáš, přejmenuješ, změníš
+  jí barvu a druh plochy nebo ji smažeš; když ji nějaká místnost má, program předem řekne, kolika se to týká.
+- **Podkroví:** u místnosti pod šikminou je v info boxu hranice světlé výšky, od které se plocha počítá. Platí pro
+  celý projekt.
+- **Vlastní barva** místnosti je v info boxu vidět jako *Vlastní vzhled* s tlačítkem **Vrátit podle stylu**.
+
 ## Odkazová čára popisky
 
 Když je místnost malá (WC, komora), dej razítko **vedle** a od něj vede **odkazová čára** do místnosti.
