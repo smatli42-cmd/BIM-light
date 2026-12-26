@@ -4,10 +4,11 @@ import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { panel, split } from '../panel-grid/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { schedulePicture } from '../sheet/schedule-picture.ts';
 import { fixture } from '../testing/fixture.ts';
-import { frameSize } from '../window/describe.ts';
+import { doorPassage, frameSize } from '../window/describe.ts';
 import { viewedType, viewRings } from '../window/outline.ts';
 import { computeSchedule, SCHEDULE_SOURCE_DEFS } from './compute.ts';
 import { scheduleToCsv } from './csv.ts';
@@ -72,6 +73,16 @@ describe('vypis-oken 1: dva výpisy', () => {
     const row = items(DOORS_SCHEDULE).find((r) => r.cells['type'] === 'Dveře s bočním světlíkem');
     expect(Number(row?.cells['passage'])).toBeLessThan(950);
     expect(Number(row?.cells['passage'])).toBeGreaterThan(700);
+    // Ani sklopný nadsvětlík a otevíravý boční díl se nepočítají – projde se jen dveřním křídlem.
+    const door = m.windowTypes[m.openings[elementOf('dvere-1k')]!.fill!.typeId]!;
+    const leaf = split('cols', [panel('door'), panel('turn')], [900, null]);
+    const wide = {
+      ...door,
+      width: 1500,
+      height: 2600,
+      grid: split('rows', [panel('tilt'), leaf], [500, null]),
+    };
+    expect(doorPassage(1500, wide)).toBeLessThan(900);
   });
 });
 
@@ -151,6 +162,19 @@ describe('vypis-oken 6: obrázek odpovídá skutečnosti', () => {
       Math.max(...pts.filter((p) => Math.abs(p.x - x) < 1).map((p) => p.y));
     const [a, b] = [outline(false), outline(true)];
     expect(Math.sign(height(a, 0.4) - height(a, 23.6))).toBe(-Math.sign(height(b, 0.4) - height(b, 23.6)));
+  });
+
+  it(`${T} 6: zrcadlené pevné okno vypadá stejně, zůstává s ostatními na jednom řádku`, () => {
+    const id = elementOf('okno-kulate');
+    const o = m.openings[id]!;
+    const copy = { ...o, id: 'kopie', fill: { ...o.fill!, mirror: true } };
+    const model = { ...m, openings: { ...m.openings, kopie: copy } } as Model;
+    const count = (x: Model) =>
+      computeSchedule(x, WINDOWS_SCHEDULE)
+        .rows.filter((r) => r.cells['mark'] === 'O6')
+        .map((r) => r.cells['count']);
+    expect(count(m)).toHaveLength(1);
+    expect(count(model)).toEqual([Number(count(m)[0]) + 1]);
   });
 
   it(`${T} 6: kulaté a obloukové okno mají oblý obrys, trojdílné tři křídla pod nadsvětlíkem`, () => {

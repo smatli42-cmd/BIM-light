@@ -6,6 +6,7 @@ import type { Drawing, Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { slides, turnsSideways, type Operation } from '../panel-grid/types.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { NO_DIMS, type SchedulePictureSource } from '../schedule/picture.ts';
 import type { SchedulePicture } from '../schedule/types.ts';
@@ -138,7 +139,12 @@ function key(m: Model, id: Id): string {
   const x = pieceOf(m, id);
   if (!x) return '';
   const v = viewedType(x.type, x.fill.mirror, x.width, x.height);
-  return JSON.stringify([x.fill.typeId, v.width, v.height, v.shape, v.grid]);
+  // Závěsy jen tam, kde je na kresbě vidět strana – jinak by dvě stejná pevná okna byla dva řádky.
+  const seen = (k: string, val: unknown) => {
+    const op = (val as { op?: Operation } | null)?.op;
+    return op && !turnsSideways(op) && !slides(op) ? { ...(val as object), hinge: undefined } : val;
+  };
+  return JSON.stringify([x.fill.typeId, v.width, v.height, v.shape, v.grid], seen);
 }
 
 const DIMS = [

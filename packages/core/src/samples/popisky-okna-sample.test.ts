@@ -21,7 +21,7 @@ it('navrh-editor-popisek P3 / ukázka: typy, řádky a odkazová čára oken a d
       "Rámeček s rozměrem: O02 / 900 × 1 200 + čára",
       "Kolečko: O03 + čára",
       "Kolečko: O04",
-      "Šířka / výška: 1 290 / 2 200",
+      "Šířka / výška: 800 / 2 200",
       "Kolečko: D01 + čára (skrytá)",
       "Šířka / výška: 800 / 1 970",
       "Kolečko: D02 + čára (skrytá)",

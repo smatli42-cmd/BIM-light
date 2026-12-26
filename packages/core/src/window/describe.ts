@@ -2,7 +2,7 @@
 // (levé / pravé podle ČSN EN 12519), tvar, rozměr rámu.
 import type { Model } from '../model/types.ts';
 import { describeGrid, panelsOf } from '../panel-grid/edit.ts';
-import { hasSash, turnsSideways } from '../panel-grid/types.ts';
+import { hasSash, slides, turnsSideways, type Operation } from '../panel-grid/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { shapedGrid, viewedType } from './outline.ts';
 import type { OpeningFill, WindowShape, WindowType } from './types.ts';
@@ -30,12 +30,19 @@ export function frameSize(type: WindowType): { width: number; height: number } {
   return { width: type.width - 2 * type.joint, height: type.height - type.joint - bottom };
 }
 
+/** Projde se tudy: dveřní křídla; bez nich (balkonové dveře) křídla otevíravá do strany a posuvná. */
+function isPassage(type: WindowType): (op: Operation) => boolean {
+  const isLeaf = (op: Operation) => op === 'door' || op === 'door-slide';
+  return panelsOf(type.grid).some((p) => isLeaf(p.op)) ? isLeaf : (op) => turnsSideways(op) || slides(op);
+}
+
 /**
- * Průchod dveří = šířka otevíravých křídel mezi zárubní (šablona 900 → 800); pevný boční díl se nepočítá. Bez
- * otevíravého křídla celá šířka mezi zárubní.
+ * Průchod dveří = šířka průchozích křídel mezi zárubní (šablona 900 → 800); boční díl a nadsvětlík se nepočítá.
+ * Bez průchozího křídla celá šířka mezi zárubní.
  */
 export function doorPassage(openingWidth: number, type: WindowType): number {
-  const leaves = shapedGrid(viewedType(type, false, openingWidth)).panels.filter((p) => hasSash(p.panel.op));
+  const passes = isPassage(type);
+  const leaves = shapedGrid(viewedType(type, false, openingWidth)).panels.filter((p) => passes(p.panel.op));
   const xs = leaves.flatMap((p) => p.polygon.map((q) => q.x));
   return xs.length ? Math.max(...xs) - Math.min(...xs) : openingWidth - 2 * type.frame.width;
 }
