@@ -26,7 +26,7 @@ Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírá
 - `remember.ts`, `piece.ts`, `cover.ts` – paměť podle kusu: při posunu jednoho kusu se přepočítají jen on a kusy, kterých
   se dotýká. Test „paměť dává stejný výsledek jako výpočet od začátku“.
 - Styl: `furniture.covered`, `furniture.above`, `furniture.glass`. Data: nepovinné `planOrder` u skříně, předmětu
-  a pracovní desky, `SCHEMA_VERSION` 176. Příkaz `furniture.setPlanOrder`, dotaz `furniture.planCover`.
+  a pracovní desky, `SCHEMA_VERSION` 177. Příkaz `furniture.setPlanOrder`, dotaz `furniture.planCover`.
 
 ## Rychlost (posun jednoho kusu, medián; zatížený počítač, vývojový běh)
 
@@ -56,7 +56,8 @@ Hrany: výběr, přichycení a kóty zakrytého kusu fungují; značky otevírá
 9. **Kulatý a tvarovaný kus** má v Projektu skutečný obrys; dosud se kreslil obdélník kolem něj a zakrývání by na něj
    nesedělo.
 10. **Digestoř** měla čárkovanou čáru napevno v šabloně, teď o ní rozhoduje volba stylu pro horní kusy.
-11. **Formát 176**, ne 178 podle zadání: hlídač dovolí jen +1 proti `main`. Kdo se bude slučovat později, přečísluje.
+11. **Formát 177**, ne 178 podle zadání: hlídač dovolí jen +1 proti `main` (tam je po etapě 7 formát 176). Kdo se bude
+   slučovat později, přečísluje.
 
 ## Zbývá
 
