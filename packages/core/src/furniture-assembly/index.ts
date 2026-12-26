@@ -8,6 +8,8 @@ export {
   pieceAssembly,
 } from './members.ts';
 export { memberMarks, orderedMembers } from './member-order.ts';
+export { ROW_KINDS, rowWidths, type CabinetRowKind } from './row-kinds.ts';
+export { straightRow } from './row-shift.ts';
 export { joinCandidates } from './join-candidates.ts';
 export type { JoinCandidates } from './join-candidates.ts';
 export { assemblyView, boxUnion, piecesAt } from './assembly-view.ts';

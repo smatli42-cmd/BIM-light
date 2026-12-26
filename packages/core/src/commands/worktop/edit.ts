@@ -1,5 +1,6 @@
 // Příkazy pracovní desky (E4e, rozhodnutí uživatele 2026-12-13 „Samostatný prvek“): založení nad skříňkami,
 // úprava (skříňky, přesahy, spoje, tloušťka, materiál) a smazání. Obrys a výška se počítají ze skříněk.
+import { assemblyOfMember } from '../../furniture-assembly/members.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { withCabinets } from '../../worktop/transform.ts';
@@ -9,9 +10,10 @@ import {
   type Worktop,
   type WorktopOverhang,
 } from '../../worktop/types.ts';
+import { assemblyCreate } from '../assembly/edit.ts';
 import { ensureMaterial } from '../cabinet/shared.ts';
 import { S } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
 import {
   checkedCabinets,
   checkedJoints,
@@ -45,18 +47,35 @@ function checkMaterial(m: Model, id: Id | null | undefined) {
   if (id && !m.materials[id]) fail('not-found', `Materiál ${id} neexistuje`);
 }
 
-export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[] }>({
+/** Volné skříňky spojené do nové sestavy (deska se upravuje v jejím editoru); kusy sestavy zůstanou, jak jsou. */
+function gathered(
+  m: Model,
+  ids: readonly Id[],
+  ctx: CommandContext,
+): { model: Model; created: readonly Id[] } {
+  if (ids.some((id) => assemblyOfMember(m, id))) return { model: m, created: [] };
+  const r = assemblyCreate.run(m, { memberIds: [...ids] }, ctx);
+  return { model: r.model, created: r.created ?? [] };
+}
+
+export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[]; assembly?: boolean }>({
   name: 'worktop.create',
   label: 'Pracovní deska',
   description:
     'Nábytek: založí pracovní desku (deska pultu recepce, kuchyňská) přes skříňky cabinetIds (jedna deska přes celou řadu i přes mezery, kuchyň do L ' +
     'z řad různého natočení). Obrys a výška se berou ze skříněk a jdou za nimi; přesah vpředu výchozí 20 mm, ' +
-    'tloušťka 38 mm, materiál LTD dub dekor. joints = spoje mezi kusy. Vrací id desky.',
+    'tloušťka 38 mm, materiál LTD dub dekor. joints = spoje mezi kusy. assembly: true = volné ' +
+    'skříňky se nejdřív samy spojí do nové sestavy (i jediná skříňka), aby šla deska upravit v editoru. Vrací id desky ' +
+    '(a založené sestavy).',
   group: GROUP,
   examples: [{ cabinetIds: ['CABINET_1', 'CABINET_2'], overhang: { front: 30 } }],
-  params: S.object(FIELDS, ['cabinetIds']),
-  run(model, p, ctx) {
-    const { ids, storeyId } = checkedCabinets(model, p.cabinetIds);
+  params: S.object(
+    { ...FIELDS, assembly: { type: 'boolean', description: 'volné skříňky spojit do nové sestavy' } },
+    ['cabinetIds'],
+  ),
+  run(given, p, ctx) {
+    const { ids, storeyId } = checkedCabinets(given, p.cabinetIds);
+    const { model, created } = p.assembly ? gathered(given, ids, ctx) : { model: given, created: [] };
     checkMaterial(model, p.materialId);
     const mat = p.materialId === undefined ? ensureMaterial(model, 'ltd-oak', ctx.newId) : null;
     const m = mat?.model ?? model;
@@ -76,7 +95,7 @@ export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[] }>({
       joints: checkedJoints(p.joints ?? []),
       materialId: mat ? mat.id : (p.materialId ?? null),
     };
-    return { model: putWorktop(m, w), created: [w.id] };
+    return { model: putWorktop(m, w), created: [w.id, ...created] };
   },
 });
 
