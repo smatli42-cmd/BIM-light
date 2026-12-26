@@ -30,8 +30,8 @@ export const CABINET_PANEL_SCENE: Sample = {
   description:
     'Skříňka K1 u levé a šatní skříň A20 u pravé štítové zdi. Klik na skříň › ' +
     'Otevřít editor – Vlastnosti nahradí panel se skupinami (Rozměry, Sokl, Vnitřek, Čela, Vzhled čel, Dolištování, Materiály, Podrobnosti), každá ' +
-    's obrázkem a souhrnem, volby jsou dlaždice s kresbou a názvem; klik do obrázku vybere přihrádku stejně jako ve výkresu. Nahoře Výkres atypu ' +
-    'a Další ▾. Editor 2D, razítko, editor okna a značka předmětu mají stejné záhlaví nebo patičku s Hotovo.',
+    's obrázkem a souhrnem, volby jsou dlaždice s kresbou a názvem; klik do obrázku vybere přihrádku stejně jako ve výkresu. Nahoře ' +
+    'je Další ▾. Editor 2D, razítko, editor okna a značka předmětu mají stejné záhlaví nebo patičku s Hotovo.',
   build(c) {
     attic(c);
     mockCabinet(c);
