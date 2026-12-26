@@ -188,7 +188,7 @@
 .cab-r7-panel .cm-b.hlavni {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-weight: 600;
 }
 .cab-r7-panel .cm-b.ful {
