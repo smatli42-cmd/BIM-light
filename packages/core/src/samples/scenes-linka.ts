@@ -36,7 +36,7 @@ function corner(c: SampleContext): void {
   const side = [0, 600].map(
     (y) =>
       c.run('cabinet.createFromTemplate', {
-        ...{ template: 'kitchen-base', storeyId: c.storeyId, point: vec(2500, 560 - y), angle: 270 },
+        ...{ template: 'kitchen-base', storeyId: c.storeyId, point: vec(1940, -y), angle: 270 },
         ...{ width: 600, depth: 560, height: 862 },
       })[0],
   );
