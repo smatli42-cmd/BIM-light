@@ -7,6 +7,7 @@ import {
   cabinetHandles,
   cabinetLegs,
   cabinetRails,
+  customHandleOutlines,
   fittingItemBoxes,
   railPieceBox,
   railPieces,
@@ -22,6 +23,7 @@ import {
   type DoorHinge,
   type FrontStyleSpec,
   type Model,
+  type PlanePolygon,
   type Vec2,
 } from '@bim-light/core';
 
@@ -33,6 +35,13 @@ export interface Rect {
   readonly z1: number;
 }
 
+export interface ElevHandle {
+  readonly kind: CabinetHandleKind;
+  readonly box: Rect | null;
+  /** Skutečné obrysy vlastní úchytky (soustružený knoflík = kruh); vestavěná je nemá. */
+  readonly outlines: readonly PlanePolygon[];
+}
+
 export interface ElevFront extends Rect {
   readonly id: string;
   /** Pořadí přihrádky, které čelo patří; −1 = nezávislé čelo nebo ruční dílec. */
@@ -41,7 +50,7 @@ export interface ElevFront extends Rect {
   readonly hinge?: DoorHinge;
   readonly drawer: boolean;
   readonly style: FrontStyleSpec;
-  readonly handle?: { readonly kind: CabinetHandleKind; readonly box: Rect | null };
+  readonly handle?: ElevHandle;
 }
 
 export interface ElevSpace extends Rect {
@@ -120,7 +129,7 @@ function frontsOf(model: Model, c: Cabinet, keys: readonly string[]): ElevFront[
       ...(b.role === 'door' && { hinge: b.hinge ?? 'left' }),
       drawer: b.role === 'drawerFront',
       style: frontStyleOf(model, c, b) ?? { kind: 'solid' },
-      ...(h && { handle: { kind: h.kind, box: h.box && rect(h.box) } }),
+      ...(h && { handle: { kind: h.kind, box: h.box && rect(h.box), outlines: customHandleOutlines(h) } }),
     };
   });
 }

@@ -19,7 +19,12 @@ export function CustomHandlePic({ m, templateId }: { m: Model; templateId: strin
     <Pic w={W} h={50}>
       <Face r={r} style={SOLID} k={0.25} />
       {v.outlines.map((o, i) => (
-        <polygon key={i} points={o.map(pt).join(' ')} class="d-hlf" />
+        <path
+          key={i}
+          d={[o.outer, ...o.holes].map((ps) => `M${ps.map(pt).join(' ')}Z`).join('')}
+          fill-rule="evenodd"
+          class="d-hlf"
+        />
       ))}
     </Pic>
   );

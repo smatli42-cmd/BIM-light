@@ -2,11 +2,14 @@
 // šablony jako u J5: x = šířka madla, y = délka podél čela, z = odstup od líce ven. Svisle: y míří nahoru;
 // vodorovně: y míří doprava a x dolů. Tělesa dělá společný převod dílů nábytku (item/shape-solids.ts).
 import type { Vec3 } from '../covering/frame.ts';
-import { shapeSolids } from '../item/shape-solids.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import { prismsOf, shapeSolids } from '../item/shape-solids.ts';
 import type { ItemShape } from '../item/types.ts';
-import type { MeshPlacement } from '../mesh/index.ts';
+import { meshSilhouette, type MeshPlacement, type MeshView } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
+import { convexHull } from './sheet-hull.ts';
 import type { CabinetSolid } from './solids.ts';
 
 /** Tvar vlastního madla na čele; `flat` = vodorovně. */
@@ -53,4 +56,29 @@ export function customHandleSolids(
     materialId: (role) => mats[role] ?? null,
     boardId: () => id,
   }).map((x) => (x.mesh ? x : { ...x, whole: x.key.replace(/#.*$/, '') }));
+}
+
+const FRONT: MeshView = { flat: (p) => ({ x: p.x, y: p.y }), depth: (p) => -p.z };
+
+/** Skutečné obrysy dílů madla zepředu v soustavě šablony (rotace je kruh, ne čtverec obalu). */
+export const shapeFrontOutlines = (shape: ItemShape): PlanePolygon[] =>
+  shape.boxes.flatMap((b) =>
+    b.mesh
+      ? meshSilhouette(b.mesh, FRONT)
+      : prismsOf(b).map((p) => ({ outer: convexHull([...p.a, ...p.b].map(FRONT.flat)), holes: [] })),
+  );
+
+/** Obrysy vlastního madla na čele v pohledu zepředu (x po šířce skříně, y = výška, mm); vestavěná úchytka žádné. */
+export function customHandleOutlines(h: {
+  readonly box: LocalBox | null;
+  readonly custom?: HandleShape;
+}): PlanePolygon[] {
+  const { box, custom } = h;
+  if (!box || !custom) return [];
+  const ring = (r: readonly Vec2[]) =>
+    r.map((q) => {
+      const p = toLocal(box, custom.flat, { ...q, z: 0 });
+      return { x: p.x, y: p.z };
+    });
+  return shapeFrontOutlines(custom.shape).map((o) => ({ outer: ring(o.outer), holes: o.holes.map(ring) }));
 }

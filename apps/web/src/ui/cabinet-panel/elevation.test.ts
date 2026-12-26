@@ -1,6 +1,6 @@
 // Obrázky panelu skříně podle schválené makety var. A: kreslí se z dílců jádra (žádné ruční obrázky) –
 // obdélníky čel, polic a přihrádek, úchytky, kování; a Vlastnosti (info box) při otevřeném editoru skříně.
-import { cabinetHandles, boardBox, type Id } from '@bim-light/core';
+import { boardBox, buildSample, cabinetHandles, findSample, sequentialIds, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { openCabinetEditor } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
@@ -70,6 +70,20 @@ describe('obrázky panelu skříně R7', () => {
   it(`${P}: souhrn kování sečte panty a výsuvy`, () => {
     const { c } = mock();
     expect(fittingsText(c())).toBe('4 panty, 3 výsuvy');
+  });
+});
+
+describe('nález koordinátora 2026-12-26: úchytka zepředu skutečným obrysem', () => {
+  it('nález 2026-12-26: soustružený knoflík H1 je v pohledu Čelo kruh Ø 32, vestavěné madlo obrys nemá', () => {
+    const m = buildSample(findSample('vyklopy-nohy')!, sequentialIds());
+    const h1 = Object.values(m.cabinets).find((x) => x.mark === 'H1')!;
+    const h = cabinetElevation(m, h1).fronts[0]!.handle!;
+    const [x, z] = [(h.box!.x0 + h.box!.x1) / 2, (h.box!.z0 + h.box!.z1) / 2];
+    const radii = h.outlines.flatMap((o) => o.outer.map((p) => Math.hypot(p.x - x, p.y - z)));
+    expect(radii.length).toBeGreaterThan(11);
+    for (const r of radii) expect(Math.abs(r - 16)).toBeLessThan(0.2);
+    const { s, c } = mock();
+    expect(cabinetElevation(s.model, c()).fronts.every((f) => f.handle?.outlines.length === 0)).toBe(true);
   });
 });
 

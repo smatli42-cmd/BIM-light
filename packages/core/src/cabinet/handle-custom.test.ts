@@ -6,7 +6,9 @@ import type { Vec3 } from '../covering/frame.ts';
 import { FLAT_PROFILE, ROUND_STIRRUP } from '../item-template/example-handles.ts';
 import { fixture } from '../testing/fixture.ts';
 import { customHandleTemplateId, frontHandleTemplates, handleFrontView } from './handle-custom-list.ts';
-import { cabinetFittings } from './handles.ts';
+import { cabinetFittings, cabinetHandles } from './handles.ts';
+import { customHandleOutlines } from './handle-custom.ts';
+import { drawSection } from '../section/draw.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -145,6 +147,58 @@ describe(`${P}: nabídka úchytek`, () => {
     const v = handleFrontView(f.model, tplId);
     expect(v).toMatchObject({ w: 12, h: 140 });
     expect(v.outlines.length).toBeGreaterThanOrEqual(3);
-    expect(v.outlines.every((o) => o.length >= 3)).toBe(true);
+    expect(v.outlines.every((o) => o.outer.length >= 3)).toBe(true);
+  });
+});
+
+/** Soustružený knoflík Ø 32: rotace kolem osy z čela ven (síť, ne hranoly). */
+const TURNED = {
+  ...{ name: 'Knoflík', markPrefix: 'UC', function: 'hardware', mounts: ['front'], params: [] },
+  roles: [{ key: 'metal', label: 'Kov' }],
+  parts: [
+    {
+      ...{ id: 'k', name: 'Knoflík', role: 'metal', x: '16', y: '16', z: '0' },
+      shape: { kind: 'revolve', axis: 'z', profile: { points: [[0, 0], [8, 0], [8, 12], [16, 24], [0, 26]] } }, // prettier-ignore
+    },
+  ],
+};
+
+/** Všechny body obrysu leží na kruhu Ø 32 (dílky kruhu do 0,2 mm). */
+const isRound = (ring: readonly { x: number; y: number }[]) => {
+  const mid = (k: 'x' | 'y') => (Math.min(...ring.map((p) => p[k])) + Math.max(...ring.map((p) => p[k]))) / 2;
+  const [x, y] = [mid('x'), mid('y')];
+  return ring.length > 11 && ring.every((p) => Math.abs(Math.hypot(p.x - x, p.y - y) - 16) < 0.2);
+};
+
+describe('nález koordinátora 2026-12-26: soustružený knoflík je zepředu kruh', () => {
+  it('nález 2026-12-26: obrys na čele, dlaždice i pohled na fasádu skříně kreslí kruh, ne čtverec', () => {
+    const { f, id, c } = kitchen();
+    const [tpl] = f.run('itemTemplate.create', { definition: TURNED });
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], handle: { template: tpl } });
+    expect(handleFrontView(f.model, tpl as string).outlines.map((o) => isRound(o.outer))).toEqual([true]);
+    const [h] = cabinetHandles(c(), f.model);
+    const [own] = h ? customHandleOutlines(h) : [];
+    expect(own && isRound(own.outer)).toBe(true);
+    expect(Math.min(...(own?.outer ?? []).map((p) => p.x))).toBeCloseTo(h?.box?.x ?? 0, 1);
+    expect(Math.max(...(own?.outer ?? []).map((p) => p.y))).toBeCloseTo((h?.box?.z ?? 0) + 32, 1);
+    const [sid] = f.run('section.create', { start: vec(-500, -300), end: vec(1500, -300), depth: 2000 });
+    // Pohledové hrany kreslí po úsecích: všechny v místě knoflíku leží dohromady na kruhu.
+    const mid = { x: 500 + (h?.box?.x ?? 0) + 16, y: (h?.box?.z ?? 0) + 16 };
+    const near = (p: { x: number; y: number }) => Math.hypot(p.x - mid.x, p.y - mid.y) < 24;
+    const edges = drawSection(f.model, sid as string).primitives.flatMap((p) =>
+      p.kind === 'line' && p.source.role === 'pohledová hrana' && p.points.every(near) ? p.points : [],
+    );
+    expect(isRound(edges)).toBe(true);
+  });
+
+  it('nález 2026-12-26: vodorovný třmen má obrys položený a stejně velký jako jeho obal', () => {
+    const { f, id, typeId, c } = kitchen();
+    f.run('cabinet.setSpace', { cabinetId: id, path: [], handle: { typeId } });
+    f.run('cabinet.setHandle', { cabinetId: id, path: [], orient: 'horizontal' });
+    const [h] = cabinetHandles(c(), f.model);
+    const pts = h ? customHandleOutlines(h).flatMap((o) => o.outer) : [];
+    const span = (k: 'x' | 'y') => Math.max(...pts.map((p) => p[k])) - Math.min(...pts.map((p) => p[k]));
+    expect([Math.round(span('x')), Math.round(span('y'))]).toEqual([140, 12]);
+    expect(Math.min(...pts.map((p) => p.x))).toBeCloseTo(h?.box?.x ?? 0, 1);
   });
 });

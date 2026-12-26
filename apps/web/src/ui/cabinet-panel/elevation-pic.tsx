@@ -7,7 +7,7 @@ import { useId } from 'preact/hooks';
 import type { FrontCut } from '../cabinet-editor/solid-shapes.ts';
 import { R, L, type Px } from './draw.tsx';
 import { Face, PlacedHandle, Swing } from './face-pic.tsx';
-import type { ElevFront, Elevation, Rect } from './elevation.ts';
+import type { ElevFront, ElevHandle, Elevation, Rect } from './elevation.ts';
 
 /** Umístění skříně v obrázku: levý dolní roh a bodů na mm. */
 export interface Place {
@@ -115,6 +115,31 @@ function Inside({ e, at, sel, hl }: { e: Elevation; at: Place; sel: Picked; hl: 
   );
 }
 
+/** Nejmenší čitelná velikost vlastní úchytky (body obrázku). */
+const MIN_OWN = 4;
+
+/** Úchytka na čele: vlastní šablona skutečným obrysem (malý zvětší kolem středu), vestavěná svou značkou. */
+function Handle({ h, at }: { h: ElevHandle; at: Place }) {
+  if (!h.box) return null;
+  const r = toPx(at, h.box);
+  if (!h.outlines.length) return <PlacedHandle kind={h.kind} r={r} k={at.k} />;
+  const s = Math.max(1, MIN_OWN / Math.max(r.w, r.h));
+  const [cx, cy] = [(h.box.x0 + h.box.x1) / 2, (h.box.z0 + h.box.z1) / 2];
+  const grown = (ps: readonly Vec2[]) => ps.map((p) => ({ x: cx + (p.x - cx) * s, y: cy + (p.y - cy) * s }));
+  return (
+    <>
+      {h.outlines.map((o, i) => (
+        <path
+          key={i}
+          class="d-hd"
+          fill-rule="evenodd"
+          d={[o.outer, ...o.holes].map((ps) => `M${polyPx(at, grown(ps))}Z`).join('')}
+        />
+      ))}
+    </>
+  );
+}
+
 /** S čely: otevřená přihrádka ukáže desky korpusu (hrany tloušťky boků, dna a stropu) a police, čela je
  *  zakryjí (plné výplně); vybraná přihrádka je modře. */
 function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: boolean }) {
@@ -132,7 +157,7 @@ function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: bo
           <g key={f.id}>
             <Face r={r} style={f.style} k={at.k} on={hl && (!sel || sel.includes(f.space))} />
             {p.mark && f.hinge && <Swing r={r} hinge={f.hinge} />}
-            {f.handle?.box && <PlacedHandle kind={f.handle.kind} r={toPx(at, f.handle.box)} k={at.k} />}
+            {f.handle && <Handle h={f.handle} at={at} />}
           </g>
         );
       })}

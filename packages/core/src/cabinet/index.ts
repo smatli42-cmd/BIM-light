@@ -41,6 +41,7 @@ export * from './edge-drag.ts';
 export * from './handles.ts';
 export * from './handle-type.ts';
 export * from './handle-custom-list.ts';
+export { customHandleOutlines } from './handle-custom.ts';
 export {
   fittedPart,
   libraryInProject,
