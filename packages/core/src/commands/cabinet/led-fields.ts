@@ -19,10 +19,7 @@ export const LED_SCHEMA: Record<string, JsonSchema> = {
     ),
   ),
   offset: orNull(
-    S.number(
-      'LED pásek: mezera od hrany k profilu (mm, výchozí 25); nohy, kolečka a podnož: mezera od kraje dna (z AI 20)',
-      { minimum: 0, maximum: 2000 },
-    ),
+    S.number('LED pásek: mezera od hrany k profilu (mm, výchozí 25)', { minimum: 0, maximum: 2000 }),
   ),
   ends: orNull(S.number('LED pásek: mezera na obou koncích (mm, výchozí 20)', { minimum: 0, maximum: 2000 })),
   recessed: orNull({
@@ -31,7 +28,6 @@ export const LED_SCHEMA: Record<string, JsonSchema> = {
   }),
 };
 
-const FEET: readonly FittingKind[] = ['foot', 'caster', 'base'];
 /** Pole ostatního kování, která pásek nemá – délku bere od desky. */
 const NOT_LED = ['count', 'x', 'z', 'spacing', 'length', 'height'];
 
@@ -47,7 +43,7 @@ export function checkLedKeys(kind: FittingKind, p: Record<string, unknown>): voi
       );
     return;
   }
-  const bad = given(['edge', 'ends', 'recessed', ...(FEET.includes(kind) ? [] : ['offset'])]);
+  const bad = given(['edge', 'offset', 'ends', 'recessed']);
   if (bad.length) fail('invalid-params', `${bad.join(', ')}: ${FITTING_NAMES[kind]} tato pole nemá`);
 }
 

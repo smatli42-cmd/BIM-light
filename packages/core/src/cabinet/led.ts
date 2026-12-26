@@ -7,7 +7,7 @@ import type { CabinetFitting } from './fittings.ts';
 import type { Board, Cabinet } from './types.ts';
 import { UPHOLSTERY_SIDES, type UpholsterySide } from './upholstery-types.ts';
 
-/** Pole LED pásku v `CabinetFitting`; `offset` má i noha z AI a podnož (mezera od kraje dna). */
+/** Pole LED pásku v `CabinetFitting`. */
 export interface LedFields {
   /** Hrana desky, podél které pásek vede; chybí = přední, u desky po čele horní. */
   readonly edge?: UpholsterySide;

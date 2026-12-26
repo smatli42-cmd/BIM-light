@@ -95,6 +95,22 @@ Vyzkoušej ve scéně [Klik na desku](ukazka:menu-desky). Desku nemusíš vybír
 - **Kolečka, Viditelné nožky** ve skupině *Sokl a nohy* nahradí sokl. Skříň zůstane stejně vysoká a police, výřezy
   i háčky zůstanou, kde byly.
 
+## Výklop, LED pásek, nohy z AI
+
+Tyhle věci zatím umí AI (slovy) a příkazy, tlačítka v panelu přibudou. Vyzkoušej ve scéně
+[Výklop, LED, nohy z AI](ukazka:vyklopy-nohy).
+
+- **Výklop nahoru a sklopná dvířka:** závěs čela je nahoře nebo dole. Značka v pohledu jde z rohů u závěsů k úchytce,
+  v půdorysu je čárkovaně obrys otevřeného křídla. Úchytka je vodorovně naproti závěsům, ve výpisu přibude výklopné
+  kování nebo vzpěra. Kontrola ohlásí kus nebo stěnu, do které otevírané křídlo narazí.
+- **LED pásek:** v hliníkovém profilu pod policí, pod dnem, na stropu nebo na boku. Délku má podle desky a se šířkou
+  skříně se změní sám; výchozí je 25 mm od přední hrany. Jde i zapustit. Do legendy elektro nepatří.
+- **Nohy a podnož z AI** pod skříní, lavicí i celou sestavou: kuželová a vlásenková noha a ližiny jsou hotové, jiné
+  vymodeluje AI. Výška kusu zůstane, zmenší se korpus. Společný sokl sestavy přitom zmizí.
+- **Šikmé a kuželové nohy stolu:** sklon ve stupních a šířka u podlahy. Pata stojí na místě, vršek se nakloní ke středu
+  stolu. Noha stolu může být i z AI; nakreslí se levá přední, ostatní jsou její zrcadla.
+- **Úchytka z AI** může být i soustružená, z ohnuté trubky nebo s otvorem.
+
 ## Čalouněný panel, sedák a díly rukou
 
 Vyzkoušej ve scéně [Čalouněný panel](ukazka:calouneny-panel).

@@ -177,6 +177,19 @@ a sestavu popisují tabulky u etap 4 a 6, vybranou desku tabulka u etapy 3.
 | **Lavice, pult:** skupiny skříně | tytéž skupiny, navíc míry sedu a pultu nahoře v Nastavit |
 | **Volná deska, police:** skupiny skříně psaly „nemá korpus“ | jen skupiny, které na desku jdou |
 
+## Etapa 7 – jádro (26. 12. 2026): výklop, LED, nohy z AI, šikmé nohy, úchytka
+
+Jen jádro a příkazy, ovládání v panelu přijde zvlášť. Formát dat 176, ukázka `?ukazka=vyklopy-nohy`.
+
+- **Dvířka:** `hinge` má i `top` a `bottom` (`cabinet/flap.ts` pohyb a značky, `flap-clash.ts` náraz při otevírání).
+- **LED:** druh kování `led` (`cabinet/led.ts`), pole `side`, `edge`, `offset`, `ends`, `recessed`; délka se neukládá.
+- **Nohy a podnož mimo stůl:** uložení šablony `leg`, kování `foot` s typem a `base` (`cabinet/custom-feet.ts`);
+  `cabinet.setUnderside` s `part` a odstupy `front`, `rear`, `side` (u tvaru z AI ke kraji tvaru), celá sestava `assembly.setUnderside`.
+- **Nohy stolu:** `legTilt`, `legTip`, `legTypeId`, u jedné nohy `tilt`, `tip`, `typeId` (`cabinet/table-leg-shape.ts`);
+  `cabinet.setTableLeg` s `tilt`, `tip`, `part`. Dílec šikmé nohy má `level` (vodorovné konce) a `taper`.
+- **Vzory knihovny:** `turned-leg` kuželová noha, `hairpin-leg` vlásenková noha, `sled-base` ližiny.
+- **Úchytka z AI:** rotace, trubka, přechod i odečítání; zákaz ve `furniture-part.ts` zmizel.
+
 ### Jak přidat další etapu
 
 1. Funkce už v katalogu je; dokud nemá cíl, panel ji neukáže. Přidej cíl do `targets-*.ts`.
@@ -325,6 +338,22 @@ Zapnutí:
 - **Z-4** Dvojklik na kus v seznamu sestavy ho otevře, i když první klik přepne na Nastavit.
 - **Z-6** Police se stejným rozpětím mají nahoře v panelu jednu hlášku („Police d7, d8: rozpětí…“), dřív jich čtyři
   zabraly půl panelu. *Uložit do knihovny…* v hlavě editoru je běžné tlačítko.
+
+Etapa 7:
+
+- **E7-1 Značka výklopu:** čáry vedou z rohů u závěsů a vrchol je u úchytky, stejně jako u dvířek s pantem na boku
+  (pokyn uživatele 11. 12. 2026). Zadání etapy psalo vrchol u pantů; to je zvyk některých jiných zemí a kresba by si
+  odporovala. Půdorys: čárkovaný obrys otevřeného křídla jako u sklopného okna, řez: dráha otevření.
+- **E7-2 Výklop** se otevře o 90° a horní hranou zůstane ve výšce skříňky. Závěsů 2 až 5 podle šířky, k tomu jedna sada
+  výklopného kování (dole pár vzpěr). Druh kování (zdvih, skládací výklop) se nerozlišuje.
+- **E7-3 LED** je pod policí 25 mm od přední hrany (praxe: 20 až 30 mm, aby svítil na obsah a nebyl vidět), profil
+  17 × 8 mm, od konců 20 mm. Zapuštěný má vidět jen lem 1 mm; drážka se do desky nefrézuje.
+- **E7-4 Noha z AI** se kreslí jako levá přední, pravé a zadní jsou zrcadla. Výška kusu stojí: šablona s pevnou výškou
+  změní korpus skříně, u stolu se odmítne s vysvětlením.
+- **E7-5 Šikmá noha stolu:** pata stojí na zadaném místě, vršek jde ke středu stolu po úhlopříčce; noha tak nečouhá z desky.
+  Šířka u podlahy se zadává v mm. Luby jdou k posunutým vrškům.
+- **E7-6 Sestava na nohách** smaže společný sokl ve stejném kroku Zpět; vrátí ho *Společné díly › Sokl*.
+- **E7-7 Náraz otevřeného křídla** se hlídá jen u výklopu a sklopných dvířek, proti kusům a stěnám.
 
 ## Maketa × program (1366 × 768)
 
