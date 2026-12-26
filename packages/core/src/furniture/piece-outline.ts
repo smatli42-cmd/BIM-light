@@ -1,7 +1,7 @@
 // Obrys kusu nábytku na výkrese, kde popiska leží: půdorys = obrys skříně / předmětu (i natočený), řez a pohled
 // = obal průmětu jeho těles (u, z). Podle obrysu se pozná, jestli je kolečko popisky mimo kus.
 import { cabinetSolids } from '../cabinet/solids.ts';
-import { at } from '../cabinet/section.ts';
+import { at } from '../cabinet/section-place.ts';
 import { convexHull } from '../cabinet/sheet-hull.ts';
 import type { DraftOwner } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';

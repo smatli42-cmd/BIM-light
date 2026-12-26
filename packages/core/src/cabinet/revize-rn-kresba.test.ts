@@ -5,7 +5,7 @@ import { boardLabelAt } from './board-label.ts';
 import { drawCabinetEditorView } from './editor-view.ts';
 import { expandPath } from './part-path.ts';
 import { cabinetParts } from './parts.ts';
-import { onSheet } from './section.ts';
+import { onSheet } from './section-place.ts';
 import { cabinetSolids } from './solids.ts';
 import { dimFromView, userDims, viewMap } from './user-dims.ts';
 import { dimSegments } from './dim-anchors.ts';

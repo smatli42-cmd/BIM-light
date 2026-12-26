@@ -6,7 +6,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { effectiveFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
-import { inFront, onSheet, sectionCabinets } from './section.ts';
+import { sectionCabinets } from './section.ts';
+import { inFront, onSheet } from './section-place.ts';
 import { cabinetSolids } from './solids.ts';
 
 /**

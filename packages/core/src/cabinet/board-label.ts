@@ -7,7 +7,8 @@ import type { Model } from '../model/types.ts';
 import { effectiveFrame } from '../section/frame.ts';
 import { boardMaterialId } from './materials.ts';
 import { ROLE_NAMES } from './roles.ts';
-import { onSheet, sectionCabinets } from './section.ts';
+import { sectionCabinets } from './section.ts';
+import { onSheet } from './section-place.ts';
 import { cabinetSolids } from './solids.ts';
 import type { BoardRole } from './types.ts';
 

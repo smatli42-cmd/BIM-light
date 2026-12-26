@@ -46,7 +46,7 @@ import { withoutWallSeams } from './wall-seams.ts';
 import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
-import { drawCabinetSectionMarks } from '../cabinet/section.ts';
+import { drawCabinetSectionMarks } from '../cabinet/section-marks.ts';
 import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
 import { drawingTerrain } from '../terrain/drawing/index.ts';
