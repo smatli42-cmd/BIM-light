@@ -149,6 +149,28 @@ describe(`${M}: pracovní deska`, () => {
     expect(cutoutClick(r.s, r.id, 'plan', { x: 900, y: 300 })).toBe(false);
   });
 
+  it(`${M}: Zpět vrátí desku s nástrojem Výřez v ruce: další klik ho odloží a platí zase pro výběr`, () => {
+    const r = rig();
+    r.show('deska', 'pridat');
+    r.click('cm-fn-vyrez');
+    r.s.run('worktop.delete', { worktopIds: [r.top] });
+    expect(cutoutClick(r.s, r.id, 'plan', { x: 900, y: 300 })).toBe(false);
+    expect(asmToolHint(r.id)).toBeNull();
+  });
+
+  it(`${M}: deska nad volnou skříňkou bez sestavy (od AI) se otevře a sestava vznikne`, () => {
+    const s = new Session();
+    const storeyId = Object.keys(s.model.storeys)[0] as Id;
+    const at = { template: 'kitchen-base', storeyId, point: { x: 0, y: 0 } };
+    const made = s.run('cabinet.createFromTemplate', at);
+    const c = must(s.model.cabinets[made.ok ? (made.created[0] as Id) : '']);
+    s.run('worktop.create', { cabinetIds: [c.id] });
+    openCabinetEditor(s, c.id);
+    must(TARGETS.pracDeska).run({ s, c });
+    const a = must(Object.values(s.model.furnitureAssemblies)[0]);
+    expect(asmKind(s, a)).toBe('deska');
+  });
+
   it(`${M}: jediná skříňka dostane desku i sestavu jedním krokem a otevře se editor sestavy`, () => {
     const s = new Session();
     const storeyId = Object.keys(s.model.storeys)[0] as Id;

@@ -182,6 +182,84 @@ describe(`${M}: Kusy – pořadí a nová skříňka`, () => {
   });
 });
 
+describe(`${M}: kontrola rozdílu – rohy desky a horní řada`, () => {
+  it(`${M}: zaoblené rohy drží na svém vrcholu po změně délky, hloubky, šířky kusu i po nové skříňce`, () => {
+    const k = kitchen({ width: 2400, upper: false });
+    const id = k.a().id;
+    const list = () => worktopCornerPoints(k.f.model, k.top());
+    const right = () =>
+      list()
+        .filter((c) => c.radius)
+        .map((c) => [Math.round(c.at.x), c.radius]);
+    // Oba pravé rohy: přední R80, zadní R40.
+    const [front, back] = list()
+      .filter((c) => c.at.x > 2000)
+      .sort((p, q) => p.at.y - q.at.y);
+    k.f.run('worktop.setCorners', {
+      worktopId: k.top().id,
+      corners: [
+        { at: front!.at, radius: 80 },
+        { at: back!.at, radius: 40 },
+      ],
+    });
+    const both = (x: number) =>
+      expect(right().sort((p, q) => p[1]! - q[1]!)).toEqual([
+        [x, 40],
+        [x, 80],
+      ]);
+    both(2400);
+    k.f.run('assembly.setSize', { assemblyId: id, width: 2600 });
+    both(2600);
+    k.f.run('assembly.setSize', { assemblyId: id, depth: 620 });
+    both(2600);
+    k.f.run('assembly.addCabinet', { assemblyId: id });
+    both(3200);
+    k.f.run('assembly.setSize', { assemblyId: id, memberId: k.made[1], width: 500 });
+    both(3100);
+    k.f.run('assembly.addCabinet', { assemblyId: id, nextTo: k.made[1], side: 'left' });
+    both(3100);
+  });
+
+  it(`${M}: horní skříňka jde do horní řady a spodní dolů, ať je vybraný kterýkoli kus`, () => {
+    const k = kitchen({ width: 1800 });
+    const [low, up] = [k.made[3]!, k.made[6]!];
+    const add = (template: string, nextTo?: string) => {
+      const [id] = k.f.run('assembly.addCabinet', {
+        assemblyId: k.a().id,
+        template,
+        ...(nextTo && { nextTo }),
+      });
+      return k.f.model.cabinets[id!]!;
+    };
+    expect(add('kitchen-upper', low)).toMatchObject({ elevation: 1450, corpus: { depth: 320, plinth: 0 } });
+    expect(k.top().cabinetIds).toHaveLength(3);
+    expect(add('kitchen-base', up)).toMatchObject({ elevation: 0, corpus: { depth: 560, plinth: 100 } });
+    expect(k.top().cabinetIds).toHaveLength(4);
+  });
+
+  it(`${M}: linka bez horních skříněk dostane první nad vybraný kus, zády v téže rovině`, () => {
+    const k = kitchen({ width: 1800, upper: false });
+    const [id] = k.f.run('assembly.addCabinet', {
+      ...{ assemblyId: k.a().id, template: 'kitchen-upper', nextTo: k.made[2] },
+    });
+    const c = k.f.model.cabinets[id!]!;
+    expect(c).toMatchObject({ elevation: 1450, corpus: { depth: 320 } });
+    expect([k.x(id!), Math.round(c.position.y) + 320]).toEqual([600, 20560]);
+    expect(k.top().cabinetIds).toHaveLength(3);
+  });
+
+  it(`${M}: výška jedné desky nemění skříňky pod druhou deskou`, () => {
+    const k = kitchen({ width: 1800, upper: false });
+    const [, a, b, c] = k.made as string[];
+    k.f.run('worktop.delete', { worktopIds: [k.top().id] });
+    const [work] = k.f.run('worktop.create', { cabinetIds: [a, b] });
+    const [bar] = k.f.run('worktop.create', { cabinetIds: [c] });
+    k.f.run('assembly.setSize', { assemblyId: k.a().id, worktopId: bar, height: 1100 });
+    const z = (id: string) => Math.round(worktopGeometry(k.f.model, k.f.model.worktops[id]!)!.z1);
+    expect([z(work!), z(bar!)]).toEqual([900, 1100]);
+  });
+});
+
 describe(`${M}: pracovní deska na jediné skříňce`, () => {
   it(`${M}: sestava vznikne sama a jeden krok Zpět vrátí obojí`, () => {
     const f = fixture();

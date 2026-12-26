@@ -14,6 +14,7 @@ import { cabinetCreateFromTemplate } from '../cabinet/kit.ts';
 import { cabinetOf, putCabinet } from '../cabinet/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { carryCorners } from '../../worktop/corner-points.ts';
 import { putWorktop } from '../worktop/shared.ts';
 import { withMemberMarks } from '../../furniture-assembly/follow.ts';
 import { assemblyAddMember } from './edit.ts';
@@ -37,6 +38,37 @@ interface AddIn {
   width?: number;
   nextTo?: Id;
   side?: 'left' | 'right';
+}
+
+/**
+ * Kus, podle kterého se nová skříňka postaví: horní patří do horní řady, ostatní dolů. Je-li `near` v druhé řadě, vezme
+ * se nejbližší kus té správné; null = taková řada v sestavě není.
+ */
+function neighbour(m: Model, a: FurnitureAssembly, near: Cabinet, upper: boolean): Cabinet | null {
+  if (rowOf(m, near) > 1 === upper) return near;
+  const mid = (c: Cabinet) => {
+    const k = cabinetBox(c);
+    return toPlan(cabinetFrame(m, c), k.x + k.dx / 2, k.y + k.dy);
+  };
+  const p = mid(near);
+  const far = (c: Cabinet) => Math.hypot(mid(c).x - p.x, mid(c).y - p.y);
+  const row = rowMembers(m, a, upper ? 'upper' : 'lower').filter((c) => rowOf(m, c) > 1 === upper);
+  return row.sort((q, r) => far(q) - far(r))[0] ?? null;
+}
+
+/** První skříňka chybějící řady: nad (pod) kusem `near`, zády v téže rovině, výška a hloubka ze šablony. */
+function placeAlone(m: Model, near: Cabinet, p: { template: string; width: number }, ctx: CommandContext) {
+  const t = CABINET_TEMPLATES.find((x) => x.key === p.template);
+  const [f, k] = [cabinetFrame(m, near), cabinetBox(near)];
+  const made = cabinetCreateFromTemplate.run(
+    m,
+    {
+      ...{ template: p.template, storeyId: near.storeyId, width: p.width, elevation: t?.elevation ?? 0 },
+      ...{ point: toPlan(f, k.x, k.y + k.dy - (t?.depth ?? k.dy)), angle: near.angle, status: near.status },
+    },
+    ctx,
+  );
+  return { model: made.model, id: made.created?.[0] as Id };
 }
 
 /** Skříňka ze šablony na levé hraně `x0` volného místa: výška, hloubka, sokl a zadní líc podle souseda. */
@@ -73,7 +105,8 @@ export const assemblyAddCabinet = defineCommand<AddIn>({
     'Vloží do sestavy assemblyId novou skříňku ze šablony template vedle kusu nextTo (výchozí poslední spodní) na stranu ' +
     'side (left / right při pohledu na čela, výchozí right). Výšku, hloubku a sokl vezme od souseda, kusy za ní se ' +
     'odsunou o šířku width (výchozí ze šablony), pracovní deska souseda se protáhne přes ni i s výřezy a spoji. ' +
-    'Bez template: vedle horní skříňky horní, v kuchyni spodní, jinak s dvířky. Vrací id skříňky.',
+    'Bez template: vedle horní skříňky horní, v kuchyni spodní, jinak s dvířky. Šablona kitchen-upper jde vždy do ' +
+    'horní řady (nejbližší kus; když řada chybí, nad kus nextTo), ostatní do spodní. Vrací id skříňky.',
   group: GROUP,
   examples: [{ assemblyId: 'ASSEMBLY_1', width: 450, nextTo: 'CABINET_1', side: 'left' }],
   params: S.object(
@@ -91,13 +124,17 @@ export const assemblyAddCabinet = defineCommand<AddIn>({
     const nearId = p.nextTo ?? rowMembers(model, a, 'lower').at(-1)?.id;
     if (!nearId || !a.memberIds.includes(nearId))
       fail('invalid-params', `nextTo: ${nearId ?? '–'} není kusem sestavy ${a.mark}`);
-    const near = cabinetOf(model, nearId);
-    const template = p.template ?? templateNext(model, near);
+    const given = cabinetOf(model, nearId);
+    const template = p.template ?? templateNext(model, given);
+    const near = neighbour(model, a, given, template === 'kitchen-upper');
     const width = p.width ?? CABINET_TEMPLATES.find((t) => t.key === template)?.width ?? 600;
-    const gap = openGap(model, a, near.id, p.side ?? 'right', width);
-    const made = placeNext(gap.model, near, { template, width, x0: gap.x0 }, ctx);
+    const gap = near && openGap(model, a, near.id, p.side ?? 'right', width);
+    const made = gap
+      ? placeNext(gap.model, near, { template, width, x0: gap.x0 }, ctx)
+      : placeAlone(model, given, { template, width }, ctx);
     const own = assemblyOf(made.model, a.id);
-    const pushed = straightRow(made.model, { ...own, memberIds: [...own.memberIds, made.id] }, near);
+    const all = { ...own, memberIds: [...own.memberIds, made.id] };
+    const pushed = straightRow(made.model, all, cabinetOf(made.model, made.id));
     const hit = pushed.flatMap((k) => hitsOf(made.model, own, k.id))[0];
     if (hit)
       fail(
@@ -105,9 +142,9 @@ export const assemblyAddCabinet = defineCommand<AddIn>({
         `V řadě není místo – kus ${markOf(model, a, hit)} stojí v cestě. Zkuste druhou stranu.`,
       );
     let m = assemblyAddMember.run(made.model, { assemblyId: a.id, memberIds: [made.id] }, ctx).model;
-    const w = under(m, near.id);
+    const w = near && under(m, near.id);
     if (w) m = putWorktop(m, { ...w, cabinetIds: [...w.cabinetIds, made.id] });
-    return { model: m, created: [made.id] };
+    return { model: carryCorners(model, m), created: [made.id] };
   },
 });
 
@@ -140,6 +177,7 @@ export const assemblyMoveMember = defineCommand<{ assemblyId: Id; memberId: Id; 
 interface SizeIn {
   assemblyId: Id;
   memberId?: Id;
+  worktopId?: Id;
   width?: number;
   depth?: number;
   height?: number;
@@ -217,13 +255,15 @@ export const assemblySetSize = defineCommand<SizeIn>({
     'Změní míry sestavy assemblyId najednou: width = délka spodní řady (rozdíl dostane poslední skříňka vpravo, i horní, ' +
     'když končí stejně), depth = hloubka spodních skříněk (záda zůstanou na místě), height = výška pracovní desky nad ' +
     'podlahou, bez desky výška skříní spodní řady. Vysoké skříně, které pod deskou nejsou, výšku nemění. ' +
-    'S memberId platí míry jen pro ten kus (výška = výška korpusu) a kusy vpravo od něj se posunou.',
+    'S memberId platí míry jen pro ten kus (výška = výška korpusu) a kusy vpravo od něj se posunou. ' +
+    'S worktopId platí height jen pro skříňky pod touto deskou.',
   group: GROUP,
   examples: [{ assemblyId: 'ASSEMBLY_1', width: 3200, height: 920 }],
   params: S.object(
     {
       assemblyId: S.id,
       memberId: { ...S.id, description: 'jen tento kus sestavy' },
+      worktopId: { ...S.id, description: 'height jen pro skříňky pod touto deskou sestavy' },
       width: S.number('délka spodní řady (mm)', { minimum: 300 }),
       depth: S.number('hloubka spodních skříněk (mm)', { minimum: 200 }),
       height: S.number('výška pracovní desky, bez ní výška skříní (mm)', { minimum: 300 }),
@@ -232,16 +272,21 @@ export const assemblySetSize = defineCommand<SizeIn>({
   ),
   run(model, p, ctx) {
     const a = assemblyOf(model, p.assemblyId);
-    if (p.memberId) return { model: memberSized(model, a, p.memberId, p, ctx) };
+    if (p.memberId) return { model: carryCorners(model, memberSized(model, a, p.memberId, p, ctx)) };
     let m = p.width === undefined ? model : lengthened(model, a, p.width, ctx);
     const row = rowMembers(m, a, 'lower').filter((c) => c.corpus);
     if (p.depth !== undefined) for (const c of row) m = resized(m, c.id, { depth: p.depth }, ctx);
-    if (p.height === undefined) return { model: m };
-    const topped = row.filter((c) => under(m, c.id));
+    if (p.height === undefined) return { model: carryCorners(model, m) };
+    const topped = row.filter((c) => {
+      const w = under(m, c.id);
+      return !!w && (!p.worktopId || w.id === p.worktopId);
+    });
+    if (p.worktopId && !topped.length)
+      fail('invalid-params', `worktopId: deska ${p.worktopId} neleží na skříňkách sestavy ${a.mark}`);
     for (const c of topped.length ? topped : row) {
       const height = p.height - c.elevation - (under(m, c.id)?.thickness ?? 0);
       m = resized(m, c.id, { height }, ctx);
     }
-    return { model: m };
+    return { model: carryCorners(model, m) };
   },
 });

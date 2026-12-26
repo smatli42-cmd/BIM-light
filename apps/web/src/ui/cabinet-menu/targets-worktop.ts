@@ -22,6 +22,8 @@ function openWith(s: Session, c: Cabinet, pick: string) {
 function layTop(s: Session, c: Cabinet) {
   const own = topOver(s, c);
   const r = own ? null : s.run('worktop.create', { cabinetIds: [c.id], assembly: true });
+  // Deska starší nebo od AI může ležet na skříňkách bez sestavy: panel desky žije v ní.
+  if (own && !assemblyOfMember(s.model, c.id)) s.run('assembly.create', { memberIds: own.cabinetIds });
   const id = own?.id ?? (r?.ok ? r.created[0] : undefined);
   if (id) openWith(s, c, id);
 }

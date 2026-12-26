@@ -17,7 +17,7 @@ import { assemblyPick, boxAssemblyPick, setAssemblyPick } from '../../session/as
 import { softItem, softPiece } from '../../session/assembly-soft.ts';
 import { dropSoft, softRefOf } from '../../session/assembly-soft-ref.ts';
 import { closeAsmPage } from '../../session/assembly-menu.ts';
-import { stopAsmTool } from '../../session/assembly-tool.ts';
+import { dropAsmTool, stopAsmTool } from '../../session/assembly-tool.ts';
 import { flag } from '../../flags.ts';
 import { closeMenuPage } from '../../session/cabinet-menu.ts';
 import { placeToolOf, setPlaceTool } from '../../session/item-place-tool.ts';
@@ -57,10 +57,11 @@ export function useAssemblyKeys(s: Session, index: number, aId: Id) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [s, index, aId]);
-  // Zavřený editor (i otevřený kus nebo jiná sestava v okně) nástroj Kóta vypne, jako editor skříně.
+  // Zavřený editor (i otevřený kus nebo jiná sestava v okně) nástroje Kóta, výřez a společný díl vypne, jako editor skříně.
   useEffect(
     () => () => {
       resetAsmDimTool(aId);
+      dropAsmTool(aId);
       const ref = softRefOf(aId);
       if (ref && placeToolOf(ref)) setPlaceTool(s, ref, null);
     },

@@ -52,14 +52,14 @@ function moved(m: Model, f: CabinetFrame, by: ReadonlyMap<Id, number>): Model {
   return { ...m, cabinets };
 }
 
-/** Rohy desky v soustavě první skříňky: po jejím posunu zůstanou v půdorysu, kde byly (nebo se posunou o `by`). */
-function withCorners(before: Model, after: Model, w: Worktop, by: (p: Vec2) => Vec2): Worktop {
+/** Rohy desky v soustavě první skříňky: po jejím posunu zůstanou v půdorysu, kde byly. */
+function withCorners(before: Model, after: Model, w: Worktop): Worktop {
   const [a, b] = [before, after].map((m) => m.cabinets[w.cabinetIds[0] as Id]);
   if (!w.corners || !a || !b) return w;
   const [f, g] = [cabinetFrame(before, a), cabinetFrame(after, b)];
   return {
     ...w,
-    corners: w.corners.map((c) => ({ ...c, ...round(toLocal(g, by(toPlan(f, c.x, c.y)))) })),
+    corners: w.corners.map((c) => ({ ...c, ...round(toLocal(g, toPlan(f, c.x, c.y))) })),
   };
 }
 const round = (p: Vec2) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
@@ -124,15 +124,7 @@ export function swapInRow(m: Model, a: FurnitureAssembly, id: Id, side: -1 | 1):
   const worktops = Object.fromEntries(
     Object.values(m.worktops ?? {}).map((w) => {
       const mine = w.cabinetIds.some((x) => x === l.id || x === r.id);
-      return [
-        w.id,
-        mine
-          ? withCuts(
-              withCorners(m, next, w, (p) => p),
-              over,
-            )
-          : w,
-      ];
+      return [w.id, mine ? withCuts(withCorners(m, next, w), over) : w];
     }),
   );
   return withAxis({ ...next, worktops }, a, by, f);
@@ -149,7 +141,8 @@ function withAxis(m: Model, a: FurnitureAssembly, by: ReadonlyMap<Id, number>, f
 }
 
 /**
- * Místo šířky `width` vedle kusu `id`: kusy řady za ním se odsunou, s nimi výřezy, rohy a spoje desky. Vrací model a levou
+ * Místo šířky `width` vedle kusu `id`: kusy řady za ním se odsunou, s nimi výřezy a spoje desky (rohy srovná `carryCorners` po celé
+ * změně). Vrací model a levou
  * hranu volného místa v soustavě kusu `id`.
  */
 export function openGap(m: Model, a: FurnitureAssembly, id: Id, side: 'left' | 'right', width: number) {
@@ -169,10 +162,7 @@ export function openGap(m: Model, a: FurnitureAssembly, id: Id, side: 'left' | '
   const worktops = Object.fromEntries(
     Object.values(m.worktops ?? {}).map((w) => {
       if (!w.cabinetIds.includes(id)) return [w.id, w];
-      return [
-        w.id,
-        withJoints(m, withCuts(withCorners(m, next, w, shift), shift), toPlan(f, at, own.y0), width),
-      ];
+      return [w.id, withJoints(m, withCuts(w, shift), toPlan(f, at, own.y0), width)];
     }),
   );
   const x0 = side === 'right' ? at : at - width;

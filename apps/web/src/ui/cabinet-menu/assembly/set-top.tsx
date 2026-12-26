@@ -74,7 +74,7 @@ const TopSizes = (q: P) => {
           testid="worktop-height"
           of={w.id}
           value={topHeight(s.model, w)}
-          on={(height) => s.run('assembly.setSize', { assemblyId: a.id, height })}
+          on={(height) => s.run('assembly.setSize', { assemblyId: a.id, worktopId: w.id, height })}
         />
       </div>
     </Section>

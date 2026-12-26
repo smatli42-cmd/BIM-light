@@ -45,6 +45,11 @@ export function setAsmTool(s: Session, next: AsmTool | null) {
   s.changed();
 }
 
+/** Zahodí nástroj bez překreslení (zavřený editor). */
+export function dropAsmTool(aId: Id) {
+  if (tool?.aId === aId) tool = null;
+}
+
 /** Ukončí nástroj; vrací, jestli běžel (Esc ho pak spotřebuje). */
 export function stopAsmTool(s: Session, aId: Id): boolean {
   if (!asmToolOf(aId)) return false;
@@ -98,12 +103,13 @@ export function rangeClick(s: Session, aId: Id, id: Id | null): Id | null | unde
     placeInSlot(s, id, t.template);
     return id;
   }
-  if (!t.first && t.part !== 'sideCover') {
+  const first = t.first && a.memberIds.includes(t.first) ? t.first : null;
+  if (!first && t.part !== 'sideCover') {
     tool = { ...t, first: id };
     return id;
   }
   tool = null;
-  return addShared(s, a, t.part, t.first ? [t.first, id] : [id]) ?? id;
+  return addShared(s, a, t.part, first ? [first, id] : [id]) ?? id;
 }
 
 /** Míry nového výřezu desky (mm); upraví se hned potom v panelu. */
@@ -115,8 +121,13 @@ export function cutoutClick(s: Session, aId: Id, view: 'plan' | 'front' | 'secti
   if (t?.kind !== 'cutout') return false;
   const a = s.model.furnitureAssemblies[aId];
   const w = s.model.worktops[t.worktopId];
+  if (!w) {
+    // Desku mezitím vrátil krok Zpět: nástroj nemá kam výřez dát.
+    setAsmTool(s, null);
+    return false;
+  }
   const axis = a && assemblyAxis(s.model, a);
-  const g = w && worktopGeometry(s.model, w);
+  const g = worktopGeometry(s.model, w);
   if (!axis || !g || view === 'section') {
     s.toast('Klikněte do desky v půdorysu nebo v čele.', 'bad');
     return true;

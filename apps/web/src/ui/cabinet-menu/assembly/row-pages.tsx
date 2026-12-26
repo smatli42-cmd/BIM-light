@@ -99,7 +99,8 @@ const NewPiece: Page = ({ x }) => {
       </Section>
       <Note>
         {near ? '' : 'Bez vybraného kusu přijde za poslední spodní skříňku. '}
-        Výšku, hloubku a sokl vezme od souseda, kusy za ní se odsunou a pracovní deska se protáhne.
+        Výšku, hloubku a sokl vezme od souseda, kusy za ní se odsunou a pracovní deska se protáhne. Horní
+        skříňka přijde do horní řady.
       </Note>
     </>
   );

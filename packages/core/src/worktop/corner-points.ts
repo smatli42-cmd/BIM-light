@@ -35,3 +35,30 @@ export function worktopCornerPoints(m: Model, w: Worktop): CornerPoint[] {
       return { at, radius: own?.radius ?? 0 };
     });
 }
+
+const round = (p: Vec2) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
+
+/**
+ * Zaoblené rohy po změně skříněk pod deskou (délka, hloubka, vložená skříňka): roh drží na témže vrcholu obrysu. Změní-li
+ * se počet vrcholů, vezme nejbližší. Vrací model `after` s přepočtenými rohy.
+ */
+export function carryCorners(before: Model, after: Model): Model {
+  const worktops = { ...after.worktops };
+  for (const w of Object.values(after.worktops ?? {})) {
+    const was = before.worktops?.[w.id];
+    if (!was?.corners?.length) continue;
+    const old = worktopCornerPoints(before, was);
+    const now = worktopCornerPoints(after, w);
+    const g = worktopGeometry(after, w);
+    if (!g || !now.length) continue;
+    const far = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y);
+    const corners = old.flatMap((c, i) => {
+      if (!c.radius) return [];
+      const same = old.length === now.length ? now[i] : undefined;
+      const to = same ?? [...now].sort((p, q) => far(p.at, c.at) - far(q.at, c.at))[0];
+      return to ? [{ ...round(toLocal(g.axis, to.at)), radius: c.radius }] : [];
+    });
+    worktops[w.id] = { ...w, corners };
+  }
+  return { ...after, worktops };
+}

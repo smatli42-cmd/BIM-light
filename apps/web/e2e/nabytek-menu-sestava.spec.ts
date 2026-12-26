@@ -159,3 +159,36 @@ test(`${T}: vestavby – trouba do vybrané skříňky, varná deska na desku, n
     await tap(page, 'cm-back');
   }
 });
+
+/** Ukázka linka v půdorysu, klik na věc a tlačítko, které otevře její editor. */
+async function openAt(page: Page, x: number, y: number, button: string) {
+  await openFlag(page, '&flags=nabytek-menu&ukazka=linka');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.evaluate(() => window.__bim!.setView(0.08, 50, 450));
+  await clickAt(page, x, y);
+  await page.getByTestId(button).click();
+}
+
+test(`${T}: linka do L – roh desky na pokos a na tupo obrázkem`, async ({ page }) => {
+  await openAt(page, 1000, 300, 'assembly-editor-open');
+  await tap(page, 'cm-group-pracdeska', 'cm-fn-spojP');
+  const kinds = () =>
+    page.evaluate(() =>
+      Object.values(window.__bim!.model().worktops).flatMap((w) => (w.junctions ?? []).map((j) => j.kind)),
+    );
+  await expect.poll(kinds).toEqual(['miter']);
+  await shot(page, 'deska-roh-L');
+  await page.locator('[data-testid^="top-junction-"][data-testid$="-butt"]').first().click();
+  await expect.poll(kinds).toEqual(['butt']);
+});
+
+test(`${T}: jediná skříňka – Pracovní deska založí sestavu jedním krokem Zpět`, async ({ page }) => {
+  await openAt(page, 5500, 300, 'cabinet-open-editor');
+  const before = (await state(page)).assemblies.length;
+  await tap(page, 'cm-group-vestavby', 'cm-fn-pracDeska');
+  await expect(page.getByTestId('assembly-menu')).toBeVisible();
+  expect((await state(page)).assemblies).toHaveLength(before + 1);
+  await shot(page, 'jedina-skrinka');
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await state(page)).assemblies.length).toBe(before);
+});
