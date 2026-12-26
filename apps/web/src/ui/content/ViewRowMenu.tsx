@@ -1,41 +1,24 @@
-// Nabídka uloženého pohledu (návrh ovládání pohledů, bod 3; vzor prohlížeč projektu Revitu): pravé tlačítko
-// na řádku nebo ⋯ – Otevřít, Duplikovat, Přejmenovat (F2), Smazat (Delete). Klik mimo nabídku ji zavře.
+// Nabídka uloženého pohledu (návrh ovládání pohledů, bod 3; vzor prohlížeč projektu Revitu): ⋯ nebo pravé
+// tlačítko na řádku – Otevřít, Duplikovat, Přejmenovat (F2), Smazat (Delete).
 import type { View } from '@bim-light/core';
-import { useEffect } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { deleteView, duplicateView } from '../../session/view-actions.ts';
 import { openInActive } from '../../session/windows.ts';
-import { useEsc } from '../kit/use-esc.ts';
+import { RowMenu } from './RowMenu.tsx';
 
 export function ViewRowMenu(p: { s: Session; v: View; onRename: () => void; onClose: () => void }) {
-  const { s, v, onClose } = p;
-  useEffect(() => {
-    const off = (e: MouseEvent) => {
-      if (!(e.target as Element | null)?.closest?.('.view-menu, .view-more')) onClose();
-    };
-    document.addEventListener('mousedown', off);
-    return () => document.removeEventListener('mousedown', off);
-  }, [onClose]);
-  useEsc(true, onClose);
-  const item = (label: string, testid: string, fn: () => void, cls = '') => (
-    <button
-      role="menuitem"
-      class={cls}
-      data-testid={testid}
-      onClick={() => {
-        onClose();
-        fn();
-      }}
-    >
-      {label}
-    </button>
-  );
+  const { s, v } = p;
   return (
-    <div class="view-menu" role="menu" data-testid="view-menu" aria-label={`Pohled ${v.name}`}>
-      {item('Otevřít', 'vm-open', () => openInActive(s, v.id))}
-      {item('Duplikovat', 'vm-duplicate', () => duplicateView(s, v.id))}
-      {item('Přejmenovat (F2)', 'vm-rename', p.onRename)}
-      {item('Smazat (Delete)', 'vm-delete', () => deleteView(s, v.id), 'danger')}
-    </div>
+    <RowMenu
+      label={`Pohled ${v.name}`}
+      testid="view-menu"
+      onClose={p.onClose}
+      items={[
+        { label: 'Otevřít', testid: 'vm-open', run: () => openInActive(s, v.id) },
+        { label: 'Duplikovat', testid: 'vm-duplicate', run: () => void duplicateView(s, v.id) },
+        { label: 'Přejmenovat (F2)', testid: 'vm-rename', run: p.onRename },
+        { label: 'Smazat (Delete)', testid: 'vm-delete', run: () => void deleteView(s, v.id), danger: true },
+      ]}
+    />
   );
 }

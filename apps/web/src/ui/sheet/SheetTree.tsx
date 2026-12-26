@@ -2,13 +2,14 @@
 // s automatickým číslem a počtem kreseb. Stejný seznam je třetí sloupec Organizátoru a záložka Obsah › Výkresy.
 // Na výkres, složku i do prázdna jde pustit pohled nebo místo (sheet.place); výkres jde přetáhnout do jiné
 // složky (sheet.move). Klik vybere, dvojklik otevře výkres v okně, F2 přejmenuje; dvojklik / F2 na složce ji
-// přejmenuje (připomínka k V2-4).
+// přejmenuje (připomínka k V2-4). ⋯ na konci řádku (nebo pravé tlačítko) nabídne i smazání (kontrola-menu 4).
 import { orderedFolders, sheetName, sheetNumber, sheetsInFolder, type Id, type Sheet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { useState } from 'preact/hooks';
 import { dragData, moveSheet, place, SHEET_MIME } from './organizer-actions.ts';
 import { renameFolder, renameSheet } from './rename.ts';
 import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
+import { useRowMenu } from '../content/RowMenu.tsx';
 
 export interface TreeProps {
   readonly s: Session;
@@ -31,10 +32,31 @@ function dropOn(s: Session, e: DragEvent, target: { sheetId?: Id; folderId: Id |
 
 const allow = (e: DragEvent) => e.preventDefault();
 
+/** Klávesy na řádku výkresu: F2 přejmenuje, Delete smaže výkres, ne vybrané prvky modelu. */
+const rowKeys = (rename: () => void, remove: () => void) => (e: KeyboardEvent) => {
+  const run = isRenameKey(e) ? rename : e.key === 'Delete' ? remove : null;
+  if (!run) return;
+  e.preventDefault();
+  e.stopPropagation();
+  run();
+};
+
 function SheetRow(p: TreeProps & { sh: Sheet; index: number }) {
   const { s, sh } = p;
   const [editing, setEditing] = useState(false);
   const n = sheetNumber(s.model, sh);
+  const remove = () => s.run('sheet.delete', { sheetId: sh.id });
+  const menu = useRowMenu(`Výkres ${n} ${sheetName(s.model, sh)}`, [
+    { label: 'Otevřít', testid: 'sheet-open', run: () => p.onOpen(sh.id) },
+    { label: 'Přejmenovat (F2)', testid: 'sheet-rename-item', run: () => setEditing(true) },
+    {
+      label: 'Smazat výkres (Delete)',
+      testid: 'sheet-delete',
+      title: 'Smaže list i jeho texty a 2D kresbu; pohledy zůstanou v projektu. Vrátí ho Zpět.',
+      run: remove,
+      danger: true,
+    },
+  ]);
   if (editing)
     return (
       <li>
@@ -47,10 +69,11 @@ function SheetRow(p: TreeProps & { sh: Sheet; index: number }) {
       </li>
     );
   return (
-    <li>
+    <li class="view-row">
       <button
-        title="Klik vybere, dvojklik otevře, F2 přejmenuje; táhni do jiné složky"
-        onKeyDown={(e) => isRenameKey(e) && (e.preventDefault(), setEditing(true))}
+        title="Klik vybere, dvojklik otevře, F2 přejmenuje, Delete smaže; táhni do jiné složky"
+        onKeyDown={rowKeys(() => setEditing(true), remove)}
+        onContextMenu={menu.onContextMenu}
         class={sh.id === p.selected ? 'active' : ''}
         data-testid={`sheet-row-${n || sheetName(s.model, sh)}`}
         draggable
@@ -65,14 +88,32 @@ function SheetRow(p: TreeProps & { sh: Sheet; index: number }) {
           {sh.drawings.length}
         </span>
       </button>
+      {menu.more}
     </li>
   );
+}
+
+/** Co se stane s výkresy smazané složky – řekne to rovnou položka nabídky. */
+function deleteFolderLabel(n: number): string {
+  if (!n) return 'Smazat prázdnou složku';
+  const kept = n === 1 ? '1 výkres zůstane' : n < 5 ? `${n} výkresy zůstanou` : `${n} výkresů zůstane`;
+  return `Smazat jen složku (${kept} bez složky)`;
 }
 
 function FolderHead(p: TreeProps & { id: Id | null; title: string }) {
   const { s, id } = p;
   const [editing, setEditing] = useState(false);
   const folder = id ? s.model.sheetFolders[id] : undefined;
+  const menu = useRowMenu(`Složka ${p.title}`, [
+    { label: 'Přejmenovat (F2)', testid: 'folder-rename-item', run: () => setEditing(true) },
+    {
+      label: deleteFolderLabel(sheetsInFolder(s.model, id).length),
+      testid: 'folder-delete',
+      title: 'Výkresy se nesmažou, jen se přečíslují. Vrátí ji Zpět.',
+      run: () => s.run('sheetFolder.delete', { folderId: id }),
+      danger: true,
+    },
+  ]);
   if (editing && folder)
     return (
       <RenameInput
@@ -83,16 +124,20 @@ function FolderHead(p: TreeProps & { id: Id | null; title: string }) {
       />
     );
   return (
-    <button
-      class="view-folder"
-      data-testid={`sheet-folder-${p.title}`}
-      onClick={() => p.onPickFolder?.(id)}
-      onDblClick={() => setEditing(true)}
-      onKeyDown={(e) => isRenameKey(e) && (e.preventDefault(), setEditing(true))}
-      title="Pusť sem pohled = nový výkres v této složce; dvojklik nebo F2 přejmenuje"
-    >
-      ▾ {p.title}
-    </button>
+    <div class="view-row">
+      <button
+        class="view-folder"
+        onContextMenu={(e) => folder && menu.onContextMenu(e)}
+        data-testid={`sheet-folder-${p.title}`}
+        onClick={() => p.onPickFolder?.(id)}
+        onDblClick={() => setEditing(true)}
+        onKeyDown={(e) => isRenameKey(e) && (e.preventDefault(), setEditing(true))}
+        title="Pusť sem pohled = nový výkres v této složce; dvojklik nebo F2 přejmenuje"
+      >
+        ▾ {p.title}
+      </button>
+      {folder && menu.more}
+    </div>
   );
 }
 

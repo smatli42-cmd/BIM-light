@@ -147,7 +147,7 @@
   border-radius: var(--r-sm);
   padding: 0 0.25rem;
 }
-.panel .content-list .view-row button.view-more {
+:is(.panel, .org-col) .content-list .view-row button.view-more {
   flex: none;
   width: auto;
   padding: 0.1rem 0.4rem;
@@ -166,7 +166,7 @@
   box-shadow: var(--shadow);
   padding: 0.2rem;
 }
-.panel .content-list .view-menu button {
+:is(.panel, .org-col) .content-list .view-menu button {
   justify-content: flex-start;
   text-align: left;
 }
