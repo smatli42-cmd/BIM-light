@@ -30,6 +30,8 @@ export interface ToolDef {
   readonly also?: readonly ToolId[];
   /** Skupina nástrojů ED3 / ED4 jedním tlačítkem s nabídkou (PaletteFlyout): draw / hatch / dim. */
   readonly flyout?: string;
+  /** Přepínač, bez kterého nástroj v paletě není. */
+  readonly flag?: string;
 }
 
 /** Kreslení, šrafa klikem a kóty 2D (ED3, ED4) v paletě po skupinách jedním tlačítkem (paleta se nerozroste). */
@@ -57,6 +59,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'opening', icon: 'opening', label: 'Otvor' },
     { tool: 'slab', icon: 'slab', command: 'slab.create' },
     // Základy Z1: pas pod stěnou.
+    // Podhled P1 (za přepínačem `podhledy`).
+    { tool: 'ceiling', icon: 'ceiling', command: 'ceiling.create', flag: 'podhledy' },
     { tool: 'footing', icon: 'footing', label: 'Základy – pas', command: 'footing.create' },
     { tool: 'footingPad', icon: 'footing-pad', label: 'Základy – patka', command: 'footing.create' },
     {

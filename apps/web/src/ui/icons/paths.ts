@@ -26,6 +26,8 @@ const OWN_ICONS = {
   rect: ['M4 5h16v14H4z', 'M7 8h10v8H7z'],
   // Deska: šikmo viděná deska (tloušťka) a metody (mnohoúhelník, obdélník, natočený, podle stěn)
   slab: ['M3 10l7-4h11l-7 4z', 'M3 10v4h11l7-4v-4', 'M14 10v4'],
+  // Podhled (schválená maketa podhledů): strop, závěsy a snížená plocha.
+  ceiling: ['M3 4.5h18', 'M7.5 4.5v7.5', 'M16.5 4.5v7.5', 'M3 12h6v4.5h6V12h6'],
   // Základy (schválená maketa základů, N1): pas s nadezdívkou, víc stěn najednou, poloha osy pasu.
   footing: ['M9 3v9H4v7h16v-7h-5V3', 'M9 12h6'],
   'footing-pad': ['M4 14l8-4 8 4-8 4z', 'M4 14v3l8 4 8-4v-3', 'M10.5 12.5V4h3v8.5'],

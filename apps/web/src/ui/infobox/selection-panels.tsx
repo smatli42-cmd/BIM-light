@@ -37,6 +37,7 @@ import { SelectedSlabOpenings } from './SlabOpeningInfo.tsx';
 import { SelectedWallsInfo } from './WallInfo.tsx';
 import { BrokenWalls } from './BrokenWalls.tsx';
 import { SelectedElectroInfo } from '../electro/ElectroInfo.tsx';
+import { CeilingsPanel } from '../ceiling/CeilingPanel.tsx';
 import { SelectedFootingsInfo } from '../footing/FootingInfo.tsx';
 import { SelectedDrainsInfo } from './DrainInfo.tsx';
 
@@ -216,6 +217,7 @@ export const INFO_ROWS: Readonly<Record<PickKey, InfoRow>> = {
   worktopIds: { Panel: WorktopsPanel, title: ['Pracovní deska', 'Pracovní desky'] },
   draftIds: { Panel: DraftSelection, title: ['2D kresba', '2D kresba'] },
   slabIds: { Panel: SlabsPanel, title: ['Deska', 'Desky'] },
+  ceilingIds: { Panel: CeilingsPanel, title: ['Podhled', 'Podhledy'] },
   footingIds: {
     Panel: FootingsPanel,
     title: footingTitle,

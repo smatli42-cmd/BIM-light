@@ -58,6 +58,7 @@ function Selection({ s }: { s: Session }) {
 export const CREATE_TOOLS: readonly ToolId[] = [
   ...WALL_TOOLS,
   'slab',
+  'ceiling',
   'footing',
   'footingPad',
   'footingOpening',

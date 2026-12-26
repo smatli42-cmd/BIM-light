@@ -41,6 +41,7 @@ import { FootingOpeningTool } from './footing-opening-tool.ts';
 import { FootingPadTool } from './footing-pad-tool.ts';
 import { FootingTool } from './footing-tool.ts';
 import { SlabTool } from './slab-tool.ts';
+import { CeilingTool } from './ceiling-tool.ts';
 import { RoofBuildingTool } from './roof-building-tool.ts';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { SlabRoomTool } from './slab-room-tool.ts';
@@ -94,6 +95,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
       : s.slab.method === 'room'
         ? new SlabRoomTool(s)
         : new SlabTool(s),
+  ceiling: (s) => new CeilingTool(s),
   footing: (s) => new FootingTool(s),
   footingPad: (s) => new FootingPadTool(s),
   footingOpening: (s) => new FootingOpeningTool(s),

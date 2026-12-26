@@ -11,6 +11,7 @@ import {
   cabinetFrame,
   drainOutline,
   electroOutline,
+  ceilingOutlines,
   footingOutlines,
   ELEMENT_KINDS,
   itemOf,
@@ -76,6 +77,8 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   electro: (m, el, _w, view) => closed([electroOutline(m, el, view)]),
   // Vpusť = kruh kolem značky.
   drain: (m, d, _w, view) => closed([drainOutline(m, d, view.scale)]),
+  // Podhled (P1) = jeho plocha v půdorysu.
+  ceiling: (m, c) => closed(ceilingOutlines(m, c.id)),
   // Základ (Z1) = obrysy jeho částí v půdorysu základů.
   footing: (m, f) => closed(footingOutlines(m, f.id)),
   opening: (m, o) => [[openingOutline(m, o), true]],

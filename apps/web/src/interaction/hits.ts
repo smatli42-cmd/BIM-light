@@ -23,6 +23,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { footingGripViews } from './footing-grips.ts';
+import { ceilingGripViews } from './tools/select/ceiling-ops.ts';
 import { roomLeaderGrips } from './tools/select/room-leader-mode.ts';
 import { inRect, near, screenText, segDist, type ScreenRect } from './screen.ts';
 import { tempDimViews, type TempDimView } from './temp-layout.ts';
@@ -68,7 +69,8 @@ type SlabGripKind =
   | 'railing'
   | 'cabinet'
   | 'sharedEnd'
-  | 'footing';
+  | 'footing'
+  | 'ceiling';
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
@@ -190,7 +192,7 @@ export function slabGripViews(s: Session): SlabGripView[] {
       end: 'vertex' as const,
       at: s.viewport.toScreen(q),
     }));
-  const rail = railingGripViews(s) ?? sharedEndGripViews(s) ?? cabinetGripViews(s);
+  const rail = railingGripViews(s) ?? sharedEndGripViews(s) ?? cabinetGripViews(s) ?? ceilingGripViews(s);
   if (rail) return rail;
   const stair = s.selection.singleStair;
   // Schodiště: úchopy = body zadané čáry (S2) nebo hranice zón (K1b), za nimi sloupky pod podestou (S5a).

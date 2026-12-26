@@ -93,6 +93,7 @@ export function candidateLabel(m: Model, c: Candidate): string {
   if (m.worktops?.[c.id]) return 'Pracovní deska';
   const footing = m.footings[c.id];
   if (footing) return m.footingTypes[footing.typeId]?.shape === 'pad' ? 'Základová patka' : 'Základový pas';
+  if (m.ceilings[c.id]) return 'Podhled';
   const cab = m.cabinets?.[c.id];
   if (cab) return `Skříň ${cab.mark}`;
   return 'Prvek';

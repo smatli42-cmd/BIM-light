@@ -3,6 +3,8 @@
 // otvor v desce, deska, plocha střechy.
 import {
   beamsAt,
+  ceilingEdgesAt,
+  ceilingsOver,
   footingsAt,
   furnitureUnder,
   roofsAt,
@@ -37,9 +39,12 @@ export function allUnder(s: Session, p: PointerInfo): Id[] {
     ...(slabs ? stairsAt(m, v, p.world) : []),
     // Co leží nahoře, má přednost; pracovní desku (E4e) pod kurzorem vybere Tab i uvnitř.
     ...furnitureUnder(m, v, p.world, px(3), true).map((h) => h.id),
+    ...(slabs ? ceilingEdgesAt(m, v, p.world, px(4)) : []),
     ...(rooms ? roomStampsAt(m, v, p.world, px(3)) : []),
     ...(slabs ? slabOpeningsAt(m, v, p.world, px(2)) : []),
     ...(slabs ? slabsAt(m, v, p.world, px(2)) : []),
     ...(slabs ? roofsAt(m, v, p.world, px(3), true) : []),
+    // Podhled je nad řezem půdorysu: Tab ho nabídne až po všem, co je pod kurzorem nakreslené.
+    ...(slabs ? ceilingsOver(m, v, p.world) : []),
   ];
 }

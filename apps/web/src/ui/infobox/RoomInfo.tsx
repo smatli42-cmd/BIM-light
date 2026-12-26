@@ -2,7 +2,8 @@
 // stav nových místností a nápověda; vybraná místnost = číslo a název (úprava Enterem), plocha podle
 // ČSN 73 4301, obvod, výška a objem jen ke čtení (počítají se ze stěn), kontrola, započítané výklenky;
 // povrchy (CoveringSection), zadávané údaje (RoomFields) a obsah razítka stylu (RoomStamp).
-import { roomInfo, type Room, type RoomGeometry } from '@bim-light/core';
+import { roomHeights, roomInfo, type Room, type RoomGeometry } from '@bim-light/core';
+import { showCeiling } from '../../session/ceiling-state.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { NewStatusField } from './NewStatus.tsx';
@@ -85,10 +86,31 @@ function AtticRows({ s, g }: { s: Session; g: RoomGeometry }) {
   );
 }
 
+/** Podhled v místnosti (P2): světlá výška pod ním a odkaz na jeho panel. */
+function CeilingRows({ s, r }: { s: Session; r: Room }) {
+  const { clear, zones } = roomHeights(s.model, r);
+  const ids = zones.flatMap((z) => z.ceilingId ?? []);
+  if (!ids.length) return null;
+  return (
+    <>
+      <Row
+        label="Světlá výška pod podhledem"
+        value={`${Math.round(clear).toLocaleString('cs-CZ')} mm`}
+        testid="room-clear-height"
+      />
+      {ids.map((id, i) => (
+        <button key={id} data-testid="room-ceiling" onClick={() => showCeiling(s, id)}>
+          {ids.length > 1 ? `Upravit podhled ${i + 1}…` : 'Upravit podhled…'}
+        </button>
+      ))}
+    </>
+  );
+}
+
 function OneRoom({ s, r }: { s: Session; r: Room }) {
   const g = roomInfo(s.model, r);
   const set = (p: Record<string, unknown>) => s.run('room.update', { roomId: r.id, ...p });
-  const top = r.top.kind === 'height' ? r.top.value : Math.round(g.height);
+  const top = r.top.kind === 'height' ? r.top.value : Math.round(g.structureHeight);
   return (
     <>
       <OwnLookNote s={s} ids={[r.id]} />
@@ -117,6 +139,7 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
           onSet={(v) => set({ top: { kind: 'height', value: v } })}
         />
       </label>
+      <CeilingRows s={s} r={r} />
       {r.stampAt && (
         <button data-testid="room-stamp-reset" onClick={() => set({ stampAt: null })}>
           Razítko zpět do místnosti

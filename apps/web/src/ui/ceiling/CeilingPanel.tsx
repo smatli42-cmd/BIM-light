@@ -1,0 +1,100 @@
+// Panel podhledu místo info boxu (docs/navrh-podhledy.md 5): nástroj Podhled, jeden vybraný podhled, nebo víc podhledů
+// najednou. Stejné díly jako schválený levý panel nábytku.
+import { solvedCeiling, type Ceiling, type CeilingSolved } from '@bim-light/core';
+import { deleteCeilings } from '../../session/ceiling-state.ts';
+import type { Session } from '../../session/session.ts';
+import { isCreateTool, showsSelection } from '../infobox/InfoContent.tsx';
+import { Act } from '../cabinet-menu/parts.tsx';
+import { HeightFields, TypeTiles } from './fields.tsx';
+import { NewCeiling } from './NewCeiling.tsx';
+import { WholePic } from './pics.tsx';
+import { heightParams, SetCeiling } from './SetCeiling.tsx';
+import '../../styles/cabinet-panel.css';
+import '../../styles/cabinet-fields.css';
+import '../../styles/cabinet-menu.css';
+import '../../styles/cabinet-menu-parts.css';
+import '../../styles/cabinet-menu-pics.css';
+import '../../styles/cabinet-menu-new.css';
+import '../../styles/ceiling.css';
+
+type Shown = 'new' | readonly Ceiling[];
+
+/** Co panel ukáže; null = info box patří něčemu jinému. */
+export function ceilingPanel(s: Session): Shown | null {
+  if (s.tool.id === 'ceiling') return 'new';
+  if (!showsSelection(s) || isCreateTool(s.tool.id)) return null;
+  const list = s.selection.of('ceilingIds').flatMap((id) => s.model.ceilings[id] ?? []);
+  return list.length && list.length === s.selection.ids().length ? list : null;
+}
+
+/** Společná hodnota, nebo null, když se liší. */
+const common = <V,>(list: readonly V[]): V | null =>
+  list.every((v) => v === list[0]) ? (list[0] ?? null) : null;
+
+/** Víc podhledů: společná výška, skladba a smazání. */
+function Several({ s, list }: { s: Session; list: readonly CeilingSolved[] }) {
+  const ceilingIds = list.map((x) => x.ceiling.id);
+  const set = (p: Record<string, unknown>) => s.run('ceiling.update', { ceilingIds, ...p });
+  return (
+    <>
+      <header class="cm-hd">
+        <WholePic />
+        <div>
+          <h2 data-testid="infobox-title">Podhledy</h2>
+          <p>{`vybráno: ${list.length}`}</p>
+        </div>
+      </header>
+      <div class="cm-in">
+        <HeightFields
+          clear={common(list.map((x) => x.bottom - x.floor))}
+          drop={common(list.map((x) => x.structure - x.bottom))}
+          of={ceilingIds.join()}
+          on={(h) => set(heightParams(h))}
+        />
+        <TypeTiles
+          s={s}
+          title="Skladba"
+          value={common(list.map((x) => x.type.id))}
+          on={(t) => set({ typeId: t.ref })}
+        />
+        <Act testid="ceiling-delete" run={() => deleteCeilings(s, ceilingIds)}>
+          Smazat podhledy
+        </Act>
+      </div>
+    </>
+  );
+}
+
+function Body({ s, shown }: { s: Session; shown: Shown }) {
+  if (shown === 'new') return <NewCeiling s={s} />;
+  const list = shown.flatMap((c) => solvedCeiling(s.model, c.id) ?? []);
+  const [one] = list;
+  if (!one) return null;
+  return list.length > 1 ? (
+    <Several s={s} list={list} />
+  ) : (
+    <SetCeiling key={one.ceiling.id} s={s} c={one.ceiling} type={one.type} solved={one} />
+  );
+}
+
+export const CeilingPanel = ({ s, shown }: { s: Session; shown: Shown }) => (
+  <aside class="infobox panel cab-editor-props cab-r7-panel" data-testid="infobox">
+    <div class="cm cp cl" data-testid="ceiling-panel">
+      <Body s={s} shown={shown} />
+    </div>
+  </aside>
+);
+
+/** Podhledy ve výběru s jinými prvky: panel druhu je jen odkaz, vlastnosti ukáže samotný výběr podhledů. */
+export function CeilingsPanel({ s }: { s: Session }) {
+  const ids = s.selection.of('ceilingIds');
+  if (!ids.length) return null;
+  return (
+    <section data-testid="sel-ceilings">
+      <h2>{ids.length > 1 ? `Podhledy (${ids.length})` : 'Podhled'}</h2>
+      <button data-testid="sel-ceilings-only" onClick={() => s.selection.only('ceilingIds', ids)}>
+        Vybrat jen podhled
+      </button>
+    </section>
+  );
+}

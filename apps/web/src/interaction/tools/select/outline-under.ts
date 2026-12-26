@@ -1,6 +1,7 @@
 // Prvek s obrysem pod kurzorem v půdorysu (zábradlí, schodiště, skříň, otvor v desce, deska, střecha) – pořadí
 // zkoušení při výběru; vyčleněno ze slab-modes.ts (velikost souboru, základ 33).
 import {
+  ceilingEdgesAt,
   footingsAt,
   furnitureUnder,
   railingsAt,
@@ -38,6 +39,9 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   // Nábytek a předměty stojí na desce – zkouší se před ní; co leží nahoře (umyvadlo v desce), má přednost.
   const piece = furnitureUnder(s.model, s.view, p.world, s.viewport.px(3))[0];
   if (piece) return piece;
+  // Podhled nemá v půdorysu plochu: chytá se jen za volný okraj vlastního obrysu.
+  const ceiling = ceilingEdgesAt(s.model, s.view, p.world, s.viewport.px(4))[0];
+  if (ceiling) return { kind: 'ceiling', id: ceiling };
   const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];
   if (hole) return { kind: 'hole', id: hole };
   const slab = slabsAt(s.model, s.view, p.world, tol)[0];

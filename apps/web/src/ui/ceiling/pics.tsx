@@ -1,0 +1,107 @@
+// Obrázky panelu podhledu podle schválené makety (docs/navrh-podhledy, UOBR a obrSkl): pohled zdola do rohu a řez
+// skladbou se závěsy, CD profily a deskou. Barvy má styles/ceiling.css (tokeny vzhledu).
+import type { ComponentChildren } from 'preact';
+
+const Pic = ({ children }: { children: ComponentChildren }) => (
+  <svg class="cm-pic cl-pic" viewBox="0 0 100 62" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+/** Rovný podhled: jedna výška. */
+export const FlatPic = () => (
+  <Pic>
+    <path class="t-u tn" d="M8 14L92 14L78 50H22Z" />
+  </Pic>
+);
+
+/** Celý podhled. */
+export const WholePic = () => (
+  <Pic>
+    <path class="t-c tn" d="M8 10H92L78 54H22Z" />
+    <path class="t-u tn" d="M27 20H73L66 43H34Z" />
+  </Pic>
+);
+
+const Board = ({ y }: { y: number }) => (
+  <>
+    <path class="sdk0" d={`M4 ${y}H96`} stroke-width="4" />
+    <path class="sdk1" d={`M4 ${y}H96`} stroke-width="2.4" />
+  </>
+);
+
+const tiles = [
+  [4, 19],
+  [25, 48],
+  [75, 21],
+] as const;
+
+function Skin({ id }: { id: string }) {
+  if (id === 'po7')
+    return (
+      <>
+        {[6, 24, 42, 60, 78].map((x) => (
+          <rect key={x} class="r-lista" x={x} y="34" width="14" height="5" />
+        ))}
+      </>
+    );
+  if (id === 'po5')
+    return (
+      <>
+        {tiles.map(([x, w]) => (
+          <rect key={x} class="r-lista" x={x} y="33" width={w} height="4" />
+        ))}
+      </>
+    );
+  return (
+    <>
+      <Board y={35} />
+      {id === 'po3' && <Board y={39.5} />}
+    </>
+  );
+}
+
+const Holes = () => (
+  <>
+    {[45, 50, 55].flatMap((y, j) =>
+      [0, 1, 2, 3, 4, 5].map((i) => (
+        <circle key={`${y}-${i}`} class="teck" cx={24 + i * 10.5 + (j % 2) * 4} cy={y} r="1.1" />
+      )),
+    )}
+  </>
+);
+
+/** Znak skladby na ploše podhledu: kapka, oheň, rastr kazet, dírky, lamely. */
+function Mark({ id }: { id: string }) {
+  if (id === 'po5') return <path class="tn" d="M33 40L38 60M67 40L62 60M9 49H91" />;
+  if (id === 'po7') return <path class="tn" d="M22 40L29 60M40 40L43 60M58 40L57 60M76 40L71 60" />;
+  if (id === 'po6') return <Holes />;
+  if (id === 'po2') return <path class="r-latka" d="M50 44c-4 5-5 7-5 9a5 5 0 0 0 10 0c0-2-1-4-5-9z" />;
+  if (id === 'po4')
+    return <path class="ohen" d="M50 44c6 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-3 3-5 1 2 2 2 3-5z" />;
+  return null;
+}
+
+/** Skladba podle klíče knihovny; vlastní typ má obrázek hladké desky. */
+export function TypePic({ id }: { id: string | null }) {
+  const key = id ?? 'po1';
+  const y = key === 'po3' ? 43 : 40;
+  return (
+    <Pic>
+      <path class="d-zav" d="M24 3V24M74 3V24" />
+      <path class="r-strop" d="M4 4H96" />
+      {key === 'po5' ? (
+        <path class="r-al2" d="M24 24v13M18 37h12M74 24v13M68 37h12" />
+      ) : (
+        <>
+          <rect class="d-cd" x="15" y="24" width="18" height="8" />
+          <rect class="d-cd" x="65" y="24" width="18" height="8" />
+        </>
+      )}
+      <Skin id={key} />
+      <path class="u-a" d={`M4 ${y}H96L84 60H16Z`} />
+      <path class="tn" d={`M4 ${y}L16 60H84L96 ${y}`} />
+      <Mark id={key} />
+    </Pic>
+  );
+}
