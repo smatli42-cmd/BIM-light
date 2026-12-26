@@ -55,8 +55,12 @@ function flatSurface(
 }
 
 /** Podlaha nebo strop: díly dělení (D3) jsou samostatné plochy s vlastním typem a spárořezem. */
-function flatSurfaces(model: Model, room: Room, place: FlatPlace): CoveringSurface[] {
-  const shape = flatShape(model, room, place);
+function flatSurfaces(
+  model: Model,
+  room: Room,
+  place: FlatPlace,
+  shape: FlatShape | null,
+): CoveringSurface[] {
   if (!shape) return [];
   const whole = shape.polys;
   if (!whole.length) return [];
@@ -105,14 +109,13 @@ function compute(model: Model, room: Room): CoveringSurface[] {
   });
   return [
     // Podlaha i pod otvory dveří (proužky v otvorech); obvod (sokl) zůstává podle místnosti.
-    ...flatSurfaces(model, room, 'floor'),
+    ...flatSurfaces(model, room, 'floor', flatShape(model, room, 'floor')),
     ...wallSurfaces,
-    ...flatSurfaces(model, room, 'ceiling'),
-    // Podhled jen v části místnosti: jeho plocha zvlášť ve své výšce, úprava stropu je společná.
-    ...loweredShapes(model, room).map(({ ceilingId, shape }) => ({
-      ...flatSurface(room, 'ceiling', shape, shape.polys),
-      id: `${room.id}/ceiling@${ceilingId}`,
-    })),
+    ...flatSurfaces(model, room, 'ceiling', flatShape(model, room, 'ceiling')),
+    // Podhled jen v části místnosti: jeho plocha zvlášť ve své výšce, úprava stropu i jeho díly jsou společné.
+    ...loweredShapes(model, room).flatMap(({ ceilingId, shape }) =>
+      flatSurfaces(model, room, 'ceiling', shape).map((x) => ({ ...x, id: `${x.id}@${ceilingId}` })),
+    ),
     ...slopeSurfaces(model, room, g, floorZ),
   ];
 }

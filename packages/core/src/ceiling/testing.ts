@@ -34,6 +34,7 @@ export function flat(slab = true) {
     /** Zvedne strop o `by` mm. */
     raiseSlab: (by: number) => void f.run('slab.update', { slabIds: [slabId], topOffset: (slabTop += by) }),
     walls,
+    slabId,
     roomId,
     room: (): Room => f.model.rooms[roomId] as Room,
     ceiling: (id: string): CeilingSolved => {

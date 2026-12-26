@@ -1,5 +1,6 @@
 // Podhled ve službě přesunu, kopie, otočení a zrcadlení. Podhled přes celou místnost drží její obrys: vodorovně se
 // sám neposune, jde za místností (kopie dostane kopii místnosti, bez ní vlastní obrys); svisle se mění výška.
+import { checkHeight } from '../ceiling/check-height.ts';
 import { solvedCeiling } from '../ceiling/solve.ts';
 import { ownOutline } from '../ceiling/follow.ts';
 import type { Ceiling, CeilingOutline } from '../ceiling/types.ts';
@@ -8,7 +9,7 @@ import { add } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { mapOutline, type Shaper, type Similarity } from './similar.ts';
-import { flat, type CopyMaps, type Mover, type Vec3 } from './types.ts';
+import { flat, type CopyMaps, type Mover, type SelectionIds, type Vec3 } from './types.ts';
 
 const ceilingOf = (m: Model, id: Id): Ceiling =>
   m.ceilings[id] ?? fail('not-found', `Podhled ${id} neexistuje`);
@@ -21,6 +22,18 @@ const put = (m: Model, list: readonly Ceiling[]): Model => ({
 /** Posun výšky: od podlahy nahoru, pod stropem opačně. */
 const lifted = (c: Ceiling, z: number): Ceiling =>
   z ? { ...c, height: { ...c.height, value: c.height.value + (c.height.from === 'floor' ? z : -z) } } : c;
+
+/** Svislý posun do mezí místnosti; podhled pod stropem jde s deskou, která se posouvá také. */
+function raised(m: Model, ids: readonly Id[], z: number, sel: SelectionIds): Model {
+  if (!z) return m;
+  const list = ids
+    .map((id) => ceilingOf(m, id))
+    .filter((c) => !(c.height.from === 'slab' && sel.slabIds?.length))
+    .map((c) => lifted(c, z));
+  const out = put(m, list);
+  if (!sel.slabIds?.length) list.forEach((c) => checkHeight(out, c));
+  return out;
+}
 
 type OwnMap = (o: Extract<CeilingOutline, { kind: 'own' }>) => CeilingOutline;
 
@@ -65,18 +78,24 @@ function copies(m: Model, ids: readonly Id[], maps: CopyMaps, newId: () => Id, m
 export const ceilingMover: Mover = {
   key: 'ceilingIds',
   label: 'podhledy',
-  move: (m, ids, v) =>
-    put(
-      m,
-      ids.map((id) => lifted(mapped(ceilingOf(m, id), shiftOwn(v)), v.z)),
+  move: (m, ids, v, _ctx, sel) =>
+    raised(
+      put(
+        m,
+        ids.map((id) => mapped(ceilingOf(m, id), shiftOwn(v))),
+      ),
+      ids,
+      v.z,
+      sel,
     ),
-  copy(m, ids, vs, ctx, maps) {
+  copy(m, ids, vs, ctx, maps, sel) {
     const r = copies(m, ids, maps, ctx.newId, (i) => shiftOwn(vs[i] as Vec3));
     const n = r.created.length / (vs.length || 1);
-    const lift = r.created.map((id, k) =>
-      lifted(ceilingOf(r.model, id), vs[Math.floor(k / (n || 1))]?.z ?? 0),
+    const model = vs.reduce(
+      (out, v, i) => raised(out, r.created.slice(i * n, (i + 1) * n), v.z, sel),
+      r.model,
     );
-    return { ...r, model: put(r.model, lift) };
+    return { ...r, model };
   },
   grips(m, id) {
     const s = solvedCeiling(m, id);

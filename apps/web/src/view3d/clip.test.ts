@@ -43,6 +43,7 @@ describe('3D náhled / rozsah podlaží (Filter and Cut Elements in 3D v Archica
         m.railings[s.elementId] ??
         m.cabinets[s.elementId] ??
         m.worktops[s.elementId] ??
+        m.ceilings[s.elementId] ??
         m.items[s.elementId]!
       ).storeyId;
     const all = new Set(modelSolids(m, v, null, null).map(storeyOf));

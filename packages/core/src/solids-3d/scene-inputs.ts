@@ -27,8 +27,6 @@ export const NOT_BUILT: readonly Key[] = [
   'railings',
   'railingTypes',
   'railingRules',
-  'ceilings',
-  'ceilingTypes',
   'dimensions',
   'views',
   'views3d',
@@ -60,8 +58,14 @@ export const NOT_BUILT: readonly Key[] = [
 /** Schodiště: ze stavby na něm závisí jen deska, a to na jeho patkách (`builtInputs` je porovná hodnotou). */
 export const STAIR_PARTS: readonly Key[] = ['stairs', 'stairTypes', 'stairRules'];
 
-/** Místnosti a jejich povrchy: tvar stěn a desek na nich nezávisí. */
-export const ROOM_PARTS: readonly Key[] = ['rooms', 'roomCategories', 'coveringTypes'];
+/** Místnosti, jejich povrchy a podhledy (malba končí na podhledu): tvar stěn a desek na nich nezávisí. */
+export const ROOM_PARTS: readonly Key[] = [
+  'rooms',
+  'roomCategories',
+  'coveringTypes',
+  'ceilings',
+  'ceilingTypes',
+];
 
 /** Části modelu kromě `skip`; stejné objekty = stejný vstup. */
 export function partsWithout(m: Model, skip: readonly Key[]): readonly unknown[] {

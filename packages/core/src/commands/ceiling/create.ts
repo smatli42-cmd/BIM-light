@@ -1,4 +1,5 @@
 // Příkaz: nový podhled (návrh podhledů P1) přes celou místnost, nebo s vlastním obrysem.
+import { checkHeight } from '../../ceiling/check-height.ts';
 import { roomPolys, sharesSpace } from '../../ceiling/solve.ts';
 import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -9,7 +10,6 @@ import { S } from '../schema.ts';
 import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
-  checkHeight,
   DEFAULT_HEIGHT,
   ensureCeilingType,
   GROUP,

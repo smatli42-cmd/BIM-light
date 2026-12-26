@@ -5,8 +5,6 @@ import {
   DEFAULT_CEILING_KEY,
   libraryCeilingType,
 } from '../../ceiling/library.ts';
-import { ceilingBase, solvedCeiling } from '../../ceiling/solve.ts';
-import { heightLimits } from '../../ceiling/summary.ts';
 import {
   DEFAULT_CEILING_DROP,
   type Ceiling,
@@ -104,8 +102,6 @@ export function ensureCeilingType(
   return { model: putCeilingType(model, type), type };
 }
 
-const mm = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ' ');
-
 /** Zadaná výška; bez ní výchozí snížení pod stropem. Obě najednou nejdou (jedna by se tiše zahodila). */
 export function heightOf(p: HeightInput): CeilingHeight | null {
   if (p.clearHeight !== undefined && p.drop !== undefined)
@@ -115,14 +111,3 @@ export function heightOf(p: HeightInput): CeilingHeight | null {
 }
 
 export const DEFAULT_HEIGHT: CeilingHeight = { from: 'slab', value: DEFAULT_CEILING_DROP };
-
-/** Výška musí ležet v mezích místnosti; hláška říká, kam až jde. */
-export function checkHeight(m: Model, c: Ceiling): void {
-  const s = solvedCeiling(m, c.id);
-  if (!s) return;
-  const { structure, floor } = ceilingBase(m, c, s.room, s.plan);
-  const range = heightLimits(structure - floor);
-  const { min, max } = c.height.from === 'floor' ? range.clear : range.drop;
-  if (c.height.value < min || c.height.value > max)
-    fail('invalid', `Hodnota jde od ${mm(min)} do ${mm(max)} mm`);
-}

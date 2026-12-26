@@ -1,4 +1,5 @@
 // Příkazy podhledu: výška a skladba, obrys a vazba na místnost, smazání.
+import { checkHeight } from '../../ceiling/check-height.ts';
 import { ownOutline } from '../../ceiling/follow.ts';
 import { solvedCeiling } from '../../ceiling/solve.ts';
 import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
@@ -11,7 +12,6 @@ import { defineCommand, fail } from '../types.ts';
 import { roomForCeiling } from './create.ts';
 import {
   ceilingOf,
-  checkHeight,
   ensureCeilingType,
   GROUP,
   HEIGHT_SCHEMA,

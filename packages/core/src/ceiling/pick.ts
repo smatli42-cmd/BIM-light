@@ -75,11 +75,22 @@ export function ceilingEdgeLines(m: Model, id: Id): Vec2[][] {
 export const ceilingOutlines = (m: Model, id: Id): Vec2[][] =>
   (solvedCeiling(m, id)?.regions ?? []).flatMap((r) => ringsOf(r.polygons)).map((r) => [...r]);
 
+const edgeCache = new WeakMap<Model, Map<Id, Vec2[][]>>();
+
+/** Volné okraje podhledu, jednou pro model (čte je každý pohyb myši). */
+function edgesOnce(m: Model, s: CeilingSolved): Vec2[][] {
+  const known = edgeCache.get(m) ?? new Map<Id, Vec2[][]>();
+  edgeCache.set(m, known);
+  const list = known.get(s.ceiling.id) ?? ceilingEdges2d(m, s);
+  known.set(s.ceiling.id, list);
+  return list;
+}
+
 /** Podhledy, jejichž volný okraj leží u bodu (klik v půdorysu). */
 export const ceilingEdgesAt = (m: Model, view: View, p: Vec2, tolerance: number): Id[] =>
   solvedCeilings(m)
     .filter((s) => isSelectable(m, view, s.ceiling.id))
-    .filter((s) => ceilingEdges2d(m, s).some(([a, b]) => toSegment(p, a as Vec2, b as Vec2) <= tolerance))
+    .filter((s) => edgesOnce(m, s).some(([a, b]) => toSegment(p, a as Vec2, b as Vec2) <= tolerance))
     .map((s) => s.ceiling.id);
 
 /** Podhledy nad bodem v pohledu (nástroj Podhled, informace o místnosti), nejnižší první. */

@@ -15,6 +15,8 @@ Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schv�
   purgeUnused`; **dotazy** `ceiling.list / get / check`, `ceilingType.list`, `room.clearHeight`.
 - **Rozhraní:** nástroj Podhled, panel podle makety (`apps/web/src/ui/ceiling/`), výběr v půdorysu, řezu a 3D, světlá
   výška v info boxu místnosti.
+- **Kontrola rozdílu (2026-12-26):** chyba (malba ve 3D po změně výšky) a dvě rizika (svislý posun mimo meze, díly
+  stropu pod částečným podhledem) opravené, testy `ceiling/revize.test.ts` a `scene-rooms-podhled.test.ts`.
 - **Testy:** `ceiling/ceiling-p1.test.ts`, `ceiling/clear-height-p2.test.ts`, `ai/scenario-podhledy.test.ts`,
   `ifc/ceiling.test.ts`, `ceiling-tool.test.ts`, `ceiling-panel.test.tsx`, `apps/web/e2e/podhledy.spec.ts`.
 
