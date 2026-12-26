@@ -53,7 +53,7 @@ function clipSegment(a: Vec2, b: Vec2, lo: Vec2, hi: Vec2): [Vec2, Vec2] | null 
 }
 
 /** Lomené čáry oříznuté na úsek a svislý rozsah výkresu. */
-function cropLines(ls: readonly Vec2[][], part: SectionPart, range: SectionRange | null): Vec2[][] {
+export function cropLines(ls: readonly Vec2[][], part: SectionPart, range: SectionRange | null): Vec2[][] {
   const lo = { x: part.u0, y: range?.bottom ?? -BIG };
   const hi = { x: part.u1, y: range?.top ?? BIG };
   const inside = (p: Vec2) => p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y;

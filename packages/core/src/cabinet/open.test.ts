@@ -41,7 +41,9 @@ describe('E3 – 3D s otevřenými dvířky', () => {
     expect(Math.min(...ys(d))).toBeLessThan(-400);
     expect(Math.max(...xs(d))).toBeLessThan(40);
     // Úchytka jde s dvířky ven.
-    expect(Math.min(...ys(open.get(`handle:${door.id}`)!))).toBeLessThan(-300);
+    const handle = [...open.values()].filter((s) => s.boardId === `handle:${door.id}`);
+    expect(handle.length).toBeGreaterThan(0);
+    for (const s of handle) expect(Math.min(...ys(s))).toBeLessThan(-300);
     // Zásuvka i její korpus vyjede stejně, bok korpusu stojí.
     const front = c.boards.find((b) => b.role === 'drawerFront')!;
     const dy =

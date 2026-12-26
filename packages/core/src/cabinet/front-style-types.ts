@@ -39,7 +39,7 @@ export interface FrameFrontSpec {
   readonly joint: FrontJoint;
   /** Délka čepu vodorovného vlysu u tupého spoje (mm; 0 = bez čepu). */
   readonly tenon: number;
-  /** Profil vlysu z knihovny projektu (výpis „profil …“; tvar v řezu později). */
+  /** Profil vlysu z knihovny projektu (výpis „profil …“, tvar vlysu front-style-profile.ts). */
   readonly profileId?: Id | null;
   readonly infill: FrontInfill;
 }

@@ -1,10 +1,11 @@
 // Tělesa a kusy profilového dílce (atyp A3b): dráha se rozloží na tětivy (oblouky po 3°, part-path.ts), každá
 // tětiva = profil tažený mezi rovinami konců (rovina půlí úhel sousedních tětiv – po oblouku plynule, v ostrém
 // lomu pokos), na začátku a konci otevřené dráhy kolmý řez. Kus lišty = tětivy mezi ostrými lomy. Průřez se rozloží na konvexní
-// kusy (cutout/plate.ts), každý kus je konvexní hranol (3D, řez, pohled). Délka úseku pro výpis = nejdelší
+// kusy (cutout/plate.ts, dutina trubky a jeklu zůstane dutinou), každý kus je konvexní hranol (3D, řez, pohled). Délka úseku pro výpis = nejdelší
 // hrana kusu (dlouhá strana pokosu, jak ji truhlář řeže).
 import type { Vec3 } from '../covering/frame.ts';
-import { convexOf } from '../cutout/plate.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
+import { convexOf, platePieces } from '../cutout/plate.ts';
 import type { Model } from '../model/types.ts';
 import { ringPolygon } from '../profile/contour.ts';
 import { profileContour, profileOrigin } from '../profile/profile.ts';
@@ -13,6 +14,7 @@ import { prism } from '../stair/prism.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { expandPath, PLANE_AXES, type ExpandedPath, type PartPlane } from './part-path.ts';
 import { profilePartSolidId, type CabinetProfilePart } from './profile-part.ts';
+import { mapSection, profileSection, withBulk } from './shape-section.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -27,6 +29,11 @@ const cross = (a: Vec3, b: Vec3): Vec3 => ({
 });
 const norm = (a: Vec3): Vec3 => mul(a, 1 / (Math.hypot(a.x, a.y, a.z) || 1));
 
+export interface PartPiece {
+  readonly start: Vec3[];
+  readonly end: Vec3[];
+}
+
 /** Kus profilového dílce (mezi ostrými lomy dráhy) s rovinami konců a délkou. */
 export interface PartSegment {
   readonly index: number;
@@ -35,7 +42,11 @@ export interface PartSegment {
   /** Úhel pokosu na začátku a konci (°, 0 = kolmý řez). */
   readonly cuts: readonly [number, number];
   /** Kusy průřezu po tětivách: body začátku a konce v lokální soustavě skříně. */
-  readonly pieces: readonly { start: Vec3[]; end: Vec3[] }[];
+  readonly pieces: readonly PartPiece[];
+  /** Dutý profil: kusy stěny kolem dutiny (řez, 3D, IFC); `pieces` je jeho plný obal. Plný profil nemá. */
+  readonly hollow?: readonly PartPiece[];
+  /** Obrysy průřezu na začátku kusu: vnější a dutiny. */
+  readonly section: readonly Vec3[][];
   /** Kus vede po oblouku nebo křivce (výpis „tvar dle výkresu“). */
   readonly curved: boolean;
   /** Krajní čáry kusu (nejmenší a největší x profilu) – obrys v půdorysu. */
@@ -61,26 +72,30 @@ function planeAxes(d: Vec3, plane: PartPlane): { r: Vec3; u: Vec3 } {
 
 type Q = { x: number; y: number };
 
-/** Průřez profilu v osách dráhy (bod vložení v počátku, natočený o roll). */
-function sectionOf(part: CabinetProfilePart, p: ProfileDef): Q[] {
+/** Průřez profilu v osách dráhy (bod vložení v počátku, natočený o roll): plný obrys a průřez s dutinami. */
+function sectionOf(part: CabinetProfilePart, p: ProfileDef): { local: Q[]; hollow: PlanePolygon | null } {
   const o = profileOrigin(p);
   const roll = ((part.roll ?? 0) * Math.PI) / 180;
-  return ringPolygon(profileContour(p)).map((q) => {
+  const place = (q: Q): Q => {
     const [x, y] = [q.x - o.x, q.y - o.y];
     return { x: x * Math.cos(roll) - y * Math.sin(roll), y: x * Math.sin(roll) + y * Math.cos(roll) };
-  });
+  };
+  const c = profileContour(p);
+  return {
+    local: ringPolygon(c).map(place),
+    hollow: c.holes?.length ? mapSection(profileSection(c), place) : null,
+  };
 }
 
 const deg = (a: Vec3, b: Vec3) =>
   Math.round(((Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180) / Math.PI / 2) * 10) / 10;
 
-/** Tětiva i dráhy: délka po bodu průřezu, kusy průřezu mezi rovinami konců a krajní body. */
+/** Tětiva i dráhy: délka po bodu průřezu, obrysy průřezu mezi rovinami konců a krajní body. */
 function chordOf(
   part: CabinetProfilePart,
   e: ExpandedPath,
   dirs: readonly Vec3[],
   plane: (i: number) => Vec3,
-  pieces2: readonly Q[][],
 ) {
   const pt = (i: number) => e.pts[i % e.pts.length] as Vec3;
   return (i: number) => {
@@ -93,10 +108,11 @@ function chordOf(
     };
     return {
       len: (q: Q) => dot(sub(onto(b, mb, q), onto(a, ma, q)), d),
-      pieces: pieces2.map((poly) => ({
-        start: poly.map((q) => onto(a, ma, q)),
-        end: poly.map((q) => onto(b, mb, q)),
-      })),
+      cut: (polys: readonly Q[][]): PartPiece[] =>
+        polys.map((poly) => ({
+          start: poly.map((q) => onto(a, ma, q)),
+          end: poly.map((q) => onto(b, mb, q)),
+        })),
       rail: (q: Q, end: boolean) => (end ? onto(b, mb, q) : onto(a, ma, q)),
       arc: !!e.arc[i],
     };
@@ -106,7 +122,7 @@ function chordOf(
 /** Kusy profilového dílce; kus nulové délky se vynechá. */
 export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegment[] {
   const e = expandPath(part);
-  const local = sectionOf(part, p);
+  const { local, hollow } = sectionOf(part, p);
   const n = e.pts.length;
   const nCh = e.closed ? n : n - 1;
   if (local.length < 3 || nCh < 1) return [];
@@ -126,7 +142,10 @@ export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegme
   };
   const xs = local.map((q) => q.x);
   const edgeQ = [local[xs.indexOf(Math.min(...xs))] as Q, local[xs.indexOf(Math.max(...xs))] as Q];
-  const chord = chordOf(part, e, dirs, plane, convexOf(local));
+  const chord = chordOf(part, e, dirs, plane);
+  const solid = convexOf(local);
+  const walls = hollow ? platePieces([hollow]) : [];
+  const rings = hollow ? [hollow.outer, ...hollow.holes].map((r) => [...r]) : [local];
   return groups(e.joint, nCh, e.closed).map((list, index) => {
     const ch = list.map(chord);
     const sum = (q: Q) => ch.reduce((acc, c) => acc + c.len(q), 0);
@@ -136,7 +155,9 @@ export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegme
       index,
       length: Math.round(Math.max(...local.map(sum)) * 10) / 10,
       cuts: [cut(list[0] as number), cut((list.at(-1) as number) + 1)] as const,
-      pieces: ch.flatMap((c) => c.pieces),
+      pieces: ch.flatMap((c) => c.cut(solid)),
+      ...(hollow && { hollow: ch.flatMap((c) => c.cut(walls)) }),
+      section: (ch[0] as (typeof ch)[0]).cut(rings).map((r) => r.start),
       curved: ch.some((c) => c.arc),
       rails: [rail(edgeQ[0] as Q), rail(edgeQ[1] as Q)] as const,
       ring,
@@ -164,17 +185,17 @@ export function profilePartSolids(model: Model, c: Cabinet): CabinetSolid[] {
     const p = model.profiles[part.profileId];
     if (!p) return [];
     const materialId = part.materialId ?? c.roles[part.role]?.materialId ?? null;
-    return partSegments(part, p).flatMap((s) =>
-      s.pieces.map((pc, k) => {
-        const id = profilePartSolidId(part.id, s.index);
-        return {
-          faces: prism(pc.start.map(toModel), pc.end.map(toModel)),
-          key: k ? `${id}#${k + 1}` : id,
-          boardId: id,
-          materialId,
-          clipped: false,
-        };
-      }),
-    );
+    const facesOf = (pc: PartPiece) => prism(pc.start.map(toModel), pc.end.map(toModel));
+    return partSegments(part, p).flatMap((s) => {
+      const id = profilePartSolidId(part.id, s.index);
+      const own = (s.hollow ?? s.pieces).map((pc, k) => ({
+        faces: facesOf(pc),
+        key: k ? `${id}#${k + 1}` : id,
+        boardId: id,
+        materialId,
+        clipped: false,
+      }));
+      return s.hollow ? withBulk(own, s.pieces.map(facesOf)) : own;
+    });
   });
 }

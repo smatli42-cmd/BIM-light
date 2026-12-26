@@ -3,16 +3,18 @@
 // dílců nábytku, díl celý pod deskou nebo policí perem zakrytých dílců.
 import { unionAll } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
+import { dot } from '../geometry/index.ts';
 import { itemToPlan } from '../item/frame.ts';
 import { placedMesh } from '../item/mesh-place.ts';
 import type { Model } from '../model/types.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
-import type { SectionFrame } from '../section/frame.ts';
-import { meshCutAt, meshProjection, type MarkedProjection } from '../section/mesh-section.ts';
+import { toFrame, type SectionFrame } from '../section/frame.ts';
+import { cropLines, meshCutAt, meshProjection, type MarkedProjection } from '../section/mesh-section.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
+import type { ViewMark } from '../window/view-marks.ts';
 import type { PlacedPart } from './custom-part.ts';
 import { cabinetCustomParts } from './custom-parts.ts';
 import { boardBox } from './frame.ts';
@@ -50,14 +52,33 @@ export function solidsProjection(
   xs: readonly CabinetSolid[],
   f: SectionFrame,
   range: SectionRange | null,
-): Projected[] {
+): MarkedProjection[] {
   const meshes = xs.flatMap(meshOf).flatMap((m) => meshProjection(id, m, f, range));
   if (meshes.length) return meshes;
   const ps = convexProjection(id, xs, f, range);
   const [first, ...rest] = ps;
-  if (!first || !rest.length || f.parts.length > 1) return ps;
-  const shapes = rest.reduce((a, p) => unionAll(a, p.shapes), first.shapes);
-  return [{ ...first, depth: Math.min(...ps.map((p) => p.depth)), shapes }];
+  if (!first || f.parts.length > 1) return ps;
+  const marks = creaseMarks(xs, f, range);
+  if (!rest.length) return marks.length ? [{ ...first, marks }] : ps;
+  const all = rest.reduce((a, p) => unionAll(a, p.shapes), first.shapes);
+  const shapes = xs[0]?.outerOnly ? all.map((p) => ({ ...p, holes: [] })) : all;
+  const depth = Math.min(...ps.map((p) => p.depth));
+  return [{ ...first, depth, shapes, ...(marks.length && { marks }) }];
+}
+
+/** Hrany tvaru obrácené k pozorovateli (profil vlysu) jako čáry pohledu; jen za rovinou řezu a v jeho výšce. */
+function creaseMarks(xs: readonly CabinetSolid[], f: SectionFrame, range: SectionRange | null): ViewMark[] {
+  const part = f.parts[0];
+  if (!part) return [];
+  const toward = xs.flatMap((x) => x.creases ?? []).filter((e) => dot(f.look, e.out) < -0.5);
+  const lines = toward.flatMap((e) => {
+    const ps = e.points.map((p) => ({ ...toFrame(f, p), z: p.z }));
+    const seen = ps.every((p) => p.d >= part.d0 - 0.5 && p.d - part.d0 <= f.depth);
+    return seen ? [ps.map((p) => ({ x: p.u, y: p.z }))] : [];
+  });
+  return cropLines(lines, part, range).map((points) => ({
+    ...{ role: 'hrana tvaru' as const, points, closed: false, dashed: false },
+  }));
 }
 
 /** Plochy jednoho pole čalounění v hrubé podrobnosti: jeden obrys bez švů a hran dílů. */

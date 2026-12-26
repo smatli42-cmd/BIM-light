@@ -254,12 +254,12 @@ Model `frontStyles` (SCHEMA +1), `styleId` u pole čela; příkazy `frontStyle.c
 5. Výplň v drážce 8 mm (otvor + 2 × 8); lamely svisle, rozmístěné na střed otvoru.
 6. Plný styl s materiálem nahradí materiál role čela; vlysy z materiálu stylu (šablony dub: Dub masiv, výplň
    MDF dýha dub – nové materiály knihovny).
-7. Profil vlysu jen ve výpisu („profil …“), v řezu se zatím nekreslí; šablony profil nepřipojují (vlys
-   70 × 20 nesedí na šířku 60), jde zadat `profileId` / `profileTemplate`.
+7. Profil vlysu je ve výpisu („profil …“) a od 26. 12. 2026 i v řezu, čele a 3D („Skutečné tvary profilů
+   a kování“); šablony profil nepřipojují, jde zadat `profileId` / `profileTemplate`.
 8. Styl používaný čely nejde smazat; vlysy, které se do čela nevejdou, příkaz odmítne.
 9. Materiál skla stylu se řídí druhem skla. `cabinet.setFrontStyle › template` použije styl projektu ze
    stejné šablony, jinak ho založí (jeden krok Zpět).
-10. Později: přenos stylů vložením / .bimmod (A5), profilovaný vlys v řezu.
+10. Později: přenos stylů vložením / .bimmod (A5).
 
 ## A1 – řídicí kóty, tah hran, Na plochu (schváleno 2026-12-15, zapnuto)
 
@@ -405,9 +405,35 @@ u desky seříznutý. Tyč má materiál Ocel (jinak první kov projektu); šraf
 u nábytku zapnutou (výchozí styly nábytek nešrafují). Obrys s odchylkou do 0,05 mm, ať je tah plynulý. Náraz se
 hlídá podle obalu tyče.
 
-Stejné zjednodušení jinde (neopraveno): dutý profil nohy, lubu, lišty a lamely se v řezu kreslí plný (oprava sahá
-do kolizí a IFC); rám dvířek s profilem vlysu se kreslí obdélníkem, profil je jen ve výpisu; knihovní madlo,
-knoflík a úchytková lišta, věšáková lišta, háčky, kolečka a nožky z kování jsou kvádry.
+Stejné zjednodušení jinde je opravené v další části.
+
+### Skutečné tvary profilů a kování (náhled `nahledy/tvary-profilu`, ukázka `?ukazka=tvary-profilu`)
+
+Akceptační list (testy `cabinet/real-shapes.test.ts`, `cabinet/real-shapes-hardware.test.ts`,
+`samples/tvary-profilu-sample.test.ts`, IFC `furniture-parts.test.ts`): 1. dutý profil nohy, lubu, lišty a lamely (jekl, trubka) má v řezu, 3D a IFC stěnu
+i dutinu, L a U svůj průřez i v půdorysu; 2. vlysy čela s profilem se v řezu a 3D kreslí profilem, v čele je
+vidět jeho hrana, bez profilu beze změny; 3. úchytky, háčky, věšáková lišta, kolečka a nožky mají tvar výrobku
+v dosavadním obalu, madlo od AI má přednost; 4. hrubá podrobnost zůstane čistá; 5. ukázka se všemi tvary;
+6. náraz, tah, kóty a výpis beze změny.
+
+Rozhodl Code (k potvrzení):
+1. **Základ společný s tyčí:** průřezy `shape-section.ts`, tažení a soustružený tvar `shape-pieces.ts`; každý
+   kus nese i zjednodušené těleso (`bulk`), podle kterého se hlídá náraz. Formát dat se nemění.
+2. **Podrobnost:** nová položka `cabinet.viewShapes` (pohled a řez od střední podrobnosti) a `cabinet.hardware`
+   (půdorys jen v jemné). Hrubá = kování jen vnějším obrysem, profily a vlysy plným obalem;
+   stejně zjednodušené jsou zakryté (čárkované) hrany v každé podrobnosti.
+3. **Vlys:** x profilu od vnější hrany čela k výplni, y od zad k líci; profil se protáhne na šířku vlysu
+   a tloušťku čela jako profil hrany (co tak protáhnout nejde, zůstane obdélník). Tupý spoj = vodorovný vlys
+   vybraný podle svislého (protiprofil), pokos = šikmý konec. Výplň sahá do drážky, nejvýš 8 mm; do drážky užší
+   než výplň nesahá. Vlys seříznutý šikminou hranu profilu nekreslí.
+4. **Tvary kování:** madlo = tyč Ø 12 na dvou nožkách Ø 9; knoflík = krček a zaoblená hlava; úchytková lišta =
+   hliníkové L 2,5 mm přes horní hranu; háček = destička a pásovina do J; věšáková lišta = pás s háčky po 150 mm;
+   kolečko = destička, otočná hlava, vidlice, kolo 2/3 výšky; nožka = talířek, dřík, příruba.
+5. **Obloukové madlo** knihovna jako samostatný druh nemá (nový druh = změna šablon předmětů); v ukázce je
+   šablona z profilu po dráze. Oblouk z více kusů má v pohledu jeden obrys.
+6. **Půdorys:** kování pod deskou čárkovaně, u kolečka i kolo. V hrubé a střední podrobnosti ne, jako dřív.
+7. **Zůstává zjednodušené:** konzole a trny polic, úchyt zrcadla, pojezdy posuvných dveří, předměty ze šablon
+   s dutým profilem po dráze (plné), rektifikační nožky soklu (válec), schematické obrázky skříně v panelu a nabídkách.
 
 ## A3b – dílce z obrysu, profil hrany, profilové dílce (schváleno a zapnuto 2026-12-16, ukázka `?ukazka=a3b`)
 

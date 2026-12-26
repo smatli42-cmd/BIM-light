@@ -16,15 +16,12 @@ import type { StairSolid } from '../stair/solids.ts';
 import type { RoofFace } from '../wall-roof/underside.ts';
 import { clipBoxByRoof } from './clip.ts';
 import { coverPieces, type CoverPiece } from './cover.ts';
-import { cabinetHandles } from './handles.ts';
-import { customHandleSolids } from './handle-custom.ts';
+import { hardwareSolids } from './hardware-solids.ts';
 import { customPartSolids } from './custom-parts.ts';
 import { railSolids } from './rail-solids.ts';
-import { slidingTracks } from './sliding-tracks.ts';
 import { boardPlanRing } from './draw-shaped.ts';
 import { boardBox, boxOutline, cabinetFrame, type CabinetFrame } from './frame.ts';
 import { legSolids } from './leg-solids.ts';
-import { FITTING_PREFIX, fittingItems } from './fittings.ts';
 import { frontStyleOf, isBuiltFront } from './front-style.ts';
 import { styledSolids } from './front-style-solids.ts';
 import { boardMaterialId } from './materials.ts';
@@ -50,7 +47,14 @@ export interface CabinetSolid extends StairSolid {
   readonly whole?: string;
   /** Vrstva celá schovaná v potahu (pěna, podklad): řez ji kreslí, pohled ani 3D ne. */
   readonly inside?: true;
-  /** Hlídání nárazu místo tohoto kusu počítá s jiným tělesem (šatní tyč s plným obalem); null = kus vynechá. */
+  /** V pohledu jen vnější obrys celého kusu, bez mezer mezi díly (hrubá podrobnost kování). */
+  readonly outerOnly?: boolean;
+  /** Hrany tvaru na líci a zádech čela (profil vlysu), kreslí se v pohledu. */
+  readonly creases?: readonly { readonly points: readonly Vec3[]; readonly out: Vec3 }[];
+  /**
+   * Zjednodušené těleso (obal dílce) místo tohoto kusu: počítá s ním hlídání nárazu a u kování a profilů hrubá
+   * podrobnost kresby; null = kus se vynechá.
+   */
   readonly bulk?: readonly (readonly Vec3[])[] | null;
 }
 
@@ -65,7 +69,7 @@ export function boardSolids(
   const k = boardBox(b);
   const z0 = f.z0 + k.z;
   const style = frontStyleOf(model, c, b);
-  if (style && isBuiltFront(style)) return styledSolids(f, c, b, style, roof);
+  if (style && isBuiltFront(style)) return styledSolids(model, f, c, b, style, roof);
   const r = clipBoxByRoof(boardPlanRing(f, b), z0, z0 + k.dz, roof);
   const materialId = style?.materialId ?? boardMaterialId(c, b);
   const parts = notchParts(b);
@@ -178,49 +182,13 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
   return [
     ...boards,
     ...cover,
-    ...handleSolids(model, c, cut),
+    ...hardwareSolids(model, c, cut),
     ...railSolids(model, c, cut.faces),
     ...legSolids(model, c),
     ...profilePartSolids(model, c),
     ...pathPartSolids(model, c),
     ...customPartSolids(model, c),
   ];
-}
-
-/**
- * Tělesa kování: úchytky `handle:<čelo>`, pojezdy posuvných dveří
- * `track:bottom` / `track:top` (materiál zatím bez – šedá).
- */
-function handleSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
-  const f = cabinetFrame(model, c);
-  const handles = cabinetHandles(c, model);
-  const items = [
-    ...handles.filter((h) => !h.custom).map((h) => ({ id: `handle:${h.frontId}`, box: h.box })),
-    ...slidingTracks(c).map((r) => ({ id: r.id, box: r.box })),
-    // Kování na dílcích (E4b): každý kvádr položky zvlášť, klíč `fit:<id>:<položka>` (výběr v editoru).
-    ...fittingItems(c).flatMap((it) =>
-      it.boxes.map((box, j) => ({
-        id: `${FITTING_PREFIX}${it.fittingId}:${it.index}${j ? `.${j}` : ''}`,
-        box,
-      })),
-    ),
-  ];
-  const custom = handles.flatMap((h) => customHandleSolids(model, f, h));
-  return custom.concat(
-    items.flatMap((h) => {
-      if (!h.box) return [];
-      const z0 = f.z0 + h.box.z;
-      const r = clipBoxByRoof(boxOutline(f, h.box), z0, z0 + h.box.dz, cut.faces);
-      const id = h.id;
-      return r.pieces.map((faces, i) => ({
-        faces,
-        key: i ? `${id}:${i + 1}` : id,
-        boardId: id,
-        materialId: null,
-        clipped: r.cut,
-      }));
-    }),
-  );
 }
 
 /** Hrany 3D po dílcích: kusy jednoho dílce (výřez, šikmina) spolu, takže švy mezi nimi nejsou vidět,

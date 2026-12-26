@@ -47,6 +47,9 @@ export function drawPathPartsPlan(m: Model, c: Cabinet, f: CabinetFrame, gx: Ele
       ...(outline ? [line(bandRing(a, front), role, outline)] : []),
       ...(each && band ? [line(bandRing(band.a, band.b), `${role}:podklad`, each)] : []),
       ...(each ? slatRings(r, sec.ring).map((ring) => line(ring, role, each)) : []),
+      ...(each && gx.item('cabinet.hardware')
+        ? (sec.hollow?.holes ?? []).flatMap((h) => slatRings(r, h).map((ring) => line(ring, role, each)))
+        : []),
     ];
   });
   return [...bent, ...slats];

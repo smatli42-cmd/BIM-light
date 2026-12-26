@@ -29,6 +29,7 @@ import { cabinetCustomParts } from './custom-parts.ts';
 import { isOwnBox } from './upholstery-measure.ts';
 import { upholsteryIds } from './upholstery-section.ts';
 import { cabinetLegs } from './leg-clear.ts';
+import { shapesShown, simplified } from './section-shapes.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import { glassMarks } from './glass-marks.ts';
 import { frontStyleOf, isBuiltFront } from './front-style.ts';
@@ -56,7 +57,13 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
  * Konvexní kusy po dílcích: dílec s výřezem (víc kusů) se kreslí jedním obrysem s otvorem, bez švů; ostatní
  * kusy (šikmina, vlysy a sklo dvířek) zůstávají zvlášť jako dřív.
  */
-function perBoard(model: Model, c: Cabinet, s: Section, g?: ElementGraphics): CabinetSolid[][] {
+function perBoard(
+  model: Model,
+  c: Cabinet,
+  s: Section,
+  g?: ElementGraphics,
+  shapes = shapesShown(g),
+): CabinetSolid[][] {
   // Pojezdy posuvných dveří podle podrobnosti (položka „Pojezdy posuvných dveří“; 3D je kreslí vždy).
   const tracks = !g || !!g.item('cabinet.viewTrack');
   const holed = new Set(
@@ -65,7 +72,8 @@ function perBoard(model: Model, c: Cabinet, s: Section, g?: ElementGraphics): Ca
       .map((b) => b.id),
   );
   const by = new Map<string, CabinetSolid[]>();
-  for (const x of trimmedSolids(cabinetSolids(model, c), detailOf(model.display, s))) {
+  const all = trimmedSolids(cabinetSolids(model, c), detailOf(model.display, s));
+  for (const x of shapes ? all : all.flatMap(simplified)) {
     if (!tracks && isTrackId(x.boardId)) continue;
     // Nožky a klipy podle podrobnosti (navrh-nozky 3.3).
     if (g && isLegId(x.boardId) && !g.item('cabinet.viewLegs')) continue;
@@ -250,7 +258,7 @@ function hiddenBoards(
   s: Section,
 ): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
-  const groups = perBoard(model, c, s)
+  const groups = perBoard(model, c, s, undefined, false)
     .filter((g) => !g[0]?.inside)
     .map((g) =>
       g

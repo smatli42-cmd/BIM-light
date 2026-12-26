@@ -154,6 +154,13 @@ vlastní řádek. Změníš-li v seznamu typů předmětů rozteč typu, změní
 používají. Typ úchytky nejde smazat, dokud ho má nějaké čelo, a samostatně se do půdorysu nevkládá.
 Ukázka: `?ukazka=uchytky`.
 
+**Skutečné tvary** – úchytky, háčky, věšáková lišta, kolečka a nožky se kreslí tvarem výrobku (madlo je tyč na
+nožkách, knoflík má krček a hlavu), nohy a lamely z jeklu nebo trubky mají v řezu dutinu a rámová dvířka
+s *profilem vlysu* jeho tvar i hranu v čele. Podrobnost řídí styl pohledu: hrubá (*Studie*) ukáže jen vnější
+obrys a plné profily, střední a jemná všechny díly; v půdorysu je kování vidět v jemné (*Nábytek*). Vypnout ho
+jde v nastavení zobrazení, položky *Skutečné tvary kování a profilů* a *Kování a dutiny profilů*.
+Ukázka [skutečné tvary](ukazka:tvary-profilu).
+
 **Šatní tyč** (ikona s ramínkem) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
 osa 60 mm pod horní deskou, uprostřed hloubky. Shift + klik ji odebere; v seznamu dílců je délka tyče.
 Tyč jde vybrat klikem v čele, řezu i půdorysu (opakovaný klik projde části pod kurzorem), Delete ji

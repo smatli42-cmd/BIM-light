@@ -121,7 +121,7 @@ describe(`${P} bod 1–2 (E4b)`, () => {
     expect(add('mirrorClip', mirrorId!)).not.toThrow();
     // Háčky leží před lícem desky (y < líc), v řadě po 140 mm.
     const hooks = cabinetSolids(f.model, c()).filter((s) => s.boardId.startsWith('fit:k1:'));
-    expect(hooks).toHaveLength(3);
+    expect([...new Set(hooks.map((s) => s.boardId))]).toEqual(['fit:k1:0', 'fit:k1:1', 'fit:k1:2']);
     // Smazaná polička vezme své konzole s sebou.
     f.run('cabinet.deleteBoards', { cabinetId: id, boardIds: [c().boards[2]!.id] });
     expect(c().fittings!.some((x) => x.kind === 'bracket')).toBe(false);

@@ -91,7 +91,9 @@ describe(`${P} – 3D`, () => {
     const clash = cabinetSolids(m, c).filter(
       (s) => isProfilePartId(s.boardId) && overlap(boxOf(s.faces), drawer),
     );
-    expect(cabinetSolids(m, c).filter((s) => isProfilePartId(s.boardId))).toHaveLength(8);
+    // Jekl je dutý, jeden díl tvoří víc těles stěny: počítají se díly.
+    const base = cabinetSolids(m, c).filter((s) => isProfilePartId(s.boardId));
+    expect(new Set(base.map((s) => s.boardId)).size).toBe(8);
     expect(clash.map((s) => s.boardId)).toEqual([]);
   });
 });

@@ -64,6 +64,20 @@ describe(`${P}: export IFC`, () => {
     expect(swept.filter((x) => (x.outer?.length ?? 0) > 12)).toHaveLength(3);
   });
 
+  it('STAV-nabytek-atyp / skutečné tvary 1–3: v IFC mají jekl a trubka dutinu, vlysy a kování svůj objem', () => {
+    const m = buildSample(findSample('tvary-profilu')!, sequentialIds());
+    const text = exportIfcReport(m).text;
+    expect(stepProblems(text)).toEqual([]);
+    const f = read(text);
+    const written = f.byGlobalId(WebIFC.IFCFURNITURE);
+    for (const c of Object.values(m.cabinets)) {
+      const { volume } = f.body(written.get(c.id)!.expressID);
+      const want = volumeOfSolids(cabinetSolids(m, c));
+      expect(Math.abs(volume / want - 1), c.mark).toBeLessThan(0.002);
+    }
+    f.close();
+  });
+
   it.each([
     ['calouneni', 'U1', 'křeslo s křídly'],
     ['a3b', 'R1', 'recepce se zaobleným čelem'],

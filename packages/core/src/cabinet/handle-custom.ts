@@ -39,7 +39,7 @@ function handlePlacement(f: CabinetFrame, box: LocalBox, flat: boolean): MeshPla
   };
 }
 
-/** Tělesa vlastního madla čela v modelu: výběr `handle:<čelo>`; materiál podle role typu. */
+/** Tělesa vlastního madla čela v modelu, díl z více kusů (oblouk) jedním obrysem: výběr `handle:<čelo>`; materiál podle role typu. */
 export function customHandleSolids(
   model: Model,
   f: CabinetFrame,
@@ -52,5 +52,5 @@ export function customHandleSolids(
     key: id,
     materialId: (role) => mats[role] ?? null,
     boardId: () => id,
-  });
+  }).map((x) => (x.mesh ? x : { ...x, whole: x.key.replace(/#.*$/, '') }));
 }

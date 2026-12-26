@@ -4,6 +4,7 @@
 // nebo vlastní dráha. Lamely se neukládají po kusech – počet a polohy počítá jádro (geometry/slat-layout).
 // Průřez: x profilu po dráze (střed obalu na poloze lamely), y ven od podkladu (spodek obalu na podkladu).
 import type { Vec3 } from '../covering/frame.ts';
+import type { PlanePolygon } from '../covering/polygon.ts';
 import {
   offsetBulgePath,
   pathSegs,
@@ -22,6 +23,7 @@ import type { ProfileDef } from '../profile/types.ts';
 import { bentPath, faceOffsets } from './bent-board.ts';
 import { pathIn2D, type PartPathData } from './part-path.ts';
 import { followPath, type PartPathFollow } from './path-follow.ts';
+import { mapSection, profileSection } from './shape-section.ts';
 import type { BoardRole, Cabinet } from './types.ts';
 
 export type SlatHost =
@@ -117,14 +119,25 @@ export function slatHostPath(c: Cabinet, s: SlatClad): BulgePath | null {
   return p.points.length > 1 ? { points: p.points, bulges: p.bulges, closed: p.closed } : null;
 }
 
-/** Průřez lamely: kruh obrysu profilu posunutý (x střed obalu, y od spodku obalu), šířka a hloubka. */
-export function slatSection(p: ProfileDef): { ring: Vec2[]; width: number; depth: number } {
-  const ring = ringPolygon(profileContour(p));
+export interface SlatSection {
+  readonly ring: Vec2[];
+  /** Dutý profil (jekl, trubka): průřez s dutinami; plný profil null. */
+  readonly hollow: PlanePolygon | null;
+  readonly width: number;
+  readonly depth: number;
+}
+
+/** Průřez lamely: kruh obrysu profilu posunutý (x střed obalu, y od spodku obalu), dutý i s dutinami. */
+export function slatSection(p: ProfileDef): SlatSection {
+  const c = profileContour(p);
+  const ring = ringPolygon(c);
   const xs = ring.map((q) => q.x);
   const ys = ring.map((q) => q.y);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const cx = (x0 + x1) / 2;
-  return { ring: ring.map((q) => ({ x: q.x - cx, y: q.y - y0 })), width: x1 - x0, depth: y1 - y0 };
+  const place = (q: Vec2): Vec2 => ({ x: q.x - cx, y: q.y - y0 });
+  const hollow = c.holes?.length ? mapSection(profileSection(c), place) : null;
+  return { ring: ring.map(place), hollow, width: x1 - x0, depth: y1 - y0 };
 }
 
 /** Rozmístěný obklad: líc hostitele, líc podkladu (na něm rozteč), polohy, skutečná rozteč, hlášky. */

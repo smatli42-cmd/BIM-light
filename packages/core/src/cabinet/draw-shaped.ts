@@ -1,6 +1,6 @@
 // Tvarované dílce v půdorysu (atyp A3b): vodorovný dílec z obrysu se kreslí obrysem (oblouky rozložené),
 // ostatní dílce obdélníkem kvádru; profilový dílec v půdorysné rovině pásem mezi krajními čarami (po oblouku tvarem, pokos v rohu),
-// ve svislé rovině obalem kusu při pohledu shora; pás bez plochy (svislá noha) obalem kusu = průřez.
+// ve svislé rovině obalem kusu při pohledu shora; svislá noha průřezem profilu (dutina v jemné podrobnosti).
 // Pero z položky kresby `cabinet.boards`, kus zakrytý shora dílcem (podnož pod deskou) `cabinet.hidden`
 // (připomínka uživatele 2026-12-18 k J3).
 import type { Primitive } from '../drawing/primitives.ts';
@@ -9,6 +9,7 @@ import type { Model } from '../model/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { boardOutlineHoles, boardOutlinePolygon } from './board-outline.ts';
+import { isConvex } from '../cutout/plate.ts';
 import { cutoutHoles } from '../cutout/outline.ts';
 import { difference } from '../covering/polygon.ts';
 import { boardBox, boxOutline, toPlan, type CabinetFrame } from './frame.ts';
@@ -59,15 +60,20 @@ export function drawProfilePartsPlan(
       if (!stroke) return [];
       const at = (q: readonly { x: number; y: number }[]) => q.map((v) => toPlan(f, v.x, v.y));
       const hull = () => convexHull(at(pts));
+      // Svislý kus: průřez profilu shora, dutina jen v jemné podrobnosti; konvexní profil obalem.
+      const upright = () => {
+        const [outer = [], ...holes] = s.section.map(at);
+        const inner = gx.item('cabinet.hardware') ? holes : [];
+        return [isConvex(outer) || isConvex([...outer].reverse()) ? hull() : outer, ...inner];
+      };
       // Půdorysná dráha: pás mezi krajními čarami (po oblouku tvarem); jinak obal kusu shora.
-      const rings = !plan
-        ? [hull()]
-        : s.ring
-          ? s.rails.map((r) => at(r.slice(0, -1)))
-          : [at([...s.rails[0], ...[...s.rails[1]].reverse()])];
+      const bands = s.ring
+        ? s.rails.map((r) => at(r.slice(0, -1)))
+        : [at([...s.rails[0], ...[...s.rails[1]].reverse()])];
+      const rings = !plan ? [hull()] : bands.flatMap((r) => (flatRing(r) ? upright() : [r]));
       return rings.map((ring) => ({
         kind: 'line' as const,
-        points: flatRing(ring) ? hull() : ring,
+        points: ring,
         closed: true,
         stroke,
         source: { elementId: c.id, role },

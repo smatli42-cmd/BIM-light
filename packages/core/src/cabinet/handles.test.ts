@@ -72,7 +72,8 @@ describe('E3 – úchytky', () => {
     const { f, id, c } = cab();
     const before = drawCabinetEditorView(f.model, id, 'front').primitives.length;
     f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: { template: 'handleEdge' } });
-    expect(cabinetSolids(f.model, c()).filter((s) => s.boardId.startsWith('handle:'))).toHaveLength(3);
+    const own = cabinetSolids(f.model, c()).filter((s) => s.boardId.startsWith('handle:'));
+    expect(new Set(own.map((s) => s.boardId)).size).toBe(3);
     expect(drawCabinetEditorView(f.model, id, 'front').primitives.length).toBeGreaterThan(before);
     f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: null });
     expect(cabinetHandles(c(), f.model)).toEqual([]);

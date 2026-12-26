@@ -5,14 +5,14 @@
 // hloubky skříně (čelo vlevo, záda vpravo), y nahoru; obal profilu = kvádr tyče (rails.ts).
 import { intersectPolys, rect, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { simplifyRing } from '../hidden-lines/simplify.ts';
 import type { Model } from '../model/types.ts';
-import { isEmptyContour, ringPolygon } from '../profile/contour.ts';
+import { isEmptyContour } from '../profile/contour.ts';
 import { paramContour } from '../profile/param.ts';
 import { profileContour } from '../profile/profile.ts';
 import type { Contour } from '../profile/types.ts';
 import type { LocalBox } from './frame.ts';
 import { RAIL_GAP, type CabinetRail } from './rails.ts';
+import { mapSection, profileSection, sectionBox } from './shape-section.ts';
 
 /** Kus tyče: průřez kolmo na osu tažení a rozsah po ose (mm soustavy skříně). */
 export interface RailPiece {
@@ -32,17 +32,11 @@ const TRACK_H = 16;
 const ROD_D = 16;
 const CAP = { w: 24, t: 5 };
 
-/** Odchylka obrysu (mm): kruh Ø 25 z ~30 místo 120 dílků, tah tyče v editoru se nezpomalí. */
-const TOL = 0.05;
-const ringOf = (c: Contour) => simplifyRing(ringPolygon(c), TOL);
-
 /** Obrys na místě: levý dolní roh obalu do bodu `at`. */
 function placed(c: Contour, at: Vec2): PlanePolygon {
-  const outer = ringOf(c);
-  const x0 = Math.min(...outer.map((p) => p.x));
-  const y0 = Math.min(...outer.map((p) => p.y));
-  const move = (r: readonly Vec2[]) => r.map((p) => ({ x: p.x - x0 + at.x, y: p.y - y0 + at.y }));
-  return { outer: move(outer), holes: (c.holes ?? []).map((h) => move(ringOf(h))) };
+  const section = profileSection(c);
+  const { x0, y0 } = sectionBox(section);
+  return mapSection(section, (p) => ({ x: p.x - x0 + at.x, y: p.y - y0 + at.y }));
 }
 
 /** Obrys profilu tyče; profil, který v projektu není, nahradí obdélník jeho kopie. */
@@ -101,10 +95,8 @@ export const railPieces = (m: Model | undefined, r: CabinetRail): RailPiece[] =>
 
 /** Obal kusu v soustavě skříně. */
 export function railPieceBox(p: RailPiece): LocalBox {
-  const us = p.section.outer.map((q) => q.x);
-  const zs = p.section.outer.map((q) => q.y);
-  const [u, z] = [Math.min(...us), Math.min(...zs)];
-  const [du, dz, len] = [Math.max(...us) - u, Math.max(...zs) - z, p.to - p.from];
+  const { x0: u, x1, y0: z, y1 } = sectionBox(p.section);
+  const [du, dz, len] = [x1 - u, y1 - z, p.to - p.from];
   return p.axis === 'x'
     ? { x: p.from, y: u, z, dx: len, dy: du, dz }
     : { x: u, y: p.from, z, dx: du, dy: len, dz };
