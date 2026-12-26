@@ -23,6 +23,24 @@ u štítové stěny a velká skříň pod šikminou podkroví.
 3. Pomůcka **korpus** z rozměrů vytvoří dílce: boky na podlahu, dno nad soklem, strop, záda mezi boky, sokl,
    rovnoměrně rozložené police a dvířka (dvoukřídlá se spárou 3 mm).
 
+## Lavice, pult, volná deska a police
+
+Nabídka **Nábytek › Skříně** má i kusy, které nejsou skříň. Vyzkoušej ve scéně
+[Lavice a pult](ukazka:lavice-pult).
+
+- **Lavice** – skříňka s čalouněným sedákem a opěrákem, sed 450 mm i s pěnou. Skříňka je otevřená, se zásuvkami nebo
+  s dvířky, opěrák jde vypnout.
+- **Recepční pult** – pracovní deska 750 mm, nad ní zvýšená deska pro návštěvníka 1100 mm, čelní deska a vedle
+  zásuvek místo na nohy.
+- **Volná deska na podpěrách** a **police na konzolích** – samostatná deska bez skříňky.
+
+Při změně šířky, hloubky nebo výšky se sedák, opěrák i desky pultu přepočítají se skříňkou. AI: „udělej lavici 1600
+s opěrákem“ (`cabinet.createFromTemplate`, úprava `cabinet.setKit`, míry `cabinet.kit`).
+
+**Doplňky na bok:** háčky, věšáková lišta, zrcadlo a polička jdou na bok, příčku i záda z obou stran – přes AI
+(`cabinet.addFitting` se stranou `side`, `cabinet.addAccessory`): „na pravý bok skříně dej zvenku tři háčky“. Když
+doplněk naráží do police, stěny nebo sousední skříně, kontrola to ohlásí.
+
 ## Úpravy
 
 - Info box vybrané skříně: označení, název, natočení, výška nad podlažím; změna rozměrů korpusu skříň

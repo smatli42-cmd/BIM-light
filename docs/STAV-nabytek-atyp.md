@@ -581,3 +581,25 @@ dotaz `cabinet.boardEdges`; šablony profilů `hrana-r3`, `sokl-tvarovany`.
   zařizovací předmět IfcSpaceHeater.RADIATOR (odstup od stěny 40, spodek 150 mm), tiskárna kancelářská =
   doplněk IfcCommunicationsAppliance.PRINTER (450 × 420 × 380). Do přihrádky skříně se nevkládají
   (to jen spotřebiče s nikou); na výsuvnou polici ji AI postaví zadáním `elevation`.
+
+### Rozhodl Code – lavice, pult a doplňky na bok (2026-12-26, ukázka `?ukazka=lavice-pult`)
+
+Jádro pro etapy 3, 4 a 6 menu nábytku (`docs/kontrola-menu.md` 5). Formát dat beze změny.
+
+- **Strana doplňku** (`cabinet.addFitting › side`): háčky, lišta a úchyty zrcadla na ploše front / back / left / right,
+  konzole a trny za kteroukoli hranou police. Bez `side` deska po čele vpředu, bok dovnitř kusu, police vzadu.
+  Na boku a příčce je `x` vzdálenost od čela; řada bez rozteče se na úzký bok stáhne. Zrcadlo s úchyty a polička
+  s konzolemi = `cabinet.addAccessory`.
+- **Půdorys a náraz** doplňku jen se zadanou stranou nebo na boku; kování na čele bez strany se v půdorysu dál
+  nekreslí a nehlídá. Háčky na dvířkách se ve 3D otevírají s nimi.
+- **Lavice** (`bench`): sed 450 i s pěnou 60, opěrák do 900, pole skříňky do 900 mm, výchozí vzor svislé kanály. Skříňka
+  otevřená, zásuvky nebo dvířka; **výklopný sedák jádro neumí**.
+- **Recepční pult** (`counter`): práce 750, zvýšená deska 1100 × 300 s přesahem 50, čelní deska k návštěvníkovi, vlevo
+  skříňka 450 se třemi zásuvkami, zbytek volný na nohy; nejužší 1000. Hloubka = pracovní deska bez čelní desky.
+- Sedák, opěrák a desky pultu jsou dílce s klíčem `kit:…`: přepočtou se s korpusem, ručně upravený zůstane.
+- **Volná deska** (`top-supports`) na dvou deskových podpěrách s výztuhou a **police na konzolích** (`shelf-wall`):
+  jiný rozměr = Stretch (hrany za středem se posunou, tloušťky zůstanou).
+- **Tvar desky stolu** drží při změně rozměrů i tloušťky: zaoblení podle rohů (poloměr zůstane), ovál ze čtyř poloměrů
+  se spočítá znovu, vlastní obrys Stretch, křivka bez rovné hrany úměrně. Nakreslený obrys desku stolu nezamkne,
+  stůl převezme jeho obal. Nohy a podnož se přisunou, aby nečněly ven.
+- Ukázkový dům se nemění (pokyn uživatele: ukázky nevylepšovat, co se překreslí).

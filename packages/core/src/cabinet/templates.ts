@@ -5,8 +5,10 @@ import type { GridRect } from '../panel-grid/types.ts';
 import { ROLE_DEFAULTS } from './roles.ts';
 import { layoutSpaces } from './spaces.ts';
 import type { CabinetFitting } from './fittings.ts';
+import { kitBoards, type KitSpec } from './kit.ts';
+import { KIT_TEMPLATES } from './templates-kits.ts';
 import { SHELF_TEMPLATES } from './templates-shelves.ts';
-import type { Board, CabinetSpace, CorpusParams, SpaceFront, SpaceNode } from './types.ts';
+import type { Board, Cabinet, CabinetSpace, CorpusParams, SpaceFront, SpaceNode } from './types.ts';
 
 export interface CabinetTemplate {
   readonly key: string;
@@ -31,6 +33,11 @@ export interface CabinetTemplate {
    */
   readonly parts?: readonly TemplatePart[];
   readonly fittings?: readonly (Omit<CabinetFitting, 'id' | 'host'> & { readonly host: number })[];
+  /** Lavice, recepční pult (kit.ts): dílce navíc nad korpusem; `corpusHeight` = výška samotné skříňky. */
+  readonly kit?: KitSpec;
+  readonly corpusHeight?: number;
+  /** Dílce korpusu, které kus nemá (pult: dno, sokl a záda). */
+  readonly removed?: readonly string[];
   readonly spaces: SpaceNode;
 }
 
@@ -131,6 +138,7 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
     spaces: sp('drawers', { drawers: 4, handle: bar(128) }),
   },
   ...SHELF_TEMPLATES,
+  ...KIT_TEMPLATES,
 ];
 
 export const cabinetTemplate = (key: string) => CABINET_TEMPLATES.find((t) => t.key === key) ?? null;
@@ -138,7 +146,7 @@ export const cabinetTemplate = (key: string) => CABINET_TEMPLATES.find((t) => t.
 /** Korpus šablony (police a dvířka korpusu nulové – obsah je v přihrádkách). */
 export const templateCorpus = (t: CabinetTemplate): CorpusParams => ({
   width: t.width,
-  height: t.height,
+  height: t.corpusHeight ?? t.height,
   depth: t.depth,
   plinth: t.plinth,
   shelves: 0,
@@ -153,26 +161,28 @@ export interface CabinetTemplatePreview {
   readonly bars: readonly GridRect[];
 }
 
+/** Dílec v pohledu zepředu (x, z). */
+function frontRectOf(b: Omit<TemplatePart, 'gen'>): GridRect {
+  const dx = b.orientation === 'side' ? b.thickness : b.length;
+  const dz = b.orientation === 'flat' ? b.thickness : b.width;
+  return { x0: b.x, x1: b.x + dx, z0: b.z, z1: b.z + dz };
+}
+
 /** Obdélníky přihrádek a příček šablony (mm, z od spodku) pro obrázek v nabídce. */
 export function cabinetTemplatePreview(t: CabinetTemplate): CabinetTemplatePreview {
   // Skříň z dílců: dílce v pohledu zepředu (x, z).
   if (t.parts) {
-    const bars = t.parts.map((b) => {
-      const [dx, dz] =
-        b.orientation === 'front'
-          ? [b.length, b.width]
-          : b.orientation === 'side'
-            ? [b.thickness, b.width]
-            : [b.length, b.thickness];
-      return { x0: b.x, x1: b.x + dx, z0: b.z, z1: b.z + dz };
-    });
+    const bars = t.parts.map(frontRectOf);
     return { width: t.width, height: t.height, spaces: [], bars };
   }
-  const lay = layoutSpaces(templateCorpus(t), t.spaces, (r) => ROLE_DEFAULTS[r].thickness);
+  const corpus = templateCorpus(t);
+  const lay = layoutSpaces(corpus, t.spaces, (r) => ROLE_DEFAULTS[r].thickness);
+  const roles = ROLE_DEFAULTS as Cabinet['roles'];
+  const extra = t.kit ? kitBoards(corpus, roles, t.kit, lay.panels).map(frontRectOf) : [];
   return {
     width: t.width,
     height: t.height,
     spaces: lay.panels.map((p) => ({ rect: p.rect, panel: p.panel })),
-    bars: lay.bars.map((b) => b.rect),
+    bars: [...lay.bars.map((b) => b.rect), ...extra],
   };
 }

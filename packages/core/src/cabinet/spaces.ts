@@ -10,6 +10,7 @@ import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { carcass, legsFace, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
+import { isKitGen, kitOf, rebuildKit } from './kit.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount, lowestDrawer } from './drawers.ts';
 import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
@@ -180,7 +181,8 @@ export function rebuildCabinet(
   fromRoles: Cabinet['roles'] = c.roles,
 ): Cabinet {
   // Bok zkrácený nebo vyříznutý pro společný sokl se staví celý; úpravu dopočítá side-cuts.ts po příkazu.
-  const whole = c.boards.map(uncutBoard);
+  const kit = kitOf(c);
+  const whole = c.boards.filter((b) => !isKitGen(b.gen)).map(uncutBoard);
   const was = c.spaces ? whole : whole.filter((b) => b.gen);
   // Zamčené dílce se při změně rozměrů nebo tloušťky korpusu posunou a natáhnou s ním (follow.ts).
   const noBack = (c.removed ?? []).includes('back');
@@ -194,10 +196,13 @@ export function rebuildCabinet(
   const before = () => (c.corpus && c.spaces ? gen.from(c.corpus, c.spaces) : []);
   const placed = placedShelves(was, before);
   const free = relaxed(old, placed);
-  const built = buildBoards(corpus, spaces, c.roles, free, new Set(c.removed ?? []), c.fronts, c.sliding);
+  const gone = new Set(c.removed ?? []);
+  const kept = kit ? c.boards : [];
+  const built = buildBoards(corpus, spaces, c.roles, free, gone, c.fronts, c.sliding, kept);
   const lay = layoutSpaces(corpus, spaces, (r) => roleThickness(c.roles, r)).panels;
   const boards = settled(built, old, placed, (k) => lay.find((x) => key(x.path) === k)?.rect);
-  return withoutGoneBoards(c, { ...c, corpus, spaces, boards });
+  const extra = kit ? rebuildKit(c, corpus, kit, lay, boards, nextBoardId) : [];
+  return withoutGoneBoards(c, { ...c, corpus, spaces, boards: [...boards, ...extra] });
 }
 
 /** Klíč přihrádky v klíčích dílců (police `shelf:<klíč>:i`, čela `front:<klíč>:i`). */
@@ -219,13 +224,15 @@ export function buildBoards(
   removed: ReadonlySet<string> = new Set(),
   faces?: FrontNode,
   sliding?: SlidingDoors,
+  reserved: readonly Board[] = [],
 ): Board[] {
   const byGen = new Map(old.filter((b) => b.gen).map((b) => [b.gen as string, b]));
   const out: Board[] = [];
   const fresh = generateBoards(p, spaces, roles, removed.has('back'), faces, sliding).filter(
     (g) => !removed.has(g.gen as string),
   );
-  const taken = [...old];
+  // Id dílců lavice a pultu (kit.ts) nesmí dostat nový dílec korpusu.
+  const taken = [...old, ...reserved];
   for (const g of fresh) {
     const was = byGen.get(g.gen as string);
     if (was?.locked) out.push(was);

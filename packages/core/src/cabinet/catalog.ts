@@ -19,6 +19,8 @@ export const CABINET_CATEGORIES: readonly FurnitureCategory[] = [
   { key: 'kitchen-upper', name: 'Kuchyňské horní' },
   { key: 'chest', name: 'Komody' },
   { key: 'shelving', name: 'Police' },
+  { key: 'seating', name: 'Lavice' },
+  { key: 'counter', name: 'Pulty a desky' },
   { key: 'custom', name: 'Vlastní' },
 ];
 export const CABINET_CATEGORY_KEYS = CABINET_CATEGORIES.map((c) => c.key);

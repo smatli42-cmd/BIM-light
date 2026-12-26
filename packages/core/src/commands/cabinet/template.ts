@@ -1,12 +1,12 @@
 // Skříň ze šablony (navrh-editor-skrine 2.6, E3): rozměry, sokl a přihrádky šablony na existující skříni
 // (poloha a natočení zůstanou). Jeden krok Zpět; ruční a zamčené dílce zůstanou jako u cabinet.setCorpus.
 import { CABINET_TEMPLATES, cabinetTemplate, templateCorpus } from '../../cabinet/templates.ts';
-import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
-import { rebuildCabinet, spacesProblem } from '../../cabinet/spaces.ts';
+import { isKitGen } from '../../cabinet/kit.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
-import { defineCommand, fail } from '../types.ts';
-import { checkCorpus, corpusOf, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { BENCH_PATTERN, builtKit, kitMaterials, putKit } from './kit-build.ts';
+import { corpusOf, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
 import { withTemplateHandles } from './handle-type.ts';
 import { siphonCutout } from '../cutout/cutout.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
@@ -44,14 +44,35 @@ function fromParts(model: Model, c: Cabinet, t: CabinetTemplate, newId: IdGenera
   return { model: putCabinet(m, out) };
 }
 
+/** Skříň přestavěná podle šablony (poloha a natočení zůstanou); lavice dostane i čalounění. */
+export function applyTemplate(model: Model, c: Cabinet, t: CabinetTemplate, ctx: CommandContext): Model {
+  if (t.parts) return fromParts(model, c, t, ctx.newId).model;
+  // Nová šablona = nové dílce: výřezy vygenerovaných dílců (sifon staré šablony) ani díly lavice a pultu
+  // nezůstanou, ruční dílce ano.
+  const boards = c.boards
+    .filter((b) => !isKitGen(b.gen))
+    .map((b) => (b.gen ? (({ cutouts: _, ...x }) => x)(b) : b));
+  const base = {
+    ...c,
+    boards,
+    removed: t.removed ?? (t.noBack ? ['back'] : []),
+    elevation: t.elevation ?? 0,
+    fittings: [],
+  };
+  const own = withTemplateHandles(model, ctx, t.spaces);
+  const got = kitMaterials(own.model, base, t.kit ?? null, ctx);
+  const built = builtKit(got.cabinet, templateCorpus(t), own.spaces, t.kit ?? null);
+  return putKit(got.model, t.siphon ? withSiphon(built) : built, BENCH_PATTERN, ctx);
+}
+
 export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: string }>({
   name: 'cabinet.fromTemplate',
   label: 'Skříň ze šablony',
   description:
     'Nastaví skříni rozměry, sokl a rozdělení přihrádek ze šablony (template: ' +
     CABINET_TEMPLATES.map((t) => `${t.key} = ${t.name}`).join(', ') +
-    '; shelf-wall = police na 2 konzolích, shelf-floating = plovoucí police 35 mm na skrytých trnech, open-back = regál bez zad, wall-panel = šatní deska na stěnu s háčky, zrcadlem a poličkou – skříň bez korpusu z dílců a kování (cabinet.addFitting); kitchen-sink má nosné lišty místo stropu, falešné čelo nahoře, dole zásuvku zkrácenou před sifon a výřez pro sifon v zádech). Poloha a natočení zůstanou, horní kuchyňská dostane spodek 1450 mm nad podlahou, ostatní stojí na podlaze. ' +
-    'Vše jde pak změnit.',
+    '; shelf-wall = police na 2 konzolích, shelf-floating = plovoucí police 35 mm na skrytých trnech, open-back = regál bez zad, wall-panel = šatní deska na stěnu s háčky, zrcadlem a poličkou – skříň bez korpusu z dílců a kování (cabinet.addFitting); bench = lavice s čalouněným sedákem a opěrákem, counter = recepční pult s pracovní a zvýšenou návštěvnickou deskou, top-supports = volná deska na podpěrách; kitchen-sink má nosné lišty místo stropu, falešné čelo nahoře, dole zásuvku zkrácenou před sifon a výřez pro sifon v zádech). Poloha a natočení zůstanou, horní kuchyňská dostane spodek 1450 mm nad podlahou, ostatní stojí na podlaze. ' +
+    'Vše jde pak změnit (lavici, pult a kus z dílců cabinet.setKit). Nový kus ze šablony rovnou s rozměry vloží cabinet.createFromTemplate.',
   group: GROUP,
   params: S.object(
     {
@@ -66,22 +87,6 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
   run(model, { cabinetId, template }, ctx) {
     const c = corpusOf(model, cabinetId);
     const t = cabinetTemplate(template) ?? fail('not-found', `Šablona ${template} není`);
-    if (t.parts) return fromParts(model, c, t, ctx.newId);
-    const corpus = templateCorpus(t);
-    checkCorpus(corpus, c.roles);
-    const why = spacesProblem(corpus, t.spaces, c.roles) ?? cabinetSlidingProblem({ ...c, corpus });
-    if (why) fail('invalid', why);
-    // Nová šablona = nové dílce: výřezy vygenerovaných dílců (sifon staré šablony) nezůstanou, ruční dílce ano.
-    const boards = c.boards.map((b) => (b.gen ? (({ cutouts: _, ...x }) => x)(b) : b));
-    const base = {
-      ...c,
-      boards,
-      removed: t.noBack ? ['back'] : [],
-      elevation: t.elevation ?? 0,
-      fittings: [],
-    };
-    const own = withTemplateHandles(model, ctx, t.spaces);
-    const built = rebuildCabinet(base, corpus, own.spaces);
-    return { model: putCabinet(own.model, t.siphon ? withSiphon(built) : built) };
+    return { model: applyTemplate(model, c, t, ctx) };
   },
 });
