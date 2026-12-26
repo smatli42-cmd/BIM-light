@@ -3,6 +3,8 @@
 import { editorCutOf } from '../cabinet/editor-cut.ts';
 import { boardBox, cabinetBox, cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import { editorItems } from '../cabinet/editor-view.ts';
+import { inFace, isPartPick, pickFaces } from '../cabinet/part-pick.ts';
+import { cabinetSolids } from '../cabinet/solids.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -74,6 +76,18 @@ function boardNear(b: Board, view: SpotView, p: Vec2, from: number): number | nu
   return p.x > x && p.x < x + dx && p.y > y && p.y < y + dy ? near : null;
 }
 
+/** Nejbližší noha, lub, podnož nebo lišta pod bodem pohledu; v řezu ne díl celý před rovinou. */
+function partNear(m: Model, c: Cabinet, view: SpotView, p: Vec2, from: number): number {
+  const near = cabinetSolids(m, c).flatMap((x) => {
+    if (!isPartPick(x.boardId)) return [];
+    const faces = pickFaces(x).map((f) => f.map((q) => inView(m, c, view, q)));
+    const deep = faces.flat().map((q) => q.deep);
+    const hit = Math.max(...deep) > from && faces.some((f) => inFace(f.map((q) => q.at), p, 0)); // prettier-ignore
+    return hit ? [Math.min(...deep)] : [];
+  });
+  return Math.min(Infinity, ...near);
+}
+
 /**
  * Panel nebo díl pod bodem pohledu editoru, nejbližší k pozorovateli; kus schovaný za dílcem ne. `skip` = dílce, které
  * pohled neukazuje (dvířka); v řezu se nepočítá nic před rovinou řezu.
@@ -94,7 +108,8 @@ export function editorItemAt(
     return on && k.near >= from ? [{ pick, near: k.near }] : [];
   });
   const boards = c.boards.flatMap((b) => (skip?.(b) ? [] : (boardNear(b, view, p, from) ?? [])));
-  const front = Math.min(Infinity, ...boards);
+  if (!hits.length) return null;
+  const front = Math.min(partNear(m, c, view, p, from), ...boards);
   const best = hits.filter((h) => h.near < front + 0.5).sort((a, b) => a.near - b.near)[0];
   return best?.pick ?? null;
 }

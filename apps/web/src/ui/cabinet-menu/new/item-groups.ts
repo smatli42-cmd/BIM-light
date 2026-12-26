@@ -16,9 +16,12 @@ export const seatKinds = (): readonly ItemKind[] =>
   ITEM_TEMPLATES.filter((t) => SEATS.includes(t)).map((id) => ({ id, name: templateOf(id).name }));
 
 export function itemGroups(m: Model): readonly (readonly [string, readonly ItemKind[]])[] {
-  const built = ITEM_TEMPLATES.filter((t) => !templateOf(t).front && !SEATS.includes(t));
+  // Čalounění a vlastní kování se přidávají v editoru nábytku (pokyn uživatele 2026-12-26), jako v NewItemInfo.
+  const built = ITEM_TEMPLATES.filter(
+    (t) => !templateOf(t).front && !templateOf(t).panel && !SEATS.includes(t),
+  );
   const names = ['Nábytek', 'Zařizovací předměty', 'Doplňky a spotřebiče'];
-  const own = Object.values(m.itemTemplates).filter((t) => !partMountOf(t));
+  const own = Object.values(m.itemTemplates).filter((t) => !partMountOf(t) && t.function !== 'hardware');
   return [
     ...names.map(
       (g) =>

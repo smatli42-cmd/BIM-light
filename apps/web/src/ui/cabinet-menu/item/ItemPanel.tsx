@@ -3,6 +3,7 @@
 import {
   fullParams,
   furnitureFactsOf,
+  isFurniturePart,
   sourceKey,
   typeTemplate,
   type Item,
@@ -28,7 +29,8 @@ import '../../../styles/cabinet-menu-new.css';
 export function panelItem(s: Session): Item | null {
   if (!flag('nabytek-menu') || s.tool.id !== 'select') return null;
   const it = s.model.items[s.selection.sole('itemIds') ?? ''];
-  if (!it) return null;
+  // Panel a díl nábytku má v projektu jen souhrn (item/FurniturePartInfo.tsx), upravuje se v editoru.
+  if (!it || isFurniturePart(s.model, it)) return null;
   const type = s.model.itemTypes[it.typeId];
   return type && type.function !== 'appliance' ? it : null;
 }

@@ -254,7 +254,8 @@ describe(`${P} – staré → nové`, () => {
     const seats = r.ids();
     r.tap('cm-back', 'cm-new-tab-sestavy', 'cm-new-d_predmety');
     const all = [...seats, ...r.ids()];
-    const old = ITEM_TEMPLATES.filter((t) => !templateOf(t).front);
+    // Čalouněný panel se přidává v editoru nábytku (pokyn uživatele 2026-12-26).
+    const old = ITEM_TEMPLATES.filter((t) => !templateOf(t).front && !templateOf(t).panel);
     expect(old.filter((t) => !all.includes(`cm-new-item-${t}`))).toEqual([]);
   });
 });
