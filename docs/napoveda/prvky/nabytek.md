@@ -480,6 +480,8 @@ Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
   korpus ustoupí o šířku kolejí). Koleje 2 nebo 3.
 - **Výplň:** deska, zrcadlo nebo sklo; zrcadlo a sklo jsou v hliníkovém rámu (ve výpisu kování).
 - Přihrádky jsou za dveřmi: vlastní dvířka nemají, police a zásuvky ustoupí za koleje.
+- **Jiný druh čela** (dvířka, výklop, sklopná, výplň, otevřená) posuvné dveře rovnou sundá a ostatní přihrádky dostanou
+  zpět svá čela. Zásuvky dveře nesundají, zůstanou za nimi.
 - **Kresba:** v půdorysu osy kolejí a šipky posunu místo oblouků otevírání, v pohledu vodorovná šipka na
   křídle. *Ukázat ve 3D otevřenou* přední křídla odsune přes zadní.
 - **Kování:** spodní nosná kolejnice a horní vodicí profil v délce skříně, vozík a vodítko (pár na křídlo).

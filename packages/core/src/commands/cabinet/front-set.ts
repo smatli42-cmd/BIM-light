@@ -35,6 +35,7 @@ import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { changeFronts, FRONT_PATH } from './front-grid.ts';
 import { GROUP } from './shared.ts';
+import { SLIDING_OFF_DOC, withoutSliding, withOffNote } from './sliding-off.ts';
 
 interface Params {
   cabinetId: Id;
@@ -74,7 +75,8 @@ export const cabinetSetFront = defineCommand<Params>({
     'right / top (výklop nahoru) / bottom (sklopná), overlay = druh pantu (full naložený / half polonaložený / inset vložený), drawers = počet ' +
     'zásuvek, drawerHeights = poměry výšek čel odspodu (nestejné zásuvky), drawerDepth = délka výsuvu (null = podle přihrádky za čelem). ' +
     HANDLE_PARAM_DOC +
-    ' Pant mimo bok / příčku a zásuvky přes dvě přihrádky se nezakazují, vrátí hlášku.',
+    ' Pant mimo bok / příčku a zásuvky přes dvě přihrádky se nezakazují, vrátí hlášku.' +
+    SLIDING_OFF_DOC,
   group: GROUP,
   params: S.object(
     {
@@ -98,13 +100,14 @@ export const cabinetSetFront = defineCommand<Params>({
   examples: [{ cabinetId: '<id skříně>', path: [1], front: 'door', hinge: 'right' }],
   run(model, p, ctx) {
     const got = p.handle ? handleTypeFor(model, ctx, p.handle) : null;
-    if (got) model = got.model;
+    const bare = withoutSliding(got?.model ?? model, p.cabinetId, p.front);
+    model = bare.model;
     const r = changeFronts(model, p.cabinetId, (root) =>
       replaceAt(root, p.path, (n) => {
         if (n.kind !== 'panel') throw new GridPathError('Obsah má jen pole čel, ne dělení');
         return patched(model, n as FrontCell, p, got?.typeId);
       }),
     );
-    return got ? withOversizeNotes(r, p.cabinetId) : r;
+    return withOffNote(got ? withOversizeNotes(r, p.cabinetId) : r, bare.off);
   },
 });

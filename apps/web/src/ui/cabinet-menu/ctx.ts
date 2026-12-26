@@ -6,6 +6,7 @@ import {
   isLegId,
   isPartPick,
   isRailId,
+  isSlideWing,
   laidSpaces,
   type Board,
   type Cabinet,
@@ -49,11 +50,22 @@ function facesOver(c: Cabinet, paths: readonly GridPath[]): FrontAt[] {
     .map((f) => ({ path: f.path, fronts: true }));
 }
 
+/** Přihrádky za posuvným křídlem: střed leží za ním, jinak nejbližší. */
+function behindWing(c: Cabinet, wing: Board): GridPath[] {
+  const off = laidSpaces(c).spaces.map(({ rect: r, path }) => {
+    const x = (r.x0 + r.x1) / 2;
+    return { path, off: Math.max(wing.x - x, x - wing.x - wing.length, 0) };
+  });
+  const near = Math.min(...off.map((q) => q.off));
+  return off.filter((q) => q.off === near).map((q) => q.path);
+}
+
 /** Vybrané přihrádky; jediná přihrádka platí i bez výběru, `strict` jen skutečný výběr. null = nic vybráno. */
 export function spacesAt(c: Cabinet, strict = false): readonly GridPath[] | null {
   const b = pickedBoard(c);
   const ref = b && frontCellRef(b);
   if (ref) return ref.grid === 'fronts' ? null : [ref.path];
+  if (b && isSlideWing(b)) return behindWing(c, b);
   const all = leavesOf(c).map((l) => l.path);
   const under = (p: GridPath) => all.filter((q) => p.every((v, i) => q[i] === v));
   const picked = b ? [] : pickedSpacesOf(c.id).flatMap(under);
@@ -61,16 +73,22 @@ export function spacesAt(c: Cabinet, strict = false): readonly GridPath[] | null
   return all.length === 1 && !b && !strict ? [all[0] as GridPath] : null;
 }
 
-/** Pole čel, na která působí výběr: vybrané čelo, nebo čela vybraných přihrádek. */
+/** Pole čel, na která působí výběr: vybrané čelo, nebo čela vybraných přihrádek. Za posuvnými dveřmi jen přihrádky. */
 export function frontsAt(c: Cabinet, strict = false): readonly FrontAt[] | null {
   const b = pickedBoard(c);
   const ref = b && frontCellRef(b);
   if (ref?.grid === 'fronts') return [{ path: ref.path, fronts: true }];
   const paths = spacesAt(c, strict);
   if (!paths) return null;
-  if (!c.fronts) return paths.map((path) => ({ path, fronts: false }));
+  if (!c.fronts || c.sliding) return paths.map((path) => ({ path, fronts: false }));
   const over = facesOver(c, paths);
   return over.length ? over : null;
+}
+
+/** Pole, která dostanou zvolené čelo, až posuvné dveře zmizí (u nezávislých čel jejich vlastní mřížka). */
+export function frontsWithoutSliding(c: Cabinet): readonly FrontAt[] | null {
+  const { sliding: _sl, ...bare } = c;
+  return frontsAt(bare);
 }
 
 export function menuCtx(s: Session, c: Cabinet, wide: boolean, onParts: () => void): MenuCtx {

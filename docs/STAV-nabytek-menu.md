@@ -368,6 +368,9 @@ Etapa 7:
 - **E7-10 Sokl po nohách:** v sestavě klik na sokl nohy odebere a sokl vrátí, vše jeden krok Zpět. Noha z knihovny dílů
   přijde v sestavě pod všechny kusy, s jedním vybraným kusem jen pod něj.
 - **E7-11 Šikmá a kuželová** jedním klikem: sklon 8° a dole 60 % šířky profilu, obojí jde přepsat.
+- **E7-12 Posuvné dveře → jiný druh čela** (nález uživatele 26. 12.): volba je sundá i příkazem *cabinet.setSpace* /
+  *setFront*, ostatní přihrádky mají zpět svá čela; zásuvky zůstanou uvnitř. S vybraným křídlem platí pro přihrádku za ním.
+- **E7-13 Vlastní úchytka v Čele** se kreslí skutečným obrysem (soustružený knoflík = kruh), pohled a výkres ho měly už dřív.
 
 ## Maketa × program (1366 × 768)
 

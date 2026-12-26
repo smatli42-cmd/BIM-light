@@ -14,7 +14,8 @@ import {
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { each } from '../cabinet-editor/editor-actions.ts';
 import type { PageId } from './catalog.ts';
-import { frontsAt, spacesAt, type FrontAt } from './ctx.ts';
+import { frontsAt, frontsWithoutSliding, spacesAt, type FrontAt } from './ctx.ts';
+import { keepFrontPick } from './front-pick.ts';
 import { independent } from './fronts-own.ts';
 import { applyLook, cabinetLook, common, handleKey, handleParam } from './look.ts';
 import { openGroup } from './open.ts';
@@ -30,23 +31,26 @@ const every = (x: Ctx, test: (cell: FrontCell) => boolean) => {
   return cells.length > 0 && cells.every(test);
 };
 
-/** Změna vybraných polí čel jako jeden krok Zpět; bez výběru stránka skupiny. */
+/** Změna vybraných polí čel jako jeden krok Zpět; bez výběru stránka skupiny. `swap` = druh, který posuvné dveře sundá. */
 const onFront = (
   label: string,
   run: (x: Ctx, at: FrontAt) => void,
   test?: (cell: FrontCell) => boolean,
+  swap = false,
 ): Target => ({
   can: corpus,
   ...(test && { on: (x: Ctx) => every(x, test) }),
   run: (x) => {
-    const at = frontsAt(x.c);
+    const at = swap ? frontsWithoutSliding(x.c) : frontsAt(x.c);
     if (!at) return openGroup(x.s, x.c, 'cela');
+    const keep = keepFrontPick(x);
     each(
       x.s,
       label,
       at.map((f) => f.path),
       (path) => run(x, at.find((f) => f.path === path) as FrontAt),
     );
+    keep(at);
   },
 });
 
@@ -57,7 +61,7 @@ export function setFront({ s, c }: Ctx, at: FrontAt, patch: Record<string, unkno
   else s.run('cabinet.setSpace', p);
 }
 const front = (patch: Record<string, unknown>, test: (cell: FrontCell) => boolean) =>
-  onFront('Čela', (x, at) => setFront(x, at, patch), test);
+  onFront('Čela', (x, at) => setFront(x, at, patch), test, patch['front'] !== 'drawers');
 
 /** Zásuvky různé: spodní vysoká, ostatní nízké; počet zůstane. Už různé výšky (třeba zapsané v mm) klik nemění. */
 const uneven: Target = onFront(

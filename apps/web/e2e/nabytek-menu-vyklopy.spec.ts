@@ -24,9 +24,9 @@ async function clickFront(page: Page, x: number, z: number) {
 }
 
 /** Ukázka s otevřeným editorem kusu daného označení. */
-async function open(page: Page, mark: string) {
+async function open(page: Page, mark: string, sample = 'vyklopy-nohy') {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?ukazka=vyklopy-nohy&flags=nabytek-menu');
+  await page.goto(`./?ukazka=${sample}&flags=nabytek-menu`);
   await page.waitForFunction(() => !!window.__bim);
   const id = await page.evaluate(
     (m) => Object.values(window.__bim!.model().cabinets).find((q) => q.mark === m)!.id,
@@ -111,4 +111,31 @@ test(`${T}: šikmá kuželová noha stolu v Nastavit nohu, LED pod deskou`, asyn
   await shot(page, 'stul-doplnky');
   await tap(page, 'cm-fn-led');
   expect((await facts(page, id)).leds).toBe(1);
+});
+
+test('nález uživatele 2026-12-26: z posuvných dveří klikem na výplň, výklop a sklopná', async ({ page }) => {
+  const id = await open(page, 'A30', 'posuvne-dvere');
+  const state = () =>
+    page.evaluate((cid) => {
+      const c = window.__bim!.model().cabinets[cid]!;
+      const fronts = c.boards.filter((b) => b.gen?.startsWith('front:') && b.role !== 'drawerFront');
+      return [!!c.sliding, ...new Set(fronts.map((b) => `${b.role} ${b.hinge ?? ''}`.trim()))];
+    }, id);
+  expect((await state())[0]).toBe(true);
+  // První klik vybere přihrádku, druhý křídlo.
+  await clickFront(page, 300, 1000);
+  await expect(page.getByTestId('cm-title')).toHaveText(/přihrádka/i);
+  await clickFront(page, 300, 1000);
+  await expect(page.getByTestId('cm-title')).toHaveText(/křídlo/i);
+  await tap(page, 'cm-tab-nastavit');
+  await expect(page.getByTestId('cm-fn-posuvne')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'posuvne-kridlo');
+  await tap(page, 'cm-fn-vypln');
+  expect((await state())[0]).toBe(false);
+  expect(await state()).toContain('filler');
+  await tap(page, 'cm-fn-vyklop');
+  expect(await state()).toContain('door top');
+  await tap(page, 'cm-fn-sklop');
+  expect(await state()).toContain('door bottom');
+  await shot(page, 'posuvne-sklopna');
 });

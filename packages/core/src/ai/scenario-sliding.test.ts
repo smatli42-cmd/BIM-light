@@ -47,5 +47,10 @@ describe(`AI scénář: ${P}`, () => {
       ['track:bottom', true, 2364, 10],
       ['track:top', false, 2364, 30],
     ]);
+    // Nález uživatele 2026-12-26: jiný druh čela dveře sundá jedním příkazem.
+    c.ai.call('cabinet.setSpace', { cabinetId: id, path: [], front: 'door', hinge: 'top' });
+    const now = must(c.ai.call<Kit[]>('cabinet.parts', { cabinetId: id })[0]);
+    expect(now.tracks).toEqual([]);
+    expect(now.fittings.map((f) => f.kind)).toContain('lift');
   });
 });

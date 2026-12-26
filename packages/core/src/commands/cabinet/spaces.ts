@@ -39,6 +39,7 @@ import type { GridPath, GridSplit, SplitDir } from '../../panel-grid/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
 import { cabinetOf, corpusOf, GROUP, putCabinet, withAttached } from './shared.ts';
+import { SLIDING_OFF_DOC, withoutSliding, withOffNote } from './sliding-off.ts';
 
 const hasNode = (n: SpaceNode | undefined, path: GridPath): boolean => {
   let at = n;
@@ -181,7 +182,8 @@ export const cabinetSetSpace = defineCommand<{
     'polonaložený – sousední čela sdílí příčku napůl, inset = vložený mezi boky). ' +
     HANDLE_PARAM_DOC +
     ' rail = šatní tyč (true přidá pevnou pod horní deskou, false odebere všechny; víc tyčí cabinet.setRails). Dílce se vytvoří ' +
-    'samy.',
+    'samy.' +
+    SLIDING_OFF_DOC,
   group: GROUP,
   params: S.object(
     {
@@ -207,7 +209,8 @@ export const cabinetSetSpace = defineCommand<{
   ),
   run(model, { cabinetId, path, ...patch }, ctx) {
     const got = patch.handle ? handleTypeFor(model, ctx, patch.handle) : null;
-    if (got) model = got.model;
+    const bare = withoutSliding(got?.model ?? model, cabinetId, patch.front);
+    model = bare.model;
     // Nový obsah přihrádky vrátí dílce téhož druhu, které v ní uživatel dřív smazal (nové čelo vrátí čelo,
     // nový počet polic police); ostatní smazané dílce zůstanou smazané (připomínka uživatele 2026-12-11 – 3).
     const c0 = corpusOf(model, cabinetId);
@@ -244,7 +247,7 @@ export const cabinetSetSpace = defineCommand<{
         return next.front === 'door' && !next.hinge ? { ...next, hinge: 'left' } : next;
       }),
     );
-    return got ? withOversizeNotes(r, cabinetId) : r;
+    return withOffNote(got ? withOversizeNotes(r, cabinetId) : r, bare.off);
   },
 });
 

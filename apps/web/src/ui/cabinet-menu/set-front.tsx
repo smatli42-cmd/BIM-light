@@ -1,5 +1,6 @@
 // Nastavit čelo (maketa): druh obrázkem, šířka a výška, zásuvky, vzhled a úchytka jen tohoto čela.
 import {
+  isSlideWing,
   nodeAt,
   type FrontCell,
   type FrontField,
@@ -9,7 +10,7 @@ import {
   type SplitDir,
 } from '@bim-light/core';
 import { Num } from '../cabinet-panel/fields.tsx';
-import type { MenuCtx } from './ctx.ts';
+import { pickedBoard, type MenuCtx } from './ctx.ts';
 import type { FnId } from './fn-texts.ts';
 import { DrawerFields, oneFront, OwnFront, SplitFront } from './groups/front-fields.tsx';
 import { Fixed } from './fixed.tsx';
@@ -55,7 +56,17 @@ function Size({ x, dir, f, own }: { x: MenuCtx; dir: SplitDir; f: FrontField; ow
   );
 }
 
+/** Křídlo posuvných dveří: jiný druh čela je sundá, míry a výplň mají na své stránce. */
+const SetWing = ({ x }: { x: MenuCtx }) => (
+  <>
+    <Fns x={x} title="Druh" ids={['posuvne', ...KINDS]} />
+    <Note>Jiný druh posuvné dveře sundá. Zásuvky zůstanou za nimi jako vnitřní.</Note>
+  </>
+);
+
 export function SetFront({ x }: { x: MenuCtx }) {
+  const wing = pickedBoard(x.c);
+  if (wing && isSlideWing(wing)) return <SetWing x={x} />;
   const one = oneFront(x);
   if (!one) return null;
   const own = one.at.fronts;
