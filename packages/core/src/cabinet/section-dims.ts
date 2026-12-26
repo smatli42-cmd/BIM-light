@@ -6,6 +6,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
+import { spreadNumbers } from '../section-dim/spread.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
 import { dimensionLookIn, type DimensionLook } from '../dimension/look.ts';
@@ -110,16 +111,14 @@ export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame
     const look = dimensionLookIn(model.display, s, annotationFacts(`cabinet:${c.id}`, 'dimension'));
     if (!look.visible) return [];
     const range = g.item('cabinet.viewLegRange') ? legRangeDims(model, c, f, s.scale) : [];
-    const own = range.flatMap((d) => drawAutoDim(c.id, d, look, s.scale));
+    const own = drawAutoDims(c.id, range, look, s.scale);
     // Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost stylu
     // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
     if (!g.item('cabinet.viewDims') && !s.cabinetChains) return own;
     // Pero, barva a čára jako u všech kót (pokyn uživatele 2026-12-12: „nastavit si je jak chci“): položky
     // kresby kót, žádná zvláštní nábytková.
-    const auto = cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false).flatMap((d) =>
-      drawAutoDim(c.id, d, look, s.scale),
-    );
-    return [...own, ...auto];
+    const auto = cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false);
+    return [...own, ...drawAutoDims(c.id, auto, look, s.scale)];
   });
 }
 
@@ -142,12 +141,19 @@ function legRangeDims(model: Model, c: Cabinet, f: SectionFrame, scale: number):
   return [{ key: 'bok:nožka/0', ...ends, vertical: true, text: legRange(l) }];
 }
 
-/** Kresba jedné automatické kóty (id kóty `cabinet:<skříň>/<klíč>` – editor podle něj kótu vybírá). */
-function drawAutoDim(id: string, d: CabinetAutoDim, look: DimensionLook, scale: number) {
-  const dim = { id: `cabinet:${id}/${d.key}`, orientation: d.vertical ? 'vertical' : 'horizontal' } as const;
-  const out = drawSectionDim(dim, [d.a, d.b], look, scale);
-  const t = d.text;
-  return t
-    ? out.map((p) => (p.kind === 'text' && p.source.role === 'číslo kóty' ? { ...p, text: t } : p))
-    : out;
+/**
+ * Kresba automatických kót (id kóty `cabinet:<skříň>/<klíč>` – editor podle něj kótu vybírá); čísla krátkých úseků se
+ * rozestoupí, aby se nekryla (VK2612-1).
+ */
+function drawAutoDims(id: string, dims: readonly CabinetAutoDim[], look: DimensionLook, scale: number) {
+  const lines = dims.map(({ key, a, b, vertical, text }) => ({
+    d: {
+      id: `cabinet:${id}/${key}`,
+      orientation: vertical ? ('vertical' as const) : ('horizontal' as const),
+      ...(text !== null && { text }),
+    },
+    pts: [a, b] as [Vec2, Vec2],
+  }));
+  const placed = spreadNumbers(lines, look.set, scale);
+  return lines.flatMap(({ d, pts }) => drawSectionDim(placed.get(d.id) ?? d, pts, look, scale));
 }

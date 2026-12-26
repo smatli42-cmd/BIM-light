@@ -45,6 +45,9 @@ function mirrored(p: Vec2, a: Vec2, b: Vec2): Vec2 {
   return { x: 2 * (a.x + dx * t) - p.x, y: 2 * (a.y + dy * t) - p.y };
 }
 
+/** Nejdál od své čáry leží číslo zdvižené nad sousedy (section-dim/spread.ts), v násobcích výšky písma. */
+const NUMBER_REACH = 4;
+
 /** Číslo kóty převráceného textu patří na druhou stranu kótovací čáry (nad ni, ČSN). */
 function overLine(t: Text, lines: readonly Line[], reach: number): Vec2 {
   let best: { at: Vec2; d: number } | null = null;
@@ -67,7 +70,7 @@ function turnedText(t: Text, scale: number, lines: ReadonlyMap<string, Line[]>):
   return {
     ...t,
     angle,
-    at: own ? overLine(t, own, 2 * t.heightMm * scale) : t.at,
+    at: own ? overLine(t, own, NUMBER_REACH * t.heightMm * scale) : t.at,
     ...(t.align && { align: FLIP[t.align] }),
   };
 }

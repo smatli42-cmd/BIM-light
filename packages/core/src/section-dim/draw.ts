@@ -17,7 +17,12 @@ import { sectionRefReach } from './reach.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 
 /** Co kresba kóty potřebuje z kóty (i generované kóty výkresu obkladu, room-elevation/draw-dims.ts). */
-export type DimLike = Pick<SectionDimension, 'id' | 'orientation' | 'textShift'>;
+export interface DimLike extends Pick<SectionDimension, 'id' | 'orientation' | 'textShift'> {
+  /** Generovaná kóta: posun čísla od kótovací čáry (mm, záporný = pod čáru), aby nekrylo sousední (spread.ts). */
+  readonly textLift?: number;
+  /** Text místo čísla („1/2“). */
+  readonly text?: string;
+}
 
 /** Body kóty na výkrese řezu (začátek a konec kótovací čáry); null = odkaz neplatí. */
 export function sectionDimPoints(model: Model, s: Section, d: SectionDimension): [Vec2, Vec2] | null {
@@ -71,7 +76,7 @@ function across(p: Vec2, vertical: boolean, ext: number): Vec2[] {
 }
 
 const dimValueText = (d: DimLike, [a, b]: readonly [Vec2, Vec2], set: DimensionSettings) =>
-  formatDimension(Math.abs(d.orientation === 'vertical' ? b.y - a.y : b.x - a.x), set);
+  d.text ?? formatDimension(Math.abs(d.orientation === 'vertical' ? b.y - a.y : b.x - a.x), set);
 
 /** Místo čísla kóty v řezu nad čarou (u svislé natočené, čitelné zprava) i s posunem a polovina jeho délky. */
 export function sectionDimNumber(
@@ -79,15 +84,17 @@ export function sectionDimNumber(
   pts: readonly [Vec2, Vec2],
   set: DimensionSettings,
   scale: number,
-): { at: Vec2; half: number } {
+): { at: Vec2; half: number; text: string } {
   const [a, b] = pts;
   const [x, y] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
-  const gap = (set.textGap + set.textHeight / 2) * scale;
+  const gap = (set.textGap + set.textHeight / 2) * scale + (d.textLift ?? 0);
   const shift = d.textShift ?? 0;
-  const half = (dimValueText(d, pts, set).length * set.textHeight * 0.6 * scale) / 2;
+  const text = dimValueText(d, pts, set);
+  const half = (text.length * set.textHeight * 0.6 * scale) / 2;
   return {
     at: d.orientation === 'vertical' ? { x: x - gap, y: y + shift } : { x: x + shift, y: y + gap },
     half,
+    text,
   };
 }
 
@@ -98,10 +105,11 @@ function sectionDimText(
   scale: number,
   color: string,
 ): Primitive {
+  const { at, text } = sectionDimNumber(d, pts, set, scale);
   return {
     kind: 'text',
-    at: sectionDimNumber(d, pts, set, scale).at,
-    text: dimValueText(d, pts, set),
+    at,
+    text,
     heightMm: set.textHeight,
     angle: d.orientation === 'vertical' ? Math.PI / 2 : 0,
     ...(set.textBold ? { bold: true } : {}),
@@ -113,13 +121,25 @@ function sectionDimText(
 
 /** Kótovací čára prodloužená pod číslo posunuté mimo kótu (ČSN 01 3130, jako v půdorysu). */
 function underNumber(d: DimLike, pts: readonly [Vec2, Vec2], set: DimensionSettings, scale: number): Vec2[] {
-  if (!d.textShift) return [];
+  if (!d.textShift || d.textLift !== undefined) return [];
   const key = d.orientation === 'vertical' ? 'y' : 'x';
   const { at, half } = sectionDimNumber(d, pts, set, scale);
   const [lo, hi] = pts[0][key] <= pts[1][key] ? pts : [pts[1], pts[0]];
   const gap = set.extensionGap * scale;
   if (at[key] - half < lo[key]) return [{ ...lo, [key]: at[key] - half - gap }, lo];
   return at[key] + half > hi[key] ? [hi, { ...hi, [key]: at[key] + half + gap }] : [];
+}
+
+/** Odkazová čárka od úseku k číslu, které kvůli sousedům leží mimo něj (spread.ts). */
+function numberLeader(d: DimLike, pts: readonly [Vec2, Vec2], set: DimensionSettings, scale: number): Vec2[] {
+  const [along, across] = d.orientation === 'vertical' ? (['y', 'x'] as const) : (['x', 'y'] as const);
+  const shift = d.textShift ?? 0;
+  if (d.textLift === undefined || Math.abs(shift) <= Math.abs(pts[1][along] - pts[0][along]) / 2) return [];
+  const { at } = sectionDimNumber(d, pts, set, scale);
+  const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+  const edge =
+    at[across] - Math.sign(at[across] - mid[across]) * (set.textHeight / 2 + set.textGap / 4) * scale;
+  return [mid, { ...at, [across]: edge }];
 }
 
 /** Šikmá čárka v řezu vždy „/“ (dosavadní vzhled i u svislé kóty). */
@@ -145,6 +165,8 @@ export function drawSectionDim(
   const out = line([sub(a, mul(dir, over)), add(b, mul(dir, over))], 'kótovací čára', look.line);
   const under = underNumber(d, pts, set, scale);
   if (under.length) out.push(...line(under, 'kótovací čára', look.line));
+  const leader = numberLeader(d, pts, set, scale);
+  if (leader.length) out.push(...line(leader, 'odkazová čára', look.extension));
   for (const [i, p] of [a, b].entries()) {
     const at = { at: p, dir: set.marker === 'tick' ? TICK_DIR : dir, mid };
     if (look.marker)

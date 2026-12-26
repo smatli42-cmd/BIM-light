@@ -46,9 +46,11 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
     zrušil uživatel už 21. 12. Neumí se z nich: silueta člověka a pohled s okolím (okolí ukáže běžný řez). Legenda dílců
     zůstává zvlášť. Dřív založené pohledy v projektu zůstanou jako obyčejné řezy.
 13. **Nová verze atypu z knihovny:** výkres sestavy i její části a kóty v něm přejdou na nové kusy.
+14. **Čísla krátkých úseků v řetězu po dílcích** se nekryjí (VK2612-1): dlouhé úseky drží číslo uprostřed, krátké se
+    zvedne nad sousedy nebo jde pod čáru. Když nestačí ani to, posune se podél čáry a k jeho úseku vede čárka. Kreslí je
+    stejná funkce jako číslo posunuté rukou; nic se neukládá, místo se počítá z měřítka a velikosti písma.
 
 ## Zůstává
 
-- Krátké kóty po dílcích vedle sebe (20 a 18) splývají, fronta VK2612-1.
 - Popiska kusu s více čarami, otočení na listu o libovolný úhel.
 - Kóta na vrchol obrysu svislého dílce v půdorysu podlaží (v pohledu a řezu jde).
