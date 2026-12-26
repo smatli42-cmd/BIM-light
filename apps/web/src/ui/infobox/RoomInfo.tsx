@@ -8,6 +8,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { NewStatusField } from './NewStatus.tsx';
 import { CoveringSection } from './CoveringSection.tsx';
 import { RoomFields, TextField } from './RoomFields.tsx';
+import { OwnLookNote } from './OwnLook.tsx';
 import { RoomStampSection } from './RoomStamp.tsx';
 import { RoomLeaderFields } from './RoomLeaderFields.tsx';
 import { Section } from './Section.tsx';
@@ -90,6 +91,7 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
   const top = r.top.kind === 'height' ? r.top.value : Math.round(g.height);
   return (
     <>
+      <OwnLookNote s={s} ids={[r.id]} />
       <TextField label="Číslo" testid="room-number" value={r.number} onSet={(v) => set({ number: v })} />
       <TextField label="Název" testid="room-name" value={r.name} onSet={(v) => set({ name: v })} />
       {STATE[g.state] && (

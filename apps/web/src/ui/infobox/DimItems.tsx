@@ -29,7 +29,7 @@ export function SelectedDimItems({ s }: { s: Session }) {
 }
 
 /** Kóty patří půdorysu: v řezu, na výkrese a ve 3D by přibyly tam, kde je uživatel nevidí. */
-function inPlan(s: Session): boolean {
+export function inPlan(s: Session): boolean {
   const w = s.windows[s.active];
   return !is3DFocused(s) && (!w || currentTab(s, w).kind === 'plan');
 }

@@ -10,6 +10,18 @@
   --label-w: 58%;
   width: 28rem;
 }
+/* Karta v info boxu i v okně: pravidla panelu by dala popisek nad pole a kolem nadpisů velké mezery. */
+.popover-panel:is(.room-cats, .limits-card, .paper-sizes) :is(h5, p) {
+  margin: 0;
+}
+.popover-panel:is(.limits-card, .paper-sizes) .field-row {
+  display: grid;
+  margin: 0;
+}
+.paper-sizes > section {
+  display: grid;
+  gap: var(--gap-1);
+}
 .edit-list {
   display: grid;
   gap: var(--gap-1);
@@ -47,4 +59,42 @@
 }
 .ib-list > li:has(.del-ask) {
   flex-wrap: wrap;
+}
+/* Prvek má vlastní vzhled: co je jinak než ve stylu a tlačítko zpět. */
+.own-look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-1) var(--gap-2);
+  padding: var(--gap-1) var(--gap-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+}
+.own-look > span {
+  flex: 1 1 14rem;
+}
+/* Úzký info box: výběr se zúží, ať je vedle něj celý vzorek vlastní barvy a popisek nepřeteče. */
+.own-look-fields :is(.pv-select, .pv-color-row) {
+  display: flex;
+}
+.own-look-fields .pv-select {
+  flex: 1;
+}
+.own-look-fields .pv-current {
+  min-width: 0;
+}
+.own-look-fields .pv-current .pv-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.own-look-fields .pv-current .pv-preview:has(svg) {
+  min-width: 0;
+  max-width: 2.8rem;
+  overflow: hidden;
+}
+.own-look-fields .pv-color-row input {
+  flex: none;
 }

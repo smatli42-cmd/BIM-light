@@ -28,6 +28,7 @@ import { SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
 import { SelectedDimItems } from './DimItems.tsx';
 import { DraftSelection } from './DraftInfo.tsx';
 import { SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
+import { lookText } from './own-look.ts';
 import { SelectedRoofsInfo } from './RoofInfo.tsx';
 import { SelectedRoomsInfo } from './RoomInfo.tsx';
 import { SelectedSectionsInfo } from './SectionInfo.tsx';
@@ -242,5 +243,6 @@ export function selectionHeading(s: Session): { title: string; sub: string } | n
   const row = rows[0];
   if (rows.length !== 1 || !row) return { title: 'Výběr', sub: `vybráno: ${n}` };
   const title = typeof row.title === 'function' ? row.title(s) : row.title[n > 1 ? 1 : 0];
-  return { title, sub: row.sub?.(n) ?? `vybráno: ${n}` };
+  const own = lookText(s, s.selection.ids()) ? ' · vlastní vzhled' : '';
+  return { title, sub: `${row.sub?.(n) ?? `vybráno: ${n}`}${own}` };
 }
