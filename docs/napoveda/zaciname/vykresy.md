@@ -40,10 +40,11 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Titulek přesuneš tahem** nezávisle na rámečku: přichytí se pod nebo nad kresbu, k levému okraji a ke středu
   (**Alt** = bez přichycení); s kresbou pak jede. *Vrátit polohu titulku* ho dá zpět pod kresbu.
 - **Ořez kresby:** vybraná kresba má na rámečku úchopy – táhni hranu nebo roh a kresba se ořízne (obsah stojí,
-  mění se jen rámeček). Platí pro půdorys, řez, pohled, výkres obkladu i pohledy atypu skříně. *Zrušit ořez*
+  mění se jen rámeček). Platí pro půdorys, řez, pohled, výkres obkladu i výkres kusu. *Zrušit ořez*
   v panelu kresby vrátí celý pohled. Ořez patří kresbě na tomto výkrese.
-- **Výkres atypu:** *Výkres atypu sestavy* v info boxu nebo editoru nábytkové sestavy založí půdorys, pohled A a řezy;
-  táhni je z Organizátoru na výkres ve složce Atypy jako ostatní pohledy.
+- **Otočit kresbu:** vybraná kresba má v panelu **Otočení** 0 / 90 / 180 / 270° proti směru hodin. Texty a kóty zůstanou
+  čitelné (zdola nebo zprava), titulek stojí pod kresbou vodorovně.
+- **Výkres nábytku:** [Výkres kusu](napoveda:vykres-kusu) v info boxu skříně nebo sestavy; *Na list* položí pohledy zarovnané.
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
   v záhlaví okna (A4 až A0, skládané A4×3 až A4×6, naležato).
@@ -75,7 +76,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   výběru: zleva doprava celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. **Shift+Z** (nebo
   🔒 Zamčeno v info boxu) prvek zamkne – kóta ani tah ho pak neposune; obrys razítka je zamčený sám. Tahem za
   obrys posuneš **celé razítko** od rohu rámečku (také pole *Od rohu* v panelu razítka). V panelu výkresu
-  **Rámeček** nastaví okraje zvlášť, pero čáry rámečku a ořez listu.
+  **Rámeček** nastaví okraje zvlášť, pero čáry rámečku a ořez listu; **Čára rámečku** ji vypne (okraje platí dál).
 - **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
@@ -94,7 +95,7 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 `organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
-dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
+otočení `sheet.rotateDrawing`, čára rámečku `sheet.setFrame` › *visible*; dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
 `titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
 deleteDim`, posun `selection.move › draftIds, vector`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›

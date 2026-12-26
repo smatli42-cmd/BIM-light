@@ -324,7 +324,8 @@ Etapa 5:
 
 - **E5-1 Výkres samotné skříně a Kóty po dílcích v panelu nejsou**, zrušil je uživatel (`docs/STAV-nabytek.md` bod 82,
   `docs/kontrola-menu.md` 5 bod 2). Příkazy `cabinet.createDrawingSheet` a `cabinet.setViewChains` zůstávají pro AI,
-  *Výkres atypu sestavy* zůstává v editoru sestavy.
+  *Výkres atypu sestavy* zůstává v editoru sestavy. **2026-12-26:** oba výkresy nahrazuje *Výkres kusu*
+  (`docs/STAV-vykres-kusu.md`, k potvrzení).
 - **E5-2 Použít na:** bez výběru *Všechna čela*, s vybraným čelem *Jen vybrané*. Ruční volba platí do změny výběru.
 - **E5-3 Výška zásuvky:** zbytek vezme spodní, u spodní si ho rozdělí ostatní. Pod 80 mm program odmítne.
 - **E5-4 Vypnutí nezávislých čel** se neptá, hláška připomene Zpět.

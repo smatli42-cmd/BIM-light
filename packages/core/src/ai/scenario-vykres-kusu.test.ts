@@ -1,0 +1,60 @@
+// AI scénář – výkres jednoho kusu nábytku (připomínka uživatele 2026-12-26) jen JSON voláními: šikmá skříň, její výkres
+// a výkres části, list s půdorysem otočeným o 90°, list bez rámečku, vypnuté zakryté dílce, kóta a popiska se dvěma čarami.
+import { expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+const P = 'připomínka 2026-12-26 / výkres kusu';
+
+interface Row {
+  id: string;
+  name: string;
+  count: number;
+  parts: unknown;
+  views: { sectionId: string; side: string }[];
+  sheetIds: string[];
+}
+
+it(`AI scénář: ${P}: výkres šikmé skříně na listu, kóta s posunutým číslem a popiska se dvěma čarami`, () => {
+  const c = start();
+  const call = (name: string, p: object) => c.ai.call<string[]>(name, p);
+  const [id] = call('cabinet.create', {
+    ...{ storeyId: c.storeyId, point: { x: 1000, y: 1000 }, angle: 30 },
+    ...{ width: 900, height: 2000, depth: 500, doors: 2, shelves: 3, mark: 'S1', name: 'Skříň' },
+  });
+  const [drawingId] = call('pieceDrawing.create', { targetId: id });
+  call('selection.move', { cabinetIds: [id], vector: { x: 700, y: 300 } });
+  const [sheetId] = call('pieceDrawing.place', { drawingId });
+  const boards = must(c.ai.call<{ id: string; boards: { id: string }[] }[]>('cabinet.list', {})[0]).boards;
+  call('pieceDrawing.create', { targetId: id, parts: [{ id, boards: [must(boards[0]).id] }], name: 'Bok', sides: ['left'] }); // prettier-ignore
+  const list = c.ai.call<Row[]>('pieceDrawing.list', { targetId: id });
+  expect(list.map((d) => [d.count, !!d.parts, d.sheetIds.length])).toEqual([
+    [1, false, 1],
+    [1, true, 0],
+  ]);
+  const view = (side: string) => must(must(list[0]).views.find((v) => v.side === side)).sectionId;
+
+  const drawings = () =>
+    c.ai.call<{ drawings: { id: string; source: { id: string }; rotation?: number }[] }>('sheet.drawings', {
+      sheetId,
+    }).drawings;
+  const plan = must(drawings().find((d) => d.source.id === view('top')));
+  call('sheet.rotateDrawing', { sheetId, drawingId: plan.id, rotation: 90 });
+  call('sheet.setFrame', { sheetIds: [sheetId], visible: false });
+  expect(
+    drawings()
+      .map((d) => d.rotation ?? 0)
+      .sort(),
+  ).toEqual([0, 0, 0, 90]);
+
+  call('view.setHiddenParts', { viewId: view('front'), elementIds: [id], shown: false });
+  const side = (edge: string) => ({ kind: 'side', elementId: id, side: edge });
+  const [dimId] = call('sectionDim.create', { sectionId: view('front'), a: side('left'), b: side('right'), offset: -200 }); // prettier-ignore
+  call('sectionDim.update', { dimId, textShift: 250 });
+  const [label] = call('draft.create', {
+    sectionId: view('front'),
+    shape: { kind: 'label', text: 'dub', elbow: { x: 1200, y: 1500 }, tip: { x: 400, y: 1200 } },
+  });
+  call('draft.addLeader', { draftId: label, point: { x: 600, y: 900 } });
+  call('selection.delete', { cabinetIds: [id] });
+  expect(c.ai.call<Row[]>('pieceDrawing.list', {})).toEqual([]);
+});

@@ -15,7 +15,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 - **Výběr** – klik na kterýkoli kus vybere celou sestavu i se společnými díly; **Tab** přepne na jeden kus.
   Posun, otočení, kopie a smazání pak platí pro celou sestavu (předměty na deskách jdou s ní). Kopie celé
   sestavy je nová sestava.
-- **Info box sestavy** – označení, název, seznam kusů a společných dílů (klik vybere kus), **Výkres atypu sestavy**, **Rozpustit sestavu** (kusy
+- **Info box sestavy** – označení, název, seznam kusů a společných dílů (klik vybere kus), **Výkres kusu**, **Rozpustit sestavu** (kusy
   zůstanou samostatně, společné díly se smažou).
 - **Vyjmout ze sestavy** – vyber kus Tabem › Vyjmout ze sestavy: dostane vlastní označení, společné díly se
   zkrátí. Smazaný kus ze sestavy vypadne; sestava bez kusů zanikne i se společnými díly.
@@ -43,10 +43,9 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   přichycení vypne) a kóta s číslem jde za myší; kóta jde s dílem. Klik na její číslo ji vybere (Delete smaže), druhý klik číslo otevře –
   nová hodnota a Enter posune konec společného dílu, ke kterému kóta vede (vybraný díl má přednost). Stejné úchopy má vybraný díl i v hlavním půdorysu. AI: `app_editor` › `open: assembly`.
 - **Výpis nábytku** – sestava je nadpis, pod ní její kusy a společné díly.
-- **Výkres atypu sestavy** – půdorys kolem celé sestavy, pohled A na celou sestavu, řez přes každý kus
-  a legenda; ve složce Atypy.
+- **Výkres sestavy** – oddíl *Výkres kusu* v info boxu: pohledy jen na sestavu, i jen na její část ([podrobně](napoveda:vykres-kusu)).
 - AI: `assembly.create`, `assembly.setName`, `assembly.addMember`, `assembly.removeMember`,
-  `assembly.addSharedPart`, `assembly.updateSharedPart`, `assembly.removeSharedPart`, `assembly.dissolve`, `assembly.createDrawingViews`; dotaz `assembly.list`.
+  `assembly.addSharedPart`, `assembly.updateSharedPart`, `assembly.removeSharedPart`, `assembly.dissolve`; dotaz `assembly.list`.
 - **Pracovní deska v editoru**: v editoru nábytku vyber skříňky
   (Ctrl / Shift + klik přidá nebo ubere, tah myší oknem – zleva celé kusy, zprava i protnuté; Ctrl+A vše, Esc
   zruší) a dej **+ Pracovní deska** – bez výběru vznikne nad spodní řadou. Vynecháš-li skříňku uprostřed řady,

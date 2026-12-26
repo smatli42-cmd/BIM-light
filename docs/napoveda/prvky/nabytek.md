@@ -375,9 +375,9 @@ Ukázka [pult knihovny](ukazka:pult-knihovna). Zatím přes AI:
 - **Konzola** – dílec s tvarem trojúhelník; materiál ocel lakovaná, nerez nebo dub černý z palety.
 - **Nestejné zásuvky** – výšky čel v poměru (např. 2 : 1 : 1) jedním příkazem; kolečka a nožky pod dnem.
 - **Ohýbaná deska po části hrany** – začátek a konec v poměru nebo v mm od začátku hrany.
-- **Řezy výkresu** – poloha řezu B a další řezy (C, D …) přes zúžení nebo konzolu.
+- **Řezy výkresu** – poloha řezu a další řezy přes zúžení nebo konzolu ([Výkres kusu](napoveda:vykres-kusu)).
 - AI: `cabinet.createTop`, `cabinet.addBoard › triangle`, `cabinet.setSpace › drawerHeights`,
-  `cabinet.addFitting › caster / foot`, `follow › fromAt / toAt`, `cabinet.createDrawingViews › sections`.
+  `cabinet.addFitting › caster / foot`, `follow › fromAt / toAt`, `pieceDrawing.addView › at`.
 
 ## Atyp: styly čel
 

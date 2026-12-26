@@ -187,7 +187,7 @@ Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
    *Dřez* a *Umyvadlo* se kladou na pracovní desku, *Digestoř* přijde nad varnou desku.
 6. **Vzhled čel, Úchytky, Díly z AI:** změna platí pro celou sestavu. Vybereš-li kusy (v kresbě nebo tlačítky nahoře),
    platí jen pro ně. Díl z knihovny vezmeš do ruky a klikem položíš na kterýkoli kus.
-7. **Nastavit** (nic není vybrané): délka, hloubka a výška desky celé linky, materiály všech kusů, výkres atypu, výpisy,
+7. **Nastavit** (nic není vybrané): délka, hloubka a výška desky celé linky, materiály všech kusů, výkres kusu, výpisy,
    uložení do knihovny, *Rozpustit sestavu*.
 
 Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku položí a sestavu založí sama.

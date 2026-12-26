@@ -42,10 +42,11 @@ Měřítko i šířka patří pohledu, platí tedy na všech výkresech.
 - Složitý dům se počítá pár sekund. Mezitím je na výkrese poslední hotová kresba se štítkem *Kresba 3D pohledu se
   počítá…* a dá se dál pracovat.
 
-## Skříň na výkres atypu
+## Skříň na výkres
 
+Nejrychlejší je zaškrtnout 3D ve [výkresu kusu](napoveda:vykres-kusu). Vlastní pohled založíš ručně:
 Vyber skříň, stiskni **F4** (Zobrazit výběr ve 3D), natoč ji a dej *Směr › Uložit jako nový pohled*. Zaškrtnuté
-*Směr › Skříně s otevřenými dvířky* ukáže vnitřek po dílcích. Pohled pak přetáhni z Organizátoru na výkres atypu.
+*Směr › Skříně s otevřenými dvířky* ukáže vnitřek po dílcích. Pohled pak přetáhni z Organizátoru na výkres.
 
 ## Pro AI
 
