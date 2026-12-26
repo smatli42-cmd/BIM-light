@@ -3,6 +3,7 @@
 // (item-template → profile-part-solids) bez kruhu v pořadí modulů.
 import type { Vec3 } from '../covering/frame.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
+import { platePieces } from '../cutout/plate.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { simplifyRing } from '../hidden-lines/simplify.ts';
 import { ringPolygon } from '../profile/contour.ts';
@@ -65,6 +66,29 @@ export function circle(x: number, y: number, r: number): Vec2[] {
     const a = (2 * Math.PI * i) / n;
     return { x: x + r * Math.cos(a), y: y + r * Math.sin(a) };
   });
+}
+
+const radius = (r: readonly Vec2[], c: Vec2): number | null => {
+  const d = r.map((p) => Math.hypot(p.x - c.x, p.y - c.y));
+  const max = Math.max(...d);
+  return r.length >= 12 && max - Math.min(...d) < 0.05 ? max : null;
+};
+
+/**
+ * Stěna dutého průřezu jako konvexní kusy: trubka na dílky po 18° s vrcholy obou kružnic proti sobě (lišta po
+ * oblouku by jinak měla tisíce těles), jiný průřez rozkladem kolem dutiny.
+ */
+export function wallPieces(s: PlanePolygon): Vec2[][] {
+  const { x0, x1, y0, y1 } = sectionBox(s);
+  const c = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+  const [hole, ...more] = s.holes;
+  const [out, inn] = [radius(s.outer, c), hole && !more.length ? radius(hole, c) : null];
+  if (out === null || inn === null) return platePieces([s]);
+  const at = (r: number, i: number): Vec2 => {
+    const a = (i * Math.PI) / 10;
+    return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) };
+  };
+  return Array.from({ length: 20 }, (_, i) => [at(out, i), at(out, i + 1), at(inn, i + 1), at(inn, i)]);
 }
 
 /**

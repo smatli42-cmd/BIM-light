@@ -55,6 +55,9 @@ export function solidsProjection(
 ): MarkedProjection[] {
   const meshes = xs.flatMap(meshOf).flatMap((m) => meshProjection(id, m, f, range));
   if (meshes.length) return meshes;
+  // Zalomený řez: tvarovaný díl se sjednotí v každém úseku zvlášť.
+  if (f.parts.length > 1 && xs.some((x) => x.bulk !== undefined))
+    return f.parts.flatMap((part) => solidsProjection(id, xs, { ...f, parts: [part] }, range));
   const ps = convexProjection(id, xs, f, range);
   const [first, ...rest] = ps;
   if (!first || f.parts.length > 1) return ps;

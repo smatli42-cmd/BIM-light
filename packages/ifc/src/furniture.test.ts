@@ -6,6 +6,7 @@ import { loadTestKernel } from '../../core/src/testing/solid-kernel.ts';
 import {
   assemblyPickIds,
   buildSample,
+  cabinetHandles,
   cabinetSolids,
   cabinetTypeKeys,
   findSample,
@@ -183,7 +184,9 @@ describe(`${T}: předměty a nábytek v IFC`, () => {
       voids.reduce((n, v) => n + (v.InnerCurves as unknown as unknown[]).length, 0),
     ).toBeGreaterThanOrEqual(3);
     expect(f.lines(WebIFC.IFCRECTANGLEPROFILEDEF).length).toBeGreaterThan(20);
-    expect(f.lines(WebIFC.IFCTRIANGULATEDFACESET)).toHaveLength(0);
+    // Sítí jsou jen kulaté části úchytek (tyč a dvě nožky), žádný dílec ani deska.
+    const handles = Object.values(m.cabinets).reduce((n, c) => n + cabinetHandles(c, m).length, 0);
+    expect(f.lines(WebIFC.IFCTRIANGULATEDFACESET).length).toBeLessThanOrEqual(3 * handles);
     f.close();
   });
 

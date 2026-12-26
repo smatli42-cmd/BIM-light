@@ -15,6 +15,6 @@ export function simplified(x: CabinetSolid): CabinetSolid[] {
   if (x.bulk === undefined || isRailId(x.boardId)) return [x];
   if (x.boardId.startsWith('handle:') || isFittingId(x.boardId))
     return [{ ...x, whole: x.boardId, outerOnly: true }];
-  const { bulk, whole: _w, creases: _c, ...rest } = x;
+  const { bulk, creases: _c, ...rest } = x;
   return bulk ? [{ ...rest, faces: bulk }] : [];
 }

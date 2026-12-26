@@ -3,7 +3,7 @@
 // kusy průřezu profilu × délka lamely; podklad = pás jako deska. Klíče `bent:<id>:<kus>`, `slat:<id>:<i>`,
 // `slat:<id>:felt` (další tětivy `#2`…). Půdorys z týchž pásů (path-parts-draw.ts).
 import type { Vec3 } from '../covering/frame.ts';
-import { convexOf, platePieces } from '../cutout/plate.ts';
+import { convexOf } from '../cutout/plate.ts';
 import { offsetBulgePath, pathPolyline, bulgeSubPath, type BulgePath } from '../geometry/bulge-path.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -11,7 +11,7 @@ import { prism } from '../stair/prism.ts';
 import { bentPath, bentPieces, bentSolidId, faceOffsets } from './bent-board.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { backingBand, slatLayoutOf, slatRings, slatSection, slatSolidId } from './slat-clad.ts';
-import { withBulk } from './shape-section.ts';
+import { wallPieces, withBulk } from './shape-section.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -98,7 +98,7 @@ function slatSolids(
   const [z0, z1] = [s.z, s.z + s.height];
   const ringsOf = (polys: readonly Vec2[][]) => polys.map((pc) => slatRings(r, pc));
   const solid = ringsOf(convexOf(sec.ring));
-  const real = sec.hollow ? ringsOf(platePieces([sec.hollow])) : solid;
+  const real = sec.hollow ? ringsOf(wallPieces(sec.hollow)) : solid;
   const facesAt = (list: readonly Vec2[][][], i: number) =>
     list.map((rings) => {
       const ring = rings[i] as Vec2[];

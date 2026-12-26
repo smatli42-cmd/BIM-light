@@ -7,6 +7,7 @@ import { meshSilhouette, type MeshView } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { isFittingId } from './fittings.ts';
+import { cabinetHandles } from './handles.ts';
 import { toLocal, type CabinetFrame, type LocalBox } from './frame.ts';
 import { underBoard } from './rail-solids.ts';
 import { convexHull } from './sheet-hull.ts';
@@ -36,7 +37,7 @@ function localBox(f: CabinetFrame, xs: readonly CabinetSolid[]): LocalBox {
  */
 export function drawHardwarePlan(m: Model, c: Cabinet, f: CabinetFrame, gx: ElementGraphics): Primitive[] {
   const seen = gx.item('cabinet.hardware')?.stroke;
-  if (!seen) return [];
+  if (!seen || !(c.fittings?.length || cabinetHandles(c, m).length)) return [];
   const hidden = gx.item('cabinet.hidden')?.stroke;
   const by = new Map<string, CabinetSolid[]>();
   for (const x of cabinetSolids(m, c)) {

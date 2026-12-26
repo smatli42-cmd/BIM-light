@@ -5,6 +5,10 @@ import { vec } from '../geometry/index.ts';
 import { ROUND_STIRRUP } from '../item-template/example-handles.ts';
 import type { Detail } from '../style/types.ts';
 import { fixture } from '../testing/fixture.ts';
+import { flatPlane } from '../wall-roof/underside.ts';
+import { effectiveFrame } from '../section/frame.ts';
+import { solidsProjection } from './custom-part-section.ts';
+import { hardwareSolids } from './hardware-solids.ts';
 import { bounds, look, plan, volume } from '../testing/furniture-shapes.ts';
 import { fittingItems } from './fittings.ts';
 import { cabinetHandles } from './handles.ts';
@@ -137,6 +141,43 @@ describe(`${P} 3: úchytky a kování mají tvar`, () => {
     },
   );
 
+  it.each([10, 40, 100, 200])(`${P} 3: kolečko výšky %i mm nepřeleze destičku ani podlahu`, (height) => {
+    const f = fixture();
+    const [id] = f.run('cabinet.create', {
+      ...{ storeyId: f.storeyId, point: vec(0, 0), width: 600, height: 500, depth: 400, plinth: 0 },
+      elevation: height,
+    });
+    const c = () => f.model.cabinets[id as string] as Cabinet;
+    const bottom = c().boards.find((b) => b.gen === 'bottom')!.id;
+    f.run('cabinet.addFitting', { cabinetId: id, kind: 'caster', host: bottom, height });
+    const it0 = fittingItems(c())[0]!;
+    const own = cabinetSolids(f.model, c()).filter((x) => x.boardId === `fit:${it0.fittingId}:0`);
+    fillsBox(own, it0.boxes[0]!);
+    const part = (name: string) => bounds(own.filter((x) => x.whole!.includes(`/${name}`)));
+    const [wheel, fork] = [part('wheel'), part('fork')];
+    expect(wheel.z[0]).toBeCloseTo(c().elevation - height, 1);
+    // Kolo je pod korunou vidlice a ta je pod destičkou.
+    expect(wheel.z[1]!).toBeLessThan(fork.z[1]!);
+    expect(fork.z[1]!).toBeLessThan(part('plate').z[1]!);
+    expect(fork.z[0]!).toBeGreaterThan(wheel.z[0]!);
+  });
+
+  it(`${P} 3: pod šikminou se tvarovaná úchytka seřízne a těleso zůstane uzavřené`, () => {
+    const { f, c, h, own } = handled({ template: 'handleKnob' });
+    const mid = h().box!.z + h().box!.dz / 2;
+    const big = [vec(-9e3, -9e3), vec(9e3, -9e3), vec(9e3, 9e3), vec(-9e3, 9e3)];
+    const faces = [{ ...flatPlane(mid), roofId: 'r', polygon: big }];
+    const cut = hardwareSolids(f.model, c(), { faces, cover: [], bodyFaces: faces });
+    expect(cut.every((x) => x.clipped)).toBe(true);
+    expect(volume(cut) / volume(own())).toBeCloseTo(0.5, 2);
+    expect(
+      Math.max(...cut.flatMap((x) => [...x.faces, ...(x.bulk ?? [])].flat().map((q) => q.z))),
+    ).toBeCloseTo(mid, 3);
+    expect(
+      hardwareSolids(f.model, c(), { faces: [{ ...faces[0]!, c: mid - 100 }], cover: [], bodyFaces: [] }),
+    ).toEqual([]);
+  });
+
   it(`${P} 3: háček je destička s ohnutou pásovinou, věšáková lišta má háčky po 150 mm`, () => {
     const f = fixture();
     const [id] = f.run('cabinet.create', {
@@ -176,5 +217,25 @@ describe(`${P} 4: podrobnost`, () => {
     const low = (d: Detail) => look(f, id as string, d, true).filter((p) => p.points.every((q) => q.y < 74));
     expect(low('coarse').length).toBeLessThan(low('fine').length);
     expect(low('medium').length).toBe(low('fine').length);
+  });
+
+  it(`${P} 4: zalomený řez sjednotí díly kování v každém úseku, bez švů mezi kusy`, () => {
+    const { f, own } = handled({ template: 'handleBar' });
+    const [sid] = f.run('section.create', {
+      ...{ start: vec(-500, -500), end: vec(3000, -500), direction: 'left', kind: 'elevation' },
+    });
+    const frame = effectiveFrame(f.model.sectionPresets, f.model.sections[sid as string]!);
+    const [part] = frame.parts;
+    const mid = 1000;
+    const jogged = {
+      ...frame,
+      parts: [
+        { ...part!, u1: mid },
+        { ...part!, u0: mid },
+      ],
+    };
+    expect(own().length).toBeGreaterThan(2);
+    expect(solidsProjection('c', own(), frame, null)).toHaveLength(1);
+    expect(solidsProjection('c', own(), jogged, null).length).toBeLessThanOrEqual(2);
   });
 });

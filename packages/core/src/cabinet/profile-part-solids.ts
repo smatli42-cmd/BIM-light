@@ -5,7 +5,7 @@
 // hrana kusu (dlouhá strana pokosu, jak ji truhlář řeže).
 import type { Vec3 } from '../covering/frame.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
-import { convexOf, platePieces } from '../cutout/plate.ts';
+import { convexOf } from '../cutout/plate.ts';
 import type { Model } from '../model/types.ts';
 import { ringPolygon } from '../profile/contour.ts';
 import { profileContour, profileOrigin } from '../profile/profile.ts';
@@ -14,7 +14,7 @@ import { prism } from '../stair/prism.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { expandPath, PLANE_AXES, type ExpandedPath, type PartPlane } from './part-path.ts';
 import { profilePartSolidId, type CabinetProfilePart } from './profile-part.ts';
-import { mapSection, profileSection, withBulk } from './shape-section.ts';
+import { mapSection, profileSection, wallPieces, withBulk } from './shape-section.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -144,7 +144,7 @@ export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegme
   const edgeQ = [local[xs.indexOf(Math.min(...xs))] as Q, local[xs.indexOf(Math.max(...xs))] as Q];
   const chord = chordOf(part, e, dirs, plane);
   const solid = convexOf(local);
-  const walls = hollow ? platePieces([hollow]) : [];
+  const walls = hollow ? wallPieces(hollow) : [];
   const rings = hollow ? [hollow.outer, ...hollow.holes].map((r) => [...r]) : [local];
   return groups(e.joint, nCh, e.closed).map((list, index) => {
     const ch = list.map(chord);

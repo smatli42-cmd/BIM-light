@@ -5,7 +5,11 @@ import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Detail } from '../style/types.ts';
 import { fixture } from '../testing/fixture.ts';
 import { area, bounds, cutAt, look, plan, ringArea, volume } from '../testing/furniture-shapes.ts';
-import { boardBox } from './frame.ts';
+import { flatPlane } from '../wall-roof/underside.ts';
+import { boardBox, cabinetFrame } from './frame.ts';
+import { frontStyleOf } from './front-style.ts';
+import { styledSolids } from './front-style-solids.ts';
+import { cabinetTriangles } from './solid-mesh.ts';
 import { cabinetSolidPlans } from './part-clash.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -63,6 +67,22 @@ describe(`${P} 1: duté profily`, () => {
     expect(volume(slat) / (h[1] - h[0])).toBeCloseTo(30 * 20 - 26 * 16, 0);
     const plans = slat.flatMap(cabinetSolidPlans);
     expect(plans).toHaveLength(1);
+  });
+
+  it(`${P} 1: trubka po oblouku má rozumný počet těles a 3D bez vnitřních stěn`, () => {
+    const f = fixture();
+    const size = { width: 2000, height: 700, depth: 800 };
+    const [id] = f.run('cabinet.create', { storeyId: f.storeyId, point: vec(0, 0), ...size });
+    const [profileId] = f.run('profile.create', { template: 'tube-80x3' });
+    const path = [0, 2000].map((x) => ({ x, y: 0, z: 800 }));
+    f.run('cabinet.addProfilePart', { cabinetId: id, profileId, role: 'panel', path, arcs: [1] });
+    const c = f.model.cabinets[id as string] as Cabinet;
+    const own = cabinetSolids(f.model, c).filter((x) => x.boardId.startsWith('prof:'));
+    const chords = own.filter((x) => x.bulk).length;
+    expect(chords).toBeGreaterThan(30);
+    expect(own).toHaveLength(20 * chords);
+    // Plášť a dutina každé tětivy (4 trojúhelníky na dílek) a dvě čela; dílky se uvnitř stěny nedotýkají.
+    expect(cabinetTriangles(own)).toHaveLength(20 * chords * 4 + 2 * 20 * 2);
   });
 
   it(`${P} 1: nohy stolu – náraz s obalem, délka výpisu beze změny; plný profil bez náhradního tělesa`, () => {
@@ -169,6 +189,39 @@ describe(`${P} 2: rám čela podle profilu vlysu`, () => {
     const wrong = door('miter', deep);
     expect(wrong.own).toHaveLength(5);
     expect(volume(wrong.own)).toBeCloseTo(volume(plain.own), 0);
+  });
+
+  it(`${P} 2: čelo s výřezem v hrubé podrobnosti vypadá jako bez profilu (výplň bez švů)`, () => {
+    const drawn = (points: readonly Vec2[] | null) => {
+      const { f, id, box, c } = door('miter', points);
+      const boardId = c().boards.find((b) => b.role === 'door')!.id;
+      const hole = { shape: 'circle', x: box.dx / 2, y: box.dz / 2, width: 100 };
+      f.run('cutout.add', { cabinetId: id, boardId, ...hole });
+      const round = (v: number) => Math.round(v * 10);
+      return look(f, id, 'coarse')
+        .map((p) =>
+          p.points
+            .map((q) => `${round(q.x)},${round(q.y)}`)
+            .sort()
+            .join(' '),
+        ) // prettier-ignore
+        .sort();
+    };
+    expect(drawn(null).length).toBeGreaterThan(40);
+    expect(drawn(VLYS)).toEqual(drawn(null));
+  });
+
+  it(`${P} 2: vlys s profilem pod šikminou se seřízne, hranu tvaru nekreslí`, () => {
+    const { f, c, box, own } = door('miter');
+    const board = c().boards.find((b) => b.role === 'door')!;
+    const big = [vec(-9e3, -9e3), vec(9e3, -9e3), vec(9e3, 9e3), vec(-9e3, 9e3)];
+    const z = box.z + box.dz / 2;
+    const roof = [{ ...flatPlane(z), roofId: 'r', polygon: big }];
+    const style = frontStyleOf(f.model, c(), board)!;
+    const cut = styledSolids(f.model, cabinetFrame(f.model, c()), c(), board, style, roof);
+    expect(bounds(cut).z[1]).toBeCloseTo(z, 3);
+    expect(volume(cut) / volume(own)).toBeCloseTo(0.5, 2);
+    expect(cut.filter((x) => x.clipped).every((x) => !x.creases)).toBe(true);
   });
 
   it(`${P} 2: sklo a lamely výplně zůstávají samostatné kusy se svým materiálem`, () => {

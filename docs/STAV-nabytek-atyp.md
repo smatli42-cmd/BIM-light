@@ -428,7 +428,8 @@ Rozhodl Code (k potvrzení):
    než výplň nesahá. Vlys seříznutý šikminou hranu profilu nekreslí.
 4. **Tvary kování:** madlo = tyč Ø 12 na dvou nožkách Ø 9; knoflík = krček a zaoblená hlava; úchytková lišta =
    hliníkové L 2,5 mm přes horní hranu; háček = destička a pásovina do J; věšáková lišta = pás s háčky po 150 mm;
-   kolečko = destička, otočná hlava, vidlice, kolo 2/3 výšky; nožka = talířek, dřík, příruba.
+   kolečko = destička, otočná hlava, vidlice, kolo 2/3 výšky, nejvýš Ø 50 (vyšší kolečko má
+   delší čep, protože obal pro náraz je pevný); nožka = talířek, dřík, příruba.
 5. **Obloukové madlo** knihovna jako samostatný druh nemá (nový druh = změna šablon předmětů); v ukázce je
    šablona z profilu po dráze. Oblouk z více kusů má v pohledu jeden obrys.
 6. **Půdorys:** kování pod deskou čárkovaně, u kolečka i kolo. V hrubé a střední podrobnosti ne, jako dřív.

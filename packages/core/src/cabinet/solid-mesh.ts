@@ -73,11 +73,33 @@ function covered(f: readonly Vec3[], mid: Vec3, others: readonly Plane[][]): boo
   return probes.every((p) => others.some((h) => inside(h, p)));
 }
 
+interface Extent {
+  readonly lo: Vec3;
+  readonly hi: Vec3;
+}
+
+function extentOf(s: CabinetSolid): Extent {
+  const of = (fn: (...v: number[]) => number): Vec3 => {
+    const at = (k: 'x' | 'y' | 'z') => s.faces.reduce((a, f) => f.reduce((b, p) => fn(b, p[k]), a), fn());
+    return { x: at('x'), y: at('y'), z: at('z') };
+  };
+  return { lo: of(Math.min), hi: of(Math.max) };
+}
+
+/** Dotýkají se obaly kusů (na dosah zkušebního bodu)? Jen takový soused může stěnu zakrýt. */
+const near = (a: Extent, b: Extent) =>
+  (['x', 'y', 'z'] as const).every(
+    (k) => a.lo[k] - b.hi[k] <= PROBE + TOL && b.lo[k] - a.hi[k] <= PROBE + TOL,
+  );
+
 /** Trojúhelníky těles (vějíř ze stěny), bez stěn mezi kusy jednoho dílce. */
 export function cabinetTriangles(list: readonly CabinetSolid[]): Tri[] {
   const planes = list.map(planesOf);
+  const extents = list.map(extentOf);
   return list.flatMap((s, i) => {
-    const others = planes.filter((_, j) => j !== i && list[j]?.boardId === s.boardId);
+    const others = planes.filter(
+      (_, j) => j !== i && list[j]?.boardId === s.boardId && near(extents[i] as Extent, extents[j] as Extent),
+    );
     const mid = centre(s.faces.flat());
     return s.faces
       .filter((f) => !covered(f, mid, others))

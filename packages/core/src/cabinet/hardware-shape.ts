@@ -144,8 +144,9 @@ function hangerRailParts(k: LocalBox): ShapePart[] {
   const face = k.y + k.dy;
   const strip = sweep(rectRing(face - STRIP_T, k.z, face, k.z + k.dz), k.x, k.x + k.dx, alongX);
   const n = Math.max(1, Math.floor((k.dx - 2 * RAIL_END) / RAIL_PITCH) + 1);
-  const first = k.x + (k.dx - (n - 1) * RAIL_PITCH - RAIL_HOOK_W) / 2;
-  const h = { w: RAIL_HOOK_W, t: 4, out: k.dy - STRIP_T, tip: k.dz * 0.6, heel: k.dz * 0.75 };
+  const hookW = Math.min(RAIL_HOOK_W, k.dx);
+  const first = k.x + (k.dx - (n - 1) * RAIL_PITCH - hookW) / 2;
+  const h = { w: hookW, t: 4, out: k.dy - STRIP_T, tip: k.dz * 0.6, heel: k.dz * 0.75 };
   const hooks = Array.from({ length: n }, (_, i) => ({
     part: 'hook',
     lofts: hookArm(first + i * RAIL_PITCH, face - STRIP_T, k.z + 2, h),
@@ -166,17 +167,19 @@ function footParts(k: LocalBox): ShapePart[] {
   return [{ part: 'foot', lofts }];
 }
 
-/** Kolo Ø 50 u výšky 75, šířka kola a tloušťka plechu vidlice (mm). */
+/** Kolo Ø 50 u výšky 75 (vyšší kolečko má jen delší čep, obal je pevný), šířka kola a plech vidlice (mm). */
 const WHEEL = { ratio: 2 / 3, w: 20, fork: 3 };
 
-/** Otočné kolečko pod destičkou `plate`, od podlahy `z0`. */
-function casterParts(plate: LocalBox, z0: number): ShapePart[] {
+/** Otočné kolečko pod destičkou `plate`; `low` = obal kola a vidlice až na podlahu. */
+function casterParts(plate: LocalBox, low: LocalBox): ShapePart[] {
   const [cx, cy] = [plate.x + plate.dx / 2, plate.y + plate.dy / 2];
+  const z0 = low.z;
   const h = plate.z + plate.dz - z0;
-  const headH = Math.max(2, h * 0.08);
-  const neck = plate.z - headH;
-  const crown = neck - WHEEL.fork;
-  const r = Math.max(3, Math.min(h * WHEEL.ratio, crown - z0 - 2)) / 2;
+  const fork = Math.min(WHEEL.fork, h * 0.04);
+  const under = plate.z - h * 0.08 - fork;
+  const r = Math.min(h * WHEEL.ratio, low.dy, (under - z0) * 0.95) / 2;
+  const crown = Math.min(under, z0 + 2 * r + 12);
+  const neck = crown + fork;
   const [hub, side] = [z0 + r, WHEEL.w / 2 + 1];
   const top = Math.min(15, plate.dy / 2);
   const cheek: Vec2[] = [
@@ -218,5 +221,5 @@ export function fittingParts3d(kind: FittingKind, boxes: readonly LocalBox[]): S
   if (kind === 'hook') return hookParts(k);
   if (kind === 'hangerRail') return hangerRailParts(k);
   if (kind === 'foot') return footParts(k);
-  return kind === 'caster' && second ? casterParts(k, second.z) : null;
+  return kind === 'caster' && second ? casterParts(k, second) : null;
 }
