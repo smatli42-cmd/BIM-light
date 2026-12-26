@@ -29,7 +29,7 @@ export interface CoveredFurniture {
 }
 
 /** Značky otevírání, vysunutí a posuvu nejsou tvar nábytku: nezakrývají se (jako texty). */
-const MARK = /^(otevírání|vysunutí|šipka|posun|nika) /;
+const MARK = /^(otevírání|vysunutí|šipka|posun|kolej|nika) /;
 
 const lengthOf = (points: readonly { x: number; y: number }[], closed: boolean) =>
   points.reduce((s, p, i) => {

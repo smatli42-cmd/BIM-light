@@ -79,19 +79,36 @@ describe(`${S}: nové díly z etapy 7`, () => {
 });
 
 describe('STAV-zakryvani-pudorys 14: posuvné dveře', () => {
-  it('STAV-zakryvani-pudorys 14 / osy kolejí, kolejnice a šipky zůstanou i u horní skříně', () => {
-    const x = buildSample(SLIDING_DOORS_SCENE, sequentialIds());
-    const plan = must(Object.values(x.views)[0]);
-    const style = must(Object.values(x.display.styles).find((s) => s.name === 'Nábytek'));
-    const view = { ...plan, styleId: style.id };
-    const model = { ...x, views: { ...x.views, [view.id]: view } };
-    const marks = (list: readonly Primitive[]) =>
-      list
-        .filter((p) => /^(kolej|kolejnice|posun) /.test(p.source.role))
-        .map((p) => `${p.source.elementId} ${p.source.role}`)
-        .sort();
-    const own = marks(drawCabinets(model, view));
-    expect(own.length).toBeGreaterThan(10);
-    expect(marks(drawView(model, view.id).primitives)).toEqual(own);
+  it('STAV-zakryvani-pudorys 14 / osy kolejí a šipky zůstanou beze změny i pod vyšším kusem, kolejnice se zakryje', () => {
+    const editor = new Editor(buildSample(SLIDING_DOORS_SCENE, sequentialIds()), {
+      registry: createCoreRegistry(),
+      newId: sequentialIds(5000),
+    });
+    const run = (name: string, params: object) => {
+      const r = editor.execute(name, params);
+      if (!r.ok) throw new Error(`${name}: ${r.error.message}`);
+    };
+    const plan = must(Object.values(editor.model.views)[0]);
+    const style = must(Object.values(editor.model.display.styles).find((s) => s.name === 'Nábytek'));
+    run('view.setStyle', { viewId: plan.id, styleId: style.id });
+    run('view.setCutPlane', { viewId: plan.id, height: 4500 });
+    const of = (list: readonly Primitive[], role: RegExp) => list.filter((p) => role.test(p.source.role));
+    // Nad kolejnicí každé skříně visí deska.
+    const rails = of(drawCabinets(editor.model, must(editor.model.views[plan.id])), /^kolejnice 1/);
+    for (const r of rails) {
+      const pts = r.kind === 'line' ? r.points : [];
+      const mid = (k: 'x' | 'y') => pts.reduce((sum, q) => sum + q[k], 0) / pts.length;
+      run('item.place', {
+        ...{ template: 'table', storeyId: plan.storeyId, elevation: 3000 },
+        ...{ point: { x: mid('x'), y: mid('y') + 500 }, params: { width: 3600, depth: 1000, chairs: 0 } },
+      });
+    }
+    const m2 = editor.model;
+    const view = must(m2.views[plan.id]);
+    const [own, seen] = [drawCabinets(m2, view), drawView(m2, view.id).primitives];
+    expect(of(own, /^(kolej|posun) /).length).toBeGreaterThan(10);
+    expect(of(seen, /^(kolej|posun) /)).toEqual(of(own, /^(kolej|posun) /));
+    expect(of(own, /^kolejnice /).length).toBeGreaterThan(0);
+    expect(of(seen, /^kolejnice /)).toEqual([]);
   });
 });

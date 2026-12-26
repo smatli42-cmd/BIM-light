@@ -74,7 +74,8 @@ výpočet je asi 6× delší a opakuje se po změně typu nebo materiálu.
     jinak obalem všech čar. Vůči rovině řezu se neposuzuje a pod vyšším kusem zmizí i její text. S touto
     volbou se kreslí v pořadí nábytku, tedy i pod stěnami; přes ně jde jen *Vždy navrchu*.
 13. **Skříň a pracovní deska typ nemají**, proto u nich *Podle typu* není.
-14. **Posuvné dveře:** osy kolejí, dolní kolejnice a šipky posunu jsou značka otevírání, nezakrývají se.
+14. **Posuvné dveře:** osy kolejí a šipky posunu jsou značka otevírání, nezakrývají se. Kolejnice je díl skříně a vyšší
+    kus ji zakryje.
 
 ## Zbývá
 
