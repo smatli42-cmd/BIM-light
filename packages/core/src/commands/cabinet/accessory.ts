@@ -1,6 +1,7 @@
 // Zrcadlo s úchyty nebo polička s konzolemi na desku z kterékoli strany (menu nábytku E3): dílec i kování
 // jedním příkazem a jedním krokem Zpět – totéž, co editor skříně skládal ze dvou příkazů.
-import { fittingPlace, fittingSide } from '../../cabinet/fitting-side.ts';
+import { ACCESSORY_KINDS, accessoryBox, MIRROR_T, type AccessoryKind } from '../../cabinet/accessory-box.ts';
+import { fittingSide } from '../../cabinet/fitting-side.ts';
 import type { LocalBox } from '../../cabinet/frame.ts';
 import type { UpholsterySide } from '../../cabinet/upholstery-types.ts';
 import { UPHOLSTERY_SIDES } from '../../cabinet/upholstery-types.ts';
@@ -13,19 +14,18 @@ import { cabinetAddFitting } from './fittings.ts';
 import { cabinetOf, GROUP } from './shared.ts';
 import { checkSide } from './upholstery-fields.ts';
 
-const KINDS = ['mirror', 'shelf'] as const;
 interface AccessoryIn {
   cabinetId: Id;
-  kind: (typeof KINDS)[number];
+  kind: AccessoryKind;
   host: string;
   side?: UpholsterySide;
   width?: number;
   height?: number;
   depth?: number;
+  x?: number;
   z?: number;
 }
 
-const MIRROR_T = 4;
 const OPPOSITE: Partial<Record<UpholsterySide, UpholsterySide>> = {
   front: 'back',
   back: 'front',
@@ -33,28 +33,7 @@ const OPPOSITE: Partial<Record<UpholsterySide, UpholsterySide>> = {
   right: 'left',
 };
 
-/** Zrcadlo na střed plochy (nejvýš 400 × 1 000 mm), v soustavě s plochou dopředu. */
-function mirrorBox(k: LocalBox, p: AccessoryIn): LocalBox {
-  const dx = p.width ?? Math.min(400, Math.max(50, k.dx - 100));
-  const dz = p.height ?? Math.min(1000, Math.max(50, k.dz - 200));
-  return {
-    x: k.x + (k.dx - dx) / 2,
-    y: k.y - MIRROR_T,
-    z: p.z ?? k.z + (k.dz - dz) / 2,
-    dx,
-    dy: MIRROR_T,
-    dz,
-  };
-}
-
-/** Polička přes celou šířku plochy, 300 mm pod horní hranou (u nízké desky v půlce). */
-function shelfBox(k: LocalBox, p: AccessoryIn, thickness: number): LocalBox {
-  const [dx, dy] = [p.width ?? k.dx, p.depth ?? 250];
-  const z = p.z ?? k.z + (k.dz > 600 ? k.dz - 300 : k.dz / 2);
-  return { x: k.x + (k.dx - dx) / 2, y: k.y - dy, z, dx, dy, dz: thickness };
-}
-
-function boardOf(kind: AccessoryIn['kind'], k: LocalBox, sideways: boolean) {
+function boardOf(kind: AccessoryKind, k: LocalBox, sideways: boolean) {
   const at = { x: Math.round(k.x), y: Math.round(k.y), z: Math.round(k.z) };
   if (kind === 'shelf')
     return {
@@ -83,18 +62,19 @@ export const cabinetAddAccessory = defineCommand<AccessoryIn>({
     'Na svislou desku host skříně cabinetId (bok, příčka, záda, obkladová deska) přidá z kterékoli strany ' +
     'kind mirror = zrcadlo se čtyřmi úchyty nebo shelf = poličku na konzolích, dílec i kování najednou. ' +
     'side = strana desky: po čele front / back, bok a příčka left / right (right = plocha, která kouká doprava); ' +
-    'bez side vpředu, u boku dovnitř kusu. width, height (zrcadlo), depth (polička 250), z = spodek nad ' +
-    'spodkem skříně. Háčky a věšáková lišta na bok jsou cabinet.addFitting › side.',
+    'bez side vpředu, u boku dovnitř kusu. width, height (zrcadlo), depth (polička 250), x = levý ' +
+    'okraj podél desky (na boku a příčce přední), bez x na střed, z = spodek nad spodkem skříně. Háčky a věšáková lišta na bok jsou cabinet.addFitting › side.',
   group: GROUP,
   params: S.object(
     {
       cabinetId: S.id,
-      kind: S.enumOf(KINDS, 'mirror = zrcadlo, shelf = polička'),
+      kind: S.enumOf(ACCESSORY_KINDS, 'mirror = zrcadlo, shelf = polička'),
       host: { type: 'string', description: 'id svislého dílce' },
       side: S.enumOf(UPHOLSTERY_SIDES, 'strana desky (front / back, bok left / right)'),
       width: S.number('šířka podél desky (mm)', { minimum: 50, maximum: 5000 }),
       height: S.number('výška zrcadla (mm)', { minimum: 50, maximum: 5000 }),
       depth: S.number('hloubka poličky (mm), výchozí 250', { minimum: 50, maximum: 1500 }),
+      x: S.number('levý okraj v soustavě skříně, na boku a příčce vzdálenost y od čela (chybí = na střed)'),
       z: S.number('spodní hrana nad spodkem skříně (mm)'),
     },
     ['cabinetId', 'kind', 'host'],
@@ -105,10 +85,8 @@ export const cabinetAddAccessory = defineCommand<AccessoryIn>({
     const b = hostOf(c, p);
     const face = { kind: 'hook' as const, ...(p.side && { side: p.side }) };
     const side = fittingSide(c, b, face) ?? 'front';
-    const at = fittingPlace(c, b, face);
-    const box =
-      p.kind === 'mirror' ? mirrorBox(at.box, p) : shelfBox(at.box, p, c.roles.shelfFixed.thickness);
-    const board = boardOf(p.kind, at.back(box), side === 'left' || side === 'right');
+    const box = accessoryBox(c, b, p);
+    const board = boardOf(p.kind, box, side === 'left' || side === 'right');
     const added = cabinetAddBoard.run(model, { cabinetId: c.id, ...board }, ctx);
     const boards = cabinetOf(added.model, c.id).boards;
     const id = (boards[boards.length - 1] as Board).id;

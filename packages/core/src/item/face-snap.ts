@@ -2,7 +2,7 @@
 // sousední panel“): kraje a osa plochy, kraje a osy kusů, které na ní už jsou. Kus drží uvnitř plochy, větší než
 // plocha jde na její střed; s Alt (tol = 0) platí přesně místo kurzoru a kus smí přesahovat.
 import type { Model } from '../model/types.ts';
-import { faceExtent } from './face-edges.ts';
+import { faceExtent, type FaceRange } from './face-edges.ts';
 import type { FaceSpot } from './face-spot.ts';
 import { faceOf, hostKey, type FaceMount } from './mount-types.ts';
 import type { Item } from './types.ts';
@@ -101,23 +101,42 @@ export function snapOnFace(m: Model, it: Item, spot: FaceSpot, o: SnapOpts): Fac
   };
   const x = faceExtent(m, it, base);
   if (!x) return null;
-  const beside = itemsOnFace(m, base, it.id).flatMap((n) => {
+  const beside = itemsOnFace(m, base, it.id).flatMap((n): FaceSpan[] => {
     const own = faceOf(n) as FaceMount;
     const e = faceExtent(m, n, own);
-    return e
-      ? [{ u: [own.u - e.w / 2, own.u + e.w / 2], v: [own.v - e.h / 2, own.v + e.h / 2] } as const]
-      : [];
+    return e ? [{ u: [own.u - e.w / 2, own.u + e.w / 2], v: [own.v - e.h / 2, own.v + e.h / 2] }] : [];
   });
+  if (!o.tol) return { mount: base, guides: [], label: null, count: 0 };
+  const { u, v, ...rest } = snapRect(x, beside, spot, o);
+  return { mount: { ...base, u, v }, ...rest };
+}
+
+/** Obsazené místo na ploše: rozsah v obou osách. */
+export interface FaceSpan {
+  readonly u: readonly [number, number];
+  readonly v: readonly [number, number];
+}
+
+/**
+ * Střed obdélníku w × h na ploše v místě kurzoru s přichycením ke krajům, ose a sousedům – kus, háčky i výřez stejně.
+ * S dosahem 0 platí přesně místo kurzoru.
+ */
+export function snapRect(
+  x: FaceRange & { readonly w: number; readonly h: number },
+  beside: readonly FaceSpan[],
+  spot: { readonly u: number; readonly v: number },
+  o: Omit<SnapOpts, 'angle'>,
+): Omit<FaceSnap, 'mount'> & { readonly u: number; readonly v: number } {
+  if (!o.tol) return { u: spot.u, v: spot.v, guides: [], label: null, count: 0 };
   const us: Along = { at: spot.u, from: x.u0, to: x.u1, size: x.w, beside: beside.map((b) => b.u) };
   const vs: Along = { at: spot.v, from: x.v0, to: x.v1, size: x.h, beside: beside.map((b) => b.v) };
-  if (!o.tol) return { mount: base, guides: [], label: null, count: 0 };
   const [mu, mv] = [o.keep === 'u' ? [] : near(us, o.tol), o.keep === 'v' ? [] : near(vs, o.tol)];
   const free = (axis: 'u' | 'v', a: Along) => (o.keep === axis ? a.at : Math.round(inside(a)));
   const turn = o.pick ?? 0;
   const [pu, pv] = [mu[turn % (mu.length || 1)], mv[turn % (mv.length || 1)]];
   const label = [pu && `vodorovně ${pu.label}`, pv && `svisle ${pv.label}`].filter(Boolean).join(', ');
   return {
-    mount: { ...base, u: pu?.to ?? free('u', us), v: pv?.to ?? free('v', vs) },
+    ...{ u: pu?.to ?? free('u', us), v: pv?.to ?? free('v', vs) },
     guides: [
       ...(pu ? [{ axis: 'u' as const, at: pu.line }] : []),
       ...(pv ? [{ axis: 'v' as const, at: pv.line }] : []),
