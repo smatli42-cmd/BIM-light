@@ -28,6 +28,7 @@
   "assembly.setName",
   "assembly.setPlinthStyle",
   "assembly.setSize",
+  "assembly.setUnderside",
   "assembly.updateSharedPart",
   "atypLibrary.place",
   "atypLibrary.save",
