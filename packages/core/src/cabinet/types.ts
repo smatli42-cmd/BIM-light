@@ -9,6 +9,10 @@ import type { AtypLibraryLink } from '../furniture/library-link.ts';
 import type { DimAnchor } from './dim-anchors.ts';
 import type { CorpusLegs, PlinthStyle } from './plinth-types.ts';
 export * from './plinth-types.ts';
+import type { DoorHinge, DoorOverlay } from './door-types.ts';
+export * from './door-types.ts';
+import type { SlidingDoors } from './sliding-types.ts';
+export * from './sliding-types.ts';
 import type { CabinetFitting } from './fittings.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { CabinetGlazing } from './glazing.ts';
@@ -68,23 +72,6 @@ export const BOARD_ROLES: readonly BoardRole[] = [
  */
 export type BoardOrientation = 'front' | 'side' | 'flat';
 export const BOARD_ORIENTATIONS: readonly BoardOrientation[] = ['front', 'side', 'flat'];
-
-/** Otevírání dvířek: závěs vlevo / vpravo při pohledu zepředu. */
-export type DoorHinge = 'left' | 'right';
-export const DOOR_HINGES: readonly DoorHinge[] = ['left', 'right'];
-
-/**
- * Druh pantu čela (připomínka uživatele 2026-12-11 / 2): naložený = čelo zvenku přes bok korpusu (výchozí),
- * polonaložený = sousední čela sdílí příčku / bok a každé překrývá polovinu tloušťky, vložený = čelo uvnitř
- * korpusu mezi boky. Spára 3 mm zůstává.
- */
-export type DoorOverlay = 'full' | 'half' | 'inset';
-export const DOOR_OVERLAYS: readonly DoorOverlay[] = ['full', 'half', 'inset'];
-export const OVERLAY_NAMES: Readonly<Record<DoorOverlay, string>> = {
-  full: 'naložený',
-  half: 'polonaložený',
-  inset: 'vložený',
-};
 
 /** Dílec: deska v lokální soustavě skříně; (x, y, z) = roh s nejmenšími souřadnicemi. */
 export interface Board {
@@ -351,29 +338,6 @@ export interface Cabinet {
   readonly plinthShared?: boolean;
   /** Odkaz na položku knihovny Moje atypy (A5b); chybí = atyp vznikl v projektu. */
   readonly library?: AtypLibraryLink;
-}
-
-/** Montáž posuvných dveří: mezi boky (kolejnice pod stropem a na dně) / před korpusem (přes boky). */
-export type SlidingMount = 'inset' | 'front';
-export const SLIDING_MOUNTS: readonly SlidingMount[] = ['inset', 'front'];
-/** Výplň křídla: deska (dekor čel) / zrcadlo nebo sklo v hliníkovém rámu. */
-export type SlidingFill = 'board' | 'mirror' | 'glass';
-export const SLIDING_FILLS: readonly SlidingFill[] = ['board', 'mirror', 'glass'];
-/** Nosná kolejnice: spodní (křídlo jede po vozících dole, nahoře vodítka) / horní (křídlo visí). */
-export type SlidingCarrier = 'bottom' | 'top';
-export const SLIDING_CARRIERS: readonly SlidingCarrier[] = ['bottom', 'top'];
-
-/** Posuvné dveře skříně (Rozhodl Code STAV-nabytek-atyp, posuvné dveře). */
-export interface SlidingDoors {
-  /** Počet křídel (2–6). */
-  readonly leaves: number;
-  /** Počet kolejí (2 nebo 3); křídlo i jede na koleji i % tracks (0 = zadní). */
-  readonly tracks: number;
-  /** Překryv sousedních křídel (mm). */
-  readonly overlap: number;
-  readonly mount: SlidingMount;
-  readonly fill: SlidingFill;
-  readonly carrier: SlidingCarrier;
 }
 
 /** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */
