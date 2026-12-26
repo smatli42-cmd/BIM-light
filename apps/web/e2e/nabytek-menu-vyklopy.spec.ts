@@ -102,7 +102,10 @@ test(`${T}: šikmá kuželová noha stolu v Nastavit nohu, LED pod deskou`, asyn
   expect((await facts(page, id)).table).toContain('"legTilt":15');
   await page.getByTestId('cm-leg-ai').scrollIntoViewIfNeeded();
   await shot(page, 'noha-ai');
-  await page.getByTestId('cabinet-menu').getByRole('button', { name: /Vlásenková/ }).click();
+  await page
+    .getByTestId('cabinet-menu')
+    .getByRole('button', { name: /Vlásenková/ })
+    .click();
   expect((await facts(page, id)).table).toContain('legTypeId');
   await tap(page, 'cm-unpick', 'cm-tab-pridat', 'cm-group-doplnky');
   await shot(page, 'stul-doplnky');
