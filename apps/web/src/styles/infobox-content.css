@@ -367,3 +367,11 @@ fieldset.plain {
   flex: none;
   min-width: 2.4rem;
 }
+/* Úpravy vybrané kóty a stěny: dlouhý text se v úzkém panelu zalomí uvnitř tlačítka. */
+.ib-items .btn {
+  height: auto;
+  min-height: var(--h);
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}

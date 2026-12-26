@@ -25,6 +25,7 @@ import { SelectedWorktopsInfo } from '../worktop/WorktopInfo.tsx';
 import { SelectedStairInfo } from '../stair/StairInfo.tsx';
 import { SelectedBeamsInfo } from './BeamInfo.tsx';
 import { SelectedCompositionTagsInfo } from './CompositionTagInfo.tsx';
+import { SelectedDimItems } from './DimItems.tsx';
 import { DraftSelection } from './DraftInfo.tsx';
 import { SelectedLevelDimsInfo } from './LevelDimInfo.tsx';
 import { SelectedRoofsInfo } from './RoofInfo.tsx';
@@ -144,6 +145,7 @@ function DimsPanel({ s }: { s: Session }) {
   return (
     <section>
       <h2 data-testid="sel-dims">Vybrané kóty ({dims})</h2>
+      <SelectedDimItems s={s} />
       <button onClick={() => s.run('selection.delete', { dimensionIds: s.selection.dims })}>
         Smazat <kbd>Del</kbd>
       </button>

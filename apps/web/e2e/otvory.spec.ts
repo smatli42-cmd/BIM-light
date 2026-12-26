@@ -62,7 +62,7 @@ test.describe('plan-steny / Z4: otvory ve stěně v aplikaci', () => {
     const w = await wall(page, { x: 0, y: 0 }, { x: 6000, y: 0 });
     await page.evaluate((id) => window.__bim!.run('opening.create', { wallId: id, offset: 1400 }), w);
     await clickPx(page, await px(page, 500, 150), 'right');
-    await page.getByText('Okótovat celou stěnu', { exact: true }).click();
+    await page.getByTestId('context-menu').getByText('Okótovat celou stěnu', { exact: true }).click();
     const dims = Object.values((await model(page)).dimensions);
     expect(dims).toHaveLength(4);
   });
@@ -87,7 +87,7 @@ test.describe('plan-steny / Z4: otvory ve stěně v aplikaci', () => {
       return bottom;
     });
     await clickPx(page, await px(page, 1500, -230), 'right');
-    await page.getByText('Okótovat celou stěnu se všemi stěnami').click();
+    await page.getByTestId('context-menu').getByText('Okótovat celou stěnu se všemi stěnami').click();
     const dims = Object.values((await model(page)).dimensions);
     // řetěz: roh 465 – 2875 – příčka 125 – 3000 – roh 465, a celková délka
     expect(dims).toHaveLength(6);

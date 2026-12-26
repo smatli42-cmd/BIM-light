@@ -67,7 +67,7 @@ test.describe('plan-steny / Z5: oblouková stěna v aplikaci', () => {
     expect(p?.kind).toBe('arc');
     // Oblouk přes (3000, −1000): poloměr 5000, střed (3000, 4000); tloušťka jde ke středu.
     await clickPx(page, await px(page, 1500, -620), 'right');
-    await page.getByText('Vyrovnat stěnu').click();
+    await page.getByTestId('context-menu').getByText('Vyrovnat stěnu').click();
     [p] = await arcOf(page);
     expect(p?.kind).toBe('line');
   });

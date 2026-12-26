@@ -10,6 +10,7 @@ import { WallHeightFields } from '../WallHeightFields.tsx';
 import { WallRoofFields } from '../WallRoofFields.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { CompositionSummary, MethodButtons, RefLineButtons } from './wall-controls.tsx';
+import { WallDimSection } from './DimItems.tsx';
 import { InstanceTypeTabs, Section } from './Section.tsx';
 import { NewStatusField } from './NewStatus.tsx';
 import { SurfacesSection } from './SurfacesSection.tsx';
@@ -138,6 +139,7 @@ function SelectedInstance({ s, walls }: { s: Session; walls: Wall[] }) {
       <WallJoinsSection s={s} walls={walls} />
       <WallPropsSection s={s} walls={walls} />
       <WallTagSection s={s} walls={walls} />
+      <WallDimSection s={s} walls={walls} />
       <WallEditsSection s={s} walls={walls} />
       <WallDisplay s={s} walls={walls} />
       {walls.length === 1 && <SurfacesSection s={s} el={first} />}

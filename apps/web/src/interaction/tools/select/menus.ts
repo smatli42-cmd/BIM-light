@@ -20,6 +20,8 @@ import type { PointerInfo } from '../../types.ts';
 import { editText } from '../../value-edit.ts';
 import { AddPointMode, OffsetMode } from './wall-modes.ts';
 import { tempItems } from './temp-menu.ts';
+import { dimItems } from './dim-items.ts';
+import { arcDimItems, straightenItems, wholeWallItems } from './wall-items.ts';
 
 export { tempMenu } from './temp-menu.ts';
 
@@ -32,39 +34,17 @@ function open(s: Session, title: string, at: Vec2, items: MenuItem[]) {
 export function dimMenu(s: Session, view: PermDimView, at: Vec2) {
   const d = view.dim;
   const del = s.selection.dims.includes(d.id) ? s.selection.dims : [d.id];
-  const grouped = d.alignGroupId !== null;
   const items: MenuItem[] = [
     {
       label: d.locked ? 'Odemknout' : 'Zamknout',
       action: () => s.run('dimension.setLocked', { dimensionId: d.id, locked: !d.locked }),
     },
   ];
-  if (grouped)
-    items.push({
-      label: 'Vyjmout ze skupiny zarovnání',
-      action: () => s.run('dimension.setAlignGroup', { dimensionIds: [d.id], groupId: null }),
-    });
-  if (grouped && d.kind === 'linear')
-    items.push({
-      label: 'Rozdělit rovnoměrně',
-      action: () => s.run('dimension.equalize', { dimensionId: d.id }),
-    });
-  if (d.kind !== 'angular')
-    items.push({
-      label: 'Přepnout stranu kóty',
-      action: () => s.run('dimension.flipSide', { dimensionIds: [d.id] }),
-    });
+  const own = dimItems(s, [d.id]);
+  const side = own.filter((i) => ['ungroup', 'equalize', 'flip'].includes(i.id));
+  items.push(...side);
   items.push({ label: 'Přepsat text kóty', action: () => editText(s, view) });
-  if (d.textShift)
-    items.push({
-      label: 'Číslo kóty doprostřed',
-      action: () => s.run('dimension.setTextShift', { dimensionIds: [d.id], shift: 0 }),
-    });
-  if (d.textOverride !== null)
-    items.push({
-      label: 'Vrátit skutečnou hodnotu',
-      action: () => s.run('dimension.setText', { dimensionId: d.id, text: null }),
-    });
+  items.push(...own.filter((i) => !side.includes(i)));
   items.push({ label: 'Kótovací styl…', action: () => openDimensionSettings(s) });
   items.push({ label: 'Smazat kótu', action: () => s.run('dimension.delete', { dimensionIds: del }) });
   open(s, 'Kóta', at, items);
@@ -103,19 +83,6 @@ export function edgeMenu(s: Session, wallId: Id, face: WallFace, p: PointerInfo,
   ]);
 }
 
-/** Položky jen pro obloukovou stěnu (Z5): Vyrovnat, kóta poloměru a tětivy. */
-function arcItems(s: Session, wallId: Id) {
-  const w = findWall(s.model, wallId);
-  if (!w || w.path.kind !== 'arc' || Math.abs(w.path.bulge) < 1e-9) return [];
-  const dim = (measure: 'radius' | 'chord') => () =>
-    s.run('dimension.create', { kind: 'length', ref: { wallId, face: 'ref' }, measure, viewId: s.viewId });
-  return [
-    { label: 'Vyrovnat stěnu', action: () => s.run('wall.straighten', { wallIds: s.selection.walls }) },
-    { label: 'Kóta poloměru', action: dim('radius') },
-    { label: 'Kóta tětivy', action: dim('chord') },
-  ];
-}
-
 export function wallMenu(s: Session, wallId: Id, at: Vec2) {
   const n = s.selection.walls.length;
   const cmd = (label: string, tool: Parameters<Session['setTool']>[0]) => ({
@@ -141,21 +108,12 @@ export function wallMenu(s: Session, wallId: Id, at: Vec2) {
     cmd('Zrcadlit (F)', 'mirror'),
     cmd('Pole (P)', 'array'),
     ...wholeWallItems(s, wallId),
-    ...arcItems(s, wallId),
+    ...(straightenItems(s, [wallId]).length ? straightenItems(s, s.selection.walls) : []),
+    ...arcDimItems(s, wallId),
     ...tempItems(s),
     // Celý výběr (i trámy a desky skupiny), stejně jako Del (skupiny-rozbor chyba 5).
     { label: 'Smazat (Del)', action: () => s.run('selection.delete', s.selection.byKind()) },
   ]);
-}
-
-/** Okótovat celou stěnu: jen otvory, nebo i šířky všech stěn (pokyn uživatele 2026-11-26). */
-function wholeWallItems(s: Session, wallId: Id) {
-  const run = (walls: boolean) =>
-    s.run('dimension.wholeWall', { wallId, side: 'opp', viewId: s.viewId, walls });
-  return [
-    { label: 'Okótovat celou stěnu', action: () => run(false) },
-    { label: 'Okótovat celou stěnu se všemi stěnami', action: () => run(true) },
-  ];
 }
 
 /** Nabídka otvoru (plán stěn Z4). */

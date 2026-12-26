@@ -106,7 +106,7 @@ test.describe('pravidla-interakce / kóty 7: řetězová kóta jako v Revitu', (
     await chainThenSelect(page);
     const [p1] = await perms(page);
     await page.mouse.click(p1!.line.x, p1!.line.y, { button: 'right' });
-    await page.getByRole('button', { name: 'Rozdělit rovnoměrně' }).click();
+    await page.getByTestId('context-menu').getByRole('button', { name: 'Rozdělit rovnoměrně' }).click();
     expect((await wallById(page, b)).path.start.x).toBeCloseTo(2000, 6);
     expect((await wallById(page, c)).path.start.x).toBeCloseTo(4000, 6);
   });
@@ -129,10 +129,10 @@ test.describe('pravidla-interakce / kóty 7: řetězová kóta jako v Revitu', (
     await page.getByTestId('value-edit').press('Enter');
     expect((await dims(page)).some((d) => d.textOverride === 'cca 1 m')).toBe(true);
     await menu();
-    await page.getByRole('button', { name: 'Vrátit skutečnou hodnotu' }).click();
+    await page.getByTestId('context-menu').getByRole('button', { name: 'Vrátit skutečnou hodnotu' }).click();
     expect((await dims(page)).every((d) => d.textOverride === null)).toBe(true);
     await menu();
-    await page.getByRole('button', { name: 'Přepnout stranu kóty' }).click();
+    await page.getByTestId('context-menu').getByRole('button', { name: 'Přepnout stranu kóty' }).click();
     await menu();
     await page.getByRole('button', { name: 'Smazat kótu' }).click();
     expect((await dims(page)).length).toBe(1);
