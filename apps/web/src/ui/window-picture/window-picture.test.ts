@@ -2,6 +2,7 @@ import {
   DEFAULT_LINTEL,
   buildSample,
   findSample,
+  panel,
   sequentialIds,
   type Sample,
   type WindowType,
@@ -116,6 +117,16 @@ describe(`${M}: kresby z dat typu`, () => {
     expect(draw(t, 'el', true)).not.toBe(draw(t, 'el'));
     expect(keysOf(draw(t, 'el')).has('handle')).toBe(true);
     expect(keysOf(draw(t, 'el', true)).has('handle')).toBe(false);
+  });
+
+  it('pokyn uživatele 2026-12-26 (kličky ve 3D) 5: 3D náhled má kličku zevnitř, dveře z obou stran, pevné okno ne', () => {
+    const has = (t: WindowType, out = false) => keysOf(draw(t, 'd3', out)).has('handle');
+    for (const t of types) {
+      const fixed = t.grid.kind === 'panel' && ['fixed', 'fixed-sash'].includes(t.grid.op);
+      expect([t.mark, has(t)]).toEqual([t.mark, !fixed && t.hardware.handle !== 'none']);
+    }
+    const tilt = { ...byMark('O2'), grid: panel('tilt') };
+    expect(has(tilt)).toBe(true);
   });
 
   it(`${M} / 1: parapet, překlad a zábradlí jsou v řezu jen zapnuté`, () => {

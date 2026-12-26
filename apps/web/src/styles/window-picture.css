@@ -1,6 +1,24 @@
 /* Obrázky oken a dveří (ui/window-picture, maketa editoru typů, část 3 a 8): modře díly typu, šedě okolí,
    oranžově právě měněná míra nebo díl. --dc / --dw / --dfw / --dfl / --dsp = barva, tloušťka, řez písma,
    výplň a viditelnost; přepne je třída hot (Preview.tsx) nebo najetí v náhledu. */
+/* Kování ve 3D náhledu: tmavší kov, ať je klička vidět na rámu i na skle. */
+.wp .k1 {
+  fill: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 40%, var(--paper));
+}
+.wp .k2 {
+  fill: color-mix(in srgb, var(--ink) 55%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 55%, var(--paper));
+}
+.wp .k3 {
+  fill: color-mix(in srgb, var(--ink) 66%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 66%, var(--paper));
+}
+.wp .lk {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
 .wp .hot,
 .live-picture .wp [data-d]:hover {
   --dc: var(--hot);

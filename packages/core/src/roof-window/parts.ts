@@ -13,7 +13,7 @@ export const COVER_HEIGHT = 17;
 export const COVER_SKIRT = 47;
 const COVER_OUT = 3;
 /** Křídlo: hloubka profilu, mezera k rámu; sklo: tloušťka, zasunutí pod krycí profil křídla (mm). */
-const SASH_DEPTH = 92;
+export const SASH_DEPTH = 92;
 const SASH_GAP = 2;
 const GLASS = 26;
 const GLASS_IN = 10;

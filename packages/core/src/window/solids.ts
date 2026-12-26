@@ -20,6 +20,8 @@ export interface FillPart {
   readonly mesh: number[];
   /** Hrany jako úsečky [x, y, z, x, y, z, …]. */
   readonly edges: number[];
+  /** Hladké normály rohů trojúhelníků a obrys podle směru pohledu (oblé kování). */
+  readonly normals?: readonly number[];
 }
 
 export function part(
@@ -34,7 +36,7 @@ export function part(
 export const box = (p: FillPlace, x0: number, x1: number, v0: number, v1: number, z0: number, z1: number) =>
   prism(p, rectPolygon({ x0, z0, x1, z1 }), v0, v1);
 
-/** Tělesa výplně otvoru (prázdné, když otvor nemá okno / dveře). */
+/** Tělesa výplně otvoru bez kování (prázdné, když otvor nemá okno / dveře). */
 export function fillSolids(model: Model, o: Opening): FillPart[] {
   const p = fillPlace(model, o);
   return p ? fillSolidsAt(p) : [];

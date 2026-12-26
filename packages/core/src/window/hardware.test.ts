@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { defaultHardware, hardwareText } from './hardware.ts';
-import { fillSolidsDetailed, hardwareSolidsAt } from './hardware-solids.ts';
+import { fillSolidsWithHardware, hardwareSolidsAt } from './hardware-solids.ts';
 import { projectV52toV53 } from './migrate-v52.ts';
 import { previewPlace } from './preview.ts';
 
@@ -36,13 +36,10 @@ describe('katalog okna-dveře 6a–6c: kování', () => {
     expect(def.fields).toContain('hardware');
   });
 
-  it('katalog okna-dveře 6b: 3D klika jen v jemné podrobnosti; dveře klika z obou stran ve výšce 1050', () => {
+  it('katalog okna-dveře 6b: dveře mají ve 3D kliku z obou stran ve výšce 1050 (rozeta a páčka)', () => {
     const { f, o } = setup('dvere-1k');
-    const roles = (d: 'medium' | 'fine') =>
-      fillSolidsDetailed(f.model, o, d).filter((p) => p.role === 'hardware');
-    expect(roles('medium')).toHaveLength(0);
-    const hw = roles('fine');
-    expect(hw).toHaveLength(6);
+    const hw = fillSolidsWithHardware(f.model, o).filter((p) => p.role === 'hardware');
+    expect(hw).toHaveLength(4);
     const zs = hw.flatMap((p) => p.mesh.filter((_, i) => i % 3 === 2));
     expect(Math.min(...zs)).toBeGreaterThan(900);
     expect(Math.max(...zs)).toBeLessThan(1200);

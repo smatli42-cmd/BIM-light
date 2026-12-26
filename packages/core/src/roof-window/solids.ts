@@ -1,11 +1,12 @@
 // 3D tělesa střešního okna (návrh střešních oken 3.2, 3.3; díly podle skutečnosti – parts.ts, Rozhodl
-// Code 49): rám, křídlo, sklo, krycí profily, lemování a vnitřní obložení v rovině střechy. Rám = stavební otvor zmenšený o spáru ze všech stran
+// Code 49): rám, křídlo, sklo, krycí profily, kování, lemování a vnitřní obložení v rovině střechy. Rám = stavební otvor zmenšený o spáru ze všech stran
 // (označení 78/118 je rozměr rámu, STAV-okna-dvere 44). „Vnější líc“ = horní líc rámu, hloubka roste kolmo
 // dovnitř střechy; x v pohledu zevnitř (zdola) roste proti ose u po okapu. Počítá se z modelu.
 import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { FillBody, FillPrism } from '../window/prisms.ts';
+import { roofHardware } from './hardware.ts';
 import { part, type FillPart } from '../window/solids.ts';
 import { prism, ring, type FillMap } from '../window/solid-geom.ts';
 import { roofPoint, roofWindowFrame, roofWindowType } from './frame.ts';
@@ -53,5 +54,5 @@ export function roofWindowSolids(model: Model, o: SlabOpening): FillPart[] {
       x.opacity,
     ),
   );
-  return [...parts, ...roofWindowLiningParts(model, o)];
+  return [...parts, ...roofHardware(r.body, map), ...roofWindowLiningParts(model, o)];
 }

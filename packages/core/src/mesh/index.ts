@@ -11,7 +11,7 @@ export { rayDepth, type RayDepth } from './ray-depth.ts';
 export { visibleEdges } from './visible-edges.ts';
 export { exposedArea, filledVolume } from './exposed.ts';
 export { insideTest, type InsideTest } from './inside.ts';
-export { facesMesh } from './crease.ts';
+export { facesMesh, meshEdges, triangleNormals } from './crease.ts';
 export {
   onSolidKernelWanted,
   setSolidKernel,

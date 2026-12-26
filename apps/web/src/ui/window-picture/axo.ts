@@ -20,6 +20,7 @@ import {
 import { corners, esc } from './base.ts';
 import { PREVIEW, type ViewSize } from './elev.ts';
 import { boundsOf, isSolid, picParts, sillSide, type PicPanel } from './parts.ts';
+import { handleSolids } from './axo-handle.ts';
 import { seatOf, SLOPE } from './roof-frame.ts';
 import { wallDepths } from './wall-edge.ts';
 
@@ -224,13 +225,18 @@ export function axonometry(
     frame: t.roof ? [-(t.frame.depth - seat), seat] : [d.front, d.back],
   };
   const below = t.roof ? 420 : Math.max(0, Math.min(t.sill, 900));
-  const scene = [...around(c, 420, below, 420), ...frameSolids(c), ...extras(c, d.exterior)];
   const start = outside ? { az: 118, el: t.roof ? 38 : 16 } : { az: -62, el: t.roof ? -30 : 16 };
   const view = { az: start.az + turn.az, el: Math.max(-80, Math.min(80, start.el + turn.el)) };
+  const v = toward(view);
+  const scene = [
+    ...around(c, 420, below, 420),
+    ...frameSolids(c),
+    ...extras(c, d.exterior),
+    ...handleSolids(t, c.plane, c.frame, v),
+  ];
   const o = { w, h, ...view, pad: 14, cls: 'wp', label: `${esc(t.name)} – 3D` };
   // Prstence tvarovaných oken obsah obepínají, kvádry to nejsou – tam zbývá řazení po kouscích.
   if (t.shape.kind !== 'rect') return renderSolids(scene, { ...o, step: 130 });
-  const v = toward(view);
   const { u, v: up } = c.plane;
   const local: P3 = [dot(v, u), dot(v, up), dot(v, cross(u, up))];
   const boxes = scene.map((s) => boxOf(c, s));

@@ -65,6 +65,12 @@ export function meshPart(
   };
 }
 
+/** Pole trojúhelníků s hotovými normálami (kování oken: window/hardware-solids.ts). */
+export function withNormals(mesh: number[], normals: readonly number[]): number[] {
+  NORMALS.set(mesh, normals);
+  return mesh;
+}
+
 /** Hotové normály pole trojúhelníků; undefined = nemá je (jiné těleso nebo ořez). */
 export const readyNormals = (mesh: readonly number[]): readonly number[] | undefined => NORMALS.get(mesh);
 

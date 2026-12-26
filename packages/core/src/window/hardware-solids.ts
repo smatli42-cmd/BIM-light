@@ -1,93 +1,176 @@
-// Kování ve 3D (doplněk uživatele 2026-11-29, katalog okna-dveře 6b): klika s rozetou / štítem, koule,
-// madlo, posuvné madlo a mušle jako jednoduchá tělesa – jen v jemné podrobnosti a v náhledu editoru.
-// Klika je na straně proti závěsům pole (zrcadlení instance už je v mřížce).
+// Kování ve 3D (katalog okna-dveře 6b, pokyn uživatele 2026-12-26): klika s rozetou nebo štítem, koule, madlo a mušle
+// ve skutečném tvaru (handle-mesh.ts) na místě podle otevírání pole (handle-spot.ts). Vidět je v každé podrobnosti.
+// Okenní klika je jen ze strany otvírání. Stejné kusy bere 3D, export IFC i náhled v Editoru typů.
+import type { Vec3 } from '../covering/frame.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import { meshBuffers, type MeshPlacement } from '../mesh/shade.ts';
+import type { TriMesh } from '../mesh/types.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
-import { slides, turnsSideways } from '../panel-grid/types.ts';
-import type { Detail } from '../style/types.ts';
-import { shapedGrid, viewedType, type ShapedPanel } from './outline.ts';
-import { fillPlace, type FillPlace } from './place.ts';
-import { box, FILL_COLORS, fillSolidsAt, part, type FillPart } from './solids.ts';
+import * as shape from './handle-mesh.ts';
+import { handleSpot, isSolidPanel, type HandlePanel, type HandleSpot } from './handle-spot.ts';
+import { shapedGrid, viewedType } from './outline.ts';
+import { fillPlace, worldPoint, type FillPlace } from './place.ts';
+import { GLASS_HALF, SASH_SETBACK } from './prisms.ts';
+import type { FillMap } from './solid-geom.ts';
+import { FILL_COLORS, fillSolidsAt, part, type FillPart } from './solids.ts';
+import type { WindowType } from './types.ts';
 
-/** Tělesa u jednoho líce: v = líc, s = +1 do strany otvírání, −1 ven. */
-type Face = { readonly v: number; readonly s: 1 | -1 };
-
-function lever(p: FillPlace, x: number, z: number, f: Face, toHinge: number, down: boolean): FillPart[] {
-  const h = p.type.hardware;
-  const plate = h.rosette === 'plate' ? 110 : 30;
-  const at = (a: number, b: number) =>
-    [f.v + f.s * a, f.v + f.s * b].sort((m, n) => m - n) as [number, number];
-  const [r0, r1] = at(0, 8);
-  const [s0, s1] = at(8, 50);
-  const [l0, l1] = at(50, 68);
-  const tip = down ? [z - 130, z + 10] : [z - 10, z + 10];
-  const lx = down ? [x - 10, x + 10] : [Math.min(x, x + toHinge * 130), Math.max(x, x + toHinge * 130)];
-  return [
-    box(p, x - 22, x + 22, r0, r1, z - 25 - (plate - 30), z + 25),
-    box(p, x - 9, x + 9, s0, s1, z - 9, z + 9),
-    box(p, lx[0] as number, lx[1] as number, l0, l1, tip[0] as number, tip[1] as number),
-  ].map((g) => part('hardware', FILL_COLORS.hardware, g));
+/** Líce křídla: hloubka v ze strany otvírání a z druhé strany. */
+export interface SashFaces {
+  readonly inner: number;
+  readonly outer: number;
 }
 
-function pull(p: FillPlace, x: number, z: number, f: Face, len: number): FillPart[] {
-  const at = (a: number, b: number) =>
-    [f.v + f.s * a, f.v + f.s * b].sort((m, n) => m - n) as [number, number];
-  const [b0, b1] = at(50, 80);
-  const [s0, s1] = at(0, 50);
-  return [
-    box(p, x - 15, x + 15, b0, b1, z - len / 2, z + len / 2),
-    box(p, x - 10, x + 10, s0, s1, z - len / 2 + 40, z - len / 2 + 60),
-    box(p, x - 10, x + 10, s0, s1, z + len / 2 - 60, z + len / 2 - 40),
-  ].map((g) => part('hardware', FILL_COLORS.hardware, g));
+/** Kus kování v rovině okna: tvar, osa na líci `v`, směr jeho osy z a strana (1 = strana otvírání). */
+export interface HardwarePiece {
+  readonly mesh: TriMesh;
+  readonly x: number;
+  readonly z: number;
+  readonly v: number;
+  readonly side: 1 | -1;
+  readonly axis: Vec2;
 }
 
-function knob(p: FillPlace, x: number, z: number, f: Face): FillPart[] {
-  const [a, b] = [f.v + f.s * 15, f.v + f.s * 70].sort((m, n) => m - n) as [number, number];
-  return [part('hardware', FILL_COLORS.hardware, box(p, x - 28, x + 28, a, b, z - 28, z + 28))];
+const DOWN: Vec2 = { x: 0, y: -1 };
+const PULL = 800;
+const SLIDE = 400;
+
+interface Side {
+  readonly t: WindowType;
+  readonly p: HandlePanel;
+  readonly at: HandleSpot;
+  readonly v: number;
+  readonly side: 1 | -1;
 }
 
-function panelHardware(p: FillPlace, sp: ShapedPanel, d0: number, d1: number): FillPart[] {
-  const h = p.type.hardware;
-  const op = sp.panel.op;
-  if (h.handle === 'none' || !(turnsSideways(op) || slides(op))) return [];
-  const r = sp.rect;
-  const door = p.type.kind === 'door';
-  const solid = sp.panel.fill === 'solid';
-  const inset = p.type.frame.sash > 0 && !solid ? p.type.frame.sash / 2 : 70;
-  const toHinge = sp.panel.hinge === 'left' ? -1 : 1;
-  const x = sp.panel.hinge === 'left' ? r.x1 - inset : r.x0 + inset;
-  const z = Math.min(r.z1 - 80, Math.max(r.z0 + 80, h.handleHeight > 0 ? h.handleHeight : (r.z0 + r.z1) / 2));
-  const inner: Face = { v: d1, s: 1 };
-  const outer: Face = { v: door && solid ? d1 - p.type.door.leaf : d0, s: -1 };
-  switch (h.handle) {
+const pieces = (s: Side, meshes: readonly TriMesh[], axis: Vec2): HardwarePiece[] =>
+  meshes.map((mesh) => ({ mesh, x: s.at.x, z: s.at.z, v: s.v, side: s.side, axis }));
+
+function windowHandle(s: Side): HardwarePiece[] {
+  const rose = s.t.hardware.rosette !== 'none';
+  return pieces(s, [...(rose ? shape.windowRose() : []), ...shape.windowLever(rose)], s.at.lever);
+}
+
+/** Dveřní klika nebo koule s rozetou či štítem. */
+function doorHandle(s: Side, grip: (rose: boolean) => readonly TriMesh[]): HardwarePiece[] {
+  const kind = s.t.hardware.rosette;
+  const base = kind === 'plate' ? shape.doorPlate() : kind === 'rosette' ? shape.doorRose() : [];
+  return [...pieces(s, base, DOWN), ...pieces(s, grip(kind !== 'none'), s.at.lever)];
+}
+
+/** Trubkové madlo, u nízkého křídla kratší. */
+function bar(s: Side, length: number): HardwarePiece[] {
+  const { z0, z1 } = s.p.rect;
+  const room = 2 * Math.min(s.at.z - z0, z1 - s.at.z) - 40;
+  return pieces(s, shape.pullBar(Math.round(Math.max(120, Math.min(length, room)))), DOWN);
+}
+
+function panelPieces(t: WindowType, p: HandlePanel, at: HandleSpot, f: SashFaces): HardwarePiece[] {
+  const inner: Side = { t, p, at, v: f.inner, side: 1 };
+  const outer: Side = { t, p, at, v: f.outer, side: -1 };
+  if (!at.side) return windowHandle(inner);
+  switch (t.hardware.handle) {
     case 'window':
-      return lever(p, x, z, inner, toHinge, true);
+      return windowHandle(inner);
     case 'lever':
-      return [...lever(p, x, z, inner, toHinge, false), ...lever(p, x, z, outer, toHinge, false)];
+      return [...doorHandle(inner, shape.doorLever), ...doorHandle(outer, shape.doorLever)];
     case 'knob':
-      return [...lever(p, x, z, inner, toHinge, false), ...knob(p, x, z, outer)];
+      return [...doorHandle(inner, shape.doorLever), ...doorHandle(outer, shape.doorKnob)];
     case 'pull':
-      return [...lever(p, x, z, inner, toHinge, false), ...pull(p, x, z, outer, 800)];
+      return [...doorHandle(inner, shape.doorLever), ...bar(outer, PULL)];
     case 'slide':
-      return pull(p, x, z, inner, 400);
+      return bar(inner, SLIDE);
+    case 'flush':
+      return [inner, outer].flatMap((s) => pieces(s, shape.flushShell(), DOWN));
     default:
-      return [box(p, x - 15, x + 15, d1 - 2, d1 + 3, z - 60, z + 60)].map((g) =>
-        part('hardware', FILL_COLORS.hardware, g),
-      );
+      return [];
   }
+}
+
+/** Kusy kování všech polí; `faces` = líce křídla pole (náhled v Editoru typů má křídlo jinak hluboko). */
+export function hardwarePieces(
+  t: WindowType,
+  panels: readonly HandlePanel[],
+  mirror: boolean,
+  faces: (p: HandlePanel) => SashFaces,
+): HardwarePiece[] {
+  return panels.flatMap((p) => {
+    const at = handleSpot(t, p, panels, mirror);
+    return at ? panelPieces(t, p, at, faces(p)) : [];
+  });
+}
+
+const unit = (v: Vec3): Vec3 => {
+  const l = Math.hypot(v.x, v.y, v.z) || 1;
+  return { x: v.x / l, y: v.y / l, z: v.z / l };
+};
+const cross = (a: Vec3, b: Vec3): Vec3 => ({
+  x: a.y * b.z - a.z * b.y,
+  y: a.z * b.x - a.x * b.z,
+  z: a.x * b.y - a.y * b.x,
+});
+
+/** Umístění kusu bez zkreslení (i v obloukové stěně): osa z podle okna, osa y kolmo ven z líce. */
+export function piecePlacement(k: HardwarePiece, map: FillMap): MeshPlacement {
+  const [ox, oy, oz] = map(k.x, k.v, k.z);
+  const to = (x: number, v: number, z: number): Vec3 => {
+    const q = map(k.x + x, k.v + v, k.z + z);
+    return unit({ x: q[0] - ox, y: q[1] - oy, z: q[2] - oz });
+  };
+  const axis = to(k.axis.x, 0, k.axis.y);
+  const [out, plane] = [to(0, k.side, 0), to(-k.axis.y, 0, k.axis.x)];
+  // Kolmo k rovině okna; znaménko podle toho, kterým směrem je líc.
+  const n = unit(cross(plane, axis));
+  const s = n.x * out.x + n.y * out.y + n.z * out.z < 0 ? -1 : 1;
+  const y: Vec3 = { x: n.x * s, y: n.y * s, z: n.z * s };
+  const x = cross(y, axis);
+  const dir = (q: Vec3): Vec3 => ({
+    x: x.x * q.x + y.x * q.y + axis.x * q.z,
+    y: x.y * q.x + y.y * q.y + axis.y * q.z,
+    z: x.z * q.x + y.z * q.y + axis.z * q.z,
+  });
+  const point = (q: Vec3): Vec3 => {
+    const d = dir(q);
+    return { x: ox + d.x, y: oy + d.y, z: oz + d.z };
+  };
+  return { key: '', point, dir, mirror: false };
+}
+
+/** Kusy kování jako díly výplně. */
+export function hardwareParts(list: readonly HardwarePiece[], map: FillMap): FillPart[] {
+  return list.map((k) => {
+    const place = piecePlacement(k, map);
+    const { positions, normals } = meshBuffers(k.mesh, place);
+    const pts = k.mesh.points.map(place.point);
+    const edges = k.mesh.edges.flatMap((line) =>
+      line.slice(1).flatMap((b, i) => {
+        const [p, q] = [pts[line[i] as number] as Vec3, pts[b] as Vec3];
+        return [p.x, p.y, p.z, q.x, q.y, q.z];
+      }),
+    );
+    return { ...part('hardware', FILL_COLORS.hardware, { mesh: [...positions], edges }), normals };
+  });
+}
+
+/** Líce křídla pole ve stěně: plné křídlo, křídlo s rámem, sklo bez rámu (jako window/prisms.ts). */
+function facesOf(p: FillPlace, q: HandlePanel): SashFaces {
+  const [d0, d1] = [p.frameDepth, p.frameDepth + p.type.frame.depth];
+  if (isSolidPanel(q.panel)) return { inner: d1, outer: d1 - p.type.door.leaf };
+  if (p.type.frame.sash > 0) return { inner: d1, outer: d0 + SASH_SETBACK };
+  const mid = (d0 + d1) / 2;
+  return { inner: mid + GLASS_HALF, outer: mid - GLASS_HALF };
 }
 
 /** Kování výplně v dané poloze. */
 export function hardwareSolidsAt(p: FillPlace): FillPart[] {
-  const d0 = p.frameDepth;
-  const d1 = d0 + p.type.frame.depth;
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
-  return shapedGrid(v).panels.flatMap((sp) => panelHardware(p, sp, d0, d1));
+  const list = hardwarePieces(p.type, shapedGrid(v).panels, p.fill.mirror, (q) => facesOf(p, q));
+  return hardwareParts(list, (x, d, z) => worldPoint(p, x, d, z));
 }
 
-/** Tělesa výplně podle podrobnosti: kování jen v jemné (katalog okna-dveře 6b). */
-export function fillSolidsDetailed(model: Model, o: Opening, detail: Detail): FillPart[] {
+/** Tělesa výplně i s kováním (3D, IFC). */
+export function fillSolidsWithHardware(model: Model, o: Opening): FillPart[] {
   const p = fillPlace(model, o);
-  if (!p) return [];
-  return detail === 'fine' ? [...fillSolidsAt(p), ...hardwareSolidsAt(p)] : fillSolidsAt(p);
+  return p ? [...fillSolidsAt(p), ...hardwareSolidsAt(p)] : [];
 }

@@ -16,6 +16,7 @@ export * from './elevation.ts';
 export * from './preview.ts';
 export * from './section-proj.ts';
 export * from './hardware-solids.ts';
+export type { HandlePanel } from './handle-spot.ts';
 export { SILL_SHAPES, sillShapeOf, sillSideOf, type SillShape, type SillSide } from './sill.ts';
 export * from './tags.ts';
 export { openingLabel, tagSpot, type LabelTrial, type OpeningLabel } from './opening-label.ts';

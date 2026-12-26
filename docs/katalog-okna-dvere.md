@@ -39,8 +39,8 @@ Archicadu – k potvrzení uživatelem.
     mikroventilace, dětská pojistka, výrobek (text). Strana kliky se neukládá – je vždy proti závěsům pole
     (levé / pravé podle ČSN EN 12519, sleduje zrcadlení). Výchozí hodnoty podle šablony. **[Code]**
 6b. **Kresba:** v půdorysu se kování nekreslí (praxe ČSN 01 3420 v 1:100 i 1:50, Revit / Archicad stejně);
-    ve 3D jen v jemné podrobnosti stylu 3D pohledu a vždy v 3D náhledu editoru (klika jako rozeta + páka,
-    koule, madlo jako svislá tyč). **[Code]**
+    ve 3D vždy, bez ohledu na podrobnost stylu (pokyn uživatele 2026-12-26), stejně v 3D náhledu editoru
+    a v IFC (klika jako rozeta + páka, koule, madlo jako trubka). **[Code]**
 6c. **Výpis:** sloupec Kování (text); IFC: vlastnost v Pset typu až s knihovnou kování (později).
 
 ## 2. Mřížka polí (základ 18)

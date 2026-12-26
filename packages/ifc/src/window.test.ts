@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
+import { fillSolidsWithHardware } from '@bim-light/core';
 import { fixture, room } from '../../core/src/testing/fixture.ts';
 import { exportIfc } from './export.ts';
 
@@ -49,5 +50,24 @@ describe('katalog okna-dveře 26: export oken a dveří do IFC (ověřeno knihov
     });
     expect(meshes).toBe(1);
     m.close();
+  });
+
+  it('pokyn uživatele 2026-12-26 (kličky ve 3D) 5: IFC má kličku okna i kliku dveří ve stejném tvaru jako 3D', () => {
+    const f = fixture();
+    const [, top] = room(f);
+    f.run('window.place', { wallId: top, template: 'okno-1k', offset: 800 });
+    f.run('window.place', { wallId: top, template: 'dvere-1k', offset: 2600 });
+    const drawn = Object.values(f.model.openings).flatMap((o) => {
+      const parts = fillSolidsWithHardware(f.model, o);
+      expect(parts.some((p) => p.role === 'hardware')).toBe(true);
+      return parts.map((p) => p.mesh.length / 9);
+    });
+    // Každý díl je v souboru jedna síť se stejným počtem trojúhelníků.
+    const sets = exportIfc(f.model)
+      .split('\n')
+      .filter((l) => l.includes('IFCTRIANGULATEDFACESET('))
+      .map((l) => (l.match(/\(\d+,\d+,\d+\)/g) ?? []).length);
+    const sorted = (l: readonly number[]) => [...l].sort((x, y) => x - y);
+    expect(sorted(sets)).toEqual(sorted(drawn));
   });
 });

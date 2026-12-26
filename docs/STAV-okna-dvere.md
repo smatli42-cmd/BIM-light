@@ -399,6 +399,11 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     v `docs/editor-typu-okna.md`.
 55. Ostění O1 (2026-12-25, O1 schváleno uživatelem 26. 12. 2026): stav před etapou a rozhodnutí 1–17 v `docs/osteni-o1.md`;
     zateplení nahoře zvlášť podle připomínky uživatele z téhož dne.
+56. Kličky ve 3D (pokyn uživatele 2026-12-26, ruší „jen v jemné podrobnosti“ z katalogu 6b): vždy, zavřené.
+    Boční klička proti závěsům na rovné části křídla, páčka dolů; sklopné nahoře a vyklápěcí dole uprostřed, páčka podél
+    vlysu; štulp jen hlavní křídlo (otvíravě-sklopné, jinak širší, při shodě pravé). Okenní klička jen zevnitř, mušle
+    z obou stran, štít 230 mm, zámek se nekreslí. Střešní okno: madlo nahoře / klička dole, výlez klička z boku.
+    Tvary `window/handle-mesh.ts`; návrh `nahledy/tvary-profilu` má vlastní úchytky nábytku – po schválení sjednotit.
 
 ## Další krok (čeká na uživatele)
 
@@ -409,8 +414,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 - Okna a dveře v řezu hotová 2026-12-07 (v `docs/STAV-rezy.md`); formulář pravidel kresby
   (`docs/formular-okna-dvere*.json`) čeká na uživatele. Překlad zatím jen v řezu – v půdorysu (čárkovaně)
   a ve 3D chybí; řez podél okna, kování v řezu.
-- Značky oken: oblouková stěna – parapet kreslí celý obrys (ne jen od líce); klička štulpu ve 3D a pohledu
-  zatím na obou křídlech.
+- Značky oken: oblouková stěna – parapet kreslí celý obrys (ne jen od líce); klička štulpu v pohledu
+  zatím na obou křídlech, sklopné ji v pohledu nemá (3D je správně).
 - Kóta otvoru k ose okna (Revit) jako volba.
 - Editor okna: „+“ vedle rámu pro přidání části okna (Ardit), výběr sloupku a více polí
   Shiftem; přepínač Instance / Typ v editoru typů. Dočasné kóty při vkládání jen v trackeru (ne ve výkresu).

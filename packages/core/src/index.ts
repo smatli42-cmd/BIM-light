@@ -36,11 +36,13 @@ export {
   edges3d,
   isClosedMesh,
   meshBuffers,
+  meshEdges,
   contourEdges,
   nextCorner,
   type Contour,
   solidKernelVersion,
   triangleCount,
+  triangleNormals,
   type MeshPlacement,
   type TriMesh,
 } from './mesh/index.ts';

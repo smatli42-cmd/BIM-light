@@ -1,10 +1,10 @@
 // Okna a dveře v IFC (katalog okna-dveře 26): výplň otvoru = IfcWindow / IfcDoor s IfcRelFillsElement
 // k IfcOpeningElement, typ = IfcWindowType / IfcDoorType se značkou, IfcWindowLiningProperties /
 // IfcDoorLiningProperties (hloubka a šířka rámu), IfcWindowPanelProperties (otevírání po polích),
-// Pset_WindowCommon / Pset_DoorCommon. Tělo = trojúhelníky z jádra (window/solids.ts) jako
+// Pset_WindowCommon / Pset_DoorCommon. Tělo = trojúhelníky z jádra (window/solids.ts, kování hardware-solids.ts) jako
 // IfcTriangulatedFaceSet v umístění stěny. GlobalId výplně je odvozené z id otvoru.
 import {
-  fillSolids,
+  fillSolidsWithHardware,
   openingLevels,
   panelsOf,
   wallProperties,
@@ -141,7 +141,7 @@ function body(
   to: (p: { x: number; y: number }) => [number, number],
 ): Raw | null {
   const base = openingLevels(m, o, wall).bottom - o.sill;
-  const items = fillSolids(m, o).map((part) => {
+  const items = fillSolidsWithHardware(m, o).map((part) => {
     const pts: [number, number, number][] = [];
     for (let i = 0; i + 2 < part.mesh.length; i += 3) {
       const [x, y] = to({ x: part.mesh[i] as number, y: part.mesh[i + 1] as number });
