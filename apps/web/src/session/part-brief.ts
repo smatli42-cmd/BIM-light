@@ -39,10 +39,11 @@ export function newPartOf(m: Model, b: PartBrief): Id | null {
 /** Jak AI díl uložit, aby ho program nabídl na správném místě. */
 const HOW: Readonly<Record<PartUse, string>> = {
   podnoz: 'podnož stolu (mounts ["tableBase"], function "hardware")',
-  noha: 'noha nábytku (samostatný předmět, bez mounts)',
+  noha: 'noha nábytku (samostatný předmět, bez mounts, function "hardware")',
   uchytka: 'úchytka na čelo (mounts ["front"], function "hardware")',
   calouneni: 'čalouněný panel (mounts ["upholstery"])',
-  ozdoba: 'ozdobný díl na plochu desky (samostatný předmět, bez mounts; zadní stranou k desce)',
+  ozdoba:
+    'ozdobný díl na plochu desky (samostatný předmět, bez mounts, function "hardware"; zadní stranou k desce)',
   podpera: 'podpěra police (mounts ["shelfSupport"], function "hardware")',
 };
 

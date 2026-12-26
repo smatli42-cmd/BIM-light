@@ -14,7 +14,7 @@ const petals = Array.from({ length: PETALS }, (_, i): readonly [Formula, Formula
 export const ROSETTE: CustomTemplateDef = {
   name: 'Rozeta',
   markPrefix: 'OZ',
-  function: 'accessory',
+  function: 'hardware',
   params: [
     { key: 'd', label: 'Průměr', default: 160, min: 40, max: 600, unit: 'mm' },
     { key: 'tl', label: 'Tloušťka', default: 12, min: 4, max: 40, unit: 'mm' },
@@ -41,7 +41,7 @@ export const ROSETTE: CustomTemplateDef = {
 export const TURNED_LEG: CustomTemplateDef = {
   name: 'Soustružená noha',
   markPrefix: 'NO',
-  function: 'accessory',
+  function: 'hardware',
   params: [
     { key: 'v', label: 'Výška', default: 160, min: 60, max: 800, unit: 'mm' },
     { key: 'd', label: 'Průměr', default: 60, min: 20, max: 160, unit: 'mm' },

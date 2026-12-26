@@ -84,7 +84,11 @@ describe(`${P}: export IFC`, () => {
     expect(stepProblems(r.text)).toEqual([]);
     expect(r.skipped).toEqual([]);
     const f = read(r.text);
-    const written = f.byGlobalId(WebIFC.IFCFURNITURE);
+    // Panel je nábytek, rozeta (kování) příslušenství.
+    const written = new Map([
+      ...f.byGlobalId(WebIFC.IFCFURNITURE),
+      ...f.byGlobalId(WebIFC.IFCDISCRETEACCESSORY),
+    ]);
     for (const it of Object.values(m.items)) {
       const { volume } = f.body(written.get(it.id)!.expressID);
       const want = volumeOfSolids(itemSolids(m, it));

@@ -210,7 +210,7 @@ describe(`${T}: stav nástroje a změny kolem něj`, () => {
     expect(draftFace(s, b)).toBeNull();
     takePanel(s, c(a), draftFace(s, a));
     expect(unfoldOf(s.model, c(a), 'front', false)?.kind).toBe('face');
-    expect(s.run('cabinet.delete', { cabinetId: a }).ok).toBe(true);
+    expect(s.run('selection.delete', { cabinetIds: [a] }).ok).toBe(true);
     expect(draftFace(s, a)).toBeNull();
   });
 
