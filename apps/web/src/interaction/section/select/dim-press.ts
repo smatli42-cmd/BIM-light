@@ -70,7 +70,8 @@ export class SectionDimMode implements Mode {
     return alignDimLine(this.sp, this.hit.vertical, this.span, at, own).offset;
   }
 
-  private editValue() {
+  /** Pole hodnoty; `onNumber` = klik přímo na (třeba posunuté) číslo. */
+  editValue(onNumber = false) {
     const { s } = this.sp;
     const got = this.points;
     const value = got ? sectionDimValue(s.model, got.sec, got.dim) : null;
@@ -78,7 +79,7 @@ export class SectionDimMode implements Mode {
     const { dim, pts } = got;
     const { world, screen } = this.start;
     const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-    if (Math.hypot(world.x - mid.x, world.y - mid.y) > this.sp.px(TEXT_PX)) return;
+    if (!onNumber && Math.hypot(world.x - mid.x, world.y - mid.y) > this.sp.px(TEXT_PX)) return;
     const owner = (r: typeof dim.a) => (r.kind === 'side' || r.kind === 'edge' ? r.elementId : '');
     const sel = s.selection.beams;
     const moveRef = sel.includes(owner(dim.a)) && !sel.includes(owner(dim.b)) ? 'a' : undefined;

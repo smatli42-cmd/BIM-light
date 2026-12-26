@@ -12,9 +12,12 @@ import type { LevelRef } from '../level-dim/types.ts';
 export interface SideRef {
   readonly kind: 'side';
   readonly elementId: Id;
-  readonly side: 'left' | 'right' | 'axis' | 'draft';
+  readonly side: 'left' | 'right' | 'axis' | 'draft' | 'point';
   readonly vertex?: number;
-  /** Hrana dílce skříně (STAV-interier 1): `elementId` = skříň, `side` left / right = hrana dílce. */
+  /**
+   * Hrana dílce skříně nebo lamely (`slat:l1:3`): `elementId` = skříň, `side` left / right = hrana, `point` = vrchol
+   * nakresleného obrysu `vertex` (roh, začátek nebo konec oblouku).
+   */
   readonly boardId?: Id;
 }
 
@@ -29,6 +32,8 @@ export interface SectionDimension {
   readonly b: SectionDimRef;
   /** Poloha kótovací čáry: u svislé u (mm po výkrese), u vodorovné z (mm nad ±0,000). */
   readonly offset: number;
+  /** Posun čísla po kótovací čáře od středu (mm, + doprava a nahoru); chybí = uprostřed. */
+  readonly textShift?: number;
   readonly annotationLayerId: Id;
   readonly locked: boolean;
 }

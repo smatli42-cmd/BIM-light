@@ -15,7 +15,7 @@ import { toPlan, type CabinetFrame } from './frame.ts';
 import type { Board } from './types.ts';
 
 /** Bod roviny dílce (u, v) ve výšce w přes tloušťku do lokální soustavy skříně (x, y, z). */
-function local(b: Board, p: Vec2, w: number): Vec3 {
+export function boardLocalPoint(b: Board, p: Vec2, w: number): Vec3 {
   if (b.orientation === 'front') return { x: b.x + p.x, y: b.y + w, z: b.z + p.y };
   if (b.orientation === 'side') return { x: b.x + w, y: b.y + p.x, z: b.z + p.y };
   return { x: b.x + p.x, y: b.y + p.y, z: b.z + w };
@@ -39,15 +39,15 @@ export function boardCutoutFaces(f: CabinetFrame, b: Board, m?: Model): Vec3[][]
   const toModel = (q: Vec3): Vec3 => ({ ...toPlan(f, q.x, q.y), z: f.z0 + q.z });
   const plate = boardFaces(b, m).map((poly) =>
     prism(
-      poly.map((p) => toModel(local(b, p, 0))),
-      poly.map((p) => toModel(local(b, p, b.thickness))),
+      poly.map((p) => toModel(boardLocalPoint(b, p, 0))),
+      poly.map((p) => toModel(boardLocalPoint(b, p, b.thickness))),
     ),
   );
   const strips = (m ? edgeStrips(m, b) : []).flatMap((x) =>
     x.pieces.map((pc) =>
       prism(
-        pc.start.map((q) => toModel(local(b, q.p, q.w))),
-        pc.end.map((q) => toModel(local(b, q.p, q.w))),
+        pc.start.map((q) => toModel(boardLocalPoint(b, q.p, q.w))),
+        pc.end.map((q) => toModel(boardLocalPoint(b, q.p, q.w))),
       ),
     ),
   );

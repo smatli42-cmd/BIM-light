@@ -19,13 +19,13 @@ const DIM_REF: JsonSchema = {
         kind: { type: 'string', enum: ['side'] },
         elementId: S.id,
         side: S.enumOf(
-          ['left', 'right', 'axis', 'draft'],
-          'bok (axis = osa trámu, draft = bod 2D kresby řezu)',
+          ['left', 'right', 'axis', 'draft', 'point'],
+          'bok (axis = osa trámu, draft = bod 2D kresby řezu, point = vrchol obrysu dílce boardId)',
         ),
-        vertex: { type: 'integer', minimum: 0, description: 'side draft: úchyt kresby podle draft.list' },
+        vertex: { type: 'integer', minimum: 0, description: 'side draft: úchyt kresby podle draft.list; side point: vrchol obrysu dílce' },
         boardId: {
           ...S.id,
-          description: 'hrana dílce skříně: elementId = skříň, side left / right, axis = osa dílce',
+          description: 'hrana dílce skříně nebo lamely (slat:l1:3): elementId = skříň, side left / right / axis / point',
         },
       },
       ['kind', 'elementId', 'side'],
@@ -120,17 +120,26 @@ export const sectionDimCreate = defineCommand<{
   },
 });
 
-export const sectionDimUpdate = defineCommand<{ dimId: Id; offset?: number; locked?: boolean }>({
+export const sectionDimUpdate = defineCommand<{
+  dimId: Id;
+  offset?: number;
+  textShift?: number;
+  locked?: boolean;
+}>({
   name: 'sectionDim.update',
   label: 'Upravit kótu v řezu',
-  description: 'Posune kótovací čáru (offset v mm) nebo zamkne / odemkne kótu. Zamčenou nejde posunout.',
+  description: 'Posune kótovací čáru (offset v mm) nebo číslo po kótovací čáře (textShift = mm od středu, + doprava a nahoru, ' +
+    '0 = zpět doprostřed), nebo zamkne / odemkne kótu. Zamčenou nejde posunout.',
   group: 'Kóta',
-  params: S.object({ dimId: S.id, offset: S.number('mm'), locked: { type: 'boolean' } }, ['dimId']),
+  params: S.object({ dimId: S.id, offset: S.number('mm'), textShift: S.number('mm od středu'), locked: { type: 'boolean' } }, ['dimId']),
   run(model, p) {
     const d = dimOf(model, p.dimId);
-    if (d.locked && p.offset !== undefined) fail('lock-violation', 'Kóta je zamčená');
+    if (d.locked && (p.offset !== undefined || p.textShift !== undefined)) fail('lock-violation', 'Kóta je zamčená');
+    const { textShift: old, ...rest } = d;
+    const shift = p.textShift ?? old ?? 0;
+    const text = Math.abs(shift) > 1e-6 ? { textShift: shift } : {};
     return {
-      model: put(model, { ...d, offset: p.offset ?? d.offset, locked: p.locked ?? d.locked }),
+      model: put(model, { ...rest, ...text, offset: p.offset ?? d.offset, locked: p.locked ?? d.locked }),
     };
   },
 });

@@ -2,25 +2,27 @@
 // běžná kóta se přichytí k hranám, rohům a osám dílce jako ke stavbě. Odkaz drží skříň a dílec (ne index
 // v poli dílců), takže přidaná police ho nerozbije. Hrany 0–3 = obrys dílce v půdorysu (čelo, pravý bok,
 // záda, levý bok kvádru), 4 = osa po šířce skříně, 5 = osa po hloubce (střednice boku / příčky);
-// body 0–3 = rohy obrysu.
+// body 0–3 = rohy obalu, dál vrcholy nakresleného obrysu ležatého dílce (rohy, začátky a konce oblouků).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { outlinePoints } from './board-points.ts';
 import { boardBox, boxOutline, cabinetFrame, toPlan } from './frame.ts';
 
 export const CABINET_DIM_EDGES = 6;
-export const CABINET_DIM_POINTS = 4;
 
 function located(model: Model, cabinetId: Id, boardId: Id | undefined) {
   const c = model.cabinets?.[cabinetId];
   const b = c?.boards.find((x) => x.id === boardId);
-  return c && b ? { f: cabinetFrame(model, c), k: boardBox(b) } : null;
+  return c && b ? { c, b, f: cabinetFrame(model, c), k: boardBox(b) } : null;
 }
 
-/** Rohy dílce v půdorysu; null = skříň nebo dílec neexistuje. */
+/** Rohy dílce a vrcholy jeho obrysu v půdorysu; null = skříň nebo dílec neexistuje. */
 export function boardDimPoints(model: Model, cabinetId: Id, boardId: Id | undefined): Vec2[] | null {
   const l = located(model, cabinetId, boardId);
-  return l ? boxOutline(l.f, l.k) : null;
+  if (!l) return null;
+  const drawn = l.b.orientation === 'flat' ? outlinePoints(model, l.c, l.b) : [];
+  return [...boxOutline(l.f, l.k), ...drawn.map(({ x, y }) => ({ x, y }))];
 }
 
 /** Hrana nebo osa dílce jako úsečka; null = neexistuje. */

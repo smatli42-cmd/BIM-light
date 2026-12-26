@@ -39,7 +39,9 @@ export type LevelRef =
       readonly kind: 'board';
       readonly cabinetId: Id;
       readonly boardId: Id;
-      readonly edge: 'top' | 'bottom' | 'axis';
+      /** `point` = vrchol nakresleného obrysu `vertex` (roh, začátek nebo konec oblouku). */
+      readonly edge: 'top' | 'bottom' | 'axis' | 'point';
+      readonly vertex?: number;
     };
 
 /**

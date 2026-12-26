@@ -6,6 +6,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { effectiveFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
+import { isSlatId, sheetPoints } from './board-points.ts';
 import { sectionCabinets } from './section.ts';
 import { inFront, onSheet } from './section-place.ts';
 import { cabinetSolids } from './solids.ts';
@@ -13,9 +14,9 @@ import { drawnSolids } from './drawn-solids.ts';
 
 /**
  * Hrana dílce, ke které jde kóta: po výkrese vlevo / vpravo / osa (střednice boku), výškově nahoře / dole /
- * osa (střednice police; pokyn uživatele 2026-12-12 „okotovat i osy policek … bez tloustky lamina“).
+ * osa, vrchol obrysu po výkrese a výškově (board-points.ts; střednice police: pokyn uživatele 2026-12-12 „okotovat i osy policek … bez tloustky lamina“).
  */
-export type BoardEdge = 'left' | 'right' | 'axis' | 'top' | 'bottom' | 'mid';
+export type BoardEdge = 'left' | 'right' | 'axis' | 'top' | 'bottom' | 'mid' | 'pointU' | 'pointZ';
 
 /** Výška horní / spodní hrany dílce (mm k ±0,000); null = skříň nebo dílec neexistuje. */
 export function boardZ(
@@ -64,9 +65,11 @@ export interface BoardTarget {
   readonly at: number;
   readonly from: number;
   readonly to: number;
+  /** Vrchol obrysu (jen `pointU`, `pointZ`). */
+  readonly vertex?: number;
 }
 
-/** Hrany všech dílců skříní viditelných v řezu (kování a zaklopení ne – nejsou dílce). */
+/** Hrany dílců skříní a lamel a vrcholy obrysů viditelných v řezu (kování a zaklopení ne – nejsou dílce). */
 export function boardTargets(model: Model, s: Section): BoardTarget[] {
   const f = effectiveFrame(model.sectionPresets, s);
   return sectionCabinets(model, s).flatMap(({ c }) => {
@@ -74,7 +77,7 @@ export function boardTargets(model: Model, s: Section): BoardTarget[] {
     const byBoard = new Map<Id, OnSheet[]>();
     for (const x of drawnSolids(model, c, f)) {
       const r = onSheet(f, x);
-      if (!ids.has(x.boardId) || !boardVisible(f, r)) continue;
+      if ((!ids.has(x.boardId) && !isSlatId(x.boardId)) || !boardVisible(f, r)) continue;
       byBoard.set(x.boardId, [...(byBoard.get(x.boardId) ?? []), r]);
     }
     return [...byBoard].flatMap(([boardId, rs]) => {
@@ -90,7 +93,13 @@ export function boardTargets(model: Model, s: Section): BoardTarget[] {
       });
       // Osa jen napříč tenkou stranou dílce na výkrese: police výškově, bok či příčka po výkrese.
       const flat = z1 - z0 <= u1 - u0;
+      const points = sheetPoints(model, s, c.id, boardId).flatMap((p, vertex) => [
+        { ...t('pointU', p.x, p.y, p.y), vertex },
+        { ...t('pointZ', p.y, p.x, p.x), vertex },
+      ]);
+      // Body první: při shodě s hranou vyhraje hrana, změna obrysu ji nerozbije.
       return [
+        ...points,
         t('left', u0, z0, z1),
         t('right', u1, z0, z1),
         ...(flat ? [] : [t('axis', (u0 + u1) / 2, z0, z1)]),

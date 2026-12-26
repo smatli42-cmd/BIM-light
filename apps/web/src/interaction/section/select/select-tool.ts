@@ -25,6 +25,7 @@ import type { SectionSpace } from '../space.ts';
 import { tagAt } from '../tags.ts';
 import { BeamEndMode, beamEndAt, beamEndMarks } from './beam-end.ts';
 import { SectionDimMode } from './dim-press.ts';
+import { dimNumberAt, SectionDimTextMode } from './dim-text.ts';
 import { DraftGripMode } from './draft-grip.ts';
 import { EdgeGripMode, edgeGripAt, edgeGripMark, edgeGrips } from './edge-grip.ts';
 import { LevelDimMode } from './level-dim-drag.ts';
@@ -88,6 +89,11 @@ export class SectionSelectTool implements SectionTool {
   private annotation(p: PointerInfo): Mode | null {
     const { s, sp } = this;
     if (this.drafts.pickAt(p.world)) return null;
+    const num = p.shift ? null : dimNumberAt(sp, p.world);
+    if (num) {
+      const hit = { id: num.id, vertical: num.orientation === 'vertical', offset: num.offset };
+      return new SectionDimTextMode(sp, num, p, () => new SectionDimMode(sp, hit, p).editValue(true));
+    }
     const level = levelDimAt(s.model, sp.sectionId, sp.v, p.world);
     const dim = level ? null : sectionDimAt(sp, p.world);
     const tag = level || dim ? null : tagAt(sp, p.world);

@@ -3,6 +3,7 @@
 // – jako kóta na hranu smazaného schodiště (stair/follow-annotations.ts).
 import type { LevelRef } from '../level-dim/types.ts';
 import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
+import { boardPointZ, hasDimPart } from './board-points.ts';
 import type { Model } from '../model/types.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
 
@@ -14,7 +15,10 @@ function lost(m: Model, r: LevelRef | SectionDimRef): boolean {
         ? [r.elementId, r.boardId]
         : [];
   if (!cabinetId) return false;
-  return !m.cabinets?.[cabinetId]?.boards.some((b) => b.id === boardId);
+  const c = m.cabinets[cabinetId];
+  if (!c || !boardId || !hasDimPart(m, c, boardId)) return true;
+  const vertex = (r.kind === 'board' && r.edge === 'point') || (r.kind === 'side' && r.side === 'point');
+  return vertex && boardPointZ(m, cabinetId, boardId, (r as { vertex?: number }).vertex ?? 0) === null;
 }
 
 const keep = <T extends { readonly id: string }>(rec: Readonly<Record<string, T>>, bad: (x: T) => boolean) =>

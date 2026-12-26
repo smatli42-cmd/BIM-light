@@ -55,7 +55,7 @@ export const VYKRES_KUSU_SCENE: Sample = {
     });
     const id = slattedCounter(c);
     c.run('cabinet.create', {
-      ...{ storeyId: c.storeyId, point: vec(300, 3500), mark: 'S1', name: 'Skříň vedle' },
+      ...{ storeyId: c.storeyId, point: vec(300, 3400), mark: 'S1', name: 'Skříň vedle' },
       ...{ width: 900, height: 2000, depth: 500, doors: 2 },
     });
     const [whole] = c.run('pieceDrawing.create', {

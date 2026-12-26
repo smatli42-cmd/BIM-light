@@ -1,5 +1,6 @@
 // Celistvost – anotace: kóty, značky, výškové kóty, popisy skladby a 2D kresba míří na existující prvky,
 // podlaží, řezy a vrstvy anotací; výkres na své razítko a kóty razítka na jeho kresbu (V3).
+import { hasDimPart } from '../cabinet/board-points.ts';
 import { isOutlineRef, type DimRef } from '../dimension/types.ts';
 import type { Id } from '../ids/index.ts';
 import { labelTypesOf } from '../label/registry.ts';
@@ -47,7 +48,7 @@ function checkBoard(
 ): void {
   r.ref(o, `${field}.${key}`, 'cabinets', req(cabinetId));
   const c = r.model.cabinets?.[cabinetId];
-  if (c && !c.boards.some((b) => b.id === boardId))
+  if (c && !hasDimPart(r.model, c, boardId))
     r.add('dangling-ref', o, `${field}.boardId`, `${who(o)}: dílec ${boardId} ve skříni ${cabinetId} není`);
 }
 

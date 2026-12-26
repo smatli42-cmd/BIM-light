@@ -40,7 +40,7 @@ export function SectionMarkerSelect(p: {
   );
 }
 
-const BOARD_EDGE = { top: 'horní hrana', bottom: 'spodní hrana', axis: 'osa' } as const;
+const BOARD_EDGE = { top: 'horní hrana', bottom: 'spodní hrana', axis: 'osa', point: 'bod obrysu' } as const;
 function opName(s: Session, id: string): string {
   const o = s.model.openings[id];
   const t = o?.fill ? s.model.windowTypes[o.fill.typeId] : undefined;

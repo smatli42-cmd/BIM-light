@@ -57,7 +57,11 @@ export const REF: JsonSchema = {
         kind: { type: 'string', enum: ['board'] },
         cabinetId: S.id,
         boardId: S.id,
-        edge: S.enumOf(['top', 'bottom', 'axis'], 'horní / spodní hrana dílce, axis = osa (střednice)'),
+        edge: S.enumOf(
+          ['top', 'bottom', 'axis', 'point'],
+          'horní / spodní hrana dílce, axis = osa (střednice), point = vrchol obrysu (vertex)',
+        ),
+        vertex: { type: 'integer', minimum: 0, description: 'edge point: pořadí vrcholu obrysu dílce' },
       },
       ['kind', 'cabinetId', 'boardId', 'edge'],
     ),

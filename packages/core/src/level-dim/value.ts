@@ -35,6 +35,7 @@ import { layerZ, type LevelAt } from './layers.ts';
 import { slopedBoundsFromTop } from '../flat-roof/level.ts';
 import { stairLandingLevel } from '../stair/levels.ts';
 import { boardZ } from '../cabinet/board-refs.ts';
+import { boardPointZ } from '../cabinet/board-points.ts';
 import { itemSolids } from '../item/solids.ts';
 import { worktopSolids } from '../worktop/solids.ts';
 
@@ -72,7 +73,10 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (ref.kind === 'ground') return at && 's' in at ? groundLevelAt(model, at) : null;
   if (ref.kind === 'opening') return openingLevel(model, ref.openingId, ref.edge);
   if (ref.kind === 'draft') return draftPoint(model, ref.draftId, ref.vertex)?.y ?? null;
-  if (ref.kind === 'board') return boardZ(model, ref.cabinetId, ref.boardId, ref.edge);
+  if (ref.kind === 'board')
+    return ref.edge === 'point'
+      ? boardPointZ(model, ref.cabinetId, ref.boardId, ref.vertex ?? 0)
+      : boardZ(model, ref.cabinetId, ref.boardId, ref.edge);
   if (ref.kind === 'stair') return stairLandingLevel(model, ref.stairId, ref.zone, ref.rough === true);
   const el = model.elements[ref.elementId];
   if (!el) return furnitureLevel(model, ref);

@@ -16,7 +16,7 @@ import { shiftFooting } from '../footing/shift.ts';
 import { stairDimEdge, stairDimEdges } from '../stair/dim-edges.ts';
 import { shiftStair } from '../stair/transform-map.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
-import { boardDimEdge, boardDimPoints, CABINET_DIM_POINTS } from '../cabinet/dim-edges.ts';
+import { boardDimEdge, boardDimPoints } from '../cabinet/dim-edges.ts';
 import { detachedSegments } from '../slab/edge-path.ts';
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
@@ -49,7 +49,7 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
   }
   if (ref.outline === 'cabinet')
     return ref.vertex !== undefined
-      ? i < CABINET_DIM_POINTS
+      ? i < pts.length
       : !!boardDimEdge(model, ref.ownerId, ref.boardId, i);
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];

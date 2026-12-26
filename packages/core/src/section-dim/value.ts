@@ -9,6 +9,7 @@ import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { beamAxis } from '../beam/geometry.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
 import { furnitureSpan } from '../piece-drawing/spans.ts';
+import { sheetPoints } from '../cabinet/board-points.ts';
 import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
 import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
 
@@ -46,6 +47,8 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
 export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
   if (ref.kind !== 'side') return s.piece?.plane === undefined ? levelZ(model, ref) : turnedCoord(model, s, ref);
   if (ref.boardId) {
+    if (ref.side === 'point')
+      return sheetPoints(model, s, ref.elementId, ref.boardId)[ref.vertex ?? 0]?.x ?? null;
     const b = boardSpan(model, s, ref.elementId, ref.boardId);
     if (!b) return null;
     return ref.side === 'left' ? b.u0 : ref.side === 'right' ? b.u1 : (b.u0 + b.u1) / 2;
@@ -59,6 +62,8 @@ export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): n
 /** Pohled na kus shora: svislá souřadnice výkresu je hloubka kusu, ne výška – mají ji jen dílce a 2D kresba. */
 function turnedCoord(model: Model, s: Section, ref: Exclude<SectionDimRef, SideRef>): number | null {
   if (ref.kind === 'draft') return levelZ(model, ref);
+  if (ref.kind === 'board' && ref.edge === 'point')
+    return sheetPoints(model, s, ref.cabinetId, ref.boardId)[ref.vertex ?? 0]?.y ?? null;
   if (ref.kind !== 'board' && ref.kind !== 'edge') return null;
   const b =
     ref.kind === 'board'
@@ -108,10 +113,14 @@ export function sideTargets(model: Model, s: Section): SideTarget[] {
 /** Levé a pravé hrany dílců skříní (STAV-interier 1). */
 function boardSides(model: Model, s: Section): SideTarget[] {
   return boardTargets(model, s).flatMap((t) =>
-    t.edge === 'left' || t.edge === 'right' || t.edge === 'axis'
+    t.edge === 'left' || t.edge === 'right' || t.edge === 'axis' || t.edge === 'pointU'
       ? [
           {
-            ref: { kind: 'side' as const, elementId: t.cabinetId, side: t.edge, boardId: t.boardId },
+            ref: {
+              ...{ kind: 'side' as const, elementId: t.cabinetId, boardId: t.boardId },
+              side: t.edge === 'pointU' ? ('point' as const) : t.edge,
+              ...(t.vertex !== undefined && { vertex: t.vertex }),
+            },
             u: t.at,
             z0: t.from,
             z1: t.to,
