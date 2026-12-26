@@ -1,5 +1,5 @@
 // Sestava nábytku v info boxu (A5): vybraná celá sestava ukáže označení, název, členy
-// a společné díly s × (vyjmout / smazat), + Přidat kus, + Společný díl ▾, výkres atypu sestavy, rozpustit; vybrané skříně mimo sestavu
+// a společné díly s × (vyjmout / smazat), + Přidat kus, + Společný díl ▾, výkres kusu, rozpustit; vybrané skříně mimo sestavu
 // nabídnou Vytvořit sestavu, člen vybraný Tabem Vyjmout ze sestavy. Vše jsou příkazy assembly.* (jeden krok Zpět).
 import {
   assemblyOfMember,

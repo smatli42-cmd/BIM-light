@@ -59,7 +59,7 @@ export interface Section extends GraphicView {
    */
   readonly auto?: { readonly locked: boolean };
   /**
-   * Automatické kóty skříní i po dílcích: řetěz po dílcích a řetěz čel s „1/n“ (výkres atypu, STAV-nabytek 82,
+   * Automatické kóty skříní i po dílcích: řetěz po dílcích a řetěz čel s „1/n“ (výkres kusu, STAV-nabytek 82,
    * cabinet.setViewChains); chybí = jen hlavní kóty (rozhodnutí uživatele 2026-12-11 – 5).
    */
   readonly cabinetChains?: boolean;

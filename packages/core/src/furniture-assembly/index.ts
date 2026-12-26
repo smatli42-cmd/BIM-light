@@ -56,7 +56,6 @@ export type {
   AssemblyDim,
   AssemblyDimRef,
   AssemblyDimView,
-  AssemblyDrawingRefs,
   FurnitureAssembly,
   PlinthEnds,
   PlinthReturns,

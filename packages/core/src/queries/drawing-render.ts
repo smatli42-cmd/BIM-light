@@ -2,7 +2,7 @@
 // se všemi čísly stupňů nebo řez v ose prvního ramene, s hlavními kótami. Most k AI (packages/mcp) z SVG udělá
 // PNG. Obrázek je druhá kontrola: čísla dává stair.check, tvar se pozná z obrázku.
 // Rozšíření 2026-12-17: viewId = libovolný pohled projektu (půdorys, řez / pohled, výkres místnosti, výkaz /
-// legenda), hlavně pohledy výkresu atypu nábytku (cabinet.createDrawingViews).
+// legenda), hlavně pohledy výkresu kusu nábytku (pieceDrawing.create).
 import { renderStair, type RenderKind } from '../ai-render/stair-render.ts';
 import { renderSource } from '../ai-render/view-render.ts';
 import { S } from '../commands/schema.ts';
@@ -26,8 +26,8 @@ export const drawingRender = defineQuery<Params, unknown>({
   description:
     'Obrázek pro kontrolu tvaru. viewId = libovolný pohled projektu: půdorys podlaží (views), řez / pohled ' +
     '(sections), výkres místnosti, výkaz / legenda (schedules), 3D pohled (view3d.list; čárová kresba z uložené ' +
-    'kamery) – např. pohledy z cabinet.createDrawingViews ' +
-    '(id v cabinet.drawing); kresba jako na výkresovém listu, výřez pohledu nebo celá kresba s okrajem margin ' +
+    'kamery) – např. pohledy výkresu kusu ' +
+    '(pieceDrawing.create, id vrátí pieceDrawing.list); kresba jako na výkresovém listu, výřez pohledu nebo celá kresba s okrajem margin ' +
     '(mm na papíře, výchozí 10); viewId má přednost před stairId, kind a scale platí jen pro schodiště. path = ' +
     'úplná cesta souboru .png nebo .svg, kam most MCP obrázek uloží (existující soubor, který nevznikl v tomto okně, jen s overwrite: true). ' +
     'Jinak schodiště stairId: kind plan = půdorys podlaží ve výřezu kolem schodiště se ' +

@@ -121,7 +121,6 @@ import { furnitureList } from './furniture.ts';
 import { furniturePlanCover } from './furniture-cover.ts';
 import {
   cabinetAutoDimsQuery,
-  cabinetDrawingQuery,
   cabinetList,
   cabinetGet,
   cabinetTypeList,
@@ -255,7 +254,6 @@ export const CORE_QUERIES = [
   cabinetGet,
   cabinetTypeList,
   furnitureCatalogQuery,
-  cabinetDrawingQuery,
   cabinetAutoDimsQuery,
   cabinetSpaces,
   cabinetFronts,

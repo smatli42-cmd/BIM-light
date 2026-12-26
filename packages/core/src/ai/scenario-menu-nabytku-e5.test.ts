@@ -43,7 +43,8 @@ describe(`AI scénář: ${M} / čela, vzhled, nožky, výkres`, () => {
       path: [1],
       rails: [{ kind: 'fixed', z: 1800, template: 'rhs-30x15' }],
     });
-    const [sheet] = c.ai.call<string[]>('cabinet.createDrawingSheet', { cabinetId });
+    const [drawingId] = c.ai.call<string[]>('pieceDrawing.create', { targetId: cabinetId });
+    const [sheet] = c.ai.call<string[]>('pieceDrawing.place', { drawingId });
     expect(must(sheet)).toBeTruthy();
     c.ai.call('cabinet.setViewChains', { cabinetId, chains: true });
   });

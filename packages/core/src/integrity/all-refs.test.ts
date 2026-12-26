@@ -15,7 +15,7 @@ const SCENES = [
   ...['popiska-nabytku', 'editor-typu-povrchy', 'schodiste-atyp'],
 ];
 /** Záměrně nehlídané: odkaz na položku knihovny programu a výkresy skříně (smazaný pohled příkaz založí znovu). */
-const FREE = [/\.source\.itemId$/, /^(cabinets|furnitureAssemblies)\.drawing\./];
+const FREE = [/\.source\.itemId$/];
 
 type Path = readonly (string | number)[];
 type Rec = Record<string, unknown>;

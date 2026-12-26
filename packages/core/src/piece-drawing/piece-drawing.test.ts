@@ -9,6 +9,7 @@ import { sectionDimPoints } from '../section-dim/draw.ts';
 import { sectionDimValue } from '../section-dim/value.ts';
 import { drawSection } from '../section/draw.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
+import { SolidScene } from '../solids-3d/scene-solids.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import { pieceSections } from './names.ts';
@@ -242,5 +243,39 @@ describe('výkres kusu – shora a řezy', () => {
     const u = (side: PieceViewSide) =>
       toFrame(effectiveFrame(f.model.sectionPresets, viewOf(f, d!, side)), f.model.cabinets[id]!.position).u;
     expect(u('front')).toBeCloseTo(u('top'), 6);
+  });
+
+  it(`${P} 2: 3D pohled výkresu ukáže jen kus, u výkresu části jen její dílce`, () => {
+    const { f, id } = room();
+    f.run('pieceDrawing.create', { targetId: id, sides: ['front'], view3d: true });
+    const boards = extensionBoards(f as never, id);
+    f.run('pieceDrawing.create', { targetId: id, parts: [{ id, boards }], sides: ['front'], view3d: true });
+    const [whole, part] = Object.values(f.model.views3d)
+      .filter((v) => v.piece)
+      .map((v) => new SolidScene().solids(f.model, v));
+    expect(new Set(whole?.map((x) => x.elementId))).toEqual(new Set([id]));
+    expect(new Set(part?.map((x) => x.elementId))).toEqual(new Set([id]));
+    expect(part?.length).toBeLessThan(whole?.length ?? 0);
+  });
+
+  it(`${P} 6: kóta k okraji celého kusu zanikne se smazaným kusem i v řezu domem`, () => {
+    const { f, id, other } = room();
+    const [cut] = f.run('section.create', { kind: 'section', points: [vec(-500, 800), vec(6500, 800)] });
+    f.run('pieceDrawing.create', { targetId: id });
+    f.run('pieceDrawing.create', { targetId: other });
+    const front = viewOf(
+      f,
+      Object.values(f.model.pieceDrawings).find((d) => d.targetId === other)!.id,
+      'front',
+    ).id;
+    const side = (edge: string) => ({ kind: 'side', elementId: other, side: edge });
+    const dims = [front, cut].flatMap((sectionId) =>
+      f.run('sectionDim.create', { sectionId, a: side('left'), b: side('right'), offset: -300 }),
+    );
+    expect(dims).toHaveLength(2);
+    expect(checkIntegrity(f.model).filter((i) => i.severity === 'error')).toEqual([]);
+    f.run('selection.delete', { cabinetIds: [other] });
+    expect(dims.filter((d) => f.model.sectionDims[d])).toEqual([]);
+    expect(checkIntegrity(f.model).filter((i) => i.severity === 'error')).toEqual([]);
   });
 });

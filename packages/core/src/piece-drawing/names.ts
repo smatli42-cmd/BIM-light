@@ -4,7 +4,7 @@ import { sameTypeIds } from '../furniture/type-marks.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
-import { PIECE_VIEW_SIDE_NAMES, type PieceDrawing, type PieceViewRef } from './types.ts';
+import { PIECE_VIEW_SIDE_NAMES, type PieceDrawing, type PieceViewRef, type PieceViewSide } from './types.ts';
 
 /** Označení a název kusu („A3 Pult“); prázdný řetězec = kus v modelu není. */
 export function pieceLabel(m: Model, targetId: Id): string {
@@ -57,3 +57,9 @@ export const pieceSections = (m: Model, drawingId: Id): (Section & { piece: Piec
 
 export const pieceViews3d = (m: Model, drawingId: Id) =>
   Object.values(m.views3d ?? {}).filter((v) => v.piece?.drawingId === drawingId);
+
+/** Pohledy výkresu celého kusu podle strany (víc řezů téhož druhu = poslední); kus bez výkresu nemá žádný. */
+export function pieceViewIds(m: Model, targetId: Id): Partial<Record<PieceViewSide, Id>> {
+  const d = drawingOfPiece(m, targetId);
+  return d ? Object.fromEntries(pieceSections(m, d.id).map((s) => [s.piece.side, s.id])) : {};
+}

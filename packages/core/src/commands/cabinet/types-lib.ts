@@ -27,7 +27,7 @@ const typeOf = (m: Model, id: Id): CabinetType =>
 
 /** Bez vazeb na tento projekt: sestava a její společný sokl, pohledy výkresu, ruční číslo. */
 function freeBody<T extends CabinetBody>(c: T): T {
-  const { shared: _s, drawing: _d, manualMark: _m, ...body } = c;
+  const { shared: _s, manualMark: _m, ...body } = c;
   return body as T;
 }
 

@@ -57,7 +57,7 @@ const FILE_GUIDE = [
 
 const DRAWING_GUIDE = [
   'Obrázek bez programu: drawing_render {viewId} nakreslí libovolný pohled – půdorys podlaží, řez / pohled, výkres',
-  'místnosti, výkaz / legenda; u nábytku pohledy z cabinet.createDrawingViews (id vrátí cabinet.drawing); path = úplná',
+  'místnosti, výkaz / legenda; u nábytku výkres kusu pieceDrawing.create (id pohledů vrátí pieceDrawing.list); path = úplná',
   'cesta .png / .svg pro uložení (existující cizí soubor jen s overwrite). Obrázkem zkontroluj tvar, čísla ber z dotazů.',
   'Výkres (list): sheet.place umístí na list půdorys, řez, výkres místnosti, výkaz i 3D pohled. Výkresy do PDF:',
   'command_run sheet.exportPdf {path: složka} – všechny, sheetIds nebo folderId; files, colors, layers. V připojeném',

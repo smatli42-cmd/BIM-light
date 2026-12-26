@@ -16,7 +16,6 @@
   "assembly.addMember",
   "assembly.addSharedPart",
   "assembly.create",
-  "assembly.createDrawingViews",
   "assembly.createRow",
   "assembly.deleteDims",
   "assembly.dissolve",

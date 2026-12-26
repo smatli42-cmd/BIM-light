@@ -19,8 +19,6 @@ export interface FurnitureAssembly {
   readonly name: string;
   /** Členové – atypy (skříně, stoly, paravany); pořadí označení se počítá z polohy. */
   readonly memberIds: readonly Id[];
-  /** Pohledy výkresu atypu sestavy (příkaz assembly.createDrawingViews). */
-  readonly drawing?: AssemblyDrawingRefs;
   /** Vlastní kóty editoru sestavy (připomínka k A5d 3, user-dims.ts); volitelné, bez SCHEMA_VERSION. */
   readonly dims?: readonly AssemblyDim[];
   /** Odkaz na položku knihovny Moje atypy (A5b); chybí = sestava vznikla v projektu. */
@@ -45,14 +43,6 @@ export interface AssemblyDim {
   readonly points: readonly { readonly x: number; readonly y: number }[];
   readonly offset: number;
   readonly refs?: readonly (AssemblyDimRef | null)[];
-}
-
-export interface AssemblyDrawingRefs {
-  readonly planViewId?: Id;
-  readonly frontId?: Id;
-  /** Řez každým členem: id člena → id řezu. */
-  readonly sectionIds?: Readonly<Record<Id, Id>>;
-  readonly legendId?: Id;
 }
 
 /**

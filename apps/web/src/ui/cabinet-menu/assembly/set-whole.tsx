@@ -70,7 +70,7 @@ function summary(x: Asm, id: AsmSetting): string {
       : 'společné pro všechny kusy';
   }
   if (id === 'poloha') return [a.mark, a.name].filter(Boolean).join(', ');
-  if (id === 'vykres') return 'kóty, výkres atypu, legenda, 3D';
+  if (id === 'vykres') return 'kóty, výkres kusu, legenda, 3D';
   if (id === 'vypisy') return 'dílce, kování, spotřebiče';
   return 'celá sestava';
 }

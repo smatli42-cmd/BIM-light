@@ -1,8 +1,9 @@
 // Recept scény výkresů V2 (návrh výkresových listů 3.3–3.7, výkres interiéru 4.7): dům, místnost, řez na sever,
 // výkres místnosti; složky D.1.1 a Atypy; výkres s půdorysem a řezem pod ním v projekční vazbě, výkres atypů
-// s výkresem místnosti a výkres atypu skříně (pohledy atypu nábytku). Jen příkazy z registru; polohu řezu spočítá jádro (snapDrawing = projekční vazba).
+// s výkresem místnosti a výkres kusu skříně (pohledy atypu nábytku). Jen příkazy z registru; polohu řezu spočítá jádro (snapDrawing = projekční vazba).
 import { vec } from '../geometry/index.ts';
 import { drawingRect } from '../sheet/layout.ts';
+import { pieceViewIds } from '../piece-drawing/names.ts';
 import { projectionTarget } from '../sheet/snap.ts';
 import { fillProjectInfo } from './scenes-vykresy.ts';
 import { titleBlocksRecipe } from './vykresy-v3-recept.ts';
@@ -66,8 +67,8 @@ export function sheetsScene(c: SampleContext) {
 }
 
 /**
- * Výkres atypu skříně (výkres pro truhláře): skříň v šatně, její pohledy atypu (cabinet.createDrawingViews –
- * půdorys s výřezem, pohled A, řez B) vedle sebe na A3; půdorys bez titulku, titulek pohledu A nad kresbou
+ * Výkres skříně (výkres pro truhláře): skříň v šatně, její výkres kusu (pieceDrawing.create –
+ * půdorys, čelo, řez) vedle sebe na A3; půdorys bez titulku, titulek čela nad kresbou
  * na střed s vlastním řádkem (připomínka k titulku).
  */
 function cabinetSheet(c: SampleContext, folderId: string): string | undefined {
@@ -84,19 +85,19 @@ function cabinetSheet(c: SampleContext, folderId: string): string | undefined {
     mark: 'A1',
     name: 'Šatní skříň',
   });
-  c.run('cabinet.createDrawingViews', { cabinetId });
-  const refs = c.model.cabinets[cabinetId as string]?.drawing;
-  if (!refs?.planViewId || !refs.frontId || !refs.sectionId) return undefined;
+  c.run('pieceDrawing.create', { targetId: cabinetId, sides: ['top', 'front', 'section'], scale: 25 });
+  const views = pieceViewIds(c.model, cabinetId as string);
+  if (!views.top || !views.front || !views.section) return undefined;
   const [sheetId] = c.run('sheet.place', {
     folderId,
-    source: { kind: 'view', id: refs.planViewId },
+    source: { kind: 'section', id: views.top },
     at: { x: 80, y: 200 },
   });
   const plan = c.model.sheets[sheetId as string]?.drawings[0];
   if (plan) c.run('sheet.setDrawingTitle', { sheetId, drawingId: plan.id, showTitle: false });
   const [front] = c.run('sheet.place', {
     sheetId,
-    source: { kind: 'section', id: refs.frontId },
+    source: { kind: 'section', id: views.front },
     at: { x: 200, y: 180 },
   });
   const box = front && c.model.sheets[sheetId as string]?.drawings.find((d) => d.id === front);
@@ -113,7 +114,7 @@ function cabinetSheet(c: SampleContext, folderId: string): string | undefined {
       pos: { x: r.w / 2, y: r.h + 4, align: 'center' },
     });
   }
-  c.run('sheet.place', { sheetId, source: { kind: 'section', id: refs.sectionId }, at: { x: 320, y: 180 } });
-  c.run('sheet.update', { sheetId, name: 'A1 Šatní skříň – výkres atypu' });
+  c.run('sheet.place', { sheetId, source: { kind: 'section', id: views.section }, at: { x: 320, y: 180 } });
+  c.run('sheet.update', { sheetId, name: 'A1 Šatní skříň – výkres kusu' });
   return sheetId as string;
 }

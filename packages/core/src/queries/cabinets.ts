@@ -1,6 +1,5 @@
 // Dotaz na skříně (návrh nábytku N1): poloha, rozměry, nastavení rolí a dílce – stejná data jako info box.
 // AI vidí totéž co UI (základ 15).
-import { ATYP_NOTES } from '../cabinet/atyp.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
 import { furnitureCatalog } from '../cabinet/catalog.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
@@ -151,39 +150,4 @@ export const furnitureCatalogQuery = defineQuery<{ search?: string }, unknown>({
   group: 'Nábytek',
   params: S.object({ search: { type: 'string', description: 'hledaný text' } }, []),
   run: (m: Model, p) => furnitureCatalog(m, p.search ?? ''),
-});
-
-export const cabinetDrawingQuery = defineQuery<{ cabinetId: string }, unknown>({
-  name: 'cabinet.drawing',
-  label: 'Výkres atypu skříně',
-  description:
-    'Pohledy výkresu atypu (cabinet.createDrawingViews): půdorys (planViewId), pohled A (frontId), řez B ' +
-    '(sectionId; sectionAt = poloha od levého konce, null = střed), další řezy sections [{id, name, mark, at}], legenda (legendId, výkaz – schedule.table), řetězové kóty pohledů (chains) a ustálené ' +
-    'poznámky (notes). Chybějící pohled = null.',
-  group: 'Nábytek',
-  params: S.object({ cabinetId: S.id }, ['cabinetId']),
-  run: (m: Model, p) => {
-    const c = m.cabinets?.[p.cabinetId];
-    if (!c) return null;
-    const r = c.drawing ?? {};
-    const ok = (id: string | undefined, rec: Readonly<Record<string, unknown>>) =>
-      id && rec[id] ? id : null;
-    const sec = (id: string | undefined) => {
-      const s = id ? m.sections[id] : undefined;
-      return s ? { id: s.id, name: s.name, mark: s.mark, chains: s.cabinetChains ?? false } : null;
-    };
-    return {
-      mark: c.mark,
-      planViewId: ok(r.planViewId, m.views),
-      front: sec(r.frontId),
-      section: sec(r.sectionId),
-      sectionAt: r.sectionAt ?? null,
-      sections: (r.sections ?? []).flatMap((x) => {
-        const s = sec(x.id);
-        return s ? [{ ...s, at: x.at }] : [];
-      }),
-      legendId: ok(r.legendId, m.schedules),
-      notes: ATYP_NOTES,
-    };
-  },
 });

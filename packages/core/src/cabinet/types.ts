@@ -308,7 +308,7 @@ export interface Cabinet {
   readonly fronts?: FrontNode;
   /** Posuvné dveře přes celé čelo (sliding.ts); mají přednost před čely přihrádek; chybí = bez nich. */
   readonly sliding?: SlidingDoors;
-  /** Vlastní kóty pohledů skříně (editor; později výkres atypu). */
+  /** Vlastní kóty pohledů skříně (editor). */
   readonly dims?: readonly CabinetDim[];
   /** Smazané automatické kóty (klíče z cabinetAutoDims, např. „čelo:dílce-š/side-l~bar:r:0“); obnoví cabinet.resetAutoDims. */
   readonly hiddenDims?: readonly string[];
@@ -321,8 +321,6 @@ export interface Cabinet {
   readonly graphicOverride?: GraphicEffect;
   /** Pořadí v půdorysu proti ostatnímu nábytku: vždy navrchu / vespod; chybí = podle výšky (plan-cover). */
   readonly planOrder?: PlanOrder;
-  /** Pohledy výkresu atypu (cabinet.createDrawingViews); odkaz bez cíle se ignoruje a založí znovu. */
-  readonly drawing?: CabinetDrawingRefs;
   /** Kování na dílcích (E4b): konzole, trny, háčky, věšáková lišta, úchyt zrcadla; chybí = žádné. */
   readonly fittings?: readonly CabinetFitting[];
   /** Profilové dílce (lišty z profilu po dráze, A3b, profile-part.ts); chybí = žádné. */
@@ -341,16 +339,4 @@ export interface Cabinet {
   readonly plinthShared?: boolean;
   /** Odkaz na položku knihovny Moje atypy (A5b); chybí = atyp vznikl v projektu. */
   readonly library?: AtypLibraryLink;
-}
-
-/** Odkazy skříně na pohledy výkresu atypu (N2a, STAV-nabytek 82). */
-export interface CabinetDrawingRefs {
-  readonly planViewId?: Id;
-  readonly frontId?: Id;
-  readonly sectionId?: Id;
-  /** Poloha řezu B od levého konce atypu (mm); chybí = střed šířky. */
-  readonly sectionAt?: number;
-  /** Další řezy (C, D …) s polohou od levého konce atypu (fronta-nalezu-2 PK2-5). */
-  readonly sections?: readonly { readonly id: Id; readonly at: number }[];
-  readonly legendId?: Id;
 }

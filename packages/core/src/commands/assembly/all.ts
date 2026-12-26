@@ -7,7 +7,6 @@ import {
   assemblySetName,
 } from './edit.ts';
 import { assemblyAddDim, assemblyDeleteDims, assemblySetDimValue } from './dims.ts';
-import { assemblyCreateDrawingViews } from './drawing.ts';
 import { assemblyCreateRow } from './row-create.ts';
 import { assemblySetMaterial } from './row-material.ts';
 import { assemblyAddCabinet, assemblyMoveMember, assemblySetSize } from './row-edit.ts';
@@ -29,7 +28,6 @@ export const ASSEMBLY_COMMANDS = [
   assemblyRemoveSharedPart,
   assemblySetName,
   assemblyDissolve,
-  assemblyCreateDrawingViews,
   assemblyAddDim,
   assemblyDeleteDims,
   assemblySetDimValue,

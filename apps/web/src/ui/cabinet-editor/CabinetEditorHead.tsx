@@ -1,6 +1,6 @@
 // Záhlaví editoru skříně podle R7 A: vlevo název velkého pohledu (skříň pojmenovává
-// panel vedle; bez panelu název skříně), vpravo Výkres atypu
-// a Další ▾ (Uložit do knihovny, Legenda dílců, Ukázat ve 3D projektu, Obnovit smazané dílce). Bez Hotovo –
+// panel vedle; bez panelu název skříně), vpravo
+// Další ▾ (Uložit do knihovny, Legenda dílců, Ukázat ve 3D projektu, Obnovit smazané dílce). Bez Hotovo –
 // změny platí hned. Záložky oken jsou v pruhu záložek nad oknem (revize R2).
 import { atypKindOf, type Cabinet } from '@bim-light/core';
 import { useState } from 'preact/hooks';

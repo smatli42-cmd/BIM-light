@@ -227,39 +227,27 @@ describe(`AI scénář: ${P} (pult knihovny)`, () => {
     expect(run('cabinet.list').ok).toBe(true);
   });
 
-  it(`${P} PK2-5: výkres atypu s polohou řezu B a dalším řezem přes zúžení`, () => {
+  it(`${P} PK2-5: výkres kusu s polohou řezu a dalším řezem přes zúžení`, () => {
     const { s, run, storeyId } = session();
-    const made = run('cabinet.create', {
-      storeyId,
-      point: { x: 0, y: 0 },
-      width: 2400,
-      depth: 600,
-      height: 1000,
-    });
+    const size = { width: 2400, depth: 600, height: 1000 };
+    const made = run('cabinet.create', { storeyId, point: { x: 0, y: 0 }, ...size });
     const cabinetId = (made.data as { created: string[] }).created[0] ?? '';
-    expect(run('cabinet.createDrawingViews', { cabinetId, sectionAt: 400, sections: [1900] }).ok).toBe(true);
-    type Sec = { id: string; mark: string; at?: number } | null;
-    const q = () =>
-      run('cabinet.drawing', { cabinetId }).data as {
-        section: Sec;
-        sectionAt: number | null;
-        sections: { id: string; mark: string; at: number }[];
-      };
-    const d = q();
-    expect(d.sectionAt).toBe(400);
-    expect(d.sections).toHaveLength(1);
-    expect(d.sections[0]?.at).toBe(1900);
-    expect(d.sections[0]?.mark).not.toBe(d.section?.mark);
-    const xOf = (id: string) => s.model.sections[id]?.points[0]?.x ?? NaN;
-    expect(xOf(d.section?.id ?? '')).toBeCloseTo(400, 0);
-    expect(xOf(d.sections[0]?.id ?? '')).toBeCloseTo(1900, 0);
-    // Posun řezu B a opakované volání: nic se nezdvojí.
-    expect(run('cabinet.createDrawingViews', { cabinetId, sectionAt: 600, sections: [1900] }).ok).toBe(true);
-    const e = q();
-    expect(e.section?.id).toBe(d.section?.id);
-    expect(xOf(e.section?.id ?? '')).toBeCloseTo(600, 0);
-    expect(e.sections).toHaveLength(1);
-    expect(run('cabinet.createDrawingViews', { cabinetId, sections: [3000] }).ok).toBe(false);
+    const drawn = run('pieceDrawing.create', { targetId: cabinetId, sides: ['front', 'section'] });
+    const drawingId = (drawn.data as { created: string[] }).created[0] ?? '';
+    type View = { sectionId: string; side: string; at: number | null };
+    const cuts = () =>
+      (run('pieceDrawing.list', { targetId: cabinetId }).data as { views: View[] }[])[0]?.views.filter(
+        (v) => v.side === 'section',
+      ) ?? [];
+    const first = cuts()[0]?.sectionId ?? '';
+    expect(run('pieceDrawing.setCut', { sectionId: first, at: 400 }).ok).toBe(true);
+    expect(run('pieceDrawing.addView', { drawingId, side: 'section', at: 1900 }).ok).toBe(true);
+    expect(cuts().map((v) => v.at)).toEqual([400, 1900]);
+    expect(cuts().map((v) => Math.round(s.model.sections[v.sectionId]?.points[0]?.x ?? NaN))).toEqual([
+      400, 1900,
+    ]);
+    expect(new Set(cuts().map((v) => s.model.sections[v.sectionId]?.mark)).size).toBe(2);
+    expect(run('pieceDrawing.setCut', { sectionId: first, at: 3000 }).ok).toBe(false);
   });
 
   it(`${P} PK2-4: ohýbaná deska po obrysu desky končí v polovině hrany (poměr i mm)`, () => {

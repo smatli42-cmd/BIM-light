@@ -16,7 +16,6 @@ export function cabinetBody(c: Cabinet) {
     manualMark: _mm,
     name: _n,
     library: _l,
-    drawing: _d,
     graphicOverride: _g,
     planOrder: _po,
     editorCut: _c,

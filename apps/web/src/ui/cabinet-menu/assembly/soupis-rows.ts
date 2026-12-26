@@ -88,7 +88,7 @@ export const SESTAVA: Readonly<Record<string, AsmPlace | readonly AsmPlace[]>> =
   'Název, výkres atypu, výpisy, uložit, rozpustit': [
     asmSet('nic', null, 'asm-size-width', 'asm-dissolve-panel', 'cm-words'),
     asmSet('nic', 'poloha', 'asm-name'),
-    asmSet('nic', 'vykres', 'asm-drawing', 'cm-fn-kota', 'cm-legend'),
+    asmSet('nic', 'vykres', 'piece-drawing-create', 'cm-fn-kota', 'cm-legend'),
     asmSet('nic', 'vypisy', 'asm-list-parts', 'asm-list-fittings', 'asm-list-appliances'),
     asmSet('nic', 'ulozit', 'asm-save-library'),
   ],

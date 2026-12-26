@@ -1,6 +1,6 @@
 // AI scénář – sestavy nábytku (navrh-atyp-nabytek-2 kap. 5 A5 body 1–4 a 6): kuchyňská linka jen JSON voláními –
 // čtyři skříňky do sestavy (assembly.create), horní krycí deska (assembly.addSharedPart), přejmenování, posun
-// sestavy výběrem členů a dílů, vyjmutí člena, výkres atypu sestavy a kontrola dotazem assembly.list.
+// sestavy výběrem členů a dílů, vyjmutí člena, výkres sestavy a kontrola dotazem assembly.list.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -37,7 +37,7 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('assembly.removeMember', { assemblyId: aid, memberIds: [ids[3]] });
     expect(list().members).toHaveLength(3);
 
-    const [plan] = c.ai.call<string[]>('assembly.createDrawingViews', { assemblyId: aid });
+    const [plan] = c.ai.call<string[]>('pieceDrawing.create', { targetId: aid });
     expect(plan).toBeTruthy();
   });
 });

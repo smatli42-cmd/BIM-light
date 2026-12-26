@@ -9,12 +9,14 @@ const cabAt = (f: ReturnType<typeof fixture>, x: number, y = 0, extra: object = 
   f.run('cabinet.create', { storeyId: f.storeyId, ...BOX, point: { x, y }, ...extra })[0] as string;
 
 describe('navrh-atyp-nabytek-2 3.11: kopie na podlaží a výkres kopie', () => {
-  it('základ 4: kopie skříně dostane vlastní výkres atypu', () => {
+  it('základ 4: upravená kopie skříně dostane vlastní výkres kusu', () => {
     const f = fixture();
     const id = cabAt(f, 0);
-    f.run('cabinet.createDrawingViews', { cabinetId: id });
+    f.run('pieceDrawing.create', { targetId: id });
     const [copy] = f.run('selection.copy', { cabinetIds: [id], vector: { x: 9000, y: 0 } });
-    expect(f.run('cabinet.createDrawingViews', { cabinetId: copy }).length).toBeGreaterThan(0);
+    f.run('cabinet.setCorpus', { cabinetId: copy, width: 700 });
+    f.run('pieceDrawing.create', { targetId: copy });
+    expect(Object.values(f.model.pieceDrawings).map((d) => d.targetId)).toEqual([id, copy]);
   });
   it('základ 4: sokl tažený na líc čel se zapíše', () => {
     const f = fixture();

@@ -1,5 +1,6 @@
 // Výkres pro truhláře (požadavek uživatele 2026-12-12): každou kresbu na výkrese jde oříznout a skrýt její
-// titulek. Ořez platí stejně pro půdorys, řez / pohled, výkres obkladu i pohledy atypu skříně; Zpět ho vrátí.
+// titulek. Ořez platí stejně pro půdorys, řez / pohled, výkres obkladu i výkres kusu; Zpět ho vrátí.
+import { pieceViewIds } from '../piece-drawing/names.ts';
 import { describe, expect, it } from 'vitest';
 import { houseEditor } from '../draw-cache/house.ts';
 import type { Primitive } from '../drawing/primitives.ts';
@@ -21,23 +22,23 @@ function setup() {
   return { h, run, m: (): Model => h.editor.model };
 }
 
-/** Všechny druhy kreseb: půdorys, řez, výkres obkladu a pohledy atypu skříně (půdorys s výřezem, A, B). */
+/** Všechny druhy kreseb: půdorys, řez, výkres obkladu a výkres kusu (půdorys, čelo, řez). */
 function sources(x: ReturnType<typeof setup>): SheetSource[] {
   const m = x.m();
   const room = Object.values(m.rooms ?? {})[0];
   const [elevationId] = x.run('roomElevation.create', { roomId: room?.id });
   const cabinet = Object.values(m.cabinets ?? {})[0];
-  x.run('cabinet.createDrawingViews', { cabinetId: cabinet?.id });
-  const atyp = x.m().cabinets[cabinet?.id ?? '']?.drawing ?? {};
-  const section = Object.values(x.m().sections).find((s) => s.id !== atyp.frontId && s.id !== atyp.sectionId);
+  x.run('pieceDrawing.create', { targetId: cabinet?.id });
+  const piece = pieceViewIds(x.m(), cabinet?.id ?? '');
+  const section = Object.values(x.m().sections).find((s) => !s.piece);
   const [planId] = x.run('organizer.addView', { source: { kind: 'storey', id: Object.keys(m.storeys)[0] } });
   return [
     { kind: 'view', id: planId ?? '' },
     { kind: 'section', id: section?.id ?? '' },
     { kind: 'roomElevation', id: elevationId ?? '' },
-    { kind: 'view', id: atyp.planViewId ?? '' },
-    { kind: 'section', id: atyp.frontId ?? '' },
-    { kind: 'section', id: atyp.sectionId ?? '' },
+    { kind: 'section', id: piece.top ?? '' },
+    { kind: 'section', id: piece.front ?? '' },
+    { kind: 'section', id: piece.section ?? '' },
   ];
 }
 

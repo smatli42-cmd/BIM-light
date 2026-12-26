@@ -1,4 +1,5 @@
 // Kresba, tělesa a příkazy skříně v krajních případech (revize 2026-12-24 RN-78 až RN-88).
+import { pieceViewIds } from '../piece-drawing/names.ts';
 import { expect, it } from 'vitest';
 import { bentPath } from './bent-board.ts';
 import { boardLabelAt } from './board-label.ts';
@@ -109,8 +110,8 @@ it('STAV-nabytek (revize 2026-12-24): značka skla končí pod šikminou', () =>
 it('STAV-nabytek (revize 2026-12-24): popiska rámových dvířek píše materiál vlysu', () => {
   const { f, id, c, run } = cab({ doors: 1 });
   run('cabinet.setFrontStyle', { path: [], template: 'ramove-dub' });
-  run('cabinet.createDrawingViews');
-  const sid = f.model.cabinets[id]!.drawing!.frontId!;
+  f.run('pieceDrawing.create', { targetId: id });
+  const sid = pieceViewIds(f.model, id).front!;
   const fr = effectiveFrame(f.model.sectionPresets, f.model.sections[sid]!);
   const d = c().boards.find((b) => b.role === 'door')!;
   const s = cabinetSolids(f.model, c()).find((x) => x.boardId === d.id)!;

@@ -122,21 +122,13 @@ const LOW: Readonly<Record<SlopeLow, SlopeLow>> = {
   back: 'back',
 };
 
-/** Ruční šikmina, řez editoru a polohy řezů výkresu (od levého konce) v zrcadle. */
+/** Ruční šikmina a řez editoru (od levého konce) v zrcadle. */
 function mirrorSettings(c: Cabinet): Partial<Cabinet> {
   const m = c.slope?.manual;
   const { dx } = cabinetBox(c);
-  const d = c.drawing;
   return {
     ...(m && c.slope && { slope: { ...c.slope, manual: { ...m, low: LOW[m.low] } } }),
     ...(c.editorCut !== undefined && { editorCut: dx - c.editorCut }),
-    ...(d && {
-      drawing: {
-        ...d,
-        ...(d.sectionAt !== undefined && { sectionAt: dx - d.sectionAt }),
-        ...(d.sections && { sections: d.sections.map((x) => ({ ...x, at: dx - x.at })) }),
-      },
-    }),
   };
 }
 

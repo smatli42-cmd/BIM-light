@@ -174,7 +174,7 @@ export const CABINET_ITEMS = [
     description:
       'Pohled a řez: kroužek pod konci nastavitelné police (leží na kolících v řadě děr po 32 mm) – ' +
       'odliší ji od pevné, konstrukční police. Za zavřenými dvířky se nekreslí. Výchozí jen v jemné ' +
-      'podrobnosti (editor skříně, výkres atypu).',
+      'podrobnosti (editor skříně, výkres kusu).',
     views: ['section', 'elevation'],
     line: 'projection',
     defaults: {
@@ -252,7 +252,7 @@ export const CABINET_ITEMS = [
     label: 'Řez nábytkem tlustou čarou',
     description:
       'Řez (STAV-interier 7): obrys proříznutých dílců perem řezu. Vypnuto = perem pohledu, tence ' +
-      '(výkres atypu – pokyn uživatele 2026-12-12).',
+      '(výkres kusu – pokyn uživatele 2026-12-12).',
     views: ['section'],
     line: 'cut',
     defaults: IN('coarse', 'medium', 'fine'),

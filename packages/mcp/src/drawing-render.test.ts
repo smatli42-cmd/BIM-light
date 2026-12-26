@@ -20,11 +20,11 @@ const json = (r: McpResult) => parse<Record<string, unknown>>(r);
 const run = <T>(b: Bridge, name: string, args: Record<string, unknown>) =>
   parse<T>(b.callTool('command_run', { name, args }));
 
-interface Drawing {
-  planViewId: string;
-  front: { id: string };
-  section: { id: string };
-  legendId: string;
+interface Views {
+  readonly top: string;
+  readonly front: string;
+  readonly section: string;
+  readonly legend: string;
 }
 
 function counter() {
@@ -33,15 +33,22 @@ function counter() {
   const b = new Bridge();
   b.callTool('project_open', { path: `${d}/pult.bim`, create: true, sample: 'a3d' });
   const id = run<{ id: string }[]>(b, 'cabinet.list', {})[0]!.id;
-  run(b, 'cabinet.createDrawingViews', { cabinetId: id });
-  const v = run<Drawing>(b, 'cabinet.drawing', { cabinetId: id });
+  run(b, 'pieceDrawing.create', { targetId: id });
+  const list = run<{ views: { side: string; sectionId: string }[] }[]>(b, 'pieceDrawing.list', {
+    targetId: id,
+  });
+  const views = Object.fromEntries(list[0]?.views.map((x) => [x.side, x.sectionId]) ?? []);
+  const legend = run<{ created: string[] }>(b, 'schedule.create', {
+    ...{ source: 'cabinet-parts', name: 'Pult recepce – legenda' },
+  }).created[0];
+  const v = { ...views, legend } as unknown as Views;
   return { b, dir: d.replace(/\\/g, '/'), v };
 }
 
 describe(P, () => {
-  it(`${P}: půdorys, pohled A, řez B i legenda pultu jako PNG s popisem`, () => {
+  it(`${P}: půdorys, čelo, řez i legenda pultu jako PNG s popisem`, () => {
     const { b, v } = counter();
-    const ids = [v.planViewId, v.front.id, v.section.id, v.legendId];
+    const ids = [v.top, v.front, v.section, v.legend];
     const kinds = ids.map((viewId) => {
       const r = b.callTool('drawing_render', { viewId, width: 800 });
       const img = r.content.find((c) => c.type === 'image');
@@ -50,22 +57,22 @@ describe(P, () => {
       expect(info['caption']).toMatch(/Pult recepce|P1/);
       return info['kind'];
     });
-    expect(kinds).toEqual(['view', 'section', 'section', 'schedule']);
+    expect(kinds).toEqual(['section', 'section', 'section', 'schedule']);
   });
 
   it(`${P}: path uloží PNG nebo SVG; špatná cesta a neznámé id = chyba`, () => {
     const { b, dir, v } = counter();
-    const png = `${dir}/pohled-A.png`;
-    const r = b.callTool('drawing_render', { viewId: v.front.id, path: png });
+    const png = `${dir}/celo.png`;
+    const r = b.callTool('drawing_render', { viewId: v.front, path: png });
     expect(json(r)['saved']).toBe(png);
     expect(isPng(readFileSync(png))).toBe(true);
     b.callTool('command_run', {
       name: 'drawing.render',
-      args: { viewId: v.section.id, path: `${dir}/rez.svg` },
+      args: { viewId: v.section, path: `${dir}/rez.svg` },
     });
     expect(readFileSync(`${dir}/rez.svg`, 'utf8')).toMatch(/^<svg/);
-    expect(b.callTool('drawing_render', { viewId: v.front.id, path: 'pohled.png' }).isError).toBe(true);
-    expect(b.callTool('drawing_render', { viewId: v.front.id, path: `${dir}/a.jpg` }).isError).toBe(true);
+    expect(b.callTool('drawing_render', { viewId: v.front, path: 'pohled.png' }).isError).toBe(true);
+    expect(b.callTool('drawing_render', { viewId: v.front, path: `${dir}/a.jpg` }).isError).toBe(true);
     expect(existsSync(`${dir}/a.jpg`)).toBe(false);
     expect(b.callTool('drawing_render', { viewId: 'nic' }).isError).toBe(true);
     expect(b.callTool('drawing_render', {}).isError).toBe(true);
@@ -73,6 +80,6 @@ describe(P, () => {
 
   it(`${P}: pokyny serveru zmiňují drawing_render pro nábytek a pohledy`, () => {
     expect(GUIDES.vykresy.text).toMatch(/drawing_render \{viewId\}/);
-    expect(GUIDES.vykresy.text).toMatch(/cabinet\.createDrawingViews/);
+    expect(GUIDES.vykresy.text).toMatch(/pieceDrawing\.create/);
   });
 });

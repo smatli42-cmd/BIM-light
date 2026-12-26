@@ -1,6 +1,6 @@
 // Testovací scéna „pult knihovny“ (fronta-nalezu-2 PK-5, PK-7, PK-8, PK2-4, PK2-5): vymyšlený obslužný pult
 // knihovny – volná deska ve tvaru L bez skříní pod ní na ocelových trojúhelníkových konzolách, ohýbaná clona
-// jen přes část čela, kontejner s nestejnými zásuvkami na kolečkách a výkres atypu se dvěma řezy.
+// jen přes část čela, kontejner s nestejnými zásuvkami na kolečkách a výkres kusu se dvěma řezy.
 // Jen příkazy z registru.
 import { vec } from '../geometry/index.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -16,8 +16,8 @@ export const PULT_KNIHOVNA_SCENE: Sample = {
     'Obslužný pult knihovny P2 (vymyšlené rozměry): volná pracovní deska L (cabinet.createTop) bez skříní ' +
     'pod ní na dvou ocelových konzolách (trojúhelník, ocel lakovaná černá), clona čela z ohýbané desky jen ' +
     'mezi 300 a 2 100 mm hrany (follow › fromLength / toLength). Kontejner K2: zásuvky 2 : 1 : 1 jedním ' +
-    'příkazem (setSpace › drawerHeights) a 4 kolečka pod dnem (addFitting › caster). Výkres atypu má řez ' +
-    'B u konzoly a řez C přes rameno L (createDrawingViews › sectionAt, sections).',
+    'příkazem (setSpace › drawerHeights) a 4 kolečka pod dnem (addFitting › caster). Výkres kusu má řez ' +
+    'A u konzoly a řez B přes rameno L (pieceDrawing.addView › at).',
   build(c) {
     c.run('wall.chain', {
       storeyId: c.storeyId,
@@ -52,7 +52,8 @@ export const PULT_KNIHOVNA_SCENE: Sample = {
       ...{ z: -600, height: 580, thickness: 18 },
       name: 'clona čela',
     });
-    c.run('cabinet.createDrawingViews', { cabinetId: id, sectionAt: 300, sections: [2100] });
+    const [drawingId] = c.run('pieceDrawing.create', { targetId: id, sides: ['top', 'front'] });
+    for (const at of [300, 2100]) c.run('pieceDrawing.addView', { drawingId, side: 'section', at });
     pedestal(c);
   },
 };

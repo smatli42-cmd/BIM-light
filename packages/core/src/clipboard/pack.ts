@@ -112,11 +112,9 @@ function seed(source: Model, items: ReadonlySet<Id>): Model {
     const leaves = leafMembers(source, g.id);
     if (leaves.length && leaves.every((id) => items.has(id))) m = put(m, 'groups', g);
   }
-  // Sestava nábytku jde celá (všichni členové ve výběru), stejně jako u kopie v projektu; výkres zůstane originálu.
+  // Sestava nábytku jde celá (všichni členové ve výběru), stejně jako u kopie v projektu.
   for (const a of Object.values(source.furnitureAssemblies)) {
-    const { drawing: _drawing, ...rest } = a;
-    if (a.memberIds.length && a.memberIds.every((id) => items.has(id)))
-      m = put(m, 'furnitureAssemblies', rest);
+    if (a.memberIds.length && a.memberIds.every((id) => items.has(id))) m = put(m, 'furnitureAssemblies', a);
   }
   for (const s of Object.values(source.storeys)) if (buildings.has(s.buildingId)) m = put(m, 'storeys', s);
   for (const b of buildings) if (source.buildings[b]) m = put(m, 'buildings', source.buildings[b]);

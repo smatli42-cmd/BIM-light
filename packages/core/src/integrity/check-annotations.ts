@@ -27,8 +27,8 @@ function checkDimRef(r: Report, o: Owner, field: string, ref: DimRef): void {
 
 function checkLevelRef(r: Report, o: Owner, field: string, ref: LevelRef): void {
   if (ref.kind === 'storey') r.ref(o, `${field}.storeyId`, 'storeys', req(ref.storeyId));
-  else if (ref.kind === 'edge' || ref.kind === 'layer')
-    r.element(o, `${field}.elementId`, req(ref.elementId));
+  else if (ref.kind === 'edge') wholePiece(r, o, field, req(ref.elementId));
+  else if (ref.kind === 'layer') r.element(o, `${field}.elementId`, req(ref.elementId));
   else if (ref.kind === 'opening') r.ref(o, `${field}.openingId`, 'openings', req(ref.openingId));
   else if (ref.kind === 'draft') r.ref(o, `${field}.draftId`, 'drafts', req(ref.draftId));
   else if (ref.kind === 'terrainMark')
@@ -56,7 +56,13 @@ function checkSectionRef(r: Report, o: Owner, field: string, ref: SectionDimRef)
   if (ref.kind !== 'side') return checkLevelRef(r, o, field, ref);
   if (ref.side === 'draft') r.ref(o, `${field}.elementId`, 'drafts', req(ref.elementId));
   else if (ref.boardId) checkBoard(r, o, field, ref.elementId, ref.boardId, 'elementId');
-  else r.element(o, `${field}.elementId`, req(ref.elementId));
+  else wholePiece(r, o, field, req(ref.elementId));
+}
+
+/** Prvek stavby, nebo celý kus nábytku (kóta k jeho okraji ve výkresu kusu). */
+function wholePiece(r: Report, o: Owner, field: string, id: string): void {
+  const { cabinets, items, worktops } = r.model;
+  if (!cabinets[id] && !items[id] && !worktops[id]) r.element(o, `${field}.elementId`, id);
 }
 
 function checkDimensions(r: Report): void {

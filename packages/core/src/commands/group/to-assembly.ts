@@ -14,7 +14,7 @@ export const groupToAssembly = defineCommand<{ groupId: Id }>({
   label: 'Převést na sestavu',
   description:
     'Skupinu, jejíž členové jsou jen nábytek (skříně, stoly, volné a pracovní desky), převede na sestavu ' +
-    'nábytku se stejným názvem (editor sestavy, společné díly, výkres atypu, knihovna). Skupina zanikne, ' +
+    'nábytku se stejným názvem (editor sestavy, společné díly, výkres kusu, knihovna). Skupina zanikne, ' +
     'prvky stojí. Vnořená skupina se v nadřazené skupině nahradí sestavou. Propojená instance se převede sama – propojení zaniká. Vrací id sestavy.',
   group: 'Skupiny',
   params: S.object({ groupId: S.id }, ['groupId']),

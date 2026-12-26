@@ -56,13 +56,13 @@ describe('revize nábytku / RN-52: typ skříně nenese vazby na projekt', () =>
     expect(c(n).boards.some((b) => b.role === 'plinth')).toBe(true);
   });
 
-  it('vložená skříň si nebere pohledy výkresu původní skříně', () => {
-    const { f, cab, c, place } = setup();
+  it('vložená skříň z knihovny nezdvojí výkres kusu původní skříně', () => {
+    const { f, cab, place } = setup();
     const id = cab(0);
-    f.run('cabinet.createDrawingViews', { cabinetId: id });
-    expect(c(id).drawing).toBeDefined();
+    f.run('pieceDrawing.create', { targetId: id });
     const n = place(f.run('cabinetType.save', { cabinetId: id, name: 'X' })[0]);
-    expect(c(n).drawing).toBeUndefined();
+    expect(f.model.cabinets[n!]).toBeDefined();
+    expect(Object.values(f.model.pieceDrawings).map((d) => d.targetId)).toEqual([id]);
   });
 });
 

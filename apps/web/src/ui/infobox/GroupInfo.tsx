@@ -79,7 +79,7 @@ function ToAssembly({ s, groupId }: { s: Session; groupId: Id }) {
     <button
       class="primary"
       data-testid="group-to-assembly"
-      title="Skupina je jen nábytek: nábytková sestava má editor nábytku, společné díly, výkres atypu a knihovnu"
+      title="Skupina je jen nábytek: nábytková sestava má editor nábytku, společné díly, výkres kusu a knihovnu"
       onClick={run}
     >
       Převést na nábytkovou sestavu

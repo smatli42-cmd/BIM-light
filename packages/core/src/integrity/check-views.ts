@@ -86,5 +86,10 @@ export function checkViews(r: Report, anyId: ReadonlySet<Id>): void {
     s.filter.storeyIds.forEach((id, i) => r.ref(o, `filter.storeyIds[${i}]`, 'storeys', id));
     r.ref(o, 'filter.viewId', 'views', s.filter.viewId);
   });
+  each(r, 'pieceDrawings', (d, o) => {
+    const furniture = ['cabinets', 'items', 'worktops'] as const;
+    r.ref(o, 'targetId', [...furniture, 'furnitureAssemblies'], req(d.targetId));
+    d.parts?.forEach((p, i) => r.ref(o, `parts[${i}].id`, furniture, req(p.id)));
+  });
   checkDisplay(r);
 }

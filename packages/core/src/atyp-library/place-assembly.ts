@@ -12,6 +12,7 @@ import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import { relinkPieces } from '../furniture/label.ts';
+import { relinkPieceDrawings } from '../piece-drawing/relink.ts';
 import { nextFurnitureMark } from '../furniture/marks.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { rotationAbout, type Similarity } from '../group/placement.ts';
@@ -69,7 +70,6 @@ interface Attach {
   readonly storeyId: Id;
   readonly status: Status;
   readonly variant: FurnitureAssembly['variant'];
-  readonly drawing?: FurnitureAssembly['drawing'];
   /** Vlastní kóty staré sestavy na nových kusech (aktualizace). */
   readonly dims?: FurnitureAssembly['dims'];
 }
@@ -127,7 +127,6 @@ function attach(m: Model, pkg: ClipPackage, p: Pasted, o: Attach, meta: Meta): M
     variant: o.variant,
     memberIds: src.memberIds.map((x) => map.get(x) ?? '').filter(Boolean),
     ...((src.dims || dims.length > 0) && { dims }),
-    ...(o.drawing && { drawing: o.drawing }),
     library: libraryLink(meta),
   };
   const out = { ...m, cabinets, items, worktops };
@@ -183,11 +182,8 @@ function removeAssembly(m: Model, a: FurnitureAssembly): Model {
   const keep = <T extends { id: Id }>(rec: Record<Id, T>, gone: (x: T) => boolean) =>
     Object.fromEntries(Object.entries(rec).filter(([, x]) => !gone(x)));
   const { [a.id]: _a, ...furnitureAssemblies } = m.furnitureAssemblies;
-  // Řezy starých kusů (výkres sestavy) zaniknou s nimi; kóty v nich smaže followAll jako u smazání.
-  const cuts = new Set(Object.values(a.drawing?.sectionIds ?? {}));
   return {
     ...m,
-    sections: keep(m.sections, (s) => cuts.has(s.id)),
     cabinets: keep(m.cabinets, (c) => pieces.has(c.id)),
     items: keep(m.items, (it) => {
       return isHostedBy(it, pieces) || isHostedBy(it, tops);
@@ -228,10 +224,8 @@ export function updateAssembly(
   };
   const p = pasteFlat(removeAssembly(model, old), pkg, old.storeyId, v, ctx);
   const rotated = turned(p, rotationAbout(to.position, to.angle - from.angle), ctx);
-  const drawing = old.drawing && { ...old.drawing, sectionIds: {} };
-  const o = { ...old, ...(drawing && { drawing }) };
   // Popisky a kóty přidané v projektu přejdou na protějšky starých kusů (co knihovna neví, aktualizace nemaže).
   const map = replacedPieces(model, old, pkg, p);
-  const out = attach(rotated, pkg, p, { ...o, dims: dimsOnCopies(old, map) }, meta);
-  return { model: relinkPieces(out, map), created: [...p.created] };
+  const out = attach(rotated, pkg, p, { ...old, dims: dimsOnCopies(old, map) }, meta);
+  return { model: relinkPieceDrawings(relinkPieces(out, map), map), created: [...p.created] };
 }

@@ -1,9 +1,9 @@
 // Stůl na míru a doplňky (navrh-atyp-nabytek-2 kap. 5 A4, příklady 1–5; Rozhodl Code docs/STAV-nabytek-atyp.md A4).
+import { pieceViewIds } from '../piece-drawing/names.ts';
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { fixture } from '../testing/fixture.ts';
-import { drawView } from '../view/draw-view.ts';
 import { cabinetFittings } from './handles.ts';
 import { cabinetParts } from './parts.ts';
 import { itemSolids } from '../item/solids.ts';
@@ -137,15 +137,15 @@ describe(`${P} – výpis`, () => {
   });
 });
 
-describe(`${P} – výkres atypu stolu`, () => {
-  it(`${P} 5: výkres atypu stolu – půdorys, pohled A a řez B, v pohledu deska i podnož`, () => {
-    const { f, id, c } = table();
-    f.run('cabinet.createDrawingViews', { cabinetId: id });
-    const r = c().drawing!;
-    expect([r.planViewId, r.frontId, r.sectionId].every(Boolean)).toBe(true);
-    const plan = drawView(f.model, r.planViewId!).primitives;
+describe(`${P} – výkres stolu`, () => {
+  it(`${P} 5: výkres kusu stolu – půdorys, čelo a řez, v pohledu deska i podnož`, () => {
+    const { f, id } = table();
+    f.run('pieceDrawing.create', { targetId: id });
+    const r = pieceViewIds(f.model, id);
+    expect([r.top, r.front, r.section].every(Boolean)).toBe(true);
+    const plan = drawSection(f.model, r.top!).primitives;
     expect(plan.some((p) => p.source.elementId === id)).toBe(true);
-    const front = drawSection(f.model, r.frontId!).primitives;
+    const front = drawSection(f.model, r.front!).primitives;
     expect(front.filter((p) => p.source.elementId === id).length).toBeGreaterThan(4);
   });
 });

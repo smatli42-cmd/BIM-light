@@ -1,4 +1,4 @@
-// Řetězové automatické kóty skříně po dílcích (výkres atypu, STAV-nabytek 82): volba pohledu / řezu
+// Řetězové automatické kóty skříně po dílcích (výkres kusu, STAV-nabytek 82): volba pohledu / řezu
 // `cabinetChains` (výchozí vypnuto – rozhodnutí uživatele 2026-12-11 – 5 a koordinátora 2026-12-12).
 // 1. řada: hrany dílců korpusu (boky, příčky, dno, police, strop, sokl); 2. řada: čela – u stejného dělení
 // (všechna čela stejně široká / vysoká) text „1/n“ místo čísla, jako ve vzoru výkresu uživatele (3a).

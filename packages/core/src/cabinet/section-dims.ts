@@ -91,7 +91,7 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains
   const [u0, u1] = [Math.min(...rs.map((r) => r.u0)), Math.max(...rs.map((r) => r.u1))];
   const [z0, z1] = [Math.min(...rs.map((r) => r.z0)), Math.max(...rs.map((r) => r.z1))];
   const row = (n: number) => n * CABINET_DIM_ROW_MM * scale;
-  // Volba pohledu: i řetězy po dílcích a čelech (výkres atypu, section-chains.ts).
+  // Volba pohledu: i řetězy po dílcích a čelech (výkres kusu, section-chains.ts).
   const role = new Map(c.boards.map((b) => [b.id, b.role]));
   const parts = boards.flatMap((x) => {
     const r = role.get(x.id);

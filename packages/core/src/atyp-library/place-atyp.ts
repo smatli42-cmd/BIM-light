@@ -89,7 +89,7 @@ export function updateAtyp(
   const old = model.cabinets[cabinetId] ?? fail('not-found', `Atyp ${cabinetId} neexistuje`);
   const gone = new Set(hostedIn(model, new Set([old.id])));
   const p = paste(model, pkg, old.storeyId, ctx);
-  const { drawing: _d, shared: _s, manualMark: _m, ...body } = p.cabinet;
+  const { shared: _s, manualMark: _m, ...body } = p.cabinet;
   const c: Cabinet = {
     ...body,
     id: old.id,
@@ -101,7 +101,6 @@ export function updateAtyp(
     elevation: old.elevation,
     mark: old.mark,
     ...(old.manualMark && { manualMark: true }),
-    ...(old.drawing && { drawing: old.drawing }),
     ...(old.shared && { shared: old.shared }),
     // Vlastní kóty a zobrazení nejsou obsah atypu (cabinet/body.ts) – v projektu zůstanou.
     ...(old.dims && { dims: dimsOnUpdated(old, p.cabinet) }),

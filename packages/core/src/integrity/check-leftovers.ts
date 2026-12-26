@@ -1,7 +1,6 @@
 // Celistvost – neškodné zbytky (varování): odkaz na smazaný prvek, bez kterého záznam dál funguje. Značka původu
 // (schodiště, které kótu vytvořilo; kresba, ze které je obrys stupně) nebo vazba, po jejímž zániku platí uložený
 // bod či text. Chyba to není – podle chyb se kopie mezi podlažími a projekty odmítá (transform/storey-relink.ts).
-// Výkresy skříně a sestavy (`drawing`) tu nejsou: smazaný pohled nebo legendu příkaz založí znovu.
 import type { Id } from '../ids/index.ts';
 import { faceOf } from '../item/mount-types.ts';
 import { each, type Report } from './report.ts';

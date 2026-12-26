@@ -1,18 +1,20 @@
-// Testovací scéna výkresu atypu N2a (STAV-nabytek 82): skříň A14 podle vzoru výkresu uživatele (3a) a její
-// pohledy atypu – půdorys s výřezem, pohled A se siluetou a řetězovými kótami, řez B, legenda.
+// Testovací scéna výkresu skříně (STAV-nabytek 82): skříň A14 podle vzoru výkresu uživatele (3a) a její výkres kusu –
+// půdorys, čelo s řetězovými kótami, bok, řez – a legenda dílců.
 import { vec } from '../geometry/index.ts';
+import { pieceViewIds } from '../piece-drawing/names.ts';
+import { cabinetLegendDef } from '../schedule/source-cabinets.ts';
 import { attic, cabinetAt } from './scenes-nabytek.ts';
 import type { Sample } from './types.ts';
 
 export const ATYP_SCENE: Sample = {
   key: 'atyp',
-  title: 'Výkres atypu skříně N2a – půdorys s výřezem, pohled A, řez B, legenda, silueta',
+  title: 'Výkres skříně v podkroví – půdorys, čelo, řez a legenda',
   kind: 'scena',
   date: '2026-12-12',
   description:
     'Skříň A14 (820 × 1500 × 280, sokl 80, dvě police, dvoukřídlá dvířka) u štítové zdi podkroví a její výkres ' +
-    'atypu ve složce Atypy: „A14 – půdorys“ (výřez 1 : 25 se značkami A a B), „A14 – pohled A“ (čelo se ' +
-    'siluetou člověka, kóty po dílcích a „1/2“ u dvířek), „A14 – řez B“ a „A14 – legenda“.',
+    'kusu (Obsah › Výkresy kusů): půdorys, čelo s kótami po dílcích a „1/2“ u dvířek, bok a řez – jen skříň, bez ' +
+    'okolí. Vedle „A14 – legenda“ s dílci této skříně.',
   build(c) {
     attic(c);
     const [id] = cabinetAt(c, vec(600, 2500), {
@@ -25,8 +27,9 @@ export const ATYP_SCENE: Sample = {
       mark: 'A14',
       name: 'Úložná skříň',
     });
-    c.run('cabinet.createDrawingViews', { cabinetId: id });
-    const front = c.model.cabinets?.[id as string]?.drawing?.frontId;
+    c.run('pieceDrawing.create', { targetId: id });
+    const front = pieceViewIds(c.model, id as string).front;
     if (front) c.run('cabinet.setViewChains', { sectionId: front, chains: true });
+    c.run('schedule.create', { ...cabinetLegendDef('A14 – legenda'), filter: { cabinetIds: [id] } });
   },
 };

@@ -29,7 +29,7 @@ export const hostedIn = (m: Model, ids: ReadonlySet<Id>): Id[] =>
 
 /** Skříň bez čísla projektu, odkazu na pohledy výkresu a knihovnu (sama jde bez vazby společného dílu a se svým soklem). */
 function plain(c: Cabinet, keepShared: boolean): Cabinet {
-  const { drawing: _d, library: _l, manualMark: _m, shared, ...body } = keepShared ? c : withOwnPlinth(c);
+  const { library: _l, manualMark: _m, shared, ...body } = keepShared ? c : withOwnPlinth(c);
   const rest = { ...body, mark: '' };
   return keepShared && shared ? { ...rest, shared } : rest;
 }
@@ -68,7 +68,7 @@ export const worktopsOn = (m: Model, ids: ReadonlySet<Id>): Id[] =>
 
 /** Sestava v balíčku bez čísla projektu, pohledů výkresu a odkazu na knihovnu. */
 function plainAssembly(a: FurnitureAssembly): FurnitureAssembly {
-  const { drawing: _d, library: _l, ...rest } = a;
+  const { library: _l, ...rest } = a;
   return { ...rest, mark: '' };
 }
 

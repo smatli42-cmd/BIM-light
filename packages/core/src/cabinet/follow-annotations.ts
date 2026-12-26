@@ -7,7 +7,16 @@ import { boardPointZ, hasDimPart } from './board-points.ts';
 import type { Model } from '../model/types.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
 
-function lost(m: Model, r: LevelRef | SectionDimRef): boolean {
+/** Kóta k okraji celého kusu nábytku, který příkaz smazal. */
+function pieceGone(b: Model, m: Model, r: LevelRef | SectionDimRef): boolean {
+  if (r.kind !== 'edge' && r.kind !== 'side') return false;
+  return (['cabinets', 'items', 'worktops'] as const).some(
+    (k) => !!b[k]?.[r.elementId] && !m[k]?.[r.elementId],
+  );
+}
+
+function lost(b: Model, m: Model, r: LevelRef | SectionDimRef): boolean {
+  if (pieceGone(b, m, r)) return true;
   const [cabinetId, boardId] =
     r.kind === 'board'
       ? [r.cabinetId, r.boardId]
@@ -26,10 +35,10 @@ const keep = <T extends { readonly id: string }>(rec: Readonly<Record<string, T>
 
 /** Smaže kóty, jejichž skříň nebo dílec už neexistuje (jen když se skříně změnily). */
 export function followCabinetAnnotations(before: Model, m: Model): Model {
-  if (before.cabinets === m.cabinets) return m;
-  const levelDims = keep(m.levelDims, (d) => lost(m, d.ref));
-  const planLevelDims = keep(m.planLevelDims, (d) => lost(m, d.ref));
-  const sectionDims = keep(m.sectionDims, (d) => lost(m, d.a) || lost(m, d.b));
+  if (before.cabinets === m.cabinets && before.items === m.items && before.worktops === m.worktops) return m;
+  const levelDims = keep(m.levelDims, (d) => lost(before, m, d.ref));
+  const planLevelDims = keep(m.planLevelDims, (d) => lost(before, m, d.ref));
+  const sectionDims = keep(m.sectionDims, (d) => lost(before, m, d.a) || lost(before, m, d.b));
   const next =
     levelDims === m.levelDims && planLevelDims === m.planLevelDims && sectionDims === m.sectionDims
       ? m

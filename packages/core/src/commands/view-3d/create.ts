@@ -42,7 +42,7 @@ export const view3dCreate = defineCommand<Params>({
     'Vytvoří uložený 3D pohled s názvem. fromViewId = kopie nastavení jiného 3D pohledu (Uložit jako nový ' +
     'pohled), styleId = styl (výchozí styl prvního pohledu), storeyIds = zobrazená podlaží (null = všechna), ' +
     'sectionBox = ořezový kvádr v mm (null = bez ořezu), elementIds = ukázat jen tyto prvky (skříň nebo atyp ' +
-    'pro výkres atypu), openCabinets = skříně s otevřenými dvířky, camera = kamera jako view3d.setCamera ' +
+    'z výběru; 3D k výkresu kusu založí pieceDrawing.create › view3d), openCabinets = skříně s otevřenými dvířky, camera = kamera jako view3d.setCamera ' +
     '(např. { direction: "south-east", projection: "axonometric" }).',
   group: 'Zobrazení',
   params: S.object(

@@ -54,8 +54,7 @@ function copyOne(m: Model, map: Map<Id, Id>, ctx: CommandContext, t?: Similarity
   for (const [from, id] of remap) {
     const a = m.furnitureAssemblies[from];
     if (!a) continue;
-    // Výkres patří originálu – kopie dostane vlastní pohledy příkazem assembly.createDrawingViews.
-    const { drawing: _drawing, dims: _dims, ...rest } = a;
+    const { dims: _dims, ...rest } = a;
     const dims = dimsOnCopies(a, map);
     const copy: FurnitureAssembly = {
       ...rest,

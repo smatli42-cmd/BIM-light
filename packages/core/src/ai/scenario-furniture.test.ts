@@ -51,42 +51,22 @@ describe(`AI scénář: ${P} / nabídka Nábytek`, () => {
     expect(names).toEqual(['dolištování vlevo', 'dolištování vpravo']);
   });
 
-  it('STAV-nabytek 82 (N2a): výkres atypu – pohledy jedním příkazem, dotaz cabinet.drawing, řetězové kóty', () => {
+  it('STAV-nabytek 82 (N2a), připomínka 2026-12-26: výkres kusu jedním příkazem, řetězové kóty, drawing.render pohledů', () => {
     const c = start();
     const [id] = c.ai.call<string[]>('cabinet.create', {
       storeyId: c.storeyId,
       point: { x: 0, y: 0 },
       ...{ width: 820, height: 1500, depth: 280, doors: 2 },
     });
-    c.ai.call('cabinet.createDrawingViews', { cabinetId: id });
-    const d = c.ai.call<{
-      front: { id: string; chains: boolean };
-      section: { mark: string };
-      notes: string[];
-    }>('cabinet.drawing', { cabinetId: id });
-    expect([d.section.mark, d.front.chains, d.notes.length]).toEqual(['B', false, 3]);
-    c.ai.call('cabinet.setViewChains', { sectionId: d.front.id, chains: true });
-    expect(c.ai.call<{ front: { chains: boolean } }>('cabinet.drawing', { cabinetId: id }).front.chains).toBe(
-      true,
-    );
-  });
-
-  it('průzkum pult recepce MCP (2026-12-17): drawing.render nakreslí pohledy výkresu atypu podle id', () => {
-    const c = start();
-    const [id] = c.ai.call<string[]>('cabinet.create', {
-      storeyId: c.storeyId,
-      point: { x: 0, y: 0 },
-      ...{ width: 820, height: 1500, depth: 280, doors: 2 },
+    c.ai.call('pieceDrawing.create', { targetId: id });
+    c.ai.call('cabinet.setViewChains', { cabinetId: id, chains: true });
+    const [d] = c.ai.call<{ views: { sectionId: string; side: string }[] }[]>('pieceDrawing.list', {
+      targetId: id,
     });
-    c.ai.call('cabinet.createDrawingViews', { cabinetId: id });
-    const d = c.ai.call<{ planViewId: string; front: { id: string }; legendId: string }>('cabinet.drawing', {
-      cabinetId: id,
-    });
-    const kinds = [d.planViewId, d.front.id, d.legendId].map((viewId) => {
-      const r = c.ai.call<{ kind: string; svg: string; caption: string }>('drawing.render', { viewId });
-      expect(r.svg).toMatch(/^<svg[\s\S]*<polyline/);
-      return r.kind;
-    });
-    expect(kinds).toEqual(['view', 'section', 'schedule']);
+    expect(d?.views.map((v) => v.side).sort()).toEqual(['front', 'left', 'section', 'top']);
+    for (const v of d?.views ?? []) {
+      const r = c.ai.call<{ kind: string; svg: string }>('drawing.render', { viewId: v.sectionId });
+      expect([r.kind, /^<svg[\s\S]*<polyline/.test(r.svg)]).toEqual(['section', true]);
+    }
   });
 });

@@ -1,6 +1,7 @@
 // Aktualizovat z knihovny a navázané anotace (A5b 6, kontrola rozdílu 2026-12-19): kóty k dílcům, které
 // zůstaly, zůstanou; ke zmizelým zaniknou jako u smazání (followAll); řezy výkresu sestavy patří starým
 // kusům a zaniknou s nimi.
+import { pieceViewIds } from '../piece-drawing/names.ts';
 import { describe, expect, it } from 'vitest';
 import { errors, project, type Project } from '../clipboard/testing.ts';
 import type { Id } from '../ids/index.ts';
@@ -60,7 +61,7 @@ describe(N, () => {
     expect(errors(b.model)).toEqual([]);
   });
 
-  it(`${N}: řezy výkresu sestavy ke starým kusům zaniknou i s kótami; celistvost bez chyb`, async () => {
+  it(`${N}: výkres kusu sestavy i jeho části s kótou přejde na novou verzi; celistvost bez chyb`, async () => {
     const a = project(0);
     const ids = [box(a, 0), box(a, 600)];
     const [aid] = a.run('assembly.create', { memberIds: ids, name: 'Linka' });
@@ -68,14 +69,22 @@ describe(N, () => {
     const e1 = await save(a, store, aid!, 'Linka');
     const b = project(1);
     const [bid] = b.run('atypLibrary.place', { entry: e1, storeyId: b.storeyId, point: { x: 0, y: 0 } });
-    b.run('assembly.createDrawingViews', { assemblyId: bid });
-    const cuts = Object.values(b.model.furnitureAssemblies[bid!]!.drawing?.sectionIds ?? {});
-    expect(cuts).toHaveLength(2);
-    const dim = topDim(b, b.model.furnitureAssemblies[bid!]!.memberIds[0]!);
+    b.run('pieceDrawing.create', { targetId: bid });
+    const first = b.model.furnitureAssemblies[bid!]!.memberIds[0]!;
+    b.run('pieceDrawing.create', { targetId: bid, parts: [{ id: first }] });
+    const front = pieceViewIds(b.model, bid!).front;
+    const side = (edge: string) => ({ kind: 'side', elementId: first, side: edge });
+    const [dim] = b.run('sectionDim.create', {
+      sectionId: front,
+      a: side('left'),
+      b: side('right'),
+      offset: -300,
+    });
     const e2 = await save(a, store, aid!, 'Linka', String(e1['id']));
     b.run('atypLibrary.update', { id: bid, entry: e2 });
-    expect(cuts.filter((s) => b.model.sections[s])).toEqual([]);
-    expect(b.model.levelDims[dim]).toBeUndefined();
+    expect(b.model.cabinets[first]).toBeUndefined();
+    expect(Object.values(b.model.pieceDrawings)).toHaveLength(2);
+    expect(b.model.sectionDims[dim!]).toBeDefined();
     expect(errors(b.model)).toEqual([]);
   });
 

@@ -1,7 +1,9 @@
-// Sestavy nábytku A5a: výpis (nadpis sestavy) a výkres atypu sestavy (navrh-atyp-nabytek-2 kap. 5 body 4 a 6).
+// Sestavy nábytku A5a: výpis (nadpis sestavy) a výkres sestavy (navrh-atyp-nabytek-2 kap. 5 body 4 a 6).
 import { describe, expect, it } from 'vitest';
 import { computeSchedule } from '../schedule/compute.ts';
+import { drawSection } from '../section/draw.ts';
 import { fixture } from '../testing/fixture.ts';
+import { pieceViewIds } from '../piece-drawing/names.ts';
 
 const N = 'navrh-atyp-nabytek-2 A5';
 const LOW = { width: 600, height: 870, depth: 560, plinth: 100 };
@@ -33,36 +35,21 @@ describe(`${N}: výpis nábytku`, () => {
   });
 });
 
-describe(`${N}: výkres atypu sestavy`, () => {
-  it(`${N} 6: půdorys, pohled A přes celou sestavu, řez každým členem a legenda; opakování nic nezdvojí`, () => {
-    const { f, aid, members } = line();
-    f.run('assembly.createDrawingViews', { assemblyId: aid });
-    const d = f.model.furnitureAssemblies[aid]!.drawing!;
-    const front = f.model.sections[d.frontId!]!;
-    expect(front.mark).toBe('A');
-    expect(front.name).toBe('A02 – pohled A');
-    const xs = front.points.map((p) => p.x);
-    expect(Math.min(...xs)).toBeCloseTo(-600, 6);
-    expect(Math.max(...xs)).toBeCloseTo(1800, 6);
-    expect(Object.keys(d.sectionIds!).sort()).toEqual([...members].sort());
-    expect(f.model.views[d.planViewId!]!.folder).toBe('Atypy');
-    expect(f.model.schedules[d.legendId!]!.filter.cabinetIds).toHaveLength(2);
-    const count = Object.keys(f.model.sections).length;
-    f.run('assembly.createDrawingViews', { assemblyId: aid });
-    expect(Object.keys(f.model.sections)).toHaveLength(count);
-  });
-
-  it(`${N} 6: po vyjmutí a přidání člena opakovaný výkres srovná legendu, řezy a ořez půdorysu`, () => {
+describe(`${N}: výkres sestavy`, () => {
+  it(`${N} 6: výkres kusu sestavy – čelo přes celou sestavu, po výměně člena ukáže ty současné`, () => {
     const { f, aid, members, lone } = line();
-    f.run('assembly.createDrawingViews', { assemblyId: aid });
-    const crop0 = f.model.views[f.model.furnitureAssemblies[aid]!.drawing!.planViewId!]!.crop;
+    f.run('pieceDrawing.create', { targetId: aid });
+    const v = pieceViewIds(f.model, aid);
+    const drawn = () => {
+      const ids = new Set(drawSection(f.model, v.front!).primitives.map((p) => p.source.elementId));
+      return [...members, lone].map((id) => ids.has(id));
+    };
+    expect(f.model.sections[v.front!]!.name).toContain('A02');
+    expect(drawn()).toEqual([true, true, false]);
     f.run('assembly.removeMember', { assemblyId: aid, memberIds: [members[0]] });
     f.run('assembly.addMember', { assemblyId: aid, memberIds: [lone] });
-    f.run('assembly.createDrawingViews', { assemblyId: aid });
-    const d = f.model.furnitureAssemblies[aid]!.drawing!;
-    const want = [members[1]!, lone].sort();
-    expect([...f.model.schedules[d.legendId!]!.filter.cabinetIds!].sort()).toEqual(want);
-    expect(Object.keys(d.sectionIds!).sort()).toEqual(want);
-    expect(f.model.views[d.planViewId!]!.crop).not.toEqual(crop0);
+    expect(drawn()).toEqual([false, true, true]);
+    f.run('pieceDrawing.create', { targetId: aid });
+    expect(Object.values(f.model.sections)).toHaveLength(Object.keys(v).length);
   });
 });

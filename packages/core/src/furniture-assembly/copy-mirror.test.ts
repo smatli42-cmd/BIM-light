@@ -31,29 +31,15 @@ function scene(xs = [0, 600]) {
 }
 
 describe('navrh-atyp-nabytek-2 3.11: sestava v kopii, zrcadle a sloučení', () => {
-  it('základ 4: kopie sestavy nesdílí výkres s originálem', () => {
-    const s = scene();
-    s.f.run('assembly.createDrawingViews', { assemblyId: s.aid });
-    const plan = s.asm(s.aid).drawing?.planViewId as string;
-    const crop = JSON.stringify(s.f.model.views[plan]);
-    s.f.run('selection.copy', { cabinetIds: s.ids, vector: { x: 9000, y: 0 } });
-    s.f.run('assembly.createDrawingViews', { assemblyId: s.other() });
-    expect(JSON.stringify(s.f.model.views[plan])).toBe(crop);
-    expect(s.asm(s.other()).drawing?.planViewId).not.toBe(plan);
-  });
-  it('základ 4: kopie skříně nesdílí výkres s originálem', () => {
+  it('základ 4: kopie sestavy ani skříně výkres originálu nezmění a nezdvojí', () => {
     const s = scene();
     const [id] = s.ids as [string];
-    s.f.run('assembly.dissolve', { assemblyId: s.aid });
-    s.f.run('cabinet.createDrawingViews', { cabinetId: id });
-    const [copy] = s.f.run('selection.copy', { cabinetIds: [id], vector: { x: 9000, y: 0 } });
-    const before = JSON.stringify([s.f.model.views, s.f.model.sections]);
-    s.f.run('cabinet.createDrawingViews', { cabinetId: copy });
-    const now = [
-      Object.fromEntries(Object.keys(JSON.parse(before)[0]).map((k) => [k, s.f.model.views[k]])),
-      Object.fromEntries(Object.keys(JSON.parse(before)[1]).map((k) => [k, s.f.model.sections[k]])),
-    ];
-    expect(JSON.stringify(now)).toBe(before);
+    s.f.run('pieceDrawing.create', { targetId: s.aid });
+    s.f.run('pieceDrawing.create', { targetId: id });
+    const views = () => JSON.stringify([s.f.model.pieceDrawings, s.f.model.sections]);
+    const before = views();
+    s.f.run('selection.copy', { cabinetIds: s.ids, vector: { x: 9000, y: 0 } });
+    expect(views()).toBe(before);
   });
   it('základ 4: vlastní kóta kopie vede ke kusům kopie', () => {
     const s = scene();
