@@ -19,6 +19,7 @@ export const ROOM_ITEMS = [
       visible: true,
       options: {
         fields: DEFAULT_ROOM_STAMP,
+        ceilingHeight: true,
         numberSize: factorySize('roomNumberText'),
         size: factorySize('roomText'),
         spacing: factorySize('roomLineSpacing'),
@@ -32,6 +33,11 @@ export const ROOM_ITEMS = [
         enum: ROOM_STAMP_FIELDS,
         names: ROOM_STAMP_LABELS,
         list: true,
+      },
+      ceilingHeight: {
+        label: 'Světlá výška u podhledu',
+        description: 'Místnost s podhledem má za plochou i světlou výšku, i když v údajích není.',
+        type: 'boolean',
       },
       numberSize: paperSize(
         'Výška čísla (mm)',

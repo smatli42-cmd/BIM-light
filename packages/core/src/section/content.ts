@@ -1,6 +1,7 @@
 // Obsah řezu jako data (pro AI a budoucí panel): které prvky rovina řezu protíná (rozsah na výkrese u, z
 // a materiály vrstev) a které jsou vidět za ní do hloubky pohledu (nejbližší hloubka). Stejný výpočet jako
 // kresba (cut.ts, projection.ts) – AI vidí totéž co výkres.
+import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { footingCut } from '../footing/section.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -193,6 +194,11 @@ export function exactSectionContent(model: Model, s: Section): SectionContent {
             cat: 'footing',
             pieces: footingCut(x.s, f, s.range),
           })),
+          ...els.ceilings.map((x) => ({
+            elementId: x.s.ceiling.id,
+            cat: 'ceiling',
+            pieces: suspendedCut(x.s, f, s.range),
+          })),
           ...furnitureCuts(m, s, f, cabs, items),
         ]).flatMap((it) => cutRow(it.elementId, it.cat, it.pieces))
       : [];
@@ -200,6 +206,7 @@ export function exactSectionContent(model: Model, s: Section): SectionContent {
     ...els.walls.flatMap(({ wall }) => seenRow('wall', wallProjection(m, wall, f, s.range))),
     ...els.slabs.flatMap(({ slab }) => seenRow('slab', slabProjection(m, slab, f, s.range))),
     ...els.roofs.flatMap(({ roof }) => merged('roof', roof.id, roofProjection(m, roof, f, s.range))),
+    ...els.ceilings.flatMap((x) => merged('ceiling', x.s.ceiling.id, suspendedProjection(x.s, f, s.range))),
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
     ...cabs.flatMap(({ c, g }) => merged('furniture', c.id, cabinetSectionProjection(m, c, f, s, g))),
     ...items.flatMap(({ it }) => merged('furniture', it.id, itemSectionProjection(m, it, f, s))),

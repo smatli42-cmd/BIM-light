@@ -16,6 +16,7 @@ import { railingMover } from './movers-railing.ts';
 import { cabinetMover } from './movers-cabinet.ts';
 import { itemMover } from './movers-item.ts';
 import { footingMover } from './movers-footing.ts';
+import { ceilingMover } from './movers-ceiling.ts';
 import { worktopMover } from './movers-worktop.ts';
 import { electroMover, openingMover, roomMover, slabOpeningMover } from './movers-hosted.ts';
 import { dimensionMover, planLevelDimMover, sectionMover } from './movers-annot.ts';
@@ -42,6 +43,7 @@ export const MOVERS: readonly Mover[] = [
   drainMover,
   electroMover,
   roomMover,
+  ceilingMover,
   dimensionMover,
   planLevelDimMover,
   sectionMover,

@@ -96,6 +96,7 @@ export * as scenes_panel_skrine from './scenes-panel-skrine.ts';
 export * as scenes_panel_tramu from './scenes-panel-tramu.ts';
 export * as scenes_pismo_kot from './scenes-pismo-kot.ts';
 export * as scenes_plocha_strecha from './scenes-plocha-strecha.ts';
+export * as scenes_podhledy from './scenes-podhledy.ts';
 export * as scenes_podlazi from './scenes-podlazi.ts';
 export * as scenes_pohledy_upravy from './scenes-pohledy-upravy.ts';
 export * as scenes_pohledy from './scenes-pohledy.ts';

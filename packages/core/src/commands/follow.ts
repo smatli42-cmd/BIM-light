@@ -3,6 +3,7 @@
 // Vyčleněno z editor.ts (základ 33).
 import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
+import { followCeilings } from '../ceiling/follow.ts';
 import { followCutouts } from '../cutout/follow.ts';
 import { followDims } from '../drafting/dim2d-follow.ts';
 import { followWorktops } from '../worktop/follow.ts';
@@ -94,7 +95,8 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
     followCutouts(grouped === cut ? grouped : followBeamCuts(b, followBeamPlaces(b, grouped))),
   );
   // Základy až po stěnách a deskách (návrh základů, kap. 8); stěnami nehýbou.
-  const done = followFootings(b, done0, notes);
+  // Podhled zmizelé místnosti zůstane s vlastním obrysem (návrh podhledů, kap. 3).
+  const done = followCeilings(b, followFootings(b, done0, notes), notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
   return pruneLabelOffsets(followLabels(cut, followPanelMarks(b, followTypeMarks(b, done))));

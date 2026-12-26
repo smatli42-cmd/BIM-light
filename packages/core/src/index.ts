@@ -66,6 +66,7 @@ export {
 export * from './atyp-library/index.ts';
 export * from './worktop/index.ts';
 export * from './footing/index.ts';
+export * from './ceiling/index.ts';
 export * from './appliance/index.ts';
 export * from './cutout/index.ts';
 export * from './group/index.ts';

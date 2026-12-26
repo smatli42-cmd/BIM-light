@@ -2,6 +2,8 @@
 // ruční výčet: prvky jsou z registru druhů (`rules/`), definice dohledá kontrola celistvosti – nad balíčkem
 // hlásí každý odkaz „do prázdna“ (typ, skladba, materiál, sada pravidel, skupina anotací…) a ten se doplní ze
 // zdrojového projektu, dokud balíček není celistvý. Šrafy jsou v nastavení zobrazení (i s kopií z knihovny).
+import { ownOutline } from '../ceiling/follow.ts';
+import type { Ceiling } from '../ceiling/types.ts';
 import { fail } from '../commands/types.ts';
 import { detachedFooting } from '../footing/detach.ts';
 import { hostIdOf, solvedFooting } from '../footing/foundation.ts';
@@ -81,17 +83,26 @@ function aloneFooting(source: Model, items: ReadonlySet<Id>, f: Footing): Footin
   return s && host && !items.has(host) ? detachedFooting(source, s) : f;
 }
 
+/** Podhled bez své místnosti ve výběru jde do balíčku s vlastním obrysem – stejně jako kopie v projektu. */
+function aloneCeiling(source: Model, items: ReadonlySet<Id>, c: Ceiling): Ceiling {
+  if (c.outline.kind !== 'room' || items.has(c.outline.roomId)) return c;
+  const outline = ownOutline(source, c.outline.roomId);
+  return outline ? { ...c, outline } : c;
+}
+
+/** Záznam prvku do balíčku: navázaný prvek bez hostitele ve výběru jde jako samostatný. */
+function packed(source: Model, items: ReadonlySet<Id>, it: ModelItem): ModelItem['record'] {
+  if (it.kind === 'footing') return aloneFooting(source, items, it.record);
+  return it.kind === 'ceiling' ? aloneCeiling(source, items, it.record) : it.record;
+}
+
 /** Prvky, skupiny, podlaží jejich budov a napojení stěn uvnitř výběru. */
 function seed(source: Model, items: ReadonlySet<Id>): Model {
   let m = skeleton(source);
   const buildings = new Set<Id>();
   for (const id of items) {
     const it = itemOf(source, id) as ModelItem;
-    m = put(
-      m,
-      CROSS_RULES[it.kind].part,
-      it.kind === 'footing' ? aloneFooting(source, items, it.record) : it.record,
-    );
+    m = put(m, CROSS_RULES[it.kind].part, packed(source, items, it));
     const storey = itemStorey(source, it);
     if (storey) buildings.add(source.storeys[storey]?.buildingId ?? '');
   }

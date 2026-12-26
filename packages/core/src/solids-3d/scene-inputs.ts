@@ -27,6 +27,8 @@ export const NOT_BUILT: readonly Key[] = [
   'railings',
   'railingTypes',
   'railingRules',
+  'ceilings',
+  'ceilingTypes',
   'dimensions',
   'views',
   'views3d',

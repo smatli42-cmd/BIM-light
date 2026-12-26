@@ -3,11 +3,11 @@
 // Dveřní otvor se nepočítá (hranice vede v líci stěny), zařizovací předměty se neodečítají.
 // Výsledek se pamatuje pro daný model (data se nemění, každá změna je nový model).
 import type { Vec2 } from '../geometry/index.ts';
-import { resolveHeight } from '../model/height.ts';
+import { roomHeights } from '../ceiling/zones.ts';
 import type { Model } from '../model/types.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
-import { atticArea, atticLimit } from './attic.ts';
-import { difference, polygonsArea } from '../covering/polygon.ts';
+import { ATTIC_CHECK_HEIGHT, atticArea, atticLimit, type AtticArea } from './attic.ts';
+import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { floorHoles } from './floor-openings.ts';
 import { roomShape, type RoomShape } from './shape.ts';
 import type { Room } from './types.ts';
@@ -17,8 +17,11 @@ export interface RoomGeometry extends RoomShape {
   readonly area: number;
   /** Obvod v mm (obrys i ostrovy). */
   readonly perimeter: number;
-  /** Výška místnosti (mm) a objem (mm³). */
+  /** Světlá výška (mm): k podhledu, bez něj ke konstrukci; u více výšek nejmenší. */
   readonly height: number;
+  /** Výška ke konstrukci (mm): spodní líc stropní desky, nebo zadaný vršek místnosti. */
+  readonly structureHeight: number;
+  /** Objem pod podhledem (mm³). */
   readonly volume: number;
   /** Půdorysná plocha podlahy mezi líci (mm²); pod šikmou střechou je `area` jen započítaná část. */
   readonly floorArea: number;
@@ -40,15 +43,35 @@ export interface RoomAttic {
   readonly limitLines: readonly (readonly [Vec2, Vec2])[];
 }
 
-/** Výška místnosti (mm): od úrovně podlaží k vršku; chyba ve vazbě = konstrukční výška podlaží. */
-export function roomHeight(model: Model, r: Room): number {
-  try {
-    const h = resolveHeight(model, { baseStoreyId: r.storeyId, baseOffset: r.floorOffset ?? 0, top: r.top });
-    return h.top - h.bottom;
-  } catch {
-    return model.storeys[r.storeyId]?.height ?? 0;
-  }
+/** Světlá výška místnosti (mm): k podhledu, bez něj ke konstrukci (nejmenší z částí, ceiling/zones.ts). */
+export const roomHeight = (model: Model, r: Room): number => roomHeights(model, r).clear;
+
+type Part = Omit<AtticArea, 'limitLines'> & { readonly attic: AtticArea | null };
+
+/** Jedna část místnosti pod stejnou výškou: započítaná plocha a objem, pod šikminou podle světlé výšky. */
+function partOf(
+  model: Model,
+  r: Room,
+  p: PlanePolygon,
+  height: number,
+  floor: number,
+  open: readonly (readonly Vec2[])[],
+): Part {
+  const attic = atticArea(model, r, { outline: p.outer, holes: p.holes }, floor, height, open);
+  if (attic) return { ...attic, attic };
+  const area = polygonsArea(open.length ? difference([p], open) : [p]);
+  const high = height >= ATTIC_CHECK_HEIGHT ? area : 0;
+  return {
+    attic: null,
+    counted: area,
+    low: 0,
+    high,
+    volume: polygonsArea([p]) * height,
+    minHeight: height,
+  };
 }
+
+const sum = (parts: readonly Part[], f: (p: Part) => number) => parts.reduce((s, p) => s + f(p), 0);
 
 export function roomGeometry(model: Model, r: Room): RoomGeometry {
   const s = roomShape(model, r);
@@ -56,21 +79,24 @@ export function roomGeometry(model: Model, r: Room): RoomGeometry {
   const perimeter = s.outline.length
     ? polygonPerimeter(s.outline) + s.holes.reduce((a, h) => a + polygonPerimeter(h), 0)
     : 0;
-  const height = roomHeight(model, r);
+  const { clear: height, structure: structureHeight, zones } = roomHeights(model, r);
   const floor = (model.storeys[r.storeyId]?.elevation ?? 0) + (r.floorOffset ?? 0);
   // Otvor v podlaze (schodiště) do výměry nepatří; vzduch nad ním do objemu ano.
   const open = s.state === 'ok' ? floorHoles(model, r, floor) : [];
   const area = open.length ? polygonsArea(difference([{ outer: s.outline, holes: s.holes }], open)) : whole;
-  const a = s.state === 'ok' ? atticArea(model, r, s, floor, height, open) : null;
-  if (!a) return { ...s, area, perimeter, height, volume: whole * height, floorArea: area, attic: null };
-  const highShare = a.counted > 0 ? Math.min(1, a.high / a.counted) : 0;
+  const parts = zones.flatMap((z) => z.polygons.map((p) => partOf(model, r, p, z.height, floor, open)));
+  const base = { ...s, perimeter, height, structureHeight, floorArea: area };
+  const volume = zones.length > 1 ? sum(parts, (p) => p.volume) : whole * height;
+  if (!parts.some((p) => p.attic)) return { ...base, area, volume, attic: null };
+  const counted = sum(parts, (p) => p.counted);
+  const highShare = counted > 0 ? Math.min(1, sum(parts, (p) => p.high) / counted) : 0;
   const attic: RoomAttic = {
-    lowArea: a.low,
+    lowArea: sum(parts, (p) => p.low),
     limit: atticLimit(model),
     highShare,
     lowHeadroom: highShare < 0.5,
-    minHeight: a.minHeight,
-    limitLines: a.limitLines,
+    minHeight: Math.min(...parts.map((p) => p.minHeight)),
+    limitLines: parts.flatMap((p) => p.attic?.limitLines ?? []),
   };
-  return { ...s, area: a.counted, perimeter, height, volume: a.volume, floorArea: area, attic };
+  return { ...base, area: counted, volume: sum(parts, (p) => p.volume), attic };
 }

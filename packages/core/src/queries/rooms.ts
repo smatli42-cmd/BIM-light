@@ -15,7 +15,7 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Seznam místností',
   description:
     'Místnosti: number, name, area (m² podle ČSN 73 4301 – mezi líci stěn včetně omítek, bez sloupů a ' +
-    'komínů, s výklenky ≥ 0,30 m), perimeter (mm), height (mm), volume (m³), outline a holes (mm), ' +
+    'komínů, s výklenky ≥ 0,30 m), perimeter (mm), height (mm, světlá výška k podhledu, bez něj ke konstrukci), structureHeight (mm, ke konstrukci), volume (m³, pod podhledem), outline a holes (mm), ' +
     'niches (id započítaných výklenků), manual (ruční obrys), state: ok / not-enclosed (neuzavřená) / ' +
     'in-wall (bod ve stěně) / redundant (nadbytečná – v prostoru je už jiná místnost); category, ' +
     'livingArea / utilityArea (m² podle druhu plochy kategorie), floorOffset (mm), color (vlastní barva), ' +
@@ -51,6 +51,7 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
           },
           perimeter: r1(g.perimeter),
           height: r1(g.height),
+          structureHeight: r1(g.structureHeight),
           volume: Math.round(g.volume / 1e6) / 1000,
           seed: pts([r.seed])[0],
           stampAt: r.stampAt ? pts([r.stampAt])[0] : null,

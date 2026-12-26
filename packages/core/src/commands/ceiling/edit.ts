@@ -1,0 +1,103 @@
+// Příkazy podhledu: výška a skladba, obrys a vazba na místnost, smazání.
+import { ownOutline } from '../../ceiling/follow.ts';
+import { solvedCeiling } from '../../ceiling/solve.ts';
+import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import { omitIds } from '../../model/update.ts';
+import type { Model } from '../../model/types.ts';
+import { S } from '../schema.ts';
+import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
+import { defineCommand, fail } from '../types.ts';
+import { roomForCeiling } from './create.ts';
+import {
+  ceilingOf,
+  checkHeight,
+  ensureCeilingType,
+  GROUP,
+  HEIGHT_SCHEMA,
+  heightOf,
+  IDS_SCHEMA,
+  putCeilings,
+  TYPE_SCHEMA,
+  type HeightInput,
+} from './shared.ts';
+
+export const ceilingUpdate = defineCommand<HeightInput & { ceilingIds: string[]; typeId?: string }>({
+  name: 'ceiling.update',
+  label: 'Upravit podhled',
+  description:
+    'Změní výšku (clearHeight = světlá výška od podlahy, nebo drop = pod stropem) nebo skladbu (typeId) podhledů. ' +
+    'Co není zadané, zůstane.',
+  group: GROUP,
+  examples: [{ ceilingIds: ['CEILING_ID'], clearHeight: 2500 }],
+  params: S.object({ ceilingIds: IDS_SCHEMA, ...HEIGHT_SCHEMA, typeId: TYPE_SCHEMA }, ['ceilingIds']),
+  run(model, p, ctx) {
+    const height = heightOf(p);
+    const t = p.typeId === undefined ? null : ensureCeilingType(model, p.typeId, ctx.newId);
+    const list = p.ceilingIds.map((id) => ({
+      ...ceilingOf(model, id),
+      ...(height && { height }),
+      ...(t && { typeId: t.type.id }),
+    }));
+    const m = putCeilings(t?.model ?? model, list);
+    if (height) list.forEach((c) => checkHeight(m, c));
+    return { model: m };
+  },
+});
+
+/** Obrys podle místnosti, ve které podhled je; bez vazby poslední obrys místnosti jako vlastní. */
+function boundOutline(m: Model, c: Ceiling, bound: boolean): CeilingOutline {
+  if (bound === (c.outline.kind === 'room')) return c.outline;
+  if (c.outline.kind === 'room')
+    return ownOutline(m, c.outline.roomId) ?? fail('invalid', 'Místnost není uzavřená, obrys nejde převzít');
+  const room =
+    solvedCeiling(m, c.id)?.room ?? fail('invalid', 'Podhled není v žádné místnosti, nemá se čeho držet');
+  return { kind: 'room', roomId: roomForCeiling(m, room.id, c.id).id };
+}
+
+export const ceilingSetOutline = defineCommand<{
+  ceilingId: string;
+  bound?: boolean;
+  points?: Vec2[];
+  holes?: Vec2[][];
+}>({
+  name: 'ceiling.setOutline',
+  label: 'Obrys podhledu',
+  description:
+    'Obrys podhledu: bound true = drží se obrysu místnosti, ve které je (po změně stěn se přepočítá), false = ' +
+    'vlastní obrys, který se stěnami nehýbe; nebo points (a holes) = nový vlastní obrys v mm.',
+  group: GROUP,
+  examples: [{ ceilingId: 'CEILING_ID', bound: false }],
+  params: S.object(
+    {
+      ceilingId: S.id,
+      bound: { type: 'boolean', description: 'držet se obrysu místnosti' },
+      points: OUTLINE_SCHEMA,
+      holes: { type: 'array', items: OUTLINE_SCHEMA, description: 'otvory v podhledu; chybí = beze změny' },
+    },
+    ['ceilingId'],
+  ),
+  run(model, p) {
+    const c = ceilingOf(model, p.ceilingId);
+    if ((p.points ? 1 : 0) + (p.bound === undefined ? 0 : 1) !== 1)
+      fail('invalid-params', 'Zadej bound, nebo points');
+    const kept = c.outline.kind === 'own' ? c.outline.holes : undefined;
+    const holes = p.holes?.map((h) => validOutline(h)) ?? kept;
+    const outline: CeilingOutline = p.points
+      ? { kind: 'own', points: validOutline(p.points), ...(holes?.length && { holes }) }
+      : boundOutline(model, c, !!p.bound);
+    return { model: putCeilings(model, [{ ...c, outline }]) };
+  },
+});
+
+export const ceilingDelete = defineCommand<{ ceilingIds: string[] }>({
+  name: 'ceiling.delete',
+  label: 'Smazat podhled',
+  description: 'Smaže podhledy; světlá výška místnosti se vrátí ke konstrukci. Typy podhledů zůstanou.',
+  group: GROUP,
+  params: S.object({ ceilingIds: IDS_SCHEMA }, ['ceilingIds']),
+  run(model, p) {
+    p.ceilingIds.forEach((id) => ceilingOf(model, id));
+    return { model: { ...model, ceilings: omitIds(model.ceilings, p.ceilingIds) } };
+  },
+});

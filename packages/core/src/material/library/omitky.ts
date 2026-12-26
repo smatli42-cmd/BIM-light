@@ -9,6 +9,10 @@ export const OMITKY: readonly LibraryMaterial[] = [
     appearanceId: 'povrch.sadrokarton',
     joinLevelId: 'join-boards',
   }),
+  // Kazeta podhledu PO5 (návrh podhledů, kap. 3).
+  lib('mineral-tile', 'Minerální kazeta', 'Ostatní', 'hatch.sadrokarton', '#efeee8', [0.06, 300, 840, 5], {
+    appearanceId: 'povrch.kazety-600',
+  }),
   lib('lime-plaster', 'Omítka vápenná', 'Omítky', 'hatch.omitky', '#e6dfd0', [0.7, 1600, 840, 6], {
     appearanceId: 'povrch.omitka-vapenna',
   }),

@@ -1,14 +1,17 @@
 // Místnost v IFC (prvky stavby 9): IfcSpace (Name = číslo, LongName = název) pod podlažím přes
 // IfcRelAggregates. Tělo = spočítaný obrys mezi líci stěn (ostrovy jako vnitřní křivky) vytažený o výšku
 // místnosti. Pset_SpaceCommon (Reference, IsExternal, NetPlannedArea, Status) a Qto_SpaceBaseQuantities
-// (NetFloorArea, GrossPerimeter, Height, NetVolume). Neuzavřená místnost se zapíše bez tvaru.
+// (NetFloorArea, GrossPerimeter, Height ke konstrukci, FinishCeilingHeight k podhledu, NetVolume). Neuzavřená místnost se zapíše bez tvaru.
 import {
   allRoomGeometry,
   areaM2,
+  roomHeights,
   type Id,
   type Model,
+  type PlanePolygon,
   type Room,
   type RoomGeometry,
+  type RoomZone,
   type Vec2,
 } from '@bim-light/core';
 import { placement, point2, type IfcContext } from './context.ts';
@@ -23,19 +26,29 @@ const loop = (c: IfcContext, pts: readonly Vec2[]): Raw => {
   return c.w.add('IfcPolyline', [ps.length ? [...ps, ps[0] as Raw] : ps]);
 };
 
-function body(c: IfcContext, g: RoomGeometry): Raw | null {
-  if (!g.outline.length || !(g.height > 0)) return null;
-  const profile = g.holes.length
+const profile = (c: IfcContext, p: PlanePolygon): Raw =>
+  p.holes.length
     ? c.w.add('IfcArbitraryProfileDefWithVoids', [
         en('AREA'),
         null,
-        loop(c, g.outline),
-        g.holes.map((h) => loop(c, h)),
+        loop(c, p.outer),
+        p.holes.map((h) => loop(c, h)),
       ])
-    : c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, loop(c, g.outline)]);
+    : c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, loop(c, p.outer)]);
+
+/** Těleso místnosti po podhled; podhledy v různých výškách = jedno těleso na každou část. */
+function body(c: IfcContext, g: RoomGeometry, zones: readonly RoomZone[]): Raw | null {
+  if (!g.outline.length || !(g.height > 0)) return null;
+  const parts =
+    zones.length > 1
+      ? zones.flatMap((z) => z.polygons.map((p) => ({ p, height: z.height })))
+      : [{ p: { outer: g.outline, holes: g.holes }, height: g.height }];
+  const profiles = parts.map(({ p }) => profile(c, p));
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
-  const solid = c.w.add('IfcExtrudedAreaSolid', [profile, c.origin, up, g.height]);
-  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), [solid]]);
+  const solids = parts.map(({ height }, i) =>
+    c.w.add('IfcExtrudedAreaSolid', [profiles[i] as Raw, c.origin, up, height]),
+  );
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
@@ -43,7 +56,7 @@ function defines(c: IfcContext, key: string, entity: Raw, def: Raw) {
   c.w.add('IfcRelDefinesByProperties', [str(derivedGlobalId(`${key}-rel`)), null, null, null, [entity], def]);
 }
 
-function writeProps(c: IfcContext, r: Room, g: RoomGeometry, entity: Raw) {
+function writeProps(c: IfcContext, r: Room, g: RoomGeometry, entity: Raw, lowered: boolean) {
   const single = (name: string, v: Raw) => c.w.add('IfcPropertySingleValue', [str(name), null, v, null]);
   const pset = c.w.add('IfcPropertySet', [
     str(derivedGlobalId(`${r.id}/pset`)),
@@ -73,7 +86,9 @@ function writeProps(c: IfcContext, r: Room, g: RoomGeometry, entity: Raw) {
     [
       q('IfcQuantityArea', 'NetFloorArea', areaM2(g.area)),
       q('IfcQuantityLength', 'GrossPerimeter', g.perimeter),
-      q('IfcQuantityLength', 'Height', g.height),
+      // Height = ke stropu bez podhledu, FinishCeilingHeight = k podhledu (IFC4 Qto_SpaceBaseQuantities).
+      q('IfcQuantityLength', 'Height', g.structureHeight),
+      ...(lowered ? [q('IfcQuantityLength', 'FinishCeilingHeight', g.height)] : []),
       q('IfcQuantityVolume', 'NetVolume', Math.round(g.volume / 1e6) / 1000),
     ],
   ]);
@@ -110,6 +125,7 @@ export function writeSpaces(
       const g = geo.get(r.id);
       if (!st) return `podlaží ${r.storeyId} neexistuje`;
       if (!g) return 'obrys místnosti nejde určit';
+      const { zones } = roomHeights(m, r);
       // ObjectType = kategorie (funkce) místnosti.
       const cat = m.roomCategories[r.categoryId ?? '']?.name;
       const entity = c.w.add('IfcSpace', [
@@ -119,13 +135,19 @@ export function writeSpaces(
         null,
         cat ? str(cat) : null,
         placement(c, st.placement, { x: 0, y: 0, z: 0 }),
-        body(c, g),
+        body(c, g, zones),
         str(r.name),
         en('ELEMENT'),
         en('INTERNAL'),
         null,
       ]);
-      writeProps(c, r, g, entity);
+      writeProps(
+        c,
+        r,
+        g,
+        entity,
+        zones.some((z) => z.ceilingId),
+      );
       byId.set(r.id, entity);
       byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
     });

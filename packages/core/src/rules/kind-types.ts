@@ -18,6 +18,7 @@ export type ElementKind =
   | 'item'
   | 'worktop'
   | 'footing'
+  | 'ceiling'
   | 'roofFrame'
   | 'dormer'
   | 'opening'

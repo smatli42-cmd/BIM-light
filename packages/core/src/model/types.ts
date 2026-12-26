@@ -48,12 +48,13 @@ import type { Block2D } from '../block/types.ts';
 import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
 import type { Footing, FootingType, FoundationRules } from '../footing/types.ts';
+import type { Ceiling, CeilingType } from '../ceiling/types.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 178;
+export const SCHEMA_VERSION = 179;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -231,6 +232,10 @@ export interface Model {
   readonly footings: Readonly<Record<Id, Footing>>;
   /** Typy základů: části po výšce, osa, přesah volného konce. */
   readonly footingTypes: Readonly<Record<Id, FootingType>>;
+  /** Podhledy (návrh podhledů, IfcCovering CEILING): obrys z místnosti nebo vlastní, výška, typ. */
+  readonly ceilings: Readonly<Record<Id, Ceiling>>;
+  /** Typy podhledů: skladba desek, rošt, závěsy, tmelení. */
+  readonly ceilingTypes: Readonly<Record<Id, CeilingType>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

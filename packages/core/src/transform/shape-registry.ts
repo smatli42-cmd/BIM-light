@@ -28,6 +28,7 @@ import { railingShaper } from './movers-railing.ts';
 import { cabinetShaper } from './movers-cabinet.ts';
 import { worktopShaper } from './movers-worktop.ts';
 import { footingShaper } from './movers-footing.ts';
+import { ceilingShaper } from './movers-ceiling.ts';
 import { itemShaper } from './movers-item.ts';
 import { drainShaper } from './movers-drain.ts';
 import { draftShaper } from './movers-draft.ts';
@@ -53,6 +54,7 @@ export const SHAPERS: readonly Shaper[] = [
   drainShaper,
   electroShaper,
   roomShaper,
+  ceilingShaper,
   dimensionShaper,
   planLevelDimShaper,
   sectionShaper,

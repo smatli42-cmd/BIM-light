@@ -17,6 +17,7 @@ import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
 import type { Worktop } from '../worktop/types.ts';
 import { beamSolids3d } from './beam-solids.ts';
+import { ceilingSolids3d, shownCeilingBodies, type ShownCeilingBody } from './ceiling-solids.ts';
 import { cabinetSolids3d, shownCabinets } from './cabinet-solids.ts';
 import { footingSolids3d, shownFootings, type ShownFooting } from './footing-solids.ts';
 import { itemSolids3d, shownItems } from './item-solids.ts';
@@ -84,6 +85,13 @@ export const FIXED_KINDS: readonly SolidKind[] = [
     seen: [],
     shown: shownFootings,
     build: (m, _, f) => footingSolids3d(m, f),
+  }),
+  // Podhled (P1): plochy počítá ceiling/solve.ts z místností a stěn, sem jdou hotové.
+  kind<ShownCeilingBody>({
+    kind: 'ceiling',
+    seen: [],
+    shown: shownCeilingBodies,
+    build: (m, _, c) => ceilingSolids3d(m, c),
   }),
 ];
 

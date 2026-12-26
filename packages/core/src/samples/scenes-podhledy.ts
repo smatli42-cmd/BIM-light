@@ -1,0 +1,110 @@
+// Scény podhledů (návrh podhledů, etapy P1 a P2): vymyšlený byt s místnostmi pod stropem 2 800 – prázdný na zkoušku
+// nástroje Podhled a hotový s řezem. Rozměry obývacího pokoje jsou z makety (7,2 × 5,0 m).
+import { dist, vec } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import { slabLevels } from '../slab/geometry.ts';
+import type { Slab } from '../slab/types.ts';
+import type { Sample, SampleContext } from './types.ts';
+
+/** Spodní líc stropu nad čistou podlahou (mm). */
+const CLEAR = 2800;
+const [W, H] = [7200, 5000];
+/** Šířka chodby a koupelny, hloubka koupelny, tloušťka příčky (mm). */
+const [SIDE, BATH, THIN] = [2600, 2200, 125];
+
+interface Flat {
+  readonly living: Id;
+  readonly bath: Id;
+  readonly hall: Id;
+}
+
+function ceilingSlab(c: SampleContext): void {
+  const outline = [
+    vec(-SIDE - 425, -300),
+    vec(W + 300, -300),
+    vec(W + 300, H + 300),
+    vec(-SIDE - 425, H + 300),
+  ];
+  const typeId = Object.values(c.model.slabTypes).find((t) => t.loadBearing)?.id;
+  const [slabId = ''] = c.run('slab.create', { storeyId: c.storeyId, typeId, outline });
+  const { bottom, top } = slabLevels(c.model, c.model.elements[slabId] as Slab);
+  c.run('slab.update', { slabIds: [slabId], topOffset: CLEAR + top - bottom });
+}
+
+function flat(c: SampleContext): Flat {
+  const { storeyId } = c;
+  const x0 = -SIDE - THIN;
+  const outer = c.run('wall.rectangle', {
+    ...{ storeyId, typeId: c.type('Zdivo 300'), a: vec(x0, 0), b: vec(W, H) },
+  });
+  const thin = (ax: number, ay: number, bx: number, by: number, side: 'left' | 'right') =>
+    c.run('wall.create', {
+      ...{ storeyId, typeId: c.type('Příčka 125'), side, autoConnect: true },
+      path: { kind: 'line', start: vec(ax, ay), end: vec(bx, by) },
+    })[0] ?? '';
+  const middle = thin(0, 0, 0, H, 'left');
+  const cross = thin(x0, BATH, -THIN, BATH, 'left');
+  /** Obvodová stěna, jejíž vnitřní líc jde bodem. */
+  const at = (x: number, y: number): Id =>
+    outer.find((id) => {
+      const w = c.model.elements[id];
+      if (w?.category !== 'wall') return false;
+      const { start, end } = w.path;
+      return Math.abs(dist(start, vec(x, y)) + dist(vec(x, y), end) - dist(start, end)) < 1;
+    }) ?? '';
+  const put = (wallId: Id, template: string, x: number, y: number) =>
+    c.run('window.place', { wallId, template, center: vec(x, y) });
+  put(at(1900, 0), 'okno-2k', 1900, 0);
+  put(at(5300, 0), 'okno-2k', 5300, 0);
+  put(middle, 'dvere-1k', 0, 3900);
+  put(cross, 'dvere-1k', -1400, BATH);
+  put(at(x0, 3900), 'dvere-vchodove', x0, 3900);
+  ceilingSlab(c);
+  const room = (number: string, name: string, x: number, y: number): Id => {
+    const [roomId = ''] = c.run('room.create', { storeyId, point: vec(x, y) });
+    c.run('room.update', { roomId, number, name });
+    return roomId;
+  };
+  return {
+    hall: room('1.01', 'Chodba', -1400, 3700),
+    living: room('1.02', 'Obývací pokoj s kuchyní', 3600, 2500),
+    bath: room('1.03', 'Koupelna', -1400, 1000),
+  };
+}
+
+export const CEILING_BARE: Sample = {
+  key: 'podhledy',
+  title: 'Podhledy: byt před podhledem',
+  description:
+    'Tři místnosti pod stropem 2 800. V paletě zvol Podhled a klikni do obývacího pokoje: podhled vyplní její obrys, ' +
+    'razítko přejde na světlou výšku 2 650. Vlastní obrys nakreslíš tažením. Jedno Zpět podhled odebere.',
+  kind: 'scena',
+  date: '2026-12-26',
+  build: (c) => void flat(c),
+};
+
+export const CEILINGS: Sample = {
+  key: 'podhledy-rovne',
+  title: 'Podhledy: rovné podhledy a řez',
+  description:
+    'Obývací pokoj se sádrokartonem +2,650, koupelna s deskou do vlhka +2,500 a v chodbě vlastní obrys nad vstupem. ' +
+    'Nástrojem Podhled klikni do místnosti a uprav výšku nebo skladbu; řez A ukazuje desku, rošt a výšku.',
+  kind: 'scena',
+  date: '2026-12-26',
+  build(c) {
+    const { living, bath } = flat(c);
+    c.run('ceiling.create', { roomId: living, clearHeight: 2650 });
+    c.run('ceiling.create', { roomId: bath, clearHeight: 2500, typeId: 'po2' });
+    const [x, y] = [-SIDE - THIN, BATH + THIN];
+    c.run('ceiling.create', {
+      ...{ storeyId: c.storeyId, clearHeight: 2400 },
+      points: [vec(x, H - 1300), vec(-THIN, H - 1300), vec(-THIN, H), vec(x, H)],
+    });
+    // Detail v měřítku 1:20 ve stylu Projekt: deska, CD profily, závěsy a výška v rámečku.
+    const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
+    c.run('section.create', {
+      ...{ start: vec(x - 800, y + 1200), end: vec(W + 800, y + 1200), scale: 20 },
+      ...(style && { styleId: style.id }),
+    });
+  },
+};

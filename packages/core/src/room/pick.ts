@@ -32,7 +32,7 @@ const roomPicks = viewMemo((model, view): readonly RoomPick[] => {
     .map((r) => {
       const g = geo.get(r.id);
       const look = stampLookIn(model, view, r);
-      const b = g && look.visible && stampLayout(stampLines(model, r, g, look.fields), view.scale, look);
+      const b = g && look.visible && stampLayout(stampLines(model, r, g, look), view.scale, look);
       return {
         id: r.id,
         outline: g?.outline ?? [],

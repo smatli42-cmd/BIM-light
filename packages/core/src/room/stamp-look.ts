@@ -18,6 +18,8 @@ export interface StampSizes {
 export interface StampLook extends StampSizes {
   readonly visible: boolean;
   readonly fields: readonly RoomStampField[];
+  /** Místnost s podhledem má u plochy i světlou výšku, i když v údajích není. */
+  readonly ceilingHeight: boolean;
   readonly font: string | null;
   readonly color: string;
 }
@@ -27,6 +29,7 @@ export function stampLook(g: GraphicsResult): StampLook {
   return {
     visible: s.visible,
     fields: s.options['fields'] as readonly RoomStampField[],
+    ceilingHeight: s.options['ceilingHeight'] !== false,
     numberSize: Number(s.options['numberSize']),
     size: Number(s.options['size']),
     spacing: Number(s.options['spacing']),

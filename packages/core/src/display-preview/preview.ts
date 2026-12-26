@@ -25,6 +25,7 @@ const ANNOTATIONS = { plan: ANNOTATION_SAMPLE, section: ANNOTATION_SAMPLE } as c
 const PREVIEW_SAMPLES: Readonly<Record<string, Partial<Record<PreviewKind, string>>>> = {
   'Významy čar': { plan: 'cara-nad-rezem', section: 'rez-okno-dvere' },
   Stěny: { plan: 'cara-nad-rezem', section: 'povrchove-srafy' },
+  Podhledy: { plan: 'podhledy-rovne', section: 'podhledy-rovne' },
   Desky: { plan: 'cara-nad-rezem', section: 'nz4-konstrukce' },
   Střechy: { plan: 'strechy', section: 'povrchove-srafy' },
   Šrafy: { plan: 'povrchove-srafy', section: 'povrchove-srafy' },

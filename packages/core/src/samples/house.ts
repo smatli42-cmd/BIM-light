@@ -12,6 +12,7 @@ import { atBack } from './scenes-predmet.ts';
 import type { Sample, SampleContext } from './types.ts';
 import { tiledFloor } from './scene-helpers.ts';
 import { coverings } from './house-coverings.ts';
+import { houseCeilings } from './house-ceilings.ts';
 import { houseElectro } from './house-electro.ts';
 import { houseRoof } from './house-roof.ts';
 import { houseWindows } from './house-windows.ts';
@@ -186,7 +187,7 @@ export const HOUSE: Sample = {
     'Půdorys krovu a Příčná vazba a Kusovníkem krovu; pultový vikýř s oknem v ploše střechy (výměny v krovu); ' +
     'prázdné 1.PP pod přízemím (Nastavení ▸ Nastavení podlaží…); 2D kresba: terasa (šrafa s ostrůvkem), osa vstupu; lichoběžníková zídka u terasy (400 → 250), záhon jako stěna z obrysu; ' +
     'materiály XPS a OSB načtené z knihovny a Malba šalvějová (Editor typů › Materiály); plochá stříška nad vstupem ' +
-    's vpustí a spádem (plocha-strecha); koupelna s vanou, umyvadlem a WC.',
+    's vpustí a spádem (plocha-strecha); koupelna s vanou, umyvadlem, WC a podhledem.',
   build(c) {
     ground(c);
     upper(c);
@@ -246,6 +247,7 @@ export const HOUSE: Sample = {
     houseMicrowave(c);
     houseShelfTable(c);
     houseBath(c);
+    houseCeilings(c);
   },
 };
 

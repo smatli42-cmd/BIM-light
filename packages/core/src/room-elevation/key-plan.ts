@@ -122,7 +122,7 @@ function marks(c: PanelCtx, panels: readonly RoomElevationPanel[], at: (p: Vec2)
 function stamp(c: PanelCtx, at: (p: Vec2) => Vec2): Primitive[] {
   const look = c.look.stamp;
   if (!look.visible) return [];
-  const lines = stampLines(c.model, c.room, roomInfo(c.model, c.room), look.fields);
+  const lines = stampLines(c.model, c.room, roomInfo(c.model, c.room), look);
   const lay = stampLayout(lines, c.scale, look);
   const center = at(stampCenter(c.room));
   return lines.map((l, i) => ({

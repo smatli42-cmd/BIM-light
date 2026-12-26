@@ -9,6 +9,7 @@ import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { faceShape } from './face-shape.ts';
+import { faceLevel } from './face-level.ts';
 import { loopRuns } from './faces.ts';
 import { horizontalPlane } from './frame.ts';
 import { jambSurfaces } from './jambs.ts';
@@ -16,7 +17,7 @@ import { tileRing, type CellRect } from '../division/cells.ts';
 import { divisionAt } from '../division/data.ts';
 import { flatExtent } from '../division/flat.ts';
 import { ownedRects, partRects, partsOn, runLayout } from '../division/layout.ts';
-import { flatShape, type FlatPlace, type FlatShape } from './flat-shape.ts';
+import { flatShape, loweredShapes, type FlatPlace, type FlatShape } from './flat-shape.ts';
 import { slopeSurfaces } from './slope-surfaces.ts';
 import { difference, intersectPolys, polygonsArea, unionRings, type PlanePolygon } from './polygon.ts';
 import type { CoveringSurface } from './surface-types.ts';
@@ -82,6 +83,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
   const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
   const byId = new Map(walls.map((w) => [w.id, w]));
   const count = new Map<string, number>();
+  const level = faceLevel(model, room, floorZ);
   const holes = floorHoles(model, room, floorZ);
   const skirting = (id: Id | null) => !!id && model.coveringTypes[id]?.kind === 'skirting';
   const sides = [g.outline, ...g.holes].flatMap((loop) => loopRuns(model, walls, loop));
@@ -91,7 +93,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     const index = count.get(key) ?? 0;
     count.set(key, index + 1);
     const fos = faceOpenings(model, room, wall, run, floorZ);
-    const shape = faceShape(model, room, wall, run, { floorZ, roomH: g.height });
+    const shape = faceShape(model, room, wall, run, level);
     const { vb, vt } = shape;
     return [
       ...wallFaceSurfaces(room, wall, run, index, floorZ, shape, fos, {
@@ -106,6 +108,11 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     ...flatSurfaces(model, room, 'floor'),
     ...wallSurfaces,
     ...flatSurfaces(model, room, 'ceiling'),
+    // Podhled jen v části místnosti: jeho plocha zvlášť ve své výšce, úprava stropu je společná.
+    ...loweredShapes(model, room).map(({ ceilingId, shape }) => ({
+      ...flatSurface(room, 'ceiling', shape, shape.polys),
+      id: `${room.id}/ceiling@${ceilingId}`,
+    })),
     ...slopeSurfaces(model, room, g, floorZ),
   ];
 }

@@ -1,6 +1,7 @@
 // Prvky viditelné v řezu / pohledu: hlavní model, viditelná vrstva kategorie a funkce grafiky (filtr
 // rekonstrukce, pravidlo „skrýt“, přepisy). Skryté stěny se nenapojují (jako v půdorysu, visible-walls.ts)
 // a otvor skrytý filtrem rekonstrukce stěnu nevyřízne (probourání ve stávajícím stavu). Model se nemění.
+import { shownCeilings, type ShownCeiling } from '../ceiling/shown.ts';
 import { sectionFootings, type SectionFooting } from '../footing/section.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -30,6 +31,7 @@ export interface SectionElements {
   readonly roofs: readonly { readonly roof: Roof; readonly g: ElementGraphics }[];
   readonly beams: readonly { readonly beam: Beam; readonly g: ElementGraphics }[];
   readonly footings: readonly SectionFooting[];
+  readonly ceilings: readonly ShownCeiling[];
 }
 
 function shown<T extends Wall | Slab | Roof | Beam>(model: Model, s: Section, items: readonly T[]) {
@@ -79,5 +81,6 @@ export function sectionElements(model: Model, s: Section): SectionElements {
     roofs: rf.out.map(({ el, g }) => ({ roof: el, g })),
     beams: bm.out.map(({ el, g }) => ({ beam: el, g })),
     footings: sectionFootings(model, s),
+    ceilings: shownCeilings(model, s),
   };
 }

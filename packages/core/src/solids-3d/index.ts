@@ -37,4 +37,5 @@ export * from './surface-sheets.ts';
 export * from './wall-roof-solids.ts';
 export * from './worktop-solids.ts';
 export * from './footing-solids.ts';
+export * from './ceiling-solids.ts';
 export { loftDiagonal, loftMesh } from './loft-mesh.ts';

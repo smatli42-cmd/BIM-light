@@ -11,6 +11,8 @@ import type { Room } from './types.ts';
 export * from './stamp-fields.ts';
 
 const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
+/** Celé milimetry s mezerou po tisících („2 650“). */
+const thousands = (mm: number) => String(Math.round(mm)).replace(/\B(?=(\d{3})+$)/g, ' ');
 /** Kóta ±0,000 (m na 3 místa). */
 export const levelText = (mm: number) =>
   Math.abs(mm) < 0.5 ? '±0,000' : `${mm > 0 ? '+' : '−'}${dec(Math.abs(mm) / 1000, 3)}`;
@@ -35,7 +37,7 @@ export function stampValue(model: Model, r: Room, g: RoomGeometry, f: RoomStampF
     livingArea: () => (split.living ? `obytná ${areaText(split.living)}` : null),
     utilityArea: () => (split.utility ? `užitková ${areaText(split.utility)}` : null),
     perimeter: () => `O = ${dec(g.perimeter / 1000, 2)} m`,
-    height: () => `sv. v. ${dec(g.height / 1000, 2)} m`,
+    height: () => `sv. v. ${thousands(g.height)}`,
     volume: () => `V = ${dec(g.volume / 1e9, 2)} m³`,
     floorLevel: () => levelText(level),
     storey: () => model.storeys[r.storeyId]?.name ?? null,

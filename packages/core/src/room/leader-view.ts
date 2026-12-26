@@ -14,7 +14,7 @@ import type { Room } from './types.ts';
 export function stampBoxInView(model: Model, view: View, r: Room): StampBox {
   const g = roomGeometry(model, r);
   const look = stampLookIn(model, view, r);
-  const lay = stampLayout(stampLines(model, r, g, look.fields), view.scale, look);
+  const lay = stampLayout(stampLines(model, r, g, look), view.scale, look);
   return { c: stampCenter(r), halfW: lay.halfW, halfH: lay.halfH };
 }
 

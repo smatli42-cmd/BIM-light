@@ -61,5 +61,7 @@ export function kindsScene() {
   f.run('worktop.create', { cabinetIds: [cabinet] });
   f.run('item.place', { template: 'chair', storeyId, point: vec(9000, 4000) });
   f.run('footing.create', { wallId: walls[1] });
+  const own = [vec(3000, 1000), vec(5000, 1000), vec(5000, 2500), vec(3000, 2500)];
+  f.run('ceiling.create', { storeyId, points: own });
   return Object.assign(f, { section: section as Id });
 }

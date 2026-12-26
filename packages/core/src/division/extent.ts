@@ -1,5 +1,6 @@
 // Rozměry úseků líce pro dělení ploch: délka po líci, spodek a vršek nad čistou podlahou, výškové pásy zón
 // – stejně jako plochy povrchů (`covering/wall-surfaces.ts`), aby příkazy a kresba viděly tytéž buňky.
+import { faceLevel } from '../covering/face-level.ts';
 import { faceShape } from '../covering/face-shape.ts';
 import { loopRuns } from '../covering/faces.ts';
 import type { FaceSide } from '../covering/types.ts';
@@ -39,7 +40,7 @@ export function faceExtents(model: Model, room: Room, wallId: Id, side: FaceSide
     .flatMap((loop) => loopRuns(model, walls, loop))
     .filter((r) => r.wallId === wallId && r.side === side)
     .map((r) => {
-      const { vb, vt } = faceShape(model, room, wall, r, { floorZ, roomH: g.height });
+      const { vb, vt } = faceShape(model, room, wall, r, faceLevel(model, room, floorZ));
       return runExtent(room, wallId, side, r.length, vb, vt, faceOpenings(model, room, wall, r, floorZ));
     });
 }

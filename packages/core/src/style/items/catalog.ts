@@ -1,6 +1,7 @@
 // Katalog položek kresby (návrh nastavení zobrazení 2.2): každý druh prvku má katalog ve své složce
 // (`<druh>/draw-items.ts`), tady se jen sbírají. Nová položka = řádek v katalogu druhu; nový druh = řádek zde.
 // Okno Nastavení zobrazení, příkaz display.setItems, dotaz display.items i schéma balíčku se generují odsud.
+import { CEILING_ITEMS } from '../../ceiling/draw-items.ts';
 import { FOOTING_ITEMS } from '../../footing/draw-items.ts';
 import { HATCH_ITEMS } from '../../hatch/draw-items.ts';
 import { COVERING_ITEMS } from '../../covering/draw-items.ts';
@@ -57,6 +58,7 @@ const ALL = [
   ...ROOM_ITEMS,
   ...SECTION_ITEMS,
   ...FOOTING_ITEMS,
+  ...CEILING_ITEMS,
   ...TERRAIN_ITEMS,
   ...SITE_ITEMS,
 ] as const;

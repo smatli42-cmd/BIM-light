@@ -164,6 +164,11 @@ export function checkHosted(r: Report): void {
     if (hosts !== (f.place.on === 'host' ? 1 : 0))
       r.add('dangling-ref', o, 'place', `${who(o)}: vazeb na hostitele ${hosts}, umístění ${f.place.on}`);
   });
+  each(r, 'ceilings', (c, o) => {
+    checkPlaced(r, o, c);
+    r.ref(o, 'typeId', 'ceilingTypes', req(c.typeId));
+    if (c.outline.kind === 'room') r.ref(o, 'outline.roomId', 'rooms', req(c.outline.roomId));
+  });
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);
     r.ref(o, 'typeId', 'itemTypes', req(it.typeId));

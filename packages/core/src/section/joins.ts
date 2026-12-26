@@ -22,6 +22,7 @@ function kindOf(model: Model, id: Id): ElementKind | null {
   if (model.stairs?.[id]) return 'stair';
   if (model.railings?.[id]) return 'railing';
   if (model.footings[id]) return 'footing';
+  if (model.ceilings[id]) return 'ceiling';
   const cat = model.elements[id]?.category;
   return cat === 'wall' || cat === 'slab' || cat === 'roof' || cat === 'beam' ? cat : null;
 }
@@ -52,7 +53,7 @@ const ranked = (model: Model, item: number, id: Id, join: SectionJoin, p: CutPie
   kind: kindOf(model, id),
   join,
   rank: joinRank(model, p.materialId),
-  status: (model.footings[id] ?? model.elements[id])?.status ?? 'existing',
+  status: (model.footings[id] ?? model.ceilings[id] ?? model.elements[id])?.status ?? 'existing',
   rings: p.shapes.map((s) => s.outer),
 });
 

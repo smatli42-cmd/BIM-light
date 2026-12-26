@@ -81,6 +81,9 @@ function checkStairAndRailingTypes(r: Report): void {
     t.parts.forEach((p, i) => r.ref(o, `parts[${i}].materialId`, 'materials', req(p.materialId)));
     t.cover?.forEach((l, i) => r.ref(o, `cover[${i}].materialId`, 'materials', req(l.materialId)));
   });
+  each(r, 'ceilingTypes', (t, o) =>
+    t.layers.forEach((l, i) => r.ref(o, `layers[${i}].materialId`, 'materials', req(l.materialId))),
+  );
   // Překlad nad otvorem (window/lintel.ts): null = Železobeton z knihovny.
   each(r, 'windowTypes', (t, o) => {
     r.ref(o, 'lintel.materialId', 'materials', t.lintel?.materialId);

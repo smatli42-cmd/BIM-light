@@ -143,6 +143,7 @@ import { itemTemplateExport } from './item-template-file.ts';
 import { itemUpholstery } from './item-upholstery.ts';
 import { itemSchedule } from './item-schedule.ts';
 import { applianceList } from './appliances.ts';
+import { CEILING_QUERIES } from './ceilings.ts';
 import { FOUNDATION_QUERIES } from './foundation.ts';
 import { worktopList } from './worktops.ts';
 import { assemblyList } from './assemblies.ts';
@@ -288,6 +289,7 @@ export const CORE_QUERIES = [
   applianceList,
   worktopList,
   ...FOUNDATION_QUERIES,
+  ...CEILING_QUERIES,
   assemblyList,
   cutoutGapsQuery,
   roofFramePreview,

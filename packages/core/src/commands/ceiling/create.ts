@@ -1,0 +1,104 @@
+// Příkaz: nový podhled (návrh podhledů P1) přes celou místnost, nebo s vlastním obrysem.
+import { roomPolys, sharesSpace } from '../../ceiling/solve.ts';
+import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
+import type { Vec2 } from '../../geometry/index.ts';
+import { IFC_CLASS } from '../../model/categories.ts';
+import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import { storeyOf } from '../lookup.ts';
+import { S } from '../schema.ts';
+import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
+import { defineCommand, fail } from '../types.ts';
+import {
+  checkHeight,
+  DEFAULT_HEIGHT,
+  ensureCeilingType,
+  GROUP,
+  HEIGHT_SCHEMA,
+  heightOf,
+  putCeilings,
+  TYPE_SCHEMA,
+  type HeightInput,
+} from './shared.ts';
+
+interface Params extends HeightInput {
+  roomId?: string;
+  storeyId?: string;
+  points?: Vec2[];
+  holes?: Vec2[][];
+  typeId?: string;
+  status?: Status;
+}
+
+type Place = Pick<Ceiling, 'storeyId' | 'status' | 'variant' | 'outline'>;
+
+/** Místnost s obrysem a bez jiného podhledu přes celou plochu. */
+export function roomForCeiling(m: Model, roomId: string, ownId?: string) {
+  const room = m.rooms[roomId] ?? fail('not-found', `Místnost ${roomId} neexistuje`);
+  if (!roomPolys(m, room).length)
+    fail('invalid', `Místnost ${room.number} není uzavřená, podhled v ní nejde založit`);
+  const other = Object.values(m.ceilings).find(
+    (c) => c.id !== ownId && c.outline.kind === 'room' && c.outline.roomId === roomId && sharesSpace(c, room),
+  );
+  if (other) fail('invalid', `Místnost ${room.number} už podhled má`);
+  return room;
+}
+
+function placeOf(m: Model, p: Params, variant: Ceiling['variant']): Place {
+  if (p.roomId && !p.points) {
+    const { storeyId, status, variant: v } = roomForCeiling(m, p.roomId);
+    return { storeyId, status: p.status ?? status, variant: v, outline: { kind: 'room', roomId: p.roomId } };
+  }
+  if (!p.points || !p.storeyId) return fail('invalid-params', 'Chybí roomId, nebo storeyId a points');
+  if (p.roomId) return fail('invalid-params', 'Zadej roomId, nebo points, ne obojí');
+  storeyOf(m, p.storeyId);
+  const outline: CeilingOutline = {
+    kind: 'own',
+    points: validOutline(p.points),
+    ...(p.holes?.length && { holes: p.holes.map((h) => validOutline(h)) }),
+  };
+  return { storeyId: p.storeyId, status: p.status ?? 'new', variant, outline };
+}
+
+export const ceilingCreate = defineCommand<Params>({
+  name: 'ceiling.create',
+  label: 'Podhled',
+  description:
+    'Založí zavěšený podhled. roomId = přes celou místnost (obrys od líce k líci, po změně stěn se přepočítá), ' +
+    'nebo storeyId a points (vlastní obrys v mm, holes = otvory). Výška clearHeight (světlá výška od podlahy), ' +
+    'nebo drop (pod stropem); chybí = 150 mm pod stropem. typeId = skladba, chybí = PO1 SDK hladký. Podhled ' +
+    'zapíše světlou výšku a objem do místnosti (room.clearHeight). Strop podkroví mezi krokvemi je slab.create.',
+  group: GROUP,
+  icon: 'ceiling',
+  examples: [
+    { roomId: 'ROOM_ID', clearHeight: 2650 },
+    { roomId: 'ROOM_ID', drop: 150, typeId: 'po3' },
+  ],
+  params: S.object(
+    {
+      roomId: S.id,
+      storeyId: S.id,
+      points: OUTLINE_SCHEMA,
+      holes: { type: 'array', items: OUTLINE_SCHEMA, description: 'otvory v podhledu' },
+      ...HEIGHT_SCHEMA,
+      typeId: { ...TYPE_SCHEMA, description: `${TYPE_SCHEMA.description}; chybí = po1` },
+      status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový; chybí = podle místnosti'),
+    },
+    [],
+  ),
+  run(model, p, ctx) {
+    const place = placeOf(model, p, ctx.variant);
+    const t = ensureCeilingType(model, p.typeId, ctx.newId);
+    const c: Ceiling = {
+      id: ctx.newId(),
+      ifcClass: IFC_CLASS.ceiling,
+      category: 'ceiling',
+      discipline: 'architecture',
+      typeId: t.type.id,
+      height: heightOf(p) ?? DEFAULT_HEIGHT,
+      ...place,
+    };
+    const m = putCeilings(t.model, [c]);
+    checkHeight(m, c);
+    return { model: m, created: [c.id] };
+  },
+});

@@ -35,6 +35,7 @@ import { writeRailings } from './railing.ts';
 import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
 import { writeFurniture } from './furniture.ts';
+import { writeCeilings } from './ceiling.ts';
 import { connectFootings, writeFootings } from './footing.ts';
 import { writeSiteContent } from './site.ts';
 import type { IfcExportResult } from './report.ts';
@@ -144,6 +145,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const spatial = writeSpatial(c, m);
   const walls = writeWalls(c, m, spatial);
   const footings = writeFootings(c, m, spatial.storeys);
+  const ceilings = writeCeilings(c, m, spatial.storeys);
   const slabs = writeSlabs(c, m, exported(m, allSlabs(m)), spatial.storeys);
   writeSlabOpenings(c, m, slabs.byId);
   const roofs = writeRoofs(c, m, exported(m, allRoofs(m)), spatial.storeys);
@@ -155,7 +157,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const stairs = writeStairs(c, m, exported(m, allStairs(m)), spatial.storeys);
   const furniture = writeFurniture(c, m, spatial.storeys);
   const products = [walls, roofs, beams, railings, stairs, furniture];
-  writeRelations(c, spatial, [...products, slabs, windows, roofWindows, footings]);
+  writeRelations(c, spatial, [...products, slabs, windows, roofWindows, footings, ceilings]);
   writeSiteContent(c, m, spatial.site);
   connectRailings(c, m, stairs.byId, railings.byId);
   const spaces = writeSpaces(c, m, spatial.storeys);
@@ -163,7 +165,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
     c,
     m,
     new Map<Id, Raw>([
-      ...products.flatMap((g) => [...g.byId]),
+      ...[...products, ceilings].flatMap((g) => [...g.byId]),
       ...[...slabs.byId].map(([id, s]) => [id, s.entity] as const),
       // Otvor s výplní zastupuje okno / dveře, proto výplně až po otvorech (fronta 48-2).
       ...[...walls.openings].map(([id, o]) => [id, o.entity] as const),

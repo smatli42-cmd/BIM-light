@@ -25,6 +25,7 @@ const HOSTED: readonly RecordPart[] = [
   'rooms',
   'stairs',
   'footings',
+  'ceilings',
   'roofFrames',
   'dormers',
 ];

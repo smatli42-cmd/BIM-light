@@ -17,6 +17,7 @@ const elements = (m: Model, category: string) =>
 /** Části, jejichž záznam jde na výkrese vybrat (výběr, skupina, popiska). */
 const PICKABLE = [
   ...['elements', 'openings', 'stairs', 'railings', 'cabinets', 'items', 'worktops', 'footings', 'rooms'],
+  'ceilings',
   ...['electroElements', 'slabOpenings', 'drains', 'groups', 'furnitureAssemblies', 'symbols', 'drafts'],
   ...['dimensions', 'planLevelDims', 'sections', 'wallTags'],
 ] as readonly (keyof Model)[];
@@ -39,6 +40,7 @@ const TYPE_PARTS: Readonly<Record<string, readonly (keyof Model)[]>> = {
   item: ['itemTypes'],
   appliance: ['itemTypes'],
   footing: ['footingTypes'],
+  ceiling: ['ceilingTypes'],
   covering: ['coveringTypes'],
   drain: ['drainTypes'],
   electro: ['electroTypes'],

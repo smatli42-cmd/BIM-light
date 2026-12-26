@@ -143,6 +143,19 @@ export const BUILD_KINDS = {
     viewHide: 'self',
     snaps: ['endpoint', 'midpoint'],
   },
+  /**
+   * Podhled (návrh podhledů P1): obrys podle místnosti se počítá, posun ho změní na vlastní (movers-ceiling.ts).
+   * V řezu se nespojuje – deska podhledu končí na líci stěny.
+   */
+  ceiling: {
+    ...PLAIN_RULES,
+    part: 'ceilings',
+    category: 'ceiling',
+    home: 'storey',
+    typePart: 'ceilingTypes',
+    selectionKey: 'ceilingIds',
+    viewHide: 'self',
+  },
   /** Krov (S4b): nastavení generátoru na střeše; kreslí, vybírají a posouvají se jeho trámy, ne on. */
   roofFrame: {
     ...PLAIN_RULES,

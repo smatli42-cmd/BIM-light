@@ -44,6 +44,7 @@ type Part =
   | 'itemTypes'
   | 'worktops'
   | 'footingTypes'
+  | 'ceilingTypes'
   | 'elements';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
@@ -107,6 +108,10 @@ const HOLDERS: Holders = {
     const cover = t.cover?.map((l) => one(l, f));
     const same = parts.every((p, i) => p === t.parts[i]) && !cover?.some((l, i) => l !== t.cover?.[i]);
     return same ? t : { ...t, parts, ...(cover && { cover }) };
+  },
+  ceilingTypes: (t, f) => {
+    const list = t.layers.map((l) => one(l, f));
+    return list.every((l, i) => l === t.layers[i]) ? t : { ...t, layers: list };
   },
   // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
   // drží materiál přes typ.

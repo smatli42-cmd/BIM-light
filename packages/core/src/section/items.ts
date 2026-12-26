@@ -1,6 +1,7 @@
 // Co řez / pohled kreslí (vyčleněno ze section/draw.ts): konstrukce proříznuté rovinou a pohledové plochy za
 // ní, prvek po prvku. Vadný prvek kresbu nezruší (revize 34-1) – přeskočí se a zapíše do záznamníku.
 import { beamCut, beamProjection } from '../beam/section.ts';
+import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Id } from '../ids/index.ts';
 import { footingCut, footingProjection } from '../footing/section.ts';
@@ -101,6 +102,16 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
         (x) => x.s.footing.id,
       ),
     ),
+    ...els.ceilings.flatMap(
+      each(
+        log,
+        'ceiling',
+        (x): CutItem[] => [
+          { elementId: x.s.ceiling.id, g: x.g.effect, pieces: suspendedCut(x.s, f, s.range) },
+        ],
+        (x) => x.s.ceiling.id,
+      ),
+    ),
   ];
 }
 
@@ -166,6 +177,15 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
       s.kind === 'section' && g.item('footing.view')
         ? footingProjection(ft, f, s.range).map((p) => ({ ...p, g, edge: 'footing.view' }))
         : [],
+    ),
+    ...els.ceilings.flatMap(
+      each(
+        log,
+        'ceiling',
+        (x): ProjItem[] =>
+          suspendedProjection(x.s, f, s.range).map((p) => ({ ...p, g: x.g, edge: 'ceiling.view' })),
+        (x) => x.s.ceiling.id,
+      ),
     ),
   ];
 }

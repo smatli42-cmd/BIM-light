@@ -1,12 +1,14 @@
 // Tvar podlahy a stropu v rovině plochy (prvky stavby 9, dělení ploch D3): podlaha = obrys místnosti
 // s proužky v otvorech dveří, strop = obrys místnosti; strop se kreslí zespodu (v = −y, `horizontalPlane`).
 // Jeden zdroj pro plochy povrchů (`surfaces.ts`) i pro rozměry dělení podlahy a stropu (`division/flat.ts`).
+import { roomHeights, type RoomZone } from '../ceiling/zones.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomFloorShape } from '../room/floor.ts';
+import type { RoomGeometry } from '../room/geometry.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
-import { signedArea } from '../slab/geometry.ts';
 import { ceilingHoles, floorHoles } from '../room/floor-openings.ts';
 import { slopedParts } from './slope-surfaces.ts';
 import { difference, polygonsArea, type PlanePolygon } from './polygon.ts';
@@ -47,12 +49,39 @@ export function flatShape(model: Model, room: Room, place: FlatPlace): FlatShape
     const net = netShape([poly], floorHoles(model, room, floorZ), s.area);
     return { poly, ...net, perimeter: g.perimeter, z: floorZ };
   }
-  const z = floorZ + g.height;
+  const { main } = ceilingParts(model, room);
+  if (!main) return null;
   const poly = { outer: flipY(g.outline), holes: g.holes.map(flipY) };
+  return { ...partShape(model, room, g, floorZ, main), poly };
+}
+
+/** Strop místnosti po podhledech: hlavní část (holý strop, jinak největší podhled) a snížené části zvlášť. */
+function ceilingParts(model: Model, room: Room): { main: RoomZone | undefined; lowered: RoomZone[] } {
+  const { zones } = roomHeights(model, room);
+  const size = (z: RoomZone) => polygonsArea(z.polygons);
+  const main =
+    zones.find((z) => !z.ceilingId) ??
+    zones.reduce<RoomZone | undefined>((a, z) => (a && size(a) >= size(z) ? a : z), undefined);
+  return { main, lowered: zones.filter((z) => z !== main) };
+}
+
+/** Strop části místnosti bez otvorů a šikmin (ty jsou samostatné plochy). */
+function partShape(model: Model, room: Room, g: RoomGeometry, floorZ: number, part: RoomZone): FlatShape {
+  const z = floorZ + part.height;
+  const polys = part.polygons.map((p) => ({ outer: flipY(p.outer), holes: p.holes.map(flipY) }));
   const holes = [
     ...ceilingHoles(model, room, floorZ, z),
     ...slopedParts(model, room, g, floorZ).map((s) => s.ring),
   ];
-  const area = signedArea(g.outline) + g.holes.reduce((a, h) => a + signedArea(h), 0);
-  return { poly, ...netShape([poly], holes.map(flipY), area), perimeter: 0, z };
+  const poly = polys[0] ?? { outer: [], holes: [] };
+  return { poly, ...netShape(polys, holes.map(flipY), polygonsArea(polys)), perimeter: 0, z };
+}
+
+/** Podhledy v části místnosti jako samostatné plochy stropu (hlavní část dává `flatShape`). */
+export function loweredShapes(model: Model, room: Room): { ceilingId: Id; shape: FlatShape }[] {
+  const g = roomInfo(model, room);
+  const { lowered } = ceilingParts(model, room);
+  if (g.state !== 'ok' || !lowered.length) return [];
+  const floorZ = (model.storeys[room.storeyId]?.elevation ?? 0) + (room.floorOffset ?? 0);
+  return lowered.map((z) => ({ ceilingId: z.ceilingId ?? '', shape: partShape(model, room, g, floorZ, z) }));
 }

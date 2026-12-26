@@ -10,7 +10,7 @@ import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
 import type { RoomGeometry } from './geometry.ts';
 import type { Model } from '../model/types.ts';
 import { stampValue, type RoomStampField } from './stamp.ts';
-import { stampLook, type StampSizes } from './stamp-look.ts';
+import { stampLook, type StampLook, type StampSizes } from './stamp-look.ts';
 import { drawRoomLeader } from './draw-leader.ts';
 import type { Room } from './types.ts';
 
@@ -37,12 +37,16 @@ export function stampLines(
   model: Model,
   r: Room,
   g: RoomGeometry,
-  fields: readonly RoomStampField[],
+  look: Pick<StampLook, 'fields' | 'ceilingHeight'>,
 ): StampLine[] {
   const warn = STATE_TEXT[g.state];
-  const lines = fields
+  // Místnost s podhledem: „36,00 m²  sv. v. 2 650“ (maketa podhledů), i když výška v údajích není.
+  const lowered = look.ceilingHeight && g.height < g.structureHeight && !look.fields.includes('height');
+  const tail = (f: RoomStampField) =>
+    lowered && f === 'area' ? `  ${stampValue(model, r, g, 'height') ?? ''}` : '';
+  const lines = look.fields
     .filter((f) => !warn || !MEASURED.includes(f))
-    .map((f) => ({ text: stampValue(model, r, g, f) ?? '', number: f === 'number' }))
+    .map((f) => ({ text: (stampValue(model, r, g, f) ?? '') + tail(f), number: f === 'number' }))
     .filter((l) => !!l.text);
   return warn ? [...lines, { text: warn, number: false }] : lines;
 }
@@ -134,7 +138,7 @@ type Outlines = readonly (readonly Vec2[])[];
 function drawStamp(model: Model, r: Room, g: RoomGeometry, scale: number, gx: GraphicsResult): Primitive[] {
   const look = stampLook(gx);
   if (!look.visible) return [];
-  const lines = stampLines(model, r, g, look.fields);
+  const lines = stampLines(model, r, g, look);
   const lay = stampLayout(lines, scale, look);
   const c = stampCenter(r);
   const text = lines.map((l, i): Primitive => ({

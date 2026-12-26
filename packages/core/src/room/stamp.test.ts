@@ -64,7 +64,7 @@ describe('základy 27, 31 / prvky stavby 9: obsah razítka místnosti je data st
       'Pokoj',
       '1.01',
       'obytná 12,00 m²',
-      'sv. v. 2,85 m',
+      'sv. v. 2 850',
       '+0,150',
       'Obytné',
       'nový',

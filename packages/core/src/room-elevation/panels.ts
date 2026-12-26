@@ -4,6 +4,7 @@
 // panel je stěna vpravo. U celé místnosti druhá řada: podlaha (půdorys) a strop (pohled nahoru zrcadlově,
 // tedy v orientaci půdorysu): strop vždy, podlaha s formátem dlaždic. Dno niky je v panelu stěny
 // (panel-jambs.ts). Vše se počítá z ploch povrchů (covering/surfaces.ts).
+import { faceLevel } from '../covering/face-level.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -134,11 +135,11 @@ export const markOf = (i: number): string =>
 
 function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[], gap: number) {
   const floorZ = (model.storeys[room.storeyId]?.elevation ?? 0) + (room.floorOffset ?? 0);
-  const roomH = roomInfo(model, room).height;
+  const level = faceLevel(model, room, floorZ);
   const surfaces = roomSurfaces(model, room);
   let x = 0;
   return orderRuns(wallRuns(model, room)).map(({ run, index, wall }, i): RoomElevationPanel => {
-    const { vb, vt, polygons, sloped } = faceShape(model, room, wall, run, { floorZ, roomH });
+    const { vb, vt, polygons, sloped } = faceShape(model, room, wall, run, level);
     const mine = surfaces.filter(
       (s) => s.place === 'wall' && s.wallId === run.wallId && s.side === run.side && s.run === index,
     );

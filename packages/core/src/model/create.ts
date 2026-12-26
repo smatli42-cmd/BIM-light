@@ -84,6 +84,8 @@ type BaseModel = Omit<
   | 'worktops'
   | 'footings'
   | 'footingTypes'
+  | 'ceilings'
+  | 'ceilingTypes'
   | 'furnitureAssemblies'
   | 'drainTypes'
   | 'groups'
@@ -139,6 +141,8 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
     furnitureAssemblies: {},
     footings: {},
     footingTypes: {},
+    ceilings: {},
+    ceilingTypes: {},
     display: withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(m2.display)))),
   });
 }
@@ -167,6 +171,8 @@ type CoreProject = Omit<
   | 'worktops'
   | 'footings'
   | 'footingTypes'
+  | 'ceilings'
+  | 'ceilingTypes'
   | 'furnitureAssemblies'
 >;
 

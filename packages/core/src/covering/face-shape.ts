@@ -13,8 +13,17 @@ import { zAt } from '../wall-roof/underside.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { aboveCeilings, type FaceLevel } from './face-level.ts';
 import type { FaceRun } from './faces.ts';
-import { clipRect, difference, planePolygon, rect, unionRings, type PlanePolygon } from './polygon.ts';
+import {
+  clipRect,
+  difference,
+  planePolygon,
+  polygonsArea,
+  rect,
+  unionRings,
+  type PlanePolygon,
+} from './polygon.ts';
 
 export interface FaceShape {
   /** Svislý rozsah líce nad čistou podlahou. */
@@ -29,6 +38,8 @@ export interface FaceShape {
 /** Tětiva oblouku (mm): šikmina se na oblém líci bere po rovných kouscích. */
 const CHORD = 200;
 const EPS = 1;
+/** Podhled přiléhá k líci, když je tak daleko před ním (mm). */
+const BESIDE = 5;
 
 interface Chord {
   readonly u0: number;
@@ -101,15 +112,30 @@ function aboveRoof(cs: readonly Chord[], faces: readonly RoomFace[], floorZ: num
 
 const top = (polys: readonly PlanePolygon[]) => Math.max(...polys.flatMap((p) => p.outer.map((q) => q.y)));
 
-/** Tvar líce úseku stěny v místnosti s podlahou ve výšce `floorZ` a světlou výškou `roomH`. */
-export function faceShape(
-  model: Model,
-  room: Room,
-  wall: Wall,
+/** Části líce nad podhledy, které k němu přiléhají. */
+const overCeilings = (run: FaceRun, low: NonNullable<FaceLevel['low']>, vt: number) =>
+  chords(run, -BESIDE).flatMap(({ wall }) => aboveCeilings(low, wall.frame, wall.u0, vt));
+
+/** Líc rovné stěny bez střechy pod podhledy různých výšek; pod jedním podhledem je to zase obdélník. */
+function underCeilings(
   run: FaceRun,
-  level: { readonly floorZ: number; readonly roomH: number },
+  low: NonNullable<FaceLevel['low']>,
+  vb: number,
+  vt: number,
+  whole: readonly PlanePolygon[],
 ): FaceShape {
-  const { floorZ, roomH } = level;
+  const cut = overCeilings(run, low, vt);
+  const polygons = cut.length ? difference(whole, cut) : whole;
+  if (!polygons.length) return { vb, vt: vb, polygons, sloped: false };
+  const high = Math.min(vt, top(polygons));
+  const flat = Math.abs(polygonsArea(polygons) - run.length * (high - vb)) < run.length;
+  if (!flat) return { vb, vt: high, polygons, sloped: true };
+  return { vb, vt: high, polygons: planePolygon(rect(0, vb, run.length, high)), sloped: false };
+}
+
+/** Tvar líce úseku stěny v místnosti s podlahou ve výšce `floorZ` a světlou výškou `roomH`. */
+export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, level: FaceLevel): FaceShape {
+  const { floorZ, roomH, low } = level;
   let h: ReturnType<typeof wallHeight>;
   try {
     h = wallHeight(model, wall);
@@ -121,7 +147,8 @@ export function faceShape(
   if (vt - vb < EPS || run.length < EPS) return { vb, vt, polygons: [], sloped: false };
   const whole = planePolygon(rect(0, vb, run.length, vt));
   const faces = roomRoofFaces(model, room.storeyId);
-  if (!h.roofTop && !faces.length) return { vb, vt, polygons: whole, sloped: false };
+  if (!h.roofTop && !faces.length)
+    return low ? underCeilings(run, low, vb, vt, whole) : { vb, vt, polygons: whole, sloped: false };
   const cs = chords(run);
   let polygons = whole;
   if (h.roofTop) {
@@ -134,12 +161,15 @@ export function faceShape(
     );
     polygons = unionRings(rings).flatMap((p) => clipRect([p], rect(0, vb, run.length, vt)));
   }
-  const cut = aboveRoof(
-    cs.map((c) => c.face),
-    faces,
-    floorZ,
-    vt,
-  );
+  const cut = [
+    ...aboveRoof(
+      cs.map((c) => c.face),
+      faces,
+      floorZ,
+      vt,
+    ),
+    ...(low ? overCeilings(run, low, vt) : []),
+  ];
   polygons = cut.length ? difference(polygons, cut) : polygons;
   if (!polygons.length) return { vb, vt: vb, polygons, sloped: true };
   return { vb, vt: Math.min(vt, top(polygons)), polygons, sloped: !!h.roofTop || cut.length > 0 };
