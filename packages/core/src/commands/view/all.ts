@@ -10,6 +10,7 @@ import { STYLE_OPTION_COMMANDS } from './style-options.ts';
 import { styleSetWallDrawing } from './wall-drawing.ts';
 import { viewSetPhaseFilter } from './phase.ts';
 import { elementSetGraphicOverride } from './overrides.ts';
+import { viewSetHiddenParts } from './hidden-parts.ts';
 import { viewDelete, viewLoadSettings, viewRename, viewSave } from './saved.ts';
 import { viewSetCutPlane } from './cut-plane.ts';
 import { VIEW_FOLDER_COMMANDS } from './view-folders.ts';
@@ -42,6 +43,7 @@ export const VIEW_COMMANDS = [
   viewSetActiveAnnotationLayer,
   viewSetCutPlane,
   elementSetGraphicOverride,
+  viewSetHiddenParts,
   styleSaveFromView,
   ...STYLE_PART_COMMANDS,
   ...STYLE_MANAGE_COMMANDS,
