@@ -122,7 +122,8 @@ function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'la
   // Smazaný kus: vazba i poslední text zůstanou (popiska jde dál upravit); nová vazba se ověří v draft.create.
   const live = linkedLabelText(m, to) ?? s.text;
   // leader null = podle typu popisky, neukládá se.
-  const { link: _l, leader, ...rest } = s;
+  // Popiska kusu ukazuje jen na svůj kus, další čáry nemá.
+  const { link: _l, tips: _tips, leader, ...rest } = s;
   const base = withTextDefaults(m, owner, { ...rest, text: live });
   return { ...base, link: to, ...(typeof leader === 'boolean' && { leader }) } as DraftShape;
 }
@@ -191,7 +192,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
     'circle (center, radius), hatch (boundary = uzavřená path, holes = ostrůvky, hatchId z hatch.list nebo ' +
     'null = jen výplň, hatchPen, fillColor nebo null, outline = kreslit obrys), text (at = vložný bod vlevo, ' +
     'text, height = výška písma v mm na papíře, výchozí ze stylu pohledu, align left / center / right), ' +
-    'label = popiska (tip = hrot, elbow = zalomení, text nad vodorovnou poličkou, height, textColor = barva ' +
+    'label = popiska (tip = hrot, tips = hroty dalších čar, elbow = zalomení, text nad vodorovnou poličkou, height, textColor = barva ' +
     'textu, marker dot / arrow / none, dim = kóta 2D (ED4), link = popiska nábytku: obsah, tvar a písmo podle typu popisky, střed v elbow, text živě z údajů kusu – text pak může být prázdný, ' +
     'tip se doplní na střed kusu, leader = odkazová čára). Text i popiska: font (rodina písma, null = písmo stylu), bold, italic',
   oneOf: [
@@ -240,6 +241,7 @@ export const SHAPE_SCHEMA: JsonSchema = {
       {
         kind: kind('label', 'popiska'),
         tip: S.point,
+        tips: { type: 'array', items: S.point, description: 'hroty dalších odkazových čar (jen bez link)' },
         elbow: S.point,
         text: { type: 'string' },
         height: TEXT_HEIGHT,

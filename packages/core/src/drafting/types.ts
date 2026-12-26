@@ -94,6 +94,8 @@ export type DraftShape =
   | ({
       readonly kind: 'label';
       readonly tip: Vec2;
+      /** Hroty dalších odkazových čar ze stejného zalomení (jen popiska bez vazby na kus); chybí = jedna čára. */
+      readonly tips?: readonly Vec2[];
       readonly elbow: Vec2;
       readonly text: string;
       readonly height: number;

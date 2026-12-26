@@ -9,6 +9,7 @@ import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { DRAFT_TOOL_KIND, DRAFT_TOOL_LABEL } from '../../interaction/tools/draft/draft-kinds.ts';
 import { HatchFields, LineFields } from './DraftFields.tsx';
+import { LabelLeaders } from './LabelLeaders.tsx';
 import { Section } from './Section.tsx';
 import type { ToolId } from '../../interaction/types.ts';
 import { DraftToWall } from './DraftToWall.tsx';
@@ -147,6 +148,7 @@ export function DraftSelection({ s }: { s: Session }) {
         on={upd}
         {...(first.owner.kind === 'titleBlock' ? { show: (t: string) => keysToLabels(s.model, t) } : {})}
       />
+      {items.length === 1 && <LabelLeaders s={s} d={first} />}
       {items.length === 1 && <DimPanelActions s={s} d={first} />}
       <DraftNudge s={s} items={items} />
       <LineFields

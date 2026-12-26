@@ -24,6 +24,7 @@ import { spreadPieceType } from '../label/piece-type.ts';
 import { checkDimRefs } from './dim-schema.ts';
 import { pruneDraftDims } from './prune.ts';
 import { detachDims } from '../../drafting/dim2d-live.ts';
+import { LEADER_COMMANDS } from './leaders.ts';
 import { draftOffset } from './ops-offset.ts';
 import { draftChamfer, draftFillet } from './ops-corner.ts';
 import { DRAFT_OPS_SPLIT } from './ops-split.ts';
@@ -228,7 +229,7 @@ export const draftSetVertex = defineCommand<{ draftId: Id; index: number; point:
   description:
     'Posune úchyt položky 2D kresby do bodu (mm): index podle draft.list (vertices) – čára 0/1 = konce, ' +
     'řetězová čára = vrcholy, oblouk 0/1 = konce (změní úhel a poloměr), 2 = střed, kružnice 0 = střed, ' +
-    '1 = bod na obvodu (poloměr), šrafa = vrcholy obrysu a pak ostrůvků.',
+    '1 = bod na obvodu (poloměr), popiska 0 = hrot, 1 = zalomení, dál hroty dalších čar, šrafa = vrcholy obrysu a pak ostrůvků.',
   group: 'Kresba 2D',
   params: S.object({ draftId: S.id, index: { type: 'integer', minimum: 0 }, point: S.point }, [
     'draftId',
@@ -261,6 +262,7 @@ export const DRAFT_COMMANDS = [
   draftUpdate,
   draftSetVertex,
   draftDelete,
+  ...LEADER_COMMANDS,
   // Úpravy 2D kresby (ED1, docs/STAV-editor-2d.md).
   draftOffset,
   draftFillet,

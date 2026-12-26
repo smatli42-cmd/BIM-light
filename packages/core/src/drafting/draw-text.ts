@@ -27,10 +27,16 @@ export function fittedHeight(text: string, h: number, fit: number | undefined): 
 }
 
 /** Zakončení popisky na hrotu (výplň v barvě čáry). */
-function marker(s: Extract<DraftShape, { kind: 'label' }>, color: string, scale: number, d: DraftItem) {
+function marker(
+  s: Extract<DraftShape, { kind: 'label' }>,
+  tip: Vec2,
+  color: string,
+  scale: number,
+  d: DraftItem,
+) {
   const m = s.marker ?? 'dot';
   if (m === 'none') return [];
-  const polygon = leaderMarks(scale)(m, s.tip, s.elbow);
+  const polygon = leaderMarks(scale)(m, tip, s.elbow);
   const role = m === 'arrow' ? 'šipka popisky' : 'tečka popisky';
   return [{ kind: 'fill', polygon, color, transparency: 0, source: { elementId: d.id, role } } as Primitive];
 }
@@ -67,7 +73,11 @@ export function drawDraftText(
   const l = labelLayout(s, scale);
   return [
     { kind: 'line', points: [s.tip, s.elbow, l.shelf[1]], closed: false, stroke, source },
-    ...marker(s, g.lineColor, scale, d),
+    ...marker(s, s.tip, g.lineColor, scale, d),
+    ...(s.tips ?? []).flatMap((tip): Primitive[] => [
+      { kind: 'line', points: [tip, s.elbow], closed: false, stroke, source },
+      ...marker(s, tip, g.lineColor, scale, d),
+    ]),
     text(l.textAt, 'center'),
   ];
 }

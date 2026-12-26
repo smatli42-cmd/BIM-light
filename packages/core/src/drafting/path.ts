@@ -57,7 +57,7 @@ export function shapeSegments(s: DraftShape): Path[] {
     // Popiska nábytku čáru počítá živě podle obrysu kusu (furniture/tag.ts), uloženou nemá.
     case 'label':
       if (s.link) return [];
-      return [{ kind: 'line', start: s.tip, end: s.elbow }];
+      return [s.tip, ...(s.tips ?? [])].map((start) => ({ kind: 'line', start, end: s.elbow }));
     // Kóta 2D (ED4): čáry kóty z uložených bodů (výběr, přichycení); oblasti šrafy ji nepočítají.
     case 'dim':
       return [...(dimLayout(s.dim, s.points)?.lines ?? [])];

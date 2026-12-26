@@ -25,7 +25,7 @@ export function scaleShape(s: DraftShape, c: Vec2, k: number): DraftShape {
     case 'text':
       return { ...s, at: f(s.at), height: s.height * k };
     case 'label':
-      return { ...s, tip: f(s.tip), elbow: f(s.elbow), height: s.height * k };
+      return { ...s, tip: f(s.tip), elbow: f(s.elbow), height: s.height * k, ...(s.tips && { tips: s.tips.map(f) }) }; // prettier-ignore
     case 'dim':
       return { ...s, points: s.points.map(f) };
   }
@@ -70,7 +70,9 @@ export function stretchShapeWhere(s: DraftShape, inside: (p: Vec2) => boolean, v
     case 'text':
       return inside(s.at) ? { ...s, at: add(s.at, v) } : null;
     case 'label':
-      return any([s.tip, s.elbow]) ? { ...s, tip: f(s.tip), elbow: f(s.elbow) } : null;
+      return any([s.tip, s.elbow, ...(s.tips ?? [])])
+        ? { ...s, tip: f(s.tip), elbow: f(s.elbow), ...(s.tips && { tips: s.tips.map(f) }) }
+        : null;
     case 'dim':
       return any(s.points) ? { ...s, points: s.points.map(f) } : null;
   }

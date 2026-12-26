@@ -44,7 +44,7 @@ export function mapShape(s: DraftShape, f: PointMap, mirrored: boolean): DraftSh
     case 'text':
       return { ...s, at: f(s.at) };
     case 'label':
-      return { ...s, tip: f(s.tip), elbow: f(s.elbow) };
+      return { ...s, tip: f(s.tip), elbow: f(s.elbow), ...(s.tips && { tips: s.tips.map(f) }) };
     case 'dim':
       return { ...s, points: s.points.map(f) };
   }
@@ -70,7 +70,7 @@ export function shapeVertices(s: DraftShape): Vec2[] {
       return [s.at];
     // Popiska nábytku má jediný úchyt – střed kolečka.
     case 'label':
-      return s.link ? [s.elbow] : [s.tip, s.elbow];
+      return s.link ? [s.elbow] : [s.tip, s.elbow, ...(s.tips ?? [])];
     case 'dim':
       return [...s.points];
   }
@@ -110,6 +110,7 @@ export function withVertex(s: DraftShape, index: number, to: Vec2): DraftShape {
     case 'text':
       return { ...s, at: to };
     case 'label':
+      if (index > 1 && s.tips) return { ...s, tips: set(s.tips, index - 2) };
       return index === 0 && !s.link ? { ...s, tip: to } : { ...s, elbow: to };
     case 'dim':
       return { ...s, points: set(s.points, index) };
