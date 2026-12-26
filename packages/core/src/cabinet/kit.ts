@@ -35,17 +35,43 @@ type Roles = Cabinet['roles'];
 
 const byGen = (boards: readonly Board[], gen: string) => boards.find((b) => b.gen === gen);
 
-/** Co je kus zač podle jeho dílců; null = běžná skříň. */
+/** Výchozí pult: zvýšená deska 1100 nad skříňkou 725, hloubka 300. */
+export const COUNTER_SPEC: CounterSpec = { kind: 'counter', ledge: 375, ledgeDepth: 300 };
+/** Výchozí opěrák do 900 mm nad skříňkou 372. */
+export const BENCH_SPEC: BenchSpec = { kind: 'bench', back: 528 };
+/** Dílce korpusu, které pult nemá (otevřený dole i vzadu, místo na nohy). */
+export const COUNTER_REMOVED: readonly string[] = ['bottom', 'plinth', 'back'];
+
+/** Co je kus zač podle kteréhokoli z jeho dílců navíc (i když některý uživatel smazal); null = běžná skříň. */
 export function kitOf(c: Pick<Cabinet, 'boards' | 'corpus'>): KitSpec | null {
-  if (!c.corpus) return null;
+  if (!c.corpus || !c.boards.some((b) => isKitGen(b.gen))) return null;
   const H = c.corpus.height;
-  if (byGen(c.boards, KIT_SEAT)) {
-    const back = byGen(c.boards, KIT_BACK);
+  const back = byGen(c.boards, KIT_BACK);
+  if (back || byGen(c.boards, KIT_SEAT))
     return { kind: 'bench', back: back ? back.z + back.width - H : null };
-  }
-  const ledge = byGen(c.boards, KIT_LEDGE);
-  if (!byGen(c.boards, KIT_WORKTOP) || !ledge) return null;
-  return { kind: 'counter', ledge: ledge.z + ledge.thickness - H, ledgeDepth: ledge.width };
+  const [ledge, front] = [byGen(c.boards, KIT_LEDGE), byGen(c.boards, 'kit:front')];
+  if (ledge) return { kind: 'counter', ledge: ledge.z + ledge.thickness - H, ledgeDepth: ledge.width };
+  // Smazaná návštěvnická deska: výšku drží čelní deska pod ní.
+  return front ? { ...COUNTER_SPEC, ledge: front.z + front.width + LEDGE_THICKNESS - H } : COUNTER_SPEC;
+}
+
+/** Kus po obnovení smazaných dílců: díly navíc zpět, pult zůstane dole otevřený. */
+export function restoredKit(c: Cabinet): { kit: KitSpec | null; removed: readonly string[] } {
+  const kit = kitOf(c);
+  if (kit?.kind === 'counter') return { kit, removed: COUNTER_REMOVED };
+  const back = kit?.kind === 'bench' && kit.back === null && c.removed?.includes(KIT_BACK);
+  return { kit: back ? BENCH_SPEC : kit, removed: [] };
+}
+
+/** Klíč dílce navíc v zrcadle: boky nástavby a patky se prohodí, skříňky pultu jdou v opačném pořadí. */
+export function mirrorKitGen(boards: readonly Board[], gen: string): string {
+  const swap = (s: string) => (s === 'l' ? 'r' : 'l');
+  const ledge = /^kit:ledge-([lr])$/.exec(gen);
+  if (ledge) return `kit:ledge-${swap(ledge[1] ?? '')}`;
+  const m = /^kit:(bottom|plinth|foot):(\d+)(?::([lr]))?$/.exec(gen);
+  if (!m) return gen;
+  const runs = boards.map((b) => Number(/^kit:\w+:(\d+)/.exec(b.gen ?? '')?.[1] ?? 0));
+  return `kit:${m[1]}:${Math.max(0, ...runs) - Number(m[2])}${m[3] ? `:${swap(m[3])}` : ''}`;
 }
 
 function benchBoards(p: CorpusParams, roles: Roles, back: number | null): Gen[] {
@@ -168,7 +194,7 @@ export function rebuildKit(
 ): Board[] {
   const removed = new Set(c.removed ?? []);
   const ids: Pick<Board, 'id'>[] = [...taken, ...c.boards];
-  return kitBoards(p, c.roles, spec, panels, removed.has('bottom'))
+  const fresh = kitBoards(p, c.roles, spec, panels, removed.has('bottom'))
     .filter((g) => !removed.has(g.gen as string))
     .map((g) => {
       const was = byGen(c.boards, g.gen as string);
@@ -183,6 +209,11 @@ export function rebuildKit(
         ...(was?.cutouts?.length && { cutouts: was.cutouts }),
       };
     });
+  // Zamčený dílec, který už z rozměrů nevzniká, zůstane jako u korpusu (buildBoards); vypnutý opěrák odejde.
+  const made = new Set(fresh.map((b) => b.gen));
+  const off = (b: Board) => spec.kind === 'bench' && spec.back === null && b.gen === KIT_BACK;
+  const left = c.boards.filter((b) => isKitGen(b.gen) && b.locked && !made.has(b.gen) && !off(b));
+  return [...fresh, ...left];
 }
 
 /** Dílec kusu podle klíče (sedák, opěrák, pracovní deska). */

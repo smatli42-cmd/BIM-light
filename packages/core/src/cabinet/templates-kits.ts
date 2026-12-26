@@ -1,6 +1,7 @@
 // Šablony sezení, pultů a volné desky (menu nábytku E4): lavice se sedákem a opěrákem, recepční pult se zvýšenou
 // deskou, volná deska na podpěrách. Míry podle praxe (STAV-nabytek-atyp Rozhodl Code): sed 450, pracovní výška
 // pultu 750, návštěvnická deska 1100 (stojící člověk se o ni opře), místo na nohy vedle zásuvek.
+import { BENCH_SPEC, COUNTER_REMOVED, COUNTER_SPEC } from './kit.ts';
 import type { CabinetTemplate } from './templates.ts';
 import type { CabinetSpace, SpaceNode } from './types.ts';
 
@@ -49,11 +50,24 @@ export function benchStorageOf(s: SpaceNode): BenchStorage | null {
   const first = bays[0];
   if (first?.kind !== 'panel') return null;
   const storage = first.front === 'none' ? 'open' : first.front;
-  const same = bays.every(
-    (b) => b.kind === 'panel' && b.front === first.front && !b.shelves && !b.rails?.length,
-  );
+  const same =
+    bays.every((b) => JSON.stringify(b) === JSON.stringify(first)) && !first.shelves && !first.rails?.length;
   const even = s.kind === 'panel' || s.sizes.every((x) => x === null);
   return same && even && BENCH_STORAGES.includes(storage as BenchStorage) ? (storage as BenchStorage) : null;
+}
+
+/** Přihrádky lavice na jiné šířce: stejná pole (i s počtem zásuvek a úchytkou) po 900 mm, ručně dělené zůstanou. */
+export function benchSpacesFor(s: SpaceNode, width: number): SpaceNode {
+  const bay = s.kind === 'panel' ? s : s.children[0];
+  if (!bay || !benchStorageOf(s)) return s;
+  const n = benchBays(width);
+  if (n === (s.kind === 'panel' ? 1 : s.children.length)) return s;
+  return n === 1
+    ? bay
+    : cols(
+        Array.from({ length: n }, () => bay),
+        Array.from({ length: n }, () => null),
+      );
 }
 
 const none: CabinetSpace = { kind: 'panel', shelves: 0, front: 'none' };
@@ -65,7 +79,7 @@ export const KIT_TEMPLATES: readonly CabinetTemplate[] = [
     name: 'Lavice (sedák a opěrák)',
     ...{ width: 1600, height: 900, depth: 500, plinth: 60 },
     // Sed 450 = skříňka 372 + deska sedáku 18 + pěna 60.
-    ...{ corpusHeight: 372, kit: { kind: 'bench', back: 528 } as const },
+    ...{ corpusHeight: 372, kit: BENCH_SPEC },
     spaces: benchSpaces(1600, 'open'),
   },
   {
@@ -73,8 +87,8 @@ export const KIT_TEMPLATES: readonly CabinetTemplate[] = [
     category: 'counter',
     name: 'Recepční pult (se zvýšenou deskou)',
     ...{ width: 1800, height: 1100, depth: 700, plinth: 60, top: 'rails' as const },
-    ...{ corpusHeight: 725, kit: { kind: 'counter', ledge: 375, ledgeDepth: 300 } as const },
-    removed: ['bottom', 'plinth', 'back'],
+    ...{ corpusHeight: 725, kit: COUNTER_SPEC },
+    removed: COUNTER_REMOVED,
     spaces: cols(
       [{ ...none, front: 'drawers', drawers: 3, handle: { typeId: '@handleBar:160' } }, none],
       [COUNTER_PEDESTAL, null],

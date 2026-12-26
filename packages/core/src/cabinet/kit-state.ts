@@ -59,14 +59,21 @@ export function kitState(m: Model, c: Cabinet): KitState | null {
   if (kit.kind === 'bench') {
     const [seat, back] = [kitBoard(c, KIT_SEAT), kitBoard(c, KIT_BACK)];
     return {
-      ...{ kind: 'bench', ...size, seatHeight: topOf(seat?.z ?? 0, seat?.thickness ?? 0) + seatFoam(m, c) },
+      ...{
+        kind: 'bench',
+        ...size,
+        seatHeight: topOf(seat?.z ?? c.corpus.height, seat?.thickness ?? 0) + seatFoam(m, c),
+      },
       ...{ backHeight: back ? topOf(back.z, back.width) : null, backrest: !!back },
       storage: benchStorageOf(spacesOf(c)),
     };
   }
   const [work, ledge] = [kitBoard(c, KIT_WORKTOP), kitBoard(c, KIT_LEDGE)];
   return {
-    ...{ kind: 'counter', ...size, workHeight: topOf(work?.z ?? 0, work?.thickness ?? 0) },
-    ...{ ledgeHeight: topOf(ledge?.z ?? 0, ledge?.thickness ?? 0), ledgeDepth: ledge?.width ?? 0 },
+    ...{ kind: 'counter', ...size, workHeight: topOf(work?.z ?? c.corpus.height, work?.thickness ?? 0) },
+    ...{
+      ledgeHeight: ledge ? topOf(ledge.z, ledge.thickness) : Math.round(c.corpus.height + kit.ledge),
+      ledgeDepth: kit.ledgeDepth,
+    },
   };
 }

@@ -1,16 +1,24 @@
 // Nový kus nábytku ze šablony jedním příkazem i s rozměry a úprava lavice, pultu nebo kusu z dílců po vložení
 // (menu nábytku E3, E4): menu jen vyplní pole. Jeden krok Zpět.
 import { cabinetBox } from '../../cabinet/frame.ts';
-import { KIT_LEDGE, KIT_SEAT, KIT_WORKTOP, kitBoard, kitOf, type KitSpec } from '../../cabinet/kit.ts';
+import {
+  KIT_BACK,
+  KIT_LEDGE,
+  KIT_SEAT,
+  KIT_WORKTOP,
+  kitBoard,
+  kitOf,
+  type KitSpec,
+} from '../../cabinet/kit.ts';
 import { seatFoam } from '../../cabinet/kit-state.ts';
 import { againstWall } from '../../cabinet/place.ts';
 import { spacesOf } from '../../cabinet/spaces.ts';
-import { stretchPiece } from '../../cabinet/stretch-parts.ts';
+import { stretchFits, stretchPiece } from '../../cabinet/stretch-parts.ts';
 import { CABINET_TEMPLATES, cabinetTemplate, type CabinetTemplate } from '../../cabinet/templates.ts';
 import {
   BENCH_STORAGES,
   benchSpaces,
-  benchStorageOf,
+  benchSpacesFor,
   type BenchStorage,
 } from '../../cabinet/templates-kits.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
@@ -102,23 +110,15 @@ function resizeBench(model: Model, c: Cabinet, p: KitIn, ctx: CommandContext): M
   if (on && top < seat + 100)
     fail('invalid', `height ${top}: opěrák musí být aspoň 100 mm nad sedem (${seat})`);
   const width = p.width ?? corpus.width;
-  const storage = p.storage ?? benchStorageOf(spacesOf(c));
-  const again = storage && (p.storage || width !== corpus.width);
-  const own = again
-    ? withTemplateHandles(model, ctx, benchSpaces(width, storage))
-    : { model, spaces: spacesOf(c) };
+  const own = p.storage
+    ? withTemplateHandles(model, ctx, benchSpaces(width, p.storage))
+    : { model, spaces: benchSpacesFor(spacesOf(c), width) };
   const spec: KitSpec = { kind: 'bench', back: on ? top - H : null };
-  const removed = (c.removed ?? []).filter((g) => !g.startsWith('kit:'));
-  const next = builtKit(
-    { ...c, removed },
-    { ...corpus, width, depth: p.depth ?? corpus.depth, height: H },
-    own.spaces,
-    spec,
-  );
-  // Pěna zmizelého opěráku jde s ním.
-  const ids = new Set(next.boards.map((b) => b.id));
-  const fittings = (next.fittings ?? []).filter((f) => ids.has(f.host));
-  return putKit(own.model, { ...next, fittings }, p.pattern ?? BENCH_PATTERN, ctx);
+  // Zapnutý opěrák vrátí i smazaný; vypnutý odejde i zamčený, s pěnou, kótami a dalšími vazbami.
+  const removed = p.backrest ? (c.removed ?? []).filter((g) => g !== KIT_BACK) : (c.removed ?? []);
+  const size = { ...corpus, width, depth: p.depth ?? corpus.depth, height: H };
+  const next = builtKit({ ...c, removed }, size, own.spaces, spec);
+  return putKit(own.model, next, p.pattern ?? BENCH_PATTERN, ctx, c);
 }
 
 function resizeCounter(model: Model, c: Cabinet, p: KitIn): Model {
@@ -156,7 +156,12 @@ function resized(model: Model, id: Id, p: KitIn, ctx: CommandContext): Model {
   checkKeys(kind, p);
   if (kind === 'bench') return resizeBench(model, c, p, ctx);
   if (kind === 'counter') return resizeCounter(model, c, p);
-  if (!c.corpus) return putCabinet(model, stretchPiece(c, p));
+  if (!c.corpus) {
+    const next = stretchPiece(c, p);
+    if (!stretchFits(c, next))
+      fail('invalid', `${c.name}: na tyto rozměry kus zmenšit nejde – dílce by se nevešly`);
+    return putCabinet(model, next);
+  }
   const { width, depth, height } = { ...c.corpus, ...p };
   return putCabinet(model, builtKit(c, { ...c.corpus, width, depth, height }, spacesOf(c), null));
 }

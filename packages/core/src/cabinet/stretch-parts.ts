@@ -62,3 +62,15 @@ export function stretchPiece(c: Cabinet, size: PieceSize): Cabinet {
     };
   }, c);
 }
+
+/** Nejmenší délka a šířka dílce po zmenšení (mm). */
+const MIN_BOARD = 20;
+
+/** Zbyly po zmenšení všem dílcům rozumné rozměry a neutekl žádný z obalu kusu? */
+export function stretchFits(was: Cabinet, now: Cabinet): boolean {
+  const k = cabinetBox(was);
+  return now.boards.every(
+    (b) =>
+      Math.min(b.length, b.width) >= MIN_BOARD && b.x >= k.x - 0.5 && b.y >= k.y - 0.5 && b.z >= k.z - 0.5,
+  );
+}

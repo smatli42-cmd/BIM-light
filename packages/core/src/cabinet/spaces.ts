@@ -10,7 +10,7 @@ import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { carcass, legsFace, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
-import { isKitGen, kitOf, rebuildKit } from './kit.ts';
+import { isKitGen, kitOf, rebuildKit, type KitSpec } from './kit.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount, lowestDrawer } from './drawers.ts';
 import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
@@ -179,9 +179,9 @@ export function rebuildCabinet(
   corpus: CorpusParams,
   spaces: SpaceNode,
   fromRoles: Cabinet['roles'] = c.roles,
+  kit: KitSpec | null = kitOf(c),
 ): Cabinet {
   // Bok zkrácený nebo vyříznutý pro společný sokl se staví celý; úpravu dopočítá side-cuts.ts po příkazu.
-  const kit = kitOf(c);
   const whole = c.boards.filter((b) => !isKitGen(b.gen)).map(uncutBoard);
   const was = c.spaces ? whole : whole.filter((b) => b.gen);
   // Zamčené dílce se při změně rozměrů nebo tloušťky korpusu posunou a natáhnou s ním (follow.ts).

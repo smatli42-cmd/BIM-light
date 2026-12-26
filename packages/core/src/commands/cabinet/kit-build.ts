@@ -1,9 +1,8 @@
 // Stavba lavice a recepčního pultu (menu nábytku E4): z mír uživatele (výška sedu, opěrák, pracovní výška…) korpus,
 // dílce navíc (cabinet/kit.ts) a čalounění. Stejně staví šablona, vložení jedním příkazem i pozdější úprava.
-import { KIT_BACK, KIT_SEAT, kitBoard, kitOf, rebuildKit, type KitSpec } from '../../cabinet/kit.ts';
-import { roleThickness } from '../../cabinet/roles.ts';
+import { KIT_BACK, KIT_SEAT, kitBoard, kitOf, type KitSpec } from '../../cabinet/kit.ts';
 import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
-import { layoutSpaces, nextBoardId, rebuildCabinet, spacesProblem } from '../../cabinet/spaces.ts';
+import { rebuildCabinet, spacesProblem } from '../../cabinet/spaces.ts';
 import { BENCH_BACK_FOAM, BENCH_FOAM } from '../../cabinet/templates-kits.ts';
 import type { Cabinet, CorpusParams, SpaceNode } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
@@ -20,11 +19,7 @@ export function builtKit(c: Cabinet, corpus: CorpusParams, spaces: SpaceNode, sp
   checkCorpus(corpus, c.roles);
   const why = spacesProblem(corpus, spaces, c.roles) ?? cabinetSlidingProblem({ ...c, corpus });
   if (why) fail('invalid', why);
-  const built = rebuildCabinet(c, corpus, spaces);
-  if (!spec) return built;
-  const panels = layoutSpaces(corpus, spaces, (r) => roleThickness(c.roles, r)).panels;
-  const own = built.boards.filter((b) => !b.gen?.startsWith('kit:'));
-  return { ...built, boards: [...own, ...rebuildKit(built, corpus, spec, panels, own, nextBoardId)] };
+  return rebuildCabinet(c, corpus, spaces, c.roles, spec);
 }
 
 /** Materiál obkladu a desky z knihovny pro dílce navíc. */
@@ -50,15 +45,26 @@ function upholster(
   return cabinetAddFitting.run(model, p, ctx).model;
 }
 
-/** Pěna na sedáku a opěráku lavice, kde ještě není; opěrák se čalouní až nad sedákem. */
-export function withBenchFoam(model: Model, id: Id, pattern: string, ctx: CommandContext): Model {
+/** Pěna na novém sedáku a opěráku lavice; smazané čalounění dosavadního dílce (`had`) se nevrací. Opěrák se čalouní až nad sedákem. */
+function withBenchFoam(
+  model: Model,
+  id: Id,
+  pattern: string,
+  had: ReadonlySet<string>,
+  ctx: CommandContext,
+): Model {
   const c = cabinetOf(model, id);
   if (kitOf(c)?.kind !== 'bench') return model;
-  const m = upholster(model, id, KIT_SEAT, { side: 'top', thickness: BENCH_FOAM }, pattern, ctx);
+  const soft = { side: 'top', thickness: BENCH_FOAM };
+  const m = had.has(KIT_SEAT) ? model : upholster(model, id, KIT_SEAT, soft, pattern, ctx);
+  if (had.has(KIT_BACK)) return m;
   const seat = kitBoard(c, KIT_SEAT);
   const inset = { bottom: (seat?.thickness ?? 0) + BENCH_FOAM };
   return upholster(m, id, KIT_BACK, { side: 'front', thickness: BENCH_BACK_FOAM, inset }, pattern, ctx);
 }
 
-export const putKit = (model: Model, c: Cabinet, pattern: string, ctx: CommandContext): Model =>
-  withBenchFoam(putCabinet(model, c), c.id, pattern, ctx);
+/** Uloží kus; `was` = kus před úpravou (jeho dílce čalounění nedostanou znovu). */
+export function putKit(model: Model, c: Cabinet, pattern: string, ctx: CommandContext, was?: Cabinet): Model {
+  const had = new Set((was?.boards ?? []).flatMap((b) => b.gen ?? []));
+  return withBenchFoam(putCabinet(model, c), c.id, pattern, had, ctx);
+}

@@ -1,6 +1,7 @@
 // Dílce skříně (návrh nábytku N1, N1b): úprava, přidání a smazání dílce. Dílce se upravují volně v lokální
 // soustavě skříně; pomůcka korpus je jen začátek. Každý příkaz = jeden krok Zpět.
 import { thinnedPosition } from '../../cabinet/board-edit.ts';
+import { restoredKit } from '../../cabinet/kit.ts';
 import { withoutGoneBoards } from '../../cabinet/board-gone.ts';
 import { ROLE_NAMES } from '../../cabinet/roles.ts';
 import { BOARD_ORIENTATIONS, DOOR_HINGES, type Board, type BoardRole } from '../../cabinet/types.ts';
@@ -229,6 +230,9 @@ export const cabinetRestoreBoards = defineCommand<{ cabinetId: Id }>({
     const c = cabinetOf(model, cabinetId);
     if (!c.removed?.length) fail('invalid', 'Skříň nemá žádné smazané dílce');
     if (!c.corpus) return { model: putCabinet(model, { ...c, removed: [] }) };
-    return { model: putCabinet(model, rebuildCabinet({ ...c, removed: [] }, c.corpus, spacesOf(c))) };
+    // Pult je dole otevřený od začátku – jeho dno, sokl a záda nejsou smazané dílce.
+    const { kit, removed } = restoredKit(c);
+    const next = rebuildCabinet({ ...c, removed }, c.corpus, spacesOf(c), c.roles, kit);
+    return { model: putCabinet(model, next) };
   },
 });

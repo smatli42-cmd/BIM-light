@@ -187,3 +187,69 @@ describe(`${P} – deska a police z dílců`, () => {
     expect(Math.max(...pv.bars.map((b) => b.z1))).toBe(900);
   });
 });
+
+describe(`${P} – smazané, zamčené a zrcadlené díly`, () => {
+  const drop = (t: ReturnType<typeof make>, gen: string) =>
+    t.f.run('cabinet.deleteBoards', { cabinetId: t.cid, boardIds: [t.gen(gen)!.id] });
+  const kits = (c: Cabinet) => c.boards.flatMap((b) => (b.gen?.startsWith('kit:') ? [b.gen] : [])).sort();
+
+  it(`${P}: smazaná deska nebo sedák nevezme při přestavbě ostatní díly, Obnovit je vrátí a pult zůstane otevřený`, () => {
+    const t = make('counter');
+    const all = kits(t.c());
+    drop(t, 'kit:ledge');
+    t.f.run('cabinet.setCorpus', { cabinetId: t.cid, width: 2000 });
+    expect(kits(t.c())).toEqual(all.filter((g) => g !== 'kit:ledge'));
+    expect(t.gen('kit:front')).toMatchObject({ length: 2000, width: 1075 });
+    t.f.run('cabinet.restoreBoards', { cabinetId: t.cid });
+    expect(kits(t.c())).toEqual(all);
+    expect(t.gen('bottom')).toBeUndefined();
+    const b = make('bench');
+    drop(b, 'kit:seat');
+    b.f.run('cabinet.setCorpus', { cabinetId: b.cid, width: 1500 });
+    expect(b.gen('kit:backrest')!.length).toBe(1500);
+    drop(b, 'kit:backrest');
+    const c = make('bench');
+    drop(c, 'kit:backrest');
+    c.f.run('cabinet.restoreBoards', { cabinetId: c.cid });
+    expect(kits(c.c())).toEqual(['kit:backrest', 'kit:seat']);
+  });
+
+  it(`${P}: zrcadlený pult drží id, zamčené a smazané díly na správné straně`, () => {
+    const t = make('counter');
+    t.f.run('cabinet.setBoard', { cabinetId: t.cid, boardId: t.gen('kit:ledge-l')!.id, length: 150 });
+    t.f.run('cabinet.setBoard', {
+      cabinetId: t.cid,
+      boardId: t.gen('kit:bottom:0')!.id,
+      name: 'dno skříňky',
+    });
+    drop(t, 'kit:plinth:0');
+    const m = mirroredCabinet(t.c());
+    const by = (g: string) => m.boards.filter((b) => b.gen === g);
+    expect(by('kit:ledge-r')).toMatchObject([
+      { x: 1782, length: 150, locked: true, name: 'bok nástavby pravý' },
+    ]);
+    expect(by('kit:ledge-l')).toMatchObject([{ x: 0 }]);
+    expect(by('kit:bottom:0')).toMatchObject([{ id: t.gen('kit:bottom:0')!.id, name: 'dno skříňky' }]);
+    expect(by('kit:plinth:0')).toEqual([]);
+    expect(by('kit:foot:0:l')).toHaveLength(1);
+  });
+
+  it(`${P}: smazaná pěna se úpravou nevrátí a sed drží výšku; zásuvky zůstanou, jak jsou nastavené`, () => {
+    const t = make('bench', { storage: 'drawers' });
+    const seat = t.c().fittings!.find((f) => f.host === t.gen('kit:seat')!.id)!;
+    t.f.run('cabinet.removeFitting', { cabinetId: t.cid, fittingIds: [seat.id] });
+    t.set({ depth: 550 });
+    expect(t.c().fittings).toHaveLength(1);
+    t.set({ seatHeight: 450 });
+    expect(t.state()).toMatchObject({ seatHeight: 450, backHeight: 900 });
+    for (const path of [[0], [1]])
+      t.f.run('cabinet.setSpace', { cabinetId: t.cid, path, front: 'drawers', drawers: 2 });
+    t.set({ width: 2000 });
+    expect(t.c().boards.filter((b) => b.role === 'drawerFront')).toHaveLength(6);
+  });
+
+  it(`${P}: zmenšení, při kterém by se dílce nevešly, se odmítne`, () => {
+    for (const p of [{ width: 200 }, { depth: 50 }, { height: 100 }])
+      expect(() => make('top-supports', p)).toThrow(/zmenšit nejde/);
+  });
+});

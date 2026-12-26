@@ -20,6 +20,7 @@ import { isSlideWing, trackPitch, wingIndex, wingTrack } from './sliding.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { Board, Cabinet, CorpusParams, SlopeLow, SpaceNode } from './types.ts';
+import { isKitGen, mirrorKitGen } from './kit.ts';
 import { mirrorFittingSide, mirrorFittingX } from './mirror-fitting.ts';
 
 /** Strom přihrádek v zrcadle (levá ↔ pravá). */
@@ -176,7 +177,8 @@ export function mirroredCabinet(c: Cabinet): Cabinet {
   const span = mirrorSpan(c);
   const flip = (x: number) => span - x;
   const root = spacesOf(c);
-  const gen = (g: string) => mirrorWing(c, g) ?? mirrorGen(root, g, c.fronts);
+  const gen = (g: string) =>
+    isKitGen(g) ? mirrorKitGen(c.boards, g) : (mirrorWing(c, g) ?? mirrorGen(root, g, c.fronts));
   const rail = (id: string) => {
     const { path, railId } = railRef(id);
     return `${RAIL_PREFIX}${mirrorPath(root, path).join('.') || 'r'}:${railId}`;
@@ -186,7 +188,8 @@ export function mirroredCabinet(c: Cabinet): Cabinet {
     const x = mirrorBoard(b, flip);
     if (!b.gen) return x;
     const g = gen(b.gen);
-    return { ...onTrack(c, x, g), name: isSlideWing(b) ? wingName(b.name, g) : mirrorName(b.name), gen: g };
+    const name = isSlideWing(b) ? wingName(b.name, g) : isKitGen(g) ? swapWord(b.name) : mirrorName(b.name);
+    return { ...onTrack(c, x, g), name, gen: g };
   });
   const out: Cabinet = {
     ...c,
