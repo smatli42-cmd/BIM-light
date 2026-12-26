@@ -128,7 +128,8 @@ export function remove(s: Session, c: Cabinet) {
     if (r.ok) pickBoard(s, c.id, null);
     return;
   }
-  setContent(s, c, { front: 'none', shelves: 0 });
+  // Vyprázdní přihrádku; posuvné dveře před ní zůstanou.
+  setContent(s, c, { front: 'none', shelves: 0, keepSliding: true });
 }
 
 /** Zámek: zamkne vybrané dílce; jsou-li všechny zamčené, odemkne je. */

@@ -14,7 +14,6 @@ import {
   type Cabinet,
   type DoorHinge,
 } from '@bim-light/core';
-import { hingesFor } from './hinges.ts';
 import { pickBoard, pickedBoardOf } from '../../session/cabinet-board.ts';
 import { BoardCutouts } from '../cutout/CutoutList.tsx';
 import type { Session } from '../../session/session.ts';
@@ -158,7 +157,7 @@ function BoardFront({ s, c, b, set }: { s: Session; c: Cabinet; b: Board; set: S
         <Seg
           testid="cabinet-board-hinge"
           value={b.hinge ?? 'left'}
-          items={hingesFor(HINGES, b.hinge)}
+          items={HINGES}
           on={(v) => set('hinge', v)}
         />
       )}

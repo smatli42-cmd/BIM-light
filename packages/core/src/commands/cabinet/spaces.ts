@@ -171,6 +171,7 @@ export const cabinetSetSpace = defineCommand<{
   overlay?: DoorOverlay;
   handle?: HandleParam | null;
   rail?: boolean;
+  keepSliding?: boolean;
 }>({
   name: 'cabinet.setSpace',
   label: 'Obsah přihrádky',
@@ -204,12 +205,16 @@ export const cabinetSetSpace = defineCommand<{
       hinge: S.enumOf(DOOR_HINGES, `jedna dvířka, závěs: ${HINGE_DOC}`),
       rail: { type: 'boolean', description: 'šatní tyč pod horní deskou přihrádky' },
       handle: HANDLE_SCHEMA,
+      keepSliding: {
+        type: 'boolean',
+        description: 'true = posuvné dveře nech, mění se jen vnitřek za nimi (vyprázdnit přihrádku)',
+      },
     },
     ['cabinetId', 'path'],
   ),
-  run(model, { cabinetId, path, ...patch }, ctx) {
+  run(model, { cabinetId, path, keepSliding, ...patch }, ctx) {
     const got = patch.handle ? handleTypeFor(model, ctx, patch.handle) : null;
-    const bare = withoutSliding(got?.model ?? model, cabinetId, patch.front);
+    const bare = withoutSliding(got?.model ?? model, cabinetId, keepSliding ? undefined : patch.front);
     model = bare.model;
     // Nový obsah přihrádky vrátí dílce téhož druhu, které v ní uživatel dřív smazal (nové čelo vrátí čelo,
     // nový počet polic police); ostatní smazané dílce zůstanou smazané (připomínka uživatele 2026-12-11 – 3).

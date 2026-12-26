@@ -1,5 +1,5 @@
-// Prohlížečový test etapy 7 menu nábytku (docs/maketa-menu-nabytku.md: výklop, LED pásek, nohy z AI, šikmé nohy stolu;
-// přepínač nabytek-menu) na ukázce vyklopy-nohy: výběr skutečnou myší v kresbě, změna obrázkem. Model jen čteme.
+// Prohlížečový test etapy 7 menu nábytku (docs/maketa-menu-nabytku.md: výklop, LED pásek, nohy z AI, šikmé nohy stolu,
+// posuvné dveře) na ukázce vyklopy-nohy: výběr skutečnou myší v kresbě, změna obrázkem. Model jen čteme.
 import { expect, test, type Page } from './base.ts';
 import { frontPoint } from './nabytek-helpers.ts';
 
@@ -26,7 +26,7 @@ async function clickFront(page: Page, x: number, z: number) {
 /** Ukázka s otevřeným editorem kusu daného označení. */
 async function open(page: Page, mark: string, sample = 'vyklopy-nohy') {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(`./?ukazka=${sample}&flags=nabytek-menu`);
+  await page.goto(`./?ukazka=${sample}`);
   await page.waitForFunction(() => !!window.__bim);
   const id = await page.evaluate(
     (m) => Object.values(window.__bim!.model().cabinets).find((q) => q.mark === m)!.id,

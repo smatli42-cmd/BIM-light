@@ -1,5 +1,5 @@
 // Obsah řádků panelu skříně s dnešní hodnotou: poloha, označení, kování.
-import { boardBox, cabinetFittings, doorHingeCount, type Cabinet } from '@bim-light/core';
+import { cabinetFittings, doorHingeCount, type Cabinet } from '@bim-light/core';
 import { Txt } from '../cabinet/fields.tsx';
 import { Cap, Num } from './fields.tsx';
 import { plural } from './summary.ts';

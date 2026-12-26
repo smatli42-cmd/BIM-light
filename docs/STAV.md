@@ -24,7 +24,7 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-26.
   v místě (168), základy Z4 popisky, výkres a detail (169). Opravy: základové pasy bez tvaru (R1225-1), Odebrat
   terén nechá přípojky.
 - **V `main` od 25. 12. večer a 26. 12. 2026 (schváleno):** terén T2, zkosené základy, šatní tyč, skutečné tvary profilů a kování,
-  ostění O1 (formát 173), kličky a kliky ve 3D, menu nábytku etapa 1 za `?flags=nabytek-menu`.
+  ostění O1 (formát 173), kličky a kliky ve 3D, menu nábytku etapa 1 (zapnuté natrvalo 26. 12.).
 - **Přednost má nábytek (pokyn uživatele 25. 12. 2026):** levé menu podle `docs/maketa-menu-nabytku.md`, stav
   `docs/STAV-nabytek-menu.md`. Ostatní oblasti stojí, dokud uživatel neřekne.
 - **Čeká na schválení:** menu etapa 2 (`nahledy/menu-nabytku-e2`), etapa 4 (`nahledy/menu-nabytku-e4`), výpis oken

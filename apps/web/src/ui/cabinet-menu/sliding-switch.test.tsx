@@ -5,6 +5,7 @@ import { pickBoard, pickSpaces, prunePicks } from '../../session/cabinet-board.t
 import { openMenuPage, type MenuTab } from '../../session/cabinet-menu.ts';
 import { menuRig } from '../../testing/menu-rig.tsx';
 import { byId, installDom } from '../../testing/tiny-dom.ts';
+import { remove } from '../cabinet-editor/editor-actions.ts';
 
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
@@ -92,12 +93,15 @@ describe(P, () => {
     }
   });
 
-  it(`${P}: zásuvky přijdou za posuvné dveře a dveře zůstanou`, () => {
+  it(`${P}: zásuvky přijdou za posuvné dveře a koš na přihrádce posuvné dveře nechá`, () => {
     const r = rig(false);
     r.slide();
     r.pick('space', 'pridat');
     r.tap('zasuvky');
     expect(r.first()).toEqual(['drawerFront', 'drawerFront', 'drawerFront']);
+    expect(r.c().sliding).toBeDefined();
+    remove(r.s, r.c());
+    expect(r.first()).toEqual([]);
     expect(r.c().sliding).toBeDefined();
   });
 });

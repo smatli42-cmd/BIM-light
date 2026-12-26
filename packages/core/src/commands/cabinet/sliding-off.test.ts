@@ -63,5 +63,8 @@ describe(P, () => {
     expect(c().sliding).toBeDefined();
     expect(c().boards.filter(isSlideWing)).toHaveLength(2);
     expect(fronts()).toEqual(expect.arrayContaining(['0 drawerFront', ...DRAWERS]));
+    run('cabinet.setSpace', { path: [1], front: 'none', keepSliding: true });
+    expect(fronts()).toEqual(['0 drawerFront', '0 drawerFront']);
+    expect(c().sliding).toBeDefined();
   });
 });
