@@ -2,7 +2,7 @@
 
 Jedna obrazovka. Aktualizuje **koordinátor jednou denně**; pracovní sessions sem nepíšou (historie je v `git log`
 a v popisech PR, rozhodnutí oblastí v `docs/STAV-<oblast>.md`). Stav do 2026-12-09 včetně Hotovo, Otevřené
-a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-25.
+a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-26.
 
 ## Teď
 
@@ -23,13 +23,20 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-25.
   situace S3 sítě a přípojky (165), terén T1c zaměření (166), základy Z3 prostupy a odskoky (167), situace S4 ochrany
   v místě (168), základy Z4 popisky, výkres a detail (169). Opravy: základové pasy bez tvaru (R1225-1), Odebrat
   terén nechá přípojky.
-- **Běží:** nic. Terén T2 (hrany a zídky) je připravený ke spuštění.
+- **V `main` od 25. 12. večer a 26. 12. 2026 (schváleno):** terén T2, zkosené základy, šatní tyč, skutečné tvary profilů a kování,
+  ostění O1 (formát 173), kličky a kliky ve 3D, menu nábytku etapa 1 za `?flags=nabytek-menu`.
+- **Přednost má nábytek (pokyn uživatele 25. 12. 2026):** levé menu podle `docs/maketa-menu-nabytku.md`, stav
+  `docs/STAV-nabytek-menu.md`. Ostatní oblasti stojí, dokud uživatel neřekne.
+- **Čeká na schválení:** menu etapa 2 (`nahledy/menu-nabytku-e2`), etapa 4 (`nahledy/menu-nabytku-e4`), výpis oken
+  a dveří (`nahledy/vypis-oken`). Všechny tři mají formát 174, druhá v pořadí se přečísluje.
+- **Běží:** spojení etap 2 a 4 do `nahledy/menu-nabytku`; nabídky na levý klik podle `docs/kontrola-menu.md`.
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě:** terén T2 (hrany a zídky), situace S5 (okolní domy ve 3D), základy – zkosený profil, terén T3
-   (upravený terén), pak základy Z5 podle terénu.
+0. **Teď na řadě:** menu nábytku etapy 3 (čalounění, doplňky), 5 (čela, vzhled), 6 (sestava, vestavby), 7 (nové
+   funkce); po sloučení výpisu oken nález VO2612-1 (základ bez výšky zmizí bez upozornění).
+   Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
 2. **Dělení ploch D2 a D3** (`docs/navrh-deleni-ploch.md`, schváleno): šikmé čáry, výběr a mazání čáry,
