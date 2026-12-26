@@ -21,6 +21,7 @@ import { ItemSymbolInfo } from './ItemSymbolInfo.tsx';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
+import { PlanOrder } from '../furniture/PlanOrder.tsx';
 import { SeatingSection } from './SeatingInfo.tsx';
 import { openTemplateEditor } from '../../session/template-editor.ts';
 import { TemplateShare } from './TemplateShare.tsx';
@@ -203,6 +204,8 @@ function OneItem({ s, it, seated }: { s: Session; it: Item; seated: boolean }) {
   return (
     <div data-testid="item-info">
       {!seated && <SeatingSection key={it.id} s={s} type={type} it={it} />}
+      {/* Panel předmětu nemá sekce nad výběrem (InfoContent), pořadí v půdorysu proto nese tady. */}
+      {seated && <PlanOrder s={s} ids={[it.id]} />}
       {appliance ? (
         <ApplianceFactsSection s={s} it={it} />
       ) : (

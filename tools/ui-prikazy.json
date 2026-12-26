@@ -278,6 +278,7 @@
   "furniture.renumberMarks",
   "furniture.setDistance",
   "furniture.setMark",
+  "furniture.setPlanOrder",
   "group.copy",
   "group.copyToStoreys",
   "group.create",
