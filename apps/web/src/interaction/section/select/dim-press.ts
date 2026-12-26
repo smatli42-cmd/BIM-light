@@ -4,13 +4,10 @@
 import { formatLength, parseNumber, sectionDimPoints, sectionDimValue, type Vec2 } from '@bim-light/core';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
-import { alignDimLine, type SectionDimHit } from '../dims.ts';
+import { alignDimLine, atDimNumber, type SectionDimHit } from '../dims.ts';
 import { changedOnly } from '../../value-edit.ts';
 import { lineOf, type SectionOverlay } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
-
-/** Klik do této vzdálenosti od středu kótovací čáry je klik na číslo (px). */
-const TEXT_PX = 40;
 
 export class SectionDimMode implements Mode {
   active = true;
@@ -76,10 +73,9 @@ export class SectionDimMode implements Mode {
     const got = this.points;
     const value = got ? sectionDimValue(s.model, got.sec, got.dim) : null;
     if (!got || value === null) return;
-    const { dim, pts } = got;
+    const { dim } = got;
     const { world, screen } = this.start;
-    const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-    if (!onNumber && Math.hypot(world.x - mid.x, world.y - mid.y) > this.sp.px(TEXT_PX)) return;
+    if (!onNumber && !atDimNumber(this.sp, dim, world)) return;
     const owner = (r: typeof dim.a) => (r.kind === 'side' || r.kind === 'edge' ? r.elementId : '');
     const sel = s.selection.beams;
     const moveRef = sel.includes(owner(dim.a)) && !sel.includes(owner(dim.b)) ? 'a' : undefined;

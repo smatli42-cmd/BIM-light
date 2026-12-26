@@ -70,6 +70,16 @@ describe(`${P}: číslo kóty v pohledu`, () => {
     expect([clicked, dim().textShift]).toEqual([false, 300]);
   });
 
+  it(`${P}: klik na kótovací čáru vedle čísla kótu jen vybere, klik na číslo otevře hodnotu`, () => {
+    const { s, sec, id, dim, number, d } = front();
+    const at = number();
+    const half = sectionDimView(s.model, sec, dim())?.half ?? 0;
+    d.click(at.x - half - 60, dim().offset);
+    expect([s.selection.levelDims, s.valueEdit]).toEqual([[id], null]);
+    d.click(at.x, at.y);
+    expect(s.valueEdit?.value).toBeTruthy();
+  });
+
   it(`${P}: Esc během tahu číslo nechá, nabídka kóty ho vrátí doprostřed`, () => {
     const { s, sec, id, dim, number, d } = front();
     const at = number();

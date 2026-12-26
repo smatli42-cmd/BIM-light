@@ -25,14 +25,24 @@ export interface SectionDimHit {
 /** Jak daleko od kótovací čáry může číslo být (mm papíru). */
 const NUMBER_REACH = 12;
 
-/** Stojí kurzor na čísle kóty (i posunutém mimo kótu)? */
-export function onDimNumber(sp: SectionSpace, d: SectionDimension, p: Vec2): boolean {
+/** Vzdálenost kurzoru od okraje čísla podél kótovací čáry a napříč (záporná = uvnitř); null = kóta se nekreslí. */
+function numberGap(sp: SectionSpace, d: SectionDimension, p: Vec2): { along: number; across: number } | null {
   const got = sp.sec && sectionDimView(sp.s.model, sp.sec, d);
-  if (!got) return false;
+  if (!got) return null;
   const [du, dv] = [Math.abs(p.x - got.at.x), Math.abs(p.y - got.at.y)];
   const [along, across] = d.orientation === 'vertical' ? [dv, du] : [du, dv];
-  return along <= got.half + sp.px(3) && across <= got.high + sp.px(3);
+  return { along: along - got.half, across: across - got.high };
 }
+
+/** Stojí kurzor na čísle kóty (i posunutém mimo kótu)? */
+export function onDimNumber(sp: SectionSpace, d: SectionDimension, p: Vec2): boolean {
+  const g = numberGap(sp, d, p);
+  return !!g && g.along <= sp.px(3) && g.across <= sp.px(3);
+}
+
+/** Klik na kótu u čísla: i na čáru pod ním. Dál na čáře se kóta jen vybere a číslo zůstane volné k posunutí. */
+export const atDimNumber = (sp: SectionSpace, d: SectionDimension, p: Vec2): boolean =>
+  (numberGap(sp, d, p)?.along ?? Infinity) <= sp.px(3);
 
 /** Kóta pod kurzorem (do 6 px od kótovací čáry, jako výběr v půdorysu). */
 export function sectionDimAt(sp: SectionSpace, p: Vec2): SectionDimHit | null {

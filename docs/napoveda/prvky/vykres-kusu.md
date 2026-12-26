@@ -29,8 +29,8 @@ Kus zůstává v modelu jen jednou. Pohledy ukazují jen jeho, bez okolí, a rov
 ## Kóty v pohledu a řezu
 
 - Kóta se chytí hrany dílce, **začátku a konce oblouku**, rohu nakresleného obrysu i jednotlivé **lamely**.
-- **Číslo kóty** posuneš tažením, když je kóta vybraná; klouže po čáře i mimo ni. Pravé tlačítko › *Číslo kóty doprostřed*
-  ho vrátí.
+- **Číslo kóty** posuneš tak, že kótu vybereš klikem na čáru vedle čísla a číslo pak táhneš; klouže po čáře i mimo ni.
+  Klik na číslo otevře hodnotu. Pravé tlačítko › *Číslo kóty doprostřed* ho vrátí.
 
 ## Pro AI
 

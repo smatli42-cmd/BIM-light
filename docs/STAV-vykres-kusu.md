@@ -39,7 +39,8 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 8. **Otočení na listu** jen po 90°, střed rámečku drží; texty se čtou zdola nebo zprava. Výkaz a legenda se neotáčejí.
 9. **Zakryté dílce** u jednoho kusu jsou ruční přepis v pohledu, má přednost před stylem.
 10. **Víc odkazových čar** jen u obyčejné popisky; popiska kusu (kolečko A01) má čáru jednu.
-11. **Číslo kóty** se posouvá jen po kótovací čáře; blízko středu skočí doprostřed.
+11. **Číslo kóty** se posouvá jen po kótovací čáře; blízko středu skočí doprostřed. Klik na čáru vedle čísla kótu jen vybere (dřív u krátké kóty
+    otevřel hodnotu a pole číslo zakrylo).
 12. **Staré příkazy pro výkres atypu** (`cabinet.createDrawingViews`, `cabinet.createDrawingSheet`,
     `assembly.createDrawingViews`, dotaz `cabinet.drawing`) jsou pryč, aby v programu nebyly dvě podobné cesty. Tlačítko
     zrušil uživatel už 21. 12. Neumí se z nich: silueta člověka a pohled s okolím (okolí ukáže běžný řez). Legenda dílců
@@ -48,5 +49,6 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 
 ## Zůstává
 
+- Krátké kóty po dílcích vedle sebe (20 a 18) splývají, fronta VK2612-1.
 - Popiska kusu s více čarami, otočení na listu o libovolný úhel.
 - Kóta na vrchol obrysu svislého dílce v půdorysu podlaží (v pohledu a řezu jde).
