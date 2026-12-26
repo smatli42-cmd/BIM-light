@@ -13,6 +13,7 @@ import { NumField } from '../field-picture/NumField.tsx';
 import { mm } from '../field-picture/drawing.ts';
 import { Btn, Pick, Row, Value, type Option } from '../field-picture/parts.tsx';
 import { sampleType } from '../window-picture/tiles.ts';
+import { RoofWindowLimits } from '../roof-window/RoofWindowLimits.tsx';
 import { HandTiles } from './HandTiles.tsx';
 import { TypeField, type PanelSection, type TypeOptions } from './parts.tsx';
 import { common, handNames, handSide, kindOf, type Piece } from './pieces.ts';
@@ -140,6 +141,9 @@ function RoofPiece({ s, list, ids }: { s: Session; list: readonly Piece[]; ids: 
         </Btn>
       </div>
       <StatusRow list={list} onPick={(status) => update({ status })} />
+      <div class="fp-buttons">
+        <RoofWindowLimits s={s} />
+      </div>
     </>
   );
 }

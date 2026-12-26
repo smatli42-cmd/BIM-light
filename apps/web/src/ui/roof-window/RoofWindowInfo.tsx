@@ -3,6 +3,7 @@
 import { ROOF_WINDOW_TEMPLATES, type SlabOpening } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { RoofWindowLimits } from './RoofWindowLimits.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 
 interface RoofWindowRow {
@@ -100,6 +101,9 @@ export function SelectedRoofWindow({ s, o }: { s: Session; o: SlabOpening }) {
           {w}
         </p>
       ))}
+      <div class="btn-row">
+        <RoofWindowLimits s={s} />
+      </div>
       <button
         data-testid="roof-window-fit"
         disabled={r.inRafterBay === false}

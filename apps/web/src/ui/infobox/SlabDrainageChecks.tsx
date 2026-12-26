@@ -5,13 +5,17 @@ import {
   DRAIN_KIND_NAMES,
   DRAIN_KINDS,
   drainageReport,
+  drainageRules,
   slabDrainageIssues,
   type DrainageLineKind,
   type DrainKind,
+  type DrainType,
   type Slab,
 } from '@bim-light/core';
 import { setDrainageLineKind } from '../../interaction/tools/drainage-line-tool.ts';
 import type { Session } from '../../session/session.ts';
+import { DeleteUsed } from '../kit/DeleteUsed.tsx';
+import { LimitsCard } from '../kit/LimitsCard.tsx';
 import { NumberInput } from '../NumberInput.tsx';
 
 const LINE_NAMES: Record<DrainageLineKind, string> = {
@@ -46,9 +50,24 @@ export function DrainTypeSelect({
   );
 }
 
+/** Co se stane s vpustmi smazaného typu; null = žádná ho nemá. */
+function freed(s: Session, t: DrainType): string | null {
+  const n = Object.values(s.model.drains).filter((d) => d.typeId === t.id).length;
+  if (!n) return null;
+  const text = n === 1 ? 'vpusť zůstane' : n < 5 ? 'vpusti zůstanou' : 'vpustí zůstane';
+  return `${n} ${text} bez typu s DN ${t.diameter}.`;
+}
+
+/** První volné V1, V2… (po smazání typu by pořadí podle počtu dalo jméno, které už je). */
+function nextName(types: readonly DrainType[]): string {
+  let n = types.length + 1;
+  while (types.some((t) => t.name === `V${n}`)) n++;
+  return `V${n}`;
+}
+
 function DrainTypes({ s }: { s: Session }) {
   const types = Object.values(s.model.drainTypes);
-  const create = () => s.run('drainType.create', { name: `V${types.length + 1}` });
+  const create = () => s.run('drainType.create', { name: nextName(types) });
   return (
     <>
       <div class="ib-row">
@@ -77,6 +96,12 @@ function DrainTypes({ s }: { s: Session }) {
               testid="drain-type-dn"
               value={t.diameter}
               onSet={(v) => s.run('drainType.update', { typeId: t.id, diameter: v })}
+            />
+            <DeleteUsed
+              what={`typ vpusti ${t.name}`}
+              note={freed(s, t)}
+              testid={`drain-type-delete-${t.name}`}
+              onDelete={() => s.run('drainType.delete', { typeId: t.id })}
             />
           </li>
         ))}
@@ -153,6 +178,25 @@ function Issues({ s, slab }: { s: Session; slab: Slab }) {
   );
 }
 
+function DrainageLimits({ s }: { s: Session }) {
+  return (
+    <div class="btn-row">
+      <LimitsCard
+        testid="drainage-limits"
+        title="Odvodnění střech"
+        values={drainageRules(s.model)}
+        limits={[
+          { key: 'minSlope', label: 'Nejmenší spád ploch', unit: '%' },
+          { key: 'minValleySlope', label: 'Nejmenší spád úžlabí', unit: '%' },
+          { key: 'clearance', label: 'Vpusť od atiky a prostupu', unit: 'mm' },
+          { key: 'areaPerDrain', label: 'Plocha k vpusti DN 100', unit: 'm²' },
+        ]}
+        onSet={(key, v) => s.run('project.setDrainageRules', { [key]: v })}
+      />
+    </div>
+  );
+}
+
 export function SlabDrainageChecks({ s, slab }: { s: Session; slab: Slab }) {
   return (
     <>
@@ -160,6 +204,7 @@ export function SlabDrainageChecks({ s, slab }: { s: Session; slab: Slab }) {
       <Lines s={s} slab={slab} />
       <Scuppers s={s} slab={slab} />
       <Issues s={s} slab={slab} />
+      <DrainageLimits s={s} />
     </>
   );
 }
