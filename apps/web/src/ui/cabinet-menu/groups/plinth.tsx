@@ -14,9 +14,11 @@ import {
 import { Check, Num, Select } from '../../cabinet-panel/fields.tsx';
 import type { MenuCtx } from '../ctx.ts';
 import { GROUPS } from '../catalog.ts';
+import { cabinetFeet } from '../feet.ts';
+import { aiPart } from '../open.ts';
 import { Act, Fns, Note, Section, Stepper } from '../parts.tsx';
 import { AroundParts } from './profile-around.tsx';
-import { UndersideFields } from './underside.tsx';
+import { MoreFeet, UndersideFields } from './underside.tsx';
 
 type Set = (patch: Record<string, unknown>) => void;
 const corpusSet =
@@ -178,7 +180,8 @@ export function PlinthPage({ x }: { x: MenuCtx }) {
       ))}
       {!undersideOf(x.c) && <Sizes x={x} />}
       <LegSettings x={x} />
-      <UndersideFields x={x} />
+      <UndersideFields f={cabinetFeet(x.s, x.c)} />
+      <MoreFeet f={cabinetFeet(x.s, x.c)} onAi={() => aiPart(x, 'noha')} />
       <AroundParts x={x} />
     </>
   );

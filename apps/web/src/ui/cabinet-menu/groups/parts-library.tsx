@@ -9,6 +9,7 @@ import { placeToolOf } from '../../../session/item-place-tool.ts';
 import { openLibrary } from '../../../session/library-state.ts';
 import type { Session } from '../../../session/session.ts';
 import { DilPic } from '../../item-place/DilPic.tsx';
+import { putStanding } from '../stand.ts';
 import { FILTERS, partsFor, type PartEntry, type PartKind } from '../../item-place/parts-list.ts';
 import { takePart } from '../../item-place/take.ts';
 import { menuKind } from '../catalog.ts';
@@ -54,9 +55,7 @@ interface PartsProps {
 
 function use({ x, before, also }: PartsProps, p: PartEntry) {
   const { s, c } = x;
-  // Podnož drží pod deskou stolu sama, ostatní díly ukáže myš.
-  if (p.kind === 'podnož')
-    return s.run('cabinet.setTable', { cabinetId: c.id, basePart: { template: p.key } });
+  if (putStanding(s, c, p.key)) return;
   const it = pickKindOf(c) === 'dil' && pickedItem(s.model, pickedBoardsOf(c.id)[0]);
   if (it) return swap(x, it, p.key, also);
   before?.();

@@ -29,7 +29,7 @@ export function menuStage(c: Cabinet): GroupKey {
   // Podpěra, konzole a výřez patří dovnitř; čalounění a doplňky jdou i na čela.
   const job = placeToolOf(c.id)?.job;
   if (job && ['cutout', 'support'].includes(job.kind)) return 'vnitrek';
-  if (job?.kind === 'fitting' && ['bracket', 'pin'].includes(job.fitting)) return 'vnitrek';
+  if (job?.kind === 'fitting' && ['bracket', 'pin', 'led'].includes(job.fitting)) return 'vnitrek';
   const page = menuOf(c).page;
   const own = page && OF_PAGE[page];
   if (own) return own;

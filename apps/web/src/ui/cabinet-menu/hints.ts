@@ -60,6 +60,8 @@ function jobHint(j: BoardJob): string {
     case 'accessory':
       return 'Klikněte na místo na boku, příčce, zádech nebo čele.';
     case 'fitting':
+      if (j.fitting === 'led')
+        return 'Klikněte na polici, dno, strop nebo bok. Pásek vede po celé délce desky.';
       return j.fitting === 'hook' || j.fitting === 'hangerRail'
         ? 'Klikněte na místo na boku, příčce, zádech nebo čele.'
         : 'Klikněte na polici nebo jinou vodorovnou desku.';

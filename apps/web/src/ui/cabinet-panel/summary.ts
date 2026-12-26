@@ -7,6 +7,7 @@ import {
   laidSpaces,
   type Cabinet,
   type CabinetSpace,
+  type DoorHinge,
   type GridPath,
   type Model,
 } from '@bim-light/core';
@@ -35,8 +36,15 @@ export function currentLeaf(c: Cabinet, picked: readonly GridPath[]): number {
   return Math.max(0, i);
 }
 
+const DOOR_NAMES: Readonly<Record<DoorHinge, string>> = {
+  left: 'dvířka, pant vlevo',
+  right: 'dvířka, pant vpravo',
+  top: 'výklop nahoru',
+  bottom: 'sklopná dvířka',
+};
+
 export function frontName(sp: CabinetSpace): string {
-  if (sp.front === 'door') return `dvířka, pant ${sp.hinge === 'right' ? 'vpravo' : 'vlevo'}`;
+  if (sp.front === 'door') return DOOR_NAMES[sp.hinge ?? 'left'];
   if (sp.front === 'drawers') return plural(drawerCount(sp), 'zásuvka', 'zásuvky', 'zásuvek');
   const names = {
     none: 'otevřená',

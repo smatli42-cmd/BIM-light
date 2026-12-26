@@ -4,6 +4,7 @@ import {
   drawerCount,
   frontFieldAt,
   type CabinetHandleKind,
+  type DoorHinge,
   type DoorOverlay,
   type FrontCell,
   type HandleOrient,
@@ -130,12 +131,14 @@ export const splitFront = (dir: 'rows' | 'cols') =>
     else s.run('cabinet.splitSpace', { ...p, count: 2, frontOnly: true });
   });
 
-const door = (side: 'left' | 'right') =>
+const door = (side: DoorHinge) =>
   front({ front: 'door', hinge: side }, (q) => q.front === 'door' && (q.hinge ?? 'left') === side);
 
 export const FRONT_TARGETS: Targets = {
   dvL: door('left'),
   dvP: door('right'),
+  vyklop: door('top'),
+  sklop: door('bottom'),
   dvPar: front({ front: 'doors' }, (q) => q.front === 'doors'),
   zasuvky: front({ front: 'drawers', drawerHeights: null }, (q) => q.front === 'drawers' && !q.drawerHeights),
   zasNest: uneven,

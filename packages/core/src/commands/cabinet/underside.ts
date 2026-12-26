@@ -119,7 +119,7 @@ export const cabinetSetUnderside = defineCommand<UndersideFields & { cabinetId: 
   description:
     'Postaví skříň cabinetId místo soklu na kolečka (kind caster) nebo viditelné nožky (foot) pod dnem: sokl zmizí, ' +
     'korpus se zvedne o height, celková výška i ruční díly, výřezy a háčky zůstanou na místě. count = 4 v rozích nebo 6. part = nohy z AI (kind foot) nebo ' +
-    'podnož z AI (kind base) na skříň i lavici, offset = mezera od kraje dna. Opakovaně jen změní druh, výšku ' +
+    'podnož z AI (kind base) na skříň i lavici, front, rear a side = odstupy od kraje dna. Opakovaně jen změní druh, výšku ' +
     'a počet; none je odebere a skříň postaví na zem. Sokl vrátí cabinet.setCorpus › plinth. Na jinou desku než dno ' +
     'je cabinet.addFitting › caster / foot.',
   group: GROUP,

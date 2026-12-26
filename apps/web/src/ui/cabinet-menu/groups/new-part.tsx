@@ -16,13 +16,13 @@ import type { Session } from '../../../session/session.ts';
 import { panelDraft } from '../../../session/item-place-tool.ts';
 import { Num } from '../../cabinet-panel/fields.tsx';
 import { DilPic } from '../../item-place/DilPic.tsx';
-import { kindOfTemplate } from '../../item-place/parts-list.ts';
 import { takePart } from '../../item-place/take.ts';
 import type { MenuCtx } from '../ctx.ts';
 import { Grid, Note, Section, Tile } from '../parts.tsx';
+import { putStanding } from '../stand.ts';
 
 const USES: readonly (readonly [PartUse, string, string])[] = [
-  ['podnoz', 'Podnož stolu', 'podX'],
+  ['podnoz', 'Podnož', 'podX'],
   ['noha', 'Noha', 'nohaS'],
   ['uchytka', 'Úchytka', 'uch_tremen'],
   ['calouneni', 'Čalounění', 'ca_usak'],
@@ -112,12 +112,10 @@ function Change({ x, t }: { x: MenuCtx; t: CustomTemplate }) {
 function Ready({ x, id, before }: { x: MenuCtx; id: Id; before?: (() => void) | undefined }) {
   const { s, c } = x;
   const t = s.model.itemTemplates[id] as CustomTemplate;
-  const table = kindOfTemplate(t) === 'podnož';
   const put = () => {
     setPartBrief(s, { known: null });
     before?.();
-    if (table) s.run('cabinet.setTable', { cabinetId: c.id, basePart: { template: id } });
-    else takePart(s, c, id);
+    if (!putStanding(s, c, id)) takePart(s, c, id);
   };
   return (
     <>

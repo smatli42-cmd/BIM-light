@@ -40,12 +40,16 @@ function standRoom(x: CabinetFitting, k: LocalBox): LocalBox {
 }
 const heightOf = (x: CabinetFitting) => x.height ?? FEET_HEIGHT;
 
-/** Tvar nohy nebo podnože v místě pod dnem; podnože dvě na koncích šířku nepřebírají. */
+/** Tvar nohy nebo podnože v místě pod dnem; dvě podnože na koncích si šířku nechají,
+ * a když se vedle sebe nevejdou, dostanou každá třetinu dna. */
 function feetShape(m: Model, x: CabinetFitting, k: LocalBox): FittedPart | null {
   const height = heightOf(x);
   if (x.kind === 'foot') return fittedPart(m, x.typeId, 'leg', { height });
   const { dx: width, dy: depth } = k;
-  return fittedPart(m, x.typeId, 'tableBase', x.count === 2 ? { depth, height } : { width, depth, height });
+  const fit = (own: object) => fittedPart(m, x.typeId, 'tableBase', { depth, height, ...own });
+  if (x.count !== 2) return fit({ width });
+  const two = fit({});
+  return two && two.shape.width * 2 > width ? fit({ width: width / 3 }) : two;
 }
 
 /** Výška, kterou noha nebo podnož opravdu bude mít, když pod dnem má být `height`. */

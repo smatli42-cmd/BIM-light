@@ -118,8 +118,20 @@ function under({ m, c, b }: In, j: FittingJob): Made {
   };
 }
 
+/** LED pásek jde po celé délce desky: pod vodorovnou, na svislé na straně, na kterou se kliklo. */
+function led({ m, c, b, spot }: In): Made {
+  if (b.role === 'mirror') return no('Na zrcadlo LED pásek nepatří. Ukažte jinou desku.');
+  const side = b.orientation === 'flat' ? {} : { side: spot.side };
+  const own = { kind: 'led', host: b.id, ...side } as const;
+  return {
+    command: { name: 'cabinet.addFitting', params: { cabinetId: c.id, ...own } },
+    solids: fittingItemBoxes(m, c, { id: '', ...own }).flatMap((k) => k.map((q) => boxSolid(m, c, q))),
+  };
+}
+
 const UPRIGHT = new Set(['hook', 'hangerRail']);
 function fitting(i: In, j: FittingJob): Made {
+  if (j.fitting === 'led') return led(i);
   const flat = i.b.orientation === 'flat';
   if (UPRIGHT.has(j.fitting)) {
     if (hardFace(i.b)) return no('Na sklo a zrcadlo se nevěší. Ukažte jinou desku.');

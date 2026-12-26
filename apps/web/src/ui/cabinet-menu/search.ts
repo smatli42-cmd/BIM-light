@@ -17,6 +17,10 @@ const WORDS: Readonly<Record<string, string>> = {
   tyc: 'věšák šaty',
   pod: 'stůl podnož noha',
   soklN: 'noha',
+  noz: 'noha',
+  nohySoustr: 'noha kuželová soustružená',
+  vyklop: 'dvířka závěs nahoře',
+  sklop: 'dvířka závěs dole sekretář',
   led: 'světlo osvětlení',
   deskaPl: 'deska k příčce police k dělicí desce',
 };

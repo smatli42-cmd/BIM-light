@@ -8,10 +8,12 @@ import {
   hasLegs,
   insetSideOf,
   isAddedBar,
+  legShapeOf,
   pickedProfilePart,
   TABLE_INSET,
   type BarGap,
   type CabinetProfilePart,
+  type TableBar,
   type TableParams,
 } from '@bim-light/core';
 import { pickedBoardsOf } from '../../../session/cabinet-board.ts';
@@ -20,6 +22,7 @@ import { Num } from '../../cabinet-panel/fields.tsx';
 import type { MenuCtx } from '../ctx.ts';
 import { MatRow } from '../material.tsx';
 import { Act, Fns, Note, Section, Tabs } from '../parts.tsx';
+import { LegParts, LegSlant } from './leg-shape.tsx';
 import { BarProfiles } from './table-profiles.tsx';
 
 interface Bar {
@@ -117,12 +120,14 @@ function Place({ b }: { b: Bar }) {
 /** Zámek nebo vlastní úprava, kterou jde vrátit do pravidla. */
 function changed({ x, t, part, key, leg, all }: Bar): boolean {
   const mine = (k: string) => (all ? k.startsWith(leg ? 'leg:' : 'rail:') : k === key);
-  const own = t.bars?.some(
-    (b) => mine(b.key) && (!isAddedBar(t, b.key) || b.profileId || b.roll !== undefined),
-  );
+  const shaped = (b: TableBar) => [b.profileId, b.roll, b.tilt, b.tip, b.typeId].some((v) => v !== undefined);
+  const own = t.bars?.some((b) => mine(b.key) && (!isAddedBar(t, b.key) || shaped(b)));
   const parts = all ? (x.c.profileParts ?? []) : [part];
   const touched = parts.some((p) => mine(barKeyOf(p.gen) ?? '') && (p.locked || p.materialId));
-  const common = all && (leg ? t.legRoll : (t.railProfileId ?? t.railRoll)) !== undefined;
+  const common =
+    all &&
+    (leg ? (t.legRoll ?? t.legTilt ?? t.legTip ?? t.legTypeId) : (t.railProfileId ?? t.railRoll)) !==
+      undefined;
   return !!own || touched || common;
 }
 
@@ -141,6 +146,8 @@ export function LegPage({ x }: { x: MenuCtx }) {
   const b = barOf(x);
   if (!b) return null;
   const { s, c } = x;
+  const shape = legShapeOf(s.model, b.t, b.key, b.part.profileId);
+  const own = { x, of: b.part.id, shape, set: b.set };
   return (
     <>
       <Tabs
@@ -150,8 +157,10 @@ export function LegPage({ x }: { x: MenuCtx }) {
         items={NAMES[b.leg ? 'leg' : 'rail']}
         on={(v) => setLegScope(s, c.id, v)}
       />
-      <BarProfiles s={s} now={b.part.profileId} on={(p) => b.set({ ...p })} />
+      <BarProfiles s={s} now={shape.typeId && b.leg ? null : b.part.profileId} on={(p) => b.set({ ...p })} />
+      {b.leg && <LegSlant {...own} />}
       <Place b={b} />
+      {b.leg && <LegParts {...own} />}
       {b.part.locked && (
         <Note>
           Ručně upravená a zamčená: drží svůj tvar i při změně stolu. Odemkne ji Vrátit automatickou.

@@ -17,10 +17,10 @@ export interface SoftJob {
   readonly inset?: UpholsteryInset;
   readonly materials?: Readonly<Record<string, Id>>;
 }
-/** Kování: háčky a lišta na místo kliknutí, konzole, trny, kolečka a nožky na celou desku. */
+/** Kování: háčky a lišta na místo kliknutí, konzole, trny, LED pásek, kolečka a nožky na celou desku. */
 export interface FittingJob {
   readonly kind: 'fitting';
-  readonly fitting: Exclude<FittingKind, 'upholstery' | 'mirrorClip' | 'led' | 'base'>;
+  readonly fitting: Exclude<FittingKind, 'upholstery' | 'mirrorClip' | 'base'>;
   /** Vlastní tvar konzole: id šablony nebo klíč vzoru. */
   readonly template?: string;
   readonly count?: number;

@@ -34,9 +34,9 @@ describe(`${T} 1.1 katalog`, () => {
     expect(all.filter((p) => !hasPic(p))).toEqual([]);
   });
 
-  it(`${T} 1.7: zkratky úzké palety mají cíl (bez těch, které přidá další etapa)`, () => {
+  it(`${T} 1.7: zkratky úzké palety mají cíl`, () => {
     const missing = [...SHORTCUTS.skrin, ...SHORTCUTS.stul].filter((id) => !TARGETS[id]);
-    expect(missing).toEqual(['led']);
+    expect(missing).toEqual([]);
   });
 
   it(`${T} 1.2: každý druh výběru má nabídku a její skupiny jsou v katalogu`, () => {

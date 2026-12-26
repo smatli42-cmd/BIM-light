@@ -72,6 +72,10 @@ export function Face(p: { r: Px; style: FrontStyleSpec; k: number; on?: boolean 
 
 /** Značka otevírání: čárkované šipky s vrcholem na straně úchytky. */
 export function Swing({ r, hinge }: { r: Px; hinge: DoorHinge }) {
+  if (hinge === 'top' || hinge === 'bottom') {
+    const [from, to] = hinge === 'top' ? [r.y, r.y + r.h] : [r.y + r.h, r.y];
+    return <path class="d-sw" d={`M${r.x} ${from}L${r.x + r.w / 2} ${to}L${r.x + r.w} ${from}`} />;
+  }
   const [a, b] = hinge === 'right' ? [r.x + r.w, r.x] : [r.x, r.x + r.w];
   return <path class="d-sw" d={`M${a} ${r.y}L${b} ${r.y + r.h / 2}L${a} ${r.y + r.h}`} />;
 }

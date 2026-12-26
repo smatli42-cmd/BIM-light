@@ -4,17 +4,23 @@ import {
   FITTING_PREFIX,
   fittingSide,
   fittingSides,
+  LED,
+  ledBox,
+  ledEdge,
+  ledEdges,
   type Board,
   type CabinetFitting,
   type MountSide,
 } from '@bim-light/core';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
-import { Select } from '../cabinet-panel/fields.tsx';
+import { Check, Num, Select } from '../cabinet-panel/fields.tsx';
 import { BracketTiles } from '../cabinet-panel/part-tiles.tsx';
 import { sideName } from '../item-place/face-names.ts';
 import { take } from '../item-place/take.ts';
 import { OptNum } from '../stair/StairFields.tsx';
 import type { MenuCtx } from './ctx.ts';
+import { Fixed } from './fixed.tsx';
+import { isUnderside, UndersidePage } from './groups/underside.tsx';
 import { Act, Note, Section } from './parts.tsx';
 import { SetSoft } from './set-soft.tsx';
 
@@ -59,6 +65,59 @@ function moveAgain({ x: { s, c }, f }: P) {
   const own = f.kind === 'hook' ? { count: count ?? 1, spacing: spacing ?? 150 } : { length: length ?? 600 };
   const job = { kind: 'fitting', fitting: f.kind, moving: f.id, ...own } as const;
   take(s, c, { tile: '', template: '', name: 'Přesunout jinam', params: {}, face: null, job });
+}
+
+/** LED pásek: strana desky, hrana, odstupy a zapuštění; délku má podle desky. */
+function Led({ x: { c }, f, b, tid, upd }: P) {
+  const k = ledBox(c, b, f);
+  return (
+    <>
+      <Section title="Kde vede">
+        <div class="cp-row2 cm-popis">
+          <Select
+            label="Strana desky"
+            testid={`${tid}-side`}
+            value={fittingSide(c, b, f) ?? ''}
+            items={fittingSides('led', b).map((q) => [q, sideName(c, b, q)] as const)}
+            on={(side) => upd({ side })}
+          />
+          <Select
+            label="U hrany"
+            testid={`${tid}-edge`}
+            value={ledEdge(b, f)}
+            items={ledEdges(b).map((q) => [q, EDGE_OF[q]] as const)}
+            on={(edge) => upd({ edge })}
+          />
+        </div>
+      </Section>
+      <Section title="Rozměry">
+        <div class="cp-row3">
+          <Num
+            label="Od hrany"
+            testid={`${tid}-offset`}
+            of={f.id}
+            value={f.offset ?? LED.offset}
+            on={(offset) => upd({ offset })}
+          />
+          <Num
+            label="Od konců"
+            testid={`${tid}-ends`}
+            of={f.id}
+            value={f.ends ?? LED.ends}
+            on={(ends) => upd({ ends })}
+          />
+          <Fixed label="Délka" testid={`${tid}-length`} value={Math.round(Math.max(k.dx, k.dy, k.dz))} />
+        </div>
+        <Check
+          label="Zapuštěný do desky"
+          testid={`${tid}-recessed`}
+          on={!!f.recessed}
+          set={(recessed) => upd({ recessed })}
+        />
+        <Note>Délka je podle desky: změní se s ní sama. Pásek je ve výpisu nábytku, ne v elektru.</Note>
+      </Section>
+    </>
+  );
 }
 
 function Hardware(p: P) {
@@ -131,7 +190,15 @@ export function SetFitting({ x }: { x: MenuCtx }) {
   const p: P = { x, f, b, tid: `fitting-${f.id}`, upd };
   return (
     <div class="cm-dnes" data-testid="fitting-props">
-      {f.kind === 'upholstery' ? <SetSoft {...p} /> : <Hardware {...p} />}
+      {f.kind === 'upholstery' ? (
+        <SetSoft {...p} />
+      ) : f.kind === 'led' ? (
+        <Led {...p} />
+      ) : isUnderside(x, f) ? (
+        <UndersidePage x={x} />
+      ) : (
+        <Hardware {...p} />
+      )}
     </div>
   );
 }

@@ -19,6 +19,7 @@ export type { AssemblyPiece, AssemblyView, AxisBoard, AxisBox } from './assembly
 export { paramsOf as sharedParamsOf } from './shared-params.ts';
 export { sharedPattern } from './shared-upholstery.ts';
 export { plinthFindings, plinthMembers } from './plinth-legs.ts';
+export { standingMembers } from './standing.ts';
 export { sharedParts } from './shared-follow.ts';
 export { plinthEndsMatter } from './side-cuts.ts';
 export { sharedLengths } from './shared-schedule.ts';

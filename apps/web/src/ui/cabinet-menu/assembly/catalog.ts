@@ -48,6 +48,10 @@ export const ASM_FN = {
   soklZ: FN.soklZ,
   soklP: FN.soklP,
   soklN: FN.soklN,
+  nozky: FN.nozky,
+  kolecka: FN.kolecka,
+  nohySoustr: FN.nohySoustr,
+  podAi: FN.podAi,
   kota: FN.kota,
 } as const satisfies Readonly<Record<string, FnText>>;
 export type AsmFn = keyof typeof ASM_FN;
@@ -80,7 +84,12 @@ export const ASM_GROUPS: Readonly<Record<AsmGroup, Group>> = {
     ['Deska', ['pracDeska', 'presah', 'deskaRoh', 'vyrez']],
     ['Spoj v rohu a v řadě', ['spojP', 'spojT', 'spojR']],
   ),
-  sokl: g('Sokl a nohy', 'soklN', ['Sokl všech kusů', ['soklZ', 'soklP', 'soklN', 'sSokl']]),
+  sokl: g(
+    'Sokl a nohy',
+    'soklN',
+    ['Sokl všech kusů', ['soklZ', 'soklP', 'soklN', 'sSokl']],
+    ['Nohy všech kusů místo soklu', ['nozky', 'kolecka', 'nohySoustr', 'podAi']],
+  ),
   vestavby: g(
     'Vestavby',
     'trouba',

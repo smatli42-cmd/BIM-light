@@ -299,4 +299,27 @@ describe('maketa-menu-nabytku 3.4 a 3.6: co klik nesmí udělat a náhled vlastn
     expect(t.plan({ kind: 'accessory', accessory: 'shelf', depth: 200 }, at).problem).toMatch(/zrcadlo/);
     expect(t.plan({ kind: 'fitting', fitting: 'hook' }, at).problem).toMatch(/zrcadlo/);
   });
+
+  it('maketa-menu-nabytku 2, etapa 7: LED pásek pod policí i na boku – náhled leží na hotovém pásku, na zrcadlo nejde', () => {
+    const t = cab();
+    const shelf = t.c().boards.find((b) => b.role === 'shelfAdjustable')!.id;
+    const side = t.gen('side-l').id;
+    for (const [board, at] of [
+      [shelf, 'bottom'],
+      [side, 'right'],
+    ] as const) {
+      const p = t.plan({ kind: 'fitting', fitting: 'led' }, t.spot(board, at, 200, 100));
+      expect(p.problem).toBeNull();
+      t.click(p);
+      const f = t.c().fittings!.at(-1)!;
+      expect(f).toMatchObject({ kind: 'led', host: board });
+      const [box] = fittingItemBoxes(t.f.model, t.c(), f).flat();
+      near(t.local(p), { x: box!.x, y: box!.y, z: box!.z, dx: box!.dx, dy: box!.dy, dz: box!.dz });
+    }
+    const [mirror] = t.f.run('cabinet.addAccessory', {
+      ...{ cabinetId: t.id, kind: 'mirror', host: side, side: 'left' },
+    }) as [string];
+    const on = t.spot(mirror, 'left', 100, 100);
+    expect(t.plan({ kind: 'fitting', fitting: 'led' }, on).problem).toMatch(/zrcadlo/);
+  });
 });

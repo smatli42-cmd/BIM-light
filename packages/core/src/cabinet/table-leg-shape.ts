@@ -90,3 +90,25 @@ export function legsFit(m: Model, prof: ProfileDef, p: ShapedTable, top: number)
   const { xs, ys } = headAxes(p, z, top);
   return xs[1] - xs[0] >= z.w + 20 && ys[1] - ys[0] >= z.h + 20;
 }
+
+export interface LegShape {
+  /** Sklon (°) a šířka u podlahy (mm); nezúžená noha má šířku profilu `width`. */
+  readonly tilt: number;
+  readonly tip: number;
+  readonly width: number;
+  /** Tvar z AI; sklon a zúžení pak má ve své šabloně. */
+  readonly typeId?: Id;
+}
+
+/** Dnešní tvar nohy `key` stolu pro pole v panelu. */
+export function legShapeOf(m: Model, p: TableParams, key: string, profileId: Id | undefined): LegShape {
+  const own = p.bars?.find((b) => b.key === key);
+  const prof = profileId && m.profiles[profileId];
+  const z = prof ? profileSize(prof) : { width: 0, height: 0 };
+  const width = Math.round(Math.max(z.width, z.height));
+  const typeId = legTypeOf(p, own);
+  return {
+    ...{ tilt: own?.tilt ?? p.legTilt ?? 0, tip: (own?.tip ?? p.legTip) || width, width },
+    ...(typeId && { typeId }),
+  };
+}

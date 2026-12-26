@@ -1,14 +1,16 @@
 // Cíle „klik rovnou na desku“ (docs/maketa-menu-nabytku.md 3.4–3.6, etapa 3): čalounění celé desky, doplňky, výřez,
 // podpěra. Bez výběru dlaždice vezme úkon do ruky a desku ukáže klik; na vybranou desku se to, co nemá co mířit
 // (vzor, konzole, trny), dá hned a zbytek čeká na místo. Vždycky tentýž příkaz (planBoardJob).
-import { tableTop, undersideOf, type Board, type BoardJob, type Cabinet } from '@bim-light/core';
+import { tableTop, type Board, type BoardJob, type Cabinet } from '@bim-light/core';
 import { runBoardJob } from '../../interaction/board-placer.ts';
 import { accessoryJob, cutoutJob, rowJob, softJob, supportJob } from '../../session/board-job-draft.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
+import { menuOf, openMenuPage } from '../../session/cabinet-menu.ts';
 import type { Session } from '../../session/session.ts';
 import { faceOfBoard } from '../item-place/face-names.ts';
 import { take } from '../item-place/take.ts';
 import { pickedBoard } from './ctx.ts';
+import { cabinetFeet, onPlain, onShape, SLED, togglePlain, toggleShape, TURNED, type Feet } from './feet.ts';
 import { FN, type FnId } from './fn-texts.ts';
 import { BENT, type SOFT_KEYS } from './own-parts.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
@@ -25,6 +27,7 @@ export function jobFits(j: BoardJob, b: Board): boolean {
   if (j.kind === 'soft') return !hard(b);
   if (j.kind === 'support') return flat;
   if (j.kind === 'accessory') return !flat && !hard(b);
+  if (j.fitting === 'led') return b.role !== 'mirror';
   return j.fitting === 'hook' || j.fitting === 'hangerRail' ? !flat && !hard(b) : flat;
 }
 
@@ -37,6 +40,8 @@ function atOnce(c: Cabinet, b: Board, j: BoardJob) {
     return { ...at, kind: 'upholstery', part, thickness, ...(inset && { inset }) };
   }
   if (j.kind !== 'fitting' || j.fitting === 'hook' || j.fitting === 'hangerRail') return null;
+  // Na svislé desce ukáže klik, na které straně pásek povede.
+  if (j.fitting === 'led' && b.orientation !== 'flat') return null;
   return { ...at, kind: j.fitting, ...(j.template && { part: { template: j.template } }) };
 }
 
@@ -78,13 +83,25 @@ const fn = (tile: FnId, job: JobTile['job']): Target =>
 const soft = (tile: FnId, key: (typeof SOFT_KEYS)[number]) =>
   fn(tile, (s) => softJob(s, `upholstery-${key}`));
 
-/** Kolečka nebo nožky pod dnem; druhé kliknutí je odebere. */
-const under = (kind: 'caster' | 'foot'): Target => ({
+/** Kolečka, nožky, noha nebo podnož z AI pod dnem; druhé kliknutí je odebere. */
+const feet = (on: (f: Feet) => boolean, run: (f: Feet) => boolean): Target => ({
   can: ({ c }) => !!c.corpus,
-  on: ({ c }) => undersideOf(c)?.kind === kind,
-  run: ({ s, c }) =>
-    s.run('cabinet.setUnderside', { cabinetId: c.id, kind: undersideOf(c)?.kind === kind ? 'none' : kind }),
+  on: ({ s, c }) => on(cabinetFeet(s, c)),
+  run: ({ s, c }) => {
+    // Z palety a z hledání otevře i stránku s mírami.
+    if (run(cabinetFeet(s, c)) && menuOf(c).page !== 'sokl') openMenuPage(s, c, 'sokl', 'pridat');
+  },
 });
+const under = (kind: 'caster' | 'foot') =>
+  feet(
+    (f) => onPlain(f, kind),
+    (f) => togglePlain(f, kind),
+  );
+const shaped = (kind: 'foot' | 'base', template: string) =>
+  feet(
+    (f) => onShape(f, template),
+    (f) => toggleShape(f, kind, template),
+  );
 
 export const JOB_TARGETS: Targets = {
   vyrez: fn('vyrez', cutoutJob),
@@ -97,6 +114,7 @@ export const JOB_TARGETS: Targets = {
   ca_kosoctverce: soft('ca_kosoctverce', 'diamonds'),
   konzole: fn('konzole', () => ({ kind: 'fitting', fitting: 'bracket' })),
   konzoleV: fn('konzoleV', () => ({ kind: 'fitting', fitting: 'bracket', template: BENT })),
+  led: fn('led', () => ({ kind: 'fitting', fitting: 'led' })),
   trny: fn('trny', () => ({ kind: 'fitting', fitting: 'pin' })),
   hacky: fn('hacky', (s) => rowJob(s, 'hook')),
   vesLista: fn('vesLista', (s) => rowJob(s, 'hangerRail')),
@@ -104,4 +122,6 @@ export const JOB_TARGETS: Targets = {
   policka: fn('policka', (s) => accessoryJob(s, 'shelf')),
   kolecka: under('caster'),
   nozky: under('foot'),
+  nohySoustr: shaped('foot', TURNED),
+  podAi: shaped('base', SLED),
 };

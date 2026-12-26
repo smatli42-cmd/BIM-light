@@ -6,6 +6,7 @@ import {
   pickedItem,
   pickedProfilePart,
   type Cabinet,
+  type FittingKind,
   type Item,
   type Model,
 } from '@bim-light/core';
@@ -36,8 +37,18 @@ export const PICK_PICS: Readonly<Record<PickKind, string>> = {
   mezi: 'sedakMezi',
 };
 
-/** Obrázek vybrané věci; opěrák má svůj. */
+const FITTING_PICS: Readonly<Partial<Record<FittingKind, string>>> = {
+  ...{ led: 'led', caster: 'kolecka', foot: 'nozky', base: 'podAi', bracket: 'konzole', pin: 'trny' },
+  hangerRail: 'vesLista',
+};
+const HINGE_PICS = { left: 'dvL', right: 'dvP', top: 'vyklop', bottom: 'sklop' } as const;
+const pickedFitting = (c: Cabinet) =>
+  c.fittings?.find((x) => FITTING_PREFIX + x.id === pickedBoardsOf(c.id)[0]);
+
+/** Obrázek vybrané věci; opěrák, výklop a každé kování mají svůj. */
 export function picOfPick(m: Model, c: Cabinet, kind: PickKind): string {
+  if (kind === 'kovani') return FITTING_PICS[pickedFitting(c)?.kind ?? 'hook'] ?? PICK_PICS.kovani;
+  if (kind === 'celo') return HINGE_PICS[pickedBoard(c)?.hinge ?? 'left'];
   const mount = kind === 'mezi' && pickedItem(m, pickedBoardsOf(c.id)[0])?.mount;
   return mount && mount.kind === 'between' && mount.pose === 'back' ? 'operakMezi' : PICK_PICS[kind];
 }
@@ -71,7 +82,7 @@ export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
     case 'calouneni':
       return 'Čalounění';
     case 'kovani': {
-      const f = c.fittings?.find((x) => FITTING_PREFIX + x.id === ids[0]);
+      const f = pickedFitting(c);
       return f ? upper(FITTING_NAMES[f.kind]) : 'Kování';
     }
     case 'panel':

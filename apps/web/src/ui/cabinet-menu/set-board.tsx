@@ -99,8 +99,10 @@ function DoubleGap({ x: { s, c }, b }: OnBoard) {
 }
 
 const HINGES = [
-  ['left', 'Závěs vlevo'],
-  ['right', 'Závěs vpravo'],
+  ['left', 'Vlevo'],
+  ['right', 'Vpravo'],
+  ['top', 'Nahoře'],
+  ['bottom', 'Dole'],
 ] as const;
 
 /** Čelo: usazení na korpusu a u dvířek strana závěsu. */

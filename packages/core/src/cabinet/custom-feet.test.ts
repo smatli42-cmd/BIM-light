@@ -91,6 +91,15 @@ describe(`${P} 3: nohy z AI mimo stůl`, () => {
     expect(cabinetClashes(t.f.model)).toEqual([]);
   });
 
+  it(`${P} 3: dvě široké ližiny se na konce vejdou – každá vezme třetinu dna`, () => {
+    const t = cab();
+    t.set({ kind: 'base', height: 120, count: 2, part: { template: 'sled-base' } });
+    const [a, b] = t.parts().map((q) => q.box);
+    expect(t.parts()).toHaveLength(2);
+    expect(a!.dx).toBeCloseTo(b!.dx, 0);
+    expect(a!.x + a!.dx).toBeLessThan(b!.x);
+  });
+
   it(`${P} 3: lavice z šablony stojí na nohách z AI a její výška se nezmění`, () => {
     const f = fixture();
     const [id] = f.run('cabinet.createFromTemplate', {

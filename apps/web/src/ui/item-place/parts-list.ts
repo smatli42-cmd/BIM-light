@@ -4,6 +4,7 @@ import {
   ITEM_TEMPLATES,
   libraryParts,
   partMountOf,
+  PART_LIBRARY,
   PART_MOUNTS,
   templateOf,
   type CustomTemplate,
@@ -55,6 +56,13 @@ export function kindOfTemplate(t: CustomTemplate): PartKind {
   const mount = partMountOf(t);
   if (mount) return OF_MOUNT[mount];
   return /(^|\s)(noh|nož)/i.test(t.name) ? 'noha' : 'ozdoba';
+}
+
+/** Drží šablona sama pod deskou stolu nebo dnem kusu (podnož, noha)? Ostatní díly ukáže myš. */
+export function standsAs(m: Model, key: string): 'tableBase' | 'leg' | null {
+  const t = m.itemTemplates[key] ?? PART_LIBRARY[key]?.def;
+  const mount = t && partMountOf(t);
+  return mount === 'tableBase' || mount === 'leg' ? mount : null;
 }
 
 export function partsFor(m: Model, kind: Kind): readonly PartEntry[] {

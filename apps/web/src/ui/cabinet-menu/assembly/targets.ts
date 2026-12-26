@@ -3,6 +3,8 @@
 import {
   plinthMembers,
   slotOf,
+  standingMembers,
+  undersideOf,
   worktopJointSpan,
   worktopJunctionMarks,
   worktopsOfAssembly,
@@ -31,6 +33,16 @@ import { createAssemblyWorktop } from '../../assembly-editor/AssemblyWorktops.ts
 import { faceBehind } from '../../item-place/face-names.ts';
 import { takePanel, takeSeat } from '../../item-place/take.ts';
 import { choicesFor, setChoice } from '../../worktop/JunctionMarks.tsx';
+import {
+  assemblyFeet,
+  onPlain,
+  onShape,
+  SLED,
+  togglePlain,
+  toggleShape,
+  TURNED,
+  type Feet,
+} from '../feet.ts';
 import type { AsmFn } from './catalog.ts';
 import { appliancesIn, hoodsOver, isBuiltin, itemsOnTop, onTop, takeOnTop, topOf, type Asm } from './deck.ts';
 
@@ -193,8 +205,31 @@ const plinth = (style: PlinthStyle): AsmTarget => ({
     const k = plinthOf(x);
     return !!k?.plinth && (k.plinthStyle ?? 'recessed') === style;
   },
-  run: ({ s, a }) => void s.run('assembly.setPlinthStyle', { id: a.id, style }),
+  run: ({ s, a }) => {
+    // Nohy všech kusů ustoupí soklu, vše jeden krok Zpět.
+    const mark = s.editor.mark();
+    const feet = standingMembers(s.model, a).some((c) => undersideOf(c));
+    if (feet && !assemblyFeet(s, a).set({ kind: 'none' })) return;
+    if (!s.run('assembly.setPlinthStyle', { id: a.id, style }).ok) return s.editor.rollback(mark);
+    if (feet) s.editor.squash(mark, 'Sokl sestavy');
+    s.changed();
+  },
 });
+/** Nohy, kolečka a podnož pod všemi kusy na podlaze; druhé kliknutí je odebere. */
+const feet = (on: (f: Feet) => boolean, run: (f: Feet) => boolean): AsmTarget => ({
+  on: ({ s, a }) => on(assemblyFeet(s, a)),
+  run: ({ s, a }) => void run(assemblyFeet(s, a)),
+});
+const plain = (kind: 'caster' | 'foot') =>
+  feet(
+    (f) => onPlain(f, kind),
+    (f) => togglePlain(f, kind),
+  );
+const shaped = (kind: 'foot' | 'base', template: string) =>
+  feet(
+    (f) => onShape(f, template),
+    (f) => toggleShape(f, kind, template),
+  );
 
 export const ASM_TARGETS: Readonly<Record<AsmFn, AsmTarget>> = {
   pridatKus: page('novaSkrinka'),
@@ -246,5 +281,9 @@ export const ASM_TARGETS: Readonly<Record<AsmFn, AsmTarget>> = {
   soklZ: plinth('recessed'),
   soklP: plinth('flush'),
   soklN: plinth('legs'),
+  nozky: plain('foot'),
+  kolecka: plain('caster'),
+  nohySoustr: shaped('foot', TURNED),
+  podAi: shaped('base', SLED),
   kota: { tool: true, on: ({ a }) => asmDimToolOn(a.id), run: ({ s, a }) => toggleAsmDimTool(s, a.id) },
 };

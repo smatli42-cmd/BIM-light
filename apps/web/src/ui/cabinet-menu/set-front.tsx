@@ -16,7 +16,10 @@ import { Fixed } from './fixed.tsx';
 import { Fns, Grid, GroupTile, Note, Section } from './parts.tsx';
 import { clearOf } from './space-size.ts';
 
-const KINDS: readonly FnId[] = ['dvL', 'dvP', 'dvPar', 'zasuvky', 'zasNest', 'vypln', 'otevrena', 'integr'];
+const KINDS: readonly FnId[] = [
+  ...(['dvL', 'dvP', 'dvPar', 'vyklop', 'sklop'] as const),
+  ...(['zasuvky', 'zasNest', 'vypln', 'otevrena', 'integr'] as const),
+];
 /** Spára mezi čely (mm), pravidlo jádra. */
 const GAP = 3;
 

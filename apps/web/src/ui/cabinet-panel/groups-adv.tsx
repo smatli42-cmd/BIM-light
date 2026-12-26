@@ -1,15 +1,15 @@
 // Obsah řádků panelu skříně s dnešní hodnotou: poloha, označení, kování.
-import { boardBox, cabinetFittings, hingeCount, type Cabinet } from '@bim-light/core';
+import { boardBox, cabinetFittings, doorHingeCount, type Cabinet } from '@bim-light/core';
 import { Txt } from '../cabinet/fields.tsx';
 import { Cap, Num } from './fields.tsx';
 import { plural } from './summary.ts';
 import type { PanelCtx } from './ctx.ts';
 
-/** Panty (podle výšky dvířek) a výsuvy (na zásuvku jeden pár) celé skříně. */
+/** Panty (podle výšky dvířek, u výklopu podle šířky) a výsuvy (na zásuvku jeden pár) celé skříně. */
 function moving(c: Cabinet) {
   const doors = c.boards.filter((b) => b.role === 'door');
   return {
-    hinges: doors.reduce((n, b) => n + hingeCount(boardBox(b).dz), 0),
+    hinges: doors.reduce((n, b) => n + doorHingeCount(b), 0),
     runners: c.boards.filter((b) => b.role === 'drawerFront').length,
   };
 }

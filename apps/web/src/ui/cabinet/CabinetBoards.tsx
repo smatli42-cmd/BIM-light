@@ -30,6 +30,8 @@ const ORIENT = [
 const HINGES = [
   ['left', 'Závěs vlevo'],
   ['right', 'Závěs vpravo'],
+  ['top', 'Výklop'],
+  ['bottom', 'Sklopná'],
 ] as const;
 
 const roleItems = BOARD_ROLES.map((r) => [r, ROLE_NAMES[r]] as const);

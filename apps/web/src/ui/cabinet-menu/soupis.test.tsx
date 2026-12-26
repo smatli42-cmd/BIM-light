@@ -7,7 +7,6 @@ import { asmRig } from '../../testing/asm-rig.tsx';
 import { menuRig, newRig } from '../../testing/menu-rig.tsx';
 import { installDom } from '../../testing/tiny-dom.ts';
 import {
-  etapa,
   fn,
   novy,
   novyPage,
@@ -20,7 +19,7 @@ import {
   type Entry,
   type Place,
 } from './soupis-mista.ts';
-import { SESTAVA } from './assembly/soupis-rows.ts';
+import { asm, SESTAVA } from './assembly/soupis-rows.ts';
 import { CELA, TVARY } from './soupis-tvary.ts';
 
 installDom();
@@ -96,7 +95,10 @@ const MAPA: Readonly<Record<string, Entry>> = {
   // Čela, vzhled, úchytky, tvary, sokl a lišty
   ...CELA,
   ...TVARY,
-  'Výklop nahoru, sklopná dvířka': etapa(7),
+  'Výklop nahoru, sklopná dvířka': [
+    fn('cela', 'vyklop', 'sklop'),
+    props('celo', 'cm-fn-vyklop', 'cm-fn-sklop'),
+  ],
   // Desky a tvary
   'Libovolný dílec ve skříni': [
     fn('desky', 'volna'),
@@ -195,7 +197,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
     fn('sokl', 'kolecka', 'nozky'),
     po(['cm-fn-kolecka'], page('sokl', 'cm-under-height', 'cm-under-count-6')),
   ],
-  'LED pásek': etapa(7),
+  'LED pásek': [fn('kovani', 'led'), of('police', 'led'), stul(fn('doplnky', 'led'))],
   'Elektrická zásuvka v boku': fn('kovani', 'zasBok'),
   'Vlastní nebo knihovní předmět přímo v editoru skříně a stolu': [
     fn('kovani', 'predmet'),
@@ -206,7 +208,10 @@ const MAPA: Readonly<Record<string, Entry>> = {
     fn('doplnky', 'pruchodka', 'blokZas', 'zasPod', 'zlab'),
   ),
   // Sokl, lišty, šikmina, nastavení
-  'Nohy a podnož z AI pro skříň, lavici a sestavu': etapa(7),
+  'Nohy a podnož z AI pro skříň, lavici a sestavu': [
+    page('sokl', 'cm-fn-nohySoustr', 'cm-fn-podAi', 'cm-feet-ai'),
+    asm('sokl', 'nohySoustr', 'podAi', 'nozky', 'kolecka'),
+  ],
   'Šířka, výška, hloubka': [
     set(null, 'cm-width', 'cm-height', 'cm-depth'),
     stul(set(null, 'table-width', 'table-depth', 'table-height')),

@@ -8,14 +8,18 @@ import {
   setAssemblyPick,
   toggleAssemblyPick,
 } from '../../../session/assembly-editor.ts';
+import { openAsmPage } from '../../../session/assembly-menu.ts';
 import { softPiece } from '../../../session/assembly-soft.ts';
+import { setPartBrief } from '../../../session/part-brief.ts';
 import { placeToolOf } from '../../../session/item-place-tool.ts';
 import { AssemblyPlinth } from '../../assembly-editor/AssemblyPlinth.tsx';
 import { AssemblySoftRows } from '../../assembly-editor/AssemblySoft.tsx';
 import { PANEL } from '../../item-place/take.ts';
 import { sizeSummary } from '../../worktop/worktop-summary.ts';
 import { menuCtx } from '../ctx.ts';
+import { assemblyFeet } from '../feet.ts';
 import { OwnPanel } from '../groups/soft.tsx';
+import { MoreFeet, UndersideFields } from '../groups/underside.tsx';
 import { Section } from '../parts.tsx';
 import { ASM_GROUPS, type AsmGroup } from './catalog.ts';
 import type { Asm } from './deck.ts';
@@ -109,6 +113,14 @@ const PlinthPage: Page = ({ x }) => (
     <div class="cm-dnes">
       <AssemblyPlinth s={x.s} a={x.a} />
     </div>
+    <UndersideFields f={assemblyFeet(x.s, x.a)} />
+    <MoreFeet
+      f={assemblyFeet(x.s, x.a)}
+      onAi={() => {
+        setPartBrief(x.s, { use: 'noha' });
+        openAsmPage(x.s, x.a, 'novyDil', 'pridat');
+      }}
+    />
   </>
 );
 
