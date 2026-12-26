@@ -4,12 +4,15 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
 import { SCHEDULE_SOURCE_DEFS } from '../../schedule/compute.ts';
+import { NO_DIMS, PICTURE_SCALE, pictureSettings } from '../../schedule/picture.ts';
 import {
   DEFAULT_FILTER,
   JAMB_RULES,
+  SCHEDULE_FORMS,
   SCHEDULE_SOURCES,
   type ScheduleDef,
   type ScheduleFilter,
+  type SchedulePicture,
   type ScheduleSource,
 } from '../../schedule/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -46,9 +49,46 @@ const EDITABLE = {
     'výkaz povrchů – ostění: deducted = jen u odečtených otvorů, all = vždy, none = nikdy',
   ),
   wastePercent: S.number('výkaz dlaždic – prořez v % pro „Celkem s prořezem“ (výchozí 10)', { minimum: 0 }),
+  picture: S.object(
+    {
+      on: { type: 'boolean', description: 'obrázek zapnout / vypnout' },
+      scale: S.number('měřítko všech obrázků výkazu (50 = 1:50)', {
+        minimum: PICTURE_SCALE.min,
+        maximum: PICTURE_SCALE.max,
+      }),
+      dims: { type: 'string', description: 'kóty: none / opening (otvor) / frame (rám) / both' },
+      side: {
+        type: 'string',
+        description: 'odkud se kouká: back (okna zvenku) / open (ze strany otevírání)',
+      },
+    },
+    [],
+  ),
+  form: S.enumOf(
+    SCHEDULE_FORMS,
+    'podoba: table = tabulka, cards = karty (pole na každý řádek, obrázek nahoře)',
+  ),
 } as const satisfies Record<string, JsonSchema>;
 
-type Editable = Partial<Omit<ScheduleDef, 'id' | 'source' | 'filter'>> & { filter?: Partial<ScheduleFilter> };
+type Editable = Partial<Omit<ScheduleDef, 'id' | 'source' | 'filter' | 'picture'>> & {
+  filter?: Partial<ScheduleFilter>;
+  picture?: Partial<SchedulePicture>;
+};
+
+/** Obrázek po změně: jen zadané hodnoty; stranu a kóty musí zdroj znát. */
+function withPicture(def: ScheduleDef, change: Partial<SchedulePicture> | undefined): ScheduleDef {
+  if (!change) return def;
+  const source = SCHEDULE_SOURCE_DEFS[def.source];
+  const old = pictureSettings(source, def);
+  if (!old || !source.picture) return fail('invalid', `Výkaz se zdrojem ${source.label} obrázky nemá`);
+  const picture = { ...old, ...change };
+  const known = (list: readonly { key: string }[], key: string) => list.some((x) => x.key === key);
+  if (picture.dims !== NO_DIMS && !known(source.picture.dims, picture.dims))
+    fail('invalid', `Kóty obrázku „${picture.dims}“ zdroj ${def.source} nezná`);
+  if (!known(source.picture.sides, picture.side))
+    fail('invalid', `Stranu obrázku „${picture.side}“ zdroj ${def.source} nezná`);
+  return { ...def, picture };
+}
 
 /** Kontrola definice: pole a seskupení musí zdroj znát; název nesmí být prázdný. */
 function checked(model: Model, def: ScheduleDef): Model {
@@ -92,7 +132,8 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'ztracené bednění a bednění boků m², +3,5 % do výkopu zvlášť) / plots (pozemky: vztah ke stavbě, výměra a druh z katastru, ' +
     'čím dotčené, okolí do 20 m; vlastník jen ručně) / site-legend (legenda situace podle viditelných ' +
     'podkladů, filtr viewId) / site-limits (ochrany a omezení v místě se zdroji a dnem), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
-    'Bez sloupců dostane všechna pole zdroje.',
+    'windows (výpis oken i se střešními okny a balkonovými dveřmi) a doors (výpis dveří) mají schéma prvku ' +
+    '(picture) a podobu tabulka / karty (form). Bez sloupců dostane výchozí sloupce zdroje.',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),
   run(model, p, ctx) {
@@ -111,8 +152,11 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
       minOpeningArea: p.minOpeningArea ?? 0,
       ...(p.jambRule && { jambRule: p.jambRule }),
       ...(p.wastePercent !== undefined && { wastePercent: p.wastePercent }),
+      ...(p.form && { form: p.form }),
     };
-    return { model: checked(model, def), created: [def.id] };
+    // Zdroj s obrázky (okna, dveře) je má v novém výpisu rovnou zapnuté.
+    const picture = p.picture ?? (SCHEDULE_SOURCE_DEFS[p.source].picture ? { on: true } : undefined);
+    return { model: checked(model, withPicture(def, picture)), created: [def.id] };
   },
 });
 
@@ -126,14 +170,15 @@ export const scheduleUpdate = defineCommand<Editable & { scheduleId: Id }>({
   label: 'Upravit výkaz',
   description:
     'Změní definici výkazu (jen zadané): název, sloupce, seskupení, po prvcích / součty skupin, řazení, ' +
-    'filtr (podlaží, stavy, varianty, jen použité typy), mez odečtu otvorů (m²), přičtení ostění a prořez dlaždic (%).',
+    'filtr (podlaží, stavy, varianty, jen použité typy), mez odečtu otvorů (m²), přičtení ostění, prořez dlaždic (%), ' +
+    'obrázek prvku (picture: jen zdroje windows, doors a roof-windows) a podobu tabulka / karty (form).',
   group: GROUP,
   params: S.object({ scheduleId: S.id, ...EDITABLE }, ['scheduleId']),
-  run(model, { scheduleId, filter, ...rest }) {
+  run(model, { scheduleId, filter, picture, ...rest }) {
     const old = scheduleOf(model, scheduleId);
     checkFilter(model, filter);
     const def: ScheduleDef = { ...old, ...rest, filter: { ...old.filter, ...filter } };
-    return { model: checked(model, def) };
+    return { model: checked(model, withPicture(def, picture)) };
   },
 });
 

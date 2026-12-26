@@ -20,11 +20,20 @@ export const scheduleFields = defineQuery<Record<string, never>, unknown>({
   name: 'schedule.fields',
   label: 'Pole výkazů',
   description:
-    'Zdroje výkazů a jejich pole (klíč, název, jednotka, desetinná místa, zda se sčítá) – pro schedule.create.',
+    'Zdroje výkazů a jejich pole (klíč, název, jednotka, desetinná místa, zda se sčítá) a volby obrázku prvku ' +
+    '(picture: strany, kóty, měřítko) – pro schedule.create a schedule.update.',
   group: 'Výkazy',
   params: S.object({}, []),
   run: () =>
-    Object.entries(SCHEDULE_SOURCE_DEFS).map(([source, d]) => ({ source, label: d.label, fields: d.fields })),
+    Object.entries(SCHEDULE_SOURCE_DEFS).map(([source, d]) => ({
+      source,
+      label: d.label,
+      fields: d.fields,
+      // Zdroj, který umí obrázek prvku: strany a kóty na výběr a výchozí nastavení (schedule.update picture).
+      ...(d.picture && {
+        picture: { sides: d.picture.sides, dims: d.picture.dims, defaults: d.picture.defaults },
+      }),
+    })),
 });
 
 export const scheduleTable = defineQuery<
