@@ -66,16 +66,18 @@ po 17. 12. a dnes chyběl. Zmizelé značky ovládacích prvků patří oknům, 
 
 ## 3. Je v programu, ale těžko se hledá
 
+**Doplněno 26. 12. 2026:** řádky s ✔ už mají ovládání na levý klik, pravé tlačítko zůstalo jako zkratka.
+
 Příručka vzhledu (1.5) říká: volby otevírá levý klik, pravý je jen zkratka. První tři řádky to nesplňují.
 Nabídky na pravé tlačítko byly stejné už před 17. 12., předělání je nezhoršilo.
 
 | Funkce | Kde je dnes | Kam by patřila |
 | --- | --- | --- |
-| Kóta: přepnout stranu, vrátit skutečnou hodnotu, číslo doprostřed, rozdělit rovnoměrně, vyjmout ze skupiny | jen pravé tlačítko na kótě (zamknout a přepsat text jde i klikem na zámek a na číslo) | info box kóty, dnes má jen *Kótovací styl…* a *Smazat* |
-| Stěna: okótovat celou stěnu, i se všemi stěnami | jen pravé tlačítko na stěně (podobně kóta *Celou stěnu* v paletě) | info box stěny |
-| Oblouková stěna: vyrovnat, kóta poloměru a tětivy | jen pravé tlačítko na stěně | info box obloukové stěny |
-| Hrana desky: vazba na jinou čáru stěny, odsazení | jen pravé tlačítko na hraně (odpojit a obnovit jde i klikem na značku) | info box desky |
-| Zrcadlit nové okno a dveře | slovo „mezerník“ v poznámce panelu; dřív zaškrtávátko | tlačítko s ikonou v panelu |
+| ✔ Kóta: přepnout stranu, vrátit skutečnou hodnotu, číslo doprostřed, rozdělit rovnoměrně, vyjmout ze skupiny | jen pravé tlačítko na kótě (zamknout a přepsat text jde i klikem na zámek a na číslo) | info box kóty, dnes má jen *Kótovací styl…* a *Smazat* |
+| ✔ Stěna: okótovat celou stěnu, i se všemi stěnami | jen pravé tlačítko na stěně (podobně kóta *Celou stěnu* v paletě) | info box stěny |
+| ✔ Oblouková stěna: vyrovnat, kóta poloměru a tětivy | jen pravé tlačítko na stěně | info box obloukové stěny |
+| ✔ Hrana desky: vazba na jinou čáru stěny, odsazení | jen pravé tlačítko na hraně (odpojit a obnovit jde i klikem na značku) | info box desky |
+| ✔ Zrcadlit nové okno a dveře | slovo „mezerník“ v poznámce panelu; dřív zaškrtávátko | tlačítko s ikonou v panelu |
 | Mřížka, vodítka, krok úhlu | uvnitř *Přichytávání ▾* | stačí v nápovědě; je to schválená podoba |
 | Kóty 2D, další tvary 2D | šipka u ikony v paletě | stačí bublina; schválená podoba |
 | Knihovna nábytku, založit pasy pod stěnami | šipka nebo ikona bez popisku v paletě | nábytek řeší nové menu |
@@ -92,12 +94,12 @@ neměl ovládání ani 17. 12. (kromě zrušených a nahrazených z kapitoly 2).
 
 | Oblast | Co chybí | Příkaz |
 | --- | --- | --- |
-| Výkresy | **smazat výkres, smazat složku** (dnes jen Zpět nebo AI) | `sheet.delete`, `sheetFolder.delete` |
-| Pohledy a řezy | duplikovat řez a výkres obkladu (u pohledu Duplikovat je) | `section.duplicate`, `roomElevation.duplicate` |
+| Výkresy | ✔ smazat výkres, smazat složku (⋯ v seznamu výkresů, 26. 12. 2026) | `sheet.delete`, `sheetFolder.delete` |
+| Pohledy a řezy | ✔ duplikovat řez a výkres obkladu (⋯ v Obsahu › Projekt, 26. 12. 2026) | `section.duplicate`, `roomElevation.duplicate` |
 | Místnosti | vlastní funkce místností: přidat, barva, smazat | `roomCategory.create / update / delete` |
 | Místnosti | hranice světlé výšky podkroví | `project.setRoomAreaRules` |
 | Elektro | vlastní typ značky, kopie, úprava, smazání | `electroType.create / duplicate / update / delete` |
-| Stěny | odpojit vršek od desky | `wall.detachTop` |
+| Stěny | ✔ odpojit vršek od desky (info box, Výška a úroveň, 26. 12. 2026) | `wall.detachTop` |
 | Vzhled | přepsat barvu, čáru nebo šrafu jen vybraného prvku | `element.setGraphicOverride` |
 | Zobrazení | velikosti textů na papíře, načíst balíček zobrazení | `display.setPaperSizes`, `display.import` |
 | Střechy | smazat typ vpusti; meze spádu pro kontrolu | `drainType.delete`, `project.setDrainageRules` |

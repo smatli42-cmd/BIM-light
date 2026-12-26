@@ -22,6 +22,9 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   kresba; na složku nebo do prázdna = **nový výkres**. Totéž tlačítky *Nový výkres* a *Umístit na výkres*.
 - **Přejmenovat:** **F2** nebo dvojklik na pohled, podlaží nebo řez v Organizátoru; **F2** na výkres, dvojklik
   nebo **F2** na složku; v Obsahu › Pohledy **F2**. Každé přejmenování je jeden krok Zpět.
+- **Smazat výkres nebo složku:** **⋯** na konci řádku v Obsahu › Výkresy i v Organizátoru (pravé tlačítko je
+  zkratka k témuž), u výkresu i klávesa **Delete**. S výkresem zmizí jeho texty a 2D kresba, pohledy zůstanou
+  v projektu. *Smazat jen složku* výkresy nechá – budou bez složky a přečíslují se. Obojí vrátí jeden krok Zpět.
 - **Dvojklik** na výkres ho otevře v okně (záložka okna). Kresbu táhni myší: přichytí se k okrajům rámečku,
   k okrajům a osám jiných kreseb a k **projekční vazbě** (stejné místo modelu nad sebou – půdorys a řez, nebo
   stejné výšky vedle sebe u řezů). **Alt** = bez přichycení, **Shift** = jen svisle nebo vodorovně, **šipky**

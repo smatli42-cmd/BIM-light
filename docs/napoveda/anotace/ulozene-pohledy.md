@@ -24,7 +24,8 @@ nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
 3. **Zpět ke kreslení:** v pruhu klikni na **← Pracovní okno 1.NP**, nebo na podlaží v Obsah ▸ Projekt, nebo na
    sadu nahoře (vždy otevře pracovní okno). Záložka pracovního okna má text **· pracovní**.
 4. **Otevřít pohled znovu:** v Obsah ▸ Pohledy na něj **jednou klikni**.
-5. **Duplikovat, přejmenovat, smazat:** pravé tlačítko na pohledu, nebo **⋯** na konci řádku: *Otevřít*,
+5. **Duplikovat, přejmenovat, smazat:** **⋯** na konci řádku, nebo pravé tlačítko na pohledu (stejně u řezů,
+   pohledů na dům a výkresů obkladu v Obsahu › Projekt): *Otevřít*,
    *Duplikovat* (kopie „Název (2)“, hned otevřená), *Přejmenovat* (F2), *Smazat* (Delete). Smazání se zeptá jen
    u pohledu umístěného na výkresu (zůstalo by tam prázdné místo); jinak vrátí **Zpět**.
 

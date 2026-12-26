@@ -44,9 +44,10 @@ pak oblouk).
      zvolený typ.
 2. Klik na desku: u navázaných hran je **řetízek**, u odpojených přeškrtnutý; info box *Vazba obrysu* ukáže
    „navázáno 4 ze 4 hran na stěny“. Klik do plochy místnosti vybere rovnou desku (místnost se vybírá jen za popisku).
-3. **Jedna hrana:** klik na řetízek ji odpojí, klik na přeškrtnutý vazbu obnoví. **Pravé tlačítko na hraně**
-   (deska musí být vybraná) nabídne *Odpojit od stěny*, *Navázat na stěnu…* (pak klik na stěnu), čáru stěny
-   (*Po: vnitřní líc … vnější líc*) a *Odsazení…*.
+3. **Jedna hrana:** klik na řetízek ji odpojí, klik na přeškrtnutý vazbu obnoví. Čáru stěny
+   a odsazení změníte v info boxu *Vazba obrysu*: klikněte do vybrané desky těsně u hrany, nebo hranu vyberte
+   v poli **Hrana** (ve výkresu se zvýrazní) a nastavte **Čára stěny** (*vnitřní líc … vnější líc*)
+   a **Odsazení do desky**; *Navázat na jinou stěnu…* pak čeká klik na stěnu. Pravé tlačítko na hraně nabízí totéž.
 4. **Celá deska:** *Zrušit vazbu* odpojí všechny hrany (zámek – dotyk je znovu nenaváže), *Obnovit vazbu*
    naváže odpojené hrany podle dotyku; ručně navázané hrany nechá být.
 

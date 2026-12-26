@@ -19,6 +19,10 @@ položky *Kótovací čára*, *Odkazové čáry kóty*, *Zakončení kóty* a *�
 - Nejrychleji od kóty: vyber kótu a v info boxu klikni na **Kótovací styl…**, nebo na kótě klikni pravým
   tlačítkem › **Kótovací styl…** (jako *Upravit typ* v Revitu). U kóty v pohledu nebo řezu se otevře styl
   toho pohledu (třeba **Nábytek**), u kóty v půdorysu styl půdorysu. Platí i pro kóty k dílcům skříně.
+- Ostatní úpravy vybrané kóty jsou v info boxu hned nad tím: *Přepnout stranu kóty*, *Číslo kóty doprostřed*,
+  *Vrátit skutečnou hodnotu*, *Rozdělit rovnoměrně* a *Vyjmout ze skupiny zarovnání*. Vidíš jen ty, které na
+  kótu jdou. Celou stěnu okótuješ v info boxu stěny, sekce **Kóty** (*Okótovat celou stěnu*, i *se všemi stěnami*;
+  u obloukové stěny také *Kóta poloměru*, *Kóta tětivy* a *Vyrovnat stěnu*).
 - Jinak **Nastavení ▸ Nastavení kót…** nebo tlačítko **Nastavení kót…** v panelu **Vrstvy** – upravují styl
   aktivního pohledu půdorysu.
 - Každá změna se hned projeví na výkrese a **Ctrl+Z** ji vrátí. Číslo potvrdíš klávesou Enter nebo

@@ -92,6 +92,7 @@ Vyzkoušej na [ukázce členění](ukazka:editor-typu-okna-2).
 **Info panel** vybraného okna, dveří i střešního okna:
 
 - Nahoře je obrázek kusu; najetí na pole přepne pohled a míru ukáže oranžově.
+- Před vložením nového okna nebo dveří přehodí levé a pravé dlaždice **zrcadlit** v sekci *Co vkládám*, nebo mezerník.
 - *Tento kus* mění jen vybrané kusy: typ, parapet, otevírání (**mezerník** = levé ↔ pravé), stav.
   Víc kusů s různou hodnotou ukáže „— různé —“ a nic se nezapíše, dokud hodnotu nezadáš.
 - *Ostění a zateplení* má zateplení přes rám a v ostění jen pro vybrané kusy, na stranách a nahoře zvlášť.
