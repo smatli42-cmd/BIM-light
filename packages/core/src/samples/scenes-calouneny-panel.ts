@@ -3,6 +3,7 @@
 // příčky, na stropě přes hranu a opěrák na stěně. Data vymyšlená.
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { ROSETTE, TURNED_LEG } from './nursery-parts.ts';
 import type { Sample, SampleContext } from './types.ts';
 
 const MODULE = { width: 800, height: 1000, depth: 450, plinth: 80 } as const;
@@ -33,7 +34,8 @@ export const PANEL_SCENE: Sample = {
     'boku levého modulu panel ze dvou polí 300 × 300, na dvířkách pravého modulu kosočtverce, na vnitřní ' +
     'straně příčky panel s kanály, na horní desce podsedák a na stěně vpravo opěrák 2 × 2 pole. Zkus: posuň pravý ' +
     'modul – sedák se přizpůsobí; klikni na polštář a v info boxu změň vzdálenost od hrany nebo otočení; ve 3D ' +
-    'otevři dvířka – panel jede s nimi. Výpis nábytku sečte stejné panely do jednoho řádku.',
+    'otevři dvířka – panel jede s nimi. Výpis nábytku sečte stejné panely do jednoho řádku. V knihovně dílů je rozeta (jedna už je na pravém křídle) a soustružená ' +
+    'noha: v editoru skříně je s novým menu (?flags=nabytek-menu) přidělej rukou kamkoli.',
   build(c) {
     const [back] = c.run('wall.chain', {
       ...{ storeyId: c.storeyId, typeId: c.type('Zdivo 300') },
@@ -75,6 +77,14 @@ export const PANEL_SCENE: Sample = {
       { width: 500, height: 500, corner: 60, pattern: 'squares', pitch: 250 },
       { point: vec(5000, 1400), elevation: 500, array: { cols: 2, rows: 2, gap: [20, 20], centred: false } },
     );
+    // Dva díly „od AI“ v knihovně, rozeta rovnou i na pravém křídle.
+    const [rosette] = c.run('itemTemplate.create', { definition: ROSETTE });
+    c.run('itemTemplate.create', { definition: TURNED_LEG });
+    const second = c.model.cabinets[b.id]?.boards.filter((x) => x.role === 'door')[1];
+    c.run('item.place', {
+      template: rosette,
+      mount: { kind: 'face', host: { board: [b.id, second?.id] } },
+    });
     const styleId = Object.values(c.model.display.styles).find((x) => x.name === 'Projekt')?.id;
     c.run('view.setDetail', { viewId: c.viewId, detail: 'fine' });
     const view = { direction: 'left', scale: 20, styleId };
