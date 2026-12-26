@@ -119,6 +119,9 @@ function chordOf(
   };
 }
 
+/** Od kolika tětiv dráhy se stěna trubky dělí hruběji (rovná noha má průřez přesný na 0,1 mm). */
+const ROUGH_CHORDS = 12;
+
 /** Kusy profilového dílce; kus nulové délky se vynechá. */
 export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegment[] {
   const e = expandPath(part);
@@ -144,7 +147,7 @@ export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegme
   const edgeQ = [local[xs.indexOf(Math.min(...xs))] as Q, local[xs.indexOf(Math.max(...xs))] as Q];
   const chord = chordOf(part, e, dirs, plane);
   const solid = convexOf(local);
-  const walls = hollow ? wallPieces(hollow) : [];
+  const walls = hollow ? wallPieces(hollow, nCh > ROUGH_CHORDS) : [];
   const rings = hollow ? [hollow.outer, ...hollow.holes].map((r) => [...r]) : [local];
   return groups(e.joint, nCh, e.closed).map((list, index) => {
     const ch = list.map(chord);
