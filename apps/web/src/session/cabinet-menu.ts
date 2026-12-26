@@ -6,6 +6,7 @@ import {
   isFittingId,
   isLegId,
   isRailId,
+  itemKindOf,
   tableTop,
   FITTING_PREFIX,
   type Board,
@@ -31,7 +32,10 @@ export type PickKind =
   | 'kovani'
   | 'nozka'
   | 'podnozS'
-  | 'deskaS';
+  | 'deskaS'
+  | 'panel'
+  | 'dil'
+  | 'mezi';
 
 interface MenuState {
   readonly id: Id;
@@ -49,7 +53,18 @@ interface MenuState {
 const OF_SPACE = new Set(['cela', 'vzhled', 'uchytky', 'vestavby', 'posuvne']);
 const OF_BOARD = new Set(['vyrezy', 'hrany', 'calouneni', 'kovani']);
 /** Tyhle věci otevřou rovnou Nastavit (maketa 1.2). */
-const SET_FIRST = new Set<PickKind>(['celo', 'tyc', 'calouneni', 'kovani', 'nozka', 'podnozS', 'deskaS']);
+const SET_FIRST = new Set<PickKind>([
+  'celo',
+  'tyc',
+  'calouneni',
+  'kovani',
+  'nozka',
+  'podnozS',
+  'deskaS',
+  'panel',
+  'dil',
+  'mezi',
+]);
 
 /** Stav po skříních: dvě okna vedle sebe s editory dvou skříní si ho nepřepisují. */
 const states = new Map<Id, MenuState>();
@@ -77,6 +92,8 @@ export function pickKindOf(c: Cabinet): PickKind | null {
     const f = c.fittings?.find((x) => FITTING_PREFIX + x.id === id);
     return f?.kind === 'upholstery' ? 'calouneni' : 'kovani';
   }
+  const item = itemKindOf(id);
+  if (item) return item;
   const b = c.boards.find((x) => x.id === id);
   return b ? boardKind(c, b) : null;
 }
@@ -85,7 +102,9 @@ function survives(page: string | null, kind: PickKind | null): boolean {
   if (!page || !kind) return false;
   if (kind === 'prihradka') return OF_SPACE.has(page);
   if (kind === 'celo' && OF_SPACE.has(page)) return true;
-  return OF_BOARD.has(page) && !['tyc', 'nozka', 'kovani', 'calouneni'].includes(kind);
+  return (
+    OF_BOARD.has(page) && !['tyc', 'nozka', 'kovani', 'calouneni', 'panel', 'dil', 'mezi'].includes(kind)
+  );
 }
 
 /** Stav panelu sladěný s dnešním výběrem. */

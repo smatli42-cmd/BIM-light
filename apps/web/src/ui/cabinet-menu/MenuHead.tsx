@@ -1,7 +1,8 @@
 // Hlava panelu nábytku (maketa 1.1–1.3): obrázek a název kusu nebo vybrané věci, drobeček zpět na celý kus, koš a
 // zrušení výběru; pod ní záložky Přidat / Nastavit, hledání a karta zapnutého nástroje.
-import { MAX_SEVERAL } from '@bim-light/core';
-import { pickBoard } from '../../session/cabinet-board.ts';
+import { MAX_SEVERAL, pickedItem, sourceKey } from '@bim-light/core';
+import { DilPic } from '../item-place/DilPic.tsx';
+import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { insideToolOf, setSeveral } from '../../session/cabinet-inside-tool.ts';
 import { menuOf, pickKindOf, setMenuQuery, setMenuTab, type PickKind } from '../../session/cabinet-menu.ts';
 import { selectEditorTool } from '../../session/cabinet-tools.ts';
@@ -9,7 +10,7 @@ import { remove } from '../cabinet-editor/editor-actions.ts';
 import { toolCard } from './hints.ts';
 import { Glyph, Stepper, Tabs } from './parts.tsx';
 import { Pic } from './Pic.tsx';
-import { PICK_PICS, pickName, wholePic } from './selection.ts';
+import { picOfPick, pickName, wholePic } from './selection.ts';
 import type { Ctx } from './targets.ts';
 
 const IconAct = (p: { testid: string; label: string; icon: 'trash' | 'close'; run: () => void }) => (
@@ -28,6 +29,13 @@ const IconAct = (p: { testid: string; label: string; icon: 'trash' | 'close'; ru
 /** Zruší výběr: panel zase nabízí celý kus. */
 export const dropPick = ({ s, c }: Ctx) => pickBoard(s, c.id, null);
 
+/** Vybraný díl svou vlastní kresbou. */
+function PickedPart({ x: { s, c } }: { x: Ctx }) {
+  const it = pickedItem(s.model, pickedBoardsOf(c.id)[0]);
+  const type = it && s.model.itemTypes[it.typeId];
+  return <span class="cm-pic">{type && <DilPic m={s.model} id={sourceKey(type.source)} />}</span>;
+}
+
 /** Nožky dává pravidlo soklu – koš by nic neudělal. */
 const deletable = (k: PickKind) => k !== 'nozka';
 
@@ -37,7 +45,11 @@ export function Title({ x }: { x: Ctx }) {
   const name = c.name || c.mark;
   return (
     <header class="cm-hd">
-      <Pic name={kind ? PICK_PICS[kind] : wholePic(c)} plain={!kind} />
+      {kind === 'dil' ? (
+        <PickedPart x={x} />
+      ) : (
+        <Pic name={kind ? picOfPick(s.model, c, kind) : wholePic(c)} plain={!kind} />
+      )}
       <div>
         {kind && (
           <button type="button" class="cp-b cm-drob" data-testid="cm-crumb" onClick={() => dropPick(x)}>
@@ -45,7 +57,7 @@ export function Title({ x }: { x: Ctx }) {
             {name}
           </button>
         )}
-        <h2 data-testid="cm-title">{kind ? pickName(c, kind) : name}</h2>
+        <h2 data-testid="cm-title">{kind ? pickName(s.model, c, kind) : name}</h2>
         {!kind && <p data-testid="cm-mark">{c.mark}</p>}
       </div>
       {kind && (

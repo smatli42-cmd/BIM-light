@@ -8,6 +8,10 @@ import { usable } from './targets.ts';
 
 /** Běžná slova podle začátku klíče funkce. */
 const WORDS: Readonly<Record<string, string>> = {
+  calPanel: 'čalounění čalouněný polštář čtverec modul',
+  sedakMezi: 'sezení lavice polštář',
+  operakMezi: 'opěradlo polštář',
+  panelZed: 'čalouněný polštář stěna zeď',
   ca_: 'čalounění polstrování polštář potah',
   uch: 'úchytka madlo',
   tyc: 'věšák šaty',

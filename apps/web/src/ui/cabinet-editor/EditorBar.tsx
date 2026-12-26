@@ -12,7 +12,8 @@ import { SnapMenu } from '../bottom/SnapMenu.tsx';
 import { WindowsGroup } from '../bottom/windows.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import { useCursor } from '../use-session.ts';
-import { insideHint } from '../cabinet-menu/hints.ts';
+import { insideHint, placeHint } from '../cabinet-menu/hints.ts';
+import { placeToolOf } from '../../session/item-place-tool.ts';
 import { FACE_HINTS } from './face-hints.ts';
 import { cursorAt, mainView } from './main-view.ts';
 
@@ -48,6 +49,7 @@ function hintOf(id: string): string {
   if (boardCutoutPlacing(id)?.template) return 'Klikni do desky stolu, kam doplněk patří. Esc ukončí.';
   if (boardCutoutPlacing(id)) return 'Klikni do dílce, kam výřez patří. Esc ukončí.';
   if (dimToolOn(id)) return 'Klikni na body kóty, klik mimo skříň ji usadí. Esc ukončí.';
+  if (placeToolOf(id)) return `${placeHint(id)} Esc ukončí.`;
   const inside = insideToolOf(id);
   if (inside) return `${insideHint(inside.kind)} Esc ukončí.`;
   const face = faceToolOf(id);

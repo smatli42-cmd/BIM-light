@@ -10,9 +10,12 @@ import { GROUPS, type GroupId, type SubId } from '../catalog.ts';
 import { pickedBoard, type MenuCtx } from '../ctx.ts';
 import { Fns, Note } from '../parts.tsx';
 import { PICK_BOARD } from '../targets-boards.ts';
-import { AiParts, Templates } from './library.tsx';
+import { Templates } from './library.tsx';
+import { NewPart } from './new-part.tsx';
+import { AiParts, Objects } from './parts-library.tsx';
+import { Soft } from './soft.tsx';
 import { Appliances, FrontPage, HandlePage, LookPage } from './fronts.tsx';
-import { Fittings, Soft } from './on-board.tsx';
+import { Fittings } from './on-board.tsx';
 import { Accessories, Base, Top } from './table.tsx';
 import { FillersPage, PlinthPage } from './body.tsx';
 
@@ -77,4 +80,6 @@ export const SUB_PAGES: Readonly<Record<SubId, Page>> = {
   ),
   vyrezy: ({ x }) => <OfBoard x={x} body="cut" />,
   hrany: ({ x }) => <OfBoard x={x} body="shape" />,
+  novyDil: NewPart,
+  predmety: Objects,
 };

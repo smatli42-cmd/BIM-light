@@ -25,14 +25,20 @@ import {
 } from '@bim-light/core';
 import { itemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { flag } from '../../flags.ts';
+import { lyingCentre, panelHold, panelOnTop, type InPlan } from './panel-in-plan.ts';
 import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
 import { ghostTempViews } from '../furniture-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
+
+/** Jak daleko od stěny nebo boku nábytku kurzor panel přidělá (px). */
+const HOLD_PX = 25;
 
 export class ItemTool implements Tool {
   readonly id = 'item';
   private at: Vec2 | null = null;
   private label: string | null = null;
+  private alt = false;
   /** Náhled vložení do skříňky: skříň, natočení a model, pro který platí. */
   private into: {
     base: string;
@@ -75,14 +81,38 @@ export class ItemTool implements Tool {
   private faceAt(at: Vec2): FaceHost | null {
     const { d, template, t, params } = this.spec();
     if (template === 'hood') return null;
+    if (t.panel) {
+      const c = lyingCentre(at, d.rotation, t.build(params).height);
+      return faceUnder(this.s.model, this.s.storeyId, c, 'top');
+    }
     const half = t.build(params).depth / 2;
     const a = (d.rotation * Math.PI) / 180;
     const c = { x: at.x + Math.sin(a) * half, y: at.y - Math.cos(a) * half };
     return faceUnder(this.s.model, this.s.storeyId, c, 'top');
   }
 
-  private params(at: Vec2) {
+  /** Čalouněný panel: na bok nábytku, na stěnu, do mezery (přepínač nabytek-menu), nebo naležato na plochu. */
+  private panelAt(at: Vec2, alt = false): InPlan | null {
+    const { d, template, t, params } = this.spec();
+    if (!t.panel) return null;
+    const { model, storeyId, viewport } = this.s;
+    const [reach, tol] = [viewport.px(HOLD_PX), alt ? 0 : viewport.px(SNAP_PX)];
+    const aim = { ...{ model, storeyId, template, params, at, reach, tol }, rotation: d.rotation };
+    const hold = flag('nabytek-menu') ? panelHold(aim) : null;
+    if (hold) return hold;
+    const face = this.faceAt(at);
+    return face && panelOnTop(aim, face);
+  }
+
+  private params(at: Vec2, alt = false) {
     const { d, type, template } = this.spec();
+    const panel = this.panelAt(at, alt);
+    if (panel)
+      return {
+        ...(type ? { typeId: type.id } : { template }),
+        ...{ mount: panel.mount, status: this.s.options.newStatus },
+        ...(panel.params && { params: panel.params }),
+      };
     const cabinetId = this.cabinetAt(at);
     const face = cabinetId ? null : this.faceAt(at);
     return {
@@ -102,7 +132,8 @@ export class ItemTool implements Tool {
    * chytí body přichycení (osnap); ve skříni a na ploše bod platí, Alt přichycení vypne.
    */
   private snapped(p: PointerInfo): { point: Vec2; label: string | null } {
-    if (p.alt || this.cabinetAt(p.world) || this.faceAt(p.world)) return { point: p.world, label: null };
+    if (p.alt || this.cabinetAt(p.world) || this.faceAt(p.world) || this.panelAt(p.world))
+      return { point: p.world, label: null };
     const { d, t, params } = this.spec();
     const sh = t.build(params);
     const at = { point: p.world, rotation: d.rotation, width: sh.width, depth: sh.depth };
@@ -120,7 +151,7 @@ export class ItemTool implements Tool {
 
   down(p: PointerInfo) {
     if (p.button !== 0) return;
-    this.s.run('item.place', this.params(this.snapped(p).point));
+    this.s.run('item.place', this.params(this.snapped(p).point, p.alt));
   }
 
   /**
@@ -154,6 +185,7 @@ export class ItemTool implements Tool {
   move(p: PointerInfo) {
     const r = this.snapped(p);
     this.at = r.point;
+    this.alt = p.alt;
     this.label = r.label;
   }
 
@@ -174,6 +206,12 @@ export class ItemTool implements Tool {
 
   overlay(): Overlay {
     if (!this.at) return {};
+    const panel = this.panelAt(this.at, this.alt);
+    if (panel)
+      return {
+        ghosts: [itemOutline(panel.model, panel.item)],
+        snap: { point: this.at, label: panel.label },
+      };
     const into = this.intoPreview(this.at);
     if (into?.ghost.length) return { ghosts: [into.ghost], snap: { point: this.at, label: into.label } };
     const { d, t, params } = this.spec();

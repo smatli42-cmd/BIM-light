@@ -7,6 +7,7 @@ import { FITTINGS } from './fittings.ts';
 import { FRONTS } from './fronts.ts';
 import { INSIDE } from './inside.ts';
 import { KINDS } from './kinds.ts';
+import { PLACE } from './place.ts';
 import { SETTINGS } from './settings.ts';
 import { SHEETS } from './sheets.ts';
 import { TABLES } from './tables.ts';
@@ -21,6 +22,7 @@ const ALL: PicSet = {
   ...SHEETS,
   ...TABLES,
   ...KINDS,
+  ...PLACE,
   ...SETTINGS,
 };
 

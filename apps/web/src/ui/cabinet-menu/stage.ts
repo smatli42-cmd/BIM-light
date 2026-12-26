@@ -28,7 +28,8 @@ export function menuStage(c: Cabinet): GroupKey {
   if (own) return own;
   const kind = pickKindOf(c);
   if (!kind) return 'rozmery';
-  return kind === 'celo' ? 'cela' : 'vnitrek';
+  // Panel a díl na dvířkách jsou vidět jen s dvířky; na vnitřní desce ukáže kresba tu desku rozvinutou.
+  return ['celo', 'panel', 'dil', 'mezi'].includes(kind) ? 'cela' : 'vnitrek';
 }
 
 export const stageGroupOf = (c: Cabinet): GroupKey | null =>

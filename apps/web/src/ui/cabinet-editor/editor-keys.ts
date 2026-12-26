@@ -12,6 +12,7 @@ import { backToAssembly, windowAssembly } from '../../session/assembly-editor.ts
 import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { closeMenuPage, menuPageOpen } from '../../session/cabinet-menu.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
+import { placeKey } from '../../interaction/item-placer.ts';
 
 const hasPick = (id: string) =>
   !!pickedDimOf(id) ||
@@ -30,6 +31,8 @@ export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: stri
   const onKey = (e: KeyboardEvent) => {
     if (fieldKeepsKey(e) || !canvas.closest('[data-testid="window"]')) return;
     const ctrl = e.ctrlKey || e.metaKey;
+    // Umístění rukou: čísla, Tab, C, mezerník, Enter a Esc patří nástroji.
+    if (placeKey(s, id, e)) return e.preventDefault();
     if (ctrl && /^[zy]$/i.test(e.key)) {
       // Ctrl+Shift+Z = Znovu jako v půdorysu (keyboard.ts).
       if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();

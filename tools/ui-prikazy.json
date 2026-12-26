@@ -270,6 +270,8 @@
   "hatch.update",
   "item.array",
   "item.delete",
+  "item.fillFace",
+  "item.mirrorOnFace",
   "item.place",
   "item.rotate90",
   "item.update",

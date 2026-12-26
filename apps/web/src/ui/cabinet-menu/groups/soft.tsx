@@ -1,0 +1,135 @@
+// Čalounění (maketa menu nábytku 3.5): nahoře volba obrázkem Celá deska / Panel. Celá deska = vzory na vybranou desku,
+// Panel = kus s vlastní mírou, který se umístí myší kamkoli.
+import { libraryInProject, partTemplates, type Id, type Model } from '@bim-light/core';
+import { openMenuPage } from '../../../session/cabinet-menu.ts';
+import { panelDraft, patchPlaceTool, placeToolOf, setPanelDraft } from '../../../session/item-place-tool.ts';
+import { PartPic } from '../../cabinet-panel/part-pic.tsx';
+import { Num } from '../../cabinet-panel/fields.tsx';
+import { HolderFields } from '../../item-place/HolderFields.tsx';
+import { MaterialRow } from '../../item-place/MaterialRow.tsx';
+import { PATTERNS, tileOf, type PatternTile } from '../../item-place/patterns.ts';
+import { draftPanel, PANEL, takePanel } from '../../item-place/take.ts';
+import { GROUPS } from '../catalog.ts';
+import type { MenuCtx } from '../ctx.ts';
+import { FN } from '../fn-texts.ts';
+import { Act, Fn, Fns, Grid, Section, Tile } from '../parts.tsx';
+import { SOFT_KEYS, softOn } from '../targets-boards.ts';
+import { PatternGrid } from '../set-item-look.tsx';
+import { PickFirst } from './on-board.tsx';
+
+/** Vzory projektu bez těch, které vznikly z nabízených vzorů programu (ty mají svou dlaždici). */
+function ownPatterns(m: Model) {
+  const known = new Set(SOFT_KEYS.map((k) => libraryInProject(m, `upholstery-${k}`)));
+  return partTemplates(m, 'upholstery').filter((t) => !known.has(t.id));
+}
+
+const [PATTERN, WHAT, REST] = GROUPS.calouneni.parts;
+const Rest = ({ x }: { x: MenuCtx }) => <Fns x={x} title={REST?.[0] ?? ''} ids={REST?.[1] ?? []} />;
+
+function Whole({ x }: { x: MenuCtx }) {
+  const { s } = x;
+  const own = ownPatterns(s.model);
+  return (
+    <>
+      <PickFirst x={x} />
+      <Fns x={x} title={PATTERN?.[0] ?? ''} ids={PATTERN?.[1] ?? []} />
+      {own.length > 0 && (
+        <Section title="Vlastní vzory">
+          <Grid>
+            {own.map((t) => (
+              <Tile
+                key={t.id}
+                testid={`cm-soft-${t.id}`}
+                name={t.name}
+                pic={<PartPic m={s.model} id={t.id} />}
+                run={() => softOn(t.id).run(x)}
+              />
+            ))}
+          </Grid>
+        </Section>
+      )}
+      <Rest x={x} />
+    </>
+  );
+}
+
+const SIZES = [
+  ['width', 'Šířka'],
+  ['height', 'Výška'],
+  ['thickness', 'Tloušťka'],
+] as const;
+const LOOK = [
+  ['corner', 'Zaoblení rohů', 20],
+  ['edge', 'Zaoblení hran', 15],
+  ['pitch', 'Rozteč vzoru', 150],
+] as const;
+
+/** Nový panel: míry, vzor a potah; dlaždice vzoru ho vezme do ruky. */
+function Own({ x }: { x: MenuCtx }) {
+  const { s, c } = x;
+  const d = panelDraft(s);
+  const hold = placeToolOf(c.id);
+  const inHand = hold?.template === PANEL && !hold.pose;
+  const face = inHand ? hold.face : d.face;
+  const take = () => !inHand && takePanel(s, c, d.face);
+  const pattern = tileOf(d.params['pattern']);
+  const pickPattern = (id: PatternTile) => {
+    draftPanel(s, c, { pattern: PATTERNS[id] });
+    take();
+  };
+  const field = (key: string, label: string, first = 0) => (
+    <Num
+      key={key}
+      label={label}
+      testid={`cm-panel-${key}`}
+      value={Number(d.params[key] ?? first)}
+      on={(v) => draftPanel(s, c, { [key]: v })}
+    />
+  );
+  const fabric = (id: Id) => {
+    const materials = { ...d.materials, fabric: id };
+    setPanelDraft(s, { materials });
+    if (inHand) patchPlaceTool(s, c.id, { materials });
+  };
+  return (
+    <>
+      <HolderFields
+        {...{ s, c, face, mouse: true }}
+        on={(f) => {
+          setPanelDraft(s, { face: f });
+          if (inHand) patchPlaceTool(s, c.id, { face: f });
+          else takePanel(s, c, f);
+        }}
+      />
+      <Section title="Míry panelu">
+        <div class="cp-row3">{SIZES.map(([k, l]) => field(k, l))}</div>
+      </Section>
+      <Section title={`Vzor: ${FN[pattern].name.replace('\u00ad', '').toLowerCase()}`}>
+        <PatternGrid value={pattern} on={pickPattern} />
+        <div class="cp-row3 cm-pod">{LOOK.map(([k, l, first]) => field(k, l, first))}</div>
+      </Section>
+      <Rest x={x} />
+      <MaterialRow s={s} testid="cm-panel-fabric" label="Potah" value={d.materials?.['fabric']} on={fabric} />
+      <div class="cm-tlac">
+        <Act testid="cm-panel-ai" run={() => openMenuPage(s, c, 'novyDil', 'pridat')}>
+          Jiný tvar panelu od AI
+        </Act>
+      </div>
+    </>
+  );
+}
+
+export function Soft({ x }: { x: MenuCtx }) {
+  return (
+    <>
+      <Section title={WHAT?.[0]}>
+        <Grid kind="c2">
+          {(WHAT?.[1] ?? []).map((id) => (
+            <Fn key={id} x={x} id={id} />
+          ))}
+        </Grid>
+      </Section>
+      {panelDraft(x.s).whole ? <Whole x={x} /> : <Own x={x} />}
+    </>
+  );
+}

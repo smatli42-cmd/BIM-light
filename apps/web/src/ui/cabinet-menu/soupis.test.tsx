@@ -152,13 +152,36 @@ const MAPA: Readonly<Record<string, Entry>> = {
   ],
   // Čalounění a doplňky
   'Šest vzorů, vlastní vzor z AI': [fn('calouneni', ...VZORY), { sel: 'bok', ids: ['cm-group-calouneni'] }],
-  '**Čalouněný panel s vlastní mírou na libovolnou desku a stranu**': etapa(2),
-  'Panel: přichycení, míry od hran, otočení, souměrně podle osy': etapa(2),
-  'Panel: řada a mřížka s mezerou, vyplnit desku': etapa(2),
-  'Panel: přesunout na jinou desku nebo jiný kus': etapa(2),
-  'Panel na stěnu místnosti': etapa(2),
-  'Jiný tvar panelu od AI': etapa(2),
-  'Sedák a opěrák mezi skříně, šířka z mezery': etapa(2),
+  '**Čalouněný panel s vlastní mírou na libovolnou desku a stranu**': [
+    fn('calouneni', 'calPanel'),
+    po(
+      ['cm-fn-calPanel'],
+      page(
+        'calouneni',
+        'cm-hold-piece',
+        'cm-panel-width',
+        'cm-panel-corner',
+        'cm-panel-fabric',
+        'cm-vzor-ca_lem',
+      ),
+    ),
+    props('panel', 'cm-hold-board', 'cm-hold-side', 'cm-item-width', 'cm-item-pattern', 'cm-item-fabric'),
+  ],
+  'Panel: přichycení, míry od hran, otočení, souměrně podle osy': props(
+    'panel',
+    ...['left', 'right', 'top', 'bottom', 'angle', 'turn', 'twin'].map((k) => `cm-item-${k}`),
+  ),
+  'Panel: řada a mřížka s mezerou, vyplnit desku': props(
+    'panel',
+    ...['cols', 'rows', 'gap', 'fill'].map((k) => `cm-item-${k}`),
+  ),
+  'Panel: přesunout na jinou desku nebo jiný kus': props('panel', 'cm-item-move', 'cm-hold-piece'),
+  'Panel na stěnu místnosti': fn('calouneni', 'panelZed'),
+  'Jiný tvar panelu od AI': po(['cm-fn-calPanel'], page('calouneni', 'cm-panel-ai')),
+  'Sedák a opěrák mezi skříně, šířka z mezery': [
+    fn('calouneni', 'sedakMezi', 'operakMezi'),
+    props('mezi', 'cm-item-width', 'cm-item-fit', 'cm-item-level', 'cm-item-board', 'cm-item-cols'),
+  ],
   'Pěna, pole, rozteč, odsazení, potah, strana desky': po(['cm-group-calouneni', 'cm-fn-ca_hladke'], {
     sel: 'bok',
     ids: ['fitting-U-side', 'fitting-U-thickness', 'fitting-U-cols', 'fitting-U-inset-top'],
@@ -174,8 +197,12 @@ const MAPA: Readonly<Record<string, Entry>> = {
   'Totéž na bok a příčku': etapa(3),
   'Kolečka a nožky pod dno (`addFitting caster / foot`)': etapa(3),
   'LED pásek': etapa(7),
-  'Elektrická zásuvka v boku': etapa(2),
-  'Vlastní nebo knihovní předmět přímo v editoru skříně a stolu': etapa(2),
+  'Elektrická zásuvka v boku': fn('kovani', 'zasBok'),
+  'Vlastní nebo knihovní předmět přímo v editoru skříně a stolu': [
+    fn('kovani', 'predmet'),
+    page('predmety', 'cm-predmet-printer'),
+    stul(fn('doplnky', 'predmet')),
+  ],
   'Průchodka, blok zásuvek, zásuvka pod desku, žlab': stul(
     fn('doplnky', 'pruchodka', 'blokZas', 'zasPod', 'zlab'),
   ),
@@ -243,10 +270,19 @@ const MAPA: Readonly<Record<string, Entry>> = {
   'Odsazení podnože od konců a od boků': etapa(4),
   // Díly z AI
   'Knihovna vlastních tvarů s obrázky': page('aidily', 'cm-ai-library'),
-  'Ruční umístění dílu na libovolnou desku a stranu': etapa(2),
-  'Míry, poloha od hran, otočení, zrcadlení': etapa(2),
-  'Počet s roztečí, souměrně podle osy': etapa(2),
-  'Vymodelovat slovy a skicou': etapa(2),
+  'Ruční umístění dílu na libovolnou desku a stranu': [
+    page('aidily', 'cm-dil-handleBar'),
+    props('dil', 'cm-hold-board', 'cm-hold-side', 'cm-item-move'),
+  ],
+  'Míry, poloha od hran, otočení, zrcadlení': props(
+    'dil',
+    ...['left', 'top', 'angle', 'turn', 'mirror', 'swap'].map((k) => `cm-item-${k}`),
+  ),
+  'Počet s roztečí, souměrně podle osy': props('dil', 'cm-item-rows', 'cm-item-pitch', 'cm-item-twin'),
+  'Vymodelovat slovy a skicou': [
+    page('aidily', 'cm-ai-new'),
+    page('novyDil', 'cm-ai-text', 'cm-ai-use-ozdoba', 'cm-ai-width', 'cm-ai-copy', 'cm-ai-brief'),
+  ],
   'Úprava tvaru po částech': 'mimo',
   // Sestava, pracovní deska, vestavby
   'Přidat kus, skříň z půdorysu, připojit sestavu': etapa(6),

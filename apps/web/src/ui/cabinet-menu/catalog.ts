@@ -21,7 +21,7 @@ export type GroupId =
   | 'podnoz'
   | 'doplnky';
 /** Stránky uvnitř skupin (vlastní pole jedné funkce). */
-export type SubId = 'posuvne' | 'ohyby' | 'profil' | 'vyrezy' | 'hrany';
+export type SubId = 'posuvne' | 'ohyby' | 'profil' | 'vyrezy' | 'hrany' | 'novyDil' | 'predmety';
 export type SetId = 'materialy' | 'poloha' | 'vykres' | 'vypisy' | 'zamky' | 'ulozit';
 export type PageId = GroupId | SubId | SetId;
 
@@ -70,10 +70,13 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
     ['Přidat desku', ['deskaPl', 'volna', 'zdvojit', 'ohyb', 'lamely', 'trojuh']],
     ['Upravit desku', ['vyrez', 'vyrezT', 'rozdelit', 'obrys', 'hrana', 'listaD']],
   ),
-  calouneni: g('Čalounění', 'calouneni', [
-    'Vzor',
-    ['ca_hladke', 'ca_lem', 'ca_svisle', 'ca_vodorovne', 'ca_ctverce', 'ca_kosoctverce', 'ca_usak'],
-  ]),
+  calouneni: g(
+    'Čalounění',
+    'calouneni',
+    ['Vzor', ['ca_hladke', 'ca_lem', 'ca_svisle', 'ca_vodorovne', 'ca_ctverce', 'ca_kosoctverce', 'ca_usak']],
+    ['Co čalounit', ['calDeska', 'calPanel']],
+    ['Mezi skříně a na stěnu', ['sedakMezi', 'operakMezi', 'panelZed']],
+  ),
   kovani: g(
     'Doplňky',
     'kovani',
@@ -133,6 +136,8 @@ export const SUB_NAMES: Readonly<Record<SubId, string>> = {
   profil: 'Profil po dráze',
   vyrezy: 'Výřezy desky',
   hrany: 'Tvar a hrany desky',
+  novyDil: 'Nechat AI vymodelovat',
+  predmety: 'Předmět na desku',
 };
 
 /** Řádky záložky Nastavit: název a obrázek (souhrn pod názvem počítá set-rows.ts). */
@@ -194,6 +199,9 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   calouneni: o('K čalounění', []),
   kovani: o('Ke kování', []),
   nozka: o('K nožkám', []),
+  panel: o('K panelu', ['calPanel', 'panelZed', 'sedakMezi', 'operakMezi']),
+  mezi: o('Do mezery', ['sedakMezi', 'operakMezi', 'calPanel', 'panelZed']),
+  dil: o('K dílu', []),
   podnozS: o('K podnoži', ['zlab'], ['aidily']),
   deskaS: o(
     'Na desku',

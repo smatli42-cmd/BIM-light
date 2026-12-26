@@ -143,6 +143,11 @@ export const FN = {
   policePr: f('Deska vpravo'),
   policeObe: f('Deska na obě strany'),
   kota: f('Kóta'),
+  calDeska: f('Celá deska', 'bok, dvířka, sedák'),
+  calPanel: f('Panel', 'kus s vlastní mírou'),
+  sedakMezi: f('Sedák mezi skříně'),
+  operakMezi: f('Opěrák mezi skříně'),
+  panelZed: f('Panel na stěnu'),
 } as const satisfies Readonly<Record<string, FnText>>;
 
 export type FnId = keyof typeof FN;

@@ -25,7 +25,7 @@ function First({ x }: { x: MenuCtx }) {
   const kind = pickKindOf(x.c);
   const add = tab === 'pridat';
   if (add && !kind) return null;
-  const name = kind ? (add ? OFFERS[kind].title : pickName(x.c, kind)) : 'Rozměry';
+  const name = kind ? (add ? OFFERS[kind].title : pickName(x.s.model, x.c, kind)) : 'Rozměry';
   return (
     <Row
       testid="cm-nav-first"

@@ -11,6 +11,8 @@ import type { Ui } from './editor-input.ts';
 import { paintEdgeGrips } from './edge-drag.ts';
 import { paintFaceTool } from './face-tool.ts';
 import { paintInsideTool } from './inside-tool.ts';
+import { paintEditorItems } from '../../interaction/place-editor-view.ts';
+import { editorView } from './item-view.ts';
 
 function ring(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly { x: number; y: number }[]) {
   ctx.beginPath();
@@ -64,6 +66,8 @@ export function paintEditorAids(
   paintEdgeGrips(ctx, v, s, c.id, kind);
   paintFaceTool(ctx, v, s, c.id, kind, ui.facePx ?? null, !!ui.faceShift);
   paintInsideTool(ctx, v, s, c, kind, ui.facePx ?? null);
+  const view = editorView(s, c.id, kind, v);
+  if (view) paintEditorItems(ctx, view);
   if (ui.drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), ui.drag.view(), ui.dragPx ?? null);
   ctx.restore();
 }

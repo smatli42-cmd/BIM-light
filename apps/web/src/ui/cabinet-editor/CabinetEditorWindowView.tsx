@@ -23,6 +23,10 @@ import { EditorThumb } from './EditorThumb.tsx';
 import { PartsBar } from './PartsBar.tsx';
 import { CabinetIntro } from './CabinetIntro.tsx';
 import { cabinetIntro } from '../../session/cabinet-intro.ts';
+import { FaceStage } from '../item-place/FaceStage.tsx';
+import { faceTitle } from '../item-place/face-names.ts';
+import { RowStage } from '../item-place/RowStage.tsx';
+import { unfoldOf, type Unfold } from '../item-place/unfold.ts';
 import '../../styles/cabinet-atyp.css';
 import '../../styles/cabinet-window.css';
 
@@ -45,20 +49,43 @@ function PropsAside({ s, c, onParts }: { s: Session; c: Cabinet; onParts: () => 
   );
 }
 
+function Big(p: { s: Session; index: number; c: Cabinet; main: Kind; unfold: Unfold | null }) {
+  const { s, c, main, unfold: u, index } = p;
+  if (u?.kind === 'row') return <RowStage s={s} c={c} win={index} />;
+  if (u) return <FaceStage key={faceTitle(s.model, c.id, u.face)} s={s} c={c} face={u.face} win={index} />;
+  return main === '3d' ? (
+    <Editor3D s={s} c={c} win={index} />
+  ) : (
+    <EditorStage s={s} c={c} kind={main} win={index} />
+  );
+}
+
+/** Rozvinutá deska nebo řada skříní; klik na malý pohled ji schová, dokud se nezmění výběr nebo nástroj. */
+function useUnfold(s: Session, c: Cabinet, main: Kind) {
+  const [hidden, hide] = useState<string | null>(null);
+  const bare = main === 'front' && stageGroupOf(c) === 'vnitrek';
+  const u = flag('nabytek-menu') ? unfoldOf(s.model, c, main, bare) : null;
+  useEffect(() => void (hidden && u?.key !== hidden && hide(null)), [u?.key]);
+  return { unfold: u && u.key !== hidden ? u : null, hide: () => hide(u?.key ?? null) };
+}
+
 /** Velká kresba, vpravo sloupec malých pohledů. */
-function StageViews(p: { s: Session; index: number; c: Cabinet; main: Kind; set: (k: Kind) => void }) {
-  const { s, c, main, set } = p;
+function StageViews(p: {
+  s: Session;
+  index: number;
+  c: Cabinet;
+  main: Kind;
+  set: (k: Kind) => void;
+  unfold: Unfold | null;
+}) {
+  const { s, c, main, set, unfold } = p;
   return (
     <main class="cab-stage-row" onMouseDown={() => activate(s, p.index)}>
       <div class="cab-stage" data-testid="cab-stage">
-        {main === '3d' ? (
-          <Editor3D s={s} c={c} win={p.index} />
-        ) : (
-          <EditorStage s={s} c={c} kind={main} win={p.index} />
-        )}
+        <Big s={s} index={p.index} c={c} main={main} unfold={unfold} />
       </div>
       <div class="cab-thumbs">
-        {ALL.filter((k) => k !== main).map((k) => (
+        {ALL.filter((k) => k !== main || unfold).map((k) => (
           <EditorThumb key={k} s={s} c={c} kind={k} label={LABEL[k]} onSwap={() => set(k)} />
         ))}
       </div>
@@ -79,7 +106,13 @@ function StageWindow(p: {
   const { s, index, c, suffix, main, set } = p;
   const [parts, setParts] = useState(false);
   const bare = main === 'front' && stageGroupOf(c) === 'vnitrek';
-  const view = `${LABEL[main]}${bare ? ' bez dvířek' : ''}`;
+  const { unfold, hide } = useUnfold(s, c, main);
+  const view = !unfold
+    ? `${LABEL[main]}${bare ? ' bez dvířek' : ''}`
+    : unfold.kind === 'row'
+      ? 'Řada skříní'
+      : faceTitle(s.model, c.id, unfold.face);
+  const swap = (k: Kind) => (hide(), set(k));
   return (
     <section class={`${p.cls} cab-r7`} data-testid={`window${suffix}`}>
       {!suffix && <PropsAside s={s} c={c} onParts={() => setParts(true)} />}
@@ -93,7 +126,7 @@ function StageWindow(p: {
           view={suffix ? null : view}
           onParts={() => setParts(true)}
         />
-        <StageViews s={s} index={index} c={c} main={main} set={set} />
+        <StageViews s={s} index={index} c={c} main={main} set={swap} unfold={unfold} />
         {!suffix && parts && <PartsBar s={s} c={c} onClose={() => setParts(false)} />}
         {!suffix && <Toasts s={s} />}
       </div>

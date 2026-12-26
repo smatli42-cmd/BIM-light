@@ -4,6 +4,7 @@ import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 import { insideToolOf, type InsideTool } from '../../session/cabinet-inside-tool.ts';
+import { placeToolOf } from '../../session/item-place-tool.ts';
 import { FN, type FnId } from './fn-texts.ts';
 
 /** Dlaždice, která nástroj zapíná – karta nástroje se jmenuje stejně. */
@@ -42,6 +43,16 @@ export function insideHint(kind: InsideTool['kind']): string {
   return kind === 'divider' ? 'Klikněte, kde má stát.' : 'Klikněte ve výšce, kde má být.';
 }
 
+/** Co dělá klik, když je v ruce panel, díl nebo sedák. */
+export function placeHint(id: string): string {
+  const t = placeToolOf(id);
+  if (t?.pose) return 'Klikněte do mezery mezi dvěma kusy.';
+  if (t?.moving) return 'Ukažte nové místo a klikněte.';
+  return t?.template === 'cushionPanel'
+    ? 'Klikněte na plochu. Chytá se hran, osy a sousedů.'
+    : 'Ukažte plochu a klikněte.';
+}
+
 export interface ToolCard {
   readonly name: string;
   readonly hint: string;
@@ -49,6 +60,8 @@ export interface ToolCard {
 
 /** Zapnutý nástroj; null = platí výběr. */
 export function toolCard(c: Cabinet): ToolCard | null {
+  const place = placeToolOf(c.id);
+  if (place) return { name: place.name, hint: placeHint(c.id) };
   const inside = insideToolOf(c.id);
   if (inside)
     return {

@@ -6,11 +6,12 @@ import { boardCutoutPlacing, startBoardCutoutPlacing } from './board-cutout-plac
 import { dimToolOn, escapeDimTool, toggleDimTool } from './cabinet-dim-tool.ts';
 import { faceToolOf, setFaceTool } from './cabinet-face-tool.ts';
 import { insideToolOf, setInsideTool } from './cabinet-inside-tool.ts';
+import { placeToolOf, setPlaceTool } from './item-place-tool.ts';
 import type { Session } from './session.ts';
 
 /** Je v editoru skříně zapnutý nějaký nástroj (jinak platí Vybrat)? */
 export const editorToolOn = (id: Id) =>
-  dimToolOn(id) || !!faceToolOf(id) || !!insideToolOf(id) || !!boardCutoutPlacing(id);
+  dimToolOn(id) || !!faceToolOf(id) || !!insideToolOf(id) || !!boardCutoutPlacing(id) || !!placeToolOf(id);
 
 /** Vybrat: vypne všechny nástroje editoru. */
 export function selectEditorTool(s: Session, id: Id) {
@@ -18,6 +19,7 @@ export function selectEditorTool(s: Session, id: Id) {
   if (faceToolOf(id)) setFaceTool(s, id, null);
   if (insideToolOf(id)) setInsideTool(s, id, null);
   if (boardCutoutPlacing(id)) startBoardCutoutPlacing(s, null);
+  if (placeToolOf(id)) setPlaceTool(s, id, null);
   s.changed();
 }
 

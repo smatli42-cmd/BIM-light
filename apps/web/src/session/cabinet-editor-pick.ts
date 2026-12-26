@@ -25,6 +25,8 @@ export function editorPick(
   w: Vec2,
   add: boolean,
   tol: number,
+  /** Panel nebo díl pod kurzorem (menu nábytku). */
+  item: string | null = null,
 ) {
   const found = s.model.cabinets?.[id];
   if (!found) return;
@@ -32,6 +34,7 @@ export function editorPick(
   const boards = editorBoardsAt(s.model, c, view, w, tol);
   const space = view === 'front' ? editorSpaceAt(s.model, c, w) : editorApplianceAt(s.model, c, view, w);
   const sel = pickedBoardsOf(id);
+  if (item && (add || sel[0] !== item)) return pickBoard(s, id, item, add);
   if (add) {
     if (sel.length || !space) return boards[0] ? pickBoard(s, id, boards[0], true) : undefined;
     return pickSpaces(s, id, [space], true);

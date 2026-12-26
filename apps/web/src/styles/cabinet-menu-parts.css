@@ -221,3 +221,114 @@
 .cm-nav .cm-rad > .cm-i {
   display: none;
 }
+
+/* Etapa 2: volba Celá deska / Panel, malá mřížka vzorů, čtyři míry vedle sebe, řádek materiálu, filtr dílů. */
+.cm-dl.c2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cm.wide .cm-dl.c2 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cm-dl.c2 .cm-pic {
+  max-height: 5.4rem;
+}
+.cm-dl.vzory,
+.cm.wide .cm-dl.vzory {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.cab-r7-panel .cm-dl.vzory .cm-t {
+  padding: 0.3rem;
+}
+.cm .cp-row4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.cm .cm-pod {
+  margin-top: 0.6rem;
+}
+.cm :is(.cp-row2, .cp-row4) .cp-num {
+  gap: 0.2rem;
+}
+.cab-r7-panel .cm :is(.cp-row2, .cp-row4) .cp-in {
+  height: 3rem;
+}
+.cm :is(.cp-row2, .cp-row4) .cp-num > span:first-child {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cm .cp-num > select {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+}
+.cab-r7-panel .cm-mat {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 0.7rem;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  padding: 0.5rem 0.4rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  text-align: left;
+}
+.cab-r7-panel .cm-mat:hover {
+  background: var(--hover);
+}
+.cm-mat i {
+  width: 3rem;
+  height: 2.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.4rem;
+}
+.cm-mat small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cm-mat em {
+  color: var(--accent);
+  font-style: normal;
+}
+.cm-tlac.male {
+  gap: 0.3rem;
+}
+.cab-r7-panel .male .cm-b {
+  height: 2.4rem;
+  padding: 0 0.7rem;
+  font-size: var(--fs-xs);
+}
+.cm-velky {
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.cm-velky svg {
+  width: 100%;
+  height: 13rem;
+}
+.cm-text {
+  width: 100%;
+  height: auto;
+  padding: 0.5rem 0.67rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  resize: vertical;
+}
+.cm-zadani summary {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.cm-zadani pre {
+  margin: 0.4rem 0 0;
+  font: inherit;
+  font-size: var(--fs-xs);
+  white-space: pre-wrap;
+}

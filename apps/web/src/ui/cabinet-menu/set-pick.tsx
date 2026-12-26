@@ -14,6 +14,7 @@ import { DrawerDepth } from '../cabinet-panel/space-more.tsx';
 import { frontsAt, type MenuCtx } from './ctx.ts';
 import { GroupPage } from './groups/index.tsx';
 import { Act, Grid, GroupTile, Note, Section } from './parts.tsx';
+import { SetItem } from './set-item.tsx';
 import { clearOf, type Clear } from './space-size.ts';
 import { TARGETS } from './targets.ts';
 
@@ -198,6 +199,7 @@ const TABLE_PART: Partial<Record<PickKind, 'podnoz' | 'deskaSt'>> = {
 export function SetPick({ x }: { x: MenuCtx }) {
   const kind = pickKindOf(x.c);
   if (kind === 'prihradka') return <Space x={x} />;
+  if (kind === 'panel' || kind === 'dil' || kind === 'mezi') return <SetItem x={x} />;
   const part = kind && TABLE_PART[kind];
   return (
     <>

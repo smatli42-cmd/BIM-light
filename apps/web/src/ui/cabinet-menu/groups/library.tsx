@@ -1,57 +1,10 @@
-// Díly z AI a Šablony a atypy: dnešní cesty (Knihovna › Vlastní šablony, šablony rozdělení skříně, Moje atypy).
-// Výběr dílu a místo na desce přidá etapa 2.
-import { CABINET_TEMPLATES, type Cabinet } from '@bim-light/core';
-import { OWN_TEMPLATES_CAT, setFurnitureUi } from '../../../session/furniture-library-state.ts';
-import { openLibrary } from '../../../session/library-state.ts';
+// Šablony a atypy: šablony rozdělení skříně a Moje atypy.
+import { CABINET_TEMPLATES } from '@bim-light/core';
 import { openMenuPage } from '../../../session/cabinet-menu.ts';
-import type { Session } from '../../../session/session.ts';
 import { Thumb } from '../../cabinet-editor/TemplatePick.tsx';
-import { openGroup } from '../open.ts';
 import type { MenuCtx } from '../ctx.ts';
-import { Act, Grid, Note, Row, Section, Tile } from '../parts.tsx';
-
-const library = (s: Session, cat: string | null) => {
-  setFurnitureUi(s, { cat });
-  openLibrary(s, 'furniture');
-};
-
-/** Kam dnes jde vlastní díl použít: podle druhu kusu. */
-const USES = (c: Cabinet) =>
-  c.kind === 'table'
-    ? ([
-        ['podnoz', 'Podnož stolu', 'pod_x', 'vlastní podnože vedle vestavěných'],
-        ['calouneni', 'Čalounění', 'calouneni', 'vlastní vzory projektu'],
-      ] as const)
-    : ([
-        ['uchytky', 'Úchytka', 'uch_madlo', 'vlastní úchytky vedle vestavěných'],
-        ['calouneni', 'Čalounění', 'calouneni', 'vlastní vzory projektu'],
-      ] as const);
-
-export function AiParts({ x }: { x: MenuCtx }) {
-  const { s, c } = x;
-  return (
-    <>
-      <Section title="Kde vlastní díl použít">
-        {USES(c).map(([g, name, pic, note]) => (
-          <Row
-            key={g}
-            testid={`cm-ai-${g}`}
-            name={name}
-            pic={pic}
-            note={note}
-            run={() => openGroup(s, c, g)}
-          />
-        ))}
-      </Section>
-      <Note>Podpěru police vyberete u vložené konzole v záložce Nastavit.</Note>
-      <div class="cm-tlac">
-        <Act testid="cm-ai-library" run={() => library(s, OWN_TEMPLATES_CAT)}>
-          Spravovat díly…
-        </Act>
-      </div>
-    </>
-  );
-}
+import { Grid, Note, Row, Section, Tile } from '../parts.tsx';
+import { library } from './parts-library.tsx';
 
 export function Templates({ x }: { x: MenuCtx }) {
   const { s, c } = x;

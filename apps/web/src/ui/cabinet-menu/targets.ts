@@ -8,6 +8,7 @@ import type { MenuCtx } from './ctx.ts';
 import type { FnId } from './fn-texts.ts';
 import { BOARD_TARGETS } from './targets-boards.ts';
 import { FRONT_TARGETS } from './targets-fronts.ts';
+import { PLACE_TARGETS } from './targets-place.ts';
 import { INSIDE_TARGETS } from './targets-inside.ts';
 
 export type Ctx = Pick<MenuCtx, 's' | 'c'>;
@@ -36,6 +37,7 @@ export const TARGETS: Targets = {
   ...INSIDE_TARGETS,
   ...FRONT_TARGETS,
   ...BOARD_TARGETS,
+  ...PLACE_TARGETS,
   ohyb: page('ohyby'),
   lamely: page('ohyby'),
   listaD: page('profil'),

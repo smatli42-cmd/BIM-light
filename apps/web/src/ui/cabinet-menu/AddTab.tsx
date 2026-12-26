@@ -1,7 +1,16 @@
 // Záložka Přidat (maketa 1.1, 1.2, 1.4): přehled skupin, otevřená skupina, výsledky hledání, nebo jen to, co patří
 // k vybrané věci.
 import { menuOf, openMenuPage, pickKindOf } from '../../session/cabinet-menu.ts';
-import { CATALOG, GROUPS, isGroup, menuKind, OFFERS, SUB_NAMES, type SubId } from './catalog.ts';
+import {
+  CATALOG,
+  GROUPS,
+  isGroup,
+  menuKind,
+  OFFERS,
+  SUB_NAMES,
+  type GroupId,
+  type SubId,
+} from './catalog.ts';
 import type { MenuCtx } from './ctx.ts';
 import { GroupPage, SUB_PAGES } from './groups/index.tsx';
 import { dropPick } from './MenuHead.tsx';
@@ -56,13 +65,18 @@ export const Back = ({ x, name, to = null }: { x: MenuCtx; name: string; to?: st
 );
 
 /** Skupina, do které podstránka patří. */
-const PARENT: Readonly<Record<SubId, 'cela' | 'desky'>> = {
+const PARENT: Readonly<Record<SubId, GroupId>> = {
   posuvne: 'cela',
   ohyby: 'desky',
   profil: 'desky',
   vyrezy: 'desky',
   hrany: 'desky',
+  novyDil: 'aidily',
+  predmety: 'kovani',
 };
+/** Předměty jsou u stolu v Doplňcích desky. */
+const parentOf = (x: MenuCtx, page: SubId) =>
+  page === 'predmety' && menuKind(x.c) === 'stul' ? 'doplnky' : PARENT[page];
 const isSub = (id: string | null): id is SubId => !!id && id in SUB_NAMES;
 
 export function AddTab({ x }: { x: MenuCtx }) {
@@ -73,7 +87,7 @@ export function AddTab({ x }: { x: MenuCtx }) {
     const Body = SUB_PAGES[page];
     return (
       <>
-        <Back x={x} name={SUB_NAMES[page]} to={picked ? null : PARENT[page]} />
+        <Back x={x} name={SUB_NAMES[page]} to={picked ? null : parentOf(x, page)} />
         <Body x={x} />
       </>
     );

@@ -1,7 +1,8 @@
 // Myš a klávesy velkého pohledu editoru skříně (hostitel plochy pro společnou službu tahu – standard-rucni-
 // kresleni RK2): klik na číslo kóty, výběr části, tahy (řez, kóta, úchytka, výřez, dílec), Tab / Esc.
 import { userDimAt, type EditorSnapHit, type Vec2 } from '@bim-light/core';
-import type { PlaneDrag, PlaneDragHost } from '../../interaction/plane-drag.ts';
+import type { PlaneDragHost } from '../../interaction/plane-drag.ts';
+import type { DragSlot } from '../../interaction/plane-surface.ts';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { placeBoardCutout } from './board-cutout-place.ts';
 import { cutDragHost, cutoutDragHost, handleDragHost } from './part-drags.ts';
@@ -35,6 +36,8 @@ import { faceToolClick } from './face-tool.ts';
 import { insideToolClick } from './inside-tool.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
 import { menuPageOpen } from '../../session/cabinet-menu.ts';
+import { itemUnder, itemViewDrag, placeDown, placeMove } from '../../interaction/place-editor-view.ts';
+import { editorView } from './item-view.ts';
 
 /** Klik do pohledu: číslo kóty → políčko; jinak výběr části (editorPick – Ctrl / Shift přidá). */
 export function click(
@@ -77,7 +80,8 @@ export function click(
   // Klik na čáru vlastní kóty ji vybere (A1: Delete ji pak smaže).
   const line = lineDimAt(s, id, kind, w, 5 / v.s);
   if (line) return pickDim(s, id, line);
-  editorPick(s, id, kind, w, add, 5 / v.s);
+  const view = editorView(s, id, kind, v);
+  editorPick(s, id, kind, w, add, 5 / v.s, view && itemUnder(view, q));
   if (kind === 'front' && pickedSpacesOf(id).length) openGroupForPick(id);
 }
 
@@ -102,7 +106,9 @@ function dragHost(
     if (cut) return cut;
   }
   if (dimLabelAt(ui.labels, q.x, q.y)) return null;
+  const view = editorView(s, id, kind, v);
   return (
+    (view && itemViewDrag(view, q, tap)) ??
     legDragHost(s, id, kind, v, q, tap) ??
     edgeDragHost(s, id, kind, v, q, tap) ??
     userDimDragHost(s, id, kind, v, q, tap) ??
@@ -131,6 +137,8 @@ export function down(
   if (placeBoardCutout(s, id, kind, v, q, e.altKey)) return (e.preventDefault(), null);
   if (faceToolClick(s, id, kind, v, q, e.shiftKey)) return (e.preventDefault(), null);
   if (insideToolClick(s, id, kind, v, q)) return (e.preventDefault(), null);
+  const view = editorView(s, id, kind, v);
+  if (view && placeDown(view, q, e.altKey)) return (e.preventDefault(), null);
   const tap = () => click(s, id, kind, v, q, e, ui);
   const host = dimToolOn(id) ? null : dragHost(s, id, kind, v, q, ui, tap);
   if (!host) return (tap(), null);
@@ -164,6 +172,8 @@ export function hover(
 ): boolean {
   if (boardCutoutPlacing(id)) return ((ui.place = q), (ui.placeAlt = alt), true);
   if (faceToolOf(id) || insideToolOf(id)) return ((ui.facePx = q), (ui.faceShift = shift), true);
+  const view = editorView(s, id, kind, v);
+  if (view && placeMove(view, q, alt)) return true;
   const w = v.toWorld(q);
   const hit = dimToolOn(id) ? dimToolHit(s, id, kind, w, 8 / v.s) : null;
   const next = dimToolOn(id) ? (hit?.p ?? w) : null;
@@ -173,18 +183,13 @@ export function hover(
   return true;
 }
 
-export interface Ui {
+export interface Ui extends DragSlot {
   labels: DimLabel[];
   onDim: (l: DimLabel) => void;
   /** Přichycený bod nástroje Kóta pod kurzorem (null = nástroj vypnutý). */
   hover: Vec2 | null;
   /** Poloha řezu během tahu v půdorysu (null = netáhne se). */
   cut: number | null;
-  /** Běžící tah přes společnou službu a poloha kurzoru v px. */
-  drag?: PlaneDrag | null;
-  /** Zruší běžící tah a odebere jeho posluchače. */
-  stopDrag?: () => void;
-  dragPx?: Vec2 | null;
   /** Kurzor při umisťování výřezu dílce (px). */
   place?: Vec2 | null;
   /** Alt při umisťování = bez přichycení. */
@@ -196,9 +201,4 @@ export interface Ui {
   faceShift?: boolean;
   /** Přichycení nástroje Kóta pod kurzorem: značka, popisek, obrys a hrana (A1, standard 2.11). */
   snap?: EditorSnapHit | null;
-}
-
-export function screenAt(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {
-  const r = canvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
 }

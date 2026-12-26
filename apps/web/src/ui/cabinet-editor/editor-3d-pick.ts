@@ -2,11 +2,13 @@
 // atyp-a1): krátký klik (do 4 px, jinak otáčení) vybere dílec pod kurzorem stejně jako klik v čele, řezu
 // a půdorysu – paprsek prohlížeče jako ve 3D okně projektu (Viewer.pickAll), Ctrl / Shift přidá nebo ubere,
 // klik mimo dílce výběr zruší. Panel dílce a Delete jdou přes společný výběr (session/cabinet-board.ts).
-import { isLegId, type Cabinet } from '@bim-light/core';
+import { isLegId, itemPickId, type Cabinet } from '@bim-light/core';
 import { useRef } from 'preact/hooks';
 import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { pickDim, pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { pickBoard } from '../../session/cabinet-board.ts';
+import { flag } from '../../flags.ts';
+import { placeClick } from '../../interaction/item-placer.ts';
 import type { Session } from '../../session/session.ts';
 import type { Viewer } from '../../view3d/viewer.ts';
 
@@ -14,6 +16,18 @@ import type { Viewer } from '../../view3d/viewer.ts';
 export function boardAt3d(v: Viewer, c: Cabinet, x: number, y: number): string | null {
   const ids = new Set(c.boards.map((b) => b.id));
   return v.pickAll(x, y).find((id) => ids.has(id) || isLegId(id)) ?? null;
+}
+
+/** Dílec, panel nebo díl nejblíž k pozorovateli. */
+function partAt3d(s: Session, v: Viewer, c: Cabinet, x: number, y: number): string | null {
+  const ids = new Set(c.boards.map((b) => b.id));
+  for (const id of v.pickAll(x, y)) {
+    if (ids.has(id) || isLegId(id)) return id;
+    const it = flag('nabytek-menu') ? s.model.items[id] : undefined;
+    const pick = it && itemPickId(s.model, it);
+    if (pick) return pick;
+  }
+  return null;
 }
 
 /** Ovladače ukazatele velkého 3D: klik vybere dílec, tažení otáčí (řeší prohlížeč). */
@@ -27,7 +41,8 @@ export function usePick3d(s: Session, c: Cabinet, viewer: Viewer | null, on: boo
       at.current = null;
       if (!a || !viewer || Math.hypot(e.clientX - a.x, e.clientY - a.y) > 4) return;
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      const id = boardAt3d(viewer, c, e.clientX - r.left, e.clientY - r.top);
+      if (placeClick(s, c.id)) return;
+      const id = partAt3d(s, viewer, c, e.clientX - r.left, e.clientY - r.top);
       // Dřív vybraná kóta by jinak dostala Delete místo dílce (v čele a řezu ji ruší klik sám).
       if (pickedDimOf(c.id)) pickDim(s, c.id, null);
       if (pickedAutoDimsOf(c.id).length) pickAutoDim(s, c.id, null);

@@ -1,6 +1,6 @@
 // Vykreslený levý panel nábytku pro testy: skříň s příčkou, policemi, dvířky, zásuvkami a tyčí, nebo stůl;
 // stav panelu = vybraná věc, záložka a stránka.
-import { handleRequest, type Cabinet, type Id } from '@bim-light/core';
+import { handleRequest, itemPickId, type Cabinet, type Id, type Item } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { pickBoard, pickSpaces } from '../session/cabinet-board.ts';
@@ -10,7 +10,8 @@ import { Session } from '../session/session.ts';
 import { byId, El, fire, ids } from './tiny-dom.ts';
 import type { MenuPanel as Panel } from '../ui/cabinet-menu/MenuPanel.tsx';
 
-export type Picked = 'nic' | 'prihradka' | 'zasuvky' | 'pricka' | 'police' | 'bok' | 'celo' | 'tyc';
+export type Picked =
+  'nic' | 'prihradka' | 'zasuvky' | 'pricka' | 'police' | 'bok' | 'celo' | 'tyc' | 'panel' | 'dil' | 'mezi';
 
 function wardrobe(s: Session): Id {
   const storeyId = Object.keys(s.model.storeys)[0] as Id;
@@ -29,6 +30,23 @@ function wardrobe(s: Session): Id {
   s.run('cabinet.setSpace', { cabinetId, path: [2], front: 'drawers', drawers: 3 });
   s.run('cabinet.addInside', { cabinetId, kind: 'rail', point: { x: 2100, z: 1000 } });
   return cabinetId;
+}
+
+/** Panel nebo madlo na levém boku, sedák v mezeře k další skříni; vrátí označení výběru. */
+function placed(s: Session, id: Id, what: 'panel' | 'dil' | 'mezi'): string {
+  const c = s.model.cabinets[id] as Cabinet;
+  const side = c.boards.find((b) => b.orientation === 'side' && !b.gen?.startsWith('bar'));
+  const face = { kind: 'face', host: { board: [id, side?.id] }, side: 'left', edges: { left: 50, top: 300 } };
+  const next = () => {
+    const at = { storeyId: c.storeyId, point: { x: 3300, y: 0 }, width: 800, height: 2200, depth: 600 };
+    const r = s.run('cabinet.create', at);
+    return r.ok ? r.created[0] : '';
+  };
+  const template = what === 'dil' ? 'handleBar' : 'cushionPanel';
+  const mount = what === 'mezi' ? { kind: 'between', cabinets: [id, next()], level: 420 } : face;
+  const r = s.run('item.place', { template, mount });
+  const it = s.model.items[r.ok ? (r.created[0] as Id) : ''] as Item;
+  return itemPickId(s.model, it) ?? '';
 }
 
 function table(s: Session): Id {
@@ -75,6 +93,7 @@ export function menuRig(MenuPanel: typeof Panel, kind: 'skrin' | 'stul' = 'skrin
         board((b) => b.role === 'door'),
       );
     if (what === 'tyc') pickBoard(s, id, 'rail:3:t1');
+    if (what === 'panel' || what === 'dil' || what === 'mezi') pickBoard(s, id, placed(s, id, what));
   };
   return {
     ...{ s, id, c, root, draw, pick },
