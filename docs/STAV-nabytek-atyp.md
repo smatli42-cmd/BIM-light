@@ -179,7 +179,9 @@ Průzkum, zdroje a výchozí míry: `docs/navrh-posuvne-dvere.md`. Nahrazuje bod
 5. Křídlo mimo rozsah výrobce je upozornění, ne chyba.
 6. Vozíky a vodítka jen v jemné podrobnosti a ve 3D, dolní kolejnice v půdorysu čárkovaně, schované kolejnice se
    v pohledu nekreslí.
-7. Čelo v editoru ukazuje na posuvném křídle šipku posunu, dřív omylem úhlopříčky pantu.
+7. Vestavěný spotřebič, do kterého by posuvná křídla narazila, skříň jen ohlásí (panel, příkaz, `cabinet.parts`), nic
+   nepřesune. Vložení spotřebiče za posuvné dveře je proto nechá, dřív je potichu sundalo.
+8. Čelo v editoru ukazuje na posuvném křídle šipku posunu, dřív omylem úhlopříčky pantu.
 
 ## A4 – stoly a doplňky (schváleno 2026-12-18, zapnuto)
 

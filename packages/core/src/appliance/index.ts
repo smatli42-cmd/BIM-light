@@ -9,5 +9,6 @@ export {
   followSlots,
   type HostSlot,
 } from './host.ts';
+export { slidingClash, slidingClashes } from './sliding-clash.ts';
 export { freeSpaces, pickSpace, type SpacePick } from './fit.ts';
 export { allApplianceFacts, isAppliance, nicheText, type ApplianceFacts } from './facts.ts';

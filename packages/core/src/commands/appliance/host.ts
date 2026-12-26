@@ -117,6 +117,8 @@ export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandC
     path: h.path,
     shelves: 0,
     front,
+    // Posuvné dveře zůstanou; když do nich spotřebič zasahuje, řekne to upozornění (appliance/sliding-clash.ts).
+    keepSliding: true,
     ...(tall && { hinge: 'left' as const }),
   };
   const { model: spaced, host: held } = withSpaceId(cabinetSetSpace.run(m, patch, ctx).model, h);

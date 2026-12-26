@@ -69,7 +69,7 @@ export function hostSlot(m: Model, host: ApplianceHost): HostSlot | null {
 }
 
 /** Hloubka těla spotřebiče, které jde do niky (bez čela a madla). */
-function bodyDepth(m: Model, it: Item): number {
+export function bodyDepth(m: Model, it: Item): number {
   const s = itemShape(m, it);
   if (!s) return 0;
   const body = s.boxes.filter((b) => b.role === 'casing');

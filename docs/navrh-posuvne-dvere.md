@@ -92,6 +92,8 @@ rám zrcadla jako prstenec kolem výplně. V půdorysu je dolní kolejnice čár
 - Odmítne se: menší mezera než potřebuje kování, kolejnice užší než křídla, drážka skoro skrz desku, vyčnívání před skříň,
   dveře před korpusem bez místa pod dnem nebo s předsazeným soklem, hloubka za dveřmi pod 100 mm.
 - Křídlo mimo rozsah výrobce je jen upozornění.
+- Vestavěný spotřebič, který zasahuje do dráhy křídel (mezi boky vždy, před korpusem jen madlem), skříň ohlásí. Program
+  ho nepřesouvá.
 
 ## 5. Panel a AI
 

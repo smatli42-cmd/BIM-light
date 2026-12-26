@@ -73,4 +73,15 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('cabinet.setSliding', { cabinetId: id, sliding: { gap: null, bottomRailWidth: null } });
     expect(facts()).toMatchObject({ gap: 12, setback: 10, bottomRail: { width: 46 } });
   });
+
+  it('navrh-posuvne-dvere 4: AI se z cabinet.parts dozví, že křídla narazí do vestavěné trouby', () => {
+    const c = start();
+    const at = { storeyId: c.storeyId, point: { x: 0, y: 0 } };
+    const size = { width: 1200, height: 2200, depth: 650, plinth: 80, doors: 2 };
+    const id = must(c.ai.call<string[]>('cabinet.create', { ...at, ...size })[0]);
+    c.ai.call('cabinet.setSliding', { cabinetId: id, sliding: {} });
+    c.ai.call('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: id, path: [] } });
+    const [kit] = c.ai.call<{ sliding: { notes: string[] } | null }[]>('cabinet.parts', { cabinetId: id });
+    expect(kit?.sliding?.notes.join()).toMatch(/trouba.* do posuvných dveří/);
+  });
 });

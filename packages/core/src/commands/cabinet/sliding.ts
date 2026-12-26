@@ -1,5 +1,6 @@
 // Posuvné dveře skříně (docs/navrh-posuvne-dvere.md): zapnout, upravit (počet křídel, koleje, kování, výplň, míry)
 // a vypnout (null – vrátí čela přihrádek). Jeden krok Zpět.
+import { slidingClashes } from '../../appliance/sliding-clash.ts';
 import { SLIDING_SYSTEMS, slidingSpec } from '../../cabinet/sliding-systems.ts';
 import {
   SLIDING_CARRIERS,
@@ -142,6 +143,9 @@ export const cabinetSetSliding = defineCommand<{ cabinetId: Id; sliding: Sliding
     if (why) fail('invalid', why);
     const got = sl.fill === 'board' ? { model, cabinet: c } : withRoleMaterial(model, c, sl.fill, ctx.newId);
     const next = rebuildCabinet({ ...got.cabinet, sliding: sl }, c.corpus, spacesOf(c));
-    return { model: putCabinet(got.model, next) };
+    const out = putCabinet(got.model, next);
+    // Spotřebič, do kterého by křídla narazila, zůstane na místě a příkaz to řekne.
+    const notes = slidingClashes(out, next);
+    return { model: out, ...(notes.length && { notes }) };
   },
 });

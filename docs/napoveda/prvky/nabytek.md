@@ -487,6 +487,7 @@ V levém panelu nábytku otevři **Čela › Posuvné dveře** a klikni na obrá
   vidět. Skříň potřebuje sokl aspoň 60 mm (malá skříňka 30), nohy, nebo má viset.
 - Nemožnou míru program odmítne a řekne proč. Křídlo mimo rozsah výrobců dostane jen upozornění.
 - Přihrádky za dveřmi vlastní dvířka nemají, police a zásuvky ustoupí za kolejnice.
+- Vestavěný spotřebič stojí v líci korpusu. Když by do něj křídla narazila, panel to napíše; přesunout ho musíš sám.
 - **Jiný druh čela** (dvířka, výklop, sklopná, výplň, otevřená) posuvné dveře rovnou sundá a ostatní přihrádky dostanou
   zpět svá čela. Zásuvky dveře nesundají, zůstanou za nimi.
 - **Kresba:** v půdorysu osy kolejí, dolní kolejnice čárkovaně a šipky posunu; v pohledu šipka na křídle. V řezu a ve 3D je

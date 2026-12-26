@@ -85,4 +85,14 @@ describe(P, () => {
     const css = readFileSync('apps/web/src/styles/cabinet-pics.css', 'utf8');
     expect(css).toMatch(new RegExp(`\\.${arrow.props.class} \\{\\s+stroke: var`));
   });
+
+  it(`${P}: spotřebič v dráze křídel ohlásí skříň nahoře v panelu`, () => {
+    const r = rig();
+    r.click('cm-fn-posMezi');
+    expect(ids(r.root)).not.toContain('sliding-warnings');
+    const put = { template: 'oven', mount: { kind: 'slot', cabinetId: r.id, path: [0] } };
+    expect(r.s.run('item.place', put).ok).toBe(true);
+    r.draw();
+    expect(ids(r.root)).toContain('sliding-warnings');
+  });
 });

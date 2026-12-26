@@ -1,14 +1,22 @@
 // Seznam dílců skříně (nábytek N1b): pozice, název, materiál, dekor, hrana, rozměry přířezu, počet a ořez
 // šikminou – stejné řádky jako tabulka v info boxu (základ 15: AI vidí totéž co UI).
+import { slidingClashes } from '../appliance/sliding-clash.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
 import { cabinetFittings, cabinetHandles } from '../cabinet/handles.ts';
 import { cabinetParts } from '../cabinet/parts.ts';
 import { slidingFacts } from '../cabinet/sliding-check.ts';
 import { slidingTracks } from '../cabinet/sliding-tracks.ts';
+import type { Cabinet } from '../cabinet/types.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { allWorktops, worktopGeometry } from '../worktop/geometry.ts';
 import { defineQuery } from './types.ts';
+
+/** Míry posuvných dveří i s upozorněním na spotřebič, do kterého by křídla narazila. */
+function slidingWithNotes(m: Model, c: Cabinet) {
+  const facts = slidingFacts(c);
+  return facts && { ...facts, notes: [...facts.notes, ...slidingClashes(m, c)] };
+}
 
 export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: string }, unknown>({
   name: 'cabinet.parts',
@@ -49,6 +57,6 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
           box: h.box,
         })),
         tracks: slidingTracks(c),
-        sliding: slidingFacts(c),
+        sliding: slidingWithNotes(m, c),
       })),
 });

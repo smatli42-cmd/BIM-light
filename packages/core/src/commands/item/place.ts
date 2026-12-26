@@ -7,6 +7,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Item, ItemParams } from '../../item/types.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { nicheProblem } from '../../appliance/host.ts';
+import { slidingClash } from '../../appliance/sliding-clash.ts';
 import { keptCorner } from '../../item/face-fields.ts';
 import { faceUnder, itemCentre } from '../../item/face-frame.ts';
 import { itemTemplateOf } from '../../item/frame.ts';
@@ -173,6 +174,8 @@ export const itemPlace = defineCommand<PlaceParams>({
       : putItem(r.model, placed);
     const niche = nicheProblem(out, out.items[it.id] as Item);
     if (niche) notes.push(niche);
+    const doors = slidingClash(out, out.items[it.id] as Item);
+    if (doors) notes.push(doors);
     notes.push(...seatingNotes(out, [it.id]));
     const row = p.array && arrayed(out, out.items[it.id] as Item, p.array, ctx);
     return {
