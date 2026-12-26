@@ -5,6 +5,7 @@ import { assemblyOfMember, assemblyPickIds, type FurnitureAssembly, type Id } fr
 import { asmDimHint } from './assembly-dim-tool.ts';
 import type { BoxOp } from '../interaction/tools/select/box-op.ts';
 import { dropSoft } from './assembly-soft-ref.ts';
+import { asmToolHint, rangeClick } from './assembly-tool.ts';
 import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 import { is3DFocused } from '../view3d/state.ts';
@@ -36,7 +37,9 @@ export const assemblyPicks = (aId: Id): readonly Id[] => {
 /** Vybere kus / společný díl v editoru sestavy (výběr v modelu zůstane celá sestava – vlastnosti sestavy). */
 export function setAssemblyPick(s: Session, aId: Id, id: Id | null) {
   dropSoft(s, aId);
-  picked.set(aId, id);
+  // Rozdělaný společný díl „od kusu do kusu“ si klik na kus vezme (menu nábytku E6).
+  const made = rangeClick(s, aId, id);
+  picked.set(aId, made === undefined ? id : made);
   more.delete(aId);
   s.changed();
 }
@@ -134,7 +137,7 @@ export function setEndLive(s: Session, v: EndLive | null): void {
 
 /** Nápověda spodní lišty v editoru sestavy podle výběru (stavy s1–s3 makety A5d). */
 export function assemblyHint(s: Session, a: FurnitureAssembly): string {
-  const dim = asmDimHint(a.id);
+  const dim = asmDimHint(a.id) ?? asmToolHint(a.id);
   if (dim) return dim;
   if (endDragging) return 'Táhni konec dílu. Číslo + Enter zadá odsazení, Tab přepne pole, Esc zruší.';
   const n = assemblyPicks(a.id).length;

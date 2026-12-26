@@ -7,6 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../session/assembly-editor.ts';
 import { asmDimClick, asmDimToolOn, pickAsmDim } from '../../session/assembly-dim-tool.ts';
+import { cutoutClick } from '../../session/assembly-tool.ts';
 import { pickSoft, softItem } from '../../session/assembly-soft.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
@@ -27,6 +28,8 @@ import { TempDimValues } from './shared-temp-dims.tsx';
 import { useDragEvents, type Mm } from './shared-end-drag.ts';
 import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } from './stage-grips.tsx';
 
+import { flag } from '../../flags.ts';
+import { DeckCutouts } from './deck-pics.tsx';
 import { EditorJunctionMarks } from './EditorJunctionMarks.tsx';
 import { editorWorktops, WorktopPic } from './worktop-pics.tsx';
 import { softAt, softOf, SoftPic, withSoft, type SoftShape } from './soft-pics.tsx';
@@ -89,6 +92,7 @@ export function ViewPic(p: {
         {softs(true)}
         <PlanPic v={v} at={at} sel={sel} marks={main} />
         {wt}
+        {flag('nabytek-menu') && <DeckCutouts m={s.model} a={p.a} at={at} />}
         {editorWorktops(s.model, p.a).length > 0 && <SharedOver v={v} at={at} sel={sel} />}
         {softs(false)}
       </>
@@ -188,6 +192,7 @@ const pickSoftAt = (s: Session, a: FurnitureAssembly, it: Item | null) => !!it &
 function stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box, setDrag, soft }: DownCtx) {
   if (drag || !m || !at || e.button !== 0) return; // zvednutý úchop: druhý klik jen dokončí tah
   if (asmDimToolOn(a.id)) return dimClick(s, a.id, kind, pick, m, e.altKey);
+  if (cutoutClick(s, a.id, kind, m)) return;
   pickAsmDim(s, a.id, null);
   const d = one && gripDrag({ s, sel: one, at, m, g, e, end: () => setDrag(null) });
   e.preventDefault(); // bez výběru textu při tahu; pole v panelu ale opustí, ať klávesy editoru (Ctrl+A, Esc) platí

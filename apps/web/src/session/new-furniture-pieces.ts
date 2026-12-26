@@ -4,8 +4,10 @@ import {
   cabinetBox,
   kitState,
   cabinetTemplate,
+  ROW_KINDS,
   tableTemplate,
   type Cabinet,
+  type CabinetRowKind,
   type CabinetType,
   type Model,
 } from '@bim-light/core';
@@ -23,7 +25,9 @@ export const NEW_TABS: readonly (readonly [NewTab, string])[] = [
 export type NewPage = 'zidle' | 'atypy' | 'predmety';
 
 export type PieceSource =
-  { readonly by: 'empty' } | { readonly by: 'template' | 'table' | 'type'; readonly key: string };
+  | { readonly by: 'empty' }
+  | { readonly by: 'row'; readonly key: CabinetRowKind }
+  | { readonly by: 'template' | 'table' | 'type'; readonly key: string };
 
 export interface Piece {
   readonly id: string;
@@ -40,6 +44,7 @@ export interface Piece {
 
 const t = (key: string): PieceSource => ({ by: 'template', key });
 const table = (key: string): PieceSource => ({ by: 'table', key });
+const row = (key: CabinetRowKind): PieceSource => ({ by: 'row', key });
 const p = (
   tab: NewTab,
   id: string,
@@ -71,6 +76,11 @@ export const PIECES: readonly Piece[] = [
   p('sezeni', 'd_policeK', 'Police na konzolích', '', t('shelf-wall'), 'polička'),
   p('sezeni', 'd_policeP', 'Police plovoucí', 'skryté trny', t('shelf-floating'), 'polička'),
   p('sezeni', 'd_satniD', 'Šatní deska', 'na stěnu', t('wall-panel'), 'věšák háčky zrcadlo předsíň'),
+  p('sestavy', 'd_sestava', 'Kuchyňská linka', 'skříňky a deska', row('kitchen'), 'kuchyně sestava pracovní'),
+  {
+    ...p('sestavy', 'satniStena', 'Šatní stěna', 'víc skříní v řadě', row('wardrobe'), 'šatna sestava skříň'),
+    pic: 'd_satni',
+  },
   p('sestavy', 'd_atyp', 'Moje atypy', 'uložené kusy', { page: 'atypy' }, 'knihovna vlastní šablona'),
   p('sestavy', 'd_predmety', 'Předměty', 'lampa, rostlina…', { page: 'predmety' }, 'spotřebiče vybavení'),
 ];
@@ -109,6 +119,10 @@ export const typePiece = (x: CabinetType, pic: string): Piece => ({
 export function pieceStart(m: Model, source: PieceSource): Size & { elevation: number | null } {
   if (source.by === 'empty') {
     const { width, depth, height } = CABINET_START;
+    return { width, depth, height, elevation: null };
+  }
+  if (source.by === 'row') {
+    const { width, depth, height } = ROW_KINDS[source.key];
     return { width, depth, height, elevation: null };
   }
   if (source.by === 'type') {

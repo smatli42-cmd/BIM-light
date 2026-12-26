@@ -16,7 +16,7 @@ type P = { x: MenuCtx; it: Item; mount: FaceMount };
 const round = (v: number) => Math.round(v * 10) / 10;
 
 /** Míry z šablony dílu; volby jako výběr. */
-function Sizes({ x, it }: P) {
+export function PartSizes({ x, it }: Pick<P, 'x' | 'it'>) {
   const type = x.s.model.itemTypes[it.typeId];
   if (!type) return null;
   return (
@@ -116,7 +116,7 @@ export function SetPart(p: P) {
   const roles = type ? typeTemplate(s.model, type).roles : [];
   return (
     <>
-      <Sizes {...p} />
+      <PartSizes {...p} />
       <HolderFields s={s} c={c} face={mount} on={holdOn(x, it, mount.angle)} />
       <Spot {...p} />
       <Turn {...p}>

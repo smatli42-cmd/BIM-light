@@ -19,6 +19,7 @@ import type { PointerInfo } from '../../../interaction/types.ts';
 import { itemDefaults } from '../../../session/item-defaults.ts';
 import { PIECES } from '../../../session/new-furniture-pieces.ts';
 import { newFurniture, openNewFurniture } from '../../../session/new-furniture.ts';
+import { windowAssembly } from '../../../session/assembly-editor.ts';
 import { editorOpenFor } from '../../../session/section-windows.ts';
 import { Session } from '../../../session/session.ts';
 import { byId, El, fire, ids, installDom } from '../../../testing/tiny-dom.ts';
@@ -74,7 +75,8 @@ describe(P, () => {
       expect(steps).toBe(1);
       expect(s.tool.id).toBe('select');
       expect(newFurniture(s).piece).toBeNull();
-      expect(editorOpenFor(s, made.id)).toBe(true);
+      // Linka a šatní stěna otevřou editor sestavy, ostatní editor kusu.
+      expect(editorOpenFor(s, made.id) || !!windowAssembly(s, s.active)).toBe(true);
     },
   );
 

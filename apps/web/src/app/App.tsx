@@ -22,6 +22,7 @@ import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
 import { EditorPalette } from '../ui/cabinet-editor/EditorPalette.tsx';
 import { ShortcutPalette } from '../ui/cabinet-menu/ShortcutPalette.tsx';
 import { flag } from '../flags.ts';
+import { AsmPalette } from '../ui/cabinet-menu/assembly/AsmPalette.tsx';
 import { AssemblyPalette } from '../ui/assembly-editor/AssemblyPalette.tsx';
 import { TemplatePalette } from '../ui/template-editor/TemplatePalette.tsx';
 import { editedTemplate } from '../session/template-editor.ts';
@@ -80,7 +81,10 @@ function Palette({ s }: { s: Session }) {
   const a = editedAssembly(s);
   const t = editedTemplate(s);
   if (t) return <TemplatePalette key={t.id} s={s} t={t} />;
-  if (a) return <AssemblyPalette key={a.id} s={s} a={a} />;
+  if (a) {
+    const Sestava = flag('nabytek-menu') ? AsmPalette : AssemblyPalette;
+    return <Sestava key={a.id} s={s} a={a} />;
+  }
   if (!c) return <ToolPalette s={s} />;
   const CabinetPalette = flag('nabytek-menu') ? ShortcutPalette : EditorPalette;
   return <CabinetPalette key={c.id} s={s} c={c} />;

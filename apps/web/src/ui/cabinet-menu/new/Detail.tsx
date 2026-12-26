@@ -41,6 +41,7 @@ function Sizes({ s, x }: { s: Session; x: Piece & { source: PieceSource } }) {
     />
   );
   const round = isRound(x.source);
+  const row = x.source.by === 'row' ? x.source.key : null;
   return (
     <div class="cp-row3">
       {round ? (
@@ -53,11 +54,13 @@ function Sizes({ s, x }: { s: Session; x: Piece & { source: PieceSource } }) {
         />
       ) : (
         <>
-          {field('width', x.source.by === 'table' ? 'Délka' : 'Šířka')}
+          {field('width', row || x.source.by === 'table' ? 'Délka' : 'Šířka')}
           {field('depth', 'Hloubka')}
         </>
       )}
-      {!isThin(x.source) && !isLow(s.model, x.source) && field('height', 'Výška')}
+      {!isThin(x.source) &&
+        !isLow(s.model, x.source) &&
+        field('height', row === 'kitchen' ? 'Prac. deska' : 'Výška')}
       {n.elevation !== null && (
         <Num
           label="Nad podlahou"
@@ -136,7 +139,7 @@ export function PieceDetail({ s, x }: { s: Session; x: Piece & { source: PieceSo
       </Section>
       {source.by === 'empty' && <EmptyFields s={s} />}
       <Note>{LATER}</Note>
-      {!type && (
+      {!type && source.by !== 'row' && (
         <More label="Označení" testid="cm-new-more">
           <Txt
             label="Označení kusu (prázdné = podle pořadí)"

@@ -134,6 +134,10 @@ export function insertCommand(
         params: { ...at, ...own, ...plinth, thickness: e.thickness, back: e.back },
       };
     }
+    case 'row': {
+      const { mark: _m, ...row } = { mark: '', ...own };
+      return { name: 'assembly.createRow', params: { ...at, kind: source.key, ...row } };
+    }
     case 'template':
       return { name: 'cabinet.createFromTemplate', params: { ...at, template: source.key, ...own, ...lift } };
     case 'type': {

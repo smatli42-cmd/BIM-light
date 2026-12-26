@@ -13,7 +13,7 @@ import { Pic } from './Pic.tsx';
 import { picOfPick, pickName, wholePic } from './selection.ts';
 import type { Ctx } from './targets.ts';
 
-const IconAct = (p: { testid: string; label: string; icon: 'trash' | 'close'; run: () => void }) => (
+export const IconAct = (p: { testid: string; label: string; icon: 'trash' | 'close'; run: () => void }) => (
   <button
     type="button"
     class="cp-b cm-x"

@@ -1,12 +1,15 @@
 // Zápis míst soupisu funkcí (soupis.test.tsx): kde v panelu nábytku má funkce tlačítko nebo pole.
 import type { MenuTab } from '../../session/cabinet-menu.ts';
 import type { NewPage, NewTab } from '../../session/new-furniture-pieces.ts';
+import type { AsmPicked } from '../../testing/asm-rig.tsx';
 import type { Picked } from '../../testing/menu-rig.tsx';
 
 export interface Place {
   readonly kus?: 'stul';
   /** Přehled „Nový kus nábytku“ vedle půdorysu: záložka nebo stránka, která id ukáže. */
   readonly novy?: { readonly tab?: NewTab; readonly page?: NewPage };
+  /** Panel editoru sestavy s vybranou věcí. */
+  readonly sestava?: AsmPicked;
   readonly sel?: Picked;
   readonly tab?: MenuTab;
   readonly page?: string;

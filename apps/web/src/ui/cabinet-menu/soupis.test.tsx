@@ -3,6 +3,7 @@
 // čekat na svou etapu (`etapa`). Nový řádek soupisu bez záznamu test shodí.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { asmRig } from '../../testing/asm-rig.tsx';
 import { menuRig, newRig } from '../../testing/menu-rig.tsx';
 import { installDom } from '../../testing/tiny-dom.ts';
 import {
@@ -19,10 +20,12 @@ import {
   type Entry,
   type Place,
 } from './soupis-mista.ts';
+import { SESTAVA } from './assembly/soupis-rows.ts';
 
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
 const { NewPanel } = await import('./new/NewPanel.tsx');
+const { AssemblyMenu } = await import('./assembly/AssemblyMenu.tsx');
 
 const VZORY = ['ca_hladke', 'ca_lem', 'ca_svisle', 'ca_vodorovne', 'ca_ctverce', 'ca_kosoctverce'];
 const DESKA = ['x', 'y', 'z', 'length', 'width', 'thickness'];
@@ -55,7 +58,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
   'Pult se zvýšenou deskou (`cabinet.addLedge`)': novy('sezeni', 'd_pult'),
   'Volná deska na podpěrách (`cabinet.createTop`)': novy('sezeni', 'd_deska'),
   'Police na konzolích, plovoucí, šatní deska': novy('sezeni', 'd_policeK', 'd_policeP', 'd_satniD'),
-  'Sestava, šatní stěna': etapa(6),
+  'Sestava, šatní stěna': novy('sestavy', 'd_sestava', 'satniStena'),
   'Moje atypy: vložit': [page('sablony', 'cm-atyps'), novyPage('atypy', 'library')],
   'Moje atypy: uložit': [page('sablony', 'cm-save'), set('ulozit', 'cm-save-atyp', 'cab-save-type-ok')],
   'Správa knihovny, složky, přenos mezi projekty': page('aidily', 'cm-ai-library'),
@@ -312,23 +315,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
   ],
   'Úprava tvaru po částech': 'mimo',
   // Sestava, pracovní deska, vestavby
-  'Přidat kus, skříň z půdorysu, připojit sestavu': etapa(6),
-  'Seznam kusů, pořadí, vyjmout, upravit vnitřek': etapa(6),
-  'Krycí deska, sokl, bok, záda, lišta, sedák, opěrák, vlastní deska': etapa(6),
-  'Společný díl: od kusu do kusu, přesah, tloušťka, konce soklu': etapa(6),
-  'Pracovní deska, přesahy, výřezy': etapa(6),
-  'Rohy pracovní desky': etapa(6),
-  'Pracovní deska na jediné skříňce': etapa(6),
-  'Materiál společného dílu': etapa(6),
-  'Spoj na pokos, na tupo, v řadě': etapa(6),
-  'Trouba, mikrovlnka, kompaktní, ohřev, kávovar, myčka, lednice': fn(
-    'vestavby',
-    ...['trouba', 'mikro', 'kompakt', 'ohrev', 'kavovar', 'mycka', 'lednice'],
-  ),
-  'Čelo na spotřebič': fn('vestavby', 'integr'),
-  'Varná deska, dřez, umyvadlo': etapa(6),
-  'Digestoř (`appliance.placeHood`)': etapa(6),
-  'Název, výkres atypu, výpisy, uložit, rozpustit': etapa(6),
+  ...SESTAVA,
 };
 
 /** Řádky tabulek „Funkce | Dnes | V novém panelu | E“ oddílu 2. */
@@ -377,6 +364,12 @@ describe(T, () => {
     for (const p of Array.isArray(entry) ? (entry as readonly Place[]) : [entry as Place]) {
       if (p.novy) {
         expect(newRig(NewPanel, p.novy)).toEqual(expect.arrayContaining([...p.ids]));
+        continue;
+      }
+      if (p.sestava) {
+        const rig = asmRig(AssemblyMenu);
+        rig.show(p.sestava, p.tab ?? 'pridat', p.page ?? null);
+        expect(rig.ids()).toEqual(expect.arrayContaining([...p.ids]));
         continue;
       }
       const rig = menuRig(MenuPanel, p.kus);

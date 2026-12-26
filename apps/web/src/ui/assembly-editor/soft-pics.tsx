@@ -8,6 +8,7 @@ import {
   ghostBox,
   itemsOfAssembly,
   toLocal,
+  worktopsOfAssembly,
   type AssemblyView,
   type AxisBox,
   type FurnitureAssembly,
@@ -19,6 +20,7 @@ import {
 } from '@bim-light/core';
 import { flag } from '../../flags.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
+import { hoodsOver, itemsOnTop } from '../cabinet-menu/assembly/deck.ts';
 import { flat, type AssemblyViewKind } from './assembly-pics.tsx';
 
 export interface SoftShape {
@@ -63,11 +65,17 @@ export function softShapes(m: Model, a: FurnitureAssembly, v: AssemblyView): Sof
   return out;
 }
 
+/** Díly sestavy, k nim věci na pracovní desce a digestoř nad ní. */
+function partsIn(m: Model, a: FurnitureAssembly): Item[] {
+  const deck = worktopsOfAssembly(m, a).flatMap((w) => [...itemsOnTop(m, w), ...hoodsOver(m, w)]);
+  return [...new Set([...itemsOfAssembly(m, a), ...deck])];
+}
+
 function compute(m: Model, a: FurnitureAssembly, v: AssemblyView): SoftShape[] {
   const axis = assemblyAxis(m, a);
   const floor = m.storeys[a.storeyId]?.elevation ?? 0;
   if (!axis) return [];
-  return itemsOfAssembly(m, a).flatMap((it) => {
+  return partsIn(m, a).flatMap((it) => {
     const g = ghostBox(m, it);
     if (!g) return [];
     const rings = [g.back, g.front].map((r) => r.map((p) => ({ ...toLocal(axis, p), z: p.z - floor })));
@@ -114,6 +122,8 @@ export function softAt(
     return (r.x1 - r.x0) * (r.z1 - r.z0);
   };
   const hits = list.filter((q) => {
+    // Digestoř stojí sama, v tomhle editoru se nevybírá.
+    if (!faceOf(q.it) && !betweenOf(q.it)) return false;
     const r = flat(q.box, kind);
     return (
       inCut(q, kind, cut) && !(covered && isBehind(q.it)) && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1

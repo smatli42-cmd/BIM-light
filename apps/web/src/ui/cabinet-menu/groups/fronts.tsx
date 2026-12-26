@@ -21,7 +21,7 @@ const FRONTS_OWN = 'Tohle čelo je nezávislé na přihrádkách. Nastavuje se v
 const ownFront = (x: MenuCtx) => !!frontsAt(x.c)?.[0]?.fronts;
 
 /** Obrázek k výběru přihrádky, jen když je z čeho vybírat. */
-const PickSpace = ({ x, mode }: { x: MenuCtx; mode: 'in' | 'front' }) =>
+export const PickSpace = ({ x, mode }: { x: MenuCtx; mode: 'in' | 'front' }) =>
   leavesOf(x.c).length > 1 ? <SpacePicker ctx={x} mode={mode} /> : null;
 
 export function FrontPage({ x }: { x: MenuCtx }) {

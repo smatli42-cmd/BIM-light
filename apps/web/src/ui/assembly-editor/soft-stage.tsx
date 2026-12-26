@@ -32,7 +32,9 @@ export function softUnfold(
   const kind = itemPickKind(s.model, it);
   if (kind === 'mezi') return { kind: 'row', key: it.id, c };
   const face = faceOf(it);
-  return kind === 'panel' && face && main !== '3d' ? { kind: 'face', face, key: it.id, c } : null;
+  // Varná deska a dřez: pracovní deska shora, kde jdou číst odstupy od hran.
+  const flat = kind === 'panel' || (!!face && 'worktop' in face.host);
+  return flat && face && main !== '3d' ? { kind: 'face', face, key: it.id, c } : null;
 }
 
 /** Klik na malý pohled kresbu vybraného panelu schová, dokud se výběr nezmění; nástroj v ruce ji drží. */

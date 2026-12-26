@@ -1,0 +1,76 @@
+/* Panel sestavy (menu nábytku, etapa 6): řádky s křížkem, půdorys desky s rohy, míry pod řádkem. */
+.cm-polozka {
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-sm);
+}
+.cm-polozka > .cm-rad {
+  flex: 1;
+  min-width: 0;
+}
+.cab-r7-panel .cm-rad[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+.cab-r7-panel .cm-polozka > .cm-rad {
+  grid-template-columns: 4.2rem 1fr;
+}
+.cm-polozka + .cm-polozka {
+  border-top: 1px solid var(--line);
+}
+.cm-deska {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.cm-deska .kus {
+  fill: var(--surface-2);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.cm-deska .roh {
+  cursor: pointer;
+}
+.cm-deska .roh circle {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+.cm-deska .roh.obly circle {
+  stroke: var(--accent);
+}
+.cm-deska .roh.on circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.cm-deska .roh text {
+  fill: var(--ink);
+  font-size: var(--fs-pic-l);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.cm-deska .roh.on text {
+  fill: var(--accent-ink);
+}
+.cm-spoj {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+.cm-spoj + .cm-spoj {
+  margin-top: 0.5rem;
+}
+.cm-vyrez {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cm-vyrez h4 {
+  margin: 0;
+  font-weight: 600;
+}
+.cm-sipky {
+  margin-top: 0.5rem;
+}

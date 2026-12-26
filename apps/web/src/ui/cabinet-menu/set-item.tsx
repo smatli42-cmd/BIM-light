@@ -75,7 +75,7 @@ const EDGES = [
   ['bottom', 'Zespodu'],
 ] as const;
 
-function Edges({ x, it, mount }: OnFace) {
+export function Edges({ x, it, mount }: OnFace) {
   const e = faceEdges(x.s.model, it, mount);
   if (!e) return null;
   // Příkaz bere jednu vodorovnou a jednu svislou vzdálenost; druhý směr zůstane, jak je.

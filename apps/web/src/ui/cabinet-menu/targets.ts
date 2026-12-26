@@ -11,6 +11,7 @@ import { FRONT_TARGETS } from './targets-fronts.ts';
 import { PLACE_TARGETS } from './targets-place.ts';
 import { INSIDE_TARGETS } from './targets-inside.ts';
 import { JOB_TARGETS } from './targets-job.ts';
+import { WORKTOP_TARGETS } from './targets-worktop.ts';
 
 export type Ctx = Pick<MenuCtx, 's' | 'c'>;
 
@@ -40,6 +41,7 @@ export const TARGETS: Targets = {
   ...BOARD_TARGETS,
   ...JOB_TARGETS,
   ...PLACE_TARGETS,
+  ...WORKTOP_TARGETS,
   ohyb: page('ohyby'),
   lamely: page('ohyby'),
   listaD: page('profil'),

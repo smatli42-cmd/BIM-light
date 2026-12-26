@@ -7,12 +7,17 @@ import { svgToPng } from '../../ai/svg-png.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Pole „Změnit slovy“: text pošle AI se skříní; okno AI ukáže náhled změny k Potvrdit / Zahodit. */
-export function AskWords({ s, c }: { s: Session; c: Cabinet }) {
+export const AskWords = ({ s, c }: { s: Session; c: Cabinet }) => (
+  <AskForm s={s} who={`Skříň ${c.mark} (id ${c.id})`} example="dvířka na dvě poloviny, 3 police" />
+);
+
+/** Totéž pro cokoli: `who` = označení a id věci, které AI změní. */
+export function AskForm({ s, who, example }: { s: Session; who: string; example: string }) {
   const [text, setText] = useState('');
   const send = () => {
     const t = text.trim();
     if (!t) return;
-    void askAi(s, `Skříň ${c.mark} (id ${c.id}): ${t}`, { toPng: svgToPng });
+    void askAi(s, `${who}: ${t}`, { toPng: svgToPng });
     aiState(s).request++;
     setText('');
     s.changed();
@@ -31,7 +36,7 @@ export function AskWords({ s, c }: { s: Session; c: Cabinet }) {
           id="cp-ask"
           data-testid="cp-ask"
           rows={1}
-          placeholder="dvířka na dvě poloviny, 3 police"
+          placeholder={example}
           value={text}
           onInput={(e) => setText(e.currentTarget.value)}
           onKeyDown={(e) => {

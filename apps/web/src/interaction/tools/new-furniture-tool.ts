@@ -11,6 +11,7 @@ import {
   setNewFurniture,
   type Where,
 } from '../../session/new-furniture.ts';
+import { openAssemblyEditor } from '../../session/assembly-editor.ts';
 import { openCabinetEditor } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { ghostTempViews, ghostWidthView } from '../furniture-temp.ts';
@@ -29,6 +30,28 @@ function circleIn(box: readonly Vec2[]): Vec2[] {
     const q = (i * 2 * Math.PI) / CIRCLE;
     return { x: mid.x + r * Math.cos(q), y: mid.y + r * Math.sin(q) };
   });
+}
+
+/** Obal nového kusu od levého předního rohu; řada skříněk (linka) má obal všech – v návrhu stojí nenatočená v počátku. */
+function wholeSize(made: readonly Cabinet[]): PieceSize & { elevation: number } {
+  const all = made.map((c) => {
+    const k = cabinetBox(c);
+    const one = made.length === 1;
+    const [x, y] = one ? [0, 0] : [c.position.x, c.position.y];
+    return {
+      x: x + k.x + k.dx,
+      y: y + k.y + k.dy,
+      z0: c.elevation,
+      z1: c.elevation + (one ? k.dz : k.z + k.dz),
+    };
+  });
+  const elevation = Math.min(...all.map((q) => q.z0));
+  return {
+    width: Math.max(...all.map((q) => q.x)),
+    depth: Math.max(...all.map((q) => q.y)),
+    height: Math.max(...all.map((q) => q.z1)) - elevation,
+    elevation,
+  };
 }
 
 export class NewFurnitureTool implements Tool {
@@ -53,11 +76,8 @@ export class NewFurnitureTool implements Tool {
     const key = JSON.stringify(cmd);
     if (this.built?.key === key && this.built.model === this.s.model) return this.built.size;
     const m = this.s.editor.preview(cmd.name, cmd.params);
-    const made = m && Object.values(m.cabinets).find((c: Cabinet) => !this.s.model.cabinets[c.id]);
-    const k = made && cabinetBox(made);
-    const size = made &&
-      k && { width: k.x + k.dx, depth: k.y + k.dy, height: k.dz, elevation: made.elevation };
-    this.built = { key, model: this.s.model, size: size || null };
+    const made = m ? Object.values(m.cabinets).filter((c) => !this.s.model.cabinets[c.id]) : [];
+    this.built = { key, model: this.s.model, size: made.length ? wholeSize(made) : null };
     return this.built.size;
   }
 
@@ -77,7 +97,8 @@ export class NewFurnitureTool implements Tool {
     if (!id || p.shift) return;
     setNewFurniture(this.s, { piece: null });
     this.s.setTool('select');
-    openCabinetEditor(this.s, id);
+    if (this.s.model.furnitureAssemblies[id]) openAssemblyEditor(this.s, id);
+    else openCabinetEditor(this.s, id);
   }
 
   move(p: PointerInfo) {

@@ -27,12 +27,13 @@ async function openAssembly(page: Page) {
   await page.evaluate(() => window.__bim!.setView(0.15, 100, 600));
   await clickAt(page, 1500, 2700);
   await page.getByTestId('assembly-editor-open').click();
-  await expect(page.getByTestId('assembly-panel')).toBeVisible();
+  await expect(page.getByTestId('assembly-menu')).toBeVisible();
 }
 
 /** Editor levého modulu té sestavy. */
 async function openEditor(page: Page) {
   await openAssembly(page);
+  await tap(page, 'cm-group-kusy');
   await page.locator('[data-testid^="asm-row-"]').first().click();
   await page.getByTestId('asm-open-piece').click();
   await expect(page.getByTestId('cabinet-menu')).toBeVisible();
@@ -129,9 +130,9 @@ test(`${T} 6.4: sedák klikem do mezery převezme šířku, výška sedu je pole
   await expect(row).toHaveAttribute('data-place', /"between"/);
   await shot(page, 'sedak-nahled');
   // Sedák patří sestavě: dlaždice otevřela její editor.
-  await expect(page.getByTestId('assembly-panel')).toBeVisible();
+  await expect(page.getByTestId('assembly-menu')).toBeVisible();
   await click(page, p);
-  await expect(page.getByTestId('asm-soft-title')).toHaveText('Sedák mezi skříněmi');
+  await expect(page.getByTestId('cm-title')).toHaveText('Sedák mezi skříněmi');
   await expect(page.getByTestId('cm-item-width')).toHaveValue('896');
   await expect(page.getByTestId('cm-item-level')).toHaveValue('420');
   await shot(page, 'sedak-mezi');
@@ -228,10 +229,11 @@ test(`${N} 1, 5: editor sestavy – výběr polštáře klikem, panel na stěnu 
   await shot(page, 'sestava');
   // Klik na polštář na dvířkách pravého modulu.
   await page.getByTestId('asm-stage-front').getByTestId('asm-soft-pic').nth(5).click();
-  await expect(page.getByTestId('asm-detail-soft')).toBeVisible();
+  await expect(page.getByTestId('cm-item-pattern')).toBeVisible();
   await shot(page, 'sestava-panel');
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('asm-detail-soft')).toHaveCount(0);
+  await expect(page.getByTestId('cm-unpick')).toHaveCount(0);
+  await tap(page, 'cm-group-calouneni');
   await tap(page, 'asm-soft-panelZed');
   const face = page.getByTestId('cab-face-stage');
   await expect(face).toBeVisible();
@@ -242,12 +244,13 @@ test(`${N} 1, 5: editor sestavy – výběr polštáře klikem, panel na stěnu 
   const n = (await items(page)).length;
   await click(page, p);
   await expect.poll(async () => (await items(page)).length).toBe(n + 1);
-  await expect(page.getByTestId('asm-soft-title')).toHaveText('Čalouněný panel');
+  await expect(page.getByTestId('cm-title')).toHaveText('Čalouněný panel');
   await shot(page, 'sestava-stena');
   await page.keyboard.press('Delete');
   await expect.poll(async () => (await items(page)).length).toBe(n);
   await tap(page, 'asm-small-3d');
   await expect(page.getByTestId('asm-stage').locator('canvas').first()).toBeVisible();
+  await tap(page, 'cm-group-calouneni');
   await tap(page, 'asm-soft-calPanel');
   await shot(page, 'sestava-3d');
 });
