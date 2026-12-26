@@ -7,6 +7,7 @@ import {
   frontFields,
   handleInfo,
   isLookFront,
+  slopeOf,
   type Id,
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
@@ -183,5 +184,22 @@ describe(`${M}: sestava`, () => {
     const items = Object.values(r.s.model.items);
     expect(items).toHaveLength(1);
     expect(JSON.stringify(r.s.model.itemTypes[items[0]?.typeId ?? '']?.source)).toContain('handleBar');
+  });
+});
+
+describe(`${M}: lišty a šikmina`, () => {
+  it(`${M}: Zaklopit deskou svítí jen se šikminou, bez ní klik model nemění`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'listy');
+    const on = () => byId(r.root, 'cm-fn-zaklop').getAttribute('aria-pressed') === 'true';
+    const before = r.c();
+    expect(on()).toBe(false);
+    r.click('cm-fn-zaklop');
+    expect(r.c()).toBe(before);
+    r.click('cm-fn-sikRuc');
+    expect(on()).toBe(slopeOf(r.c()).cover);
+    r.click('cm-fn-zaklop');
+    expect(on()).toBe(slopeOf(r.c()).cover);
+    expect(r.c()).not.toBe(before);
   });
 });

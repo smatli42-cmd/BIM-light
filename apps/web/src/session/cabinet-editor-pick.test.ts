@@ -1,6 +1,6 @@
 // Výběr v editoru skříně (připomínka uživatele 2026-12-11 / 6): klik vybere kteroukoli část v kterémkoli
 // pohledu, opakovaný klik prochází dílce pod kurzorem, Ctrl / Shift přidá nebo ubere část.
-import { cabinetFrame, editorSpaceRects, toPlan, type Id } from '@bim-light/core';
+import { cabinetFrame, cabinetRails, editorSpaceRects, toPlan, viewMap, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickedBoardsOf, pickedSpacesOf, pickSpaces } from './cabinet-board.ts';
 import { editorPick } from './cabinet-editor-pick.ts';
@@ -67,5 +67,22 @@ describe('připomínka uživatele 2026-12-11 / 6 – výběr v editoru', () => {
     editorPick(s, id, 'plan', p, false, 1);
     const b = c.boards.find((x) => x.id === pickedBoardsOf(id)[0]);
     expect(b?.gen).toBe('side-l');
+  });
+
+  it('maketa-menu-nabytku 2: klik na šatní tyč ji v menu nábytku vybere hned, bez přepínače až po přihrádce', () => {
+    const { s, id } = setup();
+    s.run('cabinet.setRails', { cabinetId: id, path: [1], rails: [{ id: 't1', kind: 'fixed' }] });
+    const c = s.model.cabinets[id]!;
+    const rail = cabinetRails(c)[0]!;
+    const { box } = rail;
+    const at = viewMap(s.model, c, 'front').to({ x: box.x + box.dx / 3, y: box.z + box.dz / 2 });
+    editorPick(s, id, 'front', at, false, 1, null, true);
+    expect(pickedBoardsOf(id)).toEqual([rail.id]);
+    editorPick(s, id, 'front', at, false, 1, null, true);
+    expect(pickedBoardsOf(id)).not.toContain(rail.id);
+    pickSpaces(s, id, []);
+    editorPick(s, id, 'front', at, false, 1);
+    expect(pickedBoardsOf(id)).toEqual([]);
+    expect(pickedSpacesOf(id)).toEqual([[1]]);
   });
 });

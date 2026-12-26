@@ -85,6 +85,9 @@ const slope = (on: (x: Ctx) => boolean, run: (x: Ctx) => void): Target => ({
 });
 const setSlope = ({ s, c }: Ctx, p: object) => s.run('cabinet.setSlope', { cabinetId: c.id, ...p });
 
+/** Šikmina, kterou jde zaklopit: ruční, nebo ze střechy nad skříní. */
+const hasSlope = ({ s, c }: Ctx) => !!slopeOf(c).manual || !!slopeFromRoof(s.model, c);
+
 export const BODY_TARGETS: Targets = {
   ohyb: page('ohyby'),
   lamely: page('lamely'),
@@ -118,7 +121,10 @@ export const BODY_TARGETS: Targets = {
     (x) => setSlope(x, { lock: !slopeOf(x.c).manual }),
   ),
   zaklop: slope(
-    ({ c }) => slopeOf(c).cover,
-    (x) => setSlope(x, { cover: !slopeOf(x.c).cover }),
+    (x) => slopeOf(x.c).cover && hasSlope(x),
+    (x) => {
+      if (hasSlope(x)) return void setSlope(x, { cover: !slopeOf(x.c).cover });
+      x.s.toast('Skříň zatím nemá šikminu. Zadejte ji dlaždicí Ruční šikmina.');
+    },
   ),
 };

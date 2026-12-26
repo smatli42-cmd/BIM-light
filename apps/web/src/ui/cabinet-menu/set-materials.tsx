@@ -57,7 +57,7 @@ function Common({ x: { s, c } }: { x: MenuCtx }) {
             key={key}
             m={s.model}
             label={label}
-            {...(note && { note })}
+            {...(note && { hint: note })}
             testid={`cm-mat-${key}`}
             value={c.roles[roles[0] as BoardRole]?.materialId ?? null}
             on={(materialId: Id | null) => setRoles(s, c, roles, 'Materiál skříně', { materialId })}

@@ -73,7 +73,7 @@ export function SlidingPage({ x: { s, c } }: { x: MenuCtx }) {
           </Act>
         </>
       ) : (
-        <Act full testid="cm-sliding-on" run={() => set({})}>
+        <Act full main testid="cm-sliding-on" run={() => set({})}>
           Nasadit na skříň
         </Act>
       )}

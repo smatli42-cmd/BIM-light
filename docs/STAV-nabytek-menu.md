@@ -123,6 +123,48 @@ Ukázka `?ukazka=linka&flags=nabytek-menu`. Formát dat beze změny (175).
 | Přihrádka: spotřebič, nika, čelo | Vestavby po výběru skříňky |
 | Uložit atyp, Rozpustit, Výkres atypu, Legenda, 3D | Nastavit (hlava editoru zůstala beze změny) |
 
+## Etapa 5 (26. 12. 2026): čela, vzhled, úchytky, tvary, sokl, lišty, materiály a výkres
+
+Ukázka `?ukazka=menu-cela&flags=nabytek-menu`. Formát dat beze změny (175). V soupisu už nic nečeká na etapu 5.
+
+- **Vzhled čel a úchytky z jednoho místa:** `cabinet-menu/look.ts` (na která čela změna působí) a `groups/look.tsx`,
+  `handles.tsx` (obsah); stejné tělo má skříň i sestava (`assembly/look-pages.tsx`). Rozsah *Použít na* `session/look-scope.ts`.
+- **Nové příkazy:** `cabinet.setFrontLook` (čelo, skříň i sestava naráz), `cabinet.setDrawerHeight` (mm, součet sedí),
+  `cabinet.createDrawingSheet` (výkres skříně na list). Rozšířené: `setPlinth setback`, `setUnderside front / rear / side`,
+  `setRails template`, `setViewChains cabinetId`, `frontStyle.delete detach`; dotaz `cabinet.spaces` › drawerFaces.
+- **Stránky:** `groups/` plinth, underside, strips, profile-around, profile-path, bent, slats, sliding, front-fields;
+  `set-rail.tsx`, `set-materials.tsx`, `set-drawing.tsx`. Obarvit klikáním `session/cabinet-paint-tool.ts`.
+
+### Celý starý panel a paleta → nové menu (připravenost k zapnutí)
+
+Prošel jsem starý panel, vlastnosti výběru, paletu a editor sestavy. Žádný příkaz není jen ve starém panelu. Stůl, předmět
+a sestavu popisují tabulky u etap 4 a 6, vybranou desku tabulka u etapy 3.
+
+| Dosud | V novém menu |
+| --- | --- |
+| **Skříň:** Rozměry | Nastavit nahoře (bez šikmého obrázku, kus je vidět v kresbě) |
+| Vnitřek: přihrádek vedle sebe, police, tyč, příčka, sloučit | Vnitřek (*Víc naráz*, *Srovnat*, *Sloučit*); počet polic v Nastavit přihrádku |
+| Upřesnit: světlost, rovnoměrná, délka zásuvek, tyče, spotřebič | Nastavit přihrádku; Čela; Vestavby |
+| Čela: šest druhů, počet zásuvek, posuvné dveře | Čela; Posuvné dveře |
+| Jak dvířka kryjí bok; styl a jeho úprava; prosklení | Vzhled čel (prosklení = styl Se sklem nebo Celoskleněné) |
+| Úchytka, její poloha a odstupy | Úchytky |
+| Čela nezávisle, velikost, rozdělit, sloučit, hlášky | Čela; Nastavit čelo |
+| Sokl: druh, výška, nožky (vše z „Upřesnit“), Opravit | Sokl a nohy; hlášky nahoře v panelu |
+| Dolištování, Dotáhnout | Lišty a šikmina |
+| Podrobnosti: šikmina, poloha, označení | Lišty a šikmina; Nastavit › Označení a poloha |
+| Podrobnosti: lišty z profilu, ohýbané desky, lamely | Lišty, Sokl (kolem korpusu); Desky a tvary |
+| Podrobnosti: kování (součet) | Nastavit › Výpisy › Kování |
+| Materiály, tloušťky, hrany, paleta dekorů s cílem | Nastavit › Materiály, *Dekory z knihovny*, *Obarvit klikáním* |
+| Šablona, Změnit slovy, uložit atyp, legenda, 3D | Šablony a atypy; Nastavit |
+| Tyč: druh, výšky, profil | Nastavit tyč |
+| Nožka | Nastavit nožky (stejná pole jako Sokl a nohy) |
+| Paleta: Shift + klik ubírá po jedné | koš, počítadla + / − a Sloučit (bez Shiftu) |
+| Paleta: madlo dalším klikem mění rozteč | Úchytky › Míry, řada roztečí |
+| Paleta: otvor, rozdělit, deska na ploše | Desky a tvary |
+| Paleta: zdvojit, kóta, obnovit kóty, zámek, smazat | Desky a tvary; Nastavit › Kóty a výkres; zámek a koš u dílce |
+| **Lavice, pult:** skupiny skříně | tytéž skupiny, navíc míry sedu a pultu nahoře v Nastavit |
+| **Volná deska, police:** skupiny skříně psaly „nemá korpus“ | jen skupiny, které na desku jdou |
+
 ### Jak přidat další etapu
 
 1. Funkce už v katalogu je; dokud nemá cíl, panel ji neukáže. Přidej cíl do `targets-*.ts`.
@@ -130,7 +172,7 @@ Ukázka `?ukazka=linka&flags=nabytek-menu`. Formát dat beze změny (175).
 3. V `soupis.test.tsx` vyměň `etapa(n)` za místo v panelu.
 
 Čísla etap jsou podle nového pořadí (2 = umístění dílů a čalouněný panel, 3 = čalounění a doplňky, 4 = nový kus
-a stoly). *Výkres atypu* a *Kóty skříní po dílcích* se podle `docs/kontrola-menu.md` 5 nevracejí.
+a stoly).
 
 ## Rozhodl Code (k potvrzení)
 
@@ -240,9 +282,25 @@ Etapa 6:
 - **E6-7 Nový spoj v řadě** přijde do půlky nejdelšího kusu desky, míra se přepíše.
 - **E6-8 Digestoř** stojí sama (není svázaná s varnou deskou) a v kresbě se nevybírá; výšku nad deskou a smazání má
   ve Vestavbách. Narazí-li do horní skříňky, panel to řekne a nabídne ji smazat.
-- **E6-9 Vzhled čel, Úchytky, Díly z AI** v sestavě: seznam kusů, klik otevře kus na správné stránce. Podobu dá etapa 5.
+- **E6-9** Neplatí, skutečný obsah dala etapa 5 (E5-9).
 - **E6-10 Materiály sestavy** platí pro všechny kusy najednou; jiný dekor jednoho kusu se nastaví v jeho editoru.
 - **E6-11** Bod 17 už neplatí: Kuchyňská linka a Šatní stěna v přehledu jsou.
+
+Etapa 5:
+
+- **E5-1 Výkres samotné skříně a Kóty po dílcích jsou zpět.** `docs/kontrola-menu.md` 5 bod 2 je zrušil, schválená maketa je
+  chce. Kóty po dílcích platí pro všechny pohledy výkresu skříně.
+- **E5-2 Použít na:** bez výběru *Všechna čela*, s vybraným čelem *Jen vybrané*. Ruční volba platí do změny výběru.
+- **E5-3 Výška zásuvky:** zbytek vezme spodní, u spodní si ho rozdělí ostatní. Pod 80 mm program odmítne.
+- **E5-4 Vypnutí nezávislých čel** se neptá, hláška připomene Zpět.
+- **E5-5 Ohyb jen části hrany** se zadává v mm od rohu, ne poměrem.
+- **E5-6 Lišta** zapne 50 mm, druhý klik ji odebere. Profilovaný sokl a římsa: druhý klik profil jen vybere.
+- **E5-7 Obarvit klikáním** drží dekor v ruce, dokud ho Esc nebo odchod ze stránky neodloží.
+- **E5-8 Jen ke čtení** je spára čel 3 mm a délka výsuvné tyče (program je počítá). Povrch tyče, materiál kování a zapuštění
+  výplně data nemají, proto v menu nejsou; chtěly by změnu formátu.
+- **E5-9 Sestava:** vzhled a úchytky bez výběru mění celou sestavu, vybrané kusy jen sebe. Díl z AI se položí na kterýkoli kus;
+  u vybraného dílu *Vyměnit* jen jeho, nebo všechny stejné.
+- **E5-10 Prosklení bez stylu** (starší skříně) zůstává upravit, nové jde jen stylem.
 
 ## Maketa × program (1366 × 768)
 
@@ -270,7 +328,7 @@ Etapa 6:
 | Stůl: Nastavit | shoda | navíc Zámky a smazané díly (dnes je stůl má) |
 | Stůl: Nastavit nohu a lub | podle stylu makety | maketa je nekreslí; přepínač, dlaždice a pole jako na ostatních stránkách, snímek [nohy-stolu.png](navrh-menu-nabytku/nohy-stolu.png) |
 | Lavice, pult, volná deska, židle: Nastavit | podle stylu makety | maketa je nekreslí, stejné prvky jako u skříně a stolu |
-| Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty | dnešní pole v nové kostře | podobu z makety dostanou etapy 5 a 6 |
+| Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty | shoda | viz tabulky etap 5 a 6 |
 | Šablony a atypy | shoda | – |
 
 Etapa 2 (snímky `menu-nabytku-e2/` ve složce poznámek):
@@ -304,7 +362,7 @@ Etapa 3 (snímky vedle sebe `menu-nabytku-e3/vedle-*.png` ve složce poznámek):
 | Výřezy desky, Tvar a hrany | podle stylu makety | maketa je nekreslí |
 | Doplňky: Na desku zespodu, Na čelo a bok | shoda | vybraná deska skryje, co na ni nejde; navíc konzole od AI |
 | Nastavit háčky, lištu, konzoli | podle stylu makety | maketa je nekreslí; stejná pole jako dosud |
-| Sokl a nohy: Kolečka, Viditelné nožky | shoda | vlastní řada *Pod dno místo soklu*; zbytek skupiny je v dnešní podobě |
+| Sokl a nohy: Kolečka, Viditelné nožky | shoda | vlastní řada *Pod dno místo soklu*; zbytek skupiny viz etapa 5 |
 
 Etapa 6 (snímky `menu-nabytku-e6/` ve složce poznámek):
 
@@ -320,3 +378,19 @@ Etapa 6 (snímky `menu-nabytku-e6/` ve složce poznámek):
 | Vestavby: Do přihrádky, Pracovní deska a na ni | shoda | navíc seznam skříněk a vložených věcí s × |
 | Nastavit sestavu: Rozměry, pět řádků, Změnit slovy, Rozpustit | shoda | hloubka je hloubka skříněk (E6-1) |
 | Nastavit kus, novou skříňku, varnou desku, digestoř | podle stylu makety | maketa je nekreslí |
+
+Etapa 5 (snímky vedle sebe `menu-nabytku-e5/vedle-*.png` ve složce poznámek):
+
+| Co v maketě | Program | Důvod rozdílu |
+| --- | --- | --- |
+| Čela: dvířka, zásuvky stejné a různé, výplň, otevřená | shoda | Výklop a sklopná dvířka přidá etapa 7 |
+| Vzhled čel: styly, usazení, míry stylu | shoda, navíc *Použít na* | rozsah chce akceptační list; místo zapuštění tloušťka výplně |
+| Úchytky: druh, kde na čele, odstup a rozteč | shoda, navíc *Vrátit výchozí místo* | starý panel to uměl; díly z AI se ukážou, až v projektu jsou |
+| Posuvné dveře | shoda; křídla a koleje se ukážou po nasazení | klik na obrázek dveře rovnou nasadí |
+| Tyč: profily, druh, poloha | shoda bez řádku Povrch | tyč povrch v datech nemá |
+| Sokl a nohy | shoda | soustružené nohy a podnož z AI jsou etapa 7 |
+| Lišty a šikmina | shoda | *Zaklopit* svítí, jen když šikmina je |
+| Desky a tvary | shoda | – |
+| Materiály: vzorek, název, Změnit; tloušťky; rozpětí polic | shoda bez Kování | Obarvit klikáním a Hrany jsou rovnou na stránce, ne za tlačítkem |
+| Kóty a výkres | shoda, 3D jsou dvě dlaždice | celý kus a otevřená skříň |
+| Sestava: vzhled, úchytky, díly z AI | shoda, navíc tlačítka kusů | výběr kusu bez kreslení |

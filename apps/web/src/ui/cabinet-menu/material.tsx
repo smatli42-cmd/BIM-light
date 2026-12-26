@@ -13,11 +13,13 @@ import { RoleFields } from '../cabinet/CabinetBoards.tsx';
 import { More } from '../cabinet-panel/fields.tsx';
 import type { MenuCtx } from './ctx.ts';
 
-/** Řádek materiálu: vzorek, název, výběr z materiálů projektu. */
+/** Řádek materiálu podle makety: vzorek, název, materiál a Změnit. Výběr je průhledný přes celý řádek, otevře ho jeden klik. */
 export function MatRow(p: {
   m: Model;
   label: string;
   note?: string;
+  /** Nápověda po najetí. */
+  hint?: string;
   testid: string;
   value: Id | null;
   on: (id: Id | null) => void;
@@ -25,13 +27,16 @@ export function MatRow(p: {
   const mats = Object.values(p.m.materials).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   const color = p.value ? p.m.materials[p.value]?.color : undefined;
   return (
-    <label class="cp-mat">
-      <span class="cp-swatch" style={color ? { background: color } : undefined} />
-      <span class="cp-mn">
+    <label class="cm-mat" title={p.hint}>
+      <i style={color ? { background: color } : undefined} />
+      <span>
         {p.label}
+        <small>{(p.value && p.m.materials[p.value]?.name) || 'bez materiálu'}</small>
         {p.note && <small>{p.note}</small>}
       </span>
+      <em>Změnit</em>
       <select
+        aria-label={`${p.label}: materiál`}
         data-testid={p.testid}
         value={p.value ?? ''}
         onChange={(e) => p.on((e.currentTarget.value || null) as Id | null)}
@@ -53,7 +58,7 @@ export const RoleMaterial = (p: { x: MenuCtx; role: BoardRole; label: string; no
     <MatRow
       m={s.model}
       label={p.label}
-      {...(p.note && { note: p.note })}
+      {...(p.note && { hint: p.note })}
       testid={`cm-mat-${p.role}`}
       value={c.roles[p.role]?.materialId ?? null}
       on={(materialId) => s.run('cabinet.setRole', { cabinetId: c.id, role: p.role, materialId })}

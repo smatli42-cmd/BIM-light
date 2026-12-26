@@ -146,7 +146,7 @@ export const FN = {
   policeL: f('Deska vlevo'),
   policePr: f('Deska vpravo'),
   policeObe: f('Deska na obě strany'),
-  kota: f('Kóta'),
+  kota: f('Přidat kótu'),
   calDeska: f('Celá deska', 'bok, dvířka, sedák'),
   calPanel: f('Panel', 'kus s vlastní mírou'),
   sedakMezi: f('Sedák mezi skříně'),

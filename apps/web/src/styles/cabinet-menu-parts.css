@@ -185,6 +185,12 @@
   border-color: var(--accent);
   background: var(--accent-soft);
 }
+.cab-r7-panel .cm-b.hlavni {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
 .cab-r7-panel .cm-b.ful {
   width: 100%;
   padding: 0 0.3rem;
@@ -281,6 +287,21 @@
 }
 .cab-r7-panel .cm-mat:hover {
   background: var(--hover);
+}
+.cab-r7-panel label.cm-mat {
+  position: relative;
+  cursor: pointer;
+}
+.cab-r7-panel label.cm-mat:focus-within {
+  outline: 2px solid var(--accent);
+}
+.cab-r7-panel label.cm-mat > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 .cm-mat i {
   width: 3rem;

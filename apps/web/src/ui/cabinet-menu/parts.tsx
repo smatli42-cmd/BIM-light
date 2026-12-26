@@ -132,13 +132,15 @@ export const Note = ({ children }: { children: ComponentChildren }) => <p class=
 export const Act = (p: {
   testid: string;
   full?: boolean;
+  /** Hlavní krok stránky (plná barva). */
+  main?: boolean;
   on?: boolean;
   run: () => void;
   children: ComponentChildren;
 }) => (
   <button
     type="button"
-    class={`cp-b cm-b${p.full ? ' ful' : ''}`}
+    class={`cp-b cm-b${p.full ? ' ful' : ''}${p.main ? ' hlavni' : ''}`}
     data-testid={p.testid}
     aria-pressed={p.on}
     onClick={p.run}

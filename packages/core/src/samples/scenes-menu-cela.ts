@@ -50,7 +50,7 @@ export const MENU_FRONTS_SCENE: Sample = {
   description:
     'Šatní skříň A1 (rámová čela, zásuvky různých výšek, tyč z jeklu, sokl ustoupený 60), komoda A2 na šesti nožkách ' +
     'a kuchyňská linka 2 400 mm. Zapni ?flags=nabytek-menu a dvojklikem otevři editor. Zkus: klik na zásuvky a ' +
-    'Čela › výšky zásuvek; klik na dvířka, Vzhled čel › Prosklená a Použít na: Všechna čela; Úchytky › Kde na čele; ' +
+    'Čela › výšky zásuvek; klik na dvířka, Vzhled čel › Se sklem a Použít na: Všechna čela; Úchytky › Kde na čele; ' +
     'klik na tyč a jiný profil; Sokl a nohy › Viditelné nožky; Nastavit › Kóty a výkres › Výkres na list. ' +
     'V editoru linky: Vzhled čel pro celou sestavu nebo jen pro vybraný kus.',
   build(c) {
