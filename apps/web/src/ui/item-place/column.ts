@@ -1,6 +1,14 @@
-// Počet stejných dílů pod sebou (maketa menu nábytku 5: Pod sebou, Rozteč): sloupec se pozná podle téhož typu a osy na
-// téže ploše, takže ho jde měnit i později. Změna = smazat ostatní a rozmístit znovu, jeden krok Zpět.
-import { faceExtent, faceOf, itemsOnFace, type FaceMount, type Item, type Model } from '@bim-light/core';
+// Počet stejných dílů pod sebou (maketa menu nábytku 5: Pod sebou, Rozteč): sloupec se pozná podle téže šablony a osy
+// na téže ploše, takže ho jde měnit i později. Změna = smazat ostatní a rozmístit znovu, jeden krok Zpět.
+import {
+  faceExtent,
+  faceOf,
+  itemsOnFace,
+  sameSource,
+  type FaceMount,
+  type Item,
+  type Model,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 
 /** Mezera, kterou dostane první přidaný díl (mm). */
@@ -18,7 +26,7 @@ const v = (it: Item) => faceOf(it)?.v ?? 0;
 
 export function columnOf(m: Model, it: Item, mount: FaceMount): Column {
   const items = [it, ...itemsOnFace(m, mount, it.id)]
-    .filter((x) => x.typeId === it.typeId && Math.abs((faceOf(x)?.u ?? NaN) - mount.u) < 1)
+    .filter((x) => sameSource(m, x, it) && Math.abs((faceOf(x)?.u ?? NaN) - mount.u) < 1)
     .sort((a, b) => v(b) - v(a));
   const x = faceExtent(m, it, mount);
   const h = x?.h ?? 0;

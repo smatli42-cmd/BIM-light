@@ -7,6 +7,7 @@ import {
   gapsIn,
   cabinetRow,
   pickedItem,
+  twinItem,
   type Cabinet,
   type FaceMount,
   type Id,
@@ -14,10 +15,17 @@ import {
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickedBoardsOf } from '../session/cabinet-board.ts';
-import { placeToolOf, setPlaceTool, type PlaceTool } from '../session/item-place-tool.ts';
+import {
+  draftFace,
+  placeToolOf,
+  setDraftFace,
+  setPlaceTool,
+  type PlaceTool,
+} from '../session/item-place-tool.ts';
 import { Session } from '../session/session.ts';
 import { faceOfBoard } from '../ui/item-place/face-names.ts';
-import { takeAgain, takePart, takeSeat } from '../ui/item-place/take.ts';
+import { takeAgain, takePanel, takePart, takeSeat } from '../ui/item-place/take.ts';
+import { unfoldOf } from '../ui/item-place/unfold.ts';
 import { placeClick, placeHover, placeKey, placePlan } from './item-placer.ts';
 
 const T = 'maketa-menu-nabytku 5';
@@ -46,7 +54,7 @@ function setup() {
     placeHover(s, a, { spot: { host, side: sideOf, u, v, seen: 'both' }, gap: null, tol });
   const picked = () => pickedItem(s.model, pickedBoardsOf(a)[0]) as Item;
   const keys = (...ks: string[]) => ks.forEach((key) => placeKey(s, a, { key }));
-  return { s, a, b, c, side, over, picked, keys };
+  return { s, a, b, c, make, side, over, picked, keys };
 }
 const mountOf = (it: Item) => faceOf(it) as FaceMount;
 
@@ -172,5 +180,68 @@ describe('maketa-menu-nabytku 6.4: sedák a opěrák mezi skříně', () => {
     placeHover(s, a, { spot: null, gap, tol: 0 });
     placeClick(s, a);
     expect(picked().mount).toMatchObject({ pose: 'back', level: 450 });
+  });
+
+  it('maketa-menu-nabytku 6.4: Přesunout do jiné mezery nechá sedáku výšku, odsazení i způsob šířky', () => {
+    const { s, a, c, picked, make } = setup();
+    make(3500);
+    const [first, second] = gapsIn(cabinetRow(s.model, c(a)));
+    takeSeat(s, c(a), 'sedakMezi', 'seat');
+    placeHover(s, a, { spot: null, gap: first ?? null, tol: 0 });
+    placeClick(s, a);
+    const it = picked();
+    if (it.mount?.kind !== 'between') throw new Error('není mezi skříněmi');
+    const mount = { ...it.mount, level: 510, offset: 60 };
+    expect(s.run('item.update', { itemId: it.id, mount }).ok).toBe(true);
+    takeAgain(s, c(a), s.model.items[it.id] as Item);
+    placeHover(s, a, { spot: null, gap: second ?? null, tol: 0 });
+    placeClick(s, a);
+    expect(s.model.items[it.id]?.mount).toEqual({ ...mount, cabinets: second?.cabinets });
+    expect(s.model.items[it.id]?.params['width']).toBe(596);
+  });
+});
+
+describe(`${T}: stav nástroje a změny kolem něj`, () => {
+  it(`${T}: plocha zvolená v jedné skříni neplatí v editoru druhé ani po smazání desky`, () => {
+    const { s, a, b, c, side } = setup();
+    const host = side(a, 'bok levý');
+    setDraftFace(s, a, { host, side: 'left' });
+    expect(draftFace(s, a)).toMatchObject({ host });
+    expect(draftFace(s, b)).toBeNull();
+    takePanel(s, c(a), draftFace(s, a));
+    expect(unfoldOf(s.model, c(a), 'front', false)?.kind).toBe('face');
+    expect(s.run('cabinet.delete', { cabinetId: a }).ok).toBe(true);
+    expect(draftFace(s, a)).toBeNull();
+  });
+
+  it(`${T}: smazání přesouvaného kusu nástroj ukončí a klik nic nezapíše`, () => {
+    const { s, a, c, side, over, picked } = setup();
+    setPlaceTool(s, a, HAND);
+    over(side(a, 'bok pravý'), 'right', 300, 900);
+    placeClick(s, a);
+    const it = picked();
+    takeAgain(s, c(a), it);
+    s.run('item.delete', { itemIds: [it.id] });
+    expect(placePlan(s, a)).toBeNull();
+    over(side(a, 'bok pravý'), 'right', 300, 500);
+    expect(placeToolOf(a)).toBeNull();
+    expect(Object.keys(s.model.items)).toHaveLength(0);
+  });
+
+  it(`${T}: souměrný kus se pozná i po změně potahu jednoho z dvojice a podruhé nevznikne`, () => {
+    const { s, a, side, over, picked } = setup();
+    setPlaceTool(s, a, { ...HAND, params: { ...HAND.params, width: 200 } });
+    over(side(a, 'bok pravý'), 'right', 120, 900, 0);
+    placeClick(s, a);
+    const it = picked();
+    const r = s.run('item.mirrorOnFace', { itemId: it.id });
+    const twin = r.ok ? r.created[0] : undefined;
+    const fabric = Object.keys(s.model.materials).at(-1) as Id;
+    expect(s.run('item.update', { itemId: it.id, materials: { fabric } }).ok).toBe(true);
+    const mine = s.model.items[it.id] as Item;
+    expect(mine.typeId).not.toBe(s.model.items[twin as Id]?.typeId);
+    expect(twinItem(s.model, mine)?.id).toBe(twin);
+    expect(s.run('item.mirrorOnFace', { itemId: it.id }).ok).toBe(false);
+    expect(Object.keys(s.model.items)).toHaveLength(2);
   });
 });

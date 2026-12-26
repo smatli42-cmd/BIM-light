@@ -2,7 +2,15 @@
 // ho přidělá na plochu nebo mezi dvě skříně. Stav drží vzor a míry toho, co je v ruce, zvolenou plochu (Deska
 // a Strana v panelu), kurzor a psaná čísla; jen stav rozhraní, neukládá se. Výpočet místa a příkaz dělá
 // interaction/item-placer.ts – stejně pro čelo, řez, půdorys, 3D i rozvinutou desku.
-import type { BetweenPose, Face, FaceSpot, Id, ItemParams, RowGap } from '@bim-light/core';
+import {
+  faceFrame,
+  type BetweenPose,
+  type Face,
+  type FaceSpot,
+  type Id,
+  type ItemParams,
+  type RowGap,
+} from '@bim-light/core';
 import type { Session } from './session.ts';
 
 /** Co je v ruce: šablona (vestavěná, z projektu, nebo klíč knihovny dílů) a míry nového kusu. */
@@ -81,8 +89,8 @@ export interface PanelDraft {
   readonly materials?: Readonly<Record<string, Id>>;
   /** Stránka Čalounění: celá deska, nebo panel s vlastní mírou. */
   readonly whole: boolean;
-  /** Plocha zvolená v panelu dřív, než se vzal panel do ruky. */
-  readonly face: Face | null;
+  /** Plocha zvolená v panelu dřív, než se vzal panel do ruky; platí jen v editoru téže skříně. */
+  readonly face: { readonly cabinetId: Id; readonly face: Face } | null;
 }
 
 const FIRST: PanelDraft = {
@@ -97,3 +105,11 @@ export function setPanelDraft(s: Session, p: Partial<PanelDraft>) {
   drafts.set(s, { ...panelDraft(s), ...p });
   s.changed();
 }
+
+/** Plocha zvolená v editoru téhle skříně; smazaná deska už neplatí. */
+export function draftFace(s: Session, id: Id): Face | null {
+  const f = panelDraft(s).face;
+  return f?.cabinetId === id && faceFrame(s.model, f.face.host, f.face.side) ? f.face : null;
+}
+export const setDraftFace = (s: Session, id: Id, face: Face | null) =>
+  setPanelDraft(s, { face: face && { cabinetId: id, face } });

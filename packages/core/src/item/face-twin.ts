@@ -3,6 +3,7 @@
 import { boardBox, cabinetBox } from '../cabinet/frame.ts';
 import { isFront } from '../cabinet/roles.ts';
 import type { Model } from '../model/types.ts';
+import { sourceKey } from './template-for.ts';
 import { faceExtent } from './face-edges.ts';
 import { itemsOnFace } from './face-snap.ts';
 import { faceOf, type FaceHost, type FaceMount } from './mount-types.ts';
@@ -46,6 +47,12 @@ export function twinOf(
   return { mount: { ...mount, ...(host && { host }), u, angle }, mirrored: !it.mirrored };
 }
 
+/** Kusy ze stejné šablony; vlastní potah nebo materiál kusu (vlastní typ) na tom nic nemění. */
+export function sameSource(m: Model, a: Item, b: Item): boolean {
+  const [x, y] = [a, b].map((it) => m.itemTypes?.[it.typeId]?.source);
+  return a.typeId === b.typeId || (!!x && !!y && sourceKey(x) === sourceKey(y));
+}
+
 /** Hotový zrcadlový protějšek kusu; null = žádný není. */
 export function twinItem(m: Model, it: Item): Item | null {
   const mount = faceOf(it);
@@ -55,7 +62,7 @@ export function twinItem(m: Model, it: Item): Item | null {
   return (
     itemsOnFace(m, twin.mount, it.id).find((x) => {
       const f = faceOf(x);
-      return !!f && x.typeId === it.typeId && near(f.u, twin.mount.u) && near(f.v, twin.mount.v);
+      return !!f && sameSource(m, x, it) && near(f.u, twin.mount.u) && near(f.v, twin.mount.v);
     }) ?? null
   );
 }

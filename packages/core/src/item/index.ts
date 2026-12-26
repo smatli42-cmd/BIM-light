@@ -43,7 +43,7 @@ export { facePose } from './face-frame.ts';
 export { ghostBox, type GhostBox } from './ghost-box.ts';
 export { wallUnder, nearFace } from './wall-face.ts';
 export { mirroredU, outerSide, sideFrame, uprightSides } from './side-face.ts';
-export { twinItem } from './face-twin.ts';
+export { sameSource, twinItem } from './face-twin.ts';
 export { backMounted } from './pose.ts';
 export {
   FUNCTION_RULES,

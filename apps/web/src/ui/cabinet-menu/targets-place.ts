@@ -2,7 +2,7 @@
 // zásuvka v boku. Klik vezme věc do ruky, další klik v kresbě ji položí (session/item-place-tool.ts).
 import { wallList } from '../item-place/walls.ts';
 import { faceOfWall } from '../item-place/face-names.ts';
-import { panelDraft, placeToolOf, setPanelDraft } from '../../session/item-place-tool.ts';
+import { draftFace, panelDraft, placeToolOf, setPanelDraft } from '../../session/item-place-tool.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { takePanel, takePart, takeSeat } from '../item-place/take.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
@@ -23,7 +23,7 @@ const whole = (v: boolean): Target => ({
   run: ({ s, c }) => {
     setPanelDraft(s, { whole: v });
     if (!v) openMenuPage(s, c, 'calouneni', 'pridat');
-    if (!v) takePanel(s, c, panelDraft(s).face);
+    if (!v) takePanel(s, c, draftFace(s, c.id));
   },
 });
 

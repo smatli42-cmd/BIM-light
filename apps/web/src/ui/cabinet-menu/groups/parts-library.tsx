@@ -1,6 +1,6 @@
 // Díly z AI (maketa menu nábytku 5): knihovna dílů s náhledy a filtrem, klik vezme díl do ruky. U vybraného dílu klik
 // díl vymění na stejném místě. Druhá stránka nabízí předměty na desku.
-import { partMountOf, pickedItem, templateOf, type Item } from '@bim-light/core';
+import { itemPickId, partMountOf, pickedItem, templateOf, type Item } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { pickBoard, pickedBoardsOf } from '../../../session/cabinet-board.ts';
 import { openMenuPage, pickKindOf } from '../../../session/cabinet-menu.ts';
@@ -26,7 +26,8 @@ function swap({ s, c }: MenuCtx, it: Item, template: string) {
   const r = s.run('item.place', { template, mount: it.mount, status: it.status });
   if (!r.ok || !s.run('item.delete', { itemIds: [it.id] }).ok) return s.editor.rollback(mark);
   s.editor.squash(mark, 'Vyměnit díl');
-  pickBoard(s, c.id, `dil:${r.created[0]}`);
+  const made = r.created[0] && s.model.items[r.created[0]];
+  pickBoard(s, c.id, (made && itemPickId(s.model, made)) ?? null);
 }
 
 /** Dlouhé slovo se v úzké dlaždici zalomí mezi slabikami se spojovníkem. */

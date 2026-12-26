@@ -2,7 +2,14 @@
 // Panel = kus s vlastní mírou, který se umístí myší kamkoli.
 import { libraryInProject, partTemplates, type Id, type Model } from '@bim-light/core';
 import { openMenuPage } from '../../../session/cabinet-menu.ts';
-import { panelDraft, patchPlaceTool, placeToolOf, setPanelDraft } from '../../../session/item-place-tool.ts';
+import {
+  draftFace,
+  panelDraft,
+  patchPlaceTool,
+  placeToolOf,
+  setDraftFace,
+  setPanelDraft,
+} from '../../../session/item-place-tool.ts';
 import { PartPic } from '../../cabinet-panel/part-pic.tsx';
 import { Num } from '../../cabinet-panel/fields.tsx';
 import { HolderFields } from '../../item-place/HolderFields.tsx';
@@ -70,8 +77,8 @@ function Own({ x }: { x: MenuCtx }) {
   const d = panelDraft(s);
   const hold = placeToolOf(c.id);
   const inHand = hold?.template === PANEL && !hold.pose;
-  const face = inHand ? hold.face : d.face;
-  const take = () => !inHand && takePanel(s, c, d.face);
+  const face = inHand ? hold.face : draftFace(s, c.id);
+  const take = () => !inHand && takePanel(s, c, face);
   const pattern = tileOf(d.params['pattern']);
   const pickPattern = (id: PatternTile) => {
     draftPanel(s, c, { pattern: PATTERNS[id] });
@@ -96,7 +103,7 @@ function Own({ x }: { x: MenuCtx }) {
       <HolderFields
         {...{ s, c, face, mouse: true }}
         on={(f) => {
-          setPanelDraft(s, { face: f });
+          setDraftFace(s, c.id, f);
           if (inHand) patchPlaceTool(s, c.id, { face: f });
           else takePanel(s, c, f);
         }}

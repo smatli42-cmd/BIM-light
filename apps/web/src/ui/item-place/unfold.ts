@@ -37,7 +37,7 @@ export function unfoldOf(m: Model, c: Cabinet, view: SpotView | '3d', bare: bool
   const t = placeToolOf(c.id);
   if (t) {
     if (t.pose) return { kind: 'row', key: 'nastroj' };
-    return t.face
+    return t.face && faceFrame(m, t.face.host, t.face.side)
       ? { kind: 'face', face: t.face, key: `nastroj:${hostKey(t.face.host)}:${t.face.side}` }
       : null;
   }

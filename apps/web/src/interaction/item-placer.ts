@@ -61,6 +61,7 @@ const num = (t: string | undefined) => {
 function inHand(s: Session, id: Id, st: State) {
   const { t } = st;
   const own = t.moving ? s.model.items[t.moving] : undefined;
+  if (t.moving && !own) return null;
   if (own) return { model: s.model, item: own };
   const c = s.model.cabinets[id];
   return c ? draftItem(s.model, c.storeyId, t.template, t.params) : null;
@@ -114,9 +115,16 @@ export function levelIn(m: Model, gap: RowGap, pose: BetweenMount['pose']): numb
 function inGap(st: State, at: PlaceCursor, h: { model: Model; item: Item }): PlacePlan | null {
   const { gap } = at;
   if (!gap || !st.t.pose) return null;
-  const mount: BetweenMount = {
+  const typed = num(st.typed.left);
+  // Přesouvaný kus si nechá svou výšku, odsazení i způsob šířky.
+  const kept = st.t.moving && h.item.mount?.kind === 'between' ? h.item.mount : null;
+  const base: BetweenMount = kept ?? {
     ...{ kind: 'between', cabinets: gap.cabinets, pose: st.t.pose, offset: 0, fit: 'width' },
-    level: num(st.typed.left) ?? levelIn(h.model, gap, st.t.pose),
+    level: levelIn(h.model, gap, st.t.pose),
+  };
+  const mount: BetweenMount = {
+    ...{ ...base, cabinets: gap.cabinets },
+    ...(typed !== null && { level: typed }),
   };
   const r = betweenState(h.model, h.item, mount);
   return {
@@ -135,8 +143,17 @@ export function placePlan(s: Session, id: Id): PlacePlan | null {
   return st.t.pose ? inGap(st, st.at, h) : onFace(st, st.at, h);
 }
 
+/** Přesouvaný kus mezitím někdo smazal: není co položit, nástroj končí. */
+function movedGone(s: Session, id: Id): boolean {
+  const moving = placeStateOf(id)?.t.moving;
+  if (!moving || s.model.items[moving]) return false;
+  setPlaceTool(s, id, null);
+  return true;
+}
+
 /** Nový kurzor nad plochou; null = mimo. */
 export function placeHover(s: Session, id: Id, at: PlaceCursor | null) {
+  if (movedGone(s, id)) return;
   if (at && !placeStateOf(id)?.at) leaveField();
   patchPlaceState(s, id, { at, pick: 0 });
 }
@@ -163,6 +180,7 @@ function write(s: Session, id: Id, st: State, p: PlacePlan): Id | null {
 
 /** Klik nebo Enter: zapíše kus, vybere ho a nástroj skončí. Vrací, jestli nástroj klik převzal. */
 export function placeClick(s: Session, id: Id): boolean {
+  if (movedGone(s, id)) return true;
   const st = placeStateOf(id);
   if (!st) return false;
   const p = placePlan(s, id);
@@ -213,6 +231,7 @@ function typing(s: Session, id: Id, st: State, key: string): boolean {
 
 /** Klávesa nástroje (standard 2.6–2.9); vrací, jestli ji převzal. */
 export function placeKey(s: Session, id: Id, e: PlaceKey): boolean {
+  if (movedGone(s, id)) return false;
   const st = placeStateOf(id);
   if (!st || e.ctrlKey || e.metaKey || e.altKey) return false;
   if (typing(s, id, st, e.key)) return true;

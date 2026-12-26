@@ -54,7 +54,8 @@ a stoly). *Výkres atypu* a *Kóty skříní po dílcích* se podle `docs/kontro
 
 Etapa 2:
 
-- **E2-1 Díl položený rukou smí na kteroukoli desku**, i úchytka a konzole, které si jinak drží čelo a police (mění J6 2).
+- **E2-1 Díl položený rukou smí na kteroukoli desku**, i úchytka a konzole, které si jinak drží čelo a police (mění J6 2,
+  platí i pro nástroj Předmět nad pracovní deskou a pro AI, tedy i bez přepínače).
   Na vodorovné desce leží zády na desce.
 - **E2-2 Panel se měří ke krajům, díl ke svému středu** (podle makety). Panel i díl drží uvnitř desky; s klávesou Alt
   se nepřichytí a smí přesahovat.

@@ -1,7 +1,7 @@
 // Nástroje kusu na ploše (maketa menu nábytku, „Nastavit panel“): Vyplnit desku a zrcadlový protějšek podle osy.
 import { countOnFace } from '../../item/face-fields.ts';
 import { facePose } from '../../item/face-frame.ts';
-import { twinOf } from '../../item/face-twin.ts';
+import { twinItem, twinOf } from '../../item/face-twin.ts';
 import { itemTemplateOf } from '../../item/frame.ts';
 import { faceOf, hostKey, type FaceMount } from '../../item/mount-types.ts';
 import { gridOf } from '../../item/panel-grid.ts';
@@ -68,6 +68,7 @@ export const itemMirrorOnFace = defineCommand<{ itemId: Id }>({
     const it = itemOf(model, itemId);
     const twin = twinOf(model, it, faceMust(it));
     if (typeof twin === 'string') return fail('invalid', `Souměrný kus nejde: ${twin}`);
+    if (twinItem(model, it)) return fail('invalid', 'Souměrný kus už na druhé straně osy je');
     const { mark: _m, manualMark: _h, ...copy } = it;
     const next: Item = { ...copy, ...twin, id: ctx.newId() };
     const pose = facePose(model, next, twin.mount) ?? fail('invalid', 'Souměrný kus by vyšel mimo plochu');
