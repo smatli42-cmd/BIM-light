@@ -101,7 +101,8 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   const s = model.sections[sectionId];
   if (!s) return [];
   // Výkres kusu nábytku: jen dílce a 2D kresba, dům v něm není.
-  if (s.piece) return [...draftTargets(model, sectionId), ...cabinetBoardTargets(model, s), ...furnitureEdges(model, s)];
+  if (s.piece)
+    return [...draftTargets(model, sectionId), ...cabinetBoardTargets(model, s), ...furnitureEdges(model, s)];
   const storeys = Object.values(model.storeys).map((st) => ({
     ref: { kind: 'storey', storeyId: st.id } as LevelRef,
     z: st.elevation,

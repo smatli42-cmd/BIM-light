@@ -45,7 +45,8 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
 
 /** Souřadnice odkazu: z (úroveň) nebo u (bok prvku); null = odkaz neplatí. */
 export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
-  if (ref.kind !== 'side') return s.piece?.plane === undefined ? levelZ(model, ref) : turnedCoord(model, s, ref);
+  if (ref.kind !== 'side')
+    return s.piece?.plane === undefined ? levelZ(model, ref) : turnedCoord(model, s, ref);
   if (ref.boardId) {
     if (ref.side === 'point')
       return sheetPoints(model, s, ref.elementId, ref.boardId)[ref.vertex ?? 0]?.x ?? null;

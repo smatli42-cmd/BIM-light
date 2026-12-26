@@ -48,9 +48,7 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
     return ref.edge !== undefined && !!st && !!stairDimEdge(model, st, ref.edge);
   }
   if (ref.outline === 'cabinet')
-    return ref.vertex !== undefined
-      ? i < pts.length
-      : !!boardDimEdge(model, ref.ownerId, ref.boardId, i);
+    return ref.vertex !== undefined ? i < pts.length : !!boardDimEdge(model, ref.ownerId, ref.boardId, i);
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];
     return ref.vertex !== undefined ? i < pts.length : !!d && i < draftDimEdges(d).length;

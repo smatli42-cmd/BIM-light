@@ -16,13 +16,14 @@ type Overrides = Readonly<Record<Id, GraphicEffect>>;
 /** Přepis prvku s přepnutými zakrytými čarami; prázdný přepis = undefined. */
 function withLines(old: GraphicEffect | undefined, shown: boolean | null): GraphicEffect | undefined {
   const { items: was, ...rest } = old ?? {};
-  const items: Record<string, ItemValues[string]> = { ...was };
-  for (const key of HIDDEN_PART_ITEMS) {
-    const { visible: _v, ...own } = items[key] ?? {};
-    if (shown !== null) items[key] = { ...own, visible: shown };
-    else if (Object.keys(own).length) items[key] = own;
-    else delete items[key];
-  }
+  const lines = HIDDEN_PART_ITEMS.map((key): [string, ItemValues[string]] => {
+    const { visible: _v, ...own } = was?.[key] ?? {};
+    return [key, shown === null ? own : { ...own, visible: shown }];
+  });
+  const items: ItemValues = {
+    ...omitIds(was ?? {}, [...HIDDEN_PART_ITEMS]),
+    ...Object.fromEntries(lines.filter(([, own]) => Object.keys(own).length)),
+  };
   const next = { ...rest, ...(Object.keys(items).length && { items }) };
   return Object.keys(next).length ? next : undefined;
 }

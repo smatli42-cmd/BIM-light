@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { undersideOf } from '../board-job/underside.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
-import { drawingRect } from '../sheet/layout.ts';
 import { pieceViewIds } from '../piece-drawing/names.ts';
 import { cabinetRails } from './rails.ts';
 import { cabinetSolids } from './solids.ts';
