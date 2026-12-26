@@ -122,6 +122,14 @@ describe(`${P} 1: výklop a sklopná dvířka`, () => {
     ]);
   });
 
+  it(`${P} 1: náraz – najde i nízký kus, který sahá jen k dolnímu kraji výklopu`, () => {
+    const t = upper('top');
+    // Horní hrana 1 440: jen spodních 40 mm křídla, líc 60 mm před čelem.
+    const low = { storeyId: t.f.storeyId, width: 600, height: 1440, depth: 350 };
+    t.f.run('cabinet.create', { ...low, point: vec(100, -430) });
+    expect(cabinetClashes(t.f.model).map((x) => x.message)).toEqual([expect.stringMatching(/výklop/)]);
+  });
+
   it(`${P} 1: řez – v pohledu z boku se kreslí dráha otevření od závěsu dopředu`, () => {
     const pts = upper('top', { shelves: 1 }).mark('section');
     expect(pts.length).toBeGreaterThan(4);

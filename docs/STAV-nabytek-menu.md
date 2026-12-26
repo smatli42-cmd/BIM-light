@@ -134,6 +134,8 @@ Jen jádro a příkazy, ovládání v panelu přijde zvlášť. Formát dat 176,
 - **Nohy stolu:** `legTilt`, `legTip`, `legTypeId`, u jedné nohy `tilt`, `tip`, `typeId` (`cabinet/table-leg-shape.ts`);
   `cabinet.setTableLeg` s `tilt`, `tip`, `part`. Dílec šikmé nohy má `level` (vodorovné konce) a `taper`.
 - **Vzory knihovny:** `turned-leg` kuželová noha, `hairpin-leg` vlásenková noha, `sled-base` ližiny.
+- **Na ovládání čeká:** obrázek skříně a souhrn v panelu (`cabinet-panel/`) znají jen závěs vlevo a vpravo a výklop
+  zatím ukazují jako levý; *Sokl a nohy* neumí podnož z AI (nabídne 4 nebo 6 kusů). Kresba, 3D a výpis jsou správně.
 - **Úchytka z AI:** rotace, trubka, přechod i odečítání; zákaz ve `furniture-part.ts` zmizel.
 
 ### Jak přidat další etapu
