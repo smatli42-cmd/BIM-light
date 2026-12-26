@@ -13,6 +13,7 @@ import { assemblySetMaterial } from './row-material.ts';
 import { assemblyAddCabinet, assemblyMoveMember, assemblySetSize } from './row-edit.ts';
 import { assemblySetPlinthStyle } from './plinth.ts';
 import { assemblyAddSharedPart, assemblyRemoveSharedPart, assemblyUpdateSharedPart } from './shared-part.ts';
+import { assemblySetUnderside } from './underside.ts';
 
 export const ASSEMBLY_COMMANDS = [
   assemblyCreate,
@@ -33,4 +34,5 @@ export const ASSEMBLY_COMMANDS = [
   assemblyDeleteDims,
   assemblySetDimValue,
   assemblySetPlinthStyle,
+  assemblySetUnderside,
 ];

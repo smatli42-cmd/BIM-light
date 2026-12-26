@@ -128,14 +128,14 @@ describe(`${P} 7: úprava a smazání šablony`, () => {
   it(`${P} 7: použitou šablonu ani typ smazat nejde, hláška vypíše místa; po náhradě ano i s typem`, () => {
     const { f, id, typeId } = table();
     const tpl = templateId(f, 'Rám X');
-    expect(err(f, 'itemTemplate.delete', { id: tpl })).toMatch(/používají typy .*\(podnož stolu\)/);
-    expect(err(f, 'itemType.delete', { typeId: typeId() })).toMatch(/podnož stolu/);
+    expect(err(f, 'itemTemplate.delete', { id: tpl })).toMatch(/používají typy .*\(podnož\)/);
+    expect(err(f, 'itemType.delete', { typeId: typeId() })).toMatch(/podnož/);
     expect(
       err(f, 'itemTemplate.update', {
         id: tpl,
         definition: { ...X_FRAME, mounts: ['shelfSupport'], takes: {} },
       }),
-    ).toMatch(/podnož stolu/);
+    ).toMatch(/podnož/);
     f.run('cabinet.setTable', { cabinetId: id, basePart: { template: 'trapezoid-frame' } });
     f.run('itemTemplate.delete', { id: tpl });
     expect(Object.values(f.model.itemTypes).map((t) => t.name)).toEqual(['Rám lichoběžník']);

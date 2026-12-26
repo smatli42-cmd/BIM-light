@@ -19,6 +19,7 @@ import {
 } from './handle-type.ts';
 import {
   DOOR_HINGES,
+  HINGE_DOC,
   DOOR_OVERLAYS,
   MAX_DRAWERS,
   SPACE_FRONTS,
@@ -70,7 +71,7 @@ export const cabinetSetFront = defineCommand<Params>({
   description:
     'Obsah pole nezávislých čel path skříně cabinetId: front (none = otevřené, door = dvířka, doors = pár, ' +
     'filler = výplň, drawers = zásuvky, integrated = čelo spotřebiče), hinge = závěs jedněch dvířek left / ' +
-    'right, overlay = druh pantu (full naložený / half polonaložený / inset vložený), drawers = počet ' +
+    'right / top (výklop nahoru) / bottom (sklopná), overlay = druh pantu (full naložený / half polonaložený / inset vložený), drawers = počet ' +
     'zásuvek, drawerHeights = poměry výšek čel odspodu (nestejné zásuvky), drawerDepth = délka výsuvu (null = podle přihrádky za čelem). ' +
     HANDLE_PARAM_DOC +
     ' Pant mimo bok / příčku a zásuvky přes dvě přihrádky se nezakazují, vrátí hlášku.',
@@ -80,7 +81,7 @@ export const cabinetSetFront = defineCommand<Params>({
       cabinetId: S.id,
       path: FRONT_PATH,
       front: S.enumOf(SPACE_FRONTS, 'čelo: none / door / doors / filler / drawers / integrated'),
-      hinge: S.enumOf(DOOR_HINGES, 'jedna dvířka: závěs left / right'),
+      hinge: S.enumOf(DOOR_HINGES, `jedna dvířka, závěs: ${HINGE_DOC}`),
       overlay: S.enumOf(DOOR_OVERLAYS, 'druh pantu: full / half / inset'),
       drawers: S.number('počet zásuvek nad sebou', { minimum: 1, maximum: MAX_DRAWERS }),
       drawerHeights: DRAWER_HEIGHTS_SCHEMA,

@@ -13,6 +13,10 @@ const cutsLabel = (cuts: readonly [number, number]) => {
   return list.length ? `pokos ${list.join(' / ')}` : '';
 };
 
+/** „kužel na 30 mm“: šířka nohy u podlahy. */
+const taperLabel = (k: number, z: { width: number; height: number }) =>
+  `kužel na ${String(Math.round(k * Math.max(z.width, z.height) * 10) / 10).replace('.', ',')} mm`;
+
 /** Řádky profilových dílců; stejné nohy a luby stolu (A4, klíč `table:`) sečtené do jednoho řádku. */
 export function profilePartRows(model: Model, c: Cabinet, from: number): PartRow[] {
   const rows = new Map<string, PartRow>();
@@ -54,7 +58,13 @@ function partRows(model: Model, c: Cabinet): { row: PartRow; same: boolean }[] {
         count: 1,
         clipped: false,
         boardIds: [profilePartSolidId(part.id, s.index)],
-        note: [`profil ${p.name}`, cutsLabel(s.cuts), s.ring && 'uzavřená', s.curved && 'tvar dle výkresu']
+        note: [
+          `profil ${p.name}`,
+          part.taper && taperLabel(part.taper, size),
+          cutsLabel(s.cuts),
+          s.ring && 'uzavřená',
+          s.curved && 'tvar dle výkresu',
+        ]
           .filter(Boolean)
           .join('; '),
       },

@@ -5,6 +5,7 @@
 import { alongAxis, fittingPlace, isTurned } from './fitting-side.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
+import { ledBox, ledRowName, type LedFields } from './led.ts';
 import type { UpholsteryFields } from './upholstery-types.ts';
 
 export const FITTING_KINDS = [
@@ -16,6 +17,8 @@ export const FITTING_KINDS = [
   'caster',
   'foot',
   'upholstery',
+  'led',
+  'base',
 ] as const;
 export type FittingKind = (typeof FITTING_KINDS)[number];
 export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
@@ -27,6 +30,8 @@ export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
   caster: 'kolečko',
   foot: 'nožka',
   upholstery: 'čalounění',
+  led: 'LED pásek',
+  base: 'podnož',
 };
 /** Řádek legendy (věšáková lišta s délkou zvlášť). */
 const ROW_NAMES: Readonly<Record<FittingKind, string>> = {
@@ -38,10 +43,12 @@ const ROW_NAMES: Readonly<Record<FittingKind, string>> = {
   caster: 'Kolečko otočné',
   foot: 'Nožka',
   upholstery: 'Čalounění',
+  led: 'LED pásek',
+  base: 'Podnož',
 };
 
 /** Kování na dílci `host`; poloha (x, z) v lokální soustavě skříně – x první položky / začátku, z osa. */
-export interface CabinetFitting extends UpholsteryFields {
+export interface CabinetFitting extends UpholsteryFields, LedFields {
   /** Id kování ve skříni (k1, k2…). */
   readonly id: string;
   readonly kind: FittingKind;
@@ -49,7 +56,8 @@ export interface CabinetFitting extends UpholsteryFields {
   readonly host: string;
   /** Počet: konzole a trny chybí = podle rozpětí; háčky v řadě (výchozí 1); úchyty zrcadla (výchozí 4). */
   readonly count?: number;
-  /** Typ ze šablony: podpěra police (custom-support.ts; chybí = konzole L), čalounění (upholstery.ts; vždy). */
+  /** Typ ze šablony: podpěra police (custom-support.ts; chybí = konzole L), čalounění (upholstery.ts; vždy),
+   *  noha z AI (chybí = nožka) a podnož (custom-feet.ts; vždy). */
   readonly typeId?: string;
   /** Háček, lišta: x levého okraje první položky, na boku a příčce y předního okraje; chybí = na střed dílce. */
   readonly x?: number;
@@ -159,7 +167,8 @@ function clipBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
 function underBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
   const n = Math.max(1, Math.round(f.count ?? 4));
   const h = f.height ?? (f.kind === 'caster' ? 75 : 100);
-  const e = 40;
+  // Osa 40 mm od kraje dna, nebo zadaná mezera ke kraji nožky a destičky.
+  const e = f.offset === undefined ? 40 : f.offset + (f.kind === 'foot' ? 20 : 30);
   const xs = [k.x + e, k.x + k.dx - e, k.x + k.dx / 2];
   const ys = [k.y + e, k.y + k.dy - e];
   const pts: [number, number][] = [
@@ -186,6 +195,8 @@ function underBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
 export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
   const host = c.boards.find((b) => b.id === f.host);
   if (!host || f.typeId) return [];
+  if (f.kind === 'led') return [[ledBox(c, host, f)]];
+  if (f.kind === 'base') return [];
   if (isTurned(c, f)) return turnedBoxes(c, f, host);
   return plainBoxes(f, boardBox(host));
 }
@@ -246,11 +257,16 @@ export function fittingRows(
     const items = fittingBoxes(c, f);
     const n = items.length;
     if (!n) continue;
-    // Lišta na boku a příčce leží podél hloubky skříně.
-    const rail = f.kind === 'hangerRail' ? items[0]?.[0] : undefined;
-    const length = rail ? Math.round(Math.max(rail.dx, rail.dy)) : 0;
-    const key = `${f.kind}|${length}`;
-    const name = f.kind === 'hangerRail' ? `Věšáková lišta ${length} mm` : ROW_NAMES[f.kind];
+    // Lišta na boku a příčce leží podél hloubky skříně, LED pásek i na výšku.
+    const long = f.kind === 'hangerRail' || f.kind === 'led' ? items[0]?.[0] : undefined;
+    const length = long ? Math.round(Math.max(long.dx, long.dy, long.dz)) : 0;
+    const key = `${f.kind}|${length}|${!!f.recessed}`;
+    const name =
+      f.kind === 'led'
+        ? ledRowName(f, length)
+        : f.kind === 'hangerRail'
+          ? `Věšáková lišta ${length} mm`
+          : ROW_NAMES[f.kind];
     rows.set(key, { name, kind: f.kind, length, count: (rows.get(key)?.count ?? 0) + n });
   }
   return [...rows.values()];

@@ -3,6 +3,8 @@ import { MAX_INSET, MAX_SETBACK } from '../../cabinet/leg-drag.ts';
 import {
   BOARD_ROLES,
   DOOR_HINGES,
+  HINGE_DOC,
+  type DoorHinge,
   PLINTH_STYLES,
   type PlinthStyle,
   type BoardRole,
@@ -71,7 +73,7 @@ export const CORPUS_FIELDS: Record<string, JsonSchema> = {
     minimum: 0,
     maximum: 2,
   }),
-  hinge: S.enumOf(DOOR_HINGES, 'jednokřídlá dvířka: závěs left / right při pohledu zepředu'),
+  hinge: S.enumOf(DOOR_HINGES, `jednokřídlá dvířka, závěs při pohledu zepředu: ${HINGE_DOC}`),
   fillers: S.object(
     {
       left: S.number('dolištování vlevo (mm), 0 = bez', { minimum: 0, maximum: 600 }),
@@ -96,7 +98,7 @@ export interface CorpusInput {
   plinth?: number;
   shelves?: number;
   doors?: number;
-  hinge?: 'left' | 'right';
+  hinge?: DoorHinge;
   plinthStyle?: PlinthStyle;
   legs?: LegsInput;
   fillers?: CabinetFillers;

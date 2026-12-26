@@ -1,6 +1,6 @@
 // Role dílců skříně: české názvy a výchozí nastavení (materiál z knihovny, tloušťka, dekor, hrana). Vzor
 // legendy výkresu uživatele (návrh kap. 3a): korpusy a záda, dveře, sokly, dolištování, police – LTD tl. 18.
-import type { BoardRole, RoleSpec } from './types.ts';
+import type { BoardRole, DoorHinge, RoleSpec } from './types.ts';
 
 export const ROLE_NAMES: Readonly<Record<BoardRole, string>> = {
   carcass: 'korpus',
@@ -71,14 +71,11 @@ export const isFront = (b: { readonly role: BoardRole }) => b.role === 'door' ||
 /**
  * Strana pantu dvířek – jediné místo pro půdorys, pohled, řez i editor (připomínka uživatele 2026-12-11):
  * lokální x skříně roste doprava, jak to vidí člověk stojící před čelem, takže „vpravo“ = hrana x + délka.
- * Vrací lokální x hrany s panty a x protější hrany (úchytka).
+ * Vrací lokální x hrany s panty a x protější hrany (úchytka). Výklop a sklopná dvířka (flapOf) mají závěs na
+ * vodorovné hraně a volající je řeší dřív.
  */
-export function hingeEdges(b: {
-  readonly hinge?: 'left' | 'right';
-  readonly x: number;
-  readonly length: number;
-}) {
-  const left = (b.hinge ?? 'left') === 'left';
+export function hingeEdges(b: { readonly hinge?: DoorHinge; readonly x: number; readonly length: number }) {
+  const left = b.hinge !== 'right';
   const [x0, x1] = [b.x, b.x + b.length];
   return { hinge: left ? x0 : x1, handle: left ? x1 : x0, left };
 }

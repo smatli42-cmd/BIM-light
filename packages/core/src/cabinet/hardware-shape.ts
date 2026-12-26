@@ -67,7 +67,7 @@ function knob(k: LocalBox): Loft[] {
 const EDGE_T = 2.5;
 
 /** Úchytková lišta: příruba po horní hraně čela a předsazený lem dolů, za který se bere. */
-function edgeHandle(k: LocalBox): Loft[] {
+function edgeHandle(k: LocalBox, low: boolean): Loft[] {
   const t = Math.min(EDGE_T, k.dy / 3, k.dz / 3);
   const [y0, y1, z0, z1] = [k.y, k.y + k.dy, k.z, k.z + k.dz];
   const ring: Vec2[] = [
@@ -78,13 +78,14 @@ function edgeHandle(k: LocalBox): Loft[] {
     { x: y1, y: z1 },
     { x: y0, y: z1 },
   ];
-  return sweep(ring, k.x, k.x + k.dx, alongX);
+  const turned = low ? ring.map((q) => ({ x: q.x, y: z0 + z1 - q.y })).reverse() : ring;
+  return sweep(turned, k.x, k.x + k.dx, alongX);
 }
 
-/** Úchytka z knihovny v obalu `k`. */
-export function handleParts(kind: CabinetHandleKind, k: LocalBox): ShapePart[] {
+/** Úchytka z knihovny v obalu `k`; `low` = lišta na dolní hraně čela. */
+export function handleParts(kind: CabinetHandleKind, k: LocalBox, low = false): ShapePart[] {
   if (kind === 'knob') return [{ part: 'knob', lofts: knob(k) }];
-  if (kind === 'edge') return [{ part: 'edge', lofts: edgeHandle(k) }];
+  if (kind === 'edge') return [{ part: 'edge', lofts: edgeHandle(k, low) }];
   return [{ part: 'bar', lofts: barHandle(k) }];
 }
 

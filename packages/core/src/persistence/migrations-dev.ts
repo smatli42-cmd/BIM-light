@@ -207,4 +207,9 @@ export const DEV_STEPS: Migrations = {
   // nohy stolu – `table` má nepovinné odsazení od boků `insetSide`, natočení `legRoll` / `railRoll`,
   // profil lubů `railProfileId` a nohy a luby upravené zvlášť nebo přidané `bars`.
   174: (data) => data,
+  // 175 → 176 (bez převodu): menu nábytku E7 – závěs dvířek smí být i nahoře a dole (`hinge`), kování má druhy LED pásek
+  // `led` (hrana `edge`, `offset`, `ends`, `recessed`) a podnož `base`, nožka smí mít typ `typeId`; uložení šablony
+  // `leg` (noha nábytku); nohy stolu mají nepovinný sklon `legTilt` / `tilt`, patu `legTip` / `tip` a tvar z AI
+  // `legTypeId` / `typeId`, profilový dílec `taper`, `level` a `typeId`.
+  175: (data) => data,
 };

@@ -6,6 +6,8 @@
 import { hingeEdges, isFront } from './roles.ts';
 import { drawerMarks } from './draw-drawer.ts';
 import { slidePlanMarks } from './draw-sliding.ts';
+import { flapOf } from './door-types.ts';
+import { flapPlanRing } from './flap.ts';
 import { isSlideWing } from './sliding.ts';
 import { tiltFront } from './front-grid.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
@@ -52,8 +54,9 @@ function swingMarks(c: Cabinet, f: CabinetFrame, gx: ElementGraphics, doors: rea
     .filter((x) => x.role === 'door' && !tiltFront(c, x) && !isSlideWing(x))
     .map((d) => ({
       kind: 'line',
-      points: doorSwing(f, d),
-      closed: false,
+      // Výklop a sklopná dvířka: obrys otevřeného křídla před skříní (jako sklopné okno).
+      points: flapOf(d) ? flapPlanRing(f, d) : doorSwing(f, d),
+      closed: !!flapOf(d),
       stroke: swing,
       source: { elementId: c.id, role: `otevírání ${d.id}` },
     }));

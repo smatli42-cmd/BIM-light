@@ -7,7 +7,7 @@ import type { Contour } from '../profile/types.ts';
 import { customBaseProblem } from './custom-base.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import { roleThickness } from './roles.ts';
-import { legRoom } from './table-bar-place.ts';
+import { aiLegProblem, legsFit } from './table-leg-shape.ts';
 import { tableBars } from './table-bars.ts';
 import { circleContour, footOf, TABLE_GEN, TABLE_TOP, type ShapedTable, type TableParams } from './table.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -79,9 +79,16 @@ export function tableShapes(
     const s = pedestal(p, roles, under);
     return { boards: [top, ...s.boards], parts: s.parts };
   }
-  const parts = tableBars(model, p, under, removed).map((b) =>
-    part(`${TABLE_GEN}${b.key}`, b.name, [...b.path], b.profileId, b.roll),
-  );
+  const parts = tableBars(model, p, under, removed).map((b) => {
+    const [foot, head] = [b.path[0] as Vec3, b.path[1] as Vec3];
+    const leans = b.kind === 'leg' && Math.hypot(head.x - foot.x, head.y - foot.y) > 0.01;
+    return {
+      ...part(`${TABLE_GEN}${b.key}`, b.name, [...b.path], b.profileId, b.roll),
+      ...(b.taper && { taper: b.taper }),
+      ...((leans || b.taper) && { level: true }),
+      ...(b.typeId && { typeId: b.typeId }),
+    };
+  });
   return { boards: [top], parts };
 }
 
@@ -97,6 +104,9 @@ export function tableProblem(model: Model, roles: Roles, p: ShapedTable): string
     const f = footOf(p);
     return f > Math.min(p.width, p.depth) ? `Patka ø ${f} je větší než deska` : null;
   }
-  if (!legRoom(prof, p)) return 'Nohy se pod desku nevejdou – zmenši odsazení nohou nebo profil';
-  return null;
+  const under = p.height - t;
+  if (!legsFit(model, prof, p, under))
+    return 'Nohy se pod desku nevejdou – zmenši jejich odsazení, sklon nebo průřez';
+  const own = (p.bars ?? []).filter((b) => b.key.startsWith('leg:'));
+  return [undefined, ...own].map((b) => aiLegProblem(model, p, b, under)).find(Boolean) ?? null;
 }

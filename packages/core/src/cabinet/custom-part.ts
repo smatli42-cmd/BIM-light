@@ -80,7 +80,7 @@ export const fittedProblem = (x: FittedPart): string | null => paramsProblem(x.t
 
 /** Díl usazený ve skříni nebo u stolu. */
 export interface PlacedPart {
-  /** Id tělesa a výběru: `base:1`, `fit:k1:0` (kus podpěry, pole čalounění). */
+  /** Id tělesa a výběru: `base:1`, `fit:k1:0` (kus podpěry, pole čalounění, noha), `prof:p1:0` (noha stolu). */
   readonly id: string;
   readonly mount: PartMount;
   readonly type: ItemType;
@@ -91,6 +91,8 @@ export interface PlacedPart {
   readonly box: LocalBox;
   /** Dílec, na který díl patří (deska stolu, police). */
   readonly hostId: string;
+  /** Materiál celého dílu místo materiálů typu (jedna noha stolu jinak). */
+  readonly materialId?: Id;
 }
 
 /** Usadí tvar: levý okraj `x`, zadní hrana `back`, spodek `z` v soustavě skříně; `mirrored` = zrcadlově po šířce. */
@@ -116,7 +118,7 @@ export function placePart(
 export const placedPartSolids = (p: PlacedPart, fallback: Id | null): CabinetSolid[] =>
   shapeSolids(p.shape, p.place, {
     key: p.id,
-    materialId: (role) => p.type.materials[role] ?? fallback,
+    materialId: (role) => p.materialId ?? p.type.materials[role] ?? fallback,
     boardId: () => p.id,
     part: true,
   });

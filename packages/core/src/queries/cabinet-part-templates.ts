@@ -13,10 +13,11 @@ export const cabinetPartTemplates = defineQuery<{ mount?: PartMount }, unknown>(
   label: 'Vlastní díly nábytku',
   description:
     'Vlastní šablony projektu a vzory knihovny, které slouží jako díl nábytku: front = úchytka čela (cabinet.setSpace › handle), ' +
-    'tableBase = podnož stolu (cabinet.setTable › basePart), shelfSupport = podpěra police (cabinet.addFitting / ' +
+    'leg = noha stolu (cabinet.setTableLeg › part) nebo skříně a lavice (cabinet.setUnderside › kind foot, part), ' +
+    'tableBase = podnož stolu (cabinet.setTable › basePart) i skříně (setUnderside › kind base), shelfSupport = podpěra police (cabinet.addFitting / ' +
     'updateFitting › part), upholstery = čalounění desky (cabinet.addFitting › kind upholstery). U každé id, name, takes (míra převzatá od nábytku: width, depth, height, count), ' +
     'params, typeIds a uses (nábytek, který ji používá). inProject false = vzor knihovny (rám X, lichoběžníkový ' +
-    'rám, ohýbaná konzole, čalounění hladké, svislé a vodorovné kanály, prošité čtverce, kosočtverce s knoflíky, ' +
+    'rám, ližiny, ohýbaná konzole, kuželová noha turned-leg, vlásenková noha hairpin-leg, čalounění hladké, svislé a vodorovné kanály, prošité čtverce, kosočtverce s knoflíky, ' +
     'hladké s lemem): jeho id dej do template, do projektu se přidá sám. Šablonu na díl změní ' +
     'itemTemplate.setInfo › mounts.',
   group: 'Nábytek',

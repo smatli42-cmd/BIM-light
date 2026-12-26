@@ -2,6 +2,8 @@
 // polohu v handles.ts. Odsud je bere kresba, 3D, výpis, kolize i export.
 import type { Model } from '../model/types.ts';
 import { tableBases } from './custom-base.ts';
+import { feetParts, feetProblem, tableLegParts } from './custom-feet.ts';
+import { partTypeIds } from './materials.ts';
 import { placedPartSolids, type PlacedPart } from './custom-part.ts';
 import { supportParts, supportProblem } from './custom-support.ts';
 import { fittingBox, fittingBoxes, FITTING_PREFIX, itemBox, type CabinetFitting } from './fittings.ts';
@@ -11,18 +13,32 @@ import type { Cabinet } from './types.ts';
 import { upholsteryRows, type UpholsteryRow } from './upholstery-rows.ts';
 import { upholsteryParts, upholsteryProblem } from './upholstery.ts';
 
+const isFeet = (x: CabinetFitting) => x.kind === 'foot' || x.kind === 'base';
+
 /** Usazené kusy jednoho kování s vlastním tvarem: pole čalounění nebo podpěry. */
 export const fittingParts = (m: Model, c: Cabinet, f: CabinetFrame, x: CabinetFitting): PlacedPart[] =>
-  x.kind === 'upholstery' ? upholsteryParts(m, c, f, x) : supportParts(m, c, f, x);
+  x.kind === 'upholstery'
+    ? upholsteryParts(m, c, f, x)
+    : isFeet(x)
+      ? feetParts(m, c, f, x)
+      : supportParts(m, c, f, x);
 
 /** Proč kování s vlastním tvarem na dílec nejde; null = v pořádku. */
 export const fittingProblem = (m: Model, c: Cabinet, x: CabinetFitting): string | null =>
-  x.kind === 'upholstery' ? upholsteryProblem(m, c, x) : supportProblem(m, c, x);
+  x.kind === 'upholstery'
+    ? upholsteryProblem(m, c, x)
+    : isFeet(x)
+      ? feetProblem(m, c, x)
+      : supportProblem(m, c, x);
 
 export function cabinetCustomParts(m: Model, c: Cabinet): PlacedPart[] {
-  if (!c.table?.baseTypeId && !c.fittings?.some((x) => x.typeId)) return [];
+  if (!partTypeIds(c).length) return [];
   const f = cabinetFrame(m, c);
-  return [...tableBases(m, c, f), ...(c.fittings ?? []).flatMap((x) => fittingParts(m, c, f, x))];
+  return [
+    ...tableBases(m, c, f),
+    ...tableLegParts(m, c, f),
+    ...(c.fittings ?? []).flatMap((x) => fittingParts(m, c, f, x)),
+  ];
 }
 
 /** Obálka vybraného kování `fit:<id>` i s vlastním tvarem konzole (výběr v editoru). */
@@ -43,7 +59,7 @@ export const customPartSolids = (m: Model, c: Cabinet): CabinetSolid[] =>
 
 interface PlainPartRow {
   readonly name: string;
-  readonly kind: 'bracket' | 'base';
+  readonly kind: 'bracket' | 'base' | 'leg';
   readonly length: number;
   readonly count: number;
   readonly material: string;
@@ -58,12 +74,15 @@ export function customPartRows(m: Model | undefined, c: Cabinet): Map<string, Cu
   const rows = new Map<string, CustomPartRow>(m && upholsteryRows(m, all));
   for (const p of all) {
     if (p.mount === 'upholstery') continue;
-    const have = rows.get(p.type.id);
-    const ids = p.shape.boxes.map((b) => p.type.materials[b.role] ?? c.roles.base?.materialId ?? null);
+    const key = p.materialId ? `${p.type.id}|${p.materialId}` : p.type.id;
+    const have = rows.get(key);
+    const ids = p.shape.boxes.map(
+      (b) => p.materialId ?? p.type.materials[b.role] ?? c.roles.base?.materialId ?? null,
+    );
     const names = ids.map((id) => (id && m?.materials[id]?.name) || '').filter(Boolean);
-    rows.set(p.type.id, {
+    rows.set(key, {
       name: p.type.name,
-      kind: p.mount === 'tableBase' ? 'base' : 'bracket',
+      kind: p.mount === 'tableBase' ? 'base' : p.mount === 'leg' ? 'leg' : 'bracket',
       length: 0,
       count: (have?.count ?? 0) + 1,
       material: [...new Set(names)].join(', '),

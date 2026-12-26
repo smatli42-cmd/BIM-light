@@ -132,7 +132,7 @@ describe(`${T}: rotace`, () => {
     expect(issues(one(shape({ axis: 'q' })))).toMatch(/shape\.axis/);
     expect(issues(one(shape({}), { role: 'výřez' }))).toMatch(/výřez umí kvádr/);
     const handle = { ...one(shape({})), mounts: ['front'], function: 'hardware' } as CustomTemplateDef;
-    expect(issues(handle)).toMatch(/úchytka čela zatím rotaci a trubku neumí/);
+    expect(issues(handle)).toBe('');
   });
 
   it(`${T} / 5: součet trojúhelníků kusu nad limit je chyba u dílu, který ho překročí`, () => {

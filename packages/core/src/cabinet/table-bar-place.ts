@@ -62,13 +62,6 @@ export function legAxes(p: ShapedTable, { w, h }: BarSize): Axes {
   };
 }
 
-/** Vejdou se rohové nohy vedle sebe? */
-export function legRoom(prof: ProfileDef, p: ShapedTable): boolean {
-  const z = barSize(prof, p.legRoll ?? 0);
-  const { xs, ys } = legAxes(p, z);
-  return xs[1] - xs[0] >= z.w + 20 && ys[1] - ys[0] >= z.h + 20;
-}
-
 const clamp = (v: number, half: number, len: number) => Math.min(Math.max(v, half), len - half);
 
 /** Osa na desce délky `len` podle uložené polohy; `auto` = osy rohových nohou, `size` = rozměr průřezu. */

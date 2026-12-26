@@ -260,7 +260,7 @@ describe(`${T}: přechod`, () => {
     );
     expect(issues(one(prism(c), { role: 'výřez' }))).toMatch(/výřez umí kvádr/);
     const handle = { ...one(prism(c)), mounts: ['front'], function: 'hardware' } as CustomTemplateDef;
-    expect(issues(handle)).toMatch(/úchytka čela/);
+    expect(issues(handle)).toBe('');
   });
 
   it(`${T} / 7: tělo WC a mýdlenka – rozměry, flex, evaluate jen počítá trojúhelníky, popis jazyka tvar zná`, () => {
