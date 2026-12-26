@@ -6,6 +6,7 @@ import type { Cabinet, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
+import { legToolOf } from '../../session/cabinet-leg-tool.ts';
 import type { Session } from '../../session/session.ts';
 import { flag } from '../../flags.ts';
 import { activate } from '../../session/windows.ts';
@@ -144,6 +145,9 @@ export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; 
   // Do vnitřku se vkládá v čele: zapnutý nástroj ho ukáže.
   const inside = !!insideToolOf(id);
   useEffect(() => void (inside && setMain('front')), [inside]);
+  // Noha a lub stolu se přidávají v půdorysu desky.
+  const legs = !!legToolOf(id);
+  useEffect(() => void (legs && setMain('plan')), [legs]);
   // Umisťování výřezu skončí se zavřením editoru i se smazáním skříně (kontrola rozdílu).
   useEffect(() => void (!c && placing && startBoardCutoutPlacing(s, null)), [c, placing]);
   useEffect(() => () => void (boardCutoutPlacing(id) && startBoardCutoutPlacing(s, null)), [id]);

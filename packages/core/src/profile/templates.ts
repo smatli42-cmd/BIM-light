@@ -56,6 +56,17 @@ export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
     name: 'Jekl 60 × 30 × 2',
     shape: { kind: 'param', form: 'rhs', dims: { b: 60, h: 30, t: 2 } },
   },
+  // Dřevěná noha a lub stolu (připomínka uživatele 2026-12-26 / nohy 2).
+  {
+    key: 'hranol-60x60',
+    name: 'Dřevěný hranol 60 × 60',
+    shape: { kind: 'param', form: 'rect', dims: { b: 60, h: 60 } },
+  },
+  {
+    key: 'hranol-80x80',
+    name: 'Dřevěný hranol 80 × 80',
+    shape: { kind: 'param', form: 'rect', dims: { b: 80, h: 80 } },
+  },
   {
     key: 'flat-40x8',
     name: 'Plochá ocel 40 × 8',

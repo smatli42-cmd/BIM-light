@@ -58,9 +58,22 @@ function table(s: Session): Id {
   return (r.ok ? r.created[0] : '') as Id;
 }
 
-export function menuRig(MenuPanel: typeof Panel, kind: 'skrin' | 'stul' = 'skrin') {
+/** Kus ze šablony: lavice, pult, volná deska, police. */
+const KITS = { lavice: 'bench', pult: 'counter', deska: 'top-supports', police: 'shelf-wall' } as const;
+export type RigKind = 'skrin' | 'stul' | keyof typeof KITS;
+
+function piece(s: Session, kind: RigKind): Id {
+  if (kind === 'skrin') return wardrobe(s);
+  if (kind === 'stul') return table(s);
+  const storeyId = Object.keys(s.model.storeys)[0] as Id;
+  const p = { template: KITS[kind], storeyId, point: { x: 0, y: 0 } };
+  const r = s.run('cabinet.createFromTemplate', p);
+  return (r.ok ? r.created[0] : '') as Id;
+}
+
+export function menuRig(MenuPanel: typeof Panel, kind: RigKind = 'skrin') {
   const s = new Session();
-  const id = kind === 'stul' ? table(s) : wardrobe(s);
+  const id = piece(s, kind);
   const c = () => s.model.cabinets[id] as Cabinet;
   const root = new El('div');
   const draw = () => act(() => render(<MenuPanel s={s} c={c()} />, root as never));

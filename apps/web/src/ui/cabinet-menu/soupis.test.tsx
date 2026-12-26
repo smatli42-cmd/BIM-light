@@ -272,24 +272,18 @@ const MAPA: Readonly<Record<string, Entry>> = {
   // Stůl
   'Deska obdélník, kruh': stul(fn('deskaSt', 'top_rect', 'top_round')),
   'Deska se zaoblenými rohy, vlastní obrys': stul(fn('deskaSt', 'top_zaob', 'top_vlastni')),
-  'Rozměry a hrana': [
-    stul(fn('deskaSt', 'hrana')),
-    stul(page('deskaSt', 'table-width', 'table-depth', 'table-height')),
-  ],
-  'Tloušťka desky': etapa(4),
+  'Rozměry a hrana': [stul(fn('deskaSt', 'hrana')), stul(page('deskaSt', 'table-width', 'table-depth'))],
+  'Tloušťka desky': stul(page('deskaSt', 'table-thickness')),
   'Materiály, označení a poloha stolu': stul(set(null, 'cm-set-materialy', 'cm-set-poloha')),
   'Podnož: rám, čtyři nohy, centrální, X, lichoběžník, z AI': stul(
-    page(
-      'podnoz',
-      ...['frame', 'legs', 'pedestal', 'tpl:x-frame', 'tpl:trapezoid-frame'].map((k) => `table-base-${k}`),
-    ),
+    fn('podnoz', 'pod_frame', 'pod_legs', 'pod_pedestal', 'pod_x', 'pod_lich'),
   ),
   'Profil (3 druhy) a počet podnoží': [
-    stul(page('podnoz', 'table-profile')),
-    stul(po(['table-base-tpl:x-frame'], page('podnoz', 'table-base-count'))),
+    stul(fn('podnoz', 'pr_4040', 'pr_6030', 'pr_80')),
+    stul(po(['cm-fn-pod_x'], page('podnoz', 'table-base-count'))),
   ],
-  'Jiný profil podnože': etapa(4),
-  'Odsazení podnože od konců a od boků': etapa(4),
+  'Jiný profil podnože': stul(page('podProfil', 'cm-profile-edit', 'cm-profile-new', 'cm-profile-flat-40x8')),
+  'Odsazení podnože od konců a od boků': stul(page('podnoz', 'table-inset', 'table-inset-side')),
   // Díly z AI
   'Knihovna vlastních tvarů s obrázky': page('aidily', 'cm-ai-library'),
   'Ruční umístění dílu na libovolnou desku a stranu': [

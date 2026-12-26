@@ -17,6 +17,7 @@ import { editorCutOf } from './editor-cut.ts';
 import { editorBoardsAt } from './editor-pick.ts';
 import { cabinetSolids } from './solids.ts';
 import { fittingPickId, isFittingId } from './fittings.ts';
+import { partPickId, pickFaces } from './part-pick.ts';
 import type { Section } from '../section/types.ts';
 import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -150,6 +151,8 @@ export interface EditorBoardRect {
   readonly ring: Vec2[];
   readonly near: number;
   readonly far: number;
+  /** Díl, jehož obal je větší než tvar (noha, lub, podnož, lišta): plochy, na které platí klik. */
+  readonly faces?: readonly (readonly Vec2[])[];
 }
 
 /** Obdélníky dílců v pohledu editoru (zaklopení `cover` je odvozené, vybrat nejde). */
@@ -160,23 +163,27 @@ export function editorBoardRects(
   at?: number,
 ): EditorBoardRect[] {
   const f = effectiveFrame(m.sectionPresets, cabinetEditorSection(m, c, view, at));
-  const by = new Map<string, { u: number[]; z: number[]; d: number[] }>();
+  const by = new Map<string, { u: number[]; z: number[]; d: number[]; faces: Vec2[][] }>();
   for (const x of cabinetSolids(m, c)) {
     // Kování ne; šatní tyč ano – jde vybrat jako dílec (připomínka uživatele 2026-12-11 / 10).
     // Kování na dílcích (E4b) se vybírá celé (`fit:<id>`), ne po položkách.
-    const id = isFittingId(x.boardId) ? fittingPickId(x.boardId) : x.boardId;
-    if (id === 'cover' || (id.includes(':') && ![isRailId, isLegId, isFittingId].some((f) => f(id))))
+    // Nohy, luby a lišty z profilu a vlastní podnož také celé (part-pick.ts).
+    const part = partPickId(x.boardId);
+    const id = part ?? (isFittingId(x.boardId) ? fittingPickId(x.boardId) : x.boardId);
+    if (id === 'cover' || (id.includes(':') && !part && ![isRailId, isLegId, isFittingId].some((f) => f(id))))
       continue;
     // Držáky tyče přesahují její profil – výběr a kóty drží obal celé tyče, seříznutou její zbytek.
     const whole = x.clipped ? null : x.bulk;
     if (isRailHolder(x)) continue;
-    const acc = by.get(id) ?? { u: [], z: [], d: [] };
+    const acc = by.get(id) ?? { u: [], z: [], d: [], faces: [] };
     for (const p of (whole ?? x.faces).flat()) {
       const q = toFrame(f, p);
       acc.u.push(q.u);
       acc.d.push(q.d);
       acc.z.push(p.z);
     }
+    if (part)
+      for (const face of pickFaces(x)) acc.faces.push(face.map((p) => ({ x: toFrame(f, p).u, y: p.z })));
     by.set(id, acc);
   }
   return [...by]
@@ -188,7 +195,13 @@ export function editorBoardRects(
         { x: u1, y: z1 },
         { x: u0, y: z1 },
       ];
-      return { boardId, ring, near: Math.min(...a.d), far: Math.max(...a.d) };
+      return {
+        boardId,
+        ring,
+        near: Math.min(...a.d),
+        far: Math.max(...a.d),
+        ...(a.faces.length && { faces: a.faces }),
+      };
     })
     .filter((r) => r.far > -0.5); // dílec celý před rovinou (za zády pozorovatele) není vidět
 }

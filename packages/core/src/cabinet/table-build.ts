@@ -9,7 +9,8 @@ import { refitOutline } from './table-outline.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import { nextBoardId } from './spaces.ts';
 import { levelTable } from './custom-base.ts';
-import { isTableGen, tableShapes, tableTop, type TableParams } from './table.ts';
+import { isTableGen, tableTop, type TableParams } from './table.ts';
+import { tableShapes } from './table-shapes.ts';
 import type { Board, Cabinet } from './types.ts';
 
 interface Keyed {
@@ -78,9 +79,9 @@ const nextPartId = (taken: readonly Keyed[]) => {
 export function rebuildTable(model: Model, c: Cabinet, given: TableParams, want?: Contour | null): Cabinet {
   // Vlastní podnož s pevnou výškou určí výšku stolu – deska na ní leží.
   const shaped = levelTable(model, c.roles, { ...given, outline: tableOutline(c, given, want) });
-  const shapes = tableShapes(model, c.roles, shaped);
   const { outline: _o, ...p } = shaped;
   const removed = new Set(c.removed ?? []);
+  const shapes = tableShapes(model, c.roles, shaped, removed);
   const boards = merge<Board>(c.boards, shapes.boards, removed, nextBoardId, keptBoard);
   const parts = merge<CabinetProfilePart>(c.profileParts ?? [], shapes.parts, removed, nextPartId, look);
   const { profileParts: _p, ...rest } = c;

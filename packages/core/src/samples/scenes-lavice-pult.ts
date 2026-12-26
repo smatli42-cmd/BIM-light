@@ -48,16 +48,36 @@ function tables(c: SampleContext): void {
   c.run('cabinet.setTable', { cabinetId: own, width: 1600, topThickness: 30 });
 }
 
+/** Dlouhý stůl s dřevěnými nohami dál od konců než od boků, středním párem nohou a příčným lubem. */
+function longTable(c: SampleContext): void {
+  const cabinetId = c.run('cabinet.createTable', {
+    ...{ storeyId: c.storeyId, point: vec(300, -5100), mark: 'T6', name: 'Dlouhý stůl' },
+    ...{ width: 2800, depth: 900, height: 750, template: 'hranol-60x60', inset: 300, insetSide: 60 },
+  })[0];
+  for (const y of [90, 810]) c.run('cabinet.addTableLeg', { cabinetId, x: 1400, y });
+  c.run('cabinet.addTableLeg', { cabinetId, kind: 'rail', x: 1400, y: 450 });
+}
+
+/** Stůl na rámu X, kulatý stůl, židle a křeslo pro panel nového menu. */
+function seating(c: SampleContext): void {
+  const at = { storeyId: c.storeyId };
+  const table = (p: object) => c.run('cabinet.createTable', { ...at, height: 750, ...p });
+  table({ point: vec(300, -3600), mark: 'T4', width: 1800, depth: 900, basePart: { template: 'x-frame' } });
+  table({ point: vec(3000, -3600), mark: 'T5', width: 1100, shape: 'round', base: 'pedestal' });
+  c.run('item.place', { ...at, template: 'chair', point: vec(5000, -3000) });
+  c.run('item.place', { ...at, template: 'armchair', point: vec(6300, -3000) });
+}
+
 export const LAVICE_PULT_SCENE: Sample = {
   key: 'lavice-pult',
-  title: 'Lavice, recepční pult, volná deska a doplňky na boku skříně',
+  title: 'Lavice, recepční pult, volná deska, stoly a doplňky na boku skříně',
   kind: 'scena',
   date: '2026-12-26',
   description:
     'Lavice L1 s čalouněným sedákem a opěrákem (sed 450), lavice L2 bez opěráku se zásuvkami, recepční pult P1 ' +
     '(práce 750, zvýšená deska 1100, místo na nohy vedle zásuvek), volná deska D1 na podpěrách a police K1 na ' +
     'konzolích. Skříň S1 má na levém boku zvenku háčky a poličku, na pravém věšákovou lištu a zrcadlo. Stoly: T1 ' +
-    'zaoblené rohy, T2 ovál rozšířený na 1800, T3 vlastní obrys rozšířený na 1600 – tvar zůstal. Zkus: Nábytek › ' +
+    'zaoblené rohy, T2 ovál rozšířený na 1800, T3 vlastní obrys rozšířený na 1600 – tvar zůstal, T4 na dvou rámech X, T5 kulatý s centrální nohou; vedle židle a křeslo. T6 dlouhý s dřevěnými nohami 300 od konců a 60 od boků, středním párem nohou a příčným lubem: v editoru klikni na nohu. Zkus: Nábytek › ' +
     'Skříně › Lavice nebo Pulty a desky, vyber lavici a změň šířku – sedák i opěrák jdou s ní. AI: „udělej lavici ' +
     '1600 s opěrákem, na bok skříně dej tři háčky“.',
   build(c) {
@@ -76,5 +96,7 @@ export const LAVICE_PULT_SCENE: Sample = {
     make('counter', 1200, 900, { mark: 'P1', width: 2200 });
     wardrobe(c, make);
     tables(c);
+    seating(c);
+    longTable(c);
   },
 };

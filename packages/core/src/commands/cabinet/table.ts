@@ -20,11 +20,11 @@ import {
   isTable,
   TABLE_BASES,
   TABLE_TOP,
-  tableProblem,
   type TableBase,
   type TableParams,
   type TableShape,
 } from '../../cabinet/table.ts';
+import { tableProblem } from '../../cabinet/table-shapes.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
@@ -73,7 +73,14 @@ const FIELDS: Record<string, JsonSchema> = {
   profileId: { ...S.id, description: 'profil nohou a lubů z profile.list' },
   template: TEMPLATE_PARAM,
   topThickness: S.number('tloušťka desky (mm), výchozí 25', { minimum: 12, maximum: 80 }),
-  inset: S.number('odsazení nohou od hrany desky (mm), výchozí 50', { minimum: 0, maximum: 400 }),
+  inset: S.number('odsazení nohou od konců desky (mm), výchozí 50; bez insetSide platí i od boků', {
+    minimum: 0,
+    maximum: 1500,
+  }),
+  insetSide: S.number('odsazení nohou od boků desky (mm), výchozí jako inset; kulatý stůl ho nemá', {
+    minimum: 0,
+    maximum: 1000,
+  }),
   foot: S.number('průměr patky centrální nohy (mm), výchozí podle desky', { minimum: 200 }),
 };
 
@@ -91,6 +98,7 @@ interface TableIn {
   template?: string;
   topThickness?: number;
   inset?: number;
+  insetSide?: number;
   foot?: number;
 }
 
@@ -163,6 +171,24 @@ function customParams(
   return { model: got.model, table: count === 2 ? two : one, soft };
 }
 
+const LEG_BASES: readonly (TableBase | undefined)[] = ['frame', 'legs'];
+
+/** Úpravy nohou a lubů, které změna stolu nechá; profil celé podnože platí i pro luby, jiná podnož je zahodí. */
+function keptBars(p: TableIn, was: TableParams | undefined, base: TableBase, shape: TableShape) {
+  const side = shape === 'round' ? undefined : (p.insetSide ?? was?.insetSide);
+  const out = side === undefined ? {} : { insetSide: side };
+  if (!was || !LEG_BASES.includes(base) || !LEG_BASES.includes(was.base)) return out;
+  const { legRoll, railRoll, railProfileId } = was;
+  const bars = was.bars?.filter((b) => base === was.base || b.key.startsWith('leg:'));
+  return {
+    ...out,
+    ...(legRoll !== undefined && { legRoll }),
+    ...(railRoll !== undefined && { railRoll }),
+    ...(railProfileId && !p.profileId && !p.template && { railProfileId }),
+    ...(bars?.length && { bars }),
+  };
+}
+
 /** Parametry stolu ze vstupu a předchozích hodnot; profil ze šablony se založí ve stejném kroku. */
 function params(m: Model, p: TableIn, was: TableParams | undefined, ctx: CommandContext) {
   const asked = shapeOf(p);
@@ -193,6 +219,7 @@ function params(m: Model, p: TableIn, was: TableParams | undefined, ctx: Command
     ...(pick.id && { profileId: pick.id }),
     ...(inset !== undefined && { inset }),
     ...(foot !== undefined && { foot }),
+    ...keptBars(p, was, base, shape),
   };
   return base === 'custom'
     ? customParams(pick.model, p, t, was, ctx)

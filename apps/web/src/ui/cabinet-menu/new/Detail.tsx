@@ -1,12 +1,13 @@
 // Vybraný druh nového nábytku (maketa „Nový kus“, druhý krok): velký náhled a míry, které jdou změnit před vložením.
 // Prázdný korpus má i desky, sokl a záda z dosavadního úvodního formuláře, nástěnné kusy výšku nad podlahou.
-import { fullParams, sourceOf, templateFor, type ParamSpec } from '@bim-light/core';
+import { fullParams, sourceOf, templateFor } from '@bim-light/core';
 import { atypPlacing } from '../../../session/atyp-library.ts';
 import { furnitureUi, setFurnitureUi } from '../../../session/furniture-library-state.ts';
-import { itemDefaults } from '../../../session/item-defaults.ts';
+import { itemDefaults, newItemType, ownParams } from '../../../session/item-defaults.ts';
 import type { Piece, PieceSource, Size } from '../../../session/new-furniture-pieces.ts';
 import {
   backToKinds,
+  isLow,
   isRound,
   isThin,
   newFurniture,
@@ -19,9 +20,10 @@ import { Txt } from '../../cabinet/fields.tsx';
 import { Check, More, Num } from '../../cabinet-panel/fields.tsx';
 import { NewItemInfo } from '../../item/NewItemInfo.tsx';
 import { FurniturePreview } from '../../library/furniture/FurniturePreview.tsx';
-import { Act, Note, Section, Tabs } from '../parts.tsx';
+import { Act, Note, Section } from '../parts.tsx';
 import { Pic } from '../Pic.tsx';
 import { wholePic } from '../selection.ts';
+import { ItemFields } from './ItemField.tsx';
 import { ItemPic } from './ItemPic.tsx';
 
 const LATER = 'Míry jde změnit hned i potom. Po umístění se otevře editor a panel nabídne, co jde přidat.';
@@ -55,7 +57,7 @@ function Sizes({ s, x }: { s: Session; x: Piece & { source: PieceSource } }) {
           {field('depth', 'Hloubka')}
         </>
       )}
-      {!isThin(x.source) && field('height', 'Výška')}
+      {!isThin(x.source) && !isLow(s.model, x.source) && field('height', 'Výška')}
       {n.elevation !== null && (
         <Num
           label="Nad podlahou"
@@ -149,74 +151,26 @@ export function PieceDetail({ s, x }: { s: Session; x: Piece & { source: PieceSo
   );
 }
 
-const OPTIONS: Readonly<Record<string, string>> = {
-  four: '4 nohy',
-  pedestal: 'Podnož',
-  plinth: 'Sokl',
-  legs: 'Nožky',
-};
-
-/** Pole jedné míry nebo volby předmětu podle popisu šablony (základ 15). */
-function ItemField(p: {
-  spec: ParamSpec;
-  value: unknown;
-  of: string;
-  on: (v: number | string | boolean) => void;
-}) {
-  const { spec, value, on } = p;
-  const testid = `cm-new-param-${spec.key}`;
-  const flag = spec.unit === 'ano/ne';
-  if (typeof spec.default === 'boolean' || flag)
-    return <Check label={spec.label} testid={testid} on={!!value} set={(v) => on(flag ? (v ? 1 : 0) : v)} />;
-  if (spec.options)
-    return (
-      <Tabs
-        testid={testid}
-        label={spec.label}
-        value={String(value)}
-        items={spec.options.map((o) => [o, OPTIONS[o] ?? o] as const)}
-        on={on}
-      />
-    );
-  return (
-    <Num
-      label={spec.label}
-      testid={testid}
-      of={p.of}
-      unit={spec.unit === 'ks' ? 'ks' : 'mm'}
-      value={Number(value)}
-      on={on}
-    />
-  );
-}
-
 /** Židle, křeslo a předmět: míry kusu předem; typ, natočení a osazení jako dosud. */
 export function ItemDetail({ s }: { s: Session }) {
   const d = itemDefaults(s);
   const source = sourceOf(s.model, d.template);
   if (!source) return null;
   const t = templateFor(s.model, source);
-  const type = d.typeId ? s.model.itemTypes[d.typeId] : undefined;
-  const own = d.own?.template === d.template ? d.own.params : {};
-  const params = fullParams(t, { ...type?.params, ...own });
-  const wide = (x: ParamSpec) => !!x.options || typeof x.default === 'boolean' || x.unit === 'ano/ne';
-  const field = (spec: ParamSpec) => (
-    <ItemField
-      key={`${d.template}/${spec.key}`}
-      spec={spec}
-      of={d.template}
-      value={params[spec.key]}
-      on={(v) => setItemParams(s, { [spec.key]: v })}
-    />
-  );
+  const params = fullParams(t, { ...newItemType(s.model, d)?.params, ...ownParams(d) });
   return (
     <>
       <div class="cm-velky">
         <ItemPic m={s.model} template={d.template} params={params} />
       </div>
       <Section title={t.name}>
-        <div class="cp-row3">{t.params.filter((x) => !wide(x)).map(field)}</div>
-        {t.params.filter(wide).map(field)}
+        <ItemFields
+          params={t.params}
+          values={params}
+          of={d.template}
+          id="cm-new-param"
+          on={(v) => setItemParams(s, v)}
+        />
       </Section>
       <Note>Míry jde změnit hned i potom. Klik vloží kus zadní hranou k bodu.</Note>
       <More label="Typ, natočení, osazení a šablona" testid="cm-new-item-more">

@@ -2,6 +2,7 @@
 // poznámka, obrázek a z čeho kus vznikne. Typy skříní projektu mají vlastní druh `type:<id>`. Jen data.
 import {
   cabinetBox,
+  kitState,
   cabinetTemplate,
   tableTemplate,
   type Cabinet,
@@ -82,8 +83,16 @@ export interface Size {
   readonly height: number;
 }
 
-/** Míry uloženého typu (korpus, stůl, nebo obal dílců). */
-export function typeSize(x: CabinetType): Size {
+/** Míry uložené lavice, pultu nebo kusu z dílců (typ sám polohu nemá, výpočet ji chce). */
+export const typeKit = (m: Model, x: CabinetType) =>
+  kitState(m, { ...x.body, id: x.id, position: { x: 0, y: 0 }, angle: 0 } as Cabinet);
+
+/** Míry uloženého typu, jak je bere cabinetType.place: lavice po opěrák (bez něj po sed), pult po zvýšenou desku. */
+export function typeSize(m: Model, x: CabinetType): Size {
+  const kit = typeKit(m, x);
+  if (kit?.kind === 'bench')
+    return { width: kit.width, depth: kit.depth, height: kit.backHeight ?? kit.seatHeight };
+  if (kit?.kind === 'counter') return { width: kit.width, depth: kit.depth, height: kit.ledgeHeight };
   const own = x.body.table ?? x.body.corpus;
   if (own) return { width: own.width, depth: own.depth, height: own.height };
   const k = cabinetBox(x.body as Cabinet);
@@ -104,7 +113,7 @@ export function pieceStart(m: Model, source: PieceSource): Size & { elevation: n
   }
   if (source.by === 'type') {
     const x = m.cabinetTypes[source.key];
-    return { ...(x ? typeSize(x) : { width: 0, depth: 0, height: 0 }), elevation: null };
+    return { ...(x ? typeSize(m, x) : { width: 0, depth: 0, height: 0 }), elevation: null };
   }
   const x = source.by === 'table' ? tableTemplate(source.key) : cabinetTemplate(source.key);
   const lift = x && 'elevation' in x ? x.elevation : undefined;

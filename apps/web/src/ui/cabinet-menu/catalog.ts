@@ -1,6 +1,7 @@
 // Nabídka levého panelu nábytku (schválená maketa docs/navrh-menu-nabytku/data.js): skupiny s obrázky, co je v nich, řádky
 // záložky Nastavit, zúžená nabídka podle vybrané věci a zkratky úzké palety. Jen data – akce má targets.ts,
 // obsah stránek groups/. Další etapa přidá cíl funkce a obsah své skupiny, tenhle seznam se nemění.
+import { kitOf, type Cabinet } from '@bim-light/core';
 import type { PickKind } from '../../session/cabinet-menu.ts';
 import type { FnId } from './fn-texts.ts';
 
@@ -21,7 +22,8 @@ export type GroupId =
   | 'podnoz'
   | 'doplnky';
 /** Stránky uvnitř skupin (vlastní pole jedné funkce). */
-export type SubId = 'posuvne' | 'ohyby' | 'profil' | 'vyrezy' | 'hrany' | 'novyDil' | 'predmety';
+export type SubId =
+  'podProfil' | 'posuvne' | 'ohyby' | 'profil' | 'vyrezy' | 'hrany' | 'novyDil' | 'predmety';
 export type SetId = 'materialy' | 'poloha' | 'vykres' | 'vypisy' | 'zamky' | 'ulozit';
 export type PageId = GroupId | SubId | SetId;
 
@@ -105,7 +107,7 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
   deskaSt: g(
     'Deska stolu',
     'top_rect',
-    ['Tvar desky', ['top_rect', 'top_round', 'top_zaob', 'top_vlastni']],
+    ['Tvar desky', ['top_rect', 'top_round', 'top_zaob', 'top_oval', 'top_vlastni']],
     ['Úpravy', ['hrana', 'vyrez', 'vyrezT']],
   ),
   podnoz: g(
@@ -113,6 +115,7 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
     'pod_frame',
     ['Druh', ['pod_frame', 'pod_legs', 'pod_pedestal', 'pod_x', 'pod_lich', 'pod_tubka']],
     ['Profil', ['pr_4040', 'pr_6030', 'pr_80', 'pr_dalsi']],
+    ['Přidat', ['nohaPl', 'lubPl', 'lubPod']],
   ),
   doplnky: g('Doplňky desky', 'zasPod', [
     'Klikněte do desky stolu',
@@ -121,16 +124,28 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
 };
 export const isGroup = (id: string | null): id is GroupId => !!id && id in GROUPS;
 
-type Kind = 'skrin' | 'stul';
+/** Druh kusu pro nabídku a paletu: lavice a pult mají i vše od skříně, volná deska a police jsou bez korpusu. */
+export type Kind = 'skrin' | 'stul' | 'lavice' | 'pult' | 'deska' | 'police';
 export const CATALOG: Readonly<Record<Kind, readonly GroupId[]>> = {
   skrin: [
     ...(['vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
     ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
   ],
   stul: ['deskaSt', 'podnoz', 'doplnky', 'calouneni', 'desky', 'aidily'],
+  lavice: [
+    ...(['calouneni', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky'] as const),
+    ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+  ],
+  pult: [
+    ...(['doplnky', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
+    ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+  ],
+  deska: ['kovani', 'doplnky', 'desky', 'calouneni', 'aidily', 'sablony'],
+  police: ['kovani', 'desky', 'calouneni', 'aidily', 'sablony'],
 };
 
 export const SUB_NAMES: Readonly<Record<SubId, string>> = {
+  podProfil: 'Profil podnože',
   posuvne: 'Posuvné dveře',
   ohyby: 'Ohýbané desky a lamely',
   profil: 'Profil po dráze',
@@ -203,6 +218,9 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   mezi: o('Do mezery', ['sedakMezi', 'operakMezi', 'calPanel', 'panelZed']),
   dil: o('K dílu', []),
   podnozS: o('K podnoži', ['zlab'], ['aidily']),
+  noha: o('K noze', ['nohaPl', 'lubPl', 'lubPod', 'zlab'], ['podnoz']),
+  lub: o('K lubu', ['nohaPl', 'lubPl', 'lubPod', 'zlab'], ['podnoz']),
+  lista: o('K liště', []),
   deskaS: o(
     'Na desku',
     ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'led', 'predmet', 'vyrez', 'hrana'],
@@ -217,7 +235,15 @@ export const SHORTCUTS: Readonly<Record<Kind, readonly FnId[]>> = {
     ...(['dvPar', 'zasuvky', 'ca_svisle', 'hacky', 'kota'] as const),
   ],
   stul: ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'led', 'kota'],
+  lavice: ['ca_svisle', 'ca_ctverce', 'ca_hladke', 'pricka', 'policeN', 'dvPar', 'zasuvky', 'hrana', 'kota'],
+  pult: ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'pricka', 'policeN', 'dvPar', 'zasuvky', 'kota'],
+  deska: ['konzole', 'trny', 'hacky', 'zrcadlo', 'policka', 'pruchodka', 'blokZas', 'hrana', 'kota'],
+  police: ['konzole', 'trny', 'hacky', 'vesLista', 'zrcadlo', 'deskaPl', 'hrana', 'kota'],
 };
 
-export const menuKind = (c: { readonly kind?: string | undefined }): Kind =>
-  c.kind === 'table' ? 'stul' : 'skrin';
+export function menuKind(c: Pick<Cabinet, 'kind' | 'boards' | 'corpus'>): Kind {
+  if (c.kind === 'table') return 'stul';
+  if (!c.corpus) return c.boards.some((b) => b.role === 'tableTop') ? 'deska' : 'police';
+  const kit = kitOf(c)?.kind;
+  return kit === 'bench' ? 'lavice' : kit === 'counter' ? 'pult' : 'skrin';
+}

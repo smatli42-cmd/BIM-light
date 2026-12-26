@@ -3,15 +3,8 @@
 // kruhu), podnož = profilové dílce z knihovny profilů (A3b) – rám (4 nohy + 4 luby na tupo), 4 nohy, nebo
 // centrální noha s patkou z plechu. Vygenerované dílce nesou klíč `table:…`; ručně upravený (zamčený) dílec
 // přestavba nechá, jak je (základ 16). Lokální soustava jako u skříně: x šířka, y hloubka od čela, z nahoru.
-import type { Vec3 } from '../covering/frame.ts';
 import type { Id } from '../ids/index.ts';
-import type { Model } from '../model/types.ts';
-import { profileSize } from '../profile/profile.ts';
 import type { Contour } from '../profile/types.ts';
-import { customBaseProblem } from './custom-base.ts';
-import type { CabinetProfilePart } from './profile-part.ts';
-import { roleThickness } from './roles.ts';
-import { insideFactor } from './table-outline.ts';
 import type { Board, Cabinet } from './types.ts';
 
 export const TABLE_SHAPES = ['rect', 'round'] as const;
@@ -24,6 +17,25 @@ export const TABLE_BASE_NAMES: Readonly<Record<TableBase, string>> = {
   pedestal: 'centrální noha s patkou',
   custom: 'vlastní podnož',
 };
+
+/** Poloha napříč deskou: od kraje (`d` = mezera ke kraji desky, chybí = v řadě s automatickými), nebo od osy desky. */
+export interface BarAt {
+  readonly side: 'low' | 'mid' | 'high';
+  readonly d?: number;
+}
+
+/**
+ * Noha nebo lub upravený jinak než ostatní, nebo přidaný. Poloha se váže ke kraji nebo ose desky, proto vydrží
+ * změnu rozměrů. Klíč `leg:fl` (roh), `leg:a1` (přidaná), `rail:front`, `rail:a1`.
+ */
+export interface TableBar {
+  readonly key: string;
+  readonly x?: BarAt;
+  readonly y?: BarAt;
+  readonly profileId?: Id;
+  /** Natočení profilu (°). */
+  readonly roll?: number;
+}
 
 export interface TableParams {
   readonly shape: TableShape;
@@ -40,13 +52,28 @@ export interface TableParams {
   readonly baseTypeId?: Id;
   /** Počet stejných vlastních podnoží; chybí = 1. */
   readonly baseCount?: 1 | 2;
-  /** Odsazení vnějšího líce nohou od hrany desky (mm); chybí = 50. */
+  /** Odsazení vnějšího líce nohou od konců desky (kratší strany, mm); chybí = 50. */
   readonly inset?: number;
+  /** Odsazení nohou od boků desky (delší strany, mm); chybí = jako od konců. */
+  readonly insetSide?: number;
+  /** Natočení profilu všech nohou (°); chybí = 0. */
+  readonly legRoll?: number;
+  /** Profil lubů, je-li jiný než profil nohou. */
+  readonly railProfileId?: Id;
+  /** Natočení profilu lubů (°); chybí = delší stranou na výšku. */
+  readonly railRoll?: number;
+  /** Nohy a luby upravené zvlášť a přidané. */
+  readonly bars?: readonly TableBar[];
   /** Průměr patky centrální nohy (mm); chybí = podle desky. */
   readonly foot?: number;
 }
 
+/** Profily, na které stůl odkazuje. */
+export const tableProfiles = (t: TableParams | undefined): readonly (Id | undefined)[] =>
+  t ? [t.profileId, t.railProfileId, ...(t.bars ?? []).map((b) => b.profileId)] : [];
+
 export const TABLE_INSET = 50;
+export const insetSideOf = (p: TableParams): number => p.insetSide ?? p.inset ?? TABLE_INSET;
 export const TABLE_GEN = 'table:';
 export const TABLE_TOP = 'table:top';
 export const isTableGen = (gen?: string): boolean => !!gen?.startsWith(TABLE_GEN);
@@ -68,161 +95,5 @@ export const circleContour = (d: number): Contour => ({
   bulges: [1, 1],
 });
 
-type GenBoard = Omit<Board, 'id'>;
-type GenPart = Omit<CabinetProfilePart, 'id'>;
-export interface TableShapes {
-  readonly boards: readonly GenBoard[];
-  readonly parts: readonly GenPart[];
-}
-
-type Roles = Cabinet['roles'];
 /** Stůl s obrysem desky (zaoblená, oválná, vlastní tvar); kruh a obdélník obrys nemají. */
 export type ShapedTable = TableParams & { readonly outline?: Contour | undefined };
-/** Stůl s podnoží z profilu knihovny. */
-type ProfileTable = ShapedTable & { readonly profileId: Id };
-
-function topBoard(p: TableParams, roles: Roles, outline?: Contour): GenBoard {
-  const t = roleThickness(roles, 'tableTop');
-  return {
-    gen: TABLE_TOP,
-    role: 'tableTop',
-    name: 'deska stolu',
-    orientation: 'flat',
-    ...{ x: 0, y: 0, z: p.height - t, length: p.width, width: p.depth, thickness: t },
-    ...(p.shape === 'round' ? { outline: circleContour(p.width) } : outline && { outline }),
-  };
-}
-
-const part = (gen: string, name: string, path: Vec3[], profileId: Id, roll = 0): GenPart => ({
-  gen,
-  name,
-  role: 'base',
-  profileId,
-  path,
-  ...(roll && { roll }),
-});
-
-/**
- * Osy nohou (x, y): u obdélníku odsazené od rohů, u kulaté desky v rozích vepsaného čtverce; u zaoblené a oválné
- * desky přisunuté ke středu, aby noha nečněla ven (table-outline.ts).
- */
-function legAxes(p: ShapedTable, pw: number, ph: number): { xs: [number, number]; ys: [number, number] } {
-  const inset = p.inset ?? TABLE_INSET;
-  if (p.shape === 'round') {
-    const r = p.width / 2;
-    const a = Math.max(0, (r - inset) / Math.SQRT2 - Math.max(pw, ph) / 2);
-    return { xs: [r - a, r + a], ys: [r - a, r + a] };
-  }
-  const half = { x: p.width / 2 - inset, y: p.depth / 2 - inset };
-  const s = insideFactor(p.outline, p.width, p.depth, half, inset);
-  const [dx, dy] = [half.x * (1 - s), half.y * (1 - s)];
-  return {
-    xs: [inset + pw / 2 + dx, p.width - inset - pw / 2 - dx],
-    ys: [inset + ph / 2 + dy, p.depth - inset - ph / 2 - dy],
-  };
-}
-
-/** Čtyři nohy; u rámu k nim luby (railParts). */
-function legParts(p: ProfileTable, pw: number, ph: number, under: number): GenPart[] {
-  const { xs, ys } = legAxes(p, pw, ph);
-  const corner = (k: string, x: number, y: number) =>
-    part(
-      `table:leg:${k}`,
-      'noha',
-      [
-        { x, y, z: 0 },
-        { x, y, z: under },
-      ],
-      p.profileId,
-    );
-  const legs = [
-    corner('fl', xs[0], ys[0]),
-    corner('fr', xs[1], ys[0]),
-    corner('bl', xs[0], ys[1]),
-    corner('br', xs[1], ys[1]),
-  ];
-  return p.base === 'frame' ? [...legs, ...railParts(p, pw, ph, under)] : legs;
-}
-
-/** Luby rámu pod deskou (delší stranou profilu na výšku, na tupo mezi nohy). */
-function railParts(p: ProfileTable, pw: number, ph: number, under: number): GenPart[] {
-  const { xs, ys } = legAxes(p, pw, ph);
-  const roll = pw > ph ? 90 : 0;
-  const z = under - Math.max(pw, ph) / 2;
-  const along = (k: string, y: number) =>
-    part(
-      `table:rail:${k}`,
-      'lub podélný',
-      [
-        { x: xs[0] + pw / 2, y, z },
-        { x: xs[1] - pw / 2, y, z },
-      ],
-      p.profileId,
-      roll,
-    );
-  const across = (k: string, x: number) =>
-    part(
-      `table:rail:${k}`,
-      'lub příčný',
-      [
-        { x, y: ys[0] + ph / 2, z },
-        { x, y: ys[1] - ph / 2, z },
-      ],
-      p.profileId,
-      roll,
-    );
-  return [along('front', ys[0]), along('back', ys[1]), across('left', xs[0]), across('right', xs[1])];
-}
-
-function pedestal(p: ProfileTable, roles: Roles, under: number): TableShapes {
-  const f = footOf(p);
-  const t = roleThickness(roles, 'base');
-  const [cx, cy] = [p.width / 2, p.depth / 2];
-  const foot: GenBoard = {
-    gen: 'table:foot',
-    role: 'base',
-    name: 'patka',
-    orientation: 'flat',
-    ...{ x: cx - f / 2, y: cy - f / 2, z: 0, length: f, width: f, thickness: t },
-    outline: circleContour(f),
-  };
-  const path = [
-    { x: cx, y: cy, z: t },
-    { x: cx, y: cy, z: under },
-  ];
-  return { boards: [foot], parts: [part('table:column', 'sloup', path, p.profileId)] };
-}
-
-/** Vygenerované dílce stolu: deska a podnož (bez id; prázdná podnož, když profil v projektu není). */
-export function tableShapes(model: Model, roles: Roles, t: ShapedTable): TableShapes {
-  const top = topBoard(t, roles, t.outline);
-  const under = top.z;
-  const prof = t.base !== 'custom' && t.profileId ? model.profiles[t.profileId] : undefined;
-  if (!prof) return { boards: [top], parts: [] };
-  const p: ProfileTable = { ...t, profileId: prof.id };
-  if (p.base === 'pedestal') {
-    const s = pedestal(p, roles, under);
-    return { boards: [top, ...s.boards], parts: s.parts };
-  }
-  const { width: pw, height: ph } = profileSize(prof);
-  return { boards: [top], parts: legParts(p, pw, ph, under) };
-}
-
-/** Proč stůl nejde postavit (hláška příkazu); null = v pořádku. */
-export function tableProblem(model: Model, roles: Roles, p: ShapedTable): string | null {
-  const t = roleThickness(roles, 'tableTop');
-  if (p.width < 300 || p.depth < 300) return 'Deska stolu musí mít aspoň 300 × 300 mm';
-  if (p.height < t + 200) return `Výška stolu musí být aspoň ${t + 200} mm (deska ${t} mm a podnož)`;
-  if (p.base === 'custom') return customBaseProblem(model, roles, p);
-  const prof = p.profileId ? model.profiles[p.profileId] : undefined;
-  if (!prof) return `Profil ${p.profileId} v projektu není`;
-  const { width: pw, height: ph } = profileSize(prof);
-  if (p.base === 'pedestal') {
-    const f = footOf(p);
-    return f > Math.min(p.width, p.depth) ? `Patka ø ${f} je větší než deska` : null;
-  }
-  const { xs, ys } = legAxes(p, pw, ph);
-  if (xs[1] - xs[0] < pw + 20 || ys[1] - ys[0] < ph + 20)
-    return 'Nohy se pod desku nevejdou – zmenši odsazení nohou nebo profil';
-  return null;
-}

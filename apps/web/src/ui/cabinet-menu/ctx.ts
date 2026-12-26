@@ -3,6 +3,7 @@ import {
   frontCellRef,
   isFittingId,
   isLegId,
+  isPartPick,
   isRailId,
   type Board,
   type Cabinet,
@@ -23,7 +24,8 @@ const PIC_W = { narrow: 248, wide: 316 };
 
 /** První vybraný skutečný dílec (ne tyč, kování ani nožka). */
 export function pickedBoard(c: Cabinet): Board | undefined {
-  const id = pickedBoardsOf(c.id).find((x) => !isRailId(x) && !isFittingId(x) && !isLegId(x));
+  const other = (x: string) => isRailId(x) || isFittingId(x) || isLegId(x) || isPartPick(x);
+  const id = pickedBoardsOf(c.id).find((x) => !other(x));
   return id ? c.boards.find((b) => b.id === id) : undefined;
 }
 

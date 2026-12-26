@@ -3,12 +3,14 @@
 import {
   CABINET_TEMPLATES,
   cabinetBox,
+  kitState,
   ITEM_TEMPLATES,
   TABLE_TEMPLATES,
   templateOf,
   type Cabinet,
   type Id,
   type Item,
+  type ItemType,
 } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
@@ -164,6 +166,59 @@ describe(P, () => {
     r.tap('cm-new-type-delete');
     expect(r.s.model.cabinetTypes[typeId]).toBeUndefined();
     expect(newFurniture(r.s).piece).toBeNull();
+  });
+
+  it(`${P}: uložená lavice, lavice bez opěráku i pult se vloží s náhledem, změněná výška je horní hrana`, () => {
+    for (const [template, more, height] of [
+      ['bench', {}, 1100],
+      ['bench', { backrest: false }, null],
+      ['counter', {}, 1200],
+    ] as const) {
+      const r = rig();
+      const start = { storeyId: r.s.storeyId, point: { x: 0, y: 0 }, template, ...more };
+      const made = r.s.run('cabinet.createFromTemplate', start);
+      const cabinetId = (made.ok ? made.created[0] : '') as Id;
+      const saved = r.s.run('cabinetType.save', { cabinetId, name: 'Můj kus' });
+      const typeId = (saved.ok ? saved.created[0] : '') as Id;
+      const label = `${template} ${JSON.stringify(more)}`;
+      r.tap('cm-new-tab-sestavy', 'cm-new-d_atyp', `cm-new-type:${typeId}`);
+      r.s.tool.move(at(6000, 6000));
+      expect(r.s.tool.overlay().dashed?.length, label).toBeGreaterThan(0);
+      r.s.tool.down(at(6000, 6000, { shift: true }));
+      expect(r.cabinets(), label).toHaveLength(2);
+      const [a, b] = r.cabinets().map((c) => kitState(r.s.model, c));
+      expect(b, label).toEqual(a);
+      if (height === null) {
+        expect(r.ids(), label).not.toContain('cm-new-height');
+        continue;
+      }
+      r.fill('cm-new-height', height);
+      r.s.tool.down(at(12000, 6000, { shift: true }));
+      const last = kitState(r.s.model, r.cabinets()[2] as Cabinet);
+      expect(last, label).toMatchObject(
+        template === 'bench' ? { backHeight: height } : { ledgeHeight: height },
+      );
+    }
+  });
+
+  it(`${P}: židle z projektu s upravenými mírami má v panelu stejné míry jako vložený kus`, () => {
+    const r = rig();
+    const [first] = [
+      r.s.run('item.place', { storeyId: r.s.storeyId, template: 'chair', point: { x: 0, y: 0 } }),
+    ];
+    expect(first.ok).toBe(true);
+    const type = Object.values(r.s.model.itemTypes)[0] as ItemType;
+    r.s.run('itemType.update', { typeId: type.id, params: { width: 555 } });
+    r.tap('cm-new-tab-sezeni', 'cm-new-d_zidle', 'cm-new-item-chair');
+    expect(byId(r.root, 'cm-new-param-width').value).toBe('555');
+    r.s.tool.down(at(3000, 3000));
+    const [, b] = Object.values(r.s.model.items) as Item[];
+    expect({ ...type.params, width: 555, ...b?.params }).toMatchObject({ width: 555 });
+    // Míry zadané předem patří jen tomu typu, u kterého vznikly.
+    r.fill('cm-new-param-width', 600);
+    itemDefaults(r.s).typeId = type.id;
+    r.draw();
+    expect(byId(r.root, 'cm-new-param-width').value).toBe('555');
   });
 
   it(`${P}: hledání najde druh podle běžného slova bez háčků, předmět i uložený kus`, () => {

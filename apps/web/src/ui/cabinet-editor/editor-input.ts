@@ -35,6 +35,9 @@ import { edgeDragHost } from './edge-drag.ts';
 import { faceToolClick } from './face-tool.ts';
 import { insideToolClick } from './inside-tool.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
+import { legToolOf } from '../../session/cabinet-leg-tool.ts';
+import { legToolClick } from './leg-tool.ts';
+import { tableLegDragHost } from './table-leg-drag.ts';
 import { menuPageOpen } from '../../session/cabinet-menu.ts';
 import { itemUnder, itemViewDrag, placeDown, placeMove } from '../../interaction/place-editor-view.ts';
 import { editorView } from './item-view.ts';
@@ -101,12 +104,16 @@ function dragHost(
   tap: () => void,
 ) {
   const preview = (at: number | null) => (ui.cut = at);
+  // Noha stolu má přednost před čárou řezu a číslem míry, které přes ni vedou (klik bez tahu je dál jejich).
+  // Panel nebo díl před nohou se chytí místo ní, dokud noha není vybraná.
+  const view = editorView(s, id, kind, v);
+  const bar = tableLegDragHost(s, id, kind, v, q, tap, !!view && !!itemUnder(view, q));
+  if (bar) return bar;
   if (kind === 'plan') {
     const cut = cutDragHost(s, id, v, q, preview);
     if (cut) return cut;
   }
   if (dimLabelAt(ui.labels, q.x, q.y)) return null;
-  const view = editorView(s, id, kind, v);
   return (
     (view && itemViewDrag(view, q, tap)) ??
     legDragHost(s, id, kind, v, q, tap) ??
@@ -137,6 +144,7 @@ export function down(
   if (placeBoardCutout(s, id, kind, v, q, e.altKey)) return (e.preventDefault(), null);
   if (faceToolClick(s, id, kind, v, q, e.shiftKey)) return (e.preventDefault(), null);
   if (insideToolClick(s, id, kind, v, q)) return (e.preventDefault(), null);
+  if (legToolClick(s, id, kind, v, q, e.altKey)) return (e.preventDefault(), null);
   const view = editorView(s, id, kind, v);
   if (view && placeDown(view, q, e.altKey)) return (e.preventDefault(), null);
   const tap = () => click(s, id, kind, v, q, e, ui);
@@ -171,6 +179,7 @@ export function hover(
   shift = false,
 ): boolean {
   if (boardCutoutPlacing(id)) return ((ui.place = q), (ui.placeAlt = alt), true);
+  if (legToolOf(id)) return ((ui.facePx = q), (ui.placeAlt = alt), true);
   if (faceToolOf(id) || insideToolOf(id)) return ((ui.facePx = q), (ui.faceShift = shift), true);
   const view = editorView(s, id, kind, v);
   if (view && placeMove(view, q, alt)) return true;

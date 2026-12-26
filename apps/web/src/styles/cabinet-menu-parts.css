@@ -9,6 +9,9 @@
 .cm.wide .cm-dl {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.cm-dl.ctyri {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .cab-r7-panel .cm-t {
   display: flex;
   flex-direction: column;

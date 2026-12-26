@@ -8,6 +8,7 @@ import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 import { insideToolOf, type InsideTool } from '../../session/cabinet-inside-tool.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
+import { legToolOf, type LegTool } from '../../session/cabinet-leg-tool.ts';
 import { FN, type FnId } from './fn-texts.ts';
 
 /** Dlaždice, která nástroj zapíná – karta nástroje se jmenuje stejně. */
@@ -56,6 +57,14 @@ export function placeHint(id: string): string {
     : 'Ukažte plochu a klikněte.';
 }
 
+/** Přidání nohy nebo lubu stolu: klik do půdorysu desky. */
+export const legHint = (t: LegTool): string =>
+  t.kind === 'leg'
+    ? 'Klikněte do půdorysu desky, kde má noha stát.'
+    : t.across
+      ? 'Klikněte do půdorysu desky, kde má lub vést napříč.'
+      : 'Klikněte do půdorysu desky, kde má lub vést podél.';
+
 export interface ToolCard {
   readonly name: string;
   readonly hint: string;
@@ -70,6 +79,12 @@ export function toolCard(c: Cabinet): ToolCard | null {
     return {
       name: FN[TILE[inside.kind]].name.replace(/\u00ad/g, ''),
       hint: insideHint(inside.kind),
+    };
+  const leg = legToolOf(c.id);
+  if (leg)
+    return {
+      name: FN[leg.kind === 'leg' ? 'nohaPl' : leg.across ? 'lubPl' : 'lubPod'].name,
+      hint: legHint(leg),
     };
   const face = faceToolOf(c.id);
   if (face) return { name: FACE[face][0], hint: FACE[face][1] };

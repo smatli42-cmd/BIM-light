@@ -51,6 +51,16 @@ def(
 );
 
 for (const b of ['frame', 'legs', 'pedestal']) def('pod_' + b, () => tableOf(b));
+/** Půdorys desky s nohami šedě, přidávaná noha nebo lub modře. */
+const planOf = (add: string) => () =>
+  R(6, 9, 64, 42, 'gf', 1) +
+  add +
+  pairs([10, 13], [60, 13], [10, 41], [60, 41])
+    .map(([x, y]) => R(x, y, 6, 6, 'gs'))
+    .join('');
+def('nohaPl', planOf(R(34, 26, 8, 8, 'nf', 1)));
+def('lubPl', planOf(R(35.5, 16, 5, 28, 'nf')));
+def('lubPod', planOf(R(16, 27.5, 44, 5, 'nf')));
 const topka = (sh: 'rect' | 'round') => () => tableOf('legs', { bn: 'g', tn: 'n', shape: sh });
 def('top_rect', topka('rect'));
 def('top_round', () => tableOf('pedestal', { bn: 'g', tn: 'n', shape: 'round' }));
@@ -61,6 +71,7 @@ def(
     D('M9 25c0 6 3 6 6 6h48c5 0 6 -4 6 -9', 'nl3') +
     D('M16 31V56M58 31V56M63 28V48', 'legg'),
 );
+def('top_oval', () => E(38, 21, 30, 11, 'nt') + D('M18 30V56M58 30V56', 'legg'));
 def(
   'top_vlastni',
   () =>

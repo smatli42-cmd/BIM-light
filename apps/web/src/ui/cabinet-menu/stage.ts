@@ -22,6 +22,7 @@ const OF_PAGE: Readonly<Record<string, GroupKey>> = {
 };
 
 export function menuStage(c: Cabinet): GroupKey {
+  if (c.table) return 'rozmery';
   if (insideToolOf(c.id) || faceToolOf(c.id)) return 'vnitrek';
   const page = menuOf(c).page;
   const own = page && OF_PAGE[page];

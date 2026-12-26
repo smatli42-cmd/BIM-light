@@ -16,6 +16,7 @@ import { boardRing, drawingOf, type EditorViewKind } from './editor-drawing.ts';
 import type { Ui } from './editor-input.ts';
 import { dimStyle, localMarks, paintFrontOverlay, paintPlanDims, type DimLabel } from './front-overlay.ts';
 import { paintLegDims } from './leg-drag.ts';
+import { paintTableLegDims } from './table-leg-drag.ts';
 import { paintUserDims } from './user-dim-overlay.ts';
 
 /** Čísla kót pro testy a čtečky: poloha na plátně a hodnota, automatické i s klíčem. */
@@ -109,7 +110,7 @@ function overlays(
   if (kind !== 'plan') labels.push(...paintAutoDims(ctx, v, s.model, c, kind));
   dimStyle(ctx);
   labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
-  labels.push(...paintLegDims(ctx, v, s.model, c, kind));
+  labels.push(...paintLegDims(ctx, v, s.model, c, kind), ...paintTableLegDims(ctx, v, s.model, c, kind));
   paintDimLocks(ctx, c, labels);
   return labels;
 }

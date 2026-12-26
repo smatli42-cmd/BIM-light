@@ -22,7 +22,22 @@ describe(P, () => {
     expect(kitState(m, by('L2'))).toMatchObject({ backrest: false, storage: 'drawers' });
     expect(kitState(m, by('P1'))).toMatchObject({ kind: 'counter', workHeight: 750, ledgeHeight: 1100 });
     const shape = (mark: string) => topShapeOf(by(mark).table!, tableTop(by(mark))!).shape;
-    expect(['T1', 'T2', 'T3'].map(shape)).toEqual(['rounded', 'oval', 'contour']);
+    expect(['T1', 'T2', 'T3', 'T4', 'T5'].map(shape)).toEqual([
+      'rounded',
+      'oval',
+      'contour',
+      'rect',
+      'round',
+    ]);
+    // T6: střední pár stojí pod obvodovým lubem v ose stolu, příčný lub vede mezi nimi.
+    const legs = by('T6').profileParts!;
+    expect(legs.filter((p) => p.gen!.startsWith('table:leg:')).map((p) => p.path[0]!.x)).toEqual([
+      ...[330, 2470, 330, 2470],
+      ...[1400, 1400],
+    ]);
+    expect(legs.filter((p) => p.gen!.startsWith('table:rail:'))).toHaveLength(5);
+    expect(by('T4').table).toMatchObject({ base: 'custom', baseCount: 2 });
+    expect(Object.keys(m.items)).toHaveLength(2);
     expect(by('S1').fittings!.map((f) => f.side)).toEqual(['left', 'right', 'right', 'right']);
   });
 });

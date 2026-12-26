@@ -12,6 +12,7 @@ import {
   mirrorPartGen,
   mirrorProfilePart,
   mirrorSlats,
+  mirrorTable,
   type FlipX,
 } from './mirror-parts.ts';
 import { isRailId, RAIL_PREFIX, railRef } from './rails.ts';
@@ -199,6 +200,7 @@ export function mirroredCabinet(c: Cabinet): Cabinet {
     ...(dims && { dims }),
     ...(c.fronts && { fronts: mirrorSpaces(c.fronts) }),
     ...(c.removed && { removed: c.removed.map(gen) }),
+    ...(c.table && { table: mirrorTable(c.table) }),
   };
   if (!c.corpus) return out;
   const corpus = mirrorCorpus(c.corpus);

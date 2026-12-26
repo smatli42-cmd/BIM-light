@@ -23,7 +23,7 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { itemDefaults } from '../../session/item-defaults.ts';
+import { itemDefaults, newItemType, ownParams } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
 import { ghostTempViews } from '../furniture-temp.ts';
@@ -57,11 +57,10 @@ export class ItemTool implements Tool {
     const source = type?.source ?? sourceOf(m, d.template) ?? { template: 'chair' as const };
     const template = sourceKey(source);
     const t = templateFor(m, source);
-    const own = Object.values(m.itemTypes).find((x) => sourceKey(x.source) === template);
-    const params = d.own?.template === d.template ? d.own.params : {};
+    const params = ownParams(d);
     return {
       ...{ d, type, template, t, own: params },
-      params: fullParams(t, { ...(type ?? own)?.params, ...params }),
+      params: fullParams(t, { ...newItemType(m, d)?.params, ...params }),
     };
   }
 

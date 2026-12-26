@@ -21,7 +21,7 @@
   place-items: center;
   padding: 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--r);
   background: var(--btn);
 }
 .cm-velky > svg {

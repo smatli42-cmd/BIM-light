@@ -1,7 +1,7 @@
 // Nábytek po změně šablony nebo typu vlastního dílu (STAV-tvary-3d D 7): tvar se odvozuje při kreslení, přepočítat
 // se musí jen výška stolu podle podnože s pevnou výškou. Co po změně nesedí, příkaz oznámí a nábytek nechá být.
 import { rebuildTable, tableOutline } from '../../cabinet/table-build.ts';
-import { tableProblem } from '../../cabinet/table.ts';
+import { tableProblem } from '../../cabinet/table-shapes.ts';
 import type { Cabinet, CabinetBody } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';

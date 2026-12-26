@@ -3,7 +3,7 @@
 // (výchozí hodnoty), jinak po 5 mm; volně (Alt, zadané číslo) po 1 mm.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import type { EditorDim } from './editor-spaces.ts';
+import type { EditorDim, EditorDimTarget } from './editor-spaces.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import { isLegId, LEG_PREFIX, legBox } from './leg-solids.ts';
 import { cabinetLegs } from './leg-clear.ts';
@@ -117,12 +117,18 @@ export function setbackDrag(c: Cabinet, y: number, free: boolean, tol: number) {
 }
 
 /** Kóta mezi dvěma body vlastní soustavy pohledu (i u natočené skříně podél své osy). */
-function dimOf(m: Model, c: Cabinet, view: CabinetDimView, pts: readonly [Vec2, Vec2], key: LegDimKey) {
+export function dimOf(
+  m: Model,
+  c: Cabinet,
+  view: CabinetDimView,
+  pts: readonly [Vec2, Vec2],
+  target: EditorDimTarget,
+): EditorDim {
   const map = viewMap(m, c, view);
   const [a, b] = [map.to(pts[0]), map.to(pts[1])];
   const v = Math.abs(b.y - a.y) > Math.abs(b.x - a.x);
   const value = Math.round(Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
-  return { a, b, dir: v ? 'v' : 'h', at: v ? a.x : a.y, value, target: { kind: 'legs', key } } as EditorDim;
+  return { a, b, dir: v ? 'v' : 'h', at: v ? a.x : a.y, value, target };
 }
 
 /** Dočasné kóty vybrané nožky (osa od boku a od líce korpusu / zad) nebo lišty (zapuštění od líce čel). */
@@ -136,7 +142,7 @@ export function legDims(m: Model, c: Cabinet, view: CabinetDimView, picked: stri
     if (view === (axis === 'x' ? 'section' : 'front')) return [];
     const on = (t: number): Vec2 =>
       view !== 'plan' ? { x: t, y: up } : axis === 'x' ? { x: t, y: cross } : { x: cross, y: t };
-    return [dimOf(m, c, view, [on(from), on(to)], key)];
+    return [dimOf(m, c, view, [on(from), on(to)], { kind: 'legs', key })];
   };
   if (rail && picked === rail.id) return seg('y', frontFace(c), rail.y, k.width / 2, 'setback');
   const q = pointOf(m, c, picked);

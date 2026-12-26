@@ -7,14 +7,27 @@ poradi: 45
 Nový levý panel editoru nábytku. Zatím se zapíná adresou s `?flags=nabytek-menu`. Vyzkoušej ve scéně
 [Levý panel nábytku](ukazka:menu-nabytku): dvojklik na skříň otevře editor.
 
+## Nový kus nábytku
+
+V půdorysu klikni v paletě na *Nábytek*. Vlevo se ukáže přehled s obrázky a záložkami Skříně, Stoly, Sezení, pulty
+a Sestavy. Pole **Najít nábytek** hledá ve všem najednou.
+
+1. Klikni na obrázek. Panel ukáže velký náhled a míry, které jdou hned změnit.
+2. Najeď do půdorysu. Pod kurzorem je obrys s přední hranou plnou čarou a šířkou; u stěny se kus přisune zády.
+3. Klikni. Kus stojí na místě a otevře se jeho editor. Se Shiftem vložíš další stejný.
+
+Uložené kusy a Moje atypy jsou v záložce Sestavy, židle a křesla v záložce Sezení, pulty, ostatní předměty v Sestavách.
+Vyzkoušej ve scéně [Lavice, pult, stoly](ukazka:lavice-pult).
+
 ## Přidat
 
 - Přehled má **dvanáct skupin** s obrázky: Vnitřek, Čela, Vzhled čel, Úchytky, Desky a tvary, Čalounění, Doplňky,
   Vestavby, Sokl a nohy, Lišty a šikmina, Díly z AI, Šablony a atypy. Stůl má vlastní skupiny (Deska stolu, Podnož,
-  Doplňky desky).
+  Doplňky desky), pult navíc Doplňky desky, volná deska a police jen to, co na ně jde.
 - Klik na skupinu ji otevře místo přehledu, šipka vlevo nahoře vrací zpět.
 - Pole **Najít funkci** hledá i podle běžného slova: „polštář“ najde čalounění, „madlo“ úchytku, „věšák“ šatní tyč.
-- Úzká paleta vlevo má zkratky nejčastějších funkcí, stejné obrázky i chování.
+- Úzká paleta vlevo má zkratky nejčastějších funkcí, stejné obrázky i chování. Mění se podle kusu: u stolu průchodka
+  a zásuvky, u lavice vzory čalounění, u police konzole a háčky.
 - Rozšíříš-li panel tažením za pravý okraj, zůstane seznam skupin vlevo a otevřená skupina vpravo.
 
 ## Obrázek, místo, hotovo
@@ -31,6 +44,22 @@ Druhý klik na stejný obrázek nebo Esc nástroj vypne. Každé vložení je je
 - **Příčka pod polici** stojí jen pod kliknutou policí, **Police v části šířky** jde jen do poloviny přihrádky.
 - **Sloučit přihrádky** zruší jen přepážku, na kterou klikneš. Ostatní zůstanou stát.
 - **Srovnat na stejné** rozdělí celou řadu přihrádek na stejné šířky nebo výšky.
+
+## Stůl
+
+- **Deska stolu:** obdélník, kruh, zaoblené rohy (s poloměrem), ovál, vlastní obrys v Editoru 2D. Pod tím délka,
+  hloubka, tloušťka a materiál. Kruh má jen průměr.
+- **Podnož:** rám z profilu (nohy a luby), čtyři nohy, centrální noha, rám X, lichoběžník a tvoje podnože z AI.
+  Druhy jsou hned v záložce Přidat nahoře. *Jiný…* ukáže všechny profily; vybraný jde upravit v Editoru 2D. *Od konců*
+  a *Od boků* odsadí nohy od kratších a delších stran desky zvlášť.
+- **Vybrat nohu:** klikni na ni v čele, řezu, půdorysu nebo ve 3D (také na lub, sloup, patku i vlastní podnož). Nahoře
+  zvolíš *Všechny nohy*, nebo *Jen tahle*. Pod tím je profil obrázkem (*Celá knihovna* ukáže všechny), mezery ke krajům,
+  *Natočení*, materiál a *Vrátit automatickou*, která zruší ruční úpravy.
+- **Posunout nohu:** táhni ji myší. Se *Všechny nohy* jdou rohové souměrně, s *Jen tahle* jen ona. Chytá se na osu stolu,
+  do řady s ostatními a souměrně k protější; Alt = volně. Modrá čísla jsou mezery ke kraji desky, klikem je přepíšeš.
+- **Přidat nohu, Lub příčný, Lub podélný:** vyber obrázek a klikni do půdorysu desky. Klik na místo smazané nohy ji vrátí.
+  Noha uprostřed zůstane uprostřed i po změně délky stolu. Delete nebo koš vybranou nohu či lub smaže.
+- Vyzkoušej na dlouhém stole T6 ve scéně [Lavice a pult](ukazka:lavice-pult).
 
 ## Vybraná věc zúží nabídku
 
@@ -80,10 +109,18 @@ a počtem pod sebou. *Vyměnit* dá na stejné místo jiný díl.
 
 - **Celý kus:** šířka, výška, hloubka, *Změnit slovy…* a řádky Materiály, Označení a poloha, Kóty a výkres,
   Výpisy, Zámky a smazané díly, Uložit do knihovny.
+- **Lavice:** výška sedu i s čalouněním, opěrák ano / ne a jeho výška, skříňka otevřená, se zásuvkami nebo dvířky.
+- **Recepční pult:** pracovní výška, výška a hloubka zvýšené desky pro návštěvy.
 - **Přihrádka:** světlá šířka a výška. Změna posune příčku nebo pevnou polici, ostatní přihrádky se dopočítají.
   *Rovnoměrná* znamená, že se přihrádka dělí o zbytek s ostatními.
 - **Díl:** rozměry, poloha, role, dekor, výřezy a hrany. Ručně upravený díl drží zámek.
 
-Příkazy pro AI: `cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`,
+## Židle, křeslo a jiný předmět
+
+Vyber je v půdorysu. Panel ukáže míry, materiály a řádky *Označení a poloha* a *Typ a šablona* (sezení, značka shora,
+osazení na desku).
+
+Příkazy pro AI: `cabinet.createFromTemplate`, `cabinet.createTable`, `cabinet.setTable`, `cabinet.setKit`,
+`cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`,
 `item.place`, `item.update`, `item.array`, `item.fillFace`, `item.mirrorOnFace`.
 Ostatní o skříni: [Nábytek na míru](napoveda:nabytek).

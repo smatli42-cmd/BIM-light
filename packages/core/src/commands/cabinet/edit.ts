@@ -6,7 +6,7 @@ import { rotationAbout } from '../../group/placement.ts';
 import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
 import { LEG_HEIGHT } from '../../cabinet/legs.ts';
 import { rebuildTable, tableOutline } from '../../cabinet/table-build.ts';
-import { tableProblem } from '../../cabinet/table.ts';
+import { tableProblem } from '../../cabinet/table-shapes.ts';
 import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
 import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
 import type { BoardRole, Cabinet } from '../../cabinet/types.ts';

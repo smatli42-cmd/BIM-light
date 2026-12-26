@@ -2,6 +2,7 @@
 // a kopii jména a obalového rozměru (základ 21). Úprava profilu kopii přepíše ve skříních i typech skříní.
 // Profily hran a profilové dílce (A3b) odkazují na profil přímo (tvar se čte živě); smazat používaný nejde.
 import type { HangerProfile } from '../cabinet/rails.ts';
+import { tableProfiles } from '../cabinet/table.ts';
 import type { Cabinet, CabinetSpace, SpaceNode } from '../cabinet/types.ts';
 import { templateProfileIds } from '../item-template/profiles-used.ts';
 import type { Model } from '../model/types.ts';
@@ -25,12 +26,13 @@ const usesProfile = (spaces: SpaceNode | undefined, id: string): boolean => {
 
 /** Tělo skříně používá profil: tyč, profil hrany dílce, profilový dílec (A3b) nebo lamely (A3d). */
 const bodyUses = (
-  b: Pick<Cabinet, 'spaces' | 'boards' | 'profileParts' | 'slatClads'>,
+  b: Pick<Cabinet, 'spaces' | 'boards' | 'profileParts' | 'slatClads' | 'table'>,
   id: string,
 ): boolean =>
   usesProfile(b.spaces, id) ||
   b.boards.some((x) => Object.values(x.edgeProfiles ?? {}).includes(id)) ||
   !!b.profileParts?.some((x) => x.profileId === id) ||
+  tableProfiles(b.table).includes(id) ||
   !!b.slatClads?.some((x) => x.profileId === id);
 
 /** Skříně, typy skříní, styly čel (A3c) a vlastní šablony předmětů (PS8), které profil `id` používají (hláška při mazání, dotaz profile.list › usedBy). */

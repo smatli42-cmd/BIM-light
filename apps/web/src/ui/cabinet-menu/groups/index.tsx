@@ -17,6 +17,7 @@ import { Soft } from './soft.tsx';
 import { Appliances, FrontPage, HandlePage, LookPage } from './fronts.tsx';
 import { Fittings } from './on-board.tsx';
 import { Accessories, Base, Top } from './table.tsx';
+import { BaseProfiles } from './table-profiles.tsx';
 import { FillersPage, PlinthPage } from './body.tsx';
 
 type Page = ComponentType<{ x: MenuCtx }>;
@@ -63,6 +64,7 @@ function OfBoard({ x, body }: { x: MenuCtx; body: 'cut' | 'shape' }) {
 }
 
 export const SUB_PAGES: Readonly<Record<SubId, Page>> = {
+  podProfil: BaseProfiles,
   posuvne: ({ x }) => (
     <div class="cm-dnes">
       <SlidingDoors ctx={x} />

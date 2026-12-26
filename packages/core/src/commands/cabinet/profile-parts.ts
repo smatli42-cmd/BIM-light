@@ -3,11 +3,13 @@
 // (levý bok, čelo, pravý bok) ve výšce z; v rozích pokos. Přidat, upravit, smazat – každé jeden krok Zpět.
 import { nextProfilePartId, type CabinetProfilePart } from '../../cabinet/profile-part.ts';
 import { partSegments } from '../../cabinet/profile-part-solids.ts';
+import { rebuildTable } from '../../cabinet/table-build.ts';
 import { BOARD_ROLES, type BoardRole, type Cabinet } from '../../cabinet/types.ts';
 import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { cabinetOf, checkMaterial, GROUP, putCabinet } from './shared.ts';
+import { withoutTablePart } from './table-legs.ts';
 import { pickProfile, TEMPLATE_PARAM } from './profile-pick.ts';
 import {
   PATH_FIELDS,
@@ -95,7 +97,7 @@ export const cabinetSetProfilePart = defineCommand<
   description:
     'Změní profil, dráhu (path + arcs / blockId / sides + z; jen plane = výchozí dráha v nové rovině), název, ' +
     'roli, natočení nebo materiál profilového dílce. Noha nebo lub stolu se úpravou zamkne (přestavba stolu ' +
-    'ho nepřepíše); locked: false zámek zruší.',
+    'ho nepřepíše); locked: false zámek zruší a dílec postaví podle stolu.',
   group: GROUP,
   params: S.object(
     {
@@ -126,20 +128,24 @@ export const cabinetSetProfilePart = defineCommand<
     const lock = p.locked ?? true;
     const done = old.gen ? (lock ? { ...open, locked: true } : open) : part;
     const list = (c.profileParts ?? []).map((x) => (x.id === old.id ? done : x));
-    return { model: putCabinet(model, withParts(c, list)) };
+    const next = withParts(c, list);
+    // Odemčená noha nebo lub se hned postaví podle parametrů stolu (jinak by se vrátila až při další změně).
+    const back = p.locked === false && old.gen && c.table;
+    return { model: putCabinet(model, back ? rebuildTable(model, next, back) : next) };
   },
 });
 
 export const cabinetDeleteProfilePart = defineCommand<{ cabinetId: string; partId: string }>({
   name: 'cabinet.deleteProfilePart',
   label: 'Smazat profilový dílec',
-  description: 'Smaže profilový dílec skříně (lištu z profilu).',
+  description: 'Smaže profilový dílec skříně (lištu z profilu) nebo nohu, lub a sloup stolu.',
   group: GROUP,
   params: S.object({ cabinetId: S.id, partId: { type: 'string' } }, ['cabinetId', 'partId']),
   run(model, p) {
     const c = cabinetOf(model, p.cabinetId);
     const old = partOf(c, p.partId);
-    // Smazaná noha nebo lub stolu (A4) při přestavbě znovu nevznikne.
+    // Smazaná noha nebo lub stolu (A4) při přestavbě znovu nevznikne, sousední se upraví.
+    if (c.table && old.gen) return { model: putCabinet(model, withoutTablePart(model, c, old)) };
     const gone = old.gen ? { ...c, removed: [...(c.removed ?? []), old.gen] } : c;
     const list = (c.profileParts ?? []).filter((x) => x.id !== old.id);
     return { model: putCabinet(model, withParts(gone, list)) };

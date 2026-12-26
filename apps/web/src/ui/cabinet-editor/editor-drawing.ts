@@ -8,11 +8,13 @@ import {
   drawCabinetEditorView,
   editorBoardRects,
   isLegId,
+  isPartPick,
   isRailId,
   legBox,
   legRing,
   isFittingId,
   pickedFittingBox,
+  pickedPartBox,
   railBox,
   DIM_STEP,
   editorAutoDims,
@@ -70,7 +72,9 @@ export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: s
           ? pickedFittingBox(m, c, boardId)
           : isLegId(boardId)
             ? legBox(m, c, boardId)
-            : null);
+            : isPartPick(boardId)
+              ? pickedPartBox(m, c, boardId)
+              : null);
   if (!c || !k) return null;
   // Kulatá nožka má v půdorysu kruh.
   if (kind === 'plan' && isLegId(boardId))

@@ -93,7 +93,31 @@ export * from './profile-part.ts';
 export * from './bent-board.ts';
 export * from './slat-clad.ts';
 export type { PartPathFollow } from './path-follow.ts';
+export {
+  isPartPick,
+  partPickId,
+  partSolidIds,
+  pickedPartBox,
+  pickedProfilePart,
+  profilePickId,
+} from './part-pick.ts';
 export * from './table.ts';
+export * from './table-shapes.ts';
+export {
+  barDims,
+  barGaps,
+  barRing,
+  dragBar,
+  gapAxis,
+  isMovableBar,
+  previewBar,
+  snapNewBar,
+  type BarGap,
+  type BarSnap,
+} from './table-leg-drag.ts';
+export { planBar, type BarPlan } from './table-bar-add.ts';
+export { barKeyOf, barsOf, hasLegs, isAddedBar } from './table-bar-edit.ts';
+export { barKind, type BarKind as TableBarKind, type BarShape } from './table-bars.ts';
 export * from './table-templates.ts';
 export * from './item-fittings.ts';
 export { SLIDING_DEFAULTS, MIN_LEAVES, MAX_LEAVES, isSlideWing } from './sliding.ts';
@@ -103,6 +127,6 @@ export * from './leg-solids.ts';
 export * from './leg-drag.ts';
 export { fittingSide, fittingSides, hasSide } from './fitting-side.ts';
 export { DEFAULT_RADIUS, topShapeOf, type TopShape } from './table-outline.ts';
-export { kitState, type KitState } from './kit-state.ts';
-export { KIT_BACK, KIT_SEAT, KIT_WORKTOP, kitBoard } from './kit.ts';
+export { kitState, type BenchState, type CounterState, type KitState } from './kit-state.ts';
+export { KIT_BACK, KIT_SEAT, KIT_WORKTOP, kitBoard, kitOf } from './kit.ts';
 export { BENCH_STORAGES, type BenchStorage } from './templates-kits.ts';

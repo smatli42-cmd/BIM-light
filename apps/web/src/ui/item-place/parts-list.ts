@@ -10,10 +10,16 @@ import {
   type Model,
   type PartMount,
 } from '@bim-light/core';
+import type { Kind } from '../cabinet-menu/catalog.ts';
 
 export type PartKind = 'ozdoba' | 'noha' | 'úchytka' | 'čalounění' | 'podpěra' | 'podnož';
-export const FILTERS: Readonly<Record<'skrin' | 'stul', readonly PartKind[]>> = {
-  skrin: ['ozdoba', 'noha', 'úchytka', 'čalounění', 'podpěra'],
+const CABINET_PARTS: readonly PartKind[] = ['ozdoba', 'noha', 'úchytka', 'čalounění', 'podpěra'];
+export const FILTERS: Readonly<Record<Kind, readonly PartKind[]>> = {
+  skrin: CABINET_PARTS,
+  lavice: CABINET_PARTS,
+  pult: CABINET_PARTS,
+  deska: CABINET_PARTS,
+  police: CABINET_PARTS,
   stul: ['podnož', 'noha', 'čalounění', 'ozdoba'],
 };
 
@@ -50,7 +56,7 @@ export function kindOfTemplate(t: CustomTemplate): PartKind {
   return /(^|\s)(noh|nož)/i.test(t.name) ? 'noha' : 'ozdoba';
 }
 
-export function partsFor(m: Model, kind: 'skrin' | 'stul'): readonly PartEntry[] {
+export function partsFor(m: Model, kind: Kind): readonly PartEntry[] {
   const own = Object.values(m.itemTemplates)
     .map((t): PartEntry => ({ key: t.id, name: t.name, kind: kindOfTemplate(t), own: true }))
     .sort((a, b) => a.name.localeCompare(b.name, 'cs'));

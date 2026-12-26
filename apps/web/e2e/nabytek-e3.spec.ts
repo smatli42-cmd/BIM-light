@@ -104,7 +104,7 @@ test('navrh-editor-skrine 2.6 / E3: šablona z nabídky s obrázky – šatní s
   await clickAt(page, 500, 300);
   await page.getByTestId('cabinet-open-editor').click();
   await page.getByTestId('cp-template').click();
-  await expect(page.getByRole('menu').locator('svg')).toHaveCount(11); // + skříňka pod dřez (E4e), police, regál bez zad, šatní deska (E4a–c)
+  await expect(page.getByRole('menu').locator('svg')).toHaveCount(15); // + dřez (E4e), police, regál bez zad, šatní deska (E4a–c), lavice, pult, deska na podpěrách, posuvné dveře
   await page.getByTestId('cp-template-wardrobe').click();
   const height = () =>
     page.evaluate(

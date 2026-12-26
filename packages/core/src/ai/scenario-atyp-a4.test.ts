@@ -57,4 +57,36 @@ describe(`AI scénář: ${P}`, () => {
     expect(must(must(list).parts.find((r) => r.name === 'noha')).count).toBe(4);
     expect(must(list).fittings.map((r) => r.name)).toContain('Průchodka kabelů ø 60 mm');
   });
+
+  it('nohy stolu 6: dlouhý stůl – odsazení od konců, střední pár, lub, jedna noha jinak a zpět', () => {
+    const c = start();
+    room(c);
+    const at = { storeyId: c.storeyId, point: { x: 500, y: 500 } };
+    const id = must(c.ai.call<string[]>('cabinet.createTable', { ...at, width: 2800, height: 750 })[0]);
+    type Bar = {
+      partId: string;
+      gen: string;
+      own: boolean;
+      added: boolean;
+      path: { x: number; y: number }[];
+    };
+    const base = () =>
+      must(c.ai.call<{ tables: { base: Bar[] }[] }>('cabinet.table', { cabinetId: id }).tables[0]).base;
+    const bar = (gen: string) => must(base().find((b) => b.gen === `table:${gen}`));
+    const leg = (gen: string, p: object) =>
+      c.ai.call('cabinet.setTableLeg', { cabinetId: id, partId: bar(gen).partId, ...p });
+    leg('leg:fl', { all: true, inset: 300, insetSide: 40 });
+    expect(bar('leg:br').path[0]).toMatchObject({ x: 2480, y: 740 });
+    for (const y of [60, 740]) c.ai.call('cabinet.addTableLeg', { cabinetId: id, x: 1400, y });
+    c.ai.call('cabinet.addTableLeg', { cabinetId: id, kind: 'rail', x: 1400, y: 400 });
+    expect(base().filter((b) => b.added)).toHaveLength(3);
+    leg('leg:fr', { template: 'tube-80x3' });
+    expect(bar('leg:fr').own).toBe(true);
+    c.ai.call('cabinet.setTable', { cabinetId: id, width: 3200 });
+    expect(bar('leg:a1').path[0]).toMatchObject({ x: 1600, y: 60 });
+    leg('leg:fr', { auto: true });
+    expect(bar('leg:fr').own).toBe(false);
+    c.ai.call('cabinet.deleteProfilePart', { cabinetId: id, partId: bar('leg:a2').partId });
+    expect(base().filter((b) => b.added)).toHaveLength(2);
+  });
 });

@@ -2,7 +2,9 @@
 import {
   FITTING_NAMES,
   FITTING_PREFIX,
+  kitOf,
   pickedItem,
+  pickedProfilePart,
   type Cabinet,
   type Item,
   type Model,
@@ -25,6 +27,9 @@ export const PICK_PICS: Readonly<Record<PickKind, string>> = {
   kovani: 'kovani',
   nozka: 'soklN',
   podnozS: 'pod_frame',
+  noha: 'pod_legs',
+  lub: 'pod_frame',
+  lista: 'listyV',
   deskaS: 'top_rect',
   panel: 'calPanel',
   dil: 'dilAi',
@@ -73,6 +78,12 @@ export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
     case 'dil':
     case 'mezi':
       return itemName(m, pickedItem(m, ids[0]));
+    case 'noha':
+    case 'lub':
+    case 'lista':
+      return upper(pickedProfilePart(c, ids[0] ?? '')?.name ?? 'díl');
+    case 'podnozS':
+      return upper(pickedBoard(c)?.name ?? pickedProfilePart(c, ids[0] ?? '')?.name ?? 'podnož');
     case 'deskaS':
       return 'Deska stolu';
     default:
@@ -80,9 +91,27 @@ export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
   }
 }
 
+/** Stůl do téhle výšky je konferenční (mm). */
+const COFFEE = 550;
+
+/** Kus z volných dílců: deska na podpěrách, šatní deska, police na konzolích, plovoucí. */
+function piecePic(c: Cabinet): string {
+  if (c.boards.some((b) => b.role === 'tableTop')) return 'd_deska';
+  const kinds = new Set((c.fittings ?? []).map((f) => f.kind));
+  if (kinds.has('hook') || c.boards.some((b) => b.role === 'mirror')) return 'd_satniD';
+  return kinds.has('bracket') ? 'd_policeK' : 'd_policeP';
+}
+
 /** Obrázek celého kusu podle toho, co v něm je. */
 export function wholePic(c: Cabinet): string {
-  if (c.kind === 'table') return 'd_stul';
+  if (c.table) {
+    if (c.table.shape === 'round') return 'd_stulK';
+    if (c.table.height <= COFFEE) return 'd_stolek';
+    return c.table.base === 'legs' ? 'd_stulJ' : 'd_stul';
+  }
+  if (!c.corpus) return piecePic(c);
+  const kit = kitOf(c)?.kind;
+  if (kit) return kit === 'bench' ? 'd_lavice' : 'd_pult';
   const all = leavesOf(c).map((l) => l.panel);
   if (all.some((p) => p.rails?.length)) return 'd_satni';
   if (all.length && all.every((p) => p.front === 'drawers')) return 'd_komoda';

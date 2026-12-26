@@ -5,8 +5,10 @@ import {
   frontCellRef,
   isFittingId,
   isLegId,
+  isPartPick,
   isRailId,
   itemKindOf,
+  pickedProfilePart,
   tableTop,
   FITTING_PREFIX,
   type Board,
@@ -32,6 +34,9 @@ export type PickKind =
   | 'kovani'
   | 'nozka'
   | 'podnozS'
+  | 'noha'
+  | 'lub'
+  | 'lista'
   | 'deskaS'
   | 'panel'
   | 'dil'
@@ -54,16 +59,8 @@ const OF_SPACE = new Set(['cela', 'vzhled', 'uchytky', 'vestavby', 'posuvne']);
 const OF_BOARD = new Set(['vyrezy', 'hrany', 'calouneni', 'kovani']);
 /** Tyhle věci otevřou rovnou Nastavit (maketa 1.2). */
 const SET_FIRST = new Set<PickKind>([
-  'celo',
-  'tyc',
-  'calouneni',
-  'kovani',
-  'nozka',
-  'podnozS',
-  'deskaS',
-  'panel',
-  'dil',
-  'mezi',
+  ...(['celo', 'tyc', 'calouneni', 'kovani', 'nozka', 'panel', 'dil', 'mezi'] as const),
+  ...(['podnozS', 'deskaS', 'noha', 'lub', 'lista'] as const),
 ]);
 
 /** Stav po skříních: dvě okna vedle sebe s editory dvou skříní si ho nepřepisují. */
@@ -82,6 +79,13 @@ function boardKind(c: Cabinet, b: Board): PickKind {
   return b.gen?.startsWith('bar:') || !b.gen ? 'pricka' : 'bok';
 }
 
+/** Díl z profilu: noha a lub stolu, sloup patří k podnoži, zbytek jsou lišty. */
+function partKind(c: Cabinet, id: string): PickKind {
+  const p = pickedProfilePart(c, id);
+  if (p && !p.gen) return 'lista';
+  return p?.gen?.startsWith('table:leg:') ? 'noha' : p?.gen?.startsWith('table:rail:') ? 'lub' : 'podnozS';
+}
+
 /** Druh první vybrané věci; null = nic není vybrané. */
 export function pickKindOf(c: Cabinet): PickKind | null {
   const id = pickedBoardsOf(c.id)[0];
@@ -94,17 +98,21 @@ export function pickKindOf(c: Cabinet): PickKind | null {
   }
   const item = itemKindOf(id);
   if (item) return item;
+  if (isPartPick(id)) return partKind(c, id);
   const b = c.boards.find((x) => x.id === id);
   return b ? boardKind(c, b) : null;
 }
+
+const NO_BOARD = new Set<PickKind>([
+  ...(['tyc', 'nozka', 'kovani', 'calouneni', 'noha', 'lub', 'lista'] as const),
+  ...(['panel', 'dil', 'mezi'] as const),
+]);
 
 function survives(page: string | null, kind: PickKind | null): boolean {
   if (!page || !kind) return false;
   if (kind === 'prihradka') return OF_SPACE.has(page);
   if (kind === 'celo' && OF_SPACE.has(page)) return true;
-  return (
-    OF_BOARD.has(page) && !['tyc', 'nozka', 'kovani', 'calouneni', 'panel', 'dil', 'mezi'].includes(kind)
-  );
+  return OF_BOARD.has(page) && !NO_BOARD.has(kind);
 }
 
 /** Stav panelu sladěný s dnešním výběrem. */

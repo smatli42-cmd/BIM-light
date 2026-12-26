@@ -6,7 +6,7 @@ import { fittedPart, fittedProblem, placePart, type FittedPart, type PlacedPart 
 import type { CabinetFrame } from './frame.ts';
 import { roleThickness } from './roles.ts';
 import { insideFactor } from './table-outline.ts';
-import { TABLE_INSET, TABLE_TOP, type ShapedTable } from './table.ts';
+import { insetSideOf, TABLE_INSET, TABLE_TOP, type ShapedTable } from './table.ts';
 import type { Cabinet } from './types.ts';
 
 type Roles = Cabinet['roles'];
@@ -25,8 +25,8 @@ function room(roles: Roles, p: ShapedTable) {
     return { width: side, depth: side, height };
   }
   // Zaoblená a oválná deska: podnož se zmenší, aby pod ní nečněla (dvě na koncích se zmenší jen do hloubky).
-  const half = { x: p.width / 2 - inset, y: p.depth / 2 - inset };
-  const s = insideFactor(p.outline, p.width, p.depth, half, inset);
+  const half = { x: p.width / 2 - inset, y: p.depth / 2 - insetSideOf(p) };
+  const s = insideFactor(p.outline, p.width, p.depth, half, Math.min(inset, insetSideOf(p)));
   const depth = Math.round(2 * half.y * s);
   return p.baseCount === 2 ? { depth, height } : { width: Math.round(2 * half.x * s), depth, height };
 }

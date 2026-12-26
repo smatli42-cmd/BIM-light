@@ -222,6 +222,8 @@ function cabinetRefs(r: Report, o: Owner, c: Cabinet): void {
 /** Typy vlastních dílů z 3D šablon: podnož stolu a podpěry polic (i u typu skříně, `at` = `body.`). */
 export function partRefs(r: Report, o: Owner, c: Pick<Cabinet, 'table' | 'fittings'>, at = ''): void {
   r.ref(o, `${at}table.profileId`, 'profiles', c.table?.profileId);
+  r.ref(o, `${at}table.railProfileId`, 'profiles', c.table?.railProfileId);
+  c.table?.bars?.forEach((b, i) => r.ref(o, `${at}table.bars[${i}].profileId`, 'profiles', b.profileId));
   r.ref(o, `${at}table.baseTypeId`, 'itemTypes', c.table?.baseTypeId);
   c.fittings?.forEach((f, i) => r.ref(o, `${at}fittings[${i}].typeId`, 'itemTypes', f.typeId));
 }

@@ -55,6 +55,7 @@ import { cabinetSetCorpus, cabinetSetRole, cabinetUpdate } from './edit.ts';
 import { cabinetSetPlinth } from './plinth.ts';
 import { cabinetSetSlope } from './slope.ts';
 import { cabinetCreateTable, cabinetSetTable } from './table.ts';
+import { cabinetAddTableLeg, cabinetSetTableLeg } from './table-legs.ts';
 import { cabinetCreateTop } from './top.ts';
 import { cabinetAddInside, cabinetEqualizeSpaces, cabinetJoinSpaces } from './inside.ts';
 import { cabinetMergeSpace, cabinetSetSpace, cabinetSetSpaceSize, cabinetSplitSpace } from './spaces.ts';
@@ -64,6 +65,8 @@ export const CABINET_COMMANDS = [
   cabinetCreateTable,
   cabinetCreateTop,
   cabinetSetTable,
+  cabinetSetTableLeg,
+  cabinetAddTableLeg,
   cabinetUpdate,
   cabinetSetCorpus,
   cabinetSetPlinth,

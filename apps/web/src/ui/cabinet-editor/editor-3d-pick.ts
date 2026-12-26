@@ -2,7 +2,15 @@
 // atyp-a1): krátký klik (do 4 px, jinak otáčení) vybere dílec pod kurzorem stejně jako klik v čele, řezu
 // a půdorysu – paprsek prohlížeče jako ve 3D okně projektu (Viewer.pickAll), Ctrl / Shift přidá nebo ubere,
 // klik mimo dílce výběr zruší. Panel dílce a Delete jdou přes společný výběr (session/cabinet-board.ts).
-import { isLegId, itemPickId, type Cabinet } from '@bim-light/core';
+import {
+  isLegId,
+  itemPickId,
+  partPickId,
+  partSolidIds,
+  pickedItem,
+  type Cabinet,
+  type Model,
+} from '@bim-light/core';
 import { useRef } from 'preact/hooks';
 import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { pickDim, pickedDimOf } from '../../session/cabinet-dim-tool.ts';
@@ -12,10 +20,15 @@ import { placeClick } from '../../interaction/item-placer.ts';
 import type { Session } from '../../session/session.ts';
 import type { Viewer } from '../../view3d/viewer.ts';
 
+/** Tělesa vybraných dílců: noha, lub, lišta a podnož z víc kusů svítí celé. */
+export const selection3d = (m: Model, c: Cabinet, picked: readonly string[]): string[] =>
+  picked.flatMap((id) => (partPickId(id) ? partSolidIds(m, c, id) : [pickedItem(m, id)?.id ?? id]));
+
 /** Dílec skříně pod bodem plátna (px), nebo null (spotřebič, prázdno). */
 export function boardAt3d(v: Viewer, c: Cabinet, x: number, y: number): string | null {
   const ids = new Set(c.boards.map((b) => b.id));
-  return v.pickAll(x, y).find((id) => ids.has(id) || isLegId(id)) ?? null;
+  const hit = v.pickAll(x, y).find((id) => ids.has(id) || isLegId(id) || partPickId(id));
+  return hit ? (partPickId(hit) ?? hit) : null;
 }
 
 /** Dílec, panel nebo díl nejblíž k pozorovateli. */
@@ -23,6 +36,8 @@ function partAt3d(s: Session, v: Viewer, c: Cabinet, x: number, y: number): stri
   const ids = new Set(c.boards.map((b) => b.id));
   for (const id of v.pickAll(x, y)) {
     if (ids.has(id) || isLegId(id)) return id;
+    const part = partPickId(id);
+    if (part) return part;
     const it = flag('nabytek-menu') ? s.model.items[id] : undefined;
     const pick = it && itemPickId(s.model, it);
     if (pick) return pick;

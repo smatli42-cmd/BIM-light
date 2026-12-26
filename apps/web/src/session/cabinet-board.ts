@@ -5,12 +5,14 @@ import type { Board, Cabinet, GridPath, Id, Model } from '@bim-light/core';
 import {
   isFittingId,
   isLegId,
+  isPartPick,
   isRailId,
   itemKindOf,
   LEG_PREFIX,
   legsAt,
   pickedFittingBox,
   pickedItem,
+  pickedPartBox,
   railBox,
 } from '@bim-light/core';
 import type { Session } from './session.ts';
@@ -106,7 +108,9 @@ export function prunePicks(m: Model, c: Cabinet) {
           ? Number(id.slice(LEG_PREFIX.length)) <= (legsAt(c)?.points.length ?? 0)
           : itemKindOf(id)
             ? !!pickedItem(m, id)
-            : c.boards.some((b) => b.id === id);
+            : isPartPick(id)
+              ? !!pickedPartBox(m, c, id)
+              : c.boards.some((b) => b.id === id);
   if (picked?.cabinetId === c.id && picked.boardIds.some((id) => !alive(id))) {
     const boardIds = picked.boardIds.filter(alive);
     picked = boardIds.length ? { cabinetId: c.id, boardIds } : null;

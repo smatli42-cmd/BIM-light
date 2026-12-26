@@ -2,7 +2,16 @@
 // a doplňky desky – průchodka, blok zásuvek, zásuvka, kabelový žlab. Doplňky jsou předměty (navrh-jednotny-
 // predmet J3): „Přidat“ čeká na klik do desky v půdorysu (item.place na desce), × předmět smaže (item.delete).
 // Logika je v jádře, panel jen volá příkazy.
-import { tableAccessories, tableTop, TEMPLATES, type Cabinet, type ItemTemplateId } from '@bim-light/core';
+import {
+  KIT_WORKTOP,
+  kitBoard,
+  tableAccessories,
+  tableTop,
+  TEMPLATES,
+  type Board,
+  type Cabinet,
+  type ItemTemplateId,
+} from '@bim-light/core';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -38,8 +47,14 @@ const COUNTS = [
   ['2', 'dvě na koncích'],
 ] as const;
 
+/** Deska pro průchodku a další doplňky: stůl, pracovní deska pultu, nebo volná deska. */
+export const accessoryTop = (c: Cabinet): Board | undefined =>
+  tableTop(c) ??
+  kitBoard(c, KIT_WORKTOP) ??
+  c.boards.find((b) => b.role === 'tableTop' && b.orientation === 'flat');
+
 export function placeAccessory(s: Session, c: Cabinet, template: ItemTemplateId) {
-  const top = tableTop(c);
+  const top = accessoryTop(c);
   if (!top) return;
   const size = sizeOf(template);
   startBoardCutoutPlacing(s, {

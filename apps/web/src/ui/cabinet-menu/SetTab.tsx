@@ -1,14 +1,14 @@
 // Záložka Nastavit (maketa 1.1): celý kus = rozměry, Změnit slovy a řádky s obrázkem; vybraná věc = její vlastnosti.
 import { useState } from 'preact/hooks';
 import { menuOf, openMenuPage, pickKindOf } from '../../session/cabinet-menu.ts';
-import { TableSizes } from '../cabinet-editor/TableProps.tsx';
 import { AskWords } from '../cabinet-panel/AskWords.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
-import { NO_CORPUS } from '../cabinet-panel/groups-shape.tsx';
 import { Back } from './AddTab.tsx';
-import { isSetting, SETTINGS, type SetId } from './catalog.ts';
+import { isSetting, menuKind, SETTINGS, type SetId } from './catalog.ts';
 import type { MenuCtx } from './ctx.ts';
-import { Act, Note, Row, Section } from './parts.tsx';
+import { TableNum, TopSize } from './groups/table.tsx';
+import { KitFields } from './kit-fields.tsx';
+import { Act, Row, Section } from './parts.tsx';
 import { SET_PAGES, setSummary } from './set-pages.tsx';
 import { SetPick } from './set-pick.tsx';
 
@@ -19,11 +19,12 @@ function Sizes({ x }: { x: MenuCtx }) {
   if (c.kind === 'table')
     return (
       <div class="cp-row3">
-        <TableSizes s={s} c={c} />
+        <TopSize x={x} />
+        <TableNum x={x} label="Výška" testid="table-height" value={c.table?.height ?? 0} k="height" />
       </div>
     );
   const k = c.corpus;
-  if (!k) return <Note>{NO_CORPUS}</Note>;
+  if (!k) return null;
   const field = (key: 'width' | 'height' | 'depth', label: string) => (
     <Num
       label={label}
@@ -70,11 +71,16 @@ export function SetTab({ x }: { x: MenuCtx }) {
     );
   }
   if (pickKindOf(c)) return <SetPick x={x} />;
+  const kind = menuKind(c);
   return (
     <>
-      <Section title="Rozměry">
-        <Sizes x={x} />
-      </Section>
+      {kind === 'skrin' || kind === 'stul' ? (
+        <Section title="Rozměry">
+          <Sizes x={x} />
+        </Section>
+      ) : (
+        <KitFields x={x} />
+      )}
       <Words x={x} />
       <div>
         {SET_IDS.map((id) => (

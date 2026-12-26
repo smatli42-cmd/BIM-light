@@ -100,6 +100,10 @@
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
+/* Uvnitř stránky drží přepínač kraje obsahu. */
+.cm-in .cm-seg {
+  margin-inline: 0;
+}
 .cab-r7-panel .cm-seg > button {
   height: 2.8rem;
   padding: 0;

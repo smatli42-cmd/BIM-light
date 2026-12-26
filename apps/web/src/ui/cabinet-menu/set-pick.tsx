@@ -1,11 +1,18 @@
 // Nastavit u vybrané věci: přihrádka má světlé rozměry a obsah, čelo druh a vzhled, dílec, tyč a kování dnešní
 // vlastnosti (EditorProps) s dekorem a zámkem.
-import { hasPlacedShelves, laidSpaces, type Cabinet, type GridPath } from '@bim-light/core';
+import {
+  hasPlacedShelves,
+  laidSpaces,
+  pickedProfilePart,
+  type Cabinet,
+  type GridPath,
+} from '@bim-light/core';
 import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickKindOf, type PickKind } from '../../session/cabinet-menu.ts';
 import type { Session } from '../../session/session.ts';
 import { toggleLock } from '../cabinet-editor/editor-actions.ts';
 import { EditorProps } from '../cabinet-editor/EditorProps.tsx';
+import { ProfilePartRow } from '../cabinet-editor/ProfileParts.tsx';
 import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
 import { onlyUpholstery } from '../cabinet-panel/CabinetPanel.tsx';
 import { Check, Num, Step } from '../cabinet-panel/fields.tsx';
@@ -13,6 +20,7 @@ import { FrontKinds, useLeaf } from '../cabinet-panel/groups-fronts.tsx';
 import { DrawerDepth } from '../cabinet-panel/space-more.tsx';
 import { frontsAt, type MenuCtx } from './ctx.ts';
 import { GroupPage } from './groups/index.tsx';
+import { LegPage } from './groups/table-leg.tsx';
 import { Act, Grid, GroupTile, Note, Section } from './parts.tsx';
 import { SetItem } from './set-item.tsx';
 import { clearOf, type Clear } from './space-size.ts';
@@ -191,6 +199,16 @@ function FrontFields({ x }: { x: MenuCtx }) {
   );
 }
 
+/** Vybraná lišta z profilu: rovina, kresba dráhy a smazání. */
+function Strip({ x: { s, c } }: { x: MenuCtx }) {
+  const p = pickedProfilePart(c, pickedBoardsOf(c.id)[0] ?? '');
+  return p ? (
+    <ul class="plain-list cm-dnes">
+      <ProfilePartRow key={`${p.id}:${p.plane ?? 'plan'}`} s={s} c={c} p={p} />
+    </ul>
+  ) : null;
+}
+
 const TABLE_PART: Partial<Record<PickKind, 'podnoz' | 'deskaSt'>> = {
   podnozS: 'podnoz',
   deskaS: 'deskaSt',
@@ -200,6 +218,8 @@ export function SetPick({ x }: { x: MenuCtx }) {
   const kind = pickKindOf(x.c);
   if (kind === 'prihradka') return <Space x={x} />;
   if (kind === 'panel' || kind === 'dil' || kind === 'mezi') return <SetItem x={x} />;
+  if (kind === 'noha' || kind === 'lub') return <LegPage x={x} />;
+  if (kind === 'lista') return <Strip x={x} />;
   const part = kind && TABLE_PART[kind];
   return (
     <>

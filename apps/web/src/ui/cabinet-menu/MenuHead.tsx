@@ -1,6 +1,6 @@
 // Hlava panelu nábytku (maketa 1.1–1.3): obrázek a název kusu nebo vybrané věci, drobeček zpět na celý kus, koš a
 // zrušení výběru; pod ní záložky Přidat / Nastavit, hledání a karta zapnutého nástroje.
-import { MAX_SEVERAL, pickedItem, sourceKey } from '@bim-light/core';
+import { MAX_SEVERAL, pickedItem, sourceKey, type Cabinet } from '@bim-light/core';
 import { DilPic } from '../item-place/DilPic.tsx';
 import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { insideToolOf, setSeveral } from '../../session/cabinet-inside-tool.ts';
@@ -36,8 +36,9 @@ function PickedPart({ x: { s, c } }: { x: Ctx }) {
   return <span class="cm-pic">{type && <DilPic m={s.model} id={sourceKey(type.source)} />}</span>;
 }
 
-/** Nožky dává pravidlo soklu – koš by nic neudělal. */
-const deletable = (k: PickKind) => k !== 'nozka';
+/** Nožky dává pravidlo soklu a vlastní podnož druh podnože – koš by nic neudělal. */
+const deletable = (c: Cabinet, k: PickKind) =>
+  k !== 'nozka' && !(k === 'podnozS' && c.table?.base === 'custom');
 
 export function Title({ x }: { x: Ctx }) {
   const { s, c } = x;
@@ -62,7 +63,7 @@ export function Title({ x }: { x: Ctx }) {
       </div>
       {kind && (
         <div class="cm-ak">
-          {deletable(kind) && (
+          {deletable(c, kind) && (
             <IconAct
               testid="cm-delete"
               icon="trash"

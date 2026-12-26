@@ -2,13 +2,13 @@
 // myší (prohlížeč 3D okna projektu), přepínač otevřených dvířek. Malý se klikem na štítek prohodí s velkým.
 // Režim zobrazení (Materiály, Bílý model, Čárový, Skryté hrany, Skica) je režim aktivního 3D pohledu projektu
 // – týž přepínač a příkaz view3d.setRenderMode jako v liště 3D (připomínka uživatele 2026-12-11 / 11).
-import { cabinetFrame, editorItems, pickedItem, type Cabinet, type Model } from '@bim-light/core';
+import { cabinetFrame, editorItems, type Cabinet, type Model } from '@bim-light/core';
 import { Vector3 } from 'three';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { useEditorKeys } from './use-editor-keys.ts';
 import { setMainView } from './main-view.ts';
-import { usePick3d } from './editor-3d-pick.ts';
+import { selection3d, usePick3d } from './editor-3d-pick.ts';
 import { Place3d } from './Place3d.tsx';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { cabinetSolids3d, itemSolids3d } from '@bim-light/core/solids-3d';
@@ -102,8 +102,10 @@ export function Editor3D(p: {
       ...hosted.flatMap((it) => itemSolids3d(model, it)),
     ]);
   }, [viewer, model, p.c, open]);
-  const drawn = sel.map((id) => pickedItem(model, id)?.id ?? id);
-  useEffect(() => void viewer?.setSelection(drawn), [viewer, model, p.c, open, sel.join()]);
+  useEffect(
+    () => void viewer?.setSelection(selection3d(model, p.c, sel)),
+    [viewer, model, p.c, open, sel.join()],
+  );
   // Spodní lišta podle makety okna (R7): přiblížení a celá skříň i ve velkém 3D.
   useEffect(() => {
     if (!viewer) return;

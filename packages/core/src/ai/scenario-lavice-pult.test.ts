@@ -55,4 +55,21 @@ describe(`AI scénář: ${P} / lavice, pult a doplňky na bok`, () => {
     const got = c.ai.call<{ tables: { top: object }[] }>('cabinet.table', { cabinetId: table });
     expect(must(got.tables[0]).top).toMatchObject({ shape: 'rounded', radius: 100, thickness: 30 });
   });
+
+  it('maketa-menu-nabytku 5: „vestavěná skříň s posuvnými dveřmi 2400, uložená komoda znovu v jiné šířce“', () => {
+    const c = start();
+    const at = { storeyId: c.storeyId, point: { x: 1500, y: 1000 } };
+    const size = (id: string) => {
+      const got = c.ai.call<{ id: string; size: { width: number; height: number } }[]>('cabinet.list', {});
+      const k = must(got.find((x) => x.id === id)).size;
+      return [k.width, k.height];
+    };
+    const make = (p: object) => must(c.ai.call<string[]>('cabinet.createFromTemplate', { ...at, ...p })[0]);
+    const slide = make({ template: 'sliding', width: 2400 });
+    expect(size(slide)).toEqual([2400, 2400]);
+    const chest = make({ template: 'chest' });
+    const typeId = must(c.ai.call<string[]>('cabinetType.save', { cabinetId: chest, name: 'Komoda' })[0]);
+    const again = c.ai.call<string[]>('cabinetType.place', { ...at, typeId, width: 1300, height: 700 });
+    expect(size(must(again[0]))).toEqual([1300, 700]);
+  });
 });

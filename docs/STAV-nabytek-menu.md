@@ -30,6 +30,40 @@ ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prv
   se sám ukáže. Příkazy jsou dosavadní, přibyl parametr `materials` u `item.place` a `item.update` (potah jednoho kusu).
 - Ukázka `?ukazka=calouneny-panel&flags=nabytek-menu` (dva moduly, mezera, rozeta a noha v knihovně dílů).
 
+## Etapa 4 (26. 12. 2026): nový kus obrázkem, stoly, lavice, pult, volná deska, židle
+
+Ukázka `?ukazka=lavice-pult&flags=nabytek-menu`. První kolo formát dat nemění, druhé (nohy stolu) ho mění společně s etapou 2 (175).
+
+- **Přehled Nový kus nábytku** `cabinet-menu/new/` (stav `session/new-furniture.ts`, druhy `new-furniture-pieces.ts`,
+  nástroj `interaction/tools/new-furniture-tool.ts`). Vkládá `cabinet.create`, `createFromTemplate`, `createTable`,
+  `cabinetType.place` (nově i s mírami) nebo `item.place`. Nová šablona `sliding` (vestavěná s posuvnými dveřmi).
+- **Druh kusu** (`menuKind` v `catalog.ts`): skříň, stůl, lavice, pult, deska, police – podle něj skupiny, zkratky
+  a řádky Nastavit. Stůl `groups/table.tsx`, lavice, pult a kusy z dílců `kit-fields.tsx`, materiály `material.tsx`.
+- **Židle, křeslo a předmět** vybraný v půdorysu: `cabinet-menu/item/ItemPanel.tsx`; dosavadní pole jsou celá na stránce
+  Typ a šablona. Spotřebiče mají dál svůj info box.
+
+### Druhé kolo: nohy stolu (připomínka uživatele 26. 12. 2026)
+
+- **Výběr klikem** noh, lubů, sloupu, patky, vlastní podnože i lišt ve všech pohledech: jádro `cabinet/part-pick.ts`.
+- **Data** v `table`: `insetSide`, `legRoll`, `railProfileId`, `railRoll` a `bars` (nohy a luby upravené zvlášť nebo přidané,
+  poloha vázaná ke kraji nebo ose desky). Skládá `cabinet/table-bars.ts`, mění `table-bar-edit.ts` a `table-bar-add.ts`.
+- **Příkazy** `cabinet.setTableLeg`, `cabinet.addTableLeg`; maže `cabinet.deleteProfilePart`. Dotaz `cabinet.table` › base.
+- **Panel** `groups/table-leg.tsx`, stav a nástroj `session/cabinet-leg-tool.ts`, `cabinet-editor/leg-tool.ts`, tah
+  `cabinet-editor/table-leg-drag.ts` (přichycení a míry počítá jádro `cabinet/table-leg-drag.ts`).
+- Šikmé a kuželové nohy a noha z AI (etapa 7): noha má dráhu a záznam v `bars`, další pole se přidá tam.
+
+### Kam se přestěhovala dosavadní nabídka (hlídá `new/new-panel.test.tsx`)
+
+| Dosud | V novém přehledu |
+| --- | --- |
+| Paleta › Skříň, úvodní formulář | Skříně › Prázdný korpus (míry, desky, sokl, záda předem) |
+| Šablony skříní | Skříně |
+| Šablony stolů | Stoly |
+| Lavice, Pulty a desky | Sezení, pulty |
+| Uložené skříně projektu | Sestavy › Moje atypy › Uložené v projektu, i hledáním; smazání na stránce kusu |
+| Předmět, výběr šablony | Sezení, pulty › Židle; Sestavy › Předměty |
+| Knihovna nábytku, Moje atypy | Sestavy › Moje atypy, *Otevřít okno Knihovna…* |
+
 ### Jak přidat další etapu
 
 1. Funkce už v katalogu je; dokud nemá cíl, panel ji neukáže. Přidej cíl do `targets-*.ts`.
@@ -82,6 +116,32 @@ Etapa 2:
   sloučí. Spojení i vložení je jeden krok Zpět.
 - **E2-11 Panel celý uvnitř skříně** (na příčce) se v pohledech na sestavu nekreslí; vybereš ho v seznamu nebo ve 3D.
 
+Etapa 4:
+
+12. **Zaoblené rohy a ovál** jsou tvar desky s polem Poloměr, ne kresba v Editoru 2D. Ovál v maketě není, jádro ho umí.
+13. **Odsazení podnože** má od druhého kola dvě čísla, *Od konců* a *Od boků*; kulatá deska jedno od kraje.
+14. **Centrální noha** má místo odsazení průměr patky; vlastní podnož jen počet, protože se roztáhne sama.
+15. **Šablony skříní** se nabízejí jen u běžné skříně; lavici nebo stůl by šablona přepsala na skříň.
+16. **Záložka editoru** píše jméno kusu („Stůl T1“), ne vždy „Skříň“ (jen s přepínačem).
+17. **Kuchyňská linka a Šatní stěna** se v přehledu neukazují, dokud je nepostaví etapa 6.
+18. **Atyp z Moje atypy** se vkládá v uložených mírách; mění se až v editoru.
+19. **Materiál židle** patří typu, změní tedy všechny židle téhož typu (jako dnes, panel to u řádku píše). Jen jeden kus:
+    *Duplikovat typ*. Stejně materiál vlastní podnože u stolů, které ji sdílejí.
+20. **Šablona s posuvnými dveřmi** přibyla i do dosavadní nabídky bez přepínače (seznam šablon je společný).
+
+21. **Úprava jedné nohy ji nezamyká.** Uloží se jako odchylka od pravidla, takže jde dál s rozměry stolu. Zamčená zůstane jen
+    noha, kterou AI změnila obecným příkazem na dílce: úprava všech ji nechá být, *Vrátit automatickou* ji odemkne.
+22. **Profil všech nohou nechá luby** v dosavadním profilu a naopak. Profil v Podnoži mění nohy i luby naráz.
+23. **Přidaná noha** drží osu stolu nebo řadu rohových noh, jinak mezeru ke kraji či ose. S *Všechny nohy* se mimo řadu
+    posune jen ona, protože nemá protějšek.
+24. **Noha pod lubem** končí pod ním; rohová jde až pod desku. **Přidaný lub** končí na líci nohy nebo obvodového lubu.
+25. **Obvodový lub se netáhne**, jde s nohama. Je-li jedna noha posunutá, vede k ní šikmo.
+26. **Jiný druh podnože** přidané a upravené nohy zahodí; mezi rámem a čtyřmi nohami zůstanou nohy a zmizí luby.
+27. **Druhy podnože** jsou u stolu rovnou nahoře v záložce Přidat, nad skupinami (maketa je má až ve skupině).
+28. **Do knihovny profilů** přibyl dřevěný hranol 60 × 60 a 80 × 80; dřevěná noha tam chyběla.
+
+29. **Klik na nohy, luby a lišty** v kresbě platí i bez přepínače: je to oprava chyby v jádře, starý panel dílec ukáže.
+
 ## Maketa × program (1366 × 768)
 
 | Stav makety | Program | Odchylka a důvod |
@@ -98,8 +158,18 @@ Etapa 2:
 | Nastavit přihrádku | shoda | navíc *Rovnoměrná* a *Obsah* (počet polic, délka zásuvek), aby se neztratila dnešní pole |
 | Široký panel: seznam vlevo, stránka vpravo | shoda | – |
 | Úzká paleta zkratek | shoda | zkratka, která na vybranou věc nejde, je šedá; LED u stolu přidá etapa 7 |
-| Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty, stůl | dnešní pole v nové kostře | podobu z makety dostanou etapy 4, 5 a 6 |
-| Šablony a atypy | rozcestník do dnešních míst | etapa 4 |
+| Nový kus: záložky, dlaždice druhů | shoda | navíc hledání (zadání); chybí Kuchyňská linka a Šatní stěna (etapa 6) |
+| Nový kus: vybraný druh, náhled, míry | shoda | výchozí míry podle šablon programu; Označení v rozbalovači, ať se neztratí |
+| Nový kus: paleta vlevo | shoda | paleta programu je dvousloupcová |
+| Stůl: přehled skupin, paleta zkratek | shoda | LED je šedá do etapy 7; nahoře navíc druhy podnože (bod 27) |
+| Stůl: Deska stolu | shoda | navíc Ovál; u zaoblených rohů pole Poloměr |
+| Stůl: Podnož | shoda | navíc Přidat nohu a luby; Trubka ohýbaná je jen příklad vlastního dílu, dlaždice přibude s ním |
+| Stůl: Doplňky desky | shoda | navíc seznam vložených doplňků s × (dnešní pole) |
+| Stůl: Nastavit | shoda | navíc Zámky a smazané díly (dnes je stůl má) |
+| Stůl: Nastavit nohu a lub | podle stylu makety | maketa je nekreslí; přepínač, dlaždice a pole jako na ostatních stránkách, snímek [nohy-stolu.png](navrh-menu-nabytku/nohy-stolu.png) |
+| Lavice, pult, volná deska, židle: Nastavit | podle stylu makety | maketa je nekreslí, stejné prvky jako u skříně a stolu |
+| Čela, Vzhled, Úchytky, Vestavby, Sokl, Lišty | dnešní pole v nové kostře | podobu z makety dostanou etapy 5 a 6 |
+| Šablony a atypy | shoda | – |
 
 Etapa 2 (snímky `menu-nabytku-e2/` ve složce poznámek):
 

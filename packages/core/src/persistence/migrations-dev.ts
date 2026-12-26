@@ -203,6 +203,8 @@ export const DEV_STEPS: Migrations = {
   // a podobu `form`, vložený výkaz na výkrese lomení `source.layout` (ručně, nebo místo na listu a číslo části).
   173: (data) => data,
   // 174 → 175 (bez převodu): čalouněný panel – uložení předmětu smí být i na stěně, na kterékoli ploše dílce s úhlem
-  // a zrcadlením a mezi dvěma skříněmi (`kind: 'between'`), čalounění šablony má nepovinné zaoblení rohů `corner`.
+  // a zrcadlením a mezi dvěma skříněmi (`kind: 'between'`), čalounění šablony má nepovinné zaoblení rohů `corner`;
+  // nohy stolu – `table` má nepovinné odsazení od boků `insetSide`, natočení `legRoll` / `railRoll`,
+  // profil lubů `railProfileId` a nohy a luby upravené zvlášť nebo přidané `bars`.
   174: (data) => data,
 };

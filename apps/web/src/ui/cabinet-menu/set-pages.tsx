@@ -1,6 +1,14 @@
 // Stránky záložky Nastavit celého kusu: Materiály, Označení a poloha, Kóty a výkres, Výpisy, Zámky a smazané díly,
 // Uložit do knihovny. Dnešní pole a akce v nové kostře (podobu z makety jim dá etapa 5).
-import { allApplianceFacts, atypKindOf, slotOf, type Cabinet, type Model } from '@bim-light/core';
+import {
+  allApplianceFacts,
+  atypKindOf,
+  barKeyOf,
+  profilePickId,
+  slotOf,
+  type Cabinet,
+  type Model,
+} from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
@@ -11,17 +19,21 @@ import { SaveTypeForm } from '../cabinet-editor/SaveTypeForm.tsx';
 import { Materials } from '../cabinet-panel/groups.tsx';
 import { fittingsText, Fittings, Mark, Place } from '../cabinet-panel/groups-adv.tsx';
 import { groupSummary, plural } from '../cabinet-panel/summary.ts';
-import type { SetId } from './catalog.ts';
+import { menuKind, type SetId } from './catalog.ts';
 import type { MenuCtx } from './ctx.ts';
+import { PieceMaterials, pieceMatText } from './material.tsx';
 import { Act, Fn, Grid, Note, Section, Tile } from './parts.tsx';
 
 type Page = ComponentType<{ x: MenuCtx }>;
 
-const MaterialsPage: Page = ({ x }) => (
-  <div class="cm-dnes">
-    <Materials ctx={x} />
-  </div>
-);
+const MaterialsPage: Page = ({ x }) =>
+  menuKind(x.c) === 'skrin' ? (
+    <div class="cm-dnes">
+      <Materials ctx={x} />
+    </div>
+  ) : (
+    <PieceMaterials x={x} />
+  );
 
 const PlacePage: Page = ({ x }) => (
   <div class="cm-dnes">
@@ -99,6 +111,27 @@ const ListsPage: Page = ({ x }) => {
   );
 };
 
+/** Ručně zamčené nohy a luby stolu. */
+const lockedBars = (c: Cabinet) => c.profileParts?.filter((p) => p.locked && barKeyOf(p.gen)) ?? [];
+
+const LockedBars = ({ s, c }: Pick<MenuCtx, 's' | 'c'>) => (
+  <>
+    {lockedBars(c).map((p) => (
+      <div key={p.id} class="cp-fit cm-zamek">
+        <button type="button" class="cp-b cm-drob" onClick={() => pickBoard(s, c.id, profilePickId(p))}>
+          {p.name}
+        </button>
+        <Act
+          testid={`cm-unlock-${p.id}`}
+          run={() => s.run('cabinet.setProfilePart', { cabinetId: c.id, partId: p.id, locked: false })}
+        >
+          Odemknout
+        </Act>
+      </div>
+    ))}
+  </>
+);
+
 const LocksPage: Page = ({ x: { s, c } }) => {
   const locked = c.boards.filter((b) => b.gen && b.locked);
   const gone = c.removed?.length ?? 0;
@@ -117,9 +150,10 @@ const LocksPage: Page = ({ x: { s, c } }) => {
               </Act>
             </div>
           ))
-        ) : (
+        ) : lockedBars(c).length ? null : (
           <Note>Žádný dílec není zamčený.</Note>
         )}
+        <LockedBars s={s} c={c} />
       </Section>
       <Section title="Smazané">
         <Note>
@@ -173,7 +207,7 @@ export const SET_PAGES: Readonly<Record<SetId, Page>> = {
 export function setSummary({ s, c }: MenuCtx, id: SetId): string {
   switch (id) {
     case 'materialy':
-      return groupSummary(s.model, c, 'mat');
+      return menuKind(c) === 'skrin' ? groupSummary(s.model, c, 'mat') : pieceMatText(s.model, c);
     case 'poloha':
       return [c.mark, c.name].filter(Boolean).join(', ');
     case 'vykres':
@@ -181,7 +215,7 @@ export function setSummary({ s, c }: MenuCtx, id: SetId): string {
     case 'vypisy':
       return `${plural(c.boards.length, 'dílec', 'dílce', 'dílců')}, ${fittingsText(c)}`;
     case 'zamky': {
-      const locked = c.boards.filter((b) => b.gen && b.locked).length;
+      const locked = c.boards.filter((b) => b.gen && b.locked).length + lockedBars(c).length;
       return `zamčené ${locked}, smazané ${c.removed?.length ?? 0}`;
     }
     case 'ulozit':

@@ -11,6 +11,7 @@ import type { Ui } from './editor-input.ts';
 import { paintEdgeGrips } from './edge-drag.ts';
 import { paintFaceTool } from './face-tool.ts';
 import { paintInsideTool } from './inside-tool.ts';
+import { paintLegTool } from './leg-tool.ts';
 import { paintEditorItems } from '../../interaction/place-editor-view.ts';
 import { editorView } from './item-view.ts';
 
@@ -66,6 +67,7 @@ export function paintEditorAids(
   paintEdgeGrips(ctx, v, s, c.id, kind);
   paintFaceTool(ctx, v, s, c.id, kind, ui.facePx ?? null, !!ui.faceShift);
   paintInsideTool(ctx, v, s, c, kind, ui.facePx ?? null);
+  paintLegTool(ctx, v, s, c, kind, ui.facePx ?? null, !!ui.placeAlt);
   const view = editorView(s, c.id, kind, v);
   if (view) paintEditorItems(ctx, view);
   if (ui.drag) paintPlaneDrag(ctx, (p) => v.toScreen(p), ui.drag.view(), ui.dragPx ?? null);

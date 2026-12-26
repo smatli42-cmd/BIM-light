@@ -7,10 +7,12 @@ import {
   handleRequest,
   drawerCount,
   isLegId,
+  isPartPick,
   isRailId,
   isFittingId,
   itemKindOf,
   pickedItem,
+  pickedProfilePart,
   FITTING_PREFIX,
   laidSpaces,
   nodeAt,
@@ -82,7 +84,8 @@ export function drawers(s: Session, c: Cabinet, less = false) {
 export type PaintMode = 'auto' | 'fronts' | 'role' | 'cabinet';
 
 /** Výběr je dílec, ne tyč, kování nebo nožka. */
-const isBoardId = (id: string) => !isRailId(id) && !isFittingId(id) && !isLegId(id) && !itemKindOf(id);
+const isBoardId = (id: string) =>
+  !isRailId(id) && !isFittingId(id) && !isLegId(id) && !itemKindOf(id) && !isPartPick(id);
 
 /** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce jen hláška). */
 export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
@@ -131,6 +134,14 @@ export function equal(s: Session, c: Cabinet) {
   );
 }
 
+/** Smaže vybrané nohy, luby a lišty; vlastní podnož je druh podnože stolu, ten se mění výběrem jiné. */
+function removeParts(s: Session, c: Cabinet, picked: readonly string[]): number {
+  const parts = picked.flatMap((id) => pickedProfilePart(c, id) ?? []);
+  for (const p of parts) s.run('cabinet.deleteProfilePart', { cabinetId: c.id, partId: p.id });
+  if (!parts.length && picked.some(isPartPick)) s.toast('Podnož se mění výběrem jiné v Podnoži stolu');
+  return parts.length;
+}
+
 /** Smazat: vybrané dílce; u přihrádek vyprázdnit (otevřená, bez polic). */
 export function remove(s: Session, c: Cabinet) {
   if (deletePickedDim(s, c.id) || deletePickedAutoDims(s, c.id)) return;
@@ -148,11 +159,13 @@ export function remove(s: Session, c: Cabinet) {
     if (items.length) s.run('item.delete', { itemIds: items });
     for (const id of rails) s.run('cabinet.setRails', railsWith(s, c.id, id, null));
     if (fits.length) s.run('cabinet.removeFitting', { cabinetId: c.id, fittingIds: fits });
+    const parts = removeParts(s, c, picked);
     const r = boards.length
       ? s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds: boards })
       : { ok: true };
-    if (rails.length + (boards.length ? 1 : 0) + (fits.length ? 1 : 0) + (items.length ? 1 : 0) > 1)
-      s.editor.squash(mark, 'Smazat');
+    const steps =
+      rails.length + parts + (boards.length ? 1 : 0) + (fits.length ? 1 : 0) + (items.length ? 1 : 0);
+    if (steps > 1) s.editor.squash(mark, 'Smazat');
     if (r.ok) pickBoard(s, c.id, null);
     return;
   }

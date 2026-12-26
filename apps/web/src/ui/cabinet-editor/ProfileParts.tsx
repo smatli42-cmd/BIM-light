@@ -55,7 +55,7 @@ function Add({ s, c }: { s: Session; c: Cabinet }) {
 const PLANE_ITEMS = PART_PLANES.map((x) => [x, PLANE_NAMES[x]] as [string, string]);
 
 /** Řádek lišty: profil, rovina a kresba dráhy, Smazat. */
-function Part({ s, c, p }: { s: Session; c: Cabinet; p: CabinetProfilePart }) {
+export function ProfilePartRow({ s, c, p }: { s: Session; c: Cabinet; p: CabinetProfilePart }) {
   const [plane, setPlane] = useState<PartPlane>(p.plane ?? 'plan');
   const curved = p.arcs?.some((k) => k) ? ', po oblouku' : '';
   return (
@@ -96,7 +96,7 @@ export function ProfileParts({ s, c }: { s: Session; c: Cabinet }) {
       <ul class="plain-list">
         {parts.map((p) => (
           // Klíč s rovinou: po Zpět nebo změně přes AI výběr roviny znovu z modelu.
-          <Part key={`${p.id}:${p.plane ?? 'plan'}`} s={s} c={c} p={p} />
+          <ProfilePartRow key={`${p.id}:${p.plane ?? 'plan'}`} s={s} c={c} p={p} />
         ))}
       </ul>
       <Add s={s} c={c} />

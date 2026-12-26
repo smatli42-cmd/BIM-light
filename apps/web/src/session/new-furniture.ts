@@ -1,13 +1,21 @@
 // Stav přehledu „Nový kus nábytku“ (menu nábytku E4, maketa docs/maketa-menu-nabytku.md): záložka, hledání, stránka
 // a vybraný druh s mírami, které jdou změnit před vložením. Z nich vzniká jeden příkaz – stejný, jaký pošle AI.
 // Jen stav rozhraní, jeden na session.
-import { cabinetTemplate, tableTemplate, type Id, type ItemParams, type Vec2 } from '@bim-light/core';
+import {
+  cabinetTemplate,
+  tableTemplate,
+  type Id,
+  type ItemParams,
+  type Model,
+  type Vec2,
+} from '@bim-light/core';
 import { CABINET_START, type CabinetForm } from './cabinet-start.ts';
-import { itemDefaults } from './item-defaults.ts';
+import { itemDefaults, ownParams } from './item-defaults.ts';
 import {
   isInsert,
   pieceStart,
   PIECES,
+  typeKit,
   typePiece,
   type NewPage,
   type NewTab,
@@ -90,8 +98,8 @@ export function backToKinds(s: Session) {
 /** Míry předmětu před vložením (jen pro dnešní šablonu). */
 export function setItemParams(s: Session, patch: ItemParams) {
   const d = itemDefaults(s);
-  const was = d.own?.template === d.template ? d.own.params : {};
-  d.own = { template: d.template, params: { ...was, ...patch } };
+  const was = ownParams(d);
+  d.own = { template: d.template, typeId: d.typeId, params: { ...was, ...patch } };
   s.changed();
 }
 
@@ -129,7 +137,10 @@ export function insertCommand(
     case 'template':
       return { name: 'cabinet.createFromTemplate', params: { ...at, template: source.key, ...own, ...lift } };
     case 'type': {
-      const { mark: _m, ...params } = own as typeof own & { mark?: string };
+      // Jen změněné míry: nezměněný kus se vloží přesně tak, jak je uložený.
+      const was = pieceStart(s.model, source);
+      const size = Object.entries(n.size).filter(([k, v]) => v !== was[k as keyof Size]);
+      const params = { ...Object.fromEntries(size), status: s.options.newStatus };
       return { name: 'cabinetType.place', params: { ...at, typeId: source.key, ...params } };
     }
     case 'table': {
@@ -140,6 +151,12 @@ export function insertCommand(
   }
 }
 
+/** Uložená lavice bez opěráku má jen výšku sedu; tu mění až editor. */
+export function isLow(m: Model, source: PieceSource): boolean {
+  const type = source.by === 'type' ? m.cabinetTypes[source.key] : undefined;
+  const kit = type && typeKit(m, type);
+  return kit?.kind === 'bench' && !kit.backrest;
+}
 /** Má druh výšku jen jako tloušťku (police)? */
 export const isThin = (source: PieceSource): boolean =>
   source.by === 'template' && (cabinetTemplate(source.key)?.height ?? 100) < 60;

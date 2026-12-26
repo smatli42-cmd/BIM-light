@@ -13,6 +13,7 @@ import {
 } from './catalog.ts';
 import type { MenuCtx } from './ctx.ts';
 import { GroupPage, SUB_PAGES } from './groups/index.tsx';
+import { BaseKinds } from './groups/table.tsx';
 import { dropPick } from './MenuHead.tsx';
 import { Act, Fn, Fns, Glyph, Grid, GroupTile, Note, Section } from './parts.tsx';
 import { searchFns } from './search.ts';
@@ -66,6 +67,7 @@ export const Back = ({ x, name, to = null }: { x: MenuCtx; name: string; to?: st
 
 /** Skupina, do které podstránka patří. */
 const PARENT: Readonly<Record<SubId, GroupId>> = {
+  podProfil: 'podnoz',
   posuvne: 'cela',
   ohyby: 'desky',
   profil: 'desky',
@@ -74,9 +76,9 @@ const PARENT: Readonly<Record<SubId, GroupId>> = {
   novyDil: 'aidily',
   predmety: 'kovani',
 };
-/** Předměty jsou u stolu v Doplňcích desky. */
+/** Předměty jsou u stolu, pultu a volné desky v Doplňcích desky. */
 const parentOf = (x: MenuCtx, page: SubId) =>
-  page === 'predmety' && menuKind(x.c) === 'stul' ? 'doplnky' : PARENT[page];
+  page === 'predmety' && CATALOG[menuKind(x.c)].includes('doplnky') ? 'doplnky' : PARENT[page];
 const isSub = (id: string | null): id is SubId => !!id && id in SUB_NAMES;
 
 export function AddTab({ x }: { x: MenuCtx }) {
@@ -103,11 +105,19 @@ export function AddTab({ x }: { x: MenuCtx }) {
       </>
     );
   if (picked) return <Offers x={x} />;
-  return (
+  const groups = (
     <Grid kind="kat">
       {all.map((id) => (
         <GroupTile key={id} x={x} g={id} />
       ))}
     </Grid>
+  );
+  if (!x.c.table) return groups;
+  // U stolu je druh podnože hned vidět (připomínka uživatele 2026-12-26 / nohy 5).
+  return (
+    <>
+      <BaseKinds x={x} title="Podnož: vyberte druh" />
+      <Section title="Další nastavení a doplňky">{groups}</Section>
+    </>
   );
 }

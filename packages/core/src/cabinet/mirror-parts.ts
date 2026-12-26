@@ -10,6 +10,7 @@ import { boardBox } from './frame.ts';
 import type { PartPathFollow } from './path-follow.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
 import type { SlatClad, SlatHost } from './slat-clad.ts';
+import { TABLE_GEN, type BarAt, type TableBar, type TableParams } from './table.ts';
 import type { Board, Cabinet } from './types.ts';
 
 export type FlipX = (x: number) => number;
@@ -79,15 +80,38 @@ const GEN_SIDE: Readonly<Record<string, string>> = {
 export const mirrorPartGen = (gen: string) =>
   gen.replace(/^(table:(?:leg|rail):)(.+)$/, (_, head: string, k: string) => head + (GEN_SIDE[k] ?? k));
 
+const mirrorAt = (at: BarAt): BarAt => ({
+  side: at.side === 'low' ? 'high' : at.side === 'high' ? 'low' : 'mid',
+  ...(at.d !== undefined && { d: at.side === 'mid' ? neg(at.d) : at.d }),
+});
+
+/** Úpravy nohou a lubů stolu v zrcadle. */
+export function mirrorTable(t: TableParams): TableParams {
+  const bar = (b: TableBar): TableBar => ({
+    ...b,
+    key: mirrorPartGen(TABLE_GEN + b.key).slice(TABLE_GEN.length),
+    ...(b.x && { x: mirrorAt(b.x) }),
+    ...(b.roll !== undefined && b.key.startsWith('leg:') && { roll: neg(b.roll) }),
+  });
+  return {
+    ...t,
+    ...(t.legRoll !== undefined && { legRoll: neg(t.legRoll) }),
+    ...(t.bars && { bars: t.bars.map(bar) }),
+  };
+}
+
 export function mirrorProfilePart(p: CabinetProfilePart, flip: FlipX): CabinetProfilePart {
   const m = mirrorPath(p, flip);
   // Vygenerovaný dílec stolu si nechá směr dráhy z generátoru (zleva doprava, zepředu dozadu, zdola nahoru).
-  const same = p.gen && !p.locked && p.path.every((q) => q.x === p.path[0]?.x);
+  const [a, b] = [p.path[0], p.path.at(-1)];
+  const same = p.gen && !p.locked && !!a && !!b && Math.abs(b.x - a.x) <= Math.abs(b.y - a.y);
   return {
     ...m,
     ...(same && { path: [...m.path].reverse() }),
     ...((p.plane === 'left' || p.plane === 'right') && { plane: SIDE_PLANE[p.plane] }),
     ...(p.gen && { gen: mirrorPartGen(p.gen) }),
+    // Průřez nohy se překlopí, natočení jde na druhou stranu.
+    ...(same && p.roll && p.gen?.startsWith('table:leg:') && { roll: -p.roll }),
   };
 }
 

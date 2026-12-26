@@ -2,19 +2,25 @@
 // stolu); bez výběru panel řekne, co nejdřív vybrat.
 import {
   FITTING_PREFIX,
+  hasLegs,
+  libraryInProject,
+  partTemplateId,
   tableTop,
+  topShapeOf,
   type Board,
   type FaceToolMode,
   type ItemTemplateId,
+  type TopShape,
 } from '@bim-light/core';
 import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { editBoardOutline } from '../../session/board-shape.ts';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import { faceToolOf, setFaceTool } from '../../session/cabinet-face-tool.ts';
+import { legToolOf, setLegTool, type LegTool } from '../../session/cabinet-leg-tool.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { selectEditorTool } from '../../session/cabinet-tools.ts';
 import { additions } from '../cabinet-editor/FittingProps.tsx';
-import { placeAccessory } from '../cabinet-editor/TableProps.tsx';
+import { accessoryTop, placeAccessory } from '../cabinet-editor/TableProps.tsx';
 import type { SubId } from './catalog.ts';
 import { pickedBoard } from './ctx.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
@@ -80,7 +86,7 @@ const fitting = (key: string) =>
   );
 
 const accessory = (template: ItemTemplateId): Target => ({
-  can: ({ c }) => c.kind === 'table',
+  can: ({ c }) => !!accessoryTop(c),
   on: ({ c }) => boardCutoutPlacing(c.id)?.template === template,
   run: ({ s, c }) => {
     const same = boardCutoutPlacing(c.id)?.template === template;
@@ -94,15 +100,46 @@ const table = (patch: Record<string, unknown>, now: (x: Ctx) => boolean): Target
   on: now,
   run: ({ s, c }) => s.run('cabinet.setTable', { cabinetId: c.id, ...patch }),
 });
-const shape = (v: 'rect' | 'round') => table({ shape: v }, ({ c }) => c.table?.shape === v);
+const shapeNow = ({ c }: Ctx): TopShape | null => {
+  const top = tableTop(c);
+  return c.table && top ? topShapeOf(c.table, top).shape : null;
+};
+const shape = (v: TopShape) => table({ shape: v }, (x) => shapeNow(x) === v);
 const base = (v: string) => table({ base: v }, ({ c }) => c.table?.base === v);
 const profile = (key: string) =>
   table({ template: key }, ({ s, c }) => s.model.profiles[c.table?.profileId ?? '']?.source?.itemId === key);
-const part = (key: string) => table({ basePart: { template: key } }, () => false);
+/** Vzor knihovny: po vložení je v projektu jako šablona, dlaždice zůstane jedna. */
+const part = (key: string): Target => ({
+  can: ({ c }) => !!c.table,
+  on: ({ s, c }) => {
+    const id = libraryInProject(s.model, key);
+    return !!id && partTemplateId(s.model, c.table?.baseTypeId, 'tableBase') === id;
+  },
+  run: ({ s, c }) =>
+    s.run('cabinet.setTable', {
+      cabinetId: c.id,
+      basePart: { template: libraryInProject(s.model, key) ?? key },
+    }),
+});
+
+/** Přidání nohy nebo lubu klikem do půdorysu; jen podnož z nohou (rám, čtyři nohy). */
+const bar = (kind: LegTool['kind'], across: boolean): Target => {
+  const on = ({ c }: Ctx) => legToolOf(c.id)?.kind === kind && legToolOf(c.id)?.across === across;
+  return {
+    can: ({ c }) => hasLegs(c),
+    on,
+    run: (x) => {
+      const same = on(x);
+      selectEditorTool(x.s, x.c.id);
+      if (!same) setLegTool(x.s, x.c.id, { kind, across });
+    },
+  };
+};
 
 const outline = onBoard(({ s, c }, b) => void editBoardOutline(s, c.id, b.id));
 const topOutline: Target = {
   can: ({ c }) => !!c.table,
+  on: (x) => shapeNow(x) === 'contour',
   run: ({ s, c }) => {
     const top = tableTop(c);
     if (top) editBoardOutline(s, c.id, top.id);
@@ -134,14 +171,19 @@ export const BOARD_TARGETS: Targets = {
   zlab: accessory('cableTray'),
   top_rect: shape('rect'),
   top_round: shape('round'),
-  top_zaob: topOutline,
+  top_zaob: shape('rounded'),
+  top_oval: shape('oval'),
   top_vlastni: topOutline,
   pod_frame: base('frame'),
   pod_legs: base('legs'),
   pod_pedestal: base('pedestal'),
   pod_x: part('x-frame'),
   pod_lich: part('trapezoid-frame'),
+  nohaPl: bar('leg', true),
+  lubPl: bar('rail', true),
+  lubPod: bar('rail', false),
   pr_4040: profile('rhs-40x40'),
   pr_6030: profile('rhs-60x30'),
   pr_80: profile('tube-80x3'),
+  pr_dalsi: { can: ({ c }) => !!c.table, run: ({ s, c }) => openMenuPage(s, c, 'podProfil', 'pridat') },
 };
