@@ -26,7 +26,9 @@ export const CELA: Readonly<Record<string, Entry>> = {
   'Posuvné dveře: křídla, montáž, koleje, výplň': [
     fn('cela', 'posuvne'),
     po(['cm-sliding-on'], page('posuvne', ...many('cm-sliding-', 'leaves', 'tracks', 'overlap', 'off'))),
-    fn('posuvne', 'posMezi', 'posPred', 'posDeska', 'posZrc', 'posSklo'),
+    po(['cm-sliding-on'], page('posuvne', ...many('cm-sliding-', 'gap', 'setback'))),
+    po(['cm-sliding-on'], page('posuvne', ...many('cm-sliding-', 'top-w', 'top-h', 'bottom-w', 'bottom-h'))),
+    fn('posuvne', 'posMezi', 'posRam', 'posPred', 'posMala', 'posMalaPred', 'posDeska', 'posZrc', 'posSklo'),
   ],
   'Usazení naložené, polonaložené, vložené': [
     fn('vzhled', 'pantN', 'pantP', 'pantV'),

@@ -7,7 +7,7 @@ import { ROLE_DEFAULTS } from '../../cabinet/roles.ts';
 import { LEG_HEIGHT } from '../../cabinet/legs.ts';
 import { rebuildTable, tableOutline } from '../../cabinet/table-build.ts';
 import { tableProblem } from '../../cabinet/table-shapes.ts';
-import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
+import { cabinetSlidingProblem } from '../../cabinet/sliding-check.ts';
 import { rebuildCabinet, spacesFromCorpus, spacesProblem } from '../../cabinet/spaces.ts';
 import type { BoardRole, Cabinet } from '../../cabinet/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -72,6 +72,9 @@ export const cabinetUpdate = defineCommand<UpdateParams>({
       ...rest,
       ...(position && { position: { x: position.x, y: position.y } }),
     };
+    // Dveře před korpusem přesahují dno – skříň spuštěná na podlahu je tam nemá kam dát.
+    const doors = placed.elevation < c.elevation ? cabinetSlidingProblem(placed) : null;
+    if (doors) fail('invalid', doors);
     const next = turnedPlanDims(c, placed, rotationAbout({ x: 0, y: 0 }, placed.angle - c.angle));
     if (mark === undefined) return { model: putCabinet(model, next) };
     if (!mark.trim()) return { model: withoutMark(putCabinet(model, next), cabinetId) };
@@ -169,7 +172,8 @@ export const cabinetSetRole = defineCommand<RoleParams>({
     'Nastaví roli dílců skříně (korpus, záda, dvířka, sokl, dolištování, police pevná / nastavitelná, ' +
     'zaklopení šikminy): ' +
     'materiál materialId (material.list; null = bez materiálu), dekor, hranu a tloušťku. Nová tloušťka ' +
-    'změní tloušťku všech dílců role (polohy ostatních dílců se neposunou; celé přepočítání = cabinet.setCorpus).',
+    'změní tloušťku všech dílců role (polohy ostatních dílců se neposunou; celé přepočítání = cabinet.setCorpus; ' +
+    'skříň s posuvnými dveřmi se přepočítá hned).',
   group: GROUP,
   params: S.object(
     {
@@ -199,6 +203,12 @@ export const cabinetSetRole = defineCommand<RoleParams>({
       });
       if (why) fail('invalid', why);
       return { model: putCabinet(model, rebuildTable(model, next, next.table)) };
+    }
+    // Kolejnice, křídla i ústup vnitřku vycházejí z tloušťky čel a korpusu: dveře se zkontrolují a skříň přestaví.
+    if (p.thickness && next.sliding && next.corpus && next.spaces) {
+      const why = cabinetSlidingProblem(next);
+      if (why) fail('invalid', why);
+      return { model: putCabinet(model, rebuildCabinet(next, next.corpus, next.spaces, c.roles)) };
     }
     return { model: putCabinet(model, next) };
   },

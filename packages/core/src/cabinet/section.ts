@@ -7,7 +7,7 @@ import { hingeEdges, isFront } from './roles.ts';
 import { tiltFront } from './front-grid.ts';
 import { slideArrow } from './draw-sliding.ts';
 import { isSlideWing, slideDir, wingIndex } from './sliding.ts';
-import { isTrackId } from './sliding-tracks.ts';
+import { isRollerId, isTrackId } from './sliding-tracks.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -68,6 +68,7 @@ function perBoard(
 ): CabinetSolid[][] {
   // Pojezdy posuvných dveří podle podrobnosti (položka „Pojezdy posuvných dveří“; 3D je kreslí vždy).
   const tracks = !g || !!g.item('cabinet.viewTrack');
+  const rollers = !g || !!g.item('cabinet.viewRoller');
   const holed = new Set(
     c.boards
       .filter((b) => (b.cutouts?.length || isShapedBoard(b)) && !isBuiltFront(frontStyleOf(model, c, b)))
@@ -77,6 +78,7 @@ function perBoard(
   const all = trimmedSolids(cabinetSolids(model, c), detailOf(model.display, s));
   for (const x of shapes ? all : all.flatMap(simplified)) {
     if (!tracks && isTrackId(x.boardId)) continue;
+    if (!rollers && isRollerId(x.boardId)) continue;
     // Nožky a klipy podle podrobnosti (navrh-nozky 3.3).
     if (g && isLegId(x.boardId) && !g.item('cabinet.viewLegs')) continue;
     if (g && isClipId(x.boardId) && !g.item('cabinet.viewClips')) continue;
@@ -285,7 +287,8 @@ function hiddenBoards(
   return groups.flatMap((g) => {
     // Nožky za lištou mají vlastní položku, klipy se skrytě nekreslí (navrh-nozky 3.3).
     const id = g[0]?.x.boardId ?? '';
-    const pen = isClipId(id) ? undefined : isLegId(id) ? legs : stroke;
+    // Kolejnice schované za dveřmi se nekreslí ani čárkovaně (navrh-posuvne-dvere 3).
+    const pen = isClipId(id) || isTrackId(id) ? undefined : isLegId(id) ? legs : stroke;
     if (!pen) return [];
     // Nožka se měří osou: přední líc válce u výchozích hodnot zasahuje 8 mm do lišty (klip ji objímá).
     const near = Math.min(...g.map((s) => (isLegId(id) ? (s.r.near + s.r.far) / 2 : s.r.near)));

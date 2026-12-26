@@ -11,9 +11,8 @@ import { boardBox, cabinetBox, toPlan, type CabinetFrame, type LocalBox } from '
 import { profilePartSolidId } from './profile-part.ts';
 import { tableTop } from './table.ts';
 import type { Board, Cabinet } from './types.ts';
+import { FEET_OFFSET, withFrontInset } from './under-inset.ts';
 
-/** Mezera od kraje dna k noze nebo podnoži (mm). */
-export const FEET_OFFSET = 20;
 /** Výška nohou a podnože pod dnem, když ji neurčí šablona ani uživatel (mm). */
 export const FEET_HEIGHT = 100;
 
@@ -62,7 +61,7 @@ export function feetHeight(m: Model, typeId: Id, kind: 'foot' | 'base', height: 
 export function feetProblem(m: Model, c: Cabinet, x: CabinetFitting): string | null {
   const host = x.typeId && c.boards.find((b) => b.id === x.host);
   if (!host) return null;
-  const k = standRoom(x, footRoom(c, host));
+  const k = standRoom(withFrontInset(c, x), footRoom(c, host));
   const got = feetShape(m, x, k);
   if (!got) return null;
   const why = fittedProblem(got);
@@ -123,7 +122,7 @@ function placeLeg(
 /** Usazené nohy (vpředu a vzadu po dvou nebo třech) nebo podnože pod dnem. */
 export function feetParts(m: Model, c: Cabinet, f: CabinetFrame, x: CabinetFitting): PlacedPart[] {
   const host = c.boards.find((b) => b.id === x.host);
-  const k = host && standRoom(x, footRoom(c, host));
+  const k = host && standRoom(withFrontInset(c, x), footRoom(c, host));
   const got = k && feetShape(m, x, k);
   if (!host || !k || !got) return [];
   const { width: w, depth: d, height } = got.shape;

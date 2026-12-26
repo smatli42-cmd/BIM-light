@@ -31,6 +31,17 @@ export function loftFaces(l: Loft): Faces {
   return outward([[...(l[0] as readonly Vec3[])], [...(l.at(-1) as readonly Vec3[])], ...sides]);
 }
 
+/** Kvádr lokální soustavy skříně jako kus tvaru. */
+export function boxLoft(k: LocalBox): Loft {
+  const ring = (z: number): Vec3[] => [
+    { x: k.x, y: k.y, z },
+    { x: k.x + k.dx, y: k.y, z },
+    { x: k.x + k.dx, y: k.y + k.dy, z },
+    { x: k.x, y: k.y + k.dy, z },
+  ];
+  return [ring(k.z), ring(k.z + k.dz)];
+}
+
 /** Stěny kvádru dílce v modelu (zjednodušené těleso). */
 export function boxFaces(f: CabinetFrame, k: LocalBox): Faces {
   const at = (dz: number) => boxOutline(f, k).map((q) => ({ ...q, z: f.z0 + k.z + dz }));

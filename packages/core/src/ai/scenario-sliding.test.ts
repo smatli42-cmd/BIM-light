@@ -40,17 +40,37 @@ describe(`AI scénář: ${P}`, () => {
     expect(kit.fittings.find((f) => f.kind === 'guide')?.count).toBe(3);
     expect(kit.fittings.find((f) => f.kind === 'frame')?.name).toMatch(/zrcadlo/);
     expect(kit.fittings.find((f) => f.kind === 'track')?.name).toBe(
-      'Kolejnice spodní nosná 2kolejná, délka 2364 mm',
+      'Kolejnice spodní nosná 2kolejná 44 × 9 mm, délka 2364 mm',
     );
     // Pojezdy jako tělesa (posuvné dveře 9): spodní nosná kolejnice a horní vodicí profil přes otvor.
     expect(kit.tracks.map((t) => [t.id, t.carrier, t.box.dx, t.box.dz])).toEqual([
-      ['track:bottom', true, 2364, 10],
-      ['track:top', false, 2364, 30],
+      ['track:bottom', true, 2364, 9],
+      ['track:top', false, 2364, 35],
     ]);
     // Nález uživatele 2026-12-26: jiný druh čela dveře sundá jedním příkazem.
     c.ai.call('cabinet.setSpace', { cabinetId: id, path: [], front: 'door', hinge: 'top' });
     const now = must(c.ai.call<Kit[]>('cabinet.parts', { cabinetId: id })[0]);
     expect(now.tracks).toEqual([]);
     expect(now.fittings.map((f) => f.kind)).toContain('lift');
+  });
+
+  it('navrh-posuvne-dvere 4: AI přestaví dveře před korpus, nastaví mezeru, odsazení a šířku kolejnice a přečte je', () => {
+    const c = start();
+    const size = { width: 2400, height: 2400, depth: 650, plinth: 80, shelves: 4, doors: 2 };
+    const at = { storeyId: c.storeyId, point: { x: 0, y: 0 } };
+    const id = must(c.ai.call<string[]>('cabinet.create', { ...at, ...size })[0]);
+    const facts = () =>
+      must(c.ai.call<{ sliding: Record<string, unknown> | null }[]>('cabinet.parts', { cabinetId: id })[0])
+        .sliding;
+    expect(facts()).toBeNull();
+    c.ai.call('cabinet.setSliding', { cabinetId: id, sliding: { system: 'front' } });
+    expect(facts()).toMatchObject({ system: 'front', gap: 12, setback: 8, topRail: { width: 16.5 } });
+    c.ai.call('cabinet.setSliding', {
+      cabinetId: id,
+      sliding: { gap: 15, setback: 10, bottomRailWidth: 50 },
+    });
+    expect(facts()).toMatchObject({ gap: 15, setback: 10, bottomRail: { width: 50, height: 30 } });
+    c.ai.call('cabinet.setSliding', { cabinetId: id, sliding: { gap: null, bottomRailWidth: null } });
+    expect(facts()).toMatchObject({ gap: 12, setback: 10, bottomRail: { width: 46 } });
   });
 });

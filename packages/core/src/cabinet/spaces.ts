@@ -19,7 +19,8 @@ import { frontRect, fronts, innerRect } from './fronts.ts';
 import { placedShelves, relaxed, settled } from './placed-shelves.ts';
 import { pulloutProblem, shelves } from './shelves-gen.ts';
 import { toAxis } from './grid-axis.ts';
-import { behindSliding, slideZone, slidingWings } from './sliding.ts';
+import { slideMeasures } from './sliding-measures.ts';
+import { behindSliding, slidingWings } from './sliding.ts';
 
 export { innerRect };
 import type {
@@ -74,10 +75,10 @@ export function generateBoards(
 ): Gen[] {
   const t: Thick = (r) => (noBack && r === 'back' ? 0 : roleThickness(roles, r));
   const sl = sliding;
-  const zone = sl ? slideZone(sl, t('door')) : 0;
-  const y0 = sl ? (sl.mount === 'front' ? zone : 0) : hasFront(faces ?? spaces) ? t('door') : 0;
-  const base: Ctx = { p, t, y0, D: p.depth };
-  const inner: Ctx = sl ? { ...base, y0: zone } : base;
+  const slide = sl && slideMeasures(sl, t('door'));
+  const y0 = slide ? slide.body : hasFront(faces ?? spaces) ? t('door') : 0;
+  const base: Ctx = { p, t, y0, D: p.depth, ...(slide && { topY: slide.topFace }) };
+  const inner: Ctx = slide ? { ...base, y0: slide.inner } : base;
   const own = sl ? behindSliding(spaces) : spaces;
   const { lay, fr } = spaceFronts(inner, own);
   const face = !sl && faces ? faceFronts(base, faces) : undefined;
@@ -88,7 +89,7 @@ export function generateBoards(
           ? drawerBoxes(inner, key(x.path), x.panel, x.rect, fr(x))
           : shelves(inner, x.path, x.rect, x.panel),
       );
-  const wings = sl ? slidingWings(base, sl) : [];
+  const wings = sl && slide ? slidingWings(base, sl, slide) : [];
   const front = face ? face.boards : lay.panels.flatMap((x) => fronts(inner, x.path, x.panel, fr(x)));
   // Předsazený sokl: líc podle čel nad soklem (STAV-nabytek 83); boky pak případně stojí na soklu.
   // Na nožkách: lišta za lícem čel o zapuštění (navrh-nozky S2), líc čel = plinthFace; stejně ustoupený sokl se zadaným
@@ -97,8 +98,10 @@ export function generateBoards(
     p.plinthStyle === 'flush'
       ? { ...base, plinthY: plinthFace(base, front) }
       : p.plinthStyle === 'legs' || p.legs?.setback !== undefined
-        ? { ...base, plinthY: legsFace(base, front, wings) }
-        : base;
+        ? { ...base, plinthY: Math.max(legsFace(base, front, wings), slide?.plinthFace ?? 0) }
+        : slide
+          ? { ...base, plinthY: slide.plinthFace }
+          : base;
   return [
     ...carcass(ctx),
     ...plinth(ctx),

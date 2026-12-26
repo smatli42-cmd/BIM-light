@@ -2,6 +2,7 @@
 import { into, pg, R, L, D, E, arr, shine, same, type PicSet } from './base.ts';
 import { cab, type Cab } from './cabinet.ts';
 import { frontStyle, handleOn } from './parts.ts';
+import { SLIDING_PICS, slidingPic } from './sliding.ts';
 
 export const FRONTS: PicSet = {};
 const def = into(FRONTS);
@@ -94,24 +95,7 @@ def(
     L(1, 56, 75, 56, 'flr') +
     arr(26, 30, 50, 30),
 );
-def(
-  'posMezi',
-  () =>
-    R(4, 6, 6, 44, 'cut') +
-    R(66, 6, 6, 44, 'cut') +
-    R(10, 6, 56, 5, 'cut') +
-    R(10.5, 36, 31, 5, 'nf') +
-    R(35, 43, 30.5, 5, 'nf'),
-);
-def(
-  'posPred',
-  () =>
-    R(8, 4, 6, 34, 'cut') +
-    R(62, 4, 6, 34, 'cut') +
-    R(14, 4, 48, 5, 'cut') +
-    R(6, 41, 35, 5, 'nf') +
-    R(35, 48, 35, 5, 'nf'),
-);
+for (const [id, system] of SLIDING_PICS) def(id, () => slidingPic(system));
 const kridlo = (k: number) =>
   R(4, 3, 68, 53, 'gf') +
   R(6, 6, 33, 47, 'gt') +

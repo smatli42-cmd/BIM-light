@@ -11,6 +11,7 @@ import { hingeEdges } from './roles.ts';
 import { flapOf } from './door-types.ts';
 import { flapMove } from './flap.ts';
 import { isSlideWing, slideDir, wingIndex, wingTrack } from './sliding.ts';
+import { wingHardware } from './sliding-tracks.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
 import { cabinetCustomParts } from './custom-parts.ts';
@@ -54,7 +55,9 @@ export function openMoves(model: Model, c: Cabinet, part = 1): Map<string, Move>
     const k = boardBox(b);
     if (isSlideWing(b)) {
       const v = slideOpen(c, b);
-      if (v) out.set(b.id, shift(mul(f.ex, v * part)));
+      const mv = shift(mul(f.ex, v * part));
+      // S křídlem jedou i jeho vozíky a rám.
+      if (v) for (const id of [b.id, ...wingHardware(b)]) out.set(id, mv);
       continue;
     }
     if (b.role === 'door') {

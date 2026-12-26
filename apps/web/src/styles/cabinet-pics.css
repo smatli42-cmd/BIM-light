@@ -107,6 +107,11 @@
   stroke-width: 0.8;
   stroke-dasharray: 4 2.5;
 }
+/* Směr posunu křídla posuvných dveří. */
+.d-slide {
+  stroke: var(--ds);
+  stroke-width: 1.2;
+}
 .d-hid {
   stroke: var(--ds);
   stroke-width: 0.8;
@@ -131,7 +136,8 @@
 .cp:has([data-dim='D']:focus) .d-D.d-dim,
 .cp:has([data-dim='P']:focus) .d-P.d-dim,
 .cp:has([data-dim='S']:focus) .d-S.d-dim,
-.cp:has([data-dim='R']:focus) .d-R.d-dim {
+.cp:has([data-dim='R']:focus) .d-R.d-dim,
+.cp:has([data-dim='O']:focus) .d-O.d-dim {
   stroke-width: 2.6;
 }
 /* Plocha přihrádky pro klik. */

@@ -1,8 +1,8 @@
 // Na čem stojí dno korpusu: kolečka, nožky, nohy z AI nebo podnož pod dnem (cabinet.setUnderside).
 import type { Id } from '../ids/index.ts';
-import { FEET_OFFSET } from '../cabinet/custom-feet.ts';
-import { UNDER_INSET, type FittingKind } from '../cabinet/fittings.ts';
+import type { FittingKind } from '../cabinet/fittings.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
+import { FEET_OFFSET, frontInset, UNDER_INSET } from '../cabinet/under-inset.ts';
 
 export type UndersideKind = Extract<FittingKind, 'caster' | 'foot' | 'base'>;
 export const UNDERSIDE_HEIGHT: Readonly<Record<UndersideKind, number>> = { caster: 75, foot: 100, base: 100 };
@@ -34,7 +34,7 @@ export function undersideOf(c: Cabinet): Underside | null {
     ...{ fittingId: f.id, kind, height: f.height ?? UNDERSIDE_HEIGHT[kind] },
     count: f.count ?? (kind === 'base' ? 1 : 4),
     ...(f.typeId && { typeId: f.typeId }),
-    front: at.bottom ?? usual,
+    front: at.bottom ?? frontInset(c, f),
     rear: at.top ?? usual,
     side: at.left ?? usual,
   };

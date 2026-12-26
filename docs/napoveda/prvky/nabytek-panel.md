@@ -158,7 +158,8 @@ Vyzkoušej ve scéně [Čela, úchytky, sokl](ukazka:menu-cela).
 
 - **Čelo nezávislé na přihrádkách** dá čelům vlastní dělení: jdou rozdělit a sloučit bez ohledu na vnitřek. Druhý klik
   vrátí čela podle přihrádek; ruční dělení se tím ztratí, vrátí ho Zpět.
-- **Posuvné dveře** mají vlastní stránku: před korpusem nebo mezi boky, výplň, počet křídel a kolejí, překrytí.
+- **Posuvné dveře** mají vlastní stránku: kování obrázkem řezu, výplň, počet křídel a kolejí, překrytí na šířku, mezera
+  v hloubce, odsazení a kolejnice. Podrobně v kapitole [Posuvné dveře skříně](napoveda:nabytek).
 
 ## Tyč, tvary, sokl a lišty
 

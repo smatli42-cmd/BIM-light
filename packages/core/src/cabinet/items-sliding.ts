@@ -36,10 +36,38 @@ export const SLIDING_ITEMS = [
     group: GROUP,
     label: 'Pojezdy posuvných dveří',
     description:
-      'Pohled a řez: spodní kolejnice a horní profil posuvných dveří přes šířku otvoru v hloubce zóny ' +
-      'kolejí (kreslí se jako ostatní dílce skříně). Studie je vynechá, Projekt a jemná podrobnost kreslí.',
+      'Pohled a řez: průřez horní a dolní kolejnice posuvných dveří a hliníkový rám zrcadla nebo skla ' +
+      '(kreslí se jako ostatní dílce skříně). Studie je vynechá, Projekt a jemná podrobnost kreslí.',
     views: ['section', 'elevation'],
     line: 'projection',
     defaults: { coarse: { visible: false }, medium: { visible: true }, fine: { visible: true } },
+  },
+  {
+    key: 'cabinet.viewRoller',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Vozíky a vodítka posuvných dveří',
+    description:
+      'Pohled a řez: vozíky, vodítka a úhelníky, na kterých posuvná křídla jezdí. Jen jemná podrobnost; ' +
+      'bez pojezdů se nekreslí.',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: { coarse: { visible: false }, medium: { visible: false }, fine: { visible: true } },
+  },
+  {
+    key: 'cabinet.planTrack',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Dolní kolejnice posuvných dveří',
+    description:
+      'Půdorys: obrys dolní kolejnice (každá samostatná kolej zvlášť) čárkovaně; u dveří před korpusem je ' +
+      'pod dnem za křídly. Studie ji vynechá.',
+    views: ['plan'],
+    line: 'hidden',
+    defaults: {
+      coarse: { visible: false },
+      medium: { visible: true, pen: 1 },
+      fine: { visible: true, pen: 1 },
+    },
   },
 ] as const;

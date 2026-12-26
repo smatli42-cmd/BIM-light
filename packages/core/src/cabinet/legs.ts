@@ -3,7 +3,7 @@
 // (Cabinet Vision / Häfele AXILO: osa od líce korpusu, od zad a od boku), ruční číslo přepíše pravidlo.
 // Řady nožek (rozsah nastavení) jsou data, ne kód.
 import type { LocalBox } from './frame.ts';
-import { isSlideWing } from './sliding.ts';
+import { cabinetSlide, isSlideWing } from './sliding.ts';
 import type { Board, Cabinet, CorpusLegs, CorpusParams } from './types.ts';
 
 /** Řada nožek: jmenovitá výška soklu a rozsah nastavení (Häfele AXILO 78, rozšířeno o 150). */
@@ -90,18 +90,21 @@ const along = (n: number, x0: number, x1: number): number[] =>
 /**
  * Osa předních nožek od líce korpusu: ruční, jinak 70, a když by nožka stála před lištou (skříň bez naložených
  * čel, větší zapuštění), tak těsně za lištou. `lip` = o kolik jsou čela před lícem korpusu.
+ * `rail` = nejmenší odstup lišty od líce čel (vodítka posuvných dveří pod dnem).
  * Pod společným soklem (`shared`) vlastní lišta není – její zapuštění a tloušťka nožku neposunou.
  */
-export function legFront(p: CorpusParams, lip: number, shared = false): number {
+export function legFront(p: CorpusParams, lip: number, shared = false, rail = 0): number {
   if (p.legs?.front !== undefined) return p.legs.front;
   const l = legsOf(p);
   const { setback, thickness } = shared ? LEG_DEFAULTS : l;
-  return Math.max(LEG_DEFAULTS.front, setback + behindRail(thickness, l.diameter) - lip);
+  return Math.max(LEG_DEFAULTS.front, Math.max(setback, rail) + behindRail(thickness, l.diameter) - lip);
 }
 
 /** Totéž pro skříň. */
 export const legFrontOf = (c: Cabinet): number =>
-  c.corpus ? legFront(c.corpus, corpusFace(c) - frontFace(c), !!c.plinthShared) : LEG_DEFAULTS.front;
+  c.corpus
+    ? legFront(c.corpus, corpusFace(c) - frontFace(c), !!c.plinthShared, cabinetSlide(c)?.plinthFace)
+    : LEG_DEFAULTS.front;
 
 /** Nejmenší odsazení osy od boku a od zad tam, kde kolem skříně jde společný sokl (leg-clear.ts). */
 export interface LegClear {

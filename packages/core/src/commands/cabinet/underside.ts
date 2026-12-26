@@ -1,8 +1,11 @@
 // Kolečka nebo nožky pod dno skříně místo soklu (docs/maketa-menu-nabytku.md 3.1, etapa 3): sokl zmizí, korpus se zvedne
 // o výšku koleček a horní hrana skříně zůstane, kde byla. Jeden příkaz a jeden krok Zpět.
 import { bottomBoard, UNDERSIDE_HEIGHT, undersideOf, type UndersideKind } from '../../board-job/underside.ts';
-import { FEET_OFFSET, feetHeight } from '../../cabinet/custom-feet.ts';
-import { nextFittingId, UNDER_INSET, type CabinetFitting } from '../../cabinet/fittings.ts';
+import { feetHeight } from '../../cabinet/custom-feet.ts';
+import { nextFittingId, type CabinetFitting } from '../../cabinet/fittings.ts';
+import { slidingMount } from '../../cabinet/sliding.ts';
+import { FEET_OFFSET, frontInset, guideReach, UNDER_INSET } from '../../cabinet/under-inset.ts';
+import type { Cabinet } from '../../cabinet/types.ts';
 import { onSharedPlinth } from '../../furniture-assembly/plinth-legs.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -62,21 +65,25 @@ export const UNDERSIDE_SCHEMA: Record<string, JsonSchema> = {
 type Was = ReturnType<typeof undersideOf>;
 
 /** Odstupy od hran dna: zadané, jinak dosavadní; výchozí se neukládají. */
-function insetOf(p: UndersideFields, was: Was, custom: boolean): CabinetFitting['inset'] {
+function insetOf(c: Cabinet, p: UndersideFields, was: Was, typeId?: Id): CabinetFitting['inset'] {
+  const custom = !!typeId;
   const usual = custom ? FEET_OFFSET : UNDER_INSET;
+  const usualFront = frontInset(c, { ...(typeId && { typeId }) });
   const at = { front: p.front ?? was?.front, rear: p.rear ?? was?.rear, side: p.side ?? was?.side };
   const near = Object.entries(at).find(([, v]) => !custom && v !== undefined && v < 10);
   if (near) fail('invalid-params', `${near[0]}: osa kolečka nebo nožky je nejblíž 10 mm od hrany dna`);
+  if (p.front !== undefined && guideReach(c) && p.front < usualFront)
+    fail('invalid-params', `front: vpředu pod dnem je vodítko posuvných dveří – aspoň ${usualFront} mm`);
   const own = Object.fromEntries(
     Object.entries({ left: at.side, right: at.side, bottom: at.front, top: at.rear }).flatMap(([k, v]) =>
-      v === undefined || Math.round(v) === usual ? [] : [[k, Math.round(v)]],
+      v === undefined || Math.round(v) === (k === 'bottom' ? usualFront : usual) ? [] : [[k, Math.round(v)]],
     ),
   );
   return Object.keys(own).length ? own : undefined;
 }
 
 /** Tvar, výška a počet pod dnem; šablona s pevnou výškou určí výšku sama. */
-function wanted(model: Model, p: UndersideFields, was: Was, ctx: CommandContext) {
+function wanted(model: Model, c: Cabinet, p: UndersideFields, was: Was, ctx: CommandContext) {
   const kind = p.kind as UndersideKind;
   const same = was?.kind === kind ? was : null;
   if (p.part && kind === 'caster') fail('invalid-params', 'part: kolečka mají jen hotový tvar');
@@ -94,22 +101,28 @@ function wanted(model: Model, p: UndersideFields, was: Was, ctx: CommandContext)
       `count: ${kind === 'base' ? 'podnože jdou pod dno 1 nebo 2' : 'nohy z AI jsou 4 nebo 6'}`,
     );
   const typeId = got?.typeId;
-  const inset = insetOf(p, was && !was.typeId === !typeId ? was : null, !!typeId);
+  const inset = insetOf(c, p, was && !was.typeId === !typeId ? was : null, typeId);
   return {
     model: got?.model ?? model,
     fitting: { kind, height, count, ...(typeId && { typeId }), ...(inset && { inset }) },
   };
 }
 
-/** Korpus bez soklu zvednutý o `lift`; horní hrana skříně stojí. */
+/** Korpus bez soklu zvednutý o `lift`; horní hrana skříně stojí. Dveře před korpusem potřebují místo pod dnem: bez
+ *  koleček a nohou dostane skříň na zemi sokl stejné výšky. */
 function lifted(model: Model, id: Id, lift: number, ctx: CommandContext): Model {
   const c = cabinetOf(model, id);
   const own = undersideOf(c)?.height ?? 0;
   const elevation = Math.max(0, c.elevation - own) + lift;
   const height = c.elevation + (c.corpus?.height ?? 0) - elevation;
   if (height < 100) fail('invalid', 'Na korpus by nezbyla výška – zadej nižší kolečka nebo nožky');
-  const m = cabinetSetCorpus.run(model, { cabinetId: id, height, plinth: 0, plinthStyle: 'recessed' }, ctx);
-  return keepInPlace(c, cabinetUpdate.run(m.model, { cabinetId: id, elevation }, ctx).model, id);
+  const front = c.sliding && slidingMount(c.sliding) === 'front';
+  const plinth = front && !lift && elevation < own ? own : 0;
+  const body = (m: Model) =>
+    cabinetSetCorpus.run(m, { cabinetId: id, height, plinth, plinthStyle: 'recessed' }, ctx).model;
+  const place = (m: Model) => cabinetUpdate.run(m, { cabinetId: id, elevation }, ctx).model;
+  // Zvedá se nejdřív skříň, spouští až po korpusu – mezi kroky má pod dnem pořád dost místa.
+  return keepInPlace(c, elevation > c.elevation ? body(place(model)) : place(body(model)), id);
 }
 
 export const cabinetSetUnderside = defineCommand<UndersideFields & { cabinetId: Id }>({
@@ -136,7 +149,7 @@ export const cabinetSetUnderside = defineCommand<UndersideFields & { cabinetId: 
         'invalid',
         'Skříň stojí na společném soklu sestavy. Nejdřív ho v editoru sestavy smaž nebo zkrať.',
       );
-    const want = p.kind === 'none' ? null : wanted(model, p, was, ctx);
+    const want = p.kind === 'none' ? null : wanted(model, cabinetOf(model, cabinetId), p, was, ctx);
     let m = lifted(want?.model ?? model, cabinetId, want?.fitting.height ?? 0, ctx);
     if (was) m = cabinetRemoveFitting.run(m, { cabinetId, fittingIds: [was.fittingId] }, ctx).model;
     if (!want) return { model: m };

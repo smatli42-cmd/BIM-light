@@ -6,7 +6,7 @@ import { boardBox, type LocalBox } from './frame.ts';
 import { barThickness, edgeInside, type LaidSpace } from './inside-split.ts';
 import { SHORT_BOARD, type InsidePoint } from './inside-types.ts';
 import { ROLE_NAMES, roleThickness } from './roles.ts';
-import { slideZone } from './sliding.ts';
+import { cabinetSlide } from './sliding.ts';
 import { nextBoardId } from './spaces.ts';
 import type { Board, BoardOrientation, BoardRole, Cabinet } from './types.ts';
 
@@ -15,7 +15,7 @@ function insideY(c: Cabinet): [number, number] | null {
   const flat = c.boards.find((b) => b.gen === 'bottom') ?? c.boards.find((b) => b.role === 'carcass');
   if (!flat) return null;
   const [y0, y1] = boxRange(boardBox(flat), 'y');
-  return [c.sliding ? slideZone(c.sliding, roleThickness(c.roles, 'door')) : y0, y1];
+  return [cabinetSlide(c)?.inner ?? y0, y1];
 }
 
 export function withBoard(

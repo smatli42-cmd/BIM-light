@@ -9,7 +9,7 @@ import { drawingSheetOf } from './drawing-refs.ts';
 import { cabinetRails } from './rails.ts';
 import { cabinetSolids } from './solids.ts';
 import { drawerFaceHeights, frontFieldAt, frontFields } from './front-fields.ts';
-import { UNDER_INSET } from './fittings.ts';
+import { UNDER_INSET } from './under-inset.ts';
 import { handleInfo } from './handle-type.ts';
 import type { Cabinet } from './types.ts';
 

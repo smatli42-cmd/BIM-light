@@ -1,7 +1,7 @@
 // Skříň ze šablony (navrh-editor-skrine 2.6, E3): rozměry, sokl a přihrádky šablony na existující skříni
 // (poloha a natočení zůstanou). Jeden krok Zpět; ruční a zamčené dílce zůstanou jako u cabinet.setCorpus.
 import { CABINET_TEMPLATES, cabinetTemplate, templateCorpus } from '../../cabinet/templates.ts';
-import { SLIDING_DEFAULTS } from '../../cabinet/sliding.ts';
+import { slidingDefaults } from '../../cabinet/sliding.ts';
 import { isKitGen } from '../../cabinet/kit.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
@@ -59,7 +59,7 @@ export function applyTemplate(model: Model, c: Cabinet, t: CabinetTemplate, ctx:
     removed: t.removed ?? (t.noBack ? ['back'] : []),
     elevation: t.elevation ?? 0,
     fittings: [],
-    ...(t.sliding && { sliding: SLIDING_DEFAULTS }),
+    ...(t.sliding && { sliding: slidingDefaults(t) }),
   };
   const own = withTemplateHandles(model, ctx, t.spaces);
   const got = kitMaterials(own.model, base, t.kit ?? null, ctx);

@@ -14,7 +14,10 @@ import {
   frontSpacePath,
   frontStyleOf,
   isFront,
+  isSlideWing,
   laidSpaces,
+  slideDir,
+  wingIndex,
   LEG_PREFIX,
   legBox,
   type Board,
@@ -49,6 +52,8 @@ export interface ElevFront extends Rect {
   /** Dvířka: strana závěsu; čelo zásuvky a výplň nemají. */
   readonly hinge?: DoorHinge;
   readonly drawer: boolean;
+  /** Posuvné křídlo: směr posunu (0 = oběma směry); pant nemá. */
+  readonly slide?: -1 | 0 | 1;
   readonly style: FrontStyleSpec;
   readonly handle?: ElevHandle;
 }
@@ -115,7 +120,8 @@ const HIDDEN = new Set(['back', 'drawerBox', 'plinth', 'filler', 'door', 'drawer
 const isInside = (b: Board) =>
   b.role === 'shelfFixed' || b.role === 'shelfAdjustable' || !!b.gen?.startsWith('bar:');
 /** Čelo v kresbě: dvířka, čelo zásuvky a pevná výplň (lišty dolištování mají vlastní kresbu). */
-const isFace = (b: Board) => isFront(b) || (b.role === 'filler' && /^(front|face):/.test(b.gen ?? ''));
+const isFace = (b: Board) =>
+  isFront(b) || isSlideWing(b) || (b.role === 'filler' && /^(front|face):/.test(b.gen ?? ''));
 
 function frontsOf(model: Model, c: Cabinet, keys: readonly string[]): ElevFront[] {
   const handles = new Map(cabinetHandles(c, model).map((h) => [h.frontId, h]));
@@ -126,7 +132,9 @@ function frontsOf(model: Model, c: Cabinet, keys: readonly string[]): ElevFront[
       ...rect(boardBox(b)),
       id: b.id,
       space: path ? keys.indexOf(path.join('.')) : -1,
-      ...(b.role === 'door' && { hinge: b.hinge ?? 'left' }),
+      ...(isSlideWing(b)
+        ? c.sliding && { slide: slideDir(c.sliding, wingIndex(b)) }
+        : b.role === 'door' && { hinge: b.hinge ?? 'left' }),
       drawer: b.role === 'drawerFront',
       style: frontStyleOf(model, c, b) ?? { kind: 'solid' },
       ...(h && { handle: { kind: h.kind, box: h.box && rect(h.box), outlines: customHandleOutlines(h) } }),
@@ -154,7 +162,7 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
       const k = legBox(model, c, `${LEG_PREFIX}${i + 1}`);
       return k ? [rect(k)] : [];
     }),
-    body: of((b) => !HIDDEN.has(b.role) && !isInside(b)),
+    body: of((b) => !HIDDEN.has(b.role) && !isInside(b) && !isSlideWing(b)),
     inside: of(isInside),
     rails: railsOf(model, c),
     fillers: of((b) => b.role === 'filler' && !isFace(b)),

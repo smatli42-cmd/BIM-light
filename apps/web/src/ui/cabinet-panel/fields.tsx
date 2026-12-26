@@ -44,7 +44,7 @@ export function Tiles<V extends string>(p: {
 }
 
 /** Kóta v obrázku, která patří poli (písmeno třídy `d-W`…); při psaní zesílí. */
-export type DimKey = 'W' | 'H' | 'D' | 'P' | 'S' | 'R';
+export type DimKey = 'W' | 'H' | 'D' | 'P' | 'S' | 'R' | 'O';
 
 /** Číslo v mm: popisek nad polem (`line` vedle něj). Enter nebo odchod z pole potvrdí, Esc vrátí. */
 export function Num(p: {

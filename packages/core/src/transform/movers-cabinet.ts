@@ -5,6 +5,7 @@
 import { cabinetBox } from '../cabinet/frame.ts';
 import { turnedPlanDims } from '../cabinet/dim-keep.ts';
 import { mirroredCabinet, mirrorSpan } from '../cabinet/mirror.ts';
+import { cabinetSlidingProblem } from '../cabinet/sliding-check.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -21,11 +22,16 @@ const putCabinets = (m: Model, list: readonly Cabinet[]): Model => ({
   cabinets: { ...m.cabinets, ...Object.fromEntries(list.map((c) => [c.id, c])) },
 });
 
-const moved = (c: Cabinet, v: Vec3): Cabinet => ({
-  ...c,
-  position: { x: c.position.x + v.x, y: c.position.y + v.y },
-  elevation: c.elevation + v.z,
-});
+function moved(c: Cabinet, v: Vec3): Cabinet {
+  const next = {
+    ...c,
+    position: { x: c.position.x + v.x, y: c.position.y + v.y },
+    elevation: c.elevation + v.z,
+  };
+  // Dveře před korpusem přesahují dno – spuštěná skříň pro ně musí mít místo jako v cabinet.update.
+  const doors = v.z < 0 ? cabinetSlidingProblem(next) : null;
+  return doors ? fail('invalid', doors) : next;
+}
 
 /** Skříň zobrazená shodností (otočení, zrcadlení) i s vlastními kótami půdorysu. */
 export function shapedCabinet(c: Cabinet, t: Similarity): Cabinet {

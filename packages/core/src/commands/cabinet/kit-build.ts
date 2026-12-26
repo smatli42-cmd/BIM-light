@@ -1,7 +1,7 @@
 // Stavba lavice a recepčního pultu (menu nábytku E4): z mír uživatele (výška sedu, opěrák, pracovní výška…) korpus,
 // dílce navíc (cabinet/kit.ts) a čalounění. Stejně staví šablona, vložení jedním příkazem i pozdější úprava.
 import { KIT_BACK, KIT_SEAT, kitBoard, kitOf, type KitSpec } from '../../cabinet/kit.ts';
-import { cabinetSlidingProblem } from '../../cabinet/sliding.ts';
+import { cabinetSlidingProblem } from '../../cabinet/sliding-check.ts';
 import { rebuildCabinet, spacesProblem } from '../../cabinet/spaces.ts';
 import { BENCH_BACK_FOAM, BENCH_FOAM } from '../../cabinet/templates-kits.ts';
 import type { Cabinet, CorpusParams, SpaceNode } from '../../cabinet/types.ts';

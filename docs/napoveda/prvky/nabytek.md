@@ -472,21 +472,27 @@ Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 
 ## Posuvné dveře skříně
 
-Šatní skříň s posuvnými dveřmi: v editoru skříně **Čela › Posuvné dveře**, *Nasadit na skříň*.
+V levém panelu nábytku otevři **Čela › Posuvné dveře** a klikni na obrázek kování. Dveře se rovnou nasadí.
 
-- **Křídla:** 2 – 6, stejně široká, každé přesahuje sousední o 30 mm. Střídají se na zadní a přední koleji,
-  u lichého počtu je prostřední vpředu. Úzké křídlo (pod 300 mm) program odmítne.
-- **Montáž:** *Mezi boky* (křídla jsou v korpusu, mezi bočnicemi) nebo *Před korpusem* (přes celou šířku,
-  korpus ustoupí o šířku kolejí). Koleje 2 nebo 3.
-- **Výplň:** deska, zrcadlo nebo sklo; zrcadlo a sklo jsou v hliníkovém rámu (ve výpisu kování).
-- Přihrádky jsou za dveřmi: vlastní dvířka nemají, police a zásuvky ustoupí za koleje.
+1. **Kování:** *Mezi boky* pro desku nebo pro rám se zrcadlem či sklem, *Před korpusem*, *Malá skříňka* mezi boky nebo
+   s dveřmi vpředu. Obrázek je řez kolejnicí. Skříň do 1500 mm výšky dostane malé kování sama.
+2. **Výplň:** deska, zrcadlo nebo sklo. Zrcadlo a sklo jsou v hliníkovém rámu.
+3. **Křídla shora:** 2 až 6 stejně širokých křídel ve 2 nebo 3 kolejích. *Překrytí na šířku* říká, o kolik jedno křídlo
+   zakryje druhé. *Mezera v hloubce* je vzduch mezi předním a zadním křídlem.
+4. **Kolejnice v řezu:** odsazení dveří, šířka a výška horní a dolní kolejnice. Řez nad poli ukazuje právě nastavené míry
+   a pole, do kterého píšeš, svoji kótu zesílí. *Vrátit míry podle kování* ruční hodnoty zruší.
+
+- **Odsazení** se mezi boky měří od přední hrany boku, u dveří před korpusem mezi korpusem a zadním křídlem.
+- **Před korpusem** visí dveře na pojezdu na hraně stropu a dole je vede vodítko pod dnem. Obojí je za křídly, zepředu není
+  vidět. Skříň potřebuje sokl aspoň 60 mm (malá skříňka 30), nohy, nebo má viset.
+- Nemožnou míru program odmítne a řekne proč. Křídlo mimo rozsah výrobců dostane jen upozornění.
+- Přihrádky za dveřmi vlastní dvířka nemají, police a zásuvky ustoupí za kolejnice.
 - **Jiný druh čela** (dvířka, výklop, sklopná, výplň, otevřená) posuvné dveře rovnou sundá a ostatní přihrádky dostanou
   zpět svá čela. Zásuvky dveře nesundají, zůstanou za nimi.
-- **Kresba:** v půdorysu osy kolejí a šipky posunu místo oblouků otevírání, v pohledu vodorovná šipka na
-  křídle. *Ukázat ve 3D otevřenou* přední křídla odsune přes zadní.
-- **Kování:** spodní nosná kolejnice a horní vodicí profil v délce skříně, vozík a vodítko (pár na křídlo).
-  Kolejnice i profil jsou vidět ve 3D, v řezu a v pohledu (ve Studii ne; položka *Pojezdy posuvných dveří*).
-- AI: příkaz *cabinet.setSliding* (`sliding: null` vrátí otvíravá dvířka).
+- **Kresba:** v půdorysu osy kolejí, dolní kolejnice čárkovaně a šipky posunu; v pohledu šipka na křídle. V řezu a ve 3D je
+  průřez kolejnic, v jemné podrobnosti i vozíky; Studie je vynechá. *Ukázat ve 3D otevřenou* přední křídla odsune přes zadní.
+- **Výpis:** kolejnice s průřezem a délkou, vozíky, vodítka a hliníkové rámy.
+- AI: příkaz *cabinet.setSliding* (`sliding: null` vrátí otvíravá dvířka), použité míry vrací *cabinet.parts*.
 
 Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
 

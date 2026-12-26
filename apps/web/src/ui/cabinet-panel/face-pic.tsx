@@ -80,6 +80,19 @@ export function Swing({ r, hinge }: { r: Px; hinge: DoorHinge }) {
   return <path class="d-sw" d={`M${a} ${r.y}L${b} ${r.y + r.h / 2}L${a} ${r.y + r.h}`} />;
 }
 
+/** Značka posunu křídla posuvných dveří: vodorovná šipka uprostřed výšky (jako v pohledu na výkrese). */
+export function Slide({ r, dir }: { r: Px; dir: -1 | 0 | 1 }) {
+  const y = r.y + r.h / 2;
+  const [a, b] = [r.x + r.w * 0.35, r.x + r.w * 0.65];
+  const head = (x: number, way: number) => `M${x - 5 * way} ${y - 3.5}L${x} ${y}L${x - 5 * way} ${y + 3.5}`;
+  return (
+    <path
+      class="d-slide"
+      d={`M${a} ${y}L${b} ${y}${dir >= 0 ? head(b, 1) : ''}${dir <= 0 ? head(a, -1) : ''}`}
+    />
+  );
+}
+
 const Knob = ({ x, y, k, c }: { x: number; y: number; k: number; c: string }) => (
   <circle cx={x} cy={y} r={Math.max(KNOB_R * k, 2)} class={c} />
 );

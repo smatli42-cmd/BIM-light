@@ -23,6 +23,8 @@ export interface Ctx {
   readonly D: number;
   /** Líc předsazeného soklu (plinthFace); jen u předsazeného soklu. */
   readonly plinthY?: number;
+  /** Líc stropu, když před ním jede pojezd posuvných dveří (sliding-measures.ts); chybí = líc korpusu. */
+  readonly topY?: number;
 }
 
 /** Předsazený sokl zasahuje do boků (líc korpusu) – boky pak stojí na soklu. */
@@ -70,16 +72,16 @@ export function carcass(ctx: Ctx): Omit<Board, 'id'>[] {
   const inner = p.width - 2 * s;
   const deep = D - y0;
   const backT = t('back');
-  const flat = (name: string, z: number): Omit<Board, 'id'> => ({
+  const flat = (name: string, z: number, y = y0): Omit<Board, 'id'> => ({
     role: 'carcass',
     name,
     gen: name === 'dno' ? 'bottom' : 'top',
     orientation: 'flat',
     x: s,
-    y: y0,
+    y,
     z,
     length: inner,
-    width: deep - backT,
+    width: D - y - backT,
     thickness: s,
   });
   const side = (name: string, x: number): Omit<Board, 'id'> => ({
@@ -98,7 +100,7 @@ export function carcass(ctx: Ctx): Omit<Board, 'id'>[] {
     side('bok levý', 0),
     side('bok pravý', p.width - s),
     flat('dno', p.plinth),
-    ...topBoards(p, flat('strop', p.height - s)),
+    ...topBoards(p, flat('strop', p.height - s, ctx.topY)),
     // Korpus bez zad (E4a): tloušťka zad 0 = dno a strop do plné hloubky, záda nevzniknou.
     ...(backT > 0 ? [back(ctx)] : []),
   ];

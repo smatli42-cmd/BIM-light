@@ -10,9 +10,9 @@ import { fittingPlace, isTurned } from './fitting-side.ts';
 import { fittingItems, fittingSolidId, type FittingItem } from './fittings.ts';
 import { boxOutline, cabinetFrame, type CabinetFrame, type LocalBox } from './frame.ts';
 import { fittingParts3d, handleParts } from './hardware-shape.ts';
-import { partSolids, type ShapePart } from './shape-pieces.ts';
+import { boxLoft, partSolids, type ShapePart } from './shape-pieces.ts';
 import { withBulk } from './shape-section.ts';
-import { slidingTracks } from './sliding-tracks.ts';
+import { slidingPieces } from './sliding-tracks.ts';
 import type { CabinetCut, CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -48,7 +48,13 @@ export function hardwareSolids(model: Model, c: Cabinet, cut: CabinetCut): Cabin
     ...handles.flatMap((h) =>
       h.custom || !h.box ? [] : shaped(`handle:${h.frontId}`, handleParts(h.kind, h.box, h.low), [h.box]),
     ),
-    ...slidingTracks(c).flatMap((r) => boxed(r.id, r.box)),
+    ...slidingPieces(c).flatMap((r) =>
+      shaped(
+        r.id,
+        r.parts.map((boxes) => ({ part: '', lofts: boxes.map(boxLoft) })),
+        r.bulk,
+      ),
+    ),
     ...fittingItems(c).flatMap((it) => {
       const s = shapedFitting(f, c, it);
       return s

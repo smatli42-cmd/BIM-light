@@ -9,7 +9,8 @@ import { frontCellOf } from './front-grid.ts';
 import { frontStyleOf } from './front-style.ts';
 import { hingeCount } from './glazing.ts';
 import { isPullout } from './shelves-gen.ts';
-import { isSlideWing } from './sliding.ts';
+import { slidingTracks, type SlidingTrack } from './sliding-tracks.ts';
+import { cabinetSlide, isSlideWing } from './sliding.ts';
 import type { Board, Cabinet } from './types.ts';
 
 export interface HardwareRow {
@@ -70,26 +71,32 @@ export function frontHardware(c: Cabinet, model?: Model): HardwareRow[] {
   return [...rows, ...runnerRows(drawers, 'zásuvky'), ...runnerRows(pulls, 'police'), ...slidingRows(c)];
 }
 
+const mm = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
+
 /**
- * Kování posuvných dveří (STAV-nabytek-atyp „Posuvné dveře“): nosná a vodicí kolejnice n-kolejná v šířce
- * otvoru, na křídlo pár vozíků a pár vodítek, u zrcadla a skla Al rám křídla.
+ * Kování posuvných dveří (docs/navrh-posuvne-dvere.md): nosná a vodicí kolejnice s průřezem (samostatné koleje po
+ * kusech), na křídlo pár vozíků a pár vodítek, u zrcadla a skla Al rám křídla.
  */
 function slidingRows(c: Cabinet): HardwareRow[] {
   const sl = c.sliding;
+  const m = cabinetSlide(c);
   const wings = c.boards.filter(isSlideWing);
-  if (!sl || wings.length === 0) return [];
-  const x0 = Math.min(...wings.map((b) => b.x));
-  const L = Math.round(Math.max(...wings.map((b) => b.x + b.length)) - x0);
-  const [carry, guide] = sl.carrier === 'bottom' ? ['spodní', 'horní'] : ['horní', 'spodní'];
+  const tracks = slidingTracks(c);
+  if (!sl || !m || !tracks.length) return [];
   const n = wings.length;
+  const rail = (t: SlidingTrack): HardwareRow => {
+    const L = Math.round(t.box.dx);
+    const { width, height } = m[t.where];
+    const count = t.profiles.length;
+    const lanes = count > 1 ? 1 : sl.tracks;
+    const where = t.where === 'bottom' ? 'spodní' : 'horní';
+    const what = t.carrier ? `Kolejnice ${where} nosná` : `Profil ${where} vodicí`;
+    const name = `${what} ${lanes}${t.carrier ? 'kolejná' : 'kolejný'} ${mm(width)} × ${mm(height)} mm, délka ${L} mm`;
+    return { name, kind: 'track', length: L, count };
+  };
+  const guide = tracks.find((t) => !t.carrier)?.where === 'bottom' ? 'spodní' : 'horní';
   const rows: HardwareRow[] = [
-    {
-      name: `Kolejnice ${carry} nosná ${sl.tracks}kolejná, délka ${L} mm`,
-      kind: 'track',
-      length: L,
-      count: 1,
-    },
-    { name: `Profil ${guide} vodicí ${sl.tracks}kolejný, délka ${L} mm`, kind: 'track', length: L, count: 1 },
+    ...[...tracks].sort((a, b) => Number(b.carrier) - Number(a.carrier)).map(rail),
     { name: 'Vozík posuvných dveří (pár na křídlo)', kind: 'roller', length: 0, count: n },
     { name: `Vodítko ${guide} (pár na křídlo)`, kind: 'guide', length: 0, count: n },
   ];

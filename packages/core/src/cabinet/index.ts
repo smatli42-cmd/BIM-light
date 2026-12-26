@@ -127,7 +127,18 @@ export { barKeyOf, barsOf, hasLegs, isAddedBar } from './table-bar-edit.ts';
 export { barKind, type BarKind as TableBarKind, type BarShape } from './table-bars.ts';
 export * from './table-templates.ts';
 export * from './item-fittings.ts';
-export { SLIDING_DEFAULTS, MIN_LEAVES, MAX_LEAVES, isSlideWing } from './sliding.ts';
+export {
+  MIN_LEAVES,
+  MAX_LEAVES,
+  isSlideWing,
+  slideDir,
+  slidingDefaults,
+  slidingMount,
+  wingIndex,
+} from './sliding.ts';
+export { slidingFacts } from './sliding-check.ts';
+export { slidingSection, type SlidingSection } from './sliding-picture.ts';
+export type { SectionRect } from './sliding-tracks.ts';
 export * from './legs.ts';
 export * from './leg-clear.ts';
 export * from './leg-solids.ts';

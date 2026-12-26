@@ -4,7 +4,8 @@
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
-import { boardBox, toPlan, type CabinetFrame } from './frame.ts';
+import { boardBox, boxOutline, toPlan, type CabinetFrame } from './frame.ts';
+import { slidingTracks } from './sliding-tracks.ts';
 import { isSlideWing, slideDir, wingIndex } from './sliding.ts';
 import type { Board, Cabinet } from './types.ts';
 
@@ -43,7 +44,7 @@ const line = (points: Vec2[], stroke: Stroke, id: string, role: string): Primiti
 export const slideWings = (c: Cabinet): Board[] =>
   c.boards.filter(isSlideWing).sort((a, b) => wingIndex(a) - wingIndex(b));
 
-/** Půdorys: osy kolejí (`cabinet.slideTrack`) a šipky posunu před křídly (`cabinet.slideArrow`). */
+/** Půdorys: osy kolejí (`cabinet.slideTrack`), dolní kolejnice (`cabinet.planTrack`) a šipky posunu před křídly (`cabinet.slideArrow`). */
 export function slidePlanMarks(c: Cabinet, f: CabinetFrame, gx: ElementGraphics): Primitive[] {
   const sl = c.sliding;
   const wings = slideWings(c).map((b) => ({ b, k: boardBox(b) }));
@@ -58,6 +59,14 @@ export function slidePlanMarks(c: Cabinet, f: CabinetFrame, gx: ElementGraphics)
       out.push(line([toPlan(f, x0, y), toPlan(f, x1, y)], track, c.id, `kolej ${i + 1}`)),
     );
   }
+  const rail = gx.item('cabinet.planTrack')?.stroke;
+  const low = slidingTracks(c).find((t) => t.where === 'bottom');
+  if (rail && low)
+    low.profiles.forEach((rects, i) => {
+      const [y0, y1] = [Math.min(...rects.map((r) => r.y0)), Math.max(...rects.map((r) => r.y1))];
+      const points = boxOutline(f, { ...low.box, y: y0, dy: y1 - y0 });
+      out.push({ ...line(points, rail, c.id, `kolejnice ${i + 1}`), closed: true } as Primitive);
+    });
   const arrow = gx.item('cabinet.slideArrow')?.stroke;
   if (arrow) {
     const front = Math.min(...wings.map((w) => w.k.y));

@@ -6,7 +6,7 @@ import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
 import type { FrontCut } from '../cabinet-editor/solid-shapes.ts';
 import { R, L, type Px } from './draw.tsx';
-import { Face, PlacedHandle, Swing } from './face-pic.tsx';
+import { Face, PlacedHandle, Slide, Swing } from './face-pic.tsx';
 import type { ElevFront, ElevHandle, Elevation, Rect } from './elevation.ts';
 
 /** Umístění skříně v obrázku: levý dolní roh a bodů na mm. */
@@ -157,6 +157,7 @@ function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: bo
           <g key={f.id}>
             <Face r={r} style={f.style} k={at.k} on={hl && (!sel || sel.includes(f.space))} />
             {p.mark && f.hinge && <Swing r={r} hinge={f.hinge} />}
+            {p.mark && f.slide !== undefined && <Slide r={r} dir={f.slide} />}
             {f.handle && <Handle h={f.handle} at={at} />}
           </g>
         );

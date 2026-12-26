@@ -212,4 +212,7 @@ export const DEV_STEPS: Migrations = {
   // `leg` (noha nábytku); nohy stolu mají nepovinný sklon `legTilt` / `tilt`, patu `legTip` / `tip` a tvar z AI
   // `legTypeId` / `typeId`, profilový dílec `taper`, `level` a `typeId`.
   175: (data) => data,
+  // 176 → 177 (bez převodu): posuvné dveře podle kování – `sliding.system` místo `mount`, nepovinná nosná kolejnice `carrier` a
+  // ruční míry `gap`, `setback`, `topRailWidth` / `topRailHeight`, `bottomRailWidth` / `bottomRailHeight`.
+  176: (data) => data,
 };

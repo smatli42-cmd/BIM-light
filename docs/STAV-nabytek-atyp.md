@@ -163,6 +163,24 @@ výpis kování. Formát dat `Cabinet.sliding` (SCHEMA 123 → 124), proto náhl
    vždy. Půdorys beze změny – osy kolejí ukazují koleje, kolejnice leží pod a nad rovinou řezu. Dotaz
    `cabinet.parts` vrací `tracks`.
 
+### Skutečné kování a míry (2026-12-26, náhled `nahledy/posuvne-dvere`, SCHEMA 177, čeká na schválení)
+
+Průzkum, zdroje a výchozí míry: `docs/navrh-posuvne-dvere.md`. Nahrazuje body 2, 8 a 9 výše.
+
+**Rozhodl Code (k potvrzení):**
+
+1. Pět druhů kování místo volby „mezi boky / před korpusem“: deska a rám mezi boky, před korpusem, malá skříňka mezi
+   boky a s dveřmi vpředu. Skříň do 1500 mm výšky dostane malé kování sama, vyšší deskové nebo rámové.
+2. Zrcadlo a sklo si mezi boky vezmou rámové kování, deska deskové; rozpor zadaný najednou program odmítne.
+3. Dveře před korpusem jen ve 2 kolejích, se soklem nebo zavěšením aspoň 60 mm (malá skříňka 30), bez předsazeného soklu.
+   Sokl (i společný sokl sestavy), kolečka a nohy stojí za vodítkem, strop ustoupí za pojezd. Když se kolečka odeberou,
+   skříň na zemi dostane sokl stejné výšky.
+4. Ruční míry přebije jen uživatel; jiné kování začne se svými. Ručně zúžená kolejnice stáhne křídla k sobě.
+5. Křídlo mimo rozsah výrobce je upozornění, ne chyba.
+6. Vozíky a vodítka jen v jemné podrobnosti a ve 3D, dolní kolejnice v půdorysu čárkovaně, schované kolejnice se
+   v pohledu nekreslí.
+7. Čelo v editoru ukazuje na posuvném křídle šipku posunu, dřív omylem úhlopříčky pantu.
+
 ## A4 – stoly a doplňky (schváleno 2026-12-18, zapnuto)
 
 Schváleno uživatelem 2026-12-18 („stoly základ je dobrý … v tento okamžik OK“): Rozhodl Code A4 1–11

@@ -6,6 +6,7 @@ import { alongAxis, fittingPlace, isTurned } from './fitting-side.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 import { ledBox, ledRowName, type LedFields } from './led.ts';
+import { UNDER_INSET, withFrontInset } from './under-inset.ts';
 import type { UpholsteryFields } from './upholstery-types.ts';
 
 export const FITTING_KINDS = [
@@ -163,9 +164,6 @@ function clipBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
   return pts.slice(0, Math.min(n, pts.length)).map(([x, z]) => at(x, z));
 }
 
-/** Výchozí osa kolečka a nožky od hran dna. */
-export const UNDER_INSET = 40;
-
 /** Kolečka / nožky pod deskou (dno kontejneru): 4 v rozích (`inset` od hran), 6 = i uprostřed předku a zadku. */
 function underBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
   const n = Math.max(1, Math.round(f.count ?? 4));
@@ -201,7 +199,7 @@ export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
   if (f.kind === 'led') return [[ledBox(c, host, f)]];
   if (f.kind === 'base') return [];
   if (isTurned(c, f)) return turnedBoxes(c, f, host);
-  return plainBoxes(f, boardBox(host));
+  return plainBoxes(withFrontInset(c, f), boardBox(host));
 }
 
 /** Položky na přední ploše kvádru `k` (konzole a trny u jeho zadní hrany). */

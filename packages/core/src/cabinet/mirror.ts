@@ -16,9 +16,8 @@ import {
   type FlipX,
 } from './mirror-parts.ts';
 import { isRailId, RAIL_PREFIX, railRef } from './rails.ts';
-import { roleThickness } from './roles.ts';
 import { mirroredHinge } from './door-types.ts';
-import { isSlideWing, trackPitch, wingIndex, wingTrack } from './sliding.ts';
+import { cabinetSlide, isSlideWing, wingIndex, wingTrack } from './sliding.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { Board, Cabinet, CorpusParams, SlopeLow, SpaceNode } from './types.ts';
@@ -164,7 +163,7 @@ const mirrorWing = (c: Cabinet, gen: string): string | null =>
 function onTrack(c: Cabinet, b: Board, gen: string): Board {
   if (!c.sliding || !isSlideWing(b)) return b;
   const tracks = wingTrack(c.sliding, wingIndex(b)) - wingTrack(c.sliding, wingIndex({ gen }));
-  return tracks ? { ...b, y: b.y + tracks * trackPitch(roleThickness(c.roles, 'door')) } : b;
+  return tracks ? { ...b, y: b.y + tracks * (cabinetSlide(c)?.pitch ?? 0) } : b;
 }
 
 /** Výchozí název křídla podle jeho klíče; vlastní název zůstane. */
