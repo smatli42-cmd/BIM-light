@@ -177,7 +177,9 @@ describe(`${T}: ploché střechy a střešní okna`, () => {
   it(`${T}: smazání typu vpusti řekne, že vpusti zůstanou s jeho DN, a nový typ nedostane obsazené jméno`, () => {
     const { s, p } = roof();
     const type = must(
-      Object.values(s.model.drainTypes).find((t) => Object.values(s.model.drains).some((d) => d.typeId === t.id)),
+      Object.values(s.model.drainTypes).find((t) =>
+        Object.values(s.model.drains).some((d) => d.typeId === t.id),
+      ),
     );
     const mine = Object.values(s.model.drains).filter((d) => d.typeId === type.id);
     const button = `drain-type-delete-${type.name}`;

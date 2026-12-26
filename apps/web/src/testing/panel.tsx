@@ -22,10 +22,7 @@ export function panel(view: () => ComponentChild) {
   const root = new El('div');
   const show = () => (act(() => render(view(), root as never)), ids(root));
   show();
-  const on = (id: string, type: string, extra = {}) => (
-    act(() => fire(byId(root, id), type, extra)),
-    show()
-  );
+  const on = (id: string, type: string, extra = {}) => (act(() => fire(byId(root, id), type, extra)), show());
   return {
     show,
     el: (id: string) => byId(root, id),
