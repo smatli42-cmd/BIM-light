@@ -3,6 +3,7 @@
 import { sectionDimView, type SectionDimension, type Vec2 } from '@bim-light/core';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
+import { onDimNumber } from '../dims.ts';
 import type { SectionOverlay } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
 
@@ -11,11 +12,7 @@ export function dimNumberAt(sp: SectionSpace, p: Vec2): SectionDimension | null 
   const { s, sec } = sp;
   for (const id of s.selection.levelDims) {
     const d = s.model.sectionDims[id];
-    const got = d && sec && !d.locked && d.sectionId === sec.id ? sectionDimView(s.model, sec, d) : null;
-    if (!d || !got) continue;
-    const [du, dv] = [Math.abs(p.x - got.at.x), Math.abs(p.y - got.at.y)];
-    const [along, across] = d.orientation === 'vertical' ? [dv, du] : [du, dv];
-    if (along <= got.half + sp.px(3) && across <= got.high + sp.px(3)) return d;
+    if (d && !d.locked && d.sectionId === sec?.id && onDimNumber(sp, d, p)) return d;
   }
   return null;
 }
