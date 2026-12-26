@@ -5,6 +5,7 @@ import {
   footingCandidate,
   footingLength,
   footingLocks,
+  footingMoved,
   footingQuantities,
   groundLevel,
   round2,
@@ -191,11 +192,32 @@ function TypeTab({ s, f }: { s: Session; f: FootingSolved }) {
   );
 }
 
+/** Kam se posunutý základ vrátí: pas pod stěnu, patka pod sloupek. */
+const alignLabel = (moved: readonly FootingSolved[]) =>
+  moved.every((x) => x.pad)
+    ? 'Vrátit pod sloupek'
+    : moved.some((x) => x.pad)
+      ? 'Vrátit pod stěny a sloupky'
+      : 'Vrátit pod stěnu';
+
 function Actions({ s, footings }: { s: Session; footings: readonly Footing[] }) {
   const footingIds = footings.map((f) => f.id);
   const manual = footings.some((f) => footingLocks(f).length);
+  const moved = footings.flatMap((f) => {
+    const x = solvedFooting(s.model, f.id);
+    return x && footingMoved(s.model, x) ? [x] : [];
+  });
   return (
     <div class="ib-buttons">
+      {moved.length > 0 && (
+        <button
+          data-testid="footing-align"
+          title="Zruší jen ruční posun a natočení; vlastní rozměry a výšky zůstanou"
+          onClick={() => s.run('footing.alignToWall', { footingIds: moved.map((x) => x.footing.id) })}
+        >
+          {alignLabel(moved)}
+        </button>
+      )}
       {manual && (
         <button
           data-testid="footing-reset"

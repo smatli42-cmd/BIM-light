@@ -13,6 +13,7 @@ export { padResized, sizedPart } from './resized.ts';
 export { postTitle } from './check-pads.ts';
 export { groundPads, type GroundPad } from './stair-pads.ts';
 export { loosePosts } from './attach.ts';
+export { footingMoved } from './moved.ts';
 export * from './pick.ts';
 export * from './dim-edges.ts';
 export * from './depth.ts';
