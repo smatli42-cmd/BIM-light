@@ -54,6 +54,8 @@ export * from './upholstery-types.ts';
 export { cushionsOf } from './upholstery-rows.ts';
 export { upholsteryGrid, upholsteryShape } from './upholstery.ts';
 export { sidesOf, upholsterySide } from './upholstery-side.ts';
+export { flapOf } from './door-types.ts';
+export { LED, ledEdge, ledEdges } from './led.ts';
 export { isBaseId } from './custom-base.ts';
 export { partUses, usesText } from './part-uses.ts';
 export * from './rails.ts';
