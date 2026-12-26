@@ -68,6 +68,22 @@ describe(P, () => {
     expect(found()).toEqual([]);
   });
 
+  it(`${P}: základ bez výšky pod tlustou deskou je známý nález VO2612-1, chybějící tělo jinak ne`, () => {
+    const f = fixture();
+    const path = { kind: 'line', start: vec(0, 0), end: vec(5000, 0) };
+    const strip = { storeyId: f.storeyId, path, width: 600, bottom: -1200 };
+    const [ok = ''] = f.run('footing.create', { ...strip, top: { at: 'level', offset: -800 } }) as string[];
+    const found = (id: string) =>
+      outputProblems(f.model, [['IFC', () => ({ skipped: [{ kind: 'footing', id, reason: 'nemá tvar' }] })]]);
+    expect(found(ok)).toHaveLength(1);
+    const flat = {
+      ...f.model,
+      footings: { ...f.model.footings, [ok]: { ...f.model.footings[ok]!, bottom: -800 } },
+    };
+    const skipped = [{ kind: 'footing', id: ok, reason: 'nemá tvar' }];
+    expect(outputProblems(flat, [['IFC', () => ({ skipped })]])).toEqual([]);
+  });
+
   it(`${P}: stejné semínko dá stejný průběh, otisk nálezu nezávisí na id`, () => {
     const run = () => stressRun({ base: house().model, corpus: new Map(), seed: 7, steps: 15 });
     expect(run().steps).toEqual(run().steps);

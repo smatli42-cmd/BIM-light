@@ -2,6 +2,7 @@
 // uložení a otevření, výstupy – půdorysy, řezy, výkazy, výkresy, 3D).
 import { dropUnusedOutlines } from '../../cabinet/board-outline-block.ts';
 import { checkFoundation } from '../../footing/check.ts';
+import { foundation } from '../../footing/foundation.ts';
 import { checkIntegrity } from '../../integrity/check.ts';
 import type { IntegrityIssue } from '../../integrity/types.ts';
 import { nonFinitePath } from '../../model/non-finite.ts';
@@ -112,6 +113,9 @@ function expected(m: Model, x: Skipped): boolean {
   if (x.kind === 'cabinet') return x.reason === 'nemá žádné těleso';
   // Základ přesunutý celý do jiného tvar nemá; kontrola modelu na něj upozorní a nabídne smazání (R1225-1).
   if (x.kind !== 'footing') return false;
+  // Deska tlustší, než je základ hluboký: základ nemá výšku a zmizí bez upozornění (nález VO2612-1, k opravě).
+  const s = foundation(m).find((f) => f.footing.id === x.id);
+  if (s && s.range.top <= s.range.bottom) return true;
   return checkFoundation(m).some((i) => i.kind === 'footingBuried' && i.wallIds.includes(x.id ?? ''));
 }
 
