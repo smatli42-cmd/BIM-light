@@ -139,6 +139,7 @@ export const assemblyMoveMember = defineCommand<{ assemblyId: Id; memberId: Id; 
 
 interface SizeIn {
   assemblyId: Id;
+  memberId?: Id;
   width?: number;
   depth?: number;
   height?: number;
@@ -190,18 +191,39 @@ function lengthened(m: Model, a: FurnitureAssembly, width: number, ctx: CommandC
   }, m);
 }
 
+/** Míry jednoho kusu; po změně šířky se kusy vpravo od něj posunou, ať řada drží pohromadě. */
+function memberSized(m: Model, a: FurnitureAssembly, id: Id, p: SizeIn, ctx: CommandContext): Model {
+  if (!a.memberIds.includes(id)) fail('invalid-params', `memberId: ${id} není kusem sestavy ${a.mark}`);
+  const was = cabinetOf(m, id).corpus ?? fail('invalid', 'memberId: kus není skříňka s korpusem');
+  const by = p.width === undefined ? 0 : p.width - was.width;
+  const own = by ? openGap(m, a, id, 'right', by).model : m;
+  const { width, depth, height } = p;
+  const next = resized(
+    own,
+    id,
+    { ...(width && { width }), ...(depth && { depth }), ...(height && { height }) },
+    ctx,
+  );
+  const row = straightRow(next, assemblyOf(next, a.id), cabinetOf(next, id));
+  const hit = by > 0 ? row.flatMap((k) => hitsOf(next, a, k.id))[0] : undefined;
+  if (hit) fail('invalid', `V řadě není místo – kus ${markOf(m, a, hit)} stojí v cestě.`);
+  return next;
+}
+
 export const assemblySetSize = defineCommand<SizeIn>({
   name: 'assembly.setSize',
   label: 'Rozměry sestavy',
   description:
     'Změní míry sestavy assemblyId najednou: width = délka spodní řady (rozdíl dostane poslední skříňka vpravo, i horní, ' +
     'když končí stejně), depth = hloubka spodních skříněk (záda zůstanou na místě), height = výška pracovní desky nad ' +
-    'podlahou, bez desky výška skříní spodní řady. Vysoké skříně, které pod deskou nejsou, výšku nemění.',
+    'podlahou, bez desky výška skříní spodní řady. Vysoké skříně, které pod deskou nejsou, výšku nemění. ' +
+    'S memberId platí míry jen pro ten kus (výška = výška korpusu) a kusy vpravo od něj se posunou.',
   group: GROUP,
   examples: [{ assemblyId: 'ASSEMBLY_1', width: 3200, height: 920 }],
   params: S.object(
     {
       assemblyId: S.id,
+      memberId: { ...S.id, description: 'jen tento kus sestavy' },
       width: S.number('délka spodní řady (mm)', { minimum: 300 }),
       depth: S.number('hloubka spodních skříněk (mm)', { minimum: 200 }),
       height: S.number('výška pracovní desky, bez ní výška skříní (mm)', { minimum: 300 }),
@@ -210,6 +232,7 @@ export const assemblySetSize = defineCommand<SizeIn>({
   ),
   run(model, p, ctx) {
     const a = assemblyOf(model, p.assemblyId);
+    if (p.memberId) return { model: memberSized(model, a, p.memberId, p, ctx) };
     let m = p.width === undefined ? model : lengthened(model, a, p.width, ctx);
     const row = rowMembers(m, a, 'lower').filter((c) => c.corpus);
     if (p.depth !== undefined) for (const c of row) m = resized(m, c.id, { depth: p.depth }, ctx);

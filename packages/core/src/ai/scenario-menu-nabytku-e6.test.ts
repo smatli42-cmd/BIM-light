@@ -43,6 +43,15 @@ describe(`AI scénář: ${M} / linka, kusy, pracovní deska, vestavby`, () => {
     expect(top().cabinetIds).toContain(narrow);
     c.ai.call('worktop.update', { worktopId: top().id, joints: [1200] });
     expect(top().pieces.map((p) => p.length)).toEqual([1200, 1500]);
+    // „Úzkou skříňku rozšiř na 400 a čela celé linky dej v jednom dekoru.“
+    c.ai.call('assembly.setSize', { assemblyId: id, memberId: narrow, width: 400 });
+    expect(top().pieces.map((p) => p.length)).toEqual([1200, 1600]);
+    const material = must(c.ai.call<{ id: string }[]>('material.list')[0]);
+    c.ai.call('assembly.setMaterial', {
+      assemblyId: id,
+      roles: ['door', 'drawerFront'],
+      materialId: material.id,
+    });
 
     const on = (template: string, cabinet: string) =>
       must(

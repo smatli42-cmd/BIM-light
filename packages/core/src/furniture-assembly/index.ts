@@ -1,6 +1,7 @@
 // Sestavy nábytku (A5) – veřejné rozhraní jádra pro web.
 export {
   allAssemblies,
+  assemblyMembers,
   assemblyOfMember,
   assemblyOfPart,
   assemblyPickIds,
@@ -9,6 +10,7 @@ export {
 } from './members.ts';
 export { memberMarks, orderedMembers } from './member-order.ts';
 export { ROW_KINDS, rowWidths, type CabinetRowKind } from './row-kinds.ts';
+export { hoodBlockers } from './hood-clash.ts';
 export { straightRow } from './row-shift.ts';
 export { joinCandidates } from './join-candidates.ts';
 export type { JoinCandidates } from './join-candidates.ts';
@@ -43,6 +45,7 @@ export {
   MAX_BOARD_LENGTH,
   PLINTH_ENDS,
   PLINTH_RETURNS,
+  SHARED_DEFAULTS,
   SHARED_FACES,
   SHARED_PART_KINDS,
   SHARED_PART_NAMES,

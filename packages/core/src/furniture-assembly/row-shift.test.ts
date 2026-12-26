@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { cabinetBox, cabinetFrame, toPlan } from '../cabinet/frame.ts';
 import { fixture } from '../testing/fixture.ts';
+import { worktopCornerPoints } from '../worktop/corner-points.ts';
 import { worktopGeometry } from '../worktop/geometry.ts';
 import { rowWidths } from './row-kinds.ts';
 import { straightRow } from './row-shift.ts';
@@ -194,5 +195,41 @@ describe(`${M}: pracovní deska na jediné skříňce`, () => {
     f.editor.undo();
     expect(Object.keys(f.model.worktops)).toHaveLength(0);
     expect(Object.keys(f.model.furnitureAssemblies)).toHaveLength(0);
+  });
+});
+
+describe(`${M}: vybraný kus a materiály`, () => {
+  it(`${M}: šířka jednoho kusu posune kusy vpravo i konec desky`, () => {
+    const k = kitchen({ width: 1800, upper: false });
+    const [a, b, c] = k.row().map((r) => r.id) as [string, string, string];
+    k.f.run('assembly.setSize', { assemblyId: k.a().id, memberId: b, width: 800 });
+    expect([a, b, c].map(k.x)).toEqual([0, 600, 1400]);
+    expect(k.span()).toEqual([0, 2000]);
+    k.f.run('assembly.setSize', { assemblyId: k.a().id, memberId: b, width: 450 });
+    expect(k.span()).toEqual([0, 1650]);
+  });
+
+  it(`${M}: materiál čel všech kusů jedním krokem, korpus zůstane`, () => {
+    const k = kitchen({ width: 1200 });
+    const materialId = Object.keys(k.f.model.materials)[0]!;
+    const was = k.f.model;
+    k.f.run('assembly.setMaterial', { assemblyId: k.a().id, roles: ['door', 'drawerFront'], materialId });
+    const all = k.a().memberIds.map((id) => k.f.model.cabinets[id]!);
+    const doors = all.filter((c) => c.boards.some((b) => b.role === 'door'));
+    expect(doors.length).toBeGreaterThan(1);
+    expect(doors.every((c) => c.roles.door?.materialId === materialId)).toBe(true);
+    expect(all.every((c) => c.roles.carcass === was.cabinets[c.id]!.roles.carcass)).toBe(true);
+    k.f.editor.undo();
+    expect(k.f.model.cabinets).toEqual(was.cabinets);
+  });
+
+  it(`${M}: rohy desky ukážou vrchol i dnešní poloměr a jdou poslat do worktop.setCorners`, () => {
+    const k = kitchen({ width: 1200, upper: false });
+    const list = () => worktopCornerPoints(k.f.model, k.top());
+    expect(list()).toHaveLength(4);
+    const at = list()[1]!.at;
+    k.f.run('worktop.setCorners', { worktopId: k.top().id, corners: [{ at, radius: 80 }] });
+    expect(list().map((c) => c.radius)).toEqual([0, 80, 0, 0]);
+    expect(list()[1]!.at.x).toBeCloseTo(at.x, 0);
   });
 });

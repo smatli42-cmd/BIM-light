@@ -5,10 +5,12 @@ export {
   worktopCabinets,
   worktopGeometry,
   worktopJunctionEnds,
+  worktopJointSpan,
   type WorktopGeometry,
   type WorktopPiece,
 } from './geometry.ts';
 export type { JunctionEnd } from './junctions.ts';
+export { worktopCornerPoints, type CornerPoint } from './corner-points.ts';
 export { worktopFacts, drawWorktopPlan } from './draw-view.ts';
 export { worktopSolids, type WorktopSolid } from './solids.ts';
 export { worktopsAt, worktopOutlines } from './pick.ts';
