@@ -42,26 +42,37 @@ na vzor. **Hladká pěna** je výchozí.
 ## Samostatný polštář nebo panel kamkoli
 
 **Čalouněný panel** je samostatný kus: nosná deska, pěna a potah s vlastní šířkou, výškou a tloušťkou (výchozí
-400 × 400 × 60). Vložíš ho nástrojem **Předmět › Čalouněný panel**; AI ho umí rovnou přidělat na místo. Vyzkoušej
+400 × 400 × 60). Patří nábytku, na kterém drží – posouvá se, kopíruje, maže a ukládá do knihovny spolu s ním. Vyzkoušej
 ve scéně [Čalouněný panel](ukazka:calouneny-panel).
 
-- **Na kteroukoli plochu:** dvířka, bok, příčka, záda, strop, dno, police, deska stolu – z obou stran – i na stěnu.
-  Jede se skříní i se stěnou a na jedné ploše jich může být víc.
+**Kde ho přidat** (s [novým levým panelem](napoveda:nabytek-panel)), stejně jako pracovní desku jen v editoru:
+
+1. **Na skříň nebo stůl:** dvojklik otevře editor, skupina **Čalounění › Panel**, klik na desku.
+2. **Mezi skříně:** v editoru sestavy skupina **Čalounění a díly › Sedák mezi skříně** nebo **Opěrák mezi skříně**, klik do
+   mezery. Nejsou-li skříně v jedné sestavě, program nabídne **Spojit a vložit**.
+3. **Na stěnu za nábytkem** (opěrák nad lavicí): dlaždice **Panel na stěnu**. Panel patří kusu, za kterým visí.
+
+V projektu na panel klikneš a **Upravit v editoru** otevře editor s vybraným panelem; jinak je tam jen souhrn a **Smazat**.
+V editoru sestavy ho vybereš klikem v kterémkoli pohledu, ve 3D nebo v seznamu.
+
+- **Na kteroukoli plochu:** dvířka, bok, příčka, záda, strop, dno, police, deska stolu – z obou stran – i na stěnu
+  za kusem. Jede se skříní a na jedné ploše jich může být víc.
 - **Přes hranu:** panel drží na jednom dílci a smí ho přesahovat, třeba přes boky dvou skříní vedle sebe. **Kontrola**
   ohlásí jen skutečný problém: panel brání otevření dvířek, naráží do úchytky nebo do sousedního dílce.
 - **Mezi dvě skříně:** sedák nebo opěrák převezme šířku mezery (vůle 2 mm na každé straně) a při posunu skříně se
-  přizpůsobí; přepsaná šířka už platí napevno. Když mezera zanikne nebo skříň smažeš, zůstane s poslední mírou
-  a kontrola to řekne. V mezeře je jeden sedák a jeden opěrák, ten se postaví na výšku sedu. Podpěry jsou ve výpisu.
+  přizpůsobí; přepsaná šířka už platí napevno. Když mezera zanikne, zůstane s poslední mírou a kontrola to řekne;
+  po smazání obou skříní zmizí s nimi. V mezeře je jeden sedák a jeden opěrák, ten se postaví na výšku sedu. Podpěry jsou ve výpisu.
 - **Řada a mřížka:** jeden kus s počtem polí vedle sebe a nad sebou a s mezerou. Přidané pole nehne levým horním
   rohem, na menší desce panel pole ubere. Sedák z víc polí má pod nimi jednu desku.
 - **Vyplnit desku a souměrně podle osy** ([nový levý panel](napoveda:nabytek-panel), příkaz nebo AI): deska se zaplní poli a dřívější panely na ní
   nahradí; druhý panel se přidá zrcadlově, u dvoukřídlé skříně na druhá dvířka.
 
-V info boxu panelu je **Uložení**: vzdálenost od levé a spodní hrany, otočení v ploše, u sedáku výška sedu a tlačítko
-**Uvolnit** (panel zůstane ležet, kde je). Vzdálenosti platí při pohledu na plochu. Stejné panely mají stejné označení
+Pole vybraného panelu: míry, vzdálenosti od hran, otočení v ploše, řada a mřížka, vzor a potah, u sedáku výška sedu.
+Vzdálenosti platí při pohledu na plochu. Stejné panely mají stejné označení
 a ve výpisu jsou na jednom řádku; plochu potahu, pěnu a desku přidáš sloupci **Čalounění** a **Plocha potahu**.
 
-Vlastní tvar poslouží stejně: šablona s **Slouží jako › Čalounění desky** jde vložit i jako samostatný předmět.
+Bez nového levého panelu se panel vkládá nástrojem **Předmět › Čalouněný panel** a pole má v info boxu. Panel na stěnu
+bez nábytku umí založit AI.
 
 ## Vlastní tvar, který vzory neumí
 
@@ -90,7 +101,7 @@ zadní strana předmětu dosedne na desku. Měkký povrch jde použít i v samos
 
 `cabinet.addFitting` a `cabinet.updateFitting` s druhem `upholstery`, u sestavy `assembly.addSharedPart`
 a `assembly.updateSharedPart`; vzory vypíše dotaz `cabinet.partTemplates`.
-Samostatný panel: `item.place` s `template: "cushionPanel"` a `mount` (plocha `face`, mezi skříně `between`), řada
+Samostatný panel: `item.place` s `template: "cushionPanel"` a `mount` (plocha `face`, stěna za kusem `host: { behind }`, mezi skříně `between`), řada
 `item.array`, výpis `item.upholstery`, kontrola `cabinet.check`.
 
 ## Související

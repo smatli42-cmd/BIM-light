@@ -56,10 +56,13 @@ Vyzkoušej ve scéně [Čalouněný panel](ukazka:calouneny-panel).
 - **Přesně číslem:** napiš vzdálenost zleva, Tab, vzdálenost shora a Enter. Mezerník otočí o 90°, C nabídne další místo
   k přichycení, Alt přichycení vypne, Esc nástroj ukončí.
 - **Deska, na kterou z pohledu nevidíš:** vyber ji v *Na čem drží*. Kresba ji ukáže rozvinutou. Stejně vybereš jinou skříň
-  nebo stěnu místnosti.
+  nebo stěnu za kusem.
 - **Sedák a opěrák mezi skříně:** klikni do mezery. Šířka se převezme z mezery, výšku sedu nastavíš v poli.
-- **V půdorysu projektu:** *Předmět › Čalouněný panel*. U boku skříně se panel přidělá na bok, u stěny na stěnu,
-  v mezeře vznikne sedák.
+- **Na stěnu za kusem:** *Panel na stěnu* – visí na stěně, ale patří kusu a jde s ním.
+- **V sestavě:** editor sestavy má tytéž dlaždice ve skupině *Čalounění a díly*. Sedák a opěrák mezi skříněmi patří
+  sestavě; volné skříně program nabídne spojit.
+
+V projektu má panel jen souhrn, *Upravit v editoru* a *Smazat*.
 
 Hotový panel posuneš tažením. V *Nastavit* jsou míry od čtyř hran, úhel, řada a mřížka, *Vyplnit desku*, *Podle osy*
 (druhý panel zrcadlově) a *Přesunout jinam*.
