@@ -144,6 +144,23 @@ describe(`${T} 3.6: doplňky na čelo, bok i příčku`, () => {
     expect(f()).toMatchObject({ id: was.id, host: pricka.id, side: 'right', count: 3 });
   });
 
+  it(`${T} 3.6: přesun ukazuje míry přesouvané řady a změna rozteče nechá její počet`, () => {
+    const r = rig();
+    r.show('bok', 'pridat', 'kovani');
+    r.click('cm-fn-hacky');
+    r.over(r.bok().id, 'left', 300, 1200);
+    r.press();
+    const f = () => must(r.c().fittings?.[0]);
+    r.s.run('cabinet.updateFitting', { cabinetId: r.id, fittingId: f().id, count: 5, spacing: 90 });
+    r.draw();
+    r.click('cm-fit-move');
+    expect(String((byId(r.root, 'cm-job-count') as { value?: unknown }).value)).toBe('5');
+    r.write('cm-job-spacing', '60');
+    r.over(r.bok().id, 'right', 250, 900);
+    r.press();
+    expect(f()).toMatchObject({ side: 'right', count: 5, spacing: 60 });
+  });
+
   it(`${T} 3.6: háčky na polici nejdou a program řekne, kam patří; konzole na vybranou polici hned`, () => {
     const r = rig();
     r.show('nic', 'pridat', 'kovani');

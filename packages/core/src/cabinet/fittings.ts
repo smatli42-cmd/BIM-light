@@ -246,7 +246,9 @@ export function fittingRows(
     const items = fittingBoxes(c, f);
     const n = items.length;
     if (!n) continue;
-    const length = f.kind === 'hangerRail' ? Math.round(items[0]?.[0]?.dx ?? 0) : 0;
+    // Lišta na boku a příčce leží podél hloubky skříně.
+    const rail = f.kind === 'hangerRail' ? items[0]?.[0] : undefined;
+    const length = rail ? Math.round(Math.max(rail.dx, rail.dy)) : 0;
     const key = `${f.kind}|${length}`;
     const name = f.kind === 'hangerRail' ? `Věšáková lišta ${length} mm` : ROW_NAMES[f.kind];
     rows.set(key, { name, kind: f.kind, length, count: (rows.get(key)?.count ?? 0) + n });

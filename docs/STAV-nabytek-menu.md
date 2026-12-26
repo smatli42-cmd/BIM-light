@@ -151,9 +151,9 @@ Etapa 3:
   deska rozvine a čeká na klik.
 - **E3-2 Přesah hrany** z makety je *Odsazení od hran* (od nuly výš); přesah přes desku jádro neumí.
 - **E3-3 Druhé čalounění na téže straně** program odmítne a řekne proč; vzor se mění v Nastavit. Nové má pěnu 40 mm.
-- **E3-4 Podpěra** jde jen pod vodorovnou desku, stojí u její zadní hrany a má tloušťku a materiál korpusu.
+- **E3-4 Podpěra** jde jen pod vodorovnou desku, stojí u její zadní hrany a má tloušťku a materiál korpusu. Níž než na podlahu nejde.
 - **E3-5 Kolečka a viditelné nožky** nahradí sokl a celková výška zůstane. Police, ruční díly, výřezy, háčky a panely zůstanou nad
-  podlahou, kde byly.
+  podlahou, kde byly. Skříň na společném soklu sestavy je nedostane, program řekne proč.
 - **E3-6 Výřez smí přes hranu** (zářez), jeho střed ale musí ležet na desce.
 - **E3-7 Vlastní obrys, profil hrany a výřez podle předmětu** dál chtějí vybranou desku: nemají místo, na které by se klikalo.
 - **E3-8 Výška desky** v Nastavit je nad podlahou, ne od spodku korpusu (liší se jen u kusů na kolečkách a závěsných).

@@ -7,8 +7,13 @@ import type { Model } from '../../model/types.ts';
 
 const upright = (b: Board) => b.orientation !== 'flat';
 
+/** Police posazená rukou do výšky: přestavba korpusu ji posune s ostatními, nebo jí výšku vezme. */
+const placed = (b: Board): boolean =>
+  !!b.locked && b.orientation === 'flat' && /^(?:shelf|pullout):/.test(b.gen ?? '');
+
 /** Dílec o `by` níž v soustavě skříně; stojí-li na jejím spodku, změní výšku a nahoře drží. */
 function kept(b: Board, was: Board | undefined, by: number): Board {
+  if (was && placed(was)) return { ...b, z: Math.max(0, was.z - by), locked: true };
   if (b.gen && !b.locked) return b;
   // Ručně upravený dílec korpusu se nové výšce přizpůsobil už s ním.
   if (was && (b.z !== was.z || (upright(b) && b.width !== was.width))) return b;

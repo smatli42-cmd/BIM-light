@@ -22,6 +22,12 @@ function covered(m: Model, s: SharedBinding): Cabinet[] {
   return a ? rangeMembers(m, a, s) : [];
 }
 
+/** Stojí kus na společném soklu své sestavy? */
+export const onSharedPlinth = (m: Model, id: string): boolean =>
+  Object.values(m.cabinets).some(
+    (x) => x.shared?.kind === 'plinth' && covered(m, x.shared).some((c) => c.id === id),
+  );
+
 const railBoards = (c: Cabinet): Board[] => c.boards.filter((b) => b.gen?.startsWith('shared:plinth'));
 
 /** Je společný díl soklová lišta (sokl aspoň nad jedním kusem na nožkách)? */

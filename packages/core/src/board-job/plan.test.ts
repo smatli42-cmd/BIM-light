@@ -226,4 +226,77 @@ describe('maketa-menu-nabytku 3.1: kolečka a nožky pod dno', () => {
     expect(state()).toEqual(before);
     expect(by((b) => b.id === left.id)).toMatchObject({ z: 0, width: 2000 });
   });
+
+  it('maketa-menu-nabytku 3.1: police posazená těsně pod strop zůstane ve výšce i na nožkách', () => {
+    const t = cab();
+    const [shelf] = t.f.run('cabinet.addInside', {
+      ...{ cabinetId: t.id, kind: 'shelf', point: { x: 400, z: 1930 } },
+    }) as [string];
+    const at = () => {
+      const b = t.c().boards.find((x) => x.id === shelf);
+      return [b?.locked, Math.round(t.c().elevation + (b?.z ?? NaN))];
+    };
+    const before = at();
+    expect(before).toEqual([true, 1914]);
+    t.f.run('cabinet.setUnderside', { cabinetId: t.id, kind: 'foot', height: 120 });
+    expect(at()).toEqual(before);
+  });
+
+  it('maketa-menu-nabytku 3.1: skříň na společném soklu sestavy kolečka nedostane a program řekne proč', () => {
+    const t = cab();
+    const [two] = t.f.run('cabinet.create', {
+      ...{
+        storeyId: t.c().storeyId,
+        point: { x: 800, y: 0 },
+        width: 800,
+        height: 2000,
+        depth: 600,
+        plinth: 80,
+      },
+    }) as [string];
+    const [a] = t.f.run('assembly.create', { memberIds: [t.id, two] }) as [string];
+    t.f.run('assembly.addSharedPart', { assemblyId: a, kind: 'plinth' });
+    const run = () => t.f.run('cabinet.setUnderside', { cabinetId: t.id, kind: 'caster' });
+    expect(run).toThrow(/společném soklu/);
+  });
+});
+
+describe('maketa-menu-nabytku 3.4 a 3.6: co klik nesmí udělat a náhled vlastního tvaru', () => {
+  it('maketa-menu-nabytku 3.4: podpěra pod dnem se nezapustí do podlahy', () => {
+    const t = cab();
+    const at = t.spot(t.gen('bottom').id, 'bottom', 300, 200);
+    const p = t.plan({ kind: 'support', depth: 250, height: 250 }, at);
+    expect(p.problem).toMatch(/jen 80 mm/);
+    expect(t.plan({ kind: 'support', depth: 250, height: 80 }, at).problem).toBeNull();
+  });
+
+  it('maketa-menu-nabytku 3.6: náhled ohýbané konzole má její tvar, ne konzoli L', () => {
+    const t = cab();
+    const shelf = t.c().boards.find((b) => b.role === 'shelfAdjustable')!;
+    const at = t.spot(shelf.id, 'bottom', 200, 100);
+    const p = t.plan({ kind: 'fitting', fitting: 'bracket', template: 'bent-bracket' }, at);
+    const plain = t.plan({ kind: 'fitting', fitting: 'bracket' }, at);
+    const ghost = t.local(p);
+    expect(ghost).not.toEqual(t.local(plain));
+    t.click(p);
+    const f = t.c().fittings!.at(-1)!;
+    const all = fittingItemBoxes(t.f.model, t.c(), f).flat();
+    near(ghost, {
+      x: Math.min(...all.map((k) => k.x)),
+      z: Math.min(...all.map((k) => k.z)),
+      dx: Math.max(...all.map((k) => k.x + k.dx)) - Math.min(...all.map((k) => k.x)),
+      dz: Math.max(...all.map((k) => k.z + k.dz)) - Math.min(...all.map((k) => k.z)),
+    });
+  });
+
+  it('maketa-menu-nabytku 3.6: na zrcadlo polička ani háčky nejdou', () => {
+    const t = cab();
+    const side = t.gen('side-l').id;
+    const [mirror] = t.f.run('cabinet.addAccessory', {
+      ...{ cabinetId: t.id, kind: 'mirror', host: side, side: 'left' },
+    }) as [string];
+    const at = t.spot(mirror, 'left', 100, 100);
+    expect(t.plan({ kind: 'accessory', accessory: 'shelf', depth: 200 }, at).problem).toMatch(/zrcadlo/);
+    expect(t.plan({ kind: 'fitting', fitting: 'hook' }, at).problem).toMatch(/zrcadlo/);
+  });
 });

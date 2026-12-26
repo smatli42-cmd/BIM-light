@@ -1,6 +1,7 @@
 // Kolečka nebo nožky pod dno skříně místo soklu (docs/maketa-menu-nabytku.md 3.1, etapa 3): sokl zmizí, korpus se zvedne
 // o výšku koleček a horní hrana skříně zůstane, kde byla. Jeden příkaz a jeden krok Zpět.
 import { bottomBoard, UNDERSIDE_HEIGHT, undersideOf, type UndersideKind } from '../../board-job/underside.ts';
+import { onSharedPlinth } from '../../furniture-assembly/plinth-legs.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
@@ -52,6 +53,11 @@ export const cabinetSetUnderside = defineCommand<UndersideIn>({
     const was = undersideOf(corpusOf(model, p.cabinetId));
     const { cabinetId } = p;
     if (p.kind === 'none' && !was) return { model };
+    if (p.kind !== 'none' && onSharedPlinth(model, cabinetId))
+      fail(
+        'invalid',
+        'Skříň stojí na společném soklu sestavy. Nejdřív ho v editoru sestavy smaž nebo zkrať.',
+      );
     const kind = p.kind as UndersideKind;
     const same = was?.kind === kind ? was : null;
     const height = p.kind === 'none' ? 0 : (p.height ?? same?.height ?? UNDERSIDE_HEIGHT[kind]);

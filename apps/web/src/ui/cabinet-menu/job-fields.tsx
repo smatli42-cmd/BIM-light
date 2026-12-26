@@ -44,8 +44,13 @@ const SHAPES = [
   ['circle', 'Kruh'],
 ] as const;
 
+/** Hotová řada, která se přesouvá, má svoje míry; ostatní úkony míry posledního. */
+const movingOf = (job: BoardJob) => (job.kind === 'fitting' && job.moving ? job : null);
+
 /** Úkon v ruce převezme změněnou míru hned. */
 function change(s: Session, c: Cabinet, job: BoardJob, k: DraftKey, p: object) {
+  const own = movingOf(job);
+  if (own) return patchPlaceTool(s, c.id, { job: { ...own, ...p } });
   setJobDraft(s, k, p);
   patchPlaceTool(s, c.id, { job: refreshed(s, job) });
 }
@@ -53,7 +58,7 @@ function change(s: Session, c: Cabinet, job: BoardJob, k: DraftKey, p: object) {
 function Sizes({ s, c, job }: { s: Session; c: Cabinet; job: BoardJob }) {
   const k = draftKeyOf(job);
   if (!k || k === 'soft') return null;
-  const d = jobDraft(s, k) as unknown as Readonly<Record<string, number>>;
+  const d = (movingOf(job) ?? jobDraft(s, k)) as unknown as Readonly<Record<string, number>>;
   const round = job.kind === 'cutout' && job.shape === 'circle';
   return (
     <Section title={job.kind === 'cutout' ? 'Tvar a míry' : 'Míry'}>

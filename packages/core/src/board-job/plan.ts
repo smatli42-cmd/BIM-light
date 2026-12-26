@@ -9,6 +9,7 @@ import type { FaceSpot } from '../item/face-spot.ts';
 import type { MountSide } from '../item/mount-types.ts';
 import type { Model } from '../model/types.ts';
 import { boxSolid, softSolids, throughSolid, wedgeSolid } from './ghost.ts';
+import { withSupportType } from './part-ghost.ts';
 import { boardIn, rectAt, toCabinet, uncutLow, type RectAt } from './rect.ts';
 import type {
   AccessoryJob,
@@ -109,23 +110,28 @@ function under({ m, c, b }: In, j: FittingJob): Made {
     ...(j.count !== undefined && { count: j.count }),
   };
   const part = j.template && { part: { template: j.template } };
+  const typed = j.template ? withSupportType(m, j.template) : { model: m };
+  const ghost = { id: '', ...own, ...(typed.typeId && { typeId: typed.typeId }) };
   return {
     command: { name: 'cabinet.addFitting', params: { cabinetId: c.id, ...own, ...part } },
-    solids: fittingItemBoxes(m, c, { id: '', ...own }).flatMap((k) => k.map((q) => boxSolid(m, c, q))),
+    solids: fittingItemBoxes(typed.model, c, ghost).flatMap((k) => k.map((q) => boxSolid(m, c, q))),
   };
 }
 
 const UPRIGHT = new Set(['hook', 'hangerRail']);
 function fitting(i: In, j: FittingJob): Made {
   const flat = i.b.orientation === 'flat';
-  if (UPRIGHT.has(j.fitting))
+  if (UPRIGHT.has(j.fitting)) {
+    if (hardFace(i.b)) return no('Na sklo a zrcadlo se nevěší. Ukažte jinou desku.');
     return flat ? no('Patří na svislou desku: bok, příčku, záda nebo čelo.') : row(i, j);
+  }
   return flat ? under(i, j) : no('Patří na vodorovnou desku: polici nebo dno.');
 }
 
 function accessory(i: In, j: AccessoryJob): Made {
   const { m, c, b, spot, aim } = i;
   if (b.orientation === 'flat') return no('Patří na svislou desku: bok, příčku, záda nebo čelo.');
+  if (hardFace(b)) return no('Na sklo a zrcadlo se nevěší. Ukažte jinou desku.');
   const { kind: _, accessory: kind, ...dims } = j;
   const spec: AccessorySpec = { kind, side: spot.side, ...dims };
   const { w, h } = accessorySize(c, { dx: b.length, dz: b.width }, spec);
@@ -150,6 +156,7 @@ function support(i: In, j: SupportJob): Made {
   const depth = Math.round(Math.min(j.depth, Math.max(50, b.width - 20)));
   const [x, y] = [Math.round(b.x + r.u - t / 2), b.y + b.width - depth];
   const z = b.z - j.height;
+  const room = Math.floor(c.elevation + b.z);
   const board = {
     ...{ role: 'carcass', name: 'podpěra', orientation: 'side', x, y, z },
     ...{ length: depth, width: j.height, triangle: 'top-right' },
@@ -167,6 +174,7 @@ function support(i: In, j: SupportJob): Made {
     label: r.guides.some((g) => g.axis === 'u') ? (r.label?.split(', ')[0] ?? null) : null,
     command: { name: 'cabinet.addBoard', params: { cabinetId: c.id, ...board } },
     solids: [wedgeSolid(m, c, [x, x + t], tri)],
+    problem: j.height > room ? `Pod deskou je k podlaze jen ${room} mm. Zmenšete výšku podpěry.` : null,
   };
 }
 
