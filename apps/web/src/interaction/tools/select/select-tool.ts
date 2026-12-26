@@ -61,7 +61,8 @@ export class SelectTool implements Tool {
   private readonly cycle: PickCycle;
   /** Paleta, která se ukáže po kliku (ne tažení) na uzel nebo hranu (koncepce rozhraní 2 I). */
   private petOnClick: (() => void) | null = null;
-  private readonly setMode = (m: Mode | null) => (this.mode = m);
+  /** Spustí krok nástroje i z info boxu (navázat hranu desky na stěnu). */
+  readonly setMode = (m: Mode | null) => (this.mode = m);
 
   constructor(private readonly s: Session) {
     this.cycle = new PickCycle(s);

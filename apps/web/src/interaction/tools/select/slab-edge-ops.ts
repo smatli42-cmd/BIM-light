@@ -32,7 +32,7 @@ function restore(s: Session, slabId: Id, edge: number) {
   s.toast(
     linkedCount(s, slabId) > before
       ? 'Hrana navázána na stěnu.'
-      : 'Hrana se stěny nedotýká – zůstala volná (pravé tlačítko › Navázat na stěnu).',
+      : 'Hrana se stěny nedotýká – zůstala volná (info box desky › Navázat na stěnu).',
   );
 }
 

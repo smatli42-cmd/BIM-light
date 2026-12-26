@@ -1,9 +1,23 @@
 // Znak vazby u hrany vybrané desky (interaction/slab-edge-marks.ts): kolečko s dvěma články řetízku ve směru
 // hrany; odpojená hrana je šedá a přeškrtnutá. Značky rozhraní, ne kresba modelu.
 import type { Vec2 } from '@bim-light/core';
-import { AUX, type Ctx } from './overlay.ts';
+import { AUX, SELECT, type Ctx } from './overlay.ts';
 
 const DETACHED = '#8a8a8a';
+
+/** Hrana desky vybraná v info boxu (px). */
+export function drawPickedEdge(ctx: Ctx, pts: readonly Vec2[]) {
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = SELECT;
+  // Široký průsvitný pruh: obrys vybrané desky je modrý celý, hrana se z něj musí odlišit.
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.stroke();
+  ctx.restore();
+}
 
 export function drawSlabMarks(
   ctx: Ctx,

@@ -3,6 +3,7 @@
 // kousek dovnitř desky od středu hrany, aby se nepotkala s uzly obrysu ani se stěnou.
 import { edgePolylines, findSlab, type Id, type Slab, type Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
+import { slabEdgeOf } from '../session/slab-edge.ts';
 
 export interface SlabEdgeMark {
   readonly slabId: Id;
@@ -48,6 +49,14 @@ export function slabEdgeMarks(s: Session): SlabEdgeMark[] {
   const slab = findSlab(s.model, s.selection.singleSlab);
   if (!slab || slab.link || s.tool.id !== 'select') return [];
   return edgePolylines(slab).flatMap((pts, i) => markOf(s, slab, pts, i) ?? []);
+}
+
+/** Hrana desky vybraná do info boxu v px (prázdné = žádná). */
+export function pickedSlabEdge(s: Session): Vec2[] {
+  const slab = findSlab(s.model, s.selection.singleSlab);
+  const edge = slab ? slabEdgeOf(s, slab.id) : null;
+  if (!slab || edge === null) return [];
+  return (edgePolylines(slab)[edge] ?? []).map((p) => s.viewport.toScreen(p));
 }
 
 export const slabEdgeMarkAt = (s: Session, p: Vec2): SlabEdgeMark | null =>

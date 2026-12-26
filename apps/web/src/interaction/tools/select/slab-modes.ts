@@ -1,12 +1,23 @@
 // Výběr a úpravy desky, otvoru v desce a střechy nástrojem Výběr (D2, D3; základ 25 – pohne se jen vybraný
 // prvek, stěny stojí): klik vybere, tažení posune výběr, uzel obrysu se táhne nebo klikne na nové místo.
-import { add, findRoof, findSlab, roundTo, sub, type Id, type Model, type Vec2 } from '@bim-light/core';
+import {
+  add,
+  findRoof,
+  findSlab,
+  roundTo,
+  slabEdgeIndexAt,
+  sub,
+  type Id,
+  type Model,
+  type Vec2,
+} from '@bim-light/core';
 import { dragSelection, isMixed } from '../../../session/move-selection.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { ClickOrDrag, typedText } from './click-or-drag.ts';
+import { setSlabEdge } from '../../../session/slab-edge.ts';
 import { pickRoofEdge } from './roof-edge.ts';
 import { CABINET_OPS } from './cabinet-ops.ts';
 import { ITEM_OPS } from './item-ops.ts';
@@ -160,9 +171,16 @@ export class PressOutlineMode implements Mode {
     const ops = OPS[this.kind];
     if (!this.dragging) {
       if (!p.shift) ops.select(this.s, this.id);
+      if (this.kind === 'slab') this.pickEdge(p);
       return;
     }
     if (Math.hypot(this.vector.x, this.vector.y) > 0.5) this.shift(false);
+  }
+
+  /** Klik těsně u hrany desky ji vybere do info boxu, klik do plochy výběr hrany zruší. */
+  private pickEdge(p: PointerInfo) {
+    const slab = findSlab(this.s.model, this.id);
+    if (slab) setSlabEdge(this.s, slab.id, slabEdgeIndexAt(slab, p.world, this.s.viewport.px(7)));
   }
 
   /** Posun (nebo jeho náhled): jeden druh vlastním příkazem, smíšený výběr celý společnou službou. */

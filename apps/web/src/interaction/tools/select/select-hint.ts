@@ -28,7 +28,7 @@ export function selectHint(s: Session): string {
   if (s.selection.single)
     return 'Táhni uzel nebo líc; klik na číslo kóty změní hodnotu; kolečko = trvalá kóta. Mezerník přehodí stranu.';
   if (s.selection.singleSlab)
-    return 'Táhni bod obrysu. Řetízek u hrany = vazba na stěnu (klik odpojí / obnoví), pravé tlačítko na hraně = nabídka.';
+    return 'Táhni bod obrysu. Řetízek u hrany = vazba na stěnu (klik odpojí / obnoví), klik těsně u hrany = čára stěny a odsazení v info boxu.';
   if (floorOrigin(s))
     return (
       'Místnost s dlažbou: táhni křížek počátku spárořezu (přichytí se na roh, střed stěny, osu otvoru), ' +

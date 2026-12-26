@@ -1,9 +1,10 @@
 // Info box desky – vazba obrysu (návrh deska-sleduje-stěny): deska podle místnosti, nebo hrany navázané na
 // stěny dotykem („navázáno 4 ze 4 hran“). Odpojené hrany vrátí „Obnovit vazbu“ (slab.restoreLink), „Zrušit
-// vazbu“ odpojí všechny hrany (zámek). Jednotlivé hrany: znak řetízku ve výkresu a místní nabídka hrany.
+// vazbu“ odpojí všechny hrany (zámek). Jednotlivé hrany: znak řetízku ve výkresu a SlabEdgeFields.
 import { slabLinkState, type Model, type Slab } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { SlabEdgeFields } from './SlabEdgeFields.tsx';
 
 /** Text stavu vazby pro info box. */
 export function linkText(m: Model, s: Slab): string {
@@ -39,9 +40,10 @@ export function SlabLinkSection({ s, slab }: { s: Session; slab: Slab }) {
         </p>
       )}
       {!slab.link && (
-        <p class="muted">
-          Hrana: klik na řetízek ji odpojí / obnoví, pravé tlačítko = čára stěny a odsazení.
-        </p>
+        <>
+          <p class="muted">Klik na řetízek u hrany ji odpojí nebo obnoví.</p>
+          <SlabEdgeFields s={s} slab={slab} />
+        </>
       )}
       {detached && !slab.link && (
         <button
