@@ -5,7 +5,7 @@ import type { ItemBox, SymbolLine, ItemParams, ItemShape } from '../types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
 const LEG = 60;
-/** Značka židle u stolu: 450 × 450, pod desku zasunutá o 100, opěradlo 60. */
+/** Značka židle u stolu: 450 × 450, pod desku zasunutá o 100 (ta část se nekreslí), opěradlo 60. */
 const CH = 450;
 const TUCK = 100;
 const CH_BACK = 60;
@@ -36,7 +36,16 @@ function chairs(p: ItemParams, fine: boolean): SymbolLine[] {
       const x = (w * (i + 0.5)) / count - CH / 2;
       const y = front ? d - TUCK : TUCK - CH;
       const back = front ? rect(x, y + CH - CH_BACK, CH, CH_BACK) : rect(x, y, CH, CH_BACK);
-      return fine ? [rect(x, y, CH, CH), back] : [rect(x, y, CH, CH)];
+      // Sedák pod deskou není vidět: obrys židle začíná a končí na hraně desky.
+      const [edge, far] = front ? [d, y + CH] : [0, y];
+      const points = [
+        { x, y: edge },
+        { x, y: far },
+        { x: x + CH, y: far },
+        { x: x + CH, y: edge },
+      ];
+      const seat: SymbolLine = { points, closed: false, role: 'inner' };
+      return fine ? [seat, back] : [seat];
     }).flat();
   return [...row(Math.ceil(n / 2), true), ...row(Math.floor(n / 2), false)];
 }

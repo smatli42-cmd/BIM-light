@@ -1,7 +1,7 @@
 // Šablony Varná deska a Digestoř (navrh-editor-skrine 7.2 bod 6, STAV-nabytek-spotrebice S1, S3). Varná deska
 // = černá skleněná deska na těle pod pracovní deskou, kruhy podle počtu zón; díl výřez o 15 mm na stranu
 // menší než sklo (navrh-jednotny-predmet J2) – sklo leží na desce, tělo je ve výřezu. Digestoř = vana a komín nebo vestavná skříňka; v půdorysu
-// čárkovaně (je nad rovinou řezu). Nová digestoř stojí spodkem 1 500 mm nad podlahou.
+// plně nebo čárkovaně podle volby stylu pro nábytek nad rovinou řezu (plan-cover/draw-items.ts). Nová digestoř stojí spodkem 1 500 mm nad podlahou.
 import type { ItemParams, ItemShape, SymbolShape } from '../types.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
@@ -82,8 +82,8 @@ const CANOPY = 80;
 
 function hoodPlan(p: ItemParams): ItemShape['plan'] {
   const [w, d] = [num(p, 'width'), num(p, 'depth')];
-  const outline = rect(0, 0, w, d, 'hidden');
-  const chimney = rect((w - CHIMNEY) / 2, 0, CHIMNEY, CHIMNEY, 'hidden');
+  const outline = rect(0, 0, w, d);
+  const chimney = rect((w - CHIMNEY) / 2, 0, CHIMNEY, CHIMNEY, 'inner');
   const lines = p['style'] === 'chimney' ? [outline, chimney] : [outline];
   return { coarse: [outline], medium: lines, fine: lines };
 }

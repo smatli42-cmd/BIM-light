@@ -76,8 +76,11 @@ describe(`${N}: spotřebič jako předmět`, () => {
     expect(
       itemPlanShapes(f.model, f.model.items[hob!]!, 'medium').filter((s) => s.kind === 'line' && !s.closed),
     ).toHaveLength(3);
-    const hoodLines = itemPlanShapes(f.model, f.model.items[hood!]!, 'medium');
-    expect(hoodLines.every((s) => s.kind === 'line' && s.role === 'hidden')).toBe(true);
+    // Digestoř je nad rovinou řezu: v Projektu čárkovaně volbou stylu (STAV-zakryvani-pudorys 3).
+    f.run('view.setDetail', { viewId: f.viewId, detail: 'medium' });
+    const hoodLines = prims(hood!).filter((p) => p.kind === 'line');
+    expect(hoodLines).toHaveLength(2);
+    expect(hoodLines.every((p) => p.kind === 'line' && p.stroke.lineType === 'dashed-fine')).toBe(true);
     expect(f.model.items[hood!]!.elevation).toBe(1500);
     f.run('appliance.setType', { typeId: f.model.items[oven!]!.typeId, label: 'TR' });
     expect(prims(oven!).find((p) => p.kind === 'text')).toMatchObject({ text: 'TR' });

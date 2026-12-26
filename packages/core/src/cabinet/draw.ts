@@ -15,11 +15,15 @@ import { mul, type Vec2 } from '../geometry/index.ts';
 import { swingMark } from '../geometry/swing.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { CoverPiece } from './cover.ts';
-import { boardPlanRings } from './draw-shaped.ts';
+import { boardOutlinePolygon } from './board-outline.ts';
+import { planePolygon, polygonsArea, unionRings } from '../covering/polygon.ts';
+import { boardPlanRing, boardPlanRings } from './draw-shaped.ts';
 import { boardBox, boxOutline, cabinetBox, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 
 const EPS = 0.5;
+/** Spára mezi čelem a korpusem, kterou obrys celé skříně přeskočí (mm). */
+const FRONT_GAP = 5;
 
 /** Je kvádr `k` v půdorysu celý pod kvádrem `o` (o leží nad ním a kryje ho)? */
 const covers = (o: LocalBox, k: LocalBox): boolean =>
@@ -44,6 +48,27 @@ export function doorSwing(f: CabinetFrame, b: Board): Vec2[] {
 
 function rect(f: CabinetFrame, k: LocalBox, stroke: Stroke, id: string, role: string): Primitive {
   return { kind: 'line', points: boxOutline(f, k), closed: true, stroke, source: { elementId: id, role } };
+}
+
+/** Je dílec v půdorysu jiný než obdélník (kulatá deska, zaoblený roh, deska do L)? */
+const isShaped = (b: Board): boolean => {
+  if (b.orientation !== 'flat' || !b.outline) return false;
+  const k = boardBox(b);
+  return polygonsArea(planePolygon(boardOutlinePolygon(b))) < k.dx * k.dy - 1;
+};
+
+/** Obrys dílců shora: obdélník kolem nich, s tvarovanou vodorovnou deskou skutečný obrys. */
+function outlineOf(f: CabinetFrame, c: Cabinet, boards: readonly Board[]): (readonly Vec2[])[] {
+  if (!boards.some(isShaped)) return [boxOutline(f, cabinetBox(c, boards))];
+  // Čela jedné roviny jako jeden pás sahající až ke korpusu: spáry mezi dvířky obrys nerozdělí.
+  const rows = new Map<number, Board[]>();
+  for (const b of boards.filter(isFront)) rows.set(b.y, [...(rows.get(b.y) ?? []), b]);
+  const fronts = [...rows.values()].map((row) => {
+    const k = cabinetBox(c, row);
+    return boxOutline(f, { ...k, dy: k.dy + FRONT_GAP });
+  });
+  const rest = boards.filter((b) => !isFront(b)).map((b) => boardPlanRing(f, b));
+  return unionRings([...rest, ...fronts]).map((p) => p.outer);
 }
 
 /** Oblouky otevírání dvířek. Čelo spotřebiče bez strany závěsu (sklopné, S2) ani posuvné křídlo oblouk nemá. */
@@ -72,12 +97,16 @@ export function drawCabinetPlan(
   if (!gx.effect.visible || !c.boards.length) return [];
   const out: Primitive[] = [];
   const outline = gx.item('cabinet.outline')?.stroke;
-  if (outline) out.push(rect(f, cabinetBox(c), outline, c.id, 'obrys skříně'));
+  const contour = (boards: readonly Board[], stroke: Stroke, role: string) =>
+    outlineOf(f, c, boards).forEach((points) =>
+      out.push({ kind: 'line', points, closed: true, stroke, source: { elementId: c.id, role } }),
+    );
+  if (outline) contour(c.boards, outline, 'obrys skříně');
   const body = gx.item('cabinet.body')?.stroke;
   const doors = c.boards.filter(isFront);
   if (body) {
     const rest = c.boards.filter((b) => !isFront(b));
-    if (rest.length) out.push(rect(f, cabinetBox(c, rest), body, c.id, 'korpus'));
+    if (rest.length) contour(rest, body, 'korpus');
     for (const d of doors) out.push(rect(f, boardBox(d), body, c.id, `dílec ${d.id}`));
   }
   const seen = gx.item('cabinet.boards')?.stroke;
