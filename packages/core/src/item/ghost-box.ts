@@ -9,6 +9,7 @@ import { faceOf, isUpright, type FaceMount } from './mount-types.ts';
 import { panelRing } from './panel-area.ts';
 import { backMounted } from './pose.ts';
 import { mirroredU } from './side-face.ts';
+import { softLift } from './soft-lift.ts';
 import type { Item } from './types.ts';
 
 export interface GhostBox {
@@ -28,7 +29,8 @@ function onFace(m: Model, it: Item, mount: FaceMount): GhostBox | null {
   const angle = up && mirroredU(f) ? -mount.angle : mount.angle;
   const ring = panelRing({ u: mount.u, v: mount.v, angle }, w, h);
   const at = (out: number) => ring.map((p) => spotPoint(f, mount.side, p.x, p.y, out));
-  return { back: at(0), front: at(thick) };
+  const foam = softLift(m, it, mount);
+  return { back: at(foam), front: at(foam + thick) };
 }
 
 /** Kvádr kusu v prostoru; null = kus nemá tvar nebo jeho plocha zanikla. */

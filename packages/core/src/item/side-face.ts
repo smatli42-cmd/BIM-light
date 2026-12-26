@@ -14,6 +14,7 @@ import type { FaceFrame } from './face-frame.ts';
 import { itemFrame, itemShape, itemTemplateOf, itemToPlan, ownShape } from './frame.ts';
 import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
 import { holds } from './panel-area.ts';
+import { softLift } from './soft-lift.ts';
 import type { Item, ItemCut } from './types.ts';
 import { behindFrame } from './behind-face.ts';
 import { wallFrame } from './wall-face.ts';
@@ -148,7 +149,7 @@ export function sidePose(m: Model, it: Item, mount: FaceMount) {
   const on = { ...it, mount, rotation: f.facing };
   if (!onSide(m, on, mount, f)) return null;
   const h = itemShape(m, on)?.height ?? 0;
-  const point = toPlan(f, mount.u, 0);
+  const point = toPlan(f, mount.u, softLift(m, on, mount));
   const elevation = f.z0 + mount.v - h / 2 - floorOf(m, f);
   const pose = { storeyId: f.storeyId, point, rotation: f.facing, elevation };
   if (!sideCutouts(m, { ...on, ...pose }, mount).every((c) => within(f, c))) return null;

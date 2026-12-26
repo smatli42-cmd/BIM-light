@@ -3,6 +3,7 @@
 // panel přes otvor ve stěně a panel mezi skříněmi, který už nesedí. Jen čte model a upozorňuje, nikdy nebrání.
 import { openMoves, movedSolid, type Move } from '../cabinet/open.ts';
 import { cabinetSolidPlans, joined, overlap, type Overlap } from '../cabinet/part-clash.ts';
+import { partPickId, pickedProfilePart } from '../cabinet/part-pick.ts';
 import { isFront } from '../cabinet/roles.ts';
 import { cabinetSolids, type CabinetSolid } from '../cabinet/solids.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -100,6 +101,8 @@ function boardName(c: Cabinet, id: string): string {
     const front = c.boards.find((b) => b.id === id.slice('handle:'.length));
     return `úchytky na dílci ${front?.name ?? ''}`;
   }
+  const part = pickedProfilePart(c, partPickId(id) ?? '');
+  if (part) return `dílu ${part.name} kusu ${c.mark || c.name}`;
   const b = c.boards.find((x) => x.id === id);
   return `${b ? `dílce ${b.name}` : 'kování nebo doplňku'} skříně ${c.mark || c.name}`;
 }

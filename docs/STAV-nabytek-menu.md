@@ -2,6 +2,7 @@
 
 Zadání `docs/maketa-menu-nabytku.md` (schváleno 26. 12. 2026), přepínač `?flags=nabytek-menu` (společný pro etapy 1–6),
 ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prvky/nabytek-panel.md`.
+Etapy 2 a 4 uživatel schválil 26. 12. 2026. Přepínač zůstává vypnutý a dosavadní panel platí do hotových etap 1 až 6.
 
 ## Etapa 1 (26. 12. 2026): kostra, Vnitřek, deska k příčce
 
@@ -141,6 +142,15 @@ Etapa 4:
 28. **Do knihovny profilů** přibyl dřevěný hranol 60 × 60 a 80 × 80; dřevěná noha tam chyběla.
 
 29. **Klik na nohy, luby a lišty** v kresbě platí i bez přepínače: je to oprava chyby v jádře, starý panel dílec ukáže.
+
+Spojení etap 2 a 4:
+
+- **S-1 Panel a díly patří editoru i v přehledu Nový kus:** čalouněný panel a vlastní kování v něm nejsou, vybraný panel má
+  v projektu souhrn, ne panel předmětu.
+- **S-2 Noha a panel přes sebe:** klik i tah vezme to, co je blíž k pozorovateli. Vybraná noha se táhne i pod panelem.
+- **S-3 Panel na očalouněné desce leží na pěně** (lavice má pěnu hned po vložení); bez pěny se vrátí na desku.
+- **S-4 Díly z AI** nabízejí lavice, pult, volná deska a police stejné jako skříň. Šipka zpět z *Předmět na desku* vede
+  do Doplňků desky všude, kde ta skupina je.
 
 ## Maketa × program (1366 × 768)
 

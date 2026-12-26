@@ -17,6 +17,7 @@ import { itemShape, itemTemplateOf } from './frame.ts';
 import { faceOf, isUpright, type FaceHost, type FaceMount, type MountSide } from './mount-types.ts';
 import { holds, type PanelSpot } from './panel-area.ts';
 import { faceHeight } from './seating/shape.ts';
+import { softLift } from './soft-lift.ts';
 import type { Item } from './types.ts';
 
 /** Soustava plochy: počátek a osy v půdorysu, z0 = výška líce nad ±0, obrys plochy v (u, v). */
@@ -107,7 +108,8 @@ export function facePose(m: Model, it: Item, mount: FaceMount) {
   const c = toPlan(f, mount.u, mount.v);
   const back = centreOf(m, { ...at, point: { x: 0, y: 0 } });
   const point = { x: c.x - back.x, y: c.y - back.y };
-  const elevation = faceElevation(m, at, f, mount);
+  const lift = softLift(m, at, mount) * (mount.side === 'top' ? 1 : -1);
+  const elevation = faceElevation(m, at, f, mount) + lift;
   if (mount.side === 'top' && !cutsInside(m, { ...at, point, elevation }, f)) return null;
   return { storeyId: f.storeyId, point, rotation, elevation };
 }
