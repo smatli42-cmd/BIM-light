@@ -409,6 +409,8 @@ Stejné zjednodušení jinde je opravené v další části.
 
 ### Skutečné tvary profilů a kování (náhled `nahledy/tvary-profilu`, ukázka `?ukazka=tvary-profilu`)
 
+Skutečné tvary schváleny uživatelem 26. 12. 2026.
+
 Akceptační list (testy `cabinet/real-shapes.test.ts`, `cabinet/real-shapes-hardware.test.ts`,
 `samples/tvary-profilu-sample.test.ts`, IFC `furniture-parts.test.ts`): 1. dutý profil nohy, lubu, lišty a lamely (jekl, trubka) má v řezu, 3D a IFC stěnu
 i dutinu, L a U svůj průřez i v půdorysu; 2. vlysy čela s profilem se v řezu a 3D kreslí profilem, v čele je
