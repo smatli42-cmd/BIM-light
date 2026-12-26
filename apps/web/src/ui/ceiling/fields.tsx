@@ -7,7 +7,7 @@ import { TypePic } from './pics.tsx';
 
 export const dec = (v: number, d: number) =>
   v.toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
-export const m2 = (mm2: number) => `${dec(mm2 / 1e6, 2)} m²`;
+export const m2 = (mm2: number) => `${dec(mm2 / 1e6, 2)}\u00a0m²`;
 export const mm = (v: number) => Math.round(v).toLocaleString('cs-CZ');
 
 /** Světlá výška od podlahy a snížení pod stropem: zapíše se to pole, do kterého se píše. */

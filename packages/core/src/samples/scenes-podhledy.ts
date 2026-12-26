@@ -66,7 +66,7 @@ function flat(c: SampleContext): Flat {
     return roomId;
   };
   return {
-    hall: room('1.01', 'Chodba', -1400, 3700),
+    hall: room('1.01', 'Chodba', -1400, 3600),
     living: room('1.02', 'Obývací pokoj s kuchyní', 3600, 2500),
     bath: room('1.03', 'Koupelna', -1400, 1000),
   };
@@ -95,15 +95,15 @@ export const CEILINGS: Sample = {
     const { living, bath } = flat(c);
     c.run('ceiling.create', { roomId: living, clearHeight: 2650 });
     c.run('ceiling.create', { roomId: bath, clearHeight: 2500, typeId: 'po2' });
-    const [x, y] = [-SIDE - THIN, BATH + THIN];
+    const x = -SIDE - THIN;
     c.run('ceiling.create', {
       ...{ storeyId: c.storeyId, clearHeight: 2400 },
-      points: [vec(x, H - 1300), vec(-THIN, H - 1300), vec(-THIN, H), vec(x, H)],
+      points: [vec(x, H - 800), vec(-THIN, H - 800), vec(-THIN, H), vec(x, H)],
     });
     // Detail v měřítku 1:20 ve stylu Projekt: deska, CD profily, závěsy a výška v rámečku.
     const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
     c.run('section.create', {
-      ...{ start: vec(x - 800, y + 1200), end: vec(W + 800, y + 1200), scale: 20 },
+      ...{ start: vec(x - 800, H - 400), end: vec(W + 800, H - 400), scale: 20 },
       ...(style && { styleId: style.id }),
     });
   },

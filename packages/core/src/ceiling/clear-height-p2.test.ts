@@ -63,6 +63,7 @@ describe(`${P}: světlá výška místnosti`, () => {
     add({ points: box(0, 0, 3000, 5000), clearHeight: 2500 });
     const g = roomGeometry(f.model, room());
     expect(g.height).toBe(2500);
+    expect(stampValue(f.model, room(), g, 'height')).toBe('sv. v. 2 500–2 800');
     expect(g.volume / 1e9).toBeCloseTo(15 * 2.5 + 21 * 2.8, 6);
     const s = roomSurfaces(f.model, room());
     const walls = s.filter((x) => x.place === 'wall').reduce((a, x) => a + x.area, 0);

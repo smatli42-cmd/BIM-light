@@ -1,6 +1,6 @@
 # Podhledy – průzkum praxe
 
-Stav: podklad k `docs/navrh-podhledy.md`, **návrh, neschváleno**. Sestaveno 26. 12. 2026.
+Stav: podklad k `docs/navrh-podhledy.md`, **schváleno 26. 12. 2026**. Sestaveno 26. 12. 2026.
 
 Jak číst zdroje: odkaz = stránka nebo soubor, ze kterého údaj je. **(V)** = údaj jen z výtahu vyhledávače, stránku se
 nepodařilo otevřít celou. **(vlastní)** = vlastní součet nebo úsudek, ne citace. Co se ověřit nepodařilo, je v oddílu 7.

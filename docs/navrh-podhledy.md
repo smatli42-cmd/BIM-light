@@ -1,6 +1,6 @@
 # Podhled – návrh prvku
 
-Stav: **návrh, neschváleno.** 26. 12. 2026. Zadání uživatele z 19. 12. 2026. Kód programu zatím žádný.
+Stav: **schváleno 26. 12. 2026.** Zadání uživatele z 19. 12. 2026. Stav kódu: `docs/STAV-podhledy.md`.
 
 - Klikací maketa: https://claude.ai/artifact/D96H52tyNBurRS5C7QDb9S (soukromá). Totéž v repu:
   `docs/navrh-podhledy/index.html`, skládá se příkazem `node docs/navrh-podhledy/sestav.mjs`.
