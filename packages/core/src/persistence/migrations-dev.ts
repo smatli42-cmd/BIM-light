@@ -202,4 +202,7 @@ export const DEV_STEPS: Migrations = {
   // 173 → 174 (bez převodu): výpis oken a výpis dveří zvlášť – zdroj výkazu `doors`, výkaz má nepovinný obrázek `picture`
   // a podobu `form`, vložený výkaz na výkrese lomení `source.layout` (ručně, nebo místo na listu a číslo části).
   173: (data) => data,
+  // 174 → 175 (bez převodu): čalouněný panel – uložení předmětu smí být i na stěně, na kterékoli ploše dílce s úhlem
+  // a zrcadlením a mezi dvěma skříněmi (`kind: 'between'`), čalounění šablony má nepovinné zaoblení rohů `corner`.
+  174: (data) => data,
 };
