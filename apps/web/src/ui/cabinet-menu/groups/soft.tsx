@@ -1,6 +1,7 @@
-// Čalounění (maketa menu nábytku 3.5): nahoře volba obrázkem Celá deska / Panel. Celá deska = vzory na vybranou desku,
+// Čalounění (maketa menu nábytku 3.5): nahoře volba obrázkem Celá deska / Panel. Celá deska = vzor na desku, na kterou se klikne,
 // Panel = kus s vlastní mírou, který se umístí myší kamkoli.
-import { libraryInProject, partTemplates, type Id, type Model } from '@bim-light/core';
+import type { Id } from '@bim-light/core';
+import { jobDraft, refreshed, setJobDraft, softJob } from '../../../session/board-job-draft.ts';
 import { openMenuPage } from '../../../session/cabinet-menu.ts';
 import {
   draftFace,
@@ -10,7 +11,6 @@ import {
   setDraftFace,
   setPanelDraft,
 } from '../../../session/item-place-tool.ts';
-import { PartPic } from '../../cabinet-panel/part-pic.tsx';
 import { Num } from '../../cabinet-panel/fields.tsx';
 import { HolderFields } from '../../item-place/HolderFields.tsx';
 import { MaterialRow } from '../../item-place/MaterialRow.tsx';
@@ -19,42 +19,64 @@ import { draftPanel, PANEL, takePanel } from '../../item-place/take.ts';
 import { GROUPS } from '../catalog.ts';
 import type { MenuCtx } from '../ctx.ts';
 import { FN } from '../fn-texts.ts';
-import { Act, Fn, Fns, Grid, Section, Tile } from '../parts.tsx';
-import { SOFT_KEYS, softOn } from '../targets-boards.ts';
+import { ownPatterns } from '../own-parts.ts';
+import { Act, Fn, Fns, Grid, Note, Section } from '../parts.tsx';
 import { PatternGrid } from '../set-item-look.tsx';
-import { PickFirst } from './on-board.tsx';
-
-/** Vzory projektu bez těch, které vznikly z nabízených vzorů programu (ty mají svou dlaždici). */
-function ownPatterns(m: Model) {
-  const known = new Set(SOFT_KEYS.map((k) => libraryInProject(m, `upholstery-${k}`)));
-  return partTemplates(m, 'upholstery').filter((t) => !known.has(t.id));
-}
+import { ClickLater } from './on-board.tsx';
+import { OwnTiles } from './own-tiles.tsx';
 
 const [PATTERN, WHAT, REST] = GROUPS.calouneni.parts;
 const Rest = ({ x }: { x: MenuCtx }) => <Fns x={x} title={REST?.[0] ?? ''} ids={REST?.[1] ?? []} />;
 
+/** Pěna, odsazení a potah nového čalounění; hotové se mění v Nastavit. */
+function NewSoft({ x: { s, c } }: { x: MenuCtx }) {
+  const d = jobDraft(s, 'soft');
+  const set = (p: Partial<typeof d>) => {
+    setJobDraft(s, 'soft', p);
+    const job = placeToolOf(c.id)?.job;
+    if (job?.kind === 'soft') patchPlaceTool(s, c.id, { job: refreshed(s, job) });
+  };
+  return (
+    <Section title="Tloušťka a potah">
+      <div class="cp-row3">
+        <Num
+          label="Pěna"
+          testid="cm-soft-thickness"
+          value={d.thickness}
+          on={(v) => v >= 10 && set({ thickness: v })}
+        />
+        <Num
+          label="Odsazení od hran"
+          testid="cm-soft-inset"
+          value={d.inset}
+          on={(v) => v >= 0 && set({ inset: v })}
+        />
+      </div>
+      <div class="cm-pod">
+        <MaterialRow
+          s={s}
+          testid="cm-soft-fabric"
+          label="Potah"
+          value={d.fabric}
+          on={(fabric) => set({ fabric })}
+        />
+      </div>
+      <Note>Vzor jde na sedák, opěrák, dvířka, bok i záda.</Note>
+    </Section>
+  );
+}
+
 function Whole({ x }: { x: MenuCtx }) {
-  const { s } = x;
-  const own = ownPatterns(s.model);
   return (
     <>
-      <PickFirst x={x} />
-      <Fns x={x} title={PATTERN?.[0] ?? ''} ids={PATTERN?.[1] ?? []} />
-      {own.length > 0 && (
-        <Section title="Vlastní vzory">
-          <Grid>
-            {own.map((t) => (
-              <Tile
-                key={t.id}
-                testid={`cm-soft-${t.id}`}
-                name={t.name}
-                pic={<PartPic m={s.model} id={t.id} />}
-                run={() => softOn(t.id).run(x)}
-              />
-            ))}
-          </Grid>
-        </Section>
-      )}
+      <ClickLater x={x} text="Vyberte vzor a pak klikněte v kresbě na desku, dvířka nebo sedák." />
+      <Fns x={x} title="Vzor – pak ukažte plochu" ids={PATTERN?.[1] ?? []} />
+      <OwnTiles
+        {...{ x, testid: 'cm-soft', title: 'Vlastní vzory', ai: 'Vlastní vzor od AI' }}
+        list={ownPatterns(x.s.model)}
+        job={softJob}
+      />
+      <NewSoft x={x} />
       <Rest x={x} />
     </>
   );

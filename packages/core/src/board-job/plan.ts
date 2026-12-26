@@ -71,6 +71,12 @@ function soft({ m, c, b, spot }: In, j: SoftJob): Made {
   };
 }
 
+/** Přesun hotové řady na jiné místo, stranu nebo desku. */
+const movedTo = (c: Cabinet, fittingId: string, own: Omit<CabinetFitting, 'id'>) => {
+  const { kind: _, ...at } = own;
+  return { name: 'cabinet.updateFitting', params: { cabinetId: c.id, fittingId, ...at } };
+};
+
 /** Háčky v řadě a lišta: střed řady je pod kurzorem. */
 function row(i: In, j: FittingJob): Made {
   const { m, c, b, spot } = i;
@@ -89,7 +95,9 @@ function row(i: In, j: FittingJob): Made {
   };
   return {
     ...place(r),
-    command: { name: 'cabinet.addFitting', params: { cabinetId: c.id, ...own } },
+    command: j.moving
+      ? movedTo(c, j.moving, own)
+      : { name: 'cabinet.addFitting', params: { cabinetId: c.id, ...own } },
     solids: fittingItemBoxes(m, c, { id: '', ...own }).map((k) => boxSolid(m, c, itemBox(k))),
   };
 }

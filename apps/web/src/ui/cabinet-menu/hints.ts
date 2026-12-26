@@ -2,7 +2,7 @@
 import type { FurnitureAssembly } from '@bim-light/core';
 import { softItem, softPiece } from '../../session/assembly-soft.ts';
 import type { Session } from '../../session/session.ts';
-import type { Cabinet } from '@bim-light/core';
+import type { BoardJob, Cabinet } from '@bim-light/core';
 import { boardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { dimToolOn } from '../../session/cabinet-dim-tool.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
@@ -47,9 +47,28 @@ export function insideHint(kind: InsideTool['kind']): string {
   return kind === 'divider' ? 'Klikněte, kde má stát.' : 'Klikněte ve výšce, kde má být.';
 }
 
+/** Co dělá klik s úkonem na desce. */
+function jobHint(j: BoardJob): string {
+  switch (j.kind) {
+    case 'soft':
+      return 'Vzor vybrán: klikněte na desku, dvířka nebo sedák.';
+    case 'cutout':
+      return 'Klikněte na desku, kam otvor patří. Míry od hran jdou i napsat.';
+    case 'support':
+      return 'Klikněte na desku v místě, kde pod ní má podpěra být.';
+    case 'accessory':
+      return 'Klikněte na místo na boku, příčce, zádech nebo čele.';
+    case 'fitting':
+      return j.fitting === 'hook' || j.fitting === 'hangerRail'
+        ? 'Klikněte na místo na boku, příčce, zádech nebo čele.'
+        : 'Klikněte na polici nebo jinou vodorovnou desku.';
+  }
+}
+
 /** Co dělá klik, když je v ruce panel, díl nebo sedák. */
 export function placeHint(id: string): string {
   const t = placeToolOf(id);
+  if (t?.job) return jobHint(t.job);
   if (t?.pose) return 'Klikněte do mezery mezi dvěma kusy.';
   if (t?.moving) return 'Ukažte nové místo a klikněte.';
   return t?.template === 'cushionPanel'

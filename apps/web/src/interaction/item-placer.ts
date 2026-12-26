@@ -2,6 +2,7 @@
 // a 6): z místa pod kurzorem spočítá přichycení, uložení a náhled, řídí klávesy (čísla, Tab, C, mezerník, Enter)
 // a klik zapíše jedním příkazem item.place nebo item.update. Plocha dodá jen místo pod kurzorem.
 import {
+  FITTING_PREFIX,
   betweenState,
   centreFromEdges,
   draftItem,
@@ -21,6 +22,7 @@ import {
 } from '@bim-light/core';
 import { gapAssembly } from '../session/assembly-soft.ts';
 import { pickBoard } from '../session/cabinet-board.ts';
+import { boardClick } from './board-placer.ts';
 import { acceptJoin, dismissJoin } from './gap-join.ts';
 import {
   panelDraft,
@@ -54,7 +56,7 @@ export interface PlacePlan {
 }
 
 type State = NonNullable<ReturnType<typeof placeStateOf>>;
-const num = (t: string | undefined) => {
+export const typedNumber = (t: string | undefined) => {
   const v = t ? parseNumber(t) : NaN;
   return Number.isFinite(v) ? v : null;
 };
@@ -74,7 +76,7 @@ export const toCentre = (m: Model, it: Item) => itemPickKind(m, it) === 'dil';
 
 /** Psaná vzdálenost zleva nebo shora má přednost před kurzorem. */
 function typedMount(m: Model, it: Item, mount: FaceMount, st: State): FaceMount {
-  const [left, top] = [num(st.typed.left), num(st.typed.top)];
+  const [left, top] = [typedNumber(st.typed.left), typedNumber(st.typed.top)];
   const x = left === null && top === null ? null : faceExtent(m, it, mount);
   if (!x) return mount;
   const mid = toCentre(m, { ...it, mount });
@@ -117,7 +119,7 @@ export function levelIn(m: Model, gap: RowGap, pose: BetweenMount['pose']): numb
 function inGap(st: State, at: PlaceCursor, h: { model: Model; item: Item }): PlacePlan | null {
   const { gap } = at;
   if (!gap || !st.t.pose) return null;
-  const typed = num(st.typed.left);
+  const typed = typedNumber(st.typed.left);
   // Přesouvaný kus si nechá svou výšku, odsazení i způsob šířky.
   const kept = st.t.moving && h.item.mount?.kind === 'between' ? h.item.mount : null;
   const base: BetweenMount = kept ?? {
@@ -139,7 +141,7 @@ function inGap(st: State, at: PlaceCursor, h: { model: Model; item: Item }): Pla
 /** Náhled pod kurzorem; null = kurzor není nad plochou ani mezerou. */
 export function placePlan(s: Session, id: Id): PlacePlan | null {
   const st = placeStateOf(id);
-  if (!st?.at) return null;
+  if (!st?.at || st.t.job) return null;
   const h = inHand(s, id, st);
   if (!h) return null;
   return st.t.pose ? inGap(st, st.at, h) : onFace(st, st.at, h);
@@ -192,6 +194,7 @@ export function placeClick(s: Session, id: Id): boolean {
   if (movedGone(s, id)) return true;
   const st = placeStateOf(id);
   if (!st) return false;
+  if (st.t.job) return boardClick(s, id);
   const p = placePlan(s, id);
   if (!p) {
     s.toast(st.t.pose ? NO_GAP : 'Tady žádná plocha není. Ukažte na desku.', 'bad');
@@ -217,6 +220,8 @@ export function placeCancel(s: Session, id: Id): boolean {
   setPlaceTool(s, id, null);
   const it = st.t.moving && s.model.items[st.t.moving];
   if (it) pickBoard(s, id, itemPickId(s.model, it));
+  const job = st.t.job;
+  if (job?.kind === 'fitting' && job.moving) pickBoard(s, id, FITTING_PREFIX + job.moving);
   return true;
 }
 
@@ -253,7 +258,7 @@ export function placeKey(s: Session, id: Id, e: PlaceKey): boolean {
   if (typing(s, id, st, e.key)) return true;
   if (e.key === 'Escape') return placeCancel(s, id);
   if (e.key === 'Enter') return placeClick(s, id);
-  if (e.key === ' ' && !st.t.pose) {
+  if (e.key === ' ' && !st.t.pose && !st.t.job) {
     patchPlaceTool(s, id, { angle: (st.t.angle + 90) % 360 });
     return true;
   }

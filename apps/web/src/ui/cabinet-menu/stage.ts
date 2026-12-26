@@ -5,6 +5,7 @@ import { flag } from '../../flags.ts';
 import { menuOf, pickKindOf } from '../../session/cabinet-menu.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
+import { placeToolOf } from '../../session/item-place-tool.ts';
 import { openGroupOf } from '../cabinet-panel/open-group.ts';
 import type { GroupKey } from '../cabinet-panel/summary.ts';
 
@@ -24,6 +25,10 @@ const OF_PAGE: Readonly<Record<string, GroupKey>> = {
 export function menuStage(c: Cabinet): GroupKey {
   if (c.table) return 'rozmery';
   if (insideToolOf(c.id) || faceToolOf(c.id)) return 'vnitrek';
+  // Podpěra, konzole a výřez patří dovnitř; čalounění a doplňky jdou i na čela.
+  const job = placeToolOf(c.id)?.job;
+  if (job && ['cutout', 'support'].includes(job.kind)) return 'vnitrek';
+  if (job?.kind === 'fitting' && ['bracket', 'pin'].includes(job.fitting)) return 'vnitrek';
   const page = menuOf(c).page;
   const own = page && OF_PAGE[page];
   if (own) return own;

@@ -3,13 +3,11 @@
 import type { ComponentType } from 'preact';
 import { PathParts } from '../../cabinet-editor/PathParts.tsx';
 import { ProfileParts } from '../../cabinet-editor/ProfileParts.tsx';
-import { BoardShape } from '../../cabinet-editor/BoardShape.tsx';
-import { BoardCutouts } from '../../cutout/CutoutList.tsx';
 import { SlidingDoors } from '../../cabinet-panel/sliding.tsx';
 import { GROUPS, type GroupId, type SubId } from '../catalog.ts';
-import { pickedBoard, type MenuCtx } from '../ctx.ts';
-import { Fns, Note } from '../parts.tsx';
-import { PICK_BOARD } from '../targets-boards.ts';
+import { CutoutsPage, ShapePage } from '../board-pages.tsx';
+import type { MenuCtx } from '../ctx.ts';
+import { Fns } from '../parts.tsx';
 import { Templates } from './library.tsx';
 import { NewPart } from './new-part.tsx';
 import { AiParts, Objects } from './parts-library.tsx';
@@ -52,17 +50,6 @@ export function GroupPage({ x, g }: { x: MenuCtx; g: GroupId }) {
   return Own ? <Own x={x} /> : <Parts x={x} g={g} />;
 }
 
-/** Pole vybrané desky; bez desky věta, co vybrat. */
-function OfBoard({ x, body }: { x: MenuCtx; body: 'cut' | 'shape' }) {
-  const b = pickedBoard(x.c);
-  if (!b) return <Note>{PICK_BOARD}</Note>;
-  return (
-    <div class="cm-dnes">
-      {body === 'cut' ? <BoardCutouts s={x.s} c={x.c} b={b} /> : <BoardShape s={x.s} c={x.c} b={b} />}
-    </div>
-  );
-}
-
 export const SUB_PAGES: Readonly<Record<SubId, Page>> = {
   podProfil: BaseProfiles,
   posuvne: ({ x }) => (
@@ -80,8 +67,8 @@ export const SUB_PAGES: Readonly<Record<SubId, Page>> = {
       <ProfileParts s={x.s} c={x.c} />
     </div>
   ),
-  vyrezy: ({ x }) => <OfBoard x={x} body="cut" />,
-  hrany: ({ x }) => <OfBoard x={x} body="shape" />,
+  vyrezy: CutoutsPage,
+  hrany: ShapePage,
   novyDil: NewPart,
   predmety: Objects,
 };

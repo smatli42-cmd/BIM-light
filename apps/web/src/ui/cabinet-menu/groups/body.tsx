@@ -5,6 +5,7 @@ import { Plinth } from '../../cabinet-panel/groups-shape.tsx';
 import { openMenuPage } from '../../../session/cabinet-menu.ts';
 import type { MenuCtx } from '../ctx.ts';
 import { Row, Section } from '../parts.tsx';
+import { UndersideTiles } from './underside.tsx';
 
 const Around = ({ x }: { x: MenuCtx }) => (
   <Row
@@ -19,6 +20,7 @@ const Around = ({ x }: { x: MenuCtx }) => (
 export const PlinthPage = ({ x }: { x: MenuCtx }) => (
   <div class="cm-dnes">
     <Plinth ctx={x} />
+    <UndersideTiles x={x} />
     <Around x={x} />
   </div>
 );

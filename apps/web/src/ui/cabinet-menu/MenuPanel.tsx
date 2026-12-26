@@ -9,6 +9,7 @@ import { AddTab } from './AddTab.tsx';
 import { CATALOG, GROUPS, menuKind, OFFERS, SETTINGS } from './catalog.ts';
 import { menuCtx, type MenuCtx } from './ctx.ts';
 import { MenuTabs, Search, Title, ToolStrip } from './MenuHead.tsx';
+import { JobFields } from './job-fields.tsx';
 import { openGroup } from './open.ts';
 import { Row } from './parts.tsx';
 import { PICK_PICS, pickName } from './selection.ts';
@@ -82,6 +83,7 @@ export function MenuPanel(p: { s: Session; c: Cabinet; onParts?: () => void }) {
       <MenuTabs x={x} />
       <Search x={x} />
       <ToolStrip x={x} />
+      <JobFields x={x} />
       <div class="cm-cols">
         {wide && <Nav x={x} />}
         {/* Nová stránka začíná nahoře, překreslení téže stránky posun nechá. */}

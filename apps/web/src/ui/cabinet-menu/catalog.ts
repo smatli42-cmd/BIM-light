@@ -187,17 +187,35 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   ),
   pricka: o(
     'K příčce',
-    ['policeL', 'policePr', 'policeObe', 'policeCast', 'zdvojit', 'rozdelit', 'vyrez', 'hrana', 'obrys'],
+    [
+      ...([
+        'policeL',
+        'policePr',
+        'policeObe',
+        'policeCast',
+        'zdvojit',
+        'rozdelit',
+        'vyrez',
+        'hrana',
+      ] as const),
+      ...(['obrys', 'hacky', 'vesLista', 'zrcadlo', 'policka'] as const),
+    ],
     ON_BOARD,
   ),
   police: o(
     'K polici',
-    ['kratka', 'tyc', 'led', 'konzole', 'trny', 'vyrez', 'hrana', 'rozdelit', 'obrys'],
+    [
+      ...(['kratka', 'tyc', 'led', 'konzole', 'konzoleV', 'trny', 'trojuh', 'vyrez', 'vyrezT'] as const),
+      ...(['hrana', 'rozdelit', 'obrys'] as const),
+    ],
     ON_BOARD,
   ),
   bok: o(
     'K boku',
-    ['deskaPl', 'vyrez', 'zasBok', 'hacky', 'vesLista', 'zrcadlo', 'listaK', 'hrana', 'obrys'],
+    [
+      ...(['deskaPl', 'vyrez', 'zasBok', 'hacky', 'vesLista', 'zrcadlo', 'policka'] as const),
+      ...(['listaK', 'hrana', 'obrys'] as const),
+    ],
     ON_BOARD,
   ),
   deska: o(

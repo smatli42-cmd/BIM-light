@@ -5,6 +5,7 @@
 import {
   faceFrame,
   type BetweenPose,
+  type BoardJob,
   type Face,
   type FaceSpot,
   type Id,
@@ -28,6 +29,8 @@ export interface PlaceTool extends InHand {
   readonly pose?: BetweenPose;
   /** Plocha zvolená v panelu; null = plochu určí kurzor. */
   readonly face: Face | null;
+  /** Úkon na desce (čalounění, doplněk, výřez, podpěra) místo kusu ze šablony (interaction/board-placer.ts). */
+  readonly job?: BoardJob;
   /** Přesouvaný kus; chybí = nový. */
   readonly moving?: Id;
   readonly angle: number;

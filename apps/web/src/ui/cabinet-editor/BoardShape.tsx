@@ -18,7 +18,7 @@ export function profileItems(s: Session, templates: readonly string[]): [string,
   return [...own, ...add];
 }
 
-function setEdge(s: Session, c: Cabinet, b: Board, edge: number, key: string) {
+export function setEdge(s: Session, c: Cabinet, b: Board, edge: number, key: string) {
   const profile = key ? profileParam(key) : { profileId: null };
   s.run('cabinet.setEdgeProfile', { cabinetId: c.id, boardId: b.id, edge, ...profile });
 }

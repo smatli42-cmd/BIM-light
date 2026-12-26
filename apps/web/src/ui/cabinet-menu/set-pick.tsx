@@ -1,5 +1,5 @@
-// Nastavit u vybrané věci: přihrádka má světlé rozměry a obsah, čelo druh a vzhled, dílec, tyč a kování dnešní
-// vlastnosti (EditorProps) s dekorem a zámkem.
+// Nastavit u vybrané věci: přihrádka má světlé rozměry a obsah, čelo druh a vzhled, deska set-board.tsx, čalounění
+// a kování set-fitting.tsx, tyč a nožky dosavadní vlastnosti (EditorProps); u dílců skříně zámek ruční úpravy.
 import {
   hasPlacedShelves,
   laidSpaces,
@@ -14,7 +14,6 @@ import { toggleLock } from '../cabinet-editor/editor-actions.ts';
 import { EditorProps } from '../cabinet-editor/EditorProps.tsx';
 import { ProfilePartRow } from '../cabinet-editor/ProfileParts.tsx';
 import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
-import { onlyUpholstery } from '../cabinet-panel/CabinetPanel.tsx';
 import { Check, Num, Step } from '../cabinet-panel/fields.tsx';
 import { FrontKinds, useLeaf } from '../cabinet-panel/groups-fronts.tsx';
 import { DrawerDepth } from '../cabinet-panel/space-more.tsx';
@@ -22,6 +21,8 @@ import { frontsAt, type MenuCtx } from './ctx.ts';
 import { GroupPage } from './groups/index.tsx';
 import { LegPage } from './groups/table-leg.tsx';
 import { Act, Grid, GroupTile, Note, Section } from './parts.tsx';
+import { boardPageOf, SetBoard } from './set-board.tsx';
+import { SetFitting } from './set-fitting.tsx';
 import { SetItem } from './set-item.tsx';
 import { clearOf, type Clear } from './space-size.ts';
 import { TARGETS } from './targets.ts';
@@ -148,16 +149,13 @@ function Space({ x }: { x: MenuCtx }) {
   );
 }
 
-/** Dekor vybraných dílců; čalounění má vlastní potah. */
-function Decor({ x: { s, c } }: { x: MenuCtx }) {
-  if (onlyUpholstery(c, pickedBoardsOf(c.id))) return null;
-  return (
-    <div class="cp-decor">
-      <span>Dekor</span>
-      <PaletteBar s={s} c={c} />
-    </div>
-  );
-}
+/** Dekor tyče a nožek; deska ho má v set-board.tsx. */
+const Decor = ({ x: { s, c } }: { x: MenuCtx }) => (
+  <div class="cp-decor">
+    <span>Dekor</span>
+    <PaletteBar s={s} c={c} />
+  </div>
+);
 
 /** Zámek ruční úpravy: jen dílce, které staví skříň (ruční dílec přestavba nemění). */
 function Lock({ x: { s, c } }: { x: MenuCtx }) {
@@ -220,15 +218,21 @@ export function SetPick({ x }: { x: MenuCtx }) {
   if (kind === 'panel' || kind === 'dil' || kind === 'mezi') return <SetItem x={x} />;
   if (kind === 'noha' || kind === 'lub') return <LegPage x={x} />;
   if (kind === 'lista') return <Strip x={x} />;
+  if (kind === 'calouneni' || kind === 'kovani') return <SetFitting x={x} />;
+  if (kind === 'tyc' || kind === 'nozka')
+    return (
+      <div class="cm-dnes">
+        <Decor x={x} />
+        <EditorProps s={x.s} c={x.c} />
+      </div>
+    );
+  if (boardPageOf(x)) return <SetBoard x={x} />;
   const part = kind && TABLE_PART[kind];
   return (
     <>
       {kind === 'celo' && <FrontFields x={x} />}
       {part && <GroupPage x={x} g={part} />}
-      <div class="cm-dnes">
-        <Decor x={x} />
-        <EditorProps s={x.s} c={x.c} />
-      </div>
+      <SetBoard x={x} />
       <Lock x={x} />
     </>
   );

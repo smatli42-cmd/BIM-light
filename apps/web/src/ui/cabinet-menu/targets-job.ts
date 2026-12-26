@@ -1,0 +1,107 @@
+// Cíle „klik rovnou na desku“ (docs/maketa-menu-nabytku.md 3.4–3.6, etapa 3): čalounění celé desky, doplňky, výřez,
+// podpěra. Bez výběru dlaždice vezme úkon do ruky a desku ukáže klik; na vybranou desku se to, co nemá co mířit
+// (vzor, konzole, trny), dá hned a zbytek čeká na místo. Vždycky tentýž příkaz (planBoardJob).
+import { tableTop, undersideOf, type Board, type BoardJob, type Cabinet } from '@bim-light/core';
+import { runBoardJob } from '../../interaction/board-placer.ts';
+import { accessoryJob, cutoutJob, rowJob, softJob, supportJob } from '../../session/board-job-draft.ts';
+import { placeToolOf } from '../../session/item-place-tool.ts';
+import type { Session } from '../../session/session.ts';
+import { faceOfBoard } from '../item-place/face-names.ts';
+import { take } from '../item-place/take.ts';
+import { pickedBoard } from './ctx.ts';
+import { FN, type FnId } from './fn-texts.ts';
+import { BENT, type SOFT_KEYS } from './own-parts.ts';
+import type { Ctx, Target, Targets } from './targets.ts';
+
+/** Vybraná deska; u stolu bez výběru deska stolu. */
+export const boardOf = ({ c }: Pick<Ctx, 'c'>) =>
+  pickedBoard(c) ?? (c.kind === 'table' ? tableTop(c) : undefined);
+
+const hard = (b: Board) => b.role === 'glass' || b.role === 'mirror';
+/** Patří úkon na tuhle desku? */
+export function jobFits(j: BoardJob, b: Board): boolean {
+  const flat = b.orientation === 'flat';
+  if (j.kind === 'cutout') return true;
+  if (j.kind === 'soft') return !hard(b);
+  if (j.kind === 'support') return flat;
+  if (j.kind === 'accessory') return !flat && !hard(b);
+  return j.fitting === 'hook' || j.fitting === 'hangerRail' ? !flat && !hard(b) : flat;
+}
+
+/** Příkaz úkonu, který na desce nemá co mířit; null = místo ukáže klik. */
+function atOnce(c: Cabinet, b: Board, j: BoardJob) {
+  const at = { cabinetId: c.id, host: b.id };
+  if (j.kind === 'soft') {
+    const { template, materials, thickness, inset } = j;
+    const part = { template, ...(materials && { materials }) };
+    return { ...at, kind: 'upholstery', part, thickness, ...(inset && { inset }) };
+  }
+  if (j.kind !== 'fitting' || j.fitting === 'hook' || j.fitting === 'hangerRail') return null;
+  return { ...at, kind: j.fitting, ...(j.template && { part: { template: j.template } }) };
+}
+
+interface JobTile {
+  readonly tile: string;
+  readonly name: string;
+  readonly job: (s: Session) => BoardJob;
+}
+
+/** Dlaždice úkonu; použije ji i vlastní vzor a vlastní konzole z projektu. */
+export const jobTarget = ({ tile, name, job }: JobTile): Target => ({
+  can: (x) => {
+    const b = boardOf(x);
+    return !b || jobFits(job(x.s), b);
+  },
+  on: ({ c }) => placeToolOf(c.id)?.tile === tile,
+  run: (x) => {
+    const { s, c } = x;
+    const [b, j] = [boardOf(x), job(s)];
+    const params = b && atOnce(c, b, j);
+    if (b && params)
+      runBoardJob(s, c.id, j, { boardId: b.id, command: { name: 'cabinet.addFitting', params } });
+    // Podpěra se umísťuje v pohledu zepředu; ostatní na vybrané desce rozvinuté čelem.
+    else
+      take(s, c, {
+        tile,
+        template: '',
+        name,
+        params: {},
+        job: j,
+        face: b && j.kind !== 'support' ? faceOfBoard(c, b) : null,
+      });
+  },
+});
+
+const fn = (tile: FnId, job: JobTile['job']): Target =>
+  jobTarget({ tile, name: FN[tile].name.replace(/\u00ad/g, ''), job });
+
+const soft = (tile: FnId, key: (typeof SOFT_KEYS)[number]) =>
+  fn(tile, (s) => softJob(s, `upholstery-${key}`));
+
+/** Kolečka nebo nožky pod dnem; druhé kliknutí je odebere. */
+const under = (kind: 'caster' | 'foot'): Target => ({
+  can: ({ c }) => !!c.corpus,
+  on: ({ c }) => undersideOf(c)?.kind === kind,
+  run: ({ s, c }) =>
+    s.run('cabinet.setUnderside', { cabinetId: c.id, kind: undersideOf(c)?.kind === kind ? 'none' : kind }),
+});
+
+export const JOB_TARGETS: Targets = {
+  vyrez: fn('vyrez', cutoutJob),
+  trojuh: fn('trojuh', supportJob),
+  ca_hladke: soft('ca_hladke', 'plain'),
+  ca_lem: soft('ca_lem', 'piped'),
+  ca_svisle: soft('ca_svisle', 'channels-v'),
+  ca_vodorovne: soft('ca_vodorovne', 'channels-h'),
+  ca_ctverce: soft('ca_ctverce', 'squares'),
+  ca_kosoctverce: soft('ca_kosoctverce', 'diamonds'),
+  konzole: fn('konzole', () => ({ kind: 'fitting', fitting: 'bracket' })),
+  konzoleV: fn('konzoleV', () => ({ kind: 'fitting', fitting: 'bracket', template: BENT })),
+  trny: fn('trny', () => ({ kind: 'fitting', fitting: 'pin' })),
+  hacky: fn('hacky', (s) => rowJob(s, 'hook')),
+  vesLista: fn('vesLista', (s) => rowJob(s, 'hangerRail')),
+  zrcadlo: fn('zrcadlo', (s) => accessoryJob(s, 'mirror')),
+  policka: fn('policka', (s) => accessoryJob(s, 'shelf')),
+  kolecka: under('caster'),
+  nozky: under('foot'),
+};

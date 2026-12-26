@@ -3,47 +3,31 @@
 // čekat na svou etapu (`etapa`). Nový řádek soupisu bez záznamu test shodí.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { MenuTab } from '../../session/cabinet-menu.ts';
-import type { NewPage, NewTab } from '../../session/new-furniture-pieces.ts';
-import { menuRig, newRig, type Picked } from '../../testing/menu-rig.tsx';
+import { menuRig, newRig } from '../../testing/menu-rig.tsx';
 import { installDom } from '../../testing/tiny-dom.ts';
+import {
+  etapa,
+  fn,
+  novy,
+  novyPage,
+  of,
+  page,
+  po,
+  props,
+  set,
+  stul,
+  type Entry,
+  type Place,
+} from './soupis-mista.ts';
 
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
 const { NewPanel } = await import('./new/NewPanel.tsx');
 
-interface Place {
-  readonly kus?: 'stul';
-  /** Přehled „Nový kus nábytku“ vedle půdorysu: záložka nebo stránka, která id ukáže. */
-  readonly novy?: { readonly tab?: NewTab; readonly page?: NewPage };
-  readonly sel?: Picked;
-  readonly tab?: MenuTab;
-  readonly page?: string;
-  /** Kliky, po kterých se pole objeví. */
-  readonly po?: readonly string[];
-  readonly ids: readonly string[];
-}
-type Entry = Place | readonly Place[] | { readonly etapa: number } | 'mimo';
-
-const fn = (page: string, ...ids: string[]): Place => ({ page, ids: ids.map((i) => `cm-fn-${i}`) });
-const of = (sel: Picked, ...ids: string[]): Place => ({ sel, ids: ids.map((i) => `cm-fn-${i}`) });
-const page = (p: string, ...ids: string[]): Place => ({ page: p, ids });
-const set = (p: string | null, ...ids: string[]): Place => ({ tab: 'nastavit', ...(p && { page: p }), ids });
-const props = (sel: Picked, ...ids: string[]): Place => ({ sel, tab: 'nastavit', ids });
-const stul = (p: Place): Place => ({ ...p, kus: 'stul' });
-const po = (kliky: readonly string[], p: Place): Place => ({ ...p, po: kliky });
-const novy = (tab: NewTab, ...ids: string[]): Place => ({
-  novy: { tab },
-  ids: ids.map((i) => `cm-new-${i}`),
-});
-const novyPage = (p: NewPage, ...ids: string[]): Place => ({
-  novy: { page: p },
-  ids: ids.map((i) => `cm-new-${i}`),
-});
-const etapa = (n: number) => ({ etapa: n });
-
 const VZORY = ['ca_hladke', 'ca_lem', 'ca_svisle', 'ca_vodorovne', 'ca_ctverce', 'ca_kosoctverce'];
-const DESKA = ['name', 'role', 'orientation', 'x', 'y', 'z', 'length', 'width', 'thickness', 'material'];
+const DESKA = ['x', 'y', 'z', 'length', 'width', 'thickness'];
+/** Stránka Název, role, natočení uvnitř Nastavit desku. */
+const ROLE = ['name', 'role', 'orientation', 'material'];
 
 const MAPA: Readonly<Record<string, Entry>> = {
   // Vznik kusu
@@ -146,34 +130,52 @@ const MAPA: Readonly<Record<string, Entry>> = {
   // Desky a tvary
   'Libovolný dílec ve skříni': [
     fn('desky', 'volna'),
-    props('pricka', 'cabinet-board-role', 'cabinet-board-orientation'),
+    po(['cm-board-role'], props('pricka', 'cabinet-board-role', 'cabinet-board-orientation')),
   ],
   'Rozdělit desku': [fn('desky', 'rozdelit'), of('pricka', 'rozdelit')],
   'Otvor, výřez, výřez pro sifon': [
     fn('desky', 'vyrez'),
     of('bok', 'vyrez'),
-    props('police', 'board-cutout-add', 'board-siphon'),
+    po(['cm-board-vyrezy'], props('police', 'cm-fn-vyrez', 'board-siphon')),
   ],
-  'Výřez podle tvaru předmětu': [fn('desky', 'vyrezT'), props('police', 'cutout-shape-pick')],
-  'Vlastní obrys v Editoru 2D': [fn('desky', 'obrys'), of('bok', 'obrys')],
-  'Profil hrany po stranách': [fn('desky', 'hrana'), props('bok', 'edge-profile-0', 'edge-profile-3')],
+  'Výřez podle tvaru předmětu': [
+    fn('desky', 'vyrezT'),
+    po(['cm-board-vyrezy'], props('police', 'cutout-shape-pick')),
+  ],
+  'Vlastní obrys v Editoru 2D': [
+    fn('desky', 'obrys'),
+    of('bok', 'obrys'),
+    po(['cm-board-hrany'], props('bok', 'board-outline-edit')),
+  ],
+  'Profil hrany po stranách': [
+    fn('desky', 'hrana'),
+    po(['cm-board-hrany'], props('bok', 'edge-profile-0', 'edge-profile-3')),
+  ],
   'Ohýbaná deska, ohyb jen části hrany (`fromAt/toAt`)': [fn('desky', 'ohyb'), page('ohyby', 'bent-add')],
   'Latě a lamely': [fn('desky', 'lamely'), page('ohyby', 'slats-add')],
-  'Trojúhelníková podpěra (`addBoard triangle`)': etapa(3),
+  'Trojúhelníková podpěra (`addBoard triangle`)': [
+    fn('desky', 'trojuh'),
+    of('police', 'trojuh'),
+    po(['cm-fn-trojuh'], page('desky', 'cm-job-depth', 'cm-job-height')),
+  ],
   'Profil po dráze': [fn('desky', 'listaD'), page('profil', 'profile-part-add')],
   'Profil kolem korpusu': [page('listy', 'cm-profile'), page('sokl', 'cm-profile')],
-  'Rozměry, poloha, název, role, natočení, dekor, hrana': props(
-    'pricka',
-    'tb-palette',
-    ...DESKA.map((k) => `cabinet-board-${k}`),
-  ),
+  'Rozměry, poloha, název, role, natočení, dekor, hrana': [
+    props('pricka', 'tb-palette', 'cm-board-decor', ...DESKA.map((k) => `cabinet-board-${k}`)),
+    po(['cm-board-role'], props('pricka', ...ROLE.map((k) => `cabinet-board-${k}`))),
+    po(['cm-board-hrany'], props('pricka', 'edge-profile-0')),
+  ],
   'Zámek ruční úpravy': [props('pricka', 'cm-lock'), set(null, 'cm-set-zamky')],
   'Smazat, obnovit smazané': [
     { sel: 'pricka', ids: ['cm-delete'] },
     po(['cm-delete', 'cm-tab-nastavit', 'cm-set-zamky'], { sel: 'bok', ids: ['cm-restore'] }),
   ],
   // Čalounění a doplňky
-  'Šest vzorů, vlastní vzor z AI': [fn('calouneni', ...VZORY), { sel: 'bok', ids: ['cm-group-calouneni'] }],
+  'Šest vzorů, vlastní vzor z AI': [
+    fn('calouneni', ...VZORY),
+    page('calouneni', 'cm-soft-ai'),
+    { sel: 'bok', ids: ['cm-group-calouneni'] },
+  ],
   '**Čalouněný panel s vlastní mírou na libovolnou desku a stranu**': [
     fn('calouneni', 'calPanel'),
     po(
@@ -209,15 +211,23 @@ const MAPA: Readonly<Record<string, Entry>> = {
     ids: ['fitting-U-side', 'fitting-U-thickness', 'fitting-U-cols', 'fitting-U-inset-top'],
   }),
   'Konzole L, ohýbaná, vlastní z AI, skryté trny': [
-    fn('kovani', 'konzole', 'trny'),
-    of('police', 'konzole', 'trny'),
+    fn('kovani', 'konzole', 'konzoleV', 'trny'),
+    of('police', 'konzole', 'konzoleV', 'trny'),
+    page('kovani', 'cm-bracket-ai'),
   ],
   'Háčky, věšáková lišta, zrcadlo, polička na čelo': [
     fn('kovani', 'hacky', 'vesLista', 'zrcadlo', 'policka'),
     of('celo', 'hacky', 'vesLista', 'zrcadlo'),
   ],
-  'Totéž na bok a příčku': etapa(3),
-  'Kolečka a nožky pod dno (`addFitting caster / foot`)': etapa(3),
+  'Totéž na bok a příčku': [
+    of('bok', 'hacky', 'vesLista', 'zrcadlo', 'policka'),
+    of('pricka', 'hacky', 'vesLista', 'zrcadlo', 'policka'),
+    po(['cm-fn-hacky'], { sel: 'bok', ids: ['cm-job-board', 'cm-job-side', 'cm-job-count'] }),
+  ],
+  'Kolečka a nožky pod dno (`addFitting caster / foot`)': [
+    fn('sokl', 'kolecka', 'nozky'),
+    po(['cm-fn-kolecka'], page('sokl', 'cm-under-height', 'cm-under-count-6')),
+  ],
   'LED pásek': etapa(7),
   'Elektrická zásuvka v boku': fn('kovani', 'zasBok'),
   'Vlastní nebo knihovní předmět přímo v editoru skříně a stolu': [

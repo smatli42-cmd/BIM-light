@@ -52,7 +52,7 @@ function Fields({ s, host, c }: { s: Session; host: Host; c: Cutout }) {
   );
 }
 
-function Rows({ s, host, cutouts }: { s: Session; host: Host; cutouts: readonly Cutout[] }) {
+export function CutoutRows({ s, host, cutouts }: { s: Session; host: Host; cutouts: readonly Cutout[] }) {
   return (
     <ul class="cutouts" data-testid="cutout-list">
       {cutouts.map((c) => (
@@ -79,7 +79,7 @@ function Rows({ s, host, cutouts }: { s: Session; host: Host; cutouts: readonly 
 }
 
 /** Výběr uzavřeného tvaru z 2D kresby podlaží (input.shapes) – převezme ho jako výřez. */
-function ShapePick({ s, host, storeyId }: { s: Session; host: Host; storeyId: string }) {
+export function ShapePick({ s, host, storeyId }: { s: Session; host: Host; storeyId: string }) {
   const q = s.editor.query('input.shapes', { storeyId, closedOnly: true });
   const shapes = q.ok ? (q.data as { id: string; name: string; area?: number }[]) : [];
   const pick = (id: string) => id && s.run('cutout.addShape', { ...host, shapeId: id });
@@ -103,7 +103,7 @@ export function WorktopCutouts({ s, w }: { s: Session; w: Worktop }) {
   return (
     <fieldset class="ib-sub" data-testid="worktop-cutouts">
       <legend>Výřezy</legend>
-      <Rows s={s} host={host} cutouts={w.cutouts ?? []} />
+      <CutoutRows s={s} host={host} cutouts={w.cutouts ?? []} />
       <button
         data-testid="worktop-cutout-add"
         title="Klikni pak do desky, kam má výřez přijít (Esc zruší)"
@@ -136,7 +136,7 @@ export function BoardCutouts({ s, c, b }: { s: Session; c: Cabinet; b: Board }) 
   return (
     <fieldset class="ib-sub" data-testid="board-cutouts">
       <legend>Výřezy</legend>
-      <Rows s={s} host={host} cutouts={b.cutouts ?? []} />
+      <CutoutRows s={s} host={host} cutouts={b.cutouts ?? []} />
       <button
         data-testid="board-cutout-add"
         title="Klikni pak do dílce v editoru skříně, kam má výřez přijít (Esc zruší)"

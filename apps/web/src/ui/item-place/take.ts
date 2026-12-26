@@ -26,7 +26,7 @@ import { partTemplate } from './part-paths.ts';
 export const PANEL = 'cushionPanel';
 
 /** Zapne nástroj; tentýž podruhé ho odloží. */
-function take(s: Session, c: Cabinet, t: Omit<PlaceTool, 'angle'>) {
+export function take(s: Session, c: Cabinet, t: Omit<PlaceTool, 'angle'>) {
   const same = placeToolOf(c.id)?.tile === t.tile;
   selectEditorTool(s, c.id);
   if (!same) setPlaceTool(s, c.id, { ...t, angle: 0 });

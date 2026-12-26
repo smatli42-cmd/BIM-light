@@ -1,7 +1,6 @@
-// Cíle desek, čalounění, doplňků a stolu. Co patří na desku, působí na vybranou desku (u stolu bez výběru na desku
+// Cíle desek a stolu (čalounění a doplňky má targets-job.ts). Co patří na desku, působí na vybranou desku (u stolu bez výběru na desku
 // stolu); bez výběru panel řekne, co nejdřív vybrat.
 import {
-  FITTING_PREFIX,
   hasLegs,
   libraryInProject,
   partTemplateId,
@@ -19,15 +18,13 @@ import { faceToolOf, setFaceTool } from '../../session/cabinet-face-tool.ts';
 import { legToolOf, setLegTool, type LegTool } from '../../session/cabinet-leg-tool.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { selectEditorTool } from '../../session/cabinet-tools.ts';
-import { additions } from '../cabinet-editor/FittingProps.tsx';
 import { accessoryTop, placeAccessory } from '../cabinet-editor/TableProps.tsx';
 import type { SubId } from './catalog.ts';
 import { pickedBoard } from './ctx.ts';
+import { boardOf } from './targets-job.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
 
 export const PICK_BOARD = 'Nejdřív klikněte v kresbě na desku, na kterou to patří.';
-
-const boardOf = ({ c }: Ctx) => pickedBoard(c) ?? (c.kind === 'table' ? tableTop(c) : undefined);
 
 /** Změna vybrané desky; `ok` = na které desky jde (ostatním se funkce nenabídne). */
 const onBoard = (run: (x: Ctx, b: Board) => void, ok?: (x: Ctx, b: Board) => boolean): Target => ({
@@ -57,33 +54,6 @@ const boardPage = (id: SubId) =>
     if (!pickedBoard(c)) pickBoard(s, c.id, b.id);
     openMenuPage(s, c, id, 'pridat');
   });
-
-/** Přidá kování nebo čalounění a rovnou ho vybere, ať jde nastavit. */
-function addPicked({ s, c }: Ctx, add: () => void) {
-  const had = new Set(c.fittings?.map((f) => f.id));
-  add();
-  const now = s.model.cabinets[c.id]?.fittings?.find((f) => !had.has(f.id));
-  if (now) pickBoard(s, c.id, FITTING_PREFIX + now.id);
-}
-
-/** Čalounění ze vzoru na vybranou desku. */
-export const softOn = (template: string) =>
-  onBoard(
-    (x, b) => {
-      const p = { cabinetId: x.c.id, kind: 'upholstery', host: b.id, part: { template } };
-      addPicked(x, () => x.s.run('cabinet.addFitting', p));
-    },
-    (_, b) => b.role !== 'glass' && b.role !== 'mirror',
-  );
-/** Vzory programu (cabinet.partTemplates). */
-export const SOFT_KEYS = ['plain', 'piped', 'channels-v', 'channels-h', 'squares', 'diamonds'] as const;
-const soft = (key: (typeof SOFT_KEYS)[number]) => softOn(`upholstery-${key}`);
-
-const fitting = (key: string) =>
-  onBoard(
-    (x, b) => addPicked(x, () => additions(x.s, x.c, b).find(([k]) => k === key)?.[2]()),
-    ({ s, c }, b) => additions(s, c, b).some(([k]) => k === key),
-  );
 
 const accessory = (template: ItemTemplateId): Target => ({
   can: ({ c }) => !!accessoryTop(c),
@@ -149,22 +119,9 @@ const topOutline: Target = {
 export const BOARD_TARGETS: Targets = {
   deskaPl: face('add'),
   rozdelit: face('split'),
-  vyrez: face('hole'),
   vyrezT: boardPage('vyrezy'),
   hrana: boardPage('hrany'),
   obrys: outline,
-  ca_hladke: soft('plain'),
-  ca_lem: soft('piped'),
-  ca_svisle: soft('channels-v'),
-  ca_vodorovne: soft('channels-h'),
-  ca_ctverce: soft('squares'),
-  ca_kosoctverce: soft('diamonds'),
-  konzole: fitting('bracket'),
-  trny: fitting('pin'),
-  hacky: fitting('hook'),
-  vesLista: fitting('hangerRail'),
-  zrcadlo: fitting('mirror'),
-  policka: fitting('shelf'),
   pruchodka: accessory('grommet'),
   blokZas: accessory('powerBlock'),
   zasPod: accessory('deskDrawer'),

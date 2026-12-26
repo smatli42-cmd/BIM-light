@@ -44,6 +44,16 @@ function ownRoles(m: Model, type: ItemType | undefined): CustomTemplate['roles']
   return t?.parts.some((p) => p.shape.kind !== 'cushion') ? t.roles : [];
 }
 
+/** Role materiálu vzoru s popiskem; `noBase` = podklad má nulovou tloušťku, jeho materiál není co měnit. */
+export function upholsteryRoles(m: Model, type: ItemType | undefined, noBase: boolean) {
+  const has = (k: string) => !!type && k in type.materials;
+  const known: readonly (readonly [string, string])[] = ROLES.filter(
+    ([k]) => has(k) && !(k === 'board' && noBase),
+  );
+  const own = ownRoles(m, type).filter((r) => has(r.key) && !ROLES.some(([k]) => k === r.key));
+  return [...known, ...own.map((r) => [r.key, r.label] as const)];
+}
+
 /** Potah a pěna: změna najde nebo založí typ s jiným materiálem, ostatní kusy zůstanou. */
 export function UpholsteryMaterials(p: {
   s: Session;
@@ -54,20 +64,9 @@ export function UpholsteryMaterials(p: {
   on: (role: string, materialId: string) => void;
 }) {
   const { s, type } = p;
-  const has = (k: string) => !!type && k in type.materials;
-  const known: readonly (readonly [string, string])[] = ROLES.filter(
-    ([k]) => has(k) && !(k === 'board' && p.noBase),
-  );
-  const own = ownRoles(s.model, type);
-  const roles = [
-    ...known,
-    ...own
-      .filter((r) => has(r.key) && !ROLES.some(([k]) => k === r.key))
-      .map((r) => [r.key, r.label] as const),
-  ];
   return (
     <>
-      {roles.map(([k, title]) => (
+      {upholsteryRoles(s.model, type, !!p.noBase).map(([k, title]) => (
         <MaterialField
           key={k}
           s={s}

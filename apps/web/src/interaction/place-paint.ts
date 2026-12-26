@@ -15,6 +15,7 @@ import { AUX, AUX_LIGHT, drawSnapMarker, FLASH, seg, SELECT, type Ctx } from '..
 import { placeStateOf, type TypedField } from '../session/item-place-tool.ts';
 import type { Session } from '../session/session.ts';
 import { uiPx } from '../session/ui-scale.ts';
+import { paintJob } from './board-paint.ts';
 import { itemOnScreen, paintItem, ringPath, type Project } from './item-paint.ts';
 import { placePlan, toCentre, type PlacePlan } from './item-placer.ts';
 
@@ -144,8 +145,9 @@ export function paintLevel(ctx: Ctx, to: Project, m: Model, it: Item, typed?: st
 }
 
 /** Náhled nástroje; vrací, jestli něco nakreslil (pro testy). */
-export function paintPlace(ctx: Ctx, to: Project, s: Session, id: Id): PlacePlan | null {
+export function paintPlace(ctx: Ctx, to: Project, s: Session, id: Id): { readonly mount: unknown } | null {
   const st = placeStateOf(id);
+  if (st?.t.job) return paintJob(ctx, to, s, id);
   const p = placePlan(s, id);
   if (!st || !p) return null;
   const { mount, item, model } = p;

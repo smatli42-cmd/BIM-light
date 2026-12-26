@@ -26,6 +26,8 @@ export interface FittingJob {
   readonly count?: number;
   readonly spacing?: number;
   readonly length?: number;
+  /** Přesouvané kování (id); chybí = nové. */
+  readonly moving?: string;
 }
 export interface AccessoryJob {
   readonly kind: 'accessory';
