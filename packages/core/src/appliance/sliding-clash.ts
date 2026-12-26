@@ -38,7 +38,7 @@ export function slidingClash(m: Model, it: Item): string | null {
   const place = spaceLabel(hostPath(m, host) ?? host.path);
   return (
     `Přihrádka ${place}: ${what} zasahuje ${Math.ceil(over).toLocaleString('cs-CZ')} mm do posuvných dveří, křídla by ` +
-    'do něj narazila. Dej spotřebič jinam, nebo skříni zvol jiné dveře.'
+    'do spotřebiče narazila. Dej ho jinam, nebo skříni zvol jiné dveře.'
   );
 }
 
