@@ -6,15 +6,15 @@ import { act } from 'preact/test-utils';
 import { describe, expect, it } from 'vitest';
 import { setCeilingDefaults, showCeiling } from '../../session/ceiling-state.ts';
 import { Session } from '../../session/session.ts';
-import { byId, El, fire, ids, installDom } from '../../testing/tiny-dom.ts';
+import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
 const P = 'navrh-podhledy P1';
 
 function open(select = true) {
-  const s = new Session(buildSample(findSample('podhledy')!, sequentialIds()));
-  const roomId = Object.values(s.model.rooms).find((r) => r.number === '1.02')!.id;
+  const s = new Session(buildSample(must(findSample('podhledy')), sequentialIds()));
+  const roomId = must(Object.values(s.model.rooms).find((r) => r.number === '1.02')).id;
   if (select) {
     const r = s.run('ceiling.create', { roomId, clearHeight: 2650 });
     showCeiling(s, (r.ok && r.created[0]) || '');
@@ -42,7 +42,7 @@ function open(select = true) {
       show();
     },
     value: (id: string) => byId(root, id).value,
-    one: () => solvedCeilings(s.model)[0]!,
+    one: () => must(solvedCeilings(s.model)[0]),
   };
 }
 
