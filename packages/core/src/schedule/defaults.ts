@@ -4,6 +4,8 @@
 import { DEFAULT_FILTER, type ScheduleDef } from './types.ts';
 import { CUT_LIST_SCHEDULE, TIMBER_SECTIONS_SCHEDULE } from './cut-list.ts';
 import { FOOTINGS_SOURCE } from './source-footings.ts';
+import { DOOR_COLUMNS, DOOR_GROUPS, WINDOW_COLUMNS, WINDOW_GROUPS } from './source-windows.ts';
+import { DOOR_PICTURE, WINDOW_PICTURE } from '../window/schedule-picture.ts';
 import { ROOF_LINES_SCHEDULE, ROOF_PLANES_SCHEDULE } from './source-roofs.ts';
 
 /** Výkaz desek (D4): po typech se součty ploch, obvodu a objemu. */
@@ -106,29 +108,32 @@ export const BEAMS_SCHEDULE: ScheduleDef = {
   minOpeningArea: 0,
 };
 
-/** Výpis oken a dveří (etapa 4): po značkách typu počet, otvor, rám, parapet, otevírání, strana. */
+/** Výpis oken (i střešních a balkonových dveří): po značkách typu a mírách, se schématem zvenku. */
 export const WINDOWS_SCHEDULE: ScheduleDef = {
   id: 'schedule-windows',
-  name: 'Výpis oken a dveří',
+  name: 'Výpis oken',
   source: 'windows',
-  fields: [
-    'mark',
-    'kind',
-    'type',
-    'count',
-    'size',
-    'frame',
-    'sill',
-    'operation',
-    'hand',
-    'material',
-    'hardware',
-  ],
-  groupBy: ['mark', 'type', 'size', 'sill', 'hand'],
+  fields: WINDOW_COLUMNS,
+  groupBy: WINDOW_GROUPS,
   itemize: false,
   sortBy: 'mark',
   filter: DEFAULT_FILTER,
   minOpeningArea: 0,
+  picture: WINDOW_PICTURE.defaults,
+};
+
+/** Výpis dveří: po značkách typu, mírách a straně, se schématem ze strany otevírání. */
+export const DOORS_SCHEDULE: ScheduleDef = {
+  id: 'schedule-doors',
+  name: 'Výpis dveří',
+  source: 'doors',
+  fields: DOOR_COLUMNS,
+  groupBy: DOOR_GROUPS,
+  itemize: false,
+  sortBy: 'mark',
+  filter: DEFAULT_FILTER,
+  minOpeningArea: 0,
+  picture: DOOR_PICTURE.defaults,
 };
 
 /** Výpis střešních oken (návrh střešních oken 3.4): kód, SH / HH, ovládání, lemování, sklon. */
@@ -226,6 +231,7 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   CUT_LIST_SCHEDULE,
   TIMBER_SECTIONS_SCHEDULE,
   WINDOWS_SCHEDULE,
+  DOORS_SCHEDULE,
   ROOF_WINDOWS_SCHEDULE,
   DRAINS_SCHEDULE,
   ROOF_PLANES_SCHEDULE,

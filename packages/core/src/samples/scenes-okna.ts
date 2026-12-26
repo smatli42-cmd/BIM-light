@@ -30,7 +30,7 @@ export const WINDOWS_SCENE: Sample = {
     'a HS portál, vlevo vchodové dveře; uvnitř příčka s dveřmi jednokřídlými, prosklenými, s nadsvětlíkem, ' +
     's bočním světlíkem, dvoukřídlými a posuvnými. Okno O1 má zalomené ostění u vnějšího líce (ozub do stěny), O2 má šikmé ' +
     'ostění uvnitř. Zkus: přepni podrobnost (hrubá / střední / jemná), přidej &3d, otevři pohledy kolem ' +
-    'budovy (Obsah → Pohledy) – okna se kreslí s rámem a křídly. Výpis oken a dveří je ve výkazech.',
+    'budovy (Obsah → Pohledy) – okna se kreslí s rámem a křídly. Výpis oken a výpis dveří jsou ve výkazech.',
   build(c) {
     const ids = rect(c, 'Obvodová zateplená 465', 12000, 8000);
     const [left, top, right, bottom] = [

@@ -2,9 +2,9 @@
 // (levé / pravé podle ČSN EN 12519), tvar, rozměr rámu.
 import type { Model } from '../model/types.ts';
 import { describeGrid, panelsOf } from '../panel-grid/edit.ts';
-import { turnsSideways } from '../panel-grid/types.ts';
+import { hasSash, turnsSideways } from '../panel-grid/types.ts';
 import type { Opening } from '../opening/types.ts';
-import { viewedType } from './outline.ts';
+import { shapedGrid, viewedType } from './outline.ts';
 import type { OpeningFill, WindowShape, WindowType } from './types.ts';
 
 export const SHAPE_NAMES: Readonly<Record<WindowShape['kind'], string>> = {
@@ -30,12 +30,21 @@ export function frameSize(type: WindowType): { width: number; height: number } {
   return { width: type.width - 2 * type.joint, height: type.height - type.joint - bottom };
 }
 
-/** Průchod dveří mezi zárubní = šířka otvoru − 2 × šířka zárubně (šablona 900 → 800). */
-export const doorPassage = (openingWidth: number, type: WindowType): number =>
-  openingWidth - 2 * type.frame.width;
+/**
+ * Průchod dveří = šířka otevíravých křídel mezi zárubní (šablona 900 → 800); pevný boční díl se nepočítá. Bez
+ * otevíravého křídla celá šířka mezi zárubní.
+ */
+export function doorPassage(openingWidth: number, type: WindowType): number {
+  const leaves = shapedGrid(viewedType(type, false, openingWidth)).panels.filter((p) => hasSash(p.panel.op));
+  const xs = leaves.flatMap((p) => p.polygon.map((q) => q.x));
+  return xs.length ? Math.max(...xs) - Math.min(...xs) : openingWidth - 2 * type.frame.width;
+}
 
 /** Otevírání jako text („2 pole: otvíravé, otvíravě-sklopné“). */
 export const operationText = (type: WindowType): string => describeGrid(type.grid);
+
+/** Otevírání do výpisu: u jednoho pole jen způsob, bez „1 pole:“. */
+export const operationCell = (type: WindowType): string => operationText(type).replace(/^1 pole: /, '');
 
 /** Otvory s výplní daného typu. */
 export const windowInstancesOf = (m: Model, typeId: string): Opening[] =>
@@ -57,3 +66,22 @@ export function nextMark(m: Model, kind: WindowType['kind']): string {
   while (used.has(`${prefix}${i}`)) i++;
   return `${prefix}${i}`;
 }
+
+/**
+ * Balkonové dveře a HS portál: dveře s okenním křídlem (žádné dveřní křídlo). V českých výpisech patří mezi okna –
+ * vyrábí a dodává je výrobce oken; v modelu a v IFC zůstávají dveřmi.
+ */
+export function isBalconyDoor(type: WindowType): boolean {
+  const ops = panelsOf(type.grid).map((p) => p.op);
+  return type.kind === 'door' && ops.some(hasSash) && !ops.some((o) => o === 'door' || o === 'door-slide');
+}
+
+/** Zárubeň dveří pro výpis: materiál a šířka × hloubka profilu. */
+export function doorFrameText({ frame }: WindowType): string {
+  const size = `${Math.round(frame.width)} × ${Math.round(frame.depth)}`;
+  return frame.materialName ? `${frame.materialName}, ${size}` : size;
+}
+
+/** Práh dveří pro výpis. */
+export const thresholdText = (type: WindowType): string =>
+  type.door.threshold > 0 ? `${Math.round(type.door.threshold)} mm` : 'bez prahu';

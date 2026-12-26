@@ -64,7 +64,7 @@ describe('AI scénář: okna a dveře', () => {
     expect(must(c.ai.model().windowTypes[b]).grid.kind).toBe('panel');
   });
 
-  it('šablona → okno ve stěně, úprava typu a členění, dveře, výpis oken a dveří', () => {
+  it('šablona → okno ve stěně, úprava typu a členění, dveře, výpis oken a výpis dveří', () => {
     const c = start();
     const walls = room(c);
     const tpls = c.ai.call<{ key: string }[]>('windowTemplate.list');
@@ -118,15 +118,16 @@ describe('AI scénář: okna a dveře', () => {
     expect(hand()).not.toBe(before);
 
     const defs = c.ai.call<{ id: string; source: string }[]>('schedule.list');
-    const def = must(defs.find((d) => d.source === 'windows'));
-    const t = c.ai.call<Table>('schedule.table', { scheduleId: def.id });
-    const items = t.rows
-      .filter((r) => r.kind === 'item')
-      .map((r) => [r.cells['mark'], r.cells['count'], r.cells['size']]);
-    expect(items).toEqual([
-      ['D1', 1, '900 × 1970'],
-      ['O1', 1, '1500 × 1200'],
-    ]);
+    const items = (source: string) => {
+      const def = must(defs.find((d) => d.source === source));
+      return c.ai
+        .call<Table>('schedule.table', { scheduleId: def.id })
+        .rows.filter((r) => r.kind === 'item')
+        .map((r) => [r.cells['mark'], r.cells['count'], r.cells['size']]);
+    };
+    // Okna a dveře mají od 2026-12-26 každé svůj výpis.
+    expect(items('windows')).toEqual([['O1', 1, '1500 × 1200']]);
+    expect(items('doors')).toEqual([['D1', 1, '900 × 1970']]);
   });
 
   it('připomínky 2026-11-30: název otvoru (Okno / Dveře) a okno v obloukové stěně s rovnoběžným ostěním', () => {

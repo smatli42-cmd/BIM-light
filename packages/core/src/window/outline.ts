@@ -4,7 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import { mirrorGrid } from '../panel-grid/edit.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
-import type { GridNode, GridRect } from '../panel-grid/types.ts';
+import { hasSash, type GridNode, type GridRect } from '../panel-grid/types.ts';
 import { clipConvex, insetConvex, isBottomEdge, rectPolygon, shapeOutline } from './shape.ts';
 import type { WindowShape, WindowType } from './types.ts';
 
@@ -98,4 +98,16 @@ export function shapedGrid(v: ViewedType): ShapedGrid {
 /** Rám křídla a sklo pole: vnější obrys křídla = pole, vnitřní = zúžené o profil křídla. */
 export function sashInner(polygon: readonly Vec2[], sash: number): Vec2[] {
   return insetConvex(polygon, () => sash);
+}
+
+/** Obrysy, které jsou na okně v pohledu vidět: rám, sloupky, křídla a sklo (fasáda, řez i obrázek ve výpisu). */
+export function viewRings(v: ViewedType): Vec2[][] {
+  const grid = shapedGrid(v);
+  const { sash } = v.type.frame;
+  const rings: Vec2[][] = [frameOuter(v), frameInner(v), ...grid.bars.map((b) => b.polygon)];
+  for (const { panel, polygon } of grid.panels)
+    if (hasSash(panel.op) && sash > 0 && panel.fill !== 'solid')
+      rings.push(polygon, sashInner(polygon, sash));
+    else rings.push(polygon);
+  return rings;
 }

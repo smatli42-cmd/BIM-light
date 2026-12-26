@@ -7,7 +7,7 @@ import { ROOF_FIELDS } from '../schedule/source-roof-windows.ts';
 import { FOOTING_LABEL_SOURCE } from '../schedule/source-footing-label.ts';
 import { FURNITURE_SOURCE } from '../schedule/source-furniture.ts';
 import { WALLS_SOURCE } from '../schedule/source-walls.ts';
-import { WINDOWS_SOURCE } from '../schedule/source-windows.ts';
+import { DOORS_SOURCE, WINDOWS_SOURCE } from '../schedule/source-windows.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
 import { fillKind } from '../window/tags.ts';
 import type { LabelTarget } from './types.ts';
@@ -74,22 +74,23 @@ export const LABEL_TARGET_DEFS: Readonly<Record<LabelTarget, TargetDef>> = {
     thousands: true,
     has: isFill('window'),
     fieldGroups: [FILL_MARKS, ['Rozměry', ['width', 'height', 'sill', 'size', 'frame']], ...FILL_GROUPS],
-    tableOnly: ['count', 'passage', ...ROOF_ONLY],
+    tableOnly: ['count', ...ROOF_ONLY],
   },
   door: {
     group: 'Dveře',
     genitive: 'dveří',
     plural: 'dveří',
-    source: () => WINDOWS_SOURCE,
+    source: () => DOORS_SOURCE,
     mark: 'tag',
     thousands: true,
     has: isFill('door'),
     fieldGroups: [
       FILL_MARKS,
       ['Rozměry', ['passage', 'height', 'width', 'size', 'frame', 'sill']],
+      ['Zárubeň a práh', ['doorFrame', 'threshold']],
       ...FILL_GROUPS,
     ],
-    tableOnly: ['count', ...ROOF_ONLY],
+    tableOnly: ['count'],
   },
   wall: {
     group: 'Stěny',

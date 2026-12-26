@@ -34,5 +34,7 @@ export * from './block-dims.ts';
 export * from './block-dim-pick.ts';
 export * from './paper-align.ts';
 export * from './schedule-drawing.ts';
+export { schedulePicture, type PaperPicture } from './schedule-picture.ts';
+export { CARDS_PER_ROW, cardFields, cardHead, cardsTotal } from './schedule-cards-drawing.ts';
 export * from './export-plan.ts';
 export * from './export-fonts.ts';

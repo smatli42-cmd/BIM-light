@@ -7,12 +7,12 @@ import { roofWindowFrame } from '../roof-window/frame.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { hardwareText } from '../window/hardware.ts';
-import { frameSize, handOf, operationText, SHAPE_NAMES } from '../window/describe.ts';
+import { frameSize, handOf, operationCell, SHAPE_NAMES } from '../window/describe.ts';
 import type { WindowType } from '../window/types.ts';
 import { num, text } from './fields.ts';
 import { groupNameOf } from './source-groups.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
-import type { ScheduleDef, ScheduleRow } from './types.ts';
+import { ELEMENT_CELL, RANK_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
 
 export const ROOF_FIELDS = [
   text('code', 'Kód'),
@@ -46,7 +46,7 @@ function typeCells(t: WindowType, mirror: boolean): ScheduleRow {
     type: t.name,
     frame: `${Math.round(fr.width)} × ${Math.round(fr.height)}`,
     shape: SHAPE_NAMES[t.shape.kind],
-    operation: operationText(t),
+    operation: operationCell(t),
     hand: handOf(t, { mirror }),
     material: t.frame.materialName,
     color: t.frame.color,
@@ -65,6 +65,8 @@ function row(m: Model, o: SlabOpening): ScheduleRow[] {
   if (!p || !f || !t?.roof || !o.fill) return [];
   return [
     {
+      [ELEMENT_CELL]: o.id,
+      [RANK_CELL]: 0,
       ...typeCells(t, o.fill.mirror),
       tag: o.fill.tag ?? '',
       kind: 'střešní',

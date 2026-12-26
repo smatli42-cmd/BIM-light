@@ -2,32 +2,35 @@
 // berou vždy z pohledu (Rozhodl Code 1, 3). Uložený pohled podlaží, řez / pohled (fasáda) a výkres místnosti
 // (rozvinutý pohled, návrh výkresu interiéru 4.7), výkaz / legenda (tabulka, V3). Kresba se počítá jednou na
 // model (mezipaměť podle modelu).
-import type { Drawing, Primitive } from '../drawing/primitives.ts';
-import { textWidth } from '../drawing/text-width.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import type { Drawing } from '../drawing/primitives.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { drawRoomElevation } from '../room-elevation/draw.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
+import { envelope, type Box } from './envelope.ts';
 import { drawScheduleTable } from './schedule-drawing.ts';
 import { PLAN_ROLES } from '../terrain/drawing/look.ts';
 import { cameraFrame, drawnView3d } from '../view-3d-drawing/source.ts';
 import { sourceExists, sourceInfo } from './source-info.ts';
-import type { SheetSource, SheetSourceKind } from './types.ts';
+import type { ScheduleLayout, SheetSource, SheetSourceKind } from './types.ts';
 
+export { envelope, type Box } from './envelope.ts';
 export { scaleLabel, SOURCE_KIND_LABEL, sourceExists, sourceInfo, type SourceInfo } from './source-info.ts';
 
 /** Druhy, které jádro kreslí hned; 3D pohled má vlastní mezipaměť a smí se dopočítávat (view-3d-drawing/source.ts). */
 type DirectKind = Exclude<SheetSourceKind, 'view3d'>;
 
-const build = (m: Model, kind: DirectKind, id: string): Drawing => {
+const build = (m: Model, kind: DirectKind, id: string, layout?: ScheduleLayout): Drawing => {
   if (kind === 'view') return drawView(m, id);
   if (kind === 'section') return drawSection(m, id);
-  if (kind === 'schedule') return drawScheduleTable(m, id) ?? { scale: 1, primitives: [] };
+  if (kind === 'schedule') return drawScheduleTable(m, id, layout) ?? { scale: 1, primitives: [] };
   return drawRoomElevation(m, id);
 };
-const memo = modelMemo((kind: DirectKind, id: string) => `${kind}:${id}`, build, 24);
+/** Klíč kresby: u výkazu i to, jak se láme a která jeho část na list patří. */
+const drawKey = (kind: DirectKind, id: string, layout?: ScheduleLayout) =>
+  layout ? `${kind}:${id}:${JSON.stringify(layout)}` : `${kind}:${id}`;
+const memo = modelMemo(drawKey, build, 24);
 
 /** Části modelu, které kresbu pohledu, řezu ani výkresu místnosti nemění (tabulku seznamu výkresů ano). */
 const SHEET_PARTS: ReadonlySet<string> = new Set(['sheets', 'sheetFolders', 'titleBlocks']);
@@ -57,7 +60,7 @@ export function sourceDrawing(m: Model, s: SheetSource): Drawing | null {
     const info = sourceInfo(m, s);
     return info && (drawnView3d(m, s.id).drawing ?? { scale: info.scale, primitives: [] });
   }
-  return sourceExists(m, s) ? memo(drawnModel(m, s.kind), s.kind, s.id) : null;
+  return sourceExists(m, s) ? memo(drawnModel(m, s.kind), s.kind, s.id, s.layout) : null;
 }
 
 /** Čeká kresba na dopočítání (3D pohled ve webu)? Do té doby je vidět poslední hotová. */
@@ -68,30 +71,11 @@ export const sourcePending = (m: Model, s: SheetSource): boolean =>
 export const sourceFailed = (m: Model, s: SheetSource): boolean =>
   s.kind === 'view3d' && !!drawnView3d(m, s.id).failed;
 
-export interface Box {
-  readonly min: Vec2;
-  readonly max: Vec2;
-}
-
-/** Rohy textu: odhad šířky písma a výška i s dotahy, natočení a kotva (jako vykreslení). */
-function textCorners(p: Extract<Primitive, { kind: 'text' }>, scale: number): Vec2[] {
-  const h = p.heightMm * scale;
-  const w = textWidth(p.text, h);
-  const x0 = p.align === 'left' ? 0 : p.align === 'right' ? -w : -w / 2;
-  const [c, s] = [Math.cos(p.angle), Math.sin(p.angle)];
-  const at = (x: number, y: number) => ({ x: p.at.x + x * c - y * s, y: p.at.y + x * s + y * c });
-  const half = h * 0.75;
-  return [at(x0, -half), at(x0 + w, -half), at(x0 + w, half), at(x0, half)];
-}
-
-const points = (p: Primitive, scale: number): readonly Vec2[] =>
-  p.kind === 'text' ? textCorners(p, scale) : p.kind === 'line' ? p.points : p.polygon;
-
 /** Obálka primitiv kresby (jednou na model – volá se při tahu kresby pro všechny ostatní). */
 const boxMemo = modelMemo(
-  (kind: DirectKind, id: string) => `${kind}:${id}`,
-  (m: Model, kind: DirectKind, id: string) => {
-    const d = memo(m, kind, id);
+  drawKey,
+  (m: Model, kind: DirectKind, id: string, layout?: ScheduleLayout) => {
+    const d = memo(m, kind, id, layout);
     return kind === 'view' && !m.views[id]?.kind ? planEnvelope(d) : envelope(d);
   },
   24,
@@ -133,17 +117,5 @@ export function sourceBox(m: Model, s: SheetSource): Box | null {
   if (s.kind === 'view3d') return box3d(m, s.id);
   if (!sourceExists(m, s)) return null;
   const crop = s.kind === 'view' ? m.views[s.id]?.crop : null;
-  return crop ?? boxMemo(drawnModel(m, s.kind), s.kind, s.id);
-}
-
-/** Obálka primitiv kresby včetně celých textů (bez okraje); prázdná kresba = null. */
-export function envelope(d: Drawing): Box | null {
-  let min = { x: Infinity, y: Infinity };
-  let max = { x: -Infinity, y: -Infinity };
-  for (const p of d.primitives)
-    for (const q of points(p, d.scale)) {
-      min = { x: Math.min(min.x, q.x), y: Math.min(min.y, q.y) };
-      max = { x: Math.max(max.x, q.x), y: Math.max(max.y, q.y) };
-    }
-  return Number.isFinite(min.x) ? { min, max } : null;
+  return crop ?? boxMemo(drawnModel(m, s.kind), s.kind, s.id, s.layout);
 }

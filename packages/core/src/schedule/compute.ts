@@ -1,6 +1,7 @@
 // Výpočet tabulky výkazu (základ 8): stejný postup pro všechny zdroje – filtr, zaokrouhlení, řazení,
 // seskupení, součty. Hodnoty se zaokrouhlí už na řádku, takže součet sedí s ručním přepočtem řádků.
 import { withoutExcludedParts } from '../group/excluded.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roundDecimals, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { LAYERS_SOURCE } from './source-layers.ts';
@@ -12,7 +13,7 @@ import { COVERINGS_SOURCE } from './source-coverings.ts';
 import { TILES_SOURCE } from './source-tiles.ts';
 import { BEAMS_SOURCE } from './source-beams.ts';
 import { GROUPS_SOURCE } from './source-groups.ts';
-import { ROOF_WINDOWS_SOURCE, WINDOWS_SOURCE } from './source-windows.ts';
+import { DOORS_SOURCE, ROOF_WINDOWS_SOURCE, WINDOWS_SOURCE } from './source-windows.ts';
 import { STAIR_PARTS_SOURCE, STAIRS_SOURCE } from './source-stairs.ts';
 import { CABINET_PARTS_SOURCE } from './source-cabinets.ts';
 import { FURNITURE_SOURCE } from './source-furniture.ts';
@@ -26,7 +27,15 @@ import { PLOTS_SOURCE } from './source-plots.ts';
 import { SITE_LEGEND_SOURCE } from './source-site-legend.ts';
 import { SITE_LIMITS_SOURCE } from './source-site-limits.ts';
 import { ROOF_LINES_SOURCE, ROOF_PLANES_SOURCE } from './source-roofs.ts';
-import type { CellValue, ScheduleDef, ScheduleRow, ScheduleSource } from './types.ts';
+import { pictureLabel, pictureSettings } from './picture.ts';
+import {
+  ELEMENT_CELL,
+  RANK_CELL,
+  type CellValue,
+  type ScheduleDef,
+  type ScheduleRow,
+  type ScheduleSource,
+} from './types.ts';
 
 export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourceDef>> = {
   walls: WALLS_SOURCE,
@@ -39,6 +48,7 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   beams: BEAMS_SOURCE,
   groups: GROUPS_SOURCE,
   windows: WINDOWS_SOURCE,
+  doors: DOORS_SOURCE,
   'roof-windows': ROOF_WINDOWS_SOURCE,
   stairs: STAIRS_SOURCE,
   'stair-parts': STAIR_PARTS_SOURCE,
@@ -63,6 +73,8 @@ export interface ScheduleTableRow {
   readonly cells: ScheduleRow;
   /** Text záhlaví skupiny, mezisoučtu a celkového součtu. */
   readonly label?: string;
+  /** Prvek, jehož obrázek na řádek patří (jen při zapnutém obrázku). */
+  readonly pictureOf?: Id;
 }
 
 export interface ScheduleTable {
@@ -70,6 +82,8 @@ export interface ScheduleTable {
   readonly name: string;
   readonly columns: readonly ScheduleField[];
   readonly rows: readonly ScheduleTableRow[];
+  /** Nadpis sloupce s obrázkem; chybí = výkaz je bez obrázku. */
+  readonly picture?: string;
   /** Texty pod tabulkou (zdroje, upozornění); chybí = zdroj je nemá. */
   readonly notes?: readonly string[];
 }
@@ -132,35 +146,57 @@ function groupsOf(rows: readonly ScheduleRow[], by: readonly string[]): Schedule
   return [...map.values()];
 }
 
+/** Skrytá buňka: co je na obrázku vidět (zrcadlené šikmé okno nepatří na řádek s nezrcadleným). */
+const LOOK_CELL = '@obrázek';
+
+/** Doplní řádkům, co je na jejich obrázku vidět; bez obrázku beze změny. */
+function withLook(m: Model, source: ScheduleSourceDef, on: boolean, rows: ScheduleRow[]): ScheduleRow[] {
+  const pic = source.picture;
+  if (!pic || !on) return rows;
+  return rows.map((r) => ({ ...r, [LOOK_CELL]: pic.key(m, String(r[ELEMENT_CELL] ?? '')) }));
+}
+
+const pictureOf = (r: ScheduleRow | undefined, on: boolean): { pictureOf?: Id } =>
+  on && r?.[ELEMENT_CELL] ? { pictureOf: String(r[ELEMENT_CELL]) } : {};
+
 /** Spočítá tabulku výkazu z modelu. */
 export function computeSchedule(m: Model, def: ScheduleDef): ScheduleTable {
   const source = SCHEDULE_SOURCE_DEFS[def.source];
   const known = new Map(source.fields.map((f) => [f.key, f]));
   const columns = def.fields.flatMap((k) => known.get(k) ?? []);
-  const sortKeys = [...def.groupBy, def.sortBy ?? columns[0]?.key ?? ''];
+  const keys = [...def.groupBy, def.sortBy ?? columns[0]?.key ?? ''];
+  const sortKeys = keys.flatMap((k) => (k === 'mark' ? [RANK_CELL, k] : [k]));
   // Prvek vyloučený z instance skupiny se nepočítá (skupiny-rozbor 8), sousedy ale tvaruje dál jako ve výkrese:
   // stěny, desky, střechy, trámy a schodiště proto vynechají až zdroje (`isExcluded`).
-  const items = source
-    .rows(withoutExcludedParts(m), def)
+  const pic = pictureSettings(source, def);
+  const on = !!pic?.on;
+  const items = withLook(m, source, on, source.rows(withoutExcludedParts(m), def))
     .map((r) => rounded(r, source.fields))
     .sort((a, b) => sortKeys.reduce((c, k) => c || cmp(a[k], b[k]), 0));
   const rows: ScheduleTableRow[] = [];
-  const groups = groupsOf(items, def.groupBy);
+  const groups = groupsOf(items, on && !def.itemize ? [...def.groupBy, LOOK_CELL] : def.groupBy);
   for (const g of groups) {
     if (!def.itemize) {
-      rows.push({ kind: 'item', cells: aggregate(g, columns, true) });
+      rows.push({ kind: 'item', cells: aggregate(g, columns, true), ...pictureOf(g[0], on) });
       continue;
     }
     if (def.groupBy.length) {
       const label = def.groupBy.map((k) => String(g[0]?.[k] ?? '')).join(' · ');
       rows.push({ kind: 'group', cells: {}, label });
     }
-    rows.push(...g.map((r) => ({ kind: 'item' as const, cells: only(r, columns) })));
+    rows.push(...g.map((r) => ({ kind: 'item' as const, cells: only(r, columns), ...pictureOf(r, on) })));
     if (def.groupBy.length && columns.some((c) => c.sum))
       rows.push({ kind: 'subtotal', cells: aggregate(g, columns, false), label: 'Mezisoučet' });
   }
   if (items.length && columns.some((c) => c.sum))
     rows.push({ kind: 'total', cells: aggregate(items, columns, false), label: 'Celkem' });
   const notes = source.notes?.(m);
-  return { id: def.id, name: def.name, columns, rows, ...(notes?.length && { notes }) };
+  return {
+    id: def.id,
+    name: def.name,
+    columns,
+    rows,
+    ...(pic?.on && source.picture && { picture: pictureLabel(source.picture, pic) }),
+    ...(notes?.length && { notes }),
+  };
 }

@@ -5,7 +5,7 @@ import type { Status } from '../model/types.ts';
 
 /**
  * Zdroj řádků: stěny, vrstvy stěn, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy,
- * okna a dveře, schodiště a jejich díly (K5b), dílce nábytku (legenda skříní, N2), nábytek (výpis, I1c), spotřebiče (S1), vpusti (plochá střecha P3), základy (návrh základů 3.11), roviny a hrany
+ * okna, dveře, schodiště a jejich díly (K5b), dílce nábytku (legenda skříní, N2), nábytek (výpis, I1c), spotřebiče (S1), vpusti (plochá střecha P3), základy (návrh základů 3.11), roviny a hrany
  * šikmých střech (STAV-strechy P3),
  * výkresy (seznam výkresů, V3), pozemky a legenda situace (navrh-situace S2), ochrany a omezení v místě (S4).
  */
@@ -20,6 +20,7 @@ export type ScheduleSource =
   | 'beams'
   | 'groups'
   | 'windows'
+  | 'doors'
   | 'roof-windows'
   | 'stairs'
   | 'stair-parts'
@@ -47,6 +48,7 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'beams',
   'groups',
   'windows',
+  'doors',
   'roof-windows',
   'stairs',
   'stair-parts',
@@ -86,6 +88,21 @@ export interface ScheduleFilter {
   readonly viewId?: Id;
 }
 
+/** Obrázek prvku ve výkazu (schéma okna a dveří); které strany a kóty jdou zvolit, říká zdroj (picture.ts). */
+export interface SchedulePicture {
+  readonly on: boolean;
+  /** Měřítko všech obrázků výkazu (jmenovatel: 50 = 1:50). */
+  readonly scale: number;
+  /** Kóty obrázku: klíč z `dims` zdroje, `none` = bez kót. */
+  readonly dims: string;
+  /** Odkud se na prvek kouká: klíč ze `sides` zdroje. */
+  readonly side: string;
+}
+
+/** Podoba výkazu: řádky tabulky, nebo karta na každý řádek. */
+export const SCHEDULE_FORMS = ['table', 'cards'] as const;
+export type ScheduleForm = (typeof SCHEDULE_FORMS)[number];
+
 export interface ScheduleDef {
   readonly id: Id;
   readonly name: string;
@@ -108,11 +125,19 @@ export interface ScheduleDef {
   readonly jambRule?: JambRule;
   /** Výkaz dlaždic: prořez v % (celkem s prořezem); chybí = 10 %. */
   readonly wastePercent?: number;
+  /** Obrázek prvku; chybí = bez obrázku. */
+  readonly picture?: SchedulePicture;
+  /** Podoba; chybí = tabulka. */
+  readonly form?: ScheduleForm;
 }
 
 /** Hodnota buňky: text, číslo (v jednotce pole), nebo ano / ne. */
 export type CellValue = string | number | boolean;
 export type ScheduleRow = Readonly<Record<string, CellValue>>;
+/** Skrytá buňka řádku: id prvku, ze kterého se kreslí obrázek (zdroj s `picture` ji vyplní). */
+export const ELEMENT_CELL = '@prvek';
+/** Skrytá buňka: pořadí druhů před řazením podle značky (okna, pak balkonové dveře). */
+export const RANK_CELL = '@pořadí';
 
 export const DEFAULT_FILTER: ScheduleFilter = {
   storeyIds: [],

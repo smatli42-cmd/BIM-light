@@ -5,9 +5,8 @@ import { planePolygon, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
-import { hasSash } from '../panel-grid/types.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
-import { frameInner, frameOuter, sashInner, shapedGrid, viewedType } from './outline.ts';
+import { frameOuter, viewedType, viewRings } from './outline.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
@@ -103,16 +102,10 @@ export function fillElevation(
   const map = mapper(p, f, near.v);
   if (!map) return null;
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
-  const grid = shapedGrid(v);
-  const rings: Vec2[][] = [frameOuter(v), frameInner(v), ...grid.bars.map((b) => b.polygon)];
-  for (const sp of grid.panels)
-    if (hasSash(sp.panel.op) && p.type.frame.sash > 0 && sp.panel.fill !== 'solid')
-      rings.push(sp.polygon, sashInner(sp.polygon, p.type.frame.sash));
-    else rings.push(sp.polygon);
   const sills = opt.sills ? sillRings(p, f, outside) : [];
   const marks = viewMarks(p, { ...opt, outside }).map((k) => ({ ...k, points: k.points.map(map) }));
   const cover = polys([frameOuter(v).map(map)]);
-  const shapes = polys([...rings.map((r) => r.map(map)), ...sills]);
+  const shapes = polys([...viewRings(v).map((r) => r.map(map)), ...sills]);
   if (
     allInside(
       shapes.flatMap((s) => s.outer),

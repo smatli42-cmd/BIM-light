@@ -2,6 +2,7 @@
 // Pole popisuje zdroj; výpočet tabulky je společný pro všechny zdroje.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import type { SchedulePictureSource } from './picture.ts';
 import type { CellValue, ScheduleDef, ScheduleRow } from './types.ts';
 
 export interface ScheduleField {
@@ -29,6 +30,8 @@ export interface ScheduleSourceDef {
   readonly defaultGroupBy?: readonly string[];
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
   rows(model: Model, def: ScheduleDef): ScheduleRow[];
+  /** Obrázek prvku ve výkazu; chybí = zdroj obrázky nemá. */
+  readonly picture?: SchedulePictureSource;
   /** Texty, které jdou s tabulkou všude (okno, výkres, CSV) a nejdou smazat. */
   notes?(model: Model): readonly string[];
   /** Hodnoty jednotlivých prvků podle id, bez filtru (popiska prvku); chybí = zdroj je po prvcích nedává. */
@@ -41,6 +44,12 @@ export const text = (key: string, label: string): ScheduleField => ({
   unit: '',
   decimals: 0,
   sum: false,
+});
+
+/** Text, který se na výkrese zalomí na šířku `wrapMm`. */
+export const long = (key: string, label: string, wrapMm: number): ScheduleField => ({
+  ...text(key, label),
+  wrapMm,
 });
 
 export const num = (

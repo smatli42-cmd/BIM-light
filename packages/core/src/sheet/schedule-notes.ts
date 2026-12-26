@@ -13,7 +13,7 @@ export function drawNotes(
   top: number,
   look: SheetLook,
   id: Id,
-): { mask: Primitive; texts: Primitive[] } {
+): { mask: Primitive; texts: Primitive[]; height: number } {
   const h = look.g.valueHeight;
   const step = h * 1.7;
   const lines = notes.flatMap((t) => wrap(t, h, width));
@@ -37,5 +37,6 @@ export function drawNotes(
   return {
     mask: { kind: 'fill', polygon, color: MASK_COLOR, transparency: 0, source: { role: SYMBOL_MASK_ROLE, elementId: id } },
     texts,
+    height: top - bottom,
   };
 } // prettier-ignore

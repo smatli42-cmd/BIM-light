@@ -1,5 +1,6 @@
 export * from './types.ts';
 export * from './fields.ts';
+export * from './picture.ts';
 export * from './quantities.ts';
 export * from './compute.ts';
 export * from './table.ts';

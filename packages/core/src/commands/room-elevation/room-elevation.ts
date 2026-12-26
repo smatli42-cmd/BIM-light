@@ -13,6 +13,7 @@ import type { Detail } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
 import { roomOf } from '../room/room.ts';
+import { drawingStyleId } from '../../style/drawing-style.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -44,16 +45,6 @@ function faceOf(
   const panel = elevationPanels(m, roomOf(m, roomId), face, 1)[0];
   if (!panel) fail('invalid', `Stěna ${p.wallId} (${p.side}) neohraničuje místnost ${roomId}`);
   return { face, mark: panel.mark };
-}
-
-/**
- * Výchozí styl: výkres obkladu potřebuje spárořez, tedy aspoň střední podrobnost – styl prvního půdorysu,
- * je-li hrubý (Studie), tak první styl se střední podrobností (Projekt).
- */
-function defaultStyle(m: Model): Id {
-  const first = Object.values(m.views)[0]?.styleId ?? '';
-  if (m.display.styles[first]?.detail !== 'coarse') return first;
-  return Object.values(m.display.styles).find((s) => s.detail === 'medium')?.id ?? first;
 }
 
 /** Výchozí název; další výkres téže místnosti dostane „(2)“, „(3)“… (VO4: víc samostatných výkresů). */
@@ -91,7 +82,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
     const room = roomOf(model, p.roomId);
     checkScale(p.scale);
     const { face, mark } = faceOf(model, room.id, p);
-    const styleId = p.styleId ?? defaultStyle(model);
+    const styleId = p.styleId ?? drawingStyleId(model);
     styleOf(model, styleId);
     const label = [room.number, room.name].filter(Boolean).join(' ') || 'Místnost';
     const e: RoomElevation = {

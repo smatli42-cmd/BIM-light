@@ -95,9 +95,9 @@ describe(`${P}: popiska oken a dveří z typu`, () => {
 
   it(`${P}/4: výkaz oken nabídne pole Označení a ukáže O01, dveře i Průchod`, () => {
     const { f } = house();
-    const table = (openings: string, fields: string[]) => {
+    const table = (source: string, fields: string[]) => {
       const [id] = f.run('schedule.create', {
-        ...{ source: 'windows', name: openings, itemize: true, fields },
+        ...{ source, name: source, itemize: true, fields },
       }) as [Id];
       return JSON.stringify(computeSchedule(f.model, f.model.schedules[id]!));
     };

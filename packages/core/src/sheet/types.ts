@@ -17,9 +17,24 @@ export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = [
   'view3d',
 ];
 
+/**
+ * Výkaz na papíře: tabulka se láme do sloupců vedle sebe, karty do řad. `from`–`to` = které sloupce (řady) na tento
+ * list patří, od nuly; `to` je první, který už ne, null = až do konce (přibylé řádky se tak neztratí).
+ */
+export interface ScheduleLayout {
+  /** Nejvyšší sloupec tabulky (mm papíru); chybí = neláme se. */
+  readonly columnHeight?: number;
+  /** Kolik karet je v řadě; chybí = výchozí počet. */
+  readonly perRow?: number;
+  readonly from?: number;
+  readonly to?: number | null;
+}
+
 export interface SheetSource {
   readonly kind: SheetSourceKind;
   readonly id: Id;
+  /** Jen výkaz: jak se láme a která jeho část na list patří; chybí = celý v jednom kuse. */
+  readonly layout?: ScheduleLayout;
 }
 
 /** Kresba na výkrese: bod pohledu `anchor` (mm v souřadnicích jeho kresby) leží na papíře v bodě `at` (mm). */

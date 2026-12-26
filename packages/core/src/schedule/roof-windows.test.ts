@@ -28,8 +28,8 @@ describe(N, () => {
     expect(rows.find((r) => r.cells['code'] === '114/118')?.cells['control']).toBe('klika dole');
   });
 
-  it(`${N}: Výpis oken a dveří obsahuje i střešní okna (druh „střešní“)`, () => {
-    const rows = items(WINDOWS_SCHEDULE);
+  it(`${N}: Výpis oken obsahuje i střešní okna (druh „střešní“)`, () => {
+    const rows = items({ ...WINDOWS_SCHEDULE, fields: ['mark', 'kind'] });
     expect(rows.filter((r) => r.cells['kind'] === 'střešní')).toHaveLength(4);
   });
 });
