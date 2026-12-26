@@ -12,6 +12,8 @@ import { cabinetSetHandle } from './handle.ts';
 import { cabinetSetGlazing } from './glazing.ts';
 import { frontStyleCreate, frontStyleDelete, frontStyleUpdate } from './front-style.ts';
 import { cabinetSetFrontStyle } from './front-style-set.ts';
+import { cabinetSetFrontLook } from './front-look.ts';
+import { cabinetSetDrawerHeight } from './drawer-height.ts';
 import {
   cabinetAddFitting,
   cabinetRemoveFitting,
@@ -106,6 +108,7 @@ export const CABINET_COMMANDS = [
   cabinetFromTemplate,
   cabinetSetGlazing,
   cabinetSetFrontStyle,
+  cabinetSetFrontLook,
   frontStyleCreate,
   frontStyleUpdate,
   frontStyleDelete,
@@ -124,6 +127,7 @@ export const CABINET_COMMANDS = [
   cabinetMergeFront,
   cabinetSetFront,
   cabinetSetFrontSize,
+  cabinetSetDrawerHeight,
   cabinetSetBoardOutline,
   cabinetEditBoardOutline,
   cabinetApplyBoardOutline,

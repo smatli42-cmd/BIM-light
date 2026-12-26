@@ -1,6 +1,8 @@
 // Kolečka nebo nožky pod dno skříně místo soklu (docs/maketa-menu-nabytku.md 3.1, etapa 3): sokl zmizí, korpus se zvedne
 // o výšku koleček a horní hrana skříně zůstane, kde byla. Jeden příkaz a jeden krok Zpět.
 import { bottomBoard, UNDERSIDE_HEIGHT, undersideOf, type UndersideKind } from '../../board-job/underside.ts';
+import { UNDER_INSET } from '../../cabinet/fittings.ts';
+import type { Cabinet } from '../../cabinet/types.ts';
 import { onSharedPlinth } from '../../furniture-assembly/plinth-legs.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -8,7 +10,7 @@ import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { cabinetSetCorpus, cabinetUpdate } from './edit.ts';
 import { cabinetAddFitting, cabinetRemoveFitting } from './fittings.ts';
-import { cabinetOf, corpusOf, GROUP } from './shared.ts';
+import { cabinetOf, corpusOf, GROUP, putCabinet } from './shared.ts';
 import { keepInPlace } from './underside-keep.ts';
 
 const KINDS = ['caster', 'foot', 'none'] as const;
@@ -17,6 +19,32 @@ interface UndersideIn {
   kind: (typeof KINDS)[number];
   height?: number;
   count?: number;
+  front?: number;
+  rear?: number;
+  side?: number;
+}
+
+const INSET = (from: string) =>
+  S.number(`osa kolečka nebo nožky od ${from} dna (mm), výchozí ${UNDER_INSET}`, {
+    minimum: 10,
+    maximum: 600,
+  });
+
+/** Odstupy od hran dna: zadané, jinak dosavadní. */
+function withInset(before: Cabinet, model: Model, p: UndersideIn): Model {
+  const c = cabinetOf(model, p.cabinetId);
+  const was = undersideOf(before);
+  const at = { front: p.front ?? was?.front, rear: p.rear ?? was?.rear, side: p.side ?? was?.side };
+  const now = undersideOf(c);
+  if (!now || (at.front ?? at.rear ?? at.side) === undefined) return model;
+  const inset = { left: at.side, right: at.side, bottom: at.front, top: at.rear };
+  const own = Object.fromEntries(
+    Object.entries(inset).flatMap(([k, v]) =>
+      v === undefined || v === UNDER_INSET ? [] : [[k, Math.round(v)]],
+    ),
+  );
+  const fittings = c.fittings?.map((f) => (f.id === now.fittingId ? { ...f, inset: own } : f));
+  return Object.keys(own).length && fittings ? putCabinet(model, { ...c, fittings }) : model;
 }
 
 /** Korpus bez soklu zvednutý o `lift`; horní hrana skříně stojí. */
@@ -46,6 +74,9 @@ export const cabinetSetUnderside = defineCommand<UndersideIn>({
       kind: S.enumOf(KINDS, 'caster = kolečka, foot = nožky, none = bez nich'),
       height: S.number('výška pod dnem (mm), výchozí kolečko 75, nožka 100', { minimum: 10, maximum: 500 }),
       count: S.number('počet: 4 v rozích, 6 i uprostřed', { minimum: 1, maximum: 6 }),
+      front: INSET('předku'),
+      rear: INSET('zad'),
+      side: INSET('boku (vlevo i vpravo)'),
     },
     ['cabinetId', 'kind'],
   ),
@@ -66,6 +97,7 @@ export const cabinetSetUnderside = defineCommand<UndersideIn>({
     if (p.kind === 'none') return { model: m };
     const host = bottomBoard(cabinetOf(m, cabinetId))?.id ?? fail('invalid', 'Skříň nemá dno');
     const count = p.count ?? was?.count ?? 4;
-    return cabinetAddFitting.run(m, { cabinetId, kind, host, height, count }, ctx);
+    const r = cabinetAddFitting.run(m, { cabinetId, kind, host, height, count }, ctx);
+    return { ...r, model: withInset(cabinetOf(model, cabinetId), r.model, p) };
   },
 });

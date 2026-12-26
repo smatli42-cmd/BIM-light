@@ -88,6 +88,9 @@ function withBack(c: Cabinet, back: boolean | undefined): Cabinet {
   return { ...c, removed: back ? rest : [...rest, 'back'] };
 }
 
+/** Ustoupený sokl má z nastavení nožek jen odsazení. */
+const onlySetback = (l: object) => Object.keys(l).every((k) => k === 'setback');
+
 export const cabinetSetCorpus = defineCommand<SetCorpus>({
   name: 'cabinet.setCorpus',
   label: 'Rozměry skříně',
@@ -121,11 +124,15 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     // Dolištování se doplní po stranách (fillers: { left } nechá pravé a horní).
     const fillers = p.fillers && { ...box.fillers, ...p.fillers };
     // Nožky se doplní po polích (legs: { count } nechá ostatní); bez soklu dostanou výchozí výšku.
-    if (p.legs && (p.plinthStyle ?? box.plinthStyle) !== 'legs')
+    const style = p.plinthStyle ?? box.plinthStyle ?? 'recessed';
+    if (p.legs && style !== 'legs' && !(style === 'recessed' && onlySetback(p.legs)))
       fail('invalid', 'Nožky (legs) má jen skříň na nožkách – zadej i plinthStyle: legs');
-    const legs = p.legs && { ...box.legs, ...p.legs };
+    // Jiný druh soklu začíná s výchozím odsazením.
+    const own = style === (box.plinthStyle ?? 'recessed') ? box.legs : undefined;
+    const legs = p.legs ? { ...own, ...p.legs } : own;
     const plinth = p.plinth ?? (p.plinthStyle === 'legs' && !box.plinth ? LEG_HEIGHT : box.plinth);
-    const corpus = corpusFrom({ ...box, ...p, plinth, ...(fillers && { fillers }), ...(legs && { legs }) });
+    const { legs: _was, ...rest } = box;
+    const corpus = corpusFrom({ ...rest, ...p, plinth, ...(fillers && { fillers }), ...(legs && { legs }) });
     checkCorpus(corpus, c.roles);
     // Jiný počet polic / dvířek / závěs nahradí přihrádky jednou; stejné číslo dělení nezruší.
     const differs = (k: 'shelves' | 'doors' | 'hinge') => p[k] !== undefined && p[k] !== box[k];

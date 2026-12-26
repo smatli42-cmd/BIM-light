@@ -91,11 +91,12 @@ export function generateBoards(
   const wings = sl ? slidingWings(base, sl) : [];
   const front = face ? face.boards : lay.panels.flatMap((x) => fronts(inner, x.path, x.panel, fr(x)));
   // Předsazený sokl: líc podle čel nad soklem (STAV-nabytek 83); boky pak případně stojí na soklu.
-  // Na nožkách: lišta za lícem čel o zapuštění (navrh-nozky S2), líc čel = plinthFace.
+  // Na nožkách: lišta za lícem čel o zapuštění (navrh-nozky S2), líc čel = plinthFace; stejně ustoupený sokl se zadaným
+  // odsazením (maketa-menu-nabytku, Sokl a nohy › Ustoupení).
   const ctx: Ctx =
     p.plinthStyle === 'flush'
       ? { ...base, plinthY: plinthFace(base, front) }
-      : p.plinthStyle === 'legs'
+      : p.plinthStyle === 'legs' || p.legs?.setback !== undefined
         ? { ...base, plinthY: legsFace(base, front, wings) }
         : base;
   return [

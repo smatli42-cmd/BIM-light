@@ -103,6 +103,7 @@ function merged(f: CabinetFitting, p: Fields & Record<string, unknown>): Cabinet
     const v = p[k] === undefined ? f[k] : p[k];
     if (typeof v === 'number') out[k] = Math.round(v);
   }
+  if (f.inset) out.inset = f.inset;
   const side = p.side === undefined ? f.side : p.side;
   if (side) out.side = side;
   return out as unknown as CabinetFitting;

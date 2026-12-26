@@ -23,6 +23,7 @@ import { S } from '../schema.ts';
 import { newSection } from '../section/shape.ts';
 import { putSection } from '../section/section.ts';
 import { defineCommand, fail } from '../types.ts';
+import { drawingSections } from '../../cabinet/drawing-refs.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
 
 interface Ctx {
@@ -196,18 +197,37 @@ export const cabinetCreateDrawingViews = defineCommand<DrawingIn>({
   },
 });
 
-export const cabinetSetViewChains = defineCommand<{ sectionId: Id; chains: boolean }>({
+function withChains(m: Model, sectionId: Id, chains: boolean): Model {
+  const s = m.sections[sectionId] ?? fail('not-found', 'Řez / pohled neexistuje');
+  const { cabinetChains: _old, ...rest } = s;
+  return putSection(m, chains ? { ...rest, cabinetChains: true } : rest);
+}
+
+export const cabinetSetViewChains = defineCommand<{
+  sectionId?: Id;
+  cabinetId?: Id;
+  chains: boolean;
+}>({
   name: 'cabinet.setViewChains',
   label: 'Kóty skříní po dílcích',
   description:
     'Vlastnost pohledu / řezu: chains = automatické kóty skříní i po dílcích (řetěz dílců a řetěz čel s „1/n“ ' +
-    'u stejného dělení); false = jen hlavní kóty (výchozí, rozhodnutí uživatele 2026-12-11).',
+    'u stejného dělení); false = jen hlavní kóty (výchozí, rozhodnutí uživatele 2026-12-11). Místo sectionId jde ' +
+    'zadat cabinetId: pohled a řezy výkresu této skříně (chybí-li, založí se jako cabinet.createDrawingViews).',
   group: GROUP,
-  params: S.object({ sectionId: S.id, chains: { type: 'boolean' } }, ['sectionId', 'chains']),
-  run(model, { sectionId, chains }) {
-    const s = model.sections[sectionId];
-    if (!s) fail('not-found', 'Řez / pohled neexistuje');
-    const { cabinetChains: _old, ...rest } = s;
-    return { model: putSection(model, chains ? { ...rest, cabinetChains: true } : rest) };
+  params: S.object(
+    {
+      sectionId: { ...S.id, description: 'pohled nebo řez' },
+      cabinetId: { ...S.id, description: 'skříň: všechny pohledy a řezy jejího výkresu' },
+      chains: { type: 'boolean' },
+    },
+    ['chains'],
+  ),
+  run(model, { sectionId, cabinetId, chains }, ctx) {
+    if (!!sectionId === !!cabinetId) fail('invalid-params', 'Zadej sectionId, nebo cabinetId');
+    if (sectionId) return { model: withChains(model, sectionId, chains) };
+    const made = cabinetCreateDrawingViews.run(model, { cabinetId: cabinetId as Id }, ctx);
+    const ids = drawingSections(made.model, cabinetOf(made.model, cabinetId as Id));
+    return { ...made, model: ids.reduce((m, id) => withChains(m, id, chains), made.model) };
   },
 });

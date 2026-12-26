@@ -1,6 +1,7 @@
 // Dotaz na přihrádky skříně (navrh-editor-skrine 2.3, E2): cesty, obdélníky ve světlosti korpusu (na čele),
 // obsah a velikost – stejná data, ze kterých editor kreslí přihrádky a kóty (základ 15).
 import { drawerCount } from '../cabinet/drawers.ts';
+import { drawerFaceHeights, frontFields } from '../cabinet/front-fields.ts';
 import { cabinetRails } from '../cabinet/rails.ts';
 import { laidSpaces } from '../cabinet/spaces.ts';
 import type { CabinetSpace, SpaceNode } from '../cabinet/types.ts';
@@ -19,7 +20,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
   description:
     'Přihrádky skříně cabinetId: spaces (path = cesta pro cabinet.setSpace / splitSpace / setSpaceSize, ' +
     'x0 / x1 / z0 / z1 = světlost v pohledu na čelo v lokální soustavě skříně, width / height světlost, ' +
-    'shelves, pullOuts = výsuvné police, front, hinge, drawers = počet zásuvek, drawerHeights = poměry výšek čel (null = stejné), overlay = druh pantu, handle = úchytka {kind, length} nebo null, rails = šatní tyče [{id, kind fixed / pullout, z = osa od spodku skříně, floor = nad podlahou, length}], fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
+    'shelves, pullOuts = výsuvné police, front, hinge, drawers = počet zásuvek, drawerHeights = poměry výšek čel (null = stejné), drawerFaces = výšky čel zásuvek v mm odspodu (mění cabinet.setDrawerHeight), overlay = druh pantu, handle = úchytka {kind, length} nebo null, rails = šatní tyče [{id, kind fixed / pullout, z = osa od spodku skříně, floor = nad podlahou, length}], fixed = pevná velikost v dělení, nebo rovnoměrná) a splits (dělení: path, ' +
     'dir cols / rows, frontOnly = jen čelo).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, ['cabinetId']),
@@ -28,6 +29,11 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
     const root = spacesOf(c);
     const { spaces, splits } = laidSpaces(c);
     const rails = cabinetRails(c);
+    const all = frontFields(c);
+    const faces = (path: readonly number[]) => {
+      const f = all.find((x) => !x.fronts && x.path.join() === path.join());
+      return f ? drawerFaceHeights(f) : [];
+    };
     const fixed = (path: readonly number[]) => {
       if (!path.length) return false;
       const parent = nodeAt<CabinetSpace>(root, path.slice(0, -1)) as GridSplit<CabinetSpace>;
@@ -48,6 +54,7 @@ export const cabinetSpaces = defineQuery<{ cabinetId: string }, unknown>({
         hinge: panel.hinge ?? null,
         drawers: panel.front === 'drawers' ? drawerCount(panel) : 0,
         drawerHeights: panel.drawerHeights ?? null,
+        drawerFaces: faces(path),
         overlay: panel.overlay ?? 'full',
         handle: panel.handle ?? null,
         rails: rails

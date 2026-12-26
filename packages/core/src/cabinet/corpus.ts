@@ -157,7 +157,7 @@ export function plinth({ p, t, y0, plinthY }: Ctx): Omit<Board, 'id'>[] {
       gen: 'plinth',
       orientation: 'front',
       x: s,
-      y: y0,
+      y: Math.max(y0, plinthY ?? y0),
       z: 0,
       length: p.width - 2 * s,
       width: p.plinth,

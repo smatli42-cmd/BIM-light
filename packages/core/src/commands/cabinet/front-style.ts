@@ -6,6 +6,7 @@ import {
   frontStyleTemplate,
   frontStyleFieldCount,
 } from '../../cabinet/front-style.ts';
+import { withoutFrontStyle } from '../../cabinet/front-style-strip.ts';
 import type { FrontStyle, FrontStyleSpec } from '../../cabinet/front-style-types.ts';
 import type { Id } from '../../ids/index.ts';
 import { uniqueName } from '../../model/unique-name.ts';
@@ -147,20 +148,27 @@ export function frontStyleUsers(m: Model, id: Id): Id[] {
   ].map((x) => x.id);
 }
 
-export const frontStyleDelete = defineCommand<{ styleId: Id }>({
+export const frontStyleDelete = defineCommand<{ styleId: Id; detach?: boolean }>({
   name: 'frontStyle.delete',
   label: 'Smazat styl čela',
   description:
-    'Smaže styl čela; nejde, dokud ho má přiřazený nějaká skříň (cabinet.setFrontStyle styleId null).',
+    'Smaže styl čela. Má-li ho přiřazený nějaká skříň, nejde to; s detach: true ho smaže a jejím čelům dá hladké.',
   group: GROUP,
-  examples: [{ styleId: '<id stylu>' }],
-  params: S.object({ styleId: S.id }, ['styleId']),
+  examples: [{ styleId: '<id stylu>' }, { styleId: '<id stylu>', detach: true }],
+  params: S.object(
+    {
+      styleId: S.id,
+      detach: { type: 'boolean', description: 'true = čela, která styl mají, dostanou hladké' },
+    },
+    ['styleId'],
+  ),
   run(model, p) {
     const s = styleOf(model, p.styleId);
     const users = frontStyleUsers(model, s.id);
     const names = users.map((id) => model.cabinets[id]?.name ?? model.cabinetTypes[id]?.name ?? id);
-    if (users.length) fail('invalid', `Styl čela „${s.name}“ používá ${names.join(', ')} – nejde smazat`);
+    if (users.length && !p.detach)
+      fail('invalid', `Styl čela „${s.name}“ používá ${names.join(', ')} – nejde smazat`);
     const { [s.id]: _gone, ...rest } = model.frontStyles;
-    return { model: { ...model, frontStyles: rest } };
+    return { model: { ...withoutFrontStyle(model, s.id, users), frontStyles: rest } };
   },
 });

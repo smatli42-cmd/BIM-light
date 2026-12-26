@@ -155,13 +155,17 @@ function clipBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
   return pts.slice(0, Math.min(n, pts.length)).map(([x, z]) => at(x, z));
 }
 
-/** Kolečka / nožky pod deskou (dno kontejneru): 4 v rozích 40 mm od hran, 6 = i uprostřed předku a zadku. */
+/** Výchozí osa kolečka a nožky od hran dna. */
+export const UNDER_INSET = 40;
+
+/** Kolečka / nožky pod deskou (dno kontejneru): 4 v rozích (`inset` od hran), 6 = i uprostřed předku a zadku. */
 function underBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
   const n = Math.max(1, Math.round(f.count ?? 4));
   const h = f.height ?? (f.kind === 'caster' ? 75 : 100);
-  const e = 40;
-  const xs = [k.x + e, k.x + k.dx - e, k.x + k.dx / 2];
-  const ys = [k.y + e, k.y + k.dy - e];
+  const e = (v: number | undefined, room: number) => Math.min(v ?? UNDER_INSET, room / 2);
+  const at = f.inset ?? {};
+  const xs = [k.x + e(at.left, k.dx), k.x + k.dx - e(at.right, k.dx), k.x + k.dx / 2];
+  const ys = [k.y + e(at.bottom, k.dy), k.y + k.dy - e(at.top, k.dy)];
   const pts: [number, number][] = [
     [xs[0] ?? 0, ys[0] ?? 0],
     [xs[1] ?? 0, ys[0] ?? 0],

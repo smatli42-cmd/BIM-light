@@ -116,6 +116,10 @@ function legsFrom(l: LegsInput | undefined): CorpusLegs | undefined {
   return own.length ? (Object.fromEntries(own) as CorpusLegs) : undefined;
 }
 
+/** Ustoupený sokl drží z nožek jen své odsazení za líc čel; chybí = v líci korpusu. */
+const recessedBy = (p: CorpusInput): CorpusLegs | undefined =>
+  p.plinthStyle !== 'flush' && p.legs?.setback !== undefined ? { setback: p.legs.setback } : undefined;
+
 /** Jen kladné šířky dolištování; žádná = bez dolištování. */
 export function fillersOf(f: CabinetFillers | undefined): CabinetFillers | undefined {
   if (!f) return undefined;
@@ -128,7 +132,7 @@ const withFillers = (f: CabinetFillers | undefined) => (f ? { fillers: f } : {})
 /** Parametry korpusu z parametrů příkazu (výchozí hodnoty doplněné). */
 export function corpusFrom(p: CorpusInput): CorpusParams {
   const doors = p.doors ?? 0;
-  const legs = p.plinthStyle === 'legs' ? legsFrom(p.legs) : undefined;
+  const legs = p.plinthStyle === 'legs' ? legsFrom(p.legs) : recessedBy(p);
   if (doors !== 0 && doors !== 1 && doors !== 2) fail('invalid-params', 'doors: 0, 1 nebo 2');
   return {
     width: p.width,

@@ -63,6 +63,8 @@ export { faceEdgeTree, isFaceBoard } from './front-edge.ts';
 export * from './front-grid.ts';
 export * from './front-checks.ts';
 export { facesFromSpaces } from './front-copy.ts';
+export * from './front-fields.ts';
+export { drawingSections } from './drawing-refs.ts';
 export * from './palette.ts';
 export * from './editor-drag.ts';
 export * from './editor-drag-step.ts';

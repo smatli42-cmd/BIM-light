@@ -1,6 +1,5 @@
 // Soklová lišta skříně na nožkách (navrh-nozky 3.6): zapuštění za líc čel, tloušťka a klipy. Zkratka za
 // cabinet.setCorpus › legs, aby AI a panel nemusely znát celé nastavení nožek.
-import { isLegs } from '../../cabinet/legs.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -13,8 +12,8 @@ export const cabinetSetPlinth = defineCommand<
   name: 'cabinet.setPlinth',
   label: 'Soklová lišta skříně',
   description:
-    'Soklová lišta skříně na nožkách (plinthStyle legs): setback = líc lišty za lícem čel, thickness = ' +
-    'tloušťka, clips = počet klipů. Druh a výšku soklu mění cabinet.setCorpus, celou sestavu ' +
+    'Soklová lišta skříně: setback = líc soklu za lícem čel (sokl na nožkách i ustoupený), thickness = ' +
+    'tloušťka lišty a clips = počet klipů jen na nožkách (plinthStyle legs). Druh a výšku soklu mění cabinet.setCorpus, celou sestavu ' +
     'assembly.setPlinthStyle, zapuštění společného soklu assembly.updateSharedPart › overhang.',
   group: GROUP,
   examples: [{ cabinetId: 'CABINET_1', setback: 60 }],
@@ -29,8 +28,11 @@ export const cabinetSetPlinth = defineCommand<
   ),
   run(model, { cabinetId, ...legs }, ctx) {
     const c = corpusOf(model, cabinetId);
-    if (!isLegs(c.corpus))
-      fail('invalid', `${c.name} nestojí na nožkách – druh soklu změní cabinet.setCorpus plinthStyle legs`);
+    if (!c.corpus?.plinth || c.corpus.plinthStyle === 'flush')
+      fail(
+        'invalid',
+        `${c.name} nemá ustoupený sokl ani nožky – druh soklu změní cabinet.setCorpus › plinthStyle`,
+      );
     return cabinetSetCorpus.run(model, { cabinetId, legs }, ctx);
   },
 });
