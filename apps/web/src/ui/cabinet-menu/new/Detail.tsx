@@ -18,7 +18,7 @@ import {
 import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
 import { Check, More, Num } from '../../cabinet-panel/fields.tsx';
-import { NewItemInfo } from '../../item/NewItemInfo.tsx';
+import { NewItemInfo, NewSeating } from '../../item/NewItemInfo.tsx';
 import { FurniturePreview } from '../../library/furniture/FurniturePreview.tsx';
 import { Act, Note, Section } from '../parts.tsx';
 import { Pic } from '../Pic.tsx';
@@ -154,7 +154,7 @@ export function PieceDetail({ s, x }: { s: Session; x: Piece & { source: PieceSo
   );
 }
 
-/** Židle, křeslo a předmět: míry kusu předem; typ, natočení a osazení jako dosud. */
+/** Židle, křeslo a předmět: míry kusu předem; typ, natočení a šablona jako dosud. */
 export function ItemDetail({ s }: { s: Session }) {
   const d = itemDefaults(s);
   const source = sourceOf(s.model, d.template);
@@ -175,8 +175,9 @@ export function ItemDetail({ s }: { s: Session }) {
           on={(v) => setItemParams(s, v)}
         />
       </Section>
+      <NewSeating s={s} />
       <Note>Míry jde změnit hned i potom. Klik vloží kus zadní hranou k bodu.</Note>
-      <More label="Typ, natočení, osazení a šablona" testid="cm-new-item-more">
+      <More label="Typ, natočení a šablona" testid="cm-new-item-more">
         <NewItemInfo s={s} />
       </More>
     </>

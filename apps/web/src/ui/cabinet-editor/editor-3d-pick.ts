@@ -16,7 +16,6 @@ import { useRef } from 'preact/hooks';
 import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
 import { pickDim, pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { pickBoard } from '../../session/cabinet-board.ts';
-import { flag } from '../../flags.ts';
 import { placeClick } from '../../interaction/item-placer.ts';
 import type { Session } from '../../session/session.ts';
 import type { Viewer } from '../../view3d/viewer.ts';
@@ -39,7 +38,7 @@ function partAt3d(s: Session, v: Viewer, c: Cabinet, x: number, y: number): stri
     if (ids.has(id) || isLegId(id)) return id;
     const part = partPickId(id);
     if (part) return part;
-    const it = flag('nabytek-menu') ? s.model.items[id] : undefined;
+    const it = s.model.items[id];
     const pick = it && itemPickId(s.model, it);
     if (pick) return pick;
   }

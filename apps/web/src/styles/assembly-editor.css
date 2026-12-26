@@ -130,36 +130,6 @@
   font-weight: 700;
 }
 /* Panel sestavy: řádky kusů a dílů (značka tučně, název, ×). */
-.asm-gi {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 8px;
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-.asm-gi:hover {
-  background: var(--hover);
-}
-.asm-gi.on {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.asm-gi > span {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.asm-det {
-  padding: 8px 10px;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-.asm-det-h {
-  font-weight: 700;
-  color: var(--ink);
-}
 .asm-name {
   margin: 4px 10px 8px;
 }
@@ -193,24 +163,6 @@
   color: var(--accent-ink);
 }
 /* Detail společného dílu (maketa s3): záhlaví s délkou vpravo, pole po dvou / třech; živé pole během tahu. */
-.asm-det-shared {
-  display: grid;
-  gap: 0.5rem;
-  color: var(--ink);
-}
-.asm-det-shared .asm-det-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-.asm-det-shared .asm-det-h span {
-  color: var(--muted);
-  font-weight: 400;
-}
-.asm-det-shared .cp-num > span:first-child {
-  color: var(--muted);
-}
 .asm-live .cp-i {
   border-color: var(--accent);
   color: var(--accent);
@@ -263,17 +215,6 @@
 .cab-r7-panel .cm.asm-cm {
   height: auto;
   padding: 0.6rem 0;
-}
-.cab-r7-panel .cm.asm-soft {
-  gap: 1rem;
-  padding: 0.8rem 1.1rem;
-}
-.cab-r7-panel .cm.asm-soft > .cm-ukaz {
-  margin: 0;
-}
-.cab-r7-panel .cm.asm-soft > h2 {
-  font-size: var(--fs-lg);
-  font-weight: 600;
 }
 
 /* Nabídka spojit kusy kolem mezery do sestavy (nad řadou kusů). */

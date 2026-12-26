@@ -2,13 +2,13 @@
 // přepínačem e4e: u vybraných skříní nápověda do editoru (deska příkazem), klik do přesahu ji vybere, pole v info boxu.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, clickPx, dragPx, px, run, temps } from './helpers.ts';
-import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
+import { addGroup, frontPoint, openFlag } from './nabytek-helpers.ts';
 
-/** Vybraná deska → Seskupit a upravit v editoru (S3: pole desky jsou jen v menu desky editoru sestavy); otevře sekci. */
+/** Vybraná deska → Seskupit a upravit v editoru (S3: pole desky jsou jen v editoru sestavy); výřezy mají svou stránku. */
 async function worktopMenu(page: Page, section: 'size' | 'cutouts') {
   await page.getByTestId('worktop-editor-open').click();
-  await expect(page.getByTestId('worktop-menu')).toBeVisible();
-  await page.getByTestId(`worktop-sec-${section}`).click();
+  await expect(page.getByTestId('worktop-thickness')).toBeVisible();
+  if (section === 'cutouts') await page.getByTestId('cm-set-vyrezy').click();
 }
 
 test('STAV-nabytek E4e 6: Pracovní deska z vybraných skříní, výběr v přesahu, tloušťka v info boxu', async ({
@@ -117,16 +117,12 @@ test('STAV-nabytek E4e náhled 3: poloha madla v editoru skříně – vodorovn�
   await run(page, 'cabinet.fromTemplate', { cabinetId: id, template: 'kitchen-base' });
   await clickAt(page, 300, 300);
   await page.getByTestId('cabinet-open-editor').click();
-  const win = page.getByTestId('window');
   const main = page.getByTestId('cab-editor-main');
   await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(10);
+  await addGroup(page, 'uchytky');
   const door = await frontPoint(page, 500, 400);
   await page.mouse.click(door.x, door.y);
-  await group(page, 'vzhled');
-  await expand(page, 'cp-look-more');
-  await expect(win.getByTestId('handle-place')).toBeVisible();
-  await win.getByTestId('handle-orient').selectOption('horizontal');
-  await win.getByTestId('handle-place-at').selectOption('top');
+  await page.getByTestId('cm-fn-uchNah').click();
   const handle = () =>
     page.evaluate((cid) => {
       const sp = window.__bim!.model().cabinets[cid]!.spaces;

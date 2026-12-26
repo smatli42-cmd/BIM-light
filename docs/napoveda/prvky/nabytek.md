@@ -3,7 +3,7 @@ id: nabytek
 nazev: Nábytek na míru (skříň)
 oddil: Prvky stavby
 poradi: 44
-nastroje: [cabinet]
+nastroje: [newFurniture]
 skupiny: [Nábytek]
 ---
 **Skříň** je prvek nábytku na míru (atyp). Skládá se z **dílců** – obdélníkových desek s **rolí** (bok, dno,
@@ -16,16 +16,16 @@ u štítové stěny a velká skříň pod šikminou podkroví.
 
 ## Jak kreslit
 
-1. Nástroj **Skříň** v paletě vlevo; v info boxu nastav šířku, výšku, hloubku, sokl, počet polic a dvířek
-   (0, 1 nebo 2) a označení atypu (např. *A14*).
-2. Klikni do půdorysu. U stěny (do 80 cm od líce) se skříň sama natočí zády ke stěně a bod kliku je střed její
-   šířky; jinde stojí rovně. Skříň se přichytí bokem k jiné skříni (Alt přichytávání vypne).
-3. Pomůcka **korpus** z rozměrů vytvoří dílce: boky na podlahu, dno nad soklem, strop, záda mezi boky, sokl,
+1. V paletě vlevo klikni na **Nábytek**. Panel ukáže přehled *Nový kus nábytku* s obrázky: skříně, stoly, sezení, pulty
+   a sestavy. Vyber obrázek a uprav míry ([podrobně](napoveda:nabytek-panel)). *Prázdný korpus* je skříň bez polic a dvířek.
+2. Klikni do půdorysu. U stěny (do 80 cm od líce) se skříň sama natočí zády ke stěně; jinde stojí rovně. Přichytí se
+   bokem k jiné skříni (Alt přichytávání vypne). Hned se otevře její editor.
+3. **Korpus** z rozměrů má dílce: boky na podlahu, dno nad soklem, strop, záda mezi boky, sokl,
    rovnoměrně rozložené police a dvířka (dvoukřídlá se spárou 3 mm).
 
 ## Lavice, pult, volná deska a police
 
-Nabídka **Nábytek › Skříně** má i kusy, které nejsou skříň. Vyzkoušej ve scéně
+Přehled *Nový kus nábytku* má i kusy, které nejsou skříň. Vyzkoušej ve scéně
 [Lavice a pult](ukazka:lavice-pult).
 
 - **Lavice** – skříňka s čalouněným sedákem a opěrákem, sed 450 mm i s pěnou. Skříňka je otevřená, se zásuvkami nebo
@@ -37,22 +37,19 @@ Nabídka **Nábytek › Skříně** má i kusy, které nejsou skříň. Vyzkouš
 Při změně šířky, hloubky nebo výšky se sedák, opěrák i desky pultu přepočítají se skříňkou. AI: „udělej lavici 1600
 s opěrákem“ (`cabinet.createFromTemplate`, úprava `cabinet.setKit`, míry `cabinet.kit`).
 
-**Doplňky na bok:** háčky, věšáková lišta, zrcadlo a polička jdou na bok, příčku i záda z obou stran – přes AI
+**Doplňky na bok:** háčky, věšáková lišta, zrcadlo a polička jdou na bok, příčku i záda z obou stran: v editoru *Přidat › Doplňky*, nebo přes AI
 (`cabinet.addFitting` se stranou `side`, `cabinet.addAccessory`): „na pravý bok skříně dej zvenku tři háčky“. Když
 doplněk naráží do police, stěny nebo sousední skříně, kontrola to ohlásí.
 
 ## Úpravy
 
-- Info box vybrané skříně: označení, název, natočení, výška nad podlažím; změna rozměrů korpusu skříň
-  **přestaví znovu** (ruční úpravy dílců se zatím nezachovají).
-- **Role:** materiál, dekor, hrana a tloušťka pro všechny dílce role najednou (výchozí LTD bílá 18 mm,
-  dvířka LTD dub).
-- **Dílce:** klikni na dílec v seznamu a uprav jeho rozměry, polohu, natočení, roli, materiál (vlastní nebo
-  „podle role“) a u dvířek stranu závěsů.
-- **Úchopy dílce:** dílec zvolený v seznamu se v půdorysu zvýrazní a dostane úchopy – tažením středu hrany
-  změníš jeho délku nebo šířku (protější hrana stojí), tažením středu ho posuneš. Tloušťku a výšku měň v poli.
-- **Přidat dílec** vloží polici přes vnitřní šířku v půlce výšky (pak ji uprav); **Smazat dílec** ji odebere.
-  Tak vznikne i nepravidelná konstrukce – příčka, police navíc, dolištování.
+- **V editoru** (dvojklik na skříň) mají všechny úpravy obrázek nebo pole: *Přidat* vkládá věci, *Nastavit* mění celý kus,
+  nebo to, co je v kresbě vybrané. Popis je na stránce [Panel Přidat a Nastavit](napoveda:nabytek-panel).
+- **V info boxu** vybrané skříně v půdorysu jsou označení, název, natočení, výška, rozměry, role a seznam dílců.
+- **Rozměry skříně:** *Nastavit* bez výběru – šířka, výška a hloubka. Ručně upravené dílce drží zámek a posunou se s ní.
+- **Materiály:** *Nastavit › Materiály* – dekory, tloušťky a hrany korpusu, čel, zad a soklu najednou.
+- **Dílec:** klikni na něj v kresbě; *Nastavit* ukáže rozměry, polohu, dekor, otvory, tvar hran, název a roli. V kresbě má
+  úchopy na středech hran.
 - Přesun, kopie, otočení a zrcadlení jako u ostatních prvků; zrcadlení prohodí závěsy dvířek. U vybrané
   skříně se ukážou dočasné kóty k nejbližším stěnám a sousedům ([jak na ně](napoveda:predmety)).
 - **Přichytávání:** při tažení se skříň přichytí zády nebo bokem k líci stěny a k jiné skříni – bok k boku,
@@ -107,28 +104,14 @@ vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14*
 
 ## Editor skříně
 
-**Nabídka Nábytek** (tlačítko v horní liště, jako načtené rodiny v Revitu): nahoře hledání a **Vytvořit
-novou skříň**, pod tím druhy nábytku po kategoriích – Skříně šatní, Kuchyňské spodní, Kuchyňské horní,
-Komody, Police a Vlastní (židle a stoly přijdou později). V kategoriích jsou vestavěné šablony (s obrázkem)
-i skříně z knihovny projektu; klik položku vloží do počátku aktivního podlaží (jde i v prázdném projektu)
-a otevře editor. Hledání nedbá na diakritiku („botnik“ najde Botník).
-
-**Nová skříň od nuly:** *Vytvořit novou skříň* otevře editor s **úvodním formulářem** vpravo – šířka,
-výška, hloubka, tloušťka desek, sokl (ano / ne a výška) a záda. Změna pole se hned ukáže v pohledech;
-*Vytvořit* formulář zavře (celé založení je jeden krok Zpět), *Zrušit* skříň zahodí.
-
-**Knihovna skříní:** skříň uložíš v editoru položkou **Další ▾ › Uložit do knihovny** – pojmenuj ji a vyber
-kategorii; pak je v nabídce Nábytek v té kategorii (× ji z knihovny smaže). Uložené skříně jsou typy skříní
-projektu – přenáší je šablona i *Převzít nastavení* (část Typy skříní).
+**Knihovna skříní:** skříň uložíš v editoru tlačítkem *Uložit do knihovny…* nebo *Nastavit › Uložit do knihovny*. Uložené
+kusy jsou v přehledu *Nový kus nábytku*, záložka Sestavy; přenáší je šablona i *Převzít nastavení* (část Typy skříní).
 
 Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
-se otevře jako **záložka pracovního okna**: vlevo **paleta** (Vnitřek, Čela, Dílce; trojúhelník = klik ukáže
-příbuzné nástroje), vedle **panel skříně** místo Vlastností, uprostřed velká kresba a vpravo malé **čelo**,
-**řez**, **půdorys** a **3D** – klik na malý pohled ho prohodí s velkým (u malého 3D krátký klik, tažení otáčí).
-Řádek skupiny panelu má malou skříň a souhrn, otevřená je jedna; modré je to, co mění. Číslo potvrdí Enter
-nebo odchod z pole, Esc ho vrátí. Skupina *Vnitřek* ukáže skříň bez dvířek, klik na přihrádku jinde otevře
-*Čela*. Méně častá nastavení schová **Upřesnit** (světlost přihrádky, tyče, spotřebič, poloha úchytky,
-prosklení), zvláštní věci řádek **Podrobnosti**. Upozornění (rozpětí polic, čela) jsou nahoře v panelu. Velké 3D
+se otevře jako **záložka pracovního okna**: vlevo paleta zkratek a **panel Přidat a Nastavit** místo Vlastností, uprostřed
+velká kresba a vpravo malé **čelo**, **řez**, **půdorys** a **3D** – klik na malý pohled ho prohodí s velkým (u malého 3D
+krátký klik, tažení otáčí). Číslo potvrdí Enter nebo odchod z pole, Esc ho vrátí. Skupina *Vnitřek* ukáže skříň bez
+dvířek, *Čela* a *Vzhled čel* s nimi. Upozornění (rozpětí polic, čela) jsou nahoře v panelu. Velké 3D
 má **režim zobrazení** jako 3D okno projektu (Materiály, Bílý model, Čárový, Skryté hrany, Skica). Klik do
 kresby vybere přihrádku, další klik na totéž místo dílec – pak panel ukáže jeho rozměry, roli a dekor.
 Nabídka **Další ▾** v záhlaví má knihovnu, legendu, 3D, obnovu a seznam dílců. Editor je jen jiný pohled na
@@ -138,30 +121,25 @@ záložce. Řez jde vybranou přihrádkou, dokud ho v půdorysu neposuneš.
 ### Přihrádky
 
 **Přihrádka** je vnitřní prostor korpusu mezi deskami. Skříň nedělíš po deskách, ale po přihrádkách – desky
-vzniknou samy. Nová skříň z nástroje Skříň je **prázdný korpus**; police, dvířka a zásuvky přidáš v editoru. Klik do přihrádky na čele ji vybere (zmodrá), **Tab** vybere nadřazené dělení (až celou
-skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu skříně:
+vzniknou samy. Klik do přihrádky na čele ji vybere (zmodrá), **Tab** vybere nadřazené dělení (až celou
+skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu:
 
-- **Obsah** – čelo (otevřená, dvířka, pár dvířek, výplň, **zásuvky**), závěs dvířek, počet nastavitelných
-  polic nebo zásuvek. Zásuvka = čelo + korpus zásuvky (bočnice, dno, záda) na výsuvu 13 mm od boku.
+- **Čela** – otevřená, dvířka vlevo nebo vpravo, pár dvířek, výplň, **zásuvky** a jejich počet. Počet
+  nastavitelných polic je v *Nastavit*. Zásuvka = čelo + korpus zásuvky (bočnice, dno, záda) na výsuvu 13 mm od boku.
 - **Pant** čela: *naložený* (výchozí, čelo zvenku přes bok; na příčce sdílené s dalším čelem k ose),
   *polonaložený* (každé čelo přes polovinu boku i příčky), *vložený* (čelo uvnitř korpusu mezi boky,
-  spára 3 mm). Pant jde nastavit i v panelu vybraného dvířka nebo čela zásuvky.
-- **Rozdělit** *Svisle* (příčka) nebo *Vodorovně* (pevná police) na zadaný počet dílů (výchozí 2);
-  vodorovné díly začnou bez polic, zásuvky se mezi ně rozdělí (tři na 2 + 1). Přepínač *Rozdělit jen dvířka* (vlevo od
-  ikon dělení) udělá jen spáru v čele – třeba dvoje dvířka nad sebou – a uvnitř nepřibude police ani
-  příčka. *Sloučit* dělení zruší. Nejdřív vyber přihrádku klikem do kresby. Totéž je v panelu ve skupině
-  *Vnitřek* pod *Rozdělit přihrádku deskou*: *Příčka svisle*, *Pevná police* a *Sloučit*.
-- **Velikost** – světlost přihrádky (mezi deskami). *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
+  spára 3 mm). Je ve skupině *Vzhled čel*, u vybraného čela v *Nastavit*.
+- **Rozdělit** – *Vnitřek › Příčka* nebo *Pevná police*: klikni do přihrádky na místo desky. *Víc naráz* ji rozdělí na
+  stejné díly. *Sloučit přihrádky* zruší přepážku, na kterou klikneš. *Rozdělit jen dvířka* udělá jen spáru v čele – třeba
+  dvoje dvířka nad sebou – a uvnitř nepřibude police ani příčka.
+- **Světlé rozměry** v *Nastavit* – šířka a výška mezi deskami. *Rovnoměrná* přihrádka si dělí zbytek s ostatními,
   *Srovnat na stejné* udělá všechny díly dělení stejné.
 
-**Výběr a paleta.** Klik vybere přihrádku nebo dílec v kterémkoli pohledu; další klik na stejné místo
-projde dílce pod kurzorem, **Ctrl** (nebo Shift) přidá další část. Nástroje palety působí na výběr (nic
-nevybráno = celá skříň): příčka / vodorovné dělení, sloučit, srovnat, police, dvířka vlevo / vpravo,
-dvířka (křídla), zásuvky, tyč, výplň, otevřená, pant, úchytky, **kóta**, smazat (i klávesou Delete) a zámek.
-Vkládá se **po jedné**: klik přidá jednu věc (polici, příčku, křídlo, zásuvku, tyč, úchytku, lištu), **Shift +
-klik** jednu ubere. Ikona *Dvířka* přidá křídlo – bez čela → dvířka → pár.
+**Výběr.** Klik vybere přihrádku nebo dílec v kterémkoli pohledu; další klik na stejné místo
+projde dílce pod kurzorem, **Ctrl** (nebo Shift) přidá další část. Panel pak nabídne jen to, co k vybrané věci patří.
+Vkládá se **po jedné**: jeden klik je jedna deska, police nebo tyč. Smaže ji koš v panelu nebo Delete.
 
-**Úchytky** jsou kování přihrádky, ne dílec: ikony *madlo* (další klik = další rozteč 96 – 320 mm),
+**Úchytky** jsou kování přihrádky, ne dílec: ve skupině *Úchytky* je *madlo* (rozteč 96 – 320 mm),
 *knoflík*, *úchytková lišta* po horní hraně čela, *tlačný otvírač* a *bez úchytky*. Madlo dvířek je svisle
 40 mm od hrany na straně úchytky – u spodní skříňky nahoře, u horní dole, u vysoké ve výšce 1050 mm; na
 zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu dílců jako řádky kování (K1, K2…).
@@ -179,14 +157,14 @@ obrys a plné profily, střední a jemná všechny díly; v půdorysu je kován�
 jde v nastavení zobrazení, položky *Skutečné tvary kování a profilů* a *Kování a dutiny profilů*.
 Ukázka [skutečné tvary](ukazka:tvary-profilu).
 
-**Šatní tyč** (ikona s ramínkem) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
-osa 60 mm pod horní deskou, uprostřed hloubky. Shift + klik ji odebere; v seznamu dílců je délka tyče.
+**Šatní tyč** (*Vnitřek*) je kování přihrádky: oválná tyč 30 × 15 mm přes celou světlou šířku,
+osa 60 mm pod horní deskou, uprostřed hloubky. V seznamu dílců je délka tyče.
 Tyč jde vybrat klikem v čele, řezu i půdorysu (opakovaný klik projde části pod kurzorem), Delete ji
 odebere, Ctrl+Z vrátí.
 
-**Dekor** vybereš v paletě na konci lišty (bílá, šedá, antracit, černá, buk, dub, ořech – zjednodušeně
-jedna barva, hned i ve 3D). Rozbalovací pole určí, na co: *Výběr* (vybrané dílce, bez výběru celá skříň),
-*Čela* (dvířka a čela zásuvek), *Role* (všechny dílce role vybraného dílce) nebo *Skříň*. Dekor role nebo
+**Dekor** (bílá, šedá, antracit, černá, buk, dub, ořech – zjednodušeně jedna barva, hned i ve 3D) dáš celé skříni v
+*Nastavit › Materiály*, klikáním na dílce nástrojem *Obarvit klikáním*, nebo vybranému dílci v *Dekory z knihovny*, kde
+zvolíš, na co platí: *Výběr*, *Čela*, *Role* nebo *Skříň*. Dekor role nebo
 skříně zruší vlastní dekor jejích dílců; zrcadlo a sklo nechá *Skříň* beze změny. Materiál se do projektu načte z knihovny sám.
 
 **Tah na čele:** chyť příčku nebo pevnou polici a táhni – světlost přihrádky se mění a kóty se hned
@@ -197,7 +175,7 @@ přichycení modrý čtvereček s popiskem a tečkované vodítko. **Číslo** n
 ve směru tahu (Backspace maže znak, Enter potvrdí), **Alt** = bez přichycení (po 1 mm), **Esc** tah zruší,
 Ctrl+Z vrátí celý tah.
 
-**Šablona** (ikona na konci lišty) nabídne obrázky: skříň s dvířky, šatní skříň (tyč + police),
+**Šablony a atypy** (skupina v *Přidat*) nabídnou obrázky: skříň s dvířky, šatní skříň (tyč + police),
 podkrovní, kuchyňská spodní a horní (spodek 1450 mm nad podlahou), komoda se zásuvkami. Šablona nastaví
 rozměry a rozdělení přihrádek; poloha skříně zůstane a vše jde pak změnit (Ctrl+Z vrátí celou šablonu).
 
@@ -208,14 +186,14 @@ Položka **3D projektu** vrátí zavřené. 3D samotné skříně dáš do velk�
 **Kóty skříně** se kreslí samy jen hlavní, v celých mm: na čele celková šířka a výška, v řezu a půdorysu
 celková hloubka. Ostatní (světlosti, čela, úchytky) si okótuješ sám řetězovou kótou. Klik na číslo kótu
 vybere, Delete smaže – smazaná zůstane smazaná i po změně skříně; klik na vybranou kótu otevře políčko
-a nové číslo změní rozměr skříně. Ikona *Obnovit automatické kóty* vrátí smazané. Jsou to položky kresby
+a nové číslo změní rozměr skříně. *Nastavit › Kóty a výkres › Obnovit kóty* vrátí smazané. Jsou to položky kresby
 „Kóty skříně“ – ve stylu je jde vypnout i v řezech projektu (výchozí jen v jemné podrobnosti).
 
 **Smazané dílce** (dvířka, police, zásuvka, záda, sokl…) zůstanou smazané při každé přestavbě – po
-rozdělení, sloučení, přidání polic i změně rozměrů. Vrátí je ikona **Obnovit smazané dílce**, nebo nový
+rozdělení, sloučení, přidání polic i změně rozměrů. Vrátí je *Nastavit › Zámky a smazané díly*, nebo nový
 obsah přihrádky téhož druhu (třeba nová dvířka v přihrádce).
 
-**Sokl** má tři druhy (skupina *Sokl* panelu nebo klik na sokl v editoru); kuchyňský sokl s lištou je
+**Sokl** má víc druhů (skupina *Sokl a nohy*); kuchyňský sokl s lištou je
 [Sokl na nožkách](napoveda:sokl-na-nozkach). *Zapuštěný* (výchozí) stojí mezi boky v rovině za čely. *Předsazený*
 vede přes celou šířku skříně: u naložených a polonaložených dvířek má líc v líci dvířek (zakryje spodek
 boků), u vložených dvířek nebo bez dvířek v líci korpusu – boky pak stojí na soklu. Při různých čelech
@@ -224,28 +202,26 @@ Projeví se v pohledu, řezu, půdorysu, 3D i v legendě (délka soklu). Se změ
 prodlouží (i ručně upravený); natočení se u soklu nenastavuje.
 
 **Dolištování** = lišty v líci čel, které vyplní mezeru mezi skříní a stěnou (vlevo, vpravo – od podlahy
-po vršek) a stropem (nahoře – přes celou šířku). Šířky lišt zadáš v panelu skříně (skupina *Lišty*,
-0 = bez lišty), nebo je změří program – bok ke stěně nebo sousední skříni do 300 mm, vršek ke stropu
-místnosti: ikona **Dolištování** v paletě dotáhne po jedné liště (vlevo, vpravo, nahoře; Shift + klik poslední
-ubere), tlačítko *Dotáhnout ke stěně a stropu* v panelu všechny strany naráz. Lišty jsou v kresbě, 3D
+po vršek) a stropem (nahoře – přes celou šířku). Zapneš je a šířku zadáš ve skupině *Lišty a šikmina*
+(druhý klik lištu odebere), nebo je změří program – bok ke stěně nebo sousední skříni do 300 mm, vršek ke stropu
+místnosti: *Dotáhnout ke stěnám* natáhne všechny strany naráz. Lišty jsou v kresbě, 3D
 i v legendě dílců (role dolištování); hlavní kóty dál ukazují rozměr korpusu.
 
 **Zdvojená deska** = dvě desky těsně vedle sebe, typicky dvě skříně v jednom korpusu, každá s vlastním
-bokem. Příčku nebo pevnou polici vyber a ikonou *Zdvojit* ji zdvoj (další klik vrátí jednu desku) –
+bokem. Příčku nebo pevnou polici vyber a obrázkem *Zdvojená příčka* ji zdvoj (další klik vrátí jednu desku) –
 zdvojení je jen tato výslovná akce, dělení vždy vloží jednu desku. Mezi deskami je nulová spára, *Mezera mezi deskami* ve vlastnostech vybrané desky ji změní.
 Kresba i legenda (obě desky) počítají s oběma deskami. Dvířka každé skříně končí na své desce:
 naložená na polovině zdvojení, polonaložená v půlce své desky, vložená u jejího líce.
 
-**Police pevná a nastavitelná.** *Nastavitelná police* (ikona Police) leží na kolících v řadě děr po 32 mm:
-klik přidá jednu, **Shift + klik** jednu ubere; v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
-nahoru a dolů – skáče po 32 mm (Alt = volně), kóty se během tahu schovají. *Pevná police* (ikona s plnou
-deskou) je konstrukční, drží korpus a dělí přihrádku na dvě (jedna nastavitelná se stane pevnou); Shift +
-klik ji ubere. V legendě dílců jsou pevné a nastavitelné police zvlášť, kolíky (4 na polici) mezi kováním.
+**Police pevná a nastavitelná.** *Nastavitelná police* leží na kolících v řadě děr po 32 mm;
+v pohledu má pod konci kroužky kolíků a na čele ji jde táhnout myší
+nahoru a dolů – skáče po 32 mm (Alt = volně), kóty se během tahu schovají. *Pevná police*
+je konstrukční, drží korpus a dělí přihrádku na dvě (jedna nastavitelná se stane pevnou). V legendě dílců jsou pevné a nastavitelné police zvlášť, kolíky (4 na polici) mezi kováním.
 
-**Legenda dílců** (tlačítko v záhlaví editoru) otevře výkaz „Legenda dílců nábytku“ – po skupinách dílců
+**Legenda dílců** (*Nastavit › Kóty a výkres* nebo Další ▾) otevře výkaz „Legenda dílců nábytku“ – po skupinách dílců
 (korpus a záda, dvířka a čela, sokl a dolištování, police, korpusy zásuvek, kování), s materiálem, tloušťkou,
 dekorem, hranou, počtem a plochou. Je to obyčejný výkaz (Obsah → Výkazy): sloupce a seskupení jde změnit,
-zdroj „Dílce nábytku“ dá i seznam dílců po kusech; na výkres atypu se položí s výkresovými listy.
+zdroj „Dílce nábytku“ dá i seznam dílců po kusech.
 
 **3D v editoru:** vpravo pod půdorysem je malý 3D pohled skříně (otáčení myší, zaškrtávátko *otevřít
 dvířka*); do velkého okna ho dá klik na malé 3D (tažení otáčí). Prostřední tlačítko myši
@@ -254,16 +230,16 @@ posouvá pohled v každém okně editoru, kolečko přibližuje ve velkém.
 **Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
 a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
 
-**Řetězová kóta:** ikona Kóta, pak klikej body za sebou (přichytí se k rohu nebo hraně dílce). Od druhého
+**Řetězová kóta:** *Nastavit › Kóty a výkres › Kóta*, pak klikej body za sebou (přichytí se k rohu nebo hraně dílce). Od druhého
 bodu nese kurzor kótovací čáru; klik mimo dílce nebo **Enter** ji usadí – i libovolně daleko mimo skříň.
 Kóta patří pohledu skříně a pohne se s ní; kótovací čáru jde později přetáhnout myší, u vybrané kóty
 (klik na číslo) i jednotlivé body za kroužky. Delete smaže, Esc nástroj ukončí.
 
 Kolem čela jsou hlavní **kóty** – celá šířka a výška; **klik na číslo** otevře políčko a nový rozměr
-skříně potvrdíš Enterem. Světlost přihrádky změníš ve vlastnostech přihrádky (Velikost). Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
+skříně potvrdíš Enterem. Světlost přihrádky změníš v *Nastavit* přihrádky. Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
 dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; při změně rozměrů skříně se posune a natáhne s ní
-(ruční odchylka zůstane). Ikona zámku dílec zamkne úplně – stojí i při změně rozměrů. *Zrušit ruční
-úpravu* ho vrátí přihrádce. Ukázka:
+(ruční odchylka zůstane). Tlačítko *Zamknout* dílec zamkne úplně – stojí i při změně rozměrů, *Odemknout*
+ho vrátí přihrádce. Ukázka:
 [Editor skříně](ukazka:editor-skrine).
 
 ## Atyp: řídicí kóty, tah hran a Na plochu
@@ -282,8 +258,8 @@ jednotlivé dílce volně, jak to potřebuje výrobce atypu.
 - **Tvorba kóty** – nástroj Kóta ukazuje značku přichycení s popiskem (roh, střed hrany, hrana, i otvoru),
   obrys dílce nebo otvoru a zvýrazněnou hranu, ke které se bod váže. Vybraná kóta zvýrazní hrany svých
   konců. Kótu vybereš klikem na kótovací čáru, **Delete** ji smaže.
-- **Vybrat a Esc** – nástroj (Kóta, Na plochu) zůstává zapnutý, dokud ho nevypne **Esc** nebo ikona
-  **Vybrat** (šipka) na začátku lišty; Esc platí i po kliknutí do lišty.
+- **Vybrat a Esc** – nástroj (Kóta, Na plochu) zůstává zapnutý, dokud ho nevypne **Esc** nebo druhý klik
+  na jeho obrázek; Esc platí i po kliknutí do panelu.
 - **Přitažené dílce** – police, která končí na líci příčky (boku, dna), jde s ním: posuneš-li příčku
   myší, číslem kóty nebo tahem, police se prodlouží nebo zkrátí a mezera nevznikne. Hýbe se jen hrana
   přitažená k líci; dílec kratší než 50 mm program odmítne hláškou. Jedna akce = jeden krok Zpět.
@@ -295,7 +271,7 @@ jednotlivé dílce volně, jak to potřebuje výrobce atypu.
 - **Tah hrany** – vybraný dílec má úchopy na středech hran (v čele, řezu i půdorysu). Tah mění jen tu hranu;
   hrana se přichytí na líc jiného dílce, popisek ukazuje délku dílce. Alt = bez přichycení po 1 mm, číslo
   během tahu = posun o přesnou délku, Esc zruší (`cabinet.setBoardEdge`).
-- **Na plochu** – tlačítko v liště otevře nabídku: *Rozdělit dílec* (klik na dílec ho rozdělí v místě
+- **Na plochu** – skupina *Desky a tvary*: *Rozdělit desku* (klik na dílec ho rozdělí v místě
   kurzoru, Shift druhým směrem; `cabinet.splitBoard`), *Otvor nebo výřez* (výřez 100 × 60 v místě kliku,
   rozměr pak v info boxu; jen v pohledu, kde dílec leží v rovině) a *Přidat desku k ploše* (klik na bok
   přidá polici až k nejbližší příčce, klik na dno příčku; bez protějšku 400 mm; `cabinet.addBoardAt`).
@@ -305,42 +281,42 @@ jednotlivé dílce volně, jak to potřebuje výrobce atypu.
 
 Ukázka [atyp A2](ukazka:atyp-a2).
 
-- **Šatní tyče** – přihrádka může mít víc tyčí. Vyber přihrádku a v panelu *Šatní tyče* přidej **pevnou**
+- **Šatní tyče** – přihrádka může mít víc tyčí. Ve skupině *Vnitřek* přidej **pevnou**
   (oválná přes šířku přihrádky; další se přidá 900 mm pod nejnižší) nebo **výsuvnou** (kování kolmo
   k čelu pod horní deskou, délka podle hloubky po 50 mm, 250–550). Výška osy se ukládá od spodku skříně,
   panel vybrané tyče ji ukáže i **nad podlahou**. Výšku změníš tahem tyče v čele nebo řezu (po 10 mm,
   přichytí se k 1 000 / 1 700 / 2 000 nad podlahou, Alt po 1 mm), číslem v panelu nebo **řídicí kótou**
   k ose tyče (`cabinet.setRails`). V seznamu dílců je pevná tyč s délkou a 2 držáky, výsuvná zvlášť.
-- **Tvar tyče** – tyč se kreslí skutečným průřezem: výchozí ovál 30 × 15, nebo profil vybraný v panelu tyče
-  (*Profil*, *Upravit profil…*), i kruh, jekl s dutinou nebo nesouměrný tvar. V řezu editoru je profil otočený
+- **Tvar tyče** – tyč se kreslí skutečným průřezem: výchozí ovál 30 × 15, nebo řez vybraný obrázkem v *Nastavit* tyče
+  (*Vlastní* ho otevře v Editoru 2D), i kruh, jekl s dutinou nebo nesouměrný tvar. V řezu editoru je profil otočený
   jako v editoru profilů (čelo vlevo, záda vpravo). Úprava profilu se hned projeví ve všech skříních. Na koncích
   jsou držáky, výsuvná tyč má lištu a pod ní vodicí tyč. Ukázka: šatna A23.
-- **Nezávislá čela** – bez výběru dílce zaškrtni *Čela nezávisle na přihrádkách*: dnešní čela se zkopírují
+- **Nezávislá čela** – *Čela › Čelo nezávislé*: dnešní čela se zkopírují
   do vlastní mřížky čel (jako v Polyboardu) a dál se mění zvlášť – vnitřek skříně se nehne. Vyber dvířka:
   čelo (dvířka, pár, zásuvky, výplň, otevřené), pant, druh pantu, úchytka, prosklení, šířka, **Rozdělit
   vedle sebe / nad sebou** a **Sloučit**. Tah hrany dvířek nebo kóta k ní posune spáru mezi čely, soused se
   zmenší (`cabinet.setFrontsIndependent`, `splitFront`, `setFront`, `setFrontSize`).
 - **Hlášky** – nesoulad s vnitřkem se nezakazuje, jen ohlásí: pant bez boku nebo příčky za hranou závěsu
   („pant na příčce chybí“), dvířka přes příčku, zásuvky přes dvě přihrádky (výsuv podle přihrádky, kterou
-  čelo víc překrývá). Odškrtnutí přepínače se zeptá – ruční dělení čel se ztratí.
+  čelo víc překrývá). Druhý klik vrátí čela podle přihrádek – ruční dělení se ztratí, vrátí ho Zpět.
 
 ## Atyp: tvarované dílce, profil hrany a lišty
 
 Ukázka [atyp A3b](ukazka:a3b).
 
-- **Dílec z obrysu** – vyber dílec a v panelu *Tvar dílce* klikni **Upravit obrys…**: obrys desky se otevře
+- **Dílec z obrysu** – vyber dílec a v *Nastavit › Tvar a hrany* klikni na vlastní obrys: obrys desky se otevře
   v okně Editoru 2D se všemi nástroji (Zaoblit, Oříznout, oblouk, kóty, úchopy F3). Bod vložení je roh
   dílce, x po délce, y po šířce. **Hotovo** obrys zkontroluje (uzavřený, bez křížení) a uloží – řez, pohled,
   3D i seznam dílců se přepočítají; ve výpisu je obalový rozměr a poznámka „tvar dle výkresu“. **Obdélník**
   tvar zruší. Tah hrany tvarovaný dílec protáhne (posune se strana za středem).
-- **Profil hrany** – v témže panelu vyber u přímé hrany (přední, zadní…) profil z Knihovny 2D › Profily,
+- **Profil hrany** – na téže stránce vyber u přímé hrany (přední, zadní…) profil z Knihovny 2D › Profily,
   např. šablonu *Hrana R3*. V řezu je hrana zaoblená, ve výpisu „hrana: R3 (přední)“. Profil hrany je pás
   hrany: levá strana se napojí na desku, pravá je líc hrany; jiná tloušťka desky ho protáhne.
-- **Profilové dílce** – bez výběru dílce v panelu *Profilové dílce* zvol profil (šablona *Sokl tvarovaný*)
-  a strany (levý bok, čelo, pravý bok) a klikni **+ Lišta kolem skříně**: lišta jde vně skříně, v rozích
+- **Profilové dílce** – *Sokl a nohy › Profilovaný* a *Lišty a šikmina › Profil kolem*: zvol profil (šablona *Sokl
+  tvarovaný*) a strany (levý bok, čelo, pravý bok); lišta jde vně skříně, v rozích
   pokos. Ve výpisu je každý kus zvlášť s délkou na dlouhé straně pokosu (`cabinet.addProfilePart`).
-- **Lišta po křivce** (ozdobná lišta, zaoblené čelo recepce) – u lišty v panelu *Profilové dílce* zvol
-  **Rovinu dráhy** (půdorys, čelo, levý / pravý bok) a klikni **Nakreslit dráhu…**: dráha se otevře v okně
+- **Lišta po křivce** (ozdobná lišta, zaoblené čelo recepce) – *Desky a tvary › Profil po dráze*: zvol
+  **rovinu dráhy** (půdorys, čelo, levý / pravý bok) a nakresli dráhu; otevře se v okně
   Editoru 2D. Nakresli jeden navazující tah – čáry, oblouky i volnou křivku, otevřený nebo uzavřený (x doprava,
   y nahoru v pohledu na rovinu; v půdorysu y dozadu). **Hotovo** dráhu uloží. Profil se táhne kolmo k dráze:
   vpravo od směru dráhy, nahoru k divákovi roviny (v půdorysu nahoru, na čele dopředu). Po oblouku a křivce
@@ -354,9 +330,8 @@ Ukázka [atyp A3b](ukazka:a3b).
 Ukázka [pult recepce](ukazka:a3d).
 
 - **Ohýbaná deska** – svislý pás po dráze v půdorysu (rovné úseky i oblouky), např. zaoblené čelo pultu.
-  Bez výběru dílce v panelu *Ohýbané desky a lamely* zvol **Podle dílce** (pracovní deska), úsek hran
-  **Od hrany – Po hranu** a **Odsazení** (např. 25 = čelo 25 mm za hranou desky) a klikni **+ Ohýbaná deska
-  podle obrysu**. Deska pak obrys sleduje: změníš-li oblouk desky (Upravit obrys…), čelo i lamely jdou s ním.
+  *Desky a tvary › Ohýbaná deska*: zvol desku, podle které jde (pracovní deska), v obrázku její hrany
+  a **odsazení** (např. 25 = čelo 25 mm za hranou desky). Deska pak obrys sleduje: změníš-li oblouk desky (Upravit obrys…), čelo i lamely jdou s ním.
   **Nakreslit dráhu…** otevře dráhu v okně Editoru 2D (vlastní tvar; vazba na obrys se tím zruší).
 - **Kusy** – v tečných bodech se pás dělí: rovný úsek je obyčejná deska (materiál role), oblouk je ohýbaný
   kus z materiálu ohybu (**Ohyb**: ohýbaná překližka, flexi MDF, nářezy; vrstvy). Ve výpisu je u oblouku
@@ -364,7 +339,7 @@ Ukázka [pult recepce](ukazka:a3d).
   ohýbaný** = jeden ohýbaný kus po celé délce.
 - **Nejmenší poloměr** – překližka R 80, flexi MDF R 100, nářezy R 300 (orientačně, ověř vzorkem). Menší
   poloměr dá jen hlášku u desky i ve výpisu, nic se nezablokuje.
-- **Lamely** – **+ Lamely** na ohýbanou desku nebo přední líc svislého dílce, profil z Knihovny 2D (šablony
+- **Lamely** – *Desky a tvary › Latě a lamely* na ohýbanou desku nebo přední líc svislého dílce, profil z Knihovny 2D (šablony
   *Lamela 27 × 13*, *Lamela 40 × 20*, *Půlkulatá lamela 30*). Lamely stojí svisle kolmo na dráhu na černém
   filcu 9 mm; na oblouku se v pohledu samy zhustí. **Rozmístění** jako mřížka v Revitu: *pevná rozteč*
   (zbytky podle zarovnání na střed / od začátku / od konce), *pevný počet* (rozteč se dopočítá), *největší
@@ -385,7 +360,7 @@ Ukázka [pult recepce o dvou výškách](ukazka:pult-2v).
 
 - **Návštěvnická deska** – dílec téže skříně podél vybraných hran pracovní desky i po oblouku (horní líc
   1 100, hloubka 300, přesah 50). Čelo pod ní zvedni výškou ohýbané desky.
-- **Výsuvné police** – zatím přes AI: spodní police přihrádky na výsuvech (užší o výsuvy, bez kolíků).
+- **Výsuvné police** – *Vnitřek › Výsuvná police*: spodní police přihrádky na výsuvech (užší o výsuvy, bez kolíků).
   Zásuvka nad dvířky bez pevné police: rozděl jen čelo.
 - **Kování** – výpis má i závěsy dvířek (podle výšky) a páry výsuvů zásuvek a polic (podle délky).
 - **Kolize** – skříň ve stěně nebo v jiné skříni hlásí kontrola modelu; dotyk do 2 mm a horní skříňka nad
@@ -411,15 +386,13 @@ Ukázka [kuchyňská sestava se styly čel](ukazka:a3c).
 - **Styl čela** – vzhled dvířek a čel zásuvek jako položka knihovny projektu: *hladké*, *rámové* (svislé
   a vodorovné vlysy kolem výplně) nebo *celoskleněné*. Jeden styl může mít víc dvířek i zásuvek; úprava stylu
   změní všechna čela s ním (jako typ v Revitu).
-- **Jak na to** – v editoru skříně vyber přihrádku s dvířky nebo zásuvkami a v části *Styl čela* zvol styl
-  projektu nebo šablonu z knihovny (*Rámová – dub*, *Rámová na čep*, *Rámová se sklem*, *Rámová s lamelami*,
-  *Celoskleněné*). U rámového stylu nastavíš šířku svislých a vodorovných vlysů, **spoj** (pokos 45° nebo
+- **Jak na to** – v editoru skříně ve skupině *Vzhled čel* klikni na obrázek stylu (*Rámová – dub*, *Rámová na čep*, *Rámová se sklem*, *Rámová s lamelami*,
+  *Celoskleněné*); *Použít na* určí, jestli platí pro všechna čela, nebo jen vybrané. U rámového stylu nastavíš šířku svislých a vodorovných vlysů, **spoj** (pokos 45° nebo
   tupý / na čep s délkou čepu) a **výplň**: deska, sklo, nebo svislé lamely (šířka a mezera). Výplň sedí
   v drážce vlysů 8 mm.
 - **Výpis dílců** – vlys svislý a vodorovný zvlášť (u pokosu plná délka, u čepu mezi svislými + 2 × čep),
   výplň deska / sklo / lamely s rozměry. Kresba v pohledu, řezu i 3D jde ze stejného stylu.
-- **Prosklená dvířka** (část *Prosklení dvířek*) jsou dál k dispozici; styl čela je nahrazuje – přiřazení
-  stylu prosklení zruší a naopak.
+- **Prosklení bez stylu** ze starších skříní jde dál upravit u vybraných dvířek; přiřazení stylu ho zruší.
 - Výřez v rámových nebo skleněných dvířkách se odečte z výplně; přes rám ho program odmítne.
 - Styl, který čela používají, nejde smazat. Vlysy, které se do čela nevejdou, program odmítne.
 - AI: `frontStyle.create` (ze šablony nebo vlastní), `frontStyle.update`, `frontStyle.delete`,
@@ -431,7 +404,8 @@ Ukázka [kuchyňská sestava se styly čel](ukazka:a3c).
 skříněk pod sebou: jde přes celou řadu i přes mezeru na myčku a posune se se skříňkami. Výchozí tloušťka je
 38 mm a přesah vpředu 20 mm (přes čela).
 
-1. Vyber skříňky (Shift + klik) a v info boxu klikni na **Pracovní deska**.
+1. Jediná skříňka: v jejím editoru *Vestavby › Pracovní deska*. Víc skříněk: vyber je (Shift + klik), *Seskupit* do
+   sestavy, *Upravit v editoru* a tam *Pracovní deska*.
 2. Desku vybereš klikem na její hranu nebo do přesahu, případně klávesou Tab nad skříňkou.
 3. V info boxu nastavíš tloušťku, přesahy (vpředu, vzadu a na volném levém a pravém konci, v rohu L – kolmá
    řada do 1 m – se boční přesah nedává), materiál a **spoje** (vzdálenosti od levého konce v mm). Spoje dělí desku na kusy a každý
@@ -450,10 +424,8 @@ Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce 
    na stropu skříňky bez desky) a výřez udělá sám podle dílu výřez svého modelu; vanou sedne do desky.
    Posuneš-li dřez nebo skříňku pod ním, výřez jde s ním; smažeš-li ho, výřez zmizí. Rozměr výřezu dává
    model (menší než obrys – lem leží na desce), viz [Výřez z modelu](napoveda:predmety).
-2. **Ručně:** v info boxu desky nebo u dílce skříně **Přidat výřez** (obdélník uprostřed), u dílce také
-   **Výřez pro sifon** (záda, police nebo dno). *Přidat výřez* u desky: klikni pak do desky (náhled u kurzoru
-   se přichytí, klik mimo desku nic nepoloží, Esc zruší). U dílce se otevře editor skříně v pohledu, kde dílec
-   leží v rovině výkresu (záda na čele, bok v řezu, dno a police v půdorysu), a klikneš do dílce. U ručního výřezu upravíš tvar (obdélník / kruh), odstup
+2. **Ručně:** v editoru *Otvor nebo výřez* a klik do desky (náhled s mírami, Esc zruší); u pracovní desky v editoru
+   sestavy totéž. *Otvory a výřezy* vybraného dílce mají i **výřez pro sifon** (záda, police nebo dno). U ručního výřezu upravíš tvar (obdélník / kruh), odstup
    **Od přední hrany** a **Od levé hrany**, délku, šířku, zaoblení a natočení (Enter zapíše); šipky ← ↑ ↓ →
    ho posunou o rozměr z pole „o (mm)“ (↑ = dozadu od čela); ✕ ho odebere.
    **V půdorysu:** vyber desku a klikni do výřezu – ukážou se kóty od jeho hran k hranám desky; klik na
@@ -466,10 +438,9 @@ Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce 
    zkrácenou před sifon a výřez pro sifon v zádech. Délku výsuvu zásuvek nastavíš u přihrádky (250–650 mm).
    Mezi falešným čelem a zásuvkou je **pevná police** – v editoru skříně ji na čele chytíš a táhneš nahoru
    nebo dolů (Shift bez přichycení); přihrádky nad ní a pod ní se přizpůsobí. Novou pevnou polici dá
-   **Rozdělit vodorovně**, desku na libovolné místo **Přidat dílec**.
+   *Vnitřek › Pevná police*, desku na libovolné místo *Volná deska*.
 
-**Poloha úchytky:** v editoru skříně u přihrádky s madlem nebo knoflíkem nastavíš *Madlo* svisle / vodorovně,
-*Výšku* nahoře / uprostřed / dole a odsazení od boční hrany (osa svislé úchytky, výchozí 40 mm) a od horní /
+**Poloha úchytky:** ve skupině *Úchytky* zvolíš *Kde na čele* obrázkem (svisle, nahoře, uprostřed, dole) a odsazení od boční hrany (osa svislé úchytky, výchozí 40 mm) a od horní /
 dolní hrany (výchozí 60 mm). Prázdné = výchozí pravidlo (dvířka svisle u hrany, výška podle polohy skříňky).
 
 Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2, výřez podle tvaru nad pravou řadou, madlo K1.
@@ -478,20 +449,20 @@ Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2
 
 - **Korpus bez zad:** vyber v editoru záda a smaž je (Delete) – dno, strop a police se protáhnou do plné
   hloubky, bez mezery po zádech. Šablona **Korpus bez zad (regál)** je tak hned od začátku.
-- **Police:** šablony **Police nástěnná (konzole)** a **Police plovoucí** (35 mm na skrytých trnech) v nabídce
-  Nábytek › Police nebo v editoru tlačítkem Šablona. Konzole jsou dvě 100 mm od konců, další přibude od
-  rozpětí 800 mm; počet i tvar jde změnit u police (*Kování*), i na [vlastní díl](napoveda:predmety).
+- **Police:** šablony **Police nástěnná (konzole)** a **Police plovoucí** (35 mm na skrytých trnech) v přehledu
+  *Nový kus nábytku* nebo v editoru *Šablony a atypy*. Konzole jsou dvě 100 mm od konců, další přibude od
+  rozpětí 800 mm; počet i tvar jde změnit u vybrané konzole, i na [vlastní díl](napoveda:predmety).
 - **Průhyb:** je-li rozpětí police mezi podporami větší, než dovoluje tabulka (DTD 18: 800, DTD 25: 1 000,
   MDF 19: 750, masiv 20: 900, sklo 8: 600 mm), editor ukáže hlášku, např. „Police d1: rozpětí 1 100 mm, pro
   DTD 18 doporučeno do 800 mm“. Pomůže další konzole nebo silnější deska. Tabulku jde upravit (příkaz
   *Tabulka rozpětí polic*).
 - **Šatní deska na stěnu:** šablona **Šatní deska na stěnu** = obkladová deska 18 mm se zrcadlem 4 mm,
-  háčky a poličkou. Vyber desku a v panelu klikni **Přidat kování / doplněk** – háčky (počet, rozteč,
+  háčky a poličkou. Ve skupině *Doplňky* jsou háčky (počet, rozteč,
   výška), věšáková lišta, zrcadlo nebo polička. Háčky, lištu i zrcadlo táhni v pohledu na čelo: přichytí se
   na střed desky, k jejím hranám a do řady s jiným kováním, u kurzoru je odstup od kraje a výška; Alt
   přichycení vypne, Esc tah zruší.
-- **Skleněná police:** u police změň roli na *sklo* (výchozí tloušťka 8 mm, materiál Sklo).
-- **Prosklená dvířka:** vyber přihrádku s dvířky a v části *Prosklení dvířek* zvol **rám se sklem** (šířka
+- **Skleněná police:** v *Název, role, natočení* změň roli na *sklo* (výchozí tloušťka 8 mm, materiál Sklo).
+- **Prosklená dvířka:** ve *Vzhled čel* zvol **rámová se sklem** (šířka
   svislých a vodorovných vlysů zvlášť, sklo čiré / satinato / kouřové / reflexní, 4 mm) nebo **celoskleněná**
   (sklo 6 mm, závěsy na sklo). V legendě se dvířka rozpadnou na vlysy a sklo (světlost + 2 × 8 mm drážka);
   v pohledu je sklo označené šikmými čárkami (položka grafiky *Sklo nábytku*, zrcadlo *Zrcadlo*), ve 3D je
@@ -501,7 +472,7 @@ Vyzkoušej ve scéně [Předsíň s policemi](ukazka:police).
 
 ## Posuvné dveře skříně
 
-Šatní skříň s posuvnými dveřmi: v editoru skříně ve skupině **Čela › Dveře skříně** přepni *Otvíravá dvířka* na **Posuvné dveře**.
+Šatní skříň s posuvnými dveřmi: v editoru skříně **Čela › Posuvné dveře**, *Nasadit na skříň*.
 
 - **Křídla:** 2 – 6, stejně široká, každé přesahuje sousední o 30 mm. Střídají se na zadní a přední koleji,
   u lichého počtu je prostřední vpředu. Úzké křídlo (pod 300 mm) program odmítne.

@@ -8,6 +8,7 @@ import { Num } from '../cabinet-panel/fields.tsx';
 import type { MenuCtx } from './ctx.ts';
 import { Fixed } from './fixed.tsx';
 import { FnTile } from './groups/look.tsx';
+import { isBar, profileItems, ProfileTiles } from './groups/profile-tiles.tsx';
 import { Act, Grid, Note, Section, Tile } from './parts.tsx';
 
 /** Řezy z knihovny: šablona (null = výchozí ovál bez profilu), název, míra a obrázek. */
@@ -73,6 +74,27 @@ function Sections({ x, r }: { x: MenuCtx; r: CabinetRail }) {
           run={() => draw(x, r)}
         />
       </Grid>
+      {r.profile && (
+        <div class="cm-tlac">
+          <Act testid="cm-rail-edit" run={() => r.profile && editProfile(x.s, r.profile.id)}>
+            Upravit v Editoru 2D
+          </Act>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** Další profily projektu, které jdou na tyč (třeba vlastní řez z jiné skříně). */
+function OwnSections({ x, r }: { x: MenuCtx; r: CabinetRail }) {
+  const listed = new Set(SECTIONS.map(([t]) => t));
+  const list = profileItems(x.s.model, isBar).filter(
+    (p) => p.own && !listed.has(x.s.model.profiles[p.key]?.source?.itemId ?? ''),
+  );
+  if (!list.length) return null;
+  return (
+    <Section title="Profily v projektu">
+      <ProfileTiles list={list} now={r.profile?.id} on={(p) => void change(x, r, { ...p })} />
     </Section>
   );
 }
@@ -118,6 +140,7 @@ export function SetRail({ x }: { x: MenuCtx }) {
   return (
     <div class="cm-dnes" data-testid="cm-set-rail">
       {r.kind === 'fixed' && <Sections x={x} r={r} />}
+      {r.kind === 'fixed' && <OwnSections x={x} r={r} />}
       <Section title="Druh">
         <Grid>
           <FnTile id="tyc" on={r.kind === 'fixed'} run={() => kind('fixed')} />

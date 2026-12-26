@@ -6,6 +6,12 @@ import { openFlag } from './nabytek-helpers.ts';
 
 const T = 'A5d akceptační list';
 
+/** Skupina záložky Přidat a v ní řádek kusu nebo společného dílu. */
+async function pickRow(page: Page, group: 'kusy' | 'spolecne', mark: string) {
+  await page.getByTestId(`cm-group-${group}`).click();
+  await page.getByTestId(`asm-row-${mark}`).click();
+}
+
 async function open(page: Page) {
   await openFlag(page, '&ukazka=editor-sestavy');
   const at = await page.evaluate(() => {
@@ -23,7 +29,7 @@ async function open(page: Page) {
   });
   await page.mouse.click(at.page.x, at.page.y);
   await page.getByTestId('assembly-editor-open').click();
-  await expect(page.getByTestId('asm-title')).toContainText(`${at.mark} Kuchyňská linka`);
+  await expect(page.getByTestId('cm-title')).toHaveText('Kuchyňská linka');
   const shared = () => page.evaluate((id) => window.__bim!.model().cabinets![id]!.shared!, at.plinth);
   return { ...at, shared };
 }
@@ -38,8 +44,8 @@ test(`${T} 1, 2: info box › Upravit v editoru otevře záložku sestavy s čel
 
 test(`${T} 6: tah konce soklu v půdorysu, číslo + Enter = odsazení, jeden krok Zpět`, async ({ page }) => {
   const { mark, shared } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
-  await expect(page.getByTestId('asm-detail-shared')).toBeVisible();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
+  await expect(page.getByTestId('shared-from')).toBeVisible();
   await page.getByTestId('asm-small-plan').click();
   const grip = page.getByTestId('asm-grip-start');
   const b = (await grip.boundingBox())!;
@@ -59,10 +65,11 @@ test(`${T} 6: tah konce soklu v půdorysu, číslo + Enter = odsazení, jeden kr
 
 test(`${T} 4: dvojklik na kus otevře jeho editor, Zpět do sestavy vrátí editor sestavy`, async ({ page }) => {
   const { mark } = await open(page);
+  await page.getByTestId('cm-group-kusy').click();
   await page.getByTestId(`asm-row-${mark}.2`).dblclick();
   await expect(page.getByTestId('cab-editor-back')).toBeVisible();
   await page.getByTestId('cab-editor-back').click();
-  await expect(page.getByTestId('asm-title')).toBeVisible();
+  await expect(page.getByTestId('cm-title')).toBeVisible();
 });
 
 test(`${T} 6: tah konce soklu i v hlavním půdorysu (úchop, číslo + Enter, jeden krok Zpět)`, async ({
@@ -93,7 +100,7 @@ test(`${T} 6 + připomínka (úchop klikem): klik na úchop, pustit, posunout, �
   page,
 }) => {
   const { mark, shared } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   await page.getByTestId('asm-small-plan').click();
   const b = (await page.getByTestId('asm-grip-start').boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
@@ -128,7 +135,7 @@ test(`${T} + připomínka (sokl): úchop na čele soklu – klik, posunout, 30 +
   page,
 }) => {
   const { mark, shared } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   await page.getByTestId('asm-small-plan').click();
   const b = (await page.getByTestId('asm-grip-setback').boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
@@ -141,7 +148,7 @@ test(`${T} + připomínka (sokl): úchop na čele soklu – klik, posunout, 30 +
 
 test(`${T} + připomínka (sokl): hloubka vratek v panelu zkrátí boční vratky`, async ({ page }) => {
   const { mark, shared } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   const f = page.getByTestId('shared-depth');
   await f.fill('300');
   await f.press('Enter');
@@ -152,7 +159,7 @@ test(`${T} + připomínka (kóta dílu): klik na číslo dočasné kóty, nová 
   page,
 }) => {
   const { mark, shared } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   await page.getByTestId('asm-small-plan').click();
   await expect(page.getByTestId('asm-tdim-setback')).toHaveText('0');
   const start = page.getByTestId('asm-tdim-start');
@@ -177,7 +184,7 @@ test(`${T} + připomínka 2 (kóta dílu): přidaný díl má dočasné kóty a 
     const a = Object.values(window.__bim!.model().furnitureAssemblies)[0]!;
     window.__bim!.run('assembly.addSharedPart', { assemblyId: a.id, kind: 'topCover', row: 'lower' });
   });
-  await page.getByTestId(`asm-row-${mark}.S4`).click();
+  await pickRow(page, 'spolecne', `${mark}.S4`);
   await expect(page.getByTestId('asm-stage-front')).toBeVisible();
   await expect(page.getByTestId('asm-grip-start')).toBeVisible();
   const start = page.getByTestId('asm-tdim-start');
@@ -201,7 +208,7 @@ test(`${T} + připomínka 3 (kóta dílu): v půdorysu leží dočasné kóty so
   page,
 }) => {
   const { mark } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   await page.getByTestId('asm-small-plan').click();
   const g = (await page.getByTestId('asm-grip-start').boundingBox())!;
   const d = (await page.getByTestId('asm-tdim-start').boundingBox())!;
@@ -212,7 +219,7 @@ test(`${T} + připomínka (zoom): kolečko v okně editoru přiblíží, prostř
   page,
 }) => {
   const { mark } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   await page.getByTestId('asm-small-plan').click();
   const grip = page.getByTestId('asm-grip-start');
   const b0 = (await grip.boundingBox())!;
@@ -243,6 +250,7 @@ test(`${T} + připomínka 2 (čelo): skříňka bez dvířek ukáže zepředu hr
   const { mark } = await open(page);
   // Sestava: 4 spodní skříně a 3 horní; jen prostřední spodní (zásuvková, bez čel) ukáže boky.
   await expect.poll(() => sideBoards(page.getByTestId('asm-stage-front'))).toBeGreaterThanOrEqual(2);
+  await page.getByTestId('cm-group-kusy').click();
   await page.getByTestId(`asm-row-${mark}.2`).dblclick();
   await expect(page.getByTestId('cab-editor-back')).toBeVisible();
   await expect.poll(() => sideBoards(page.getByTestId('cab-editor-pic'))).toBeGreaterThanOrEqual(2);
@@ -257,10 +265,10 @@ test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 
   await page.getByTestId('asm-small-3d').click();
   await expect(page.getByTestId('asm-stage-3d')).toBeVisible();
   await expect(page.getByTestId('asm-3d-open')).not.toBeChecked();
-  // Klik do 3D vybere kus pod kurzorem (řádek v panelu se zvýrazní), klik do prázdna výběr zruší.
+  // Klik do 3D vybere kus pod kurzorem (panel ukáže jeho Nastavit), klik do prázdna výběr zruší.
   const stage = page.getByTestId('asm-stage-3d');
   const box = (await stage.boundingBox())!;
-  const active = page.locator('li.asm-row.active');
+  const active = page.getByTestId('asm-open-piece');
   await expect(active).toHaveCount(0);
   await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.75);
   await expect(active).toHaveCount(1);
@@ -269,6 +277,7 @@ test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 
   await page.getByTestId('asm-3d-open').check();
   await expect(page.getByTestId('asm-3d-open')).toBeChecked();
   await page.getByTestId('asm-small-front').click();
+  await page.getByTestId('cm-group-kusy').click();
   await page.getByTestId(`asm-row-${mark}.2`).dblclick();
   await expect(page.getByTestId('cab-editor-small-3d').getByTestId('cab-mini-3d')).toBeVisible();
 });
@@ -277,14 +286,14 @@ test(`${T} + připomínka 3 (nástroj Kóta): kóta po délce soklu, číslo + E
   page,
 }) => {
   const { mark, shared } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   await expect(page.getByTestId('asm-stage-front')).toBeVisible();
   const c = async (id: string) => {
     const b = (await page.getByTestId(id).boundingBox())!;
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   };
   const [a, b] = [await c('asm-grip-start'), await c('asm-grip-end')];
-  await page.getByTestId('asm-dim').click();
+  await page.getByTestId('cm-pal-kota').click();
   await page.mouse.click(a.x, a.y);
   await page.mouse.click(b.x, b.y);
   await page.mouse.click((a.x + b.x) / 2, a.y + 60);
@@ -308,13 +317,13 @@ test(`${T} + připomínka 4 (přichycení kóty): bod se přichytí ke konci dí
   page,
 }) => {
   const { mark, shared } = await open(page);
-  await page.getByTestId(`asm-row-${mark}.S1`).click();
+  await pickRow(page, 'spolecne', `${mark}.S1`);
   const c = async (id: string) => {
     const b = (await page.getByTestId(id).boundingBox())!;
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   };
   const [a, b] = [await c('asm-grip-start'), await c('asm-grip-end')];
-  await page.getByTestId('asm-dim').click();
+  await page.getByTestId('cm-pal-kota').click();
   const snap = page.getByTestId('asm-udims').locator('text.d-snapt');
   // Hrana skříňky nad soklem (mimo roh): značka s popiskem „hrana – A08…“.
   await page.mouse.move(a.x + 5, a.y - 70);

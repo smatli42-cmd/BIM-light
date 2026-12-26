@@ -29,7 +29,7 @@ test('STAV-tvary-3d T5 / 10: koupelna ve 3D a zvednutí poklopu závěsného WC 
   // Bok mísy (mimo čáry řezů, které vedou středem).
   const at = await px(page, 3170, 2950);
   await page.mouse.click(at.x, at.y);
-  const box = page.getByTestId('item-param-lid');
+  const box = page.getByTestId('cm-item-param-lid');
   await expect(box).toBeVisible();
   expect(await lid()).toBeUndefined();
   await expect(box).toBeChecked();

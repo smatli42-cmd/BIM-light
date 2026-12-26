@@ -42,8 +42,8 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Ořez kresby:** vybraná kresba má na rámečku úchopy – táhni hranu nebo roh a kresba se ořízne (obsah stojí,
   mění se jen rámeček). Platí pro půdorys, řez, pohled, výkres obkladu i pohledy atypu skříně. *Zrušit ořez*
   v panelu kresby vrátí celý pohled. Ořez patří kresbě na tomto výkrese.
-- **Výkres atypu skříně:** pohledy z *Výkres atypu* v editoru skříně (půdorys s výřezem, pohled A, řez B)
-  táhni z Organizátoru na výkres ve složce Atypy jako ostatní pohledy.
+- **Výkres atypu:** *Výkres atypu sestavy* v info boxu nebo editoru nábytkové sestavy založí půdorys, pohled A a řezy;
+  táhni je z Organizátoru na výkres ve složce Atypy jako ostatní pohledy.
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
   v záhlaví okna (A4 až A0, skládané A4×3 až A4×6, naležato).
@@ -104,4 +104,4 @@ i *texts* a *smallestFormat*.
 
 ## Zatím ne
 
-Výkres atypu skříně tlačítkem (N2b); typy textu (TX); razítko v šabloně a kancelářském standardu; tisk rovnou na tiskárnu.
+Typy textu (TX); razítko v šabloně a kancelářském standardu; tisk rovnou na tiskárnu.

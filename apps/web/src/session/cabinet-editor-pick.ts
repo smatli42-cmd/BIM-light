@@ -29,8 +29,6 @@ export function editorPick(
   tol: number,
   /** Panel nebo díl pod kurzorem (menu nábytku). */
   item: string | null = null,
-  /** Menu nábytku: šatní tyč navrchu vybere hned první klik (maketa-menu-nabytku 2). */
-  railFirst = false,
 ) {
   const found = s.model.cabinets?.[id];
   if (!found) return;
@@ -39,7 +37,8 @@ export function editorPick(
   if (paintClick(s, id, boards[0])) return;
   const space = view === 'front' ? editorSpaceAt(s.model, c, w) : editorApplianceAt(s.model, c, view, w);
   const sel = pickedBoardsOf(id);
-  const top = item ?? (railFirst && boards[0] && isRailId(boards[0]) ? boards[0] : null);
+  // Šatní tyč navrchu vybere hned první klik (maketa-menu-nabytku 2).
+  const top = item ?? (boards[0] && isRailId(boards[0]) ? boards[0] : null);
   if (top && (add || sel[0] !== top)) return pickBoard(s, id, top, add);
   if (add) {
     if (sel.length || !space) return boards[0] ? pickBoard(s, id, boards[0], true) : undefined;

@@ -1,4 +1,4 @@
-// Prohlížečový test levého panelu nábytku (docs/maketa-menu-nabytku.md, etapa 1; přepínač nabytek-menu): obrázek →
+// Prohlížečový test levého panelu nábytku (docs/maketa-menu-nabytku.md, etapa 1): obrázek →
 // náhled → klik na místo → nová věc je vybraná, skutečnou myší; zpět a vpřed; výběr zúží nabídku.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
@@ -7,7 +7,7 @@ import { frontPoint, openFlag } from './nabytek-helpers.ts';
 const T = 'maketa-menu-nabytku';
 
 async function openEditor(page: Page) {
-  await openFlag(page, '&flags=nabytek-menu');
+  await openFlag(page);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.1, 200, 500));
   const storeyId = await page.evaluate(() => window.__bim!.storeyId());
@@ -61,7 +61,8 @@ test(`${T} 1.3: skříň se třemi poli, deska vlevo od příčky, police v čá
   const one = (await facts(page, id)).shelves;
   expect(one).toHaveLength(1);
   expect(one[0]!.x).toBe(812);
-  expect(Math.abs(one[0]!.z - 891)).toBeLessThan(6);
+  // Jeden bod obrazovky je asi 7 mm.
+  expect(Math.abs(one[0]!.z - 891)).toBeLessThan(8);
   await expect(title).toHaveText('Police pevná');
 
   // Prázdné levé pole: police v části šířky.

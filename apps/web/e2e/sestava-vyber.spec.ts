@@ -60,7 +60,8 @@ async function editorWithoutWorktop(page: Page) {
   await page.mouse.click(p.x, p.y);
   await page.getByTestId('assembly-editor-open').click();
   const before = await worktops(page);
-  await page.locator('[data-testid^="asm-worktop-x-"]').first().click();
+  await page.getByTestId('cm-group-pracdeska').click();
+  await page.locator('[data-testid^="asm-worktop-"][data-testid$="-x"]').first().click();
   await expect.poll(() => worktops(page)).toBe(before - 1);
   return before - 1;
 }
@@ -77,11 +78,11 @@ test(`${S3}: po smazání desky Ctrl+klik myší v čele zvýrazní obě skří�
   await expect(picked(page)).toHaveCount(3);
   await clickPiece(page, 3, 'Control');
   await expect(picked(page)).toHaveCount(2);
-  await page.getByTestId('asm-worktop-create').click();
+  await page.getByTestId('cm-fn-pracDeska').click();
   await expect.poll(() => worktops(page)).toBe(n + 1);
   expect(await lastWorktopIds(page)).toEqual([await pieceId(page, 1), await pieceId(page, 2)].sort());
-  // Nová deska je vybraná; smazaná křížkem z výběru zmizí – Ctrl+klik pak počítá jen skutečné kusy.
-  await page.locator('[data-testid^="asm-worktop-x-"]').last().click();
+  // Nová deska je vybraná; smazaná košem z výběru zmizí – Ctrl+klik pak počítá jen skutečné kusy.
+  await page.getByTestId('cm-delete').click();
   await expect.poll(() => worktops(page)).toBe(n);
   await clickPiece(page, 1, 'Control');
   await clickPiece(page, 2, 'Control');
@@ -110,7 +111,7 @@ test(`${BOX}: okno zleva vybere celé kusy, okno zprava i protnuté, Shift přid
   await drag(page, { x: a1.x + 20, y: a1.y + 20 }, { x: a1.x - 20, y: a1.y - 20 }, 'Shift');
   await expect(picked(page)).toHaveCount(2);
   // Mezi kus 1 a kus 4 jsou nevybrané kus 2 a kus 3: deska nevznikne a hláška řekne proč.
-  await page.getByTestId('asm-worktop-create').click();
+  await page.getByTestId('cm-fn-pracDeska').click();
   const toast = page.getByText(/souvislou řadu/);
   await expect(toast).toContainText(/jsou nevybrané skříňky A\d+\.1, A\d+\.1/);
   expect(await worktops(page)).toBe(n);
@@ -129,7 +130,8 @@ test(`${S3}: klik na značku spoje vybrané desky v půdorysu editoru nabídne d
   const p = await page.evaluate(() => window.__bim!.toPage(5300, 2580));
   await page.mouse.click(p.x, p.y);
   await page.getByTestId('assembly-editor-open').click();
-  await page.locator('[data-testid^="asm-worktop-PD"]:not([data-testid*="-x-"])').first().click();
+  await page.getByTestId('cm-group-pracdeska').click();
+  await page.locator('[data-testid^="asm-worktop-"]').first().click();
   await page.getByTestId('asm-small-plan').click();
   const mark = page.getByTestId('asm-junction-mark').first();
   await mark.click();
@@ -160,5 +162,5 @@ test(`${S3}: deska mimo sestavu – Seskupit a upravit v editoru založí sestav
   await expect(open).toHaveText('Seskupit a upravit v editoru');
   await open.click();
   await expect.poll(count).toBe(before + 1);
-  await expect(page.getByTestId('asm-detail-worktop')).toBeVisible();
+  await expect(page.getByTestId('worktop-thickness')).toBeVisible();
 });

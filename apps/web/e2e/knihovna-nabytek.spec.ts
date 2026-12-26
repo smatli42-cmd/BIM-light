@@ -35,13 +35,13 @@ test(`${T} 1–5: uložit do knihovny, karta Nábytek, vložit, nová verze, ⋯
   const tile = page.locator('[data-testid^="lib-furn-tile-"]').filter({ hasText: 'Linka 2 m' });
   await expect(tile.getByTestId('lib-furn-used')).toContainText('ve výkresu 1×');
 
-  // 2: klik na dlaždici = vkládání, info box Nábytek, mezerník otočí, klik vloží.
+  // 2: klik na dlaždici = vkládání, panel Nový kus nábytku, mezerník otočí, klik vloží.
   await tile.click();
-  await expect(page.getByTestId('furn-place-name')).toContainText('Linka 2 m');
+  await expect(page.getByTestId('cabinet-new-menu')).toContainText('Linka 2 m');
   const at = await page.evaluate(() => window.__bim!.toPage(1000, 800));
   await page.mouse.move(at.x, at.y);
   await page.keyboard.press(' ');
-  await expect(page.getByTestId('furn-turn')).toHaveValue('90');
+  await expect(page.getByTestId('cm-new-turn')).toHaveValue('90');
   await page.mouse.click(at.x, at.y);
   await expect.poll(async () => (await assemblies(page)).length).toBe(2);
   await page.keyboard.press('Escape');

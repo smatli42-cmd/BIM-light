@@ -7,8 +7,7 @@ import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board
 import { placeBoardCutout } from './board-cutout-place.ts';
 import { cutDragHost, cutoutDragHost, handleDragHost } from './part-drags.ts';
 import type { Viewport } from '../../canvas/viewport.ts';
-import { openGroupForPick } from '../cabinet-panel/open-group.ts';
-import { pickedSpacesOf, pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
+import { pickParentSpace, pickSpaces } from '../../session/cabinet-board.ts';
 import {
   dimToolClick,
   dimToolFinish,
@@ -19,7 +18,6 @@ import {
   pickedDimOf,
 } from '../../session/cabinet-dim-tool.ts';
 import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
-import { flag } from '../../flags.ts';
 import { editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { boardDragHost } from './board-drag.ts';
@@ -85,8 +83,7 @@ export function click(
   const line = lineDimAt(s, id, kind, w, 5 / v.s);
   if (line) return pickDim(s, id, line);
   const view = editorView(s, id, kind, v);
-  editorPick(s, id, kind, w, add, 5 / v.s, view && itemUnder(view, q), flag('nabytek-menu'));
-  if (kind === 'front' && pickedSpacesOf(id).length) openGroupForPick(id);
+  editorPick(s, id, kind, w, add, 5 / v.s, view && itemUnder(view, q));
 }
 
 function lineDimAt(s: Session, id: string, kind: EditorViewKind, w: Vec2, tol: number) {

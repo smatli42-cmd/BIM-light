@@ -2,7 +2,6 @@
 // v půdorysu a řezu, Delete smaže vybrané dílce / vyprázdní vybrané přihrádky. Jen v aktivním okně a mimo pole.
 import { fieldKeepsKey } from '../../keys/field.ts';
 import type { Session } from '../../session/session.ts';
-import { flag } from '../../flags.ts';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
 import { pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
@@ -22,7 +21,7 @@ const hasPick = (id: string) =>
 
 /** Poslední Esc zruší výběr i s fokusem v panelu (menu nábytku; na plátně ho ruší plátno samo). */
 function dropPick(s: Session, id: string): boolean {
-  if (!flag('nabytek-menu') || !hasPick(id)) return false;
+  if (!hasPick(id)) return false;
   pickBoard(s, id, null);
   return true;
 }

@@ -1,7 +1,7 @@
 // Sokl na nožkách v editoru skříně a sestavy (navrh-nozky 3.7, akceptační list 1, 2 a 7).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
+import { addGroup, frontPoint, openFlag } from './nabytek-helpers.ts';
 
 const P = 'navrh-nozky 3.7';
 
@@ -26,18 +26,20 @@ async function editor(page: Page, extra: Record<string, unknown> = {}) {
   return { id: id as string, corpus, legs };
 }
 
-test(`${P}: panel Sokl – Na nožkách, počet ručně a zpět podle šířky, zapuštění lišty`, async ({ page }) => {
+test(`${P}: panel Sokl a nohy – Nožky s krycí lištou, počet ručně a zpět podle šířky, zapuštění lišty`, async ({
+  page,
+}) => {
   const { corpus, legs } = await editor(page);
-  await group(page, 'sokl');
-  await page.getByTestId('cp-plinth-legs').click();
+  await addGroup(page, 'sokl');
+  await page.getByTestId('cm-fn-soklN').click();
   await expect.poll(async () => (await corpus())['plinthStyle']).toBe('legs');
-  await expect(page.getByTestId('cp-leg-count-value')).toHaveText('5');
-  await page.getByTestId('cp-leg-count-plus').click();
+  await expect(page.getByTestId('cm-leg-count')).toHaveText('5');
+  await page.getByTestId('cm-leg-count-plus').click();
   await expect.poll(async () => (await legs()).count).toBe(6);
-  await page.getByTestId('cp-leg-count-auto').click();
-  await expect(page.getByTestId('cp-leg-count-value')).toHaveText('5');
-  await page.getByTestId('cp-setback').fill('70');
-  await page.getByTestId('cp-setback').press('Enter');
+  await page.getByTestId('cm-leg-count-auto').click();
+  await expect(page.getByTestId('cm-leg-count')).toHaveText('5');
+  await page.getByTestId('cm-plinth-setback').fill('70');
+  await page.getByTestId('cm-plinth-setback').press('Enter');
   await expect.poll(async () => (await legs()).setback).toBe(70);
 });
 
@@ -52,7 +54,7 @@ test(`${P}: tah nožky v čele změní odsazení od boku všem, jeden krok Zpět
   await page.mouse.move(b.x, b.y, { steps: 5 });
   await page.mouse.up();
   await expect.poll(async () => (await legs()).side).toBe(130);
-  await expect(page.getByTestId('leg-props')).toBeVisible();
+  await expect(page.getByTestId('cm-leg-side')).toBeVisible();
   // Dočasná kóta vybrané nožky: klik na číslo, nová hodnota.
   const main = page.getByTestId('cab-editor-main');
   const box = (await main.boundingBox())!;
@@ -71,10 +73,9 @@ test(`${P}: tah nožky v čele změní odsazení od boku všem, jeden krok Zpět
 
 test('navrh-nozky 4 / 7: nožka před soklem hlásí varování, Opravit ji posune za lištu', async ({ page }) => {
   await editor(page, { plinthStyle: 'legs' });
-  await group(page, 'sokl');
-  await expand(page, 'cp-leg-more');
-  await page.getByTestId('cp-leg-front').fill('30');
-  await page.getByTestId('cp-leg-front').press('Enter');
+  await addGroup(page, 'sokl');
+  await page.getByTestId('cm-leg-front').fill('30');
+  await page.getByTestId('cm-leg-front').press('Enter');
   await expect(page.getByTestId('plinth-warnings')).toContainText('Nožka před soklem');
   await page.getByTestId('plinth-fix-leg-before-plinth').click();
   await expect(page.getByTestId('plinth-warnings')).toHaveCount(0);
@@ -91,13 +92,14 @@ test('navrh-nozky 3.5: editor sestavy – druh a výška soklu všech kusů, jed
   const corpus = () => page.evaluate((id) => window.__bim!.model().cabinets![id]!.corpus!, at.id);
   await page.mouse.click(at.page.x, at.page.y);
   await page.getByTestId('assembly-editor-open').click();
+  await page.getByTestId('cm-group-sokl').click();
   await page.getByTestId('asm-plinth-height').fill('120');
   await page.getByTestId('asm-plinth-height').press('Enter');
   await expect.poll(async () => (await corpus()).plinth).toBe(120);
   await page.getByTestId('asm-plinth-style').selectOption('flush');
   await expect.poll(async () => (await corpus()).plinthStyle).toBe('flush');
   // Klávesy programu platí mimo rozbalovací seznam.
-  await page.getByTestId('asm-title').click();
+  await page.getByTestId('cm-title').click();
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await corpus()).plinthStyle).toBe('legs');
 });
@@ -120,6 +122,7 @@ test('navrh-nozky 6 / 8: linka do L – konec soklu na kolmém rameni se táhne 
   const at = await page.evaluate(() => window.__bim!.toPage(6900, 7700));
   await page.mouse.click(at.x, at.y);
   await page.getByTestId('assembly-editor-open').click();
+  await page.getByTestId('cm-group-spolecne').click();
   await page
     .getByText(/^A\d+\.S1$/)
     .first()
@@ -154,6 +157,7 @@ test('navrh-nozky 6.1 / 4: v panelu společného soklu přepnu konce mezi krajn�
   const at = await page.evaluate(() => window.__bim!.toPage(1500, 7700));
   await page.mouse.click(at.x, at.y);
   await page.getByTestId('assembly-editor-open').click();
+  await page.getByTestId('cm-group-spolecne').click();
   await page
     .getByText(/^A\d+\.S1$/)
     .first()

@@ -2,7 +2,7 @@
 // 2. kolo, E4e): výřez dílce kliknutím do dílce, tah výřezu s přichycením, zadání čísla při tahu, Alt, Esc.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { addFn, frontPoint, openFlag } from './nabytek-helpers.ts';
 
 const N = 'standard-rucni-kresleni RK2';
 
@@ -42,17 +42,15 @@ async function dragType(
   await page.mouse.up();
 }
 
-test(`${N}: Přidat výřez u zad – klik do zad v editoru ho položí, tah s číslem ho posune o přesnou délku`, async ({
+test(`${N}: Otvor nebo výřez u zad – klik do zad v editoru ho položí, tah s číslem ho posune o přesnou délku`, async ({
   page,
 }) => {
   const id = await editor(page, async () => undefined);
   const back = (await cab(page, id)).boards.find((b) => b.role === 'back')!;
-  // Dílec zad: první klik vybere přihrádku, druhý dílec pod kurzorem (bez dvířek je vidět záda).
-  const pt = await frontPoint(page, 300, 450);
-  await page.mouse.click(pt.x, pt.y);
-  await page.mouse.click(pt.x, pt.y);
-  await page.getByTestId('board-cutout-add').click();
+  // Dílec se nevybírá předem: obrázek výřezu a klik na záda (bez dvířek jsou v čele vidět).
+  await addFn(page, 'desky', 'vyrez');
   const put = await frontPoint(page, 305, 400);
+  await page.mouse.move(put.x, put.y, { steps: 3 });
   await page.mouse.click(put.x, put.y);
   const cut = async () => (await cab(page, id)).boards.find((b) => b.id === back.id)!.cutouts?.[0];
   await expect.poll(async () => (await cut())?.x).toBeCloseTo(back.length / 2, 0); // přichycení k ose dílce

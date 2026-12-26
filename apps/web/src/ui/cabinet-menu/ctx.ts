@@ -14,7 +14,7 @@ import {
 } from '@bim-light/core';
 import { pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
-import type { PanelCtx } from '../cabinet-panel/CabinetPanel.tsx';
+import type { PanelCtx } from '../cabinet-panel/ctx.ts';
 import { currentLeaf, leavesOf } from '../cabinet-panel/summary.ts';
 
 export interface MenuCtx extends PanelCtx {

@@ -6,9 +6,7 @@ import { openCabinetEditor } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
 import { infoBoxHidden } from '../layout/LeftPanel.tsx';
 import { cabinetElevation } from './elevation.ts';
-import { detailValue, fittingsText } from './groups-adv.tsx';
-import { styleItems, styleValue } from './groups-look.tsx';
-import { leavesOf } from './summary.ts';
+import { fittingsText } from './groups-adv.tsx';
 
 const P = 'navrh-revize-rozhrani R7 / panel skříně var. A (maketa)';
 
@@ -69,24 +67,9 @@ describe('obrázky panelu skříně R7', () => {
     expect(heights).toEqual([30, 46, 46]);
   });
 
-  it(`${P}: Vzhled čel – šest stylů z knihovny, vybraný je styl přihrádky, bez stylu Hladké`, () => {
-    const { s, c, run } = mock();
-    const value = () => styleValue(s.model, leavesOf(c())[0]!.panel);
-    expect(styleItems(s.model)).toHaveLength(6);
-    expect(value()).toBe(styleItems(s.model)[0]!.v);
-    run('cabinet.setFrontStyle', { path: [0], template: 'ramove-dub' });
-    const items = styleItems(s.model);
-    expect(items).toHaveLength(6);
-    expect(items.find((t) => t.v === value())!.name).toBe('Rámová – dub');
-  });
-
-  it(`${P}: Podrobnosti ukazují dnešní hodnoty (poloha, označení, čela, kování)`, () => {
-    const { s, c } = mock();
+  it(`${P}: souhrn kování sečte panty a výsuvy`, () => {
+    const { c } = mock();
     expect(fittingsText(c())).toBe('4 panty, 3 výsuvy');
-    const values = (['slope', 'place', 'mark', 'fronts', 'profiles', 'bent'] as const).map((k) =>
-      detailValue(s.model, c(), k),
-    );
-    expect(values).toEqual(['žádná', '0 mm', 'K1', 'vypnuto', 'žádné', 'žádné']);
   });
 });
 

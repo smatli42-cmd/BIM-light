@@ -258,13 +258,16 @@ const MAPA: Readonly<Record<string, Entry>> = {
   ...SESTAVA,
 };
 
-/** Řádky tabulek „Funkce | Dnes | V novém panelu | E“ oddílu 2. */
+/** Řádky tabulek „Funkce | Dnes | V novém panelu | E“ oddílu 2 bez funkcí, které zrušil uživatel. */
 function rows() {
   const doc = readFileSync(new URL('../../../../../docs/maketa-menu-nabytku.md', import.meta.url), 'utf8');
   const part = doc.slice(doc.indexOf('## 2. Soupis funkcí'), doc.indexOf('## 3.'));
   return part.split('\n').flatMap((line) => {
     const cells = line.split('|').map((x) => x.trim());
-    return cells.length === 6 && cells[1] !== 'Funkce' && !cells[1]?.startsWith('---')
+    return cells.length === 6 &&
+      cells[1] !== 'Funkce' &&
+      !/zrušeno uživatelem/i.test(line) &&
+      !cells[1]?.startsWith('---')
       ? [{ name: cells[1] as string, today: cells[2] as string, stage: cells[4] as string }]
       : [];
   });

@@ -33,12 +33,12 @@ test('připomínka uživatele (nábytek 2026-12-13): klik ve 3D na skříň ji v
   await expect(page.getByTestId('cabinet-sel').or(page.getByTestId('cabinet-sel-linked'))).toBeVisible();
 });
 
-test('připomínka uživatele (nábytek 2026-12-13): klik ve 3D na předmět ho vybere a info box ukáže předmět', async ({
+test('připomínka uživatele (nábytek 2026-12-13): klik ve 3D na předmět ho vybere a panel ukáže předmět', async ({
   page,
 }) => {
   await openFlag(page, '&ukazka=predmety&3d');
   const ids = await page.evaluate(() => Object.keys(window.__bim!.model().items));
   expect(ids.length).toBeGreaterThan(0);
   await clickIn3D(page, ids);
-  await expect(page.getByTestId('item-symbol-edit')).toBeVisible();
+  await expect(page.getByTestId('cabinet-item-menu')).toBeVisible();
 });

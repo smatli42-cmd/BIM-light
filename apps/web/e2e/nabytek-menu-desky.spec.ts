@@ -1,4 +1,4 @@
-// Prohlížečový test etapy 3 menu nábytku (docs/maketa-menu-nabytku.md 3.4–3.6 a 4; přepínač nabytek-menu): klik rovnou na
+// Prohlížečový test etapy 3 menu nábytku (docs/maketa-menu-nabytku.md 3.4–3.6 a 4): klik rovnou na
 // desku – čalounění, háčky na boku, výřez s mírami, podpěra a kolečka; Nastavit desku se zámkem. Skutečnou myší.
 import { expect, test, type Page } from './base.ts';
 import { frontPoint, openFlag } from './nabytek-helpers.ts';
@@ -44,7 +44,7 @@ async function shot(page: Page, name: string) {
 const tap = (page: Page, testid: string) => page.getByTestId(testid).click();
 
 async function openEditor(page: Page, mark: string) {
-  await openFlag(page, '&flags=nabytek-menu&ukazka=menu-desky');
+  await openFlag(page, '&ukazka=menu-desky');
   await page.setViewportSize({ width: 1366, height: 768 });
   const { id } = await cab(page, mark);
   await page.evaluate((x) => window.__bim!.pickCabinets([x]), id);

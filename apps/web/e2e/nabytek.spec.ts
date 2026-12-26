@@ -1,9 +1,8 @@
-// Prohlížečové testy nábytku N1a (navrh-nabytek-na-miru 4, N1; pokyn uživatele 2026-12-10): nástroj Skříň
-// v paletě, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
+// Prohlížečové testy nábytku N1a (navrh-nabytek-na-miru 4, N1; pokyn uživatele 2026-12-10): prázdný korpus
+// z přehledu Nový kus nábytku, výběr klikem, info box skříně a dílce, Zpět; scéna nabytek.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, run } from './helpers.ts';
-import { expand, frontPoint, group, more, openFlag, tool } from './nabytek-helpers.ts';
-import { palTool } from './rozhrani-helpers.ts';
+import { addFn, frontPoint, more, openFlag, openNew, setRow, tool } from './nabytek-helpers.ts';
 
 interface CabinetRow {
   id: string;
@@ -16,22 +15,24 @@ interface CabinetRow {
 const cabinets = (page: Page) =>
   page.evaluate(() => window.__bim!.query('cabinet.list', {})) as Promise<CabinetRow[]>;
 
-test('navrh-nabytek-na-miru 4 / N1: nástroj Skříň – klik vloží korpus, výběr klikem, označení, Ctrl+Z', async ({
+test('navrh-nabytek-na-miru 4 / N1: Prázdný korpus z přehledu – klik vloží korpus, výběr klikem, označení, Ctrl+Z', async ({
   page,
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await palTool(page, 'cabinet');
-  await expect(page.getByTestId('cabinet-new')).toBeVisible();
+  await openNew(page);
+  await tool(page, 'cm-new-d_prazdny');
   await clickAt(page, 0, 0);
   await expect.poll(async () => (await cabinets(page)).length).toBe(1);
   const [c] = await cabinets(page);
   expect(c?.size).toEqual({ width: 800, height: 2000, depth: 600 });
   // Připomínka uživatele 2026-12-11 / 3: výchozí prázdný korpus – dvířka, police a zásuvky přidá editor.
   expect(c?.boards.filter((b) => b.role === 'door')).toHaveLength(0);
-  await page.keyboard.press('Escape');
-  // Bod kliku je střed šířky na čele; skříň sahá 600 mm dozadu (+y při natočení 0).
-  await clickAt(page, 0, 300);
+  // Vložený kus otevře svůj editor; vlastnosti v projektu ukáže klik v půdorysu.
+  await expect(page.getByTestId('cabinet-menu')).toBeVisible();
+  await page.getByRole('tab', { name: '1.NP' }).click();
+  await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
+  await clickAt(page, c!.position.x + 400, c!.position.y + 300);
   await expect
     .poll(() => page.evaluate(() => window.__bim!.selection().kinds['cabinetIds']))
     .toEqual([c?.id]);
@@ -165,12 +166,12 @@ test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, �
   await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
   // Velký pohled je teď řez (R7 A: název velkého pohledu v záhlaví).
   await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez');
-  // V řezu nejsou přihrádky k výběru, klik vybere dílec; R7 A: vybraný dílec ukáže panel dílce (návrat na skříň,
-  // dekor, vlastnosti dílce). Klik se opakuje, dokud řez po prohození nepřijímá myš.
+  // V řezu nejsou přihrádky k výběru, klik vybere dílec; panel ukáže dílec (drobeček zpět na skříň, dekor). Klik se opakuje, dokud řez po prohození nepřijímá myš.
   await expect(async () => {
     await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
-    await expect(win.getByTestId('cp-back')).toBeVisible({ timeout: 1000 });
+    await expect(win.getByTestId('cm-crumb')).toBeVisible({ timeout: 1000 });
   }).toPass();
+  await tool(page, 'cm-tab-nastavit');
   await expect(win.getByTestId('cab-editor-props')).toContainText('Dekor');
 });
 
@@ -195,63 +196,62 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve
   const pic = win.getByTestId('cab-editor-pic');
   const main = page.getByTestId('cab-editor-main');
   await expect.poll(async () => Number(await main.getAttribute('data-primitives'))).toBeGreaterThan(5);
-  const box = (await main.boundingBox())!;
-  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
-  // Připomínka uživatele 2026-12-11 / 6: úpravy ikonami v liště nad pohledem (působí na výběr).
-  await tool(page, 'tb-split-cols');
+  const put = async (x: number) => {
+    const p = await frontPoint(page, x, 1000);
+    await page.mouse.move(p.x, p.y, { steps: 3 });
+    await page.mouse.click(p.x, p.y);
+  };
+  await put(500);
+  // Příčka obrázkem: klik do přihrádky ji vloží na místo náhledu.
+  await tool(page, 'cm-fn-pricka');
+  await put(500);
   type Sp = { spaces: { path: number[]; width: number; front: string }[] };
   const spaces = () =>
     page.evaluate((cabinetId) => window.__bim!.query('cabinet.spaces', { cabinetId }), id) as Promise<Sp>;
   await expect.poll(async () => (await spaces()).spaces.length).toBe(2);
   // Světlost prvního sloupce ve vlastnostech přihrádky (kóty po přihrádkách nejsou – rozhodnutí uživatele 2026-12-11 – 5).
-  // (Po rozdělení je vybraná levá přihrádka – opakovaný klik by prošel k dílci; proto nejdřív pravá.)
-  const second = await frontPoint(page, 800, 1000);
-  await page.mouse.click(second.x, second.y);
-  const first = await frontPoint(page, 200, 1000);
-  await page.mouse.click(first.x, first.y);
+  await put(200);
   await expect(pic).toHaveAttribute('data-picked', '[[0]]');
-  await group(page, 'vnitrek');
-  await expand(page, 'cp-space-more');
-  await expect(win.getByTestId('cp-group-vnitrek')).toContainText('přihrádka 1');
-  await win.getByTestId('space-size').fill('400');
-  await win.getByTestId('space-size').press('Enter');
+  await tool(page, 'cm-tab-nastavit');
+  await win.getByTestId('cm-clear-w').fill('400');
+  await win.getByTestId('cm-clear-w').press('Enter');
   await expect.poll(async () => (await spaces()).spaces.map((x) => x.width)).toContain(400);
   // Pravá přihrádka: dvířka; Tab vybere celé dělení (nadřazené).
-  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
-  await tool(page, 'tb-door-right');
+  await put(700);
+  await tool(page, 'cm-tab-pridat');
+  await tool(page, 'cm-group-cela');
+  await tool(page, 'cm-fn-dvP');
   await expect.poll(async () => (await spaces()).spaces[1]?.front).toBe('door');
   // Připomínka uživatele 2026-12-11 / 2: pant vložený – dvířka mezi bokem a příčkou se spárou.
-  await group(page, 'cela');
-  await win.getByTestId('cp-overlay-inset').click();
+  await tool(page, 'cm-unpick');
+  await addFn(page, 'vzhled', 'pantV');
   const doorEnd = async () => {
     const c = (await cabinets(page)).find((x) => x.id === id);
     const d = c?.boards.find((b) => b.role === 'door');
     return d && d.x + d.length;
   };
   await expect.poll(doorEnd).toBe(1000 - 18 - 3);
-  // Připomínka 5 a 2026-12-11 / 9: zásuvky po jedné – klik přidá jednu.
-  await tool(page, 'tb-drawers');
-  await tool(page, 'tb-drawers');
-  await expect
-    .poll(async () =>
-      (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'drawerFront'),
-    )
-    .toHaveLength(2);
-  // Opakovaný klik na Zásuvky přidá další; Ctrl+klik do levé přihrádky ji přidá k výběru.
-  await tool(page, 'tb-drawers');
-  await expect
-    .poll(async () =>
-      (await cabinets(page)).find((x) => x.id === id)?.boards.filter((b) => b.role === 'drawerFront'),
-    )
-    .toHaveLength(3);
-  // Levá přihrádka (světlost 400 od levého boku).
+  // Připomínka 5: zásuvky místo dvířek, + přidá po jedné.
+  await tool(page, 'cm-back');
+  await put(700);
+  await tool(page, 'cm-group-cela');
+  await tool(page, 'cm-fn-zasuvky');
+  const drawers = async () =>
+    (await cabinets(page)).find((x) => x.id === id)!.boards.filter((b) => b.role === 'drawerFront').length;
+  await expect.poll(drawers).toBeGreaterThan(0);
+  const n = await drawers();
+  await tool(page, 'cm-drawers-plus');
+  await expect.poll(drawers).toBe(n + 1);
+  // Ctrl + klik do levé přihrádky (světlost 400 od levého boku) ji přidá k výběru.
   const left = await frontPoint(page, 200, 1000);
   await page.keyboard.down('Control');
   await page.mouse.click(left.x, left.y);
   await page.keyboard.up('Control');
   await expect(pic).toHaveAttribute('data-picked', /^\[\[[01]\],\[[01]\]\]$/);
-  // Po jedné (připomínka uživatele 2026-12-12): klik = jedna police v prázdné přihrádce (v zásuvkové ne).
-  await tool(page, 'tb-shelves');
+  // Po jedné (připomínka uživatele 2026-12-12): klik = jedna police v přihrádce, kam se kliklo.
+  await tool(page, 'cm-back');
+  await tool(page, 'cm-fn-policeN');
+  await put(200);
   await expect.poll(async () => (await spaces()).spaces[0]?.front).toBe('none');
   await expect
     .poll(
@@ -260,6 +260,8 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve
           .length,
     )
     .toBe(1);
+  const free = await frontPoint(page, 200, 400);
+  await page.mouse.click(free.x, free.y);
   await main.focus();
   await page.keyboard.press('Tab');
   // Celé dělení (nadřazené) = kořen skříně.
@@ -332,7 +334,8 @@ test('připomínky uživatele 2026-12-11 / 4: vlastní kóta v editoru – tři 
   const box = (await main.boundingBox())!;
   const dims = () =>
     page.evaluate((cid) => window.__bim!.model().cabinets[cid as string]?.dims?.length ?? 0, id);
-  await tool(page, 'tb-dim');
+  await setRow(page, 'vykres');
+  await tool(page, 'cm-fn-kota');
   for (const [fx, fy] of [
     [0.35, 0.5],
     [0.65, 0.5],
@@ -352,7 +355,7 @@ test('připomínky uživatele 2026-12-11 / 4: vlastní kóta v editoru – tři 
   await expect.poll(dims).toBe(1);
 });
 
-test('navrh-editor-skrine E3: úchytky z lišty – madlo, další klik další rozteč, kování v seznamu dílců', async ({
+test('navrh-editor-skrine E3: úchytky obrázkem – madlo, rozteč z řady, kování v seznamu dílců', async ({
   page,
 }) => {
   await openFlag(page);
@@ -378,12 +381,12 @@ test('navrh-editor-skrine E3: úchytky z lišty – madlo, další klik další 
       if (!sp) return null;
       return sp.typeId ? b.model().itemTypes[sp.typeId]?.name : 'push';
     }, id);
-  await tool(page, 'tb-handle-bar');
+  await addFn(page, 'uchytky', 'uch_madlo');
   await expect.poll(handle).toBe('Madlo rozteč 160 mm');
-  await tool(page, 'tb-handle-bar');
+  await tool(page, 'cm-handle-length-192');
   await expect.poll(handle).toBe('Madlo rozteč 192 mm');
   await more(page, 'cab-editor-parts-open');
   await expect(page.getByTestId('cabinet-fitting-1')).toContainText('Madlo rozteč 192 mm');
-  await tool(page, 'tb-handle-none');
+  await tool(page, 'cm-fn-uch_bez');
   await expect.poll(handle).toBeNull();
 });

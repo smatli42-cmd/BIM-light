@@ -1,4 +1,4 @@
-// Čalouněný panel, sedák, opěrák a vlastní díl nábytku v projektu (přepínač nabytek-menu; pokyn uživatele 2026-12-26):
+// Čalouněný panel, sedák, opěrák a vlastní díl nábytku v projektu (pokyn uživatele 2026-12-26):
 // jen souhrn, Upravit v editoru a Smazat – stejně jako pracovní deska (WorktopEditLink.tsx). Pole jsou v editoru.
 import { itemPickKind, type Item } from '@bim-light/core';
 import { editFurniturePart, needsJoin } from '../../session/assembly-soft.ts';

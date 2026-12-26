@@ -93,13 +93,13 @@ function container(c: SampleContext) {
 
 export const FURNITURE_BOARDS_SCENE: Sample = {
   key: 'menu-desky',
-  title: 'Menu nábytku – klik na desku: čalounění, doplňky na bok, výřez, podpěra, kolečka (nabytek-menu)',
+  title: 'Menu nábytku – klik na desku: čalounění, doplňky na bok, výřez, podpěra, kolečka',
   kind: 'scena',
   date: '2026-12-26',
   description:
     'Vstupní skříň E1: na levém boku zvenku háčky a polička, na pravém zrcadlo, na příčce věšáková lišta a svislé ' +
     'kanály, na dolní polici čalouněný sedák, v horní polici výřez pro kabel a pod ní trojúhelníková podpěra. ' +
-    'Kontejner E2 stojí na kolečkách a má sedák s lemem. Zapni ?flags=nabytek-menu a dvojklikem na skříň otevři ' +
+    'Kontejner E2 stojí na kolečkách a má sedák s lemem. Dvojklikem na skříň otevři ' +
     'editor. Zkus: Čalounění › vzor a klik na dvířka; klik na bok, Doplňky › Háčky, stranu a místo; klik na polici, ' +
     'Otvor nebo výřez; Desky a tvary › Trojúhelníková podpěra; u kontejneru Sokl a nohy › Viditelné nožky. ' +
     'Vybraná deska má v Nastavit rozměry, polohu, vzhled a zámek.',

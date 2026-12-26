@@ -40,6 +40,9 @@ export interface ProfileItem {
   readonly give: ProfileChoice;
 }
 
+/** Na nohu ani tyč nejsou profily hran, soklů a vlysů; vlastní profil má klíč ''. */
+export const isBar = (key: string) => !/^(hrana|sokl|vlys|pulkulata)/.test(key);
+
 /** Profily projektu a pak ty z knihovny, které v něm nejsou; `fits` podle klíče šablony (vlastní profil má ''). */
 export function profileItems(m: Model, fits: (key: string) => boolean): ProfileItem[] {
   const own = Object.values(m.profiles).filter((p) => fits(p.source?.itemId ?? ''));

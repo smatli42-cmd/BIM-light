@@ -2,7 +2,7 @@
 // v mm s kótou v obrázku, krokovač −/+ pro malé počty, zaškrtávátko, výběr a rozbalovač méně častých voleb.
 import { parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { usePending } from '../kit/use-pending.ts';
 import { useValueReset } from '../kit/use-value-reset.ts';
 
@@ -71,9 +71,9 @@ export function Num(p: {
   };
   useValueReset(shown, pending.typing, reset);
   useEffect(() => void (tried.current && reset()), [p.of]);
-  const commit = () => {
+  const typed = useRef('');
+  const commit = (text = ref.current?.value.trim() ?? '') => {
     const own = pending.owner();
-    const text = ref.current?.value.trim() ?? '';
     const v = parseNumber(text);
     if (!Number.isFinite(v)) return reset();
     // Odmítnutá hodnota zůstane v poli a podruhé se stejná neposílá.
@@ -82,6 +82,8 @@ export function Num(p: {
     pending.done();
     own.on(v);
   };
+  // Klik v kresbě vybere jinou věc a pole zmizí dřív, než dostane blur: rozepsané číslo se zapíše tomu, komu patří.
+  useLayoutEffect(() => () => void (pending.typing() && commit(typed.current.trim())), []);
   return (
     <label class={`cp-num${p.line ? ' line' : ''}`}>
       <span>{p.label}</span>
@@ -95,7 +97,10 @@ export function Num(p: {
           autocomplete="off"
           defaultValue={shown}
           placeholder={p.mixed ? 'různé' : undefined}
-          onInput={pending.typed}
+          onInput={(e) => {
+            typed.current = e.currentTarget.value;
+            pending.typed();
+          }}
           onBlur={() => commit()}
           onKeyDown={(e) => {
             if (e.key === 'Enter') commit();
@@ -180,7 +185,7 @@ export function Select(p: {
 }
 
 /** Šipka: zavřeno doprava, otevřeno dolů (otočí ji aria-expanded tlačítka). */
-export const Chevron = () => (
+const Chevron = () => (
   <svg class="cp-chev" viewBox="0 0 10 10" aria-hidden="true">
     <path d="M3 1l4 4-4 4" />
   </svg>

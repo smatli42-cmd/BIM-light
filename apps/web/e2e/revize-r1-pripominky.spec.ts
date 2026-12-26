@@ -2,7 +2,7 @@
 // (pruhované řádky, zamrzlý první sloupec), Organizátor ve velkém okně, popisky razítka v jednom řádku.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { group, openFlag } from './nabytek-helpers.ts';
+import { addGroup, openFlag } from './nabytek-helpers.ts';
 import { openGroup } from './rozhrani-helpers.ts';
 
 const bg = (page: Page, sel: string) =>
@@ -67,7 +67,7 @@ test('připomínka uživatele 2026-12-17 / 3: razítko – popisky polí v jedno
   await expect(page.getByTestId('title-block-delete')).toHaveClass(/\bdanger\b/);
 });
 
-test('připomínka uživatele 2026-12-17 / 9: editor skříně – sekce bez rámečku, pole na jedné mřížce, tlačítko R1', async ({
+test('připomínka uživatele 2026-12-17 / 9: editor skříně – sekce bez rámečku, pole na jedné mřížce', async ({
   page,
 }) => {
   await openFlag(page);
@@ -82,19 +82,17 @@ test('připomínka uživatele 2026-12-17 / 9: editor skříně – sekce bez rá
   await page.getByTestId('cabinet-open-editor').click();
   const props = page.getByTestId('cab-editor-props');
   await expect(props).toBeVisible();
-  // R7 A: řádky skupin panelu skříně bez rámečku, pole na jedné mřížce, Dorovnat jako tlačítko.
-  const row = page.getByTestId('cp-row-rozmery');
-  expect(await row.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px');
-  // Pole s popiskem vlevo (Výška soklu) končí na pravé hraně mřížky rozměrů (Hloubka).
+  // Oddíly panelu bez rámečku, pole Nastavit i skupin končí na téže pravé hraně mřížky.
+  await page.getByTestId('cm-tab-nastavit').click();
+  const section = props.locator('section').first();
+  expect(await section.evaluate((e) => getComputedStyle(e).borderLeftWidth)).toBe('0px');
   const right = async (id: string) => {
     const b = (await page.getByTestId(id).boundingBox())!;
     return Math.round(b.x + b.width);
   };
-  const depth = await right('cp-depth');
-  await group(page, 'sokl');
-  expect(await right('cp-plinth-h')).toBe(depth);
-  await group(page, 'listy');
-  await expect(page.getByTestId('cp-fillers-fit')).toHaveClass(/\bbtn\b/);
+  const depth = await right('cm-depth');
+  await addGroup(page, 'listy');
+  expect(await right('cm-filler-top')).toBe(depth);
 });
 
 test('připomínka uživatele 2026-12-17 / 10: výkres – výběr razítka přes celou šířku, popisky okrajů v jednom řádku', async ({

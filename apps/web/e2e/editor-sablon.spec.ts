@@ -2,13 +2,17 @@
 // stolek z kap. 4.3 postavený jen myší, čísly a vzorci; kóta šířky zkusí jinou míru; obrys dílu se nakreslí
 // v Editoru 2D a s mírou se natáhne.
 import { expect, test, type Page } from './base.ts';
-import { fill, itemTool, openScene, openTable, t, template, WINDOWS } from './editor-sablon-helpers.ts';
+import { fill, openScene, openTable, t, template, WINDOWS } from './editor-sablon-helpers.ts';
+import { openNewItem } from './nabytek-helpers.ts';
 
 const P = 'navrh-p2b-sablony';
 
 async function newTemplate(page: Page, size: (typeof WINDOWS)[number]) {
   await openScene(page, size);
-  await itemTool(page);
+  // V nízkém okně první klik na Nábytek otevře přehled, teprve další nabídku s Předmětem.
+  const family = t(page, 'pal-furniture');
+  if (await family.isVisible()) await family.click();
+  await openNewItem(page);
   await t(page, 'item-template-new').click();
   await expect(t(page, 'tpl-empty')).toBeVisible();
 }

@@ -9,8 +9,7 @@ import type { Session } from '../../session/session.ts';
 import { DimH, DimV, Floor, R } from '../cabinet-panel/draw.tsx';
 import { ElevationBody, polyPx, toPx, type Place } from '../cabinet-panel/elevation-pic.tsx';
 import { cabinetElevation } from '../cabinet-panel/elevation.ts';
-import { stageGroupOf } from '../cabinet-menu/stage.ts';
-import { perSpace } from '../cabinet-panel/open-group.ts';
+import { menuStage, perSpace } from '../cabinet-menu/stage.ts';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { frontCut, localSolids } from './solid-shapes.ts';
 import { stageBox, stageLook, type Stage } from './stage-look.ts';
@@ -19,7 +18,7 @@ import { drawnByCore, legBoxes, planShapes, sectionShapes, type CutRect } from '
 
 /** Skříň zepředu: co je vidět a co je modré, řídí otevřená skupina panelu. */
 export function FrontShape({ s, c, at, main }: { s: Session; c: Cabinet; at: Place; main: boolean }) {
-  const group = stageGroupOf(c);
+  const group = menuStage(c);
   const sel = main ? pickedLeaves(c) : null;
   return (
     <ElevationBody

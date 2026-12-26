@@ -1,9 +1,10 @@
-// Editor skříně: Delete při vybrané kótě a dílci, Upravit profil jako jeden krok, rozepsané číslo jiné šířky.
+// Editor skříně: Delete při vybrané kótě a dílci, vlastní profil tyče jako jeden krok, rozepsané číslo jiné šířky.
 import { cabinetRails, editorAutoDims, laidSpaces, type Id } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
-import { pickSpaces } from '../../session/cabinet-board.ts';
+import { pickBoard, pickSpaces } from '../../session/cabinet-board.ts';
+import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { pickAutoDim } from '../../session/cabinet-auto-dims.ts';
 import { Session } from '../../session/session.ts';
 import { remove } from '../../ui/cabinet-editor/editor-actions.ts';
@@ -12,9 +13,7 @@ import { usePick3d } from '../../ui/cabinet-editor/editor-3d-pick.ts';
 import { byId, El, fire, installDom, must } from '../../testing/tiny-dom.ts';
 
 installDom();
-const { RailProfile } = await import('../../ui/cabinet-editor/RailProfile.tsx');
-const { CabinetPanel } = await import('../../ui/cabinet-panel/CabinetPanel.tsx');
-const { setOpenGroup } = await import('../../ui/cabinet-panel/open-group.ts');
+const { MenuPanel } = await import('../cabinet-menu/MenuPanel.tsx');
 
 function cab() {
   const s = new Session();
@@ -49,14 +48,15 @@ it('STAV-nabytek (revize 2026-12-24): Delete smaže dílec vybraný po kótě, n
   expect(c().boards.some((x) => x.id === b.id)).toBe(false);
 });
 
-it('STAV-nabytek (revize 2026-12-24): Upravit profil… u výchozí tyče je jeden krok Zpět', () => {
+it('STAV-nabytek (revize 2026-12-24): Vlastní profil výchozí tyče je jeden krok Zpět', () => {
   const { s, id, c } = cab();
   s.run('cabinet.setRails', { cabinetId: id, path: [], rails: [{ kind: 'fixed' }] });
+  pickBoard(s, id, must(cabinetRails(c())[0]).id);
+  openMenuPage(s, c(), null, 'nastavit');
   const n = s.editor.history.length;
   const root = new El('div');
-  const rail = must(cabinetRails(c())[0]);
-  act(() => render(<RailProfile s={s} c={c()} r={rail} />, root as never));
-  act(() => fire(byId(root, 'rail-profile-edit'), 'click'));
+  act(() => render(<MenuPanel s={s} c={c()} />, root as never));
+  act(() => fire(byId(root, 'cm-rail-own'), 'click'));
   expect(s.editor.history.length - n).toBe(1);
 });
 
@@ -64,13 +64,12 @@ it('STAV-nabytek (revize 2026-12-24): číslo rozepsané u přihrádky 1 se neza
   const { s, id, c } = cab();
   s.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols' });
   s.run('cabinet.setSpaceSize', { cabinetId: id, path: [0], size: 250 });
-  setOpenGroup(s, c(), 'vnitrek');
   pickSpaces(s, id, [[0]]);
+  openMenuPage(s, c(), null, 'nastavit');
   const root = new El('div');
-  const draw = () => render(<CabinetPanel s={s} c={c()} />, root as never);
+  const draw = () => render(<MenuPanel s={s} c={c()} />, root as never);
   act(draw);
-  act(() => fire(byId(root, 'cp-space-more'), 'click'));
-  const f = byId(root, 'space-size');
+  const f = byId(root, 'cm-clear-w');
   f.value = '300';
   fire(f, 'input');
   pickSpaces(s, id, [[1]]);

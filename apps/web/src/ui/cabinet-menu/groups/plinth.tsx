@@ -143,7 +143,7 @@ export function LegSettings({ x }: { x: MenuCtx }) {
             value={String(l.series ?? 'auto')}
             items={[
               ['auto', 'Podle výšky'],
-              ...LEG_SERIES.map((q) => [String(q.nominal), String(q.nominal)] as const),
+              ...LEG_SERIES.map((q) => [String(q.nominal), `${q.nominal} (${q.min}–${q.max})`] as const),
             ]}
             on={(v) => set({ series: v === 'auto' ? 'auto' : Number(v) })}
           />

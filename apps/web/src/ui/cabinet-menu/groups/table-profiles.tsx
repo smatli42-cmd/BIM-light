@@ -7,6 +7,7 @@ import type { Session } from '../../../session/session.ts';
 import type { MenuCtx } from '../ctx.ts';
 import { Act, Section } from '../parts.tsx';
 import {
+  isBar,
   profileItems,
   ProfileTiles,
   type ProfileChoice,
@@ -16,9 +17,7 @@ import {
 
 export type { ProfileChoice } from './profile-tiles.tsx';
 
-/** Profily hran, soklů a vlysů na nohu stolu nejsou. */
-const NOT_LEG = /^(hrana|sokl|vlys|pulkulata)/;
-const legProfiles = (m: Model) => profileItems(m, (key) => !NOT_LEG.test(key));
+const legProfiles = (m: Model) => profileItems(m, isBar);
 
 const Edit = ({ s, now }: { s: Session; now: Id | null | undefined }) => (
   <div class="cm-tlac">

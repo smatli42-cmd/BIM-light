@@ -11,13 +11,7 @@ const MIN_BAR = 2.2;
 const MIN_BAR_LEN = 11;
 /** Menší čelo se kreslí bez vlysů. */
 const MIN_FACE = 12;
-/** Madlo 160 × 12, knoflík Ø 30, lišta 20 mm – stejná jako v jádře (handles.ts). */
-const BAR = 160;
-const BAR_T = 12;
 const KNOB_R = 15;
-const LIP = 20;
-const SIDE = 40;
-const TOP = 60;
 
 /** Odlesk skla: tři krátké šikmé čáry. */
 function Shine({ x, y, w, h, c }: Px & { c: string }) {
@@ -93,35 +87,4 @@ export function PlacedHandle({ kind, r, k }: { kind: CabinetHandleKind; r: Px; k
   const w = Math.max(r.w, upright ? MIN_BAR : kind === 'edge' ? r.w : MIN_BAR_LEN);
   const h = Math.max(r.h, upright ? MIN_BAR_LEN : MIN_BAR);
   return <R x={r.x + (r.w - w) / 2} y={r.y + (r.h - h) / 2} w={w} h={h} c="d-hd" />;
-}
-
-/** Úchytka na dlaždici (čelo, které ve skříni není): obvyklá poloha nahoře u strany bez závěsu. */
-export function TileHandle(p: {
-  r: Px;
-  kind: CabinetHandleKind;
-  k: number;
-  hinge?: DoorHinge;
-  drawer?: boolean;
-  c?: string;
-}) {
-  const { r, kind, k, c = 'd-hd' } = p;
-  if (kind === 'push') return null;
-  if (kind === 'edge') return <R x={r.x} y={r.y} w={r.w} h={Math.max(LIP * k, 2.6)} c={c} />;
-  const len = Math.min(Math.max(BAR * k, MIN_BAR_LEN), (p.drawer ? r.w : r.h) * 0.5);
-  const t = Math.max(BAR_T * k, MIN_BAR);
-  const [xc, yc] = [r.x + r.w / 2, r.y + r.h / 2];
-  if (p.drawer)
-    return kind === 'knob' ? (
-      <Knob x={xc} y={yc} k={k} c={c} />
-    ) : (
-      <R x={xc - len / 2} y={yc - t / 2} w={len} h={t} c={c} />
-    );
-  const off = Math.max(SIDE * k, 4);
-  const x = p.hinge === 'right' ? r.x + off : r.x + r.w - off;
-  const y = r.y + Math.max(TOP * k, 6);
-  return kind === 'knob' ? (
-    <Knob x={x} y={y + 3} k={k} c={c} />
-  ) : (
-    <R x={x - t / 2} y={y} w={t} h={len} c={c} />
-  );
 }

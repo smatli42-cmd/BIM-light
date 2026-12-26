@@ -11,7 +11,7 @@ import { closeLibrary, type TileSize } from '../../../session/library-state.ts';
 import { openCabinetEditor } from '../../../session/section-windows.ts';
 import type { Session } from '../../../session/session.ts';
 import { Thumb } from '../../cabinet-editor/TemplatePick.tsx';
-import { insertFurniture } from '../../furniture/FurnitureMenu.tsx';
+import { insertFurniture } from '../../furniture/insert-furniture.ts';
 import { Icon } from '../../icons/Icon.tsx';
 import { Segment, Tile, TileGrid } from '../kit.tsx';
 import { FurnitureTileMenu } from './FurnitureMenus.tsx';

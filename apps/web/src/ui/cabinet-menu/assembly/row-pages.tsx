@@ -7,7 +7,6 @@ import { startAdding } from '../../../session/assembly-add.ts';
 import {
   assemblyPicks,
   dropAssemblyPick,
-  openAssemblyPiece,
   setAssemblyPick,
   toggleAssemblyPick,
 } from '../../../session/assembly-editor.ts';
@@ -40,7 +39,7 @@ function PieceRow({ x: { s, a }, c }: { x: AsmCtx; c: Cabinet }) {
           ? toggleAssemblyPick(s, a.id, c.id)
           : setAssemblyPick(s, a.id, on ? null : c.id)
       }
-      open={() => openAssemblyPiece(s, c.id)}
+      piece={c.id}
       drop={{ label: 'Vyjmout ze sestavy', run: drop }}
     />
   );

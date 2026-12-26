@@ -1,7 +1,7 @@
 // Výřezy v info boxu (E4e, za přepínačem e4e): seznam výřezů pracovní desky nebo dílce skříně. Ruční výřez
 // jde upravit (tvar obdélník / kruh, odstup od hran a posun šipkami – CutoutPlace; rozměr, zaoblení, natočení
 // – cutout.update) a odebrat; výřez podle tvaru jen posunout a natočit; výřez předmětu (dřez) jen ke čtení.
-// Přidání: u desky kliknutím do desky (nástroj cutoutPlace), tvar z 2D kresby (deska, vodorovný dílec), u dílce
+// Přidání: u desky sestavy nástrojem jejího editoru, tvar z 2D kresby (deska, vodorovný dílec), u dílce
 // kliknutím do dílce v editoru skříně (board-cutout-place.ts) a výřez pro sifon.
 import {
   isDerivedCutout,
@@ -10,12 +10,10 @@ import {
   type Board,
   type Cabinet,
   type Cutout,
-  type Worktop,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../stair/StairFields.tsx';
 import { CutoutPlace } from './CutoutPlace.tsx';
-import { startCutoutPlacing } from '../../session/cutout-pick.ts';
 import { startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import { editorOpenFor, openCabinetEditor } from '../../session/section-windows.ts';
@@ -95,24 +93,6 @@ export function ShapePick({ s, host, storeyId }: { s: Session; host: Host; store
         ))}
       </select>
     </label>
-  );
-}
-
-export function WorktopCutouts({ s, w }: { s: Session; w: Worktop }) {
-  const host = { worktopId: w.id };
-  return (
-    <fieldset class="ib-sub" data-testid="worktop-cutouts">
-      <legend>Výřezy</legend>
-      <CutoutRows s={s} host={host} cutouts={w.cutouts ?? []} />
-      <button
-        data-testid="worktop-cutout-add"
-        title="Klikni pak do desky, kam má výřez přijít (Esc zruší)"
-        onClick={() => startCutoutPlacing(s, { worktopId: w.id, width: 500, depth: 400, radius: 10 })}
-      >
-        Přidat výřez
-      </button>
-      <ShapePick s={s} host={host} storeyId={w.storeyId} />
-    </fieldset>
   );
 }
 

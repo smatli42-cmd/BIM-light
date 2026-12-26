@@ -1,8 +1,20 @@
 # Stav: levý panel nábytku (menu nábytku)
 
-Zadání `docs/maketa-menu-nabytku.md` (schváleno 26. 12. 2026), přepínač `?flags=nabytek-menu` (společný pro etapy 1–6),
-ukázka `?ukazka=menu-nabytku&flags=nabytek-menu`, nápověda `docs/napoveda/prvky/nabytek-panel.md`.
-Etapy 2 a 4 uživatel schválil 26. 12. 2026. Přepínač zůstává vypnutý a dosavadní panel platí do hotových etap 1 až 6.
+Zadání `docs/maketa-menu-nabytku.md` (schváleno 26. 12. 2026), **zapnuto natrvalo 26. 12. 2026** (etapy 1–6, uživatel:
+„Ano, zapnout“), ukázka `?ukazka=menu-nabytku`, nápověda `docs/napoveda/prvky/nabytek-panel.md`.
+Panel platí pro skříň, stůl, lavici, pult, volnou desku, polici, sestavu i předmět.
+
+## Zapnutí (26. 12. 2026): co se smazalo a kam se to přesunulo
+
+| Dosud | Teď |
+| --- | --- |
+| Panel skříně a sestavy, palety obou editorů | záložky Přidat a Nastavit, paleta zkratek |
+| Nástroj *Skříň na míru* s poli v info boxu, úvodní formulář nové skříně, nabídka Nábytek | paleta *Nábytek* › *Nový kus nábytku* (prázdný korpus má stejná pole) |
+| *Knihovna nábytku…* v paletě | *Nový kus nábytku*, odtud *Otevřít okno Knihovna…* |
+| Shift + klik na ikonu ubere jednu věc | koš, Delete nebo − u počtu |
+| Styl čela příkazem `cabinet.setFrontStyle` | panel volá `cabinet.setFrontLook` (umí i rozsah), starý příkaz zůstal pro AI |
+
+Zrušené bez náhrady: jen *Výkres samotné skříně* a *Kóty po dílcích* (E5-1).
 
 ## Etapa 1 (26. 12. 2026): kostra, Vnitřek, deska k příčce
 
@@ -29,11 +41,11 @@ Etapy 2 a 4 uživatel schválil 26. 12. 2026. Přepínač zůstává vypnutý a 
   klávesy, zápis), `interaction/item-drag.ts` (tah hotového kusu), `ui/item-place/` (pole a obrázky společné pro menu).
 - **Díly z AI:** knihovna s filtrem a obrázky, *Nechat AI vymodelovat…* složí zadání k vložení do připojené AI a hotový díl
   se sám ukáže. Příkazy jsou dosavadní, přibyl parametr `materials` u `item.place` a `item.update` (potah jednoho kusu).
-- Ukázka `?ukazka=calouneny-panel&flags=nabytek-menu` (dva moduly, mezera, rozeta a noha v knihovně dílů).
+- Ukázka `?ukazka=calouneny-panel` (dva moduly, mezera, rozeta a noha v knihovně dílů).
 
 ## Etapa 3 (26. 12. 2026): klik na desku – čalounění, doplňky, výřez, podpěra; Nastavit desku
 
-Ukázka `?ukazka=menu-desky&flags=nabytek-menu`. Formát dat se nezměnil.
+Ukázka `?ukazka=menu-desky`. Formát dat se nezměnil.
 
 - **Jeden plán pro náhled i klik:** jádro `board-job/` (`planBoardJob`) vrátí těleso náhledu, míry od hran a příkaz, který klik
   spustí. Web: úkon `job` v `session/item-place-tool.ts`, míry `board-job-draft.ts`, zápis `interaction/board-placer.ts`,
@@ -61,7 +73,7 @@ Ukázka `?ukazka=menu-desky&flags=nabytek-menu`. Formát dat se nezměnil.
 
 ## Etapa 4 (26. 12. 2026): nový kus obrázkem, stoly, lavice, pult, volná deska, židle
 
-Ukázka `?ukazka=lavice-pult&flags=nabytek-menu`. První kolo formát dat nemění, druhé (nohy stolu) ho mění společně s etapou 2 (175).
+Ukázka `?ukazka=lavice-pult`. První kolo formát dat nemění, druhé (nohy stolu) ho mění společně s etapou 2 (175).
 
 - **Přehled Nový kus nábytku** `cabinet-menu/new/` (stav `session/new-furniture.ts`, druhy `new-furniture-pieces.ts`,
   nástroj `interaction/tools/new-furniture-tool.ts`). Vkládá `cabinet.create`, `createFromTemplate`, `createTable`,
@@ -95,7 +107,7 @@ Ukázka `?ukazka=lavice-pult&flags=nabytek-menu`. První kolo formát dat neměn
 
 ## Etapa 6 (26. 12. 2026): sestava, společné díly, pracovní deska, vestavby
 
-Ukázka `?ukazka=linka&flags=nabytek-menu`. Formát dat beze změny (175).
+Ukázka `?ukazka=linka`. Formát dat beze změny (175).
 
 - **Panel sestavy** `cabinet-menu/assembly/`: `catalog.ts` (co kde je), `targets.ts` (co udělá klik), `*-pages.tsx` (Přidat),
   `set-*.tsx` (Nastavit), úzká paleta `AsmPalette.tsx`. Stav `session/assembly-menu.ts`, nástroje `session/assembly-tool.ts`
@@ -125,7 +137,7 @@ Ukázka `?ukazka=linka&flags=nabytek-menu`. Formát dat beze změny (175).
 
 ## Etapa 5 (26. 12. 2026): čela, vzhled, úchytky, tvary, sokl, lišty, materiály a výkres
 
-Ukázka `?ukazka=menu-cela&flags=nabytek-menu`. Formát dat beze změny (175). V soupisu už nic nečeká na etapu 5.
+Ukázka `?ukazka=menu-cela`. Formát dat beze změny (175). V soupisu už nic nečeká na etapu 5.
 
 - **Vzhled čel a úchytky z jednoho místa:** `cabinet-menu/look.ts` (na která čela změna působí) a `groups/look.tsx`,
   `handles.tsx` (obsah); stejné tělo má skříň i sestava (`assembly/look-pages.tsx`). Rozsah *Použít na* `session/look-scope.ts`.
@@ -288,8 +300,9 @@ Etapa 6:
 
 Etapa 5:
 
-- **E5-1 Výkres samotné skříně a Kóty po dílcích jsou zpět.** `docs/kontrola-menu.md` 5 bod 2 je zrušil, schválená maketa je
-  chce. Kóty po dílcích platí pro všechny pohledy výkresu skříně.
+- **E5-1 Výkres samotné skříně a Kóty po dílcích v panelu nejsou**, zrušil je uživatel (`docs/STAV-nabytek.md` bod 82,
+  `docs/kontrola-menu.md` 5 bod 2). Příkazy `cabinet.createDrawingSheet` a `cabinet.setViewChains` zůstávají pro AI,
+  *Výkres atypu sestavy* zůstává v editoru sestavy.
 - **E5-2 Použít na:** bez výběru *Všechna čela*, s vybraným čelem *Jen vybrané*. Ruční volba platí do změny výběru.
 - **E5-3 Výška zásuvky:** zbytek vezme spodní, u spodní si ho rozdělí ostatní. Pod 80 mm program odmítne.
 - **E5-4 Vypnutí nezávislých čel** se neptá, hláška připomene Zpět.
@@ -302,6 +315,14 @@ Etapa 5:
   u vybraného dílu *Vyměnit* jen jeho, nebo všechny stejné.
 - **E5-10 Prosklení bez stylu** (starší skříně) zůstává upravit, nové jde jen stylem.
 - **E5-11 Opakovaný klik:** *Zásuvky různé* nechá výšky zapsané v mm být. *Nový styl* potřebuje čela s jedním stylem.
+
+Zapnutí:
+
+- **Z-1** Vybraná přihrádka nabízí i *Vzhled čel* a *Úchytky*, aby po vložení dvířek nebylo nutné výběr rušit.
+- **Z-2** Tyč bere i další profily projektu (*Profily v projektu*), jako dřív výběr profilu.
+- **Z-3** Rozepsané číslo se zapíše i při kliku do kresby na jinou věc; dřív se ztratilo.
+- **Z-5** Osazení do desky je u vybraného umyvadla první a u nového předmětu hned pod mírami (`STAV-predmet.md` 14).
+- **Z-4** Dvojklik na kus v seznamu sestavy ho otevře, i když první klik přepne na Nastavit.
 
 ## Maketa × program (1366 × 768)
 

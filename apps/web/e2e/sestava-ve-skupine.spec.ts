@@ -127,16 +127,17 @@ test(`${T} 3.1 (pokyn 2026-12-21): Ctrl+klik na dvě sestavy a Ctrl+G = skupina,
   expect(await assemblies(page)).toBe(na);
 });
 
-test(`${T} 3.6 (pokyn 2026-12-21): v editoru nábytku Sloučit s jinou sestavou a Přidat skříň do sestavy`, async ({
+test(`${T} 3.6 (pokyn 2026-12-21): v editoru nábytku Připojit sestavu a Skříň z půdorysu`, async ({
   page,
 }) => {
   await page.evaluate(() => window.__bim!.setView(0.08, -600, 500));
   const before = await assemblies(page);
   await clickModel(page, 9300, 280);
   await page.getByTestId('assembly-editor-open').click();
-  await expect(page.getByTestId('asm-title')).toContainText('Levá');
-  await page.getByTestId('asm-join-assembly').click();
-  await page.getByTestId('asm-join-assembly-menu').getByRole('menuitem', { name: /Pravá/ }).click();
+  await expect(page.getByTestId('cm-title')).toContainText('Levá');
+  await page.getByTestId('cm-group-kusy').click();
+  await page.getByTestId('cm-fn-sloucitS').click();
+  await page.getByTestId('cm-page').getByRole('button', { name: /Pravá/ }).click();
   await expect.poll(() => assemblies(page)).toBe(before - 1);
   const members = () =>
     page.evaluate(
@@ -145,8 +146,9 @@ test(`${T} 3.6 (pokyn 2026-12-21): v editoru nábytku Sloučit s jinou sestavou 
           .length,
     );
   expect(await members()).toBe(4);
-  await page.getByTestId('asm-join-cabinet').click();
-  await page.getByTestId('asm-join-cabinet-menu').getByRole('menuitem').first().click();
+  await page.getByTestId('cm-back').click();
+  await page.getByTestId('cm-fn-existS').click();
+  await page.locator('[data-testid^="asm-join-"]:not([data-testid="asm-join-pick"])').first().click();
   await expect.poll(members).toBe(5);
 });
 

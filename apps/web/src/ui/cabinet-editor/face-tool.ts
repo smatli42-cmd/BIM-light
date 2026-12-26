@@ -4,7 +4,6 @@
 import { faceToolAction, type FaceAction, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, drawSnapMarker, SELECT } from '../../render/overlay.ts';
-import { flag } from '../../flags.ts';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import { faceToolOf, setFaceTool } from '../../session/cabinet-face-tool.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
@@ -40,7 +39,7 @@ export function faceToolClick(
   if (typeof a === 'string') s.toast(a, 'bad');
   else if (a) {
     const r = s.run(a.command.name, a.command.params);
-    if (r.ok && flag('nabytek-menu')) pickResult(s, id, a.boardId, r.created);
+    if (r.ok) pickResult(s, id, a.boardId, r.created);
   }
   return true;
 }

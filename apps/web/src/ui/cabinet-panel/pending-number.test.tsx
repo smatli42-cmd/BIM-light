@@ -4,12 +4,12 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
 import { pickBoard, pickSpaces } from '../../session/cabinet-board.ts';
+import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom } from '../../testing/tiny-dom.ts';
 
 installDom();
-const { CabinetPanel } = await import('../../ui/cabinet-panel/CabinetPanel.tsx');
-const { setOpenGroup } = await import('../../ui/cabinet-panel/open-group.ts');
+const { MenuPanel } = await import('../cabinet-menu/MenuPanel.tsx');
 
 function setup() {
   const s = new Session();
@@ -27,7 +27,7 @@ function setup() {
   const draw = () =>
     act(() => {
       const c = s.model.cabinets[id];
-      render(c ? <CabinetPanel s={s} c={c} /> : null, root as never);
+      render(c ? <MenuPanel s={s} c={c} /> : null, root as never);
     });
   const width = (i: number) => {
     const q = laidSpaces(s.model.cabinets[id] as never).spaces.find((x) => x.path[0] === i);
@@ -38,16 +38,10 @@ function setup() {
 
 it('STAV-nabytek (revize 2026-12-24): číslo rozepsané u přihrádky 1 se po kliknutí na přihrádku 2 zapíše do 1, ne do 2', () => {
   const { s, id, root, draw, width } = setup();
-  setOpenGroup(s, s.model.cabinets[id] as never, 'vnitrek' as never);
   pickSpaces(s, id, [[0]]);
+  openMenuPage(s, s.model.cabinets[id] as never, null, 'nastavit');
   draw();
-  if (!ids(root).includes('space-size')) {
-    const more = byId(root, 'cp-space-more');
-    fire(more, 'click');
-    for (const c of more.childNodes) fire(c, 'click');
-    draw();
-  }
-  const field = byId(root, 'space-size');
+  const field = byId(root, 'cm-clear-w');
   field.value = '300';
   fire(field, 'input');
   // Kresba: mousedown vybere druhou přihrádku a panel se překreslí, blur pole přijde až potom.
@@ -65,6 +59,7 @@ it('STAV-nabytek (revize 2026-12-24): tloušťka rozepsaná u jednoho boku se po
   );
   if (!a || !b) throw new Error('boky');
   pickBoard(s, id, a.id);
+  openMenuPage(s, s.model.cabinets[id] as never, null, 'nastavit');
   draw();
   const field = byId(root, ids(root).find((x) => /thickness/.test(x)) as string);
   field.value = '25';

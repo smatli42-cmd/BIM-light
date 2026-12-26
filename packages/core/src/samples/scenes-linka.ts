@@ -53,7 +53,7 @@ export const LINKA_SCENE: Sample = {
   description:
     'Kuchyňská linka u stěny jako jedna sestava (3 m, dřez, varná deska s digestoří, trouba, společný sokl, spoj desky ' +
     '1800 od levého konce, zaoblený roh), linka do L s rohem desky, šatní stěna ze tří skříní a samostatná skříňka bez ' +
-    'desky. Zkus s ?flags=nabytek-menu: dvojklik na linku, Kusy › vyber kus a Doprava; vyber desku › Rohy a Spoje; ' +
+    'desky. Zkus: dvojklik na linku, Kusy › vyber kus a Doprava; vyber desku › Rohy a Spoje; ' +
     'Společné díly › Krycí deska a ukaž první a poslední kus. Samostatná skříňka › Vestavby › Pracovní deska založí ' +
     'sestavu sama. AI: „dej ke stěně kuchyňskou linku 3 m a dřez vyměň s první skříňkou“.',
   build(c) {

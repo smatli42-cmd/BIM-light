@@ -1,7 +1,7 @@
 // Nohy a luby stolu v levém panelu a v kresbě editoru (připomínka uživatele 2026-12-26 „Jak se přidávají nohy ke stolu?“):
 // stránka Nastavit nohu, nástroj Přidat nohu, tah myší s mírami. Každá akce je příkaz, celý tah jeden krok Zpět.
 import { viewMap, type Cabinet, type CabinetProfilePart, type Vec2 } from '@bim-light/core';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Viewport } from '../../canvas/viewport.ts';
 import type { PlaneDragHost } from '../../interaction/plane-drag.ts';
 import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
@@ -14,17 +14,9 @@ import { legToolClick } from '../cabinet-editor/leg-tool.ts';
 import { tableLegDragHost } from '../cabinet-editor/table-leg-drag.ts';
 import { hasPic } from './pics/index.ts';
 
-const menu = vi.hoisted(() => ({ on: true }));
-vi.mock('../../flags.ts', async (real) => ({
-  ...(await real<typeof import('../../flags.ts')>()),
-  flag: () => menu.on,
-}));
-
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
 const P = 'nohy stolu';
-
-beforeEach(() => void (menu.on = true));
 
 /** Stůl 1800 × 900 s rámem z jeklu 40 × 40. */
 function rig() {
@@ -141,14 +133,12 @@ describe(`${P} 3 – tah myší`, () => {
     expect(r.xy('leg:fr')).toEqual([1600, 70]);
   });
 
-  it(`${P} 3: obvodový lub ani deska se netáhne, bez přepínače nic`, () => {
+  it(`${P} 3: obvodový lub ani deska se netáhne`, () => {
     const r = rig();
     const host = (at: Vec2) => tableLegDragHost(r.s, r.id, 'plan', r.v, r.px('plan', at), () => undefined);
     expect(host({ x: 900, y: 70 })).toBeNull();
     expect(host({ x: 900, y: 450 })).toBeNull();
     expect(host({ x: 70, y: 70 })).not.toBeNull();
-    menu.on = false;
-    expect(host({ x: 70, y: 70 })).toBeNull();
   });
 });
 

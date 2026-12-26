@@ -77,14 +77,3 @@
 .main > .cpal {
   align-self: stretch;
 }
-/* Knihovna nábytku vedle palety (dokud není F' Knihovna, R6). */
-.cpal-lib > .furniture-menu {
-  top: 0.42rem;
-  left: calc(100% + 0.6rem);
-}
-.cpal-lib {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-}

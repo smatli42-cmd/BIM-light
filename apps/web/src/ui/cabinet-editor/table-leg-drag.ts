@@ -15,7 +15,6 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
-import { flag } from '../../flags.ts';
 import type { PlaneDragHost, PlaneDragStep } from '../../interaction/plane-drag.ts';
 import { SELECT } from '../../render/overlay.ts';
 import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
@@ -58,7 +57,7 @@ export function tableLegDragHost(
   covered = false,
 ): PlaneDragHost | null {
   const c = s.model.cabinets?.[id];
-  if (!c || !isTable(c) || !flag('nabytek-menu')) return null;
+  if (!c || !isTable(c)) return null;
   const w0 = v.toWorld(q);
   const pickId = grabbed(s, c, kind, v, w0, covered);
   if (!pickId) return null;
@@ -109,7 +108,7 @@ export function paintTableLegDims(
 ): DimLabel[] {
   const [one, more] = pickedBoardsOf(c.id);
   const part = one && !more ? pickedProfilePart(c, one) : undefined;
-  if (!part || !flag('nabytek-menu') || !isMovableBar(c, part)) return [];
+  if (!part || !isMovableBar(c, part)) return [];
   dimStyle(ctx, SELECT);
   return barDims(m, c, kind, part).map((d) => paintDim(ctx, v, d));
 }

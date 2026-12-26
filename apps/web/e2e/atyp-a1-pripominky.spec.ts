@@ -1,8 +1,9 @@
-// Připomínky uživatele k náhledu A1 (2026-12-15): klik na čáru kóty ji vybere a Delete smaže (4), ikona
-// Vybrat a Esc vypnou nástroj i s fokusem mimo plátno (5), nabídka „Vyberte dílec“ se vejde do okna (6),
+// Připomínky uživatele k náhledu A1 (2026-12-15): klik na čáru kóty ji vybere a Delete smaže (4), druhý klik
+// na nástroj a Esc ho vypnou i s fokusem mimo plátno (5), nabídka „Vyberte dílec“ se vejde do okna (6),
 // číslo kóty šířky otvoru jde přepsat rovnou (2).
 import { expect, test } from './base.ts';
 import { label, open } from './atyp-a1-helpers.ts';
+import { setRow } from './nabytek-helpers.ts';
 
 const P = 'připomínka uživatele A1 2026-12-15';
 
@@ -24,19 +25,18 @@ test(`${P} / 4: klik na kótovací čáru kótu vybere, Delete ji smaže`, async
   await expect.poll(dims).toBe(n - 1);
 });
 
-test(`${P} / 5: Kóta zůstane zapnutá, Esc s fokusem na liště ji vypne a vrátí Vybrat`, async ({ page }) => {
+test(`${P} / 5: Kóta zůstane zapnutá, Esc s fokusem v panelu i druhý klik ji vypne`, async ({ page }) => {
   await open(page);
-  const dim = page.getByTestId('tb-dim');
-  const select = page.getByTestId('tb-select');
-  await expect(select).toHaveAttribute('aria-pressed', 'true');
+  await setRow(page, 'vykres');
+  const dim = page.getByTestId('cm-page').getByTestId('cm-fn-kota');
+  await expect(dim).toHaveAttribute('aria-pressed', 'false');
   await dim.click();
   await expect(dim).toHaveAttribute('aria-pressed', 'true');
-  await expect(select).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('Escape');
   await expect(dim).toHaveAttribute('aria-pressed', 'false');
-  await expect(select).toHaveAttribute('aria-pressed', 'true');
   await dim.click();
-  await select.click();
+  await expect(dim).toHaveAttribute('aria-pressed', 'true');
+  await dim.click();
   await expect(dim).toHaveAttribute('aria-pressed', 'false');
 });
 
@@ -51,12 +51,13 @@ test(`${P} / 6: nabídka „Vyberte dílec“ leží celá v okně editoru`, asy
   // Přiblížení kolečkem u levého okraje odsune číslo kóty k pravému okraji okna.
   let at = await label(page, value);
   for (let i = 0; i < 12 && at.x < v.x + v.width - 50; i++) {
-    await page.mouse.move(v.x + 20, at.y);
+    await page.mouse.move(v.x + 32, at.y);
     await page.mouse.wheel(0, -200);
     await expect.poll(async () => (await label(page, value).catch(() => at)).x).not.toBe(at.x);
     at = await label(page, value);
   }
   expect(at.x).toBeGreaterThan(v.x + v.width - 50);
+  expect(at.x).toBeLessThan(v.x + v.width);
   await page.mouse.click(at.x, at.y);
   const menu = page.getByTestId('cab-dim-move');
   await expect(menu).toBeVisible();

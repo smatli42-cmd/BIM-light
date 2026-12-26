@@ -24,7 +24,7 @@ test(`${T}: klik na poloostrov › Upravit v editoru otevře editor sestavy`, as
   const open = page.getByTestId('assembly-editor-open');
   await expect(open).toHaveText('Upravit v editoru');
   await open.click();
-  await expect(page.getByTestId('asm-title')).toContainText('Poloostrov');
+  await expect(page.getByTestId('cm-title')).toContainText('Poloostrov');
 });
 
 test(`${T}: Členové sestavy – klik vybere kus, ‹ Sestava a Esc vrátí sestavu`, async ({ page }) => {
@@ -75,19 +75,19 @@ test(`${S3}: Pracovní deska v editoru – deska vidět v editoru i v projektu`,
   const before = await worktops(page);
   await clickModel(page, 5300, 2580);
   await page.getByTestId('assembly-editor-open').click();
-  await expect(page.getByTestId('asm-worktop-plan').first()).toBeVisible();
-  await page.locator('[data-testid^="asm-worktop-x-"]').first().click();
+  await page.getByTestId('cm-group-pracdeska').click();
+  await page.locator('[data-testid^="asm-worktop-"][data-testid$="-x"]').first().click();
   await expect.poll(() => worktops(page)).toBe(before - 1);
-  await page.getByTestId('asm-worktop-create').click();
+  await page.getByTestId('cm-fn-pracDeska').click();
   await expect.poll(() => worktops(page)).toBe(before);
   await expect(page.getByTestId('asm-worktop-plan').first()).toBeVisible();
-  await expect(page.getByTestId('asm-detail-worktop')).toBeVisible();
+  await expect(page.getByTestId('worktop-thickness')).toBeVisible();
   await page.getByRole('button', { name: /^Zavřít Nábytková sestava/ }).click();
   const wt = await page.evaluate(() => Object.keys(window.__bim!.model().worktops).at(-1)!);
   await page.evaluate((id) => window.__bim!.pickWorktops([id]), wt);
   await expect(page.getByTestId('worktop-editor-open')).toHaveText('Upravit v editoru');
   await page.getByTestId('worktop-editor-open').click();
-  await expect(page.getByTestId('asm-detail-worktop')).toBeVisible();
+  await expect(page.getByTestId('worktop-thickness')).toBeVisible();
 });
 
 test(`${S3}: po Smazat desku jde Ctrl+klik vybrat dvě skříňky a + Pracovní deska vznikne jen nad nimi`, async ({
@@ -96,14 +96,15 @@ test(`${S3}: po Smazat desku jde Ctrl+klik vybrat dvě skříňky a + Pracovní 
   const before = await worktops(page);
   await clickModel(page, 5300, 2580);
   await page.getByTestId('assembly-editor-open').click();
-  await page.locator('[data-testid^="asm-worktop-PD"]:not([data-testid*="-x-"])').first().click();
-  await page.getByTestId('asm-worktop-delete').click();
+  await page.getByTestId('cm-group-pracdeska').click();
+  await page.locator('[data-testid^="asm-worktop-"]').first().click();
+  await page.getByTestId('cm-delete').click();
   await expect.poll(() => worktops(page)).toBe(before - 1);
   await page.getByTestId('asm-small-plan').click();
   const tags = page.getByTestId('asm-stage-plan').locator('text.d-tagt');
   await tags.nth(0).click({ modifiers: ['Control'], force: true });
   await tags.nth(1).click({ modifiers: ['Control'], force: true });
-  await page.getByTestId('asm-worktop-create').click();
+  await page.getByTestId('cm-fn-pracDeska').click();
   await expect.poll(() => worktops(page)).toBe(before);
   const n = await page.evaluate(() => {
     const w = Object.values(window.__bim!.model().worktops).at(-1)!;

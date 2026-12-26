@@ -28,11 +28,10 @@ import { TempDimValues } from './shared-temp-dims.tsx';
 import { useDragEvents, type Mm } from './shared-end-drag.ts';
 import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } from './stage-grips.tsx';
 
-import { flag } from '../../flags.ts';
 import { DeckCutouts } from './deck-pics.tsx';
 import { EditorJunctionMarks } from './EditorJunctionMarks.tsx';
 import { editorWorktops, WorktopPic } from './worktop-pics.tsx';
-import { softAt, softOf, SoftPic, withSoft, type SoftShape } from './soft-pics.tsx';
+import { softAt, softShapes, SoftPic, withSoft, type SoftShape } from './soft-pics.tsx';
 import { hit } from './stage-hit.ts';
 import { useStageZoom, zoomed } from './stage-zoom.ts';
 import { usePicBox } from './use-pic-box.ts';
@@ -80,7 +79,7 @@ export function ViewPic(p: {
   cut: number | null;
 }) {
   const { s, v, kind, at, sel, main } = p;
-  const soft = softOf(s.model, p.a, v);
+  const soft = softShapes(s.model, p.a, v);
   const picked = softItem(s, p.a)?.id;
   const softs = (under: boolean) => (
     <SoftPic list={soft} kind={kind} at={at} sel={picked} cut={p.cut} under={under} />
@@ -92,7 +91,7 @@ export function ViewPic(p: {
         {softs(true)}
         <PlanPic v={v} at={at} sel={sel} marks={main} />
         {wt}
-        {flag('nabytek-menu') && <DeckCutouts m={s.model} a={p.a} at={at} />}
+        <DeckCutouts m={s.model} a={p.a} at={at} />
         {editorWorktops(s.model, p.a).length > 0 && <SharedOver v={v} at={at} sel={sel} />}
         {softs(false)}
       </>
@@ -215,7 +214,7 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   const one = sels.length > 1 ? null : sel;
   const cut = kind === 'section' ? cutOf(v, sel) : null;
   const zoom = useStageZoom(ref.current, scale, kind);
-  const fit = box && fitPlace(v, kind, cut, box.w, box.h, true, softOf(s.model, a, v));
+  const fit = box && fitPlace(v, kind, cut, box.w, box.h, true, softShapes(s.model, a, v));
   const at = fit && zoomed(fit, zoom);
   const g = stageGrips(s, v, kind, one, drag);
   const toMm = (e: MouseEvent) => mmAt(ref.current, at, scale, e);
@@ -226,7 +225,9 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   const pick = useDimPick(s, a, kind, ref.current, toMm, at);
   /** S Ctrl / Shift se vybírají kusy; panel na stěně za kusem jen tam, kde ho kus nezakrývá. */
   const softUnder = (e: PointerEvent, m: Mm | null) =>
-    m && !(e.ctrlKey || e.shiftKey) ? softAt(softOf(s.model, a, v), kind, cut, m.x, m.y, !!pieceAt(m)) : null;
+    m && !(e.ctrlKey || e.shiftKey)
+      ? softAt(softShapes(s.model, a, v), kind, cut, m.x, m.y, !!pieceAt(m))
+      : null;
   const down = (e: PointerEvent) => {
     const m = toMm(e);
     stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box: pickBox, setDrag, soft: softUnder(e, m) });

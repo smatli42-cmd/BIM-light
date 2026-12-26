@@ -18,14 +18,12 @@ import { MenuItem } from '../kit/Menu.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { Splitter } from '../layout/Splitter.tsx';
 import { Toasts } from '../Overlays.tsx';
-import { flag } from '../../flags.ts';
 import { AssemblyMenu } from '../cabinet-menu/assembly/AssemblyMenu.tsx';
 import type { AssemblyViewKind } from './assembly-pics.tsx';
 import { AssemblyEditor3D, AssemblySmall3D } from './AssemblyEditor3D.tsx';
 import { useAssemblyKeys } from './assembly-keys.ts';
-import { AssemblyPanel } from './AssemblyPanel.tsx';
 import { AssemblyStage, ViewPic, cutOf, fitPlace } from './AssemblyStage.tsx';
-import { softOf } from './soft-pics.tsx';
+import { softShapes } from './soft-pics.tsx';
 import { SoftStage, softTitle, useSoftUnfold } from './soft-stage.tsx';
 import { usePicBox } from './use-pic-box.ts';
 import '../../styles/cabinet-atyp.css';
@@ -50,7 +48,8 @@ function Thumb(p: { s: Session; a: FurnitureAssembly; kind: Kind; onSwap: () => 
   const v = assemblyView(s.model, a);
   const sel = assemblyPick(a.id);
   const cut = kind === 'section' ? cutOf(v, sel) : null;
-  const at = box && kind !== '3d' ? fitPlace(v, kind, cut, box.w, box.h, false, softOf(s.model, a, v)) : null;
+  const at =
+    box && kind !== '3d' ? fitPlace(v, kind, cut, box.w, box.h, false, softShapes(s.model, a, v)) : null;
   const mark = memberMarks(s.model, a).get(cutPiece(s, a) ?? '');
   const click = (e: MouseEvent) => {
     const d = down.current;
@@ -193,7 +192,7 @@ export function AssemblyEditorWindowView(p: { s: Session; index: number; id: Id;
     <section class={`${p.cls} cab-r7 asm-editor`} data-testid={`window${suffix}`}>
       {!suffix && (
         <aside class="cab-editor-props panel cab-r7-panel" data-testid="asm-editor-props">
-          {flag('nabytek-menu') ? <AssemblyMenu s={s} a={a} /> : <AssemblyPanel s={s} a={a} />}
+          <AssemblyMenu s={s} a={a} />
         </aside>
       )}
       {!suffix && <Splitter panel="cabinet" dir={1} />}

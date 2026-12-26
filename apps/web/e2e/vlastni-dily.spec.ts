@@ -1,7 +1,7 @@
 // Vlastní díly nábytku (docs/STAV-tvary-3d.md D 1–5): k čemu předmět slouží se volí v editoru šablon, podnož
 // u stolu a tvar konzole u police dlaždicí; každá volba je jeden krok Zpět.
 import { expect, test, type Page } from './base.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { addGroup, openFlag } from './nabytek-helpers.ts';
 
 const P = 'STAV-tvary-3d';
 const t = (page: Page, id: string) => page.getByTestId(id);
@@ -61,18 +61,17 @@ test(`${P} D 1: „Slouží jako“ a převzaté rozměry v editoru šablon`, as
 test(`${P} D 2–3: podnož stolu dlaždicí, počet podnoží, Zpět jedním krokem`, async ({ page }) => {
   await openEditor(page, 'J1');
   const table = async () => (await cabinet(page, 'J1')).table!;
-  await expect(t(page, 'table-base')).toBeVisible();
-  const [x, trapezoid] = [await templateId(page, 'Rám X'), await templateId(page, 'Rám lichoběžník')];
-  await expect(t(page, `table-base-tpl:${x}`)).toHaveAttribute('aria-pressed', 'true');
+  await addGroup(page, 'podnoz');
+  await expect(t(page, 'cm-fn-pod_x')).toHaveAttribute('aria-pressed', 'true');
   const before = await table();
-  await t(page, `table-base-tpl:${trapezoid}`).click();
+  await t(page, 'cm-fn-pod_lich').click();
   await expect.poll(async () => (await table()).baseTypeId).not.toBe(before.baseTypeId);
   await snap(page, 'stul-podnoz');
   await page.keyboard.press('Control+z');
   await expect.poll(table).toEqual(before);
-  await t(page, 'table-base-count').selectOption('1');
+  await t(page, 'table-base-count-minus').click();
   await expect.poll(async () => (await table()).baseCount ?? 1).toBe(1);
-  await t(page, 'table-base-legs').click();
+  await t(page, 'cm-fn-pod_legs').click();
   await expect.poll(async () => (await table()).base).toBe('legs');
   await expect.poll(async () => (await table()).baseTypeId).toBeUndefined();
 });

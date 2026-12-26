@@ -52,7 +52,7 @@
 .cp-row3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.cab-r7-panel :is(.cp-num, .cp-mat) > select {
+.cab-r7-panel .cp-num > select {
   width: 100%;
   min-width: 0;
   height: var(--h);
@@ -142,99 +142,13 @@
 }
 
 /* Dolištování: pole kolem obrázku tam, kde lišta je. */
-.cp-around {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) 5rem;
-  gap: 0.5rem;
-  align-items: center;
-}
 .cp-ar-top {
   grid-column: 1 / -1;
   justify-self: center;
   width: 6.33rem;
 }
-.cab-r7-panel .cp-around .cp-num {
-  font-size: var(--fs-xs);
-  text-align: center;
-}
-.cp-around .cp-in {
-  padding-right: 0;
-}
-.cp-around .cp-in i {
-  display: none;
-}
-.cab-r7-panel .cp .cp-around .cp-num .cp-in input.cp-i {
-  padding: 0;
-  font-size: var(--fs-xs);
-  text-align: center;
-}
-
-/* Materiály: vzorek, co to je, výběr pod tím. */
-.cab-r7-panel .cp-mat {
-  display: grid;
-  margin: 0;
-  grid-template-columns: 2.17rem minmax(0, 1fr);
-  gap: 0.33rem 0.75rem;
-  align-items: center;
-}
-.cp-swatch {
-  width: 2.17rem;
-  height: 2.17rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--field);
-}
-.cp-mn {
-  display: grid;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.cp-mn small {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-}
-.cp-mat > select {
-  grid-column: 1 / -1;
-}
 
 /* Podrobnosti: název s vysvětlivkou, vpravo dnešní hodnota. */
-.cp-adv li + li {
-  border-top: 1px solid var(--line);
-}
-.cab-r7-panel .cp-adv li > .cp-b {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--gap-2);
-  align-items: center;
-  width: 100%;
-  padding: 0.67rem 0;
-  border: 0;
-  background: none;
-  line-height: 1.25;
-}
-.cp-adv li > .cp-b > span {
-  display: grid;
-  min-width: 0;
-}
-.cp-adv li > .cp-b:hover > span {
-  color: var(--accent);
-}
-.cp-adv small,
-.cp-adv em {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-}
-.cp-adv em {
-  flex: none;
-  max-width: 8rem;
-  font-style: normal;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-.cp-adv-body {
-  padding-bottom: var(--gap-3);
-}
 .cp-fit {
   display: flex;
   justify-content: space-between;

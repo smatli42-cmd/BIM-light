@@ -123,6 +123,4 @@ export const TVARY: Readonly<Record<string, Entry>> = {
     ...many('cm-thick-', 'carcass', 'door', 'back'),
     ...['cm-edge-carcass', 'cm-edge-door', 'cp-mat-more', 'cm-paint', 'cm-paint-ltd-oak'],
   ),
-  'Kóty po dílcích v pohledu (`setViewChains`)': set('vykres', 'cm-dims-chains'),
-  'Výkres samotné skříně': set('vykres', 'cm-sheet'),
 };

@@ -58,7 +58,7 @@ export const DRAW_FAMILIES: readonly PalTool[] = [
 
 const DRAW: PalGroup = { id: 'draw', name: 'Kreslit 2D', tools: DRAW_FAMILIES };
 
-/** Knihovna nábytku: jen v nabídce rodiny Nábytek, otevře seznam nábytku vedle palety. */
+/** Knihovna nábytku: jen v nabídce rodiny Nábytek, otevře přehled Nový kus nábytku. */
 export const FURNITURE_LIB: PalTool = {
   id: 'pal-furniture-lib',
   label: 'Knihovna nábytku…',
@@ -101,13 +101,17 @@ const MODEL_GROUP: PalGroup = {
     fam('stair', 'Schodiště', [t('stair', 'Schodiště', 'stair'), t('railing', 'Zábradlí', 'railing')]),
     t('beam', 'Trám', 'beam'),
     t('room', 'Místnost', 'room'),
-    fam('furniture', 'Nábytek', [
-      t('cabinet', 'Skříň na míru', 'cabinet'),
-      withMenu(t('item', 'Předmět', 'item'), FURNITURE_LIB),
-      // Elektro (E2a) v maketě chybí; jako komponenta v Revitu je v rodině Nábytek, ať paleta má řádky
-      // makety a sbaluje se v týchž výškách (Rozhodl Code R3).
-      t('electro', 'Elektro', 'electro'),
-    ]),
+    {
+      ...fam('furniture', 'Nábytek', [
+        // První je přehled druhů s obrázky, prázdný korpus je v něm (menu nábytku E4).
+        t('newFurniture', 'Nový kus nábytku', 'cabinet'),
+        withMenu(t('item', 'Předmět', 'item'), FURNITURE_LIB),
+        // Elektro (E2a) v maketě chybí; jako komponenta v Revitu je v rodině Nábytek, ať paleta má řádky
+        // makety a sbaluje se v týchž výškách (Rozhodl Code R3).
+        t('electro', 'Elektro', 'electro'),
+      ]),
+      quiet: true,
+    },
     TERRAIN,
   ],
 };
@@ -145,24 +149,6 @@ const DOC_GROUP: PalGroup = {
 const DRAW_WITH_SYMBOL: PalGroup = { ...DRAW, tools: [...DRAW.tools, t('symbol', 'Značka 2D', 'item')] };
 
 export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW_WITH_SYMBOL] };
-
-/** Nábytek nového menu (přepínač nabytek-menu, E4): první je přehled druhů s obrázky, prázdný korpus je v něm. */
-const NEW_FURNITURE: PalTool = {
-  ...fam('furniture', 'Nábytek', [
-    t('newFurniture', 'Nový kus nábytku', 'cabinet'),
-    withMenu(t('item', 'Předmět', 'item'), FURNITURE_LIB),
-    t('electro', 'Elektro', 'electro'),
-  ]),
-  quiet: true,
-};
-
-export const MENU_MODEL_SET: PalSet = {
-  ...MODEL_SET,
-  groups: MODEL_SET.groups.map((g) => ({
-    ...g,
-    tools: g.tools.map((x) => (x.id === NEW_FURNITURE.id ? NEW_FURNITURE : x)),
-  })),
-};
 
 /** Výkres: Na výkres (pohled, výkaz, kóta, popis) a Kreslit 2D; palety uvnitř papíru zmizí. */
 export const SHEET_SET: PalSet = {

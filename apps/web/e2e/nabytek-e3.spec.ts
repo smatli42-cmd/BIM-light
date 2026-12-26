@@ -1,10 +1,10 @@
 // Prohlížečové testy editoru skříně E3 (navrh-editor-skrine 5, pořadí koordinátora 2026-12-11): kování
-// a materiály z lišty editoru.
+// a materiály z levého panelu editoru.
 import { expect, test } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { frontPoint, more, openFlag, tool } from './nabytek-helpers.ts';
+import { addFn, addGroup, expand, frontPoint, more, openFlag } from './nabytek-helpers.ts';
 
-test('navrh-editor-skrine E3: šatní tyč a dekor z palety – čela ořech, celá skříň antracit, Zpět', async ({
+test('navrh-editor-skrine E3: šatní tyč a dekor z panelu – čela ořech, celá skříň antracit, Zpět', async ({
   page,
 }) => {
   await openFlag(page);
@@ -20,7 +20,10 @@ test('navrh-editor-skrine E3: šatní tyč a dekor z palety – čela ořech, ce
   await run(page, 'cabinet.setSpace', { cabinetId: id, path: [], front: 'door' });
   await clickAt(page, 500, 300);
   await page.getByTestId('cabinet-open-editor').click();
-  await tool(page, 'tb-rail');
+  await addFn(page, 'vnitrek', 'tyc');
+  const inside = await frontPoint(page, 500, 1200);
+  await page.mouse.move(inside.x, inside.y);
+  await page.mouse.click(inside.x, inside.y);
   const fittings = () =>
     page.evaluate(
       (cid) =>
@@ -36,11 +39,15 @@ test('navrh-editor-skrine E3: šatní tyč a dekor z palety – čela ořech, ce
       ([cid, r]) => window.__bim!.model().cabinets[cid as string]!.roles[r as 'door']?.decor,
       [id, role],
     );
-  // Paleta dekorů je u vybraného dílce: první klik vybere přihrádku, druhý dvířka.
+  // Skupina Čela ukáže skříň s dvířky; paleta dekorů je u vybraného dílce: první klik přihrádka, druhý dvířka.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await addGroup(page, 'cela');
   const door = await frontPoint(page, 500, 1000);
   await page.mouse.click(door.x, door.y);
   await page.mouse.click(door.x, door.y);
-  await expect(page.getByTestId('cp-back')).toBeVisible();
+  await page.getByTestId('cm-tab-nastavit').click();
+  await expand(page, 'cm-board-palette');
   await page.getByTestId('tb-paint-target').selectOption('fronts');
   await page.getByTestId('tb-paint-ltd-walnut').click();
   await expect.poll(() => decor('door')).toBe('ořech');
@@ -103,9 +110,9 @@ test('navrh-editor-skrine 2.6 / E3: šablona z nabídky s obrázky – šatní s
   })) as string[];
   await clickAt(page, 500, 300);
   await page.getByTestId('cabinet-open-editor').click();
-  await page.getByTestId('cp-template').click();
-  await expect(page.getByRole('menu').locator('svg')).toHaveCount(15); // + dřez (E4e), police, regál bez zad, šatní deska (E4a–c), lavice, pult, deska na podpěrách, posuvné dveře
-  await page.getByTestId('cp-template-wardrobe').click();
+  await addGroup(page, 'sablony');
+  await expect(page.locator('[data-testid^="cm-template-"] svg')).toHaveCount(15); // + dřez (E4e), police, regál bez zad, šatní deska (E4a–c), lavice, pult, deska na podpěrách, posuvné dveře
+  await page.getByTestId('cm-template-wardrobe').click();
   const height = () =>
     page.evaluate(
       (cid) =>
@@ -114,7 +121,6 @@ test('navrh-editor-skrine 2.6 / E3: šablona z nabídky s obrázky – šatní s
       id,
     );
   await expect.poll(height).toBe(2200);
-  await expect(page.getByRole('menu')).toHaveCount(0);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Control+z');
   await expect.poll(height).toBe(2000);

@@ -1,5 +1,6 @@
 // Společné kroky prohlížečových testů editoru šablon (PS6, PS7).
 import { expect, type Page } from './base.ts';
+import { openItemType } from './nabytek-helpers.ts';
 
 export const t = (page: Page, id: string) => page.getByTestId(id);
 
@@ -25,16 +26,6 @@ interface Template {
   readonly parts: readonly Record<string, unknown>[];
 }
 
-/** Nástroj Předmět; v nízkém okně je sloučený pod Nábytek. */
-export async function itemTool(page: Page) {
-  const own = t(page, 'pal-tool-item');
-  const family = t(page, 'pal-furniture');
-  await expect(own.or(family)).toBeVisible();
-  if (await own.isVisible()) return own.click();
-  await family.click();
-  await t(page, 'tool-item').click();
-}
-
 /** Pole potvrzené Enterem. */
 export async function fill(page: Page, id: string, value: string) {
   await t(page, id).click();
@@ -50,6 +41,7 @@ export async function openTable(page: Page) {
     return window.__bim!.toPage(it.point.x + 100, it.point.y - 250);
   });
   await page.mouse.click(at.x, at.y);
+  await openItemType(page);
   await t(page, 'item-template-edit').click();
   await expect(t(page, 'tpl-title')).toContainText('Konferenční stolek');
 }

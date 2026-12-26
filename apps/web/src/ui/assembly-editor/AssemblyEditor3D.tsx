@@ -14,7 +14,6 @@ import {
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { assemblyPicks, setAssemblyPick, toggleAssemblyPick } from '../../session/assembly-editor.ts';
 import { pickSoft, softItem, softPiece } from '../../session/assembly-soft.ts';
-import { flag } from '../../flags.ts';
 import { placeClick } from '../../interaction/item-placer.ts';
 import type { Session } from '../../session/session.ts';
 import { Place3d } from '../cabinet-editor/Place3d.tsx';
@@ -55,9 +54,8 @@ function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
   };
 }
 
-/** Panely, sedáky, opěráky a díly sestavy (přepínač nabytek-menu). */
-const softIds = (m: Model, a: FurnitureAssembly): Id[] =>
-  flag('nabytek-menu') ? itemsOfAssembly(m, a).map((it) => it.id) : [];
+/** Panely, sedáky, opěráky a díly sestavy */
+const softIds = (m: Model, a: FurnitureAssembly): Id[] => itemsOfAssembly(m, a).map((it) => it.id);
 
 /** Tělesa všech kusů a společných dílů s materiály; `open` = dvířka otevřená, zásuvky povysunuté. */
 function assemblySolids(model: Model, a: FurnitureAssembly, open = false) {

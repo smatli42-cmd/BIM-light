@@ -1,4 +1,4 @@
-// Levý panel nábytku podle schválené makety (docs/maketa-menu-nabytku.md, přepínač nabytek-menu): hlava, záložky
+// Levý panel nábytku podle schválené makety (docs/maketa-menu-nabytku.md): hlava, záložky
 // Přidat a Nastavit, stránka. V široké podobě je vlevo seznam skupin a stránka vpravo (maketa 1.8).
 import type { Cabinet } from '@bim-light/core';
 import { menuOf, openMenuPage, pickKindOf } from '../../session/cabinet-menu.ts';

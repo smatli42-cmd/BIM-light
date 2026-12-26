@@ -2,7 +2,7 @@
 // skupiny s nadpisem ve dvou sloupcích, v nízkém okně rodiny s trojúhelníkem a sbalené skupiny (pal-model.ts).
 // Klik na rodinu otevře vpravo od palety příbuzné nástroje; zapnutý nástroj rodiny nahradí její ikonu a název.
 // Hlavní paleta, výkres, Editor 2D, razítko i editor skříně se liší jen sadou a mapou akcí.
-import type { ComponentChildren, VNode } from 'preact';
+import type { VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -205,8 +205,6 @@ export function GroupPalette(p: {
   groups: readonly PalGroup[];
   tools: PalEntries;
   class?: string;
-  /** Okénko vedle palety (Knihovna nábytku). */
-  children?: ComponentChildren;
 }) {
   const { ref, h } = useHeight();
   const levels = paletteLevels(p.groups, h);
@@ -224,7 +222,6 @@ export function GroupPalette(p: {
       {p.groups.map((g, i) => (
         <Group key={g.id} g={g} level={levels[i] ?? 0} up={i > 0} tools={p.tools} />
       ))}
-      {p.children}
     </nav>
   );
 }

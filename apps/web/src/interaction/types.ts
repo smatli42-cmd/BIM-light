@@ -60,7 +60,6 @@ export type ToolId =
   | 'scupper'
   | 'stair'
   | 'railing'
-  | 'cabinet'
   | 'item'
   | 'electro'
   | 'beam'
@@ -114,7 +113,6 @@ export type ToolId =
   // Vytvořit blok z výběru 2D kresby (ED2).
   | 'blockFromSelection'
   | 'floorDivide'
-  | 'cutoutPlace'
   | 'atyp'
   // Nový kus nábytku z přehledu s obrázky (menu nábytku E4).
   | 'newFurniture';

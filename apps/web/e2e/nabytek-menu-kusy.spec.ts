@@ -7,7 +7,7 @@ import { openFlag } from './nabytek-helpers.ts';
 const T = 'maketa-menu-nabytku 5 / etapa 4';
 
 async function start(page: Page) {
-  await openFlag(page, '&flags=nabytek-menu');
+  await openFlag(page);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.1, 150, 350));
 }

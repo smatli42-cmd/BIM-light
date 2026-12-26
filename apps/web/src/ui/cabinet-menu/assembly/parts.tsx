@@ -1,7 +1,7 @@
 // Stavební kousky panelu sestavy: dlaždice funkce, mřížka funkcí, šipka zpět a řádek s křížkem. Vzhled je stejný jako
 // v panelu skříně (parts.tsx).
 import type { ComponentChildren } from 'preact';
-import type { FurnitureAssembly } from '@bim-light/core';
+import type { FurnitureAssembly, Id } from '@bim-light/core';
 import { asmMenuOf, openAsmPage } from '../../../session/assembly-menu.ts';
 import type { Session } from '../../../session/session.ts';
 import type { FnText } from '../fn-texts.ts';
@@ -81,7 +81,8 @@ export function ItemRow(p: {
   pic: string | ComponentChildren;
   on?: boolean;
   run: (e: MouseEvent) => void;
-  open?: () => void;
+  /** Kus sestavy: dvojklik na řádek ho otevře (AssemblyMenu). */
+  piece?: Id;
   drop?: { readonly label: string; readonly run: () => void };
 }) {
   return (
@@ -92,7 +93,7 @@ export function ItemRow(p: {
         data-testid={p.testid}
         aria-pressed={p.on}
         onClick={p.run}
-        onDblClick={p.open}
+        data-piece={p.piece}
       >
         {typeof p.pic === 'string' ? <Pic name={p.pic} plain={p.pic.startsWith('d_')} /> : p.pic}
         <span>

@@ -7,7 +7,6 @@ import { NEW_TABS, type NewPage } from '../../../session/new-furniture-pieces.ts
 import { backToKinds, newFurniture, pieceOf, setNewFurniture } from '../../../session/new-furniture.ts';
 import type { Session } from '../../../session/session.ts';
 import { sourceOf, templateFor } from '@bim-light/core';
-import { flag } from '../../../flags.ts';
 import { useAtypLibrary } from '../../atyp-library/use-library.ts';
 import { Glyph, Tabs } from '../parts.tsx';
 import { Pic } from '../Pic.tsx';
@@ -21,8 +20,7 @@ import '../../../styles/cabinet-menu-parts.css';
 import '../../../styles/cabinet-menu-new.css';
 
 /** Ukazuje se přehled místo info boxu? */
-export const newPanelOn = (s: Session): boolean =>
-  flag('nabytek-menu') && ['newFurniture', 'item', 'atyp'].includes(s.tool.id);
+export const newPanelOn = (s: Session): boolean => ['newFurniture', 'item', 'atyp'].includes(s.tool.id);
 
 interface Armed {
   readonly name: string;
@@ -144,7 +142,8 @@ export function NewPanel({ s }: { s: Session }) {
         {a ? (
           <>
             <Card name={a.name} stop={() => s.setTool('select')} />
-            <div class="cm-in" key={`a/${a.name}`} data-testid="cm-page">
+            {/* Jiná šablona předmětu nechá rozbalené volby být. */}
+            <div class="cm-in" key={`a/${s.tool.id === 'item' ? 'predmet' : a.name}`} data-testid="cm-page">
               <Back name={a.page ? NEW_PAGES[a.page].name : 'Druhy nábytku'} run={back} />
               {a.body}
             </div>

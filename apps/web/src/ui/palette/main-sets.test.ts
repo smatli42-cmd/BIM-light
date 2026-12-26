@@ -29,10 +29,10 @@ describe('paleta C', () => {
     expect(old.filter((t) => !has.has(t))).toEqual([]);
   });
 
-  it(`${P}: Nábytek je v paletě (Skříň na míru, Předmět, Elektro, Knihovna nábytku…)`, () => {
+  it(`${P}: Nábytek je v paletě (Nový kus nábytku, Předmět, Elektro, Knihovna nábytku…)`, () => {
     const model = MODEL_SET.groups[0]!;
     const furniture = model.tools.find((t) => t.label === 'Nábytek');
-    expect(furniture?.family?.map((t) => t.label)).toEqual(['Skříň na míru', 'Předmět', 'Elektro']);
+    expect(furniture?.family?.map((t) => t.label)).toEqual(['Nový kus nábytku', 'Předmět', 'Elektro']);
     expect(menuTools(model).some((t) => t.action === 'furniture-lib')).toBe(true);
   });
 

@@ -73,8 +73,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'symbol', icon: 'item', command: 'symbol.place' },
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
-    // Nábytek na míru N1 (schváleno uživatelem 2026-12-12).
-    { tool: 'cabinet', icon: 'cabinet', command: 'cabinet.create' },
+    // Přehled druhů nábytku s obrázky (menu nábytku E4, schváleno uživatelem 2026-12-26).
+    { tool: 'newFurniture', icon: 'cabinet', label: 'Nový kus nábytku' },
     // Volný nábytek – předměty (schváleno uživatelem 2026-12-12).
     { tool: 'item', icon: 'item', command: 'item.place' },
     // Elektro E2a: vkládání elektro prvků (za přepínačem).
@@ -149,5 +149,4 @@ export function toolLabel(s: Session): string {
 const OTHER_LABELS: Partial<Record<string, string>> = {
   zoomwin: 'Přiblížit oknem',
   atyp: 'Vložit z Moje atypy',
-  newFurniture: 'Nový kus nábytku',
 };

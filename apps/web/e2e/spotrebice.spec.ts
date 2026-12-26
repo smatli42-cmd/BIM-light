@@ -3,9 +3,8 @@
 // Připomínky 2026-12-14: Duplikovat typ dá kusu kopii typu; nástroj Předmět se spotřebičem vloží do skříňky;
 // trouba vložená v editoru skříně je vidět v jeho kresbě a klik na ni vybere přihrádku s panelem Spotřebič.
 import { expect, test, type Page } from './base.ts';
-import { palTool } from './rozhrani-helpers.ts';
 import { clickAt, run } from './helpers.ts';
-import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
+import { addFn, addGroup, frontPoint, openFlag, openNewItem } from './nabytek-helpers.ts';
 
 /** Vybere troubu ve scéně (leží ve skříňce pod pracovní deskou: Tab projde skříň → desku → troubu). */
 async function selectOven(page: Page) {
@@ -56,7 +55,7 @@ test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka kli
   await expect(page.getByTestId('appliance-maker')).toHaveValue('Výrobce A');
   await page.keyboard.press('Escape');
 
-  await palTool(page, 'item');
+  await openNewItem(page);
   await page.getByTestId('item-new-template').selectOption('microwave');
   // Skříňka se zásuvkami vpravo (střed šířky x 2436, záda u stěny y 2900, hloubka 600).
   const at = await page.evaluate(() => window.__bim!.toPage(2436, 2600));
@@ -95,9 +94,7 @@ test('STAV-nabytek-spotrebice E1, E3: trouba vložená do přihrádky v editoru 
   const before = await count();
   const mid = await frontPoint(page, 500, 500);
   await page.mouse.click(mid.x, mid.y);
-  await group(page, 'vnitrek');
-  await expand(page, 'cp-space-more');
-  await page.getByTestId('space-appliance-place').selectOption('tpl:oven');
+  await addFn(page, 'vestavby', 'trouba');
   // Tělo, čelo, ovládací pás a madlo trouby přibudou do kresby čela editoru.
   await expect.poll(count).toBeGreaterThan(before + 3);
   await expect(page.getByTestId('space-appliance')).toContainText('T1');
@@ -108,7 +105,6 @@ test('STAV-nabytek-spotrebice E1, E3: trouba vložená do přihrádky v editoru 
   await expect(pic).toHaveAttribute('data-picked', '[]');
   await page.mouse.click(mid.x, mid.y);
   await expect(pic).toHaveAttribute('data-picked', '[[]]');
-  await group(page, 'vnitrek');
-  await expand(page, 'cp-space-more');
+  await addGroup(page, 'vestavby');
   await expect(page.getByTestId('space-appliance')).toContainText('T1');
 });

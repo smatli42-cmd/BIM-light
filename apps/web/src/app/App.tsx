@@ -19,11 +19,8 @@ import { TopBar } from '../ui/layout/TopBar.tsx';
 import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
 import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
-import { EditorPalette } from '../ui/cabinet-editor/EditorPalette.tsx';
 import { ShortcutPalette } from '../ui/cabinet-menu/ShortcutPalette.tsx';
-import { flag } from '../flags.ts';
 import { AsmPalette } from '../ui/cabinet-menu/assembly/AsmPalette.tsx';
-import { AssemblyPalette } from '../ui/assembly-editor/AssemblyPalette.tsx';
 import { TemplatePalette } from '../ui/template-editor/TemplatePalette.tsx';
 import { editedTemplate } from '../session/template-editor.ts';
 import { editedAssembly } from '../session/assembly-editor.ts';
@@ -81,13 +78,9 @@ function Palette({ s }: { s: Session }) {
   const a = editedAssembly(s);
   const t = editedTemplate(s);
   if (t) return <TemplatePalette key={t.id} s={s} t={t} />;
-  if (a) {
-    const Sestava = flag('nabytek-menu') ? AsmPalette : AssemblyPalette;
-    return <Sestava key={a.id} s={s} a={a} />;
-  }
+  if (a) return <AsmPalette key={a.id} s={s} a={a} />;
   if (!c) return <ToolPalette s={s} />;
-  const CabinetPalette = flag('nabytek-menu') ? ShortcutPalette : EditorPalette;
-  return <CabinetPalette key={c.id} s={s} c={c} />;
+  return <ShortcutPalette key={c.id} s={s} c={c} />;
 }
 
 /** Pracovní okno: běžné rozložení, nebo okno Editoru 2D přes celou plochu (ED2, přepínač ed2). */

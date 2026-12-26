@@ -18,7 +18,6 @@ import { softItem, softPiece } from '../../session/assembly-soft.ts';
 import { dropSoft, softRefOf } from '../../session/assembly-soft-ref.ts';
 import { closeAsmPage } from '../../session/assembly-menu.ts';
 import { dropAsmTool, stopAsmTool } from '../../session/assembly-tool.ts';
-import { flag } from '../../flags.ts';
 import { closeMenuPage } from '../../session/cabinet-menu.ts';
 import { placeToolOf, setPlaceTool } from '../../session/item-place-tool.ts';
 import { placeKey } from '../../interaction/item-placer.ts';
@@ -42,7 +41,7 @@ export function useAssemblyKeys(s: Session, index: number, aId: Id) {
         /* Esc nejdřív nástroj Kóta (rozdělaná kóta, pak nástroj) */
       } else if (e.key === 'Escape' && !ctrl && stopAsmTool(s, aId)) {
         /* Esc ukončí natahování společného dílu nebo výřez */
-      } else if (e.key === 'Escape' && !ctrl && a && flag('nabytek-menu') && closeAsmPage(s, a)) {
+      } else if (e.key === 'Escape' && !ctrl && a && closeAsmPage(s, a)) {
         /* Esc zavře stránku panelu dřív než výběr */
       } else if (e.key === 'Escape' && !ctrl && pickedAsmDim(s, aId)) pickAsmDim(s, aId, null);
       else if (e.key === 'Escape' && !ctrl && assemblyPick(aId)) setAssemblyPick(s, aId, null);

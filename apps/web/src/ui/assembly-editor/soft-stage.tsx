@@ -2,7 +2,6 @@
 // zvolené desky – tytéž kresby jako v editoru skříně. Ve 3D se panel klade rovnou na plochu pod kurzorem.
 import { faceOf, itemPickKind, type Cabinet, type FurnitureAssembly } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { softItem, softPiece } from '../../session/assembly-soft.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
 import type { Session } from '../../session/session.ts';
@@ -40,7 +39,7 @@ export function softUnfold(
 /** Klik na malý pohled kresbu vybraného panelu schová, dokud se výběr nezmění; nástroj v ruce ji drží. */
 export function useSoftUnfold(s: Session, a: FurnitureAssembly | undefined, main: AssemblyViewKind | '3d') {
   const [hidden, setHidden] = useState<string | null>(null);
-  const u = a && flag('nabytek-menu') ? softUnfold(s, a, main) : null;
+  const u = a ? softUnfold(s, a, main) : null;
   useEffect(() => void (hidden && u?.key !== hidden && setHidden(null)), [u?.key]);
   const shown = u && (placeToolOf(u.c.id) || u.key !== hidden) ? u : null;
   return { unfold: shown, hide: () => setHidden(u?.key ?? null) };

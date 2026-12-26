@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import { cutCabinet, pickedLeaves, withCut } from '../../session/cabinet-cut.ts';
 import { Session } from '../../session/session.ts';
-import { openGroupForPick, openGroupOf, setOpenGroup } from '../cabinet-panel/open-group.ts';
+import { openMenuPage } from '../../session/cabinet-menu.ts';
+import { menuStage, perSpace } from '../cabinet-menu/stage.ts';
 import { LocalViewport } from './local-viewport.ts';
 import { stageBox } from './stage-look.ts';
 import { frontCut, localSolids } from './solid-shapes.ts';
@@ -170,22 +171,18 @@ describe('velká kresba editoru skříně', () => {
     ).toBe(true);
   });
 
-  it(`${P}: Vnitřek, Čela a Vzhled vyberou první přihrádku, ostatní skupiny výběr zruší; klik otevře Čela`, () => {
+  it(`${P}: kresba jde za stránkou panelu – Vnitřek bez dvířek, Čela a Vzhled s čely a přihrádkou, Sokl bez ní`, () => {
     const { s, id, c } = mock();
-    expect(openGroupOf(id)).toBe('rozmery');
-    setOpenGroup(s, c(), 'vnitrek');
-    expect(pickedLeaves(c())).toEqual([0]);
-    openGroupForPick(id);
-    expect(openGroupOf(id)).toBe('vnitrek');
-    // Vzhled nastavuje úchytku vybrané přihrádky: výběr drží a klik do kresby ho nepřepne na Čela.
-    setOpenGroup(s, c(), 'vzhled');
-    expect(pickedLeaves(c())).toEqual([0]);
-    openGroupForPick(id);
-    expect(openGroupOf(id)).toBe('vzhled');
-    setOpenGroup(s, c(), 'sokl');
-    expect(pickedLeaves(c())).toEqual([]);
-    openGroupForPick(id);
-    expect(openGroupOf(id)).toBe('cela');
+    pickSpaces(s, id, []);
+    openMenuPage(s, c(), null, 'pridat');
+    expect(menuStage(c())).toBe('rozmery');
+    const stage = (page: string) => (openMenuPage(s, c(), page, 'pridat'), menuStage(c()));
+    expect(['vnitrek', 'cela', 'vzhled', 'sokl'].map(stage)).toEqual(['vnitrek', 'cela', 'vzhled', 'sokl']);
+    expect((['vnitrek', 'cela', 'vzhled', 'sokl'] as const).map(perSpace)).toEqual([true, true, true, false]);
+    openMenuPage(s, c(), null, 'pridat');
+    pickSpaces(s, id, [[0]]);
+    expect(menuStage(c())).toBe('vnitrek');
+    pickSpaces(s, id, []);
   });
 });
 

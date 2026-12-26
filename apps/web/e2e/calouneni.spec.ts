@@ -1,7 +1,7 @@
 // Čalounění desky nábytku (docs/STAV-calouneni.md 1–4, 8): vzor, strana, pole a potah v editoru skříně, vzor na
 // společném sedáku sestavy, „čalounění desky“ a měkký povrch v editoru šablon; každá volba je jeden krok Zpět.
 import { expect, test, type Page } from './base.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { addFn, frontPoint, openFlag } from './nabytek-helpers.ts';
 
 const P = 'STAV-calouneni';
 const t = (page: Page, id: string) => page.getByTestId(id);
@@ -28,12 +28,6 @@ const cabinet = (page: Page, mark: string) =>
     (mk) => Object.values(window.__bim!.model().cabinets).find((c) => c.mark === mk)! as never as Cab,
     mark,
   );
-const templateId = (page: Page, name: string) =>
-  page.evaluate(
-    (n) => Object.values(window.__bim!.model().itemTemplates!).find((x) => x.name === n)!.id as string,
-    name,
-  );
-
 async function openEditor(page: Page, mark: string) {
   await openFlag(page, '&ukazka=calouneni');
   const c = await cabinet(page, mark);
@@ -55,16 +49,15 @@ test(`${P} 2–3: klik na opěrák ukáže čalounění; vzor, pole, tloušťka 
   const f = `fitting-${back!.id}`;
   await expect(t(page, `${f}-side`)).toHaveValue('front');
   // U vybraného čalounění se nenabízí dekor desek.
-  await expect(t(page, 'tb-palette')).toHaveCount(0);
+  await expect(t(page, 'cm-board-palette')).toHaveCount(0);
   await snap(page, 'panel-operak');
-  const diamonds = await templateId(page, 'Kosočtverce s knoflíky');
   const before = await now();
-  await t(page, `${f}-pattern-tpl:${diamonds}`).click();
+  await t(page, `${f}-pattern-upholstery-diamonds`).click();
   await expect.poll(async () => (await now()).typeId).not.toBe(before.typeId);
   await snap(page, 'panel-kosoctverce');
   await t(page, 'undo').click();
   await expect.poll(now).toEqual(before);
-  await t(page, `${f}-cols`).getByRole('button').last().click();
+  await t(page, `${f}-cols-plus`).click();
   await expect.poll(async () => (await now()).cols).toBe(2);
   await expect(t(page, `${f}-gap`)).toBeVisible();
   await t(page, `${f}-thickness`).fill('55');
@@ -75,7 +68,7 @@ test(`${P} 2–3: klik na opěrák ukáže čalounění; vzor, pole, tloušťka 
   expect((await cabinet(page, 'L1')).fittings!.find((x) => x.id === seat!.id)).toEqual(seat);
 });
 
-test(`${P} 2: čalounění se k dílci přidá z nabídky Přidat na volnou stranu a křížek ho odebere`, async ({
+test(`${P} 2: čalounění se k dílci přidá obrázkem vzoru na volnou stranu a koš ho odebere`, async ({
   page,
 }) => {
   const c = await openEditor(page, 'L1');
@@ -84,12 +77,11 @@ test(`${P} 2: čalounění se k dílci přidá z nabídky Přidat na volnou stra
   // Hrana desky sedáku je v čele vidět pod čalouněním.
   const at = await frontPoint(page, 800, 409);
   await page.mouse.click(at.x, at.y);
-  await t(page, 'fitting-add').click();
-  await t(page, 'fitting-add-upholstery').click();
+  await addFn(page, 'calouneni', 'ca_hladke');
   await expect.poll(count).toBe(n + 1);
   const added = (await cabinet(page, 'L1')).fittings!.at(-1)!;
   expect(added.side).toBe('bottom');
-  await t(page, `fitting-${added.id}-remove`).click();
+  await t(page, 'cm-delete').click();
   await expect.poll(count).toBe(n);
 });
 

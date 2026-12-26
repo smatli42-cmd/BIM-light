@@ -1,4 +1,4 @@
-// Výchozí korpus nové skříně: úvodní formulář editoru (cabinet-intro.ts) i Prázdný korpus v přehledu nábytku.
+// Výchozí korpus nové skříně: Prázdný korpus v přehledu nábytku a vložení šablony z okna Knihovna.
 // Jen data bez importů – načítají je i nástroje půdorysu.
 export interface CabinetForm {
   width: number;

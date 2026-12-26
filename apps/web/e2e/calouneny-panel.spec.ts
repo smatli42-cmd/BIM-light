@@ -1,5 +1,5 @@
-// Čalouněný panel v info boxu (docs/STAV-nabytek-atyp.md, „Čalouněný panel kamkoli“): klik na polštář na boku skříně
-// v ukázce calouneny-panel ukáže uložení; změna vzdálenosti od hrany a vzoru je po jednom kroku Zpět.
+// Čalouněný panel z půdorysu do editoru (docs/STAV-nabytek-atyp.md, „Čalouněný panel kamkoli“): klik na polštář na boku skříně
+// v ukázce calouneny-panel ukáže, na čem drží, Upravit v editoru ho otevře vybraný; změna vzdálenosti od hrany a vzoru je po jednom kroku Zpět.
 import { expect, test, type Page } from './base.ts';
 import { px } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
@@ -11,16 +11,15 @@ const items = (page: Page) =>
     Object.values((window.__bim!.model() as unknown as { items: Record<string, It> }).items),
   );
 
-test(`${P}: polštář na boku – vzdálenost od hrany, vzor a Zpět z info boxu`, async ({ page }) => {
+test(`${P}: polštář na boku – vzdálenost od hrany, vzor a Zpět v editoru`, async ({ page }) => {
   await openFlag(page, '&ukazka=calouneny-panel');
   await page.evaluate(() => window.__bim!.setView(0.3, 200, 1000));
   const before = await items(page);
   const at = await px(page, 765, 2775);
   await page.mouse.click(at.x, at.y);
-  await expect(page.getByTestId('item-mount')).toContainText('na levé straně: dílec bok levý');
-  // Na svislé ploše se neotáčí v půdorysu, jen v ploše.
-  await expect(page.getByTestId('item-rotation')).toHaveCount(0);
-  const left = page.getByTestId('item-mount-left');
+  await expect(page.getByTestId('item-part-summary')).toContainText(/bok/i);
+  await page.getByTestId('item-editor-open').click();
+  const left = page.getByTestId('cm-item-left');
   await expect(left).toHaveValue('66');
   await left.fill('100');
   await left.press('Enter');
@@ -35,7 +34,8 @@ test(`${P}: polštář na boku – vzdálenost od hrany, vzor a Zpět z info box
   await expect.poll(moved).toEqual([34]);
   await page.getByTestId('undo').click();
   await expect.poll(moved).toEqual([]);
-  await page.getByTestId('item-param-pattern').selectOption({ label: 'Kosočtverce s knoflíky' });
+  await page.getByTestId('cm-item-pattern').click();
+  await page.getByTestId('cm-page').getByTestId('cm-vzor-ca_kosoctverce').click();
   const patterns = async () => (await items(page)).filter((it) => it.params['pattern'] === 'diamonds').length;
   await expect.poll(patterns).toBe(2);
   await page.getByTestId('undo').click();

@@ -1,5 +1,5 @@
 // Souhrny sekcí menu pracovní desky (maketa menu skupiny A, DeskaSpoj): jedna řádka hodnot pod názvem sekce.
-import { topGroupOf, worktopJunctionMarks, type Model, type Worktop } from '@bim-light/core';
+import { worktopJunctionMarks, type Model, type Worktop } from '@bim-light/core';
 
 const STATUS: Record<string, string> = { existing: 'stávající', demolished: 'bourání', new: 'nový' };
 const SHAPE = { L: 'v rohu', T: 'do T' } as const;
@@ -34,10 +34,6 @@ export function materialSummary(m: Model, w: Worktop): string {
   const mat = w.materialId ? m.materials[w.materialId]?.name : 'bez materiálu';
   return [mat, w.mark, STATUS[w.status]].filter(Boolean).join(' · ');
 }
-
-/** Pod nadpisem: „ve skupině · 2 kusy“ nebo jen počet kusů. */
-export const headSummary = (m: Model, w: Worktop, count: number) =>
-  topGroupOf(m, w.id) ? `ve skupině · ${pieces(count)}` : pieces(count);
 
 export const markTitle = (shape: 'L' | 'T') => `Spoj ${SHAPE[shape]}`;
 export const kindLabel = (k: string) => KIND[k] ?? k;

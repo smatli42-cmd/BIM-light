@@ -3,13 +3,13 @@
 import {
   GLASS_KINDS,
   GLASS_NAMES,
-  laidSpaces,
   type Cabinet,
+  type CabinetSpace,
   type FrameGlazing,
   type GridPath,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { Num, Pick } from '../stair/StairFields.tsx';
+import { Num, Pick as Choice } from '../stair/StairFields.tsx';
 
 const KINDS = [
   ['none', 'plná'],
@@ -28,27 +28,36 @@ function FrameFields({ g, set }: { g: FrameGlazing; set: (p: Record<string, unkn
   );
 }
 
-export function GlazingProps({ s, c, path }: { s: Session; c: Cabinet; path: GridPath }) {
-  const sp = laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
+interface Props {
+  s: Session;
+  c: Cabinet;
+  path: GridPath;
+  /** Čelo z vlastní mřížky (nezávislé na přihrádkách). */
+  fronts?: boolean;
+  cell: Pick<CabinetSpace, 'front' | 'glazing' | 'styleId'>;
+}
+
+export function GlazingProps({ s, c, path, fronts = false, cell: sp }: Props) {
   // Se stylem čela (A3c) prosklení nastavuje styl.
-  if ((sp?.front !== 'door' && sp?.front !== 'doors') || sp.styleId) return null;
+  if ((sp.front !== 'door' && sp.front !== 'doors') || sp.styleId) return null;
   const g = sp.glazing;
+  const at = { cabinetId: c.id, path, ...(fronts && { fronts }) };
   const set = (p: Record<string, unknown>) =>
-    s.run('cabinet.setGlazing', { cabinetId: c.id, path, kind: g?.kind ?? 'frame', ...p });
+    s.run('cabinet.setGlazing', { ...at, kind: g?.kind ?? 'frame', ...p });
   return (
     <fieldset class="ib-sub" data-testid="glazing-props">
       <legend>Prosklení dvířek</legend>
-      <Pick
+      <Choice
         label="Dvířka"
         testid="glazing-kind"
         value={g?.kind ?? 'none'}
         items={KINDS}
-        on={(kind) => s.run('cabinet.setGlazing', { cabinetId: c.id, path, kind })}
+        on={(kind) => s.run('cabinet.setGlazing', { ...at, kind })}
       />
       {g?.kind === 'frame' && <FrameFields g={g} set={set} />}
       {g && (
         <>
-          <Pick
+          <Choice
             label="Sklo"
             testid="glazing-glass"
             value={g.glass}

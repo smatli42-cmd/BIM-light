@@ -1,5 +1,5 @@
 // Vybraná židle, křeslo nebo jiný předmět v půdorysu (maketa-menu-nabytku, etapa 4): stejná hlava, míry, materiály
-// a řádky jako Nastavit u skříně. Typ, šablona, osazení a sezení mají dál svůj dosavadní panel pod řádkem Všechno.
+// a řádky jako Nastavit u skříně. Typ, šablona a sezení mají dál svůj dosavadní panel pod řádkem Všechno.
 import {
   fullParams,
   furnitureFactsOf,
@@ -10,11 +10,11 @@ import {
   type ItemType,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../../flags.ts';
 import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
 import { Check, Num } from '../../cabinet-panel/fields.tsx';
 import { SelectedItemsInfo } from '../../item/ItemInfo.tsx';
+import { SeatingSection } from '../../item/SeatingInfo.tsx';
 import { MatRow } from '../material.tsx';
 import { ItemFields } from '../new/ItemField.tsx';
 import { ItemPic } from '../new/ItemPic.tsx';
@@ -27,7 +27,7 @@ import '../../../styles/cabinet-menu-new.css';
 
 /** Jediný vybraný předmět, který má panel v podobě menu nábytku (spotřebiče mají své údaje v info boxu). */
 export function panelItem(s: Session): Item | null {
-  if (!flag('nabytek-menu') || s.tool.id !== 'select') return null;
+  if (s.tool.id !== 'select') return null;
   const it = s.model.items[s.selection.sole('itemIds') ?? ''];
   // Panel a díl nábytku má v projektu jen souhrn (item/FurniturePartInfo.tsx), upravuje se v editoru.
   if (!it || isFurniturePart(s.model, it)) return null;
@@ -49,6 +49,8 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
   const update = (p: Record<string, unknown>) => s.run('item.update', { itemId: it.id, ...p });
   return (
     <>
+      {/* Osazení je první, aby bylo vidět bez rolování (STAV-predmet 14). */}
+      <SeatingSection key={it.id} s={s} type={type} it={it} />
       <Section title="Rozměry">
         <ItemFields
           params={t.params}
@@ -85,7 +87,7 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
           testid="cm-item-vse"
           name={PAGE_NAMES.vse}
           pic="d_atyp"
-          note={`${type.mark}, sezení, značka, osazení`}
+          note={`${type.mark}, sezení, značka`}
           run={() => open('vse')}
         />
       </div>
@@ -155,7 +157,7 @@ export function ItemPanel({ s, it }: { s: Session; it: Item }) {
           )}
           {!page && <Main {...p} open={open} />}
           {page === 'poloha' && <PlacePage {...p} />}
-          {page === 'vse' && <SelectedItemsInfo s={s} items={[it]} />}
+          {page === 'vse' && <SelectedItemsInfo s={s} items={[it]} seated />}
         </div>
       </div>
     </aside>

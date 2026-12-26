@@ -21,7 +21,7 @@ export function WorktopButton({ s, cabinets }: { s: Session; cabinets: readonly 
   return (
     <p class="hint" data-testid="worktop-in-editor">
       Pracovní deska se zakládá v editoru nábytku: Seskupit (nábytková sestava) › Upravit v editoru › Pracovní
-      desky.
+      deska.
     </p>
   );
 }

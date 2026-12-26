@@ -33,7 +33,7 @@ export const PANEL_SCENE: Sample = {
     'Dva moduly s mezerou 900 mm v jedné nábytkové sestavě. Mezi nimi drží sedák (šířku převzal z mezery, výška sedu ' +
     '450) a opěrák; na levém boku levého modulu panel ze dvou polí 300 × 300, na dvířkách pravého modulu kosočtverce, ' +
     'na vnitřní straně příčky panel s kanály, na horní desce podsedák a na stěně za levým modulem opěrák ze dvou polí. ' +
-    'Čalounění patří sestavě: posuň, zkopíruj nebo smaž ji celou a jde s ní. Zkus s novým menu (?flags=nabytek-menu): ' +
+    'Čalounění patří sestavě: posuň, zkopíruj nebo smaž ji celou a jde s ní. Zkus: ' +
     'klikni na polštář a zvol Upravit v editoru – vzdálenosti od hran, vzor i otočení jsou tam; v editoru sestavy ' +
     'přidej další ve skupině Čalounění a díly. Ve 3D otevři dvířka – panel jede s nimi. Výpis nábytku sečte stejné ' +
     'panely do jednoho řádku. V knihovně dílů je rozeta (jedna už je na pravém křídle) a soustružená noha: ' +

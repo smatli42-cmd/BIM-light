@@ -22,12 +22,12 @@ function wardrobe(c: SampleContext) {
 
 export const FURNITURE_MENU_SCENE: Sample = {
   key: 'menu-nabytku',
-  title: 'Levý panel nábytku – Přidat a Nastavit s obrázky (přepínač nabytek-menu)',
+  title: 'Levý panel nábytku – Přidat a Nastavit s obrázky',
   kind: 'scena',
   date: '2026-12-26',
   description:
     'Místnost se šatní skříní A1 (tři pole: police za dvířky, prázdné pole, zásuvky a šatní tyč) a stolem. ' +
-    'Zapni ?flags=nabytek-menu a dvojklikem na skříň otevři editor. Zkus: Přidat › Vnitřek › Příčka a klik do ' +
+    'Dvojklikem na skříň otevři editor. Zkus: Přidat › Vnitřek › Příčka a klik do ' +
     'prostředního pole; klik na příčku a Deska vlevo; Police v části šířky; Dvě tyče nad sebou; hledání „polštář“; ' +
     'u vybrané přihrádky záložka Nastavit a světlá šířka. Stůl má v panelu vlastní skupiny.',
   build(c) {

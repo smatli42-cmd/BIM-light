@@ -13,11 +13,12 @@ import { render, type ComponentChild } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
 import { assemblyPicks, boxAssemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
+import { openAsmPage } from '../../session/assembly-menu.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, installDom, must } from '../../testing/tiny-dom.ts';
 
 installDom();
-const { AssemblyPanel } = await import('../../ui/assembly-editor/AssemblyPanel.tsx');
+const { AssemblyMenu } = await import('../../ui/cabinet-menu/assembly/AssemblyMenu.tsx');
 const { AssemblyPlinth } = await import('../../ui/assembly-editor/AssemblyPlinth.tsx');
 const { TempDimValues } = await import('../../ui/assembly-editor/shared-temp-dims.tsx');
 
@@ -69,9 +70,10 @@ it('STAV-nabytek (revize 2026-12-24): kus vyjmutý ze sestavy křížkem zmizí 
   const { s, aId, a, root, draw } = app();
   const [x, y] = a().memberIds as [Id, Id];
   boxAssemblyPick(s, aId, [x, y], 'replace');
-  draw(<AssemblyPanel s={s} a={a()} />);
+  openAsmPage(s, a(), 'kusy', 'pridat');
+  draw(<AssemblyMenu s={s} a={a()} />);
   const find = (n: El): El[] => [
-    ...(n.getAttribute('data-testid')?.startsWith('asm-x-') ? [n] : []),
+    ...(/^asm-row-.*-x$/.test(n.getAttribute('data-testid') ?? '') ? [n] : []),
     ...n.childNodes.flatMap(find),
   ];
   act(() => fire(must(find(root)[0]), 'click'));
@@ -83,7 +85,8 @@ it('STAV-nabytek (revize 2026-12-24): kus vyjmutý ze sestavy křížkem zmizí 
 
 it('STAV-nabytek (revize 2026-12-24): rozepsaný název sestavy se po odchodu z pole zapíše', () => {
   const { s, a, root, draw } = app();
-  draw(<AssemblyPanel s={s} a={a()} />);
+  openAsmPage(s, a(), 'poloha', 'nastavit');
+  draw(<AssemblyMenu s={s} a={a()} />);
   const f = byId(root, 'asm-name');
   f.value = 'Kuchyň sever';
   act(() => fire(f, 'blur'));

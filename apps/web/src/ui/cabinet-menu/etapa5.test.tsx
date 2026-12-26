@@ -75,6 +75,17 @@ describe(`${M}: čela a zásuvky`, () => {
     r.click('cm-fn-nezavis');
     expect(r.c().fronts).toBeFalsy();
   });
+
+  it(`${M}: prosklení bez stylu (starší skříň, AI) jde upravit i u nezávislého čela`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'cela');
+    r.click('cm-fn-nezavis');
+    const door = must(frontFields(r.c()).find((f) => f.cell.front === 'door' || f.cell.front === 'doors'));
+    const at = { cabinetId: r.c().id, path: door.path, fronts: true };
+    expect(r.s.run('cabinet.setGlazing', { ...at, kind: 'frame' }).ok).toBe(true);
+    r.show('celo', 'pridat', 'vzhled');
+    expect(r.ids()).toContain('glazing-stile');
+  });
 });
 
 describe(`${M}: vzhled čel a úchytky`, () => {
@@ -123,6 +134,20 @@ describe(`${M}: tyč, sokl, materiály`, () => {
     r.click('cm-fn-tycV');
     expect(rail().kind).toBe('pullout');
     expect(r.ids()).toContain('cm-rail-length');
+  });
+
+  it('navrh-editor-2d ED5 7: tyč dostane kterýkoli vlastní profil projektu, i nakreslený u jiné skříně', () => {
+    const r = rig();
+    r.s.run('profile.create', { template: 'oval-30x15', name: 'Tyč do šatny' });
+    const own = must(Object.values(r.s.model.profiles).find((p) => p.name === 'Tyč do šatny'));
+    r.s.run('profile.create', { template: 'rhs-40x40' });
+    r.show('tyc', 'nastavit');
+    const tile = `cm-profile-${own.id}`;
+    r.click(tile);
+    expect(must(cabinetRails(r.c())[0]).profile?.id).toBe(own.id);
+    expect(r.ids()).toContain('cm-rail-edit');
+    r.undo();
+    expect(must(cabinetRails(r.c())[0]).profile?.id).not.toBe(own.id);
   });
 
   it(`${M}: viditelné nožky obrázkem, počet a odstup mírou`, () => {

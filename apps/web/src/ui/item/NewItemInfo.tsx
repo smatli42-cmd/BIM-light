@@ -12,7 +12,6 @@ import {
   type Model,
   type Seating,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { itemDefaults, type ItemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
@@ -31,17 +30,14 @@ const groupOf = (f: string | undefined) =>
 /** Vestavěné šablony ve skupinách Nábytek / Zařizovací předměty / Doplňky a spotřebiče, pak Vlastní (PS2). */
 const templateGroups = (m: Model): Group[] => {
   // Čalounění a vlastní kování se přidávají v editoru nábytku jako pracovní deska (pokyn uživatele 2026-12-26).
-  const inEditor = flag('nabytek-menu');
-  const built = ITEM_TEMPLATES.filter((t) => !templateOf(t).front && !(inEditor && templateOf(t).panel));
+  const built = ITEM_TEMPLATES.filter((t) => !templateOf(t).front && !templateOf(t).panel);
   const names = ['Nábytek', 'Zařizovací předměty', 'Doplňky a spotřebiče'];
   const groups: Group[] = names.map((g) => [
     g,
     built.filter((t) => groupOf(templateOf(t).function) === g).map((t) => [t, templateOf(t).name] as const),
   ]);
   const own = Object.values(m.itemTemplates)
-    // Šablona čalounění jde vložit i jako samostatný panel (STAV-nabytek-atyp / panel 1).
-    .filter((t) => !partMountOf(t) || (partMountOf(t) === 'upholstery' && !inEditor))
-    .filter((t) => !(inEditor && t.function === 'hardware'))
+    .filter((t) => !partMountOf(t) && t.function !== 'hardware')
     .map((t) => [t.id, `${t.name} (vlastní)`] as const);
   return [...groups, ['Vlastní', own] as const].filter(([, xs]) => xs.length);
 };
@@ -66,7 +62,12 @@ function TemplatePick({ m, value, on }: { m: Model; value: string; on: (v: strin
 }
 
 /** Osazení do desky před vložením (umyvadlo, dřez, varná deska); výchozí podle typu, který se vloží. */
-function NewSeating({ s, d, on }: { s: Session; d: ItemDefaults; on: (v: Seating) => void }) {
+export function NewSeating({ s }: { s: Session }) {
+  const d = itemDefaults(s);
+  const on = (seating: Seating) => {
+    d.seating = seating;
+    s.changed();
+  };
   const source = sourceOf(s.model, d.template);
   if (!source) return null;
   const types = Object.values(s.model.itemTypes).filter((x) => sourceKey(x.source) === d.template);
@@ -119,7 +120,6 @@ export function NewItemInfo({ s }: { s: Session }) {
           value={d.template}
           on={(v) => set({ typeId: null, seating: null, template: v })}
         />
-        <NewSeating s={s} d={d} on={(seating) => set({ seating })} />
         <TypePick types={types} value={d.typeId} on={(typeId) => set({ typeId, seating: null })} />
         <Num
           label="Natočení čela (°)"

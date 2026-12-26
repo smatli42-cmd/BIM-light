@@ -18,7 +18,6 @@ import {
   type Vec2,
   type Vec3,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { hoodsOver, itemsOnTop } from '../cabinet-menu/assembly/deck.ts';
 import { flat, type AssemblyViewKind } from './assembly-pics.tsx';
@@ -31,10 +30,6 @@ export interface SoftShape {
 }
 
 const memo = new WeakMap<Model, Map<FurnitureAssembly, SoftShape[]>>();
-
-/** Kusy k nakreslení; bez přepínače nabytek-menu žádné. */
-export const softOf = (m: Model, a: FurnitureAssembly, v: AssemblyView): SoftShape[] =>
-  flag('nabytek-menu') ? softShapes(m, a, v) : [];
 
 type Rect = ReturnType<typeof flat>;
 

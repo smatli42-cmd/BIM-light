@@ -38,9 +38,8 @@ test(`${T}: klik na sloučenou Kótu zapne kótu a nabídne příbuzné kóty`, 
   await expect(page.getByTestId('tool-levelDim')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test(`${T}: Nábytek je v paletě, ne v horní liště; Předmět nabídne Knihovnu nábytku`, async ({ page }) => {
+test(`${T}: Nábytek je v paletě; Předmět nabídne Knihovnu nábytku`, async ({ page }) => {
   await start(page, 1366, 768);
-  await expect(page.getByTestId('furniture-menu')).toHaveCount(0);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.getByTestId('pal-tool-item').click();
   await expect(page.getByTestId('pal-furniture-lib')).toBeVisible();
@@ -48,10 +47,9 @@ test(`${T}: Nábytek je v paletě, ne v horní liště; Předmět nabídne Kniho
   // V nízkém okně je Nábytek jedna ikona a nabídka má všechno pohromadě.
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByTestId('pal-furniture').click();
-  await expect(page.getByTestId('tool-cabinet')).toBeVisible();
+  await expect(page.getByTestId('tool-newFurniture')).toBeVisible();
   await page.getByTestId('pal-furniture-lib').click();
-  await expect(page.getByTestId('furniture-menu-list')).toBeVisible();
-  await expect(page.getByTestId('furniture-new-cabinet')).toBeVisible();
+  await expect(page.getByTestId('cabinet-new-menu')).toBeVisible();
 });
 
 test(`${T}: výkres a razítko mají tutéž paletu, lišty v papíru zmizí`, async ({ page }) => {

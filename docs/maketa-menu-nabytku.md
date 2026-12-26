@@ -1,6 +1,6 @@
 # Levý panel nábytku – schválená maketa
 
-Stav: **schváleno 26. 12. 2026.** Staví se po etapách (oddíl 5) za přepínačem `?flags=nabytek-menu`. Téhož dne doplněn
+Stav: **schváleno 26. 12. 2026.** Staví se po etapách (oddíl 5); etapy 1–6 jsou od 26. 12. 2026 zapnuté natrvalo. Téhož dne doplněn
 čalouněný panel (oddíl 1 bod 9), ten uživatel zatím neviděl.
 
 - Klikací maketa: https://claude.ai/artifact/7FUZSXscvHUP3mV2zeiho8 (soukromá). Totéž v repu:
@@ -156,8 +156,8 @@ Kde dnes: **P** panel, **V** vlastnosti po vybrání dílce, **I** úzká paleta
 | Materiály, tloušťky, hrany, obarvit klikáním | P, V | Nastavit › Materiály | 5 |
 | Označení, název, natočení, výška nad podlahou | P | Nastavit › Označení a poloha | 5 |
 | Kóta, zamknout míru, obnovit kóty | I | Nastavit › Kóty a výkres | 5 |
-| Kóty po dílcích v pohledu (`setViewChains`) | AI | Nastavit › Kóty a výkres | 5 |
-| Výkres samotné skříně | AI (v panelu jen sestava) | Nastavit › Kóty a výkres | 5 |
+| Kóty po dílcích v pohledu (`setViewChains`) | AI | zrušeno uživatelem, zůstává AI | – |
+| Výkres samotné skříně | AI (v panelu jen sestava) | zrušeno uživatelem, zůstává AI | – |
 | Legenda dílců, otevřít ve 3D | D | Nastavit › Kóty a výkres | 5 |
 | Seznam dílců, kování, spotřebiče | D, P | Nastavit › Výpisy | 5 |
 | Změnit slovy (AI) | P hlava | Nastavit | 1 |

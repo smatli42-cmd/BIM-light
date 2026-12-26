@@ -1,9 +1,8 @@
 // Volný nábytek P1 + P2 (STAV-predmety): nástroj Předmět (přepínač zapnut natrvalo 2026-12-12); klik vloží židli, klik do ní ji
 // vybere, info box změní rozměr kusu (typ zůstane), zrcadlení zaškrtnutím; editor značky typu (P2 4).
 import { expect, test } from './base.ts';
-import { palTool } from './rozhrani-helpers.ts';
 import { clickAt } from './helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { openFlag, openItemType, openNewItem } from './nabytek-helpers.ts';
 
 type Listing = {
   types: { id: string; params: Record<string, unknown> }[];
@@ -23,7 +22,7 @@ test('STAV-predmety P1 1, 2, 7: nástroj Předmět vloží židli, info box měn
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await palTool(page, 'item');
+  await openNewItem(page);
   await page.getByTestId('item-new-template').selectOption('chair');
   await clickAt(page, 0, 0);
   await expect.poll(async () => (await list(page)).items.length).toBe(1);
@@ -31,12 +30,13 @@ test('STAV-predmety P1 1, 2, 7: nástroj Předmět vloží židli, info box měn
   await page.getByTestId('tool-select').click();
   // Židle sahá od bodu (zadní hrana) k −y: klik do jejího středu ji vybere.
   await clickAt(page, 0, -260);
-  await expect(page.getByTestId('item-info')).toBeVisible();
-  await page.getByTestId('item-param-width').fill('500');
-  await page.getByTestId('item-param-width').press('Enter');
+  await expect(page.getByTestId('cabinet-item-menu')).toBeVisible();
+  await page.getByTestId('cm-item-param-width').fill('500');
+  await page.getByTestId('cm-item-param-width').press('Enter');
   await expect.poll(async () => (await list(page)).items[0]?.params['width']).toBe(500);
   expect((await list(page)).types[0]?.params['width']).toBe(450);
-  await page.getByTestId('item-mirrored').check();
+  await page.getByTestId('cm-item-poloha').click();
+  await page.getByTestId('cm-item-mirrored').click();
   await expect.poll(async () => (await list(page)).items[0]?.mirrored).toBe(true);
 });
 
@@ -50,7 +50,7 @@ test('navrh-znacky-2d 13 Z3: značka typu v Editoru 2D – čára přidá tvar, 
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await palTool(page, 'item');
+  await openNewItem(page);
   await page.getByTestId('item-new-template').selectOption('chair');
   await clickAt(page, 0, 0);
   await expect.poll(async () => (await list(page)).items.length).toBe(1);
@@ -66,6 +66,7 @@ test('navrh-znacky-2d 13 Z3: značka typu v Editoru 2D – čára přidá tvar, 
       };
     });
   const generated = (await symbol()).shapes.length;
+  await openItemType(page);
   await page.getByTestId('item-symbol-edit').click();
   await expect(page.getByTestId('editor2d')).toBeVisible();
   await page.evaluate(() => {
@@ -80,6 +81,7 @@ test('navrh-znacky-2d 13 Z3: značka typu v Editoru 2D – čára přidá tvar, 
   expect((await symbol()).custom).toBe(true);
   // Hotovo zruší výběr (jako ostatní kresby v Editoru 2D) – předmět vybrat znovu.
   await clickAt(page, 0, -260);
+  await openItemType(page);
   await page.getByTestId('item-symbol-reset').click();
   await expect.poll(async () => (await symbol()).custom).toBe(false);
 });
@@ -89,7 +91,7 @@ test('STAV-predmety P3 2, 3: mezerník otočí vkládaný i vybraný předmět o
 }) => {
   await openFlag(page);
   await page.evaluate(() => window.__bim!.setView(0.1, 300, 500));
-  await palTool(page, 'item');
+  await openNewItem(page);
   await page.getByTestId('item-new-template').selectOption('chair');
   await clickAt(page, 0, 0);
   await page.keyboard.press('Space');
@@ -103,7 +105,8 @@ test('STAV-predmety P3 2, 3: mezerník otočí vkládaný i vybraný předmět o
   await expect.poll(async () => (await list(page)).items[0]?.rotation).toBe(90);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await list(page)).items[0]?.rotation).toBe(0);
-  await page.getByTestId('item-elevation').fill('450');
-  await page.getByTestId('item-elevation').press('Enter');
+  await page.getByTestId('cm-item-poloha').click();
+  await page.getByTestId('cm-item-elevation').fill('450');
+  await page.getByTestId('cm-item-elevation').press('Enter');
   await expect.poll(async () => (await list(page)).items[0]?.elevation).toBe(450);
 });

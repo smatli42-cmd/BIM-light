@@ -42,25 +42,6 @@
 }
 
 /* Záhlaví a pole „Změnit slovy“. */
-.cab-r7-panel .cp-ph {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--gap-2);
-  padding: var(--gap-2) var(--pad) 0;
-}
-.cab-r7-panel .cp-ph h4 {
-  min-width: 0;
-  color: var(--heading);
-  font-size: var(--fs-lg);
-  overflow-wrap: anywhere;
-}
-.cab-r7-panel .cp-template {
-  gap: 0.6rem;
-}
-.cab-r7-panel .cp-template .cp-chev {
-  transform: rotate(90deg);
-}
 .cp-chev {
   flex: none;
   width: 0.83rem;
@@ -124,108 +105,11 @@
 }
 
 /* Řádek skupiny: malá skříň, název a souhrn, šipka; otevřená skupina má podklad. */
-.cab-r7-panel .cp-gh {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) 0.83rem;
-  gap: var(--gap-2);
-  align-items: center;
-  width: 100%;
-  min-height: 4.34rem;
-  padding: 0.5rem var(--pad);
-  border: 0;
-  background: none;
-}
-.cab-r7-panel .cp-gh:hover {
-  background: var(--hover);
-}
-.cp-gt {
-  display: grid;
-}
-.cp-gt b {
-  color: var(--heading);
-  font-weight: 600;
-}
-.cp-gt small {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.cab-r7-panel .cp-acc > section {
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  border-bottom: 1px solid var(--line);
-}
-.cab-r7-panel .cp-acc > section:last-child {
-  border: 0;
-}
-.cab-r7-panel .cp-acc > .open {
-  background: var(--surface-2);
-}
-.cp-gb,
-.cp-page,
-.cp-moreb,
-.cp-board {
+.cp-moreb {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-3);
   align-content: start;
-}
-.cp-gb {
-  padding: 0.17rem var(--pad) 1.5rem;
-}
-.cp-board {
-  padding: var(--gap-2) var(--pad) 1.5rem;
-}
-.cp-board > .btn-link {
-  justify-self: start;
-}
-.cp-decor {
-  display: grid;
-  gap: 0.33rem;
-}
-.cp-decor > .cab-palette {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.33rem;
-}
-.cp-decor .cab-swatch {
-  margin: 0;
-}
-
-/* Široký panel: seznam vlevo, skupina vpravo. */
-.cp-pages {
-  display: grid;
-  grid-template-columns: 17.8rem minmax(0, 1fr);
-}
-.cp-pages nav {
-  padding-block: 0.33rem;
-  border-right: 1px solid var(--line-strong);
-}
-.cab-r7-panel .cp-pages .cp-gh {
-  gap: 0.67rem;
-  min-height: 4.83rem;
-  padding-inline: 0.83rem;
-}
-.cab-r7-panel .cp-pages .cp-gh[aria-expanded='true'] {
-  background: var(--accent-soft);
-}
-.cp-pages .cp-gh > .cp-chev {
-  transform: none;
-}
-.cab-r7-panel .cp-page {
-  display: grid;
-  gap: var(--gap-3);
-  margin: 0;
-  padding: 1.08rem 1.17rem 1.5rem;
-}
-.cp-pt {
-  color: var(--heading);
-  font-size: var(--fs-lg);
-  font-weight: 600;
 }
 
 /* Obrázek skupiny, nadpis uvnitř skupiny, poznámky. */
@@ -254,16 +138,12 @@
   font-size: var(--fs-xs);
   font-weight: 400;
 }
-.cp-cap,
-.cp-warn {
+.cp-cap {
   color: var(--muted);
   font-size: var(--fs-xs);
 }
 .cp-cap b {
   color: var(--ink);
-}
-.cp-warn {
-  color: var(--warn);
 }
 
 /* Dlaždice voleb: kresba, název, vysvětlivka. */

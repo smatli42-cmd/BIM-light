@@ -2,10 +2,6 @@
 // (nic nevybráno = celá skříň) nebo vybrané dílce. Víc přihrádek = jeden krok Zpět (squash), vše příkazy
 // z registru (cabinet.splitSpace / setSpace / mergeSpace / setSpaceSize / deleteBoards / setBoard).
 import {
-  BAR_LENGTHS,
-  handleInfo,
-  handleRequest,
-  drawerCount,
   isLegId,
   isPartPick,
   isRailId,
@@ -18,7 +14,6 @@ import {
   nodeAt,
   spacesOf,
   type Cabinet,
-  type CabinetHandleKind,
   type GridPath,
 } from '@bim-light/core';
 import { pickBoard, pickedBoardsOf, pickedSpacesOf, pickSpaces } from '../../session/cabinet-board.ts';
@@ -28,7 +23,7 @@ import { railsWith } from './rail-drag.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Vybrané přihrádky; nic nevybráno (ani dílec) = celá skříň. */
-export function targets(c: Cabinet): GridPath[] {
+function targets(c: Cabinet): GridPath[] {
   const sp = pickedSpacesOf(c.id);
   if (sp.length) return [...sp];
   return pickedBoardsOf(c.id).length ? [] : [[]];
@@ -45,7 +40,7 @@ export function each(s: Session, label: string, paths: readonly GridPath[], run:
 const leafOf = (c: Cabinet, path: GridPath) => nodeAt(spacesOf(c), path).kind === 'panel';
 
 /** Přihrádky (listy) ve výběru: vybrané dělení = všechny jeho přihrádky; bez opakování. */
-export function leaves(c: Cabinet): GridPath[] {
+function leaves(c: Cabinet): GridPath[] {
   const under = (p: GridPath) => (q: GridPath) => p.every((v, i) => q[i] === v);
   const all = laidSpaces(c).spaces.map((x) => x.path);
   const out = targets(c).flatMap((p) => all.filter(under(p)));
@@ -59,25 +54,10 @@ export const outermost = (ps: readonly GridPath[]) =>
       ps.findIndex((q) => q.join() === p.join()) === i &&
       !ps.some((q) => q.length < p.length && q.every((v, j) => p[j] === v)),
   );
-export const spaceAt = (c: Cabinet, path: GridPath) =>
-  laidSpaces(c).spaces.find((x) => x.path.join() === path.join())?.panel;
 
 export function setContent(s: Session, c: Cabinet, patch: Record<string, unknown>) {
   const paths = leaves(c);
   each(s, 'Obsah přihrádek', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, ...patch }));
-}
-
-/** Zásuvky jako police (připomínka uživatele 2026-12-11 / 9): klik přidá jednu, Shift + klik jednu ubere. */
-export function drawers(s: Session, c: Cabinet, less = false) {
-  const paths = leaves(c);
-  each(s, 'Zásuvky', paths, (path) => {
-    const sp = spaceAt(c, path);
-    const cur = sp?.front === 'drawers' ? drawerCount(sp) : 0;
-    const next = less ? cur - 1 : cur + 1;
-    if (next < 1) {
-      if (cur) s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'none' });
-    } else s.run('cabinet.setSpace', { cabinetId: c.id, path, front: 'drawers', drawers: next });
-  });
 }
 
 /** Na co dekor z palety: auto = vybrané dílce, jinak celá skříň. */
@@ -105,33 +85,12 @@ export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
   s.run('cabinet.paint', { cabinetId: c.id, decor, ...p });
 }
 
-/** Úchytka čel výběru; madlo opakovaným klikem vezme další rozteč z řady (BAR_LENGTHS). */
-export function handle(s: Session, c: Cabinet, kind: CabinetHandleKind | null) {
-  const paths = leaves(c);
-  const cur = paths.length ? spaceAt(c, paths[0] as GridPath)?.handle : undefined;
-  let length: number | undefined;
-  if (kind === 'bar') {
-    const info = cur && handleInfo(s.model, cur);
-    const i = info?.kind === 'bar' ? BAR_LENGTHS.indexOf(info.size as (typeof BAR_LENGTHS)[number]) : -1;
-    length = i < 0 ? 160 : BAR_LENGTHS[(i + 1) % BAR_LENGTHS.length];
-  }
-  const spec = kind ? handleRequest(kind, length) : null;
-  each(s, 'Úchytka', paths, (path) => s.run('cabinet.setSpace', { cabinetId: c.id, path, handle: spec }));
-}
-
 /** Sloučit: přihrádka = dělení, ve kterém leží; dělení (po Tab) = samo. */
 export function merge(s: Session, c: Cabinet) {
   const paths = targets(c).filter((p) => p.length || !leafOf(c, p));
   const at = outermost(paths.map((p) => (leafOf(c, p) ? p.slice(0, -1) : p)));
   each(s, 'Sloučit', at, (path) => s.run('cabinet.mergeSpace', { cabinetId: c.id, path }));
   if (at.length === 1) pickSpaces(s, c.id, at);
-}
-
-export function equal(s: Session, c: Cabinet) {
-  const paths = targets(c).filter((p) => p.length);
-  each(s, 'Srovnat na stejné', paths, (path) =>
-    s.run('cabinet.setSpaceSize', { cabinetId: c.id, path, equal: true }),
-  );
 }
 
 /** Smaže vybrané nohy, luby a lišty; vlastní podnož je druh podnože stolu, ten se mění výběrem jiné. */

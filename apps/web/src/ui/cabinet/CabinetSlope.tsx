@@ -25,7 +25,7 @@ export function CabinetSlope({ s, c }: { s: Session; c: Cabinet }) {
 }
 
 /** Pole šikminy bez nadpisu sekce (panel skříně R7). */
-export function SlopeFields({ s, c }: { s: Session; c: Cabinet }) {
+function SlopeFields({ s, c }: { s: Session; c: Cabinet }) {
   const sl = slopeOf(c);
   const roof = sl.manual ? null : slopeFromRoof(s.model, c);
   const set = (p: Record<string, unknown>) => s.run('cabinet.setSlope', { cabinetId: c.id, ...p });

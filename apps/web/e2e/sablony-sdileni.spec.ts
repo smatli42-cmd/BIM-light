@@ -3,7 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { palTool } from './rozhrani-helpers.ts';
 import { clickAt } from './helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { openFlag, openItemType, openNewItem } from './nabytek-helpers.ts';
 
 const P = 'navrh-p2b-sablony / PS8';
 
@@ -14,7 +14,7 @@ async function open(page: Page, query: string) {
     delete w['showSaveFilePicker'];
   });
   await openFlag(page, query);
-  await palTool(page, 'item');
+  await openNewItem(page);
 }
 
 const templates = (page: Page) =>
@@ -50,6 +50,7 @@ test(`${P}: připomínka 2026-12-19 – vybraný stolek má export a import šab
   await palTool(page, 'select');
   // Stolek sahá od bodu (zadní hrana, y 1100) k −y: klik do jeho středu ho vybere.
   await clickAt(page, 1300, 800);
+  await openItemType(page);
   await expect(page.getByTestId('item-info')).toBeVisible();
   await expect(page.getByTestId('item-template-name')).toContainText('Konferenční stolek s policí');
   const download = page.waitForEvent('download');

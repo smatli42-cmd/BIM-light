@@ -1,6 +1,6 @@
 // Editor skříně v pracovním okně (docs/navrh-editor-skrine.md; podoba podle schválené makety, revize R7 A):
 // vlevo panel skříně, uprostřed velký pohled (výchozí čelo), vpravo tři malé – klik je prohodí s velkým.
-// Nástroje jsou v paletě (EditorPalette.tsx). Editor je jen jiný pohled na tentýž model: změny jdou příkazy
+// Nástroje jsou v paletě (cabinet-menu/ShortcutPalette.tsx). Editor je jen jiný pohled na tentýž model: změny jdou příkazy
 // cabinet.* a jsou hned v půdorysu, 3D i seznamu.
 import type { Cabinet, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
@@ -8,12 +8,10 @@ import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
 import { legToolOf } from '../../session/cabinet-leg-tool.ts';
 import type { Session } from '../../session/session.ts';
-import { flag } from '../../flags.ts';
 import { activate } from '../../session/windows.ts';
 import { CabinetEditorHead } from './CabinetEditorHead.tsx';
-import { CabinetPanel } from '../cabinet-panel/CabinetPanel.tsx';
 import { MenuPanel } from '../cabinet-menu/MenuPanel.tsx';
-import { stageGroupOf } from '../cabinet-menu/stage.ts';
+import { menuStage } from '../cabinet-menu/stage.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
 import { Splitter } from '../layout/Splitter.tsx';
 import { Toasts } from '../Overlays.tsx';
@@ -22,8 +20,6 @@ import { Editor3D } from './Editor3D.tsx';
 import { EditorStage } from './EditorStage.tsx';
 import { EditorThumb } from './EditorThumb.tsx';
 import { PartsBar } from './PartsBar.tsx';
-import { CabinetIntro } from './CabinetIntro.tsx';
-import { cabinetIntro } from '../../session/cabinet-intro.ts';
 import { FaceStage } from '../item-place/FaceStage.tsx';
 import { faceTitle } from '../item-place/face-names.ts';
 import { RowStage } from '../item-place/RowStage.tsx';
@@ -36,16 +32,11 @@ type Kind = EditorViewKind | '3d';
 const LABEL: Record<Kind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys', '3d': '3D' };
 const ALL: readonly Kind[] = ['front', 'section', 'plan', '3d'];
 
-/**
- * Panel vlevo: úvod nové skříně, jinak skupiny s obrázky (var. A) nebo vlastnosti vybraného dílce;
- * s přepínačem nabytek-menu panel Přidat / Nastavit.
- */
+/** Panel vlevo: Přidat / Nastavit. */
 function PropsAside({ s, c, onParts }: { s: Session; c: Cabinet; onParts: () => void }) {
-  const intro = cabinetIntro(s, c.id);
-  const Panel = flag('nabytek-menu') ? MenuPanel : CabinetPanel;
   return (
     <aside class="cab-editor-props panel cab-r7-panel" data-testid="cab-editor-props">
-      {intro ? <CabinetIntro s={s} f={intro} /> : <Panel s={s} c={c} onParts={onParts} />}
+      <MenuPanel s={s} c={c} onParts={onParts} />
     </aside>
   );
 }
@@ -64,8 +55,8 @@ function Big(p: { s: Session; index: number; c: Cabinet; main: Kind; unfold: Unf
 /** Rozvinutá deska nebo řada skříní; klik na malý pohled ji schová, dokud se nezmění výběr nebo nástroj. */
 function useUnfold(s: Session, c: Cabinet, main: Kind) {
   const [hidden, hide] = useState<string | null>(null);
-  const bare = main === 'front' && stageGroupOf(c) === 'vnitrek';
-  const u = flag('nabytek-menu') ? unfoldOf(s.model, c, main, bare) : null;
+  const bare = main === 'front' && menuStage(c) === 'vnitrek';
+  const u = unfoldOf(s.model, c, main, bare);
   useEffect(() => void (hidden && u?.key !== hidden && hide(null)), [u?.key]);
   return { unfold: u && u.key !== hidden ? u : null, hide: () => hide(u?.key ?? null) };
 }
@@ -106,7 +97,7 @@ function StageWindow(p: {
 }) {
   const { s, index, c, suffix, main, set } = p;
   const [parts, setParts] = useState(false);
-  const bare = main === 'front' && stageGroupOf(c) === 'vnitrek';
+  const bare = main === 'front' && menuStage(c) === 'vnitrek';
   const { unfold, hide } = useUnfold(s, c, main);
   const view = !unfold
     ? `${LABEL[main]}${bare ? ' bez dvířek' : ''}`

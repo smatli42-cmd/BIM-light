@@ -1,5 +1,5 @@
-// Prohlížečový test etapy 5 menu nábytku (docs/maketa-menu-nabytku.md: čela, vzhled, úchytky, tyč, sokl, výkres; přepínač
-// nabytek-menu) na ukázce menu-cela: výběr skutečnou myší v kresbě, změna obrázkem. Model jen čteme.
+// Prohlížečový test etapy 5 menu nábytku (docs/maketa-menu-nabytku.md: čela, vzhled, úchytky, tyč, sokl, výkres)
+// na ukázce menu-cela: výběr skutečnou myší v kresbě, změna obrázkem. Model jen čteme.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
 import { frontPoint } from './nabytek-helpers.ts';
@@ -27,7 +27,7 @@ async function clickFront(page: Page, x: number, z: number) {
 /** Ukázka s otevřeným editorem kusu daného označení. */
 async function open(page: Page, mark: string) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?ukazka=menu-cela&flags=nabytek-menu');
+  await page.goto('./?ukazka=menu-cela');
   await page.waitForFunction(() => !!window.__bim);
   const id = await page.evaluate(
     (m) => Object.values(window.__bim!.model().cabinets).find((q) => q.mark === m && !q.shared)!.id,
@@ -117,13 +117,15 @@ test(`${T}: tyč s řezy profilů, viditelné nožky, výkres na list`, async ({
   await shot(page, 'materialy');
   await tap(page, 'cm-back', 'cm-set-vykres');
   await shot(page, 'vykres');
-  await tap(page, 'cm-sheet');
-  await expect.poll(async () => (await facts(page, id)).sheets).toBe(1);
+  // Výkres skříně na list a kóty po dílcích uživatel zrušil (STAV-nabytek bod 82).
+  await expect(page.getByTestId('cm-legend')).toBeVisible();
+  await expect(page.getByTestId('cm-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('cm-dims-chains')).toHaveCount(0);
 });
 
 test(`${T}: sestava – vzhled čel celé lince, jen vybranému kusu a zpět`, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?ukazka=menu-cela&flags=nabytek-menu');
+  await page.goto('./?ukazka=menu-cela');
   await page.waitForFunction(() => !!window.__bim);
   // Střed prvního kusu linky v půdorysu.
   const at = await page.evaluate(() => {

@@ -1,7 +1,8 @@
-// Levý panel editoru sestavy podle schválené makety (docs/maketa-menu-nabytku.md, přepínač nabytek-menu): stejná kostra
+// Levý panel editoru sestavy podle schválené makety (docs/maketa-menu-nabytku.md): stejná kostra
 // jako panel skříně – hlava, záložky Přidat a Nastavit, stránka; v široké podobě seznam vlevo.
-import type { FurnitureAssembly } from '@bim-light/core';
-import { assemblyPick, assemblyPicks } from '../../../session/assembly-editor.ts';
+import type { FurnitureAssembly, Id } from '@bim-light/core';
+import { useRef } from 'preact/hooks';
+import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../../session/assembly-editor.ts';
 import { asmKind, asmMenuOf, openAsmPage } from '../../../session/assembly-menu.ts';
 import { editFurniturePart, softItem, softPiece } from '../../../session/assembly-soft.ts';
 import type { Session } from '../../../session/session.ts';
@@ -147,12 +148,31 @@ function Nav({ x }: { x: AsmCtx }) {
   );
 }
 
+/** Dvojklik na kus v seznamu ho otevře. První klik kus vybere a seznam zmizí, druhý proto chytí celý panel. */
+function usePieceOpen(s: Session) {
+  const last = useRef<Id | null>(null);
+  return (e: MouseEvent) => {
+    const id = last.current;
+    last.current = (e.target as Element).closest?.<HTMLElement>('[data-piece]')?.dataset['piece'] ?? null;
+    if (e.detail !== 2 || !id || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openAssemblyPiece(s, id);
+  };
+}
+
 export function AssemblyMenu({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const { ref, wide } = useWide();
   const x: AsmCtx = { s, a, wide };
   const m = asmMenuOf(s, a);
+  const openPiece = usePieceOpen(s);
   return (
-    <div class={`cm cp${wide ? ' wide' : ''}`} data-testid="assembly-menu" ref={ref}>
+    <div
+      class={`cm cp${wide ? ' wide' : ''}`}
+      data-testid="assembly-menu"
+      ref={ref}
+      onClickCapture={openPiece}
+    >
       <AsmTitle x={x} />
       <AsmTabs x={x} />
       <AsmSearch x={x} />

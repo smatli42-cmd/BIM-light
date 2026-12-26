@@ -1,7 +1,7 @@
 // Prohlížečový test: okno editoru skříně podle schválené makety (R7 A) – paleta vlevo,
 // záhlaví, velká kresba s kótami, malé pohledy a spodní lišta; kresba zůstala ovladatelná myší.
 import { expect, test, type Page } from './base.ts';
-import { tool } from './nabytek-helpers.ts';
+import { addGroup, setRow, tool } from './nabytek-helpers.ts';
 import { clickAt, run } from './helpers.ts';
 
 const T = 'navrh-revize-rozhrani / R7 A okno';
@@ -31,6 +31,12 @@ async function data<V>(page: Page, key: string): Promise<V> {
   return JSON.parse((await main(page).getAttribute(`data-${key}`))!) as V;
 }
 
+const size = (page: Page) =>
+  page.evaluate(() => {
+    const k = Object.values(window.__bim!.model().cabinets)[0]!.corpus!;
+    return [k.width, k.height, k.depth];
+  });
+
 /** Bod čela (mm vlastní soustavy skříně) na stránce. */
 async function frontPoint(page: Page, x: number, z: number) {
   const [x0, y0, x1, y1] = await data<[number, number, number, number]>(page, 'local');
@@ -53,42 +59,51 @@ async function clickDim(page: Page, value: number) {
   await page.mouse.click(box.x + hit[0]!, box.y + hit[1]!);
 }
 
-test(`${T}: paleta Vnitřek / Čela / Dílce místo nástrojů půdorysu, bez posouvání; nástroje upravují skříň`, async ({
+test(`${T}: paleta zkratek místo nástrojů půdorysu, bez posouvání; nástroje upravují skříň`, async ({
   page,
 }) => {
-  await openEditor(page);
+  const cabinetId = await openEditor(page);
   const palette = page.getByTestId('cab-palette');
-  await expect(palette).toContainText(/Vnitřek.*Čela.*Dílce/s);
+  await expect(palette.getByRole('button')).toHaveCount(10);
   await expect(page.getByTestId('tool-wall')).toHaveCount(0);
   const fits = () => palette.evaluate((e) => e.scrollHeight <= e.clientHeight + 1);
   expect(await fits()).toBe(true);
+  const spaces = () =>
+    page.evaluate(
+      (id) =>
+        (window.__bim!.query('cabinet.spaces', { cabinetId: id }) as { spaces: { front: string }[] }).spaces,
+      cabinetId,
+    );
+  await tool(page, 'cm-pal-policeP');
   await clickFront(page, 400, 1000);
-  await tool(page, 'tb-split-rows');
-  await expect(page.getByTestId('cp-sum-vnitrek')).toContainText('3 přihrádky');
+  await expect.poll(async () => (await spaces()).length).toBe(3);
   await page.getByTestId('undo').click();
-  await tool(page, 'tb-door-right');
-  await expect(page.getByTestId('cp-sum-cela')).toContainText('pant vpravo');
-  // Nízké okno: příbuzné nástroje se sloučí, paleta se pořád neposouvá.
+  await expect.poll(async () => (await spaces()).length).toBe(2);
+  await clickFront(page, 1300, 1800);
+  await tool(page, 'cm-pal-dvPar');
+  await expect.poll(async () => (await spaces())[1]?.front).toBe('doors');
+  // Nízké okno: paleta se pořád neposouvá.
   await page.setViewportSize({ width: 1366, height: 520 });
-  await expect(page.getByTestId('pal-dilce')).toBeVisible();
   expect(await fits()).toBe(true);
   await page.getByRole('tab', { name: /1\.NP/ }).first().click();
   await expect(palette).toHaveCount(0);
 });
 
-test(`${T}: záhlaví a kresba podle otevřené skupiny; klik na přihrádku otevře Čela`, async ({ page }) => {
+test(`${T}: záhlaví a kresba podle otevřené skupiny; klik na přihrádku ji vybere`, async ({ page }) => {
   await openEditor(page);
   const title = page.getByTestId('cab-editor-title');
   await expect(title).toHaveText('Čelo');
-  await page.getByTestId('cp-row-vnitrek').click();
+  await addGroup(page, 'vnitrek');
   await expect(title).toHaveText('Čelo bez dvířek');
   await clickFront(page, 1300, 1800);
-  await expect(page.getByTestId('cp-group-vnitrek')).toContainText('přihrádka 2 z 2');
-  await page.getByTestId('cp-row-sokl').click();
+  const pic = page.getByTestId('cab-editor-pic');
+  await expect(pic).toHaveAttribute('data-picked', '[[1]]');
+  await tool(page, 'cm-unpick');
+  await addGroup(page, 'sokl');
   await expect(title).toHaveText('Čelo');
   await clickFront(page, 400, 1000);
-  await expect(page.getByTestId('cp-group-cela')).toHaveClass(/open/);
-  await expect(page.getByTestId('cp-group-cela')).toContainText('přihrádka 1 z 2');
+  await expect(pic).toHaveAttribute('data-picked', '[[0]]');
+  await expect(page.getByTestId('cm-title')).toHaveText(/^Přihrádka/);
 });
 
 test(`${T}: malé pohledy se klikem prohodí s velkým; natočená skříň má v půdorysu čelo dole`, async ({
@@ -108,7 +123,7 @@ test(`${T}: malé pohledy se klikem prohodí s velkým; natočená skříň má 
   await clickDim(page, 600);
   await page.getByTestId('cab-dim-input').fill('550');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('cp-sum-rozmery')).toHaveText('1800 × 2200 × 550');
+  await expect.poll(() => size(page)).toEqual([1800, 2200, 550]);
   // Čára řezu jde dál posunout tahem.
   const [cx, cy] = await data<[number, number]>(page, 'cut');
   const box = (await main(page).boundingBox())!;
@@ -126,12 +141,12 @@ test(`${T}: kóta kresby jde přepsat, příčka táhnout a vlastní kóta přid
   await clickDim(page, 1800);
   await page.getByTestId('cab-dim-input').fill('1500');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('cp-sum-rozmery')).toHaveText('1500 × 2200 × 600');
+  await expect.poll(() => size(page)).toEqual([1500, 2200, 600]);
   // Kresba se novému rozměru přizpůsobila: kóta 1500 je v okně.
   await expect.poll(async () => (await data<number[][]>(page, 'dims')).some((d) => d[2] === 1500)).toBe(true);
   const spans = () => page.locator('.cab-pic .d-dt').allTextContents();
   const before = await spans();
-  await page.getByTestId('cp-row-vnitrek').click();
+  await addGroup(page, 'vnitrek');
   const a = await frontPoint(page, 750, 400);
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
@@ -139,8 +154,8 @@ test(`${T}: kóta kresby jde přepsat, příčka táhnout a vlastní kóta přid
   await page.mouse.up();
   await expect.poll(async () => (await spans()).join()).not.toBe(before.join());
   await page.getByTestId('undo').click();
-  await page.getByTestId('pal-tb-dim').click();
-  await tool(page, 'tb-dim');
+  await setRow(page, 'vykres');
+  await tool(page, 'cm-fn-kota');
   await expect(page.getByTestId('hint')).toContainText('body kóty');
   await clickFront(page, 0, 0);
   await clickFront(page, 0, 2200);
@@ -209,10 +224,12 @@ test(`${T}: vybranému dílci jde v panelu dát dekor (dřív lišta editoru)`, 
   await openEditor(page);
   await clickFront(page, 400, 1000);
   await clickFront(page, 400, 1000);
-  await expect(page.getByTestId('cp-back')).toBeVisible();
+  await expect(page.getByTestId('cm-crumb')).toBeVisible();
+  await tool(page, 'cm-tab-nastavit');
+  await tool(page, 'cm-board-palette');
   const decors = () =>
     page.evaluate(() => JSON.stringify(Object.values(window.__bim!.model().cabinets)[0]!.boards));
   const before = await decors();
-  await page.getByTestId('tb-palette').locator('.cab-swatch').first().click();
+  await page.getByTestId('cm-page').locator('.cab-swatch').first().click();
   expect(await decors()).not.toBe(before);
 });

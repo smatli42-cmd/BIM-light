@@ -15,7 +15,7 @@ boky a dno začínají nad soklem. Nožky se vytvoří samy:
 
 - **Počet** podle šířky – do 600 mm 4, do 1000 mm 5 (pátá vpředu uprostřed), nad 1000 mm 6; vysoká skříň 4, nad
   600 mm šířky 6. Krokovač nastaví vlastní počet, *Počet podle šířky* vrátí pravidlo.
-- **Upřesnit nožky** – osa od líce korpusu, od zad a od boku, zadní nožky (bez nich skříň visí na stěně), řada
+- **Pole pod obrázky** – osa od líce korpusu, od zad a od boku, zadní nožky (bez nich skříň visí na stěně), řada
   nožek (rozsah nastavení, například 90–120), průměr a tloušťka lišty.
 - **Myší** – klikni v pohledu na nožku nebo lištu (za lištou druhým klikem) a táhni: nožky se posunou souměrně
   všechny, lišta změní zapuštění. Přichytí se k pravidlu, Alt přichycení vypne, číslo + Enter zadá posun, Esc

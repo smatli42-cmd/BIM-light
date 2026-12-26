@@ -1,4 +1,4 @@
-// Prohlížečový test etapy 6 menu nábytku (docs/maketa-menu-nabytku.md, sestava a pracovní deska; přepínač nabytek-menu):
+// Prohlížečový test etapy 6 menu nábytku (docs/maketa-menu-nabytku.md, sestava a pracovní deska):
 // linka z obrázku do půdorysu, kusy, společný díl, deska s rohem a spojem, spotřebiče. Skutečnou myší, model jen čteme.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
@@ -45,7 +45,7 @@ async function onTop(page: Page, fx: number) {
 }
 
 test(`${T}: Nový kus › Kuchyňská linka klikem do půdorysu, jeden krok Zpět`, async ({ page }) => {
-  await openFlag(page, '&flags=nabytek-menu');
+  await openFlag(page);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.1, 150, 350));
   await page
@@ -69,7 +69,7 @@ test(`${T}: Nový kus › Kuchyňská linka klikem do půdorysu, jeden krok Zpě
 
 /** Ukázka linka, otevřený editor rovné linky u stěny. */
 async function openLine(page: Page) {
-  await openFlag(page, '&flags=nabytek-menu&ukazka=linka');
+  await openFlag(page, '&ukazka=linka');
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.1, 150, 550));
   await clickAt(page, 2200, 3500);
@@ -162,7 +162,7 @@ test(`${T}: vestavby – trouba do vybrané skříňky, varná deska na desku, n
 
 /** Ukázka linka v půdorysu, klik na věc a tlačítko, které otevře její editor. */
 async function openAt(page: Page, x: number, y: number, button: string) {
-  await openFlag(page, '&flags=nabytek-menu&ukazka=linka');
+  await openFlag(page, '&ukazka=linka');
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.08, 50, 450));
   await clickAt(page, x, y);

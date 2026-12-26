@@ -142,7 +142,7 @@ export function assemblyHint(s: Session, a: FurnitureAssembly): string {
   if (endDragging) return 'Táhni konec dílu. Číslo + Enter zadá odsazení, Tab přepne pole, Esc zruší.';
   const n = assemblyPicks(a.id).length;
   if (n > 1)
-    return `Vybráno ${n} – „+ Pracovní deska“ dá desku přes vybrané skříňky; Ctrl / Shift + klik přidá nebo ubere, Esc zruší výběr.`;
+    return `Vybráno ${n} – „Pracovní deska“ dá desku přes vybrané skříňky; Ctrl / Shift + klik přidá nebo ubere, Esc zruší výběr.`;
   const id = assemblyPick(a.id);
   const c = id ? s.model.cabinets?.[id] : null;
   if (!c) return 'Klik vybere kus nebo společný díl (Ctrl / Shift přidá, tah okno), dvojklik kus otevře.';

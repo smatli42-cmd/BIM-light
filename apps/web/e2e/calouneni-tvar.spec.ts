@@ -2,7 +2,7 @@
 // desky“, opěrák s oblým horním okrajem a dvě křídla až po nasazení na desku skříně. Jen myš, čísla a vzorce.
 import { expect, test, type Page } from './base.ts';
 import { fill, t, template } from './editor-sablon-helpers.ts';
-import { frontPoint, openFlag } from './nabytek-helpers.ts';
+import { addFn, frontPoint, openFlag } from './nabytek-helpers.ts';
 
 const P = 'STAV-calouneni 11';
 const snap = async (page: Page, name: string) => {
@@ -113,19 +113,20 @@ test(`${P}: opěrák s křídly od prázdného předmětu až na desku, jen myš
   // Dosavadní vzor pryč, na holou desku opěráku nové čalounění a v něm vlastní tvar.
   const at = await frontPoint(page, 800, 700);
   await page.mouse.click(at.x, at.y);
-  await t(page, `fitting-${c.fittings[1]!.id}-remove`).click();
+  await t(page, 'cm-delete').click();
   await expect.poll(async () => (await lounge(page)).fittings.length).toBe(c.fittings.length - 1);
   await page.mouse.click(at.x, at.y);
-  await t(page, 'fitting-add').click();
-  await t(page, 'fitting-add-upholstery').click();
+  await addFn(page, 'calouneni', 'ca_hladke');
   await expect.poll(async () => (await lounge(page)).fittings.length).toBe(c.fittings.length);
   const added = (await lounge(page)).fittings.at(-1)!;
-  await t(page, `fitting-${added.id}-pattern-tpl:${id}`).click();
+  await t(page, `fitting-${added.id}-pattern-${id}`).click();
   await expect.poll(async () => (await lounge(page)).fittings.at(-1)!.typeId).not.toBe(added.typeId);
+  await fill(page, `fitting-${added.id}-thickness`, '80');
   await expect(t(page, `fitting-${added.id}-thickness`)).toHaveValue('80');
   // Materiál se jmenuje podle skupiny šablony.
   await expect(t(page, `fitting-${added.id}-mat-body`)).toBeVisible();
   await snap(page, 'vlastni-tvar-nasazeny');
+  await t(page, 'undo').click();
   await t(page, 'undo').click();
   await expect.poll(async () => (await lounge(page)).fittings.at(-1)!.typeId).toBe(added.typeId);
 });

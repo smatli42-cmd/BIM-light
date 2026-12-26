@@ -1,7 +1,7 @@
-// Atyp A3c (navrh-atyp-nabytek-2 kap. 5 A3 bod 5, ukázka a3c): styl čela v panelu přihrádky –
+// Atyp A3c (navrh-atyp-nabytek-2 kap. 5 A3 bod 5, ukázka a3c): styl čela ve skupině Vzhled čel –
 // přiřazení stylu projektu dvířkům a úprava stylu, která změní všechna čela se stylem.
 import { expect, test, type Page } from './base.ts';
-import { expand, frontPoint, group, openFlag } from './nabytek-helpers.ts';
+import { addGroup, frontPoint, openFlag } from './nabytek-helpers.ts';
 
 /** Otevře editor skříně `mark` ze scény a3c a vybere přihrádku uprostřed čela. */
 async function open(page: Page, mark: string) {
@@ -31,13 +31,10 @@ test('navrh-atyp-nabytek-2 / A3 5: dvířka K2 dostanou styl Rámová – dub; v
   page,
 }) => {
   const id = await open(page, 'K2');
-  await group(page, 'vzhled');
-  const pick = page.getByTestId('cp-style');
-  await expect(pick).toBeVisible();
-  // Prosklení je v rozbalovači Upřesnit; čelo se stylem ho nenabízí.
-  if (await page.getByTestId('cp-look-more').count()) await expand(page, 'cp-look-more');
-  await expect(page.getByTestId('glazing-props')).toHaveCount(0);
-  await pick.getByRole('button', { name: 'Rámová – dub' }).click();
+  await page.keyboard.press('Escape');
+  await addGroup(page, 'vzhled');
+  const tile = (fn: string) => page.getByTestId('cm-page').getByTestId(`cm-fn-${fn}`);
+  await tile('st_ramova').click();
   await expect
     .poll(() =>
       page.evaluate((cid) => {
@@ -47,12 +44,12 @@ test('navrh-atyp-nabytek-2 / A3 5: dvířka K2 dostanou styl Rámová – dub; v
       }, id),
     )
     .toBe('Rámová – dub');
-  await expand(page, 'cp-style-more');
-  await page.getByTestId('cp-style-stile').fill('80');
-  await page.getByTestId('cp-style-stile').press('Enter');
+  await expect(tile('st_ramova')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('cm-style-stile').fill('80');
+  await page.getByTestId('cm-style-stile').press('Enter');
   await expect.poll(async () => (await stile(page, 'Rámová – dub')).stile).toBe(80);
-  // Bez stylu: hladké čelo, panel prosklení se vrátí.
-  await page.getByTestId('cp-style-none').click();
-  await expand(page, 'cp-look-more');
-  await expect(page.getByTestId('glazing-props')).toBeVisible();
+  // Bez stylu: hladké čelo, míry stylu zmizí.
+  await tile('st_hladke').click();
+  await expect(tile('st_hladke')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('cm-style-stile')).toHaveCount(0);
 });

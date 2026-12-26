@@ -1,6 +1,6 @@
 // Společné kroky prohlížečových testů nábytku (přepínač nabytek zapnut natrvalo 2026-12-12; query = „&…“).
 import { expect, type Page } from './base.ts';
-import { CAB_PALETTE } from '../src/ui/cabinet-editor/palette-groups.ts';
+import { palTool } from './rozhrani-helpers.ts';
 
 export async function openFlag(page: Page, query = '') {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -8,15 +8,23 @@ export async function openFlag(page: Page, query = '') {
   await page.waitForFunction(() => !!window.__bim);
 }
 
-/** Knihovna nábytku z palety C (R3: Nábytek přešel z horní lišty do palety, Předmět › Knihovna nábytku…). */
-export async function openFurniture(page: Page) {
-  // Předmět, nebo v nižším okně celá rodina Nábytek.
-  const item = page.getByTestId('palette').getByTestId(/^pal-(tool-item|furniture)$/);
-  // Paleta Nábytek je v okně půdorysu; z editoru skříně se nejdřív přepne na záložku podlaží.
-  if (!(await item.isVisible())) await page.getByRole('tab', { name: '1.NP' }).click();
-  await item.click();
-  await page.getByTestId('pal-furniture-lib').click();
-  await expect(page.getByTestId('furniture-menu-list')).toBeVisible();
+/** Přehled Nový kus nábytku (paleta Nábytek); z editoru skříně se nejdřív přepne na záložku podlaží. */
+export async function openNew(page: Page) {
+  const pal = page.getByTestId('palette');
+  if (!(await pal.isVisible())) await page.getByRole('tab', { name: '1.NP' }).click();
+  await palTool(page, 'newFurniture');
+  await expect(page.getByTestId('cabinet-new-menu')).toBeVisible();
+}
+
+/** Nástroj Předmět s rozbaleným výběrem šablony, typu, natočení a osazení. */
+export async function openNewItem(page: Page) {
+  await palTool(page, 'item');
+  await expand(page, 'cm-new-item-more');
+}
+
+/** Vybraný předmět: řádek Typ a šablona (typ, sezení, značka, osazení). */
+export async function openItemType(page: Page) {
+  await page.getByTestId('cm-item-vse').click();
 }
 
 /** Bod lokální soustavy čela skříně (x po čele, z od spodku, mm) na stránce – podle data-local plátna čela. */
@@ -28,39 +36,34 @@ export async function frontPoint(page: Page, x: number, z: number) {
   return { x: box.x + x0! + ((x1! - x0!) * x) / 1000, y: box.y + y0! + ((y1! - y0!) * z) / 1000 };
 }
 
-/**
- * Nástroj palety editoru skříně; v nízkém okně je sloučený, proto případně nejdřív otevře nabídku příbuzných
- * (Na plochu cab-face-* je vždy v nabídce).
- */
 export async function tool(page: Page, id: string, modifiers: 'Shift'[] = []) {
-  const button = page.getByTestId(id);
-  if (!(await button.isVisible()))
-    for (const g of CAB_PALETTE) {
-      const face = (x: { id: string }) => x.id === 'tb-face-tool' && id.startsWith('cab-face-');
-      const t = g.tools.find((x) => x.id === id || face(x) || x.family?.some((f) => f.id === id));
-      if (!t) continue;
-      const menu = page.getByTestId(`pal-${t.id}`);
-      await ((await menu.isVisible()) ? menu : page.getByTestId(`pal-${g.id}`)).click();
-    }
-  await button.click({ modifiers });
+  await page.getByTestId(id).click({ modifiers });
 }
 
-/** Skupina levého panelu skříně (otevře ji, když otevřená není). */
-export async function group(page: Page, g: string) {
-  const row = page.getByTestId(`cp-row-${g}`);
-  if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click();
+/** Záložka Přidat levého panelu, otevřená skupina (vnitrek, cela, vzhled, uchytky, desky…). */
+export async function addGroup(page: Page, g: string) {
+  await page.getByTestId('cm-tab-pridat').click();
+  const tile = page.getByTestId(`cm-group-${g}`);
+  if (!(await tile.isVisible())) await page.getByTestId('cm-back').click();
+  await tile.click();
 }
 
-/** Rozbalí oddíl panelu skříně (Upřesnit…, řádek Podrobností), když rozbalený není. */
+/** Obrázek funkce ze skupiny záložky Přidat. */
+export async function addFn(page: Page, g: string, fn: string) {
+  await addGroup(page, g);
+  await page.getByTestId('cm-page').getByTestId(`cm-fn-${fn}`).click();
+}
+
+/** Řádek záložky Nastavit celého kusu (materialy, poloha, vykres, vypisy, zamky, ulozit). */
+export async function setRow(page: Page, row: string) {
+  await page.getByTestId('cm-tab-nastavit').click();
+  await page.getByTestId(`cm-set-${row}`).click();
+}
+
+/** Rozbalí oddíl panelu skříně (Upřesnit…, Typ a šablona…), když rozbalený není. */
 export async function expand(page: Page, testid: string) {
   const b = page.getByTestId(testid);
   if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click();
-}
-
-/** Řádek skupiny Podrobnosti (fronts, profiles, bent…) rozbalený. */
-export async function adv(page: Page, k: string) {
-  await group(page, 'adv');
-  await expand(page, `cp-adv-${k}`);
 }
 
 /** Položka nabídky Další ▾ v záhlaví editoru skříně. */

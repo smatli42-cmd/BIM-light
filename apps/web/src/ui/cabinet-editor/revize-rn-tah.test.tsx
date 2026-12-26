@@ -5,6 +5,7 @@ import { act } from 'preact/test-utils';
 import { expect, it, vi } from 'vitest';
 import { Viewport } from '../../canvas/viewport.ts';
 import { pickBoard, pickSpaces } from '../../session/cabinet-board.ts';
+import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, installDom, must } from '../../testing/tiny-dom.ts';
 
@@ -13,10 +14,7 @@ const { DimInput } = await import('./DimInput.tsx');
 const { attachEditorInput } = await import('./editor-host.ts');
 const { boardDragOn } = await import('./board-drag.ts');
 const { CabinetEditorHead } = await import('./CabinetEditorHead.tsx');
-const { CabinetPanel } = await import('../cabinet-panel/CabinetPanel.tsx');
-const { setOpenGroup } = await import('../cabinet-panel/open-group.ts');
-const { EditorProps } = await import('./EditorProps.tsx');
-const { PathParts } = await import('./PathParts.tsx');
+const { MenuPanel } = await import('../cabinet-menu/MenuPanel.tsx');
 
 function cab(s = new Session(), width = 818, name?: string) {
   const storeyId = Object.keys(s.model.storeys)[0] as Id;
@@ -137,21 +135,21 @@ it('STAV-nabytek (revize 2026-12-24): formulář Uložit do knihovny patří sk�
 it('STAV-nabytek (revize 2026-12-24): odmítnuté číslo jedné přihrádky neukazuje pole druhé', () => {
   const k = cab(undefined, 818);
   k.s.run('cabinet.splitSpace', { cabinetId: k.id, path: [], dir: 'cols' });
-  setOpenGroup(k.s, k.c(), 'vnitrek');
   pickSpaces(k.s, k.id, [[0]]);
+  openMenuPage(k.s, k.c(), null, 'nastavit');
   const root = new El('div');
-  const draw = () => act(() => render(<CabinetPanel s={k.s} c={k.c()} />, root as never));
+  const draw = () => act(() => render(<MenuPanel s={k.s} c={k.c()} />, root as never));
   draw();
-  act(() => fire(byId(root, 'cp-space-more'), 'click'));
-  const f = byId(root, 'space-size');
+  const f = byId(root, 'cm-clear-w');
   const was = f.value;
   f.value = '5000';
   act(() => fire(f, 'input'));
   act(() => fire(f, 'blur'));
   expect(k.s.toasts.length).toBe(1); // hodnota se nevejde
   pickSpaces(k.s, k.id, [[1]]);
+  openMenuPage(k.s, k.c(), null, 'nastavit');
   draw();
-  expect(byId(root, 'space-size').value).toBe(was);
+  expect(byId(root, 'cm-clear-w').value).toBe(was);
 });
 
 it('STAV-nabytek (revize 2026-12-24): odmítnuté číslo jednoho dílce Enter nezapíše do druhého', () => {
@@ -159,8 +157,9 @@ it('STAV-nabytek (revize 2026-12-24): odmítnuté číslo jednoho dílce Enter n
   k.s.run('cabinet.setSpace', { cabinetId: k.id, path: [], shelves: 2 });
   const [a, b] = k.c().boards.filter((x) => x.role.startsWith('shelf'));
   const root = new El('div');
-  const draw = () => act(() => render(<EditorProps s={k.s} c={k.c()} />, root as never));
+  const draw = () => act(() => render(<MenuPanel s={k.s} c={k.c()} />, root as never));
   pickBoard(k.s, k.id, must(a).id);
+  openMenuPage(k.s, k.c(), null, 'nastavit');
   draw();
   const f = byId(root, 'cabinet-board-length');
   const was = f.value;
@@ -169,6 +168,7 @@ it('STAV-nabytek (revize 2026-12-24): odmítnuté číslo jednoho dílce Enter n
   act(() => fire(f, 'blur'));
   expect(k.s.toasts.length).toBe(1);
   pickBoard(k.s, k.id, must(b).id);
+  openMenuPage(k.s, k.c(), null, 'nastavit');
   draw();
   expect(byId(root, 'cabinet-board-length').value).toBe(was);
 });
@@ -176,12 +176,13 @@ it('STAV-nabytek (revize 2026-12-24): odmítnuté číslo jednoho dílce Enter n
 it('STAV-nabytek (revize 2026-12-24): lamely jdou přidat i po smazání dílce, který byl v poli Na', () => {
   const k = cab();
   const side = must(k.c().boards.find((b) => b.orientation !== 'flat'));
+  openMenuPage(k.s, k.c(), 'lamely', 'pridat');
   const root = new El('div');
-  const draw = () => act(() => render(<PathParts s={k.s} c={k.c()} />, root as never));
+  const draw = () => act(() => render(<MenuPanel s={k.s} c={k.c()} />, root as never));
   draw();
   expect(k.s.run('cabinet.deleteBoards', { cabinetId: k.id, boardIds: [side.id] }).ok).toBe(true);
   draw();
-  act(() => fire(byId(root, 'slats-add'), 'click'));
+  act(() => fire(byId(root, 'cm-slats-add'), 'click'));
   expect(k.s.toasts.map((t) => t.text)).toEqual([]);
   expect(k.c().slatClads?.length).toBe(1);
 });

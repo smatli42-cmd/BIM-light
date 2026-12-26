@@ -3,9 +3,10 @@
 import type { Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { liveEditor } from '../ai/live/live-editor.ts';
-import { cabinetDefaults } from './cabinet-defaults.ts';
+import { createCabinet } from './cabinet-create.ts';
 import { openSelectedSettings } from './frame-dialog.ts';
 import { openCabinetEditor, windowCabinet } from './section-windows.ts';
+import { newFurniture } from './new-furniture.ts';
 import { Session } from './session.ts';
 import { currentTab } from './tabs.ts';
 
@@ -43,8 +44,11 @@ describe(N, () => {
 });
 
 describe('připomínka uživatele 2026-12-11 / 3', () => {
-  it('připomínka 3: nová skříň nástrojem = prázdný korpus (bez polic a dvířek), dělí se až v editoru', () => {
-    const d = cabinetDefaults(new Session());
-    expect([d.shelves, d.doors]).toEqual([0, 0]);
+  it('připomínka 3: nový prázdný korpus je bez polic a dvířek, dělí se až v editoru', () => {
+    const s = new Session();
+    const id = createCabinet(s, { ...newFurniture(s).empty, width: 800, height: 900, depth: 500 }) ?? '';
+    const c = s.model.cabinets[id];
+    expect(c?.corpus?.width).toBe(800);
+    expect(c?.boards.filter((b) => /shelf|door/.test(b.role))).toEqual([]);
   });
 });

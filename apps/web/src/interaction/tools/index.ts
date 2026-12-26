@@ -16,7 +16,6 @@ import { DimensionTool } from './dimension-tool.ts';
 import { OpeningTool } from './opening-tool.ts';
 import { WindowTool } from './window-tool.ts';
 import { PickLineTool } from './pick-line-tool.ts';
-import { CutoutPlaceTool } from './cutout-place-tool.ts';
 import { FloorDivideTool } from './floor-divide-tool.ts';
 import { BlockFromSelectionTool } from './block-from-selection-tool.ts';
 import { TileOriginTool } from './tile-origin-tool.ts';
@@ -30,7 +29,6 @@ import { ScupperTool } from './scupper-tool.ts';
 import { StairTool } from './stair-tool.ts';
 import { RailingTool } from './railing-tool.ts';
 import { AtypTool } from './atyp-tool.ts';
-import { CabinetTool } from './cabinet-tool.ts';
 import { NewFurnitureTool } from './new-furniture-tool.ts';
 import { ItemTool } from './item-tool.ts';
 import { ElectroTool } from './electro-tool.ts';
@@ -82,7 +80,6 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   tileOrigin: (s) => new TileOriginTool(s),
   blockFromSelection: (s) => new BlockFromSelectionTool(s),
   floorDivide: (s) => new FloorDivideTool(s),
-  cutoutPlace: (s) => new CutoutPlaceTool(s),
   atyp: (s) => new AtypTool(s),
   newFurniture: (s) => new NewFurnitureTool(s),
   wallOutline: (s) => new OutlineWallTool(s),
@@ -108,7 +105,6 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   scupper: (s) => new ScupperTool(s),
   stair: (s) => new StairTool(s),
   railing: (s) => new RailingTool(s),
-  cabinet: (s) => new CabinetTool(s),
   item: (s) => new ItemTool(s),
   electro: (s) => new ElectroTool(s),
   beam: (s) => (beamMethod(s, 'plan') === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),

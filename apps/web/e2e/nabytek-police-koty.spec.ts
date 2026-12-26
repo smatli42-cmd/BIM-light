@@ -1,9 +1,9 @@
-// Připomínky uživatele k editoru skříně – police a automatické kóty: Police klik přidá / Shift + klik ubere,
+// Připomínky uživatele k editoru skříně – police a automatické kóty: police po jedné klikem na místo,
 // pevná police zvlášť, tah nastavitelné police po 32 mm bez kót, úpravy automatických kót (jen hlavní –
 // hloubka v řezu: výběr, Delete, Obnovit, přepsání čísla = změna rozměru), záložky velkého okna.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { frontPoint, openFlag, tool } from './nabytek-helpers.ts';
+import { frontPoint, openFlag, setRow, tool } from './nabytek-helpers.ts';
 
 type Auto = [number, number, number, string];
 
@@ -36,37 +36,48 @@ async function editor(page: Page, params: Record<string, unknown>) {
   return { id: id as string, main, auto, boards };
 }
 
-test('připomínka uživatele (nábytek 2026-12-12, po jedné): prázdná skříň – klik na Nastavitelnou polici vloží právě jednu, další klik druhou, Shift + klik jednu ubere', async ({
+/** Obrázek z Vnitřku a klik do skříně ve výšce z. */
+async function put(page: Page, fn: string, z: number) {
+  if (await page.getByTestId('cm-unpick').isVisible()) await tool(page, 'cm-unpick');
+  await tool(page, 'cm-tab-pridat');
+  const group = page.getByTestId('cm-group-vnitrek');
+  if (await group.isVisible()) await group.click();
+  await tool(page, `cm-fn-${fn}`);
+  const p = await frontPoint(page, 500, z);
+  await page.mouse.move(p.x, p.y, { steps: 3 });
+  await page.mouse.click(p.x, p.y);
+}
+
+test('připomínka uživatele (nábytek 2026-12-12, po jedné): prázdná skříň – Nastavitelná police vloží právě jednu, další klik druhou, Delete vybranou ubere', async ({
   page,
 }) => {
   const { boards } = await editor(page, {});
   const count = async () => (await boards()).filter((b) => b.role === 'shelfAdjustable').length;
   expect(await count()).toBe(0);
-  await tool(page, 'tb-shelves');
+  await put(page, 'policeN', 700);
   await expect.poll(count).toBe(1);
-  await tool(page, 'tb-shelves');
+  await put(page, 'policeN', 1400);
   await expect.poll(count).toBe(2);
-  await tool(page, 'tb-shelves', ['Shift']);
+  await page.keyboard.press('Delete');
   await expect.poll(count).toBe(1);
-  await expect(page.getByTestId('tb-count')).toHaveCount(0);
 });
 
-test('připomínka uživatele (police 1, 2): Police klik přidá, Shift + klik ubere; Pevná police přidá konstrukční polici a Shift + klik ji ubere', async ({
+test('připomínka uživatele (police 1, 2): počet polic přihrádky + a −; Pevná police přidá konstrukční polici a koš ji ubere', async ({
   page,
 }) => {
   const { boards } = await editor(page, { shelves: 1 });
   const count = async (role: string) => (await boards()).filter((b) => b.role === role).length;
-  // R7 A: ikona palety má název v aria-label, nápovědu s Shift v propisce (title).
-  await expect(page.getByTestId('tb-shelves')).toHaveAttribute('title', /Shift \+ klik jednu ubere/);
-  await tool(page, 'tb-shelves');
+  const p = await frontPoint(page, 500, 500);
+  await page.mouse.click(p.x, p.y);
+  await tool(page, 'cm-tab-nastavit');
+  await tool(page, 'cm-shelves-plus');
   await expect.poll(() => count('shelfAdjustable')).toBe(2);
-  await tool(page, 'tb-shelves', ['Shift']);
+  await tool(page, 'cm-shelves-minus');
   await expect.poll(() => count('shelfAdjustable')).toBe(1);
-  // Pevná: z nastavitelné police se stane pevná (konstrukční), přihrádka se rozdělí.
-  await tool(page, 'tb-shelf-fixed');
+  // Pevná (konstrukční) rozdělí přihrádku v místě kliku a zůstane vybraná.
+  await put(page, 'policeP', 1500);
   await expect.poll(() => count('shelfFixed')).toBe(1);
-  expect(await count('shelfAdjustable')).toBe(0);
-  await tool(page, 'tb-shelf-fixed', ['Shift']);
+  await tool(page, 'cm-delete');
   await expect.poll(() => count('shelfFixed')).toBe(0);
 });
 
@@ -105,7 +116,8 @@ test('připomínka uživatele (kóty 5) / rozhodnutí 2026-12-11 – 5: automati
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Delete');
   await expect.poll(async () => (await depth()).length).toBe(0);
-  await tool(page, 'tb-dims-reset');
+  await setRow(page, 'vykres');
+  await tool(page, 'cm-dims-reset');
   await expect.poll(async () => (await depth()).length).toBe(1);
   // Klik vybere, druhý klik na vybranou otevře políčko čísla; 650 = hloubka skříně.
   const [d2] = (await depth()) as [Auto];

@@ -3,8 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run, selection } from './helpers.ts';
 import { fill, openTable, t } from './editor-sablon-helpers.ts';
-import { openFlag } from './nabytek-helpers.ts';
-import { palTool } from './rozhrani-helpers.ts';
+import { openFlag, openNewItem } from './nabytek-helpers.ts';
 
 type Listing = {
   types: { id: string; name: string; seating?: { kind: string; above?: number } }[];
@@ -36,7 +35,7 @@ test('základ 19 osazení: nástroj Předmět vloží mísu pod desku, info box 
   page,
 }) => {
   const cabinet = await stand(page);
-  await palTool(page, 'item');
+  await openNewItem(page);
   await page.getByTestId('item-new-template').selectOption('chair');
   await expect(page.getByTestId('item-new-seating')).toHaveCount(0);
   await expect(page.getByTestId('item-new-preview')).toHaveCount(0);
@@ -124,7 +123,7 @@ test('základ 19 osazení: varná deska ukáže jen míru, ukázka osazeni se na
   page,
 }) => {
   await stand(page);
-  await palTool(page, 'item');
+  await openNewItem(page);
   await page.getByTestId('item-new-template').selectOption('hob');
   await expect(page.getByTestId('item-new-seating')).toHaveCount(0);
   await expect(page.getByTestId('item-new-seating-above')).toHaveValue('6');

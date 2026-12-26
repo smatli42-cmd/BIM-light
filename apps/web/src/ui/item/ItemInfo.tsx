@@ -13,7 +13,6 @@ import {
   type ItemType,
   type ParamSpec,
 } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
@@ -194,7 +193,7 @@ function EditTemplate({ s, id }: { s: Session; id: string }) {
   );
 }
 
-function OneItem({ s, it }: { s: Session; it: Item }) {
+function OneItem({ s, it, seated }: { s: Session; it: Item; seated: boolean }) {
   const type = s.model.itemTypes[it.typeId];
   if (!type) return null;
   const t = typeTemplate(s.model, type);
@@ -203,7 +202,7 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
   const appliance = type.function === 'appliance';
   return (
     <div data-testid="item-info">
-      <SeatingSection key={it.id} s={s} type={type} it={it} />
+      {!seated && <SeatingSection key={it.id} s={s} type={type} it={it} />}
       {appliance ? (
         <ApplianceFactsSection s={s} it={it} />
       ) : (
@@ -235,10 +234,16 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
   );
 }
 
-export function SelectedItemsInfo({ s, items }: { s: Session; items: readonly Item[] }) {
+interface SelectedProps {
+  s: Session;
+  items: readonly Item[];
+  /** Osazení do desky ukázal už panel předmětu (cabinet-menu/item). */
+  seated?: boolean;
+}
+
+export function SelectedItemsInfo({ s, items, seated = false }: SelectedProps) {
   const one = items.length === 1 ? items[0] : undefined;
-  if (one && flag('nabytek-menu') && isFurniturePart(s.model, one))
-    return <FurniturePartInfo s={s} it={one} />;
-  if (one) return <OneItem s={s} it={one} />;
+  if (one && isFurniturePart(s.model, one)) return <FurniturePartInfo s={s} it={one} />;
+  if (one) return <OneItem s={s} it={one} seated={seated} />;
   return <div data-testid="item-info-many">Vybráno předmětů: {items.length}</div>;
 }

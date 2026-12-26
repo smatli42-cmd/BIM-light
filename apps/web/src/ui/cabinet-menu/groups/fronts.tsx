@@ -38,14 +38,14 @@ export function FrontPage({ x }: { x: MenuCtx }) {
 
 export function LookPage({ x }: { x: MenuCtx }) {
   const one = oneFront(x);
-  // Prosklení bez stylu (starší skříně) nemá dlaždici, jeho míry proto zůstávají tady.
-  const old = one && !one.at.fronts && one.f.cell.glazing && !one.f.cell.styleId;
+  // Prosklení bez stylu (starší skříně, AI) nemá dlaždici, jeho míry proto zůstávají tady.
+  const old = one?.f.cell.glazing && !one.f.cell.styleId;
   return (
     <>
       <LookBody l={cabinetLook(x)} />
       {old && (
         <div class="cm-dnes">
-          <GlazingProps s={x.s} c={x.c} path={one.at.path} />
+          <GlazingProps s={x.s} c={x.c} path={one.at.path} fronts={!!one.at.fronts} cell={one.f.cell} />
         </div>
       )}
     </>

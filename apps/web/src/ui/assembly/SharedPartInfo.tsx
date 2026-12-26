@@ -21,7 +21,7 @@ import { Txt } from '../cabinet/fields.tsx';
 import { Num, Pick } from '../stair/StairFields.tsx';
 import { SharedUpholstery } from './SharedUpholstery.tsx';
 
-export const RETURNS = [
+const RETURNS = [
   ['auto', 'U volného konce'],
   ['none', 'Žádné'],
   ['left', 'Vlevo'],

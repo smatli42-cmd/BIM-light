@@ -48,7 +48,7 @@ ve scéně [Čalouněný panel](ukazka:calouneny-panel).
 **Kde ho přidat** (s [novým levým panelem](napoveda:nabytek-panel)), stejně jako pracovní desku jen v editoru:
 
 1. **Na skříň nebo stůl:** dvojklik otevře editor, skupina **Čalounění › Panel**, klik na desku.
-2. **Mezi skříně:** v editoru sestavy skupina **Čalounění a díly › Sedák mezi skříně** nebo **Opěrák mezi skříně**, klik do
+2. **Mezi skříně:** v editoru sestavy skupina **Čalounění › Sedák mezi skříně** nebo **Opěrák mezi skříně**, klik do
    mezery. Nejsou-li skříně v jedné sestavě, program nabídne **Spojit a vložit**.
 3. **Na stěnu za nábytkem** (opěrák nad lavicí): dlaždice **Panel na stěnu**. Panel patří kusu, za kterým visí.
 

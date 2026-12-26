@@ -2,7 +2,7 @@
 // vlastnostech korpusu, Zdvojit vybranou příčku (dělení dvojitou deskou z lišty zrušeno – po jedné) a mezera.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { frontPoint, group, openFlag, tool } from './nabytek-helpers.ts';
+import { addFn, frontPoint, openFlag, tool } from './nabytek-helpers.ts';
 
 type B = {
   id: string;
@@ -34,18 +34,17 @@ async function editor(page: Page, doors = 2) {
   return { id: id as string, boards };
 }
 
-test('připomínka uživatele (sokl 6): přepínač Předsazený – sokl přes celou šířku v líci dvířek, Zapuštěný zpět', async ({
+test('připomínka uživatele (sokl 6): Lícující sokl přes celou šířku v líci dvířek, Ustoupený zpět', async ({
   page,
 }) => {
   const { boards } = await editor(page);
   const sokl = async () => (await boards()).find((b) => b.role === 'plinth')!;
   expect((await sokl()).length).toBe(964);
-  await group(page, 'sokl');
-  await page.getByTestId('cp-plinth-flush').click();
+  await addFn(page, 'sokl', 'soklP');
   await expect
     .poll(async () => [(await sokl()).x, (await sokl()).length, (await sokl()).y])
     .toEqual([0, 1000, 0]);
-  await page.getByTestId('cp-plinth-recessed').click();
+  await tool(page, 'cm-fn-soklZ');
   await expect.poll(async () => (await sokl()).length).toBe(964);
 });
 
@@ -55,6 +54,8 @@ test('STAV-nabytek 83 (připomínka uživatele 2026-12-12): klik na sokl v edito
   const { id, boards } = await editor(page);
   const plinth = await frontPoint(page, 400, 40);
   await page.mouse.click(plinth.x, plinth.y);
+  await tool(page, 'cm-tab-nastavit');
+  await tool(page, 'cm-board-role');
   await page.getByTestId('cabinet-board-plinth-style').getByText('Předsazený').click();
   const of = async (role: string, gen?: string) =>
     (await boards()).filter((b) => b.role === role && (!gen || b.gen === gen));
@@ -72,21 +73,25 @@ test('připomínka uživatele (zdvojená deska 7, po jedné 2026-12-12): Rozděl
   const { id, boards } = await editor(page, 0);
   const bars = async () =>
     (await boards()).filter((b) => b.gen?.startsWith('bar:')).sort((a, b) => a.x - b.x);
-  await expect(page.getByTestId('tb-double-split')).toHaveCount(0);
-  await tool(page, 'tb-split-cols');
+  await addFn(page, 'vnitrek', 'pricka');
+  const at = await frontPoint(page, 500, 1000);
+  await page.mouse.move(at.x, at.y, { steps: 3 });
+  await page.mouse.click(at.x, at.y);
   await expect.poll(async () => (await bars()).length).toBe(1);
   const [one] = (await bars()) as [B];
-  // Klik na příčku ji vybere; Zdvojit = dvě desky těsně vedle sebe, další klik vrátí jednu.
-  const mid = await frontPoint(page, one.x + one.thickness / 2, 1000);
-  await page.mouse.click(mid.x, mid.y);
-  await tool(page, 'tb-double');
+  // Vložená příčka je vybraná; Zdvojená příčka = dvě desky těsně vedle sebe, další klik vrátí jednu.
+  expect(one.thickness).toBeGreaterThan(0);
+  await tool(page, 'cm-tab-pridat');
+  await tool(page, 'cm-fn-zdvojit');
   await expect.poll(async () => (await bars()).length).toBe(2);
   const [a, b] = (await bars()) as [B, B];
   expect(b.x - (a.x + a.thickness)).toBe(0);
+  await tool(page, 'cm-tab-nastavit');
   await expect(page.getByTestId('board-double-gap')).toBeVisible();
-  await tool(page, 'tb-double');
+  await tool(page, 'cm-tab-pridat');
+  await tool(page, 'cm-fn-zdvojit');
   await expect.poll(async () => (await bars()).length).toBe(1);
-  await tool(page, 'tb-double');
+  await tool(page, 'cm-fn-zdvojit');
   await expect.poll(async () => (await bars()).length).toBe(2);
   await run(page, 'cabinet.doubleBar', { cabinetId: id, path: [], double: true, gap: 10 });
   await expect

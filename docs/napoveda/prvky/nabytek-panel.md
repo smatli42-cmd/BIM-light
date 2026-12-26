@@ -4,7 +4,7 @@ nazev: Nábytek – panel Přidat a Nastavit
 oddil: Prvky stavby
 poradi: 45
 ---
-Nový levý panel editoru nábytku. Zatím se zapíná adresou s `?flags=nabytek-menu`. Vyzkoušej ve scéně
+Levý panel editoru nábytku: všechno, co jde do kusu přidat a co na něm jde nastavit, má obrázek. Vyzkoušej ve scéně
 [Levý panel nábytku](ukazka:menu-nabytku): dvojklik na skříň otevře editor.
 
 ## Nový kus nábytku
@@ -65,7 +65,7 @@ Druhý klik na stejný obrázek nebo Esc nástroj vypne. Každé vložení je je
 
 Klikni v kresbě na přihrádku nebo díl. Panel nabídne jen to, co k němu patří:
 
-- **přihrádka:** příčka, police, výsuvná police, šatní tyče, čela, vestavby,
+- **přihrádka:** příčka, police, výsuvná police, šatní tyče, čela a jejich vzhled, úchytky, vestavby,
 - **příčka:** *Deska vlevo*, *Deska vpravo*, *Deska na obě strany*, zdvojení, rozdělení, výřez,
 - **police:** příčka pod ni, šatní tyč, konzole, skryté trny,
 - **bok:** deska k ploše, výřez, profil hrany,
@@ -179,8 +179,7 @@ Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku polož
   Výpisy, Zámky a smazané díly, Uložit do knihovny.
 - **Materiály:** dekory a tloušťky korpusu, čel, zad a soklu, hrany. *Obarvit klikáním*: vyber vzorek a klikej na dílce,
   Esc ho odloží. *Rozpětí polic* je tabulka, podle které program hlídá průhyb.
-- **Kóty a výkres:** kóta, zámek míry, *Kóty po dílcích*, *Výkres na list* (pohled, řezy, půdorys a legenda jedné skříně),
-  legenda a otevření ve 3D. **Výpisy:** dílce, kování, spotřebiče.
+- **Kóty a výkres:** kóta, zámek míry, obnovení kót, legenda a otevření ve 3D. **Výpisy:** dílce, kování, spotřebiče.
 - **Lavice:** výška sedu i s čalouněním, opěrák ano / ne a jeho výška, skříňka otevřená, se zásuvkami nebo dvířky.
 - **Recepční pult:** pracovní výška, výška a hloubka zvýšené desky pro návštěvy.
 - **Přihrádka:** světlá šířka a výška. Změna posune příčku nebo pevnou polici, ostatní přihrádky se dopočítají.
@@ -192,14 +191,13 @@ Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku polož
 
 ## Židle, křeslo a jiný předmět
 
-Vyber je v půdorysu. Panel ukáže míry, materiály a řádky *Označení a poloha* a *Typ a šablona* (sezení, značka shora,
-osazení na desku).
+Vyber je v půdorysu. Panel ukáže míry, materiály a řádky *Označení a poloha* a *Typ a šablona* (sezení, značka shora). Umyvadlo,
+dřez a varná deska mají nahoře *Osazení do desky*.
 
 Příkazy pro AI: `cabinet.createFromTemplate`, `cabinet.createTable`, `cabinet.setTable`, `cabinet.setKit`,
 `cabinet.addInside`, `cabinet.equalizeSpaces`, `cabinet.joinSpaces`, `cabinet.setSpaceSize`,
 `cabinet.addFitting`, `cabinet.updateFitting`, `cabinet.addAccessory`, `cabinet.setUnderside`, `cutout.add`,
 `cabinet.setFrontLook`, `cabinet.setDrawerHeight`, `cabinet.setRails`, `cabinet.setPlinth`, `cabinet.setShelfSpans`,
-`cabinet.setViewChains`, `cabinet.createDrawingSheet`,
 `assembly.createRow`, `assembly.addCabinet`, `assembly.moveMember`, `assembly.setSize`, `assembly.setMaterial`,
 `assembly.addSharedPart`, `worktop.create`, `worktop.update`, `worktop.setCorners`, `appliance.placeHood`,
 `item.place`, `item.update`, `item.array`, `item.fillFace`, `item.mirrorOnFace`.

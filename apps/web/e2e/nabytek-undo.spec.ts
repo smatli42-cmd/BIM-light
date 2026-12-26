@@ -1,7 +1,7 @@
 // Připomínka uživatele 2026-12-11 (editor 1): „v editoru nefunguje tlačítko zpět, editor při jeho zmáčknutí
 // spadne“ – po Zpět zůstal výběr přihrádky, která už neexistuje. Zpět (tlačítko i Ctrl+Z) po každém druhu úpravy.
 import { expect, test } from './base.ts';
-import { openFlag, tool } from './nabytek-helpers.ts';
+import { addFn, addGroup, expand, openFlag } from './nabytek-helpers.ts';
 
 test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách, zásuvkách, šabloně a barvě – editor nespadne', async ({
   page,
@@ -13,32 +13,54 @@ test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách
   const main = page.getByTestId('cab-editor-main');
   const box = (await main.boundingBox())!;
   const pick = () => page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.5);
+  /** Zruší výběr, panel se vrátí na celý přehled. */
+  const clear = async () => {
+    const drop = page.getByTestId('cm-unpick');
+    if (await drop.isVisible()) await drop.click();
+  };
+  /** Čelo vybrané přihrádky ze zúžené nabídky. */
+  const cell = async (fn: string) => {
+    await page.getByTestId('cm-tab-pridat').click();
+    await page.getByTestId('cm-page').getByTestId('cm-group-cela').click();
+    await page.getByTestId('cm-page').getByTestId(`cm-fn-${fn}`).click();
+  };
   const acts: (() => Promise<void>)[] = [
-    async () => (await pick(), await tool(page, 'tb-split-rows')),
-    async () => (await pick(), await tool(page, 'tb-split-cols')),
-    async () => (await pick(), await tool(page, 'tb-door-left')),
-    async () => (await pick(), await tool(page, 'tb-drawers')),
+    async () => (await addFn(page, 'vnitrek', 'policeP'), await pick()),
+    async () => (await clear(), await addFn(page, 'vnitrek', 'pricka'), await pick()),
+    async () => (await clear(), await pick(), await cell('dvL')),
+    async () => (await clear(), await pick(), await cell('zasuvky')),
     async () => (
-      await page.getByTestId('cp-template').click(),
-      await page.getByTestId('cp-template-chest').click()
+      await clear(),
+      await addGroup(page, 'sablony'),
+      await page.getByTestId('cm-template-chest').click()
     ),
-    // R7 A: dekor je v panelu u vybraného dílce – druhý klik na totéž místo vybere dílec.
+    // Dekor je u vybraného dílce – druhý klik na totéž místo vybere dílec.
     async () => {
+      await clear();
       await pick();
       await expect(page.getByTestId('cab-editor-pic')).not.toHaveAttribute('data-picked', '[]');
       await page.waitForTimeout(600); // ne dvojklik
       await pick();
-      await expect(page.getByTestId('cp-back')).toBeVisible();
+      await page.getByTestId('cm-tab-nastavit').click();
+      await expand(page, 'cm-board-palette');
       await page.locator('[data-testid^="tb-paint-ltd"]').first().click();
     },
   ];
   let i = 0;
+  const model = () =>
+    page.evaluate(() => {
+      const { spaces, boards, roles } = Object.values(window.__bim!.model().cabinets)[0]!;
+      return JSON.stringify({ spaces, boards, roles });
+    });
   for (const act of acts) {
+    const before = await model();
     await act();
+    await expect.poll(model).not.toBe(before);
     if (i++ % 2) {
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await page.keyboard.press('Control+z');
     } else await page.getByTestId('undo').click();
+    await expect.poll(model).toBe(before);
     await expect(main).toBeVisible();
     await expect(page.getByTestId('cab-editor-props')).toBeVisible();
   }

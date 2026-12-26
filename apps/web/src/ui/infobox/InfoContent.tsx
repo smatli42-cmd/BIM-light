@@ -2,17 +2,14 @@
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
 import { flag } from '../../flags.ts';
-import { NewFurnitureInfo } from './NewFurnitureInfo.tsx';
 import { NewSymbolInfo } from './NewSymbolInfo.tsx';
 import { NewFootingInfo } from '../footing/NewFootingInfo.tsx';
 import { NewOpeningInfo } from '../footing/OpeningsSection.tsx';
 import { NewPadInfo } from '../footing/NewPadInfo.tsx';
-import { NewItemInfo } from '../item/NewItemInfo.tsx';
 import { NewElectroInfo } from '../electro/NewElectroInfo.tsx';
 import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
 import { NewStairInfo } from '../stair/StairInfo.tsx';
 import { NewRailingInfo } from '../railing/RailingInfo.tsx';
-import { NewCabinetInfo } from '../cabinet/CabinetInfo.tsx';
 import { WALL_TOOLS } from '../../interaction/tools/wall-method.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
@@ -67,7 +64,6 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   'roofWindow',
   'stair',
   'railing',
-  'cabinet',
   'item',
   'electro',
   'beam',
@@ -93,7 +89,6 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'join') return <JoinInfo s={s} />;
   if (id === 'dimension' && !any) return <DimensionOptions s={s} />;
   if (id === 'symbol' && !any && flag('znacky-menu')) return <NewSymbolInfo s={s} />;
-  if (id === 'atyp') return <NewFurnitureInfo s={s} />;
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na
   // Trám ukazoval dál vybranou střechu, takže to vypadalo, že nástroj zůstal Střecha).
   if (showsSelection(s)) return <Selection s={s} />;
@@ -107,8 +102,6 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'dormer') return <NewDormerInfo s={s} />;
   if (id === 'stair') return <NewStairInfo s={s} />;
   if (id === 'railing') return <NewRailingInfo s={s} />;
-  if (id === 'cabinet') return <NewCabinetInfo s={s} />;
-  if (id === 'item') return <NewItemInfo s={s} />;
   if (id === 'electro') return <NewElectroInfo s={s} />;
   if (id === 'room') return <NewRoomPanel s={s} />;
   if (id === 'section') return <NewSectionInfo s={s} />;

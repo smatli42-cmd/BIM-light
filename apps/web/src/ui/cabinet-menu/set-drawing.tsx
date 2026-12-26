@@ -1,16 +1,8 @@
-// Nastavit › Kóty a výkres, Výpisy (maketa): kóty kusu, kóty po dílcích v pohledech, výkres na list, legenda a 3D; tabulky
-// dílců, kování a spotřebičů.
-import {
-  allApplianceFacts,
-  drawingSections,
-  drawingSheetOf,
-  slotOf,
-  type Cabinet,
-  type Model,
-} from '@bim-light/core';
+// Nastavit › Kóty a výkres, Výpisy (maketa): kóty kusu, legenda a 3D; tabulky dílců, kování a spotřebičů. Výkres skříně
+// na list a kóty po dílcích uživatel zrušil (STAV-nabytek bod 82), příkazy jádra zůstávají pro AI.
+import { allApplianceFacts, slotOf, type Cabinet, type Model } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { pickedDimOf } from '../../session/cabinet-dim-tool.ts';
-import { openSheet } from '../../session/section-windows.ts';
 import { openLegend, show3d } from '../cabinet-editor/head-actions.ts';
 import { Fittings } from '../cabinet-panel/groups-adv.tsx';
 import type { MenuCtx } from './ctx.ts';
@@ -21,37 +13,6 @@ function lockDim({ s, c }: MenuCtx) {
   const dim = c.dims?.find((d) => d.id === pickedDimOf(c.id));
   if (!dim) return s.toast('Vyberte v kresbě vlastní kótu, nebo klikněte na zámek u jejího čísla.');
   s.run('cabinet.lockDim', { cabinetId: c.id, dimId: dim.id, segment: 0, locked: !dim.locked?.[0] });
-}
-
-/** Mají všechny pohledy výkresu kusu kóty po dílcích? */
-function chained(m: Model, c: Cabinet): boolean {
-  const ids = drawingSections(m, c);
-  return ids.length > 0 && ids.every((id) => m.sections[id]?.cabinetChains);
-}
-
-function chains({ s, c }: MenuCtx) {
-  const on = !chained(s.model, c);
-  const had = drawingSections(s.model, c).length > 0;
-  if (!s.run('cabinet.setViewChains', { cabinetId: c.id, chains: on }).ok) return;
-  s.toast(
-    on
-      ? `Pohledy výkresu ${c.mark} mají kóty po dílcích i po čelech.${had ? '' : ' Pohledy jsou nové, ve složce Atypy.'}`
-      : `Pohledy výkresu ${c.mark} mají jen hlavní kóty.`,
-  );
-}
-
-function toSheet({ s, c }: MenuCtx) {
-  const had = drawingSheetOf(s.model, c);
-  if (!s.run('cabinet.createDrawingSheet', { cabinetId: c.id }).ok) return;
-  const now = s.model.cabinets[c.id];
-  const id = now && drawingSheetOf(s.model, now);
-  if (!id) return;
-  s.toast(
-    had
-      ? `Výkres ${c.mark} už na listu je.`
-      : `Výkres ${c.mark}: pohled, řez, půdorys a legenda jsou na listu.`,
-  );
-  openSheet(s, id);
 }
 
 export function DrawingPage({ x }: { x: MenuCtx }) {
@@ -66,21 +27,6 @@ export function DrawingPage({ x }: { x: MenuCtx }) {
         pic="kotaObn"
         title="Vrátí smazané automatické kóty pohledů"
         run={() => s.run('cabinet.resetAutoDims', { cabinetId: c.id })}
-      />
-      <Tile
-        testid="cm-dims-chains"
-        name="Kóty po dílcích"
-        pic="kotaRet"
-        title="Pohledy výkresu ukážou řetěz dílců a čel, ne jen hlavní kóty"
-        on={chained(s.model, c)}
-        run={() => chains(x)}
-      />
-      <Tile
-        testid="cm-sheet"
-        name="Výkres na list"
-        pic="vykres"
-        title="Pohled, řez, půdorys a legenda tohoto kusu na jednom listu"
-        run={() => toSheet(x)}
       />
       <Tile testid="cm-legend" name="Legenda dílců" pic="vypis" run={() => openLegend(s)} />
       <Tile testid="cm-3d" name="Otevřít ve 3D" pic="ve3d" run={() => show3d(s, false)} />

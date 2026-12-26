@@ -11,7 +11,7 @@ import {
   type Item,
   type Vec2,
 } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Viewport } from '../../canvas/viewport.ts';
 import { placeKey } from '../../interaction/item-placer.ts';
 import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
@@ -25,11 +25,6 @@ import { selection3d } from '../cabinet-editor/editor-3d-pick.ts';
 import { remove } from '../cabinet-editor/editor-actions.ts';
 import { click, down, type Ui } from '../cabinet-editor/editor-input.ts';
 import { panelItem } from './item/ItemPanel.tsx';
-
-vi.mock('../../flags.ts', async (real) => ({
-  ...(await real<typeof import('../../flags.ts')>()),
-  flag: () => true,
-}));
 
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');

@@ -6,7 +6,6 @@ import { CabinetFillers } from './CabinetFillers.tsx';
 import { atypKindOf, cabinetBox, type Cabinet } from '@bim-light/core';
 import { LibraryLink } from '../atyp-library/LibraryLink.tsx';
 import { SaveAtypButton } from '../atyp-library/SaveAtypButton.tsx';
-import { cabinetDefaults } from '../../session/cabinet-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { WorktopButton } from '../worktop/WorktopButton.tsx';
@@ -26,51 +25,6 @@ const DOORS = [
   ['1', 'Jedna'],
   ['2', 'Dvě'],
 ] as const;
-
-/** Nástroj Skříň: rozměry nové skříně (klik do půdorysu, u stěny zády ke stěně). */
-export function NewCabinetInfo({ s }: { s: Session }) {
-  const d = cabinetDefaults(s);
-  const set = (k: string, v: unknown) => {
-    Object.assign(d, { [k]: v });
-    s.changed();
-  };
-  return (
-    <div data-testid="cabinet-new">
-      <Section
-        title="Korpus"
-        info="Klik k zdi postaví skříň zády ke stěně, natočenou podle ní; klik volně = šířka po ose x."
-      >
-        <Num label="Šířka" testid="cabinet-new-width" value={d.width} on={(v) => set('width', v)} />
-        <Num label="Výška" testid="cabinet-new-height" value={d.height} on={(v) => set('height', v)} />
-        <Num
-          label="Hloubka (i s dvířky)"
-          testid="cabinet-new-depth"
-          value={d.depth}
-          on={(v) => set('depth', v)}
-        />
-        <Num
-          label="Sokl (0 = bez)"
-          testid="cabinet-new-plinth"
-          value={d.plinth}
-          on={(v) => set('plinth', v)}
-        />
-        <Num
-          label="Počet polic"
-          testid="cabinet-new-shelves"
-          value={d.shelves}
-          on={(v) => set('shelves', v)}
-        />
-        <Seg
-          testid="cabinet-new-doors"
-          value={String(d.doors)}
-          items={DOORS}
-          on={(v) => set('doors', Number(v))}
-        />
-        <Txt label="Označení atypu" testid="cabinet-new-mark" value={d.mark} on={(v) => set('mark', v)} />
-      </Section>
-    </div>
-  );
-}
 
 /** Rozměry korpusu (bez dolištování – připomínka uživatele 2026-12-11 / 6). */
 const DIMS = [

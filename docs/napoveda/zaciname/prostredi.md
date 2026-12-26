@@ -72,7 +72,7 @@ Paleta vlevo má jeden sloupec a skupiny **Modelovat** (Stěna … Místnost,
 Nábytek), **Dokumentovat** (Řez, Kóta, Popis) a **Kreslit 2D** (Čára, Oblouk a kružnice, Obdélník, Šrafa).
 Když se do výšky okna nevejde, zespodu se příbuzné nástroje sloučí pod jednu ikonu s trojúhelníčkem
 a v nízkém okně celá skupina pod jedno tlačítko; klik zapne první nástroj a ukáže nabídku ostatních.
-**Nábytek** (Skříň na míru, Předmět, Knihovna nábytku…) je v paletě místo horní lišty. Stejnou paletu
+**Nábytek** (Nový kus nábytku, Předmět, Knihovna nábytku…) je v paletě místo horní lišty. Stejnou paletu
 mají výkres (Výběr, Na výkres, Kreslit 2D), razítko a Editor 2D; lišty uvnitř papíru zmizí. Zkus
 [paletu ve skupinách](ukazka:paleta-c).
 

@@ -1,4 +1,4 @@
-// Prohlížečový test ručního umístění v editoru skříně (docs/maketa-menu-nabytku.md, etapa 2; přepínač nabytek-menu):
+// Prohlížečový test ručního umístění v editoru skříně (docs/maketa-menu-nabytku.md, etapa 2):
 // čalouněný panel a díl z knihovny skutečnou myší – na bok, do mezery mezi skříně, čísly z klávesnice, ve 3D, Esc a Zpět.
 import { expect, test, type Page } from './base.ts';
 import { clickAt } from './helpers.ts';
@@ -22,7 +22,7 @@ async function shot(page: Page, name: string) {
 
 /** Ukázka se dvěma moduly v sestavě s mezerou 900 mm, otevřený editor sestavy. */
 async function openAssembly(page: Page) {
-  await openFlag(page, '&flags=nabytek-menu&ukazka=calouneny-panel');
+  await openFlag(page, '&ukazka=calouneny-panel');
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.15, 100, 600));
   await clickAt(page, 1500, 2700);
@@ -256,7 +256,7 @@ test(`${N} 1, 5: editor sestavy – výběr polštáře klikem, panel na stěnu 
 });
 
 test(`${N} 2: v projektu má polštář jen souhrn, Upravit v editoru a Smazat`, async ({ page }) => {
-  await openFlag(page, '&flags=nabytek-menu&ukazka=calouneny-panel');
+  await openFlag(page, '&ukazka=calouneny-panel');
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.evaluate(() => window.__bim!.setView(0.3, 200, 1000));
   await clickAt(page, 765, 2775);

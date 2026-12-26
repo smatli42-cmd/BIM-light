@@ -126,7 +126,7 @@ export function setSummary({ s, c }: MenuCtx, id: SetId): string {
     case 'poloha':
       return [c.mark, c.name].filter(Boolean).join(', ');
     case 'vykres':
-      return 'kóty, výkres na list, legenda, 3D';
+      return 'kóty, legenda, 3D';
     case 'vypisy':
       return `${plural(c.boards.length, 'dílec', 'dílce', 'dílců')}, ${fittingsText(c)}`;
     case 'zamky': {

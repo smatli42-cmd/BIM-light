@@ -1,12 +1,10 @@
-// Panel editoru skříně podle R7 A: skupiny akordeonu a jejich souhrny hodnotami
-// (příručka vzhledu 5 – řádek sekce: název a pod ním souhrn). Čisté funkce nad skříní – testuje je vitest.
+// Souhrny skupin panelu skříně hodnotami (příručka vzhledu 5). Čisté funkce nad skříní – testuje je vitest.
 import {
   CABINET_HANDLE_NAMES,
   handleKindOf,
   cabinetBox,
   drawerCount,
   laidSpaces,
-  spacesOf,
   type Cabinet,
   type CabinetSpace,
   type GridPath,
@@ -14,17 +12,6 @@ import {
 } from '@bim-light/core';
 
 export type GroupKey = 'rozmery' | 'sokl' | 'vnitrek' | 'cela' | 'vzhled' | 'listy' | 'mat' | 'adv';
-
-export const GROUPS: readonly (readonly [GroupKey, string])[] = [
-  ['rozmery', 'Rozměry'],
-  ['sokl', 'Sokl'],
-  ['vnitrek', 'Vnitřek'],
-  ['cela', 'Čela'],
-  ['vzhled', 'Vzhled čel'],
-  ['listy', 'Dolištování'],
-  ['mat', 'Materiály'],
-  ['adv', 'Podrobnosti'],
-];
 
 /** 1 přihrádka, 2 přihrádky, 5 přihrádek. */
 export const plural = (n: number, a: string, b: string, c: string) =>
@@ -48,37 +35,6 @@ export function currentLeaf(c: Cabinet, picked: readonly GridPath[]): number {
   return Math.max(0, i);
 }
 
-/**
- * Počet přihrádek vedle sebe pro krokovač: jedna přihrádka = 1, dělení svisle na samé přihrádky = počet
- * dílů. Složitější dělení (vnořené, vodorovné) krokovač neumí – null, upraví se v liště nad výkresem.
- */
-export function columnsOf(c: Cabinet): number | null {
-  const root = spacesOf(c);
-  if (root.kind === 'panel') return 1;
-  if (root.dir !== 'cols' || root.children.some((n) => n.kind !== 'panel')) return null;
-  return root.children.length;
-}
-
-/**
- * Krokovač smí počet měnit jen u stejných přihrádek s rovnými šířkami: mění ho sloučením a novým dělením,
- * takže by obsah dalších přihrádek ztratil. Jinak se dělení upraví tlačítky Rozdělit přihrádku nebo v paletě.
- */
-export function columnsStep(c: Cabinet): number | null {
-  const n = columnsOf(c);
-  const root = spacesOf(c);
-  if (n === null || root.kind === 'panel') return n;
-  const same = (sp: CabinetSpace) => JSON.stringify({ ...sp, id: undefined });
-  const first = same(root.children[0] as CabinetSpace);
-  const uniform = root.children.every((sp) => same(sp as CabinetSpace) === first);
-  return uniform && root.sizes.every((v) => v === null) ? n : null;
-}
-
-/** Počet sloupců k zobrazení v krokovači – i u dělení, které krokovač měnit neumí. */
-export function columnsShown(c: Cabinet): number {
-  const root = spacesOf(c);
-  return root.kind === 'split' && root.dir === 'cols' ? root.children.length : 1;
-}
-
 export function frontName(sp: CabinetSpace): string {
   if (sp.front === 'door') return `dvířka, pant ${sp.hinge === 'right' ? 'vpravo' : 'vlevo'}`;
   if (sp.front === 'drawers') return plural(drawerCount(sp), 'zásuvka', 'zásuvky', 'zásuvek');
@@ -96,10 +52,6 @@ export function insideName(sp: CabinetSpace): string {
   const shelves = sp.shelves ? plural(sp.shelves, 'police', 'police', 'polic') : 'bez polic';
   return sp.rails?.length ? `${shelves} a tyč` : shelves;
 }
-
-/** Skříň má aspoň jedno čelo, které jde otevírat (dvířka nebo zásuvky). */
-export const hasFronts = (c: Cabinet) =>
-  leavesOf(c).some((l) => ['door', 'doors', 'drawers'].includes(l.panel.front));
 
 function dims(c: Cabinet): string {
   if (c.corpus) return `${c.corpus.width} × ${c.corpus.height} × ${c.corpus.depth}`;

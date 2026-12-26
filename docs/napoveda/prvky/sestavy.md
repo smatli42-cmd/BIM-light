@@ -71,10 +71,10 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   AI: `assembly.create` s víc sestavami, `assembly.addMember`; dotaz `assembly.list` vrátí kandidáty
   (`joinAssemblyIds`, `joinCabinetIds`).
 - **Pracovní deska patří sestavě** – desku zakládáš jen v editoru nábytku; v projektu vybrané volné skříňky
-  místo tlačítka ukážou cestu Seskupit › Upravit v editoru › Pracovní desky. Desku přes skříně dvou sestav
+  místo tlačítka ukážou cestu Seskupit › Upravit v editoru › Pracovní deska. Desku přes skříně dvou sestav
   (nebo sestavy a volné skříně) program odmítne – nejdřív je slouč v editoru.
-- **Čalounění patří nábytku stejně** (nový levý panel, `?flags=nabytek-menu`): panel, sedák a opěrák mezi skříněmi zakládáš
-  v editoru sestavy, skupina **Čalounění a díly**. Sestava je posouvá, kopíruje, maže i ukládá s sebou. Víc:
+- **Čalounění patří nábytku stejně**: panel, sedák a opěrák mezi skříněmi zakládáš
+  v editoru sestavy, skupina **Čalounění**. Sestava je posouvá, kopíruje, maže i ukládá s sebou. Víc:
   [Čalounění](napoveda:calouneni).
 
 ## Související

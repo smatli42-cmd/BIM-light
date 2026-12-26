@@ -191,7 +191,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   prihradka: o(
     'Do přihrádky',
     ['pricka', 'policeP', 'policeN', 'policeCast', 'policeV', 'vice', 'tyc', 'tyc2', 'tycV'],
-    ['cela', 'vestavby', 'kovani'],
+    ['cela', 'vzhled', 'uchytky', 'vestavby', 'kovani'],
   ),
   pricka: o(
     'K příčce',

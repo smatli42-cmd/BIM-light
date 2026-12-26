@@ -69,20 +69,16 @@ describe('připomínka uživatele 2026-12-11 / 6 – výběr v editoru', () => {
     expect(b?.gen).toBe('side-l');
   });
 
-  it('maketa-menu-nabytku 2: klik na šatní tyč ji v menu nábytku vybere hned, bez přepínače až po přihrádce', () => {
+  it('maketa-menu-nabytku 2: klik na šatní tyč ji v menu nábytku vybere hned, druhý klik výběr zruší', () => {
     const { s, id } = setup();
     s.run('cabinet.setRails', { cabinetId: id, path: [1], rails: [{ id: 't1', kind: 'fixed' }] });
     const c = s.model.cabinets[id]!;
     const rail = cabinetRails(c)[0]!;
     const { box } = rail;
     const at = viewMap(s.model, c, 'front').to({ x: box.x + box.dx / 3, y: box.z + box.dz / 2 });
-    editorPick(s, id, 'front', at, false, 1, null, true);
+    editorPick(s, id, 'front', at, false, 1, null);
     expect(pickedBoardsOf(id)).toEqual([rail.id]);
-    editorPick(s, id, 'front', at, false, 1, null, true);
+    editorPick(s, id, 'front', at, false, 1, null);
     expect(pickedBoardsOf(id)).not.toContain(rail.id);
-    pickSpaces(s, id, []);
-    editorPick(s, id, 'front', at, false, 1);
-    expect(pickedBoardsOf(id)).toEqual([]);
-    expect(pickedSpacesOf(id)).toEqual([[1]]);
   });
 });
