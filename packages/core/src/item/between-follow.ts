@@ -1,5 +1,6 @@
 // Panel mezi skříněmi po příkazu (STAV-nabytek-atyp / panel 5): po posunu nebo změně skříní převezme novou šířku
 // mezery; když už nesedí nebo skříň zmizela, vazba zůstane s poslední mírou a příkaz i kontrola to ohlásí.
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { betweenState, movedBetween } from './between.ts';
 import { freeItem } from './frame.ts';
@@ -22,10 +23,14 @@ function untouched(before: Model, m: Model, it: Item, mount: BetweenMount): bool
   );
 }
 
-/** Posunul příkaz panel sám? (uložení stejné, poloha jiná; nový kus ano) */
+/** Založil hostitele tentýž příkaz? (kopie, vložení z knihovny) */
+export const isNewHost = (before: Model, id: Id | null | undefined): boolean =>
+  !!id && !before.cabinets?.[id];
+
+/** Posunul příkaz panel sám? (uložení stejné, poloha jiná; nový kus ano, jen ne mezi novými skříněmi) */
 function movedItself(before: Model, it: Item, mount: BetweenMount): boolean {
   const b = before.items?.[it.id];
-  if (!b) return true;
+  if (!b) return !mount.cabinets.every((id) => isNewHost(before, id));
   if (JSON.stringify(betweenOf(b)) !== JSON.stringify(mount)) return false;
   return !close(b.point.x, it.point.x) || !close(b.point.y, it.point.y) || !close(b.elevation, it.elevation);
 }

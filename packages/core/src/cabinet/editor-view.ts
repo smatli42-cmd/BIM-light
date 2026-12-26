@@ -21,7 +21,7 @@ import type { Section } from '../section/types.ts';
 import { cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 import { isDerivedCutout, type Cutout } from '../cutout/types.ts';
-import { slotOf } from '../item/mount-types.ts';
+import { faceOf, slotOf } from '../item/mount-types.ts';
 import { itemsOnCabinet } from './item-fittings.ts';
 import type { Item } from '../item/types.ts';
 
@@ -94,11 +94,18 @@ export const editorElementIds = (m: Model, cabinetId: Id): Id[] => [
   ...editorItems(m, cabinetId).map((it) => it.id),
 ];
 
-/** Předměty, které editor ukáže se skříní (kresba i 3D): spotřebiče v přihrádkách a kusy na dílcích (J3). */
+/** Předměty, které editor ukáže se skříní (kresba i 3D): spotřebiče v přihrádkách, kusy na dílcích (J3) a na stěně za ní. */
 export const editorItems = (m: Model, cabinetId: Id): Item[] => [
   ...Object.values(m.items ?? {}).filter((it) => slotOf(it)?.cabinetId === cabinetId),
   ...itemsOnCabinet(m, cabinetId),
+  ...Object.values(m.items ?? {}).filter((it) => isBehind(it, cabinetId)),
 ];
+
+/** Panel na stěně za skříní. */
+const isBehind = (it: Item, cabinetId: Id): boolean => {
+  const h = faceOf(it)?.host;
+  return !!h && 'behind' in h && h.behind === cabinetId;
+};
 
 /** Pohled editoru i s půdorysem (malý pohled vedle čela a řezu). */
 export type CabinetEditorDrawing = CabinetEditorView | 'plan';

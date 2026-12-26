@@ -5,7 +5,7 @@ import { upholsteryRows, type UpholsteryRow } from '../cabinet/upholstery-rows.t
 import type { Id } from '../ids/index.ts';
 import { betweenState } from '../item/between.ts';
 import { itemTemplateOf, ownShape } from '../item/frame.ts';
-import { betweenOf, faceOf } from '../item/mount-types.ts';
+import { betweenOf, faceHostIds, faceOf } from '../item/mount-types.ts';
 import { fieldCount, gridOf } from '../item/panel-grid.ts';
 import { cushionField, onOneBoard } from '../item/templates/cushion-panel.ts';
 import type { Item } from '../item/types.ts';
@@ -23,14 +23,10 @@ export interface SupportRow {
 export const allPanels = (m: Model): Item[] =>
   Object.values(m.items ?? {}).filter((it) => it.status !== 'demolished' && !!itemTemplateOf(m, it)?.panel);
 
-/** Skříň, v jejímž výpisu panel je: hostitel, u panelu mezi skříněmi první z nich. */
+/** Skříň, v jejímž výpisu panel je: hostitel (i panelu na stěně za ním), u panelu mezi skříněmi první z nich. */
 function ownerOf(it: Item): Id | null {
   const host = faceOf(it)?.host;
-  return host
-    ? 'board' in host
-      ? host.board[0]
-      : null
-    : (betweenOf(it)?.cabinets.find((id) => !!id) ?? null);
+  return (host ? faceHostIds(host).cabinet : betweenOf(it)?.cabinets.find((id) => !!id)) ?? null;
 }
 
 export const panelsOnCabinet = (m: Model, cabinetId: Id): Item[] =>

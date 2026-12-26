@@ -50,6 +50,7 @@ function electroDevice(m: Model, el: ElectroElement): LegendDevice {
 function pieceMark(m: Model, h: FaceHost): string {
   if ('board' in h) return m.cabinets?.[h.board[0]]?.mark ?? '';
   if ('wall' in h) return '';
+  if ('behind' in h) return m.cabinets?.[h.behind]?.mark ?? '';
   const c = h.cabinet ? m.cabinets?.[h.cabinet]?.mark : undefined;
   return c ?? m.worktops?.[h.worktop]?.mark ?? '';
 }

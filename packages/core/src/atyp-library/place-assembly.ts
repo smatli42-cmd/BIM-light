@@ -54,12 +54,13 @@ function pasteFlat(
   return { model: r.model, created: r.created, copies: r.copies };
 }
 
-/** Kopie atypů balíčku otočené shodností `t` i s výřezy pracovních desek (spotřebiče jdou za skříněmi). */
+/** Kopie atypů balíčku otočené shodností `t` i s výřezy pracovních desek a s předměty (uložení nového kusu se bere z polohy). */
 function turned(p: Pasted, t: Similarity, ctx: CommandContext): Model {
   if (!t.rotationDeg) return p.model;
   const cabinetIds = p.created.filter((id) => p.model.cabinets[id]);
   const worktopIds = p.created.filter((id) => p.model.worktops[id]);
-  return transformSelection(p.model, { cabinetIds, worktopIds }, t, ctx);
+  const itemIds = p.created.filter((id) => p.model.items[id]);
+  return transformSelection(p.model, { cabinetIds, worktopIds, itemIds }, t, ctx);
 }
 
 interface Attach {

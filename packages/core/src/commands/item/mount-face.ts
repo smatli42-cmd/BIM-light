@@ -45,6 +45,7 @@ function hostError(m: Model, host: FaceHost, side: MountSide): string {
     const sides = b.orientation === 'flat' ? ['top', 'bottom'] : uprightSides(b);
     return `mount.side: dílec „${b.name}“ stranu ${side} nemá – zadej ${sides.join(' nebo ')}`;
   }
+  if ('behind' in host) return `mount.host.behind: kus nábytku ${host.behind} neexistuje`;
   const what = isUpright(side) ? 'svislý dílec skříně ani stěna' : 'pracovní deska ani vodorovný dílec';
   return `mount.host: ${JSON.stringify(host)} není ${what}`;
 }
@@ -81,7 +82,7 @@ function hostOf(m: Model, it: Item, h: FaceHostParam, here: boolean): FaceHost {
 
 /** Strana hostitele: zadaná, jinak horní (kus pod deskou spodní), svislý dílec vnější, stěna její líc. */
 function sideOf(m: Model, it: Item, p: FaceParam, host: FaceHost | undefined): MountSide {
-  if (host && 'wall' in host) return 'front';
+  if (host && ('wall' in host || 'behind' in host)) return 'front';
   const b = host && 'board' in host ? boardOf(m, host) : undefined;
   const c = host && 'board' in host ? m.cabinets?.[host.board[0]] : undefined;
   const outer = b && c ? outerSide(c, b) : null;
@@ -124,13 +125,16 @@ function spotOf(m: Model, it: Item, p: FaceParam, base: FaceMount, o: FaceOpts):
   }
   if (p.edges) return fromEdges(m, it, base, p.edges);
   if (!o.here) {
-    const low = 'wall' in base.host ? { bottom: o.height ? it.elevation : WALL_BOTTOM } : {};
+    const low =
+      !('board' in base.host) && isUpright(base.side)
+        ? { bottom: o.height ? it.elevation : WALL_BOTTOM }
+        : {};
     return fromEdges(m, it, base, o.height && isUpright(base.side) ? bottomAt(m, it, base) : low);
   }
   const at = faceMountFor(m, it, base.host, base.side, base.angle);
   // Bod v půdorysu výšku na svislé ploše neříká: bez zadané výšky střed dílce, na stěně nad lavicí.
   if (!isUpright(base.side) || o.height) return at;
-  const mid = fromEdges(m, it, base, 'wall' in base.host ? { bottom: WALL_BOTTOM } : {});
+  const mid = fromEdges(m, it, base, 'board' in base.host ? {} : { bottom: WALL_BOTTOM });
   return { ...at, v: mid.v };
 }
 

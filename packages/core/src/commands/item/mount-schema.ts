@@ -62,11 +62,13 @@ const pairOf = (items: JsonSchema): JsonSchema => ({ type: 'array', items, minIt
 const FACE_HOST_SCHEMA: JsonSchema = {
   description:
     'hostitel plochy: { worktop: id pracovní desky }, { board: [id skříně / stolu, id dílce] } (kterýkoli dílec, ' +
-    'deska stolu je table:top), nebo { wall: id stěny, face?: "ref" | "opp" } (bez face líc blíž bodu point); ' +
+    'deska stolu je table:top), { behind: id skříně / stolu } (stěna za kusem – panel patří kusu a jde s ním), nebo ' +
+    '{ wall: id stěny, face?: "ref" | "opp" } (stěna bez vazby na nábytek; bez face líc blíž bodu point); ' +
     'chybí = plocha pod kusem v point, u už uloženého kusu jeho dosavadní plocha',
   oneOf: [
     S.object({ worktop: S.id, cabinet: S.id }, ['worktop']),
     S.object({ board: pairOf({ type: 'string' }) }, ['board']),
+    S.object({ behind: S.id }, ['behind']),
     S.object({ wall: S.id, face: S.enumOf(['ref', 'opp'], 'líc stěny') }, ['wall']),
   ],
 };

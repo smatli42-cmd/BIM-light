@@ -23,7 +23,12 @@ function mountBody(it: Item, ref: (id: Id | undefined) => string) {
   if (b) return { ...b, cabinets: b.cabinets.map((id) => ref(id ?? undefined)) };
   const f = faceOf(it);
   if (!f || 'wall' in f.host) return undefined;
-  const host = 'board' in f.host ? [ref(f.host.board[0]), f.host.board[1]] : ['deska', ref(f.host.cabinet)];
+  const host =
+    'board' in f.host
+      ? [ref(f.host.board[0]), f.host.board[1]]
+      : 'behind' in f.host
+        ? ['stena', ref(f.host.behind)]
+        : ['deska', ref(f.host.cabinet)];
   return { ...f, host };
 }
 

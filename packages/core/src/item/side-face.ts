@@ -15,6 +15,7 @@ import { itemFrame, itemShape, itemTemplateOf, itemToPlan, ownShape } from './fr
 import type { FaceHost, FaceMount, MountSide } from './mount-types.ts';
 import { holds } from './panel-area.ts';
 import type { Item, ItemCut } from './types.ts';
+import { behindFrame } from './behind-face.ts';
 import { wallFrame } from './wall-face.ts';
 
 /** Soustava svislé plochy: ex = osa u, ey = normála od plochy, z0 = spodní hrana dílce (podlaha u stěny) nad ±0. */
@@ -86,6 +87,7 @@ function boardSide(m: Model, cabinetId: Id, boardId: string, side: MountSide): S
 /** Svislá plocha hostitele; `u` = místo na obloukové stěně, kde plocha platí. */
 export function sideFrame(m: Model, host: FaceHost, side: MountSide, u?: number): SideFrame | null {
   if ('board' in host) return boardSide(m, host.board[0], host.board[1], side);
+  if ('behind' in host) return behindFrame(m, host.behind);
   return 'wall' in host ? wallFrame(m, host, u) : null;
 }
 
@@ -114,7 +116,7 @@ function cutIn(m: Model, it: Item, f: SideFrame, cut: ItemCut, n: number, width:
 
 /** Výřezy kusu na svislé straně dílce (v dnešní poloze kusu); stěna se nevyřezává. */
 export function sideCutouts(m: Model, it: Item, mount: FaceMount): Cutout[] {
-  const f = 'wall' in mount.host ? null : sideFrame(m, mount.host, mount.side);
+  const f = 'board' in mount.host ? sideFrame(m, mount.host, mount.side) : null;
   const s = itemShape(m, it);
   if (!f || !s?.cuts?.length) return [];
   return s.cuts.map((c, n) => cutIn(m, it, f, c, n, s.width));

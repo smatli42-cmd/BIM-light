@@ -6,7 +6,7 @@ import type { Id } from '../ids/index.ts';
 import { itemOutline } from '../item/frame.ts';
 import { flippedMount } from '../item/mirror-mount.ts';
 import { mapMount } from '../item/host-id.ts';
-import { faceOf } from '../item/mount-types.ts';
+import { faceHostIds, faceOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { mapAngle, mapPt, type Shaper, type Similarity } from './similar.ts';
@@ -93,7 +93,8 @@ export const itemShaper: Shaper = {
     copies(model, ids, ts, maps, ctx.newId, (c, t, map) => {
       const x = shapedItem(c, t);
       const host = faceOf(c)?.host;
+      const own = host && faceHostIds(host).cabinet;
       // Kopie na zrcadlené kopii skříně: dílec je v zrcadle, uložení na něm taky.
-      return t.mirrored && host && 'board' in host && map?.has(host.board[0]) ? flippedMount(model, x) : x;
+      return t.mirrored && own && map?.has(own) ? flippedMount(model, x) : x;
     }),
 };

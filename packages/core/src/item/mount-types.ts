@@ -10,12 +10,14 @@ import type { WallFace } from '../wall/types.ts';
 export type WallSideFace = Exclude<WallFace, 'axis'>;
 
 /**
- * Hostitel plochy: pracovní deska, dílec skříně / stolu [skříň, dílec], nebo líc stěny. U desky `cabinet` = její
- * skříňka, na které kus leží – soustava plochy jde s ní (posun jiné skříňky pod deskou kus nechá na místě).
+ * Hostitel plochy: pracovní deska, dílec skříně / stolu [skříň, dílec], stěna za kusem nábytku (`behind` = kus, panel
+ * jde s ním), nebo líc stěny bez vazby na nábytek. U desky `cabinet` = její skříňka, na které kus leží – soustava plochy
+ * jde s ní (posun jiné skříňky pod deskou kus nechá na místě).
  */
 export type FaceHost =
   | { readonly worktop: Id; readonly cabinet?: Id }
   | { readonly board: readonly [Id, string] }
+  | { readonly behind: Id }
   | { readonly wall: Id; readonly face: WallSideFace };
 
 /**
@@ -85,8 +87,18 @@ export const betweenOf = (it: Mounted): BetweenMount | undefined =>
 
 /** Id skříně, desky nebo stěny, na které kus závisí (pro celistvost a kopírování). */
 export const faceHostIds = (h: FaceHost): { worktop?: Id; cabinet?: Id; wall?: Id } =>
-  'worktop' in h ? { worktop: h.worktop } : 'wall' in h ? { wall: h.wall } : { cabinet: h.board[0] };
+  'worktop' in h
+    ? { worktop: h.worktop }
+    : 'wall' in h
+      ? { wall: h.wall }
+      : { cabinet: 'behind' in h ? h.behind : h.board[0] };
 
 /** Klíč plochy hostitele (deska, dílec, líc stěny). */
 export const hostKey = (h: FaceHost): string =>
-  'worktop' in h ? `w:${h.worktop}` : 'wall' in h ? `s:${h.wall}:${h.face}` : `b:${h.board[0]}:${h.board[1]}`;
+  'worktop' in h
+    ? `w:${h.worktop}`
+    : 'wall' in h
+      ? `s:${h.wall}:${h.face}`
+      : 'behind' in h
+        ? `z:${h.behind}`
+        : `b:${h.board[0]}:${h.board[1]}`;

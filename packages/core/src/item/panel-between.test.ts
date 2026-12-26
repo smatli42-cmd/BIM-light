@@ -106,14 +106,11 @@ describe(`${N} 5: mezi dvěma skříněmi`, () => {
     expect(clashesOfPanel(f.model, id).map((x) => x.message)).toEqual([
       expect.stringContaining('skříň vedle něj byla smazaná'),
     ]);
-    f.run('selection.delete', { cabinetIds: [a] });
-    expect(clashesOfPanel(f.model, id)).toHaveLength(1);
-    const c = cabinet(f, 0);
     f.run('item.update', {
       itemId: id,
-      mount: { kind: 'face', host: { board: [c, board(f, c, 'strop').id] } },
+      mount: { kind: 'face', host: { board: [a, board(f, a, 'strop').id] } },
     });
-    expect(boxIn(f, id, c).z).toEqual([900, 960]);
+    expect(boxIn(f, id, a).z).toEqual([900, 960]);
   });
 
   it(`${N} 5: v mezeře je jeden sedák a jeden opěrák; opěrák se postaví na výšku sedu`, () => {

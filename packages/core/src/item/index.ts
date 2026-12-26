@@ -35,6 +35,7 @@ export { faceEdges } from './face-edges.ts';
 export { fieldsThatFit } from './face-fields.ts';
 export { centreFromEdges, faceExtent, faceRange, type FaceRange } from './face-edges.ts';
 export * from './face-spot.ts';
+export * from './furniture-part.ts';
 export * from './face-snap.ts';
 export * from './draft.ts';
 export * from './gap-spot.ts';

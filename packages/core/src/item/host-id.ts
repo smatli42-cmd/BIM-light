@@ -4,8 +4,8 @@ import { faceHostIds, faceOf, slotOf, type FaceHost, type ItemMount } from './mo
 import type { Item } from './types.ts';
 
 /**
- * Kus nábytku, ke kterému uložený předmět patří: skříň přihrádky nebo dílce, pracovní deska. Předmět na stěně
- * a mezi dvěma skříněmi nepatří k žádnému kusu sám.
+ * Kus nábytku, ke kterému uložený předmět patří: skříň přihrádky, dílce nebo stěny za ní, pracovní deska. Předmět
+ * na stěně bez nábytku a mezi dvěma skříněmi nepatří k žádnému kusu sám.
  */
 export function itemHostId(it: Item): Id | undefined {
   const s = slotOf(it);
@@ -32,6 +32,7 @@ export function mountHostIds(m: ItemMount): Id[] {
 const mappedHost = (h: FaceHost, to: (id: Id) => Id): FaceHost => {
   if ('board' in h) return { board: [to(h.board[0]), h.board[1]] };
   if ('wall' in h) return { ...h, wall: to(h.wall) };
+  if ('behind' in h) return { behind: to(h.behind) };
   return { worktop: to(h.worktop), ...(h.cabinet && { cabinet: to(h.cabinet) }) };
 };
 

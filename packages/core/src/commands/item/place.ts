@@ -193,6 +193,7 @@ function placeStorey(m: Model, p: PlaceParams): Id | undefined {
   const h = p.mount?.kind === 'face' ? p.mount.host : undefined;
   if (!h) return undefined;
   if ('board' in h) return cabinetOf(m, h.board[0]).storeyId;
+  if ('behind' in h) return cabinetOf(m, h.behind).storeyId;
   return 'wall' in h ? wallOf(m, h.wall).storeyId : m.worktops[h.worktop]?.storeyId;
 }
 

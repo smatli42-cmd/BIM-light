@@ -21,7 +21,8 @@ const furniture = (id: Id, p: PiecePart): Obstacle => ({
   z: [p.z0, p.z1],
 });
 
-const hostId = (h: FaceHost): Id => ('worktop' in h ? h.worktop : 'board' in h ? h.board[0] : h.wall);
+const hostId = (h: FaceHost): Id =>
+  'worktop' in h ? h.worktop : 'board' in h ? h.board[0] : 'behind' in h ? h.behind : h.wall;
 
 /** Hrany plochy: vodorovná = celý obrys, svislý líc dílce = jen jeho dva konce. */
 function hostEdges(m: Model, mount: FaceMount): FacingEdge[] {

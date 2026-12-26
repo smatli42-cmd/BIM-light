@@ -24,7 +24,7 @@ function mountKind(m: Model, it: Item, p: Exclude<MountParam, BetweenParam>): It
   if (p.kind !== 'face') return p.kind;
   const h = p.host;
   const board = h && 'board' in h ? m.cabinets?.[h.board[0]]?.boards.find((b) => b.id === h.board[1]) : null;
-  const upright = (h && 'wall' in h) || (board && board.orientation !== 'flat');
+  const upright = (h && ('wall' in h || 'behind' in h)) || (board && board.orientation !== 'flat');
   const side = p.side ?? (hangsUnder(m, it) ? 'bottom' : 'top');
   if (side === 'side' || isUpright(side) || (!p.side && upright)) return 'faceSide';
   return side === 'bottom' ? 'faceBottom' : 'faceTop';

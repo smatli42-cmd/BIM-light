@@ -193,7 +193,7 @@ describe(`${N} 2: na kterékoli ploše dílce`, () => {
     expect(boxIn(f, id, b).z).toEqual([900, 960]);
     expect(f.model.items[id]!.mount).toMatchObject({ side: 'top' });
     f.run('selection.delete', { cabinetIds: [b] });
-    expect(f.model.items[id]!.mount).toBeUndefined();
+    expect(f.model.items[id]).toBeUndefined();
   });
 
   it(`${N} 2: zrcadlení skříně převrátí i panel na ní; Zpět vrátí`, () => {
@@ -215,14 +215,14 @@ describe(`${N} 2: na kterékoli ploše dílce`, () => {
     expect(now.z).toEqual(was.z);
   });
 
-  it(`${N} 2: panel otočený na boku zůstane po uvolnění i po smazání skříně, jak byl`, () => {
+  it(`${N} 2: panel otočený na boku zůstane po uvolnění i po smazání dílce, jak byl`, () => {
     for (const gone of [false, true]) {
       const f = fixture();
       const [a, ref] = [cabinet(f, 0), cabinet(f, 3000)];
       const host = { board: [a, board(f, a, 'bok pravý').id] };
       const id = panel(f, { kind: 'face', host, angle: 30 }, { width: 300 });
       const box = boxIn(f, id, ref);
-      if (gone) f.run('selection.delete', { cabinetIds: [a] });
+      if (gone) f.run('cabinet.deleteBoards', { cabinetId: a, boardIds: [host.board[1]] });
       else f.run('item.update', { itemId: id, mount: { kind: 'free' } });
       expect(f.model.items[id]!.mount).toBeUndefined();
       expect(boxIn(f, id, ref)).toEqual(box);

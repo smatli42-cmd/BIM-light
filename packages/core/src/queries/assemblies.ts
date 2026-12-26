@@ -7,6 +7,7 @@ import { sharedParts } from '../furniture-assembly/shared-follow.ts';
 import { sharedPattern } from '../furniture-assembly/shared-upholstery.ts';
 import { rangeMembers, rowsOf } from '../furniture-assembly/shared-range.ts';
 import { axisOf } from '../furniture-assembly/shared-ends.ts';
+import { itemsOfAssembly } from '../item/furniture-part.ts';
 import { worktopsOfAssembly } from '../furniture-assembly/assembly-worktops.ts';
 import { assemblyDims } from '../furniture-assembly/user-dims.ts';
 import { joinCandidates } from '../furniture-assembly/join-candidates.ts';
@@ -69,6 +70,8 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
     'rows = řady spodních kusů poznané z polohy (rovná 1, linka do L 2, do U 3, ostrůvek 2 zády k sobě): ' +
     'memberIds zleva doprava, turn natočení ve °, corners = konce ve vnitřním rohu, backToBack. ' +
     'worktopIds = pracovní desky, jejichž všechny skříňky jsou v sestavě (nová: worktop.create {cabinetIds}). ' +
+    'itemIds = čalouněné panely, sedáky a kování, které k sestavě patří (item.list; nový: item.place s mount na dílec, ' +
+    'mezi dva členy nebo na stěnu za kusem) – posouvají se, kopírují a mažou s ní. ' +
     'joinCabinetIds = volné skříně, které jde přidat (assembly.addMember), joinAssemblyIds = sestavy, které ' +
     'jde sloučit s touto (assembly.create {memberIds: [id, druhá]}) – stejné podlaží a skupina, od nejbližší.',
   group: 'Nábytek',
@@ -94,6 +97,7 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
         sharedParts: sharedParts(m, a.id).map((c) => sharedFacts(m, c)),
         dims: assemblyDims(m, a),
         worktopIds: worktopsOfAssembly(m, a).map((w) => w.id),
+        itemIds: itemsOfAssembly(m, a).map((it) => it.id),
         ...joinIds(m, a),
       })),
 });

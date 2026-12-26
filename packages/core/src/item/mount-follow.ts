@@ -8,12 +8,14 @@ import { dot, pathLength, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { findWall } from '../wall/queries.ts';
-import { followBetween, itemLabel } from './between-follow.ts';
+import { omitIds } from '../model/update.ts';
+import { followBetween, isNewHost, itemLabel } from './between-follow.ts';
+import { goneWithHost } from './furniture-part.ts';
 import { shrunkParams } from './face-fields.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
 import { freeItem, itemTemplateOf } from './frame.ts';
 import { mapMount, mountHostIds } from './host-id.ts';
-import { faceOf, hostKey, isUpright, type FaceHost, type FaceMount } from './mount-types.ts';
+import { faceHostIds, faceOf, hostKey, isUpright, type FaceHost, type FaceMount } from './mount-types.ts';
 import { hangsUnder } from './place-default.ts';
 import { sideFrame } from './side-face.ts';
 import type { Item } from './types.ts';
@@ -25,15 +27,19 @@ const close = (a: number, b: number) => Math.abs(a - b) < 0.01;
 export function hostName(m: Model, h: FaceHost): string {
   if ('worktop' in h) return `pracovní deska ${m.worktops?.[h.worktop]?.mark ?? ''}`.trim();
   if ('wall' in h) return 'stěna';
+  if ('behind' in h) return `stěna za kusem ${m.cabinets?.[h.behind]?.mark ?? ''}`.trim();
   const c = m.cabinets?.[h.board[0]];
   const b = c?.boards.find((x) => x.id === h.board[1]);
   return `${b ? `dílec ${b.name}` : 'dílec'} skříně ${c?.mark ?? ''}`.trim();
 }
 
-/** Posunul příkaz kus sám? (jiný bod nebo natočení než před příkazem při stejném uložení; nový kus ano) */
+/**
+ * Posunul příkaz kus sám? (jiný bod nebo natočení než před příkazem při stejném uložení; nový kus ano, jen ne na nové
+ * skříni – kopie nebo vložení z knihovny převzaly uložení i se skříní)
+ */
 function movedItself(before: Model, it: Item, mount: FaceMount): boolean {
   const b = before.items?.[it.id];
-  if (!b) return true;
+  if (!b) return !isNewHost(before, faceHostIds(mount.host).cabinet);
   if (JSON.stringify(faceOf(b)) !== JSON.stringify(mount)) return false;
   return !close(b.point.x, it.point.x) || !close(b.point.y, it.point.y) || !close(b.rotation, it.rotation);
 }
@@ -64,7 +70,9 @@ function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
   // Změna vlastní šablony (PS2) mění tvar kusů – plocha je musí znovu usadit.
   if (before.itemTemplates !== m.itemTemplates) return false;
   if ('board' in h) return before.cabinets?.[h.board[0]] === m.cabinets?.[h.board[0]];
-  if ('wall' in h) return before.elements === m.elements && before.wallTypes === m.wallTypes;
+  const walls = before.elements === m.elements && before.wallTypes === m.wallTypes;
+  if ('wall' in h) return walls;
+  if ('behind' in h) return walls && before.cabinets?.[h.behind] === m.cabinets?.[h.behind];
   const w = m.worktops?.[h.worktop];
   return (
     !!w &&
@@ -154,8 +162,25 @@ export function followFaces(before: Model, m: Model, notes?: string[]): Model {
   return items === m.items ? m : { ...m, items };
 }
 
-/** Všechna uložení po příkazu: přihrádky, plochy, pak panely mezi skříněmi. */
-export function followMounts(before: Model, m: Model, notes?: string[]): Model {
+/** Panely a kování smazaných kusů nábytku zmizí s nimi. */
+function withoutLost(before: Model, m: Model, notes?: string[]): Model {
+  if (before.cabinets === m.cabinets && before.worktops === m.worktops) return m;
+  const gone = Object.values(m.items ?? {}).filter((it) => goneWithHost(before, m, it));
+  for (const it of gone) notes?.push(`${itemLabel(m, it)} byl smazán i s kusem nábytku, na kterém držel.`);
+  return gone.length
+    ? {
+        ...m,
+        items: omitIds(
+          m.items,
+          gone.map((it) => it.id),
+        ),
+      }
+    : m;
+}
+
+/** Všechna uložení po příkazu: díly smazaných kusů, přihrádky, plochy, pak panely mezi skříněmi. */
+export function followMounts(before: Model, after: Model, notes?: string[]): Model {
+  const m = withoutLost(before, after, notes);
   return followBetween(before, followFaces(before, followSlots(before, m, notes), notes), notes);
 }
 
