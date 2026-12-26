@@ -19,7 +19,9 @@ import {
   type Model,
   type RowGap,
 } from '@bim-light/core';
+import { gapAssembly } from '../session/assembly-soft.ts';
 import { pickBoard } from '../session/cabinet-board.ts';
+import { acceptJoin, dismissJoin } from './gap-join.ts';
 import {
   panelDraft,
   patchPlaceState,
@@ -178,6 +180,13 @@ function write(s: Session, id: Id, st: State, p: PlacePlan): Id | null {
   return r.created[0] ?? null;
 }
 
+/** Zapíše kus v ruce na dané místo; null = příkaz neprošel. */
+export function writeAt(s: Session, id: Id, at: PlaceCursor): Id | null {
+  patchPlaceState(s, id, { at });
+  const [st, p] = [placeStateOf(id), placePlan(s, id)];
+  return st && p && !p.problem ? write(s, id, st, p) : null;
+}
+
 /** Klik nebo Enter: zapíše kus, vybere ho a nástroj skončí. Vrací, jestli nástroj klik převzal. */
 export function placeClick(s: Session, id: Id): boolean {
   if (movedGone(s, id)) return true;
@@ -189,6 +198,9 @@ export function placeClick(s: Session, id: Id): boolean {
     return true;
   }
   if (p.problem) return (s.toast(p.problem, 'bad'), true);
+  // Sedák patří sestavě: skříně mimo jednu sestavu program nejdřív nabídne spojit.
+  if (p.gap && !gapAssembly(s, p.gap.cabinets))
+    return (patchPlaceState(s, id, { join: p.gap }), s.changed(), true);
   const made = write(s, id, st, p);
   const it = made && s.model.items[made];
   if (!it) return true;
@@ -234,6 +246,10 @@ export function placeKey(s: Session, id: Id, e: PlaceKey): boolean {
   if (movedGone(s, id)) return false;
   const st = placeStateOf(id);
   if (!st || e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (st.join) {
+    if (e.key === 'Enter') return acceptJoin(s, id);
+    if (e.key === 'Escape') return dismissJoin(s, id);
+  }
   if (typing(s, id, st, e.key)) return true;
   if (e.key === 'Escape') return placeCancel(s, id);
   if (e.key === 'Enter') return placeClick(s, id);

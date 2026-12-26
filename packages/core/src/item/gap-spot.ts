@@ -1,8 +1,7 @@
 // Mezery v řadě nábytku (docs/maketa-menu-nabytku.md 3.5 a 6.4): kusy, které stojí vedle sebe čelem stejným směrem,
 // a místa mezi nimi, kam jde vložit sedák nebo opěrák. Klik do mezery převezme její šířku (item/between.ts).
-import { boxIn, cabinetBox, cabinetFrame, toLocal, type LocalBox } from '../cabinet/frame.ts';
+import { boxIn, cabinetBox, cabinetFrame, type LocalBox } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
-import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 
@@ -60,21 +59,4 @@ export function gapsIn(row: readonly RowPiece[]): RowGap[] {
       },
     ];
   });
-}
-
-/** Mezera mezi dvěma kusy nábytku pod bodem půdorysu. */
-export function gapInPlan(m: Model, storeyId: Id, p: Vec2): RowGap | null {
-  for (const c of Object.values(m.cabinets ?? {})) {
-    if (c.storeyId !== storeyId || !c.boards.length) continue;
-    const l = toLocal(cabinetFrame(m, c), p);
-    // Řada se skládá jen pro kus, od kterého bod leží vpravo a v jeho hloubce.
-    const k = cabinetBox(c);
-    const right = l.x - k.x - k.dx;
-    if (right <= 0 || right > WIDE || l.y <= k.y || l.y >= k.y + k.dy) continue;
-    const g = gapsIn(cabinetRow(m, c)).find(
-      (x) => x.cabinets[0] === c.id && l.x > x.x0 && l.x < x.x1 && l.y > x.y0 && l.y < x.y1,
-    );
-    if (g) return g;
-  }
-  return null;
 }

@@ -1,5 +1,5 @@
 // Rozvinutá deska čelem (maketa „Panel na boku“): obrys, název plochy, přední hrana, čárkovaně desky, které na ni naráží,
-// celkové míry; u stěny místnosti podlaha a nábytek před ní.
+// celkové míry; u stěny za kusem podlaha a nábytek před ní.
 import {
   boardBox,
   cabinetBox,
@@ -68,13 +68,14 @@ interface Shadow {
 function before(m: Model, face: Face): Shadow[] {
   const map = faceMap(m, face);
   const f = faceFrame(m, face.host, face.side);
-  if (!map || !f || !('wall' in face.host)) return [];
+  if (!map || !f || !('behind' in face.host)) return [];
+  const own = face.host.behind;
   return Object.values(m.cabinets).flatMap((c) => {
     if (c.storeyId !== f.storeyId || !c.boards.length) return [];
     const [k, fr] = [cabinetBox(c), cabinetFrame(m, c)];
     const pts = [0, 1].flatMap((i) => [0, 1].map((j) => toPlan(fr, k.x + k.dx * i, k.y + k.dy * j)));
     const out = pts.map((p) => (p.x - f.origin.x) * f.ey.x + (p.y - f.origin.y) * f.ey.y);
-    if (Math.min(...out) > 150 || Math.min(...out) < -50) return [];
+    if (c.id !== own && (Math.min(...out) > 150 || Math.min(...out) < -50)) return [];
     const xs = pts.map((p) => map.to(toFace(f, face.side, { ...p, z: 0 })).x);
     const [x0, x1] = [Math.max(0, Math.min(...xs)), Math.min(map.w, Math.max(...xs))];
     const z0 = fr.z0 + k.z - f.z0;
@@ -88,7 +89,7 @@ function Picture(p: { m: Model; own: string; face: Face; at: Place; w: number })
   if (!map) return null;
   const X = (v: number) => at.x + v * at.k;
   const Y = (v: number) => at.y - v * at.k;
-  const wall = 'wall' in face.host;
+  const wall = 'behind' in face.host;
   const flat = face.side === 'top' || face.side === 'bottom';
   // Přední hrana desky: u boku tam, kde začíná osa u, u ležící desky dole.
   const front = map.flip ? X(map.w) + 14 : X(0) - 6;
@@ -129,7 +130,8 @@ function Picture(p: { m: Model; own: string; face: Face; at: Place; w: number })
   );
 }
 
-export function FaceStage({ s, c, face, win }: { s: Session; c: Cabinet; face: Face; win: number }) {
+export function FaceStage(p: { s: Session; c: Cabinet; face: Face; win: number; alien?: boolean }) {
+  const { s, c, face, win } = p;
   const view = faceView(s, c, face);
   if (!view) return null;
   return (
@@ -140,6 +142,7 @@ export function FaceStage({ s, c, face, win }: { s: Session; c: Cabinet; face: F
       testid="cab-face-stage"
       label={faceTitle(s.model, c.id, face)}
       view={view}
+      alien={p.alien}
       pic={(x) => <Picture m={s.model} own={c.id} face={face} at={x.at} w={x.w} />}
     />
   );

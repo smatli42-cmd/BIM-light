@@ -50,6 +50,8 @@ interface State {
   readonly typed: Readonly<Partial<Record<TypedField, string>>>;
   readonly field: TypedField;
   readonly pick: number;
+  /** Mezera mezi skříněmi, které nejsou v jedné sestavě: čeká na „Spojit a vložit“ (gap-join.ts). */
+  readonly join: RowGap | null;
 }
 
 let state: State | null = null;
@@ -59,7 +61,7 @@ export const placeToolOf = (id: Id): PlaceTool | null => placeStateOf(id)?.t ?? 
 
 /** Vezme věc do ruky (null = odloží). */
 export function setPlaceTool(s: Session, id: Id, t: PlaceTool | null) {
-  state = t && { cabinetId: id, t, at: null, typed: {}, field: 'left', pick: 0 };
+  state = t && { cabinetId: id, t, at: null, typed: {}, field: 'left', pick: 0, join: null };
   s.changed();
 }
 
@@ -75,7 +77,7 @@ export function patchPlaceTool(s: Session, id: Id, p: Partial<PlaceTool>) {
 export function patchPlaceState(
   s: Session,
   id: Id,
-  p: Partial<Pick<State, 'at' | 'typed' | 'field' | 'pick'>>,
+  p: Partial<Pick<State, 'at' | 'typed' | 'field' | 'pick' | 'join'>>,
 ) {
   const st = placeStateOf(id);
   if (!st) return;

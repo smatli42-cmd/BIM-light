@@ -2,6 +2,7 @@
 // s × = vyjmout / smazat, pod ním + Přidat kus / + Společný díl ▾), pod nimi detail výběru: nic = nápověda, kus =
 // rozměry a „Otevřít kus“, společný díl = jeho vlastnosti (SharedDetail, pole po dvou jako v maketě). Vše příkazy assembly.*.
 import {
+  itemsOfAssembly,
   memberMarks,
   sharedParts,
   worktopsOfAssembly,
@@ -19,6 +20,8 @@ import {
   dropAssemblyPick,
 } from '../../session/assembly-editor.ts';
 import { AssemblyWorktopDetail, AssemblyWorktopRows } from './AssemblyWorktops.tsx';
+import { softItem, softTool } from '../../session/assembly-soft.ts';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { AssemblyAddButtons } from '../assembly/AssemblyParts.tsx';
 import { AssemblyJoin } from './AssemblyJoin.tsx';
@@ -29,6 +32,7 @@ import { groupSummary } from '../cabinet-panel/summary.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { AssemblyPlinth } from './AssemblyPlinth.tsx';
+import { AssemblySoftDetail, AssemblySoftRows } from './AssemblySoft.tsx';
 import { SharedDetail } from './SharedDetail.tsx';
 
 const plural = (n: number, one: string, few: string, many: string) =>
@@ -171,6 +175,22 @@ function Worktops(p: { s: Session; a: FurnitureAssembly; pick: Id | null; open: 
   );
 }
 
+/** Skupina Čalounění: panely, sedáky a opěráky sestavy (přepínač nabytek-menu). */
+function SoftGroup(p: { s: Session; a: FurnitureAssembly; open: boolean }) {
+  const { s, a } = p;
+  return (
+    <Group
+      k="soft"
+      icon="part-cushion"
+      name="Čalounění a díly"
+      sum={plural(itemsOfAssembly(s.model, a).length, 'kus', 'kusy', 'kusů')}
+      open={p.open}
+    >
+      <AssemblySoftRows s={s} a={a} />
+    </Group>
+  );
+}
+
 export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const marks = memberMarks(s.model, a);
   const members = [...marks.entries()].sort((p, q) => p[1].localeCompare(q[1], 'cs', { numeric: true }));
@@ -178,6 +198,9 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const pick = assemblyPick(a.id);
   const pickShared = !!pick && shared.some((c) => c.id === pick);
   const pickPiece = !!pick && marks.has(pick);
+  // Rozdělané čalounění sbalí ostatní skupiny, ať jsou jeho pole vidět (nový levý panel).
+  const menu = flag('nabytek-menu');
+  const soft = menu && !!(softTool(s, a) || softItem(s, a));
   return (
     <div class="cp asm-panel" data-testid="assembly-panel">
       <PanelHead s={s} a={a} />
@@ -187,7 +210,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
           icon="pieces"
           name="Kusy"
           sum={plural(members.length, 'kus', 'kusy', 'kusů')}
-          open={!pickShared}
+          open={!pickShared && !soft}
         >
           <ul class="ib-list">
             {members.map(([id, mark]) => {
@@ -203,7 +226,7 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
           icon="sharedG"
           name="Společné díly"
           sum={plural(shared.length, 'díl', 'díly', 'dílů')}
-          open={!pickPiece}
+          open={!pickPiece && !soft}
         >
           <ul class="ib-list">
             {shared.map((c) => (
@@ -213,9 +236,10 @@ export function AssemblyPanel({ s, a }: { s: Session; a: FurnitureAssembly }) {
           <AssemblyAddButtons s={s} a={a} only="shared" />
           <AssemblyPlinth s={s} a={a} />
         </Group>
-        <Worktops s={s} a={a} pick={pick} open={!pickShared} />
+        <Worktops s={s} a={a} pick={pick} open={!pickShared && !soft} />
+        {menu && <SoftGroup s={s} a={a} open={!pickShared} />}
       </div>
-      <Detail s={s} a={a} id={pick} />
+      {soft ? <AssemblySoftDetail s={s} a={a} /> : <Detail s={s} a={a} id={pick} />}
       <SaveAtypButton
         s={s}
         id={a.id}

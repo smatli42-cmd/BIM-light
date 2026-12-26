@@ -2,11 +2,13 @@
 // makety, kóty a štítky; klik vybere kus nebo společný díl, Ctrl / Shift přidá, tah okno (stage-box.tsx), dvojklik
 // kus otevře v jeho editoru. V půdorysu má vybraný společný díl úchopy konců (u soklu i zapuštění) a dočasné kóty –
 // vše v stage-grips.tsx; při víc vybraných kusech se úchopy neukazují.
-import { assemblyView, type AssemblyView, type FurnitureAssembly, type Id } from '@bim-light/core';
+import { assemblyView, type AssemblyView, type FurnitureAssembly, type Id, type Item } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../session/assembly-editor.ts';
 import { asmDimClick, asmDimToolOn, pickAsmDim } from '../../session/assembly-dim-tool.ts';
+import { pickSoft, softItem } from '../../session/assembly-soft.ts';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { FrontDims, FrontTags, PlanDims } from './assembly-dims.tsx';
@@ -28,6 +30,7 @@ import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } fro
 
 import { EditorJunctionMarks } from './EditorJunctionMarks.tsx';
 import { editorWorktops, WorktopPic } from './worktop-pics.tsx';
+import { softAt, SoftPic, softShapes } from './soft-pics.tsx';
 import { hit } from './stage-hit.ts';
 import { useStageZoom, zoomed } from './stage-zoom.ts';
 import { usePicBox } from './use-pic-box.ts';
@@ -74,26 +77,37 @@ export function ViewPic(p: {
   cut: number | null;
 }) {
   const { s, v, kind, at, sel, main } = p;
+  const soft = flag('nabytek-menu') ? softShapes(s.model, p.a, v) : [];
+  const picked = softItem(s, p.a)?.id;
+  const softs = (under: boolean) => (
+    <SoftPic list={soft} kind={kind} at={at} sel={picked} cut={p.cut} under={under} />
+  );
   const wt = <WorktopPic list={editorWorktops(s.model, p.a)} kind={kind} at={at} sel={sel} cut={p.cut} />;
   if (kind === 'plan')
     return (
       <>
+        {softs(true)}
         <PlanPic v={v} at={at} sel={sel} marks={main} />
         {wt}
         {editorWorktops(s.model, p.a).length > 0 && <SharedOver v={v} at={at} sel={sel} />}
+        {softs(false)}
       </>
     );
   if (kind === 'section')
     return p.cut === null ? null : (
       <>
+        {softs(true)}
         <SectionPic v={v} at={at} sel={sel} cutX={p.cut} />
         {wt}
+        {softs(false)}
       </>
     );
   return (
     <>
+      {softs(true)}
       <FrontPic m={s.model} v={v} at={at} sel={sel} full={main} />
       {wt}
+      {softs(false)}
     </>
   );
 }
@@ -163,17 +177,22 @@ type DownCtx = {
   pick: ReturnType<typeof useDimPick>;
   box: ReturnType<typeof useStageBox>;
   setDrag: (d: Drag | null) => void;
+  /** Panel nebo díl pod myší. */
+  soft: Item | null;
 };
 
+/** Klik na panel ho vybere; vrací, jestli pod myší byl. */
+const pickSoftAt = (s: Session, a: FurnitureAssembly, it: Item | null) => !!it && (pickSoft(s, a, it), true);
+
 /** Stisk v pohledu: nástroj Kóta, tah úchopu vybraného kusu, jinak klik / okno výběru. */
-function stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box, setDrag }: DownCtx) {
+function stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box, setDrag, soft }: DownCtx) {
   if (drag || !m || !at || e.button !== 0) return; // zvednutý úchop: druhý klik jen dokončí tah
   if (asmDimToolOn(a.id)) return dimClick(s, a.id, kind, pick, m, e.altKey);
   pickAsmDim(s, a.id, null);
   const d = one && gripDrag({ s, sel: one, at, m, g, e, end: () => setDrag(null) });
   e.preventDefault(); // bez výběru textu při tahu; pole v panelu ale opustí, ať klávesy editoru (Ctrl+A, Esc) platí
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-  if (!d) return box.start(m);
+  if (!d) return pickSoftAt(s, a, soft) || box.start(m);
   setDrag(d);
 }
 
@@ -200,8 +219,15 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   useDragEvents(s, drag, toMm, () => setDrag(null));
   const pickBox = useStageBox({ s, a, v, kind, cut, toMm, pieceAt });
   const pick = useDimPick(s, a, kind, ref.current, toMm, at);
-  const down = (e: PointerEvent) =>
-    stageDown({ s, a, kind, e, m: toMm(e), at, drag, one, g, pick, box: pickBox, setDrag });
+  /** S Ctrl / Shift se vybírají kusy. */
+  const softUnder = (e: PointerEvent, m: Mm | null) =>
+    m && flag('nabytek-menu') && !(e.ctrlKey || e.shiftKey)
+      ? softAt(softShapes(s.model, a, v), kind, cut, m.x, m.y)
+      : null;
+  const down = (e: PointerEvent) => {
+    const m = toMm(e);
+    stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box: pickBox, setDrag, soft: softUnder(e, m) });
+  };
   const dbl = (e: MouseEvent) => openPiece(s, pieceAt(toMm(e)));
   return (
     <div class="asm-stage" ref={ref} data-testid={`asm-stage-${kind}`} onPointerDown={down} onDblClick={dbl}>

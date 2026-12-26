@@ -1,5 +1,5 @@
-// Místo pod kurzorem na ploše nábytku (docs/maketa-menu-nabytku.md 5 a 6, „ruční umístění“): z pohledu editoru skříně,
-// z paprsku 3D kamery i z půdorysu vyjde táž věc – hostitel, strana a bod v soustavě plochy (u, v). Uložení kusu, kóty
+// Místo pod kurzorem na ploše nábytku (docs/maketa-menu-nabytku.md 5 a 6, „ruční umístění“): z pohledu editoru skříně
+// i z paprsku 3D kamery vyjde táž věc – hostitel, strana a bod v soustavě plochy (u, v). Uložení kusu, kóty
 // i přichycení pak počítají všechny pohledy stejně.
 import { boardBox, cabinetBox, cabinetFrame, toLocal, toPlan } from '../cabinet/frame.ts';
 import { editorCutOf } from '../cabinet/editor-cut.ts';
@@ -8,7 +8,6 @@ import type { Board, Cabinet } from '../cabinet/types.ts';
 import { insideRing } from '../covering/clip-line.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { faceFrame, type FaceFrame } from './face-frame.ts';
 import { isUpright, type FaceHost, type MountSide } from './mount-types.ts';
@@ -167,23 +166,5 @@ export function editorSpot(
   if (edges[0]) return edges[0].spot;
   if (!hit) return null;
   const { t: _t, ...spot } = hit;
-  return spot;
-}
-
-/** Svislá strana nábytku nebo jeho deska pod bodem půdorysu; `reach` = dosah k boku zvenku (mm). */
-export function sideInPlan(m: Model, storeyId: Id, p: Vec2, reach: number): FaceSpot | null {
-  let best: (FaceSpot & { gap: number }) | null = null;
-  for (const c of Object.values(m.cabinets ?? {})) {
-    if (c.storeyId !== storeyId) continue;
-    const k = cabinetBox(c);
-    const l = toLocal(cabinetFrame(m, c), p);
-    if (l.x > k.x && l.x < k.x + k.dx && l.y > k.y && l.y < k.y + k.dy) continue;
-    for (const b of c.boards) {
-      const e = b.orientation === 'flat' ? null : edgeSpot(c, b, 'plan', l, reach);
-      if (e && (!best || e.gap < best.gap)) best = { ...e.spot, gap: e.gap };
-    }
-  }
-  if (!best) return null;
-  const { gap: _gap, ...spot } = best;
   return spot;
 }

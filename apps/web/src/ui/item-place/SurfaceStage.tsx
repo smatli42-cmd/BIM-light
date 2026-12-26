@@ -87,6 +87,8 @@ function attach(
   };
 }
 
+const NOWHERE = { current: null };
+
 export function SurfaceStage(p: {
   s: Session;
   id: Id;
@@ -95,13 +97,16 @@ export function SurfaceStage(p: {
   label: string;
   view: SurfaceView;
   pic: (x: Placed) => ComponentChildren;
+  /** Kresba stojí v editoru sestavy, ne v editoru skříně. */
+  alien?: boolean | undefined;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [st, setSt] = useState<Placed | null>(null);
   const last = useRef<Placed | null>(null);
   const view = useRef(p.view);
   view.current = p.view;
-  useEditorKeys(ref, p.s, p.id);
+  // V editoru sestavy klávesy drží jeho okno (assembly-keys.ts).
+  useEditorKeys(p.alien ? NOWHERE : ref, p.s, p.id);
   useEffect(() => {
     if (!ref.current) return undefined;
     return attach(

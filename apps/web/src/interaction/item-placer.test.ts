@@ -164,7 +164,8 @@ describe(`${T}: panel rukou na desku`, () => {
 
 describe('maketa-menu-nabytku 6.4: sedák a opěrák mezi skříně', () => {
   it('maketa-menu-nabytku 6.4: klik do mezery převezme šířku, opěrák naváže na sedák, mimo mezeru nic nevznikne', () => {
-    const { s, a, c, picked, keys } = setup();
+    const { s, a, b, c, picked, keys } = setup();
+    s.run('assembly.create', { memberIds: [a, b], name: 'Koutek' });
     const gap = gapsIn(cabinetRow(s.model, c(a)))[0] ?? null;
     takeSeat(s, c(a), 'sedakMezi', 'seat');
     placeHover(s, a, { spot: null, gap: null, tol: 0 });
@@ -183,8 +184,8 @@ describe('maketa-menu-nabytku 6.4: sedák a opěrák mezi skříně', () => {
   });
 
   it('maketa-menu-nabytku 6.4: Přesunout do jiné mezery nechá sedáku výšku, odsazení i způsob šířky', () => {
-    const { s, a, c, picked, make } = setup();
-    make(3500);
+    const { s, a, b, c, picked, make } = setup();
+    s.run('assembly.create', { memberIds: [a, b, make(3500)], name: 'Koutek' });
     const [first, second] = gapsIn(cabinetRow(s.model, c(a)));
     takeSeat(s, c(a), 'sedakMezi', 'seat');
     placeHover(s, a, { spot: null, gap: first ?? null, tol: 0 });

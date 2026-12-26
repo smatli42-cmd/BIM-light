@@ -6,6 +6,8 @@ import type { FurnitureAssembly, Id } from '@bim-light/core';
 import { assemblyView, memberMarks } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import { assemblyPick, assemblyPicks, setAssemblyPick } from '../../session/assembly-editor.ts';
+import { softPiece } from '../../session/assembly-soft.ts';
+import { prunePicks } from '../../session/cabinet-board.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { openDrawing } from '../assembly/AssemblyInfo.tsx';
@@ -21,6 +23,7 @@ import { AssemblyEditor3D, AssemblySmall3D } from './AssemblyEditor3D.tsx';
 import { useAssemblyKeys } from './assembly-keys.ts';
 import { AssemblyPanel } from './AssemblyPanel.tsx';
 import { AssemblyStage, ViewPic, cutOf, fitPlace } from './AssemblyStage.tsx';
+import { SoftStage, softTitle, useSoftUnfold } from './soft-stage.tsx';
 import { usePicBox } from './use-pic-box.ts';
 import '../../styles/cabinet-atyp.css';
 import '../../styles/cabinet-window.css';
@@ -139,11 +142,18 @@ function More({ s, a, close }: { s: Session; a: FurnitureAssembly; close: () => 
   );
 }
 
-function Head(p: { s: Session; a: FurnitureAssembly; index: number; main: Kind; suffix: string }) {
+function Head(p: {
+  s: Session;
+  a: FurnitureAssembly;
+  index: number;
+  main: Kind;
+  suffix: string;
+  title: string;
+}) {
   const { s, a, main } = p;
   return (
     <EditorHead
-      title={LABEL[main]}
+      title={p.title}
       titleTestid={`asm-editor-title${p.suffix}`}
       onMouseDown={() => activate(s, p.index)}
       actions={
@@ -171,8 +181,11 @@ export function AssemblyEditorWindowView(p: { s: Session; index: number; id: Id;
   const [main, setMain] = useState<Kind>('front');
   useAssemblyKeys(s, index, id);
   const a = s.model.furnitureAssemblies?.[id];
+  const { unfold, hide } = useSoftUnfold(s, a, main);
   if (!a) return null;
   const suffix = index === s.active ? '' : '-passive';
+  const ref = softPiece(s, a);
+  if (ref) prunePicks(s.model, ref);
   return (
     <section class={`${p.cls} cab-r7 asm-editor`} data-testid={`window${suffix}`}>
       {!suffix && (
@@ -182,18 +195,20 @@ export function AssemblyEditorWindowView(p: { s: Session; index: number; id: Id;
       )}
       {!suffix && <Splitter panel="cabinet" dir={1} />}
       <div class="cab-r7-main">
-        <Head s={s} a={a} index={index} main={main} suffix={suffix} />
+        <Head {...{ s, a, index, main, suffix }} title={unfold ? softTitle(s, unfold) : LABEL[main]} />
         <main class="cab-stage-row" onMouseDown={() => activate(s, index)}>
           <div class="cab-stage" data-testid="asm-stage">
-            {main === '3d' ? (
+            {unfold ? (
+              <SoftStage s={s} u={unfold} index={index} />
+            ) : main === '3d' ? (
               <AssemblyEditor3D s={s} a={a} win={index} />
             ) : (
               <AssemblyStage s={s} a={a} kind={main} />
             )}
           </div>
           <div class="cab-thumbs">
-            {ALL.filter((k) => k !== main).map((k) => (
-              <Thumb key={k} s={s} a={a} kind={k} onSwap={() => setMain(k)} />
+            {ALL.filter((k) => k !== main || unfold).map((k) => (
+              <Thumb key={k} s={s} a={a} kind={k} onSwap={() => (hide(), setMain(k))} />
             ))}
           </div>
         </main>

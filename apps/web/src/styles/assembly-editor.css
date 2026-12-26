@@ -258,3 +258,42 @@
   stroke-dasharray: 5 3;
   fill: color-mix(in srgb, var(--ok) 8%, transparent);
 }
+
+/* Čalounění v editoru sestavy: dlaždice a pole menu nábytku uvnitř panelu sestavy (nevyplňují jeho výšku). */
+.cab-r7-panel .cm.asm-cm {
+  height: auto;
+  padding: 0.6rem 0;
+}
+.cab-r7-panel .cm.asm-soft {
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+}
+.cab-r7-panel .cm.asm-soft > .cm-ukaz {
+  margin: 0;
+}
+.cab-r7-panel .cm.asm-soft > h2 {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+/* Nabídka spojit kusy kolem mezery do sestavy (nad řadou kusů). */
+.join-offer {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 50%;
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  max-width: calc(100% - 2.4rem);
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  transform: translateX(-50%);
+}
+.join-offer > p {
+  margin: 0;
+}
+.join-offer > .btn {
+  flex: none;
+}

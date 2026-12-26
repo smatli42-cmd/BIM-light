@@ -5,6 +5,7 @@ import {
   betweenOf,
   faceOf,
   fullParams,
+  isFurniturePart,
   isUpright,
   sourceKey,
   typeTemplate,
@@ -12,6 +13,7 @@ import {
   type ItemType,
   type ParamSpec,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
@@ -23,6 +25,7 @@ import { MountSection } from './MountInfo.tsx';
 import { SeatingSection } from './SeatingInfo.tsx';
 import { openTemplateEditor } from '../../session/template-editor.ts';
 import { TemplateShare } from './TemplateShare.tsx';
+import { FurniturePartInfo } from './FurniturePartInfo.tsx';
 import { ItemFunctionFields } from './ItemFunctionInfo.tsx';
 
 const OPTION_NAMES: Readonly<Record<string, string>> = {
@@ -234,6 +237,8 @@ function OneItem({ s, it }: { s: Session; it: Item }) {
 
 export function SelectedItemsInfo({ s, items }: { s: Session; items: readonly Item[] }) {
   const one = items.length === 1 ? items[0] : undefined;
+  if (one && flag('nabytek-menu') && isFurniturePart(s.model, one))
+    return <FurniturePartInfo s={s} it={one} />;
   if (one) return <OneItem s={s} it={one} />;
   return <div data-testid="item-info-many">Vybráno předmětů: {items.length}</div>;
 }

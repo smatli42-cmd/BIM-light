@@ -3,6 +3,7 @@
 // mezi skříněmi.
 import {
   editorSpot,
+  faceHostIds,
   faceFrame,
   hostKey,
   inView,
@@ -47,7 +48,7 @@ export function unfoldOf(m: Model, c: Cabinet, view: SpotView | '3d', bare: bool
   if (itemKindOf(pick) === 'mezi') return { kind: 'row', key: pick };
   const mount = it.mount;
   if (mount?.kind !== 'face') return null;
-  const own = 'board' in mount.host && mount.host.board[0] === c.id;
+  const own = faceHostIds(mount.host).cabinet === c.id;
   if (own && (view === '3d' || seen(m, c, view, mount, bare))) return null;
   return { kind: 'face', face: mount, key: pick };
 }

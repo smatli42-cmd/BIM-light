@@ -4,13 +4,19 @@ import {
   betweenOf,
   cabinetFrame,
   cabinetRow,
+  editorSpot,
+  faceOf,
   gapsIn,
+  inView,
   itemPickId,
   toLocal,
+  toPlan,
   type Cabinet,
+  type FaceSpot,
   type Item,
   type RowGap,
   type RowPiece,
+  type Vec2,
 } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { itemOnScreen, paintItem } from '../../interaction/item-paint.ts';
@@ -21,6 +27,7 @@ import type { Session } from '../../session/session.ts';
 import { FrontShape } from '../cabinet-editor/EditorStage.tsx';
 import { DimH, Floor, R } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
+import { JoinOffer } from './JoinOffer.tsx';
 import { SurfaceStage, type SurfaceView } from './SurfaceStage.tsx';
 
 interface Row {
@@ -30,19 +37,35 @@ interface Row {
 
 const inGap = (g: RowGap, ids: readonly (string | null)[]) => g.cabinets.every((c) => ids.includes(c));
 
-/** Kusy řady, které drží mezi jejími skříněmi, a panely na jejich čelech. */
-const betweenItems = (s: Session, row: Row): Item[] =>
+/** Kusy řady, které drží mezi jejími skříněmi, a panely a díly na jejich čelech. */
+const rowItems = (s: Session, row: Row): Item[] =>
   Object.values(s.model.items).filter((it) => {
     const b = betweenOf(it);
-    return !!b && row.gaps.some((g) => inGap(g, b.cabinets));
+    if (b) return row.gaps.some((g) => inGap(g, b.cabinets));
+    const f = faceOf(it);
+    const host = f?.side === 'front' && 'board' in f.host ? f.host.board[0] : null;
+    return !!host && row.pieces.some((p) => p.cabinet.id === host);
   });
+
+/** Místo na čele kusu řady pod bodem (panel bez zvolené plochy). */
+function spotInRow(s: Session, c: Cabinet, row: Row, p: Vec2, tol: number): FaceSpot | null {
+  const m = s.model;
+  const [f, floor] = [cabinetFrame(m, c), m.storeys[c.storeyId]?.elevation ?? 0];
+  const at = { ...toPlan(f, p.x, 0), z: p.y + floor };
+  const hits = row.pieces.filter(({ box: k }) => p.x >= k.x - tol && p.x <= k.x + k.dx + tol);
+  for (const { cabinet: k } of hits) {
+    const spot = editorSpot(m, k, 'front', inView(m, k, 'front', at).at, tol);
+    if (spot) return spot;
+  }
+  return null;
+}
 
 function rowView(s: Session, c: Cabinet, row: Row): SurfaceView {
   const m = s.model;
   const f = cabinetFrame(m, c);
   const floor = m.storeys[c.storeyId]?.elevation ?? 0;
   const plane: SurfaceView['surface']['plane'] = (p) => ({ x: toLocal(f, p).x, y: p.z - floor });
-  const items = betweenItems(s, row);
+  const items = rowItems(s, row);
   const moving = placeToolOf(c.id)?.moving;
   const xs = row.pieces.flatMap((p) => [p.box.x, p.box.x + p.box.dx]);
   const top = Math.max(...row.pieces.map((p) => p.box.z + p.box.dz));
@@ -52,6 +75,10 @@ function rowView(s: Session, c: Cabinet, row: Row): SurfaceView {
     surface: {
       plane,
       cursor: (p, tol) => {
+        if (!placeToolOf(c.id)?.pose) {
+          const spot = spotInRow(s, c, row, p, tol);
+          return spot && { spot, gap: null, tol };
+        }
         const gap = row.gaps.find((g) => p.x > g.x0 && p.x < g.x1 && p.y > -100 && p.y < top + 100) ?? null;
         return gap && { spot: null, gap, tol };
       },
@@ -71,7 +98,7 @@ function rowView(s: Session, c: Cabinet, row: Row): SurfaceView {
     paint: (ctx, to) => {
       for (const it of items)
         if (it.id !== moving) paintItem(ctx, to, m, it, picked(it) ? 'vybrany' : 'klid');
-      for (const it of items) if (picked(it)) paintLevel(ctx, to, m, it);
+      for (const it of items) if (picked(it) && betweenOf(it)) paintLevel(ctx, to, m, it);
       const plan = paintPlace(ctx, to, s, c.id);
       ctx.canvas.dataset['place'] = plan ? JSON.stringify(plan.mount) : '';
     },
@@ -82,7 +109,7 @@ function rowView(s: Session, c: Cabinet, row: Row): SurfaceView {
 function activeGap(s: Session, c: Cabinet, row: Row): RowGap | null {
   const at = placeStateOf(c.id)?.at?.gap;
   if (at) return at;
-  const it = betweenItems(s, row).find((x) => pickedBoardsOf(c.id).includes(itemPickId(s.model, x) ?? ''));
+  const it = rowItems(s, row).find((x) => pickedBoardsOf(c.id).includes(itemPickId(s.model, x) ?? ''));
   const ids = it && betweenOf(it)?.cabinets;
   return (ids && row.gaps.find((g) => inGap(g, ids))) ?? null;
 }
@@ -150,18 +177,22 @@ function Picture(p: { s: Session; c: Cabinet; row: Row; at: Place; w: number }) 
   );
 }
 
-export function RowStage({ s, c, win }: { s: Session; c: Cabinet; win: number }) {
+export function RowStage({ s, c, win, alien }: { s: Session; c: Cabinet; win: number; alien?: boolean }) {
   const pieces = cabinetRow(s.model, c);
   const row = { pieces, gaps: gapsIn(pieces) };
   return (
-    <SurfaceStage
-      s={s}
-      id={c.id}
-      win={win}
-      testid="cab-row-stage"
-      label={`Řada nábytku s kusem ${c.name || c.mark}`}
-      view={rowView(s, c, row)}
-      pic={(x) => <Picture s={s} c={c} row={row} at={x.at} w={x.w} />}
-    />
+    <>
+      <SurfaceStage
+        s={s}
+        id={c.id}
+        win={win}
+        testid="cab-row-stage"
+        label={`Řada nábytku s kusem ${c.name || c.mark}`}
+        view={rowView(s, c, row)}
+        pic={(x) => <Picture s={s} c={c} row={row} at={x.at} w={x.w} />}
+        alien={alien}
+      />
+      <JoinOffer s={s} id={c.id} />
+    </>
   );
 }

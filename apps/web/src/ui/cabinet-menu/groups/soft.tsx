@@ -71,8 +71,8 @@ const LOOK = [
   ['pitch', 'Rozteč vzoru', 150],
 ] as const;
 
-/** Nový panel: míry, vzor a potah; dlaždice vzoru ho vezme do ruky. */
-function Own({ x }: { x: MenuCtx }) {
+/** Nový panel: míry, vzor a potah; dlaždice vzoru ho vezme do ruky. `rest` = i ostatní dlaždice skupiny a díl od AI. */
+export function OwnPanel({ x, rest }: { x: MenuCtx; rest?: boolean }) {
   const { s, c } = x;
   const d = panelDraft(s);
   const hold = placeToolOf(c.id);
@@ -115,13 +115,15 @@ function Own({ x }: { x: MenuCtx }) {
         <PatternGrid value={pattern} on={pickPattern} />
         <div class="cp-row3 cm-pod">{LOOK.map(([k, l, first]) => field(k, l, first))}</div>
       </Section>
-      <Rest x={x} />
+      {rest && <Rest x={x} />}
       <MaterialRow s={s} testid="cm-panel-fabric" label="Potah" value={d.materials?.['fabric']} on={fabric} />
-      <div class="cm-tlac">
-        <Act testid="cm-panel-ai" run={() => openMenuPage(s, c, 'novyDil', 'pridat')}>
-          Jiný tvar panelu od AI
-        </Act>
-      </div>
+      {rest && (
+        <div class="cm-tlac">
+          <Act testid="cm-panel-ai" run={() => openMenuPage(s, c, 'novyDil', 'pridat')}>
+            Jiný tvar panelu od AI
+          </Act>
+        </div>
+      )}
     </>
   );
 }
@@ -136,7 +138,7 @@ export function Soft({ x }: { x: MenuCtx }) {
           ))}
         </Grid>
       </Section>
-      {panelDraft(x.s).whole ? <Whole x={x} /> : <Own x={x} />}
+      {panelDraft(x.s).whole ? <Whole x={x} /> : <OwnPanel x={x} rest />}
     </>
   );
 }

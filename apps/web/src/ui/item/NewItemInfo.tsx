@@ -12,6 +12,7 @@ import {
   type Model,
   type Seating,
 } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import { itemDefaults, type ItemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
@@ -29,7 +30,9 @@ const groupOf = (f: string | undefined) =>
 
 /** Vestavěné šablony ve skupinách Nábytek / Zařizovací předměty / Doplňky a spotřebiče, pak Vlastní (PS2). */
 const templateGroups = (m: Model): Group[] => {
-  const built = ITEM_TEMPLATES.filter((t) => !templateOf(t).front);
+  // Čalounění a vlastní kování se přidávají v editoru nábytku jako pracovní deska (pokyn uživatele 2026-12-26).
+  const inEditor = flag('nabytek-menu');
+  const built = ITEM_TEMPLATES.filter((t) => !templateOf(t).front && !(inEditor && templateOf(t).panel));
   const names = ['Nábytek', 'Zařizovací předměty', 'Doplňky a spotřebiče'];
   const groups: Group[] = names.map((g) => [
     g,
@@ -37,7 +40,8 @@ const templateGroups = (m: Model): Group[] => {
   ]);
   const own = Object.values(m.itemTemplates)
     // Šablona čalounění jde vložit i jako samostatný panel (STAV-nabytek-atyp / panel 1).
-    .filter((t) => !partMountOf(t) || partMountOf(t) === 'upholstery')
+    .filter((t) => !partMountOf(t) || (partMountOf(t) === 'upholstery' && !inEditor))
+    .filter((t) => !(inEditor && t.function === 'hardware'))
     .map((t) => [t.id, `${t.name} (vlastní)`] as const);
   return [...groups, ['Vlastní', own] as const].filter(([, xs]) => xs.length);
 };

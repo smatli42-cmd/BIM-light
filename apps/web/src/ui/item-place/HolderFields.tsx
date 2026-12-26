@@ -6,12 +6,13 @@ import { Select } from '../cabinet-panel/fields.tsx';
 import {
   boardIdOf,
   boardOptions,
+  faceBehind,
   faceOfBoard,
-  faceOfWall,
   firstFace,
   pieceOf,
   pieceOptions,
   sideOptions,
+  WALL,
 } from './face-names.ts';
 
 /** Místo teprve ukáže myš. */
@@ -21,7 +22,7 @@ export function HolderFields(p: {
   s: Session;
   c: Cabinet;
   face: Face | null;
-  /** Panel smí i na jiný kus a stěnu; díl na desky téhož kusu nabízí stejně. */
+  /** Místo smí ukázat i myš. */
   mouse?: boolean;
   on: (f: Face | null) => void;
 }) {
@@ -32,7 +33,7 @@ export function HolderFields(p: {
   const board = (id: string) => {
     const k = m.cabinets[piece];
     const b = k?.boards.find((x) => x.id === id);
-    p.on(k && b ? faceOfBoard(k, b) : faceOfWall(m, c, id));
+    p.on(k && b ? faceOfBoard(k, b) : faceBehind(id));
   };
   return (
     <Section title="Na čem drží">
@@ -46,7 +47,7 @@ export function HolderFields(p: {
       {face && (
         <div class="cp-row2 cm-pod" key={hostKey(face.host)}>
           <Select
-            label="Deska"
+            label={piece === WALL ? 'Za kusem' : 'Deska'}
             testid="cm-hold-board"
             value={boardIdOf(face.host)}
             items={boardOptions(m, c, piece)}

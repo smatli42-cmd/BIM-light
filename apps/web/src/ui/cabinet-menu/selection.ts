@@ -1,5 +1,12 @@
 // Vybraná věc v hlavě panelu nábytku: název a obrázek podle druhu (maketa 1.2); bez výběru celý kus.
-import { FITTING_NAMES, FITTING_PREFIX, pickedItem, type Cabinet, type Model } from '@bim-light/core';
+import {
+  FITTING_NAMES,
+  FITTING_PREFIX,
+  pickedItem,
+  type Cabinet,
+  type Item,
+  type Model,
+} from '@bim-light/core';
 import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import type { PickKind } from '../../session/cabinet-menu.ts';
 import { currentLeaf, leavesOf, plural } from '../cabinet-panel/summary.ts';
@@ -40,8 +47,7 @@ function spaceName(c: Cabinet): string {
 }
 
 /** Panel, sedák nebo díl z AI podle toho, co v modelu je. */
-function itemName(m: Model, pick: string | undefined): string {
-  const it = pickedItem(m, pick);
+export function itemName(m: Model, it: Item | null): string {
   if (it?.mount?.kind === 'between')
     return it.mount.pose === 'seat' ? 'Sedák mezi skříněmi' : 'Opěrák mezi skříněmi';
   return (it && m.itemTypes[it.typeId]?.name) || 'Díl';
@@ -66,7 +72,7 @@ export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
     case 'panel':
     case 'dil':
     case 'mezi':
-      return itemName(m, ids[0]);
+      return itemName(m, pickedItem(m, ids[0]));
     case 'deskaS':
       return 'Deska stolu';
     default:

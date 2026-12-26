@@ -8,9 +8,9 @@ import { draftItem } from './draft.ts';
 import { editorItemAt, pickedItem } from './editor-items.ts';
 import { faceEdges } from './face-edges.ts';
 import { facePose } from './face-frame.ts';
-import { cabinetFaces, editorSpot, spotPoint, sideInPlan, spotOnRay } from './face-spot.ts';
+import { cabinetFaces, editorSpot, spotPoint, spotOnRay } from './face-spot.ts';
 import { snapOnFace } from './face-snap.ts';
-import { gapInPlan, gapsIn, cabinetRow } from './gap-spot.ts';
+import { gapsIn, cabinetRow } from './gap-spot.ts';
 import { ghostBox } from './ghost-box.ts';
 import { faceFrame } from './face-frame.ts';
 import type { FaceMount } from './mount-types.ts';
@@ -64,16 +64,6 @@ describe(`${M} 5: místo pod kurzorem v pohledech editoru`, () => {
     const left = board(f, id, 'bok levý');
     expect(hit).toMatchObject({ host: { board: [id, left.id] }, side: 'left' });
     expect([hit.u, hit.v]).toEqual([200 - left.y, 500 - left.z]);
-  });
-
-  it(`${M} 5: v půdorysu projektu bok skříně z místa vedle ní`, () => {
-    const { f, id, c } = setup();
-    const p = toPlan(cabinetFrame(f.model, c()), -60, 250);
-    expect(sideInPlan(f.model, f.storeyId, p, 100)).toMatchObject({
-      host: { board: [id, board(f, id, 'bok levý').id] },
-      side: 'left',
-    });
-    expect(sideInPlan(f.model, f.storeyId, p, 30)).toBeNull();
   });
 });
 
@@ -178,7 +168,7 @@ describe(`${M} 6: díl z AI na kterékoli desce`, () => {
 });
 
 describe(`${M} 6: mezera v řadě`, () => {
-  it(`${M} 6: řada zleva doprava, mezera mezi sousedy, klik v půdorysu ji najde`, () => {
+  it(`${M} 6: řada zleva doprava, mezera mezi sousedy`, () => {
     const { f, id, c } = setup();
     const b = cabinet(f, 1700);
     cabinet(f, 2500);
@@ -187,9 +177,6 @@ describe(`${M} 6: mezera v řadě`, () => {
     const gaps = gapsIn(row);
     expect(gaps).toHaveLength(1);
     expect(gaps[0]).toMatchObject({ cabinets: [id, b], x0: 800, x1: 1700 });
-    const p = toPlan(cabinetFrame(f.model, c()), 1200, 200);
-    expect(gapInPlan(f.model, f.storeyId, p)?.cabinets).toEqual([id, b]);
-    expect(gapInPlan(f.model, f.storeyId, toPlan(cabinetFrame(f.model, c()), 400, 200))).toBeNull();
   });
 });
 

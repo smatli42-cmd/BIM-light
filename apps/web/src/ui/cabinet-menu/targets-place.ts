@@ -1,13 +1,13 @@
-// Cíle ručního umístění: panel s vlastní mírou, sedák a opěrák mezi skříně, panel na stěnu, předmět z knihovny a el.
+// Cíle ručního umístění: panel s vlastní mírou, sedák a opěrák mezi skříně, panel na stěnu za kusem, předmět z knihovny a el.
 // zásuvka v boku. Klik vezme věc do ruky, další klik v kresbě ji položí (session/item-place-tool.ts).
-import { wallList } from '../item-place/walls.ts';
-import { faceOfWall } from '../item-place/face-names.ts';
+import { assemblyOfMember } from '@bim-light/core';
+import { openAssemblyEditor } from '../../session/assembly-editor.ts';
+import { holdSoft } from '../../session/assembly-soft.ts';
+import { faceBehind } from '../item-place/face-names.ts';
 import { draftFace, panelDraft, placeToolOf, setPanelDraft } from '../../session/item-place-tool.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { takePanel, takePart, takeSeat } from '../item-place/take.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
-
-const NO_WALL = 'U tohohle kusu není žádná stěna místnosti.';
 
 /** Druhé kliknutí na tutéž dlaždici nástroj odloží. */
 const tool = (tile: string, run: (x: Ctx) => void): Target => ({
@@ -16,7 +16,15 @@ const tool = (tile: string, run: (x: Ctx) => void): Target => ({
 });
 
 const seat = (tile: 'sedakMezi' | 'operakMezi', pose: 'seat' | 'back') =>
-  tool(tile, (x) => takeSeat(x.s, x.c, tile, pose));
+  tool(tile, ({ s, c }) => {
+    const a = assemblyOfMember(s.model, c.id);
+    // Sedák patří sestavě: kus ze sestavy ji otevře, volný kus nabídne spojení až klikem do mezery.
+    if (a) {
+      openAssemblyEditor(s, a.id);
+      holdSoft(a, c.id);
+    }
+    takeSeat(s, c, tile, pose);
+  });
 
 const whole = (v: boolean): Target => ({
   on: ({ s }) => panelDraft(s).whole === v,
@@ -32,12 +40,7 @@ export const PLACE_TARGETS: Targets = {
   calPanel: whole(false),
   sedakMezi: seat('sedakMezi', 'seat'),
   operakMezi: seat('operakMezi', 'back'),
-  panelZed: tool('panelZed', ({ s, c }) => {
-    const wall = wallList(s.model, c)[0];
-    const face = wall && faceOfWall(s.model, c, wall.id);
-    if (!face) return s.toast(NO_WALL, 'bad');
-    takePanel(s, c, face, 'panelZed');
-  }),
+  panelZed: tool('panelZed', ({ s, c }) => takePanel(s, c, faceBehind(c.id), 'panelZed')),
   zasBok: tool('zasBok', ({ s, c }) => takePart(s, c, 'powerBlock', 'zasBok')),
   predmet: { run: ({ s, c }) => openMenuPage(s, c, 'predmety', 'pridat') },
 };

@@ -14,6 +14,11 @@ import {
   resetAsmDimTool,
 } from '../../session/assembly-dim-tool.ts';
 import { assemblyPick, boxAssemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
+import { softItem, softPiece } from '../../session/assembly-soft.ts';
+import { dropSoft, softRefOf } from '../../session/assembly-soft-ref.ts';
+import { closeMenuPage } from '../../session/cabinet-menu.ts';
+import { placeToolOf, setPlaceTool } from '../../session/item-place-tool.ts';
+import { placeKey } from '../../interaction/item-placer.ts';
 import type { Session } from '../../session/session.ts';
 
 export function useAssemblyKeys(s: Session, index: number, aId: Id) {
@@ -21,16 +26,22 @@ export function useAssemblyKeys(s: Session, index: number, aId: Id) {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || fieldKeepsKey(e) || s.active !== index) return;
       const ctrl = e.ctrlKey || e.metaKey;
+      const a = s.model.furnitureAssemblies[aId];
+      const [ref, soft] = [a && softPiece(s, a), a && softItem(s, a)];
+      // Panel nebo sedák v ruce: čísla, mezerník, C, Enter a Esc patří nástroji.
+      if (ref && placeKey(s, ref.id, e)) return e.preventDefault();
       if (ctrl && /^[zy]$/i.test(e.key)) {
         if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();
         else s.redo();
       } else if (ctrl && !e.shiftKey && e.key.toLowerCase() === 'a') {
-        const a = s.model.furnitureAssemblies[aId];
         if (a) boxAssemblyPick(s, aId, assemblyPickIds(s.model, a), 'replace');
       } else if (e.key === 'Escape' && !ctrl && escapeAsmDimTool(s, aId)) {
         /* Esc nejdřív nástroj Kóta (rozdělaná kóta, pak nástroj) */
       } else if (e.key === 'Escape' && !ctrl && pickedAsmDim(s, aId)) pickAsmDim(s, aId, null);
       else if (e.key === 'Escape' && !ctrl && assemblyPick(aId)) setAssemblyPick(s, aId, null);
+      else if (e.key === 'Escape' && !ctrl && soft) {
+        if (!(ref && closeMenuPage(s, ref.id))) dropSoft(s, aId);
+      } else if (e.key === 'Delete' && !ctrl && soft) s.run('item.delete', { itemIds: [soft.id] });
       else if (e.key === 'Delete' && !ctrl && deletePickedAsmDim(s, aId)) {
         /* smazaná vybraná vlastní kóta */
       } else return;
@@ -40,5 +51,12 @@ export function useAssemblyKeys(s: Session, index: number, aId: Id) {
     return () => window.removeEventListener('keydown', onKey);
   }, [s, index, aId]);
   // Zavřený editor (i otevřený kus nebo jiná sestava v okně) nástroj Kóta vypne, jako editor skříně.
-  useEffect(() => () => resetAsmDimTool(aId), [aId]);
+  useEffect(
+    () => () => {
+      resetAsmDimTool(aId);
+      const ref = softRefOf(aId);
+      if (ref && placeToolOf(ref)) setPlaceTool(s, ref, null);
+    },
+    [aId],
+  );
 }

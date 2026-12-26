@@ -4,6 +4,7 @@
 import { assemblyOfMember, assemblyPickIds, type FurnitureAssembly, type Id } from '@bim-light/core';
 import { asmDimHint } from './assembly-dim-tool.ts';
 import type { BoxOp } from '../interaction/tools/select/box-op.ts';
+import { dropSoft } from './assembly-soft-ref.ts';
 import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 import { is3DFocused } from '../view3d/state.ts';
@@ -34,12 +35,20 @@ export const assemblyPicks = (aId: Id): readonly Id[] => {
 
 /** Vybere kus / společný díl v editoru sestavy (výběr v modelu zůstane celá sestava – vlastnosti sestavy). */
 export function setAssemblyPick(s: Session, aId: Id, id: Id | null) {
+  dropSoft(s, aId);
   picked.set(aId, id);
   more.delete(aId);
   s.changed();
 }
 
+/** Zruší výběr kusů, protože ho převzal panel nebo nástroj čalounění (assembly-soft.ts). */
+export function clearAssemblyPicks(aId: Id) {
+  picked.set(aId, null);
+  more.delete(aId);
+}
+
 function setPicks(s: Session, aId: Id, next: readonly Id[]) {
+  dropSoft(s, aId);
   picked.set(aId, next[next.length - 1] ?? null);
   more.set(aId, next.slice(0, -1));
   s.changed();

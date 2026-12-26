@@ -46,6 +46,14 @@ describe(`AI scénář: ${P} – polštář na bok a sedák mezi skříně`, () 
     expect(must(items().find((x) => x.id === seat)).params).toMatchObject({ width: 696, height: 400 });
     expect(must(items().find((x) => x.id === two[0])).mount).toMatchObject({ kind: 'face', side: 'left' });
 
+    // Opěrák na stěnu za kusem patří tomu kusu: dotaz ho ukáže, kopie i smazání kusu ho vezmou s sebou.
+    const [behind] = c.ai.call<string[]>('item.place', {
+      ...{ template: 'cushionPanel', params: { width: 500, height: 400 } },
+      mount: { kind: 'face', host: { behind: b }, u: 300, v: 1300 },
+    });
+    expect(must(items().find((x) => x.id === behind)).mount).toMatchObject({ host: { behind: b } });
+    c.ai.call('item.delete', { itemIds: [must(behind)] });
+
     const out = c.ai.call<{ panels: { count: number; length: number }[]; supports: { count: number }[] }>(
       'item.upholstery',
       {},
