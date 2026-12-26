@@ -364,8 +364,8 @@ s popiskami stěn, bez převodu.
 - **Hrany:** zlom profilu ostřejší než 25° se vyznačí sám (stejná mez jako hladké stínování ve 3D), pole `edges` přidá
   další body profilu (vnitřní okraj mísy). Obě čela půlkruhu leží v jedné rovině, proto na ose hranu nemají.
 - **Trubka:** bez `bend` se lomí pokosem, lom nad 150° je chyba. Uzavřená dráha se nedělá – prstenec je rotace kruhu.
-- **Díl výřez** zůstává kvádr, válec nebo obrys; **vlastní úchytka čela** rotaci a trubku neumí (chyba při uložení),
-  protože úchytky počítají skříně z hranolů.
+- **Díl výřez** zůstává kvádr, válec nebo obrys. **Vlastní úchytka čela** od menu nábytku E7 umí rotaci, trubku, přechod
+  i odečítání (dřív je odmítala).
 - **Rovina řezu přesně v líci** tělesa řez dá (jako u hranolů). Průmět sítě v témže řezu se drží v mezipaměti.
 - **Limit** 20 000 trojúhelníků na kus; chyba je u dílu, který ho překročí.
 - **Kus se zastaralou šablonou** (`stale.shape`) drží poslední platný tvar včetně sítě, ta se tedy v tomto jediném
