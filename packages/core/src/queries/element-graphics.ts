@@ -13,11 +13,15 @@ import { DRAW_ITEMS, isItemKey, type ItemKey } from '../style/items/catalog.ts';
 import type { DrawItem } from '../style/items/types.ts';
 import { HATCH_GROUP } from '../hatch/draw-items.ts';
 import { ANNOTATION_KINDS } from '../rules/kinds-annot.ts';
+import { isPlanCoverItem } from '../plan-cover/draw-items.ts';
 import { foreignFillItems } from '../window/fill-items.ts';
 import { itemSubject } from '../view/item-layer.ts';
 import { hiddenByLayer } from './hidden-by-layer.ts';
 import type { GraphicView } from '../view/types.ts';
 import { defineQuery } from './types.ts';
+
+/** Druhy, které zakrývání v půdorysu zná. */
+const FURNITURE: ReadonlySet<ModelItem['kind']> = new Set(['cabinet', 'item', 'worktop']);
 
 function factsOf(m: Model, it: ModelItem): ElementFacts {
   const f = ownFacts(m, it);
@@ -57,7 +61,10 @@ export function elementGraphicsData(m: Model, view: GraphicView, elementId: stri
   // Šrafy řezu a povrchové šrafy (skupina Šrafy, H1c) platí pro každý modelový prvek.
   const model = !(it.kind in ANNOTATION_KINDS);
   const foreign = it.kind === 'opening' ? foreignFillItems(m.windowTypes, it.record.fill) : () => false;
-  const own = (d: DrawItem) => (d.group === HATCH_GROUP ? model : d.kind === it.kind && !foreign(d.key));
+  // Položky společné všemu nábytku (zakrytí, kusy nad rovinou řezu) mají v katalogu druh skříň.
+  const shared = (d: DrawItem) => isPlanCoverItem(d.key) && FURNITURE.has(it.kind);
+  const own = (d: DrawItem) =>
+    d.group === HATCH_GROUP ? model : (d.kind === it.kind && !foreign(d.key)) || shared(d);
   const items = DRAW_ITEMS.filter((d) => own(d) && isItemKey(d.key)).map((d) => {
     const { why, ...state } = g.itemState(d.key as ItemKey);
     return { ...state, label: d.label, group: d.group, hasLine: d.line !== undefined, why };

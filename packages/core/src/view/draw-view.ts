@@ -39,9 +39,7 @@ import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
 import { drawRooms } from '../room/draw-view.ts';
 import { drawStairs } from '../stair/draw-view.ts';
 import { drawRailings } from '../railing/draw-view.ts';
-import { drawCabinets } from '../cabinet/draw-view.ts';
-import { drawItems } from '../item/draw-view.ts';
-import { drawWorktops } from '../worktop/draw-view.ts';
+import { drawFurniture } from '../plan-cover/draw.ts';
 import { drawFloorFills } from '../covering/draw-floor-fill.ts';
 import { drawTileJoints } from '../covering/draw-joints.ts';
 import { drawSectionMarks } from '../section/mark.ts';
@@ -213,9 +211,7 @@ export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing
     ...part('room', () => drawRooms(model, view, log)),
     ...part('stair', () => drawStairs(model, view, log, drawLookup(model, view))),
     ...part('railing', () => drawRailings(model, view, log)),
-    ...part('cabinet', () => drawCabinets(model, view, log)),
-    ...part('item', () => drawItems(model, view, log)),
-    ...part('worktop', () => drawWorktops(model, view, log)),
+    ...drawFurniture(model, view, log),
     ...part('room', () => drawTileJoints(model, view, log)),
     ...part('room', () => drawFloorParts(model, view, log)),
     ...part('slab', () => drawPlanSurfacePatterns(model, view, log)),

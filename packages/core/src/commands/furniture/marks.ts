@@ -15,6 +15,7 @@ import { orderedInPlan } from '../../furniture/piece-order.ts';
 import { sameTypeIds, withoutMark } from '../../furniture/type-marks.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { furnitureSetPlanOrder } from './plan-order.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -106,4 +107,4 @@ export const furnitureRenumberMarks = defineCommand<{
   },
 });
 
-export const FURNITURE_COMMANDS = [furnitureSetMark, furnitureRenumberMarks] as const;
+export const FURNITURE_COMMANDS = [furnitureSetMark, furnitureRenumberMarks, furnitureSetPlanOrder] as const;

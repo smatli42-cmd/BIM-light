@@ -8,6 +8,7 @@ import { BEAM_ITEMS } from '../../beam/draw-items.ts';
 import { CABINET_ITEMS } from '../../cabinet/draw-items.ts';
 import { ITEM_DRAW_ITEMS } from '../../item/draw-items.ts';
 import { ELECTRO_DRAW_ITEMS } from '../../electro/draw-items.ts';
+import { PLAN_COVER_ITEMS } from '../../plan-cover/draw-items.ts';
 import { WORKTOP_ITEMS } from '../../worktop/draw-items.ts';
 import { DIMENSION_ITEMS } from '../../dimension/draw-items.ts';
 import { OPENING_ITEMS } from '../../opening/draw-items.ts';
@@ -46,6 +47,7 @@ const ALL = [
   ...ITEM_DRAW_ITEMS,
   ...ELECTRO_DRAW_ITEMS,
   ...WORKTOP_ITEMS,
+  ...PLAN_COVER_ITEMS,
   ...DIMENSION_ITEMS,
   ...LEVEL_DIM_ITEMS,
   ...COMPOSITION_TAG_ITEMS,

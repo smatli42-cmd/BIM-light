@@ -50,6 +50,7 @@ export {
 } from './mesh/index.ts';
 export * from './item-template/index.ts';
 export * from './furniture/index.ts';
+export * from './plan-cover/index.ts';
 export * from './label/index.ts';
 export * from './furniture-assembly/index.ts';
 export * from './furniture-dims/index.ts';

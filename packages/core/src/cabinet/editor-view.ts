@@ -25,6 +25,7 @@ import { isDerivedCutout, type Cutout } from '../cutout/types.ts';
 import { faceOf, slotOf } from '../item/mount-types.ts';
 import { itemsOnCabinet } from './item-fittings.ts';
 import type { Item } from '../item/types.ts';
+import type { View } from '../view/types.ts';
 
 export type CabinetEditorView = 'front' | 'section';
 export const CABINET_EDITOR_VIEWS: readonly CabinetEditorView[] = ['front', 'section'];
@@ -123,6 +124,13 @@ const onlyCabinet = (d: Drawing, id: Id, ids: readonly Id[], front = false): Dra
   }),
 });
 
+/** Půdorys jen s kusy editoru: okolní nábytek skříň nezakryje a horní skříňka se kreslí plně. */
+function alonePlan(m: Model, v: View, ids: readonly Id[]): Model {
+  const items = { ...v.local.items, 'furniture.above': { options: { mode: 'cover' } } };
+  const view: View = { ...v, local: { ...v.local, items }, temporary: { mode: 'isolate', elementIds: ids } };
+  return { ...m, views: { ...m.views, [v.id]: view } };
+}
+
 /**
  * Kresba pohledu editoru (u = vodorovně po výkrese, y = výška nad ±0): jen skříň – okolí (stěny, desky,
  * střecha) editor neukazuje, šikminu ukáže zaklopení nebo ořez dílců. Půdorys = první pohled podlaží skříně.
@@ -138,7 +146,9 @@ export function drawCabinetEditorView(
   if (!c) return none;
   if (view === 'plan') {
     const v = Object.values(m.views).find((x) => x.storeyId === c.storeyId);
-    return v ? onlyCabinet(drawView(m, v.id), cabinetId, editorElementIds(m, cabinetId)) : none;
+    if (!v) return none;
+    const ids = editorElementIds(m, cabinetId);
+    return onlyCabinet(drawView(alonePlan(m, v, ids), v.id), cabinetId, ids);
   }
   const s = cabinetEditorSection(m, c, view, at);
   const d = drawSection({ ...m, sections: { ...m.sections, [s.id]: s } }, s.id);

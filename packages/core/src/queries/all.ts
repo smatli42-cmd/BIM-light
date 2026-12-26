@@ -117,6 +117,7 @@ import { cabinetBoardEdges } from './cabinet-board-edges.ts';
 import { elementOutline2d } from './element-outline2d.ts';
 import { cabinetBentBoards, cabinetSlats } from './cabinet-path-parts.ts';
 import { furnitureList } from './furniture.ts';
+import { furniturePlanCover } from './furniture-cover.ts';
 import {
   cabinetAutoDimsQuery,
   cabinetDrawingQuery,
@@ -262,6 +263,7 @@ export const CORE_QUERIES = [
   cabinetBentBoards,
   cabinetSlats,
   furnitureList,
+  furniturePlanCover,
   ...LABEL_QUERIES,
   cabinetFittingsQuery,
   cabinetLegsQuery,
