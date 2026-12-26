@@ -1,7 +1,7 @@
 // Obsah → Projekt → Řezy a Pohledy (koncepce rozhraní, část 4): seznam řezů a pohledů projektu, klik otevře
 // řez v okně, ve kterém se pracuje, místo půdorysu (section-windows.ts); zvýrazněný = v aktivním okně.
 // Pohled ukazuje i své označení na jednom řádku („1  Jižní“). Dvojklik přejmenuje (section.rename), Delete
-// smaže. Pohledy 1–4 vznikají samy; ⟳ u Pohledů (jen když je co obnovit) = elevation.create. Řezy a pohledy
+// smaže; ⋯ nebo pravé tlačítko nabídne totéž a Duplikovat (jako u uloženého pohledu). Pohledy 1–4 vznikají samy; ⟳ u Pohledů (jen když je co obnovit) = elevation.create. Řezy a pohledy
 // jsou seskupené podle účelu (Stavební / Nábytek / Zařizovací předměty, pokyn uživatele 2026-12-13), jen
 // když projekt má i jiné než stavební.
 import { SECTION_PURPOSES, type Section } from '@bim-light/core';
@@ -9,7 +9,9 @@ import { useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { activeSectionId, openSection } from '../../session/section-windows.ts';
+import { duplicateSection } from '../../session/view-actions.ts';
 import { RoomElevations } from './RoomElevations.tsx';
+import { useRowMenu } from './RowMenu.tsx';
 import { PURPOSE_NAMES } from '../infobox/SectionFields.tsx';
 
 function RenameInput(p: { s: Session; sec: Section; done: () => void }) {
@@ -43,24 +45,35 @@ function RenameInput(p: { s: Session; sec: Section; done: () => void }) {
 function Item(p: { s: Session; sec: Section }) {
   const [editing, setEditing] = useState(false);
   const { s, sec } = p;
+  const remove = () => s.run('section.delete', { sectionId: sec.id });
+  const menu = useRowMenu(sec.name, [
+    { label: 'Otevřít', testid: 'section-open', run: () => openSection(s, sec.id) },
+    { label: 'Duplikovat', testid: 'section-duplicate', run: () => duplicateSection(s, sec.id) },
+    { label: 'Přejmenovat', testid: 'section-rename', run: () => setEditing(true) },
+    { label: 'Smazat (Delete)', testid: 'section-delete', run: remove, danger: true },
+  ]);
   if (editing) return <RenameInput s={s} sec={sec} done={() => setEditing(false)} />;
   return (
-    <button
-      data-testid={`open-section-${sec.name}`}
-      class={activeSectionId(s) === sec.id ? 'active' : ''}
-      title="Klik otevře, dvojklik přejmenuje, Delete smaže"
-      onClick={() => openSection(s, sec.id)}
-      onDblClick={() => setEditing(true)}
-      onKeyDown={(e) => {
-        if (e.key !== 'Delete') return;
-        e.stopPropagation();
-        s.run('section.delete', { sectionId: sec.id });
-      }}
-    >
-      <Icon name={sec.kind === 'section' ? 'section' : 'elevation'} size={16} />
-      {sec.kind === 'elevation' && <span class="content-mark">{sec.mark}</span>}
-      <span class="content-name">{sec.name}</span>
-    </button>
+    <div class="view-row">
+      <button
+        data-testid={`open-section-${sec.name}`}
+        class={activeSectionId(s) === sec.id ? 'active' : ''}
+        title="Klik otevře, dvojklik přejmenuje, Delete smaže"
+        onContextMenu={menu.onContextMenu}
+        onClick={() => openSection(s, sec.id)}
+        onDblClick={() => setEditing(true)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Delete') return;
+          e.stopPropagation();
+          remove();
+        }}
+      >
+        <Icon name={sec.kind === 'section' ? 'section' : 'elevation'} size={16} />
+        {sec.kind === 'elevation' && <span class="content-mark">{sec.mark}</span>}
+        <span class="content-name">{sec.name}</span>
+      </button>
+      {menu.more}
+    </div>
   );
 }
 

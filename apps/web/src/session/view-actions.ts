@@ -32,6 +32,18 @@ export function duplicateView(s: Session, viewId: Id): Id | null {
   return id;
 }
 
+/** Duplikovat řez nebo pohled na dům: kopie „<název> (2)“ se otevře (jako u uloženého pohledu). */
+export function duplicateSection(s: Session, sectionId: Id) {
+  const r = s.run('section.duplicate', { sectionId });
+  if (r.ok && r.created[0]) openSection(s, r.created[0]);
+}
+
+/** Duplikovat výkres obkladu: kopie „<název> (2)“ se otevře. */
+export function duplicateRoomElevation(s: Session, roomElevationId: Id) {
+  const r = s.run('roomElevation.duplicate', { roomElevationId });
+  if (r.ok && r.created[0]) openRoomElevation(s, r.created[0]);
+}
+
 /**
  * + Nový pohled z okna: kopie toho, co aktivní okno ukazuje (Revit Duplicate View), jedním příkazem jádra
  * organizer.addView › copy (jako AI): půdorys jako uložený pohled, řez / pohled jako „Jižní (2)“, výkres

@@ -4,7 +4,8 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
 
-const elevations = (page: Page) => page.getByTestId('content-elevations').getByRole('button');
+const elevations = (page: Page) =>
+  page.getByTestId('content-elevations').locator('[data-testid^="open-section-"]');
 
 interface Data {
   sections: Record<string, { mark: string; points: { x: number }[] }>;
