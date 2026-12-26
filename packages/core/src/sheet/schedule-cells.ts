@@ -6,7 +6,6 @@ import type { Id } from '../ids/index.ts';
 import type { ScheduleTable } from '../schedule/compute.ts';
 import { wrap } from './legend-drawing.ts';
 import type { SheetLook } from './look.ts';
-import type { ScheduleLayout } from './types.ts';
 
 /** Rezerva na širší písmo v prohlížeči (jako text-place.ts). */
 export const WIDE_FONT = 1.25;
@@ -95,6 +94,6 @@ export function breakRows(
   return [...out, { from, to: heights.length }];
 }
 
-/** Pásy, které patří na tento list. */
-export const ownStrips = (all: readonly Strip[], layout: ScheduleLayout | undefined): Strip[] =>
-  all.slice(layout?.from ?? 0, layout?.to ?? undefined);
+/** Pásy, které patří na tento list; chybí = všechny. */
+export const ownStrips = (all: readonly Strip[], part: Strip | undefined): readonly Strip[] =>
+  part ? all.slice(part.from, part.to) : all;

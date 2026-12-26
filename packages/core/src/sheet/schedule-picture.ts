@@ -39,17 +39,25 @@ function toPaper(d: Drawing): PaperPicture | null {
   };
 }
 
-const memo = modelMemo(
-  (source: ScheduleSource, id: Id, p: SchedulePicture) => `${source}:${id}:${JSON.stringify(p)}`,
-  (m: Model, source: ScheduleSource, id: Id, p: SchedulePicture) => {
-    const d = SCHEDULE_SOURCE_DEFS[source].picture?.draw(m, id, p);
-    return d ? toPaper(d) : null;
-  },
-  300,
+/** Hotové obrázky jednoho výkazu podle prvku: drží se celé, i když má výkaz stovky řádků. */
+const pictures = modelMemo(
+  (source: ScheduleSource, p: SchedulePicture) => `${source}:${JSON.stringify(p)}`,
+  () => new Map<Id, PaperPicture | null>(),
+  6,
 );
+
+function take(m: Model, source: ScheduleSource, id: Id, p: SchedulePicture): PaperPicture | null {
+  const done = pictures(m, source, p);
+  const old = done.get(id);
+  if (old !== undefined) return old;
+  const d = SCHEDULE_SOURCE_DEFS[source].picture?.draw(m, id, p);
+  const made = d ? toPaper(d) : null;
+  done.set(id, made);
+  return made;
+}
 
 /** Obrázek prvku podle nastavení výkazu; vypnutý obrázek nebo prvek bez obrázku = null. */
 export function schedulePicture(m: Model, def: ScheduleDef, id: Id | undefined): PaperPicture | null {
   const p = pictureSettings(SCHEDULE_SOURCE_DEFS[def.source], def);
-  return p?.on && id ? memo(m, def.source, id, p) : null;
+  return p?.on && id ? take(m, def.source, id, p) : null;
 }

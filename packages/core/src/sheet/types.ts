@@ -18,16 +18,18 @@ export const SHEET_SOURCE_KINDS: readonly SheetSourceKind[] = [
 ];
 
 /**
- * Výkaz na papíře: tabulka se láme do sloupců vedle sebe, karty do řad. `from`–`to` = které sloupce (řady) na tento
- * list patří, od nuly; `to` je první, který už ne, null = až do konce (přibylé řádky se tak neztratí).
+ * Výkaz na papíře: tabulka se láme do sloupců vedle sebe, karty do řad. Buď ručně (`columnHeight`, `perRow`), nebo
+ * podle místa na listu: `area` = volné místo (mm papíru), `page` = kolikátou část list nese (od nuly), `set` = které
+ * listy patří k sobě (tentýž výkaz může být na výkresech víckrát).
  */
 export interface ScheduleLayout {
   /** Nejvyšší sloupec tabulky (mm papíru); chybí = neláme se. */
   readonly columnHeight?: number;
   /** Kolik karet je v řadě; chybí = výchozí počet. */
   readonly perRow?: number;
-  readonly from?: number;
-  readonly to?: number | null;
+  readonly area?: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+  readonly page?: number;
+  readonly set?: Id;
 }
 
 export interface SheetSource {

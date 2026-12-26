@@ -1,6 +1,6 @@
 // Řádky vybraného výkazu na výkrese: jak se láme – tabulka po výšce do sloupců vedle sebe, karty po počtu v řadě
-// (sheet.scheduleLayout). Výkaz rozdělený na víc listů se láme podle listu, mění se novým umístěním.
-import { CARDS_PER_ROW, type Sheet, type SheetDrawing } from '@bim-light/core';
+// (sheet.scheduleLayout). Výkaz na víc listech se láme podle místa na listu sám; když naroste, tlačítko doplní další listy.
+import { CARDS_PER_ROW, missingPages, placedParts, type Sheet, type SheetDrawing } from '@bim-light/core';
 import { openSchedule } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Button } from '../kit/Button.tsx';
@@ -10,7 +10,8 @@ export function ScheduleRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDraw
   const def = s.model.schedules[d.source.id];
   if (!def) return null;
   const l = d.source.layout;
-  const split = !!l?.from || (l?.to ?? null) !== null;
+  const split = placedParts(s.model, l).length > 1;
+  const missing = missingPages(s.model, def.id, l);
   const set = (patch: Record<string, unknown>) =>
     s.run('sheet.scheduleLayout', { sheetId: sh.id, drawingId: d.id, ...patch });
   const cards = def.form === 'cards';
@@ -18,7 +19,7 @@ export function ScheduleRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDraw
     <>
       {split ? (
         <p class="muted" data-testid="sheet-schedule-split">
-          Výkaz pokračuje na dalších listech.
+          Výkaz je na víc listech, část {(l?.page ?? 0) + 1}.
         </p>
       ) : cards ? (
         <label class="pi-row">
@@ -38,6 +39,14 @@ export function ScheduleRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDraw
             onSet={(v) => set({ columnHeight: v || null })}
           />
         </label>
+      )}
+      {missing > 0 && (
+        <Button
+          testid="sheet-schedule-continue"
+          onClick={() => s.run('sheet.continueSchedule', { sheetId: sh.id, drawingId: d.id })}
+        >
+          Doplnit další listy ({missing})
+        </Button>
       )}
       <Button testid="sheet-schedule-open" onClick={() => openSchedule(s, def.id)}>
         Nastavení výkazu…

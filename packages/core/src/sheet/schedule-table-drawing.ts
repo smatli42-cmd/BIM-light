@@ -23,7 +23,6 @@ import {
   type Strip,
 } from './schedule-cells.ts';
 import { movePrimitive, schedulePicture, type PaperPicture } from './schedule-picture.ts';
-import type { ScheduleLayout } from './types.ts';
 
 /** Sloupec tabulky: pole výkazu, nebo obrázek (`field` chybí). */
 interface Column {
@@ -162,9 +161,9 @@ function drawGrid(
 export function drawTable(
   l: TableLayout,
   id: string,
-  layout: ScheduleLayout | undefined,
+  part?: Strip,
 ): { primitives: Primitive[]; width: number; bottom: number } {
-  const own = ownStrips(l.strips, layout);
+  const own = ownStrips(l.strips, part);
   let bottom = 0;
   const primitives = own.flatMap((s, i) => {
     const x0 = i * (l.width + STRIP_GAP);

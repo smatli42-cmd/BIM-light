@@ -200,6 +200,6 @@ export const DEV_STEPS: Migrations = {
   // vrstev `revealWrap` a tloušťku izolace v ostění `insulationReveal`; obojí i přetažení má nepovinnou horní míru (`…Top`).
   172: (data) => data,
   // 173 → 174 (bez převodu): výpis oken a výpis dveří zvlášť – zdroj výkazu `doors`, výkaz má nepovinný obrázek `picture`
-  // a podobu `form`, vložený výkaz na výkrese lomení `source.layout`.
+  // a podobu `form`, vložený výkaz na výkrese lomení `source.layout` (ručně, nebo místo na listu a číslo části).
   173: (data) => data,
 };

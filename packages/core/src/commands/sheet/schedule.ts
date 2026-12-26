@@ -2,8 +2,10 @@
 // či nad ním), a úprava lomení výkazu, který už na výkrese je. Jeden krok Zpět.
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import type { ScheduleDef } from '../../schedule/types.ts';
 import { boxCenter } from '../../sheet/layout.ts';
 import { FEW_SHEETS, SCHEDULE_FORMATS, schedulePages, type SchedulePages } from '../../sheet/schedule-fit.ts';
+import { missingPages, placedParts } from '../../sheet/schedule-paging.ts';
 import { sourceBox, type Box } from '../../sheet/source.ts';
 import type { ScheduleLayout, Sheet, SheetDrawing, SheetFormat, SheetSource } from '../../sheet/types.ts';
 import { S } from '../schema.ts';
@@ -21,7 +23,7 @@ function fitPages(m: Model, id: Id, format: SheetFormat | undefined) {
     const pages = schedulePages(m, id, newSheet(m, '', null, f));
     return pages ? [{ format: f, pages }] : [];
   });
-  const count = (x: (typeof fits)[number]) => x.pages.layouts.length;
+  const count = (x: (typeof fits)[number]) => x.pages.count;
   const least = Math.min(...fits.map(count));
   const best = fits.find((x) => count(x) <= Math.max(FEW_SHEETS, least));
   if (best) return best;
@@ -42,6 +44,34 @@ function placed(
     y: area.y + area.h - (box.max.y - box.min.y) / 2,
   };
   return { id, source, anchor: boxCenter(box), at, ...(title && { title }) };
+}
+
+interface Parts {
+  readonly def: ScheduleDef;
+  readonly folder: Id | null;
+  readonly format: SheetFormat;
+  readonly area: SchedulePages['area'];
+  /** Které listy patří k sobě. */
+  readonly set: Id | undefined;
+  /** Části výkazu od–do (bez poslední). */
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Založí výkres na každou část výkazu. */
+function addSheets(model: Model, x: Parts, ctx: { newId(): Id }): { model: Model; created: Id[] } {
+  let m = model;
+  const created: Id[] = [];
+  for (let page = x.from; page < x.to; page++) {
+    const sheet = newSheet(m, ctx.newId(), x.folder, x.format, page ? next(x.def.name, page) : undefined);
+    const layout: ScheduleLayout = { area: x.area, page, ...(x.set && { set: x.set }) };
+    const source: SheetSource = { kind: 'schedule', id: x.def.id, layout };
+    const title = page ? next('{Název pohledu}', page) : undefined;
+    const drawing = placed(m, ctx.newId(), source, x.area, title);
+    m = putSheet(m, { ...sheet, drawings: [drawing] });
+    created.push(sheet.id, drawing.id);
+  }
+  return { model: m, created };
 }
 
 export const sheetPlaceSchedule = defineCommand<{
@@ -67,17 +97,35 @@ export const sheetPlaceSchedule = defineCommand<{
       fail('invalid', 'Legenda situace patří na výkres situace (sheet.place)');
     const folder = folderParam(model, p.folderId);
     const { format, pages } = fitPages(model, def.id, p.format && checkFormat(p.format));
-    let m = model;
-    const created: Id[] = [];
-    pages.layouts.forEach((layout, i) => {
-      const sheet = newSheet(m, ctx.newId(), folder, format, i ? next(def.name, i) : undefined);
-      const source: SheetSource = { kind: 'schedule', id: def.id, layout };
-      const title = i ? next('{Název pohledu}', i) : undefined;
-      const drawing = placed(m, ctx.newId(), source, pages.area, title);
-      m = putSheet(m, { ...sheet, drawings: [drawing] });
-      created.push(sheet.id, drawing.id);
-    });
-    return { model: m, created };
+    return addSheets(
+      model,
+      { def, folder, format, area: pages.area, set: ctx.newId(), from: 0, to: pages.count },
+      ctx,
+    );
+  },
+});
+
+export const sheetContinueSchedule = defineCommand<{ sheetId: Id; drawingId: Id }>({
+  name: 'sheet.continueSchedule',
+  label: 'Další listy výkazu',
+  description:
+    'Výkaz rozložený příkazem sheet.placeSchedule narostl a na své listy se nevejde (na posledním stojí „Výkaz ' +
+    'pokračuje“): založí chybějící listy se stejným formátem, složkou a místem. Stačí kterýkoli z jeho listů. ' +
+    'Jeden krok Zpět.',
+  group: 'Výkresy',
+  params: S.object({ sheetId: S.id, drawingId: S.id }, ['sheetId', 'drawingId']),
+  examples: [{ sheetId: 'SHEET_ID', drawingId: 'DRAWING_ID' }],
+  run(model, p, ctx) {
+    const { source } = drawingOf(sheetOf(model, p.sheetId), p.drawingId);
+    const def = model.schedules[source.id];
+    const { area, set } = source.layout ?? {};
+    const last = placedParts(model, source.layout).at(-1);
+    if (!def || !area || !last) return fail('invalid', 'Kresba není výkaz rozložený na listy');
+    const missing = missingPages(model, def.id, source.layout);
+    if (!missing) fail('invalid', 'Výkaz se na své listy vejde');
+    const { folderId, format } = last.sheet;
+    const from = last.page + 1;
+    return addSheets(model, { def, folder: folderId, format, area, set, from, to: from + missing }, ctx);
   },
 });
 
@@ -121,16 +169,15 @@ export const sheetScheduleLayout = defineCommand<{
     const d = drawingOf(sheet, p.drawingId);
     if (d.source.kind !== 'schedule') fail('invalid', 'Lámat jde jen výkaz');
     const old = d.source.layout;
-    if (old?.from || (old?.to ?? null) !== null)
+    if (old?.area && placedParts(model, old).length > 1)
       fail(
         'invalid',
         'Výkaz pokračuje na dalších listech – lomení se mění novým umístěním výkazu na výkresy',
       );
-    const { columnHeight, perRow, ...part } = d.source.layout ?? {};
-    const height = p.columnHeight === undefined ? columnHeight : p.columnHeight;
-    const count = p.perRow === undefined ? perRow : p.perRow;
+    // Ruční lomení nahradí rozložení podle místa na listu.
+    const height = p.columnHeight === undefined ? old?.columnHeight : p.columnHeight;
+    const count = p.perRow === undefined ? old?.perRow : p.perRow;
     const layout = {
-      ...part,
       ...(height && { columnHeight: height }),
       ...(count && { perRow: Math.round(count) }),
     };
@@ -138,4 +185,8 @@ export const sheetScheduleLayout = defineCommand<{
   },
 });
 
-export const SHEET_SCHEDULE_COMMANDS = [sheetPlaceSchedule, sheetScheduleLayout] as const;
+export const SHEET_SCHEDULE_COMMANDS = [
+  sheetPlaceSchedule,
+  sheetContinueSchedule,
+  sheetScheduleLayout,
+] as const;

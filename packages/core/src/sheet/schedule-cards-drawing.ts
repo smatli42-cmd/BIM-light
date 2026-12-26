@@ -22,7 +22,6 @@ import {
   type Strip,
 } from './schedule-cells.ts';
 import { movePrimitive, schedulePicture, type PaperPicture } from './schedule-picture.ts';
-import type { ScheduleLayout } from './types.ts';
 
 /** Karet v řadě, když to list neurčí, a nejmenší šířka karty (mm papíru). */
 export const CARDS_PER_ROW = 4;
@@ -178,9 +177,9 @@ const frame = (x: number, y: number, w: number, h: number, look: SheetLook, id: 
 export function drawCards(
   l: CardsLayout,
   id: string,
-  layout: ScheduleLayout | undefined,
+  part?: Strip,
 ): { primitives: Primitive[]; width: number; bottom: number } {
-  const own = ownStrips(l.strips, layout);
+  const own = ownStrips(l.strips, part);
   const primitives: Primitive[] = [];
   let [y, count] = [0, 0];
   for (const s of own) {

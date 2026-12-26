@@ -26,12 +26,14 @@ V okně výkazu vpravo (ozubené kolo nastavení skryje a zase ukáže):
 
 - **Umístit na výkresy** založí výkres s výpisem a otevře ho. Dlouhý výpis se zlomí do sloupců nebo řad karet a co se
   nevejde, pokračuje na dalším listu („Výpis dveří – pokračování“). Formát se zvolí tak, aby stačily nejvýš dva listy.
+- Když výpis později naroste, na posledním listu stojí *Výkaz pokračuje*: klikni na něj a vlevo dej *Doplnit další
+  listy*. Po změně měřítka nebo podoby se výpis na listech přeskládá sám.
 - Na výkres, který už máš, přetáhni výkaz v Organizátoru. Vybraný výkaz má vlevo *Lámat po (mm)* nebo *Karet v řadě*.
 - PDF má obrázky jako čáry (jdou zvětšit bez ztráty). **CSV** je bez obrázků.
 
 **Typický postup:** *Obsah › Výkazy › Výpis dveří* → *Karty* → měřítko 1 : 25 → *Umístit na výkresy* → *Exportovat
 PDF…*. Vyzkoušej na [ukázce výpisů](ukazka:vypis-oken). Pro AI `schedule.update` (`picture`, `form`),
-`sheet.placeSchedule` a `sheet.scheduleLayout`; co jde zvolit, vrátí `schedule.fields`.
+`sheet.placeSchedule`, `sheet.continueSchedule` a `sheet.scheduleLayout`; co jde zvolit, vrátí `schedule.fields`.
 
 ## Příkazy
 

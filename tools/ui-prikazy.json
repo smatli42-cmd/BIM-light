@@ -456,6 +456,7 @@
   "selection.move",
   "selection.stretch",
   "selection.transform",
+  "sheet.continueSchedule",
   "sheet.create",
   "sheet.cropDrawing",
   "sheet.delete",

@@ -89,3 +89,27 @@ test(`${T} 5: výpis na výkrese – karet v řadě a lomení tabulky v info box
   await page.getByTestId('sheet-schedule-open').click();
   await expect(page.getByTestId('schedule-title')).toHaveText('Výpis oken');
 });
+
+test(`${T} 5: větší obrázky po umístění – na kresbě výkazu se nabídne doplnit další listy`, async ({
+  page,
+}) => {
+  await openList(page, 'Výpis dveří');
+  await page.getByTestId('schedule-to-sheet').click();
+  await expect(page.getByTestId('sheet-export-pdf')).toBeVisible();
+  const count = async () => Object.keys((await model(page)).sheets).length;
+  const before = await count();
+  await page.getByTestId('ib-group-kre-head').click();
+  await page.getByTestId('sheet-drawing-row').first().click();
+  await expect(page.getByTestId('sheet-schedule-continue')).toHaveCount(0);
+  await page.getByTestId('sheet-schedule-open').click();
+  await page.getByTestId('schedule-picture-scale').selectOption('25');
+  await page
+    .getByTestId('window-tabs')
+    .getByRole('tab', { name: /· Výpis dveří/ })
+    .click();
+  // Přepnutí záložky výběr na výkrese zruší.
+  await page.getByTestId('sheet-drawing-row').first().click();
+  await page.getByTestId('sheet-schedule-continue').click();
+  expect(await count()).toBeGreaterThan(before);
+  await expect(page.getByTestId('sheet-schedule-continue')).toHaveCount(0);
+});
