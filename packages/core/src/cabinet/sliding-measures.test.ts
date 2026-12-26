@@ -7,6 +7,8 @@ import { fixture } from '../testing/fixture.ts';
 import { fittingItems } from './fittings.ts';
 import { boardBox, cabinetBox, cabinetFrame, toPlan } from './frame.ts';
 import { cabinetLegs } from './leg-clear.ts';
+import { legDrag } from './leg-drag.ts';
+import { corpusFace, legFrontOf } from './legs.ts';
 import { slidingFacts } from './sliding-check.ts';
 import { slidingPieces, slidingTracks } from './sliding-tracks.ts';
 import { isSlideWing, wingIndex } from './sliding.ts';
@@ -194,6 +196,21 @@ describe(P, () => {
     const l = cabinetLegs(legs.f.model, legs.c())!;
     const g = slidingTracks(legs.c()).at(-1)!.box;
     expect(Math.min(...l.points.map((p) => p.y)) - l.diameter / 2).toBeGreaterThanOrEqual(g.y + g.dy);
+  });
+
+  it(`${P}: tažená přední nožka se přichytí za lištu za vodítkem a do vodítka nejde`, () => {
+    const s = scene({}, { plinth: 100 });
+    s.f.run('cabinet.setCorpus', { cabinetId: s.id, plinthStyle: 'legs' });
+    s.set({ system: 'front' });
+    const [rule, face] = [legFrontOf(s.c()), corpusFace(s.c())];
+    const drag = (y: number) => legDrag(s.f.model, s.c(), 'leg:1', { y }, false, 5)!;
+    expect(drag(face + rule + 3).legs.front).toBe(rule);
+    const near = drag(0);
+    const g = slidingTracks(s.c()).at(-1)!.box;
+    expect(near.at.y - cabinetLegs(s.f.model, s.c())!.diameter / 2).toBeGreaterThanOrEqual(g.y + g.dy);
+    s.f.run('cabinet.setCorpus', { cabinetId: s.id, legs: near.legs });
+    const put = cabinetLegs(s.f.model, s.c())!.points.find((p) => p.row === 'front')!;
+    expect(put.y).toBeCloseTo(near.at.y, 6);
   });
 
   it(`${P}: tloušťka korpusu, se kterou by přihrádky zmizely, se u posuvných dveří odmítne`, () => {

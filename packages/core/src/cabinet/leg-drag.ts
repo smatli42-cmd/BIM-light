@@ -93,8 +93,10 @@ export function legDrag(
   // Pravidlo bez ručního čísla (skříň bez dvířek má přední nožky dál).
   const { front: _own, ...auto } = k.legs ?? {};
   const ruleFront = legFrontOf({ ...c, corpus: { ...k, legs: auto } });
+  // Vodítko dveří před korpusem: blíž k předku nožka nejde, jinak 0.
+  const least = Math.ceil(legFrontOf({ ...c, corpus: { ...k, legs: { ...auto, front: 0 } } }));
   if (to.y !== undefined && q.row === 'front')
-    legs.front = settle(to.y - face, [ruleFront], free, tol, r, deep);
+    legs.front = settle(to.y - face, [ruleFront], free, tol, Math.max(r, least), deep);
   if (to.y !== undefined && q.row === 'rear')
     legs.rear = settle(k.depth - to.y, [LEG_DEFAULTS.rear], free, tol, r, deep);
   const x = legs.side === undefined ? q.x : left ? legs.side : k.width - legs.side;
