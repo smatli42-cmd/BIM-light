@@ -4,6 +4,7 @@
 import { parseNumber, type Room } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import { RoomCategoriesCard } from './RoomCategories.tsx';
 import { Section } from './Section.tsx';
 import { Input } from '../kit/Input.tsx';
 
@@ -49,6 +50,9 @@ function Look({ s, r, set }: { s: Session; r: Room; set: (p: Record<string, unkn
           ))}
         </select>
       </label>
+      <div class="btn-row">
+        <RoomCategoriesCard s={s} />
+      </div>
       <div class="ib-row">
         <span class="muted">Barva výplně</span>
         <input

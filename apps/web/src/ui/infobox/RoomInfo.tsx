@@ -52,7 +52,7 @@ export function NewRoomPanel({ s }: { s: Session }) {
 }
 
 /** Podkroví (ČSN 73 4301): půdorys, nezapočtená část pod 1,30 m, kontrola 2,30 m nad polovinou plochy. */
-function AtticRows({ g }: { g: RoomGeometry }) {
+function AtticRows({ s, g }: { s: Session; g: RoomGeometry }) {
   if (!g.attic) return null;
   return (
     <>
@@ -67,6 +67,14 @@ function AtticRows({ g }: { g: RoomGeometry }) {
         value={`${Math.round(g.attic.highShare * 100)} % plochy`}
         testid="room-high-share"
       />
+      <label title="Platí pro celý projekt. ČSN 73 4301: 1300 mm, daňové a katastrální předpisy 1200 mm.">
+        Nezapočítávat pod výškou (mm, celý projekt)
+        <NumberInput
+          testid="room-attic-limit"
+          value={g.attic.limit}
+          onSet={(atticLimit) => s.run('project.setRoomAreaRules', { atticLimit })}
+        />
+      </label>
       {g.attic.lowHeadroom && (
         <p class="bad" data-testid="room-low-headroom">
           Světlá výška ≥ 2,30 m je nad méně než polovinou plochy (ČSN 73 4301).
@@ -97,7 +105,7 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
         <Row label="Obvod" value={`${dec(g.perimeter / 1000, 2)} m`} />
         <Row label="Objem" value={`${dec(g.volume / 1e9, 2)} m³`} />
         {g.niches.length > 0 && <Row label="Započítané výklenky" value={String(g.niches.length)} />}
-        <AtticRows g={g} />
+        <AtticRows s={s} g={g} />
       </Section>
       <label>
         Výška místnosti (mm)

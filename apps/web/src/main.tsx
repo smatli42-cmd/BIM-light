@@ -42,6 +42,7 @@ import './styles/icon-gallery.css';
 import './styles/editor2d.css';
 import './styles/profile2d.css';
 import './styles/line-pick.css';
+import './styles/edit-cards.css';
 import './styles/kit.css';
 import './styles/library.css';
 import './styles/library-dxf.css';

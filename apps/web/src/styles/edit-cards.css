@@ -1,0 +1,50 @@
+/* Karty se seznamem a mezemi v info boxu (funkce místností, meze kontrol, typ značky, velikosti na papíře). */
+.popover-panel.room-cats {
+  width: 34rem;
+}
+.popover-panel:is(.room-cats, .paper-sizes) {
+  max-height: 80vh;
+  overflow: auto;
+}
+.popover-panel:is(.limits-card, .paper-sizes) {
+  --label-w: 58%;
+  width: 28rem;
+}
+.edit-list {
+  display: grid;
+  gap: var(--gap-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.edit-list > li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 9rem auto;
+  align-items: center;
+  gap: var(--gap-1);
+}
+.edit-list input[type='color'] {
+  width: 2.6rem;
+  height: 2.4rem;
+  padding: 0;
+}
+/* Dotaz před smazáním používané položky má vlastní řádek pod ní. */
+.edit-list .del-ask,
+.ib-list .del-ask {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+}
+.del-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-1);
+  color: var(--warn);
+  font-size: var(--fs-sm);
+}
+.del-ask > span {
+  flex: 1 1 14rem;
+}
+.ib-list > li:has(.del-ask) {
+  flex-wrap: wrap;
+}
