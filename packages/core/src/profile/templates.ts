@@ -52,6 +52,12 @@ export const PROFILE_TEMPLATES: readonly ProfileTemplate[] = [
     shape: { kind: 'param', form: 'rhs', dims: { b: 40, h: 40, t: 2 } },
   },
   {
+    // Šatní tyč z hranatého profilu (maketa-menu-nabytku, Nastavit tyč).
+    key: 'rhs-30x15',
+    name: 'Jekl 30 × 15 × 1,5',
+    shape: { kind: 'param', form: 'rhs', dims: { b: 15, h: 30, t: 1.5 } },
+  },
+  {
     key: 'rhs-60x30',
     name: 'Jekl 60 × 30 × 2',
     shape: { kind: 'param', form: 'rhs', dims: { b: 60, h: 30, t: 2 } },

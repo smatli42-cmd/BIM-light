@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { undersideOf } from '../board-job/underside.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
+import { drawingRect } from '../sheet/layout.ts';
+import { drawingSheetOf } from './drawing-refs.ts';
+import { cabinetRails } from './rails.ts';
 import { cabinetSolids } from './solids.ts';
 import { drawerFaceHeights, frontFieldAt, frontFields } from './front-fields.ts';
 import { UNDER_INSET } from './fittings.ts';
@@ -168,4 +171,38 @@ it(`${M}: kóty po dílcích pro všechny pohledy výkresu skříně, výkres se
   expect(views.map((s) => s.cabinetChains)).toEqual([true, true]);
   run('setViewChains', { chains: false });
   expect(must(f.model.sections[must(d.frontId)]).cabinetChains).toBeUndefined();
+});
+
+it(`${M}: výkres samotné skříně na list: kresby se nepřekryjí, podruhé se list nezdvojí`, () => {
+  const { f, id, run, c } = cab();
+  const sheetId = must(run('createDrawingSheet')[0]);
+  const sheet = () => must(f.model.sheets[sheetId]);
+  expect(drawingSheetOf(f.model, c())).toBe(sheetId);
+  expect(
+    sheet()
+      .drawings.map((d) => d.source.kind)
+      .sort(),
+  ).toEqual(['schedule', 'section', 'section', 'view']);
+  const r = sheet().drawings.map((d) => drawingRect(f.model, d));
+  for (const [i, a] of r.entries())
+    for (const b of r.slice(i + 1))
+      expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).toBe(false);
+  run('createDrawingSheet');
+  expect(Object.keys(f.model.sheets)).toHaveLength(1);
+  expect(sheet().drawings).toHaveLength(4);
+  // Jeden krok Zpět vrátí i pohledy.
+  f.editor.undo();
+  expect(f.model.cabinets[id]?.drawing).toBeUndefined();
+});
+
+it(`${M}: profil tyče ze šablony se založí jednou a řez tyče má jeho míry`, () => {
+  const { f, run, c } = cab();
+  run('setSpace', { path: [1], shelves: 0 });
+  run('setRails', { path: [1], rails: [{ kind: 'fixed', template: 'rhs-30x15' }] });
+  const rail = () => must(cabinetRails(c())[0]);
+  expect([rail().box.dy, rail().box.dz]).toEqual([15, 30]);
+  run('setRails', { path: [1], rails: [{ id: 't1', kind: 'fixed', template: 'tube-25' }] });
+  expect([rail().box.dy, rail().box.dz]).toEqual([25, 25]);
+  run('setRails', { path: [1], rails: [{ id: 't1', kind: 'fixed', template: 'rhs-30x15' }] });
+  expect(Object.values(f.model.profiles).filter((p) => p.source?.itemId === 'rhs-30x15')).toHaveLength(1);
 });

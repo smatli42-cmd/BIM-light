@@ -20,6 +20,7 @@ import { GridPathError, replaceAt } from '../../panel-grid/edit.ts';
 import type { GridPath } from '../../panel-grid/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { pickProfile, TEMPLATE_PARAM } from './profile-pick.ts';
 import { cabinetOf, GROUP } from './shared.ts';
 import { change } from './spaces.ts';
 
@@ -30,6 +31,8 @@ interface RailIn {
   floor?: number;
   /** Profil pevné tyče z knihovny (profile.list); null = ovál 30 × 15; chybí = beze změny. */
   profileId?: string | null;
+  /** Místo profileId šablona profilu (profil projektu z ní se použije, nebo založí). */
+  template?: string;
 }
 
 /** Profil tyče: zadaný, nebo uložený u téže tyče (null = výchozí ovál). */
@@ -123,7 +126,7 @@ export const cabinetSetRails = defineCommand<{ cabinetId: Id; path: GridPath; ra
   label: 'Šatní tyče',
   description:
     'Šatní tyče přihrádky path skříně cabinetId (nahradí seznam; [] = bez tyče): kind fixed = pevná oválná ' +
-    'tyč přes šířku přihrádky (profileId = vlastní profil z knihovny), výška osy z od spodku skříně nebo floor nad podlahou (chybí = 60 mm pod ' +
+    'tyč přes šířku přihrádky (profileId = profil z knihovny, nebo template = šablona round-25, tube-25, rhs-30x15…), výška osy z od spodku skříně nebo floor nad podlahou (chybí = 60 mm pod ' +
     'horní deskou); pullout = výsuvná kolmo k čelu pod horní deskou, délka podle hloubky po 50 mm ' +
     '(250–550). id tyče (t1…) zachová kóty k ní. Tyče a jejich výšky ukáže cabinet.spaces › rails.',
   group: GROUP,
@@ -147,6 +150,7 @@ export const cabinetSetRails = defineCommand<{ cabinetId: Id; path: GridPath; ra
               oneOf: [{ type: 'string' }, { type: 'null' }],
               description: 'profil pevné tyče z profile.list; null = ovál 30 × 15; chybí = beze změny',
             },
+            template: TEMPLATE_PARAM,
           },
           ['kind'],
         ),
@@ -164,5 +168,14 @@ export const cabinetSetRails = defineCommand<{ cabinetId: Id; path: GridPath; ra
       ],
     },
   ],
-  run: (model, { cabinetId, path, rails }) => setSpaceRails(model, cabinetId, path, rails),
+  run(model, { cabinetId, path, rails }, ctx) {
+    let m = model;
+    const list = rails.map(({ template, ...t }) => {
+      if (!template || t.profileId) return t;
+      const got = pickProfile(m, { template }, ctx);
+      m = got.model;
+      return { ...t, profileId: got.id };
+    });
+    return setSpaceRails(m, cabinetId, path, list);
+  },
 });
