@@ -1,13 +1,14 @@
 // Čalounění dílce v příkazech kování (STAV-calouneni 2): strana desky, odsazení, pole, tloušťka a míry vzoru jen pro
 // tento kus. Ostatní druhy kování tato pole nemají a čalounění nemá počet ani polohu.
-import type { CabinetFitting } from '../../cabinet/fittings.ts';
+import { alongAxis, fittingSides, hasSide } from '../../cabinet/fitting-side.ts';
+import { FITTING_NAMES, type CabinetFitting, type FittingKind } from '../../cabinet/fittings.ts';
 import {
   INSET_EDGES,
   UPHOLSTERY_SIDES,
   type InsetEdge,
   type UpholsteryFields,
 } from '../../cabinet/upholstery-types.ts';
-import { freeUpholsterySide, sidesOf, upholsterySide } from '../../cabinet/upholstery-side.ts';
+import { freeUpholsterySide, upholsterySide } from '../../cabinet/upholstery-side.ts';
 import type { Board, Cabinet } from '../../cabinet/types.ts';
 import type { ItemParams } from '../../item/types.ts';
 import { PARAMS_SCHEMA } from '../item/shared.ts';
@@ -22,8 +23,10 @@ export const UPHOLSTERY_SCHEMA: Record<string, JsonSchema> = {
   side: orNull(
     S.enumOf(
       UPHOLSTERY_SIDES,
-      'čalounění: strana desky – vodorovná top / bottom, po čele front / back, bok left / right; null = ' +
-        'nahoře, vpředu, u boku dovnitř kusu (když tam čalounění už je, druhá strana)',
+      'strana desky (čalounění, háčky, lišta, úchyty zrcadla): vodorovná top / bottom, po čele a záda front / back, ' +
+        'bok a příčka left / right (right = plocha, která kouká doprava: na pravém boku ven, na levém dovnitř); ' +
+        'konzole a trny: hrana police, za kterou drží (back / front / left / right, výchozí back); null = nahoře, ' +
+        'vpředu, u boku dovnitř kusu (když tam čalounění už je, druhá strana)',
     ),
   ),
   inset: orNull({
@@ -64,8 +67,9 @@ const KEYS = ['side', 'inset', 'cols', 'rows', 'gap', 'thickness', 'params'] as 
 const OTHER = ['count', 'x', 'z', 'spacing', 'length', 'height'];
 
 /** Pole jen pro správný druh kování – jinak by se zadaná hodnota tiše ztratila. */
-export function checkUpholsteryKeys(kind: string, p: Record<string, unknown>): void {
-  const bad = (kind === 'upholstery' ? OTHER : KEYS).filter((k) => p[k] !== undefined && p[k] !== null);
+export function checkUpholsteryKeys(kind: FittingKind, p: Record<string, unknown>): void {
+  const own = KEYS.filter((k) => k !== 'side' || !hasSide(kind));
+  const bad = (kind === 'upholstery' ? OTHER : own).filter((k) => p[k] !== undefined && p[k] !== null);
   if (bad.length)
     fail(
       'invalid-params',
@@ -104,11 +108,17 @@ export function mergedUpholstery(f: CabinetFitting, p: UpholsteryInput): Upholst
   };
 }
 
-/** Strana musí být širokou plochou dílce (sedák nahoře nebo dole, opěrák vpředu nebo vzadu). */
-export function checkSide(b: Board, side: UpholsteryFields['side']): void {
-  const sides = sidesOf(b);
-  if (side && !sides.includes(side))
-    fail('invalid-params', `side: dílec ${b.name} jde čalounit jen na straně ${sides.join(' nebo ')}`);
+/** Strana musí být širokou plochou dílce (sedák nahoře nebo dole, opěrák vpředu nebo vzadu), u konzole hranou police. */
+export function checkSide(b: Board, f: Pick<CabinetFitting, 'kind' | 'side'>): void {
+  const sides = fittingSides(f.kind, b);
+  if (!f.side || sides.includes(f.side)) return;
+  const list = sides.join(' nebo ');
+  fail(
+    'invalid-params',
+    f.kind === 'upholstery'
+      ? `side: dílec ${b.name} jde čalounit jen na straně ${list}`
+      : `side: ${FITTING_NAMES[f.kind]} může být na dílci ${b.name} jen na straně ${list}`,
+  );
 }
 
 /** Nové čalounění bez strany jde na volnou stranu desky: druhé na téže ploše by leželo v prvním. */
@@ -121,14 +131,20 @@ export function onFreeSide(c: Cabinet, f: CabinetFitting): CabinetFitting {
   return side === upholsterySide(c, b, undefined) ? f : { ...f, side };
 }
 
-/** Na jinak otočeném dílci dosavadní strana neplatí – čalounění vezme jeho výchozí nebo volnou. */
+/** Na jinak otočeném dílci dosavadní strana neplatí – kování vezme jeho výchozí nebo volnou. */
 export function onNewHost(
   c: Cabinet,
   f: CabinetFitting,
-  p: UpholsteryInput & { host?: string },
+  p: UpholsteryInput & { host?: string; x?: number | null },
+  old?: Board,
 ): CabinetFitting {
-  const b = f.kind === 'upholstery' && p.host && !p.side && c.boards.find((x) => x.id === p.host);
-  if (!b || !f.side || sidesOf(b).includes(f.side)) return f;
+  const b = p.host && !p.side && c.boards.find((x) => x.id === p.host);
+  // Poloha řady platí podél jiné osy (bok y, deska po čele x) – na jinak otočené desce znovu na střed.
+  if (b && f.x !== undefined && p.x === undefined && alongAxis(b) !== alongAxis(old)) {
+    const { x: _x, ...rest } = f;
+    return onNewHost(c, rest, p, old);
+  }
+  if (!b || !f.side || fittingSides(f.kind, b).includes(f.side)) return f;
   const { side: _old, ...rest } = f;
   return onFreeSide(c, rest);
 }

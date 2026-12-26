@@ -1,5 +1,4 @@
 // Strany desky pro čalounění (STAV-calouneni 2): které jdou, která je výchozí nebo volná a jak se zrcadlí.
-import type { CabinetFitting } from './fittings.ts';
 import { boardBox, cabinetBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
 import type { UpholsterySide } from './upholstery-types.ts';
@@ -30,21 +29,4 @@ export function freeUpholsterySide(c: Cabinet, b: Board): UpholsterySide | null 
   const taken = new Set(own.map((f) => upholsterySide(c, b, f.side)));
   const first = upholsterySide(c, b, undefined);
   return [first, ...sidesOf(b)].find((k) => !taken.has(k)) ?? null;
-}
-
-const FLIP: Partial<Record<UpholsterySide, UpholsterySide>> = { left: 'right', right: 'left' };
-
-/**
- * Čalounění v zrcadle: bok na druhou stranu, odsazení zleva a zprava se prohodí. Stranu bez zadání uloží jen tehdy,
- * když by výchozí po zrcadlení (`after`) vyšla jinak – příčka přesně v ose kusu.
- */
-export function mirrorUpholstery(x: CabinetFitting, before: Cabinet, after: Cabinet): CabinetFitting {
-  if (x.kind !== 'upholstery') return x;
-  const [was, now] = [before, after].map((c) => c.boards.find((b) => b.id === x.host));
-  const old = was ? upholsterySide(before, was, x.side) : x.side;
-  const want = old && (FLIP[old] ?? old);
-  const side = x.side || (now && upholsterySide(after, now, undefined) !== want) ? want : undefined;
-  const { left, right, ...rest } = x.inset ?? {};
-  const inset = { ...rest, ...(right && { left: right }), ...(left && { right: left }) };
-  return { ...x, ...(side && { side }), ...(x.inset && { inset }) };
 }

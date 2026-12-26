@@ -50,7 +50,10 @@ const FIELDS: Record<string, JsonSchema> = {
     ),
   ),
   x: orNull(
-    S.number('háček, lišta: x levého okraje první položky v soustavě skříně (null = na střed dílce)'),
+    S.number(
+      'háček, lišta: x levého okraje první položky v soustavě skříně, na boku a příčce vzdálenost y od čela ' +
+        '(null = na střed dílce)',
+    ),
   ),
   z: orNull(S.number('háček, lišta: výška osy od spodku skříně (null = ve ¾ výšky dílce)')),
   spacing: orNull(S.number('háčky: rozteč os (mm, výchozí 150)', { minimum: 20, maximum: 2000 })),
@@ -100,12 +103,14 @@ function merged(f: CabinetFitting, p: Fields & Record<string, unknown>): Cabinet
     const v = p[k] === undefined ? f[k] : p[k];
     if (typeof v === 'number') out[k] = Math.round(v);
   }
+  const side = p.side === undefined ? f.side : p.side;
+  if (side) out.side = side;
   return out as unknown as CabinetFitting;
 }
 
 function checkFace(c: ReturnType<typeof cabinetOf>, f: CabinetFitting): void {
-  const b = f.kind === 'upholstery' && c.boards.find((x) => x.id === f.host);
-  if (b) checkSide(b, f.side);
+  const b = c.boards.find((x) => x.id === f.host);
+  if (b) checkSide(b, f);
 }
 
 export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: FittingKind; host: string }>({
@@ -116,7 +121,8 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     '800 mm, 100 mm od konců), pin = skryté kování plovoucí police (trny), hook = háčky v řadě (count, ' +
     'spacing, x, z), hangerRail = věšáková lišta (length, x, z), mirrorClip = úchyty zrcadla (host = ' +
     'zrcadlo, count 2 / 4 / 6), caster = kolečka (pojízdný kontejner) a foot = nožky pod dno (host = dno, ' +
-    'count 4 v rozích / 6, height výška). Kování se kreslí jako malá tělesa a v legendě je řádek kování; vrací id ' +
+    'count 4 v rozích / 6, height výška). side = strana desky: háčky na bok skříně, příčku nebo záda z obou stran ' +
+    '(pravý bok zvenku side right, levý zvenku left). Kování se kreslí jako malá tělesa a v legendě je řádek kování; vrací id ' +
     'kování v cabinet.parts › fittings. part = konzole vlastního tvaru z 3D předmětu (cabinet.partTemplates). ' +
     'upholstery = čalounění na ploše desky host (sedák, opěrák, čelo postele, dvířka, stěnový panel): part = ' +
     'vzor, side = strana desky, inset = odsazení od hran, cols × rows polí se spárou gap, thickness = pěna, ' +
@@ -124,6 +130,7 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
   group: GROUP,
   examples: [
     { cabinetId: '<id skříně>', kind: 'hook', host: 'd1', count: 4, spacing: 150, z: 1300 },
+    { cabinetId: '<id skříně>', kind: 'hook', host: '<id pravého boku>', side: 'right', count: 3, z: 1500 },
     { cabinetId: '<id skříně>', kind: 'bracket', host: 'd3' },
     {
       ...{
@@ -158,7 +165,7 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
   name: 'cabinet.updateFitting',
   label: 'Upravit kování',
   description:
-    'Změní kování fittingId skříně cabinetId: hostitelský dílec, počet, polohu x / z, rozteč háčků nebo ' +
+    'Změní kování fittingId skříně cabinetId: hostitelský dílec, stranu desky side, počet, polohu x / z, rozteč háčků nebo ' +
     'délku lišty; null = výchozí hodnota (konzole podle rozpětí, háček na střed dílce). part = tvar konzole ' +
     'z vlastní šablony podpěry police (cabinet.partTemplates), null = zpět konzole L. Čalounění: vzor, potah, ' +
     'strana, odsazení, pole a míry jako u cabinet.addFitting; nový vzor si potah a pěnu nechá.',
@@ -173,7 +180,12 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
       c.fittings?.find((x) => x.id === fittingId) ?? fail('not-found', `Kování ${fittingId} ve skříni není`);
     checkHost(c, f.kind, p.host);
     checkUpholsteryKeys(f.kind, p);
-    const next = onNewHost(c, merged(f, p), p);
+    const next = onNewHost(
+      c,
+      merged(f, p),
+      p,
+      c.boards.find((b) => b.id === f.host),
+    );
     if (p.side || p.host) checkFace(c, next);
     const got = withPart(model, ctx, next, part);
     if (part || p.host || f.kind === 'upholstery') checkPart(got.model, c, got.fitting, p.params);

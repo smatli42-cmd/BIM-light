@@ -2,6 +2,7 @@
 // → „Police d3: rozpětí 1 100 mm, pro DTD 18 doporučeno do 800 mm“. Tabulka jsou data projektu
 // (`project.shelfSpans`, chybí = výchozí), upraví ji příkaz cabinet.setShelfSpans.
 import type { Model } from '../model/types.ts';
+import { fittingPlace } from './fitting-side.ts';
 import { boardBox } from './frame.ts';
 import { supportCount, supportXs } from './fittings.ts';
 import { boardMaterialId } from './materials.ts';
@@ -70,9 +71,10 @@ const mm = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,
 
 /** Rozpětí police: mezi konzolemi / trny, bez nich a na jedné celá délka (police mezi boky). */
 function spanOf(c: Cabinet, b: Board): number {
-  const k = boardBox(b);
   const own = (c.fittings ?? []).filter((f) => f.host === b.id && (f.kind === 'bracket' || f.kind === 'pin'));
-  if (!own.length) return k.dx;
+  if (!own[0]) return boardBox(b).dx;
+  // Police přichycená bokem má podpory podél hloubky.
+  const k = fittingPlace(c, b, own[0]).box;
   const xs = own.flatMap((f) => supportXs(k, supportCount(f, k))).sort((a, z) => a - z);
   // Jedna podpora rozpětí nemá: police visí celou délkou.
   if (xs.length < 2) return k.dx;

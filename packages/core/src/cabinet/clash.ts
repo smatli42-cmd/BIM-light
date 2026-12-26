@@ -18,6 +18,7 @@ import {
 } from '../stair/clash-geom.ts';
 import { allWalls } from '../wall/queries.ts';
 import { boxOutline, cabinetBox, cabinetFrame, type CabinetFrame } from './frame.ts';
+import { boardObstacles, fittingHits, turnedFittings } from './fitting-clash.ts';
 import { cabinetSolidPlans, partClashes } from './part-clash.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -27,7 +28,7 @@ export type CabinetClashKind = 'furnitureWall' | 'furnitureClash' | 'partClash';
 export interface CabinetClash {
   readonly kind: CabinetClashKind;
   readonly cabinetId: Id;
-  /** Stěna (furnitureWall), druhá skříň (furnitureClash) nebo tatáž skříň (partClash). */
+  /** Stěna (furnitureWall), druhá skříň (furnitureClash) nebo tatáž skříň (partClash; kování i soused a stěna). */
   readonly otherId: Id;
   /** Hloubka průniku ve směru posunu ven (mm). */
   readonly depth: number;
@@ -191,6 +192,25 @@ function cabinetPairClashes(cabs: readonly CabPlan[]): CabinetClash[] {
   return out;
 }
 
+/** Kování na zvolené straně desky: naráží do dílců svého kusu, do stěn a do sousedních kusů. */
+function fittingClashes(m: Model, cabs: readonly CabPlan[]): CabinetClash[] {
+  const sided = cabs.filter((a) => turnedFittings(a.c).length);
+  if (!sided.length) return [];
+  const walls = allWalls(m).map((w) => wallPlan(m, w));
+  return sided.flatMap((a) => {
+    const near = cabs.filter((b) => b !== a && b.c.storeyId === a.c.storeyId && b.key === a.key);
+    return fittingHits(a.c, [a.f.ex, a.f.ey], a.solids(), [
+      ...boardObstacles(a.c, a.solids(), true),
+      ...near.flatMap((b) => boardObstacles(b.c, b.solids(), false)),
+      ...walls
+        .filter((w) => w.wall.storeyId === a.c.storeyId)
+        .map((w) => ({
+          ...{ otherId: w.wall.id, name: 'stěny', hull: w.outline, box: w.box, z0: w.bottom, z1: w.top },
+        })),
+    ]);
+  });
+}
+
 /** Kolize skříní se stěnami a mezi sebou (volitelně jen podlaží, jen jedna skříň). */
 export function cabinetClashes(
   m: Model,
@@ -204,6 +224,7 @@ export function cabinetClashes(
     ...wallClashes(m, cabs, opts.storeyId),
     ...cabinetPairClashes(cabs),
     ...cabs.flatMap((x) => partClashes(m, x.c)),
+    ...fittingClashes(m, cabs),
   ];
   return opts.cabinetId
     ? all.filter((x) => x.cabinetId === opts.cabinetId || x.otherId === opts.cabinetId)

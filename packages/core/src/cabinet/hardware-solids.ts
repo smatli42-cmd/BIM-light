@@ -6,7 +6,8 @@ import type { RoofFace } from '../wall-roof/underside.ts';
 import { cabinetHandles } from './handles.ts';
 import { customHandleSolids } from './handle-custom.ts';
 import { clipBoxByRoof } from './clip.ts';
-import { FITTING_PREFIX, fittingItems } from './fittings.ts';
+import { fittingPlace, isTurned } from './fitting-side.ts';
+import { fittingItems, fittingSolidId, type FittingItem } from './fittings.ts';
 import { boxOutline, cabinetFrame, type CabinetFrame, type LocalBox } from './frame.ts';
 import { fittingParts3d, handleParts } from './hardware-shape.ts';
 import { partSolids, type ShapePart } from './shape-pieces.ts';
@@ -24,12 +25,21 @@ function boxSolids(f: CabinetFrame, id: string, k: LocalBox, roof: readonly Roof
   }));
 }
 
+/** Tvar kování na dílci: počítá se na přední ploše, na jiné straně desky se otočí celá soustava (fitting-side.ts). */
+function shapedFitting(f: CabinetFrame, c: Cabinet, it: FittingItem) {
+  const x = c.fittings?.find((y) => y.id === it.fittingId);
+  const host = c.boards.find((b) => b.id === x?.host);
+  const at = x && host && isTurned(c, x) ? fittingPlace(c, host, x) : null;
+  const parts = fittingParts3d(it.kind, at ? it.boxes.map(at.to) : it.boxes);
+  return parts && { parts, frame: at ? at.frame(f) : f };
+}
+
 export function hardwareSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[] {
   const f = cabinetFrame(model, c);
   const boxed = (id: string, k: LocalBox) => boxSolids(f, id, k, cut.faces);
-  const shaped = (id: string, parts: readonly ShapePart[], boxes: readonly LocalBox[]) =>
+  const shaped = (id: string, parts: readonly ShapePart[], boxes: readonly LocalBox[], frame = f) =>
     withBulk(
-      partSolids(f, parts, { id, materialId: null, roof: cut.faces }),
+      partSolids(frame, parts, { id, materialId: null, roof: cut.faces }),
       boxes.flatMap((k) => boxed(id, k).map((x) => x.faces)),
     );
   const handles = cabinetHandles(c, model);
@@ -40,11 +50,10 @@ export function hardwareSolids(model: Model, c: Cabinet, cut: CabinetCut): Cabin
     ),
     ...slidingTracks(c).flatMap((r) => boxed(r.id, r.box)),
     ...fittingItems(c).flatMap((it) => {
-      const id = `${FITTING_PREFIX}${it.fittingId}:${it.index}`;
-      const parts = fittingParts3d(it.kind, it.boxes);
-      return parts
-        ? shaped(id, parts, it.boxes)
-        : it.boxes.flatMap((k, j) => boxed(j ? `${id}.${j}` : id, k));
+      const s = shapedFitting(f, c, it);
+      return s
+        ? shaped(fittingSolidId(it, 0), s.parts, it.boxes, s.frame)
+        : it.boxes.flatMap((k, j) => boxed(fittingSolidId(it, j), k));
     }),
   ];
 }

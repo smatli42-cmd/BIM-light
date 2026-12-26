@@ -11,6 +11,7 @@ import type { View } from '../view/types.ts';
 import { drawCabinetPlan } from './draw.ts';
 import { drawProfilePartsPlan } from './draw-shaped.ts';
 import { drawCustomPartsPlan } from './custom-part-section.ts';
+import { drawFittingsPlan } from './fitting-plan.ts';
 import { drawPathPartsPlan } from './path-parts-draw.ts';
 import { drawLegsPlan } from './leg-solids.ts';
 import { drawRailsPlan } from './rail-solids.ts';
@@ -55,6 +56,7 @@ export function drawCabinets(model: Model, view: View, log?: SkipLog): Primitive
           ...drawProfilePartsPlan(model, c, f, gx),
           ...drawPathPartsPlan(model, c, f, gx),
           ...drawCustomPartsPlan(model, c, gx),
+          ...drawFittingsPlan(c, f, gx),
         ];
       }),
     );

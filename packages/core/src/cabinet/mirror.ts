@@ -9,7 +9,6 @@ import { cabinetBox } from './frame.ts';
 import {
   mirrorBentBoard,
   mirrorBoard,
-  mirrorFittingX,
   mirrorPartGen,
   mirrorProfilePart,
   mirrorSlats,
@@ -21,7 +20,7 @@ import { isSlideWing, trackPitch, wingIndex, wingTrack } from './sliding.ts';
 import { rebuildCabinet, spacesOf } from './spaces.ts';
 import type { FrontNode } from './front-grid.ts';
 import type { Board, Cabinet, CorpusParams, SlopeLow, SpaceNode } from './types.ts';
-import { mirrorUpholstery } from './upholstery-side.ts';
+import { mirrorFittingSide, mirrorFittingX } from './mirror-fitting.ts';
 
 /** Strom přihrádek v zrcadle (levá ↔ pravá). */
 export function mirrorSpaces<N extends SpaceNode | FrontNode>(n: N): N {
@@ -142,7 +141,10 @@ function mirrorSettings(c: Cabinet): Partial<Cabinet> {
 /** Dílce po dráze a kování v zrcadle (`c` = původní skříň, `boards` = už překlopené dílce). */
 function mirrorPieces(c: Cabinet, boards: readonly Board[], flip: FlipX): Partial<Cabinet> {
   const after = { ...c, boards };
-  const fit = (x: CabinetFitting) => mirrorFittingX(c, mirrorUpholstery(x, c, after), flip);
+  const fit = (x: CabinetFitting) => {
+    const { x: at } = mirrorFittingX(c, x, flip);
+    return { ...mirrorFittingSide(x, c, after), ...(at !== undefined && { x: at }) };
+  };
   return {
     ...(c.fittings && { fittings: c.fittings.map(fit) }),
     ...(c.profileParts && { profileParts: c.profileParts.map((p) => mirrorProfilePart(p, flip)) }),

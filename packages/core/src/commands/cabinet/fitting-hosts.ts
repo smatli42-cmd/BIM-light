@@ -7,8 +7,8 @@ import { fail } from '../types.ts';
 const HOSTS: Record<FittingKind, [(b: Board) => boolean, string]> = {
   bracket: [(b) => b.orientation === 'flat', 'vodorovnou polici'],
   pin: [(b) => b.orientation === 'flat', 'vodorovnou polici'],
-  hook: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
-  hangerRail: [(b) => b.orientation === 'front', 'svislou desku po čele (obkladová deska, záda)'],
+  hook: [(b) => b.orientation !== 'flat', 'svislou desku (obkladová deska, záda, bok, příčka, dvířka)'],
+  hangerRail: [(b) => b.orientation !== 'flat', 'svislou desku (obkladová deska, záda, bok, příčka, dvířka)'],
   mirrorClip: [(b) => b.role === 'mirror', 'zrcadlo'],
   caster: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],
   foot: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],

@@ -6,7 +6,6 @@ import type { Contour } from '../profile/types.ts';
 import type { BentBoard } from './bent-board.ts';
 import { boardOutlineEdges } from './board-edges.ts';
 import { boardOutline } from './board-outline.ts';
-import { fittingBoxes, itemBox, type CabinetFitting } from './fittings.ts';
 import { boardBox } from './frame.ts';
 import type { PartPathFollow } from './path-follow.ts';
 import type { CabinetProfilePart } from './profile-part.ts';
@@ -135,13 +134,4 @@ export function mirrorSlats(c: Cabinet, s: SlatClad, flip: FlipX): SlatClad {
     ...(to !== undefined && { from: to }),
     ...(from !== undefined && { to: from }),
   };
-}
-
-/** Háčky a věšáková lišta se zadanou polohou zleva; ostatní kování se rozmístí podle dílce samo. */
-export function mirrorFittingX(c: Cabinet, f: CabinetFitting, flip: FlipX): CabinetFitting {
-  if (f.x === undefined) return f;
-  const boxes = fittingBoxes(c, f).flat();
-  if (!boxes.length) return f;
-  const k = itemBox(boxes);
-  return { ...f, x: flip(k.x + k.dx) };
 }

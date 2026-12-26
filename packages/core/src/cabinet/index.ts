@@ -101,3 +101,4 @@ export * from './legs.ts';
 export * from './leg-clear.ts';
 export * from './leg-solids.ts';
 export * from './leg-drag.ts';
+export { fittingSide, fittingSides, hasSide } from './fitting-side.ts';

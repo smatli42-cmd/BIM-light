@@ -2,8 +2,9 @@
 // háčky, věšáková lišta a úchyt zrcadla na obkladové desce. Kování není dílec (Rozhodl Code 7.5 / 2): nese
 // hostitelský dílec `host`, polohu a počet; tělesa se odvodí jako u úchytek (malé kvádry – pohled, řez, 3D)
 // a v legendě je řádek kování. Konzole: 2 ks na polici, další od rozpětí 800 mm, 100 mm od konců.
+import { alongAxis, fittingPlace, isTurned } from './fitting-side.ts';
 import { boardBox, type LocalBox } from './frame.ts';
-import type { Cabinet } from './types.ts';
+import type { Board, Cabinet } from './types.ts';
 import type { UpholsteryFields } from './upholstery-types.ts';
 
 export const FITTING_KINDS = [
@@ -50,7 +51,7 @@ export interface CabinetFitting extends UpholsteryFields {
   readonly count?: number;
   /** Typ ze šablony: podpěra police (custom-support.ts; chybí = konzole L), čalounění (upholstery.ts; vždy). */
   readonly typeId?: string;
-  /** Háček, lišta: x levého okraje první položky; chybí = na střed dílce. */
+  /** Háček, lišta: x levého okraje první položky, na boku a příčce y předního okraje; chybí = na střed dílce. */
   readonly x?: number;
   /** Háček, lišta: výška osy; chybí = ve ¾ výšky dílce. */
   readonly z?: number;
@@ -185,12 +186,32 @@ function underBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
 export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
   const host = c.boards.find((b) => b.id === f.host);
   if (!host || f.typeId) return [];
-  const k = boardBox(host);
+  if (isTurned(c, f)) return turnedBoxes(c, f, host);
+  return plainBoxes(f, boardBox(host));
+}
+
+/** Položky na přední ploše kvádru `k` (konzole a trny u jeho zadní hrany). */
+function plainBoxes(f: CabinetFitting, k: LocalBox): LocalBox[][] {
   if (f.kind === 'bracket' || f.kind === 'pin') return supportBoxes(f, k);
   if (f.kind === 'hook') return hookBoxes(f, k);
   if (f.kind === 'hangerRail') return railBoxes(f, k);
   if (f.kind === 'caster' || f.kind === 'foot') return underBoxes(f, k);
   return clipBoxes(f, k);
+}
+
+/** Položky na zvolené straně desky: `x` je menší okraj řady podél plochy, řada bez rozteče se na úzký bok vejde. */
+function turnedBoxes(c: Cabinet, f: CabinetFitting, host: Board): LocalBox[][] {
+  const at = fittingPlace(c, host, f);
+  const { x, ...free } = f;
+  const n = nOf(f, at.box);
+  const fit = Math.floor((at.box.dx - 2 * HOOK.w) / Math.max(1, n - 1));
+  const own = f.spacing === undefined && fit < HOOK_SPACING ? { ...free, spacing: Math.max(20, fit) } : free;
+  const boxes = plainBoxes(own, at.box).map((bs) => bs.map(at.back));
+  if (at.reversed) boxes.reverse();
+  if (x === undefined || (f.kind !== 'hook' && f.kind !== 'hangerRail') || !boxes.length) return boxes;
+  const axis = alongAxis(host);
+  const move = x - itemBox(boxes.flat())[axis];
+  return boxes.map((bs) => bs.map((k) => ({ ...k, [axis]: k[axis] + move })));
 }
 
 /** Všechny položky kování skříně. */
@@ -240,6 +261,10 @@ export const nextFittingId = (fs: readonly Pick<CabinetFitting, 'id'>[] = []) =>
 /** Id kování ve výběru editoru (`fit:<id>`). */
 export const FITTING_PREFIX = 'fit:';
 export const isFittingId = (id: string) => id.startsWith(FITTING_PREFIX);
+
+/** Id tělesa kvádru `j` položky (`fit:k1:0`, druhý kvádr `fit:k1:0.1`). */
+export const fittingSolidId = (it: Pick<FittingItem, 'fittingId' | 'index'>, j: number): string =>
+  `${FITTING_PREFIX}${it.fittingId}:${it.index}${j ? `.${j}` : ''}`;
 
 /** Id výběru kování z klíče tělesa (`fit:k1:0.1` → `fit:k1`). */
 export const fittingPickId = (solidId: string) => solidId.split(':').slice(0, 2).join(':');

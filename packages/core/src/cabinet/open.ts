@@ -6,6 +6,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { mul, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { boardBox, cabinetFrame, toPlan } from './frame.ts';
+import { fittingItems, fittingSolidId } from './fittings.ts';
 import { hingeEdges } from './roles.ts';
 import { isSlideWing, slideDir, wingIndex, wingTrack } from './sliding.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
@@ -71,6 +72,11 @@ export function openMoves(model: Model, c: Cabinet, part = 1): Map<string, Move>
   for (const p of cabinetCustomParts(model, c)) {
     const mv = p.mount === 'upholstery' && out.get(p.hostId);
     if (mv) out.set(p.id, mv);
+  }
+  // Háčky a lišta na dvířkách jedou s nimi.
+  for (const it of fittingItems(c)) {
+    const mv = out.get(c.fittings?.find((x) => x.id === it.fittingId)?.host ?? '');
+    it.boxes.forEach((_, j) => mv && out.set(fittingSolidId(it, j), mv));
   }
   return out;
 }

@@ -26,6 +26,8 @@ const inBox = (k: LocalBox, p: Vec2, tol: number) =>
 export function faceTargetAt(c: Cabinet, p: Vec2, tol: number): FaceTarget | null {
   for (const f of c.fittings ?? []) {
     if (f.kind !== 'hook' && f.kind !== 'hangerRail') continue;
+    // Na boku a příčce je kování v pohledu na čelo z boku – tah po hloubce tu nejde.
+    if (c.boards.find((b) => b.id === f.host)?.orientation === 'side') continue;
     if (fittingBoxes(c, f).some((bs) => inBox(itemBox(bs), p, tol))) return { kind: 'fitting', id: f.id };
   }
   const b = c.boards.find(

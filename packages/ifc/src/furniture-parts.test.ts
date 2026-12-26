@@ -3,6 +3,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
 import { buildSample, cabinetSolids, findSample, itemSolids, sequentialIds } from '@bim-light/core';
+import { fixture } from '../../core/src/testing/fixture.ts';
 import { exportIfcReport } from './export.ts';
 import { cabinetPiece } from './furniture-pieces.ts';
 import { ifcReader, stepProblems, volumeOfSolids } from './testing.ts';
@@ -113,5 +114,23 @@ describe(`${P}: export IFC`, () => {
     f.close();
     const want = volumeOfSolids(cabinetSolids(m, c));
     expect(Math.abs(volume / want - 1)).toBeLessThan(0.001);
+  });
+
+  it('kontrola-menu 5 / doplňky na bok: háčky na boku skříně jsou v IFC součást kusu', () => {
+    const f = fixture();
+    const size = { width: 800, height: 2000, depth: 600 };
+    const [id] = f.run('cabinet.create', { storeyId: f.storeyId, point: { x: 0, y: 0 }, ...size }) as [
+      string,
+    ];
+    const parts = () => {
+      const got = cabinetPiece(f.model, f.model.cabinets[id]!, new Map(), new Map());
+      if (typeof got === 'string') throw new Error(got);
+      return got.piece.groups.flatMap((g) => g.parts).length;
+    };
+    const before = parts();
+    const host = f.model.cabinets[id]!.boards.find((b) => b.gen === 'side-r')!.id;
+    f.run('cabinet.addFitting', { cabinetId: id, kind: 'hook', host, side: 'right', count: 3 });
+    expect(parts() - before).toBeGreaterThanOrEqual(3);
+    expect(stepProblems(exportIfcReport(f.model).text)).toEqual([]);
   });
 });
