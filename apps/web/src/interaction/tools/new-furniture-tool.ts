@@ -1,6 +1,6 @@
 // Nástroj Nový kus nábytku (menu nábytku E4, maketa „Nový kus“): druh vybraný v panelu drží pod kurzorem jako obrys
-// se skutečnými mírami, u stěny se postaví zády k líci. Klik ho vloží jedním příkazem a otevře editor; se Shiftem
-// zůstane nástroj zapnutý. Bez vybraného druhu nástroj čeká na přehled.
+// se skutečnými mírami, u stěny se postaví zády k líci. Klik ho vloží jedním příkazem a otevře editor; s volbou
+// Vkládat dál nebo se Shiftem zůstane nástroj zapnutý. Bez vybraného druhu nástroj čeká na přehled.
 import { cabinetBox, type Cabinet, type Model, type Vec2 } from '@bim-light/core';
 import {
   backToKinds,
@@ -66,7 +66,7 @@ export class NewFurnitureTool implements Tool {
 
   hint(): string {
     return pieceOf(this.s)
-      ? 'Klikni k zdi: kus se postaví zády ke stěně. Klik dál od zdi = levý přední roh. Mezerník otočí volný kus o 90°, Shift nechá nástroj zapnutý. Esc zpět na druhy.'
+      ? 'Klikni k zdi: kus se postaví zády ke stěně. Klik dál od zdi = levý přední roh. Mezerník otočí volný kus o 90°, Vkládat dál v panelu nebo Shift nechá nástroj zapnutý. Esc zpět na druhy.'
       : 'Vyber druh nábytku v panelu vlevo. Esc ukončí.';
   }
 
@@ -94,7 +94,8 @@ export class NewFurnitureTool implements Tool {
     const cmd = insertCommand(this.s, this.place(p.world, size));
     const r = cmd && this.s.run(cmd.name, cmd.params);
     const id = r?.ok ? r.created[0] : undefined;
-    if (!id || p.shift) return;
+    if (!id) return;
+    if (p.shift || newFurniture(this.s).again) return setNewFurniture(this.s, { mark: '' });
     setNewFurniture(this.s, { piece: null });
     this.s.setTool('select');
     if (this.s.model.furnitureAssemblies[id]) openAssemblyEditor(this.s, id);

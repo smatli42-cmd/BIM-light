@@ -77,7 +77,7 @@ async function openLine(page: Page) {
   await expect(page.getByTestId('assembly-menu')).toBeVisible();
 }
 
-test(`${T}: kusy – výběr v seznamu, Doprava, společná deska od prvního kusu do posledního`, async ({
+test(`${T}: kusy – výběr v seznamu, Doprava, společná deska z rozdělaného rozsahu přes celou sestavu`, async ({
   page,
 }) => {
   await openLine(page);
@@ -94,7 +94,7 @@ test(`${T}: kusy – výběr v seznamu, Doprava, společná deska od prvního ku
   await shot(page, 'nova-skrinka');
   await tap(page, 'cm-crumb', 'cm-group-spolecne');
   await shot(page, 'spolecne');
-  await tap(page, 'cm-fn-sKryci');
+  await tap(page, 'asm-span-range', 'cm-fn-sKryci');
   await expect(page.getByTestId('cm-tool')).toContainText('první kus');
   await shot(page, 'spolecny-nastroj');
   await tap(page, 'cm-range-all');

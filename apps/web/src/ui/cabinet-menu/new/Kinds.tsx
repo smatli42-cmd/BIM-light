@@ -1,7 +1,8 @@
 // Přehled druhů nového nábytku (maketa „Nový kus“): dlaždice záložky, výsledky hledání a stránky s dalšími obrázky –
 // židle a křesla, moje atypy (uložené kusy i typy projektu) a předměty.
 import type { Cabinet, Model } from '@bim-light/core';
-import { atypLibraryState, startAtypPlacing } from '../../../session/atyp-library.ts';
+import { atypLibraryState } from '../../../session/atyp-library.ts';
+import { chooseFurniture, furnitureUi } from '../../../session/furniture-library-state.ts';
 import { openLibrary } from '../../../session/library-state.ts';
 import {
   NEW_TABS,
@@ -58,10 +59,29 @@ const AtypTile = ({ s, id, name, note }: { s: Session; id: string; name: string;
       name={name}
       note={note}
       pic={<span class="cm-thumb">{entry && <FurniturePreview entry={entry} view="3d" />}</span>}
-      run={() => startAtypPlacing(s, id)}
+      run={() => chooseFurniture(s, id)}
     />
   );
 };
+
+/** Kolik naposledy použitých atypů panel ukazuje. */
+const RECENT_SHOWN = 4;
+
+/** Naposledy použité kusy z Moje atypy: další vložení na jeden klik. */
+export function Recent({ s }: { s: Session }) {
+  const { entries } = atypLibraryState();
+  const list = furnitureUi(s).recent.flatMap((id) => entries.get(id) ?? []);
+  if (!list.length) return null;
+  return (
+    <Section title="Naposledy použité">
+      <Grid>
+        {list.slice(0, RECENT_SHOWN).map((e) => (
+          <AtypTile key={e.id} s={s} id={e.id} name={e.name} />
+        ))}
+      </Grid>
+    </Section>
+  );
+}
 
 function Atyps({ s }: { s: Session }) {
   const own = atyps();
@@ -168,10 +188,13 @@ export function Found({ s, query }: { s: Session; query: string }) {
 export function Kinds({ s }: { s: Session }) {
   const n = newFurniture(s);
   return (
-    <Grid>
-      {PIECES.filter((x) => x.tab === n.tab).map((x) => (
-        <PieceTile key={x.id} s={s} x={x} />
-      ))}
-    </Grid>
+    <>
+      <Grid>
+        {PIECES.filter((x) => x.tab === n.tab).map((x) => (
+          <PieceTile key={x.id} s={s} x={x} />
+        ))}
+      </Grid>
+      <Recent s={s} />
+    </>
   );
 }

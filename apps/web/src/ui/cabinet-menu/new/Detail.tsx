@@ -13,18 +13,19 @@ import {
   newFurniture,
   setItemParams,
   setNewFurniture,
-  type EmptyForm,
 } from '../../../session/new-furniture.ts';
 import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
-import { Check, More, Num } from '../../cabinet-panel/fields.tsx';
+import { More, Num } from '../../cabinet-panel/fields.tsx';
 import { NewItemInfo, NewSeating } from '../../item/NewItemInfo.tsx';
 import { FurniturePreview } from '../../library/furniture/FurniturePreview.tsx';
 import { Act, Note, Section } from '../parts.tsx';
 import { Pic } from '../Pic.tsx';
 import { wholePic } from '../selection.ts';
+import { EmptyFields, Repeat } from './EmptyFields.tsx';
 import { ItemFields } from './ItemField.tsx';
 import { ItemPic } from './ItemPic.tsx';
+import { Recent } from './Kinds.tsx';
 
 const LATER = 'Míry jde změnit hned i potom. Po umístění se otevře editor a panel nabídne, co jde přidat.';
 
@@ -74,47 +75,6 @@ function Sizes({ s, x }: { s: Session; x: Piece & { source: PieceSource } }) {
   );
 }
 
-/** Desky, sokl a záda prázdného korpusu. */
-function EmptyFields({ s }: { s: Session }) {
-  const { empty } = newFurniture(s);
-  const set = (p: Partial<EmptyForm>) => setNewFurniture(s, { empty: { ...empty, ...p } });
-  return (
-    <Section title="Korpus">
-      <div class="cp-row3">
-        <Num
-          label="Tloušťka desek"
-          testid="cm-new-thickness"
-          value={empty.thickness}
-          on={(thickness) => set({ thickness })}
-        />
-        {empty.plinthOn && (
-          <Num
-            label="Výška soklu"
-            testid="cm-new-plinth"
-            value={empty.plinth}
-            on={(plinth) => set({ plinth })}
-          />
-        )}
-      </div>
-      <Check
-        label="Sokl"
-        testid="cm-new-plinth-on"
-        on={empty.plinthOn}
-        set={(plinthOn) => set({ plinthOn })}
-      />
-      {empty.plinthOn && (
-        <Check
-          label="Sokl v líci dvířek"
-          testid="cm-new-plinth-flush"
-          on={empty.plinthFlush}
-          set={(plinthFlush) => set({ plinthFlush })}
-        />
-      )}
-      <Check label="Záda" testid="cm-new-back" on={empty.back} set={(back) => set({ back })} />
-    </Section>
-  );
-}
-
 function DropType({ s, id }: { s: Session; id: string }) {
   const drop = () => {
     if (s.run('cabinetType.delete', { typeId: id }).ok) backToKinds(s);
@@ -138,6 +98,7 @@ export function PieceDetail({ s, x }: { s: Session; x: Piece & { source: PieceSo
         <Sizes s={s} x={x} />
       </Section>
       {source.by === 'empty' && <EmptyFields s={s} />}
+      <Repeat s={s} />
       <Note>{LATER}</Note>
       {!type && source.by !== 'row' && (
         <More label="Označení" testid="cm-new-more">
@@ -212,6 +173,7 @@ export function AtypDetail({ s }: { s: Session }) {
         </div>
       </Section>
       <Note>Kus se vloží v uložených mírách. Změníte je potom v jeho editoru.</Note>
+      <Recent s={s} />
     </>
   );
 }

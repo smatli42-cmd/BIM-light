@@ -14,7 +14,10 @@ a Sestavy. Pole **Najít nábytek** hledá ve všem najednou.
 
 1. Klikni na obrázek. Panel ukáže velký náhled a míry, které jdou hned změnit.
 2. Najeď do půdorysu. Pod kurzorem je obrys s přední hranou plnou čarou a šířkou; u stěny se kus přisune zády.
-3. Klikni. Kus stojí na místě a otevře se jeho editor. Se Shiftem vložíš další stejný.
+3. Klikni. Kus stojí na místě a otevře se jeho editor. Zaškrtni *Vkládat dál* (nebo drž Shift) a každý klik vloží další.
+
+*Prázdný korpus* má předem i počet polic a dvířka. Každý druh si pamatuje míry, se kterými jsi ho vkládal naposledy;
+*Výchozí míry* je vrátí. Pod přehledem jsou čtyři **Naposledy použité** kusy z Moje atypy.
 
 Uložené kusy a Moje atypy jsou v záložce Sestavy, židle a křesla v záložce Sezení, pulty, ostatní předměty v Sestavách.
 Vyzkoušej ve scéně [Lavice, pult, stoly](ukazka:lavice-pult).
@@ -210,10 +213,12 @@ Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
 1. V přehledu *Nový kus nábytku* otevři **Sestavy › Kuchyňská linka** (nebo *Šatní stěna*), uprav délku a klikni ke stěně.
    Skříňky i pracovní deska stojí naráz a otevře se editor sestavy. Jeden krok Zpět je zase odebere.
 2. **Kusy:** *Nová skříňka* do řady, *Skříň z půdorysu*, *Připojit sestavu*. Klik v seznamu kus vybere, křížek ho vyjme.
-   V *Nastavit* má kus šířku a tlačítka *Doleva* a *Doprava*; kusy vedle uhnou.
-3. **Společné díly:** klikni na *Krycí deska* (sokl, bok, záda, lišta…), pak na první a poslední kus, nebo na *Přes celou řadu*.
+   Zaškrtnutím (nebo Ctrl + klikem) vybereš víc kusů a natáhneš přes ně společný díl nebo desku. *Skříň z půdorysu* je i
+   v liště: klikej na skříně v půdorysu, Esc skončí. Pod seznamem má vybraný kus šířku a tlačítka *Doleva* a *Doprava*; kusy vedle uhnou.
+3. **Společné díly:** klik na *Krycí deska* (sokl, bok, záda, lišta…) ji dá hned přes celou sestavu, s vybranými kusy přes ně.
+   Kratší díl: přepni na *Od kusu do kusu* a klikni na první a poslední kus.
 4. **Pracovní deska:** přesahy, tloušťka, rohy, spoje a výřezy. *Rohy* a *Spoje* ukážou půdorys desky: klikni na roh a napiš
-   poloměr. Rovný spoj má míru od levého konce, roh linky do L jde *Na pokos* nebo *Na tupo*.
+   poloměr. *Výřez* ukazuje obrys u kurzoru a přichytí se k hranám desky, osám skříněk a výřezům, Alt volně. Rovný spoj má míru od levého konce, roh linky do L jde *Na pokos* nebo *Na tupo*.
 5. **Vestavby:** klikni na spotřebič a pak na skříňku. Nevejde-li se, panel napíše, jakou niku potřebuje. *Varná deska*,
    *Dřez* a *Umyvadlo* se kladou na pracovní desku, *Digestoř* přijde nad varnou desku.
 6. **Vzhled čel, Úchytky, Díly z AI:** změna platí pro celou sestavu. Vybereš-li kusy (v kresbě nebo tlačítky nahoře),

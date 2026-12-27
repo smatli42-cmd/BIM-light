@@ -98,13 +98,14 @@ Ukázka `?ukazka=lavice-pult`. První kolo formát dat nemění, druhé (nohy st
 
 | Dosud | V novém přehledu |
 | --- | --- |
-| Paleta › Skříň, úvodní formulář | Skříně › Prázdný korpus (míry, desky, sokl, záda předem) |
+| Paleta › Skříň, úvodní formulář | Skříně › Prázdný korpus (míry, desky, sokl, záda, police, dvířka předem) |
+| Poslední míry; víc kusů za sebou | Pamatuje si je každý druh; *Vkládat dál* nebo Shift |
 | Šablony skříní | Skříně |
 | Šablony stolů | Stoly |
 | Lavice, Pulty a desky | Sezení, pulty |
 | Uložené skříně projektu | Sestavy › Moje atypy › Uložené v projektu, i hledáním; smazání na stránce kusu |
 | Předmět, výběr šablony | Sezení, pulty › Židle; Sestavy › Předměty |
-| Knihovna nábytku, Moje atypy | Sestavy › Moje atypy, *Otevřít okno Knihovna…* |
+| Knihovna nábytku, Moje atypy | Sestavy › Moje atypy, *Otevřít okno Knihovna…*; 4 naposledy použité pod přehledem |
 
 ## Etapa 6 (26. 12. 2026): sestava, společné díly, pracovní deska, vestavby
 
@@ -123,14 +124,14 @@ Ukázka `?ukazka=linka`. Formát dat beze změny (175).
 | Dosud | V novém panelu |
 | --- | --- |
 | Název sestavy | Nastavit › Označení a poloha |
-| Seznam kusů (výběr, dvojklik, ×) | Kusy › Pořadí v řadě |
-| + Přidat kus, Přidat skříň do sestavy | Kusy › Skříň z půdorysu |
+| Seznam kusů (výběr i víc kusů, dvojklik, ×) | Kusy › Pořadí v řadě, zaškrtnutí nebo Ctrl / Shift; pole kusu pod ním |
+| + Přidat kus, Přidat skříň do sestavy | Kusy › Skříň z půdorysu, i v liště na jeden klik |
 | Sloučit s jinou | Kusy › Připojit sestavu |
-| Společné díly, + Společný díl | Společné díly; pole v Nastavit vybraného dílu |
+| Společné díly, + Společný díl | Společné díly (i v liště): hned přes celou sestavu nebo výběr, volba *Od kusu do kusu* |
 | Sokl všech kusů, výška, hlášky a Opravit | Sokl a nohy |
 | Pracovní desky, vynechaná skříňka | Pracovní deska |
 | Deska: tloušťka, přesahy, materiál, značka, název | Nastavit vybranou desku |
-| Deska: spoj v rohu, rohy, výřezy | Nastavit desku › Spoje, Rohy, Výřezy |
+| Deska: spoj v rohu, rohy, výřezy | Spoj hned v Nastavit desku, Rohy, Výřezy; výřez má náhled a přichycení |
 | Čalounění a díly | Čalounění |
 | Detail kusu (vnitřek, posun) | Nastavit vybraný kus |
 | Přihrádka: spotřebič, nika, čelo | Vestavby po výběru skříňky |

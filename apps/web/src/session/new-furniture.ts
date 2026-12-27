@@ -25,8 +25,14 @@ import {
 } from './new-furniture-pieces.ts';
 import type { Session } from './session.ts';
 
-/** Volby prázdného korpusu navíc k mírám (dosavadní úvodní formulář nové skříně). */
-export type EmptyForm = Omit<CabinetForm, 'width' | 'height' | 'depth'>;
+/** Volby prázdného korpusu navíc k mírám: úvodní formulář nové skříně, police a dvířka dřívějšího nástroje Skříň. */
+export interface EmptyForm extends Omit<CabinetForm, 'width' | 'height' | 'depth'> {
+  readonly shelves: number;
+  readonly doors: 0 | 1 | 2;
+}
+
+/** Zadání, které si druh pamatuje pro další kus. */
+type Form = Pick<NewFurniture, 'size' | 'elevation' | 'empty'>;
 
 export interface NewFurniture {
   readonly tab: NewTab;
@@ -40,26 +46,60 @@ export interface NewFurniture {
   readonly mark: string;
   /** Natočení volně stojícího kusu (mezerník po 90°). */
   readonly turn: number;
+  /** Vkládat dál: po kliku nástroj zůstane s týmž druhem; jinak se otevře editor kusu. */
+  readonly again: boolean;
+  /** Poslední zadání podle druhu. */
+  readonly last: Readonly<Record<string, Form>>;
 }
 
-const { width: _w, height: _h, depth: _d, ...EMPTY } = CABINET_START;
+const { width: _w, height: _h, depth: _d, ...BOARDS } = CABINET_START;
+const EMPTY: EmptyForm = { ...BOARDS, shelves: 0, doors: 0 };
 const INITIAL: NewFurniture = {
   ...{ tab: 'skrine', page: null, query: '', piece: null, elevation: null, mark: '', turn: 0 },
   size: { width: 0, depth: 0, height: 0 },
   empty: EMPTY,
+  again: false,
+  last: {},
 };
 
 const states = new WeakMap<Session, NewFurniture>();
 export const newFurniture = (s: Session): NewFurniture => states.get(s) ?? INITIAL;
 
 export function setNewFurniture(s: Session, patch: Partial<NewFurniture>) {
-  states.set(s, { ...newFurniture(s), ...patch });
+  const n = { ...newFurniture(s), ...patch };
+  const { size, elevation, empty } = n;
+  // Uložený kus z projektu se vkládá vždy v uložených mírách, ostatní druhy si poslední zadání pamatují.
+  const keep =
+    !!n.piece &&
+    !n.piece.startsWith('type:') &&
+    ('size' in patch || 'elevation' in patch || 'empty' in patch);
+  const last = keep ? { ...n.last, [n.piece as string]: { size, elevation, empty } } : n.last;
+  states.set(s, { ...n, last });
   s.changed();
 }
 
-/** Přehled druhů; nástroj čeká na výběr. */
+/** Výchozí zadání druhu. */
+function startForm(s: Session, source: PieceSource): Form {
+  const { elevation, ...size } = pieceStart(s.model, source);
+  return { size, elevation, empty: EMPTY };
+}
+
+/** Liší se zadání vybraného druhu od výchozího (pamatuje si poslední)? */
+export function isChangedForm(s: Session): boolean {
+  const x = pieceOf(s);
+  const { size, elevation, empty } = newFurniture(s);
+  return !!x && JSON.stringify(startForm(s, x.source)) !== JSON.stringify({ size, elevation, empty });
+}
+
+/** Vrátí výchozí míry druhu. */
+export function resetForm(s: Session) {
+  const x = pieceOf(s);
+  if (x) setNewFurniture(s, startForm(s, x.source));
+}
+
+/** Přehled druhů; nástroj čeká na výběr. Vkládat dál platí jen do dalšího otevření, výchozí je editor po vložení. */
 export function openNewFurniture(s: Session) {
-  setNewFurniture(s, { piece: null, page: null, query: '' });
+  setNewFurniture(s, { piece: null, page: null, query: '', again: false });
   s.setTool('newFurniture');
 }
 
@@ -72,14 +112,14 @@ export function pieceOf(s: Session): (Piece & { source: PieceSource }) | null {
   return x && isInsert(x) ? x : null;
 }
 
-/** Klik na druh v přehledu: kus drží pod kurzorem s výchozími mírami. */
+/** Klik na druh v přehledu: kus drží pod kurzorem s mírami, se kterými se vkládal naposledy, poprvé s výchozími. */
 export function choosePiece(s: Session, x: Piece) {
   if (!isInsert(x)) {
     if ('page' in x.source) setNewFurniture(s, { page: x.source.page, tab: x.tab, query: '' });
     return;
   }
-  const { elevation, ...size } = pieceStart(s.model, x.source);
-  states.set(s, { ...newFurniture(s), piece: x.id, size, elevation, empty: EMPTY, mark: '', turn: 0 });
+  const n = newFurniture(s);
+  states.set(s, { ...n, piece: x.id, ...(n.last[x.id] ?? startForm(s, x.source)), mark: '', turn: 0 });
   s.setTool('newFurniture');
 }
 
@@ -129,9 +169,10 @@ export function insertCommand(
     case 'empty': {
       const e = n.empty;
       const plinth = { plinth: e.plinthOn ? e.plinth : 0, plinthStyle: e.plinthFlush ? 'flush' : 'recessed' };
+      const inside = { ...(e.shelves && { shelves: e.shelves }), ...(e.doors && { doors: e.doors }) };
       return {
         name: 'cabinet.create',
-        params: { ...at, ...own, ...plinth, thickness: e.thickness, back: e.back },
+        params: { ...at, ...own, ...plinth, ...inside, thickness: e.thickness, back: e.back },
       };
     }
     case 'row': {
