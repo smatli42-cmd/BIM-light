@@ -15,6 +15,9 @@ import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { HeightFields, mm, TypeTiles } from './fields.tsx';
 import { FlatPic } from './pics.tsx';
+import { islandChosen } from '../../session/ceiling-presets.ts';
+import { newIsland, setNewIsland } from '../../session/ceiling-island.ts';
+import { IslandForm } from './IslandForm.tsx';
 import { PresetPic, Presets } from './Presets.tsx';
 
 const PLACES = [
@@ -94,8 +97,25 @@ const OnlyFlat = () => (
   </Section>
 );
 
-export function NewCeiling({ s }: { s: Session }) {
+/** Výška, obrys a skladba; hotový ostrůvek má místo nich svých šest mír. */
+function Settings({ s }: { s: Session }) {
   const { structure, clear, drop } = newHeights(s);
+  return (
+    <>
+      <HeightFields clear={clear} drop={drop} of="new" on={(h) => setHeight(s, h, structure)} />
+      <Where s={s} />
+      <TypeTiles
+        s={s}
+        title="Skladba"
+        value={newCeilingType(s)?.ref ?? null}
+        on={(t) => setCeilingDefaults(s, { typeRef: t.ref })}
+      />
+    </>
+  );
+}
+
+export function NewCeiling({ s }: { s: Session }) {
+  const island = islandChosen(s);
   return (
     <>
       <header class="cm-hd">
@@ -107,14 +127,11 @@ export function NewCeiling({ s }: { s: Session }) {
       </header>
       <div class="cm-in">
         {stropOn() ? <Presets s={s} /> : <OnlyFlat />}
-        <HeightFields clear={clear} drop={drop} of="new" on={(h) => setHeight(s, h, structure)} />
-        <Where s={s} />
-        <TypeTiles
-          s={s}
-          title="Skladba"
-          value={newCeilingType(s)?.ref ?? null}
-          on={(t) => setCeilingDefaults(s, { typeRef: t.ref })}
-        />
+        {island ? (
+          <IslandForm z={newIsland(s)} of="new" on={(p) => void setNewIsland(s, p)} />
+        ) : (
+          <Settings s={s} />
+        )}
       </div>
     </>
   );

@@ -4,13 +4,14 @@
 import { allRoomGeometry, ceilingsOver, roomsAt, workingViewOf, type Id } from '@bim-light/core';
 import { ceilingDefaults, ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
 import { stropOn } from '../../session/ceiling-flags.ts';
-import { presetParams } from '../../session/ceiling-presets.ts';
+import { islandChosen, presetParams } from '../../session/ceiling-presets.ts';
 import { setCeilingTab } from '../../session/ceiling-tab.ts';
 import { openCeilingView, showTwoWindows } from '../../session/ceiling-view.ts';
 import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool } from '../types.ts';
 import { CeilingOutline, type OutlineRing } from './ceiling-outline.ts';
+import { IslandPlacer } from './ceiling-island.ts';
 import type { Segment } from './wall-segment.ts';
 
 const created = (s: Session, at: Record<string, unknown>): Id | undefined => {
@@ -42,18 +43,28 @@ export class CeilingTool implements Tool {
   readonly id = 'ceiling';
   private outline: CeilingOutline | null = null;
 
+  private placer: IslandPlacer | null = null;
+
   constructor(private readonly s: Session) {}
+
+  /** Umístění hotového ostrůvku s LED; jen když je vybraná jeho předloha. */
+  private get island(): IslandPlacer | null {
+    if (!islandChosen(this.s)) this.placer = null;
+    else this.placer ??= new IslandPlacer(this.s);
+    return this.placer;
+  }
 
   /** Kreslení vlastního obrysu; změna tvaru v panelu začne znovu. */
   private get own(): CeilingOutline | null {
     const { place, shape } = ceilingDefaults(this.s);
-    if (place !== 'own') this.outline = null;
+    if (place !== 'own' || this.island) this.outline = null;
     else if (this.outline?.shape !== shape)
       this.outline = new CeilingOutline(this.s, (ring) => this.create(ring));
     return this.outline;
   }
 
-  hint = (): string => this.own?.hint() ?? 'Klikněte do místnosti, podhled vyplní její obrys.';
+  hint = (): string =>
+    this.island?.hint ?? this.own?.hint() ?? 'Klikněte do místnosti, podhled vyplní její obrys.';
 
   move(p: PointerInfo) {
     const over = roomsAt(this.s.model, roomView(this.s), p.world)[0] ?? null;
@@ -63,6 +74,7 @@ export class CeilingTool implements Tool {
       // Druhé pole výšky v panelu se počítá ze stropu místnosti pod kurzorem.
       this.s.changed();
     }
+    this.island?.move(p, over);
     this.own?.move(p);
   }
 
@@ -70,6 +82,7 @@ export class CeilingTool implements Tool {
     if (this.own) return this.own.down(p);
     if (p.button !== 0) return;
     this.move(p);
+    if (this.island) return this.island.place();
     const roomId = ceilingDefaults(this.s).over;
     if (!roomId)
       return this.s.toast('Tady není místnost. Nejdřív ji vytvořte nástrojem Místnost (N).', 'bad');
@@ -91,15 +104,16 @@ export class CeilingTool implements Tool {
 
   up = (p: PointerInfo) => this.own?.up(p);
   dblclick = () => this.own?.finish();
-  key = (k: KeyInfo): boolean => this.own?.key(k) ?? false;
-  escape = (): boolean => this.own?.escape() ?? false;
-  tracker = () => this.own?.tracker() ?? null;
+  key = (k: KeyInfo): boolean => (this.island ?? this.own)?.key(k) ?? false;
+  escape = (): boolean => (this.island ?? this.own)?.escape() ?? false;
+  tracker = () => (this.island ?? this.own)?.tracker() ?? null;
   segmentMenu = () => this.own?.menu() ?? null;
   setSegment = (seg: Segment) => this.own?.setSegment(seg);
 
   /** Místnost pod kurzorem se podbarví. */
   overlay(): Overlay {
     if (this.own) return this.own.overlay();
+    if (this.island) return this.island.overlay();
     const { over } = ceilingDefaults(this.s);
     const g = over && allRoomGeometry(this.s.model, this.s.view.storeyId).get(over);
     return { ghosts: g && g.state === 'ok' ? [g.outline, ...g.holes] : [] };

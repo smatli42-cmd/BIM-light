@@ -73,3 +73,43 @@ test('navrh-podhledy P5: dvě okna jdou vypnout i zapnout a dělítko mění jej
   await two.click();
   await expect(page.locator('.windows > .window')).toHaveCount(1);
 });
+
+test('náčrt ostrůvku 27. 12. 2026: ostrůvek s LED na tři kliknutí a šest čísel na jednom místě', async ({
+  page,
+}) => {
+  await open(page, 'podhledy');
+  const value = (k: string) => page.getByTestId(`ceiling-island-${k}`);
+  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('ceiling-preset-ledIsland').click();
+  const p = await px(page, 4000, 2500);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.click(p.x, p.y);
+  await expect(page.getByTestId('infobox-title')).toHaveText('Ostrůvek s LED');
+  await expect(page.locator('.windows.stacked')).toBeVisible();
+  const sketch = { width: '2000', depth: '2000', body: '100', gap: '100', inset: '100', radius: '0' };
+  for (const [k, v] of Object.entries(sketch)) await expect(value(k)).toHaveValue(v);
+  await value('gap').fill('150');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('island-dim-gap')).toHaveText('150');
+  await expect(value('body')).toHaveValue('100');
+});
+
+test('standard-rucni-kresleni 2.4 / podhled: šířka a hloubka vlastního obrysu z klávesnice', async ({
+  page,
+}) => {
+  await open(page, 'podhledy');
+  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('ceiling-place-own').click();
+  const [a, b] = [await px(page, 2000, 1500), await px(page, 3000, 2500)];
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.move(b.x, b.y);
+  await page.keyboard.type('2000');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('1700');
+  await page.keyboard.press('Enter');
+  await page.getByTestId('ceiling-tab-set').click();
+  await page.getByTestId('ceiling-level-base').click();
+  await expect(page.getByTestId('ceiling-level-width')).toHaveValue('2000');
+  await expect(page.getByTestId('ceiling-level-depth')).toHaveValue('1700');
+});

@@ -79,9 +79,12 @@ export function drawingInFront(s: Session) {
 
 /** Řez podhledem: hotový, nebo nový; null = příkaz neprošel. */
 function sectionFor(s: Session, c: CeilingSolved): Id | null {
-  const old = sectionThrough(s.model, c);
+  // Otevřená úroveň (právě položený ostrůvek) má být v řezu vidět.
+  const { level } = s.selection;
+  const levelId = level?.ceilingId === c.ceiling.id ? level.levelId : undefined;
+  const old = sectionThrough(s.model, c, levelId);
   if (old) return old.id;
-  const [start, end] = ceilingSectionLine(c);
+  const [start, end] = ceilingSectionLine(c, levelId);
   const r = s.run('section.create', { start, end });
   return (r.ok && r.created[0]) || null;
 }

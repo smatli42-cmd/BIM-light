@@ -12,6 +12,9 @@ interface P {
   readonly s: Session;
   readonly pick: EdgePick;
   readonly type: CeilingEdgeType;
+  readonly title?: string;
+  /** Míry platí pro všechny hrany kolem téhle úrovně. */
+  readonly around?: string;
 }
 
 const COLORS = [
@@ -30,13 +33,20 @@ const update = ({ s, type }: P, p: Record<string, unknown>) =>
   void s.run('ceilingEdgeType.update', { edgeTypeId: type.id, ...p });
 
 /** Používá druh i jiná hrana, než je tahle? Pak má smysl vlastní kopie. */
-const shared = ({ s, type }: P) =>
-  Object.values(s.model.ceilings)
-    .flatMap((c) => [...(c.edges ?? []), ...(c.wallEdges ?? [])])
-    .filter((u) => u.edgeTypeId === type.id).length > 1;
+const shared = ({ s, pick, type, around }: P) => {
+  const uses = Object.values(s.model.ceilings)
+    .flatMap((c) => [
+      ...(c.edges ?? []).filter(
+        (u) => !around || c.id !== pick.ceilingId || (u.a !== around && u.b !== around),
+      ),
+      ...(c.wallEdges ?? []),
+    ])
+    .filter((u) => u.edgeTypeId === type.id);
+  return uses.length > (around ? 0 : 1);
+};
 
 /** Druhy téhož tvaru v projektu; jeden = nic k výběru. */
-function OwnTypes({ s, pick, type }: P) {
+function OwnTypes({ s, pick, type, around }: P) {
   const list = Object.values(s.model.ceilingEdgeTypes).filter((t) => t.kind === type.kind);
   if (list.length < 2) return null;
   return (
@@ -46,18 +56,56 @@ function OwnTypes({ s, pick, type }: P) {
         testid="ceiling-edge-type"
         value={type.id}
         items={list.map((t) => [t.id, t.name] as const)}
-        on={(id) => void setEdge(s, pick, id)}
+        on={(id) =>
+          void (around
+            ? s.run('ceiling.setEdge', { ceilingId: pick.ceilingId, a: around, edge: id })
+            : setEdge(s, pick, id))
+        }
       />
     </div>
   );
 }
+
+/** Volby vedle měr: kde leží LED pásek a kolik je kolejnic. */
+const Options = (p: P) => {
+  const { type } = p;
+  return (
+    <>
+      {type.kind === 'led' && (
+        <Select
+          label="Pásek"
+          testid="ceiling-edge-strip"
+          value={type.strip ?? 'lip'}
+          items={[
+            ['lip', 'Na lemu'],
+            ['face', 'U čela'],
+            ['shelf', 'Na polici'],
+          ]}
+          on={(strip) => update(p, { strip })}
+        />
+      )}
+      {isCurtain(type.kind) && (
+        <Select
+          label="Kolejnice"
+          testid="ceiling-edge-rails"
+          value={String(type.rails ?? 2)}
+          items={[
+            ['1', 'Jedna'],
+            ['2', 'Dvě'],
+          ]}
+          on={(v) => update(p, { rails: Number(v) })}
+        />
+      )}
+    </>
+  );
+};
 
 export function Measures(p: P) {
   const { type } = p;
   const { fields } = EDGE_KINDS[type.kind];
   if (!fields.length) return null;
   return (
-    <Section title="Míry">
+    <Section title={p.title ?? 'Míry'}>
       <OwnTypes {...p} />
       <div class={`cp-row${type.kind === 'led' || type.kind === 'curtainLed' ? 3 : 2}`}>
         {fields.map((f) => (
@@ -71,34 +119,11 @@ export function Measures(p: P) {
             on={(v) => update(p, { [f.key]: v })}
           />
         ))}
-        {type.kind === 'led' && (
-          <Select
-            label="Pásek"
-            testid="ceiling-edge-strip"
-            value={type.strip ?? 'lip'}
-            items={[
-              ['lip', 'Na lemu'],
-              ['face', 'U čela'],
-            ]}
-            on={(strip) => update(p, { strip })}
-          />
-        )}
-        {isCurtain(type.kind) && (
-          <Select
-            label="Kolejnice"
-            testid="ceiling-edge-rails"
-            value={String(type.rails ?? 2)}
-            items={[
-              ['1', 'Jedna'],
-              ['2', 'Dvě'],
-            ]}
-            on={(v) => update(p, { rails: Number(v) })}
-          />
-        )}
+        <Options {...p} />
       </div>
       {shared(p) && (
         <div class="cm-tlac">
-          <Act testid="ceiling-edge-own" run={() => ownEdgeType(p.s, p.pick, type)}>
+          <Act testid="ceiling-edge-own" run={() => ownEdgeType(p.s, p.pick, type, p.around)}>
             Jiné míry jen tady
           </Act>
         </div>

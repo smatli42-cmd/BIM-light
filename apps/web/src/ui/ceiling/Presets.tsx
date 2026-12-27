@@ -3,10 +3,13 @@ import type { CeilingPresetKey } from '@bim-light/core';
 import { choosePreset, deletePreset, ownPresets, presetChoice } from '../../session/ceiling-presets.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
-import { FlatPic, LedBandPic, LevelPic } from './pics.tsx';
+import { FlatPic, LedBandPic, LedIslandPic, LevelPic } from './pics.tsx';
 
-const BUILT_IN: readonly (readonly [CeilingPresetKey, string, string])[] = [
+type Key = CeilingPresetKey | 'ledIsland';
+
+const BUILT_IN: readonly (readonly [Key, string, string])[] = [
   ['flat', 'Rovný', 'jedna výška'],
+  ['ledIsland', 'Ostrůvek s LED', 'i se světlem'],
   ['band', 'Pás s LED', 'po obvodu'],
   ['raise', 'Zvýšený střed', 'LED kaslík'],
   ['drop', 'Nad linkou', 'sníženina'],
@@ -21,8 +24,16 @@ export function PresetPic({ s }: { s: Session }) {
   return level ? <LevelPic kind={level.kind} /> : <FlatPic />;
 }
 
-const pic = (key: CeilingPresetKey) =>
-  key === 'flat' ? <FlatPic /> : key === 'band' ? <LedBandPic /> : <LevelPic kind={key} />;
+const pic = (key: Key) =>
+  key === 'flat' ? (
+    <FlatPic />
+  ) : key === 'ledIsland' ? (
+    <LedIslandPic />
+  ) : key === 'band' ? (
+    <LedBandPic />
+  ) : (
+    <LevelPic kind={key} />
+  );
 
 export function Presets({ s }: { s: Session }) {
   const now = presetChoice(s);

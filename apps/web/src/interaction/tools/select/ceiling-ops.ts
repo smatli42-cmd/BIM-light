@@ -3,7 +3,7 @@
 import { ceilingOutlines, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { SlabGripView } from '../../hits.ts';
-import { levelGripViews } from './level-ops.ts';
+import { levelGripViews, reshaped } from './level-ops.ts';
 
 const ownPoints = (m: Model, id: Id): readonly Vec2[] => {
   const o = m.ceilings[id]?.outline;
@@ -19,8 +19,10 @@ export const CEILING_OPS = {
     return preview ? s.editor.preview('selection.move', p) : (s.run('selection.move', p), null);
   },
   vertex: (s: Session, id: Id, index: number, point: Vec2, preview: boolean) => {
-    const points = ownPoints(s.model, id).map((q, i) => (i === index ? point : q));
     const o = s.model.ceilings[id]?.outline;
+    const arcs = o?.kind === 'own' && !!o.bulges;
+    const own = ownPoints(s.model, id);
+    const points = arcs ? own.map((q, i) => (i === index ? point : q)) : reshaped(own, index, point);
     const p = { ceilingId: id, points, ...(o?.kind === 'own' && o.bulges && { bulges: o.bulges }) };
     return preview ? s.editor.preview('ceiling.setOutline', p) : (s.run('ceiling.setOutline', p), null);
   },

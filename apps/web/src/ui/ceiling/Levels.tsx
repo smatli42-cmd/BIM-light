@@ -1,9 +1,7 @@
 // Úrovně podhledu v panelu (docs/navrh-podhledy, stavy #nastaveni a #uroven): seznam úrovní, dlaždice pro přidání další
 // a stránka jedné úrovně s poloměrem rohů a tvarem hran dokola. Čísla dává souhrn z jádra, změny jdou příkazy ceiling.*Level.
 import {
-  BASE_LEVEL,
   CEILING_EDGE_KINDS,
-  maxRadius,
   solvedCeiling,
   tablesUnder,
   type Ceiling,
@@ -14,7 +12,7 @@ import {
   type AnyEdgeKind,
 } from '@bim-light/core';
 import { addingLevel, pickLevelTile, type LevelTile } from '../../interaction/tools/select/level-add.ts';
-import { edgesOn } from '../../session/ceiling-edge.ts';
+import { edgesOn, rowPick } from '../../session/ceiling-edge.ts';
 import { deleteLevel, openLevel } from '../../session/ceiling-level.ts';
 import { stropOn } from '../../session/ceiling-flags.ts';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
@@ -22,9 +20,11 @@ import type { Session } from '../../session/session.ts';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { Act, Glyph, Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { TabBar } from './AddTab.tsx';
+import { Measures } from './EdgeFields.tsx';
 import { KindTiles } from './EdgePage.tsx';
 import { HeadAct, HeightFields, m2, TypeTiles } from './fields.tsx';
-import { LevelPic } from './pics.tsx';
+import { IslandForm } from './IslandForm.tsx';
+import { LedIslandPic, LevelPic } from './pics.tsx';
 
 interface Q {
   readonly s: Session;
@@ -113,16 +113,21 @@ function Size({ s, c, l, set }: L) {
     );
   if (!l.box) return null;
   const { width, depth, gaps } = l.box;
+  // Ostrůvek s LED má šířku a hloubku u svého řezu.
+  const sizes = !l.island && (
+    <Section title="Rozměry">
+      <div class="cp-row2">
+        {field('Šířka', 'width', width)}
+        {field('Hloubka', 'depth', depth)}
+      </div>
+    </Section>
+  );
+  if (!gaps) return <>{sizes}</>;
   const solved = solvedCeiling(s.model, c.id);
   const move = (to: string) => void s.run('ceiling.moveLevel', { ceilingId: c.id, levelId: l.id, to });
   return (
     <>
-      <Section title="Rozměry">
-        <div class="cp-row2">
-          {field('Šířka', 'width', width)}
-          {field('Hloubka', 'depth', depth)}
-        </div>
-      </Section>
+      {sizes}
       <Section title="Od stěn">
         <div class="cp-row4">{SIDES.map(([k, name]) => field(name, k, gaps[k], ''))}</div>
       </Section>
@@ -141,40 +146,43 @@ function Size({ s, c, l, set }: L) {
 }
 
 /** Poloměr rohů úrovně; u základní úrovně rohů vlastního obrysu podhledu. */
-function Radius({ s, c, l, set }: L) {
-  const own = l.id === BASE_LEVEL && c.outline.kind === 'own' ? c.outline : null;
-  const now = own ? { radius: own.radius ?? 0, max: maxRadius(own) } : { radius: l.radius, max: l.radiusMax };
-  if (!edgesOn() || now.radius === undefined || !now.max) return null;
+function Radius({ l, set }: L) {
+  if (!edgesOn() || l.radius === undefined || !l.radiusMax) return null;
   return (
     <Section title="Rohy">
       <div class="cp-row2">
         <Num
           label="Poloměr rohu"
           testid="ceiling-level-radius"
-          value={Math.round(now.radius)}
+          value={Math.round(l.radius)}
           unit="mm"
           of={l.id}
-          on={(radius) =>
-            own ? void s.run('ceiling.setOutline', { ceilingId: c.id, radius }) : set({ radius })
-          }
+          on={(radius) => set({ radius })}
         />
       </div>
     </Section>
   );
 }
 
-/** Tvar všech hran kolem úrovně najednou. */
+/** Tvar všech hran kolem úrovně najednou a hned pod ním jejich míry. */
 function Around({ s, c, sum, l }: L) {
-  const kinds = sum.edges.filter((e) => e.pair.includes(l.id)).map((e) => e.type.kind);
-  if (!edgesOn() || !kinds.length) return null;
-  const same = kinds.every((k) => k === kinds[0]) ? kinds[0] : undefined;
+  const edges = sum.edges.filter((e) => e.pair.includes(l.id));
+  const [first] = edges;
+  if (!edgesOn() || !first) return null;
+  const same = edges.every((e) => e.type.kind === first.type.kind);
+  const one = edges.every((e) => e.type.id === first.type.id);
   return (
-    <KindTiles
-      title="Hrana dokola"
-      kinds={CEILING_EDGE_KINDS}
-      value={same ?? null}
-      on={(edge: AnyEdgeKind) => void s.run('ceiling.setEdge', { ceilingId: c.id, a: l.id, edge })}
-    />
+    <>
+      <KindTiles
+        title="Hrana dokola"
+        kinds={CEILING_EDGE_KINDS}
+        value={same ? first.type.kind : null}
+        on={(edge: AnyEdgeKind) => void s.run('ceiling.setEdge', { ceilingId: c.id, a: l.id, edge })}
+      />
+      {one && !l.island && (
+        <Measures s={s} pick={rowPick(c, first)} type={first.type} around={l.id} title="Míry hrany" />
+      )}
+    </>
   );
 }
 
@@ -191,9 +199,16 @@ const SetLevel = (p: L) => {
   const { s, l, set } = p;
   return (
     <div class="cm-in" data-testid="ceiling-level-page">
+      {l.island && (
+        <IslandForm
+          z={l.island}
+          of={l.id}
+          on={(z) => void s.run('ceiling.updateIsland', { ceilingId: p.c.id, levelId: l.id, ...z })}
+        />
+      )}
       <HeightFields clear={l.clearHeight} drop={l.drop} of={l.id} on={(h) => set(heightParams(h))} />
       <Size {...p} />
-      <Radius {...p} />
+      {!l.island && <Radius {...p} />}
       <Around {...p} />
       <TypeTiles s={s} title="Skladba" value={l.type.id} on={(t) => set({ typeId: t.ref })} />
       <Note>{`Plocha ${m2(l.area)}.`}</Note>
@@ -201,7 +216,7 @@ const SetLevel = (p: L) => {
   );
 };
 
-/** Stránka jedné úrovně; základní má jen výšku a skladbu. */
+/** Stránka jedné úrovně; základní, která drží obrys místnosti, má jen výšku a skladbu. */
 export function LevelPage({ s, c, sum, levelId }: Q & { levelId: string }) {
   const l = sum.levels.find((x) => x.id === levelId);
   if (!l) return null;
@@ -211,9 +226,9 @@ export function LevelPage({ s, c, sum, levelId }: Q & { levelId: string }) {
   return (
     <>
       <header class="cm-hd">
-        <LevelPic kind={l.kind} />
+        {l.island ? <LedIslandPic /> : <LevelPic kind={l.kind} />}
         <div>
-          <h2 data-testid="infobox-title">{l.name}</h2>
+          <h2 data-testid="infobox-title">{l.island ? 'Ostrůvek s LED' : l.name}</h2>
           <p data-testid="ceiling-level">{`Úroveň podhledu, ${l.level}`}</p>
         </div>
         <div class="cm-ak">

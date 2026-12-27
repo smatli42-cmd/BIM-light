@@ -105,11 +105,16 @@ export class CeilingOutline {
       return this.drawing
         ? 'Klikněte další bod (M = oblouk, číslo = délka). Klik na první bod nebo Enter obrys uzavře, Esc zruší.'
         : 'Klikněte první bod obrysu podhledu.';
-    if (!this.drawing) return 'Tažením nakreslete obrys podhledu.';
+    if (!this.drawing)
+      return this.shape === 'rect'
+        ? 'Klikněte první roh obrysu, nebo ho nakreslete tažením.'
+        : 'Tažením nakreslete obrys podhledu.';
     if (this.shape === 'circle') return 'Klikněte na okraj kruhu, nebo napište poloměr a Enter.';
     return this.shape === 'rotated' && this.engine.points.length === 1
-      ? 'Klikněte konec první strany.'
-      : 'Klikněte protější roh.';
+      ? 'Klikněte konec první strany, nebo napište délku a Enter.'
+      : this.shape === 'rotated'
+        ? 'Klikněte protější stranu, nebo napište šířku a Enter.'
+        : 'Klikněte protější roh, nebo napište šířku, Tab, hloubku a Enter.';
   }
 
   move = (p: PointerInfo) => this.engine.move(p.world, p.shift, p.alt);
