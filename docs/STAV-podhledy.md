@@ -1,9 +1,10 @@
 # Stav – podhledy
 
 Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schváleno uživatelem 26. 12. 2026).
-P1, P2 a P3 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače.
-Ukázky `podhledy` (byt před podhledem), `podhledy-rovne` (tři podhledy s řezem) a `podhledy-urovne` (obývací pokoj
-z makety).
+P1, P2 a P3 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače. P4 je za přepínačem
+`?flags=podhledy-hrany`.
+Ukázky `podhledy` (byt před podhledem), `podhledy-rovne` (tři podhledy s řezem), `podhledy-urovne` (obývací pokoj
+z makety), `podhledy-hrany` (týž s LED a záclonovým kaslíkem) a `podhledy-ostruvek` (zaoblený ostrůvek podle náčrtu).
 
 ## Hotovo
 
@@ -34,15 +35,32 @@ z makety).
 - **Testy:** `ceiling/levels-p3.test.ts`, `ceiling/level-snap.test.ts`, `ceiling-level.test.ts` a doplněné scénář AI,
   panel, IFC, ukázky a e2e.
 
+### P4 – tvary hran, kaslíky a zaoblený ostrůvek (2026-12-27, náhled `podhledy-p4`, čeká na schválení)
+
+- **Data** (formát 184): `ceilingEdgeTypes` (tvar a míry, LED jako u nábytku, vlastní profil z `profiles`),
+  `Ceiling.edges` a `wallEdges` (který tvar kde, celá hranice nebo úsek), `bulges` a `radius` u obrysů.
+- **Jeden výpočet** `ceiling/edges.ts` (s `edge-chain.ts`, `edge-profile.ts`, `edge-bodies.ts`); berou z něj půdorys, řez,
+  3D, výměry i IFC. Zaoblení a soustředné odsazení je v `ceiling/ring.ts`.
+- **Příkazy** `ceiling.setEdge / setWallEdge`, `ceilingEdgeType.create / update / duplicate / delete / purgeUnused`; `radius` a
+  `bulges` u `ceiling.create / setOutline / addLevel / updateLevel`. **Dotazy** `ceiling.get` (hrany, stěny, LED),
+  `ceilingEdgeType.list`.
+- **Rozhraní:** stránka hrany a stěny (`ui/ceiling/EdgePage.tsx`), klik na hranu v půdorysu (`select/edge-ops.ts`),
+  Poloměr rohu a Hrana dokola u úrovně.
+- **Kontrola rozdílu (2026-12-27):** dvě chyby (kaslík u rozdělené a sloučené stěny), tři rizika a dvě drobnosti; opravené,
+  testy v `edges-p4-scope.test.ts`, `ceiling-edge.test.ts` a `edge-page.test.tsx`. Zůstala rada „Dejte sem záclonový
+  kaslík“ v hlášce u okna i bez přepínače, zmizí jeho zapnutím.
+- **Testy:** `ceiling/edges-p4.test.ts`, `edges-p4-draw.test.ts`, `edges-p4-scope.test.ts`, `edge-page.test.tsx`, `ceiling-edge.test.ts` a doplněné
+  scénář AI, IFC, ukázky a e2e.
+
 ## Zbývá
 
-P4 až P11 podle návrhu (kapitola 9); pohled na strop jde před P5 a ostrůvek s krčkem do P4 (pokyn uživatele
-27. 12. 2026). Do P5 v panelu chybí přepínač Přidat / Nastavit, předlohy s úrovněmi a Uložit jako
+P5 až P11 podle návrhu (kapitola 9); pohled na strop jde před P5 (pokyn uživatele 27. 12. 2026). Velký řez s kótami na
+stránce hrany přijde s P5. Do P5 v panelu chybí přepínač Přidat / Nastavit, předlohy s úrovněmi a Uložit jako
 předlohu, do P6 výkres podhledů, do P8 výpis. Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt.
 
 ## Rozhodl Code
 
-Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026.
+Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21–33 (P4) čekají na potvrzení.
 
 1. **Výška bez podhledu (P2).** Místnost bez podhledu pod nosnou deskou má výšku ke spodnímu líci desky, dřív výšku
    podlaží. Změní se objem a výměra malby. Platí jen pro místnost bez zadané výšky; rozhoduje nejnižší deska, která
@@ -54,7 +72,7 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026.
 5. **Rošt** v panelu mění typ, tedy všechny podhledy téhož typu; poznámka se ukáže, jen když je jich víc.
 6. **Půdorys** kreslí čárkovaně jen okraj, který nejde podél stěny. **Řez** má desku, ve střední a vysoké podrobnosti i
    rošt se závěsy a výšku v rámečku.
-7. Oblouk vlastního obrysu se ukládá jako lomená čára po 5°.
+7. Oblouk vlastního obrysu se ukládá jako lomená čára po 5° (od P4 neplatí, viz bod 21).
 8. **Skříň „ke stropu“** pod částečným podhledem bere nejmenší výšku místnosti.
 9. **IFC:** podhled je IfcCovering CEILING. FinishCeilingHeight má jen místnost s podhledem, výšku ke konstrukci každá.
 10. Podhled zatím nejde do skupiny.
@@ -72,3 +90,19 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026.
 19. **P3, IFC:** úrovně i čela jsou v jednom IfcCovering, rozdělení přijde s P8. Do té doby se zapisuje jen základní skladba,
     jiná skladba úrovně v IFC chybí.
 20. **P3, otočení místnosti:** úrovně se otočí nebo zrcadlí s ní, jsou-li ve výběru všechny její stěny.
+21. **P4, oblouky** se ukládají jako oblouky, kruh jako čtyři. Obrys s oblouky mění velikost jen rovnoměrně, jinak by
+    z kruhu byla elipsa. Poloměr rohu je jedno číslo pro celý obrys.
+22. **P4, míry patří tvaru** (jako typ v Revitu): změní se u všech hran, které ho mají. *Jiné míry jen tady* udělá kopii.
+    Pole *Druh* se ukáže, až když je tvarů stejného druhu víc.
+23. **P4, úsek** je část hranice mezi dvěma ostrými rohy; zaoblený roh ji nedělí. Druhý klik na tutéž hranu vezme jen úsek.
+24. **P4, U stěny:** panel má samostatný seznam všech stěn místnosti; maketa ukazuje jen ty s kaslíkem. Rovné čelo a zatmelení ke
+    stěně jsou výchozí a neukládají se.
+25. **P4, světové strany** stěn počítají se severem nahoře, natočení projektu zatím neberou.
+26. **P4, záclona** se v kaslíku nekreslí, jen kolejnice. Kužel světla je jen v obrázcích panelu, v řezu je LED pásek.
+27. **P4, vlastní profil** začíná vzorovou římsou a natáhne se na šířku a výšku čela.
+28. **P4, ostrůvek pod holým stropem** je podhled s vlastním obrysem; krček jde až ke stropu.
+29. **P4, půdorys:** krček čárkovaně, LED pásek oranžově. Barvu a pero mění funkce grafiky jako u ostatních čar.
+30. **P4, kontrola navíc:** kaslík hlubší, než je úroveň široká.
+31. **P4, smazaný tvar** hrany nechá hranám, které ho měly, rovné čelo.
+32. **P4, Koš a Delete** na stránce hrany ji vrátí na rovné čelo, úroveň ani podhled nesmaže.
+33. **P4, sloučené stěny:** když měla kaslík jen jedna, má ho pak celá sloučená stěna; rozdíl drží zbylá stěna.

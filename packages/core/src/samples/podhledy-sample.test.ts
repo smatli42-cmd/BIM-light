@@ -1,10 +1,11 @@
-// Ukázky podhledů: byt podle makety (obývací pokoj 7,2 × 5,0 m pod stropem 2 800) a tři rovné podhledy.
+// Ukázky podhledů: byt podle makety (obývací pokoj 7,2 × 5,0 m pod stropem 2 800) rovné podhledy, úrovně a tvary hran.
 import { describe, expect, it } from 'vitest';
 import { ceilingIssues, ceilingSummary, roomHeights, solvedCeilings, tablesUnder } from '../ceiling/index.ts';
 import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomInfo } from '../room/index.ts';
 import { buildSample } from './build.ts';
+import { CEILING_EDGES, CEILING_ISLAND } from './scenes-podhledy-hrany.ts';
 import { CEILING_BARE, CEILING_LEVELS, CEILINGS } from './scenes-podhledy.ts';
 
 const rooms = (m: Model) =>
@@ -50,5 +51,26 @@ describe('navrh-podhledy P1, P2: ukázky', () => {
     expect(Math.round((sum.room?.lowShare ?? 0) * 100)).toBe(20);
     expect(tablesUnder(m, s).map((t) => t.box)).toEqual([{ x0: 1000, y0: 1850, x1: 2800, y1: 2750 }]);
     expect(sum.issues.map((i) => i.message)).toEqual([]);
+  });
+
+  it('navrh-podhledy P4: obývák z makety má 21,30 m LED, záclonový kaslík 7,20 m a čela a kaslíky 7,66 m²', () => {
+    const m = buildSample(CEILING_EDGES, sequentialIds());
+    const s = solvedCeilings(m)[0]!;
+    const sum = ceilingSummary(m, s);
+    expect(sum.levels.map((l) => Number((l.area / 1e6).toFixed(2)))).toEqual([18.84, 8.7, 5.4, 1.62]);
+    expect(sum.ledLength / 1000).toBeCloseTo(21.3, 2);
+    expect(sum.faceArea / 1e6).toBeCloseTo(7.66, 2);
+    const curtain = sum.wallEdges.filter((e) => e.type.kind === 'curtain');
+    expect(curtain.map((e) => [e.facing, e.windows, Math.round(e.length)])).toEqual([['jižní', true, 7200]]);
+    expect(sum.issues.map((i) => i.message)).toEqual([]);
+  });
+
+  it('navrh-podhledy P4: ostrůvek z náčrtu visí pod podhledem i pod holým stropem, bez hlášek', () => {
+    const m = buildSample(CEILING_ISLAND, sequentialIds());
+    const list = solvedCeilings(m).map((s) => ceilingSummary(m, s));
+    const around = 4 * 700 + 2 * Math.PI * 250;
+    for (const x of list) expect(Math.abs(x.ledLength - around)).toBeLessThan(10);
+    expect(list.flatMap((x) => x.issues.map((i) => i.message))).toEqual([]);
+    expect(list.map((x) => x.edges.find((e) => e.type.kind === 'led')?.height)).toEqual([300, 450]);
   });
 });
