@@ -95,12 +95,15 @@ export class SectionSurface implements Surface {
     const look = [tool, s, ox, oy, ...(tool.look?.() ?? [{}])];
     const same = look.length === this.look.length && look.every((x, i) => x === this.look[i]);
     this.look = look;
-    // Přiblížení kolečkem: procento ve spodní liště patří aktivnímu oknu (R1222-2).
-    if (s !== this.zoom) {
-      this.zoom = s;
-      this.s.changed('cursor');
-    }
+    this.tellZoom();
     if (!same) this.repaint();
+  }
+
+  /** Procento ve spodní liště patří aktivnímu oknu (R1222-2): kolečko i první přiblížení na celý řez. */
+  private tellZoom() {
+    if (this.viewport.s === this.zoom) return;
+    this.zoom = this.viewport.s;
+    this.s.changed('cursor');
   }
 
   panned() {
@@ -132,6 +135,7 @@ export class SectionSurface implements Surface {
     if (!pts.length) return;
     const b = boundsOf(pts);
     this.viewport.zoomToBox(b.x0, b.y0, b.x1, b.y1, MARGIN);
+    this.tellZoom();
   }
 
   selectAll() {
@@ -149,7 +153,12 @@ const attached = new WeakMap<Session, Map<number, SectionSurface>>();
 export function attachSurface(s: Session, index: number, surface: SectionSurface): () => void {
   const of = attached.get(s) ?? new Map<number, SectionSurface>();
   attached.set(s, of.set(index, surface));
-  return () => void (of.get(index) === surface && of.delete(index));
+  return () => {
+    if (of.get(index) !== surface) return;
+    of.delete(index);
+    // Lišta ukazuje zase zoom půdorysu.
+    s.changed('cursor');
+  };
 }
 
 /** Plocha řezu v aktivním okně, nebo null (aktivní je půdorys). */

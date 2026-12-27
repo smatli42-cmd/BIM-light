@@ -58,9 +58,12 @@ describe('fronta nálezů: okno řezu, spodní lišta, výběr materiálu', () =
 
   it('fronta R1222-2: kolečko nad řezem ohlásí nové procento; Přiblížit oknem pracuje v řezu', () => {
     const { s, surface } = section();
-    surface.zoomTo(false);
     const heard: string[] = [];
     s.subscribe((kind) => heard.push(kind));
+    // Už první přiblížení na celý řez po jeho otevření, jinak lišta ukazuje procento půdorysu.
+    surface.zoomTo(false);
+    expect(heard).toEqual(['cursor']);
+    heard.length = 0;
     surface.viewport.zoomAt({ x: 10, y: 10 }, 1.3);
     surface.changed('cursor');
     expect(heard).toContain('cursor');
