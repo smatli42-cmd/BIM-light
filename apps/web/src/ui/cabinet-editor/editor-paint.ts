@@ -39,7 +39,7 @@ export function paintCutLine(
 ) {
   const mid = paintCut(r, m, cutCabinet(c), view, at);
   canvas.dataset['cut'] = JSON.stringify([Math.round(mid.x), Math.round(mid.y)]);
-  canvas.dataset['cutLook'] = editorCutLook();
+  canvas.dataset['cutLook'] = editorCutLook(c);
 }
 
 /** Obrys vybraných dílců. */

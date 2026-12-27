@@ -161,6 +161,16 @@ describe(`${A6}: velká kresba editoru`, () => {
   const count = (t: ReturnType<typeof rig>, view: 'front' | 'section' | 'plan', bare = false) =>
     viewGraphicLines(t.f.model, t.c(), view, bare ? (b) => b.role === 'door' : undefined).length;
 
+  it('připomínka 2026-12-27: řez ukáže grafiku na boku, ke kterému se dívá', () => {
+    const seen = (gen: string, side: string) => {
+      const t = rig();
+      const host = must(t.c().boards.find((b) => b.gen === gen)).id;
+      t.f.run('cabinet.addGraphic', { cabinetId: t.id, host, symbol: 'bio', height: 90, side });
+      return count(t, 'section') > 0;
+    };
+    expect([seen('side-l', 'right'), seen('side-r', 'left')]).toEqual([true, false]);
+  });
+
   it(`${A6}: pohled ukáže obrysy kresby, ne obdélník; na dvířkách jen s dvířky, uvnitř jen bez nich`, () => {
     const t = rig(30);
     const add = (host: string, p: object) => t.f.run('cabinet.addGraphic', { cabinetId: t.id, host, ...p });

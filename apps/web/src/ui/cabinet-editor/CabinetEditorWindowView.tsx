@@ -2,11 +2,12 @@
 // vlevo panel skříně, uprostřed velký pohled (výchozí čelo), vpravo tři malé – klik je prohodí s velkým.
 // Nástroje jsou v paletě (cabinet-menu/ShortcutPalette.tsx). Editor je jen jiný pohled na tentýž model: změny jdou příkazy
 // cabinet.* a jsou hned v půdorysu, 3D i seznamu.
-import { CUT_LOOK_NAMES, editorCutLook, type Cabinet, type Id } from '@bim-light/core';
+import type { Cabinet, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
 import { legToolOf } from '../../session/cabinet-leg-tool.ts';
+import { cutTitle } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { CabinetEditorHead } from './CabinetEditorHead.tsx';
@@ -29,12 +30,8 @@ import '../../styles/cabinet-window.css';
 
 /** Pohledy editoru: tři výkresy a 3D (připomínka uživatele 6 – velké okno jde přepnout i na 3D). */
 type Kind = EditorViewKind | '3d';
-const LABEL: Record<Kind, string> = {
-  front: 'Čelo',
-  section: `Řez – ${CUT_LOOK_NAMES[editorCutLook()]}`,
-  plan: 'Půdorys',
-  '3d': '3D',
-};
+const LABEL = { front: 'Čelo', plan: 'Půdorys', '3d': '3D' } as const;
+const labelOf = (c: Cabinet, k: Kind) => (k === 'section' ? cutTitle(c) : LABEL[k]);
 const ALL: readonly Kind[] = ['front', 'section', 'plan', '3d'];
 
 /** Panel vlevo: Přidat / Nastavit. */
@@ -83,7 +80,7 @@ function StageViews(p: {
       </div>
       <div class="cab-thumbs">
         {ALL.filter((k) => k !== main || unfold).map((k) => (
-          <EditorThumb key={k} s={s} c={c} kind={k} label={LABEL[k]} onSwap={() => set(k)} />
+          <EditorThumb key={k} s={s} c={c} kind={k} label={labelOf(c, k)} onSwap={() => set(k)} />
         ))}
       </div>
     </main>
@@ -105,7 +102,7 @@ function StageWindow(p: {
   const bare = main === 'front' && menuStage(c) === 'vnitrek';
   const { unfold, hide } = useUnfold(s, c, main);
   const view = !unfold
-    ? `${LABEL[main]}${bare ? ' bez dvířek' : ''}`
+    ? `${labelOf(c, main)}${bare ? ' bez dvířek' : ''}`
     : unfold.kind === 'row'
       ? 'Řada skříní'
       : faceTitle(s.model, c.id, unfold.face);

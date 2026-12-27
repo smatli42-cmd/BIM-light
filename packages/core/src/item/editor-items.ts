@@ -1,7 +1,7 @@
 // Panely a díly v pohledech editoru skříně: výběr klikem a obrys vybraného kusu (docs/maketa-menu-nabytku.md 1.10).
 // Označení výběru nese druh věci – `panel:`, `dil:` nebo `mezi:` + id kusu, stejně jako tyč a kování mají své předpony.
-import { editorCutOf } from '../cabinet/editor-cut.ts';
-import { boardBox, cabinetBox, cabinetFrame, toLocal } from '../cabinet/frame.ts';
+import { cutDepth, cutSign } from '../cabinet/editor-cut.ts';
+import { boardBox, cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import { editorItems } from '../cabinet/editor-view.ts';
 import { inFace, isPartPick, pickFaces } from '../cabinet/part-pick.ts';
 import { cabinetSolids } from '../cabinet/solids.ts';
@@ -49,7 +49,7 @@ export function inView(m: Model, c: Cabinet, view: SpotView, p: Vec3): { at: Vec
   const l = toLocal(f, p);
   const z = p.z - f.z0;
   if (view === 'front') return { at: { x: l.x, y: z }, deep: l.y };
-  return view === 'section' ? { at: { x: l.y, y: z }, deep: l.x } : { at: l, deep: -z };
+  return view === 'section' ? { at: { x: l.y, y: z }, deep: cutSign(c) * l.x } : { at: l, deep: -z };
 }
 
 /** Obal kusu v pohledu editoru; null = kus nemá tvar. */
@@ -64,15 +64,16 @@ export function itemViewBox(m: Model, c: Cabinet, view: SpotView, it: Item) {
   };
 }
 
-export function boardNear(b: Board, view: SpotView, p: Vec2, from: number): number | null {
+export function boardNear(c: Cabinet, b: Board, view: SpotView, p: Vec2, from: number): number | null {
   const k = boardBox(b);
+  const right = cutSign(c) > 0;
   const [x, dx, y, dy, near] =
     view === 'front'
       ? [k.x, k.dx, k.z, k.dz, k.y]
       : view === 'section'
-        ? [k.y, k.dy, k.z, k.dz, k.x]
+        ? [k.y, k.dy, k.z, k.dz, right ? k.x : -k.x - k.dx]
         : [k.x, k.dx, k.y, k.dy, -(k.z + k.dz)];
-  if (view === 'section' && k.x + k.dx <= from) return null;
+  if (view === 'section' && (right ? k.x + k.dx : -k.x) <= from) return null;
   return p.x > x && p.x < x + dx && p.y > y && p.y < y + dy ? near : null;
 }
 
@@ -100,14 +101,14 @@ export function editorItemAt(
   tol: number,
   skip?: (b: Board) => boolean,
 ): string | null {
-  const from = view === 'section' ? cabinetBox(c).x + editorCutOf(c) : -Infinity;
+  const from = view === 'section' ? cutDepth(c) : -Infinity;
   const hits = editorItems(m, c.id).flatMap((it) => {
     const pick = itemPickId(m, it);
     const k = pick && itemViewBox(m, c, view, it);
     const on = k && p.x >= k.x0 - tol && p.x <= k.x1 + tol && p.y >= k.y0 - tol && p.y <= k.y1 + tol;
     return on && k.near >= from ? [{ pick, near: k.near }] : [];
   });
-  const boards = c.boards.flatMap((b) => (skip?.(b) ? [] : (boardNear(b, view, p, from) ?? [])));
+  const boards = c.boards.flatMap((b) => (skip?.(b) ? [] : (boardNear(c, b, view, p, from) ?? [])));
   if (!hits.length) return null;
   const front = Math.min(partNear(m, c, view, p, from), ...boards);
   const best = hits.filter((h) => h.near < front + 0.5).sort((a, b) => a.near - b.near)[0];

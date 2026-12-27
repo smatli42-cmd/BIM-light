@@ -51,7 +51,7 @@ describe(`${M} 5: místo pod kurzorem v pohledech editoru`, () => {
   it(`${M} 5: Řez ukáže bok přímo, Půdorys strop shora`, () => {
     const { f, id, c } = setup();
     const side = editorSpot(f.model, c(), 'section', { x: 250, y: 400 }, 5)!;
-    expect(side).toMatchObject({ host: { board: [id, board(f, id, 'bok pravý').id] }, side: 'left' });
+    expect(side).toMatchObject({ host: { board: [id, board(f, id, 'bok levý').id] }, side: 'right' });
     const top = editorSpot(f.model, c(), 'plan', { x: 400, y: 250 }, 5)!;
     expect(top).toMatchObject({ host: { board: [id, board(f, id, 'strop').id] }, side: 'top' });
   });
@@ -191,6 +191,19 @@ describe(`${M} 1.10: výběr panelu v editoru a potah jednoho kusu`, () => {
     expect(editorItemAt(f.model, c(), 'front', p, 0)).toBeNull();
     expect(editorItemAt(f.model, c(), 'front', p, 0, (b) => b.role === 'door')).toBe(`panel:${back}`);
     expect(pickedItem(f.model, `panel:${back}`)?.id).toBe(back);
+  });
+
+  it('připomínka 2026-12-27: v řezu jde vybrat to, co je za rovinou ve směru pohledu, ne odříznutá polovina', () => {
+    const { f, id, c } = setup();
+    const inside = (name: string, side: string) =>
+      panel(
+        f,
+        { kind: 'face', host: { board: [id, board(f, id, name).id] }, side, u: 250, v: 400 },
+        { width: 200, height: 200 },
+      );
+    const left = inside('bok levý', 'right');
+    inside('bok pravý', 'left');
+    expect(editorItemAt(f.model, c(), 'section', { x: 250, y: 400 }, 0)).toBe(`panel:${left}`);
   });
 
   it(`${M} 1.10: Potah › Změnit platí jen pro vybraný panel; stejný potah nezaloží další typ`, () => {

@@ -5,7 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { drawSectionMark, markGraphics } from '../section/mark.ts';
 import type { Section, SectionDirection } from '../section/types.ts';
-import { editorCutOf } from './editor-cut.ts';
+import { editorCutLook, editorCutOf } from './editor-cut.ts';
 import { cabinetEditorSection } from './editor-view.ts';
 import { cabinetBox } from './frame.ts';
 import type { Cabinet } from './types.ts';
@@ -35,8 +35,6 @@ export function editorCutLine(
   return [to({ x, y: lo - p.before }), to({ x, y: hi + p.after })];
 }
 
-/** Kam se řez editoru dívá při pohledu na čelo; stejně i od směru čáry `editorCutLine`. */
-export const editorCutLook = (): SectionDirection => 'left';
 export const CUT_LOOK_NAMES: Readonly<Record<SectionDirection, string>> = {
   left: 'pohled doleva',
   right: 'pohled doprava',
@@ -54,7 +52,7 @@ export function editorCutMark(
   const s: Section = {
     ...base,
     points: editorCutLine(m, c, view, p),
-    direction: editorCutLook(),
+    direction: editorCutLook(c),
     local: {
       ...base.local,
       items: {

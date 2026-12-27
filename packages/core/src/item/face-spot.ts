@@ -2,7 +2,7 @@
 // i z paprsku 3D kamery vyjde táž věc – hostitel, strana a bod v soustavě plochy (u, v). Uložení kusu, kóty
 // i přichycení pak počítají všechny pohledy stejně.
 import { boardBox, cabinetBox, cabinetFrame, toLocal, toPlan } from '../cabinet/frame.ts';
-import { editorCutOf } from '../cabinet/editor-cut.ts';
+import { cutSign, editorCutOf } from '../cabinet/editor-cut.ts';
 import { uncutBoard } from '../cabinet/plinth-cut.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import { insideRing } from '../covering/clip-line.ts';
@@ -97,7 +97,9 @@ function viewRay(m: Model, c: Cabinet, view: SpotView, p: Vec2, at: number): Ray
     return { from: { ...toPlan(f, p.x, p.y), z: f.z0 + k.z + k.dz + 1 }, dir: { x: 0, y: 0, z: -1 } };
   if (view === 'front')
     return { from: { ...toPlan(f, p.x, k.y - 1), z: f.z0 + p.y }, dir: { ...f.ey, z: 0 } };
-  return { from: { ...toPlan(f, k.x + at, p.x), z: f.z0 + p.y }, dir: { ...f.ex, z: 0 } };
+  const s = cutSign(c);
+  const dir = { x: f.ex.x * s, y: f.ex.y * s, z: 0 };
+  return { from: { ...toPlan(f, k.x + at, p.x), z: f.z0 + p.y }, dir };
 }
 
 interface Edge {
@@ -136,8 +138,9 @@ function edgeSpot(c: Cabinet, b: Board, view: SpotView, p: Vec2, tol: number): E
   const v0 = long === 'z' ? whole.z : l0;
   const [u, v] = seen === 'u' ? [along - l0, whole.width / 2] : [b.length / 2, along - v0];
   const [d0, d1] = spanOf(b, deep);
+  const back = view === 'plan' || (view === 'section' && cutSign(c) < 0);
   return side
-    ? { spot: { host: { board: [c.id, b.id] }, side, u, v, seen }, gap, near: view === 'plan' ? -d1 : d0 }
+    ? { spot: { host: { board: [c.id, b.id] }, side, u, v, seen }, gap, near: back ? -d1 : d0 }
     : null;
 }
 
@@ -156,10 +159,15 @@ export function editorSpot(
   const cut = o.cut ?? editorCutOf(c);
   const hit = spotOnRay(m, cabinetFaces(c, o.skip), viewRay(m, c, view, p, cut));
   const k = cabinetBox(c);
-  const start = view === 'front' ? k.y - 1 : view === 'section' ? k.x + cut : -(k.z + k.dz + 1);
+  const plane = cutSign(c) * (k.x + cut);
+  const start = view === 'front' ? k.y - 1 : view === 'section' ? plane : -(k.z + k.dz + 1);
   const depth = hit ? start + hit.t : Infinity;
+  const behind = (b: Board) => {
+    const [x0, x1] = spanOf(b, 'x');
+    return Math.max(cutSign(c) * x0, cutSign(c) * x1) > plane;
+  };
   const edges = c.boards
-    .filter((b) => !o.skip?.(b) && (view !== 'section' || spanOf(b, 'x')[1] > k.x + cut))
+    .filter((b) => !o.skip?.(b) && (view !== 'section' || behind(b)))
     .flatMap((b) => edgeSpot(c, b, view, p, tol) ?? [])
     .filter((e) => e.near < depth - 0.5)
     .sort((a, b) => a.gap - b.gap || a.near - b.near);

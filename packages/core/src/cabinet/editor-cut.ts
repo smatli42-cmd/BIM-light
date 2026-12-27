@@ -3,6 +3,7 @@
 // Tah se přichytí ke středu skříně a ke středům sloupců přihrádek.
 import { cabinetBox } from './frame.ts';
 import { laidSpaces } from './spaces.ts';
+import type { SectionDirection } from '../section/types.ts';
 import type { Cabinet } from './types.ts';
 
 /** Poloha řezu editoru od levého boku (výchozí střed šířky), vždy uvnitř skříně. */
@@ -11,6 +12,15 @@ export function editorCutOf(c: Cabinet): number {
   const at = c.editorCut ?? k.dx / 2;
   return Math.min(Math.max(at, 1), Math.max(1, k.dx - 1));
 }
+
+/** Kam se řez editoru dívá při pohledu na čelo; stejně i od směru čáry `editorCutLine`. */
+export const editorCutLook = (_c: Cabinet): SectionDirection => 'left';
+
+/** Znaménko hloubky v řezu: 1 = za rovinou jsou větší x (pohled doprava), −1 = menší (doleva). */
+export const cutSign = (c: Cabinet): 1 | -1 => (editorCutLook(c) === 'right' ? 1 : -1);
+
+/** Hloubka roviny řezu od pozorovatele; menší hloubku má jen to, co řez odřízl. */
+export const cutDepth = (c: Cabinet): number => cutSign(c) * (cabinetBox(c).x + editorCutOf(c));
 
 /** Body přichycení řezu: střed skříně a středy přihrádek (po šířce), seřazené a bez opakování. */
 export function editorCutSnaps(c: Cabinet): number[] {

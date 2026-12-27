@@ -1,10 +1,10 @@
 // Velká kresba editoru skříně podle schválené makety okna (R7 A): skříň ve stejné
 // kresbě jako v panelu, čára podlahy a kóty; nad ní průhledné plátno se vstupem (stage-look.ts). Vnitřek ukáže
 // skříň bez dvířek, ostatní skupiny s čely; modrá je jen vybraná přihrádka a to, co otevřená skupina mění.
-import { CUT_LOOK_NAMES, editorCutLook, viewGraphicLines, type Cabinet, type Model } from '@bim-light/core';
+import { viewGraphicLines, type Cabinet, type Model } from '@bim-light/core';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
-import { cutCabinet, pickedLeaves } from '../../session/cabinet-cut.ts';
+import { cutCabinet, cutTitle, pickedLeaves } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import { DimH, DimV, Floor, R } from '../cabinet-panel/draw.tsx';
 import { ElevationBody, Graphics, polyPx, toPx, type Place } from '../cabinet-panel/elevation-pic.tsx';
@@ -106,11 +106,7 @@ function Dim({ d, at }: { d: PicDim; at: Place }) {
   return <DimV a={y(d.b)} b={y(d.a)} at={x} from={at.x} text={d.value} c={c} />;
 }
 
-const NAMES: Record<EditorViewKind, string> = {
-  front: 'Čelo',
-  section: `Řez – ${CUT_LOOK_NAMES[editorCutLook()]}`,
-  plan: 'Půdorys',
-};
+const NAMES = { front: 'Čelo', plan: 'Půdorys' } as const;
 
 function Picture({ s, c, kind, st }: { s: Session; c: Cabinet; kind: EditorViewKind; st: Stage }) {
   const { at, w, h } = st;
@@ -120,7 +116,7 @@ function Picture({ s, c, kind, st }: { s: Session; c: Cabinet; kind: EditorViewK
       class="cp-dr cab-pic"
       viewBox={`0 0 ${w} ${h}`}
       role="img"
-      aria-label={`${NAMES[kind]} skříně ${c.mark}`}
+      aria-label={`${kind === 'section' ? cutTitle(c) : NAMES[kind]} skříně ${c.mark}`}
       data-testid="cab-editor-pic"
       /* Cesty vybraných přihrádek – pro testy, panel je jednotlivě nevypisuje. */
       data-picked={JSON.stringify(pickedSpacesOf(c.id))}

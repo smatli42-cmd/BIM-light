@@ -1,7 +1,14 @@
 // Rovina svislého řezu v editoru skříně podle schválené makety okna (R7 A): řez,
 // který uživatel posunul v půdorysu, platí; jinak jde vybranou přihrádkou, aby ukázal její police (výchozí
 // střed skříně často řeže jen příčku). Nic se neukládá – ostatní části editoru dostanou skříň s touto rovinou.
-import { cabinetBox, laidSpaces, type Cabinet, type GridPath } from '@bim-light/core';
+import {
+  cabinetBox,
+  CUT_LOOK_NAMES,
+  editorCutLook,
+  laidSpaces,
+  type Cabinet,
+  type GridPath,
+} from '@bim-light/core';
 import { pickedSpacesOf } from './cabinet-board.ts';
 
 /**
@@ -9,6 +16,9 @@ import { pickedSpacesOf } from './cabinet-board.ts';
  * ukáže i tyč, háček nebo polici uprostřed přihrádky.
  */
 const AT = 0.6;
+
+/** Nadpis řezu i se směrem pohledu: „Řez – pohled doleva“. */
+export const cutTitle = (c: Cabinet): string => `Řez – ${CUT_LOOK_NAMES[editorCutLook(c)]}`;
 
 const under = (p: GridPath, path: GridPath) => p.length <= path.length && p.every((v, i) => v === path[i]);
 

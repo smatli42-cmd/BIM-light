@@ -1,7 +1,7 @@
 // Grafika na dílci pod bodem pohledu editoru skříně (atyp A6): vybrat jde jen ta, kterou je v pohledu vidět zepředu.
-import { editorCutOf } from '../cabinet/editor-cut.ts';
+import { cutDepth, cutSign } from '../cabinet/editor-cut.ts';
 import { FITTING_PREFIX } from '../cabinet/fittings.ts';
-import { cabinetBox, cabinetFrame, toLocal } from '../cabinet/frame.ts';
+import { cabinetFrame, toLocal } from '../cabinet/frame.ts';
 import { graphicLines } from '../cabinet/graphic-decals.ts';
 import {
   boardFace,
@@ -27,10 +27,10 @@ const lift = (view: SpotView, p: Vec2, o: { x: number; y: number; z: number }) =
       : { x: p.x, y: p.y, z: o.z };
 
 /** Hloubka plochy od pozorovatele, když je k němu otočená; jinak null. */
-function nearOf(view: SpotView, b: Board, f: GraphicFitting): number | null {
+function nearOf(c: Cabinet, view: SpotView, b: Board, f: GraphicFitting): number | null {
   const { out, origin } = boardFace(b, f.side);
   if (view === 'front') return out.y < 0 ? origin.y : null;
-  if (view === 'section') return out.x < 0 ? origin.x : null;
+  if (view === 'section') return out.x * cutSign(c) < 0 ? origin.x * cutSign(c) : null;
   return out.z > 0 ? -origin.z : null;
 }
 
@@ -50,13 +50,12 @@ function on(b: Board, f: GraphicFitting, view: SpotView, p: Vec2, tol: number): 
 }
 
 type Skip = (b: Board) => boolean;
-const cutFrom = (c: Cabinet, view: SpotView) =>
-  view === 'section' ? cabinetBox(c).x + editorCutOf(c) : -Infinity;
+const cutFrom = (c: Cabinet, view: SpotView) => (view === 'section' ? cutDepth(c) : -Infinity);
 
 /** Nezakrývá místo ve vzdálenosti `near` jiný dílec? */
 function open(c: Cabinet, view: SpotView, p: Vec2, near: number, skip?: Skip): boolean {
   const from = cutFrom(c, view);
-  return c.boards.every((b) => skip?.(b) || (boardNear(b, view, p, from) ?? Infinity) > near - 0.5);
+  return c.boards.every((b) => skip?.(b) || (boardNear(c, b, view, p, from) ?? Infinity) > near - 0.5);
 }
 
 /** Označení výběru grafiky pod bodem (soustava skříně); schovaná za jiným dílcem ne. */
@@ -68,7 +67,7 @@ export function editorGraphicAt(
   skip?: Skip,
 ): string | null {
   const hits = graphicsOf(c).flatMap(({ b, f }) => {
-    const near = skip?.(b) || !on(b, f, view, p, tol) ? null : nearOf(view, b, f);
+    const near = skip?.(b) || !on(b, f, view, p, tol) ? null : nearOf(c, view, b, f);
     return near !== null && near >= cutFrom(c, view) && open(c, view, p, near, skip)
       ? [{ id: f.id, near }]
       : [];
@@ -103,7 +102,7 @@ function linesOf(m: Model, c: Cabinet, view: SpotView, skip?: Skip): Vec2[][] {
     return view === 'plan' ? q : { x: view === 'front' ? q.x : q.y, y: p.z - g.z0 };
   };
   return own.flatMap(({ b, f }) => {
-    const near = skip?.(b) ? null : nearOf(view, b, f);
+    const near = skip?.(b) ? null : nearOf(c, view, b, f);
     if (near === null || near < cutFrom(c, view)) return [];
     const [a, , z] = graphicViewRing(b, f, view) as [Vec2, Vec2, Vec2];
     const mid = { x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 };
