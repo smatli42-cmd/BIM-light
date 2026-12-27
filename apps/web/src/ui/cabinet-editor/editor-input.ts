@@ -107,11 +107,12 @@ function dragHost(
   const view = editorView(s, id, kind, v);
   const bar = tableLegDragHost(s, id, kind, v, q, tap, !!view && !!itemUnder(view, q));
   if (bar) return bar;
+  // Číslo míry pod koncem značky řezu zůstává k přepsání, značku jde chytit vedle něj.
+  if (dimLabelAt(ui.labels, q.x, q.y)) return null;
   if (kind !== 'section') {
-    const cut = cutDragHost(s, id, kind, v, q, preview);
+    const cut = cutDragHost(s, id, kind, v, q, preview, tap);
     if (cut) return cut;
   }
-  if (dimLabelAt(ui.labels, q.x, q.y)) return null;
   return (
     (view && itemViewDrag(view, q, tap)) ??
     legDragHost(s, id, kind, v, q, tap) ??

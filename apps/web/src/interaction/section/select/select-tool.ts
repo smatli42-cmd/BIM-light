@@ -66,7 +66,7 @@ export class SectionSelectTool implements SectionTool {
     if (q.button === 0 && this.cycle.click(q.shift)) return;
     if (q.button === 2) return this.context(q);
     if (q.button !== 0) return;
-    this.mode = this.grip(q) ?? this.cutMark(q) ?? this.annotation(q);
+    this.mode = this.grip(q) ?? this.annotation(q) ?? this.cutMark(q);
     if (this.mode || this.pressDraft(q)) return;
     const auto = q.shift ? null : autoDimAt(this.sp, q.world);
     if (auto) return autoDimMenu(this.sp, auto, q.screen);
@@ -166,7 +166,7 @@ export class SectionSelectTool implements SectionTool {
     this.drafts.edit.move(p.world, p.shift, p.alt);
     const ids = pickAt(this.sp, p.world);
     this.cycle.update(ids);
-    this.hover = cutMarkAt(this.sp, p.world)?.cutId ?? ids[0] ?? null;
+    this.hover = ids[0] ?? cutMarkAt(this.sp, p.world)?.cutId ?? null;
     this.auto = autoDimAt(this.sp, p.world)?.id ?? null;
   }
 
