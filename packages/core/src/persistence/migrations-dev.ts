@@ -219,11 +219,12 @@ export const DEV_STEPS: Migrations = {
   // 177 → 178 (bez převodu): zakrývání v půdorysu – skříň, předmět, typ předmětu a pracovní deska mají nepovinné
   // pořadí `planOrder` (u kusu předmětu i `auto`), značka 2D `planOrder` a výšku `planHeight`.
   177: (data) => data,
-  // 178 → 179: podhledy P1 – části `ceilings` a `ceilingTypes` (starší projekt je má prázdné);
-  // P3: podhled má nepovinné úrovně `levels` (druh, tvar, výška, skladba).
+  // 178 → 179: podhledy P1 – části `ceilings` a `ceilingTypes` (starší projekt je má prázdné).
   178: (data) => withCeilings(data),
   // 179 → 180: výkres jednoho kusu nábytku – záznamy `pieceDrawings`; řez, pohled a 3D pohled mají nepovinnou vazbu
   // `piece`, kresba na listu nepovinné otočení `rotation`, rámeček listu `hidden`, popiska další hroty `tips`, kóta v řezu
   // posun čísla `textShift` a odkaz na vrchol obrysu (`point` + `vertex`). Odkazy `drawing` skříně a sestavy zanikly.
   179: (data) => ({ ...data, pieceDrawings: data['pieceDrawings'] ?? {} }),
+  // 180 → 181: podhledy P3 – volitelné `Ceiling.levels`; starší podhled úrovně nemá.
+  180: (data) => data,
 };

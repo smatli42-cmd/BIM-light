@@ -24,7 +24,7 @@ z makety).
 
 ### P3 – úrovně a rovná čela (2026-12-27, náhled `podhledy-p3`, čeká na schválení)
 
-- **Data** (formát 180): `Ceiling.levels` – druh, název, tvar (pás se šířkou, nebo vlastní obrys), výška, skladba.
+- **Data** (formát 181): `Ceiling.levels` – druh, název, tvar (pás se šířkou, nebo vlastní obrys), výška, skladba.
   Čela se neukládají, počítá je `ceiling/edges.ts`; berou z nich půdorys, řez, 3D, výměry i IFC.
 - **Příkazy** `ceiling.addLevel / updateLevel / moveLevel / deleteLevel / orderLevel`; `ceiling.get` vrací úrovně, hrany a
   stoly pod podhledem.
@@ -42,7 +42,7 @@ předlohu, do P6 výkres podhledů, do P8 výpis. Typy podhledů zatím nemají 
 
 ## Rozhodl Code
 
-Body 1–11 (P1 a P2) schválil uživatel 27. 12. 2026.
+Body 1–11 (P1 a P2) schválil uživatel 27. 12. 2026. Body 12–20 (P3) čekají na potvrzení.
 
 1. **Výška bez podhledu (P2).** Místnost bez podhledu pod nosnou deskou má výšku ke spodnímu líci desky, dřív výšku
    podlaží. Změní se objem a výměra malby. Platí jen pro místnost bez zadané výšky; rozhoduje nejnižší deska, která

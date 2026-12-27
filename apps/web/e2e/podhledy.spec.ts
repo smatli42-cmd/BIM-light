@@ -64,3 +64,18 @@ test('navrh-podhledy P3: ostrůvek z dlaždice, tah ke stěně a smazání, čel
   await page.getByTestId('ceiling-delete').click();
   await expect(page.getByTestId('ceiling-edge')).toHaveCount(1);
 });
+
+test('navrh-podhledy P3: bez přepínače podhled úrovně nenabízí a klik do něj ho nechá celý', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?ukazka=podhledy');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('tool-ceiling').click();
+  const at = await px(page, 5000, 1500);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.getByTestId('ceiling-level-base')).toBeVisible();
+  await expect(page.getByTestId('ceiling-add-island')).toHaveCount(0);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.getByTestId('ceiling-level-page')).toHaveCount(0);
+});

@@ -18,7 +18,7 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { openLevel, openLevelPage, ownLevelPage } from '../../../session/ceiling-level.ts';
+import { levelsOn, openLevel, openLevelPage, ownLevelPage } from '../../../session/ceiling-level.ts';
 import type { Session } from '../../../session/session.ts';
 import type { SlabGripView } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
@@ -118,7 +118,7 @@ const drawn = (s: Session, ids: readonly Id[]) =>
 
 /** Stisk do plochy vybraného podhledu; null = patří něčemu jinému. */
 export function levelPress(s: Session, p: PointerInfo, under: () => readonly Id[]): LevelPress | null {
-  if (p.button !== 0 || p.shift || s.screen.isolate) return null;
+  if (!levelsOn() || p.button !== 0 || p.shift || s.screen.isolate) return null;
   const id = s.selection.sole('ceilingIds');
   const solved = id ? solvedCeiling(s.model, id) : undefined;
   const levelId = solved && levelAt(solved, p.world);

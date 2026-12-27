@@ -3,7 +3,7 @@
 import { unrolledFooting } from '@bim-light/core';
 import { unrolledOpen } from '../../../session/footing-along.ts';
 import { liveIssues } from '../../../session/check-issues.ts';
-import { ownLevelPage } from '../../../session/ceiling-level.ts';
+import { levelsOn, ownLevelPage } from '../../../session/ceiling-level.ts';
 import { terrainSelected } from '../../../session/terrain-ui.ts';
 import type { Session } from '../../../session/session.ts';
 import { is3DFocused, isFoundationOnly } from '../../../view3d/state.ts';
@@ -24,7 +24,7 @@ function footingHint(s: Session, id: string): string {
 
 /** Vybraný podhled a jeho otevřená úroveň (maketa podhledů). */
 function ceilingHint(s: Session): string | null {
-  if (!s.selection.sole('ceilingIds')) return null;
+  if (!levelsOn() || !s.selection.sole('ceilingIds')) return null;
   return ownLevelPage(s)
     ? 'Táhněte úroveň nebo její roh, odstupy od stěn zadáte v panelu. Del smaže úroveň, Esc ukáže celý podhled.'
     : 'Klikněte do plochy podhledu, panel ukáže její úroveň. Del podhled smaže.';

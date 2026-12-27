@@ -38,7 +38,8 @@ export const FLAGS: readonly FeatureFlag[] = [
   },
   {
     name: 'podhledy',
-    description: 'úrovně podhledu (P3): pás, sníženina, ostrůvek, zvýšený střed a vlastní obrys s rovnými čely',
+    description:
+      'úrovně podhledu (P3): pás, sníženina, ostrůvek, zvýšený střed a vlastní obrys s rovnými čely',
     owner: 'podhledy',
     until: '2027-01-09',
   },
