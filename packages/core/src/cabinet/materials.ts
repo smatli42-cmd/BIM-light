@@ -12,9 +12,14 @@ export const partTypeIds = (c: Pick<Cabinet, 'table' | 'fittings' | 'profilePart
     ...(c.profileParts ?? []).map((p) => p.typeId),
   ].filter((x): x is Id => !!x);
 
-/** Materiál dílce. */
-export const boardMaterialId = (c: Cabinet, b: Board): Id | null =>
-  b.materialId !== undefined ? b.materialId : (c.roles[b.role]?.materialId ?? null);
+/** Pevná výplň v poli čela (falešné čelo před dřezem) je vidět v řadě s dvířky, dolištování po stranách ne. */
+const isFixedFront = (b: Board) => b.role === 'filler' && /^(front|face):/.test(b.gen ?? '');
+
+/** Materiál dílce; pevné čelo bez vlastního materiálu ho má jako dvířka. */
+export const boardMaterialId = (c: Cabinet, b: Board): Id | null => {
+  if (b.materialId !== undefined) return b.materialId;
+  return (isFixedFront(b) ? c.roles.door?.materialId : null) ?? c.roles[b.role]?.materialId ?? null;
+};
 
 /**
  * Všechny materiály skříně (funkce grafiky, výkaz materiálů); ohýbané desky a lamely A3d, styly čel A3c
