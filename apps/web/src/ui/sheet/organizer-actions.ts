@@ -1,11 +1,31 @@
 // Akce Organizátoru (návrh výkresových listů 3.3): otevření okna, výběr ve sloupcích a přetažení. Model mění
 // jen příkazy jádra (view.save, sheet.place, sheet.move…) – stejně jako AI; každé přetažení = jeden krok Zpět.
-import type { Id, SheetSourceKind } from '@bim-light/core';
+import {
+  organizerViews,
+  scaleLabel,
+  sourceInfo,
+  type Id,
+  type Model,
+  type SheetSourceKind,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 
-/** Co jde táhnout: místo v modelu (podlaží, řez, výkres místnosti, 3D pohled) nebo uložený pohled. */
-export type PlaceSource = { kind: 'storey' | SheetSourceKind; id: Id };
+/**
+ * Co jde táhnout: místo v modelu (podlaží, řez, výkres místnosti, 3D pohled), uložený pohled nebo celý výkres kusu
+ * (`fromViews` = uchopený ve sloupci Pohledy: na list jdou jen jeho pohledy, které v Pohledech jsou).
+ */
+export type PlaceSource = {
+  kind: 'storey' | 'pieceDrawing' | SheetSourceKind;
+  id: Id;
+  fromViews?: boolean;
+};
+
+/** Měřítko vpravo v řádku (perspektiva ho nemá). */
+export function noteOf(m: Model, source: { kind: SheetSourceKind; id: Id }): string {
+  const info = sourceInfo(m, source);
+  return info ? scaleLabel(info) : '';
+}
 
 export const SOURCE_MIME = 'application/x-bim-sheet-source';
 export const SHEET_MIME = 'application/x-bim-sheet';
@@ -44,11 +64,15 @@ export function pick(s: Session, patch: Partial<OrganizerState>) {
   s.changed();
 }
 
-/** Místo → Pohledy: podlaží se uloží jako pohled, řez, výkres místnosti (spárořez) a 3D pohled se zařadí (organizer.addView). */
+/** Místo → Pohledy: podlaží se uloží jako pohled, řez, výkres místnosti (spárořez) a 3D pohled se zařadí, výkres kusu všemi pohledy (organizer.addView). */
 export function saveAsView(s: Session, src: PlaceSource) {
   if (src.kind === 'view' || src.kind === 'schedule') return;
-  s.run('organizer.addView', { source: src });
+  s.run('organizer.addView', { source: { kind: src.kind, id: src.id } });
 }
+
+/** Pohledy výkresu kusu, které jsou ve sloupci Pohledy. */
+const listed = (s: Session, drawingId: Id): Id[] =>
+  organizerViews(s.model).flatMap((v) => (v.piece?.drawingId === drawingId ? [v.id] : []));
 
 /** Pohled nebo místo → výkres (sheetId), složka (nový výkres v ní) nebo prázdno (nový výkres bez složky). */
 export function place(s: Session, src: PlaceSource, target: { sheetId?: Id; folderId?: Id | null }) {
@@ -57,7 +81,10 @@ export function place(s: Session, src: PlaceSource, target: { sheetId?: Id; fold
     : target.folderId
       ? { folderId: target.folderId }
       : {};
-  const r = s.run('sheet.place', { ...params, source: src });
+  const r =
+    src.kind === 'pieceDrawing'
+      ? s.run('pieceDrawing.place', { ...params, drawingId: src.id, ...(src.fromViews && { viewIds: listed(s, src.id) }) }) // prettier-ignore
+      : s.run('sheet.place', { ...params, source: { kind: src.kind, id: src.id } });
   const sheetId = target.sheetId ?? (r.ok ? r.created[0] : undefined);
   if (r.ok && sheetId) pick(s, { sheetId });
 }

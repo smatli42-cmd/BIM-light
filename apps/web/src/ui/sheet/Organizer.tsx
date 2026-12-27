@@ -2,15 +2,7 @@
 // → Export (PDF); výkazy a legendy s přepínačem v3. Tažení: místo → Pohledy uloží pohled; místo
 // nebo pohled → výkres / složku / prázdno umístí kresbu (do prázdna nový výkres). Totéž tlačítky Nový výkres
 // a Umístit na výkres.
-import {
-  organizerViews,
-  scaleLabel,
-  SHEET_FOLDER_PRESETS,
-  sourceInfo,
-  type Id,
-  type Model,
-  type SheetSource,
-} from '@bim-light/core';
+import { organizerViews, pieceDrawingsOf, SHEET_FOLDER_PRESETS, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
@@ -18,6 +10,7 @@ import { useSession } from '../use-session.ts';
 import {
   closeOrganizer,
   dragData,
+  noteOf,
   openFromOrganizer,
   organizerState,
   pick,
@@ -26,28 +19,25 @@ import {
 } from './organizer-actions.ts';
 import { PdfExportPanel } from '../pdf-export/PdfExportPanel.tsx';
 import { Item } from './OrganizerItem.tsx';
+import { OrganizerPieces } from './OrganizerPieces.tsx';
 import { SheetTree } from './SheetTree.tsx';
-
-/** Měřítko vpravo v řádku (perspektiva ho nemá). */
-function noteOf(m: Model, source: SheetSource): string {
-  const info = sourceInfo(m, source);
-  return info ? scaleLabel(info) : '';
-}
 
 function View3DItems({ s }: { s: Session }) {
   return (
     <>
       <li class="muted">3D pohledy</li>
-      {Object.values(s.model.views3d).map((x) => (
-        <Item
-          key={x.id}
-          s={s}
-          src={{ kind: 'view3d', id: x.id }}
-          label={x.name}
-          note={noteOf(s.model, { kind: 'view3d', id: x.id })}
-          testid={`org-3d-${x.name}`}
-        />
-      ))}
+      {Object.values(s.model.views3d)
+        .filter((x) => !x.piece)
+        .map((x) => (
+          <Item
+            key={x.id}
+            s={s}
+            src={{ kind: 'view3d', id: x.id }}
+            label={x.name}
+            note={noteOf(s.model, { kind: 'view3d', id: x.id })}
+            testid={`org-3d-${x.name}`}
+          />
+        ))}
     </>
   );
 }
@@ -68,16 +58,18 @@ function ProjectColumn({ s }: { s: Session }) {
         />
       ))}
       <li class="muted">Řezy a pohledy</li>
-      {Object.values(m.sections).map((x) => (
-        <Item
-          key={x.id}
-          s={s}
-          src={{ kind: 'section', id: x.id }}
-          label={x.name}
-          note={`1:${x.scale}`}
-          testid={`org-section-${x.name}`}
-        />
-      ))}
+      {Object.values(m.sections)
+        .filter((x) => !x.piece)
+        .map((x) => (
+          <Item
+            key={x.id}
+            s={s}
+            src={{ kind: 'section', id: x.id }}
+            label={x.name}
+            note={`1:${x.scale}`}
+            testid={`org-section-${x.name}`}
+          />
+        ))}
       <li class="muted">Výkresy místností</li>
       {Object.values(m.roomElevations).map((x) => (
         <Item
@@ -89,6 +81,8 @@ function ProjectColumn({ s }: { s: Session }) {
           testid={`org-room-${x.name}`}
         />
       ))}
+      {pieceDrawingsOf(m).length > 0 && <li class="muted">Výkresy kusů</li>}
+      <OrganizerPieces s={s} />
       <View3DItems s={s} />
       <ScheduleItems s={s} />
     </ul>
@@ -124,24 +118,28 @@ function ViewsColumn({ s }: { s: Session }) {
   };
   return (
     <ul class="content-list" data-testid="org-views" onDragOver={(e) => e.preventDefault()} onDrop={drop}>
-      {views.map((v) => (
-        <Item
-          key={v.id}
-          s={s}
-          src={{ kind: v.kind, id: v.id }}
-          label={v.name}
-          note={v.scaleLabel}
-          testid={`org-view-${v.name}`}
-          onRemove={
-            v.kind === 'view'
-              ? undefined
-              : () => s.run('organizer.removeView', { source: { kind: v.kind, id: v.id } })
-          }
-        />
-      ))}
+      {views
+        .filter((v) => !v.piece)
+        .map((v) => (
+          <Item
+            key={v.id}
+            s={s}
+            src={{ kind: v.kind, id: v.id }}
+            label={v.name}
+            note={v.scaleLabel}
+            testid={`org-view-${v.name}`}
+            onRemove={
+              v.kind === 'view'
+                ? undefined
+                : () => s.run('organizer.removeView', { source: { kind: v.kind, id: v.id } })
+            }
+          />
+        ))}
+      <OrganizerPieces s={s} views />
       {!views.length && (
         <li class="muted">
-          Přetáhni sem podlaží (uloží se jako pohled), řez, výkres místnosti (spárořez) nebo 3D pohled.
+          Přetáhni sem podlaží (uloží se jako pohled), řez, výkres místnosti (spárořez), výkres kusu nebo 3D
+          pohled.
         </li>
       )}
     </ul>

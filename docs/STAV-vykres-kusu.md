@@ -17,6 +17,7 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 | 10 popiska s více odkazovými čárami | hotovo u obyčejné popisky |
 | 11 kóta na oblouk, roh obrysu a lamelu; posun čísla v řezu a pohledu | hotovo |
 | VK2712-1 společné řady kót výkresu sestavy (náhled `nahledy/vykres-linky`, ukázka `?ukazka=vykres-linky`) | hotovo |
+| Projekt → Pohledy → Výkresy (připomínka 2026-12-27, náhled `nahledy/vykres-linky`) | hotovo |
 | 12 čára rámečku listu jde vypnout; čelní dílec s obloukem v editoru | hotovo |
 
 ## Jak to dělají jiní
@@ -70,6 +71,17 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
     *Obnovit smazané kóty*. Patří vždy jedné skříni (`hiddenDims`), formát dat se nemění. Šířka a výška skříně smazaná ve
     výkresu sestavy zmizí i ve výkresu a editoru té skříně a naopak (dosavadní klíč), ostatní společné kóty jen v tom
     pohledu. *Obnovit smazané kóty* vrátí všechny smazané kóty skříní v pohledu, i smazané jinde.
+20. **Projekt → Pohledy → Výkresy** (připomínka uživatele 2026-12-27, vzor Archicad: mapa projektu → mapa pohledů → výkresy):
+    - Založení výkresu kusu dá pohledy jen do Projektu. Do Pohledů je zařadí nabídka ⋯ nebo tažení v Organizátoru, jeden
+      pohled i celý kus. Přidaný další pohled se do Pohledů sám nezařadí.
+    - *Na list* je zkratka: co položí, zařadí i mezi Pohledy. Pohled odebraný z Pohledů, který na listu už leží, při
+      doplnění jiných nevrací. Když ho na list pokládá znovu, zařadí ho.
+    - **Rozdíl proti obyčejnému řezu:** řez domem položený z Projektu rovnou na výkres (`sheet.place`) se do Pohledů
+      nezařazuje a zůstalo to tak. Pohled kusu se zařadí i takto, ať na listu není nic, co v Pohledech chybí.
+    - Tažení názvu kusu ze sloupce Pohledy položí jen jeho pohledy, které v Pohledech jsou; ze sloupce Projekt všechny.
+    - Řádky se jmenují krátce (čelo, půdorys, zleva, svislý řez A), titulek kresby na listu má dál celý název.
+      Přejmenovaný pohled má název od uživatele.
+    - Formát dat se nemění, použilo se dosavadní zařazení řezů a 3D pohledů (`inViews`).
 
 ## Zůstává
 

@@ -34,6 +34,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.org-group {
+  margin-top: 0.3rem;
+}
+.org-group .content-name {
+  color: var(--muted);
+}
+.org-child {
+  padding-left: 0.8rem;
+}
 .sheets-tab .storey-actions {
   margin-top: 0.5rem;
 }

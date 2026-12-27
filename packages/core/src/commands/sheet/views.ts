@@ -12,14 +12,19 @@ import { viewSave } from '../view/saved.ts';
 import type { CommandContext } from '../types.ts';
 import { view3dCreate } from '../view-3d/create.ts';
 import { putView3d, view3dOf } from '../view-3d/view-3d.ts';
+import { pieceViewRows, setInViews } from '../../piece-drawing/in-views.ts';
+import { pieceDrawingOf } from '../piece-drawing/shared.ts';
 import { saveStorey } from './place.ts';
 
-type MarkKind = 'section' | 'roomElevation' | 'view3d';
+type MarkKind = 'section' | 'roomElevation' | 'view3d' | 'pieceDrawing';
 type Kind = 'storey' | 'view' | MarkKind;
-const KINDS: readonly Kind[] = ['storey', 'view', 'section', 'roomElevation', 'view3d'];
+const MARK_KINDS: readonly MarkKind[] = ['section', 'roomElevation', 'view3d', 'pieceDrawing'];
+const KINDS: readonly Kind[] = ['storey', 'view', ...MARK_KINDS];
 type Out = { model: Model; created?: Id[] };
 
 function mark(m: Model, kind: MarkKind, id: Id, on: boolean): Model {
+  if (kind === 'pieceDrawing')
+    return setInViews(m, new Set(pieceViewRows(m, pieceDrawingOf(m, id)).map((r) => r.id)), on);
   if (kind === 'view3d') return putView3d(m, { ...view3dOf(m, id), inViews: on });
   if (kind === 'section') {
     const s = m.sections[id] ?? fail('not-found', `Řez ${id} neexistuje`);
@@ -30,7 +35,12 @@ function mark(m: Model, kind: MarkKind, id: Id, on: boolean): Model {
 }
 
 /** Kopie téhož druhu (Revit Duplicate View); řez a výkres místnosti se rovnou zařadí mezi Pohledy. */
-function copyInto(m: Model, kind: Exclude<Kind, 'storey'>, id: Id, ctx: CommandContext): Out {
+function copyInto(
+  m: Model,
+  kind: Exclude<Kind, 'storey' | 'pieceDrawing'>,
+  id: Id,
+  ctx: CommandContext,
+): Out {
   if (kind === 'view') return viewSave.run(m, { viewId: id }, ctx) as Out;
   if (kind === 'view3d') {
     const r = view3dCreate.run(m, { fromViewId: id }, ctx) as Out;
@@ -51,25 +61,33 @@ export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; 
   description:
     'Zařadí místo mezi Pohledy Organizátoru (odtud jde na výkres): storey = podlaží se uloží jako pohled ' +
     'z pracovního okna, view = pracovní okno se uloží (uložený pohled už v Pohledech je), section = řez / pohled, ' +
-    'roomElevation = výkres místnosti (spárořez), view3d = 3D pohled. copy = kopie téhož druhu „<název> (2)“ zařazená mezi Pohledy ' +
+    'roomElevation = výkres místnosti (spárořez), view3d = 3D pohled, pieceDrawing = všechny pohledy výkresu kusu ' +
+    'najednou (id z pieceDrawing.list; jeden pohled kusu = section nebo view3d). copy = kopie téhož druhu „<název> (2)“ zařazená mezi Pohledy ' +
     '(+ Nový pohled z okna); vrátí id kopie. Seznam: sheet.list › views.',
   group: 'Výkresy',
   params: S.object(
     {
       source: S.object(
-        { kind: S.enumOf(KINDS, 'storey, view, section, roomElevation nebo view3d'), id: S.id },
+        { kind: S.enumOf(KINDS, 'storey, view, section, roomElevation, view3d nebo pieceDrawing'), id: S.id },
         ['kind', 'id'],
       ),
       copy: { type: 'boolean', description: 'kopie téhož druhu místo zařazení' },
     },
     ['source'],
   ),
-  examples: [{ source: { kind: 'roomElevation', id: 'ROOM_ELEVATION_ID' } }],
+  examples: [
+    { source: { kind: 'roomElevation', id: 'ROOM_ELEVATION_ID' } },
+    { source: { kind: 'pieceDrawing', id: 'DRAWING_ID' } },
+  ],
   run(model, p, ctx): Out {
     const { kind, id } = p.source;
     if (kind === 'storey') {
       const saved = saveStorey(model, id, ctx);
       return { model: saved.model, created: [saved.source.id] };
+    }
+    if (kind === 'pieceDrawing') {
+      if (p.copy) fail('invalid', 'Kopie jde jen u jednoho pohledu, ne u celého výkresu kusu');
+      return { model: mark(model, kind, id, true) };
     }
     if (p.copy) return copyInto(model, kind, id, ctx);
     if (kind === 'view') {
@@ -84,14 +102,14 @@ export const organizerRemoveView = defineCommand<{ source: { kind: MarkKind; id:
   name: 'organizer.removeView',
   label: 'Odebrat z Pohledů',
   description:
-    'Odebere řez / pohled, výkres místnosti nebo 3D pohled ze sloupce Pohledy Organizátoru (v projektu i na výkresech ' +
-    'zůstane). Uložený pohled podlaží se maže příkazem view.delete.',
+    'Odebere řez / pohled, výkres místnosti, 3D pohled nebo všechny pohledy výkresu kusu (pieceDrawing) ze sloupce Pohledy ' +
+    'Organizátoru (v projektu i na výkresech zůstanou). Uložený pohled podlaží se maže příkazem view.delete.',
   group: 'Výkresy',
   params: S.object(
     {
       source: S.object(
         {
-          kind: S.enumOf(['section', 'roomElevation', 'view3d'], 'section, roomElevation nebo view3d'),
+          kind: S.enumOf(MARK_KINDS, 'section, roomElevation, view3d nebo pieceDrawing'),
           id: S.id,
         },
         ['kind', 'id'],

@@ -45,9 +45,9 @@ export const VYKRES_KUSU_SCENE: Sample = {
   description:
     'Výdejní pult V1 (vymyšlené rozměry) stojí v místnosti pootočený o 30° a je v modelu jen jednou. Výkres kusu má ' +
     'půdorys, čelo, bok zleva, svislý řez a 3D, všechno rovně podle pultu a bez okolí; druhý výkres ukazuje jen ' +
-    'nástavec. Oba leží na listech. Zkus: posuň nebo otoč pult v místnosti – výkres ani kóty se nezmění; změň šířku ' +
+    'nástavec. Oba jsou v Projektu, v Pohledech i na listech. Zkus: posuň nebo otoč pult v místnosti – výkres ani kóty se nezmění; změň šířku ' +
     'dílce – výkres se překreslí. Založení: vyber kus › Nastavit nebo info box › Výkres kusu. AI: „udělej výkres ' +
-    'pultu V1 a dej ho na list“ (pieceDrawing.create, pieceDrawing.place).',
+    'pultu V1 a dej ho na list“ (pieceDrawing.create, organizer.addView, pieceDrawing.place).',
   build(c) {
     c.run('wall.chain', {
       ...{ storeyId: c.storeyId, typeId: c.type('Zdivo 300'), closed: true },
@@ -63,12 +63,14 @@ export const VYKRES_KUSU_SCENE: Sample = {
       sides: ['top', 'front', 'left', 'section'],
       view3d: true,
     });
+    c.run('organizer.addView', { source: { kind: 'pieceDrawing', id: whole } });
     c.run('pieceDrawing.place', { drawingId: whole });
     const [part] = c.run('pieceDrawing.create', {
       targetId: id,
       parts: [{ id, boards: extensionBoards(c, id) }],
       name: 'Nástavec pultu',
     });
+    c.run('organizer.addView', { source: { kind: 'pieceDrawing', id: part } });
     c.run('pieceDrawing.place', { drawingId: part });
   },
 };

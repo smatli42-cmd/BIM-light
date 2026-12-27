@@ -6,12 +6,17 @@ import { IconButton } from '../icons/Icon.tsx';
 import { organizerState, pick, SOURCE_MIME, type PlaceSource } from './organizer-actions.ts';
 import { renameSource } from './rename.ts';
 
-const same = (a: PlaceSource | null, b: PlaceSource) => !!a && a.kind === b.kind && a.id === b.id;
+const same = (a: PlaceSource | null, b: PlaceSource) =>
+  !!a && a.kind === b.kind && a.id === b.id && !a.fromViews === !b.fromViews;
 
 export interface ItemProps {
   s: Session;
   src: PlaceSource;
   label: string;
+  /** Celý název k přejmenování, když je v řádku jen krátký (pohled kusu). */
+  name?: string;
+  /** Nadpis skupiny výkresu kusu / pohled odsazený pod ním. */
+  level?: 'group' | 'child';
   note?: string;
   testid: string;
   /** Odebrat ze sloupce Pohledy (řez, výkres místnosti, 3D pohled). */
@@ -26,7 +31,7 @@ export function Item(p: ItemProps) {
     return (
       <li>
         <RenameInput
-          value={p.label}
+          value={p.name ?? p.label}
           testid="org-rename"
           onCommit={(name) => renameSource(p.s, p.src, name)}
           done={() => setEditing(false)}
@@ -34,11 +39,11 @@ export function Item(p: ItemProps) {
       </li>
     );
   return (
-    <li class="org-item">
+    <li class={p.level ? `org-item org-${p.level}` : 'org-item'}>
       <button
         class={same(sel, p.src) ? 'active' : ''}
         data-testid={p.testid}
-        title="Klik vybere, táhni na výkres, dvojklik nebo F2 přejmenuje"
+        title={`${p.name ? `${p.name}\n` : ''}Klik vybere, táhni na výkres, dvojklik nebo F2 přejmenuje`}
         draggable
         onDragStart={(e) => e.dataTransfer?.setData(SOURCE_MIME, JSON.stringify(p.src))}
         onClick={() => pick(p.s, { source: p.src })}

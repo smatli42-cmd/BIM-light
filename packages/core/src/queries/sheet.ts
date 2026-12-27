@@ -34,7 +34,7 @@ export const sheetList = defineQuery<Record<string, never>, unknown>({
   description:
     'Vrátí složky výkresů v pořadí (id, název, předpona, stupeň) s jejich výkresy (id, číslo, název, formát, ' +
     'měřítko do razítka, počet kreseb), výkresy bez složky a views = sloupec Pohledy Organizátoru (druh, id, ' +
-    'název, měřítko). Zápis: sheetFolder.create, sheet.create, sheet.place, organizer.addView.',
+    'název, měřítko; piece = výkres kusu, ke kterému pohled patří, a krátký název). Zápis: sheetFolder.create, sheet.create, sheet.place, organizer.addView.',
   group: 'Výkresy',
   params: S.object({}, []),
   run: (m) => ({

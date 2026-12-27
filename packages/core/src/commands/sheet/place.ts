@@ -4,6 +4,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
+import { setInViews } from '../../piece-drawing/in-views.ts';
 import { boxCenter, drawingRect, freeSpot, sourceSize } from '../../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceExists } from '../../sheet/source.ts';
 import { SHEET_TURNS, type SheetTurn } from '../../sheet/turn.ts';
@@ -66,7 +67,7 @@ export const sheetPlace = defineCommand<{
   description:
     'Umístí pohled na výkres jako živou kresbu (měřítko a výřez patří pohledu): půdorys, řez, výkres místnosti, ' +
     'výkaz i 3D pohled (perspektivu, view3d). Bez sheetId vytvoří nový výkres ve složce folderId. source.kind ' +
-    'storey = podlaží: nejdřív se uloží jako pohled. at = střed kresby na papíře (mm od levého dolního rohu); bez něj volné místo nad razítkem. Jeden krok Zpět.',
+    'storey = podlaží: nejdřív se uloží jako pohled; pohled výkresu kusu se zařadí i mezi Pohledy (ostatní řezy ne). at = střed kresby na papíře (mm od levého dolního rohu); bez něj volné místo nad razítkem. Jeden krok Zpět.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id, folderId: S.id, source: SOURCE, at: S.point }, ['source']),
   examples: [
@@ -102,6 +103,9 @@ export const sheetPlace = defineCommand<{
       at: p.at ?? freeSpot(m, sheet, sourceSize(m, source)),
     };
     created.push(drawing.id);
+    // Pohled kusu na listu je vždy i v Pohledech (připomínka uživatele 2026-12-27); obyčejný řez se nezařazuje.
+    const piece = (source.kind === 'section' ? m.sections : m.views3d)[source.id]?.piece;
+    if (piece) m = setInViews(m, new Set([source.id]), true);
     return { model: putSheet(m, { ...sheet, drawings: [...sheet.drawings, drawing] }), created };
   },
 });

@@ -11,6 +11,7 @@ interface Row {
   count: number;
   parts: unknown;
   views: { sectionId: string; side: string }[];
+  inViewIds: string[];
   sheetIds: string[];
 }
 
@@ -78,4 +79,24 @@ it(`AI scénář: VK2712-1: výkres kuchyňské linky má společné řady kót,
   expect(dims()).toEqual(before);
   expect(() => c.ai.call('cabinet.autoDims', { sectionId: 'neni' })).toThrow(/neexistuje/);
   expect(() => c.ai.call('cabinet.autoDims', {})).toThrow(/Zadej/);
+});
+
+it(`AI scénář: připomínka 2026-12-27: pohledy skříně z Projektu do Pohledů a vybrané z nich na list`, () => {
+  const c = start();
+  const call = (name: string, p: object) => c.ai.call<string[]>(name, p);
+  const [targetId] = call('cabinet.create', {
+    ...{ storeyId: c.storeyId, point: { x: 1000, y: 1000 }, width: 900, height: 2000, depth: 500 },
+  });
+  const [id] = call('pieceDrawing.create', { targetId });
+  const row = () => must(c.ai.call<Row[]>('pieceDrawing.list', { targetId })[0]);
+  expect(row().inViewIds).toEqual([]);
+  call('organizer.addView', { source: { kind: 'pieceDrawing', id } });
+  expect(row().inViewIds).toEqual(row().views.map((v) => v.sectionId));
+  const top = must(row().views.find((v) => v.side === 'top')).sectionId;
+  call('organizer.removeView', { source: { kind: 'section', id: top } });
+  const { views } = c.ai.call<{ views: { id: string; piece?: { short: string } }[] }>('sheet.list', {});
+  expect(views.map((v) => v.piece?.short)).toEqual(['čelo', 'zleva', 'svislý řez A']);
+  const [sheetId] = call('pieceDrawing.place', { drawingId: id, viewIds: row().inViewIds });
+  expect(row().sheetIds).toEqual([sheetId]);
+  expect(row().inViewIds).not.toContain(top);
 });

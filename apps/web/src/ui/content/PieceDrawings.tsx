@@ -1,12 +1,11 @@
 // Obsah → Projekt → Výkresy kusů: pohledy každého kusu nábytku pohromadě pod jeho názvem (Revit: pohledy sestavy
-// v prohlížeči pod sestavou). Klik otevře, ⋯ u kusu vloží všechny pohledy na list, přejmenuje nebo smaže.
+// v prohlížeči pod sestavou). Klik otevře, ⋯ u kusu nebo pohledu zařadí do Pohledů, vloží na list, přejmenuje nebo smaže.
 import {
   pieceDrawingName,
   pieceDrawingsOf,
-  pieceSections,
-  pieceViewName,
-  pieceViews3d,
+  pieceViewRows,
   sameIds,
+  type Id,
   type PieceDrawing,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
@@ -21,34 +20,54 @@ import { useRowMenu } from './RowMenu.tsx';
 interface ViewRow {
   readonly id: string;
   readonly name: string;
+  /** Celý název i s kusem (bublina); v řádku je krátký. */
+  readonly full: string;
   readonly icon: IconName;
   readonly active: boolean;
   readonly kind: 'section' | 'view3d';
+  readonly inViews: boolean;
   readonly open: () => void;
   readonly remove: () => void;
 }
 
-function rowsOf(s: Session, d: PieceDrawing): ViewRow[] {
-  const sections = pieceSections(s.model, d.id).map((x) => ({
-    ...{ id: x.id, name: x.piece.named ? x.name : pieceViewName(x), kind: 'section' as const },
-    icon: (x.kind === 'section' ? 'section' : x.piece.side === 'top' ? 'plan' : 'elevation') as IconName,
-    active: activeSectionId(s) === x.id,
-    open: () => openSection(s, x.id),
-    remove: () => s.run('section.delete', { sectionId: x.id }),
+const iconOf = (s: Session, id: Id): IconName => {
+  const x = s.model.sections[id];
+  if (!x) return 'cube';
+  return x.kind === 'section' ? 'section' : x.piece?.side === 'top' ? 'plan' : 'elevation';
+};
+
+const rowsOf = (s: Session, d: PieceDrawing): ViewRow[] =>
+  pieceViewRows(s.model, d).map(({ id, kind, name, short, inViews }) => ({
+    ...{ id, kind, inViews, name: short, full: name, icon: iconOf(s, id) },
+    ...(kind === 'section'
+      ? {
+          active: activeSectionId(s) === id,
+          open: () => openSection(s, id),
+          remove: () => s.run('section.delete', { sectionId: id }),
+        }
+      : {
+          active: is3DFocused(s) && active3d(s).id === id,
+          open: () => open3DView(s, id),
+          remove: () => s.run('view3d.delete', { viewId: id }),
+        }),
   }));
-  const views3d = pieceViews3d(s.model, d.id).map((v) => ({
-    ...{ id: v.id, name: '3D', icon: 'cube' as IconName, kind: 'view3d' as const },
-    active: is3DFocused(s) && active3d(s).id === v.id,
-    open: () => open3DView(s, v.id),
-    remove: () => s.run('view3d.delete', { viewId: v.id }),
-  }));
-  return [...sections, ...views3d];
+
+/** Zařadit do Pohledů, nebo odebrat (jeden pohled i celý kus; druhý krok postupu Projekt → Pohledy → Výkresy). */
+function viewsItem(s: Session, source: { kind: 'section' | 'view3d' | 'pieceDrawing'; id: Id }, on: boolean) {
+  const all = source.kind === 'pieceDrawing';
+  return {
+    label: on ? 'Odebrat z Pohledů' : all ? 'Všechny pohledy do Pohledů' : 'Zařadit do Pohledů',
+    testid: all ? 'piece-in-views' : 'piece-view-in-views',
+    title: on ? 'V projektu i na výkresech zůstane' : 'Z Pohledů se táhne na výkres v Organizátoru',
+    run: () => s.run(on ? 'organizer.removeView' : 'organizer.addView', { source }),
+  };
 }
 
 function Row({ s, v }: { s: Session; v: ViewRow }) {
   const sheet = windowSheet(s, s.active);
   const menu = useRowMenu(v.name, [
     { label: 'Otevřít', testid: 'piece-view-open', run: v.open },
+    viewsItem(s, { kind: v.kind, id: v.id }, v.inViews),
     ...(sheet
       ? [
           {
@@ -65,6 +84,7 @@ function Row({ s, v }: { s: Session; v: ViewRow }) {
       <button
         data-testid={`piece-view-row-${v.name}`}
         class={v.active ? 'active' : ''}
+        title={v.full}
         onContextMenu={menu.onContextMenu}
         onClick={v.open}
       >
@@ -101,12 +121,14 @@ function Rename({ s, d, done }: { s: Session; d: PieceDrawing; done: () => void 
 function Piece({ s, d }: { s: Session; d: PieceDrawing }) {
   const [editing, setEditing] = useState(false);
   const name = pieceDrawingName(s.model, d);
+  const rows = rowsOf(s, d);
   const count = d.parts ? 1 : sameIds(s.model, d.targetId).length;
   const place = windowSheet(s, s.active)
     ? 'Všechny pohledy na otevřený list'
     : 'Všechny pohledy na nový list';
   const menu = useRowMenu(name, [
     { label: 'Otevřít čelo', testid: 'piece-open', run: () => openPieceDrawing(s, d) },
+    viewsItem(s, { kind: 'pieceDrawing', id: d.id }, rows.length > 0 && rows.every((r) => r.inViews)),
     { label: place, testid: 'piece-place', run: () => placePieceDrawing(s, d) },
     { label: 'Přejmenovat', testid: 'piece-rename-open', run: () => setEditing(true) },
     {
@@ -130,7 +152,7 @@ function Piece({ s, d }: { s: Session; d: PieceDrawing }) {
           </>
         )}
       </li>
-      {rowsOf(s, d).map((v) => (
+      {rows.map((v) => (
         <Row key={v.id} s={s} v={v} />
       ))}
     </>

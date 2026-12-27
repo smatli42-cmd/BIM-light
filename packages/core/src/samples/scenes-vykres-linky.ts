@@ -67,8 +67,9 @@ export const VYKRES_LINKY_SCENE: Sample = {
   description:
     'Vymyšlená linka 3 050 mm: čtyři spodní skříňky s deskou, vysoká skříň a tři horní s mezerou na digestoř. Výkres ' +
     'kusu má společné řady kót vně celku: dole dílce, skříně a celková míra, nahoře horní skříňky, po stranách výšky. ' +
-    'Zkus: v čele klikni na číslo kóty › Smazat kótu, pak Zpět; změň šířku skříňky – řady se přepočítají; otevři list. ' +
-    'AI: „udělej výkres kuchyňské linky a dej ho na list“ (pieceDrawing.create, pieceDrawing.place).',
+    'Zkus: v čele klikni na číslo kóty › Smazat kótu, pak Zpět; změň šířku skříňky – řady se přepočítají. Pohledy jsou v Obsahu › Projekt i ' +
+    'Pohledy a teprve z nich na listu (Obsah › Výkresy). ' +
+    'AI: „udělej výkres kuchyňské linky a dej ho na list“ (pieceDrawing.create, organizer.addView, pieceDrawing.place).',
   build(c) {
     c.run('wall.chain', {
       ...{ storeyId: c.storeyId, typeId: c.type('Zdivo 300'), closed: true },
@@ -76,6 +77,7 @@ export const VYKRES_LINKY_SCENE: Sample = {
     });
     const { id } = kitchenLine(c);
     const [drawing] = c.run('pieceDrawing.create', { targetId: id, view3d: true });
+    c.run('organizer.addView', { source: { kind: 'pieceDrawing', id: drawing } });
     c.run('pieceDrawing.place', { drawingId: drawing });
   },
 };

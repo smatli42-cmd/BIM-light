@@ -1,15 +1,19 @@
 // Výkres kusu z rozhraní (připomínka uživatele 2026-12-26): klik v info boxu, v Nastavit a v Obsahu = příkaz.
-import { buildSample, findSample, pieceSections, sequentialIds } from '@bim-light/core';
+import { buildSample, findSample, organizerViews, pieceSections, sequentialIds } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import { activeSectionId } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
 import { installPanelDom, panel } from '../../testing/panel.tsx';
+import { openOrganizer, place, saveAsView } from '../sheet/organizer-actions.ts';
 import { must } from '../../testing/tiny-dom.ts';
 
 installPanelDom();
 const { PieceDrawingBox } = await import('./PieceDrawingBox.tsx');
 const { Sections } = await import('../content/Sections.tsx');
+const { ProjectTab } = await import('../content/ProjectTab.tsx');
+const { ViewsTab } = await import('../content/ViewsTab.tsx');
+const { Organizer } = await import('../sheet/Organizer.tsx');
 
 const T = 'připomínka 2026-12-26, výkres kusu';
 
@@ -62,5 +66,77 @@ describe(T, () => {
     expect(html).toContain('piece-group-Nástavec pultu');
     expect(html).toContain('piece-view-row-čelo');
     expect(html).not.toContain('open-section-V1');
+  });
+});
+
+const V = 'připomínka 2026-12-27, výkres kusu / Projekt → Pohledy → Výkresy';
+
+/** Výkres skříně S1 založený z info boxu; v Pohledech zatím není. */
+function made() {
+  const x = scene();
+  panel(() => <PieceDrawingBox s={x.s} id={x.other} />).click('piece-drawing-create');
+  const d = must(Object.values(x.s.model.pieceDrawings).find((y) => y.targetId === x.other));
+  const inViews = () =>
+    organizerViews(x.s.model).flatMap((v) => (v.piece?.drawingId === d.id ? [v.piece.short] : []));
+  return { s: x.s, d, inViews };
+}
+
+describe(V, () => {
+  it(`${V} 4: karta Pohledy má pohledy pod názvem kusu, krátké řádky a najde je podle kusu`, () => {
+    const { s } = scene();
+    const p = panel(() => <ViewsTab s={s} />);
+    expect(p.show().filter((x) => x === 'view-piece')).toHaveLength(2);
+    expect(p.all()).toMatch(/V1 Výdejní pult[^]*půdorys[^]*čelo[^]*zleva[^]*svislý řez A/);
+    expect(p.all()).not.toContain('V1 Výdejní pult –');
+    expect(p.all()).not.toContain('zatím nejsou uložené pohledy');
+    p.fire('views-search', 'input', { currentTarget: { value: 'výdejní' } });
+    expect(p.all()).toContain('svislý řez A');
+    expect(p.all()).not.toContain('Nástavec');
+    expect(p.all()).not.toContain('Žádný pohled neodpovídá');
+  });
+
+  it(`${V} 2: tažení v Organizátoru zařadí jeden pohled i celý kus; z Pohledů jdou na list jen zařazené`, () => {
+    const { s, d, inViews } = made();
+    openOrganizer(s);
+    const views = pieceSections(s.model, d.id);
+    expect(inViews()).toEqual([]);
+    saveAsView(s, { kind: 'section', id: must(views[1]).id });
+    expect(inViews()).toEqual(['čelo']);
+    place(s, { kind: 'pieceDrawing', id: d.id, fromViews: true }, { folderId: null });
+    const sheet = must(Object.values(s.model.sheets).at(-1));
+    expect(sheet.drawings.map((x) => x.source.id)).toEqual([views[1]?.id]);
+    saveAsView(s, { kind: 'pieceDrawing', id: d.id });
+    expect(inViews()).toEqual(['půdorys', 'čelo', 'zleva', 'svislý řez A']);
+    s.undo();
+    expect(inViews()).toEqual(['čelo']);
+    place(s, { kind: 'pieceDrawing', id: d.id }, { sheetId: sheet.id });
+    expect(s.model.sheets[sheet.id]?.drawings).toHaveLength(4);
+    expect(inViews()).toHaveLength(4);
+  });
+
+  it(`${V} 4: Organizátor má pohledy kusu v Projektu i v Pohledech ve skupině, mezi řezy domu ne`, () => {
+    const { s } = scene();
+    openOrganizer(s);
+    const html = panel(() => <Organizer s={s} />).show();
+    for (const id of ['org-piece-', 'org-view-'])
+      for (const name of ['V1 Výdejní pult', 'V1 Výdejní pult – čelo', 'V1 Výdejní pult – 3D'])
+        expect(html).toContain(`${id}${name}`);
+    expect(html.filter((x) => /^org-(section|3d)-(V1|Nástavec)/.test(x))).toEqual([]);
+  });
+
+  it(`${V}: kopie pohledu kusu má v řádku krátký název, celý zůstává v bublině a na listu`, () => {
+    const { s, d } = made();
+    const top = must(pieceSections(s.model, d.id)[0]);
+    s.run('organizer.addView', { source: { kind: 'section', id: top.id }, copy: true });
+    const row = panel(() => <Sections s={s} />).el('piece-view-row-půdorys (2)');
+    expect(row.getAttribute('title')).toBe(`${top.name} (2)`);
+    expect(must(organizerViews(s.model).find((v) => v.piece?.short === 'půdorys (2)')).name).toBe(`${top.name} (2)`); // prettier-ignore
+  });
+
+  it(`${V}: 3D pohled kusu je v kartě Projekt jen u kusu, ne ve skupině 3D`, () => {
+    const { s } = scene();
+    const html = panel(() => <ProjectTab s={s} />).show();
+    expect(html.filter((x) => x === 'piece-view-row-3D')).toHaveLength(1);
+    expect(html.filter((x) => x.startsWith('open-3d-'))).toEqual(['open-3d-3D']);
   });
 });

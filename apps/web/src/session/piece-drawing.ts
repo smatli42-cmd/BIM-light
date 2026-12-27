@@ -42,7 +42,7 @@ export function makePieceDrawing(s: Session, targetId: Id, choice: PieceChoice, 
   const d = r.ok ? s.model.pieceDrawings[String(r.output?.['drawingId'])] : undefined;
   if (!d) return;
   openPieceDrawing(s, d);
-  s.toast(`${pieceDrawingName(s.model, d)}: pohledy jsou v Obsahu pod názvem kusu.`);
+  s.toast(`${pieceDrawingName(s.model, d)}: pohledy jsou v Obsahu › Projekt, do Pohledů je dá nabídka ⋯.`);
 }
 
 /** Zapne nebo vypne jeden pohled hotového výkresu. */

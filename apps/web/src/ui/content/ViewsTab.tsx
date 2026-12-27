@@ -14,7 +14,7 @@ import { ViewBulk } from './ViewBulk.tsx';
 import { ViewChanges } from './ViewChanges.tsx';
 import { ViewList } from './ViewList.tsx';
 import { ViewSettings } from './ViewSettings.tsx';
-import { ViewSources } from './ViewSources.tsx';
+import { ViewSources, viewSources } from './ViewSources.tsx';
 
 /** Filtr podle sady (přepínač nahoře) nebo všechny sady a hledání podle názvu a složky. */
 function ViewFilter(p: {
@@ -100,6 +100,7 @@ export function ViewsTab({ s }: { s: Session }) {
   const views = sortedSavedViews(s.model, all ? undefined : set).filter(
     (v) => !q || `${v.name} ${v.folder ?? ''}`.toLowerCase().includes(q),
   );
+  const sources = viewSources(s, q);
   const opened = openSavedView(s);
   const sel = opened ?? (picked && s.model.views[picked] ? picked : null);
   const pick = (id: Id) => {
@@ -119,8 +120,8 @@ export function ViewsTab({ s }: { s: Session }) {
       <ViewFilter s={s} set={set} all={all} setAll={setAll} query={query} setQuery={setQuery} />
       <NewButtons s={s} />
       <ViewList s={s} views={views} selected={sel} checked={checked} onSelect={pick} onCheck={check} />
-      <ViewSources s={s} q={q} />
-      {!views.length && <Empty s={s} set={set} q={q} />}
+      <ViewSources s={s} rows={sources} />
+      {!views.length && !sources.length && <Empty s={s} set={set} q={q} />}
       {live.length > 0 && <ViewBulk s={s} ids={live} from={sel} />}
       {v && (
         <>

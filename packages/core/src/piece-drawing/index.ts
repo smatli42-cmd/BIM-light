@@ -10,4 +10,5 @@ export {
   pieceViews3d,
   sameIds,
 } from './names.ts';
+export { pieceViewGroups, pieceViewRows, type PieceViewGroup, type PieceViewRow } from './in-views.ts';
 export { cutReach, piecePlace } from './lines.ts';

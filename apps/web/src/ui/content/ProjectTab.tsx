@@ -48,6 +48,8 @@ function View3DItem({ s, v, active }: { s: Session; v: View3d; active: boolean }
 
 export function ProjectTab({ s }: { s: Session }) {
   const focused3d = is3DFocused(s);
+  // 3D pohled výkresu kusu je jen u svého kusu (připomínka uživatele 2026-12-27).
+  const views = Object.values(s.model.views3d).filter((v) => !v.piece);
   const shown3d = view3d(s).open ? active3d(s).id : null;
   return (
     <>
@@ -55,7 +57,7 @@ export function ProjectTab({ s }: { s: Session }) {
       <Sections s={s} />
       <div class="content-group">3D</div>
       <ul class="content-list" data-testid="content-3d">
-        {Object.values(s.model.views3d).map((v) => (
+        {views.map((v) => (
           <li key={v.id}>
             <View3DItem s={s} v={v} active={focused3d && shown3d === v.id} />
           </li>

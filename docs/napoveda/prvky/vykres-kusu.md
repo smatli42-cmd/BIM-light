@@ -13,9 +13,23 @@ Kus zůstává v modelu jen jednou. Pohledy ukazují jen jeho, bez okolí, a rov
 
 1. Vyber kus. V info boxu (nebo v editoru nábytku *Nastavit › Kóty a výkres*) je oddíl **Výkres kusu**.
 2. Zaškrtni pohledy: půdorys, čelo, zezadu, zleva, zprava, svislý řez, řez podél čela, vodorovný řez, 3D.
-3. **Výkres kusu** pohledy založí a otevře čelo. V *Obsahu* jsou pohromadě pod názvem kusu.
-4. **Na list** položí všechny pohledy zarovnané: boky a řezy vpravo od čela ve stejné výšce, půdorys pod čelem na stejné
-   svislici. Bez otevřeného listu vznikne nový, nejmenší formát A4 až A0. Jednotlivý pohled přetáhneš z Obsahu.
+3. **Výkres kusu** pohledy založí a otevře čelo.
+
+## Projekt → Pohledy → Výkresy
+
+Postup je stejný jako u řezů a půdorysů. Pohledy kusu jsou všude pohromadě pod jeho názvem.
+
+1. **Projekt** – založené pohledy najdeš v *Obsah › Projekt › Výkresy kusů*. Tady je nastavíš a okótuješ.
+2. **Pohledy** – co má jít na výkres, zařaď mezi Pohledy: **⋯** u pohledu › *Zařadit do Pohledů*, nebo **⋯** u názvu
+   kusu › *Všechny pohledy do Pohledů*. V *Organizátoru* totéž uděláš tažením pohledu nebo názvu kusu do sloupce Pohledy.
+3. **Výkresy** – v *Organizátoru* přetáhni pohled ze sloupce Pohledy na výkres. Tažením názvu kusu položíš všechny jeho
+   pohledy, které v Pohledech jsou, a program je zarovná.
+
+**Na list** je zkratka za kroky 2 a 3: všechny pohledy zařadí mezi Pohledy a položí zarovnané, boky a řezy vpravo od čela
+ve stejné výšce, půdorys pod čelem na stejné svislici. Bez otevřeného listu vznikne nový, nejmenší formát A4 až A0. Vše
+vrátí jedno Zpět. Pohled, který z Pohledů odebereš (*×* nebo *⋯ › Odebrat z Pohledů*), v projektu i na výkresu zůstane.
+
+## Úpravy
 
 - **Poloha řezu** – pole v mm u hotového výkresu; prázdné = uprostřed mimo příčky a police.
 - **Výkres části** – v editoru nábytku vyber dílce v kresbě a dej **Výkres vybraných dílců**.
@@ -52,7 +66,9 @@ Sestava z více skříní má **společné řady kót** kolem celku, do kresby n
 
 Pohled na listu otočí `sheet.rotateDrawing`, rám listu vypne `sheet.setFrame`, čárkované zakryté dílce jednoho kusu
 `view.setHiddenParts`, řetězové kóty `cabinet.setViewChains`. Automatické kóty pohledu vypíše
-`cabinet.autoDims` se `sectionId`, jednu smaže `cabinet.hideAutoDims`. Seznam výkresů a jejich pohledů vrátí `pieceDrawing.list`.
+`cabinet.autoDims` se `sectionId`, jednu smaže `cabinet.hideAutoDims`. Seznam výkresů a jejich pohledů vrátí `pieceDrawing.list`
+(*inViewIds* = co je v Pohledech). Do Pohledů je zařadí `organizer.addView` se zdrojem `pieceDrawing` (celý kus),
+`section` nebo `view3d` (jeden pohled), odebere `organizer.removeView`.
 
 ## Související
 
