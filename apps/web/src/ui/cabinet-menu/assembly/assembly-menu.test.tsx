@@ -87,7 +87,7 @@ describe(`${M}: společné díly`, () => {
     const r = rig();
     const [, b, c] = r.lower as [Id, Id, Id];
     r.show('nic', 'pridat', 'spolecne');
-    r.click('cm-fn-sSokl');
+    r.click('asm-span-range', 'cm-fn-sSokl');
     expect(r.ids()).toContain('cm-tool');
     r.click('cm-fn-sSokl');
     expect(r.ids()).not.toContain('cm-tool');
@@ -98,10 +98,10 @@ describe(`${M}: společné díly`, () => {
     expect(made.shared).toMatchObject({ kind: 'plinth', from: b, to: c });
   });
 
-  it(`${M}: Přes celou řadu a přes vybrané kusy; konec soklu má Rovný a Vratka`, () => {
+  it(`${M}: Přes celou sestavu z rozdělaného rozsahu; konec soklu má Rovný a Vratka`, () => {
     const r = rig();
     r.show('nic', 'pridat', 'spolecne');
-    r.click('cm-fn-sKryci', 'cm-range-all');
+    r.click('asm-span-range', 'cm-fn-sKryci', 'cm-range-all');
     expect(asmKind(r.s, r.a())).toBe('spolecny');
     r.fill('shared-overhang', 25);
     const top = must(r.s.model.cabinets[assemblyPick(r.id) ?? '']);

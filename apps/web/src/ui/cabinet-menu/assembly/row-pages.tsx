@@ -1,8 +1,10 @@
-// Kusy sestavy: seznam v pořadí řady (klik vybere, Ctrl / Shift přidá, dvojklik otevře, křížek vyjme) a stránky přidání –
+// Kusy sestavy: seznam v pořadí řady (klik vybere, Ctrl / Shift nebo zaškrtnutí přidá, dvojklik otevře, křížek vyjme), pod
+// ním pole vybraného kusu nebo co natáhnout přes víc kusů, a stránky přidání –
 // nová skříňka do řady, skříň z půdorysu, připojení jiné sestavy.
 import { joinCandidates, orderedMembers, type Cabinet, type Id } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import { useState } from 'preact/hooks';
+import { asmKind } from '../../../session/assembly-menu.ts';
 import { startAdding } from '../../../session/assembly-add.ts';
 import {
   assemblyPicks,
@@ -12,10 +14,11 @@ import {
 } from '../../../session/assembly-editor.ts';
 import { Num } from '../../cabinet-panel/fields.tsx';
 import { Act, Grid, Note, Row, Section, Tabs, Tile } from '../parts.tsx';
-import type { AsmSub } from './catalog.ts';
+import { ASM_OFFERS, type AsmSub } from './catalog.ts';
 import { AsmNewPart } from './look-pages.tsx';
 import { markIn, piecePic, pieceSize } from './names.ts';
 import { AsmTiles, ItemRow, type AsmCtx } from './parts.tsx';
+import { SetPiece } from './set-piece.tsx';
 import { pickedPieces } from './targets.ts';
 
 type Page = ComponentType<{ x: AsmCtx }>;
@@ -40,9 +43,19 @@ function PieceRow({ x: { s, a }, c }: { x: AsmCtx; c: Cabinet }) {
           : setAssemblyPick(s, a.id, on ? null : c.id)
       }
       piece={c.id}
+      check={{ testid: `asm-check-${mark}`, run: () => toggleAssemblyPick(s, a.id, c.id) }}
       drop={{ label: 'Vyjmout ze sestavy', run: drop }}
     />
   );
+}
+
+/** Pod seznamem: pole jediného vybraného kusu, u víc kusů co přes ně natáhnout. */
+function PickedPieces({ x }: { x: AsmCtx }) {
+  const { s, a } = x;
+  const kind = asmKind(s, a);
+  if (kind === 'vice') return <AsmTiles x={x} title={ASM_OFFERS.vice.title} ids={ASM_OFFERS.vice.fns} />;
+  const c = kind === 'kus' && s.model.cabinets[assemblyPicks(a.id)[0] ?? ''];
+  return c ? <SetPiece key={c.id} x={x} c={c} /> : null;
 }
 
 export const PiecesPage: Page = ({ x }) => (
@@ -53,7 +66,8 @@ export const PiecesPage: Page = ({ x }) => (
         <PieceRow key={c.id} x={x} c={c} />
       ))}
     </Section>
-    <Note>Klik kus vybere: v Nastavit ho posunete doleva nebo doprava. Dvojklik ho otevře.</Note>
+    <Note>Zaškrtnutím nebo s Ctrl vyberete víc kusů. Dvojklik kus otevře.</Note>
+    <PickedPieces x={x} />
   </>
 );
 

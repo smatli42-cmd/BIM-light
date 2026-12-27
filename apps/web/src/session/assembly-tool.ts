@@ -40,6 +40,15 @@ export function asmToolHint(aId: Id): string | null {
   return t.first ? 'Teď klikněte na poslední kus.' : 'Klikněte na první kus, potom na poslední.';
 }
 
+/** Sestava, ve které má příští společný díl vést od kusu do kusu; jinak jde hned přes celou sestavu nebo výběr. */
+let span: Id | null = null;
+export const spanByPieces = (aId: Id): boolean => span === aId;
+export function setSpanByPieces(s: Session, aId: Id, on: boolean) {
+  span = on ? aId : null;
+  if (!on && asmToolOf(aId)?.kind === 'range') tool = null;
+  s.changed();
+}
+
 export function setAsmTool(s: Session, next: AsmTool | null) {
   tool = next;
   s.changed();
@@ -47,6 +56,7 @@ export function setAsmTool(s: Session, next: AsmTool | null) {
 
 /** Zahodí nástroj bez překreslení (zavřený editor). */
 export function dropAsmTool(aId: Id) {
+  if (span === aId) span = null;
   if (tool?.aId === aId) tool = null;
 }
 
@@ -109,6 +119,7 @@ export function rangeClick(s: Session, aId: Id, id: Id | null): Id | null | unde
     return id;
   }
   tool = null;
+  span = null; // volba platí pro jeden díl
   return addShared(s, a, t.part, first ? [first, id] : [id]) ?? id;
 }
 

@@ -84,9 +84,21 @@ export function ItemRow(p: {
   /** Kus sestavy: dvojklik na řádek ho otevře (AssemblyMenu). */
   piece?: Id;
   drop?: { readonly label: string; readonly run: () => void };
+  /** Zaškrtávací pole vlevo: přidá řádek k výběru nebo ho ubere bez klávesy. */
+  check?: { readonly testid: string; readonly run: () => void };
 }) {
   return (
     <div class="cm-polozka">
+      {p.check && (
+        <input
+          type="checkbox"
+          data-testid={p.check.testid}
+          aria-label={`Vybrat i ${p.name}`}
+          title="Přidat k výběru"
+          checked={p.on}
+          onClick={p.check.run}
+        />
+      )}
       <button
         type="button"
         class="cp-b cm-rad"

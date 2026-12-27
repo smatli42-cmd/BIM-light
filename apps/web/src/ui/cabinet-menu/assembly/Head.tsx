@@ -11,6 +11,7 @@ import {
   asmToolHint,
   asmToolOf,
   setAsmTool,
+  setSpanByPieces,
   stopAsmTool,
 } from '../../../session/assembly-tool.ts';
 import { placeToolOf } from '../../../session/item-place-tool.ts';
@@ -140,7 +141,7 @@ export function AsmToolStrip({ x }: { x: AsmCtx }) {
   const t = asmToolOf(a.id);
   const all = () => {
     if (t?.kind !== 'range') return;
-    setAsmTool(s, null);
+    setSpanByPieces(s, a.id, false);
     const made = addShared(s, a, t.part);
     if (made) setAssemblyPick(s, a.id, made);
   };
@@ -155,7 +156,7 @@ export function AsmToolStrip({ x }: { x: AsmCtx }) {
       {t?.kind === 'range' && t.part !== 'sideCover' && (
         <div class="cm-tlac">
           <Act testid="cm-range-all" run={all}>
-            Přes celou řadu
+            Přes celou sestavu
           </Act>
         </div>
       )}

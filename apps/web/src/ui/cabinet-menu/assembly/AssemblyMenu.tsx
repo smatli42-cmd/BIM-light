@@ -3,7 +3,7 @@
 import type { FurnitureAssembly, Id } from '@bim-light/core';
 import { useRef } from 'preact/hooks';
 import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../../session/assembly-editor.ts';
-import { asmKind, asmMenuOf, openAsmPage } from '../../../session/assembly-menu.ts';
+import { asmKind, asmMenuOf, isAsmList, openAsmPage } from '../../../session/assembly-menu.ts';
 import { editFurniturePart, softItem, softPiece } from '../../../session/assembly-soft.ts';
 import type { Session } from '../../../session/session.ts';
 import { useWide } from '../../cabinet-panel/use-wide.ts';
@@ -148,7 +148,7 @@ function Nav({ x }: { x: AsmCtx }) {
   );
 }
 
-/** Dvojklik na kus v seznamu ho otevře. První klik kus vybere a seznam zmizí, druhý proto chytí celý panel. */
+/** Dvojklik na kus v seznamu ho otevře. První klik kus vybere a panel se překreslí, druhý proto chytí celý panel. */
 function usePieceOpen(s: Session) {
   const last = useRef<Id | null>(null);
   return (e: MouseEvent) => {
@@ -179,8 +179,12 @@ export function AssemblyMenu({ s, a }: { s: Session; a: FurnitureAssembly }) {
       <AsmToolStrip x={x} />
       <div class="cm-cols">
         {wide && <Nav x={x} />}
-        {/* Nová stránka začíná nahoře, překreslení téže stránky posun nechá. */}
-        <div class="cm-in" key={`${m.tab}/${m.page}/${pickKey(x)}`} data-testid="cm-page">
+        {/* Nová stránka začíná nahoře, překreslení téže stránky a výběr v seznamu posun nechá. */}
+        <div
+          class="cm-in"
+          key={`${m.tab}/${m.page}/${isAsmList(m.page) ? '' : pickKey(x)}`}
+          data-testid="cm-page"
+        >
           {m.tab === 'pridat' ? <AsmAddTab x={x} /> : <SetTab x={x} />}
         </div>
       </div>

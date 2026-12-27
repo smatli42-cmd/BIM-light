@@ -4,6 +4,12 @@
   align-items: center;
   border-radius: var(--r-sm);
 }
+.cm-polozka > input[type='checkbox'] {
+  flex: none;
+  width: 1.42rem;
+  height: 1.42rem;
+  margin: 0 0.2rem 0 0.3rem;
+}
 .cm-polozka > .cm-rad {
   flex: 1;
   min-width: 0;

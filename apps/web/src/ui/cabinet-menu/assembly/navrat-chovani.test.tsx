@@ -1,0 +1,151 @@
+// Návrat chování editoru sestavy, které zmizelo se starým panelem a paletou (pokyn uživatele 2026-12-27): výběr víc kusů
+// ze seznamu, společný díl hned přes celou sestavu, výřez desky s náhledem, přidání kusu z lišty a spoje po výběru desky.
+import type { Id } from '@bim-light/core';
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { describe, expect, it } from 'vitest';
+import { assemblyPick, assemblyPicks, setAssemblyPick } from '../../../session/assembly-editor.ts';
+import { asmMenuOf, closeAsmPage } from '../../../session/assembly-menu.ts';
+import { asmToolHint, asmToolOf } from '../../../session/assembly-tool.ts';
+import { asmRig } from '../../../testing/asm-rig.tsx';
+import { byId, El, fire, ids, installDom, must } from '../../../testing/tiny-dom.ts';
+
+installDom();
+const { AssemblyMenu } = await import('./AssemblyMenu.tsx');
+const { AsmPalette } = await import('./AsmPalette.tsx');
+const N = (n: number) => `pokyn uživatele 2026-12-27 / návrat chování ${n}`;
+const rig = () => asmRig(AssemblyMenu);
+type Rig = ReturnType<typeof rig>;
+
+const rows = (r: Rig) => r.ids().filter((t) => t.startsWith('asm-row-') && !t.endsWith('-x'));
+const checks = (r: Rig) => r.ids().filter((t) => t.startsWith('asm-check-'));
+/** Klik na n-tý řádek nebo zaškrtávací pole; stejné skříňky mají stejné označení, proto pořadí. */
+const nth = (r: Rig, what: 'asm-row-' | 'asm-check-', i: number, more: object = {}) => {
+  const all = (n: El): El[] => [
+    ...((n.getAttribute?.('data-testid') ?? '').startsWith(what) &&
+    !n.getAttribute('data-testid')?.endsWith('-x')
+      ? [n]
+      : []),
+    ...((n.childNodes ?? []) as El[]).flatMap(all),
+  ];
+  act(() => fire(must(all(r.root)[i]), 'click', { ...more }));
+  r.draw();
+};
+const steps = (r: Rig, run: () => void) => {
+  const was = r.s.editor.mark().seq;
+  run();
+  return r.s.editor.mark().seq - was;
+};
+/** Úzká paleta vedle panelu. */
+const palette = (r: Rig) => {
+  const root = new El('div');
+  const draw = () => act(() => render(<AsmPalette s={r.s} a={r.a()} />, root as never));
+  draw();
+  return {
+    ids: () => ids(root),
+    click(testid: string) {
+      act(() => fire(byId(root, testid), 'click'));
+      draw();
+      r.draw();
+    },
+  };
+};
+
+describe(N(1), () => {
+  it(`${N(1)}: seznam kusů po kliku zůstane, Ctrl a Shift + klik přidají další kusy`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'kusy');
+    const list = rows(r);
+    nth(r, 'asm-row-', 0);
+    expect(rows(r)).toEqual(list);
+    nth(r, 'asm-row-', 1, { ctrlKey: true });
+    nth(r, 'asm-row-', 2, { shiftKey: true });
+    expect(rows(r)).toEqual(list);
+    expect(assemblyPicks(r.id)).toHaveLength(3);
+    nth(r, 'asm-row-', 1, { ctrlKey: true });
+    expect(assemblyPicks(r.id)).toHaveLength(2);
+  });
+
+  it(`${N(1)}: pod seznamem jsou hned pole vybraného kusu, při víc kusech co přes ně natáhnout`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'kusy');
+    nth(r, 'asm-row-', 0);
+    expect(r.ids()).toEqual(expect.arrayContaining(['asm-piece-width', 'asm-move-right']));
+    nth(r, 'asm-check-', 1);
+    expect(r.ids()).not.toContain('asm-piece-width');
+    expect(r.ids()).toEqual(expect.arrayContaining(['cm-fn-sKryci', 'cm-fn-pracDeska']));
+  });
+
+  it(`${N(1)}: bez klávesy kusy vybírá zaškrtávací pole; Esc výběr zruší a seznam nechá`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'kusy');
+    expect(checks(r)).toHaveLength(rows(r).length);
+    [0, 1, 2].forEach((i) => nth(r, 'asm-check-', i));
+    expect(assemblyPicks(r.id)).toHaveLength(3);
+    nth(r, 'asm-check-', 1);
+    expect(assemblyPicks(r.id)).toHaveLength(2);
+    expect(closeAsmPage(r.s, r.a())).toBe(false);
+    setAssemblyPick(r.s, r.id, null);
+    r.draw();
+    expect(asmMenuOf(r.s, r.a()).page).toBe('kusy');
+    expect(closeAsmPage(r.s, r.a())).toBe(true);
+  });
+
+  it(`${N(1)}: seznam společných dílů po kliku zůstane a pod ním jsou pole dílu`, () => {
+    const r = rig();
+    r.pick('sokl');
+    r.show('nic', 'pridat', 'spolecne');
+    const list = rows(r);
+    expect(list.length).toBeGreaterThan(0);
+    nth(r, 'asm-row-', 0);
+    expect(rows(r)).toEqual(list);
+    expect(r.ids()).toContain('shared-from');
+  });
+});
+
+describe(N(2), () => {
+  const shared = (r: Rig) => r.s.model.cabinets[assemblyPick(r.id) ?? '']?.shared;
+
+  it(`${N(2)}: společný díl bez výběru jde hned přes celou sestavu, jedním krokem Zpět, a je vybraný`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'spolecne');
+    expect(steps(r, () => r.click('cm-fn-sKryci'))).toBe(1);
+    expect(asmToolOf(r.id)).toBeNull();
+    expect(shared(r)).toMatchObject({ kind: 'topCover' });
+    expect(shared(r)?.from).toBeUndefined();
+  });
+
+  it(`${N(2)}: s vybranými kusy jde přes ně`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'kusy');
+    const [, b, c] = r.lower as [Id, Id, Id];
+    setAssemblyPick(r.s, r.id, b);
+    r.draw();
+    nth(r, 'asm-check-', 2);
+    expect(steps(r, () => r.click('cm-fn-sSokl'))).toBe(1);
+    expect(shared(r)).toMatchObject({ kind: 'plinth', from: b, to: c });
+  });
+
+  it(`${N(2)}: rozsah Od kusu do kusu je volba nad obrázky a platí pro jeden díl`, () => {
+    const r = rig();
+    r.show('nic', 'pridat', 'spolecne');
+    r.click('asm-span-range', 'cm-fn-sSokl');
+    expect(asmToolHint(r.id)).toContain('první kus');
+    const [, b, c] = r.lower as [Id, Id, Id];
+    setAssemblyPick(r.s, r.id, b);
+    expect(steps(r, () => setAssemblyPick(r.s, r.id, c))).toBe(1);
+    expect(shared(r)).toMatchObject({ from: b, to: c });
+    r.show('nic', 'pridat', 'spolecne');
+    r.click('cm-fn-sLista');
+    expect(asmToolOf(r.id)).toBeNull();
+    expect(shared(r)).toMatchObject({ kind: 'strip' });
+  });
+
+  it(`${N(2)}: z rychlé lišty jsou druhy společných dílů na dva kliky`, () => {
+    const r = rig();
+    r.show('nic', 'nastavit');
+    palette(r).click('cm-pal-spolecne');
+    r.click('cm-fn-sZada');
+    expect(shared(r)).toMatchObject({ kind: 'backCover' });
+  });
+});

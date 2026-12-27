@@ -111,6 +111,15 @@ def('sZada', () => {
     q.box(0, 62, 0, 168, 7, 106, 'n') + [0, 56, 112].map((x) => q.box(x, 0, 12, 56, 60, 74, 'g')).join('')
   );
 });
+/** Skupina společných dílů v liště: krycí deska i sokl najednou. */
+def('spolecne', () => {
+  const q = oblique(6, 53, 0.32);
+  return (
+    q.box(3, 5, 0, 162, 55, 12, 'n') +
+    [0, 56, 112].map((x) => q.box(x, 0, 12, 56, 60, 74, 'g')).join('') +
+    q.box(0, 0, 86, 168, 60, 8, 'n')
+  );
+});
 def('sLista', () => {
   const q = oblique(6, 40, 0.32);
   return [0, 56, 112].map((x) => q.box(x, 0, 6, 56, 36, 78, 'g')).join('') + q.box(0, 0, -4, 168, 5, 10, 'n');

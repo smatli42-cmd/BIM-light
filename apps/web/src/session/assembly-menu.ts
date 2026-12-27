@@ -36,8 +36,11 @@ export function asmKind(s: Session, a: FurnitureAssembly): AsmKind | null {
   return c ? (c.shared ? 'spolecny' : 'kus') : null;
 }
 
-/** Stránky, které výběr jen zpřesní: spotřebič jde do kliknuté skříňky, vzhled a úchytky na vybrané kusy, díl se vymění. */
+/** Stránky, které výběr jen zpřesní: seznam kusů a společné díly čekají na další kus, spotřebič jde do kliknuté skříňky,
+ *  vzhled a úchytky na vybrané kusy, díl se vymění. */
 const KEEP: Readonly<Record<string, readonly (AsmKind | null)[]>> = {
+  kusy: ['kus', 'vice', null],
+  spolecne: ['kus', 'vice', null],
   vestavby: ['kus'],
   vzhled: ['kus', 'vice', null],
   uchytky: ['kus', 'vice', null],
@@ -75,9 +78,13 @@ export const setAsmQuery = (s: Session, a: FurnitureAssembly, query: string) => 
 export const openAsmPage = (s: Session, a: FurnitureAssembly, page: string | null, tab?: MenuTab) =>
   patch(s, a, { page, query: '', ...(tab && { tab }) });
 
-/** Esc: zavře stránku; vrací, jestli nějaká byla. */
+/** Stránka se seznamem, ze kterého se vybírá: výběr na ní nic nezavře ani neposune. */
+export const isAsmList = (page: string | null) => page === 'kusy' || page === 'spolecne';
+
+/** Esc: zavře stránku; vrací, jestli nějaká byla. Na seznamu nejdřív zmizí výběr. */
 export function closeAsmPage(s: Session, a: FurnitureAssembly): boolean {
-  if (!states.get(a.id)?.page) return false;
+  const page = states.get(a.id)?.page;
+  if (!page || (isAsmList(page) && assemblyPicks(a.id).length)) return false;
   openAsmPage(s, a, null);
   return true;
 }

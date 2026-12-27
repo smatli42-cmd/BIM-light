@@ -72,10 +72,7 @@ export const ASM_GROUPS: Readonly<Record<AsmGroup, Group>> = {
   spolecne: g(
     'Společné díly',
     'sKryci',
-    [
-      'Ukažte první a poslední kus',
-      ['sKryci', 'sSokl', 'sBok', 'sZada', 'sLista', 'sedak', 'operak', 'vlastniS'],
-    ],
+    ['Klik díl vloží', ['sKryci', 'sSokl', 'sBok', 'sZada', 'sLista', 'sedak', 'operak', 'vlastniS']],
     ['Do mezery mezi kusy', ['sedakMezi', 'operakMezi']],
   ),
   pracdeska: g(
@@ -175,8 +172,10 @@ export const ASM_OFFERS: Readonly<
   dil: { title: 'K dílu', fns: [], groups: [] },
 };
 
-/** Zkratky úzké palety (maketa PAL.sestava). */
-export const ASM_SHORTCUTS: readonly AsmFn[] = ['pridatKus', 'sKryci', 'pracDeska', 'varna', 'drez', 'kota'];
+/** Zkratky úzké palety (maketa PAL.sestava) a z dřívější palety Přidat kus a Společný díl (pokyn 2026-12-27). */
+export const ASM_SHORTCUTS: readonly (AsmFn | 'spolecne')[] = [
+  ...(['pridatKus', 'existS', 'sKryci', 'spolecne', 'pracDeska', 'varna', 'drez', 'kota'] as const),
+];
 
 /** Běžná slova pro hledání. */
 export const ASM_WORDS: Readonly<Partial<Record<AsmFn, string>>> = {

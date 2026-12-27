@@ -23,6 +23,7 @@ import {
   asmToolOf,
   placeInSlot,
   setAsmTool,
+  spanByPieces,
   stopAsmTool,
 } from '../../../session/assembly-tool.ts';
 import { stopAdding } from '../../../session/assembly-add.ts';
@@ -74,18 +75,18 @@ export function runFn(x: Asm, id: AsmFn) {
 export const pickedPieces = ({ a }: Asm): Id[] =>
   assemblyPicks(a.id).filter((id) => a.memberIds.includes(id));
 
-/** Společný díl: přes vybrané kusy hned, jinak nástroj „první a poslední kus“; druhý klik na dlaždici ho odloží. */
+/** Společný díl hned přes vybrané kusy, bez výběru přes celou sestavu; s volbou Od kusu do kusu nástroj „první a poslední
+ *  kus“, druhý klik na dlaždici ho odloží. */
 const shared = (tile: AsmFn, part: SharedPartKind): AsmTarget => ({
   tool: true,
   on: ({ a }) => asmToolOf(a.id)?.tile === tile,
   run: (x) => {
     const { s, a } = x;
-    const ids = pickedPieces(x);
-    if (!ids.length) {
+    if (spanByPieces(a.id)) {
       setAssemblyPick(s, a.id, null);
       return setAsmTool(s, { kind: 'range', aId: a.id, tile, part, first: null });
     }
-    const made = addShared(s, a, part, ids);
+    const made = addShared(s, a, part, pickedPieces(x));
     if (made) setAssemblyPick(s, a.id, made);
   },
 });
