@@ -56,6 +56,11 @@ export function refLabel(s: Session, ref: LevelDimension['ref']): string {
   if (ref.kind === 'ground') return 'rostlý terén v místě kóty';
   if (ref.kind === 'terrainMark')
     return `${ref.which === 'ut' ? 'upravený' : 'rostlý'} terén – kóta terénu z půdorysu`;
+  if (ref.kind === 'ceiling')
+    return (
+      { floor: 'podlaha pod podhledem', structure: 'strop nad podhledem' }[ref.level] ?? 'spodní líc podhledu'
+    );
+  if (ref.kind === 'ceilingDetail') return 'kaslík podhledu';
   if (ref.kind === 'storey') return `úroveň podlaží ${s.model.storeys[ref.storeyId]?.name ?? '?'}`;
   if (ref.kind === 'draft') return `bod ${ref.vertex + 1} – 2D kresba`;
   if (ref.kind === 'opening')

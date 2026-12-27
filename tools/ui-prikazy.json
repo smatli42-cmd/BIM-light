@@ -150,6 +150,7 @@
   "ceiling.addLevel",
   "ceiling.create",
   "ceiling.createIsland",
+  "ceiling.createSheet",
   "ceiling.delete",
   "ceiling.deleteLevel",
   "ceiling.moveLevel",

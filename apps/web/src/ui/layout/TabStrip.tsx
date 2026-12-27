@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { sameTab, tabKey, type ViewTab } from '../../session/tabs.ts';
 import { canStack, toggleTwoWindows } from '../../session/ceiling-view.ts';
+import { canMakeCeilingSheet, ceilingSheetOf, openCeilingSheet } from '../../session/ceiling-sheet.ts';
 import { isStacked } from '../../session/windows.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { shownView, windowSection } from '../../session/section-windows.ts';
@@ -171,6 +172,27 @@ function TwoWindows({ s }: { s: Session }) {
   );
 }
 
+/** Výkres podhledů (P6): založí list z pohledu na strop, hotový jen otevře. */
+function CeilingSheet({ s }: { s: Session }) {
+  if (!canMakeCeilingSheet(s)) return null;
+  const done = !!ceilingSheetOf(s);
+  return (
+    <button
+      type="button"
+      class="btn lt-two"
+      data-testid="ceiling-sheet"
+      title={
+        done
+          ? 'Otevře list, který z tohoto pohledu už vznikl'
+          : 'Založí list A3: půdorys 1 : 50, řez, detaily kaslíků, legenda a výpis'
+      }
+      onClick={() => openCeilingSheet(s)}
+    >
+      Výkres na list
+    </button>
+  );
+}
+
 export function TabStrip({ s }: { s: Session }) {
   useSession(s);
   const area = useRef<HTMLDivElement>(null);
@@ -211,6 +233,7 @@ export function TabStrip({ s }: { s: Session }) {
           </>
         ))}
       </div>
+      <CeilingSheet s={s} />
       <TwoWindows s={s} />
       <AllTabs s={s} groups={groups} hidden={hidden} />
       <IconButton

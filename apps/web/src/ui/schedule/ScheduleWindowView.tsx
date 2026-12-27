@@ -36,7 +36,7 @@ function toSheets(s: Session, def: ScheduleDef) {
 function Actions({ s, def, exportCsv }: { s: Session; def: ScheduleDef; exportCsv: () => void }) {
   return (
     <>
-      {def.source !== 'site-legend' && (
+      {def.source !== 'site-legend' && def.source !== 'ceiling-legend' && (
         <button
           data-testid="schedule-to-sheet"
           title="Založí výkres s výkazem; dlouhý výkaz rozdělí do sloupců a na další listy"

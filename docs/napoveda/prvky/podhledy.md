@@ -64,6 +64,24 @@ kaslíků, LED pásky, záclony a rastr kazet; nábytek v něm není. Do úzké 
 
 V něm jeden klik do plochy otevře úroveň a klik na čáru hranu.
 
+## Výkres na list
+
+<!-- přepínač podhledy-vykres -->
+
+1. Otevři **pohled na strop** (*Obsah*, pohled *Podhledy*).
+2. Vpravo nahoře klikni na **Výkres na list**. Otevře se hotový list A3 s razítkem: půdorys podhledů 1 : 50 s kótami, řez,
+   detaily použitých kaslíků 1 : 10, legenda a výpis.
+3. Vytiskni ho nebo ulož do PDF jako každý jiný list.
+
+Druhý klik na tlačítko otevře tentýž list. Jedno Zpět ho celý odebere. Když se na A3 nevejde, program vezme větší papír,
+teprve potom měřítko 1 : 100, a napíše to.
+
+- **Změna podhledu** se na listu projeví hned: kóty, detaily, legenda i výpis. Kresba, kterou na listu posuneš, zůstane, kde je.
+- **Kóta** jde vybrat, posunout i smazat v pohledu na strop. Smazaná se nevrátí. Přepsané číslo změní podhled.
+- **Detail** má každý druh kaslíku, který je v podhledu použitý. V půdorysu ho značí kroužek s D1, D2.
+
+Vyzkoušej to v ukázce [výkres na list](ukazka:podhledy-vykres).
+
 ## Vlastní obrys
 
 Když podhled nemá být v celé místnosti, přepni **Kam** na **Vlastní obrys**: obdélník, natočený obdélník, obrys po bodech
