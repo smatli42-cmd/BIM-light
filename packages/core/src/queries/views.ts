@@ -9,6 +9,7 @@ import {
   phaseFilterOf,
   styleOfView,
 } from '../view/effective.ts';
+import { viewFolderName } from '../view-folder/folders.ts';
 import { viewDiff } from '../view/diff.ts';
 import { defineQuery } from './types.ts';
 
@@ -33,7 +34,7 @@ export const viewInfo = defineQuery<{ viewId: string }, unknown>({
       modified: isViewModified(v) || viewDiff(d, v).length > 0,
       overrides: viewDiff(d, v).length,
       locked: v.locked === true,
-      folder: v.folder ?? null,
+      folder: viewFolderName(m, v.id) || null,
       ruleIds: v.local.ruleIds ?? [],
       detail: detailOf(d, v),
       scale: v.scale,

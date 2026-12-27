@@ -2,6 +2,7 @@
 // zámek, počet úprav) a výčet úprav jednoho pohledu proti stylu (štítek „upraveno oproti stylu“).
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
+import { viewFolderName } from '../view-folder/folders.ts';
 import { viewDiff } from '../view/diff.ts';
 import { viewSheets } from '../view/on-sheets.ts';
 import { sortedSavedViews } from '../view/working.ts';
@@ -25,7 +26,7 @@ export const viewList = defineQuery<{ styleId?: string }, unknown>({
       storeyName: m.storeys[v.storeyId]?.name ?? null,
       scale: v.scale,
       style: { id: v.styleId, name: d.styles[v.styleId]?.name ?? null },
-      folder: v.folder ?? null,
+      folder: viewFolderName(m, v.id) || null,
       locked: v.locked === true,
       overrides: viewDiff(d, v).length,
       rules: v.local.ruleIds?.length ?? 0,

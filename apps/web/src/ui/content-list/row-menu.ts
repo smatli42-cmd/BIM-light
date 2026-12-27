@@ -1,4 +1,4 @@
-// Nabídky ⋯ v seznamech Obsahu (navrh-obsah 2.6, maketa ovladani.js): řádek, výkres kusu a složka Pohledů.
+// Nabídky ⋯ v seznamech Obsahu (navrh-obsah 2.6, maketa ovladani.js): řádek a výkres kusu (složka Pohledů: folder-menu.ts).
 import {
   orderedFolders,
   pieceViewRows,
@@ -25,7 +25,8 @@ import {
   removeRow,
   sourceOf,
 } from './item-actions.ts';
-import { listUi, setDivision, type ListTab } from './list-state.ts';
+import { folderEntries, orderEntries, type Near } from './folder-menu.ts';
+import type { ListTab } from './list-state.ts';
 import type { MenuEntry } from './menu.tsx';
 import type { ListGroup, ListItem } from './types.ts';
 
@@ -42,6 +43,8 @@ export interface MenuCtx {
 /** Řádek navíc umí začít výběr víc řádků. */
 export interface RowMenuCtx extends MenuCtx {
   readonly pick: () => void;
+  /** Řádky hned nad a pod ním ve skupině. */
+  readonly near: Near<ListItem>;
 }
 
 /** Na nový výkres, na otevřený a pak výkresy po složkách. */
@@ -60,46 +63,6 @@ function sheetEntries(s: Session, put: (sheetId?: Id) => void): MenuEntry[] {
       return list.length ? [{ head: `${f.prefix} ${f.name}`.trim() }, ...rows(list)] : [];
     }),
     ...(loose.length ? [{ head: 'Výkresy bez složky' }, ...rows(loose)] : []),
-  ];
-}
-
-/** Složky uložených pohledů projektu. */
-const folderNames = (s: Session): string[] =>
-  [...new Set(Object.values(s.model.views).flatMap((v) => (v.saved && v.folder ? [v.folder] : [])))].sort(
-    (a, b) => a.localeCompare(b, 'cs', { numeric: true }),
-  );
-
-/** První volný název „Nová složka“. */
-export function freeFolder(s: Session): string {
-  const have = folderNames(s);
-  let name = 'Nová složka';
-  for (let i = 2; have.includes(name); i++) name = `Nová složka ${i}`;
-  return name;
-}
-
-/** Všechny uložené pohledy složky, i ty, které teď schová hledání nebo filtr. */
-export const folderViews = (s: Session, folder: string): Id[] =>
-  Object.values(s.model.views).flatMap((v) => (v.saved && (v.folder ?? '') === folder ? [v.id] : []));
-
-function folderEntries(c: MenuCtx, x: ListItem): MenuEntry[] {
-  const { s } = c;
-  const now = s.model.views[x.id]?.folder ?? '';
-  const move = (folder: string) => s.run('view.setFolder', { viewIds: [x.id], folder });
-  return [
-    ...folderNames(s).map((f) => ({ label: f, testid: `cl-folder-${f}`, on: f === now, run: () => move(f) })),
-    { label: 'Bez složky', testid: 'cl-folder-none', on: !now, run: () => move('') },
-    'line',
-    {
-      label: 'Nová složka',
-      testid: 'cl-folder-new',
-      run: () => {
-        const name = freeFolder(s);
-        if (!move(name).ok) return;
-        // Název se píše v hlavičce složky, ta je vidět jen při dělení podle složky.
-        if (listUi(s).by !== 'folder') setDivision(s, 'folder');
-        c.rename(`folder:${name}`);
-      },
-    },
   ];
 }
 
@@ -159,12 +122,13 @@ export function rowMenu(c: RowMenuCtx, x: ListItem): MenuEntry[] {
     { label: 'Otevřít', testid: 'cl-open', run: () => openRow(s, x) },
     ...(tab === 'project' ? viewsEntry(s, x) : sheetsOf(s, x)),
     { label: 'Umístit na výkres…', testid: 'cl-place', run: put },
-    ...(x.kind === 'view'
+    ...(tab === 'views'
       ? [
           {
             ...{ label: 'Přesunout do složky…', testid: 'cl-folder' },
-            run: () => c.submenu(folderEntries(c, x)),
+            run: () => c.submenu(folderEntries(s, x, c.rename)),
           },
+          ...orderEntries(s, x, c.near),
         ]
       : []),
     'line',
@@ -220,18 +184,5 @@ export function pieceMenu(c: MenuCtx, g: ListGroup, drawingId: Id): MenuEntry[] 
           },
         ]
       : []),
-  ];
-}
-
-/** Nabídka složky uložených pohledů. */
-export function folderMenu(c: MenuCtx, g: ListGroup): MenuEntry[] {
-  const viewIds = folderViews(c.s, g.folder ?? '');
-  return [
-    { label: 'Přejmenovat', testid: 'cl-folder-rename', run: () => c.rename(g.key) },
-    'line',
-    {
-      ...{ label: 'Zrušit složku, pohledy nechat', testid: 'cl-folder-drop', danger: true },
-      run: () => c.s.run('view.setFolder', { viewIds, folder: '' }),
-    },
   ];
 }

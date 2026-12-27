@@ -68,6 +68,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   drafts: ['2D kresba', '2D kresba'],
   sheets: ['Výkres', 'výkres'],
   sheetFolders: ['Složka výkresů', 'složka výkresů'],
+  viewFolders: ['Složka pohledů', 'složka pohledů'],
   pieceDrawings: ['Výkres kusu', 'výkres kusu'],
   titleBlocks: ['Razítko', 'razítko'],
   blocks: ['Blok 2D', 'blok 2D'],

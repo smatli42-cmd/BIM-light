@@ -6,6 +6,7 @@ import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { canRemove, openRow, removeRow, renameRow } from './item-actions.ts';
 import { canPick, type ListCtx } from './list-ctx.ts';
+import type { Near } from './folder-menu.ts';
 import { rowMenu } from './row-menu.ts';
 import { marked } from './search.ts';
 import type { ListItem, ViewFacts } from './types.ts';
@@ -126,9 +127,10 @@ interface RowProps {
   /** Místo v seznamu (rowAt); tentýž pohled může mít řádek ve dvou skupinách. */
   at: string;
   depth: number;
+  near: Near<ListItem>;
 }
 
-export function Row({ c, x, at, depth }: RowProps) {
+export function Row({ c, x, at, depth, near }: RowProps) {
   const { s, picking } = c;
   const open = x.key === c.openKey;
   const style = { '--cl-depth': depth };
@@ -138,7 +140,13 @@ export function Row({ c, x, at, depth }: RowProps) {
   const pick = () => c.startPicking(x, at);
   const menu = (anchor: HTMLElement) =>
     c.openMenu(anchor, x.full, (submenu) =>
-      rowMenu({ s, tab: c.tab, submenu, rename: (key) => c.setRenaming(key === x.key ? at : key), pick }, x),
+      rowMenu(
+        {
+          ...{ s, tab: c.tab, submenu, pick, near },
+          rename: (key) => c.setRenaming(key === x.key ? at : key),
+        },
+        x,
+      ),
     );
   const click = (e: MouseEvent) => {
     if (check) check.toggle(x, at, e.shiftKey);
@@ -149,6 +157,7 @@ export function Row({ c, x, at, depth }: RowProps) {
     <div
       class={`cl-row${open ? ' on' : ''}${picked ? ' picked' : ''}`}
       style={style}
+      draggable={c.drag !== null}
       data-testid={open && c.tab === 'views' ? 'view-row-open' : undefined}
       onContextMenu={(e) => {
         const more = e.currentTarget.querySelector<HTMLElement>('.cl-more');

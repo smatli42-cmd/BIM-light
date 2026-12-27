@@ -1,6 +1,6 @@
 // Uložený pohled v info boxu (navrh-obsah kap. 4): Nastavení pohledu a výčet úprav proti stylu
 // patří k otevřenému oknu, ne pod seznam v Obsahu. Sadu, měřítko, výšku řezu a fázi má skupina Pohled nad tím.
-import { orderedStyles, viewDiff, workingViewOf, type View } from '@bim-light/core';
+import { orderedStyles, viewDiff, viewFolderName, workingViewOf, type View } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { deleteView } from '../../session/view-actions.ts';
 import { ViewChanges } from '../content/ViewChanges.tsx';
@@ -17,7 +17,7 @@ function sourceName(s: Session, v: View): string {
 
 function Settings({ s, v }: { s: Session; v: View }) {
   const work = v.kind === 'site' ? null : workingViewOf(s.model, v.storeyId);
-  const folder = v.folder ?? '';
+  const folder = viewFolderName(s.model, v.id);
   return (
     <Group s={s} k="ulozeny" icon="settings" title="Nastavení pohledu" sum={folder || 'bez složky'}>
       <Row label="Název">

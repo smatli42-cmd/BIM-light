@@ -42,6 +42,7 @@ import type { SymbolCategory, SymbolInstance } from '../symbol/types.ts';
 import type { Stair, StairRules, StairType } from '../stair/types.ts';
 import type { Railing, RailingRules, RailingType } from '../railing/types.ts';
 import type { ProjectInfo } from '../project-info/types.ts';
+import type { ViewFolder } from '../view-folder/types.ts';
 import type { PieceDrawing } from '../piece-drawing/types.ts';
 import type { Sheet, SheetFolder, TitleBlock } from '../sheet/types.ts';
 import type { ProfileDef } from '../profile/types.ts';
@@ -56,7 +57,7 @@ import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 182;
+export const SCHEMA_VERSION = 183;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -300,6 +301,8 @@ export interface Model {
   readonly sheets: Readonly<Record<Id, Sheet>>;
   /** Složky výkresů = části dokumentace s předponou čísla (V2). */
   readonly sheetFolders: Readonly<Record<Id, SheetFolder>>;
+  /** Složky v Obsah › Pohledy s pořadím a pohledy všech druhů (view-folder/). */
+  readonly viewFolders: Readonly<Record<Id, ViewFolder>>;
   /** Výkresy jednoho kusu nábytku; jejich pohledy jsou v `sections` a `views3d` (piece-drawing/). */
   readonly pieceDrawings: Readonly<Record<Id, PieceDrawing>>;
   /** Vlastní razítka projektu (výkresy V3): rozměr a logo; kresba razítka = 2D kresba s vlastníkem razítko. */

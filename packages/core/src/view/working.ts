@@ -2,6 +2,7 @@
 // `saved: false` (jeden na podlaží), uložené pohledy jdou na výkresy.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { viewFolderName } from '../view-folder/folders.ts';
 import type { View } from './types.ts';
 import { uniqueName } from '../model/unique-name.ts';
 
@@ -16,7 +17,9 @@ export const savedViews = (m: Model, styleId?: Id): View[] =>
 /** Uložené pohledy seřazené podle složky a názvu (seznam Obsah › Pohledy, dotaz view.list). */
 export const sortedSavedViews = (m: Model, styleId?: Id): View[] =>
   savedViews(m, styleId).sort(
-    (a, b) => (a.folder ?? '').localeCompare(b.folder ?? '', 'cs') || a.name.localeCompare(b.name, 'cs'),
+    (a, b) =>
+      viewFolderName(m, a.id).localeCompare(viewFolderName(m, b.id), 'cs') ||
+      a.name.localeCompare(b.name, 'cs'),
   );
 
 /** Název, který v projektu ještě není („Půdorys 1.NP“, „Půdorys 1.NP (2)“…). */

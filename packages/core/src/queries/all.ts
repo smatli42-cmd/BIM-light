@@ -34,6 +34,7 @@ import { planSnapPoint, traceReference } from './trace.ts';
 import { viewInfo } from './views.ts';
 import { layersTree } from './layers-tree.ts';
 import { layerCombinationList } from './layer-combinations.ts';
+import { viewFolderList } from './view-folders.ts';
 import { viewDiffQuery, viewList } from './view-list.ts';
 import { styleParts } from './style-parts.ts';
 import { styleSummaryQuery } from './style-summary.ts';
@@ -336,6 +337,7 @@ export const CORE_QUERIES = [
   layersTree,
   layerCombinationList,
   viewList,
+  viewFolderList,
   viewDiffQuery,
   styleParts,
   styleSummaryQuery,

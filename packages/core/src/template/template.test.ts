@@ -42,7 +42,8 @@ describe('navrh-sablony-pohledy / část 4.1: obsah šablony', () => {
     expect(m.materials).toEqual(house.materials);
     expect(m.storeys).toEqual(house.storeys);
     expect(Object.keys(m.views)).toEqual(Object.keys(house.views));
-    expect(Object.values(m.views).some((v) => v.folder)).toBe(true);
+    expect(m.viewFolders).toEqual(house.viewFolders);
+    expect(Object.values(m.viewFolders).some((f) => f.items.length)).toBe(true);
   });
 
   it('pohledy nesou jen nastavení, ne odkazy na prvky', () => {

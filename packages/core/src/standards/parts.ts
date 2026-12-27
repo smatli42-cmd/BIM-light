@@ -104,6 +104,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   // Výkresy patří projektu; složky výkresů přinese šablona při vzniku projektu (převzetí až podle potřeby).
   'sheets',
   'sheetFolders',
+  // Složky pohledů drží pohledy projektu; do projektu je přinese šablona (template/strip.ts).
+  'viewFolders',
   // Výkres kusu patří ke kusu v projektu.
   'pieceDrawings',
   // Vlastní razítka mají kresbu ve 2D kresbě projektu – přenos do šablony / standardu až s V3+ (STAV-vykresy).

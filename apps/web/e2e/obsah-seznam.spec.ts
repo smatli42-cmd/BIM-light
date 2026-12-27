@@ -134,3 +134,76 @@ test(`${T} / 1: + založí pohled z okna, prázdný půdorys i situaci; nový n�
   await page.getByTestId('view-new-site').click();
   await expect.poll(async () => (await viewNames(page)).length).toBe(n + 1);
 });
+
+const folders = (page: Page) =>
+  page.evaluate(() =>
+    Object.values(window.__bim!.model().viewFolders)
+      .sort((a, b) => a.order - b.order)
+      .map((f) => `${f.name} ${f.items.length}`),
+  );
+/** Názvy řádků složky tak, jak jsou v seznamu. */
+const rowsIn = (page: Page, folder: string) =>
+  page
+    .locator('.cl-group', { has: page.getByTestId(`cl-toggle-${folder}`) })
+    .locator('.cl-open')
+    .evaluateAll((xs) => xs.map((x) => x.getAttribute('data-name')));
+const undo = (page: Page) => page.keyboard.press('Control+z');
+
+test(`${T} / OB3: tažením jde řez do složky půdorysů a na místo mezi nimi; vrátí Zpět`, async ({ page }) => {
+  await open(page);
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('cl-toggle-Řezy').click();
+  const cut = 'Řez A – schodištěm';
+  await row(page, cut).dragTo(page.getByTestId('cl-toggle-Bourací práce'));
+  expect(await folders(page)).toContain('Bourací práce 3');
+  await page.getByTestId('cl-toggle-Řezy').click();
+  await page.getByTestId('cl-toggle-Bourací práce').click();
+  expect((await rowsIn(page, 'Bourací práce')).at(-1)).toBe(cut);
+  // Horní polovina prvního řádku = před něj.
+  const first = 'Půdorys 1.NP – bourané příčky, otvory a nové překlady';
+  await row(page, cut).dragTo(row(page, first), { targetPosition: { x: 60, y: 4 } });
+  expect((await rowsIn(page, 'Bourací práce')).slice(0, 2)).toEqual([cut, first]);
+  await expect(page.locator('[data-drop]')).toHaveCount(0);
+  await undo(page);
+  expect((await rowsIn(page, 'Bourací práce')).at(-1)).toBe(cut);
+  await undo(page);
+  expect(await folders(page)).toContain('Bourací práce 2');
+});
+
+test(`${T} / OB3: složky jde přetáhnout mezi sebou, pořadí a prázdná složka přežijí uložení`, async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('ct-views').click();
+  await page
+    .getByTestId('cl-toggle-Nábytek')
+    .dragTo(page.getByTestId('cl-toggle-Situace'), { targetPosition: { x: 60, y: 3 } });
+  expect((await folders(page))[0]).toBe('Nábytek 11');
+  await page.getByTestId('view-new').click();
+  await page.getByTestId('view-new-folder').click();
+  await page.getByTestId('cl-rename-group').fill('Statika');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cl-toggle-Statika')).toBeInViewport();
+  expect((await folders(page)).at(-1)).toBe('Statika 0');
+  // Tažení složky na sebe nebo pohledu na jeho vlastní místo krok Zpět nezaloží.
+  await page.getByTestId('cl-toggle-Situace').click();
+  const site = 'Koordinační situace – sítě, přípojky a zpevněné plochy';
+  await row(page, site).dragTo(row(page, site), { targetPosition: { x: 60, y: 4 } });
+  await undo(page);
+  await undo(page);
+  expect((await folders(page)).at(-1)).toBe('Pro stavební úřad 0');
+});
+
+test(`${T} / OB3: vybrané pohledy táhnu do složky najednou`, async ({ page }) => {
+  await open(page);
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('cl-toggle-Elektro').click();
+  await page.getByTestId('cl-pick-mode').click();
+  for (const i of [0, 2]) await page.getByTestId('view-check').nth(i).click();
+  await page.locator('.cl-row.picked').first().dragTo(page.getByTestId('cl-toggle-Pohledy'));
+  const now = await folders(page);
+  expect(now).toContain('Elektro 2');
+  expect(now).toContain('Pohledy 6');
+  await undo(page);
+  expect(await folders(page)).toContain('Elektro 4');
+});

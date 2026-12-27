@@ -1,4 +1,5 @@
 // Jeden seznam Obsahu (Projekt nebo Pohledy): lišta, posuvné skupiny a patička (maketa seznam()).
+import type { Id } from '@bim-light/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import type { Session } from '../../session/session.ts';
@@ -7,6 +8,7 @@ import { restoreElevations } from './item-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { NewSchedule } from './Bar.tsx';
 import { OpenFooter, PickFooter } from './Footer.tsx';
+import { nearOf } from './folder-menu.ts';
 import { Group } from './Group.tsx';
 import { canPick, type ListCtx } from './list-ctx.ts';
 import { isOpen, listUi, scopeOf, setOpen, type ListTab } from './list-state.ts';
@@ -85,6 +87,10 @@ function useRenaming(box: { readonly current: HTMLElement | null }) {
   return { renaming, setRenaming };
 }
 
+/** Vybrané řádky v pořadí seznamu. */
+const pickedRows = (groups: readonly ListGroup[], ids: readonly Id[]) =>
+  groups.flatMap((g) => g.items.filter((x) => ids.includes(x.id)));
+
 export function ListPanel(p: PanelProps) {
   const { s, tab, query, setQuery, setTab } = p;
   const [filter, setFilter] = useState(NO_FILTER);
@@ -120,9 +126,15 @@ export function ListPanel(p: PanelProps) {
     if (!expand(tab) && expand(other)) setTab(other);
     center();
   };
+  const folders = l.shown.filter((g) => g.folder);
+  const drag: ListCtx['drag'] =
+    tab === 'views' && listUi(s).by === 'folder'
+      ? { s, last: folders.at(-1)?.folder, picked: pickedRows(l.shown, pick.picking ? pick.ids : []) }
+      : null;
   const c: ListCtx = {
     ...{ s, tab, query, renaming, setRenaming, openKey: open.key, openName: open.name },
     ...{ scope: l.scope, defaults: l.defaults, picking: pick.picking, startPicking: pick.start },
+    drag,
     openMenu: (anchor, label, items) => {
       const submenu = (sub: readonly MenuEntry[]) => p.openMenu({ anchor, label, items: sub }, false);
       p.openMenu({ anchor, label, items: items(submenu) }, true);
@@ -131,7 +143,10 @@ export function ListPanel(p: PanelProps) {
   const toTop = () => box.current?.scrollTo?.({ top: 0 });
   // Dlouhý seznam se nevykresluje znovu při každém pohybu ve výkresu, jen když se změní, co ukazuje.
   const body = useMemo(
-    () => l.shown.map((g) => <Group key={g.key} c={c} g={g} action={headAction(c, g)} />),
+    () =>
+      l.shown.map((g) => (
+        <Group key={g.key} c={c} g={g} action={headAction(c, g)} near={nearOf(folders, folders.indexOf(g))} />
+      )),
     [
       l.shown,
       l.defaults,

@@ -127,7 +127,7 @@ export function filterEntries(s: Session, p: FilterMenu): MenuEntry[] {
 }
 
 /** Nabídka + v Pohledech. */
-export const newEntries = (s: Session, blank: () => void): MenuEntry[] => [
+export const newEntries = (s: Session, blank: () => void, folder: () => void): MenuEntry[] => [
   {
     ...{ label: 'Nový pohled z okna', testid: 'view-new-from-window' },
     title: 'Kopie toho, co ukazuje okno (podlaží, styl, měřítko, úpravy; ze 3D i kamera); hned se otevře',
@@ -139,6 +139,8 @@ export const newEntries = (s: Session, blank: () => void): MenuEntry[] => [
     title: 'Pohled shora, sever nahoře; parcely a letecký snímek přidáš v info boxu',
     run: () => newSite(s),
   },
+  'line',
+  { label: 'Nová složka', testid: 'view-new-folder', run: folder },
 ];
 
 /** + u Výkazů: zdroj nového výkazu. */

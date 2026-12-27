@@ -101,4 +101,35 @@ describe('AI scénář: uložené pohledy (SP2)', () => {
     expect(g(b1, v1).effect.lineColor).toBe(RED);
     expect(list().find((r) => r.id === v2)?.rules).toBe(0);
   });
+
+  it('navrh-obsah / OB3: AI složí půdorys, řez a 3D do jedné složky, změní pořadí, složku přesune a zruší', () => {
+    const c = start();
+    const [plan] = c.ai.call<string[]>('organizer.addView', { source: { kind: 'storey', id: c.storeyId } });
+    const [cut] = c.ai.call<string[]>('section.create', {
+      start: { x: -1000, y: 0 },
+      end: { x: 5000, y: 0 },
+    });
+    const [cube] = c.ai.call<string[]>('view3d.create', { name: 'Ze zahrady' });
+    const views = [
+      { kind: 'view', id: plan },
+      { kind: 'section', id: cut },
+      { kind: 'view3d', id: cube },
+    ];
+    const [folder] = c.ai.call<string[]>('viewFolder.create', { name: 'Pro úřad', views });
+    c.ai.call('viewFolder.create', { name: 'Interiér' });
+    interface List {
+      folders: { name: string; views: { id: string; sort: string }[] }[];
+      unfiled: { id: string }[];
+    }
+    const list = () => c.ai.call<List>('viewFolder.list');
+    expect(list().folders.map((f) => [f.name, f.views.map((v) => v.sort)])).toEqual([
+      ['Pro úřad', ['plan', 'section', '3d']],
+      ['Interiér', []],
+    ]);
+    c.ai.call('viewFolder.place', { viewFolderId: folder, views: [views[2]], index: 0 });
+    c.ai.call('viewFolder.update', { viewFolderId: folder, index: 1 });
+    expect(list().folders.map((f) => f.views.map((v) => v.id))).toEqual([[], [cube, plan, cut]]);
+    c.ai.call('viewFolder.delete', { viewFolderId: folder });
+    expect(list().unfiled).toHaveLength(3);
+  });
 });

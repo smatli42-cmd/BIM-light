@@ -96,6 +96,7 @@ const EXACT: Readonly<Record<string, (m: Model) => string[]>> = {
   viewId: (m) => [...keys(m.views), ...keys(m.views), ...keys(m.views3d), ...keys(m.sections)],
   fromViewId: (m) => keys(m.views),
   toViewId: (m) => keys(m.views),
+  viewFolderId: (m) => keys(m.viewFolders),
   folderId: (m) => keys(m.sheetFolders),
   elementId: pickable,
   memberId: pickable,

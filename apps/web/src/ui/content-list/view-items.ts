@@ -2,16 +2,21 @@
 // složky, druhu, kusu nebo místnosti a výkresu, filtr Jen bez výkresu a podle sady. Čistá data z modelu.
 import {
   orderedFolders,
+  orderedViewFolders,
   organizerViews,
   sheetsBySource,
   placedKey,
+  viewFolderOf,
+  viewSortOf,
   type Id,
   type Model,
   type OrganizerView,
+  type ViewRef,
+  type ViewSort,
 } from '@bim-light/core';
 import type { IconName } from '../icons/paths.ts';
 import { sectionIcon } from './project-items.ts';
-import { inPiece, itemKey, type ItemKind, type ListGroup, type ListItem, type ViewSort } from './types.ts';
+import { inPiece, itemKey, type ItemKind, type ListGroup, type ListItem } from './types.ts';
 
 export type Division = 'folder' | 'sort' | 'piece' | 'sheet';
 export const DIVISIONS: readonly (readonly [Division, string])[] = [
@@ -21,58 +26,54 @@ export const DIVISIONS: readonly (readonly [Division, string])[] = [
   ['sheet', 'Výkres'],
 ];
 
-/** Druhy v pořadí skupin; `home` = kam patří ve složkách druh, který složku zatím mít nemůže (jména z makety). */
-const SORTS: readonly { sort: ViewSort; title: string; icon: IconName; home: string }[] = [
-  { sort: 'plan', title: 'Půdorysy', icon: 'plan', home: '' },
-  { sort: 'section', title: 'Řezy', icon: 'section', home: 'Řezy' },
-  { sort: 'elevation', title: 'Pohledy', icon: 'elevation', home: 'Pohledy' },
-  { sort: 'piece', title: 'Výkresy kusů', icon: 'cabinet', home: 'Nábytek' },
-  { sort: 'room', title: 'Výkresy obkladu', icon: 'tile-joints', home: 'Obklady' },
-  { sort: '3d', title: '3D', icon: 'cube', home: '3D' },
-  { sort: 'site', title: 'Situace', icon: 'site', home: '' },
+/** Druhy v pořadí skupin. */
+const SORTS: readonly { sort: ViewSort; title: string; icon: IconName }[] = [
+  { sort: 'plan', title: 'Půdorysy', icon: 'plan' },
+  { sort: 'section', title: 'Řezy', icon: 'section' },
+  { sort: 'elevation', title: 'Pohledy', icon: 'elevation' },
+  { sort: 'piece', title: 'Výkresy kusů', icon: 'cabinet' },
+  { sort: 'room', title: 'Výkresy obkladu', icon: 'tile-joints' },
+  { sort: '3d', title: '3D', icon: 'cube' },
+  { sort: 'site', title: 'Situace', icon: 'site' },
 ];
 
 interface Look {
-  readonly sort: ViewSort;
   readonly icon: IconName;
   readonly styleId: Id;
-  readonly folder?: string;
   readonly room?: string;
 }
 
 function look(m: Model, v: OrganizerView): Look {
   if (v.kind === 'view') {
     const x = m.views[v.id];
-    const base = { styleId: x?.styleId ?? '', folder: x?.folder ?? '' };
-    if (x?.kind === 'site') return { ...base, sort: 'site', icon: 'site' };
-    return { ...base, sort: 'plan', icon: x?.kind === 'foundation' ? 'footing' : 'plan' };
+    const icon = x?.kind === 'site' ? 'site' : x?.kind === 'foundation' ? 'footing' : 'plan';
+    return { icon, styleId: x?.styleId ?? '' };
   }
   if (v.kind === 'section') {
     const x = m.sections[v.id];
-    const sort = v.piece ? 'piece' : (x?.kind ?? 'section');
-    return { sort, icon: x ? sectionIcon(x) : 'section', styleId: x?.styleId ?? '' };
+    return { icon: x ? sectionIcon(x) : 'section', styleId: x?.styleId ?? '' };
   }
   if (v.kind === 'roomElevation') {
     const x = m.roomElevations[v.id];
     const r = x && m.rooms[x.roomId];
     const room = r ? [r.number, r.name].filter(Boolean).join(' ') : '';
-    return { sort: 'room', icon: 'tile-joints', styleId: x?.styleId ?? '', room };
+    return { icon: 'tile-joints', styleId: x?.styleId ?? '', room };
   }
-  return { sort: v.piece ? 'piece' : '3d', icon: 'cube', styleId: m.views3d[v.id]?.styleId ?? '' };
+  return { icon: 'cube', styleId: m.views3d[v.id]?.styleId ?? '' };
 }
 
 export function viewItems(m: Model): ListItem[] {
   const sheets = sheetsBySource(m);
   return organizerViews(m).map((v) => {
-    const { sort, icon, styleId, folder, room } = look(m, v);
-    const home = SORTS.find((x) => x.sort === sort)?.home ?? '';
+    const { icon, styleId, room } = look(m, v);
+    const ref = { kind: v.kind, id: v.id } as ViewRef;
     return {
       ...{ key: itemKey(v.kind, v.id), kind: v.kind as ItemKind, id: v.id, name: v.name, full: v.name },
       ...{ icon, testid: v.kind === 'view' ? 'saved-view' : 'view-source', inViews: true },
       ...(v.piece && { piece: v.piece }),
       view: {
-        ...{ scale: v.scaleLabel, sheets: sheets.get(placedKey(v)) ?? [], styleId, sort },
-        ...{ folder: folder ?? home, ...(room && { room }) },
+        ...{ scale: v.scaleLabel, sheets: sheets.get(placedKey(v)) ?? [], styleId },
+        ...{ sort: viewSortOf(m, ref), folder: viewFolderOf(m, ref)?.name ?? '', ...(room && { room }) },
       },
     };
   });
@@ -90,17 +91,21 @@ export const filterViews = (items: readonly ListItem[], f: ViewFilter): ListItem
 
 const byName = (a: string, b: string) => a.localeCompare(b, 'cs', { numeric: true });
 
-function folders(items: readonly ListItem[]): ListGroup[] {
-  const names = (xs: readonly ListItem[]) => xs.map((x) => x.view?.folder ?? '').filter(Boolean);
-  const own = names(items.filter((x) => x.kind === 'view'));
-  // Vlastní složky podle abecedy, pod nimi skupiny druhů, které složku zatím nemají, nakonec pohledy bez složky.
-  const auto = SORTS.map((x) => x.home).filter((h) => names(items).includes(h));
-  return [...new Set([...own.sort(byName), ...auto, ''])].map((f) => ({
-    ...{ key: `folder:${f}`, title: f || 'Bez složky', icon: 'folder' as const },
-    items: items.filter((x) => (x.view?.folder ?? '') === f),
-    // Přejmenovat jde složka, ve které je aspoň jeden uložený půdorys nebo situace.
-    ...(f && own.includes(f) && { folder: f }),
-  }));
+/** Složky v pořadí uživatele, i prázdné (`keep`), a dole pohledy bez složky s mezinadpisy podle druhu. */
+function folders(m: Model, items: readonly ListItem[], keep: boolean): ListGroup[] {
+  const byKey = new Map(items.map((x) => [x.key, x]));
+  const free = items.filter((x) => !x.view?.folder);
+  const heads = new Set(free.map((x) => x.view?.sort)).size > 1;
+  const loose = SORTS.flatMap(({ sort, title }) =>
+    free.filter((x) => x.view?.sort === sort).map((x) => (heads ? { ...x, head: title } : x)),
+  );
+  return [
+    ...orderedViewFolders(m).map((f) => ({
+      ...{ key: `folder:${f.id}`, title: f.name, icon: 'folder' as const, folder: f.id, keep },
+      items: f.items.flatMap((r) => byKey.get(itemKey(r.kind, r.id)) ?? []),
+    })),
+    { key: 'folder:', title: 'Bez složky', icon: 'folder', items: loose },
+  ];
 }
 
 /** Uvnitř kusu se jméno kusu neopakuje: „N01 Linka – čelo“ → „čelo“. */
@@ -146,9 +151,14 @@ function sheets(m: Model, items: readonly ListItem[]): ListGroup[] {
   ];
 }
 
-/** Pohledy rozdělené do skupin; prázdné skupiny vyřadí hledání (search.ts). */
-export function divideViews(m: Model, items: readonly ListItem[], by: Division): ListGroup[] {
-  if (by === 'folder') return folders(items);
+/** Pohledy rozdělené do skupin; prázdné skupiny vyřadí hledání (search.ts), prázdnou složku jen při filtru. */
+export function divideViews(
+  m: Model,
+  items: readonly ListItem[],
+  by: Division,
+  filtered = false,
+): ListGroup[] {
+  if (by === 'folder') return folders(m, items, !filtered);
   if (by === 'piece') return pieces(items);
   if (by === 'sheet') return sheets(m, items);
   return SORTS.map(({ sort, title, icon }) => ({

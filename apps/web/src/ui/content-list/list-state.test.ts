@@ -79,12 +79,12 @@ describe('navrh-obsah 2.4: sbalení si pamatuje prohlížeč', () => {
   });
 
   it('bublina počtu řekne, kolik pohledů je na výkresu', () => {
-    const title = (gs: readonly ListGroup[], key: string) =>
-      gs.filter((g) => g.key === key).map((g) => countTitle(g))[0];
-    expect(title(groups, 'storeys')).toBe('4 pohledy');
+    const title = (gs: readonly ListGroup[], name: string) =>
+      gs.filter((g) => g.title === name).map((g) => countTitle(g))[0];
+    expect(title(groups, 'Podlaží')).toBe('4 pohledy');
     const views = divideViews(m, viewItems(m), 'folder');
-    expect(title(views, 'folder:Situace')).toBe('2 pohledy, vše na výkresech');
-    expect(title(views, 'folder:Elektro')).toBe('4 pohledy, na výkresu 3 z 4');
-    expect(title(views, 'folder:3D')).toBe('1 pohled, nic na výkresu');
+    expect(title(views, 'Situace')).toBe('2 pohledy, vše na výkresech');
+    expect(title(views, 'Elektro')).toBe('4 pohledy, na výkresu 3 z 4');
+    expect(title(views, 'Pro stavební úřad')).toBe('0 pohledů');
   });
 });

@@ -8,6 +8,8 @@ import { RECORD_PARTS } from '../integrity/names.ts';
 import type { Model, Storey } from '../model/types.ts';
 import { DEFINITION_PARTS } from '../rules/parts.ts';
 import { filterFor } from '../schedule/filter-scope.ts';
+import { keepInFolders } from '../view-folder/edit.ts';
+import { viewRefKey, viewsInList } from '../view-folder/folders.ts';
 import type { View } from '../view/types.ts';
 import type { View3d } from '../view-3d/types.ts';
 import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from './types.ts';
@@ -94,5 +96,8 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
     out['drafts'] = definitionDrafts(model);
     out['elevationsAround'] = { ...model.elevationsAround, removed: [] };
   }
-  return out as unknown as Model;
+  const done = out as unknown as Model;
+  // Složky pohledů zůstanou i prázdné (struktura kanceláře), jen bez pohledů, které v šabloně nejsou.
+  const keys = new Set(viewsInList(done).map(viewRefKey));
+  return keepInFolders(done, (key) => keys.has(key));
 }

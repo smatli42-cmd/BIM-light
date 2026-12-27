@@ -229,4 +229,6 @@ export const DEV_STEPS: Migrations = {
   180: (data) => data,
   // 181 → 182: grafika na dílci (atyp A6) – nahrané soubory `assets`, kování smí být druhu `graphic` s polem `graphic`.
   181: (data) => ({ ...data, assets: data['assets'] ?? {} }),
+  // 182 → 183: složky v Obsah › Pohledy jsou záznamy `viewFolders` s pořadím a pohledy; pole `folder` pohledu zaniklo.
+  182: (data) => ({ ...data, viewFolders: {} }),
 };

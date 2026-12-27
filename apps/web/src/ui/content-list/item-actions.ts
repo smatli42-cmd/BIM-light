@@ -1,6 +1,6 @@
 // Co umí řádek v seznamech Obsahu (navrh-obsah 2.6): otevřít, přejmenovat, duplikovat, smazat a odebrat z Pohledů.
 // Každý druh stejným příkazem z registru jako dnešní Obsah a AI; otevření je stav okna.
-import { instancesOf, type Id } from '@bim-light/core';
+import { instancesOf, pieceSections, viewFolderOf, type Id, type ViewRef } from '@bim-light/core';
 import {
   openRoomElevation,
   openSchedule,
@@ -93,7 +93,11 @@ export function removeFromViews(s: Session, source: PlaceSource | null) {
 }
 
 export function addToViews(s: Session, source: PlaceSource, name: string) {
-  if (s.run('organizer.addView', { source }).ok) s.toast(`Zařazeno do Pohledů: ${name}.`);
+  if (!s.run('organizer.addView', { source }).ok) return;
+  const { kind, id } = source;
+  const piece = kind === 'pieceDrawing' ? pieceSections(s.model, id)[0]?.id : undefined;
+  const folder = viewFolderOf(s.model, piece ? { kind: 'section', id: piece } : ({ kind, id } as ViewRef));
+  s.toast(`Zařazeno do Pohledů: ${name}${folder ? `, složka ${folder.name}` : ''}.`);
 }
 
 /** Umístí pohled na výkres (bez `sheetId` na nový); z Projektu ho nejdřív zařadí do Pohledů. Jeden krok Zpět. */

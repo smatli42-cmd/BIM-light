@@ -34,7 +34,10 @@ export function useLists(
   const divided = useMemo(() => divideViews(model, views, by), [model, views, by]);
   const whole = useMemo(() => ({ project, views: divided }), [project, divided]);
   const shown = useMemo(() => {
-    const base = tab === 'project' ? project : divideViews(model, filterViews(views, filter), by);
+    const base =
+      tab === 'project'
+        ? project
+        : divideViews(model, filterViews(views, filter), by, filter.free || filter.set !== null);
     return searchGroups(model, base, query);
   }, [whole, tab, query, filter]);
   const elsewhere = useMemo(() => {

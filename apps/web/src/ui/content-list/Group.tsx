@@ -4,10 +4,12 @@ import type { ComponentChildren } from 'preact';
 import { pieceDrawingName } from '@bim-light/core';
 import { RenameInput } from '../content/RenameInput.tsx';
 import { Icon } from '../icons/Icon.tsx';
+import { groupDrag } from './folder-drag.ts';
+import { folderMenu, nearOf, type Near } from './folder-menu.ts';
 import { canPick, type ListCtx } from './list-ctx.ts';
 import { countTitle, isOpen, setOpen } from './list-state.ts';
 import { Marked, Row } from './Row.tsx';
-import { folderMenu, folderViews, pieceMenu } from './row-menu.ts';
+import { pieceMenu } from './row-menu.ts';
 import { allItems, plural, rowAt, type ListGroup } from './types.ts';
 
 /** Zaškrtnutí celé skupiny při výběru víc řádků. */
@@ -33,18 +35,15 @@ function GroupCheck({ c, g }: { c: ListCtx; g: ListGroup }) {
 function rename(c: ListCtx, g: ListGroup, name: string) {
   const { s } = c;
   if (g.drawingId) return void s.run('pieceDrawing.update', { drawingId: g.drawingId, name });
-  const folder = name.trim();
-  if (!g.folder || !folder || folder === g.folder) return;
-  if (s.run('view.setFolder', { viewIds: folderViews(s, g.folder), folder }).ok)
-    setOpen(s, c.scope, [`folder:${folder}`], true);
+  if (g.folder && name.trim()) s.run('viewFolder.update', { viewFolderId: g.folder, name });
 }
 
-function GroupMenu({ c, g }: { c: ListCtx; g: ListGroup }) {
+function GroupMenu({ c, g, near }: Pick<GroupProps, 'c' | 'g' | 'near'>) {
   if (!g.drawingId && !g.folder) return <span class="cl-more" />;
   const open = (anchor: HTMLElement) =>
     c.openMenu(anchor, g.title, (submenu) => {
       const m = { s: c.s, tab: c.tab, submenu, rename: c.setRenaming };
-      return g.drawingId ? pieceMenu(m, g, g.drawingId) : folderMenu(m, g);
+      return g.drawingId ? pieceMenu(m, g, g.drawingId) : folderMenu(c.s, g, near ?? {}, c.setRenaming);
     });
   return (
     <button
@@ -74,6 +73,8 @@ interface GroupProps {
   depth?: number;
   /** Vlastní tlačítko vpravo místo ⋯ (⚙ u Podlaží, + u Výkazů). */
   action?: ComponentChildren;
+  /** Složky hned nad a pod ní. */
+  near?: Near<ListGroup> | undefined;
 }
 
 /** Přejmenování kusu nebo složky: pole má celý název kusu, prázdné se vrátí k názvu podle kusu. */
@@ -93,7 +94,7 @@ function RenameGroup({ c, g, depth }: { c: ListCtx; g: ListGroup; depth: number 
   );
 }
 
-export function Group({ c, g, depth = 0, action }: GroupProps) {
+export function Group({ c, g, depth = 0, action, near }: GroupProps) {
   const { s } = c;
   const style = { '--cl-depth': depth };
   if (c.renaming === g.key) return <RenameGroup c={c} g={g} depth={depth} />;
@@ -102,8 +103,12 @@ export function Group({ c, g, depth = 0, action }: GroupProps) {
   const inside = !open && allItems(g).some((x) => x.key === c.openKey);
   const { n, title } = count(g);
   return (
-    <section class={depth ? 'cl-group sub' : 'cl-group'} data-testid={`cl-group-${g.key}`}>
-      <div class="cl-head" style={style}>
+    <section
+      class={depth ? 'cl-group sub' : 'cl-group'}
+      data-testid={`cl-group-${g.key}`}
+      {...(c.drag && groupDrag(c.drag, g))}
+    >
+      <div class="cl-head" style={style} draggable={!!c.drag && !!g.folder}>
         <GroupCheck c={c} g={g} />
         <button
           class="cl-toggle"
@@ -128,7 +133,7 @@ export function Group({ c, g, depth = 0, action }: GroupProps) {
             {n}
           </span>
         </button>
-        {action ?? <GroupMenu c={c} g={g} />}
+        {action ?? <GroupMenu c={c} g={g} near={near} />}
       </div>
       {open && (
         <div class="cl-rows">
@@ -141,8 +146,16 @@ export function Group({ c, g, depth = 0, action }: GroupProps) {
                 {x.head}
               </div>
             ),
-            <Row key={x.key} c={c} x={x} at={rowAt(g.key, x.key)} depth={depth + 1} />,
+            <Row
+              key={x.key}
+              c={c}
+              x={x}
+              at={rowAt(g.key, x.key)}
+              depth={depth + 1}
+              near={nearOf(g.items, i)}
+            />,
           ])}
+          {g.folder && !g.items.length && <p class="cl-none">Prázdná složka.</p>}
         </div>
       )}
     </section>

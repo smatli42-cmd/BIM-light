@@ -143,7 +143,8 @@ export const OBSAH_DLOUHY_SCENE: Sample = {
   description:
     'Vymyšlený dům s mnoha pohledy a dlouhými názvy. Zkus v Obsahu: ' +
     'klik na hlavičku skupiny nebo kusu ji sbalí, Sbalit vše, hledání „kuch“ nebo „INT.01“, ⋯ u řádku; v Pohledech ' +
-    'dělit podle složky, druhu, kusu a výkresu a ukázat Jen bez výkresu. Patička ukáže otevřený pohled v seznamu. ' +
+    'dělit podle složky, druhu, kusu a výkresu a ukázat Jen bez výkresu; pohled nebo složku přetáhnout jinam a přes + ' +
+    'založit Novou složku. Patička ukáže otevřený pohled v seznamu. ' +
     'AI: „které pohledy ještě nejsou na výkresu“ (sheet.list › views › sheets).',
   build(c) {
     const ids = storeys(c);

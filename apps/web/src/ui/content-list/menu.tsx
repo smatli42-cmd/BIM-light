@@ -13,6 +13,8 @@ export type MenuEntry =
       readonly on?: boolean;
       readonly shortcut?: string;
       readonly danger?: boolean;
+      /** Šedá: teď není co udělat (první složka nejde posunout výš). */
+      readonly disabled?: boolean;
     }
   | { readonly head: string }
   | 'line';
@@ -59,6 +61,7 @@ function Entry({ e, close }: { e: MenuEntry; close: (focus: boolean) => void }) 
       class={`cl-menu-item${e.danger ? ' danger' : ''}`}
       data-testid={e.testid}
       title={e.title}
+      disabled={e.disabled}
       onClick={() => {
         close(true);
         e.run();
@@ -76,7 +79,7 @@ export function ListMenu({ menu, onClose }: { menu: OpenMenu; onClose: () => voi
   useLayoutEffect(() => {
     if (!ref.current) return;
     place(anchor, ref.current);
-    ref.current.querySelector('button')?.focus({ preventScroll: true });
+    ref.current.querySelector<HTMLElement>('button:not(:disabled)')?.focus({ preventScroll: true });
   }, [menu]);
   useEffect(() => {
     const off = (e: Event) => {
@@ -106,7 +109,7 @@ export function ListMenu({ menu, onClose }: { menu: OpenMenu; onClose: () => voi
       role="menu"
       data-testid="cl-menu"
       aria-label={menu.label}
-      onKeyDown={(e) => stepFocus(e, ref.current, 'button')}
+      onKeyDown={(e) => stepFocus(e, ref.current, 'button:not(:disabled)')}
     >
       {menu.items.map((e, i) => (
         <Entry key={i} e={e} close={shut} />

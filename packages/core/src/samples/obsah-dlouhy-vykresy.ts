@@ -46,6 +46,12 @@ const PLANS: readonly (readonly [string, string, string, string, number, string?
   ['Pro investora', 'Studie', '2.NP', 'Půdorys 2.NP – studie s nábytkem, jedna velká ložnice', 100],
 ];
 
+/** Složky v pořadí z makety; poslední je prázdná, připravená na další práci. */
+const FOLDERS = [
+  ...['Situace', 'Půdorysy pro stavbu', 'Bourací práce', 'Řezy', 'Pohledy', 'Elektro', 'Nábytek', 'Obklady'],
+  ...['Pro investora', 'Pro stavební úřad'],
+];
+
 function plans(c: SampleContext, h: LongHouse, placed: Placed) {
   const styles = Object.values(c.model.display.styles);
   for (const [folder, style, storey, name, scale, sheet] of PLANS) {
@@ -139,7 +145,8 @@ function tiles(c: SampleContext, h: LongHouse, placed: Placed) {
 
 function views3d(c: SampleContext) {
   const [street] = c.run('view3d.create', { name: '3D od ulice – večerní pohled na dům s přístavbou' });
-  c.run('organizer.addView', { source: { kind: 'view3d', id: street } });
+  const investor = Object.values(c.model.viewFolders).find((f) => f.name === 'Pro investora');
+  c.run('viewFolder.place', { viewFolderId: investor?.id, views: [{ kind: 'view3d', id: street }] });
   for (const name of ['Ze zahrady', 'Řez domem ve 3D', 'Interiér 1.NP bez stropu'])
     c.run('view3d.create', { name });
 }
@@ -162,6 +169,7 @@ const SHEETS: readonly (readonly [prefix: string, name: string, sheets: readonly
 
 export function obsahSheets(c: SampleContext, h: LongHouse) {
   const placed: Placed = [];
+  for (const name of FOLDERS) c.run('viewFolder.create', { name });
   plans(c, h, placed);
   houseSections(c, placed);
   pieceViews(c, h, placed);

@@ -1,5 +1,6 @@
 // Celistvost – pohledy, řezy, výkazy a nastavení zobrazení: styl, filtr, vrstvy, podlaží; zbytkové odkazy
 // na smazané prvky v seznamech skrytých prvků a přepisů (jen varování).
+import { VIEW_PARTS } from '../view-folder/folders.ts';
 import type { Id } from '../ids/index.ts';
 import { PHASE_ALL } from '../view/effective.ts';
 import type { GraphicView } from '../view/types.ts';
@@ -86,6 +87,9 @@ export function checkViews(r: Report, anyId: ReadonlySet<Id>): void {
     s.filter.storeyIds.forEach((id, i) => r.ref(o, `filter.storeyIds[${i}]`, 'storeys', id));
     r.ref(o, 'filter.viewId', 'views', s.filter.viewId);
   });
+  each(r, 'viewFolders', (f, o) =>
+    f.items.forEach((x, i) => r.ref(o, `items[${i}].id`, VIEW_PARTS[x.kind], req(x.id))),
+  );
   each(r, 'pieceDrawings', (d, o) => {
     const furniture = ['cabinets', 'items', 'worktops'] as const;
     r.ref(o, 'targetId', [...furniture, 'furnitureAssemblies'], req(d.targetId));

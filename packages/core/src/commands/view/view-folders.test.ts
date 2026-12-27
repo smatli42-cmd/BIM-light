@@ -4,6 +4,7 @@ import { viewList } from '../../queries/view-list.ts';
 import { fixture } from '../../testing/fixture.ts';
 import { sequentialIds } from '../../ids/index.ts';
 import { buildSample, findSample } from '../../samples/index.ts';
+import { viewFolderName } from '../../view-folder/index.ts';
 import { viewDiff } from '../../view/diff.ts';
 
 const K = 'navrh-sablony-pohledy';
@@ -33,7 +34,7 @@ describe(`${K} / část 3.2: seznam pohledů (Obsah › Pohledy)`, () => {
     ]);
     expect(list(f, { styleId: f.style('Studie') })).toEqual([]);
     f.run('view.setFolder', { viewIds: [ids[2]], folder: '' });
-    expect(f.model.views[ids[2]!]!.folder).toBeUndefined();
+    expect(viewFolderName(f.model, ids[2]!)).toBe('');
   });
 
   it(`${K} / část 3.2: hromadně měřítko, styl a složka jedním krokem Zpět; styl zruší úpravy`, () => {
@@ -86,7 +87,9 @@ describe(`${K} / část 7: ukázka pohledy-upravy a dům`, () => {
       'item',
       'rule',
     ]);
-    expect(v('Půdorys 1.NP – podle stylu')).toMatchObject({ locked: true, folder: 'Půdorysy DSP' });
-    expect(v('Půdorys 1.NP – studie').folder).toBe('Studie');
+    const folder = (name: string) => viewFolderName(m, v(name).id);
+    expect(v('Půdorys 1.NP – podle stylu').locked).toBe(true);
+    expect(folder('Půdorys 1.NP – podle stylu')).toBe('Půdorysy DSP');
+    expect(folder('Půdorys 1.NP – studie')).toBe('Studie');
   });
 });

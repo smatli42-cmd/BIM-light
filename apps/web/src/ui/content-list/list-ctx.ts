@@ -1,6 +1,7 @@
 // Společné věci jednoho seznamu Obsahu pro jeho řádky a skupiny (ContentLists.tsx je skládá, Row a Group čtou).
 import type { Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import type { FolderDrag } from './folder-drag.ts';
 import type { Defaults, ListTab } from './list-state.ts';
 import type { MenuEntry } from './menu.tsx';
 import type { ListGroup, ListItem } from './types.ts';
@@ -27,6 +28,8 @@ export interface ListCtx {
   readonly setRenaming: (key: string | null) => void;
   readonly picking: Picking | null;
   readonly startPicking: (x: ListItem, at: string) => void;
+  /** Tažení pohledů a složek; jen v Pohledech dělených podle složky. */
+  readonly drag: FolderDrag | null;
   readonly openMenu: (
     anchor: HTMLElement,
     label: string,

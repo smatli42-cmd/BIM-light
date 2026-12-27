@@ -1,6 +1,6 @@
 // Ovládání Obsahu klikem: sbalení, hledání, nabídka ⋯, dělení a filtr, patička.
 import { act } from 'preact/test-utils';
-import { sheetsBySource } from '@bim-light/core';
+import { orderedViewFolders, sheetsBySource } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { contents } from '../../testing/contents.ts';
@@ -139,7 +139,7 @@ describe(`${T}: kontrola rozdílu 27. 12. 2026`, () => {
     expect(p.show()).toContain('cl-rename-group');
     p.el('cl-rename-group').value = 'Situace C';
     p.fire('cl-rename-group', 'keydown', { key: 'Enter' });
-    expect(Object.values(s.model.views).filter((v) => v.folder === 'Situace C')).toHaveLength(1);
+    expect(Object.values(s.model.viewFolders).find((f) => f.name === 'Situace C')?.items).toHaveLength(1);
   });
 
   it(`${T}.6: celý kus jde z Pohledů odebrat i když v nich nejsou všechny jeho pohledy`, () => {
@@ -162,14 +162,90 @@ describe(`${T}: kontrola rozdílu 27. 12. 2026`, () => {
     const { p } = setup();
     p.click('ct-views');
     p.click('cl-toggle-Bourací práce');
-    p.click('cl-toggle-Pro investora');
+    p.click('cl-toggle-Elektro');
     p.click('cl-pick-mode');
     const checks = () => p.every('view-check');
     act(() => fire(must(checks()[0]), 'click'));
     p.show();
     act(() => fire(must(checks().at(-1)), 'click', { shiftKey: true }));
     p.show();
-    // Bourací práce 2 + Pro investora 3; sbalené Elektro mezi nimi zůstane.
-    expect(p.all()).toContain('Vybráno 5');
+    // Bourací práce 2 + Elektro 4; sbalené složky mezi nimi zůstanou.
+    expect(p.all()).toContain('Vybráno 6');
+  });
+});
+
+describe('navrh-obsah / OB3: složky z nabídky, levým klikem', () => {
+  const open = () => {
+    const t = setup();
+    const { s, p } = t;
+    p.click('ct-views');
+    const folders = () => orderedViewFolders(s.model).map((f) => f.name);
+    /** ⋯ v hlavičce složky. */
+    const head = (name: string) => {
+      act(() => fire(must(p.el(`cl-toggle-${name}`).parentNode?.childNodes.at(-1)), 'click'));
+      p.show();
+    };
+    const items = (name: string) =>
+      must(Object.values(s.model.viewFolders).find((f) => f.name === name)).items.map((r) => r.id);
+    return { ...t, folders, head, items };
+  };
+
+  it('navrh-obsah / OB3: + › Nová složka založí prázdnou složku dole a hned ji pojmenuje; nezmizí', () => {
+    const { s, p, folders } = open();
+    p.search('elektro');
+    p.click('view-new');
+    p.click('view-new-folder');
+    p.el('cl-rename-group').value = 'Statika';
+    p.fire('cl-rename-group', 'keydown', { key: 'Enter' });
+    expect(folders().at(-1)).toBe('Statika');
+    expect(p.show()).toContain('cl-toggle-Statika');
+    expect(p.all()).toContain('Prázdná složka.');
+    s.undo();
+    s.undo();
+    expect(folders()).not.toContain('Nová složka');
+  });
+
+  it('navrh-obsah / OB3: složku jde posunout výš a níž, první výš ne; Zrušit pohledy nechá', () => {
+    const { s, p, folders, head } = open();
+    head('Půdorysy pro stavbu');
+    p.click('cl-up');
+    expect(folders().slice(0, 2)).toEqual(['Půdorysy pro stavbu', 'Situace']);
+    head('Půdorysy pro stavbu');
+    expect(p.el('cl-up').disabled).toBe(true);
+    p.click('cl-down');
+    expect(folders().slice(0, 2)).toEqual(['Situace', 'Půdorysy pro stavbu']);
+    const n = Object.keys(s.model.views).length;
+    head('Elektro');
+    p.click('cl-folder-drop');
+    expect(folders()).not.toContain('Elektro');
+    expect(Object.keys(s.model.views)).toHaveLength(n);
+    expect(p.show()).toContain('cl-toggle-Bez složky');
+  });
+
+  it('navrh-obsah / OB3: řez jde do složky půdorysů a tam o místo výš', () => {
+    const { s, p, items } = open();
+    const cut = items('Řezy')[0];
+    p.click('cl-toggle-Řezy');
+    p.more('view-source');
+    p.click('cl-folder');
+    p.click('cl-folder-Situace');
+    expect(items('Situace').at(-1)).toBe(cut);
+    p.click('cl-toggle-Řezy');
+    p.click('cl-toggle-Situace');
+    p.more('view-source');
+    p.click('cl-up');
+    expect(items('Situace').indexOf(must(cut))).toBe(1);
+    s.undo();
+    s.undo();
+    expect(items('Řezy')[0]).toBe(cut);
+  });
+
+  it('navrh-obsah / OB3: přejmenovat na název jiné složky nejde', () => {
+    const { p, folders, head } = open();
+    head('Elektro');
+    p.click('cl-folder-rename');
+    p.el('cl-rename-group').value = 'Situace';
+    p.fire('cl-rename-group', 'keydown', { key: 'Enter' });
+    expect(folders()).toContain('Elektro');
   });
 });

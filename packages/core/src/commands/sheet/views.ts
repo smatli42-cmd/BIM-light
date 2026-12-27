@@ -13,6 +13,8 @@ import type { CommandContext } from '../types.ts';
 import { view3dCreate } from '../view-3d/create.ts';
 import { putView3d, view3dOf } from '../view-3d/view-3d.ts';
 import { pieceViewRows, setInViews } from '../../piece-drawing/in-views.ts';
+import { fileBeside } from '../../view-folder/edit.ts';
+import type { ViewRef } from '../../view-folder/types.ts';
 import { pieceDrawingOf } from '../piece-drawing/shared.ts';
 import { saveStorey } from './place.ts';
 
@@ -22,7 +24,8 @@ const MARK_KINDS: readonly MarkKind[] = ['section', 'roomElevation', 'view3d', '
 const KINDS: readonly Kind[] = ['storey', 'view', ...MARK_KINDS];
 type Out = { model: Model; created?: Id[] };
 
-function mark(m: Model, kind: MarkKind, id: Id, on: boolean): Model {
+/** Zařadí místo mezi Pohledy (`inViews`), nebo ho odebere. */
+export function markInViews(m: Model, kind: MarkKind, id: Id, on: boolean): Model {
   if (kind === 'pieceDrawing')
     return setInViews(m, new Set(pieceViewRows(m, pieceDrawingOf(m, id)).map((r) => r.id)), on);
   if (kind === 'view3d') return putView3d(m, { ...view3dOf(m, id), inViews: on });
@@ -44,15 +47,21 @@ function copyInto(
   if (kind === 'view') return viewSave.run(m, { viewId: id }, ctx) as Out;
   if (kind === 'view3d') {
     const r = view3dCreate.run(m, { fromViewId: id }, ctx) as Out;
-    return { model: mark(r.model, kind, r.created?.[0] as Id, true), created: r.created ?? [] };
+    return beside(r, { kind, id });
   }
   const r = (
     kind === 'section'
       ? sectionDuplicate.run(m, { sectionId: id }, ctx)
       : roomElevationDuplicate.run(m, { roomElevationId: id }, ctx)
   ) as Out;
+  return beside(r, { kind, id });
+}
+
+/** Kopie mezi Pohledy, ve složce hned pod původním. */
+function beside(r: Out, source: ViewRef & { readonly kind: 'section' | 'roomElevation' | 'view3d' }): Out {
   const copy = r.created?.[0] ?? fail('invalid', 'Kopie nevznikla');
-  return { model: mark(r.model, kind, copy, true), created: [copy] };
+  const m = markInViews(r.model, source.kind, copy, true);
+  return { model: fileBeside(m, source, { kind: source.kind, id: copy }), created: [copy] };
 }
 
 export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; copy?: boolean }>({
@@ -87,14 +96,14 @@ export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; 
     }
     if (kind === 'pieceDrawing') {
       if (p.copy) fail('invalid', 'Kopie jde jen u jednoho pohledu, ne u celého výkresu kusu');
-      return { model: mark(model, kind, id, true) };
+      return { model: markInViews(model, kind, id, true) };
     }
     if (p.copy) return copyInto(model, kind, id, ctx);
     if (kind === 'view') {
       if (model.views[id]?.saved) fail('invalid', `Pohled ${model.views[id]?.name} už je v Pohledech`);
       return viewSave.run(model, { viewId: id }, ctx) as Out;
     }
-    return { model: mark(model, kind, id, true) };
+    return { model: markInViews(model, kind, id, true) };
   },
 });
 
@@ -117,7 +126,7 @@ export const organizerRemoveView = defineCommand<{ source: { kind: MarkKind; id:
     },
     ['source'],
   ),
-  run: (model, p) => ({ model: mark(model, p.source.kind, p.source.id, false) }),
+  run: (model, p) => ({ model: markInViews(model, p.source.kind, p.source.id, false) }),
 });
 
 export const ORGANIZER_VIEW_COMMANDS = [organizerAddView, organizerRemoveView] as const;

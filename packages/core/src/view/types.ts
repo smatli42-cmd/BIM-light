@@ -89,8 +89,6 @@ export interface View {
    * Pohled si je pamatuje; nepovinné (starší projekty bez migrace). Jen zobrazení.
    */
   readonly hiddenElements?: readonly Id[];
-  /** Složka v seznamu Obsah › Pohledy (např. „Půdorysy DSP“); chybí / prázdná = bez složky (SP2). */
-  readonly folder?: string;
   /**
    * Zámek „přesně podle stylu“ (návrh šablon a pohledů 3.4): místní úpravy vzhledu jsou zakázané. Skrytí
    * prvků ho neblokuje. Chybí = odemčeno (výchozí).

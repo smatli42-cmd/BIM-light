@@ -432,6 +432,37 @@
   text-underline-offset: 3px;
 }
 
+.cl-rows > .cl-none {
+  padding: 0.3rem 0.8rem 0.3rem 2rem;
+}
+
+/* Tažení: čára = místo mezi řádky nebo složkami, rámeček = do složky. */
+.cl-list :is(.cl-row, .cl-head)[draggable='true'] {
+  cursor: grab;
+}
+.cl-list [data-drop] {
+  position: relative;
+}
+.cl-list [data-drop]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.cl-list [data-drop='into']::after {
+  border: 2px solid var(--accent);
+  border-radius: var(--r-sm);
+}
+.cl-list [data-drop='before']::after {
+  bottom: auto;
+  border-top: 2px solid var(--accent);
+}
+.cl-list [data-drop='after']::after {
+  top: auto;
+  border-bottom: 2px solid var(--accent);
+}
+
 /* Patička */
 .cl .cl-foot {
   flex: none;
@@ -507,6 +538,12 @@
 }
 .cl .cl-menu-item:is(:hover, :focus) {
   background: var(--hover);
+}
+.cl .cl-menu-item:disabled {
+  background: none;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
 }
 .cl .cl-menu-item[aria-checked='true'] {
   background: var(--accent-soft);

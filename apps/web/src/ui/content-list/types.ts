@@ -1,12 +1,9 @@
 // Data seznamů Obsahu (navrh-obsah, varianty Projekt A a Pohledy A): řádek a skupina bez vykreslování. Skládá je
 // project-items.ts a view-items.ts z modelu; ovládání řádku podle druhu je v item-actions.ts.
-import type { Id, PlacedOn } from '@bim-light/core';
+import type { Id, PlacedOn, ViewSort } from '@bim-light/core';
 import type { IconName } from '../icons/paths.ts';
 
 export type ItemKind = 'storey' | 'section' | 'roomElevation' | 'view3d' | 'schedule' | 'groupType' | 'view';
-
-/** Druh pohledu pro dělení podle druhu (pořadí = pořadí skupin). */
-export type ViewSort = 'plan' | 'section' | 'elevation' | 'piece' | 'room' | '3d' | 'site';
 
 /** Co navíc ví řádek v Pohledech. */
 export interface ViewFacts {
@@ -14,6 +11,7 @@ export interface ViewFacts {
   readonly scale: string;
   readonly sheets: readonly PlacedOn[];
   readonly styleId: Id;
+  /** Název složky; prázdný = bez složky. */
   readonly folder: string;
   readonly sort: ViewSort;
   readonly room?: string;
@@ -40,7 +38,7 @@ export interface ListItem {
   readonly mark?: string;
   /** Údaj vpravo: výška podlaží, počet instancí skupiny. */
   readonly note?: string;
-  /** Mezinadpis (účel řezu); ukáže se nad prvním řádkem, který ho má. */
+  /** Mezinadpis (účel řezu, druh pohledu bez složky); ukáže se nad prvním řádkem, který ho má. */
   readonly head?: string;
   /** Další slova pro hledání. */
   readonly words?: string;
@@ -61,7 +59,7 @@ export interface ListGroup {
   /** Ukázat i prázdnou (dá se v ní něco založit). */
   readonly keep?: boolean;
   readonly drawingId?: Id;
-  /** Složka uložených pohledů, kterou jde přejmenovat a zrušit. */
+  /** Id složky Pohledů: jde ji přejmenovat, posunout a zrušit. */
   readonly folder?: string;
 }
 

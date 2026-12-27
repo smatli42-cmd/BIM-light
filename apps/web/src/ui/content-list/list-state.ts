@@ -90,6 +90,7 @@ export const anyOpen = (s: Session, scope: string, groups: readonly ListGroup[],
 /** Bublina počtu: v Pohledech i kolik pohledů už je na výkresu. */
 export function countTitle(g: ListGroup): string {
   const items = allItems(g);
+  // Podlaží, výkazy a prázdná složka stav výkresů nemají.
   if (!items.some((x) => x.view)) return viewsWord(items.length);
   const done = items.filter((x) => x.view?.sheets.length).length;
   const state = !done

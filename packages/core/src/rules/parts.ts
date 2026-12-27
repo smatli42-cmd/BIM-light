@@ -52,6 +52,7 @@ export const DEFINITION_PARTS = [
   // výkresy a jejich složky (návrh výkresových listů V2)
   'sheets',
   'sheetFolders',
+  'viewFolders',
   'pieceDrawings',
   'titleBlocks',
   // bloky Editoru 2D (ED2)

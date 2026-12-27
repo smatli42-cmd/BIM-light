@@ -54,20 +54,28 @@ describe('navrh-obsah / Projekt A: strom podle druhu', () => {
 });
 
 describe('navrh-obsah / Pohledy A: složky s čísly výkresů', () => {
-  it('vlastní složky jsou první, druhy bez složky pod nimi', () => {
-    expect(titles(by('folder'))).toEqual([
-      ...['Bourací práce 2', 'Elektro 4', 'Pro investora 3', 'Půdorysy pro stavbu 7', 'Situace 2'],
-      ...['Řezy 4', 'Pohledy 4', 'Nábytek 11', 'Obklady 2', '3D 1'],
+  it('OB3: složky jsou v pořadí uživatele se všemi druhy, prázdná zůstává a při filtru se schová', () => {
+    const all = divideViews(m, views, 'folder');
+    expect(titles(all.slice(0, 10))).toEqual([
+      ...['Situace 2', 'Půdorysy pro stavbu 7', 'Bourací práce 2', 'Řezy 4', 'Pohledy 4', 'Elektro 4'],
+      ...['Nábytek 11', 'Obklady 2', 'Pro investora 4', 'Pro stavební úřad 0'],
     ]);
+    const last = (gs: readonly ListGroup[]) => searchGroups(m, gs, '').at(-1)?.title;
+    expect(last(all)).toBe('Pro stavební úřad');
+    const free = filterViews(views, { free: true, set: null });
+    expect(last(divideViews(m, free, 'folder', true))).toBe('Pro investora');
+    expect(last(divideViews({ ...m, viewFolders: {} }, viewItems({ ...m, viewFolders: {} }), 'folder'))).toBe(
+      'Bez složky',
+    );
   });
 
-  it('přejmenovat jde jen složka uložených pohledů', () => {
-    const real = by('folder').filter((g) => g.folder);
-    expect(real.map((g) => g.title)).toEqual(
-      by('folder')
-        .slice(0, 5)
-        .map((g) => g.title),
-    );
+  it('OB3: pohledy bez složky jsou v jedné skupině s mezinadpisy podle druhu', () => {
+    const bare = { ...m, viewFolders: {} };
+    const loose = divideViews(bare, viewItems(bare), 'folder').at(-1);
+    expect(loose?.items).toHaveLength(40);
+    expect([...new Set(loose?.items.map((x) => x.head))]).toEqual([
+      ...['Půdorysy', 'Řezy', 'Pohledy', 'Výkresy kusů', 'Výkresy obkladu', '3D', 'Situace'],
+    ]);
   });
 
   it('každé dělení ukáže všechny pohledy', () => {

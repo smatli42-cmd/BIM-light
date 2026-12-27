@@ -5,6 +5,7 @@ import { putView, setDisplay } from '../../model/update.ts';
 import { RULE_PROPERTIES } from '../../style/conditions.ts';
 import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
 import { viewDiff } from '../../view/diff.ts';
+import { fileByName } from '../view-folder/place.ts';
 import { styleOf, viewOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -12,22 +13,17 @@ import { defineCommand, fail } from '../types.ts';
 const VIEW_IDS: JsonSchema = { type: 'array', items: S.id, minItems: 1, description: 'id uložených pohledů' };
 const FOLDER: JsonSchema = { type: 'string', description: 'složka v Obsah › Pohledy; prázdná = bez složky' };
 
-const folderOf = (f: string): string | undefined => f.trim() || undefined;
-
 export const viewSetFolder = defineCommand<{ viewIds: Id[]; folder: string }>({
   name: 'view.setFolder',
   label: 'Složka pohledu',
-  description: 'Přesune pohledy do složky seznamu pohledů (např. „Půdorysy DSP“); prázdná = bez složky.',
+  description:
+    'Přesune uložené půdorysy a situace do složky podle názvu (např. „Půdorysy DSP“; když není, založí se); ' +
+    'prázdná = bez složky. Ostatní druhy pohledů a pořadí: viewFolder.place.',
   group: 'Zobrazení',
   params: S.object({ viewIds: VIEW_IDS, folder: FOLDER }, ['viewIds', 'folder']),
-  run(model, p) {
-    let m = model;
-    for (const id of p.viewIds) {
-      const { folder: _old, ...v } = viewOf(m, id);
-      const folder = folderOf(p.folder);
-      m = putView(m, folder ? { ...v, folder } : v);
-    }
-    return { model: m };
+  run(model, p, ctx) {
+    for (const id of p.viewIds) viewOf(model, id);
+    return { model: fileByName(model, p.viewIds, p.folder, ctx.newId) };
   },
 });
 
@@ -57,7 +53,7 @@ export const viewSetMany = defineCommand<{
     },
     ['viewIds'],
   ),
-  run(model, p) {
+  run(model, p, ctx) {
     if (p.styleId) styleOf(model, p.styleId);
     let m = model;
     for (const id of p.viewIds) {
@@ -73,11 +69,6 @@ export const viewSetMany = defineCommand<{
         };
       if (p.reset) v = { ...v, local: {}, phaseFilterId: null };
       if (p.scale !== undefined) v = { ...v, scale: p.scale };
-      if (p.folder !== undefined) {
-        const { folder: _old, ...rest } = v;
-        const folder = folderOf(p.folder);
-        v = folder ? { ...rest, folder } : rest;
-      }
       if (p.locked !== undefined) {
         if (p.locked && !v.saved) fail('invalid', 'Zamknout jde jen uložený pohled');
         if (p.locked && viewDiff(m.display, v).length)
@@ -87,7 +78,7 @@ export const viewSetMany = defineCommand<{
       }
       m = putView(m, v);
     }
-    return { model: m };
+    return { model: p.folder === undefined ? m : fileByName(m, p.viewIds, p.folder, ctx.newId) };
   },
 });
 

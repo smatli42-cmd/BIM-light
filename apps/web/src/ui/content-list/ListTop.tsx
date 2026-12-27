@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
 import { NewView } from '../ViewControls.tsx';
 import { BarButton, CollapseAll, filterEntries, FilterChips, newEntries, SearchBox } from './Bar.tsx';
+import { newFolder } from './folder-menu.ts';
 import type { PanelProps } from './ListPanel.tsx';
 import type { ListCtx } from './list-ctx.ts';
 import { anyOpen, setOpen, type ListTab } from './list-state.ts';
@@ -62,6 +63,12 @@ export function ListTop({ p, l, c, filter, setFilter, pick, toTop }: TopProps) {
   const menu = (anchor: HTMLElement, label: string, items: readonly MenuEntry[]) =>
     c.openMenu(anchor, label, () => items);
   const divide = 'Dělit a filtrovat';
+  // Prázdná složka je vidět jen v celém seznamu.
+  const folder = () => {
+    p.setQuery('');
+    setFilter({ free: false, set: null });
+    newFolder(s, c.setRenaming);
+  };
   return (
     <div class="cl-top">
       <div class="cl-bar">
@@ -95,7 +102,7 @@ export function ListTop({ p, l, c, filter, setFilter, pick, toTop }: TopProps) {
               menu(
                 at,
                 'Nový pohled',
-                newEntries(s, () => setBlank(true)),
+                newEntries(s, () => setBlank(true), folder),
               )
             }
           />

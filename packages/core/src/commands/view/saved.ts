@@ -2,6 +2,7 @@
 // přejmenovat a smazat. Pracovní okno podlaží smazat nejde (zanikne s podlažím).
 import type { Id } from '../../ids/index.ts';
 import { omitIds, putView } from '../../model/update.ts';
+import { fileBeside } from '../../view-folder/edit.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName } from '../../view/working.ts';
 import { editableViewOf, storeyOf, viewOf } from '../lookup.ts';
@@ -35,7 +36,8 @@ export const viewSave = defineCommand<{ viewId: Id; name?: string }>({
     const base = src.saved ? src.name.replace(/ \(\d+\)$/, '') : `Půdorys ${storey.name}`;
     const name = p.name?.trim() || freeViewName(model, base);
     const view: View = { ...src, ...settingsOf(src), id: ctx.newId(), name, saved: true };
-    return { model: putView(model, view), created: [view.id] };
+    const m = fileBeside(putView(model, view), { kind: 'view', id: src.id }, { kind: 'view', id: view.id });
+    return { model: m, created: [view.id] };
   },
 });
 

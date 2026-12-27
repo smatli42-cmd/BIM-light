@@ -55,7 +55,8 @@ test.describe('navrh-sablony-pohledy / část 4: šablony projektu (SP3)', () =>
     const m = await model(page);
     expect(Object.keys(m.elements)).toHaveLength(0);
     expect(Object.values(m.display.styles).map((s) => s.name)).toContain('Kancelář 1:50');
-    expect(Object.values(m.views).filter((v) => v.folder === 'Půdorysy DPS')).toHaveLength(2);
+    const folder = Object.values(m.viewFolders).find((f) => f.name === 'Půdorysy DPS');
+    expect(folder?.items).toHaveLength(2);
     expect(m.project.templateRef).toMatchObject({ name: 'Kancelář 2027', version: 1 });
 
     // Projekt ze šablony: Uložit jako šablonu nabídne přepsat ji – verze 2.

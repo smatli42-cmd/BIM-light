@@ -18,6 +18,7 @@ import { ASSEMBLY_COMMANDS } from './assembly/all.ts';
 import { CUTOUT_COMMANDS } from './cutout/cutout.ts';
 import { cutoutAddShape, cutoutUpdate } from './cutout/shape.ts';
 import { cutoutMove, cutoutPlace } from './cutout/place.ts';
+import { VIEW_FOLDERS_COMMANDS } from './view-folder/all.ts';
 import { VIEW_COMMANDS } from './view/all.ts';
 import {
   dimensionDelete,
@@ -253,6 +254,7 @@ export const CORE_COMMANDS = [
   dimensionWholeWall,
   dimensionOpenings,
   ...VIEW_COMMANDS,
+  ...VIEW_FOLDERS_COMMANDS,
   materialCreate,
   materialDuplicate,
   materialUpdate,
