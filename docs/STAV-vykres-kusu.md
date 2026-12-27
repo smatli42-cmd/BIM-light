@@ -68,7 +68,8 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
     - Rozsah nožky „90–120“ se v řezu sestavy nepíše, ležel by v kresbě; ve výkresu jedné skříně zůstává.
 19. **Smazání automatické kóty:** levý klik na její číslo nebo čáru ve výkresu kusu › *Smazat kótu*; vrátí ji Zpět nebo
     *Obnovit smazané kóty*. Patří vždy jedné skříni (`hiddenDims`), formát dat se nemění. Šířka a výška skříně smazaná ve
-    výkresu sestavy zmizí i ve výkresu té skříně (dosavadní klíč), ostatní společné kóty jen v tom pohledu.
+    výkresu sestavy zmizí i ve výkresu a editoru té skříně a naopak (dosavadní klíč), ostatní společné kóty jen v tom
+    pohledu. *Obnovit smazané kóty* vrátí všechny smazané kóty skříní v pohledu, i smazané jinde.
 
 ## Zůstává
 

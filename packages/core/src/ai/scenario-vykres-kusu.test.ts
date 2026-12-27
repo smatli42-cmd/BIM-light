@@ -76,4 +76,6 @@ it(`AI scénář: VK2712-1: výkres kuchyňské linky má společné řady kót,
   expect(dims()).toHaveLength(before.length - 1);
   call('cabinet.resetAutoDims', { cabinetId: total.cabinetId });
   expect(dims()).toEqual(before);
+  expect(() => c.ai.call('cabinet.autoDims', { sectionId: 'neni' })).toThrow(/neexistuje/);
+  expect(() => c.ai.call('cabinet.autoDims', {})).toThrow(/Zadej/);
 });

@@ -21,8 +21,10 @@ const OVER_DIMS = 34;
 /** Výkres sestavy: značka začíná až za poslední společnou řadou kót (assembly-dims.ts). */
 const PAST_ROWS = 16;
 
+type Reach = Readonly<Record<SheetEdge, number>>;
+
 /** Přesahy značky na papíře podle toho, kde v pohledu leží řady kót. */
-function reach(m: Model, s: Section, f: SectionFrame): Readonly<Record<SheetEdge, number>> {
+function reach(m: Model, s: Section, f: SectionFrame): Reach {
   const rows = assemblyRowsShown(m, s, f);
   if (!rows) {
     const far = s.cabinetChains ? OVER_DIMS : OVER;
@@ -36,14 +38,13 @@ function reach(m: Model, s: Section, f: SectionFrame): Readonly<Record<SheetEdge
 }
 
 /** Čára řezu `cut` na výkrese pohledu `s`; null = v tomto pohledu je řez plocha, ne čára. */
-function lineOn(m: Model, s: Section, cut: Section): [Vec2, Vec2] | null {
+function lineOn(m: Model, s: Section, cut: Section, over: Reach): [Vec2, Vec2] | null {
   const d = s.piece && m.pieceDrawings[s.piece.drawingId];
   const p = d && piecePlace(m, d);
   if (!p || !cut.piece) return null;
   const { axes: a, box: b } = p;
   const f = effectiveFrame(m.sectionPresets, s);
   const top = s.piece?.side === 'top';
-  const over = reach(m, s, f);
   const at = (x: number, y: number) => toFrame(f, onAxes(a, x, y));
   const local = toAxes(a, cut.points[0] as Vec2);
   const side: PieceViewSide = cut.piece.side;
@@ -76,11 +77,12 @@ export function drawPieceCuts(m: Model, s: Section): Primitive[] {
   const piece = s.piece;
   if (!piece || (piece.side !== 'top' && piece.side !== 'front')) return [];
   const taken: MarkRect[] = [];
+  const over = reach(m, s, effectiveFrame(m.sectionPresets, s));
   return pieceSections(m, piece.drawingId).flatMap((cut) => {
     if (cut.kind !== 'section' || cut.id === s.id) return [];
     // Kategorie „značky řezů nábytku“ se týká půdorysů domu; tady rozhoduje jen skupina anotací.
     if (!layerState(m.display, s, cut.annotationLayerId).visible) return [];
-    const points = lineOn(m, s, cut);
+    const points = lineOn(m, s, cut, over);
     return points ? drawSectionMark({ ...cut, points }, markGraphics(m, s, cut), s.scale, taken, true) : [];
   });
 }

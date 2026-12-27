@@ -122,13 +122,17 @@ export const cabinetAutoDimsQuery = defineQuery<
       ...{ cabinetId, key: d.key, value: autoDimLength(d) },
       ...{ text: d.text, vertical: d.vertical },
     });
-    const s = p.sectionId ? m.sections[p.sectionId] : undefined;
-    if (s)
+    if (p.sectionId) {
+      const s = m.sections[p.sectionId];
+      if (!s) throw new CommandFailure('not-found', `Pohled ani řez ${p.sectionId} neexistuje`);
       return viewAutoDims(m, s, effectiveFrame(m.sectionPresets, s))
         .filter((d) => !p.cabinetId || d.cabinetId === p.cabinetId)
         .map((d) => row(d.cabinetId, d));
-    const c = m.cabinets?.[p.cabinetId ?? ''];
-    return c && p.view ? editorAutoDims(m, c, p.view).map((d) => row(c.id, d)) : [];
+    }
+    if (!p.cabinetId || !p.view)
+      throw new CommandFailure('invalid-params', 'Zadej cabinetId a view, nebo sectionId');
+    const c = m.cabinets?.[p.cabinetId];
+    return c ? editorAutoDims(m, c, p.view).map((d) => row(c.id, d)) : [];
   },
 });
 
