@@ -62,7 +62,8 @@ export function putFolder(s: Session, viewFolderId: Id, next: Id, after: boolean
   const ids = orderedViewFolders(s.model).map((f) => f.id);
   const rest = ids.filter((id) => id !== viewFolderId);
   const index = rest.indexOf(next) + Number(after);
-  if (ids.indexOf(viewFolderId) !== index) s.run('viewFolder.update', { viewFolderId, index });
+  if (ids.indexOf(viewFolderId) === index) return;
+  if (s.run('viewFolder.update', { viewFolderId, index }).ok) s.toast('Pořadí složek změněno.');
 }
 
 /** Založí složku (i s pohledy) dole mezi složkami a hned ji nechá pojmenovat. */
@@ -74,6 +75,7 @@ export function newFolder(s: Session, rename: (key: string) => void, views?: rea
   if (listUi(s).by !== 'folder') setDivision(s, 'folder');
   setOpen(s, 'views.folder', [folderKey(id)], true);
   rename(folderKey(id));
+  s.toast(`Nová složka je dole v seznamu${views ? ', přejmenuj ji' : ''}.`);
 }
 
 const moveEntry = (up: boolean, run: (() => void) | undefined): MenuEntry => ({

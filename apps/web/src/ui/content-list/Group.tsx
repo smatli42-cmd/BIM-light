@@ -35,7 +35,8 @@ function GroupCheck({ c, g }: { c: ListCtx; g: ListGroup }) {
 function rename(c: ListCtx, g: ListGroup, name: string) {
   const { s } = c;
   if (g.drawingId) return void s.run('pieceDrawing.update', { drawingId: g.drawingId, name });
-  if (g.folder && name.trim()) s.run('viewFolder.update', { viewFolderId: g.folder, name });
+  if (!g.folder || !name.trim() || name.trim() === g.title) return;
+  if (s.run('viewFolder.update', { viewFolderId: g.folder, name }).ok) s.toast('Složka přejmenována.');
 }
 
 function GroupMenu({ c, g, near }: Pick<GroupProps, 'c' | 'g' | 'near'>) {

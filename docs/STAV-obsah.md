@@ -25,7 +25,7 @@ OB4 hromadné úpravy a *Vybrat* v Projektu, OB5 Organizátor.
 ## Maketa × program
 
 Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navrh-obsah/srovnani-projekt.png`,
-`navrh-obsah/srovnani-pohledy.png`.
+`navrh-obsah/srovnani-pohledy.png`, nabídky složek (390 px) `navrh-obsah/srovnani-slozky.png`.
 
 | Prvek makety | Program |
 |---|---|
@@ -87,7 +87,8 @@ Na otázku „Schvaluješ grafiku na dílci, podhledy P3 a nové seznamy?“ odp
 11. **Nová složka** z nabídky pohledu přepne dělení na Složky, protože název se píše v hlavičce složky.
 12. **Shift + klik** dobere jen řádky, které jsou vidět; sbalené skupiny vynechá.
 13. **Pohled je nejvýš v jedné složce** a dvě složky nemají stejný název; přejmenování na obsazený název program odmítne.
-14. **Smazaný nebo z Pohledů odebraný pohled** ze složky zmizí, složka zůstane i prázdná. Kopie jde hned pod originál.
+14. **Smazaný nebo z Pohledů odebraný pohled** ze složky zmizí, složka zůstane i prázdná. Kopie jde hned pod
+    originál, z kopie pohledu bez složky je také pohled bez složky (kontrola rozdílu 27. 12. 2026).
 15. **Prázdné složky** se ukazují jen v celém seznamu; při hledání a filtru jsou schované. *Nová složka* filtr i hledání zruší.
 16. **Při hledání a filtru** se pohled posune přes nejbližší viditelný řádek, skryté zůstanou na svých místech.
 17. **Starý seznam** (bez přepínače) řadí složky dál podle abecedy a ukazuje v nich jen půdorysy. Názvy složek ze
