@@ -93,6 +93,14 @@ V `main` od 27. 12. 2026.
 3. **Bez posunutí** jde řez v 60 % šířky vybrané přihrádky (dřív 40 %), aby při pohledu doleva ukázal i tyč uprostřed.
 4. **Značka řezu** v půdorysu a v čele je stejná jako na výkrese, bez písmene. Přes čelo čára nevede (jako ve výkresu kusu),
    aby nerušila kresbu; jsou tam jen konce se šipkami.
+5. **Klik na šipku značky řez otočí** (jako v Revitu), klik na čáru nebo písmeno ho ve výkresu kusu vybere, tah posune.
+   Totéž umí tlačítko *Otočit směr* a číslo nad velkým řezem editoru i v panelu otevřeného řezu.
+6. **Směr slovy podle čela kusu:** svislý řez doleva / doprava, řez podél čela dozadu / dopředu. Vodorovný řez se dívá
+   vždy dolů, posunout jde; pohled vzhůru by potřeboval zrcadlovou kresbu.
+7. **Nový výkres skříně** převezme polohu i směr řezu z editoru, potom jsou na sobě nezávislé. Sestava a volný předmět
+   řez v editoru nemají: řez jde prostředkem mimo příčky a dívá se doprava jako dosud.
+8. **Otočení nechá kóty a texty řezu** na místě listu; jen se překreslí obraz. Řez posunutý tahem se přichytí ke středu
+   kusu a přihrádek (mezera pod 40 mm není přihrádka), jinak jde po celých milimetrech.
 
 ## Zůstává
 

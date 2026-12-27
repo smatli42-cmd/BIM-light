@@ -171,7 +171,7 @@ skříně zruší vlastní dekor jejích dílců; zrcadlo a sklo nechá *Skří�
 **Tah na čele:** chyť příčku nebo pevnou polici a táhni – světlost přihrádky se mění a kóty se hned
 přepočítají; přichytí se k polovině páru přihrádek, jinak po 10 mm. Nastavitelná police se táhne po 32 mm
 od dna přihrádky (systém 32) a dostane zámek. Stejně se táhne deska korpusu, úchytka (nahoru / dolů – u středu
-čela se přichytí „uprostřed“), výřez dílce (k hranám a osám dílce) a čára řezu v půdorysu. Při tahu je u bodu
+čela se přichytí „uprostřed“), výřez dílce (k hranám a osám dílce) a značka řezu v půdorysu a v čele. Při tahu je u bodu
 přichycení modrý čtvereček s popiskem a tečkované vodítko. **Číslo** napsané během tahu posune o přesnou délku
 ve směru tahu (Backspace maže znak, Enter potvrdí), **Alt** = bez přichycení (po 1 mm), **Esc** tah zruší,
 Ctrl+Z vrátí celý tah.
@@ -230,8 +230,13 @@ posouvá pohled v každém okně editoru, kolečko přibližuje ve velkém.
 
 **Řez** má v půdorysu a v čele editoru modrou značku; šipky ukazují, kam se řez dívá, a nadpis to říká slovy
 (*Řez – pohled doleva*). Řezané dílce jsou silně, všechno za rovinou řezu (tyče, police, zásuvky, kování, nožky)
-tence, zakryté čárkovaně. V půdorysu čáru chyť a táhni; přichytí se ke středu skříně a přihrádek a malý řez se
-hned překreslí (Ctrl+Z vrátí). Co je na opačné straně, než kam míří šipky, v řezu vidět není.
+tence, zakryté čárkovaně. Co je na opačné straně, než kam míří šipky, v řezu vidět není – řez otoč. Vyzkoušej ve scéně
+[Řez nábytkem](ukazka:rez-nabytku).
+
+- **Posunout řez:** ve velkém čele nebo půdorysu táhni značku (v čele za konec, v půdorysu i za čáru). Přichytí se ke
+  středu skříně a přihrádek, Alt přichycení vypne. Přesně: číslo *Poloha od levého boku* nad velkým řezem.
+- **Otočit směr:** klikni na šipku značky, nebo dej *Otočit směr* nad velkým řezem.
+- Poloha i směr se uloží se skříní a Ctrl+Z je vrátí. Nový **výkres kusu** je převezme.
 
 **Řetězová kóta:** *Nastavit › Kóty a výkres › Kóta*, pak klikej body za sebou (přichytí se k rohu nebo hraně dílce). Od druhého
 bodu nese kurzor kótovací čáru; klik mimo dílce nebo **Enter** ji usadí – i libovolně daleko mimo skříň.

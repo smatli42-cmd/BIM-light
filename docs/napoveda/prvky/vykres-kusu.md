@@ -31,7 +31,15 @@ vrátí jedno Zpět. Pohled, který z Pohledů odebereš (*×* nebo *⋯ › Ode
 
 ## Úpravy
 
-- **Poloha řezu** – pole v mm u hotového výkresu; prázdné = uprostřed mimo příčky a police.
+- **Kde řez je a kam se dívá** ukazuje v čele a v půdorysu kusu značka **A**; šipky míří ve směru pohledu. Vyzkoušej ve
+  scéně [Řez nábytkem](ukazka:rez-nabytku).
+  - **Posunout** – táhni značku za konec nebo písmeno. Přichytí se ke středu kusu a přihrádek, Alt přichycení vypne,
+    číslo a Enter je přesná poloha v mm.
+  - **Otočit** – klikni na šipku značky, nebo dej *Otočit směr*.
+  - **Číslem** – *Poloha řezu* je v panelu vlevo, když máš řez otevřený nebo jeho značku vybranou, a u výkresu kusu.
+    Měří se zleva, u řezu podél čela od čela, u vodorovného od spodku. Prázdné = uprostřed mimo příčky a police.
+  - Nový výkres skříně převezme polohu i směr řezu z editoru nábytku. Potom jsou na sobě nezávislé.
+  - Vodorovný řez se dívá vždy dolů, posunout jde.
 - **Výkres části** – v editoru nábytku vyber dílce v kresbě a dej **Výkres vybraných dílců**.
 - **Kóty a texty** kreslíš v pohledu jako v každém řezu. Posun ani otočení kusu v místnosti je nezmění; změna rozměru
   dílce se ve výkresu projeví.
