@@ -9,6 +9,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
+import { withOwnWorktops } from '../worktop/transform.ts';
 import { roofMover, slabMover, wallMover } from './movers-build.ts';
 import { beamMover } from './movers-beam.ts';
 import { stairMover } from './movers-stair.ts';
@@ -78,7 +79,7 @@ export function copySelection(
   vs: readonly Vec3[],
   ctx: CommandContext,
 ): { model: Model; created: Id[]; maps: CopyMaps } {
-  const sel = withFurnitureParts(model, picked);
+  const sel = withFurnitureParts(model, withOwnWorktops(model, picked));
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   if (!vs.length || vs.some(isZero)) fail('invalid', 'Vektor kopie je nulový');
   const maps: CopyMaps = vs.map(() => new Map<Id, Id>());

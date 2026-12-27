@@ -58,6 +58,31 @@ describe(`${P}: deska ve skupinách`, () => {
     expect(Object.keys(f.model.cabinets)).toEqual(expect.arrayContaining([...k, top]));
   });
 
+  it('průchod nábytkem 2: kopie, zrcadlená i otočená kopie skříněk vezmou desku, i když sama vybraná není', () => {
+    const shapes = [
+      ['selection.copy', { vector: { x: 0, y: 3000 } }],
+      ['selection.transform', { mirror: { a: vec(4000, 0), b: vec(4000, 1000) }, copy: true }],
+      ['selection.transform', { rotate: { center: vec(5000, 0), angleDeg: 30 }, copy: true }],
+    ] as const;
+    for (const [name, shape] of shapes) {
+      const { f, k, wt } = kitchen();
+      f.run(name, { cabinetIds: k, ...shape });
+      const copy = Object.values(f.model.worktops).filter((w) => w.id !== wt);
+      expect(copy.map((w) => [w.mark, w.cabinetIds.length])).toEqual([['PD2', 2]]);
+      expect(copy[0]!.cabinetIds.some((id) => k.includes(id))).toBe(false);
+    }
+    const { f, k, wt } = kitchen();
+    f.run('selection.copy', { cabinetIds: [k[0]], vector: { x: 0, y: 3000 } });
+    expect(Object.keys(f.model.worktops)).toEqual([wt]);
+  });
+
+  it('průchod nábytkem 2: zrcadlení skříněk na místě prohodí i přesahy jejich desky', () => {
+    const { f, k, wt } = kitchen();
+    f.run('worktop.update', { worktopId: wt, overhang: { left: 300 } });
+    f.run('selection.transform', { cabinetIds: k, mirror: { a: vec(4000, 0), b: vec(4000, 1000) } });
+    expect(f.model.worktops[wt]!.overhang).toMatchObject({ left: 0, right: 300 });
+  });
+
   it(`${P}: otočená kopie skupiny vezme desku na kopie skříněk (tvarovač desky)`, () => {
     const { f, k, wt, top } = kitchen();
     const [g] = furnitureGroup(f.run, f.line(vec(-9000, -9000), vec(-8000, -9000)), [...k, top]);

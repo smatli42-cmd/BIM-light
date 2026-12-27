@@ -4,6 +4,7 @@
 import type { CommandContext } from '../commands/types.ts';
 import { withFurnitureParts } from '../item/furniture-part.ts';
 import { fail } from '../commands/types.ts';
+import { withOwnWorktops } from '../worktop/transform.ts';
 import { copyAssemblies } from '../furniture-assembly/copy.ts';
 import { mirrorAssemblies } from '../furniture-assembly/mirror.ts';
 import { renumberCopies } from '../furniture/marks.ts';
@@ -73,7 +74,7 @@ export function transformSelection(
   ctx: CommandContext,
 ): Model {
   if (!selectionSize(picked)) fail('invalid', 'Nic není vybráno');
-  const sel = withManualBeams(model, picked);
+  const sel = withManualBeams(model, withOwnWorktops(model, picked));
   if (isTranslation(t)) return moveSelection(model, sel, vec(t), ctx);
   // Kóty terénu u rohu vycházejí z nakresleného místa, než se jejich stěna pohne (RD-72).
   const start = settleAnchors(model, (d) => !!sel.planLevelDimIds?.includes(d.id));
@@ -104,7 +105,7 @@ export function copySelectionBy(
   ts: readonly Similarity[],
   ctx: CommandContext,
 ): { model: Model; created: Id[]; maps: CopyMaps } {
-  const sel = withFurnitureParts(model, picked);
+  const sel = withFurnitureParts(model, withOwnWorktops(model, picked));
   if (ts.every(isTranslation)) return copySelection(model, sel, ts.map(vec), ctx);
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   const maps: CopyMaps = ts.map(() => new Map<Id, Id>());

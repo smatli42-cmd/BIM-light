@@ -7,6 +7,7 @@ import { isDerivedCutout, type Cutout } from '../cutout/types.ts';
 import { apply, rotationAbout, type Similarity } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import type { SelectionIds } from '../transform/types.ts';
 import { worktopJointSpan } from './geometry.ts';
 import type { Worktop, WorktopJunction } from './types.ts';
 
@@ -47,6 +48,20 @@ export function mirroredWorktop(m: Model, w: Worktop, t: Similarity): Worktop {
       .filter((j) => j > 0)
       .reverse(),
   };
+}
+
+/**
+ * Výběr doplněný o pracovní desky, jejichž všechny skříňky jsou vybrané: kopie a zrcadlení kuchyně berou desku
+ * s sebou, i když sama vybraná není (Revit: prvek vázaný na hostitele; ve skupině group/worktops.ts).
+ */
+export function withOwnWorktops(m: Model, sel: SelectionIds): SelectionIds {
+  const cabs = new Set(sel.cabinetIds ?? []);
+  if (!cabs.size) return sel;
+  const own = Object.values(m.worktops ?? {}).filter(
+    (w) => w.cabinetIds.length && w.cabinetIds.every((id) => cabs.has(id)),
+  );
+  if (!own.length) return sel;
+  return { ...sel, worktopIds: [...new Set([...(sel.worktopIds ?? []), ...own.map((w) => w.id)])] };
 }
 
 /** Pohyb skříňky mezi dvěma stavy modelu; null = stojí nebo zmizela. */
