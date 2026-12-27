@@ -33,8 +33,10 @@ export function joinNote({ c }: Ctx): string | undefined {
   return pickedBars(c).length ? 'přes tuhle desku' : undefined;
 }
 
-/** Zruší vybrané příčky a pevné police i s dělením jedním krokem Zpět. */
+/** Zruší vybrané příčky a pevné police i s dělením jedním krokem Zpět; ze zdvojené mizí obě desky. */
 export function joinPickedBars({ s, c }: Ctx) {
-  const boardIds = pickedBars(c).map((b) => b.id);
+  const key = (b: Board) => b.gen?.split(':').slice(0, 3).join(':');
+  const keys = new Set(pickedBars(c).map(key));
+  const boardIds = c.boards.filter((b) => b.gen && keys.has(key(b))).map((b) => b.id);
   if (s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds }).ok) pickBoard(s, c.id, null);
 }

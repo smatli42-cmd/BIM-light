@@ -139,6 +139,26 @@ describe(`${P} 2: smazaná příčka`, () => {
     expect([s.bars().length, s.widths()]).toEqual([1, [1303, 643]]);
   });
 
+  it(`${P} 2: pevná police smazaná s nastavitelnou policí pod ní i nad ní: smazaná se nevrátí`, () => {
+    for (const from of [0, 1]) {
+      const s = r1(['fixedShelf']);
+      for (const i of [0, 1]) s.run('cabinet.setSpace', { path: [i], shelves: 2 });
+      const shelves = () => s.c().boards.filter((b) => b.role === 'shelfAdjustable');
+      const one = shelves().find((b) => b.gen?.startsWith(`shelf:${from}:`))!;
+      s.run('cabinet.deleteBoards', { boardIds: [s.bars()[0]!.id, one.id] });
+      expect([from, s.spaces().length, shelves().length]).toEqual([from, 1, 3]);
+    }
+  });
+
+  it(`${P} 2: dříve smazaná police se sloučením nevrátí`, () => {
+    const s = r1(['fixedShelf']);
+    s.run('cabinet.setSpace', { path: [1], shelves: 2 });
+    const one = s.c().boards.find((b) => b.role === 'shelfAdjustable')!;
+    s.run('cabinet.deleteBoards', { boardIds: [one.id] });
+    s.run('cabinet.joinSpaces', { boardId: s.bars()[0]!.id });
+    expect(s.c().boards.filter((b) => b.role === 'shelfAdjustable')).toHaveLength(1);
+  });
+
   it(`${P} 2: ze zdvojené příčky zmizí jen smazaná deska, s oběma i dělení`, () => {
     const s = r1(['divider']);
     s.run('cabinet.doubleBar', { path: [], double: true });

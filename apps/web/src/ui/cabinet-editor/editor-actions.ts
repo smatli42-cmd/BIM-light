@@ -132,8 +132,11 @@ export function remove(s: Session, c: Cabinet) {
       : { ok: true };
     const steps =
       rails.length + parts + (boards.length ? 1 : 0) + (fits.length ? 1 : 0) + (items.length ? 1 : 0);
-    if (steps > 1) s.editor.squash(mark, 'Smazat');
+    if (steps > 1 && r.ok) s.editor.squash(mark, 'Smazat');
+    // Dílce smazat nejde (třeba spotřebič v přihrádce, která by zmizela): nesmaže se nic, ani zbytek výběru.
     if (r.ok) pickBoard(s, c.id, null);
+    else if (steps > 1) s.editor.rollback(mark);
+    s.changed();
     return;
   }
   // Vyprázdní přihrádku; posuvné dveře před ní zůstanou.

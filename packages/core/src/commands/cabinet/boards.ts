@@ -28,7 +28,7 @@ import {
   withRoleMaterial,
 } from './shared.ts';
 import { LOCKING_FIELDS, nextBoardId, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
-import { withoutBars } from './bars-join.ts';
+import { barBoards, withoutBars } from './bars-join.ts';
 import { withSpaces } from './spaces.ts';
 import { CONTOUR, contourIn, type ContourIn } from '../profile/shared.ts';
 import { boardWithOutline, TRIANGLE_CORNERS, triangleContour, type TriangleCorner } from './outline.ts';
@@ -215,16 +215,14 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
       },
       ['cabinetId', 'boardIds'],
     ),
-    run(was, { cabinetId, boardIds, keepSpaces }) {
-      const all = cabinetOf(was, cabinetId).boards;
-      for (const id of boardIds)
-        if (!all.some((b) => b.id === id)) fail('not-found', `Dílec ${id} ve skříni není`);
-      const model = keepSpaces ? was : withoutBars(was, cabinetId, boardIds);
+    run(model, { cabinetId, boardIds, keepSpaces }) {
       const c = cabinetOf(model, cabinetId);
-      const gone = new Set(boardIds.filter((id) => c.boards.some((b) => b.id === id)));
-      if (!gone.size) return { model };
+      for (const id of boardIds)
+        if (!c.boards.some((b) => b.id === id)) fail('not-found', `Dílec ${id} ve skříni není`);
+      const bars: ReadonlySet<string> = keepSpaces ? new Set() : barBoards(c, boardIds);
+      const gone = new Set(boardIds.filter((id) => !bars.has(id)));
       const boards = c.boards.filter((b) => !gone.has(b.id));
-      if (!boards.length) fail('invalid', 'Skříň musí mít aspoň jeden dílec – smaž celou skříň.');
+      if (boards.length <= bars.size) fail('invalid', 'Skříň musí mít aspoň jeden dílec – smaž celou skříň.');
       // Smazaný dílec z přihrádek si skříň pamatuje, ať ho přestavba nevrátí (základ 16).
       const keys = c.boards.filter((b) => gone.has(b.id) && b.gen).map((b) => b.gen as string);
       const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
@@ -232,7 +230,8 @@ export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: stri
       const next = withoutGoneBoards(c, { ...c, boards, ...removed });
       // Smazaná záda (E4a): dno, strop a police se přestaví do plné hloubky.
       const out = c.corpus && keys.includes('back') ? rebuildCabinet(next, c.corpus, spacesOf(c)) : next;
-      return { model: putCabinet(model, out) };
+      // Přihrádky se slučují až nakonec, ať se s nimi nesečte, co se právě maže.
+      return { model: withoutBars(putCabinet(model, out), cabinetId, [...bars]) };
     },
   },
 );

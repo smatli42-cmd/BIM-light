@@ -4,6 +4,7 @@
 // proti cabinet.mergeSpace, které zruší celé dělení i s ostatními deskami.
 import { replaceAt } from '../panel-grid/edit.ts';
 import type { GridPath, GridSplit } from '../panel-grid/types.ts';
+import { drawerCount } from './drawers.ts';
 import { barOfBoard } from './double.ts';
 import { GONE } from './inside-shelves.ts';
 import { withContents } from './inside-merge.ts';
@@ -58,6 +59,21 @@ interface How {
   pair?: readonly [string, string];
 }
 
+/** Obsah přihrádky bez polic a zásuvek, které uživatel smazal: součtem by se vrátily. */
+function withoutRemoved(c: Cabinet, n: CabinetSpace, path: GridPath): CabinetSpace {
+  const gone = (kind: string) => {
+    const start = `${kind}:${spaceKey(path)}:`;
+    return (c.removed ?? []).filter((g) => g.startsWith(start)).length;
+  };
+  const [pulls, fronts] = [gone('pullout'), n.front === 'drawers' ? gone('front') : 0];
+  return {
+    ...n,
+    shelves: Math.max(0, n.shelves - gone('shelf') - pulls),
+    ...(pulls && { pullOuts: Math.max(0, (n.pullOuts ?? 0) - pulls) }),
+    ...(fronts && { drawers: Math.max(1, drawerCount(n) - fronts) }),
+  };
+}
+
 /** Jedna přihrádka ze dvou; null = obsah jen první z nich. */
 function together(
   c: Cabinet,
@@ -73,7 +89,7 @@ function together(
     return pair;
   }
   const rect = laidSpaces(c).spaces.find((s) => spaceKey(s.path) === spaceKey(bPath))?.rect;
-  return withContents(a, [], b, rect, true);
+  return withContents(a, [], withoutRemoved(c, b, bPath), rect, true);
 }
 
 type Keep = 'first' | 'second';

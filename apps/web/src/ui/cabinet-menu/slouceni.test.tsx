@@ -92,6 +92,29 @@ describe(P, () => {
     expect(insideToolOf(r.id)).toBeNull();
   });
 
+  it(`${P} 3: zdvojená příčka s jednou vybranou deskou – Sloučit přihrádky odebere obě`, () => {
+    const r = rig();
+    r.s.run('cabinet.doubleBar', { cabinetId: r.id, path: [], double: true });
+    expect(r.bars()).toHaveLength(4);
+    r.bar('nastavit');
+    r.click('cm-bar-join');
+    expect([r.n(), r.bars().length]).toEqual([2, 2]);
+  });
+
+  it(`${P} 2: když příčku smazat nejde, zůstane i zbytek výběru`, () => {
+    const r = rig();
+    for (const i of [0, 1])
+      r.s.run('cabinet.splitSpace', { cabinetId: r.id, path: [i], dir: 'rows', count: 2 });
+    r.s.run('cabinet.setSpace', { cabinetId: r.id, path: [2], rail: true });
+    const wall = r.bars().find((b) => b.gen === 'bar:r:0')?.id ?? '';
+    pickBoard(r.s, r.id as Id, 'rail:2:t1');
+    pickBoard(r.s, r.id as Id, wall, true);
+    const before = JSON.stringify(r.c());
+    remove(r.s, r.c());
+    expect(JSON.stringify(r.c())).toBe(before);
+    expect(r.s.toasts.at(-1)?.text).toMatch(/Odebrat jen desku/);
+  });
+
   it.each(['sloučit', 'spojit', 'zrušit příčku', 'smazat příčku'])(`${P} 3: hledání zná „%s“`, (q) => {
     const r = rig();
     expect(searchFns(r.s, r.c(), q).map((f) => f.id)).toContain('sloucit');
