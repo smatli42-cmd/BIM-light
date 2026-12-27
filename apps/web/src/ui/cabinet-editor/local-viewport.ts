@@ -1,12 +1,13 @@
 // Výřez velké kresby editoru skříně podle schválené makety okna (R7 A): obrazovka ukazuje skříň v její vlastní
-// soustavě – čelo zepředu, řez s čelem vlevo, půdorys s čelem dole, i když skříň v domě stojí natočená.
-// Nástroje editoru dál pracují v souřadnicích kresby pohledu (jádro), převod mezi nimi dává viewMap.
-import { viewMap, type Cabinet, type Model, type Vec2, type ViewMap } from '@bim-light/core';
+// soustavě – čelo zepředu, řez podle směru pohledu, půdorys s čelem dole, i když skříň v domě stojí natočená.
+// Nástroje editoru dál pracují v souřadnicích kresby pohledu (jádro), převod mezi nimi dává picMap.
+import { type Cabinet, type Model, type Vec2, type ViewMap } from '@bim-light/core';
 import { Viewport } from '../../canvas/viewport.ts';
 import { uiK } from '../../session/ui-scale.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import type { Rect } from '../cabinet-panel/elevation.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
+import { picMap } from './pic-map.ts';
 
 /** Kolik px má bod obrázku (12 bodů = 1 rem). */
 export const ptPx = () => uiK() / 1.2;
@@ -34,7 +35,7 @@ export class LocalViewport extends Viewport {
 
   /** Převod se mění s modelem (posun a natočení skříně, jiný řez). */
   follow(m: Model, c: Cabinet, kind: EditorViewKind) {
-    this.map = viewMap(m, c, kind);
+    this.map = picMap(m, c, kind);
   }
 
   override resize(width: number, height: number) {

@@ -189,3 +189,19 @@
   fill: var(--ink);
   stroke: none;
 }
+
+/* Poloha a směr řezu: řádek pod nadpisem velkého řezu. */
+.cut-controls,
+.cut-controls label {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+}
+.cut-controls {
+  flex: none;
+  padding: var(--gap-1) var(--gap-3);
+  border-bottom: 1px solid var(--line);
+}
+.cut-controls input {
+  width: 9rem;
+}

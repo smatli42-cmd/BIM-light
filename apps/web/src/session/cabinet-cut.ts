@@ -2,23 +2,22 @@
 // který uživatel posunul v půdorysu, platí; jinak jde vybranou přihrádkou, aby ukázal její police (výchozí
 // střed skříně často řeže jen příčku). Nic se neukládá – ostatní části editoru dostanou skříň s touto rovinou.
 import {
-  cabinetBox,
   CUT_LOOK_NAMES,
   editorCutLook,
+  editorPlane,
   laidSpaces,
   type Cabinet,
   type GridPath,
 } from '@bim-light/core';
 import { pickedSpacesOf } from './cabinet-board.ts';
-
-/**
- * Podíl šířky přihrádky: mimo střed, kde je spára mezi křídly dvířek, a až za středem – řez se dívá doleva, takže
- * ukáže i tyč, háček nebo polici uprostřed přihrádky.
- */
-const AT = 0.6;
+import type { Session } from './session.ts';
 
 /** Nadpis řezu i se směrem pohledu: „Řez – pohled doleva“. */
 export const cutTitle = (c: Cabinet): string => `Řez – ${CUT_LOOK_NAMES[editorCutLook(c)]}`;
+
+/** Otočí směr řezu editoru (šipka značky, tlačítko u nadpisu řezu). */
+export const flipCut = (s: Session, c: Cabinet) =>
+  s.run('cabinet.setEditorCut', { cabinetId: c.id, look: editorCutLook(c) === 'left' ? 'right' : 'left' });
 
 const under = (p: GridPath, path: GridPath) => p.length <= path.length && p.every((v, i) => v === path[i]);
 
@@ -37,8 +36,7 @@ export function withCut(c: Cabinet, leaf: number): Cabinet {
   if (!by) cache.set(c, (by = new Map()));
   let hit = by.get(leaf);
   if (!hit) {
-    const r = laidSpaces(c).spaces[leaf]?.rect;
-    const editorCut = r && Math.round(r.x0 + (r.x1 - r.x0) * AT - cabinetBox(c).x);
+    const editorCut = editorPlane(c, leaf);
     by.set(leaf, (hit = editorCut === undefined ? c : { ...c, editorCut }));
   }
   return hit;

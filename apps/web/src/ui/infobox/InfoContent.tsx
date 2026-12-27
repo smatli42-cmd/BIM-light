@@ -32,6 +32,7 @@ import { groupUi } from '../../session/groups.ts';
 import { SELECTION_PANELS } from './selection-panels.tsx';
 import { NewDraftInfo } from './DraftInfo.tsx';
 import { SelectedFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
+import { OpenPieceCut } from '../piece-drawing/PieceCutFields.tsx';
 import { SelectedPlanOrder } from '../furniture/PlanOrder.tsx';
 import { DRAFT_TOOLS, isDraftTool } from '../../interaction/tools/draft/draft-kinds.ts';
 
@@ -42,6 +43,7 @@ function Selection({ s }: { s: Session }) {
   return (
     <>
       <BackToGroup s={s} />
+      <OpenPieceCut s={s} />
       <SelectedGroupsInfo s={s} />
       {/* Seznam je pevný (pořadí řádků tabulky), klíčem je proto pořadí. */}
       {SELECTION_PANELS.map((Panel, i) => (

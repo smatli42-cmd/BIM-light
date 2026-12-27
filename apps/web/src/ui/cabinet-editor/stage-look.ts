@@ -1,7 +1,7 @@
 // Velká kresba editoru skříně podle schválené makety okna (R7 A): skříň sama se
 // kreslí jako obrázek pod plátnem (EditorStage.tsx – stejné tvary jako v panelu), průhledné plátno nad ním drží
 // vstup a to, co patří k práci: výběr dílce, vlastní kóty, zámky, čáru řezu a pomůcky nástrojů.
-import { EDITOR_SCALE, editorElementIds, userDims, viewMap, type Cabinet, type Model } from '@bim-light/core';
+import { EDITOR_SCALE, editorElementIds, userDims, type Cabinet, type Model } from '@bim-light/core';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
@@ -16,6 +16,7 @@ import type { Look } from './EditorCanvas.tsx';
 import { localMarks, type DimLabel } from './front-overlay.ts';
 import { paintLegDims } from './leg-drag.ts';
 import { LocalViewport, ptPx } from './local-viewport.ts';
+import { picMap } from './pic-map.ts';
 import { paintUserDims } from './user-dim-overlay.ts';
 import { dimLabels, viewDims } from './view-dims.ts';
 import { boxOf } from './view-shapes.ts';
@@ -32,7 +33,7 @@ export interface Stage {
 
 /** Obálka kresby v mm vlastní soustavy: skříň s lištami a vlastní kóty (celkové kóty jdou až za ně). */
 export function stageBox(m: Model, c: Cabinet, kind: EditorViewKind): Rect {
-  const map = viewMap(m, c, kind);
+  const map = picMap(m, c, kind);
   const b = boxOf(c, kind);
   const pts = userDims(m, c, kind).flatMap((d) =>
     d.dir === 'h'

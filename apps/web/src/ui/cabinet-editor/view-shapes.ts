@@ -26,6 +26,7 @@ import {
 } from '@bim-light/core';
 import type { Rect } from '../cabinet-panel/elevation.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
+import { flipped, flipRect } from './pic-map.ts';
 import { slice, unevenBoards, type LocalSolid } from './solid-shapes.ts';
 
 export interface CutRect extends Rect {
@@ -222,7 +223,8 @@ export function boxOf(c: Cabinet, kind: 'front' | 'section' | 'plan'): Rect {
   if (kind === 'front') return { x0: Math.min(0, b.x), x1: b.x + b.dx, z0: Math.min(0, b.z), z1: b.z + b.dz };
   const high = kind === 'plan' ? (k?.depth ?? b.dy) : b.z + b.dz;
   const wide = kind === 'plan' ? b.x + b.dx : Math.max(k?.depth ?? 0, b.y + b.dy);
-  return { x0: Math.min(0, kind === 'plan' ? b.x : b.y), x1: wide, z0: 0, z1: high };
+  const box = { x0: Math.min(0, kind === 'plan' ? b.x : b.y), x1: wide, z0: 0, z1: high };
+  return flipped(c, kind) ? flipRect(box) : box;
 }
 
 /**

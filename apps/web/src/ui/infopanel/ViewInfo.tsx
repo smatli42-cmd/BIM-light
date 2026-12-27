@@ -10,6 +10,7 @@ import { active3d, is3DFocused } from '../../view3d/state.ts';
 import { Button } from '../kit/Button.tsx';
 import { Input } from '../kit/Input.tsx';
 import { phaseChoice, phaseFilters, phaseTarget } from '../bottom/phase.tsx';
+import { PieceCutGroup } from '../piece-drawing/PieceCutFields.tsx';
 import { TempSection } from '../infobox/TempSection.tsx';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { newViewFromWindow } from '../../session/view-actions.ts';
@@ -182,6 +183,7 @@ export function ViewInfo({ s }: { s: Session }) {
     <>
       <ViewHead s={s} kind={t.kind} />
       <Groups>
+        {sec?.piece && <PieceCutGroup s={s} sec={sec} />}
         <ViewGroup s={s} kind={t.kind} />
         {t.kind === 'plan' && <SavedViewGroups s={s} v={s.view} />}
         {t.kind === '3d' && <FoundationGroup s={s} />}

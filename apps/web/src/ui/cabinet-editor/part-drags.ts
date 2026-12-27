@@ -1,4 +1,4 @@
-// Tahy v editoru skříně přes společnou službu tahu (standard-rucni-kresleni RK2, E4e): čára řezu v půdorysu,
+// Tahy v editoru skříně přes společnou službu tahu (standard-rucni-kresleni RK2, E4e): značka řezu v půdorysu a v čele,
 // výřez dílce v pohledu, kde dílec leží v rovině výkresu (záda na čele, bok v řezu, dno v půdorysu), a
 // úchytka na čele. Přichycení počítá jádro (snapEditorCut, cutoutSnap, handleDrag); Alt = volně, číslo =
 // posun o přesnou délku, Esc zruší, celý tah = jeden krok Zpět.
@@ -19,9 +19,9 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { PlaneDragHost } from '../../interaction/plane-drag.ts';
-import { cutCabinet } from '../../session/cabinet-cut.ts';
+import { cutCabinet, flipCut } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
-import { cutAt, cutHit } from './cut-drag.ts';
+import { cutAt, cutHit, type CutView } from './cut-drag.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 
 type Mark = ReturnType<Session['editor']['mark']>;
@@ -42,17 +42,19 @@ function live(s: Session, label: string, click: () => void) {
   };
 }
 
-/** Čára řezu v půdorysu (cabinet.setEditorCut až při puštění; náhled přes `preview`). */
+/** Značka řezu v půdorysu a v čele (cabinet.setEditorCut až při puštění; náhled přes `preview`); klik na šipku otočí směr. */
 export function cutDragHost(
   s: Session,
   id: string,
+  view: CutView,
   v: Viewport,
   q: Vec2,
   preview: (at: number | null) => void,
 ): PlaneDragHost | null {
   const found = s.model.cabinets?.[id];
   const c = found && cutCabinet(found);
-  if (!c || !cutHit(v, s.model, c, q)) return null;
+  const part = c && cutHit(v, s.model, c, view, q);
+  if (!c || !part) return null;
   let at: number | null = null;
   return {
     begin: () => undefined,
@@ -60,7 +62,7 @@ export function cutDragHost(
     cancel: () => s.changed(),
     apply(d, free) {
       const w = add(v.toWorld(q), d);
-      at = cutAt(v, s.model, c, v.toScreen(w), free);
+      at = cutAt(v, s.model, c, view, v.toScreen(w), free);
       preview(at);
       return { at: w, label: null };
     },
@@ -70,7 +72,10 @@ export function cutDragHost(
         s.run('cabinet.setEditorCut', { cabinetId: id, at });
       else s.changed();
     },
-    click: () => preview(null),
+    click: () => {
+      preview(null);
+      if (part === 'arrow') flipCut(s, c);
+    },
   };
 }
 

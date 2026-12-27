@@ -5,6 +5,7 @@ import { duplicateMarks, purposeForStyle, type Section as SectionData } from '@b
 import { sectionDefaults, setSectionDefaults } from '../../session/section-defaults.ts';
 import { openSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { PieceCutFields } from '../piece-drawing/PieceCutFields.tsx';
 import { Section } from './Section.tsx';
 import {
   LayerSelect,
@@ -134,6 +135,7 @@ function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; valu
         />
       </label>
       <MarkFields s={s} sec={sec} />
+      <PieceCutFields s={s} sec={sec} name="Poloha řezu" />
       <MethodButtons
         value={sec.kind === 'elevation' ? 'elevation' : sec.points.length > 2 ? 'jogged' : 'straight'}
         disabled
@@ -152,9 +154,11 @@ function InstanceFields({ s, sec, values }: { s: Session; sec: SectionData; valu
           />
         </label>
         <div class="ib-buttons">
-          <button data-testid="section-flip" onClick={flip}>
-            Otočit směr
-          </button>
+          {!sec.piece && (
+            <button data-testid="section-flip" onClick={flip}>
+              Otočit směr
+            </button>
+          )}
           <button data-testid="section-open" onClick={() => openSection(s, sec.id)}>
             Otevřít řez
           </button>
