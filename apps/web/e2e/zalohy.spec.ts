@@ -78,6 +78,10 @@ for (const width of [1117, 1366])
     await expect(page.getByTestId('project-title')).toHaveText('Dům');
     await expect(page.getByTestId('backup-offer')).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: test.info().outputPath(`nabidka-${width}.png`) });
+    // Otevřená nabídka Soubor je nad nabídkou složky.
+    await page.getByTestId('project-menu').click();
+    await page.getByTestId('project-save-as').click({ trial: true, timeout: 3000 });
+    await page.keyboard.press('Escape');
     await page.getByTestId('backup-offer-pick').click();
     await expect(page.getByTestId('backup-offer')).toHaveCount(0);
 

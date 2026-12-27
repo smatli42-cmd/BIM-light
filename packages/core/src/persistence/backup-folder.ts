@@ -2,6 +2,7 @@
 // „Dům – zálohy“ se soubory „Dům.0001.bim“, „Dům.0002.bim“… Komu podsložka patří a co v ní založil program, říká
 // soubor se seznamem; maže se jen to, co je v seznamu a nikdo to od té doby nezměnil. Jádro zná jen rozhraní složky:
 // v prohlížeči ho plní File System Access, v desktopu disk.
+import { uniqueName } from '../model/unique-name.ts';
 import { textStamp } from '../standards/fingerprint.ts';
 import { PROJECT_EXTENSION } from './project-file.ts';
 
@@ -122,16 +123,17 @@ function numberOf(file: string, base: string): number {
 }
 
 /** Volný název: číslo o jedna vyšší než nejvyšší ve složce i v seznamu, nikdy název existujícího souboru. */
-function freeName(job: BackupJob, taken: readonly string[]): string {
+function backupName(job: BackupJob, taken: readonly string[]): string {
   if (!job.original) {
     const last = taken.reduce((max, f) => Math.max(max, numberOf(f, job.base)), 0);
     return `${job.base}.${String(last + 1).padStart(4, '0')}${PROJECT_EXTENSION}`;
   }
-  const used = new Set(taken.map((f) => f.toLowerCase()));
   const stem = job.original.slice(0, -PROJECT_EXTENSION.length);
-  let name = job.original;
-  for (let n = 2; used.has(name.toLowerCase()); n++) name = `${stem} (${n})${PROJECT_EXTENSION}`;
-  return name;
+  // Disk nerozlišuje velikost písmen: „dům – …“ obsadí i „Dům – …“.
+  const same = taken.map((f) =>
+    f.toLowerCase().startsWith(stem.toLowerCase()) ? stem + f.slice(stem.length) : f,
+  );
+  return uniqueName(same, job.original, (n) => `${stem} (${n})${PROJECT_EXTENSION}`);
 }
 
 /** Týž obsah už zálohu má (minulé uložení po záloze spadlo): druhá by jen vytlačila starší. */
@@ -149,7 +151,7 @@ export async function storeBackup(root: BackupDir, job: BackupJob): Promise<stri
   const files = found.index?.files ?? [];
   const same = await already(dir, files, job);
   if (same) return same;
-  const file = freeName(job, [...(await dir.list()).files, ...files.map((f) => f.file)]);
+  const file = backupName(job, [...(await dir.list()).files, ...files.map((f) => f.file)]);
   const entry: BackupFile = {
     file,
     stamp: textStamp(job.text),

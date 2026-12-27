@@ -1,7 +1,7 @@
 // Zálohy na disku při Uložit (docs/STAV-ukladani.md 26–35, zadání 2026-12-28 podle Revitu).
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../testing/fixture.ts';
-import { BACKUP_LIST, listBackups, readBackup, type DiskBackup } from './backup-folder.ts';
+import { BACKUP_LIST, listBackups, readBackup, storeBackup, type DiskBackup } from './backup-folder.ts';
 import { MemoryBackups, MemoryDir, memoryProjectPlatform } from './memory-archive.ts';
 import { ProjectArchive } from './project-archive.ts';
 import { serializeProject } from './project-file.ts';
@@ -268,6 +268,15 @@ describe('STAV-ukladani 30 / záloha před převodem a seznam', () => {
     const again = await a.save({ overwrite: true });
     expect(again.ok && again.backups.converted?.inFolder).toBe(false);
     expect(p.files.backups.size).toBe(1);
+  });
+
+  it(`${T4}: dvě různé zálohy před převodem se nepřepíší, ani když se název liší jen velikostí písmen`, async () => {
+    const root = new MemoryDir('Zálohy');
+    const job = { key: 'k', savedAt: new Date(0) };
+    const a = await storeBackup(root, { ...job, base: 'Dům', text: 'a', original: 'Dům – převod.bim' });
+    root.dirs.get('Dům – zálohy')?.files.set('dům – převod (2).bim', 'cizí');
+    const b = await storeBackup(root, { ...job, base: 'Dům', text: 'b', original: 'Dům – převod.bim' });
+    expect([a, b]).toEqual(['Dům – převod.bim', 'Dům – převod (3).bim']);
   });
 
   it(`${T4}: seznam má nejnovější nahoře, záloha se přečte a smazaná se neukáže`, async () => {
