@@ -2,25 +2,19 @@
 // pracují s ní. Stav rozhraní mimo model; model mění jen příkazy ceiling.*Level.
 import { BASE_LEVEL, type Ceiling, type Id } from '@bim-light/core';
 import { deleteCeilings } from './ceiling-state.ts';
+import type { LevelPick as Page } from './selection.ts';
 import type { Session } from './session.ts';
-
-interface Page {
-  readonly ceilingId: Id;
-  readonly levelId: Id;
-}
-const pages = new WeakMap<Session, Page>();
 
 /** Otevřená úroveň podhledu; null = panel ukazuje celý podhled (i když úroveň mezitím zmizela). */
 export function openLevelOf(s: Session, c: Ceiling): Id | null {
-  const page = pages.get(s);
+  const page = s.selection.level;
   if (page?.ceilingId !== c.id) return null;
   const { levelId } = page;
   return levelId === BASE_LEVEL || c.levels?.some((l) => l.id === levelId) ? levelId : null;
 }
 
 export function openLevel(s: Session, ceilingId: Id, levelId: Id | null) {
-  if (levelId) pages.set(s, { ceilingId, levelId });
-  else pages.delete(s);
+  s.selection.level = levelId ? { ceilingId, levelId } : null;
   s.changed();
 }
 

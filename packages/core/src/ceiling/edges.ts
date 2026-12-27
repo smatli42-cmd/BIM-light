@@ -89,6 +89,8 @@ function regionEdges(m: Model, s: CeilingSolved, r: CeilingRegion, near: Around)
       if (next && next.region.bottom < r.bottom + SAME) continue;
       const upper = next ? { ceilingId: next.ceilingId, levelId: next.region.levelId } : null;
       const top = next ? next.region.bottom : hangLevel(m, s, outside);
+      // Pod šikminou je konstrukce za okrajem níž než podhled: žádné čelo tu není.
+      if (top < r.bottom + SAME) continue;
       push(out, { levelId: r.levelId, upper, a: e[0], b: e[1], bottom: r.bottom, top });
     }
   }

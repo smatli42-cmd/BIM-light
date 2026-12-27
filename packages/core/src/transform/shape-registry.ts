@@ -28,7 +28,7 @@ import { railingShaper } from './movers-railing.ts';
 import { cabinetShaper } from './movers-cabinet.ts';
 import { worktopShaper } from './movers-worktop.ts';
 import { footingShaper } from './movers-footing.ts';
-import { ceilingShaper } from './movers-ceiling.ts';
+import { ceilingShaper, turnLevels } from './movers-ceiling.ts';
 import { itemShaper } from './movers-item.ts';
 import { drainShaper } from './movers-drain.ts';
 import { draftShaper } from './movers-draft.ts';
@@ -83,7 +83,8 @@ export function transformSelection(
   }, start);
   const wallOf = (id: Id) => (has(sel.wallIds, id) ? id : null);
   const rooms = idsOf(sel, 'roomIds').map((id) => ({ from: id, to: id, wallOf }));
-  return mirrorAssemblies(model, turnDivisions(model, out, t, rooms), t, idsOf(sel, 'cabinetIds'));
+  const turned = turnLevels(model, turnDivisions(model, out, t, rooms), t, sel);
+  return mirrorAssemblies(model, turned, t, idsOf(sel, 'cabinetIds'));
 }
 
 /** Zkopírované místnosti a jejich stěny (kopie → originál). */

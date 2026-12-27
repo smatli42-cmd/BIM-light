@@ -69,7 +69,15 @@ type Lists = Record<PickKey, Id[]>;
 const blank = (): Lists => Object.fromEntries(PICK_KEYS.map((k) => [k, []])) as unknown as Lists;
 const unique = (ids: readonly Id[]): Id[] => [...new Set(ids)];
 
+/** Otevřená úroveň vybraného podhledu (návrh podhledů P3). */
+export interface LevelPick {
+  readonly ceilingId: Id;
+  readonly levelId: Id;
+}
+
 export class Selection {
+  /** Otevřená úroveň podhledu; zavře se, jakmile podhled přestane být vybraný. */
+  level: LevelPick | null = null;
   private lists: Lists = blank();
   private total = 0;
   private levels: Id[] = [];
@@ -102,6 +110,7 @@ export class Selection {
     this.levels = [...lists.levelDimIds, ...lists.planLevelDimIds];
     this.writes++;
     if (this.face && !lists.roomIds.includes(this.face.roomId)) this.face = null;
+    if (this.level && !lists.ceilingIds.includes(this.level.ceilingId)) this.level = null;
     if (this.flat && !lists.roomIds.includes(this.flat.roomId)) this.flat = null;
   }
 

@@ -60,6 +60,15 @@ describe(`${P}: úrovně v půdorysu`, () => {
     expect(t.s.selection.empty).toBe(true);
   });
 
+  it(`${P}: po zrušení výběru se úroveň zavře, nově vybraný podhled ukáže celý panel`, () => {
+    const t = setup();
+    const { id } = t.one();
+    t.click({ x: 1900, y: 2300 });
+    t.s.selection.clear();
+    showCeiling(t.s, id);
+    expect(t.page()).toBe(null);
+  });
+
   it(`${P}: nad plochou podhledu se nezvýrazní deska pod ním`, () => {
     const t = setup();
     t.click({ x: 5000, y: 2000 });

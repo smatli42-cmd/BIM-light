@@ -69,4 +69,6 @@ Body 1–11 (P1 a P2) schválil uživatel 27. 12. 2026.
 17. **P3, pořadí:** později přidaná úroveň překrývá dřívější, pás je pod ostatními. Změní ho jen příkaz
     `ceiling.orderLevel`. Úroveň bez viditelné plochy hlásí kontrola.
 18. **P3, klik:** u vybraného podhledu má jeho úroveň přednost před nábytkem pod ní; základní plocha jen před deskou.
-19. **P3, IFC:** úrovně i čela jsou v jednom IfcCovering, rozdělení přijde s P8.
+19. **P3, IFC:** úrovně i čela jsou v jednom IfcCovering, rozdělení přijde s P8. Do té doby se zapisuje jen základní skladba,
+    jiná skladba úrovně v IFC chybí.
+20. **P3, otočení místnosti:** úrovně se otočí nebo zrcadlí s ní, jsou-li ve výběru všechny její stěny.

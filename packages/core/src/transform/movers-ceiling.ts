@@ -6,6 +6,7 @@ import { solvedCeiling } from '../ceiling/solve.ts';
 import { ownOutline } from '../ceiling/follow.ts';
 import type { Ceiling, CeilingHeight, CeilingOutline } from '../ceiling/types.ts';
 import { fail } from '../commands/types.ts';
+import { roomSurfaces } from '../covering/surfaces.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -92,14 +93,41 @@ function copies(
   return { model: put(m, out), created: out.map((c) => c.id) };
 }
 
+/** Stěny kolem místnosti podhledu; vlastní obrys žádné nemá. */
+function wallsAround(m: Model, c: Ceiling): Id[] {
+  const room = c.outline.kind === 'room' ? m.rooms[c.outline.roomId] : undefined;
+  return room ? roomSurfaces(m, room).flatMap((s) => (s.place === 'wall' && s.wallId ? [s.wallId] : [])) : [];
+}
+
+/**
+ * Otočení nebo zrcadlení všech stěn místnosti vezme s sebou i tvary úrovní jejího podhledu, ať je vybraný, nebo ne.
+ * Z nového obrysu se otočení poznat nedá (obdélník sedí víckrát), proto se bere přímo použitá shodnost.
+ */
+export function turnLevels(before: Model, m: Model, t: Similarity, sel: SelectionIds): Model {
+  const picked = new Set(sel.wallIds);
+  if (!picked.size) return m;
+  const turned = Object.values(m.ceilings).filter((c) => {
+    const walls = c.levels?.length ? wallsAround(before, c) : [];
+    return walls.length > 0 && walls.every((id) => picked.has(id));
+  });
+  return turned.length
+    ? put(
+        m,
+        turned.map((c) => withLevels(c, shape(t))),
+      )
+    : m;
+}
+
 /**
  * Vodorovný posun podhledů, které drží obrys místnosti, bez jejích stěn: sám podhled nejde nikam (odmítne se
  * s vysvětlením), ve výběru s jinými prvky zůstane na místě a ohlásí se.
  */
 export function heldCeilings(m: Model, sel: SelectionIds, v: Vec3): string | null {
-  if (Math.hypot(v.x, v.y) < 1e-6 || sel.wallIds?.length) return null;
-  const ids = sel.ceilingIds ?? [];
-  const held = ids.filter((id) => m.ceilings[id]?.outline.kind === 'room');
+  if (Math.hypot(v.x, v.y) < 1e-6) return null;
+  const held = (sel.ceilingIds ?? []).filter((id) => {
+    const c = m.ceilings[id];
+    return c?.outline.kind === 'room' && !wallsAround(m, c).some((w) => sel.wallIds?.includes(w));
+  });
   if (!held.length) return null;
   const why =
     'drží obrys místnosti a posune se jen s jejími stěnami. Vazbu vypnete v panelu: Drží se obrysu.';
@@ -140,15 +168,11 @@ export const ceilingMover: Mover = {
 
 export const ceilingShaper: Shaper = {
   key: 'ceilingIds',
-  // Otočená místnost: obrys podhledu jde za stěnami sám, tvary úrovní se otočí s výběrem.
-  transform: (m, ids, t, _ctx, sel) =>
+  // Podhled vázaný na místnost: obrys jde za stěnami sám, tvary úrovní otočí `turnLevels`.
+  transform: (m, ids, t) =>
     put(
       m,
-      ids.map((id) => {
-        const c = ceilingOf(m, id);
-        if (c.outline.kind === 'own') return mapped(c, shape(t));
-        return sel.wallIds?.length || sel.roomIds?.includes(c.outline.roomId) ? withLevels(c, shape(t)) : c;
-      }),
+      ids.map((id) => mapped(ceilingOf(m, id), shape(t))),
     ),
   copy: (m, ids, ts, ctx, maps) => copies(m, ids, maps, ctx.newId, (i) => shape(ts[i] as Similarity)),
 };

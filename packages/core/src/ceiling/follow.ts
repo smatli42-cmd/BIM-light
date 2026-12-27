@@ -18,6 +18,10 @@ export function ownOutline(m: Model, roomId: string): CeilingOutline | null {
 
 const nameOf = (m: Model, c: Ceiling) => `Podhled ${m.ceilingTypes[c.typeId]?.mark ?? ''}`.trim();
 
+/** Nechal příkaz tvary úrovní na místě? (Změna výšky nebo názvu úrovně s nimi nehýbe.) */
+const sameShapes = (a: Ceiling | undefined, b: Ceiling): boolean =>
+  a?.levels?.length === b.levels?.length && !!b.levels?.every((l, i) => a?.levels?.[i]?.shape === l.shape);
+
 /** Úrovně podhledu, jehož místnosti se pohnuly stěny; úrovně změněné samotným příkazem zůstanou. */
 function movedLevels(before: Model, m: Model): Record<string, Ceiling> {
   if (before.elements === m.elements && before.rooms === m.rooms) return {};
@@ -26,7 +30,7 @@ function movedLevels(before: Model, m: Model): Record<string, Ceiling> {
     const { outline: o, levels } = c;
     if (o.kind !== 'room' || !levels?.some((l) => l.shape.kind === 'own')) continue;
     const [r0, r1] = [before.rooms[o.roomId], m.rooms[o.roomId]];
-    if (!r0 || !r1 || before.ceilings[c.id]?.levels !== levels) continue;
+    if (!r0 || !r1 || !sameShapes(before.ceilings[c.id], c)) continue;
     const [p0, p1] = [roomPolys(before, r0)[0], roomPolys(m, r1)[0]];
     const next = p0 && p1 ? levelsAfterWalls(levels, p0, p1) : levels;
     if (next !== levels) out[c.id] = { ...c, levels: next };

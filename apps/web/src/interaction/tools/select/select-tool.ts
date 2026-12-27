@@ -243,7 +243,8 @@ export class SelectTool implements Tool {
     if (this.mode?.active) return this.mode.move(p);
     this.mark = this.s.screen.isolate ? null : sectionUnder(this.s, p);
     // Čáru řezu bere klik první, Tab z ní přejde na prvek pod ní.
-    this.cycle.update([...(this.mark ? [this.mark] : []), ...allUnder(this.s, p)]);
+    const under = allUnder(this.s, p);
+    this.cycle.update([...(this.mark ? [this.mark] : []), ...under]);
     this.hover =
       dimUnder(this.s, p) ??
       electroUnder(this.s, p) ??
@@ -254,7 +255,7 @@ export class SelectTool implements Tool {
       draftUnder(this.s, p, true) ??
       flatUnder(this.s, p);
     // Klik patří úrovni vybraného podhledu, deska ani místnost pod ní se nezvýrazní.
-    this.onLevel = !!levelPress(this.s, { ...p, button: 0 }, () => allUnder(this.s, p));
+    this.onLevel = !!levelPress(this.s, { ...p, button: 0 }, () => under);
     if (this.onLevel) this.hover = null;
   }
 
