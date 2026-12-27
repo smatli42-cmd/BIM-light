@@ -4,8 +4,11 @@ import { expect, test, type Page } from './base.ts';
 import { open, viewMore } from './helpers.ts';
 import { uiSize } from './rozhrani-helpers.ts';
 
+/** Lišta je v jednom řádku; po změně velikosti okna se chvíli přeskládává, proto se čeká (fronta DS2-5). */
+const oneRow = (page: Page) => expect(() => measureRow(page)).toPass({ timeout: 5000 });
+
 /** Výška jedné řádky lišty: výška tlačítka lišty + rezerva na okraje. */
-async function oneRow(page: Page) {
+async function measureRow(page: Page) {
   const btn = (await page.getByTestId('view-more').boundingBox())!;
   const bar = (await page.getByTestId('bottombar').boundingBox())!;
   expect(bar.height).toBeLessThanOrEqual(btn.height * 1.6);

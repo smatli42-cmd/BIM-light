@@ -2,7 +2,15 @@
 // obrysu (znovu = ubere), Enter / dvojklik do volna / pravé tlačítko desku vytvoří. Shift+klik na stěnu =
 // deska po celém obvodu prostoru u kliknuté strany (návrh deska-sleduje-stěny 3.3 bod 2, kouzelná hůlka).
 // Čára stěny a odsazení z info boxu; obrys počítá jádro (slab.create s walls).
-import { selectableWallGeometry, wallsAt, type Id, type Model, type Slab, type Vec2 } from '@bim-light/core';
+import {
+  selectableWallGeometry,
+  wallLoop,
+  wallsAt,
+  type Id,
+  type Model,
+  type Slab,
+  type Vec2,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { slabCreateParams } from '../../session/slab-defaults.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -13,6 +21,7 @@ export class SlabWallsTool implements Tool {
   private hover: Id | null = null;
   /** Bod pod kurzorem, když je stisknutý Shift (náhled celého obvodu). */
   private around: Vec2 | null = null;
+  private aroundOf: Id | null = null;
 
   constructor(private readonly s: Session) {}
 
@@ -51,9 +60,18 @@ export class SlabWallsTool implements Tool {
     if (this.s.run('slab.create', this.params({ wallIds: this.picked })).ok) this.picked = [];
   }
 
+  /** Bod obvodu se drží, dokud vede ke stejnému obvodu: náhled desky se nepočítá při každém pohybu (DS2-2). */
+  private steady(wallId: Id, p: Vec2): Vec2 {
+    const { model, storeyId, editor, options } = this.s;
+    // Stav nových prvků a varianta editoru – stejně hledá obvod příkaz slab.create.
+    const loop = (q: Vec2) => wallLoop(model, storeyId, options.newStatus, editor.variant, wallId, q);
+    const was = this.around;
+    return was && this.aroundOf === wallId && loop(was) === loop(p) ? was : ((this.aroundOf = wallId), p);
+  }
+
   move(p: PointerInfo) {
     this.hover = this.wallAt(p);
-    this.around = p.shift ? p.world : null;
+    this.around = p.shift && this.hover ? this.steady(this.hover, p.world) : null;
   }
 
   down(p: PointerInfo) {

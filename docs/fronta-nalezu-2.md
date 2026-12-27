@@ -30,10 +30,10 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| K6-1 ([stav](STAV-odolnost-kresby.md)) | nízký | A | 3D okno a výkazy s vadným prvkem (i kótou s neplatným odkazem, 28-1) neověřeny. |
-| K6-2 ([stav](STAV-odolnost-kresby.md)) | nízký | A | Vadný prvek jiného druhu než stěna (deska, střecha, schodiště): výběr, úchyty a info box neověřeny. |
+| K6-1 ([stav](STAV-odolnost-kresby.md)) | vyřešeno | A | ~~3D okno a výkazy s vadným prvkem (i kótou s neplatným odkazem, 28-1) neověřeny.~~ 2026-12-27: Výkazy, legenda i 3D počítají bez vadné stěny, výkaz to napíše. |
+| K6-2 ([stav](STAV-odolnost-kresby.md)) | vyřešeno | A | ~~Vadný prvek jiného druhu než stěna (deska, střecha, schodiště): výběr, úchyty a info box neověřeny.~~ 2026-12-27: Vadná stěna shazovala pohyb myši, Ctrl+A i vlastní smazání – opraveno; deska, střecha, trám, schodiště, zábradlí a předmět bez typu prošly. Zbývá: dokud vadná stěna v modelu je, úpravy ostatních stěn se odmítnou. |
 | K6-3 ([stav](STAV-odolnost-kresby.md)) | nízký | A | Druh se společným výpočtem (místnosti, spárořez): chyba jednoho prvku vynechá celý druh, zápis bez id a bez Vybrat. |
-| K6-4 ([stav](STAV-odolnost.md)) | nízký | D | Hlášky se kreslí v aktivním okně pohledu – když spadne, je vidět jen hláška hranice chyb. |
+| K6-4 ([stav](STAV-odolnost.md)) | vyřešeno | D | ~~Hlášky se kreslí v aktivním okně pohledu – když spadne, je vidět jen hláška hranice chyb.~~ 2026-12-27: Hlášky zůstanou vidět i vedle hlášky o pádu okna. |
 
 ## Ukázky
 
@@ -104,10 +104,10 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | MV1209-5 | nízký | D | `command.run` se jménem dotazu a `dryRun: true` dryRun tiše ignoruje (dotaz model nemění – jen méně přesná odpověď); `command_run` má `destructiveHint` i u dotazů (klient může chtít potvrzení čtení) (`core/ai-session/session.ts`, `mcp/bridge.ts`). *(kontrola celý registr)* |
 | MV1209-2 | ~~nízký~~ | R | **Opraveno 2026-12-23** (`choosing` v hello, `app_use` › `waiting`; STAV-ai Rozhodl Code 65): Volají-li dvě okna a stránka čeká ve výběru, `app_use` vybere stránku, která most ještě nepřijala – volání skončí po 60 s timeoutem. Most by měl za připojenou brát jen stránku po prvním `status` (`mcp/router.ts`, `live-pages.ts`). *(kontrola výběru mostu)* |
 | MV1209-7 | nízký | D | Testy portu na požádání: chybí uvolnění po obsazení všech portů (`full` → další app_list otevře), přepojení stránky těsně před vypršením; `stdio.test.ts` pevný port 17391 – obsazený jiným procesem = pád testu (`mcp/live-port.test.ts`, `stdio.test.ts`). *(kontrola port na požádání)* |
-| DS2-2 | nízký | B | Náhled Shift+obvodu se počítá při každém pohybu myši (bod kurzoru mění klíč `editor.preview`; `wallLoop` skládá všechny stěny podlaží) – u velkého domu může trhat. Bod držet, dokud se nezmění stěna nebo strana (`tools/slab-walls-tool.ts`). *(kontrola DS2)* |
+| DS2-2 | vyřešeno | B | ~~Náhled Shift+obvodu se počítá při každém pohybu myši (bod kurzoru mění klíč `editor.preview`; `wallLoop` skládá všechny stěny podlaží) – u velkého domu může trhat. Bod držet, dokud se nezmění stěna nebo strana (`tools/slab-walls-tool.ts`). *(kontrola DS2)*~~ 2026-12-27: Bod se drží, dokud vede ke stejnému obvodu (bylo 45 ms na pohyb myši v ukázkovém domě). |
 | DS2-3 | nízký | D | Starší scény `desky-kresleni`, `vikyr` (`mistnost-odkaz` vyřešila oprava DS2-4) mají konec stěny na jiné stěně bez napojení (stěna za posunutou nejde); napojit a vyřadit z výjimek v `samples/wall-joins-sample.test.ts`. *(DS2, hlášení o příčce)* |
 | DS2-4 | ~~střední~~ | A | **Opraveno 2026-12-27** (`freeEndsOn` v `wall/auto-connect.ts`, STAV-napojeni Rozhodl Code 9–13): Příčka nakreslená **dřív** než stěna, na kterou dosedá, se s ní nenapojí (samočinné napojení řeší jen konce nové stěny; Revit napojí i stávající) – za posunutou stěnou pak nejde (`wall/auto-connect.ts`, `commands/wall/create.ts`). *(DS2, hlášení o příčce)* |
-| DS2-5 | nízký | D | e2e `lista-radek` (1366×768, medium) jednou spadl v plné sadě lokálně (Windows), samostatně prošel 6/6 – měří lištu hned po změně velikosti okna; čekat přes `expect.poll` (`e2e/lista-radek.spec.ts`). *(DS2)* |
+| DS2-5 | vyřešeno | D | ~~e2e `lista-radek` (1366×768, medium) jednou spadl v plné sadě lokálně (Windows), samostatně prošel 6/6 – měří lištu hned po změně velikosti okna; čekat přes `expect.poll` (`e2e/lista-radek.spec.ts`). *(DS2)*~~ 2026-12-27: Test na ustálení lišty čeká. |
 | DS2-7 | nízký | R | Most naživo: odpoví-li do 2 s jen nevolající most a volající prohlížeč ještě zdržuje, stránka se připojí k nevolajícímu. Zvážit čekání na všechny porty, když nikdo nevolá (`ai/live/live-probe.ts`). *(oprava DS2-6)* |
 
 ## Střešní okna a vikýř

@@ -1,6 +1,7 @@
 // Uzavřený obvod stěn kolem prostoru (návrh deska-sleduje-stěny 3.3 bod 2, Archicad kouzelná hůlka): ze stěny
 // se najde prostor, který ohraničuje, a jeho obrys po vnitřních lících. Stěna mezi dvěma prostory: rozhodne
 // bod (bližší strana), bez bodu menší prostor. Hranice prostoru je stejná jako u místnosti (room/).
+import { modelMemo } from '../memo/model-memo.ts';
 import { nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { loopRuns } from '../covering/faces.ts';
@@ -55,9 +56,18 @@ function withoutSpurs(model: Model, walls: readonly Wall[], loop: WallLoop, keep
   return best;
 }
 
+/** Prostory podlaží – pro jeden model se počítají jednou, ne při každém pohybu myši (DS2-2). */
+const storeyLoops = modelMemo(
+  (storeyId: Id, status: Status, variant: VariantRef) => JSON.stringify([storeyId, status, variant]),
+  (model, storeyId: Id, status: Status, variant: VariantRef) => {
+    const walls = boundingWalls(model, storeyId, status, variant);
+    return { walls, loops: loopsOf(model, walls), clean: new Map<string, WallLoop>() };
+  },
+);
+
 /**
  * Obvod prostoru u stěny `wallId` (u bodu `point`), nebo null, když stěny prostor neuzavírají.
- * `spurs: false` = bez výběžků do prostoru.
+ * `spurs: false` = bez výběžků do prostoru. Tentýž obvod téhož modelu je týž objekt.
  */
 export function wallLoop(
   model: Model,
@@ -68,10 +78,14 @@ export function wallLoop(
   point?: Vec2,
   spurs = true,
 ): WallLoop | null {
-  const walls = boundingWalls(model, storeyId, status, variant);
-  const found = loopsOf(model, walls).filter((l) => l.wallIds.includes(wallId));
+  const { walls, loops, clean } = storeyLoops(model, storeyId, status, variant);
+  const found = loops.filter((l) => l.wallIds.includes(wallId));
   const near = (l: WallLoop) => (point ? distToLoop(point, l.outline) : signedArea(l.outline));
   const loop = found.sort((a, b) => near(a) - near(b))[0];
   if (!loop) return null;
-  return spurs ? loop : withoutSpurs(model, walls, loop, wallId);
+  if (spurs) return loop;
+  const key = `${wallId}|${loops.indexOf(loop)}`;
+  const done = clean.get(key) ?? withoutSpurs(model, walls, loop, wallId);
+  clean.set(key, done);
+  return done;
 }

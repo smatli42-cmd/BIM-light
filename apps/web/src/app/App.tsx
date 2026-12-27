@@ -1,5 +1,6 @@
 // Okno aplikace v rozložení podle koncepce rozhraní (část 2): A horní lišta, B lišta příkazů,
 // C paleta nástrojů, D info box, E okno pohledu, F Obsah + F' lišta sekcí, G spodní lišta.
+import { Toasts } from '../ui/Overlays.tsx';
 import { downloadProject } from '../ui/safe/rescue.ts';
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -57,7 +58,7 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
       {s.windows.map((_, i) => (
         <Fragment key={i}>
           {i > 0 && <WindowSplitter />}
-          <Guard name={`Okno pohledu ${i + 1}`}>
+          <Guard name={`Okno pohledu ${i + 1}`} keep={i === s.active && <Toasts s={s} />}>
             <ViewWindow s={s} controller={controller} index={i} />
           </Guard>
         </Fragment>

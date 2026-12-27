@@ -18,6 +18,8 @@ interface Props {
   floating?: boolean;
   /** Záchranné stažení projektu přímo v hlášce: část, ve které je jinak jediné (Horní lišta, 05-5). */
   onRescue?: () => void;
+  /** Co patří k části a má zůstat vidět i po pádu (hlášky aktivního okna pohledu, K6-4). */
+  keep?: ComponentChildren;
   children?: ComponentChildren;
 }
 
@@ -37,7 +39,7 @@ export class Guard extends Component<Props, State> {
   }
 
   override render() {
-    const { name, floating, onRescue, children } = this.props;
+    const { name, floating, onRescue, keep, children } = this.props;
     const { error } = this.state;
     if (!error)
       return (
@@ -63,6 +65,7 @@ export class Guard extends Component<Props, State> {
             Stáhnout projekt (záchrana)
           </button>
         )}
+        {keep}
       </div>
     );
   }
