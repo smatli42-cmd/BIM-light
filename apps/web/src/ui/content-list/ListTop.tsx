@@ -90,7 +90,7 @@ export function ListTop({ p, l, c, filter, setFilter, pick, toTop }: TopProps) {
         )}
         {views && (
           <BarButton
-            {...{ icon: 'plus', label: 'Nový pohled', testid: 'view-new', menu: true }}
+            {...{ icon: 'tpl-plus', label: 'Nový pohled', testid: 'view-new', menu: true }}
             onClick={(at) =>
               menu(
                 at,

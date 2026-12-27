@@ -25,7 +25,7 @@ function GroupCheck({ c, g }: { c: ListCtx; g: ListGroup }) {
       data-testid="cl-check-group"
       onClick={() => c.picking?.toggleAll(items)}
     >
-      <Icon name={all ? 'select-rows' : n ? 'row-mixed' : 'row-check'} size={16} />
+      <Icon name={all ? 'select-rows' : n ? 'row-mixed' : 'layout-one'} size={16} />
     </button>
   );
 }

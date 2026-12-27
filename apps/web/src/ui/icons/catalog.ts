@@ -254,7 +254,6 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'chevron-right': ['panely', 'Sekce info boxu – zavřená'],
   'collapse-all': ['panely', 'Obsah – Sbalit vše'],
   'expand-all': ['panely', 'Obsah – Rozbalit vše'],
-  plus: ['panely', 'Obsah – nový pohled, nový výkaz'],
   more: ['panely', 'Obsah – nabídka řádku ⋯'],
   info: ['panely', 'Sekce info boxu – (i)'],
   assembly: ['panely', 'Editor sestavy – záložka okna, Rozpustit sestavu (A5d)'],

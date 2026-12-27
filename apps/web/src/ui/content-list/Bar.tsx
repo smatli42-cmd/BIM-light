@@ -156,7 +156,7 @@ export function NewSchedule({ c }: { c: ListCtx }) {
       title="Nový výkaz"
       onClick={(e) => c.openMenu(e.currentTarget, 'Nový výkaz', () => [{ head: 'Nový výkaz' }, ...items])}
     >
-      <Icon name="plus" size={16} />
+      <Icon name="tpl-plus" size={16} />
     </button>
   );
 }

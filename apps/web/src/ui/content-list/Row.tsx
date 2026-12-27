@@ -88,7 +88,7 @@ function Check({ on, name, onClick }: { on: boolean; name: string; onClick: (e: 
       data-testid="view-check"
       onClick={onClick}
     >
-      <Icon name={on ? 'select-rows' : 'row-check'} size={16} />
+      <Icon name={on ? 'select-rows' : 'layout-one'} size={16} />
     </button>
   );
 }

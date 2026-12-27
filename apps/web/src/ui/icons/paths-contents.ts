@@ -4,7 +4,6 @@ import type { IconGroup } from './catalog.ts';
 
 export const CONTENTS_ICONS = {
   'select-rows': ['r:3,3,18,18,2', 'm8 12 3 3 5-6'],
-  'row-check': ['r:3,3,18,18,2'],
   'row-mixed': ['r:3,3,18,18,2', 'M8 12h8'],
   filter: [
     'M3 6h9',
@@ -25,7 +24,6 @@ export const CONTENTS_ICONS = {
 
 export const CONTENTS_ICON_CATALOG: Record<keyof typeof CONTENTS_ICONS, readonly [IconGroup, string]> = {
   'select-rows': ['panely', 'Obsah › Pohledy – Vybrat víc řádků, vybraný řádek'],
-  'row-check': ['panely', 'Obsah › Pohledy – nevybraný řádek'],
   'row-mixed': ['panely', 'Obsah › Pohledy – ve skupině je vybraná část řádků'],
   filter: ['panely', 'Obsah › Pohledy – dělit a filtrovat'],
   locate: ['panely', 'Obsah – ukázat otevřený pohled v seznamu'],
