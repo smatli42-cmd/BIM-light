@@ -3,6 +3,7 @@
 // pak prvky v hostitelích a nakonec kóty – ty se přepojí na kopie prvků z mapy původní → kopie.
 import { copyAssemblies } from '../furniture-assembly/copy.ts';
 import { renumberCopies } from '../furniture/marks.ts';
+import { withAssemblyDecks } from '../furniture-assembly/deck-items.ts';
 import { withFurnitureParts } from '../item/furniture-part.ts';
 import { settleAnchors } from '../level-dim/anchor.ts';
 import type { Id } from '../ids/index.ts';
@@ -79,7 +80,7 @@ export function copySelection(
   vs: readonly Vec3[],
   ctx: CommandContext,
 ): { model: Model; created: Id[]; maps: CopyMaps } {
-  const sel = withFurnitureParts(model, withOwnWorktops(model, picked));
+  const sel = withFurnitureParts(model, withAssemblyDecks(model, withOwnWorktops(model, picked)));
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   if (!vs.length || vs.some(isZero)) fail('invalid', 'Vektor kopie je nulový');
   const maps: CopyMaps = vs.map(() => new Map<Id, Id>());

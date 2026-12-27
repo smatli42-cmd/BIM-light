@@ -236,6 +236,8 @@ Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
    uložení do knihovny, *Rozpustit sestavu*. Stojí-li celá linka zády k jedné stěně místnosti, je v *Kóty a výkres*
    i tlačítko **Výkres obkladu stěny** (totéž v hlavě editoru pod *Více*); u linky do L a ostrůvku se neukáže.
 
+Kopie celé linky (*Kopírovat*, *Otočit*, *Zrcadlit*) má i pracovní desku, dřez, varnou desku, spotřebiče a digestoř.
+
 Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku položí a sestavu založí sama.
 
 ## Nastavit

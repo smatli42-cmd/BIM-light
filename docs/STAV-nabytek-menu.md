@@ -338,6 +338,8 @@ Rychlejší ovládání (průchod nábytkem 27. 12. 2026):
 - **R-2 Kontejner ke stolu:** 420 × 560, výška 600 včetně koleček, tři zásuvky (horní nízká), v záložce Stoly.
 - **R-3 Výkres obkladu za linkou:** jen když všechny spodní skříňky stojí zády k témuž líci stěny místnosti (do 600 mm).
 - **R-4 Dlaždice pod hláškou:** objeví-li se hláška, stránka panelu se posune jen o kus, o který by kliknutou dlaždici zakryla.
+- **R-5 Kopie celé sestavy** vezme i pracovní desku, věci na ní, spotřebiče v přihrádkách a digestoř nad ní. Kopie jediné
+  skříňky desku ani spotřebič dál nebere.
 
 Etapa 4:
 

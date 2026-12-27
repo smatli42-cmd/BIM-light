@@ -3,6 +3,7 @@
 import {
   allApplianceFacts,
   faceOf,
+  itemsOnTop,
   orderedMembers,
   sourceKey,
   worktopGeometry,
@@ -19,6 +20,8 @@ import { openAsmPage } from '../../../session/assembly-menu.ts';
 import { holdSoft, softItem } from '../../../session/assembly-soft.ts';
 import { setPlaceTool } from '../../../session/item-place-tool.ts';
 import type { Session } from '../../../session/session.ts';
+
+export { hoodsOver, itemsOnTop } from '@bim-light/core';
 
 export interface Asm {
   readonly s: Session;
@@ -38,32 +41,10 @@ export function topOf({ s, a }: Asm): Worktop | null {
   );
 }
 
-/** Věci ležící na desce. */
-export const itemsOnTop = (m: Model, w: Worktop): Item[] =>
-  Object.values(m.items).filter((it) => {
-    const h = faceOf(it)?.host;
-    return !!h && 'worktop' in h && h.worktop === w.id;
-  });
-
 export const isBuiltin = (m: Model, it: Item, key: string) => {
   const t = m.itemTypes[it.typeId];
   return !!t && sourceKey(t.source) === key;
 };
-
-/** Digestoř stojí sama: patří k desce, je-li její bod nad deskou. */
-export function hoodsOver(m: Model, w: Worktop): Item[] {
-  const pts = worktopGeometry(m, w)?.outline.flatMap((o) => o.outer) ?? [];
-  const [xs, ys] = [pts.map((p) => p.x), pts.map((p) => p.y)];
-  return Object.values(m.items).filter(
-    (it) =>
-      it.storeyId === w.storeyId &&
-      isBuiltin(m, it, 'hood') &&
-      it.point.x > Math.min(...xs) - 100 &&
-      it.point.x < Math.max(...xs) + 100 &&
-      it.point.y > Math.min(...ys) - 100 &&
-      it.point.y < Math.max(...ys) + 100,
-  );
-}
 
 /** Skříňka, nad kterou věc přijde: vybraná, jinak první pod deskou, nad kterou ještě nic není. */
 export function under({ s, a }: Asm, w: Worktop): Cabinet | null {

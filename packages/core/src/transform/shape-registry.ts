@@ -2,6 +2,7 @@
 // druhy prvků. Čistý posun jde přes posunovače (registry.ts: napojení kopie v cíli, přepojení trámů podle
 // polohy). Pořadí jako u posunovačů: konstrukce, prvky v hostitelích, nakonec kóty (přepojí se na kopie).
 import type { CommandContext } from '../commands/types.ts';
+import { withAssemblyDecks } from '../furniture-assembly/deck-items.ts';
 import { withFurnitureParts } from '../item/furniture-part.ts';
 import { fail } from '../commands/types.ts';
 import { withOwnWorktops } from '../worktop/transform.ts';
@@ -105,7 +106,7 @@ export function copySelectionBy(
   ts: readonly Similarity[],
   ctx: CommandContext,
 ): { model: Model; created: Id[]; maps: CopyMaps } {
-  const sel = withFurnitureParts(model, withOwnWorktops(model, picked));
+  const sel = withFurnitureParts(model, withAssemblyDecks(model, withOwnWorktops(model, picked)));
   if (ts.every(isTranslation)) return copySelection(model, sel, ts.map(vec), ctx);
   if (!selectionSize(sel)) fail('invalid', 'Nic není vybráno');
   const maps: CopyMaps = ts.map(() => new Map<Id, Id>());

@@ -101,7 +101,7 @@ export const selectionCopy = defineCommand<
     'Zkopíruje vybrané prvky: vector = jedna kopie, vectors = kopie pro každý vektor (vícenásobná kopie: ' +
     'každý vektor od originálu). Kopie stěn se v cíli napojí na volné konce, otvor najde stěnu pod sebou, ' +
     'trám přepojí zakončení k prvku ve stejné poloze (jinak kolmý řez); kóta se kopíruje jen s prvky, které ' +
-    'kótuje. Řez se nekopíruje. Celé vybrané skupiny se zkopírují jako nové instance (groups). ' +
+    'kótuje. Řez se nekopíruje. Celá sestava nábytku vezme i pracovní desku, věci na ní, spotřebiče a digestoř. Celé vybrané skupiny se zkopírují jako nové instance (groups). ' +
     'storeyId = cílové podlaží (vložení ze schránky v jiném pohledu): kopie vzniknou na něm, výšky zůstanou ' +
     'vůči podlaží stejné (vršek k desce mimo výběr nebo k podlaží, které nad cílem není, se změní na pevnou ' +
     'výšku) a vektor smí být nulový (stejné místo v půdorysu); otvor, elektro prvek na stěně a zábradlí na ' +
