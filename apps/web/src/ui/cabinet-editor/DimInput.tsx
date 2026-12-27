@@ -28,6 +28,11 @@ function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, te
       });
     return;
   }
+  // Světlost vybrané přihrádky (průchod nábytkem 2026-12-27).
+  if (t.kind === 'space') {
+    if (t.path && n > 0) s.run('cabinet.setSpaceSize', { cabinetId: id, path: t.path, size: n });
+    return;
+  }
   // Dočasná kóta nožky nebo lišty (navrh-nozky 3.7).
   if (t.kind === 'legs') {
     if (!text.trim() || !(n >= 0)) return;

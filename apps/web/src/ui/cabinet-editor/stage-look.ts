@@ -20,6 +20,7 @@ import { picMap } from './pic-map.ts';
 import { paintUserDims } from './user-dim-overlay.ts';
 import { dimLabels, viewDims } from './view-dims.ts';
 import { boxOf } from './view-shapes.ts';
+import { paintSpaceDims } from './space-dims.ts';
 
 /** Co obrázek pod plátnem potřebuje vědět. */
 export interface Stage {
@@ -79,7 +80,7 @@ function paintStage(
     const at = { x: v.ox, y: v.oy, k: v.s };
     labels.push(...dimLabels(viewDims(s.model, c, kind, stageBox(s.model, c, kind)), at, ptPx()));
     labels.push(...paintUserDims(ctx, v, s.model, c, kind, ui.hover));
-    labels.push(...paintLegDims(ctx, v, s.model, c, kind));
+    labels.push(...paintLegDims(ctx, v, s.model, c, kind), ...paintSpaceDims(ctx, v, s.model, c, kind));
     paintDimLocks(ctx, c, labels);
   }
   if (kind !== 'section') paintCutLine(canvas, r, s.model, c, kind, ui.cut);

@@ -234,7 +234,7 @@ Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
    platí jen pro ně. Díl z knihovny vezmeš do ruky a klikem položíš na kterýkoli kus.
 7. **Nastavit** (nic není vybrané): délka, hloubka a výška desky celé linky, materiály všech kusů, výkres kusu, výpisy,
    uložení do knihovny, *Rozpustit sestavu*. Stojí-li celá linka zády k jedné stěně místnosti, je v *Kóty a výkres*
-   i tlačítko **Výkres obkladu stěny** (totéž v hlavě editoru pod *Více*); u linky do L a ostrůvku se neukáže.
+   i tlačítko **Výkres obkladu stěny** (totéž v hlavě editoru pod *Další*); u linky do L a ostrůvku se neukáže.
 
 Kopie celé linky (*Kopírovat*, *Otočit*, *Zrcadlit*) má i pracovní desku, dřez, varnou desku, spotřebiče a digestoř.
 

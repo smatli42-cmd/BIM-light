@@ -1,10 +1,11 @@
 // Záhlaví editoru skříně podle R7 A: vlevo název velkého pohledu (skříň pojmenovává
-// panel vedle; bez panelu název skříně), vpravo
+// panel vedle; bez panelu název skříně), vpravo Výkres kusu a
 // Další ▾ (Uložit do knihovny, Legenda dílců, Ukázat ve 3D projektu, Obnovit smazané dílce). Bez Hotovo –
 // změny platí hned. Záložky oken jsou v pruhu záložek nad oknem (revize R2).
-import { atypKindOf, type Cabinet } from '@bim-light/core';
+import { atypKindOf, DEFAULT_SIDES, type Cabinet, type Id } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { makePieceDrawing } from '../../session/piece-drawing.ts';
 import { activate } from '../../session/windows.ts';
 import { backToAssembly, windowAssembly } from '../../session/assembly-editor.ts';
 import { Button } from '../kit/Button.tsx';
@@ -81,6 +82,19 @@ function BackButton({ s, index, mark }: { s: Session; index: number; mark: strin
   );
 }
 
+/** Výkres kusu jedním klikem, stejně jako v editoru sestavy; pohledy se volí v Nastavit › Kóty a výkres. */
+const DrawingButton = ({ s, id }: { s: Session; id: Id }) => (
+  <Button
+    small
+    testid="cab-editor-drawing"
+    title="Výkres kusu: samostatné pohledy jen na tento kus, bez okolí (v Obsahu pod jeho názvem)"
+    onClick={() => makePieceDrawing(s, id, { sides: DEFAULT_SIDES, view3d: false })}
+  >
+    <Icon name="sheet" size={16} />
+    Výkres kusu
+  </Button>
+);
+
 export function CabinetEditorHead(p: {
   s: Session;
   index: number;
@@ -115,6 +129,7 @@ export function CabinetEditorHead(p: {
                 testid="cab-editor-save-atyp"
               />
             )}
+            {!c.shared && <DrawingButton s={s} id={c.id} />}
           </>
         }
         moreTestid="cab-editor-more"

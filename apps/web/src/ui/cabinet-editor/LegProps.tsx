@@ -1,4 +1,5 @@
 // Hlášky soklu na nožkách v editoru skříně (navrh-nozky 3.5): „nožka před soklem“ má tlačítko Opravit.
+import { WarnText } from '../cabinet-menu/warn-text.tsx';
 import { plinthFindings, type Cabinet } from '@bim-light/core';
 import '../../styles/cabinet-e4.css';
 import type { Session } from '../../session/session.ts';
@@ -10,7 +11,7 @@ export function PlinthWarnings({ s, c }: { s: Session; c: Cabinet }) {
     <div class="cab-warn" data-testid="plinth-warnings" role="status">
       {bad.map((x) => (
         <p key={x.code}>
-          ⚠ {x.message}{' '}
+          ⚠ <WarnText s={s} c={c} text={x.message} />{' '}
           {x.fix && (
             <button
               type="button"

@@ -340,6 +340,10 @@ Rychlejší ovládání (průchod nábytkem 27. 12. 2026):
 - **R-4 Dlaždice pod hláškou:** objeví-li se hláška, stránka panelu se posune jen o kus, o který by kliknutou dlaždici zakryla.
 - **R-5 Kopie celé sestavy** vezme i pracovní desku, věci na ní, spotřebiče v přihrádkách a digestoř nad ní. Kopie jediné
   skříňky desku ani spotřebič dál nebere.
+- **R-6 Kóty vybrané přihrádky** jsou dočasné: jen u jediné vybrané přihrádky, v čele šířka a výška, v řezu výška. Trvalé
+  kóty přihrádek se nevracejí. Směr, ve kterém skříň není dělená, je šedý údaj; mění ho rozměr skříně.
+- **R-7 Dílec ve varování:** najetí na označení (d8) ho v kresbě zvýrazní silnějším obrysem, klik vybere; druhý klik výběr nezruší.
+- **R-8 Výkres kusu** má v hlavě i editor jednoho kusu. Sdílený kus knihovny ho nemá, protože v projektu nestojí.
 
 Etapa 4:
 

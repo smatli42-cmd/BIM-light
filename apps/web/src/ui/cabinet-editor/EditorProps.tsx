@@ -1,5 +1,6 @@
 // Upozornění dole v panelu editoru skříně: rozpětí polic, sokl, spotřebič v dráze posuvných dveří a nezávislá čela.
 import { slidingClashes, type Cabinet } from '@bim-light/core';
+import { WarnText } from '../cabinet-menu/warn-text.tsx';
 import { FrontProblems } from './FrontProps.tsx';
 import { SpanWarnings } from './FittingProps.tsx';
 import { PlinthWarnings } from './LegProps.tsx';
@@ -13,7 +14,9 @@ function SlidingWarnings({ s, c }: { s: Session; c: Cabinet }) {
   return (
     <div class="cab-warn" data-testid="sliding-warnings" role="status">
       {bad.map((x) => (
-        <p key={x}>⚠ {x}</p>
+        <p key={x}>
+          ⚠ <WarnText s={s} c={c} text={x} />
+        </p>
       ))}
     </div>
   );

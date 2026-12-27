@@ -6,6 +6,7 @@ import { SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
+import { hotBoardOf } from '../../session/cabinet-hot.ts';
 import { cutCabinet } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import { paintAutoDims } from './auto-dim-overlay.ts';
@@ -42,7 +43,7 @@ export function paintCutLine(
   canvas.dataset['cutLook'] = editorCutLook(c);
 }
 
-/** Obrys vybraných dílců. */
+/** Obrys vybraných dílců a dílce, na jehož varování v panelu míří myš (silněji). */
 export function paintPickedBoards(
   ctx: CanvasRenderingContext2D,
   v: Viewport,
@@ -51,8 +52,9 @@ export function paintPickedBoards(
   kind: EditorViewKind,
 ) {
   ctx.strokeStyle = SELECT;
-  ctx.lineWidth = 2;
-  for (const b of pickedBoardsOf(id)) {
+  const hot = hotBoardOf(id);
+  for (const b of new Set([...pickedBoardsOf(id), ...(hot ? [hot] : [])])) {
+    ctx.lineWidth = b === hot ? 4 : 2;
     const ring = boardRing(m, id, kind, b);
     if (!ring) continue;
     ctx.beginPath();

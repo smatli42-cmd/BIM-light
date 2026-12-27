@@ -122,3 +122,45 @@ test(`${T} / hlášky 6: dlaždice z poslední řady zůstane po kliknutí celá
   };
   await expect.poll(gap).toBeGreaterThanOrEqual(0);
 });
+
+/** Klik na kótu velkého pohledu s danou hodnotou a nová míra. */
+async function retypeDim(page: Page, value: number, next: number) {
+  const main = page.getByTestId('cab-editor-main');
+  const dims = () =>
+    main.evaluate((e) => JSON.parse(e.dataset['dims'] ?? '[]') as [number, number, number][]);
+  await expect.poll(async () => (await dims()).some((d) => d[2] === value)).toBe(true);
+  const hit = (await dims()).filter((d) => d[2] === value).at(-1)!;
+  const box = (await main.boundingBox())!;
+  await page.mouse.click(box.x + hit[0], box.y + hit[1]);
+  await page.keyboard.type(String(next));
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await dims()).some((d) => d[2] === next)).toBe(true);
+}
+
+test(`${T} / světlost 7: kóta vybrané přihrádky jde přepsat v čele i v řezu`, async ({ page }) => {
+  const { cabinetId } = await openCabinet(page);
+  await run(page, 'cabinet.splitSpace', { cabinetId, path: [1], dir: 'rows', count: 2 });
+  const p = await frontPoint(page, 1000, 1700);
+  await page.mouse.click(p.x, p.y);
+  await retypeDim(page, 576, 700);
+  await retypeDim(page, 1073, 800);
+  await shot(page, 'svetlost');
+  await page.locator('.cab-thumb').first().click();
+  await retypeDim(page, 800, 900);
+  await shot(page, 'svetlost-rez');
+});
+
+test(`${T} / výkres kusu 3 a varování 8: tlačítko nahoře, klik na označení vybere dílec`, async ({
+  page,
+}) => {
+  const { cabinetId } = await openCabinet(page);
+  await run(page, 'cabinet.setCorpus', { cabinetId, width: 3200 });
+  await run(page, 'cabinet.splitSpace', { cabinetId, path: [1], dir: 'rows', count: 2 });
+  const link = page.locator('[data-testid^="warn-board-"]').first();
+  await link.hover();
+  await shot(page, 'varovani');
+  await link.click();
+  await expect(page.getByTestId('cm-page')).toContainText(/polic/i);
+  await page.getByTestId('cab-editor-drawing').click();
+  await expect(page.getByRole('tab', { selected: true }).first()).toContainText('čelo');
+});

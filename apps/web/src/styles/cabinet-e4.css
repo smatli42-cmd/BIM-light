@@ -42,3 +42,18 @@
 .cab-r7-panel .cp .uph .cp-sub {
   margin: 0.3rem 0 -0.3rem;
 }
+/* Označení dílce ve varování: najetí ho zvýrazní v kresbě, klik ho vybere. */
+.cab-warn .cab-warn-id {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.cab-warn .cab-warn-id:hover {
+  color: var(--accent);
+}

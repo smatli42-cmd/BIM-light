@@ -167,3 +167,4 @@ export { DEFAULT_RADIUS, topShapeOf, type TopShape } from './table-outline.ts';
 export { kitState, type BenchState, type CounterState, type KitState } from './kit-state.ts';
 export { KIT_BACK, KIT_SEAT, KIT_WORKTOP, kitBoard, kitOf } from './kit.ts';
 export { BENCH_STORAGES, type BenchStorage } from './templates-kits.ts';
+export { spaceDims, type SpaceDim } from './space-dims.ts';

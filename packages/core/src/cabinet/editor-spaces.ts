@@ -56,6 +56,8 @@ export type EditorDimTarget =
       readonly half: number;
       readonly len: number;
     }
+  /** Světlost vybrané přihrádky: `path` = díl dělení, který číslo mění; null = jen údaj. */
+  | { readonly kind: 'space'; readonly path: GridPath | null }
   | { readonly kind: 'user'; readonly id: string; readonly segment?: number }
   /** Automatická kóta pohledu (klíč z cabinetAutoDims): vybrat, smazat, přepsat = změna rozměru dílu. */
   | { readonly kind: 'auto'; readonly key: string };

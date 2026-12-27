@@ -1,6 +1,7 @@
 // Hláška průhybu police v panelu editoru skříně (E4b).
 import { allApplianceFacts, shelfSpans, type Cabinet } from '@bim-light/core';
 import '../../styles/cabinet-e4.css';
+import { WarnText } from '../cabinet-menu/warn-text.tsx';
 import type { Session } from '../../session/session.ts';
 
 /** Police se stejným rozpětím mají jednu hlášku: „Police d7, d8: rozpětí…“. */
@@ -27,7 +28,9 @@ export function SpanWarnings({ s, c }: { s: Session; c: Cabinet }) {
   return (
     <div class="cab-warn" data-testid="span-warnings" role="status">
       {bad.map((x) => (
-        <p key={x}>⚠ {x}</p>
+        <p key={x}>
+          ⚠ <WarnText s={s} c={c} text={x} />
+        </p>
       ))}
     </div>
   );

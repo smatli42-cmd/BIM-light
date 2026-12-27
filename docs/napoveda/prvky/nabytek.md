@@ -185,10 +185,15 @@ s otevřenými dvířky (o 90° na straně pantu) a povysunutými zásuvkami; je
 Položka **3D projektu** vrátí zavřené. 3D samotné skříně dáš do velkého okna klikem na malé 3D.
 
 **Kóty skříně** se kreslí samy jen hlavní, v celých mm: na čele celková šířka a výška, v řezu a půdorysu
-celková hloubka. Ostatní (světlosti, čela, úchytky) si okótuješ sám řetězovou kótou. Klik na číslo kótu
+celková hloubka. **Vybraná přihrádka** ukáže svou světlou šířku a výšku (v řezu výšku): klikni na číslo a napiš novou
+míru – zadaná drží, ostatní rovnoměrné přihrádky si rozdělí zbytek. Šedé číslo je jen údaj, mění ho rozměr skříně.
+Ostatní (čela, úchytky) si okótuješ sám řetězovou kótou. Klik na číslo kótu
 vybere, Delete smaže – smazaná zůstane smazaná i po změně skříně; klik na vybranou kótu otevře políčko
 a nové číslo změní rozměr skříně. *Nastavit › Kóty a výkres › Obnovit kóty* vrátí smazané. Jsou to položky kresby
 „Kóty skříně“ – ve stylu je jde vypnout i v řezech projektu (výchozí jen v jemné podrobnosti).
+
+**Varování s označením dílce** (třeba „Police d8: rozpětí…“): najeď na označení a dílec se v kresbě zvýrazní, klikem ho
+vybereš. **Výkres kusu** nahoře v editoru založí pohledy jen na tento kus.
 
 **Smazané dílce** (dvířka, police, zásuvka, záda, sokl…) zůstanou smazané při každé přestavbě – po
 rozdělení, sloučení, přidání polic i změně rozměrů. Vrátí je *Nastavit › Zámky a smazané díly*, nebo nový
