@@ -9,6 +9,7 @@
 // - Jen prvky, které spolu stojí (fáze): zbouraný a nový prvek se neovlivňují.
 // - „Deska pod stěnou“ = leží pod osou z obou stran (hlášení uživatele 2026-12-09): deska končící přesně na
 //   ose stěnu nepodpírá; dvě desky stejné výšky, které se na ose stýkají, ano.
+import { usableModel } from '../draw-guard/drawable.ts';
 import { offsetPath, pointAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight, type ResolvedHeight } from '../model/height.ts';
@@ -58,7 +59,8 @@ function ctxOf(m: Model): Ctx {
   const c: Ctx = {
     m,
     slabs,
-    walls: allWalls(m),
+    // Vadná stěna (bez typu) ostatní nenese ani nezatěžuje – její tvar nejde spočítat.
+    walls: allWalls(usableModel(m)),
     h: new Map(),
     pts: new Map(),
     sides: new Map(),

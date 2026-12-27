@@ -13,7 +13,16 @@ import { Guard } from './guard/Guard.tsx';
 import { InfoBox } from './layout/InfoBox.tsx';
 import { Toasts } from './Overlays.tsx';
 
-beforeAll(installPanelDom);
+beforeAll(() => {
+  installPanelDom();
+  vi.stubGlobal(
+    'MutationObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
 
 const SLOW = 60_000;
 const pt = (x: number, y: number) => ({ x, y });
@@ -56,6 +65,24 @@ describe('fronta K6: vadný prvek neshodí zbytek programu', () => {
       expect(s.model.elements[id]).toBeUndefined();
       s.undo();
       expect(s.model.elements[id]).toBeDefined();
+    },
+    SLOW,
+  );
+
+  it(
+    'fronta K6-2: Info box jde otevřít pro celý výběr i pro kterýkoli prvek domu se stěnou bez typu',
+    () => {
+      const { m } = broken();
+      const shown = (kinds: ReturnType<typeof uiPick>) => {
+        const s = new Session(m);
+        s.selection.setKinds(kinds);
+        const p = panel(() => <InfoBox s={s} />);
+        p.show();
+        return p.all().length;
+      };
+      expect(shown(selectAll(m, new Session(m).view))).toBeGreaterThan(100);
+      for (const id of [...Object.keys(m.elements), ...Object.keys(m.openings)])
+        expect(shown(uiPick(pickIdsOf(m, [id]))), id).toBeGreaterThan(0);
     },
     SLOW,
   );

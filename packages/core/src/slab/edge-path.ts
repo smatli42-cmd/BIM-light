@@ -2,6 +2,7 @@
 // jádra, osa, vnější líc – vždy vůči straně desky) + odsazení do desky. Čára je orientovaná po obrysu desky
 // (proti směru hodin, deska vlevo), takže sousední hrany se dají rovnou protnout. Přímá i oblouková stěna
 // (základ 23); lichoběžníková stěna dá šikmou čáru (`wallLine`).
+import { wallDrawProblem } from '../draw-guard/drawable.ts';
 import { arcData, cross, dist, norm, reversePath, sub, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -37,11 +38,11 @@ export function wallEdgePath(
   return link.side === 1 ? line : reversePath(line);
 }
 
-/** Čára navázané hrany podle první živé stěny vazby, nebo null (žádná stěna už není). */
+/** Čára navázané hrany podle první živé a zdravé stěny vazby, nebo null (žádná taková není). */
 export function edgePath(model: Model, link: SlabEdgeLink): Path | null {
   for (const id of link.wallIds) {
     const w = findWall(model, id);
-    if (w) return wallEdgePath(model, w, link);
+    if (w && wallDrawProblem(model, w) === null) return wallEdgePath(model, w, link);
   }
   return null;
 }

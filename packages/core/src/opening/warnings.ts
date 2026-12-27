@@ -1,5 +1,6 @@
 // Upozornění k otvoru (plán stěn Z4): otvor těsně u rohu změnu neodmítne, jen upozorní. Pilířek = zbytek
 // stěny mezi hranou otvoru a koncem líce stěny u napojeného konce (měří se na obou lících, platí kratší).
+import { wallDrawProblem } from '../draw-guard/drawable.ts';
 import { endPoint } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
@@ -27,6 +28,9 @@ export function cornerPier(model: Model, o: Opening): number | null {
 
 /** Upozornění k otvoru (prázdné = v pořádku). */
 export function openingWarnings(model: Model, o: Opening): string[] {
+  // Stěna bez typu (jen ze souboru) nemá tvar, vzdálenost od rohu nejde změřit – řekne se proč.
+  const broken = wallDrawProblem(model, getWall(model, o.hostId));
+  if (broken !== null) return [`Otvor je ve stěně, kterou nejde nakreslit: ${broken}`];
   const pier = cornerPier(model, o);
   if (pier === null || pier >= NEAR_CORNER) return [];
   if (pier < 0.5) return ['Otvor zasahuje do napojené stěny'];

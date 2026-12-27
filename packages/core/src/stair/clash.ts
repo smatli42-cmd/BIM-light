@@ -3,6 +3,7 @@
 // ve stěně kolizi ruší, když těleso projde celé pod nadpražím. Prostor dveří = šířka dveří × (tloušťka stěny +
 // `reach` na obě strany) od podlahy k nadpraží: stupně v něm, schodiště nad ním níž než nadpraží a rameno
 // hned za prahem (chybí podesta) jsou nálezy. Jen čte model; kontrola nikdy nebrání (C2).
+import { usableModel } from '../draw-guard/drawable.ts';
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, findWall } from '../wall/queries.ts';
@@ -145,12 +146,14 @@ function doorClashes(m: Model, g: StairGeometry, plans: readonly SolidPlan[], re
 
 /** Kolize schodiště se stěnami a s prostorem před dveřmi (tělesa schodiště i se sloupky). */
 export function stairClashes(
-  m: Model,
+  model: Model,
   s: Stair,
   g: StairGeometry,
   solids: readonly StairSolid[],
   reach = DOOR_REACH,
 ): StairClashes {
+  // Stěna, kterou nejde spočítat (bez typu), a její dveře se nekontrolují – jinak by shodily kontrolu celou.
+  const m = usableModel(model);
   const plans = solids.filter((x) => x.faces.length).map(solidPlan);
   return { walls: wallClashes(m, s, plans), doors: doorClashes(m, g, plans, reach) };
 }
