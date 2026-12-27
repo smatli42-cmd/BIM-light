@@ -1,5 +1,6 @@
 // Záložky pohledů okna (pokyn uživatele 2026-11-27, princip Arditu; vlastní ikony): ikona podle druhu pohledu,
 // název, značka uloženého pohledu a skupina záložek okna pro lištu přes celé okno (TabStrip, revize R2).
+import { forgetView } from '../cabinet-editor/kept-view.ts';
 import type { Session } from '../../session/session.ts';
 import { closeTab, currentTab, showPlanTab, windowTabs, type ViewTab } from '../../session/tabs.ts';
 import { stripPlace } from '../../session/footing-along.ts';
@@ -92,7 +93,7 @@ export function windowTabGroup(s: Session, index: number) {
   const alone = (t: ViewTab) =>
     t.kind === 'footing' && s.windows.length > 1 && windowTabs(s, index).length < 2;
   const close = (t: ViewTab) => {
-    if (!alone(t)) return closeTab(s, index, t, pick);
+    if (!alone(t)) return (forgetView(s, index, t.id), closeTab(s, index, t, pick));
     activate(s, 1 - index);
     setLayout(s, 1);
   };

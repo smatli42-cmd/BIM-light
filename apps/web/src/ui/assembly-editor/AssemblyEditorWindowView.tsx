@@ -4,7 +4,8 @@
 // klik je prohodí. Dílce všech kusů a společné díly jako desky; změny jdou příkazy jako jinde.
 import type { FurnitureAssembly, Id } from '@bim-light/core';
 import { assemblyView, memberMarks } from '@bim-light/core';
-import { useRef, useState } from 'preact/hooks';
+import { useRef } from 'preact/hooks';
+import { useKeptView } from '../cabinet-editor/kept-view.ts';
 import { assemblyPick, assemblyPicks, setAssemblyPick } from '../../session/assembly-editor.ts';
 import { softPiece } from '../../session/assembly-soft.ts';
 import { prunePicks } from '../../session/cabinet-board.ts';
@@ -181,7 +182,7 @@ function Head(p: {
 
 export function AssemblyEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
-  const [main, setMain] = useState<Kind>('front');
+  const [main, setMain] = useKeptView<Kind>(s, index, id, 'front');
   useAssemblyKeys(s, index, id);
   const a = s.model.furnitureAssemblies?.[id];
   const { unfold, hide } = useSoftUnfold(s, a, main);

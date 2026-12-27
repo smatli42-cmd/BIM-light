@@ -91,9 +91,14 @@ export class RotateTool extends PointCommand {
 export class MirrorTool extends PointCommand {
   readonly id = 'mirror';
   protected readonly steps = [
-    'Klikni první bod osy zrcadlení.',
+    'Klikni první bod osy zrcadlení (přichytí se ke středu výběru, rohům a hranám prvků).',
     'Klikni druhý bod osy. Vznikne zrcadlená kopie všeho vybraného; Shift+klik originál nahradí.',
   ];
+
+  /** Osa se nejčastěji vede hranou nebo středem vybraného kusu – stejné body jako u Přesunu a Kopie. */
+  protected override snapsToSelection() {
+    return true;
+  }
 
   private get onlyOpenings() {
     return this.openingIds.length > 0 && Object.keys(this.sel).join() === 'openingIds';

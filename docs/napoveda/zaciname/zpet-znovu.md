@@ -36,6 +36,10 @@ Zpět dál – nejdřív vrátí změny z dialogu, pak starší kroky.
   Znovu vrátí krok a **rozdělanou operaci zruší** – nástroj zůstane zvolený a začneš prvním klikem znovu.
   Je to proto, že rozdělaná operace si pamatuje prvky, které po kroku zpět už nemusí existovat.
 
+## Při psaní do pole v panelu
+
+Dokud do pole píšeš, Ctrl+Z vrací jen napsaný text. Po **Enteru** je míra zapsaná v modelu a Ctrl+Z vrátí ji.
+
 ## Během cvičné lekce
 
 Cvičná lekce běží ve vlastním cvičném projektu s vlastní historií. Zpět v lekci vrací jen kroky lekce;

@@ -1,6 +1,6 @@
 // Seznam dílců skříně v info boxu (nábytek N1b): pozice, název, materiál, rozměry, počet; seříznuté dílce
 // (šikmina) označené hvězdičkou. Stejná data jako dotaz cabinet.parts.
-import { cabinetFittings, cabinetParts, type Cabinet } from '@bim-light/core';
+import { cabinetFittings, cabinetParts, numberText, type Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 
@@ -28,9 +28,7 @@ export function PartsTable({ s, c }: { s: Session; c: Cabinet }) {
               {r.clipped ? ' *' : ''}
             </td>
             <td>{r.material}</td>
-            <td>
-              {r.length} × {r.width} × {r.thickness}
-            </td>
+            <td>{[r.length, r.width, r.thickness].map(numberText).join(' × ')}</td>
             <td>{r.count}</td>
             <td data-testid={`cabinet-part-lock-${r.position}`}>
               {r.boardIds.some((id) => c.boards.find((b) => b.id === id)?.locked) ? '🔒' : ''}

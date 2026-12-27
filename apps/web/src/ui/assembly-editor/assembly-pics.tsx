@@ -43,6 +43,15 @@ export const sharedCls = (on: boolean, hidden: boolean) =>
 /** Kus zepředu: v rovné řadě kresba skříně (dvířka, zásuvky, úchytky), natočený kus obálkou. */
 function FrontPiece(p: { m: Model; c: Cabinet; q: AssemblyPiece; at: Place; full: boolean }) {
   const { q, at } = p;
+  // Stůl je otevřený: deska a nohy z dílců, ne plný obdélník (přes ten by nebyly vidět skříňky za ním).
+  if (p.c.table)
+    return (
+      <>
+        {[...q.legs, ...q.boards].map((b, i) => (
+          <R key={i} {...toPx(at, flat(b, 'front'))} c="d-bd" />
+        ))}
+      </>
+    );
   if (!q.along) return <R {...toPx(at, flat(q.box, 'front'))} c="d-out" />;
   const here = { x: at.x + q.x * at.k, y: at.y - q.z * at.k, k: at.k };
   return <ElevationBody e={cabinetElevation(p.m, p.c)} at={here} mode="front" full={p.full} legs />;
@@ -51,6 +60,9 @@ function FrontPiece(p: { m: Model; c: Cabinet; q: AssemblyPiece; at: Place; full
 /** Společný díl celý za kusy (krycí záda): v čele je pod nimi, vidět jen v mezerách. */
 export const isBackdrop = (v: AssemblyView, q: AssemblyPiece): boolean =>
   !!q.shared && v.pieces.every((o) => o.shared || q.box.y0 >= o.box.y1 - 1);
+
+/** Od nejvzdálenějšího kusu: u ostrůvku zadní řada zůstane za přední (y roste od čela dozadu). */
+const farFirst = (list: readonly AssemblyPiece[]) => [...list].sort((a, b) => b.box.y0 - a.box.y0);
 
 /** Čelo celé sestavy; `children` = spotřebiče v přihrádkách, pod modrým obrysem výběru. */
 export function FrontPic(p: {
@@ -65,7 +77,7 @@ export function FrontPic(p: {
   const back = v.pieces.filter((q) => isBackdrop(v, q));
   return (
     <>
-      {[...back, ...v.pieces.filter((q) => !back.includes(q))].map((q) => {
+      {[...back, ...farFirst(v.pieces.filter((q) => !back.includes(q)))].map((q) => {
         const c = m.cabinets?.[q.id];
         if (!c) return null;
         if (q.shared)

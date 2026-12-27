@@ -1,5 +1,6 @@
 // Info box vybrané skupiny (pravidla-interakce: Skupiny prvků 2, 5, 6): název (přejmenovat), propojení,
 // kopie s volbou Propojená / Samostatná (výchozí = poslední použitá), Upravit, Odpojit, Zrušit, Smazat.
+import { elementsWord } from '../content-list/types.ts';
 import { groupOf, instancesOf, leafMembers, wholeKind, type Id } from '@bim-light/core';
 import { groupActionLabel, selectAssembly } from '../../session/assembly-group.ts';
 import { useState } from 'preact/hooks';
@@ -104,7 +105,8 @@ function OneGroup({ s, groupId }: { s: Session; groupId: Id }) {
         />
       </label>
       <p class="muted" data-testid="group-summary">
-        {leafMembers(s.model, groupId).length} prvků · {n > 1 ? `propojená (${n} instancí)` : 'samostatná'}
+        {elementsWord(leafMembers(s.model, groupId).length)} ·{' '}
+        {n > 1 ? `propojená (${n} instancí)` : 'samostatná'}
       </p>
       <div class="row">
         <button data-testid="group-edit" onClick={() => startEdit(s, groupId)}>

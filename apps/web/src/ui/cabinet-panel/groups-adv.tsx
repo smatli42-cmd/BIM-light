@@ -53,15 +53,8 @@ export function Mark({ ctx }: { ctx: PanelCtx }) {
 }
 
 export function Fittings({ ctx }: { ctx: PanelCtx }) {
-  const { hinges, runners } = moving(ctx.c);
-  const list = cabinetFittings(ctx.c, ctx.s.model);
-  // Závěsy na sklo má výpis jako vlastní řádek.
-  const onGlass = list.find((r) => r.kind === 'glassHinge')?.count ?? 0;
-  const rows = [
-    { kind: 'hinge', name: 'Pant dvířek', count: hinges - onGlass },
-    { kind: 'runner', name: 'Výsuv zásuvky (pár)', count: runners },
-    ...list,
-  ].filter((r) => r.count > 0);
+  // Závěsy a výsuvy jsou řádky výpisu jako ostatní kování – vlastní řádek panelu je počítal podruhé.
+  const rows = cabinetFittings(ctx.c, ctx.s.model).filter((r) => r.count > 0);
   return (
     <>
       {rows.map((r) => (

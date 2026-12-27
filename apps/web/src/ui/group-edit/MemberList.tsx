@@ -1,5 +1,6 @@
 // Seznam Prvky skupiny v info boxu (maketa menu skupiny A1): řádek = ikona druhu, popisek, údaj, šipka.
 // Klik vybere prvek sám (jako Tab+klik); řádek sestavy vybere sestavu, dvojklik otevře její editor (S2). Mimo režim úprav 4 řádky + „další N“, v režimu celý seznam.
+import { elementsWord } from '../content-list/types.ts';
 import { memberRows, type Id, type MemberRow } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { groupUi, selectIds } from '../../session/groups.ts';
@@ -32,7 +33,7 @@ export function RowList(p: { s: Session; rows: readonly MemberRow[]; title: stri
   return (
     <div class="mlist" data-testid="group-members">
       <p class="mr-head">
-        <b>{p.title}</b> <small>{rows.length} prvků</small>
+        <b>{p.title}</b> <small>{elementsWord(rows.length)}</small>
       </p>
       {shown.map((r) => (
         <button
@@ -105,6 +106,6 @@ export function editHeading(s: Session): { title: string; sub: string } | null {
   if (!e || !s.selection.empty || s.tool.id !== 'select') return null;
   return {
     title: groupName(s, e.groupId),
-    sub: `úprava skupiny · ${memberRows(s.model, e.groupId).length} prvků`,
+    sub: `úprava skupiny · ${elementsWord(memberRows(s.model, e.groupId).length)}`,
   };
 }

@@ -1,6 +1,7 @@
 // Informační panel vybrané popisky prvku (docs/maketa-editor-popisek.md 13, schváleno 2026-12-22): typ s obrázkem
 // a Upravit typ…, poloha a odkazová čára, prvek a vazba. Obsah a vzhled má typ, tady se nemění. Každá volba je
 // jeden příkaz label.* (jako AI), i pro víc popisek najednou.
+import { elementsWord } from '../content-list/types.ts';
 import {
   defaultLabelType,
   LABEL_TARGET_DEFS,
@@ -179,7 +180,11 @@ function PieceSection({ s, labels }: Props) {
   const all = labels.map((d) => factsOf(s, d)).filter((f): f is LabelPiece => !!f);
   const f = all[0];
   const one = labels.length === 1;
-  const sum = !f ? 'prvek už v modelu není' : one ? `${f.mark} ${f.name} · ${f.size}` : `${all.length} prvků`;
+  const sum = !f
+    ? 'prvek už v modelu není'
+    : one
+      ? `${f.mark} ${f.name} · ${f.size}`
+      : elementsWord(all.length);
   return (
     <Group s={s} k="pop-prvek" icon={f?.icon ?? 'cabinet'} title="Prvek" sum={sum}>
       {one && f && (

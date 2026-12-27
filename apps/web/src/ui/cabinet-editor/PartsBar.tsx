@@ -2,6 +2,7 @@
 // táhnout za spodní okraj; otevírá ji nabídka Další ▾.
 import type { Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { plural } from '../content-list/types.ts';
 import { PartsTable } from '../cabinet/CabinetParts.tsx';
 
 /** Seznam otevřený z nabídky Další ▾; tlačítko v záhlaví ho zase schová. */
@@ -15,7 +16,7 @@ export function PartsBar({ s, c, onClose }: { s: Session; c: Cabinet; onClose: (
         title="Zavřít seznam dílců"
         onClick={onClose}
       >
-        ▾ Seznam dílců · {c.boards.length} dílců
+        ▾ Seznam dílců · {plural(c.boards.length, 'dílec', 'dílce', 'dílců')}
       </button>
       <div class="cab-parts-body" title="Výšku seznamu změníš tahem za pravý dolní roh">
         <PartsTable s={s} c={c} />

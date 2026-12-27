@@ -29,6 +29,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   uch_tlacny: 'tlačný otvírač push bez úchytky',
   zdvojit: 'zdvojená dvojitá deska',
   vyrez: 'na ploše díra',
+  obrys: 'zaoblit zaoblený oblý roh oblouk',
+  hrana: 'zaoblit zaoblená sražená oblá',
   list: 'dolištování ke stěně výplň',
   calPanel: 'čalounění čalouněný polštář čtverec modul',
   sedakMezi: 'sezení lavice polštář',

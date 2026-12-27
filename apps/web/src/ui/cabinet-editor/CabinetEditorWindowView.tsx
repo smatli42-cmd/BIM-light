@@ -4,6 +4,7 @@
 // cabinet.* a jsou hned v půdorysu, 3D i seznamu.
 import type { Cabinet, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
+import { useKeptView } from './kept-view.ts';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
 import { legToolOf } from '../../session/cabinet-leg-tool.ts';
@@ -130,7 +131,7 @@ function StageWindow(p: {
 
 export function CabinetEditorWindowView(p: { s: Session; index: number; id: Id; cls: string }) {
   const { s, index, id } = p;
-  const [main, setMain] = useState<Kind>('front');
+  const [main, setMain] = useKeptView<Kind>(s, index, id, 'front');
   // Přidat výřez u dílce: velký pohled na rovinu dílce (připomínka uživatele 2026-12-13, 2. kolo).
   const placing = boardCutoutPlacing(id);
   const c = s.model.cabinets?.[id];

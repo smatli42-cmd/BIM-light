@@ -51,7 +51,7 @@ export function SetPiece({ x, c }: { x: AsmCtx; c: Cabinet }) {
       <PieceSizes x={x} c={c} />
       <Row
         testid="asm-open-piece"
-        name="Upravit vnitřek a čela"
+        name={c.table ? 'Upravit stůl' : 'Upravit vnitřek a čela'}
         pic="vnitrek"
         note={
           k

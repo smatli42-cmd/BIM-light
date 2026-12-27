@@ -1,6 +1,6 @@
 // Ovládací prvky panelu skříně (schválená maketa var. A): dlaždice s kresbou, názvem a vysvětlivkou, číslo
 // v mm s kótou v obrázku, krokovač −/+ pro malé počty, zaškrtávátko, výběr a rozbalovač méně častých voleb.
-import { parseNumber } from '@bim-light/core';
+import { numberText, parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { usePending } from '../kit/use-pending.ts';
@@ -63,7 +63,7 @@ export function Num(p: {
   const pending = usePending(p);
   const ref = useRef<HTMLInputElement>(null);
   const tried = useRef('');
-  const shown = p.mixed ? '' : String(p.value);
+  const shown = p.mixed ? '' : numberText(p.value);
   const reset = () => {
     tried.current = '';
     pending.done();

@@ -4,6 +4,7 @@ import { Gallery } from './gallery/Gallery.tsx';
 import { IconGallery } from './gallery/IconGallery.tsx';
 import { HELP_WINDOW_PARAM, pageFromUrl } from './help/help-state.ts';
 import { HelpWindow } from './ui/help/HelpPanel.tsx';
+import { watchFields } from './keys/field.ts';
 import { beginStart, startFinished } from './platform/safe-start.ts';
 import './styles/fonts.css';
 import './styles/safe.css';
@@ -66,6 +67,7 @@ import './styles/footing-types.css';
 
 // Bezpečný start (základ 35b): značka „start běží“ před vykreslením, smaže se po prvním snímku.
 beginStart(location.search);
+watchFields(document);
 const root = document.getElementById('app');
 // Galerie napojení stěn (plán stěn Z2): adresa …/BIM-light/#galerie; galerie ikon (koncepce rozhraní 6): #ikony.
 // Samostatné okno nápovědy (návrh nápovědy N1): …/BIM-light/?napoveda=klavesy&okno.

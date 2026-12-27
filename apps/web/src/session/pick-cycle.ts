@@ -5,6 +5,7 @@
 // čekají klik na prvek (Trám – pásek, kleština, výměna, sloupek; připomínka uživatele 2026-11-29: sloupek pod
 // vaznicí v půdorysu): jen jednotlivé prvky, klik použije zvýrazněného kandidáta. Karta prvku ukazuje vždy
 // kandidáta Tabu i s pořadím, Shift+Tab jde zpět (připomínka uživatele 2026-11-30, jako tooltip v Revitu).
+import { elementsWord } from '../ui/content-list/types.ts';
 import {
   assemblyPickIds,
   BEAM_ROLE_NAMES,
@@ -75,12 +76,12 @@ const CATEGORY: Readonly<Record<string, string>> = {
 export function candidateLabel(m: Model, c: Candidate): string {
   if (c.kind === 'assembly') {
     const a = m.furnitureAssemblies[c.id];
-    return `Nábytková sestava „${a ? `${a.mark} ${a.name}` : ''}“ (${c.ids.length} prvků)`;
+    return `Nábytková sestava „${a ? `${a.mark} ${a.name}` : ''}“ (${elementsWord(c.ids.length)})`;
   }
   if (c.kind === 'group') {
     const g = m.groups[c.id];
     const name = (g && m.groupTypes[g.typeId]?.name) ?? 'Skupina';
-    return `Skupina „${name}“ (${c.ids.length} prvků)`;
+    return `Skupina „${name}“ (${elementsWord(c.ids.length)})`;
   }
   const el = m.elements[c.id];
   if (el?.category === 'beam' && 'role' in el)

@@ -27,7 +27,7 @@ test.describe('katalog-sraf-materialu / UI', () => {
     await page.getByTestId('material-search').fill('zdivo keram');
     await expect(page.getByTestId('material-row')).toHaveCount(1);
     await page.getByTestId('material-row').click();
-    await expect(page.getByTestId('material-usage')).toContainText('1 prvků');
+    await expect(page.getByTestId('material-usage')).toContainText('1 prvek');
     await page.getByTestId('field-hatchId').selectOption('hatch.zdivo-mrizka');
     const m = await model(page);
     const zdivo = Object.values(m.materials).find((x) => x.name === 'Zdivo keramické');

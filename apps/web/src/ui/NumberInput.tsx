@@ -1,7 +1,7 @@
 // Číselné pole v mm: hodnota se zapíše Enterem nebo opuštěním pole (Tab, klik jinam, Hotovo) – jako Revit
 // a Archicad; Esc a neplatný text vrátí původní číslo. Opuštění pole zapíše jen změněnou hodnotu, kterou ještě
 // nezapsal Enter (jeden krok Zpět).
-import { parseNumber } from '@bim-light/core';
+import { numberText, parseNumber } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
 import { usePending } from './kit/use-pending.ts';
 
@@ -14,7 +14,7 @@ export function NumberInput(props: {
 }) {
   const pending = usePending(props);
   const ref = useRef<HTMLInputElement>(null);
-  const text = String(props.value);
+  const text = numberText(props.value);
   /** Odeslané, ale odmítnuté číslo nahradí platné. */
   const settle = () => {
     const el = ref.current;

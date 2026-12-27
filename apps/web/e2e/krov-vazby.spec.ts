@@ -56,7 +56,8 @@ test('S4c: stávající krov – sloupek plné vazby → Plná vazba → poloha 
   await beamSection(page, 'truss');
   const box = page.getByTestId('fp-sec-truss');
   await expect(box).toBeVisible();
-  const along = async () => Number((await page.getByTestId('truss-along').inputValue()).replace(/\s/g, ''));
+  const along = async () =>
+    Number((await page.getByTestId('truss-along').inputValue()).replace(/\s/g, '').replace(',', '.'));
   await expect.poll(along).toBe(t!.along);
   await page.getByTestId('truss-along').fill('6000');
   await page.getByTestId('truss-along').press('Enter');

@@ -109,4 +109,6 @@ export function pathTo(groups: readonly ListGroup[], key: string): string[] {
 /** 1 pohled, 2 pohledy, 5 pohledů. */
 export const plural = (n: number, one: string, few: string, many: string): string =>
   `${n} ${n === 1 ? one : n > 1 && n < 5 ? few : many}`;
+/** 1 prvek, 2 prvky, 5 prvků. */
+export const elementsWord = (n: number): string => plural(n, 'prvek', 'prvky', 'prvků');
 export const viewsWord = (n: number): string => plural(n, 'pohled', 'pohledy', 'pohledů');

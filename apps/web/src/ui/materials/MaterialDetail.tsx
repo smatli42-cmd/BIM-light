@@ -1,6 +1,7 @@
 // Vlastnosti materiálu (panel Materiály i záložka Materiály v Editoru typů; podle Arditu): pole z popisu
 // parametrů (základ 15b), priorita spojování, fyzikální vlastnosti s jednotkami, Použití, Duplikovat,
 // Smazat s náhradou. Vše přes příkazy material.* (základ 6).
+import { elementsWord } from '../content-list/types.ts';
 import {
   HATCH_LIBRARY,
   MATERIAL_FIELDS,
@@ -136,7 +137,7 @@ export function MaterialDetail(p: {
       <JoinLevelField s={s} m={m} />
       <SchemaForm fields={PHYSICS} labels={LABELS} value={value} onChange={update} />
       <p class="muted" data-testid="material-usage">
-        Použití: {use.elements} prvků, {use.types} skladeb
+        Použití: {elementsWord(use.elements)}, {use.types} skladeb
         {m.source ? ` · z knihovny (${m.source.itemId})` : ''}
       </p>
       <span class="row">

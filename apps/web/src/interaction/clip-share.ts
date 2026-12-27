@@ -2,6 +2,7 @@
 // daty a pošle ho do schránky sdílené s jinými kartami; Ctrl+V v jiné kartě vezme novější schránku. Soubor
 // s výběrem (.bimmod) jde přes Soubor › Uložit výběr do souboru… a Vložit ze souboru…. Rozhoduje se tu jen,
 // odkud vkládat – vložení samo je příkaz registru (clipboard.paste, selection.copy, wall.paste).
+import { elementsWord } from '../ui/content-list/types.ts';
 import {
   clipFileName,
   itemOf,
@@ -93,7 +94,7 @@ export function pasteNote(pkg: ClipPackage, count: number, uses: readonly Defini
   const defs = added.length
     ? ` Nové v projektu: ${names.join(', ')}${more}.`
     : ' Typy a materiály už v projektu byly.';
-  return `Vloženo z projektu „${pkg.source.projectName}“: ${count} prvků.${defs}`;
+  return `Vloženo z projektu „${pkg.source.projectName}“: ${elementsWord(count)}.${defs}`;
 }
 
 /** Soubor › Uložit výběr do souboru…: balíček vybraných prvků jako soubor .bimmod. */
