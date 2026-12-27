@@ -51,7 +51,7 @@ vrátí jedno Zpět. Pohled, který z Pohledů odebereš (*×* nebo *⋯ › Ode
 ## Kóty v pohledu a řezu
 
 - Kóta se chytí hrany dílce, **začátku a konce oblouku**, rohu nakresleného obrysu i jednotlivé **lamely**.
-- **Kóty po dílcích** se kreslí samy. Číslo krátkého úseku, které by krylo sousední, je nad ním nebo pod čarou.
+- **Kóty po dílcích** se kreslí samy. Čelo má čela zásuvek, šířky přihrádek, sokl a celek; vnitřek zásuvek je v řezu. Číslo krátkého úseku, které by krylo sousední, je nad ním nebo pod čarou.
 - **Smazat automatickou kótu** – klikni na její číslo a vyber *Smazat kótu*. Vrátí ji Zpět nebo *Obnovit smazané kóty*
   ve stejné nabídce.
 - **Číslo ruční kóty** posuneš tak, že kótu vybereš klikem na čáru vedle čísla a číslo pak táhneš; klouže po čáře i mimo ni.

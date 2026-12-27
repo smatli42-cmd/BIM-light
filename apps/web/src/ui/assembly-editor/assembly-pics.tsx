@@ -206,14 +206,35 @@ export function SharedOver({ v, at, sel }: { v: AssemblyView; at: Place; sel: re
   );
 }
 
-/** Řez sestavou v místě kusu: řezané dílce kusů a dílů, kterými řez vede. */
-export function SectionPic(p: { v: AssemblyView; at: Place; sel: readonly string[]; cutX: number }) {
+/** Nohy a rám stolu v řezu: řezané výrazně, za rovinou lehce; co je před rovinou, vidět není (řez se dívá doprava). */
+function TableLegs({ q, at, cutX }: { q: AssemblyPiece; at: Place; cutX: number }) {
+  return (
+    <>
+      {q.legs
+        .filter((b) => b.x1 > cutX)
+        .sort((a, b) => b.x0 - a.x0)
+        .map((b, i) => (
+          <R key={i} {...toPx(at, flat(b, 'section'))} c={b.x0 < cutX ? 'd-cut' : 'd-cut2'} />
+        ))}
+    </>
+  );
+}
+
+/** Řez sestavou v místě kusu: řezané dílce kusů a dílů, kterými řez vede. Stůl je otevřený – jen deska a podnož. */
+export function SectionPic(p: {
+  m: Model;
+  v: AssemblyView;
+  at: Place;
+  sel: readonly string[];
+  cutX: number;
+}) {
   const { v, at, sel, cutX } = p;
   const list = shown(v, 'section', cutX);
+  const table = (q: AssemblyPiece) => !!p.m.cabinets?.[q.id]?.table;
   return (
     <>
       {list
-        .filter((q) => !q.shared)
+        .filter((q) => !q.shared && (!table(q) || sel.includes(q.id)))
         .map((q) => (
           <R
             key={`o${q.id}`}
@@ -221,11 +242,16 @@ export function SectionPic(p: { v: AssemblyView; at: Place; sel: readonly string
             c={sel.includes(q.id) ? 'd-selp' : 'd-out'}
           />
         ))}
-      {list.flatMap((q) =>
-        q.legs
-          .filter((b, i) => q.legs.findIndex((o) => Math.abs(o.y0 - b.y0) < 0.1) === i)
-          .map((b, i) => <R key={`${q.id}n${i}`} {...toPx(at, flat(b, 'section'))} c="d-cut2" />),
-      )}
+      {list.filter(table).map((q) => (
+        <TableLegs key={`t${q.id}`} q={q} at={at} cutX={cutX} />
+      ))}
+      {list
+        .filter((q) => !table(q))
+        .flatMap((q) =>
+          q.legs
+            .filter((b, i) => q.legs.findIndex((o) => Math.abs(o.y0 - b.y0) < 0.1) === i)
+            .map((b, i) => <R key={`${q.id}n${i}`} {...toPx(at, flat(b, 'section'))} c="d-cut2" />),
+        )}
       {list.flatMap((q) =>
         q.boards
           .filter((b) => b.x0 < cutX && b.x1 > cutX)

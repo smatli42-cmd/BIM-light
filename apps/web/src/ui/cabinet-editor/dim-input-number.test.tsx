@@ -1,5 +1,5 @@
 // Číslo kóty v editoru skříně (DimInput): mezera v tisících, desetiny, Enter beze změny.
-import { editorAutoDims, userDims, type Id } from '@bim-light/core';
+import { editorAutoDims, editorDims, userDims, type Id } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
@@ -79,4 +79,21 @@ it('STAV-nabytek (revize 2026-12-24): Enter beze změny ve vlastní kótě díle
   enter(k, d.target, d.value);
   expect(k.s.toasts.map((x) => x.text)).toEqual([]);
   expect(z()).toBe(700.4);
+});
+
+it('výkres kusu 27. 12. 2026 / 3: přepsaná šířka a výška v čele stolu změní stůl', () => {
+  const s = new Session();
+  const storeyId = Object.keys(s.model.storeys)[0] as Id;
+  const size = { shape: 'rect', base: 'legs', width: 1400, depth: 800, height: 750 };
+  const r = s.run('cabinet.createTable', { storeyId, point: { x: 0, y: 0 }, ...size });
+  const id = (r.ok ? r.created[0] : '') as Id;
+  const c = () => must(s.model.cabinets[id]);
+  const targets = editorDims(s.model, c()).map((d) => [d.target.kind, d.value]);
+  expect(targets).toEqual([
+    ['width', 1400],
+    ['height', 750],
+  ]);
+  enter({ s, id, c }, { kind: 'width' }, 1400, '1600');
+  enter({ s, id, c }, { kind: 'height' }, 750, '740');
+  expect(c().table).toMatchObject({ width: 1600, depth: 800, height: 740 });
 });

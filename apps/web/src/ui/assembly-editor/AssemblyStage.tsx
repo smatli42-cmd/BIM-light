@@ -105,7 +105,7 @@ export function ViewPic(p: {
     return p.cut === null ? null : (
       <>
         {softs(true)}
-        <SectionPic v={v} at={at} sel={sel} cutX={p.cut} />
+        <SectionPic m={s.model} v={v} at={at} sel={sel} cutX={p.cut} />
         <AppliancePics m={s.model} a={p.a} at={at} kind="section" cut={p.cut} />
         {wt}
         {softs(false)}

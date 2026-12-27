@@ -21,6 +21,7 @@ import { useEditorKeys } from './use-editor-keys.ts';
 import { paintView } from './editor-paint.ts';
 import type { DimLabel } from './front-overlay.ts';
 import { setMainView } from './main-view.ts';
+import { thumbLook } from './thumb-look.ts';
 
 export type { EditorViewKind } from './editor-drawing.ts';
 
@@ -129,7 +130,7 @@ export function EditorCanvas(p: {
             p.kind,
             p.main,
             ui.current,
-            p.look ?? coreLook(p.s, p.id, p.kind),
+            p.look ?? (p.main ? coreLook : thumbLook)(p.s, p.id, p.kind),
             p.win,
           )
         : undefined,

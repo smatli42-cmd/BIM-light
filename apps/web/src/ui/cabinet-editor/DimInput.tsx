@@ -1,4 +1,4 @@
-// Políčko nad číslem kóty v editoru skříně (navrh-editor-skrine 2.4): šířka, výška nebo hloubka skříně.
+// Políčko nad číslem kóty v editoru skříně (navrh-editor-skrine 2.4): šířka, výška nebo hloubka skříně a stolu.
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { legScopeOf } from '../../session/cabinet-leg-tool.ts';
@@ -48,7 +48,8 @@ function commitDim(s: Session, id: string, view: EditorViewKind, l: DimLabel, te
     const all = !!leg && legScopeOf(id) === 'vsechny';
     return void s.run('cabinet.setTableLeg', { cabinetId: id, partId: t.partId, all, ...gapAxis(t, n) });
   }
-  if (n > 0) s.run('cabinet.setCorpus', { cabinetId: id, [t.kind]: n });
+  const table = s.model.cabinets[id]?.kind === 'table';
+  if (n > 0) s.run(table ? 'cabinet.setTable' : 'cabinet.setCorpus', { cabinetId: id, [t.kind]: n });
 }
 
 /** Automatická kóta: změna rozměru dílu (jádro autoDimEdit); sokl, spára, úchytka – jen hláška. */

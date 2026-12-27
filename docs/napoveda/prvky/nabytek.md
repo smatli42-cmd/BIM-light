@@ -252,7 +252,8 @@ Kóta patří pohledu skříně a pohne se s ní; kótovací čáru jde později
 (klik na číslo) i jednotlivé body za kroužky. Delete smaže, Esc nástroj ukončí.
 
 Kolem čela jsou hlavní **kóty** – celá šířka a výška; **klik na číslo** otevře políčko a nový rozměr
-skříně potvrdíš Enterem. Světlost přihrádky změníš v *Nastavit* přihrádky. Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
+skříně potvrdíš Enterem. Stejně funguje šířka a výška stolu; přesah desky a nohy pod ním jsou jen k přečtení.
+Světlost přihrádky změníš v *Nastavit* přihrádky. Dílec, který ručně upravíš, dostane **zámek 🔒** (v seznamu
 dílců sloupec 🔒) a změny přihrádek ho nepřepíšou; při změně rozměrů skříně se posune a natáhne s ní
 (ruční odchylka zůstane). Tlačítko *Zamknout* dílec zamkne úplně – stojí i při změně rozměrů, *Odemknout*
 ho vrátí přihrádce. Ukázka:

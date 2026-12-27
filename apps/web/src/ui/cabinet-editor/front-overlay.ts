@@ -17,6 +17,7 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX, SELECT } from '../../render/overlay.ts';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { uiPx } from '../../session/ui-scale.ts';
+import { paintFrontChain } from './core-chain.ts';
 
 /** Číslo kóty na obrazovce: střed a poloviční rozměry obdélníku pro klik. */
 export interface DimLabel {
@@ -113,6 +114,7 @@ export function paintFrontOverlay(
 ): DimLabel[] {
   paintSpaces(ctx, v, m, c);
   dimStyle(ctx);
+  paintFrontChain(ctx, v, m, c);
   return laid(m, c).dims.map((d) => paintDim(ctx, v, d));
 }
 

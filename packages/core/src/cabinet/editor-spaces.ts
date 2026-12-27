@@ -8,6 +8,7 @@ import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { cabinetEditorSection, EDITOR_SCALE } from './editor-view.ts';
 import { CABINET_DIM_ROW_MM } from './section-rects.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
+import { cabinetAutoDims } from './section-dims.ts';
 import { laidSpaces } from './spaces.ts';
 import type { Cabinet } from './types.ts';
 
@@ -77,11 +78,25 @@ export interface EditorDim {
 /** Odstup první řady kót od skříně a mezi řadami (mm v pohledu). */
 export const DIM_STEP = 160;
 /** Celková šířka a výška čela leží v řadě celkových automatických kót (section-dims.ts, 3. řada). */
+/** Řetěz pod čelem leží v první řadě. */
+export const EDITOR_CHAIN_ROW = CABINET_DIM_ROW_MM * EDITOR_SCALE;
 const OVERALL = 3 * CABINET_DIM_ROW_MM * EDITOR_SCALE;
+
+/** Rozměry kusu, které hlavní kóty ukazují a mění: korpus, u stolu deska a výška (výkres kusu 27. 12. 2026 / 3). */
+const sizeOf = (c: Cabinet) => c.corpus ?? (c.kind === 'table' ? c.table : undefined);
+
+/** Řetěz noh a přesahu desky pod čelem stolu – tytéž úseky jako ve výkresu kusu; jen údaj. */
+export function editorTableChain(m: Model, c: Cabinet): readonly (readonly [Vec2, Vec2])[] {
+  if (c.kind !== 'table') return [];
+  const f = effectiveFrame(m.sectionPresets, cabinetEditorSection(m, c, 'front'));
+  return cabinetAutoDims(m, { ...c, hiddenDims: [] }, f, EDITOR_SCALE, true).flatMap((d) =>
+    d.key.startsWith('čelo:dílce-š/') ? [[d.a, d.b] as const] : [],
+  );
+}
 
 /** Hlavní kóty čela: celková šířka dole a výška vlevo. */
 export function editorDims(m: Model, c: Cabinet): EditorDim[] {
-  const k = c.corpus;
+  const k = sizeOf(c);
   if (!k) return [];
   const map = frontViewMap(m, c);
   const [p0, p1] = [map(0, 0), map(k.width, k.height)];
@@ -109,7 +124,7 @@ export function editorDims(m: Model, c: Cabinet): EditorDim[] {
 
 /** Hlavní kóta půdorysu editoru: celková hloubka skříně vlevo (rozhodnutí uživatele 2026-12-11 – 5). */
 export function editorPlanDims(m: Model, c: Cabinet): EditorDim[] {
-  const k = c.corpus;
+  const k = sizeOf(c);
   if (!k) return [];
   const cf = cabinetFrame(m, c);
   const [a, b] = [toPlan(cf, 0, 0), toPlan(cf, 0, k.depth)];
