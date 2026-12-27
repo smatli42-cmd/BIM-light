@@ -158,3 +158,41 @@ describe(`${P}: velký řez hranou`, () => {
     expect(Number(p.viewBox('ceiling-edge-section')?.split(' ')[0])).toBeLessThan(-550);
   });
 });
+
+describe('náčrt ostrůvku 27. 12. 2026: panel', () => {
+  const O = 'náčrt ostrůvku 27. 12. 2026';
+  const six = ['width', 'depth', 'radius', 'body', 'gap', 'inset'].map((k) => `ceiling-island-${k}`);
+
+  it(`${O}: předloha má pod obrázkem řez s mírami a šest polí, výšku a Kam neukazuje`, () => {
+    const p = open('podhledy', false);
+    expect(p.ids()).not.toContain('ceiling-island');
+    p.click('ceiling-preset-ledIsland');
+    expect(p.ids()).toEqual(expect.arrayContaining(['ceiling-island', 'island-section', ...six]));
+    expect(p.ids()).not.toContain('ceiling-drop');
+    for (const [key, text] of [
+      ['width', '2\u00a0000'],
+      ['depth', '2\u00a0000'],
+      ['body', '100'],
+      ['gap', '100'],
+      ['inset', '100'],
+      ['radius', 'R 0'],
+    ])
+      expect(p.text(`island-dim-${key}`)).toBe(text);
+    p.click('ceiling-preset-flat');
+    expect(p.ids()).toContain('ceiling-drop');
+  });
+
+  it(`${O}: míry hrany jsou pod obrázky Hrana dokola bez klikání na čáru, u ostrůvku s LED jeho šest polí`, () => {
+    const p = open('podhledy-ostruvek');
+    const [first, , third] = solvedCeilings(p.s.model);
+    p.click(`ceiling-level-${must(first?.ceiling.levels?.[0]).id}`);
+    expect(p.ids()).toEqual(expect.arrayContaining(['ceiling-edge-width', 'ceiling-edge-height']));
+    expect(p.ids()).not.toContain('ceiling-island');
+    showCeiling(p.s, must(third).ceiling.id);
+    p.show();
+    expect(p.ids()).toEqual(expect.arrayContaining(six));
+    p.click('ceiling-level-base');
+    expect(p.ids()).toEqual(expect.arrayContaining(six));
+    expect(p.ids()).not.toContain('ceiling-edge-width');
+  });
+});

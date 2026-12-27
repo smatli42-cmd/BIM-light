@@ -19,6 +19,7 @@ import { dec, m2, metres, mm, TypeTiles } from './fields.tsx';
 import { GridFields } from './GridFields.tsx';
 import { EdgePage } from './EdgePage.tsx';
 import { Edges, WallEdges } from './EdgeList.tsx';
+import { IslandForm } from './IslandForm.tsx';
 import { AddLevel, LevelPage, LevelRows } from './Levels.tsx';
 import { WholePic } from './pics.tsx';
 
@@ -118,10 +119,24 @@ const Amounts = ({ sum }: Q) => (
   </Section>
 );
 
+/** Podhled, který je celý jen ostrůvek s LED, má jeho šest mír hned po vybrání. */
+function OnlyIsland({ s, c, sum }: Q) {
+  const [base, more] = sum.levels;
+  if (!base?.island || more) return null;
+  return (
+    <IslandForm
+      z={base.island}
+      of={c.id}
+      on={(z) => void s.run('ceiling.updateIsland', { ceilingId: c.id, ...z })}
+    />
+  );
+}
+
 /** Karta Nastavit celého podhledu (bez pohledu na strop celý panel i s dlaždicemi úrovní). */
 const SetWhole = (q: Q) => (
   <div class="cm-in" data-testid="ceiling-whole">
     <Issues {...q} />
+    <OnlyIsland {...q} />
     <LevelRows {...q} />
     {!stropOn() && <AddLevel {...q} title="Přidat úroveň" />}
     <Edges {...q} />

@@ -69,3 +69,28 @@
 .cl-karty {
   margin: 0 1.1rem 0.8rem;
 }
+
+/* Míry ostrůvku s LED: řez, pod ním půdorys, číslo v kótě vede do svého pole. */
+.cl-rez.ostr > svg {
+  height: auto;
+}
+.cl-rez .p-led {
+  fill: none;
+  stroke: var(--led-strip);
+  stroke-width: 2;
+}
+.cl-rez .p-krcek {
+  fill: none;
+  stroke: var(--dk);
+  stroke-width: 0.8;
+  stroke-dasharray: 4 3;
+}
+.cl-rez .cl-kota {
+  cursor: pointer;
+}
+.cl-rez .cl-kota:hover .k-t {
+  fill: var(--accent);
+}
+.cl-ostr {
+  margin-top: 0.6rem;
+}

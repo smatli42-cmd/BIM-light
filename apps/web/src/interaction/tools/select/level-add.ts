@@ -5,6 +5,7 @@ import {
   boxPoints,
   dragLevelBox,
   levelAt,
+  rectTrackerPoint,
   snapLevelBox,
   solvedCeiling,
   tablesUnder,
@@ -17,9 +18,10 @@ import { openLevel } from '../../../session/ceiling-level.ts';
 import { stropOn } from '../../../session/ceiling-flags.ts';
 import { drawingInFront } from '../../../session/ceiling-view.ts';
 import type { Session } from '../../../session/session.ts';
+import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { KeyInfo, Overlay, PointerInfo, TrackerField } from '../../types.ts';
-import { trackerMm } from '../../tracker-fields.ts';
+import { rectFields } from '../slab-tool-parts.ts';
 import { CeilingOutline, type OutlineRing } from '../ceiling-outline.ts';
 import { SelectTool } from './select-tool.ts';
 
@@ -34,7 +36,8 @@ const SIZE: Readonly<Record<Placed, readonly [number, number]>> = {
   raise: [2400, 1500],
 };
 
-const HINT = 'Kliknutím položíte, tažením dáte vlastní rozměr. Esc zruší.';
+const HINT =
+  'Kliknutím položíte, tažením dáte vlastní rozměr. Šířku můžete napsat (Tab = hloubka). Esc zruší.';
 
 function added(s: Session, ceilingId: Id, p: Record<string, unknown>): boolean {
   const r = s.run('ceiling.addLevel', { ceilingId, ...p });
@@ -48,6 +51,7 @@ export class LevelPlaceMode implements Mode {
   active = true;
   readonly hint = HINT;
   private start: PointerInfo | null = null;
+  private last: PointerInfo | null = null;
   private box: LevelBox | null = null;
   private snapped: LevelSnap | null = null;
 
@@ -55,9 +59,19 @@ export class LevelPlaceMode implements Mode {
     private readonly s: Session,
     private readonly ceilingId: Id,
     readonly tile: Placed,
-  ) {}
+  ) {
+    clearTyped(s.typed);
+  }
+
+  /** Napsaná šířka a hloubka; bez čísla rozměr z tahu nebo výchozí. */
+  private sized(w: number, d: number): readonly [number, number] {
+    const { len, ang } = this.s.typed;
+    const r = rectTrackerPoint({ x: 0, y: 0 }, { x: w, y: d }, { width: len, depth: ang });
+    return [r.width, r.depth];
+  }
 
   move(p: PointerInfo) {
+    this.last = p;
     const solved = solvedCeiling(this.s.model, this.ceilingId);
     this.snapped = null;
     this.box = null;
@@ -65,11 +79,16 @@ export class LevelPlaceMode implements Mode {
     const from = this.start;
     if (from && Math.hypot(p.screen.x - from.screen.x, p.screen.y - from.screen.y) > DRAG_PX) {
       // Alt vypne přichycení i krok 50 mm.
-      this.box = p.alt ? boxOf([from.world, p.world]) : dragLevelBox(solved.plan, from.world, p.world);
+      const free = p.alt ? boxOf([from.world, p.world]) : dragLevelBox(solved.plan, from.world, p.world);
+      const [w, d] = this.sized(free.x1 - free.x0, free.y1 - free.y0);
+      // Napsaný rozměr jde od rohu, kde tah začal.
+      const x0 = p.world.x < from.world.x ? free.x1 - w : free.x0;
+      const y0 = p.world.y < from.world.y ? free.y1 - d : free.y0;
+      this.box = { x0, y0, x1: x0 + w, y1: y0 + d };
       return;
     }
     if (!levelAt(solved, p.world)) return;
-    const [w, d] = SIZE[this.tile];
+    const [w, d] = this.sized(...SIZE[this.tile]);
     const { x, y } = p.world;
     const box = { x0: x - w / 2, y0: y - d / 2, x1: x + w / 2, y1: y + d / 2 };
     if (!p.alt) this.snapped = snapLevelBox(solved, tablesUnder(this.s.model, solved), box);
@@ -89,21 +108,33 @@ export class LevelPlaceMode implements Mode {
     if (!this.start) return;
     this.move(p);
     this.start = null;
+    this.place();
+  }
+
+  private place() {
     if (!this.box) return this.s.toast('Klikněte do plochy podhledu.', 'bad');
     this.active = !added(this.s, this.ceilingId, { kind: this.tile, points: boxPoints(this.box) });
+    if (!this.active) clearTyped(this.s.typed);
+  }
+
+  /** Číslo jde do Šířky, Tab přepne na Hloubku, Enter položí úroveň pod kurzorem. */
+  key(k: KeyInfo): boolean {
+    const used = k.key === 'Enter' && !!this.box;
+    if (used) this.place();
+    else if (k.ctrl || !editTyped(this.s.typed, k.key, true)) return false;
+    else if (this.last) this.move(this.last);
+    return true;
   }
 
   escape() {
+    clearTyped(this.s.typed);
     this.active = false;
   }
 
   tracker(): TrackerField[] | null {
     const b = this.box;
     if (!b) return null;
-    return [
-      { label: 'Šířka', value: trackerMm(b.x1 - b.x0), active: false },
-      { label: 'Hloubka', value: trackerMm(b.y1 - b.y0), active: false },
-    ];
+    return rectFields('rect', [{ x: b.x0, y: b.y0 }], { x: b.x1, y: b.y1 }, this.s.typed, 0);
   }
 
   overlay(): Overlay {

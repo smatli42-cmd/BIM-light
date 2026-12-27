@@ -45,8 +45,16 @@ export function draftHint(
     return ['Klikni začátek oblouku.', 'Klikni bod na oblouku.', 'Klikni konec oblouku.'][n] ?? '';
   const rotated = (kind === 'rect' ? d.rect : d.hatch) === 'rotated';
   if (rotated)
-    return ['Klikni první roh základny.', 'Klikni druhý roh základny.', 'Klikni výšku obdélníku.'][n] ?? '';
-  return n ? 'Klikni protější roh.' : `Klikni první roh obdélníku.${SNAP}`;
+    return (
+      [
+        'Klikni první roh základny.',
+        'Klikni druhý roh základny nebo napiš délku (Tab = úhel) a Enter.',
+        'Klikni výšku obdélníku nebo ji napiš a Enter.',
+      ][n] ?? ''
+    );
+  return n
+    ? 'Klikni protější roh nebo napiš šířku (Tab = hloubka) a Enter.'
+    : `Klikni první roh obdélníku.${SNAP}`;
 }
 
 /** Tracker úsečkového kroku: délka (u kružnice a oblouku středem poloměr) a úhel, napsaná čísla s kurzorem. */

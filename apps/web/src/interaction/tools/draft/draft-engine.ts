@@ -21,6 +21,7 @@ import type { KeyInfo, TrackerField } from '../../types.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from '../wall-segment.ts';
 import { DRAFT_TOOL_LABEL, type DraftToolKind } from './draft-kinds.ts';
 import { hatchShape, partialShape, pointsNeeded, shapeFromPoints } from './draft-shapes.ts';
+import { boxFields, boxMethod, boxPoint, boxStep } from './draft-box.ts';
 import { draftHint, draftTracker } from './draft-hint.ts';
 
 export interface DraftSnap {
@@ -97,7 +98,12 @@ export class DraftEngine {
     if (this.chain) return this.seg === 'line';
     const c = this.kind === 'circle' && this.d.circle === 'center';
     const a = this.kind === 'arc' && this.d.arc === 'center' && this.points.length === 1;
-    return this.kind === 'line' || c || a;
+    const side = boxMethod(this.kind, this.d) === 'rotated' && this.points.length === 1;
+    return this.kind === 'line' || c || a || side;
+  }
+  /** Krok, ve kterém se píše šířka a hloubka obdélníku. */
+  private get box() {
+    return boxStep(this.kind, this.d, this.points.length);
   }
 
   move(world: Vec2, shift: boolean, alt: boolean) {
@@ -109,9 +115,12 @@ export class DraftEngine {
     this.snapRes = r;
     let p = r.point;
     let typed = false;
-    if (from && this.lineStep) {
+    const { box } = this;
+    if (from && (box || this.lineStep)) {
       const t = this.s.typed;
-      const tr = trackerPoint(from, p, this.prevDir, { length: t.len, angle: t.ang });
+      const tr = box
+        ? boxPoint(box, this.points, p, t)
+        : trackerPoint(from, p, this.prevDir, { length: t.len, angle: t.ang });
       p = tr.point;
       typed = tr.typed;
       if (typed) this.snapRes = { ...r, label: null, guides: [] };
@@ -285,7 +294,8 @@ export class DraftEngine {
     if (k.key === 'Enter' && this.chain && !typed) return (this.finish(), true);
     if (k.key === 'Enter' && this.cur) return (this.down(this.cur, 0, false, true), true);
     if (k.key === 'Backspace' && t[t.field] === '') return (this.back(), true);
-    if (this.lineStep && editTyped(t, k.key, true)) return (this.remove(), true);
+    if ((this.lineStep || this.box) && editTyped(t, k.key, this.box !== 'rotated'))
+      return (this.remove(), true);
     return false;
   }
 
@@ -311,7 +321,10 @@ export class DraftEngine {
 
   tracker(): TrackerField[] | null {
     const a = this.points[this.points.length - 1];
-    if (!a || !this.cur || !this.lineStep) return null;
-    return draftTracker(a, this.cur, this.s.typed, !this.chain && this.kind !== 'line', this.host.fine);
+    if (!a || !this.cur) return null;
+    if (this.box) return boxFields(this.box, this.points, this.cur, this.s.typed);
+    if (!this.lineStep) return null;
+    const round = this.kind === 'circle' || this.kind === 'arc';
+    return draftTracker(a, this.cur, this.s.typed, round, this.host.fine);
   }
 }

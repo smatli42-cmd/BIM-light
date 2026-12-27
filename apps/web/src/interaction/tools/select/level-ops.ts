@@ -8,6 +8,7 @@ import {
   type CeilingRing,
   findRoof,
   findSlab,
+  isBoxRing,
   levelAt,
   levelOutlines,
   snapLevelBox,
@@ -214,14 +215,10 @@ export function levelGripViews(s: Session, corner: (o: readonly Vec2[], i: numbe
   );
 }
 
-/** Je tvar obdélník ve směru os? Jeho roh pak mění rozměr, ne jen jeden bod. */
-const isBox = (pts: readonly Vec2[]): boolean =>
-  pts.length === 4 &&
-  boxPoints(boxOf(pts)).every((q) => pts.some((p) => Math.hypot(p.x - q.x, p.y - q.y) < 1));
-
-function reshaped(pts: readonly Vec2[], index: number, point: Vec2): Vec2[] {
+/** Obrys s přetaženým rohem: roh obdélníku mění rozměr, obdélník zůstane; jinak se pohne jen ten bod. */
+export function reshaped(pts: readonly Vec2[], index: number, point: Vec2): Vec2[] {
   const opposite = pts[(index + 2) % 4];
-  if (isBox(pts) && opposite) return boxPoints(boxOf([opposite, point]));
+  if (isBoxRing(pts) && opposite) return boxPoints(boxOf([opposite, point]));
   return pts.map((q, i) => (i === index ? point : q));
 }
 

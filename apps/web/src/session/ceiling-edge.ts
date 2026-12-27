@@ -103,13 +103,18 @@ function keepRuns(s: Session, pick: EdgePick, was: Id, before: readonly CeilingE
     );
 }
 
-/** Vlastní míra jen tady: hrana dostane kopii druhu, jeden krok Zpět. */
-export function ownEdgeType(s: Session, pick: EdgePick, type: CeilingEdgeType) {
-  const before = s.model.ceilings[pick.ceilingId]?.edges ?? [];
+/** Vlastní míra jen tady: hrana (nebo všechny kolem úrovně `around`) dostane kopii druhu, jeden krok Zpět. */
+export function ownEdgeType(s: Session, pick: EdgePick, type: CeilingEdgeType, around?: Id) {
+  const { ceilingId } = pick;
+  const before = s.model.ceilings[ceilingId]?.edges ?? [];
+  const put = (edge: Id) =>
+    around
+      ? s.run('ceiling.setEdge', { ceilingId, a: around, edge }).ok
+      : setEdge(s, pick, edge) && keepRuns(s, pick, type.id, before);
   const mark = s.editor.mark();
   const r = s.run('ceilingEdgeType.duplicate', { edgeTypeId: type.id });
   const id = r.ok ? r.created[0] : undefined;
-  if (!id || !setEdge(s, pick, id) || !keepRuns(s, pick, type.id, before)) s.editor.rollback(mark);
+  if (!id || !put(id)) s.editor.rollback(mark);
   else s.editor.squash(mark, 'Vlastní míry hrany');
   s.changed();
 }

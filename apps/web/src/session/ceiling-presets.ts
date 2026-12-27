@@ -8,6 +8,7 @@ import {
   type CeilingPresetKey,
   type CeilingSolved,
 } from '@bim-light/core';
+import { stropOn } from './ceiling-flags.ts';
 import { readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 import type { Session } from './session.ts';
 
@@ -21,8 +22,8 @@ const STORED: StoredSpec<readonly CeilingPreset[]> = {
   parse: (data) => (Array.isArray(data) ? data.filter(isCeilingPreset).slice(-MOST) : undefined),
 };
 
-/** Vybraná předloha: klíč vestavěné, nebo název vlastní. */
-export type PresetChoice = { readonly key: CeilingPresetKey } | { readonly own: string };
+/** Vybraná předloha: klíč vestavěné (ostrůvek s LED zakládá vlastní příkaz), nebo název vlastní. */
+export type PresetChoice = { readonly key: CeilingPresetKey | 'ledIsland' } | { readonly own: string };
 
 const chosen = new WeakMap<Session, PresetChoice>();
 
@@ -31,6 +32,12 @@ export const ownPresets = (): readonly CeilingPreset[] => readStored(STORED);
 export function presetChoice(s: Session): PresetChoice {
   const c = chosen.get(s) ?? { key: 'flat' };
   return 'own' in c && !ownPresets().some((p) => p.name === c.own) ? { key: 'flat' } : c;
+}
+
+/** Zakládá se hotový ostrůvek s LED? */
+export function islandChosen(s: Session): boolean {
+  const c = presetChoice(s);
+  return stropOn() && 'key' in c && c.key === 'ledIsland';
 }
 
 export function choosePreset(s: Session, c: PresetChoice) {
@@ -42,7 +49,7 @@ export function choosePreset(s: Session, c: PresetChoice) {
 export function presetParams(s: Session): Record<string, unknown> {
   const c = presetChoice(s);
   if ('own' in c) return { recipe: ownPresets().find((p) => p.name === c.own) };
-  return c.key === 'flat' ? {} : { preset: c.key };
+  return c.key === 'flat' || c.key === 'ledIsland' ? {} : { preset: c.key };
 }
 
 export function savePreset(s: Session, solved: CeilingSolved) {

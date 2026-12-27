@@ -33,6 +33,17 @@ export const LedBandPic = () => (
   </Pic>
 );
 
+/** Předloha Ostrůvek s LED v řezu: strop, krček, těleso a světlo nad ním. */
+export const LedIslandPic = () => (
+  <Pic>
+    <path class="r-strop" d="M4 8H96" />
+    <path class="r-svit" d="M20 34L8 10H34ZM80 34L92 10H66Z" />
+    <path class="t-ct tn" d="M28 10H72V36H28Z" />
+    <path class="t-u tn" d="M14 36H86V54H14Z" />
+    <path class="r-led" d="M18 33H24V36H18ZM76 33H82V36H76Z" />
+  </Pic>
+);
+
 /** Druhy úrovní; „outline“ je vlastní obrys kreslený po bodech. */
 export function LevelPic({ kind }: { kind: CeilingLevelKind | 'base' | 'outline' }) {
   if (kind === 'base') return <FlatPic />;
