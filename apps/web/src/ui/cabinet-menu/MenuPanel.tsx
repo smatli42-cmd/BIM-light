@@ -10,6 +10,7 @@ import { CATALOG, GROUPS, menuKind, OFFERS, SETTINGS } from './catalog.ts';
 import { menuCtx, type MenuCtx } from './ctx.ts';
 import { MenuTabs, Search, Title, ToolStrip } from './MenuHead.tsx';
 import { JobFields } from './job-fields.tsx';
+import { useKeepTile } from './keep-tile.ts';
 import { openGroup } from './open.ts';
 import { QuickBar, QuickPalette } from './QuickBar.tsx';
 import { Row } from './parts.tsx';
@@ -76,6 +77,7 @@ function Nav({ x }: { x: MenuCtx }) {
 export function MenuPanel(p: { s: Session; c: Cabinet; onParts?: () => void }) {
   const { s, c } = p;
   const { ref, wide } = useWide();
+  useKeepTile(ref);
   const x = menuCtx(s, c, wide, p.onParts ?? (() => {}));
   const m = menuOf(c);
   return (

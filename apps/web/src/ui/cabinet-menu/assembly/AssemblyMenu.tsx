@@ -6,6 +6,7 @@ import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../../session
 import { asmKind, asmMenuOf, isAsmList, openAsmPage } from '../../../session/assembly-menu.ts';
 import { editFurniturePart, softItem, softPiece } from '../../../session/assembly-soft.ts';
 import type { Session } from '../../../session/session.ts';
+import { useKeepTile } from '../keep-tile.ts';
 import { useWide } from '../../cabinet-panel/use-wide.ts';
 import { menuCtx } from '../ctx.ts';
 import { Act, Note, Row } from '../parts.tsx';
@@ -163,6 +164,7 @@ function usePieceOpen(s: Session) {
 
 export function AssemblyMenu({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const { ref, wide } = useWide();
+  useKeepTile(ref);
   const x: AsmCtx = { s, a, wide };
   const m = asmMenuOf(s, a);
   const openPiece = usePieceOpen(s);
