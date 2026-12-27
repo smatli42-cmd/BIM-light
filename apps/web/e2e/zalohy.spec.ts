@@ -189,8 +189,12 @@ test(`${T}: starší formát jde před převodem do složky, nic se nestahuje`, 
 
 test(`${T}: prohlížeč bez přístupu k souborům má verze v prohlížeči a nic nenabízí`, async ({ page }) => {
   await page.addInitScript(() => {
-    for (const k of ['showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker'])
-      delete (window as unknown as Record<string, unknown>)[k];
+    const none = { value: undefined, configurable: true };
+    Object.defineProperties(window, {
+      showOpenFilePicker: none,
+      showSaveFilePicker: none,
+      showDirectoryPicker: none,
+    });
   });
   await start(page);
   await room(page);

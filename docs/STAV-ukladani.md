@@ -115,7 +115,7 @@ Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy něko
 32. **Obnovit** zálohu z disku ji otevře s klíčem a souborem otevřeného projektu, ať se soubor zálohy jmenuje jakkoli.
     Záloha otevřená přes Otevřít… je dál samostatná kopie (jako v Revitu), aby Uložit nepřepsalo projekt.
 33. **Čas zálohy** = kdy byl zálohovaný stav uložený (čas souboru), ne kdy vznikla záloha.
-34. **Povolení v Chrome:** platí do zavření poslední karty programu. Pak se při prvním Uložit zeptá a nabídne „Povolit při
+34. **Povolení v Chrome** (podle dokumentace Chrome, ručně zatím neověřeno): platí do zavření poslední karty programu. Pak se při prvním Uložit zeptá a nabídne „Povolit při
     každé návštěvě“; dotaz vypisuje soubor i složku najednou. Když se neobnoví obojí, ptá se na soubor a na složku zvlášť;
     nestihne-li se druhý dotaz do několika sekund po kliku, záloha se udělá až při dalším Uložit.
 35. Uložit a zálohy nejsou příkazy modelu ani nemají ukázku (jako bod 13). Rozhraní složky (`BackupPlace`, `BackupDir`)
