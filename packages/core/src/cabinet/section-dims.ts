@@ -90,7 +90,7 @@ function dimsOf(
   const { u0, u1, z0, z1 } = seen.box;
   const row = (n: number) => n * CABINET_DIM_ROW_MM * scale;
   // Volba pohledu: i řetězy po dílcích a čelech (výkres kusu, section-chains.ts).
-  const parts = seen.boards.flatMap(({ board, r }) => (board ? [{ role: board.role, r }] : []));
+  const parts = seen.boards.map(({ board, r }) => ({ role: board?.role ?? null, r }));
   return [
     ...(chains ? chainDims(parts, { u0, u1, z0, z1 }, row, chains) : []),
     ...chain('celková-š', false, z0 - row(3), stops(u0, u1, [])),

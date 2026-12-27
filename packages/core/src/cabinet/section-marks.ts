@@ -27,6 +27,8 @@ import type { Board, Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
 import { nicheFrames } from './niche-marks.ts';
 import { slotOf } from '../item/mount-types.ts';
+import { EDITOR_SECTION_ID } from './editor-view.ts';
+import { cabinetFacing } from './section-rects.ts';
 import { perBoard, sectionCabinets } from './section.ts';
 import { at, inFront, onSheet } from './section-place.ts';
 
@@ -133,7 +135,8 @@ function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
 
 /**
  * Skryté hrany nábytku (STAV-interier 6): dílce celé zakryté bližšími dílci – za dvířky v pohledu na čelo,
- * za bokem v pohledu z boku (pokyn uživatele 2026-12-12) – čárkovaně.
+ * za bokem v pohledu z boku (pokyn uživatele 2026-12-12) – čárkovaně. Ve výkresu kusu a v editoru
+ * je na čele jen to, co se otevřením ukáže: lamely a dílce za pevnou deskou ani vnitřek zásuvky se nekreslí, patří do řezu (výkres kusu 27. 12. 2026).
  */
 function hiddenBoards(
   model: Model,
@@ -153,18 +156,25 @@ function hiddenBoards(
     )
     .filter((g) => g.length);
   const all = groups.flat();
+  const roles = new Map(c.boards.map((b) => [b.id, b]));
+  const opens = (id: string) => isFront(roles.get(id) ?? { role: 'carcass' });
+  const own = s.piece ? s.piece.side === 'front' : s.id === EDITOR_SECTION_ID;
+  const face = own && cabinetFacing(model, c, f)?.side === 'čelo';
   return groups.flatMap((g) => {
     // Nožky za lištou mají vlastní položku, klipy se skrytě nekreslí (navrh-nozky 3.3).
     const id = g[0]?.x.boardId ?? '';
     // Kolejnice schované za dveřmi se nekreslí ani čárkovaně (navrh-posuvne-dvere 3).
     const pen = isClipId(id) || isTrackId(id) ? undefined : isLegId(id) ? legs : stroke;
-    if (!pen) return [];
+    if (!pen || (face && roles.get(id)?.role === 'drawerBox')) return [];
     // Nožka se měří osou: přední líc válce u výchozích hodnot zasahuje 8 mm do lišty (klip ji objímá).
     const near = Math.min(...g.map((s) => (isLegId(id) ? (s.r.near + s.r.far) / 2 : s.r.near)));
     // Vlastní díl z 3D šablony (rám, trubka) nic celé nezakryje – jeho obal je větší než on sám.
-    const before = all.filter((d) => !g.includes(d) && !d.x.part && d.r.far <= near + 0.5).map((d) => d.hull);
+    const before = all.filter((d) => !g.includes(d) && !d.x.part && d.r.far <= near + 0.5);
+    const hulls = before.map((d) => d.hull);
+    const fixed = before.filter((d) => !opens(d.x.boardId)).map((d) => d.hull);
     // Dílec s otvorem (víc kusů) jen celý zakrytý a jedním obrysem s otvorem – švy kusů ne (připomínka A1).
-    if (!before.length || !g.every((s) => covered(s.hull, before))) return [];
+    if (!hulls.length || !g.every((s) => covered(s.hull, hulls))) return [];
+    if (face && !isLegId(id) && fixed.length && g.every((s) => covered(s.hull, fixed))) return [];
     const role = `skrytý dílec ${id}`;
     const one = (r: readonly Vec2[]): PlanePolygon[] => [{ outer: r, holes: [] }];
     const own =

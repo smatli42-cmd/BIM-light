@@ -1,6 +1,6 @@
 // Značky řezů kusu v jeho čele a půdorysu: odkud jsou řezy A, B… vedené. Kreslí je tatáž značka jako řezy domu.
 import type { SheetEdge } from '../cabinet/assembly-dims.ts';
-import { assemblyRowsShown } from '../cabinet/section-dims.ts';
+import { assemblyRowsShown, viewAutoDims } from '../cabinet/section-dims.ts';
 import { CABINET_DIM_ROW_MM } from '../cabinet/section-rects.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -14,6 +14,7 @@ import { layerState } from '../view/effective.ts';
 import { onAxes, toAxes } from './axes.ts';
 import { piecePlace } from './lines.ts';
 import { pieceSections } from './names.ts';
+import { pieceSheetBox } from './sheet-box.ts';
 import type { PieceViewSide } from './types.ts';
 
 /** Přesah značky řezu za kus (mm papíru): volná strana a strana s řadami kót (pod kusem a vlevo). */
@@ -29,7 +30,10 @@ function reach(m: Model, s: Section, f: SectionFrame): Reach {
   const rows = assemblyRowsShown(m, s, f);
   if (!rows) {
     const far = s.cabinetChains ? OVER_DIMS : OVER;
-    return { bottom: far, left: far, top: OVER, right: OVER };
+    // Další sloupec zásuvek s jiným dělením má řadu vpravo od kusu.
+    const u1 = pieceSheetBox(m, s, f)?.u1 ?? Infinity;
+    const beside = viewAutoDims(m, s, f).some((d) => d.vertical && d.a.x > u1);
+    return { bottom: far, left: far, top: OVER, right: beside ? OVER_DIMS : OVER };
   }
   const past = (n: number) => (n ? n * CABINET_DIM_ROW_MM + PAST_ROWS : OVER);
   return {

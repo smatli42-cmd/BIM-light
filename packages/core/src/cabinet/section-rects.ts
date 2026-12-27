@@ -2,10 +2,13 @@
 // (section-dims.ts) i společných řad kót sestavy (assembly-dims.ts).
 import type { Model } from '../model/types.ts';
 import type { SectionFrame } from '../section/frame.ts';
+import { BENT_PREFIX } from './bent-board.ts';
 import { drawnSolids } from './drawn-solids.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
+import { partPickId } from './part-pick.ts';
 import type { ChainSide, SheetRect } from './section-chains.ts';
 import { at, onSheet } from './section-place.ts';
+import type { CabinetSolid } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
 
 /** Odstup řad kót od skříně nebo sestavy (mm na papíře): u jedné skříně 1 dílce, 2 čela, 3 celkové. */
@@ -55,9 +58,31 @@ export function boardRects(
   f: SectionFrame,
 ): { readonly boards: readonly BoardRect[]; readonly box: SheetRect } | null {
   const by = new Map(c.boards.map((b) => [b.id, b]));
-  const boards = drawnSolids(model, c, f)
+  const solids = drawnSolids(model, c, f);
+  const boards = solids
     .map((x) => ({ id: x.boardId, board: by.get(x.boardId), r: onSheet(f, x) }))
     .filter(({ r }) => r.far >= -0.5 && r.near <= f.depth)
     .filter((x) => !x.id.includes(':') && x.id !== 'cover' && x.board?.role !== 'filler');
-  return boards.length ? { boards, box: rectAround(boards.map((x) => x.r)) } : null;
+  if (!boards.length) return null;
+  const all = !c.corpus ? [...boards, ...freeParts(solids, f)] : boards;
+  return { boards: all, box: rectAround(all.map((x) => x.r)) };
+}
+
+/** Ohýbané desky, nohy, luby a podnož stolu, pultu nebo volné desky (kus bez korpusu): každý díl jedním obdélníkem (šířka, výška, přesah desky). */
+function freeParts(solids: readonly CabinetSolid[], f: SectionFrame): BoardRect[] {
+  const by = new Map<string, BoardRect['r'][]>();
+  for (const x of solids) {
+    const bent = x.boardId.startsWith(BENT_PREFIX);
+    const id = bent ? x.boardId.split(':').slice(0, 2).join(':') : partPickId(x.boardId);
+    const r = id && onSheet(f, x);
+    if (id && r && r.far >= -0.5 && r.near <= f.depth) by.set(id, [...(by.get(id) ?? []), r]);
+  }
+  return [...by.values()].map((rs) => ({
+    board: undefined,
+    r: {
+      ...rectAround(rs),
+      near: Math.min(...rs.map((r) => r.near)),
+      far: Math.max(...rs.map((r) => r.far)),
+    },
+  }));
 }

@@ -120,7 +120,7 @@ describe('navrh-atyp-a3d 5: zakryté hrany lamel a ohýbané desky v pohledu', (
   const zakryte = (prims: readonly Primitive[], id: string) =>
     prims.filter((p) => p.source.elementId === id && /^skrytý dílec (bent|slat):/.test(p.source.role ?? ''));
 
-  it('navrh-atyp-a3d 5: v pohledu na čelo i v editoru skříně jsou zakryté hrany lamel a desky čárkovaně', () => {
+  it('navrh-atyp-a3d 5: v pohledu domu na čelo jsou zakryté hrany lamel a desky čárkovaně, v editoru kusu ne (výkres kusu 27. 12. 2026 / 2)', () => {
     const app = new Editor(buildSample(findSample('a3d')!, sequentialIds()), {
       registry: createCoreRegistry(),
       newId: createGlobalId,
@@ -133,15 +133,11 @@ describe('navrh-atyp-a3d 5: zakryté hrany lamel a ohýbané desky v pohledu', (
       kind: 'elevation',
     });
     const sid = (res.ok && res.created?.[0]) as string;
-    for (const prims of [
-      drawCabinetEditorView(app.model, id, 'front').primitives,
-      drawSection(app.model, sid).primitives,
-    ]) {
-      const hidden = zakryte(prims, id);
-      expect(hidden.map((p) => /^skrytý dílec (bent|slat)/.exec(p.source.role ?? '')?.[1])).toEqual(
-        expect.arrayContaining(['bent', 'slat']),
-      );
-      for (const h of hidden) if (h.kind === 'line') expect(h.stroke.lineType).not.toBe('solid');
-    }
+    expect(zakryte(drawCabinetEditorView(app.model, id, 'front').primitives, id)).toEqual([]);
+    const hidden = zakryte(drawSection(app.model, sid).primitives, id);
+    expect(hidden.map((p) => /^skrytý dílec (bent|slat)/.exec(p.source.role ?? '')?.[1])).toEqual(
+      expect.arrayContaining(['bent', 'slat']),
+    );
+    for (const h of hidden) if (h.kind === 'line') expect(h.stroke.lineType).not.toBe('solid');
   });
 });
