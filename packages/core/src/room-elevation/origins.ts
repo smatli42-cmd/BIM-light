@@ -4,6 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { pointInPolygon } from '../selection/pick.ts';
 import { splitPartKey } from '../covering/tile-parts.ts';
 import { bounds } from '../covering/tiling.ts';
 import type { Room } from '../room/types.ts';
@@ -19,6 +20,8 @@ export interface ElevationOrigin {
   readonly region?: string;
   readonly part?: string;
   readonly bounds?: { readonly u0: number; readonly v0: number; readonly u1: number; readonly v1: number };
+  /** Obrys části (v ní i otvory) v rovině panelu – obálka části ve tvaru L zasahuje i do sousední. */
+  readonly polygons?: RoomElevationPanel['tilings'][number]['polygons'];
   readonly panel: RoomElevationPanel;
   /** Bod zarovnání, počátek a křížení spár (křížek) v rovině plochy (u, v). */
   readonly anchor: Vec2;
@@ -57,7 +60,7 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
           at: toDrawing(panel, cross),
           ...(region && { region }),
           ...(t.part && { part: t.part }),
-          ...(own && { bounds: bounds(t.polygons) }),
+          ...(own && { bounds: bounds(t.polygons), polygons: t.polygons }),
         },
       ];
     }),
@@ -94,14 +97,22 @@ export const toPlane = (p: RoomElevationPanel, q: Vec2): Vec2 => ({
 const inside = (q: Vec2, b: { u0: number; v0: number; u1: number; v1: number }) =>
   q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;
 
+const onShape = (q: Vec2, o: ElevationOrigin) =>
+  !!o.polygons?.some((x) => pointInPolygon(q, x.outer) && !(x.holes ?? []).some((h) => pointInPolygon(q, h)));
+
 /**
  * Počátek pro bod výkresu `at` (klik „Posunout počátek“): část, do které bod padne (plocha přes zóny leží
  * nahoře a vyhrává), jinak počátek líce / podlahy / stropu jeho panelu; nebo null.
  */
-export function originUnder(model: Model, elevationId: Id, at: Vec2): ElevationOrigin | null {
-  const list = elevationOrigins(model, elevationId).filter((o) => inside(toPlane(o.panel, at), o.panel.box));
+export const originUnder = (model: Model, elevationId: Id, at: Vec2): ElevationOrigin | null =>
+  pickOrigin(elevationOrigins(model, elevationId), at);
+
+/** Výběr z počátků `all` pro bod výkresu (originUnder). */
+export function pickOrigin(all: readonly ElevationOrigin[], at: Vec2): ElevationOrigin | null {
+  const list = all.filter((o) => inside(toPlane(o.panel, at), o.panel.box));
   const own = list.filter((o) => o.bounds && inside(toPlane(o.panel, at), o.bounds));
-  return own[own.length - 1] ?? list.find((o) => !o.region) ?? null;
+  const exact = own.filter((o) => onShape(toPlane(o.panel, at), o));
+  return exact[exact.length - 1] ?? own[own.length - 1] ?? list.find((o) => !o.region) ?? null;
 }
 
 export interface OriginMove {

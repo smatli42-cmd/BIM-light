@@ -192,8 +192,12 @@ export function snapOnPanel(
   const clamped = { x: Math.min(b.u1, Math.max(b.u0, q.x)), y: Math.min(b.v1, Math.max(b.v0, q.y)) };
   if (tol <= 0) return { point: clamped, u: null, v: null };
   const base = originSnaps(room, p, skip);
-  const j = jointSnaps(p, clamped);
-  return snapOrigin({ u: [...base.u, ...j.u], v: [...base.v, ...j.v] }, clamped, tol);
+  const own = snapOrigin(base, clamped, tol);
+  if (own.u && own.v) return own;
+  // Spára jen na ose, kde v dosahu není roh, otvor ani hrana (DP-1).
+  const j = snapOrigin(jointSnaps(p, clamped), clamped, tol);
+  const [u, v] = [own.u ?? j.u, own.v ?? j.v];
+  return { point: { x: u?.value ?? clamped.x, y: v?.value ?? clamped.y }, u, v };
 }
 
 /**

@@ -9,7 +9,7 @@ import type { Id } from '../ids/index.ts';
 import { runExtent } from '../division/extent.ts';
 import { partRects, partsOn, rectsBox, runLayout, type RunLayout } from '../division/layout.ts';
 import type { DividerDir, DivisionPart, SurfaceDivision } from '../division/types.ts';
-import type { RunExtent, Seg } from '../division/segments.ts';
+import type { RunExtent } from '../division/segments.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Room } from '../room/types.ts';
 import type { RoomElevationPanel } from './panels.ts';
@@ -81,10 +81,10 @@ export function panelParts(room: Room, p: RoomElevationPanel): PanelPart[] {
   });
 }
 
-/** Kus hranice z úsečky `seg` mezi body p, q (seřazené zleva / zdola). */
-function piece(seg: Seg | undefined, id: string, p: Vec2, q: Vec2): PanelBoundary {
+/** Kus hranice se směrem čáry `known` (bez čáry podle bodů) mezi body p, q (seřazené zleva / zdola). */
+function piece(known: DividerDir | undefined, id: string, p: Vec2, q: Vec2): PanelBoundary {
   const [a, b] = p.x < q.x - 1e-6 || (Math.abs(p.x - q.x) <= 1e-6 && p.y < q.y) ? [p, q] : [q, p];
-  const dir = seg?.dir ?? (Math.abs(a.x - b.x) < 0.5 ? 'v' : Math.abs(a.y - b.y) < 0.5 ? 'h' : 'free');
+  const dir = known ?? (Math.abs(a.x - b.x) < 0.5 ? 'v' : Math.abs(a.y - b.y) < 0.5 ? 'h' : 'free');
   if (dir === 'v') return { id, dir, pos: a.x, a: a.y, b: b.y, p: a, q: b };
   if (dir === 'h') return { id, dir, pos: a.y, a: a.x, b: b.x, p: a, q: b };
   return { id, dir, pos: NaN, a: 0, b: Math.hypot(b.x - a.x, b.y - a.y), p: a, q: b };
@@ -104,7 +104,7 @@ function joined(list: PanelBoundary[]): PanelBoundary[] {
       last.dir === s.dir &&
       Math.hypot(last.q.x - s.p.x, last.q.y - s.p.y) < 0.5
     )
-      out[out.length - 1] = piece(undefined, s.id, last.p, s.q);
+      out[out.length - 1] = piece(s.dir, s.id, last.p, s.q);
     else out.push(s);
   }
   return out;
@@ -124,7 +124,7 @@ export function panelBoundaries(room: Room, p: RoomElevationPanel): PanelBoundar
     const [a, b] = [own(k.a), own(k.b)];
     if (a === b || (a === null && b === null)) return [];
     const seg = k.seg ? byId.get(k.seg) : undefined;
-    return [piece(seg, k.seg ?? '', k.p, k.q)];
+    return [piece(seg?.dir, k.seg ?? '', k.p, k.q)];
   });
   return joined(out);
 }

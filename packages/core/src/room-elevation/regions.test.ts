@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { coveringOriginPoints } from '../queries/covering-origin-points.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawRoomElevation } from './draw.ts';
-import { elevationOrigins, originUnder } from './origins.ts';
-import { panelParts } from './panel-parts.ts';
+import { elevationOrigins, originUnder, pickOrigin } from './origins.ts';
+import { panelBoundaries, panelParts } from './panel-parts.ts';
 import { elevationDividerAt, elevationPartAt, snapOnPanel, wallPanelAt } from './regions.ts';
 import { divideParams, moveDividerParams, rectRegionParams } from './region-params.ts';
 import { testBath } from './test-room.ts';
@@ -19,6 +19,14 @@ function setup() {
   const panelA = () => wallPanelAt(f.model, id!, { x: 10, y: 1000 })!;
   return { f, id: id!, room, panelA, ...bath };
 }
+
+type Box = { u0: number; v0: number; u1: number; v1: number };
+const corners = (b: Box) => [
+  { x: b.u0, y: b.v0 },
+  { x: b.u1, y: b.v0 },
+  { x: b.u1, y: b.v1 },
+  { x: b.u0, y: b.v1 },
+];
 
 describe('připomínky výkres obkladu 2026-12-07 / C: plochy a dělení ve výkresu obkladu', () => {
   it('C7: obdélník tažený ve výkresu se přichytí k hraně otvoru a hraně zóny a založí plochu', () => {
@@ -67,6 +75,69 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy a dělení ve výk
     expect(box().u1).toBe(1000);
     f.editor.undo();
     expect(box().u1).toBe(800);
+  });
+
+  it('fronta DP-1: spára blíž ke kurzoru nepřebije hranu otvoru v dosahu; mimo hrany spára dál chytá', () => {
+    const { room, panelA } = setup();
+    const p = panelA();
+    const o = p.openings[0]!;
+    const joints = [o.u0 - 5, o.u0 - 200].map((x) => ({ a: { x, y: 0 }, b: { x, y: 2000 } }));
+    const t = p.tilings[0]!;
+    const all = { ...t, polygons: [{ outer: corners(p.box), holes: [] }], layout: { ...t.layout, joints } };
+    const dense = { ...p, tilings: [all] } as typeof p;
+    const at = (u: number) => snapOnPanel(room(), dense, { x: p.dx + u, y: p.dy + 700 }, 10).u?.label;
+    expect(at(o.u0 - 3)).toBe('hrana otvoru');
+    expect(at(o.u0 - 198)).toBe('spára');
+  });
+
+  it('fronta DP-2: téměř svislá šikmá čára složená z více kusů zůstane šikmá', () => {
+    const { f, id, room, panelA } = setup();
+    const p = panelA();
+    // Díl do výšky 1200, v něm čára s odklonem 1 mm na 2,6 m a vlevo od ní příčné dělení: dva kusy pod 0,5 mm.
+    f.run('covering.divide', divideParams(room().id, p, 'h', { x: 600, y: 1200 }));
+    const low = panelParts(room(), wallPanelAt(f.model, id, { x: 10, y: 1000 })!);
+    const part = low.find((x) => x.box.v0 <= 600 && x.box.v1 >= 600)!.part.id;
+    f.run('covering.divide', {
+      ...{ roomId: room().id, surface: `${p.wallId}:${p.side}`, part, dir: 'free' },
+      ...{ a: { u: 1500, v: 0 }, b: { u: 1501, v: 2600 } },
+    });
+    f.run('covering.divide', divideParams(room().id, p, 'h', { x: 600, y: 600 }));
+    const panel = wallPanelAt(f.model, id, { x: 10, y: 1000 })!;
+    const lines = panelBoundaries(room(), panel).filter(
+      (b) => Math.abs(b.p.x - 1500) < 2 && b.p.y < b.q.y - 1,
+    );
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ dir: 'free' });
+  });
+
+  it('fronta R1207-13: „Posunout počátek“ bere část podle obrysu, ne podle obálky části ve tvaru L', () => {
+    const { f, id } = setup();
+    const base = elevationOrigins(f.model, id).find((o) => o.panel.mark === 'A' && o.key.includes(':'))!;
+    const part = (key: string, pts: number[][]) => {
+      const outer = pts.map(([x = 0, y = 0]) => ({ x, y }));
+      const [xs, ys] = [outer.map((q) => q.x), outer.map((q) => q.y)];
+      const box = { u0: Math.min(...xs), v0: Math.min(...ys), u1: Math.max(...xs), v1: Math.max(...ys) };
+      return { ...base, key, bounds: box, polygons: [{ outer, holes: [] }] };
+    };
+    const small = part('malá', [
+      [1000, 1000],
+      [2000, 1000],
+      [2000, 2000],
+      [1000, 2000],
+    ]);
+    const ell = part('L', [
+      [0, 0],
+      [2000, 0],
+      [2000, 900],
+      [900, 900],
+      [900, 2000],
+      [0, 2000],
+    ]);
+    const at = (x: number, y: number) =>
+      pickOrigin([small, ell], { x: base.panel.dx + x, y: base.panel.dy + y })?.key;
+    expect([at(1500, 1500), at(500, 1500), at(1500, 500)]).toEqual(['malá', 'L', 'L']);
+    // Mezi částmi (spára, okraj) platí obálka jako dosud.
+    expect(at(950, 950)).toBe('L');
   });
 
   it('C10: výkres – obrys plochy, kóty jejích hran, vlastní křížek počátku; klik „Posunout počátek“ do plochy', () => {
