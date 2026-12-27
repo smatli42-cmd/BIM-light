@@ -1,5 +1,5 @@
 // Zaklopení šikminy (připomínka uživatele 2026-12-11): šikmý dílec rovnoběžný se šikminou, který skříň pod
-// střechou nahoře uzavře. Je odvozený (základ 4 – geometrie k hostiteli): leží nad korpusem (bez dvířek)
+// střechou nahoře uzavře. Je odvozený (základ 4 – geometrie k hostiteli): leží nad korpusem (bez dvířek a lišt)
 // všude, kde by šikmina zaklopením ubrala z korpusu (spodní líc zaklopení pod vrškem skříně); horní líc
 // na šikmině, nad vršek skříně netrčí; tloušťka z role „zaklopení“.
 import { isFront } from './roles.ts';
@@ -16,6 +16,9 @@ import { along, lowered } from './slope.ts';
 import type { Cabinet } from './types.ts';
 
 const EPS = 0.5;
+
+/** Dílce mimo korpus, nad které zaklopení nesahá (krycí deska, dolištování ke stěně a stropu). */
+const BESIDE: ReadonlySet<string> = new Set(['cover', 'filler']);
 
 /** Kus zaklopení: těleso, půdorys a rozměry přířezu (délka po vrstevnici, šířka po spádu, mm). */
 export interface CoverPiece {
@@ -76,7 +79,7 @@ export function coverPieces(
   faces: readonly RoofFace[],
   t: number,
 ): CoverPiece[] {
-  const body = c.boards.filter((b) => !isFront(b) && b.role !== 'cover');
+  const body = c.boards.filter((b) => !isFront(b) && !BESIDE.has(b.role));
   if (!faces.length || !body.length || t <= 0) return [];
   const k = cabinetBox(c, body);
   const [z0, z1] = [f.z0 + k.z, f.z0 + k.z + k.dz];

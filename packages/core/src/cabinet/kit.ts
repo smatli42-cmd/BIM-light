@@ -1,6 +1,7 @@
 // Sestavené kusy (menu nábytku E4, STAV-nabytek-atyp „Lavice, pult a doplňky na bok“): lavice a recepční pult jsou
 // skříňka s korpusem a několika dílci navíc (sedák, opěrák, pracovní a návštěvnická deska, čelní deska). Dílce nesou
-// klíč `kit:…`; při každé přestavbě se spočítají znovu z rozměrů korpusu, ručně upravený (zamčený) zůstane, jak je.
+// klíč `kit:…`; při každé přestavbě se spočítají znovu z rozměrů korpusu, ručně upravený (zamčený)
+// jde se změnou korpusu o rozdíl svých předloh (follow.ts, volá se ze spaces.ts), jinak zůstane, jak je.
 import { roleThickness } from './roles.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import type { Board, Cabinet, CabinetSpace, CorpusParams } from './types.ts';

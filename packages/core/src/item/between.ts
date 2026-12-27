@@ -78,8 +78,7 @@ const highest = (l: readonly Box[], k: keyof Box) => Math.max(...l.map((b) => b[
 
 function pairOf(m: Model, ids: BetweenMount['cabinets']): Pair | string {
   const [a, b] = ids.map((id) => (id ? m.cabinets?.[id] : undefined));
-  if (!a || !b)
-    return 'skříň vedle něj byla smazaná – dej ho mezi jiné dvě skříně (mount.cabinets), nebo ho uvolni';
+  if (!a || !b) return 'skříň vedle něj byla smazaná – dej ho mezi jiné dvě skříně, nebo ho uvolni';
   if (a.id === b.id) return 'panel potřebuje dvě různé skříně';
   if (a.storeyId !== b.storeyId) return `skříně ${label(a)} a ${label(b)} jsou v různých podlažích`;
   const turn = (((b.angle - a.angle) % 360) + 360) % 360;

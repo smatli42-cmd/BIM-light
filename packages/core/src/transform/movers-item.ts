@@ -9,7 +9,7 @@ import { mapMount } from '../item/host-id.ts';
 import { faceHostIds, faceOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
-import { mapAngle, mapPt, type Shaper, type Similarity } from './similar.ts';
+import { mapAngle, mapPt, wrapDeg, type Shaper, type Similarity } from './similar.ts';
 import type { CopyMaps, Mover, Vec3 } from './types.ts';
 
 const itemOf = (m: Model, id: Id): Item => m.items?.[id] ?? fail('not-found', `Předmět ${id} neexistuje`);
@@ -30,8 +30,8 @@ export function shapedItem(c: Item, t: Similarity): Item {
   const point = mapPt(t, c.point);
   const rotation = mapAngle(t, c.rotation);
   return t.mirrored
-    ? { ...c, point, rotation: rotation + 180, mirrored: !c.mirrored }
-    : { ...c, point, rotation };
+    ? { ...c, point, rotation: wrapDeg(rotation + 180), mirrored: !c.mirrored }
+    : { ...c, point, rotation: wrapDeg(rotation) };
 }
 
 /**

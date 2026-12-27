@@ -4,6 +4,7 @@
 // se se širší skříní prodlouží). Jen při změně korpusu, ne při změně přihrádek. Změna tloušťky desek
 // korpusu se počítá taky: stará předloha ze starých rolí, nová z nových (police drží vazbu k boku).
 import { MIN_BOARD } from './board-edit.ts';
+import { refitOutline } from './table-outline.ts';
 import type { Board, CorpusParams, SpaceNode } from './types.ts';
 
 const KEYS = ['x', 'y', 'z', 'length', 'width'] as const;
@@ -41,6 +42,8 @@ export function followCorpus(
     // Ručně zkrácený dílec se zmenšením skříně nikdy neobrátí do záporu.
     moved.length = Math.max(MIN_BOARD, moved.length);
     moved.width = Math.max(MIN_BOARD, moved.width);
-    return moved;
+    // Vlastní obrys (zaoblené rohy) se natáhne s dílcem, poloměry zůstanou.
+    const outline = refitOutline(x, moved.length, moved.width);
+    return outline ? { ...moved, outline } : moved;
   });
 }

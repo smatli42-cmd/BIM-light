@@ -89,12 +89,12 @@ describe(`${P} – lavice`, () => {
     expect(() => t.set({ workHeight: 750 })).toThrow(/jen recepční pult/);
   });
 
-  it(`${P}: změna korpusu běžným příkazem vezme sedák s sebou, zamčený opěrák zůstane, jiná šablona díly odstraní`, () => {
+  it(`${P}: změna korpusu běžným příkazem vezme sedák s sebou, upravený opěrák se zkrátí o stejný kus, jiná šablona díly odstraní`, () => {
     const t = make('bench');
     t.f.run('cabinet.setBoard', { cabinetId: t.cid, boardId: t.gen('kit:backrest')!.id, width: 300 });
     t.f.run('cabinet.setCorpus', { cabinetId: t.cid, width: 1000 });
     expect(t.gen('kit:seat')!.length).toBe(1000);
-    expect(t.gen('kit:backrest')).toMatchObject({ length: 1600, width: 300, locked: true });
+    expect(t.gen('kit:backrest')).toMatchObject({ length: 1000, width: 300, locked: true });
     t.f.run('cabinet.fromTemplate', { cabinetId: t.cid, template: 'chest' });
     expect(t.c().boards.some((b) => b.gen?.startsWith('kit:'))).toBe(false);
   });

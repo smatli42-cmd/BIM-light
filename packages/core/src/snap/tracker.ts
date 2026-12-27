@@ -16,6 +16,9 @@ export function directionFromRelative(angleDeg: number, prevDir: number | null):
   return prevDir === null ? angleDeg / DEG : prevDir + (angleDeg - 180) / DEG;
 }
 
+/** Číslo do pole nebo tabulky s desetinnou čárkou; zpátky ho přečte `parseNumber`. */
+export const numberText = (v: number): string => String(v).replace('.', ',');
+
 /** Číslo zadané uživatelem: čárka i tečka jako desetinná, mezery se ignorují. NaN = neplatné. */
 export function parseNumber(text: string): number {
   const t = text.replace(/\s/g, '').replace(',', '.');

@@ -11,7 +11,7 @@ import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
 import { withMirroredMounts } from '../item/mirror-mount.ts';
 import type { Model } from '../model/types.ts';
-import { mapAngle, mapPt, type Shaper, type Similarity } from './similar.ts';
+import { mapAngle, mapPt, wrapDeg, type Shaper, type Similarity } from './similar.ts';
 import type { CopyMaps, Mover, Vec3 } from './types.ts';
 
 const cabinetOf = (m: Model, id: Id): Cabinet =>
@@ -41,12 +41,12 @@ export function shapedCabinet(c: Cabinet, t: Similarity): Cabinet {
 function shaped(c: Cabinet, t: Similarity): Cabinet {
   const position = mapPt(t, c.position);
   const angle = mapAngle(t, c.angle);
-  if (!t.mirrored) return { ...c, position, angle };
+  if (!t.mirrored) return { ...c, position, angle: wrapDeg(angle) };
   const span = mirrorSpan(c);
   const a = ((angle + 180) * Math.PI) / 180;
   return mirroredCabinet({
     ...c,
-    angle: angle + 180,
+    angle: wrapDeg(angle + 180),
     position: { x: position.x - Math.cos(a) * span, y: position.y - Math.sin(a) * span },
   });
 }

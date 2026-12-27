@@ -6,6 +6,9 @@ import type { Model } from '../model/types.ts';
 import type { PlacedPart } from './custom-part.ts';
 import { isOwnBox, softMeasure } from './upholstery-measure.ts';
 
+/** Druh, který už se jmenuje „Čalouněný…“, slovo čalounění neopakuje. */
+const softName = (name: string) => (/^čaloun/i.test(name) ? name : `Čalounění ${name}`);
+
 /** Čalouněný kus pro výpis: pole na dílci skříně nebo samostatný panel. */
 export type SoftPart = Pick<PlacedPart, 'mount' | 'type' | 'shape'>;
 
@@ -105,7 +108,7 @@ export function upholsteryRows(m: Model, parts: readonly SoftPart[]): Map<string
       return [
         key,
         {
-          name: `Čalounění ${one.type.name}: ${aboutOf(m, one)}, potah ${m2(area)} m² ${COVER_NOTE}`,
+          name: `${softName(one.type.name)}: ${aboutOf(m, one)}, potah ${m2(area)} m² ${COVER_NOTE}`,
           about: aboutOf(m, one),
           kind: 'upholstery' as const,
           ...{ length: Math.round(width), width: Math.round(height), thickness: Math.round(depth) },

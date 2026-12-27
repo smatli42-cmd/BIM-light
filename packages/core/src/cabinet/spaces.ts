@@ -10,7 +10,7 @@ import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { carcass, legsFace, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
-import { isKitGen, kitOf, rebuildKit, type KitSpec } from './kit.ts';
+import { isKitGen, kitBoards, kitOf, rebuildKit, type KitSpec } from './kit.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount, lowestDrawer } from './drawers.ts';
 import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
@@ -205,8 +205,30 @@ export function rebuildCabinet(
   const built = buildBoards(corpus, spaces, c.roles, free, gone, c.fronts, c.sliding, kept);
   const lay = layoutSpaces(corpus, spaces, (r) => roleThickness(c.roles, r)).panels;
   const boards = settled(built, old, placed, (k) => lay.find((x) => key(x.path) === k)?.rect);
-  const extra = kit ? rebuildKit(c, corpus, kit, lay, boards, nextBoardId) : [];
+  const extra = kit
+    ? rebuildKit(kitFollowed(c, corpus, spaces, fromRoles, kit), corpus, kit, lay, boards, nextBoardId)
+    : [];
   return withoutGoneBoards(c, { ...c, corpus, spaces, boards: [...boards, ...extra] });
+}
+
+/** Zamčené dílce lavice a pultu jdou se změnou korpusu stejně jako dílce skříně (připomínka 2026-12-11 / 7). */
+function kitFollowed(
+  c: Cabinet,
+  corpus: CorpusParams,
+  spaces: SpaceNode,
+  fromRoles: Cabinet['roles'],
+  kit: KitSpec,
+): Cabinet {
+  const was = kitOf(c);
+  if (!was) return c;
+  const open = !!c.removed?.includes('bottom');
+  const make = (roles: Roles, k: KitSpec) => (p: CorpusParams, s: SpaceNode) =>
+    kitBoards(p, roles, k, layoutSpaces(p, s, (r) => roleThickness(roles, r)).panels, open);
+  const rolesChanged = fromRoles !== c.roles || JSON.stringify(was) !== JSON.stringify(kit);
+  const gen = { from: make(fromRoles, was), to: make(c.roles, kit), rolesChanged };
+  const own = c.boards.filter((b) => isKitGen(b.gen));
+  const moved = new Map(followCorpus(own, c.corpus, corpus, spaces, gen).map((b) => [b.id, b]));
+  return { ...c, boards: c.boards.map((b) => moved.get(b.id) ?? b) };
 }
 
 /** Klíč přihrádky v klíčích dílců (police `shelf:<klíč>:i`, čela `front:<klíč>:i`). */

@@ -57,6 +57,9 @@ export function mapPath(t: Similarity, p: Path): Path {
 }
 
 /** Natočení v půdorysu (°, proti směru hodin). */
+/** Úhel bez celých otáček: zrcadlení ani otočení nesmí nechat 360° nebo 390° (panel by ho ukázal). */
+export const wrapDeg = (deg: number): number => (Math.abs(deg) >= 360 - 1e-9 ? deg % 360 || 0 : deg);
+
 export const mapAngle = (t: Similarity, deg: number): number =>
   t.mirrored ? t.rotationDeg - deg : t.rotationDeg + deg;
 

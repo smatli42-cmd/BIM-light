@@ -12,6 +12,7 @@ import {
 } from '../cabinet/frame.ts';
 import { LEG_PREFIX, legBox } from '../cabinet/leg-solids.ts';
 import { cabinetLegs } from '../cabinet/leg-clear.ts';
+import { profilePartSolids } from '../cabinet/profile-part-solids.ts';
 import type { BoardRole, Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -49,7 +50,7 @@ export interface AssemblyPiece {
   /** Obálka kusu. */
   readonly box: AxisBox;
   readonly boards: readonly AxisBoard[];
-  /** Nožky kusu (navrh-nozky): za soklovou lištou, vidět v řezu a kde lišta není. */
+  /** Nožky kusu (navrh-nozky): za soklovou lištou, vidět v řezu a kde lišta není; u stolu podnož. */
   readonly legs: readonly AxisBox[];
 }
 
@@ -95,6 +96,18 @@ export function boxUnion(list: readonly AxisBox[]): AxisBox | null {
   };
 }
 
+/** Podnož stolu (nohy a rám z profilů): obálka každého úseku v soustavě sestavy. */
+function tableBars(m: Model, axis: CabinetFrame, c: Cabinet): AxisBox[] {
+  const ground = m.storeys[c.storeyId]?.elevation ?? 0;
+  const bars = new Map<string, AxisBox[]>();
+  for (const x of profilePartSolids(m, c)) {
+    const at = x.faces.flat().map((q) => ({ ...toLocal(axis, q), z: q.z - ground }));
+    const own = at.map((q) => ({ x0: q.x, x1: q.x, y0: q.y, y1: q.y, z0: q.z, z1: q.z }));
+    bars.set(x.boardId, [...(bars.get(x.boardId) ?? []), ...own]);
+  }
+  return [...bars.values()].flatMap((list) => boxUnion(list) ?? []);
+}
+
 function piece(m: Model, axis: CabinetFrame, c: Cabinet, shared: boolean): AssemblyPiece | null {
   const boards = c.boards.map((b) => ({ id: b.id, role: b.role, ...axisBox(m, axis, c, boardBox(b)) }));
   const all = boxUnion(boards);
@@ -104,10 +117,11 @@ function piece(m: Model, axis: CabinetFrame, c: Cabinet, shared: boolean): Assem
   const f = cabinetFrame(m, c);
   const along = f.ex.x * axis.ex.x + f.ex.y * axis.ex.y > 0.999;
   const x = toLocal(axis, f.origin).x;
-  const legs = (cabinetLegs(m, c)?.points ?? []).flatMap((_, i) => {
+  const feet = (cabinetLegs(m, c)?.points ?? []).flatMap((_, i) => {
     const k = legBox(m, c, `${LEG_PREFIX}${i + 1}`);
     return k ? [axisBox(m, axis, c, k)] : [];
   });
+  const legs = c.table ? [...feet, ...tableBars(m, axis, c)] : feet;
   return { id: c.id, mark: c.mark, name: c.name, shared, x, z: c.elevation, along, box, boards, legs };
 }
 
