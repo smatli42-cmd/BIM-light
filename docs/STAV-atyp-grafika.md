@@ -51,6 +51,10 @@ dřezem v ukázkovém domě s podkrovím.
 
 - Zdroj *2D kresba z Editoru 2D* (návrh 3.12, v akceptačním listu není); zatím jde kresbu nahrát jako SVG.
 
+- **Číslo formátu při cestě do `main`:** `main` má od 27. 12. formát 179 (podhledy), náhled výkresu kusu i tahle větev
+  svůj 179 také. Až půjde výkres kusu do `main`, zvedne se společný krok (výkres kusu i `assets`) na 180 v jediném
+  commitu a přepočítají se `persistence/vzory/otisky-migraci.json`. Zkušební sloučení má konflikty jen v
+  `migrations-dev.ts`, `otisky-migraci.json`, `section/draw.ts` a `ifc/export.ts`.
 - Soubor uložený z náhledu `vykres-linky` před touto změnou při otevření ohlásí chybějící část `assets` a doplní ji
   prázdnou. Souborů z hlavního programu (formát 178) se to netýká.
 
