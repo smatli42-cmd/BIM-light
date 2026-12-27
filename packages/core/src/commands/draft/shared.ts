@@ -20,6 +20,7 @@ import { labelTypesOf } from '../../label/registry.ts';
 import { LABEL_SPOTS, spotTarget } from '../../label/types.ts';
 import { hatchCopy, libraryHatch } from '../../hatch/registry.ts';
 import type { Id } from '../../ids/index.ts';
+import { HEX_COLOR } from '../../material/types.ts';
 import type { Model } from '../../model/types.ts';
 import { LINE_TYPES } from '../../style/types.ts';
 import { activeAnnotationLayer } from '../../view/effective.ts';
@@ -287,7 +288,10 @@ export const PROP_FIELDS: Record<string, JsonSchema> = {
     oneOf: [S.enumOf(LINE_TYPES, 'typ čáry'), { type: 'null' }],
     description: 'typ čáry (dotaz lineType.list); null = Dle hladiny',
   },
-  color: { oneOf: [{ type: 'string' }, { type: 'null' }], description: 'barva čáry; null = Dle hladiny' },
+  color: {
+    oneOf: [{ type: 'string', pattern: HEX_COLOR }, { type: 'null' }],
+    description: 'barva čáry #rrggbb; null = Dle hladiny',
+  },
   annotationLayerId: { ...S.id, description: 'hladina = skupina anotací (annotationLayer.list)' },
 };
 

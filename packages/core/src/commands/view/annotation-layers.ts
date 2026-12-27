@@ -3,6 +3,7 @@
 // a šedá zůstávají stavem vrstvy ve stylu / pohledu (view.setLayerState), ne vlastností hladiny.
 import type { Id } from '../../ids/index.ts';
 import { LINE_TYPES, type LineType } from '../../line-type/library.ts';
+import { HEX_COLOR } from '../../material/types.ts';
 import type { Model } from '../../model/types.ts';
 import { setDisplay } from '../../model/update.ts';
 import type { Layer, LayerLine } from '../../style/types.ts';
@@ -49,7 +50,7 @@ const LINE_FIELDS: Record<string, JsonSchema> = {
       'tloušťka jako číslo pera ISO 128 (1 = 0,13 · 2 = 0,18 · 3 = 0,25 · 4 = 0,35 · 5 = 0,5 · 6 = 0,7 · 7 = 1,0 mm); null = podle stylu',
   },
   color: {
-    oneOf: [{ type: 'string' }, { type: 'null' }],
+    oneOf: [{ type: 'string', pattern: HEX_COLOR }, { type: 'null' }],
     description: 'barva čáry #rrggbb; null = podle stylu',
   },
   lineType: {

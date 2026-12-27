@@ -47,6 +47,21 @@ describe(`${T}: hladiny s vlastnostmi čáry`, () => {
     expect([p.projectionPen, p.lineColor, p.lineType]).toEqual([5, '#d32f2f', 'dashed']);
   });
 
+  it('fronta ED2b-3, 38-2: barva hladiny, čáry i šrafy jen #rrggbb; null zůstává Dle hladiny', () => {
+    const s = setup();
+    const [layer] = s.run('annotationLayer.create', { name: 'Zkouška' }) as [string];
+    const [id] = s.run('draft.create', { storeyId: s.storeyId, shape: line, color: null }) as [string];
+    const fails = (name: string, p: unknown) => !s.h.editor.execute(name, p).ok;
+    for (const color of ['červená', '#fff', 'red', '#12345g']) {
+      expect(fails('annotationLayer.setLine', { layerId: layer, color }), color).toBe(true);
+      expect(fails('annotationLayer.create', { name: color, color }), color).toBe(true);
+      expect(fails('draft.create', { storeyId: s.storeyId, shape: line, color }), color).toBe(true);
+      expect(fails('draft.update', { draftIds: [id], color }), color).toBe(true);
+    }
+    s.run('draft.update', { draftIds: [id], color: '#12AB9f' });
+    expect(s.draft(id).color).toBe('#12AB9f');
+  });
+
   it(`${T} 1: vlastní tloušťka má přednost před hladinou, barva a typ zůstanou z hladiny`, () => {
     const s = setup();
     const [layer] = s.run('annotationLayer.create', {

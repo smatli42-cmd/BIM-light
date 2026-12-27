@@ -120,6 +120,27 @@ describe(`AI scénář: ${E}`, () => {
     expect(c.error('profile.apply', { profileId: pid })).toMatch(/Obrys není uzavřený|protínají/);
   });
 
+  it('fronta ED5-1: poloměr oblouku s čárou jen na jedné straně drží konec u čáry, úhel i napojení', () => {
+    const c = setup();
+    const [, bid] = two(c.ai.call<string[]>('profile.create', { name: 'Háček' }));
+    c.create(bid, line({ x: 0, y: 0 }, { x: 50, y: 0 }));
+    const arc = c.create(bid, {
+      ...{ kind: 'arc', center: { x: 50, y: 10 }, radius: 10 },
+      ...{ start: -Math.PI / 2, end: 0 },
+    });
+    const [r] = c.ai.call<string[]>('draft.dimension', {
+      ...{ blockId: bid, dim: 'radius', of: [arc], near: [{ x: 57, y: 3 }], at: { x: 70, y: -10 } },
+    });
+    c.ai.call('draft.setDimValue', { id: r, value: 20 });
+    const got = must(c.drafts(bid).find((d) => d.id === arc)).shape as {
+      center: { x: number; y: number };
+      radius: number;
+    };
+    expect(got.radius).toBe(20);
+    expect(got.center.x).toBeCloseTo(50);
+    expect(got.center.y).toBeCloseTo(20);
+  });
+
   it(`${E} 7/8: šatní tyč s profilem; používaný profil ani jeho blok smazat nejde; kopie a parametrický`, () => {
     const c = setup();
     const [left] = room(c);

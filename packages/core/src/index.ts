@@ -113,6 +113,7 @@ export * from './draw-cache/index.ts';
 export * from './draw-guard/index.ts';
 export * from './memo/index.ts';
 export * from './drafting/index.ts';
+export { draftLayer } from './commands/draft/shared.ts';
 export * from './snap/index.ts';
 export * from './trace/index.ts';
 export * from './selection/index.ts';

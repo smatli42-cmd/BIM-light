@@ -3,10 +3,10 @@
 // Zaoblit). Úhel → otočí se konec druhé čáry a s ním všechny body kresby, které na něm leží (navazující čára).
 import { shapeOfSegment } from '../drafting/ops/curve.ts';
 import { withFilletRadius } from '../drafting/ops/fillet-radius.ts';
-import { arcSegment } from '../drafting/path.ts';
+import { arcSegment, shapeSegments } from '../drafting/path.ts';
 import { shapeVertices, withVertex } from '../drafting/transform.ts';
 import type { DraftItem, DraftShape } from '../drafting/types.ts';
-import { dist, rotate, type Vec2 } from '../geometry/index.ts';
+import { dist, rotate, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
@@ -27,6 +27,36 @@ function lineAt(m: Model, blockId: Id, p: Vec2, skip: Id): { d: DraftItem; end: 
 }
 
 /**
+ * Oblouk, na který čára navazuje jen z jedné strany: konec u čáry stojí, středový úhel i směr v něm zůstanou
+ * a posune se volný konec, takže se obrys nepřeruší (ED5-1). null = i druhý konec na něčem leží.
+ */
+function radiusFromEnd(
+  m: Model,
+  blockId: Id,
+  arc: DraftItem,
+  seg: Path,
+  fixed: 'start' | 'end',
+  r: number,
+): Model | null {
+  if (arc.shape.kind !== 'arc') return null;
+  const free = fixed === 'start' ? seg.end : seg.start;
+  const taken = paperDrafts(m, 'block', blockId).some(
+    (d) =>
+      d.id !== arc.id &&
+      d.shape.kind !== 'dim' &&
+      shapeSegments(d.shape).some((x) => dist(x.start, free) <= TOL || dist(x.end, free) <= TOL),
+  );
+  if (taken) return null;
+  const { center, radius } = arc.shape;
+  const [at, k] = [seg[fixed], r / radius];
+  const moved = { x: at.x + (center.x - at.x) * k, y: at.y + (center.y - at.y) * k };
+  return {
+    ...m,
+    drafts: { ...m.drafts, [arc.id]: { ...arc, shape: { ...arc.shape, center: moved, radius: r } } },
+  };
+}
+
+/**
  * Oblouk `arc` (samostatná položka) s poloměrem `r`, když na oba jeho konce navazují čáry: konce se posunou
  * po čarách, oblouk zůstane tečný. null = oblouk není zaoblení mezi čarami (změní se jen poloměr).
  */
@@ -36,6 +66,7 @@ export function profileFilletArc(m: Model, blockId: Id, arc: DraftItem, r: numbe
   const bulge = seg.kind === 'arc' ? seg.bulge : 0;
   const l1 = lineAt(m, blockId, seg.start, arc.id);
   const l2 = lineAt(m, blockId, seg.end, arc.id);
+  if (!l1 !== !l2) return radiusFromEnd(m, blockId, arc, seg, l1 ? 'start' : 'end', r);
   if (!l1 || !l2 || l1.d.id === l2.d.id) return null;
   const far = (l: { d: DraftItem; end: 0 | 1 }) => {
     const s = l.d.shape as Line;

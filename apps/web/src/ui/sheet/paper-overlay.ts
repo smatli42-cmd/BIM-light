@@ -11,6 +11,7 @@ import {
 } from '@bim-light/core';
 import type { SheetLook } from '@bim-light/core';
 import type { DraftEngine } from '../../interaction/tools/draft/draft-engine.ts';
+import { previewItem } from '../../interaction/tools/draft/preview-item.ts';
 import { AUX, drawGrips } from '../../render/overlay.ts';
 import { drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 
@@ -38,7 +39,7 @@ export function drawSelection(
     );
 }
 
-/** Náhled právě kreslené položky (pero a typ čáry nástroje). */
+/** Náhled právě kreslené položky (hladina, pero, barva a typ čáry nástroje). */
 export function drawToolPreview(
   r: RenderContext,
   m: Model,
@@ -48,15 +49,6 @@ export function drawToolPreview(
 ) {
   const shape = t.previewShape();
   if (!shape) return;
-  const item: DraftItem = {
-    id: 'náhled',
-    owner,
-    shape,
-    pen: t.d.pen,
-    lineType: t.d.lineType,
-    color: null,
-    annotationLayerId: '',
-    locked: false,
-  };
+  const item = previewItem(m, owner, shape, t.d);
   for (const p of drawPaperDraft(m, item, look, { x: 0, y: 0 })) drawPrimitive(r, p, AUX);
 }

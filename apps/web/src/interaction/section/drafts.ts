@@ -1,6 +1,7 @@
 // 2D kresba v okně řezu (základ 22, Revit Detail Lines): kresba patří řezu, kreslí i upravuje se stejnými motory
 // jako v půdorysu a na papíře (DraftEngine, SurfaceEdit) a přichytává se společným přichytáváním řezu
 // (space.ts). Souřadnice = výkres řezu (u, z).
+import { previewItem } from '../tools/draft/preview-item.ts';
 import {
   boardLabelAt,
   draftGraphics,
@@ -132,16 +133,8 @@ export class SectionDrafts {
   }
 
   /** Náhled rozkresleného tvaru perem a čarou z nastavení nástroje. */
-  shapePrims(shape: DraftShape, look: Pick<DraftItem, 'pen' | 'lineType'>): readonly Primitive[] {
-    return this.prims(this.sp.s.model, {
-      id: 'náhled',
-      owner: this.owner,
-      shape,
-      pen: look.pen,
-      lineType: look.lineType,
-      color: null,
-      annotationLayerId: '',
-      locked: false,
-    });
+  shapePrims(shape: DraftShape, look: Parameters<typeof previewItem>[3]): readonly Primitive[] {
+    const m = this.sp.s.model;
+    return this.prims(m, previewItem(m, this.owner, shape, look));
   }
 }
