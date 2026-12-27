@@ -13,7 +13,7 @@ import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { editorCutOf } from './editor-cut.ts';
+import { editorCutLook, editorCutOf } from './editor-cut.ts';
 import { editorBoardsAt } from './editor-pick.ts';
 import { cabinetSolids } from './solids.ts';
 import { fittingPickId, isFittingId } from './fittings.ts';
@@ -40,8 +40,8 @@ const MARGIN = 400;
 
 /**
  * Dočasný řez editoru: `front` = rovina před čelem, díváme se dozadu; `section` = svislý řez napříč skříní
- * ve vzdálenosti `at` od levého boku (výchozí uložený řez editoru, jinak střed), díváme se doleva: čelo je na
- * výkrese vlevo, záda vpravo (schválená maketa okna).
+ * ve vzdálenosti `at` od levého boku (výchozí uložený řez editoru, jinak střed); doleva je čelo na
+ * výkrese vlevo a záda vpravo (schválená maketa okna), doprava obráceně.
  */
 export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorView, at?: number): Section {
   const f = cabinetFrame(m, c);
@@ -49,6 +49,8 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
   const z0 = m.storeys[c.storeyId]?.elevation ?? 0;
   // Horní okraj nad skříní i s odsazením od podlaží (f.z0 = podlaží + odsazení).
   const range = { bottom: z0 - 300, top: Math.max(f.z0 + k.z + k.dz + 600, z0 + 3000) };
+  const cut = at ?? editorCutOf(c);
+  const look = view === 'front' ? 'left' : editorCutLook(c);
   const shape =
     view === 'front'
       ? {
@@ -57,13 +59,13 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
           depth: AHEAD + k.dy + 300,
         }
       : {
-          start: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y - MARGIN),
-          end: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y + k.dy + MARGIN),
-          depth: (at ?? editorCutOf(c)) + 300,
+          start: toPlan(f, k.x + cut, k.y - MARGIN),
+          end: toPlan(f, k.x + cut, k.y + k.dy + MARGIN),
+          depth: (look === 'left' ? cut : k.dx - cut) + 300,
         };
   const s = newSection(m, EDITOR_SECTION_ID, 'section', {
     ...shape,
-    direction: 'left',
+    direction: look,
     range,
     scale: EDITOR_SCALE,
     mark: 'E',

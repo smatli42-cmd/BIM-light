@@ -5,6 +5,7 @@
 import { mirrorDim } from './dim-keep.ts';
 import type { GridPath } from '../panel-grid/types.ts';
 import type { CabinetFitting } from './fittings.ts';
+import { editorCutLook } from './editor-cut.ts';
 import { cabinetBox } from './frame.ts';
 import {
   mirrorBentBoard,
@@ -122,6 +123,12 @@ const LOW: Readonly<Record<SlopeLow, SlopeLow>> = {
   back: 'back',
 };
 
+/** Směr řezu editoru v zrcadle (jen u posunutého řezu; výchozí zůstává doleva). */
+const mirrorLook = (c: Cabinet): Partial<Cabinet> =>
+  c.editorCut === undefined && !c.editorLook
+    ? {}
+    : { editorLook: editorCutLook(c) === 'right' ? 'left' : 'right' };
+
 /** Ruční šikmina a řez editoru (od levého konce) v zrcadle. */
 function mirrorSettings(c: Cabinet): Partial<Cabinet> {
   const m = c.slope?.manual;
@@ -129,6 +136,7 @@ function mirrorSettings(c: Cabinet): Partial<Cabinet> {
   return {
     ...(m && c.slope && { slope: { ...c.slope, manual: { ...m, low: LOW[m.low] } } }),
     ...(c.editorCut !== undefined && { editorCut: dx - c.editorCut }),
+    ...mirrorLook(c),
   };
 }
 

@@ -53,6 +53,9 @@ export const PIECE_VIEW_SIDE_NAMES: Readonly<Record<PieceViewSide, string>> = {
 export const isCutSide = (s: PieceViewSide): boolean =>
   s === 'section' || s === 'sectionLong' || s === 'sectionPlan';
 
+/** Směr řezu při pohledu na čelo: svislý doleva / doprava, podélný dozadu / dopředu. */
+export type PieceCutLook = 'left' | 'right' | 'back' | 'front';
+
 /** Vazba řezu, pohledu nebo 3D pohledu na výkres kusu. */
 export interface PieceRef {
   readonly drawingId: Id;
@@ -63,6 +66,8 @@ export interface PieceViewRef extends PieceRef {
   readonly side: PieceViewSide;
   /** Poloha řezu od levého okraje kusu / od čela / od spodku (mm); chybí = uprostřed. */
   readonly at?: number;
+  /** Kam se řez dívá; chybí = svislý doprava, podélný dozadu. */
+  readonly look?: PieceCutLook;
   /** Pohled shora a vodorovný řez: výška roviny nad ±0,000 (dopočítaná). */
   readonly plane?: number;
   /** Pohled přejmenoval uživatel – název už nejde za kusem. */

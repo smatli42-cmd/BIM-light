@@ -4,11 +4,16 @@ import type { Model } from '../../model/types.ts';
 import { cutReach, piecePlace } from '../../piece-drawing/lines.ts';
 import { pieceSections, pieceViews3d } from '../../piece-drawing/names.ts';
 import { removePieceDrawing } from '../../piece-drawing/remove.ts';
-import { isCutSide, type PieceDrawing, type PieceDrawingPart } from '../../piece-drawing/types.ts';
+import {
+  isCutSide,
+  type PieceCutLook,
+  type PieceDrawing,
+  type PieceDrawingPart,
+} from '../../piece-drawing/types.ts';
 import { S } from '../schema.ts';
 import { sectionOf } from '../section/section.ts';
 import { defineCommand, fail } from '../types.ts';
-import { checkParts, GROUP, PARTS, pieceDrawingOf, putPieceDrawing } from './shared.ts';
+import { checkLook, checkParts, GROUP, LOOK, PARTS, pieceDrawingOf, putPieceDrawing } from './shared.ts';
 
 function withScale(m: Model, d: PieceDrawing, scale: number): Model {
   const sections = Object.fromEntries(pieceSections(m, d.id).map((s) => [s.id, { ...s, scale }]));
@@ -54,27 +59,42 @@ export const pieceDrawingUpdate = defineCommand<UpdateParams>({
   },
 });
 
-export const pieceDrawingSetCut = defineCommand<{ sectionId: Id; at: number | null }>({
+interface SetCutParams {
+  readonly sectionId: Id;
+  readonly at?: number | null;
+  readonly look?: PieceCutLook;
+}
+
+export const pieceDrawingSetCut = defineCommand<SetCutParams>({
   name: 'pieceDrawing.setCut',
-  label: 'Poloha řezu kusu',
+  label: 'Poloha a směr řezu kusu',
   description:
-    'Posune řez ve výkresu kusu: at = mm od levého okraje kusu (section), od čela (sectionLong) nebo od spodku ' +
-    '(sectionPlan); null = zase uprostřed mimo příčky a police.',
+    'Posune nebo otočí řez ve výkresu kusu: at = mm od levého okraje kusu (section), od čela (sectionLong) nebo od ' +
+    'spodku (sectionPlan), null = zase uprostřed mimo příčky a police; look = kam se řez dívá. Co chybí, zůstane.',
   group: GROUP,
-  params: S.object({ sectionId: S.id, at: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] } }, [
-    'sectionId',
-    'at',
-  ]),
-  examples: [{ sectionId: 'SECTION_ID', at: 350 }],
+  params: S.object(
+    { sectionId: S.id, at: { oneOf: [{ type: 'number', minimum: 0 }, { type: 'null' }] }, look: LOOK },
+    ['sectionId'],
+  ),
+  examples: [
+    { sectionId: 'SECTION_ID', at: 350 },
+    { sectionId: 'SECTION_ID', look: 'left' },
+  ],
   run(model, p) {
     const s = sectionOf(model, p.sectionId);
     if (!s.piece || !isCutSide(s.piece.side)) fail('invalid', 'Řez nepatří k výkresu kusu');
+    if (p.at === undefined && !p.look) fail('invalid-params', 'Zadej polohu (at) nebo směr (look)');
+    checkLook(s.piece.side, p.look);
     const place = piecePlace(model, pieceDrawingOf(model, s.piece.drawingId));
     const reach = place ? cutReach(place.box, s.piece.side) : Infinity;
-    if (p.at !== null && p.at > reach)
+    if (p.at != null && p.at > reach)
       fail('invalid', `Poloha řezu musí být v kusu (0 až ${Math.round(reach)} mm)`);
-    const { at: _at, ...piece } = s.piece;
-    const next = { ...s, piece: { ...piece, ...(p.at !== null && { at: p.at }) } };
+    const { at: was, ...piece } = s.piece;
+    const at = p.at === undefined ? was : (p.at ?? undefined);
+    const next = {
+      ...s,
+      piece: { ...piece, ...(at !== undefined && { at }), ...(p.look && { look: p.look }) },
+    };
     return { model: { ...model, sections: { ...model.sections, [s.id]: next } } };
   },
 });

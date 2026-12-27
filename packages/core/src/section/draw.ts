@@ -320,7 +320,9 @@ function buildSection(input: Model, sectionId: Id) {
       ...ground.primitives,
       ...group(log, 'footing', () => els.footings.flatMap((x) => drawEarthCut(m, s, x.s, f))),
       ...group(log, 'ceiling', () => drawSuspendedDetails(model, s, els.ceilings, f)),
-      ...(s.piece ? drawPieceCuts(model, s) : drawLevels({ ...ext, range: s.range, scale: s.scale, g })),
+      ...(s.piece
+        ? drawPieceCuts(model, s).flatMap((x) => x.prims)
+        : drawLevels({ ...ext, range: s.range, scale: s.scale, g })),
       ...drawSectionAnnotations(model, s, log),
       ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
       ...group(log, 'beam', () =>

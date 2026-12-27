@@ -14,13 +14,26 @@ export function editorCutOf(c: Cabinet): number {
 }
 
 /** Kam se řez editoru dívá při pohledu na čelo; stejně i od směru čáry `editorCutLine`. */
-export const editorCutLook = (_c: Cabinet): SectionDirection => 'left';
+export const editorCutLook = (c: Cabinet): SectionDirection => c.editorLook ?? 'left';
 
 /** Znaménko hloubky v řezu: 1 = za rovinou jsou větší x (pohled doprava), −1 = menší (doleva). */
 export const cutSign = (c: Cabinet): 1 | -1 => (editorCutLook(c) === 'right' ? 1 : -1);
 
 /** Hloubka roviny řezu od pozorovatele; menší hloubku má jen to, co řez odřízl. */
 export const cutDepth = (c: Cabinet): number => cutSign(c) * (cabinetBox(c).x + editorCutOf(c));
+
+/**
+ * Podíl šířky přihrádky, kterým řez jde bez posunutí: mimo střed, kde je spára mezi křídly dvířek, a za ním ve směru
+ * pohledu – řez tak ukáže i tyč, háček nebo polici uprostřed přihrádky.
+ */
+const AHEAD = 0.6;
+
+/** Výchozí poloha řezu v přihrádce `leaf` (od levého boku); undefined = kus přihrádky nemá. */
+export function editorPlane(c: Cabinet, leaf = 0): number | undefined {
+  const r = laidSpaces(c).spaces[leaf]?.rect;
+  const part = cutSign(c) > 0 ? 1 - AHEAD : AHEAD;
+  return r && Math.round(r.x0 + (r.x1 - r.x0) * part - cabinetBox(c).x);
+}
 
 /** Body přichycení řezu: střed skříně a středy přihrádek (po šířce), seřazené a bez opakování. */
 export function editorCutSnaps(c: Cabinet): number[] {
@@ -32,12 +45,12 @@ export function editorCutSnaps(c: Cabinet): number[] {
   return out;
 }
 
-/** Přichycení polohy řezu k nejbližšímu bodu do vzdálenosti tol (mm); jinak poloha sama. */
+/** Přichycení polohy řezu k nejbližšímu bodu do vzdálenosti tol (mm); jinak celý milimetr. */
 export function snapEditorCut(c: Cabinet, at: number, tol: number): number {
   const near = editorCutSnaps(c).reduce<number | null>(
     (best, x) =>
       Math.abs(x - at) <= tol && (best === null || Math.abs(x - at) < Math.abs(best - at)) ? x : best,
     null,
   );
-  return near ?? at;
+  return near ?? Math.round(at);
 }

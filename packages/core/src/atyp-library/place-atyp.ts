@@ -108,6 +108,7 @@ export function updateAtyp(
     ...(old.graphicOverride && { graphicOverride: old.graphicOverride }),
     ...(old.planOrder && { planOrder: old.planOrder }),
     ...(old.editorCut && { editorCut: old.editorCut }),
+    ...(old.editorLook && { editorLook: old.editorLook }),
     library: libraryLink(meta),
   };
   const items: Record<Id, Item> = {};
