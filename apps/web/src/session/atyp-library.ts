@@ -192,6 +192,7 @@ export async function importAtypLibrary(s: Session, text: string, picks: Record<
       r.added.length ? `přidáno ${r.added.length}` : '',
       r.updated.length ? `nahrazeno ${r.updated.length}` : '',
       r.skipped.length ? `přeskočeno ${r.skipped.length}` : '',
+      r.kept.length ? `poškozené soubory odložené vedle ${r.kept.length}` : '',
     ].filter(Boolean);
     s.toast(`Import do knihovny: ${parts.join(', ') || 'nic nového'}.`, 'ok');
   } catch (e) {

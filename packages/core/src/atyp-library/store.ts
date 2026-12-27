@@ -48,12 +48,16 @@ export interface AtypImportResult {
   /** Přeskočené položky (volba Přeskočit nebo výchozí u stejné a starší verze). */
   readonly skipped: readonly string[];
   readonly broken: readonly string[];
+  /** Poškozené soubory knihovny, na jejichž místo se zapsalo: zůstaly vedle pod tímto názvem. */
+  readonly kept: readonly string[];
 }
 
 const clean = (s: string | undefined) => (s ?? '').trim();
 const safe = (s: string) => s.replace(/[\\/:*?"<>|]+/g, '_');
 /** Soubor vlastních kategorií (řádek = název); nekončí .json, seznam položek ho přeskočí. */
 const CATEGORIES_FILE = 'kategorie.txt';
+/** Záloha poškozeného souboru, na jehož místo přišla položka z importu (základ 35). */
+const KEPT = '.poskozeny';
 
 export class AtypLibraryStore {
   constructor(
@@ -75,6 +79,10 @@ export class AtypLibraryStore {
     const files = (await this.platform.list(this.dir)).filter((f) => f.endsWith(ATYP_FILE_EXTENSION));
     const out: StoredAtypEntry[] = [];
     for (const file of files) {
+      if (file.includes(`${KEPT}-`)) {
+        out.push({ file, broken: 'Záloha poškozeného souboru, který nahradil import' });
+        continue;
+      }
       const text = await this.platform.readText(`${this.dir}/${file}`).catch(() => null);
       const meta = text === null ? null : peekAtypEntry(text);
       out.push(meta ? { ...meta, file } : { file, broken: 'Soubor není čitelný atyp z knihovny' });
@@ -194,6 +202,17 @@ export class AtypLibraryStore {
     return { rows: importPlan(lib, file.entries), broken: file.broken };
   }
 
+  /** Nečitelný soubor na místě položky `id` odloží vedle; vrátí jeho nový název (null = nebylo co). */
+  private async keepBroken(id: string): Promise<string | null> {
+    if (!(await this.platform.exists(this.path(id))) || (await this.read(id)).ok) return null;
+    const text = await this.platform.readText(this.path(id));
+    let n = 1;
+    const file = () => `${safe(id)}${KEPT}-${n}${ATYP_FILE_EXTENSION}`;
+    while (await this.platform.exists(`${this.dir}/${file()}`)) n++;
+    await this.platform.writeTextAtomic(`${this.dir}/${file()}`, text);
+    return file();
+  }
+
   /** Import podle voleb Nahradit / Ponechat obě / Přeskočit (chybí = výchozí volba plánu). */
   async importText(
     text: string,
@@ -202,10 +221,16 @@ export class AtypLibraryStore {
     const file = parseAtypLibrary(text);
     const lib = { entries: await this.all(), categories: await this.categories() };
     const r = applyImport(lib, file.entries, picks, this.newId);
+    // Zálohy napřed: když se některá nepovede, import nic nepřepíše.
+    const kept: string[] = [];
+    for (const id of new Set(r.written.map((e) => e.id))) {
+      const file = await this.keepBroken(id);
+      if (file) kept.push(file);
+    }
     for (const e of r.written) await this.write(e);
     if (r.library.categories.length !== lib.categories.length)
       await this.writeCategories(r.library.categories);
-    return { added: r.added, updated: r.replaced, skipped: r.skipped, broken: file.broken };
+    return { added: r.added, updated: r.replaced, skipped: r.skipped, broken: file.broken, kept };
   }
 }
 

@@ -46,8 +46,19 @@ export interface AtypCopy {
   readonly edited: boolean;
 }
 
+/** Kopie všech položek podle modelu: dlaždice knihovny se ptají při každém překreslení, model je neměnný. */
+const COPIES = new WeakMap<Model, Map<string, readonly AtypCopy[]>>();
+
 /** Kopie položky `itemId` ve výkresu (atypy a sestavy), podle označení. */
-export function atypCopies(m: Model, itemId: string): AtypCopy[] {
+export function atypCopies(m: Model, itemId: string): readonly AtypCopy[] {
+  const known = COPIES.get(m) ?? new Map<string, readonly AtypCopy[]>();
+  COPIES.set(m, known);
+  const out = known.get(itemId) ?? copiesOf(m, itemId);
+  known.set(itemId, out);
+  return out;
+}
+
+function copiesOf(m: Model, itemId: string): readonly AtypCopy[] {
   const all = [...Object.values(m.cabinets), ...Object.values(m.furnitureAssemblies)];
   return all
     .filter((x) => x.library?.itemId === itemId)

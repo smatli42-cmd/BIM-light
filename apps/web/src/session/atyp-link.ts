@@ -1,6 +1,6 @@
 // Stav vložené kopie a její aktualizace (maketa docs/maketa-moje-atypy.md body 7–9, A5b-2): rozhraní jen volá
 // dotazy atypLibrary.linkState / diff / copies a příkazy atypLibrary.update / unlink / save.
-import type { AtypCopy, AtypDiff, AtypLinkInfo, Id } from '@bim-light/core';
+import { assemblyPickIds, type AtypCopy, type AtypDiff, type AtypLinkInfo, type Id } from '@bim-light/core';
 import { atypLibraryState, entryParam } from './atyp-library.ts';
 import type { Session } from './session.ts';
 
@@ -25,8 +25,8 @@ export function linkDiff(s: Session, id: Id, itemId: string): AtypDiff | null {
 }
 
 /** Kopie položky ve výkresu (označení, verze, upravená). */
-export const linkCopies = (s: Session, itemId: string): AtypCopy[] =>
-  ask<AtypCopy[]>(s, 'atypLibrary.copies', { itemId }) ?? [];
+export const linkCopies = (s: Session, itemId: string): readonly AtypCopy[] =>
+  ask<readonly AtypCopy[]>(s, 'atypLibrary.copies', { itemId }) ?? [];
 
 /** Aktualizuje kopie `ids` na verzi z knihovny jedním krokem Zpět. */
 export function updateCopies(s: Session, ids: readonly Id[], itemId: string): boolean {
@@ -48,8 +48,11 @@ export function unlinkCopy(s: Session, id: Id): boolean {
 export function selectCopies(s: Session, itemId: string) {
   const ids = linkCopies(s, itemId).map((c) => c.id);
   const m = s.model;
-  // Sestava se vybírá svými kusy (jako klik na ni ve výkresu).
-  const cabinetIds = ids.flatMap((i) => m.furnitureAssemblies[i]?.memberIds ?? (m.cabinets[i] ? [i] : []));
+  // Sestava se vybírá svými kusy i společnými díly (jako klik na ni ve výkresu).
+  const cabinetIds = ids.flatMap((i) => {
+    const a = m.furnitureAssemblies[i];
+    return a ? assemblyPickIds(m, a) : m.cabinets[i] ? [i] : [];
+  });
   s.selection.setKinds({ cabinetIds });
   s.toast(ids.length ? `Vybráno ve výkresu: ${ids.length}×` : 'Ve výkresu žádná kopie není.');
 }

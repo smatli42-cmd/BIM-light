@@ -56,7 +56,11 @@ function worktopBody(m: Model, w: Worktop, first: Cabinet, ref: (id: Id | undefi
   ]);
 }
 
-const round = (n: number) => Math.round(n);
+/**
+ * Zaokrouhlení na mm. Hranice není na půlkách: míry po 0,5 mm jsou v nábytku běžné a po otočení sestavy se liší
+ * o miliontiny, takže by hranici překlápěly (fronta-nalezu-2 A5b-2, falešné „Upraveno“).
+ */
+const round = (n: number) => Math.round(n + 0.13);
 
 /** Obsah skříně; výřezy a zkrácení boků pro společný sokl se dopočítají z okolí, úprava to není. */
 const bodyOf = (c: Cabinet) => ({ ...cabinetBody(c), boards: c.boards.map(uncutBoard) });
@@ -71,7 +75,8 @@ function relative(c: Pose, first: Pose) {
     x: round(x * Math.cos(a) - y * Math.sin(a)),
     y: round(x * Math.sin(a) + y * Math.cos(a)),
     z: round(c.elevation - first.elevation),
-    angle: round((((c.angle - first.angle) % 360) + 360) % 360),
+    // Až po zaokrouhlení: −0,0000001° je 0, ne 360.
+    angle: ((round(c.angle - first.angle) % 360) + 360) % 360,
   };
 }
 

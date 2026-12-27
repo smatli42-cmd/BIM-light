@@ -24,16 +24,25 @@ export interface ImportRow {
   readonly choice: ImportChoice;
 }
 
-/** Položka knihovny, se kterou se položka souboru potká: stejné id, jinak stejný název a druh. */
-function match(lib: AtypLibraryData, e: AtypEntry): AtypEntry | undefined {
-  return (
-    lib.entries.find((x) => x.id === e.id) ?? lib.entries.find((x) => x.name === e.name && x.kind === e.kind)
-  );
+/**
+ * Položky knihovny, se kterými se položky souboru potkají (pořadí podle souboru): stejné id, jinak stejný název
+ * a druh. Podle názvu jen jednou – druhá položka souboru se stejným názvem je nová.
+ */
+function matches(lib: AtypLibraryData, incoming: readonly AtypEntry[]): (AtypEntry | undefined)[] {
+  const byId = incoming.map((e) => lib.entries.find((x) => x.id === e.id));
+  const taken = new Set(byId);
+  return incoming.map((e, i) => {
+    if (byId[i]) return byId[i];
+    const named = lib.entries.find((x) => x.name === e.name && x.kind === e.kind && !taken.has(x));
+    if (named) taken.add(named);
+    return named;
+  });
 }
 
 export function importPlan(lib: AtypLibraryData, incoming: readonly AtypEntry[]): ImportRow[] {
-  return incoming.map((e) => {
-    const old = match(lib, e);
+  const olds = matches(lib, incoming);
+  return incoming.map((e, i) => {
+    const old = olds[i];
     const base = { id: e.id, name: e.name, kind: e.kind, category: e.category, version: e.version };
     if (!old) return { ...base, status: 'new', choice: 'replace' };
     const status: ImportStatus =
@@ -71,23 +80,30 @@ export function applyImport(
   const replaced: string[] = [];
   const skipped: string[] = [];
   const rows = importPlan(lib, incoming);
+  const olds = matches(lib, incoming);
+  const free = (name: string) =>
+    freeName(
+      entries.map((x) => x.name),
+      name,
+    );
   incoming.forEach((e0, i) => {
     const row = rows[i];
     const pick = picks[e0.id] ?? {};
     const choice = pick.choice ?? row?.choice ?? 'replace';
     const e = { ...e0, category: pick.category?.trim() || e0.category };
-    const old = match({ ...lib, entries }, e);
+    const id = olds[i]?.id ?? e.id;
+    const old = entries.find((x) => x.id === id);
     if (choice === 'skip') return void skipped.push(e.name);
     let next: AtypEntry;
-    if (!old) next = e;
-    else if (choice === 'both')
+    if (!old) {
+      // Stejný název měla už jiná položka souboru: obě zůstanou.
+      const same = entries.some((x) => x.name === e.name && x.kind === e.kind);
+      next = same ? { ...e, name: free(e.name) } : e;
+    } else if (choice === 'both')
       next = {
         ...e,
         id: newId(),
-        name: freeName(
-          entries.map((x) => x.name),
-          e.name,
-        ),
+        name: free(e.name),
         version: 1,
       };
     else {
