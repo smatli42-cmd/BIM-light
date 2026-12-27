@@ -63,6 +63,29 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 | Skupiny prvků: vybrat, vložit, přejmenovat | klik a ⋯ |
 | Tažení (jen v Organizátoru) | v Organizátoru beze změny, nově i v Pohledech |
 
+## OB5: Organizátor staré → nové (sepsáno před stavbou, zásada z 27. 12.: žádná funkce ani krok nezmizí)
+
+| Dosud v Organizátoru | Nově (`obsah-organizator`) |
+|---|---|
+| Klik na řádek vybere jen ten jeden, v obou sloupcích | stejně; víc řádků přidá zaškrtávátko, Ctrl nebo Shift + klik |
+| Další klik na vybraný řádek: zůstane vybraný | stejně (odznačí ho zaškrtávátko nebo × *Zrušit výběr*) |
+| Dvojklik nebo F2 na řádku: přejmenovat, u pohledu kusu celý název | stejně |
+| Měřítko vpravo i u řádku v Projektu | stejně (panel Obsah ho v Projektu nemá) |
+| Tažení z Projektu do Pohledů: zařadí, podlaží uloží jako pohled | stejně, navíc víc vybraných najednou a rovnou na složku |
+| Tažení z Projektu nebo Pohledů na výkres, složku výkresů, do prázdna | stejně, navíc víc vybraných najednou |
+| Tažení a výběr celého kusu za jeho název | táhnout jde hlavička kusu; všechny jeho pohledy vybere zaškrtávátko v ní (jeden klik jako dosud) |
+| V Pohledech pohledy kusu pohromadě pod jeho názvem | *Dělit podle › Kus nebo místnost*; výchozí jsou složky jako v panelu |
+| × v Pohledech u řezu, výkresu místnosti, 3D a celého kusu: odebere jedním klikem | stejně, × jsou pod sebou v jednom sloupci; uložený půdorys × nemá, jako dosud |
+| Prázdné Pohledy: návod, co přetáhnout | stejně |
+| Výkresy: klik vybere, dvojklik otevře a okno zavře, F2, Delete, ⋯, tažení mezi složkami | beze změny |
+| + Složka…, Nový výkres (do vybrané složky), Umístit na výkres, Hotovo | stejně; tlačítko řekne, kolik pohledů a kam |
+| Po umístění zůstane pohled i výkres vybraný | stejně |
+| Esc zavře okno, klik mimo také | stejně; otevřenou nabídku nebo hledání zavře první Esc |
+| Export | beze změny |
+
+Nově navíc: hledání, sbalení, dělení a filtr, ⋯ s celou nabídkou, hromadné úpravy, + v Pohledech. Klik na podlaží, řez
+nebo pohled v Organizátoru dál neotevírá, otevře ho ⋯ › *Otevřít* a okno se zavře.
+
 ## Rozhodl Code (potvrdil uživatel 27. 12. 2026)
 
 Na otázku „Schvaluješ grafiku na dílci, podhledy P3 a nové seznamy?“ odpověděl „Schvaluji vše“; viděl náhled
