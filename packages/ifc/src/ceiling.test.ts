@@ -38,4 +38,23 @@ describe(`${P}: podhled v IFC`, () => {
     expect(skipped).toEqual([]);
     expect(rows(text, 'IFCCOVERING').filter((l) => l.includes('.CEILING.'))).toHaveLength(1);
   });
+
+  it('navrh-podhledy P4: LED kaslík, krček a šikmé čelo jsou v tělese podhledu, oblé tvary jako síť', () => {
+    const { f, add } = flat();
+    const ceilingId = add({ clearHeight: 2650 });
+    const [levelId] = f.run('ceiling.addLevel', {
+      ...{ ceilingId, kind: 'island', clearHeight: 2400, radius: 200 },
+      ...{ center: { x: 1900, y: 2300 }, width: 1200, depth: 1200 },
+    });
+    const count = (cls: string) => rows(exportIfcReport(f.model).text, cls).length;
+    const before = count('IFCEXTRUDEDAREASOLID');
+    f.run('ceiling.setEdge', { ceilingId, a: levelId, b: 'base', edge: 'led' });
+    // Místo jednoho čela krček, lem a LED pásek.
+    expect(count('IFCEXTRUDEDAREASOLID')).toBe(before + 2);
+    f.run('ceiling.setEdge', { ceilingId, a: levelId, b: 'base', edge: 'sloped' });
+    const { text, skipped } = exportIfcReport(f.model);
+    expect(skipped).toEqual([]);
+    expect(count('IFCTRIANGULATEDFACESET')).toBe(1);
+    expect(text).toContain("'SurfaceOrSolidModel'");
+  });
 });

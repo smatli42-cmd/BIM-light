@@ -12,7 +12,9 @@ import { cropToRange, horizontal, type CutPiece } from '../section/cut.ts';
 import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section, SectionRange } from '../section/types.ts';
-import { ceilingEdges, ceilingFaces } from './edges.ts';
+import { ceilingBoards } from './edge-bodies.ts';
+import { cutEdges, drawEdgeParts } from './edge-section.ts';
+import { ceilingEdges } from './edges.ts';
 import { hangLevel } from './hang.ts';
 import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
@@ -34,7 +36,7 @@ export function suspendedCut(
     const band = horizontal(u0, u1, z0, z1 - z0);
     return shapes.length ? [{ elementId: s.ceiling.id, materialId, core: false, shapes, band, layer }] : [];
   };
-  const boards = mergedRegions(s).flatMap((r) => {
+  const boards = mergedRegions(ceilingBoards(m, s)).flatMap((r) => {
     let z = r.bottom;
     return r.type.layers.flatMap((l, layer): CutPiece[] => {
       const [z0, z1] = [z, z + l.thickness];
@@ -42,12 +44,7 @@ export function suspendedCut(
       return spans(r, f).flatMap(([u0, u1]) => piece(l.materialId, layer, [u0, z0, u1, z1]));
     });
   });
-  const faces = ceilingFaces(m, s).flatMap((x) =>
-    lineIntervals(f, ringsOf(x.polygons)).flatMap(([u0, u1]) =>
-      piece(x.type.layers[0]?.materialId ?? '', 0, [u0, x.z0, u1, x.z1]),
-    ),
-  );
-  return [...boards, ...faces];
+  return [...boards, ...cutEdges(m, s, f, range)];
 }
 
 /** Čela za rovinou řezu: obdélník od spodku nižší úrovně k vyšší. */
@@ -136,7 +133,7 @@ function drawGrid(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primi
     source: { elementId: id, role },
   });
   const d0 = (u: number) => f.parts.find((p) => u >= p.u0 && u <= p.u1)?.d0 ?? 0;
-  return mergedRegions(x.s).flatMap((r) =>
+  return mergedRegions(x.s.regions).flatMap((r) =>
     spans(r, f).flatMap(([u0, u1]) =>
       stations(u0, u1, r.type.grid.hangerSpacing).flatMap((u) => {
         const top = hangLevel(m, x.s, atFrame(f, u, d0(u)));
@@ -175,7 +172,7 @@ function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Prim
   if (!stroke) return [];
   const heightMm = levelTextSize(m.display.paperSizes);
   const source = { elementId: x.s.ceiling.id, role: 'výška podhledu' };
-  const pieces = mergedRegions(x.s).flatMap((r) => spans(r, f).map((span) => ({ r, span })));
+  const pieces = mergedRegions(x.s.regions).flatMap((r) => spans(r, f).map((span) => ({ r, span })));
   return pieces.flatMap(({ r, span: [u0, u1] }): Primitive[] => {
     const text = elevationText(r.bottom);
     const w = (textWidth(text, heightMm) + heightMm) * s.scale;
@@ -198,4 +195,6 @@ export const drawSuspendedDetails = (
   list: readonly ShownCeiling[],
   f: SectionFrame,
 ): Primitive[] =>
-  s.kind === 'section' ? list.flatMap((x) => [...drawGrid(m, s, x, f), ...drawLevel(m, s, x, f)]) : [];
+  s.kind === 'section'
+    ? list.flatMap((x) => [...drawGrid(m, s, x, f), ...drawEdgeParts(m, s, x, f), ...drawLevel(m, s, x, f)])
+    : [];

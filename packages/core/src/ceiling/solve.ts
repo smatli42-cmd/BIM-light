@@ -8,6 +8,7 @@ import {
   unionAll,
   type PlanePolygon,
 } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
@@ -15,11 +16,12 @@ import { boundingStatuses } from '../room/bounding.ts';
 import { ceilingHoles } from '../room/floor-openings.ts';
 import { roomShape } from '../room/shape.ts';
 import type { Room } from '../room/types.ts';
-import { aboveLevel } from '../wall-roof/prisms.ts';
-import { roomRoofFaces } from '../wall-roof/room-faces.ts';
 import { ceilingThickness } from './library.ts';
 import { levelPlans } from './levels.ts';
+import { ringPoints } from './ring.ts';
+import { edgesOf, ringsOf, toSegment } from './segments.ts';
 import { isDefaultTop, slabAbove } from './structure.ts';
+import { underRoof } from './under-roof.ts';
 import {
   BASE_LEVEL,
   BASE_LEVEL_NAME,
@@ -28,6 +30,7 @@ import {
   type CeilingLevel,
   type CeilingType,
 } from './types.ts';
+import { ON_WALL, withoutCoves } from './walls.ts';
 
 /** Souvislá plocha podhledu v jedné výšce. */
 export interface CeilingRegion {
@@ -58,8 +61,10 @@ export interface CeilingSolved {
   readonly type: CeilingType;
   /** Místnost, ve které podhled je (u vlastního obrysu ta, kterou kryje nejvíc); null = mimo místnosti. */
   readonly room: Room | null;
-  /** Celý půdorys bez ořezu šikminou a otvory ve stropu. */
+  /** Celý půdorys i s otevřenými kaslíky u stěn, bez ořezu šikminou a otvory ve stropu. */
   readonly plan: readonly PlanePolygon[];
+  /** Půdorys desek: bez kaslíků u stěn (záclony, LED u stěny). */
+  readonly boards: readonly PlanePolygon[];
   /** Úrovně od základní v pořadí překrytí. */
   readonly levels: readonly SolvedLevel[];
   readonly regions: readonly CeilingRegion[];
@@ -147,26 +152,13 @@ export function ceilingBase(
   return { floor, structure: slabAbove(m, c, polys, floor, top) ?? top };
 }
 
-/** Část plochy, nad kterou je šikmina výš než podhled (jinde by ležel nad střechou). */
-function underRoof(m: Model, storeyId: Id, polys: readonly PlanePolygon[], z: number): PlanePolygon[] {
-  return roomRoofFaces(m, storeyId).reduce<PlanePolygon[]>(
-    (left, f) => {
-      const under = left.length ? intersectPolys(left, f.region) : [];
-      if (!under.length) return left;
-      const free = aboveLevel(under, f, z);
-      const low = difference(
-        under,
-        free.map((p) => p.outer),
-      );
-      return low.length
-        ? difference(
-            left,
-            low.map((p) => p.outer),
-          )
-        : left;
-    },
-    [...polys],
-  );
+/** Roh vlastního obrysu na líci stěny zůstane ostrý. */
+function onWall(m: Model, c: Ceiling): (p: Vec2) => boolean {
+  const edges = Object.values(m.rooms)
+    .filter((r) => sharesSpace(c, r))
+    .flatMap((r) => ringsOf(roomPolys(m, r)))
+    .flatMap(edgesOf);
+  return (p) => edges.some((e) => toSegment(p, e) < ON_WALL);
 }
 
 function planOf(m: Model, c: Ceiling): { room: Room | null; plan: PlanePolygon[] } {
@@ -175,7 +167,8 @@ function planOf(m: Model, c: Ceiling): { room: Room | null; plan: PlanePolygon[]
     const room = m.rooms[o.roomId] ?? null;
     return { room, plan: room ? roomPolys(m, room) : [] };
   }
-  const plan = o.holes?.length ? difference(planePolygon(o.points), o.holes) : planePolygon(o.points);
+  const pts = o.radius ? ringPoints(o, onWall(m, c)) : ringPoints(o);
+  const plan = o.holes?.length ? difference(planePolygon(pts), o.holes) : planePolygon(pts);
   return { room: roomUnder(m, c, plan), plan };
 }
 
@@ -186,7 +179,8 @@ function solve(m: Model, c: Ceiling): CeilingSolved | null {
   const { floor, structure } = ceilingBase(m, c, room, plan);
   const at = (h: CeilingHeight) => (h.from === 'floor' ? floor + h.value : structure - h.value);
   const extra = c.levels ?? [];
-  const plans = extra.length ? levelPlans(plan, extra) : [plan];
+  const boards = withoutCoves(m, c, room, plan);
+  const plans = extra.length ? levelPlans(boards, extra) : [boards];
   const levels = [null, ...extra].map((l, i): SolvedLevel => ({
     id: l?.id ?? BASE_LEVEL,
     level: l,
@@ -205,7 +199,7 @@ function solve(m: Model, c: Ceiling): CeilingSolved | null {
       { levelId: l.id, polygons, bottom: l.bottom, top: l.bottom + ceilingThickness(l.type), type: l.type },
     ];
   });
-  return { ceiling: c, type, room, plan, levels, regions, floor, bottom: at(c.height), structure };
+  return { ceiling: c, type, room, plan, boards, levels, regions, floor, bottom: at(c.height), structure };
 }
 
 const cache = new WeakMap<Model, Map<Id, CeilingSolved | null>>();
@@ -231,9 +225,9 @@ export const ceilingArea = (s: CeilingSolved): number =>
   s.regions.reduce((a, r) => a + polygonsArea(r.polygons), 0);
 
 /** Plochy ve stejné výšce a se stejnou skladbou spojené (pravidlo 4: dvě stejné výšky vedle sebe hranu nemají). */
-export function mergedRegions(s: CeilingSolved): CeilingRegion[] {
+export function mergedRegions(regions: readonly CeilingRegion[]): CeilingRegion[] {
   const out: CeilingRegion[] = [];
-  for (const r of s.regions) {
+  for (const r of regions) {
     const i = out.findIndex((x) => x.type === r.type && Math.abs(x.bottom - r.bottom) < 0.5);
     const same = out[i];
     if (same) out[i] = { ...same, polygons: unionAll(same.polygons, r.polygons) };

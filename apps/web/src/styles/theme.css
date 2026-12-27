@@ -94,6 +94,9 @@
   --pic-1: #fbfbfc;
   --pic-2: #eceff3;
   --pic-3: #dde2e9;
+  /* LED pásek a jeho světlo v obrázcích hran podhledu (maketa podhledů), v obou motivech stejné jako v půdorysu. */
+  --led-light: #ffc23d;
+  --led-strip: #d97a00;
   /* Kóta v ploše povrchu ve skutečné barvě (stejná v obou motivech). */
   --on-surface: #374151;
   --on-surface-halo: #ffffff;

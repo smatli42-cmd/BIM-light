@@ -1,5 +1,5 @@
 // Vlastní obrys podhledu: kreslí ho společný DraftEngine (docs/standard-rucni-kresleni.md) se vším, co umí 2D kresba –
-// přichycení, úhlové kroky, délka a úhel číslem, oblouky klávesou M. Hotový tvar převezme nástroj jako body.
+// přichycení, úhlové kroky, délka a úhel číslem, oblouky klávesou M. Hotový tvar převezme nástroj jako body a oblouky.
 import { pathPolyline, type DraftShape, type Vec2 } from '@bim-light/core';
 import { ceilingDefaults, type CeilingShape } from '../../session/ceiling-state.ts';
 import type { Session } from '../../session/session.ts';
@@ -9,8 +9,16 @@ import { DraftEngine, type DraftHost } from './draft/draft-engine.ts';
 import type { DraftToolKind } from './draft/draft-kinds.ts';
 import { snapLabel } from './wall-chain.ts';
 
-/** Oblouk se rozloží na tětivy po 5° (podhled drží obrys jako body, stejně jako deska). */
+/** Náhled oblouku při kreslení po 5°; do modelu jde oblouk jako oblouk (návrh podhledů P4). */
 const ARC_STEP = 5;
+/** Vyboulení čtvrtkruhu: kruh se ukládá jako čtyři. */
+const QUARTER = Math.SQRT2 - 1;
+
+/** Obrys pro příkaz: body a vyboulení úseků, bez oblouků jen body. */
+export interface OutlineRing {
+  readonly points: Vec2[];
+  readonly bulges?: number[];
+}
 
 const KIND: Readonly<Record<CeilingShape, DraftToolKind>> = {
   rect: 'rect',
@@ -20,20 +28,30 @@ const KIND: Readonly<Record<CeilingShape, DraftToolKind>> = {
 };
 
 /** Obrys z nakresleného tvaru; otevřený řetěz se uzavře rovným úsekem, null = zatím to plocha není. */
-export function outlinePoints(shape: DraftShape | null): Vec2[] | null {
+export function outlineRing(shape: DraftShape | null): OutlineRing | null {
   if (shape?.kind === 'circle') {
     const { center: c, radius: r } = shape;
     const points = [
       { x: c.x + r, y: c.y },
+      { x: c.x, y: c.y + r },
       { x: c.x - r, y: c.y },
+      { x: c.x, y: c.y - r },
     ];
-    return pathPolyline({ points, bulges: [1, 1], closed: true }, ARC_STEP);
+    return { points, bulges: points.map(() => QUARTER) };
   }
   if (shape?.kind !== 'polyline') return null;
   const { points, closed } = shape.path;
   const bulges = closed ? shape.path.bulges : [...shape.path.bulges, 0];
-  const out = pathPolyline({ points, bulges, closed: true }, ARC_STEP);
-  return out.length >= 3 ? out : null;
+  const arcs = bulges.some((b) => Math.abs(b) > 1e-6);
+  if (points.length < 3 && !arcs) return null;
+  return { points: [...points], ...(arcs && { bulges: [...bulges] }) };
+}
+
+/** Obrys k zobrazení: oblouky rozložené na tětivy. */
+export function outlinePoints(shape: DraftShape | null): Vec2[] | null {
+  const ring = outlineRing(shape);
+  if (!ring?.bulges) return ring?.points ?? null;
+  return pathPolyline({ points: ring.points, bulges: ring.bulges, closed: true }, ARC_STEP);
 }
 
 /** Stejné kreslení jako 2D kresba, jen metodu obdélníku a kružnice určuje panel podhledu. */
@@ -56,7 +74,7 @@ export class CeilingOutline {
   private label: string | null = null;
   private pressed: PointerInfo | null = null;
 
-  constructor(s: Session, done: (points: Vec2[]) => void, shape = ceilingDefaults(s).shape) {
+  constructor(s: Session, done: (ring: OutlineRing) => void, shape = ceilingDefaults(s).shape) {
     this.shape = shape;
     this.engine = new OutlineEngine(
       {
@@ -70,8 +88,8 @@ export class CeilingOutline {
           return { point: r.point, label: this.label, guides: r.guides };
         },
         commit: (shape) => {
-          const points = outlinePoints(shape);
-          if (points) done(points);
+          const ring = outlineRing(shape);
+          if (ring) done(ring);
         },
       },
       this.shape,

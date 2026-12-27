@@ -1,6 +1,13 @@
-// Dotazy na podhledy (návrh podhledů P1 až P3): seznam, podrobnosti jednoho, kontroly a výšky místnosti. Vše ze
+// Dotazy na podhledy (návrh podhledů P1 až P4): seznam, podrobnosti jednoho, kontroly a výšky místnosti. Vše ze
 // společného výpočtu ceiling/solve.ts – totéž vidí kresba, řez, 3D i panel.
 import { ceilingIssues } from '../ceiling/check.ts';
+import {
+  CEILING_EDGE_KINDS,
+  CEILING_WALL_KINDS,
+  EDGE_KINDS,
+  isWallKind,
+  type CeilingEdgeType,
+} from '../ceiling/edge-types.ts';
 import { ceilingTypeOptions } from '../ceiling/library.ts';
 import { solvedCeiling, solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
 import { ceilingSummary } from '../ceiling/summary.ts';
@@ -63,8 +70,9 @@ const get = defineQuery<{ ceilingId: string }, unknown>({
   description:
     'Jeden podhled: údaje jako ceiling.list a navíc levelList (úrovně od základní base v pořadí překrytí: id, kind, ' +
     'clearHeight, drop, mark skladby, area m², band = šířka pásu, width, depth a gaps = odstupy od stěn v mm), edges ' +
-    '(svislá čela: lower a upper = úrovně, upper null = volný okraj ke stropu, length a height v mm, area m²), ' +
-    'faceArea (m²), tables = stoly pod podhledem, regions (plochy: levelId, bottom, area, outline a holes v mm) a ' +
+    '(čela mezi výškami: lower a upper = úrovně, upper null = volný okraj ke stropu, type = tvar, pair = a, b pro ceiling.setEdge, length a height v mm, ' +
+    'area rozvinutá m², runs = úseky mezi rohy s bodem at pro ceiling.setEdge), wallEdges (ukončení u stěn: wallId, side, ' +
+    'type, facing = světová strana, windows, length), faceArea (m²), ledLength (mm), radius = poloměr rohů úrovně, tables = stoly pod podhledem, regions (plochy: levelId, bottom, area, outline a holes v mm) a ' +
     'type (vrstvy zdola nahoru, rošt, tmelení).',
   group: 'Podhledy',
   params: S.object({ ceilingId: S.id }, ['ceilingId']),
@@ -82,14 +90,30 @@ const get = defineQuery<{ ceilingId: string }, unknown>({
         mark: l.type.mark,
         area: areaM2(l.area),
         ...(l.band !== undefined && { band: r1(l.band) }),
+        ...(l.radius !== undefined && { radius: r1(l.radius), radiusMax: Math.floor(l.radiusMax ?? 0) }),
         ...(l.box && {
           width: r1(l.box.width),
           depth: r1(l.box.depth),
           gaps: Object.fromEntries(Object.entries(l.box.gaps).map(([k, v]) => [k, r1(v)])),
         }),
       })),
-      edges: x.edges.map((e) => ({ ...e, length: r1(e.length), height: r1(e.height), area: areaM2(e.area) })),
+      edges: x.edges.map((e) => ({
+        ...e,
+        type: edgeType(e.type),
+        length: r1(e.length),
+        height: r1(e.height),
+        area: areaM2(e.area),
+        runs: e.runs.map((q) => ({ at: { x: r1(q.at.x), y: r1(q.at.y) }, length: r1(q.length) })),
+      })),
+      wallEdges: x.wallEdges.map((e) => ({
+        ...e,
+        type: edgeType(e.type),
+        length: r1(e.length),
+        height: r1(e.height),
+        area: areaM2(e.area),
+      })),
       faceArea: areaM2(x.faceArea),
+      ledLength: r1(x.ledLength),
       tables: tablesUnder(m, s).map((t) => t.id),
       regions: s.regions.map((r) => ({
         levelId: r.levelId,
@@ -107,7 +131,7 @@ const check = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Kontrola podhledů',
   description:
     'Upozornění u podhledů: low = nízko (pod 2 200 mm, nebo víc než polovina místnosti pod 2 500 mm), opening = ' +
-    'podhled pod nadpražím otvoru, grid = rošt se pod strop nevejde, covered = úroveň nemá v podhledu plochu, noShape = místnost není uzavřená.',
+    'podhled pod nadpražím otvoru, gap = nad lemem LED kaslíku je málo místa, narrow = kaslík je hlubší než úroveň, grid = rošt se pod strop nevejde, covered = úroveň nemá v podhledu plochu, noShape = místnost není uzavřená.',
   group: 'Podhledy',
   params: S.object({ storeyId: S.id }, []),
   run: (m, p) =>
@@ -129,6 +153,29 @@ const types = defineQuery<Record<string, never>, unknown>({
       ...o,
       inProject: !!m.ceilingTypes[o.ref],
       ...(m.ceilingTypes[o.ref] && { type: m.ceilingTypes[o.ref] }),
+    })),
+});
+
+/** Druh hrany v řádku podhledu; id jen u druhu, který je v projektu. */
+const edgeType = (t: CeilingEdgeType) => ({ id: t.id, kind: t.kind, name: t.name });
+
+const edgeTypes = defineQuery<Record<string, never>, unknown>({
+  name: 'ceilingEdgeType.list',
+  label: 'Druhy hran podhledů',
+  description:
+    'Tvary hran podhledu na výběr: kind (pro edge v ceiling.setEdge, u place wall v ceiling.setWallEdge), name, place ' +
+    '(between = mezi výškami, wall = u stěny), fields = míry s mezemi, defaults = výchozí hodnoty a types = druhy v ' +
+    'projektu s vlastními mírami, LED páskem, kolejnicemi a průřezem.',
+  group: 'Podhledy',
+  params: S.object({}, []),
+  run: (m) =>
+    [...CEILING_EDGE_KINDS, ...CEILING_WALL_KINDS].map((kind) => ({
+      kind,
+      name: EDGE_KINDS[kind].defaults.name,
+      place: isWallKind(kind) ? 'wall' : 'between',
+      fields: EDGE_KINDS[kind].fields,
+      defaults: EDGE_KINDS[kind].defaults,
+      types: Object.values(m.ceilingEdgeTypes).filter((t) => t.kind === kind),
     })),
 });
 
@@ -158,4 +205,4 @@ const clear = defineQuery<{ roomId: string }, unknown>({
   },
 });
 
-export const CEILING_QUERIES = [list, get, check, types, clear] as const;
+export const CEILING_QUERIES = [list, get, check, types, edgeTypes, clear] as const;

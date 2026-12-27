@@ -83,8 +83,11 @@ function aloneFooting(source: Model, items: ReadonlySet<Id>, f: Footing): Footin
   return s && host && !items.has(host) ? detachedFooting(source, s) : f;
 }
 
-/** Podhled bez své místnosti ve výběru jde do balíčku s vlastním obrysem – stejně jako kopie v projektu. */
-function aloneCeiling(source: Model, items: ReadonlySet<Id>, c: Ceiling): Ceiling {
+/** Podhled bez své místnosti ve výběru jde do balíčku s vlastním obrysem, ukončení u nevybraných stěn zůstane – stejně jako kopie v projektu. */
+function aloneCeiling(source: Model, items: ReadonlySet<Id>, whole: Ceiling): Ceiling {
+  const { wallEdges, ...rest } = whole;
+  const kept = wallEdges?.filter((u) => !u.wallId || items.has(u.wallId)) ?? [];
+  const c: Ceiling = kept.length ? { ...rest, wallEdges: kept } : rest;
   if (c.outline.kind !== 'room' || items.has(c.outline.roomId)) return c;
   const outline = ownOutline(source, c.outline.roomId);
   return outline ? { ...c, outline } : c;

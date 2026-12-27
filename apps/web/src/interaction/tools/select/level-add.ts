@@ -12,14 +12,13 @@ import {
   type Id,
   type LevelBox,
   type LevelSnap,
-  type Vec2,
 } from '@bim-light/core';
 import { openLevel } from '../../../session/ceiling-level.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { KeyInfo, Overlay, PointerInfo, TrackerField } from '../../types.ts';
 import { trackerMm } from '../../tracker-fields.ts';
-import { CeilingOutline } from '../ceiling-outline.ts';
+import { CeilingOutline, type OutlineRing } from '../ceiling-outline.ts';
 import { SelectTool } from './select-tool.ts';
 
 /** Dlaždice úrovní z makety; vlastní obrys je sníženina, která se kreslí po bodech. */
@@ -123,8 +122,8 @@ export class LevelOutlineMode implements Mode {
   private readonly draw: CeilingOutline;
 
   constructor(s: Session, ceilingId: Id) {
-    const done = (points: Vec2[]) => {
-      this.active = !added(s, ceilingId, { kind: 'drop', name: 'Vlastní obrys', points });
+    const done = (ring: OutlineRing) => {
+      this.active = !added(s, ceilingId, { kind: 'drop', name: 'Vlastní obrys', ...ring });
     };
     this.draw = new CeilingOutline(s, done, 'polygon');
   }

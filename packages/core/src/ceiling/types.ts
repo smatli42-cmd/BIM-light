@@ -1,9 +1,10 @@
 // Podhled (návrh podhledů, etapy P1 až P3): prvek vlastní kategorie, IFC IfcCovering CEILING. Drží obrys místnosti
 // (počítá se, neukládá), nebo má vlastní obrys. Základní úroveň = výška a typ podhledu, další úrovně jsou `levels`.
-// Svislá čela se neukládají (edges.ts); tvary hran, ukončení u stěn a rastr kazet přijdou jako přídavná pole (P4+).
+// Svislá čela se neukládají (edges.ts), jen volba jejich tvaru (`edges`, `wallEdges`; edge-types.ts, P4).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { ElementBase, LibraryRef } from '../model/types.ts';
+import type { FaceSide } from '../covering/types.ts';
 
 /** Výška spodního líce tak, jak ji uživatel zadal: světlá výška od podlahy, nebo snížení pod stropem (mm). */
 export interface CeilingHeight {
@@ -11,15 +12,20 @@ export interface CeilingHeight {
   readonly value: number;
 }
 
+/** Obrys z úseček a oblouků; oblouk se ukládá jako oblouk (vyboulení úseku), zaoblení rohů jedním číslem. */
+export interface CeilingRing {
+  readonly points: readonly Vec2[];
+  /** Vyboulení úseku i (tan čtvrtiny úhlu, kladné = proti směru hodin); chybí = samé úsečky. */
+  readonly bulges?: readonly number[];
+  /** Poloměr rohů (mm); roh na líci stěny nebo na okraji podhledu zůstane ostrý. */
+  readonly radius?: number;
+}
+
 export type CeilingOutline =
   /** Obrys místnosti od líce k líci, i s ostrovy; po změně stěn se přepočítá. */
   | { readonly kind: 'room'; readonly roomId: Id }
   /** Vlastní obrys (ručně nakreslený, nebo po vypnutí vazby na místnost). */
-  | {
-      readonly kind: 'own';
-      readonly points: readonly Vec2[];
-      readonly holes?: readonly (readonly Vec2[])[];
-    };
+  | ({ readonly kind: 'own'; readonly holes?: readonly (readonly Vec2[])[] } & CeilingRing);
 
 export const CEILING_LEVEL_KINDS = ['band', 'drop', 'island', 'raise'] as const;
 /** Pás po obvodu, sníženina, ostrůvek, zvýšený střed: předvolba tvaru a výšky, počítají se stejně. */
@@ -29,7 +35,7 @@ export type CeilingLevelShape =
   /** Pás podél vnějšího obrysu podhledu: má jen šířku, obrysu se přizpůsobí sám. */
   | { readonly kind: 'band'; readonly width: number }
   /** Vlastní obrys; mimo podhled se ořízne. Strana na líci stěny jde se stěnou (level-follow.ts). */
-  | { readonly kind: 'own'; readonly points: readonly Vec2[] };
+  | ({ readonly kind: 'own' } & CeilingRing);
 
 /** Úroveň podhledu v jiné výšce než základní. Později přidaná překrývá dřívější. */
 export interface CeilingLevel {
@@ -50,12 +56,35 @@ export const BASE_LEVEL_NAME = 'Základní';
 export const BAND_WIDTH = { min: 100, max: 2000, standard: 500 } as const;
 export const MIN_LEVEL_SIZE = 200;
 
+/** Druhá strana hrany, když to není úroveň téhož podhledu: volný okraj ke stropu, sousední podhled. */
+export const FREE_EDGE = 'free';
+export const NEXT_CEILING = 'next';
+
+/** Tvar čela mezi dvěma úrovněmi (na pořadí `a`, `b` nezáleží); chybí = rovné čelo. */
+export interface CeilingEdgeUse {
+  readonly a: Id;
+  readonly b: Id;
+  readonly edgeTypeId: Id;
+  /** Výjimka jen pro úsek hranice, který leží u bodu; chybí = celá hranice. */
+  readonly at?: Vec2;
+}
+
+/** Ukončení u stěny; `wallId` null = všechny stěny bez vlastní volby, chybí = zatmelené ke stěně. */
+export interface CeilingWallUse {
+  readonly wallId: Id | null;
+  /** Jen jedna strana stěny (stěna uvnitř místnosti má obě). */
+  readonly side?: FaceSide;
+  readonly edgeTypeId: Id;
+}
+
 export interface Ceiling extends ElementBase {
   readonly category: 'ceiling';
   readonly outline: CeilingOutline;
   readonly height: CeilingHeight;
   /** Další úrovně zdola v pořadí překrytí; chybí = podhled v jedné výšce. */
   readonly levels?: readonly CeilingLevel[];
+  readonly edges?: readonly CeilingEdgeUse[];
+  readonly wallEdges?: readonly CeilingWallUse[];
 }
 
 /** Všechny typy, které podhled používá (základní úroveň první). */

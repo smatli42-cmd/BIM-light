@@ -199,7 +199,7 @@ describe(`${P}: rovný podhled`, () => {
     const kinds = () => ceilingSummary(f.model, ceiling(id)).issues.map((i) => `${i.title}: ${i.message}`);
     expect(kinds()).toEqual([
       'Nízko: Pod 2 500 mm je 100 % místnosti, dovolená je polovina.',
-      'Okno: Podhled u okna je níž než nadpraží (2 450 mm). Podhled zvedněte.',
+      'Okno: Podhled u okna je níž než nadpraží (2 450 mm). Dejte sem záclonový kaslík nebo podhled zvedněte.',
     ]);
     f.run('ceiling.update', { ceilingIds: [id], clearHeight: 2100 });
     expect(kinds()[0]).toBe('Nízko: Nejnižší místo má 2 100 mm. V obytné místnosti je mez 2 200 mm.');

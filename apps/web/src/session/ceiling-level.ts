@@ -1,6 +1,7 @@
 // Otevřená úroveň vybraného podhledu (návrh podhledů P3): stránka úrovně v panelu, tah v půdorysu, šipky a Delete
 // pracují s ní. Stav rozhraní mimo model; model mění jen příkazy ceiling.*Level.
 import { BASE_LEVEL, type Ceiling, type Id } from '@bim-light/core';
+import { openEdgeOf, plainEdge } from './ceiling-edge.ts';
 import { deleteCeilings } from './ceiling-state.ts';
 import type { LevelPick as Page } from './selection.ts';
 import type { Session } from './session.ts';
@@ -39,8 +40,14 @@ export function deleteLevel(s: Session, page: Page) {
   s.toast('Úroveň je smazaná. Zpět ji vrátí.');
 }
 
-/** Delete u otevřené úrovně smaže jen ji; true = zpracováno. */
+/** Delete u otevřené úrovně smaže jen ji, u otevřené hrany ji vrátí na obyčejnou; true = zpracováno. */
 export function deleteOpenLevel(s: Session): boolean {
+  const c = s.model.ceilings[s.selection.sole('ceilingIds') ?? ''];
+  const edge = c && openEdgeOf(s, c);
+  if (edge) {
+    plainEdge(s, edge);
+    return true;
+  }
   const page = ownLevelPage(s);
   if (page) deleteLevel(s, page);
   return !!page;

@@ -4,7 +4,6 @@ import { checkHeight } from '../../ceiling/check-height.ts';
 import {
   boxOf,
   boxPoints,
-  fitted,
   LEVEL_SIDES,
   wallsAround,
   type LevelBox,
@@ -12,8 +11,15 @@ import {
 } from '../../ceiling/level-box.ts';
 import { center, moved, nearestTable, tablesUnder } from '../../ceiling/level-snap.ts';
 import type { CeilingSolved } from '../../ceiling/solve.ts';
-import { BASE_LEVEL, MIN_LEVEL_SIZE, type Ceiling, type CeilingLevel } from '../../ceiling/types.ts';
-import { sub, type Vec2 } from '../../geometry/index.ts';
+import {
+  BASE_LEVEL,
+  MIN_LEVEL_SIZE,
+  type Ceiling,
+  type CeilingLevel,
+  type CeilingRing,
+} from '../../ceiling/types.ts';
+import { hasArcs } from '../../ceiling/ring.ts';
+import { sub } from '../../geometry/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { OUTLINE_SCHEMA } from '../slab/shared.ts';
@@ -22,14 +28,15 @@ import {
   bandShape,
   baseTyped,
   boxOfLevel,
+  fittedShape,
   inRange,
   LEVEL_REF,
   levelOf,
   levelTyped,
-  ownShape,
   solvedOf,
   withLevel,
 } from './level-shared.ts';
+import { reshapedRing, RING_SCHEMA, withRadius, type RingInput } from './ring.ts';
 import {
   ensureCeilingType,
   GROUP,
@@ -45,16 +52,15 @@ interface Ref {
   levelId: string;
 }
 type Gaps = Partial<Record<LevelSide, number>>;
-interface UpdateParams extends Ref, HeightInput, Gaps {
+interface UpdateParams extends Ref, HeightInput, Gaps, RingInput {
   name?: string;
   width?: number;
   depth?: number;
-  points?: Vec2[];
   typeId?: string;
 }
 
 /** Nová šířka a hloubka: levý horní roh stojí, a když se úroveň nevejde, posune se zpátky do podhledu. */
-function resized(s: CeilingSolved, b: LevelBox, p: UpdateParams): LevelBox {
+function resized(s: CeilingSolved, b: LevelBox, p: Pick<UpdateParams, 'width' | 'depth'>): LevelBox {
   const all = boxOf(s.plan.flatMap((q) => q.outer));
   const width = p.width === undefined ? b.x1 - b.x0 : inRange(p.width, MIN_LEVEL_SIZE, all.x1 - all.x0);
   const depth = p.depth === undefined ? b.y1 - b.y0 : inRange(p.depth, MIN_LEVEL_SIZE, all.y1 - all.y0);
@@ -76,20 +82,36 @@ function spaced(s: CeilingSolved, b: LevelBox, side: LevelSide, gap: number): Le
 function shaped(s: CeilingSolved, l: CeilingLevel, p: UpdateParams): CeilingLevel {
   const sides = LEVEL_SIDES.filter((k) => p[k] !== undefined);
   if (l.shape.kind === 'band') {
-    if (p.points || p.depth !== undefined || sides.length) boxOfLevel(l);
+    if (p.points || p.depth !== undefined || p.radius !== undefined || sides.length) boxOfLevel(l);
     return p.width === undefined ? l : { ...l, shape: bandShape(p.width) };
   }
   if (p.points) {
     if (p.width !== undefined || p.depth !== undefined || sides.length)
       fail('invalid-params', 'Zadej points, nebo rozměry a odstupy, ne obojí');
-    return { ...l, shape: ownShape(p.points) };
+    return { ...l, shape: { kind: 'own', ...reshapedRing(p.points, p, l.shape.radius) } };
   }
-  if (p.width === undefined && p.depth === undefined && !sides.length) return l;
+  if (p.bulges) fail('invalid-params', 'Oblouky bulges patří k bodům points');
+  const sized = p.width !== undefined || p.depth !== undefined || sides.length > 0;
+  const next = sized ? placedShape(s, l, p, sides) : l.shape;
+  if (p.radius === undefined) return next === l.shape ? l : { ...l, shape: next };
+  return { ...l, shape: { kind: 'own', ...withRadius(next as CeilingRing, p.radius) } };
+}
+
+/** Rozměr a odstupy od stěn; tvar s oblouky se jedním rozměrem zvětší celý. */
+function placedShape(s: CeilingSolved, l: CeilingLevel, p: UpdateParams, sides: readonly LevelSide[]) {
   if ((p.left !== undefined && p.right !== undefined) || (p.top !== undefined && p.bottom !== undefined))
     fail('invalid-params', 'Zadej jen jeden z protilehlých odstupů, druhý dopočte rozměr');
-  const { points, box } = boxOfLevel(l);
-  const to = sides.reduce((b, k) => spaced(s, b, k, p[k] as number), resized(s, box, p));
-  return { ...l, shape: ownShape(fitted(points, box, to)) };
+  const { ring, box } = boxOfLevel(l);
+  const ratio = (box.x1 - box.x0) / (box.y1 - box.y0);
+  const size = {
+    ...(p.width !== undefined && { width: p.width }),
+    ...(p.depth !== undefined && { depth: p.depth }),
+  };
+  if (hasArcs(ring) && size.width !== undefined && size.depth === undefined) size.depth = size.width / ratio;
+  else if (hasArcs(ring) && size.depth !== undefined && size.width === undefined)
+    size.width = size.depth * ratio;
+  const to = sides.reduce((b, k) => spaced(s, b, k, p[k] as number), resized(s, box, size));
+  return fittedShape(ring, box, to);
 }
 
 const GAP = (where: string) => S.number(`odstup od stěny ${where} (mm); úroveň se posune, rozměr zůstane`);
@@ -99,7 +121,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
   label: 'Upravit úroveň podhledu',
   description:
     'Změní úroveň podhledu: výšku (clearHeight, nebo drop), width (u pásu jeho šířka) a depth, odstup od stěny left, ' +
-    'right, top (nahoře v půdorysu) nebo bottom, celý tvar points, name a skladbu typeId (stejná jako podhled = bez ' +
+    'right, top (nahoře v půdorysu) nebo bottom, celý tvar points, poloměr rohů radius, name a skladbu typeId (stejná jako podhled = bez ' +
     'výjimky). levelId base = základní úroveň, ta má jen výšku a skladbu. Co není zadané, zůstane.',
   group: GROUP,
   examples: [{ ceilingId: 'CEILING_ID', levelId: 'LEVEL_ID', width: 3600, depth: 1500, left: 0, top: 0 }],
@@ -115,6 +137,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
       top: GAP('nahoře'),
       bottom: GAP('dole'),
       points: OUTLINE_SCHEMA,
+      ...RING_SCHEMA,
       typeId: TYPE_SCHEMA,
     },
     ['ceilingId', 'levelId'],
@@ -129,7 +152,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
     return { model: m };
 
     function base(c: Ceiling, q: UpdateParams): Ceiling {
-      const only = [q.name, q.width, q.depth, q.points, ...LEVEL_SIDES.map((k) => q[k])];
+      const only = [q.name, q.width, q.depth, q.points, q.radius, ...LEVEL_SIDES.map((k) => q[k])];
       if (only.some((v) => v !== undefined)) levelOf(c, BASE_LEVEL);
       const typed = t ? baseTyped(c, t.type.id) : c;
       return height ? { ...typed, height } : typed;
@@ -171,9 +194,13 @@ export const ceilingMoveLevel = defineCommand<Ref & { vector?: { x: number; y: n
     if (!p.vector === !p.to) fail('invalid-params', 'Zadej vector, nebo to');
     const s = solvedOf(model, p.ceilingId);
     const l = levelOf(s.ceiling, p.levelId);
-    const { points, box } = boxOfLevel(l);
+    const { ring, box } = boxOfLevel(l);
     const to = p.to ? placed(model, s, box, p.to) : moved(box, p.vector ?? { x: 0, y: 0 });
-    const pts = p.to === 'table' ? boxPoints(to) : fitted(points, box, to);
-    return { model: putCeilings(model, [withLevel(s.ceiling, { ...l, shape: ownShape(pts) })]) };
+    // Nad stůl se úroveň usadí jako obdélník stolu, zaoblení rohů si nechá.
+    const shape =
+      p.to === 'table'
+        ? fittedShape({ ...ring, points: boxPoints(box), bulges: [] }, box, to)
+        : fittedShape(ring, box, to);
+    return { model: putCeilings(model, [withLevel(s.ceiling, { ...l, shape })]) };
   },
 });

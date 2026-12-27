@@ -62,20 +62,6 @@ export function LevelPic({ kind }: { kind: CeilingLevelKind | 'base' | 'outline'
   );
 }
 
-const FACE = ['M4.5 54H52', 'M52 17.9H99.5', 'M52 54V17.9'];
-/** Rovné čelo mezi dvěma výškami v řezu. */
-export const EdgePic = () => (
-  <Pic>
-    <path class="r-strop" d="M4 6.5H96" />
-    {FACE.map((d) => (
-      <g key={d}>
-        <path class="sdk0" d={d} stroke-width="3.4" />
-        <path class="sdk1" d={d} stroke-width="2.1" />
-      </g>
-    ))}
-  </Pic>
-);
-
 const Board = ({ y }: { y: number }) => (
   <>
     <path class="sdk0" d={`M4 ${y}H96`} stroke-width="4" />

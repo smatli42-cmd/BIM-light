@@ -2,6 +2,7 @@
 import { checkHeight } from '../../ceiling/check-height.ts';
 import { ownOutline } from '../../ceiling/follow.ts';
 import { solvedCeiling } from '../../ceiling/solve.ts';
+import { carryEdges } from '../../ceiling/edge-carry.ts';
 import type { Ceiling, CeilingLevel, CeilingOutline } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import { omitIds } from '../../model/update.ts';
@@ -11,6 +12,7 @@ import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
 import { defineCommand, fail } from '../types.ts';
 import { roomForCeiling } from './create.ts';
 import { levelsOf, withLevels } from './level-shared.ts';
+import { reshapedRing, RING_SCHEMA, withRadius } from './ring.ts';
 import {
   ceilingOf,
   ensureCeilingType,
@@ -64,13 +66,15 @@ export const ceilingSetOutline = defineCommand<{
   ceilingId: string;
   bound?: boolean;
   points?: Vec2[];
+  bulges?: number[];
+  radius?: number;
   holes?: Vec2[][];
 }>({
   name: 'ceiling.setOutline',
   label: 'Obrys podhledu',
   description:
     'Obrys podhledu: bound true = drží se obrysu místnosti, ve které je (po změně stěn se přepočítá), false = ' +
-    'vlastní obrys, který se stěnami nehýbe; nebo points (a holes) = nový vlastní obrys v mm.',
+    'vlastní obrys, který se stěnami nehýbe; nebo points (a bulges = oblouky, holes) = nový vlastní obrys v mm; radius = poloměr rohů vlastního obrysu, i sám.',
   group: GROUP,
   examples: [{ ceilingId: 'CEILING_ID', bound: false }],
   params: S.object(
@@ -78,20 +82,32 @@ export const ceilingSetOutline = defineCommand<{
       ceilingId: S.id,
       bound: { type: 'boolean', description: 'držet se obrysu místnosti' },
       points: OUTLINE_SCHEMA,
+      ...RING_SCHEMA,
       holes: { type: 'array', items: OUTLINE_SCHEMA, description: 'otvory v podhledu; chybí = beze změny' },
     },
     ['ceilingId'],
   ),
   run(model, p) {
     const c = ceilingOf(model, p.ceilingId);
+    if (p.radius !== undefined && !p.points && p.bound === undefined) {
+      const o = c.outline;
+      if (o.kind !== 'own') return fail('invalid', 'Poloměr rohů má jen vlastní obrys, tento drží místnost');
+      const { holes } = o;
+      const next = { kind: 'own' as const, ...withRadius(o, p.radius), ...(holes && { holes }) };
+      return { model: putCeilings(model, [carryEdges(c, { ...c, outline: next })]) };
+    }
     if ((p.points ? 1 : 0) + (p.bound === undefined ? 0 : 1) !== 1)
       fail('invalid-params', 'Zadej bound, nebo points');
     const kept = c.outline.kind === 'own' ? c.outline.holes : undefined;
     const holes = p.holes?.map((h) => validOutline(h)) ?? kept;
     const outline: CeilingOutline = p.points
-      ? { kind: 'own', points: validOutline(p.points), ...(holes?.length && { holes }) }
+      ? {
+          kind: 'own',
+          ...reshapedRing(p.points, p, c.outline.kind === 'own' ? c.outline.radius : undefined),
+          ...(holes?.length && { holes }),
+        }
       : boundOutline(model, c, !!p.bound);
-    return { model: putCeilings(model, [{ ...c, outline }]) };
+    return { model: putCeilings(model, [carryEdges(c, { ...c, outline })]) };
   },
 });
 

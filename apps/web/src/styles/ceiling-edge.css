@@ -1,0 +1,33 @@
+/* Obrázky tvarů hran podhledu a stránka hrany (docs/navrh-podhledy/style.css). Barvy LED jsou
+   v theme.css. */
+.cl-pic .r-svit {
+  fill: var(--led-light);
+  fill-opacity: 0.3;
+  stroke: none;
+}
+.cl-pic .r-led {
+  fill: var(--led-strip);
+  stroke: var(--field);
+  stroke-width: 0.6;
+}
+.cl-pic .r-lic {
+  fill: none;
+  stroke: var(--dk);
+  stroke-width: 1.5;
+}
+.cl-pic .r-zed {
+  fill: color-mix(in srgb, var(--ink) 22%, var(--field));
+  stroke: none;
+}
+.cl-pic .r-al {
+  fill: var(--ds);
+  stroke: none;
+}
+.cl-pic .r-kol {
+  fill: none;
+  stroke: var(--ds);
+  stroke-width: 3;
+}
+.cl-druh {
+  margin-bottom: 0.6rem;
+}

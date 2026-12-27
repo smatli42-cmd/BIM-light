@@ -124,6 +124,8 @@ export interface Overlay {
   readonly guides?: readonly (readonly [Vec2, Vec2])[];
   /** Značka přichycení s popiskem. */
   readonly snap?: { readonly point: Vec2; readonly label: string } | null;
+  /** Vybraná část prvku tlustou čarou (hrana podhledu, mm). */
+  readonly strong?: readonly (readonly Vec2[])[];
   /** Náhled stěn (obrysy v mm). */
   readonly ghosts?: readonly (readonly Vec2[])[];
   /** Čárkované obrysy (náhled základů pod stěnami, mm). */

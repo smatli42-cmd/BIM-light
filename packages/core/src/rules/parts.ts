@@ -32,6 +32,7 @@ export const DEFINITION_PARTS = [
   'drainTypes',
   'footingTypes',
   'ceilingTypes',
+  'ceilingEdgeTypes',
   // knihovna profilů (atyp A3a)
   'profiles',
   // styly čel skříní (atyp A3c)

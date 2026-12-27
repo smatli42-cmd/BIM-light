@@ -2,6 +2,8 @@
 // najednou. Stejné díly jako schválený levý panel nábytku.
 import { solvedCeiling, type Ceiling, type CeilingSolved } from '@bim-light/core';
 import { deleteCeilings } from '../../session/ceiling-state.ts';
+import { openEdgeOf } from '../../session/ceiling-edge.ts';
+import { openLevelPage } from '../../session/ceiling-level.ts';
 import type { Session } from '../../session/session.ts';
 import { isCreateTool, showsSelection } from '../infobox/InfoContent.tsx';
 import { Act } from '../cabinet-menu/parts.tsx';
@@ -17,6 +19,7 @@ import '../../styles/cabinet-menu-parts.css';
 import '../../styles/cabinet-menu-pics.css';
 import '../../styles/cabinet-menu-new.css';
 import '../../styles/ceiling.css';
+import '../../styles/ceiling-edge.css';
 
 type Shown = 'new' | readonly Ceiling[];
 
@@ -78,8 +81,16 @@ function Body({ s, shown }: { s: Session; shown: Shown }) {
   );
 }
 
+/** Která stránka je otevřená: nová začíná nahoře, ne v místě, kam byl odrolovaný seznam. */
+function pageKey(s: Session, shown: Shown): string {
+  if (shown === 'new' || !shown[0]) return 'new';
+  const edge = openEdgeOf(s, shown[0]);
+  if (!edge) return openLevelPage(s)?.levelId ?? 'whole';
+  return edge.kind === 'wall' ? edge.wallId : `${edge.a}|${edge.b}`;
+}
+
 export const CeilingPanel = ({ s, shown }: { s: Session; shown: Shown }) => (
-  <aside class="infobox panel cab-editor-props cab-r7-panel" data-testid="infobox">
+  <aside key={pageKey(s, shown)} class="infobox panel cab-editor-props cab-r7-panel" data-testid="infobox">
     <div class="cm cp cl" data-testid="ceiling-panel">
       <Body s={s} shown={shown} />
     </div>

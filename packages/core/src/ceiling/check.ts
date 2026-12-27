@@ -7,6 +7,9 @@ import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
+import { profiledRuns } from './edge-bodies.ts';
+import { offsetChain } from './edge-chain.ts';
+import { insidePolys, lerp, toSegment } from './segments.ts';
 import type { CeilingSolved, SolvedLevel } from './solve.ts';
 import { roomHeights } from './zones.ts';
 import type { Wall } from '../wall/types.ts';
@@ -14,7 +17,7 @@ import type { Wall } from '../wall/types.ts';
 /** Výchozí meze (mm, podíl plochy). Podle předpisu, od roku 2027 se mění. */
 export const CEILING_LIMITS = { lowest: 2200, comfort: 2500, lowShare: 0.5 } as const;
 
-export type CeilingCheckKind = 'low' | 'opening' | 'grid' | 'covered' | 'noShape';
+export type CeilingCheckKind = 'low' | 'opening' | 'gap' | 'narrow' | 'grid' | 'covered' | 'noShape';
 
 export interface CeilingIssue {
   readonly kind: CeilingCheckKind;
@@ -65,65 +68,84 @@ const tightest = (s: CeilingSolved): SolvedLevel | undefined =>
     .filter((l) => l.plan.length && s.structure - l.bottom < l.type.minDrop - 0.5)
     .sort((a, b) => b.bottom - a.bottom)[0];
 
-export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
-  const ceilingId = s.ceiling.id;
-  const issue = (kind: CeilingCheckKind, title: string, message: string): CeilingIssue => ({
-    kind,
-    ceilingId,
-    title,
-    message,
+/** Mezera nad lemem LED kaslíku, pod kterou se světlo po stropě nerozlije (mm, návrh kap. 4). */
+export const LED_GAP = 100;
+
+/** Kaslík s malou mezerou nad lemem a kaslík hlubší, než je úroveň široká. */
+function coveIssues(m: Model, s: CeilingSolved): ['gap' | 'narrow', string, string][] {
+  const out: ['gap' | 'narrow', string, string][] = [];
+  const runs = profiledRuns(m, s).filter((p) => p.run.place === 'edge');
+  const gaps = runs
+    .filter((p) => p.run.type.kind === 'led')
+    .map((p) => p.run.top - p.run.bottom - (p.run.type.height ?? 0));
+  const least = Math.min(...gaps);
+  if (least < LED_GAP - 0.5)
+    out.push([
+      'gap',
+      'LED',
+      `Mezera nad kaslíkem je ${mm(Math.max(0, least))} mm. Pod ${LED_GAP} mm bude světlo jen úzký pruh.`,
+    ]);
+  const tight = runs.find(({ run, profile: { neck } }) => {
+    if (neck === null) return false;
+    const edges = runs.filter((q) => q.run.levelId === run.levelId).flatMap((q) => q.run.edges);
+    const line = offsetChain(run.chain, neck);
+    if (line.some((p) => edges.some((e) => toSegment(p, [e.a, e.b]) < -neck - 1))) return true;
+    // Za úrovní může být i stěna: krček uprostřed kusu musí ležet v ploše úrovně.
+    const plan = s.levels.find((l) => l.id === run.levelId)?.plan ?? [];
+    return line.slice(1).some((p, i) => !insidePolys(lerp(line[i] ?? p, p, 0.5), plan));
   });
-  if (!s.regions.length)
-    return [issue('noShape', 'Bez obrysu', 'Místnost není uzavřená, podhled v ní nemá plochu.')];
-  const clear = Math.min(...s.regions.map((r) => r.bottom)) - s.floor;
-  const many = s.levels.length > 1;
-  const share = lowShare(m, s);
-  const out: CeilingIssue[] = [];
-  if (clear < CEILING_LIMITS.lowest)
-    out.push(
-      issue(
-        'low',
-        'Nízko',
-        `Nejnižší místo má ${mm(clear)} mm. V obytné místnosti je mez ${mm(CEILING_LIMITS.lowest)} mm.`,
-      ),
-    );
-  else if (share > CEILING_LIMITS.lowShare)
-    out.push(
-      issue(
-        'low',
-        'Nízko',
-        `Pod ${mm(CEILING_LIMITS.comfort)} mm je ${Math.round(share * 100)} % místnosti, dovolená je polovina.`,
-      ),
-    );
-  const head = openingAbove(m, s);
-  if (head !== null)
-    out.push(
-      issue(
-        'opening',
-        'Okno',
-        `Podhled u okna je níž než nadpraží (${mm(head - s.floor)} mm). Podhled zvedněte.`,
-      ),
-    );
-  const tight = tightest(s);
-  if (tight)
-    out.push(
-      issue(
-        'grid',
-        'Rošt',
-        `${many ? `${tight.name}: pod` : 'Pod'} stropem zbývá ${mm(s.structure - tight.bottom)} mm, rošt s deskou potřebuje aspoň ${mm(tight.type.minDrop)} mm.`,
-      ),
-    );
-  // Úroveň bez plochy se hlásí a nemaže (pravidlo 5): změna stěn nebo vyšší pořadí ji mohly celou zakrýt.
-  const covered = s.levels.filter((l) => l.level && !l.plan.length).map((l) => l.name);
-  if (covered.length)
-    out.push(
-      issue(
-        'covered',
-        'Úroveň',
-        covered.length > 1
-          ? `${covered.join(', ')}: v podhledu nemají žádnou plochu. Posuňte je, nebo smažte.`
-          : `${covered.join('')}: v podhledu nemá žádnou plochu. Posuňte ji, nebo smažte.`,
-      ),
-    );
+  if (tight) {
+    const name = s.levels.find((l) => l.id === tight.run.levelId)?.name ?? '';
+    out.push(['narrow', 'Kaslík', `${name}: kaslík je hlubší, než je úroveň široká. Zmenšete jeho šířku.`]);
+  }
   return out;
+}
+
+type Found = readonly [CeilingCheckKind, string, string];
+
+/** Výška místnosti: nejnižší místo a podíl plochy pod mezí pohodlí. */
+function lowIssues(m: Model, s: CeilingSolved): Found[] {
+  const clear = Math.min(...s.regions.map((r) => r.bottom)) - s.floor;
+  const share = lowShare(m, s);
+  const { lowest, comfort } = CEILING_LIMITS;
+  if (clear < lowest)
+    return [
+      ['low', 'Nízko', `Nejnižší místo má ${mm(clear)} mm. V obytné místnosti je mez ${mm(lowest)} mm.`],
+    ];
+  if (share <= CEILING_LIMITS.lowShare) return [];
+  const text = `Pod ${mm(comfort)} mm je ${Math.round(share * 100)} % místnosti, dovolená je polovina.`;
+  return [['low', 'Nízko', text]];
+}
+
+function openingIssues(m: Model, s: CeilingSolved): Found[] {
+  const head = openingAbove(m, s);
+  if (head === null) return [];
+  const text = `Podhled u okna je níž než nadpraží (${mm(head - s.floor)} mm).`;
+  return [['opening', 'Okno', `${text} Dejte sem záclonový kaslík nebo podhled zvedněte.`]];
+}
+
+function gridIssues(s: CeilingSolved): Found[] {
+  const tight = tightest(s);
+  if (!tight) return [];
+  const where = s.levels.length > 1 ? `${tight.name}: pod` : 'Pod';
+  const text = `${where} stropem zbývá ${mm(s.structure - tight.bottom)} mm, rošt s deskou potřebuje`;
+  return [['grid', 'Rošt', `${text} aspoň ${mm(tight.type.minDrop)} mm.`]];
+}
+
+/** Úroveň bez plochy se hlásí a nemaže (pravidlo 5): změna stěn nebo vyšší pořadí ji mohly celou zakrýt. */
+function coveredIssues(s: CeilingSolved): Found[] {
+  const covered = s.levels.filter((l) => l.level && !l.plan.length).map((l) => l.name);
+  if (!covered.length) return [];
+  const text =
+    covered.length > 1
+      ? 'v podhledu nemají žádnou plochu. Posuňte je, nebo smažte.'
+      : 'v podhledu nemá žádnou plochu. Posuňte ji, nebo smažte.';
+  return [['covered', 'Úroveň', `${covered.join(', ')}: ${text}`]];
+}
+
+export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
+  const found: Found[] = s.regions.length
+    ? [...lowIssues(m, s), ...openingIssues(m, s), ...coveIssues(m, s), ...gridIssues(s), ...coveredIssues(s)]
+    : [['noShape', 'Bez obrysu', 'Místnost není uzavřená, podhled v ní nemá plochu.']];
+  return found.map(([kind, title, message]) => ({ kind, ceilingId: s.ceiling.id, title, message }));
 }

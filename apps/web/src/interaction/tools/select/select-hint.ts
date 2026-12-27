@@ -3,6 +3,7 @@
 import { unrolledFooting } from '@bim-light/core';
 import { unrolledOpen } from '../../../session/footing-along.ts';
 import { liveIssues } from '../../../session/check-issues.ts';
+import { edgesOn, openEdgeOf } from '../../../session/ceiling-edge.ts';
 import { ownLevelPage } from '../../../session/ceiling-level.ts';
 import { terrainSelected } from '../../../session/terrain-ui.ts';
 import type { Session } from '../../../session/session.ts';
@@ -24,9 +25,17 @@ function footingHint(s: Session, id: string): string {
 
 /** Vybraný podhled a jeho otevřená úroveň (maketa podhledů). */
 function ceilingHint(s: Session): string | null {
-  if (!s.selection.sole('ceilingIds')) return null;
-  return ownLevelPage(s)
-    ? 'Táhněte úroveň nebo její roh, odstupy od stěn zadáte v panelu. Del smaže úroveň, Esc ukáže celý podhled.'
+  const c = s.model.ceilings[s.selection.sole('ceilingIds') ?? ''];
+  if (!c) return null;
+  const edge = openEdgeOf(s, c);
+  if (edge?.kind === 'wall')
+    return 'Vyberte v panelu ukončení u stěny. Del ho zruší, Esc ukáže celý podhled.';
+  if (edge)
+    return 'Vyberte v panelu tvar hrany; druhý klik na ni vezme jen úsek. Del vrátí rovné čelo, Esc ukáže celý podhled.';
+  if (ownLevelPage(s))
+    return 'Táhněte úroveň nebo její roh, odstupy od stěn zadáte v panelu. Del smaže úroveň, Esc ukáže celý podhled.';
+  return edgesOn()
+    ? 'Klikněte do plochy podhledu nebo na jeho hranu, panel ukáže její nastavení. Del podhled smaže.'
     : 'Klikněte do plochy podhledu, panel ukáže její úroveň. Del podhled smaže.';
 }
 

@@ -170,6 +170,11 @@ export function checkHosted(r: Report): void {
     checkPlaced(r, o, c);
     r.ref(o, 'typeId', 'ceilingTypes', req(c.typeId));
     c.levels?.forEach((l, i) => l.typeId && r.ref(o, `levels[${i}].typeId`, 'ceilingTypes', l.typeId));
+    c.edges?.forEach((e, i) => r.ref(o, `edges[${i}].edgeTypeId`, 'ceilingEdgeTypes', req(e.edgeTypeId)));
+    c.wallEdges?.forEach((e, i) => {
+      r.ref(o, `wallEdges[${i}].edgeTypeId`, 'ceilingEdgeTypes', req(e.edgeTypeId));
+      r.ref(o, `wallEdges[${i}].wallId`, 'elements', e.wallId ?? undefined);
+    });
     if (c.outline.kind === 'room') r.ref(o, 'outline.roomId', 'rooms', req(c.outline.roomId));
   });
   each(r, 'items', (it, o) => {

@@ -1,4 +1,4 @@
-// AI scénář podhledů (návrh podhledů P1, P2): podhled do místnosti dvěma způsoby zadání výšky, vlastní obrys,
+// AI scénář podhledů (návrh podhledů P1 až P4): podhled do místnosti dvěma způsoby zadání výšky, vlastní obrys,
 // skladba, kontroly a světlá výška místnosti – jen JSON voláními nástrojů, stejný výsledek jako v panelu.
 import { describe, expect, it } from 'vitest';
 import { must, start } from './scenario-helpers.ts';
@@ -99,5 +99,67 @@ describe('AI scénář: podhledy', () => {
 
     ai.call('ceiling.deleteLevel', { ceilingId, levelId });
     expect(around()).toEqual([]);
+  });
+  it('navrh-podhledy P4: LED kaslík, výjimka úseku, záclonový kaslík a zaoblený ostrůvek s krčkem jen příkazy', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 7800, y: 5600 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 3000, y: 2500 } });
+    const [ceilingId] = ai.call<string[]>('ceiling.create', { roomId, clearHeight: 2700 });
+    interface Edge {
+      lower: { id: string };
+      type: { id: string; kind: string };
+      length: number;
+      runs: { at: { x: number; y: number } }[];
+    }
+    interface Detail {
+      levelList: { id: string; radius?: number; radiusMax?: number }[];
+      edges: Edge[];
+      wallEdges: { wallId: string; type: { kind: string }; length: number }[];
+      ledLength: number;
+    }
+    const get = () => ai.call<Detail>('ceiling.get', { ceilingId });
+    // Ostrůvek z náčrtu: zaoblený čtverec, LED kaslík dá širší spodní desku, užší krček a pásek dokola.
+    const [levelId] = ai.call<string[]>('ceiling.addLevel', {
+      ...{ ceilingId, kind: 'island', clearHeight: 2350, radius: 250 },
+      ...{ center: { x: 3000, y: 2500 }, width: 1200, depth: 1200 },
+    });
+    ai.call('ceiling.setEdge', { ceilingId, a: levelId, b: 'base', edge: 'led' });
+    expect(must(get().levelList[1])).toMatchObject({ radius: 250, radiusMax: 600 });
+    const around = 4 * 700 + 2 * Math.PI * 250;
+    expect(Math.abs(get().ledLength - around)).toBeLessThan(5);
+
+    // Tvary a jejich míry; užší krček = širší kaslík.
+    const kinds = ai.call<{ kind: string; place: string; types: { id: string }[] }[]>('ceilingEdgeType.list');
+    expect(kinds.filter((k) => k.place === 'between')).toHaveLength(8);
+    expect(kinds.filter((k) => k.place === 'wall')).toHaveLength(6);
+    const led = must(must(kinds.find((k) => k.kind === 'led')).types[0]);
+    ai.call('ceilingEdgeType.update', { edgeTypeId: led.id, width: 150, light: { color: '2700' } });
+
+    // Ostrý roh dělí hranu na úseky; jeden dostane jiný tvar.
+    ai.call('ceiling.updateLevel', { ceilingId, levelId, radius: 0 });
+    const runs = must(get().edges[0]).runs;
+    expect(runs).toHaveLength(4);
+    ai.call('ceiling.setEdge', { ceilingId, a: levelId, b: 'base', edge: 'straight', at: must(runs[0]).at });
+    expect(
+      get()
+        .edges.map((e) => e.type.kind)
+        .sort(),
+    ).toEqual(['led', 'straight']);
+
+    // Záclonový kaslík u jedné stěny, ostatní zatmelené.
+    const wall = must(get().wallEdges[0]);
+    ai.call('ceiling.setWallEdge', { ceilingId, wallId: wall.wallId, edge: 'curtain' });
+    expect(get().wallEdges.filter((e) => e.type.kind === 'curtain')).toMatchObject([{ wallId: wall.wallId }]);
+
+    // Vlastní míra jen tady: kopie druhu.
+    const [copy] = ai.call<string[]>('ceilingEdgeType.duplicate', { edgeTypeId: led.id });
+    ai.call('ceilingEdgeType.update', { edgeTypeId: copy, height: 200 });
+    ai.call('ceiling.updateLevel', { ceilingId, levelId, clearHeight: 2420 });
+    ai.call('ceiling.setEdge', { ceilingId, a: levelId, edge: copy });
+    expect(ai.call<{ kind: string }[]>('ceiling.check').map((i) => i.kind)).toContain('gap');
+    ai.call('ceilingEdgeType.delete', { edgeTypeId: copy });
+    ai.call('ceilingEdgeType.purgeUnused');
+    expect(get().ledLength).toBe(0);
   });
 });
