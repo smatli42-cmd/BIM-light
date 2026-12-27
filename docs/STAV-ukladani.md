@@ -76,6 +76,23 @@ Zadání: sekce 17 a 17a v `rozhodnuti-platforma-ui-vystupy.md`, základy 13 a 3
 17. **Neuložená práce při Otevřít** (3): zeptá se na práci, nebo soubor. Odložená práce zůstane ve Verzích natrvalo; když
     ji odložit nejde, soubor se neotevře. „Teď ne“ nabídku jen odloží, práce je dál neuložená.
 
+### Pracovní verze (2026-12-27, postup `postup-ci-prepinace.md` 8)
+
+18. **Kanál sestavení = cesta:** jen `BIM_BASE=/BIM-light/prace/` zapne vlastní jména v úložišti. Nedá se zapomenout
+    zvlášť a náhled téhož jména (`nahled/prace`) ho nezapne.
+19. **Jména úložiště** mají místo `bim-light` předponu `bim-light-prace` (databáze, klíče, zámky). Data z kořene se do
+    pracovní verze nepřenášejí; přenos jde přes soubor (projekt, šablona, export Mých atypů).
+20. **Označení vydání** je šedý text vedle názvu programu v horní liště, bez zavírání.
+21. **Trvalé sestavení** jako soubor u vydání na GitHubu, ne artefakt ani větev s hotovým webem: nevyprší a nezvětšuje repo.
+22. **Hlídač převodů** porovnává otisk tvaru z typů programu (všechna pole, i ta, která žádná ukázka nemá) a vzorové
+    soubory (skutečná data). Ukázky si vybere sám podle pokrytí polí, nejvýš 16.
+23. **Záloha před převodem = stažení původního souboru** při prvním Uložit, bez dotazu. Prohlížeč smí psát jen do
+    vybraného souboru, druhý dialog by zdržoval. Pozná se podle obsahu souboru na disku, takže platí i po obnovení
+    stránky, z Posledních projektů a pro Uložit jako. Když záloha nejde, soubor se nepřepíše.
+24. **Soubor z novějšího programu** se neotevře ani nepřepíše, jen Uložit jako kopii. V prohlížeči se otevře poslední
+    čitelná verze s upozorněním a novější se neuklidí.
+25. **Most k AI** převede soubor staršího formátu jen s `overwrite: true` a původní nechá vedle.
+
 ## Otevřené
 
 - Desktop (Tauri): volba složky projektu a složky záloh (OneDrive), automatická záloha v intervalu (výchozí 10 min,

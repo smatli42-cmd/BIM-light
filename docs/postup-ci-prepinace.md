@@ -11,6 +11,7 @@ Uživatel schválil zavedení bez dalšího potvrzování. Dokument popisuje mec
 | `main` | vše | nasazení na web (kořen) |
 | `auto/<jméno>` | vše včetně e2e | **samo do `main`** (fast-forward), nasazení, větev se smaže |
 | `nahledy/<jméno>` | vše kromě e2e (od 2026-12-18; e2e při sloučení přes `auto/`) | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
+| `prace` | vše včetně e2e a formátu vydání | pracovní verze `…/BIM-light/prace/` (část 8); do `main` nejde |
 | `nahled` (stará) | bez e2e | náhled `…/BIM-light/nahled/` – funguje do úklidu |
 
 Jiné větve (`claude/…` z pracovních kopií) CI nespouští.
@@ -155,3 +156,99 @@ Nic z toho jsem neměnil. Zlepšilo by to jistotu:
 - **Karanténa jen pro e2e** (Playwright umí značky a `grepInvert`). Náhodné pády byly dosud jen v prohlížeči.
   Termín revize a limit 5 jsou časovaná bomba jako u přepínačů.
 - **Hláška přepínačů** se ukáže jen se `?flags=`. Bez parametru se rozhraní ani zlaté snímky nemění.
+
+## 8. Pracovní verze (vydání)
+
+Schválil uživatel 2026-12-27. Vývoj je jeden (`main`), pracovní verze je jeho vydaný stav na `…/BIM-light/prace/`
+pro skutečné projekty. O vydání rozhoduje uživatel přes koordinátora. Dokud větev `prace` neexistuje, web se nasazuje
+jako dřív.
+
+- **Úložiště prohlížeče** (projekty, verze, šablony, Moje atypy, nastavení, zámky) má pracovní verze vlastní, i když je
+  na stejné doméně. Nové úložiště jen přes `storageName` (`apps/web/src/platform/channel.ts`), hlídá test.
+- **Vydání** jsou v `packages/core/src/persistence/releases.ts`. Prázdný seznam = vývojová fáze. V liště pracovní
+  verze je vidět číslo a datum vydání, v propisce commit sestavení.
+- **Sestavení** leží natrvalo u vydání `pracovni-verze` na GitHubu (Releases), nemazat. Artefakty CI po 90 dnech vyprší.
+
+### 8.1 Vydat verzi
+
+1. Na čistém čerstvém `main`: `npm run vydani -- <číslo> [RRRR-MM-DD]` (asi půl minuty). Uloží tvar formátu a vzorové
+   soubory do `tools/vzory/vydani-<číslo>/` a zapíše vydání. U vydání 1 ve stejném commitu změnit pravidla podle 8.5.
+2. Commit „Vydání <číslo> pracovní verze“, push do `auto/vydani-<číslo>`, počkat na `main`.
+3. Vydat přesně ten commit z `main` a označit ho pro návrat:
+
+```
+git fetch origin
+sha=$(git log origin/main -1 --format=%H --grep='^Vydání <číslo> pracovní verze')
+git push origin "$sha:refs/heads/prace"
+git tag "vydani-<číslo>" "$sha" && git push origin "vydani-<číslo>"
+```
+
+4. Hotovo, až `…/BIM-light/prace/verze.txt` ukáže `<sha> prace`. Změnil-li mezitím `main` formát dat, CI větev `prace`
+   odmítne („Formát dat není formát posledního vydání“): vzorovou složku a řádek vydání smazat a začít znovu.
+
+Další vydání jde stejně; `git push` do `prace` potřebuje `--force-with-lease`, když v ní byly opravy.
+
+### 8.2 Změna formátu po vydání
+
+Každá změna formátu zvýší `SCHEMA_VERSION` (i nové nepovinné pole) a má krok, který data převede. Test
+`tools/vydani-prevody.test.mjs` otevře soubory všech vydání a spadne, když se data ztratí, pole zmizí nebo se
+přejmenuje bez převodu. Vypsané změny patří do `tools/prevody-formatu.json` s verzí, cestou a důvodem
+(„převedeno: …“, „doplněno: …“, „zahozeno: …“). Zahodit data jde jen s vědomím uživatele. Totéž platí pro šablony,
+Moje atypy, schránku, šablony předmětů a balíček zobrazení (ten má vlastní `DISPLAY_SCHEMA_VERSION`).
+
+Test nepozná změnu významu při stejném tvaru (stejné pole v jiných jednotkách) ani pole, které v typu zůstalo a
+program ho přestal číst. To hlídá autor změny. Nastavení rozhraní (`StoredSpec`) test nekryje: zvýšení jeho verze
+bez `migrate` ho vrátí na výchozí.
+
+### 8.3 Nutná oprava v pracovní verzi
+
+Oprava **nesmí měnit formát dat** (CI ji jinak odmítne). Musí-li, vydává se nová verze.
+
+```
+git switch -c oprava origin/prace      # oprava + test, commit
+git push origin HEAD:prace             # CI ji zkontroluje a nasadí; červená = na webu zůstává předchozí sestavení
+git switch -c oprava-main origin/main
+git cherry-pick <sha opravy>           # tatáž oprava zpět do vývoje, hned
+git push origin HEAD:auto/<jméno>
+```
+
+### 8.4 Návrat k předchozímu vydání
+
+`git push --force-with-lease origin "vydani-<číslo>^{commit}:refs/heads/prace"`; CI ji znovu zkontroluje a nasadí.
+
+- Soubory uložené novějším vydáním (s vyšším formátem) starší verze **neotevře**. Řekne to a nic v nich nezmění.
+- Kde je původní podoba: u prvního uložení převedeného souboru se stáhne `<název> – před převodem (formát N).bim`
+  a leží i v Soubor › Verze v prohlížeči. Práce po převodu v ní není.
+- V prohlížeči se otevře poslední verze, kterou starší program umí, s upozorněním; novější zůstane uložená.
+- Proto se vracet jen krátce po vydání. Později raději oprava podle 8.3.
+
+### 8.5 Znění pravidel od vydání 1 (zapsat až s vydáním 1)
+
+`CLAUDE.md`, místo odrážky „Vývojová fáze“:
+
+> - **Formát dat od vydání 1 (pokyn uživatele 2026-12-27):** soubory z každého vydání pracovní verze musí otevřít každá
+>   další verze beze ztráty. Změna formátu = `SCHEMA_VERSION` +1 (i nové nepovinné pole) a krok převodu v jednom
+>   commitu; co test vypíše, zapiš do `tools/prevody-formatu.json` s důvodem. Zahodit data jen se souhlasem uživatele.
+>   Formáty starší než vydání 1 se nehlídají. Postup `docs/postup-ci-prepinace.md` 8.
+
+`CLAUDE.md`, základ 9: „(migrace až po vývojové fázi)“ → „(převody povinné od vydání 1)“.
+
+`docs/pracovni-postup.md`, místo odrážky „Vývojová fáze (2026-12-09)“:
+
+> - **Pracovní verze (2026-12-27):** na `…/BIM-light/prace/` běží vydaná verze pro skutečné projekty, vývoj zůstává
+>   v kořeni. Od vydání 1 platí základ 9 v plném znění: každá další verze otevře soubory všech vydání, změna formátu
+>   má převod a zahození dat souhlas uživatele. Nutná oprava bez změny formátu jde rovnou do `prace` a hned zpět do
+>   `main`, jinak se vydává nová verze (`docs/postup-ci-prepinace.md` 8). Formáty před vydáním 1 se nehlídají.
+
+Tamtéž u „Zrychlený režim“: „platí po celou vývojovou fázi“ → „platí pro vývojovou verzi“.
+
+### 8.6 Most k AI a pracovní verze
+
+Most běží z `main`, takže může mít novější formát než stránka z `prace` (prověřeno 2026-12-27).
+
+- **Práce v připojeném programu projekt nepoškodí.** Příkazy provádí stránka svým jádrem a ukládá uživatel. Příkaz,
+  který starší stránka nezná nebo má jinak, skončí chybou. AI dostane zprávu „Program je starší … obnov stránku“;
+  obnovení tu nepomůže, je to jen rada navíc.
+- **Práce v souboru ho poškodit mohla:** `project_save` by soubor pracovní verze převedl na novější formát a ona by ho
+  už neotevřela. Opraveno: most takový soubor bez `overwrite: true` nepřepíše a řekne proč; s ním nechá původní vedle.
+- Pro častou práci AI v pracovní verzi je nejčistší most ze složky s větví `prace` (`git worktree add`).
