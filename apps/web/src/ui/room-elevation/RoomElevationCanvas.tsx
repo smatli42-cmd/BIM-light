@@ -31,14 +31,13 @@ function fit(v: Viewport, d: Drawing) {
 
 function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: ElevationInput, id: string) {
   const ctx = canvas.getContext('2d');
-  let fitted = false;
   return (mouse: Vec2 | null) => {
     if (!ctx || !s.model.roomElevations[id]) return;
     const model = input.previewModel() ?? s.model;
     const d = drawRoomElevation(model, id);
-    if (!fitted) {
+    if (input.refit && v.width > 0) {
       fit(v, d);
-      fitted = true;
+      input.refit = false;
     }
     canvas.style.cursor = input.cursor(mouse);
     canvas.dataset['primitives'] = String(d.primitives.length);

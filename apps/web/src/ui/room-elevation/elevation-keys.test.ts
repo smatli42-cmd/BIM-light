@@ -36,8 +36,25 @@ function setup() {
   const input = new ElevationInput(s, id, new Viewport());
   const press = (code: string, mods: { shift?: boolean; alt?: boolean } = {}) =>
     keyDown(s, s.active, { ...ev(code, mods), target: null, preventDefault: () => {} } as never, input);
-  return { s, press };
+  return { s, input, press };
 }
+
+describe('standard-rucni-kresleni 2.16: celý výkres klávesou', () => {
+  it('standard-rucni-kresleni 2.16: Home i Z přiblíží na celý výkres obkladu, nástroj zůstane', () => {
+    const { s, input, press } = setup();
+    const fits = (run: () => void) => {
+      input.refit = false;
+      run();
+      return input.refit;
+    };
+    press('KeyX');
+    const home = { key: 'Home', code: 'Home', target: null, preventDefault: () => {} };
+    expect(fits(() => keyDown(s, s.active, home as never, input))).toBe(true);
+    expect(fits(() => press('KeyZ'))).toBe(true);
+    expect(activeButton(s.elevationEdit)).toBe('divide-v');
+    expect(fits(() => press('KeyZ', { shift: true }))).toBe(false);
+  });
+});
 
 describe('připomínka D2 / tři nástroje Dělit – směrování kláves v okně', () => {
   it('X = Dělit svisle, Shift+X = vodorovně, Alt+X = šikmo; L = zámek podle fyzické klávesy', () => {

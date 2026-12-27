@@ -90,3 +90,20 @@ test('standard-rucni-kresleni RK4: Dělit číslem, tah čáry s číslem, přep
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await widths())[0]).toBe(750);
 });
+
+test('standard-rucni-kresleni 2.16: Home ukáže celý výkres obkladu i po přiblížení a po změně velikosti okna', async ({
+  page,
+}) => {
+  await open(page);
+  const canvas = page.getByTestId('elevation-canvas');
+  const scale = async () => (JSON.parse((await canvas.getAttribute('data-view')) ?? '{}') as { s: number }).s;
+  const whole = await scale();
+  await canvas.hover();
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -300);
+  await expect.poll(scale).toBeGreaterThan(whole * 1.2);
+  await page.keyboard.press('Home');
+  await expect.poll(scale).toBeCloseTo(whole, 6);
+  await page.setViewportSize({ width: 1500, height: 800 });
+  await page.keyboard.press('z');
+  await expect.poll(scale).toBeLessThan(whole);
+});

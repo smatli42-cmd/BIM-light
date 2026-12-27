@@ -22,6 +22,8 @@ export class ElevationInput {
   private pan: Vec2 | null = null;
   /** Stisk do pásu zóny: bez tahu = klik (výběr / štětec), s tahem posun výkresu. */
   private click: { at: Vec2; ctrl: boolean } | null = null;
+  /** Při nejbližším překreslení přiblížit na celý výkres (otevření okna, Home, Z). */
+  refit = true;
   readonly zones: ZoneInput;
   readonly origins: OriginInput;
   readonly regions: RegionInput;

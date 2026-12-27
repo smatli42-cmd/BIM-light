@@ -171,6 +171,7 @@ Archicadu: čáry svisle a vodorovně, mřížka n × m, sousední díly slouči
 má vlastní úpravu a vlastní spárořez (kout sprchy do stropu, čtverec mozaiky v obkladu, listela, obklad jen
 za umyvadlem).
 
+- **Přiblížení** – kolečko myši, prostřední tlačítko posouvá, **Home** nebo **Z** ukáže celý výkres.
 - **Dělit** – tři nástroje vlevo v okně, každý s vlastní ikonou: **Dělit svisle** (klávesa **X**), **Dělit
   vodorovně** (**Shift+X**) a **Dělit šikmo** (**Alt+X**). Klik do dílu nebo pásu zóny – čára přes díl pod
   kurzorem. **Mezerník** přepne na další směr (zvýrazní se ikona), **Shift** = čára přes celou plochu. Náhled ukáže vzdálenosti

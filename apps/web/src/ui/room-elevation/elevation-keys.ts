@@ -107,6 +107,13 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
     return;
   }
   if (nudgeKey(s, e, input)) return e.preventDefault();
+  // Home / Z = celý výkres (standard 2.16); rozdělaný tah ani nástroj to nezruší.
+  if (e.key === 'Home' || keyMatches('Z', e)) {
+    e.preventDefault();
+    input.refit = true;
+    s.changed();
+    return;
+  }
   const tool = toolKey(e);
   if (e.key === 'Escape') escape(s, input);
   else if (e.key === 'Delete') {
