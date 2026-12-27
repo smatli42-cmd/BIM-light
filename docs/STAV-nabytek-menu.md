@@ -245,7 +245,7 @@ Co zmizelo s `0206daf8e`. Testy `navrat-skrin.test.tsx`, e2e `nabytek-navrat-skr
 | Sloučit s výběrem | nástroj, klik na přepážku | celé dělení hned, i víc výběrů | bez výběru nástroj |
 | Srovnat s výběrem | jen první vybraná | všechny vybrané řady | – |
 | Lišta vlevo, vpravo, nahoře | vždy 50 mm | podle mezery, hláška; bez souseda 50 mm | odebere |
-| Dekor dílce | Nastavit › rozbalit › vzorek | vzorek pod názvem | – |
+| Dekor dílce | Nastavit › rozbalit › vzorek | vzorek v patce panelu | – |
 | Háčky, lišta, zrcadlo, polička na desce | do ruky | hned; do ruky zaměřovačem | další řada háčků pod první |
 | Zámek, Obnovit kóty | Nastavit, dole | rychlá lišta | zámek odemkne |
 | Madlo | stránka Úchytky, řada roztečí | rychlá lišta i obrázek | další rozteč, Ctrl / Shift ubere |
@@ -258,6 +258,13 @@ Co zmizelo s `0206daf8e`. Testy `navrat-skrin.test.tsx`, e2e `nabytek-navrat-skr
   300 mm pod horní hranou. Stranu změní *Nastavit*.
 - **NS-4** Stojí-li skříň u souseda bez mezery, lišta se nevloží a program to řekne.
 - **NS-5** Souhrny hodnot u skupin nejsou: dlaždice schválené makety mají jen název.
+- **NS-7** Přidat a zase ubrat vrátí přihrádku, jak byla: levá a pravá dvířka vedle sebe dají po zrušení příčky pár,
+  police, zásuvky a tyče nad sebou se sečtou. Platí pro −, Ctrl + klik i Sloučit. Klik na Pevnou polici proto už
+  nenahradí jednu nastavitelnou (vložení na přesné místo ano). Poměry výšek zásuvek se po rozdělení nevrátí.
+- **NS-8** Kóty pod skříní v editoru ukazují i příčky uvnitř polí (dřív nikdy, od R7 A jen hlavní sloupce); u přihrádek
+  nad sebou podle té s nejvíc sloupci. Výkresů kusů se to netýká, mají vlastní kóty.
+- **NS-9** Hlava panelu a rychlá lišta mají stálou výšku, dlaždice pod kurzorem se nehnou. Dlouhý název se zkrátí,
+  celý je v bublině; zámek je ikona a dekor vybraného dílce je v patce panelu.
 - **NS-6** Rozdělit jen dvířka bez výběru dál chce vybrat čelo (spára ve všech čelech by byla spíš omyl).
 
 ## Rozhodl Code (k potvrzení)

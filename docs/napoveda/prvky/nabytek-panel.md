@@ -54,13 +54,15 @@ Věc zamčená zámkem se neposune, program to řekne. Každý klik je jeden kro
 
 - **Čela bez výběru** dostane celá skříň: *Pant vlevo*, *Pant vpravo*, *Pár dvířek*, *Zásuvky*, *Pevná výplň* i *Otevřená*.
   Vybraná přihrádka nebo čelo má přednost a změní se jen ona. Vybraná přihrádka druhy čel nabídne rovnou.
-- **Rychlá lišta** pod názvem ukáže jen to, co jde s vybranou věcí udělat hned: vzorky dekoru a *Zamknout* u dílce,
+- **Rychlá lišta** pod názvem ukáže jen to, co jde s vybranou věcí udělat hned: zámek (ikona) u dílce,
   *Madlo* (další klik = další rozteč z řady, Ctrl nebo Shift + klik úchytku ubere), *Obnovit kóty*, je-li nějaká smazaná,
-  a *Změnit slovy…*, které AI řekne i to, co je vybrané.
+  a *Změnit slovy…*, které AI řekne i to, co je vybrané. Vzorky dekoru vybraného dílce jsou v patce panelu. Hlava
+  i lišta jsou stále stejně vysoké, takže se na tutéž dlaždici dá klikat rychle za sebou.
 - **Háčky, věšáková lišta, zrcadlo a polička** jdou na vybranou svislou desku hned; přesné místo má zaměřovač v rohu.
 - **Lišta vlevo, vpravo, nahoře** má šířku podle mezery k sousední skříni, stěně nebo stropu (do 300 mm), hláška ji
   řekne. Bez souseda má 50 mm.
-- **Sloučit** a **Srovnat s vedlejšími** u vybraných přihrádek platí pro všechna jejich dělení najednou.
+- **Sloučit** a **Srovnat s vedlejšími** u vybraných přihrádek platí pro všechna jejich dělení najednou. Co se
+  rozdělilo, se sloučením vrátí: levá a pravá dvířka dají pár, police a zásuvky nad sebou se sečtou.
 
 ## Obrázek, místo, hotovo
 

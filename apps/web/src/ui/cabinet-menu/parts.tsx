@@ -15,6 +15,8 @@ export const ICONS = {
   close: 'M4 4l8 8M12 4l-8 8',
   trash: 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.8 7v3.6M9.2 7v3.6',
   find: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3 3',
+  locked: 'M3.5 7.5h9V14h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5',
+  unlocked: 'M3.5 7.5h9V14h-9zM5.5 7.5V5a2.5 2.5 0 0 1 4.8-1',
 } as const;
 
 export const Glyph = ({ d }: { d: keyof typeof ICONS }) => (

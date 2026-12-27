@@ -9,6 +9,7 @@ import type { Session } from '../../session/session.ts';
 import { isBoardId, toggleLock } from '../cabinet-editor/editor-actions.ts';
 import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
 import { AskWords } from '../cabinet-panel/AskWords.tsx';
+import { Glyph, type ICONS } from './parts.tsx';
 import { barLength, cabinetLook, dropHandles, setHandle } from './look.ts';
 import { pickName } from './selection.ts';
 import { lessKey, type Ctx } from './targets.ts';
@@ -18,17 +19,20 @@ const Quick = (p: {
   label: string;
   title: string;
   on?: boolean;
+  /** Jen ikona, název v bublině – lišta se musí vejít na jeden řádek. */
+  icon?: keyof typeof ICONS;
   run: (e: MouseEvent) => void;
 }) => (
   <button
     type="button"
     class="cp-b cm-rychle"
     data-testid={p.testid}
-    title={p.title}
+    title={p.icon ? `${p.label} – ${p.title}` : p.title}
+    aria-label={p.icon && p.label}
     aria-pressed={p.on}
     onClick={p.run}
   >
-    {p.label}
+    {p.icon ? <Glyph d={p.icon} /> : p.label}
   </button>
 );
 
@@ -62,7 +66,8 @@ function Lock({ x: { s, c } }: { x: Ctx }) {
     <Quick
       testid="cm-quick-lock"
       label={locked ? 'Odemknout' : 'Zamknout'}
-      title="Zamčený dílec změna skříně nepřepíše"
+      icon={locked ? 'locked' : 'unlocked'}
+      title="zamčený dílec změna skříně nepřepíše"
       on={locked}
       run={() => toggleLock(s, c)}
     />
@@ -78,6 +83,15 @@ function pickedText({ s, c }: Ctx): string {
   return `${pickName(s.model, c, kind)} (${at})`;
 }
 
+/** Dekor vybraného dílce v patce panelu: ukáže se a zmizí, aniž posune dlaždice pod kurzorem. */
+export const QuickPalette = ({ x: { s, c } }: { x: Ctx }) =>
+  pickedBoardsOf(c.id).some(isBoardId) ? (
+    <div class="cm-patka" data-testid="cm-quick-palette">
+      <PaletteBar s={s} c={c} />
+    </div>
+  ) : null;
+
+/** Lišta má stálou výšku i prázdná, aby se dlaždice pod ní při klikání nehnuly. */
 export function QuickBar({ x }: { x: { s: Session; c: Cabinet } }) {
   const { s, c } = x;
   const [words, setWords] = useState(false);
@@ -85,7 +99,6 @@ export function QuickBar({ x }: { x: { s: Session; c: Cabinet } }) {
   const hidden = c.hiddenDims?.length;
   return (
     <div class="cm-lista" data-testid="cm-quick">
-      {pickedBoardsOf(c.id).some(isBoardId) && <PaletteBar s={s} c={c} />}
       <Bar x={x} />
       <Lock x={x} />
       {!!hidden && (

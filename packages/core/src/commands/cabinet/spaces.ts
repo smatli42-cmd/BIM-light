@@ -16,8 +16,9 @@ import {
   withOversizeNotes,
   type HandleParam,
 } from './handle-type.ts';
+import { mergedWhole } from '../../cabinet/inside-merge.ts';
 import { copies, withRail } from '../../cabinet/space-copies.ts';
-import { rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
+import { laidSpaces, rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
   DOOR_HINGES,
   HINGE_DOC,
@@ -138,7 +139,8 @@ export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }
   name: 'cabinet.mergeSpace',
   label: 'Sloučit přihrádky',
   description:
-    'Zruší dělení, ve kterém leží přihrádka path (nebo dělení na path): zůstane jedna přihrádka s obsahem první.',
+    'Zruší dělení, ve kterém leží přihrádka path (nebo dělení na path): zůstane jedna přihrádka s obsahem první ' +
+    '(levá a pravá dvířka dají pár, police, zásuvky a tyče přihrádek nad sebou se sečtou).',
   group: GROUP,
   params: S.object({ cabinetId: S.id, path: PATH }, ['cabinetId', 'path']),
   run(model, { cabinetId, path }) {
@@ -151,7 +153,11 @@ export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }
     return change(
       model,
       cabinetId,
-      (r) => mergeAt(r, path),
+      (r) => {
+        const laid = laidSpaces(cabinetOf(model, cabinetId)).spaces;
+        const one = mergedWhole(nodeAt(r, at) as SpaceNode, at, laid);
+        return one ? replaceAt(r, at, () => one) : mergeAt(r, path);
+      },
       (r) => removedAfterMerge(r, at, first),
     );
   },

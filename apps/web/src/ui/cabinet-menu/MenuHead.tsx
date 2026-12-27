@@ -44,8 +44,9 @@ export function Title({ x }: { x: Ctx }) {
   const { s, c } = x;
   const kind = pickKindOf(c);
   const name = c.name || c.mark;
+  const title = kind ? pickName(s.model, c, kind) : name;
   return (
-    <header class="cm-hd">
+    <header class="cm-hd cm-hd1">
       {kind === 'dil' ? (
         <PickedPart x={x} />
       ) : (
@@ -58,7 +59,9 @@ export function Title({ x }: { x: Ctx }) {
             {name}
           </button>
         )}
-        <h2 data-testid="cm-title">{kind ? pickName(s.model, c, kind) : name}</h2>
+        <h2 data-testid="cm-title" title={title}>
+          {title}
+        </h2>
         {!kind && <p data-testid="cm-mark">{c.mark}</p>}
       </div>
       {kind && (

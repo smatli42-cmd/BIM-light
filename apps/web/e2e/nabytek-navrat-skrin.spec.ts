@@ -103,3 +103,25 @@ test(`${T} 8: další klik na Madlo v rychlé liště vezme další rozteč, Ctr
   await click(page, 'cm-quick-bar', 'Control');
   await expect(bar).toHaveText('Madlo');
 });
+
+test('nález koordinátora 2026-12-27: dlaždice pod kurzorem se při klikání nehne, ať je vybráno cokoli', async ({
+  page,
+}) => {
+  await openEditor(page);
+  const top = async () => Math.round((await page.getByTestId('cm-page').boundingBox())!.y);
+  await inFront(page, 1000, 1200);
+  await expect(page.getByTestId('cm-unpick')).toBeVisible();
+  const start = await top();
+  for (const id of ['cm-fn-pricka', 'cm-fn-pricka', 'cm-fn-dvPar']) {
+    await click(page, id);
+    expect(await top()).toBe(start);
+  }
+  const madlo = page.getByTestId('cm-quick-bar');
+  await madlo.click();
+  await expect(madlo).toHaveText(/Madlo \d+/);
+  expect(await top()).toBe(start);
+  await inFront(page, 760, 1200);
+  await inFront(page, 760, 1200);
+  await expect(page.getByTestId('cm-quick-palette')).toBeVisible();
+  expect(await top()).toBe(start);
+});

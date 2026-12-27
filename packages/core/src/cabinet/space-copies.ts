@@ -2,12 +2,24 @@
 // a zapnutí šatní tyče. Používají je příkazy přihrádek i vkládání do vnitřku (inside-plan.ts).
 import type { SplitDir } from '../panel-grid/types.ts';
 import { drawerShare } from './drawers.ts';
-import type { CabinetSpace, DoorHinge } from './types.ts';
+import type { CabinetSpace, DoorHinge, SpaceNode } from './types.ts';
 
 /** Šatní tyč zapnout / vypnout (zkratka k cabinet.setRails): zapnutí přidá pevnou pod horní deskou. */
 export function withRail(sp: CabinetSpace, on: boolean): CabinetSpace {
   if (!on) return (({ rails: _r, ...x }) => x)(sp);
   return sp.rails?.length ? sp : { ...sp, rails: [{ id: 't1', kind: 'fixed' }] };
+}
+
+/**
+ * Opak dělení páru dvířek (copies): dvířka vlevo a vpravo vedle sebe tvoří po zrušení příčky zase pár – čelo vypadá
+ * stejně, jen bez příčky za ním. null = k sobě nepatří.
+ */
+export function pairOf(a: SpaceNode, b: SpaceNode): CabinetSpace | null {
+  if (a.kind !== 'panel' || b.kind !== 'panel') return null;
+  const [l, r] = [a as CabinetSpace, b as CabinetSpace];
+  if (l.front !== 'door' || r.front !== 'door' || r.hinge !== 'right' || l.hinge === 'right') return null;
+  const { hinge: _h, ...rest } = l;
+  return { ...rest, front: 'doors' };
 }
 
 /** Kopie přihrádky do n dílů; pár dvířek dělený na sloupce dá každému dílu jedna dvířka. */

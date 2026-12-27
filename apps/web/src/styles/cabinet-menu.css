@@ -38,6 +38,19 @@
   align-items: center;
   padding: 0.9rem 1.1rem 0.6rem;
 }
+/* Název vždy na jeden řádek: hlava je stejně vysoká, ať je vybráno cokoli. */
+.cm-hd1 {
+  height: 5rem;
+}
+.cm-hd1 > div:not(.cm-ak) {
+  min-width: 0;
+}
+.cab-r7-panel .cm-hd1 h2 {
+  overflow: hidden;
+  font-size: var(--fs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cm-hd > .cm-pic {
   width: 3.4rem;
   height: 2.8rem;
@@ -91,27 +104,34 @@
 }
 
 /* Přepínač: vybraná volba je bílá na šedém podkladu. */
-/* Rychlá lišta pod názvem; prázdná nezabírá místo. */
+/* Rychlá lišta pod názvem: jeden řádek stálé výšky i prázdná, dlaždice pod ní se při klikání nehnou. */
 .cm-lista {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.4rem;
   align-items: center;
+  min-height: 3rem;
   padding: 0 1.1rem 0.6rem;
 }
-.cm-lista:empty {
-  display: none;
+/* Dekor vybraného dílce v patce panelu. */
+.cm-patka {
+  flex: none;
+  padding: 0.6rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.cm-lista:has(> .cp-ask) {
+  flex-wrap: wrap;
 }
 .cm-lista > .cp-ask {
   flex: 1 0 100%;
 }
-.cm-lista > .cab-palette {
+.cm-patka > .cab-palette {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
   align-items: center;
 }
-.panel.cab-editor-props.cab-r7-panel .cm .cm-lista .cab-palette select {
+.panel.cab-editor-props.cab-r7-panel .cm .cm-patka .cab-palette select {
   width: 8rem;
   height: 2.4rem;
   min-height: 0;
@@ -119,14 +139,20 @@
   padding-block: 0;
   font-size: var(--fs-xs);
 }
-.cab-r7-panel .cm-lista .cab-swatch {
+.cab-r7-panel .cm-patka .cab-swatch {
   width: 2rem;
   height: 2rem;
   min-width: 0;
   min-height: 0;
   margin: 0;
 }
+/* Nevejde-li se víc voleb, zkrátí se jejich text, řádek zůstane jeden. */
 .cab-r7-panel .cm-rychle {
+  flex: 0 1 auto;
+  min-width: 2.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   height: 2.4rem;
   padding: 0 0.7rem;
   border: 1px solid var(--btn-line);

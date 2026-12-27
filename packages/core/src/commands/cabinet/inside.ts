@@ -111,7 +111,8 @@ export const cabinetJoinSpaces = defineCommand<{ cabinetId: Id; boardId: string 
   label: 'Sloučit přihrádky',
   description:
     'Zruší jednu příčku nebo pevnou polici boardId a sloučí přihrádky, které odděluje; ostatní příčky a police ' +
-    'zůstanou stát. Obsah má sloučená přihrádka po první (levé / horní). Celé dělení zruší cabinet.mergeSpace.',
+    'zůstanou stát. Obsah má sloučená přihrádka po první (levé); levá a pravá dvířka vedle sebe dají pár, police, zásuvky ' +
+    'a tyče dvou přihrádek nad sebou se sečtou. Celé dělení zruší cabinet.mergeSpace.',
   group: GROUP,
   params: S.object(
     { cabinetId: S.id, boardId: { type: 'string', description: 'příčka nebo pevná police' } },

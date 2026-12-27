@@ -9,7 +9,7 @@ import { withContents } from './inside-merge.ts';
 import { unlocked } from './placed-shelves.ts';
 import { handProblem } from './hand-boards.ts';
 import { removedAfterSplit } from './removed.ts';
-import { copies } from './space-copies.ts';
+import { copies, pairOf } from './space-copies.ts';
 import { laidSpaces, spaceKey, spacesOf } from './spaces.ts';
 import type { Cabinet, CabinetSpace, SpaceNode } from './types.ts';
 
@@ -91,7 +91,7 @@ export function addToRow(c: Cabinet, path: GridPath, kind: RowKind): Cabinet | s
   if (!row) {
     if (kind.front) return splitFace(c, path, node as CabinetSpace, kind);
     const laid = laidSpaces(c).spaces.find((s) => spaceKey(s.path) === spaceKey(path));
-    return laid ? divideEqual(c, laid, kind.dir, 1) : 'Tady není přihrádka skříně';
+    return laid ? divideEqual(c, laid, kind.dir, 1, true) : 'Tady není přihrádka skříně';
   }
   const free = freeBars(c, path, kind);
   if (typeof free === 'string') return free;
@@ -148,21 +148,19 @@ export function takeFromRow(
   const [a, b] = [cells[right - 1] as GridPath, cells[right] as GridPath];
   let same = 0;
   while (a[same] === b[same]) same++;
-  const r = joinAt(free, a.slice(0, same), a[same] as number, drop ? 'first' : 'second');
+  // Zbývá-li jediná přihrádka z levých a pravých dvířek, je v ní zase pár, ze kterého vznikly.
+  const pair = kind.dir === 'cols' && cells.length === 2 ? pairOf(at(tree, a), at(tree, b)) : null;
+  const keep = drop ? (pair ? undefined : 'first') : 'second';
+  const r = joinAt(free, a.slice(0, same), a[same] as number, keep);
   if (typeof r === 'string') return r;
   const keptPath = r.moves.get(spaceKey(drop ? a : b));
   const gone = at(tree, cells[drop] as GridPath);
   // Přihrádky nad sebou se slijí i s obsahem; ubraný sloupec ho odnese s sebou, sousední má stejný nebo vlastní.
-  const joined =
-    kind.dir === 'rows' && keptPath
-      ? withContents(
-          spacesOf(r.cabinet),
-          keptPath,
-          gone,
-          laidRect(c, cells[drop] as GridPath),
-          cells.length === 2,
-        )
-      : spacesOf(r.cabinet);
+  let joined = spacesOf(r.cabinet);
+  if (kind.dir === 'rows' && keptPath) {
+    const rect = laidRect(c, cells[drop] as GridPath);
+    joined = withContents(joined, keptPath, gone, rect, cells.length === 2);
+  } else if (pair && !drop && keptPath) joined = replaceAt<CabinetSpace>(joined, keptPath, () => pair);
   const next = withTree(r.cabinet, equalRow(r.cabinet, joined, path, kind));
   return typeof next === 'string' ? next : { ...r, cabinet: next };
 }

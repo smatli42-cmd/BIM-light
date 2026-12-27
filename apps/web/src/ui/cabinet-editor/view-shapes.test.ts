@@ -94,6 +94,21 @@ describe('velká kresba editoru skříně', () => {
     ]);
   });
 
+  it('nález koordinátora 2026-12-27 / kóty editoru: příčka uvnitř pole má kóty obou polovin', () => {
+    const { s, c, id, run } = mock();
+    const [a, b] = columnSpans(c());
+    run('cabinet.stepInside', { cabinetId: id, kind: 'divider', paths: [[0]] });
+    const now = columnSpans(c());
+    expect(now).toHaveLength(3);
+    expect(now[0]![1] - now[0]![0]).toBeCloseTo((a![1] - a![0] - 18) / 2);
+    expect(now[2]).toEqual(b);
+    // Příčka jen v horní polovině pole se kótuje také.
+    s.undo();
+    run('cabinet.stepInside', { cabinetId: id, kind: 'fixedShelf', paths: [[1]] });
+    run('cabinet.stepInside', { cabinetId: id, kind: 'divider', paths: [[1, 0]] });
+    expect(columnSpans(c())).toHaveLength(3);
+  });
+
   it.each([0, 90, 30])(
     `${P}: skříň natočená o %i° leží v půdorysu čelem dole a převod tam a zpět sedí`,
     (angle) => {

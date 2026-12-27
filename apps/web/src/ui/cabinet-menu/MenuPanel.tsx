@@ -11,7 +11,7 @@ import { menuCtx, type MenuCtx } from './ctx.ts';
 import { MenuTabs, Search, Title, ToolStrip } from './MenuHead.tsx';
 import { JobFields } from './job-fields.tsx';
 import { openGroup } from './open.ts';
-import { QuickBar } from './QuickBar.tsx';
+import { QuickBar, QuickPalette } from './QuickBar.tsx';
 import { Row } from './parts.tsx';
 import { PICK_PICS, pickName } from './selection.ts';
 import { SET_IDS, SetTab } from './SetTab.tsx';
@@ -94,6 +94,7 @@ export function MenuPanel(p: { s: Session; c: Cabinet; onParts?: () => void }) {
           {m.tab === 'pridat' ? <AddTab x={x} /> : <SetTab x={x} />}
         </div>
       </div>
+      <QuickPalette x={x} />
     </div>
   );
 }

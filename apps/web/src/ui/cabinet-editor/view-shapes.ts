@@ -21,6 +21,7 @@ import {
   type GridPath,
   type LocalBox,
   type Model,
+  type SpaceNode,
   type Vec2,
 } from '@bim-light/core';
 import type { Rect } from '../cabinet-panel/elevation.ts';
@@ -191,17 +192,21 @@ export function planShapes(
   return [...cut, ...railsInPlan(c, z, solids, m), ...legsInPlan(c, legs)];
 }
 
-/** Světlé šířky sloupců přihrádek zleva (řetěz kót pod skříní). */
+/**
+ * Světlé šířky sloupců přihrádek zleva (řetěz kót pod skříní) i s příčkami uvnitř polí. Z přihrádek nad sebou platí
+ * ta s nejvíc sloupci, při shodě spodní (řetěz je pod skříní).
+ */
 export function columnSpans(c: Cabinet): readonly (readonly [number, number])[] {
-  const root = spacesOf(c);
   const all = laidSpaces(c).spaces;
-  const span = (of: (p: GridPath) => boolean): [number, number] => {
-    const r = union(all.filter((x) => of(x.path)).map((x) => x.rect));
-    return [r.x0, r.x1];
+  const walk = (n: SpaceNode, at: GridPath): (readonly [number, number])[] => {
+    if (n.kind === 'panel') {
+      const r = all.find((x) => x.path.join() === at.join())?.rect;
+      return r ? [[r.x0, r.x1]] : [];
+    }
+    const kids = n.children.map((k, i) => walk(k as SpaceNode, [...at, i]));
+    return n.dir === 'cols' ? kids.flat() : kids.reduce((a, b) => (b.length >= a.length ? b : a));
   };
-  if (root.kind === 'split' && root.dir === 'cols')
-    return root.children.map((_, i) => span((p) => p[0] === i));
-  return all.length ? [span(() => true)] : [];
+  return walk(spacesOf(c), []);
 }
 
 /** Obálka kresby pohledu v mm: korpus (bez něj dílce), na čele i lišty dolištování. */

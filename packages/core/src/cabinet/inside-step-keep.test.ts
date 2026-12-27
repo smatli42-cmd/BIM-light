@@ -56,13 +56,13 @@ describe(`${P}: nic se tiše neztratí`, () => {
   it(`${P} 4: ubraná pevná police nechá police a tyče obou přihrádek`, () => {
     const s = cabinet({ shelves: 3 });
     s.tryStep('fixedShelf');
-    // Pevná nahradila prostřední nastavitelnou, nad ní a pod ní zbyla po jedné.
-    expect(s.panels().map((x) => x.shelves)).toEqual([1, 1]);
+    // Pevná žádnou nastavitelnou nenahradí: po ubrání by jedna chyběla (nález koordinátora 2026-12-27).
+    expect(s.panels().map((x) => x.shelves)).toEqual([2, 1]);
     s.tryStep('rail', false, [[1]]);
     const z = s.panels()[1]?.rails?.[0];
     expect(z).toBeDefined();
     s.tryStep('fixedShelf', true);
-    expect(s.panels().map((x) => [x.shelves, x.rails?.length])).toEqual([[2, 1]]);
+    expect(s.panels().map((x) => [x.shelves, x.rails?.length])).toEqual([[3, 1]]);
     expect(s.panels()[0]?.rails?.[0]?.z).toBeLessThan(1200);
   });
 

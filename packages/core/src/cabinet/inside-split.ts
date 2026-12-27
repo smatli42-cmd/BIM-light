@@ -45,10 +45,18 @@ const sizesOf = (clear: number, whole: number, t: number, first: boolean): (numb
 
 const railZ = (t: SpaceRail, r: GridRect) => (t.kind === 'pullout' ? r.z1 : (t.z ?? r.z1 - BELOW_TOP));
 
-/** Díly přihrádky nad sebou (shora): police podle výšky dílů, výsuvné dolů, tyče do dílu, ve kterém visí. */
-export function rowParts(sp: CabinetSpace, r: GridRect, parts: readonly GridRect[]): CabinetSpace[] {
+/**
+ * Díly přihrádky nad sebou (shora): police podle výšky dílů, výsuvné dolů, tyče do dílu, ve kterém visí.
+ * `keepAll` = pevná deska žádnou nastavitelnou polici nenahradí, takže ubrání vrátí stejný počet.
+ */
+export function rowParts(
+  sp: CabinetSpace,
+  r: GridRect,
+  parts: readonly GridRect[],
+  keepAll = false,
+): CabinetSpace[] {
   // Pevné desky nahradí tolik nastavitelných polic, zbytek se rozdělí mezi díly podle jejich výšky.
-  let left = Math.max(0, sp.shelves - (parts.length - 1));
+  let left = keepAll ? sp.shelves : Math.max(0, sp.shelves - (parts.length - 1));
   let height = parts.reduce((a, p) => a + p.z1 - p.z0, 0);
   const rails = sp.rails ?? [];
   return copies(sp, 'rows', parts.length).map((part, i) => {
@@ -121,8 +129,14 @@ export function divideRows(c: Cabinet, s: LaidSpace, z: number): Cabinet | strin
   return divided(c, s, 'rows', sizesOf(z - r.z0, r.z1 - r.z0, t, false), rowParts(s.panel, r, parts), parts);
 }
 
-/** n stejně vzdálených desek naráz. */
-export function divideEqual(c: Cabinet, s: LaidSpace, dir: SplitDir, n: number): Cabinet | string {
+/** n stejně vzdálených desek naráz; `keepAll` viz rowParts. */
+export function divideEqual(
+  c: Cabinet,
+  s: LaidSpace,
+  dir: SplitDir,
+  n: number,
+  keepAll = false,
+): Cabinet | string {
   const sizes = Array.from({ length: n + 1 }, () => null);
   const [r, t] = [s.rect, barThickness(c)];
   if (dir === 'cols') {
@@ -135,5 +149,5 @@ export function divideEqual(c: Cabinet, s: LaidSpace, dir: SplitDir, n: number):
     const z1 = r.z1 - i * (h + t);
     return { ...r, z0: z1 - h, z1 };
   });
-  return divided(c, s, dir, sizes, rowParts(s.panel, r, parts), parts);
+  return divided(c, s, dir, sizes, rowParts(s.panel, r, parts, keepAll), parts);
 }

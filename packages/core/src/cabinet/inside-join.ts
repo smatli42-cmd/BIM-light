@@ -1,12 +1,15 @@
 // Sloučit přihrádky na jedné přepážce (menu nábytku, Vnitřek › Sloučit – maketa schválená 26. 12. 2026): zmizí jen
-// kliknutá příčka nebo pevná police, ostatní zůstanou stát. Obsah má sloučená přihrádka po první z obou. Rozdíl
+// kliknutá příčka nebo pevná police, ostatní zůstanou stát. Obsah má sloučená přihrádka po první z obou, ale co
+// vzniklo rozdělením, se vrátí: pár dvířek z levých a pravých, police a zásuvky nad sebou se sečtou. Rozdíl
 // proti cabinet.mergeSpace, které zruší celé dělení i s ostatními deskami.
 import { replaceAt } from '../panel-grid/edit.ts';
 import type { GridPath, GridSplit } from '../panel-grid/types.ts';
 import { barOfBoard } from './double.ts';
 import { GONE } from './inside-shelves.ts';
+import { withContents } from './inside-merge.ts';
 import { withTree } from './inside-split.ts';
 import { relaxed, unlocked } from './placed-shelves.ts';
+import { pairOf } from './space-copies.ts';
 import { laidSpaces, placedOf, spaceKey, spacesOf, withPlaced } from './spaces.ts';
 import type { Board, Cabinet, CabinetSpace, SpaceNode } from './types.ts';
 
@@ -48,7 +51,31 @@ function replaced(c: Cabinet, n: Split, at: GridPath, i: number, count: 1 | 2, k
   return out;
 }
 
-/** Který z obou dílů při ubrání zůstane celý; chybí = Sloučit (obsah prvního, desky napříč se natáhnou). */
+interface How {
+  /** Který z obou dílů při ubrání zůstane celý; chybí = Sloučit (desky napříč se natáhnou). */
+  readonly keep?: Keep | undefined;
+  /** Klíče přihrádek, jejichž dvířka se spojila v pár (levá, pravá). */
+  pair?: readonly [string, string];
+}
+
+/** Jedna přihrádka ze dvou; null = obsah jen první z nich. */
+function together(
+  c: Cabinet,
+  [a, b]: readonly [SpaceNode, SpaceNode],
+  [aPath, bPath]: readonly [GridPath, GridPath],
+  dir: string,
+  how: How,
+): SpaceNode | null {
+  if (!isPanel(a) || !isPanel(b)) return null;
+  if (dir === 'cols') {
+    const pair = pairOf(a, b);
+    if (pair) how.pair = [spaceKey(aPath), spaceKey(bPath)];
+    return pair;
+  }
+  const rect = laidSpaces(c).spaces.find((s) => spaceKey(s.path) === spaceKey(bPath))?.rect;
+  return withContents(a, [], b, rect, true);
+}
+
 type Keep = 'first' | 'second';
 
 /**
@@ -60,19 +87,24 @@ function joined(
   pair: readonly [SpaceNode, SpaceNode],
   paths: readonly [GridPath, GridPath],
   dir: string,
-  keep?: Keep,
+  how: How,
 ): SpaceNode | null {
   const [a, b] = pair;
   if (!isPanel(a) && a.dir === dir) {
     const i = a.children.length - 1;
-    const kid = joined(c, [a.children[i] as SpaceNode, b], [[...paths[0], i], paths[1]], dir, keep);
+    const kid = joined(c, [a.children[i] as SpaceNode, b], [[...paths[0], i], paths[1]], dir, how);
     return kid && replaced(c, a as Split, paths[0], i, 1, kid);
   }
   if (!isPanel(b) && b.dir === dir) {
-    const kid = joined(c, [a, b.children[0] as SpaceNode], [paths[0], [...paths[1], 0]], dir, keep);
+    const kid = joined(c, [a, b.children[0] as SpaceNode], [paths[0], [...paths[1], 0]], dir, how);
     return kid && replaced(c, b as Split, paths[1], 0, 1, kid);
   }
-  if (keep) return keep === 'first' ? a : b;
+  if (how.keep) return how.keep === 'first' ? a : b;
+  const one = together(c, pair, paths, dir, how);
+  if (one) {
+    ORIGIN.set(one, a);
+    return one;
+  }
   if (isPanel(b)) return a;
   return isPanel(a) ? b : null;
 }
@@ -117,13 +149,16 @@ export function joinAt(c: Cabinet, path: GridPath, i: number, keep?: Keep): Join
     [...path, i],
     [...path, i + 1],
   ] as const;
-  const kid = joined(c, [nodeAt(before, sides[0]), nodeAt(before, sides[1])], sides, s.dir, keep);
+  const how: How = { keep };
+  const kid = joined(c, [nodeAt(before, sides[0]), nodeAt(before, sides[1])], sides, s.dir, how);
   if (!kid) return 'Na obou stranách jsou další desky napříč – nejdřív slouč přihrádky na jedné straně';
   const after = replaceAt<CabinetSpace>(before, path, () => replaced(c, s, path, i, 2, kid));
   const map = moves(before, after);
   const moved = (gen: string): string | null => {
     const m = GEN.exec(gen);
     if (!m) return gen;
+    const left = how.pair && how.pair[1] === m[2] && m[1] === 'front' && map.get(how.pair[0]);
+    if (left) return `front:${spaceKey(left)}:1`;
     const to = map.get(m[2] as string);
     if (!to) return null;
     // Desky téhož dělení za zrušenou mají číslo o jedno menší.
