@@ -111,4 +111,18 @@ describe('STAV-zakryvani-pudorys 14: posuvné dveře', () => {
     expect(of(own, /^kolejnice /).length).toBeGreaterThan(0);
     expect(of(seen, /^kolejnice /)).toEqual([]);
   });
+
+  it('STAV-zakryvani-pudorys 14 / schovaná kolejnice horní skříně se nekreslí jako její ostatní schované dílce', () => {
+    const x = buildSample(SLIDING_DOORS_SCENE, sequentialIds());
+    const plan = must(Object.values(x.views)[0]);
+    const style = must(Object.values(x.display.styles).find((s) => s.name === 'Nábytek'));
+    const view = { ...plan, styleId: style.id };
+    const model = { ...x, views: { ...x.views, [view.id]: view } };
+    const high = (id: string) => (x.cabinets[id]?.elevation ?? 0) >= 1000;
+    const rails = (list: readonly Primitive[]) =>
+      list.filter((p) => p.source.role.startsWith('kolejnice ')).map((p) => p.source.elementId ?? '');
+    const own = rails(drawCabinets(model, view));
+    expect(own.some(high)).toBe(true);
+    expect(rails(drawView(model, view.id).primitives)).toEqual(own.filter((id) => !high(id)));
+  });
 });

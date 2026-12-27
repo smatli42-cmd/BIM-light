@@ -2,7 +2,7 @@
 
 Zadání uživatele 26. 12. 2026 (schváleno slovy „Ano, postavit“): nižší části nábytku má v půdorysu skrýt vyšší kus;
 v Revitu to obcházel neviditelnou modelovou čárou. Ukázka `?ukazka=zakryvani-pudorys`, nápověda
-`docs/napoveda/prvky/zakryvani-nabytku.md`. Náhled `nahledy/zakryvani-pudorys`, **čeká na schválení**.
+`docs/napoveda/prvky/zakryvani-nabytku.md`. **Schváleno uživatelem 27. 12. 2026** („Schvaluji zakrývání“).
 
 ## Akceptační list
 
@@ -50,7 +50,7 @@ sklo nezakrývá; stejná výška a dotyk nic; natočené kusy skutečným tvare
 Židle s vlastní značkou (160 z 200 kusů, i s výplní): posun jedné židle přidá asi 1,7× tolik co bez značek. První
 výpočet je asi 6× delší a opakuje se po změně typu nebo materiálu.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code (potvrzeno, schváleno 27. 12. 2026)
 
 1. **Praxe.** Revit pořadí mezi rodinami spolehlivě neřeší (jen u čar a výplní uvnitř rodiny), odtud obcházky;
    Archicad má ruční pořadí kreslení (14 úrovní, *Bring to front*). Automatika podle výšky + ruční výjimka pokrývá obojí.
@@ -74,8 +74,9 @@ výpočet je asi 6× delší a opakuje se po změně typu nebo materiálu.
     jinak obalem všech čar. Vůči rovině řezu se neposuzuje a pod vyšším kusem zmizí i její text. S touto
     volbou se kreslí v pořadí nábytku, tedy i pod stěnami; přes ně jde jen *Vždy navrchu*.
 13. **Skříň a pracovní deska typ nemají**, proto u nich *Podle typu* není.
-14. **Posuvné dveře:** osy kolejí a šipky posunu jsou značka otevírání, nezakrývají se. Kolejnice je díl skříně a vyšší
-    kus ji zakryje.
+14. **Posuvné dveře:** osy kolejí a šipky posunu jsou značka otevírání, nezakrývají se. Kolejnice je díl skříně: vyšší
+    kus ji zakryje a u horní skříně se nekreslí, stejně jako ostatní schované dílce. (Doplněno při připojení na
+    posuvné dveře.)
 
 ## Zbývá
 

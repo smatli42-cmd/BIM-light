@@ -37,7 +37,7 @@ const lengthOf = (points: readonly { x: number; y: number }[], closed: boolean) 
     return q ? s + Math.hypot(q.x - p.x, q.y - p.y) : s;
   }, 0);
 
-/** Zakrytá hrana uvnitř kusu (dno pod stropem skříně, noha pod deskou) je už čárkovaná. */
+/** Zakrytá hrana uvnitř kusu (dno pod stropem skříně, noha pod deskou, dolní kolejnice) je už čárkovaná. */
 function innerHidden(p: DrawnPiece): (l: Line) => boolean {
   const same = (a: Stroke | undefined, b: Stroke) => !!a && a.lineType === b.lineType && a.pen === b.pen;
   const own = p.g.item('cabinet.hidden')?.stroke;
@@ -47,6 +47,7 @@ function innerHidden(p: DrawnPiece): (l: Line) => boolean {
   return (l) =>
     !p.symbol &&
     (l.source.role === 'předmět hidden' ||
+      l.source.role.startsWith('kolejnice ') ||
       (!l.source.role.startsWith('předmět') && !seen && same(own, l.stroke)));
 }
 
