@@ -74,7 +74,7 @@ export function PieceCutFields(o: { s: Session; sec: SectionData; name: string; 
         {o.name} {c.from} (mm)
         {c.input}
       </label>
-      <div class="ib-inline">
+      <div class="piece-cut-dir">
         {c.lookText}
         {c.flip}
       </div>

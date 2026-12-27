@@ -205,3 +205,11 @@
 .cut-controls input {
   width: 9rem;
 }
+
+/* Směr řezu kusu a tlačítko, které ho otočí. */
+.piece-cut-dir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}

@@ -8,6 +8,7 @@ import type { Session } from '../session/session.ts';
 import { card } from './hover-card-data.ts';
 import { Icon } from './icons/Icon.tsx';
 import { selectionAvoid } from './hover-avoid.ts';
+import { cutCard } from './piece-drawing/cut-card.ts';
 import { useKeepInside } from './keep-inside.ts';
 
 /** Jak dlouho musí kurzor stát nad prvkem, než se karta ukáže (ms). */
@@ -61,7 +62,7 @@ export function ElementCard({ s, id, at, order }: CardProps) {
   const ref = useKeepInside<HTMLDivElement>(at, { x: 18, y: 18 }, selectionAvoid(s));
   const info = elementInfo(s.model, id);
   if (!info) return null;
-  const c = card(info);
+  const c = cutCard(s.model, id) ?? card(info);
   return (
     <div
       ref={ref}

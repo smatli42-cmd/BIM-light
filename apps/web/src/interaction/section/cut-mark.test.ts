@@ -1,6 +1,7 @@
 // Značka řezu ve výkresu kusu myší (připomínka uživatele 2026-12-27: „nemůžu nastavit, kde řez bude“; scéna rez-nabytku).
 import { drawPieceCuts, pieceSections, type PieceViewSide } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
+import { cutCard } from '../../ui/piece-drawing/cut-card.ts';
 import { driveSection, sampleSession } from '../../testing/section-driver.ts';
 
 const P = 'připomínka uživatele 2026-12-27 / výkres kusu 4';
@@ -138,6 +139,20 @@ describe('připomínka uživatele 2026-12-27: „ve výkresu kusu nejde kliknout
       return states > before;
     };
     expect([line, line, arrow, arrow].map(redrawn)).toEqual([true, false, true, false]);
+  });
+
+  it(`${Q}: karta značky řekne název řezu, směr a co udělá klik, šipka a tah`, () => {
+    const { s, cut } = marks('rez-nabytku', 'front');
+    expect(cutCard(s.model, cut().id)).toMatchObject({
+      title: 'Řez A',
+      sub: cut().name,
+      head: 'pohled doleva',
+      rows: [
+        ['Klik', 'vybere řez'],
+        ['Klik na šipku', 'otočí na pohled doprava'],
+        ['Tah', 'posune řez'],
+      ],
+    });
   });
 
   it(`${Q}: jde i o 8 px vedle a při vypnutém „Co jde vybrat“`, () => {
