@@ -34,7 +34,8 @@ export const CEILING_ISLAND: Sample = {
   description:
     'Ostrůvek podle náčrtu: čtverec 1 200 × 1 200 s poloměrem rohu 250, dole širší deska, nad ní užší krček a na ' +
     'přesahu LED pásek dokola. Vlevo visí pod podhledem, vpravo přímo pod holým stropem. Vyber ho za hranu a změň ' +
-    'poloměr rohu nebo šířku kaslíku; řez A vede ostrůvkem pod podhledem, řez B tím pod stropem.',
+    'poloměr rohu nebo šířku kaslíku; řez A vede ostrůvkem pod podhledem, řez B tím pod stropem. ' +
+    'Tvar z místnosti ukáže Obsah › 3D › „Ostrůvky zespodu“.',
   kind: 'scena',
   date: '2026-12-27',
   build(c) {
@@ -61,5 +62,13 @@ export const CEILING_ISLAND: Sample = {
     if (led) c.run('ceilingEdgeType.update', { edgeTypeId: led.id, width: 150 });
     sectionAt(c, 1800);
     sectionAt(c, 5400);
+    // Z místnosti vzhůru: oba ostrůvky, krčky i mezera nad přesahem desky.
+    c.run('view3d.create', {
+      name: 'Ostrůvky zespodu',
+      camera: {
+        ...{ projection: 'perspective', focalLength: 18, aspect: 1.5 },
+        ...{ position: { x: 150, y: 250, z: 1250 }, target: { x: 2900, y: 2500, z: 2150 } },
+      },
+    });
   },
 };

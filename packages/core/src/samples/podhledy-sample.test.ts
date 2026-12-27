@@ -72,5 +72,8 @@ describe('navrh-podhledy P1, P2: ukázky', () => {
     for (const x of list) expect(Math.abs(x.ledLength - around)).toBeLessThan(10);
     expect(list.flatMap((x) => x.issues.map((i) => i.message))).toEqual([]);
     expect(list.map((x) => x.edges.find((e) => e.type.kind === 'led')?.height)).toEqual([300, 450]);
+    // 3D pohled zespodu: oko v místnosti pod deskou ostrůvku, míří vzhůru.
+    const from = Object.values(m.views3d).find((v) => v.name === 'Ostrůvky zespodu')?.camera;
+    expect(from && from.position.z < 2350 && from.target.z > from.position.z).toBe(true);
   });
 });
