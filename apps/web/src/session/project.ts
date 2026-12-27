@@ -1,6 +1,7 @@
 // Stav otevřeného projektu (sekce 17): soubor, neuložené změny (hvězdička), ukázka a průběžné ukládání do
 // prohlížeče s krátkým zpožděním po změně (ne při každém tahu myší – tah je náhled, model se mění až příkazem).
 import type { FileRef, IntegrityIssue, Model, ProjectArchive } from '@bim-light/core';
+import { versionsMenu } from './backup-ui.ts';
 import type { Session } from './session.ts';
 
 /** Zpoždění průběžného uložení po poslední změně (ms). */
@@ -111,7 +112,7 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
       st.failed = true;
       s.toast(
         r.quota
-          ? 'V prohlížeči dochází místo, průběžné ukládání se zastavilo. Uložte projekt do souboru, nebo ukliďte staré verze (Soubor › Verze v prohlížeči).'
+          ? `V prohlížeči dochází místo, průběžné ukládání se zastavilo. Uložte projekt do souboru, nebo ukliďte staré verze (${versionsMenu()}).`
           : `${r.error}. Uložte projekt do souboru.`,
         'bad',
       );

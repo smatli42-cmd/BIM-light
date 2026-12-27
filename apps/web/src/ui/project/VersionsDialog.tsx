@@ -8,7 +8,7 @@ import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { cleanupVersions, restoreVersion, versionTime } from './actions.ts';
 
-const KIND: Record<VersionKind, string> = {
+export const KIND: Record<VersionKind, string> = {
   auto: 'průběžná',
   manual: 'ruční uložení',
   original: 'před převodem na novou verzi',

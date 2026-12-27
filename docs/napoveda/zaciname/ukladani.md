@@ -4,9 +4,28 @@ nazev: Ukládání, kopie a import zobrazení
 oddil: Začínáme
 poradi: 22
 ---
-Projekt se ukládá dvakrát: **do souboru** `.bim` (Soubor › Uložit, Ctrl+S) a průběžně **do prohlížeče**
-(po každé změně, bez ptaní). Z prohlížeče se projekt nabídne k obnově po pádu a najdeš ho v Soubor ›
-Poslední projekty; starší verze jsou v Soubor › Verze v prohlížeči.
+Projekt se ukládá dvakrát: **do souboru** `.bim` (ikona **Uložit** vedle názvu projektu, Ctrl+S) a průběžně
+**do prohlížeče** (po každé změně, bez ptaní). Tečka na ikoně = neuložené změny. Na místo a název se program zeptá
+jen poprvé. Z prohlížeče se projekt nabídne k obnově po pádu a najdeš ho v Soubor › Poslední projekty.
+
+## Zálohy na disku
+
+Každé Uložit, které soubor mění, nejdřív uloží jeho předchozí verzi do **složky záloh**: „Dům.0001.bim“,
+„Dům.0002.bim“… Vzor je Revit. Drží se posledních 10, nejstarší se maže sama.
+
+1. Po prvním uložení klikni pod ikonou na **Vybrat složku…**. Vybírá se jednou pro všechny projekty, každý v ní dostane
+   vlastní podsložku („Dům – zálohy“). Celé Dokumenty, Plochu ani Stažené soubory prohlížeč nepovolí, založ v nich
+   vlastní složku.
+2. Po novém spuštění se prohlížeč při prvním Uložit zeptá na povolení. Zvol **Povolit při každé návštěvě** a příště už
+   se neptá.
+3. Počet záloh a složku změníš v **Nastavení › Zálohy…** (0 = vypnuto). Menší počet platí od dalšího uložení.
+
+Když složka chybí nebo do ní nejde psát, projekt se uloží i tak a starší verze zůstanou v prohlížeči. Program to
+jednou oznámí. Firefox a Safari do složek psát neumí, tam jsou zálohy jen v prohlížeči.
+
+**Návrat ke starší verzi:** Soubor › **Zálohy…** ukáže zálohy z disku i verze z prohlížeče, nejnovější nahoře.
+**Obnovit** otevře starší stav téhož projektu. Soubor se změní až dalším Uložit a jeho dosavadní obsah se tím také
+zazálohuje, takže se můžeš vrátit zpátky. Zálohu neotvírej přes Otevřít…, otevřela by se jako samostatná kopie.
 
 ## Když by se práce mohla ztratit
 
@@ -15,9 +34,9 @@ Poslední projekty; starší verze jsou v Soubor › Verze v prohlížeči.
 - **Projekt je otevřený ve druhé kartě:** druhá karta pracuje v **samostatné kopii** a nahoře to připomíná pruh.
   Uložit pak založí nový soubor, první karta i původní soubor zůstanou beze změny.
 - **V prohlížeči je neuložená práce** (třeba po pádu) a otevíráš její soubor: program se zeptá, zda otevřít práci, nebo
-  soubor. Zvolíš-li soubor, práce zůstane v Soubor › Verze v prohlížeči.
-- **Soubor je ze starší verze programu:** při prvním Uložit se jeho původní podoba stáhne do Stažených souborů jako
-  „Dům – před převodem (formát 186).bim“, teprve pak se soubor přepíše.
+  soubor. Zvolíš-li soubor, práce zůstane v Soubor › Zálohy.
+- **Soubor je ze starší verze programu:** při prvním Uložit se jeho původní podoba uloží do složky záloh (bez ní do
+  Stažených souborů) jako „Dům – před převodem (formát 186).bim“, teprve pak se soubor přepíše. Tahle záloha se nemaže.
 - **Soubor je z novější verze programu:** neotevře se a Uložit ho nepřepíše. Otevři ho v novější verzi.
 
 ## Kopie souboru

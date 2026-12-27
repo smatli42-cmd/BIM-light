@@ -20,6 +20,9 @@ import { IconButton } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
+import { flag } from '../../flags.ts';
+import { SaveButton } from '../project/SaveButton.tsx';
+import { BackupSettingsItem } from '../project/BackupSettingsDialog.tsx';
 import { ProjectMenu } from '../project/ProjectMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
@@ -111,6 +114,7 @@ function ProgramItems({ s, close }: { s: Session; close: () => void }) {
   return (
     <>
       <MenuHead>Program</MenuHead>
+      <BackupSettingsItem s={s} close={close} />
       <MenuItem
         testid="theme-toggle"
         icon={dark ? 'sun' : 'moon'}
@@ -219,6 +223,7 @@ export function TopBar({ s }: { s: Session }) {
       </span>
       <ReleaseMark />
       <ProjectMenu s={s} />
+      {flag('zalohy') && <SaveButton s={s} />}
       <span class="project" data-testid="project-title" title={projectHint(s)}>
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}

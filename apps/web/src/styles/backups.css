@@ -1,0 +1,59 @@
+/* Ikona Uložit s tečkou neuložených změn, nabídka složky záloh pod ní a okna záloh (ui/project/). */
+.appbar > .save-box {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+.save-dot {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+}
+.save-offer {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  z-index: var(--z-dropdown);
+  width: 34rem;
+  max-width: 90vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  white-space: normal;
+}
+.save-offer p {
+  margin: 0;
+}
+.save-offer .btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.panel .backup-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.8rem;
+}
+.backup-row > :first-child:not(.backup-wide) {
+  flex: 0 0 15rem;
+}
+.backup-row > strong,
+.backup-wide {
+  flex: 1;
+  min-width: 0;
+}
+.panel .backup-row input[type='number'] {
+  width: 7rem;
+  flex: none;
+}

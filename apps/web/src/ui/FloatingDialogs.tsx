@@ -21,6 +21,8 @@ import { LibraryDialog } from './library/LibraryDialog.tsx';
 import { AddDialog } from './site/AddDialog.tsx';
 import { CheckDialog } from './site/CheckDialog.tsx';
 import { LimitsDialog } from './site/LimitsDialog.tsx';
+import { BackupsDialog } from './project/BackupsDialog.tsx';
+import { BackupSettingsDialog } from './project/BackupSettingsDialog.tsx';
 import { TerrainDialog } from './terrain/TerrainDialog.tsx';
 
 export function FloatingDialogs({ s }: { s: Session }) {
@@ -71,6 +73,10 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Export PDF" floating>
         <PdfExportDialog s={s} />
+      </Guard>
+      <Guard name="Zálohy" floating>
+        <BackupsDialog s={s} />
+        <BackupSettingsDialog s={s} />
       </Guard>
       <Guard name="Otázka" floating>
         <ChoiceDialog s={s} />

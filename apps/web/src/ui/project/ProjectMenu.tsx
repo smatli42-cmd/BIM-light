@@ -7,6 +7,8 @@ import { browserArchive } from '../../platform/project-platform.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { openFile, openRecent, removeProject, saveFile, versionTime } from './actions.ts';
+import { flag } from '../../flags.ts';
+import { openBackupWindow } from '../../session/backup-ui.ts';
 import { VersionsDialog } from './VersionsDialog.tsx';
 import { NewProjectDialog } from '../templates/NewProjectDialog.tsx';
 import { SaveTemplateDialog } from '../templates/SaveTemplateDialog.tsx';
@@ -110,7 +112,9 @@ export function ProjectMenu({ s }: { s: Session }) {
           {item('project-save', 'Uložit', () => void saveFile(s), 'Ctrl+S')}
           {item('project-save-as', 'Uložit jako…', () => void saveFile(s, true), 'Ctrl+Shift+S')}
           <MenuSep />
-          {item('project-versions', 'Verze v prohlížeči…', () => setVersions(true))}
+          {flag('zalohy')
+            ? item('project-backups', 'Zálohy…', () => openBackupWindow(s, 'list'))
+            : item('project-versions', 'Verze v prohlížeči…', () => setVersions(true))}
           <MenuSep />
           {item('template-save-as', 'Uložit jako šablonu…', () => setDialog('save-template'))}
           {item('templates', 'Šablony…', () => setDialog('templates'))}

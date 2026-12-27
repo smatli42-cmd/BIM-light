@@ -226,7 +226,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   redo: ['soubor', 'Lišta A – Znovu'],
   'new-file': ['soubor', 'Okno AI – nový rozhovor'],
   open: ['soubor', UNUSED],
-  save: ['soubor', UNUSED],
+  save: ['soubor', 'Lišta A – Uložit'],
   export: ['soubor', UNUSED],
   help: ['soubor', 'Lišta A – průvodní lekce'],
   book: ['soubor', "Lišta F' – Nápověda"],

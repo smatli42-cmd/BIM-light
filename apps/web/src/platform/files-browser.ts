@@ -1,14 +1,19 @@
 // Soubor projektu v prohlížeči (sekce 17, rozhraní ProjectFiles z jádra). Chrome / Edge: File System Access API
 // (soubor se přepíše na místě; createWritable zapisuje do dočasného souboru a nahradí ho až při zavření).
 // Jinde: výběr souboru <input type=file> a stažení. Odkaz na soubor se pamatuje v IndexedDB (Poslední projekty).
-import { PROJECT_EXTENSION, type FileRef, type ProjectFiles } from '@bim-light/core';
+import { PROJECT_EXTENSION, type FileRef, type KeepOld, type ProjectFiles } from '@bim-light/core';
+import type { DirHandle } from './backup-folder.ts';
 import { STORES, tx } from './idb.ts';
 
 export interface Handle {
   readonly name: string;
   getFile(): Promise<File>;
   isSameEntry?(o: Handle): Promise<boolean>;
-  createWritable(): Promise<{ write(t: string): Promise<void>; close(): Promise<void> }>;
+  createWritable(): Promise<{
+    write(t: string): Promise<void>;
+    close(): Promise<void>;
+    abort?(): Promise<void>;
+  }>;
   queryPermission?(o: { mode: 'readwrite' }): Promise<PermissionState>;
   requestPermission?(o: { mode: 'readwrite' }): Promise<PermissionState>;
 }
@@ -22,6 +27,7 @@ const TYPES = [{ description: 'Projekt BIM-light', accept: { 'application/json':
 export interface Pickers {
   showOpenFilePicker?(o: unknown): Promise<Handle[]>;
   showSaveFilePicker?(o: unknown): Promise<Handle>;
+  showDirectoryPicker?(o: unknown): Promise<DirHandle>;
 }
 export const pickers = () => window as unknown as Pickers;
 
@@ -79,35 +85,37 @@ async function readHandle(h: Handle): Promise<string | undefined> {
 export async function writeHandle(h: Handle, text: string) {
   await allowWrite(h);
   const w = await h.createWritable();
-  await w.write(text);
-  await w.close();
+  try {
+    await w.write(text);
+    await w.close();
+  } catch (e) {
+    // Nedopsaný dočasný soubor se zahodí, původní zůstane.
+    await w.abort?.().catch(() => undefined);
+    throw e;
+  }
 }
 
 /** Soubor otevřeného projektu před dialogem Uložit jako; co nejde přečíst bez dotazu, se přeskočí. */
 async function contentOf(ref?: FileRef) {
   const handle = (ref as BrowserFileRef | undefined)?.handle;
-  const text = await handle?.getFile().then(
-    (f) => f.text(),
-    () => undefined,
-  );
-  return handle && text ? { handle, text } : undefined;
+  const file = await handle?.getFile().catch(() => undefined);
+  const text = await file?.text().catch(() => undefined);
+  return handle && file && text ? { handle, text, at: new Date(file.lastModified) } : undefined;
 }
+
+const modified = async (h: Handle) => new Date((await h.getFile()).lastModified);
 
 /**
  * Dá `keep` obsah souboru vybraného v Uložit jako. Chrome ho při výběru vyprázdní: u souboru otevřeného projektu se
  * vezme obsah přečtený předem, a když `keep` přepsání zastaví, vrátí se zpátky.
  */
-async function keepOld(
-  h: Handle,
-  before: { handle: Handle; text: string } | undefined,
-  keep: (name: string, old: string) => Promise<void>,
-) {
+async function keepOld(h: Handle, before: Awaited<ReturnType<typeof contentOf>>, keep: KeepOld) {
   const now = await readHandle(h);
   const emptied = !now && before && (await h.isSameEntry?.(before.handle)) ? before.text : undefined;
   const old = now || emptied;
   if (!old) return;
   try {
-    await keep(h.name, old);
+    await keep(h.name, old, now ? await modified(h) : before?.at);
   } catch (e) {
     if (emptied) await writeHandle(h, emptied);
     throw e;
@@ -133,6 +141,10 @@ export const browserFiles: ProjectFiles = {
   async read(ref) {
     const h = (ref as BrowserFileRef).handle;
     return h && readHandle(h);
+  },
+  async savedAt(ref) {
+    const h = (ref as BrowserFileRef).handle;
+    return h && modified(h);
   },
   async save(ref, text) {
     const h = (ref as BrowserFileRef).handle;

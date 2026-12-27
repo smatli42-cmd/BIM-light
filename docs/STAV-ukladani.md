@@ -95,9 +95,35 @@ Zadání: sekce 17 a 17a v `rozhodnuti-platforma-ui-vystupy.md`, základy 13 a 3
     čitelná verze s upozorněním a novější se neuklidí.
 25. **Most k AI** převede soubor staršího formátu jen s `overwrite: true` a původní nechá vedle.
 
+### Ikona Uložit a zálohy na disku (2026-12-28, přepínač `zalohy`)
+
+Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy několika verzí zpět jako v Revitu.
+
+26. **Pořadí:** záloha předchozího obsahu → ověření přečtením → zápis souboru → úklid nejstarší zálohy. Nezměněný obsah
+    a opakovaný pokus po spadlém zápisu další zálohu nedělají, takže nevytlačí starší.
+27. **Jedna složka pro všechny projekty**, ne složka projektu: vybírá se jednou a povoluje se jedna. V ní „Dům – zálohy“
+    podle názvu souboru; přípona chrání případnou vlastní složku uživatele „Dům“.
+28. **Vlastnictví:** v podsložce je seznam `bim-light-zalohy.json` s GlobalId projektu a otisky záloh. Maže se jen soubor
+    ze seznamu, jehož obsah souhlasí s otiskem. Podsložka jiného projektu nebo bez seznamu se nepoužije, založí se „(2)“.
+    Uložit jako pod jiným názvem má vlastní podsložku a vlastní počet; v okně Zálohy jsou obě.
+29. **Selhání zálohy uložení nezastaví.** Oznámí se jednou, znovu až po další povedené záloze nebo novém spuštění.
+    Odmítnuté povolení se do obnovení stránky znovu nežádá, jen z Nastavení.
+30. **Záloha před převodem** jde do složky záloh, do počtu se nepočítá a nemaže se. Bez složky zůstává stažení (bod 23);
+    kopie mezi verzemi v prohlížeči zůstává vždy.
+31. **Nastavení** (Nastavení › Zálohy…) platí pro všechny projekty a leží v databázi projektů, takže ho Obnovit rozhraní
+    nesmaže a bezpečný režim nezmění. Nabídka složky po „Teď ne“ se vrátí po týdnu.
+32. **Obnovit** zálohu z disku ji otevře s klíčem a souborem otevřeného projektu, ať se soubor zálohy jmenuje jakkoli.
+    Záloha otevřená přes Otevřít… je dál samostatná kopie (jako v Revitu), aby Uložit nepřepsalo projekt.
+33. **Čas zálohy** = kdy byl zálohovaný stav uložený (čas souboru), ne kdy vznikla záloha.
+34. **Povolení v Chrome:** platí do zavření poslední karty programu. Pak se při prvním Uložit zeptá a nabídne „Povolit při
+    každé návštěvě“; dotaz vypisuje soubor i složku najednou. Když se neobnoví obojí, ptá se na soubor a na složku zvlášť;
+    nestihne-li se druhý dotaz do několika sekund po kliku, záloha se udělá až při dalším Uložit.
+35. Uložit a zálohy nejsou příkazy modelu ani nemají ukázku (jako bod 13). Rozhraní složky (`BackupPlace`, `BackupDir`)
+    je v jádru, desktop dodá vlastní.
+
 ## Otevřené
 
-- Desktop (Tauri): volba složky projektu a složky záloh (OneDrive), automatická záloha v intervalu (výchozí 10 min,
+- Desktop (Tauri): složka záloh přes rozhraní z bodu 35, automatická záloha v intervalu (výchozí 10 min,
   posledních 20), datované verze jako soubory vedle projektu.
 - Trvalý přístup k souboru po obnovení stránky: Chrome se při prvním Ctrl+S zeptá na povolení zápisu (odkaz na soubor
   je uložený); „Povolit při každé návštěvě“ je volba prohlížeče.

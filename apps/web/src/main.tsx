@@ -8,6 +8,7 @@ import { watchFields } from './keys/field.ts';
 import { beginStart, startFinished } from './platform/safe-start.ts';
 import './styles/fonts.css';
 import './styles/safe.css';
+import './styles/backups.css';
 import './styles/theme.css';
 import './styles/layout.css';
 import './styles/appbar.css';
