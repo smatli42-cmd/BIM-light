@@ -29,6 +29,19 @@ async function selectOven(page: Page) {
   return oven;
 }
 
+/** Vnitřek skříňky, ve které stojí spotřebič šablony: cesta přihrádky a čela všech přihrádek shora. */
+const hostOf = (page: Page, template: string) =>
+  page.evaluate((t) => {
+    const m = window.__bim!.model();
+    const it = Object.values(m.items).find(
+      (x) => (m.itemTypes[x.typeId]?.source as { template?: string })?.template === t,
+    );
+    if (it?.mount?.kind !== 'slot') return null;
+    const n = m.cabinets[it.mount.cabinetId]?.spaces;
+    const rows = n?.kind === 'split' ? n.children : n ? [n] : [];
+    return { path: it.mount.path, fronts: rows.map((x) => (x.kind === 'panel' ? x.front : 'split')) };
+  }, template);
+
 test('STAV-nabytek-spotrebice S1 7, S2 3: info box trouby – skříň, hláška niky, uvolnění z přihrádky', async ({
   page,
 }) => {
@@ -61,15 +74,8 @@ test('STAV-nabytek-spotrebice P1, P2: Duplikovat typ dá kusu T2; mikrovlnka kli
   const at = await page.evaluate(() => window.__bim!.toPage(2436, 2600));
   await page.mouse.move(at.x, at.y);
   await page.mouse.click(at.x, at.y);
-  const hosted = () =>
-    page.evaluate(() => {
-      const m = window.__bim!.model();
-      const it = Object.values(m.items).find(
-        (x) => (m.itemTypes[x.typeId]?.source as { template?: string })?.template === 'microwave',
-      );
-      return it?.mount?.kind === 'slot' ? it.mount.path : null;
-    });
-  await expect.poll(hosted).toEqual([]);
+  // Skříňka se spotřebiči přizpůsobí (navrh-linka-spotrebice 3): nahoře nika, pod ní zásuvka.
+  await expect.poll(() => hostOf(page, 'microwave')).toEqual({ path: [0], fronts: ['none', 'drawers'] });
 });
 
 test('STAV-nabytek-spotrebice E1, E3: trouba vložená do přihrádky v editoru je vidět v kresbě editoru', async ({
@@ -98,13 +104,15 @@ test('STAV-nabytek-spotrebice E1, E3: trouba vložená do přihrádky v editoru 
   // Tělo, čelo, ovládací pás a madlo trouby přibudou do kresby čela editoru.
   await expect.poll(count).toBeGreaterThan(before + 3);
   await expect(page.getByTestId('space-appliance')).toContainText('T1');
+  // Prázdná spodní skříňka dostala niku a pod ni zásuvku (navrh-linka-spotrebice 3).
+  expect(await hostOf(page, 'oven')).toEqual({ path: [0], fronts: ['none', 'drawers'] });
   // Klik jinam a zpět na troubu: vybere její přihrádku a ukáže panel Spotřebič.
   const box = (await main.boundingBox())!;
   await page.mouse.click(box.x + 10, box.y + box.height - 10);
   const pic = page.getByTestId('cab-editor-pic');
   await expect(pic).toHaveAttribute('data-picked', '[]');
   await page.mouse.click(mid.x, mid.y);
-  await expect(pic).toHaveAttribute('data-picked', '[[]]');
+  await expect(pic).toHaveAttribute('data-picked', '[[0]]');
   await addGroup(page, 'vestavby');
   await expect(page.getByTestId('space-appliance')).toContainText('T1');
 });
