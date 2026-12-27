@@ -2,20 +2,22 @@
 // s otevřeným pohledem uvnitř ho pojmenuje. Hlavní skupiny drží nahoře při posunu.
 import type { ComponentChildren } from 'preact';
 import { pieceDrawingName } from '@bim-light/core';
-import { RenameInput } from '../content/RenameInput.tsx';
+import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { groupDrag } from './folder-drag.ts';
 import { folderMenu, nearOf, type Near } from './folder-menu.ts';
-import { canPick, type ListCtx } from './list-ctx.ts';
+import { bulkOn, canPick, type ListCtx } from './list-ctx.ts';
 import { countTitle, isOpen, setOpen } from './list-state.ts';
-import { Marked, Row } from './Row.tsx';
+import { Marked, Remove, Row } from './Row.tsx';
 import { pieceMenu } from './row-menu.ts';
 import { allItems, plural, rowAt, type ListGroup } from './types.ts';
 
 /** Zaškrtnutí celé skupiny při výběru víc řádků. */
 function GroupCheck({ c, g }: { c: ListCtx; g: ListGroup }) {
   const items = allItems(g).filter(canPick);
-  if (!c.picking || !items.length) return null;
+  if (!c.picking) return null;
+  // Prázdná složka a skupiny prvků vybrat nejdou, místo drží zarovnání.
+  if (!items.length) return bulkOn() ? <span class="cl-check" /> : null;
   const n = items.filter((x) => c.picking?.ids.has(x.id)).length;
   const all = n === items.length;
   return (
@@ -43,7 +45,7 @@ function GroupMenu({ c, g, near }: Pick<GroupProps, 'c' | 'g' | 'near'>) {
   if (!g.drawingId && !g.folder) return <span class="cl-more" />;
   const open = (anchor: HTMLElement) =>
     c.openMenu(anchor, g.title, (submenu) => {
-      const m = { s: c.s, tab: c.tab, submenu, rename: c.setRenaming };
+      const m = { s: c.s, tab: c.tab, submenu, rename: c.setRenaming, opened: c.org?.opened };
       return g.drawingId ? pieceMenu(m, g, g.drawingId) : folderMenu(c.s, g, near ?? {}, c.setRenaming);
     });
   return (
@@ -95,6 +97,17 @@ function RenameGroup({ c, g, depth }: { c: ListCtx; g: ListGroup; depth: number 
   );
 }
 
+/** Kus v Organizátoru: klik ho vybere celý, dvojklik nebo F2 přejmenuje, jako v dřívějším seznamu. */
+const renameKeys = (c: ListCtx, g: ListGroup) => ({
+  title: `${g.title}\nKlik vybere celý kus, táhni na výkres, dvojklik nebo F2 přejmenuje`,
+  onDblClick: () => c.setRenaming(g.key),
+  onKeyDown: (e: KeyboardEvent) => {
+    if (!isRenameKey(e)) return;
+    e.preventDefault();
+    c.setRenaming(g.key);
+  },
+});
+
 export function Group({ c, g, depth = 0, action, near }: GroupProps) {
   const { s } = c;
   const style = { '--cl-depth': depth };
@@ -107,15 +120,25 @@ export function Group({ c, g, depth = 0, action, near }: GroupProps) {
     <section
       class={depth ? 'cl-group sub' : 'cl-group'}
       data-testid={`cl-group-${g.key}`}
+      data-folder={g.folder}
       {...(c.drag && groupDrag(c.drag, g))}
     >
-      <div class="cl-head" style={style} draggable={!!c.drag && !!g.folder}>
+      <div
+        class="cl-head"
+        style={style}
+        draggable={(!!c.drag && !!g.folder) || (!!c.org && !!g.drawingId)}
+        data-piece={g.drawingId && g.key}
+      >
         <GroupCheck c={c} g={g} />
         <button
           class="cl-toggle"
           data-testid={g.drawingId ? `piece-group-${g.title}` : `cl-toggle-${g.title}`}
           aria-expanded={open}
-          onClick={() => !searching && setOpen(s, c.scope, [g.key], !open)}
+          onClick={() => {
+            if (c.org && g.drawingId) c.picking?.onlyAll(allItems(g).filter(canPick));
+            if (!searching) setOpen(s, c.scope, [g.key], !open);
+          }}
+          {...(c.org && g.drawingId && renameKeys(c, g))}
         >
           <Icon name="chevron-right" size={14} />
           {g.icon && <Icon name={g.icon} size={16} />}
@@ -135,6 +158,11 @@ export function Group({ c, g, depth = 0, action, near }: GroupProps) {
           </span>
         </button>
         {action ?? <GroupMenu c={c} g={g} near={near} />}
+        <Remove
+          c={c}
+          name={g.title}
+          source={g.drawingId ? { kind: 'pieceDrawing', id: g.drawingId } : null}
+        />
       </div>
       {open && (
         <div class="cl-rows">

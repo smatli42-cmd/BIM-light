@@ -12,7 +12,7 @@ import type { ListCtx } from './list-ctx.ts';
 import type { MenuEntry } from './menu.tsx';
 import { DIVISIONS, type ViewFilter } from './view-items.ts';
 
-export function SearchBox(p: { query: string; onQuery: (q: string) => void }) {
+export function SearchBox(p: { query: string; onQuery: (q: string) => void; dialog?: boolean }) {
   return (
     <label class="cl-search">
       <Icon name="search" size={16} />
@@ -23,6 +23,8 @@ export function SearchBox(p: { query: string; onQuery: (q: string) => void }) {
         value={p.query}
         onInput={(e) => p.onQuery(e.currentTarget.value)}
         onKeyDown={(e) => {
+          // V okně druhé Esc okno zavře, jako odjinud z něj.
+          if (e.key === 'Escape' && !p.query && p.dialog) return;
           if (e.key === 'Escape' && p.query) p.onQuery('');
           e.stopPropagation();
         }}
@@ -93,7 +95,8 @@ export interface FilterMenu {
   readonly setFilter: (f: ViewFilter) => void;
   readonly open: boolean;
   readonly collapse: () => void;
-  readonly pick: () => void;
+  /** Začít výběr; v Organizátoru platí stále. */
+  readonly pick: (() => void) | null;
 }
 
 /** Nabídka „Dělit a filtrovat“. */
@@ -106,7 +109,7 @@ export function filterEntries(s: Session, p: FilterMenu): MenuEntry[] {
   });
   return [
     { label: p.open ? 'Sbalit vše' : 'Rozbalit vše', testid: 'cl-menu-collapse', run: p.collapse },
-    { label: 'Vybrat víc řádků', testid: 'cl-menu-pick', run: p.pick },
+    ...(p.pick ? [{ label: 'Vybrat víc řádků', testid: 'cl-menu-pick', run: p.pick }] : []),
     { head: 'Dělit podle' },
     ...DIVISIONS.map(([k, label]) => ({
       ...{ label, testid: `cl-by-${k}`, on: by === k, run: () => setDivision(s, k) },

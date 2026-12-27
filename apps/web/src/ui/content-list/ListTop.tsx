@@ -6,7 +6,7 @@ import { NewView } from '../ViewControls.tsx';
 import { BarButton, CollapseAll, filterEntries, FilterChips, newEntries, SearchBox } from './Bar.tsx';
 import { newFolder } from './folder-menu.ts';
 import type { PanelProps } from './ListPanel.tsx';
-import type { ListCtx } from './list-ctx.ts';
+import { bulkOn, type ListCtx } from './list-ctx.ts';
 import { anyOpen, setOpen, type ListTab } from './list-state.ts';
 import type { MenuEntry } from './menu.tsx';
 import { allKeys } from './types.ts';
@@ -25,12 +25,19 @@ export function Nothing({ p, total }: { p: PanelProps; total: number }) {
       </p>
     );
   if (total) return <p class="cl-none">Tomuto filtru nic neodpovídá.</p>;
+  if (p.org)
+    return (
+      <p class="cl-none">
+        Přetáhni sem podlaží (uloží se jako pohled), řez, výkres místnosti (spárořez), výkres kusu nebo 3D
+        pohled.
+      </p>
+    );
   return <p class="cl-none">Zatím žádný pohled. Založí ho + nahoře nebo nabídka ⋯ u řádku v Projektu.</p>;
 }
 
 /** „V záložce Pohledy ještě 4“: hledání platí i po přepnutí. */
 export function Elsewhere({ p, n }: { p: PanelProps; n: number }) {
-  if (!n) return null;
+  if (!n || p.org) return null;
   const other: ListTab = p.tab === 'project' ? 'views' : 'project';
   return (
     <button class="cl-elsewhere" data-testid="cl-elsewhere" onClick={() => p.setTab(other)}>
@@ -72,7 +79,7 @@ export function ListTop({ p, l, c, filter, setFilter, pick, toTop }: TopProps) {
   return (
     <div class="cl-top">
       <div class="cl-bar">
-        <SearchBox query={p.query} onQuery={(q) => (p.setQuery(q), toTop())} />
+        <SearchBox query={p.query} onQuery={(q) => (p.setQuery(q), toTop())} dialog={!!p.org} />
         {views && (
           <BarButton
             {...{ icon: 'filter', label: divide, testid: 'cl-filter', menu: true }}
@@ -81,13 +88,19 @@ export function ListTop({ p, l, c, filter, setFilter, pick, toTop }: TopProps) {
               menu(
                 at,
                 divide,
-                filterEntries(s, { filter, setFilter, open, collapse, pick: () => pick.start() }),
+                filterEntries(s, {
+                  filter,
+                  setFilter,
+                  open,
+                  collapse,
+                  pick: p.org ? null : () => pick.start(),
+                }),
               )
             }
           />
         )}
         <CollapseAll open={open} disabled={p.query.trim() !== ''} onClick={collapse} />
-        {views && (
+        {(views || bulkOn()) && !p.org && (
           <BarButton
             {...{ icon: 'select-rows', label: 'Vybrat víc řádků', text: 'Vybrat', testid: 'cl-pick-mode' }}
             class="cl-pick"

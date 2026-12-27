@@ -94,11 +94,17 @@ export function deleteView(s: Session, viewId: Id, ask = (t: string) => window.c
   const where = sheets.join(', ');
   if (sheets.length && !ask(`Pohled „${v.name}“ je na výkresu ${where}. Zůstane tam prázdné místo. Smazat?`))
     return false;
-  const work = workingViewOf(s.model, v.storeyId);
+  leaveViews(s, [viewId]);
+  return s.run('view.delete', { viewId }).ok;
+}
+
+/** Okna, která ukazují rušené pohledy, se vrátí do pracovního okna podlaží. */
+export function leaveViews(s: Session, viewIds: readonly Id[]) {
   s.windows.forEach((w, i) => {
-    if (!work || w.viewId !== viewId) return;
+    const v = viewIds.includes(w.viewId) ? s.model.views[w.viewId] : undefined;
+    const work = v && workingViewOf(s.model, v.storeyId);
+    if (!work) return;
     if (currentTab(s, w).kind === 'plan') showPlanTab(s, i, { kind: 'plan', id: work.id });
     else w.viewId = work.id;
   });
-  return s.run('view.delete', { viewId }).ok;
 }

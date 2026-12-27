@@ -26,6 +26,7 @@ import {
   sourceOf,
 } from './item-actions.ts';
 import { folderEntries, orderEntries, type Near } from './folder-menu.ts';
+import { canPick } from './list-ctx.ts';
 import type { ListTab } from './list-state.ts';
 import type { MenuEntry } from './menu.tsx';
 import type { ListGroup, ListItem } from './types.ts';
@@ -36,19 +37,21 @@ export interface MenuCtx {
   readonly tab: ListTab;
   /** Otevře podnabídku na místě té, ze které se volá. */
   readonly submenu: (items: readonly MenuEntry[]) => void;
+  /** Po otevření pohledu (Organizátor se zavře). */
+  readonly opened?: (() => void) | undefined;
   /** Přepis názvu v řádku nebo skupině s daným klíčem. */
   readonly rename: (key: string) => void;
 }
 
 /** Řádek navíc umí začít výběr víc řádků. */
 export interface RowMenuCtx extends MenuCtx {
-  readonly pick: () => void;
+  readonly pick: (() => void) | null;
   /** Řádky hned nad a pod ním ve skupině. */
   readonly near: Near<ListItem>;
 }
 
 /** Na nový výkres, na otevřený a pak výkresy po složkách. */
-function sheetEntries(s: Session, put: (sheetId?: Id) => void): MenuEntry[] {
+export function sheetEntries(s: Session, put: (sheetId?: Id) => void): MenuEntry[] {
   const m = s.model;
   const open = windowSheet(s, s.active);
   const label = (sh: Sheet) => [sheetNumber(m, sh), sheetName(m, sh)].filter(Boolean).join(' ');
@@ -84,18 +87,18 @@ function viewsEntry(s: Session, x: ListItem): MenuEntry[] {
   ];
 }
 
-function sheetsOf(s: Session, x: ListItem): MenuEntry[] {
+function sheetsOf({ s, opened }: MenuCtx, x: ListItem): MenuEntry[] {
   return (x.view?.sheets ?? []).map((sh) => ({
     label: `Ukázat výkres ${sh.label}`,
     testid: `cl-show-${sh.label}`,
-    run: () => openSheet(s, sh.id),
+    run: () => (openSheet(s, sh.id), opened?.()),
   }));
 }
 
 function groupTypeMenu(c: MenuCtx, x: ListItem): MenuEntry[] {
   return [
-    { label: 'Vybrat všechny v modelu', testid: 'cl-open', run: () => openRow(c.s, x) },
-    { label: 'Vložit další', testid: 'cl-group-place', run: () => placeGroupType(c.s, x.id) },
+    { label: 'Vybrat všechny v modelu', testid: 'cl-open', run: () => (openRow(c.s, x), c.opened?.()) },
+    { label: 'Vložit další', testid: 'cl-group-place', run: () => (placeGroupType(c.s, x.id), c.opened?.()) },
     'line',
     { label: 'Přejmenovat', testid: 'cl-rename', shortcut: 'F2', run: () => c.rename(x.key) },
   ];
@@ -119,14 +122,14 @@ export function rowMenu(c: RowMenuCtx, x: ListItem): MenuEntry[] {
   if (x.kind === 'groupType') return groupTypeMenu(c, x);
   const put = () => c.submenu(sheetEntries(s, (sheetId) => placeRow(s, x, sheetId)));
   return [
-    { label: 'Otevřít', testid: 'cl-open', run: () => openRow(s, x) },
-    ...(tab === 'project' ? viewsEntry(s, x) : sheetsOf(s, x)),
+    { label: 'Otevřít', testid: 'cl-open', run: () => (openRow(s, x), c.opened?.()) },
+    ...(tab === 'project' ? viewsEntry(s, x) : sheetsOf(c, x)),
     { label: 'Umístit na výkres…', testid: 'cl-place', run: put },
     ...(tab === 'views'
       ? [
           {
             ...{ label: 'Přesunout do složky…', testid: 'cl-folder' },
-            run: () => c.submenu(folderEntries(s, x, c.rename)),
+            run: () => c.submenu(folderEntries(s, [x], c.rename)),
           },
           ...orderEntries(s, x, c.near),
         ]
@@ -137,9 +140,15 @@ export function rowMenu(c: RowMenuCtx, x: ListItem): MenuEntry[] {
       : []),
     { label: 'Přejmenovat', testid: 'cl-rename', shortcut: 'F2', run: () => c.rename(x.key) },
     ...(x.kind === 'storey'
-      ? [{ label: 'Nastavení podlaží…', testid: 'cl-storey', run: () => openStoreySettings(s, x.id) }]
+      ? [
+          {
+            label: 'Nastavení podlaží…',
+            testid: 'cl-storey',
+            run: () => (openStoreySettings(s, x.id), c.opened?.()),
+          },
+        ]
       : []),
-    ...(x.kind === 'view' ? [{ label: 'Vybrat víc řádků', testid: 'cl-pick', run: c.pick }] : []),
+    ...(c.pick && canPick(x) ? [{ label: 'Vybrat víc řádků', testid: 'cl-pick', run: c.pick }] : []),
     ...deleteEntry(c, x),
   ];
 }
@@ -159,7 +168,7 @@ export function pieceMenu(c: MenuCtx, g: ListGroup, drawingId: Id): MenuEntry[] 
   const source = { kind: 'pieceDrawing' as const, id: drawingId };
   const rows = pieceViewRows(s.model, d);
   return [
-    { label: 'Otevřít čelo', testid: 'cl-piece-open', run: () => openPieceDrawing(s, d) },
+    { label: 'Otevřít čelo', testid: 'cl-piece-open', run: () => (openPieceDrawing(s, d), c.opened?.()) },
     ...(rows.every((r) => r.inViews)
       ? []
       : [

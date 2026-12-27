@@ -53,7 +53,12 @@ export function putViews(
   if (!s.run('viewFolder.place', { viewFolderId: folderId, views, ...(index !== undefined && { index }) }).ok)
     return false;
   const name = folderId && s.model.viewFolders[folderId]?.name;
-  if (!same) s.toast(name ? `Přesunuto do složky ${name}.` : 'Pohled je teď bez složky.');
+  if (!same)
+    s.toast(
+      name
+        ? `Přesunuto do složky ${name}.`
+        : `${views.length > 1 ? 'Pohledy jsou' : 'Pohled je'} teď bez složky.`,
+    );
   return true;
 }
 
@@ -96,18 +101,22 @@ export function orderEntries(s: Session, x: ListItem, near: Near<ListItem>): Men
 }
 
 /** Podnabídka „Přesunout do složky…“. */
-export function folderEntries(s: Session, x: ListItem, rename: (key: string) => void): MenuEntry[] {
-  const ref = refOf(x);
-  if (!ref) return [];
-  const now = viewFolderOf(s.model, ref)?.id;
+export function folderEntries(
+  s: Session,
+  rows: readonly ListItem[],
+  rename: (key: string) => void,
+): MenuEntry[] {
+  const refs = rows.flatMap((x) => refOf(x) ?? []);
+  if (!refs.length) return [];
+  const all = (id?: Id) => refs.every((r) => viewFolderOf(s.model, r)?.id === id);
   return [
     ...orderedViewFolders(s.model).map((f) => ({
-      ...{ label: f.name, testid: `cl-folder-${f.name}`, on: f.id === now },
-      run: () => void putViews(s, [ref], f.id),
+      ...{ label: f.name, testid: `cl-folder-${f.name}`, on: all(f.id) },
+      run: () => void putViews(s, refs, f.id),
     })),
-    { label: 'Bez složky', testid: 'cl-folder-none', on: !now, run: () => void putViews(s, [ref], null) },
+    { label: 'Bez složky', testid: 'cl-folder-none', on: all(), run: () => void putViews(s, refs, null) },
     'line',
-    { label: 'Nová složka', testid: 'cl-folder-new', run: () => newFolder(s, rename, [ref]) },
+    { label: 'Nová složka', testid: 'cl-folder-new', run: () => newFolder(s, rename, refs) },
   ];
 }
 

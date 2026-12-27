@@ -1,8 +1,7 @@
-// Výběr víc řádků v Pohledech (navrh-obsah 2.7, maketa prepni()): klik vybírá, Shift dobere řadu od posledního
-// vybraného. Jen stav panelu; hromadnou změnu dělá jeden příkaz (ViewBulk).
+// Výběr víc řádků (navrh-obsah 2.7, maketa prepni()): klik vybírá, Shift dobere řadu od posledního vybraného. Jen stav
+// panelu; hromadnou změnu dělá jeden příkaz (bulk-actions.ts). Organizátor drží výběr obou sloupců u sebe (`store`).
 import type { Id } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
-import type { Session } from '../../session/session.ts';
 import type { Picking } from './list-ctx.ts';
 import type { ListItem, PlacedRow } from './types.ts';
 
@@ -15,21 +14,40 @@ export interface PickState {
   readonly end: () => void;
 }
 
-/** `rows` = viditelné řádky k výběru v pořadí, v jakém jsou v seznamu (schovaný řádek se Shiftem nevybere). */
-export function usePicking(s: Session, rows: readonly PlacedRow[]): PickState {
-  const [ids, setIds] = useState<ReadonlySet<Id> | null>(null);
+/** Výběr uložený mimo seznam; platí stále, i prázdný. */
+export interface PickStore {
+  readonly get: () => ReadonlySet<Id>;
+  readonly set: (ids: ReadonlySet<Id>) => void;
+  /** Vybere jen tyto řádky a výběr v druhém sloupci zruší. */
+  readonly only: (ids: readonly Id[]) => void;
+}
+
+interface PickProps {
+  /** Viditelné řádky k výběru v pořadí, v jakém jsou v seznamu (schovaný řádek se Shiftem nevybere). */
+  readonly rows: readonly PlacedRow[];
+  /** Co v seznamu ještě je (smazaný řádek z výběru vypadne). */
+  readonly alive: ReadonlySet<Id>;
+  readonly store?: PickStore | undefined;
+}
+
+export function usePicking({ rows, alive, store }: PickProps): PickState {
+  const [own, setOwn] = useState<ReadonlySet<Id> | null>(null);
   const last = useRef<string | null>(null);
   const order = useRef(rows);
   order.current = rows;
-  const live = ids && new Set([...ids].filter((id) => s.model.views[id]));
-  const put = (list: readonly Id[], on: boolean) =>
-    setIds((old) => {
-      const next = new Set(old ?? NONE);
+  const ids = store ? store.get() : own;
+  const live = ids && new Set([...ids].filter((id) => alive.has(id)));
+  const put = (list: readonly Id[], on: boolean) => {
+    const next = (old: ReadonlySet<Id> | null) => {
+      const out = new Set(old ?? NONE);
       for (const id of list)
-        if (on) next.add(id);
-        else next.delete(id);
-      return next;
-    });
+        if (on) out.add(id);
+        else out.delete(id);
+      return out;
+    };
+    if (store) store.set(next(store.get()));
+    else setOwn(next);
+  };
   const toggle = (x: ListItem, at: string, range: boolean) => {
     const all = order.current;
     const from = all.findIndex((r) => r.at === last.current);
@@ -47,13 +65,18 @@ export function usePicking(s: Session, rows: readonly PlacedRow[]): PickState {
       items.map((x) => x.id),
       !items.every((x) => live?.has(x.id)),
     );
+  const only = (x: ListItem, at: string) => {
+    last.current = at;
+    store?.only([x.id]);
+  };
+  const onlyAll = (items: readonly ListItem[]) => store?.only(items.map((x) => x.id));
   return {
-    picking: live && { ids: live, toggle, toggleAll },
+    picking: live && { ids: live, toggle, toggleAll, only, onlyAll },
     ids: [...(live ?? NONE)],
     start: (x, at) => {
       last.current = at ?? null;
-      setIds(new Set(x ? [x.id] : []));
+      setOwn(new Set(x ? [x.id] : []));
     },
-    end: () => setIds(null),
+    end: () => (store ? store.set(NONE) : setOwn(null)),
   };
 }

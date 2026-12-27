@@ -20,17 +20,27 @@ Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Ukázka `?
 
 ## Zbývá
 
-OB4 hromadné úpravy a *Vybrat* v Projektu, OB5 Organizátor.
+Schválit OB4 a OB5 (náhled `nahledy/obsah-ob4`), pak zapnout přepínače a smazat starý kód: `content/ViewBulk.tsx`,
+`PickFooter`, `OrganizerItem.tsx`, `OrganizerPieces.tsx` a původní sloupce v `Organizer.tsx`.
+
+## Ke schválení (27. 12. 2026)
+
+- **OB4** (`?flags=obsah-hromadne`): *Vybrat* i v Projektu, zaškrtnout jde každý řádek, kus i skupina; hromadné úpravy
+  v patičce. Příkazy `organizer.addViews / placeViews / updateViews / removeViews / deleteViews`
+  (`packages/core/src/commands/organizer/`), každý jeden krok Zpět; AI scénář v `ai/scenario-views.test.ts`.
+- **OB5** (`?flags=obsah-organizator`): Organizátor má místo vlastních seznamů tytéž seznamy jako panel Obsah
+  (`ui/sheet/OrganizerLists.tsx`). Formát dat beze změny.
 
 ## Maketa × program
 
 Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navrh-obsah/srovnani-projekt.png`,
-`navrh-obsah/srovnani-pohledy.png`, nabídky složek (390 px) `navrh-obsah/srovnani-slozky.png`.
+`navrh-obsah/srovnani-pohledy.png`, nabídky složek (390 px) `navrh-obsah/srovnani-slozky.png`,
+výběr řádků `navrh-obsah/srovnani-hromadne.png`, Organizátor (1600 a 1024 px) `navrh-obsah/srovnani-organizator.png`.
 
 | Prvek makety | Program |
 |---|---|
 | Záložky, v 300 px menším písmem | shoda |
-| Lišta: hledání, Sbalit, Dělit a filtrovat, Vybrat, + ; slova u ikon podle šířky | shoda; *Vybrat* v Projektu čeká na OB4 |
+| Lišta: hledání, Sbalit, Dělit a filtrovat, Vybrat, + ; slova u ikon podle šířky | shoda; *Vybrat* v Projektu za přepínačem OB4 |
 | Skupina: šipka, název, počet, ⋯ nebo vlastní tlačítko; hlavička drží nahoře | shoda |
 | Sbalená skupina se jménem otevřeného pohledu a tečkou | shoda |
 | Podlaží s výškou | shoda, pořadí shora dolů jako dnes (v maketě zdola) |
@@ -43,8 +53,14 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 | Tažení: čára mezi řádky, rámeček složky | shoda; táhnout jde i víc vybraných řádků |
 | Štítek filtru, „Nic takového tu není“, odkaz do druhé záložky | shoda |
 | Nabídka ⋯ u řádku, kusu a složky | shoda; místo Duplikovat a Smazat má podlaží *Nastavení podlaží…* |
-| Výběr více řádků dole | dnešní hromadné úpravy uložených pohledů, ostatní OB4 |
+| Výběr více řádků dole | shoda (OB4): Projekt *Zařadit do Pohledů, Na výkres, Další*; Pohledy *Na výkres, Do složky, Měřítko, Další*; navíc *Odemknout*, *Přenést úpravy z „…“* a *Bez složky*, které program už měl |
 | Patička s otevřeným pohledem | shoda |
+| Organizátor: sloupce Projekt a Pohledy s hledáním, složkami a zaškrtávátky | shoda; navíc × v Pohledech a měřítko v Projektu (dnešní funkce) |
+| Organizátor: klik na řádek | vybere jen ten řádek jako dnes, maketa přidává; přidat jde zaškrtávátkem |
+| Organizátor: po umístění | výběr zůstane jako dnes, maketa ho zruší |
+| Organizátor: Výkresy | dnešní strom s ⋯ a sbalováním složek, maketa má místo ⋯ ikonu listu |
+| Organizátor: sloupec Export a + Složka… | v maketě nejsou, zůstaly; do šířky okna 1279 px je Export pod Výkresy |
+| Organizátor: velikost okna | celé okno programu (pokyn z 27. 12.), maketa má okraje |
 | Nová složka v nabídce + | shoda: prázdná složka dole, název hned k přepsání |
 
 ## Dnes × nově (nic se neztratilo)
@@ -73,7 +89,7 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 | Měřítko vpravo i u řádku v Projektu | stejně (panel Obsah ho v Projektu nemá) |
 | Tažení z Projektu do Pohledů: zařadí, podlaží uloží jako pohled | stejně, navíc víc vybraných najednou a rovnou na složku |
 | Tažení z Projektu nebo Pohledů na výkres, složku výkresů, do prázdna | stejně, navíc víc vybraných najednou |
-| Tažení a výběr celého kusu za jeho název | táhnout jde hlavička kusu; všechny jeho pohledy vybere zaškrtávátko v ní (jeden klik jako dosud) |
+| Klik na název kusu ho vybere celý, tažením jde celý na výkres, dvojklik nebo F2 ho přejmenuje | stejně; klik ho zároveň rozbalí nebo sbalí, přidat ho k výběru jde zaškrtávátkem |
 | V Pohledech pohledy kusu pohromadě pod jeho názvem | *Dělit podle › Kus nebo místnost*; výchozí jsou složky jako v panelu |
 | × v Pohledech u řezu, výkresu místnosti, 3D a celého kusu: odebere jedním klikem | stejně, × jsou pod sebou v jednom sloupci; uložený půdorys × nemá, jako dosud |
 | Prázdné Pohledy: návod, co přetáhnout | stejně |
@@ -81,7 +97,8 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 | + Složka…, Nový výkres (do vybrané složky), Umístit na výkres, Hotovo | stejně; tlačítko řekne, kolik pohledů a kam |
 | Po umístění zůstane pohled i výkres vybraný | stejně |
 | Esc zavře okno, klik mimo také | stejně; otevřenou nabídku nebo hledání zavře první Esc |
-| Export | beze změny |
+| Export | beze změny; v okně užším než 1280 px je pod Výkresy, ne vedle nich |
+| Výkazy podle abecedy | v pořadí panelu Obsah |
 
 Nově navíc: hledání, sbalení, dělení a filtr, ⋯ s celou nabídkou, hromadné úpravy, + v Pohledech. Klik na podlaží, řez
 nebo pohled v Organizátoru dál neotevírá, otevře ho ⋯ › *Otevřít* a okno se zavře.
@@ -116,3 +133,14 @@ viděl náhled `nahledy/obsah-slozky` (`a974e0d16`).
 15. **Prázdné složky** se ukazují jen v celém seznamu; při hledání a filtru jsou schované. *Nová složka* filtr i hledání zruší.
 16. **Při hledání a filtru** se pohled posune přes nejbližší viditelný řádek, skryté zůstanou na svých místech.
 17. **Názvy složek** ze zkušebních projektů staršího formátu se nepřevádějí (vývojová fáze).
+
+## Rozhodl Code (k potvrzení, OB4 a OB5)
+
+1. **Na výkres z Projektu** pohled zároveň zařadí do Pohledů, i v Organizátoru (podle makety; dřívější tažení řezu na
+   výkres ho nezařadilo).
+2. **Hromadně do složky** se přesunou i pohledy, které už v Pohledech jsou.
+3. **Smazat** vynechá podlaží, tlačítko ukáže skutečný počet. Zámek a úpravy se týkají jen uložených půdorysů.
+4. **Skupiny prvků** se nezaškrtávají, nejsou to pohledy.
+5. **Nový výkres** pro víc pohledů má nejmenší formát A3 až A0, do kterého se vejdou; když se nevejdou, program to řekne.
+6. **Hledání** v Organizátoru je společné pro oba sloupce.
+7. Přepínač OB5 zapíná v panelu i hromadné úpravy z OB4.

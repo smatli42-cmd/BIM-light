@@ -19,11 +19,13 @@ interface Target {
 let moving: Moving | null = null;
 let shown: HTMLElement | null = null;
 
-function show(t: Target | null) {
-  if (shown && shown !== t?.el) shown.removeAttribute('data-drop');
-  shown = t?.el ?? null;
-  shown?.setAttribute('data-drop', t?.place ?? '');
+/** Ukáže místo puštění (čára nebo rámeček); null ho schová. */
+export function showDrop(el: HTMLElement | null, place: Place = 'into') {
+  if (shown && shown !== el) shown.removeAttribute('data-drop');
+  shown = el;
+  shown?.setAttribute('data-drop', place);
 }
+const show = (t: Target | null) => showDrop(t?.el ?? null, t?.place);
 
 const lower = (e: DragEvent, el: HTMLElement) => {
   const r = el.getBoundingClientRect();

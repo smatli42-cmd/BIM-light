@@ -50,9 +50,15 @@ Dlouhý projekt si vyzkoušej ve scéně [Dlouhý Obsah](ukazka:obsah-dlouhy).
 - Nově zařazený řez, fasáda, kus, obklad a 3D jde sám do složky, kde už jsou pohledy téhož kusu nebo druhu.
 - **Nastavení pohledu** (název, složka, styl) a **Úpravy pohledu** jsou v info boxu vlevo.
 
-**Hromadně:** **Vybrat**, nebo Ctrl a Shift + klik, a v liště dole *Vybráno N* změň styl, měřítko nebo složku, **Vrátit
-k stylu**, **Zamknout / Odemknout**. **Přenést úpravy z „…“** zkopíruje úpravy otevřeného pohledu na vybrané. Každá
-hromadná změna je jeden krok Zpět.
+**Hromadně:** **Vybrat** (v úzkém panelu v nabídce *Dělit a filtrovat*), nebo Ctrl a Shift + klik, zaškrtni řádky,
+celou skupinu nebo kus. Dole se u *Vybráno N* ukáže, co s nimi jde:
+
+- **Projekt:** *Zařadit do Pohledů*, *Na výkres* (nový nebo stávající), pod *Další* rovnou do složky a *Smazat*.
+- **Pohledy:** *Na výkres*, *Do složky*, *Měřítko*, pod *Další* sada, **Vrátit ke stylu**, **Zamknout / Odemknout**,
+  **Přenést úpravy z „…“** otevřeného pohledu a *Odebrat z Pohledů*.
+
+Měřítko a sada platí i pro řezy a výkresy místností, úpravy a zámek jen pro uložené půdorysy. Každá hromadná změna je
+jeden krok Zpět. V záložce Projekt je výběr zatím za přepínačem `?flags=obsah-hromadne`.
 
 ## Upraveno oproti stylu
 
@@ -83,6 +89,7 @@ místnosti, stejný druh jako zdroj), Duplikovat `view.save`, `view.rename`, `vi
 pohled nástrojem `app_view`; úpravy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
 `style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Složky pro všechny druhy pohledů: přehled
 `viewFolder.list`, založit, přejmenovat, posunout a zrušit `viewFolder.create`, `viewFolder.update`,
-`viewFolder.delete`; pohledy do složky na dané místo `viewFolder.place`. Seznam pohledů
+`viewFolder.delete`; pohledy do složky na dané místo `viewFolder.place`. Hromadně: `organizer.addViews`,
+`organizer.placeViews`, `organizer.updateViews`, `organizer.removeViews`, `organizer.deleteViews`. Seznam pohledů
 (i výkresy, na kterých jsou) vrátí dotaz `view.list`, výčet úprav jednoho pohledu `view.diff`. Které pohledy ještě
 nejsou na výkresu, řekne `sheet.list` (prázdné `sheets` u pohledu).
