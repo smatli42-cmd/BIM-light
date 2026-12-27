@@ -164,6 +164,10 @@ test(`${T}: vestavby – trouba do vybrané skříňky, varná deska na desku, n
 async function openAt(page: Page, x: number, y: number, button: string) {
   await openFlag(page, '&ukazka=linka');
   await page.setViewportSize({ width: 1366, height: 768 });
+  // Plátno na změnu okna reaguje až v dalším snímku a pohled při tom posune (Viewport.resize); dřív se nekliká.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))),
+  );
   await page.evaluate(() => window.__bim!.setView(0.08, 50, 450));
   await clickAt(page, x, y);
   await page.getByTestId(button).click();
