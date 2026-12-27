@@ -10,7 +10,10 @@ import { allWallGeometry } from '../wall/geometry.ts';
 
 type Seg = readonly [Vec2, Vec2];
 
-/** Úseky hranic na podlaží: 2D kresba (bez šraf) a obrysy stěn. */
+/** Kresba, která nic neohraničuje: šrafa, odkazová čára popisky a čáry kóty. */
+const NOT_BOUNDARY: ReadonlySet<string> = new Set(['hatch', 'label', 'dim']);
+
+/** Úseky hranic na podlaží: 2D čáry a obrysy stěn. */
 export function boundarySegments(model: Model, storeyId: Id): Seg[] {
   const out: Seg[] = [];
   const add = (pts: readonly Vec2[], closed: boolean) => {
@@ -18,7 +21,8 @@ export function boundarySegments(model: Model, storeyId: Id): Seg[] {
     if (closed && pts.length > 2) out.push([pts[pts.length - 1] as Vec2, pts[0] as Vec2]);
   };
   for (const d of Object.values(model.drafts)) {
-    if (d.owner.kind !== 'storey' || d.owner.storeyId !== storeyId || d.shape.kind === 'hatch') continue;
+    if (d.owner.kind !== 'storey' || d.owner.storeyId !== storeyId || NOT_BOUNDARY.has(d.shape.kind))
+      continue;
     for (const s of shapeSegments(d.shape)) add(tessellate(s), false);
   }
   for (const g of allWallGeometry(model, storeyId, Number.NEGATIVE_INFINITY).values())

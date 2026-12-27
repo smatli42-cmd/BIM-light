@@ -151,6 +151,26 @@ describe('STAV-steny-tvar / obrys 3: převod z 2D kresby a kouzelná hůlka', ()
     ).toBe(false);
   });
 
+  it('fronta I1-1: odkazová čára popisky ani kóta 2D oblast hůlky nerozdělí', () => {
+    const f = fixture();
+    const draft = (shape: unknown) => f.run('draft.create', { storeyId: f.storeyId, shape });
+    const c = [vec(0, 0), vec(4000, 0), vec(4000, 2000), vec(0, 2000)];
+    c.forEach((a, i) => draft({ kind: 'line', a, b: c[(i + 1) % 4] }));
+    draft({
+      kind: 'label',
+      tip: vec(2000, -500),
+      elbow: vec(2000, 2500),
+
+      text: 'A',
+      height: 2.5,
+    });
+    draft({ kind: 'dim', dim: 'aligned', points: [vec(1000, -300), vec(1000, 2300), vec(1000, 1000)] });
+    const [w] = f.run('wall.fromRegion', {
+      ...{ storeyId: f.storeyId, typeId: f.type('ŽB stěna 200'), point: vec(3000, 1000) },
+    });
+    expect(layersArea(wallGeometry(f.model, f.wall(w as string)))).toBeCloseTo(8_000_000, 0);
+  });
+
   it('fronta 09-4: deleteDraft zamčenou čáru odmítne a s čárou uklidí i kóty na ni', () => {
     const f = fixture();
     const [d = ''] = f.run('draft.create', {
