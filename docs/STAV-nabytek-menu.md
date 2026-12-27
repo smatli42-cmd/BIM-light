@@ -265,6 +265,9 @@ Co zmizelo s `0206daf8e`. Testy `navrat-skrin.test.tsx`, e2e `nabytek-navrat-skr
   nad sebou podle té s nejvíc sloupci. Výkresů kusů se to netýká, mají vlastní kóty.
 - **NS-9** Hlava panelu a rychlá lišta mají stálou výšku, dlaždice pod kurzorem se nehnou. Dlouhý název se zkrátí,
   celý je v bublině; zámek je ikona a dekor vybraného dílce je v patce panelu.
+- **NS-10** Druh pantu (připomínka uživatele 2026-12-27) je pod dvířky v Čelech, dál ve Vzhledu čel a nově v Nastavit
+  u přihrádky s čelem i se stranou pantu. V Čelech zůstane i bez dvířek, aby dlaždice neuskočily; klik pak řekne proč ne.
+  Hledání zná názvy ze staré palety a najde i řádky záložky Nastavit (zámky, kóty).
 - **NS-6** Rozdělit jen dvířka bez výběru dál chce vybrat čelo (spára ve všech čelech by byla spíš omyl).
 
 ## Rozhodl Code (k potvrzení)

@@ -362,3 +362,10 @@
   height: 1.4rem;
   padding: 0 0.3rem;
 }
+
+/* „Polonaložený“ se do dlaždice vejde jen s užšími mezerami, slovo se nesmí zlomit. */
+.cab-r7-panel .cm-t[data-testid^='cm-fn-pant'] > span:not(.cm-pic) {
+  margin-inline: -0.3rem;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}

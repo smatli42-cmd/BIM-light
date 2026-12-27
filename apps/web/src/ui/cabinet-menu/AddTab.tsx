@@ -7,6 +7,7 @@ import {
   isGroup,
   menuKind,
   OFFERS,
+  SETTINGS,
   SUB_NAMES,
   type GroupId,
   type SubId,
@@ -15,19 +16,35 @@ import type { MenuCtx } from './ctx.ts';
 import { GroupPage, SUB_PAGES } from './groups/index.tsx';
 import { BaseKinds } from './groups/table.tsx';
 import { dropPick } from './MenuHead.tsx';
-import { Act, Fn, Fns, Glyph, Grid, GroupTile, Note, Section } from './parts.tsx';
-import { searchFns } from './search.ts';
+import { Act, Fn, Fns, Glyph, Grid, GroupTile, Note, Row, Section } from './parts.tsx';
+import { searchFns, searchSettings } from './search.ts';
 import { usable } from './targets.ts';
 
 function Results({ x, query }: { x: MenuCtx; query: string }) {
   const found = searchFns(x.s, x.c, query);
-  if (!found.length) return <Note>Nic takového tu není. Zkuste „police“, „polštář“ nebo „noha“.</Note>;
+  const rows = searchSettings(query);
+  if (!found.length && !rows.length)
+    return <Note>Nic takového tu není. Zkuste „police“, „polštář“ nebo „noha“.</Note>;
   return (
-    <Grid>
-      {found.map((f) => (
-        <Fn key={f.id} x={x} id={f.id} note={GROUPS[f.group].name} />
-      ))}
-    </Grid>
+    <>
+      <Grid>
+        {found.map((f) => (
+          <Fn key={f.id} x={x} id={f.id} note={GROUPS[f.group].name} />
+        ))}
+      </Grid>
+      <div>
+        {rows.map((id) => (
+          <Row
+            key={id}
+            testid={`cm-found-${id}`}
+            name={SETTINGS[id][0]}
+            pic={SETTINGS[id][1]}
+            note="Nastavit"
+            run={() => openMenuPage(x.s, x.c, id, 'nastavit')}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

@@ -125,3 +125,38 @@ test('nález koordinátora 2026-12-27: dlaždice pod kurzorem se při klikání 
   await expect(page.getByTestId('cm-quick-palette')).toBeVisible();
   expect(await top()).toBe(start);
 });
+
+test('připomínka uživatele 2026-12-27 / typ pantu: v Čelech pod dvířky i v Nastavit přihrádky, názvy celé na jednom řádku', async ({
+  page,
+}) => {
+  const { cab, fronts } = await openEditor(page);
+  const whole = async () => {
+    for (const id of ['pantN', 'pantP', 'pantV']) {
+      const name = page.getByTestId(`cm-fn-${id}`).locator('span:not(.cm-pic)');
+      const fit = await name.evaluate((e) => {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        const tile = e.closest('button')!.getBoundingClientRect();
+        const text = r.getBoundingClientRect();
+        return text.left >= tile.left - 4 && text.right <= tile.right + 4 && r.getClientRects().length === 1;
+      });
+      // Linux v CI má širší písmo, proto rezerva 4 px.
+      expect(fit, id).toBe(true);
+    }
+  };
+  await inFront(page, 1000, 1200);
+  await click(page, 'cm-fn-dvPar');
+  await expect.poll(fronts).toEqual(['none', 'doors', 'none']);
+  await inFront(page, 300, 1200);
+  await inFront(page, 1000, 2100);
+  await click(page, 'cm-tab-nastavit');
+  await whole();
+  await click(page, 'cm-fn-pantV');
+  const overlays = async () => JSON.stringify((await cab()).spaces).match(/"overlay":"\w+"/g);
+  await expect.poll(overlays).toEqual(['"overlay":"inset"']);
+  await click(page, 'cm-unpick');
+  await addGroup(page, 'cela');
+  await whole();
+  await click(page, 'cm-fn-pantP');
+  await expect.poll(overlays).toEqual(['"overlay":"half"']);
+});

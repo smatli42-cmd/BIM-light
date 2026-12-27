@@ -128,7 +128,8 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu:
   nastavitelných polic je v *Nastavit*. Zásuvka = čelo + korpus zásuvky (bočnice, dno, záda) na výsuvu 13 mm od boku.
 - **Pant** čela: *naložený* (výchozí, čelo zvenku přes bok; na příčce sdílené s dalším čelem k ose),
   *polonaložený* (každé čelo přes polovinu boku i příčky), *vložený* (čelo uvnitř korpusu mezi boky,
-  spára 3 mm). Je ve skupině *Vzhled čel*, u vybraného čela v *Nastavit*.
+  spára 3 mm). Je ve skupině *Čela* hned pod dvířky (bez výběru platí pro celou skříň), ve skupině *Vzhled čel* a v *Nastavit*
+  u vybrané přihrádky s čelem i u vybraného čela, kde je i strana pantu. *Najít funkci* ho najde pod slovy „pant“ a „závěs“.
 - **Rozdělit** – *Vnitřek › Příčka* nebo *Pevná police*: každý klik na obrázek přidá jednu a řadu srovná, Ctrl + klik ubere; zaměřovač v rohu obrázku ji dá na místo kliknutí. *Víc naráz* ji rozdělí na
   stejné díly. *Sloučit přihrádky* zruší přepážku, na kterou klikneš. *Rozdělit jen dvířka* udělá jen spáru v čele – třeba
   dvoje dvířka nad sebou – a uvnitř nepřibude police ani příčka.

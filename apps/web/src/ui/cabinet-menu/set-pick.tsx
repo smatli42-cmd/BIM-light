@@ -15,6 +15,7 @@ import { Check, Num, Step } from '../cabinet-panel/fields.tsx';
 import { DrawerDepth } from '../cabinet-panel/space-more.tsx';
 import type { MenuCtx } from './ctx.ts';
 import { Fixed } from './fixed.tsx';
+import { SpaceFront } from './groups/hinge.tsx';
 import { GroupPage } from './groups/index.tsx';
 import { LegSettings } from './groups/plinth.tsx';
 import { PartFields } from './groups/profile-path.tsx';
@@ -135,6 +136,7 @@ function Space({ x }: { x: MenuCtx }) {
         </div>
       )}
       <Content x={x} path={path} />
+      <SpaceFront x={x} />
     </>
   );
 }

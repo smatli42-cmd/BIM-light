@@ -24,7 +24,8 @@ const STYLES: readonly (readonly [FnId, string])[] = [
   ['st_lamely', 'ramove-lamely'],
   ['st_celosklo', 'celosklenene'],
 ];
-const SEATS: readonly (readonly [FnId, DoorOverlay])[] = [
+export const PANT = 'Pant (usazení na korpusu)';
+export const SEATS: readonly (readonly [FnId, DoorOverlay])[] = [
   ['pantN', 'full'],
   ['pantP', 'half'],
   ['pantV', 'inset'],
@@ -168,7 +169,7 @@ function StyleActions({ l, now }: { l: Look; now: FrontStyle | null | undefined 
 function Seats({ l }: { l: Look }) {
   const now = common(l, (f) => f.cell.overlay ?? 'full');
   return (
-    <Section title="Usazení na korpusu">
+    <Section title={PANT}>
       <Grid>
         {SEATS.map(([id, overlay]) => (
           <FnTile

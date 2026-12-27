@@ -20,6 +20,7 @@ import { MaterialRow } from '../item-place/MaterialRow.tsx';
 import { Back } from './AddTab.tsx';
 import { Cutouts, NameRole, ShapeAndEdges, type OnBoard } from './board-pages.tsx';
 import { pickedBoard, type MenuCtx } from './ctx.ts';
+import { HINGES } from './groups/hinge.tsx';
 import { Act, Note, Row, Section, Tabs } from './parts.tsx';
 import { graphicName, upper } from './selection.ts';
 
@@ -98,19 +99,12 @@ function DoubleGap({ x: { s, c }, b }: OnBoard) {
   );
 }
 
-const HINGES = [
-  ['left', 'Vlevo'],
-  ['right', 'Vpravo'],
-  ['top', 'Nahoře'],
-  ['bottom', 'Dole'],
-] as const;
-
 /** Čelo: usazení na korpusu a u dvířek strana závěsu. */
 function Front({ x: { s, c }, b }: OnBoard) {
   const path = frontSpacePath(b);
   if (!path && b.role !== 'door') return null;
   return (
-    <Section title="Usazení a závěs">
+    <Section title="Pant a strana závěsu">
       <div class="cm-dnes">
         {path && (
           <OverlayPick

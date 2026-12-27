@@ -61,7 +61,7 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
     'Vzhled čel',
     'vzhled',
     ['Styl', ['st_hladke', 'st_ramova', 'st_cep', 'st_sklo', 'st_lamely', 'st_celosklo']],
-    ['Usazení na korpusu', ['pantN', 'pantP', 'pantV']],
+    ['Pant (usazení na korpusu)', ['pantN', 'pantP', 'pantV']],
   ),
   uchytky: g(
     'Úchytky',

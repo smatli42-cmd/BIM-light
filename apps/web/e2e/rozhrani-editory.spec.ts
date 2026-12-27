@@ -91,8 +91,8 @@ test(`${T}: volby jsou dlaždice s velkou kresbou a názvem pod ní, nic se nezk
   const panel = page.getByTestId('cab-editor-props');
   const names: Record<string, RegExp> = {
     sokl: /Bez soklu.*Ustoupený.*Lícující.*Nožky s krycí lištou/s,
-    cela: /Dvířka, pant vlevo.*pant vpravo.*Pár dvířek.*Zásuvky stejné.*Pevná výplň.*Otevřená/s,
-    vzhled: /Hladk.*Rámov.*Naložená.*Polonaložená.*Vložená/s,
+    cela: /Dvířka, pant vlevo.*pant vpravo.*Pár dvířek.*Naložený.*Polonaložený.*Vložený.*Zásuvky stejné.*Pevná výplň.*Otevřená/s,
+    vzhled: /Hladk.*Rámov.*Naložený.*Polonaložený.*Vložený/s,
     uchytky: /Madlo.*Knoflík.*Lišta v hraně.*Na zatlačení.*Bez úchytky/s,
   };
   for (const [g, text] of Object.entries(names)) {

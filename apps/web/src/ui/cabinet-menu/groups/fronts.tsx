@@ -1,5 +1,6 @@
 // Čela, Vzhled čel, Úchytky a Vestavby podle makety. Čela a vestavby nastavují vybranou přihrádku nebo čelo, vzhled
 // a úchytky rozsah „Použít na“.
+import { Fragment } from 'preact';
 import { GlazingProps } from '../../cabinet-editor/GlazingProps.tsx';
 import { SpaceAppliance } from '../../cabinet-editor/SpaceAppliance.tsx';
 import { SpacePicker, useLeaf } from '../../cabinet-panel/groups-fronts.tsx';
@@ -11,6 +12,7 @@ import { cabinetLook } from '../look.ts';
 import { Fns, Note } from '../parts.tsx';
 import { PICK_FRONT } from '../targets-fronts.ts';
 import { DrawerFields, oneFront, OwnFront, SplitFront } from './front-fields.tsx';
+import { HingeKinds } from './hinge.tsx';
 import { HandleBody } from './handles.tsx';
 import { LookBody } from './look.tsx';
 
@@ -22,8 +24,11 @@ export function FrontPage({ x }: { x: MenuCtx }) {
   const one = oneFront(x);
   return (
     <>
-      {GROUPS.cela.parts.map(([title, ids]) => (
-        <Fns key={title} x={x} title={title} ids={ids} />
+      {GROUPS.cela.parts.map(([title, ids], i) => (
+        <Fragment key={title}>
+          <Fns x={x} title={title} ids={ids} />
+          {i === 0 && <HingeKinds x={x} />}
+        </Fragment>
       ))}
       <DrawerFields x={x} />
       {one && one.f.cell.front !== 'none' && <SplitFront x={x} />}
