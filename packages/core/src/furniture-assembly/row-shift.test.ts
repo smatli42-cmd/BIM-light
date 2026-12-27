@@ -138,7 +138,7 @@ describe(`${M}: Kusy – pořadí a nová skříňka`, () => {
     expect(k.span()).toEqual([0, 2850]);
     expect(k.top().joints).toEqual([2250]);
     const c = k.f.model.cabinets[id!]!;
-    expect(c.corpus).toMatchObject({ height: 862, depth: 560, plinth: 100, width: 450 });
+    expect(c.corpus).toMatchObject({ height: 862, depth: 578, plinth: 100, width: 450 });
     expect(c.mark).toMatch(/\.\d+$/);
     k.f.editor.undo();
     expect(k.span()).toEqual([0, 2400]);
@@ -161,8 +161,8 @@ describe(`${M}: Kusy – pořadí a nová skříňka`, () => {
   it(`${M}: kde v cestě stojí druhá řada linky, nová skříňka se odmítne`, () => {
     const k = kitchen({ width: 1800, upper: false });
     const [side] = k.f.run('cabinet.create', {
-      ...{ storeyId: k.f.storeyId, point: { x: 1840, y: 20560 }, angle: -90 },
-      ...{ width: 600, height: 862, depth: 560, plinth: 100 },
+      ...{ storeyId: k.f.storeyId, point: { x: 1840, y: 20578 }, angle: -90 },
+      ...{ width: 600, height: 862, depth: 578, plinth: 100 },
     });
     k.f.run('assembly.addMember', { assemblyId: k.a().id, memberIds: [side] });
     expect(() => k.f.run('assembly.addCabinet', { assemblyId: k.a().id, nextTo: k.made[3] })).toThrow(
@@ -177,7 +177,7 @@ describe(`${M}: Kusy – pořadí a nová skříňka`, () => {
     const g = worktopGeometry(k.f.model, k.top())!;
     expect(Math.round(g.z1)).toBe(920);
     const ys = g.outline.flatMap((o) => o.outer.map((q) => q.y));
-    expect(Math.round(Math.max(...ys))).toBe(20560);
+    expect(Math.round(Math.max(...ys))).toBe(20578);
     expect(k.f.model.cabinets[k.made[6]!]!.corpus!.width).toBe(700);
   });
 });
@@ -233,7 +233,7 @@ describe(`${M}: kontrola rozdílu – rohy desky a horní řada`, () => {
     };
     expect(add('kitchen-upper', low)).toMatchObject({ elevation: 1450, corpus: { depth: 320, plinth: 0 } });
     expect(k.top().cabinetIds).toHaveLength(3);
-    expect(add('kitchen-base', up)).toMatchObject({ elevation: 0, corpus: { depth: 560, plinth: 100 } });
+    expect(add('kitchen-base', up)).toMatchObject({ elevation: 0, corpus: { depth: 578, plinth: 100 } });
     expect(k.top().cabinetIds).toHaveLength(4);
   });
 
@@ -244,7 +244,7 @@ describe(`${M}: kontrola rozdílu – rohy desky a horní řada`, () => {
     });
     const c = k.f.model.cabinets[id!]!;
     expect(c).toMatchObject({ elevation: 1450, corpus: { depth: 320 } });
-    expect([k.x(id!), Math.round(c.position.y) + 320]).toEqual([600, 20560]);
+    expect([k.x(id!), Math.round(c.position.y) + 320]).toEqual([600, 20578]);
     expect(k.top().cabinetIds).toHaveLength(3);
   });
 

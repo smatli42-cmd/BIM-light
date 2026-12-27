@@ -10,6 +10,7 @@
   "appearance.purgeUnused",
   "appearance.update",
   "appliance.placeHood",
+  "appliance.restoreCabinet",
   "appliance.setType",
   "assembly.addCabinet",
   "assembly.addDim",

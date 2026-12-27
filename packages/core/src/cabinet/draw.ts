@@ -95,9 +95,14 @@ export function drawCabinetPlan(
   gx: ElementGraphics,
   cover: readonly CoverPiece[] = [],
 ): Primitive[] {
-  if (!gx.effect.visible || !c.boards.length) return [];
-  const out: Primitive[] = [];
   const outline = gx.item('cabinet.outline')?.stroke;
+  if (!gx.effect.visible) return [];
+  // Prázdné místo pro myčku nad společným soklem nemá žádný dílec – obrys, aby šlo vybrat.
+  if (!c.boards.length) {
+    const st = outline ?? gx.item('cabinet.body')?.stroke ?? gx.item('cabinet.boards')?.stroke;
+    return c.corpus?.bay && st ? [rect(f, cabinetBox(c), st, c.id, 'prázdné místo')] : [];
+  }
+  const out: Primitive[] = [];
   const contour = (boards: readonly Board[], stroke: Stroke, role: string) =>
     outlineOf(f, c, boards).forEach((points) =>
       out.push({ kind: 'line', points, closed: true, stroke, source: { elementId: c.id, role } }),

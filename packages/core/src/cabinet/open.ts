@@ -10,6 +10,7 @@ import { fittingItems, fittingSolidId } from './fittings.ts';
 import { hingeEdges } from './roles.ts';
 import { flapOf } from './door-types.ts';
 import { flapMove } from './flap.ts';
+import { tiltFront } from './front-grid.ts';
 import { isSlideWing, slideDir, wingIndex, wingTrack } from './sliding.ts';
 import { wingHardware } from './sliding-tracks.ts';
 import { movedDecal } from './graphic-decals.ts';
@@ -63,10 +64,11 @@ export function openMoves(model: Model, c: Cabinet, part = 1): Map<string, Move>
     }
     if (b.role === 'door') {
       const h = hingeEdges(b);
-      // Výklop a sklopná dvířka kolem vodorovné osy (flap.ts).
-      const m = flapOf(b)
-        ? flapMove(f, b, part)
-        : turn(toPlan(f, h.hinge, k.y + k.dy), (h.left ? -90 : 90) * part);
+      // Výklop a sklopná dvířka kolem vodorovné osy (flap.ts); čelo myčky jde dolů s jejími dveřmi.
+      const m =
+        flapOf(b) || tiltFront(c, b)
+          ? flapMove(f, b, part)
+          : turn(toPlan(f, h.hinge, k.y + k.dy), (h.left ? -90 : 90) * part);
       out.set(b.id, m).set(`handle:${b.id}`, m);
     }
     if (b.role !== 'drawerFront') continue;

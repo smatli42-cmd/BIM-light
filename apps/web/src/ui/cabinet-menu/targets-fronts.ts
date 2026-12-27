@@ -11,6 +11,8 @@ import {
   type HandlePlace,
   type ItemTemplateId,
 } from '@bim-light/core';
+import { adapts } from '../../session/appliance-fit.ts';
+import { placeInSlot } from '../../session/assembly-tool.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { each } from '../cabinet-editor/editor-actions.ts';
 import type { PageId } from './catalog.ts';
@@ -179,6 +181,11 @@ const appliance = (template: ItemTemplateId): Target => ({
   can: corpus,
   run: ({ s, c }) => {
     const paths = spacesAt(c);
+    // Spodní skříňka se jednomu spotřebiči přizpůsobí i bez vybrané přihrádky.
+    if ((paths?.length ?? 0) < 2 && adapts(s, c.id, template, paths?.[0])) {
+      if (!placeInSlot(s, c.id, template)) openGroup(s, c, 'vestavby');
+      return;
+    }
     if (!paths) return openGroup(s, c, 'vestavby');
     each(s, 'Spotřebič', paths, (path) =>
       s.run('item.place', { template, mount: { kind: 'slot', cabinetId: c.id, path } }),

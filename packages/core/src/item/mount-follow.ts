@@ -2,7 +2,7 @@
 // jde s přihrádkou (S2), kus na ploše s pracovní deskou nebo dílcem. Posune-li příkaz kus sám (tah, kopie),
 // uložení se přepočte z nové polohy; posun mimo plochu nebo zaniklý / zmenšený hostitel = kus zůstane volně
 // stát a příkaz vrátí upozornění (Rozhodl Code 5, nikdy potichu).
-import { followSlots } from '../appliance/host.ts';
+import { followLeft, followSlots } from '../appliance/host.ts';
 import { followOffset, hostAt } from '../electro/follow.ts';
 import { dot, pathLength, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -181,7 +181,11 @@ function withoutLost(before: Model, m: Model, notes?: string[]): Model {
 /** Všechna uložení po příkazu: díly smazaných kusů, přihrádky, plochy, pak panely mezi skříněmi. */
 export function followMounts(before: Model, after: Model, notes?: string[]): Model {
   const m = withoutLost(before, after, notes);
-  return followBetween(before, followFaces(before, followSlots(before, m, notes), notes), notes);
+  return followBetween(
+    before,
+    followFaces(before, followLeft(before, followSlots(before, m, notes)), notes),
+    notes,
+  );
 }
 
 /** Předměty uložené na kusech, které přenos mezi instancemi skupiny nahradil novými (RD-17). */

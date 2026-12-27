@@ -11,7 +11,7 @@ import {
   type MountSide,
   type WallSideFace,
 } from '../../item/mount-types.ts';
-import { HOST_PATH_SCHEMA } from '../appliance/host.ts';
+import { HOST_PATH_SCHEMA, REBUILD_SCHEMA } from '../appliance/host.ts';
 import { S, type JsonSchema } from '../schema.ts';
 
 /** Vzdálenosti kraje kusu od hran plochy při pohledu na ni. */
@@ -53,7 +53,12 @@ export type FreePose = (typeof FREE_POSES)[number];
 /** Uložení v parametrech příkazu. */
 export type MountParam =
   | { readonly kind: 'free'; readonly pose?: FreePose }
-  | { readonly kind: 'slot'; readonly cabinetId: Id; readonly path?: readonly number[] }
+  | {
+      readonly kind: 'slot';
+      readonly cabinetId: Id;
+      readonly path?: readonly number[];
+      readonly rebuild?: boolean;
+    }
   | FaceParam
   | BetweenParam;
 
@@ -120,7 +125,7 @@ const BETWEEN_SCHEMA = S.object(
 
 export const MOUNT_SCHEMA: JsonSchema = {
   description:
-    'uložení kusu: { kind: "free", pose? } volně; { kind: "slot", cabinetId, path? } spotřebič v přihrádce skříně; ' +
+    'uložení kusu: { kind: "free", pose? } volně; { kind: "slot", cabinetId, path?, rebuild? } spotřebič v přihrádce skříně; ' +
     '{ kind: "face", side?, host?, u?, v?, angle?, edges? } na ploše – top = stojí na desce (dřez, ' +
     'mikrovlnka, průchodka), bottom = visí pod dílcem (vestavná digestoř pod horní skříňkou, zásuvka a žlab ' +
     'pod deskou stolu – u nich je bottom výchozí), left / right / front / back = strana svislého dílce v osách skříně ' +
@@ -143,10 +148,15 @@ export const MOUNT_SCHEMA: JsonSchema = {
       },
       ['kind'],
     ),
-    S.object({ kind: S.enumOf(['slot'], 'v přihrádce'), cabinetId: S.id, path: HOST_PATH_SCHEMA }, [
-      'kind',
-      'cabinetId',
-    ]),
+    S.object(
+      {
+        kind: S.enumOf(['slot'], 'v přihrádce'),
+        cabinetId: S.id,
+        path: HOST_PATH_SCHEMA,
+        rebuild: REBUILD_SCHEMA,
+      },
+      ['kind', 'cabinetId'],
+    ),
     FACE_SCHEMA,
     BETWEEN_SCHEMA,
   ],

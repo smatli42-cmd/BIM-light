@@ -7,7 +7,12 @@ import type { Id } from '../../ids/index.ts';
 import type { Model, Status } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
 import { DEFAULT_WORKTOP_THICKNESS } from '../../worktop/types.ts';
-import { ROW_KINDS, rowWidths, type CabinetRowKind } from '../../furniture-assembly/row-kinds.ts';
+import {
+  KITCHEN_OVERHANG,
+  ROW_KINDS,
+  rowWidths,
+  type CabinetRowKind,
+} from '../../furniture-assembly/row-kinds.ts';
 import { cabinetCreateFromTemplate } from '../cabinet/kit.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -79,7 +84,7 @@ export const assemblyCreateRow = defineCommand<RowIn>({
     'Nábytek: vloží řadu skříněk jako jednu sestavu. kind kitchen = kuchyňská linka (spodní skříňky po 600 mm, druhá pod ' +
     'dřez, pracovní deska přes celou řadu, nad ní horní skříňky – upper: false bez nich), wardrobe = šatní stěna (stejně ' +
     'široké šatní skříně kolem 1 000 mm). width = délka celé řady, height = výška pracovní desky (900) nebo šatních ' +
-    'skříní (2200), depth = hloubka skříněk. Bez wallId je point levý přední roh a angle natočení (°); s wallId stojí ' +
+    'skříní (2200), depth = hloubka skříněk i s dvířky (linka 578, deska přes ně 600). Bez wallId je point levý přední roh a angle natočení (°); s wallId stojí ' +
     'zády ke stěně a point je střed délky. Vrací id sestavy, skříněk a desky.',
   group: GROUP,
   examples: [
@@ -121,7 +126,9 @@ export const assemblyCreateRow = defineCommand<RowIn>({
         : { model: low.model, ids: [] };
     const members = [...low.ids, ...up.ids];
     const a = assemblyCreate.run(up.model, { memberIds: members, name: p.name?.trim() || d.name }, ctx);
-    const top = kitchen ? worktopCreate.run(a.model, { cabinetIds: low.ids }, ctx) : null;
+    const top = kitchen
+      ? worktopCreate.run(a.model, { cabinetIds: low.ids, overhang: { front: KITCHEN_OVERHANG } }, ctx)
+      : null;
     return {
       model: top?.model ?? a.model,
       created: [...(a.created ?? []), ...members, ...(top?.created ?? [])],

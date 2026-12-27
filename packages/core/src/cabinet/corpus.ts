@@ -3,6 +3,7 @@
 // záda vložená mezi boky za dno a strop, sokl mezi boky pod dnem, police mezi boky stejně rozložené (20 mm za
 // čelem korpusu), dvířka na korpusu přes boky (spára 3 mm mezi křídly), výška dvířek od soklu po strop.
 import { isLegs, legsOf } from './legs.ts';
+import type { SlideMeasures } from './sliding-measures.ts';
 import { buildBoards, spacesFromCorpus } from './spaces.ts';
 import type { Board, BoardRole, CorpusParams, RoleSpec } from './types.ts';
 
@@ -54,6 +55,24 @@ export const legsFace = (
   wings: readonly Omit<Board, 'id'>[],
 ): number => Math.min(plinthFace(ctx, fronts), ...wings.map((b) => b.y)) + legsOf(ctx.p).setback;
 
+/**
+ * Kontext s lícem soklu. Předsazený: líc podle čel nad soklem (STAV-nabytek 83), boky pak případně stojí na soklu.
+ * Na nožkách: lišta za lícem čel o zapuštění (navrh-nozky S2), líc čel = plinthFace; stejně ustoupený sokl se zadaným
+ * odsazením (maketa-menu-nabytku, Sokl a nohy › Ustoupení).
+ */
+export function withPlinthFace(
+  base: Ctx,
+  front: readonly Omit<Board, 'id'>[],
+  wings: readonly Omit<Board, 'id'>[] = [],
+  slide?: SlideMeasures | null,
+): Ctx {
+  const { p } = base;
+  if (p.plinthStyle === 'flush') return { ...base, plinthY: plinthFace(base, front) };
+  if (p.plinthStyle === 'legs' || p.legs?.setback !== undefined)
+    return { ...base, plinthY: Math.max(legsFace(base, front, wings), slide?.plinthFace ?? 0) };
+  return slide ? { ...base, plinthY: slide.plinthFace } : base;
+}
+
 /** Strop, nebo dvě nosné lišty místo něj (skříňka pod dřez; lišta vzadu u zad). */
 function topBoards(p: CorpusParams, top: Omit<Board, 'id'>): Omit<Board, 'id'>[] {
   if (p.top !== 'rails') return [top];
@@ -81,7 +100,7 @@ export function carcass(ctx: Ctx): Omit<Board, 'id'>[] {
     y,
     z,
     length: inner,
-    width: D - y - backT,
+    width: D - y - backT - (name === 'dno' ? (p.backGap ?? 0) : 0),
     thickness: s,
   });
   const side = (name: string, x: number): Omit<Board, 'id'> => ({

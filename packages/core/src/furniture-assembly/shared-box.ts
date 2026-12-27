@@ -1,6 +1,7 @@
 // Obálka kusu a řady kusů pro společné díly (A5c, Rozhodl Code A5c-3) v dané soustavě (x po čele, y dozadu,
 // z od podlaží): líc čel, korpusů a vlastního soklu, spodek korpusu. Osy soustavy a kusu jsou rovnoběžné.
 import { boardBox, cabinetBox, cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
+import { bayFace } from '../cabinet/bay.ts';
 import { isLegs, legsOf } from '../cabinet/legs.ts';
 import { guideReach } from '../cabinet/under-inset.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -54,7 +55,7 @@ export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
   const carcass = c.boards.filter((b) => b.role === 'carcass').map(boardBox);
   // Bok zkrácený nad vratku (plinth-cut.ts) výšku soklu neurčuje.
   const zs = c.boards.filter((b) => b.role === 'carcass').map((b) => b.floorZ ?? b.z);
-  const yc = carcass.length ? Math.min(...carcass.map((b) => b.y)) : k.y;
+  const yc = carcass.length ? Math.min(...carcass.map((b) => b.y)) : c.corpus?.bay ? bayFace(c) : k.y;
   const zc = carcass.length ? Math.min(...zs) : k.z;
   const z0 = c.elevation + k.z;
   const yFront = Math.min(...pts.map((p) => p.y));

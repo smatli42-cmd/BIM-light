@@ -3,7 +3,7 @@
 import { pickSpace } from '../../appliance/fit.ts';
 import { hostedPose, hostPath, spaceLabel } from '../../appliance/host.ts';
 import type { ApplianceHost } from '../../appliance/types.ts';
-import { laidSpaces, spacesOf } from '../../cabinet/spaces.ts';
+import { laidSpaces, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
 import type { CabinetSpace, SpaceFront } from '../../cabinet/types.ts';
 import { replaceAt } from '../../panel-grid/edit.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -12,7 +12,7 @@ import { slotOf } from '../../item/mount-types.ts';
 import type { Item, ItemType } from '../../item/types.ts';
 import type { Model } from '../../model/types.ts';
 import { cabinetSetSpace } from '../cabinet/spaces.ts';
-import { cabinetOf } from '../cabinet/shared.ts';
+import { cabinetOf, putCabinet } from '../cabinet/shared.ts';
 import type { JsonSchema } from '../schema.ts';
 import { fail, type CommandContext } from '../types.ts';
 
@@ -24,10 +24,18 @@ export const HOST_PATH_SCHEMA: JsonSchema = {
     'volná přihrádka, do které se spotřebič vejde (jinak nejbližší volná k bodu point)',
 };
 
+export const REBUILD_SCHEMA: JsonSchema = {
+  type: 'boolean',
+  description:
+    'spodní skříňka se spotřebiči přizpůsobí: trouba dostane nahoře niku, pod ní zásuvku, bez zad; myčka místo ' +
+    'v lince bez korpusu, jen čelo a sokl. Výchozí ano bez path, ne s path; false = vnitřek se nemění',
+};
+
 /** Hostitel z parametrů příkazu: cesta chybí = přihrádka se vybere sama (klik do skříňky). */
 export interface HostParam {
   readonly cabinetId: Id;
   readonly path?: readonly number[];
+  readonly rebuild?: boolean;
 }
 
 /**
@@ -80,29 +88,40 @@ function checkFree(m: Model, it: Item, h: ApplianceHost): void {
 
 /**
  * Stálé id přihrádky na `path` (SP-1): stávající, je-li ve skříni jediné, jinak nové „p<n>“.
- * Vrátí model se skříní, kde přihrádka id nese, a host s id.
+ * Vrátí model se skříní, kde přihrádka id nese, a host s id. `own` = čelo pod přihrádkou končí spáru pod spotřebičem.
  */
-function withSpaceId(m: Model, h: ApplianceHost): { model: Model; host: ApplianceHost } {
+function withSpaceId(m: Model, h: ApplianceHost, own: boolean): { model: Model; host: ApplianceHost } {
   const c = m.cabinets[h.cabinetId];
   if (!c) return { model: m, host: h };
   const ids = laidSpaces(c).spaces.map((s) => s.panel.id);
   const at = laidSpaces(c).spaces.find((s) => s.path.join() === h.path.join())?.panel;
-  const own = at?.id;
-  if (own !== undefined && ids.filter((x) => x === own).length === 1)
-    return { model: m, host: { ...h, space: own } };
+  const was = at?.id !== undefined && ids.filter((x) => x === at.id).length === 1 ? at.id : undefined;
   let n = 1;
   while (ids.includes(`p${n}`)) n++;
-  const id = `p${n}`;
-  const spaces = replaceAt(spacesOf(c), h.path, (x) => ({ ...(x as CabinetSpace), id }));
-  const model = { ...m, cabinets: { ...m.cabinets, [c.id]: { ...c, spaces } } };
-  return { model, host: { ...h, space: id } };
+  const id = was ?? `p${n}`;
+  const spaces = replaceAt(spacesOf(c), h.path, (x) => {
+    const { appliance: _a, ...sp } = x as CabinetSpace;
+    return { ...sp, id, ...(own && { appliance: true as const }) };
+  });
+  // Vlastní čelo spotřebiče zkrátí čelo pod sebou (fronts.ts) – dílce se přestaví.
+  const next = own !== !!at?.appliance && c.corpus ? rebuildCabinet(c, c.corpus, spaces) : { ...c, spaces };
+  return { model: putCabinet(m, next), host: { ...h, space: id } };
 }
 
 /** Výška integrovaného spotřebiče (mm), od které má čelo panty (lednice). */
 const TALL = 1000;
 
-/** Kus v přihrádce: přihrádka bez polic s čelem podle typu, kus na místě přihrádky. */
-export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandContext): Model {
+/**
+ * Kus v přihrádce: přihrádka bez polic s čelem podle typu, kus na místě přihrádky. `fitted` = skříňka se smí spotřebiči
+ * přizpůsobit (čelo pod troubou končí spáru pod ní).
+ */
+export function putInHost(
+  m: Model,
+  it: Item,
+  host: ApplianceHost,
+  ctx: CommandContext,
+  fitted = false,
+): Model {
   const t = m.itemTypes[it.typeId];
   if (t?.function !== 'appliance') fail('invalid-params', 'mount: do přihrádky skříně jde jen spotřebič');
   if (!t.appliance?.niche)
@@ -121,7 +140,11 @@ export function putInHost(m: Model, it: Item, host: ApplianceHost, ctx: CommandC
     keepSliding: true,
     ...(tall && { hinge: 'left' as const }),
   };
-  const { model: spaced, host: held } = withSpaceId(cabinetSetSpace.run(m, patch, ctx).model, h);
+  const { model: spaced, host: held } = withSpaceId(
+    cabinetSetSpace.run(m, patch, ctx).model,
+    h,
+    fitted && t.appliance.front === 'own',
+  );
   const placed: Item = { ...it, mount: { kind: 'slot', ...held } };
   const pose = hostedPose(spaced, placed, held);
   return { ...spaced, items: { ...spaced.items, [it.id]: { ...placed, ...pose } } };

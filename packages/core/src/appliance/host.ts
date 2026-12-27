@@ -4,10 +4,11 @@
 // hláška, ne chyba (Rozhodl Code 5). Smazaná skříň nebo zaniklá přihrádka: spotřebič zůstane volně stát
 // a příkaz vrátí upozornění (nikdy potichu).
 import { typeTemplate } from '../item/template-for.ts';
+import { bayFace } from '../cabinet/bay.ts';
 import { cabinetFrame, toPlan } from '../cabinet/frame.ts';
 import { roleThickness } from '../cabinet/roles.ts';
-import { laidSpaces } from '../cabinet/spaces.ts';
-import type { Cabinet } from '../cabinet/types.ts';
+import { laidSpaces, rebuildCabinet } from '../cabinet/spaces.ts';
+import type { Cabinet, SpaceNode } from '../cabinet/types.ts';
 import { itemShape } from '../item/frame.ts';
 import { slotOf, type SlotMount } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
@@ -55,8 +56,9 @@ export function hostSlot(m: Model, host: ApplianceHost): HostSlot | null {
   const x = hostSpace(c, host);
   if (!x) return null;
   const side = c.boards.find((b) => b.gen === 'side-l');
-  const y0 = side ? side.y : 0;
-  const back = (c.removed ?? []).includes('back') ? 0 : roleThickness(c.roles, 'back');
+  const bay = !!c.corpus.bay;
+  const y0 = bay ? bayFace(c) : side ? side.y : 0;
+  const back = bay || (c.removed ?? []).includes('back') ? 0 : roleThickness(c.roles, 'back');
   const r = x.rect;
   return {
     cabinet: c,
@@ -76,6 +78,12 @@ export function bodyDepth(m: Model, it: Item): number {
   return body.length ? Math.max(...body.map((b) => b.y + b.dy)) : s.depth;
 }
 
+/** Výška nožek spotřebiče v místě linky: vršek je vůli pod pracovní deskou (navrh-linka-spotrebice 4); jinde 0. */
+function bayFeet(m: Model, it: Item, { cabinet: c, height }: HostSlot): number {
+  const bay = c.corpus?.bay;
+  return bay ? Math.max(0, height - bay.clearance - (itemShape(m, it)?.height ?? 0)) : 0;
+}
+
 /** Poloha kusu v přihrádce: bod (střed zadní hrany), natočení, výška spodku a podlaží. */
 export function hostedPose(m: Model, it: Item, host: ApplianceHost) {
   const slot = hostSlot(m, host);
@@ -89,7 +97,7 @@ export function hostedPose(m: Model, it: Item, host: ApplianceHost) {
     point: { x: p.x, y: p.y },
     rotation: c.angle,
     mirrored: false,
-    elevation: c.elevation + slot.rect.z0,
+    elevation: c.elevation + slot.rect.z0 + bayFeet(m, it, slot),
   };
 }
 
@@ -106,7 +114,10 @@ export function nicheProblem(m: Model, it: Item): string | null {
   if (!slot) return null;
   const miss = nicheMiss(n, slot);
   const what = typeTemplate(m, t).name.toLowerCase();
-  return miss && `Přihrádka ${spaceLabel(hostPath(m, host) ?? host.path)}: ${what} ${miss}`;
+  const where = slot.cabinet.corpus?.bay
+    ? 'Místo v lince'
+    : `Přihrádka ${spaceLabel(hostPath(m, host) ?? host.path)}`;
+  return miss && `${where}: ${what} ${miss}`;
 }
 
 /** Co niše přihrádky chybí („potřebuje niku š … mm, má … mm“); null = spotřebič se vejde. */
@@ -168,4 +179,41 @@ export function followSlots(before: Model, m: Model, notes?: string[]): Model {
     if (!same) items = { ...items, [it.id]: { ...it, ...pose, ...h } };
   }
   return items === m.items ? m : { ...m, items };
+}
+
+/** Strom přihrádek po odchodu spotřebičů: `held` = přihrádky, kde ještě nějaký stojí. */
+function vacated(n: SpaceNode, bay: boolean, held: ReadonlySet<string | undefined>): SpaceNode {
+  if (n.kind === 'split') {
+    const children = n.children.map((x) => vacated(x, bay, held));
+    return children.some((x, i) => x !== n.children[i]) ? { ...n, children } : n;
+  }
+  if (held.has(n.id)) return n;
+  if (bay && n.front === 'integrated') return { ...n, front: 'none' };
+  if (!n.appliance) return n;
+  const { appliance: _a, ...rest } = n;
+  return rest;
+}
+
+/**
+ * Skříňky, ze kterých spotřebič odešel (smazání, uvolnění, přesun): místo v lince přijde i o čelo – to neslo dveře
+ * myčky, sokl zůstane; čelo pod troubou zase sahá k horní polici.
+ */
+export function followLeft(before: Model, m: Model): Model {
+  if (before.items === m.items) return m;
+  const at = (x: Model, c: string) =>
+    Object.values(x.items ?? {}).flatMap((it) => (slotOf(it)?.cabinetId === c ? [slotOf(it)?.space] : []));
+  const left = new Set(
+    Object.values(before.items ?? {}).flatMap((it) => {
+      const h = slotOf(it);
+      return h && slotOf(m.items[it.id] ?? {})?.cabinetId !== h.cabinetId ? [h.cabinetId] : [];
+    }),
+  );
+  let cabinets = m.cabinets;
+  for (const id of left) {
+    const c = m.cabinets[id];
+    if (!c?.corpus || !c.spaces) continue;
+    const spaces = vacated(c.spaces, !!c.corpus.bay, new Set(at(m, id)));
+    if (spaces !== c.spaces) cabinets = { ...cabinets, [id]: rebuildCabinet(c, c.corpus, spaces) };
+  }
+  return cabinets === m.cabinets ? m : { ...m, cabinets };
 }

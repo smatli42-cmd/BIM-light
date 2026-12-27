@@ -6,6 +6,7 @@ import { pickSoft, softItem } from '../../../session/assembly-soft.ts';
 import { rangeClick } from '../../../session/assembly-tool.ts';
 import { pickedSpacesOf } from '../../../session/cabinet-board.ts';
 import { SpaceAppliance } from '../../cabinet-editor/SpaceAppliance.tsx';
+import { ApplianceDrop, ApplianceFixes } from '../appliance-fix.tsx';
 import { menuCtx } from '../ctx.ts';
 import { PickSpace } from '../groups/fronts.tsx';
 import { Row, Section } from '../parts.tsx';
@@ -101,8 +102,10 @@ export const BuiltIns: ComponentType<{ x: AsmCtx }> = ({ x }) => {
       <div class="cm-dnes">
         <PickSpace x={m} mode="in" />
       </div>
+      <ApplianceFixes s={s} c={c} />
       <AsmTiles x={x} title={slot?.[0] ?? ''} ids={slot?.[1] ?? []} />
       <div class="cm-dnes">{path && <SpaceAppliance s={s} c={c} path={path} />}</div>
+      <ApplianceDrop s={s} c={c} />
       <AsmTiles x={x} title={top?.[0] ?? ''} ids={top?.[1] ?? []} />
       <DeckRows x={x} />
     </>

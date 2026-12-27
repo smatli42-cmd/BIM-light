@@ -30,10 +30,10 @@ describe(P, () => {
     const r = s.slide({});
     expect(r.ok && r.notes?.join()).toMatch(/Přihrádka 1: trouba.* zasahuje 123 mm do posuvných dveří/);
     expect(s.notes()).toHaveLength(1);
-    // Tělo zůstane v líci korpusu (hloubka těla 525), před dveře ani za ně ho program nepřesune.
+    // Tělo zůstane v líci korpusu (hloubka těla 548), před dveře ani za ně ho program nepřesune.
     const c = s.f.model.cabinets[s.id]!;
     const at = toLocal(cabinetFrame(s.f.model, c), s.f.model.items[oven]!.point);
-    expect(at.y).toBeCloseTo(c.boards.find((b) => b.gen === 'side-l')!.y + 525, 3);
+    expect(at.y).toBeCloseTo(c.boards.find((b) => b.gen === 'side-l')!.y + 548, 3);
     s.slide(null);
     expect(s.notes()).toEqual([]);
   });

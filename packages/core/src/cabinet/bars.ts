@@ -45,6 +45,7 @@ export function bars(
 function barBoard(ctx: Ctx, b: LaidBar, k: number, n: number): Gen {
   const { t, y0, D } = ctx;
   const deep = D - t('back') - y0;
+  const gap = ctx.p.backGap ?? 0;
   const r = b.rect;
   const gen = `bar:${key(b.path)}:${b.index}${k ? ':2' : ''}`;
   const two = n > 1 ? ` zdvojená ${k + 1}/2` : '';
@@ -61,6 +62,6 @@ function barBoard(ctx: Ctx, b: LaidBar, k: number, n: number): Gen {
     name: `police pevná${two}`,
     gen,
     orientation: 'flat',
-    ...{ x: r.x0, y: y0, z: r.z0, length: r.x1 - r.x0, width: deep, thickness: r.z1 - r.z0 },
+    ...{ x: r.x0, y: y0, z: r.z0, length: r.x1 - r.x0, width: deep - gap, thickness: r.z1 - r.z0 },
   };
 }

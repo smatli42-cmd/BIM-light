@@ -10,7 +10,8 @@ import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
-import { carcass, legsFace, plinth, plinthFace, type Ctx, type Thick } from './corpus.ts';
+import { bayBoards, bayProblem } from './bay.ts';
+import { carcass, plinth, withPlinthFace, type Ctx, type Thick } from './corpus.ts';
 import { isKitGen, kitBoards, kitOf, rebuildKit, type KitSpec } from './kit.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount, lowestDrawer } from './drawers.ts';
 import { hasFront, type FrontNode } from './front-grid.ts';
@@ -75,6 +76,7 @@ export function generateBoards(
   sliding?: SlidingDoors,
 ): Gen[] {
   const t: Thick = (r) => (noBack && r === 'back' ? 0 : roleThickness(roles, r));
+  if (p.bay) return bayBoards(p, t, spaces);
   const sl = sliding;
   const slide = sl && slideMeasures(sl, t('door'));
   const y0 = slide ? slide.body : hasFront(faces ?? spaces) ? t('door') : 0;
@@ -92,17 +94,7 @@ export function generateBoards(
       );
   const wings = sl && slide ? slidingWings(base, sl, slide) : [];
   const front = face ? face.boards : lay.panels.flatMap((x) => fronts(inner, x.path, x.panel, fr(x)));
-  // Předsazený sokl: líc podle čel nad soklem (STAV-nabytek 83); boky pak případně stojí na soklu.
-  // Na nožkách: lišta za lícem čel o zapuštění (navrh-nozky S2), líc čel = plinthFace; stejně ustoupený sokl se zadaným
-  // odsazením (maketa-menu-nabytku, Sokl a nohy › Ustoupení).
-  const ctx: Ctx =
-    p.plinthStyle === 'flush'
-      ? { ...base, plinthY: plinthFace(base, front) }
-      : p.plinthStyle === 'legs' || p.legs?.setback !== undefined
-        ? { ...base, plinthY: Math.max(legsFace(base, front, wings), slide?.plinthFace ?? 0) }
-        : slide
-          ? { ...base, plinthY: slide.plinthFace }
-          : base;
+  const ctx = withPlinthFace(base, front, wings, slide);
   return [
     ...carcass(ctx),
     ...plinth(ctx),
@@ -152,6 +144,7 @@ export const MIN_DRAWER = 80;
 
 /** Chyba přihrádek (nevejdou se do skříně); null = v pořádku. */
 export function spacesProblem(p: CorpusParams, spaces: SpaceNode, roles: Roles): string | null {
+  if (p.bay) return bayProblem(spaces);
   const t: Thick = (r) => roleThickness(roles, r);
   const small = layoutSpaces(p, spaces, t).panels.find(
     (x) => x.rect.x1 - x.rect.x0 < MIN_SPACE || x.rect.z1 - x.rect.z0 < MIN_SPACE,

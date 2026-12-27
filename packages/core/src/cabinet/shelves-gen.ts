@@ -16,10 +16,10 @@ export const isPullout = (b: { readonly gen?: string | undefined }) => !!b.gen?.
 type ShelfSpace = Pick<CabinetSpace, 'shelves' | 'pullOuts' | 'front' | 'overlay'>;
 
 /** Hloubka police: za vloženým čelem ustoupí o tloušťku čela (čelo stojí v otvoru korpusu). */
-function shelfDepth({ t, D, ...ctx }: Ctx, sp: ShelfSpace) {
+function shelfDepth({ t, D, p, ...ctx }: Ctx, sp: ShelfSpace) {
   const inset = sp.front !== 'none' && overlayOf(sp) === 'inset';
   const y0 = ctx.y0 + (inset ? t(sp.front === 'filler' ? 'filler' : 'door') : 0);
-  return { y0, width: D - t('back') - y0 - SHELF_SETBACK };
+  return { y0, width: D - t('back') - (p.backGap ?? 0) - y0 - SHELF_SETBACK };
 }
 
 /** Délka výsuvu výsuvné police (po 50, nejvýš 650). */

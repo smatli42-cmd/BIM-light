@@ -2,6 +2,7 @@
 // a úchytky rozsah „Použít na“.
 import { Fragment } from 'preact';
 import { GlazingProps } from '../../cabinet-editor/GlazingProps.tsx';
+import { ApplianceDrop, ApplianceFixes } from '../appliance-fix.tsx';
 import { SpaceAppliance } from '../../cabinet-editor/SpaceAppliance.tsx';
 import { SpacePicker, useLeaf } from '../../cabinet-panel/groups-fronts.tsx';
 import { leavesOf } from '../../cabinet-panel/summary.ts';
@@ -73,10 +74,12 @@ export function Appliances({ x }: { x: MenuCtx }) {
       <div class="cm-dnes">
         <PickSpace x={x} mode="in" />
       </div>
+      <ApplianceFixes s={x.s} c={x.c} />
       {GROUPS.vestavby.parts.map(([title, ids]) => (
         <Fns key={title} x={x} title={title} ids={ids} />
       ))}
       <div class="cm-dnes">{leaf && <SpaceAppliance s={x.s} c={x.c} path={leaf.path} />}</div>
+      <ApplianceDrop s={x.s} c={x.c} />
     </>
   );
 }

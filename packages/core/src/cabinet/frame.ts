@@ -34,6 +34,9 @@ export function boardFromBox(b: Board, k: LocalBox): Board {
 export function cabinetBox(c: Cabinet, boards: readonly Board[] = c.boards): LocalBox {
   if (c.kind === 'table' && c.table && boards === c.boards)
     return { x: 0, y: 0, z: 0, dx: c.table.width, dy: c.table.depth, dz: c.table.height };
+  // Místo pro spotřebič (bay.ts): čelo a sokl jsou jen přední kraj, místo patří celé.
+  if (c.corpus?.bay && boards === c.boards)
+    return { x: 0, y: 0, z: 0, dx: c.corpus.width, dy: c.corpus.depth, dz: c.corpus.height };
   if (!boards.length) return { x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0 };
   const bs = boards.map(boardBox);
   const lo = (f: (k: LocalBox) => number) => Math.min(...bs.map(f));

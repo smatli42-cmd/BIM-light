@@ -121,7 +121,8 @@ describe(`${N}: připomínky uživatele 2026-12-14`, () => {
       depth: 600,
     });
     const [t1] = f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: a, path: [1] } });
-    f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: b } });
+    // Bez přestavby: trouba zabere jedinou přihrádku.
+    f.run('item.place', { template: 'oven', mount: { kind: 'slot', cabinetId: b, rebuild: false } });
     const r = f.editor.execute('item.update', { itemId: t1, mount: { kind: 'slot', cabinetId: b } });
     expect(r.ok ? r.notes : r.error.message).toEqual([
       'Skříň A02 nemá volnou přihrádku – spotřebič T1 stojí volně.',

@@ -4,6 +4,7 @@
 import { undersideOf } from '../board-job/underside.ts';
 import {
   boardBox,
+  cabinetBox,
   cabinetFrame,
   toLocal,
   toPlan,
@@ -110,7 +111,8 @@ function tableBars(m: Model, axis: CabinetFrame, c: Cabinet): AxisBox[] {
 
 function piece(m: Model, axis: CabinetFrame, c: Cabinet, shared: boolean): AssemblyPiece | null {
   const boards = c.boards.map((b) => ({ id: b.id, role: b.role, ...axisBox(m, axis, c, boardBox(b)) }));
-  const all = boxUnion(boards);
+  // Místo pro myčku patří kusu celé, i když má jen čelo a sokl (nebo nic).
+  const all = c.corpus?.bay ? axisBox(m, axis, c, cabinetBox(c)) : boxUnion(boards);
   if (!all) return null;
   // Kus na nohách nebo kolečkách sahá až na podlahu.
   const box = { ...all, z0: Math.min(all.z0, c.elevation - (undersideOf(c)?.height ?? 0)) };

@@ -122,6 +122,32 @@ Testy `appliance/followups.test.ts`, `appliance/host.test.ts` (SP-1), e2e `spotr
 21. Klik na spotřebič v řezu a půdorysu editoru vybere nejdřív jeho přihrádku, další klik na totéž místo
     prochází dílce (bok, horní deska…) – stejně jako na čele (přihrádka → dílce pod kurzorem).
 
+## Trouba a myčka v lince (27. 12. 2026, přepínač `linka-spotrebice`)
+
+Návrh `docs/navrh-linka-spotrebice.md` schválil uživatel 27. 12. 2026 celý. Akceptační list = 8 příkladů kapitoly 4,
+testy `appliance/linka.test.ts` a `cabinet-menu/linka-spotrebice.test.tsx`. Formát: `corpus.backGap`, `corpus.bay`,
+`CabinetSpace.appliance`.
+
+Rozhodl Code:
+
+L1. Nika trouby má výšku ve středu rozsahu návodu (585–595 → 590); zbytek pod ní je zásuvka, nad 400 mm dvě, pod
+    80 mm jen výplň.
+L2. Přestavba zahodí vnitřek a ruční dílce skříňky a řekne to; úchytku čela převezme. Volná přihrádka, která sedí, má
+    přednost; pak zmizí jen záda, a to jen když je nika mělká.
+L3. Přestavuje se jen skříňka na podlaze do výšky 1 200 bez jiného spotřebiče; vysoké a horní jako dřív.
+L4. Bez přepínače i se zadanou přihrádkou (`path` bez `rebuild`) se vkládá jako dřív.
+L5. Skříňka pod dřezem: myčku odmítne, trouba jde do přihrádky jako dřív.
+L6. Krycí bok přidá i 18 mm přesahu desky (linka 2 418).
+L7. „Trouba zezadu otevřená“ se hlásí jen v místnosti uzavřené stěnami, kde za skříňkou nic nestojí.
+L8. Nožky myčky jsou jen v kresbě, kování skříňky je nepočítá.
+L9. Tělo trouby je hluboké 548 (s čelem a madlem 593) a užší než nika, ať se nekříží s boky.
+L10. Skříňku za posuvnými dveřmi, s vlastními čely nebo ručními dílci trouba sama nepřestavuje; zamčené
+  dílce a odebrané boky zůstávají i po vložení a vrácení.
+L11. Krycí bok se nabízí jen u rovné linky a krajního kusu, krycí záda jen u ostrůvku se spotřebičem s vlastním čelem.
+L12. Vložení bez přizpůsobení (starší cesta) čelo pod spotřebičem nezkracuje.
+L13. Úchytka čela myčky je vodorovně nahoře; po smazání myčky ji převezme zásuvka pod troubou.
+L14. V panelu je tlačítko „Smazat MY1 / T1“; po smazání myčky zůstane prázdné místo s nabídkou „Vrátit skříňku“.
+
 ## Známá omezení
 
 - Posun samotného spotřebiče v přihrádce se vrátí (poloha patří přihrádce); jinam ho přesuneš uvolněním

@@ -51,8 +51,8 @@ describe(`${N}: spotřebič v přihrádce`, () => {
     expect(it.storeyId).toBe(cab.storeyId);
     const local = toLocal(cabinetFrame(f.model, cab), it.point);
     expect(local.x).toBeCloseTo(300, 3);
-    // Tělo trouby 525 (570 − čelo 20 − madlo 25) od líce korpusu (y0 = tloušťka čela zásuvky 18).
-    expect(local.y).toBeCloseTo(slot.y0 + 525, 3);
+    // Tělo trouby 548 (593 − čelo 20 − madlo 25) od líce korpusu (y0 = tloušťka čela zásuvky 18).
+    expect(local.y).toBeCloseTo(slot.y0 + 548, 3);
     expect(it.elevation).toBeCloseTo(slot.rect.z0, 3);
     expect(it.rotation).toBe(0);
     const sp = cab.spaces?.kind === 'split' ? cab.spaces.children[0] : null;

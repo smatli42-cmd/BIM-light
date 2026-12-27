@@ -9,6 +9,7 @@ import {
   type ItemTemplateId,
   type SharedPartKind,
 } from '@bim-light/core';
+import { kitchenFit, refuse } from './appliance-fit.ts';
 import { pickedSpacesOf, pickSpaces } from './cabinet-board.ts';
 import type { Session } from './session.ts';
 
@@ -89,12 +90,18 @@ export function addShared(
   return (r.ok && r.created[0]) || null;
 }
 
-/** Spotřebič do vybrané přihrádky skříňky, bez ní do té, která sedí nejlíp; pak ji vybere, aby panel ukázal niku. */
-export function placeInSlot(s: Session, cabinetId: Id, template: ItemTemplateId) {
+/**
+ * Spotřebič do vybrané přihrádky skříňky, bez ní do té, která sedí nejlíp; spodní skříňka se mu přizpůsobí. Pak přihrádku
+ * vybere, aby panel ukázal niku. false = nevložen.
+ */
+export function placeInSlot(s: Session, cabinetId: Id, template: ItemTemplateId): boolean {
+  if (refuse(s, cabinetId, template)) return false;
   const [path] = pickedSpacesOf(cabinetId);
-  const r = s.run('item.place', { template, mount: { kind: 'slot', cabinetId, ...(path && { path }) } });
+  const mount = { kind: 'slot', cabinetId, ...(path && { path }), rebuild: kitchenFit() };
+  const r = s.run('item.place', { template, mount });
   const at = r.ok ? slotOf(s.model.items[r.created[0] as Id] ?? {})?.path : null;
   if (at) pickSpaces(s, cabinetId, [at]);
+  return r.ok;
 }
 
 /**

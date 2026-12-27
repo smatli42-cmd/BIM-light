@@ -94,7 +94,11 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
   const net = clippedSizes(model, c, cut, cc);
   const pieces = c.boards.flatMap((b): FrontPartPiece[] => {
     const s = frontStyleOf(model, c, b);
-    if (!s) return [{ b, note: net.get(b.id) ?? '' }];
+    if (!s) {
+      // Pod dveřmi myčky se sokl často vyřezává – míru dá jen její návod (navrh-linka-spotrebice 7).
+      const cutout = c.corpus?.bay && b.role === 'plinth' ? 'výřez podle návodu myčky' : '';
+      return [{ b, note: [net.get(b.id), cutout].filter(Boolean).join(', ') }];
+    }
     const profile = s.kind === 'frame' && s.profileId ? model.profiles[s.profileId]?.name : '';
     const parts = frontParts(b, s, profile);
     for (const x of parts) if (x.b !== b) named.add(x.b);

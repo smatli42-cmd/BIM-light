@@ -28,7 +28,11 @@ const edgesOf = (ring: readonly Vec2[]): SnapEdge[] =>
 export function snapEdges(model: Model, storeyId: Id, exclude: ReadonlySet<Id> = new Set()): SnapEdge[] {
   const walls = allWalls(model).filter((w) => w.storeyId === storeyId && !exclude.has(w.id));
   const cabs = Object.values(model.cabinets ?? {}).filter(
-    (c) => c.storeyId === storeyId && c.variant.kind === 'main' && !exclude.has(c.id) && c.boards.length,
+    (c) =>
+      c.storeyId === storeyId &&
+      c.variant.kind === 'main' &&
+      !exclude.has(c.id) &&
+      (c.boards.length || c.corpus?.bay),
   );
   const items = Object.values(model.items ?? {}).filter(
     (it) => it.storeyId === storeyId && it.variant.kind === 'main' && !exclude.has(it.id) && !it.mount,

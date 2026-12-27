@@ -12,6 +12,7 @@ import type { Item } from '../../item/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { arranged } from '../appliance/arrange.ts';
 import { putInHost, resolveHost } from '../appliance/host.ts';
 import { cabinetOf } from '../cabinet/shared.ts';
 import { fail, type CommandContext } from '../types.ts';
@@ -132,6 +133,10 @@ export function withMount(
   if (p.kind === 'free') return putItem(m, onFloor(m, it, p.pose));
   const { mount: _old, laid: _laid, ...free } = it;
   const type = itemTypeOf(m, it.typeId);
-  const h = resolveHost(m, type, p, o.at, notes, o.except);
-  return h ? putInHost(m, free, h, ctx) : putItem(m, free);
+  // Trouba si skříňku přestaví, myčka z ní udělá místo v lince (navrh-linka-spotrebice 3).
+  const adapt = p.rebuild ?? !p.path;
+  const ready = adapt ? arranged(m, type, p, notes, o.except) : null;
+  const at = ready?.model ?? m;
+  const h = resolveHost(at, type, ready ? { ...p, path: ready.path } : p, o.at, notes, o.except);
+  return h ? putInHost(at, free, h, ctx, adapt) : putItem(at, free);
 }

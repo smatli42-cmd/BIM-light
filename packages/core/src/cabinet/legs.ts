@@ -2,6 +2,7 @@
 // lišta na klipech 50 mm za lícem čel. Nožky nejsou dílce ani ruční kování – poloha a počet z pravidla
 // (Cabinet Vision / Häfele AXILO: osa od líce korpusu, od zad a od boku), ruční číslo přepíše pravidlo.
 // Řady nožek (rozsah nastavení) jsou data, ne kód.
+import { bayFace } from './bay.ts';
 import type { LocalBox } from './frame.ts';
 import { cabinetSlide, isSlideWing } from './sliding.ts';
 import type { Board, Cabinet, CorpusLegs, CorpusParams } from './types.ts';
@@ -135,6 +136,7 @@ export function legPoints(p: CorpusParams, y0: number, front: number, clear: Leg
 
 /** Líc korpusu skříně (nejpřednější bok), jinak 0. */
 export function corpusFace(c: Cabinet): number {
+  if (c.corpus?.bay) return bayFace(c);
   const ys = c.boards.filter((b) => b.role === 'carcass' && b.orientation === 'side').map((b) => b.y);
   return ys.length ? Math.min(...ys) : 0;
 }
@@ -157,7 +159,7 @@ export interface CabinetLegs {
 /** Nožky skříně bez ohledu na okolí; poloha v modelu je cabinetLegs (leg-clear.ts). */
 export function legsAt(c: Cabinet, clear: LegClear = {}): CabinetLegs | null {
   const p = c.corpus;
-  if (!isLegs(p) || c.kind === 'table') return null;
+  if (!isLegs(p) || p.bay || c.kind === 'table') return null;
   const l = legsOf(p);
   return {
     points: legPoints(p, corpusFace(c), legFrontOf(c), clear),

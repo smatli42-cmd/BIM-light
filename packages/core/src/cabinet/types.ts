@@ -171,6 +171,8 @@ export interface CabinetSpace {
   readonly glazing?: CabinetGlazing;
   /** Styl čela z `model.frontStyles` (atyp A3c; dvířka i čela zásuvek); má přednost před `glazing`. */
   readonly styleId?: string;
+  /** Stojí tu spotřebič s vlastním čelem: čelo pod ním končí spáru pod jeho spodní hranou. */
+  readonly appliance?: true;
 }
 
 export type SpaceNode = GridNode<CabinetSpace>;
@@ -252,6 +254,15 @@ export interface CorpusParams {
   readonly fillers?: CabinetFillers;
   /** Nahoře dvě nosné lišty místo stropu (skříňka pod dřez, pod pracovní deskou); chybí = strop. */
   readonly top?: 'rails';
+  /** Zkrácení dna a polic vzadu (mm) – vzduch za troubou (navrh-linka-spotrebice 3); chybí = 0. */
+  readonly backGap?: number;
+  /** Místo pro spotřebič v lince (myčka, bay.ts): bez boků, dna, stropu a zad, jen čelo a sokl; chybí = skříňka. */
+  readonly bay?: CabinetBay;
+}
+
+/** Místo pro spotřebič v lince: vůle mezi spotřebičem a pracovní deskou (mm). */
+export interface CabinetBay {
+  readonly clearance: number;
 }
 
 /** Šířky lišt dolištování (mm); chybí / 0 = bez lišty. */

@@ -19,15 +19,24 @@ interface Def {
   /** Výška ovládacího pásu nahoře (0 = bez); null = integrované čelo (jen tělo). */
   readonly control: number | null;
   readonly spec: ApplianceSpec;
+  /** Tělo dole vpředu ustoupí za sokl linky (myčka): hloubka a výška výřezu. */
+  readonly toe?: readonly [number, number];
 }
 
-function boxes(p: ItemParams, control: number | null): ItemBox[] {
+function boxes(p: ItemParams, { control, toe, size, spec }: Def): ItemBox[] {
   const [w, d, h] = [num(p, 'width'), num(p, 'depth'), num(p, 'height')];
+  if (control === null && toe)
+    return [box(0, 0, 0, w, d - toe[0], toe[1], 'casing'), box(0, 0, toe[1], w, d, h - toe[1], 'casing')];
   if (control === null) return [box(0, 0, 0, w, d, h, 'casing')];
   const yf = d - FRONT - HANDLE;
   const door = h - control;
+  const n = spec.niche;
+  const over = n
+    ? ([Math.max(0, size[0] - n.width.min), Math.max(0, size[2] - n.height.min)] as const)
+    : ([0, 0] as const);
   return [
-    box(0, 0, 0, w, yf, h, 'casing'),
+    // Čelo přesahuje přes korpus, tělo za ním se vejde do nejmenší niky.
+    box(over[0] / 2, 0, 0, w - over[0], yf, h - over[1], 'casing'),
     box(0, yf, 0, w, FRONT, door, 'front'),
     ...(control > 0 ? [box(0, yf, door, w, FRONT, control, 'control')] : []),
     box(40, d - HANDLE, Math.max(0, door - 50), w - 80, HANDLE, 20, 'handle'),
@@ -72,7 +81,7 @@ function template(d: Def): ItemTemplate {
       width: num(p, 'width'),
       depth: num(p, 'depth'),
       height: num(p, 'height'),
-      boxes: boxes(p, d.control),
+      boxes: boxes(p, d),
       plan: plan(p, d.control),
     }),
   };
@@ -91,7 +100,8 @@ export const OVEN = template({
   name: 'Trouba vestavná',
   mark: 'T',
   ifc: 'ELECTRICCOOKER',
-  size: [595, 570, 595],
+  // Tělo 548 za čelem (Bosch), s čelem a madlem 593.
+  size: [595, 593, 595],
   control: 90,
   spec: spec({ label: 'T', niche: niche([560, 568], [585, 595], 550), front: 'own', connections: ['230V'] }),
 });
@@ -123,6 +133,7 @@ export const DISHWASHER = template({
   ifc: 'DISHWASHER',
   size: [598, 550, 815],
   control: null,
+  toe: [100, 85],
   spec: spec({
     label: 'MY',
     niche: niche([600, 604], [815, 875], 550),

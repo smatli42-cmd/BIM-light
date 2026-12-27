@@ -21,8 +21,8 @@ function base(c: SampleContext, p: Vec2, width: number, template = 'kitchen-base
     name: 'Kuchyňská spodní',
   });
   c.run('cabinet.fromTemplate', { cabinetId: id, template });
-  // Šablona dá šířku 600; jiná šířka změnou rozměrů (přihrádky šablony zůstanou).
-  if (width !== 600) c.run('cabinet.setCorpus', { cabinetId: id, width });
+  // Šablona dá šířku 600 a hloubku nové linky; tahle má korpusy hluboké 560 (přihrádky šablony zůstanou).
+  c.run('cabinet.setCorpus', { cabinetId: id, width, depth: BASE.depth });
   return id as Id;
 }
 

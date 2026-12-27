@@ -31,7 +31,7 @@ describe(`${N}: spotřebič jako předmět`, () => {
       code: '',
       connections: ['230V'],
     });
-    expect([it.params['width'], it.params['depth'], it.params['height']]).toEqual([595, 570, 595]);
+    expect([it.params['width'], it.params['depth'], it.params['height']]).toEqual([595, 593, 595]);
   });
 
   it(`${N} 2: devět šablon spotřebičů – každá má 3D tělesa a půdorysnou značku`, () => {
@@ -67,7 +67,7 @@ describe(`${N}: spotřebič jako předmět`, () => {
     const prims = (id: string) =>
       drawView(f.model, f.viewId).primitives.filter((p) => p.source.elementId === id);
     const text = prims(oven!).find((p) => p.kind === 'text');
-    expect(text).toMatchObject({ text: 'T', at: { x: 0, y: -285 } });
+    expect(text).toMatchObject({ text: 'T', at: { x: 0, y: -296.5 } });
     const circles = itemPlanShapes(f.model, f.model.items[hob!]!, 'medium').filter(
       (s) => s.kind === 'line' && !s.closed,
     );

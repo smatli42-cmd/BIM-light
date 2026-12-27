@@ -236,4 +236,6 @@ export const DEV_STEPS: Migrations = {
   // 184 → 185: podhledy P4 – druhy hran `ceilingEdgeTypes`, volba tvaru `Ceiling.edges` a `wallEdges`, oblouky a
   // poloměr rohů vlastního obrysu i úrovně; starší projekt je nemá.
   184: (data) => ({ ...data, ceilingEdgeTypes: data['ceilingEdgeTypes'] ?? {} }),
+  // 185 → 186: spotřebiče v lince – přihrádka smí mít `appliance`, korpus `backGap` a `bay`; chybějící = beze změny.
+  185: (data) => data,
 };

@@ -27,6 +27,23 @@ myčkou s integrovaným čelem, varnou deskou na pracovní desce a samostatnou d
   Vestavná se pod horní skříňkou zavěsí na její spodní líc; komínová stojí volně, nad pracovní deskou se
   spodkem 650 mm nad ní, jinde 1 500 mm nad podlahou; výšku změníš v info boxu (*Výška nad podlahou*).
 
+## Trouba a myčka v kuchyňské lince
+
+Vyzkoušej ve scéně [Trouba a myčka v lince](ukazka:linka-spotrebice). Dvojklik na linku › *Vestavby*, vyber skříňku
+a klikni na spotřebič; spodní skříňka se mu přizpůsobí a jedno Zpět vše vrátí.
+
+- **Trouba** (stejně mikrovlnka, kompakt, kávovar a zásuvka na ohřev): nahoře vznikne nika podle spotřebiče, pod ní
+  zásuvka. Místo horní desky jsou dvě lišty, záda zmizí a dno s policí jsou o 50 mm kratší – vzadu jde vzduch.
+- **Myčka**: ze skříňky zbude **místo v lince** – jen čelo a sokl, šířka řady se nezmění. Myčka stojí na vlastních
+  nožkách, vršek 5 mm pod pracovní deskou. Skříňka širší než 600 mm a skříňka pod dřezem se nepřestaví a panel řekne proč.
+- **Hlášky s opravou**: *Nastavit 600* (jiná šířka), *Prohloubit linku* (mělká starší linka), *Přidat krycí bok*
+  (myčka na konci, desku nemá co nést), *Přidat krycí záda* (trouba v ostrůvku).
+- **Smazaná myčka** nechá prázdné místo; *Vrátit skříňku* z něj udělá běžnou skříňku.
+- Skříňka, do které se spotřebič vejde, se nepřestavuje. Starší linky se samy nemění.
+
+Nová linka má skříňky hluboké 578 mm i s dvířky (korpus 560) a desku 600 mm. Výřez soklu pod dveřmi myčky udělej podle
+jejího návodu, program ho nekreslí.
+
 ## Údaje typu
 
 Typ spotřebiče nese **zkratku v půdorysu** (T, MV, KT, MY, LED, KV, ZO), **vestavnou niku** (šířka a výška od–do,
@@ -72,6 +89,7 @@ podlaží, místnost a skříň s přihrádkou.
 
 Dotaz `appliance.list` vypíše spotřebiče s nikou, skříní a hláškou niky; `item.templates` šablony. Příkazy
 `item.place` (s `mount: { kind: 'slot', cabinetId }` do přihrádky; bez `path` vybere přihrádku sama),
-`item.update` (`mount: { kind: 'free' }` uvolní),
+`item.update` (`mount: { kind: 'free' }` uvolní), `mount.rebuild: false` nechá vnitřek skříňky být, hlášky s opravou
+jsou v `appliance.list › problems`, `appliance.restoreCabinet` vrátí skříňku z prázdného místa po myčce,
 `itemType.duplicate` (`itemIds` přepne kusy na kopii), `appliance.setType`, `appliance.library` (obecné typy
 60 cm) a `appliance.placeHood` (pomůcka: digestoř jednou nad varnou desku, bez vazby).

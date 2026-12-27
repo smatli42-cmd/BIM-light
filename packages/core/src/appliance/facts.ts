@@ -11,6 +11,7 @@ import type { Item } from '../item/types.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
+import { applianceProblems, type ApplianceProblem } from './problems.ts';
 import { nicheProblem, spaceLabel } from './host.ts';
 import { APPLIANCE_FRONT_NAMES, CONNECTION_NAMES, type ApplianceNiche } from './types.ts';
 import { slotOf } from '../item/mount-types.ts';
@@ -40,6 +41,8 @@ export interface ApplianceFacts {
   readonly cabinetId: Id | null;
   /** Hláška niky; null = sedí nebo kus není v přihrádce. */
   readonly nicheMessage: string | null;
+  /** Co kusu ve skříňce nebo v lince chybí, s opravou jedním krokem (problems.ts); první je hláška niky. */
+  readonly problems: readonly ApplianceProblem[];
 }
 
 const r = (v: number) => Math.round(v);
@@ -82,9 +85,13 @@ function factsOf(m: Model, it: Item, roomId: Id | null): ApplianceFacts {
     storey: m.storeys[it.storeyId]?.name ?? '',
     roomId,
     room: roomLabel(m, roomId),
-    cabinet: c && host ? `${cabMark}, přihrádka ${spaceLabel(host.path)}` : '',
+    cabinet:
+      c && host
+        ? `${cabMark}, ${c.corpus?.bay ? 'místo v lince' : `přihrádka ${spaceLabel(host.path)}`}`
+        : '',
     cabinetId: c?.id ?? null,
     nicheMessage: nicheProblem(m, it),
+    problems: applianceProblems(m, it),
   };
 }
 

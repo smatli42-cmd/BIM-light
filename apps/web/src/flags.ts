@@ -36,6 +36,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'linka-spotrebice',
+    description:
+      'kuchyňská linka: trouba si ve spodní skříňce udělá niku a zásuvku, myčka místo v lince; hlášky s opravou jedním tlačítkem',
+    owner: 'linka-spotrebice',
+    until: '2027-01-10',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

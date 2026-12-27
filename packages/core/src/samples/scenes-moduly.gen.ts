@@ -63,6 +63,7 @@ export * as scenes_krov_vazby from './scenes-krov-vazby.ts';
 export * as scenes_krov from './scenes-krov.ts';
 export * as scenes_kuchyn from './scenes-kuchyn.ts';
 export * as scenes_lavice_pult from './scenes-lavice-pult.ts';
+export * as scenes_linka_spotrebice from './scenes-linka-spotrebice.ts';
 export * as scenes_linka from './scenes-linka.ts';
 export * as scenes_materialy from './scenes-materialy.ts';
 export * as scenes_menu_cela from './scenes-menu-cela.ts';

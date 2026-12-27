@@ -24,6 +24,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import { itemDefaults, newItemType, ownParams } from '../../session/item-defaults.ts';
+import { kitchenFit } from '../../session/appliance-fit.ts';
 import type { Session } from '../../session/session.ts';
 import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
 import { ghostTempViews } from '../furniture-temp.ts';
@@ -94,7 +95,7 @@ export class ItemTool implements Tool {
       point: at,
       rotation: d.rotation,
       status: this.s.options.newStatus,
-      ...(cabinetId && { mount: { kind: 'slot', cabinetId } }),
+      ...(cabinetId && { mount: { kind: 'slot', cabinetId, rebuild: kitchenFit() } }),
       ...(face && { mount: { kind: 'face', host: face } }),
       ...(d.seating && { seating: d.seating }),
       ...(Object.keys(own).length > 0 && { params: own }),

@@ -9,6 +9,7 @@ import {
   type PlinthStyle,
   type BoardRole,
   type Cabinet,
+  type CabinetBay,
   type CabinetFillers,
   type CorpusLegs,
   type CorpusParams,
@@ -89,6 +90,14 @@ export const CORPUS_FIELDS: Record<string, JsonSchema> = {
       'přes celou šířku, legs = na nožkách (kuchyňský: korpus na nožkách, lišta na klipech 50 mm za čely)',
   ),
   legs: LEGS_SCHEMA,
+  backGap: S.number('dno a police o tolik kratší vzadu (mm) – vzduch za troubou; 0 = bez mezery', {
+    minimum: 0,
+    maximum: 200,
+  }),
+  bayClearance: S.number('jen místo pro myčku v lince: vůle mezi myčkou a pracovní deskou (mm), výchozí 5', {
+    minimum: 0,
+    maximum: 50,
+  }),
 };
 
 export interface CorpusInput {
@@ -103,6 +112,9 @@ export interface CorpusInput {
   legs?: LegsInput;
   fillers?: CabinetFillers;
   top?: 'board' | 'rails';
+  backGap?: number;
+  bay?: CabinetBay;
+  bayClearance?: number;
 }
 
 /** Nožky v příkazu: `auto` = zpět na pravidlo (pole se neuloží). */
@@ -148,6 +160,8 @@ export function corpusFrom(p: CorpusInput): CorpusParams {
     ...(legs && { legs }),
     ...withFillers(fillersOf(p.fillers)),
     ...(p.top === 'rails' ? { top: 'rails' as const } : {}),
+    ...(p.backGap ? { backGap: p.backGap } : {}),
+    ...(p.bay && { bay: { clearance: p.bayClearance ?? p.bay.clearance } }),
   };
 }
 

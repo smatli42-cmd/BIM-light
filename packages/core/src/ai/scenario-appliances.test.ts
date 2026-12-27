@@ -118,4 +118,30 @@ describe(`AI scénář: ${P} / spotřebiče v kuchyni`, () => {
     list = c.ai.call<Row[]>('appliance.list', { cabinetId: k3 });
     expect(list.map((x) => [x.mark, x.mount.path])).toEqual([['T2', [0]]]);
   });
+
+  it('navrh-linka-spotrebice 4 / linka: trouba a myčka přestaví skříňky, hlášky mají opravu, prázdné místo se vrátí', () => {
+    const c = start();
+    interface Fix {
+      label: string;
+      commands: { name: string; params: Record<string, unknown> }[];
+    }
+    type WithFix = Row & { problems: { message: string; fix?: Fix }[] };
+    const made = c.ai.call<string[]>('assembly.createRow', {
+      ...{ kind: 'kitchen', storeyId: c.storeyId, point: { x: 0, y: 0 }, width: 2400, upper: false },
+    });
+    const [first, , , last] = made.slice(1, -1);
+    const slot = (cabinetId: string | undefined) => ({ mount: { kind: 'slot', cabinetId } });
+    c.ai.call('item.place', { template: 'oven', ...slot(first) });
+    const [my] = c.ai.call<string[]>('item.place', { template: 'dishwasher', ...slot(last) });
+    const problems = () =>
+      c.ai.call<WithFix[]>('appliance.list', { storeyId: c.storeyId }).flatMap((x) => x.problems);
+    const [end] = problems();
+    expect(problems()).toHaveLength(1);
+    expect(end?.fix?.label).toBe('Přidat krycí bok');
+    for (const k of end?.fix?.commands ?? []) c.ai.call(k.name, k.params);
+    expect(problems()).toEqual([]);
+    c.ai.call('item.delete', { itemIds: [my] });
+    c.ai.call('appliance.restoreCabinet', { cabinetId: last });
+    expect(c.ai.raw('appliance.restoreCabinet', { cabinetId: last }).ok).toBe(false);
+  });
 });

@@ -13,6 +13,8 @@ const EPS = 0.5;
 
 /** Světlost korpusu v rovině čela: x po šířce, z od spodku skříně. */
 export function innerRect(p: CorpusParams, t: Thick): GridRect {
+  // Místo pro spotřebič (bay.ts) nemá boky, dno ani strop: volné je od podlahy po pracovní desku.
+  if (p.bay) return { x0: 0, x1: p.width, z0: 0, z1: p.height };
   const s = t('carcass');
   return { x0: s, x1: p.width - s, z0: p.plinth + s, z1: p.height - s };
 }
@@ -58,10 +60,13 @@ function inner(
   if (mode === 'half') return mid - side * g;
   // Zdvojená deska: naložené čelo končí na polovině zdvojení (na vnější hraně své desky) s půl spárou.
   if (bar.twin) return far - side * g;
-  const shared = panels.some(
-    (x) =>
-      x.panel.front !== 'none' && Math.abs((side < 0 ? hi(x.rect) : lo(x.rect)) - far) < EPS && touch(x.rect),
-  );
+  const beside = (x: Panels[number]) =>
+    Math.abs((side < 0 ? hi(x.rect) : lo(x.rect)) - far) < EPS && touch(x.rect);
+  // Vlastní čelo spotřebiče dosedá na horní líc police: čelo pod ním končí spáru pod ním.
+  const above = dir === 'rows' && side > 0;
+  if (above && panels.some((x) => x.panel.appliance && x.panel.front === 'none' && beside(x)))
+    return far - DOOR_GAP;
+  const shared = panels.some((x) => x.panel.front !== 'none' && beside(x));
   return shared ? mid - side * g : far;
 }
 
