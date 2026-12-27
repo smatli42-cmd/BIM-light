@@ -8,11 +8,11 @@ import type { Sample, SampleContext } from './types.ts';
 
 /** Spodní líc stropu nad čistou podlahou (mm). */
 const CLEAR = 2800;
-const [W, H] = [7200, 5000];
+export const [W, H] = [7200, 5000] as const;
 /** Šířka chodby a koupelny, hloubka koupelny, tloušťka příčky (mm). */
 const [SIDE, BATH, THIN] = [2600, 2200, 125];
 
-interface Flat {
+export interface Flat {
   /** Severní stěna obývacího pokoje. */
   readonly north: Id;
   readonly living: Id;
@@ -33,7 +33,7 @@ function ceilingSlab(c: SampleContext): void {
   c.run('slab.update', { slabIds: [slabId], topOffset: CLEAR + top - bottom });
 }
 
-function flat(c: SampleContext): Flat {
+export function flat(c: SampleContext): Flat {
   const { storeyId } = c;
   const x0 = -SIDE - THIN;
   const outer = c.run('wall.rectangle', {
@@ -112,6 +112,32 @@ export const CEILINGS: Sample = {
   },
 };
 
+/** Obývací pokoj z makety se čtyřmi výškami, stolem a kuchyňskou linkou. */
+export function levels(c: SampleContext) {
+  const { living, north } = flat(c);
+  const size = { width: 1800, depth: 900 };
+  // Bod umístění je střed zadní hrany: deska stolu je přesně pod ostrůvkem.
+  c.run('item.place', { storeyId: c.storeyId, template: 'table', point: vec(1900, 2750), params: size });
+  c.run('assembly.createRow', { kind: 'kitchen', wallId: north, point: vec(1800, H), width: 3600 });
+  const [ceilingId = ''] = c.run('ceiling.create', { roomId: living, clearHeight: 2650 });
+  const add = (p: Record<string, unknown>) => c.run('ceiling.addLevel', { ceilingId, ...p })[0] ?? '';
+  const band = add({ kind: 'band', width: 500, clearHeight: 2500 });
+  const under = [vec(0, H - 1500), vec(3600, H - 1500), vec(3600, H), vec(0, H)];
+  add({ kind: 'drop', name: 'Nad linkou', points: under, clearHeight: 2400 });
+  const table = { center: vec(1900, 2300), ...size };
+  const island = add({ kind: 'island', name: 'Nad stolem', ...table, clearHeight: 2400 });
+  return { ceilingId, band, island };
+}
+
+/** Příčný řez obývacím pokojem 1 : 20 ve stylu Projekt. */
+export function sectionAt(c: SampleContext, x: number, from = -800, to = H + 800): void {
+  const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
+  c.run('section.create', {
+    ...{ start: vec(x, from), end: vec(x, to), scale: 20 },
+    ...(style && { styleId: style.id }),
+  });
+}
+
 export const CEILING_LEVELS: Sample = {
   key: 'podhledy-urovne',
   title: 'Podhledy: úrovně a rovná čela',
@@ -122,22 +148,7 @@ export const CEILING_LEVELS: Sample = {
   kind: 'scena',
   date: '2026-12-27',
   build(c) {
-    const { living, north } = flat(c);
-    const size = { width: 1800, depth: 900 };
-    // Bod umístění je střed zadní hrany: deska stolu je přesně pod ostrůvkem.
-    c.run('item.place', { storeyId: c.storeyId, template: 'table', point: vec(1900, 2750), params: size });
-    c.run('assembly.createRow', { kind: 'kitchen', wallId: north, point: vec(1800, H), width: 3600 });
-    const [ceilingId = ''] = c.run('ceiling.create', { roomId: living, clearHeight: 2650 });
-    const add = (p: Record<string, unknown>) => c.run('ceiling.addLevel', { ceilingId, ...p });
-    add({ kind: 'band', width: 500, clearHeight: 2500 });
-    const under = [vec(0, H - 1500), vec(3600, H - 1500), vec(3600, H), vec(0, H)];
-    add({ kind: 'drop', name: 'Nad linkou', points: under, clearHeight: 2400 });
-    const table = { center: vec(1900, 2300), ...size };
-    add({ kind: 'island', name: 'Nad stolem', ...table, clearHeight: 2400 });
-    const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
-    c.run('section.create', {
-      ...{ start: vec(1350, -800), end: vec(1350, H + 800), scale: 20 },
-      ...(style && { styleId: style.id }),
-    });
+    levels(c);
+    sectionAt(c, 1350);
   },
 };

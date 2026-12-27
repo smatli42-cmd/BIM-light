@@ -11,6 +11,8 @@ patří k místnosti. Vyplní její obrys, jde s jejími stěnami a místnost po
 
 Vyzkoušej si to v [bytě před podhledem](ukazka:podhledy), hotový stav s řezem je v ukázce
 [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).
+Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka:podhledy-hrany), kulaté rohy
+[zaoblený ostrůvek](ukazka:podhledy-ostruvek).
 
 ## Založit podhled
 
@@ -44,21 +46,41 @@ Klik do plochy vybraného podhledu úroveň otevře. Otevřená úroveň je podb
   číslo zadá vzdálenost,
 - **posouvat šipkami** (Shift = 100 mm, Ctrl = 1 000 mm) a **zvětšit tahem za roh**,
 - **nastavit čísly**: výška, šířka, hloubka a odstup od každé stěny. *Na osu místnosti* ji vystředí, *Podle stolu* ji dá
-  přesně nad stůl. Skladbu může mít jinou než zbytek podhledu.
+  přesně nad stůl. *Poloměr rohu* rohy zaoblí. Skladbu může mít jinou než zbytek podhledu.
 
 **Delete** smaže jen otevřenou úroveň, **Esc** se vrátí na celý podhled. Když se úrovně překrývají, platí ta přidaná
 později. Úroveň, která leží na stěně, jde při posunu stěny s ní.
 
+## Hrany a kaslíky
+
+**Čelo** je svislá plocha mezi dvěma výškami. Vznikne samo, ty měníš jen jeho tvar. **Kaslík** je kapsa, ve které je
+schovaný LED pásek nebo kolejnice záclon.
+
+1. Vyber podhled a klikni na čáru mezi dvěma výškami. U stěny klikni těsně k ní, do kaslíku kamkoli.
+2. V panelu klikni na obrázek tvaru. Mezi výškami: *Rovné čelo*, *LED kaslík*, *Plovoucí hrana*, *LED v hraně*, *Šikmé*
+   a *Oblé čelo*, *Dva schody*, *Vlastní profil*. U stěny: *Ke stěně*, *Stínová spára*, *Záclonový kaslík*,
+   *Záclony a LED*, *LED u stěny*, *Štuková lišta*.
+3. Uprav míry. Patří tvaru, takže se změní u všech hran, které ho mají. *Jiné míry jen tady* udělá kopii jen pro tuhle.
+4. **Platí pro** určí, jestli se mění celá hranice, nebo jen úsek, na který jsi klikl. U stěny jen ona, nebo všechny.
+
+Rohy se napojí samy na pokos. Koš nebo **Delete** vrátí hranu na rovné čelo, **Esc** zavře její nastavení. *Vlastní
+profil* začíná vzorovou římsou, *Nakreslit v Editoru 2D* ji otevře k úpravě.
+
+**Ostrůvek se zaoblenými rohy a světlem:** přidej *Ostrůvek*, zadej *Poloměr rohu* a v části *Hrana dokola* zvol *LED
+kaslík*. Dole je širší deska, nad ní užší krček a na přesahu pásek dokola; jak daleko deska přesahuje, určuje *Šířka
+kaslíku*. Stejně to jde pod holým stropem: nakresli podhled vlastním obrysem a poloměr i hranu nastav u úrovně *Základní*.
+
 ## Nastavit
 
 - **Úrovně**: řádek otevře výšku, rozměry a skladbu úrovně. Koš u úrovně *Základní* smaže celý podhled.
-- **Hrany**: délka čel mezi výškami.
+- **Hrany** a **U stěny**: tvar a délka každého čela a ukončení u stěny. Řádek otevře jeho nastavení.
 - **Rošt**: druh, závěs, rozteče a stupeň tmelení. Patří typu podhledu, změní se u všech podhledů téhož typu.
 - **Drží se obrysu**: *Ano* znamená, že podhled jde s místností. *Ne* ho nechá na místě s vlastním obrysem.
-- Pod tím je světlá výška, podíl plochy pod 2 500 mm, objem místnosti a výměra podhledu i čel.
+- Pod tím je světlá výška, podíl plochy pod 2 500 mm, objem místnosti, výměra podhledu, čel a kaslíků a délka LED pásku.
 - Podhled, který drží obrys místnosti, se vodorovně neposouvá. Program to napíše; nejdřív přepni *Drží se obrysu* na *Ne*.
 
-Program upozorní, když je podhled moc nízko, níž než nadpraží okna, nebo když se pod strop nevejde rošt.
+Program upozorní, když je podhled moc nízko, níž než nadpraží okna, když se pod strop nevejde rošt
+nebo když je nad LED páskem mezera menší než 100 mm a světlo by bylo jen úzký pruh.
 
 ## Světlá výška místnosti
 
@@ -69,7 +91,7 @@ vlastním řádku pod plochou. Údaj v razítku se vypíná v *Nastavení zobraz
 
 ## Kde je podhled vidět
 
-V půdorysu má podhled čárkovaně hrany mezi výškami a okraj, který nejde podél stěny. V řezu jsou desky, čela, rošt se závěsy
+V půdorysu má podhled čárkovaně hrany mezi výškami a okraj, který nejde podél stěny, krček kaslíku a oranžově LED pásek. V řezu jsou desky, čela, kaslíky, rošt se závěsy
 a výška každé úrovně v rámečku, ve 3D desky a čela. Vybrat ho jde nástrojem Podhled, v řezu, ve 3D nebo z info boxu místnosti.
 
 ## Příkazy

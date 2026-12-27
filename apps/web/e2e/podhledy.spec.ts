@@ -1,4 +1,4 @@
-// Podhledy P1 a P3 (docs/navrh-podhledy.md, maketa): nástroj z palety, klik do místnosti, panel, řez.
+// Podhledy P1, P3 a P4 (docs/navrh-podhledy.md, maketa): nástroj z palety, klik do místnosti, panel, řez.
 import { expect, test } from './base.ts';
 import { px } from './helpers.ts';
 
@@ -63,4 +63,53 @@ test('navrh-podhledy P3: ostrůvek z dlaždice, tah ke stěně a smazání, čel
   await expect(page.getByTestId('ceiling-level-width')).toHaveValue('500');
   await page.getByTestId('ceiling-delete').click();
   await expect(page.getByTestId('ceiling-edge')).toHaveCount(1);
+});
+
+test('navrh-podhledy P4: klik na hranu změní její tvar i míry, klik do kaslíku u oken otevře stěnu', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=podhledy-hrany&ukazka=podhledy-hrany');
+  await page.waitForFunction(() => !!window.__bim);
+  const click = async (x: number, y: number) => {
+    const at = await px(page, x, y);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.click(at.x, at.y);
+  };
+  const title = page.getByTestId('infobox-title');
+  await click(5000, 700);
+  await expect(title).toHaveText('Podhled');
+  await click(5000, 700);
+  await expect(title).toHaveText('LED kaslík');
+  await expect(page.getByTestId('ceiling-edge-place')).toHaveText('Hrana Pás po obvodu / Základní');
+  await page.getByTestId('ceiling-kind-sloped').click();
+  await expect(title).toHaveText('Šikmé čelo');
+  await expect(page.getByTestId('ceiling-edge-angle')).toHaveValue('45');
+  await page.getByTestId('undo').click();
+  await expect(title).toHaveText('LED kaslík');
+  await click(3600, 100);
+  await expect(page.getByTestId('ceiling-edge-place')).toHaveText('Stěna jižní, okna');
+  await page.getByTestId('ceiling-edge-close').click();
+  await expect(page.getByTestId('ceiling-led')).toHaveText('21,30 m');
+});
+
+test('navrh-podhledy P4: ostrůvku se číslem zaoblí rohy a dostane LED kaslík dokola', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=podhledy-hrany&ukazka=podhledy');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('tool-ceiling').click();
+  const room = await px(page, 5000, 1500);
+  await page.mouse.click(room.x, room.y);
+  await page.getByTestId('ceiling-add-island').click();
+  const at = await px(page, 3300, 1700);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.click(at.x, at.y);
+  const radius = page.getByTestId('ceiling-level-radius');
+  await radius.fill('250');
+  await radius.press('Enter');
+  await page.getByTestId('ceiling-kind-led').click();
+  await page.getByTestId('ceiling-level-close').click();
+  // Obvod 2 × (1,3 + 0,4) m a čtyři čtvrtkruhy o poloměru 250 mm.
+  await expect(page.getByTestId('ceiling-led')).toHaveText('4,97 m');
+  await expect(page.getByTestId('ceiling-edge')).toContainText('LED kaslík');
 });
