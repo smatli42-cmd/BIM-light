@@ -101,16 +101,23 @@ export class ElevationInput {
   /** Zahodí tah nebo obdélník čekající po puštění myši na Enter; true = něco čekalo. */
   dropTyped(): boolean {
     if (this.regions.dropWaiting()) return true;
-    if (this.typed === null) return false;
-    this.zones.cancel();
-    this.viewports.cancel();
-    this.origins.drop();
+    if (!this.tah?.waiting) return false;
+    this.dropDrag();
     return true;
   }
 
+  /** Zahodí každý běžící tah bez příkazu, nástroj zůstane (Zpět / Znovu mění model pod tahem). */
+  dropDrag() {
+    this.regions.dropDrag();
+    this.zones.cancel();
+    this.viewports.cancel();
+    this.origins.drop();
+  }
+
   up() {
-    if (this.zones.active) return this.zones.up();
+    // Prostřední tlačítko: konec posunu výkresu, tah čekající na číslo trvá.
     if (this.pan && !this.click) return void (this.pan = null);
+    if (this.zones.active) return this.zones.up();
     if (this.regions.up()) return;
     if (this.viewports.up()) return;
     if (this.click) this.zones.click(this.click.at, this.click.ctrl);

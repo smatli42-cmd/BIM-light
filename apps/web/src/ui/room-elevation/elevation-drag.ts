@@ -35,11 +35,17 @@ export class ElevationDrag {
   private from: { screen: Vec2; world: Vec2; axis: 'x' | 'y' | undefined } | null = null;
   /** Tah už se pohnul (jinak je to klik). */
   moved = false;
+  /** Myš je puštěná a tah čeká na Enter (i když se číslo mezitím smazalo). */
+  private released = false;
 
   constructor(private readonly v: Viewport) {}
 
   get active(): boolean {
     return !!this.drag?.active;
+  }
+
+  get waiting(): boolean {
+    return this.active && this.released;
   }
 
   /** Napsané číslo (mm) nebo null. */
@@ -67,7 +73,7 @@ export class ElevationDrag {
         return host.typedDelta?.(n, dir) ?? { x: dir.x * n, y: dir.y * n };
       },
     };
-    this.moved = false;
+    this.moved = this.released = false;
     this.from = { screen, world, axis: host.axis };
     this.drag = new PlaneDrag(plane, world, screen);
   }
@@ -86,6 +92,7 @@ export class ElevationDrag {
   /** Puštění myši; s napsaným číslem tah čeká na Enter nebo Esc. */
   up() {
     this.drag?.up();
+    this.released = true;
     this.settle();
   }
 
@@ -99,12 +106,12 @@ export class ElevationDrag {
   cancel() {
     this.drag?.key('Escape');
     this.drag = this.from = null;
-    this.moved = false;
+    this.moved = this.released = false;
   }
 
   private settle() {
     if (this.active) return;
     this.drag = this.from = null;
-    this.moved = false;
+    this.moved = this.released = false;
   }
 }

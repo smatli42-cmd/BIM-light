@@ -3,13 +3,16 @@
 // testy složky (tah s přichycením, klik = výběr, Shift u Dělit = celá plocha, Esc = Výběr).
 import {
   buildSample,
+  divisionAt,
   divisionFor,
+  elevationDividerById,
   elevationOrigins,
   elevationParts,
   elevationZones,
   findSample,
   roomElevationViewports,
   sequentialIds,
+  toDrawing,
   type Vec2,
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
@@ -260,5 +263,123 @@ describe(`${R}: dočasné kóty a šipky`, () => {
     input.up();
     expect(v.ox - before).toBeCloseTo(50);
     expect(s.elevationEdit.draw).toBe('divide');
+  });
+});
+
+describe(`${R} / kontrola rozdílu: tah čekající na číslo`, () => {
+  /** Tah čáry z 1000 s napsaným číslem a puštěnou myší. */
+  function waiting(typed: string) {
+    const x = setup();
+    x.divide();
+    x.input.down(x.at(1000, 1000), 0);
+    x.input.move(x.at(1100, 1000), true);
+    x.type(typed);
+    x.input.up();
+    return x;
+  }
+
+  it(`${R} / kontrola rozdílu: číslo smazané Backspacem – další stisk tah zahodí, nepotvrdí`, () => {
+    const { input, at, key, lines, click } = waiting('9');
+    key('Backspace');
+    click(at(300, 400));
+    click(at(300, 400));
+    expect(input.busy).toBe(false);
+    expect(lines()[0]?.at.d).toBe(1000);
+  });
+
+  it(`${R} / kontrola rozdílu: Ctrl+Z čekající tah zahodí, Enter pak nic nevrátí`, () => {
+    const { key, lines } = waiting('50');
+    key('z', { ctrlKey: true });
+    expect(lines()).toEqual([]);
+    key('Enter');
+    expect(lines()).toEqual([]);
+  });
+
+  it(`${R} / kontrola rozdílu: prostřední tlačítko při čekání výkres posune a pustí, tah trvá`, () => {
+    const { v, input, key, lines } = waiting('50');
+    input.down({ x: 300, y: 300 }, 1);
+    input.move({ x: 340, y: 300 }, false);
+    input.up();
+    const ox = v.ox;
+    input.move({ x: 500, y: 300 }, false);
+    expect(v.ox).toBe(ox);
+    key('Enter');
+    expect(lines()[0]?.at.d).toBe(1050);
+  });
+
+  it(`${R} / kontrola rozdílu: číslo nebo šipky mimo plochu čáru nepohnou a řeknou proč`, () => {
+    const { s, at, key, lines, click } = waiting('99999');
+    key('Enter');
+    expect(lines()[0]?.at.d).toBe(1000);
+    expect(s.toasts.at(-1)?.text).toMatch(/mimo plochu/);
+    click(at(1000, 900));
+    for (let i = 0; i < 12; i++) key('ArrowRight', { ctrlKey: true });
+    expect(elevationDims(s, s.model, Object.values(s.model.roomElevations)[0]!.id)).toHaveLength(2);
+  });
+
+  it(`${R} / kontrola rozdílu: chybný zápis čísla u Dělit ani Plochy nic nenakreslí`, () => {
+    const { s, input, at, key, type, lines, parts } = setup();
+    s.elevationEdit.draw = 'divide';
+    input.move(at(700, 1000), true);
+    type('1.2.3');
+    key('Enter');
+    expect(lines()).toEqual([]);
+    s.elevationEdit.draw = 'rect';
+    input.down(at(400, 700), 0, false, true);
+    input.move(at(700, 900), true);
+    type('5-');
+    key('Enter');
+    expect(parts()).toEqual([]);
+    key('Backspace');
+    type('00');
+    key('Enter');
+    expect(parts()).toHaveLength(1);
+  });
+
+  it(`${R} / kontrola rozdílu: strop (zrcadlený) – tah nahoru o 200 posune vodorovnou čáru ve výkresu nahoru`, () => {
+    const { s, id, v, input, key, type } = setup();
+    const roomId = s.model.roomElevations[id]!.roomId;
+    const div = () => divisionAt(s.model.rooms[roomId]!, 'ceiling').dividers[0]!;
+    const p = elevationZones(s.model, id).find((z) => z.place === 'ceiling')!;
+    const mid = v.toScreen({ x: (p.x0 + p.x1) / 2, y: (p.y0 + p.y1) / 2 });
+    s.elevationEdit.draw = 'divide';
+    s.elevationEdit.divideDir = 'h';
+    input.move(mid, true);
+    input.down(mid, 0, false, true);
+    input.up();
+    const y = () => {
+      const h = elevationDividerById(s.model, id, 'ceiling', div().id)!;
+      return toDrawing(h.panel, h.boundary.p).y;
+    };
+    const before = y();
+    input.down(mid, 0, false, true);
+    input.move({ x: mid.x, y: mid.y - 30 }, true);
+    type('200');
+    key('Enter');
+    expect(y() - before).toBeCloseTo(200);
+    s.selection.flat = { roomId, place: 'ceiling', divider: div().id };
+    key('ArrowDown', { shiftKey: true });
+    expect(y() - before).toBeCloseTo(100);
+  });
+
+  it(`${R} / kontrola rozdílu: díl tvaru L ukáže celkovou šířku a výšku své obálky`, () => {
+    const { s, id, panel, input, at } = setup();
+    const roomId = s.model.roomElevations[id]!.roomId;
+    const face = { roomId, surface: `${panel.wallId}:${panel.side}` };
+    s.elevationEdit.draw = 'rect';
+    input.down(at(400, 400), 0, false, true);
+    input.move(at(1000, 1000), true);
+    input.up();
+    const first = s.selection.face!.region!;
+    expect(s.run('covering.divideGrid', { ...face, part: first, cols: 2, rows: 2 }).ok).toBe(true);
+    const cells = elevationParts(s.model, id).filter((p) => p.surface === face.surface);
+    expect(cells).toHaveLength(4);
+    const r = s.run('covering.mergeParts', { ...face, parts: cells.slice(0, 3).map((p) => p.part.id) });
+    expect(r.ok).toBe(true);
+    const left = elevationParts(s.model, id).filter((p) => p.surface === face.surface);
+    const l = left.reduce((a, b) => (b.rects.length > a.rects.length ? b : a));
+    s.selection.face = { roomId, wallId: panel.wallId!, side: panel.side!, region: l.part.id };
+    const mm = elevationDims(s, s.model, id).map((d) => Math.round(d.mm));
+    expect(mm.filter((x) => x === 600)).toHaveLength(2);
   });
 });

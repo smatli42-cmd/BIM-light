@@ -25,7 +25,7 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 import { actionDone } from '../../session/elevation-tools.ts';
-import { dividerDrag } from './divider-drag.ts';
+import { dividerDrag, outsidePanel } from './divider-drag.ts';
 import { ElevationDrag } from './elevation-drag.ts';
 import { clickPart, selectParts } from './part-actions.ts';
 import { TypedSize } from './typed-size.ts';
@@ -162,7 +162,9 @@ export class RegionInput {
       at: (p: SnappedOrigin | null) => void (this.at = p),
       commit: () => {
         const c = this.command();
-        if (c) this.s.run(c.name, c.params);
+        const off = this.at && outsidePanel(hit, this.at.point);
+        if (off) this.s.toast(off, 'bad');
+        else if (c) this.s.run(c.name, c.params);
       },
     };
     this.tah.start(screen, dividerDrag(this.s, this.v, hit, screen, r.at.point, show));
@@ -199,13 +201,16 @@ export class RegionInput {
 
   /** Plocha s napsaným číslem po puštění myši: další stisk ji zahodí, Enter dokončí. */
   dropWaiting(): boolean {
-    const was = this.waiting || (this.tah.active && this.tah.typed !== null);
-    if (!was) return false;
+    if (!this.waiting && !this.tah.waiting) return false;
+    this.dropDrag();
+    return true;
+  }
+
+  dropDrag() {
     this.tah.cancel();
     this.size.clear();
     this.draft = this.line = this.last = this.at = null;
     this.waiting = this.moved = false;
-    return true;
   }
 
   move(screen: Vec2, alt: boolean, shift = false): boolean {
@@ -260,8 +265,10 @@ export class RegionInput {
     const d = this.draft;
     if (!d) return false;
     if (this.drawing === 'rect' && this.size.any && !this.waiting) return (this.waiting = true);
-    const off = this.drawing === 'divide' ? this.sizeProblem() : null;
+    const off = this.sizeProblem();
     if (off) this.s.toast(off, 'bad');
+    // Obdélník s chybným číslem čeká dál, ať jde číslo opravit.
+    if (off && this.drawing === 'rect') return true;
     const c = off ? null : this.command();
     const r = c && this.s.run(c.name, c.params);
     // Po dělení a obdélníku zpět na Výběr (zamčený nástroj zůstane); nový díl obdélníkem se vybere.
@@ -311,8 +318,11 @@ export class RegionInput {
     return this.dir === 'v' ? { x: b.u0 + n, y: at.y } : { x: at.x, y: b.v0 + n };
   }
 
-  /** Proč napsaná vzdálenost nejde (mimo díl), jinak null. */
+  /** Proč napsané číslo nejde (chybný zápis, vzdálenost mimo díl), jinak null. */
   private sizeProblem(): string | null {
+    if (!this.drawing || this.draft?.click) return null;
+    if (this.size.bad) return 'Napsané číslo nedává smysl – oprav ho (Backspace) a potvrď Enter';
+    if (this.drawing === 'rect') return null;
     const [b, n] = [this.divideBox, this.size.first];
     if (!b || n === null) return null;
     const max = Math.round(this.dir === 'v' ? b.u1 - b.u0 : b.v1 - b.v0);

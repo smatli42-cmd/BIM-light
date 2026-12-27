@@ -15,6 +15,11 @@ export class TypedSize {
     return this.t.len !== '' || this.t.ang !== '';
   }
 
+  /** Napsaný text není kladné číslo („1.2.3“, „5-“, 0). */
+  get bad(): boolean {
+    return [this.t.len, this.t.ang].some((t) => t !== '' && !((num(t) ?? 0) > 0));
+  }
+
   /** První číslo (vzdálenost, šířka), null = nenapsané nebo neúplné. */
   get first(): number | null {
     return num(this.t.len);

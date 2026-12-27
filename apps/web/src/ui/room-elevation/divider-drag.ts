@@ -25,6 +25,14 @@ function typedTarget(line: ElevationDividerHit, start: Vec2, v: number, d: Vec2)
   return { x: start.x + d.x * v, y: start.y + d.y * v };
 }
 
+/** Proč čára v bodě `q` roviny panelu být nemůže (mimo plochu – zmizela by z výkresu), jinak null. */
+export function outsidePanel(line: ElevationDividerHit, q: Vec2): string | null {
+  const [b, dir] = [line.panel.box, line.boundary.dir];
+  if (dir === 'free') return null;
+  const [x, lo, hi] = dir === 'v' ? [q.x, b.u0, b.u1] : [q.y, b.v0, b.v1];
+  return x < lo - 0.5 || x > hi + 0.5 ? 'S touto mírou by čára vyšla mimo plochu' : null;
+}
+
 /** Hostitel tahu čáry `line` chycené v bodě `start` (rovina panelu); `show` dostává bod náhledu. */
 export function dividerDrag(
   s: Session,
@@ -69,6 +77,8 @@ export function nudgeDivider(s: Session, id: string, dir: Vec2, step: number): b
   const from = toDrawing(hit.panel, b.p);
   const to = toPlane(hit.panel, { x: from.x + dir.x * step, y: from.y + dir.y * step });
   if ((b.dir === 'v' && !dir.x) || (b.dir === 'h' && !dir.y)) return true;
-  s.run('covering.moveDivider', moveDividerParams(s.model, hit, to, b.p));
+  const off = outsidePanel(hit, to);
+  if (off) s.toast(off, 'bad');
+  else s.run('covering.moveDivider', moveDividerParams(s.model, hit, to, b.p));
   return true;
 }

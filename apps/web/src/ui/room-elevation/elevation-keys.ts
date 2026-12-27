@@ -27,9 +27,11 @@ import {
 } from './part-actions.ts';
 
 /** Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) v aktivním okně výkresu: jedno Zpět vrátí celé tažení počátku. */
-function undoKey(s: Session, index: number, e: KeyboardEvent): boolean {
+function undoKey(s: Session, index: number, e: KeyboardEvent, input: ElevationInput): boolean {
   if (s.active !== index || fieldKeepsKey(e)) return false;
   if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key)) return false;
+  // Tah drží polohu z doby před Zpět – potvrzení by vrácený krok obnovilo.
+  input.dropDrag();
   if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();
   else s.redo();
   s.changed();
@@ -88,7 +90,7 @@ function toolKey(e: KeyboardEvent): ElevationButton | null {
 export function keyDown(s: Session, index: number, e: KeyboardEvent, input: ElevationInput) {
   // Pracuje se ve vedlejším 3D okně: klávesy patří jemu.
   if (is3DFocused(s)) return;
-  if (undoKey(s, index, e)) return e.preventDefault();
+  if (undoKey(s, index, e, input)) return e.preventDefault();
   if (s.active !== index || fieldKeepsKey(e)) return;
   const ed = s.elevationEdit;
   // Šikmá čára: číslo, Tab, Enter, Backspace a první Esc patří kreslicímu motoru (standard 2.12).
