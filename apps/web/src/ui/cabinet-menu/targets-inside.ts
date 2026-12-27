@@ -6,6 +6,7 @@ import { insideToolOf, setInsideTool } from '../../session/cabinet-inside-tool.t
 import { pickKindOf } from '../../session/cabinet-menu.ts';
 import { selectEditorTool } from '../../session/cabinet-tools.ts';
 import { each, merge } from '../cabinet-editor/editor-actions.ts';
+import { joinNote, joinPickedBars, pickedBars } from './join-label.ts';
 import { doubleBars } from '../cabinet-editor/shelf-actions.ts';
 import { pickedBoard } from './ctx.ts';
 import { step } from './targets-step.ts';
@@ -65,7 +66,12 @@ export const INSIDE_TARGETS: Targets = {
         s.run('cabinet.equalizeSpaces', { cabinetId: c.id, path: [...path] }),
       ),
   },
-  sloucit: { ...join, run: (x) => (pickedSplit(x) ? merge(x.s, x.c) : join.run(x)) },
+  sloucit: {
+    ...join,
+    note: joinNote,
+    // Vybraná příčka nebo pevná police zmizí hned, jinak se na přepážku klikne.
+    run: (x) => (pickedSplit(x) ? merge(x.s, x.c) : pickedBars(x.c).length ? joinPickedBars(x) : join.run(x)),
+  },
   zdvojit: {
     ...tool('double'),
     // Vybraná příčka nebo pevná police se zdvojí hned, jinak se na ni klikne.

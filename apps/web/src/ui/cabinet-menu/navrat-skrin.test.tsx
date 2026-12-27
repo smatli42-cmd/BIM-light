@@ -97,7 +97,7 @@ describe(`${N} 2, 3, 7: přihrádky`, () => {
     expect(insideToolOf(r.id)).toBeNull();
   });
 
-  it(`${N} 2: víc vybraných dělení se sloučí naráz jedním krokem Zpět; bez výběru zůstane nástroj na přepážku`, () => {
+  it(`${N} 2: dvojice vybraných přihrádek se sloučí naráz jedním krokem Zpět; bez výběru zůstane nástroj na přepážku`, () => {
     const r = rig('nic', 'vnitrek');
     r.empty();
     r.s.run('cabinet.splitSpace', { cabinetId: r.id, path: [], dir: 'cols', count: 2 });
@@ -107,12 +107,12 @@ describe(`${N} 2, 3, 7: přihrádky`, () => {
     r.click('cm-fn-sloucit');
     expect(insideToolOf(r.id)?.kind).toBe('join');
     r.click('cm-fn-sloucit');
-    r.pickPaths([0, 1], [1, 2]);
+    r.pickPaths([0, 0], [0, 1], [1, 1], [1, 2]);
     r.show('nic', 'nastavit');
-    r.pickPaths([0, 1], [1, 2]);
+    r.pickPaths([0, 0], [0, 1], [1, 1], [1, 2]);
     r.click('cm-tab-nastavit');
     r.click('cm-join');
-    expect(r.spaces()).toHaveLength(2);
+    expect(r.spaces()).toHaveLength(4);
     r.s.undo();
     expect(r.spaces()).toHaveLength(6);
   });

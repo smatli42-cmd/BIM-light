@@ -62,7 +62,7 @@ export function Fn({ x, id, note }: { x: Ctx; id: FnId; note?: string }) {
     <Tile
       testid={`cm-fn-${id}`}
       name={text.name}
-      note={note ?? text.note}
+      note={note ?? t.note?.(x) ?? text.note}
       pic={picOf(id)}
       on={t.on?.(x)}
       title={stepTitle(id)}

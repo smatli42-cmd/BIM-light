@@ -30,6 +30,8 @@ export interface Target {
   readonly canPlace?: (x: Ctx) => boolean;
   /** Přidává se dovnitř skříně: kresba se ukáže bez dvířek. */
   readonly inside?: boolean;
+  /** Poznámka pod názvem podle dnešního výběru. */
+  readonly note?: (x: Ctx) => string | undefined;
   /** Dá se na dnešní výběr a druh kusu použít? Chybí = ano. */
   readonly can?: (x: Ctx) => boolean;
 }

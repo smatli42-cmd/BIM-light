@@ -26,6 +26,7 @@ import { SetFitting } from './set-fitting.tsx';
 import { SetFront } from './set-front.tsx';
 import { SetItem } from './set-item.tsx';
 import { SetRail } from './set-rail.tsx';
+import { joinLabel } from './join-label.ts';
 import { clearOf, type Clear } from './space-size.ts';
 import { TARGETS } from './targets.ts';
 
@@ -131,7 +132,7 @@ function Space({ x }: { x: MenuCtx }) {
             Srovnat s vedlejšími
           </Act>
           <Act testid="cm-join" on={TARGETS.sloucit?.on?.(x) ?? false} run={() => TARGETS.sloucit?.run(x)}>
-            Sloučit
+            {joinLabel(c)}
           </Act>
         </div>
       )}

@@ -85,8 +85,16 @@ export function paint(s: Session, c: Cabinet, decor: string, mode: PaintMode) {
   s.run('cabinet.paint', { cabinetId: c.id, decor, ...p });
 }
 
-/** Sloučit: přihrádka = dělení, ve kterém leží; dělení (po Tab) = samo. */
+/** Dvě a víc vybraných přihrádek: sloučí se jen ony, výsledek zůstane vybraný. */
+function mergePicked(s: Session, c: Cabinet, paths: readonly GridPath[]) {
+  const r = s.run('cabinet.joinSpaces', { cabinetId: c.id, paths: paths.map((p) => [...p]) });
+  if (r.ok) pickSpaces(s, c.id, r.output?.paths as GridPath[]);
+}
+
+/** Sloučit: víc přihrádek = jen vybrané; jedna = celé dělení, ve kterém leží; dělení (po Tab) = samo. */
 export function merge(s: Session, c: Cabinet) {
+  const picked = pickedSpacesOf(c.id);
+  if (picked.length > 1) return mergePicked(s, c, picked);
   const paths = targets(c).filter((p) => p.length || !leafOf(c, p));
   const at = outermost(paths.map((p) => (leafOf(c, p) ? p.slice(0, -1) : p)));
   each(s, 'Sloučit', at, (path) => s.run('cabinet.mergeSpace', { cabinetId: c.id, path }));
@@ -101,7 +109,7 @@ function removeParts(s: Session, c: Cabinet, picked: readonly string[]): number 
   return parts.length;
 }
 
-/** Smazat: vybrané dílce; u přihrádek vyprázdnit (otevřená, bez polic). */
+/** Smazat: vybrané dílce (příčka a pevná police sloučí přihrádky); u přihrádek vyprázdnit (otevřená, bez polic). */
 export function remove(s: Session, c: Cabinet) {
   if (deletePickedDim(s, c.id) || deletePickedAutoDims(s, c.id)) return;
   const picked = pickedBoardsOf(c.id);

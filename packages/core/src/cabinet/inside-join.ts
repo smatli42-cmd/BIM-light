@@ -153,6 +153,8 @@ export function joinAt(c: Cabinet, path: GridPath, i: number, keep?: Keep): Join
   const kid = joined(c, [nodeAt(before, sides[0]), nodeAt(before, sides[1])], sides, s.dir, how);
   if (!kid) return 'Na obou stranách jsou další desky napříč – nejdřív slouč přihrádky na jedné straně';
   const after = replaceAt<CabinetSpace>(before, path, () => replaced(c, s, path, i, 2, kid));
+  // Nadřazená dělení jsou pořád táž, jejich desky (a kování na nich) zůstanou.
+  path.forEach((_, k) => ORIGIN.set(nodeAt(after, path.slice(0, k)), nodeAt(before, path.slice(0, k))));
   const map = moves(before, after);
   const moved = (gen: string): string | null => {
     const m = GEN.exec(gen);

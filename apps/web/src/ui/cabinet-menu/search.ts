@@ -11,7 +11,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   pricka: 'rozdělit svisle přepážka přihrádka',
   policeP: 'rozdělit vodorovně konstrukční přihrádka',
   policeN: 'kolíky přestavitelná',
-  sloucit: 'dělení zrušit',
+  sloucit: 'spojit zrušit smazat odebrat příčku příčka polici police přepážku dělení',
   srovnat: 'rovnoměrně',
   dvL: 'závěs vlevo křídlo levá dveře',
   dvP: 'závěs vpravo křídlo pravá dveře',

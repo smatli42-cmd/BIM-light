@@ -1,5 +1,6 @@
 // Záložka Přidat (maketa 1.1, 1.2, 1.4): přehled skupin, otevřená skupina, výsledky hledání, nebo jen to, co patří
 // k vybrané věci.
+import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { menuOf, openMenuPage, pickKindOf } from '../../session/cabinet-menu.ts';
 import {
   CATALOG,
@@ -7,6 +8,7 @@ import {
   isGroup,
   menuKind,
   OFFERS,
+  ROW_FNS,
   SETTINGS,
   SUB_NAMES,
   type GroupId,
@@ -54,10 +56,14 @@ function Offers({ x }: { x: MenuCtx }) {
   if (!kind) return null;
   const o = OFFERS[kind];
   const groups = o.groups.filter((g) => CATALOG[menuKind(x.c)].includes(g));
-  const any = o.fns.some((id) => usable(x, id));
+  // Víc vybraných přihrádek: nejdřív to, co se dělá s nimi dohromady.
+  const many = kind === 'prihradka' && pickedSpacesOf(x.c.id).length > 1;
+  const fns = many ? o.fns.filter((id) => !(ROW_FNS as readonly string[]).includes(id)) : o.fns;
+  const any = fns.some((id) => usable(x, id));
   return (
     <>
-      {any ? <Fns x={x} title={o.title} ids={o.fns} /> : <Note>K tomuhle dílu se nic nepřipojuje.</Note>}
+      {many && <Fns x={x} title="Vybrané přihrádky" ids={ROW_FNS} />}
+      {any ? <Fns x={x} title={o.title} ids={fns} /> : <Note>K tomuhle dílu se nic nepřipojuje.</Note>}
       {o.more && <Fns x={x} title={o.more[0]} ids={o.more[1]} />}
       {groups.length > 0 && (
         <Section title="Další na stejné místo">

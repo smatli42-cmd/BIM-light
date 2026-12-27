@@ -242,7 +242,7 @@ Co zmizelo s `0206daf8e`. Testy `navrat-skrin.test.tsx`, e2e `nabytek-navrat-skr
 | Věc | Před návratem | Teď: klik | Další klik, klávesy |
 | --- | --- | --- | --- |
 | Druh čela bez výběru | otevřel stránku, první přihrádka | celá skříň, 1 krok Zpět | zásuvky +1, Ctrl / Shift ubere |
-| Sloučit s výběrem | nástroj, klik na přepážku | celé dělení hned, i víc výběrů | bez výběru nástroj |
+| Sloučit s výběrem | nástroj, klik na přepážku | víc přihrádek: jen vybrané; jedna: celé dělení; příčka: přes ni | bez výběru nástroj |
 | Srovnat s výběrem | jen první vybraná | všechny vybrané řady | – |
 | Lišta vlevo, vpravo, nahoře | vždy 50 mm | podle mezery, hláška; bez souseda 50 mm | odebere |
 | Dekor dílce | Nastavit › rozbalit › vzorek | vzorek v patce panelu | – |
@@ -268,6 +268,9 @@ Co zmizelo s `0206daf8e`. Testy `navrat-skrin.test.tsx`, e2e `nabytek-navrat-skr
 - **NS-10** Druh pantu (připomínka uživatele 2026-12-27) je pod dvířky v Čelech, dál ve Vzhledu čel a nově v Nastavit
   u přihrádky s čelem i se stranou pantu. V Čelech zůstane i bez dvířek, aby dlaždice neuskočily; klik pak řekne proč ne.
   Hledání zná názvy ze staré palety a najde i řádky záložky Nastavit (zámky, kóty).
+- **NS-11** Delete (koš) příčky nebo pevné police přihrádky sloučí. Dřív zmizela jen deska a dělení zůstalo: byl to
+  důsledek trvalého mazání dílců (STAV-nabytek 68), ne volba. Dělení bez desky má teď vlastní tlačítko *Odebrat jen
+  desku*, pro AI `keepSpaces`. Stojí-li police po obou stranách příčky, program sloučení odmítne a volbu nabídne.
 - **NS-6** Rozdělit jen dvířka bez výběru dál chce vybrat čelo (spára ve všech čelech by byla spíš omyl).
 
 ## Rozhodl Code (k potvrzení)

@@ -21,6 +21,7 @@ import { Back } from './AddTab.tsx';
 import { Cutouts, NameRole, ShapeAndEdges, type OnBoard } from './board-pages.tsx';
 import { pickedBoard, type MenuCtx } from './ctx.ts';
 import { HINGES } from './groups/hinge.tsx';
+import { joinPickedBars, pickedBars } from './join-label.ts';
 import { Act, Note, Row, Section, Tabs } from './parts.tsx';
 import { graphicName, upper } from './selection.ts';
 
@@ -95,6 +96,30 @@ function DoubleGap({ x: { s, c }, b }: OnBoard) {
           on={(gap) => s.run('cabinet.doubleBar', { cabinetId: c.id, path: at.path, double: true, gap })}
         />
       </div>
+    </Section>
+  );
+}
+
+/** Příčka a pevná police: sloučit přihrádky přes ni, nebo odebrat jen desku a dělení nechat. */
+function Divides({ x }: { x: MenuCtx }) {
+  const { s, c } = x;
+  const boardIds = pickedBars(c).map((b) => b.id);
+  if (!boardIds.length) return null;
+  const bare = () => {
+    const r = s.run('cabinet.deleteBoards', { cabinetId: c.id, boardIds, keepSpaces: true });
+    if (r.ok) pickBoard(s, c.id, null);
+  };
+  return (
+    <Section title="Přihrádky">
+      <div class="cm-tlac">
+        <Act testid="cm-bar-join" run={() => joinPickedBars(x)}>
+          Sloučit přihrádky
+        </Act>
+        <Act testid="cm-bar-bare" run={bare}>
+          Odebrat jen desku
+        </Act>
+      </div>
+      <Note>Bez desky zůstanou přihrádky rozdělené, každá se svým čelem a obsahem.</Note>
     </Section>
   );
 }
@@ -250,6 +275,7 @@ export function SetBoard({ x }: { x: MenuCtx }) {
       {n > 1 && <Note>{`Vybráno ${n}. Dekor platí pro všechny, míry pro první: ${b.name}.`}</Note>}
       <Measures x={x} b={b} />
       <DoubleGap x={x} b={b} />
+      <Divides x={x} />
       <Front x={x} b={b} />
       <Look x={x} b={b} />
       {n === 1 && <Holding x={x} b={b} />}

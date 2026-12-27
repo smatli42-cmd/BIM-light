@@ -203,13 +203,18 @@ const o = (title: string, fns: readonly FnId[], groups: readonly GroupId[] = [])
   fns,
   groups,
 });
+/** Úpravy celé řady; u víc vybraných přihrádek jsou v nabídce první. */
+export const ROW_FNS = ['sloucit', 'srovnat'] as const;
 const ON_BOARD = ['calouneni', 'kovani', 'grafika', 'aidily'] as const;
 
 export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   prihradka: {
     ...o(
       'Do přihrádky',
-      ['pricka', 'policeP', 'policeN', 'policeCast', 'policeV', 'vice', 'tyc', 'tyc2', 'tycV'],
+      [
+        ...(['pricka', 'policeP', 'policeN', 'policeCast', 'policeV', 'vice'] as const),
+        ...(['tyc', 'tyc2', 'tycV', ...ROW_FNS] as const),
+      ],
       ['cela', 'vzhled', 'uchytky', 'vestavby', 'kovani'],
     ),
     // Druhy čel bez otevírání skupiny (pokyn uživatele 2026-12-27).
@@ -222,6 +227,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
         'policeL',
         'policePr',
         'policeObe',
+        'sloucit',
         'policeCast',
         'zdvojit',
         'rozdelit',
@@ -236,7 +242,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
     'K polici',
     [
       ...(['kratka', 'tyc', 'led', 'konzole', 'konzoleV', 'trny', 'trojuh', 'vyrez', 'vyrezT'] as const),
-      ...(['hrana', 'rozdelit', 'obrys'] as const),
+      ...(['sloucit', 'hrana', 'rozdelit', 'obrys'] as const),
     ],
     ON_BOARD,
   ),

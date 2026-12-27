@@ -28,6 +28,7 @@ import {
   withRoleMaterial,
 } from './shared.ts';
 import { LOCKING_FIELDS, nextBoardId, rebuildCabinet, spacesOf } from '../../cabinet/spaces.ts';
+import { withoutBars } from './bars-join.ts';
 import { withSpaces } from './spaces.ts';
 import { CONTOUR, contourIn, type ContourIn } from '../profile/shared.ts';
 import { boardWithOutline, TRIANGLE_CORNERS, triangleContour, type TriangleCorner } from './outline.ts';
@@ -195,35 +196,46 @@ export const cabinetAddBoard = defineCommand<NewBoard>({
   },
 });
 
-export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: string[] }>({
-  name: 'cabinet.deleteBoards',
-  label: 'Smazat dílce',
-  description:
-    'Smaže dílce boardIds ze skříně cabinetId (poslední dílec smazat nejde – smaž celou skříň). Smazaná ' +
-    'záda = korpus bez zad: dno, strop a police jdou do plné hloubky. Smazaný ' +
-    'dílec z přihrádek se při přestavbě nevrátí; vrátí ho nový obsah přihrádky (cabinet.setSpace).',
-  group: GROUP,
-  params: S.object({ cabinetId: S.id, boardIds: { type: 'array', items: { type: 'string' }, minItems: 1 } }, [
-    'cabinetId',
-    'boardIds',
-  ]),
-  run(model, { cabinetId, boardIds }) {
-    const c = cabinetOf(model, cabinetId);
-    const gone = new Set(boardIds);
-    for (const id of gone)
-      if (!c.boards.some((b) => b.id === id)) fail('not-found', `Dílec ${id} ve skříni není`);
-    const boards = c.boards.filter((b) => !gone.has(b.id));
-    if (!boards.length) fail('invalid', 'Skříň musí mít aspoň jeden dílec – smaž celou skříň.');
-    // Smazaný dílec z přihrádek si skříň pamatuje, ať ho přestavba nevrátí (základ 16).
-    const keys = c.boards.filter((b) => gone.has(b.id) && b.gen).map((b) => b.gen as string);
-    const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
-    // Kování (E4b), lamely a řídicí kóty (A1a) smazaného dílce zmizí s ním; kóty k volným bodům zůstanou.
-    const next = withoutGoneBoards(c, { ...c, boards, ...removed });
-    // Smazaná záda (E4a): dno, strop a police se přestaví do plné hloubky.
-    const out = c.corpus && keys.includes('back') ? rebuildCabinet(next, c.corpus, spacesOf(c)) : next;
-    return { model: putCabinet(model, out) };
+export const cabinetDeleteBoards = defineCommand<{ cabinetId: Id; boardIds: string[]; keepSpaces?: boolean }>(
+  {
+    name: 'cabinet.deleteBoards',
+    label: 'Smazat dílce',
+    description:
+      'Smaže dílce boardIds ze skříně cabinetId (poslední dílec smazat nejde – smaž celou skříň). Smazaná ' +
+      'záda = korpus bez zad: dno, strop a police jdou do plné hloubky. Smazaný ' +
+      'dílec z přihrádek se při přestavbě nevrátí; vrátí ho nový obsah přihrádky (cabinet.setSpace). ' +
+      'Příčka a pevná police: přihrádky, které dělila, se sloučí jako cabinet.joinSpaces; keepSpaces = true odebere ' +
+      'jen desku a dělení nechá.',
+    group: GROUP,
+    params: S.object(
+      {
+        cabinetId: S.id,
+        boardIds: { type: 'array', items: { type: 'string' }, minItems: 1 },
+        keepSpaces: { type: 'boolean', description: 'true = přihrádky zůstanou rozdělené i bez desky' },
+      },
+      ['cabinetId', 'boardIds'],
+    ),
+    run(was, { cabinetId, boardIds, keepSpaces }) {
+      const all = cabinetOf(was, cabinetId).boards;
+      for (const id of boardIds)
+        if (!all.some((b) => b.id === id)) fail('not-found', `Dílec ${id} ve skříni není`);
+      const model = keepSpaces ? was : withoutBars(was, cabinetId, boardIds);
+      const c = cabinetOf(model, cabinetId);
+      const gone = new Set(boardIds.filter((id) => c.boards.some((b) => b.id === id)));
+      if (!gone.size) return { model };
+      const boards = c.boards.filter((b) => !gone.has(b.id));
+      if (!boards.length) fail('invalid', 'Skříň musí mít aspoň jeden dílec – smaž celou skříň.');
+      // Smazaný dílec z přihrádek si skříň pamatuje, ať ho přestavba nevrátí (základ 16).
+      const keys = c.boards.filter((b) => gone.has(b.id) && b.gen).map((b) => b.gen as string);
+      const removed = keys.length ? { removed: [...(c.removed ?? []), ...keys] } : {};
+      // Kování (E4b), lamely a řídicí kóty (A1a) smazaného dílce zmizí s ním; kóty k volným bodům zůstanou.
+      const next = withoutGoneBoards(c, { ...c, boards, ...removed });
+      // Smazaná záda (E4a): dno, strop a police se přestaví do plné hloubky.
+      const out = c.corpus && keys.includes('back') ? rebuildCabinet(next, c.corpus, spacesOf(c)) : next;
+      return { model: putCabinet(model, out) };
+    },
   },
-});
+);
 
 export const cabinetRestoreBoards = defineCommand<{ cabinetId: Id }>({
   name: 'cabinet.restoreBoards',

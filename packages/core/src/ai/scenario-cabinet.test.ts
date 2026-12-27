@@ -114,6 +114,23 @@ describe(`AI scénář: ${P} / skříň na míru`, () => {
     expect(cab?.boards.some((b) => b.name === 'příčka')).toBe(false);
   });
 
+  it('připomínka 2026-12-27 / AI: sloučí jen vybrané přihrádky a smazanou příčkou zbylé dvě', () => {
+    const c = start();
+    const at = { storeyId: c.storeyId, point: { x: 0, y: 0 }, width: 2000, height: 2200, depth: 600 };
+    const [cabinetId] = c.ai.call<string[]>('cabinet.create', { ...at, shelves: 0, doors: 0 });
+    for (let i = 0; i < 2; i++) c.ai.call('cabinet.stepInside', { cabinetId, kind: 'divider' });
+    const widths = () =>
+      c.ai
+        .call<{ spaces: { width: number }[] }>('cabinet.spaces', { cabinetId })
+        .spaces.map((s) => Math.round(s.width));
+    c.ai.call('cabinet.joinSpaces', { cabinetId, paths: [[0], [1]] });
+    expect(widths()).toEqual([1303, 643]);
+    const [cab] = c.ai.call<CabRow[]>('cabinet.list', { cabinetId });
+    const bar = must(cab?.boards.find((b) => b.name === 'příčka'));
+    c.ai.call('cabinet.deleteBoards', { cabinetId, boardIds: [bar.id] });
+    expect(widths()).toEqual([1964]);
+  });
+
   it(`${P} / šikmina: ruční se zámkem, zaklopení v seznamu dílců, zpět ke střeše`, () => {
     const c = start();
     const [id] = c.ai.call<string[]>('cabinet.create', {

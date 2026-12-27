@@ -61,8 +61,8 @@ Věc zamčená zámkem se neposune, program to řekne. Každý klik je jeden kro
 - **Háčky, věšáková lišta, zrcadlo a polička** jdou na vybranou svislou desku hned; přesné místo má zaměřovač v rohu.
 - **Lišta vlevo, vpravo, nahoře** má šířku podle mezery k sousední skříni, stěně nebo stropu (do 300 mm), hláška ji
   řekne. Bez souseda má 50 mm.
-- **Sloučit** a **Srovnat s vedlejšími** u vybraných přihrádek platí pro všechna jejich dělení najednou. Co se
-  rozdělilo, se sloučením vrátí: levá a pravá dvířka dají pár, police a zásuvky nad sebou se sečtou.
+- **Sloučit vybrané** spojí jen přihrádky, které jsi vybral (Ctrl + klik), ostatní zůstanou. **Srovnat s vedlejšími**
+  platí pro všechny vybrané řady najednou. Co se rozdělilo, se sloučením vrátí: levá a pravá dvířka dají pár, police a zásuvky nad sebou se sečtou.
 
 ## Obrázek, místo, hotovo
 
@@ -77,8 +77,11 @@ Druhý klik na totéž nebo Esc nástroj vypne. Každé vložení je jeden krok 
   v Nastavit přihrádky.
 - **Víc naráz** vloží zvolený počet příček nebo polic a rozdělí přihrádku na stejné díly.
 - **Příčka pod polici** stojí jen pod kliknutou policí, **Police v části šířky** jde jen do poloviny přihrádky.
-- **Sloučit přihrádky** bez výběru zruší jen přepážku, na kterou klikneš. S vybranou přihrádkou zruší hned celé její
-  dělení.
+- **Sloučit přihrádky** jde čtyřmi cestami: smaž příčku nebo pevnou polici (Delete nebo koš), vyber dvě a víc
+  sousedních přihrádek a klikni *Sloučit přihrádky* v Přidat (nebo *Sloučit vybrané* v Nastavit), u vybrané příčky
+  klikni *Sloučit přihrádky*, nebo bez výběru klikni na přepážku, která má zmizet. S jedinou vybranou přihrádkou se
+  zruší celé její dělení, popisek řekne, kolika přihrádek se to týká. Přihrádky, které nesousedí, program nesloučí.
+- **Odebrat jen desku** (vybraná příčka nebo pevná police, Nastavit) nechá přihrádky rozdělené i bez desky.
 - **Srovnat na stejné** rozdělí celou řadu přihrádek na stejné šířky nebo výšky.
 
 ## Stůl
