@@ -99,6 +99,9 @@ s opravou „posunout nožky“.
 | S11 | Vysoká skříň | jako spodní, stejná výška soklu v řadě | dtto | 4 nožky vždy, nad 600 mm šířky 6 |
 | S12 | Ostrůvek | sokl ze všech 4 stran | dtto | dtto, nožky od okraje o odsazení + 20 |
 
+Pozn. k S10 (rozhodl uživatel 2026-12-27): v místě pro myčku bez korpusu běží sokl průběžně a čelo myčky končí nad
+ním (`navrh-linka-spotrebice.md`, zatím nepostaveno). Přerušený sokl zůstává u myčky ve vlastní skříňce bez soklu.
+
 Pozn. k S2 (rozhodl uživatel 2026-12-21): kuchyňská linka má sokl zapuštěný 50 mm – to je sokl na nožkách.
 Atypické skříně mají sokl buď v líci korpusu (zapuštěný, beze změny), nebo v líci dvířek (předsazený).
 Společný sokl sestavy se řídí druhem soklu: zapuštěný → líc korpusů, předsazený → líc čel, nožky → 50 mm.

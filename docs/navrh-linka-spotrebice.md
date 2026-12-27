@@ -79,8 +79,8 @@ a skříňka (2 kliknutí). Vše je jeden krok Zpět.
 4. Mikrovlnka, kompakt, kávovar a zásuvka na ohřev dostanou stejné pravidlo bez zad. Vysoké skříně až potom.
 5. Tělo trouby se prodlouží z 525 na 548, aby řez odpovídal skutečnosti.
 
-**K rozhodnutí:** sokl pod myčkou. `navrh-nozky.md` S10 říká, že se u myčky přeruší a čelo jde k podlaze. Návrh
-ho vede průběžně a čelo končí nad ním, jak to kreslí Miele. Doporučuji průběžný.
+**Rozhodl uživatel 2026-12-27:** sokl běží průběžně i pod myčkou a čelo končí nad ním, jak to kreslí Miele. Mění to
+`navrh-nozky.md` S10; myčka ve vlastní skříňce bez soklu (starší linky) zůstává s přerušeným soklem.
 
 ## 8. Co se změní v programu
 
