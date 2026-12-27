@@ -33,8 +33,12 @@ export function renameStorey(m: Model, storeyId: Id, name: string): Model {
   if (!s || s.name === name) return m;
   const views = { ...m.views };
   for (const v of Object.values(m.views)) {
-    if (v.storeyId === storeyId && v.name.startsWith(`${s.name} – `))
-      views[v.id] = { ...v, name: name + v.name.slice(s.name.length) };
+    if (v.storeyId !== storeyId) continue;
+    // Pohled na strop má podlaží až za slovem („Podhledy 1.NP“).
+    const head = v.kind === 'ceiling' ? 'Podhledy ' : '';
+    const own = `${head}${s.name}`;
+    if (head ? v.name === own || v.name.startsWith(`${own} (`) : v.name.startsWith(`${own} – `))
+      views[v.id] = { ...v, name: head + name + v.name.slice(own.length) };
   }
   return { ...m, storeys: { ...m.storeys, [storeyId]: { ...s, name } }, views };
 }

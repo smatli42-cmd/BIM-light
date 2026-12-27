@@ -1,14 +1,15 @@
 // Předlohy nového podhledu (maketa podhledů, stav #novy): úrovně a hrany s polohou vůči stěnám, takže sednou do každé
 // místnosti. Vestavěných je pět, vlastní vznikne z hotového podhledu (`presetOf`). Zakládá je ceiling.create.
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { edgeRows, wallRows } from './edge-rows.ts';
-import { CEILING_EDGE_KINDS, CEILING_WALL_KINDS, type AnyEdgeKind } from './edge-types.ts';
+import type { AnyEdgeKind, CeilingEdgeType } from './edge-types.ts';
 import { boxOf, levelGaps, type LevelBox } from './level-box.ts';
 import { center, tablesUnder } from './level-snap.ts';
 import { ringBox } from './edge-carry.ts';
 import type { CeilingSolved } from './solve.ts';
-import { BASE_LEVEL, CEILING_LEVEL_KINDS, FREE_EDGE, type CeilingLevelKind } from './types.ts';
+import { BASE_LEVEL, FREE_EDGE, type CeilingLevelKind } from './types.ts';
 
 /** Odstupy od stěn (mm); nulový odstup drží úroveň u stěny, dva nulové ji roztáhnou přes celou místnost. */
 export type PresetGaps = Readonly<Record<'left' | 'right' | 'top' | 'bottom', number>>;
@@ -29,13 +30,19 @@ export interface PresetLevel {
   /** Tvar v jednotkovém čtverci opsaného obdélníku; chybí = obdélník. */
   readonly ring?: { readonly points: readonly Vec2[]; readonly bulges?: readonly number[] };
   readonly radius?: number;
+  /** Skladba, když se liší od podhledu; v projektu, který ji nemá, platí skladba podhledu. */
+  readonly typeId?: Id;
 }
+
+/** Míry a světlo tvaru; chybí = druh, jaký má projekt. */
+export type PresetShape = Omit<CeilingEdgeType, 'id' | 'kind' | 'source'>;
 
 /** Hrana mezi úrovněmi podle pořadí v `levels`; −1 = základní úroveň, −2 = volný okraj. */
 export interface PresetEdge {
   readonly a: number;
   readonly b: number;
   readonly edge: AnyEdgeKind;
+  readonly shape?: PresetShape;
 }
 
 export interface CeilingPreset {
@@ -47,6 +54,7 @@ export interface CeilingPreset {
   /** Ukončení u všech stěn a zvlášť u stěn s okny. */
   readonly walls?: AnyEdgeKind;
   readonly windows?: AnyEdgeKind;
+  readonly wallShape?: PresetShape;
 }
 
 export const CEILING_PRESET_KEYS = ['flat', 'band', 'raise', 'drop', 'island'] as const;
@@ -142,7 +150,36 @@ export function presetRing(
 const unitRing = (pts: readonly Vec2[], b: LevelBox) =>
   pts.map((p) => ({ x: (p.x - b.x0) / (b.x1 - b.x0 || 1), y: (p.y - b.y0) / (b.y1 - b.y0 || 1) }));
 
-/** Hotový podhled jako předloha pro jiné místnosti; míry kaslíků zůstávají u tvarů v projektu. */
+const shapeOf = ({ id: _i, kind: _k, source: _s, ...shape }: CeilingEdgeType): PresetShape => shape;
+const byLength = (a: { length: number }, b: { length: number }) => b.length - a.length;
+
+/** Tvary hran: každá dvojice úrovní jeden, podle nejdelšího úseku (výjimka jednoho úseku jinam nepatří). */
+function presetEdges(m: Model, s: CeilingSolved, at: (id: string) => number, mine: (id: string) => boolean) {
+  const seen = new Set<string>();
+  return [...edgeRows(m, s)].sort(byLength).flatMap((e): PresetEdge[] => {
+    const key = [...e.pair].sort().join('|');
+    if (seen.has(key) || !e.pair.every(mine)) return [];
+    seen.add(key);
+    const { kind } = e.type;
+    if (kind === 'straight') return [];
+    return [{ a: at(e.pair[0]), b: at(e.pair[1]), edge: kind, shape: shapeOf(e.type) }];
+  });
+}
+
+/** Ukončení u stěn, když je u všech stěn, nebo u všech stěn s okny stejné. */
+function presetWalls(m: Model, s: CeilingSolved): Pick<CeilingPreset, 'walls' | 'windows' | 'wallShape'> {
+  const rows = [...wallRows(m, s)].sort(byLength);
+  const same = (list: typeof rows) => {
+    const type = list[0]?.type;
+    return type && type.kind !== 'fixed' && list.every((w) => w.type.kind === type.kind) ? type : null;
+  };
+  const all = same(rows);
+  if (all) return { walls: all.kind, wallShape: shapeOf(all) };
+  const windows = same(rows.filter((w) => w.windows));
+  return windows ? { windows: windows.kind, wallShape: shapeOf(windows) } : {};
+}
+
+/** Hotový podhled jako předloha pro jiné místnosti. */
 export function presetOf(m: Model, s: CeilingSolved, name: string): CeilingPreset {
   const own = s.ceiling.levels ?? [];
   const at = (id: string) =>
@@ -151,7 +188,12 @@ export function presetOf(m: Model, s: CeilingSolved, name: string): CeilingPrese
   const mine = (id: string) => at(id) >= 0 || id === BASE_LEVEL || id === FREE_EDGE;
   const levels = own.map((l): PresetLevel => {
     const bottom = s.levels.find((x) => x.id === l.id)?.bottom ?? s.bottom;
-    const head = { kind: l.kind, name: l.name, lower: Math.round(s.bottom - bottom) };
+    const head = {
+      kind: l.kind,
+      name: l.name,
+      lower: Math.round(s.bottom - bottom),
+      ...(l.typeId && { typeId: l.typeId }),
+    };
     if (l.shape.kind === 'band') return { ...head, band: l.shape.width };
     const b = ringBox(l.shape);
     const { points, bulges, radius } = l.shape;
@@ -163,58 +205,7 @@ export function presetOf(m: Model, s: CeilingSolved, name: string): CeilingPrese
       ...(radius && { radius }),
     };
   });
-  const edges = edgeRows(m, s)
-    .filter((e) => e.type.kind !== 'straight' && e.pair.every(mine))
-    .map((e): PresetEdge => ({ a: at(e.pair[0]), b: at(e.pair[1]), edge: e.type.kind }));
-  const walls = wallRows(m, s);
-  const kinds = (list: typeof walls) => {
-    const [first] = list;
-    return first && first.type.kind !== 'fixed' && list.every((w) => w.type.kind === first.type.kind)
-      ? first.type.kind
-      : undefined;
-  };
-  const [all, windows] = [kinds(walls), kinds(walls.filter((w) => w.windows))];
-  return {
-    ...{ name, lower: 0, levels },
-    edges,
-    ...(all ? { walls: all } : windows && { windows }),
-  };
-}
-
-const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
-
-/** Má uložená předloha platný tvar? (Úložiště prohlížeče a zadání od AI.) */
-export function isCeilingPreset(v: unknown): v is CeilingPreset {
-  if (!isRecord(v) || typeof v['name'] !== 'string' || !num(v['lower'])) return false;
-  const { levels, edges, walls, windows } = v;
-  if (!Array.isArray(levels) || !Array.isArray(edges)) return false;
-  const wallKind = (k: unknown) => k === undefined || CEILING_WALL_KINDS.some((x) => x === k);
-  const gaps = (g: unknown) =>
-    g === undefined || (isRecord(g) && ['left', 'right', 'top', 'bottom'].every((k) => num(g[k])));
-  const size = (z: unknown) =>
-    z === undefined || (isRecord(z) && ['width', 'depth'].every((k) => num(z[k]) && z[k] > 0));
-  const ring = (r: unknown) =>
-    r === undefined ||
-    (isRecord(r) &&
-      Array.isArray(r['points']) &&
-      r['points'].length > 2 &&
-      r['points'].every((p) => isRecord(p) && num(p['x']) && num(p['y'])) &&
-      (r['bulges'] === undefined || (Array.isArray(r['bulges']) && r['bulges'].every(num))));
-  return (
-    wallKind(walls) &&
-    wallKind(windows) &&
-    levels.every(
-      (l) =>
-        isRecord(l) &&
-        CEILING_LEVEL_KINDS.some((k) => k === l['kind']) &&
-        num(l['lower']) &&
-        [gaps(l['gaps']), size(l['size']), ring(l['ring'])].every(Boolean),
-    ) &&
-    edges.every(
-      (e) => isRecord(e) && num(e['a']) && num(e['b']) && CEILING_EDGE_KINDS.some((k) => k === e['edge']),
-    )
-  );
+  return { name, lower: 0, levels, edges: presetEdges(m, s, at, mine), ...presetWalls(m, s) };
 }
 
 /** Id strany hrany v podhledu, který z předlohy vznikl (`ids` = úrovně v pořadí předlohy). */

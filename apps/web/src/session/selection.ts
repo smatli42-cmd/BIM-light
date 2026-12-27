@@ -102,6 +102,7 @@ export class Selection {
   private total = 0;
   private levels: Id[] = [];
   private writes = 0;
+  private ceilingRuns = 0;
   private faceSel: FacePick | null = null;
   private flatSel: FlatPick | null = null;
 
@@ -143,6 +144,7 @@ export class Selection {
 
   /** Jediné místo, kde se výběr mění: seznamy se vždy nahrazují (nikdy neupravují na místě). */
   private write(lists: Lists) {
+    if (lists.ceilingIds.join() !== this.lists.ceilingIds.join()) this.ceilingRuns++;
     this.lists = lists;
     this.total = PICK_KEYS.reduce((n, k) => n + lists[k].length, 0);
     this.levels = [...lists.levelDimIds, ...lists.planLevelDimIds];
@@ -156,6 +158,11 @@ export class Selection {
   /** Roste s každou změnou výběru (otisk stavu sezení při pohybu myši, revize 58-1). */
   get version(): number {
     return this.writes;
+  }
+
+  /** Roste, když se vyberou jiné podhledy: karta panelu patří jednomu výběru. */
+  get ceilingRun(): number {
+    return this.ceilingRuns;
   }
 
   /** Vybraná id jednoho druhu. */

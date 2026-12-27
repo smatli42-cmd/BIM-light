@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { CEILING_QUERIES } from '../queries/ceilings.ts';
-import { CEILING_PRESETS, isCeilingPreset, type CeilingPreset } from './presets.ts';
+import { isCeilingPreset } from './preset-schema.ts';
+import { CEILING_PRESETS, type CeilingPreset } from './presets.ts';
 import { center, tablesUnder } from './level-snap.ts';
 import { ceilingSummary } from './summary.ts';
 import { flat, living } from './testing.ts';
@@ -118,6 +119,46 @@ describe(`${P} vlastní`, () => {
     const b = flat();
     const id = b.add({ clearHeight: 2600, recipe });
     expect(heights(b, id).map(([, h]) => h)).toEqual([2600, 2450, 2350, 2350]);
+  });
+
+  it(`${P}: předloha nese míry kaslíku jen téhle hrany a skladbu úrovně; výjimka jednoho úseku na celou hranu nepřejde`, () => {
+    const t = living();
+    const { ceilingId, band } = t;
+    const led = t.sum().edges.find((e) => e.type.kind === 'led')?.type.id;
+    const [wide] = t.f.run('ceilingEdgeType.duplicate', { edgeTypeId: led });
+    t.f.run('ceilingEdgeType.update', { edgeTypeId: wide, width: 180 });
+    t.f.run('ceiling.setEdge', { ceilingId, a: band, b: 'base', edge: wide });
+    const runs = t.sum().edges.find((e) => e.type.id === wide)?.runs ?? [];
+    const short = [...runs].sort((a, b) => a.length - b.length)[0];
+    t.f.run('ceiling.setEdge', { ceilingId, a: band, b: 'base', at: short?.at, edge: 'sloped' });
+    t.f.run('ceiling.updateLevel', { ceilingId, levelId: t.island, typeId: 'po3' });
+    const recipe = asPreset(t, ceilingId);
+    const ends = (x: Flat, id: Id) =>
+      ceilingSummary(x.f.model, x.ceiling(id))
+        .edges.filter((e) => e.type.kind !== 'straight')
+        .map((e) => [e.type.kind, e.type.width])
+        .sort();
+    // V téže místnosti se použijí druhy z projektu, v jiném projektu vzniknou se stejnými mírami.
+    const types = Object.keys(t.f.model.ceilingEdgeTypes).length;
+    t.f.run('ceiling.delete', { ceilingIds: [ceilingId] });
+    const again = t.add({ clearHeight: 2650, recipe });
+    expect(ends(t, again)).toEqual([
+      ['led', 100],
+      ['led', 180],
+    ]);
+    expect(Object.keys(t.f.model.ceilingEdgeTypes)).toHaveLength(types);
+    expect(t.ceiling(again).ceiling.levels?.filter((l) => l.typeId)).toHaveLength(1);
+    const b = flat();
+    expect(ends(b, b.add({ clearHeight: 2650, recipe }))).toEqual(ends(t, again));
+  });
+
+  it(`${P}: předloha se špatným údajem se odmítne česky a v úložišti prohlížeče se přeskočí`, () => {
+    const [level] = CEILING_PRESETS.band.levels;
+    for (const bad of [{ name: 5 }, { band: 'x' }, { clear: null }, { table: 1 }, { radius: '3' }]) {
+      const recipe = { ...CEILING_PRESETS.band, levels: [{ ...level, ...bad }] };
+      expect(isCeilingPreset(recipe)).toBe(false);
+      expect(() => flat().add({ recipe })).toThrow(/Předloha nemá platný tvar.*recipe\.levels\[0\]/);
+    }
   });
 
   it(`${P}: neplatný tvar předlohy nebo předloha i vestavěná zároveň se odmítne`, () => {

@@ -3,6 +3,7 @@ import { resolveHeight } from '../../model/height.ts';
 import { renameStorey } from '../../model/storey-names.ts';
 import { storeysOf } from '../../model/storeys.ts';
 import type { Model } from '../../model/types.ts';
+import { vec } from '../../geometry/index.ts';
 import { fixture } from '../../testing/fixture.ts';
 
 const stack = (m: Model) =>
@@ -144,5 +145,20 @@ describe('správa podlaží / fronta 01-14: přejmenování podlaží a jeho okn
     const views = { ...f.model.views, ulozene: { ...own, id: 'ulozene', name: '1.NP – tisk', saved: true } };
     const m = renameStorey({ ...f.model, views }, s1, 'Přízemí');
     expect(m.views['ulozene']?.name).toBe('Přízemí – tisk');
+  });
+
+  it('navrh-podhledy P5: pohled na strop se přečísluje s podlažím a nový podhled založí vlastní', () => {
+    const { f, s1, s2 } = house();
+    const names = () => Object.values(f.model.views).flatMap((v) => (v.kind === 'ceiling' ? [v.name] : []));
+    const ceiling = (storeyId: string) =>
+      f.run('ceiling.create', { storeyId, points: [vec(0, 0), vec(3000, 0), vec(3000, 3000)] });
+    ceiling(s1);
+    f.run('storey.update', { storeyId: s1, name: 'Přízemí' });
+    expect(names()).toEqual(['Podhledy Přízemí']);
+    // Pod patrem: 2.NP se přečísluje na 3.NP a nové podlaží je 2.NP.
+    ceiling(s2);
+    const [low] = f.run('storey.insert', { storeyId: s2, where: 'below', height: 3000 });
+    ceiling(low as string);
+    expect(names().sort()).toEqual(['Podhledy 2.NP', 'Podhledy 3.NP', 'Podhledy Přízemí']);
   });
 });

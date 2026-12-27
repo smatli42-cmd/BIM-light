@@ -102,6 +102,10 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 | Klik do místnosti s podhledem ho vybere | stejně |
 | Víc vybraných podhledů | stejný panel |
 
+**Kontrola rozdílu P5 (2026-12-27):** čtyři chyby (Dvě okna u oken vedle sebe, s jiným podlažím a s otevřeným 3D, název
+pohledu po přečíslování podlaží), tři rizika (široký tvar mimo obrázek řezu, míry v předloze, poškozená předloha) a dvě
+drobnosti. Všechno opravené, každé má test.
+
 ## Zbývá
 
 P6 až P11 podle návrhu (kapitola 9): list výkresu a legenda (P6), zařízení v podhledu (P7), výpis (P8), rastr od rohu (P9),
@@ -167,12 +171,14 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 39. **P5, klik v pohledu na strop** vybere podhled i za plochu a hned otevře úroveň nebo hranu.
 40. **P5, Dvě okna** berou první řez, který podhledem vede. Když žádný není, založí ho napříč kratším směrem. U nového podhledu
     je řez ve stejném kroku Zpět.
-41. **P5, Dvě okna ze 3D** otevřou nahoře pohled na strop. Otevře-li se 3D navíc, jsou okna vedle sebe jako vždy.
-42. **P5, zavření Dvou oken** vrátí rozvržení, které bylo předtím.
+41. **P5, Dvě okna ze 3D** otevřou nahoře pohled na strop. 3D otevřené vedle půdorysu se na tu dobu zavře
+    a po vypnutí Dvou oken vrátí.
+42. **P5, zavření Dvou oken** vrátí rozvržení, které bylo předtím: pořadí oken, co ukazovala, i jejich záložky.
 43. **P5, zmizí-li pohled** po Zpět, okno ukáže poslední půdorys ze svých záložek.
 44. **P5, předloha** drží výšky proti základní výšce. Zvýšený střed má zadanou výšku nahoře, okraj je níž. Nad linkou je 2 400, pod
     nízkým stropem o 200 mm níž než zbytek.
 45. **P5, vlastní předloha** je v prohlížeči, ne v projektu, nejvýš dvanáct. Ukončení u stěn si pamatuje, jen když je u
-    všech stěn, nebo u všech stěn s okny stejné. Stejný název dostane číslo.
+    všech stěn, nebo u všech stěn s okny stejné. Stejný název dostane číslo. Nese i míry tvarů; kde projekt takový druh nemá,
+    založí se. Tvar hrany platí podle nejdelšího úseku. Skladba úrovně přejde jen v projektu, který ji má.
 46. **P5, tvar u stěny** vezme nejbližší stěnu místnosti, i když se klikne do stěny samé.
 47. **P5, Otevřený půdorys** se tlačítkem Dvě okna nepřepíná, přidá se jen řez.
