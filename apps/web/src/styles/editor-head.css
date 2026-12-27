@@ -36,3 +36,11 @@
   gap: var(--gap-1);
   flex: none;
 }
+/* Úzké okno: název zůstane celý, tlačítka ukážou jen ikonu (ui/kit/tight-head.ts). */
+.edh-tight-icon,
+.edh-tight .edh-label {
+  display: none;
+}
+.edh-tight .edh-tight-icon {
+  display: inline-flex;
+}

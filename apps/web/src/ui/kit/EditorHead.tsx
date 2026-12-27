@@ -3,11 +3,13 @@
 // (Editor 2D); editor, kde změna platí hned (skříň), Hotovo nemá. Stejné záhlaví mají editory v záložce okna
 // (skříň, razítko, Editor 2D); editory v okně (Editor typů, značka předmětu, editor okna) mají kostru Dialog.
 import type { ComponentChildren } from 'preact';
+import { useRef } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { Chevron } from './Chevron.tsx';
 import { Button } from './Button.tsx';
 import { Dropdown } from './Dropdown.tsx';
+import { useTightHead } from './tight-head.ts';
 import '../../styles/editor-head.css';
 
 export interface EditorHeadProps {
@@ -33,8 +35,10 @@ export interface EditorHeadProps {
 }
 
 export function EditorHead(p: EditorHeadProps) {
+  const head = useRef<HTMLDivElement>(null);
+  useTightHead(head);
   return (
-    <div class="edh" data-testid="editor-head" onMouseDown={p.onMouseDown}>
+    <div class="edh" ref={head} data-testid="editor-head" onMouseDown={p.onMouseDown}>
       <span class="edh-title">
         {p.lead}
         {p.icon && <Icon name={p.icon} size={16} />}

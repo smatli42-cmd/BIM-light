@@ -77,7 +77,7 @@ function BackButton({ s, index, mark }: { s: Session; index: number; mark: strin
       onClick={() => backToAssembly(s, index)}
     >
       <Icon name="back" size={15} />
-      N. sestava {mark}
+      <span class="edh-label">N. sestava</span> {mark}
     </Button>
   );
 }
@@ -91,7 +91,7 @@ const DrawingButton = ({ s, id }: { s: Session; id: Id }) => (
     onClick={() => makePieceDrawing(s, id, { sides: DEFAULT_SIDES, view3d: false })}
   >
     <Icon name="sheet" size={16} />
-    Výkres kusu
+    <span class="edh-label">Výkres kusu</span>
   </Button>
 );
 

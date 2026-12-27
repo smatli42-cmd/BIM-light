@@ -180,7 +180,7 @@ function Head(p: {
             onClick={() => makePieceDrawing(s, a.id, { sides: DEFAULT_SIDES, view3d: false })}
           >
             <Icon name="sheet" size={16} />
-            Výkres kusu
+            <span class="edh-label">Výkres kusu</span>
           </Button>
         </>
       }

@@ -5,6 +5,7 @@ import type { AtypKind, AtypLibraryLink, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { atypLibraryState, ensureAtypLibrary } from '../../session/atyp-library.ts';
 import type { Session } from '../../session/session.ts';
+import { Icon } from '../icons/Icon.tsx';
 import { SaveToLibraryDialog } from './SaveToLibraryDialog.tsx';
 
 interface Props {
@@ -29,10 +30,14 @@ function SaveToLibraryButton({ s, id, link, suggest, testid = 'atyp-save' }: Pro
         type="button"
         class="btn"
         data-testid={testid}
-        title="Uloží kus do knihovny Nábytek (mimo projekt)"
+        title="Uložit do knihovny: kus uloží do knihovny Nábytek (mimo projekt)"
         onClick={() => setOpen(true)}
       >
-        Uložit do knihovny…
+        {/* Ikona jen v úzkém záhlaví editoru, kde text ustoupí názvu pohledu (editor-head.css). */}
+        <span class="edh-tight-icon">
+          <Icon name="contents" size={16} />
+        </span>
+        <span class="edh-label">Uložit do knihovny…</span>
       </button>
       {open && (
         <SaveToLibraryDialog s={s} id={id} suggest={own?.name ?? suggest} onClose={() => setOpen(false)} />

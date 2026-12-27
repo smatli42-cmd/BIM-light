@@ -164,3 +164,24 @@ test(`${T} / výkres kusu 3 a varování 8: tlačítko nahoře, klik na označen
   await page.getByTestId('cab-editor-drawing').click();
   await expect(page.getByRole('tab', { selected: true }).first()).toContainText('čelo');
 });
+
+for (const width of [1117, 1366])
+  test(`${T} / výkres kusu 3: název pohledu je v okně ${width} px celý, zmenší se tlačítka`, async ({
+    page,
+  }) => {
+    await openCabinet(page);
+    await page.setViewportSize({ width, height: 768 });
+    const title = page.getByTestId('cab-editor-title');
+    const cut = () => title.evaluate((e) => e.scrollWidth - e.clientWidth);
+    await expect(title).toContainText('Čelo');
+    await expect.poll(cut).toBeLessThanOrEqual(0);
+    await shot(page, `hlava-celo-${width}`);
+    await page.locator('.cab-thumb').first().click();
+    await expect(title).toHaveText(/Řez – pohled do(leva|prava)/);
+    await expect.poll(cut).toBeLessThanOrEqual(0);
+    await shot(page, `hlava-rez-${width}`);
+    // Tlačítka zůstala, každé má popisek při najetí.
+    await expect(page.getByTestId('cab-editor-save-atyp')).toHaveAttribute('title', /Uložit do knihovny/);
+    await page.getByTestId('cab-editor-drawing').click();
+    await expect(page.getByRole('tab', { selected: true }).first()).toContainText('čelo');
+  });

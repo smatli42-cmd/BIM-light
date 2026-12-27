@@ -344,6 +344,7 @@ Rychlejší ovládání (průchod nábytkem 27. 12. 2026):
   kóty přihrádek se nevracejí. Směr, ve kterém skříň není dělená, je šedý údaj; mění ho rozměr skříně.
 - **R-7 Dílec ve varování:** najetí na označení (d8) ho v kresbě zvýrazní silnějším obrysem, klik vybere; druhý klik výběr nezruší.
 - **R-8 Výkres kusu** má v hlavě i editor jednoho kusu. Sdílený kus knihovny ho nemá, protože v projektu nestojí.
+- **R-9 Úzké okno:** název velkého pohledu zůstane celý; když by se nevešel, tlačítka v hlavě ukážou jen ikonu s popiskem.
 
 Etapa 4:
 
