@@ -20,8 +20,10 @@ import {
   TYPE_SCHEMA,
   type HeightInput,
 } from './shared.ts';
+import { loweredBy, PRESET_SCHEMA, presetFor, withPreset, type PresetInput } from './preset.ts';
+import { withCeilingView } from './view.ts';
 
-interface Params extends HeightInput, RingInput {
+interface Params extends HeightInput, RingInput, PresetInput {
   roomId?: string;
   storeyId?: string;
   holes?: Vec2[][];
@@ -67,13 +69,15 @@ export const ceilingCreate = defineCommand<Params>({
   description:
     'Založí zavěšený podhled. roomId = přes celou místnost (obrys od líce k líci, po změně stěn se přepočítá), ' +
     'nebo storeyId a points (vlastní obrys v mm, bulges = oblouky, radius = zaoblené rohy, holes = otvory). Výška clearHeight (světlá výška od podlahy), ' +
-    'nebo drop (pod stropem); chybí = 150 mm pod stropem. typeId = skladba, chybí = PO1 SDK hladký. Podhled ' +
-    'zapíše světlou výšku a objem do místnosti (room.clearHeight). Strop podkroví mezi krokvemi je slab.create.',
+    'nebo drop (pod stropem); chybí = 150 mm pod stropem. typeId = skladba, chybí = PO1 SDK hladký. preset = předloha s úrovněmi, výška pak patří nejvyšší z nich; ' +
+    'další úrovně přidá ceiling.addLevel. Podhled ' +
+    'zapíše světlou výšku a objem do místnosti (room.clearHeight). S prvním podhledem na podlaží vznikne pohled na strop. Strop podkroví mezi krokvemi je slab.create.',
   group: GROUP,
   icon: 'ceiling',
   examples: [
     { roomId: 'ROOM_ID', clearHeight: 2650 },
     { roomId: 'ROOM_ID', drop: 150, typeId: 'po3' },
+    { roomId: 'ROOM_ID', clearHeight: 2650, preset: 'band' },
   ],
   params: S.object(
     {
@@ -83,6 +87,7 @@ export const ceilingCreate = defineCommand<Params>({
       ...RING_SCHEMA,
       holes: { type: 'array', items: OUTLINE_SCHEMA, description: 'otvory v podhledu' },
       ...HEIGHT_SCHEMA,
+      ...PRESET_SCHEMA,
       typeId: { ...TYPE_SCHEMA, description: `${TYPE_SCHEMA.description}; chybí = po1` },
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový; chybí = podle místnosti'),
     },
@@ -91,17 +96,22 @@ export const ceilingCreate = defineCommand<Params>({
   run(model, p, ctx) {
     const place = placeOf(model, p, ctx.variant);
     const t = ensureCeilingType(model, p.typeId, ctx.newId);
+    const preset = presetFor(p);
+    const wanted = heightOf(p) ?? DEFAULT_HEIGHT;
     const c: Ceiling = {
       id: ctx.newId(),
       ifcClass: IFC_CLASS.ceiling,
       category: 'ceiling',
       discipline: 'architecture',
       typeId: t.type.id,
-      height: heightOf(p) ?? DEFAULT_HEIGHT,
+      height: loweredBy(wanted, preset.lower),
       ...place,
     };
     const m = putCeilings(t.model, [c]);
     checkHeight(m, c);
-    return { model: m, created: [c.id] };
+    return {
+      model: withCeilingView(withPreset(m, c.id, preset, wanted, ctx), c.storeyId, ctx.newId),
+      created: [c.id],
+    };
   },
 });

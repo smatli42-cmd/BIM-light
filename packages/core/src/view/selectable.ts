@@ -28,6 +28,16 @@ function inFoundationPlan(model: Model, view: View, it: ModelItem): boolean {
   return (it.kind === 'footing' || it.kind === 'dimension') && it.record.storeyId === view.storeyId;
 }
 
+/** Pohled na strop ukáže podhledy, stěny s otvory, kóty, 2D kresbu a značky řezů (návrh podhledů, kap. 5). */
+const ON_CEILING: ReadonlySet<ModelItem['kind']> = new Set([
+  'ceiling',
+  'wall',
+  'opening',
+  'dimension',
+  'draft',
+  'section',
+]);
+
 /**
  * Kreslí se prvek v půdorysu pohledu? Běžně prvek svého podlaží; schodiště a zábradlí i na podlaží nad
  * nástupem (kreslí se, kde je řeže rovina řezu), značka řezu na každém podlaží, které řez protíná.
@@ -38,6 +48,7 @@ export function inPlanView(model: Model, view: View, it: ModelItem): boolean {
   if (it.kind === 'dimension' && isFootingDimension(it.record) !== (view.kind === 'foundation')) return false;
   if (it.kind === 'footing' || view.kind === 'foundation') return inFoundationPlan(model, view, it);
   if (it.kind === 'draft' && isFootingLabel(it.record)) return false;
+  if (view.kind === 'ceiling' && !ON_CEILING.has(it.kind)) return false;
   if (it.kind === 'stair') {
     const g = stairGeometry(model, it.record);
     return typeof g !== 'string' && stairCutIn(model, it.record, view, g.bottom, g.top) !== undefined;

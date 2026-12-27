@@ -46,9 +46,10 @@ export interface View {
   /**
    * Druh půdorysu: chybí = běžný půdorys podlaží; `foundation` = půdorys základů pod podlažím (návrh základů
    * 3.10): pohled shora jen na základy, bez stěn, šraf a nábytku; `site` = situace (navrh-situace 6.7): sever
-   * nahoře, souřadnice v mm od počátku projektu (site-plan/frame.ts), stavba otočená podle natočení projektu.
+   * nahoře, souřadnice v mm od počátku projektu (site-plan/frame.ts), stavba otočená podle natočení projektu; `ceiling` = pohled na strop
+   * podlaží (návrh podhledů, kap. 5): podhledy, stěny a otvory, orientace jako půdorys.
    */
-  readonly kind?: 'foundation' | 'site';
+  readonly kind?: 'foundation' | 'site' | 'ceiling';
   /** Podklady a posunutá čísla parcel situace; chybí = výchozí. */
   readonly sitePlan?: SitePlan;
   /** Výřez v mm modelu; null = celé podlaží. */

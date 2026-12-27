@@ -12,6 +12,7 @@ import { ceilingTypeOptions } from '../ceiling/library.ts';
 import { solvedCeiling, solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
 import { ceilingSummary } from '../ceiling/summary.ts';
 import { tablesUnder } from '../ceiling/level-snap.ts';
+import { presetOf } from '../ceiling/presets.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
@@ -205,4 +206,18 @@ const clear = defineQuery<{ roomId: string }, unknown>({
   },
 });
 
-export const CEILING_QUERIES = [list, get, check, types, edgeTypes, clear] as const;
+const asPreset = defineQuery<{ ceilingId: string; name?: string }, unknown>({
+  name: 'ceiling.asPreset',
+  label: 'Podhled jako předloha',
+  description:
+    'Hotový podhled jako předloha pro jinou místnost: úrovně s odstupy od stěn, tvary hran a ukončení u stěn. ' +
+    'Výsledek se předá do ceiling.create jako recipe; výšku, skladbu a místnost zadává nový podhled.',
+  group: 'Podhledy',
+  params: S.object({ ceilingId: S.id, name: { type: 'string' } }, ['ceilingId']),
+  run(m, p) {
+    const s = solvedCeiling(m, p.ceilingId) ?? fail('not-found', `Podhled ${p.ceilingId} neexistuje`);
+    return presetOf(m, s, p.name?.trim() || s.room?.name || 'Předloha');
+  },
+});
+
+export const CEILING_QUERIES = [asPreset, list, get, check, types, edgeTypes, clear] as const;
