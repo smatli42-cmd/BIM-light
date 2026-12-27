@@ -1,5 +1,6 @@
 // Editor: spouští příkazy, drží Undo / Redo a hlídá zámky (základ 6, katalog kreslení část 4).
 // Každý úspěšný příkaz = jeden krok zpět. Model je neměnný, snímek je předchozí model.
+import { withNoteMarks } from '../furniture/note-marks.ts';
 import { describeViolation, newLockViolations } from '../constraints/locks.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import { describeOpeningViolation, openingViolations } from '../opening/validate.ts';
@@ -150,7 +151,10 @@ export class Editor {
     if (nan) return refuse({ code: 'invalid', message: nonFiniteMessage(nan) });
     const out = result.output ? { output: result.output } : {};
     const created = result.created ?? [];
-    return { result: { ok: true, created, ...(notes.length ? { notes } : {}), ...out }, model };
+    return {
+      result: { ok: true, created, ...(notes.length ? { notes: withNoteMarks(model, notes) } : {}), ...out },
+      model,
+    };
   }
 
   /**

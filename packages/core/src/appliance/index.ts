@@ -10,6 +10,7 @@ export {
   type HostSlot,
 } from './host.ts';
 export { applianceProblems, type ApplianceFix, type ApplianceProblem } from './problems.ts';
+export { shownName } from './bay-name.ts';
 export { arrangeFor, bayRefusal, isBayAppliance } from './arrange.ts';
 export { slidingClash, slidingClashes } from './sliding-clash.ts';
 export { freeSpaces, pickSpace, type SpacePick } from './fit.ts';

@@ -3,6 +3,7 @@ import {
   assemblyMembers,
   cabinetBox,
   memberMarks,
+  shownName,
   type Cabinet,
   type FurnitureAssembly,
   type Model,
@@ -29,6 +30,7 @@ export const SHARED_PICS: Readonly<Record<SharedPartKind, string>> = {
 /** Obrázek kusu: kuchyňské skříňky pozná podle desky nad nimi a výšky nad podlahou, ostatní podle obsahu. */
 export function piecePic(m: Model, c: Cabinet): string {
   if (!c.corpus) return wholePic(c);
+  if (c.corpus.bay) return 'mycka';
   const top = Object.values(m.worktops).find((w) => w.cabinetIds.includes(c.id));
   if (!top) return c.elevation > 1000 ? 'd_kuchH' : wholePic(c);
   const over = itemsOnTop(m, top).filter((it) => {
@@ -64,7 +66,7 @@ export function pickedTitle({ s, a }: Asm): { name: string; pic: string } | null
     case 'spolecny':
       return c?.shared ? { name: c.name, pic: SHARED_PICS[c.shared.kind] } : null;
     case 'kus':
-      return c ? { name: c.name || markIn(m, a, c), pic: piecePic(m, c) } : null;
+      return c ? { name: shownName(m, c) || markIn(m, a, c), pic: piecePic(m, c) } : null;
     case 'naDesce':
       return it && { name: itemName(m, it), pic: deckPic(m, it) };
     case 'calouneni': {

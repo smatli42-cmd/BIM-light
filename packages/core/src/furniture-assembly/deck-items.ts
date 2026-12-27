@@ -44,6 +44,9 @@ function belongings(m: Model, a: FurnitureAssembly) {
   return { tops, items: [...inside, ...tops.flatMap((w) => [...itemsOnTop(m, w), ...hoodsOver(m, w)])] };
 }
 
+/** Věci linky, které nejsou její kusy: spotřebiče v přihrádkách, věci na deskách a digestoř (3D editoru sestavy). */
+export const assemblyBelongings = (m: Model, a: FurnitureAssembly): Item[] => belongings(m, a).items;
+
 /** Výběr ke kopii: ke každé sestavě vybrané celé přidá její desky, věci na nich a spotřebiče. */
 export function withAssemblyDecks(m: Model, sel: SelectionIds): SelectionIds {
   const own = new Set(sel.cabinetIds ?? []);

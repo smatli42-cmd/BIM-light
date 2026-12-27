@@ -2,7 +2,9 @@
 // podle aktivního 3D pohledu projektu, otáčení myší, klik vybere kus nebo společný díl, režim zobrazení a otevřená dvířka – připomínka uživatele
 // 2026-12-19), Ctrl / Shift + klik přidá nebo ubere; vybrané kusy / díly zvýrazněné. Malé 3D v dlaždici je týž prohlížeč bez myši (Mini3D).
 import {
+  assemblyBelongings,
   orderedMembers,
+  slotOf,
   assemblyPickIds,
   cabinetFrame,
   itemsOfAssembly,
@@ -45,7 +47,12 @@ function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
         ...editorWorktops(s.model, a).map((d) => d.worktop.id),
         ...soft,
       ]);
-      const hit = viewer.pickAll(e.clientX - r.left, e.clientY - r.top).find((id) => ids.has(id));
+      // Klik na spotřebič v přihrádce vybere jeho skříňku.
+      const owner = (id: Id): Id => slotOf(s.model.items[id] ?? {})?.cabinetId ?? id;
+      const hit = viewer
+        .pickAll(e.clientX - r.left, e.clientY - r.top)
+        .map(owner)
+        .find((id) => ids.has(id));
       const it = hit && soft.includes(hit) ? s.model.items[hit] : undefined;
       if (it) pickSoft(s, a, it);
       else if (e.ctrlKey || e.shiftKey) toggleAssemblyPick(s, a.id, hit ?? null);
@@ -58,10 +65,12 @@ function usePickPiece(s: Session, a: FurnitureAssembly, viewer: Viewer | null) {
 const softIds = (m: Model, a: FurnitureAssembly): Id[] => itemsOfAssembly(m, a).map((it) => it.id);
 
 /** Tělesa všech kusů a společných dílů s materiály; `open` = dvířka otevřená, zásuvky povysunuté. */
-function assemblySolids(model: Model, a: FurnitureAssembly, open = false) {
+export function assemblySolids(model: Model, a: FurnitureAssembly, open = false) {
   const cabs = assemblyPickIds(model, a).flatMap((id) => model.cabinets?.[id] ?? []);
   const tops = editorWorktops(model, a).flatMap((d) => worktopSolids3d(model, d.worktop));
-  const soft = softIds(model, a).flatMap((id) => itemSolids3d(model, model.items[id] as Item));
+  // Čalounění, díly, spotřebiče v přihrádkách, dřez a varná deska i digestoř; každá věc jednou.
+  const ids = new Set([...softIds(model, a), ...assemblyBelongings(model, a).map((it) => it.id)]);
+  const soft = [...ids].flatMap((id) => itemSolids3d(model, model.items[id] as Item));
   return [...cabs.flatMap((c) => cabinetSolids3d(model, c, open)), ...tops, ...soft];
 }
 

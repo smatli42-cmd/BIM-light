@@ -147,6 +147,12 @@ L11. Krycí bok se nabízí jen u rovné linky a krajního kusu, krycí záda je
 L12. Vložení bez přizpůsobení (starší cesta) čelo pod spotřebičem nezkracuje.
 L13. Úchytka čela myčky je vodorovně nahoře; po smazání myčky ji převezme zásuvka pod troubou.
 L14. V panelu je tlačítko „Smazat MY1 / T1“; po smazání myčky zůstane prázdné místo s nabídkou „Vrátit skříňku“.
+L15. Hlášky s opravou jsou pod stránkou panelu na obou kartách, dokud je skříňka vybraná; bez výběru tam je věta za
+    každý vadný kus s odkazem, který ho vybere.
+L16. 3D editoru sestavy ukazuje i spotřebiče, dřez, varnou desku a digestoř; klik na spotřebič vybere jeho skříňku.
+L17. Čelo myčky má značku sklopení i bez výběru a v malé kresbě (jinak vypadá jako zásuvka); tělo za ním je čárkovaně
+    jen ve velkém čele. V panelu se kus jmenuje „Myčka“ / „Místo pro myčku“, uložené jméno skříňky zůstává pro vrácení.
+L18. Číslo kusu v upozornění po vložení je to, které má po přečíslování sestavy.
 
 ## Známá omezení
 

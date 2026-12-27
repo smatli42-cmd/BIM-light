@@ -115,7 +115,7 @@ export function ViewPic(p: {
     <>
       {softs(true)}
       <FrontPic m={s.model} v={v} at={at} sel={sel} full={main}>
-        <AppliancePics m={s.model} a={p.a} at={at} kind="front" cut={null} />
+        <AppliancePics m={s.model} a={p.a} at={at} kind="front" cut={null} full={main} />
       </FrontPic>
       {wt}
       {softs(false)}

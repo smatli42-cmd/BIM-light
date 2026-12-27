@@ -1,7 +1,7 @@
 // Kusy sestavy: seznam v pořadí řady (klik vybere, Ctrl / Shift nebo zaškrtnutí přidá, dvojklik otevře, křížek vyjme), pod
 // ním pole vybraného kusu nebo co natáhnout přes víc kusů, a stránky přidání –
 // nová skříňka do řady, skříň z půdorysu, připojení jiné sestavy.
-import { joinCandidates, orderedMembers, type Cabinet, type Id } from '@bim-light/core';
+import { joinCandidates, orderedMembers, shownName, type Cabinet, type Id } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import { useState } from 'preact/hooks';
 import { asmKind, openAsmPage } from '../../../session/assembly-menu.ts';
@@ -38,7 +38,7 @@ function PieceRow({ x: { s, a }, c }: { x: AsmCtx; c: Cabinet }) {
   return (
     <ItemRow
       testid={`asm-row-${mark}`}
-      name={c.name || mark}
+      name={shownName(s.model, c) || mark}
       note={`${mark}, ${pieceSize(c)}`}
       pic={piecePic(s.model, c)}
       on={on}

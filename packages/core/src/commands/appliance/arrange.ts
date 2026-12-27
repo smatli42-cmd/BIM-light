@@ -5,6 +5,7 @@ import { withoutGoneBoards } from '../../cabinet/board-gone.ts';
 import { rebuildCabinet } from '../../cabinet/spaces.ts';
 import { cabinetTemplate } from '../../cabinet/templates.ts';
 import type { Cabinet, CorpusParams, SpaceNode } from '../../cabinet/types.ts';
+import { markRef } from '../../furniture/note-marks.ts';
 import type { Id } from '../../ids/index.ts';
 import { slotOf } from '../../item/mount-types.ts';
 import type { ItemType } from '../../item/types.ts';
@@ -48,8 +49,8 @@ export function arranged(
   if (hasInside(c))
     notes.push(
       plan.kind === 'bay'
-        ? `Skříňku ${c.mark} nahradilo místo pro myčku – zbylo jen čelo a sokl.`
-        : `Vnitřek skříňky ${c.mark} nahradila nika pro spotřebič a zásuvka pod ní.`,
+        ? `Skříňku ${markRef(c.id)} nahradilo místo pro myčku – zbylo jen čelo a sokl.`
+        : `Vnitřek skříňky ${markRef(c.id)} nahradila nika pro spotřebič a zásuvka pod ní.`,
     );
   return { model: putCabinet(m, renewed(c, plan.corpus, plan.spaces, false)), path: plan.path };
 }

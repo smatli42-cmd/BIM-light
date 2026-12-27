@@ -1,12 +1,12 @@
 // Vestavby v editoru sestavy: spotřebič do přihrádky vybrané skříňky, varná deska, dřez a umyvadlo na desku, digestoř nad ni.
-import { orderedMembers, worktopsOfAssembly } from '@bim-light/core';
+import { orderedMembers, shownName, worktopsOfAssembly } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import { setAssemblyPick } from '../../../session/assembly-editor.ts';
 import { pickSoft, softItem } from '../../../session/assembly-soft.ts';
 import { rangeClick } from '../../../session/assembly-tool.ts';
 import { pickedSpacesOf } from '../../../session/cabinet-board.ts';
 import { SpaceAppliance } from '../../cabinet-editor/SpaceAppliance.tsx';
-import { ApplianceDrop, ApplianceFixes } from '../appliance-fix.tsx';
+import { ApplianceDrop } from '../appliance-fix.tsx';
 import { menuCtx } from '../ctx.ts';
 import { PickSpace } from '../groups/fronts.tsx';
 import { Row, Section } from '../parts.tsx';
@@ -71,7 +71,7 @@ const Into = ({ x: { s, a } }: { x: AsmCtx }) => (
           <Row
             key={k.id}
             testid={`asm-into-${markIn(s.model, a, k)}`}
-            name={k.name || k.mark}
+            name={shownName(s.model, k) || k.mark}
             note={`${markIn(s.model, a, k)}, ${pieceSize(k)}`}
             pic={piecePic(s.model, k)}
             run={() => setAssemblyPick(s, a.id, rangeClick(s, a.id, k.id) ?? k.id)}
@@ -102,7 +102,6 @@ export const BuiltIns: ComponentType<{ x: AsmCtx }> = ({ x }) => {
       <div class="cm-dnes">
         <PickSpace x={m} mode="in" />
       </div>
-      <ApplianceFixes s={s} c={c} />
       <AsmTiles x={x} title={slot?.[0] ?? ''} ids={slot?.[1] ?? []} />
       <div class="cm-dnes">{path && <SpaceAppliance s={s} c={c} path={path} />}</div>
       <ApplianceDrop s={s} c={c} />

@@ -7,6 +7,7 @@ import {
   type BoardRole,
   type FurnitureAssembly,
   type Model,
+  shownName,
 } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import { PieceDrawingBox } from '../../piece-drawing/PieceDrawingBox.tsx';
@@ -160,7 +161,7 @@ const Lists: Page = ({ x }) => {
           {pieces.map((c) => (
             <Line
               key={c.id}
-              name={`${markIn(m, a, c)} ${c.name}`}
+              name={`${markIn(m, a, c)} ${shownName(m, c)}`}
               value={plural(c.boards.length, 'dílec', 'dílce', 'dílců')}
             />
           ))}

@@ -1,5 +1,5 @@
 // Vestavné spotřebiče v čele a řezu editoru sestavy: trouba v přihrádce je vidět jako v editoru skříňky a v pohledu
-// projektu. Za dvířky nábytku (myčka s integrovaným čelem) ji ukáže jen řez.
+// projektu. Za dvířky nábytku (myčka s integrovaným čelem) je v řezu a ve velkém čele čárkovaně.
 import {
   assemblyAxis,
   frontSpacePath,
@@ -52,22 +52,27 @@ export function applianceParts(m: Model, a: FurnitureAssembly): AppliancePart[] 
   return parts.sort((p, q) => q.box.y0 - p.box.y0);
 }
 
+const clsOf = (q: AppliancePart, kind: 'front' | 'section') =>
+  kind === 'front' && q.covered ? 'd-hid' : q.role === 'handle' ? 'd-hd' : 'd-bd';
+
 export function AppliancePics(p: {
   m: Model;
   a: FurnitureAssembly;
   at: Place;
   kind: 'front' | 'section';
   cut: number | null;
+  /** Velká kresba: i tělo za čelem nábytku, čárkovaně jako v pohledu na výkrese. */
+  full?: boolean;
 }) {
   const { kind, cut } = p;
   return (
     <g data-testid="asm-appliances">
       {applianceParts(p.m, p.a)
         .filter(({ box, covered }) =>
-          kind === 'front' ? !covered : cut !== null && box.x0 < cut && box.x1 > cut,
+          kind === 'front' ? !covered || p.full : cut !== null && box.x0 < cut && box.x1 > cut,
         )
         .map((q) => (
-          <R key={q.key} {...toPx(p.at, flat(q.box, kind))} c={q.role === 'handle' ? 'd-hd' : 'd-bd'} />
+          <R key={q.key} {...toPx(p.at, flat(q.box, kind))} c={clsOf(q, kind)} />
         ))}
     </g>
   );

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { refusalOf } from '../../session/appliance-fit.ts';
 import { setAssemblyPick } from '../../session/assembly-editor.ts';
 import { asmRig } from '../../testing/asm-rig.tsx';
-import { installDom, must } from '../../testing/tiny-dom.ts';
+import { byId, installDom, must, type El } from '../../testing/tiny-dom.ts';
 
 const on = vi.hoisted(() => ({ linka: true }));
 vi.mock('../../flags.ts', async (load) => {
@@ -42,6 +42,7 @@ function open(i: number) {
   return { r, id, c: () => must(r.s.model.cabinets[id]) };
 }
 const gens = (c: { boards: readonly { gen?: string }[] }) => c.boards.map((b) => b.gen);
+const textOf = (n: El): string => n.data + n.childNodes.map(textOf).join('');
 const fixes = (r: Rig) => r.ids().filter((t) => t.startsWith('appliance-fix-'));
 const slots = (r: Rig) => Object.values(r.s.model.items).filter((x) => x.mount?.kind === 'slot');
 
@@ -82,6 +83,40 @@ describe(`${N}: panel linky`, () => {
     expect(c().corpus?.bay).toBeUndefined();
     expect(gens(c())).toContain('back');
     expect(fixes(r)).toEqual([]);
+  });
+
+  it('připomínka koordinátora 27. 12. 2026 / 2: hláška s opravou je vidět na obou kartách bez Vestaveb, bez výběru věta s odkazem', () => {
+    const { r, id } = open(0);
+    r.click('cm-fn-trouba');
+    r.s.run('assembly.setSize', { assemblyId: r.id, depth: 560 });
+    const text = () => textOf(byId(r.root, 'assembly-menu'));
+    for (const tab of ['pridat', 'nastavit'] as const) {
+      r.show('nic', tab);
+      setAssemblyPick(r.s, r.id, id);
+      r.draw();
+      expect(text()).toContain('Prohloubit linku na 578');
+    }
+    setAssemblyPick(r.s, r.id, null);
+    r.show('nic', 'nastavit');
+    r.draw();
+    expect(fixes(r)).toEqual([]);
+    const link = must(r.ids().find((t) => t.startsWith('asm-fix-pick-')));
+    r.click(link);
+    r.draw();
+    oneStep(r, () => r.click(must(fixes(r)[0])));
+    r.draw();
+    expect(text()).not.toContain('Prohloubit linku');
+  });
+
+  it('připomínka koordinátora 27. 12. 2026 / 3: v záhlaví je Myčka, prázdné místo Místo pro myčku', () => {
+    const { r } = open(0);
+    const title = () => textOf(byId(r.root, 'cm-title'));
+    r.click('cm-fn-mycka');
+    r.draw();
+    expect(title()).toBe('Myčka');
+    r.click(must(r.ids().find((t) => t.startsWith('appliance-drop-'))));
+    r.draw();
+    expect(title()).toBe('Místo pro myčku');
   });
 
   it('vypnutý přepínač: trouba jde do přihrádky jako dřív, skříňka zůstane', () => {

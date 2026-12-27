@@ -37,7 +37,8 @@ a klikni na spotřebič; spodní skříňka se mu přizpůsobí a jedno Zpět v�
 - **Myčka**: ze skříňky zbude **místo v lince** – jen čelo a sokl, šířka řady se nezmění. Myčka stojí na vlastních
   nožkách, vršek 5 mm pod pracovní deskou. Skříňka širší než 600 mm a skříňka pod dřezem se nepřestaví a panel řekne proč.
 - **Hlášky s opravou**: *Nastavit 600* (jiná šířka), *Prohloubit linku* (mělká starší linka), *Přidat krycí bok*
-  (myčka na konci, desku nemá co nést), *Přidat krycí záda* (trouba v ostrůvku).
+  (myčka na konci, desku nemá co nést), *Přidat krycí záda* (trouba v ostrůvku). Jsou dole v panelu
+  hned po výběru skříňky; bez výběru je tam jméno kusu, který opravu potřebuje, a klik ho vybere.
 - **Smazaná myčka** nechá prázdné místo; *Vrátit skříňku* z něj udělá běžnou skříňku.
 - Skříňka, do které se spotřebič vejde, se nepřestavuje. Starší linky se samy nemění.
 

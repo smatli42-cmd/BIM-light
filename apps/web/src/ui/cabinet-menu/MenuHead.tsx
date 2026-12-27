@@ -1,6 +1,6 @@
 // Hlava panelu nábytku (maketa 1.1–1.3): obrázek a název kusu nebo vybrané věci, drobeček zpět na celý kus, koš a
 // zrušení výběru; pod ní záložky Přidat / Nastavit, hledání a karta zapnutého nástroje.
-import { MAX_SEVERAL, pickedItem, sourceKey, type Cabinet } from '@bim-light/core';
+import { MAX_SEVERAL, pickedItem, shownName, sourceKey, type Cabinet } from '@bim-light/core';
 import { DilPic } from '../item-place/DilPic.tsx';
 import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { insideToolOf, setSeveral } from '../../session/cabinet-inside-tool.ts';
@@ -43,7 +43,7 @@ const deletable = (c: Cabinet, k: PickKind) =>
 export function Title({ x }: { x: Ctx }) {
   const { s, c } = x;
   const kind = pickKindOf(c);
-  const name = c.name || c.mark;
+  const name = shownName(s.model, c) || c.mark;
   const title = kind ? pickName(s.model, c, kind) : name;
   return (
     <header class="cm-hd cm-hd1">

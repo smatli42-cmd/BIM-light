@@ -5,6 +5,7 @@ import { menuOf, openMenuPage, pickKindOf } from '../../session/cabinet-menu.ts'
 import type { Session } from '../../session/session.ts';
 import { Warnings } from '../cabinet-editor/EditorProps.tsx';
 import { useWide } from '../cabinet-panel/use-wide.ts';
+import { ApplianceFixes } from './appliance-fix.tsx';
 import { AddTab } from './AddTab.tsx';
 import { CATALOG, GROUPS, menuKind, OFFERS, SETTINGS } from './catalog.ts';
 import { menuCtx, type MenuCtx } from './ctx.ts';
@@ -97,6 +98,7 @@ export function MenuPanel(p: { s: Session; c: Cabinet; onParts?: () => void }) {
       <div class="cm-hlasky">
         <ToolStrip x={x} />
         <JobFields x={x} />
+        <ApplianceFixes s={s} c={c} />
         <Warnings s={s} c={c} />
       </div>
       <QuickPalette x={x} />

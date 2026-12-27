@@ -11,6 +11,7 @@ import { useWide } from '../../cabinet-panel/use-wide.ts';
 import { menuCtx } from '../ctx.ts';
 import { Act, Note, Row } from '../parts.tsx';
 import { SetItem } from '../set-item.tsx';
+import { AssemblyFixes } from '../appliance-fix.tsx';
 import { AsmAddTab } from './AddTab.tsx';
 import {
   ASM_CATALOG,
@@ -192,6 +193,7 @@ export function AssemblyMenu({ s, a }: { s: Session; a: FurnitureAssembly }) {
       {/* Karta nástroje pod stránkou, ať dlaždice zůstane pod myší. */}
       <div class="cm-hlasky">
         <AsmToolStrip x={x} />
+        <AssemblyFixes x={x} />
       </div>
     </div>
   );

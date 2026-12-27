@@ -164,7 +164,7 @@ function Fronts(p: { e: Elevation; at: Place; sel: Picked; hl: boolean; mark: bo
             <Clip at={at} area={f.outline && [f.outline.outer]} lines={f.outline && [f.outline.outer]}>
               <Face r={r} style={f.style} k={at.k} on={hl && (!sel || sel.includes(f.space))} />
             </Clip>
-            {p.mark && f.hinge && <Swing r={r} hinge={f.hinge} />}
+            {(p.mark || f.appliance) && f.hinge && <Swing r={r} hinge={f.hinge} />}
             {p.mark && f.slide !== undefined && <Slide r={r} dir={f.slide} />}
             {f.handle && <Handle h={f.handle} at={at} />}
           </g>

@@ -4,6 +4,7 @@ import { cabinetBox } from '../cabinet/frame.ts';
 import { cabinetHandles } from '../cabinet/handles.ts';
 import { openMoves } from '../cabinet/open.ts';
 import { drawView } from '../view/draw-view.ts';
+import { drawSection } from '../section/draw.ts';
 import { cabinetParts } from '../cabinet/parts.ts';
 import { assemblyView } from '../furniture-assembly/assembly-view.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
@@ -55,6 +56,48 @@ describe(`${N}: trouba a myčka v lince`, () => {
     f.editor.undo();
     expect(board(f, c, 'back')).toBeTruthy();
     expect(Object.keys(f.model.items)).toEqual([]);
+  });
+
+  it('připomínka koordinátora 27. 12. 2026 / 4: upozornění nese číslo, které kus po přečíslování opravdu má', () => {
+    const f = fixture();
+    const { cabs } = row(f);
+    const c = cabs[2]!;
+    const was = f.model.cabinets[c]!.mark;
+    const r = f.editor.execute('item.place', {
+      template: 'dishwasher',
+      mount: { kind: 'slot', cabinetId: c },
+    });
+    const now = f.model.cabinets[c]!.mark;
+    expect(now).not.toBe(was);
+    expect(r.ok && r.notes).toEqual([`Skříňku ${now} nahradilo místo pro myčku – zbylo jen čelo a sokl.`]);
+  });
+
+  it('navrh-linka-spotrebice 5: pohled na stěnu má u myčky značku sklopení a tělo čárkovaně ve všech stylech', () => {
+    const f = fixture();
+    const { cabs } = row(f);
+    const c = cabs[2]!;
+    const my = put(f, 'dishwasher', c);
+    const [sid] = f.run('section.create', {
+      start: { x: -500, y: -900 },
+      end: { x: 3000, y: -900 },
+      direction: 'left',
+    });
+    const seen = Object.values(f.model.display.styles).map((st) => {
+      const m = {
+        ...f.model,
+        sections: { ...f.model.sections, [sid!]: { ...f.model.sections[sid!]!, styleId: st.id } },
+      };
+      const roles = (id: string) =>
+        drawSection(m, sid!)
+          .primitives.filter((p) => p.source?.elementId === id)
+          .map((p) => p.source?.role);
+      return [
+        st.name,
+        roles(c).filter((x) => x?.startsWith('otevírání')).length,
+        roles(my).includes('skrytý spotřebič'),
+      ];
+    });
+    expect(seen).toEqual(['Studie', 'Projekt', 'Elektro', 'Nábytek'].map((n) => [n, 1, true]));
   });
 
   it(`${N}.2: myčka do 2. skříňky – místo 600 × 862 × 560 bez hlášky, čelo 600 × 762 × 18, linka dál 2 400`, () => {

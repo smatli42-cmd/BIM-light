@@ -264,8 +264,19 @@
   padding-top: 0.8rem;
   border-top: 1px solid var(--line);
 }
-.cm-hlasky > .cp-warns {
+.cm-hlasky > .cp-warns,
+.cm-hlasky > .cm-oprava {
   padding: 0 1.1rem;
+}
+/* Hláška s tlačítkem opravy: každá zvlášť, poslední se nelepí na spodní okraj panelu. */
+.cm-hlasky > .cm-oprava {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-bottom: 0.8rem;
+}
+.cm-oprava .cab-warn {
+  margin: 0 0 0.4rem;
 }
 
 /* Stránka. */

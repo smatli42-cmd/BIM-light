@@ -19,6 +19,7 @@ import {
   isSlideWing,
   laidSpaces,
   slideDir,
+  tiltFront,
   wingIndex,
   LEG_PREFIX,
   legBox,
@@ -58,6 +59,8 @@ export interface ElevFront extends ElevBoard {
   readonly space: number;
   /** Dvířka: strana závěsu; čelo zásuvky a výplň nemají. */
   readonly hinge?: DoorHinge;
+  /** Čelo myčky: sklápí se dolů se spotřebičem, značka je vidět vždy – jinak vypadá jako zásuvka. */
+  readonly appliance?: true;
   readonly drawer: boolean;
   /** Posuvné křídlo: směr posunu (0 = oběma směry); pant nemá. */
   readonly slide?: -1 | 0 | 1;
@@ -148,7 +151,9 @@ function frontsOf(model: Model, c: Cabinet, keys: readonly string[]): ElevFront[
       space: path ? keys.indexOf(path.join('.')) : -1,
       ...(isSlideWing(b)
         ? c.sliding && { slide: slideDir(c.sliding, wingIndex(b)) }
-        : b.role === 'door' && { hinge: b.hinge ?? 'left' }),
+        : tiltFront(c, b)
+          ? { hinge: 'bottom' as const, appliance: true as const }
+          : b.role === 'door' && { hinge: b.hinge ?? 'left' }),
       drawer: b.role === 'drawerFront',
       style: frontStyleOf(model, c, b) ?? { kind: 'solid' },
       ...(h && { handle: { kind: h.kind, box: h.box && rect(h.box), outlines: customHandleOutlines(h) } }),
