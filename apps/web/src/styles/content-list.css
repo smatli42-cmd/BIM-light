@@ -60,7 +60,7 @@
   flex-direction: column;
   container-type: inline-size;
 }
-.cl :is(button, input) {
+:where(.cl) :is(button, input) {
   font: inherit;
   color: inherit;
 }
@@ -567,9 +567,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-}
-.cl .cl-bulk-buttons .btn-primary {
-  color: var(--accent-ink);
 }
 
 /* Seznamy jako sloupce Organizátoru (OB5). */

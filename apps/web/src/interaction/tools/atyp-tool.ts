@@ -49,7 +49,7 @@ export class AtypTool implements Tool {
     const pl = placeCabinetAt(this.s.model, this.s.storeyId, at, d.width, d.depth);
     if (!pl.wallId) return free;
     return {
-      point: at,
+      point: pl.point,
       rotation: pl.angle,
       wallId: pl.wallId,
       pose: { point: pl.position, rotation: pl.angle },

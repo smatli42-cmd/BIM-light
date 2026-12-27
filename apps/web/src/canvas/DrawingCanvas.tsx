@@ -78,7 +78,9 @@ function attachCanvas(
   // Snímek pro AI (most naživo M2): překreslit hned a přečíst ve stejném snímku.
   const now = () => (cancelAnimationFrame(frame), (forced = true), paint(), canvas);
   const offSurface = registerSurface(session, planKey(index), { kind: '2d', draw: now });
-  return () => (offSurface(), observer.disconnect(), off(), offFont(), offKeys());
+  // Zavřené okno (dvojklik otevře editor) událost odjezdu kurzoru nepošle a karta prvku by zůstala viset.
+  const gone = () => session.cursor.inside && controller.leave();
+  return () => (offSurface(), observer.disconnect(), off(), offFont(), offKeys(), gone());
 }
 
 /**

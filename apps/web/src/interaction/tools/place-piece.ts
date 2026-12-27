@@ -36,7 +36,7 @@ export function placePiece(s: Session, at: Vec2, d: PieceSize, turn: number, alt
   const along = pl.wallId ? f.ex.x * v.x + f.ex.y * v.y : null;
   const shift = along === null ? v : { x: f.ex.x * along, y: f.ex.y * along };
   const moved = (p: Vec2) => ({ x: p.x + shift.x, y: p.y + shift.y });
-  return { ...pl, position: moved(pl.position), point: moved(at) };
+  return { ...pl, position: moved(pl.position), point: moved(pl.point) };
 }
 
 export const pieceOutline = (pl: PiecePlace, d: PieceSize): Vec2[] => boxOutline(frameOf(pl), boxOf(d));
