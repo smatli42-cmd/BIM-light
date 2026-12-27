@@ -19,7 +19,15 @@ import type { KeyInfo, PointerInfo, TrackerField } from '../../types.ts';
 import type { SectionOverlay } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
 
-const HIT_PX = 6;
+/** Značka je malá a při oddálení se zmenšuje s výkresem: cíl drží aspoň tuhle vzdálenost kolem ní. */
+const HIT_PX = 10;
+
+/** Co klik na značku udělá – ve stavovém řádku už při najetí. */
+export const CUT_HINT = {
+  arrow: 'Klik otočí řez na druhou stranu, tah ho posune.',
+  line: 'Klik vybere řez, tah ho posune. Klik na šipku ho otočí.',
+};
+
 const SNAP_PX = 8;
 
 export const cutMarkAt = (sp: SectionSpace, p: PointerInfo['world']) =>

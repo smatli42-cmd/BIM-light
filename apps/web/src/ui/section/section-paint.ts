@@ -8,7 +8,7 @@ import type { SectionOverlay } from '../../interaction/section/prims.ts';
 import { storeyLevels } from '../../interaction/section/select/storey-level.ts';
 import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 import { sectionDrawing } from '../../render/drawings.ts';
-import { drawMarked } from '../../render/highlight.ts';
+import { CUT_ARROW, drawMarked } from '../../render/highlight.ts';
 import { AUX, drawGrips, drawMarks, drawPointerMarks, SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
@@ -39,7 +39,8 @@ function drawHighlight(r: RenderContext, c: SectionPaintCtx, d: Drawing, o: Sect
   const chosen = new Set(o.selected ?? []);
   for (const p of d.primitives) {
     const id = p.source.dimensionId ?? p.source.elementId;
-    if (!id || (p.kind !== 'line' && p.kind !== 'text')) continue;
+    const arrow = p.kind === 'fill' && p.source.role === CUT_ARROW;
+    if (!id || (p.kind !== 'line' && p.kind !== 'text' && !arrow)) continue;
     if (c.s.selection.has(id) || chosen.has(id)) drawMarked(r, p, 'select');
     else if (hover.has(id)) drawMarked(r, p, 'hover');
   }

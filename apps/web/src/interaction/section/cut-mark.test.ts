@@ -75,3 +75,63 @@ describe(P, () => {
     expect(cut().piece).toMatchObject({ at: 420, look: 'left' });
   });
 });
+
+/** Značka řezu A v pohledu ukázky; pohled přiblížený na celou kresbu, nebo ještě oddálený. */
+function marks(key: string, on: PieceViewSide, zoom = 1) {
+  const s = sampleSession(key);
+  const cuts = Object.keys(s.model.pieceDrawings).flatMap((id) => pieceSections(s.model, id));
+  const cut = cuts.find((x) => x.piece.side === 'section')!;
+  const view = cuts.find((x) => x.piece.side === on && x.piece.drawingId === cut.piece.drawingId)!;
+  const d = driveSection(s, view.id);
+  d.paint();
+  if (zoom !== 1) Object.assign(d.v, { s: d.v.s * zoom });
+  const prims = drawPieceCuts(s.model, view).find((x) => x.cutId === cut.id)!.prims;
+  const line = prims.find((p) => p.kind === 'line' && p.source.role !== 'šipka řezu');
+  const arrow = prims.find((p) => p.kind === 'fill');
+  const text = prims.find((p) => p.kind === 'text');
+  if (line?.kind !== 'line' || arrow?.kind !== 'fill' || text?.kind !== 'text') throw new Error('značka');
+  return {
+    s,
+    d,
+    cut: () => s.model.sections[cut.id]!,
+    line: line.points[0]!,
+    arrow: arrow.polygon[0]!,
+    text: text.at,
+  };
+}
+
+const CASES = (['rez-nabytku', 'vykres-kusu'] as const).flatMap((key) =>
+  (['front', 'top'] as const).flatMap((on) => [1, 0.5].map((zoom) => [key, on, zoom] as const)),
+);
+
+describe('připomínka uživatele 2026-12-27: „ve výkresu kusu nejde kliknout na značku řezu“', () => {
+  const Q = 'připomínka uživatele 2026-12-27 / výběr značky řezu';
+  it.each(CASES)(
+    `${Q}: ukázka %s, pohled %s, přiblížení %s – písmeno i čára vyberou, šipka otočí, najetí to ukáže`,
+    (key, on, zoom) => {
+      const { s, d, cut, line, arrow, text } = marks(key, on, zoom);
+      const look = cut().piece!.look ?? 'right';
+      for (const p of [text, line]) {
+        s.selection.clear();
+        d.move(p.x, p.y);
+        expect(d.lit()).toEqual([cut().id]);
+        expect(d.hint()).toContain('Klik vybere řez');
+        d.click(p.x, p.y);
+        expect(s.selection.sections).toEqual([cut().id]);
+      }
+      expect(cut().piece!.look ?? 'right').toBe(look);
+      d.move(arrow.x, arrow.y);
+      expect(d.lit()).toEqual([cut().id]);
+      expect(d.hint()).toContain('otočí řez');
+      d.click(arrow.x, arrow.y);
+      expect(cut().piece!.look).toBe(look === 'left' ? 'right' : 'left');
+    },
+  );
+
+  it(`${Q}: jde i o 8 px vedle a při vypnutém „Co jde vybrat“`, () => {
+    const { s, d, cut, line } = marks('rez-nabytku', 'front');
+    s.filter = { ...s.filter, walls: false, dimensions: false, slabs: false, rooms: false };
+    d.click(line.x + 8 / d.v.s, line.y);
+    expect(s.selection.sections).toEqual([cut().id]);
+  });
+});
