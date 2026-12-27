@@ -1,6 +1,6 @@
 // Co CI udělá s větví (docs/postup-ci-prepinace.md): `main` a stará `nahled` jako dosud; `auto/<jméno>` se po
 // zelené CI sama sloučí do main (fast-forward) a nasadí; `nahledy/<jméno>` dostane vlastní náhled
-// …/BIM-light/nahled/<jméno>/. Ostatní větve CI nespouští.
+// …/BIM-light/nahled/<jméno>/; `prace` = vydaná pracovní verze …/BIM-light/prace/. Ostatní větve CI nespouští.
 // Použití v CI: node tools/ci-vetev.mjs <jméno větve> >> "$GITHUB_OUTPUT"  → kind=…, base=…, artifact=…
 import { pathToFileURL } from 'node:url';
 
@@ -26,6 +26,7 @@ export function previewSlug(branch) {
 export function branchTarget(branch) {
   if (branch === 'main') return { kind: 'main', base: '/BIM-light/', artifact: 'web-main' };
   if (branch === 'nahled') return { kind: 'nahled', base: '/BIM-light/nahled/', artifact: 'web-nahled' };
+  if (branch === 'prace') return { kind: 'prace', base: '/BIM-light/prace/', artifact: 'web-prace' };
   if (branch.startsWith('auto/') && branch.length > 'auto/'.length)
     return { kind: 'auto', base: '/BIM-light/', artifact: '' };
   const slug = previewSlug(branch);

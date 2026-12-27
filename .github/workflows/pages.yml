@@ -3,7 +3,7 @@ run-name: >-
   Nasazení webu po ${{ github.event.workflow_run.head_branch || (github.event_name == 'delete' && format('smazání {0}', github.event.ref)) || 'sloučení nebo ručním spuštění' }}
 
 # GitHub Pages má jeden web (docs/navrh-rychlejsi-prace.md 2.2, docs/postup-ci-prepinace.md): `main` jde do kořene,
-# stará větev `nahled` do podsložky nahled/ a každá větev `nahledy/<jméno>` do nahled/<jméno>/. Pokaždé se nasazuje
+# vydaná pracovní verze (větev `prace`) do prace/, stará větev `nahled` do podsložky nahled/ a každá větev `nahledy/<jméno>` do nahled/<jméno>/. Pokaždé se nasazuje
 # všechno z posledních otestovaných sestavení, takže jedno nepřepíše druhé; náhled smazané větve při dalším
 # nasazení zmizí (smazání větve `nahledy/…` nasazení samo spustí). Sloučení větve `auto/…` spouští nasazení ručně
 # (workflow_dispatch). Běží vždy z `main` (prostředí github-pages jinou větev nepustí).
@@ -11,7 +11,7 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main, nahled, 'nahledy/**']
+    branches: [main, nahled, prace, 'nahledy/**']
   delete:
   workflow_dispatch:
 
@@ -82,6 +82,24 @@ jobs:
             gh run download "$run" -n "web-nahled-$slug" -D "site/nahled/$slug"
             echo "nahled/$slug: $(cat "site/nahled/$slug/verze.txt")"
           done < "$RUNNER_TEMP/vetve.txt"
+      # Poslední zelené sestavení větve `prace`, uložené natrvalo u vydání `pracovni-verze` (úloha „Trvalé uložení
+      # pracovní verze“ v ci.yml) – artefakt by po 90 dnech vypršel. Bez větve nebo bez sestavení se krok přeskočí.
+      # Chyba GitHubu při čtení nasazení zastaví: web by jinak zůstal bez pracovní verze.
+      - name: Pracovní verze (větev prace)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git ls-remote --heads origin refs/heads/prace)" ]; then echo "Větev prace není."; exit 0; fi
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "pracovni-verze") | .id')
+          if [ -z "$id" ]; then echo "::notice::Větev prace zatím nemá zelené sestavení."; exit 0; fi
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases/$id/assets?per_page=100" > "$RUNNER_TEMP/prace.json"
+          file=$(node tools/pages-pick.mjs --vydani "$RUNNER_TEMP/prace.json")
+          if [ -z "$file" ]; then echo "::notice::Větev prace zatím nemá zelené sestavení."; exit 0; fi
+          gh release download pracovni-verze --repo "$GITHUB_REPOSITORY" -p "$file" -D "$RUNNER_TEMP"
+          mkdir -p site/prace
+          tar -xzf "$RUNNER_TEMP/$file" -C site/prace
+          echo "prace: $(cat site/prace/verze.txt)"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

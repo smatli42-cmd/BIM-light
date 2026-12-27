@@ -5,11 +5,13 @@
 // Test s odkazem na připomínku nebo pokyn uživatele smí ubýt jen s řádkem „Zrušil uživatel: <datum a jeho slova>“.
 // Použití: node tools/hlidac-zmen.mjs <základ> <vrchol>
 //          node tools/hlidac-zmen.mjs --soubeh-schema <základ> <main> <vrchol>   (sloučení větve do main)
+//          node tools/hlidac-zmen.mjs --prace <vrchol>   (pracovní verze má formát dat posledního vydání)
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { lostUserTests, userCancelled } from './hlidac-pripominek.mjs';
 
 export const SCHEMA_FILE = 'packages/core/src/model/types.ts';
+export const RELEASES_FILE = 'packages/core/src/persistence/releases.ts';
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|mjs)$/;
 const GOLDEN = /^tools\/vzory\/zlate-snimky|-snapshots\//;
 /** Seznam příkazů, které jde spustit z rozhraní (tools/ui-prikazy.mjs). */
@@ -96,6 +98,18 @@ export function problems(found, why, schema) {
   return out;
 }
 
+/** Pracovní verze: oprava nesmí změnit formát dat, změna formátu je nové vydání (docs/postup-ci-prepinace.md 8). */
+export function releaseProblems(typesSource, releasesSource) {
+  const schema = schemaValue(typesSource);
+  const last = [...(releasesSource ?? '').matchAll(/\bschema: (\d+)/g)].at(-1)?.[1];
+  if (last === undefined)
+    return [`Větev prace nemá žádné vydání (${RELEASES_FILE}) – nejdřív npm run vydani.`];
+  if (Number(last) === schema) return [];
+  return [
+    `Formát dat ${schema} není formát posledního vydání (${last}) – vydej novou verzi (npm run vydani).`,
+  ];
+}
+
 const git = (...args) =>
   execFileSync('git', args, {
     encoding: 'utf8',
@@ -178,7 +192,11 @@ function checkSchemaRace(base, main, head) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
   const found =
-    args[0] === '--soubeh-schema' ? checkSchemaRace(...args.slice(1)) : checkRange(args[0], args[1]);
+    args[0] === '--soubeh-schema'
+      ? checkSchemaRace(...args.slice(1))
+      : args[0] === '--prace'
+        ? releaseProblems(show(args[1], SCHEMA_FILE), show(args[1], RELEASES_FILE))
+        : checkRange(args[0], args[1]);
   for (const p of found) console.log(`::error title=Hlídač změn::${p}`);
   if (found.length) {
     console.log(

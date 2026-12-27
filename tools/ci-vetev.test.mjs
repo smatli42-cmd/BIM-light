@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { branchTarget, previewSlug } from './ci-vetev.mjs';
-import { pickRun } from './pages-pick.mjs';
+import { releaseProblems } from './hlidac-zmen.mjs';
+import { pickAsset, pickRun } from './pages-pick.mjs';
 
 const T = 'postup-ci-prepinace / větve';
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
@@ -40,7 +41,7 @@ describe(`${T}: co CI udělá s větví`, () => {
 
 describe(`${T}: workflowy`, () => {
   it(`${T} 4 (pokyn uživatele 2026-12-18): testy v prohlížeči přeskakují jen náhledy (nahled, nahledy/), auto/ a main je mají vždy`, () => {
-    expect(ci).toContain("branches: [main, nahled, 'auto/**', 'nahledy/**']");
+    expect(ci).toContain("branches: [main, nahled, prace, 'auto/**', 'nahledy/**']");
     const e2e = job('e2e');
     expect(e2e).toContain(
       "(github.ref != 'refs/heads/nahled' && !startsWith(github.ref, 'refs/heads/nahledy/'))",
@@ -70,7 +71,7 @@ describe(`${T}: workflowy`, () => {
   });
 
   it(`${T} 7: nasazení skládá náhledy větví nahledy/ a reaguje na smazání větve`, () => {
-    expect(pages).toContain("branches: [main, nahled, 'nahledy/**']");
+    expect(pages).toContain("branches: [main, nahled, prace, 'nahledy/**']");
     expect(pages).toContain('  delete:');
     expect(pages).toContain('web-nahled-$slug');
   });
@@ -81,5 +82,53 @@ describe(`${T}: workflowy`, () => {
     expect(q).toContain("E2E_KARANTENA: '1'");
     expect(job('web')).not.toContain('quarantine');
     expect(job('merge')).not.toContain('quarantine');
+  });
+});
+
+describe('postup-ci-prepinace 8: pracovní verze (větev prace)', () => {
+  const R = 'postup-ci-prepinace 8';
+  /** Krok pages.yml podle názvu. */
+  const step = (name) => pages.split(/\n {6}- /).find((s) => s.includes(`name: ${name}`)) ?? '';
+
+  it(`${R}: větev prace jde do …/prace/, projde všemi kontrolami včetně e2e a hlídače`, () => {
+    expect(branchTarget('prace')).toEqual({
+      kind: 'prace',
+      base: '/BIM-light/prace/',
+      artifact: 'web-prace',
+    });
+    expect(branchTarget('prace/x')).toBeNull();
+    expect(job('e2e')).not.toContain('prace');
+    expect(job('web')).toContain("github.ref == 'refs/heads/prace'");
+    expect(job('guard')).toContain("continue-on-error: ${{ github.ref == 'refs/heads/main' }}");
+    expect(job('guard')).toContain('--prace HEAD');
+  });
+
+  it(`${R}: sestavení se bere z trvalého vydání, ne z artefaktu, který po 90 dnech vyprší`, () => {
+    expect(job('keep')).toContain("github.ref == 'refs/heads/prace' && needs.web.result == 'success'");
+    expect(job('keep')).toContain('gh release upload pracovni-verze');
+    const s = step('Pracovní verze (větev prace)');
+    expect(s).toContain('gh release download pracovni-verze');
+    expect(s).not.toContain('actions/artifacts');
+    const a = (name, state = 'uploaded') => ({ name, state });
+    expect(pickAsset([a('web-prace-9.tgz'), a('web-prace-12.tgz'), a('jiny-99.tgz')])).toBe(
+      'web-prace-12.tgz',
+    );
+    expect(pickAsset([a('web-prace-9.tgz'), a('web-prace-12.tgz', 'starter')])).toBe('web-prace-9.tgz');
+    expect(pickAsset([])).toBeNull();
+  });
+
+  it(`${R}: bez větve prace nasazení proběhne jako dosud`, () => {
+    const s = step('Pracovní verze (větev prace)');
+    const first = s.slice(0, s.indexOf('gh api'));
+    expect(first).toContain('git ls-remote --heads origin refs/heads/prace');
+    expect(first).toContain('exit 0');
+  });
+
+  it(`${R}: oprava v pracovní verzi nesmí změnit formát dat`, () => {
+    const types = 'export const SCHEMA_VERSION = 186;';
+    const list = (...n) => `readonly schema: number;\n[${n.map((x) => `{ number: 1, schema: ${x} }`)}]`;
+    expect(releaseProblems(types, list(180, 186))).toEqual([]);
+    expect(releaseProblems(types, list(186, 190))).toHaveLength(1);
+    expect(releaseProblems(types, list())).toHaveLength(1);
   });
 });

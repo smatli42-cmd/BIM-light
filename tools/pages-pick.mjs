@@ -2,7 +2,10 @@
 // zelených kontrolách uloží sestavení jako artefakt `web-main` / `web-nahled` / `web-nahled-<jméno>`; nasazení
 // (.github/workflows/pages.yml) z nich skládá web. `web-main` vzniká i v běhu větve `auto/…`, ale až po úspěšném
 // sloučení do main (úloha Sloučení do main v ci.yml).
+// Pracovní verze (větev `prace`) se nebere z artefaktů – po 90 dnech by z webu zmizela. Její sestavení CI ukládá
+// natrvalo k vydání `pracovni-verze` na GitHubu (Releases) jako `web-prace-<číslo běhu>.tgz`.
 // Použití: node tools/pages-pick.mjs <větev> <odpověď API actions/artifacts.json> → id běhu nebo nic.
+//          node tools/pages-pick.mjs --vydani <odpověď API releases/<id>/assets> → jméno souboru nebo nic.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -21,8 +24,19 @@ export function pickRun(artifacts, branch) {
   return runs.length ? Math.max(...runs) : null;
 }
 
+/** Nejnovější celé sestavení pracovní verze mezi soubory vydání (podle čísla běhu); null = žádné. */
+export function pickAsset(assets) {
+  const builds = assets
+    .filter((a) => a.state === 'uploaded')
+    .flatMap((a) => /^web-prace-(\d+)\.tgz$/.exec(a.name)?.[1] ?? [])
+    .map(Number);
+  return builds.length ? `web-prace-${Math.max(...builds)}.tgz` : null;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [branch, file] = process.argv.slice(2);
-  const run = pickRun(JSON.parse(readFileSync(file, 'utf8')).artifacts, branch);
-  if (run !== null) console.log(run);
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  // `gh api --paginate --slurp` vrací stránky jako pole polí.
+  const found = branch === '--vydani' ? pickAsset(data.flat()) : pickRun(data.artifacts, branch);
+  if (found !== null) console.log(found);
 }

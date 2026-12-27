@@ -6,10 +6,11 @@ name: CI
 #    (fast-forward), sestaví web a spustí nasazení – bez člověka;
 #  - `nahledy/<jméno>`: rychlá část bez testů v prohlížeči (pokyn uživatele 2026-12-18; celé: Run workflow),
 #    sestavení jde do náhledu …/BIM-light/nahled/<jméno>/; e2e proběhnou při sloučení přes `auto/<jméno>`;
+#  - `prace` (vydaná pracovní verze): vše včetně e2e; sestavení se uloží natrvalo a jde do …/BIM-light/prace/;
 #  - `nahled` (stará sběrná větev, do úklidu): rychlá část bez testů v prohlížeči (celé: Run workflow).
 on:
   push:
-    branches: [main, nahled, 'auto/**', 'nahledy/**']
+    branches: [main, nahled, prace, 'auto/**', 'nahledy/**']
   pull_request:
   workflow_dispatch:
 
@@ -73,6 +74,10 @@ jobs:
       - name: Hlídač změn
         continue-on-error: ${{ github.ref == 'refs/heads/main' }}
         run: node tools/hlidac-zmen.mjs ${{ steps.range.outputs.base }} ${{ steps.range.outputs.head }}
+      # Pracovní verze smí mít jen formát dat svého vydání; změna formátu = nové vydání.
+      - name: Formát pracovní verze
+        if: github.ref == 'refs/heads/prace'
+        run: node tools/hlidac-zmen.mjs --prace HEAD
 
   unit:
     name: Testy jádra ${{ matrix.shard }}/4
@@ -182,7 +187,7 @@ jobs:
     # až úloha Sloučení do main (po posunutí main), tady se nic neukládá.
     if: >-
       !cancelled() && github.event_name != 'pull_request' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/nahled' ||
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/nahled' || github.ref == 'refs/heads/prace' ||
       startsWith(github.ref, 'refs/heads/nahledy/')) &&
       needs.static.result == 'success' && needs.unit.result == 'success' && needs.guard.result == 'success' &&
       (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' &&
@@ -213,6 +218,33 @@ jobs:
           if-no-files-found: error
           retention-days: 90
           overwrite: true
+
+  # Pracovní verze se nemění i měsíce, uložené sestavení (artefakt) ale za 90 dní vyprší. Proto se přidá i k vydání
+  # `pracovni-verze` (GitHub Releases), kde zůstane natrvalo; odtud ho bere nasazení (pages.yml).
+  keep:
+    name: Trvalé uložení pracovní verze
+    needs: [web]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/prace' && needs.web.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: web-prace
+          path: dist
+      - name: Přidat sestavení k vydání
+        run: |
+          set -euo pipefail
+          tar -czf "web-prace-$GITHUB_RUN_ID.tgz" -C dist .
+          gh release view pracovni-verze > /dev/null 2>&1 || gh release create pracovni-verze --prerelease \
+            --title 'Sestavení pracovní verze' \
+            --notes 'Sestavení webu …/BIM-light/prace/ pro nasazení (docs/postup-ci-prepinace.md 8). Nemazat.'
+          gh release upload pracovni-verze "web-prace-$GITHUB_RUN_ID.tgz" --clobber
 
   # Slučování bez lidské brány (docs/postup-ci-prepinace.md): zelená větev `auto/…` posune main na svůj commit
   # (fast-forward přes GITHUB_TOKEN – takový push další CI nespustí, proto se tu web sestaví a nasazení se
