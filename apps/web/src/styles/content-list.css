@@ -28,8 +28,9 @@
   flex-direction: column;
 }
 .cl .content-tabs {
+  /* Se širším písmem systému se záložky v úzkém panelu zalomí, z panelu nevytečou. */
   flex: none;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   margin: 0 1.2rem;
   container-type: inline-size;
 }
