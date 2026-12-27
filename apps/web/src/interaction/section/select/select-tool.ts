@@ -179,7 +179,10 @@ export class SectionSelectTool implements SectionTool {
     this.drafts.edit.move(p.world, p.shift, p.alt);
     const ids = pickAt(this.sp, p.world);
     this.cycle.update(ids);
+    const part = this.cut?.part;
     this.cut = this.cutUnder(p);
+    // Stavový řádek se při pohybu kurzoru nepřekresluje: řekne se mu to, jen když se nápověda změní.
+    if (this.cut?.part !== part) this.s.changed();
     this.hover = this.cut?.cutId ?? ids[0] ?? null;
     this.auto = autoDimAt(this.sp, p.world)?.id ?? null;
   }

@@ -128,6 +128,18 @@ describe('připomínka uživatele 2026-12-27: „ve výkresu kusu nejde kliknout
     },
   );
 
+  it(`${Q}: stavový řádek se překreslí, jen když se nápověda značky změní`, () => {
+    const { s, d, line, arrow } = marks('rez-nabytku', 'front');
+    let states = 0;
+    s.subscribe((kind) => void (kind === 'state' && states++));
+    const redrawn = (p: { x: number; y: number }) => {
+      const before = states;
+      d.move(p.x, p.y);
+      return states > before;
+    };
+    expect([line, line, arrow, arrow].map(redrawn)).toEqual([true, false, true, false]);
+  });
+
   it(`${Q}: jde i o 8 px vedle a při vypnutém „Co jde vybrat“`, () => {
     const { s, d, cut, line } = marks('rez-nabytku', 'front');
     s.filter = { ...s.filter, walls: false, dimensions: false, slabs: false, rooms: false };

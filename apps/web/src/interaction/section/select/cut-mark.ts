@@ -25,7 +25,7 @@ const HIT_PX = 10;
 /** Co klik na značku udělá – ve stavovém řádku už při najetí. */
 export const CUT_HINT = {
   arrow: 'Klik otočí řez na druhou stranu, tah ho posune.',
-  line: 'Klik vybere řez, tah ho posune. Klik na šipku ho otočí.',
+  line: 'Klik vybere řez, tah posune, klik na šipku otočí.',
 };
 
 const SNAP_PX = 8;
