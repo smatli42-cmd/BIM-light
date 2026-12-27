@@ -57,8 +57,8 @@ test('navrh-podhledy P3: ostrůvek z dlaždice, tah ke stěně a smazání, čel
   await page.mouse.up();
   await expect(page.getByTestId('ceiling-level-left')).toHaveValue('0');
   await page.getByTestId('ceiling-level-close').click();
-  // U stěny čelo není: 1,8 + 2 × 0,9 m.
-  await expect(page.getByTestId('ceiling-edge')).toContainText('Ostrůvek / Základní, 3,60 m');
+  // U stěny čelo není: 2 × 1,8 + 0,9 m.
+  await expect(page.getByTestId('ceiling-edge')).toContainText('Ostrůvek / Základní, 4,50 m');
   await page.getByTestId('ceiling-add-band').click();
   await expect(page.getByTestId('ceiling-level-width')).toHaveValue('500');
   await page.getByTestId('ceiling-delete').click();
