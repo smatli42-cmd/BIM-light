@@ -16,6 +16,7 @@ import { BoxMode } from '../../tools/select/drag-modes.ts';
 import { openingMenu, wallMenu } from '../../tools/select/menus.ts';
 import { selectHint } from '../../tools/select/select-hint.ts';
 import type { KeyInfo, PointerInfo } from '../../types.ts';
+import { autoDimAt, autoDimMenu } from '../auto-dims.ts';
 import { sectionDimMenu } from '../dim-menu.ts';
 import { sectionDimAt } from '../dims.ts';
 import type { SectionDrafts } from '../drafts.ts';
@@ -39,6 +40,8 @@ export class SectionSelectTool implements SectionTool {
   private readonly s: Session;
   private mode: Mode | null = null;
   private hover: Id | null = null;
+  /** Automatická kóta výkresu kusu pod kurzorem (klik otevře její nabídku). */
+  private auto: string | null = null;
   /** Kandidáti pod kurzorem a Tab (pravidla-interakce: Výběr – Tab). */
   private readonly cycle: PickCycle;
 
@@ -64,6 +67,8 @@ export class SectionSelectTool implements SectionTool {
     if (q.button !== 0) return;
     this.mode = this.grip(q) ?? this.annotation(q);
     if (this.mode || this.pressDraft(q)) return;
+    const auto = q.shift ? null : autoDimAt(this.sp, q.world);
+    if (auto) return autoDimMenu(this.sp, auto, q.screen);
     const id = pickAt(this.sp, q.world)[0];
     if (id) clickPick(this.s, id, q.shift);
     else this.mode = this.box(q);
@@ -150,6 +155,7 @@ export class SectionSelectTool implements SectionTool {
     const ids = pickAt(this.sp, p.world);
     this.cycle.update(ids);
     this.hover = ids[0] ?? null;
+    this.auto = autoDimAt(this.sp, p.world)?.id ?? null;
   }
 
   up(p: PointerInfo) {
@@ -201,7 +207,9 @@ export class SectionSelectTool implements SectionTool {
   }
 
   look = () =>
-    this.mode?.active ? null : [this.hover, this.cycle.highlighted.join(), this.drafts.edit.rollover];
+    this.mode?.active
+      ? null
+      : [this.hover, this.auto, this.cycle.highlighted.join(), this.drafts.edit.rollover];
 
   tracker = () => (this.mode?.active ? (this.mode.tracker?.() ?? null) : null);
 
@@ -209,7 +217,8 @@ export class SectionSelectTool implements SectionTool {
     if (this.mode?.active) return this.mode.overlay();
     // Předvýběr: kandidát pod kurzorem (prvek ve skupině = celá skupina), po Tabu zvýrazněný kandidát.
     const lit = this.cycle.highlighted;
-    const hover = lit.length ? lit : this.hover ? [this.hover] : [];
+    const under = this.auto ?? this.hover;
+    const hover = lit.length ? lit : under ? [under] : [];
     const marks = edgeGrips(this.sp).map((g) => edgeGripMark(this.sp, g));
     return { hover, prims: [...marks, ...beamEndMarks(this.sp)] };
   }
