@@ -5,6 +5,19 @@
    Velikost rozhraní: 1 rem = 10 px × --ui-k (session/ui-scale.ts); rozměry v CSS jsou v rem,
    jen rámečky a stíny v px. --ui-scale nastavuje volba Malé / Střední / Velké / Největší. */
 :root {
+  /* Pořadí vrstev celé aplikace (66-3), od spodní po horní. Čísla do 7 jsou jen pořadí uvnitř jednoho panelu. */
+  --z-palette: 8; /* plovoucí paleta Editoru 2D */
+  --z-tracker: 10; /* délka a úhel u kurzoru */
+  --z-card: 12; /* karta prvku */
+  --z-pet: 15; /* paleta u uzlu a hrany stěny */
+  --z-popup: 20; /* rychlý výběr, vzhled, nabídka pohledu */
+  --z-menu: 30; /* nabídky seznamů, panel hledání */
+  --z-dropdown: 40; /* rozbalovací nabídky lišt */
+  --z-flyout: 45; /* výsuvná nabídka palety */
+  --z-dialog: 50; /* okna s pozadím */
+  --z-popover: 60; /* výběry otevřené z oken, rámeček lekce */
+  --z-bubble: 61; /* bublina lekce */
+  --z-guard: 1000; /* hláška hranice chyb */
   --bg: #e7eaf0;
   --surface: #f8f9fb;
   --surface-2: #eef1f5;

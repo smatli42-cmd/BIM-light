@@ -12,7 +12,7 @@
 }
 .appearance-popup {
   position: absolute;
-  z-index: 20;
+  z-index: var(--z-popup);
   left: 0;
   top: 100%;
   width: 280px;

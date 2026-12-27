@@ -109,7 +109,7 @@
   position: absolute;
   right: 0;
   top: 100%;
-  z-index: 20;
+  z-index: var(--z-popup);
   display: flex;
   flex-direction: column;
   min-width: 11rem;

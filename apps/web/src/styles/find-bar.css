@@ -6,7 +6,7 @@
   position: absolute;
   left: 4.8rem;
   top: 3.4rem;
-  z-index: 30;
+  z-index: var(--z-menu);
   width: 34rem;
   max-height: calc(100vh - 14rem);
   overflow-y: auto;
@@ -125,7 +125,7 @@
   position: absolute;
   bottom: 3.2rem;
   left: 0;
-  z-index: 40;
+  z-index: var(--z-dropdown);
   min-width: 22rem;
   padding: var(--gap-1);
   background: var(--surface);
@@ -178,7 +178,7 @@
 .dialog-back {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--z-dialog);
   display: flex;
   align-items: center;
   justify-content: center;

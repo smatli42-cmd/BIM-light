@@ -20,7 +20,7 @@
 }
 .pv-list {
   position: absolute;
-  z-index: 50;
+  z-index: var(--z-dialog);
   top: calc(100% + 2px);
   right: 0;
   min-width: 100%;

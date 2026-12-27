@@ -516,7 +516,7 @@
 }
 .popover-panel {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-popover);
   max-width: calc(100vw - 1.6rem);
 }
 .pop-card {

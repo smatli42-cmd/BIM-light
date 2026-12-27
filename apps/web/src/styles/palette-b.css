@@ -9,7 +9,7 @@
   background: var(--surface);
   border-right: 1px solid var(--line);
   position: relative;
-  z-index: 8;
+  z-index: var(--z-palette);
 }
 .cpal-h {
   padding: 0.42rem 0 0.08rem 0.25rem;

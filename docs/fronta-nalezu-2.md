@@ -59,7 +59,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | 50-4 | vyřešeno | A | ~~Home a Z (přiblížit) počítají jen se stěnami – v podlaží bez stěn nedělají nic (`interaction/keyboard.ts`).~~ 2026-12-27: Home vezme v podlaží bez stěn celou kresbu, Z i ostatní vybrané prvky (`render/drawing-points.ts`). |
 | 53-1 | nízký | B | Dvě cesty pro tytéž úpravy: příkazy jen pro stěny (`wall.copy`, `wall.scale`…) vedle společné služby výběru (`commands/array-tool.ts` a další). |
 | 54-3 | vyřešeno | B | ~~Plátno poznává 2D kresbu a šrafy podle českého textu role primitiva (`render/renderer.ts`, viz 36-1).~~ 2026-12-27: Už neplatí: vykreslovač srovnává jen se sdílenými konstantami rolí. |
-| K3-2 ([stav](STAV-vykon.md)) | nízký | C | Hledání pod kurzorem prochází všechny stěny podlaží bez prostorového indexu. |
+| K3-2 ([stav](STAV-vykon.md)) | odloženo | C | Hledání pod kurzorem prochází všechny stěny podlaží bez prostorového indexu. 2026-12-27: Změřeno: 600 stěn na podlaží = 1,4 ms na pohyb myši; index zatím nemá smysl. |
 | K4-2 ([stav](STAV-zpet-znovu.md)) | vyřešeno | A | ~~Příkaz od AI během rozdělaného nástroje nástroj neohlásí – nástroj může držet prvek, který AI smazala.~~ 2026-12-27: Už neplatí: zápis AI ohlásí změnu nástroji (`ai/live/live-runner.ts`). |
 | I1-1 ([stav](STAV-interier.md)) | vyřešeno | A | ~~Odkazová čára popisky 2D kresby padá do hranic kouzelné hůlky jako obyčejná čára (`region/wand.ts`, `drafting/path.ts`).~~ 2026-12-27: Popiska ani kóta 2D hranici oblasti netvoří. |
 
@@ -85,7 +85,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | 62-2 | vyřešeno | A | ~~3D náhled okna vytváří při každé změně typu nový vykreslovač WebGL bez vynuceného zániku kontextu (`window-editor/Preview3D.tsx`). *(podezření)*~~ 2026-12-27: Už neplatí: `Preview3D.tsx` není, prohlížeč kontext ruší (`viewer-dispose.test.ts`). |
 | 62-3 | vyřešeno | B | ~~Editor typů rozlišuje osm druhů ruční řadou podmínek (`type-editor/TypeEditorDialog.tsx`).~~ 2026-12-27: Už neplatí: druhy jsou v tabulce `type-editor/type-kinds.ts`. |
 | 63-2 | vyřešeno | B | ~~„Zpět změnu vrstev“ pozná změnu vrstev podle českého popisku kroku historie (`bottom/layer-actions.ts`).~~ 2026-12-27: Krok historie nese jméno příkazu (`editor.lastCommand`). |
-| 66-3 | nízký | D | Pořadí vrstev (`z-index`) je rozeseté po šesti CSS souborech bez přehledu (`styles/*.css`). |
+| 66-3 | vyřešeno | D | ~~Pořadí vrstev (`z-index`) je rozeseté po šesti CSS souborech bez přehledu (`styles/*.css`).~~ 2026-12-27: Přehled vrstev je v `styles/theme.css` (`--z-…`), pevné číslo od 8 výš hlídá `tools/css-tokeny.test.mjs`; `cabinet-*.css` zbývají. |
 | K3-4 ([stav](STAV-vykon.md)) | vyřešeno | C | ~~`Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo mimo mezipaměť kresby.~~ 2026-12-27: Už neplatí: kreslí se jen při změně vstupu. |
 
 ## Testy, hlídače a CI

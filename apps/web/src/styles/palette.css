@@ -29,7 +29,7 @@
 }
 .palette-flyout-menu {
   position: fixed;
-  z-index: 45;
+  z-index: var(--z-flyout);
   min-width: 24rem;
   padding: 0.4rem;
   background: var(--surface);

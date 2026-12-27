@@ -12,7 +12,7 @@
   position: absolute;
   top: calc(100% + var(--gap-1));
   left: 0;
-  z-index: 40;
+  z-index: var(--z-dropdown);
   max-height: 70vh;
   overflow-y: auto;
 }

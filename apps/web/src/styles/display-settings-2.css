@@ -123,7 +123,7 @@
 }
 .ds-style-menu {
   position: fixed;
-  z-index: 30;
+  z-index: var(--z-menu);
   width: 430px;
   max-height: 80vh;
   overflow: auto;

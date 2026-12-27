@@ -1,7 +1,7 @@
 /* Plovoucí prvky u kurzoru, nabídky a hlášky (barvy z motivu, styles/theme.css). */
 .tracker {
   position: absolute;
-  z-index: 10;
+  z-index: var(--z-tracker);
   min-width: 15rem;
   display: flex;
   flex-direction: column;
@@ -132,7 +132,7 @@
   position: absolute;
   left: 3.6rem;
   top: 0;
-  z-index: 20;
+  z-index: var(--z-popup);
   min-width: 22rem;
   display: flex;
   flex-direction: column;
@@ -166,7 +166,7 @@
 /* Paleta u uzlu / hrany (koncepce rozhraní, část 2 I). */
 .pet {
   position: absolute;
-  z-index: 15;
+  z-index: var(--z-pet);
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -197,7 +197,7 @@
 /* Karta prvku po podržení myši (koncepce rozhraní, část 2 I). */
 .hover-card {
   position: absolute;
-  z-index: 12;
+  z-index: var(--z-card);
   width: 26rem;
   padding: 1rem 1.2rem;
   pointer-events: none;

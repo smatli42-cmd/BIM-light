@@ -512,7 +512,7 @@
 /* Nabídka */
 .cl-menu {
   position: fixed;
-  z-index: 30;
+  z-index: var(--z-menu);
   min-width: 19rem;
   max-width: min(34rem, calc(100vw - 16px));
   overflow-y: auto;
