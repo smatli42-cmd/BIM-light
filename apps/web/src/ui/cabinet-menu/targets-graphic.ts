@@ -1,7 +1,6 @@
-// Cíle grafiky na dílci (atyp A6): dlaždice vezme piktogram, text nebo logo do ruky, plochu a místo ukáže klik. Přidání je
-// za přepínačem atyp-grafika; hotovou grafiku jde vybrat a upravit vždy.
+// Cíle grafiky na dílci (atyp A6): dlaždice vezme piktogram, text nebo logo do ruky, plochu a místo ukáže klik. Hotovou
+// grafiku jde vybrat a upravit.
 import { SYMBOL_KEYS, SYMBOLS, type GraphicTechnique, type SymbolKey } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { draftWords, graphicJob, type GraphicWhat } from '../../session/graphic-draft.ts';
 import { uploadAsset } from '../../session/graphic-upload.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
@@ -9,8 +8,6 @@ import { faceOfBoard } from '../item-place/face-names.ts';
 import { take } from '../item-place/take.ts';
 import { boardOf } from './targets-job.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
-
-export const graphicsOn = () => flag('atyp-grafika');
 
 export const TECHNIQUE_TILES: Readonly<Record<GraphicTechnique, readonly [name: string, pic: string]>> = {
   print: ['Potisk', 'gr_print'],
@@ -28,7 +25,6 @@ export function takeGraphic({ s, c }: Ctx, tile: string, name: string, what: Gra
 }
 
 const target = (tile: string, name: string, what: (x: Ctx) => GraphicWhat): Target => ({
-  can: graphicsOn,
   on: ({ c }) => placeToolOf(c.id)?.tile === tile,
   run: (x) => takeGraphic(x, tile, name, what(x)),
 });
@@ -48,5 +44,5 @@ type SymbolFn = `gr_${SymbolKey}`;
 export const GRAPHIC_TARGETS: Targets = {
   ...(Object.fromEntries(SYMBOL_KEYS.map((k) => [`gr_${k}`, symbol(k)])) as Record<SymbolFn, Target>),
   gr_text: target('gr_text', 'Text', ({ s }) => ({ text: draftWords(s) })),
-  gr_logo: { can: graphicsOn, run: (x) => void upload(x) },
+  gr_logo: { run: (x) => void upload(x) },
 };

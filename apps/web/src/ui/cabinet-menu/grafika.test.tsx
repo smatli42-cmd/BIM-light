@@ -19,10 +19,6 @@ import { placeToolOf } from '../../session/item-place-tool.ts';
 import { byId, fire, installDom } from '../../testing/tiny-dom.ts';
 import { menuRig, type RigKind } from '../../testing/menu-rig.tsx';
 
-vi.mock('../../flags.ts', async (real) => ({
-  ...(await real<typeof import('../../flags.ts')>()),
-  flag: () => true,
-}));
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
 const { AssetPic } = await import('./graphic-parts.tsx');

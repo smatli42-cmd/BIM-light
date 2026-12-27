@@ -18,8 +18,8 @@ const { MenuPanel } = await import('./MenuPanel.tsx');
 const T = 'maketa-menu-nabytku';
 
 describe(`${T} 1.1 katalog`, () => {
-  it(`${T} 1.1: skříň má dvanáct skupin a každý obrázek katalogu existuje`, () => {
-    expect(CATALOG.skrin.length).toBe(12);
+  it(`${T} 1.1: skříň má třináct skupin (s Grafikou, A6) a každý obrázek katalogu existuje`, () => {
+    expect(CATALOG.skrin.length).toBe(13);
     const fns = Object.keys(FN).map((id) => (FN[id as FnId] as FnText).pic ?? id);
     const own = ['rozmery', 'vypis', 'obnovit', 've3d', 'kotaZam', 'kotaObn', 'posuvne', 'listaK', 'ulozit'];
     const whole = ['d_stul', 'd_satni', 'd_komoda', 'd_dvirka', 'd_regal', 'd_atyp'];

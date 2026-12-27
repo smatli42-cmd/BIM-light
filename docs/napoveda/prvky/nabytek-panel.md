@@ -21,7 +21,7 @@ Vyzkoušej ve scéně [Lavice, pult, stoly](ukazka:lavice-pult).
 
 ## Přidat
 
-- Přehled má **dvanáct skupin** s obrázky: Vnitřek, Čela, Vzhled čel, Úchytky, Desky a tvary, Čalounění, Doplňky,
+- Přehled má **třináct skupin** s obrázky: Vnitřek, Čela, Vzhled čel, Úchytky, Desky a tvary, Čalounění, Doplňky, Grafika,
   Vestavby, Sokl a nohy, Lišty a šikmina, Díly z AI, Šablony a atypy. Stůl má vlastní skupiny (Deska stolu, Podnož,
   Doplňky desky), pult navíc Doplňky desky, volná deska a police jen to, co na ně jde.
 - Skupina **Grafika** dá na desku piktogram, text nebo logo ([podrobně](napoveda:grafika-na-dilci)).

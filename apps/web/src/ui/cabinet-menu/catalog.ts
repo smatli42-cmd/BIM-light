@@ -3,7 +3,6 @@
 // obsah stránek groups/. Další etapa přidá cíl funkce a obsah své skupiny, tenhle seznam se nemění.
 import { kitOf, type Cabinet } from '@bim-light/core';
 import type { PickKind } from '../../session/cabinet-menu.ts';
-import { flag } from '../../flags.ts';
 import type { FnId } from './fn-texts.ts';
 
 export type GroupId =
@@ -137,33 +136,30 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
 };
 export const isGroup = (id: string | null): id is GroupId => !!id && id in GROUPS;
 
-/** Grafika na dílci je do schválení za přepínačem. */
-const GRAFIKA: readonly GroupId[] = flag('atyp-grafika') ? ['grafika'] : [];
-
 /** Druh kusu pro nabídku a paletu: lavice a pult mají i vše od skříně, volná deska a police jsou bez korpusu. */
 export type Kind = 'skrin' | 'stul' | 'lavice' | 'pult' | 'deska' | 'police';
 export const CATALOG: Readonly<Record<Kind, readonly GroupId[]>> = {
   skrin: [
     ...(['vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
     'kovani',
-    ...GRAFIKA,
+    'grafika',
     ...(['vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
   ],
-  stul: ['deskaSt', 'podnoz', 'doplnky', ...GRAFIKA, 'calouneni', 'desky', 'aidily'],
+  stul: ['deskaSt', 'podnoz', 'doplnky', 'grafika', 'calouneni', 'desky', 'aidily'],
   lavice: [
     ...(['calouneni', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky'] as const),
     'kovani',
-    ...GRAFIKA,
+    'grafika',
     ...(['vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
   ],
   pult: [
     ...(['doplnky', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
     'kovani',
-    ...GRAFIKA,
+    'grafika',
     ...(['vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
   ],
-  deska: ['kovani', 'doplnky', ...GRAFIKA, 'desky', 'calouneni', 'aidily', 'sablony'],
-  police: ['kovani', ...GRAFIKA, 'desky', 'calouneni', 'aidily', 'sablony'],
+  deska: ['kovani', 'doplnky', 'grafika', 'desky', 'calouneni', 'aidily', 'sablony'],
+  police: ['kovani', 'grafika', 'desky', 'calouneni', 'aidily', 'sablony'],
 };
 
 export const SUB_NAMES: Readonly<Record<SubId, string>> = {
@@ -205,7 +201,7 @@ const o = (title: string, fns: readonly FnId[], groups: readonly GroupId[] = [])
   fns,
   groups,
 });
-const ON_BOARD = ['calouneni', 'kovani', ...GRAFIKA, 'aidily'] as const;
+const ON_BOARD = ['calouneni', 'kovani', 'grafika', 'aidily'] as const;
 
 export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   prihradka: o(
@@ -254,7 +250,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   celo: o(
     'Na čelo',
     ['jenDv', 'st_ramova', 'st_sklo', 'hacky', 'zrcadlo', 'vesLista'],
-    ['uchytky', 'calouneni', ...GRAFIKA, 'aidily'],
+    ['uchytky', 'calouneni', 'grafika', 'aidily'],
   ),
   tyc: o('K tyči', ['tyc2', 'policeP']),
   calouneni: o('K čalounění', []),
@@ -271,7 +267,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   deskaS: o(
     'Na desku',
     ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'led', 'predmet', 'vyrez', 'hrana'],
-    ['calouneni', ...GRAFIKA],
+    ['calouneni', 'grafika'],
   ),
 };
 

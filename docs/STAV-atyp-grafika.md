@@ -1,8 +1,7 @@
 # Stav: grafika na dílci (atyp A6)
 
-Zadání `docs/navrh-atyp-nabytek-2.md` 3.12 a akceptační list A6. Přepínač `atyp-grafika`, ukázka
-`?flags=atyp-grafika&ukazka=atyp-grafika`, nápověda `docs/napoveda/prvky/grafika-na-dilci.md`. Větev
-`nahledy/atyp-grafika`, čeká na schválení.
+Zadání `docs/navrh-atyp-nabytek-2.md` 3.12 a akceptační list A6. **Schváleno uživatelem 27. 12. 2026** („Schvaluji vše“),
+zapnuto natrvalo, formát dat 182. Ukázka `?ukazka=atyp-grafika`, nápověda `docs/napoveda/prvky/grafika-na-dilci.md`.
 
 ## Hotovo (27. 12. 2026)
 
@@ -14,15 +13,10 @@ Zadání `docs/navrh-atyp-nabytek-2.md` 3.12 a akceptační list A6. Přepínač
   `set-graphic.tsx`, nahrání `session/graphic-upload.ts`, tah `interaction/graphic-drag.ts`.
 - **Výstupy:** 3D, obrysy ve výkresu kusu, řádek výpisu, IFC, balíček knihovny i s obrázky.
 - **Testy:** `cabinet/graphic.test.ts`, `board-job/graphic.test.ts`, `asset/*.test.ts`, `ifc/graphics.test.ts`,
-  `ai/scenario-grafika.test.ts`, `cabinet-menu/grafika*.test.tsx`, e2e `nabytek-grafika.spec.ts`.
+  `ai/scenario-grafika.test.ts`, `samples/atyp-grafika-sample.test.ts`, `cabinet-menu/grafika.test.tsx`,
+  e2e `nabytek-grafika.spec.ts`.
 
-## Co přepínač neschová
-
-Přepínač schová jen přidávání v menu. Bez něj platí: formát dat (`assets`, kování druhu `graphic`), příkazy a dotaz pro AI,
-položka kresby *Grafika na dílcích*, řádek výpisu, IFC, výběr, tah a Nastavit hotové grafiky a piktogram na skříňce pod
-dřezem v ukázkovém domě s podkrovím.
-
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code (body 1–17 potvrzené uživatelem 27. 12. 2026)
 
 1. Grafika se ukládá jako kování druhu `graphic` (návrh měl `Board.graphics`): přežije přestavbu skříně, zrcadlení, kopii
    i uložení do knihovny stejně jako úchytka.
@@ -50,13 +44,6 @@ dřezem v ukázkovém domě s podkrovím.
 ## Zbývá
 
 - Zdroj *2D kresba z Editoru 2D* (návrh 3.12, v akceptačním listu není); zatím jde kresbu nahrát jako SVG.
-
-- **Číslo formátu při cestě do `main`:** `main` má od 27. 12. formát 179 (podhledy), náhled výkresu kusu i tahle větev
-  svůj 179 také. Až půjde výkres kusu do `main`, zvedne se společný krok (výkres kusu i `assets`) na 180 v jediném
-  commitu a přepočítají se `persistence/vzory/otisky-migraci.json`. Zkušební sloučení má konflikty jen v
-  `migrations-dev.ts`, `otisky-migraci.json`, `section/draw.ts` a `ifc/export.ts`.
-- Soubor uložený z náhledu `vykres-linky` před touto změnou při otevření ohlásí chybějící část `assets` a doplní ji
-  prázdnou. Souborů z hlavního programu (formát 178) se to netýká.
 
 ## Maketa × program
 

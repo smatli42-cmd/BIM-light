@@ -43,7 +43,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${dir}/${name}.png` });
 }
 async function openEditor(page: Page, mark: string) {
-  await openFlag(page, '&flags=atyp-grafika&ukazka=atyp-grafika');
+  await openFlag(page, '&ukazka=atyp-grafika');
   await page.setViewportSize({ width: 1366, height: 768 });
   const { id } = await cab(page, mark);
   await page.evaluate((x) => window.__bim!.pickCabinets([x]), id);

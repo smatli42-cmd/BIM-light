@@ -36,12 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'atyp-grafika',
-    description: 'skupina Grafika v levém menu nábytku (atyp A6): piktogramy, text a logo na dílci',
-    owner: 'atyp-grafika',
-    until: '2027-01-10',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';
