@@ -116,6 +116,15 @@ describe(P, () => {
     expect(rows).toEqual(['půdorys', 'čelo', 'Bok u okna', 'svislý řez A', 'čelo (2)', '3D']);
   });
 
+  it(`${P} 4: kopie pohledů mají krátký název i po přejmenování výkresu kusu`, () => {
+    const x = setup();
+    for (const side of ['left', 'section']) x.f.run('section.duplicate', { sectionId: x.id(side) });
+    x.f.run('view3d.create', { fromViewId: x.d3 });
+    x.f.run('pieceDrawing.update', { drawingId: x.d, name: 'Šatní skříň' });
+    const rows = pieceViewRows(x.f.model, x.f.model.pieceDrawings[x.d]!).map((r) => r.short);
+    expect(rows).toEqual([...ALL.slice(0, 4), 'zleva (2)', 'svislý řez A (2)', '3D', '3D (2)']);
+  });
+
   it.each(['vykres-linky', 'vykres-kusu'])(`${P} 5: ukázka %s má vše z listů i v Pohledech`, (key) => {
     const m = buildSample(findSample(key)!, sequentialIds());
     const views = new Set(organizerViews(m).map((v) => v.id));

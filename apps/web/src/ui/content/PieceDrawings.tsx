@@ -13,8 +13,10 @@ import { openPieceDrawing, placePieceDrawing } from '../../session/piece-drawing
 import { activeSectionId, openSection, windowSheet } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d, is3DFocused, open3DView } from '../../view3d/state.ts';
+import { renameSource } from '../sheet/rename.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { RenameInput } from './RenameInput.tsx';
 import { useRowMenu } from './RowMenu.tsx';
 
 interface ViewRow {
@@ -64,6 +66,7 @@ function viewsItem(s: Session, source: { kind: 'section' | 'view3d' | 'pieceDraw
 }
 
 function Row({ s, v }: { s: Session; v: ViewRow }) {
+  const [editing, setEditing] = useState(false);
   const sheet = windowSheet(s, s.active);
   const menu = useRowMenu(v.name, [
     { label: 'Otevřít', testid: 'piece-view-open', run: v.open },
@@ -77,8 +80,20 @@ function Row({ s, v }: { s: Session; v: ViewRow }) {
           },
         ]
       : []),
+    { label: 'Přejmenovat', testid: 'piece-view-rename', run: () => setEditing(true) },
     { label: 'Smazat', testid: 'piece-view-delete', run: v.remove, danger: true },
   ]);
+  if (editing)
+    return (
+      <li class="view-row piece-view-row">
+        <RenameInput
+          value={v.full}
+          testid="piece-view-rename-input"
+          onCommit={(name) => renameSource(s, { kind: v.kind, id: v.id }, name)}
+          done={() => setEditing(false)}
+        />
+      </li>
+    );
   return (
     <li class="view-row piece-view-row">
       <button
