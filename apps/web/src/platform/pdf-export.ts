@@ -121,9 +121,13 @@ export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProg
   };
 }
 
+/** Vlákno se nestáhlo: po vydání nové verze už stará otevřená stránka své části programu na webu nenajde. */
+const NOT_LOADED =
+  'část programu se nestáhla – nejspíš mezitím vyšla nová verze. Uložte projekt a načtěte stránku znovu (F5).';
+
 function finished(w: Worker, r: PdfRequest, tell: (p: PdfRunProgress) => void) {
   return new Promise<readonly PdfFileOut[]>((done, fail) => {
-    w.onerror = (e) => fail(new Error(e.message || 'Export PDF se nepodařilo spustit'));
+    w.onerror = (e) => fail(new Error(e.message || NOT_LOADED));
     w.onmessage = ({ data }: MessageEvent<PdfMessage>) => {
       if (data.kind === 'progress') tell(data);
       else if (data.kind === 'done') done(data.files);

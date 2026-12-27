@@ -65,6 +65,14 @@ it('navrh-situace S1 6: vlákno, které se nenačetlo, se zahodí a export v ně
   expect(alive()).toHaveLength(0);
 });
 
+it('zkouška 2026-12-28: po vydání nové verze export řekne, že stačí uložit a načíst stránku znovu', async () => {
+  const run = start();
+  await settle();
+  // Nenalezený soubor vlákna hlásí prohlížeč bez textu.
+  FakeWorker.all[0]!.onerror?.({ message: '' });
+  await expect(run.result).rejects.toThrow(/nová verze.*Uložte projekt a načtěte stránku znovu/);
+});
+
 it('navrh-situace S1 6: zrušený export vlákno ukončí a připraví nové; dva exporty najednou se nepletou', async () => {
   warm();
   const first = start();
