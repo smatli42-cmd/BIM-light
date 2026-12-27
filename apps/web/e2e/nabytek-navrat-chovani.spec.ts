@@ -10,7 +10,7 @@ const tap = async (page: Page, ...testids: string[]) => {
 const state = (page: Page) =>
   page.evaluate(() => {
     const m = window.__bim!.model();
-    const all = Object.values(m.cabinets ?? {}) as unknown as { shared?: { kind: string; from?: string } }[];
+    const all = Object.values(m.cabinets ?? {}) as unknown as { shared?: { kind: string; to?: string } }[];
     const tops = Object.values(m.worktops ?? {}) as unknown as { cutouts?: { x: number }[] }[];
     return {
       count: all.length,
@@ -46,13 +46,24 @@ test(`${N('1, 2')}: víc kusů ze seznamu klávesou i zaškrtnutím, společný 
   const was = (await state(page)).shared.length;
   await tap(page, 'cm-fn-sKryci');
   await expect.poll(async () => (await state(page)).shared.length).toBe(was + 1);
-  expect((await state(page)).shared.find((x) => x.kind === 'topCover')?.from).toBeTruthy();
+  expect((await state(page)).shared.find((x) => x.kind === 'topCover')?.to).toBeTruthy();
   await page.keyboard.press('Escape');
   await tap(page, 'cm-pal-spolecne');
   await shot(page, 'n2-spolecne');
   await tap(page, 'cm-fn-sLista');
   await expect.poll(async () => (await state(page)).shared.length).toBe(was + 2);
-  expect((await state(page)).shared.find((x) => x.kind === 'strip')?.from).toBeUndefined();
+  expect((await state(page)).shared.find((x) => x.kind === 'strip')?.to).toBeUndefined();
+});
+
+test(`${N('1')}: Esc hned po zaškrtnutí zruší výběr a seznam nechá`, async ({ page }) => {
+  await openLine(page);
+  await tap(page, 'cm-group-kusy');
+  const checks = page.locator('[data-testid^="asm-check-"]');
+  await checks.nth(0).click();
+  await checks.nth(1).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-testid^="asm-check-"]:checked')).toHaveCount(0);
+  await expect(checks.first()).toBeVisible();
 });
 
 test(`${N('1')}: dvojklik na kus v seznamu ho pořád otevře`, async ({ page }) => {
@@ -66,10 +77,10 @@ test(`${N('3')}: výřez má u kurzoru náhled, mimo desku ne; klik ho položí`
   await openLine(page);
   await tap(page, 'cm-group-pracdeska');
   await page.locator('[data-testid^="asm-worktop-"]').first().click();
-  await tap(page, 'cm-set-vyrezy', 'cm-fn-vyrez');
+  await tap(page, 'asm-small-plan', 'cm-set-vyrezy', 'cm-fn-vyrez');
   const was = (await state(page)).cuts;
-  const deck = (await page.locator('[data-testid^="asm-deck-"]').first().boundingBox())!;
-  const at = [deck.x + deck.width * 0.88, deck.y + deck.height / 2] as const;
+  const deck = (await page.locator('[data-testid="asm-worktop-plan"]').first().boundingBox())!;
+  const at = [deck.x + deck.width * 0.9, deck.y + deck.height / 2] as const;
   const ghost = page.getByTestId('asm-cutout-ghost');
   await page.mouse.move(at[0] - 6, at[1]);
   await page.mouse.move(...at);
@@ -99,9 +110,12 @@ test(`${N('5')}: Vkládat dál vloží levým klikem víc skříní s policemi, 
 }) => {
   await openFlag(page);
   await openNew(page);
-  await tap(page, 'cm-new-d_prazdny', 'cm-new-shelves-plus', 'cm-new-doors-2', 'cm-new-again');
+  await tap(page, 'cm-new-d_prazdny', 'cm-new-shelves-plus', 'cm-new-doors-2');
   await page.getByTestId('cm-new-width').fill('700');
   await page.getByTestId('cm-new-width').press('Enter');
+  await page.getByText('Vkládat dál (editor se neotevře)').click();
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('cm-new-again')).toBeChecked();
   await shot(page, 'n5-korpus');
   const was = (await state(page)).count;
   await page.evaluate(() => window.__bim!.setView(0.05, 500, 500));

@@ -6,7 +6,7 @@ import { asmMenuOf, openAsmPage } from '../../../session/assembly-menu.ts';
 import type { Session } from '../../../session/session.ts';
 import type { FnText } from '../fn-texts.ts';
 import { IconAct } from '../MenuHead.tsx';
-import { Glyph, Grid, Section, Tile } from '../parts.tsx';
+import { Glyph, Grid, releaseKeys, Section, Tile } from '../parts.tsx';
 import { Pic } from '../Pic.tsx';
 import { ASM_FN, ASM_GROUPS, type AsmFn, type AsmGroup } from './catalog.ts';
 import { ASM_TARGETS, runFn } from './targets.ts';
@@ -96,7 +96,10 @@ export function ItemRow(p: {
           aria-label={`Vybrat i ${p.name}`}
           title="Přidat k výběru"
           checked={p.on}
-          onClick={p.check.run}
+          onClick={(e) => {
+            releaseKeys(e);
+            p.check?.run();
+          }}
         />
       )}
       <button

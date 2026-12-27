@@ -161,6 +161,12 @@ export const Act = (p: {
 );
 
 /** Krokovač − hodnota + s popiskem nad ním. */
+/** Zaškrtnutí myší pustí klávesnici: Esc, Delete a mezerník pak zase patří programu, ne poli. Tab a mezerník ho nechají. */
+export function releaseKeys(e: MouseEvent) {
+  const t = e.target as HTMLElement | null;
+  if (e.detail > 0) t?.blur?.();
+}
+
 export function Stepper(p: {
   label: string;
   testid: string;

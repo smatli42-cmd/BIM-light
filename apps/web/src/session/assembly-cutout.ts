@@ -43,12 +43,15 @@ function held(s: Session, aId: Id): Worktop | null {
 const command = (params: CutoutSpot['params']) => ({ ...params, shape: 'rect', ...NEW_CUTOUT });
 
 /** Vejde se tam výřez? Zkouší sám příkaz; počítá se jen pro nové místo nebo nový model. */
-let tried: { key: string; model: Model; ok: boolean } | null = null;
+let tried: { model: Model; ok: Map<string, boolean> } | null = null;
 function fits(s: Session, params: CutoutSpot['params']): boolean {
   const key = JSON.stringify(params);
-  if (tried?.key !== key || tried.model !== s.model)
-    tried = { key, model: s.model, ok: !!s.editor.preview('cutout.add', command(params)) };
-  return tried.ok;
+  if (tried?.model !== s.model || tried.ok.size > 50) tried = { model: s.model, ok: new Map() };
+  const known = tried.ok.get(key);
+  if (known !== undefined) return known;
+  const ok = !!s.editor.preview('cutout.add', command(params));
+  tried.ok.set(key, ok);
+  return ok;
 }
 
 /** Kam výřez přijde: `p` v rovině pohledu (v čele doprostřed hloubky), `tol` = dosah přichycení (mm, 0 = bez něj). */
@@ -68,12 +71,20 @@ export function cutoutSpot(s: Session, aId: Id, view: View, p: Vec2, tol: number
   // Délka výřezu jde po řadě, i když linka stojí u boční stěny.
   const angle = r1((Math.atan2(axis.ex.y, axis.ex.x) * 180) / Math.PI);
   const ghost: Cutout = { id: '~nový', shape: 'rect', ...world, ...NEW_CUTOUT, angle };
-  const snap = cutoutSnap(s.model, { worktopId: w.id }, ghost, { x: 0, y: 0 }, tol);
-  const at = { x: r1(world.x + snap.delta.x), y: r1(world.y + snap.delta.y) };
-  const params = { worktopId: w.id, ...at, angle };
+  const put = (reach: number) => {
+    const along = view === 'plan' ? undefined : axis.ex;
+    const { delta, label } = cutoutSnap(s.model, { worktopId: w.id }, ghost, { x: 0, y: 0 }, reach, along);
+    const at = { x: r1(world.x + delta.x), y: r1(world.y + delta.y) };
+    const params = { worktopId: w.id, ...at, angle };
+    return { at, params, label, ok: fits(s, params) };
+  };
+  // Přichycení, které by výřez dalo mimo desku nebo přes jiný, neplatí: zůstane pod kurzorem.
+  const near = put(tol);
+  const spot = near.ok ? near : put(0);
+  const { at, params, label } = spot;
   const local = toLocal(axis, at);
-  const ring = fits(s, params) ? cutoutPolygon({ ...ghost, ...at }).map((q) => toLocal(axis, q)) : null;
-  if (view === 'plan') return { at: local, label: snap.label, ring, params };
+  const ring = spot.ok ? cutoutPolygon({ ...ghost, ...at }).map((q) => toLocal(axis, q)) : null;
+  if (view === 'plan') return { at: local, label, ring, params };
   const [x0, x1] = span((ring ?? []).map((q) => q.x));
   const box = assemblyWorktops(s.model, a).find((d) => d.worktop.id === w.id)?.box;
   const [z0, z1] = [box?.z0 ?? 0, box?.z1 ?? 0];
@@ -87,7 +98,7 @@ export function cutoutSpot(s: Session, aId: Id, view: View, p: Vec2, tol: number
       { x: x0, y: z1 },
     ],
   ];
-  return { at: { x: local.x, y: z1 }, label: snap.label, ring: band, params };
+  return { at: { x: local.x, y: z1 }, label, ring: band, params };
 }
 
 /** Klik do kresby s nástrojem Výřez; false = nástroj neběží a klik patří výběru. */

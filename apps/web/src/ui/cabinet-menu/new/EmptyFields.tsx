@@ -8,7 +8,7 @@ import {
 } from '../../../session/new-furniture.ts';
 import type { Session } from '../../../session/session.ts';
 import { Check, Num } from '../../cabinet-panel/fields.tsx';
-import { Act, Section, Stepper, Tabs } from '../parts.tsx';
+import { Act, releaseKeys, Section, Stepper, Tabs } from '../parts.tsx';
 
 const DOORS = [
   ['0', 'Bez'],
@@ -78,12 +78,14 @@ export function EmptyFields({ s }: { s: Session }) {
 /** Vkládat dál = víc stejných kusů za sebou levým klikem; druh si pamatuje poslední míry, tady se vrátí výchozí. */
 export const Repeat = ({ s }: { s: Session }) => (
   <>
-    <Check
-      label="Vkládat dál (editor se neotevře)"
-      testid="cm-new-again"
-      on={newFurniture(s).again}
-      set={(again) => setNewFurniture(s, { again })}
-    />
+    <div onClick={releaseKeys}>
+      <Check
+        label="Vkládat dál (editor se neotevře)"
+        testid="cm-new-again"
+        on={newFurniture(s).again}
+        set={(again) => setNewFurniture(s, { again })}
+      />
+    </div>
     {isChangedForm(s) && (
       <Act testid="cm-new-reset" run={() => resetForm(s)}>
         Výchozí míry

@@ -4,7 +4,7 @@
 import { joinCandidates, orderedMembers, type Cabinet, type Id } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import { useState } from 'preact/hooks';
-import { asmKind } from '../../../session/assembly-menu.ts';
+import { asmKind, openAsmPage } from '../../../session/assembly-menu.ts';
 import { addingTo, startAdding, stopAdding } from '../../../session/assembly-add.ts';
 import {
   assemblyPicks,
@@ -26,6 +26,11 @@ type Page = ComponentType<{ x: AsmCtx }>;
 function PieceRow({ x: { s, a }, c }: { x: AsmCtx; c: Cabinet }) {
   const on = assemblyPicks(a.id).includes(c.id);
   const mark = markIn(s.model, a, c);
+  /** Široký panel ukazuje seznam i bez otevřené stránky; po výběru na něm zůstane taky. */
+  const pick = (run: () => void) => {
+    run();
+    openAsmPage(s, a, 'kusy', 'pridat');
+  };
   const drop = () => {
     if (s.run('assembly.removeMember', { assemblyId: a.id, memberIds: [c.id] }).ok)
       dropAssemblyPick(s, a.id, c.id);
@@ -38,12 +43,14 @@ function PieceRow({ x: { s, a }, c }: { x: AsmCtx; c: Cabinet }) {
       pic={piecePic(s.model, c)}
       on={on}
       run={(e) =>
-        e.ctrlKey || e.shiftKey
-          ? toggleAssemblyPick(s, a.id, c.id)
-          : setAssemblyPick(s, a.id, on ? null : c.id)
+        pick(() =>
+          e.ctrlKey || e.shiftKey
+            ? toggleAssemblyPick(s, a.id, c.id)
+            : setAssemblyPick(s, a.id, on ? null : c.id),
+        )
       }
       piece={c.id}
-      check={{ testid: `asm-check-${mark}`, run: () => toggleAssemblyPick(s, a.id, c.id) }}
+      check={{ testid: `asm-check-${mark}`, run: () => pick(() => toggleAssemblyPick(s, a.id, c.id)) }}
       drop={{ label: 'Vyjmout ze sestavy', run: drop }}
     />
   );

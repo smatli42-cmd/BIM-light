@@ -15,6 +15,7 @@ import { byId, El, fire, ids, installDom, must } from '../../../testing/tiny-dom
 
 installDom();
 const { AssemblyMenu } = await import('./AssemblyMenu.tsx');
+const { AsmAddTab } = await import('./AddTab.tsx');
 const { AsmPalette } = await import('./AsmPalette.tsx');
 const N = (n: number) => `pokyn uživatele 2026-12-27 / návrat chování ${n}`;
 const rig = () => asmRig(AssemblyMenu);
@@ -92,6 +93,14 @@ describe(N(1), () => {
     r.draw();
     expect(asmMenuOf(r.s, r.a()).page).toBe('kusy');
     expect(closeAsmPage(r.s, r.a())).toBe(true);
+  });
+
+  it(`${N(1)}: v širokém panelu je seznam hned a po prvním výběru taky zůstane`, () => {
+    const r = asmRig(({ s, a }) => <AsmAddTab x={{ s, a, wide: true }} />);
+    r.show('nic', 'pridat');
+    [0, 1, 2].forEach((i) => nth(r, 'asm-check-', i));
+    expect(assemblyPicks(r.id)).toHaveLength(3);
+    expect(checks(r).length).toBeGreaterThan(3);
   });
 
   it(`${N(1)}: seznam společných dílů po kliku zůstane a pod ním jsou pole dílu`, () => {
@@ -190,6 +199,21 @@ describe(N(3), () => {
     expect(steps(r, () => cutoutClick(r.s, r.id, 'plan', { x: 900, y: 2000 }, 20))).toBe(0);
     expect(r.s.toasts.at(-1)?.text).toContain('Výřez musí ležet v desce');
     expect(asmToolOf(r.id)?.kind).toBe('cutout');
+  });
+
+  it(`${N(3)}: přichycení, které by výřez dalo na hranu, neplatí a výřez zůstane pod kurzorem`, () => {
+    const r = tool();
+    const spot = must(cutoutSpot(r.s, r.id, 'plan', { x: 2100, y: 300 }, 220));
+    expect(spot.ring).not.toBeNull();
+  });
+
+  it(`${N(3)}: v čele se přichytí jen po délce, hloubka zůstane uprostřed desky`, () => {
+    const r = tool();
+    const far = must(cutoutSpot(r.s, r.id, 'front', { x: 908, y: 500 }, 0));
+    const near = must(cutoutSpot(r.s, r.id, 'front', { x: 908, y: 500 }, 150));
+    expect(near.params.y).toBe(far.params.y);
+    expect(near.label).not.toContain('·');
+    expect(Math.round(near.at.x)).toBe(900);
   });
 
   it(`${N(3)}: v čele je náhled v tloušťce desky a klik ho dá doprostřed hloubky`, () => {

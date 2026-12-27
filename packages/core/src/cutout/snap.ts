@@ -78,7 +78,7 @@ function snapAxis(edges: readonly number[], d: number, lines: readonly Line[], t
 
 /**
  * Posun výřezu o `delta` (souřadnice hostitele) s přichycením do `tol` mm: vrací upravený posun a popisek
- * přichycení (null = bez přichycení).
+ * přichycení (null = bez přichycení). `along` = přichytit jen v tomhle směru (čelo hloubku neukazuje).
  */
 export function cutoutSnap(
   m: Model,
@@ -86,13 +86,15 @@ export function cutoutSnap(
   c: Cutout,
   delta: Vec2,
   tol: number,
+  along?: Vec2,
 ): { delta: Vec2; label: string | null } {
   const { f, xs, ys } = targets(m, h, c);
   const k = cutoutBounds(f, c);
   const dx = delta.x * f.ex.x + delta.y * f.ex.y;
   const dy = delta.x * f.ey.x + delta.y * f.ey.y;
-  const sx = snapAxis([k.x0, k.x1, (k.x0 + k.x1) / 2], dx, xs, tol);
-  const sy = snapAxis([k.y0, k.y1, (k.y0 + k.y1) / 2], dy, ys, tol);
+  const seen = (e: Vec2) => !along || Math.abs(e.x * along.x + e.y * along.y) > 0.7;
+  const sx = seen(f.ex) ? snapAxis([k.x0, k.x1, (k.x0 + k.x1) / 2], dx, xs, tol) : null;
+  const sy = seen(f.ey) ? snapAxis([k.y0, k.y1, (k.y0 + k.y1) / 2], dy, ys, tol) : null;
   const [rx, ry] = [dx + (sx?.shift ?? 0), dy + (sy?.shift ?? 0)];
   return {
     delta: { x: f.ex.x * rx + f.ey.x * ry, y: f.ex.y * rx + f.ey.y * ry },
