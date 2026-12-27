@@ -12,6 +12,7 @@ export interface Release {
 }
 
 /** Od nejstaršího vydání. */
+// prettier-ignore
 export const RELEASES: readonly Release[] = [];
 
 /** Označení pracovní verze v programu: „Pracovní verze 1 · 30. 12. 2026“. */

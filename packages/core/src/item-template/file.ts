@@ -3,6 +3,8 @@
 // kontrola tvaru dat – nic se nespouští; vzorce pak zkontroluje stejný výpočet jako itemTemplate.create.
 import type { Id } from '../ids/index.ts';
 import { SCHEMA_VERSION } from '../model/types.ts';
+import { migrate } from '../persistence/migrate.ts';
+import { PROJECT_MIGRATIONS } from '../persistence/migrations.ts';
 import { PROFILE_FORM_DIMS, PROFILE_FORMS } from '../profile/param.ts';
 import type { ProfileDef, ProfileForm } from '../profile/types.ts';
 import type { CustomTemplate, CustomTemplateDef } from './custom-types.ts';
@@ -144,6 +146,43 @@ function readTemplate(x: unknown): Read<CustomTemplateDef> {
   return { ok: true, value: x as unknown as CustomTemplateDef };
 }
 
+/** Formát, ve kterém vlastní šablony vznikly; starší kroky převodu se jich netýkají. */
+const FIRST_SCHEMA = 127;
+
+/**
+ * Starší soubor projde stejnými kroky jako projekt (základ 9): převod dostane malý projekt jen se šablonou a jejími
+ * profily. Poškozené části nechá být, řekne si o nich kontrola tvaru.
+ */
+function upgraded(data: Record<string, unknown>, version: number): Read<Record<string, unknown>> {
+  const { template, profiles = [] } = data;
+  if (version >= SCHEMA_VERSION || !isObj(template) || !Array.isArray(profiles))
+    return { ok: true, value: data };
+  const list: unknown[] = profiles;
+  if (!list.every((p) => isObj(p) && typeof p['id'] === 'string')) return { ok: true, value: data };
+  const id = 'soubor';
+  const project = {
+    schemaVersion: Math.max(version, FIRST_SCHEMA),
+    itemTemplates: { [id]: { ...template, id } },
+    profiles: Object.fromEntries((list as { id: string }[]).map((p) => [p.id, p])),
+  };
+  let r: ReturnType<typeof migrate>;
+  try {
+    r = migrate(project, SCHEMA_VERSION, PROJECT_MIGRATIONS);
+  } catch (e) {
+    return bad(`Převod šablony na novou verzi selhal (${e instanceof Error ? e.message : String(e)})`);
+  }
+  if (!r.ok) return bad(r.error);
+  const { id: _id, ...next } = (r.data['itemTemplates'] as Record<string, Record<string, unknown>>)[id] ?? {};
+  return {
+    ok: true,
+    value: {
+      ...data,
+      template: next,
+      profiles: Object.values(r.data['profiles'] as Record<string, unknown>),
+    },
+  };
+}
+
 /** Text souboru → šablona a profily; každá chyba česky s cestou. Vzorce se kontrolují až výpočtem. */
 export function readTemplateFile(text: string): Read<TemplateFile> {
   if (text.length > TEMPLATE_FILE_MAX) return bad('Soubor je na šablonu předmětu příliš velký');
@@ -163,9 +202,11 @@ export function readTemplateFile(text: string): Read<TemplateFile> {
     );
   const extra = unknownKey(data, FILE_KEYS);
   if (extra) return bad(`${extra}: neznámé pole souboru`);
-  const template = readTemplate(data['template']);
+  const now = upgraded(data, version);
+  if (!now.ok) return now;
+  const template = readTemplate(now.value['template']);
   if (!template.ok) return template;
-  const raw = data['profiles'] ?? [];
+  const raw = now.value['profiles'] ?? [];
   if (!Array.isArray(raw)) return bad('profiles: musí být seznam');
   const profiles: FileProfile[] = [];
   for (const [i, x] of raw.entries()) {
