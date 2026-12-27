@@ -7,7 +7,7 @@ Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schv�
 
 ### P1 a P2 – rovný podhled a světlá výška (2026-12-26, náhled `podhledy-p1`, čeká na schválení)
 
-- **Data** (formát 178): `ceilings` (obrys podle místnosti, nebo vlastní; zadaná výška od podlahy, nebo pod stropem) a
+- **Data** (formát 179): `ceilings` (obrys podle místnosti, nebo vlastní; zadaná výška od podlahy, nebo pod stropem) a
   `ceilingTypes` (skladba, rošt, tmelení; PO1–PO7 z knihovny). Úrovně, hrany a zařízení přibudou jako další pole.
 - **Jeden výpočet** `ceiling/solve.ts` (tvar a výška) a `ceiling/zones.ts` (výšky místnosti). Berou z nich kresba, 3D,
   razítko, objem, povrchy, výkres obkladu, skříň „ke stropu“ i IFC.
