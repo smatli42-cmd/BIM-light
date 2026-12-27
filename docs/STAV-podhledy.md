@@ -1,7 +1,7 @@
 # Stav – podhledy
 
 Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schváleno uživatelem 26. 12. 2026).
-P1 a P2 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače. P3 je za přepínačem `?flags=podhledy`.
+P1, P2 a P3 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače.
 Ukázky `podhledy` (byt před podhledem), `podhledy-rovne` (tři podhledy s řezem) a `podhledy-urovne` (obývací pokoj
 z makety).
 
@@ -22,7 +22,7 @@ z makety).
 - **Testy:** `ceiling/ceiling-p1.test.ts`, `ceiling/clear-height-p2.test.ts`, `ai/scenario-podhledy.test.ts`,
   `ifc/ceiling.test.ts`, `ceiling-tool.test.ts`, `ceiling-panel.test.tsx`, `apps/web/e2e/podhledy.spec.ts`.
 
-### P3 – úrovně a rovná čela (2026-12-27, náhled `podhledy-p3`, čeká na schválení)
+### P3 – úrovně a rovná čela (schváleno 27. 12. 2026)
 
 - **Data** (formát 181): `Ceiling.levels` – druh, název, tvar (pás se šířkou, nebo vlastní obrys), výška, skladba.
   Čela se neukládají, počítá je `ceiling/edges.ts`; berou z nich půdorys, řez, 3D, výměry i IFC.
@@ -42,7 +42,7 @@ předlohu, do P6 výkres podhledů, do P8 výpis. Typy podhledů zatím nemají 
 
 ## Rozhodl Code
 
-Body 1–11 (P1 a P2) schválil uživatel 27. 12. 2026. Body 12–20 (P3) čekají na potvrzení.
+Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026.
 
 1. **Výška bez podhledu (P2).** Místnost bez podhledu pod nosnou deskou má výšku ke spodnímu líci desky, dřív výšku
    podlaží. Změní se objem a výměra malby. Platí jen pro místnost bez zadané výšky; rozhoduje nejnižší deska, která

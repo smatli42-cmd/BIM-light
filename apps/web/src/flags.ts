@@ -36,13 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'podhledy',
-    description:
-      'úrovně podhledu (P3): pás, sníženina, ostrůvek, zvýšený střed a vlastní obrys s rovnými čely',
-    owner: 'podhledy',
-    until: '2027-01-09',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

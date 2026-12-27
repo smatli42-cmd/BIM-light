@@ -7,7 +7,7 @@ import {
   type CeilingSummary,
   type CeilingType,
 } from '@bim-light/core';
-import { levelsOn, openLevelOf } from '../../session/ceiling-level.ts';
+import { openLevelOf } from '../../session/ceiling-level.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Section } from '../cabinet-menu/parts.tsx';
 import { dec, m2, mm, TypeTiles } from './fields.tsx';
@@ -98,7 +98,7 @@ const Whole = (q: Q) => (
     <div class="cm-in" data-testid="ceiling-whole">
       <Issues {...q} />
       <LevelRows {...q} />
-      {levelsOn() && <AddLevel {...q} />}
+      <AddLevel {...q} />
       <Edges {...q} />
       <TypeTiles
         s={q.s}

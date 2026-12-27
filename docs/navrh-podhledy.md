@@ -1,6 +1,6 @@
 # Podhled – návrh prvku
 
-Stav: **schváleno 26. 12. 2026; hotové P1 a P2 schváleny 27. 12. 2026.** Zadání uživatele z 19. 12. 2026. Stav kódu: `docs/STAV-podhledy.md`.
+Stav: **schváleno 26. 12. 2026; hotové P1, P2 a P3 schváleny 27. 12. 2026.** Zadání uživatele z 19. 12. 2026. Stav kódu: `docs/STAV-podhledy.md`.
 
 - Klikací maketa: https://claude.ai/artifact/D96H52tyNBurRS5C7QDb9S (soukromá). Totéž v repu:
   `docs/navrh-podhledy/index.html`, skládá se příkazem `node docs/navrh-podhledy/sestav.mjs`.
@@ -247,7 +247,7 @@ Co jde myší, jde jedním příkazem se stejným výsledkem (základy 6 a 15).
 
 ## 9. Etapy
 
-Každá asi jeden den práce Code, rozdělaná etapa za přepínačem `?flags=podhledy`. „Formát“ = zvedne `SCHEMA_VERSION` o 1, ve vývojové
+Každá asi jeden den práce Code, rozdělaná etapa za vlastním přepínačem (P4 `?flags=podhledy-hrany`). „Formát“ = zvedne `SCHEMA_VERSION` o 1, ve vývojové
 fázi bez migrace. Oblast stojí za nábytkem, dokud uživatel neřekne jinak.
 
 **P1 Rovný podhled. Formát ano.**

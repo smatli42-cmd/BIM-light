@@ -31,13 +31,13 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-27.
   dveře podle skutečného kování (formát 177); výpis oken a výpis dveří; kontrola základu bez výšky (VO2612-1).
 - **V `main` od 27. 12. 2026 (schváleno):** zakrývání nábytku v půdorysu (formát 178), podhledy P1 a P2 (formát 179,
   `docs/STAV-podhledy.md`), napojení příčky na stěnu nakreslenou později, výkres kusu nábytku a celé linky (formát 180,
-  `docs/STAV-vykres-kusu.md`).
-- **Běží:** podhledy P3, úrovně a rovná čela.
+  `docs/STAV-vykres-kusu.md`), podhledy P3 úrovně a rovná čela (formát 181).
+- **Běží:** podhledy P4, tvary hran a kaslíky.
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě:** podhledy P3, P4, pohled na strop a P5 až P11.
+0. **Teď na řadě:** podhledy P4, pohled na strop a P5 až P11.
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.

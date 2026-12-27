@@ -1,19 +1,13 @@
 // Úrovně podhledu myší (návrh podhledů P3, maketa): dlaždice a klik nebo tah v půdorysu, tah otevřené úrovně
 // s přichycením jedním krokem Zpět, rohy, šipky, Delete a Esc.
 import { buildSample, findSample, sequentialIds, solvedCeilings, type Vec2 } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { openLevel, openLevelPage } from '../../session/ceiling-level.ts';
 import { showCeiling } from '../../session/ceiling-state.ts';
 import { Session } from '../../session/session.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 import { handleKey } from '../keyboard.ts';
 import { addingLevel, pickLevelTile, type LevelTile } from './select/level-add.ts';
-
-// Úrovně jsou za přepínačem `podhledy`, tady je zapnutý; bez něj to hlídá e2e podhledy.spec.ts.
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<typeof import('../../flags.ts')>()),
-  flag: () => true,
-}));
 
 const P = 'navrh-podhledy P3';
 

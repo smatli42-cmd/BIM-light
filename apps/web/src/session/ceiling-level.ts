@@ -1,13 +1,9 @@
 // Otevřená úroveň vybraného podhledu (návrh podhledů P3): stránka úrovně v panelu, tah v půdorysu, šipky a Delete
 // pracují s ní. Stav rozhraní mimo model; model mění jen příkazy ceiling.*Level.
 import { BASE_LEVEL, type Ceiling, type Id } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { deleteCeilings } from './ceiling-state.ts';
 import type { LevelPick as Page } from './selection.ts';
 import type { Session } from './session.ts';
-
-/** Úrovně jdou přidávat a táhnout (P3 za přepínačem `podhledy`; jediné místo, kde se na něj program ptá). */
-export const levelsOn = (): boolean => flag('podhledy');
 
 /** Otevřená úroveň podhledu; null = panel ukazuje celý podhled (i když úroveň mezitím zmizela). */
 export function openLevelOf(s: Session, c: Ceiling): Id | null {

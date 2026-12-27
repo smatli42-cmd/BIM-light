@@ -3,16 +3,10 @@
 import { buildSample, findSample, sequentialIds, solvedCeilings } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { setCeilingDefaults, showCeiling } from '../../session/ceiling-state.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
-
-// Úrovně jsou za přepínačem `podhledy`, tady je zapnutý; bez něj to hlídá e2e podhledy.spec.ts.
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<typeof import('../../flags.ts')>()),
-  flag: () => true,
-}));
 
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
