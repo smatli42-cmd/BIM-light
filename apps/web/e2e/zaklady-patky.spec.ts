@@ -35,6 +35,18 @@ async function wheel(page: Page, x: number, y: number, steps: number) {
     await page.waitForTimeout(40);
   }
 }
+/** Přiblíží bod doprostřed okna tak, aby body tažení padly na celé pixely myši (krok tažení je 5 mm). */
+async function zoomTo(page: Page, x: number, y: number, scale = 0.28) {
+  const box = (await page.getByTestId('drawing-canvas').boundingBox())!;
+  const at = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+  await page.evaluate((k) => window.__bim!.setView(k, 0, 0), scale);
+  const p = await px(page, x, y);
+  await page.evaluate(([k, dx, dy]) => window.__bim!.setView(k, dx, dy), [
+    scale,
+    at.x - p.x,
+    at.y - p.y,
+  ] as const);
+}
 async function tool(page: Page, id: 'footing' | 'footingPad') {
   await page.getByTestId('pal-foundation').click();
   await page.getByTestId(`tool-${id}`).click();
@@ -162,7 +174,7 @@ test(`${N} / 5: tažení rohu patky na 600 = číslo při tažení = pole typu =
     expect(await parts()).toBe(was);
   };
   // Tažení rohu o 50 mm ven.
-  await wheel(page, P1.x, P1.y, -11);
+  await zoomTo(page, P1.x, P1.y);
   await clickAt(page, P1.x, P1.y);
   await expect(
     page.getByText(/Táhni roh pro rozměr\. Změna rozměru typu platí pro obě patky\./),
@@ -206,7 +218,7 @@ test(`${N} / 5: s Alt se změní jen tažená patka; bok pasu mění šířku a 
 }) => {
   await start(page);
   await openPlan(page);
-  await wheel(page, P2.x, P2.y, -11);
+  await zoomTo(page, P2.x, P2.y);
   await clickAt(page, P2.x, P2.y);
   await drag(page, [P2.x + 250, P2.y + 250], [P2.x + 350, P2.y + 350], 'Alt');
   const own = (await padsOf(page)).filter((f) => f.manual?.width === 700);
@@ -225,7 +237,7 @@ test(`${N} / 5: s Alt se změní jen tažená patka; bok pasu mění šířku a 
       return Math.max(...(q.footings.find((f) => f.id === x)?.parts.map((q) => q.width) ?? [0]));
     }, id);
   const w = (await width())!;
-  await wheel(page, -4200, 500, -11);
+  await zoomTo(page, -4200, 500, 0.1);
   await drag(page, [-4200 - w / 2, 500], [-4200 - w / 2 - 100, 500], 'Alt');
   await expect.poll(width).toBe(w + 200);
   await page.keyboard.press('Control+z');
