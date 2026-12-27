@@ -48,6 +48,9 @@ function replaced(c: Cabinet, n: Split, at: GridPath, i: number, count: 1 | 2, k
   return out;
 }
 
+/** Který z obou dílů při ubrání zůstane celý; chybí = Sloučit (obsah prvního, desky napříč se natáhnou). */
+type Keep = 'first' | 'second';
+
 /**
  * Sloučí díly a a b vedle sebe; vnořené dělení téhož směru přijde jen o svůj krajní díl. Je-li jeden z dílů dělený
  * napříč, natáhnou se jeho desky přes obě přihrádky; jsou-li dělené oba, sloučit nejde (null).
@@ -57,17 +60,19 @@ function joined(
   pair: readonly [SpaceNode, SpaceNode],
   paths: readonly [GridPath, GridPath],
   dir: string,
+  keep?: Keep,
 ): SpaceNode | null {
   const [a, b] = pair;
   if (!isPanel(a) && a.dir === dir) {
     const i = a.children.length - 1;
-    const kid = joined(c, [a.children[i] as SpaceNode, b], [[...paths[0], i], paths[1]], dir);
+    const kid = joined(c, [a.children[i] as SpaceNode, b], [[...paths[0], i], paths[1]], dir, keep);
     return kid && replaced(c, a as Split, paths[0], i, 1, kid);
   }
   if (!isPanel(b) && b.dir === dir) {
-    const kid = joined(c, [a, b.children[0] as SpaceNode], [paths[0], [...paths[1], 0]], dir);
+    const kid = joined(c, [a, b.children[0] as SpaceNode], [paths[0], [...paths[1], 0]], dir, keep);
     return kid && replaced(c, b as Split, paths[1], 0, 1, kid);
   }
+  if (keep) return keep === 'first' ? a : b;
   if (isPanel(b)) return a;
   return isPanel(a) ? b : null;
 }
@@ -100,17 +105,21 @@ export interface Joined {
 export function joinAtBar(c: Cabinet, board: Board): Joined | string {
   const at = barOfBoard(c, board.id);
   if (!at) return 'Sloučit jde jen přes příčku nebo pevnou polici';
-  const i = Number(/^bar:[^:]+:(\d+)/.exec(board.gen ?? '')?.[1] ?? 0);
-  const bar = `bar:${spaceKey(at.path)}:`;
+  return joinAt(c, at.path, Number(/^bar:[^:]+:(\d+)/.exec(board.gen ?? '')?.[1] ?? 0));
+}
+
+/** Skříň, ve které díly i a i + 1 dělení na `path` tvoří jeden; text = proč to nejde. */
+export function joinAt(c: Cabinet, path: GridPath, i: number, keep?: Keep): Joined | string {
+  const bar = `bar:${spaceKey(path)}:`;
   const before = unique(spacesOf(c));
-  const s = nodeAt(before, at.path) as Split;
+  const s = nodeAt(before, path) as Split;
   const sides = [
-    [...at.path, i],
-    [...at.path, i + 1],
+    [...path, i],
+    [...path, i + 1],
   ] as const;
-  const kid = joined(c, [nodeAt(before, sides[0]), nodeAt(before, sides[1])], sides, s.dir);
+  const kid = joined(c, [nodeAt(before, sides[0]), nodeAt(before, sides[1])], sides, s.dir, keep);
   if (!kid) return 'Na obou stranách jsou další desky napříč – nejdřív slouč přihrádky na jedné straně';
-  const after = replaceAt<CabinetSpace>(before, at.path, () => replaced(c, s, at.path, i, 2, kid));
+  const after = replaceAt<CabinetSpace>(before, path, () => replaced(c, s, path, i, 2, kid));
   const map = moves(before, after);
   const moved = (gen: string): string | null => {
     const m = GEN.exec(gen);

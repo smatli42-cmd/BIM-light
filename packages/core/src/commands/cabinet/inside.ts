@@ -94,7 +94,7 @@ export const cabinetEqualizeSpaces = defineCommand<{ cabinetId: Id; path: GridPa
 });
 
 /** Spotřebiče v přihrádkách po sloučení na svých místech; ze zaniklé přihrádky je nejdřív nutné kus odebrat. */
-function withSlots(m: Model, cabinetId: Id, moves: ReadonlyMap<string, GridPath>): Model {
+export function withSlots(m: Model, cabinetId: Id, moves: ReadonlyMap<string, GridPath>): Model {
   const items = { ...m.items };
   for (const it of Object.values(m.items)) {
     const slot = slotOf(it);

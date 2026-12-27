@@ -29,6 +29,7 @@ export { hasPlacedShelves } from './inside-shelves.ts';
 export { planInside, planJoin } from './inside-plan.ts';
 export { equalRoot } from './inside-equal.ts';
 export * from './inside-types.ts';
+export { placeOfPick, STEP_KINDS, STEP_NAMES, stepCount, stepPlaces, type StepKind } from './inside-step.ts';
 export * from './drawers.ts';
 export { frontSpacePath, overlayOf } from './fronts.ts';
 export * from './editor-pick.ts';

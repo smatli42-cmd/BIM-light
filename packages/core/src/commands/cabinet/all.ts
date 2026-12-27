@@ -63,6 +63,7 @@ import { cabinetCreateTable, cabinetSetTable } from './table.ts';
 import { cabinetAddTableLeg, cabinetSetTableLeg } from './table-legs.ts';
 import { cabinetCreateTop } from './top.ts';
 import { cabinetAddInside, cabinetEqualizeSpaces, cabinetJoinSpaces } from './inside.ts';
+import { cabinetStepInside } from './step-inside.ts';
 import { cabinetMergeSpace, cabinetSetSpace, cabinetSetSpaceSize, cabinetSplitSpace } from './spaces.ts';
 
 export const CABINET_COMMANDS = [
@@ -98,6 +99,7 @@ export const CABINET_COMMANDS = [
   cabinetAddInside,
   cabinetEqualizeSpaces,
   cabinetJoinSpaces,
+  cabinetStepInside,
   cabinetSetEditorCut,
   cabinetAddDim,
   cabinetDeleteDims,

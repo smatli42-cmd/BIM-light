@@ -1,5 +1,6 @@
 // AI scénář – levý panel nábytku, etapa 1 (docs/maketa-menu-nabytku.md): co jde v panelu obrázkem a klikem, jde stejně
 // jedním příkazem: cabinet.addInside, cabinet.equalizeSpaces, cabinet.joinSpaces, cabinet.setSpaceSize.
+// Rychlé skládání klikem na ikonu (pokyn uživatele 2026-12-27) = cabinet.stepInside.
 import { describe, expect, it } from 'vitest';
 import { must, room, start } from './scenario-helpers.ts';
 
@@ -48,6 +49,28 @@ describe(`AI scénář: ${P}`, () => {
     const before = count();
     c.ai.call('cabinet.joinSpaces', { cabinetId, boardId: dividers[1] });
     expect(count()).toBe(before - 1);
+  });
+
+  it('pokyn uživatele 2026-12-27 / rychlé skládání 9: krok za krokem jako klik na ikonu, ubrání zpět', () => {
+    const c = start();
+    const [left] = room(c);
+    const cabinetId = must(
+      c.ai.call<string[]>('cabinet.create', {
+        ...{ wallId: left, point: { x: 200, y: 1500 }, shelves: 0, doors: 0 },
+        ...{ width: 2000, height: 2200, depth: 600 },
+      })[0],
+    );
+    type Spaces = { spaces: { path: number[]; width: number; shelves: number }[] };
+    const spaces = () => c.ai.call<Spaces>('cabinet.spaces', { cabinetId }).spaces;
+    const step = (kind: string, more: Record<string, unknown> = {}) =>
+      c.ai.call('cabinet.stepInside', { cabinetId, kind, ...more });
+    for (let i = 0; i < 3; i++) step('divider');
+    expect(spaces().map((s) => s.path)).toEqual([[0], [1], [2], [3]]);
+    const widths = spaces().map((s) => s.width);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    step('shelf', { paths: [[0], [1]] });
+    step('divider', { remove: true });
+    expect(spaces().map((s) => s.shelves)).toEqual([1, 1, 0]);
   });
 
   it(`${E3}: háčky na bok, podpěra, výřez, kolečka a čalounění jedním příkazem jako klik v menu`, () => {
