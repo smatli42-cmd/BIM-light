@@ -33,12 +33,7 @@ export interface ProjectFiles {
    * jeho obsah; chyba `keep` přepsání zastaví. `current` = soubor otevřeného projektu: Chrome vybraný soubor
    * vyprázdní už při výběru, proto se jeho obsah čte předem. Obsah jiného vybraného souboru pak už zjistit nejde.
    */
-  saveAs(
-    suggestedName: string,
-    text: string,
-    keep: KeepOld,
-    current?: FileRef,
-  ): Promise<FileRef | null>;
+  saveAs(suggestedName: string, text: string, keep: KeepOld, current?: FileRef): Promise<FileRef | null>;
   /** Uloží zálohu vedle práce uživatele bez dotazu (v prohlížeči do Stažených souborů). */
   backup(name: string, text: string): Promise<void>;
   /** Zapamatuje si odkaz k projektu (Poslední projekty, Uložit po obnovení stránky). */

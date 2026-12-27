@@ -136,6 +136,8 @@ test(`${T}: odmítnuté povolení složky uložení nezastaví, ohlásí se jedn
   await page.getByTestId('settings-open').click();
   await page.getByTestId('settings-backups').click();
   await expect(page.getByTestId('backup-folder')).toHaveText('Zálohy BIM-light');
+  const field = await page.getByTestId('backup-count').boundingBox();
+  expect(field?.width).toBeLessThan(150);
   await page.getByTestId('backup-count').fill('1');
   await page.getByTestId('backup-count').press('Enter');
   await page.screenshot({ path: test.info().outputPath('nastaveni.png') });

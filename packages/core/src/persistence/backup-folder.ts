@@ -89,18 +89,28 @@ async function readIndex(dir: BackupDir): Promise<BackupIndex | undefined> {
 const writeIndex = (dir: BackupDir, index: BackupIndex) =>
   dir.write(BACKUP_LIST, JSON.stringify(index, null, 1));
 
-/** Podsložka projektu; stejně pojmenovaný cizí projekt nebo cizí složka = další v pořadí „Dům – zálohy (2)“. */
+/**
+ * Podsložka projektu. Hledá se mezi všemi podsložkami toho názvu („Dům – zálohy“, „Dům – zálohy (2)“…); cizí se
+ * nepoužije a nová dostane první volný název.
+ */
 async function projectDir(root: BackupDir, base: string, key: string) {
-  for (let n = 1; ; n++) {
-    const name = `${base}${DIR_SUFFIX}${n > 1 ? ` (${n})` : ''}`;
-    const dir = await root.dir(name);
-    if (!dir) return { name, index: undefined };
+  const there = new Map((await root.list()).dirs.map((d) => [d.toLowerCase(), d]));
+  let free: { name: string; dir?: BackupDir } | undefined;
+  for (let n = 1; n <= there.size + 1; n++) {
+    const wanted = `${base}${DIR_SUFFIX}${n > 1 ? ` (${n})` : ''}`;
+    const name = there.get(wanted.toLowerCase());
+    const dir = name === undefined ? undefined : await root.dir(name);
+    if (!dir) {
+      free ??= { name: wanted };
+      continue;
+    }
     const index = await readIndex(dir);
-    if (index?.project === key) return { name, dir, index };
+    if (index?.project === key) return { name: dir.name, dir, index };
     // Prázdná složka po nedokončeném založení je volná.
     const all = index ? undefined : await dir.list();
-    if (all && all.files.length + all.dirs.length === 0) return { name, dir, index: undefined };
+    if (all && all.files.length + all.dirs.length === 0) free ??= { name: dir.name, dir };
   }
+  return { name: free?.name ?? base + DIR_SUFFIX, dir: free?.dir, index: undefined };
 }
 
 /** Číslo zálohy „Dům.0012.bim“; jiný soubor = 0. */
@@ -153,6 +163,8 @@ export async function storeBackup(root: BackupDir, job: BackupJob): Promise<stri
     await writeIndex(dir, { format: LIST_FORMAT, project: job.key, files: [...files, entry] });
   } catch (e) {
     await dir.remove(file).catch(() => undefined);
+    // Nedopsaný seznam v nové podsložce by ji navždy označil za cizí.
+    if (!found.index) await dir.remove(BACKUP_LIST).catch(() => undefined);
     throw e;
   }
   return file;
@@ -162,13 +174,14 @@ export async function storeBackup(root: BackupDir, job: BackupJob): Promise<stri
 export async function pruneBackups(root: BackupDir, base: string, key: string, count: number): Promise<void> {
   const { dir, index } = await projectDir(root, base, key);
   if (!dir || !index || count < 1) return;
-  const extra = index.files.filter((f) => !f.original).slice(0, -count);
+  const there = new Set((await dir.list()).files);
+  const extra = index.files.filter((f) => !f.original && there.has(f.file)).slice(0, -count);
   if (extra.length === 0) return;
   const gone = new Set<string>();
   for (const f of extra) {
     const text = await dir.read(f.file);
-    if (text !== undefined && textStamp(text) !== f.stamp) continue;
-    if (text !== undefined) await dir.remove(f.file);
+    if (text === undefined || textStamp(text) !== f.stamp) continue;
+    await dir.remove(f.file);
     gone.add(f.file);
   }
   if (gone.size) await writeIndex(dir, { ...index, files: index.files.filter((f) => !gone.has(f.file)) });

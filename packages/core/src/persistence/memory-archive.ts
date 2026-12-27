@@ -150,7 +150,11 @@ export class MemoryDir implements BackupDir {
     return this.files.get(file);
   }
   async write(file: string, text: string) {
-    if (this.failWrite?.(file)) throw new Error('disk je plný');
+    if (this.failWrite?.(file)) {
+      // Jako prohlížeč: soubor se založí prázdný a teprve pak se zapisuje.
+      if (!this.files.has(file)) this.files.set(file, '');
+      throw new Error('disk je plný');
+    }
     this.log.push(`zápis ${file}`);
     this.files.set(file, text);
   }

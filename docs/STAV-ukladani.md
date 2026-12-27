@@ -123,6 +123,9 @@ Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy něko
 
 ## Otevřené
 
+- **Riziko:** ruční kopie souboru se **stejným názvem** v jiné složce má stejné GlobalId a prohlížeč cestu neprozradí,
+  takže ji program bere jako týž projekt (už dnes u verzí v prohlížeči). Obě pak sdílejí i řadu záloh a jejich počet.
+  Varianta s jiným názvem je v pořádku.
 - Desktop (Tauri): složka záloh přes rozhraní z bodu 35, automatická záloha v intervalu (výchozí 10 min,
   posledních 20), datované verze jako soubory vedle projektu.
 - Trvalý přístup k souboru po obnovení stránky: Chrome se při prvním Ctrl+S zeptá na povolení zápisu (odkaz na soubor

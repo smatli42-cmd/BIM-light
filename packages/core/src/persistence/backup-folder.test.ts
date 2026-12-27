@@ -82,7 +82,9 @@ describe(T, () => {
     await a.saves(6);
     const dir = root.dirs.get('Dům – zálohy');
     expect(numbered(dir)).toEqual(['Dům.0003.bim', 'Dům.0004.bim', 'Dům.0005.bim']);
-    expect(root.log.indexOf('smazat Dům.0001.bim')).toBeGreaterThan(root.log.lastIndexOf('zápis Dům.0004.bim'));
+    expect(root.log.indexOf('smazat Dům.0001.bim')).toBeGreaterThan(
+      root.log.lastIndexOf('zápis Dům.0004.bim'),
+    );
     expect(root.log[root.log.indexOf('smazat Dům.0001.bim') - 1]).toBe(`zápis ${FILE}`);
     backups.keep = 1;
     expect(numbered(dir)).toHaveLength(3);
@@ -136,6 +138,47 @@ describe('STAV-ukladani 28 / mažou se jen vlastní zálohy', () => {
       expect(numbered(root.dirs.get(name))).toEqual(['Dům.0001.bim']);
       expect((await listBackups(root, q.key)).map((x) => x.dir)).toEqual([name]);
     }
+  });
+});
+
+describe('STAV-ukladani 28 / podsložka po chybě a po ručním mazání', () => {
+  const T5 = 'STAV-ukladani 28';
+
+  it(`${T5}: nepovedené založení seznamu nezabere podsložku, další záloha jde do ní`, async () => {
+    const { root, project } = setup();
+    const a = project();
+    root.failWrite = (f) => f === BACKUP_LIST;
+    await a.saves(2);
+    const dir = root.dirs.get('Dům – zálohy')!;
+    root.failWrite = dir.failWrite = undefined;
+    a.change('3');
+    await a.save();
+    expect([...root.dirs.keys()]).toEqual(['Dům – zálohy']);
+    expect(numbered(dir)).toEqual(['Dům.0001.bim']);
+  });
+
+  it(`${T5}: ručně smazané zálohy se do počtu neberou, starší kvůli nim nezmizí`, async () => {
+    const { root, project } = setup(3);
+    const a = project();
+    await a.saves(4);
+    const dir = root.dirs.get('Dům – zálohy')!;
+    dir.files.delete('Dům.0002.bim');
+    dir.files.delete('Dům.0003.bim');
+    a.change('5');
+    await a.save();
+    expect(numbered(dir)).toEqual(['Dům.0001.bim', 'Dům.0004.bim']);
+  });
+
+  it(`${T5}: projekt v podsložce (2) v ní zůstane, i když první podsložka zmizí`, async () => {
+    const { root, project } = setup();
+    (await root.makeDir('Dům – zálohy')).files.set('faktura.txt', 'x');
+    const a = project();
+    await a.saves(2);
+    root.dirs.delete('Dům – zálohy');
+    a.change('3');
+    await a.save();
+    expect([...root.dirs.keys()]).toEqual(['Dům – zálohy (2)']);
+    expect(numbered(root.dirs.get('Dům – zálohy (2)'))).toHaveLength(2);
   });
 });
 

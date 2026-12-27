@@ -53,7 +53,8 @@
   flex: 1;
   min-width: 0;
 }
-.panel .backup-row input[type='number'] {
-  width: 7rem;
+.dialog.panel label.backup-row > input[type='number'] {
+  width: 8rem;
+  min-width: 0;
   flex: none;
 }
