@@ -124,7 +124,7 @@ function FrameGroup({ s, sh, k = 'okr' }: Part) {
           ))}
         </select>
       </Row>
-      <Row label="Čára rámečku">
+      <Row label="Rámeček">
         <input
           type="checkbox"
           data-testid="sheet-frame-visible"

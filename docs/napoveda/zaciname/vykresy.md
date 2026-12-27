@@ -77,7 +77,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   výběru: zleva doprava celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. **Shift+Z** (nebo
   🔒 Zamčeno v info boxu) prvek zamkne – kóta ani tah ho pak neposune; obrys razítka je zamčený sám. Tahem za
   obrys posuneš **celé razítko** od rohu rámečku (také pole *Od rohu* v panelu razítka). V panelu výkresu
-  **Rámeček** nastaví okraje zvlášť, pero čáry rámečku a ořez listu; **Čára rámečku** ji vypne (okraje platí dál).
+  **Rámeček** nastaví okraje zvlášť, pero čáry rámečku a ořez listu; zaškrtávátko **Rámeček** ji vypne (okraje platí dál).
 - **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
