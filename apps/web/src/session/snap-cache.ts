@@ -17,6 +17,9 @@ import {
   type WallGeometry,
   cursorStep,
   footingSnapOutlines,
+  furnitureSnap,
+  type SnapFurniture,
+  type View,
   ROUND_STEP,
 } from '@bim-light/core';
 import { traceSnapId } from './screen.ts';
@@ -61,6 +64,18 @@ export class SnapCache {
     }
     return this.last.data;
   }
+
+  private pieces: { model: Model; view: View; key: string; list: SnapFurniture[] } | null = null;
+
+  /** Nábytek viditelný v pohledu; přepočítá se po změně modelu, pohledu nebo vyloučených prvků. */
+  furniture(model: Model, view: View, exclude?: ReadonlySet<Id>): SnapFurniture[] {
+    const key = exclude ? [...exclude].sort().join(',') : '';
+    const p = this.pieces;
+    if (p && p.model === model && p.view === view && p.key === key) return p.list;
+    const list = furnitureSnap(model, view, exclude);
+    this.pieces = { model, view, key, list };
+    return list;
+  }
 }
 
 /** Základy chytají, kde jsou vidět: v jejich půdorysu a při kreslení základů (tam jsou čárkovaně). */
@@ -83,6 +98,7 @@ export function snapPoint(
   const c = cache.get(s.model, s.storeyId, o.exclude, traceSnapId(s), snapsFootings(s));
   const r = resolveSnap(c.geoms, raw, {
     ...c.options,
+    furniture: cache.furniture(s.model, s.view, o.exclude),
     ...gridOptions(s, tolerance),
     ...o,
     // Ortho F8 obrací Shift (AutoCAD), polární úhly F10 (ED2).

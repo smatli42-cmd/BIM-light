@@ -18,7 +18,7 @@ import type { SnapCandidate, SnapCandidateKind } from './types.ts';
 
 /** Obrys, ke kterému se dá přichytit: deska nebo otvor v desce. */
 export interface SnapOutline {
-  readonly outline: 'slab' | 'slabOpening' | 'roof' | 'beam' | 'footing';
+  readonly outline: 'slab' | 'slabOpening' | 'roof' | 'beam' | 'footing' | 'furniture';
   readonly ownerId: Id;
   readonly points: readonly Vec2[];
   /** Osa trámu nebo pasu (K3): popisky „konec osy“, „osa trámu“, „průsečík os“. */

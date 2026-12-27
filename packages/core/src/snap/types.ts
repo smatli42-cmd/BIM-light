@@ -5,6 +5,7 @@ import type { SnapKind } from '../rules/cross-rules.ts';
 import type { WallFace } from '../wall/types.ts';
 import type { SnapOutline } from './outline-snap.ts';
 import type { SnapTrace } from './trace-snap.ts';
+import type { SnapFurniture } from './furniture-snap.ts';
 import type { SnapDraft } from './draft-snap.ts';
 import type { OsnapMode } from './osnap.ts';
 
@@ -58,6 +59,8 @@ export interface SnapOptions {
   readonly exclude?: ReadonlySet<Id>;
   /** Obrysy desek a otvorů v deskách, ke kterým se přichytává (hrany, rohy, průsečíky). */
   readonly outlines?: readonly SnapOutline[];
+  /** Nábytek viditelný v pohledu (furniture-snap.ts): rohy, středy, hrany; bez pomocných čar z rohů. */
+  readonly furniture?: readonly SnapFurniture[];
   /** Úhlový krok polárního sledování ve stupních (výchozí 45°; přesun a kopie 15°). */
   readonly angleStep?: number;
   /** Polární úhly vypnuté (F10, ED2): bez kroků úhlu, jen ortho (Shift / F8). Chybí = zapnuté. */

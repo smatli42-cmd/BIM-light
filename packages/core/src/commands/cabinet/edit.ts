@@ -17,6 +17,7 @@ import { marked } from '../../furniture/marks.ts';
 import { withoutMark } from '../../furniture/type-marks.ts';
 import { checkedFurnitureMark } from '../furniture/marks.ts';
 import { facesProblem, withNotes } from './front-grid.ts';
+import { depthFromWall } from './keep-back.ts';
 import { plinthFindings } from '../../furniture-assembly/plinth-legs.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -102,6 +103,7 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
     'co chybí, zůstane z posledního použití. Dílce se přestaví; přihrádky zůstanou (počet polic, dvířka ' +
     'nebo závěs je nahradí jednou přihrádkou), ručně upravené (zamčené) a ruční dílce zůstanou, jak jsou. ' +
     'thickness = tloušťka desek korpusu a polic, back = záda ano / ne (úvodní formulář nové skříně); ' +
+    'Kus stojící zády u stěny drží při změně hloubky záda, posune se čelo; volně stojící drží čelo. ' +
     'fillers = dolištování vlevo / vpravo / nahoře (mm, automaticky cabinet.fitFillers).',
   group: GROUP,
   params: S.object(
@@ -147,7 +149,8 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
       cabinetSlidingProblem({ ...c, corpus });
     if (why) fail('invalid', why);
     // Stará tloušťka desek pro zamčené dílce (follow.ts – police drží vazbu k boku).
-    const next = putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles));
+    const sized = putCabinet(model, rebuildCabinet(c, corpus, spaces, was.roles));
+    const next = p.depth === undefined ? sized : depthFromWall(model, sized, cabinetId);
     const notes = [
       ...(c.fronts ? (withNotes(next, cabinetId).notes ?? []) : []),
       ...plinthFindings(next, cabinetOf(next, cabinetId)).map((x) => x.message),

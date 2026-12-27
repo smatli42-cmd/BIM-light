@@ -18,7 +18,7 @@ const INSIDE = 60;
 const FREE_HEIGHT = 2600;
 
 /** Vzdálenost líce stěny od zad kusu a výška stěny; null = za kusem rovnoběžná stěna není. */
-function wallBehind(m: Model, c: Cabinet): { gap: number; height: number } | null {
+export function wallBehind(m: Model, c: Cabinet): { gap: number; height: number } | null {
   const [f, k] = [cabinetFrame(m, c), cabinetBox(c)];
   const back = toPlan(f, k.x + k.dx / 2, k.y + k.dy);
   const floor = m.storeys[c.storeyId]?.elevation ?? 0;

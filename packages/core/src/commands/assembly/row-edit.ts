@@ -1,5 +1,6 @@
 // Řada kusů sestavy (maketa-menu-nabytku, etapa 6 – skupina Kusy): nová skříňka do řady, výměna kusu se sousedem a míry
 // celé sestavy. Vše jeden krok Zpět; pracovní deska a společné díly jdou s kusy.
+import { withBackKept } from '../cabinet/keep-back.ts';
 import { cabinetBox, cabinetFrame, toPlan } from '../../cabinet/frame.ts';
 import { CABINET_TEMPLATES } from '../../cabinet/templates.ts';
 import type { Cabinet } from '../../cabinet/types.ts';
@@ -11,7 +12,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { cabinetSetCorpus } from '../cabinet/edit.ts';
 import { cabinetCreateFromTemplate } from '../cabinet/kit.ts';
-import { cabinetOf, putCabinet } from '../cabinet/shared.ts';
+import { cabinetOf } from '../cabinet/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { carryCorners } from '../../worktop/corner-points.ts';
@@ -190,12 +191,8 @@ function resized(
   p: { width?: number; depth?: number; height?: number },
   ctx: CommandContext,
 ) {
-  const was = cabinetOf(m, id);
   const next = cabinetSetCorpus.run(m, { cabinetId: id, ...p }, ctx).model;
-  if (p.depth === undefined) return next;
-  const [a, b] = [cabinetBox(was), cabinetBox(cabinetOf(next, id))];
-  const f = cabinetFrame(m, was);
-  return putCabinet(next, { ...cabinetOf(next, id), position: toPlan(f, 0, a.y + a.dy - b.y - b.dy) });
+  return p.depth === undefined ? next : withBackKept(m, next, id);
 }
 
 /** Rozdíl délky dostane poslední skříňka; horní řada, která končí stejně, se změní s ní. */

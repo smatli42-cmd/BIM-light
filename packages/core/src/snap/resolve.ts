@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
 import { freePoint, snapAngle } from './angle.ts';
 import { candidate, outlineCorners, snapCandidates } from './candidates.ts';
+import { furnitureCandidates, furnitureNear } from './furniture-snap.ts';
 import { outlineCandidates, outlineEdges, outlinePoints, snapOutlines } from './outline-snap.ts';
 import type { RayPath } from './face-snap.ts';
 import type { SnapCandidate, SnapOptions, SnapResult } from './types.ts';
@@ -37,6 +38,7 @@ function extraCandidates(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptio
     : [];
   return [
     ...outlineCandidates(outlines, geoms, raw, o.tolerance, from),
+    ...furnitureCandidates(o.furniture ?? [], geoms, raw, o.tolerance, from),
     ...grips,
     ...(o.trace ? traceCandidates(o.trace, raw, o.tolerance, from) : []),
     ...draftCandidates(o.drafts ?? [], geoms, outlines, raw, o.tolerance, from),
@@ -62,8 +64,13 @@ function rayPaths(drafts: readonly SnapDraft[], outlines: readonly SnapOutline[]
 }
 
 /** Přichytí bod; `geoms` lze předat předpočítané (výkon při pohybu myši). */
-export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): SnapResult {
-  if (o.disabled) return { point: raw, snap: null, guides: [] };
+export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, given: SnapOptions): SnapResult {
+  if (given.disabled) return { point: raw, snap: null, guides: [] };
+  const furniture = furnitureNear(given.furniture ?? [], raw, given.tolerance);
+  return resolved(geoms, raw, { ...given, furniture });
+}
+
+function resolved(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): SnapResult {
   const from = o.from ?? null;
   const outlines = o.outlines ?? [];
   const ray = {
@@ -71,7 +78,10 @@ export function resolveSnap(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOp
     orthoOnly: o.orthoOnly ?? false,
     step: o.angleStep,
     edgeDirs: o.edgeDirs,
-    paths: from && !o.noObjects ? rayPaths(o.drafts ?? [], outlines) : [],
+    paths:
+      from && !o.noObjects
+        ? rayPaths(o.drafts ?? [], [...outlines, ...(o.furniture ?? []).map((f) => f.outline)])
+        : [],
   };
   // F3 vypnutý (ED2): bez bodů prvků; ortho, polární úhly, krok rastru a zaokrouhlení platí dál.
   const list = o.noObjects

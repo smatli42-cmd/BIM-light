@@ -12,6 +12,7 @@ import {
 } from '../../cabinet/kit.ts';
 import { seatFoam } from '../../cabinet/kit-state.ts';
 import { againstWall } from '../../cabinet/place.ts';
+import { depthFromWall } from './keep-back.ts';
 import { spacesOf } from '../../cabinet/spaces.ts';
 import { stretchFits, stretchPiece } from '../../cabinet/stretch-parts.ts';
 import { CABINET_TEMPLATES, cabinetTemplate, type CabinetTemplate } from '../../cabinet/templates.ts';
@@ -175,7 +176,7 @@ export const cabinetSetKit = defineCommand<KitIn & { cabinetId: Id }>({
     'Změní míry lavice (width, depth, seatHeight, backrest, height = horní hrana opěráku, storage), recepčního pultu ' +
     '(width, depth, workHeight, ledgeHeight, ledgeDepth) nebo kusu z volných dílců – police na konzolích, volná deska ' +
     'na podpěrách (width, depth, height; hrany za středem se posunou). Skříňka, sedák, opěrák i desky se přepočtou ' +
-    'společně, ručně upravený (zamčený) dílec zůstane. Dnešní míry ukáže dotaz cabinet.kit.',
+    'společně, ručně upravený (zamčený) dílec se natáhne s nimi; kus zády u stěny drží při změně hloubky záda. Dnešní míry ukáže dotaz cabinet.kit.',
   group: GROUP,
   params: S.object({ cabinetId: S.id, ...FIELDS }, ['cabinetId']),
   examples: [
@@ -183,7 +184,9 @@ export const cabinetSetKit = defineCommand<KitIn & { cabinetId: Id }>({
     { cabinetId: '<id pultu>', workHeight: 740, ledgeHeight: 1150 },
   ],
   run(model, { cabinetId, ...p }, ctx) {
-    return { model: isSized(p) ? resized(model, cabinetId, p, ctx) : model };
+    if (!isSized(p)) return { model };
+    const next = resized(model, cabinetId, p, ctx);
+    return { model: p.depth === undefined ? next : depthFromWall(model, next, cabinetId) };
   },
 });
 
