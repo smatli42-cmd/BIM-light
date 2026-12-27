@@ -1,6 +1,7 @@
 // Bezpečné čtení a zápis uloženého nastavení rozhraní (základ 35a). Jediné místo, které sahá na localStorage.
 // Hodnota se ukládá jako obálka { v: verze, data }; při čtení se ověří verze a tvar. Cokoli divného se
 // zahodí (zaloguje) a vrátí se výchozí hodnota – start aplikace kvůli uloženým datům nikdy nespadne.
+import { channelStore } from './channel.ts';
 
 /** Část rozhraní Storage, kterou potřebujeme (v testech stačí obyčejná mapa). */
 export interface KeyValueStore {
@@ -38,10 +39,10 @@ export function isStoredSafeMode(): boolean {
   return safeMode;
 }
 
-/** localStorage, nebo undefined, když není (soukromé okno, Node, zakázané úložiště). */
+/** localStorage (pracovní verze má vlastní klíče, channel.ts), nebo undefined, když není (soukromé okno, Node, zakázané úložiště). */
 export function browserStore(): KeyValueStore | undefined {
   try {
-    return typeof localStorage === 'undefined' ? undefined : localStorage;
+    return typeof localStorage === 'undefined' ? undefined : channelStore(localStorage);
   } catch {
     return undefined;
   }

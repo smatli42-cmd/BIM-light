@@ -1,6 +1,7 @@
 export * from './platform.ts';
 export * from './memory-platform.ts';
 export * from './migrate.ts';
+export * from './releases.ts';
 export * from './project-file.ts';
 export * from './archive.ts';
 export * from './project-files.ts';

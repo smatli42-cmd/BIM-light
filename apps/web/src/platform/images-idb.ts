@@ -1,8 +1,9 @@
 // Letecké snímky v prohlížeči vedle verzí projektu (persistence/archive-images.ts). Samostatná databáze: náhled
 // a hotový web sdílejí jednu doménu, a kdyby náhled zvedl verzi databáze projektů, hotový web by ji neotevřel.
 import { QuotaError, type ArchiveImages } from '@bim-light/core';
+import { storageName } from './channel.ts';
 
-const DB = 'bim-light-snimky';
+const DB = storageName('bim-light-snimky');
 const STORE = 'snimky';
 
 const result = <T>(req: IDBRequest<T>) =>

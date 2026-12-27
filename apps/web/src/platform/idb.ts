@@ -1,7 +1,8 @@
 // Tenká obálka IndexedDB s Promise (základ 13: jen platforma sahá na API prohlížeče). Databáze projektů je
 // oddělená od nastavení rozhraní (localStorage), takže Obnovit rozhraní projekty nikdy nesmaže (sekce 17a).
+import { storageName } from './channel.ts';
 
-export const DB_NAME = 'bim-light-projekty';
+export const DB_NAME = storageName('bim-light-projekty');
 /** 2 = úložiště šablon projektu (SP3); upgrade jen přidává, projekty zůstanou. */
 const DB_VERSION = 2;
 export const STORES = {

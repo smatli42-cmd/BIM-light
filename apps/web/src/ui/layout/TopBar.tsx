@@ -24,7 +24,7 @@ import { ProjectMenu } from '../project/ProjectMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { useSession } from '../use-session.ts';
-import { DevLink, projectHint } from './top-bar-parts.tsx';
+import { DevLink, projectHint, ReleaseMark } from './top-bar-parts.tsx';
 
 /** Nová sada = kopie té, ve které se pracuje (příkaz style.create), a hned se do ní přepne. */
 function newSet(s: Session) {
@@ -217,6 +217,7 @@ export function TopBar({ s }: { s: Session }) {
       <span data-testid="core-name" hidden>
         {CORE_NAME}
       </span>
+      <ReleaseMark />
       <ProjectMenu s={s} />
       <span class="project" data-testid="project-title" title={projectHint(s)}>
         {projectTitle(s)}

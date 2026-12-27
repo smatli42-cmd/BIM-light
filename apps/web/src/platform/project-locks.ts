@@ -1,8 +1,9 @@
 // Projekt otevřený v této kartě (RD-26): zámek prohlížeče (Web Locks) na klíč projektu. Druhá karta ho nedostane
 // a otevře projekt jako kopii, takže si karty nepřepíšou verze ani soubor. Zámek zmizí sám se zavřením nebo
 // pádem karty. Prohlížeč bez zámků se chová jako dřív (všechno volné).
+import { storageName } from './channel.ts';
 
-const lockName = (key: string) => `bim-light-projekt:${key}`;
+const lockName = (key: string) => storageName(`bim-light-projekt:${key}`);
 const locks = () => (typeof navigator === 'undefined' ? undefined : navigator.locks);
 
 /** Zámky této karty: klíč projektu → uvolnění. */

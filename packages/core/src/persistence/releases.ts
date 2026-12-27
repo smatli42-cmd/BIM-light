@@ -1,0 +1,23 @@
+// Vydané pracovní verze (docs/postup-ci-prepinace.md 8) – jediné místo s číslem formátu vydání. Prázdný seznam =
+// vývojová fáze, převody se nevynucují. Od vydání 1 musí každá další verze otevřít soubory všech vydání beze
+// ztráty (tools/vydani-prevody.test.mjs, vzory tools/vzory/vydani-<číslo>/). Seznam doplňuje `npm run vydani`.
+
+export interface Release {
+  readonly number: number;
+  /** Den vydání (RRRR-MM-DD). */
+  readonly date: string;
+  /** Formát projektu (SCHEMA_VERSION) a balíčku zobrazení (DISPLAY_SCHEMA_VERSION) ve vydání. */
+  readonly schema: number;
+  readonly display: number;
+}
+
+/** Od nejstaršího vydání. */
+export const RELEASES: readonly Release[] = [];
+
+/** Označení pracovní verze v programu: „Pracovní verze 1 · 30. 12. 2026“. */
+export function releaseLabel(releases: readonly Release[] = RELEASES): string {
+  const last = releases.at(-1);
+  if (!last) return 'Pracovní verze (nevydaná)';
+  const [y, m, d] = last.date.split('-').map(Number);
+  return `Pracovní verze ${last.number} · ${d}. ${m}. ${y}`;
+}

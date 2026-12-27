@@ -1,4 +1,6 @@
 // Části horní lišty (revize rozhraní R2, TopBar): propiska názvu projektu a odkaz v nabídce.
+import { releaseLabel } from '@bim-light/core';
+import { BUILD, CHANNEL } from '../../platform/channel.ts';
 import type { Session } from '../../session/session.ts';
 import { projectState } from '../../session/project.ts';
 
@@ -32,5 +34,19 @@ export function DevLink(p: {
       <span class="menu-key" />
       <span class="menu-sub">›</span>
     </a>
+  );
+}
+
+/** Trvalé označení pracovní verze a jejího vydání vedle názvu programu; ve vývojové verzi nic. */
+export function ReleaseMark() {
+  if (!CHANNEL) return null;
+  return (
+    <span
+      class="muted"
+      data-testid="release-mark"
+      title={`Verze pro skutečnou práci. Projekty a nastavení má oddělené od vývojové verze.${BUILD && ` Sestavení ${BUILD}.`}`}
+    >
+      {releaseLabel()}
+    </span>
   );
 }
