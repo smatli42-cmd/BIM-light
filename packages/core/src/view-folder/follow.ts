@@ -27,14 +27,18 @@ const HOME: Partial<Record<ViewSort, string>> = {
 
 const PARTS = [...Object.values(VIEW_PARTS), 'viewFolders'] as const;
 
-export function followViewFolders(b: Model, m: Model, newId: () => Id): Model {
+export function followViewFolders(b: Model, m: Model, newId: () => Id, unfiled: readonly Id[] = []): Model {
   if (PARTS.every((p) => b[p] === m[p])) return m;
   const list = viewsInList(m);
   const keys = new Set(list.map(viewRefKey));
   const before = new Set(viewsInList(b).map(viewRefKey));
   const kept = keepInFolders(m, (key) => keys.has(key));
   const fresh = list.filter(
-    (r) => !before.has(viewRefKey(r)) && HOME[viewSortOf(m, r)] && !viewFolderOf(kept, r),
+    (r) =>
+      !before.has(viewRefKey(r)) &&
+      !unfiled.includes(r.id) &&
+      HOME[viewSortOf(m, r)] &&
+      !viewFolderOf(kept, r),
   );
   const old = list.filter((r) => before.has(viewRefKey(r)));
   return fresh.reduce((out, r) => file(out, r, old, newId), kept);
@@ -52,6 +56,8 @@ function file(m: Model, r: ViewRef, old: readonly ViewRef[], newId: () => Id): M
     const last = same.items.filter((x) => pieceOfView(m, x) === piece).at(-1);
     return moveToFolder(m, same.id, [r], last && same.items.indexOf(last) + 1);
   }
+  // Ostatní pohledy téhož kusu uživatel nechal bez složky.
+  if (piece && old.some((x) => pieceOfView(m, x) === piece)) return m;
   if (like?.n) return moveToFolder(m, like.f.id, [r]);
   // Uživatel nechává tento druh bez složky.
   if (old.some((x) => viewSortOf(m, x) === sort && !viewFolderOf(m, x))) return m;

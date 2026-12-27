@@ -8,6 +8,8 @@ export interface CommandContext {
   readonly newId: IdGenerator;
   /** Do které varianty příkaz zapisuje (základ 6). */
   readonly variant: VariantRef;
+  /** Pro navázané přepočty: `CommandResult.unfiled` právě provedeného příkazu. */
+  readonly unfiled?: readonly Id[];
 }
 
 export type CommandErrorCode =
@@ -26,6 +28,8 @@ export interface CommandResult {
   readonly created?: readonly Id[];
   /** Upozornění příkazu (zobrazí se jako hlášky po provedení, spolu s upozorněními přepočtů). */
   readonly notes?: readonly string[];
+  /** Kopie pohledů, které zůstanou v Pohledech bez složky jako jejich původní (view-folder/edit.ts). */
+  readonly unfiled?: readonly Id[];
   /** Pojmenované výstupy pro AI (např. boardId nového dílce); most je přidá k odpovědi zápisu. */
   readonly output?: Readonly<Record<string, unknown>>;
 }

@@ -3,7 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { uniqueName } from '../model/unique-name.ts';
-import { orderedViewFolders, viewFolderOf, viewRefKey } from './folders.ts';
+import { orderedViewFolders, viewFolderOf, viewRefKey, viewsInList } from './folders.ts';
 import type { ViewFolder, ViewRef } from './types.ts';
 
 export const putViewFolder = (m: Model, f: ViewFolder): Model => ({
@@ -32,11 +32,18 @@ export function moveToFolder(m: Model, folderId: Id | null, refs: readonly ViewR
   return putViewFolder(out, { ...f, items });
 }
 
-/** Kopie pohledu hned pod původní, když je původní ve složce. */
-export function fileBeside(m: Model, source: ViewRef, copy: ViewRef): Model {
+/**
+ * Kopie pohledu hned pod původní. Je-li původní v Pohledech bez složky, zůstane bez ní i kopie (`unfiled` ve
+ * výsledku příkazu, jinak by ji followViewFolders zařadil jako nový pohled).
+ */
+export function fileBeside(m: Model, source: ViewRef, copy: Id): { model: Model; unfiled?: Id[] } {
   const f = viewFolderOf(m, source);
-  if (!f) return m;
-  return moveToFolder(m, f.id, [copy], f.items.findIndex((r) => r.id === source.id) + 1);
+  if (f) {
+    const at = f.items.findIndex((r) => r.id === source.id) + 1;
+    return { model: moveToFolder(m, f.id, [{ kind: source.kind, id: copy }], at) };
+  }
+  const listed = viewsInList(m).some((r) => r.id === source.id);
+  return { model: m, ...(listed && { unfiled: [copy] }) };
 }
 
 /** Nová složka na konci seznamu. */

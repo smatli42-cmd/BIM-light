@@ -36,8 +36,10 @@ export const viewSave = defineCommand<{ viewId: Id; name?: string }>({
     const base = src.saved ? src.name.replace(/ \(\d+\)$/, '') : `Půdorys ${storey.name}`;
     const name = p.name?.trim() || freeViewName(model, base);
     const view: View = { ...src, ...settingsOf(src), id: ctx.newId(), name, saved: true };
-    const m = fileBeside(putView(model, view), { kind: 'view', id: src.id }, { kind: 'view', id: view.id });
-    return { model: m, created: [view.id] };
+    return {
+      ...fileBeside(putView(model, view), { kind: 'view', id: src.id }, view.id),
+      created: [view.id],
+    };
   },
 });
 

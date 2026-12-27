@@ -108,5 +108,5 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
   // Složky Pohledů nakonec: pohledy už jsou všechny založené, nebo smazané.
   const drawn = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
-  return followViewFolders(b, pruneLabelOffsets(followLabels(cut, drawn)), id);
+  return followViewFolders(b, pruneLabelOffsets(followLabels(cut, drawn)), id, ctx.unfiled);
 }

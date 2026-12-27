@@ -9,12 +9,10 @@ import { defineCommand, fail } from '../types.ts';
 import { roomElevationDuplicate } from '../room-elevation/duplicate.ts';
 import { sectionDuplicate } from '../section/duplicate.ts';
 import { viewSave } from '../view/saved.ts';
-import type { CommandContext } from '../types.ts';
+import type { CommandContext, CommandResult } from '../types.ts';
 import { view3dCreate } from '../view-3d/create.ts';
 import { putView3d, view3dOf } from '../view-3d/view-3d.ts';
 import { pieceViewRows, setInViews } from '../../piece-drawing/in-views.ts';
-import { fileBeside } from '../../view-folder/edit.ts';
-import type { ViewRef } from '../../view-folder/types.ts';
 import { pieceDrawingOf } from '../piece-drawing/shared.ts';
 import { saveStorey } from './place.ts';
 
@@ -22,7 +20,6 @@ type MarkKind = 'section' | 'roomElevation' | 'view3d' | 'pieceDrawing';
 type Kind = 'storey' | 'view' | MarkKind;
 const MARK_KINDS: readonly MarkKind[] = ['section', 'roomElevation', 'view3d', 'pieceDrawing'];
 const KINDS: readonly Kind[] = ['storey', 'view', ...MARK_KINDS];
-type Out = { model: Model; created?: Id[] };
 
 /** Zařadí místo mezi Pohledy (`inViews`), nebo ho odebere. */
 export function markInViews(m: Model, kind: MarkKind, id: Id, on: boolean): Model {
@@ -37,31 +34,22 @@ export function markInViews(m: Model, kind: MarkKind, id: Id, on: boolean): Mode
   return { ...m, roomElevations: { ...m.roomElevations, [id]: { ...e, inViews: on } } };
 }
 
-/** Kopie téhož druhu (Revit Duplicate View); řez a výkres místnosti se rovnou zařadí mezi Pohledy. */
+/** Kopie téhož druhu (Revit Duplicate View) zařazená mezi Pohledy; místo ve složce určil příkaz kopie. */
 function copyInto(
   m: Model,
   kind: Exclude<Kind, 'storey' | 'pieceDrawing'>,
   id: Id,
   ctx: CommandContext,
-): Out {
-  if (kind === 'view') return viewSave.run(m, { viewId: id }, ctx) as Out;
-  if (kind === 'view3d') {
-    const r = view3dCreate.run(m, { fromViewId: id }, ctx) as Out;
-    return beside(r, { kind, id });
-  }
-  const r = (
-    kind === 'section'
-      ? sectionDuplicate.run(m, { sectionId: id }, ctx)
-      : roomElevationDuplicate.run(m, { roomElevationId: id }, ctx)
-  ) as Out;
-  return beside(r, { kind, id });
-}
-
-/** Kopie mezi Pohledy, ve složce hned pod původním. */
-function beside(r: Out, source: ViewRef & { readonly kind: 'section' | 'roomElevation' | 'view3d' }): Out {
+): CommandResult {
+  if (kind === 'view') return viewSave.run(m, { viewId: id }, ctx);
+  const r =
+    kind === 'view3d'
+      ? view3dCreate.run(m, { fromViewId: id }, ctx)
+      : kind === 'section'
+        ? sectionDuplicate.run(m, { sectionId: id }, ctx)
+        : roomElevationDuplicate.run(m, { roomElevationId: id }, ctx);
   const copy = r.created?.[0] ?? fail('invalid', 'Kopie nevznikla');
-  const m = markInViews(r.model, source.kind, copy, true);
-  return { model: fileBeside(m, source, { kind: source.kind, id: copy }), created: [copy] };
+  return { ...r, model: markInViews(r.model, kind, copy, true) };
 }
 
 export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; copy?: boolean }>({
@@ -88,7 +76,7 @@ export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; 
     { source: { kind: 'roomElevation', id: 'ROOM_ELEVATION_ID' } },
     { source: { kind: 'pieceDrawing', id: 'DRAWING_ID' } },
   ],
-  run(model, p, ctx): Out {
+  run(model, p, ctx): CommandResult {
     const { kind, id } = p.source;
     if (kind === 'storey') {
       const saved = saveStorey(model, id, ctx);
@@ -101,7 +89,7 @@ export const organizerAddView = defineCommand<{ source: { kind: Kind; id: Id }; 
     if (p.copy) return copyInto(model, kind, id, ctx);
     if (kind === 'view') {
       if (model.views[id]?.saved) fail('invalid', `Pohled ${model.views[id]?.name} už je v Pohledech`);
-      return viewSave.run(model, { viewId: id }, ctx) as Out;
+      return viewSave.run(model, { viewId: id }, ctx);
     }
     return { model: markInViews(model, kind, id, true) };
   },

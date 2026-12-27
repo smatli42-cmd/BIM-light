@@ -2,6 +2,7 @@
 // místnost / stěnu se stejným nastavením (měřítko, styl, místní úpravy, posuny výřezů) pod názvem
 // „<název> (2)“. Model (prvky ani povrchy) se nemění.
 import type { Id } from '../../ids/index.ts';
+import { fileBeside } from '../../view-folder/edit.ts';
 import { S } from '../schema.ts';
 import { copyName } from '../section/duplicate.ts';
 import { defineCommand } from '../types.ts';
@@ -19,8 +20,9 @@ export const roomElevationDuplicate = defineCommand<{ roomElevationId: Id; name?
     const src = roomElevationOf(model, p.roomElevationId);
     const taken = Object.values(model.roomElevations).map((e) => e.name);
     const copy = { ...src, id: ctx.newId(), name: p.name?.trim() || copyName(taken, src.name) };
+    const m = { ...model, roomElevations: { ...model.roomElevations, [copy.id]: copy } };
     return {
-      model: { ...model, roomElevations: { ...model.roomElevations, [copy.id]: copy } },
+      ...fileBeside(m, { kind: 'roomElevation', id: src.id }, copy.id),
       created: [copy.id],
     };
   },

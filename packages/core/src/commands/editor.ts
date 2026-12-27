@@ -126,7 +126,7 @@ export class Editor {
     try {
       result = def.run(this.current, params, { newId: this.nextId, variant: this.variant });
       notes.push(...(result.notes ?? []));
-      model = this.follow(result.model, notes);
+      model = this.follow(result, notes);
     } catch (e) {
       if (e instanceof CommandFailure) return refuse({ code: e.code, message: e.message });
       throw e;
@@ -162,7 +162,7 @@ export class Editor {
   private tryRun(def: AnyCommand, params: unknown): Model | null {
     countWork('preview');
     try {
-      const run = def.run(this.current, params, { newId: this.nextId, variant: this.variant }).model;
+      const run = def.run(this.current, params, { newId: this.nextId, variant: this.variant });
       const m = this.follow(run);
       const bad = newLockViolations(this.current, m).length || openingViolations(this.current, m).length;
       if (bad || wallShapeViolation(this.current, m)) return null;
@@ -174,11 +174,11 @@ export class Editor {
   }
 
   /** Navázané přepočty po příkazu (commands/follow.ts). */
-  private follow(after: Model, notes?: string[]): Model {
+  private follow({ model: after, unfiled = [] }: CommandResult, notes?: string[]): Model {
     // Nesmyslnou stěnu (oblouk o vzepětí kilometru) odmítnout dřív, než na ní přepočty spadnou (RD-45).
     const shape = wallShapeViolation(this.current, after);
     if (shape) fail('invalid', shape);
-    return followAll(this.current, after, { newId: this.nextId, variant: this.variant }, notes);
+    return followAll(this.current, after, { newId: this.nextId, variant: this.variant, unfiled }, notes);
   }
 
   /**

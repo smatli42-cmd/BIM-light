@@ -130,6 +130,56 @@ describe(`${T}: zařazení do Pohledů`, () => {
   });
 });
 
+describe(`${T}: kopie jde vedle původního i z jiných příkazů a bez složky (kontrola rozdílu 27. 12. 2026)`, () => {
+  /** Tři způsoby kopie téhož pohledu: z Pohledů, z Projektu a AI. */
+  const copies: [string, () => ViewRef, string, () => object][] = [
+    [
+      'řez',
+      () => ({ kind: 'section', id: x.section }),
+      'section.duplicate',
+      () => ({ sectionId: x.section }),
+    ],
+    [
+      'obklad',
+      () => ({ kind: 'roomElevation', id: x.elevation }),
+      'roomElevation.duplicate',
+      () => ({ roomElevationId: x.elevation }),
+    ],
+    ['3D', () => ({ kind: 'view3d', id: x.view3d }), 'view3d.create', () => ({ fromViewId: x.view3d })],
+  ];
+  for (const [name, source, command, params] of copies)
+    it(`${T}: ${name} – kopie zařazeného je pod ním, kopie nezařazeného zůstane bez složky`, () => {
+      const ref = source();
+      // V cizí složce je pohledů téhož druhu víc: kopii tam druh táhne, původní pohled ne.
+      f.run('organizer.addView', { source: ref });
+      for (let i = 0; i < 2; i++) f.run('organizer.addView', { source: ref, copy: true });
+      const mine = x.one('viewFolder.create', { name: 'Moje', views: [ref] });
+      const items = () => f.model.viewFolders[mine]?.items.map((r) => r.id);
+      const a = x.one(command, params());
+      expect(items()).toEqual([ref.id, a]);
+      f.run('viewFolder.place', { viewFolderId: null, views: [ref] });
+      const b = x.one(command, params());
+      const c = x.one('organizer.addView', { source: ref, copy: true });
+      for (const id of [b, c]) expect(viewFolderOf(f.model, { kind: ref.kind, id })).toBeUndefined();
+    });
+});
+
+it(`${T}: další pohled kusu, který uživatel nechal bez složky, zůstane u něj bez složky`, () => {
+  const other = x.one('cabinet.create', {
+    ...{ storeyId: f.storeyId, point: { x: 3000, y: 500 }, mark: 'N02', name: 'Skříň' },
+    ...{ width: 600, height: 900, depth: 600 },
+  });
+  // Jiný kus drží složku Nábytek plnou, sama by si další pohled přitáhla.
+  x.add('pieceDrawing', x.one('pieceDrawing.create', { targetId: other, sides: ['front', 'left'] }));
+  const mine = Object.values(f.model.sections).filter((s) => s.piece?.drawingId === x.drawing);
+  const [front, left] = mine.map((s): ViewRef => ({ kind: 'section', id: s.id }));
+  x.add('section', front?.id ?? '');
+  f.run('viewFolder.place', { viewFolderId: null, views: [front] });
+  x.add('section', left?.id ?? '');
+  expect(viewFolderOf(f.model, left as ViewRef)).toBeUndefined();
+  expect(tree(f.model).map(([name, list]) => [name, list?.length])).toEqual([['Nábytek', 2]]);
+});
+
 describe(`${T}: příkazy složek`, () => {
   const ref = (): ViewRef[] => [
     { kind: 'view', id: x.plan },

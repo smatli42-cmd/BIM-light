@@ -8,6 +8,7 @@ import type { Model } from '../../model/types.ts';
 import { pieceSections } from '../../piece-drawing/names.ts';
 import { nextMarkFor } from '../../section/marks.ts';
 import { nextSectionMark, type Section } from '../../section/types.ts';
+import { fileBeside } from '../../view-folder/edit.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { putSection, sectionOf } from './section.ts';
@@ -50,6 +51,9 @@ export const sectionDuplicate = defineCommand<{ sectionId: Id; name?: string }>(
       mark,
       ...(src.piece && { piece: { ...src.piece, named: true } }),
     };
-    return { model: putSection(model, copy), created: [copy.id] };
+    return {
+      ...fileBeside(putSection(model, copy), { kind: 'section', id: src.id }, copy.id),
+      created: [copy.id],
+    };
   },
 });

@@ -5,6 +5,7 @@ import { uniqueName } from '../../model/unique-name.ts';
 import { tempIsolate } from '../../view/temporary.ts';
 import { hideableIds } from '../../view/hidden.ts';
 import { newView3d, type Box3, type View3d } from '../../view-3d/types.ts';
+import { fileBeside } from '../../view-folder/edit.ts';
 import { storeyOf, styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -75,7 +76,9 @@ export const view3dCreate = defineCommand<Params>({
       ...(only && { temporary: tempIsolate(only.ids) }),
       ...(p.openCabinets !== undefined && { openCabinets: p.openCabinets }),
     };
-    const m = putView3d(model, v);
-    return { model: p.camera ? withCamera(m, v, p.camera) : m, created: [v.id] };
+    const put = putView3d(model, v);
+    const m = p.camera ? withCamera(put, v, p.camera) : put;
+    const filed = p.fromViewId ? fileBeside(m, { kind: 'view3d', id: p.fromViewId }, v.id) : { model: m };
+    return { ...filed, created: [v.id] };
   },
 });
