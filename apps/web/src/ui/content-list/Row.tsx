@@ -119,7 +119,7 @@ function RenameRow({ c, x, depth }: { c: ListCtx; x: ListItem; depth: number }) 
   return (
     <div class="cl-row" style={{ '--cl-depth': depth }}>
       <RenameInput
-        value={x.full}
+        value={x.kind === 'storey' ? x.name : x.full}
         testid="cl-rename-input"
         onCommit={(name) => renameRow(c.s, x, name)}
         done={() => c.setRenaming(null)}

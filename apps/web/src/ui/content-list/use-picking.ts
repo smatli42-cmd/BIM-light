@@ -3,6 +3,7 @@
 import type { Id } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import type { Picking } from './list-ctx.ts';
+import type { ListTab } from './list-state.ts';
 import type { ListItem, PlacedRow } from './types.ts';
 
 const NONE: ReadonlySet<Id> = new Set();
@@ -23,6 +24,8 @@ export interface PickStore {
 }
 
 interface PickProps {
+  /** Každá záložka má svůj výběr: tentýž řez je v obou a hromadně jde upravit jen to, co je zaškrtnuté tady. */
+  readonly tab: ListTab;
   /** Viditelné řádky k výběru v pořadí, v jakém jsou v seznamu (schovaný řádek se Shiftem nevybere). */
   readonly rows: readonly PlacedRow[];
   /** Co v seznamu ještě je (smazaný řádek z výběru vypadne). */
@@ -30,8 +33,11 @@ interface PickProps {
   readonly store?: PickStore | undefined;
 }
 
-export function usePicking({ rows, alive, store }: PickProps): PickState {
-  const [own, setOwn] = useState<ReadonlySet<Id> | null>(null);
+export function usePicking({ tab, rows, alive, store }: PickProps): PickState {
+  const [owns, setOwns] = useState<Partial<Record<ListTab, ReadonlySet<Id> | null>>>({});
+  const own = owns[tab] ?? null;
+  const setOwn = (next: (old: ReadonlySet<Id> | null) => ReadonlySet<Id> | null) =>
+    setOwns((old) => ({ ...old, [tab]: next(old[tab] ?? null) }));
   const last = useRef<string | null>(null);
   const order = useRef(rows);
   order.current = rows;
@@ -75,8 +81,8 @@ export function usePicking({ rows, alive, store }: PickProps): PickState {
     ids: [...(live ?? NONE)],
     start: (x, at) => {
       last.current = at ?? null;
-      setOwn(new Set(x ? [x.id] : []));
+      setOwn(() => new Set(x ? [x.id] : []));
     },
-    end: () => (store ? store.set(NONE) : setOwn(null)),
+    end: () => (store ? store.set(NONE) : setOwn(() => null)),
   };
 }

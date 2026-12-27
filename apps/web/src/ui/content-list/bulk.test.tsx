@@ -62,6 +62,23 @@ describe(`${T}: záložka Projekt`, () => {
     expect(p.text('cl-footer')).toContain('Půdorys 1.NP');
   });
 
+  it(`${T}: výběr v Projektu neplatí v Pohledech, i když je tam tentýž řez`, () => {
+    const { p } = setup();
+    p.click('cl-toggle-Řezy');
+    const cut = must(p.show().find((x) => x.startsWith('open-section-')));
+    p.fire(cut, 'click', { ctrlKey: true });
+    p.click('ct-views');
+    expect(p.show()).not.toContain('cl-bulk');
+    p.click('ct-project');
+    expect(p.text('cl-bulk')).toContain('Vybráno 1');
+  });
+
+  it(`${T}: přejmenování podlaží předvyplní jen jeho název, bez slova Půdorys`, () => {
+    const { p } = setup();
+    p.fire('open-storey-1.NP', 'dblclick');
+    expect(p.el('cl-rename-input').value).toBe('1.NP');
+  });
+
   it(`${T}: Na nový výkres a Smazat; podlaží se nemažou, počet to řekne`, () => {
     const { s, p, undoes } = setup();
     p.click('cl-toggle-Řezy');

@@ -90,7 +90,9 @@ výběr řádků `navrh-obsah/srovnani-hromadne.png`, Organizátor (1600 a 1024 
 | Tažení z Projektu do Pohledů: zařadí, podlaží uloží jako pohled | stejně, navíc víc vybraných najednou a rovnou na složku |
 | Tažení z Projektu nebo Pohledů na výkres, složku výkresů, do prázdna | stejně, navíc víc vybraných najednou |
 | Klik na název kusu ho vybere celý, tažením jde celý na výkres, dvojklik nebo F2 ho přejmenuje | stejně; klik ho zároveň rozbalí nebo sbalí, přidat ho k výběru jde zaškrtávátkem |
-| V Pohledech pohledy kusu pohromadě pod jeho názvem | *Dělit podle › Kus nebo místnost*; výchozí jsou složky jako v panelu |
+| V Pohledech pohledy kusu pohromadě pod jeho názvem, × odebere celý kus | **mění se:** výchozí jsou složky jako v maketě, kde kus hlavičku nemá; odebrat celý kus jsou tam dva kliky (⋯ › *Odebrat celý kus z Pohledů*). Po *Dělit podle › Kus nebo místnost* je vše jako dosud |
+| Všechny skupiny rozbalené | **mění se:** v projektu nad 20 řádků začínají řezy, pohledy a obklady sbalené jako v panelu; *Rozbalit vše* je jeden klik |
+| Delete na řádku nedělal nic | nově maže v Projektu a odebírá v Pohledech, jako v panelu; vrátí Zpět |
 | × v Pohledech u řezu, výkresu místnosti, 3D a celého kusu: odebere jedním klikem | stejně, × jsou pod sebou v jednom sloupci; uložený půdorys × nemá, jako dosud |
 | Prázdné Pohledy: návod, co přetáhnout | stejně |
 | Výkresy: klik vybere, dvojklik otevře a okno zavře, F2, Delete, ⋯, tažení mezi složkami | beze změny |
@@ -144,3 +146,8 @@ viděl náhled `nahledy/obsah-slozky` (`a974e0d16`).
 5. **Nový výkres** pro víc pohledů má nejmenší formát A3 až A0, do kterého se vejdou; když se nevejdou, program to řekne.
 6. **Hledání** v Organizátoru je společné pro oba sloupce.
 7. Přepínač OB5 zapíná v panelu i hromadné úpravy z OB4.
+8. **Patička** s hromadnými úpravami je v Organizátoru až od dvou vybraných řádků (maketa už od jednoho), aby neuhnula
+   pod druhým klikem dvojkliku. U jednoho řádku je totéž v ⋯ a v tlačítku *Umístit*.
+9. **Výběr** má každá záložka panelu svůj, hromadná úprava v Pohledech nezasáhne řádky zaškrtnuté v Projektu.
+10. **Při hledání a filtru** vezme tažení jen řádky, které jsou vidět, i u celého kusu.
+11. **Nový výkaz, kopie a pohled z okna** Organizátor nezavřou, objeví se v seznamu; otevřené jsou pod oknem.

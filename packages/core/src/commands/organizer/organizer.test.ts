@@ -100,6 +100,22 @@ describe(`${T}: umístit vybrané na výkres`, () => {
     expect(mine?.drawings.map((d) => d.at)).toEqual(e.model.sheets[other]?.drawings.map((d) => d.at));
   });
 
+  it(`${T}: jediný pohled kusu založí stejný list jako sheet.place; co se nevejde, řekne`, () => {
+    const [one] = piece('N03');
+    const last = () => Object.values(e.model.sheets).at(-1);
+    run('organizer.placeViews', { sources: [one] });
+    const made = last();
+    e.undo();
+    run('sheet.place', { source: one });
+    const same = last();
+    expect([made?.name, made?.format]).toEqual([same?.name, same?.format]);
+    e.undo();
+    const views = organizerViews(base).filter((v) => v.kind === 'view');
+    run('organizer.updateViews', { views: views.map((v) => ({ kind: v.kind, id: v.id })), scale: 5 });
+    const r = e.execute('organizer.placeViews', { sources: views.map((v) => ({ kind: v.kind, id: v.id })) });
+    expect(r.ok && r.notes?.join()).toContain('není dost místa');
+  });
+
   it(`${T}: na existující výkres se doplní jen to, co na něm není; když tam je všechno, odmítne`, () => {
     const plan = view(base, 'Půdorys 2.NP');
     const cut = view(base, 'Řez');
@@ -154,6 +170,18 @@ describe(`${T}: odebrat a smazat`, () => {
     expect(e.model.views[plan.id]).toBeUndefined();
     expect(e.model.sections[cut.id]?.inViews).toBe(false);
     undoes();
+  });
+
+  it(`${T}: smaže pohled i jeho legendu vybrané najednou`, () => {
+    const v = view(base, 'Půdorys 1.NP');
+    const [legend = ''] = run('schedule.create', {
+      name: 'Legenda',
+      source: 'site-legend',
+      filter: { viewId: v.id },
+    });
+    const sources = [v, { kind: 'schedule', id: legend }];
+    run('organizer.deleteViews', { sources });
+    expect([e.model.views[v.id], e.model.schedules[legend]]).toEqual([undefined, undefined]);
   });
 
   it(`${T}: smaže řez, výkres obkladu i výkaz najednou; neznámé id nesmaže nic`, () => {
