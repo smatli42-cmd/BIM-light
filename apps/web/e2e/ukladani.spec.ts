@@ -42,9 +42,7 @@ test(`${T}: uložit → nový → otevřít dá stejný model, Zpět začíná �
   const before = await model(page);
   const file = await saveAs(page);
   await expect(title(page)).not.toContainText('*');
-  await expect(page.getByTestId('toast').last()).toContainText(
-    /Staženo: .*\.bim \(verze .*_\d{4}-\d\d-\d\d_\d{4}\.bim\)/,
-  );
+  await expect(page.getByTestId('toast').last()).toContainText(/Staženo: .*\.bim$/);
   await menu(page, 'project-new');
   await page.getByTestId('new-project-create').click();
   await expect(title(page)).toHaveText('Nový projekt');
@@ -136,9 +134,10 @@ test(`${T}: verze v prohlížeči – návrat k předchozí verzi`, async ({ pag
       distance: 500,
     }),
   );
-  await menu(page, 'project-versions');
-  await expect(page.getByTestId('version-item')).toHaveCount(2);
-  await page.getByTestId('version-restore').click();
+  await menu(page, 'project-backups');
+  await page.getByTestId('backups-auto').click();
+  await expect(page.getByTestId('backup-item')).toHaveCount(2);
+  await page.getByTestId('backup-restore').click();
   await expect
     .poll(async () => JSON.stringify((await model(page)).elements))
     .toBe(JSON.stringify(first.elements));

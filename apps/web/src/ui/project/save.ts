@@ -5,10 +5,9 @@ import {
   browserArchive as archive,
   browserProjectPlatform as platform,
 } from '../../platform/project-platform.ts';
-import { flag } from '../../flags.ts';
 import { askChoice } from '../../session/choice.ts';
 import { flushAutosave, isDirty, markSaved, ownModel, projectState } from '../../session/project.ts';
-import { versionsMenu } from '../../session/backup-ui.ts';
+import { VERSIONS_MENU } from '../../session/backup-ui.ts';
 import type { Session } from '../../session/session.ts';
 import { afterBackup } from './backup-actions.ts';
 
@@ -50,11 +49,11 @@ async function saveOnce(s: Session, as: boolean): Promise<boolean> {
   // Co přibylo během zápisu (AI, otevřený dialog), se hned uloží do prohlížeče za ruční verzi (RD-3).
   await flushAutosave(s, archive);
   const how = r.ref.writable ? 'Uloženo' : 'Staženo';
-  s.toast(flag('zalohy') ? `${how}: ${r.ref.name}` : `${how}: ${r.ref.name} (verze ${r.label})`, 'ok');
+  s.toast(`${how}: ${r.ref.name}`, 'ok');
   const old = r.backups.converted;
   if (old)
     s.toast(
-      `Soubor byl ze starší verze programu. Jeho původní podoba je ${old.inFolder ? 've složce záloh' : 've Stažených souborech'} (${old.name}) a v ${versionsMenu()}.`,
+      `Soubor byl ze starší verze programu. Jeho původní podoba je ${old.inFolder ? 've složce záloh' : 've Stažených souborech'} (${old.name}) a v ${VERSIONS_MENU}.`,
     );
   afterBackup(s, r.backups);
   if (r.warning) s.toast(`Datovaná verze se do prohlížeče neuložila: ${r.warning}`, 'bad');

@@ -1,5 +1,6 @@
 // Soubor › Zálohy… (docs/STAV-ukladani.md 32): zálohy ze složky na disku a verze z prohlížeče v jednom seznamu,
 // nejnovější nahoře. Obnovit otevře zálohu jako týž projekt; Uklidit staré verze platí pro prohlížeč.
+import type { VersionKind } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { backupsOnDisk, browserArchive } from '../../platform/project-platform.ts';
 import { backupWindow, closeBackupWindow, openBackupWindow } from '../../session/backup-ui.ts';
@@ -10,7 +11,13 @@ import { Dialog } from '../kit/Dialog.tsx';
 import { cleanupVersions, restoreVersion } from './actions.ts';
 import { diskBackups, restoreBackup } from './backup-actions.ts';
 import { backupRows, rowTimes, type BackupRow, type BackupRows } from './backup-rows.ts';
-import { KIND } from './VersionsDialog.tsx';
+
+const KIND: Record<VersionKind, string> = {
+  auto: 'průběžná',
+  manual: 'ruční uložení',
+  original: 'před převodem na novou verzi',
+  opened: 'otevřený soubor',
+};
 
 /** Odkud řádek je a co to je. */
 function describe({ disk, version }: BackupRow) {

@@ -30,15 +30,16 @@ test('revize 05-3: návrat k verzi neproběhne, když uložení do prohlížeče
     }, distance);
   await offset(500);
   await page.getByTestId('project-menu').click();
-  await page.getByTestId('project-versions').click();
-  await expect(page.getByTestId('version-item')).toHaveCount(2);
+  await page.getByTestId('project-backups').click();
+  await page.getByTestId('backups-auto').click();
+  await expect(page.getByTestId('backup-item')).toHaveCount(2);
   await page.evaluate(() => ((window as unknown as Flag).failIdb = true));
   await offset(300);
   // Krátký otisk modelu: součet souřadnic začátků stěn (po posunu stěny se změní).
   const print = async () =>
     Object.values((await model(page)).elements).reduce((a, w) => a + w.path.start.x + w.path.start.y, 0);
   const changed = await print();
-  await page.getByTestId('version-restore').click();
+  await page.getByTestId('backup-restore').click();
   await expect.poll(() => asked).toBe(1);
   await expect(page.getByTestId('toast').first()).toBeVisible();
   expect(await print()).toBe(changed);

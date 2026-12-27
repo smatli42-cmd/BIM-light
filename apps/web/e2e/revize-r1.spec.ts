@@ -33,9 +33,9 @@ test('návrh revize rozhraní 5.2: okno má kostru – hlavička s názvem a ×,
 }) => {
   await page.goto('./');
   await page.getByTestId('project-menu').click();
-  await page.getByTestId('project-versions').click();
-  const dlg = page.getByTestId('versions-dialog');
-  await expect(dlg.locator('.dlg-head .dlg-title')).toHaveText('Verze v prohlížeči');
+  await page.getByTestId('project-backups').click();
+  const dlg = page.getByTestId('backups-dialog');
+  await expect(dlg.locator('.dlg-head .dlg-title')).toHaveText('Zálohy');
   await expect(dlg.locator('.dlg-body')).toBeVisible();
   const start = (await dlg.getByTestId('versions-cleanup').boundingBox())!;
   const close = (await dlg.locator('.dlg-foot-end .btn').boundingBox())!;

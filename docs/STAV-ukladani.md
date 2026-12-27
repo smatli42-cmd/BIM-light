@@ -95,7 +95,7 @@ Zadání: sekce 17 a 17a v `rozhodnuti-platforma-ui-vystupy.md`, základy 13 a 3
     čitelná verze s upozorněním a novější se neuklidí.
 25. **Most k AI** převede soubor staršího formátu jen s `overwrite: true` a původní nechá vedle.
 
-### Ikona Uložit a zálohy na disku (2026-12-28, přepínač `zalohy`)
+### Ikona Uložit a zálohy na disku (2026-12-28)
 
 Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy několika verzí zpět jako v Revitu.
 

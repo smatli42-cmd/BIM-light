@@ -7,9 +7,7 @@ import { browserArchive } from '../../platform/project-platform.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { openFile, openRecent, removeProject, saveFile, versionTime } from './actions.ts';
-import { flag } from '../../flags.ts';
 import { openBackupWindow } from '../../session/backup-ui.ts';
-import { VersionsDialog } from './VersionsDialog.tsx';
 import { NewProjectDialog } from '../templates/NewProjectDialog.tsx';
 import { SaveTemplateDialog } from '../templates/SaveTemplateDialog.tsx';
 import { TemplatesDialog } from '../templates/TemplatesDialog.tsx';
@@ -80,7 +78,6 @@ function MenuDialog({ dialog, s, onClose }: { dialog: Dialog; s: Session; onClos
 
 export function ProjectMenu({ s }: { s: Session }) {
   const [open, setOpen] = useState(false);
-  const [versions, setVersions] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const news = useTemplateNews(s, open);
   const closeDialog = () => setDialog(null);
@@ -112,9 +109,7 @@ export function ProjectMenu({ s }: { s: Session }) {
           {item('project-save', 'Uložit', () => void saveFile(s), 'Ctrl+S')}
           {item('project-save-as', 'Uložit jako…', () => void saveFile(s, true), 'Ctrl+Shift+S')}
           <MenuSep />
-          {flag('zalohy')
-            ? item('project-backups', 'Zálohy…', () => openBackupWindow(s, 'list'))
-            : item('project-versions', 'Verze v prohlížeči…', () => setVersions(true))}
+          {item('project-backups', 'Zálohy…', () => openBackupWindow(s, 'list'))}
           <MenuSep />
           {item('template-save-as', 'Uložit jako šablonu…', () => setDialog('save-template'))}
           {item('templates', 'Šablony…', () => setDialog('templates'))}
@@ -139,7 +134,6 @@ export function ProjectMenu({ s }: { s: Session }) {
           <Recent s={s} close={close} />
         </div>
       )}
-      {versions && <VersionsDialog s={s} onClose={() => setVersions(false)} />}
       {dialog && <MenuDialog dialog={dialog} s={s} onClose={closeDialog} />}
     </div>
   );

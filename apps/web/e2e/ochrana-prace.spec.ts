@@ -160,6 +160,6 @@ for (const pick of ['work', 'file'] as const)
     await expect.poll(() => walls(page)).toBe(pick === 'work' ? 3 : 4);
     await expect(title(page)).toHaveText(pick === 'work' ? 'Dům *' : 'Dům');
     if (pick === 'work') return;
-    await menu(page, 'project-versions');
-    await expect(page.getByTestId('versions-dialog')).toContainText('neuložená práce před otevřením');
+    await menu(page, 'project-backups');
+    await expect(page.getByTestId('backups-dialog')).toContainText('neuložená práce před otevřením');
   });

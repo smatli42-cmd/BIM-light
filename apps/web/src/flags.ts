@@ -36,12 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'zalohy',
-    description: 'ikona Uložit v horní liště a zálohy předchozích verzí souboru ve složce na disku',
-    owner: 'ukladani',
-    until: '2027-01-11',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

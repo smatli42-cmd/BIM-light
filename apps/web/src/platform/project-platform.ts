@@ -1,13 +1,12 @@
 // Platforma ukládání projektu v prohlížeči (základ 13): soubory + úložiště verzí v IndexedDB.
 // Tauri později dodá stejné rozhraní ProjectPlatform s diskem a složkou záloh.
 import { ProjectArchive, type ProjectPlatform } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { idbArchive } from './archive-idb.ts';
 import { browserBackups, hasFolderAccess } from './backup-folder.ts';
 import { browserFiles } from './files-browser.ts';
 
-/** Zálohy souboru do složky: přepínač `zalohy` a prohlížeč, který umí psát do složek. */
-export const backupsOnDisk = () => flag('zalohy') && hasFolderAccess();
+/** Zálohy souboru do složky: jen prohlížeč, který umí psát do složek. */
+export const backupsOnDisk = () => hasFolderAccess();
 
 export const browserProjectPlatform: ProjectPlatform = {
   files: browserFiles,

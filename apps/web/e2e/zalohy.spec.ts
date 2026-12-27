@@ -1,4 +1,4 @@
-// Ikona Uložit a zálohy ve složce (docs/STAV-ukladani.md 26–35, ?flags=zalohy). Okna systému nahrazují soubor
+// Ikona Uložit a zálohy ve složce (docs/STAV-ukladani.md 26–35). Okna systému nahrazují soubor
 // a složka ze soukromého úložiště prohlížeče (OPFS): odkazy, čtení, zápis i mazání jsou stejné jako na disku.
 import { expect, test, type Page } from './base.ts';
 import { model, room } from './helpers.ts';
@@ -24,8 +24,8 @@ test.beforeEach(async ({ context }) => {
   });
 });
 
-async function start(page: Page, flags = '?flags=zalohy') {
-  await page.goto(`./${flags}`);
+async function start(page: Page) {
+  await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
 }
 
@@ -173,7 +173,7 @@ test(`${T}: odmítnuté povolení složky uložení nezastaví, ohlásí se jedn
   expect(await onDisk(page)).toEqual({ file: 0, backups: { 'Dům.0002.bim': 1 } });
 });
 
-test(`${T}: Teď ne nabídku odloží i pro další uložení; bez přepínače je vše jako dřív`, async ({ page }) => {
+test(`${T}: Teď ne nabídku odloží i pro další uložení`, async ({ page }) => {
   await start(page);
   await room(page);
   await save(page);
@@ -182,11 +182,6 @@ test(`${T}: Teď ne nabídku odloží i pro další uložení; bez přepínače 
   await save(page);
   await page.waitForTimeout(300);
   await expect(page.getByTestId('backup-offer')).toHaveCount(0);
-  page.on('dialog', (d) => void d.accept());
-  await start(page, '');
-  await expect(page.getByTestId('save')).toHaveCount(0);
-  await page.getByTestId('project-menu').click();
-  await expect(page.getByTestId('project-versions')).toBeVisible();
 });
 
 test(`${T}: starší formát jde před převodem do složky, nic se nestahuje`, async ({ page }) => {

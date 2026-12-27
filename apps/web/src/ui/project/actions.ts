@@ -11,7 +11,7 @@ import { openSession } from '../../app/boot.ts';
 import { browserArchive, browserProjectPlatform } from '../../platform/project-platform.ts';
 import { claimProject, holdOnly, openElsewhere } from '../../platform/project-locks.ts';
 import { askChoice } from '../../session/choice.ts';
-import { versionsMenu } from '../../session/backup-ui.ts';
+import { VERSIONS_MENU } from '../../session/backup-ui.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { leaveProject } from './leave.ts';
@@ -59,7 +59,7 @@ export async function openFile(s: Session) {
       `Projekt ze starší verze programu (schéma ${r.migratedFrom}) byl převeden. Soubor se nezmění, dokud ho neuložíte.`,
     );
   else n.toast(`Otevřeno: ${r.ref.name}`);
-  if (r.keptWork) n.toast(`Neuložená práce zůstala v ${versionsMenu()}.`);
+  if (r.keptWork) n.toast(`Neuložená práce zůstala v ${VERSIONS_MENU}.`);
   if (r.copyOf)
     n.toast(
       `${r.ref.name} je kopie projektu ze souboru ${r.copyOf}. V prohlížeči má vlastní verze, originál se nemění.`,

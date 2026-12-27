@@ -20,7 +20,6 @@ import { IconButton } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
-import { flag } from '../../flags.ts';
 import { SaveButton } from '../project/SaveButton.tsx';
 import { BackupSettingsItem } from '../project/BackupSettingsDialog.tsx';
 import { ProjectMenu } from '../project/ProjectMenu.tsx';
@@ -223,7 +222,7 @@ export function TopBar({ s }: { s: Session }) {
       </span>
       <ReleaseMark />
       <ProjectMenu s={s} />
-      {flag('zalohy') && <SaveButton s={s} />}
+      <SaveButton s={s} />
       <span class="project" data-testid="project-title" title={projectHint(s)}>
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}

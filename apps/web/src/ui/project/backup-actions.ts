@@ -11,7 +11,7 @@ import {
   browserArchive as archive,
   browserProjectPlatform as platform,
 } from '../../platform/project-platform.ts';
-import { closeBackupWindow, openBackupWindow, versionsMenu } from '../../session/backup-ui.ts';
+import { closeBackupWindow, openBackupWindow, VERSIONS_MENU } from '../../session/backup-ui.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { leaveProject } from './leave.ts';
@@ -28,7 +28,7 @@ export function afterBackup(s: Session, made: MadeBackups) {
   if (made.problem && !told) {
     told = true;
     s.toast(
-      `Projekt je uložený, jen záloha se do složky nezapsala: ${made.problem}. Starší verze jsou zatím v prohlížeči (${versionsMenu()}).`,
+      `Projekt je uložený, jen záloha se do složky nezapsala: ${made.problem}. Starší verze jsou zatím v prohlížeči (${VERSIONS_MENU}).`,
       'ok',
       { label: 'Nastavit…', run: () => openBackupWindow(s, 'settings') },
     );
