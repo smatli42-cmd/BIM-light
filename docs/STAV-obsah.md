@@ -6,6 +6,12 @@ Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Ukázka `?
 
 - **OB1:** společný seznam a Projekt A. **OB2:** Pohledy A. Formát dat beze změny. Schváleno a zapnuto natrvalo
   27. 12. 2026, starý seznam je smazaný.
+- **OB3 (formát dat 183):** složky pro všechny druhy pohledů, vlastní pořadí složek i pohledů, prázdná složka. Schváleno 27. 12. 2026.
+  Složka je
+  samostatný objekt projektu (`model.viewFolders`, `packages/core/src/view-folder/`): název, pořadí a seznam pohledů.
+  Příkazy `viewFolder.create / update / delete / place`, dotaz `viewFolder.list`; myš i nabídka volají tytéž
+  (`folder-drag.ts`, `folder-menu.ts`). Otisky kresby 11 ukázek se přepsaly jen kvůli posunutým pořadovým id,
+  kresba je po zamaskování id shodná.
 - Kód: `apps/web/src/ui/content-list/` (data `project-items.ts` a `view-items.ts`, paměť `list-state.ts`, nabídky
   `row-menu.ts`), info box `ui/infopanel/saved-view.tsx`, číslo výkresu u pohledu `packages/core/src/sheet/placed.ts`.
 - AI: `sheet.list › views › sheets` = na kterých výkresech pohled leží. Ostatní volby nabídek už příkaz měly.
@@ -14,8 +20,7 @@ Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Ukázka `?
 
 ## Zbývá
 
-OB3 složky pro všechny druhy a vlastní pořadí (formát dat +1), OB4 hromadné úpravy a *Vybrat* v Projektu,
-OB5 Organizátor.
+OB4 hromadné úpravy a *Vybrat* v Projektu, OB5 Organizátor.
 
 ## Maketa × program
 
@@ -26,18 +31,21 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 |---|---|
 | Záložky, v 300 px menším písmem | shoda |
 | Lišta: hledání, Sbalit, Dělit a filtrovat, Vybrat, + ; slova u ikon podle šířky | shoda; *Vybrat* v Projektu čeká na OB4 |
-| Skupina: šipka, název, počet, ⋯ nebo vlastní tlačítko; hlavička drží nahoře | shoda; ⋯ mají jen složky s uloženým pohledem |
+| Skupina: šipka, název, počet, ⋯ nebo vlastní tlačítko; hlavička drží nahoře | shoda |
 | Sbalená skupina se jménem otevřeného pohledu a tečkou | shoda |
 | Podlaží s výškou | shoda, pořadí shora dolů jako dnes (v maketě zdola) |
 | Kus: ikona, název, počet, „2×“; uvnitř bez jména kusu | shoda |
 | Otevřený řádek: modrý podklad a proužek | shoda |
 | Pohledy: název přes celou šířku, pod ním měřítko a výkres; od 520 px vpravo | shoda; navíc *otevřený*, ● úpravy, 🔒 |
-| Složky | vlastní složky podle abecedy, pod nimi druhy bez složky (pořadí je OB3) |
+| Složky | shoda: pořadí uživatele, všechny druhy, prázdná řekne *Prázdná složka.*, dole *Bez složky* s druhy |
+| ⋯ složky: Přejmenovat, Posunout výš a níž, Zrušit složku | shoda |
+| ⋯ pohledu: Přesunout do složky… | shoda pro všechny druhy; navíc *Posunout výš* a *níž* (cesta bez tažení) |
+| Tažení: čára mezi řádky, rámeček složky | shoda; táhnout jde i víc vybraných řádků |
 | Štítek filtru, „Nic takového tu není“, odkaz do druhé záložky | shoda |
 | Nabídka ⋯ u řádku, kusu a složky | shoda; místo Duplikovat a Smazat má podlaží *Nastavení podlaží…* |
 | Výběr více řádků dole | dnešní hromadné úpravy uložených pohledů, ostatní OB4 |
 | Patička s otevřeným pohledem | shoda |
-| Nová složka v nabídce + | čeká na OB3; složka vznikne přes *Přesunout do složky… › Nová složka* |
+| Nová složka v nabídce + | shoda: prázdná složka dole, název hned k přepsání |
 
 ## Dnes × nově (nic se neztratilo)
 
@@ -53,7 +61,7 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 | Zaškrtávání a hromadné úpravy | *Vybrat*, Ctrl a Shift + klik |
 | Nastavení pohledu a úpravy pod seznamem | info box vlevo |
 | Skupiny prvků: vybrat, vložit, přejmenovat | klik a ⋯ |
-| Tažení (jen v Organizátoru) | beze změny |
+| Tažení (jen v Organizátoru) | v Organizátoru beze změny, nově i v Pohledech |
 
 ## Rozhodl Code (body 1 až 12 potvrdil uživatel 27. 12. 2026)
 
@@ -64,8 +72,9 @@ Na otázku „Schvaluješ grafiku na dílci, podhledy P3 a nové seznamy?“ odp
    výkazy se nepočítají, má jich i prázdný projekt přes patnáct (opraveno při zapnutí, bez toho pravidlo neplatilo).
    Sama se skupina rozbalí jen u právě založeného pohledu a po kliku na patičku.
 2. **Pořadí podlaží** zůstává shora dolů. Maketa je kreslí zdola, ale návrh říká „řazení zůstává, jak ho uživatel zná“.
-3. **Druhy bez vlastní složky** (řezy, fasády, kusy, obklady, 3D) mají v dělení podle složky skupinu podle druhu, dokud
-   nebude OB3. *Přesunout do složky* mají zatím jen uložené půdorysy a situace.
+3. **Nově zařazený** řez, fasáda, kus, obklad a 3D jde ke stejnému kusu, jinak do složky, kde je nejvíc pohledů téhož
+   druhu; první svého druhu založí složku *Řezy*, *Pohledy*, *Nábytek*, *Obklady* nebo *3D*. Necháváš-li druh bez složky,
+   zůstane bez složky i další. Uložený půdorys a situace zůstávají bez složky, dokud je nezařadíš.
 4. **Umístit na výkres** z Projektu pohled nejdřív zařadí do Pohledů, vše vrátí jedno Zpět. Nový výkres se sám neotevře,
    nabídne ho hláška, aby šlo umisťovat dál.
 5. **Delete v Pohledech** uložený půdorys smaže, ostatní druhy jen odebere z Pohledů (jako dnešní ×).
@@ -77,3 +86,9 @@ Na otázku „Schvaluješ grafiku na dílci, podhledy P3 a nové seznamy?“ odp
 10. **Barvy** `--warn-text` (malé písmo „bez výkresu“) a `--mark` (nalezený text) jsou nové v `theme.css`, podle makety.
 11. **Nová složka** z nabídky pohledu přepne dělení na Složky, protože název se píše v hlavičce složky.
 12. **Shift + klik** dobere jen řádky, které jsou vidět; sbalené skupiny vynechá.
+13. **Pohled je nejvýš v jedné složce** a dvě složky nemají stejný název; přejmenování na obsazený název program odmítne.
+14. **Smazaný nebo z Pohledů odebraný pohled** ze složky zmizí, složka zůstane i prázdná. Kopie jde hned pod originál.
+15. **Prázdné složky** se ukazují jen v celém seznamu; při hledání a filtru jsou schované. *Nová složka* filtr i hledání zruší.
+16. **Při hledání a filtru** se pohled posune přes nejbližší viditelný řádek, skryté zůstanou na svých místech.
+17. **Starý seznam** (bez přepínače) řadí složky dál podle abecedy a ukazuje v nich jen půdorysy. Názvy složek ze
+    zkušebních projektů staršího formátu se nepřevádějí (vývojová fáze).

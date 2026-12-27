@@ -42,8 +42,12 @@ Dlouhý projekt si vyzkoušej ve scéně [Dlouhý Obsah](ukazka:obsah-dlouhy).
   a filtrovat* skládá seznam podle složky, druhu, kusu nebo výkresu a umí nechat *Jen bez výkresu* a jednu sadu.
 - **⋯** u řádku, kusu a složky: otevřít, zařadit do Pohledů, umístit na výkres, přesunout do složky, duplikovat,
   přejmenovat (F2), smazat (Delete).
-- **+** v Pohledech založí pohled z okna, situaci, nebo **Nový prázdný půdorys…** z vybraného podlaží, stylu a měřítka
+- **+** v Pohledech založí pohled z okna, situaci, *Novou složku*, i prázdnou, nebo **Nový prázdný půdorys…** z vybraného podlaží, stylu a měřítka
   (pole Podlaží, Styl, Měřítko).
+- **Složky** drží půdorysy, řezy, fasády, kusy, obklady i 3D dohromady. Pohled přetáhni na složku, nebo mezi řádky na
+  místo, kam patří; složku přetáhni za hlavičku. Vybrané pohledy jdou táhnout najednou. Totéž je v **⋯**: *Přesunout do
+  složky…*, *Posunout výš* a *níž*. *Zrušit složku, pohledy nechat* pohledy nesmaže, najdeš je dole v *Bez složky*.
+- Nově zařazený řez, fasáda, kus, obklad a 3D jde sám do složky, kde už jsou pohledy téhož kusu nebo druhu.
 - **Nastavení pohledu** (název, složka, styl) a **Úpravy pohledu** jsou v info boxu vlevo.
 
 **Hromadně:** **Vybrat**, nebo Ctrl a Shift + klik, a v liště dole *Vybráno N* změň styl, měřítko nebo složku, **Vrátit
@@ -77,6 +81,8 @@ a zámek](ukazka:pohledy-upravy). Související: [Styly a sady](napoveda:styly-s
 AI dělá totéž příkazy: nový pohled z okna `organizer.addView` s `copy: true` (půdorys, řez / pohled i výkres
 místnosti, stejný druh jako zdroj), Duplikovat `view.save`, `view.rename`, `view.delete`, otevřít
 pohled nástrojem `app_view`; úpravy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
-`style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Seznam pohledů
+`style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Složky pro všechny druhy pohledů: přehled
+`viewFolder.list`, založit, přejmenovat, posunout a zrušit `viewFolder.create`, `viewFolder.update`,
+`viewFolder.delete`; pohledy do složky na dané místo `viewFolder.place`. Seznam pohledů
 (i výkresy, na kterých jsou) vrátí dotaz `view.list`, výčet úprav jednoho pohledu `view.diff`. Které pohledy ještě
 nejsou na výkresu, řekne `sheet.list` (prázdné `sheets` u pohledu).
