@@ -1,6 +1,7 @@
 // Scéna čalounění (docs/STAV-calouneni.md 10, uživatel 2026-12-22): všech šest vzorů na dílcích nábytku – lavice se
 // sedákem a opěrákem, čelo postele, stěnový panel, čalouněná dvířka, taburet a společný sedák sestavy – a křeslo
 // s opěrákem z vlastního tvaru. Data vymyšlená.
+import { cabinetTemplate } from '../cabinet/templates.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { WINGED_BACK } from '../item-template/example-upholstery-shape.ts';
@@ -21,7 +22,8 @@ function loose(c: SampleContext, p: Piece, boards: readonly Record<string, unkno
     point: p.point,
     mark: p.mark,
     ...p.size,
-    depth: Math.max(50, p.size.depth),
+    // Hloubka šablony: jiná by kus u stěny posunula (záda drží u stěny), desky níž mají míry od čela.
+    depth: cabinetTemplate('shelf-wall')?.depth ?? p.size.depth,
   });
   c.run('cabinet.fromTemplate', { cabinetId: id, template: 'shelf-wall' });
   const first = c.model.cabinets[id as Id]?.boards.map((b) => b.id) ?? [];
