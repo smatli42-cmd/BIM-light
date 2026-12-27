@@ -1,5 +1,5 @@
 // Rozkreslený tvar jako položka 2D kresby: stejná hladina a vlastnosti čáry, jaké dostane po dokončení
-// (draft.create), takže náhled v řezu a na výkrese vypadá jako výsledek.
+// (draft.create), takže náhled v řezu a na výkrese má tloušťku a typ čáry výsledku. Barvou se kreslí pomocnou (AUX) jako jinde.
 import { draftLayer, type DraftItem, type DraftOwner, type DraftShape, type Model } from '@bim-light/core';
 import type { DraftDefaults } from '../../../session/draft-defaults.ts';
 

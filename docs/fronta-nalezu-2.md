@@ -31,7 +31,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | K6-1 ([stav](STAV-odolnost-kresby.md)) | vyřešeno | A | ~~3D okno a výkazy s vadným prvkem (i kótou s neplatným odkazem, 28-1) neověřeny.~~ 2026-12-27: Výkazy, legenda i 3D počítají bez vadné stěny, výkaz to napíše. |
-| K6-2 ([stav](STAV-odolnost-kresby.md)) | vyřešeno | A | ~~Vadný prvek jiného druhu než stěna (deska, střecha, schodiště): výběr, úchyty a info box neověřeny.~~ 2026-12-27: Vadná stěna shazovala pohyb myši, Ctrl+A i vlastní smazání – opraveno; deska, střecha, trám, schodiště, zábradlí a předmět bez typu prošly. Zbývá: dokud vadná stěna v modelu je, úpravy ostatních stěn se odmítnou. |
+| K6-2 ([stav](STAV-odolnost-kresby.md)) | vyřešeno | A | ~~Vadný prvek jiného druhu než stěna (deska, střecha, schodiště): výběr, úchyty a info box neověřeny.~~ 2026-12-27: Vadná stěna shazovala pohyb myši, Ctrl+A i vlastní smazání – opraveno, stejně jako pád Info boxu u Ctrl+A, otvoru, desky, atiky a schodiště v domě s vadnou stěnou; deska, střecha, trám, schodiště, zábradlí a předmět bez typu prošly. Zbývá: dokud vadná stěna v modelu je, úpravy ostatních stěn se odmítnou. |
 | K6-3 ([stav](STAV-odolnost-kresby.md)) | nízký | A | Druh se společným výpočtem (místnosti, spárořez): chyba jednoho prvku vynechá celý druh, zápis bez id a bez Vybrat. |
 | K6-4 ([stav](STAV-odolnost.md)) | vyřešeno | D | ~~Hlášky se kreslí v aktivním okně pohledu – když spadne, je vidět jen hláška hranice chyb.~~ 2026-12-27: Hlášky zůstanou vidět i vedle hlášky o pádu okna. |
 
@@ -140,7 +140,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | ED2b-1 | nízký | D | `draft.create` bez `pen` / `lineType` dá pero 1 a plnou čáru (Rozhodl Code 30); AI musí „Dle hladiny“ zadat výslovně `null`. Po schválení ed2b zvážit výchozí null. |
-| ED2b-2 | vyřešeno | A | ~~Náhled kreslené čáry v řezu a na papíře (`ui/section/section-draft.ts`, `ui/sheet/paper-overlay.ts`) má `annotationLayerId: ''` – ukazuje vzhled bez hladiny, ne ten, který čára po dokončení dostane.~~ 2026-12-27: Náhled má hladinu i barvu výsledku (`tools/draft/preview-item.ts`). |
+| ED2b-2 | vyřešeno | A | ~~Náhled kreslené čáry v řezu a na papíře (`ui/section/section-draft.ts`, `ui/sheet/paper-overlay.ts`) má `annotationLayerId: ''` – ukazuje vzhled bez hladiny, ne ten, který čára po dokončení dostane.~~ 2026-12-27: Náhled má hladinu, tloušťku a typ čáry výsledku (`tools/draft/preview-item.ts`); barva náhledu zůstává pomocná modrá jako u všech nástrojů. |
 | ED2b-3 | vyřešeno | A | ~~Barva hladiny i kresby se neověřuje na tvar `#rrggbb` (`commands/view/annotation-layers.ts`, `PROP_FIELDS.color`).~~ 2026-12-27: Schéma bere jen #rrggbb. |
 | ED2b-4 | vyřešeno | B | ~~Bez přepínače ed2b má starý výběr typu čáry volbu „Dle hladiny“ – nutná kvůli datům s `lineType: null`; zmizí se zapnutím ed2b.~~ 2026-12-27: Už neplatí: přepínač ed2b je pryč, volba patří do hotového panelu. |
 | ED5-1 | vyřešeno | B | ~~Kóta poloměru samostatného oblouku v profilu, na který navazuje čára jen z jedné strany, změní jen poloměr – obrys se přeruší a hlásí ho až kontrola (`profile/drive.ts`, Rozhodl Code 54).~~ 2026-12-27: Konec u čáry stojí, posune se volný konec. |
