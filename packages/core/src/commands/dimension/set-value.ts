@@ -37,6 +37,9 @@ export interface SetValueParams {
   end?: PathEnd;
 }
 
+/** Největší odchylka výsledku od zadané hodnoty (mm nebo stupně); víc = kóta by ukázala jiné číslo (29-1). */
+const OFF_BY = 0.5;
+
 /** Ze dvou možných směrů vybere ten, po kterém má kóta požadovanou hodnotu. */
 function closest(d: Dimension, value: number, tries: (() => Model)[]): Model {
   let best: { m: Model; err: number } | null = null;
@@ -49,7 +52,13 @@ function closest(d: Dimension, value: number, tries: (() => Model)[]): Model {
       if (!(e instanceof CommandFailure)) throw e;
     }
   }
-  return best ? best.m : fail('invalid', 'Hodnotu kóty nelze nastavit');
+  if (!best) return fail('invalid', 'Hodnotu kóty nelze nastavit');
+  if (best.err > OFF_BY)
+    fail(
+      'invalid',
+      `Hodnotu ${value} kóta mít nemůže – posun prvku ji na ni nepřivede (navázané prvky ho drží)`,
+    );
+  return best.m;
 }
 
 /**

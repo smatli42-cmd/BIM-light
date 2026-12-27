@@ -1,12 +1,20 @@
 // Příkazy: posun, otočení a kolmé odsazení stěn (základ 25, katalog kreslení část 7).
 // Pohnou se jen vybrané stěny; napojené se natáhnou, nic dalšího se nehýbe.
-import { offsetPath, rotatePath, translatePath, type Path, type Vec2 } from '../../geometry/index.ts';
+import {
+  dot,
+  offsetPath,
+  sub,
+  rotatePath,
+  translatePath,
+  type Path,
+  type Vec2,
+} from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import type { WallMotion } from '../../wall/propagate.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
-import { defineCommand } from '../types.ts';
+import { defineCommand, fail } from '../types.ts';
 import { applyWallChanges, both, WALL_IDS } from './shared.ts';
 
 /** Změní tvar vybraných stěn (oba konce volné) a natáhne napojené. */
@@ -18,7 +26,13 @@ export function transformWalls(model: Model, ids: readonly Id[], fn: (p: Path) =
 }
 
 export const offsetWall = (model: Model, wallId: Id, distance: number): Model =>
-  transformWalls(model, [wallId], (p) => offsetPath(p, distance));
+  transformWalls(model, [wallId], (p) => {
+    const r = offsetPath(p, distance);
+    // Oblouk posunutý přes svůj střed by se překlopil (37-1).
+    if (p.kind === 'arc' && Math.abs(p.bulge) > 1e-9 && dot(sub(p.end, p.start), sub(r.end, r.start)) <= 0)
+      fail('invalid', 'Oblouková stěna má menší poloměr než vzdálenost odsazení – odsaď ji na druhou stranu');
+    return r;
+  });
 
 export const wallMove = defineCommand<{ wallIds: Id[]; vector: Vec2 }>({
   name: 'wall.move',

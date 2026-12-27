@@ -3,7 +3,13 @@
 import { formatCell } from './fields.ts';
 import type { ScheduleTable } from './compute.ts';
 
-const cell = (s: string) => (/[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+/** Text, který by Excel spustil jako vzorec (=, +, -, @ na začátku); číslo a samotná pomlčka zůstanou (40-1). */
+const FORMULA = /^[=+\-@\t\r](?!$)/;
+const NUMBER = /^[+-]?[\d\s]+(,\d+)?$/;
+
+const plain = (s: string) => (FORMULA.test(s) && !NUMBER.test(s) ? `'${s}` : s);
+const quoted = (s: string) => (/[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+const cell = (s: string) => quoted(plain(s));
 
 export function scheduleToCsv(t: ScheduleTable): string {
   const head = t.columns.map((c) => cell(c.unit ? `${c.label} (${c.unit})` : c.label));
