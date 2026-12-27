@@ -41,6 +41,21 @@ Složka*), u každého měřítko, styl a značka **● N** nebo **🔒** (zamč
 **Zamknout / Odemknout**. **Přenést úpravy z „…“** zkopíruje úpravy otevřeného pohledu na zaškrtnuté. Každá
 hromadná změna je jeden krok Zpět.
 
+## Přehledný seznam (na vyzkoušení)
+
+Nový vzhled *Projektu* a *Pohledů* pro dlouhé projekty zapneš odkazem na scénu [Dlouhý Obsah](ukazka:obsah-dlouhy)
+s přepínačem `obsah-seznam`.
+
+- **Sbalit:** klik na hlavičku skupiny, složky nebo kusu nábytku; **Sbalit** nahoře sbalí všechno. U sbalené skupiny je
+  počet, a když je v ní otevřený pohled, i jeho jméno. Prohlížeč si sbalení pamatuje.
+- **Hledat** jde bez háčků, i podle kusu, místnosti a čísla výkresu. Dole je, kolik výsledků má druhá záložka.
+- **Patička** ukazuje otevřený pohled; klik ho v seznamu najde.
+- **Pohledy:** pod názvem je měřítko a číslo výkresu, nebo *bez výkresu*. *Dělit a filtrovat* skládá seznam podle složky,
+  druhu, kusu nebo výkresu a umí nechat *Jen bez výkresu* a jednu sadu.
+- **⋯** u řádku, kusu a složky: otevřít, zařadit do Pohledů, umístit na výkres, přesunout do složky, duplikovat,
+  přejmenovat (F2), smazat (Delete). **+** založí nový pohled.
+- **Nastavení pohledu** a **Úpravy pohledu** jsou v info boxu vlevo, ne pod seznamem.
+
 ## Upraveno oproti stylu
 
 Pod seznamem je výčet úprav otevřeného pohledu, každá jedním řádkem (*Vrstvy: Nábytek skryto* …):
@@ -69,4 +84,5 @@ AI dělá totéž příkazy: nový pohled z okna `organizer.addView` s `copy: tr
 místnosti, stejný druh jako zdroj), Duplikovat `view.save`, `view.rename`, `view.delete`, otevřít
 pohled nástrojem `app_view`; úpravy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
 `style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Seznam pohledů
-(i výkresy, na kterých jsou) vrátí dotaz `view.list`, výčet úprav jednoho pohledu `view.diff`.
+(i výkresy, na kterých jsou) vrátí dotaz `view.list`, výčet úprav jednoho pohledu `view.diff`. Které pohledy ještě
+nejsou na výkresu, řekne `sheet.list` (prázdné `sheets` u pohledu).

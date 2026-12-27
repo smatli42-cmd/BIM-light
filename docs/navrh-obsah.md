@@ -1,6 +1,7 @@
 # Návrh: přehlednější Obsah (seznamy Projekt a Pohledy)
 
-Stav: **maketa ke schválení, 27. 12. 2026.** Kód programu se tímto nemění.
+Stav: **schváleno uživatelem 27. 12. 2026: Projekt A a Pohledy A.** Etapy OB1 a OB2 jsou postavené za přepínačem
+`?flags=obsah-seznam`, stav a rozdíly proti maketě: `STAV-obsah.md`.
 
 - Klikací maketa: https://claude.ai/artifact/Dk8wEuSTSCXkRYL4PSgKBy (soukromá). Totéž v repu:
   `docs/navrh-obsah/index.html`, skládá se příkazem `node docs/navrh-obsah/sestav.mjs`.
@@ -78,6 +79,6 @@ Zdroje: [Revit, třídění](https://help.autodesk.com/cloudhelp/2022/ENU/Revit-
 OB1 staví na výkresu kusu (`nahledy/vykres-linky`), proto až po jeho sloučení. Každá etapa: příkaz pro AI, zkouška
 v prohlížeči, ukázka s dlouhým projektem a nápověda.
 
-## 6. Otázka
+## 6. Rozhodnutí
 
-Postavit doporučenou dvojici **Projekt A a Pohledy A**?
+Uživatel 27. 12. 2026 schválil dvojici **Projekt A a Pohledy A**.
