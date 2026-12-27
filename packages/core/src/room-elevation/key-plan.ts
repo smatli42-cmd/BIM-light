@@ -7,7 +7,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { clipRect, difference, rect, union, type PlanePolygon } from '../covering/polygon.ts';
 import { boundingShapes, boundingWalls } from '../room/bounding.ts';
-import { stampCenter, stampLayout, stampLines } from '../room/draw.ts';
+import { fittedStampLines, stampCenter, stampLayout } from '../room/draw.ts';
 import { roomInfo } from '../room/queries.ts';
 import { simplePieces } from '../section/pieces.ts';
 import { wallThicknesses } from '../wall/taper.ts';
@@ -122,7 +122,7 @@ function marks(c: PanelCtx, panels: readonly RoomElevationPanel[], at: (p: Vec2)
 function stamp(c: PanelCtx, at: (p: Vec2) => Vec2): Primitive[] {
   const look = c.look.stamp;
   if (!look.visible) return [];
-  const lines = stampLines(c.model, c.room, roomInfo(c.model, c.room), look);
+  const lines = fittedStampLines(c.model, c.room, roomInfo(c.model, c.room), look, c.scale);
   const lay = stampLayout(lines, c.scale, look);
   const center = at(stampCenter(c.room));
   return lines.map((l, i) => ({

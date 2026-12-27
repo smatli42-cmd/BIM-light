@@ -3,7 +3,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { View } from '../view/types.ts';
-import { stampCenter, stampLayout, stampLines } from './draw.ts';
+import { fittedStampLines, stampCenter, stampLayout } from './draw.ts';
 import { roomLeaderPoints } from './draw-leader.ts';
 import { roomGeometry } from './geometry.ts';
 import type { StampBox } from './leader.ts';
@@ -14,7 +14,7 @@ import type { Room } from './types.ts';
 export function stampBoxInView(model: Model, view: View, r: Room): StampBox {
   const g = roomGeometry(model, r);
   const look = stampLookIn(model, view, r);
-  const lay = stampLayout(stampLines(model, r, g, look), view.scale, look);
+  const lay = stampLayout(fittedStampLines(model, r, g, look, view.scale), view.scale, look);
   return { c: stampCenter(r), halfW: lay.halfW, halfH: lay.halfH };
 }
 

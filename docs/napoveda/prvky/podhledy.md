@@ -64,7 +64,8 @@ Program upozorní, když je podhled moc nízko, níž než nadpraží okna, nebo
 
 Místnost pod nosnou deskou má výšku od podlahy ke spodnímu líci desky. S podhledem se počítá k podhledu: řídí se tím razítko
 místnosti, objem, malba a obklad stěn i skříň s výškou „ke stropu“. Výška ke konstrukci zůstává v info boxu místnosti.
-Pevně zadaná výška místnosti se deskou nemění. Když má místnost pod podhledy víc výšek, razítko píše rozsah („sv. v. 2 400–2 800“). Údaj v razítku se vypíná v *Nastavení zobrazení › Místnosti*.
+Pevně zadaná výška místnosti se deskou nemění. Když má místnost pod podhledy víc výšek, razítko píše rozsah („sv. v. 2 400–2 800“). V úzké místnosti je výška na
+vlastním řádku pod plochou. Údaj v razítku se vypíná v *Nastavení zobrazení › Místnosti*.
 
 ## Kde je podhled vidět
 

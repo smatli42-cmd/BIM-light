@@ -4,6 +4,7 @@
 // (patro 1), styl, pravidlo nebo přepis místnosti. Neuzavřená místnost ukáže varování místo ploch.
 import { difference, keyhole } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
+import { textWidth } from '../drawing/text-width.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { GraphicsResult } from '../style/graphics.ts';
 import type { PaperSizes, ResolvedEffect } from '../style/types.ts';
@@ -32,7 +33,11 @@ export interface StampLine {
   readonly number: boolean;
 }
 
-/** Řádky razítka podle zapnutých údajů (v pořadí, prázdné vynechá). */
+/** Mezera mezi plochou a světlou výškou na jednom řádku; jen v ní se řádek smí zalomit. */
+const GAP = '  ';
+const BREAK = / {2}(?=sv\. v\. )/;
+
+/** Řádky razítka podle zapnutých údajů (v pořadí, prázdné vynechá), bez ohledu na šířku místnosti. */
 export function stampLines(
   model: Model,
   r: Room,
@@ -43,7 +48,7 @@ export function stampLines(
   // Místnost s podhledem: „36,00 m²  sv. v. 2 650“ (maketa podhledů), i když výška v údajích není.
   const lowered = look.ceilingHeight && g.height < g.structureHeight && !look.fields.includes('height');
   const tail = (f: RoomStampField) =>
-    lowered && f === 'area' ? `  ${stampValue(model, r, g, 'height') ?? ''}` : '';
+    lowered && f === 'area' ? `${GAP}${stampValue(model, r, g, 'height') ?? ''}` : '';
   const lines = look.fields
     .filter((f) => !warn || !MEASURED.includes(f))
     .map((f) => ({ text: (stampValue(model, r, g, f) ?? '') + tail(f), number: f === 'number' }))
@@ -56,6 +61,36 @@ export const stampCenter = (r: Room): Vec2 => r.stampAt ?? r.seed;
 
 /** Výška písma řádku na papíře (mm): číslo, ostatní řádky. */
 const textMm = (l: StampLine, k: StampSizes) => (l.number ? k.numberSize : k.size);
+
+/** Volná šířka na obě strany od středu razítka po obrys místnosti; razítko mimo místnost ji nemá (null). */
+function roomAround(c: Vec2, outline: readonly Vec2[]): number | null {
+  const xs = outline
+    .flatMap((a, i): number[] => {
+      const b = outline[(i + 1) % outline.length] as Vec2;
+      return a.y > c.y === b.y > c.y ? [] : [a.x + ((c.y - a.y) / (b.y - a.y)) * (b.x - a.x)];
+    })
+    .sort((p, q) => p - q);
+  for (let i = 0; i + 1 < xs.length; i += 2) {
+    const [x0, x1] = [xs[i] as number, xs[i + 1] as number];
+    if (x0 <= c.x && c.x <= x1) return Math.min(c.x - x0, x1 - c.x);
+  }
+  return null;
+}
+
+/** Řádky razítka v měřítku: kde se plocha se světlou výškou do místnosti nevejde, jde výška na další řádek. */
+export function fittedStampLines(
+  model: Model,
+  r: Room,
+  g: RoomGeometry,
+  look: StampLook,
+  scale: number,
+): StampLine[] {
+  const free = roomAround(stampCenter(r), g.outline);
+  return stampLines(model, r, g, look).flatMap((l) => {
+    const wide = free !== null && (textWidth(l.text, textMm(l, look)) * scale) / 2 > free;
+    return wide && !l.number ? l.text.split(BREAK).map((text) => ({ ...l, text })) : [l];
+  });
+}
 
 /** Rozložení razítka v modelu: posun každého řádku od středu (mm) a poloviční šířka a výška. */
 export function stampLayout(lines: readonly StampLine[], scale: number, sizes: StampSizes) {
@@ -138,7 +173,7 @@ type Outlines = readonly (readonly Vec2[])[];
 function drawStamp(model: Model, r: Room, g: RoomGeometry, scale: number, gx: GraphicsResult): Primitive[] {
   const look = stampLook(gx);
   if (!look.visible) return [];
-  const lines = stampLines(model, r, g, look);
+  const lines = fittedStampLines(model, r, g, look, scale);
   const lay = stampLayout(lines, scale, look);
   const c = stampCenter(r);
   const text = lines.map((l, i): Primitive => ({

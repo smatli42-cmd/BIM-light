@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { isSelectable } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
-import { stampCenter, stampLayout, stampLines } from './draw.ts';
+import { fittedStampLines, stampCenter, stampLayout } from './draw.ts';
 import { allRoomGeometry } from './queries.ts';
 import { stampLookIn } from './stamp-look.ts';
 
@@ -32,7 +32,8 @@ const roomPicks = viewMemo((model, view): readonly RoomPick[] => {
     .map((r) => {
       const g = geo.get(r.id);
       const look = stampLookIn(model, view, r);
-      const b = g && look.visible && stampLayout(stampLines(model, r, g, look), view.scale, look);
+      const b =
+        g && look.visible && stampLayout(fittedStampLines(model, r, g, look, view.scale), view.scale, look);
       return {
         id: r.id,
         outline: g?.outline ?? [],
