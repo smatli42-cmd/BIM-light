@@ -67,38 +67,58 @@ export function colorOf(value: string): string | null {
     const n = p.slice(0, 3).map((x) => parseFloat(x) * (x.endsWith('%') ? 2.55 : 1));
     return n.length === 3 && n.every(Number.isFinite) ? `#${n.map(hex2).join('')}` : UNKNOWN;
   }
-  return NAMED[v] ?? UNKNOWN;
+  return Object.hasOwn(NAMED, v) ? (NAMED[v] as string) : UNKNOWN;
 }
 
-const declarations = (css: string): Record<string, string> =>
-  Object.fromEntries(
-    css.split(';').flatMap((d) => {
-      const i = d.indexOf(':');
-      return i > 0
-        ? [
-            [
-              d.slice(0, i).trim().toLowerCase(),
-              d
-                .slice(i + 1)
-                .replace('!important', '')
-                .trim(),
-            ],
-          ]
-        : [];
-    }),
-  );
+/** Vlastnosti, které kresba zná; ostatní se ani neukládají. */
+const KNOWN = new Set([
+  ...['fill', 'stroke', 'stroke-width', 'fill-rule', 'fill-opacity'],
+  ...['stroke-opacity', 'display', 'visibility', 'opacity'],
+]);
 
-/** Pravidla tříd ze všech prvků `<style>`; jiné selektory se přeskočí. */
+function declarations(css: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const d of css.split(';')) {
+    const i = d.indexOf(':');
+    const key = i > 0 ? d.slice(0, i).trim().toLowerCase() : '';
+    if (KNOWN.has(key))
+      out[key] = d
+        .slice(i + 1)
+        .replace('!important', '')
+        .trim();
+  }
+  return out;
+}
+
+/** Text stylu bez poznámek; neukončená poznámka platí do konce. */
+function withoutComments(css: string): string {
+  let out = '';
+  for (let at = 0; ;) {
+    const from = css.indexOf('/*', at);
+    if (from < 0) return out + css.slice(at);
+    out += css.slice(at, from);
+    const to = css.indexOf('*/', from + 2);
+    if (to < 0) return out;
+    at = to + 2;
+  }
+}
+
+/** Pravidla tříd ze všech prvků `<style>`; jiné selektory se přeskočí. Čte se jedním průchodem (cizí soubor). */
 export function cssRules(root: SvgNode): CssRules {
   const out = new Map<string, Record<string, string>>();
   const walk = (n: SvgNode) => {
     if (n.name === 'style') {
       checkCss(n.text);
-      for (const m of n.text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g))
-        for (const sel of (m[1] as string).split(',')) {
+      for (const part of withoutComments(n.text).split('}').slice(0, -1)) {
+        const i = part.lastIndexOf('{');
+        if (i < 0) continue;
+        const rule = declarations(part.slice(i + 1));
+        const names = part.slice(part.lastIndexOf('{', i - 1) + 1, i);
+        for (const sel of names.split(',')) {
           const c = /^\.([\w-]+)$/.exec(sel.trim())?.[1];
-          if (c) out.set(c, { ...out.get(c), ...declarations(m[2] as string) });
+          if (c) out.set(c, { ...out.get(c), ...rule });
         }
+      }
     }
     n.children.forEach(walk);
   };

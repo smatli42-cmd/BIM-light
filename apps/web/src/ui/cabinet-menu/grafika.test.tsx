@@ -25,6 +25,7 @@ vi.mock('../../flags.ts', async (real) => ({
 }));
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
+const { AssetPic } = await import('./graphic-parts.tsx');
 const A6 = 'navrh-atyp-nabytek-2 3.12 / A6';
 const LOGO =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><rect width="300" height="100" fill="#1d4f91"/></svg>';
@@ -209,4 +210,18 @@ describe(`${A6}: nastavit a táhnout`, () => {
     c.rollback();
     expect(edges(r)).toEqual(was);
   });
+});
+
+it(`${A6}, základ 35: podvržený nebo poškozený záznam souboru se v menu nenačte ani ho neshodí`, () => {
+  const base = { id: 'a', name: 'x', width: 10, height: 10 };
+  const bad = [
+    { ...base, kind: 'png', data: 'https://example.com/x.png' },
+    { ...base, kind: 'shapes' },
+    { ...base, kind: 'jine' },
+  ];
+  for (const a of bad) {
+    const pic = JSON.stringify(AssetPic({ a: a as never }));
+    expect(pic).toContain('cm-asset-broken');
+    expect(pic).not.toContain('example.com');
+  }
 });

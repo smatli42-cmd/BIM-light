@@ -35,7 +35,7 @@ Sklo a zrcadlo frézovat nejde. Hloubka musí být menší než tloušťka desky
 
 ## Nahrané logo
 
-- Program bere **SVG** a **PNG** do 1 MB. SVG převede na plochy; text v něm převeď předem na křivky.
+- Program bere **SVG** a **PNG** do 1 MB. SVG převede na plochy; text v něm převeď předem na křivky. Příliš složitou kresbu (tisíce překrytých tvarů) odmítne.
 - Soubor se skriptem nebo odkazem ven program odmítne a řekne proč.
 - PNG nemá obrysy, proto jde jen potisknout nebo nalepit.
 - Soubor se uloží do projektu jednou, i když je na více deskách. Přenese se i s kusem uloženým do *Mých atypů*.

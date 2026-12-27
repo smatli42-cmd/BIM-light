@@ -2,6 +2,7 @@
 // šířku 1000 podle toho, co je opravdu nakreslené (prázdný okraj plátna by překážel přichycení k hraně desky).
 import { polygonClip } from '../covering/robust-clip.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { budget, type Budget } from './limits.ts';
 import { fillRegion, regionBox, shapesOf, strokeRegion, withoutOverlaps, type Region } from './regions.ts';
 import { arcSegs, flatten, pathOf, type Seg, type SubPath } from './svg-path.ts';
 import { BASE_STYLE, cssRules, styleOf, type CssRules, type SvgStyle } from './svg-style.ts';
@@ -37,18 +38,34 @@ function one(name: string, v: readonly number[]): Mat {
   return b === undefined ? turn : mul(mul([1, 0, 0, 1, b, c], turn), [1, 0, 0, 1, -b, -c]);
 }
 
+/** Transformace čtené po závorkách – dlouhý nesmysl v atributu tak program nezdrží. */
 function transformOf(text: string | undefined): Mat {
+  if (!text || text.trim() === 'none') return ID;
   let m = ID;
-  for (const x of (text ?? '').matchAll(/(\w+)\s*\(([^)]*)\)/g)) {
-    const v = (x[2] as string)
+  const parts = text.split(')');
+  if (parts.pop()?.trim()) refuse(BAD_TRANSFORM);
+  for (const part of parts) {
+    const i = part.indexOf('(');
+    const v = part
+      .slice(i + 1)
       .split(/[\s,]+/)
       .filter(Boolean)
       .map(Number);
-    if (!v.every(Number.isFinite)) refuse('SVG je poškozené (transformace nejde přečíst).');
-    m = mul(m, one(x[1] as string, v));
+    if (i < 0 || !v.every(Number.isFinite)) refuse(BAD_TRANSFORM);
+    m = mul(
+      m,
+      one(
+        part
+          .slice(0, i)
+          .replace(/^[\s,]+/, '')
+          .trimEnd(),
+        v,
+      ),
+    );
   }
   return m;
 }
+const BAD_TRANSFORM = 'SVG je poškozené (transformace nejde přečíst).';
 
 const num = (n: SvgNode, k: string): number => {
   const v = parseFloat(n.attrs[k] ?? '0');
@@ -157,7 +174,7 @@ const EMPTY = 'V SVG není nic nakresleného.';
 /** Tolik úseků tahu na jednu čáru knihovna spojí v rozumném čase. */
 const MAX_STROKE = 3000;
 
-function regionsOf(list: readonly Drawn[]) {
+function regionsOf(list: readonly Drawn[], limit: Budget) {
   const e = extent(list) ?? refuse(EMPTY);
   // Pracovní měřítko: obal 1000, y nahoru, ať přesnost knihovny a rozklad křivek nezávisí na jednotkách souboru.
   const k = ART_WIDTH / e.size;
@@ -188,6 +205,7 @@ function regionsOf(list: readonly Drawn[]) {
         region: fillRegion(
           rings.map((r) => r.pts),
           style.evenOdd,
+          limit,
         ),
       });
     const width = style.strokeWidth * scale * k;
@@ -195,7 +213,7 @@ function regionsOf(list: readonly Drawn[]) {
       for (const r of rings) {
         if ((strokes += r.pts.length) > MAX_STROKE)
           refuse('SVG má příliš mnoho čar. Převeďte tahy na plochy.');
-        out.push({ color: style.stroke, region: strokeRegion(r.pts, r.closed, width) });
+        out.push({ color: style.stroke, region: strokeRegion(r.pts, r.closed, width, limit) });
       }
     return out.filter((x) => x.region.length);
   });
@@ -217,8 +235,12 @@ function normalized(list: readonly { color: string; region: Region }[]): Art {
 }
 
 /** Ořez plátnem `viewBox`: co je za okrajem, v prohlížeči není vidět. */
-function canvas(root: SvgNode, list: readonly Drawn[]): readonly { color: string; region: Region }[] {
-  const all = regionsOf(list);
+function canvas(
+  root: SvgNode,
+  list: readonly Drawn[],
+  limit: Budget,
+): readonly { color: string; region: Region }[] {
+  const all = regionsOf(list, limit);
   const v = (root.attrs['viewBox'] ?? '')
     .split(/[\s,]+/)
     .filter(Boolean)
@@ -252,7 +274,8 @@ export function svgArt(source: string): Art {
   const root = parseSvg(source);
   const list: Drawn[] = [];
   collect(root, ID, BASE_STYLE, cssRules(root), list);
-  const all = canvas(root, list);
+  const limit = budget();
+  const all = canvas(root, list, limit);
   if (!all.length) refuse(EMPTY);
-  return normalized(withoutOverlaps(all));
+  return normalized(withoutOverlaps(all, limit));
 }

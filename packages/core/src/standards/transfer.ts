@@ -11,6 +11,7 @@ import type { Id, IdGenerator } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import type { IntegrityIssue } from '../integrity/types.ts';
 import type { Model } from '../model/types.ts';
+import { withAssets, withoutIdle } from './assets.ts';
 import { fingerprint, fingerprintKey } from './fingerprint.ts';
 import { GLOBAL_ITEMS, JOIN_PRIORITIES, mergedJoinPriorities, type GlobalItem } from './globals.ts';
 import { packStandards } from './package.ts';
@@ -163,7 +164,9 @@ export function transferStandards(
     m = (steps.at(-1) as GlobalStep).model;
     for (const [from, to] of merged.map) seed.set(from, to);
   }
-  const r = importDefinitions(m, pkg.model, newId, {
+  const files = withAssets(m, pkg.model, newId);
+  for (const [from, to] of files.map) seed.set(from, to);
+  const r = importDefinitions(files.model, pkg.model, newId, {
     slots: STANDARDS_SLOTS,
     mode: modeOf,
     seed,
@@ -173,6 +176,7 @@ export function transferStandards(
     fingerprint,
   });
   m = refitOverwritten(m, withStyleOrder(r.model, target, r.added), r.uses);
+  m = withoutIdle(m, target);
   // Ostatní obecná nastavení až po definicích: efekty v nich odkazují šrafy už s id cíle.
   const ids = { exact: new Map<Id, Id>([...r.map].filter(([a, b]) => a !== b)), inner: new Map<Id, Id>() };
   for (const g of globals.filter((x) => x.key !== JOIN_PRIORITIES)) {

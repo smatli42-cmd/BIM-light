@@ -41,12 +41,18 @@ dřezem v ukázkovém domě s podkrovím.
 11. V menu samostatná skupina **Grafika** za Doplňky; obrázky dopočítané ze vzoru makety (šedá deska, modře co přibude).
 12. Tah a klik mimo přichycení jdou po celých milimetrech od té hrany, od které vede kóta.
 13. V pohledu jde vybrat jen grafika, kterou je vidět zepředu; na skryté ploše ji ukáže rozvinutá deska.
-
 14. Velká kresba editoru kreslí skutečné obrysy v čele, řezu i půdorysu; malé obrázky v menu grafiku neukazují.
+15. Příliš složité SVG (tisíce překrytých nebo křížených tvarů, `asset/limits.ts`) se odmítne s radou zjednodušit ho; jinak
+    by jeho výpočet program zastavil na minuty.
+16. Logo použité v uloženém typu skříně nejde smazat a s převzatým typem přejde do druhého projektu.
+17. Háčky a dolní tahy písmen se musí vejít na desku, i když výška textu je výška velkých písmen.
 
 ## Zbývá
 
 - Zdroj *2D kresba z Editoru 2D* (návrh 3.12, v akceptačním listu není); zatím jde kresbu nahrát jako SVG.
+
+- Soubor uložený z náhledu `vykres-linky` před touto změnou při otevření ohlásí chybějící část `assets` a doplní ji
+  prázdnou. Souborů z hlavního programu (formát 178) se to netýká.
 
 ## Maketa × program
 

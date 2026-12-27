@@ -1,13 +1,19 @@
 // Kousky ovládání grafiky společné pro grafiku v ruce i vybranou: obrázek souboru, provedení, barva a text (atyp A6).
-import { TECHNIQUES, TEXT_MAX, type Asset, type GraphicTechnique } from '@bim-light/core';
+import { assetFine, TECHNIQUES, TEXT_MAX, type Asset, type GraphicTechnique } from '@bim-light/core';
 import { Act, Grid, Section, Tile } from './parts.tsx';
 import { TECHNIQUE_TILES } from './targets-graphic.ts';
 
 const path = (r: readonly number[]) =>
   r.reduce((t, v, i) => t + (i % 2 ? ` ${v}` : `${i ? 'L' : 'M'}${v}`), '') + 'Z';
 
-/** Kresba nahraného souboru v dlaždici: z ověřených čísel ploch, u PNG obrázek. */
+/** Kresba nahraného souboru v dlaždici: z ověřených čísel ploch, u PNG obrázek; poškozený záznam jen křížek. */
 export function AssetPic({ a }: { a: Asset }) {
+  if (!assetFine(a))
+    return (
+      <svg class="cm-pic" viewBox="0 0 76 60" aria-hidden="true" data-testid="cm-asset-broken">
+        <path class="d-hd" fill="none" d="M10 8H66V52H10ZM10 8L66 52M66 8L10 52" />
+      </svg>
+    );
   const k = Math.min(64 / a.width, 48 / a.height);
   const [w, h] = [a.width * k, a.height * k];
   const [x, y] = [(76 - w) / 2, (60 - h) / 2];

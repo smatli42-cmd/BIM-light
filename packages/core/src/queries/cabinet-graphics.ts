@@ -16,7 +16,7 @@ export const cabinetGraphicsQuery = defineQuery<{ cabinetId?: string }, unknown>
     'dílce, board = jeho název, side = plocha, label, source, technique, width, height, angle, depth, tool, color, at = ' +
     'řídicí kóty, edges = vzdálenosti od všech čtyř hran při pohledu na plochu, face = rozměr plochy, problem = proč ' +
     'grafika na desce nesedí). assets = nahrané soubory (id, name, kind shapes = z SVG / png, width, height, ok = jde ' +
-    'nakreslit, usedBy = skříně). symbols = knihovna piktogramů (key, name).',
+    'nakreslit, usedBy = skříně a typy skříní). symbols = knihovna piktogramů (key, name).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id }, []),
   run: (m: Model, p) => ({

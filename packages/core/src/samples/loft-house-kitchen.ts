@@ -1,5 +1,6 @@
 // Kuchyň domu s podkrovím: linka do L pod oknem – vysoké skříně s lednicí a troubou u nosné zdi, varná deska
 // s digestoří, dřez pod oknem, myčka vedle něj, horní skříňky na západní zdi. Dřez a deska řežou pracovní desku.
+import { isFront } from '../cabinet/roles.ts';
 import type { Id } from '../ids/index.ts';
 import { at, H } from './loft-house-plan.ts';
 import { cabinet, item, type CabinetSpec, type Rect } from './loft-house-place.ts';
@@ -63,9 +64,9 @@ export function loftKitchen(c: SampleContext) {
   wasteSign(c, sink);
 }
 
-/** Odpad pod dřezem: vygravírovaný piktogram na dvířkách (atyp A6). */
+/** Odpad pod dřezem: vygravírovaný piktogram na čele (atyp A6). */
 function wasteSign(c: SampleContext, cabinetId: Id) {
-  const host = c.model.cabinets[cabinetId]?.boards.find((b) => b.role === 'door')?.id;
+  const host = c.model.cabinets[cabinetId]?.boards.find(isFront)?.id;
   c.run('cabinet.addGraphic', { cabinetId, host, symbol: 'smes', height: 60, right: 40, top: 40 });
 }
 

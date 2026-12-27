@@ -1,5 +1,6 @@
 // Celistvost – místnosti, schodiště, zábradlí, elektro, generátory (krov, vikýř) a skupiny.
 import { assetFine } from '../asset/index.ts';
+import { isGraphic } from '../cabinet/graphic.ts';
 import type { CoveringZone } from '../covering/types.ts';
 import { dividerError, partError } from '../division/data.ts';
 import type { SurfaceDivision } from '../division/types.ts';
@@ -248,6 +249,8 @@ export function partRefs(
   c.profileParts?.forEach((p, i) => r.ref(o, `${at}profileParts[${i}].typeId`, 'itemTypes', p.typeId));
   c.fittings?.forEach((f, i) => r.ref(o, `${at}fittings[${i}].typeId`, 'itemTypes', f.typeId));
   c.fittings?.forEach((f, i) => {
+    if (f.kind === 'graphic' && !isGraphic(f))
+      r.add('malformed', o, `${at}fittings[${i}].graphic`, `${who(o)}: grafika na dílci je poškozená`);
     const s = f.graphic?.source;
     if (s?.kind === 'asset') r.ref(o, `${at}fittings[${i}].graphic.source.assetId`, 'assets', s.assetId);
   });

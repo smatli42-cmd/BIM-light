@@ -2,17 +2,28 @@
 // v projektu zůstane, určuje asset/read.ts.
 import { AssetError, readAsset } from '../../asset/index.ts';
 import type { Asset } from '../../asset/index.ts';
+import type { Cabinet } from '../../cabinet/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { GROUP } from './shared.ts';
 
-/** Skříně s grafikou ze souboru (i ve variantách). */
-export const assetUsers = (m: Model, assetId: Id) =>
-  Object.values(m.cabinets ?? {}).filter((c) =>
-    c.fittings?.some((f) => f.graphic?.source.kind === 'asset' && f.graphic.source.assetId === assetId),
-  );
+const uses = (c: Pick<Cabinet, 'fittings'>, assetId: Id) =>
+  c.fittings?.some((f) => {
+    const s = f.graphic?.source;
+    return s?.kind === 'asset' && s.assetId === assetId;
+  }) === true;
+
+/** Skříně (i ve variantách) a uložené typy skříní s grafikou ze souboru. */
+export const assetUsers = (m: Model, assetId: Id): { readonly id: Id; readonly name: string }[] => [
+  ...Object.values(m.cabinets ?? {})
+    .filter((c) => uses(c, assetId))
+    .map((c) => ({ id: c.id, name: c.mark || c.name })),
+  ...Object.values(m.cabinetTypes ?? {})
+    .filter((t) => uses(t.body, assetId))
+    .map((t) => ({ id: t.id, name: `typ ${t.name}` })),
+];
 
 const content = ({ id: _i, name: _n, ...rest }: Partial<Asset>) => JSON.stringify(rest);
 
@@ -67,7 +78,7 @@ export const assetRemove = defineCommand<{ assetId: Id }>({
   params: S.object({ assetId: S.id }, ['assetId']),
   run(model, { assetId }) {
     const a = model.assets[assetId] ?? fail('not-found', `Grafický soubor ${assetId} v projektu není`);
-    const users = assetUsers(model, assetId).map((c) => c.mark || c.name);
+    const users = assetUsers(model, assetId).map((c) => c.name);
     if (users.length) fail('invalid', `Soubor ${a.name} je použitý na: ${users.join(', ')}`);
     const { [assetId]: _gone, ...assets } = model.assets;
     return { model: { ...model, assets } };

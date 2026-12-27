@@ -90,7 +90,7 @@ function fittingDrag(c: Cabinet, id: string, d: Vec2, free: boolean, tol: number
   const mid = k.x + k.dx / 2;
   const x = snapAxis(first.x + d.x, [{ v: mid - all.dx / 2, label: 'na střed desky', at: mid }], free, tol);
   const others = (c.fittings ?? [])
-    .filter((o) => o.id !== id && o.host === f.host)
+    .filter((o) => o.id !== id && o.host === f.host && o.kind !== 'graphic')
     .flatMap((o) =>
       fittingBoxes(c, o)
         .slice(0, 1)

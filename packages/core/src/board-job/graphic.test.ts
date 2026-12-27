@@ -204,3 +204,11 @@ describe(`${A6}: velká kresba editoru`, () => {
     expect(outerGraphicSide(t.c(), t.door())).toBe('front');
   });
 });
+
+it(`${A6}: háčky písmen se musí vejít na desku také`, () => {
+  const t = rig();
+  const add = (top: number) =>
+    t.f.run('cabinet.addGraphic', { cabinetId: t.id, host: t.door().id, text: 'ŠŇŮRY', height: 60, top });
+  expect(() => add(0)).toThrow(/Háčky/);
+  expect(() => add(40)).not.toThrow();
+});

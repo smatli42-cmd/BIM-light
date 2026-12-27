@@ -79,8 +79,22 @@ export function editorGraphicAt(
   return top ? FITTING_PREFIX + top.id : null;
 }
 
-/** Obrysy kresby grafiky, kterou pohled ukazuje zepředu a nezakrytou (soustava skříně). */
+interface Lines {
+  readonly assets: Model['assets'];
+  readonly by: Map<Skip | undefined, Partial<Record<SpotView, Vec2[][]>>>;
+}
+const drawn = new WeakMap<Cabinet, Lines>();
+
+/** Obrysy kresby grafiky, kterou pohled ukazuje zepředu a nezakrytou (soustava skříně); pro stejnou skříň jednou. */
 export function viewGraphicLines(m: Model, c: Cabinet, view: SpotView, skip?: Skip): Vec2[][] {
+  let own = drawn.get(c);
+  if (own?.assets !== m.assets) drawn.set(c, (own = { assets: m.assets, by: new Map() }));
+  const views = own.by.get(skip) ?? {};
+  own.by.set(skip, views);
+  return (views[view] ??= linesOf(m, c, view, skip));
+}
+
+function linesOf(m: Model, c: Cabinet, view: SpotView, skip?: Skip): Vec2[][] {
   const own = graphicsOf(c);
   if (!own.length) return [];
   const g = cabinetFrame(m, c);

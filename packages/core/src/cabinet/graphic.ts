@@ -30,7 +30,25 @@ export type GraphicFitting = CabinetFitting & {
   readonly graphic: CabinetGraphic;
   readonly side: UpholsterySide;
 };
-export const isGraphic = (f: CabinetFitting): f is GraphicFitting => f.kind === 'graphic' && !!f.graphic;
+const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const KEY = { symbol: 'symbol', text: 'text', asset: 'assetId' } as const;
+
+/** Grafika s čitelnými údaji; poškozený záznam v souboru projektu se nekreslí a hlásí ho kontrola (základ 35). */
+export function isGraphic(f: CabinetFitting): f is GraphicFitting {
+  if (f.kind !== 'graphic') return false;
+  const g = f.graphic as { readonly [K in keyof CabinetGraphic]?: unknown } | undefined;
+  const [at, s] = [g?.at as Partial<GraphicAt> | undefined, g?.source as Record<string, unknown> | undefined];
+  const key = Object.hasOwn(KEY, String(s?.['kind'])) && KEY[s?.['kind'] as GraphicSource['kind']];
+  return (
+    !!key &&
+    typeof s?.[key] === 'string' &&
+    (key !== 'symbol' || Object.hasOwn(SYMBOLS, s[key])) &&
+    Object.hasOwn(TECHNIQUES, String(g?.technique)) &&
+    UPHOLSTERY_SIDES.includes(f.side as UpholsterySide) &&
+    [g?.width, g?.height].every((v) => num(v) && v > 0) &&
+    [at?.x?.mm, at?.y?.mm, g?.angle ?? 0, g?.depth ?? 0].every(num)
+  );
+}
 
 /** Strany pro grafiku: nejdřív líc a rub, pak hrany. */
 export const graphicSides = (b: Pick<Board, 'orientation'>): readonly UpholsterySide[] => [
@@ -208,6 +226,18 @@ export function graphicBox(b: Board, f: GraphicFitting): LocalBox {
   return { x: lo('x'), y: lo('y'), z: lo('z'), dx: len('x'), dy: len('y'), dz: len('z') };
 }
 
+/** Text má rámec podle velkých písmen; háčky a dolní tahy z něj vyčnívají a na desku se musí vejít také. */
+function marksOut(f: BoardFace, g: CabinetGraphic, art: Art): boolean {
+  const ys = art.shapes.flatMap((s) => (s.rings[0] ?? []).filter((_, i) => i % 2));
+  const to = artToFace(f, g, art);
+  return [Math.min(...ys), Math.max(...ys)].some((y) =>
+    [0, art.width].some((x) => {
+      const q = to({ x, y });
+      return Math.min(q.x, q.y, f.w - q.x, f.h - q.y) < -0.5;
+    }),
+  );
+}
+
 /** Proč takhle grafika na desce nejde; null = v pořádku. */
 export function graphicProblem(
   m: Pick<Model, 'assets'>,
@@ -225,6 +255,8 @@ export function graphicProblem(
   const e = graphicEdges(f, g);
   if (Math.min(e.left, e.right, e.bottom, e.top) < -0.5)
     return `Grafika přesahuje desku (plocha ${Math.round(f.w)} × ${Math.round(f.h)} mm). Zmenšete ji nebo posuňte.`;
+  if (p.art && g.source.kind === 'text' && marksOut(f, g, p.art))
+    return 'Háčky nebo dolní tahy písmen přesahují desku. Text zmenšete nebo posuňte od kraje.';
   const wide = sidesOf(b).includes(side);
   if (rule.depth && g.technique !== 'lettering' && wide && graphicDepth(g) >= b.thickness)
     return `Hloubka ${graphicDepth(g)} mm by prošla deskou tloušťky ${b.thickness} mm.`;

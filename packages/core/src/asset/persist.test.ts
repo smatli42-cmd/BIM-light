@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { parseAtypEntry, entryObject } from '../atyp-library/file.ts';
 import { AtypLibraryStore } from '../atyp-library/store.ts';
 import type { AtypEntry, AtypKind } from '../atyp-library/types.ts';
+import { cabinetSolids } from '../cabinet/solids.ts';
 import { project, type Project } from '../clipboard/testing.ts';
 import { checkIntegrity } from '../integrity/index.ts';
 import { MemoryArchive } from '../persistence/memory-archive.ts';
@@ -74,4 +75,49 @@ it(`${A6}: balíček knihovny Moje atypy nese i obrázky a v jiném projektu je 
   expect(g.map((f) => f.kind)).toEqual(['graphic', 'graphic']);
   for (const f of g)
     if (f.graphic?.source.kind === 'asset') expect(b.model.assets[f.graphic.source.assetId]).toBeDefined();
+});
+
+it(`${A6}: soubor použitý v uloženém typu skříně nejde smazat, i když skříň už v projektu není`, () => {
+  const a = project(0);
+  const { id, svg } = withLogo(a);
+  const [type] = a.run('cabinetType.save', { cabinetId: id, name: 'Recepce' });
+  a.run('selection.delete', { cabinetIds: [id] });
+  expect(() => a.run('asset.remove', { assetId: svg })).toThrow(/typ Recepce/);
+  const q = a.query<{ assets: { id: string; usedBy: string[] }[] }>('cabinet.graphics', {});
+  expect(q.assets.find((x) => x.id === svg)?.usedBy).toEqual([type]);
+});
+
+it(`${A6}: převzatý typ skříně přinese své logo, opakované převzetí ho nezdvojí`, () => {
+  const a = project(1);
+  const { id } = withLogo(a);
+  a.run('asset.add', { name: 'cizi.png', data: pngData(5, 5) });
+  a.run('cabinetType.save', { cabinetId: id, name: 'Recepce' });
+  a.run('cabinetType.save', { cabinetId: id, name: 'Recepce 2' });
+  const b = project(2);
+  const source = JSON.parse(serializeProject(a.model)) as unknown;
+  for (const name of ['Recepce', 'Recepce 2']) {
+    b.run('project.applyStandards', { source, parts: { cabinetTypes: [name] } });
+    expect(
+      Object.values(b.model.assets)
+        .map((x) => x.name)
+        .sort(),
+    ).toEqual(['foto.png', 'logo.svg']);
+    expect(checkIntegrity(b.model, { errorsOnly: true })).toEqual([]);
+  }
+});
+
+it(`${A6}, základ 35: poškozený záznam grafiky skříň neshodí, kontrola ho nahlásí`, () => {
+  const a = project(0);
+  const { id } = withLogo(a);
+  const c = must(a.model.cabinets[id]);
+  for (const graphic of [
+    {},
+    { source: { kind: 'constructor' } },
+    { source: { kind: 'asset', assetId: 'x' } },
+  ]) {
+    const bad = { ...c, fittings: c.fittings?.map((f) => ({ ...f, graphic })) } as unknown as typeof c;
+    const m = { ...a.model, cabinets: { [id]: bad } };
+    expect(cabinetSolids(m, bad).length).toBeGreaterThan(0);
+    expect(checkIntegrity(m).some((i) => /grafika na dílci je poškozená/.test(i.message))).toBe(true);
+  }
 });

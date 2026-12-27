@@ -36,6 +36,8 @@ export function pngSize(b: Uint8Array): { width: number; height: number } {
     if (end > b.length || u32(b, end - 4) !== crc(b, i + 4, end - 4)) return refuse(BAD);
     const type = String.fromCharCode(...b.subarray(i + 4, i + 8));
     if (!size && (type !== 'IHDR' || len !== 13)) return refuse(BAD);
+    // Druhá hlavička by přepsala rozměr, podle kterého se soubor posuzuje.
+    if (size && type === 'IHDR') return refuse(BAD);
     if (type === 'IHDR') size = { width: u32(b, i + 8), height: u32(b, i + 12) };
     if (type === 'IDAT') data = true;
     if (type === 'IEND') {

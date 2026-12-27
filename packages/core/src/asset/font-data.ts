@@ -1,7 +1,7 @@
 // Obrysy písmen pro text na dílci (atyp A6): Droid Sans Bold, Copyright (c) 2005-2008 The Android Open Source Project,
 // licence Apache 2.0 (font-license.txt). Upraveno: vybrané znaky, převod na čísla (tools: three/examples/fonts).
 // Znak: [šířka, obrys]; obrys = příkazy m / l x y a q x y řídicí x y, kladka 1000, výška verzálky 996.
- 
+
 // prettier-ignore
 export const GLYPHS: Readonly<Record<string, readonly [number, string]>> = {
   'A': [903, 'm 690 0 l 623 238 l 280 238 l 212 0 l 0 0 l 322 996 l 579 996 l 903 0 l 690 0 m 574 413 l 510 629 q 498 669 506 642 q 480 731 489 697 q 463 798 471 764 q 451 856 455 832 q 444 821 449 841 q 434 778 440 800 q 422 732 428 755 q 411 688 416 709 q 401 652 405 668 q 394 629 396 637 l 331 413 l 574 413'],

@@ -158,6 +158,66 @@ describe('navrh-atyp-nabytek-2 / A6: nahraný soubor je nedůvěryhodný', () =>
     expect(refused(`data:image/png;base64,${fake}`)).toMatch(/skript/);
     expect(refused(`data:text/html;base64,${toBase64(toUtf8('<html/>'))}`)).toMatch(/není SVG/);
   });
+  const LONG = 1_000_000;
+  const lines = (n: number, of: (i: number) => string) => Array.from({ length: n }, (_, i) => of(i)).join('');
+  it.each([
+    ['styl z písmen bez závorky', `<style>${'a'.repeat(LONG)}</style><rect width="9" height="9"/>`, null],
+    ['neukončené poznámky', `<style>${'/*'.repeat(LONG / 2)}</style><rect width="9" height="9"/>`, null],
+    [
+      'třídy s mnoha vlastnostmi',
+      `<style>${lines(40_000, (i) => `.a{p${i}:1}`)}</style><path d="M0 0h9v9z"/>`,
+      null,
+    ],
+    ['transformace bez závorky', `<rect width="9" height="9" transform="${'a'.repeat(LONG)}"/>`, /poškozené/],
+    [
+      'tisíce překrytých tvarů',
+      lines(9000, (i) => `<rect x="${i % 90}" width="50" height="${i % 70}9"/>`),
+      /složité/,
+    ],
+    [
+      'tisíce soustředných tvarů',
+      lines(9000, (i) => `<rect x="${i}" y="${i}" width="${20_000 - 2 * i}" height="${20_000 - 2 * i}"/>`),
+      /složité/,
+    ],
+    [
+      'klikatice přes sebe',
+      `<path d="M0 0${lines(9000, (i) => `L${i % 2 ? 0 : 900} ${(i * 7919) % 901}`)}z"/>`,
+      /složité/,
+    ],
+    [
+      'tisíce obrysů v cestě',
+      `<path d="${lines(9000, (i) => `M${(i % 95) * 10} ${i}h5v.5h-5z`)}"/>`,
+      /složité/,
+    ],
+    [
+      'široký tah přes sebe',
+      `<path fill="none" stroke="#000" stroke-width="800" d="M0 0${lines(2500, (i) => `L${i % 50} ${i % 47}`)}"/>`,
+      /složité/,
+    ],
+  ] as const)(
+    'soubor, který by program zdržel (%s), je hned vyřízený',
+    (_, body, why) => {
+      const from = Date.now();
+      const said = refused(svg(body));
+      if (why) expect(said).toMatch(why);
+      else expect(said).toBeNull();
+      expect(Date.now() - from).toBeLessThan(8000);
+    },
+    20_000,
+  );
+  it('podrobné, ale rozumné logo projde', () => {
+    const dots = lines(
+      400,
+      (i) => `<circle cx="${(i % 20) * 10}" cy="${Math.floor(i / 20) * 10}" r="4" fill="#c00"/>`,
+    );
+    expect(refused(svg(`<rect width="200" height="200" fill="#eee"/>${dots}`, ''))).toBeNull();
+  });
+  it('barva se jménem vestavěné vlastnosti a druhá hlavička PNG neprojdou jako platné', () => {
+    expect(shapes('<rect width="9" height="9" fill="constructor"/>').shapes[0]?.color).toBe('#333333');
+    const good = pngBytes(6, 2);
+    const twice = [...good.slice(0, 33), ...good.slice(8)];
+    expect(refused(`data:image/png;base64,${toBase64(Uint8Array.from(twice))}`)).toMatch(/poškozený/);
+  });
   it('PNG s obřím rozměrem v hlavičce se odmítne', () => {
     const big = pngBytes(1, 1);
     const wide = pngBytes(5000, 1);

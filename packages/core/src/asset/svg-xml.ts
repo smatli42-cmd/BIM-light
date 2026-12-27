@@ -15,7 +15,7 @@ const ENTITY: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', q
 /** Jen pět základních entit a čísla znaků; vlastní entita dokumentu se nerozbaluje. */
 const decoded = (s: string): string =>
   s.replace(/&([^;\s]{1,12});/g, (_, k: string) => {
-    if (ENTITY[k]) return ENTITY[k];
+    if (Object.hasOwn(ENTITY, k)) return ENTITY[k] as string;
     const n = /^#x[0-9a-f]+$/i.test(k)
       ? parseInt(k.slice(2), 16)
       : /^#\d+$/.test(k)
@@ -126,7 +126,9 @@ function nodeOf(body: string): SvgNode {
   const m = /^([A-Za-z_][\w:.-]*)/.exec(body);
   if (!m) return refuse('SVG je poškozené (název značky nejde přečíst).');
   const name = local(m[1] as string);
-  const why = FORBIDDEN[name] ?? (/^animate/.test(name) ? FORBIDDEN['animate'] : undefined);
+  const why =
+    (Object.hasOwn(FORBIDDEN, name) ? FORBIDDEN[name] : undefined) ??
+    (/^animate/.test(name) ? FORBIDDEN['animate'] : undefined);
   if (why) refuse(why);
   return { name, attrs: attrsOf(body.slice((m[1] as string).length)), children: [], text: '' };
 }

@@ -116,7 +116,7 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'frontStyles',
   // Sestavy nábytku (A5a) jsou obsah projektu (vztah mezi skříněmi); uložená sestava do knihovny až s A5b.
   'furnitureAssemblies',
-  // Loga na dílcích (atyp A6) jdou s nábytkem, na kterém jsou (schránka, Moje atypy).
+  // Loga na dílcích (atyp A6) jdou s nábytkem, na kterém jsou (schránka, Moje atypy, převzatý typ skříně – assets.ts).
   'assets',
 ];
 
