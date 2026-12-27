@@ -30,11 +30,12 @@ export const CEILING_EDGES: Sample = {
 
 export const CEILING_ISLAND: Sample = {
   key: 'podhledy-ostruvek',
-  title: 'Podhledy: zaoblený ostrůvek s LED',
+  title: 'Podhledy: ostrůvek s LED',
   description:
-    'Ostrůvek podle náčrtu: čtverec 1 200 × 1 200 s poloměrem rohu 250, dole širší deska, nad ní užší krček a na ' +
-    'přesahu LED pásek dokola. Vlevo visí pod podhledem, vpravo přímo pod holým stropem. Vyber ho za hranu a změň ' +
-    'poloměr rohu nebo šířku kaslíku; řez A vede ostrůvkem pod podhledem, řez B tím pod stropem. ' +
+    'Vpravo nahoře ostrůvek s LED podle náčrtu: těleso 2 000 × 2 000 × 100, nad ním mezera 100 a krček zapuštěný o ' +
+    '100, pásek leží na tělese. Vyber ho za hranu a v části Míry ostrůvku změň kterékoli ze šesti čísel; řez B jím ' +
+    'vede. Dva menší čtverce 1 200 se zaoblenými rohy mají nízký lem: vlevo pod podhledem (řez A), vpravo dole pod ' +
+    'holým stropem. ' +
     'Tvar z místnosti ukáže Obsah › 3D › „Ostrůvky zespodu“.',
   kind: 'scena',
   date: '2026-12-27',
@@ -55,13 +56,14 @@ export const CEILING_ISLAND: Sample = {
     });
     c.run('ceiling.setEdge', { ceilingId, a, b: 'base', edge: 'led' });
     const [own = ''] = c.run('ceiling.create', {
-      ...{ storeyId, points: square(5400, 2500), radius: 250, clearHeight: 2350 },
+      ...{ storeyId, points: square(5400, 900), radius: 250, clearHeight: 2350 },
     });
     c.run('ceiling.setEdge', { ceilingId: own, a: 'base', b: 'free', edge: 'led' });
     const [led] = Object.values(c.model.ceilingEdgeTypes);
     if (led) c.run('ceilingEdgeType.update', { edgeTypeId: led.id, width: 150 });
     sectionAt(c, 1800);
     sectionAt(c, 5400);
+    c.run('ceiling.createIsland', { storeyId, center: vec(5400, 3400) });
     // Z místnosti vzhůru: oba ostrůvky, krčky i mezera nad přesahem desky.
     c.run('view3d.create', {
       name: 'Ostrůvky zespodu',

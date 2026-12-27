@@ -9,6 +9,7 @@ import {
   edgeTypePurgeUnused,
   edgeTypeUpdate,
 } from './edge-type.ts';
+import { ceilingCreateIsland, ceilingUpdateIsland } from './island.ts';
 import { ceilingAddLevel, ceilingDeleteLevel, ceilingOrderLevel } from './level.ts';
 import { ceilingMoveLevel, ceilingUpdateLevel } from './level-edit.ts';
 import {
@@ -21,6 +22,8 @@ import {
 
 export const CEILING_COMMANDS = [
   ceilingCreate,
+  ceilingCreateIsland,
+  ceilingUpdateIsland,
   ceilingUpdate,
   ceilingSetOutline,
   ceilingDelete,

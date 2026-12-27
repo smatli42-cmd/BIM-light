@@ -36,6 +36,7 @@ import {
   solvedOf,
   withLevel,
 } from './level-shared.ts';
+import { needRoom, ownBase, withBaseShape } from './base-level.ts';
 import { reshapedRing, RING_SCHEMA, withRadius, type RingInput } from './ring.ts';
 import {
   ensureCeilingType,
@@ -122,7 +123,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
   description:
     'Změní úroveň podhledu: výšku (clearHeight, nebo drop), width (u pásu jeho šířka) a depth, odstup od stěny left, ' +
     'right, top (nahoře v půdorysu) nebo bottom, celý tvar points, poloměr rohů radius, name a skladbu typeId (stejná jako podhled = bez ' +
-    'výjimky). levelId base = základní úroveň, ta má jen výšku a skladbu. Co není zadané, zůstane.',
+    'výjimky). levelId base = základní úroveň: výška a skladba, s vlastním obrysem podhledu i jeho rozměry a odstupy. Co není zadané, zůstane.',
   group: GROUP,
   examples: [{ ceilingId: 'CEILING_ID', levelId: 'LEVEL_ID', width: 3600, depth: 1500, left: 0, top: 0 }],
   params: S.object(
@@ -152,9 +153,13 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
     return { model: m };
 
     function base(c: Ceiling, q: UpdateParams): Ceiling {
-      const only = [q.name, q.width, q.depth, q.points, q.radius, ...LEVEL_SIDES.map((k) => q[k])];
-      if (only.some((v) => v !== undefined)) levelOf(c, BASE_LEVEL);
-      const typed = t ? baseTyped(c, t.type.id) : c;
+      if (q.name !== undefined) fail('invalid', 'Základní úroveň vlastní název nemá');
+      const sides = LEVEL_SIDES.some((k) => q[k] !== undefined);
+      const form = [q.width, q.depth, q.points, q.radius].some((v) => v !== undefined) || sides;
+      if (sides) needRoom(s);
+      const own = form ? ownBase(model, s) : null;
+      const sized = own ? withBaseShape(c, shaped(own.solved, own.level, q).shape) : c;
+      const typed = t ? baseTyped(sized, t.type.id) : sized;
       return height ? { ...typed, height } : typed;
     }
     function edited(x: CeilingSolved, q: UpdateParams): CeilingLevel {
@@ -193,14 +198,17 @@ export const ceilingMoveLevel = defineCommand<Ref & { vector?: { x: number; y: n
   run(model, p) {
     if (!p.vector === !p.to) fail('invalid-params', 'Zadej vector, nebo to');
     const s = solvedOf(model, p.ceilingId);
-    const l = levelOf(s.ceiling, p.levelId);
+    const own = p.levelId === BASE_LEVEL ? ownBase(model, s) : null;
+    if (own && p.to) needRoom(s);
+    const l = own?.level ?? levelOf(s.ceiling, p.levelId);
     const { ring, box } = boxOfLevel(l);
-    const to = p.to ? placed(model, s, box, p.to) : moved(box, p.vector ?? { x: 0, y: 0 });
+    const to = p.to ? placed(model, own?.solved ?? s, box, p.to) : moved(box, p.vector ?? { x: 0, y: 0 });
     // Nad stůl se úroveň usadí jako obdélník stolu, zaoblení rohů si nechá.
     const shape =
       p.to === 'table'
         ? fittedShape({ ...ring, points: boxPoints(box), bulges: [] }, box, to)
         : fittedShape(ring, box, to);
-    return { model: putCeilings(model, [withLevel(s.ceiling, { ...l, shape })]) };
+    const next = own ? withBaseShape(s.ceiling, shape) : withLevel(s.ceiling, { ...l, shape });
+    return { model: putCeilings(model, [next]) };
   },
 });

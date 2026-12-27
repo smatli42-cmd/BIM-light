@@ -1,6 +1,7 @@
 // Řez podhledem pro rozvržení Dvě okna (maketa: „Řez A–A, horní část“ pod pohledem na strop): který řez podhledem
 // vede, kudy vést nový a jaký výřez řezu podhled ukazuje. Řez sám zakládá příkaz section.create.
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { segmentsCrossAt } from '../profile/contour.ts';
 import { sectionFrame, toFrame } from '../section/frame.ts';
@@ -19,9 +20,10 @@ const ABOVE = 320;
 const planBox = (s: CeilingSolved): LevelBox => boxOf(s.plan.flatMap((p) => p.outer));
 
 /** Čára řezu: kratším směrem podhledu, středem ostrůvku, sníženiny nebo zvýšeného středu, jinak středem podhledu. */
-export function ceilingSectionLine(s: CeilingSolved): [Vec2, Vec2] {
+export function ceilingSectionLine(s: CeilingSolved, levelId?: Id): [Vec2, Vec2] {
   const all = planBox(s);
   const own =
+    s.levels.find((l) => l.level && l.id === levelId) ??
     s.levels.find((l) => l.level?.kind === 'island') ??
     s.levels.find((l) => l.level && l.level.kind !== 'band');
   const at = center(own ? boxOf(own.plan.flatMap((p) => p.outer)) : all);
@@ -37,14 +39,15 @@ export function ceilingSectionLine(s: CeilingSolved): [Vec2, Vec2] {
       ];
 }
 
-/** První řez, který podhledem prochází; pohledy (fasády) a řezy kusem nábytku ne. */
-export function sectionThrough(m: Model, s: CeilingSolved): Section | null {
-  const sides = ringsOf(s.plan).flatMap(edgesOf);
+/** První řez, který podhledem (nebo jeho úrovní `levelId`) prochází; pohledy (fasády) a řezy kusem nábytku ne. */
+export function sectionThrough(m: Model, s: CeilingSolved, levelId?: Id): Section | null {
+  const plan = s.levels.find((l) => l.level && l.id === levelId)?.plan ?? s.plan;
+  const sides = ringsOf(plan).flatMap(edgesOf);
   const z = (s.bottom + s.structure) / 2;
   const cuts = (x: Section) =>
     x.points.slice(1).some((b, i) => {
       const a = x.points[i] as Vec2;
-      return insidePolys(a, s.plan) || sides.some(([p, q]) => segmentsCrossAt(a, b, p, q));
+      return insidePolys(a, plan) || sides.some(([p, q]) => segmentsCrossAt(a, b, p, q));
     });
   return (
     Object.values(m.sections).find(

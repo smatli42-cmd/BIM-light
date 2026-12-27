@@ -10,7 +10,8 @@ import {
 } from '../ceiling/edge-types.ts';
 import { ceilingTypeOptions } from '../ceiling/library.ts';
 import { solvedCeiling, solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
-import { ceilingSummary } from '../ceiling/summary.ts';
+import { ISLAND_KEYS } from '../ceiling/island.ts';
+import { ceilingSummary, type LevelSummary } from '../ceiling/summary.ts';
 import { tablesUnder } from '../ceiling/level-snap.ts';
 import { presetOf } from '../ceiling/presets.ts';
 import { roomHeights } from '../ceiling/zones.ts';
@@ -65,12 +66,35 @@ const list = defineQuery<{ storeyId?: string; roomId?: string }, unknown>({
       .map((s) => row(m, s)),
 });
 
+/** Úroveň v ceiling.get. */
+const levelRow = (l: LevelSummary) => ({
+  id: l.id,
+  name: l.name,
+  kind: l.kind,
+  clearHeight: r1(l.clearHeight),
+  drop: r1(l.drop),
+  mark: l.type.mark,
+  area: areaM2(l.area),
+  ...(l.band !== undefined && { band: r1(l.band) }),
+  ...(l.radius !== undefined && { radius: r1(l.radius), radiusMax: Math.floor(l.radiusMax ?? 0) }),
+  ...(l.island && {
+    island: Object.fromEntries(ISLAND_KEYS.map((k) => [k, r1(l.island?.[k] ?? 0)])),
+  }),
+  ...(l.box && {
+    width: r1(l.box.width),
+    depth: r1(l.box.depth),
+    ...(l.box.gaps && {
+      gaps: Object.fromEntries(Object.entries(l.box.gaps).map(([k, v]) => [k, r1(v)])),
+    }),
+  }),
+});
+
 const get = defineQuery<{ ceilingId: string }, unknown>({
   name: 'ceiling.get',
   label: 'Podhled podrobně',
   description:
     'Jeden podhled: údaje jako ceiling.list a navíc levelList (úrovně od základní base v pořadí překrytí: id, kind, ' +
-    'clearHeight, drop, mark skladby, area m², band = šířka pásu, width, depth a gaps = odstupy od stěn v mm), edges ' +
+    'clearHeight, drop, mark skladby, area m², band = šířka pásu, width, depth a gaps = odstupy od stěn v mm, island = míry ostrůvku s LED pro ceiling.updateIsland), edges ' +
     '(čela mezi výškami: lower a upper = úrovně, upper null = volný okraj ke stropu, type = tvar, pair = a, b pro ceiling.setEdge, length a height v mm, ' +
     'area rozvinutá m², runs = úseky mezi rohy s bodem at pro ceiling.setEdge), wallEdges (ukončení u stěn: wallId, side, ' +
     'type, facing = světová strana, windows, length), faceArea (m²), ledLength (mm), radius = poloměr rohů úrovně, tables = stoly pod podhledem, regions (plochy: levelId, bottom, area, outline a holes v mm) a ' +
@@ -82,22 +106,7 @@ const get = defineQuery<{ ceilingId: string }, unknown>({
     const x = ceilingSummary(m, s);
     return {
       ...row(m, s),
-      levelList: x.levels.map((l) => ({
-        id: l.id,
-        name: l.name,
-        kind: l.kind,
-        clearHeight: r1(l.clearHeight),
-        drop: r1(l.drop),
-        mark: l.type.mark,
-        area: areaM2(l.area),
-        ...(l.band !== undefined && { band: r1(l.band) }),
-        ...(l.radius !== undefined && { radius: r1(l.radius), radiusMax: Math.floor(l.radiusMax ?? 0) }),
-        ...(l.box && {
-          width: r1(l.box.width),
-          depth: r1(l.box.depth),
-          gaps: Object.fromEntries(Object.entries(l.box.gaps).map(([k, v]) => [k, r1(v)])),
-        }),
-      })),
+      levelList: x.levels.map(levelRow),
       edges: x.edges.map((e) => ({
         ...e,
         type: edgeType(e.type),

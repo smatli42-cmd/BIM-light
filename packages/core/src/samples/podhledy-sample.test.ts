@@ -89,9 +89,13 @@ describe('navrh-podhledy P1, P2: ukázky', () => {
     const m = buildSample(CEILING_ISLAND, sequentialIds());
     const list = solvedCeilings(m).map((s) => ceilingSummary(m, s));
     const around = 4 * 700 + 2 * Math.PI * 250;
-    for (const x of list) expect(Math.abs(x.ledLength - around)).toBeLessThan(10);
+    // Třetí je ostrůvek přesně podle náčrtu, položený jedním příkazem.
+    expect(list[2]?.levels[0]?.island).toEqual({
+      ...{ width: 2000, depth: 2000, body: 100, gap: 100, inset: 100, radius: 0 },
+    });
+    for (const x of list.slice(0, 2)) expect(Math.abs(x.ledLength - around)).toBeLessThan(10);
     expect(list.flatMap((x) => x.issues.map((i) => i.message))).toEqual([]);
-    expect(list.map((x) => x.edges.find((e) => e.type.kind === 'led')?.height)).toEqual([300, 450]);
+    expect(list.map((x) => x.edges.find((e) => e.type.kind === 'led')?.height)).toEqual([300, 450, 200]);
     // 3D pohled zespodu: oko v místnosti pod deskou ostrůvku, míří vzhůru.
     const from = Object.values(m.views3d).find((v) => v.name === 'Ostrůvky zespodu')?.camera;
     expect(from && from.position.z < 2350 && from.target.z > from.position.z).toBe(true);

@@ -18,6 +18,7 @@ export type CeilingEdgeKind = (typeof CEILING_EDGE_KINDS)[number];
 export type CeilingWallKind = (typeof CEILING_WALL_KINDS)[number];
 export type AnyEdgeKind = CeilingEdgeKind | CeilingWallKind;
 
+export const LED_STRIPS = ['lip', 'face', 'shelf'] as const;
 export const LIGHT_COLORS = ['2700', '3000', '4000', 'tunable'] as const;
 export const LIGHT_SUPPLIES = ['cove', 'hatch', 'cabinet'] as const;
 
@@ -42,8 +43,8 @@ export interface CeilingEdgeType {
   /** Sklon od vodorovné (°). */
   readonly angle?: number;
   readonly radius?: number;
-  /** Pásek LED kaslíku na lemu, nebo u svislého čela. */
-  readonly strip?: 'lip' | 'face';
+  /** Pásek LED kaslíku: na lemu, u svislého čela, nebo na polici, která kaslík nahoře zavře. */
+  readonly strip?: (typeof LED_STRIPS)[number];
   readonly rails?: 1 | 2;
   readonly light?: CeilingLight;
   /** Průřez z knihovny profilů (druh `custom`); chybí = vzorová římsa. */
@@ -82,7 +83,7 @@ export const EDGE_KINDS: Readonly<Record<AnyEdgeKind, KindInfo>> = {
   straight: { note: '', fields: [], defaults: { name: 'Rovné čelo' } },
   led: {
     note: 'svítí na strop',
-    fields: [field('width', 'Šířka kaslíku', 40, 600), field('height', 'Výška lemu', 15, 200)],
+    fields: [field('width', 'Šířka kaslíku', 40, 600), field('height', 'Výška lemu', 15, 400)],
     defaults: { name: 'LED kaslík', width: 100, height: 30, strip: 'lip', light: LIGHT },
   },
   floating: {
@@ -169,6 +170,7 @@ export const FIXED_EDGE: CeilingEdgeType = { id: 'fixed', kind: 'fixed', name: '
 
 /** Výchozí druh projektu pro tvar: první z knihovny, jinak první toho tvaru. */
 export function projectEdgeType(m: Model, kind: AnyEdgeKind): CeilingEdgeType | undefined {
-  const own = Object.values(m.ceilingEdgeTypes).filter((t) => t.kind === kind);
+  // Těleso ostrůvku s policí není obyčejný LED kaslík, i když je stejného druhu.
+  const own = Object.values(m.ceilingEdgeTypes).filter((t) => t.kind === kind && t.strip !== 'shelf');
   return own.find((t) => t.source?.itemId === kind) ?? own[0];
 }

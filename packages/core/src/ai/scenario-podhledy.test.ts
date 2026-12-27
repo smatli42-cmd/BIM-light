@@ -213,4 +213,27 @@ describe('AI scénář: podhledy', () => {
     const [copy] = ai.call<string[]>('ceiling.create', { roomId: second, clearHeight: 2550, recipe });
     expect(shape(copy)).toEqual(shape(ceilingId));
   });
+
+  it('náčrt ostrůvku 27. 12. 2026: hotový ostrůvek s LED jedním příkazem a změna jeho mír jen příkazy', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 7800, y: 5600 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 3000, y: 2500 } });
+    const island = (ceilingId: string | undefined) =>
+      ai.call<{ levelList: { id: string; island?: Record<string, number> }[] }>('ceiling.get', { ceilingId })
+        .levelList;
+    const sketch = { width: 2000, depth: 2000, body: 100, gap: 100, inset: 100, radius: 0 };
+    const [bare] = ai.call<string[]>('ceiling.createIsland', { roomId });
+    expect(island(bare)[0]?.island).toEqual(sketch);
+    ai.call('ceiling.updateIsland', { ceilingId: bare, gap: 150, radius: 250 });
+    expect(island(bare)[0]?.island).toEqual({ ...sketch, gap: 150, radius: 250 });
+    ai.call('ceiling.delete', { ceilingIds: [bare] });
+
+    // Pod podhledem místnosti je to úroveň toho podhledu.
+    const [ceilingId] = ai.call<string[]>('ceiling.create', { roomId, clearHeight: 2650 });
+    const [levelId] = ai.call<string[]>('ceiling.createIsland', { roomId, width: 1800, depth: 1000 });
+    ai.call('ceiling.updateIsland', { ceilingId, levelId, inset: 150 });
+    const row = island(ceilingId).find((l) => l.id === levelId);
+    expect(row?.island).toEqual({ ...sketch, width: 1800, depth: 1000, inset: 150 });
+  });
 });

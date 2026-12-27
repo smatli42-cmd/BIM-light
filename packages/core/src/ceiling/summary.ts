@@ -10,8 +10,9 @@ import { profiledRuns } from './edge-bodies.ts';
 import { ringBox } from './edge-carry.ts';
 import { chainLength } from './edge-chain.ts';
 import { levelGaps, type LevelGaps } from './level-box.ts';
+import { islandOf, islandSizes, type IslandSizes } from './island.ts';
 import { hasArcs, maxRadius } from './ring.ts';
-import { ceilingArea, type CeilingSolved, type SolvedLevel } from './solve.ts';
+import { ceilingArea, roomPolys, type CeilingSolved, type SolvedLevel } from './solve.ts';
 import {
   MAX_CEILING_DROP,
   MIN_CEILING_DROP,
@@ -37,8 +38,10 @@ export interface LevelSummary {
   readonly radius?: number;
   readonly radiusMax?: number;
   readonly arcs?: boolean;
-  /** Opsaný obdélník úrovně s vlastním tvarem a jeho odstupy od okrajů podhledu (mm). */
-  readonly box?: { readonly width: number; readonly depth: number; readonly gaps: LevelGaps };
+  /** Opsaný obdélník vlastního tvaru a jeho odstupy od okrajů podhledu, u základní úrovně od stěn místnosti (mm). */
+  readonly box?: { readonly width: number; readonly depth: number; readonly gaps: LevelGaps | null };
+  /** Ostrůvek s LED: jeho šest mír na jednom místě. */
+  readonly island?: IslandSizes;
 }
 
 export interface CeilingSummary {
@@ -64,9 +67,12 @@ export interface CeilingSummary {
   readonly issues: readonly CeilingIssue[];
 }
 
-function levelRow(s: CeilingSolved, l: SolvedLevel): LevelSummary {
-  const shape = l.level?.shape;
+function levelRow(m: Model, s: CeilingSolved, l: SolvedLevel): LevelSummary {
+  const island = islandOf(m, s, l.id);
+  const { outline } = s.ceiling;
+  const shape = l.level?.shape ?? (outline.kind === 'own' ? outline : undefined);
   const b = shape?.kind === 'own' ? ringBox(shape) : null;
+  const around = l.level ? s.plan : s.room ? roomPolys(m, s.room) : [];
   return {
     id: l.id,
     name: l.name,
@@ -82,7 +88,10 @@ function levelRow(s: CeilingSolved, l: SolvedLevel): LevelSummary {
       radiusMax: maxRadius(shape),
       arcs: hasArcs(shape),
     }),
-    ...(b && { box: { width: b.x1 - b.x0, depth: b.y1 - b.y0, gaps: levelGaps(s.plan, b) } }),
+    ...(island && { island: islandSizes(island) }),
+    ...(b && {
+      box: { width: b.x1 - b.x0, depth: b.y1 - b.y0, gaps: around.length ? levelGaps(around, b) : null },
+    }),
   };
 }
 
@@ -97,7 +106,7 @@ export function ceilingSummary(m: Model, s: CeilingSolved): CeilingSummary {
     structureHeight: s.structure - s.floor,
     level: elevationText(s.bottom),
     area: ceilingArea(s),
-    levels: s.levels.map((l) => levelRow(s, l)),
+    levels: s.levels.map((l) => levelRow(m, s, l)),
     edges,
     wallEdges,
     faceArea: [...edges, ...wallEdges].reduce((a, e) => a + e.area, 0),

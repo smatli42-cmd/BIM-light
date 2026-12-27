@@ -123,18 +123,24 @@ function recessed(t: CeilingEdgeType, z: EdgeSizes): EdgeProfile {
   const w = t.width ?? 0;
   // Lem nikdy nezavře mezeru, kterou světlo vychází.
   const lip = t.kind === 'led' ? Math.min(t.height ?? 0, Math.max(z.low, z.dz - 20)) : 0;
-  const light = t.kind !== 'led' ? null : t.strip === 'face' ? -w + LED.width / 2 : -z.face - LED.width / 2;
+  const { strip } = t;
+  // Police zavře těleso nahoře a pásek leží uprostřed ní.
+  const shelf = strip === 'shelf' ? box('board', -w, -z.face, Math.max(z.low, lip - z.face), lip) : [];
+  const at = { face: -w + LED.width / 2, shelf: -w / 2, lip: -z.face - LED.width / 2 }[strip ?? 'lip'];
+  const on = { face: z.low, shelf: lip, lip: Math.max(z.low, lip - LED.height) }[strip ?? 'lip'];
+  const light = t.kind === 'led' ? at : null;
   return {
     lo: 0,
     hi: -w,
     parts: [
       ...box('board', -z.face, 0, z.low, lip),
       ...box('board', -w - z.face, -w, z.low, z.dz + z.high),
-      ...(light === null ? [] : ledAt(light, t.strip === 'face' ? z.low : Math.max(z.low, lip - LED.height))),
+      ...shelf,
+      ...(light === null ? [] : ledAt(light, on)),
     ],
     neck: -w,
     led: light,
-    spread: lip + z.dz,
+    spread: lip + z.dz + (shelf.length ? w - lip : 0),
   };
 }
 
