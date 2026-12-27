@@ -10,6 +10,8 @@ import { windowTabGroup } from './WindowTabs.tsx';
 
 export interface TabGroup {
   readonly key: string;
+  /** Pořadí okna pohledu; 3D ho nemá. */
+  readonly index?: number;
   readonly tabs: readonly ViewTab[];
   readonly current: ViewTab;
   /** Okno, ve kterém se pracuje (otevřená záložka plně modrá). */
@@ -45,6 +47,7 @@ export function tabGroups(s: Session): TabGroup[] {
     if (!g) return;
     out.push({
       key: `w${i}`,
+      index: i,
       ...g,
       focused: i === s.active && !is3DFocused(s),
       suffix: i === s.active ? '' : '-passive',

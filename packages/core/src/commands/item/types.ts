@@ -10,6 +10,7 @@ import {
   typeFunctionFields,
   type ItemFunction,
 } from '../../item/functions.ts';
+import { dropSymbolBlocks } from '../../item/symbol-block.ts';
 import { followFaces } from '../../item/mount-follow.ts';
 import { sourceKey, sourceOf, templateFor, typeTemplate } from '../../item/template-for.ts';
 import { ITEM_IFC_CLASSES, type ItemIfcClass, type ItemParams, type ItemType } from '../../item/types.ts';
@@ -252,6 +253,6 @@ export const itemTypeDelete = defineCommand<{ typeId: Id }>({
         `Typ používá ${usesText(uses)} – nejdřív jim vyber jinou podnož, podpěru nebo čalounění`,
       );
     const { [typeId]: _gone, ...rest } = model.itemTypes;
-    return { model: { ...model, itemTypes: rest } };
+    return { model: dropSymbolBlocks({ ...model, itemTypes: rest }, typeId) };
   },
 });

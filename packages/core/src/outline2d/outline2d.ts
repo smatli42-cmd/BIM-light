@@ -61,8 +61,8 @@ function boxOf(pts: readonly Vec2[]) {
   };
 }
 
-/** Obrys jednoho dílu v pohledu; díl bez plochy v pohledu = null. */
-function partOutline(a: ElementAxes, view: OutlineView, elementId: string, part: ElementPart) {
+/** Obrysy jednoho dílu v pohledu od největšího (oddělená tělesa = víc obrysů); bez plochy v pohledu = nic. */
+function partOutlines(a: ElementAxes, view: OutlineView, elementId: string, part: ElementPart) {
   let near = Infinity;
   const polys = part.faces.map((solid) => {
     const pts = solid.flat().map((v) => project(a, view, v));
@@ -75,18 +75,27 @@ function partOutline(a: ElementAxes, view: OutlineView, elementId: string, part:
     ? meshSilhouette(mesh, {
         flat: (v) => project(a, view, v).p,
         depth: (v) => project(a, view, v).d,
-      })
-        .sort((g, h) => ringArea(h.outer) - ringArea(g.outer))
-        .slice(0, 1)
-        .flatMap((g) => [g.outer, ...g.holes])
+      }).flatMap((g) => [g.outer, ...g.holes])
     : unionConvex(polys, TOL / 10);
   const loops = rings.map((l) => l.map((p) => ({ x: r1(p.x), y: r1(p.y) })));
-  const outer = loops.filter((l) => ringArea(l) > 0).sort((x, y) => ringArea(y) - ringArea(x))[0];
-  if (!outer) return null;
-  const holes = loops.filter((l) => ringArea(l) < 0);
-  const area = Math.round(ringArea(outer) + holes.reduce((s, h) => s + ringArea(h), 0));
-  const box = boxOf(outer);
-  return { elementId, partId: part.partId, name: part.name, points: outer, holes, area, box, near: r1(near) };
+  const outers = loops.filter((l) => ringArea(l) > 0).sort((x, y) => ringArea(y) - ringArea(x));
+  return outers
+    .filter((o, i) => i === 0 || ringArea(o) >= 1)
+    .map((outer) => {
+      const holes = loops.filter((l) => ringArea(l) < 0 && l.every((p) => covers(outer, p)));
+      const area = Math.round(ringArea(outer) + holes.reduce((s, h) => s + ringArea(h), 0));
+      const box = boxOf(outer);
+      return {
+        elementId,
+        partId: part.partId,
+        name: part.name,
+        points: outer,
+        holes,
+        area,
+        box,
+        near: r1(near),
+      };
+    });
 }
 
 /** Leží bod uvnitř mnohoúhelníku nebo na jeho hraně (tolerance TOL)? */
@@ -142,7 +151,7 @@ export function elementOutlines(m: Model, ids: readonly string[], view: OutlineV
   const [used, axes] = axesOf(first, view, mode);
   const raw = els.map((e) => ({
     e,
-    parts: e.parts.flatMap((p) => partOutline(axes, view, e.elementId, p) ?? []),
+    parts: e.parts.flatMap((p) => partOutlines(axes, view, e.elementId, p)),
   }));
   const all = raw.flatMap((r) => r.parts);
   return {

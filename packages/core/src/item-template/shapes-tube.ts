@@ -7,6 +7,7 @@ import { outwardMesh, skin, type TriMesh } from '../mesh/index.ts';
 import { add, cross, dot, len, sub, unit } from '../mesh/vec.ts';
 import { angleOf, centreLine, turns, type Stop } from './centre-line.ts';
 import type { PartShape } from './custom-types.ts';
+import { tubeCrossing } from './tube-crossing.ts';
 import { num, pathOf, type ShapeCtx } from './shape-context.ts';
 
 type Tube = Extract<PartShape, { kind: 'tube' }>;
@@ -82,6 +83,17 @@ export function tube(o: Vec3, s: Tube, c: ShapeCtx): TriMesh | null {
   const path = cleanPath(raw);
   if (path.length < 2) {
     c.issues.push({ path: `${c.path}.shape.path`, message: 'dráha nemá délku' });
+    return null;
+  }
+  const cross = tubeCrossing(
+    path.map((q) => q.p),
+    z.r,
+  );
+  if (cross) {
+    c.issues.push({
+      path: `${c.path}.shape.path`,
+      message: `trubka prochází sama sebou – úseky ${cross[0] + 1} a ${cross[1] + 1} se kříží`,
+    });
     return null;
   }
   const turn = turns(path, z.bend, z.r, c);

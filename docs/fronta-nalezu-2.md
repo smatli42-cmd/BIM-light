@@ -131,10 +131,10 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| AT-1 | nízký | A | Kóta ukotvená k vygenerovanému dílci, který přestavba skříně (`rebuildCabinet`, `cabinet.setSpace…`) zruší, zůstane v modelu skrytá; přepis čísla už hlásí „odkazuje na dílec, který už ve skříni není“. Uklidit ji v přestavbě nebo v `model.integrity`. |
-| AT-2 | nízký | A | Po přepisu kóty u příčky / pevné police (`dim-value.ts` přes `cabinet.setSpaceSize`) se zámky kót spouští jen od přímo posunutého dílce; ostatní dílce posunuté přestavbou zámky nevezmou s sebou. |
-| AT-3 | nízký | A | Zrcadlení skříně překlopí dílce, ale ne výřezy v nich (`transform/movers-cabinet.ts` `flipped` mění jen `x` dílce) – otvor po zrcadlení leží na nezrcadleném místě dílce. Kóty k otvoru proto hranu otvoru neprohazují (`dim-keep.ts`); po opravě překlápění prohodit i je. |
-| AT-4 | nízký | A | Přitažení (`cabinet/board-attach.ts`) a zámek kóty: dílec posunutý zamčenou kótou se jako přitažený nenatahuje (akce ho už změnila). Souběh zámku a přitažení k jednomu dílci nemá test. |
+| AT-1 | ~~nízký~~ | A | **Opraveno dřív, ověřeno 2026-12-27 (`cabinet/board-gone.ts` kótu k zaniklému dílci při přestavbě smaže):** Kóta ukotvená k vygenerovanému dílci, který přestavba skříně (`rebuildCabinet`, `cabinet.setSpace…`) zruší, zůstane v modelu skrytá; přepis čísla už hlásí „odkazuje na dílec, který už ve skříni není“. Uklidit ji v přestavbě nebo v `model.integrity`. |
+| AT-2 | ~~nízký~~ | A | **Opraveno 2026-12-27 (`commands/cabinet/dim-value.ts`: zámky berou i dílce posunuté přestavbou):** Po přepisu kóty u příčky / pevné police (`dim-value.ts` přes `cabinet.setSpaceSize`) se zámky kót spouští jen od přímo posunutého dílce; ostatní dílce posunuté přestavbou zámky nevezmou s sebou. |
+| AT-3 | ~~nízký~~ | A | **Opraveno dřív, ověřeno 2026-12-27 (`cabinet/mirror.ts` překlápí i výřezy, kóty hranu otvoru prohazují):** Zrcadlení skříně překlopí dílce, ale ne výřezy v nich (`transform/movers-cabinet.ts` `flipped` mění jen `x` dílce) – otvor po zrcadlení leží na nezrcadleném místě dílce. Kóty k otvoru proto hranu otvoru neprohazují (`dim-keep.ts`); po opravě překlápění prohodit i je. |
+| AT-4 | ~~nízký~~ | A | **Ověřeno testem 2026-12-27 (zamčená police se posune celá a zůstane u příčky; `cabinet/board-attach.test.ts`):** Přitažení (`cabinet/board-attach.ts`) a zámek kóty: dílec posunutý zamčenou kótou se jako přitažený nenatahuje (akce ho už změnila). Souběh zámku a přitažení k jednomu dílci nemá test. |
 
 ## Editor 2D ED2b (kontrola rozdílu 2026-12-15)
 
@@ -150,19 +150,19 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| A3b-1 | nízký | A | Natažení obrysu při změně rozměru dílce (`cabinet/board-outline.ts` `fitContour`) posouvá body za polovinou – oblouk, který přes polovinu dílce zasahuje, se deformuje (změní poloměr). |
-| A3b-2 | nízký | A | Pokos hrany dvou sousedních hran s různými profily (různá hloubka, `cabinet/edge-profile.ts` `edgeStrips`) se řeže rovinou půlící úhel – u různých hloubek pásy v rohu nedosednou přesně. |
-| A3b-3 | nízký | B | Smazání profilového dílce / dílce s obrysem nechá jeho pracovní blok (Dráha lišty, Obrys dílce) bez vlastníka – v Knihovně 2D skrytý, zůstane v souboru (`commands/cabinet/profile-parts.ts`, `face-tool.ts`). |
-| A3b-4 | nízký | A | Kontrola celistvosti neověřuje `pathBlockId` ani `outlineBlockId` proti `model.blocks`; chybějící blok Nakreslit dráhu / Upravit obrys tiše založí znovu (`integrity/check-hosted.ts`, `check-types.ts`). |
+| A3b-1 | ~~nízký~~ | A | **Opraveno 2026-12-27 (oblouk přes polovinu se posune celý, poloměr drží; půlkruhový konec roste s rozměrem):** Natažení obrysu při změně rozměru dílce (`cabinet/board-outline.ts` `fitContour`) posouvá body za polovinou – oblouk, který přes polovinu dílce zasahuje, se deformuje (změní poloměr). |
+| A3b-2 | ~~nízký~~ | A | **Opraveno 2026-12-27 (pokos míří k průsečíku vnitřních hran obou pásů):** Pokos hrany dvou sousedních hran s různými profily (různá hloubka, `cabinet/edge-profile.ts` `edgeStrips`) se řeže rovinou půlící úhel – u různých hloubek pásy v rohu nedosednou přesně. |
+| A3b-3 | ~~nízký~~ | B | **Opraveno 2026-12-27 (kresby dráhy a obrysu bez vlastníka se zahodí při načtení, `dropUnusedOutlines`):** Smazání profilového dílce / dílce s obrysem nechá jeho pracovní blok (Dráha lišty, Obrys dílce) bez vlastníka – v Knihovně 2D skrytý, zůstane v souboru (`commands/cabinet/profile-parts.ts`, `face-tool.ts`). |
+| A3b-4 | ~~nízký~~ | A | **Neplatí (Rozhodl Code v kódu: blok je jen pracovní kresba, data nese dílec, chybějící se založí znovu):** Kontrola celistvosti neověřuje `pathBlockId` ani `outlineBlockId` proti `model.blocks`; chybějící blok Nakreslit dráhu / Upravit obrys tiše založí znovu (`integrity/check-hosted.ts`, `check-types.ts`). |
 
 ## Atyp A3d (kontrola rozdílu 2026-12-17)
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | A3d-1 | ~~střední~~ | A | **Opraveno 2026-12-17** (`commands/cabinet/follow-remap.ts`, Rozhodl Code A3d 12): vazba `follow` se po změně obrysu přemapuje podle geometrie hran; zmizí-li hrana, dráha zůstane pevná s hláškou. |
-| A3d-2 | nízký | A | Pás podkladu (`cabinet/slat-clad.ts` `backingBand`, `backingLength`) měří `from` / `to` po líci hostitele, lamely po líci podkladu – na oblouku s odsazením se filc a krajní lamely o pár mm rozcházejí, m² a panely z hostitele. |
-| A3d-3 | nízký | A | `integrity/check-types.ts` u těla typu skříně ověřuje jen `profileParts`, ne `bentBoards` / `slatClads` (materiál, profil). |
-| A3d-4 | nízký | B | `bentWarnings` / `slatWarnings` volá jen výpis a dotazy, ne kontrola modelu; ztráta dílce u `follow` se ukáže jen „dílec chybí“, lamely s `host: path` ji neohlásí vůbec. |
+| A3d-2 | ~~nízký~~ | A | **Opraveno 2026-12-27 (podklad se odsazuje po stejném líci jako lamely):** Pás podkladu (`cabinet/slat-clad.ts` `backingBand`, `backingLength`) měří `from` / `to` po líci hostitele, lamely po líci podkladu – na oblouku s odsazením se filc a krajní lamely o pár mm rozcházejí, m² a panely z hostitele. |
+| A3d-3 | ~~nízký~~ | A | **Opraveno 2026-12-27 (`integrity/check-furniture.ts`):** `integrity/check-types.ts` u těla typu skříně ověřuje jen `profileParts`, ne `bentBoards` / `slatClads` (materiál, profil). |
+| A3d-4 | ~~nízký~~ | B | **Opraveno 2026-12-27 (ztracený dílec dráhy a hostitel lamel jsou varování v `model.integrity`; hlášky ohybu zůstávají ve výpisu):** `bentWarnings` / `slatWarnings` volá jen výpis a dotazy, ne kontrola modelu; ztráta dílce u `follow` se ukáže jen „dílec chybí“, lamely s `host: path` ji neohlásí vůbec. |
 
 ## Rozhraní R5 (kontrola rozdílu 2026-12-18)
 
@@ -181,7 +181,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| PR-J1-1 | nízký | A | Kontrola celistvosti uložení na ploše (`integrity/check-hosted.ts`) ověřuje jen skříň hostitele (`mount.host.board[0]`), ne konkrétní dílec (`board[1]`) ani skříňku pracovní desky (`host.cabinet`). Smazaný dílec za běhu ošetří sledování uložení (`item/mount-follow.ts`, kus zůstane volně s hláškou); chybí jen hlášení u souboru poškozeného zvenku. |
+| PR-J1-1 | ~~nízký~~ | A | **Opraveno 2026-12-27 (chybějící dílec je varování, skříňka desky už varování byla):** Kontrola celistvosti uložení na ploše (`integrity/check-hosted.ts`) ověřuje jen skříň hostitele (`mount.host.board[0]`), ne konkrétní dílec (`board[1]`) ani skříňku pracovní desky (`host.cabinet`). Smazaný dílec za běhu ošetří sledování uložení (`item/mount-follow.ts`, kus zůstane volně s hláškou); chybí jen hlášení u souboru poškozeného zvenku. |
 
 ## PDF podklad PM5 (2026-12-19)
 
@@ -206,7 +206,7 @@ zůstala u výkresu; sem jen nálezy bez obsahu výkresu.
 | PS3-1 | nízký | A | Tělesa šablony předmětu jiného tvaru než kvádr (válec, obrys, profil po dráze; `item/solids.ts` `pieceSolids`) se pod šikmou střechou neořezávají (`clipped: false`, bez `clipBoxByRoof`), kvádry ano. Ořez konvexních hranolů střechou doplnit s PS4. |
 | A5c-1 | nízký | B | Společné díly (`furniture-assembly/shared-follow.ts`): `followSharedParts` po každém příkazu se změnou atypů přepočítá všechny díly (obálka kusů, průnik se stěnami, porovnání dílců) – při tažení kusu ve velké sestavě změřit, případně přepočítat jen díly dotčených sestav. |
 | A5c-2 | nízký | B | Režim „+ Přidat kus“ (`session/assembly-add.ts`): atyp z jiného podlaží příkaz `assembly.addMember` odmítne – ověřit, že chyba dojde uživateli jako hláška, případně takové atypy přeskočit už v UI. |
-| A5d-1 | nízký | B | Editor sestavy: popisek záložky okna hledá sestavu podle id, ne podle okna – stejná sestava otevřená ve dvou oknech by mohla ukázat popisek z jiného okna (nález kontroly rozdílu A5d, drobnost). Tah konce: `assemblyView` a hrany přichycení jsou od A5d v paměti podle modelu (A5c-1 pro editor sestavy vyřešeno). |
+| A5d-1 | ~~nízký~~ | B | **Opraveno 2026-12-27 (popisek bere kus otevřený v témž okně):** Editor sestavy: popisek záložky okna hledá sestavu podle id, ne podle okna – stejná sestava otevřená ve dvou oknech by mohla ukázat popisek z jiného okna (nález kontroly rozdílu A5d, drobnost). Tah konce: `assemblyView` a hrany přichycení jsou od A5d v paměti podle modelu (A5c-1 pro editor sestavy vyřešeno). |
 | J5-1 | nízký | B | Úchytky z modelu (`cabinet/handles.ts`): `cabinetFittings(c)` bez modelu nevypíše řádky úchytek a úchytka s chybějícím `typeId` se tiše nekreslí (hlásí jen celistvost). Dnešní volající model předávají; při novém volání model nevynechat, případně parametr `model` udělat povinný. |
 | PS8-1 | nízký | B | Převzít nastavení (`standards/transfer.ts` `refitOverwritten`): přepsaný parametrický profil (část Profily) mění díly kusů vlastních šablon, ale kusy se přepočítají jen při přepsání šablony – jako dnes u profilů skříní. Doplnit refit kusů šablon, které přepsaný profil používají. |
 
@@ -225,7 +225,7 @@ zůstala u výkresu; sem jen nálezy bez obsahu výkresu.
 | PK-6 | nízký | B | Předmět kabelového žlabu (`cableTray`) je jen rovný – v oblouku desky obejito profilem. Chybí žlab po dráze (oblouk / lomená čára). Výčet šablon v `item.place` (popis parametru) `cableTray` neuvádí. |
 | PK-7 | ~~nízký~~ | B | **Opraveno 2026-12-20** (5b2767ef `cabinet.setSpace` › `drawerHeights`, `cabinet.addFitting` › `caster` / `foot`): Chybí kolečka / nožky jako díl nebo položka knihovny (`command_find` „kolečka“ nic) – u kontejneru obejito válcovými profily. `cabinet.setSpace` drawers dělí výšku rovnoměrně; nestejné zásuvky (n malých + 1 velká) jedním příkazem nejdou zadat. |
 | PK-8 | ~~nízký~~ | B | **Opraveno 2026-12-20** (265494e3 `cabinet.addBoard` › `triangle` / `contour`; e1d04d27 šablona `lamela-20x20`): Chybí trojúhelníková noha / konzola pod desku (obejito uzavřenou cestou profilu) a lamela 20 × 20 v knihovně profilů. |
-| PK-9 | nízký | A | `itemTemplate.flex` hlásí rozměr 0 jako chybu, i když parametr s min 0 znamená „díl vynechat“ (hák pultíku); chybí `when` / vynechání dílu při nule nebo jasná hláška, jak to zapsat. |
+| PK-9 | ~~nízký~~ | A | **Opraveno 2026-12-27 (hláška rozměru 0 řekne, že díl jde vynechat podmínkou `when`):** `itemTemplate.flex` hlásí rozměr 0 jako chybu, i když parametr s min 0 znamená „díl vynechat“ (hák pultíku); chybí `when` / vynechání dílu při nule nebo jasná hláška, jak to zapsat. |
 | PK-10 | ~~nízký~~ | D | **Opraveno 2026-12-19** (jména dílů ze záznamu a šablony, `cabinet.addBoard` vrací `created`): Díly šablony předmětu se ve výpisech (`pdf_compare` › `extra`) jmenují podle role („korpus:N“), ne podle jména dílu ze šablony – nejde poznat, který díl nesedí. `cabinet.addBoard` nevrací id nového dílce (`created: []`). |
 | PK-11 | ~~nízký~~ | A | **Opraveno 2026-12-26** (hloubka obkladu se bere v každém místě z lamely, která tam je; `cabinet/slat-occlusion.test.ts`; výkres kusu okolí nekreslí vůbec): Podezření: ve vlastním pohledu skříně (`cabinet.createDrawingViews`) se jiný prvek za obkladem (kontejner) kreslí plnou čarou přes lamely – zákryt mezi prvky se zřejmě neodečítá. Ověřit testem. |
 | PK-12 | ~~nízký~~ | D | **Opraveno 2026-12-19** (složení diakritiky `accentsFixed`, `lineRows`, oblasti viz PK-4; PM5-1 trvá): Diakritika v názvech oblastí z PDF se rozpadá; `pdf_facts` nenajde řady lamel ani vazby půdorys ↔ pohled (jako PM5-8). Program nebyl připojen, kontrola jen přes `drawing_render` (PM5-1 trvá). |
@@ -258,20 +258,20 @@ Výkres, model a snímky zůstaly mimo repo.
 | PK3-2 | ~~nízký~~ | B | **Opraveno 2026-12-20** (265494e3: výstup `boardId` vedle `created`): `cabinet.addBoard` vrací prázdné `created` – id nového dílce (d17…) se zjistí až z `cabinet.parts`; při `setBoardOutline` hned potřebuji id. Návrh: vracet `boardId`. |
 | PK3-3 | nízký | B | Plechová skříňka bez čela (bočnice + horní plech) nemá jednoduchý prvek: skládá se z desek s obrysem. Souvisí s PK2-6 (kov v paletě); návrh: šablona „plechový kryt“ (bočnice se zaobleným rohem + víko). |
 | PK3-5 | ~~nízký~~ | B | **Opraveno 2026-12-20** (066223e7: ruční dílce se sečtou jen se shodným názvem): Po `setBoardOutline` se v `cabinet.parts` dva stejné černé plechy sloučí pod názvem role („podnož“) místo vlastního názvu dílu („polička bočnice L / P“). Návrh: seskupovat jen díly se shodným názvem. |
-| Z1-2 | nízký | B | Maska značky (`SYMBOL_MASK_ROLE`) se řadí jen v plátně (`render/primitives.ts`); export SVG / tisk ji kreslí v pořadí výplně → čáry pod maskou mohou prosvítat. |
+| Z1-2 | ~~nízký~~ | B | **Opraveno dřív, ověřeno 2026-12-27 (pořadí s maskou je v jádře, `drawing/paint-order.ts`, i pro SVG a PDF):** Maska značky (`SYMBOL_MASK_ROLE`) se řadí jen v plátně (`render/primitives.ts`); export SVG / tisk ji kreslí v pořadí výplně → čáry pod maskou mohou prosvítat. |
 | Z4-1 | nízký | B | Import DXF: mez 60 000 prvků je společná pro celý soubor (`dxf/types.ts › DXF_LIMITS.total`); velká knihovna výrobce (např. 70 bloků po 800 čarách) nenabídne poslední bloky. Řešení: rozkládat a kreslit náhledy bloků až při zobrazení řádku. |
-| Z1-3 | nízký | B | `symbol.copyTo` kopíruje `annotationLayerId` bez kontroly cílového vlastníka a dovolí duplikát na stejný cíl. |
-| MS-1 | nízký | B | Menu skupiny (`ui/worktop/JunctionMarks.tsx`, `WorktopMenu.tsx`): značky spojů a geometrie desky se počítají při každém překreslení překryvů vybrané desky; u velkých desek mezipaměť podle desky a skříněk. |
-| S2-2 | nízký | B | Deska přes skříňky dvou nesloučených sestav ve skupině zůstane přímým členem skupiny; ověřit kopii takové skupiny (dvojí cesta). Tab nad deskou ukazuje „Prvek“ místo „Deska“; Enter nepotvrdí okno Seskupit. |
+| Z1-3 | ~~nízký~~ | B | **Opraveno 2026-12-27 (kopie na vlastní místo se přeskočí; skupiny anotací jsou společné celému projektu, ta část neplatí):** `symbol.copyTo` kopíruje `annotationLayerId` bez kontroly cílového vlastníka a dovolí duplikát na stejný cíl. |
+| MS-1 | ~~nízký~~ | B | **Opraveno 2026-12-27 (`worktop/marks.ts` počítá značky jednou na model a desku; stará nabídka skupiny zanikla):** Menu skupiny (`ui/worktop/JunctionMarks.tsx`, `WorktopMenu.tsx`): značky spojů a geometrie desky se počítají při každém překreslení překryvů vybrané desky; u velkých desek mezipaměť podle desky a skříněk. |
+| S2-2 | ~~nízký~~ | B | **Neplatí 2026-12-27 (deska přes dvě sestavy už nejde založit, Tab píše „Pracovní deska“, Enter v okně Seskupit potvrzuje):** Deska přes skříňky dvou nesloučených sestav ve skupině zůstane přímým členem skupiny; ověřit kopii takové skupiny (dvojí cesta). Tab nad deskou ukazuje „Prvek“ místo „Deska“; Enter nepotvrdí okno Seskupit. |
 | T1-1 | střední | B | 3D tvary, silueta sítě (kontrola rozdílu T1): u zvlněného povrchu (import GLB, sken) roste čas s počtem přehybů – šum ±0,15 mm na 19 320 trojúhelnících 0,5 s, ±1 mm 3,7 s, ±4 mm přes 80 s. Tvary z T2 trvají jednotky ms. Před importem GLB (fáze B) zjednodušit síť nebo siluetu počítat z rastru. |
-| T1-2 | nízký | B | `outline2d/outline2d.ts`: obrys předmětu ze sítě bere jen největší část; kus ze dvou oddělených těles má přichytávání a výběr podle větší z nich. |
-| T2-1 | nízký | B | `item-template/shapes-tube.ts`: samoprůnik dráhy trubky se nehlídá (profil rotace ano); zkřížená dráha projde a řez v místě křížení může být chybný. |
+| T1-2 | ~~nízký~~ | B | **Opraveno 2026-12-27 (oddělená tělesa dají v `element.outline2d` každé svůj obrys):** `outline2d/outline2d.ts`: obrys předmětu ze sítě bere jen největší část; kus ze dvou oddělených těles má přichytávání a výběr podle větší z nich. |
+| T2-1 | ~~nízký~~ | B | **Opraveno 2026-12-27 (`item-template/tube-crossing.ts`; konec přivařený k vlastní noze a uzavřený rám projdou):** `item-template/shapes-tube.ts`: samoprůnik dráhy trubky se nehlídá (profil rotace ano); zkřížená dráha projde a řez v místě křížení může být chybný. |
 | N1-1 | ~~nízký~~ | B | **Opraveno 2026-12-22** (etapa 2 soklu: hláška `plinth-locked`, Opravit zruší zámek): Zamčený společný sokl (nožky, etapa 1): u myčky se nepřeruší a v rohu nepřepočte pokos; chybí hláška. |
 | N1-2 | ~~nízký~~ | B | **Opraveno 2026-12-22** (etapa 2 soklu: osa nožky = líc lišty + tloušťka + poloměr, hlídá i kontrola): Skříň na nožkách bez naložených dvířek: výchozí osa nožky je lišta + 20 mm (`LEG_CLEARANCE`), lišta má 16 mm a nožka poloměr 20 mm – zasahuje do lišty o 16 mm a kontrola „nožka před soklem“ to nehlásí. Návrh: rezerva = tloušťka lišty + poloměr nožky. |
 | N2-1 | ~~nízký~~ | B | **Opraveno 2026-12-22** (bok se nad vratku zkrátí, jinak má výřez – navrh-nozky 6.1): Společný sokl (etapa 2): vratka zapuštěného a předsazeného soklu leží ve stejném místě jako bok, který stojí na podlaze (dva dílce přes sebe ve 3D; u nožek ne). Návrh: u strany, kterou sokl obchází, bok zkrátit nad sokl. |
 | N2-2 | nízký | B | Dvě nespojené skupiny řad v jedné sestavě (linky proti sobě): odsazení konců a vratky vlevo / vpravo platí jen na první skupině (`furniture-assembly/rows.ts`). |
 | N2-3 | nízký | B | Sokl, který vede jen pod kolmým ramenem (Od – Do kusu), nemá v editoru úchop ani kótu zapuštění; jde zadat číslem v panelu (`shared-setback.ts`). |
-| N2-4 | nízký | B | Přichycení kót v půdorysu bere u soklu do L obálku celého dílu, ne hrany jednotlivých lišt. |
+| N2-4 | ~~nízký~~ | B | **Neplatí, ověřeno testem 2026-12-27 (kóta se chytá hran jednotlivých lišt):** Přichycení kót v půdorysu bere u soklu do L obálku celého dílu, ne hrany jednotlivých lišt. |
 
 ## A5b-2 knihovna nábytku (kontrola rozdílu 2026-12-21)
 

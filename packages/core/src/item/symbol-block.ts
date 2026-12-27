@@ -3,6 +3,7 @@
 import type { Block2D, BlockItemSymbol } from '../block/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { omitIds } from '../model/update.ts';
 
 const same = (a: BlockItemSymbol | undefined, b: BlockItemSymbol) =>
   !!a && a.typeId === b.typeId && a.detail === b.detail;
@@ -17,4 +18,14 @@ export function symbolBlockOwner(m: Model, blockId: Id): BlockItemSymbol | null 
   return b?.purpose === 'itemSymbol' && b.itemSymbol && m.itemTypes?.[b.itemSymbol.typeId]
     ? b.itemSymbol
     : null;
+}
+
+/** Pracovní kresby značky smazaného typu (Editor 2D) jdou s ním. */
+export function dropSymbolBlocks(m: Model, typeId: Id): Model {
+  const ids = Object.values(m.blocks ?? {}).flatMap((b) => (b.itemSymbol?.typeId === typeId ? [b.id] : []));
+  if (!ids.length) return m;
+  const drafts = Object.fromEntries(
+    Object.entries(m.drafts).filter(([, d]) => d.owner.kind !== 'block' || !ids.includes(d.owner.blockId)),
+  );
+  return { ...m, blocks: omitIds(m.blocks, ids), drafts };
 }

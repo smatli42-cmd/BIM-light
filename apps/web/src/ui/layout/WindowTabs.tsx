@@ -34,8 +34,9 @@ function sheetTabLabel(m: Model, id: string): string {
 
 const capital = (t: string) => t.charAt(0).toLocaleUpperCase('cs') + t.slice(1);
 
-/** Název záložky: podlaží u pracovního okna („1.NP“), jinak název pohledu, řezu, výkazu. */
-export function tabLabel(s: Session, t: ViewTab): string {
+/** Název záložky: podlaží u pracovního okna („1.NP“), jinak název pohledu, řezu, výkazu. `index` = okno záložky
+ * (stejná sestava ve dvou oknech má v každém otevřený jiný kus). */
+export function tabLabel(s: Session, t: ViewTab, index?: number): string {
   if (t.kind === 'plan') {
     const v = s.model.views[t.id];
     if (!v) return '?';
@@ -47,8 +48,10 @@ export function tabLabel(s: Session, t: ViewTab): string {
   if (t.kind === 'roomElevation') return s.model.roomElevations[t.id]?.name ?? '?';
   if (t.kind === 'footing') return `${capital(stripPlace(s, t.id))} pas – rozvinutý`;
   if (t.kind === 'sheet') return sheetTabLabel(s.model, t.id);
-  if (t.kind === 'assembly')
-    return assemblyTabLabel(s, t.id, s.windows.find((w) => w.assemblyEditorId === t.id)?.cabinetEditorId);
+  if (t.kind === 'assembly') {
+    const wins = index === undefined ? s.windows : s.windows.slice(index, index + 1);
+    return assemblyTabLabel(s, t.id, wins.find((w) => w.assemblyEditorId === t.id)?.cabinetEditorId);
+  }
   if (t.kind === 'itemTemplate') return templateTabLabel(s, t.id);
   if (t.kind === 'cabinet') {
     const c = s.model.cabinets?.[t.id];

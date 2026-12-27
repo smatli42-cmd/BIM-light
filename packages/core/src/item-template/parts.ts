@@ -143,7 +143,10 @@ function solidsOf(
   const s = { x: v.x + step('dx'), y: v.y + step('dy'), z: v.z + step('dz'), dx: v.dx, dy: v.dy, dz: v.dz };
   for (const k of need)
     if (!(s[k] > 0))
-      issues.push({ path: `${path}.${k}`, message: `rozměr ${round(s[k])} – musí být kladný` });
+      issues.push({
+        path: `${path}.${k}`,
+        message: `rozměr ${round(s[k])} – musí být kladný (díl jde vynechat podmínkou when)`,
+      });
   if (r < 0 || (r > 0 && 2 * r > Math.min(s.dx, s.dy)))
     issues.push({ path: `${path}.shape.r`, message: `zaoblení ${round(r)} – nejvýš polovina kratší strany` });
   if (issues.length > before) return null;

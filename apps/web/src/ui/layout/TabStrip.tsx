@@ -44,7 +44,7 @@ function useWidth(ref: { current: HTMLElement | null }): number {
 
 function Tab(p: { s: Session; g: TabGroup; t: ViewTab; width: number; natural: number }) {
   const { s, g, t } = p;
-  const label = tabLabel(s, t);
+  const label = tabLabel(s, t, g.index);
   const open = sameTab(t, g.current);
   const cls = open ? (g.focused ? ' on' : ' semi') : '';
   const working = t.kind === 'plan' && s.model.views[t.id]?.saved === false;
@@ -103,9 +103,9 @@ function AllTabs({ s, groups, hidden }: { s: Session; groups: readonly TabGroup[
               ...list.map(({ g, t }) => (
                 <MenuItem
                   key={`${g.key}:${tabKey(t)}`}
-                  testid={`tabs-all-${tabLabel(s, t)}`}
+                  testid={`tabs-all-${tabLabel(s, t, g.index)}`}
                   icon={tabIcon(s, t)}
-                  label={tabLabel(s, t)}
+                  label={tabLabel(s, t, g.index)}
                   checked={g.focused && sameTab(t, g.current)}
                   onClick={() => (close(), g.pick(t))}
                 />
@@ -163,7 +163,9 @@ export function TabStrip({ s }: { s: Session }) {
   const mark = (t: ViewTab) =>
     (t.kind === 'plan' || t.kind === 'site') && s.model.views[t.id]?.saved ? 1.6 * r : 0;
   const textWidth = textMeter();
-  const naturals = groups.map((g) => g.tabs.map((t) => textWidth(tabLabel(s, t)) + 4.8 * r + 2 + mark(t)));
+  const naturals = groups.map((g) =>
+    g.tabs.map((t) => textWidth(tabLabel(s, t, g.index)) + 4.8 * r + 2 + mark(t)),
+  );
   const strip = groups.map((g, i) => ({
     natural: naturals[i] ?? [],
     active: g.tabs.findIndex((t) => sameTab(t, g.current)),

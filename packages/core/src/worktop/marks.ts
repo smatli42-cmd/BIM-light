@@ -17,8 +17,18 @@ export interface JunctionMark extends JunctionEnd {
   readonly point: Vec2;
 }
 
-/** Značky spojů desky (roh / T jednou), seřazené jako konce řad. */
+const known = new WeakMap<Model, Map<Worktop, JunctionMark[]>>();
+
+/** Značky spojů desky (roh / T jednou), seřazené jako konce řad; stejný model a deska = spočítané jednou. */
 export function worktopJunctionMarks(m: Model, w: Worktop): JunctionMark[] {
+  const own = known.get(m) ?? new Map<Worktop, JunctionMark[]>();
+  known.set(m, own);
+  const marks = own.get(w) ?? marksOf(m, w);
+  own.set(w, marks);
+  return marks;
+}
+
+function marksOf(m: Model, w: Worktop): JunctionMark[] {
   const all = runs(m, worktopCabinets(m, w));
   const ends = junctionEnds(all, w);
   const out: JunctionMark[] = [];

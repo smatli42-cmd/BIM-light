@@ -206,6 +206,12 @@ const OWNERS: JsonSchema = {
 };
 
 /** Pořadí proti nábytku platí jen v půdorysu, kopie do řezu a na výkres ho nenese. */
+/** Místo značky bez ohledu na pořadí klíčů v datech. */
+const symbolOwnerKey = (o: SymbolOwner) => [
+  o.kind,
+  o.kind === 'storey' ? o.storeyId : o.kind === 'section' ? o.sectionId : o.sheetId,
+];
+
 function forOwner(s: SymbolInstance, owner: SymbolOwner): SymbolInstance {
   if (owner.kind === 'storey') return s;
   const { planOrder: _order, planHeight: _height, ...rest } = s;
@@ -216,7 +222,8 @@ export const symbolCopyTo = defineCommand<{ ids: Id[]; owners: SymbolOwnerParams
   name: 'symbol.copyTo',
   label: 'Kopírovat značku do…',
   description:
-    'Kopíruje značky na stejné místo do jiných podlaží, řezů nebo výkresů (owners). Kopie jsou nezávislé kusy.',
+    'Kopíruje značky na stejné místo do jiných podlaží, řezů nebo výkresů (owners). Kopie jsou nezávislé kusy. ' +
+    'Tam, kde značka už je, se nekopíruje.',
   group: 'Anotace',
   params: S.object({ ids: IDS, owners: OWNERS }, ['ids', 'owners']),
   run(model, p, ctx) {
@@ -224,8 +231,11 @@ export const symbolCopyTo = defineCommand<{ ids: Id[]; owners: SymbolOwnerParams
     const owners = p.owners.map((o) => symbolOwner(model, o));
     if (!owners.length) fail('invalid-params', 'Chybí cíl kopie (owners)');
     const copies = owners.flatMap((owner) =>
-      list.map((s) => ({ ...forOwner(s, owner), id: ctx.newId(), owner, locked: false })),
+      list
+        .filter((s) => JSON.stringify(symbolOwnerKey(s.owner)) !== JSON.stringify(symbolOwnerKey(owner)))
+        .map((s) => ({ ...forOwner(s, owner), id: ctx.newId(), owner, locked: false })),
     );
+    if (!copies.length) fail('invalid', 'Značka v tomto pohledu už je – vyber jiný cíl kopie');
     return { model: putSymbols(model, copies), created: copies.map((s) => s.id) };
   },
 });
