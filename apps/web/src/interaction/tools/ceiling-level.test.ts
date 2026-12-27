@@ -60,6 +60,13 @@ describe(`${P}: úrovně v půdorysu`, () => {
     expect(t.s.selection.empty).toBe(true);
   });
 
+  it(`${P}: nad plochou podhledu se nezvýrazní deska pod ním`, () => {
+    const t = setup();
+    t.click({ x: 5000, y: 2000 });
+    expect(t.s.tool.overlay().hover ?? []).toEqual([]);
+    expect(t.s.tool.hint()).toContain('Klikněte do plochy podhledu');
+  });
+
   it(`${P}: tah otevřené úrovně ji posune, přichytí ke stěně a je jeden krok Zpět`, () => {
     const t = setup();
     t.click({ x: 1900, y: 2300 });

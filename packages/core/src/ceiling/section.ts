@@ -169,14 +169,14 @@ function drawGrid(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primi
 const clipToRange = (b: Vec2[], r: SectionRange): (readonly Vec2[])[] =>
   clipRect([{ outer: b, holes: [] }], rect(-1e7, r.bottom, 1e7, r.top)).map((p) => p.outer);
 
-/** Rámeček s výškou pod podhledem uprostřed nejdelšího úseku; do úzkého řezu se nevejde a vynechá se. */
+/** Rámeček s výškou pod podhledem uprostřed každého kusu řezu (maketa); do úzkého se nevejde a vynechá se. */
 function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primitive[] {
   const stroke = x.g.item('ceiling.level')?.stroke;
   if (!stroke) return [];
   const heightMm = levelTextSize(m.display.paperSizes);
   const source = { elementId: x.s.ceiling.id, role: 'výška podhledu' };
-  return mergedRegions(x.s).flatMap((r): Primitive[] => {
-    const [u0, u1] = spans(r, f).sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0] ?? [0, 0];
+  const pieces = mergedRegions(x.s).flatMap((r) => spans(r, f).map((span) => ({ r, span })));
+  return pieces.flatMap(({ r, span: [u0, u1] }): Primitive[] => {
     const text = elevationText(r.bottom);
     const w = (textWidth(text, heightMm) + heightMm) * s.scale;
     const h = heightMm * 1.8 * s.scale;

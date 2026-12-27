@@ -48,7 +48,7 @@ describe('navrh-podhledy P1, P2: ukázky', () => {
       ['Nad stolem', '+2,400', 1.62],
     ]);
     expect(Math.round((sum.room?.lowShare ?? 0) * 100)).toBe(20);
-    expect(tablesUnder(m, s)).toHaveLength(1);
+    expect(tablesUnder(m, s).map((t) => t.box)).toEqual([{ x0: 1000, y0: 1850, x1: 2800, y1: 2750 }]);
     expect(sum.issues.map((i) => i.message)).toEqual([]);
   });
 });

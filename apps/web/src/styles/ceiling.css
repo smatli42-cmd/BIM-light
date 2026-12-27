@@ -166,3 +166,8 @@
 .cab-r7-panel .cl-hrana:hover {
   background: none;
 }
+.cab-r7-panel .cl .cm-tlac > .cm-b {
+  flex: 1;
+  padding: 0 0.5rem;
+  text-align: center;
+}

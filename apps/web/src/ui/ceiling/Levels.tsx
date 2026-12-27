@@ -121,12 +121,13 @@ const SIDES: readonly (readonly [LevelSide, string])[] = [
 
 /** Rozměry a poloha: pás má jen šířku, vlastní tvar i odstupy od stěn a zarovnání. */
 function Size({ s, c, l, set }: L) {
-  const field = (label: string, key: string, value: number) => (
+  const field = (label: string, key: string, value: number, unit = 'mm') => (
     <Num
       key={key}
       label={label}
       testid={`ceiling-level-${key}`}
       value={Math.round(value)}
+      unit={unit}
       of={l.id}
       on={(v) => set({ [key]: v })}
     />
@@ -150,7 +151,7 @@ function Size({ s, c, l, set }: L) {
         </div>
       </Section>
       <Section title="Od stěn">
-        <div class="cp-row4">{SIDES.map(([k, name]) => field(name, k, gaps[k]))}</div>
+        <div class="cp-row4">{SIDES.map(([k, name]) => field(name, k, gaps[k], ''))}</div>
       </Section>
       <div class="cm-tlac">
         <Act testid="ceiling-level-axis" run={() => move('roomAxis')}>

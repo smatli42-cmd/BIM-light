@@ -123,14 +123,16 @@ export const CEILING_LEVELS: Sample = {
   date: '2026-12-27',
   build(c) {
     const { living, north } = flat(c);
-    c.run('item.place', { storeyId: c.storeyId, template: 'table', point: vec(1900, 2300) });
+    const size = { width: 1800, depth: 900 };
+    // Bod umístění je střed zadní hrany: deska stolu je přesně pod ostrůvkem.
+    c.run('item.place', { storeyId: c.storeyId, template: 'table', point: vec(1900, 2750), params: size });
     c.run('assembly.createRow', { kind: 'kitchen', wallId: north, point: vec(1800, H), width: 3600 });
     const [ceilingId = ''] = c.run('ceiling.create', { roomId: living, clearHeight: 2650 });
     const add = (p: Record<string, unknown>) => c.run('ceiling.addLevel', { ceilingId, ...p });
     add({ kind: 'band', width: 500, clearHeight: 2500 });
     const under = [vec(0, H - 1500), vec(3600, H - 1500), vec(3600, H), vec(0, H)];
     add({ kind: 'drop', name: 'Nad linkou', points: under, clearHeight: 2400 });
-    const table = { center: vec(1900, 2300), width: 1800, depth: 900 };
+    const table = { center: vec(1900, 2300), ...size };
     add({ kind: 'island', name: 'Nad stolem', ...table, clearHeight: 2400 });
     const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
     c.run('section.create', {

@@ -134,10 +134,12 @@ describe(`${P}: rovná čela`, () => {
 
   it(`${P}: řez má svislé čelo ostrůvku i výšky všech protnutých úrovní`, () => {
     const t = living();
-    const [sid = ''] = t.f.run('section.create', { start: vec(1900, -800), end: vec(1900, 5800) });
+    const [sid = ''] = t.f.run('section.create', { start: vec(1900, -800), end: vec(1900, 5800), scale: 20 });
     t.f.run('section.update', { sectionId: sid, styleId: t.f.style('Projekt') });
     const texts = drawSection(t.f.model, sid).primitives.flatMap((p) => (p.kind === 'text' ? [p.text] : []));
-    expect(texts).toEqual(expect.arrayContaining(['+2,400', '+2,650']));
+    // Maketa: popsaný je každý kus řezu – pás u oken, základní před stolem a za ním, ostrůvek a sníženina.
+    const heights = texts.filter((x) => /^\+2,[456]/.test(x)).sort();
+    expect(heights).toEqual(['+2,400', '+2,400', '+2,500', '+2,650', '+2,650']);
     const cut = sectionShapes(t.f.model, t.f.model.sections[sid] as Section).find(
       (x) => x.id === t.ceilingId && x.depth === -1,
     );

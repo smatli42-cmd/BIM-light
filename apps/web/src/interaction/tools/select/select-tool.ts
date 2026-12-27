@@ -58,6 +58,7 @@ export class SelectTool implements Tool {
   private hover: Id | null = null;
   /** Značka řezu pod kurzorem: klik ji vezme před prvky pod ní, předvýběr proto ukáže ji. */
   private mark: Id | null = null;
+  private onLevel = false;
   /** Kandidáti pod kurzorem a Tab jako v Revitu (pravidla-interakce: Výběr – Tab). */
   private readonly cycle: PickCycle;
   /** Paleta, která se ukáže po kliku (ne tažení) na uzel nebo hranu (koncepce rozhraní 2 I). */
@@ -252,6 +253,9 @@ export class SelectTool implements Tool {
       wallsUnder(this.s, p)[0] ??
       draftUnder(this.s, p, true) ??
       flatUnder(this.s, p);
+    // Klik patří úrovni vybraného podhledu, deska ani místnost pod ní se nezvýrazní.
+    this.onLevel = !!levelPress(this.s, { ...p, button: 0 }, () => allUnder(this.s, p));
+    if (this.onLevel) this.hover = null;
   }
 
   up(p: PointerInfo) {
@@ -325,7 +329,13 @@ export class SelectTool implements Tool {
   overlay(): Overlay {
     if (this.mode?.active) return this.mode.overlay();
     // Předvýběr: kandidát pod kurzorem (prvek ve skupině = celá skupina), po Tabu zvýrazněný kandidát.
-    const lit = this.mark && !this.cycle.tabbed ? [this.mark] : this.cycle.highlighted;
+    const lit = this.cycle.tabbed
+      ? this.cycle.highlighted
+      : this.mark
+        ? [this.mark]
+        : this.onLevel
+          ? []
+          : this.cycle.highlighted;
     const hover = lit.length ? lit : this.hover ? [this.hover] : [];
     const o = withGroupOrigin(this.s, { ...faceOverlay(this.s), ...(hover.length && { hover }) });
     return withSectionMarks(this.s, withTileOrigin(this.s, withOpenLevel(this.s, o)));
