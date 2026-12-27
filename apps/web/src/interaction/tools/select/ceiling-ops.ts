@@ -20,7 +20,8 @@ export const CEILING_OPS = {
   },
   vertex: (s: Session, id: Id, index: number, point: Vec2, preview: boolean) => {
     const points = ownPoints(s.model, id).map((q, i) => (i === index ? point : q));
-    const p = { ceilingId: id, points };
+    const o = s.model.ceilings[id]?.outline;
+    const p = { ceilingId: id, points, ...(o?.kind === 'own' && o.bulges && { bulges: o.bulges }) };
     return preview ? s.editor.preview('ceiling.setOutline', p) : (s.run('ceiling.setOutline', p), null);
   },
   outline: (m: Model, id: Id): readonly Vec2[] => {

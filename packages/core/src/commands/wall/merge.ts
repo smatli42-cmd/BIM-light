@@ -1,5 +1,6 @@
 // Příkaz: smazat uzel (katalog kreslení 5): dvě stěny stejného typu v jedné přímce, spojené
 // v uzlu, se sloučí do jedné. Napojení na vzdálených koncích zůstanou; otvory obou stěn zůstanou na místě.
+import { mergeWallUses } from '../../ceiling/wall-refs.ts';
 import { cross, endPoint, tangentAt, type PathEnd } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { putElements, putRelations, removeElements, removeRelations } from '../../model/update.ts';
@@ -75,6 +76,6 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
     m = rehostToMerged(model, m, b, merged, sameDirection);
     // Půdorysné kóty obou stěn: odkazy přejdou na sloučenou stěnu, čára zůstane na místě (revize 09-2).
     m = mergeDimensions(model, m, { a, aEnd: p.end, b, bEnd });
-    return { model: m };
+    return { model: mergeWallUses(m, b.id, a.id, sameDirection) };
   },
 });

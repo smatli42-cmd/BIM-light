@@ -1,11 +1,11 @@
 // Nástroj Podhled (docs/navrh-podhledy.md 5, P1): klik do místnosti založí podhled přes celou její plochu, nebo se
 // nakreslí vlastní obrys. Hotový podhled se vybere a panel ukáže jeho nastavení; klik do místnosti, která podhled už
 // má, ho jen vybere.
-import { allRoomGeometry, ceilingsOver, roomsAt, type Id, type Vec2 } from '@bim-light/core';
+import { allRoomGeometry, ceilingsOver, roomsAt, type Id } from '@bim-light/core';
 import { ceilingDefaults, ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool } from '../types.ts';
-import { CeilingOutline } from './ceiling-outline.ts';
+import { CeilingOutline, type OutlineRing } from './ceiling-outline.ts';
 import type { Segment } from './wall-segment.ts';
 
 export class CeilingTool implements Tool {
@@ -19,7 +19,7 @@ export class CeilingTool implements Tool {
     const { place, shape } = ceilingDefaults(this.s);
     if (place !== 'own') this.outline = null;
     else if (this.outline?.shape !== shape)
-      this.outline = new CeilingOutline(this.s, (points) => this.create({ points }));
+      this.outline = new CeilingOutline(this.s, (ring) => this.create(ring));
     return this.outline;
   }
 
@@ -48,7 +48,7 @@ export class CeilingTool implements Tool {
     this.create({ roomId });
   }
 
-  private create(place: { roomId: Id } | { points: Vec2[] }) {
+  private create(place: { roomId: Id } | OutlineRing) {
     const own = 'points' in place;
     const at = own ? { ...place, storeyId: this.s.storeyId, status: this.s.options.newStatus } : place;
     const r = this.s.run('ceiling.create', { ...at, ...ceilingParams(this.s) });

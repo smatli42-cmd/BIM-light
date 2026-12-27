@@ -1,8 +1,9 @@
 // Podhled v IFC (návrh podhledů, kap. 3): IfcCovering CEILING s typem IfcCoveringType (skladba = IfcMaterialLayerSet
-// zdola nahoru). Tělo = plochy všech úrovní vytažené o tloušťku desek a svislá čela; rošt a závěsy se nemodelují.
+// zdola nahoru). Tělo = plochy všech úrovní vytažené o tloušťku desek a čela s kaslíky, LED pásky a lištami; rošt a závěsy se nemodelují.
 // Samostatný IfcCovering za úroveň a čela jako MOLDING přijdou s P8.
 import {
   ceilingArea,
+  ceilingBoards,
   ceilingFaces,
   solvedCeilings,
   type CeilingSolved,
@@ -10,7 +11,9 @@ import {
   type Id,
   type Model,
   type PlanePolygon,
+  type TriMesh,
 } from '@bim-light/core';
+import { faceSet } from './brep.ts';
 import { placement, point2, point3, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { material } from './materials.ts';
@@ -45,6 +48,16 @@ function writeType(c: IfcContext, m: Model, t: CeilingType, mats: Map<Id, Raw>) 
   return { type, layerSet };
 }
 
+/** Šikmé a oblé čelo jako síť v umístění podhledu. */
+const meshBody = (c: IfcContext, mesh: TriMesh, bottom: number): Raw =>
+  faceSet(
+    c,
+    mesh.points.map((p): [number, number, number] => [p.x, p.y, p.z - bottom]),
+    Array.from({ length: mesh.triangles.length / 3 }, (_, i) =>
+      [0, 1, 2].map((k) => (mesh.triangles[3 * i + k] as number) + 1),
+    ),
+  );
+
 function body(c: IfcContext, m: Model, s: CeilingSolved): Raw {
   const loop = (pts: PlanePolygon['outer']) => {
     const ps = pts.map((p) => point2(c.w, p.x, p.y));
@@ -64,11 +77,13 @@ function body(c: IfcContext, m: Model, s: CeilingSolved): Raw {
       return c.w.add('IfcExtrudedAreaSolid', [profile, from, up, z1 - z0]);
     });
   };
+  const faces = ceilingFaces(m, s);
   const solids = [
-    ...s.regions.flatMap((r) => extruded(r.polygons, r.bottom, r.top)),
-    ...ceilingFaces(m, s).flatMap((x) => extruded(x.polygons, x.z0, x.z1)),
+    ...ceilingBoards(m, s).flatMap((r) => extruded(r.polygons, r.bottom, r.top)),
+    ...faces.flatMap((x) => (x.mesh ? [meshBody(c, x.mesh, s.bottom)] : extruded(x.polygons, x.z0, x.z1))),
   ];
-  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
+  const kind = faces.some((x) => x.mesh) ? 'SurfaceOrSolidModel' : 'SweptSolid';
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str(kind), solids]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 

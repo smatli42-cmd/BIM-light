@@ -68,6 +68,7 @@ export const ROOM_PARTS: readonly Key[] = [
   'coveringTypes',
   'ceilings',
   'ceilingTypes',
+  'ceilingEdgeTypes',
 ];
 
 /** Části modelu kromě `skip`; stejné objekty = stejný vstup. */

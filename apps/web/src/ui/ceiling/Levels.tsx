@@ -1,6 +1,9 @@
-// Úrovně podhledu v panelu (docs/navrh-podhledy, stavy #nastaveni a #uroven): seznam úrovní, dlaždice pro přidání další,
-// hrany mezi výškami a stránka jedné úrovně. Čísla dává souhrn z jádra, změny jdou příkazy ceiling.*Level.
+// Úrovně podhledu v panelu (docs/navrh-podhledy, stavy #nastaveni a #uroven): seznam úrovní, dlaždice pro přidání další
+// a stránka jedné úrovně s poloměrem rohů a tvarem hran dokola. Čísla dává souhrn z jádra, změny jdou příkazy ceiling.*Level.
 import {
+  BASE_LEVEL,
+  CEILING_EDGE_KINDS,
+  maxRadius,
   solvedCeiling,
   tablesUnder,
   type Ceiling,
@@ -8,14 +11,17 @@ import {
   type CeilingSummary,
   type LevelSide,
   type LevelSummary,
+  type AnyEdgeKind,
 } from '@bim-light/core';
 import { addingLevel, pickLevelTile, type LevelTile } from '../../interaction/tools/select/level-add.ts';
+import { edgesOn } from '../../session/ceiling-edge.ts';
 import { deleteLevel, openLevel } from '../../session/ceiling-level.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { Act, Glyph, Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
-import { dec, HeightFields, m2, TypeTiles } from './fields.tsx';
-import { EdgePic, LevelPic } from './pics.tsx';
+import { KindTiles } from './EdgePage.tsx';
+import { HeadAct, HeightFields, m2, TypeTiles } from './fields.tsx';
+import { LevelPic } from './pics.tsx';
 
 interface Q {
   readonly s: Session;
@@ -72,42 +78,6 @@ export const AddLevel = ({ s, c }: Q) => (
       ))}
     </Grid>
   </Section>
-);
-
-/** Hrany mezi výškami: vzniknou samy, tady je jejich délka. */
-export const Edges = ({ sum }: Q) => (
-  <Section title="Hrany">
-    {sum.edges.length ? (
-      sum.edges.map((e) => (
-        <div
-          key={`${e.lower.id}|${e.upper?.id}|${e.height}`}
-          class="cm-rad cl-hrana"
-          data-testid="ceiling-edge"
-        >
-          <EdgePic />
-          <span>
-            <b>Rovné čelo</b>
-            <small>{`${e.upper ? `${e.lower.name} / ${e.upper.name}` : 'volný okraj'}, ${dec(e.length / 1000, 2)} m`}</small>
-          </span>
-        </div>
-      ))
-    ) : (
-      <Note>Podhled má jednu výšku, žádné čelo tu není.</Note>
-    )}
-  </Section>
-);
-
-const HeadAct = (p: { testid: string; label: string; icon: 'trash' | 'close'; run: () => void }) => (
-  <button
-    type="button"
-    class="cp-b cm-x"
-    data-testid={p.testid}
-    aria-label={p.label}
-    title={p.label}
-    onClick={p.run}
-  >
-    <Glyph d={p.icon} />
-  </button>
 );
 
 type L = Q & { readonly l: LevelSummary; readonly set: (p: Record<string, unknown>) => void };
@@ -167,6 +137,44 @@ function Size({ s, c, l, set }: L) {
   );
 }
 
+/** Poloměr rohů úrovně; u základní úrovně rohů vlastního obrysu podhledu. */
+function Radius({ s, c, l, set }: L) {
+  const own = l.id === BASE_LEVEL && c.outline.kind === 'own' ? c.outline : null;
+  const now = own ? { radius: own.radius ?? 0, max: maxRadius(own) } : { radius: l.radius, max: l.radiusMax };
+  if (!edgesOn() || now.radius === undefined || !now.max) return null;
+  return (
+    <Section title="Rohy">
+      <div class="cp-row2">
+        <Num
+          label="Poloměr rohu"
+          testid="ceiling-level-radius"
+          value={Math.round(now.radius)}
+          unit="mm"
+          of={l.id}
+          on={(radius) =>
+            own ? void s.run('ceiling.setOutline', { ceilingId: c.id, radius }) : set({ radius })
+          }
+        />
+      </div>
+    </Section>
+  );
+}
+
+/** Tvar všech hran kolem úrovně najednou. */
+function Around({ s, c, sum, l }: L) {
+  const kinds = sum.edges.filter((e) => e.pair.includes(l.id)).map((e) => e.type.kind);
+  if (!edgesOn() || !kinds.length) return null;
+  const same = kinds.every((k) => k === kinds[0]) ? kinds[0] : undefined;
+  return (
+    <KindTiles
+      title="Hrana dokola"
+      kinds={CEILING_EDGE_KINDS}
+      value={same ?? null}
+      on={(edge: AnyEdgeKind) => void s.run('ceiling.setEdge', { ceilingId: c.id, a: l.id, edge })}
+    />
+  );
+}
+
 /** Stránka jedné úrovně; základní má jen výšku a skladbu. */
 export function LevelPage({ s, c, sum, levelId }: Q & { levelId: string }) {
   const l = sum.levels.find((x) => x.id === levelId);
@@ -194,6 +202,8 @@ export function LevelPage({ s, c, sum, levelId }: Q & { levelId: string }) {
       <div class="cm-in" data-testid="ceiling-level-page">
         <HeightFields clear={l.clearHeight} drop={l.drop} of={l.id} on={(h) => set(heightParams(h))} />
         <Size s={s} c={c} sum={sum} l={l} set={set} />
+        <Radius s={s} c={c} sum={sum} l={l} set={set} />
+        <Around s={s} c={c} sum={sum} l={l} set={set} />
         <TypeTiles s={s} title="Skladba" value={l.type.id} on={(t) => set({ typeId: t.ref })} />
         <Note>{`Plocha ${m2(l.area)}.`}</Note>
       </div>

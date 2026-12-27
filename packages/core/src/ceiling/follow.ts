@@ -4,6 +4,8 @@ import { polygonsArea } from '../covering/polygon.ts';
 import { omitIds } from '../model/update.ts';
 import type { Model } from '../model/types.ts';
 import { withCeilingLayer } from '../style/presets/ceiling-layer.ts';
+import { carryEdges } from './edge-carry.ts';
+import { boxOf } from './level-box.ts';
 import { levelsAfterWalls } from './level-follow.ts';
 import { roomPolys } from './solve.ts';
 import type { Ceiling, CeilingOutline } from './types.ts';
@@ -22,23 +24,47 @@ const nameOf = (m: Model, c: Ceiling) => `Podhled ${m.ceilingTypes[c.typeId]?.ma
 const sameShapes = (a: Ceiling | undefined, b: Ceiling): boolean =>
   a?.levels?.length === b.levels?.length && !!b.levels?.every((l, i) => a?.levels?.[i]?.shape === l.shape);
 
+/** Změnil příkaz sám volby hran (nová výjimka je už na svém místě)? */
+const sameEdges = (a: Ceiling | undefined, b: Ceiling) => a?.edges === b.edges;
+
 /** Úrovně podhledu, jehož místnosti se pohnuly stěny; úrovně změněné samotným příkazem zůstanou. */
 function movedLevels(before: Model, m: Model): Record<string, Ceiling> {
   if (before.elements === m.elements && before.rooms === m.rooms) return {};
   const out: Record<string, Ceiling> = {};
   for (const c of Object.values(m.ceilings)) {
     const { outline: o, levels } = c;
-    if (o.kind !== 'room' || !levels?.some((l) => l.shape.kind === 'own')) continue;
+    const placed = levels?.some((l) => l.shape.kind === 'own') || c.edges?.some((u) => u.at);
+    if (o.kind !== 'room' || !levels || !placed) continue;
     const [r0, r1] = [before.rooms[o.roomId], m.rooms[o.roomId]];
     if (!r0 || !r1 || !sameShapes(before.ceilings[c.id], c)) continue;
     const [p0, p1] = [roomPolys(before, r0)[0], roomPolys(m, r1)[0]];
     const next = p0 && p1 ? levelsAfterWalls(levels, p0, p1) : levels;
-    if (next !== levels) out[c.id] = { ...c, levels: next };
+    const was = before.ceilings[c.id];
+    const rooms = p0 && p1 ? ([boxOf(p0.outer), boxOf(p1.outer)] as const) : undefined;
+    const moved = next === levels ? c : { ...c, levels: next };
+    const done = was && sameEdges(was, c) && p0?.outer !== p1?.outer ? carryEdges(was, moved, rooms) : moved;
+    if (done !== c) out[c.id] = done;
   }
   return out;
 }
 
-export function followCeilings(before: Model, m: Model, notes?: string[]): Model {
+/** Ukončení u smazané stěny zmizí s ní. */
+function withoutLostWalls(before: Model, m: Model): Model {
+  if (before.elements === m.elements) return m;
+  const lost = Object.values(m.ceilings).filter((c) =>
+    c.wallEdges?.some((u) => u.wallId && !m.elements[u.wallId]),
+  );
+  if (!lost.length) return m;
+  const next = lost.map((c): [string, Ceiling] => {
+    const { wallEdges, ...rest } = c;
+    const kept = wallEdges?.filter((u) => !u.wallId || m.elements[u.wallId]) ?? [];
+    return [c.id, kept.length ? { ...rest, wallEdges: kept } : rest];
+  });
+  return { ...m, ceilings: { ...m.ceilings, ...Object.fromEntries(next) } };
+}
+
+export function followCeilings(before: Model, after: Model, notes?: string[]): Model {
+  const m = withoutLostWalls(before, after);
   const levels = Object.keys(m.ceilings).length ? movedLevels(before, m) : {};
   const moved = Object.keys(levels).length > 0;
   if (!moved && before.rooms === m.rooms && before.ceilings === m.ceilings) return m;

@@ -1,15 +1,11 @@
 // Plochy úrovní podhledu v půdorysu (návrh podhledů, kap. 3): základní leží vespod, později přidaná vyhrává. Pás po
 // obvodu vznikne z vnějšího obrysu, ostatní úrovně mají vlastní tvar oříznutý podhledem.
-import {
-  difference,
-  intersectPolys,
-  planePolygon,
-  unionRings,
-  type PlanePolygon,
-} from '../covering/polygon.ts';
+import { intersectPolys, planePolygon, unionRings, type PlanePolygon } from '../covering/polygon.ts';
 import { add, cross, dist, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
-import { edgesOf } from './segments.ts';
+import { minus } from './minus.ts';
+import { ringPoints } from './ring.ts';
+import { edgesOf, insidePolys, ringsOf, toSegment } from './segments.ts';
 import type { CeilingLevel } from './types.ts';
 
 const left = (d: Vec2): Vec2 => ({ x: -d.y, y: d.x });
@@ -37,22 +33,20 @@ export function bandPolys(plan: readonly PlanePolygon[], width: number): PlanePo
   return strips.length ? intersectPolys(plan, unionRings(strips)) : [];
 }
 
+/** Roh ležící na okraji podhledu nebo mimo něj se nezaobluje: úroveň tam navazuje na stěnu. */
+export const cornerStays =
+  (plan: readonly PlanePolygon[]) =>
+  (p: Vec2): boolean =>
+    !insidePolys(p, plan) ||
+    ringsOf(plan)
+      .flatMap(edgesOf)
+      .some((e) => toSegment(p, e) < 1);
+
 /** Tvar úrovně oříznutý podhledem, ještě bez úrovní nad ní. */
 export const levelShape = (plan: readonly PlanePolygon[], l: CeilingLevel): PlanePolygon[] =>
   l.shape.kind === 'band'
     ? bandPolys(plan, l.shape.width)
-    : intersectPolys(plan, planePolygon(l.shape.points));
-
-/** Rozdíl ploch, které smí mít díry. */
-export function minus(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {
-  if (!a.length || !b.length) return [...a];
-  const cut = difference(
-    a,
-    b.map((p) => p.outer),
-  );
-  const holes = b.flatMap((p) => p.holes.map((h) => ({ outer: h, holes: [] })));
-  return holes.length ? [...cut, ...intersectPolys(a, holes)] : cut;
-}
+    : intersectPolys(plan, planePolygon(ringPoints(l.shape, cornerStays(plan))));
 
 /** Viditelné plochy: `[základní, úroveň 1, úroveň 2…]`, každá bez toho, co leží nad ní. */
 export function levelPlans(plan: readonly PlanePolygon[], levels: readonly CeilingLevel[]): PlanePolygon[][] {

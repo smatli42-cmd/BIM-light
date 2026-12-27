@@ -1,5 +1,7 @@
 // Společné pro příkazy úrovní podhledu: vyhledání, skladba s výjimkami, kontrola tvaru a zápis.
-import { boxOf, type LevelBox } from '../../ceiling/level-box.ts';
+import { carryEdges, ringBox } from '../../ceiling/edge-carry.ts';
+import { fitted, type LevelBox } from '../../ceiling/level-box.ts';
+import { hasArcs, ringOf } from '../../ceiling/ring.ts';
 import { solvedCeiling, type CeilingSolved } from '../../ceiling/solve.ts';
 import {
   BAND_WIDTH,
@@ -8,13 +10,13 @@ import {
   type Ceiling,
   type CeilingLevel,
   type CeilingLevelShape,
+  type CeilingRing,
 } from '../../ceiling/types.ts';
-import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
-import { validOutline } from '../slab/shared.ts';
 import { fail } from '../types.ts';
+import { validRing } from './ring.ts';
 import { ceilingOf } from './shared.ts';
 
 export const LEVEL_REF = {
@@ -36,9 +38,12 @@ export function withLevels(c: Ceiling, levels: readonly CeilingLevel[]): Ceiling
 }
 
 export const withLevel = (c: Ceiling, next: CeilingLevel): Ceiling =>
-  withLevels(
+  carryEdges(
     c,
-    levelsOf(c).map((l) => (l.id === next.id ? next : l)),
+    withLevels(
+      c,
+      levelsOf(c).map((l) => (l.id === next.id ? next : l)),
+    ),
   );
 
 /** Skladba úrovně; stejná jako podhled se neukládá, aby šla dál s ním. */
@@ -73,15 +78,24 @@ export const bandShape = (width: number): CeilingLevelShape => ({
 });
 
 /** Vlastní tvar: platný obrys, aspoň 200 mm na šířku i hloubku. */
-export function ownShape(pts: readonly Vec2[]): CeilingLevelShape {
-  const points = validOutline(pts);
-  const b = boxOf(points);
+export function ownShape(r: CeilingRing): CeilingLevelShape {
+  const ring = validRing(r.points, r.bulges, r.radius);
+  const b = ringBox(ring);
   if (Math.min(b.x1 - b.x0, b.y1 - b.y0) < MIN_LEVEL_SIZE - 0.01)
     fail('invalid', `Úroveň musí mít aspoň ${MIN_LEVEL_SIZE} mm na šířku i na hloubku`);
-  return { kind: 'own', points };
+  return { kind: 'own', ...ring };
 }
 
-export const boxOfLevel = (l: CeilingLevel): { points: readonly Vec2[]; box: LevelBox } =>
+/** Tvar roztažený do jiného obdélníku; oblouky snesou jen stejnoměrné zvětšení. Větší poloměr se zmenší sám. */
+export function fittedShape(r: CeilingRing, from: LevelBox, to: LevelBox): CeilingLevelShape {
+  const [kx, ky] = [(to.x1 - to.x0) / (from.x1 - from.x0), (to.y1 - to.y0) / (from.y1 - from.y0)];
+  if (hasArcs(r) && Math.abs(kx - ky) > 1e-6)
+    fail('invalid', 'Tvar s oblouky jde jen zvětšit celý. Zadejte jen šířku, nebo jen hloubku.');
+  const shape = ownShape(ringOf(fitted(r.points, from, to), r.bulges));
+  return r.radius ? ({ ...shape, radius: r.radius } as CeilingLevelShape) : shape;
+}
+
+export const boxOfLevel = (l: CeilingLevel): { ring: CeilingRing; box: LevelBox } =>
   l.shape.kind === 'own'
-    ? { points: l.shape.points, box: boxOf(l.shape.points) }
+    ? { ring: l.shape, box: ringBox(l.shape) }
     : fail('invalid', 'Pás po obvodu má jen šířku, posunout ani natáhnout nejde');

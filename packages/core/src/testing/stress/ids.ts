@@ -40,7 +40,7 @@ const TYPE_PARTS: Readonly<Record<string, readonly (keyof Model)[]>> = {
   item: ['itemTypes'],
   appliance: ['itemTypes'],
   footing: ['footingTypes'],
-  ceiling: ['ceilingTypes'],
+  ceiling: ['ceilingTypes', 'ceilingEdgeTypes'],
   covering: ['coveringTypes'],
   drain: ['drainTypes'],
   electro: ['electroTypes'],

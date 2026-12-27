@@ -5,6 +5,7 @@ import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import { RING_SCHEMA, validRing, type RingInput } from './ring.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
@@ -20,10 +21,9 @@ import {
   type HeightInput,
 } from './shared.ts';
 
-interface Params extends HeightInput {
+interface Params extends HeightInput, RingInput {
   roomId?: string;
   storeyId?: string;
-  points?: Vec2[];
   holes?: Vec2[][];
   typeId?: string;
   status?: Status;
@@ -45,6 +45,8 @@ export function roomForCeiling(m: Model, roomId: string, ownId?: string) {
 
 function placeOf(m: Model, p: Params, variant: Ceiling['variant']): Place {
   if (p.roomId && !p.points) {
+    if (p.radius !== undefined || p.bulges)
+      fail('invalid-params', 'Oblouky a poloměr rohů má jen vlastní obrys');
     const { storeyId, status, variant: v } = roomForCeiling(m, p.roomId);
     return { storeyId, status: p.status ?? status, variant: v, outline: { kind: 'room', roomId: p.roomId } };
   }
@@ -53,7 +55,7 @@ function placeOf(m: Model, p: Params, variant: Ceiling['variant']): Place {
   storeyOf(m, p.storeyId);
   const outline: CeilingOutline = {
     kind: 'own',
-    points: validOutline(p.points),
+    ...validRing(p.points, p.bulges, p.radius),
     ...(p.holes?.length && { holes: p.holes.map((h) => validOutline(h)) }),
   };
   return { storeyId: p.storeyId, status: p.status ?? 'new', variant, outline };
@@ -64,7 +66,7 @@ export const ceilingCreate = defineCommand<Params>({
   label: 'Podhled',
   description:
     'Založí zavěšený podhled. roomId = přes celou místnost (obrys od líce k líci, po změně stěn se přepočítá), ' +
-    'nebo storeyId a points (vlastní obrys v mm, holes = otvory). Výška clearHeight (světlá výška od podlahy), ' +
+    'nebo storeyId a points (vlastní obrys v mm, bulges = oblouky, radius = zaoblené rohy, holes = otvory). Výška clearHeight (světlá výška od podlahy), ' +
     'nebo drop (pod stropem); chybí = 150 mm pod stropem. typeId = skladba, chybí = PO1 SDK hladký. Podhled ' +
     'zapíše světlou výšku a objem do místnosti (room.clearHeight). Strop podkroví mezi krokvemi je slab.create.',
   group: GROUP,
@@ -78,6 +80,7 @@ export const ceilingCreate = defineCommand<Params>({
       roomId: S.id,
       storeyId: S.id,
       points: OUTLINE_SCHEMA,
+      ...RING_SCHEMA,
       holes: { type: 'array', items: OUTLINE_SCHEMA, description: 'otvory v podhledu' },
       ...HEIGHT_SCHEMA,
       typeId: { ...TYPE_SCHEMA, description: `${TYPE_SCHEMA.description}; chybí = po1` },

@@ -233,4 +233,7 @@ export const DEV_STEPS: Migrations = {
   182: (data) => ({ ...data, viewFolders: {} }),
   // 183 → 184: směr řezu – skříň smí mít `editorLook`, pohled výkresu kusu `look`; chybějící = výchozí směr.
   183: (data) => data,
+  // 184 → 185: podhledy P4 – druhy hran `ceilingEdgeTypes`, volba tvaru `Ceiling.edges` a `wallEdges`, oblouky a
+  // poloměr rohů vlastního obrysu i úrovně; starší projekt je nemá.
+  184: (data) => ({ ...data, ceilingEdgeTypes: data['ceilingEdgeTypes'] ?? {} }),
 };

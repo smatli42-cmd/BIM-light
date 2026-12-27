@@ -1,16 +1,18 @@
 // Souhrn podhledu jako data: totéž čte panel, AI i výkaz (plochy v m² na 2 místa, výšky v mm).
 import { polygonsArea } from '../covering/polygon.ts';
 import { elevationText } from '../level-dim/format.ts';
-import { dist } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomGeometry } from '../room/geometry.ts';
+import { edgeRows, wallRows, type EdgeSummary, type WallEdgeSummary } from './edge-rows.ts';
 import { ceilingIssues, lowShare, type CeilingIssue } from './check.ts';
-import { ceilingEdges } from './edges.ts';
-import { boxOf, levelGaps, type LevelGaps } from './level-box.ts';
+import { profiledRuns } from './edge-bodies.ts';
+import { ringBox } from './edge-carry.ts';
+import { chainLength } from './edge-chain.ts';
+import { levelGaps, type LevelGaps } from './level-box.ts';
+import { hasArcs, maxRadius } from './ring.ts';
 import { ceilingArea, type CeilingSolved, type SolvedLevel } from './solve.ts';
 import {
-  BASE_LEVEL_NAME,
   MAX_CEILING_DROP,
   MIN_CEILING_DROP,
   MIN_CLEAR_HEIGHT,
@@ -31,19 +33,12 @@ export interface LevelSummary {
   readonly area: number;
   /** Šířka pásu po obvodu (mm). */
   readonly band?: number;
+  /** Poloměr rohů vlastního tvaru, největší možný (mm) a jestli má tvar vlastní oblouky. */
+  readonly radius?: number;
+  readonly radiusMax?: number;
+  readonly arcs?: boolean;
   /** Opsaný obdélník úrovně s vlastním tvarem a jeho odstupy od okrajů podhledu (mm). */
   readonly box?: { readonly width: number; readonly depth: number; readonly gaps: LevelGaps };
-}
-
-/** Všechna čela mezi stejnou dvojicí úrovní. */
-export interface EdgeSummary {
-  readonly lower: { readonly id: Id; readonly name: string };
-  /** Vyšší strana: úroveň, sousední podhled, nebo null = volný okraj až ke stropu. */
-  readonly upper: { readonly id: Id; readonly name: string } | null;
-  /** Délka v půdorysu, výška čela (mm) a plocha čel (mm²). */
-  readonly length: number;
-  readonly height: number;
-  readonly area: number;
 }
 
 export interface CeilingSummary {
@@ -58,8 +53,10 @@ export interface CeilingSummary {
   readonly area: number;
   readonly levels: readonly LevelSummary[];
   readonly edges: readonly EdgeSummary[];
-  /** Plocha svislých čel (mm²). */
+  readonly wallEdges: readonly WallEdgeSummary[];
+  /** Rozvinutá plocha čel a kaslíků (mm²) a délka LED pásku (mm). */
   readonly faceArea: number;
+  readonly ledLength: number;
   /** Drží se obrysu místnosti. */
   readonly bound: boolean;
   /** Nejmenší světlá výška místnosti (mm), podíl plochy pod 2 500 mm (0–1), objem (mm³); null = mimo místnost. */
@@ -69,7 +66,7 @@ export interface CeilingSummary {
 
 function levelRow(s: CeilingSolved, l: SolvedLevel): LevelSummary {
   const shape = l.level?.shape;
-  const b = shape?.kind === 'own' ? boxOf(shape.points) : null;
+  const b = shape?.kind === 'own' ? ringBox(shape) : null;
   return {
     id: l.id,
     name: l.name,
@@ -80,38 +77,20 @@ function levelRow(s: CeilingSolved, l: SolvedLevel): LevelSummary {
     type: l.type,
     area: s.regions.filter((r) => r.levelId === l.id).reduce((a, r) => a + polygonsArea(r.polygons), 0),
     ...(shape?.kind === 'band' && { band: shape.width }),
+    ...(shape?.kind === 'own' && {
+      radius: shape.radius ?? 0,
+      radiusMax: maxRadius(shape),
+      arcs: hasArcs(shape),
+    }),
     ...(b && { box: { width: b.x1 - b.x0, depth: b.y1 - b.y0, gaps: levelGaps(s.plan, b) } }),
   };
-}
-
-/** Čela podle dvojic úrovní v pořadí, v jakém v podhledu jsou. */
-export function edgeRows(m: Model, s: CeilingSolved): EdgeSummary[] {
-  const nameOf = (id: Id) => s.levels.find((l) => l.id === id)?.name ?? BASE_LEVEL_NAME;
-  const rows = new Map<string, EdgeSummary>();
-  for (const e of ceilingEdges(m, s)) {
-    const own = e.upper?.ceilingId === s.ceiling.id;
-    const height = e.top - e.bottom;
-    const upper = e.upper && {
-      id: own ? e.upper.levelId : `${e.upper.ceilingId}/${e.upper.levelId}`,
-      name: own ? nameOf(e.upper.levelId) : 'sousední podhled',
-    };
-    const key = `${e.levelId}|${upper?.id}|${Math.round(height)}`;
-    const length = dist(e.a, e.b);
-    const was = rows.get(key);
-    rows.set(key, {
-      lower: { id: e.levelId, name: nameOf(e.levelId) },
-      upper,
-      height,
-      length: (was?.length ?? 0) + length,
-      area: (was?.area ?? 0) + length * height,
-    });
-  }
-  return [...rows.values()];
 }
 
 export function ceilingSummary(m: Model, s: CeilingSolved): CeilingSummary {
   const g = s.room && roomGeometry(m, s.room);
   const edges = edgeRows(m, s);
+  const wallEdges = wallRows(m, s);
+  const lit = profiledRuns(m, s).filter((p) => p.run.type.light);
   return {
     clearHeight: s.bottom - s.floor,
     drop: s.structure - s.bottom,
@@ -120,7 +99,9 @@ export function ceilingSummary(m: Model, s: CeilingSolved): CeilingSummary {
     area: ceilingArea(s),
     levels: s.levels.map((l) => levelRow(s, l)),
     edges,
-    faceArea: edges.reduce((a, e) => a + e.area, 0),
+    wallEdges,
+    faceArea: [...edges, ...wallEdges].reduce((a, e) => a + e.area, 0),
+    ledLength: lit.reduce((a, p) => a + chainLength(p.run.chain), 0),
     bound: s.ceiling.outline.kind === 'room',
     room: g && { clear: g.height, lowShare: lowShare(m, s), volume: g.volume },
     issues: ceilingIssues(m, s),
