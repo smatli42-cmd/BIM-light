@@ -84,9 +84,8 @@ export function hideSelectedLayers(s: Session, others: boolean) {
   layerTarget(s).set(Object.fromEntries(ids.map((id) => [id, { visible: false }])));
 }
 
-/** „Vrstvy v pohledu“, „Vrstva v řezu…“, „Vrstvy ve 3D…“ i „Kombinace vrstev“. */
-const LAYER_LABEL = /^(Vrstv[ay] ve? |Kombinace vrstev$)/;
+/** Příkazy vrstev pohledu, řezu, výkresu místnosti i 3D: stav vrstvy, vrstev a kombinace. */
+const LAYER_COMMAND = /^(view|section|roomElevation|view3d)\.setLayer(State|States|Combination)$/;
 
 /** Je poslední krok Zpět změna vrstev? */
-export const lastIsLayerChange = (s: Session) =>
-  LAYER_LABEL.test(s.editor.history[s.editor.history.length - 1] ?? '');
+export const lastIsLayerChange = (s: Session) => LAYER_COMMAND.test(s.editor.lastCommand ?? '');

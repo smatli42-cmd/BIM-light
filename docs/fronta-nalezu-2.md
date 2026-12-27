@@ -56,12 +56,12 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 51-2 | střední | D | Nástroje nemají jednotkové testy (0 testů v 77 souborech), jen e2e (`interaction/tools/`). |
-| 50-4 | nízký | A | Home a Z (přiblížit) počítají jen se stěnami – v podlaží bez stěn nedělají nic (`interaction/keyboard.ts`). |
+| 50-4 | vyřešeno | A | ~~Home a Z (přiblížit) počítají jen se stěnami – v podlaží bez stěn nedělají nic (`interaction/keyboard.ts`).~~ 2026-12-27: Home vezme v podlaží bez stěn celou kresbu, Z i ostatní vybrané prvky (`render/drawing-points.ts`). |
 | 53-1 | nízký | B | Dvě cesty pro tytéž úpravy: příkazy jen pro stěny (`wall.copy`, `wall.scale`…) vedle společné služby výběru (`commands/array-tool.ts` a další). |
-| 54-3 | nízký | B | Plátno poznává 2D kresbu a šrafy podle českého textu role primitiva (`render/renderer.ts`, viz 36-1). |
+| 54-3 | vyřešeno | B | ~~Plátno poznává 2D kresbu a šrafy podle českého textu role primitiva (`render/renderer.ts`, viz 36-1).~~ 2026-12-27: Už neplatí: vykreslovač srovnává jen se sdílenými konstantami rolí. |
 | K3-2 ([stav](STAV-vykon.md)) | nízký | C | Hledání pod kurzorem prochází všechny stěny podlaží bez prostorového indexu. |
-| K4-2 ([stav](STAV-zpet-znovu.md)) | nízký | A | Příkaz od AI během rozdělaného nástroje nástroj neohlásí – nástroj může držet prvek, který AI smazala. |
-| I1-1 ([stav](STAV-interier.md)) | nízký | A | Odkazová čára popisky 2D kresby padá do hranic kouzelné hůlky jako obyčejná čára (`region/wand.ts`, `drafting/path.ts`). |
+| K4-2 ([stav](STAV-zpet-znovu.md)) | vyřešeno | A | ~~Příkaz od AI během rozdělaného nástroje nástroj neohlásí – nástroj může držet prvek, který AI smazala.~~ 2026-12-27: Už neplatí: zápis AI ohlásí změnu nástroji (`ai/live/live-runner.ts`). |
+| I1-1 ([stav](STAV-interier.md)) | vyřešeno | A | ~~Odkazová čára popisky 2D kresby padá do hranic kouzelné hůlky jako obyčejná čára (`region/wand.ts`, `drafting/path.ts`).~~ 2026-12-27: Popiska ani kóta 2D hranici oblasti netvoří. |
 
 ## 3D
 
@@ -76,17 +76,17 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 58-2 | nízký | A | Číselné pole zapíše hodnotu jen Enterem – po Tab nebo kliku jinam číslo zmizí bez hlášky (`ui/NumberInput.tsx`). |
-| 58-3 | nízký | B | Formulář ze schématu pozná barvu podle slova „barva“ v popisu; smazané číslo pošle chybnou hodnotu (`ui/SchemaForm.tsx`). |
+| 58-2 | vyřešeno | A | ~~Číselné pole zapíše hodnotu jen Enterem – po Tab nebo kliku jinam číslo zmizí bez hlášky (`ui/NumberInput.tsx`).~~ 2026-12-27: Už neplatí: pole zapíše i po opuštění. |
+| 58-3 | vyřešeno | B | ~~Formulář ze schématu pozná barvu podle slova „barva“ v popisu; smazané číslo pošle chybnou hodnotu (`ui/SchemaForm.tsx`).~~ 2026-12-27: Barva se pozná podle vzoru #rrggbb; prázdné číslo se neposílá. |
 | 58-4 | nízký | D | Hlášky (i důvody odmítnutí) zmizí po 4 s a nikde se neukládají (`session/session.ts`, `ui/Overlays.tsx`). |
-| 59-1 | nízký | C | Panel střechy počítá geometrii střechy dvakrát při každém vykreslení (`ui/infobox/RoofInfo.tsx`). |
-| 59-2 | nízký | D | Výsledek „Zkontrolovat podlaží“ se po úpravě modelu neobnoví ani neoznačí jako starý (`ui/infobox/ModelCheck.tsx`). |
-| 60-3 | nízký | C | Panel místností počítá `roomInfo` každé vybrané místnosti při každém vykreslení (`ui/infobox/RoomInfo.tsx`). |
-| 62-2 | nízký | A | 3D náhled okna vytváří při každé změně typu nový vykreslovač WebGL bez vynuceného zániku kontextu (`window-editor/Preview3D.tsx`). *(podezření)* |
-| 62-3 | nízký | B | Editor typů rozlišuje osm druhů ruční řadou podmínek (`type-editor/TypeEditorDialog.tsx`). |
-| 63-2 | nízký | B | „Zpět změnu vrstev“ pozná změnu vrstev podle českého popisku kroku historie (`bottom/layer-actions.ts`). |
+| 59-1 | vyřešeno | C | ~~Panel střechy počítá geometrii střechy dvakrát při každém vykreslení (`ui/infobox/RoofInfo.tsx`).~~ 2026-12-27: Už neplatí: geometrie střechy je v paměti (`roof/planes.ts`). |
+| 59-2 | vyřešeno | D | ~~Výsledek „Zkontrolovat podlaží“ se po úpravě modelu neobnoví ani neoznačí jako starý (`ui/infobox/ModelCheck.tsx`).~~ 2026-12-27: Panel napíše „Model se od kontroly změnil“. |
+| 60-3 | vyřešeno | C | ~~Panel místností počítá `roomInfo` každé vybrané místnosti při každém vykreslení (`ui/infobox/RoomInfo.tsx`).~~ 2026-12-27: Už neplatí: `roomInfo` bere uložené sady. |
+| 62-2 | vyřešeno | A | ~~3D náhled okna vytváří při každé změně typu nový vykreslovač WebGL bez vynuceného zániku kontextu (`window-editor/Preview3D.tsx`). *(podezření)*~~ 2026-12-27: Už neplatí: `Preview3D.tsx` není, prohlížeč kontext ruší (`viewer-dispose.test.ts`). |
+| 62-3 | vyřešeno | B | ~~Editor typů rozlišuje osm druhů ruční řadou podmínek (`type-editor/TypeEditorDialog.tsx`).~~ 2026-12-27: Už neplatí: druhy jsou v tabulce `type-editor/type-kinds.ts`. |
+| 63-2 | vyřešeno | B | ~~„Zpět změnu vrstev“ pozná změnu vrstev podle českého popisku kroku historie (`bottom/layer-actions.ts`).~~ 2026-12-27: Krok historie nese jméno příkazu (`editor.lastCommand`). |
 | 66-3 | nízký | D | Pořadí vrstev (`z-index`) je rozeseté po šesti CSS souborech bez přehledu (`styles/*.css`). |
-| K3-4 ([stav](STAV-vykon.md)) | nízký | C | `Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo mimo mezipaměť kresby. |
+| K3-4 ([stav](STAV-vykon.md)) | vyřešeno | C | ~~`Gallery.tsx` a `JoinPreviewView.tsx` volají `drawView` / `drawSection` přímo mimo mezipaměť kresby.~~ 2026-12-27: Už neplatí: kreslí se jen při změně vstupu. |
 
 ## Testy, hlídače a CI
 
@@ -168,7 +168,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| R5-1 | nízký | B | Karta prvku (`ui/hover-avoid.ts` `selectionAvoid`) se vyhýbá jen vybraným stěnám; okna, dveře, desky a kóty ve výběru zatím ne. Test chybí (Rozhodl Code R5). |
+| R5-1 | vyřešeno | B | ~~Karta prvku (`ui/hover-avoid.ts` `selectionAvoid`) se vyhýbá jen vybraným stěnám; okna, dveře, desky a kóty ve výběru zatím ne. Test chybí (Rozhodl Code R5).~~ 2026-12-27: Karta se vyhýbá všem vybraným prvkům; test v `ui/nalezy-rozhrani.test.tsx`. |
 
 ## Posuvné dveře skříně (kontrola rozdílu 2026-12-18)
 

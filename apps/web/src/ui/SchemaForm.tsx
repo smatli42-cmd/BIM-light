@@ -1,6 +1,6 @@
 // Formulář generovaný z popisu parametrů příkazu (základ 15b): typ pole podle JSON schématu,
 // popisek z popisu. Přidání vlastnosti = záznam v popisu, ne nové pole v UI.
-import type { JsonSchema } from '@bim-light/core';
+import { HEX_COLOR, type JsonSchema } from '@bim-light/core';
 import type { ComponentChild } from 'preact';
 import { Input } from './kit/Input.tsx';
 
@@ -22,7 +22,8 @@ interface Props {
   readonly custom?: Readonly<Record<string, (value: unknown, set: (v: unknown) => void) => ComponentChild>>;
 }
 
-const isColor = (s: JsonSchema) => /barva/.test(s.description ?? '') && !s.enum;
+/** Barva se pozná podle vzoru #rrggbb, ne podle slov v popisu. */
+const isColor = (s: JsonSchema) => s.pattern === HEX_COLOR;
 const nullable = (s: JsonSchema) => !!s.oneOf?.some((x) => x.type === 'null');
 
 /** Barva; u pole s null ukáže odvozenou barvu a tlačítko „auto“ vrátí odvozování. */

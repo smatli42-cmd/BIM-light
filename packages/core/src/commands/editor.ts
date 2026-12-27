@@ -90,6 +90,11 @@ export class Editor {
     return this.steps.labels;
   }
 
+  /** Příkaz posledního kroku Zpět; sloučený krok ho nemá. */
+  get lastCommand(): string | undefined {
+    return this.steps.lastCommand;
+  }
+
   subscribe(fn: (m: Model) => void): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
@@ -100,7 +105,7 @@ export class Editor {
     const { result, model } = this.compute(name, input);
     // Beze změny obsahu žádný krok Zpět a Znovu zůstane (fronta 01-19).
     if (result.ok && !sameContent(this.current, model))
-      this.commit(this.options.registry.get(name)?.label ?? name, model);
+      this.commit(this.options.registry.get(name)?.label ?? name, model, name);
     return result;
   }
 
@@ -210,8 +215,8 @@ export class Editor {
     }
   }
 
-  private commit(label: string, after: Model) {
-    this.steps.commit(label, this.current, after);
+  private commit(label: string, after: Model, command?: string) {
+    this.steps.commit(label, this.current, after, command);
     this.set(after);
   }
 

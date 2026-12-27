@@ -2,8 +2,8 @@
 // rozhraní jako myš (Obsah › pohled, záložka 3D, Home / Z, klik na prvek) – mění jen to, co program ukazuje,
 // model ani Zpět ne. Postup app_view: pohled (viewId), podlaží (storey), 2D / 3D (mode), přiblížení (zoomTo).
 import type { Id, ToolReply } from '@bim-light/core';
-import { boundsOf, type Vec2 } from '@bim-light/core';
-import { viewDrawing } from '../../render/drawings.ts';
+import { boundsOf } from '@bim-light/core';
+import { drawingPoints } from '../../render/drawing-points.ts';
 import { activeSite } from '../../interaction/site/surface.ts';
 import { selectIds } from '../../session/groups.ts';
 import { windowSite } from '../../session/section-windows.ts';
@@ -23,18 +23,6 @@ function planOfStorey(s: Session, storey: string): Id | null {
   const shown = [s.viewId, ...s.windows.map((w) => w.viewId)];
   const views = Object.values(s.model.views).filter((v) => v.storeyId === st.id);
   return (views.find((v) => shown.includes(v.id)) ?? views[0])?.id ?? null;
-}
-
-/** Body primitiv kresby (všech, nebo jen prvků `ids`). */
-function drawingPoints(s: Session, ids: ReadonlySet<string> | null): Vec2[] {
-  const out: Vec2[] = [];
-  for (const p of viewDrawing(s, s.model, s.viewId).primitives) {
-    if (ids && !ids.has(p.source.elementId ?? '')) continue;
-    if (p.kind === 'line') out.push(...p.points);
-    else if (p.kind === 'text') out.push(p.at);
-    else out.push(...p.polygon);
-  }
-  return out;
 }
 
 /** Přiblížení v půdorysu: na celý obsah pohledu, nebo na prvky. */

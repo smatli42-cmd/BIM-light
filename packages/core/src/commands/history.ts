@@ -6,6 +6,8 @@ export interface HistoryEntry {
   /** Pořadové číslo kroku: roste s každým zápisem a přežije zahození nejstarších kroků (revize 01-2). */
   readonly seq: number;
   readonly label: string;
+  /** Příkaz, který krok udělal; sloučený krok ho nemá. */
+  readonly command?: string;
   readonly before: Model;
   readonly after: Model;
 }
@@ -48,13 +50,18 @@ export class History {
     return this.undoStack.map((h) => h.label);
   }
 
+  /** Příkaz posledního kroku (undefined = žádný krok, nebo sloučený z víc příkazů). */
+  get lastCommand(): string | undefined {
+    return this.undoStack.at(-1)?.command;
+  }
+
   mark(model: Model): HistoryMark {
     return { seq: this.seq, model };
   }
 
   /** Zapíše nový krok; nejstarší nad limit se zahodí, Znovu se smaže. */
-  commit(label: string, before: Model, after: Model) {
-    this.undoStack.push({ seq: ++this.seq, label, before, after });
+  commit(label: string, before: Model, after: Model, command?: string) {
+    this.undoStack.push({ seq: ++this.seq, label, before, after, ...(command && { command }) });
     if (this.undoStack.length > this.limit) this.undoStack.shift();
     this.redoStack = [];
   }

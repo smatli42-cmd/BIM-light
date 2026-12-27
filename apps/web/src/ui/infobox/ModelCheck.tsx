@@ -2,7 +2,7 @@
 // varování podlaží (překryv, nenapojený konec, krátká stěna); klik na varování vybere dotčené stěny. Stejný
 // dotaz model.check má AI. „Zkontrolovat celý model“ je kontrola celistvosti (revize 41-1, 02-1; dotaz
 // model.integrity): odkazy na neexistující prvky, typy, podlaží, zdvojená id a označení. Nic nemění.
-import type { CheckIssue, IntegrityIssue } from '@bim-light/core';
+import type { CheckIssue, IntegrityIssue, Model } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { storeyIssues } from '../../session/check-issues.ts';
 import { selectIds } from '../../session/groups.ts';
@@ -16,12 +16,31 @@ export interface IntegrityResult {
   issues: IntegrityIssue[];
 }
 
-function IntegrityList({ s }: { s: Session }) {
-  const [res, setRes] = useState<IntegrityResult | null>(null);
-  const run = () => {
-    const r = s.editor.query('model.integrity', {});
-    setRes(r.ok ? (r.data as IntegrityResult) : { errors: 0, warnings: 0, issues: [] });
+/** Výsledek kontroly a model, pro který platí; po úpravě modelu je starý a program to řekne. */
+function useCheck<T>(s: Session, compute: () => T) {
+  const [res, set] = useState<{ readonly model: Model; readonly data: T } | null>(null);
+  return {
+    data: res?.data ?? null,
+    old: !!res && res.model !== s.model,
+    run: () => {
+      const data = compute();
+      set({ model: s.model, data });
+    },
   };
+}
+
+const Old = () => (
+  <p class="muted" data-testid="check-old">
+    Model se od kontroly změnil, zkontroluj ho znovu.
+  </p>
+);
+
+function IntegrityList({ s }: { s: Session }) {
+  const check = useCheck(s, (): IntegrityResult => {
+    const r = s.editor.query('model.integrity', {});
+    return r.ok ? (r.data as IntegrityResult) : { errors: 0, warnings: 0, issues: [] };
+  });
+  const { data: res, run } = check;
   const pick = (i: IntegrityIssue) => {
     if (!s.model.elements[i.id]) return;
     selectIds(s, [i.id]);
@@ -39,6 +58,7 @@ function IntegrityList({ s }: { s: Session }) {
             : `Porušení: ${res.errors}, varování: ${res.warnings}`}
         </p>
       )}
+      {check.old && <Old />}
       {res && res.issues.length > 0 && (
         <ul class="check-list">
           {res.issues.map((i, k) => (
@@ -55,8 +75,7 @@ function IntegrityList({ s }: { s: Session }) {
 }
 
 export function ModelCheckSection({ s }: { s: Session }) {
-  const [issues, setIssues] = useState<CheckIssue[] | null>(null);
-  const run = () => setIssues(storeyIssues(s));
+  const { data: issues, old, run } = useCheck(s, (): CheckIssue[] => storeyIssues(s));
   return (
     <Section
       title="Kontrola"
@@ -71,6 +90,7 @@ export function ModelCheckSection({ s }: { s: Session }) {
           {issues.length === 0 ? 'Bez varování.' : `Varování: ${issues.length}`}
         </p>
       )}
+      {old && <Old />}
       {issues && issues.length > 0 && <IssueList s={s} issues={issues} rerun={run} />}
       <IntegrityList s={s} />
     </Section>
