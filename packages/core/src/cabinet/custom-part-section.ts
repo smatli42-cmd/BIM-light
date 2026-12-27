@@ -3,7 +3,8 @@
 // dílců nábytku, díl celý pod deskou nebo policí perem zakrytých dílců.
 import { unionAll } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
-import { dot } from '../geometry/index.ts';
+import { dot, type Vec2 } from '../geometry/index.ts';
+import { pointInRing } from '../profile/contour.ts';
 import { itemToPlan } from '../item/frame.ts';
 import { placedMesh } from '../item/mesh-place.ts';
 import type { Model } from '../model/types.ts';
@@ -12,6 +13,7 @@ import type { CutPiece } from '../section/cut.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
 import { cropLines, meshCutAt, meshProjection, type MarkedProjection } from '../section/mesh-section.ts';
 import type { Projected } from '../section/projection.ts';
+import type { PointDepth } from '../section/surface-depth.ts';
 import type { SectionRange } from '../section/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { ViewMark } from '../window/view-marks.ts';
@@ -66,7 +68,19 @@ export function solidsProjection(
   const all = rest.reduce((a, p) => unionAll(a, p.shapes), first.shapes);
   const shapes = xs[0]?.outerOnly ? all.map((p) => ({ ...p, holes: [] })) : all;
   const depth = Math.min(...ps.map((p) => p.depth));
-  return [{ ...first, depth, shapes, ...(marks.length && { marks }) }];
+  // Hloubka v bodě = nejbližší kus skupiny, který v něm opravdu je (lamely před podkladem; fronta-nalezu-2 PK-11).
+  return [{ ...first, depth, shapes, at: nearestAt(ps, depth), ...(marks.length && { marks }) }];
+}
+
+const within = (p: Projected, q: Vec2): boolean =>
+  p.shapes.some((s) => pointInRing(q, s.outer) && !s.holes.some((h) => pointInRing(q, h)));
+
+/** Hloubka sjednocené plochy v bodě výkresu; mimo všechny kusy (bod na obrysu) nejbližší bod skupiny. */
+function nearestAt(ps: readonly Projected[], fallback: number): PointDepth {
+  return (q) => {
+    const hit = ps.filter((p) => within(p, q));
+    return hit.length ? Math.min(...hit.map((p) => (p.at ? p.at(q) : p.depth))) : fallback;
+  };
 }
 
 /** Hrany tvaru obrácené k pozorovateli (profil vlysu) jako čáry pohledu; jen za rovinou řezu a v jeho výšce. */

@@ -35,6 +35,17 @@ import { layerZ, type LevelAt } from './layers.ts';
 import { slopedBoundsFromTop } from '../flat-roof/level.ts';
 import { stairLandingLevel } from '../stair/levels.ts';
 import { boardZ } from '../cabinet/board-refs.ts';
+import { itemSolids } from '../item/solids.ts';
+import { worktopSolids } from '../worktop/solids.ts';
+
+/** Horní / spodní hrana předmětu nebo pracovní desky (kóty výšek ve výkresu kusu). */
+function furnitureLevel(model: Model, ref: Extract<LevelRef, { kind: 'edge' }>): number | null {
+  const [it, w] = [model.items?.[ref.elementId], model.worktops?.[ref.elementId]];
+  const solids = it ? itemSolids(model, it) : w ? worktopSolids(model, w) : [];
+  const zs = solids.flatMap((x) => x.faces.flat().map((p) => p.z));
+  if (!zs.length || ref.edge === 'axis') return null;
+  return Math.round((ref.edge === 'top' ? Math.max(...zs) : Math.min(...zs)) * 10) / 10;
+}
 
 /** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (bezrámové okno), jako výška u kóty šířky. */
 function openingLevel(model: Model, id: string, edge: 'sill' | 'head'): number | null {
@@ -64,7 +75,7 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (ref.kind === 'board') return boardZ(model, ref.cabinetId, ref.boardId, ref.edge);
   if (ref.kind === 'stair') return stairLandingLevel(model, ref.stairId, ref.zone, ref.rough === true);
   const el = model.elements[ref.elementId];
-  if (!el) return null;
+  if (!el) return furnitureLevel(model, ref);
   if (el.category === 'beam') return beamLevel(model, el, ref.edge);
   if (ref.edge === 'axis') return null;
   if (el.category === 'slab') {

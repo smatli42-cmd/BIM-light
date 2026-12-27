@@ -7,6 +7,8 @@ import type { DraftOwner } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';
 import { itemSolids } from '../item/solids.ts';
 import type { Model } from '../model/types.ts';
+import type { Vec3 } from '../covering/frame.ts';
+import { sheetSolids } from '../piece-drawing/turn.ts';
 import { effectiveFrame } from '../section/frame.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Section } from '../section/types.ts';
@@ -24,7 +26,9 @@ export function pieceSolids(m: Model, id: Id) {
 function sectionOutline(m: Model, id: Id, s: Section): PieceOutline | null {
   const f = effectiveFrame(m.sectionPresets, s);
   const outline = convexHull(
-    pieceSolids(m, id).flatMap((x) => x.faces.flat().map((p) => ({ x: at(f, p).u, y: p.z }))),
+    sheetSolids<{ faces: readonly (readonly Vec3[])[] }>(f, pieceSolids(m, id)).flatMap((x) =>
+      x.faces.flat().map((p) => ({ x: at(f, p).u, y: p.z })),
+    ),
   );
   if (outline.length < 3) return null;
   const xs = outline.map((p) => p.x);

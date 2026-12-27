@@ -40,7 +40,8 @@ function drawingSpan(model: Model, sectionId: Id): { u0: number; u1: number } | 
  */
 export function sectionStoreyLevels(model: Model, sectionId: Id): StoreyLevel[] {
   const s = model.sections[sectionId];
-  if (!s) return [];
+  // Výkres kusu nábytku úrovně podlaží nemá, výšky jsou od jeho spodku.
+  if (!s || s.piece) return [];
   const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
   if (!g.item('section.levelLine')) return [];
   const span = drawingSpan(model, sectionId) ?? { u0: 0, u1: 0 };

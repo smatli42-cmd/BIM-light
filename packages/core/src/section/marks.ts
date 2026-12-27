@@ -19,7 +19,7 @@ const seriesOf = (s: Pick<Section, 'kind' | 'purpose'>): string =>
 function usedInSeries(m: Model, kind: SectionKind, purpose: SectionPurpose, exceptId?: string): string[] {
   const series = seriesOf({ kind, purpose });
   return Object.values(m.sections)
-    .filter((s) => s.id !== exceptId && seriesOf(s) === series)
+    .filter((s) => s.id !== exceptId && !s.piece && seriesOf(s) === series)
     .map((s) => s.mark);
 }
 
@@ -41,7 +41,11 @@ export function nextMarkFor(
 export function duplicateMarks(m: Model, s: Section): Section[] {
   const series = seriesOf(s);
   return Object.values(m.sections).filter(
-    (x) => x.id !== s.id && seriesOf(x) === series && x.mark === s.mark,
+    (x) =>
+      x.id !== s.id &&
+      x.piece?.drawingId === s.piece?.drawingId &&
+      seriesOf(x) === series &&
+      x.mark === s.mark,
   );
 }
 

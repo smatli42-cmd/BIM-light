@@ -26,6 +26,7 @@ import { openingRevealQuery } from './opening-reveal.ts';
 import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { roofWindowList } from './roof-windows.ts';
 import { projectInfo, projectInfoStandard } from './project.ts';
+import { pieceDrawingList } from './piece-drawings.ts';
 import { sheetDrawings, sheetList } from './sheet.ts';
 import { sheetExportPdf } from './sheet-export.ts';
 import { sectionStoreyLevelsQuery, storeyList } from './storeys.ts';
@@ -180,6 +181,7 @@ export const CORE_QUERIES = [
   projectInfo,
   projectInfoStandard,
   sheetList,
+  pieceDrawingList,
   sheetDrawings,
   sheetExportPdf,
   titleBlockList,

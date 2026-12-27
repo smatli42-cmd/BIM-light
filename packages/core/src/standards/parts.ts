@@ -104,6 +104,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   // Výkresy patří projektu; složky výkresů přinese šablona při vzniku projektu (převzetí až podle potřeby).
   'sheets',
   'sheetFolders',
+  // Výkres kusu patří ke kusu v projektu.
+  'pieceDrawings',
   // Vlastní razítka mají kresbu ve 2D kresbě projektu – přenos do šablony / standardu až s V3+ (STAV-vykresy).
   'titleBlocks',
   // Kategorie značek 2D (Z1) patří k blokům projektu – do šablony s knihovnou značek (Z3).

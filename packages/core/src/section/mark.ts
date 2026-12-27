@@ -9,7 +9,7 @@ import { resolveGraphics, type GraphicsResult } from '../style/graphics.ts';
 import type { ItemKey } from '../style/items/catalog.ts';
 import { annotationState } from '../view/effective.ts';
 import { sectionSubject } from '../view/item-layer.ts';
-import type { View } from '../view/types.ts';
+import type { GraphicView, View } from '../view/types.ts';
 import { annotationFacts } from './facts.ts';
 import { sectionFrame } from './frame.ts';
 import type { Section } from './types.ts';
@@ -50,7 +50,8 @@ function tickLines(pts: readonly Vec2[], len: number): (readonly [Vec2, Vec2])[]
   return out;
 }
 
-const markGraphics = (model: Model, view: View, s: Section) =>
+/** Vzhled značky řezu `s` v pohledu (půdorys, čelo a půdorys výkresu kusu). */
+export const markGraphics = (model: Model, view: GraphicView, s: Section) =>
   resolveGraphics(
     model.display,
     view,
@@ -84,12 +85,13 @@ function markEnds(pts: readonly Vec2[]): [Vec2, Vec2][] {
   ];
 }
 
-/** Značka jednoho řezu v měřítku pohledu; části jsou položky `section.mark*`. */
+/** Značka jednoho řezu v měřítku pohledu; části jsou položky `section.mark*`. `ends` = bez čáry mezi konci. */
 export function drawSectionMark(
   s: Section,
   gx: GraphicsResult,
   scale: number,
   taken: MarkRect[] = [],
+  ends = false,
 ): Primitive[] {
   if (!gx.effect.visible) return [];
   const { look } = sectionFrame(s);
@@ -97,7 +99,7 @@ export function drawSectionMark(
   const src = { elementId: s.id, role: 'značka řezu' };
   const line = (points: readonly Vec2[], stroke: Stroke | undefined, source = src): Primitive[] =>
     stroke ? [{ kind: 'line', points, closed: false, stroke, source }] : [];
-  const out = line(pts, gx.item('section.markLine')?.stroke);
+  const out = ends ? [] : line(pts, gx.item('section.markLine')?.stroke);
   const thick = gx.item('section.markEnd')?.stroke;
   for (const p of tickLines(pts, sizeOf(gx, 'section.markEnd') * scale)) out.push(...line(p, thick));
   const [thin, letter] = [gx.item('section.markArrow')?.stroke, gx.item('section.markLetter')?.stroke];
@@ -131,7 +133,7 @@ export function drawSectionMarks(model: Model, view: View, log?: SkipLog): Primi
   const taken: MarkRect[] = [];
   return Object.values(model.sections ?? {}).flatMap(
     each(log, 'section', (s) => {
-      if (s.kind !== 'section' || !sectionOnStorey(model, s, view.storeyId)) return [];
+      if (s.kind !== 'section' || s.piece || !sectionOnStorey(model, s, view.storeyId)) return [];
       if (!annotationState(model.display, view, sectionSubject(s), s.annotationLayerId).visible) return [];
       const g = markGraphics(model, view, s);
       return drawSectionMark(s, g, view.scale, taken);

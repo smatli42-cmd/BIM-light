@@ -8,6 +8,7 @@ import type { Section } from '../section/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { beamAxis } from '../beam/geometry.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
+import { furnitureSpan } from '../piece-drawing/spans.ts';
 import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
 import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
 
@@ -43,7 +44,7 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
 
 /** Souřadnice odkazu: z (úroveň) nebo u (bok prvku); null = odkaz neplatí. */
 export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
-  if (ref.kind !== 'side') return levelZ(model, ref);
+  if (ref.kind !== 'side') return s.piece?.plane === undefined ? levelZ(model, ref) : turnedCoord(model, s, ref);
   if (ref.boardId) {
     const b = boardSpan(model, s, ref.elementId, ref.boardId);
     if (!b) return null;
@@ -53,6 +54,18 @@ export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): n
   if (ref.side === 'draft') return draftPoint(model, ref.elementId, ref.vertex ?? 0)?.x ?? null;
   const span = elementSpan(model, s, ref.elementId);
   return span ? (ref.side === 'left' ? span.u0 : span.u1) : null;
+}
+
+/** Pohled na kus shora: svislá souřadnice výkresu je hloubka kusu, ne výška – mají ji jen dílce a 2D kresba. */
+function turnedCoord(model: Model, s: Section, ref: Exclude<SectionDimRef, SideRef>): number | null {
+  if (ref.kind === 'draft') return levelZ(model, ref);
+  if (ref.kind !== 'board' && ref.kind !== 'edge') return null;
+  const b =
+    ref.kind === 'board'
+      ? boardSpan(model, s, ref.cabinetId, ref.boardId)
+      : furnitureSpan(model, s, ref.elementId);
+  if (!b) return null;
+  return ref.edge === 'top' ? b.z1 : ref.edge === 'bottom' ? b.z0 : (b.z0 + b.z1) / 2;
 }
 
 /** Poloha osy trámu po výkrese řezu (střed osy promítnutý na výkres); null = není trám v řezu. */

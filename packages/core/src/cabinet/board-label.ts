@@ -9,7 +9,7 @@ import { boardMaterialId } from './materials.ts';
 import { ROLE_NAMES } from './roles.ts';
 import { sectionCabinets } from './section.ts';
 import { onSheet } from './section-place.ts';
-import { cabinetSolids } from './solids.ts';
+import { drawnSolids } from './drawn-solids.ts';
 import type { BoardRole } from './types.ts';
 
 /** Šablony podle tabulky 4.4 návrhu; {dekor} = název materiálu, {DEKOR} velkými. */
@@ -37,7 +37,7 @@ export function boardLabelAt(
   const f = effectiveFrame(model.sectionPresets, s);
   let best: { cabinetId: Id; boardId: Id; text: string; near: number } | null = null;
   for (const { c } of sectionCabinets(model, s))
-    for (const x of cabinetSolids(model, c)) {
+    for (const x of drawnSolids(model, c, f)) {
       const b = c.boards.find((k) => k.id === x.boardId);
       const r = onSheet(f, x);
       if (!b || p.x < r.u0 || p.x > r.u1 || p.y < r.z0 || p.y > r.z1 || r.far < -0.5) continue;

@@ -27,6 +27,7 @@ import { sectionItems, type CutItem } from './items.ts';
 import { drawDrainAxes, visibleAxes } from '../item/drain-axis.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
 import { group, SkipLog } from '../draw-guard/skip-log.ts';
+import { drawPieceCuts } from '../piece-drawing/cut-marks.ts';
 import { drawLevels } from './levels.ts';
 import { drawSurfacePatterns, visibleShapes } from './surface-patterns.ts';
 import { drawSectionCoveringFills } from './covering-fills.ts';
@@ -273,7 +274,9 @@ function buildSection(input: Model, sectionId: Id) {
   const m = els.model;
   const { cut: cutItems, proj, fills } = sectionItems(m, s, els, f, log);
   // Terén (terrain/drawing): zemina zakryje, co je za ní; bez terénu se nic nemění.
-  const ground = drawingTerrain(model, s, f, { els, cut: cutItems, proj });
+  const ground = s.piece
+    ? { cut: cutItems, covers: cutItems, occluders: [], proj, primitives: [] }
+    : drawingTerrain(model, s, f, { els, cut: cutItems, proj });
   // Kusy spojené (section/joins.ts); zakrývání bere plochu před spojením (bez zdvojené hrany trámu za rovinou).
   const joined = joinSectionCuts(m, cutItems);
   const ext = extent(cutItems, proj, f.length);
@@ -315,12 +318,7 @@ function buildSection(input: Model, sectionId: Id) {
       ...ground.primitives,
       ...group(log, 'footing', () => els.footings.flatMap((x) => drawEarthCut(m, s, x.s, f))),
       ...group(log, 'ceiling', () => drawSuspendedDetails(model, s, els.ceilings, f)),
-      ...drawLevels({
-        ...ext,
-        range: s.range,
-        scale: s.scale,
-        g,
-      }),
+      ...(s.piece ? drawPieceCuts(model, s) : drawLevels({ ...ext, range: s.range, scale: s.scale, g })),
       ...drawSectionAnnotations(model, s, log),
       ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
       ...group(log, 'beam', () =>

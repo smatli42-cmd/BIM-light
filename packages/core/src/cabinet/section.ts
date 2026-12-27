@@ -19,7 +19,9 @@ import { cabinetCustomParts } from './custom-parts.ts';
 import { isOwnBox } from './upholstery-measure.ts';
 import { upholsteryIds } from './upholstery-section.ts';
 import { shapesShown, simplified } from './section-shapes.ts';
-import { cabinetSolids, type CabinetSolid } from './solids.ts';
+import type { CabinetSolid } from './solids.ts';
+import { drawnSolids } from './drawn-solids.ts';
+import { shownPart } from '../piece-drawing/scope.ts';
 import { frontStyleOf, isBuiltFront } from './front-style.ts';
 import { isShapedBoard } from './board-outline.ts';
 import { isProfilePartId } from './profile-part.ts';
@@ -33,7 +35,8 @@ export function sectionCabinets(model: Model, s: Section): { c: Cabinet; g: Elem
   return allCabinets(model).flatMap((c) => {
     if (c.variant.kind !== 'main' || !viewShows(model, s, c.id)) return [];
     const g = resolveGraphics(model.display, s, cabinetFacts(c, model));
-    return g.effect.visible ? [{ c, g }] : [];
+    // Výkres části kusu: jen vybrané dílce.
+    return g.effect.visible ? [{ c: shownPart(model, s, c), g }] : [];
   });
 }
 
@@ -45,6 +48,7 @@ export function perBoard(
   model: Model,
   c: Cabinet,
   s: Section,
+  f: SectionFrame,
   g?: ElementGraphics,
   shapes = shapesShown(g),
 ): CabinetSolid[][] {
@@ -57,7 +61,7 @@ export function perBoard(
       .map((b) => b.id),
   );
   const by = new Map<string, CabinetSolid[]>();
-  const all = trimmedSolids(cabinetSolids(model, c), detailOf(model.display, s));
+  const all = trimmedSolids(drawnSolids(model, c, f), detailOf(model.display, s));
   for (const x of shapes ? all : all.flatMap(simplified)) {
     if (!tracks && isTrackId(x.boardId)) continue;
     if (!rollers && isRollerId(x.boardId)) continue;
@@ -81,7 +85,7 @@ export function cabinetSectionCut(
   s: Section,
   g?: ElementGraphics,
 ): CutPiece[] {
-  const groups = perBoard(model, c, s, g);
+  const groups = perBoard(model, c, s, f, g);
   if (!g || g.item('cabinet.viewUpholstery')) return groups.flatMap((g) => solidsCut(c.id, g, f, s.range));
   // Hrubá podrobnost: čalounění jednou plochou bez vrstev (STAV-calouneni 5).
   const soft = upholsteryIds(cabinetCustomParts(model, c));
@@ -98,7 +102,7 @@ export function cabinetSectionProjection(
   s: Section,
   g?: ElementGraphics,
 ): Projected[] {
-  const groups = perBoard(model, c, s, g).filter((g) => !g[0]?.inside);
+  const groups = perBoard(model, c, s, f, g).filter((g) => !g[0]?.inside);
   if (!g || g.item('cabinet.viewUpholstery'))
     return groups.flatMap((g) => solidsProjection(c.id, g, f, s.range));
   // Hrubá podrobnost: jen obrys pole, bez švů a knoflíků (STAV-calouneni 5); vlastní tvar ze všech dílů.

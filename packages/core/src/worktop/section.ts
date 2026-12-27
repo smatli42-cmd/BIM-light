@@ -5,6 +5,7 @@ import { unionAll } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
 import { convexCut, convexProjection } from '../section/convex-solids.ts';
 import type { CutPiece } from '../section/cut.ts';
+import { sheetSolids } from '../piece-drawing/turn.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
@@ -27,11 +28,11 @@ export function sectionWorktops(m: Model, s: Section): { w: Worktop; g: ElementG
 }
 
 export const worktopSectionCut = (m: Model, w: Worktop, f: SectionFrame, s: Section): CutPiece[] =>
-  convexCut(w.id, w.materialId ?? '', worktopSolids(m, w), f, s.range);
+  convexCut(w.id, w.materialId ?? '', sheetSolids(f, worktopSolids(m, w)), f, s.range);
 
 /** Průmět desky za rovinou: jedna plocha s nejbližší hloubkou. */
 export function worktopSectionProjection(m: Model, w: Worktop, f: SectionFrame, s: Section): Projected[] {
-  const ps = convexProjection(w.id, worktopSolids(m, w), f, s.range);
+  const ps = convexProjection(w.id, sheetSolids(f, worktopSolids(m, w)), f, s.range);
   if (ps.length < 2) return ps;
   const shapes = ps.slice(1).reduce((acc, p) => unionAll(acc, p.shapes), [...(ps[0]?.shapes ?? [])]);
   return [{ elementId: w.id, depth: Math.min(...ps.map((p) => p.depth)), shapes }];

@@ -221,4 +221,7 @@ export const DEV_STEPS: Migrations = {
   177: (data) => data,
   // 178 → 179: podhledy P1 – části `ceilings` a `ceilingTypes` (starší projekt je má prázdné).
   178: (data) => withCeilings(data),
+  // 179 → 180: výkres jednoho kusu nábytku – záznamy `pieceDrawings`; řez, pohled a 3D pohled mají nepovinnou vazbu
+  // `piece`, kresba na listu nepovinné otočení `rotation`.
+  179: (data) => ({ ...data, pieceDrawings: data['pieceDrawings'] ?? {} }),
 };

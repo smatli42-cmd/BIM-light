@@ -14,6 +14,7 @@ import type { Section } from '../section/types.ts';
 import { groundLines, groundZ } from '../terrain/drawing/ground-z.ts';
 import { terrainLook } from '../terrain/drawing/look.ts';
 import { sectionTerrainMarks } from './terrain-section.ts';
+import { furnitureSpans } from '../piece-drawing/spans.ts';
 import { boardTargets } from '../cabinet/board-refs.ts';
 
 export interface LevelTarget {
@@ -84,9 +85,22 @@ function cabinetBoardTargets(model: Model, s: Section): LevelTarget[] {
   );
 }
 
+/** Horní a spodní hrana předmětů a pracovních desek ve výkresu kusu. */
+function furnitureEdges(model: Model, s: Section): LevelTarget[] {
+  return furnitureSpans(model, s).flatMap(({ id, span }) =>
+    (['top', 'bottom'] as const).map((edge) => ({
+      ref: { kind: 'edge', elementId: id, edge } as LevelRef,
+      z: edge === 'top' ? span.z1 : span.z0,
+      ...{ u0: span.u0, u1: span.u1 },
+    })),
+  );
+}
+
 export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   const s = model.sections[sectionId];
   if (!s) return [];
+  // Výkres kusu nábytku: jen dílce a 2D kresba, dům v něm není.
+  if (s.piece) return [...draftTargets(model, sectionId), ...cabinetBoardTargets(model, s), ...furnitureEdges(model, s)];
   const storeys = Object.values(model.storeys).map((st) => ({
     ref: { kind: 'storey', storeyId: st.id } as LevelRef,
     z: st.elevation,

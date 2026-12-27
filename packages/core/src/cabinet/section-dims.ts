@@ -16,7 +16,7 @@ import { cabinetLegs } from './leg-clear.ts';
 import { legRange } from './legs.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { chainDims } from './section-chains.ts';
-import { cabinetSolids } from './solids.ts';
+import { drawnSolids } from './drawn-solids.ts';
 import type { Cabinet } from './types.ts';
 
 /** Odstup řad kót od skříně (mm na papíře): 1 dílce, 2 čela, 3 celkové. */
@@ -72,7 +72,7 @@ export function cabinetAutoDims(
   const cf = cabinetFrame(model, c);
   const du = Math.abs(at(f, toPlan(cf, 1000, 0)).u - at(f, toPlan(cf, 0, 0)).u);
   if (du > 1 && Math.abs(du - 1000) > 1) return [];
-  const side = du > 1 ? 'čelo' : 'bok';
+  const side = f.turn !== undefined ? 'shora' : du > 1 ? 'čelo' : 'bok';
   const hidden = new Set(c.hiddenDims ?? []);
   return dimsOf(model, c, f, scale, chains)
     .map((d) => ({ ...d, key: `${side}:${d.key}` }))
@@ -80,7 +80,7 @@ export function cabinetAutoDims(
 }
 
 function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains: boolean): CabinetAutoDim[] {
-  const all = cabinetSolids(model, c).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
+  const all = drawnSolids(model, c, f).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
   const seen = all.filter(({ r }) => r.far >= -0.5 && r.near <= f.depth);
   // Kování a zaklopení nejsou dílce (obálka skříně z dílců); dolištování ne – kóta = rozměr korpusu,
   // který jde přepsat (připomínka uživatele 2026-12-11 / 6).
@@ -128,6 +128,7 @@ export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame
  * „90–120“ mezi přední a zadní nožkou – jen u skříně, kterou řez protne.
  */
 function legRangeDims(model: Model, c: Cabinet, f: SectionFrame, scale: number): CabinetAutoDim[] {
+  if (f.turn !== undefined) return [];
   const l = cabinetLegs(model, c);
   const front = l?.points[0];
   if (!l || !front || (c.hiddenDims ?? []).includes('bok:nožka/0')) return [];

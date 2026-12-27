@@ -60,6 +60,8 @@ export const sectionUpdate = defineCommand<UpdateParams>({
   ),
   run(model, p) {
     const s = sectionOf(model, p.sectionId);
+    if (s.piece && (p.points || p.start || p.end || p.direction))
+      fail('invalid', 'Čáru pohledu určuje kus – polohu řezu mění pieceDrawing.setCut');
     checkPhaseFilter(model, p.phaseFilterId);
     const { sectionId: _id, start: _s, end: _e, points: _p, ...patch } = p;
     const restyled = p.styleId !== undefined && p.styleId !== s.styleId;
@@ -82,6 +84,7 @@ export const sectionMove = defineCommand<{ sectionId: Id; delta: Vec2 }>({
   params: S.object({ sectionId: S.id, delta: S.point }, ['sectionId', 'delta']),
   run(model, p) {
     const s = sectionOf(model, p.sectionId);
+    if (s.piece) fail('invalid', 'Čáru pohledu určuje kus – polohu řezu mění pieceDrawing.setCut');
     return { model: putSection(model, { ...s, points: s.points.map((q) => add(q, p.delta)) }) };
   },
 });
@@ -94,7 +97,16 @@ export const sectionRename = defineCommand<{ sectionId: Id; name: string }>({
   params: S.object({ sectionId: S.id, name: { type: 'string' } }, ['sectionId', 'name']),
   run(model, p) {
     const s = sectionOf(model, p.sectionId);
-    return { model: putSection(model, checkSection(model, { ...s, name: p.name.trim() })) };
+    return {
+      model: putSection(
+        model,
+        checkSection(model, {
+          ...s,
+          name: p.name.trim(),
+          ...(s.piece && { piece: { ...s.piece, named: true } }),
+        }),
+      ),
+    };
   },
 });
 

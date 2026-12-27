@@ -48,6 +48,7 @@ export const NOT_BUILT: readonly Key[] = [
   'drafts',
   'sheets',
   'sheetFolders',
+  'pieceDrawings',
   'titleBlocks',
   'blocks',
   'symbols',

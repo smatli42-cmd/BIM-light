@@ -1,4 +1,5 @@
 // Pohled (základ 26): podlaží + výřez + měřítko + styl (+ označené místní úpravy).
+import type { PieceRef } from '../piece-drawing/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { CategoryGraphics, Detail, GraphicEffect, LayerState } from '../style/types.ts';
@@ -33,7 +34,10 @@ export type GraphicView = Pick<
   | 'temporary'
   | 'hiddenElements'
   | 'layerCombinationId'
->;
+> & {
+  /** Pohled výkresu kusu nábytku: ukazuje jen kus (piece-drawing/scope.ts). */
+  readonly piece?: PieceRef;
+};
 
 export interface View {
   readonly id: Id;

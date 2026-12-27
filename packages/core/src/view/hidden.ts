@@ -4,15 +4,18 @@
 // zvlášť (temporary.ts); prvek se ukáže, jen když ho nevyřadí ani jedno.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { isHideable, tempOwners, tempShows, type TempVisibility } from './temporary.ts';
+import { annotationStays, isHideable, tempOwners, tempShows, type TempVisibility } from './temporary.ts';
 import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
 import { itemOf, kindName } from '../rules/items.ts';
+import { pieceScope } from '../piece-drawing/scope.ts';
+import type { PieceRef } from '../piece-drawing/types.ts';
 import { isExcluded } from '../group/excluded.ts';
 
 /** Co z pohledu rozhoduje o skrytí prvku. */
 export interface ViewVisibility {
   readonly hiddenElements?: readonly Id[] | null;
   readonly temporary?: TempVisibility | null;
+  readonly piece?: PieceRef;
 }
 
 /** Je položka trvale skrytá v pohledu? Skrytý hostitel skryje i své otvory, skrytá stěna značku. */
@@ -29,7 +32,14 @@ export function isHiddenInView(model: Model, hidden: readonly Id[] | null | unde
 export const viewShows = (model: Model, view: ViewVisibility, id: Id): boolean =>
   !isHiddenInView(model, view.hiddenElements, id) &&
   tempShows(model, view.temporary, id) &&
+  (!view.piece || pieceShows(model, view.piece, id)) &&
   !isExcluded(model, id);
+
+/** Pohled výkresu kusu ukáže jen kus a volné anotace pohledu. */
+const pieceShows = (model: Model, ref: PieceRef, id: Id): boolean => {
+  const scope = pieceScope(model, ref);
+  return scope.has(id) || annotationStays(model, scope, id);
+};
 
 /** Seznam skrytých po přidání `ids` (bez dvojic, pořadí podle skrývání). */
 export const withHidden = (hidden: readonly Id[] | null | undefined, ids: readonly Id[]): Id[] => [

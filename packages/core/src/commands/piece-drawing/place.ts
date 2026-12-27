@@ -1,0 +1,83 @@
+// Výkres kusu na list: pohledy zarovnané pod sebe a vedle sebe najednou, jedním krokem Zpět. Bez listu vznikne nový
+// na nejmenším formátu, kam se vejdou; na list, kde už některé pohledy jsou, se doplní jen zbylé.
+import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { layoutPiece } from '../../piece-drawing/layout.ts';
+import { pieceDrawingName } from '../../piece-drawing/names.ts';
+import { frameRect, sheetFrame, type Rect } from '../../sheet/formats.ts';
+import { drawingRect, freeSpot, PLACE_GAP } from '../../sheet/layout.ts';
+import { sheetBlockRect } from '../../sheet/title-block.ts';
+import type { Sheet, SheetFormat } from '../../sheet/types.ts';
+import { S } from '../schema.ts';
+import { folderParam, putSheet, sheetOf } from '../sheet/common.ts';
+import { sheetCreate } from '../sheet/sheet.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { GROUP, pieceDrawingOf } from './shared.ts';
+
+const FORMATS: readonly SheetFormat[] = (['A4', 'A3', 'A2', 'A1', 'A0'] as const).map((key) => ({
+  key,
+  landscape: true,
+}));
+
+type Layout = ReturnType<typeof layoutPiece>;
+
+const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** Kresby rozmístění na listu s levým horním rohem v `corner`. */
+function placedOn(s: Sheet, l: Layout, corner: { x: number; y: number }, ctx: CommandContext): Sheet {
+  const drawings = l.placed.map((p) => ({
+    ...{ id: ctx.newId(), source: p.source, anchor: p.anchor },
+    at: { x: corner.x + p.at.x, y: corner.y + p.at.y },
+  }));
+  return { ...s, drawings: [...s.drawings, ...drawings] };
+}
+
+/** Levý horní roh rozmístění v rámečku listu. */
+function corner(s: Sheet) {
+  const f = frameRect(s.format, sheetFrame(s));
+  return { x: f.x + PLACE_GAP, y: f.y + f.h - PLACE_GAP };
+}
+
+/** Vejde se rozmístění do rámečku a mimo razítko? */
+function fits(m: Model, s: Sheet): boolean {
+  const f = frameRect(s.format, sheetFrame(s));
+  const block = sheetBlockRect(m, s, f);
+  return s.drawings.every((d) => {
+    const r = drawingRect(m, d);
+    return r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h && !hit(r, block);
+  });
+}
+
+function onNewSheet(m: Model, name: string, folderId: Id | null, l: Layout, ctx: CommandContext) {
+  const made = sheetCreate.run(m, { name, ...(folderId && { folderId }) }, ctx);
+  const bare = sheetOf(made.model, made.created?.[0] as Id);
+  const tries = FORMATS.map((format) => ({ ...bare, format }));
+  const s = tries.find((t) => fits(made.model, placedOn(t, l, corner(t), ctx))) ?? (tries.at(-1) as Sheet);
+  return { model: made.model, sheet: placedOn(s, l, corner(s), ctx) };
+}
+
+export const pieceDrawingPlace = defineCommand<{ drawingId: Id; sheetId?: Id; folderId?: Id | null }>({
+  name: 'pieceDrawing.place',
+  label: 'Výkres kusu na list',
+  description:
+    'Umístí všechny pohledy výkresu kusu na list zarovnané: vpravo od čela boky a řezy ve stejné výšce, pod čelem ' +
+    'půdorys na stejné svislici. sheetId = existující list (doplní se jen pohledy, které na něm nejsou); chybí = nový ' +
+    'list nejmenšího formátu A4 až A0, kam se vejdou (složka folderId). Jednotlivě: sheet.place s kind section.',
+  group: GROUP,
+  params: S.object({ drawingId: S.id, sheetId: S.id, folderId: S.id }, ['drawingId']),
+  examples: [{ drawingId: 'DRAWING_ID' }],
+  run(model, p, ctx) {
+    const d = pieceDrawingOf(model, p.drawingId);
+    const have = p.sheetId ? sheetOf(model, p.sheetId) : null;
+    const l = layoutPiece(model, d.id, new Set(have?.drawings.map((x) => x.source.id)));
+    if (!l.placed.length)
+      fail('invalid', have ? 'Všechny pohledy kusu už na listu jsou' : 'Výkres kusu nemá žádný pohled');
+    if (have) {
+      const c = freeSpot(model, have, l);
+      const sheet = placedOn(have, l, { x: c.x - l.w / 2, y: c.y + l.h / 2 }, ctx);
+      return { model: putSheet(model, sheet), created: sheet.drawings.slice(have.drawings.length).map((x) => x.id) }; // prettier-ignore
+    }
+    const { model: m, sheet } = onNewSheet(model, pieceDrawingName(model, d), folderParam(model, p.folderId), l, ctx); // prettier-ignore
+    return { model: putSheet(m, sheet), created: [sheet.id, ...sheet.drawings.map((x) => x.id)] };
+  },
+});

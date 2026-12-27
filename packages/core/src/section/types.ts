@@ -5,6 +5,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LabelOffsets } from '../section-label/types.ts';
+import type { PieceViewRef } from '../piece-drawing/types.ts';
 import type { SectionPurpose } from '../style/types.ts';
 import type { GraphicView } from '../view/types.ts';
 
@@ -69,6 +70,8 @@ export interface Section extends GraphicView {
   readonly storeyLevelExtents?: Readonly<Record<Id, StoreyLevelExtent>>;
   /** Popisky oken, dveří a stěn posunuté v tomto výkrese (navrh-editor-popisek P5); chybí = výchozí místa. */
   readonly labelOffsets?: LabelOffsets;
+  /** Pohled výkresu kusu: ukazuje jen kus a čáru dopočítá přepočet (piece-drawing/); chybí = řez modelem. */
+  readonly piece?: PieceViewRef;
 }
 
 /** Ručně posunuté konce úrovně podlaží v jednom pohledu (mm výkresu); chybí = automaticky. */

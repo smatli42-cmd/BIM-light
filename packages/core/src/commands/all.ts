@@ -13,6 +13,7 @@ import { ITEM_COMMANDS } from './item/all.ts';
 import { FOOTING_COMMANDS } from './footing/all.ts';
 import { CEILING_COMMANDS } from './ceiling/all.ts';
 import { WORKTOP_COMMANDS } from './worktop/all.ts';
+import { PIECE_DRAWING_COMMANDS } from './piece-drawing/all.ts';
 import { ASSEMBLY_COMMANDS } from './assembly/all.ts';
 import { CUTOUT_COMMANDS } from './cutout/cutout.ts';
 import { cutoutAddShape, cutoutUpdate } from './cutout/shape.ts';
@@ -203,6 +204,7 @@ export const CORE_COMMANDS = [
   ...FOOTING_COMMANDS,
   ...CEILING_COMMANDS,
   ...ASSEMBLY_COMMANDS,
+  ...PIECE_DRAWING_COMMANDS,
   ...CUTOUT_COMMANDS,
   cutoutAddShape,
   cutoutUpdate,

@@ -9,6 +9,7 @@ import type { Section } from '../section/types.ts';
 import { sectionCabinets } from './section.ts';
 import { inFront, onSheet } from './section-place.ts';
 import { cabinetSolids } from './solids.ts';
+import { drawnSolids } from './drawn-solids.ts';
 
 /**
  * Hrana dílce, ke které jde kóta: po výkrese vlevo / vpravo / osa (střednice boku), výškově nahoře / dole /
@@ -42,7 +43,7 @@ export function boardSpan(model: Model, s: Section, cabinetId: Id, boardId: Id) 
   const c = model.cabinets?.[cabinetId];
   if (!c) return null;
   const f = effectiveFrame(model.sectionPresets, s);
-  const rs = cabinetSolids(model, c)
+  const rs = drawnSolids(model, c, f)
     .filter((x) => x.boardId === boardId)
     .map((x) => onSheet(f, x))
     .filter((r) => boardVisible(f, r));
@@ -71,7 +72,7 @@ export function boardTargets(model: Model, s: Section): BoardTarget[] {
   return sectionCabinets(model, s).flatMap(({ c }) => {
     const ids = new Set(c.boards.map((b) => b.id));
     const byBoard = new Map<Id, OnSheet[]>();
-    for (const x of cabinetSolids(model, c)) {
+    for (const x of drawnSolids(model, c, f)) {
       const r = onSheet(f, x);
       if (!ids.has(x.boardId) || !boardVisible(f, r)) continue;
       byBoard.set(x.boardId, [...(byBoard.get(x.boardId) ?? []), r]);

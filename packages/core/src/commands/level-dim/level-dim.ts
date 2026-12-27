@@ -119,6 +119,8 @@ function check(m: Model, d: LevelDimension): LevelDimension {
   const draft = d.ref.kind === 'draft' ? m.drafts?.[d.ref.draftId]?.owner : undefined;
   if (draft && !(draft.kind === 'section' && draft.sectionId === s.id))
     fail('invalid', 'Bod 2D kresby patří jinému výkresu než kóta');
+  if (s.piece?.plane !== undefined)
+    fail('invalid', 'V pohledu na kus shora výšky nejsou – použij délkovou kótu');
   const u = levelDimX(m, s, d);
   if (u === null || levelZ(m, d.ref, { s, u }) === null)
     fail('not-found', 'Kótovaná úroveň ani prvek neexistuje');

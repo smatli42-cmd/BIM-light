@@ -14,6 +14,7 @@ import { followElectro } from '../electro/follow.ts';
 import { followLabels } from '../furniture/label-follow.ts';
 import { followPanelMarks } from '../furniture/panel-marks.ts';
 import { followTypeMarks } from '../furniture/type-marks.ts';
+import { followPieces } from '../piece-drawing/follow.ts';
 import { pruneLabelOffsets } from '../section-label/offsets.ts';
 import { followGroups } from '../group/follow.ts';
 import { rivalSources } from '../group/rival-sources.ts';
@@ -98,6 +99,9 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Podhled zmizelé místnosti zůstane s vlastním obrysem (návrh podhledů, kap. 3).
   const done = followCeilings(b, followFootings(b, done0, notes), notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
+  // Výkresy kusů až po označení: čáry pohledů a názvy jdou za hotovým kusem.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
-  return pruneLabelOffsets(followLabels(cut, followPanelMarks(b, followTypeMarks(b, done))));
+  return pruneLabelOffsets(
+    followLabels(cut, followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes)),
+  );
 }

@@ -52,6 +52,12 @@ export function tempShows(model: Model, temp: TempVisibility | null | undefined,
   return temp.mode === 'hide' ? !hit : hit || rule.stays;
 }
 
+/** Zůstane položka `id` v pohledu, který ukazuje jen prvky `only`? (Stejně jako při izolaci.) */
+export function annotationStays(model: Model, only: ReadonlySet<Id>, id: Id): boolean {
+  const rule = hideRule(model, id);
+  return rule.stays || rule.owners.some((x) => only.has(x));
+}
+
 /** Další stav po „skrýt“: přidá do skrytých; v izolaci je z izolovaných odebere (jako Revit HH). */
 export function tempHide(temp: TempVisibility | null | undefined, ids: readonly Id[]): TempVisibility | null {
   if (temp?.mode === 'isolate') {

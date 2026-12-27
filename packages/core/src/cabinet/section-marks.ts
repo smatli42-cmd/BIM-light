@@ -16,7 +16,9 @@ import { nearHull, sheetHull, zRangeAt } from './sheet-hull.ts';
 import { isClipId, isLegId } from './leg-solids.ts';
 import { solidsProjection } from './custom-part-section.ts';
 import { cabinetLegs } from './leg-clear.ts';
-import { cabinetSolids, type CabinetSolid } from './solids.ts';
+import type { CabinetSolid } from './solids.ts';
+import { drawnSolids } from './drawn-solids.ts';
+import { sheetSolids } from '../piece-drawing/turn.ts';
 import { glassMarks } from './glass-marks.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { flapOf } from './door-types.ts';
@@ -78,7 +80,7 @@ function flapInSection(f: SectionFrame, cf: ReturnType<typeof cabinetFrame>, b: 
 function doorMarks(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const cf = cabinetFrame(model, c);
   const u = (p: Vec3) => at(f, p).u;
-  const solids = wholeBoards(cabinetSolids(model, c));
+  const solids = wholeBoards(drawnSolids(model, c, f));
   return c.boards.flatMap((b) => {
     const wing = isSlideWing(b);
     if (!wing && b.role !== 'door' && b.role !== 'drawerFront') return [];
@@ -142,7 +144,7 @@ function hiddenBoards(
   s: Section,
 ): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
-  const groups = perBoard(model, c, s, undefined, false)
+  const groups = perBoard(model, c, s, f, undefined, false)
     .filter((g) => !g[0]?.inside)
     .map((g) =>
       g
@@ -186,12 +188,12 @@ function hiddenAppliances(model: Model, c: Cabinet, f: SectionFrame, stroke: Str
   const hosted = Object.values(model.items ?? {}).filter((it) => slotOf(it)?.cabinetId === c.id);
   if (!hosted.length) return [];
   const u = (p: Vec3) => at(f, p).u;
-  const fronts = cabinetSolids(model, c)
+  const fronts = drawnSolids(model, c, f)
     .filter((x) => c.boards.some((b) => b.id === x.boardId && isFront(b)))
     .map((x) => ({ r: onSheet(f, x), hull: sheetHull(u, x) }))
     .filter((d) => inFront(f, d.r) && d.hull.length >= 3);
   return hosted.flatMap((it) =>
-    itemSolids(model, it).flatMap((x) => {
+    sheetSolids(f, itemSolids(model, it)).flatMap((x) => {
       const r = onSheet(f, x);
       const hull = sheetHull(u, x);
       if (!inFront(f, r) || hull.length < 3) return [];
@@ -212,7 +214,7 @@ const PIN_IN = 8;
  */
 function shelfPins(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
   const u = (p: Vec3) => at(f, p).u;
-  const solids = [...wholeBoards(cabinetSolids(model, c)).values()].map((x) => ({
+  const solids = [...wholeBoards(drawnSolids(model, c, f)).values()].map((x) => ({
     x,
     r: onSheet(f, x),
     hull: sheetHull(u, x),
@@ -248,11 +250,14 @@ export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFram
       glass: g.item('cabinet.viewGlass')?.stroke,
       mirror: g.item('cabinet.viewMirror')?.stroke,
     };
+    const under = hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s) : [];
+    // Pohled shora: značky čela (otevírání, kolíky, sklo) se kreslí jen v čele a v řezu.
+    if (f.turn !== undefined) return [...under, ...(hidden ? hiddenAppliances(model, c, f, hidden) : [])];
     return [
       ...glassMarks(model, c, f, glass, at),
       ...(pins ? shelfPins(model, c, f, pins) : []),
       ...(open ? doorMarks(model, c, f, open) : []),
-      ...(hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s) : []),
+      ...under,
       ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
       ...(niche ? nicheFrames(model, c, f, niche) : []),
     ];

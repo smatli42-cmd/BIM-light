@@ -28,6 +28,8 @@ export interface SectionFrame {
   readonly parts: readonly SectionPart[];
   /** Rozsah výšky výkresu (mm k ±0,000); chybí nebo null = bez omezení. */
   readonly range?: SectionRange | null;
+  /** Pohled shora a vodorovný řez kusu: výška roviny, tělesa se překlápějí (piece-drawing/turn.ts). */
+  readonly turn?: number;
 }
 
 const PARALLEL = 1e-6;
@@ -142,5 +144,6 @@ export function sectionCutPlane3d(s: Section): CutPlane3d {
 
 /** Souřadnice řezu s hloubkou podle stylu řezu (nebo vlastní). */
 export function effectiveFrame(presets: Readonly<Record<string, SectionPreset>>, s: Section): SectionFrame {
-  return { ...sectionFrame({ ...s, depth: sectionLimits(presets, s).depth }), range: s.range };
+  const f = { ...sectionFrame({ ...s, depth: sectionLimits(presets, s).depth }), range: s.range };
+  return s.piece?.plane === undefined ? f : { ...f, turn: s.piece.plane };
 }

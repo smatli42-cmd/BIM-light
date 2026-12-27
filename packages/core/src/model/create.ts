@@ -93,6 +93,7 @@ type BaseModel = Omit<
   | 'drafts'
   | 'sheets'
   | 'sheetFolders'
+  | 'pieceDrawings'
   | 'titleBlocks'
   | 'blocks'
   | 'symbols'
@@ -236,6 +237,7 @@ const emptyParts = () => ({
   drafts: {},
   sheets: {},
   sheetFolders: {},
+  pieceDrawings: {},
   titleBlocks: {},
   blocks: {},
   symbols: {},
