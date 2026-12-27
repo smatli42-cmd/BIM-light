@@ -132,4 +132,31 @@ describe('AI scénář: uložené pohledy (SP2)', () => {
     c.ai.call('viewFolder.delete', { viewFolderId: folder });
     expect(list().unfiled).toHaveLength(3);
   });
+
+  it('navrh-obsah / OB4: AI vybrané řezy a podlaží zařadí do složky, změní měřítko, dá na výkres a odebere', () => {
+    const c = start();
+    const cut = (y: number) =>
+      must(c.ai.call<string[]>('section.create', { start: { x: -1000, y }, end: { x: 5000, y } })[0]);
+    const cuts = [cut(0), cut(1000)].map((id) => ({ kind: 'section', id }));
+    const [folder] = c.ai.call<string[]>('viewFolder.create', { name: 'Pro úřad' });
+    const sources = [{ kind: 'storey', id: c.storeyId }, ...cuts];
+    const [plan] = c.ai.call<string[]>('organizer.addViews', { sources, viewFolderId: folder });
+    const views = [{ kind: 'view', id: plan }, ...cuts];
+    c.ai.call('organizer.updateViews', { views, scale: 200 });
+    c.ai.call('organizer.placeViews', { sources: views });
+    interface Row {
+      id: string;
+      scale: number;
+      folder: string | null;
+      sheets: string[];
+    }
+    const rows = () => c.ai.call<{ views: Row[] }>('sheet.list').views;
+    expect(rows().map((r) => [r.id, r.scale, r.folder, r.sheets.length])).toEqual(
+      views.map((v) => [v.id, 200, 'Pro úřad', 1]),
+    );
+    c.ai.call('organizer.removeViews', { views: cuts });
+    expect(rows().map((r) => r.id)).toEqual([plan]);
+    c.ai.call('organizer.deleteViews', { sources: cuts });
+    expect(c.ai.raw('section.update', { sectionId: cuts[0]?.id, scale: 50 }).error).toBeDefined();
+  });
 });
