@@ -19,6 +19,7 @@ export function cabinetBody(c: Cabinet) {
     graphicOverride: _g,
     planOrder: _po,
     editorCut: _c,
+    editorLook: _el,
     dims: _dm,
     hiddenDims: _h,
     ...rest

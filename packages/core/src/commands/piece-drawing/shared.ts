@@ -3,6 +3,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { axesOf, onAxes } from '../../piece-drawing/axes.ts';
 import { cutReach, pieceLine, type PiecePlace } from '../../piece-drawing/lines.ts';
+import { looksOf } from '../../piece-drawing/look.ts';
 import {
   pieceDrawingName,
   pieceSectionName,
@@ -13,6 +14,7 @@ import { targetIds } from '../../piece-drawing/scope.ts';
 import {
   isCutSide,
   PIECE_VIEW_SIDES,
+  type PieceCutLook,
   type PieceDrawing,
   type PieceDrawingPart,
   type PieceViewSide,
@@ -53,6 +55,22 @@ export const SIDES: JsonSchema = {
     'řez napříč, sectionLong = svislý řez podél čela, sectionPlan = vodorovný řez',
 };
 
+export const LOOK = S.enumOf(
+  ['left', 'right', 'back', 'front'] as const,
+  'směr pohledu řezu při pohledu na čelo: section = left / right, sectionLong = back (dozadu) / front (dopředu); ' +
+    'sectionPlan se dívá vždy dolů',
+);
+
+export function checkLook(side: PieceViewSide, look: PieceCutLook | undefined) {
+  if (look && !looksOf(side).includes(look))
+    fail(
+      'invalid',
+      side === 'sectionPlan'
+        ? 'Vodorovný řez se dívá vždy dolů'
+        : `Tento řez se dívá jen ${looksOf(side).join(' nebo ')}`,
+    );
+}
+
 /** Ověří, že části patří ke kusu a dílce existují. */
 export function checkParts(
   m: Model,
@@ -83,12 +101,18 @@ export function newPieceSection(
   m: Model,
   d: PieceDrawing,
   p: PiecePlace,
-  o: { readonly id: Id; readonly side: PieceViewSide; readonly scale: number; readonly at?: number },
+  o: {
+    readonly id: Id;
+    readonly side: PieceViewSide;
+    readonly scale: number;
+    readonly at?: number;
+    readonly look?: PieceCutLook;
+  },
 ): Section {
   const cut = isCutSide(o.side);
   if (o.at !== undefined && (o.at < 0 || o.at > cutReach(p.box, o.side)))
     fail('invalid', `Poloha řezu musí být v kusu (0 až ${Math.round(cutReach(p.box, o.side))} mm)`);
-  const line = pieceLine(m, d, p, o.side, o.at);
+  const line = pieceLine(m, d, p, o.side, o.at, o.look);
   const mark = cut ? nextSectionMark(pieceSections(m, d.id).map((s) => s.mark)) : o.side;
   const s = newSection(m, o.id, cut ? 'section' : 'elevation', {
     ...{
@@ -107,6 +131,7 @@ export function newPieceSection(
       drawingId: d.id,
       side: o.side,
       ...(o.at !== undefined && { at: o.at }),
+      ...(o.look && { look: o.look }),
       ...(line.plane !== undefined && { plane: line.plane }),
     },
   };

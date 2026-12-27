@@ -231,4 +231,6 @@ export const DEV_STEPS: Migrations = {
   181: (data) => ({ ...data, assets: data['assets'] ?? {} }),
   // 182 → 183: složky v Obsah › Pohledy jsou záznamy `viewFolders` s pořadím a pohledy; pole `folder` pohledu zaniklo.
   182: (data) => ({ ...data, viewFolders: {} }),
+  // 183 → 184: směr řezu – skříň smí mít `editorLook`, pohled výkresu kusu `look`; chybějící = výchozí směr.
+  183: (data) => data,
 };

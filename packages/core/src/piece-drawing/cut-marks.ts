@@ -4,6 +4,7 @@ import { assemblyRowsShown } from '../cabinet/section-dims.ts';
 import { CABINET_DIM_ROW_MM } from '../cabinet/section-rects.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { effectiveFrame, toFrame, type SectionFrame } from '../section/frame.ts';
 import { drawSectionMark, markGraphics } from '../section/mark.ts';
@@ -48,21 +49,23 @@ function lineOn(m: Model, s: Section, cut: Section, over: Reach): [Vec2, Vec2] |
   const at = (x: number, y: number) => toFrame(f, onAxes(a, x, y));
   const local = toAxes(a, cut.points[0] as Vec2);
   const side: PieceViewSide = cut.piece.side;
+  const turned = ([q, r]: [Vec2, Vec2]): [Vec2, Vec2] =>
+    cut.piece?.look === 'left' || cut.piece?.look === 'front' ? [r, q] : [q, r];
   if (side === 'section') {
     const u = at(local.x, 0).u;
     const [lo, hi] = top ? [at(0, b.y0).d, at(0, b.y1).d] : [b.z0, b.z1];
-    return [
+    return turned([
       { x: u, y: hi + over.top * s.scale },
       { x: u, y: lo - over.bottom * s.scale },
-    ];
+    ]);
   }
   const [u0, u1] = [at(b.x0, 0).u - over.left * s.scale, at(b.x1, 0).u + over.right * s.scale];
   if (side === 'sectionLong' && top) {
     const v = at(0, local.y).d;
-    return [
+    return turned([
       { x: u0, y: v },
       { x: u1, y: v },
-    ];
+    ]);
   }
   if (side === 'sectionPlan' && !top && cut.piece.plane !== undefined)
     return [
@@ -72,8 +75,13 @@ function lineOn(m: Model, s: Section, cut: Section, over: Reach): [Vec2, Vec2] |
   return null;
 }
 
+export interface PieceCutMark {
+  readonly cutId: Id;
+  readonly prims: Primitive[];
+}
+
 /** Značky řezů téhož výkresu kusu v čele a v půdorysu. */
-export function drawPieceCuts(m: Model, s: Section): Primitive[] {
+export function drawPieceCuts(m: Model, s: Section): PieceCutMark[] {
   const piece = s.piece;
   if (!piece || (piece.side !== 'top' && piece.side !== 'front')) return [];
   const taken: MarkRect[] = [];
@@ -83,6 +91,8 @@ export function drawPieceCuts(m: Model, s: Section): Primitive[] {
     // Kategorie „značky řezů nábytku“ se týká půdorysů domu; tady rozhoduje jen skupina anotací.
     if (!layerState(m.display, s, cut.annotationLayerId).visible) return [];
     const points = lineOn(m, s, cut, over);
-    return points ? drawSectionMark({ ...cut, points }, markGraphics(m, s, cut), s.scale, taken, true) : [];
+    if (!points) return [];
+    const prims = drawSectionMark({ ...cut, points }, markGraphics(m, s, cut), s.scale, taken, true);
+    return [{ cutId: cut.id, prims }];
   });
 }

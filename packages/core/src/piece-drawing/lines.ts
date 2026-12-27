@@ -2,7 +2,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { boardSpans, clearMiddle, leadId, axesOf, onAxes, pieceBox, type PieceAxes, type PieceBox } from './axes.ts'; // prettier-ignore
-import type { PieceDrawing, PieceViewSide } from './types.ts';
+import type { PieceCutLook, PieceDrawing, PieceViewSide } from './types.ts';
 
 /** Přesah čáry za obálku kusu (mm); pohled ukazuje jen kus, okraj je pro kóty. */
 export const PIECE_MARGIN = 300;
@@ -38,18 +38,23 @@ function cutAt(m: Model, d: PieceDrawing, p: PiecePlace, axis: 'x' | 'y' | 'z', 
 export const cutReach = (b: PieceBox, side: PieceViewSide): number =>
   side === 'sectionPlan' ? b.z1 - b.z0 : side === 'sectionLong' ? b.y1 - b.y0 : b.x1 - b.x0;
 
-/** Čára pohledu; díváme se vždy vlevo od jejího směru. */
+/** Směry, při kterých jde čára řezu opačně než ve výchozím směru. */
+const TURNED: ReadonlySet<PieceCutLook | undefined> = new Set(['left', 'front']);
+
+/** Čára pohledu; díváme se vždy vlevo od jejího směru, otočený řez má proto čáru obráceně. */
 export function pieceLine(
   m: Model,
   d: PieceDrawing,
   p: PiecePlace,
   side: PieceViewSide,
   at?: number,
+  look?: PieceCutLook,
 ): PieceLine {
   const { axes, box: b } = p;
   const M = PIECE_MARGIN;
   const across = (y: number): [Vec2, Vec2] => [onAxes(axes, b.x0 - M, y), onAxes(axes, b.x1 + M, y)];
   const along = (x: number): [Vec2, Vec2] => [onAxes(axes, x, b.y1 + M), onAxes(axes, x, b.y0 - M)];
+  const turned = ([q, r]: [Vec2, Vec2]): [Vec2, Vec2] => (TURNED.has(look) ? [r, q] : [q, r]);
   switch (side) {
     case 'top':
       return { points: across(b.y0 - M), plane: b.z1 + M };
@@ -58,7 +63,7 @@ export function pieceLine(
     case 'front':
       return { points: across(b.y0 - M) };
     case 'sectionLong':
-      return { points: across(cutAt(m, d, p, 'y', at)) };
+      return { points: turned(across(cutAt(m, d, p, 'y', at))) };
     case 'back': {
       const [q, r] = across(b.y1 + M);
       return { points: [r, q] };
@@ -66,7 +71,7 @@ export function pieceLine(
     case 'left':
       return { points: along(b.x0 - M) };
     case 'section':
-      return { points: along(cutAt(m, d, p, 'x', at)) };
+      return { points: turned(along(cutAt(m, d, p, 'x', at))) };
     case 'right': {
       const [q, r] = along(b.x1 + M);
       return { points: [r, q] };

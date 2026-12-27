@@ -3,12 +3,13 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { piecePlace } from '../../piece-drawing/lines.ts';
+import { cutFromEditor } from '../../piece-drawing/look.ts';
 import { drawingOfPiece, pieceDrawingName, pieceSections } from '../../piece-drawing/names.ts';
-import { DEFAULT_SIDES, isCutSide, PIECE_VIEW_SIDES, type PieceDrawing, type PieceDrawingPart, type PieceViewSide } from '../../piece-drawing/types.ts'; // prettier-ignore
+import { DEFAULT_SIDES, isCutSide, PIECE_VIEW_SIDES, type PieceCutLook, type PieceDrawing, type PieceDrawingPart, type PieceViewSide } from '../../piece-drawing/types.ts'; // prettier-ignore
 import { S } from '../schema.ts';
 import { putSection } from '../section/section.ts';
 import { defineCommand, fail } from '../types.ts';
-import { checkParts, defaultScale, GROUP, hasView3d, isPiece, newPieceSection, PARTS, pieceDrawingOf, putPieceDrawing, SIDES, withPieceView3d } from './shared.ts'; // prettier-ignore
+import { checkLook, checkParts, defaultScale, GROUP, hasView3d, isPiece, LOOK, newPieceSection, PARTS, pieceDrawingOf, putPieceDrawing, SIDES, withPieceView3d } from './shared.ts'; // prettier-ignore
 
 interface CreateParams {
   readonly targetId: Id;
@@ -36,7 +37,8 @@ export const pieceDrawingCreate = defineCommand<CreateParams>({
     'sestava. Vzniknou pohledy sides (výchozí půdorys, čelo, bok zleva a svislý řez), volitelně 3D (view3d: true); ' +
     'ukazují jen kus, okolí se nekreslí ani nezakrývá, a jsou natočené podle os kusu, i když stojí šikmo. Posun ani ' +
     'otočení kusu výkres a jeho kóty nezmění, úprava kusu se projeví. parts = výkres části (jen vybrané kusy sestavy ' +
-    'nebo dílce). Stejný kus použitý víckrát má výkres jeden; další volání doplní chybějící pohledy. Pohledy jsou řezy ' +
+    'nebo dílce). Svislý řez skříně převezme polohu a směr z editoru nábytku (cabinet.setEditorCut), změní je ' +
+    'pieceDrawing.setCut. Stejný kus použitý víckrát má výkres jeden; další volání doplní chybějící pohledy. Pohledy jsou řezy ' +
     'projektu (section.list, kóty sectionDim, texty draft se sectionId). Na list: pieceDrawing.place.',
   group: GROUP,
   icon: 'section',
@@ -75,7 +77,8 @@ export const pieceDrawingCreate = defineCommand<CreateParams>({
     // Nový výkres bez výběru má základní čtyři pohledy, u hotového se doplní jen vyžádané.
     for (const side of p.sides ?? (old && have.length ? [] : DEFAULT_SIDES)) {
       if (have.some((s) => s.piece.side === side)) continue;
-      const s = newPieceSection(m, d, place, { id: ctx.newId(), side, scale });
+      const cut = side === 'section' ? cutFromEditor(m, d, place) : {};
+      const s = newPieceSection(m, d, place, { id: ctx.newId(), side, scale, ...cut });
       m = putSection(m, s);
       created.push(s.id);
     }
@@ -94,7 +97,14 @@ export const pieceDrawingCreate = defineCommand<CreateParams>({
   },
 });
 
-export const pieceDrawingAddView = defineCommand<{ drawingId: Id; side: PieceViewSide; at?: number }>({
+interface AddViewParams {
+  readonly drawingId: Id;
+  readonly side: PieceViewSide;
+  readonly at?: number;
+  readonly look?: PieceCutLook;
+}
+
+export const pieceDrawingAddView = defineCommand<AddViewParams>({
   name: 'pieceDrawing.addView',
   label: 'Přidat pohled kusu',
   description:
@@ -103,7 +113,7 @@ export const pieceDrawingAddView = defineCommand<{ drawingId: Id; side: PieceVie
     'příčky a police.',
   group: GROUP,
   params: S.object(
-    { drawingId: S.id, side: S.enumOf(PIECE_VIEW_SIDES, 'strana pohledu nebo druh řezu'), at: S.number('poloha řezu (mm)', { minimum: 0 }) }, // prettier-ignore
+    { drawingId: S.id, side: S.enumOf(PIECE_VIEW_SIDES, 'strana pohledu nebo druh řezu'), at: S.number('poloha řezu (mm)', { minimum: 0 }), look: LOOK }, // prettier-ignore
     ['drawingId', 'side'],
   ),
   examples: [{ drawingId: 'DRAWING_ID', side: 'sectionPlan', at: 400 }],
@@ -113,10 +123,12 @@ export const pieceDrawingAddView = defineCommand<{ drawingId: Id; side: PieceVie
     if (!isCutSide(p.side) && have.some((s) => s.piece.side === p.side))
       fail('invalid', 'Tento pohled už výkres kusu má');
     if (p.at !== undefined && !isCutSide(p.side)) fail('invalid', 'Polohu má jen řez');
+    checkLook(p.side, p.look);
     const place = piecePlace(model, d) ?? fail('invalid', 'Kus nemá žádný tvar k nakreslení');
     const s = newPieceSection(model, d, place, {
       ...{ id: ctx.newId(), side: p.side, scale: have[0]?.scale ?? defaultScale(place) },
       ...(p.at !== undefined && { at: p.at }),
+      ...(p.look && { look: p.look }),
     });
     return { model: putSection(model, s), created: [s.id] };
   },

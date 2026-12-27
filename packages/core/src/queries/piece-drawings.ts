@@ -2,6 +2,8 @@
 import { S } from '../commands/schema.ts';
 import type { Id } from '../ids/index.ts';
 import { pieceViewRows } from '../piece-drawing/in-views.ts';
+import { pieceLook } from '../piece-drawing/look.ts';
+import { isCutSide } from '../piece-drawing/types.ts';
 import { drawingOfPiece, pieceDrawingName, pieceSections, pieceViewName, pieceViews3d, sameIds } from '../piece-drawing/names.ts'; // prettier-ignore
 import { pieceDrawingsOf } from '../piece-drawing/scope.ts';
 import { defineQuery } from './types.ts';
@@ -12,7 +14,7 @@ export const pieceDrawingList = defineQuery<{ targetId?: Id }, unknown>({
   description:
     'Výkresy jednotlivých kusů nábytku (pieceDrawing.create): název, kus (targetId), count = kolik stejných kusů v ' +
     'projektu výkres popisuje, parts = jen část kusu (null = celý), pohledy (id řezu, strana, název, měřítko, poloha ' +
-    'řezu at), inViewIds = pohledy zařazené mezi Pohledy (organizer.addView; ostatní jsou jen v Projektu) a listy. targetId = jen výkresy tohoto kusu nebo kusu stejného.',
+    'řezu at – null = uprostřed, look = kam se dívá: left / right / back / front / down), inViewIds = pohledy zařazené mezi Pohledy (organizer.addView; ostatní jsou jen v Projektu) a listy. targetId = jen výkresy tohoto kusu nebo kusu stejného.',
   group: 'Výkres kusu',
   params: S.object({ targetId: S.id }, []),
   run: (m, p) => {
@@ -35,6 +37,7 @@ export const pieceDrawingList = defineQuery<{ targetId?: Id }, unknown>({
             name: pieceViewName(s),
             scale: s.scale,
             at: s.piece.at ?? null,
+            look: isCutSide(s.piece.side) ? pieceLook(s.piece) : null,
           })),
           view3dIds: views3d.map((v) => v.id),
           inViewIds: pieceViewRows(m, d).filter((r) => r.inViews).map((r) => r.id), // prettier-ignore

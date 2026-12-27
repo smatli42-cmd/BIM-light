@@ -25,6 +25,7 @@ import type { TableParams } from './table.ts';
 import type { Contour } from '../profile/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { SectionDirection } from '../section/types.ts';
 import type { LibraryRef, Status, VariantRef } from '../model/types.ts';
 import type { SharedBinding } from '../furniture-assembly/types.ts';
 import type { GridNode } from '../panel-grid/types.ts';
@@ -314,6 +315,8 @@ export interface Cabinet {
   readonly hiddenDims?: readonly string[];
   /** Řez v editoru skříně: vzdálenost od levého boku (mm); chybí = střed šířky. */
   readonly editorCut?: number;
+  /** Směr pohledu řezu v editoru při pohledu na čelo; chybí = doleva. */
+  readonly editorLook?: SectionDirection;
   /** Klíče vygenerovaných dílců, které uživatel smazal – přestavba je znovu nevytvoří. */
   readonly removed?: readonly string[];
   /** Šikmina; chybí = podle střechy, bez odsazení, zaklopená. */

@@ -124,7 +124,7 @@ const samePlace = (s: Section, points: readonly Vec2[], plane?: number) =>
 type PieceSection = Section & { readonly piece: PieceViewRef };
 
 function followSection(b: Model, m: Model, d: PieceDrawing, p: PiecePlace, s: PieceSection): Model {
-  const line = pieceLine(m, d, p, s.piece.side, s.piece.at);
+  const line = pieceLine(m, d, p, s.piece.side, s.piece.at, s.piece.look);
   const name = s.piece.named ? s.name : pieceSectionName(m, d, s);
   const { plane: _p, ...ref } = s.piece;
   const still = samePlace(s, line.points, line.plane) && name === s.name;
@@ -140,7 +140,8 @@ function followSection(b: Model, m: Model, d: PieceDrawing, p: PiecePlace, s: Pi
   const out = still ? m : { ...m, sections: { ...m.sections, [s.id]: next } };
   // Kus jen výš nebo níž čáru pohledu nemění, výkres ale ano (svisle je výška nad ±0,000).
   const was = b.sections[s.id];
-  const pair = was?.piece && axesPair(b, m, d);
+  // Otočený řez ukazuje kus zrcadlově na stejném místě listu: texty a ořez zůstanou, kde jsou.
+  const pair = was?.piece && was.piece.look === s.piece.look && axesPair(b, m, d);
   if (!was || !pair) return out;
   const [p0, p1] = [onSheet(b, was, pair[0]), onSheet(out, next, pair[1])];
   const v = { x: p1.x - p0.x, y: p1.y - p0.y };

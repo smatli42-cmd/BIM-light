@@ -5,7 +5,7 @@ import { furnitureCatalog } from '../cabinet/catalog.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { boardMaterialId } from '../cabinet/materials.ts';
 import { ROLE_NAMES } from '../cabinet/roles.ts';
-import { editorCutOf } from '../cabinet/editor-cut.ts';
+import { editorCutLook, editorCutOf } from '../cabinet/editor-cut.ts';
 import { autoDimLength, editorAutoDims } from '../cabinet/editor-auto-dims.ts';
 import { CABINET_EDITOR_VIEWS } from '../cabinet/editor-view.ts';
 import { viewAutoDims, type CabinetAutoDim } from '../cabinet/section-dims.ts';
@@ -30,7 +30,7 @@ export const cabinetList = defineQuery<{ cabinetId?: string; storeyId?: string }
     'v lokální soustavě, length / width / thickness, materiál, závěs dvířek), slope (šikmina: offset od ' +
     'střechy, cover = zaklopení, manual = ruční šikmina se zámkem low / angle / height nebo null, roof = ' +
     'šikmina ze střechy v téže podobě nebo null, když skříň pod střechou není) a editorCut (poloha řezu ' +
-    'v editoru skříně od levého boku, mm) a dims (vlastní kóty pohledů: id, view, a, b, offset), hiddenDims (smazané automatické kóty).',
+    'v editoru skříně od levého boku, mm), editorLook (kam se řez dívá: left / right) a dims (vlastní kóty pohledů: id, view, a, b, offset), hiddenDims (smazané automatické kóty).',
   group: 'Nábytek',
   params: S.object({ cabinetId: S.id, storeyId: S.id }, []),
   run: (m: Model, p) =>
@@ -77,6 +77,7 @@ function cabinetRow(m: Model, c: Cabinet) {
     corpus: corpusView(c),
     slope: { ...slopeOf(c), roof: slopeFromRoof(m, c) },
     editorCut: editorCutOf(c),
+    editorLook: editorCutLook(c),
     dims: c.dims ?? [],
     hiddenDims: c.hiddenDims ?? [],
     roles: Object.fromEntries(
