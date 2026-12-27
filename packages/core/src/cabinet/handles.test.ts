@@ -99,8 +99,16 @@ describe('E3 – úchytky', () => {
     const hidden = drawCabinetEditorView(f.model, id, 'front').primitives.filter(
       (p) => p.source.role === `skrytý dílec rail:0:t1`,
     );
-    // Tyč a dva držáky (skutečný tvar tyče 2026-12-25).
-    expect(hidden).toHaveLength(3);
+    // Tyč a dva držáky (skutečný tvar tyče 2026-12-25); hranu držáku společnou s tyčí nebo bokem kreslí jen jeden
+    // z nich (připomínka 2026-12-27), z držáku proto zbudou rohy nad tyčí a pod ní.
+    const xs = hidden.map((p) => (p.kind === 'line' ? p.points.map((q) => q.x) : []));
+    const [rod, ...holders] = xs;
+    expect(hidden[0]).toMatchObject({ closed: true });
+    expect(holders.map((h) => [Math.min(...h), Math.max(...h)])).toEqual(
+      [0, 0, 1, 1].map((end) =>
+        end ? [Math.max(...rod!), Math.max(...rod!) + 5] : [Math.min(...rod!) - 5, Math.min(...rod!)],
+      ),
+    );
   });
 
   it(`E3 šatní tyč / kontrola E3: v přihrádce užší než 100 mm tyč není (ani těleso, ani řádek kování)`, () => {

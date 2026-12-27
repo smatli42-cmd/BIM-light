@@ -49,6 +49,7 @@ import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
 import { drawCabinetSectionMarks } from '../cabinet/section-marks.ts';
 import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
+import { hiddenOnce } from './hidden-once.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
 import { drawingTerrain } from '../terrain/drawing/index.ts';
 import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
@@ -329,7 +330,7 @@ function buildSection(input: Model, sectionId: Id) {
   const font = viewDrawingFont(model.display, s);
   const drawing: Drawing = {
     scale: s.scale,
-    primitives: withDrawingFont(primitives, font),
+    primitives: withDrawingFont(hiddenOnce(m, primitives, s.scale), font),
     skipped: log.items,
   };
   return { ...labeling, drawing };
