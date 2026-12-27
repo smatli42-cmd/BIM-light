@@ -66,8 +66,6 @@ V něm jeden klik do plochy otevře úroveň a klik na čáru hranu.
 
 ## Výkres na list
 
-<!-- přepínač podhledy-vykres -->
-
 1. Otevři **pohled na strop** (*Obsah*, pohled *Podhledy*).
 2. Vpravo nahoře klikni na **Výkres na list**. Otevře se hotový list A3 s razítkem: půdorys podhledů 1 : 50 s kótami, řez,
    detaily použitých kaslíků 1 : 10, legenda a výpis.

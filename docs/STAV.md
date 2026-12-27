@@ -35,12 +35,12 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-27.
   (OB1 a OB2, `docs/STAV-obsah.md`), grafika na dílci (atyp A6, formát 182, `docs/STAV-atyp-grafika.md`; **etapy atypu
   A1 až A6 jsou tím hotové**), vlastní složky pro všechny pohledy (OB3, formát 183, `docs/STAV-obsah.md`); v Obsahu zbývá
   OB4 hromadné úpravy a OB5 Organizátor.
-- **Běží:** podhledy P4, tvary hran a kaslíky.
+- **Podhledy P4 až P6** (hrany a kaslíky, ostrůvek, pohled na strop, výkres na list) jsou schválené 27. 12. 2026 a hotové.
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě:** podhledy P4, pohled na strop a P5 až P11.
+0. **Teď na řadě:** podhledy P7 až P11, začnou po vydání pracovní verze.
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.

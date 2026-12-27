@@ -42,13 +42,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'ukladani',
     until: '2027-01-11',
   },
-  {
-    name: 'podhledy-vykres',
-    description:
-      'podhledy P6: tlačítko Výkres na list v pohledu na strop (půdorys, řez, detaily, legenda, výpis)',
-    owner: 'podhledy',
-    until: '2027-01-10',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

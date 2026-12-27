@@ -5,7 +5,7 @@ test('navrh-podhledy P6: výkres jedním klikem v pohledu na strop, druhý klik 
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=podhledy-vykres&ukazka=podhledy-vykres');
+  await page.goto('./?ukazka=podhledy-vykres');
   await page.waitForFunction(() => !!window.__bim);
   const sheets = () => page.evaluate(() => Object.keys(window.__bim!.model().sheets).length);
   const ceilingView = page.getByRole('button', { name: /^Podhledy 1\.NP 1:50/ });

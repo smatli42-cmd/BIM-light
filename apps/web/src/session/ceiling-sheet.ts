@@ -1,7 +1,6 @@
 // Výkres podhledů z rozhraní (P6): jeden klik v pohledu na strop založí list příkazem ceiling.createSheet a otevře ho;
 // další klik otevře tentýž list.
 import type { Sheet } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { is3DFocused } from '../view3d/state.ts';
 import { openSheet } from './section-windows.ts';
 import type { Session } from './session.ts';
@@ -15,7 +14,6 @@ export const ceilingSheetOf = (s: Session): Sheet | undefined =>
 export function canMakeCeilingSheet(s: Session): boolean {
   const w = s.windows[s.active];
   return (
-    flag('podhledy-vykres') &&
     !!w &&
     !is3DFocused(s) &&
     currentTab(s, w).kind === 'plan' &&

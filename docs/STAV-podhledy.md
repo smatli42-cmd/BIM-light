@@ -1,10 +1,10 @@
 # Stav – podhledy
 
 Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schváleno uživatelem 26. 12. 2026).
-P1 až P5 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače.
+P1 až P6 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače.
 Ukázky `podhledy` (byt před podhledem), `podhledy-rovne` (tři podhledy s řezem), `podhledy-urovne` (obývací pokoj
 z makety), `podhledy-hrany` (týž s LED a záclonovým kaslíkem), `podhledy-ostruvek` (ostrůvek podle
-náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
+náčrtu), `podhledy-strop` (celý byt v pohledu na strop) a `podhledy-vykres` (byt připravený pro výkres na list).
 
 ## Hotovo
 
@@ -119,7 +119,7 @@ drobnosti. Všechno opravené, každé má test.
 
 ## P6, výkres na list: akceptační list (příklady s mírami)
 
-Přepínač `?flags=podhledy-vykres`. Příklady 1 až 3 jsou na bytě z `?ukazka=podhledy` (obývací pokoj 7 200 × 5 000, strop
+Schváleno 27. 12. 2026, bez přepínače. Příklady 1 až 3 jsou na bytě z `?ukazka=podhledy` (obývací pokoj 7 200 × 5 000, strop
 2 800), příklady 4 až 9 na témž bytě s hotovým podhledem z předlohy (`?ukazka=podhledy-vykres`: základ +2,650, pás 500
 +2,500 s LED, ostrůvek 1 800 × 900 +2,400 s LED, sníženina nad linkou 3 600 × 1 500 +2,400, záclonový kaslík u oken).
 
@@ -143,7 +143,7 @@ Přepínač `?flags=podhledy-vykres`. Příklady 1 až 3 jsou na bytě z `?ukazk
 
 ## Zbývá
 
-P6 až P11 podle návrhu (kapitola 9): list výkresu a legenda (P6), zařízení v podhledu (P7), výpis (P8), rastr od rohu (P9),
+P7 až P11 podle návrhu (kapitola 9), začnou po vydání pracovní verze: zařízení v podhledu (P7), výpis (P8), rastr od rohu (P9),
 AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
