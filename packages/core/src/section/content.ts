@@ -206,7 +206,9 @@ export function exactSectionContent(model: Model, s: Section): SectionContent {
     ...els.walls.flatMap(({ wall }) => seenRow('wall', wallProjection(m, wall, f, s.range))),
     ...els.slabs.flatMap(({ slab }) => seenRow('slab', slabProjection(m, slab, f, s.range))),
     ...els.roofs.flatMap(({ roof }) => merged('roof', roof.id, roofProjection(m, roof, f, s.range))),
-    ...els.ceilings.flatMap((x) => merged('ceiling', x.s.ceiling.id, suspendedProjection(m, x.s, f, s.range))),
+    ...els.ceilings.flatMap((x) =>
+      merged('ceiling', x.s.ceiling.id, suspendedProjection(m, x.s, f, s.range)),
+    ),
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
     ...cabs.flatMap(({ c, g }) => merged('furniture', c.id, cabinetSectionProjection(m, c, f, s, g))),
     ...items.flatMap(({ it }) => merged('furniture', it.id, itemSectionProjection(m, it, f, s))),
