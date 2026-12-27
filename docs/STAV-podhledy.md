@@ -117,6 +117,30 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 pohledu po přečíslování podlaží), tři rizika (široký tvar mimo obrázek řezu, míry v předloze, poškozená předloha) a dvě
 drobnosti. Všechno opravené, každé má test.
 
+## P6, výkres na list: akceptační list (příklady s mírami)
+
+Přepínač `?flags=podhledy-vykres`. Příklady 1 až 3 jsou na bytě z `?ukazka=podhledy` (obývací pokoj 7 200 × 5 000, strop
+2 800), příklady 4 až 9 na témž bytě s hotovým podhledem z předlohy (`?ukazka=podhledy-vykres`: základ +2,650, pás 500
++2,500 s LED, ostrůvek 1 800 × 900 +2,400 s LED, sníženina nad linkou 3 600 × 1 500 +2,400, záclonový kaslík u oken).
+
+1. Podhled v obývacím pokoji +2,650, pohled na strop, **Výkres na list**: jedno kliknutí založí a otevře A3 naležato
+   s razítkem, půdorysem 1 : 50, řezem 1 : 50, legendou a výpisem. Detail žádný, protože kaslík není. Kóty 7 200 a 5 000,
+   v řezu 2 650 a 150. Výpis: základní úroveň 2 650, 36,00 m².
+2. Jedno **Zpět** odebere list, kóty, řez, legendu i výpis. **Druhé kliknutí** otevře tentýž list, počet listů je pořád 1.
+3. Podhledy ve všech třech místnostech (byt 9 925 mm široký): půdorys se vejde na A3 v 1 : 50, nebo program vezme větší
+   papír či měřítko 1 : 100 a řekne to hláškou.
+4. Hotový podhled: k půdorysu a řezu přibudou dva detaily 1 : 10, **D1 LED kaslík** (šířka 100, výška 150) a **D2
+   Záclonový kaslík** (šířka 200, výška 300 ke stropu). Místa jsou v půdorysu označená D1 a D2.
+5. Kóty půdorysu: vodorovně 500, 500, 1 800, 800, 3 100, 500 a celkem 7 200; svisle odshora 500, 1 000, 750, 900, 1 150,
+   500, 200 a celkem 5 000. Čísla se nepřekrývají. Smazaná kóta se po změně podhledu nevrátí, změněný odstup kótu přepíše.
+6. Výpis: 18,84 m² (+2,650), 8,70 m² (+2,500), 5,40 m² a 1,62 m² (+2,400), LED kaslík 21,30 m, záclonový kaslík 7,20 m, LED
+   pásek 21,30 m, podhled celkem 34,56 m².
+7. Legenda má skladbu, výšku v rámečku, hranu, LED pásek a kolejnici. Hrany s LED přepnuté na rovné čelo: z legendy zmizí
+   LED pásek, z listu detail D1 a z výpisu oba řádky LED.
+8. Ostrůvek posunutý o 100 mm: list ho hned kreslí jinde a kóty 500 a 800 ukazují 600 a 700.
+9. PDF z exportu má stránku 420 × 297 mm a čáry v tloušťkách per 0,13 až 0,70 mm podle nastavení per.
+10. AI: `ceiling.createSheet` udělá totéž co tlačítko, `ceiling.sheet` řekne, co na listu je.
+
 ## Zbývá
 
 P6 až P11 podle návrhu (kapitola 9): list výkresu a legenda (P6), zařízení v podhledu (P7), výpis (P8), rastr od rohu (P9),
@@ -205,3 +229,13 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
     malou mezeru ohlásí *Kontrola*.
 54. **Ostrůvek s LED se nepoloží** přes jiný ostrůvek ani do šikminy a otvoru ve stropu; od stěny se odsune. Bouraný podhled
     se jako strop nad ním nebere a novému podhledu nedělá souseda.
+55. **P6, papír:** A3, A2, A1 v měřítku 1 : 50, pak A2, A1, A0 v 1 : 100. Vyhraje první, na který se všechno vejde.
+56. **P6, řez** se vezme ten, který podhledem už vede; jinak se založí. Kóta nejvyššího bodu stavby v novém řezu není.
+57. **P6, kóty** jsou řetěz všech hran s celkovou mírou, předloha má jen některé. Svislé stojí na straně, kde nejsou stěny vedlejší
+    místnosti. Kóty patří pohledu na strop, v půdorysu nejsou.
+58. **P6, detail** je jeden na druh kaslíku (LED kaslík, plovoucí hrana, záclonový kaslík), rovné čelo detail nemá.
+59. **P6, záclona a svit LED** se v řezu kreslí jen na výkrese podhledů. Skladba má v půdorysu tečky, ne trojúhelníčky.
+60. **P6, popisky oken a dveří** jsou v pohledu na výkrese vypnuté; v nastavení pohledu jdou zapnout.
+61. **P6, výpis** počítá úrovně v m², čela a kaslíky v bm s rozvinutou plochou. Rozpočet a IFC přijdou s P8.
+62. **P6, smazaný list** jde tlačítkem založit znovu, kóty v pohledu zůstanou.
+63. **P6, titulky a razítko** jsou podle vzhledu listů programu, ne podle předlohy. Bodovky, výústky a dvířka přijdou s P7.
