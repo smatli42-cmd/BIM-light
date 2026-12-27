@@ -93,7 +93,11 @@ function drafted(model: Model, viewId: Id, scale: number, newId: IdGenerator): D
   const local = was.ceilingSheet ? was.local : (withItems(was.local, NO_TAGS) as View['local']);
   const first = putView(model, { ...was, local, scale, ceilingSheet: state });
   const cut = withSection(first, viewOf(first, viewId), scale, newId);
-  const detailed = followDetails(null, cut.m, viewId, newId);
+  const linked = putView(cut.m, {
+    ...viewOf(cut.m, viewId),
+    ceilingSheet: { ...state, sectionId: cut.s.id },
+  });
+  const detailed = followDetails(null, linked, viewId, newId);
   const tables = withTables(followPlanDims(null, detailed, viewId, newId), was, newId);
   const m = tables.m;
   const prefix = folderPreset('architektura')?.prefix;

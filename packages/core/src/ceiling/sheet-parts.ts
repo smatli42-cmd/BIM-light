@@ -13,11 +13,10 @@ import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
 import { solvedCeiling } from './solve.ts';
 
-/** Leží řez na výkrese podhledů? */
+/** Je řez hlavním řezem nebo detailem výkresu podhledů? */
 export const onCeilingSheet = (m: Model, sectionId: Id): boolean =>
-  Object.values(m.views).some((v) =>
-    m.sheets[v.ceilingSheet?.sheetId ?? '']?.drawings.some((d) => d.source.id === sectionId),
-  );
+  !!m.sections[sectionId]?.ceilingDetail ||
+  Object.values(m.views).some((v) => v.ceilingSheet?.sectionId === sectionId);
 
 /** Záclona (mm): výška nad podlahou, délka a výška vlny, nejmenší odstup dvou záclon; svit: dosah po stropě a průhlednost. */
 const CURTAIN = { above: 40, wave: 260, swing: 22, near: 700 } as const;

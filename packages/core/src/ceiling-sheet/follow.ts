@@ -2,7 +2,8 @@
 // kam ji dal program, se přerovná; posunutá rukou zůstane, jen její výřez jde s podhledem.
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { omitIds, removeDimensions } from '../model/update.ts';
+import { omitIds, putDimensions, putView, removeDimensions } from '../model/update.ts';
+import { pruneOutlineDimensions } from '../dimension/outline-ref.ts';
 import { removePieceViews } from '../piece-drawing/remove.ts';
 import type { Sheet, SheetDrawing } from '../sheet/types.ts';
 import { drawingRect } from '../sheet/layout.ts';
@@ -116,14 +117,26 @@ function pruneRefs(m: Model): Model {
   return same ? m : { ...m, sectionDims, levelDims, planLevelDims };
 }
 
-/** Kóty výkresu zaniknou s pohledem, který je založil. */
+/** Kóty smazaného pohledu převezme jiný výkres podhledů téhož podlaží; když žádný není, zaniknou. */
 function withoutGone(b: Model, m: Model): Model {
   if (b.views === m.views) return m;
-  const gone = new Set(
-    Object.values(b.views).flatMap((v) => (v.ceilingSheet && !m.views[v.id] ? [v.id] : [])),
-  );
-  const ids = Object.values(m.dimensions).flatMap((d) => (gone.has(d.generatorId ?? '') ? [d.id] : []));
-  return ids.length ? removeDimensions(m, ids) : m;
+  let out = m;
+  for (const v of Object.values(b.views)) {
+    if (!v.ceilingSheet || m.views[v.id]) continue;
+    const own = Object.values(out.dimensions).filter((d) => d.generatorId === v.id);
+    const heir = Object.values(m.views).find((x) => x.ceilingSheet && x.storeyId === v.storeyId);
+    if (own.length)
+      out = heir
+        ? putDimensions(
+            out,
+            own.map((d) => ({ ...d, generatorId: heir.id })),
+          )
+        : removeDimensions(
+            out,
+            own.map((d) => d.id),
+          );
+  }
+  return out;
 }
 
 export function followCeilingSheets(b: Model, after: Model, newId: IdGenerator, notes?: string[]): Model {
@@ -139,5 +152,15 @@ export function followCeilingSheets(b: Model, after: Model, newId: IdGenerator, 
       m = followView(b, m, v.id, newId, notes);
   return b.ceilings === m.ceilings && b.ceilingEdgeTypes === m.ceilingEdgeTypes && b.sections === m.sections
     ? m
-    : pruneRefs(m);
+    : pruneOutlineDimensions(pruneRefs(withoutLostSection(m)), (r) => r.outline !== 'ceiling');
+}
+
+/** Smazaný řez výkresu: pohled na něj už neukazuje. */
+function withoutLostSection(m: Model): Model {
+  return Object.values(m.views).reduce((out, v) => {
+    const { sectionId, ...rest } = v.ceilingSheet ?? {};
+    return sectionId && !m.sections[sectionId]
+      ? putView(out, { ...v, ceilingSheet: rest as typeof v.ceilingSheet } as typeof v)
+      : out;
+  }, m);
 }

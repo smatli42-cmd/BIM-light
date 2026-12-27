@@ -66,9 +66,13 @@ const refsOf = (d: AutoDim) => JSON.stringify([d.a, d.b]);
 export function moveDims(m: Model, sectionId: Id, was: readonly AutoDim[], now: readonly AutoDim[]): Model {
   const moved = Object.values(m.sectionDims).flatMap((d): SectionDimension[] => {
     if (d.sectionId !== sectionId) return [];
-    const [a, b] = [was, now].map((list) => list.find((x) => refsOf(x) === refsOf(d)));
-    if (!a || !b || Math.abs(a.offset - d.offset) > 0.5 || Math.abs(b.offset - d.offset) < 1e-6) return [];
-    return [{ ...d, offset: b.offset }];
+    // Pořadí kót je stálé: když je hlavní jiný podhled, dostane tatáž kóta jeho výšky.
+    const i = was.findIndex((x) => refsOf(x) === refsOf(d));
+    const [a, b] = [was[i], now[i]];
+    if (!a || !b) return [];
+    const offset = Math.abs(a.offset - d.offset) > 0.5 ? d.offset : b.offset;
+    if (Math.abs(offset - d.offset) < 1e-6 && refsOf(b) === refsOf(d)) return [];
+    return [{ ...d, a: b.a, b: b.b, offset }];
   });
   if (!moved.length) return m;
   return { ...m, sectionDims: { ...m.sectionDims, ...Object.fromEntries(moved.map((d) => [d.id, d])) } };

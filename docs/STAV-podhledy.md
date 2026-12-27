@@ -239,6 +239,8 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 61. **P6, výpis** počítá úrovně v m², čela a kaslíky v bm s rozvinutou plochou. Rozpočet a IFC přijdou s P8.
 62. **P6, smazaný list** jde tlačítkem založit znovu, kóty v pohledu zůstanou.
 63. **P6, titulky a razítko** jsou podle vzhledu listů programu, ne podle předlohy. Bodovky, výústky a dvířka přijdou s P7.
+64. **P6, dva pohledy na strop** téhož podlaží mají kóty společné. Přibude-li větší podhled, řez i s kótami přejde na něj.
+65. **P6, kóta kaslíku u stěny** mění druh kaslíku; mají-li ho i jiné podhledy, program to napíše.
 
 ### P6: předloha `obr-vykres.png` × program
 

@@ -104,6 +104,8 @@ export interface View {
 
 export interface CeilingSheetState {
   readonly sheetId: Id;
+  /** Hlavní řez výkresu: kreslí se v něm i záclona a svit LED. */
+  readonly sectionId?: Id;
   /** Klíče založených kót (ceiling-sheet/plan-dims.ts). */
   readonly dims: readonly string[];
   /** Typy hran, které detail dostaly. */

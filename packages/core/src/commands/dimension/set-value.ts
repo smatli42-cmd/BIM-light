@@ -20,7 +20,7 @@ import { assertOpenings } from '../opening/shared.ts';
 import { dimensionOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { CommandFailure, defineCommand, fail, type CommandContext } from '../types.ts';
-import { setCeilingDim } from '../ceiling/dim-value.ts';
+import { setCeilingDim, sharedEdgeNote } from '../ceiling/dim-value.ts';
 import { arcScale } from '../../dimension/arc-dim.ts';
 import { curveWall } from '../wall/curve.ts';
 import { setWallLength } from '../wall/endpoint.ts';
@@ -192,6 +192,10 @@ export const dimensionSetValue = defineCommand<SetValueParams>({
     const d = dimensionOf(model, p.dimensionId);
     const next = applyValue(model, d, p, ctx);
     const updated = next.dimensions[d.id];
-    return { model: updated?.locked ? putDimensions(next, [{ ...updated, value: p.value }]) : next };
+    const note = sharedEdgeNote(model, next);
+    return {
+      model: updated?.locked ? putDimensions(next, [{ ...updated, value: p.value }]) : next,
+      ...(note && { notes: [note] }),
+    };
   },
 });

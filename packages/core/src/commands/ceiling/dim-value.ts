@@ -3,6 +3,7 @@
 import { ceilingFrame } from '../../ceiling/dim-edges.ts';
 import { opensWall } from '../../ceiling/edge-types.ts';
 import { profiledRuns } from '../../ceiling/edge-bodies.ts';
+import { solvedCeilings } from '../../ceiling/solve.ts';
 import { measureDimension } from '../../dimension/measure.ts';
 import type { LinearDimension, OutlineRef } from '../../dimension/types.ts';
 import { sub } from '../../geometry/index.ts';
@@ -86,4 +87,14 @@ export function setCeilingDim(
     }
   }
   return fail('invalid', why ?? 'Tuhle míru drží stěny místnosti – změňte ji posunem stěny.');
+}
+
+/** Kóta změnila míru druhu kaslíku, který mají i jiné podhledy: hláška, ať změna jinde nepřekvapí. */
+export function sharedEdgeNote(b: Model, m: Model): string | null {
+  if (b.ceilingEdgeTypes === m.ceilingEdgeTypes) return null;
+  const t = Object.values(m.ceilingEdgeTypes).find((x) => b.ceilingEdgeTypes[x.id] !== x);
+  const users = solvedCeilings(m).filter((s) => profiledRuns(m, s).some(({ run }) => run.type.id === t?.id));
+  return t && users.length > 1
+    ? `${t.name}: míra se změnila u všech podhledů, které ho mají (${users.length}).`
+    : null;
 }

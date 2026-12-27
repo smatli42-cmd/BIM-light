@@ -188,6 +188,46 @@ describe('navrh-podhledy P6: výkres na list', () => {
     }
   });
 
+  it('navrh-podhledy P6: dva pohledy na strop mají kóty společné a smazání prvního je druhému nechá', () => {
+    const x = made(living());
+    const n = x.dims().length;
+    const [copy] = x.f.run('view.save', { viewId: x.viewId, name: 'Podhledy B' }) as [string];
+    const [second] = x.f.run('ceiling.createSheet', { viewId: copy }) as [string];
+    expect(sheetDims(x.m(), copy)).toHaveLength(n);
+    const crop = () => x.m().sheets[second]!.drawings.find((d) => d.source.id === copy)!.crop;
+    expect(crop()).toEqual(x.sheet().drawings.find((d) => d.source.id === x.viewId)!.crop);
+    x.f.run('view.delete', { viewId: x.viewId });
+    expect(sheetDims(x.m(), copy)).toHaveLength(n);
+    expect(checkIntegrity(x.m())).toEqual([]);
+  });
+
+  it('navrh-podhledy P6: ruční a zamčená kóta zmizí s podhledem a s úrovní', () => {
+    const x = made(living());
+    x.f.run('dimension.setLocked', { dimensionId: x.dims()[0]!.id, locked: true });
+    x.f.run('ceiling.deleteLevel', { ceilingId: x.ceilingId, levelId: x.band });
+    expect(checkIntegrity(x.m())).toEqual([]);
+    x.f.run('dimension.setLocked', { dimensionId: x.dims().at(-1)!.id, locked: true });
+    x.f.run('ceiling.delete', { ceilingIds: [x.ceilingId] });
+    expect(checkIntegrity(x.m())).toEqual([]);
+    expect(x.dims()).toEqual([]);
+  });
+
+  it('navrh-podhledy P6: větší podhled převezme řez i s výškovými kótami', () => {
+    const x = made(living());
+    const big = [vec(9000, 0), vec(17000, 0), vec(17000, 6000), vec(9000, 6000)];
+    x.f.run('slab.create', {
+      storeyId: x.f.storeyId,
+      typeId: x.m().elements[x.slabId]!.typeId,
+      outline: big,
+    });
+    const [id] = x.f.run('ceiling.create', { storeyId: x.f.storeyId, points: big, clearHeight: 2300 });
+    const s = x.m().sections[mainSectionOf(x.m(), x.sheet())!.source.id]!;
+    expect(s.points[0]!.x).toBeGreaterThan(8900);
+    const own = Object.values(x.m().sectionDims).filter((d) => d.sectionId === s.id);
+    expect(own.map((d) => (d.a as { ceilingId: string }).ceilingId)).toEqual([id, id]);
+    expect(Math.round(sectionDimValue(x.m(), s, own[0]!) ?? 0)).toBe(2300);
+  });
+
   it('navrh-podhledy P6: kóty detailů mají míry kaslíku a jdou za jeho druhem', () => {
     const x = made(living());
     const of = (i: number) => {

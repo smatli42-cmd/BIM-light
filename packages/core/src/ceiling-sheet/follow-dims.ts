@@ -64,12 +64,15 @@ export function followPlanDims(b: Model | null, m: Model, viewId: Id, newId: IdG
   return same ? drawn : putView(drawn, { ...view, ceilingSheet: { ...state, dims } });
 }
 
-/** Kóty podhledu, které výkres `viewId` založil. */
-export const sheetDims = (m: Model, viewId: Id): LinearDimension[] =>
-  Object.values(m.dimensions).filter(
+/** Kóty podhledu, které na podlaží pohledu založil výkres; dva pohledy téhož podlaží je mají společné. */
+export function sheetDims(m: Model, viewId: Id): LinearDimension[] {
+  const storeyId = m.views[viewId]?.storeyId;
+  return Object.values(m.dimensions).filter(
     (d): d is LinearDimension =>
       d.kind === 'linear' &&
-      d.generatorId === viewId &&
+      d.storeyId === storeyId &&
+      !!m.views[d.generatorId ?? ''] &&
       isOutlineRef(d.refs[0]) &&
       d.refs[0].outline === 'ceiling',
   );
+}
