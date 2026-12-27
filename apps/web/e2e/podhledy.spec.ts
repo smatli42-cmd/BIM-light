@@ -1,4 +1,4 @@
-// Podhledy P1 (docs/navrh-podhledy.md, maketa stavy #novy a #rovny): nástroj z palety, klik do místnosti, panel, řez.
+// Podhledy P1 a P3 (docs/navrh-podhledy.md, maketa): nástroj z palety, klik do místnosti, panel, řez.
 import { expect, test } from './base.ts';
 import { px } from './helpers.ts';
 
@@ -33,4 +33,34 @@ test('navrh-podhledy P1: klik do místnosti založí podhled, panel mu změní v
   await page.getByTestId('undo').click();
   await page.getByTestId('undo').click();
   await expect.poll(heights).toEqual([]);
+});
+
+test('navrh-podhledy P3: ostrůvek z dlaždice, tah ke stěně a smazání, čela jdou s ním', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=podhledy&ukazka=podhledy');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('tool-ceiling').click();
+  const room = await px(page, 5000, 1500);
+  await page.mouse.click(room.x, room.y);
+  await page.getByTestId('ceiling-add-island').click();
+  const at = await px(page, 3300, 1700);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.getByTestId('infobox-title')).toHaveText('Ostrůvek');
+  await expect(page.getByTestId('ceiling-level-width')).toHaveValue('1800');
+  // Tah k levé stěně: přichytí se na odstup 0.
+  const to = await px(page, 960, 1700);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move((at.x + to.x) / 2, to.y, { steps: 4 });
+  await page.mouse.move(to.x, to.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId('ceiling-level-left')).toHaveValue('0');
+  await page.getByTestId('ceiling-level-close').click();
+  // U stěny čelo není: 1,8 + 2 × 0,9 m.
+  await expect(page.getByTestId('ceiling-edge')).toContainText('Ostrůvek / Základní, 3,60 m');
+  await page.getByTestId('ceiling-add-band').click();
+  await expect(page.getByTestId('ceiling-level-width')).toHaveValue('500');
+  await page.getByTestId('ceiling-delete').click();
+  await expect(page.getByTestId('ceiling-edge')).toHaveCount(1);
 });

@@ -108,4 +108,51 @@ describe(`${P}: panel podhledu`, () => {
     p.set('ceiling-spacing', '400');
     expect(p.one().type.grid.spacing).toBe(400);
   });
+
+  it('navrh-podhledy P3: pás z dlaždice, seznam úrovní, hrany a výměra čel jako v maketě', () => {
+    const p = open();
+    expect(p.ids()).toEqual(
+      expect.arrayContaining(['band', 'drop', 'island', 'raise', 'outline'].map((k) => `ceiling-add-${k}`)),
+    );
+    expect(p.ids()).not.toContain('ceiling-face-area');
+    p.click('ceiling-add-band');
+    // Nová úroveň se rovnou otevře: jen šířka, žádné odstupy.
+    expect(p.text('infobox-title')).toBe('Pás po obvodu');
+    expect(p.text('ceiling-level')).toBe('Úroveň podhledu, +2,500');
+    expect(p.value('ceiling-level-width')).toBe('500');
+    expect(p.ids()).not.toContain('ceiling-level-left');
+    p.set('ceiling-level-width', '600');
+    p.click('ceiling-level-close');
+    // 36 − 6,0 × 3,8 = 13,2 m²; vnitřní obvod 19,6 m × 150 mm.
+    const t = p.text('ceiling-panel');
+    expect(t).toContain('+2,500, SDK hladký, 13,20\u00a0m²');
+    expect(t).toContain('Pás po obvodu / Základní, 19,60 m');
+    expect(p.text('ceiling-face-area')).toBe('2,94\u00a0m²');
+    p.click('ceiling-add-band');
+    expect(p.s.toasts.at(-1)?.text).toContain('Pás po obvodu už tu je');
+  });
+
+  it('navrh-podhledy P3: stránka ostrůvku – rozměry, odstupy od stěn číslem, osa, vlastní skladba a koš', () => {
+    const p = open();
+    const ceilingId = p.one().ceiling.id;
+    const at = { center: { x: 1900, y: 2300 }, width: 1800, depth: 900 };
+    p.s.run('ceiling.addLevel', { ceilingId, kind: 'island', ...at });
+    const id = () => must(p.one().ceiling.levels?.[0]).id;
+    p.show();
+    p.click(`ceiling-level-${id()}`);
+    const gaps = () => ['left', 'right', 'top', 'bottom'].map((k) => p.value(`ceiling-level-${k}`));
+    expect(gaps()).toEqual(['1000', '4400', '2250', '1850']);
+    // Bez stolu není ani tlačítko.
+    expect(p.ids()).not.toContain('ceiling-level-table');
+    p.set('ceiling-level-left', '0');
+    expect(gaps().slice(0, 2)).toEqual(['0', '5400']);
+    p.set('ceiling-level-width', '2000');
+    expect(gaps().slice(0, 2)).toEqual(['0', '5200']);
+    p.click('ceiling-level-axis');
+    expect(gaps()).toEqual(['2600', '2600', '2050', '2050']);
+    p.click('ceiling-type-PO3');
+    expect([p.one().type.mark, must(p.one().levels[1]).type.mark]).toEqual(['PO1', 'PO3']);
+    p.click('ceiling-delete');
+    expect([p.one().ceiling.levels, p.text('infobox-title')]).toEqual([undefined, 'Podhled']);
+  });
 });

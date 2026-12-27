@@ -19,7 +19,8 @@ export const CEILING_ITEMS = [
     key: 'ceiling.edge',
     label: 'Podhled – hrany v půdorysu',
     description:
-      'Půdorys: volný okraj podhledu nad rovinou řezu, čárkovaně. Podhled přes celou místnost žádnou hranu nemá.',
+      'Půdorys: čelo mezi dvěma výškami a volný okraj podhledu nad rovinou řezu, čárkovaně. Podhled v jedné výšce přes ' +
+      'celou místnost žádnou hranu nemá.',
     line: 'hidden',
     defaults: ALL({ visible: true, pen: 2 }),
   },

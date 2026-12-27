@@ -3,6 +3,7 @@
 // Nástroj dostane klávesu první (psaní čísel, Tab, Enter); tady je zbytek.
 import type { Vec2 } from '@bim-light/core';
 import { stopAdding } from '../session/assembly-add.ts';
+import { deleteOpenLevel } from '../session/ceiling-level.ts';
 import type { Session } from '../session/session.ts';
 import { saveTrace } from '../session/screen-stored.ts';
 import { show3D } from '../view3d/state.ts';
@@ -113,7 +114,7 @@ export function editKey(s: Session, k: KeyInfo): boolean {
 
 /** Smaže výběr; rozdělaný příkaz nad ním (Přesunout, Otočit…) tím končí, nemá už s čím pracovat. */
 function deleteSelected(s: Session) {
-  if (s.selection.empty) return;
+  if (s.selection.empty || deleteOpenLevel(s)) return;
   s.run('selection.delete', s.selection.byKind());
   if (s.selection.empty && NEEDS_SELECTION.includes(s.tool.id)) s.setTool('select');
 }

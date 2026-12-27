@@ -1,5 +1,5 @@
-// Nástroj Podhled (docs/navrh-podhledy.md 5, stav Nový podhled): výchozí nastavení nového podhledu a otevřená
-// stránka úrovně vybraného. Stav rozhraní mimo model, jeden na session; model mění jen příkazy ceiling.*.
+// Nástroj Podhled (docs/navrh-podhledy.md 5, stav Nový podhled): výchozí nastavení nového podhledu, výběr
+// a smazání hotového (otevřenou úroveň drží ceiling-level.ts). Stav rozhraní mimo model, jeden na session; model mění jen příkazy ceiling.*.
 import {
   ceilingTypeOptions,
   DEFAULT_CEILING_DROP,
@@ -84,19 +84,8 @@ export function ceilingParams(s: Session) {
   };
 }
 
-const pages = new WeakMap<Session, Id>();
-
-/** Otevřená stránka úrovně Základní u vybraného podhledu. */
-export const levelOpen = (s: Session, id: Id): boolean => pages.get(s) === id;
-export function openLevel(s: Session, id: Id | null) {
-  if (id) pages.set(s, id);
-  else pages.delete(s);
-  s.changed();
-}
-
 /** Vybere podhled a ukáže ho v panelu. */
 export function showCeiling(s: Session, id: Id) {
-  pages.delete(s);
   s.setTool('select');
   s.selection.only('ceilingIds', [id]);
   s.changed();

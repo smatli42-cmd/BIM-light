@@ -1,5 +1,5 @@
-// Scény podhledů (návrh podhledů, etapy P1 a P2): vymyšlený byt s místnostmi pod stropem 2 800 – prázdný na zkoušku
-// nástroje Podhled a hotový s řezem. Rozměry obývacího pokoje jsou z makety (7,2 × 5,0 m).
+// Scény podhledů (návrh podhledů, etapy P1 až P3): vymyšlený byt s místnostmi pod stropem 2 800 – prázdný na zkoušku
+// nástroje Podhled, hotový s řezem a obývací pokoj s úrovněmi. Rozměry obývacího pokoje jsou z makety (7,2 × 5,0 m).
 import { dist, vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { slabLevels } from '../slab/geometry.ts';
@@ -13,6 +13,8 @@ const [W, H] = [7200, 5000];
 const [SIDE, BATH, THIN] = [2600, 2200, 125];
 
 interface Flat {
+  /** Severní stěna obývacího pokoje. */
+  readonly north: Id;
   readonly living: Id;
   readonly bath: Id;
   readonly hall: Id;
@@ -66,6 +68,7 @@ function flat(c: SampleContext): Flat {
     return roomId;
   };
   return {
+    north: at(1900, H),
     hall: room('1.01', 'Chodba', -1400, 3600),
     living: room('1.02', 'Obývací pokoj s kuchyní', 3600, 2500),
     bath: room('1.03', 'Koupelna', -1400, 1000),
@@ -104,6 +107,34 @@ export const CEILINGS: Sample = {
     const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
     c.run('section.create', {
       ...{ start: vec(x - 800, H - 400), end: vec(W + 800, H - 400), scale: 20 },
+      ...(style && { styleId: style.id }),
+    });
+  },
+};
+
+export const CEILING_LEVELS: Sample = {
+  key: 'podhledy-urovne',
+  title: 'Podhledy: úrovně a rovná čela',
+  description:
+    'Obývací pokoj z makety: základní výška +2,650, pás po obvodu +2,500, sníženina nad linkou a ostrůvek nad stolem ' +
+    '+2,400. Vyber podhled za čárkovanou hranu, klikni do ostrůvku a táhni ho; čela se přesunou s ním. ' +
+    'Další úroveň přidá sekce Přidat úroveň. Řez A vede stolem i linkou.',
+  kind: 'scena',
+  date: '2026-12-27',
+  build(c) {
+    const { living, north } = flat(c);
+    c.run('item.place', { storeyId: c.storeyId, template: 'table', point: vec(1900, 2300) });
+    c.run('assembly.createRow', { kind: 'kitchen', wallId: north, point: vec(1800, H), width: 3600 });
+    const [ceilingId = ''] = c.run('ceiling.create', { roomId: living, clearHeight: 2650 });
+    const add = (p: Record<string, unknown>) => c.run('ceiling.addLevel', { ceilingId, ...p });
+    add({ kind: 'band', width: 500, clearHeight: 2500 });
+    const under = [vec(0, H - 1500), vec(3600, H - 1500), vec(3600, H), vec(0, H)];
+    add({ kind: 'drop', name: 'Nad linkou', points: under, clearHeight: 2400 });
+    const table = { center: vec(1900, 2300), width: 1800, depth: 900 };
+    add({ kind: 'island', name: 'Nad stolem', ...table, clearHeight: 2400 });
+    const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
+    c.run('section.create', {
+      ...{ start: vec(1350, -800), end: vec(1350, H + 800), scale: 20 },
       ...(style && { styleId: style.id }),
     });
   },

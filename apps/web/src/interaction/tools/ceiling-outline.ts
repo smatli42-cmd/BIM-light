@@ -56,8 +56,8 @@ export class CeilingOutline {
   private label: string | null = null;
   private pressed: PointerInfo | null = null;
 
-  constructor(s: Session, done: (points: Vec2[]) => void) {
-    this.shape = ceilingDefaults(s).shape;
+  constructor(s: Session, done: (points: Vec2[]) => void, shape = ceilingDefaults(s).shape) {
+    this.shape = shape;
     this.engine = new OutlineEngine(
       {
         s,

@@ -21,6 +21,7 @@ import { setSlabEdge } from '../../../session/slab-edge.ts';
 import { pickRoofEdge } from './roof-edge.ts';
 import { CABINET_OPS } from './cabinet-ops.ts';
 import { CEILING_OPS } from './ceiling-ops.ts';
+import { LEVEL_OPS } from './level-ops.ts';
 import { ITEM_OPS } from './item-ops.ts';
 import { SYMBOL_OPS } from './symbol-ops.ts';
 import { DRAIN_OPS } from './drain-ops.ts';
@@ -44,7 +45,8 @@ export type OutlineKind =
   | 'drain'
   | 'symbol'
   | 'footing'
-  | 'ceiling';
+  | 'ceiling'
+  | 'ceilingLevel';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
 const OPS = {
@@ -117,6 +119,7 @@ const OPS = {
   drain: DRAIN_OPS,
   footing: FOOTING_OPS,
   ceiling: CEILING_OPS,
+  ceilingLevel: LEVEL_OPS,
 } as const;
 
 import { roofUnder } from './outline-under.ts';

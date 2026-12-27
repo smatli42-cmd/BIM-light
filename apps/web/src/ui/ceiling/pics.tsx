@@ -1,5 +1,6 @@
 // Obrázky panelu podhledu podle schválené makety (docs/navrh-podhledy, UOBR a obrSkl): pohled zdola do rohu a řez
 // skladbou se závěsy, CD profily a deskou. Barvy má styles/ceiling.css (tokeny vzhledu).
+import type { CeilingLevelKind } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 
 const Pic = ({ children }: { children: ComponentChildren }) => (
@@ -20,6 +21,58 @@ export const WholePic = () => (
   <Pic>
     <path class="t-c tn" d="M8 10H92L78 54H22Z" />
     <path class="t-u tn" d="M27 20H73L66 43H34Z" />
+  </Pic>
+);
+
+/** Druhy úrovní; „outline“ je vlastní obrys kreslený po bodech. */
+export function LevelPic({ kind }: { kind: CeilingLevelKind | 'base' | 'outline' }) {
+  if (kind === 'base') return <FlatPic />;
+  if (kind === 'band') return <WholePic />;
+  const whole = <path class={`${kind === 'raise' ? 't-c' : 't-u'} tn`} d="M8 10H92L78 54H22Z" />;
+  return (
+    <Pic>
+      {whole}
+      {kind === 'drop' && (
+        <>
+          <path class="t-c tn" d="M8 10H52L46 35H16Z" />
+          <path class="t-ct" d="M16 35H46L52 10V15L47 39H17Z" />
+        </>
+      )}
+      {kind === 'island' && (
+        <>
+          <path class="t-ct" d="M34 41H66L70 23V28L67 46H33Z" />
+          <path class="t-c tn" d="M30 23H70L66 41H34Z" />
+        </>
+      )}
+      {kind === 'raise' && (
+        <>
+          <path class="t-ct tn" d="M28 19H72L66 43H34Z" />
+          <path class="t-u tn" d="M32 25H68L64 43H36Z" />
+        </>
+      )}
+      {kind === 'outline' && (
+        <>
+          <path class="t-c tn" d="M8 10H60Q66 24 44 28T17 38Z" />
+          <circle class="teck" cx="60" cy="10" r="2" />
+          <circle class="teck" cx="44" cy="28" r="2" />
+          <circle class="teck" cx="17" cy="38" r="2" />
+        </>
+      )}
+    </Pic>
+  );
+}
+
+const FACE = ['M4.5 54H52', 'M52 17.9H99.5', 'M52 54V17.9'];
+/** Rovné čelo mezi dvěma výškami v řezu. */
+export const EdgePic = () => (
+  <Pic>
+    <path class="r-strop" d="M4 6.5H96" />
+    {FACE.map((d) => (
+      <g key={d}>
+        <path class="sdk0" d={d} stroke-width="3.4" />
+        <path class="sdk1" d={d} stroke-width="2.1" />
+      </g>
+    ))}
   </Pic>
 );
 

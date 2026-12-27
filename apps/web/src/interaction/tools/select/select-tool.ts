@@ -27,7 +27,8 @@ import { OffsetMode } from './wall-modes.ts';
 import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder } from './slab-modes.ts';
 import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
-import { holdSelected } from './hold-selected.ts';
+import { HoldSelectedMode, holdSelected } from './hold-selected.ts';
+import { closeLevel, levelPress, nudgeLevel, withOpenLevel } from './level-ops.ts';
 import { draftDimEdit, openDimMenu, openDimValueEdit } from '../draft-edit/dim-edit.ts';
 import {
   faceOverlay,
@@ -63,6 +64,11 @@ export class SelectTool implements Tool {
   private petOnClick: (() => void) | null = null;
   /** Spustí krok nástroje i z info boxu (navázat hranu desky na stěnu). */
   readonly setMode = (m: Mode | null) => (this.mode = m);
+
+  /** Rozdělaný krok nástroje (panel podle něj zvýrazní dlaždici). */
+  get running(): Mode | null {
+    return this.mode?.active ? this.mode : null;
+  }
 
   constructor(private readonly s: Session) {
     this.cycle = new PickCycle(s);
@@ -105,6 +111,7 @@ export class SelectTool implements Tool {
     };
     if (!p.shift && this.faceOfSelected(p, onFace)) return;
     if (hit) return this.onHit(hit, p);
+    if (this.pressLevel(p)) return;
     if (hold && (this.mode = holdSelected(this.s, p, (up) => this.clickAt(p, up)))) return;
     if (this.pressMark(p, 'electro', electroUnder) || this.pressMark(p, 'drain', drainUnder)) return;
     const op = openingUnder(this.s, p);
@@ -127,6 +134,15 @@ export class SelectTool implements Tool {
     }
     if (this.pressSlab(p)) return;
     this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl));
+  }
+
+  /** Plocha vybraného podhledu: klik otevře úroveň, tah posune otevřenou, jinak táhne rámeček výběru. */
+  private pressLevel(p: PointerInfo): boolean {
+    const level = levelPress(this.s, p, () => allUnder(this.s, p));
+    if (!level) return false;
+    const drag = level.drag ?? new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl));
+    this.mode = new HoldSelectedMode(p, drag, level.click);
+    return true;
   }
 
   /** Značka elektra leží nad stěnou, vpusť nad deskou (malý cíl) – zkouší se před otvorem a stěnou (E2a). */
@@ -255,6 +271,10 @@ export class SelectTool implements Tool {
 
   /** Dvojklik na značku řezu otevře řez (Revit), na střechu / trám krovu okno nastavení krovu. */
   dblclick(p: PointerInfo) {
+    if (this.mode?.active && this.mode.dblclick) {
+      this.mode.dblclick();
+      return this.cleanup();
+    }
     // Kóta 2D: pole s číslem u textu, Enter = Hodnota kóty (standard ručního kreslení 2.21).
     const dim = draftDimEdit(this.s, this.hover);
     const toScreen = (q: Vec2) => this.s.viewport.toScreen(q);
@@ -277,6 +297,7 @@ export class SelectTool implements Tool {
     if (this.mode?.active && k.key === 'Delete') this.escape();
     const s = this.s;
     if (k.key === 'Tab') return this.cycle.next(k.shift);
+    if (nudgeLevel(s, k)) return true;
     if ((k.key === 'Delete' || k.key === 'Backspace') && deleteFloorPick(s)) return true;
     if (k.key === ' ' && s.selection.walls.length) {
       s.run('wall.flipSide', { wallIds: s.selection.walls });
@@ -293,6 +314,7 @@ export class SelectTool implements Tool {
       this.s.pet = null;
       return true;
     }
+    if (closeLevel(this.s)) return true;
     if (!this.s.selection.empty) {
       this.s.selection.clear();
       return true;
@@ -306,7 +328,7 @@ export class SelectTool implements Tool {
     const lit = this.mark && !this.cycle.tabbed ? [this.mark] : this.cycle.highlighted;
     const hover = lit.length ? lit : this.hover ? [this.hover] : [];
     const o = withGroupOrigin(this.s, { ...faceOverlay(this.s), ...(hover.length && { hover }) });
-    return withSectionMarks(this.s, withTileOrigin(this.s, o));
+    return withSectionMarks(this.s, withTileOrigin(this.s, withOpenLevel(this.s, o)));
   }
 
   tracker(): readonly TrackerField[] | null {

@@ -22,4 +22,20 @@ describe(`${P}: podhled v IFC`, () => {
     expect(covering[0]).toContain("'PO3'");
     expect(rows(text, 'IFCCOVERINGTYPE').filter((l) => l.includes('.CEILING.'))).toHaveLength(1);
   });
+
+  it('navrh-podhledy P3: úrovně a čela jsou v tělese téhož podhledu', () => {
+    const { f, add } = flat();
+    const ceilingId = add({ clearHeight: 2650 });
+    const solids = () => rows(exportIfcReport(f.model).text, 'IFCEXTRUDEDAREASOLID').length;
+    const before = solids();
+    f.run('ceiling.addLevel', {
+      ...{ ceilingId, kind: 'island', clearHeight: 2400 },
+      ...{ center: { x: 1900, y: 2300 }, width: 1800, depth: 900 },
+    });
+    // Navíc deska ostrůvku, prstenec jeho čel a nižší část místnosti pod ním.
+    expect(solids()).toBe(before + 3);
+    const { text, skipped } = exportIfcReport(f.model);
+    expect(skipped).toEqual([]);
+    expect(rows(text, 'IFCCOVERING').filter((l) => l.includes('.CEILING.'))).toHaveLength(1);
+  });
 });

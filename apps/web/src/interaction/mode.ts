@@ -10,6 +10,8 @@ export interface Mode {
   /** Klik během režimu; true = zpracováno. */
   down(p: PointerInfo): boolean;
   key?(k: KeyInfo): boolean;
+  /** Dvojklik během režimu (konec kresleného obrysu). */
+  dblclick?(): void;
   escape(): void;
   overlay(): Overlay;
   tracker?(): readonly TrackerField[] | null;

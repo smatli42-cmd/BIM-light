@@ -3,6 +3,7 @@
 import { ceilingOutlines, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { SlabGripView } from '../../hits.ts';
+import { levelGripViews } from './level-ops.ts';
 
 const ownPoints = (m: Model, id: Id): readonly Vec2[] => {
   const o = m.ceilings[id]?.outline;
@@ -38,10 +39,12 @@ function isCorner(o: readonly Vec2[], i: number): boolean {
   return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > (CORNER * Math.PI) / 180;
 }
 
-/** Rohy vlastního obrysu jediného vybraného podhledu; null = podhled vybraný není. */
+/** Rohy otevřené úrovně, jinak vlastního obrysu jediného vybraného podhledu; null = podhled vybraný není. */
 export function ceilingGripViews(s: Session): SlabGripView[] | null {
   const id = s.selection.sole('ceilingIds');
   if (!id) return null;
+  const level = levelGripViews(s, isCorner);
+  if (level) return level;
   const o = ownPoints(s.model, id);
   return o.flatMap((q, index) =>
     isCorner(o, index)

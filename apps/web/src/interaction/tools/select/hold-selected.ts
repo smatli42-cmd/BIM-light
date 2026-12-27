@@ -3,7 +3,7 @@
 import { findBeam, findRoof, findSlab, findWall, type Id } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
-import type { Overlay, PointerInfo } from '../../types.ts';
+import type { KeyInfo, Overlay, PointerInfo } from '../../types.ts';
 import { BeamMoveMode } from './beam-modes.ts';
 import { PressWallMode } from './drag-modes.ts';
 import { PressOpeningMode } from './opening-modes.ts';
@@ -34,7 +34,7 @@ function dragMode(s: Session, id: Id, p: PointerInfo): Mode | null {
 }
 
 /** Drží stisk nad vybraným prvkem: tah posune jeho, puštění bez tahu provede obyčejný klik. */
-class HoldSelectedMode implements Mode {
+export class HoldSelectedMode implements Mode {
   active = true;
   private dragging = false;
 
@@ -62,6 +62,13 @@ class HoldSelectedMode implements Mode {
 
   down() {
     return false;
+  }
+
+  /** Při tahu jde psát číslo, když ho režim bere. */
+  key(k: KeyInfo): boolean {
+    if (!this.dragging || !this.drag.key?.(k)) return false;
+    this.active = this.drag.active;
+    return true;
   }
 
   escape() {

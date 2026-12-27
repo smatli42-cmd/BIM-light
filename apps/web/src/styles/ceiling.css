@@ -11,6 +11,9 @@
 .cl-pic .t-c {
   fill: color-mix(in srgb, var(--ink) 15%, var(--paper));
 }
+.cl-pic .t-ct {
+  fill: color-mix(in srgb, var(--ink) 40%, var(--paper));
+}
 .cl-pic .u-a {
   fill: color-mix(in srgb, var(--accent) 3%, var(--paper));
 }
@@ -18,7 +21,7 @@
   stroke: var(--ds);
   stroke-width: 0.8;
 }
-.cl-pic .tn:not(.t-u, .t-c) {
+.cl-pic .tn:not(.t-u, .t-c, .t-ct) {
   fill: none;
 }
 .cl-pic .d-zav {
@@ -154,4 +157,12 @@
   display: block;
   color: var(--muted);
   font-size: var(--fs-xs);
+}
+
+/* Hrana mezi výškami je jen údaj, stránku dostane s tvary hran (P4). */
+.cab-r7-panel .cl-hrana {
+  grid-template-columns: 4.2rem 1fr;
+}
+.cab-r7-panel .cl-hrana:hover {
+  background: none;
 }

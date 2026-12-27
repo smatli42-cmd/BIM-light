@@ -62,4 +62,42 @@ describe('AI scénář: podhledy', () => {
     ai.call('ceiling.delete', { ceilingIds: [id] });
     expect(heights()).toEqual(before);
   });
+
+  it('navrh-podhledy P3: úrovně, čela, posun ostrůvku a kontrola podílu jen příkazy', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 7800, y: 5600 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 3000, y: 2500 } });
+    const [ceilingId] = ai.call<string[]>('ceiling.create', { roomId, clearHeight: 2550 });
+    interface Detail {
+      levelList: { id: string; name: string; clearHeight: number; area: number }[];
+      edges: { lower: { name: string }; length: number }[];
+    }
+    const get = () => ai.call<Detail>('ceiling.get', { ceilingId });
+    const names = () => get().levelList.map((l) => l.name);
+    expect(names()).toEqual(['Základní']);
+
+    ai.call('ceiling.addLevel', { ceilingId, kind: 'band', width: 500 });
+    const at = { center: { x: 3000, y: 2500 }, width: 1800, depth: 900 };
+    const [levelId] = ai.call<string[]>('ceiling.addLevel', {
+      ...{ ceilingId, kind: 'island', name: 'Nad stolem', clearHeight: 2350 },
+      ...at,
+    });
+    expect(names()).toEqual(['Základní', 'Pás po obvodu', 'Nad stolem']);
+    // Čela vznikla sama: ostrůvek má po celém obvodu 5,4 m.
+    const around = () => get().edges.filter((e) => e.lower.name === 'Nad stolem');
+    expect(around().reduce((a, e) => a + e.length, 0)).toBeCloseTo(5400, 0);
+
+    ai.call('ceiling.moveLevel', { ceilingId, levelId, vector: { x: 500, y: 0 } });
+    ai.call('ceiling.updateLevel', { ceilingId, levelId, width: 2000, clearHeight: 2400 });
+    expect(must(get().levelList[2])).toMatchObject({ clearHeight: 2400, area: 1.8 });
+    expect(ai.call<{ kind: string }[]>('ceiling.check')).toEqual([]);
+
+    // Celá základní plocha pod 2 500 mm: víc než polovina místnosti.
+    ai.call('ceiling.updateLevel', { ceilingId, levelId: 'base', clearHeight: 2450 });
+    expect(ai.call<{ kind: string }[]>('ceiling.check').map((i) => i.kind)).toContain('low');
+
+    ai.call('ceiling.deleteLevel', { ceilingId, levelId });
+    expect(around()).toEqual([]);
+  });
 });

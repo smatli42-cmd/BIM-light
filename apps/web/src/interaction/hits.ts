@@ -70,7 +70,8 @@ type SlabGripKind =
   | 'cabinet'
   | 'sharedEnd'
   | 'footing'
-  | 'ceiling';
+  | 'ceiling'
+  | 'ceilingLevel';
 
 /** Uzel obrysu jediné vybrané desky (D2), otvoru v desce (D3), střechy, nebo konec osy trámu (S4a). */
 export interface SlabGripView {
