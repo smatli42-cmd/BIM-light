@@ -1,6 +1,6 @@
 // Kóty a vyrovnání stěny společné pro info box a pravé tlačítko (kontrola-menu 3): jen volby, které na stěnu
 // jdou – kóta celé stěny u kolmých konců, vyrovnání a kóty poloměru a tětivy u obloukové stěny.
-import { findWall, type Id } from '@bim-light/core';
+import { allWalls, findWall, type Id } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
 import type { MenuItem } from '../../../session/ui-state.ts';
 
@@ -19,6 +19,16 @@ export function wholeWallItems(s: Session, wallId: Id): WallItem[] {
     ...item('dim', 'Okótovat celou stěnu', false),
     ...item('dim-walls', 'Okótovat celou stěnu se všemi stěnami', true),
   ];
+}
+
+/** Vybere na podlaží všechny stěny téhož typu. */
+export function selectSameType(s: Session, wallId: Id) {
+  const type = findWall(s.model, wallId)?.typeId;
+  const same = allWalls(s.model).filter((w) => w.typeId === type && w.storeyId === s.storeyId);
+  s.selection.only(
+    'wallIds',
+    same.map((w) => w.id),
+  );
 }
 
 const isArc = (s: Session, id: Id) => {

@@ -3,6 +3,7 @@
 import { NewWallHeight } from './NewWallHeight.tsx';
 import { bandThickness, parseNumber, type Wall, type WallType } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { selectSameType } from '../../interaction/tools/select/wall-items.ts';
 import type { Session } from '../../session/session.ts';
 import { LayerMaterials } from '../LayerMaterials.tsx';
 import { TypeSelect } from '../WallFields.tsx';
@@ -166,6 +167,15 @@ export function SelectedWallsInfo({ s, walls }: { s: Session; walls: Wall[] }) {
         testid="sel-type"
         onPick={(typeId) => s.run('wall.setType', { wallIds: ids, typeId })}
       />
+      {!mixed && (
+        <button
+          data-testid="wall-same-type"
+          title="Vybere na podlaží všechny stěny tohoto typu"
+          onClick={() => (selectSameType(s, first.id), s.changed())}
+        >
+          Vybrat stejný typ
+        </button>
+      )}
       {tab === 'type' && type && !mixed && (
         <>
           <TypePropsSection s={s} type={type} />

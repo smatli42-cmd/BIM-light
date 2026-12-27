@@ -13,6 +13,8 @@ installPanelDom();
 const { SheetTree } = await import('../sheet/SheetTree.tsx');
 const { ContentLists } = await import('../content-list/ContentLists.tsx');
 const { SelectedDimItems, WallDimSection } = await import('./DimItems.tsx');
+const { RoomLeaderFields } = await import('./RoomLeaderFields.tsx');
+const { SelectedWallsInfo } = await import('./WallInfo.tsx');
 const { SlabEdgeFields } = await import('./SlabEdgeFields.tsx');
 const { WallHeightFields } = await import('../WallHeightFields.tsx');
 const { NewPanel } = await import('../window-panel/NewPanel.tsx');
@@ -287,5 +289,40 @@ describe(`${T}: hrana desky a nové okno`, () => {
     expect(windowUi(s).mirror).toBe(true);
     s.tool.key?.({ key: ' ', shift: false, ctrl: false, alt: false });
     expect(windowUi(s).mirror).toBe(false);
+  });
+
+  it(`${T}: Vybrat stejný typ i tlačítkem v panelu stěny; jiný typ zůstane nevybraný`, () => {
+    const s = new Session();
+    const a = wall(s, [0, 0], [3000, 0]);
+    const b = wall(s, [0, 5000], [3000, 5000]);
+    s.wallTypeId = must(Object.keys(s.model.wallTypes).find((t) => t !== s.wallTypeId));
+    wall(s, [0, 9000], [3000, 9000]);
+    s.selection.only('wallIds', [a]);
+    const p = panel(() => <SelectedWallsInfo s={s} walls={[must(findWall(s.model, a))]} />);
+    p.click('wall-same-type');
+    expect([...s.selection.walls].sort()).toEqual([a, b].sort());
+  });
+
+  it(`${T}: jeden z více lomů odkazové čáry místnosti odebere tlačítko; jediný lom má Rovnou čáru`, () => {
+    const s = new Session();
+    [0, 1, 2, 3].forEach((i) => {
+      const c: [number, number][] = [
+        [0, 0],
+        [4000, 0],
+        [4000, 3000],
+        [0, 3000],
+      ];
+      wall(s, must(c[i]), must(c[(i + 1) % 4]));
+    });
+    const id = make(s, 'room.create', { storeyId: s.storeyId, point: pt(2000, 1500) });
+    const elbows = [pt(5000, 1000), pt(5500, 2500)];
+    s.run('room.setTagLeader', { roomIds: [id], on: true, elbows });
+    const room = () => must(s.model.rooms[id]);
+    const p = panel(() => <RoomLeaderFields s={s} r={room()} />);
+    expect(p.show()).toContain('room-leader-elbow-1');
+    p.click('room-leader-elbow-0');
+    expect(room().tagLeader?.elbows).toEqual([pt(5500, 2500)]);
+    expect(p.show()).not.toContain('room-leader-elbow-0');
+    expect(p.show()).toContain('room-leader-straight');
   });
 });

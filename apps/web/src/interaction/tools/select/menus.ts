@@ -1,9 +1,7 @@
 // Nabídky na pravé tlačítko (katalog kreslení 5 [R]; pravidla-interakce: kóty 6, Výběr).
 import {
-  allWalls,
   connectionsOf,
   endToType,
-  findWall,
   openingsTitle,
   type Id,
   type PathEnd,
@@ -21,7 +19,7 @@ import { editText } from '../../value-edit.ts';
 import { AddPointMode, OffsetMode } from './wall-modes.ts';
 import { tempItems } from './temp-menu.ts';
 import { dimItems } from './dim-items.ts';
-import { arcDimItems, straightenItems, wholeWallItems } from './wall-items.ts';
+import { arcDimItems, selectSameType, straightenItems, wholeWallItems } from './wall-items.ts';
 
 export { tempMenu } from './temp-menu.ts';
 
@@ -92,15 +90,7 @@ export function wallMenu(s: Session, wallId: Id, at: Vec2) {
   open(s, n > 1 ? `Stěna (${n} vybraných)` : 'Stěna', at, [
     {
       label: 'Vybrat stejný typ',
-      action: () => {
-        const type = findWall(s.model, wallId)?.typeId;
-        s.selection.only(
-          'wallIds',
-          allWalls(s.model)
-            .filter((w) => w.typeId === type && w.storeyId === s.storeyId)
-            .map((w) => w.id),
-        );
-      },
+      action: () => selectSameType(s, wallId),
     },
     cmd('Přesunout (M)', 'move'),
     cmd('Kopírovat (K)', 'copy'),

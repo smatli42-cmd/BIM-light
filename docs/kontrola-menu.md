@@ -78,6 +78,9 @@ Nabídky na pravé tlačítko byly stejné už před 17. 12., předělání je n
 | ✔ Oblouková stěna: vyrovnat, kóta poloměru a tětivy | jen pravé tlačítko na stěně | info box obloukové stěny |
 | ✔ Hrana desky: vazba na jinou čáru stěny, odsazení | jen pravé tlačítko na hraně (odpojit a obnovit jde i klikem na značku) | info box desky |
 | ✔ Zrcadlit nové okno a dveře | slovo „mezerník“ v poznámce panelu; dřív zaškrtávátko | tlačítko s ikonou v panelu |
+| ✔ Stěna: vybrat stejný typ (27. 12.) | jen pravé tlačítko na stěně | info box stěny pod typem |
+| ✔ Kóta v řezu a pohledu: číslo doprostřed (27. 12.) | jen pravé tlačítko na kótě | info box kóty v řezu |
+| ✔ Odkazová čára místnosti: odebrat jeden z lomů (27. 12.) | pravé tlačítko na lomu nebo Delete při tažení | info box místnosti |
 | Mřížka, vodítka, krok úhlu | uvnitř *Přichytávání ▾* | stačí v nápovědě; je to schválená podoba |
 | Kóty 2D, další tvary 2D | šipka u ikony v paletě | stačí bublina; schválená podoba |
 | Knihovna nábytku, založit pasy pod stěnami | šipka nebo ikona bez popisku v paletě | nábytek řeší nové menu |

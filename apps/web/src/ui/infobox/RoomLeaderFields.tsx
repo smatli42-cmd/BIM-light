@@ -5,7 +5,13 @@ import type { Session } from '../../session/session.ts';
 
 const MARKS: Record<LeaderEndMark, string> = { dot: 'Tečka', arrow: 'Šipka', none: 'Bez zakončení' };
 
-function LeaderButtons({ l, set }: { l: RoomTagLeader; set: (p: Record<string, unknown>) => void }) {
+interface ButtonsProps {
+  l: RoomTagLeader;
+  set: (p: Record<string, unknown>) => void;
+  remove: (index: number) => void;
+}
+
+function LeaderButtons({ l, set, remove }: ButtonsProps) {
   return (
     <div class="row-buttons">
       {l.elbows.length > 0 && (
@@ -13,6 +19,13 @@ function LeaderButtons({ l, set }: { l: RoomTagLeader; set: (p: Record<string, u
           Rovná čára (bez lomů)
         </button>
       )}
+      {/* Jediný lom odebere už Rovná čára; víc lomů je číslovaných od razítka. */}
+      {l.elbows.length > 1 &&
+        l.elbows.map((_, i) => (
+          <button key={i} data-testid={`room-leader-elbow-${i}`} onClick={() => remove(i)}>
+            Odebrat {i + 1}. lom
+          </button>
+        ))}
       {l.end && (
         <button data-testid="room-leader-attach" onClick={() => set({ end: null })}>
           Konec do bodu místnosti
@@ -56,9 +69,14 @@ export function RoomLeaderFields({ s, r }: { s: Session; r: Room }) {
             </select>
           </label>
           <p class="muted">
-            Táhni čtvereček (konec, lom); kolečko v půlce úseku přidá lom, pravý klik na lom ho odebere.
+            Táhni čtvereček (konec, lom); kolečko v půlce úseku přidá lom, odebereš ho tlačítkem tady nebo
+            pravým klikem.
           </p>
-          <LeaderButtons l={l} set={set} />
+          <LeaderButtons
+            l={l}
+            set={set}
+            remove={(index) => s.run('room.removeTagLeaderElbow', { roomId: r.id, index })}
+          />
         </>
       )}
     </div>
