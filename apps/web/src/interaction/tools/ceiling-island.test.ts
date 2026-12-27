@@ -93,6 +93,17 @@ describe(P, () => {
     expect([u.list().length, u.s.toasts.at(-1)?.text]).toEqual([0, expect.stringContaining('není místnost')]);
   });
 
+  it(`kontrola rozdílu 27. 12. 2026 / ostrůvek: ukazuje se i položí odsunutý od stěny, i s Alt`, () => {
+    const t = setup();
+    choosePreset(t.s, { key: 'ledIsland' });
+    t.go('move', 700, 2500);
+    const ghost = t.s.tool.overlay?.().ghosts?.[0] ?? [];
+    expect(Math.min(...ghost.map((p) => p.x))).toBeGreaterThanOrEqual(-0.5);
+    t.click(700, 2500);
+    const o = t.list()[0]!.ceiling.outline;
+    expect(o.kind === 'own' && Math.min(...o.points.map((p) => p.x))).toBeGreaterThanOrEqual(-0.5);
+  });
+
   it(`${P}: míra mimo meze se do předlohy nezapíše a program řekne meze`, () => {
     const { s } = setup();
     expect(setNewIsland(s, { gap: 5 })).toBe(false);

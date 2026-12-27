@@ -6,13 +6,9 @@ import type { Model } from '../model/types.ts';
 import type { CeilingEdgeType } from './edge-types.ts';
 import { ceilingRuns } from './edges.ts';
 import { ringBox } from './edge-carry.ts';
-import type { PlanePolygon } from '../covering/polygon.ts';
-import { boxOf, boxPoints, wallsAround, type LevelBox } from './level-box.ts';
-import { moved } from './level-snap.ts';
-import { levelAt } from './pick.ts';
+import { boxOf, boxPoints, type LevelBox } from './level-box.ts';
 import { hasArcs } from './ring.ts';
-import { insidePolys } from './segments.ts';
-import { solvedCeilings, type CeilingSolved } from './solve.ts';
+import type { CeilingSolved } from './solve.ts';
 import { BASE_LEVEL, type CeilingRing } from './types.ts';
 
 /** Míry ostrůvku (mm) tak, jak jsou v náčrtu. */
@@ -68,14 +64,6 @@ export function islandProblem(z: IslandSizes): string | null {
   return null;
 }
 
-/** Obdélník posunutý tak, aby nevlezl do stěny; větší než místnost zůstane, kde je. */
-export function keptInside(plan: readonly PlanePolygon[], b: LevelBox): LevelBox {
-  const w = wallsAround(plan, b);
-  const by = (lo: number, hi: number, min: number, max: number) =>
-    hi - lo > max - min ? 0 : lo < min ? min - lo : hi > max ? max - hi : 0;
-  return moved(b, { x: by(b.x0, b.x1, w.x0, w.x1), y: by(b.y0, b.y1, w.y0, w.y1) });
-}
-
 export interface Island extends IslandSizes {
   readonly ceilingId: Id;
   readonly levelId: Id;
@@ -126,13 +114,4 @@ export function islandOf(m: Model, s: CeilingSolved, levelId: Id): Island | null
     inset,
     radius: ring.radius ?? 0,
   };
-}
-
-/** Podhled nad bodem, do kterého se ostrůvek zavěsí, a úroveň, která tam je; null = holý strop. */
-export function islandHost(m: Model, storeyId: Id, at: Vec2): { solved: CeilingSolved; levelId: Id } | null {
-  const here = solvedCeilings(m)
-    .filter((s) => s.ceiling.storeyId === storeyId && insidePolys(at, s.plan))
-    .sort((a, b) => a.bottom - b.bottom)[0];
-  const levelId = here && levelAt(here, at);
-  return here && levelId ? { solved: here, levelId } : null;
 }

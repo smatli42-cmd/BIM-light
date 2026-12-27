@@ -3,8 +3,8 @@
 import {
   boxPoints,
   islandHost,
+  keptInside,
   rectTrackerPoint,
-  roomPolys,
   snapLevelBox,
   tablesIn,
   type Id,
@@ -46,13 +46,13 @@ export class IslandPlacer {
     this.box = null;
     const room = roomId && s.model.rooms[roomId];
     if (!room) return;
-    const plan = islandHost(s.model, room.storeyId, p.world)?.solved.plan ?? roomPolys(s.model, room);
+    const { plan } = islandHost(s.model, room.storeyId, p.world, room);
     if (!plan.length) return;
     const { width: w, depth: d } = this.size;
     const { x, y } = p.world;
     const box = { x0: x - w / 2, y0: y - d / 2, x1: x + w / 2, y1: y + d / 2 };
     if (!p.alt) this.snapped = snapLevelBox({ plan }, tablesIn(s.model, room.storeyId, plan), box);
-    this.box = this.snapped?.box ?? box;
+    this.box = keptInside(plan, this.snapped?.box ?? box);
   }
 
   place() {

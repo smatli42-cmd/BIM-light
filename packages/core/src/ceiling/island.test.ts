@@ -9,6 +9,10 @@ import { ISLAND_DEFAULTS } from './island.ts';
 import { ceilingIssues } from './check.ts';
 import { ceilingSummary } from './summary.ts';
 import { box, flat } from './testing.ts';
+import { roomPolys, solvedCeiling } from './solve.ts';
+import { intersectPolys, polygonsArea } from '../covering/polygon.ts';
+import type { Room } from '../room/types.ts';
+import { fixture, room } from '../testing/fixture.ts';
 
 const P = 'náčrt ostrůvku 27. 12. 2026';
 type Flat = ReturnType<typeof flat>;
@@ -150,5 +154,96 @@ describe('návrh podhledů / úroveň Základní s vlastním obrysem', () => {
     t.f.run('ceiling.setEdge', { ceilingId: plain, a: 'base', b: 'free', edge: 'led' });
     const kinds = Object.values(t.f.model.ceilingEdgeTypes).map((x) => x.strip);
     expect(kinds).toEqual(['shelf', 'lip']);
+  });
+});
+
+describe('kontrola rozdílu 27. 12. 2026 / položení ostrůvku', () => {
+  const K = 'kontrola rozdílu 27. 12. 2026';
+  const xs = (t: Flat, id: Id) => (t.ceiling(id).plan[0]?.outer ?? []).map((p) => p.x);
+
+  it(`${K}: ostrůvek zasahující pod nižší pás visí od něj, mezera drží při položení, změně šířky i po tahu`, () => {
+    const t = flat();
+    const ceilingId = t.add({ clearHeight: 2650 });
+    const band = { ceilingId, kind: 'band', width: 600, clearHeight: 2500 };
+    t.f.run('ceiling.addLevel', band);
+    const of = (id: Id) => sum(t, ceilingId).levels.find((l) => l.id === id);
+    const low = place(t, { center: vec(1500, 2500) });
+    expect([of(low)?.island?.gap, of(low)?.clearHeight]).toEqual([100, 2300]);
+    t.f.run('ceiling.deleteLevel', { ceilingId, levelId: low });
+    // Uprostřed visí od základní úrovně; roztažený pod pás klesne pod něj a mezeru drží.
+    const mid = place(t);
+    expect(of(mid)?.clearHeight).toBe(2450);
+    change(t, { ceilingId, levelId: mid, depth: 4600 });
+    expect([of(mid)?.island?.gap, of(mid)?.clearHeight]).toEqual([100, 2300]);
+    change(t, { ceilingId, levelId: mid, depth: 2000 });
+    expect([of(mid)?.island?.gap, of(mid)?.clearHeight]).toEqual([100, 2450]);
+    // Těsně podél pásu a po tahu myší pod pás jde měnit dál.
+    t.f.run('ceiling.updateLevel', { ceilingId, levelId: mid, left: 200 });
+    change(t, { ceilingId, levelId: mid, width: 1800 });
+    expect(of(mid)?.island).toMatchObject({ width: 1800, body: 100 });
+    expect(of(mid)?.island?.gap).toBeGreaterThanOrEqual(20);
+    change(t, { ceilingId, levelId: mid, center: vec(1600, 2500), gap: 100 });
+    expect(of(mid)?.island?.gap).toBe(100);
+  });
+
+  it(`${K}: klik u stěny ostrůvek odsune, do stěny nevleze`, () => {
+    const t = flat();
+    expect(Math.min(...xs(t, place(t, { center: vec(500, 2500) })))).toBeCloseTo(0, 3);
+    const u = flat();
+    const { storeyId } = u.f;
+    expect(
+      Math.max(...xs(u, u.f.run('ceiling.createIsland', { storeyId, center: vec(6900, 2500) })[0] as Id)),
+    ).toBeCloseTo(7200, 3);
+  });
+
+  it(`${K}: do ostrůvku, který tu je, se druhý nepoloží ani středem vedle něj; o kus dál ano`, () => {
+    const t = flat();
+    place(t, { center: vec(1500, 2500) });
+    expect(() => place(t, { center: vec(3000, 2500) })).toThrow(/už ostrůvek je/);
+    place(t, { center: vec(5000, 2500) });
+    expect(Object.keys(t.f.model.ceilings)).toHaveLength(2);
+  });
+
+  it(`${K}: na bouraný podhled se ostrůvek nezavěsí`, () => {
+    const t = flat();
+    const old = t.add({ clearHeight: 2500, status: 'demolished' });
+    const id = place(t);
+    expect(id in t.f.model.ceilings && id !== old).toBe(true);
+    expect(bare(t, id)?.gap).toBe(100);
+  });
+
+  it(`${K}: v místnosti do L leží ostrůvek bez zadaného místa uvnitř`, () => {
+    const f = fixture();
+    const pts = [vec(0, 0), vec(0, 8000), vec(2500, 8000), vec(2500, 2500), vec(8000, 2500), vec(8000, 0)];
+    const ids: string[] = [];
+    pts.forEach((a, i) => {
+      const connections = i ? [{ end: 'start', wallId: ids[i - 1], at: 'ATEND' }] : [];
+      if (i === pts.length - 1) connections.push({ end: 'end', wallId: ids[0], at: 'ATSTART' });
+      ids.push(f.line(a, pts[(i + 1) % pts.length] as typeof a, { connections }));
+    });
+    const [roomId] = f.run('room.create', { storeyId: f.storeyId, point: vec(1200, 1200) });
+    const [id] = f.run('ceiling.createIsland', { roomId, width: 1000, depth: 1000 });
+    const s = solvedCeiling(f.model, id as Id);
+    const own = f.model.rooms[roomId as Id] as Room;
+    expect(s && polygonsArea(intersectPolys(s.plan, roomPolys(f.model, own)))).toBeCloseTo(1e6, -1);
+  });
+
+  it(`${K}: v podkroví se ostrůvek pod hřeben vejde a drží výšku, do šikminy se nepoloží`, () => {
+    const f = fixture();
+    const walls = room(f, 5000, 6000);
+    const [roofId] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 45, refOffset: 1000 },
+      rect: { a: vec(-300, -300), b: vec(5300, 6300) },
+    });
+    f.run('wall.attachRoof', { wallIds: walls, roofId });
+    const [roomId] = f.run('room.create', {
+      ...{ storeyId: f.storeyId, point: vec(2500, 3000), top: { kind: 'height', value: 2600 } },
+    });
+    expect(() => f.run('ceiling.createIsland', { roomId, center: vec(1000, 3000) })).toThrow(/šikminy/);
+    const [id] = f.run('ceiling.createIsland', { roomId, width: 1000, depth: 1000 }) as [Id];
+    const low = () => solvedCeiling(f.model, id)?.bottom;
+    expect(low()).toBe(2400);
+    f.run('ceiling.updateIsland', { ceilingId: id, width: 1200 });
+    expect(low()).toBe(2400);
   });
 });

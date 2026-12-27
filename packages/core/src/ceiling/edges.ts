@@ -59,10 +59,14 @@ interface Around {
   readonly walls: readonly CeilingWallSide[];
 }
 
+const gone = (s: CeilingSolved) => s.ceiling.status === 'demolished';
+
 const around = (m: Model, s: CeilingSolved): Around => ({
   regions: solvedCeilings(m)
     .filter((x) => x.ceiling.storeyId === s.ceiling.storeyId)
     .filter((x) => x === s || x.ceiling.variant.kind === s.ceiling.variant.kind)
+    // Bouraný podhled s novým nesousedí, čelo nového jde kolem něj až ke stropu.
+    .filter((x) => gone(x) === gone(s))
     .flatMap((x) => x.regions.map((region) => ({ ceilingId: x.ceiling.id, region }))),
   rooms: s.room
     ? Object.values(m.rooms).flatMap((r) => (sharesSpace(s.ceiling, r) ? roomPolys(m, r) : []))

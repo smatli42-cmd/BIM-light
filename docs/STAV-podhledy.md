@@ -78,6 +78,8 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 - **Kreslení:** Šířka a Hloubka číslem u obdélníku 2D kresby, obrysu podhledu i u nové úrovně (`draft/draft-box.ts`); roh
   obdélníku nechá obdélník. Úroveň *Základní* s vlastním obrysem má rozměry a odstupy (`commands/ceiling/base-level.ts`).
 - **Míry hrany** jsou pod obrázky *Hrana dokola*. Nápověda začíná dvěma úlohami krok za krokem.
+- **Kontrola rozdílu (27. 12. 2026):** tři chyby a dvě rizika při položení (`ceiling/island-place.ts`,
+  `commands/ceiling/island-edge.ts`), opravené i s testy.
 - **Testy:** `ceiling/island.test.ts`, `ceiling-island.test.ts`, `strop-panel.test.tsx`, scénář AI a e2e.
 
 #### Maketa × program
@@ -202,3 +204,7 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
     Strana přisazená ke stěně krček ani pásek nemá.
 51. **Ostrůvek s LED, řez:** když řez podhledem ostrůvkem nevede, založí se při položení nový.
 52. **Míry tělesa** patří tvaru hrany. Má-li ho víc ostrůvků, změna čísel u jednoho mu dá vlastní tvar.
+53. **Ostrůvek pod víc výškami** visí od nejnižší úrovně, které se dotýká, ať se s ní neprotne. Po tahu myší výšku drží,
+    malou mezeru ohlásí *Kontrola*.
+54. **Ostrůvek s LED se nepoloží** přes jiný ostrůvek ani do šikminy a otvoru ve stropu; od stěny se odsune. Bouraný podhled
+    se jako strop nad ním nebere a novému podhledu nedělá souseda.
