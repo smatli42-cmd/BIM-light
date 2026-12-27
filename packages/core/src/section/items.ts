@@ -3,6 +3,7 @@
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import type { Stroke } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import { footingCut, footingProjection } from '../footing/section.ts';
 import { beamLook, layeredLook, type CutLook } from '../layered/look.ts';
@@ -31,6 +32,8 @@ export interface CutItem {
   readonly outline?: number;
   /** Čáry a šrafa z položek kresby (konstrukce, schodiště, zábradlí); chybí = z efektu (nábytek). */
   readonly look?: CutLook;
+  /** Nábytek: čára obrysu řezu z položky „Řez nábytkem tlustou čarou“ (stairs.ts); chybí = pero řezu. */
+  readonly cutLine?: Stroke;
   /** Trám, schodiště, zábradlí: položky kříže a vyčernění oceli (beam/section.ts, stair/section.ts). */
   readonly gx?: ElementGraphics;
 }

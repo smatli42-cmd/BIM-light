@@ -22,6 +22,7 @@ function scene(line: { start: ReturnType<typeof vec>; end: ReturnType<typeof vec
 }
 
 const SIDE = { start: vec(-1000, 1000), end: vec(-1000, -1000) };
+const INSIDE = { start: vec(200, 1500), end: vec(200, -1000) };
 const ACROSS = { start: vec(410, 1000), end: vec(410, -1000) };
 
 describe('STAV-interier 6 – skryté hrany nábytku', () => {
@@ -74,5 +75,30 @@ describe('STAV-interier 7 – řez nábytkem tlustou čarou', () => {
     f.run('display.setItems', { styleId, items: { 'cabinet.cutBold': { visible: false } } });
     const after = cutPens(f, sid, id);
     expect(Math.max(...after)).toBeLessThan(Math.max(...before));
+  });
+
+  it('STAV-interier 7: pero, typ čáry a barva položky platí pro obrys řezu skříně, pracovní desky i předmětu', () => {
+    const { f, id, sid } = scene(INSIDE, 'section');
+    f.run('worktop.create', { cabinetIds: [id] });
+    const [fridge] = f.run('item.place', { template: 'fridge', storeyId: f.storeyId, point: vec(200, 800) });
+    const styleId = f.model.sections[sid]!.styleId;
+    // Obrys desky je spojený s obrysem skříně pod ní do jedné čáry: desku pozná výška nad skříní (1500).
+    const strokes = (el: string) =>
+      drawSection(f.model, sid).primitives.flatMap((p) => {
+        if (p.kind !== 'line' || p.source.role !== 'obrys') return [];
+        const own = el === 'deska' ? p.source.elementId === id && p.points.some((q) => q.y > 1501) : false;
+        return own || p.source.elementId === el ? [p.stroke] : [];
+      });
+    const els = [id, 'deska', fridge as string];
+    const own = els.map((el) => strokes(el));
+    expect(own.map((st) => st.length > 0)).toEqual([true, true, true]);
+    const look = { pen: 7, lineType: 'dotted', color: '#123456' };
+    f.run('display.setItems', { styleId, items: { 'cabinet.cutBold': look } });
+    for (const el of els) for (const st of strokes(el)) expect(st).toEqual(look);
+    // Vypnuto = perem pohledu, u předmětu stejně jako u skříně.
+    f.run('display.setItems', { styleId, items: { 'cabinet.cutBold': { visible: false } } });
+    els.forEach((el, k) => {
+      for (const st of strokes(el)) expect(st.pen).toBeLessThan(own[k]![0]!.pen);
+    });
   });
 });

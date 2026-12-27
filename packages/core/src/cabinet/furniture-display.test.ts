@@ -49,7 +49,7 @@ describe(P, () => {
     }
   });
 
-  it(`${P} / pokyn uživatele 2026-12-12: řez ve stylu Nábytek – skříň černě, stavba šedě, kóty modře, automatické kóty skříně vypnuté, řez nábytkem tence`, () => {
+  it(`${P} / pokyn uživatele 2026-12-12: řez ve stylu Nábytek – skříň černě, stavba šedě, kóty modře, automatické kóty skříně vypnuté; 2026-12-27: řez nábytkem tlustě`, () => {
     const { f, cid, sid } = scene();
     const thick = drawSection(f.model, sid).primitives.filter(
       (p) => p.source.elementId === cid && p.source.role === 'obrys',
@@ -78,7 +78,10 @@ describe(P, () => {
     expect(dimLines.length).toBeGreaterThan(0);
     for (const p of dimLines) if (p.kind === 'line') expect(p.stroke.color).toBe(FURNITURE_COLORS.dimensions);
     const pen = (xs: typeof cut) => Math.max(...xs.map((p) => (p.kind === 'line' ? p.stroke.pen : 0)));
-    expect(pen(cut)).toBeLessThan(pen(thick));
+    // „Ano, tlustý“: obrys řezu stejným perem jako v Projektu, ne perem pohledu.
+    expect(pen(cut)).toBe(pen(thick));
+    const seen = ps.filter((p) => p.source.elementId === cid && p.source.role === 'pohledová hrana');
+    expect(pen(cut)).toBeGreaterThan(pen(seen));
   });
 
   it(`${P} / připomínka uživatele 2026-12-12 („text … je nastaveny jako sedy“): šedé pravidlo stavby nezasáhne text a popisku – barvu mají z grafiky kategorie nebo vlastní barvy`, () => {

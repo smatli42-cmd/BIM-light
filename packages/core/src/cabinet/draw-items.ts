@@ -251,8 +251,8 @@ export const CABINET_ITEMS = [
     group: GROUP,
     label: 'Řez nábytkem tlustou čarou',
     description:
-      'Řez (STAV-interier 7): obrys proříznutých dílců perem řezu. Vypnuto = perem pohledu, tence ' +
-      '(výkres kusu – pokyn uživatele 2026-12-12).',
+      'Řez: obrys proříznutých dílců skříní, pracovních desek a předmětů perem řezu, nebo vlastním perem, ' +
+      'typem čáry a barvou odsud. Vypnuto = tence perem pohledu.',
     views: ['section'],
     line: 'cut',
     defaults: IN('coarse', 'medium', 'fine'),

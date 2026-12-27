@@ -10,7 +10,7 @@ skupiny: []
 texty, popisky a výškové kóty patří tomu pohledu a skupině anotací stylu – v půdorysu se neukážou.
 
 **Sada Nábytek:** v přepínači stylů je styl *Nábytek* (1 : 25, jemná podrobnost, nábytek černě, stavba
-šedě, kóty modře, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tenkou čarou). Má vlastní skupinu anotací
+šedě, kóty modře, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tlustou čarou). Má vlastní skupinu anotací
 *Anotace nábytku*, takže kóty interiéru nepletou výkresy stavby.
 Značky řezů a pohledů jsou v Nábytku vidět (nový řez hned najdeš); v konkrétním pohledu je skryješ
 v panelu **Vrstvy** vypnutím skupiny *Řezy a pohledy*.
@@ -53,7 +53,8 @@ sám nástrojem Kóta. Zapnout je jde zaškrtnutím *Kóty skříní po dílcíc
 kót*; platí pro ruční kóty, kóty skříní po dílcích i kóty v editoru skříně a uloží se se stylem.
 
 **Položky stylu nábytku:** *Skryté hrany nábytku* (zapnout / vypnout, typ čáry, pero, barva – i v pohledu
-z boku) a *Řez nábytkem tlustou čarou* (vypnuto = řezané dílce stejně tence jako pohledové).
+z boku) a *Řez nábytkem tlustou čarou* (pero, typ čáry a barva obrysu řezaných skříní, pracovních desek a předmětů;
+vypnuto = stejně tence jako pohledové hrany). Ve všech sadách je zapnutá; starší projekt má v sadě Nábytek dál to, co má uložené.
 
 Ukázka: [Šatna – výkres interiéru](ukazka:interier).
 

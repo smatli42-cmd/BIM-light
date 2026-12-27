@@ -64,10 +64,9 @@ export const FURNITURE_STYLE: Style = {
   overrideCombinationId: F.combo,
   categoryGraphics: {},
   tileJoints: false,
-  // Řez nábytkem tence (pokyn uživatele 2026-12-12), skryté hrany jemně čárkovaně; automatické kóty skříní
-  // vypnuté jako všude („chci si to okotovat sam“, 2026-12-12).
+  // Řez nábytkem tlustě jako všude (uživatel 2026-12-27 „Ano, tlustý“, dřív tence): položka cabinet.cutBold tu
+  // není. Skryté hrany jemně čárkovaně; automatické kóty skříní vypnuté („chci si to okotovat sam“, 2026-12-12).
   items: {
-    'cabinet.cutBold': { visible: false },
     'cabinet.viewHidden': { visible: true, lineType: 'dashed-fine' },
     'room.stamp': { options: { fields: ['name'] } },
     ...BLUE_DIMENSIONS,

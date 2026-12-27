@@ -2,7 +2,7 @@
 // Řez: konstrukce proříznuté rovinou po vrstvách (výplň a šrafa materiálu, obrys perem řezu, hranice vrstev),
 // za rovinou do hloubky pohledu pohledové hrany perem pohledu se zakrytím. Pohled (fasáda): jen pohledové hrany.
 // Čáry a šrafu stěn, desek, střech a trámů dávají položky kresby (layered/look.ts, tovární hodnoty podle
-// podrobnosti), stejně schodiště a zábradlí (stair/solid-items.ts); nábytek zatím efekt a podrobnost (effectLook).
+// podrobnosti), stejně schodiště a zábradlí (stair/solid-items.ts); nábytek efekt a obrys položkou (stairs.ts).
 // Úrovně podlaží a výškové kóty. Barvy, pera, šrafy jen z funkce grafiky a materiálů.
 import { restyleSectionLines } from '../reveal/restyle.ts';
 import { revealLooks } from '../reveal/style.ts';
@@ -73,14 +73,15 @@ function lookup(model: Model, s: Section): DrawLookup {
   };
 }
 
-/** Čáry řezu z efektu prvku podle podrobnosti – druhy, které položky řezu ještě nemají (nábytek). */
-function effectLook(g: ResolvedEffect, detail: Detail): CutLook {
+/** Čáry řezu z efektu prvku podle podrobnosti – druhy bez vlastních položek; `own` = čára obrysu nábytku. */
+function effectLook(g: ResolvedEffect, detail: Detail, own?: Stroke): CutLook {
   const [layers, fine] = [detail !== 'coarse', detail === 'fine'];
   const line = (pen: Stroke['pen']): Stroke => ({ pen, color: g.lineColor, lineType: g.lineType });
+  const cut = own ?? line(g.cutPen);
   return {
-    outline: line(g.cutPen),
+    outline: cut,
     layer: layers ? line(g.layerPen) : null,
-    core: fine ? line(g.cutPen) : null,
+    core: fine ? cut : null,
     seam: null,
     hatch: layers,
     crossHatch: fine,
@@ -93,7 +94,7 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
   const lineItems: CutLineItem[] = [];
   const linePieces: CutLinePiece[] = [];
   items.forEach((it, item) => {
-    const cl = it.look ?? effectLook(it.g, detail);
+    const cl = it.look ?? effectLook(it.g, detail, it.cutLine);
     lineItems.push({ elementId: it.elementId, look: cl, hiddenCaps: [] });
     it.pieces.forEach((p, k) => {
       // Pás zateplení v ostění patří do své vrstvy: mezi nimi čára není.

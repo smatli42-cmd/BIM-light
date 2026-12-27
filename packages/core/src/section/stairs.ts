@@ -10,6 +10,7 @@ import { allRailings } from '../railing/geometry.ts';
 import { railingCut, railingProjection } from '../railing/section.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
+import type { Stroke } from '../drawing/primitives.ts';
 import type { CutLook } from '../layered/look.ts';
 import { stairFacts } from '../stair/draw-view.ts';
 import { allStairs } from '../stair/geometry.ts';
@@ -22,12 +23,13 @@ import type { SectionFrame } from './frame.ts';
 import type { Projected } from './projection.ts';
 import type { Section } from './types.ts';
 
-/** `look`, `gx` = čáry a položky schodiště a zábradlí; nábytek je zatím nemá (effectLook v draw.ts). */
+/** `look`, `gx` = čáry a položky schodiště a zábradlí; `cutLine` = čára obrysu řezaného nábytku. */
 interface Cut {
   elementId: string;
   g: ResolvedEffect;
   pieces: CutPiece[];
   look?: CutLook;
+  cutLine?: Stroke;
   gx?: ElementGraphics;
 }
 type Proj = Projected & { g: ElementGraphics; edge?: 'stair.view' | 'railing.view' };
@@ -47,23 +49,31 @@ function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
   }
 }
 
+/**
+ * Obrys řezaného nábytku (skříň, pracovní deska, předmět – STAV-interier 7) čárou položky „Řez nábytkem
+ * tlustou čarou“ (pero, typ čáry, barva); vypnutá položka = tence perem pohledu.
+ */
+function furnitureCutLine(g: ElementGraphics): Stroke {
+  const e = g.effect;
+  const thin = { pen: e.projectionPen, color: e.lineColor, lineType: e.lineType };
+  return g.item('cabinet.cutBold')?.stroke ?? thin;
+}
+
 function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
-  for (const { c, g } of sectionCabinets(model, s)) {
-    // Řez nábytkem tlustou čarou (STAV-interier 7): vypnutá položka = obrys řezu perem pohledu.
-    const eff = g.item('cabinet.cutBold') ? g.effect : { ...g.effect, cutPen: g.effect.projectionPen };
+  const add = (elementId: string, g: ElementGraphics, pieces: () => CutPiece[]) => {
     if (s.kind === 'section')
-      cut.push({ elementId: c.id, g: eff, pieces: cabinetSectionCut(model, c, f, s, g) });
+      cut.push({ elementId, g: g.effect, cutLine: furnitureCutLine(g), pieces: pieces() });
+  };
+  for (const { c, g } of sectionCabinets(model, s)) {
+    add(c.id, g, () => cabinetSectionCut(model, c, f, s, g));
     for (const p of cabinetSectionProjection(model, c, f, s, g)) proj.push({ ...p, g });
   }
   for (const { it, g } of sectionItems(model, s)) {
-    if (s.kind === 'section')
-      cut.push({ elementId: it.id, g: g.effect, pieces: itemSectionCut(model, it, f, s) });
+    add(it.id, g, () => itemSectionCut(model, it, f, s));
     for (const p of itemSectionProjection(model, it, f, s)) proj.push({ ...p, g });
   }
   for (const { w, g } of sectionWorktops(model, s)) {
-    const eff = g.item('cabinet.cutBold') ? g.effect : { ...g.effect, cutPen: g.effect.projectionPen };
-    if (s.kind === 'section')
-      cut.push({ elementId: w.id, g: eff, pieces: worktopSectionCut(model, w, f, s) });
+    add(w.id, g, () => worktopSectionCut(model, w, f, s));
     for (const p of worktopSectionProjection(model, w, f, s)) proj.push({ ...p, g });
   }
 }

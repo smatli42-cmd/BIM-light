@@ -32,12 +32,14 @@ Akceptační list:
    „Kóty a popisky – nábytek“ (nové anotace v ní), značky řezů vidět (připomínka uživatele 2026-12-12,
    v pohledu jdou skrýt v hladinách), výškové kóty Projektu skryté, kóty skříní
    zapnuté, stavba šedě (pravidlo grafiky), nábytek černě, kóty modře (barva kót stylu; pokyn uživatele
-   2026-12-12), řez nábytkem tence.
+   2026-12-12), řez nábytkem tlustě (změna 2026-12-27, uživatel „Ano, tlustý“; dřív tence).
 6. **Skryté hrany nábytku** (položka stylu, dřív *Dílce za dvířky*): dílce zakryté bližším dílcem
    (dvířky, bokem, zády) čárkovaně – i v pohledu z boku na skříň; zap/vyp, typ čáry (výchozí jemně
    čárkovaná), pero, barva.
 7. **Řez nábytkem tlustou čarou** (položka stylu): vypnutá = obrys řezaných dílců perem pohledu (tence);
-   výchozí zapnutá ve Studii a Projektu, vypnutá v Nábytku.
+   výchozí zapnutá ve Studii a Projektu, vypnutá v Nábytku. **Změna 2026-12-27** (uživatel „Ano, tlustý“):
+   zapnutá i v Nábytku; uložené projekty si nechají své nastavení. Pero, typ čáry a barva položky platí pro obrys
+   řezu skříní, pracovních desek i předmětů.
 
 ## Rozhodl Code (k potvrzení)
 
