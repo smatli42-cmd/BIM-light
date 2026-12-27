@@ -34,6 +34,10 @@ export type LevelRef =
    * (horní líc nosné konstrukce pod pochozí vrstvou, stair/levels.ts). Jde se schodištěm.
    */
   | { readonly kind: 'stair'; readonly stairId: Id; readonly zone: number; readonly rough?: boolean }
+  /** Podhled (P6): `level` = `floor` podlaha, `structure` strop, jinak spodní líc úrovně (`base` = základní). */
+  | { readonly kind: 'ceiling'; readonly ceilingId: Id; readonly level: string }
+  /** Detail kaslíku podhledu (řez s `ceilingDetail`): spodní líc, horní hrana lemu, vyšší strana. */
+  | { readonly kind: 'ceilingDetail'; readonly sectionId: Id; readonly at: 'low' | 'lip' | 'high' }
   /** Horní / spodní hrana dílce skříně (STAV-interier 1): jde se skříní, smazaný dílec kótu smaže. */
   | {
       readonly kind: 'board';

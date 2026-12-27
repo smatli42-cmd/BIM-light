@@ -236,4 +236,31 @@ describe('AI scénář: podhledy', () => {
     const row = island(ceilingId).find((l) => l.id === levelId);
     expect(row?.island).toEqual({ ...sketch, width: 1800, depth: 1000, inset: 150 });
   });
+
+  it('navrh-podhledy P6: výkres na list jedním příkazem, dotaz řekne, co na něm je, a kóta se přepíše', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 7800, y: 5600 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 3000, y: 2500 } });
+    const [ceilingId] = ai.call<string[]>('ceiling.create', { roomId, clearHeight: 2650 });
+    const [band] = ai.call<string[]>('ceiling.addLevel', { ceilingId, kind: 'band', width: 500 });
+    ai.call('ceiling.setEdge', { ceilingId, a: band, b: 'base', edge: 'led' });
+    interface Row {
+      viewId: string;
+      sheetId: string | null;
+      format: string;
+      details: { mark: string }[];
+      dims: { dimensionId: string; axis: string; value: number }[];
+      legend: string[];
+    }
+    const row = () => must(ai.call<Row[]>('ceiling.sheet', {})[0]);
+    expect(row().sheetId).toBeNull();
+    const [sheetId] = ai.call<string[]>('ceiling.createSheet', { viewId: row().viewId });
+    expect(row()).toMatchObject({ sheetId, details: [{ mark: 'D1' }] });
+    expect(row().format).toContain('A3');
+    expect(row().legend).toContain('LED pásek v kaslíku');
+    const first = must(row().dims.find((d) => d.axis === 'x' && d.value === 500));
+    ai.call('dimension.setValue', { dimensionId: first.dimensionId, value: 600 });
+    expect(row().dims.find((d) => d.dimensionId === first.dimensionId)?.value).toBe(600);
+  });
 });

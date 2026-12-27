@@ -1,7 +1,7 @@
 // Jde prvek v půdorysu vybrat? Jedna odpověď pro všechny druhy z registru (revize 34-2): tabulka základu 7
 // (`selectable`), prvek leží v pohledu, není skrytý a jeho vrstva (kategorie, u anotací skupina anotací) je
 // viditelná a nezamčená. Dřív funkce znala jen stěny, desky, střechy, trámy, místnosti, otvory a kóty.
-import { isFootingDimension } from '../dimension/types.ts';
+import { isCeilingDimension, isFootingDimension } from '../dimension/types.ts';
 import { isFootingLabel } from '../footing/label-place.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -46,6 +46,7 @@ export function inPlanView(model: Model, view: View, it: ModelItem): boolean {
   // Situace ukazuje stavbu jako jeden obrys: prvky se v ní nevybírají, parcely a čísla má vlastní výběr.
   if (view.kind === 'site') return false;
   if (it.kind === 'dimension' && isFootingDimension(it.record) !== (view.kind === 'foundation')) return false;
+  if (it.kind === 'dimension' && isCeilingDimension(it.record) && view.kind !== 'ceiling') return false;
   if (it.kind === 'footing' || view.kind === 'foundation') return inFoundationPlan(model, view, it);
   if (it.kind === 'draft' && isFootingLabel(it.record)) return false;
   if (view.kind === 'ceiling' && !ON_CEILING.has(it.kind)) return false;

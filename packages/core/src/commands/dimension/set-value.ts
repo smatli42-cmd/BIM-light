@@ -19,7 +19,8 @@ import type { Opening } from '../../opening/types.ts';
 import { assertOpenings } from '../opening/shared.ts';
 import { dimensionOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
-import { CommandFailure, defineCommand, fail } from '../types.ts';
+import { CommandFailure, defineCommand, fail, type CommandContext } from '../types.ts';
+import { setCeilingDim } from '../ceiling/dim-value.ts';
 import { arcScale } from '../../dimension/arc-dim.ts';
 import { curveWall } from '../wall/curve.ts';
 import { setWallLength } from '../wall/endpoint.ts';
@@ -87,10 +88,17 @@ function moveOpeningEdge(model: Model, d: LinearDimension, value: number, mover:
 }
 
 /** Kóta k hraně / rohu desky (D4): posune se celá deska (i s otvory jen v ní), nebo otvor v desce. */
-function moveOutline(model: Model, d: LinearDimension, value: number, mover: 0 | 1): Model {
+function moveOutline(
+  model: Model,
+  d: LinearDimension,
+  value: number,
+  mover: 0 | 1,
+  ctx: CommandContext,
+): Model {
   const ref = d.refs[mover];
   const other = d.refs[mover === 0 ? 1 : 0];
   if (!isOutlineRef(ref)) return fail('invalid', 'Odkaz není hrana desky');
+  if (ref.outline === 'ceiling') return setCeilingDim(model, d, value, mover, ctx);
   if (isOutlineRef(other) && other.ownerId === ref.ownerId)
     fail(
       'invalid',
@@ -131,14 +139,14 @@ function applyWallLength(model: Model, d: LengthDimension & { ref: FaceRef }, p:
   return setWallLength(model, { wallId: d.ref.wallId, end, length, face });
 }
 
-function applyValue(model: Model, d: Dimension, p: SetValueParams): Model {
+function applyValue(model: Model, d: Dimension, p: SetValueParams, ctx: CommandContext): Model {
   const current = measureDimension(model, d);
   const delta = p.value - current;
   if (d.kind === 'length') return applyLength(model, d, p);
   const mover = p.moveRef ?? d.ownerRef;
   if (d.kind === 'linear') {
     const ref = d.refs[mover];
-    if (isOutlineRef(ref)) return moveOutline(model, d, p.value, mover);
+    if (isOutlineRef(ref)) return moveOutline(model, d, p.value, mover, ctx);
     if (ref.openingId) return moveOpeningEdge(model, d, p.value, mover);
     const twin = d.refs[mover === 0 ? 1 : 0];
     const cap = ref.face;
@@ -180,9 +188,9 @@ export const dimensionSetValue = defineCommand<SetValueParams>({
     },
     ['dimensionId', 'value'],
   ),
-  run(model, p) {
+  run(model, p, ctx) {
     const d = dimensionOf(model, p.dimensionId);
-    const next = applyValue(model, d, p);
+    const next = applyValue(model, d, p, ctx);
     const updated = next.dimensions[d.id];
     return { model: updated?.locked ? putDimensions(next, [{ ...updated, value: p.value }]) : next };
   },

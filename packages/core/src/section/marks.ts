@@ -19,7 +19,7 @@ const seriesOf = (s: Pick<Section, 'kind' | 'purpose'>): string =>
 function usedInSeries(m: Model, kind: SectionKind, purpose: SectionPurpose, exceptId?: string): string[] {
   const series = seriesOf({ kind, purpose });
   return Object.values(m.sections)
-    .filter((s) => s.id !== exceptId && !s.piece && seriesOf(s) === series)
+    .filter((s) => s.id !== exceptId && !s.piece && !s.ceilingDetail && seriesOf(s) === series)
     .map((s) => s.mark);
 }
 

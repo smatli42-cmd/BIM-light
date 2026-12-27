@@ -12,12 +12,14 @@ import { cropToRange, horizontal, type CutPiece } from '../section/cut.ts';
 import { atFrame, lineIntervals, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section, SectionRange } from '../section/types.ts';
+import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { ceilingBoards } from './edge-bodies.ts';
 import { cutEdges, drawEdgeParts } from './edge-section.ts';
 import { bodiesInView } from './edge-view.ts';
 import { hangLevel } from './hang.ts';
 import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
+import { drawSheetParts, onCeilingSheet } from './sheet-parts.ts';
 import { mergedRegions, type CeilingRegion, type CeilingSolved } from './solve.ts';
 import type { CeilingGridKind } from './types.ts';
 
@@ -138,7 +140,7 @@ const clipToRange = (b: Vec2[], r: SectionRange): (readonly Vec2[])[] =>
   clipRect([{ outer: b, holes: [] }], rect(-1e7, r.bottom, 1e7, r.top)).map((p) => p.outer);
 
 /** Rámeček s výškou pod podhledem uprostřed každého kusu řezu (maketa); do úzkého se nevejde a vynechá se. */
-function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primitive[] {
+function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame, mask: boolean): Primitive[] {
   const stroke = x.g.item('ceiling.level')?.stroke;
   if (!stroke) return [];
   const heightMm = levelTextSize(m.display.paperSizes);
@@ -152,7 +154,15 @@ function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Prim
     const at = { x: (u0 + u1) / 2, y: r.bottom - h };
     if (s.range && (at.y - h / 2 < s.range.bottom || at.y + h / 2 > s.range.top)) return [];
     const box = rect(at.x - w / 2, at.y - h / 2, at.x + w / 2, at.y + h / 2);
+    const back = {
+      kind: 'fill' as const,
+      polygon: box,
+      color: MASK_COLOR,
+      transparency: 0,
+      source: { ...source, role: SYMBOL_MASK_ROLE },
+    };
     return [
+      ...(mask ? [back] : []),
       { kind: 'line', points: box, closed: true, stroke, source },
       { kind: 'text', at, text, heightMm, angle: 0, color: stroke.color, source },
     ];
@@ -165,7 +175,14 @@ export const drawSuspendedDetails = (
   s: Section,
   list: readonly ShownCeiling[],
   f: SectionFrame,
-): Primitive[] =>
-  s.kind === 'section'
-    ? list.flatMap((x) => [...drawGrid(m, s, x, f), ...drawEdgeParts(m, s, x, f), ...drawLevel(m, s, x, f)])
-    : [];
+): Primitive[] => {
+  if (s.kind !== 'section') return [];
+  const sheet = list.length > 0 && onCeilingSheet(m, s.id);
+  return list.flatMap((x) => [
+    ...(sheet ? drawSheetParts(m, s, x, f) : []),
+    ...drawGrid(m, s, x, f),
+    ...drawEdgeParts(m, s, x, f),
+    // Detail má míry v kótách, výšky úrovní patří řezu.
+    ...(s.ceilingDetail ? [] : drawLevel(m, s, x, f, sheet)),
+  ]);
+};

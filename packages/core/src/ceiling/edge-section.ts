@@ -16,7 +16,7 @@ import type { CeilingSolved } from './solve.ts';
 const BIG = 1e7;
 
 /** Průřez tělesa hrany rovinou řezu. */
-function sectionOf(x: CeilingFace, f: SectionFrame): PlanePolygon[] {
+export function sectionOf(x: CeilingFace, f: SectionFrame): PlanePolygon[] {
   if (!x.mesh)
     return lineIntervals(f, ringsOf(x.polygons)).map(([u0, u1]) => ({
       outer: rect(u0, x.z0, u1, x.z1),

@@ -26,12 +26,14 @@ import { SHEETS_SOURCE } from './source-sheets.ts';
 import { ELECTRO_LEGEND_SOURCE } from './source-electro-legend.ts';
 import { PLOTS_SOURCE } from './source-plots.ts';
 import { SITE_LEGEND_SOURCE } from './source-site-legend.ts';
+import { CEILING_LEGEND_SOURCE, CEILINGS_SOURCE } from './source-ceilings.ts';
 import { SITE_LIMITS_SOURCE } from './source-site-limits.ts';
 import { ROOF_LINES_SOURCE, ROOF_PLANES_SOURCE } from './source-roofs.ts';
 import { pictureLabel, pictureSettings } from './picture.ts';
 import {
   ELEMENT_CELL,
   RANK_CELL,
+  TOTAL_CELL,
   type CellValue,
   type ScheduleDef,
   type ScheduleRow,
@@ -65,6 +67,8 @@ export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourc
   'electro-legend': ELECTRO_LEGEND_SOURCE,
   plots: PLOTS_SOURCE,
   'site-legend': SITE_LEGEND_SOURCE,
+  ceilings: CEILINGS_SOURCE,
+  'ceiling-legend': CEILING_LEGEND_SOURCE,
   'site-limits': SITE_LIMITS_SOURCE,
 };
 
@@ -193,7 +197,13 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
       const label = def.groupBy.map((k) => String(g[0]?.[k] ?? '')).join(' · ');
       rows.push({ kind: 'group', cells: {}, label });
     }
-    rows.push(...g.map((r) => ({ kind: 'item' as const, cells: only(r, columns), ...pictureOf(r, on) })));
+    rows.push(
+      ...g.map((r) => ({
+        kind: r[TOTAL_CELL] ? ('total' as const) : ('item' as const),
+        cells: only(r, columns),
+        ...pictureOf(r, on),
+      })),
+    );
     if (def.groupBy.length && columns.some((c) => c.sum))
       rows.push({ kind: 'subtotal', cells: aggregate(g, columns, false), label: 'Mezisoučet' });
   }

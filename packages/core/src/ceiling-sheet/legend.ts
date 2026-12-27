@@ -1,0 +1,90 @@
+// Legenda výkresu podhledů (P6): řádky vznikají z toho, co pohled na strop právě kreslí – použité skladby a druhy čar. Co na
+// výkrese není, v legendě není.
+import { drawCeilingPlan } from '../ceiling/draw-plan.ts';
+import { hatchRole } from '../ceiling/hatch-role.ts';
+import type { CeilingGridKind, CeilingHanger, CeilingType } from '../ceiling/types.ts';
+import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import type { Model } from '../model/types.ts';
+import type { ScheduleDef } from '../schedule/types.ts';
+import type { View } from '../view/types.ts';
+import { sheetCeilings } from './plan-pairs.ts';
+
+/** Co čára v pohledu na strop znamená; pořadí je pořadí v legendě. */
+const LINES: readonly (readonly [role: string, label: string])[] = [
+  ['okraj podhledu', 'Změna výšky, viditelná hrana'],
+  ['rub kaslíku podhledu', 'Zadní čelo kaslíku'],
+  ['LED pásek podhledu', 'LED pásek v kaslíku'],
+  ['konec šikmého čela', 'Horní okraj šikmého čela'],
+  ['kolejnice záclony', 'Kolejnice záclony'],
+  ['záclona v kaslíku', 'Záclona'],
+  ['rastr podhledu', 'Spáry kazet a lamel'],
+];
+
+export interface CeilingLegendRow {
+  readonly label: string;
+  /** Čára, nebo šrafa skladby. */
+  readonly stroke?: Stroke;
+  /** Rámeček s výškou jako v pohledu. */
+  readonly tag?: { readonly text: string; readonly stroke: Stroke };
+  readonly hatch?: Extract<Primitive, { kind: 'hatch' }>;
+}
+
+export function ceilingLegendView(m: Model, def: Pick<ScheduleDef, 'filter'>): View | null {
+  const v = m.views[def.filter.viewId ?? ''];
+  return v?.kind === 'ceiling' ? v : null;
+}
+
+const HANGERS: Readonly<Record<CeilingHanger, string>> = {
+  direct: 'přímé závěsy',
+  nonius: 'noniusové závěsy',
+  wire: 'drátové závěsy',
+};
+const PROFILES: Readonly<Record<CeilingGridKind, string>> = {
+  single: 'CD profily',
+  double: 'křížový rošt z CD profilů',
+  timber: 'dřevěné latě',
+  span: 'samonosné profily',
+  tee: 'rošt T24',
+};
+
+/** Skladba slovy: desky, rošt s roztečí a závěsy. */
+function typeLabel(t: CeilingType): string {
+  const boards = t.layers.map((l) => `${l.name} ${String(l.thickness).replace('.', ',')} mm`);
+  const { kind, spacing, hanger } = t.grid;
+  return `${t.mark}  ${[...boards, `${PROFILES[kind]} po ${spacing} mm`, HANGERS[hanger]].join(', ')}`;
+}
+
+/** Rámeček s výškou: vzorem je první, který v pohledu je. */
+function tagRow(all: readonly Primitive[]): CeilingLegendRow[] {
+  const own = all.filter((p) => p.source.role === 'výška podhledu');
+  const text = own.find((p) => p.kind === 'text' && /^[+±−-]/.test(p.text));
+  const line = own.find((p) => p.kind === 'line');
+  return text?.kind === 'text' && line?.kind === 'line'
+    ? [{ label: 'Skladba a výška spodního líce', tag: { text: text.text, stroke: line.stroke } }]
+    : [];
+}
+
+export function ceilingLegend(m: Model, view: View): CeilingLegendRow[] {
+  const { under, over } = drawCeilingPlan(m, view);
+  const all = [...under, ...over];
+  const types = new Map<string, CeilingType>();
+  for (const s of sheetCeilings(m, view.storeyId))
+    for (const l of s.levels) if (l.plan.length) types.set(l.type.id, l.type);
+  const hatches = new Map(all.flatMap((p) => (p.kind === 'hatch' ? [[p.source.role, p] as const] : [])));
+  const strokes = new Map<string, Stroke>();
+  for (const p of all)
+    if (p.kind === 'line' && !strokes.has(p.source.role)) strokes.set(p.source.role, p.stroke);
+  return [
+    ...[...types.values()]
+      .sort((a, b) => a.mark.localeCompare(b.mark, 'cs', { numeric: true }))
+      .map((t): CeilingLegendRow => {
+        const hatch = hatches.get(hatchRole(t.mark));
+        return { label: typeLabel(t), ...(hatch && { hatch }) };
+      }),
+    ...tagRow(all),
+    ...LINES.flatMap(([role, label]): CeilingLegendRow[] => {
+      const stroke = strokes.get(role);
+      return stroke ? [{ label, stroke }] : [];
+    }),
+  ];
+}

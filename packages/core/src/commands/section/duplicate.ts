@@ -41,8 +41,8 @@ export const sectionDuplicate = defineCommand<{ sectionId: Id; name?: string }>(
         all.map((s) => s.name),
         src.name,
       );
-    // Kopie automatického pohledu je obyčejný pohled: neposouvá se s domem na stranu podle své značky.
-    const { auto: _auto, ...own } = src;
+    // Kopie automatického pohledu je obyčejný pohled a kopie detailu podhledu obyčejný řez: neposouvá se s domem na stranu podle své značky.
+    const { auto: _auto, ceilingDetail: _detail, ...own } = src;
     // Kopie pohledu výkresu kusu zůstane ve výkresu a název si drží (jinak by ho přepsal název kusu).
     const copy = {
       ...own,

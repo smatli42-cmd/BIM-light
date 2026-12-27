@@ -19,8 +19,9 @@ const DIM_REF: JsonSchema = {
         kind: { type: 'string', enum: ['side'] },
         elementId: S.id,
         side: S.enumOf(
-          ['left', 'right', 'axis', 'draft', 'point'],
-          'bok (axis = osa trámu, draft = bod 2D kresby řezu, point = vrchol obrysu dílce boardId)',
+          ['left', 'right', 'axis', 'draft', 'point', 'edge', 'back'],
+          'bok (axis = osa trámu, draft = bod 2D kresby řezu, point = vrchol obrysu dílce boardId, edge / back = ' +
+            'viditelná hrana / zadní strana kaslíku, elementId = řez detailu podhledu)',
         ),
         vertex: {
           type: 'integer',

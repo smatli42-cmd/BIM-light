@@ -3,6 +3,7 @@
 // Vyčleněno z editor.ts (základ 33).
 import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
+import { followCeilingSheets } from '../ceiling-sheet/follow.ts';
 import { followCeilings } from '../ceiling/follow.ts';
 import { followCutouts } from '../cutout/follow.ts';
 import { followDims } from '../drafting/dim2d-follow.ts';
@@ -107,6 +108,8 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Výkresy kusů až po označení: čáry pohledů a názvy jdou za hotovým kusem.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
   // Složky Pohledů nakonec: pohledy už jsou všechny založené, nebo smazané.
-  const drawn = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
+  // Výkres podhledů až po podhledech: kóty, detaily a místa na listu.
+  const pieces = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
+  const drawn = followCeilingSheets(b, pieces, id, notes);
   return followViewFolders(b, pruneLabelOffsets(followLabels(cut, drawn)), id, ctx.unfiled);
 }

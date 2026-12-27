@@ -19,8 +19,8 @@ const ABOVE = 320;
 
 const planBox = (s: CeilingSolved): LevelBox => boxOf(s.plan.flatMap((p) => p.outer));
 
-/** Čára řezu: kratším směrem podhledu, středem ostrůvku, sníženiny nebo zvýšeného středu, jinak středem podhledu. */
-export function ceilingSectionLine(s: CeilingSolved, levelId?: Id): [Vec2, Vec2] {
+/** Čára řezu: kratším směrem podhledu, středem ostrůvku, sníženiny nebo zvýšeného středu, jinak středem podhledu; `over` = přesah za obrys. */
+export function ceilingSectionLine(s: CeilingSolved, levelId?: Id, over = OVER): [Vec2, Vec2] {
   const all = planBox(s);
   const own =
     s.levels.find((l) => l.level && l.id === levelId) ??
@@ -30,12 +30,12 @@ export function ceilingSectionLine(s: CeilingSolved, levelId?: Id): [Vec2, Vec2]
   const upright = all.y1 - all.y0 <= all.x1 - all.x0;
   return upright
     ? [
-        { x: Math.round(at.x), y: all.y0 - OVER },
-        { x: Math.round(at.x), y: all.y1 + OVER },
+        { x: Math.round(at.x), y: all.y0 - over },
+        { x: Math.round(at.x), y: all.y1 + over },
       ]
     : [
-        { x: all.x0 - OVER, y: Math.round(at.y) },
-        { x: all.x1 + OVER, y: Math.round(at.y) },
+        { x: all.x0 - over, y: Math.round(at.y) },
+        { x: all.x1 + over, y: Math.round(at.y) },
       ];
 }
 
@@ -52,7 +52,11 @@ export function sectionThrough(m: Model, s: CeilingSolved, levelId?: Id): Sectio
   return (
     Object.values(m.sections).find(
       (x) =>
-        x.kind === 'section' && !x.piece && (!x.range || (x.range.bottom < z && x.range.top > z)) && cuts(x),
+        x.kind === 'section' &&
+        !x.piece &&
+        !x.ceilingDetail &&
+        (!x.range || (x.range.bottom < z && x.range.top > z)) &&
+        cuts(x),
     ) ?? null
   );
 }

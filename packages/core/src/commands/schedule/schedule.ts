@@ -32,7 +32,7 @@ const FILTER: JsonSchema = S.object(
     onlyUsed: { type: 'boolean', description: 'legenda: jen použité typy' },
     cabinetIds: { type: 'array', items: S.id, description: 'dílce nábytku: jen tyto skříně' },
     roomIds: { type: 'array', items: S.id, description: 'výpis nábytku: jen kusy v těchto místnostech' },
-    viewId: { ...S.id, description: 'legenda situace: pohled, jehož podklady vysvětluje' },
+    viewId: { ...S.id, description: 'legenda situace, legenda a výpis podhledů: pohled, ke kterému patří' },
   },
   [],
 );
@@ -130,7 +130,8 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'délka m; seskupit kind + element, itemize false) / electro-legend (legenda elektro: skupina, popis, výška, ' +
     'umístění stěna / nábytek, Ks – i přístroje v nábytku) / footings (základy: pasy po částech, deska a štěrk; délka, beton m³, ' +
     'ztracené bednění a bednění boků m², +3,5 % do výkopu zvlášť) / plots (pozemky: vztah ke stavbě, výměra a druh z katastru, ' +
-    'čím dotčené, okolí do 20 m; vlastník jen ručně) / site-legend (legenda situace podle viditelných ' +
+    'čím dotčené, okolí do 20 m; vlastník jen ručně) / ceilings (výpis podhledů: úrovně, čela, kaslíky a LED; filter.viewId = pohled na strop) / ceiling-legend (legenda ' +
+    'podhledů podle pohledu na strop filter.viewId) / site-legend (legenda situace podle viditelných ' +
     'podkladů, filtr viewId) / site-limits (ochrany a omezení v místě se zdroji a dnem), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'windows (výpis oken i se střešními okny a balkonovými dveřmi) a doors (výpis dveří) mají schéma prvku ' +
     '(picture) a podobu tabulka / karty (form). Bez sloupců dostane výchozí sloupce zdroje.',

@@ -35,7 +35,9 @@ export const viewSave = defineCommand<{ viewId: Id; name?: string }>({
     const storey = storeyOf(model, src.storeyId);
     const base = src.saved ? src.name.replace(/ \(\d+\)$/, '') : `Půdorys ${storey.name}`;
     const name = p.name?.trim() || freeViewName(model, base);
-    const view: View = { ...src, ...settingsOf(src), id: ctx.newId(), name, saved: true };
+    // Výkres podhledů patří jen původnímu pohledu, kopie si založí svůj.
+    const { ceilingSheet: _sheet, ...own } = src;
+    const view: View = { ...own, ...settingsOf(src), id: ctx.newId(), name, saved: true };
     return {
       ...fileBeside(putView(model, view), { kind: 'view', id: src.id }, view.id),
       created: [view.id],
@@ -80,7 +82,7 @@ export const viewDelete = defineCommand<{ viewId: Id }>({
   run(model, p) {
     const v = viewOf(model, p.viewId);
     if (!v.saved) fail('invalid', 'Pracovní okno podlaží smazat nejde');
-    // Legenda situace patří jen k tomuto pohledu, bez něj by zůstal prázdný výkaz.
+    // Legenda situace a podhledů patří jen k tomuto pohledu, bez něj by zůstal prázdný výkaz.
     const legends = Object.values(model.schedules).filter((s) => s.filter.viewId === v.id);
     const schedules = omitIds(
       model.schedules,

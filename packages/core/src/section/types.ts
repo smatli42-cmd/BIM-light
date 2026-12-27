@@ -72,6 +72,8 @@ export interface Section extends GraphicView {
   readonly labelOffsets?: LabelOffsets;
   /** Pohled výkresu kusu: ukazuje jen kus a čáru dopočítá přepočet (piece-drawing/); chybí = řez modelem. */
   readonly piece?: PieceViewRef;
+  /** Detail kaslíku na výkrese podhledů (P6): čáru a rozsah dopočítá přepočet (ceiling-sheet/); chybí = běžný řez. */
+  readonly ceilingDetail?: { readonly viewId: Id; readonly typeId: Id };
 }
 
 /** Ručně posunuté konce úrovně podlaží v jednom pohledu (mm výkresu); chybí = automaticky. */

@@ -10,6 +10,7 @@ import { beamAxis } from '../beam/geometry.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
 import { furnitureSpan } from '../piece-drawing/spans.ts';
 import { sheetPoints } from '../cabinet/board-points.ts';
+import { detailSideU } from '../ceiling-sheet/refs.ts';
 import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
 import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
 
@@ -47,6 +48,7 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
 export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
   if (ref.kind !== 'side')
     return s.piece?.plane === undefined ? levelZ(model, ref) : turnedCoord(model, s, ref);
+  if (ref.side === 'edge' || ref.side === 'back') return detailSideU(model, ref.elementId, ref.side);
   if (ref.boardId) {
     if (ref.side === 'point')
       return sheetPoints(model, s, ref.elementId, ref.boardId)[ref.vertex ?? 0]?.x ?? null;

@@ -8,6 +8,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import { levelTextSize } from '../level-dim/symbol.ts';
 import { elevationText } from '../level-dim/value.ts';
 import { mixColor } from '../material/colors.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { MASK_COLOR } from '../symbol/types.ts';
 import type { View } from '../view/types.ts';
@@ -16,6 +17,9 @@ import { offsetChain } from './edge-chain.ts';
 import { curtainLines, panelJoints } from './plan-parts.ts';
 import { tagPlace } from './plan-tags.ts';
 import type { ItemKey } from '../style/items/catalog.ts';
+import { hatchRole } from './hatch-role.ts';
+import { drawLookup } from '../view/draw-lookup.ts';
+import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
 import { shownCeilings, type ShownCeiling } from './shown.ts';
 import { mergedRegions, type SolvedLevel } from './solve.ts';
 
@@ -29,6 +33,34 @@ const polygonsOf = ({ s }: ShownCeiling, l: SolvedLevel): PlanePolygon[] =>
 function toneOf(heights: readonly number[], bottom: number): number {
   const i = heights.findIndex((h) => Math.abs(h - bottom) < 0.5);
   return TONES[Math.min(TONES.length - 1, Math.max(0, i))] as number;
+}
+
+/** Šrafa skladby na výkrese (legenda ji vysvětluje); v pohledu bez výkresu není. */
+/** Sádrokarton má v řezu šrafu s trojúhelníčky; v ploše by vypadala jako beton, proto jsou na výkrese jen tečky. */
+const PLAIN: Readonly<Record<Id, Id>> = { 'hatch.sadrokarton': 'hatch.anhydrit' };
+
+function drawHatches(m: Model, view: View, x: ShownCeiling): Primitive[] {
+  const item = view.ceilingSheet && x.g.item('ceiling.hatch')?.stroke;
+  if (!item) return [];
+  return x.s.levels.flatMap((l) => {
+    const material = m.materials[l.type.layers[0]?.materialId ?? ''];
+    const hatch = material && drawLookup(m, view).hatch(PLAIN[material.hatchId] ?? material.hatchId);
+    if (!hatch) return [];
+    const source = { elementId: x.s.ceiling.id, role: hatchRole(l.type.mark) };
+    return polygonsOf(x, l).map((p): Primitive => {
+      const { pen, color: lineColor } = item;
+      return {
+        kind: 'hatch',
+        polygon: keyhole(p),
+        hatch,
+        pen,
+        lineColor,
+        fillColor: null,
+        origin: HATCH_ORIGIN,
+        source,
+      };
+    });
+  });
 }
 
 function drawAreas(x: ShownCeiling, heights: readonly number[]): Primitive[] {
@@ -149,7 +181,10 @@ export function drawCeilingPlan(
   const part = (draw: (x: ShownCeiling) => Primitive[]) =>
     list.flatMap(each(log, 'ceiling', draw, (x) => x.s.ceiling.id));
   return {
-    under: part((x) => drawAreas(x, heights)),
-    over: [...part((x) => drawEdges(m, x)), ...part((x) => drawTags(m, view, x, types.size > 1))],
+    under: [...part((x) => drawAreas(x, heights)), ...part((x) => drawHatches(m, view, x))],
+    over: [
+      ...part((x) => drawEdges(m, x)),
+      ...part((x) => drawTags(m, view, x, types.size > 1 || !!view.ceilingSheet)),
+    ],
   };
 }

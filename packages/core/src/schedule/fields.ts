@@ -16,6 +16,8 @@ export interface ScheduleField {
   readonly sum: boolean;
   /** Sečtený řádek ukáže první hodnotu, i když se liší (název stejných skříní); chybí = prázdná buňka. */
   readonly first?: boolean;
+  /** Text zarovnaný vpravo (číslo s jednotkou v buňce); číslo s jednotkou v záhlaví je vpravo vždy. */
+  readonly right?: boolean;
   /** Na výkrese se delší text zalomí na tuto šířku (mm); chybí = sloupec je široký podle nejdelšího textu. */
   readonly wrapMm?: number;
 }

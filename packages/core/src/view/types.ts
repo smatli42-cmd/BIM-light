@@ -95,4 +95,17 @@ export interface View {
    * prvků ho neblokuje. Chybí = odemčeno (výchozí).
    */
   readonly locked?: boolean;
+  /**
+   * Výkres podhledů založený z tohoto pohledu na strop (P6, ceiling-sheet/): list, které kóty a detaily už program
+   * založil. Co z nich uživatel smaže, se znovu nezaloží. Chybí = výkres není.
+   */
+  readonly ceilingSheet?: CeilingSheetState;
+}
+
+export interface CeilingSheetState {
+  readonly sheetId: Id;
+  /** Klíče založených kót (ceiling-sheet/plan-dims.ts). */
+  readonly dims: readonly string[];
+  /** Typy hran, které detail dostaly. */
+  readonly details: readonly Id[];
 }

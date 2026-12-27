@@ -65,6 +65,25 @@ export const REF: JsonSchema = {
       },
       ['kind', 'cabinetId', 'boardId', 'edge'],
     ),
+    S.object(
+      {
+        kind: { type: 'string', enum: ['ceiling'] },
+        ceilingId: S.id,
+        level: {
+          ...S.id,
+          description: 'floor = podlaha, structure = strop, base = základní úroveň, jinak id úrovně',
+        },
+      },
+      ['kind', 'ceilingId', 'level'],
+    ),
+    S.object(
+      {
+        kind: { type: 'string', enum: ['ceilingDetail'] },
+        sectionId: S.id,
+        at: S.enumOf(['low', 'lip', 'high'], 'spodní líc, horní hrana lemu, vyšší strana kaslíku'),
+      },
+      ['kind', 'sectionId', 'at'],
+    ),
   ],
   description:
     'na co kóta ukazuje: { kind: "storey", storeyId } = úroveň podlaží, { kind: "edge", elementId, edge: ' +
@@ -73,7 +92,8 @@ export const REF: JsonSchema = {
     'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem), { kind: ' +
     '"draft", draftId, vertex } = bod 2D kresby řezu (úchyt podle draft.list; jen v řezu), { kind: "stair", ' +
     'stairId, zone, rough } = podesta schodiště (čistá, rough = hrubá; jde se schodištěm), { kind: "board", ' +
-    'cabinetId, boardId, edge: "top" | "bottom" | "axis" } = hrana nebo osa dílce skříně (jde se skříní; cíle levelDim.targets)',
+    'cabinetId, boardId, edge: "top" | "bottom" | "axis" } = hrana nebo osa dílce skříně (jde se skříní; cíle levelDim.targets), ' +
+    '{ kind: "ceiling", ceilingId, level } = výška podhledu, { kind: "ceilingDetail", sectionId, at } = výška v detailu kaslíku',
 };
 
 /** Odkaz výškové kóty v řezu: navíc hranice vrstev skladby desky a střechy (detail). */

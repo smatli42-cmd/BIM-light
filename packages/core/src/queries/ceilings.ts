@@ -21,6 +21,7 @@ import { polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
 import { roomGeometry } from '../room/geometry.ts';
 import { areaM2 } from '../room/queries.ts';
+import { ceilingSheetQuery } from './ceiling-sheet.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -229,4 +230,13 @@ const asPreset = defineQuery<{ ceilingId: string; name?: string }, unknown>({
   },
 });
 
-export const CEILING_QUERIES = [asPreset, list, get, check, types, edgeTypes, clear] as const;
+export const CEILING_QUERIES = [
+  asPreset,
+  list,
+  get,
+  check,
+  types,
+  edgeTypes,
+  clear,
+  ceilingSheetQuery,
+] as const;

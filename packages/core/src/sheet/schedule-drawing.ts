@@ -8,6 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { ScheduleTable } from '../schedule/compute.ts';
 import { scheduleTable } from '../schedule/table.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
+import { drawCeilingLegend } from './ceiling-legend-drawing.ts';
 import { drawSiteLegend } from './legend-drawing.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { drawCards, layoutCards } from './schedule-cards-drawing.ts';
@@ -62,6 +63,7 @@ function body(m: Model, def: ScheduleDef, t: ScheduleTable, look: SheetLook, lay
 export function drawScheduleTable(m: Model, scheduleId: Id, layout?: ScheduleLayout): Drawing | null {
   const def = m.schedules[scheduleId];
   if (def?.source === 'site-legend') return drawSiteLegend(m, def);
+  if (def?.source === 'ceiling-legend') return drawCeilingLegend(m, def);
   const t = scheduleTable(m, scheduleId);
   if (!def || !t) return null;
   const look = sheetLook(m.display);

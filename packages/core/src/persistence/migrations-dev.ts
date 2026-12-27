@@ -238,4 +238,7 @@ export const DEV_STEPS: Migrations = {
   184: (data) => ({ ...data, ceilingEdgeTypes: data['ceilingEdgeTypes'] ?? {} }),
   // 185 → 186: spotřebiče v lince – přihrádka smí mít `appliance`, korpus `backGap` a `bay`; chybějící = beze změny.
   185: (data) => data,
+  // 186 → 187: výkres podhledů – pohled na strop smí mít `ceilingSheet`, řez `ceilingDetail`, kóty odkaz na podhled
+  // (`ceiling`, `ceilingDetail`, strany `edge` a `back`), výkazy zdroje `ceiling-legend` a `ceilings`.
+  186: (data) => data,
 };

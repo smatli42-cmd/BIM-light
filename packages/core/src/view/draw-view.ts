@@ -5,7 +5,7 @@ import { drawFloorParts } from '../covering/draw-floor-parts.ts';
 import { drawDimension } from '../dimension/draw.ts';
 import { dimensionProblem } from '../dimension/measure.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
-import { isFootingDimension, type Dimension } from '../dimension/types.ts';
+import { isCeilingDimension, isFootingDimension, type Dimension } from '../dimension/types.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -82,6 +82,8 @@ export const isDimensionVisible = (model: Model, view: View, d: Dimension): bool
   d.storeyId === view.storeyId &&
   // Kóty základů patří do půdorysu základů, ostatní do běžného (návrh základů 3.10).
   isFootingDimension(d) === (view.kind === 'foundation') &&
+  // Kóty podhledu jen do pohledu na strop, ostatní kóty podlaží jsou i v něm.
+  (view.kind === 'ceiling' || !isCeilingDimension(d)) &&
   annotationState(model.display, view, { kind: 'dimension' }, d.annotationLayerId).visible &&
   viewShows(model, view, d.id);
 

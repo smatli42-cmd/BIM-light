@@ -16,9 +16,9 @@ import type { Section } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { LETTER_AT, MARK_HEAD, placeEnd, type MarkRect } from './mark-place.ts';
 
-/** Protíná řez podlaží pohledu? Řezy výkresu kusu v domě značku nemají (ani se v něm nevybírají). */
+/** Protíná řez podlaží pohledu? Řezy výkresu kusu a detaily podhledu značku řezu nemají (ani se v něm nevybírají). */
 export function sectionOnStorey(model: Model, s: Section, storeyId: string): boolean {
-  if (s.piece) return false;
+  if (s.piece || s.ceilingDetail) return false;
   const st = model.storeys[storeyId];
   if (!st || !s.range) return !!st;
   return s.range.bottom < st.elevation + st.height && s.range.top > st.elevation;

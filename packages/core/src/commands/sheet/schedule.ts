@@ -95,6 +95,8 @@ export const sheetPlaceSchedule = defineCommand<{
     const def = model.schedules[p.scheduleId] ?? fail('not-found', `Výkaz ${p.scheduleId} neexistuje`);
     if (def.source === 'site-legend')
       fail('invalid', 'Legenda situace patří na výkres situace (sheet.place)');
+    if (def.source === 'ceiling-legend')
+      fail('invalid', 'Legenda podhledů patří na výkres podhledů (ceiling.createSheet, nebo sheet.place)');
     const folder = folderParam(model, p.folderId);
     const { format, pages } = fitPages(model, def.id, p.format && checkFormat(p.format));
     return addSheets(

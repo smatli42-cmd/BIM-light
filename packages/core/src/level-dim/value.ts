@@ -36,6 +36,7 @@ import { slopedBoundsFromTop } from '../flat-roof/level.ts';
 import { stairLandingLevel } from '../stair/levels.ts';
 import { boardZ } from '../cabinet/board-refs.ts';
 import { boardPointZ } from '../cabinet/board-points.ts';
+import { ceilingLevelZ } from '../ceiling-sheet/refs.ts';
 import { itemSolids } from '../item/solids.ts';
 import { worktopSolids } from '../worktop/solids.ts';
 
@@ -77,6 +78,7 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
     return ref.edge === 'point'
       ? boardPointZ(model, ref.cabinetId, ref.boardId, ref.vertex ?? 0)
       : boardZ(model, ref.cabinetId, ref.boardId, ref.edge);
+  if (ref.kind === 'ceiling' || ref.kind === 'ceilingDetail') return ceilingLevelZ(model, ref);
   if (ref.kind === 'stair') return stairLandingLevel(model, ref.stairId, ref.zone, ref.rough === true);
   const el = model.elements[ref.elementId];
   if (!el) return furnitureLevel(model, ref);

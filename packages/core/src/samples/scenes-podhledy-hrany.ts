@@ -28,6 +28,22 @@ export const CEILING_EDGES: Sample = {
   },
 };
 
+export const CEILING_SHEET: Sample = {
+  key: 'podhledy-vykres',
+  title: 'Podhledy: výkres na list',
+  description:
+    'Obývací pokoj s úrovněmi, LED kaslíkem a záclonami. V pohledu na strop klikni vpravo nahoře na „Výkres na list“: vznikne ' +
+    'list A3 s půdorysem 1 : 50, řezem, detaily obou kaslíků 1 : 10, legendou a výpisem. Pak změň podhled (třeba posuň ' +
+    'ostrůvek) a vrať se na list, kóty i výpis jsou nové.',
+  kind: 'scena',
+  date: '2026-12-27',
+  build(c) {
+    const { ceilingId, band, island } = levels(c);
+    for (const a of [band, island]) c.run('ceiling.setEdge', { ceilingId, a, b: 'base', edge: 'led' });
+    c.run('ceiling.setWallEdge', { ceilingId, wallId: southWall(c), edge: 'curtain' });
+  },
+};
+
 export const CEILING_ISLAND: Sample = {
   key: 'podhledy-ostruvek',
   title: 'Podhledy: ostrůvek s LED',

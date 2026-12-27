@@ -36,6 +36,8 @@ export type ScheduleSource =
   | 'electro-legend'
   | 'plots'
   | 'site-legend'
+  | 'ceilings'
+  | 'ceiling-legend'
   | 'site-limits';
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'walls',
@@ -64,6 +66,8 @@ export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'electro-legend',
   'plots',
   'site-legend',
+  'ceilings',
+  'ceiling-legend',
   'site-limits',
 ];
 
@@ -84,7 +88,7 @@ export interface ScheduleFilter {
   readonly cabinetIds?: readonly Id[];
   /** Výpis nábytku: jen kusy v těchto místnostech (I1c); chybí / prázdné = všechny. */
   readonly roomIds?: readonly Id[];
-  /** Legenda situace: pohled, jehož podklady vysvětluje. */
+  /** Legenda situace, legenda a výpis podhledů: pohled, ke kterému patří. */
   readonly viewId?: Id;
 }
 
@@ -136,6 +140,8 @@ export type CellValue = string | number | boolean;
 export type ScheduleRow = Readonly<Record<string, CellValue>>;
 /** Skrytá buňka řádku: id prvku, ze kterého se kreslí obrázek (zdroj s `picture` ji vyplní). */
 export const ELEMENT_CELL = '@prvek';
+/** Skrytá buňka: řádek je součet, který zdroj počítá sám (různé jednotky v jednom sloupci). */
+export const TOTAL_CELL = '@součet';
 /** Skrytá buňka: pořadí druhů před řazením podle značky (okna, pak balkonové dveře). */
 export const RANK_CELL = '@pořadí';
 

@@ -25,9 +25,10 @@ export interface OutlineRef {
   /** `stair` = schodiště (K5): hrany podle stair/dim-edges.ts (zóna × 32 + hrana v zóně), body ne. */
   /** `cabinet` = dílec skříně (ownerId = skříň, boardId): hrany 0–3 obrys, 4–5 osy; body 0–3 rohy. */
   /** `footing` = základ: hrany 0 vlevo, 1 vpravo, 2–3 čela, 4 osa, 5–6 boky bednění (footing/dim-edges.ts); body ne. */
-  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair' | 'cabinet' | 'footing';
+  /** `ceiling` = podhled v pohledu na strop: `boardId` = část (room, base, id úrovně), hrany 0–3 vlevo, vpravo, dole, nahoře. */
+  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair' | 'cabinet' | 'footing' | 'ceiling';
   readonly ownerId: Id;
-  /** Dílec skříně (jen `outline: 'cabinet'`). */
+  /** Dílec skříně (`outline: 'cabinet'`), nebo část podhledu (`ceiling`, ceiling/dim-edges.ts). */
   readonly boardId?: Id;
   readonly edge?: number;
   readonly vertex?: number;
@@ -130,7 +131,12 @@ export type Dimension = LinearDimension | LengthDimension | AngularDimension;
 export const LOCK_TOLERANCE = { length: 0.5, angle: 0.05 } as const;
 
 /** Kóta na hranách základu – patří jen do půdorysu základů (návrh základů 3.10). */
-export const isFootingDimension = (d: Dimension): boolean =>
+export const isFootingDimension = (d: Dimension): boolean => refersTo(d, 'footing');
+
+/** Kóta podhledu – patří jen do pohledu na strop (podhledy P6). */
+export const isCeilingDimension = (d: Dimension): boolean => refersTo(d, 'ceiling');
+
+const refersTo = (d: Dimension, outline: OutlineRef['outline']): boolean =>
   (d.kind === 'linear' ? d.refs : d.kind === 'length' ? [d.ref] : []).some(
-    (r) => isOutlineRef(r) && r.outline === 'footing',
+    (r) => isOutlineRef(r) && r.outline === outline,
   );

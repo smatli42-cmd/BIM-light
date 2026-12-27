@@ -21,6 +21,7 @@ function checkDimRef(r: Report, o: Owner, field: string, ref: DimRef): void {
   else if (ref.outline === 'draft') r.ref(o, `${field}.ownerId`, 'drafts', req(ref.ownerId));
   else if (ref.outline === 'stair') r.ref(o, `${field}.ownerId`, 'stairs', req(ref.ownerId));
   else if (ref.outline === 'footing') r.ref(o, `${field}.ownerId`, 'footings', req(ref.ownerId));
+  else if (ref.outline === 'ceiling') r.ref(o, `${field}.ownerId`, 'ceilings', req(ref.ownerId));
   else if (ref.outline === 'cabinet') checkBoard(r, o, field, ref.ownerId, req(ref.boardId), 'ownerId');
   else r.element(o, `${field}.ownerId`, req(ref.ownerId), OUTLINE_CATEGORY[ref.outline]);
 }
@@ -34,6 +35,8 @@ function checkLevelRef(r: Report, o: Owner, field: string, ref: LevelRef): void 
   else if (ref.kind === 'terrainMark')
     r.ref(o, `${field}.planLevelDimId`, 'planLevelDims', req(ref.planLevelDimId));
   else if (ref.kind === 'stair') r.ref(o, `${field}.stairId`, 'stairs', req(ref.stairId));
+  else if (ref.kind === 'ceiling') r.ref(o, `${field}.ceilingId`, 'ceilings', req(ref.ceilingId));
+  else if (ref.kind === 'ceilingDetail') r.ref(o, `${field}.sectionId`, 'sections', req(ref.sectionId));
   else if (ref.kind === 'board') checkBoard(r, o, field, ref.cabinetId, ref.boardId, 'cabinetId');
 }
 
@@ -54,7 +57,9 @@ function checkBoard(
 
 function checkSectionRef(r: Report, o: Owner, field: string, ref: SectionDimRef): void {
   if (ref.kind !== 'side') return checkLevelRef(r, o, field, ref);
-  if (ref.side === 'draft') r.ref(o, `${field}.elementId`, 'drafts', req(ref.elementId));
+  if (ref.side === 'edge' || ref.side === 'back')
+    r.ref(o, `${field}.elementId`, 'sections', req(ref.elementId));
+  else if (ref.side === 'draft') r.ref(o, `${field}.elementId`, 'drafts', req(ref.elementId));
   else if (ref.boardId) checkBoard(r, o, field, ref.elementId, ref.boardId, 'elementId');
   else wholePiece(r, o, field, req(ref.elementId));
 }
@@ -85,6 +90,8 @@ function checkDimensions(r: Report): void {
 
 function checkSectionAnnotations(r: Report): void {
   each(r, 'sections', (sec, o) => {
+    r.ref(o, 'ceilingDetail.viewId', 'views', sec.ceilingDetail?.viewId);
+    r.ref(o, 'ceilingDetail.typeId', 'ceilingEdgeTypes', sec.ceilingDetail?.typeId);
     // Posun popisky okna, dveří nebo stěny (label.move) patří prvku, který ve výkrese popisku má.
     for (const [id, spots] of Object.entries(sec.labelOffsets ?? {}))
       if ('wall' in spots) r.element(o, `labelOffsets.${id}`, id, 'wall');

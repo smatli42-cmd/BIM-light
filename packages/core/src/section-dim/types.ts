@@ -12,7 +12,8 @@ import type { LevelRef } from '../level-dim/types.ts';
 export interface SideRef {
   readonly kind: 'side';
   readonly elementId: Id;
-  readonly side: 'left' | 'right' | 'axis' | 'draft' | 'point';
+  /** `edge`, `back` = viditelná hrana a zadní strana kaslíku v detailu podhledu (elementId = řez detailu, P6). */
+  readonly side: 'left' | 'right' | 'axis' | 'draft' | 'point' | 'edge' | 'back';
   readonly vertex?: number;
   /**
    * Hrana dílce skříně nebo lamely (`slat:l1:3`): `elementId` = skříň, `side` left / right = hrana, `point` = vrchol

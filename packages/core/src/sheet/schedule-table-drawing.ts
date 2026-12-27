@@ -119,7 +119,8 @@ function drawRow(l: TableLayout, r: Row, xs: readonly number[], y: number, id: s
   const h = l.look.g.valueHeight;
   const pictures = l.columns.some((c) => !c.field);
   const out = r.cells.flatMap((cell, i) => {
-    const right = r.kind !== 'head' && r.kind !== 'group' && !!l.columns[i]?.field?.unit;
+    const field = l.columns[i]?.field;
+    const right = r.kind !== 'group' && (!!field?.right || (r.kind !== 'head' && !!field?.unit));
     const x = right ? (xs[i + 1] ?? 0) - PAD * h : (xs[i] ?? 0) + PAD * h;
     // V tabulce s obrázky stojí text na střed výšky řádku, jinak od horní čáry.
     const drop = pictures ? (r.height - textHeight(cell.length || 1, h)) / 2 : 0;
