@@ -71,7 +71,7 @@ function topGap(model: Model, c: Cabinet): number | null {
   });
   const ceiling = room ? roomHeight(model, room) : (model.storeys[c.storeyId]?.height ?? 0);
   const d = Math.round(ceiling - c.elevation - k.height);
-  return d >= 0 && d <= MAX_FILLER ? d : null;
+  return d <= MAX_FILLER ? Math.max(0, d) : null;
 }
 
 /** Mezera, kterou má lišta na straně zakrýt (mm); 0 = skříň u souseda stojí těsně, null = soused do 300 mm není. */

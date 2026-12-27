@@ -41,7 +41,8 @@ function Bar({ x }: { x: Ctx }) {
   const kind = pickKindOf(x.c);
   if (!x.c.corpus || (kind && kind !== 'celo' && kind !== 'prihradka')) return null;
   const l = cabinetLook(x);
-  if (!l.fields.length) return null;
+  // Vybraná otevřená přihrádka čelo nemá: madlo by potichu změnilo všechna ostatní.
+  if (!l.fields.length || (kind && !l.scopes.some(([v]) => v === 'picked'))) return null;
   const now = barLength(l);
   return (
     <Quick

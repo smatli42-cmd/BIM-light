@@ -192,10 +192,15 @@ describe(`${N} 4: lišty`, () => {
   it(`${N} 4: horní lišta dosáhne ke stropu`, () => {
     const r = rig('nic', 'listy');
     const ceiling = r.s.model.storeys[r.c().storeyId]?.height ?? 0;
-    r.s.run('cabinet.setCorpus', { cabinetId: r.id, height: ceiling - 80 });
-    r.draw();
-    r.click('cm-fn-listaN');
-    expect(r.c().corpus?.fillers?.top).toBe(80);
+    const top = (height: number) => {
+      r.s.run('cabinet.setCorpus', { cabinetId: r.id, height });
+      r.draw();
+      r.click('cm-fn-listaN');
+      return r.c().corpus?.fillers?.top ?? 0;
+    };
+    expect(top(ceiling + 50)).toBe(0);
+    expect(top(ceiling)).toBe(0);
+    expect(top(ceiling - 80)).toBe(80);
   });
 });
 
@@ -251,6 +256,30 @@ describe(`${N} 5, 6: vybraný dílec`, () => {
     expect(b.z + (role === 'mirror' ? b.width : b.thickness)).toBeLessThanOrEqual(2200);
   });
 
+  it(`${N} 6: další polička na téže desce přijde níž, druhé zrcadlo na obsazené místo jde do ruky`, () => {
+    const r = rig('bok');
+    const side = r.c().boards.find((b) => b.orientation === 'side' && !b.gen?.startsWith('bar')) as Board;
+    const again = (fn: string) => {
+      pickBoard(r.s, r.id, side.id);
+      r.draw();
+      r.click(`cm-fn-${fn}`);
+    };
+    again('policka');
+    again('policka');
+    const z = r.c().boards.flatMap((b) => (b.name === 'polička' ? [b.z] : []));
+    expect(z).toHaveLength(2);
+    expect((z[0] ?? 0) - (z[1] ?? 0)).toBe(300);
+    const q = rig('bok');
+    q.click('cm-fn-zrcadlo');
+    pickBoard(q.s, q.id, side.id);
+    q.draw();
+    q.click('cm-fn-zrcadlo');
+    expect(q.c().boards.filter((b) => b.role === 'mirror')).toHaveLength(1);
+    expect(placeToolOf(q.id)?.tile).toBe('zrcadlo');
+    q.click('cm-fn-zrcadlo');
+    expect(placeToolOf(q.id)).toBeNull();
+  });
+
   it(`${N} 6: Umístit myší u vybraného boku a klik bez výběru dají háčky do ruky`, () => {
     const r = rig('bok');
     r.click('cm-place-hacky');
@@ -296,6 +325,14 @@ describe(`${N} 8, 9: rychlá lišta a nabídka přihrádky`, () => {
     const first = bars(r.c(), r)[0];
     r.click('cm-fn-uch_madlo');
     expect(bars(r.c(), r)[0]).not.toBe(first);
+  });
+
+  it(`${N} 8: vybraná otevřená přihrádka Madlo nenabídne, aby se nezměnila ostatní čela`, () => {
+    const r = rig('prihradka');
+    r.s.run('cabinet.setSpace', { cabinetId: r.id, path: [1, 1], front: 'none' });
+    r.draw();
+    expect(r.ids()).not.toContain('cm-quick-bar');
+    expect(rig('zasuvky').ids()).toContain('cm-quick-bar');
   });
 
   it(`${N} 8: Obnovit kóty se ukáže, jakmile je nějaká automatická kóta smazaná`, () => {

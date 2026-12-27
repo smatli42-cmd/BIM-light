@@ -90,7 +90,8 @@ export const jobTarget = ({ tile, name, job }: JobTile): Target => {
       const { s, c } = x;
       const [b, j] = [boardOf(x), job(s)];
       const plan = b && atOnce(s, c, b, j);
-      if (!b || !plan) return hold(x);
+      // Druhý klik na úkon v ruce ho odloží.
+      if (!b || !plan || placeToolOf(c.id)?.tile === tile) return hold(x);
       if (plan.problem) return s.toast(plan.problem, 'bad');
       runBoardJob(s, c.id, j, { boardId: b.id, command: plan.command });
     },
