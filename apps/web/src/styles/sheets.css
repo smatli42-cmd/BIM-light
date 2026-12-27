@@ -124,6 +124,18 @@
   font-weight: 400;
   font-size: var(--fs-sm);
 }
+/* Tlačítko exportu drží dole: s větším písmem se oddíl posouvá pod ním. */
+.organizer .org-export .pdf-run {
+  position: sticky;
+  bottom: 0;
+  padding-block: 0.3rem;
+  background: var(--surface);
+}
+/* Popisek širší než sloupec se zalomí, tlačítko se neořízne. */
+.organizer .org-export .pdf-run .btn {
+  max-width: 100%;
+  white-space: normal;
+}
 .org-menu {
   display: contents;
 }

@@ -50,7 +50,6 @@
   width: auto;
   margin: 0;
 }
-.pdf-export > .btn,
 .pdf-running .btn {
   justify-self: start;
   align-self: flex-start;

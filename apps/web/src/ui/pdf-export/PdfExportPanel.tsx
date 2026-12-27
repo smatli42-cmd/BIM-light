@@ -167,13 +167,15 @@ export function PdfExportPanel({ s }: { s: Session }) {
     <div class="pdf-export" data-testid="pdf-export">
       <Sheets s={s} />
       <Choices s={s} />
-      {pdfState(s).run ? (
-        <Running s={s} />
-      ) : (
-        <Button kind="primary" testid="pdf-run" disabled={!n} onClick={() => void startPdfExport(s)}>
-          {n ? `Exportovat ${sheetCount(n)} do PDF` : 'Vyber výkres'}
-        </Button>
-      )}
+      <div class="pdf-run">
+        {pdfState(s).run ? (
+          <Running s={s} />
+        ) : (
+          <Button kind="primary" testid="pdf-run" disabled={!n} onClick={() => void startPdfExport(s)}>
+            {n ? `Exportovat ${sheetCount(n)} do PDF` : 'Vyber výkres'}
+          </Button>
+        )}
+      </div>
       <Outcome s={s} />
     </div>
   );

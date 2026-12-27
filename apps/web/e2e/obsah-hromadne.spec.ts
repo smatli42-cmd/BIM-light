@@ -1,6 +1,7 @@
 // Prohlížečový test: výběr víc řádků, hromadné úpravy (OB4) a Organizátor se seznamy panelu Obsah (OB5) podle
 // docs/navrh-obsah.md; scéna obsah-dlouhy, opravdové klikání a tažení v šířce 1600 i 1024.
 import { expect, test, type Page } from './base.ts';
+import { uiSize } from './rozhrani-helpers.ts';
 
 const T = 'navrh-obsah';
 const cut = 'Řez A – schodištěm';
@@ -199,3 +200,27 @@ test(`${T} 2.9 / OB5: Pohledy jsou nejširší a údaje vpravo mají jen názvy 
     expect(m.x > n.x + n.width - 1, `${width}: měřítko vpravo`).toBe(beside);
   }
 });
+
+for (const size of ['medium', 'xlarge'] as const)
+  test(`${T} 2.9 / OB5: tlačítko exportu je v Organizátoru celé vidět i s největším písmem (${size})`, async ({
+    page,
+  }) => {
+    await open(page, 1600);
+    await uiSize(page, size);
+    // Širší písmo než ve Windows, jako na Linuxu v CI.
+    await page.addStyleTag({ content: '* { letter-spacing: 0.06em }' });
+    await page.getByTestId('ct-sheets').click();
+    await page.getByTestId('open-organizer').click();
+    const org = page.getByTestId('organizer');
+    for (const [width, height] of [
+      [1600, 900],
+      [1366, 768],
+      [1024, 768],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(org.getByTestId('pdf-run'), `${width}`).toBeInViewport({ ratio: 1 });
+      // Výkresy nad ním mají pořád místo aspoň na dva řádky.
+      const tree = await org.locator('.org-col:not(.org-list)').first().boundingBox();
+      expect(tree!.height, `${width}: Výkresy`).toBeGreaterThan(80);
+    }
+  });
