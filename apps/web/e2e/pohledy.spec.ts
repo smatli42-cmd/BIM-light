@@ -5,7 +5,7 @@ import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
 
 const elevations = (page: Page) =>
-  page.getByTestId('content-elevations').locator('[data-testid^="open-section-"]');
+  page.getByTestId('cl-group-elevations').locator('[data-testid^="open-section-"]');
 
 interface Data {
   sections: Record<string, { mark: string; points: { x: number }[] }>;
@@ -28,8 +28,8 @@ test('STAV-rezy auto pohledy: 4 pohledy jsou samy, jeden řádek „1 Jižní“
   const first = elevations(page).first();
   await expect(first).toHaveText('1Jižní');
   expect((await first.boundingBox())!.height).toBeLessThan(40);
-  const name = (await first.locator('.content-name').boundingBox())!;
-  const mark = (await first.locator('.content-mark').boundingBox())!;
+  const name = (await first.locator('.cl-name').boundingBox())!;
+  const mark = (await first.locator('.cl-mark').boundingBox())!;
   expect(name.x - (mark.x + mark.width)).toBeLessThan(20);
   await page.getByTestId('open-section-Jižní').click();
   await expect(page.getByTestId('section-label')).toHaveText('Pohled · Jižní · 1:100');
@@ -41,7 +41,10 @@ test('STAV-rezy auto pohledy: 4 pohledy jsou samy, jeden řádek „1 Jižní“
 test('koncepce-rozhrani / Obsah: pořadí skupin Podlaží, Řezy, Pohledy, 3D, Výkazy (jako Ardit)', async ({
   page,
 }) => {
-  const groups = await page.locator('.content-group').allInnerTexts();
+  // Prázdná skupina v seznamu není, proto ukázka, která má i řezy.
+  await page.goto('./?ukazka=rezy');
+  await expect(page.getByTestId('open-section-Řez A')).toBeVisible();
+  const groups = await page.locator('.cl-group:not(.sub) > .cl-head .cl-name').allInnerTexts();
   const order = ['Podlaží', 'Řezy', 'Pohledy', '3D', 'Výkazy'].map((g) =>
     groups.findIndex((t) => t.trim() === g),
   );
@@ -53,11 +56,11 @@ test('STAV-rezy auto pohledy: dvojklik přejmenuje (Esc zruší), Delete smaže 
   page,
 }) => {
   await page.getByTestId('open-section-Východní').dblclick();
-  await page.getByTestId('rename-section').fill('Od zahrady');
-  await page.getByTestId('rename-section').press('Enter');
+  await page.getByTestId('cl-rename-input').fill('Od zahrady');
+  await page.getByTestId('cl-rename-input').press('Enter');
   await page.getByTestId('open-section-Od zahrady').dblclick();
-  await page.getByTestId('rename-section').fill('Jiný');
-  await page.getByTestId('rename-section').press('Escape');
+  await page.getByTestId('cl-rename-input').fill('Jiný');
+  await page.getByTestId('cl-rename-input').press('Escape');
   await expect(page.getByTestId('open-section-Od zahrady')).toBeVisible();
   await page.getByTestId('open-section-Severní').focus();
   await page.keyboard.press('Delete');

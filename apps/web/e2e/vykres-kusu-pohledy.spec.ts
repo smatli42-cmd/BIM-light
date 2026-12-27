@@ -1,6 +1,7 @@
 // Prohlížečový test: výkres kusu jde postupem Projekt → Pohledy → Výkresy (připomínka uživatele 2026-12-27) – nabídkou ⋯
 // v Obsahu a tažením v Organizátoru.
 import { expect, test } from './base.ts';
+import { expandAll, rowMenu } from './contents-helpers.ts';
 
 const T = 'připomínka 2026-12-27, výkres kusu / Projekt → Pohledy → Výkresy';
 
@@ -17,14 +18,16 @@ test(`${T}: ⋯ zařadí pohled do Pohledů, v Organizátoru jde kus tažením d
 
   // Obsah: celý kus z Pohledů pryč, čelo zpátky jedním levým klikem v nabídce.
   const group = page.getByTestId(`piece-group-${name}`);
-  await group.getByTestId('row-more').click();
-  await page.getByTestId('piece-in-views').click();
-  const front = page.locator('.piece-view-row', { has: page.getByTestId('piece-view-row-čelo') }).first();
-  await front.getByTestId('row-more').click();
-  await page.getByTestId('piece-view-in-views').click();
+  await page.locator('.cl-head', { has: group }).getByTestId('piece-more').click();
+  await page.getByTestId('cl-piece-from-views').click();
+  await expandAll(page);
+  await rowMenu(page, `${name} – čelo`, 'cl-in-views');
   await page.getByTestId('ct-views').click();
-  const head = page.locator(`[data-testid="view-piece"][data-name="${name}"]`);
-  await expect(head).toBeVisible();
+  await page.getByTestId('cl-filter').click();
+  await page.getByTestId('cl-by-piece').click();
+  await page.keyboard.press('Escape');
+  await expandAll(page);
+  await expect(page.getByTestId('content-views').getByTestId(`piece-group-${name}`)).toBeVisible();
   await expect(page.locator(`[data-testid="view-source"][data-name^="${name}"]`)).toHaveCount(1);
   expect(await drawings()).toEqual(placed);
 

@@ -3,7 +3,7 @@
 import { orderedStyles, SCHEDULE_SOURCE_DEFS, SCHEDULE_SOURCES, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
-import { newSchedule } from '../content/Schedules.tsx';
+import { newSchedule } from './new-schedule.ts';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { newSite } from '../site/open.ts';

@@ -17,7 +17,7 @@ Okno **Nastavení podlaží** (vzor Archicad *Nastavení podlaží*, Revit *Leve
 
 - **Nastavení ▸ Nastavení podlaží…** v horní liště,
 - ikona ⚙ u nadpisu **Podlaží** v panelu Obsah ▸ Projekt,
-- **pravý klik** na podlaží v Obsahu (okno se otevře s tímto podlažím vybraným).
+- **⋯** u podlaží v Obsahu ▸ *Nastavení podlaží…* (okno se otevře s tímto podlažím vybraným).
 
 Tabulka ukazuje všechna podlaží odshora: **číslo** (nadzemní 1, 2…, podzemní −1, −2…), **název**,
 **úroveň** v mm, **výšku** do dalšího podlaží v mm a **Bpv** – nadmořskou výšku úrovně v metrech (z polohy

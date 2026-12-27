@@ -22,17 +22,17 @@ test.describe('koncepce-rozhrani / 4: 3D v Obsahu, okno, ve kterém se pracuje',
     await page.getByTestId('ct-project').click();
     const storey = page.getByTestId('open-storey-1.NP');
     const item3d = page.getByTestId('open-3d-3D');
-    await expect(storey).toHaveClass(/active/);
+    await expect(storey).toHaveAttribute('aria-current', 'true');
     await item3d.click();
     await expect(page.getByTestId('window-3d')).toBeVisible();
     await expect(page.getByTestId('window')).toHaveCount(0);
-    await expect(item3d).toHaveClass(/active/);
-    await expect(storey).not.toHaveClass(/active/);
+    await expect(item3d).toHaveAttribute('aria-current', 'true');
+    await expect(storey).not.toHaveAttribute('aria-current', 'true');
     await storey.click();
     await expect(page.getByTestId('window-3d')).toHaveCount(0);
     await expect(page.getByTestId('window')).toBeVisible();
     await expect(page.getByTestId('window-passive')).toHaveCount(0);
-    await expect(storey).toHaveClass(/active/);
+    await expect(storey).toHaveAttribute('aria-current', 'true');
   });
 
   test('koncepce-rozhrani / 4: dvě okna půdorysu – 3D nahradí aktivní pravé, levé zůstane', async ({
@@ -59,13 +59,13 @@ test.describe('koncepce-rozhrani / 4: 3D v Obsahu, okno, ve kterém se pracuje',
     await expect(page.getByTestId('window-3d')).toHaveClass(/active/);
     await expect(page.getByTestId('window')).not.toHaveClass(/active/);
     await page.getByTestId('ct-project').click();
-    await expect(page.getByTestId('open-3d-3D')).toHaveClass(/active/);
+    await expect(page.getByTestId('open-3d-3D')).toHaveAttribute('aria-current', 'true');
     await page.getByTestId('open-storey-2.NP').click();
     await expect(page.getByTestId('window-3d')).toHaveCount(0);
     expect([await storeyOf(page, '-passive'), await storeyOf(page, '')]).toEqual(['1.NP', '2.NP']);
     await expect(page.getByTestId('window')).toHaveClass(/active/);
     expect(await frame(page, 'window')).toEqual(['2px', '2px', '2px', '2px']);
     await clickAt(page, 2000, 2000);
-    await expect(page.getByTestId('open-storey-2.NP')).toHaveClass(/active/);
+    await expect(page.getByTestId('open-storey-2.NP')).toHaveAttribute('aria-current', 'true');
   });
 });

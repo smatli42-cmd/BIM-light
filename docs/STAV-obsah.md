@@ -1,11 +1,11 @@
 # Stav: Obsah (seznamy Projekt a Pohledy)
 
-Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Přepínač `?flags=obsah-seznam`, ukázka
-`?ukazka=obsah-dlouhy` (vymyšlený dům: 4 podlaží, 14 kusů nábytku, 40 pohledů, 15 výkresů).
+Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Ukázka `?ukazka=obsah-dlouhy` (vymyšlený dům: 4 podlaží, 14 kusů nábytku, 40 pohledů, 15 výkresů).
 
 ## Hotovo (27. 12. 2026)
 
-- **OB1:** společný seznam a Projekt A. **OB2:** Pohledy A. Formát dat beze změny. Bez přepínače zůstává starý seznam.
+- **OB1:** společný seznam a Projekt A. **OB2:** Pohledy A. Formát dat beze změny. Schváleno a zapnuto natrvalo
+  27. 12. 2026, starý seznam je smazaný.
 - Kód: `apps/web/src/ui/content-list/` (data `project-items.ts` a `view-items.ts`, paměť `list-state.ts`, nabídky
   `row-menu.ts`), info box `ui/infopanel/saved-view.tsx`, číslo výkresu u pohledu `packages/core/src/sheet/placed.ts`.
 - AI: `sheet.list › views › sheets` = na kterých výkresech pohled leží. Ostatní volby nabídek už příkaz měly.
@@ -15,7 +15,7 @@ Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Přepína�
 ## Zbývá
 
 OB3 složky pro všechny druhy a vlastní pořadí (formát dat +1), OB4 hromadné úpravy a *Vybrat* v Projektu,
-OB5 Organizátor, pak přepínač zapnout a starý seznam smazat.
+OB5 Organizátor.
 
 ## Maketa × program
 
@@ -55,9 +55,13 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 | Skupiny prvků: vybrat, vložit, přejmenovat | klik a ⋯ |
 | Tažení (jen v Organizátoru) | beze změny |
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code (body 1 až 12 potvrdil uživatel 27. 12. 2026)
 
-1. **Co je rozbalené na začátku:** Podlaží, seznam kusů a skupina s otevřeným pohledem. Do 20 řádků je rozbalené všechno.
+Na otázku „Schvaluješ grafiku na dílci, podhledy P3 a nové seznamy?“ odpověděl „Schvaluji vše“; viděl náhled
+`nahledy/obsah-seznam` (`e986b6e66`).
+
+1. **Co je rozbalené na začátku:** Podlaží, seznam kusů a skupina s otevřeným pohledem. Do 20 řádků je rozbalené všechno;
+   výkazy se nepočítají, má jich i prázdný projekt přes patnáct (opraveno při zapnutí, bez toho pravidlo neplatilo).
    Sama se skupina rozbalí jen u právě založeného pohledu a po kliku na patičku.
 2. **Pořadí podlaží** zůstává shora dolů. Maketa je kreslí zdola, ale návrh říká „řazení zůstává, jak ho uživatel zná“.
 3. **Druhy bez vlastní složky** (řezy, fasády, kusy, obklady, 3D) mají v dělení podle složky skupinu podle druhu, dokud

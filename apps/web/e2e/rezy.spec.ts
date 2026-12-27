@@ -23,13 +23,13 @@ test('koncepce-rozhrani / 4: Řez A z Obsahu nahradí půdorys v okně, podlaž�
   await item.click();
   await expect(page.getByTestId('section-label')).toHaveText('Řez · Řez A · 1:100');
   await expect(page.getByTestId('drawing-canvas')).toHaveCount(0);
-  await expect(item).toHaveClass(/active/);
-  await expect(storey).not.toHaveClass(/active/);
+  await expect(item).toHaveAttribute('aria-current', 'true');
+  await expect(storey).not.toHaveAttribute('aria-current', 'true');
   await expect.poll(() => count(page, 'hatches')).toBeGreaterThan(10);
   await storey.click();
   await expect(page.getByTestId('drawing-canvas')).toBeVisible();
   await expect(page.getByTestId('section-canvas')).toHaveCount(0);
-  await expect(storey).toHaveClass(/active/);
+  await expect(storey).toHaveAttribute('aria-current', 'true');
 });
 
 test('rozhodnutí 19: měřítko a styl řezu (pruh záložek, Sada); fasáda bez šraf; smazání stěn řez přepočítá', async ({
@@ -60,5 +60,5 @@ test('koncepce-rozhrani / 4: dvě okna – půdorys vlevo, řez vpravo', async (
   // Klik do půdorysu vlevo: aktivní je půdorys, řez zůstane vpravo jako neaktivní okno.
   await page.getByTestId('drawing-canvas-passive').click({ position: { x: 200, y: 200 } });
   await expect(page.getByTestId('section-canvas-passive')).toBeVisible();
-  await expect(page.getByTestId('open-section-Řez B')).not.toHaveClass(/active/);
+  await expect(page.getByTestId('open-section-Řez B')).not.toHaveAttribute('aria-current', 'true');
 });

@@ -4,15 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import { activeSectionId } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
+import { contents } from '../../testing/contents.ts';
 import { installPanelDom, panel } from '../../testing/panel.tsx';
 import { openOrganizer, place, saveAsView } from '../sheet/organizer-actions.ts';
 import { must } from '../../testing/tiny-dom.ts';
 
 installPanelDom();
 const { PieceDrawingBox } = await import('./PieceDrawingBox.tsx');
-const { Sections } = await import('../content/Sections.tsx');
-const { ProjectTab } = await import('../content/ProjectTab.tsx');
-const { ViewsTab } = await import('../content/ViewsTab.tsx');
+const { ContentLists } = await import('../content-list/ContentLists.tsx');
 const { Organizer } = await import('../sheet/Organizer.tsx');
 
 const T = 'připomínka 2026-12-26, výkres kusu';
@@ -22,6 +21,17 @@ function scene() {
   const s = new Session(buildSample(must(findSample('vykres-kusu')), sequentialIds()));
   const by = (mark: string) => must(Object.values(s.model.cabinets).find((c) => c.mark === mark)).id;
   return { s, counter: by('V1'), other: by('S1') };
+}
+
+/** Obsah s rozbalenými kusy. */
+function lists(s: Session) {
+  const p = contents(panel(() => <ContentLists s={s} />));
+  const open = () => {
+    for (const id of p.show().filter((x) => x.startsWith('piece-group-')))
+      if (String(p.el(id).getAttribute('aria-expanded')) !== 'true') p.click(id);
+  };
+  open();
+  return { ...p, open };
 }
 
 describe(T, () => {
@@ -61,7 +71,7 @@ describe(T, () => {
 
   it(`${T} 5: v Obsahu jsou pohledy pohromadě pod názvem kusu a mezi řezy domu nejsou`, () => {
     const { s } = scene();
-    const html = panel(() => <Sections s={s} />).show();
+    const html = lists(s).show();
     expect(html).toContain('piece-group-V1 Výdejní pult');
     expect(html).toContain('piece-group-Nástavec pultu');
     expect(html).toContain('piece-view-row-čelo');
@@ -84,15 +94,18 @@ function made() {
 describe(V, () => {
   it(`${V} 4: karta Pohledy má pohledy pod názvem kusu, krátké řádky a najde je podle kusu`, () => {
     const { s } = scene();
-    const p = panel(() => <ViewsTab s={s} />);
-    expect(p.show().filter((x) => x === 'view-piece')).toHaveLength(2);
-    expect(p.all()).toMatch(/V1 Výdejní pult[^]*půdorys[^]*čelo[^]*zleva[^]*svislý řez A/);
+    const p = lists(s);
+    p.click('ct-views');
+    p.click('cl-filter');
+    p.click('cl-by-piece');
+    p.open();
+    expect(p.show().filter((x) => x.startsWith('piece-group-'))).toHaveLength(2);
+    expect(p.all()).toMatch(/V1 Výdejní pult[^]*půdorys[^]*čelo[^]*bok zleva[^]*řez A/);
     expect(p.all()).not.toContain('V1 Výdejní pult –');
-    expect(p.all()).not.toContain('zatím nejsou uložené pohledy');
-    p.fire('views-search', 'input', { currentTarget: { value: 'výdejní' } });
-    expect(p.all()).toContain('svislý řez A');
+    p.search('výdejní');
+    expect(p.all()).toContain('řez A');
     expect(p.all()).not.toContain('Nástavec');
-    expect(p.all()).not.toContain('Žádný pohled neodpovídá');
+    expect(p.show()).not.toContain('cl-none-clear');
   });
 
   it(`${V} 2: tažení v Organizátoru zařadí jeden pohled i celý kus; z Pohledů jdou na list jen zařazené`, () => {
@@ -128,14 +141,14 @@ describe(V, () => {
     const { s, d } = made();
     const top = must(pieceSections(s.model, d.id)[0]);
     s.run('organizer.addView', { source: { kind: 'section', id: top.id }, copy: true });
-    const row = panel(() => <Sections s={s} />).el('piece-view-row-půdorys (2)');
-    expect(row.getAttribute('title')).toBe(`${top.name} (2)`);
+    const row = lists(s).el('piece-view-row-půdorys (2)');
+    expect(row.getAttribute('title')?.split('\n')[0]).toBe(`${top.name} (2)`);
     expect(must(organizerViews(s.model).find((v) => v.piece?.short === 'půdorys (2)')).name).toBe(`${top.name} (2)`); // prettier-ignore
   });
 
   it(`${V}: 3D pohled kusu je v kartě Projekt jen u kusu, ne ve skupině 3D`, () => {
     const { s } = scene();
-    const html = panel(() => <ProjectTab s={s} />).show();
+    const html = lists(s).show();
     expect(html.filter((x) => x === 'piece-view-row-3D')).toHaveLength(1);
     expect(html.filter((x) => x.startsWith('open-3d-'))).toEqual(['open-3d-3D']);
   });

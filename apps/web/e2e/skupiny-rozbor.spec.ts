@@ -167,7 +167,7 @@ test.describe('skupiny-rozbor 14–18', () => {
     expect((await sel(page)).beams).toHaveLength(n);
     await page.keyboard.press('Escape');
     await page.getByTestId('ct-project').click();
-    await expect(page.getByTestId('content-groups')).toContainText('Plná vazba V1');
+    await expect(page.getByTestId('cl-group-groups')).toContainText('Plná vazba V1');
     await page.getByTestId('group-type-Pergola P1').click();
     expect((await sel(page)).beams).toHaveLength(4);
     await page.keyboard.press('Escape');

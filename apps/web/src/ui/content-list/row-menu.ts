@@ -11,7 +11,7 @@ import {
 import { openPieceDrawing } from '../../session/piece-drawing.ts';
 import { openSheet, windowSheet } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
-import { placeGroupType } from '../content/Groups.tsx';
+import { placeGroupType } from './group-types.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import {
   addToViews,

@@ -250,7 +250,7 @@ test('prirucka-vzhledu 6: Esc v zadané mezi základů vrátí číslo a odchod 
   await page.goto('./?ukazka=zaklady-kontrola');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByRole('tab', { name: 'Pohledy' }).click();
-  await page.getByRole('button', { name: 'Základy 1:50 · Projekt' }).click();
+  await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await page.getByTestId('ib-group-zaklady-meze-head').click();
   const field = page.getByTestId('foundation-rule-depthOuter');
   const old = await field.inputValue();

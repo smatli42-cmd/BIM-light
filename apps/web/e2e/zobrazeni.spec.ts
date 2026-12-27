@@ -2,6 +2,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, model, open, selection, wall } from './helpers.ts';
 import { openGroup, pickSet } from './rozhrani-helpers.ts';
+import { newView } from './contents-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -99,7 +100,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
   test('nový pohled: podlaží + styl + měřítko (výchozí ze stylu), přepne se na něj', async ({ page }) => {
     // Obsah › Pohledy › Nový prázdný půdorys… (ikona v hlavičce okna dělá kopii okna, návrh ovládání pohledů 1).
     await page.getByTestId('ct-views').click();
-    await page.getByTestId('view-new-blank').click();
+    await newView(page, 'blank');
     await page.getByTestId('new-view-style').selectOption({ label: 'Projekt' });
     await expect(page.getByTestId('new-view-scale')).toHaveValue('50');
     await page.getByTestId('new-view-create').click();

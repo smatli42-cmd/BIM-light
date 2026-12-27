@@ -3,6 +3,7 @@
 // a úpravy jdou do něj, info box ukáže uložený pohled a vrátí do pracovního okna, klik otevře, ⋯ / pravé tlačítko Duplikovat,
 // Přejmenovat, Smazat (u pohledu na výkresu se zeptá).
 import { expect, test, type Page } from './base.ts';
+import { newView, rowMenu } from './contents-helpers.ts';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -39,8 +40,8 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     ).toHaveAttribute('title', /pracovní okno/);
 
     // 1. + Nový pohled z okna: pohled se otevře a název jde hned přepsat.
-    await page.getByTestId('view-new-from-window').click();
-    const rename = page.getByTestId('rename-view');
+    await newView(page, 'from-window');
+    const rename = page.getByTestId('cl-rename-input');
     await expect(rename).toBeFocused();
     await rename.fill('Pro statika');
     await rename.press('Enter');
@@ -75,25 +76,18 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     await open(page);
     // Pravé tlačítko › Duplikovat: kopie „(2)“ se otevře, Esc ponechá název.
     await row(page, 'Studie 1.NP').click({ button: 'right' });
-    await page.getByTestId('vm-duplicate').click();
-    await page.getByTestId('rename-view').press('Escape');
+    await page.getByTestId('cl-duplicate').click();
+    await page.getByTestId('cl-rename-input').press('Escape');
     await expect(page.getByTestId('infobox-sub')).toContainText('uložený pohled „Studie 1.NP (2)“');
 
     // ⋯ › Přejmenovat.
-    const more = (name: string) =>
-      page
-        .getByTestId('content-views')
-        .locator('li.view-row', { has: row(page, name) })
-        .getByTestId('view-more');
-    await more('Studie 1.NP (2)').click();
-    await page.getByTestId('vm-rename').click();
-    await page.getByTestId('rename-view').fill('Kopie');
-    await page.getByTestId('rename-view').press('Enter');
+    await rowMenu(page, 'Studie 1.NP (2)', 'cl-rename');
+    await page.getByTestId('cl-rename-input').fill('Kopie');
+    await page.getByTestId('cl-rename-input').press('Enter');
     expect(await names(page)).toContain('Kopie');
 
     // ⋯ › Smazat otevřený pohled: bez otázky, okno se vrátí do pracovního okna podlaží.
-    await more('Kopie').click();
-    await page.getByTestId('vm-delete').click();
+    await rowMenu(page, 'Kopie', 'cl-delete');
     expect(await names(page)).not.toContain('Kopie');
     await expect(page.getByTestId('infobox-sub')).not.toContainText('uložený pohled');
 

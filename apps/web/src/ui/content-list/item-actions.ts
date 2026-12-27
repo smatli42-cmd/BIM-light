@@ -18,7 +18,7 @@ import {
 } from '../../session/view-actions.ts';
 import { openInActive } from '../../session/windows.ts';
 import { open3DView } from '../../view3d/state.ts';
-import { selectGroupType } from '../content/Groups.tsx';
+import { selectGroupType } from './group-types.ts';
 import { tabLabel } from '../layout/WindowTabs.tsx';
 import type { PlaceSource } from '../sheet/organizer-actions.ts';
 import { renameSource } from '../sheet/rename.ts';
@@ -34,6 +34,11 @@ const OPEN: Readonly<Record<ItemKind, (s: Session, id: Id) => void>> = {
   view: openInActive,
   groupType: selectGroupType,
 };
+
+/** Obnoví automatické pohledy (smazané vrátí, posunuté odemkne): příkaz elevation.create. */
+export function restoreElevations(s: Session) {
+  if (s.run('elevation.create', {}).ok) s.toast('Pohledy 1–4 obnoveny podle obrysu budovy.');
+}
 
 export const openRow = (s: Session, x: ListItem) => OPEN[x.kind](s, x.id);
 

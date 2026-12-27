@@ -42,8 +42,8 @@ test.describe('plan-steny / Z8: výkazy v aplikaci', () => {
   test('plan-steny / Z8: nový výkaz legendy a export CSV', async ({ page }) => {
     await room(page);
     await page.getByTestId('ct-project').click();
-    await page.getByTestId('schedule-source').selectOption('wall-types');
     await page.getByTestId('schedule-new').click();
+    await page.getByTestId('cl-schedule-wall-types').click();
     await expect(page.getByTestId('schedule-title')).toHaveText('Nový výkaz');
     await expect(page.getByTestId('schedule-table')).toContainText('Zdivo 300');
     const [download] = await Promise.all([

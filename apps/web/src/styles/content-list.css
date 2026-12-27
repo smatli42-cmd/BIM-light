@@ -1,5 +1,4 @@
-/* Obsah: seznamy Projekt a Pohledy podle schválené makety (docs/navrh-obsah/style.css, varianta A; přepínač
-   obsah-seznam). Rozměry jsou z makety, barvy a písmo z theme.css. Tlačítka mají třídy cl-…, obecná pravidla
+/* Obsah: seznamy Projekt a Pohledy podle schválené makety (docs/navrh-obsah/style.css, varianta A). Rozměry jsou z makety, barvy a písmo z theme.css. Tlačítka mají třídy cl-…, obecná pravidla
    .panel button je proto vynechávají (controls.css). */
 .content.cl-panel {
   display: flex;

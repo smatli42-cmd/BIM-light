@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import type { Session } from '../../session/session.ts';
 import { takeRename } from '../../session/view-actions.ts';
-import { restoreElevations } from '../content/Sections.tsx';
+import { restoreElevations } from './item-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { NewSchedule } from './Bar.tsx';
 import { OpenFooter, PickFooter } from './Footer.tsx';

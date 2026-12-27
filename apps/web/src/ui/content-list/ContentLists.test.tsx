@@ -1,11 +1,12 @@
-// Ovládání nového Obsahu klikem (přepínač obsah-seznam): sbalení, hledání, nabídka ⋯, dělení a filtr, patička.
+// Ovládání Obsahu klikem: sbalení, hledání, nabídka ⋯, dělení a filtr, patička.
 import { act } from 'preact/test-utils';
 import { sheetsBySource } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
+import { contents } from '../../testing/contents.ts';
 import { longModel } from '../../testing/long-model.ts';
 import { installPanelDom, panel } from '../../testing/panel.tsx';
-import { fire, must, type El } from '../../testing/tiny-dom.ts';
+import { fire, must } from '../../testing/tiny-dom.ts';
 
 installPanelDom();
 const { ContentLists } = await import('./ContentLists.tsx');
@@ -13,22 +14,7 @@ const { ContentLists } = await import('./ContentLists.tsx');
 const T = 'navrh-obsah 2';
 const setup = () => {
   const s = new Session(longModel());
-  const p = panel(() => <ContentLists s={s} />);
-  /** ⋯ na řádku: poslední tlačítko téhož řádku. */
-  const more = (id: string) => {
-    const buttons = p.el(id).parentNode?.childNodes ?? [];
-    act(() => fire(must(buttons.at(-1)), 'click'));
-    p.show();
-  };
-  const search = (q: string) => ((p.el('cl-search').value = q), p.fire('cl-search', 'input'));
-  const every = (id: string) => {
-    const go = (n: El): El[] => [
-      ...(n.getAttribute('data-testid') === id ? [n] : []),
-      ...n.childNodes.flatMap(go),
-    ];
-    return go(p.el('contents'));
-  };
-  return { s, p: { ...p, more, search, every } };
+  return { s, p: contents(panel(() => <ContentLists s={s} />)) };
 };
 
 describe(`${T}: ovládání seznamů klikem`, () => {
@@ -107,6 +93,15 @@ describe(`${T}: ovládání seznamů klikem`, () => {
     s.undo();
     expect(Object.values(s.model.views).some((v) => v.name === 'Situace C.1')).toBe(false);
   });
+});
+
+it('navrh-obsah / Rozhodl Code 1: malý projekt má rozbalené všechno, i když má výchozí výkazy', () => {
+  const s = new Session();
+  s.run('section.create', { start: { x: -1000, y: 2000 }, end: { x: 9000, y: 2000 } });
+  expect(Object.keys(s.model.schedules).length).toBeGreaterThan(15);
+  const p = contents(panel(() => <ContentLists s={s} />));
+  for (const id of ['open-section-Řez A', 'open-storey-1.NP', 'open-schedule-Výkaz stěn'])
+    expect(p.show()).toContain(id);
 });
 
 describe(`${T}: kontrola rozdílu 27. 12. 2026`, () => {

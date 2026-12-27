@@ -2,13 +2,14 @@
 // Obsah › Pohledy: složky, filtr sad, značky ● / 🔒, výčet úprav s ↺ a ↥, zámek s otázkou, hromadné změny,
 // tečka v záložce okna, zamčený pohled v panelu Vrstvy a v okně Nastavení zobrazení.
 import { expect, test, type Page } from './base.ts';
+import { expandAll, listRow, viewGroup } from './contents-helpers.ts';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=pohledy-upravy');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
   await page.getByTestId('ct-views').click();
-  await page.getByTestId('views-filter').selectOption('all');
+  await expandAll(page);
 }
 
 const row = (page: Page, name: string) => page.locator(`[data-testid="saved-view"][data-name="${name}"]`);
@@ -29,12 +30,17 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
   }) => {
     await open(page);
     await expect(page.getByTestId('saved-view')).toHaveCount(3);
-    await expect(page.getByTestId('view-folder-Půdorysy DSP')).toBeVisible();
-    await expect(row(page, 'Půdorys 1.NP – s úpravami').getByTestId('view-badge')).toHaveText('● 3');
-    await expect(row(page, 'Půdorys 1.NP – podle stylu').getByTestId('view-locked')).toBeVisible();
+    await expect(page.getByTestId('cl-toggle-Půdorysy DSP')).toBeVisible();
+    await expect(row(page, 'Půdorys 1.NP – s úpravami').locator('..').getByTestId('view-badge')).toHaveText(
+      '● 3',
+    );
+    await expect(
+      row(page, 'Půdorys 1.NP – podle stylu').locator('..').getByTestId('view-locked'),
+    ).toBeVisible();
 
     // Klik otevře: výčet úprav; ↺ vrátí jednu úpravu.
     await row(page, 'Půdorys 1.NP – s úpravami').click();
+    await viewGroup(page, 'Úpravy pohledu');
     const state = page.getByTestId('view-changes-state');
     await expect(state).toHaveText('● upraveno oproti stylu (3)');
     await expect(page.getByTestId('view-change')).toHaveCount(3);
@@ -71,6 +77,7 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
   }) => {
     await open(page);
     await row(page, 'Půdorys 1.NP – s úpravami').click();
+    await viewGroup(page, 'Úpravy pohledu');
     await page.getByTestId('view-lock').click();
     await expect(page.getByTestId('view-lock-ask')).toBeVisible();
     await page.getByTestId('view-lock-reset').click();
@@ -90,13 +97,14 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
   }) => {
     await open(page);
     await row(page, 'Půdorys 1.NP – s úpravami').click();
-    await page.locator('.view-row').filter({ hasText: 'studie' }).getByTestId('view-check').check();
+    await page.getByTestId('cl-pick-mode').click();
+    await listRow(page, 'Půdorys 1.NP – studie').getByTestId('view-check').click();
     await page.getByTestId('bulk-copy').click();
     expect((await views(page)).find((v) => v.name === 'Půdorys 1.NP – studie')?.overrides).toBe(3);
-    await page.locator('.view-row').filter({ hasText: 'podle stylu' }).getByTestId('view-check').check();
+    await listRow(page, 'Půdorys 1.NP – podle stylu').getByTestId('view-check').click();
     await page.getByTestId('bulk-folder').fill('Pro statika');
     await page.getByTestId('bulk-folder').press('Enter');
-    await expect(page.getByTestId('view-folder-Pro statika')).toBeVisible();
+    await expect(page.getByTestId('cl-toggle-Pro statika')).toBeVisible();
     await page.getByTestId('bulk-scale').selectOption('100');
     const list = await views(page);
     expect(list.filter((v) => v.folder === 'Pro statika').map((v) => v.name)).toEqual([

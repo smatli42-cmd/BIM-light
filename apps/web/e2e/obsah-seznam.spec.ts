@@ -1,9 +1,9 @@
 // Prohlížečový test: seznamy Projekt a Pohledy podle schválené makety (docs/navrh-obsah.md, Projekt A a Pohledy A;
-// přepínač obsah-seznam, scéna obsah-dlouhy). Jen levým klikem a klávesami jako uživatel.
+// scéna obsah-dlouhy). Jen levým klikem a klávesami jako uživatel.
 import { expect, test, type Page } from './base.ts';
 
 const T = 'navrh-obsah';
-const LONG = './?flags=obsah-seznam&ukazka=obsah-dlouhy';
+const LONG = './?ukazka=obsah-dlouhy';
 
 async function open(page: Page, content = 286) {
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -133,11 +133,4 @@ test(`${T} / 1: + založí pohled z okna, prázdný půdorys i situaci; nový n�
   await page.getByTestId('view-new').click();
   await page.getByTestId('view-new-site').click();
   await expect.poll(async () => (await viewNames(page)).length).toBe(n + 1);
-});
-
-test(`${T}: bez přepínače zůstává dnešní seznam`, async ({ page }) => {
-  await page.goto('./?ukazka=obsah-dlouhy&flags=');
-  await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
-  await expect(page.getByTestId('open-storey-1.NP')).toBeVisible();
-  await expect(page.locator('.cl-panel')).toHaveCount(0);
 });

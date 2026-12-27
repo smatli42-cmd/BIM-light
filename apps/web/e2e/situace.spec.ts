@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { areasAnswer } from '../src/ui/terrain/fake-cuzk-map.ts';
 import { answer } from '../src/ui/terrain/fake-cuzk.ts';
 import { expect, test, type Locator, type Page } from './base.ts';
+import { newView } from './contents-helpers.ts';
 
 const CUZK = /(ags|services|dmvs)\.cuzk\.gov\.cz/;
 
@@ -81,7 +82,7 @@ test('navrh-situace S1 1, 2, 7, 9: nová situace, výřez bez dotazu, výpadek s
   const state = { noPhoto: true };
   const asked = await fakeNet(page, state);
   await openSite(page);
-  await page.getByTestId('view-new-site').click();
+  await newView(page, 'site');
   await expect(page.getByTestId('site-label')).toHaveText('Situace (2) · 1 : 200');
   await page.getByTestId('site-add').click();
   await page.getByTestId('add-sheet-c2').click();
@@ -181,7 +182,7 @@ test('navrh-situace S2 4: tabulka pozemků – klik na řádek, vlastník jen ru
 test('navrh-situace S2 6: území bez digitální mapy řekne důvod a stáhne obrázek mapy', async ({ page }) => {
   const asked = await fakeNet(page, { noMap: true });
   await openSite(page);
-  await page.getByTestId('view-new-site').click();
+  await newView(page, 'site');
   await page.getByTestId('site-add').click();
   await page.getByTestId('add-sheet-c2').click();
   await expect(page.getByTestId('add-want-cadastre')).toBeChecked();

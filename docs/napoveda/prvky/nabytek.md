@@ -512,7 +512,7 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
   info box ukáže, kolik jich je. Kopie volného předmětu (židle) dostane nové číslo jako dřív.
 - **Sestavy:** stejné sestavy mají stejné označení (A05) a stejné kusy uvnitř také (dvakrát A05.1).
 - **Místnost** se kusu zjistí sama z polohy (střed půdorysu v obrysu místnosti) a info box ji ukáže.
-- **Výpis nábytku:** Projekt › Výkazy, zdroj *Nábytek*, **+ Nový výkaz**. Sloupce označení, název,
+- **Výpis nábytku:** Obsah › Projekt, u skupiny *Výkazy* **+** a *Nábytek*. Sloupce označení, název,
   rozměry š × h × v, materiál, podlaží, místnost a počet; v nastavení výkazu filtr *Podlaží* a *Místnost*.
   Stejné kusy jsou na jednom řádku s počtem; *Každý prvek na řádku* je rozepíše. Liší-li se u nich podlaží
   nebo místnost, buňka zůstane prázdná.

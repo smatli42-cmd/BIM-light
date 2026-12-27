@@ -6,6 +6,7 @@
 // Nepokrývá: 3D okna a výkazy (mají vlastní testy) a pohledy uložené v záložce Pohledy.
 import { SAMPLES } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
+import { expandAll } from './contents-helpers.ts';
 
 /** Počká na překreslení plátna (dva snímky po změně stavu). */
 const painted = (page: Page) =>
@@ -17,7 +18,10 @@ async function openAll(page: Page, prefix: string): Promise<number> {
   for (let i = 0; i < n; i++) {
     const b = buttons.nth(i);
     await b.click();
-    await expect(b, `okno „${await b.getAttribute('data-testid')}“ se otevře`).toHaveClass(/active/);
+    await expect(b, `okno „${await b.getAttribute('data-testid')}“ se otevře`).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
     await painted(page);
     await expect(page.getByTestId('guard-error')).toHaveCount(0);
     await expect(page.getByTestId('skipped-notice')).toHaveCount(0);
@@ -32,6 +36,7 @@ for (const sample of SAMPLES)
     await page.goto(`./?ukazka=${sample.key}`);
     await page.waitForFunction(() => !!window.__bim);
     await expect(page.getByTestId('contents')).toBeVisible();
+    await expandAll(page);
     await painted(page);
     expect(await openAll(page, 'open-storey-')).toBeGreaterThan(0);
     await openAll(page, 'open-section-');

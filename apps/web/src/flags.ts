@@ -36,13 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'obsah-seznam',
-    description:
-      'Obsah: přehledný seznam Projekt a Pohledy (etapy OB1 a OB2) se sbalením, hledáním a čísly výkresů',
-    owner: 'obsah',
-    until: '2027-01-10',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

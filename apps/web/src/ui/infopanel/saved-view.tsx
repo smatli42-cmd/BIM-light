@@ -1,9 +1,8 @@
-// Uložený pohled v info boxu (navrh-obsah kap. 4, přepínač obsah-seznam): Nastavení pohledu a výčet úprav proti stylu
+// Uložený pohled v info boxu (navrh-obsah kap. 4): Nastavení pohledu a výčet úprav proti stylu
 // patří k otevřenému oknu, ne pod seznam v Obsahu. Sadu, měřítko, výšku řezu a fázi má skupina Pohled nad tím.
 import { orderedStyles, viewDiff, workingViewOf, type View } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { deleteView } from '../../session/view-actions.ts';
-import { flag } from '../../flags.ts';
 import { ViewChanges } from '../content/ViewChanges.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Input } from '../kit/Input.tsx';
@@ -85,7 +84,7 @@ function changesText(s: Session, v: View): string {
 
 /** Skupiny uloženého pohledu; pracovní okno podlaží je nemá. */
 export function SavedViewGroups({ s, v }: { s: Session; v: View }) {
-  if (!v.saved || !flag('obsah-seznam')) return null;
+  if (!v.saved) return null;
   return (
     <>
       <Settings key={`s${v.id}`} s={s} v={v} />
@@ -98,6 +97,5 @@ export function SavedViewGroups({ s, v }: { s: Session; v: View }) {
 
 /** Kde se odemyká pohled zamčený na styl (hlášky); `inside` = „v …“. */
 export function unlockPlace(inside = false): string {
-  if (!flag('obsah-seznam')) return `${inside ? 'v ' : ''}Obsah › Pohledy`;
   return `${inside ? 'v info boxu' : 'info box'} › Úpravy pohledu`;
 }

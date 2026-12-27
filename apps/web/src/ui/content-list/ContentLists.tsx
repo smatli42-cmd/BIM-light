@@ -1,4 +1,4 @@
-// Obsah se seznamy podle schválené makety (docs/navrh-obsah.md, Projekt A a Pohledy A; přepínač obsah-seznam):
+// Obsah se seznamy podle schválené makety (docs/navrh-obsah.md, Projekt A a Pohledy A):
 // záložky, jeden seznam s lištou nahoře a patičkou dole. Výkresy a Export zůstávají, jak jsou.
 import { useMemo, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';

@@ -12,53 +12,47 @@ nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
 
 ## Krok za krokem
 
-1. **Nový pohled:** nastav okno, jak chceš (sada, měřítko), a v **Obsah ▸ Pohledy** klikni na **+ Nový pohled
-   z okna** (nebo ikonu nového pohledu v hlavičce okna). Pohled vznikne jako kopie toho, co vidíš, hned se
+1. **Nový pohled:** nastav okno, jak chceš (sada, měřítko), a v **Obsah ▸ Pohledy** klikni na **+** a *Nový
+   pohled z okna* (nebo ikonu nového pohledu v hlavičce okna). Pohled vznikne jako kopie toho, co vidíš, hned se
    **otevře** a jeho název je připravený k přepsání – napiš ho a dej Enter. Je-li v okně otevřený řez, pohled
    (fasáda) nebo výkres místnosti, vznikne jeho kopie („Jižní (2)“) se stejným nastavením, ne půdorys. Kopie
-   řezu, pohledu a výkresu místnosti se ukáže v **Obsah ▸ Pohledy** pod půdorysy (× ji z Pohledů odebere).
+   řezu, pohledu a výkresu místnosti se ukáže také v **Obsah ▸ Pohledy**.
 2. **Uprav zobrazení:** pod hlavičkou okna je pruh *„Uložený pohled … · úpravy zobrazení se ukládají do tohoto
    pohledu“*. Skryj vrstvu v panelu Vrstvy, změň měřítko, podrobnost nebo sloupec *Tento pohled* v Nastavení
-   zobrazení – vše se ukládá **rovnou do pohledu**, nic dalšího se neukládá. V seznamu je otevřený pohled tučně
-   se štítkem **otevřený** a značkou **● N** (počet úprav oproti stylu).
+   zobrazení – vše se ukládá **rovnou do pohledu**, nic dalšího se neukládá. V seznamu má otevřený pohled modrý podklad,
+   štítek **otevřený** a značku **● N** (počet úprav oproti stylu).
 3. **Zpět ke kreslení:** v pruhu klikni na **← Pracovní okno 1.NP**, nebo na podlaží v Obsah ▸ Projekt, nebo na
    sadu nahoře (vždy otevře pracovní okno). Záložka pracovního okna má text **· pracovní**.
 4. **Otevřít pohled znovu:** v Obsah ▸ Pohledy na něj **jednou klikni**.
-5. **Duplikovat, přejmenovat, smazat:** **⋯** na konci řádku, nebo pravé tlačítko na pohledu (stejně u řezů,
-   pohledů na dům a výkresů obkladu v Obsahu › Projekt): *Otevřít*,
-   *Duplikovat* (kopie „Název (2)“, hned otevřená), *Přejmenovat* (F2), *Smazat* (Delete). Smazání se zeptá jen
+5. **Duplikovat, přejmenovat, smazat:** **⋯** na konci řádku, nebo pravé tlačítko na pohledu (stejně u všech
+   řádků v Obsahu › Projekt): *Otevřít*, *Duplikovat* (kopie „Název (2)“, hned otevřená), *Přejmenovat* (F2), *Smazat* (Delete). Smazání se zeptá jen
    u pohledu umístěného na výkresu (zůstalo by tam prázdné místo); jinak vrátí **Zpět**.
 
 <!-- generuje: klavesy Seznam v Obsahu -->
 
-## Seznam pohledů
+## Seznamy Projekt a Pohledy
 
-Pohledy jsou po **složkách** (např. *Půdorysy DSP*, *Pro statika*; složku nastavíš v *Nastavení pohledu ▸
-Složka*), u každého měřítko, styl a značka **● N** nebo **🔒** (zamčený). Nahoře filtr *Všechny sady* / *Sada:*
-(jen pohledy jednoho stylu) a hledání. **Nový prázdný půdorys…** založí uložený půdorys z vybraného podlaží, stylu a měřítka (pole Podlaží, Styl, Měřítko).
-
-**Hromadně:** zaškrtni pohledy a v liště *Vybráno N* změň styl, měřítko nebo složku, **Vrátit k stylu**,
-**Zamknout / Odemknout**. **Přenést úpravy z „…“** zkopíruje úpravy otevřeného pohledu na zaškrtnuté. Každá
-hromadná změna je jeden krok Zpět.
-
-## Přehledný seznam (na vyzkoušení)
-
-Nový vzhled *Projektu* a *Pohledů* pro dlouhé projekty zapneš odkazem na scénu [Dlouhý Obsah](ukazka:obsah-dlouhy)
-s přepínačem `obsah-seznam`.
+Dlouhý projekt si vyzkoušej ve scéně [Dlouhý Obsah](ukazka:obsah-dlouhy).
 
 - **Sbalit:** klik na hlavičku skupiny, složky nebo kusu nábytku; **Sbalit** nahoře sbalí všechno. U sbalené skupiny je
   počet, a když je v ní otevřený pohled, i jeho jméno. Prohlížeč si sbalení pamatuje.
 - **Hledat** jde bez háčků, i podle kusu, místnosti a čísla výkresu. Dole je, kolik výsledků má druhá záložka.
 - **Patička** ukazuje otevřený pohled; klik ho v seznamu najde.
-- **Pohledy:** pod názvem je měřítko a číslo výkresu, nebo *bez výkresu*. *Dělit a filtrovat* skládá seznam podle složky,
-  druhu, kusu nebo výkresu a umí nechat *Jen bez výkresu* a jednu sadu.
+- **Pohledy:** pod názvem je měřítko a číslo výkresu, nebo *bez výkresu*, a značka **● N** nebo **🔒** (zamčený). *Dělit
+  a filtrovat* skládá seznam podle složky, druhu, kusu nebo výkresu a umí nechat *Jen bez výkresu* a jednu sadu.
 - **⋯** u řádku, kusu a složky: otevřít, zařadit do Pohledů, umístit na výkres, přesunout do složky, duplikovat,
-  přejmenovat (F2), smazat (Delete). **+** založí nový pohled.
-- **Nastavení pohledu** a **Úpravy pohledu** jsou v info boxu vlevo, ne pod seznamem.
+  přejmenovat (F2), smazat (Delete).
+- **+** v Pohledech založí pohled z okna, situaci, nebo **Nový prázdný půdorys…** z vybraného podlaží, stylu a měřítka
+  (pole Podlaží, Styl, Měřítko).
+- **Nastavení pohledu** (název, složka, styl) a **Úpravy pohledu** jsou v info boxu vlevo.
+
+**Hromadně:** **Vybrat**, nebo Ctrl a Shift + klik, a v liště dole *Vybráno N* změň styl, měřítko nebo složku, **Vrátit
+k stylu**, **Zamknout / Odemknout**. **Přenést úpravy z „…“** zkopíruje úpravy otevřeného pohledu na vybrané. Každá
+hromadná změna je jeden krok Zpět.
 
 ## Upraveno oproti stylu
 
-Pod seznamem je výčet úprav otevřeného pohledu, každá jedním řádkem (*Vrstvy: Nábytek skryto* …):
+V info boxu je v části **Úpravy pohledu** výčet úprav otevřeného pohledu, každá jedním řádkem (*Vrstvy: Nábytek skryto* …):
 **↺** vrátí jednu úpravu k stylu, **Vrátit vše k stylu** všechny; **↥** uloží úpravu do stylu, **Uložit do
 stylu…** všechny (změní se i ostatní pohledy stylu – program řekne kolik); **Uložit jako nový styl…** založí
 styl z pohledu. Vše, co pohled nemá upravené, sleduje styl. Skryté prvky (Skrýt v pohledu) mezi úpravy nepatří.

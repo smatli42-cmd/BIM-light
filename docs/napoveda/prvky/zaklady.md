@@ -53,7 +53,7 @@ s pasem nebo patkou, se počítá jednou.
 
 Vlastní druh pohledu: jen základy, jejich osy, kóty, popisky a značky řezů, bez stěn a nábytku. Šrafu má jen
 sklopený řez. Vznikne s prvním pasem
-a najdeš ho v *Obsah › Pohledy*. Další založíš tamtéž přes *Nový prázdný půdorys…*, druh **Půdorys základů**.
+a najdeš ho v *Obsah › Pohledy*. Další založíš tamtéž přes **+** ▸ *Nový prázdný půdorys…*, druh **Půdorys základů**.
 Kótuje se a na výkres se dává jako každý jiný půdorys. V běžném půdorysu podlaží se základy nekreslí.
 
 ## Popsat základy
@@ -158,7 +158,7 @@ vybraným pasům.
 
 ## Výkaz základů
 
-*Obsah › Projekt*, dole vyber zdroj **Základy** a klikni na **+ Nový výkaz**. Tabulka ukáže pasy, patky (i schodišťové), ztracené bednění,
+V *Obsah › Projekt* klikni u skupiny **Výkazy** na **+** a vyber **Základy**. Tabulka ukáže pasy, patky (i schodišťové), ztracené bednění,
 desku a štěrk: délku, beton v m³ a bednění v m². Beton v rohu a v místě, kde se pasy potkávají, je jen jednou.
 Betonuje-li se přímo do výkopu, je přirážka 3,5 % ve vlastním sloupci a do objemu se nepočítá.
 

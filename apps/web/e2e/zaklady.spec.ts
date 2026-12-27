@@ -34,7 +34,7 @@ async function startTool(page: Page) {
 /** Otevře půdorys základů z Obsahu. */
 async function openPlan(page: Page) {
   await page.getByRole('tab', { name: 'Pohledy' }).click();
-  await page.getByRole('button', { name: 'Základy 1:50 · Projekt' }).click();
+  await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
 }
 

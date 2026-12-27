@@ -1,13 +1,5 @@
-/* Obsah › Pohledy (návrh šablon a pohledů 3.2–3.4): složky, značky úprav a zámku, hromadné změny, výčet úprav. */
-.view-filter {
-  display: flex;
-  gap: 0.4rem;
-  margin-bottom: 0.4rem;
-}
-.view-filter input {
-  flex: 1;
-  min-width: 0;
-}
+/* Hromadné změny a výčet úprav pohledu (návrh šablon a pohledů 3.2–3.4), řádky a nabídka stromu výkresů a Organizátoru.
+   Seznamy Projekt a Pohledy mají content-list.css. */
 .view-list > li > ul {
   margin: 0 0 0.2rem;
 }
@@ -20,44 +12,14 @@
   align-items: center;
   gap: 0.2rem;
 }
-.view-row > input[type='checkbox'] {
-  flex: none;
-}
 .panel .content-list .view-row button {
   gap: 0.5rem;
   min-width: 0;
 }
-/* Název má přednost (připomínka uživatele 2026-12-13: v úzkém panelu „P…“): měřítko a styl na druhém řádku. */
-.view-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-}
-.panel .content-list .view-text span.content-name {
-  /* Dlouhý název se zalomí, nikdy trojtečka. */
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.view-line {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-width: 0;
-}
-.view-meta {
-  font-size: var(--fs-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.view-mark,
 .tab-mark {
   flex: none;
   font-size: var(--fs-xs);
 }
-.view-mark.changed,
 .tab-mark.changed {
   color: var(--accent);
 }
@@ -103,9 +65,7 @@
   gap: 0.4rem;
 }
 /* Vyšší přednost než pole přes celou šířku panelu (controls.css). */
-.panel
-  :is(.view-filter, .view-bulk)
-  > :is(select, input):not([type='checkbox']):not([type='color']):not([type='radio']) {
+.panel .view-bulk > :is(select, input):not([type='checkbox']):not([type='color']):not([type='radio']) {
   width: auto;
   flex: 1 1 7rem;
   min-width: 0;
@@ -122,8 +82,7 @@
   width: auto;
   margin: 0;
 }
-/* Ovládání pohledů jako v Revitu (návrh ovládání pohledů, přepínač pohledy-ovladani): otevřený pohled, ⋯, nabídka,
-   tlačítka nového pohledu, pruh uloženého pohledu v okně a „· pracovní“ v záložce. */
+/* Nový pohled, štítek otevřeného pohledu, ⋯ a nabídka řádku. */
 .view-new {
   display: flex;
   flex-wrap: wrap;
@@ -132,12 +91,6 @@
 }
 .view-row {
   position: relative;
-}
-.view-row.view-open {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-.view-row.view-open .content-name {
-  font-weight: 700;
 }
 .view-open-tag {
   flex: none;
@@ -172,15 +125,6 @@
 }
 .view-menu button.danger {
   color: var(--danger);
-}
-.tab-working {
-  /* Zúží se dřív než název podlaží (lišta záložek se při víc záložkách zužuje). */
-  flex: 0 100 auto;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: var(--fs-xs);
-  opacity: 0.7;
 }
 /* Nový prázdný půdorys v Obsahu: pole s popisky pod sebou (úzký panel). */
 .view-new .new-view {

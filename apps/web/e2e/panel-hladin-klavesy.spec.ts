@@ -99,7 +99,6 @@ test(`${M} / beze změny: zamčený pohled vrstvy nemění, hledat a rozbalovat 
   await open(page, 'ukazka=pohledy-upravy');
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('ct-views').click();
-  await page.getByTestId('views-filter').selectOption('all');
   await page.locator('[data-testid="saved-view"][data-name="Půdorys 1.NP – podle stylu"]').click();
   await page.getByTestId('tab-layers').click();
   await expect(page.getByTestId('layers-locked')).toBeVisible();

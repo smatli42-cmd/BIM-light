@@ -141,7 +141,7 @@ export const OBSAH_DLOUHY_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-27',
   description:
-    'Vymyšlený dům s mnoha pohledy a dlouhými názvy. Otevři s přepínačem ?flags=obsah-seznam a zkus v Obsahu: ' +
+    'Vymyšlený dům s mnoha pohledy a dlouhými názvy. Zkus v Obsahu: ' +
     'klik na hlavičku skupiny nebo kusu ji sbalí, Sbalit vše, hledání „kuch“ nebo „INT.01“, ⋯ u řádku; v Pohledech ' +
     'dělit podle složky, druhu, kusu a výkresu a ukázat Jen bez výkresu. Patička ukáže otevřený pohled v seznamu. ' +
     'AI: „které pohledy ještě nejsou na výkresu“ (sheet.list › views › sheets).',

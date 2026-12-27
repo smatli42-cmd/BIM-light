@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { model, open, run, typeKind } from './helpers.ts';
 import { settingsPick } from './rozhrani-helpers.ts';
+import { newView, viewGroup } from './contents-helpers.ts';
 
 const P = 'prirucka-vzhledu 6';
 const Z = 'základ 6';
@@ -143,8 +144,9 @@ test(`${P}: název uloženého pohledu po Zpět ukáže platný název a znovu h
 }) => {
   await open(page);
   await page.getByTestId('ct-views').click();
-  await page.getByTestId('view-new-from-window').click();
-  await page.getByTestId('rename-view').press('Enter');
+  await newView(page, 'from-window');
+  await page.getByTestId('cl-rename-input').press('Enter');
+  await viewGroup(page, 'Nastavení pohledu');
   const name = page.getByTestId('vs-name');
   const old = await name.inputValue();
   await name.fill('DSP půdorys');

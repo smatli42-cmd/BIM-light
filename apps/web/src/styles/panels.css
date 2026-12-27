@@ -127,22 +127,6 @@
   margin: 0;
 }
 
-.content-subgroup {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  margin-top: 0.3rem;
-}
-
-.content-subgroup > .content-name {
-  flex: 1;
-  min-width: 0;
-}
-/* × za názvem kusu v Pohledech nezabírá půl řádku. */
-.panel .content-list .view-row.content-subgroup > button {
-  flex: none;
-  width: auto;
-}
-
 /* Pole názvu kombinace vrstev v patičce panelu Vrstvy. */
 .layer-combos-row {
   display: flex;
@@ -151,12 +135,9 @@
   flex-wrap: wrap;
 }
 
-/* Výkres kusu: volba pohledů ve dvou sloupcích, pohledy v Obsahu odsazené pod názvem kusu. */
+/* Výkres kusu: volba pohledů ve dvou sloupcích. */
 .piece-views {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.2rem 0.6rem;
-}
-.piece-view-row {
-  padding-left: 0.8rem;
 }

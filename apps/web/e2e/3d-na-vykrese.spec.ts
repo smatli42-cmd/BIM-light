@@ -1,6 +1,7 @@
 // Prohlížečový test: 3D pohled na výkrese (akceptační list 2026-12-22) – kamera v liště 3D okna, vložení
 // z Organizátoru, kresba počítaná mimo hlavní vlákno, měřítko a šířka v panelu kresby. Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
+import { newView } from './contents-helpers.ts';
 
 const T = '3D pohled na výkrese';
 const SAMPLE = '?ukazka=3d-na-vykrese';
@@ -111,7 +112,7 @@ test(`připomínka uživatele 2026-12-13: + Nový pohled z okna ze 3D okna je 3D
   await orbit(page);
   const from = await eye(page);
   await page.getByTestId('ct-views').click();
-  await page.getByTestId('view-new-from-window').click();
+  await newView(page, 'from-window');
   await expect.poll(async () => Object.keys((await model(page)).views3d).length).toBe(2);
   const after = await model(page);
   const made = Object.values(after.views3d).find((v) => !before.views3d[v.id])!;

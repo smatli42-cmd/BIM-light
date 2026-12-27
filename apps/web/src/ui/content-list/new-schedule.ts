@@ -1,0 +1,21 @@
+// Nový výkaz z Obsahu › Projekt (koncepce rozhraní, část 4 „výpisy“; plán stěn Z8): založí výkaz ze zvoleného zdroje
+// a otevře ho v okně, ve kterém se pracuje.
+import type { ScheduleSource } from '@bim-light/core';
+import type { Session } from '../../session/session.ts';
+import { openSchedule } from '../../session/section-windows.ts';
+
+/** Názvy výkazů, které mají zavedené jméno. */
+const NAMES: Partial<Record<ScheduleSource, string>> = {
+  windows: 'Výpis oken',
+  doors: 'Výpis dveří',
+  'roof-windows': 'Výpis střešních oken',
+  furniture: 'Výpis nábytku',
+  footings: 'Výkaz základů',
+  'site-limits': 'Ochrany a omezení v místě',
+};
+
+/** Založí výkaz ze zdroje a otevře ho. */
+export function newSchedule(s: Session, source: ScheduleSource) {
+  const r = s.run('schedule.create', { name: NAMES[source] ?? 'Nový výkaz', source });
+  if (r.ok && r.created[0]) openSchedule(s, r.created[0]);
+}

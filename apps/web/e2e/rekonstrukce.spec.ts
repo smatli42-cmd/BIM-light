@@ -2,6 +2,7 @@
 // k bourání a nová příčka; filtr rekonstrukce v liště i v Nastavení pohledu (vzor Arditu / Archicadu).
 import { expect, test } from './base.ts';
 import { clickAt, model, open, walls, viewMore } from './helpers.ts';
+import { newView } from './contents-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -49,10 +50,13 @@ test('pokyn uživatele 2026-11-26: zaměření jako stávající, bourání př�
   const filter = (await model(page)).display.overrideCombinations[view.phaseFilterId!];
   expect(filter?.name).toBe('Fáze – bourací práce');
   await page.getByTestId('ct-views').click();
-  await page.getByTestId('view-new-from-window').click();
-  await page.getByTestId('rename-view').press('Enter');
-  await expect(page.getByTestId('vs-phase').locator('option:checked')).toHaveText('Bourací práce');
-  await page.getByTestId('vs-phase').selectOption({ label: 'Plánovaný stav' });
+  await newView(page, 'from-window');
+  await page.getByTestId('cl-rename-input').press('Enter');
+  // Fáze uloženého pohledu se mění tam, kde u pracovního okna.
+  await viewMore(page);
+  await expect(page.getByTestId('phase-menu')).toContainText('Bourací práce');
+  await page.getByTestId('phase-menu').click();
+  await page.getByTestId('phase-Plánovaný stav').click();
   const saved = Object.values((await model(page)).views).find((v) => v.saved)!;
   expect((await model(page)).display.overrideCombinations[saved.phaseFilterId!]?.name).toBe(
     'Fáze – plánovaný stav',

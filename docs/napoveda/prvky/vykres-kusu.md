@@ -21,7 +21,7 @@ Postup je stejný jako u řezů a půdorysů. Pohledy kusu jsou všude pohromad�
 
 1. **Projekt** – založené pohledy najdeš v *Obsah › Projekt › Výkresy kusů*. Tady je nastavíš a okótuješ.
 2. **Pohledy** – co má jít na výkres, zařaď mezi Pohledy: **⋯** u pohledu › *Zařadit do Pohledů*, nebo **⋯** u názvu
-   kusu › *Všechny pohledy do Pohledů*. V *Organizátoru* totéž uděláš tažením pohledu nebo názvu kusu do sloupce Pohledy.
+   kusu › *Zařadit všechny do Pohledů*. V *Organizátoru* totéž uděláš tažením pohledu nebo názvu kusu do sloupce Pohledy.
 3. **Výkresy** – v *Organizátoru* přetáhni pohled ze sloupce Pohledy na výkres. Tažením názvu kusu položíš všechny jeho
    pohledy, které v Pohledech jsou, a program je zarovná.
 

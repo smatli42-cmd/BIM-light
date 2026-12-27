@@ -129,7 +129,8 @@ export async function clickLock(page: Page, i = 0) {
 
 /** Otevře nabídku „Zobrazení ⋯“ spodní lišty (méně používané volby; připomínka uživatele 2026-11-30). */
 export async function viewMore(page: Page) {
-  if (!(await page.getByTestId('view-more-menu').isVisible())) await page.getByTestId('view-more').click();
+  if (!(await page.getByTestId('view-more-menu').isVisible()))
+    await page.getByTestId('bottombar').getByTestId('view-more').click();
 }
 
 /** Záložka Editoru typů; ve velikosti Velké a širším písmu může být pod „Další ▾“. */

@@ -5,14 +5,13 @@ import { render, type ComponentChild } from 'preact';
 import { act } from 'preact/test-utils';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
-import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
+import { contents } from '../../testing/contents.ts';
+import { installPanelDom, panel as listPanel } from '../../testing/panel.tsx';
+import { byId, El, fire, ids, must } from '../../testing/tiny-dom.ts';
 
-installDom();
-// Náhled okna si hledá zvýrazněné díly; malý DOM testů je nemá.
-Object.assign(El.prototype, { querySelectorAll: () => [] });
+installPanelDom();
 const { SheetTree } = await import('../sheet/SheetTree.tsx');
-const { Sections } = await import('../content/Sections.tsx');
-const { RoomElevations } = await import('../content/RoomElevations.tsx');
+const { ContentLists } = await import('../content-list/ContentLists.tsx');
 const { SelectedDimItems, WallDimSection } = await import('./DimItems.tsx');
 const { SlabEdgeFields } = await import('./SlabEdgeFields.tsx');
 const { WallHeightFields } = await import('../WallHeightFields.tsx');
@@ -117,9 +116,9 @@ describe(`${T}: řezy a výkresy obkladu`, () => {
     make(s, 'section.create', { start: pt(-1000, 2000), end: pt(9000, 2000) });
     const names = () => Object.values(s.model.sections).map((x) => x.name);
     const src = must(names()[0]);
-    const p = panel(() => <Sections s={s} />);
-    p.click('row-more');
-    p.click('section-duplicate');
+    const p = contents(listPanel(() => <ContentLists s={s} />));
+    p.more(`open-section-${src}`);
+    p.click('cl-duplicate');
     expect(names()).toContain(`${src} (2)`);
     expect(s.model.sections[s.windows[s.active]?.sectionId ?? '']?.name).toBe(`${src} (2)`);
   });
@@ -134,10 +133,11 @@ describe(`${T}: řezy a výkresy obkladu`, () => {
     });
     const roomId = make(s, 'room.create', { storeyId: s.storeyId, point: pt(2000, 1500) });
     make(s, 'roomElevation.create', { roomId });
-    const p = panel(() => <RoomElevations s={s} />);
-    p.click('row-more');
-    p.click('elevation-duplicate');
-    const all = Object.values(s.model.roomElevations).map((x) => x.name);
+    const names = () => Object.values(s.model.roomElevations).map((x) => x.name);
+    const p = contents(listPanel(() => <ContentLists s={s} />));
+    p.more(`open-elevation-${must(names()[0])}`);
+    p.click('cl-duplicate');
+    const all = names();
     expect(all).toHaveLength(2);
     expect(all[1]).toBe(`${all[0]} (2)`);
   });

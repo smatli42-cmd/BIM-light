@@ -72,7 +72,8 @@ const SHORT = 20;
 
 /** Dlouhý seznam ukáže Podlaží, kusy a skupinu s otevřeným pohledem; krátký všechno. */
 export function defaultsFor(groups: readonly ListGroup[], openKey: string | null): Defaults {
-  const rows = groups.reduce((n, g) => n + allItems(g).length, 0);
+  // Výkazů má i prázdný projekt přes patnáct, stojí dole a délku stromu neurčují.
+  const rows = groups.reduce((n, g) => n + (g.key === 'schedules' ? 0 : allItems(g).length), 0);
   return {
     all: rows <= SHORT,
     keys: new Set(['storeys', 'pieces', ...(openKey ? pathTo(groups, openKey) : [])]),

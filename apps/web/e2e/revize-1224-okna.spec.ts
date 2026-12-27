@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, run } from './helpers.ts';
 import { openGroup, openSnapMenu, settingsPick } from './rozhrani-helpers.ts';
+import { viewGroup } from './contents-helpers.ts';
 
 const P = 'prirucka-vzhledu 6';
 const Z = 'základ 6';
@@ -251,7 +252,7 @@ test(`${P}: Esc ve výšce základu hodnotu vrátí a nezapíše (RR-68)`, async
   await page.goto('./?ukazka=zaklady');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().footings ?? {}).length > 0);
   await page.getByRole('tab', { name: 'Pohledy' }).click();
-  await page.getByRole('button', { name: 'Základy 1:50 · Projekt' }).click();
+  await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await clickAt(page, -165, 2500);
   const field = page.getByTestId('footing-bottom');
   const before = await field.inputValue();
@@ -308,10 +309,10 @@ test(`${Z}: nové pravidlo pohledu je jeden krok Zpět (RR-70)`, async ({ page }
   await page.goto('./?ukazka=pohledy-upravy');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
   await page.getByTestId('ct-views').click();
-  await page.getByTestId('views-filter').selectOption('all');
   const rules = async () => Object.keys((await look(page)).rules).length;
   const before = await rules();
   await page.locator('[data-testid="saved-view"][data-name="Půdorys 1.NP – s úpravami"]').click();
+  await viewGroup(page, 'Úpravy pohledu');
   await page.getByTestId('view-rule-add').click();
   await expect.poll(rules).toBe(before + 1);
   await undo(page);

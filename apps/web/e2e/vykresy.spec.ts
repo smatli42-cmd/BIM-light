@@ -134,8 +134,8 @@ test(`${T}: Obsah › Pohledy – F2 přejmenuje uložený pohled (připomínka 
   await page.getByRole('tab', { name: 'Pohledy' }).click();
   const row = page.locator('[data-testid="saved-view"][data-name="Půdorys 1.NP"]');
   await row.press('F2');
-  await page.getByTestId('rename-view').fill('Přízemí');
-  await page.getByTestId('rename-view').press('Enter');
+  await page.getByTestId('cl-rename-input').fill('Přízemí');
+  await page.getByTestId('cl-rename-input').press('Enter');
   await expect(page.locator('[data-testid="saved-view"][data-name="Přízemí"]')).toBeVisible();
 });
 

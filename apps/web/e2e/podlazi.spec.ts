@@ -52,15 +52,16 @@ test('správa podlaží 6: Duplikovat 1.NP zkopíruje stěny, okno a místnost; 
   expect(await names(page)).toEqual(['1.PP -2700', '1.NP 0', '2.NP 3000', 'Podkroví 6000']);
 });
 
-test('správa podlaží 5: v Obsahu dvojklik přejmenuje podlaží, pravý klik otevře okno s ním vybraným', async ({
+test('správa podlaží 5: v Obsahu dvojklik přejmenuje podlaží, pravý klik › Nastavení podlaží otevře okno s ním vybraným', async ({
   page,
 }) => {
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('open-storey-1.PP').dblclick();
-  await page.getByTestId('rename-storey').fill('Sklep');
-  await page.getByTestId('rename-storey').press('Enter');
+  await page.getByTestId('cl-rename-input').fill('Sklep');
+  await page.getByTestId('cl-rename-input').press('Enter');
   await expect(page.getByTestId('open-storey-Sklep')).toBeVisible();
   await page.getByTestId('open-storey-Podkroví').click({ button: 'right' });
+  await page.getByTestId('cl-storey').click();
   await expect(page.getByTestId('storey-row-2')).toHaveAttribute('aria-selected', 'true');
   await page.getByTestId('storey-name-2').fill('Půda');
   await page.getByTestId('storey-name-2').press('Enter');

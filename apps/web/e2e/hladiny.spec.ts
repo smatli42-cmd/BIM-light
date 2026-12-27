@@ -43,13 +43,18 @@ test(`pokyn uživatele 2026-12-13: Obsah › Řezy podle účelu, změna účelu
 }) => {
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('ct-project').click();
-  const list = page.getByTestId('content-sections');
-  await expect(list.getByTestId('section-group-furniture')).toBeVisible();
-  const item = (purpose: string) => list.locator(`li[data-purpose=${purpose}]`);
-  await expect(item('furniture').getByTestId('open-section-Řez skříní S1')).toBeVisible();
+  const item = page.getByTestId('open-section-Řez skříní S1');
+  // Nadpis účelu nad řádkem.
+  const head = () =>
+    item.evaluate((el) => {
+      let e = el.closest('.cl-row')?.previousElementSibling;
+      while (e && !e.classList.contains('cl-subhead')) e = e.previousElementSibling;
+      return e?.textContent;
+    });
+  expect(await head()).toBe('Nábytek');
   const id = await page.evaluate(
     () => Object.values(window.__bim!.model().sections).find((s) => s.name === 'Řez skříní S1')!.id,
   );
   await run(page, 'section.setPurpose', { sectionIds: [id], purpose: 'building' });
-  await expect(item('building').getByTestId('open-section-Řez skříní S1')).toBeVisible();
+  await expect.poll(head).toBe('Stavební');
 });
