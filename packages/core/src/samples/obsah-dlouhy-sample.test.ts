@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { sequentialIds } from '../ids/index.ts';
+import { organizerViews } from '../sheet/views.ts';
+import { placedKey, sheetsBySource } from '../sheet/placed.ts';
+import { pieceDrawingsOf } from '../piece-drawing/scope.ts';
+import { buildSample } from './build.ts';
+import { OBSAH_DLOUHY_SCENE } from './scenes-obsah-dlouhy.ts';
+
+describe('navrh-obsah / ukázka: dlouhý projekt jako v maketě', () => {
+  const m = buildSample(OBSAH_DLOUHY_SCENE, sequentialIds());
+
+  it('má 4 podlaží, 14 výkresů kusů, 40 pohledů a 15 výkresů', () => {
+    expect(Object.keys(m.storeys)).toHaveLength(4);
+    expect(pieceDrawingsOf(m)).toHaveLength(14);
+    expect(organizerViews(m)).toHaveLength(40);
+    expect(Object.keys(m.sheets)).toHaveLength(15);
+  });
+
+  it('část pohledů výkres má a část ne', () => {
+    const on = sheetsBySource(m);
+    const free = organizerViews(m).filter((v) => !on.get(placedKey(v))?.length);
+    expect(free.length).toBeGreaterThan(10);
+    expect(organizerViews(m).length - free.length).toBeGreaterThan(15);
+  });
+});
