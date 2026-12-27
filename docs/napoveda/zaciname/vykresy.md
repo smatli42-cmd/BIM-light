@@ -20,6 +20,10 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   Do **Pohledů** táhni podlaží (uloží se jako pohled), řez, pohled nebo výkres místnosti (spárořez); **✕**
   ho z Pohledů odebere (v projektu zůstane). Táhni podlaží, řez, výkres místnosti nebo pohled na výkres =
   kresba; na složku nebo do prázdna = **nový výkres**. Totéž tlačítky *Nový výkres* a *Umístit na výkres*.
+- **Organizátor se seznamy z Obsahu** (přepínač `?flags=obsah-organizator`): Projekt a Pohledy mají stejné skupiny,
+  složky a hledání jako panel Obsah. Klik vybere jeden řádek, zaškrtávátko nebo Ctrl a Shift + klik přidá další.
+  *Umístit N pohledů na …* dá vybrané na vybraný výkres, bez něj na nový. Vybrané jdou i přetáhnout najednou, na výkres
+  i na složku Pohledů; celý kus nábytku táhni za jeho hlavičku. **✕** odebere z Pohledů, **⋯** má celou nabídku.
 - **Přejmenovat:** **F2** nebo dvojklik na pohled, podlaží nebo řez v Organizátoru; **F2** na výkres, dvojklik
   nebo **F2** na složku; v Obsahu › Pohledy **F2**. Každé přejmenování je jeden krok Zpět.
 - **Smazat výkres nebo složku:** **⋯** na konci řádku v Obsahu › Výkresy i v Organizátoru (pravé tlačítko je
@@ -93,7 +97,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 ## Pro AI
 
 Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move / delete`, `sheet.place`,
-`organizer.addView / removeView` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
+`organizer.addView / removeView`, víc najednou `organizer.addViews / placeViews / removeViews` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
 otočení `sheet.rotateDrawing`, čára rámečku `sheet.setFrame` › *visible*; dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),

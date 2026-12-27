@@ -7,6 +7,8 @@ import { orderedFolders, sheetName, sheetNumber, sheetsInFolder, type Id, type S
 import type { Session } from '../../session/session.ts';
 import { useState } from 'preact/hooks';
 import { dragData, moveSheet, place, SHEET_MIME } from './organizer-actions.ts';
+import { placeMany } from './organizer-picks.ts';
+import { showDrop } from '../content-list/folder-drag.ts';
 import { renameFolder, renameSheet } from './rename.ts';
 import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 import { useRowMenu } from '../content/RowMenu.tsx';
@@ -22,15 +24,26 @@ export interface TreeProps {
 /** Pustit pohled / výkres na cíl: výkres, složku, nebo prázdno (folderId null). */
 function dropOn(s: Session, e: DragEvent, target: { sheetId?: Id; folderId: Id | null; index?: number }) {
   const d = dragData(e);
-  if (!d.source && !d.sheetId) return;
+  showDrop(null);
+  if (!d.source && !d.sources && !d.sheetId) return;
   e.preventDefault();
   e.stopPropagation();
-  if (d.source)
+  if (d.sources)
+    placeMany(s, d.sources, target.sheetId ? { sheetId: target.sheetId } : { folderId: target.folderId });
+  else if (d.source)
     place(s, d.source, target.sheetId ? { sheetId: target.sheetId } : { folderId: target.folderId });
   else if (d.sheetId) moveSheet(s, d.sheetId, target.folderId, target.index);
 }
 
-const allow = (e: DragEvent) => e.preventDefault();
+/** Cíl tažení; rámeček ukazuje jen Organizátor (sheets.css). */
+const allow = (e: DragEvent) => {
+  e.preventDefault();
+  e.stopPropagation();
+  showDrop(e.currentTarget as HTMLElement);
+};
+const leave = (e: DragEvent) => {
+  if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) showDrop(null);
+};
 
 /** Klávesy na řádku výkresu: F2 přejmenuje, Delete smaže výkres, ne vybrané prvky modelu. */
 const rowKeys = (rename: () => void, remove: () => void) => (e: KeyboardEvent) => {
@@ -165,6 +178,8 @@ export function SheetTree(p: TreeProps) {
       class="content-list view-list"
       data-testid="sheet-tree"
       onDragOver={allow}
+      onDragLeave={leave}
+      onDragEnd={() => showDrop(null)}
       onDrop={(e) => dropOn(s, e, { folderId: null })}
     >
       {folders.map((f) => (

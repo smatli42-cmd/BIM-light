@@ -18,6 +18,8 @@ import {
   saveAsView,
 } from './organizer-actions.ts';
 import { PdfExportPanel } from '../pdf-export/PdfExportPanel.tsx';
+import { flag } from '../../flags.ts';
+import { OrganizerLists } from './OrganizerLists.tsx';
 import { Item } from './OrganizerItem.tsx';
 import { OrganizerPieces } from './OrganizerPieces.tsx';
 import { SheetTree } from './SheetTree.tsx';
@@ -194,6 +196,7 @@ export function Organizer({ s }: { s: Session }) {
   useSession(s);
   const st = organizerState(s);
   if (!st) return null;
+  if (flag('obsah-organizator')) return <OrganizerLists s={s} />;
   const col = (title: string, body: preact.ComponentChildren, note = '') => (
     <section class="org-col">
       <h4>
