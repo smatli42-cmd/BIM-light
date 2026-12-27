@@ -42,8 +42,8 @@ Dlouhý projekt si vyzkoušej ve scéně [Dlouhý Obsah](ukazka:obsah-dlouhy).
   a filtrovat* skládá seznam podle složky, druhu, kusu nebo výkresu a umí nechat *Jen bez výkresu* a jednu sadu.
 - **⋯** u řádku, kusu a složky: otevřít, zařadit do Pohledů, umístit na výkres, přesunout do složky, duplikovat,
   přejmenovat (F2), smazat (Delete).
-- **+** v Pohledech založí pohled z okna, situaci, *Novou složku*, i prázdnou, nebo **Nový prázdný půdorys…** z vybraného podlaží, stylu a měřítka
-  (pole Podlaží, Styl, Měřítko).
+- **+** v Pohledech založí pohled z okna, situaci, *Novou složku*, i prázdnou, nebo **Nový prázdný půdorys…**
+  z vybraného podlaží, stylu a měřítka (pole Podlaží, Styl, Měřítko).
 - **Složky** drží půdorysy, řezy, fasády, kusy, obklady i 3D dohromady. Pohled přetáhni na složku, nebo mezi řádky na
   místo, kam patří; složku přetáhni za hlavičku. Vybrané pohledy jdou táhnout najednou. Totéž je v **⋯**: *Přesunout do
   složky…*, *Posunout výš* a *níž*. *Zrušit složku, pohledy nechat* pohledy nesmaže, najdeš je dole v *Bez složky*.

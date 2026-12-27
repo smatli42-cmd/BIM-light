@@ -1,6 +1,6 @@
 # Návrh: přehlednější Obsah (seznamy Projekt a Pohledy)
 
-Stav: **schváleno uživatelem 27. 12. 2026: Projekt A a Pohledy A.** Etapy OB1 a OB2 uživatel schválil
+Stav: **schváleno uživatelem 27. 12. 2026: Projekt A a Pohledy A.** Etapy OB1 až OB3 uživatel schválil
 27. 12. 2026 a platí natrvalo, stav a rozdíly proti maketě: `STAV-obsah.md`.
 
 - Klikací maketa: https://claude.ai/artifact/Dk8wEuSTSCXkRYL4PSgKBy (soukromá). Totéž v repu:

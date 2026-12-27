@@ -33,7 +33,8 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-27.
   `docs/STAV-podhledy.md`), napojení příčky na stěnu nakreslenou později, výkres kusu nábytku a celé linky (formát 180,
   `docs/STAV-vykres-kusu.md`), podhledy P3 úrovně a rovná čela (formát 181), přehledné seznamy Obsahu Projekt a Pohledy
   (OB1 a OB2, `docs/STAV-obsah.md`), grafika na dílci (atyp A6, formát 182, `docs/STAV-atyp-grafika.md`; **etapy atypu
-  A1 až A6 jsou tím hotové**); složky pohledů OB3 schválené, jdou do `main` po nich.
+  A1 až A6 jsou tím hotové**), vlastní složky pro všechny pohledy (OB3, formát 183, `docs/STAV-obsah.md`); v Obsahu zbývá
+  OB4 hromadné úpravy a OB5 Organizátor.
 - **Běží:** podhledy P4, tvary hran a kaslíky.
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
 

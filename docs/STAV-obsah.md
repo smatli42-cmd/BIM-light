@@ -63,10 +63,11 @@ Snímky vedle sebe (300, 390, 520 px, okno 1366 × 768, světle a tmavě): `navr
 | Skupiny prvků: vybrat, vložit, přejmenovat | klik a ⋯ |
 | Tažení (jen v Organizátoru) | v Organizátoru beze změny, nově i v Pohledech |
 
-## Rozhodl Code (body 1 až 12 potvrdil uživatel 27. 12. 2026)
+## Rozhodl Code (potvrdil uživatel 27. 12. 2026)
 
 Na otázku „Schvaluješ grafiku na dílci, podhledy P3 a nové seznamy?“ odpověděl „Schvaluji vše“; viděl náhled
-`nahledy/obsah-seznam` (`e986b6e66`).
+`nahledy/obsah-seznam` (`e986b6e66`). Na otázku „Schvaluješ vlastní složky pro pohledy?“ odpověděl „Schvaluji složky“;
+viděl náhled `nahledy/obsah-slozky` (`a974e0d16`).
 
 1. **Co je rozbalené na začátku:** Podlaží, seznam kusů a skupina s otevřeným pohledem. Do 20 řádků je rozbalené všechno;
    výkazy se nepočítají, má jich i prázdný projekt přes patnáct (opraveno při zapnutí, bez toho pravidlo neplatilo).
@@ -91,5 +92,4 @@ Na otázku „Schvaluješ grafiku na dílci, podhledy P3 a nové seznamy?“ odp
     originál, z kopie pohledu bez složky je také pohled bez složky (kontrola rozdílu 27. 12. 2026).
 15. **Prázdné složky** se ukazují jen v celém seznamu; při hledání a filtru jsou schované. *Nová složka* filtr i hledání zruší.
 16. **Při hledání a filtru** se pohled posune přes nejbližší viditelný řádek, skryté zůstanou na svých místech.
-17. **Starý seznam** (bez přepínače) řadí složky dál podle abecedy a ukazuje v nich jen půdorysy. Názvy složek ze
-    zkušebních projektů staršího formátu se nepřevádějí (vývojová fáze).
+17. **Názvy složek** ze zkušebních projektů staršího formátu se nepřevádějí (vývojová fáze).
