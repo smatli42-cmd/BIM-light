@@ -1,5 +1,5 @@
 // Hláška průhybu police v panelu editoru skříně (E4b).
-import { shelfSpans, type Cabinet } from '@bim-light/core';
+import { allApplianceFacts, shelfSpans, type Cabinet } from '@bim-light/core';
 import '../../styles/cabinet-e4.css';
 import type { Session } from '../../session/session.ts';
 
@@ -17,9 +17,12 @@ export function joinSpans(messages: readonly string[]): string[] {
   });
 }
 
-/** Hlášky průhybu všech polic skříně (nahoře v panelu). */
+/** Hlášky průhybu všech polic skříně a spotřebičů, které se nevejdou do přihrádky (nahoře v panelu). */
 export function SpanWarnings({ s, c }: { s: Session; c: Cabinet }) {
-  const bad = joinSpans(shelfSpans(s.model, c).flatMap((x) => x.message ?? []));
+  const tight = allApplianceFacts(s.model).flatMap((f) =>
+    f.cabinetId === c.id && f.nicheMessage ? [f.nicheMessage] : [],
+  );
+  const bad = [...joinSpans(shelfSpans(s.model, c).flatMap((x) => x.message ?? [])), ...tight];
   if (!bad.length) return null;
   return (
     <div class="cab-warn" data-testid="span-warnings" role="status">

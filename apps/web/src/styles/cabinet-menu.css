@@ -68,6 +68,7 @@
 }
 .cab-r7-panel .cm-drob {
   display: flex;
+  max-width: 100%;
   align-items: center;
   gap: 0.2rem;
   padding: 0;
@@ -77,7 +78,14 @@
   color: var(--accent);
   font-size: var(--fs-xs);
 }
+/* Dlouhý název kusu se zkrátí: na dva řádky by hlava pod lištu schovala jméno přihrádky. */
+.cm-drob > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cm-drob .cm-i {
+  flex: none;
   width: 1.1rem;
   height: 1.1rem;
 }

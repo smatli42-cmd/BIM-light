@@ -1,7 +1,7 @@
 // Klávesy okna editoru sestavy (A5d): okno nemá plátno půdorysu, takže Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) vrátí
 // a zopakuje krok jako v půdorysu a v editoru skříně, Ctrl+A vybere všechny kusy a společné díly (pravidla-interakce),
 // Esc zruší výběr kusu / dílu (nápověda spodní lišty),
-// nástroj Kóta a výběr vlastní kóty; Delete smaže vybranou vlastní kótu.
+// nástroj Kóta a výběr vlastní kóty; Delete smaže vybranou vlastní kótu, kus, společný díl, desku nebo panel.
 // Jen v aktivním okně a mimo pole; tah konce dílu má vlastní klávesy (zachytí je dřív).
 import { fieldKeepsKey } from '../../keys/field.ts';
 import { assemblyPickIds, type Id } from '@bim-light/core';
@@ -21,6 +21,7 @@ import { stopAdding } from '../../session/assembly-add.ts';
 import { dropAsmTool, stopAsmTool } from '../../session/assembly-tool.ts';
 import { closeMenuPage } from '../../session/cabinet-menu.ts';
 import { placeToolOf, setPlaceTool } from '../../session/item-place-tool.ts';
+import { dropPicked } from '../cabinet-menu/assembly/Head.tsx';
 import { placeKey } from '../../interaction/item-placer.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -50,10 +51,10 @@ export function useAssemblyKeys(s: Session, index: number, aId: Id) {
       else if (e.key === 'Escape' && !ctrl && assemblyPick(aId)) setAssemblyPick(s, aId, null);
       else if (e.key === 'Escape' && !ctrl && soft) {
         if (!(ref && closeMenuPage(s, ref.id))) dropSoft(s, aId);
-      } else if (e.key === 'Delete' && !ctrl && soft) s.run('item.delete', { itemIds: [soft.id] });
-      else if (e.key === 'Delete' && !ctrl && deletePickedAsmDim(s, aId)) {
+      } else if (e.key === 'Delete' && !ctrl && !soft && deletePickedAsmDim(s, aId)) {
         /* smazaná vybraná vlastní kóta */
-      } else return;
+      } else if (e.key === 'Delete' && !ctrl && a && (soft || assemblyPick(aId))) dropPicked({ s, a });
+      else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);

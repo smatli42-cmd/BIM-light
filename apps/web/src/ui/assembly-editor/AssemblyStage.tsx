@@ -29,6 +29,7 @@ import { TempDimValues } from './shared-temp-dims.tsx';
 import { useDragEvents, type Mm } from './shared-end-drag.ts';
 import { StageGrips, Trackers, gripDrag, stageGrips, type Drag, type Grips } from './stage-grips.tsx';
 
+import { AppliancePics } from './appliance-pics.tsx';
 import { DeckCutouts } from './deck-pics.tsx';
 import { EditorJunctionMarks } from './EditorJunctionMarks.tsx';
 import { editorWorktops, WorktopPic } from './worktop-pics.tsx';
@@ -62,9 +63,12 @@ export function fitPlace(
   return { k, x: l + (aw - bw * k) / 2 - b.x0 * k, y: h - d - (ah - bh * k) / 2 + b.z0 * k };
 }
 
-/** Poloha řezu po ose: střed vybraného kusu, jinak prvního kusu v řadě. */
+/** Poloha řezu po ose: střed vybraného kusu, jinak (i s vybraným společným dílem) prvního kusu v řadě. */
 export function cutOf(v: AssemblyView, sel: Id | null): number | null {
-  const q = v.pieces.find((x) => x.id === sel) ?? v.pieces.find((x) => !x.shared && x.along) ?? v.pieces[0];
+  const q =
+    v.pieces.find((x) => x.id === sel && !x.shared) ??
+    v.pieces.find((x) => !x.shared && x.along) ??
+    v.pieces[0];
   return q ? (q.box.x0 + q.box.x1) / 2 : null;
 }
 
@@ -102,6 +106,7 @@ export function ViewPic(p: {
       <>
         {softs(true)}
         <SectionPic v={v} at={at} sel={sel} cutX={p.cut} />
+        <AppliancePics m={s.model} a={p.a} at={at} kind="section" cut={p.cut} />
         {wt}
         {softs(false)}
       </>
@@ -109,7 +114,9 @@ export function ViewPic(p: {
   return (
     <>
       {softs(true)}
-      <FrontPic m={s.model} v={v} at={at} sel={sel} full={main} />
+      <FrontPic m={s.model} v={v} at={at} sel={sel} full={main}>
+        <AppliancePics m={s.model} a={p.a} at={at} kind="front" cut={null} />
+      </FrontPic>
       {wt}
       {softs(false)}
     </>

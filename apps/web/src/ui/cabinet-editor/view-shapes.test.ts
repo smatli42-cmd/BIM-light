@@ -1,12 +1,23 @@
 // Velká kresba editoru skříně podle schválené makety okna: řezy a kóty se počítají z dílců jádra a výřez
 // ukazuje skříň v její vlastní soustavě, i když v domě stojí natočená.
-import { boardBox, buildSample, findSample, railBox, sequentialIds, viewMap, type Id } from '@bim-light/core';
+import {
+  boardBox,
+  buildSample,
+  drawCabinetEditorView,
+  elementInfo,
+  findSample,
+  railBox,
+  sequentialIds,
+  viewMap,
+  type Id,
+} from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickSpaces } from '../../session/cabinet-board.ts';
 import { cutCabinet, pickedLeaves, withCut } from '../../session/cabinet-cut.ts';
 import { Session } from '../../session/session.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { menuStage, perSpace } from '../cabinet-menu/stage.ts';
+import { card } from '../hover-card-data.ts';
 import { LocalViewport } from './local-viewport.ts';
 import { stageBox } from './stage-look.ts';
 import { frontCut, localSolids } from './solid-shapes.ts';
@@ -184,6 +195,31 @@ describe('velká kresba editoru skříně', () => {
         'front',
       ),
     ).toBe(true);
+  });
+
+  it('průchod nábytkem 3: půdorys police a pultu bez korpusu není prázdný – kreslí ho jádro shora', () => {
+    const s = new Session();
+    const storeyId = Object.keys(s.model.storeys)[0] as Id;
+    for (const template of ['shelf-wall', 'shelf-floating', 'counter', 'wall-panel']) {
+      const r = s.run('cabinet.createFromTemplate', { storeyId, point: { x: 0, y: 0 }, template });
+      const c = s.model.cabinets[(r.ok ? r.created[0] : '') as Id]!;
+      expect(drawnByCore(c, 'plan') || planShapes(c, 0).length > 0, template).toBe(true);
+      expect(drawCabinetEditorView(s.model, c.id, 'plan').primitives.length, template).toBeGreaterThan(0);
+    }
+  });
+
+  it('průchod nábytkem 3: karta pod myší nábytek pojmenuje označením a názvem, ne jen slovem Skříň', () => {
+    const s = new Session();
+    const storeyId = Object.keys(s.model.storeys)[0] as Id;
+    const r = s.run('cabinet.createTable', {
+      storeyId,
+      point: { x: 0, y: 0 },
+      width: 1600,
+      depth: 800,
+      height: 750,
+    });
+    const c = s.model.cabinets[(r.ok ? r.created[0] : '') as Id]!;
+    expect(card(elementInfo(s.model, c.id)!)).toMatchObject({ head: `${c.mark} ${c.name}` });
   });
 
   it(`${P}: kresba jde za stránkou panelu – Vnitřek bez dvířek, Čela a Vzhled s čely a přihrádkou, Sokl bez ní`, () => {

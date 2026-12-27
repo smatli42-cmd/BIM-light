@@ -184,6 +184,7 @@ export const ASM_WORDS: Readonly<Partial<Record<AsmFn, string>>> = {
   sloucitS: 'sloučit spojit',
   sLista: 'led světlo',
   sKryci: 'půda horní',
+  sZada: 'obklad zástěna za linkou',
   sedak: 'polštář lavice',
   operak: 'polštář opěradlo',
   pracDeska: 'kuchyňská plotna',

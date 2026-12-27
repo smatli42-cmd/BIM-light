@@ -107,8 +107,8 @@ function otherCard(i: Extract<ElementInfo, { kind: 'other' }>): Card {
     icon: OTHER_ICONS[i.elementKind] ?? 'slab',
     title: i.name,
     sub: where ? `${i.name} · ${where}` : i.name,
-    head: i.typeName || i.name,
-    note: i.typeName ? 'typ' : 'druh prvku',
+    head: i.ownName || i.typeName || i.name,
+    note: i.ownName ? 'označení a název' : i.typeName ? 'typ' : 'druh prvku',
     rows,
   };
 }

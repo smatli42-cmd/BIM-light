@@ -83,7 +83,7 @@ export function click(
   const line = lineDimAt(s, id, kind, w, 5 / v.s);
   if (line) return pickDim(s, id, line);
   const view = editorView(s, id, kind, v);
-  editorPick(s, id, kind, w, add, 5 / v.s, view && itemUnder(view, q));
+  editorPick(s, id, kind, w, add, 5 / v.s, view && itemUnder(view, q), !!view?.bare);
 }
 
 function lineDimAt(s: Session, id: string, kind: EditorViewKind, w: Vec2, tol: number) {

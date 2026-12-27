@@ -54,9 +54,15 @@ export function Title({ x }: { x: Ctx }) {
       )}
       <div>
         {kind && (
-          <button type="button" class="cp-b cm-drob" data-testid="cm-crumb" onClick={() => dropPick(x)}>
+          <button
+            type="button"
+            class="cp-b cm-drob"
+            data-testid="cm-crumb"
+            title={name}
+            onClick={() => dropPick(x)}
+          >
             <Glyph d="back" />
-            {name}
+            <span>{name}</span>
           </button>
         )}
         <h2 data-testid="cm-title" title={title}>

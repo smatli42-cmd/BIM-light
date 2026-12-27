@@ -6,7 +6,9 @@ import {
   editorApplianceAt,
   editorBoardsAt,
   editorSpaceAt,
+  isFront,
   isRailId,
+  type Cabinet,
   type CabinetEditorDrawing,
   type Id,
   type Vec2,
@@ -19,6 +21,19 @@ import type { Session } from './session.ts';
 const same = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
 
+/**
+ * Pohled bez dvířek: napřed dílce, které kreslí (tyč, příčka, police). Skryté čelo, korpus zásuvky a záda
+ * až po nich – klik na viditelnou tyč nesmí vybrat neviditelné dveře.
+ */
+function drawnFirst(c: Cabinet, boards: readonly string[]): readonly string[] {
+  const role = new Map(c.boards.map((b) => [b.id, b]));
+  const hidden = (id: string) => {
+    const b = role.get(id);
+    return !!b && (isFront(b) || b.role === 'drawerBox' || b.role === 'back');
+  };
+  return [...boards.filter((id) => !hidden(id)), ...boards.filter(hidden)];
+}
+
 /** Výběr klikem v bodě w (souřadnice kresby pohledu), tol = tolerance v mm kresby. */
 export function editorPick(
   s: Session,
@@ -29,11 +44,14 @@ export function editorPick(
   tol: number,
   /** Panel nebo díl pod kurzorem (menu nábytku). */
   item: string | null = null,
+  /** Pohled na čelo kreslí skříň bez dvířek. */
+  bare = false,
 ) {
   const found = s.model.cabinets?.[id];
   if (!found) return;
   const c = cutCabinet(found);
-  const boards = editorBoardsAt(s.model, c, view, w, tol);
+  const under = editorBoardsAt(s.model, c, view, w, tol);
+  const boards = bare ? drawnFirst(c, under) : under;
   if (paintClick(s, id, boards[0])) return;
   const space = view === 'front' ? editorSpaceAt(s.model, c, w) : editorApplianceAt(s.model, c, view, w);
   const sel = pickedBoardsOf(id);

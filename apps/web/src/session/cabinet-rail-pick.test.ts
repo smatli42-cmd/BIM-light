@@ -1,6 +1,6 @@
 // Šatní tyč jde vybrat a smazat (připomínka uživatele 2026-12-11 / 10): klik v čele, řezu i půdorysu ji
 // vybere (je mezi částmi pod kurzorem), Delete ji odebere a Ctrl+Z vrátí.
-import { cabinetFrame, cabinetRails, editorBoardRects, toPlan, type Id } from '@bim-light/core';
+import { cabinetFrame, cabinetRails, editorBoardRects, isFront, toPlan, type Id } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { remove } from '../ui/cabinet-editor/editor-actions.ts';
 import { pickBoard, pickedBoardsOf, prunePicks } from './cabinet-board.ts';
@@ -61,5 +61,33 @@ describe('šatní tyč – výběr a smazání', () => {
     expect(cabinetRails(c())).toHaveLength(0);
     s.undo();
     expect(cabinetRails(c())).toHaveLength(1);
+  });
+});
+
+describe('pohled bez dvířek vybírá, co kreslí', () => {
+  it('průchod nábytkem 1: klik na tyč a příčku za posuvnými dveřmi vybere je, ne skryté křídlo', () => {
+    const { s, id, c } = setup();
+    s.run('cabinet.setSliding', { cabinetId: id, sliding: { leaves: 2 } });
+    s.run('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols', count: 2 });
+    const at = (bid: string) => {
+      const ring = editorBoardRects(s.model, c(), 'front').find((r) => r.boardId === bid)!.ring;
+      return { x: (ring[0]!.x + ring[2]!.x) / 2, y: (ring[0]!.y + ring[2]!.y) / 2 };
+    };
+    const door = c().boards.find(isFront)!.id;
+    const wall = c().boards.find((b) => /příčka|mezistěna/i.test(b.name))!.id;
+    const rail = cabinetRails(c())[0]!.id;
+    const click = (w: { x: number; y: number }, bare: boolean) => {
+      pickBoard(s, id, null);
+      editorPick(s, id, 'front', w, false, 2, null, bare);
+      return pickedBoardsOf(id)[0];
+    };
+    expect(door).toBeTruthy();
+    for (const part of [rail, wall]) expect(click(at(part), true)).toBe(part);
+    // Se zavřenými dveřmi platí dál, co je vidět: dveře.
+    expect(
+      c()
+        .boards.filter(isFront)
+        .map((b) => b.id),
+    ).toContain(click(at(wall), false));
   });
 });

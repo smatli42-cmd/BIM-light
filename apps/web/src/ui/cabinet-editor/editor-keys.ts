@@ -32,6 +32,8 @@ export function attachEditorKeys(canvas: HTMLCanvasElement, s: Session, id: stri
     const ctrl = e.ctrlKey || e.metaKey;
     // Umístění rukou: čísla, Tab, C, mezerník, Enter a Esc patří nástroji.
     if (placeKey(s, id, e)) return e.preventDefault();
+    // Ctrl+A by v prohlížeči označilo text celého programu.
+    if (ctrl && e.key.toLowerCase() === 'a') return e.preventDefault();
     if (ctrl && /^[zy]$/i.test(e.key)) {
       // Ctrl+Shift+Z = Znovu jako v půdorysu (keyboard.ts).
       if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();

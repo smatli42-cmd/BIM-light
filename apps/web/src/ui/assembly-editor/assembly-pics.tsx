@@ -2,6 +2,7 @@
 // a společných dílů v soustavě sestavy (jádro assemblyView). Kusy v čele kreslí stejná funkce jako panel skříně
 // (ElevationBody), společné díly jsou šedé desky, vybraný kus / díl modře. Vše v mm, převod přes Place.
 import type { AssemblyPiece, AssemblyView, AxisBox, Cabinet, Model } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
 import { R, Txt } from '../cabinet-panel/draw.tsx';
 import { ElevationBody, toPx, type Place } from '../cabinet-panel/elevation-pic.tsx';
 import { cabinetElevation, type Rect } from '../cabinet-panel/elevation.ts';
@@ -47,12 +48,24 @@ function FrontPiece(p: { m: Model; c: Cabinet; q: AssemblyPiece; at: Place; full
   return <ElevationBody e={cabinetElevation(p.m, p.c)} at={here} mode="front" full={p.full} legs />;
 }
 
-/** Čelo celé sestavy. */
-export function FrontPic(p: { m: Model; v: AssemblyView; at: Place; sel: readonly string[]; full: boolean }) {
+/** Společný díl celý za kusy (krycí záda): v čele je pod nimi, vidět jen v mezerách. */
+export const isBackdrop = (v: AssemblyView, q: AssemblyPiece): boolean =>
+  !!q.shared && v.pieces.every((o) => o.shared || q.box.y0 >= o.box.y1 - 1);
+
+/** Čelo celé sestavy; `children` = spotřebiče v přihrádkách, pod modrým obrysem výběru. */
+export function FrontPic(p: {
+  m: Model;
+  v: AssemblyView;
+  at: Place;
+  sel: readonly string[];
+  full: boolean;
+  children?: ComponentChildren;
+}) {
   const { m, v, at, sel } = p;
+  const back = v.pieces.filter((q) => isBackdrop(v, q));
   return (
     <>
-      {v.pieces.map((q) => {
+      {[...back, ...v.pieces.filter((q) => !back.includes(q))].map((q) => {
         const c = m.cabinets?.[q.id];
         if (!c) return null;
         if (q.shared)
@@ -61,6 +74,12 @@ export function FrontPic(p: { m: Model; v: AssemblyView; at: Place; sel: readonl
           ));
         return <FrontPiece key={q.id} m={m} c={c} q={q} at={at} full={p.full} />;
       })}
+      {p.children}
+      {back
+        .filter((q) => sel.includes(q.id))
+        .map((q) => (
+          <R key={`v${q.id}`} {...toPx(at, flat(q.box, 'front'))} c="d-hl d-hidf" />
+        ))}
       <Selected v={v} at={at} sel={sel} kind="front" />
     </>
   );

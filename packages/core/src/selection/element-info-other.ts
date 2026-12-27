@@ -22,6 +22,8 @@ export interface OtherInfo {
   readonly typeName: string;
   /** Vrstva kategorie, u anotací skupina anotací; '' = bez vrstvy. */
   readonly layerName: string;
+  /** Vlastní jméno kusu („A01 Pracovní stůl“); jen druhy, které ho mají (nábytek). */
+  readonly ownName?: string;
   /** Má druh stav (fázi)? Anotace, krov, vikýř a skupina ne – `status` je u nich jen výchozí 'new'. */
   readonly hasStatus: boolean;
 }
@@ -35,13 +37,21 @@ function typeName(m: Model, it: ModelItem): string {
   return (m[part] as Readonly<Record<Id, { name?: string }>>)[typeId]?.name ?? '';
 }
 
+/** Označení a název nábytku: druh sám („Skříň“) neřekne, že jde o stůl nebo polici. */
+function ownName(m: Model, id: Id): string {
+  const c = m.cabinets[id];
+  return c ? [c.mark, c.name].filter(Boolean).join(' ') : '';
+}
+
 /** Karta libovolného prvku z registru; neznámé id = null. */
 export function otherInfo(m: Model, id: Id): OtherInfo | null {
   const it = itemOf(m, id);
   if (!it) return null;
+  const own = ownName(m, id);
   return {
     kind: 'other',
     id,
+    ...(own && { ownName: own }),
     elementKind: it.kind,
     name: kindName(it.kind)[0],
     storeyName: m.storeys[itemStorey(m, it) ?? '']?.name ?? '',

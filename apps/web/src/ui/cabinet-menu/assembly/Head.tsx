@@ -27,8 +27,8 @@ export function dropAsmPick({ s, a }: Pick<AsmCtx, 's' | 'a'>) {
   else dropSoft(s, a.id);
 }
 
-/** Koš: společný díl, deska a věc zmizí, kus se jen vyjme ze sestavy a zůstane stát. */
-function dropPicked({ s, a }: AsmCtx) {
+/** Koš a klávesa Delete: společný díl, deska a věc zmizí; vybrané kusy smaže jen Delete (Vyjmout je nechá stát). */
+export function dropPicked({ s, a }: Pick<AsmCtx, 's' | 'a'>) {
   const id = assemblyPick(a.id) ?? '';
   const it = softItem(s, a);
   const kind = asmKind(s, a);
@@ -37,6 +37,11 @@ function dropPicked({ s, a }: AsmCtx) {
     setAssemblyPick(s, a.id, null);
   else if (kind === 'spolecny' && s.run('assembly.removeSharedPart', { ids: [id] }).ok)
     setAssemblyPick(s, a.id, null);
+  else if (kind === 'kus' || kind === 'vice') {
+    const ids = assemblyPicks(a.id);
+    const worktopIds = ids.filter((x) => s.model.worktops[x]);
+    s.run('selection.delete', { cabinetIds: ids.filter((x) => s.model.cabinets[x]), worktopIds });
+  }
 }
 
 export function AsmTitle({ x }: { x: AsmCtx }) {

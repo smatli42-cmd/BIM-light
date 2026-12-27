@@ -173,6 +173,15 @@ function placeHood(x: Asm) {
   if (s.run('appliance.placeHood', { hobId: hob.id }).ok) openAsmPage(s, a, 'vestavby', 'pridat');
 }
 
+/** Vybraná přihrádka skříňky už spotřebič má (po vložení zůstane vybraná): další patří do jiné skříňky. */
+function slotTaken(s: Asm['s'], cabinetId: Id): boolean {
+  const [path] = pickedSpacesOf(cabinetId);
+  return appliancesIn(s.model, cabinetId).some((f) => {
+    const at = slotOf(s.model.items[f.id] ?? {});
+    return !!at && !!path && `${at.path}` === `${path}`;
+  });
+}
+
 /** Spotřebič do vybrané skříňky hned, jinak nástroj „klik na skříňku“; nevejde-li se, panel řekne proč. */
 const appliance = (tile: AsmFn, template: ItemTemplateId): AsmTarget => ({
   tool: true,
@@ -181,7 +190,7 @@ const appliance = (tile: AsmFn, template: ItemTemplateId): AsmTarget => ({
     const { s, a } = x;
     const [cabinetId] = pickedPieces(x);
     openAsmPage(s, a, 'vestavby', 'pridat');
-    if (cabinetId) placeInSlot(s, cabinetId, template);
+    if (cabinetId && !slotTaken(s, cabinetId)) placeInSlot(s, cabinetId, template);
     else setAsmTool(s, { kind: 'slot', aId: a.id, tile, template });
   },
 });

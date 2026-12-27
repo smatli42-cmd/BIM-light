@@ -42,7 +42,7 @@ function Shape(p: { s: Session; c: Cabinet; kind: EditorViewKind; w: number; h: 
   if (kind === 'plan') return <CutShape m={s.model} c={c} at={at} kind="plan" />;
   return (
     <>
-      <Floor w={w} y={at.y} />
+      {c.elevation <= 0 && <Floor w={w} y={at.y} />}
       {kind === 'front' ? (
         <FrontShape s={s} c={c} at={at} main={false} />
       ) : (

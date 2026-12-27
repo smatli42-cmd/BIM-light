@@ -19,6 +19,7 @@ export const WORDS: Readonly<Record<string, string>> = {
   pant: 'pant závěs druh typ usazení naložená polonaložená vložená dvířka dveře',
   posuvne: 'šoupací',
   zas: 'šuplík',
+  zasPod: 'kontejner',
   otevrena: 'přihrádka',
   deskaPl: 'přidat deska k příčce police k dělicí desce',
   rozdelit: 'dílec',

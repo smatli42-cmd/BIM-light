@@ -233,5 +233,7 @@ export function drawnByCore(c: Cabinet, kind: EditorViewKind): boolean {
   if (c.profileParts?.length || c.bentBoards?.length || c.slatClads?.length) return true;
   // Vlastní podnož a konzole z 3D předmětu (STAV-tvary-3d D) mají libovolný tvar.
   if (c.table?.baseTypeId || c.fittings?.some((f) => f.typeId)) return true;
+  // Police, lavice, pult a kus z dílců nemají přihrádku, kterou by vodorovný řez vedl: půdorys je pohled shora.
+  if (kind === 'plan' && !c.corpus) return true;
   return kind === 'front' && c.boards.some((b) => isFront(b) && (!!b.cutouts?.length || isShapedBoard(b)));
 }

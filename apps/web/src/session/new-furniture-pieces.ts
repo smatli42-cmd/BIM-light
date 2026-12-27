@@ -59,7 +59,7 @@ export const PIECES: readonly Piece[] = [
   p('skrine', 'd_satni', 'Šatní', 'tyč a police', t('wardrobe'), 'skříň šatna'),
   p('skrine', 'd_dvirka', 'S dvířky', '', t('doors'), 'skříň'),
   p('skrine', 'd_vestavna', 'S posuv\u00adnými dveřmi', '', t('sliding'), 'skříň vestavěná posuvné'),
-  p('skrine', 'd_komoda', 'Komoda', 'zásuvky', t('chest')),
+  p('skrine', 'd_komoda', 'Komoda', 'zásuvky', t('chest'), 'skříňka kontejner šuplíky televizní TV nízká'),
   p('skrine', 'd_podkrovi', 'Podkrovní', 'pod šikminu', t('attic'), 'skříň střecha'),
   p('skrine', 'd_regal', 'Regál', 'bez zad', t('open-back'), 'knihovna police'),
   p('skrine', 'd_kuchS', 'Kuchyňská spodní', '', t('kitchen-base'), 'skříňka linka'),
