@@ -1,18 +1,14 @@
-// Výběr víc řádků a hromadné úpravy (navrh-obsah 2.7, OB4) za přepínačem obsah-hromadne: levým klikem, každá úprava
+// Výběr víc řádků a hromadné úpravy (navrh-obsah 2.7, OB4) levým klikem, každá úprava
 // jeden krok Zpět.
 import { act } from 'preact/test-utils';
 import { organizerViews, viewFolderOf } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { contents } from '../../testing/contents.ts';
 import { longModel } from '../../testing/long-model.ts';
 import { installPanelDom, panel } from '../../testing/panel.tsx';
 import { fire, must } from '../../testing/tiny-dom.ts';
 
-vi.mock('../../flags.ts', async (real) => ({
-  ...(await real<typeof import('../../flags.ts')>()),
-  flag: (n: string) => n === 'obsah-hromadne',
-}));
 installPanelDom();
 const { ContentLists } = await import('./ContentLists.tsx');
 

@@ -6,7 +6,7 @@ import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 import { noteOf, type PlaceSource } from '../sheet/organizer-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { canRemove, openRow, removeFromViews, removeRow, renameRow, sourceOf } from './item-actions.ts';
-import { bulkOn, canPick, type ListCtx } from './list-ctx.ts';
+import { canPick, type ListCtx } from './list-ctx.ts';
 import type { Near } from './folder-menu.ts';
 import { rowMenu } from './row-menu.ts';
 import { marked } from './search.ts';
@@ -173,10 +173,10 @@ export function Row({ c, x, at, depth, near }: RowProps) {
       ),
     );
   const click = (e: MouseEvent) => {
-    const more = e.ctrlKey || e.metaKey || (e.shiftKey && bulkOn());
+    const more = e.ctrlKey || e.metaKey || e.shiftKey;
     if (c.org && !more) return check?.only(x, at);
     if (check) check.toggle(x, at, e.shiftKey);
-    else if (canPick(x) && (c.tab === 'views' || bulkOn()) && more) pick();
+    else if (canPick(x) && more) pick();
     else if (!c.org) openRow(s, x);
   };
   return (
@@ -193,7 +193,7 @@ export function Row({ c, x, at, depth, near }: RowProps) {
       }}
     >
       {check && <Check on={picked} name={x.full} onClick={(e) => check.toggle(x, at, e.shiftKey)} />}
-      {picking && !check && bulkOn() && <span class="cl-check" />}
+      {picking && !check && <span class="cl-check" />}
       <button
         class="cl-open"
         data-testid={x.testid}

@@ -99,13 +99,17 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
     await row(page, 'Půdorys 1.NP – s úpravami').click();
     await page.getByTestId('cl-pick-mode').click();
     await listRow(page, 'Půdorys 1.NP – studie').getByTestId('view-check').click();
+    await page.getByTestId('bulk-more').click();
     await page.getByTestId('bulk-copy').click();
     expect((await views(page)).find((v) => v.name === 'Půdorys 1.NP – studie')?.overrides).toBe(3);
     await listRow(page, 'Půdorys 1.NP – podle stylu').getByTestId('view-check').click();
-    await page.getByTestId('bulk-folder').fill('Pro statika');
-    await page.getByTestId('bulk-folder').press('Enter');
+    await page.getByTestId('bulk-folder').click();
+    await page.getByTestId('cl-folder-new').click();
+    await page.getByTestId('cl-rename-group').fill('Pro statika');
+    await page.keyboard.press('Enter');
     await expect(page.getByTestId('cl-toggle-Pro statika')).toBeVisible();
-    await page.getByTestId('bulk-scale').selectOption('100');
+    await page.getByTestId('bulk-scale').click();
+    await page.getByTestId('bulk-scale-100').click();
     const list = await views(page);
     expect(list.filter((v) => v.folder === 'Pro statika').map((v) => v.name)).toEqual([
       'Půdorys 1.NP – podle stylu',

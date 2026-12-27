@@ -6,7 +6,7 @@ import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { groupDrag } from './folder-drag.ts';
 import { folderMenu, nearOf, type Near } from './folder-menu.ts';
-import { bulkOn, canPick, type ListCtx } from './list-ctx.ts';
+import { canPick, type ListCtx } from './list-ctx.ts';
 import { countTitle, isOpen, setOpen } from './list-state.ts';
 import { Marked, Remove, Row } from './Row.tsx';
 import { pieceMenu } from './row-menu.ts';
@@ -17,7 +17,7 @@ function GroupCheck({ c, g }: { c: ListCtx; g: ListGroup }) {
   const items = allItems(g).filter(canPick);
   if (!c.picking) return null;
   // Prázdná složka a skupiny prvků vybrat nejdou, místo drží zarovnání.
-  if (!items.length) return bulkOn() ? <span class="cl-check" /> : null;
+  if (!items.length) return <span class="cl-check" />;
   const n = items.filter((x) => c.picking?.ids.has(x.id)).length;
   const all = n === items.length;
   return (

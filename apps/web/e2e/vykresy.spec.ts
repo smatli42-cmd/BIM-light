@@ -2,6 +2,7 @@
 // okno výkresu (tah kresby s přichycením, Zpět, údaje výkresu) a Organizátor (tažení podlaží → Pohledy →
 // Výkresy). Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
+import { expandAll, organizer } from './contents-helpers.ts';
 import { openGroup } from './rozhrani-helpers.ts';
 
 const T = 'navrh-vykresove-listy / V2';
@@ -75,11 +76,10 @@ test(`${T}: Organizátor – podlaží do Pohledů uloží pohled, pohled do pr�
   page,
 }) => {
   await openSheets(page, '');
-  await page.getByTestId('open-organizer').click();
-  const org = page.getByTestId('organizer');
-  await expect(org).toBeVisible();
-  await page.getByTestId('org-storey-1.NP').dragTo(page.getByTestId('org-views'));
-  const view = page.getByTestId('org-views').locator('button').first();
+  const { org, project, views } = await organizer(page);
+  await project.getByTestId('open-storey-1.NP').dragTo(views.getByTestId('content-views'));
+  await expandAll(views);
+  const view = views.getByTestId('saved-view').first();
   await expect(view).toBeVisible();
   const saved = Object.values((await model(page)).views).filter((v) => v.saved);
   expect(saved).toHaveLength(1);
@@ -100,11 +100,11 @@ test(`${T}: spárořez z Projektu do Pohledů a na výkres; přejmenování F2 a
   page,
 }) => {
   await openSheets(page, '?ukazka=vykresy');
-  await page.getByTestId('open-organizer').click();
-  const org = page.getByTestId('organizer');
-  const room = org.getByTestId('org-room-1.01 Šatna – rozvinutý pohled');
-  await room.dragTo(org.getByTestId('org-views'));
-  const view = org.getByTestId('org-view-1.01 Šatna – rozvinutý pohled');
+  const { org, project, views, row } = await organizer(page);
+  const name = '1.01 Šatna – rozvinutý pohled';
+  await row(project, name).dragTo(views.getByTestId('content-views'));
+  await expandAll(views);
+  const view = row(views, name);
   await expect(view).toBeVisible();
   await view.dragTo(org.getByTestId('sheet-folder-D.1.1  Architektonicko-stavební řešení'));
   await expect(org.getByTestId('sheet-row-D.1.1.02')).toBeVisible();
@@ -112,11 +112,11 @@ test(`${T}: spárořez z Projektu do Pohledů a na výkres; přejmenování F2 a
   // Pohled: F2 přejmenuje (roomElevation.update), Zpět vrátí.
   await view.click();
   await view.press('F2');
-  await org.getByTestId('org-rename').fill('Šatna – obklad');
-  await org.getByTestId('org-rename').press('Enter');
-  await expect(org.getByTestId('org-view-Šatna – obklad')).toBeVisible();
+  await views.getByTestId('cl-rename-input').fill('Šatna – obklad');
+  await views.getByTestId('cl-rename-input').press('Enter');
+  await expect(row(views, 'Šatna – obklad')).toBeVisible();
   await page.keyboard.press('Control+z');
-  await expect(org.getByTestId('org-view-1.01 Šatna – rozvinutý pohled')).toBeVisible();
+  await expect(view).toBeVisible();
 
   // Výkres F2, složka dvojklikem.
   await org.getByTestId('sheet-row-D.1.1.01').press('F2');

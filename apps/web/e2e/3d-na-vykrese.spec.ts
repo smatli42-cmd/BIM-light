@@ -1,7 +1,7 @@
 // Prohlížečový test: 3D pohled na výkrese (akceptační list 2026-12-22) – kamera v liště 3D okna, vložení
 // z Organizátoru, kresba počítaná mimo hlavní vlákno, měřítko a šířka v panelu kresby. Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
-import { newView } from './contents-helpers.ts';
+import { newView, organizer } from './contents-helpers.ts';
 
 const T = '3D pohled na výkrese';
 const SAMPLE = '?ukazka=3d-na-vykrese';
@@ -121,9 +121,8 @@ test(`připomínka uživatele 2026-12-13: + Nový pohled z okna ze 3D okna je 3D
   await expect(page.locator(`[data-testid="view-source"][data-name="${made.name}"]`)).toBeVisible();
 
   await page.getByTestId('ct-sheets').click();
-  await page.getByTestId('open-organizer').click();
-  const org = page.getByTestId('organizer');
-  await org.getByTestId(`org-view-${made.name}`).dragTo(org.getByTestId('sheet-row-D.1.1.01'));
+  const { org, views, row } = await organizer(page);
+  await row(views, made.name).dragTo(org.getByTestId('sheet-row-D.1.1.01'));
   const placed = async () => Object.values((await model(page)).sheets).flatMap((x) => x.drawings);
   await expect.poll(async () => (await placed()).some((d) => d.source.id === made.id)).toBe(true);
 });
@@ -156,11 +155,10 @@ test(`${T} 2, 3, 10: výkres z ukázky – axonometrie má měřítko, perspekti
 test(`${T} 2: 3D pohled z Organizátoru tažením na výkres`, async ({ page }) => {
   await start(page, '?ukazka=vykresy');
   await page.getByTestId('ct-sheets').click();
-  await page.getByTestId('open-organizer').click();
-  const org = page.getByTestId('organizer');
+  const { org, project } = await organizer(page);
   const row = org.getByTestId('sheet-row-D.1.1.01');
   const before = Object.values((await model(page)).sheets).flatMap((x) => x.drawings).length;
-  await org.getByTestId('org-3d-3D').dragTo(row);
+  await project.getByTestId('open-3d-3D').dragTo(row);
   const all = () => model(page).then((m) => Object.values(m.sheets).flatMap((x) => x.drawings));
   await expect.poll(async () => (await all()).length).toBe(before + 1);
   expect((await all()).some((d) => d.source.kind === 'view3d')).toBe(true);

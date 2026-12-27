@@ -1,13 +1,22 @@
 // Výkres kusu z rozhraní (připomínka uživatele 2026-12-26): klik v info boxu, v Nastavit a v Obsahu = příkaz.
-import { buildSample, findSample, organizerViews, pieceSections, sequentialIds } from '@bim-light/core';
+import {
+  buildSample,
+  findSample,
+  organizerViews,
+  pieceDrawingName,
+  pieceSections,
+  sequentialIds,
+} from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickBoard } from '../../session/cabinet-board.ts';
 import { activeSectionId } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
 import { contents } from '../../testing/contents.ts';
 import { installPanelDom, panel } from '../../testing/panel.tsx';
-import { openOrganizer, place, saveAsView } from '../sheet/organizer-actions.ts';
-import { must } from '../../testing/tiny-dom.ts';
+import { openOrganizer, pick } from '../sheet/organizer-actions.ts';
+import { act } from 'preact/test-utils';
+import { fire, must, type El } from '../../testing/tiny-dom.ts';
+import { setDivision } from '../content-list/list-state.ts';
 
 installPanelDom();
 const { PieceDrawingBox } = await import('./PieceDrawingBox.tsx');
@@ -91,6 +100,47 @@ function made() {
   return { s: x.s, d, inViews };
 }
 
+const every = (n: El): El[] => [n, ...n.childNodes.flatMap(every)];
+
+type Tab = 'project' | 'views';
+
+/** Organizátor se vším rozbaleným; tažení myší hlídá e2e vykres-kusu-pohledy.spec.ts. */
+function organizer(s: Session) {
+  openOrganizer(s);
+  const p = panel(() => <Organizer s={s} />);
+  const col = (tab: Tab) => p.el(`org-col-${tab}`);
+  const press = (e: El | undefined) => {
+    act(() => fire(must(e), 'click'));
+    p.show();
+  };
+  const shut = () =>
+    every(p.el('organizer')).find((e) => String(e.getAttribute('aria-expanded')) === 'false');
+  for (let i = 0; i < 40 && shut(); i++) press(shut());
+  const find = (tab: Tab, name: string) =>
+    every(col(tab)).find(
+      (e) => e.getAttribute('data-name') === name || e.getAttribute('data-testid') === `piece-group-${name}`,
+    );
+  return {
+    col,
+    /** Z nabídky ⋯ řádku nebo kusu v Projektu. */
+    toViews: (name: string, item: string) => {
+      press(
+        must(find('project', name)).parentNode?.childNodes.find(
+          (e) => e.getAttribute('aria-haspopup') === 'menu',
+        ),
+      );
+      p.click(item);
+    },
+    /** Klik vybere řádek nebo celý kus, tlačítko dole ho dá na nový výkres. */
+    onNewSheet: (tab: Tab, name: string) => {
+      pick(s, { sheetId: null });
+      p.show();
+      press(find(tab, name));
+      p.click('org-place');
+    },
+  };
+}
+
 describe(V, () => {
   it(`${V} 4: karta Pohledy má pohledy pod názvem kusu, krátké řádky a najde je podle kusu`, () => {
     const { s } = scene();
@@ -108,33 +158,39 @@ describe(V, () => {
     expect(p.show()).not.toContain('cl-none-clear');
   });
 
-  it(`${V} 2: tažení v Organizátoru zařadí jeden pohled i celý kus; z Pohledů jdou na list jen zařazené`, () => {
+  it(`${V} 2: Organizátor zařadí jeden pohled i celý kus; z Pohledů jdou na list jen zařazené`, () => {
     const { s, d, inViews } = made();
-    openOrganizer(s);
+    setDivision(s, 'piece');
+    const { toViews, onNewSheet } = organizer(s);
     const views = pieceSections(s.model, d.id);
+    const title = pieceDrawingName(s.model, d);
     expect(inViews()).toEqual([]);
-    saveAsView(s, { kind: 'section', id: must(views[1]).id });
+    toViews(must(views[1]).name, 'cl-in-views');
     expect(inViews()).toEqual(['čelo']);
-    place(s, { kind: 'pieceDrawing', id: d.id, fromViews: true }, { folderId: null });
+    onNewSheet('views', title);
     const sheet = must(Object.values(s.model.sheets).at(-1));
     expect(sheet.drawings.map((x) => x.source.id)).toEqual([views[1]?.id]);
-    saveAsView(s, { kind: 'pieceDrawing', id: d.id });
+    toViews(title, 'cl-piece-in-views');
     expect(inViews()).toEqual(['půdorys', 'čelo', 'zleva', 'svislý řez A']);
     s.undo();
     expect(inViews()).toEqual(['čelo']);
-    place(s, { kind: 'pieceDrawing', id: d.id }, { sheetId: sheet.id });
-    expect(s.model.sheets[sheet.id]?.drawings).toHaveLength(4);
+    onNewSheet('project', title);
+    expect(Object.values(s.model.sheets).at(-1)?.drawings).toHaveLength(4);
     expect(inViews()).toHaveLength(4);
   });
 
   it(`${V} 4: Organizátor má pohledy kusu v Projektu i v Pohledech ve skupině, mezi řezy domu ne`, () => {
     const { s } = scene();
-    openOrganizer(s);
-    const html = panel(() => <Organizer s={s} />).show();
-    for (const id of ['org-piece-', 'org-view-'])
-      for (const name of ['V1 Výdejní pult', 'V1 Výdejní pult – čelo', 'V1 Výdejní pult – 3D'])
-        expect(html).toContain(`${id}${name}`);
-    expect(html.filter((x) => /^org-(section|3d)-(V1|Nástavec)/.test(x))).toEqual([]);
+    setDivision(s, 'piece');
+    const { col } = organizer(s);
+    for (const tab of ['project', 'views'] as const) {
+      const all = every(col(tab));
+      const ids = all.map((e) => e.getAttribute('data-testid'));
+      expect(ids).toContain('piece-group-V1 Výdejní pult');
+      const names = all.map((e) => e.getAttribute('data-name'));
+      for (const x of ['čelo', '3D']) expect(names).toContain(`V1 Výdejní pult – ${x}`);
+      expect(ids.filter((x) => /^open-(section|3d)-(V1|Nástavec)/.test(x ?? ''))).toEqual([]);
+    }
   });
 
   it(`${V}: kopie pohledu kusu má v řádku krátký název, celý zůstává v bublině a na listu`, () => {

@@ -23,7 +23,6 @@
 .tab-mark.changed {
   color: var(--accent);
 }
-.view-bulk,
 .view-change-actions,
 .view-lock-ask,
 .view-rule-new {
@@ -63,12 +62,6 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-/* Vyšší přednost než pole přes celou šířku panelu (controls.css). */
-.panel .view-bulk > :is(select, input):not([type='checkbox']):not([type='color']):not([type='radio']) {
-  width: auto;
-  flex: 1 1 7rem;
-  min-width: 0;
 }
 .panel .view-lock label,
 .panel .view-rule {

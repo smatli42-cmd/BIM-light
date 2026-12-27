@@ -214,7 +214,7 @@ Maketa A z `docs/maketa-panel-hladin.md`; nahradil dřívější strom s okem a 
   folder, locked, reset }`; `view.resetToStyle` vrací i fázi; `style.saveFromView` bere pravidla pohledu
   a fázi. Zamčený pohled odmítne každou místní úpravu vzhledu (`editableViewOf` v `commands/lookup.ts`).
   **Dotazy** `view.list`, `view.diff`; `view.info` vrací i `overrides`, `locked`, `folder`, `ruleIds`.
-- **Obsah › Pohledy** (`ui/content-list/`, dříve `ui/content/ViewsTab.tsx`; `ViewBulk`, `ViewChanges`, `ViewRules`): složky,
+- **Obsah › Pohledy** (`ui/content-list/`, dříve `ui/content/ViewsTab.tsx`; `BulkFooter`, `ViewChanges`, `ViewRules`): složky,
   filtr sada / všechny sady, hledání, ● N / 🔒, klik vybere, dvojklik otevře, hromadné změny zaškrtnutých,
   výčet úprav s ↺ a ↥, Vrátit vše, Uložit do stylu…, Uložit jako nový styl…, zámek s otázkou, pravidla pohledu.
   Záložka okna má ● / 🔒; panel Vrstvy a sloupec „Tento pohled“ jsou u zamčeného pohledu jen ke čtení;

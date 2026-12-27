@@ -1,6 +1,7 @@
 // Etapa R1 revize rozhraní – připomínky uživatele 2026-12-17: Nastavení zobrazení jako tabulka v Excelu
 // (pruhované řádky, zamrzlý první sloupec), Organizátor ve velkém okně, popisky razítka v jednom řádku.
 import { expect, test, type Page } from './base.ts';
+import { organizer } from './contents-helpers.ts';
 import { clickAt, run } from './helpers.ts';
 import { addGroup, openFlag } from './nabytek-helpers.ts';
 import { openGroup } from './rozhrani-helpers.ts';
@@ -43,7 +44,7 @@ test('připomínka uživatele 2026-12-17 / 4: Organizátor ve velkém okně, slo
   const org = page.getByTestId('organizer');
   await expect(org).toBeVisible();
   expect((await org.boundingBox())!.height).toBeGreaterThan(640);
-  expect((await page.getByTestId('org-project').locator('..').boundingBox())!.height).toBeGreaterThan(400);
+  expect((await page.getByTestId('org-col-project').boundingBox())!.height).toBeGreaterThan(400);
 });
 
 test('připomínka uživatele 2026-12-27: Organizátor přes celý program, vysoké sloupce a patička v jednom řádku', async ({
@@ -53,8 +54,7 @@ test('připomínka uživatele 2026-12-27: Organizátor přes celý program, vyso
   await page.goto('./?ukazka=vykres-kusu');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
   await page.getByTestId('ct-sheets').click();
-  await page.getByTestId('open-organizer').click();
-  const org = page.getByTestId('organizer');
+  const { org, project, row } = await organizer(page);
   const box = async (l: ReturnType<typeof page.locator>) => (await l.boundingBox())!;
   for (const [width, height, min] of [
     [1920, 1000, 840],
@@ -65,8 +65,13 @@ test('připomínka uživatele 2026-12-27: Organizátor přes celý program, vyso
     const win = await box(org);
     expect([win.x, win.y, win.width, win.height]).toEqual([8, 8, width - 16, height - 16]);
     const cols = org.locator('.org-col');
-    for (const i of [0, 1, 2, 3]) expect((await box(cols.nth(i))).height).toBeGreaterThanOrEqual(min);
-    expect((await box(cols.nth(3))).width).toBeLessThan(340);
+    // Pod 1440 px je Export pod Výkresy (navrh-obsah OB5), dohromady mají výšku ostatních sloupců.
+    const beside = width >= 1440;
+    for (const i of beside ? [0, 1, 2, 3] : [0, 1])
+      expect((await box(cols.nth(i))).height).toBeGreaterThanOrEqual(min);
+    const [sheets, pdf] = [await box(cols.nth(2)), await box(cols.nth(3))];
+    if (beside) expect(pdf.width).toBeLessThan(340);
+    else expect(pdf.y + pdf.height - sheets.y).toBeGreaterThanOrEqual(min);
     // Jeden řádek patičky: výběr, tlačítka i Hotovo mají společný střed a pod sloupci není prázdný pruh.
     const mid = async (id: string) => {
       const b = await box(org.getByTestId(id));
@@ -77,8 +82,8 @@ test('připomínka uživatele 2026-12-27: Organizátor přes celý program, vyso
     const col = await box(cols.first());
     expect((await box(org.locator('.dlg-foot'))).y - col.y - col.height).toBeLessThan(10);
     // Měřítko je u pravého okraje svého řádku, nic nepřetéká do strany.
-    const row = org.getByTestId('org-piece-V1 Výdejní pult – čelo');
-    const [r, note] = [await box(row), await box(row.locator('.muted'))];
+    const line = row(project, 'V1 Výdejní pult – čelo');
+    const [r, note] = [await box(line), await box(line.locator('.cl-meta'))];
     expect(r.x + r.width - note.x - note.width).toBeLessThan(16);
     for (const i of [0, 1, 2, 3])
       expect(await cols.nth(i).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);

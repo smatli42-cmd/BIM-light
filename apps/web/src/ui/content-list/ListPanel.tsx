@@ -1,7 +1,6 @@
 // Jeden seznam Obsahu (Projekt nebo Pohledy): lišta, posuvné skupiny a patička (maketa seznam()).
 import type { Id } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
-import { flag } from '../../flags.ts';
 import { organizerState } from '../sheet/organizer-actions.ts';
 import { uniqueRows } from './bulk-actions.ts';
 import { BulkFooter } from './BulkFooter.tsx';
@@ -13,10 +12,10 @@ import { takeRename } from '../../session/view-actions.ts';
 import { restoreElevations } from './item-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { NewSchedule } from './Bar.tsx';
-import { OpenFooter, PickFooter } from './Footer.tsx';
+import { OpenFooter } from './Footer.tsx';
 import { nearOf } from './folder-menu.ts';
 import { Group } from './Group.tsx';
-import { bulkOn, canPick, type ListCtx, type OrgList } from './list-ctx.ts';
+import { canPick, type ListCtx, type OrgList } from './list-ctx.ts';
 import { isOpen, listUi, scopeOf, setOpen, type ListTab } from './list-state.ts';
 import { Elsewhere, ListTop, Nothing } from './ListTop.tsx';
 import { stepFocus, type MenuEntry, type OpenMenu } from './menu.tsx';
@@ -109,12 +108,7 @@ function Foot(f: {
 }) {
   const { p, c, pick, picked } = f;
   // V Organizátoru až od dvou řádků: patička se nesmí objevit pod druhým klikem dvojkliku. Jeden řádek má ⋯.
-  if (p.org ? picked.length > 1 : pick.picking)
-    return bulkOn() ? (
-      <BulkFooter c={c} rows={picked} end={pick.end} />
-    ) : (
-      <PickFooter s={p.s} ids={pick.ids} onEnd={pick.end} />
-    );
+  if (p.org ? picked.length > 1 : pick.picking) return <BulkFooter c={c} rows={picked} end={pick.end} />;
   return p.org ? null : <>{f.open}</>;
 }
 
@@ -146,7 +140,7 @@ export function ListPanel(p: PanelProps) {
   const openView = open.key.startsWith('view:') ? open.key.slice(5) : '';
   useEffect(() => {
     // Nad panelem je Organizátor: název nového pohledu se píše v něm.
-    if (!p.org && flag('obsah-organizator') && organizerState(s)) return;
+    if (!p.org && organizerState(s)) return;
     if (tab === 'views' && openView && takeRename(s, openView)) setRenaming(open.key);
   });
   const show = () => {

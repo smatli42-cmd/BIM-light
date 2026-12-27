@@ -200,7 +200,10 @@ test(`${T} / OB3: vybrané pohledy táhnu do složky najednou`, async ({ page })
   await page.getByTestId('cl-toggle-Elektro').click();
   await page.getByTestId('cl-pick-mode').click();
   for (const i of [0, 2]) await page.getByTestId('view-check').nth(i).click();
-  await page.locator('.cl-row.picked').first().dragTo(page.getByTestId('cl-toggle-Pohledy'));
+  // Zdroj i cíl musí být vidět najednou: posun seznamu při stisknutém tlačítku by chytil jiný řádek.
+  const target = page.getByTestId('cl-toggle-Pohledy');
+  await target.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await page.locator('.cl-row.picked').first().dragTo(target);
   const now = await folders(page);
   expect(now).toContain('Elektro 2');
   expect(now).toContain('Pohledy 6');

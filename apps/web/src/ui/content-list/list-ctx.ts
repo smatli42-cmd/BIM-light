@@ -1,6 +1,5 @@
 // Společné věci jednoho seznamu Obsahu pro jeho řádky a skupiny (ContentLists.tsx je skládá, Row a Group čtou).
 import type { Id } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import type { FolderDrag } from './folder-drag.ts';
 import type { Defaults, ListTab } from './list-state.ts';
@@ -52,9 +51,6 @@ export interface ListCtx {
   ) => void;
 }
 
-/** Výběr v obou seznamech a hromadné úpravy podle makety (OB4); Organizátor (OB5) je potřebuje také. */
-export const bulkOn = (): boolean => flag('obsah-hromadne') || flag('obsah-organizator');
-
 /** Jde řádek vybrat? Skupina prvků není pohled a hromadně s ní nejde udělat nic. */
-export const canPick = (x: ListItem): boolean => (bulkOn() ? x.kind !== 'groupType' : x.kind === 'view');
+export const canPick = (x: ListItem): boolean => x.kind !== 'groupType';
 export type GroupAction = (g: ListGroup) => preact.ComponentChildren;

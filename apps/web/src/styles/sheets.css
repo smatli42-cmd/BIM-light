@@ -28,8 +28,6 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  /* Export jen podle svého obsahu, o zbytek se dělí Projekt, Pohledy a Výkresy. */
-  grid-template-columns: repeat(3, minmax(0, 1fr)) min(27rem, 32vw);
   gap: 0.6rem;
 }
 .org-col {
@@ -37,10 +35,6 @@
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  padding: 0.3rem;
-}
-.org-col h4 {
-  margin: 0 0 0.3rem;
 }
 .org-col .content-list button,
 .sheets-tab .content-list button {
@@ -56,19 +50,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Řádek Organizátoru: název s měřítkem a za ním ×, vše na jednom řádku. */
-.org-item {
-  display: flex;
-  align-items: center;
-}
-.org-col .content-list .org-item > button:first-child {
-  flex: 1;
-  min-width: 0;
-}
-.org-col .content-list .org-item > button + button {
-  flex: none;
-  width: auto;
-}
 /* Řádek seznamu nízký jako v hustém seznamu (příručka vzhledu 1); dlouhý název se zalomí, měřítko u pravého okraje. */
 .organizer .org-col .content-list button {
   min-height: var(--h-sm);
@@ -79,15 +60,9 @@
 .organizer .org-col .content-list {
   margin-bottom: 0;
 }
-.organizer .org-col .content-list .org-item > .icon-btn {
-  height: var(--h-sm);
-}
 .organizer .org-col .content-list button span.content-name {
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.organizer .org-col .content-list .org-item button span.muted {
-  flex: none;
 }
 /* Velké písmo v úzkém okně: volby exportu se zalomí. */
 .organizer .pdf-export .seg {
@@ -99,15 +74,6 @@
 .organizer .pdf-name {
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.org-group {
-  margin-top: 0.3rem;
-}
-.org-group .content-name {
-  color: var(--muted);
-}
-.org-child {
-  padding-left: 0.8rem;
 }
 .sheets-tab .storey-actions {
   margin-top: 0.5rem;
@@ -140,49 +106,45 @@
 }
 
 /* Organizátor se seznamy panelu Obsah (navrh-obsah OB5): sloupec se posouvá uvnitř seznamu, hledání zůstává nahoře. */
-.org-lists .org-list {
+.organizer .org-list {
   display: flex;
   flex-direction: column;
-  padding: 0;
   overflow: hidden;
 }
-.org-lists .org-col > h4 {
+.organizer .org-col > h4 {
   display: flex;
   justify-content: space-between;
   margin: 0;
   padding: 0.7rem 1.2rem 0.3rem;
 }
-.org-lists .org-col:not(.org-list) {
-  padding: 0;
-}
-.org-lists .org-col:not(.org-list) > :not(h4) {
+.organizer .org-col:not(.org-list) > :not(h4) {
   margin-inline: 0.9rem;
 }
-.org-lists .org-col > h4 > .muted {
+.organizer .org-col > h4 > .muted {
   font-weight: 400;
   font-size: var(--fs-sm);
 }
 .org-menu {
   display: contents;
 }
-.org-lists [data-testid='sheet-tree'] [data-drop] {
+.organizer [data-testid='sheet-tree'] [data-drop] {
   border-radius: var(--r-sm);
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 /* Pohledy jsou nejširší: vedle názvu mají měřítko a výkres. Pod 570 px sloupce jsou údaje pod názvem, jinak by se
    dlouhý název lámal na víc než dva řádky (panel Obsah má vlastní hranici 400 px v content-list.css). */
-.org-lists .org-cols {
+.organizer .org-cols {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 0.9fr) min(27rem, 32vw);
 }
 @container (max-width: 569px) {
-  .org-lists .cl .cl-list.views .cl-open {
+  .organizer .cl .cl-list.views .cl-open {
     flex-wrap: wrap;
     row-gap: 0;
   }
-  .org-lists .cl-list.views .cl-open > .cl-name {
+  .organizer .cl-list.views .cl-open > .cl-name {
     flex: 1 1 calc(100% - 2.4rem);
   }
-  .org-lists .cl-list.views .cl-open > .cl-meta {
+  .organizer .cl-list.views .cl-open > .cl-meta {
     flex-flow: row wrap;
     gap: 0 1rem;
     width: 100%;
@@ -192,22 +154,22 @@
 }
 /* Úzké okno: Export je pod Výkresy, aby na názvy v Projektu a Pohledech zbylo místo. */
 @media (max-width: 1439px) {
-  .org-lists .org-cols {
+  .organizer .org-cols {
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
   }
-  .org-lists .org-list {
+  .organizer .org-list {
     grid-row: 1 / -1;
   }
-  .org-lists .org-export {
+  .organizer .org-export {
     max-height: 60vh;
   }
-  .org-lists .org-export .pdf-sheets {
+  .organizer .org-export .pdf-sheets {
     max-height: 7rem;
   }
 }
 /* Nejužší okno: Projekt dostane zpátky místo, názvy kusů mají před sebou zaškrtávátko, šipku i ikonu. */
 @media (max-width: 1279px) {
-  .org-lists .org-cols {
+  .organizer .org-cols {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.5fr) minmax(0, 0.95fr);
   }
 }

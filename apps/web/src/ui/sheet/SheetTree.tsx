@@ -1,12 +1,12 @@
 // Výkresy po složkách (návrh výkresových listů 3.3, 3.4): složka = část dokumentace s předponou, výkres
 // s automatickým číslem a počtem kreseb. Stejný seznam je třetí sloupec Organizátoru a záložka Obsah › Výkresy.
-// Na výkres, složku i do prázdna jde pustit pohled nebo místo (sheet.place); výkres jde přetáhnout do jiné
+// Na výkres, složku i do prázdna jde pustit pohled nebo místo (organizer.placeViews); výkres jde přetáhnout do jiné
 // složky (sheet.move). Klik vybere, dvojklik otevře výkres v okně, F2 přejmenuje; dvojklik / F2 na složce ji
 // přejmenuje (připomínka k V2-4). ⋯ na konci řádku (nebo pravé tlačítko) nabídne i smazání (kontrola-menu 4).
 import { orderedFolders, sheetName, sheetNumber, sheetsInFolder, type Id, type Sheet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { useState } from 'preact/hooks';
-import { dragData, moveSheet, place, SHEET_MIME } from './organizer-actions.ts';
+import { dragData, moveSheet, SHEET_MIME } from './organizer-actions.ts';
 import { placeMany } from './organizer-picks.ts';
 import { showDrop } from '../content-list/folder-drag.ts';
 import { renameFolder, renameSheet } from './rename.ts';
@@ -25,13 +25,11 @@ export interface TreeProps {
 function dropOn(s: Session, e: DragEvent, target: { sheetId?: Id; folderId: Id | null; index?: number }) {
   const d = dragData(e);
   showDrop(null);
-  if (!d.source && !d.sources && !d.sheetId) return;
+  if (!d.sources && !d.sheetId) return;
   e.preventDefault();
   e.stopPropagation();
   if (d.sources)
     placeMany(s, d.sources, target.sheetId ? { sheetId: target.sheetId } : { folderId: target.folderId });
-  else if (d.source)
-    place(s, d.source, target.sheetId ? { sheetId: target.sheetId } : { folderId: target.folderId });
   else if (d.sheetId) moveSheet(s, d.sheetId, target.folderId, target.index);
 }
 

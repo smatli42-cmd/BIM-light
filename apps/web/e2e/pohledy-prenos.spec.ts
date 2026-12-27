@@ -2,7 +2,7 @@
 // pohledů jižní pohled a vložil se mi pohled na střechu.“). Ukázkový dům: okno drží uložený Půdorys krovu,
 // uživatel otevře Jižní a v Obsah › Pohledy dá + Nový pohled z okna; pak totéž tahem v Organizátoru.
 import { expect, test } from './base.ts';
-import { newView } from './contents-helpers.ts';
+import { expandAll, newView, organizer } from './contents-helpers.ts';
 
 const T = 'připomínka uživatele 2026-12-13 / Projekt → Pohledy';
 
@@ -29,10 +29,10 @@ test(`${T}: Jižní → Pohledy dá pohled Jižní, ne půdorys střechy (z okna
   await expect(page.getByTestId('view-row-open')).toContainText('Jižní (2)');
 
   await page.getByTestId('ct-sheets').click();
-  await page.getByTestId('open-organizer').click();
-  const org = page.getByTestId('organizer');
-  await org.getByTestId('org-section-Severní').dragTo(org.getByTestId('org-views'));
-  await expect(org.getByTestId('org-view-Severní')).toBeVisible();
-  await expect(org.getByTestId('org-view-Jižní (2)')).toBeVisible();
+  const { project, views: list, row } = await organizer(page);
+  await project.getByTestId('open-section-Severní').dragTo(list.getByTestId('content-views'));
+  await expandAll(list);
+  await expect(row(list, 'Severní')).toBeVisible();
+  await expect(row(list, 'Jižní (2)')).toBeVisible();
   expect(await views()).toBe(before);
 });

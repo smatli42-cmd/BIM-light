@@ -5,9 +5,9 @@ import { expect, test, type Page } from './base.ts';
 const T = 'navrh-obsah';
 const cut = 'Řez A – schodištěm';
 
-async function open(page: Page, width: number, flags = 'obsah-hromadne,obsah-organizator') {
+async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: width > 1200 ? 900 : 768 });
-  await page.goto(`./?flags=${flags}&ukazka=obsah-dlouhy`);
+  await page.goto('./?ukazka=obsah-dlouhy');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
 }
 const counts = (page: Page) =>

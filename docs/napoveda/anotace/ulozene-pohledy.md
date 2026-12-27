@@ -58,7 +58,7 @@ celou skupinu nebo kus. Dole se u *Vybráno N* ukáže, co s nimi jde:
   **Přenést úpravy z „…“** otevřeného pohledu a *Odebrat z Pohledů*.
 
 Měřítko a sada platí i pro řezy a výkresy místností, úpravy a zámek jen pro uložené půdorysy. Každá hromadná změna je
-jeden krok Zpět. V záložce Projekt je výběr zatím za přepínačem `?flags=obsah-hromadne`.
+jeden krok Zpět.
 
 ## Upraveno oproti stylu
 

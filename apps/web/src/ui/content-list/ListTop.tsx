@@ -6,7 +6,7 @@ import { NewView } from '../ViewControls.tsx';
 import { BarButton, CollapseAll, filterEntries, FilterChips, newEntries, SearchBox } from './Bar.tsx';
 import { newFolder } from './folder-menu.ts';
 import type { PanelProps } from './ListPanel.tsx';
-import { bulkOn, type ListCtx } from './list-ctx.ts';
+import type { ListCtx } from './list-ctx.ts';
 import { anyOpen, setOpen, type ListTab } from './list-state.ts';
 import type { MenuEntry } from './menu.tsx';
 import { allKeys } from './types.ts';
@@ -100,7 +100,7 @@ export function ListTop({ p, l, c, filter, setFilter, pick, toTop }: TopProps) {
           />
         )}
         <CollapseAll open={open} disabled={p.query.trim() !== ''} onClick={collapse} />
-        {(views || bulkOn()) && !p.org && (
+        {!p.org && (
           <BarButton
             {...{ icon: 'select-rows', label: 'Vybrat víc řádků', text: 'Vybrat', testid: 'cl-pick-mode' }}
             class="cl-pick"

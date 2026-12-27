@@ -20,7 +20,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   Do **Pohledů** táhni podlaží (uloží se jako pohled), řez, pohled nebo výkres místnosti (spárořez); **✕**
   ho z Pohledů odebere (v projektu zůstane). Táhni podlaží, řez, výkres místnosti nebo pohled na výkres =
   kresba; na složku nebo do prázdna = **nový výkres**. Totéž tlačítky *Nový výkres* a *Umístit na výkres*.
-- **Organizátor se seznamy z Obsahu** (přepínač `?flags=obsah-organizator`): Projekt a Pohledy mají stejné skupiny,
+- **Seznamy v Organizátoru:** Projekt a Pohledy mají stejné skupiny,
   složky a hledání jako panel Obsah. Klik vybere jeden řádek, zaškrtávátko nebo Ctrl a Shift + klik přidá další.
   *Umístit N pohledů na …* dá vybrané na vybraný výkres, bez něj na nový. Vybrané jdou i přetáhnout najednou, na výkres
   i na složku Pohledů; celý kus nábytku táhni za jeho hlavičku. **✕** odebere z Pohledů, **⋯** má celou nabídku.

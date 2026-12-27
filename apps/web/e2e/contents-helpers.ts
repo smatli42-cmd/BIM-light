@@ -1,9 +1,9 @@
 // Společné kroky testů pro seznamy Projekt a Pohledy v Obsahu (docs/navrh-obsah.md): rozbalit skupiny,
 // nabídka ⋯ řádku, + v Pohledech, filtr sady a skupiny uloženého pohledu v info boxu.
-import type { Page } from './base.ts';
+import type { Locator, Page } from './base.ts';
 
 /** Rozbalí všechny skupiny, složky a kusy otevřené záložky. */
-export async function expandAll(page: Page) {
+export async function expandAll(page: Page | Locator) {
   const closed = page.locator('.cl-list .cl-toggle[aria-expanded="false"]');
   while (await closed.count()) await closed.first().click();
 }
@@ -11,6 +11,16 @@ export async function expandAll(page: Page) {
 /** Řádek seznamu podle celého názvu. */
 export const listRow = (page: Page, name: string) =>
   page.locator('.cl-row', { has: page.locator(`[data-name="${name}"]`) }).first();
+
+/** Okno Organizátoru se vším rozbaleným: sloupce a řádek ve sloupci podle celého názvu. */
+export async function organizer(page: Page) {
+  await page.getByTestId('open-organizer').click();
+  const org = page.getByTestId('organizer');
+  await expandAll(org);
+  const [project, views] = [org.getByTestId('org-col-project'), org.getByTestId('org-col-views')];
+  const row = (col: Locator, name: string) => col.locator(`[data-name="${name}"]`).first();
+  return { org, project, views, row };
+}
 
 /** Volba z nabídky ⋯ řádku. */
 export async function rowMenu(page: Page, name: string, item: string) {

@@ -672,7 +672,6 @@
   "view.setLayerState",
   "view.setLayerStates",
   "view.setLock",
-  "view.setMany",
   "view.setOverrideCombination",
   "view.setPhaseFilter",
   "view.setRules",

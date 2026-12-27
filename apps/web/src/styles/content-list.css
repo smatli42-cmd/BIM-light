@@ -498,16 +498,6 @@
 .cl-bulk-count {
   font-weight: 600;
 }
-.cl-bulk > .view-bulk {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-/* Kolik je vybráno, píše už patička. */
-.cl-bulk > .view-bulk > .muted {
-  display: none;
-}
 
 /* Nabídka */
 .cl-menu {

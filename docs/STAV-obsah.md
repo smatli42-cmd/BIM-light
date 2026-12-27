@@ -18,18 +18,16 @@ Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Ukázka `?
   Sbalení a dělení je stav okna, příkaz nemá.
 - Rychlost na ukázce (vývojové sestavení, plně vytížený počítač): sbalení, hledání a přepnutí záložky do 100 ms.
 
-## Zbývá
+## Zapnuto natrvalo (27. 12. 2026)
 
-Schválit OB4 a OB5 (náhled `nahledy/obsah-ob4`), pak zapnout přepínače a smazat starý kód: `content/ViewBulk.tsx`,
-`PickFooter`, `OrganizerItem.tsx`, `OrganizerPieces.tsx` a původní sloupce v `Organizer.tsx`.
+Na otázku „Schvaluješ nový Organizátor s hromadnými úpravami?“ uživatel odpověděl „Schvaluji“; viděl náhled
+`nahledy/obsah-ob4` (`5106ba263`) i čtyři změny chování. Přepínače i starý kód jsou smazané.
 
-## Ke schválení (27. 12. 2026)
-
-- **OB4** (`?flags=obsah-hromadne`): *Vybrat* i v Projektu, zaškrtnout jde každý řádek, kus i skupina; hromadné úpravy
-  v patičce. Příkazy `organizer.addViews / placeViews / updateViews / removeViews / deleteViews`
-  (`packages/core/src/commands/organizer/`), každý jeden krok Zpět; AI scénář v `ai/scenario-views.test.ts`.
-- **OB5** (`?flags=obsah-organizator`): Organizátor má místo vlastních seznamů tytéž seznamy jako panel Obsah
-  (`ui/sheet/OrganizerLists.tsx`). Formát dat beze změny.
+- **OB4:** *Vybrat* i v Projektu, zaškrtnout jde každý řádek, kus i skupina; hromadné úpravy v patičce. Příkazy
+  `organizer.addViews / placeViews / updateViews / removeViews / deleteViews` (`packages/core/src/commands/organizer/`),
+  každý jeden krok Zpět; AI scénář v `ai/scenario-views.test.ts`.
+- **OB5:** Organizátor má místo vlastních seznamů tytéž seznamy jako panel Obsah (`ui/sheet/Organizer.tsx`). Formát dat
+  beze změny.
 
 ## Maketa × program
 
@@ -40,7 +38,7 @@ výběr řádků `navrh-obsah/srovnani-hromadne.png`, Organizátor (1600 a 1024 
 | Prvek makety | Program |
 |---|---|
 | Záložky, v 300 px menším písmem | shoda |
-| Lišta: hledání, Sbalit, Dělit a filtrovat, Vybrat, + ; slova u ikon podle šířky | shoda; *Vybrat* v Projektu za přepínačem OB4 |
+| Lišta: hledání, Sbalit, Dělit a filtrovat, Vybrat, + ; slova u ikon podle šířky | shoda |
 | Skupina: šipka, název, počet, ⋯ nebo vlastní tlačítko; hlavička drží nahoře | shoda |
 | Sbalená skupina se jménem otevřeného pohledu a tečkou | shoda |
 | Podlaží s výškou | shoda, pořadí shora dolů jako dnes (v maketě zdola) |
@@ -81,7 +79,7 @@ výběr řádků `navrh-obsah/srovnani-hromadne.png`, Organizátor (1600 a 1024 
 
 ## OB5: Organizátor staré → nové (sepsáno před stavbou, zásada z 27. 12.: žádná funkce ani krok nezmizí)
 
-| Dosud v Organizátoru | Nově (`obsah-organizator`) |
+| Dosud v Organizátoru | Nově |
 |---|---|
 | Klik na řádek vybere jen ten jeden, v obou sloupcích | stejně; víc řádků přidá zaškrtávátko, Ctrl nebo Shift + klik |
 | Další klik na vybraný řádek: zůstane vybraný | stejně (odznačí ho zaškrtávátko nebo × *Zrušit výběr*) |
@@ -136,7 +134,7 @@ viděl náhled `nahledy/obsah-slozky` (`a974e0d16`).
 16. **Při hledání a filtru** se pohled posune přes nejbližší viditelný řádek, skryté zůstanou na svých místech.
 17. **Názvy složek** ze zkušebních projektů staršího formátu se nepřevádějí (vývojová fáze).
 
-## Rozhodl Code (k potvrzení, OB4 a OB5)
+## Rozhodl Code (OB4 a OB5, schváleno 27. 12. 2026)
 
 1. **Na výkres z Projektu** pohled zároveň zařadí do Pohledů, i v Organizátoru (podle makety; dřívější tažení řezu na
    výkres ho nezařadilo).
@@ -145,7 +143,7 @@ viděl náhled `nahledy/obsah-slozky` (`a974e0d16`).
 4. **Skupiny prvků** se nezaškrtávají, nejsou to pohledy.
 5. **Nový výkres** pro víc pohledů má nejmenší formát A3 až A0, do kterého se vejdou; když se nevejdou, program to řekne.
 6. **Hledání** v Organizátoru je společné pro oba sloupce.
-7. Přepínač OB5 zapíná v panelu i hromadné úpravy z OB4.
+7. **Starý hromadný panel** je pryč: styl, měřítko, složka, návrat ke stylu, zámek, odemčení i přenos úprav jsou v patičce.
 8. **Patička** s hromadnými úpravami je v Organizátoru až od dvou vybraných řádků (maketa už od jednoho), aby neuhnula
    pod druhým klikem dvojkliku. U jednoho řádku je totéž v ⋯ a v tlačítku *Umístit*.
 9. **Výběr** má každá záložka panelu svůj, hromadná úprava v Pohledech nezasáhne řádky zaškrtnuté v Projektu.
