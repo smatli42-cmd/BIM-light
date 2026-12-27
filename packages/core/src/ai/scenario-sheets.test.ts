@@ -14,7 +14,7 @@ interface Row {
 interface List {
   folders: { id: string; prefix: string; sheets: Row[] }[];
   unfiled: Row[];
-  views: { kind: string; id: string; name: string }[];
+  views: { kind: string; id: string; name: string; sheets: string[] }[];
 }
 interface Rect {
   x: number;
@@ -84,6 +84,21 @@ describe('AI scénář: výkresy (V2)', () => {
     expect(sheet.drawings.map((d) => d.source.kind)).toEqual(['roomElevation']);
     c.ai.call('organizer.removeView', { source: { kind: 'roomElevation', id: elevationId } });
     expect(c.ai.call<List>('sheet.list').views.map((v) => v.kind)).toEqual(['view']);
+  });
+
+  it('navrh-obsah / 2.8: AI zjistí, které pohledy ještě nejsou na výkresu, a u ostatních číslo výkresu', () => {
+    const c = start();
+    room(c);
+    const add = () =>
+      c.ai.call<string[]>('organizer.addView', { source: { kind: 'storey', id: c.storeyId } })[0] as string;
+    const [first, second] = [add(), add()];
+    const free = () => c.ai.call<List>('sheet.list').views.filter((v) => !v.sheets.length);
+    expect(free().map((v) => v.id)).toEqual([first, second]);
+    const [folderId] = c.ai.call<string[]>('sheetFolder.create', { preset: 'architektura' });
+    c.ai.call('sheet.place', { folderId, source: { kind: 'view', id: first } });
+    expect(free().map((v) => v.id)).toEqual([second]);
+    const placed = c.ai.call<List>('sheet.list').views.find((v) => v.id === first);
+    expect(placed?.sheets).toEqual(['D.1.1.01']);
   });
 
   it('připomínka uživatele 2026-12-13: AI zduplikuje řez a výkres místnosti a kopii řezu dá na výkres jako řez', () => {

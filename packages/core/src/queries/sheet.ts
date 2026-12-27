@@ -14,6 +14,7 @@ import { smallestFormat } from '../sheet/fit-format.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import { organizerViews } from '../sheet/views.ts';
+import { sheetsBySource, placedKey } from '../sheet/placed.ts';
 import { exactDrawings } from '../view-3d-drawing/source.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
@@ -34,7 +35,8 @@ export const sheetList = defineQuery<Record<string, never>, unknown>({
   description:
     'Vrátí složky výkresů v pořadí (id, název, předpona, stupeň) s jejich výkresy (id, číslo, název, formát, ' +
     'měřítko do razítka, počet kreseb), výkresy bez složky a views = sloupec Pohledy Organizátoru (druh, id, ' +
-    'název, měřítko; piece = výkres kusu, ke kterému pohled patří, a krátký název). Zápis: sheetFolder.create, sheet.create, sheet.place, organizer.addView.',
+    'název, měřítko; piece = výkres kusu, ke kterému pohled patří, a krátký název; sheets = čísla výkresů, na ' +
+    'kterých je, prázdné = bez výkresu). Zápis: sheetFolder.create, sheet.create, sheet.place, organizer.addView.',
   group: 'Výkresy',
   params: S.object({}, []),
   run: (m) => ({
@@ -46,7 +48,10 @@ export const sheetList = defineQuery<Record<string, never>, unknown>({
       sheets: sheetsInFolder(m, f.id).map((s) => sheetRow(m, s)),
     })),
     unfiled: sheetsInFolder(m, null).map((s) => sheetRow(m, s)),
-    views: organizerViews(m),
+    views: organizerViews(m).map((v) => ({
+      ...v,
+      sheets: (sheetsBySource(m).get(placedKey(v)) ?? []).map((x) => x.label),
+    })),
   }),
 });
 

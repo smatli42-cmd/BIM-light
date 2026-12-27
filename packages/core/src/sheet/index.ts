@@ -24,6 +24,7 @@ export * from './snap.ts';
 export * from './compose.ts';
 export { legendOf } from './site-sheet.ts';
 export * from './views.ts';
+export * from './placed.ts';
 export * from './text-place.ts';
 export * from './title.ts';
 export * from './field-text.ts';
