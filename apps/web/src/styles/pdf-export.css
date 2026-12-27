@@ -72,7 +72,3 @@
   margin: var(--gap-2) 0 0;
   padding-left: 1.2rem;
 }
-/* Sloupec Export v Organizátoru s výběrem výkresů potřebuje víc místa. */
-.org-cols:has(.pdf-export) {
-  grid-template-columns: 1fr 1fr 1.3fr 1fr;
-}

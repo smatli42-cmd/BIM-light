@@ -77,6 +77,8 @@ Náhled 2 – obsah výkresu:
    šipky 1 / 10 mm, Delete, Ctrl+Z vrátí tah. → `sheet.test.ts`, e2e.
 5. Organizátor: Projekt → Pohledy uloží pohled, → Výkresy umístí kresbu (do prázdna / na složku nový výkres);
    Obsah › Výkresy, dvojklik otevře výkres jako záložku okna. → e2e.
+   Okno od 27. 12. 2026 přes celou plochu programu, patička v jednom řádku, Export úzký, dlouhý název se zalomí
+   (pokyn uživatele „chci mít okno organizátoru větší“; e2e `revize-r1-pripominky.spec.ts`).
 6. AI: příkazy `sheetFolder.*`, `sheet.*`, dotazy `sheet.list`, `sheet.drawings`; krok scénáře
    `ai/scenario-sheets.test.ts`.
 7. Ukázka `?flags=vykresy&ukazka=vykresy` (vymyšlená data, zlatý snímek), nápověda `zaciname/vykresy`.

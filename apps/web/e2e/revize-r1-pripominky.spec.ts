@@ -46,6 +46,45 @@ test('připomínka uživatele 2026-12-17 / 4: Organizátor ve velkém okně, slo
   expect((await page.getByTestId('org-project').locator('..').boundingBox())!.height).toBeGreaterThan(400);
 });
 
+test('připomínka uživatele 2026-12-27: Organizátor přes celý program, vysoké sloupce a patička v jednom řádku', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('./?ukazka=vykres-kusu');
+  await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('open-organizer').click();
+  const org = page.getByTestId('organizer');
+  const box = async (l: ReturnType<typeof page.locator>) => (await l.boundingBox())!;
+  for (const [width, height, min] of [
+    [1920, 1000, 840],
+    [1366, 768, 610],
+    [1024, 768, 610],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const win = await box(org);
+    expect([win.x, win.y, win.width, win.height]).toEqual([8, 8, width - 16, height - 16]);
+    const cols = org.locator('.org-col');
+    for (const i of [0, 1, 2, 3]) expect((await box(cols.nth(i))).height).toBeGreaterThanOrEqual(min);
+    expect((await box(cols.nth(3))).width).toBeLessThan(340);
+    // Jeden řádek patičky: výběr, tlačítka i Hotovo mají společný střed a pod sloupci není prázdný pruh.
+    const mid = async (id: string) => {
+      const b = await box(org.getByTestId(id));
+      return Math.round(b.y + b.height / 2);
+    };
+    const mids = await Promise.all(['org-new-folder', 'org-new-sheet', 'org-place', 'org-done'].map(mid));
+    expect(Math.max(...mids) - Math.min(...mids)).toBeLessThanOrEqual(2);
+    const col = await box(cols.first());
+    expect((await box(org.locator('.dlg-foot'))).y - col.y - col.height).toBeLessThan(10);
+    // Měřítko je u pravého okraje svého řádku, nic nepřetéká do strany.
+    const row = org.getByTestId('org-piece-V1 Výdejní pult – čelo');
+    const [r, note] = [await box(row), await box(row.locator('.muted'))];
+    expect(r.x + r.width - note.x - note.width).toBeLessThan(16);
+    for (const i of [0, 1, 2, 3])
+      expect(await cols.nth(i).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
 test('připomínka uživatele 2026-12-17 / 3: razítko – popisky polí v jednom řádku, Smazat razítko nebezpečné', async ({
   page,
 }) => {

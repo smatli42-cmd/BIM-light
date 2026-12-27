@@ -1,13 +1,35 @@
-/* Výkresy V2: Organizátor (4 sloupce, návrh výkresových listů 3.3) a záložka Obsah › Výkresy. Velká kostra
-   okna (R1, připomínka 2026-12-17): sloupce se roztáhnou na výšku, ať je vidět co nejvíc výkresů. */
+/* Výkresy V2: Organizátor (4 sloupce, návrh výkresových listů 3.3) a záložka Obsah › Výkresy. Okno vyplní celou
+   plochu programu (připomínky uživatele 2026-12-17 a 2026-12-27), ať se toho do sloupců vejde co nejvíc. */
+.dialog.dlg.organizer {
+  width: calc(100vw - 16px);
+  height: calc(100vh - 16px);
+  max-height: none;
+}
 .organizer .dlg-body {
   overflow: hidden;
+  padding: var(--gap-1);
+}
+/* V úzkém okně je nápověda na dvou řádcích, ne uříznutá. */
+.organizer .dlg-note {
+  white-space: normal;
+  line-height: 1.25;
+}
+/* Patička má jeden řádek: výběr složky není přes celou šířku. */
+.organizer .dlg-foot {
+  padding-block: var(--gap-2);
+}
+.organizer .dlg-foot-start {
+  flex-wrap: nowrap;
+}
+.organizer .dlg-foot-start select {
+  width: auto;
 }
 .org-cols {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr 0.7fr;
+  /* Export jen podle svého obsahu, o zbytek se dělí Projekt, Pohledy a Výkresy. */
+  grid-template-columns: repeat(3, minmax(0, 1fr)) min(27rem, 32vw);
   gap: 0.6rem;
 }
 .org-col {
@@ -46,6 +68,37 @@
 .org-col .content-list .org-item > button + button {
   flex: none;
   width: auto;
+}
+/* Řádek seznamu nízký jako v hustém seznamu (příručka vzhledu 1); dlouhý název se zalomí, měřítko u pravého okraje. */
+.organizer .org-col .content-list button {
+  min-height: var(--h-sm);
+  padding: 0.2rem 0.6rem;
+}
+/* Okraj oddílů panelu by nad patičkou nechal prázdný pruh. */
+.organizer .org-col,
+.organizer .org-col .content-list {
+  margin-bottom: 0;
+}
+.organizer .org-col .content-list .org-item > .icon-btn {
+  height: var(--h-sm);
+}
+.organizer .org-col .content-list button span.content-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.organizer .org-col .content-list .org-item button span.muted {
+  flex: none;
+}
+/* Velké písmo v úzkém okně: volby exportu se zalomí. */
+.organizer .pdf-export .seg {
+  max-width: 100%;
+}
+.organizer .pdf-export .seg > button {
+  white-space: normal;
+}
+.organizer .pdf-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .org-group {
   margin-top: 0.3rem;
