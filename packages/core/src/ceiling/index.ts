@@ -21,6 +21,7 @@ export {
   LEVEL_SNAP,
   nearestTable,
   snapLevelBox,
+  tablesIn,
   tablesUnder,
   type LevelSnap,
   type TableUnder,
@@ -38,6 +39,7 @@ export {
 } from './presets.ts';
 export { isCeilingPreset } from './preset-schema.ts';
 export { ceilingSectionBox, ceilingSectionLine, sectionThrough } from './section-line.ts';
+export * from './island.ts';
 export { insidePolys, toSegment } from './segments.ts';
 export { profiledRuns, type ProfiledRun } from './edge-bodies.ts';
 export type { EdgePart } from './edge-path.ts';

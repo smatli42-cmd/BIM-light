@@ -25,8 +25,11 @@ const isTableType = (m: Model, typeId: Id): boolean => {
 };
 
 /** Stoly stojící pod podhledem (předmět druhu stůl i vlastní stůl z editoru nábytku). */
-export function tablesUnder(m: Model, s: CeilingSolved): TableUnder[] {
-  const { storeyId } = s.ceiling;
+export const tablesUnder = (m: Model, s: CeilingSolved): TableUnder[] =>
+  tablesIn(m, s.ceiling.storeyId, s.plan);
+
+/** Stoly stojící na ploše podlaží, i když nad nimi podhled není. */
+export function tablesIn(m: Model, storeyId: Id, plan: readonly PlanePolygon[]): TableUnder[] {
   const items = Object.values(m.items)
     .filter((i) => i.storeyId === storeyId && isTableType(m, i.typeId))
     .map((i) => ({ id: i.id, pts: itemOutline(m, i) }));
@@ -36,7 +39,7 @@ export function tablesUnder(m: Model, s: CeilingSolved): TableUnder[] {
   return [...items, ...own]
     .filter((t) => t.pts.length)
     .map((t) => ({ id: t.id, box: boxOf(t.pts) }))
-    .filter(({ box }) => insidePolys(center(box), s.plan));
+    .filter(({ box }) => insidePolys(center(box), plan));
 }
 
 export const center = (b: LevelBox): Vec2 => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
@@ -87,7 +90,7 @@ function along(lo: number, hi: number, wall: readonly [number, number], axes: Ta
 
 /** Obdélník přichycený ke stěnám podhledu a k osám; `reach` = dosah v mm. */
 export function snapLevelBox(
-  s: CeilingSolved,
+  s: Pick<CeilingSolved, 'plan'>,
   tables: readonly TableUnder[],
   b: LevelBox,
   reach: number = LEVEL_SNAP.reach,

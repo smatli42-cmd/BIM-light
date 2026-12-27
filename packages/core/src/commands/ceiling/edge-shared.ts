@@ -7,6 +7,7 @@ import {
   isCurtain,
   isEdgeKind,
   isWallKind,
+  LED_STRIPS,
   LIGHT_COLORS,
   LIGHT_SUPPLIES,
   projectEdgeType,
@@ -62,7 +63,7 @@ export function ensureEdgeType(
 
 export interface EdgeFields extends Partial<Record<CeilingMeasure, number>> {
   name?: string;
-  strip?: 'lip' | 'face';
+  strip?: CeilingEdgeType['strip'];
   rails?: number;
   light?: Partial<CeilingLight>;
   profileId?: Id | null;
@@ -74,7 +75,10 @@ export const EDGE_FIELDS_SCHEMA = {
   height: S.number('výška lemu, LED profilu v hraně, nebo LED v záclonovém kaslíku (mm)'),
   angle: S.number('sklon šikmého čela od vodorovné (°)'),
   radius: S.number('poloměr oblého čela (mm)'),
-  strip: S.enumOf(['lip', 'face'], 'pásek LED kaslíku: lip = na lemu, face = u svislého čela'),
+  strip: S.enumOf(
+    LED_STRIPS,
+    'pásek LED kaslíku: lip = na lemu, face = u svislého čela, shelf = na polici, která kaslík nahoře zavře (těleso)',
+  ),
   rails: S.number('počet záclonových kolejnic: 1, nebo 2', { minimum: 1, maximum: 2 }),
   light: S.object(
     {
