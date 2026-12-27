@@ -19,6 +19,7 @@ import { CUTOUT_COMMANDS } from './cutout/cutout.ts';
 import { cutoutAddShape, cutoutUpdate } from './cutout/shape.ts';
 import { cutoutMove, cutoutPlace } from './cutout/place.ts';
 import { VIEW_FOLDERS_COMMANDS } from './view-folder/all.ts';
+import { ORGANIZER_MANY_COMMANDS } from './organizer/all.ts';
 import { VIEW_COMMANDS } from './view/all.ts';
 import {
   dimensionDelete,
@@ -255,6 +256,7 @@ export const CORE_COMMANDS = [
   dimensionOpenings,
   ...VIEW_COMMANDS,
   ...VIEW_FOLDERS_COMMANDS,
+  ...ORGANIZER_MANY_COMMANDS,
   materialCreate,
   materialDuplicate,
   materialUpdate,

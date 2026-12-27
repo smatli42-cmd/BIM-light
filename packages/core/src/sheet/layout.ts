@@ -75,3 +75,16 @@ export function freeSpot(m: Model, sheet: Sheet, size: { w: number; h: number })
     }
   return { x: frame.x + frame.w / 2, y: frame.y + frame.h / 2 };
 }
+
+/** Některá z kreseb `ids` leží přes jinou, přes razítko, nebo mimo rámeček (nenašla volné místo). */
+export function crowded(m: Model, sheet: Sheet, ids: ReadonlySet<string>): boolean {
+  const f = frameRect(sheet.format, sheetFrame(sheet));
+  const block = sheetBlockRect(m, sheet, f);
+  const all = sheet.drawings.map((d) => ({ id: d.id, r: drawingRect(m, d) }));
+  const inside = (r: Rect) => r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h;
+  return all.some(
+    ({ id, r }) =>
+      ids.has(id) &&
+      (!inside(r) || overlaps(r, block, 0) || all.some((o) => o.id !== id && overlaps(r, o.r, 0))),
+  );
+}
