@@ -1,5 +1,7 @@
 // Zkouška zkoušky: poškozený model a špatný výstup zátěžová zkouška opravdu pozná (docs/zatezova-zkouska.md).
 import { describe, expect, it } from 'vitest';
+import { ceilingIssues } from '../../ceiling/check.ts';
+import { solvedCeiling } from '../../ceiling/solve.ts';
 import { vec } from '../../geometry/index.ts';
 import type { Model } from '../../model/types.ts';
 import { fixture } from '../fixture.ts';
@@ -82,6 +84,27 @@ describe(P, () => {
     };
     const skipped = [{ kind: 'footing', id: ok, reason: 'nemá tvar' }];
     expect(outputProblems(flat, [['IFC', () => ({ skipped })]])).toEqual([]);
+  });
+
+  it(`${P}: podhled celý nad střechou hlásí kontrola modelu, export ho vynechá; jiný vynechaný je nález`, () => {
+    const f = fixture();
+    f.run('storey.create', { name: '2.NP', elevation: 9000, height: 3000 });
+    const points = [vec(3000, 1000), vec(5000, 1000), vec(5000, 2500), vec(3000, 2500)];
+    const [id = ''] = f.run('ceiling.create', {
+      storeyId: f.storeyId,
+      points,
+      clearHeight: 8800,
+    }) as string[];
+    const skipped = [{ kind: 'ceiling', id, reason: 'nemá plochu' }];
+    const found = () => outputProblems(f.model, [['IFC', () => ({ skipped })]]);
+    expect(found()).toHaveLength(1);
+    const rect = { a: vec(0, 0), b: vec(9000, 6000) };
+    f.run('roof.create', { storeyId: f.storeyId, typeId: 'roof-type-tiles-240', rect });
+    const s = solvedCeiling(f.model, id)!;
+    expect(ceilingIssues(f.model, s).map((i) => [i.kind, i.message])).toEqual([
+      ['noShape', expect.stringContaining('nad střechou')],
+    ]);
+    expect(found()).toEqual([]);
   });
 
   it(`${P}: stejné semínko dá stejný průběh, otisk nálezu nezávisí na id`, () => {

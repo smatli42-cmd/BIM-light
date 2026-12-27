@@ -131,7 +131,7 @@ const check = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Kontrola podhledů',
   description:
     'Upozornění u podhledů: low = nízko (pod 2 200 mm, nebo víc než polovina místnosti pod 2 500 mm), opening = ' +
-    'podhled pod nadpražím otvoru, gap = nad lemem LED kaslíku je málo místa, narrow = kaslík je hlubší než úroveň, grid = rošt se pod strop nevejde, covered = úroveň nemá v podhledu plochu, noShape = místnost není uzavřená.',
+    'podhled pod nadpražím otvoru, gap = nad lemem LED kaslíku je málo místa, narrow = kaslík je hlubší než úroveň, grid = rošt se pod strop nevejde, covered = úroveň nemá v podhledu plochu, noShape = podhled nemá plochu (místnost není uzavřená, nebo leží nad střechou).',
   group: 'Podhledy',
   params: S.object({ storeyId: S.id }, []),
   run: (m, p) =>
