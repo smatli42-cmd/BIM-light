@@ -16,6 +16,8 @@ interface Props {
   name: string;
   /** Dialog nebo plovoucí okno: hláška se ukáže jako plovoucí rámeček. */
   floating?: boolean;
+  /** Záchranné stažení projektu přímo v hlášce: část, ve které je jinak jediné (Horní lišta, 05-5). */
+  onRescue?: () => void;
   children?: ComponentChildren;
 }
 
@@ -35,7 +37,7 @@ export class Guard extends Component<Props, State> {
   }
 
   override render() {
-    const { name, floating, children } = this.props;
+    const { name, floating, onRescue, children } = this.props;
     const { error } = this.state;
     if (!error)
       return (
@@ -56,6 +58,11 @@ export class Guard extends Component<Props, State> {
         <button data-testid="guard-retry" onClick={() => this.setState({ error: null })}>
           Zkusit znovu
         </button>
+        {onRescue && (
+          <button data-testid="guard-rescue" onClick={onRescue}>
+            Stáhnout projekt (záchrana)
+          </button>
+        )}
       </div>
     );
   }

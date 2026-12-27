@@ -1,5 +1,6 @@
 // Okno aplikace v rozložení podle koncepce rozhraní (část 2): A horní lišta, B lišta příkazů,
 // C paleta nástrojů, D info box, E okno pohledu, F Obsah + F' lišta sekcí, G spodní lišta.
+import { downloadProject } from '../ui/safe/rescue.ts';
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { zoomTo } from '../interaction/keyboard.ts';
@@ -148,7 +149,7 @@ function Shell({ boot }: { boot: Boot }) {
       <Guard name="Most k AI">
         <LiveBanner s={session} />
       </Guard>
-      <Guard name="Horní lišta">
+      <Guard name="Horní lišta" onRescue={() => downloadProject(session)}>
         <TopBar s={session} />
       </Guard>
       <Workspace s={session} controller={controller} />

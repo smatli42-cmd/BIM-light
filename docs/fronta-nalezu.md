@@ -51,7 +51,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 03-4 | nízký | A | Migrace 62 → 63 a 64 → 65 hledají materiály podle názvu – po přejmenování materiálu uživatelem selžou (`slab-roof/library.ts`, `roof-overhang/library.ts`). |
 | 03-5 | nízký | D | Migrace nemají jednotné umístění ani názvy (17 kroků v běžných souborech) (`persistence/migrations.ts`). |
 | 03-6 | nízký | D | Pět kroků migrací (49, 51, vikýř…) nemá test, který by je jmenoval. *(podezření)* |
-| 05-5 | nízký | A | Hranice chyb nabízí jen „Zkusit znovu“ – když spadne horní lišta, k záchrannému stažení se myší nejde dostat (`ui/guard/Guard.tsx`). |
+| 05-5 | vyřešeno | A | ~~Hranice chyb nabízí jen „Zkusit znovu“ – když spadne horní lišta, k záchrannému stažení se myší nejde dostat (`ui/guard/Guard.tsx`).~~ 2026-12-27: Hláška horní lišty má i „Stáhnout projekt (záchrana)“. |
 | 05-6 | nízký | D | Testovací `window.__bim` (i `run`) se instaluje i v nasazené aplikaci (`app/test-hook.ts`). |
 | R1204-7 | nízký | A | Kopie souboru se pozná jen podle názvu: soubor přejmenovaný na disku se otevře jako kopie (nové id), řada verzí a nabídka obnovy se rozdělí; nic se neztratí, hláška to řekne; bez testu na přejmenování (`persistence/project-copy.ts`). *(kontrola kola 9)* |
 
@@ -96,7 +96,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 13-3 | nízký | C | Náhled priorit spojování staví pro každé vykreslení celý malý projekt s editorem (`join-priority/preview.ts`). *(podezření)* |
-| 13-4 | nízký | A | Výběr materiálu přes „…“ si pamatuje cíl (typ, vrstvu) z doby otevření; smaže-li se cíl nebo vrátí Zpět během výběru, Použít skončí chybou příkazu (nic se nepoškodí) (`apps/web/src/session/material-pick.ts`). |
+| 13-4 | vyřešeno | A | ~~Výběr materiálu přes „…“ si pamatuje cíl (typ, vrstvu) z doby otevření; smaže-li se cíl nebo vrátí Zpět během výběru, Použít skončí chybou příkazu (nic se nepoškodí) (`apps/web/src/session/material-pick.ts`).~~ 2026-12-27: Změnil-li se typ, Použít nic nezapíše a řekne proč. |
 
 ## Otvory, okna a dveře
 
@@ -168,7 +168,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1204-3 | nízký | A | Kóta délky líce (`length`) dělené stěny zůstane u první části a ukáže jen její délku; zamčená zablokuje `wall.split`; bez testu (`wall/split-refs.ts:70`). *(kontrola kola 8)* |
 | 28-2 | nízký | A | Kóty k hranám desek, otvorů v deskách a 2D kresby odkazují pořadovým číslem hrany – po změně obrysu přeskočí (`dimension/types.ts`). *(podezření)* |
 | 28-3 | nízký | B | „Zamčeno“ znamená u kót dvě věci: omezení modelu (půdorys) a jen ochranu před úpravou (výškové kóty, řez) (`constraints/locks.ts`). |
-| 29-1 | nízký | A | Zadání hodnoty kóty nevěří výsledku – když žádný pokus hodnotu nedá, uloží se nepřesná bez hlášky (`commands/dimension/set-value.ts`). |
+| 29-1 | vyřešeno | A | ~~Zadání hodnoty kóty nevěří výsledku – když žádný pokus hodnotu nedá, uloží se nepřesná bez hlášky (`commands/dimension/set-value.ts`).~~ 2026-12-27: Hodnota, na kterou posun nedosáhne, se odmítne s hláškou. |
 | 29-2 | nízký | D | Číslem kóty v řezu jde posunout jen trám, stěna a deska ne (`commands/section-dim/set-value.ts`). |
 | 30-1 | nízký | B | Typ čáry anotací je napevno `solid` na 14 místech ve 13 souborech jádra – přepis typu čáry nefunguje (`level-dim/`, `section/`). |
 | 30-2 | nízký | D | Pod názvem „výšková kóta“ (`levelDimIds`) se skrývají čtyři různé záznamy (`commands/level-dim/level-dim.ts`). |
@@ -182,8 +182,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| R1222-1 ([stav](STAV-rezy.md)) | nízký | A | Rámeček v řezu nevybere kóty, popisy ani 2D kresbu (kóty 12) (`interaction/section/select/pick.ts`). |
-| R1222-2 | nízký | B | Zoom ve spodní liště řídí i u aktivního řezu půdorys (`ui/bottom/groups.tsx`). |
+| R1222-1 ([stav](STAV-rezy.md)) | vyřešeno | A | ~~Rámeček v řezu nevybere kóty, popisy ani 2D kresbu (kóty 12) (`interaction/section/select/pick.ts`).~~ 2026-12-27: Rámeček i Ctrl+A berou kóty, popisy a kresbu řezu; neviditelné prvky už nevyberou (`section/annotation-box.ts`). |
+| R1222-2 | vyřešeno | B | ~~Zoom ve spodní liště řídí i u aktivního řezu půdorys (`ui/bottom/groups.tsx`).~~ 2026-12-27: Zoom i procento patří aktivnímu oknu, Oknem jde i v řezu. |
 | 31-2 | nízký | C | Po každém příkazu i náhledu se počítá obálka celé budovy kvůli automatickým pohledům (`commands/section/auto.ts`). |
 | 31-3 | nízký | B | Čára výškových úrovní v řezu má typ čáry napevno (součást 30-1) (`section/levels.ts`). |
 | 32-1 | nízký | C | Skrytý prvek v řezu vytvoří upravenou kopii modelu – mezipaměti podle `Model` se tím zahodí (`section/visible.ts`). |
@@ -206,7 +206,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 35-3 | nízký | C | `resolveGraphics` při každém volání vytváří objekty efektu a „proč“ – volá se pro každý prvek (`style/graphics.ts`). |
 | RD-43z | nízký | C | 3D pohled domu na výkrese se na vytíženém počítači počítá 1,1–1,7 s (řez domem, podkroví bez střechy, režim Materiály; `tools/mereni-skrytych-car.mjs`), na webu mimo hlavní vlákno. Čas je rozprostřený: barevné plochy 27–40 %, nejbližší plochy vedle čar 20–27 %, tabulka trojúhelníků a mřížka 12–25 %. Pomohlo by: pamatovat si trojúhelníky a hrany těles mezi překresleními (mění se jen dotčené), plochy počítat v hrubším obraze a zjemnit jen u hranic, pohledy listu počítat ve více vláknech. |
 | 36-1 | nízký | D | Role primitiva je volný český text a kód se podle něj rozhoduje (`drawing/primitives.ts`, viz 54-3). |
-| 37-1 | nízký | A | Odsazení oblouku o víc než poloměr dá záporný poloměr a oblouk se překlopí bez hlášky (`geometry/path.ts`). |
+| 37-1 | vyřešeno | A | ~~Odsazení oblouku o víc než poloměr dá záporný poloměr a oblouk se překlopí bez hlášky (`geometry/path.ts`).~~ 2026-12-27: Oblouková stěna se přes střed neodsadí, 2D kresba to hlídala už dřív. |
 | 37-2 | nízký | A | Neplatná knihovna šraf vyhodí výjimku při načtení modulu – před bezpečným režimem (`hatch/registry.ts`). |
 | K3-3 ([stav](STAV-vykon.md)) | nízký | B | `Store` v `draw-cache/cache.ts` a `ModelLru` v `memo/` dělají totéž – dvě cesty. |
 
@@ -226,7 +226,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 40-1 | nízký | A | Export CSV nechrání texty začínající `=`, `+`, `-`, `@` – Excel je vyhodnotí jako vzorec (`schedule/csv.ts`). |
+| 40-1 | vyřešeno | A | ~~Export CSV nechrání texty začínající `=`, `+`, `-`, `@` – Excel je vyhodnotí jako vzorec (`schedule/csv.ts`).~~ 2026-12-27: Text ve tvaru vzorce dostane apostrof. |
 | 40-2 | nízký | A | Objem stěny odečítá otvor jako kvádr i u oblouku a kruhu (`schedule/quantities.ts`). *(podezření)* |
 | 40-3 | nízký | B | Zdroje výkazů nemají střechy, zábradlí ani elektro (`schedule/types.ts`); schodiště a díly schodiště hotové v K5b. |
 

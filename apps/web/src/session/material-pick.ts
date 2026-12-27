@@ -15,11 +15,21 @@ export interface MaterialPick {
   readonly current: Id | null;
   /** Co se vybírá (např. „vrstva 2 typu Zdivo 300“) – nápis v liště potvrzení. */
   readonly label: string;
+  /** Typ, ve kterém se vybírá, jak vypadal při otevření; null = výběr mimo Editor typů. */
+  readonly target: unknown;
   /** Zapíše vybraný materiál stejným příkazem jako výběr ze seznamu. */
   readonly apply: (materialId: Id) => void;
 }
 
 const picks = new WeakMap<Session, MaterialPick>();
+
+/** Záznam modelu s tímto id (typ kteréhokoli druhu); null = není. Model je neměnný, takže stačí porovnat odkaz. */
+function recordOf(s: Session, id: Id | null): unknown {
+  if (!id) return null;
+  for (const part of Object.values(s.model) as unknown[])
+    if (part && typeof part === 'object' && Object.hasOwn(part, id)) return (part as Record<Id, unknown>)[id];
+  return null;
+}
 
 export const materialPickOf = (s: Session): MaterialPick | undefined => picks.get(s);
 
@@ -34,7 +44,7 @@ export function openMaterials(s: Session, materialId?: Id | null) {
 export function startMaterialPick(s: Session, current: Id | null, label: string, apply: (id: Id) => void) {
   const returnTo = s.typeEditor;
   openMaterials(s, current);
-  picks.set(s, { returnTo, current, label, apply });
+  picks.set(s, { returnTo, current, label, target: recordOf(s, returnTo), apply });
 }
 
 /** Potvrdí výběr: zapíše materiál a vrátí okno na původní místo. */
@@ -42,8 +52,12 @@ export function confirmMaterialPick(s: Session, materialId: Id) {
   const p = picks.get(s);
   if (!p) return;
   picks.delete(s);
-  if (materialId !== p.current) p.apply(materialId);
-  s.typeEditor = p.returnTo;
+  // Typ se mezitím změnil nebo zmizel (Zpět, AI): vrstva, pro kterou se vybíralo, už nemusí být ta samá (13-4).
+  const now = recordOf(s, p.returnTo);
+  if (now !== p.target)
+    s.toast(`Materiál se nepoužil: ${p.label} se mezitím změnil(a). Vyber ho znovu.`, 'bad');
+  else if (materialId !== p.current) p.apply(materialId);
+  s.typeEditor = p.target && !now ? null : p.returnTo;
   s.changed();
 }
 
