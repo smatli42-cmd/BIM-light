@@ -294,7 +294,7 @@ Stav 2026-12-13 (čtení kódu `main`). **Služba** = jde přes `interaction` (C
 | Editor razítka (`ui/sheet/TitleBlockEditor.tsx`, `block-*.ts`) | ½ kresba DraftEngine, zbytek vlastní | ✓ | ✓ | ½ **ukazuje absolutní x, y** | ✓ | – (jen trvalé kóty) | – | – | – | – | ✓ | ½ |
 | Editor skříně (`ui/cabinet-editor/`) | – | – | ½ jen dílce | – | – | ½ klik na číslo kóty | – | – | · | ½ | – | ½ **Shift = bez přichycení** (má být Alt) |
 | Výkres obkladu – dělení ploch, zóny, počátek (`ui/room-elevation/`) | – | ½ Shift jiný význam | ✓ jádro `snapOnPanel` | – | ½ u počátku | – | – | – | · | ½ Alt 0,1 mm | ✓ popis důvodu | ½ bez Enter / Backspace |
-| Editor značky předmětu (`ui/item/SymbolCanvas.tsx`) | – | – | ½ body + rastr 10 mm | – | – | – | – | – | · | ✓ rastr | – | ½ bez Backspace |
+| Editor značky předmětu – od Z3 okno Editoru 2D (`session/item-symbol.ts`, `interaction/editor2d/`) | ✓ DraftEngine (RK5) | ✓ | ✓ i podklad těles | ✓ | ✓ | – | ✓ | – | – | ✓ | ✓ | ✓ |
 
 Mimo standard (nekreslí se v rovině): 3D okno a úchyty ořezu (`view3d/`), 3D náhledy editorů, editory
 materiálů, šraf a typu schodiště (jen formuláře a obrázky), dělítka panelů. Seznam je v
@@ -328,7 +328,7 @@ a se zápisem sem.
 | **RK2** | Editor skříně – `ui/cabinet-editor/` (po dokončení E4e) | 1–2 dny | hostitel pro soustavu výrobku (čelo, řez, půdorys skříně); body a hrany dílců jako zdroj přichycení; tah dílce s trackerem a číslem; Shift / Alt podle 2.12; dočasné kóty dílce k sousedům |
 | **RK3** | Okno řezu a pohledu – `ui/section/SectionCanvas.tsx` | 1 den | **hotovo 2026-12-22:** rozvod událostí přes `Controller`; zbývá: dočasné kóty vybraného prvku v řezu; jednotná značka přichycení |
 | **RK4** | Výkres obkladu – `ui/room-elevation/RoomElevationCanvas.tsx` | 1 den | hostitel pro rozvinutou stěnu; posun dělicí čáry a počátku číslem (tracker); dočasné kóty dílu; Enter / Backspace; Shift podle 2.12 (přes celou plochu jinou klávesou nebo volbou) |
-| **RK5** | Editor značky předmětu – `ui/item/SymbolCanvas.tsx` | 0,5 dne | kreslení přes `DraftEngine` (hostitel = soustava předmětu); úhly, vodítka, délka a úhel číslem, Backspace |
+| **RK5** | Editor značky předmětu – dřív `ui/item/SymbolCanvas.tsx`, zrušen v Z3 | 0,5 dne | **hotovo:** značka se kreslí v okně Editoru 2D přes `DraftEngine` (Značky 2D Z3); schopnosti hlídá `session/item-symbol-draw.test.ts` (2026-12-27) |
 | **RK6** | Editor okna – tažení příček | – | **hotovo 2026-12-23:** členění v náhledu Editoru typů (`window-types/grid/`) jde přes službu `interaction` |
 | **RK7** | Doplnění v půdorysu (bez výjimky) | 1–2 dny | dočasné kóty u 2D kresby, textu, předmětů, schodiště, trámů a střech; Rozmístit rovnoměrně; přichycení textu účařím |
 
