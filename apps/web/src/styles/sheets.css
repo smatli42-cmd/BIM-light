@@ -169,10 +169,31 @@
   border-radius: var(--r-sm);
   box-shadow: inset 0 0 0 2px var(--accent);
 }
-/* Úzké okno: Export je pod Výkresy, aby se názvy v Projektu a Pohledech nelámaly po písmenech. Sloupce v poměru makety. */
-@media (max-width: 1279px) {
+/* Pohledy jsou nejširší: vedle názvu mají měřítko a výkres. Pod 570 px sloupce jsou údaje pod názvem, jinak by se
+   dlouhý název lámal na víc než dva řádky (panel Obsah má vlastní hranici 400 px v content-list.css). */
+.org-lists .org-cols {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 0.9fr) min(27rem, 32vw);
+}
+@container (max-width: 569px) {
+  .org-lists .cl .cl-list.views .cl-open {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .org-lists .cl-list.views .cl-open > .cl-name {
+    flex: 1 1 calc(100% - 2.4rem);
+  }
+  .org-lists .cl-list.views .cl-open > .cl-meta {
+    flex-flow: row wrap;
+    gap: 0 1rem;
+    width: 100%;
+    margin-top: -0.1rem;
+    padding-left: 2.2rem;
+  }
+}
+/* Úzké okno: Export je pod Výkresy, aby na názvy v Projektu a Pohledech zbylo místo. */
+@media (max-width: 1439px) {
   .org-lists .org-cols {
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.05fr);
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
   }
   .org-lists .org-list {
     grid-row: 1 / -1;
@@ -182,5 +203,11 @@
   }
   .org-lists .org-export .pdf-sheets {
     max-height: 7rem;
+  }
+}
+/* Nejužší okno: Projekt dostane zpátky místo, názvy kusů mají před sebou zaškrtávátko, šipku i ikonu. */
+@media (max-width: 1279px) {
+  .org-lists .org-cols {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.5fr) minmax(0, 0.95fr);
   }
 }

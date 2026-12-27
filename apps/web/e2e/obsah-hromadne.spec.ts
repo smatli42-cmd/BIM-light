@@ -173,3 +173,29 @@ test(`${T} 2.9 / OB5: dvojklik přejmenuje, × odebere, hledání platí pro oba
   await expect(org).toHaveCount(0);
   await expect(page.getByTestId('cl-footer').or(page.getByTestId('content-sheets'))).toBeVisible();
 });
+
+test(`${T} 2.9 / OB5: Pohledy jsou nejširší a údaje vpravo mají jen názvy do dvou řádků (nález koordinátora 27. 12.)`, async ({
+  page,
+}) => {
+  await open(page, 1600);
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('open-organizer').click();
+  const views = page.getByTestId('organizer').getByTestId('org-col-views');
+  await views.getByTestId('cl-toggle-Řezy').click();
+  const row = views.locator('.cl-open', { hasText: 'Řez C – přístavbou a terasou' });
+  const [name, meta] = [row.locator('.cl-name'), row.locator('.cl-meta')];
+  for (const [width, beside] of [
+    [1600, true],
+    [1366, true],
+    [1024, false],
+  ] as const) {
+    await page.setViewportSize({ width, height: 768 });
+    const cols = await page
+      .locator('.organizer .org-col')
+      .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().width));
+    expect(cols[1], `${width}: Pohledy proti ostatním sloupcům`).toBe(Math.max(...cols));
+    const [n, m] = [(await name.boundingBox())!, (await meta.boundingBox())!];
+    expect(n.height, `${width}: nejvýš dva řádky`).toBeLessThan(50);
+    expect(m.x > n.x + n.width - 1, `${width}: měřítko vpravo`).toBe(beside);
+  }
+});
