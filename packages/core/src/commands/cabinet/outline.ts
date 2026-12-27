@@ -31,7 +31,7 @@ export const withBoard = (c: Cabinet, b: Board): Cabinet => ({
 });
 
 /** Skříň s dílcem s novým obrysem; vazby ohýbaných desek a lamel na jeho hrany se přemapují (A3d-1). */
-function withOutline(model: Model, c: Cabinet, b: Board): { model: Model; notes?: string[] } {
+export function withOutline(model: Model, c: Cabinet, b: Board): { model: Model; notes?: string[] } {
   const was = boardIn(c, b.id);
   const free = { ...c, boards: c.boards.map((x) => (x.id === b.id ? b : x)) };
   const isTop = isFreeTableTop(c, was);
@@ -158,7 +158,7 @@ export const cabinetSetBoardOutline = defineCommand<{
 });
 
 /** Kresba bloku obrysu (je-li) nahrazená platným obrysem dílce. */
-function redrawOutlineBlock(m: Model, b: Board, ctx: CommandContext): Model {
+export function redrawOutlineBlock(m: Model, b: Board, ctx: CommandContext): Model {
   // Blok sdílený kopií skříně nebo typem se nepřekreslí – Upravit obrys si pak založí vlastní.
   const id = b.outlineBlockId;
   return id && m.blocks?.[id] && outlineBlockUses(m, id) === 1 ? drawContour(m, id, boardOutline(b), ctx) : m;

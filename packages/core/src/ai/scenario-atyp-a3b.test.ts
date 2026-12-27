@@ -14,6 +14,7 @@ interface Edges {
     orientation: string;
     size: { length: number; width: number };
     edges: { index: number; name: string; arc: boolean; profile?: string }[];
+    corners: { index: number; name: string; radius: number; max: number }[];
   }[];
   profileParts: { id: string; segments: { length: number; cuts: number[]; curved: boolean }[] }[];
 }
@@ -66,6 +67,16 @@ describe(`AI scénář: ${P}`, () => {
       edge: front.index,
       profileId: r3,
     });
+    // Zaoblené přední rohy police číslem (průchod nábytkem 3).
+    const corners = () => must(edges().boards.find((b) => b.id === shelf.id)).corners;
+    const front2 = corners().filter((x) => x.name.includes('přední'));
+    c.ai.call('cabinet.roundCorners', {
+      ...{ cabinetId: id, boardId: shelf.id, radius: 40, corners: front2.map((x) => x.index) },
+    });
+    expect(corners().map((x) => x.radius)).toEqual(
+      corners().map((x) => (x.name.includes('přední') ? 40 : 0)),
+    );
+    c.ai.call('cabinet.roundCorners', { cabinetId: id, boardId: shelf.id, radius: 0 });
     // Tvarovaný sokl po levém boku, čele a pravém boku.
     const [sokl] = c.ai.call<string[]>('profile.create', { template: 'sokl-tvarovany' });
     c.ai.call('cabinet.addProfilePart', {

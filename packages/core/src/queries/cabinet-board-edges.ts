@@ -1,6 +1,7 @@
 // Hrany a tvar dílců skříně (atyp A3b): pro AI k příkazům cabinet.setEdgeProfile, cabinet.setBoardOutline
 // a cabinet.addProfilePart – hrany obrysu (index, název, délka, oblouk, profil), obrys a profilové dílce.
 import { boardOutlineEdges } from '../cabinet/board-edges.ts';
+import { boardCorners } from '../cabinet/board-corners.ts';
 import { boardOutline } from '../cabinet/board-outline.ts';
 import { partSegments } from '../cabinet/profile-part-solids.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
@@ -19,6 +20,7 @@ function boardRow(m: Model, b: Board) {
     shaped: !!b.outline,
     ...(b.outline && { outline: boardOutline(b) }),
     ...(b.outlineBlockId && { outlineBlockId: b.outlineBlockId }),
+    corners: boardCorners(b).map(({ index, name, radius, max }) => ({ index, name, radius, max })),
     edges: boardOutlineEdges(b).map((e) => {
       const id = b.edgeProfiles?.[String(e.index)];
       return {
@@ -49,7 +51,7 @@ export const cabinetBoardEdges = defineQuery<{ cabinetId: string; boardId?: stri
   label: 'Hrany a obrys dílců',
   description:
     'Dílce skříně s hranami obrysu (index pro cabinet.setEdgeProfile, name přední / zadní / levá / pravá / ' +
-    'horní / dolní / šikmá / oblouk, length, arc, profil hrany), obrysem (outline, je-li tvarovaný) a blokem ' +
+    'horní / dolní / šikmá / oblouk, length, arc, profil hrany), rohy (corners: index pro cabinet.roundCorners, radius, max = největší poloměr), obrysem (outline, je-li tvarovaný) a blokem ' +
     'kresby obrysu (outlineBlockId); profileParts = profilové dílce (path, arcs, plane, pathBlockId) s kusy (rozvinutá délka na dlouhé ' +
     'straně, pokosy °, curved = po oblouku).',
   group: 'Nábytek',
