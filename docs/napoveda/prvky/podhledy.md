@@ -9,26 +9,42 @@ skupiny: [Podhledy]
 **Podhled** je snížený strop zavěšený pod nosnou deskou: deska (sádrokarton, kazety, lamely) na roštu z profilů. V BIM-light
 patří k místnosti. Vyplní její obrys, jde s jejími stěnami a místnost podle něj zná svou světlou výšku.
 
-Vyzkoušej si to v [bytě před podhledem](ukazka:podhledy), hotový stav s řezem je v ukázce
-[rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).
-Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka:podhledy-hrany), kulaté rohy
-[zaoblený ostrůvek](ukazka:podhledy-ostruvek), výkres stropu [pohled na strop](ukazka:podhledy-strop).
+Nejčastěji potřebuješ jednu z těchhle dvou věcí. Obě si vyzkoušej v [bytě před podhledem](ukazka:podhledy).
 
-## Založit podhled
+## Rovný podhled v místnosti
 
-1. V paletě zvol **Podhled**.
+1. V paletě klikni na **Podhled**.
 2. Zadej jednu z výšek: **Světlá výška** (od čisté podlahy), nebo **Pod stropem** (snížení pod nosnou deskou).
    Druhá se dopočítá.
-3. Vyber **skladbu** obrázkem.
-4. Klikni do místnosti. Podhled vyplní její obrys a panel ukáže jeho nastavení. Jedno Zpět ho odebere.
+3. Klikni do místnosti. Podhled vyplní její obrys a jde s jejími stěnami. Jedno Zpět ho odebere.
 
-Klik do místnosti, která už podhled má, ho jen vybere.
+Jinou **skladbu** desky vybereš obrázkem před kliknutím i potom. Klik do místnosti, která už podhled má, ho jen vybere.
+
+## Ostrůvek s LED
+
+Těleso zavěšené pod stropem, nad ním užší krček a na tělese dokola LED pásek, který svítí na strop. Předloha je zatím za
+přepínačem `?flags=podhledy-strop`.
+
+1. V paletě klikni na **Podhled**.
+2. V části **Jak má vypadat** klikni na *Ostrůvek s LED*. Pod obrázky je jeho řez s mírami: šířka, hloubka, poloměr rohu,
+   výška tělesa, mezera nad ním a zapuštění krčku. Přepiš ty, které mají být jiné.
+3. Klikni do místnosti. Obrys jde s kurzorem a chytá se na osu místnosti, na osu stolu a ke stěnám.
+
+Ostrůvek visí přímo pod stropem. Má-li místnost podhled, zavěsí se na něj. Stejných šest čísel pak najdeš v panelu
+v části **Míry ostrůvku**, kdykoli na ostrůvek klikneš; klik na kótu v obrázku skočí do jejího pole. Hotový je v ukázce
+[ostrůvek s LED](ukazka:podhledy-ostruvek).
+
+## Další ukázky
+
+Hotový stav s řezem je v ukázce [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).
+Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka:podhledy-hrany), výkres stropu
+[pohled na strop](ukazka:podhledy-strop).
 
 ## Předlohy, karty Přidat a Nastavit, Dvě okna
 
 Tahle část je zatím za přepínačem `?flags=podhledy-strop`.
 
-**Předloha** je hotový podhled na jeden klik: *Rovný*, *Pás s LED*, *Zvýšený střed*, *Nad linkou* a *Ostrůvek*. Vyber obrázek
+**Předloha** je hotový podhled na jeden klik: *Rovný*, *Ostrůvek s LED*, *Pás s LED*, *Zvýšený střed*, *Nad linkou* a *Ostrůvek*. Vyber obrázek
 v části **Jak má vypadat** a klikni do místnosti. Otevře se **pohled na strop** a pod ním řez podhledem.
 
 Panel má dvě karty:
@@ -54,8 +70,10 @@ Se zapnutým přepínačem v něm jeden klik do plochy otevře úroveň a klik n
 ## Vlastní obrys
 
 Když podhled nemá být v celé místnosti, přepni **Kam** na **Vlastní obrys**: obdélník, natočený obdélník, obrys po bodech
-nebo kružnice. Kreslí se tahem i dvěma kliky, s přichytáváním a mírami číslem jako jiné plochy. U obrysu po bodech
-přepíná **M** úsečku a oblouk, **Backspace** vrátí bod, **Enter** obrys uzavře. Rohy hotového obrysu jde táhnout.
+nebo kružnice. Kreslí se tahem i dvěma kliky a chytá se jako jiné plochy. U obdélníku stačí kliknout první roh, napsat
+šířku, **Tab**, hloubku a **Enter**. U obrysu po bodech
+přepíná **M** úsečku a oblouk, **Backspace** vrátí bod, **Enter** obrys uzavře. Rohy hotového obrysu jde táhnout, obdélník
+zůstane obdélníkem. Přesnou šířku, hloubku a odstupy od stěn má úroveň *Základní* na kartě *Nastavit*.
 
 ## Úrovně
 
@@ -64,7 +82,7 @@ s úrovní a po smazání zmizí. Vyber podhled a v části **Přidat úroveň**
 
 - **Pás po obvodu** vznikne hned, 500 mm široký a o 150 mm níž. V podhledu je nejvýš jeden.
 - **Sníženina**, **Ostrůvek** a **Zvýšený střed**: kliknutím v půdorysu je položíš ve výchozí velikosti, tažením dáš
-  vlastní rozměr. Esc umístění zruší.
+  vlastní rozměr. Rozměr jde i napsat: šířka, **Tab**, hloubka. Esc umístění zruší.
 - **Vlastní obrys** se kreslí po bodech, **M** přepíná úsečku a oblouk, **Enter** obrys uzavře.
 
 Klik do plochy vybraného podhledu úroveň otevře. Otevřená úroveň je podbarvená a jde:
@@ -93,9 +111,8 @@ schovaný LED pásek nebo kolejnice záclon.
 Rohy se napojí samy na pokos. Koš nebo **Delete** vrátí hranu na rovné čelo, **Esc** zavře její nastavení. *Vlastní
 profil* začíná vzorovou římsou, *Nakreslit v Editoru 2D* ji otevře k úpravě.
 
-**Ostrůvek se zaoblenými rohy a světlem:** přidej *Ostrůvek*, zadej *Poloměr rohu* a v části *Hrana dokola* zvol *LED
-kaslík*. Dole je širší deska, nad ní užší krček a na přesahu pásek dokola; jak daleko deska přesahuje, určuje *Šířka
-kaslíku*. Stejně to jde pod holým stropem: nakresli podhled vlastním obrysem a poloměr i hranu nastav u úrovně *Základní*.
+**Celá úroveň najednou:** u otevřené úrovně zvol tvar v části *Hrana dokola*. Míry jsou hned pod obrázky, na čáru ve výkresu
+kvůli nim klikat nemusíš. *Pásek › Na polici* zavře kaslík nahoře a pásek na polici leží, tak je udělaný *Ostrůvek s LED*.
 
 ## Nastavit
 
