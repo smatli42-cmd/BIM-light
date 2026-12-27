@@ -44,9 +44,14 @@ export function drawableModel(model: Model, log: SkipLog): Model {
 
 /**
  * Model bez stěn, které nejde spočítat – pro výpočty mimo kresbu (geometrie stěn, volby napojení, úchyty;
- * revize 67-1). Počítá se jednou pro model; zdravý model = týž objekt.
+ * revize 67-1), výkazy a výběr (K6-1). Otvory vadných stěn v něm nejsou – nemají kde stát. Počítá se jednou pro model; zdravý model = týž objekt.
  */
 export const usableModel = modelMemo(
   () => '',
-  (model): Model => drawableModel(model, new SkipLog()),
+  (model): Model => {
+    const m = drawableModel(model, new SkipLog());
+    if (m === model) return model;
+    const openings = Object.entries(m.openings).filter(([, o]) => m.elements[o.hostId]);
+    return { ...m, openings: Object.fromEntries(openings) };
+  },
 );

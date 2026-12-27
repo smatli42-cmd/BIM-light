@@ -3,6 +3,7 @@
 // terén), pod ní „UT=-0,150“ (upravený terén). Terén zatím v modelu není – RT a UT jsou čísla u značky
 // (mm k ±0,000); až bude terén, vezmou se z něj. Značka je navázaná na roh stěny (líc u konce stěny), takže
 // se s ním posune. Popisky a co se zobrazí (RT, UT, obojí) řídí položka kresby `levelDim.terrain`.
+import { usableModel } from '../draw-guard/drawable.ts';
 import { textWidth } from '../drawing/text-width.ts';
 import type { Primitive, PrimitiveSource } from '../drawing/primitives.ts';
 import { dist, endPoint, type Vec2 } from '../geometry/index.ts';
@@ -28,7 +29,7 @@ export const DEFAULT_TERRAIN_LABELS: TerrainLabels = { rt: 'RT', ut: 'UT', show:
 export function cornerAt(model: Model, storeyId: Id, p: Vec2, tol: number): CornerAnchor | null {
   let best: CornerAnchor | null = null;
   let bestD = tol;
-  for (const w of allWalls(model)) {
+  for (const w of allWalls(usableModel(model))) {
     if (w.storeyId !== storeyId || w.variant.kind !== 'main') continue;
     const g = wallGeometry(model, w);
     for (const face of ['ref', 'opp'] as const)
@@ -40,9 +41,9 @@ export function cornerAt(model: Model, storeyId: Id, p: Vec2, tol: number): Corn
   return best;
 }
 
-/** Bod rohu z modelu; null = stěna už neexistuje. */
+/** Bod rohu z modelu; null = stěna už neexistuje nebo ji nejde spočítat (K6-2: jinak by nešla ani smazat). */
 export function cornerPoint(model: Model, a: CornerAnchor): Vec2 | null {
-  const w = model.elements[a.wallId];
+  const w = usableModel(model).elements[a.wallId];
   if (!w || w.category !== 'wall') return null;
   return endPoint(wallGeometry(model, w).faces[a.face], a.end);
 }

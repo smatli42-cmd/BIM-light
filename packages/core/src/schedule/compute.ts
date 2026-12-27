@@ -1,5 +1,6 @@
 // Výpočet tabulky výkazu (základ 8): stejný postup pro všechny zdroje – filtr, zaokrouhlení, řazení,
 // seskupení, součty. Hodnoty se zaokrouhlí už na řádku, takže součet sedí s ručním přepočtem řádků.
+import { usableModel } from '../draw-guard/drawable.ts';
 import { withoutExcludedParts } from '../group/excluded.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -159,8 +160,16 @@ function withLook(m: Model, source: ScheduleSourceDef, on: boolean, rows: Schedu
 const pictureOf = (r: ScheduleRow | undefined, on: boolean): { pictureOf?: Id } =>
   on && r?.[ELEMENT_CELL] ? { pictureOf: String(r[ELEMENT_CELL]) } : {};
 
+function missingNote(model: Model, m: Model): string[] {
+  if (m === model) return [];
+  const n = Object.keys(model.elements).length - Object.keys(m.elements).length;
+  return [`Neúplné: ${n} × stěna, kterou nejde spočítat (chybí jí data), a její otvory ve výkazech nejsou.`];
+}
+
 /** Spočítá tabulku výkazu z modelu. */
-export function computeSchedule(m: Model, def: ScheduleDef): ScheduleTable {
+export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
+  // Stěna, kterou nejde spočítat (vadný soubor), nesmí zrušit všechny výkazy (K6-1): vynechá se a tabulka to řekne.
+  const m = usableModel(model);
   const source = SCHEDULE_SOURCE_DEFS[def.source];
   const known = new Map(source.fields.map((f) => [f.key, f]));
   const columns = def.fields.flatMap((k) => known.get(k) ?? []);
@@ -190,7 +199,7 @@ export function computeSchedule(m: Model, def: ScheduleDef): ScheduleTable {
   }
   if (items.length && columns.some((c) => c.sum))
     rows.push({ kind: 'total', cells: aggregate(items, columns, false), label: 'Celkem' });
-  const notes = source.notes?.(m);
+  const notes = [...(source.notes?.(m) ?? []), ...missingNote(model, m)];
   return {
     id: def.id,
     name: def.name,

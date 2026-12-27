@@ -1,6 +1,7 @@
 // Výběr rámečkem (pravidla-interakce: Výběr; kóty 12): zleva doprava jen celé prvky, zprava doleva i protnuté.
 // Výsledek má klíče výběru přesunu a kopie (`SELECTION_KEYS`) pro všechny druhy, které jdou v půdorysu vybrat
 // (revize 07-4); obrys pro výběr dodává každý druh do registru `BOX_PICKERS` (box-pickers.ts).
+import { usableModel } from '../draw-guard/drawable.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -53,7 +54,8 @@ export function boxSelect(
   // Prvek z více obrysů (stěna přerušená otvorem, stupně schodiště): celý = všechny, protnutý = některý.
   const takeLoops = (loops: readonly (readonly Vec2[])[]) =>
     loops.length > 0 && (crossing ? loops.some(take) : loops.every(take));
-  const ctx = { model, view, rect: r, crossing, take, takeLoops };
+  // Vadná stěna (bez typu ze souboru) by shodila celý výběr; bez ní jde vybrat ostatní (K6-2).
+  const ctx = { model: usableModel(model), view, rect: r, crossing, take, takeLoops };
   const pick = (key: SelectionKey) => ((FILTERED[key]?.(filter) ?? true) ? BOX_PICKERS[key](ctx) : []);
   return Object.fromEntries(SELECTION_KEYS.map((key) => [key, pick(key)])) as BoxSelection;
 }

@@ -2,6 +2,7 @@
 // po každém příkazu se poloha po stěně přepočítá podle změny referenční čáry hostitele. Když hostitel
 // zmizí nebo se zkrátí a pod prvkem stojí jiná stěna (nová i dřívější – revize 39-1), prvek se do ní
 // přenese; jinak zaniká se stěnou (průřezová pravidla: stěna → onDelete 'electro') a příkaz to ohlásí.
+import { usableModel } from '../draw-guard/drawable.ts';
 import { dist, dot, nearestOnPath, pathLength, sub, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
@@ -58,7 +59,7 @@ export function hostAt(
   skip?: string,
 ): Wall | undefined {
   let best: { w: Wall; d: number; fresh: boolean } | undefined;
-  for (const w of allWalls(after)) {
+  for (const w of allWalls(usableModel(after))) {
     if (w.id === skip || w.storeyId !== el.storeyId || w.outline) continue;
     const fresh = !before.elements[w.id];
     const d = nearestOnPath(w.path, p).distance;

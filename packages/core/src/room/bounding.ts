@@ -3,6 +3,7 @@
 // (nová místnost nevidí bouranou stěnu, stávající nevidí novou), hlavní model nebo varianta místnosti.
 // Výklenky (niky) se ze stěn vyříznou, jen když splní ČSN 73 4301: k podlaze, hloubka ≥ 0,30 m a světlá
 // výška ≥ 2,00 m.
+import { usableModel } from '../draw-guard/drawable.ts';
 import { offsetPath, pathLength, pointAt, tessellate, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
@@ -41,7 +42,7 @@ export function boundingWalls(model: Model, storeyId: Id, status: Status, varian
   if (!storey) return [];
   const at = storey.elevation + ROOM_BOUNDARY_HEIGHT;
   const statuses = boundingStatuses(status);
-  return allWalls(model).filter((w) => {
+  return allWalls(usableModel(model)).filter((w) => {
     if (!statuses.includes(w.status) || !sameVariant(w.variant, variant)) return false;
     if (w.storeyId === storeyId) return true;
     try {

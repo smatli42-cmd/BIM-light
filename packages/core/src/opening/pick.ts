@@ -1,4 +1,5 @@
 // Výběr a přichytávání otvoru (plán stěn Z4, základ 20: společná služba pro všechny prvky).
+import { usableModel } from '../draw-guard/drawable.ts';
 import { endPoint, nearestOnPath, pathLength, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -13,7 +14,8 @@ import { openingsOf } from './geometry.ts';
 import type { Opening } from './types.ts';
 
 /** Otvor pod bodem (uvnitř jeho obrysu v tloušťce stěny, nebo do `tol` od něj), nebo null. */
-export function openingAt(model: Model, view: View, p: Vec2, tol: number): Id | null {
+export function openingAt(given: Model, view: View, p: Vec2, tol: number): Id | null {
+  const model = usableModel(given);
   for (const o of Object.values(model.openings)) {
     if (!isSelectable(model, view, o.id) || o.variant.kind !== 'main') continue;
     const poly = openingOutline(model, o);

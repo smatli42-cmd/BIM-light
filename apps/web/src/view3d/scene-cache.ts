@@ -1,6 +1,7 @@
 // Obsah 3D okna s pamětí (nálezy 55-1, 56-1): z modelu a 3D pohledu složí tělesa, povrchy, spáry a šrafy a po změně
 // přepočítá jen to, čeho se týká. Každý převod těles (úprava skupiny, ořezový kvádr, řez, barva povrchu) si pamatuje
 // výsledek po tělesech: totéž těleso dá totéž těleso, takže ho grafická karta (gpu-scene.ts) nechá být.
+import { usableModel } from '@bim-light/core';
 import type { Id, Model, View3d } from '@bim-light/core';
 import { ClippedSolids, SolidMap, SolidScene, type Sheet, type Solids } from '@bim-light/core/solids-3d';
 import type { JointLines } from './joint-lines.ts';
@@ -34,7 +35,9 @@ export class SceneCache {
   private readonly edit = new SolidMap();
   private readonly clipped = new ClippedSolids();
 
-  build(x: SceneInput): SceneContent {
+  build(given: SceneInput): SceneContent {
+    // Stěna, kterou nejde spočítat (vadný soubor), nesmí shodit celé 3D (K6-1).
+    const x = { ...given, model: usableModel(given.model) };
     const { model, view } = x;
     const raw = this.raw(x);
     const solids = this.clipped.of(model, view, raw);

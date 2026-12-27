@@ -1,6 +1,7 @@
 // Poloha elektro prvku z hostitele (koncepce 3, základ 4): na líci stěny v místě po referenční čáře,
 // osa y kolmo od líce do místnosti – při posunu, otočení nebo změně tloušťky stěny jde značka s ní.
 // Volný prvek (strop, místnost) leží v bodě s natočením. Výška: instance, jinak výchozí výška typu.
+import { usableModel } from '../draw-guard/drawable.ts';
 import { add, mul, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -31,14 +32,14 @@ const xFromY = (ey: Vec2): Vec2 => ({ x: ey.y, y: -ey.x });
 /** Výška osy nad podlahou pro výpočet líce stěny (u stropních prvků 1 m, jako rovina řezu). */
 const faceHeight = (el: ElectroElement, t: ElectroType | undefined) => el.height ?? t?.defaultHeight ?? 1000;
 
-/** Soustava prvku; null = hostitelská stěna neexistuje. */
+/** Soustava prvku; null = hostitelská stěna neexistuje, nebo ji nejde spočítat (K6-2). */
 export function electroFrame(m: Model, el: ElectroElement): ElectroFrame | null {
   const h = el.host;
   if (h.kind === 'free') {
     const ex = unitAt(h.angle);
     return { origin: h.point, ex, ey: { x: -ex.y, y: ex.x }, along: ex };
   }
-  const wall = findWall(m, h.wallId);
+  const wall = findWall(usableModel(m), h.wallId);
   if (!wall) return null;
   const faces = wallSection(m, wall, faceHeight(el, electroTypeOf(m, el)), fracAt(wall, h.offset)).faces;
   const st = stationAt(wall.path, h.offset);
