@@ -22,8 +22,17 @@ export interface ProjectFiles {
   read(ref: FileRef): Promise<string | undefined>;
   /** Bezpečně přepíše soubor (dočasný soubor → nahrazení). */
   save(ref: FileRef, text: string): Promise<FileRef>;
-  /** Dialog Uložit jako; null = uživatel zrušil. */
-  saveAs(suggestedName: string, text: string): Promise<FileRef | null>;
+  /**
+   * Dialog Uložit jako; null = uživatel zrušil. Vybere-li uživatel existující soubor, dostane `keep` před přepsáním
+   * jeho obsah; chyba `keep` přepsání zastaví.
+   */
+  saveAs(
+    suggestedName: string,
+    text: string,
+    keep: (name: string, old: string) => Promise<void>,
+  ): Promise<FileRef | null>;
+  /** Uloží zálohu vedle práce uživatele bez dotazu (v prohlížeči do Stažených souborů). */
+  backup(name: string, text: string): Promise<void>;
   /** Zapamatuje si odkaz k projektu (Poslední projekty, Uložit po obnovení stránky). */
   remember(key: string, ref: FileRef): Promise<void>;
   recall(key: string): Promise<FileRef | undefined>;

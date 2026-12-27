@@ -19,11 +19,13 @@ async function write(s: Session, model: Model, as: boolean) {
   const r = await saveProjectFile(platform, archive, model, { ...base, as, suggested });
   if (r.ok || !('changed' in r)) return r;
   const answer = await askChoice(s, {
-    title: 'Soubor mezitím změnil někdo jiný',
-    text: `${r.changed} se od posledního načtení změnil (jiný počítač, jiná karta nebo AI). Tvoje práce je zatím jen v programu.`,
+    title: r.newer ? 'Soubor je z novější verze programu' : 'Soubor mezitím změnil někdo jiný',
+    text: r.newer
+      ? `${r.changed} uložila novější verze programu a tahle ho neumí přečíst, proto ho nepřepíše. Tvoje práce je zatím jen v programu.`
+      : `${r.changed} se od posledního načtení změnil (jiný počítač, jiná karta nebo AI). Tvoje práce je zatím jen v programu.`,
     options: [
       { id: 'copy', label: 'Uložit jako kopii…' },
-      { id: 'overwrite', label: 'Přepsat soubor', danger: true },
+      ...(r.newer ? [] : [{ id: 'overwrite', label: 'Přepsat soubor', danger: true }]),
     ],
   });
   if (answer === null) return { ok: false as const, cancelled: true as const };
@@ -46,6 +48,10 @@ async function saveOnce(s: Session, as: boolean): Promise<boolean> {
   await flushAutosave(s, archive);
   const how = r.ref.writable ? 'Uloženo' : 'Staženo';
   s.toast(`${how}: ${r.ref.name} (verze ${r.label})`, 'ok');
+  if (r.backup)
+    s.toast(
+      `Soubor byl ze starší verze programu. Jeho původní podoba je ve Stažených souborech: ${r.backup}`,
+    );
   if (r.warning) s.toast(`Datovaná verze se do prohlížeče neuložila: ${r.warning}`, 'bad');
   return true;
 }

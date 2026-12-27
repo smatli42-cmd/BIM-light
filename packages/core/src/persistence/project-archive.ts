@@ -2,7 +2,7 @@
 // teprve pak přepnutí ukazatele), posledních N průběžných verzí, při poškozené poslední verzi předchozí,
 // hlídání místa a trvalé úložiště. Ruční (datované) verze se nemažou.
 import type { IntegrityIssue } from '../integrity/types.ts';
-import type { Model } from '../model/types.ts';
+import { SCHEMA_VERSION, type Model } from '../model/types.ts';
 import {
   isQuotaError,
   type ArchiveMeta,
@@ -43,6 +43,8 @@ export type LoadVersionResult =
       readonly version: ArchiveVersionInfo;
       /** Otevřela se starší verze, protože novější byly poškozené. */
       readonly fallback: boolean;
+      /** Poslední verzi uložil novější program a tenhle ji neotevře; zůstala v úložišti (návrat k minulému vydání). */
+      readonly newer?: true;
       readonly migratedFrom?: number | undefined;
       /** Porušení celistvosti nalezená při načtení (revize 02-1); verze se i tak otevře. */
       readonly issues: readonly IntegrityIssue[];
@@ -51,6 +53,8 @@ export type LoadVersionResult =
 
 const newest = (a: ArchiveVersionInfo, b: ArchiveVersionInfo) =>
   b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
+
+const isNewer = (v: ArchiveVersionInfo) => v.schemaVersion > SCHEMA_VERSION;
 
 const why = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -167,11 +171,14 @@ export class ProjectArchive {
     });
   }
 
-  /** Smaže starší průběžné verze nad `keep`; ruční a původní (sekce 17a) verze a ukazatel zůstanou. */
+  /**
+   * Smaže starší průběžné verze nad `keep`; ruční a původní (sekce 17a) verze a ukazatel zůstanou, stejně tak verze
+   * z novějšího programu (otevře je zase on).
+   */
   async prune(key: string, keep: number): Promise<number> {
     const head = (await this.store.getMeta(key))?.head;
     const autos = (await this.versions(key)).filter(
-      (v) => v.kind !== 'manual' && v.kind !== 'original' && v.id !== head,
+      (v) => v.kind !== 'manual' && v.kind !== 'original' && v.id !== head && !isNewer(v),
     );
     const drop = autos.slice(Math.max(0, keep - 1));
     for (const v of drop) await this.store.removeVersion(v.id);
@@ -186,8 +193,15 @@ export class ProjectArchive {
     const order = [...all.filter((v) => v.id === head), ...all.filter((v) => v.id !== head)];
     for (const v of order) {
       const r = await this.load(v.id);
-      if (r.ok) return { ...r, fallback: v.id !== head };
+      if (r.ok)
+        return {
+          ...r,
+          fallback: v.id !== head,
+          ...(order.some((x) => x.id === head && isNewer(x)) && { newer: true }),
+        };
     }
+    if (order.some(isNewer))
+      return { ok: false, error: 'Projekt v prohlížeči je z novější verze programu, otevřete ho v ní' };
     return { ok: false, error: 'V prohlížeči není žádná čitelná verze projektu' };
   }
 

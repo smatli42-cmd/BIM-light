@@ -108,7 +108,10 @@ export const browserFiles: ProjectFiles = {
     else download(ref.name, text);
     return ref;
   },
-  async saveAs(suggestedName, text) {
+  async backup(name, text) {
+    download(name, text);
+  },
+  async saveAs(suggestedName, text, keep) {
     if (!hasFileAccess()) {
       download(suggestedName, text);
       return { name: suggestedName, writable: false };
@@ -116,6 +119,8 @@ export const browserFiles: ProjectFiles = {
     try {
       const h = await pickers().showSaveFilePicker?.({ suggestedName, types: TYPES });
       if (!h) return null;
+      const old = await readHandle(h);
+      if (old) await keep(h.name, old);
       await writeHandle(h, text);
       const ref: BrowserFileRef = { name: h.name, writable: true, handle: h };
       return ref;

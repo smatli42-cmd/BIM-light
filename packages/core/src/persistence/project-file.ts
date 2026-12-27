@@ -125,6 +125,22 @@ export function parseProject(text: string, migrations: Migrations = PROJECT_MIGR
   return from === undefined ? { ok: true, ...audit } : { ok: true, ...audit, migratedFrom: from };
 }
 
+/** Formát dat uloženého projektu; undefined = text není projekt BIM-light. */
+export function projectSchema(text: string): number | undefined {
+  try {
+    const raw: unknown = JSON.parse(text);
+    if (!isRecord(raw) || raw['format'] !== PROJECT_FORMAT) return undefined;
+    const v = raw['schemaVersion'];
+    return typeof v === 'number' ? v : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Název zálohy souboru ze staršího formátu: „Dům – před převodem (formát 186).bim“. */
+export const backupFileName = (name: string, schema: number): string =>
+  `${name.replace(/\.(bim|json)$/i, '')} – před převodem (formát ${schema})${PROJECT_EXTENSION}`;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Název datované verze, např. „Projekt_2026-11-21_0915.bim“ (jako v AutoCADu). */

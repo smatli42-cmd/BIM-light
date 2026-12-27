@@ -82,7 +82,12 @@ async function openLoaded(r: Loaded, init: { key: string; clean: boolean }) {
 }
 
 function fallbackNote(n: Session, r: Loaded) {
-  if (r.fallback)
+  if (r.newer)
+    n.toast(
+      `Poslední verzi uložil novější program a tady se neotevře. Otevřela se starší z ${time(r.version.createdAt)}, novější v prohlížeči zůstala.`,
+      'bad',
+    );
+  else if (r.fallback)
     n.toast(`Poslední verze byla poškozená, otevřela se verze z ${time(r.version.createdAt)}.`, 'bad');
 }
 

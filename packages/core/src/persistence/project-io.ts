@@ -5,6 +5,7 @@ import type { IntegrityIssue } from '../integrity/types.ts';
 import type { Model } from '../model/types.ts';
 import { textStamp } from '../standards/fingerprint.ts';
 import type { ArchiveMeta } from './archive.ts';
+import { backups, overwrite, type FileChanged } from './overwrite-file.ts';
 import { PROJECT_EXTENSION, parseProject, serializeProject, versionedFileName } from './project-file.ts';
 import type { ProjectArchive } from './project-archive.ts';
 import type { FileRef, ProjectPlatform } from './project-files.ts';
@@ -45,9 +46,10 @@ export type SaveFileResult =
       readonly label: string;
       /** Soubor je uložený, ale datovaná verze v úložišti ne (např. málo místa). */
       readonly warning?: string;
+      /** Soubor byl ze staršího formátu; jeho původní podoba je v záloze tohoto jména. */
+      readonly backup?: string;
     }
-  /** Soubor mezitím změnil někdo jiný; nic se nezapsalo (RD-25). */
-  | { readonly ok: false; readonly cancelled: false; readonly changed: string; readonly error: string }
+  | FileChanged
   | { readonly ok: false; readonly cancelled: true }
   | { readonly ok: false; readonly cancelled: false; readonly error: string };
 
@@ -143,12 +145,6 @@ async function keepWork(archive: ProjectArchive, key: string) {
   return r.ok ? 'kept' : { error: r.error };
 }
 
-/** Soubor na disku se liší od toho, co program naposledy přečetl nebo zapsal (a není to totéž, co se ukládá). */
-async function changedElsewhere(platform: ProjectPlatform, ref: FileRef, text: string): Promise<boolean> {
-  const now = await platform.files.read(ref);
-  return now !== undefined && now !== text && textStamp(now) !== ref.stamp;
-}
-
 export interface SaveFileOptions {
   readonly ref?: FileRef | undefined;
   readonly as?: boolean;
@@ -174,17 +170,15 @@ export async function saveProjectFile(
   } catch (e) {
     return { ok: false, cancelled: false, error: why(e) };
   }
+  const { made, keep } = backups(platform);
   const name = `${safeFileName(opts.suggested ?? model.project.name)}${PROJECT_EXTENSION}`;
   try {
     const target = opts.as ? undefined : opts.ref;
-    if (target && !opts.overwrite && (await changedElsewhere(platform, target, text)))
-      return {
-        ok: false,
-        cancelled: false,
-        changed: target.name,
-        error: `Soubor ${target.name} se mezitím změnil`,
-      };
-    ref = target ? await platform.files.save(target, text) : await platform.files.saveAs(name, text);
+    if (target) {
+      const r = await overwrite(platform, target, text, !!opts.overwrite, keep);
+      if (!('ref' in r)) return r;
+      ref = r.ref;
+    } else ref = await platform.files.saveAs(name, text, keep);
   } catch (e) {
     return { ok: false, cancelled: false, error: `Soubor se nepodařilo uložit: ${why(e)}` };
   }
@@ -195,7 +189,13 @@ export async function saveProjectFile(
   const v = await archive
     .save({ model, kind: 'manual', dirty: false, text, fileName: ref.name, label, sample: opts.sample })
     .catch((e: unknown) => ({ ok: false as const, error: why(e), quota: false }));
-  return v.ok ? { ok: true, ref, label } : { ok: true, ref, label, warning: v.error };
+  return {
+    ok: true,
+    ref,
+    label,
+    ...(v.ok ? {} : { warning: v.error }),
+    ...(made.name ? { backup: made.name } : {}),
+  };
 }
 
 export type LoadTextResult =

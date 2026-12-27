@@ -20,7 +20,10 @@ export function migrate(
     return { ok: false, error: 'Soubor nemá platnou verzi schématu' };
   }
   if (from > target) {
-    return { ok: false, error: `Soubor je z novější verze programu (schéma ${from}, umím ${target})` };
+    return {
+      ok: false,
+      error: `Soubor je z novější verze programu (formát ${from}, tahle umí nejvýš ${target}). Otevřete ho v novější verzi; nic se v něm nezměnilo.`,
+    };
   }
   let current = data;
   const applied: number[] = [];

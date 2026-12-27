@@ -103,8 +103,18 @@ export class MemoryProjectFiles implements ProjectFiles {
     this.disk.set(ref.name, text);
     return ref;
   }
-  async saveAs(_suggested: string, text: string) {
+  /** Zálohy souborů ze staršího formátu; `failBackup` = zálohu nejde zapsat. */
+  readonly backups = new Map<string, string>();
+  failBackup = false;
+
+  async backup(name: string, text: string) {
+    if (this.failBackup) throw new Error('disk je plný');
+    this.backups.set(name, text);
+  }
+  async saveAs(_suggested: string, text: string, keep: (name: string, old: string) => Promise<void>) {
     if (this.saveAsName === null) return null;
+    const old = this.disk.get(this.saveAsName);
+    if (old !== undefined) await keep(this.saveAsName, old);
     this.disk.set(this.saveAsName, text);
     return { name: this.saveAsName, writable: true };
   }

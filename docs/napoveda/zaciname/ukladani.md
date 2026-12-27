@@ -16,6 +16,9 @@ Poslední projekty; starší verze jsou v Soubor › Verze v prohlížeči.
   Uložit pak založí nový soubor, první karta i původní soubor zůstanou beze změny.
 - **V prohlížeči je neuložená práce** (třeba po pádu) a otevíráš její soubor: program se zeptá, zda otevřít práci, nebo
   soubor. Zvolíš-li soubor, práce zůstane v Soubor › Verze v prohlížeči.
+- **Soubor je ze starší verze programu:** při prvním Uložit se jeho původní podoba stáhne do Stažených souborů jako
+  „Dům – před převodem (formát 186).bim“, teprve pak se soubor přepíše.
+- **Soubor je z novější verze programu:** neotevře se a Uložit ho nepřepíše. Otevři ho v novější verzi.
 
 ## Kopie souboru
 
