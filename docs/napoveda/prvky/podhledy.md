@@ -22,8 +22,7 @@ Jinou **skladbu** desky vybereš obrázkem před kliknutím i potom. Klik do mí
 
 ## Ostrůvek s LED
 
-Těleso zavěšené pod stropem, nad ním užší krček a na tělese dokola LED pásek, který svítí na strop. Předloha je zatím za
-přepínačem `?flags=podhledy-strop`.
+Těleso zavěšené pod stropem, nad ním užší krček a na tělese dokola LED pásek, který svítí na strop.
 
 1. V paletě klikni na **Podhled**.
 2. V části **Jak má vypadat** klikni na *Ostrůvek s LED*. Pod obrázky je jeho řez s mírami: šířka, hloubka, poloměr rohu,
@@ -41,8 +40,6 @@ Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka
 [pohled na strop](ukazka:podhledy-strop).
 
 ## Předlohy, karty Přidat a Nastavit, Dvě okna
-
-Tahle část je zatím za přepínačem `?flags=podhledy-strop`.
 
 **Předloha** je hotový podhled na jeden klik: *Rovný*, *Ostrůvek s LED*, *Pás s LED*, *Zvýšený střed*, *Nad linkou* a *Ostrůvek*. Vyber obrázek
 v části **Jak má vypadat** a klikni do místnosti. Otevře se **pohled na strop** a pod ním řez podhledem.
@@ -65,7 +62,7 @@ S prvním podhledem na podlaží vznikne pohled **Podhledy** a název podlaží 
 orientaci jako půdorys. Tmavší plocha je níž, v rámečku je výška a při víc skladbách i jejich značka. Kreslí se čela, krčky
 kaslíků, LED pásky, záclony a rastr kazet; nábytek v něm není. Do úzké úrovně se rámeček nevejde a vynechá se.
 
-Se zapnutým přepínačem v něm jeden klik do plochy otevře úroveň a klik na čáru hranu.
+V něm jeden klik do plochy otevře úroveň a klik na čáru hranu.
 
 ## Vlastní obrys
 

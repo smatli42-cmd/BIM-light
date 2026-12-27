@@ -165,13 +165,6 @@
   font-size: var(--fs-xs);
 }
 
-/* Hrana mezi výškami je jen údaj, stránku dostane s tvary hran (P4). */
-.cab-r7-panel .cl-hrana {
-  grid-template-columns: 4.2rem 1fr;
-}
-.cab-r7-panel .cl-hrana:hover {
-  background: none;
-}
 .cab-r7-panel .cl .cm-tlac > .cm-b {
   flex: 1;
   padding: 0 0.5rem;

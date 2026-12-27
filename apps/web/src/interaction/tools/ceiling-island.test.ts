@@ -9,7 +9,7 @@ import {
   solvedCeilings,
   type Vec2,
 } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { setNewIsland } from '../../session/ceiling-island.ts';
 import { choosePreset } from '../../session/ceiling-presets.ts';
 import { setCeilingDefaults } from '../../session/ceiling-state.ts';
@@ -18,11 +18,6 @@ import { isStacked } from '../../session/windows.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 import { slabGripViews } from '../hits.ts';
 import { pickLevelTile } from './select/level-add.ts';
-
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<typeof import('../../flags.ts')>()),
-  flag: (name: string) => name === 'podhledy-strop',
-}));
 
 const P = 'náčrt ostrůvku 27. 12. 2026';
 const K = 'standard-rucni-kresleni 2.4 / podhled';

@@ -5,7 +5,7 @@ import { px } from './helpers.ts';
 
 const open = async (page: import('@playwright/test').Page, sample: string) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(`./?flags=podhledy-strop&ukazka=${sample}`);
+  await page.goto(`./?ukazka=${sample}`);
   await page.waitForFunction(() => !!window.__bim);
 };
 

@@ -11,7 +11,6 @@ import {
   type Id,
 } from '@bim-light/core';
 import { is3DFocused } from '../view3d/state.ts';
-import { stropOn } from './ceiling-flags.ts';
 import { ceilingTab, setCeilingTab } from './ceiling-tab.ts';
 import type { Session } from './session.ts';
 import { activeTabOf } from './section-windows.ts';
@@ -57,7 +56,7 @@ export function openCeilingView(s: Session, storeyId: Id = s.storeyId) {
 
 /** Poslední podhled podlaží je smazaný: prázdný pohled na strop vystřídá půdorys podlaží (maketa). */
 export function leaveEmptyView(s: Session) {
-  if (!stropOn() || s.view.kind !== 'ceiling' || !inPlan(s)) return;
+  if (s.view.kind !== 'ceiling' || !inPlan(s)) return;
   if (Object.values(s.model.ceilings).some((c) => c.storeyId === s.storeyId)) return;
   const plan = workingViewOf(s.model, s.storeyId);
   if (plan) openInActive(s, plan.id);
@@ -65,7 +64,7 @@ export function leaveEmptyView(s: Session) {
 
 /** Světlá výška do spodní lišty: nejnižší místo vybraného podhledu, jinak toho, který je v pohledu na strop. */
 export function clearHeightStatus(s: Session): string | null {
-  if (!stropOn() || (s.view.kind !== 'ceiling' && !s.selection.of('ceilingIds').length)) return null;
+  if (s.view.kind !== 'ceiling' && !s.selection.of('ceilingIds').length) return null;
   const c = shownCeiling(s);
   if (!c?.regions.length) return null;
   const clear = Math.min(...c.regions.map((r) => r.bottom)) - c.floor;

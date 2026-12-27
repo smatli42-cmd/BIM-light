@@ -7,8 +7,7 @@ import {
   type CeilingSummary,
   type CeilingType,
 } from '@bim-light/core';
-import { edgesOn, openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
-import { stropOn } from '../../session/ceiling-flags.ts';
+import { openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
 import { openLevelOf } from '../../session/ceiling-level.ts';
 import { savePreset } from '../../session/ceiling-presets.ts';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
@@ -20,7 +19,7 @@ import { GridFields } from './GridFields.tsx';
 import { EdgePage } from './EdgePage.tsx';
 import { Edges, WallEdges } from './EdgeList.tsx';
 import { IslandForm } from './IslandForm.tsx';
-import { AddLevel, LevelPage, LevelRows } from './Levels.tsx';
+import { LevelPage, LevelRows } from './Levels.tsx';
 import { WholePic } from './pics.tsx';
 
 interface P {
@@ -104,7 +103,7 @@ const Amounts = ({ sum }: Q) => (
         </tr>
         {sum.faceArea > 0 && (
           <tr>
-            <td>{edgesOn() ? 'Čela a kaslíky' : 'Čela'}</td>
+            <td>Čela a kaslíky</td>
             <td data-testid="ceiling-face-area">{m2(sum.faceArea)}</td>
           </tr>
         )}
@@ -132,13 +131,12 @@ function OnlyIsland({ s, c, sum }: Q) {
   );
 }
 
-/** Karta Nastavit celého podhledu (bez pohledu na strop celý panel i s dlaždicemi úrovní). */
+/** Karta Nastavit celého podhledu. */
 const SetWhole = (q: Q) => (
   <div class="cm-in" data-testid="ceiling-whole">
     <Issues {...q} />
     <OnlyIsland {...q} />
     <LevelRows {...q} />
-    {!stropOn() && <AddLevel {...q} title="Přidat úroveň" />}
     <Edges {...q} />
     <WallEdges {...q} />
     <TypeTiles
@@ -150,13 +148,11 @@ const SetWhole = (q: Q) => (
     <GridFields s={q.s} type={q.type} />
     <RoomTable {...q} />
     <Amounts {...q} />
-    {stropOn() && (
-      <div class="cm-tlac">
-        <Act testid="ceiling-save-preset" run={() => savePreset(q.s, q.solved)}>
-          Uložit jako předlohu
-        </Act>
-      </div>
-    )}
+    <div class="cm-tlac">
+      <Act testid="ceiling-save-preset" run={() => savePreset(q.s, q.solved)}>
+        Uložit jako předlohu
+      </Act>
+    </div>
   </div>
 );
 
@@ -169,8 +165,8 @@ const Whole = (q: Q) => (
         <p data-testid="ceiling-place">{place(q)}</p>
       </div>
     </header>
-    {stropOn() && <TabBar s={q.s} />}
-    {stropOn() && ceilingTab(q.s) === 'add' ? <AddToWhole {...q} /> : <SetWhole {...q} />}
+    <TabBar s={q.s} />
+    {ceilingTab(q.s) === 'add' ? <AddToWhole {...q} /> : <SetWhole {...q} />}
   </>
 );
 

@@ -8,13 +8,11 @@ import {
   type CeilingShape,
 } from '../../session/ceiling-state.ts';
 import { heightLimits, type CeilingHeight } from '@bim-light/core';
-import { stropOn } from '../../session/ceiling-flags.ts';
 import type { Session } from '../../session/session.ts';
-import { Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
+import { Section } from '../cabinet-menu/parts.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { HeightFields, mm, TypeTiles } from './fields.tsx';
-import { FlatPic } from './pics.tsx';
 import { islandChosen } from '../../session/ceiling-presets.ts';
 import { newIsland, setNewIsland } from '../../session/ceiling-island.ts';
 import { IslandForm } from './IslandForm.tsx';
@@ -81,22 +79,6 @@ function setHeight(s: Session, height: CeilingHeight, structure: number) {
   setCeilingDefaults(s, { height });
 }
 
-/** Bez pohledu na strop je tu jen rovný podhled. */
-const OnlyFlat = () => (
-  <Section title="Jak má vypadat">
-    <Grid>
-      <Tile
-        testid="ceiling-preset-flat"
-        name="Rovný"
-        note="jedna výška"
-        pic={<FlatPic />}
-        on
-        run={() => {}}
-      />
-    </Grid>
-  </Section>
-);
-
 /** Výška, obrys a skladba; hotový ostrůvek má místo nich svých šest mír. */
 function Settings({ s }: { s: Session }) {
   const { structure, clear, drop } = newHeights(s);
@@ -119,14 +101,14 @@ export function NewCeiling({ s }: { s: Session }) {
   return (
     <>
       <header class="cm-hd">
-        {stropOn() ? <PresetPic s={s} /> : <FlatPic />}
+        <PresetPic s={s} />
         <div>
           <h2 data-testid="infobox-title">Nový podhled</h2>
           <p>Vyberte předlohu a klikněte do místnosti</p>
         </div>
       </header>
       <div class="cm-in">
-        {stropOn() ? <Presets s={s} /> : <OnlyFlat />}
+        <Presets s={s} />
         {island ? (
           <IslandForm z={newIsland(s)} of="new" on={(p) => void setNewIsland(s, p)} />
         ) : (

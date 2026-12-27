@@ -20,6 +20,7 @@ test('navrh-podhledy P1: klik do místnosti založí podhled, panel mu změní v
   const at = await px(page, 5000, 1500);
   await page.mouse.move(at.x, at.y);
   await page.mouse.click(at.x, at.y);
+  await page.getByTestId('ceiling-tab-set').click();
   await expect(page.getByTestId('ceiling-area')).toContainText('36,00');
   await expect(page.getByTestId('ceiling-room-volume')).toContainText('95,4');
   expect(await heights()).toEqual([{ from: 'slab', value: 150 }]);
@@ -57,11 +58,14 @@ test('navrh-podhledy P3: ostrůvek z dlaždice, tah ke stěně a smazání, čel
   await page.mouse.up();
   await expect(page.getByTestId('ceiling-level-left')).toHaveValue('0');
   await page.getByTestId('ceiling-level-close').click();
+  await page.getByTestId('ceiling-tab-set').click();
   // U stěny čelo není: 2 × 1,8 + 0,9 m.
   await expect(page.getByTestId('ceiling-edge')).toContainText('Ostrůvek / Základní, 4,50 m');
+  await page.getByTestId('ceiling-tab-add').click();
   await page.getByTestId('ceiling-add-band').click();
   await expect(page.getByTestId('ceiling-level-width')).toHaveValue('500');
   await page.getByTestId('ceiling-delete').click();
+  await page.getByTestId('ceiling-tab-set').click();
   await expect(page.getByTestId('ceiling-edge')).toHaveCount(1);
 });
 
@@ -69,7 +73,7 @@ test('navrh-podhledy P4: klik na hranu změní její tvar i míry, klik do kasl�
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=podhledy-hrany&ukazka=podhledy-hrany');
+  await page.goto('./?ukazka=podhledy-hrany');
   await page.waitForFunction(() => !!window.__bim);
   const click = async (x: number, y: number) => {
     const at = await px(page, x, y);
@@ -90,12 +94,13 @@ test('navrh-podhledy P4: klik na hranu změní její tvar i míry, klik do kasl�
   await click(3600, 100);
   await expect(page.getByTestId('ceiling-edge-place')).toHaveText('Stěna jižní, okna');
   await page.getByTestId('ceiling-edge-close').click();
+  await page.getByTestId('ceiling-tab-set').click();
   await expect(page.getByTestId('ceiling-led')).toHaveText('21,30 m');
 });
 
 test('navrh-podhledy P4: ostrůvku se číslem zaoblí rohy a dostane LED kaslík dokola', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=podhledy-hrany&ukazka=podhledy');
+  await page.goto('./?ukazka=podhledy');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('tool-ceiling').click();
   const room = await px(page, 5000, 1500);
@@ -109,6 +114,7 @@ test('navrh-podhledy P4: ostrůvku se číslem zaoblí rohy a dostane LED kaslí
   await radius.press('Enter');
   await page.getByTestId('ceiling-kind-led').click();
   await page.getByTestId('ceiling-level-close').click();
+  await page.getByTestId('ceiling-tab-set').click();
   // Obvod 2 × (1,3 + 0,4) m a čtyři čtvrtkruhy o poloměru 250 mm.
   await expect(page.getByTestId('ceiling-led')).toHaveText('4,97 m');
   await expect(page.getByTestId('ceiling-edge')).toContainText('LED kaslík');

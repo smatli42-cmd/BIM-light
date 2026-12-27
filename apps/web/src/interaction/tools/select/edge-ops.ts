@@ -10,7 +10,7 @@ import {
   type CeilingSolved,
   type Vec2,
 } from '@bim-light/core';
-import { edgesOn, openEdge, openEdgeOf, pickedRuns } from '../../../session/ceiling-edge.ts';
+import { openEdge, openEdgeOf, pickedRuns } from '../../../session/ceiling-edge.ts';
 import type { EdgePick } from '../../../session/selection.ts';
 import type { Session } from '../../../session/session.ts';
 import type { Overlay } from '../../types.ts';
@@ -20,7 +20,6 @@ export const REACH = 6.5;
 
 /** Hrana nebo ukončení u stěny pod bodem. */
 export function edgeAt(s: Session, solved: CeilingSolved, p: Vec2): EdgePick | null {
-  if (!edgesOn()) return null;
   const run = runAt(s.model, solved, p, s.viewport.px(REACH));
   if (!run) return null;
   const { ceiling } = solved;

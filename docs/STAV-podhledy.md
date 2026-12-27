@@ -1,8 +1,7 @@
 # Stav – podhledy
 
 Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schváleno uživatelem 26. 12. 2026).
-P1, P2 a P3 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače. P4 je za přepínačem
-`?flags=podhledy-hrany`, P5 za `?flags=podhledy-strop` (zapíná i tvary hran z P4).
+P1 až P5 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače.
 Ukázky `podhledy` (byt před podhledem), `podhledy-rovne` (tři podhledy s řezem), `podhledy-urovne` (obývací pokoj
 z makety), `podhledy-hrany` (týž s LED a záclonovým kaslíkem), `podhledy-ostruvek` (ostrůvek podle
 náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
@@ -36,7 +35,7 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 - **Testy:** `ceiling/levels-p3.test.ts`, `ceiling/level-snap.test.ts`, `ceiling-level.test.ts` a doplněné scénář AI,
   panel, IFC, ukázky a e2e.
 
-### P4 – tvary hran, kaslíky a zaoblený ostrůvek (2026-12-27, náhled `podhledy-p4`, čeká na schválení)
+### P4 – tvary hran, kaslíky a zaoblený ostrůvek (schváleno 27. 12. 2026)
 
 - **Data** (formát 184): `ceilingEdgeTypes` (tvar a míry, LED jako u nábytku, vlastní profil z `profiles`),
   `Ceiling.edges` a `wallEdges` (který tvar kde, celá hranice nebo úsek), `bulges` a `radius` u obrysů.
@@ -48,17 +47,15 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 - **Rozhraní:** stránka hrany a stěny (`ui/ceiling/EdgePage.tsx`), klik na hranu v půdorysu (`select/edge-ops.ts`),
   Poloměr rohu a Hrana dokola u úrovně.
 - **Kontrola rozdílu (2026-12-27):** dvě chyby (kaslík u rozdělené a sloučené stěny), tři rizika a dvě drobnosti; opravené,
-  testy v `edges-p4-scope.test.ts`, `ceiling-edge.test.ts` a `edge-page.test.tsx`. Zůstala rada „Dejte sem záclonový
-  kaslík“ v hlášce u okna i bez přepínače, zmizí jeho zapnutím.
+  testy v `edges-p4-scope.test.ts`, `ceiling-edge.test.ts` a `edge-page.test.tsx`.
 - **Za řezem a v pohledu** (oprava 27. 12. 2026) se kreslí průmět skutečných těles (`ceiling/edge-view.ts`), nad přesahem
   kaslíku je volná mezera. Platí i pro rovná čela z P3: bližší čelo zakryje vzdálenější a deska s čelem nemá spáru.
 - **Testy:** `ceiling/edges-p4.test.ts`, `edges-p4-draw.test.ts`, `edges-p4-view.test.ts`, `edges-p4-scope.test.ts`, `edge-page.test.tsx`, `ceiling-edge.test.ts` a doplněné
   scénář AI, IFC, ukázky a e2e.
 
-### P5 – pohled na strop a panel Přidat / Nastavit (2026-12-27, náhled `podhledy-p5`, čeká na schválení)
+### P5 – pohled na strop a panel Přidat / Nastavit (schváleno 27. 12. 2026)
 
-- **Data:** jen nový druh pohledu `View.kind: 'ceiling'`. Větev stojí na P4, formát proto zůstává 184. Když půjde P4 do
-  `main` dřív, dostane P5 vlastní +1 a krok migrace.
+- **Data:** jen nový druh pohledu `View.kind: 'ceiling'`. Do `main` šel spolu s P4 ve formátu 184.
 - **Pohled na strop** kreslí `ceiling/draw-plan.ts` (tóny výšek, čela, LED, záclony, rastr, rámečky) a skládá
   `view/draw-ceiling-view.ts`. Vznikne s prvním podhledem na podlaží (`commands/ceiling/view.ts`).
 - **Příkazy:** `ceiling.create` má `preset` a `recipe`, `view.create` druh `ceiling`. **Dotazy:** `ceiling.asPreset`
@@ -100,9 +97,9 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 | Spodní lišta: Světlá výška | stejně |
 | Rastr kazet Od středu / Od rohu | od středu, volba přijde s P9 |
 
-#### Dnešní panel → nový
+#### Panel z P1 až P4 → nový
 
-| Dnes | S přepínačem |
+| Dřív | Od P5 |
 |---|---|
 | Vybraný podhled: jeden dlouhý panel | klik ve výkresu otevře Nastavit; vše kromě dlaždic úrovní je tam |
 | Přidat úroveň pod seznamem úrovní | karta Přidat, tytéž dlaždice; další klik na dlaždici ji zruší, Esc také |
@@ -148,7 +145,7 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 11. **Proti maketě navíc:** čtyři tvary vlastního obrysu, panel pro víc vybraných podhledů a odkaz z místnosti.
 12. **P3, čísla makety:** 18,84 / 8,70 / 5,40 / 1,62 m² platí i se záclonovým kaslíkem 200 mm u oken, který přijde s P4.
     Bez něj má celá místnost 20,08 / 8,90 / 5,40 / 1,62 m² (dohromady 36,00).
-13. **P3, dlaždice úrovní** jsou v části *Přidat úroveň* pod seznamem úrovní; s P5 přejdou pod přepínač Přidat. *Tvar z AI*
+13. **P3, dlaždice úrovní** jsou v části *Přidat úroveň* pod seznamem úrovní; od P5 jsou na kartě *Přidat*. *Tvar z AI*
     přijde s P11.
 14. **P3, vlastní obrys** se kreslí po bodech (maketa pokládá obdélník). Rohem obdélníkové úrovně se mění rozměr.
 15. **P3, čelo** visí na nižší úrovni a sahá k vyšší, u volného okraje ke stropu. Malba čel se zatím nepočítá.
@@ -175,7 +172,7 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 31. **P4, smazaný tvar** hrany nechá hranám, které ho měly, rovné čelo.
 32. **P4, Koš a Delete** na stránce hrany ji vrátí na rovné čelo, úroveň ani podhled nesmaže.
 33. **P4, sloučené stěny:** když měla kaslík jen jedna, má ho pak celá sloučená stěna; rozdíl drží zbylá stěna.
-34. **P5, pohled na strop** založí první podhled na podlaží vždy, i bez přepínače (jako půdorys základů první základ). Po
+34. **P5, pohled na strop** založí první podhled na podlaží vždy (jako půdorys základů první základ). Po
     smazání podhledu pohled zůstane. Jeden je na podlaží, další jde založit v *Nový pohled*.
 35. **P5, co je ve výkresu:** stěny, okna, dveře jen obrysem otvoru, kóty a 2D kresba podlaží. Nábytek a razítka místností ne.
 36. **P5, tóny:** nejvyšší plocha podlaží je nejsvětlejší, nejnižší nejtmavší, společně pro všechny podhledy podlaží.

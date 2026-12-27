@@ -12,9 +12,8 @@ import {
   type AnyEdgeKind,
 } from '@bim-light/core';
 import { addingLevel, pickLevelTile, type LevelTile } from '../../interaction/tools/select/level-add.ts';
-import { edgesOn, rowPick } from '../../session/ceiling-edge.ts';
+import { rowPick } from '../../session/ceiling-edge.ts';
 import { deleteLevel, openLevel } from '../../session/ceiling-level.ts';
-import { stropOn } from '../../session/ceiling-flags.ts';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../cabinet-panel/fields.tsx';
@@ -147,7 +146,7 @@ function Size({ s, c, l, set }: L) {
 
 /** Poloměr rohů úrovně; u základní úrovně rohů vlastního obrysu podhledu. */
 function Radius({ l, set }: L) {
-  if (!edgesOn() || l.radius === undefined || !l.radiusMax) return null;
+  if (l.radius === undefined || !l.radiusMax) return null;
   return (
     <Section title="Rohy">
       <div class="cp-row2">
@@ -168,7 +167,7 @@ function Radius({ l, set }: L) {
 function Around({ s, c, sum, l }: L) {
   const edges = sum.edges.filter((e) => e.pair.includes(l.id));
   const [first] = edges;
-  if (!edgesOn() || !first) return null;
+  if (!first) return null;
   const same = edges.every((e) => e.type.kind === first.type.kind);
   const one = edges.every((e) => e.type.id === first.type.id);
   return (
@@ -241,8 +240,8 @@ export function LevelPage({ s, c, sum, levelId }: Q & { levelId: string }) {
           />
         </div>
       </header>
-      {stropOn() && <TabBar s={s} />}
-      {stropOn() && ceilingTab(s) === 'add' ? <AddToLevel {...q} /> : <SetLevel {...q} />}
+      <TabBar s={s} />
+      {ceilingTab(s) === 'add' ? <AddToLevel {...q} /> : <SetLevel {...q} />}
     </>
   );
 }

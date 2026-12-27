@@ -3,7 +3,7 @@
 import { unrolledFooting } from '@bim-light/core';
 import { unrolledOpen } from '../../../session/footing-along.ts';
 import { liveIssues } from '../../../session/check-issues.ts';
-import { edgesOn, openEdgeOf } from '../../../session/ceiling-edge.ts';
+import { openEdgeOf } from '../../../session/ceiling-edge.ts';
 import { ownLevelPage } from '../../../session/ceiling-level.ts';
 import { terrainSelected } from '../../../session/terrain-ui.ts';
 import type { Session } from '../../../session/session.ts';
@@ -34,9 +34,7 @@ function ceilingHint(s: Session): string | null {
     return 'Vyberte v panelu tvar hrany; druhý klik na ni vezme jen úsek. Del vrátí rovné čelo, Esc ukáže celý podhled.';
   if (ownLevelPage(s))
     return 'Táhněte úroveň nebo její roh, odstupy od stěn zadáte v panelu. Del smaže úroveň, Esc ukáže celý podhled.';
-  return edgesOn()
-    ? 'Klikněte do plochy podhledu nebo na jeho hranu, panel ukáže její nastavení. Del podhled smaže.'
-    : 'Klikněte do plochy podhledu, panel ukáže její úroveň. Del podhled smaže.';
+  return 'Klikněte do plochy podhledu nebo na jeho hranu, panel ukáže její nastavení. Del podhled smaže.';
 }
 
 export function selectHint(s: Session): string {

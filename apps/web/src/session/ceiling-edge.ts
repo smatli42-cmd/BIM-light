@@ -20,8 +20,6 @@ import { setCeilingTab } from './ceiling-tab.ts';
 import type { EdgePick } from './selection.ts';
 import type { Session } from './session.ts';
 
-export { edgesOn } from './ceiling-flags.ts';
-
 export function openEdge(s: Session, pick: EdgePick | null) {
   s.selection.edge = pick;
   if (pick) s.changed();

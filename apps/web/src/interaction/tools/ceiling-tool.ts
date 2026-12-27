@@ -3,7 +3,6 @@
 // má, ho jen vybere.
 import { allRoomGeometry, ceilingsOver, roomsAt, workingViewOf, type Id } from '@bim-light/core';
 import { ceilingDefaults, ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
-import { stropOn } from '../../session/ceiling-flags.ts';
 import { islandChosen, presetParams } from '../../session/ceiling-presets.ts';
 import { setCeilingTab } from '../../session/ceiling-tab.ts';
 import { openCeilingView, showTwoWindows } from '../../session/ceiling-view.ts';
@@ -37,7 +36,7 @@ function createShown(s: Session, at: Record<string, unknown>, own: boolean) {
 }
 
 /** Místnosti se hledají v půdorysu podlaží: pohled na strop je sám nevybírá. */
-const roomView = (s: Session) => (stropOn() && workingViewOf(s.model, s.storeyId)) || s.view;
+const roomView = (s: Session) => workingViewOf(s.model, s.storeyId) ?? s.view;
 
 export class CeilingTool implements Tool {
   readonly id = 'ceiling';
@@ -94,12 +93,7 @@ export class CeilingTool implements Tool {
   private create(place: { roomId: Id } | OutlineRing) {
     const own = 'points' in place;
     const at = own ? { ...place, storeyId: this.s.storeyId, status: this.s.options.newStatus } : place;
-    const { s } = this;
-    if (stropOn()) return createShown(s, at, own);
-    const id = created(s, at);
-    if (!id) return;
-    showCeiling(s, id);
-    s.toast(own ? 'Podhled s vlastním obrysem je hotový.' : 'Podhled je v celé místnosti.');
+    createShown(this.s, at, own);
   }
 
   up = (p: PointerInfo) => this.own?.up(p);

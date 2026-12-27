@@ -10,11 +10,6 @@ import { showCeiling } from '../../session/ceiling-state.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<typeof import('../../flags.ts')>()),
-  flag: (name: string) => name === 'podhledy-strop',
-}));
-
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
 const P = 'navrh-podhledy P5';

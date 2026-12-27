@@ -8,7 +8,6 @@ import {
   type CeilingPresetKey,
   type CeilingSolved,
 } from '@bim-light/core';
-import { stropOn } from './ceiling-flags.ts';
 import { readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 import type { Session } from './session.ts';
 
@@ -37,7 +36,7 @@ export function presetChoice(s: Session): PresetChoice {
 /** Zakládá se hotový ostrůvek s LED? */
 export function islandChosen(s: Session): boolean {
   const c = presetChoice(s);
-  return stropOn() && 'key' in c && c.key === 'ledIsland';
+  return 'key' in c && c.key === 'ledIsland';
 }
 
 export function choosePreset(s: Session, c: PresetChoice) {

@@ -9,19 +9,12 @@ import {
   solvedCeilings,
   type Vec2,
 } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { setCeilingDefaults, showCeiling } from '../../session/ceiling-state.ts';
 import { openLevel } from '../../session/ceiling-level.ts';
 import { Session } from '../../session/session.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 import { handleKey } from '../keyboard.ts';
-
-const on = vi.hoisted(() => ({ edges: true }));
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<typeof import('../../flags.ts')>()),
-  // P5 (podhledy-strop) má vlastní testy, tady platí panel bez něj.
-  flag: (name: string) => name !== 'podhledy-strop' && (name !== 'podhledy-hrany' || on.edges),
-}));
 
 const P = 'navrh-podhledy P4';
 
@@ -71,16 +64,6 @@ describe(`${P}: hrany v půdorysu`, () => {
     expect(t.s.tool.overlay().strong).toHaveLength(1);
     t.key('Escape');
     expect([t.s.selection.edge, t.s.selection.of('ceilingIds')]).toEqual([null, [c.id]]);
-  });
-
-  it(`${P}: bez přepínače klik na hranu otevře úroveň pod kurzorem jako dřív`, () => {
-    on.edges = false;
-    const t = setup();
-    showCeiling(t.s, t.list()[0]!.id);
-    t.click({ x: 2300, y: 1850 });
-    on.edges = true;
-    expect(t.s.selection.edge).toBeNull();
-    expect(t.s.selection.level).not.toBeNull();
   });
 
   it(`${P}: klik do záclonového kaslíku otevře stěnu, Delete ho vrátí na zatmelení`, () => {

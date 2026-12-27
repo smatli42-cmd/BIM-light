@@ -15,7 +15,6 @@ import {
   type LevelSnap,
 } from '@bim-light/core';
 import { openLevel } from '../../../session/ceiling-level.ts';
-import { stropOn } from '../../../session/ceiling-flags.ts';
 import { drawingInFront } from '../../../session/ceiling-view.ts';
 import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
@@ -196,7 +195,7 @@ export function pickLevelTile(s: Session, ceilingId: Id, tile: LevelTile) {
   const { tool } = s;
   if (!(tool instanceof SelectTool)) return;
   const again = addingLevel(s) === tile;
-  if (stropOn()) drawingInFront(s);
+  drawingInFront(s);
   const next = () =>
     tile === 'outline' ? new LevelOutlineMode(s, ceilingId) : new LevelPlaceMode(s, ceilingId, tile);
   tool.setMode(again ? null : next());

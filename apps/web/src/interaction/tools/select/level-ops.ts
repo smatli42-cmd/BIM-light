@@ -22,7 +22,6 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { stropOn } from '../../../session/ceiling-flags.ts';
 import { openEdge } from '../../../session/ceiling-edge.ts';
 import { openLevel, openLevelPage, ownLevelPage } from '../../../session/ceiling-level.ts';
 import type { Session } from '../../../session/session.ts';
@@ -136,7 +135,7 @@ function inStrop(s: Session, p: Vec2, own: Id | null): Id | null {
 export function levelPress(s: Session, p: PointerInfo, under: () => readonly Id[]): LevelPress | null {
   if (p.button !== 0 || p.shift || s.screen.isolate) return null;
   const own = s.selection.sole('ceilingIds');
-  const id = stropOn() ? (inStrop(s, p.world, own) ?? own) : own;
+  const id = inStrop(s, p.world, own) ?? own;
   const solved = id ? solvedCeiling(s.model, id) : undefined;
   if (!id || !solved) return null;
   const levelId = levelAt(solved, p.world);

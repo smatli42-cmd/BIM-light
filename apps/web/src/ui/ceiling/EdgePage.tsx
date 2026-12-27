@@ -12,7 +12,6 @@ import {
   type EdgeRun,
 } from '@bim-light/core';
 import { openEdge, pickedRuns, plainEdge, setEdge, wholeType } from '../../session/ceiling-edge.ts';
-import { stropOn } from '../../session/ceiling-flags.ts';
 import type { EdgePick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
 import { Grid, Note, Section, Tabs, Tile } from '../cabinet-menu/parts.tsx';
@@ -159,7 +158,7 @@ export function EdgePage(p: P) {
           value={type.kind}
           on={(k) => void setEdge(s, pick, k)}
         />
-        {stropOn() && <BigSection s={s} solved={solved} runs={runs} type={type} />}
+        <BigSection s={s} solved={solved} runs={runs} type={type} />
         <Measures s={s} pick={pick} type={type} />
         <Section title="Platí pro">
           <Scope {...p} runs={runs} />

@@ -3,7 +3,6 @@
 import { orderedStyles, styleOfView } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
-import { stropOn } from '../session/ceiling-flags.ts';
 import type { Session } from '../session/session.ts';
 import { openInActive } from '../session/windows.ts';
 import { Input } from './kit/Input.tsx';
@@ -22,7 +21,7 @@ function KindSelect(p: { value: ViewKind; onPick: (v: ViewKind) => void }) {
       >
         <option value="plan">Půdorys</option>
         <option value="foundation">Půdorys základů</option>
-        {stropOn() && <option value="ceiling">Pohled na strop</option>}
+        <option value="ceiling">Pohled na strop</option>
       </select>
     </label>
   );

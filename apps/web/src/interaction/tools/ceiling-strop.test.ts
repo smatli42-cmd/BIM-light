@@ -8,7 +8,7 @@ import {
   solvedCeilings,
   type Vec2,
 } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
 import { choosePreset } from '../../session/ceiling-presets.ts';
 import { deleteCeilings } from '../../session/ceiling-state.ts';
@@ -26,11 +26,6 @@ import { at, attachPlan } from '../../testing/house-session.ts';
 import { open3D, view3d } from '../../view3d/state.ts';
 import { handleKey } from '../keyboard.ts';
 import { armedEdge, pickEdgeTile } from './select/edge-arm.ts';
-
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<typeof import('../../flags.ts')>()),
-  flag: (name: string) => name === 'podhledy-strop',
-}));
 
 const P = 'navrh-podhledy P5';
 const LIVING = { x: 5000, y: 1500 };

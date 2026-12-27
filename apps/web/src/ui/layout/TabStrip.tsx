@@ -5,7 +5,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { sameTab, tabKey, type ViewTab } from '../../session/tabs.ts';
-import { stropOn } from '../../session/ceiling-flags.ts';
 import { canStack, toggleTwoWindows } from '../../session/ceiling-view.ts';
 import { isStacked } from '../../session/windows.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
@@ -157,7 +156,7 @@ function rem(): number {
 
 /** Dvě okna (maketa podhledů): výkres nahoře, pod ním horní část řezu podhledem. */
 function TwoWindows({ s }: { s: Session }) {
-  if (!stropOn() || !canStack(s)) return null;
+  if (!canStack(s)) return null;
   return (
     <button
       type="button"

@@ -3,17 +3,10 @@
 import { buildSample, ceilingSummary, findSample, sequentialIds, solvedCeilings } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { showCeiling } from '../../session/ceiling-state.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
-
-const on = vi.hoisted(() => ({ edges: true }));
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<typeof import('../../flags.ts')>()),
-  // P5 (podhledy-strop) má vlastní testy, tady platí panel bez něj.
-  flag: (name: string) => name !== 'podhledy-strop' && (name !== 'podhledy-hrany' || on.edges),
-}));
 
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
@@ -67,20 +60,6 @@ describe(`${P}: stránka hrany`, () => {
     expect(p.text('ceiling-area')).toBe('34,56\u00a0m²');
   });
 
-  it(`${P}: bez přepínače jsou hrany jen údaj a úroveň nemá poloměr ani hranu dokola`, () => {
-    on.edges = false;
-    try {
-      const p = open('podhledy-urovne');
-      expect(p.rows('ceiling-edge').length).toBeGreaterThan(0);
-      expect(p.ids()).not.toContain('ceiling-wall-edge');
-      p.click(`ceiling-level-${must(p.one().ceiling.levels?.at(-1)).id}`);
-      expect(p.ids()).toContain('ceiling-level-width');
-      expect(p.ids().filter((i) => /radius|ceiling-kind/.test(i))).toEqual([]);
-    } finally {
-      on.edges = true;
-    }
-  });
-
   it(`${P}: tvar celé hranice dlaždicí, míra a LED pásek; každé je jeden krok Zpět`, () => {
     const p = open('podhledy-urovne');
     const row = p.rows('ceiling-edge').findIndex((r) => r.includes('Nad stolem'));
@@ -121,6 +100,7 @@ describe(`${P}: stránka hrany`, () => {
     expect(p.text('infobox-title')).toBe('Šikmé čelo');
     expect(p.value('ceiling-edge-angle')).toBe('45');
     p.click('ceiling-edge-close');
+    p.click('ceiling-tab-set');
     const rows = p.rows('ceiling-edge').filter((r) => r.includes('Nad stolem'));
     expect(rows).toHaveLength(2);
     // Řádek výjimky otevře rovnou svůj úsek.
@@ -180,6 +160,7 @@ describe(`${P}: stránka hrany`, () => {
     p.click('ceiling-edge-scope-one');
     p.click('ceiling-kind-sloped');
     p.click('ceiling-edge-close');
+    p.click('ceiling-tab-set');
     p.click('ceiling-edge', row());
     p.click('ceiling-edge-own');
     const kinds = p
