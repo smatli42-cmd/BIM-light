@@ -65,8 +65,10 @@ export async function pullShared(s: Session): Promise<void> {
   }
   try {
     s.clipboard = clipFromPackage(readClipPackage(shared.text), shared.stamp);
-  } catch {
-    // Nečitelná schránka (jiná verze, poškozená): zůstane vlastní.
+  } catch (e) {
+    // Nečitelná schránka (jiná verze, poškozená): zůstane vlastní, ale program to řekne.
+    const why = e instanceof Error ? e.message : String(e);
+    s.toast(`Výběr z jiné karty nejde vložit: ${why}${s.clipboard ? ' Vkládá se starší výběr.' : ''}`, 'bad');
   }
 }
 

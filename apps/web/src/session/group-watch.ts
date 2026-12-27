@@ -21,8 +21,12 @@ export function propagatedTypes(before: Model, after: Model): Id[] {
 export function watchGroups(s: Session): () => void {
   let prev = s.model;
   let depth = s.editor.history.length;
+  let seq = s.editor.mark().seq;
   return s.editor.subscribe((m) => {
-    const forward = s.editor.history.length > depth;
+    // Číslo kroku roste i po limitu historie, kdy délka zůstává stejná (04-5).
+    const now = s.editor.mark().seq;
+    const forward = now > seq || s.editor.history.length > depth;
+    seq = now;
     depth = s.editor.history.length;
     const before = prev;
     prev = m;

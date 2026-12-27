@@ -123,8 +123,8 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| DP-1 | nízký | A | Spáry dlaždic se přidávají k bodům přichycení panelu bez priority (`room-elevation/regions.ts` `jointSnaps`); při husté spáře vyhraje spára 2 mm od kurzoru před hranou otvoru 3 mm od něj. Dát spárám nižší prioritu (až po rozích, otvorech a hranách). |
-| DP-2 | nízký | A | `panel-parts.ts` `piece` po spojení kusů určí směr hranice z geometrie: šikmá čára s \|dx\| < 0,5 mm se tváří jako svislá (kurzor, snapy). Směr brát z čáry (`seg.dir`), ne z bodů. |
+| DP-1 | vyřešeno | A | ~~Spáry dlaždic se přidávají k bodům přichycení panelu bez priority (`room-elevation/regions.ts` `jointSnaps`); při husté spáře vyhraje spára 2 mm od kurzoru před hranou otvoru 3 mm od něj. Dát spárám nižší prioritu (až po rozích, otvorech a hranách).~~ 2026-12-27: Spára jen tam, kde v dosahu není hrana. |
+| DP-2 | vyřešeno | A | ~~`panel-parts.ts` `piece` po spojení kusů určí směr hranice z geometrie: šikmá čára s \|dx\| < 0,5 mm se tváří jako svislá (kurzor, snapy). Směr brát z čáry (`seg.dir`), ne z bodů.~~ 2026-12-27: Směr jde s čárou. |
 | DP-3 | nízký | A | Rozdělení stěny v místě, kde obrys místnosti nemá vrchol (řez uvnitř jedné hrany obrysu), přenese dělení líce jen na jednu část (`split-regions.ts` – `roomRuns` po řezu); zjištěno testem šikmé čáry při řezu ve 600 mm severní stěny koupelny. |
 
 ## Atyp A1 (kontrola rozdílu 2026-12-15)
@@ -141,10 +141,10 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | ED2b-1 | nízký | D | `draft.create` bez `pen` / `lineType` dá pero 1 a plnou čáru (Rozhodl Code 30); AI musí „Dle hladiny“ zadat výslovně `null`. Po schválení ed2b zvážit výchozí null. |
-| ED2b-2 | nízký | A | Náhled kreslené čáry v řezu a na papíře (`ui/section/section-draft.ts`, `ui/sheet/paper-overlay.ts`) má `annotationLayerId: ''` – ukazuje vzhled bez hladiny, ne ten, který čára po dokončení dostane. |
-| ED2b-3 | nízký | A | Barva hladiny i kresby se neověřuje na tvar `#rrggbb` (`commands/view/annotation-layers.ts`, `PROP_FIELDS.color`). |
-| ED2b-4 | nízký | B | Bez přepínače ed2b má starý výběr typu čáry volbu „Dle hladiny“ – nutná kvůli datům s `lineType: null`; zmizí se zapnutím ed2b. |
-| ED5-1 | nízký | B | Kóta poloměru samostatného oblouku v profilu, na který navazuje čára jen z jedné strany, změní jen poloměr – obrys se přeruší a hlásí ho až kontrola (`profile/drive.ts`, Rozhodl Code 54). |
+| ED2b-2 | vyřešeno | A | ~~Náhled kreslené čáry v řezu a na papíře (`ui/section/section-draft.ts`, `ui/sheet/paper-overlay.ts`) má `annotationLayerId: ''` – ukazuje vzhled bez hladiny, ne ten, který čára po dokončení dostane.~~ 2026-12-27: Náhled má hladinu i barvu výsledku (`tools/draft/preview-item.ts`). |
+| ED2b-3 | vyřešeno | A | ~~Barva hladiny i kresby se neověřuje na tvar `#rrggbb` (`commands/view/annotation-layers.ts`, `PROP_FIELDS.color`).~~ 2026-12-27: Schéma bere jen #rrggbb. |
+| ED2b-4 | vyřešeno | B | ~~Bez přepínače ed2b má starý výběr typu čáry volbu „Dle hladiny“ – nutná kvůli datům s `lineType: null`; zmizí se zapnutím ed2b.~~ 2026-12-27: Už neplatí: přepínač ed2b je pryč, volba patří do hotového panelu. |
+| ED5-1 | vyřešeno | B | ~~Kóta poloměru samostatného oblouku v profilu, na který navazuje čára jen z jedné strany, změní jen poloměr – obrys se přeruší a hlásí ho až kontrola (`profile/drive.ts`, Rozhodl Code 54).~~ 2026-12-27: Konec u čáry stojí, posune se volný konec. |
 
 ## Atyp A3b (kontrola rozdílu 2026-12-16)
 

@@ -49,15 +49,28 @@ export function reportBoundaryError(part: string, error: unknown) {
   }
 }
 
+/** Vrátí původní console.error (R1208-6); přebalil-li ho mezitím někdo jiný, nechá ho být. */
+let unwrap: () => void = () => undefined;
+
+function wrapConsole() {
+  unwrap();
+  const before = console.error;
+  const ours = (...args: unknown[]) => {
+    if (!quiet) recordLiveError('console', args);
+    before.apply(console, args);
+  };
+  console.error = ours;
+  unwrap = () => {
+    if (console.error === ours) console.error = before;
+    unwrap = () => undefined;
+  };
+}
+
 function install() {
   setBoundaryReporter(reportBoundaryError);
+  if (typeof window !== 'undefined') wrapConsole();
   if (installed || typeof window === 'undefined') return;
   installed = true;
-  const original = console.error.bind(console);
-  console.error = (...args: unknown[]) => {
-    if (!quiet) recordLiveError('console', args);
-    original(...args);
-  };
   window.addEventListener('error', (e) => recordLiveError('exception', [e.error ?? e.message]));
   window.addEventListener('unhandledrejection', (e) => recordLiveError('exception', [e.reason]));
 }
@@ -73,6 +86,7 @@ export function startLiveErrors() {
 /** Odpojení: dál se nezapisuje. */
 export function stopLiveErrors() {
   recording = false;
+  unwrap();
 }
 
 /** Chyby od připojení (nejnovější poslední) a kolik jich bylo celkem. */

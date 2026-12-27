@@ -60,8 +60,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 04-4 | nízký | B | Pouhé prohlížení zapisuje do modelu: otevření podlaží spustí `view.create`, přepnutí sady `view.setStyle` – kroky Zpět navíc (`session/sets.ts`). |
-| 04-5 | nízký | D | Hláška „Změněno ve všech N instancích“ pozná nový krok podle délky historie – po limitu 200 kroků zmizí (`session/group-watch.ts`). |
-| 04-6 | nízký | D | Po Zpět nebo smazání typu se opraví jen zapamatovaný typ stěny a desky, ostatní výchozí typy mohou mířit na neexistující typ (`session/slab-defaults.ts`). |
+| 04-5 | vyřešeno | D | ~~Hláška „Změněno ve všech N instancích“ pozná nový krok podle délky historie – po limitu 200 kroků zmizí (`session/group-watch.ts`).~~ 2026-12-27: Krok se pozná podle čísla, ne podle délky historie. |
+| 04-6 | vyřešeno | D | ~~Po Zpět nebo smazání typu se opraví jen zapamatovaný typ stěny a desky, ostatní výchozí typy mohou mířit na neexistující typ (`session/slab-defaults.ts`).~~ 2026-12-27: Už neplatí: všechny výchozí typy se před použitím ověřují (`session/*-defaults.ts`, `window-state.ts`). |
 
 ## Přesun, kopie, schránka
 
@@ -71,9 +71,9 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 07-5 | nízký | A | `boundsOf` volá `Math.min(...xs)` nad všemi body – nad ~100 000 hodnot spadne (`selection/box.ts`). *(podezření)* |
 | 07-6 | nízký | D | Přesun a kopie nemají testy pro otvor v desce, elektro, místnost a další druhy (`transform/*.test.ts`). *(podezření)* |
 | R1208-3 | nízký | C | Každé Ctrl+C (i Ctrl+D v témže projektu) synchronně balí výběr pro kopii mezi projekty (`clipboard.pack`: uzávěr přes kontrolu celistvosti, převod na text) – u velkého výběru zdrží stisk klávesy; šlo by balit až při přepnutí karty nebo na pozadí (`apps/web/src/interaction/keyboard.ts › copyKey`). *(kontrola kopie mezi projekty)* |
-| R1208-4 | nízký | D | Nečitelná sdílená schránka (jiná verze, poškozená) se při Ctrl+V tiše přeskočí a vloží se vlastní starší výběr bez hlášky (`clip-share.ts › pullShared`). *(kontrola kopie mezi projekty)* |
+| R1208-4 | vyřešeno | D | ~~Nečitelná sdílená schránka (jiná verze, poškozená) se při Ctrl+V tiše přeskočí a vloží se vlastní starší výběr bez hlášky (`clip-share.ts › pullShared`). *(kontrola kopie mezi projekty)*~~ 2026-12-27: Program napíše, že výběr z jiné karty nejde vložit. |
 | R1208-5 | ~~nízký~~ | D | **Opraveno 2026-12-23** (most při konci Claude Code zavře spojení i port): Most naživo: `LivePages.closeAll()` se nevolá – při konci mostu stránka pozná odpojení jen z ukončení procesu, ne řízeným zavřením (kód 1001); funguje, ale bez důvodu v hlášce (`packages/mcp/src/main.ts`). *(kontrola most naživo M1)* |
-| R1208-6 | nízký | D | Most naživo M2: obalení `console.error` pro `app_state › errors` zůstane po odpojení mostu natrvalo (zapisuje se jen během připojení, funguje); šlo by vracet původní funkci při odpojení (`apps/web/src/ai/live/live-errors.ts › install`). *(kontrola most naživo M2)* |
+| R1208-6 | vyřešeno | D | ~~Most naživo M2: obalení `console.error` pro `app_state › errors` zůstane po odpojení mostu natrvalo (zapisuje se jen během připojení, funguje); šlo by vracet původní funkci při odpojení (`apps/web/src/ai/live/live-errors.ts › install`). *(kontrola most naživo M2)*~~ 2026-12-27: Odpojení vrátí původní `console.error`. |
 | K7-2 ([stav](STAV-schranka-koty.md)) | nízký | A | Seříznutí trámu střechou se při kopii na jiné podlaží zruší. |
 
 ## Skupiny
@@ -154,7 +154,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 27-4 | nízký | A | Výjimky povrchů pro stěnu zůstávají v místnosti i po smazání stěny (`covering/types.ts`, `rules/delete.ts`). |
 | R1207-11 | nízký | D | Chybí testy posunu počátku na stropu (`flipV` v `room-elevation/origins.ts › toPlane`), u stěny navázané přes roh s `at` a nástroje `tileOrigin` v půdorysu mimo e2e. *(kontrola kroku B)* |
 | R1207-12 | vyřešeno | C | ~~Najetí myší ve výkresu obkladu volá `elevationRegions` bez paměti.~~ Dělení ploch D1 (2026-12-08): díly a hranice z rozvržení v paměti po panelu a místnosti (`room-elevation/panel-parts.ts › panelLayout`), panely v paměti po modelu. |
-| R1207-13 | nízký | A | `originUnder` vybírá část líce podle obálky, ne podle obrysu (`room-elevation/origins.ts`); u části ve tvaru L kolem plochy může klik „Posunout počátek“ trefit jinou část, než pod kterou je. *(doplnění 2)* |
+| R1207-13 | vyřešeno | A | ~~`originUnder` vybírá část líce podle obálky, ne podle obrysu (`room-elevation/origins.ts`); u části ve tvaru L kolem plochy může klik „Posunout počátek“ trefit jinou část, než pod kterou je. *(doplnění 2)*~~ 2026-12-27: Rozhoduje obrys části, obálka jen mezi částmi. |
 | R1207-14 | nízký | A | Po `wall.split` obrys místnosti v místě řezu nemá vrchol, takže celý líc (zóny, plochy, spárořez) dál patří jedné části (`covering/faces.ts › classify`); plochy se proto přesouvají jen tam, kde líc opravdu leží (`covering/split-regions.ts`). *(kontrola kroku C)* |
 | R1208-2 | nízký | A | Jádrová omítka se pozná podle kategorie Omítky; vrstva skladby z materiálu kategorie Povrchové úpravy (např. stará „Omítka“ z knihovny úprav po migraci 77 → 78 použitá ve stěně) se nepozná (`covering/finish-check.ts › isPlasterLayer`). *(kontrola skladba × úprava)* |
 | R1208-7 | nízký | A | Přečíslování hranic zón pro dělení ploch páruje podle výšek jen při změně počtu zón; zápis zón se stejným počtem, který jednu hranici smaže a jinou přidá (`covering.setZones`), nechá odkazy čar `zone:i` na pořadí – čára se naváže na jinou hranici (`division/zone-remap.ts › boundaryMap`). *(kontrola dělení ploch D1)* |
@@ -214,7 +214,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 38-2 | nízký | A | Barva 2D čáry a šrafy je ve schématu jen „řetězec“ (jako 13-2) (`commands/draft/draft.ts`). |
+| 38-2 | vyřešeno | A | ~~Barva 2D čáry a šrafy je ve schématu jen „řetězec“ (jako 13-2) (`commands/draft/draft.ts`).~~ 2026-12-27: Schéma bere jen #rrggbb. |
 
 ## Elektro
 
