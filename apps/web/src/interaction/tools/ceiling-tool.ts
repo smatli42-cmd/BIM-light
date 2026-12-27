@@ -1,12 +1,42 @@
 // Nástroj Podhled (docs/navrh-podhledy.md 5, P1): klik do místnosti založí podhled přes celou její plochu, nebo se
 // nakreslí vlastní obrys. Hotový podhled se vybere a panel ukáže jeho nastavení; klik do místnosti, která podhled už
 // má, ho jen vybere.
-import { allRoomGeometry, ceilingsOver, roomsAt, type Id } from '@bim-light/core';
+import { allRoomGeometry, ceilingsOver, roomsAt, workingViewOf, type Id } from '@bim-light/core';
 import { ceilingDefaults, ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
+import { stropOn } from '../../session/ceiling-flags.ts';
+import { presetParams } from '../../session/ceiling-presets.ts';
+import { setCeilingTab } from '../../session/ceiling-tab.ts';
+import { openCeilingView, showTwoWindows } from '../../session/ceiling-view.ts';
+import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool } from '../types.ts';
 import { CeilingOutline, type OutlineRing } from './ceiling-outline.ts';
 import type { Segment } from './wall-segment.ts';
+
+const created = (s: Session, at: Record<string, unknown>): Id | undefined => {
+  const r = s.run('ceiling.create', { ...at, ...ceilingParams(s) });
+  return r.ok ? r.created[0] : undefined;
+};
+
+/** Nový podhled podle předlohy a hned pohled na strop s řezem pod ním (maketa); všechno je jeden krok Zpět. */
+function createShown(s: Session, at: Record<string, unknown>, own: boolean) {
+  oneStep(s, 'Podhled', () => {
+    const id = created(s, { ...at, ...presetParams(s) });
+    if (!id) return;
+    showCeiling(s, id);
+    openCeilingView(s);
+    showTwoWindows(s);
+    setCeilingTab(s, 'add');
+    s.toast(
+      own
+        ? 'Podhled s vlastním obrysem je hotový. Teď můžete přidat úrovně.'
+        : 'Podhled je v celé místnosti. Přidejte úroveň nebo hranu.',
+    );
+  });
+}
+
+/** Místnosti se hledají v půdorysu podlaží: pohled na strop je sám nevybírá. */
+const roomView = (s: Session) => (stropOn() && workingViewOf(s.model, s.storeyId)) || s.view;
 
 export class CeilingTool implements Tool {
   readonly id = 'ceiling';
@@ -26,7 +56,7 @@ export class CeilingTool implements Tool {
   hint = (): string => this.own?.hint() ?? 'Klikněte do místnosti, podhled vyplní její obrys.';
 
   move(p: PointerInfo) {
-    const over = roomsAt(this.s.model, this.s.view, p.world)[0] ?? null;
+    const over = roomsAt(this.s.model, roomView(this.s), p.world)[0] ?? null;
     const d = ceilingDefaults(this.s);
     if (d.over !== over) {
       d.over = over;
@@ -51,11 +81,12 @@ export class CeilingTool implements Tool {
   private create(place: { roomId: Id } | OutlineRing) {
     const own = 'points' in place;
     const at = own ? { ...place, storeyId: this.s.storeyId, status: this.s.options.newStatus } : place;
-    const r = this.s.run('ceiling.create', { ...at, ...ceilingParams(this.s) });
-    const id = r.ok ? r.created[0] : undefined;
+    const { s } = this;
+    if (stropOn()) return createShown(s, at, own);
+    const id = created(s, at);
     if (!id) return;
-    showCeiling(this.s, id);
-    this.s.toast(own ? 'Podhled s vlastním obrysem je hotový.' : 'Podhled je v celé místnosti.');
+    showCeiling(s, id);
+    s.toast(own ? 'Podhled s vlastním obrysem je hotový.' : 'Podhled je v celé místnosti.');
   }
 
   up = (p: PointerInfo) => this.own?.up(p);

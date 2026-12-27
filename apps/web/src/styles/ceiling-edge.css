@@ -31,3 +31,41 @@
 .cl-druh {
   margin-bottom: 0.6rem;
 }
+
+/* Velký řez hranou s kótami (maketa: rezok). Tloušťky čar jsou na obrazovce stálé. */
+.cl-rez {
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.cl-rez > svg {
+  display: block;
+  width: 100%;
+  height: 15rem;
+}
+.cl-rez > svg path {
+  vector-effect: non-scaling-stroke;
+}
+.cl-rez .r-beton {
+  fill: color-mix(in srgb, var(--ink) 22%, var(--field));
+  stroke: none;
+}
+.cl-rez .r-deska {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--field));
+  stroke: var(--dk);
+  stroke-width: 0.8;
+}
+.cl-rez .k-c {
+  fill: none;
+  stroke: var(--ds);
+  stroke-width: 0.9;
+}
+.cl-rez .k-t {
+  fill: var(--ink);
+}
+
+/* Karty Přidat | Nastavit pod záhlavím. */
+.cl-karty {
+  margin: 0 1.1rem 0.8rem;
+}

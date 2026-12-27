@@ -16,7 +16,7 @@ import type { Session } from '../../../session/session.ts';
 import type { Overlay } from '../../types.ts';
 
 /** Jak daleko od čáry klik hranu ještě chytí (px, maketa 13 px široký pruh). */
-const REACH = 6.5;
+export const REACH = 6.5;
 
 /** Hrana nebo ukončení u stěny pod bodem. */
 export function edgeAt(s: Session, solved: CeilingSolved, p: Vec2): EdgePick | null {

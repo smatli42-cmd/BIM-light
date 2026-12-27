@@ -12,7 +12,7 @@ patří k místnosti. Vyplní její obrys, jde s jejími stěnami a místnost po
 Vyzkoušej si to v [bytě před podhledem](ukazka:podhledy), hotový stav s řezem je v ukázce
 [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).
 Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka:podhledy-hrany), kulaté rohy
-[zaoblený ostrůvek](ukazka:podhledy-ostruvek).
+[zaoblený ostrůvek](ukazka:podhledy-ostruvek), výkres stropu [pohled na strop](ukazka:podhledy-strop).
 
 ## Založit podhled
 
@@ -23,6 +23,33 @@ Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka
 4. Klikni do místnosti. Podhled vyplní její obrys a panel ukáže jeho nastavení. Jedno Zpět ho odebere.
 
 Klik do místnosti, která už podhled má, ho jen vybere.
+
+## Předlohy, karty Přidat a Nastavit, Dvě okna
+
+Tahle část je zatím za přepínačem `?flags=podhledy-strop`.
+
+**Předloha** je hotový podhled na jeden klik: *Rovný*, *Pás s LED*, *Zvýšený střed*, *Nad linkou* a *Ostrůvek*. Vyber obrázek
+v části **Jak má vypadat** a klikni do místnosti. Otevře se **pohled na strop** a pod ním řez podhledem.
+
+Panel má dvě karty:
+
+- **Přidat**: úrovně, tvary hran a ukončení u stěny. Klikni na obrázek tvaru a pak ve výkresu na čáru mezi výškami, nebo ke
+  stěně. Další klik na obrázek nebo **Esc** to zruší. U otevřené úrovně platí tvar hned pro celou hranu dokola.
+- **Nastavit**: výšky, míry, skladba a výměry toho, co máš vybrané.
+
+Na stránce hrany je velký řez s kótami, mění se s mírami. **Uložit jako předlohu** na kartě *Nastavit* přidá podhled mezi
+obrázky u nového podhledu. Předloha se pamatuje v tomto prohlížeči; vybranou smaže *Smazat předlohu*.
+
+Tlačítko **Dvě okna** nad výkresem ukáže nahoře výkres a dole horní část řezu, druhý klik se vrátí k jednomu oknu. Když
+podhledem žádný řez nevede, založí se. Dělítko mezi okny jde táhnout.
+
+## Pohled na strop
+
+S prvním podhledem na podlaží vznikne pohled **Podhledy** a název podlaží (v *Obsahu* mezi pohledy). Strop ukazuje ve stejné
+orientaci jako půdorys. Tmavší plocha je níž, v rámečku je výška a při víc skladbách i jejich značka. Kreslí se čela, krčky
+kaslíků, LED pásky, záclony a rastr kazet; nábytek v něm není. Do úzké úrovně se rámeček nevejde a vynechá se.
+
+Se zapnutým přepínačem v něm jeden klik do plochy otevře úroveň a klik na čáru hranu.
 
 ## Vlastní obrys
 

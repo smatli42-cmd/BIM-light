@@ -6,6 +6,7 @@ import type { Cabinet, CustomTemplate } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
 import { activeSection } from '../../interaction/section/surface.ts';
 import { activeSite } from '../../interaction/site/surface.ts';
+import { clearHeightStatus } from '../../session/ceiling-view.ts';
 import { fieldHint } from '../../session/field-hint.ts';
 import { groupHint } from '../../session/group-inner.ts';
 import { shownView, windowSheet } from '../../session/section-windows.ts';
@@ -83,6 +84,7 @@ function Status({ s }: { s: Session }) {
       (activeSite(s)?.tool ?? activeSection(s)?.tool ?? s.tool).hint());
   // Najetí na pole panelu vlastností: název pole a co dělá (maketa panelu trámů, pravidlo 12).
   const field = fieldHint(s);
+  const clear = clearHeightStatus(s);
   return (
     <>
       <span class="hint" data-testid="hint" data-flex title={field ? field.join(' – ') : hint}>
@@ -94,6 +96,11 @@ function Status({ s }: { s: Session }) {
           hint
         )}
       </span>
+      {clear && (
+        <span class="muted status-info" data-fixed data-testid="status-clear-height">
+          {clear}
+        </span>
+      )}
       <span class="muted status-info" data-fixed>
         {terrainUnderMouse(s, w) ?? `X ${Math.round(w.x)} Y ${Math.round(w.y)}`} · výběr{' '}
         {activeSite(s) ? sitePicks(s) : s.selection.ids().length + (terrainSelected(s) ? 1 : 0)}

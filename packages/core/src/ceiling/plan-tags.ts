@@ -1,5 +1,6 @@
 // Rámeček s výškou úrovně v pohledu na strop (návrh podhledů kap. 5, maketa): místo pro něj v ploše úrovně. Pás ho má
-// v horním pravém rameni, ostrůvek u horního okraje, sníženina u spodního, základní úroveň v horní třetině.
+// v horním pravém rameni, ostrůvek u horního okraje, sníženina u spodního, základní úroveň vpravo dole. Prostředkem
+// vede řez podhledem, proto rámečky nejsou v ose.
 import type { PlanePolygon } from '../covering/polygon.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
 import { insidePolys, ringsOf } from './segments.ts';
@@ -7,11 +8,11 @@ import type { CeilingLevelKind } from './types.ts';
 
 /** Kde v opsaném obdélníku úrovně se místo hledá (0–1 zleva a shora). */
 const WANTED: Readonly<Record<CeilingLevelKind | 'base', Vec2>> = {
-  base: { x: 0.5, y: 0.28 },
+  base: { x: 0.7, y: 0.7 },
   band: { x: 0.75, y: 0 },
-  island: { x: 0.5, y: 0.22 },
-  drop: { x: 0.5, y: 0.88 },
-  raise: { x: 0.5, y: 0.88 },
+  island: { x: 0.28, y: 0.22 },
+  drop: { x: 0.28, y: 0.88 },
+  raise: { x: 0.28, y: 0.88 },
 };
 /** Nejvíc zkoušených míst na šířku a výšku. */
 const STEPS = 48;

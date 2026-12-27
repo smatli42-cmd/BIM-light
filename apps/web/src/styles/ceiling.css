@@ -1,6 +1,7 @@
 /* Panel podhledu podle schválené makety (docs/navrh-podhledy/style.css, 1 rem = 12 px). Kostru, dlaždice a pole
    má společné s panelem nábytku (cabinet-menu*.css, cabinet-fields.css), tady je jen to, co podhled přidává. */
 .cl-pic {
+  --ds: color-mix(in srgb, var(--ink) 46%, var(--field));
   --m1: color-mix(in srgb, var(--ink) 4%, var(--field));
   --m2: color-mix(in srgb, var(--ink) 11%, var(--field));
   --dk: color-mix(in srgb, var(--ink) 82%, var(--field));
@@ -14,6 +15,9 @@
 .cl-pic .t-ct {
   fill: color-mix(in srgb, var(--ink) 40%, var(--paper));
 }
+.cl-pic .t-cs {
+  fill: color-mix(in srgb, var(--led-light) 55%, var(--paper));
+}
 .cl-pic .u-a {
   fill: color-mix(in srgb, var(--accent) 3%, var(--paper));
 }
@@ -21,7 +25,7 @@
   stroke: var(--ds);
   stroke-width: 0.8;
 }
-.cl-pic .tn:not(.t-u, .t-c, .t-ct) {
+.cl-pic .tn:not(.t-u, .t-c, .t-ct, .t-cs) {
   fill: none;
 }
 .cl-pic .d-zav {

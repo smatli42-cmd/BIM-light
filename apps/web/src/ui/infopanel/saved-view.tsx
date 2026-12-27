@@ -12,6 +12,7 @@ import { Group, Row } from './parts.tsx';
 function sourceName(s: Session, v: View): string {
   if (v.kind === 'site') return 'Situace';
   const storey = s.model.storeys[v.storeyId]?.name ?? '';
+  if (v.kind === 'ceiling') return `Pohled na strop ${storey}`;
   return v.kind === 'foundation' ? `Půdorys základů pod ${storey}` : `Půdorys ${storey}`;
 }
 

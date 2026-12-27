@@ -2,6 +2,7 @@
 // Pamatují se v prohlížeči (pohodlí jednoho uživatele, ne data projektu) a platí přes proměnné CSS.
 // Šířka je v px při původní velikosti rozhraní; v CSS jde v rem, takže roste s velikostí rozhraní.
 // Čtení a zápis jen přes platform/stored.ts (základ 35a: verze a kontrola tvaru).
+import { STACK_SPLIT } from '../session/screen.ts';
 import { finiteNumber, plainObject, readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 
 export type PanelName = 'infobox' | 'content' | 'cabinet';
@@ -79,7 +80,21 @@ export function setWindowSplit(r: number) {
   writeStored(SPLIT_STORED, v);
 }
 
+/** Podíl horního okna, když jsou okna pod sebou (Dvě okna podhledu). */
+export const STACK_STORED: StoredSpec<number> = {
+  ...SPLIT_STORED,
+  key: 'bim-light.windows-stack',
+  fallback: () => STACK_SPLIT,
+};
+
+export function setStackSplit(r: number) {
+  const v = clampSplit(r);
+  document.documentElement.style.setProperty('--win-stack', `${v * 100}%`);
+  writeStored(STACK_STORED, v);
+}
+
 export function applyWindowSplit() {
+  document.documentElement.style.setProperty('--win-stack', `${readStored(STACK_STORED) * 100}%`);
   const v = readStored(SPLIT_STORED);
   document.documentElement.style.setProperty('--win-split', `${v * 100}%`);
 }

@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { roomInfo } from '../room/index.ts';
 import { buildSample } from './build.ts';
 import { CEILING_EDGES, CEILING_ISLAND } from './scenes-podhledy-hrany.ts';
+import { CEILING_VIEW } from './scenes-podhledy-strop.ts';
 import { CEILING_BARE, CEILING_LEVELS, CEILINGS } from './scenes-podhledy.ts';
 
 const rooms = (m: Model) =>
@@ -63,6 +64,25 @@ describe('navrh-podhledy P1, P2: ukázky', () => {
     const curtain = sum.wallEdges.filter((e) => e.type.kind === 'curtain');
     expect(curtain.map((e) => [e.facing, e.windows, Math.round(e.length)])).toEqual([['jižní', true, 7200]]);
     expect(sum.issues.map((i) => i.message)).toEqual([]);
+  });
+
+  it('navrh-podhledy P5: obývák z předlohy má tytéž míry jako ručně stavěný a pohled na strop vznikl sám', () => {
+    const m = buildSample(CEILING_VIEW, sequentialIds());
+    const living = solvedCeilings(m)
+      .map((s) => ceilingSummary(m, s))
+      .find((x) => x.levels.length > 1)!;
+    expect(living.levels.map((l) => Number((l.area / 1e6).toFixed(2)))).toEqual([18.84, 8.7, 5.4, 1.62]);
+    expect(living.ledLength / 1000).toBeCloseTo(21.3, 2);
+    expect(
+      Object.values(m.views)
+        .filter((v) => v.kind === 'ceiling')
+        .map((v) => v.name),
+    ).toEqual(['Podhledy 1.NP']);
+    expect(
+      solvedCeilings(m)
+        .flatMap((s) => ceilingIssues(m, s))
+        .map((i) => i.message),
+    ).toEqual([]);
   });
 
   it('navrh-podhledy P4: ostrůvek z náčrtu visí pod podhledem i pod holým stropem, bez hlášek', () => {

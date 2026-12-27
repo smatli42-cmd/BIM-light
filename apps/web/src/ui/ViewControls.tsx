@@ -3,13 +3,14 @@
 import { orderedStyles, styleOfView } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { ScaleSelect } from './ScaleSelect.tsx';
+import { stropOn } from '../session/ceiling-flags.ts';
 import type { Session } from '../session/session.ts';
 import { openInActive } from '../session/windows.ts';
 import { Input } from './kit/Input.tsx';
 
-type ViewKind = 'plan' | 'foundation';
+type ViewKind = 'plan' | 'foundation' | 'ceiling';
 
-/** Druh nového pohledu: půdorys podlaží, nebo půdorys základů pod ním. */
+/** Druh nového pohledu: půdorys podlaží, půdorys základů pod ním, nebo pohled na strop. */
 function KindSelect(p: { value: ViewKind; onPick: (v: ViewKind) => void }) {
   return (
     <label>
@@ -21,6 +22,7 @@ function KindSelect(p: { value: ViewKind; onPick: (v: ViewKind) => void }) {
       >
         <option value="plan">Půdorys</option>
         <option value="foundation">Půdorys základů</option>
+        {stropOn() && <option value="ceiling">Pohled na strop</option>}
       </select>
     </label>
   );
@@ -34,7 +36,7 @@ export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
   const [scale, setScale] = useState(s.model.display.styles[s.view.styleId]?.defaultScale ?? 100);
   const [kind, setKind] = useState<ViewKind>('plan');
   const create = () => {
-    const r = s.run('view.create', { storeyId, styleId, scale, ...(kind === 'foundation' && { kind }) });
+    const r = s.run('view.create', { storeyId, styleId, scale, ...(kind !== 'plan' && { kind }) });
     if (r.ok && r.created[0]) openInActive(s, r.created[0]);
     onDone();
   };

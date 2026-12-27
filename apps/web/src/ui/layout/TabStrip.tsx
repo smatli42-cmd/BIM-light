@@ -5,6 +5,9 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { sameTab, tabKey, type ViewTab } from '../../session/tabs.ts';
+import { stropOn } from '../../session/ceiling-flags.ts';
+import { canStack, toggleTwoWindows } from '../../session/ceiling-view.ts';
+import { isStacked } from '../../session/windows.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { shownView, windowSection } from '../../session/section-windows.ts';
 import { Icon, IconButton } from '../icons/Icon.tsx';
@@ -152,6 +155,23 @@ function rem(): number {
   return parseFloat(getComputedStyle(document.documentElement).fontSize) || 12;
 }
 
+/** Dvě okna (maketa podhledů): výkres nahoře, pod ním horní část řezu podhledem. */
+function TwoWindows({ s }: { s: Session }) {
+  if (!stropOn() || !canStack(s)) return null;
+  return (
+    <button
+      type="button"
+      class="btn lt-two"
+      data-testid="two-windows"
+      aria-pressed={isStacked(s)}
+      title="Výkres nahoře, pod ním horní část řezu podhledem"
+      onClick={() => toggleTwoWindows(s)}
+    >
+      Dvě okna
+    </button>
+  );
+}
+
 export function TabStrip({ s }: { s: Session }) {
   useSession(s);
   const area = useRef<HTMLDivElement>(null);
@@ -192,6 +212,7 @@ export function TabStrip({ s }: { s: Session }) {
           </>
         ))}
       </div>
+      <TwoWindows s={s} />
       <AllTabs s={s} groups={groups} hidden={hidden} />
       <IconButton
         icon="view-new"

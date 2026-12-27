@@ -1,5 +1,5 @@
 // Vybraný podhled podle makety (docs/navrh-podhledy, stav #nastaveni): kontroly, úrovně, hrany, skladba, rošt, místnost
-// a výměry; stránku jedné úrovně dává Levels.tsx, stránku hrany EdgePage.tsx. Všechno čte souhrn z jádra (ceilingSummary).
+// a výměry, na kartě Přidat dlaždice (AddTab.tsx); stránku jedné úrovně dává Levels.tsx, stránku hrany EdgePage.tsx. Všechno čte souhrn z jádra (ceilingSummary).
 import {
   ceilingSummary,
   type Ceiling,
@@ -8,9 +8,13 @@ import {
   type CeilingType,
 } from '@bim-light/core';
 import { edgesOn, openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
+import { stropOn } from '../../session/ceiling-flags.ts';
 import { openLevelOf } from '../../session/ceiling-level.ts';
+import { savePreset } from '../../session/ceiling-presets.ts';
+import { ceilingTab } from '../../session/ceiling-tab.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Section } from '../cabinet-menu/parts.tsx';
+import { AddToWhole, TabBar } from './AddTab.tsx';
 import { dec, m2, metres, mm, TypeTiles } from './fields.tsx';
 import { GridFields } from './GridFields.tsx';
 import { EdgePage } from './EdgePage.tsx';
@@ -89,6 +93,58 @@ function RoomTable({ s, c, sum, ...p }: Q) {
   );
 }
 
+const Amounts = ({ sum }: Q) => (
+  <Section title="Výměry">
+    <table class="vym">
+      <tbody>
+        <tr>
+          <td>Podhled</td>
+          <td data-testid="ceiling-area">{m2(sum.area)}</td>
+        </tr>
+        {sum.faceArea > 0 && (
+          <tr>
+            <td>{edgesOn() ? 'Čela a kaslíky' : 'Čela'}</td>
+            <td data-testid="ceiling-face-area">{m2(sum.faceArea)}</td>
+          </tr>
+        )}
+        {sum.ledLength > 0 && (
+          <tr>
+            <td>LED pásek</td>
+            <td data-testid="ceiling-led">{metres(sum.ledLength)}</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </Section>
+);
+
+/** Karta Nastavit celého podhledu (bez pohledu na strop celý panel i s dlaždicemi úrovní). */
+const SetWhole = (q: Q) => (
+  <div class="cm-in" data-testid="ceiling-whole">
+    <Issues {...q} />
+    <LevelRows {...q} />
+    {!stropOn() && <AddLevel {...q} title="Přidat úroveň" />}
+    <Edges {...q} />
+    <WallEdges {...q} />
+    <TypeTiles
+      s={q.s}
+      title="Skladba celého podhledu"
+      value={q.type.id}
+      on={(t) => update(q.s, q.c, { typeId: t.ref })}
+    />
+    <GridFields s={q.s} type={q.type} />
+    <RoomTable {...q} />
+    <Amounts {...q} />
+    {stropOn() && (
+      <div class="cm-tlac">
+        <Act testid="ceiling-save-preset" run={() => savePreset(q.s, q.solved)}>
+          Uložit jako předlohu
+        </Act>
+      </div>
+    )}
+  </div>
+);
+
 const Whole = (q: Q) => (
   <>
     <header class="cm-hd">
@@ -98,43 +154,8 @@ const Whole = (q: Q) => (
         <p data-testid="ceiling-place">{place(q)}</p>
       </div>
     </header>
-    <div class="cm-in" data-testid="ceiling-whole">
-      <Issues {...q} />
-      <LevelRows {...q} />
-      <AddLevel {...q} />
-      <Edges {...q} />
-      <WallEdges {...q} />
-      <TypeTiles
-        s={q.s}
-        title="Skladba celého podhledu"
-        value={q.type.id}
-        on={(t) => update(q.s, q.c, { typeId: t.ref })}
-      />
-      <GridFields s={q.s} type={q.type} />
-      <RoomTable {...q} />
-      <Section title="Výměry">
-        <table class="vym">
-          <tbody>
-            <tr>
-              <td>Podhled</td>
-              <td data-testid="ceiling-area">{m2(q.sum.area)}</td>
-            </tr>
-            {q.sum.faceArea > 0 && (
-              <tr>
-                <td>{edgesOn() ? 'Čela a kaslíky' : 'Čela'}</td>
-                <td data-testid="ceiling-face-area">{m2(q.sum.faceArea)}</td>
-              </tr>
-            )}
-            {q.sum.ledLength > 0 && (
-              <tr>
-                <td>LED pásek</td>
-                <td data-testid="ceiling-led">{metres(q.sum.ledLength)}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </Section>
-    </div>
+    {stropOn() && <TabBar s={q.s} />}
+    {stropOn() && ceilingTab(q.s) === 'add' ? <AddToWhole {...q} /> : <SetWhole {...q} />}
   </>
 );
 

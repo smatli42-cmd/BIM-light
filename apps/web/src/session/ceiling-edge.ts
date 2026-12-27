@@ -16,16 +16,16 @@ import {
   type Id,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
+import { setCeilingTab } from './ceiling-tab.ts';
 import type { EdgePick } from './selection.ts';
 import type { Session } from './session.ts';
 
-/** Tvary hran jdou nastavit (P4 za přepínačem; jediné místo, kde se na něj program ptá). */
-export const edgesOn = (): boolean => flag('podhledy-hrany');
+export { edgesOn } from './ceiling-flags.ts';
 
 export function openEdge(s: Session, pick: EdgePick | null) {
   s.selection.edge = pick;
-  s.changed();
+  if (pick) s.changed();
+  else setCeilingTab(s, 'add');
 }
 
 /** Otevřená hrana jediného vybraného podhledu; null i když hrana mezitím zmizela (Zpět, srovnané výšky). */

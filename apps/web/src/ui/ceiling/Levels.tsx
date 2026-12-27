@@ -16,9 +16,12 @@ import {
 import { addingLevel, pickLevelTile, type LevelTile } from '../../interaction/tools/select/level-add.ts';
 import { edgesOn } from '../../session/ceiling-edge.ts';
 import { deleteLevel, openLevel } from '../../session/ceiling-level.ts';
+import { stropOn } from '../../session/ceiling-flags.ts';
+import { ceilingTab } from '../../session/ceiling-tab.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { Act, Glyph, Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
+import { TabBar } from './AddTab.tsx';
 import { KindTiles } from './EdgePage.tsx';
 import { HeadAct, HeightFields, m2, TypeTiles } from './fields.tsx';
 import { LevelPic } from './pics.tsx';
@@ -62,8 +65,8 @@ const TILES: readonly (readonly [LevelTile, string, string])[] = [
 ];
 
 /** Přidat úroveň: pás hned, ostatní klikem nebo tahem v půdorysu. */
-export const AddLevel = ({ s, c }: Q) => (
-  <Section title="Přidat úroveň">
+export const AddLevel = ({ s, c, title }: Q & { title: string }) => (
+  <Section title={title}>
     <Grid>
       {TILES.map(([tile, name, note]) => (
         <Tile
@@ -175,12 +178,36 @@ function Around({ s, c, sum, l }: L) {
   );
 }
 
+/** Karta Přidat u otevřené úrovně: tvar celé hrany kolem ní a další úroveň. */
+const AddToLevel = (p: L) => (
+  <div class="cm-in" data-testid="ceiling-level-add">
+    <Around {...p} />
+    <AddLevel {...p} title="Další úroveň" />
+  </div>
+);
+
+/** Karta Nastavit: míry, poloha a skladba úrovně. */
+const SetLevel = (p: L) => {
+  const { s, l, set } = p;
+  return (
+    <div class="cm-in" data-testid="ceiling-level-page">
+      <HeightFields clear={l.clearHeight} drop={l.drop} of={l.id} on={(h) => set(heightParams(h))} />
+      <Size {...p} />
+      <Radius {...p} />
+      <Around {...p} />
+      <TypeTiles s={s} title="Skladba" value={l.type.id} on={(t) => set({ typeId: t.ref })} />
+      <Note>{`Plocha ${m2(l.area)}.`}</Note>
+    </div>
+  );
+};
+
 /** Stránka jedné úrovně; základní má jen výšku a skladbu. */
 export function LevelPage({ s, c, sum, levelId }: Q & { levelId: string }) {
   const l = sum.levels.find((x) => x.id === levelId);
   if (!l) return null;
   const page = { ceilingId: c.id, levelId };
   const set = (p: Record<string, unknown>) => void s.run('ceiling.updateLevel', { ...page, ...p });
+  const q = { s, c, sum, l, set };
   return (
     <>
       <header class="cm-hd">
@@ -199,14 +226,8 @@ export function LevelPage({ s, c, sum, levelId }: Q & { levelId: string }) {
           />
         </div>
       </header>
-      <div class="cm-in" data-testid="ceiling-level-page">
-        <HeightFields clear={l.clearHeight} drop={l.drop} of={l.id} on={(h) => set(heightParams(h))} />
-        <Size s={s} c={c} sum={sum} l={l} set={set} />
-        <Radius s={s} c={c} sum={sum} l={l} set={set} />
-        <Around s={s} c={c} sum={sum} l={l} set={set} />
-        <TypeTiles s={s} title="Skladba" value={l.type.id} on={(t) => set({ typeId: t.ref })} />
-        <Note>{`Plocha ${m2(l.area)}.`}</Note>
-      </div>
+      {stropOn() && <TabBar s={s} />}
+      {stropOn() && ceilingTab(s) === 'add' ? <AddToLevel {...q} /> : <SetLevel {...q} />}
     </>
   );
 }
