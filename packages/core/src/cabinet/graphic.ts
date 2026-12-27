@@ -38,10 +38,11 @@ export const graphicSides = (b: Pick<Board, 'orientation'>): readonly Upholstery
   ...UPHOLSTERY_SIDES.filter((s) => !sidesOf(b).includes(s)),
 ];
 
-/** Výchozí plocha: police a deska nahoře, čelo a záda zepředu, bok zvenku. */
+/** Výchozí plocha: police a deska nahoře, čelo a záda zepředu, bok zvenku, čelní deska vzadu (pult) k návštěvníkovi. */
 export function outerGraphicSide(c: Cabinet, b: Board): UpholsterySide {
-  if (b.orientation !== 'side') return sidesOf(b)[0] as UpholsterySide;
   const [k, all] = [boardBox(b), cabinetBox(c)];
+  if (b.orientation === 'front' && b.role !== 'back' && k.y + k.dy / 2 > all.y + all.dy / 2) return 'back';
+  if (b.orientation !== 'side') return sidesOf(b)[0] as UpholsterySide;
   return k.x + k.dx / 2 >= all.x + all.dx / 2 ? 'right' : 'left';
 }
 
@@ -133,12 +134,12 @@ export function atFromCentre(
     x: near(c.x - f.w / 2)
       ? { from: 'center', mm: 0 }
       : near(right) || (was?.x.from === 'right' && !near(left))
-        ? { from: 'right', mm: r1(right) }
+        ? { from: 'right', mm: near(right) ? 0 : r1(right) }
         : { from: 'left', mm: r1(left) },
     y: near(c.y - f.h / 2)
       ? { from: 'center', mm: 0 }
       : near(bottom) || (was?.y.from === 'bottom' && !near(top))
-        ? { from: 'bottom', mm: r1(bottom) }
+        ? { from: 'bottom', mm: near(bottom) ? 0 : r1(bottom) }
         : { from: 'top', mm: r1(top) },
   };
 }

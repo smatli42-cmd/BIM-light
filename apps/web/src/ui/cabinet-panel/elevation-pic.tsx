@@ -229,6 +229,17 @@ function Clip(p: {
   );
 }
 
+/** Obrysy piktogramů, textů a log na dílcích. */
+export const Graphics = ({ rings, at }: { rings: Polys; at: Place }) =>
+  rings.length ? (
+    <path
+      class="d-th"
+      fill="none"
+      data-testid="cab-graphics"
+      d={rings.map((r) => `M${polyPx(at, r)}Z`).join('')}
+    />
+  ) : null;
+
 export function ElevationBody(p: {
   e: Elevation;
   at: Place;
@@ -267,6 +278,7 @@ export function ElevationBody(p: {
           <Fronts e={e} at={at} sel={sel} hl={hl} mark={!!p.mark} />
         </Clip>
       )}
+      {p.full && <Graphics rings={e.graphics[p.mode]} at={at} />}
       {p.full && e.fittings.map((r, i) => <R key={i} {...toPx(at, r)} c="d-bd" />)}
       {p.pick && <Hits e={e} at={at} pick={p.pick} />}
     </>

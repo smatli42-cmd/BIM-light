@@ -20,7 +20,7 @@ export function GraphicJobFields({ s, c, job }: { s: Session; c: Cabinet; job: G
   const technique = g.technique ?? d.technique;
   const set = (p: Partial<GraphicDraft> & { words?: string }) =>
     patchPlaceTool(s, c.id, { job: redraftGraphic(s, job, p) });
-  const first = kind === 'text' ? TEXT_COLOR : g.symbol ? SYMBOLS[g.symbol].color : '#000000';
+  const first = kind === 'text' ? TEXT_COLOR : g.symbol ? SYMBOLS[g.symbol].color : null;
   return (
     <>
       <Section title="Míry">

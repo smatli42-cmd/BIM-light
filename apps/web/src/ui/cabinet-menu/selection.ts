@@ -3,6 +3,7 @@ import {
   FITTING_NAMES,
   FITTING_PREFIX,
   graphicLabel,
+  type CabinetGraphic,
   kitOf,
   pickedItem,
   pickedProfilePart,
@@ -55,7 +56,7 @@ export function picOfPick(m: Model, c: Cabinet, kind: PickKind): string {
   return mount && mount.kind === 'between' && mount.pose === 'back' ? 'operakMezi' : PICK_PICS[kind];
 }
 
-const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+export const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function spaceName(c: Cabinet): string {
   const picked = pickedSpacesOf(c.id);
@@ -70,6 +71,10 @@ export function itemName(m: Model, it: Item | null): string {
     return it.mount.pose === 'seat' ? 'Sedák mezi skříněmi' : 'Opěrák mezi skříněmi';
   return (it && m.itemTypes[it.typeId]?.name) || 'Díl';
 }
+
+/** Název grafiky: soubor a text tak, jak jsou napsané. */
+export const graphicName = (m: Model, g: CabinetGraphic) =>
+  g.source.kind === 'symbol' ? upper(graphicLabel(m, g)) : graphicLabel(m, g);
 
 export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
   const ids = pickedBoardsOf(c.id);
@@ -89,7 +94,7 @@ export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
     }
     case 'grafika': {
       const g = pickedFitting(c)?.graphic;
-      return g ? upper(graphicLabel(m, g)) : 'Grafika';
+      return g ? graphicName(m, g) : 'Grafika';
     }
     case 'panel':
     case 'dil':

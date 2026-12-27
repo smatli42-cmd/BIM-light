@@ -75,6 +75,11 @@ export const ATYP_GRAFIKA_SCENE: Sample = {
       ...{ storeyId: c.storeyId, typeId: c.type('Zdivo 300'), closed: true },
       points: [vec(0, 0), vec(5200, 0), vec(5200, 4200), vec(0, 4200)],
     });
-    for (const targetId of [bins(c), reception(c)]) c.run('pieceDrawing.create', { targetId });
+    for (const targetId of [bins(c), reception(c)])
+      c.run('pieceDrawing.create', {
+        targetId,
+        sides: ['top', 'front', 'back', 'left'],
+        view3d: true,
+      });
   },
 };

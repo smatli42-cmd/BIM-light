@@ -10,6 +10,7 @@ import {
   cabinetRails,
   customHandleOutlines,
   fittingItemBoxes,
+  viewGraphicLines,
   railPieceBox,
   railPieces,
   frontSpacePath,
@@ -92,6 +93,8 @@ export interface Elevation {
   /** Lišty dolištování a kování na dílcích (jen velká kresba editoru). */
   readonly fillers: readonly Rect[];
   readonly fittings: readonly Rect[];
+  /** Obrysy grafiky na dílcích: s čely a bez dvířek. */
+  readonly graphics: Readonly<Record<'front' | 'in', readonly (readonly Vec2[])[]>>;
   readonly fronts: readonly ElevFront[];
   readonly spaces: readonly ElevSpace[];
 }
@@ -177,7 +180,13 @@ export function cabinetElevation(model: Model, c: Cabinet): Elevation {
     inside: of(isInside),
     rails: railsOf(model, c),
     fillers: of((b) => b.role === 'filler' && !isFace(b)),
-    fittings: (c.fittings ?? []).flatMap((f) => fittingItemBoxes(model, c, f).flat().map(rect)),
+    fittings: (c.fittings ?? [])
+      .filter((f) => f.kind !== 'graphic')
+      .flatMap((f) => fittingItemBoxes(model, c, f).flat().map(rect)),
+    graphics: {
+      front: viewGraphicLines(model, c, 'front'),
+      in: viewGraphicLines(model, c, 'front', isFront),
+    },
     fronts,
     spaces: lay.spaces.map(({ rect: r, panel }, i) => {
       const own = fronts.filter((f) => f.space === i);

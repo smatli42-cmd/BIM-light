@@ -40,7 +40,7 @@ export * from './face-snap.ts';
 export * from './draft.ts';
 export * from './gap-spot.ts';
 export * from './editor-items.ts';
-export { editorGraphicAt, graphicViewRing } from './editor-graphics.ts';
+export { editorGraphicAt, graphicViewRing, viewGraphicLines } from './editor-graphics.ts';
 export { facePose } from './face-frame.ts';
 export { ghostBox, type GhostBox } from './ghost-box.ts';
 export { wallUnder, nearFace } from './wall-face.ts';

@@ -47,6 +47,7 @@ async function openEditor(page: Page, mark: string) {
   await page.setViewportSize({ width: 1366, height: 768 });
   const { id } = await cab(page, mark);
   await page.evaluate((x) => window.__bim!.pickCabinets([x]), id);
+  await page.evaluate(() => window.__bim!.setView(0.1, 200, 500));
   await page.getByTestId('cabinet-open-editor').click();
   await expect(page.getByTestId('cabinet-menu')).toBeVisible();
 }
@@ -71,9 +72,13 @@ test(`${A6}: piktogram na čelo klikem, náhled obrysem, Nastavit; tah ho chytne
   await expect(page.getByTestId('cm-title')).toHaveText('Piktogram sklo');
   await shot(page, 'piktogram-nastavit');
   expect((await last(page, 'O1')).graphic.source.symbol).toBe('sklo');
+  await expect(page.getByTestId('cab-graphics').first()).toBeAttached();
 
   const was = (await last(page, 'O1')).graphic.at;
-  const mid = await frontPoint(page, 203, 600);
+  // Střed prvního čela je 200,75 mm; táhne se za bod, kde se kliklo, o tolik, kolik grafice chybí.
+  const placed = await last(page, 'O1');
+  const now = placed.graphic.at.x.mm + placed.graphic.width / 2;
+  const mid = await frontPoint(page, 260 + 200 - now, 600);
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
   await page.mouse.move((p.x + mid.x) / 2, p.y, { steps: 4 });
@@ -101,7 +106,7 @@ test(`${A6}: nahrané logo na čelo pultu, provedení a řídicí kóta v Nastav
   await expect(page.getByTestId('cm-tool')).toContainText('znak.svg');
   await shot(page, 'logo-v-ruce');
   await click(page, await frontPoint(page, 400, 400));
-  await expect(page.getByTestId('cm-title')).toHaveText('Znak.svg');
+  await expect(page.getByTestId('cm-title')).toHaveText('znak.svg');
   const f = await last(page, 'P1');
   expect(f.graphic).toMatchObject({ technique: 'print', source: { kind: 'asset' } });
   await page.getByTestId(/-tech-sticker$/).click();

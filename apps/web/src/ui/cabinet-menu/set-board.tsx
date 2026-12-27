@@ -5,7 +5,6 @@ import {
   boardMaterialId,
   FITTING_NAMES,
   FITTING_PREFIX,
-  graphicLabel,
   frontSpacePath,
   ROLE_NAMES,
   shelfSpans,
@@ -23,6 +22,7 @@ import { Back } from './AddTab.tsx';
 import { Cutouts, NameRole, ShapeAndEdges, type OnBoard } from './board-pages.tsx';
 import { pickedBoard, type MenuCtx } from './ctx.ts';
 import { Act, Note, Row, Section, Tabs } from './parts.tsx';
+import { graphicName, upper } from './selection.ts';
 
 /** Stránky uvnitř Nastavit desku. */
 const PAGES = {
@@ -169,7 +169,6 @@ const FIT_PICS: Partial<Record<CabinetFitting['kind'], string>> = {
   upholstery: 'calouneni',
   graphic: 'grafika',
 };
-const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Co na desce drží; klik to vybere a nastaví. */
 function Holding({ x: { s, c }, b }: OnBoard) {
@@ -189,7 +188,7 @@ function Holding({ x: { s, c }, b }: OnBoard) {
         <Row
           key={f.id}
           testid={`cm-on-${f.id}`}
-          name={f.graphic ? upper(graphicLabel(s.model, f.graphic)) : upper(FITTING_NAMES[f.kind])}
+          name={f.graphic ? graphicName(s.model, f.graphic) : upper(FITTING_NAMES[f.kind])}
           pic={FIT_PICS[f.kind] ?? 'kovani'}
           run={() => pickBoard(s, c.id, FITTING_PREFIX + f.id)}
         />

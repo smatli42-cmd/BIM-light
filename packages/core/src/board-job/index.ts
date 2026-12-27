@@ -8,4 +8,4 @@ export {
   type Underside,
   type UndersideKind,
 } from './underside.ts';
-export { atParams, graphicLines, graphicSpace, graphicSpot, placeGraphic } from './graphic.ts';
+export { atParams, graphicSpace, graphicSpot, placeGraphic } from './graphic.ts';

@@ -145,22 +145,25 @@ export type Kind = 'skrin' | 'stul' | 'lavice' | 'pult' | 'deska' | 'police';
 export const CATALOG: Readonly<Record<Kind, readonly GroupId[]>> = {
   skrin: [
     ...(['vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
-    ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+    'kovani',
     ...GRAFIKA,
+    ...(['vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
   ],
-  stul: ['deskaSt', 'podnoz', 'doplnky', 'calouneni', 'desky', 'aidily', ...GRAFIKA],
+  stul: ['deskaSt', 'podnoz', 'doplnky', ...GRAFIKA, 'calouneni', 'desky', 'aidily'],
   lavice: [
     ...(['calouneni', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky'] as const),
-    ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+    'kovani',
     ...GRAFIKA,
+    ...(['vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
   ],
   pult: [
     ...(['doplnky', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
-    ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+    'kovani',
     ...GRAFIKA,
+    ...(['vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
   ],
-  deska: ['kovani', 'doplnky', 'desky', 'calouneni', 'aidily', 'sablony', ...GRAFIKA],
-  police: ['kovani', 'desky', 'calouneni', 'aidily', 'sablony', ...GRAFIKA],
+  deska: ['kovani', 'doplnky', ...GRAFIKA, 'desky', 'calouneni', 'aidily', 'sablony'],
+  police: ['kovani', ...GRAFIKA, 'desky', 'calouneni', 'aidily', 'sablony'],
 };
 
 export const SUB_NAMES: Readonly<Record<SubId, string>> = {

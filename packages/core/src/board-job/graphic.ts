@@ -1,7 +1,7 @@
 // Grafika na ploše dílce rukou (atyp A6): přichycení k hranám, osám a sousedům, řídicí kóta a náhled obrysu. Klik do kresby
 // i tah hotové grafiky berou místo odsud, takže výsledek je stejný jako příkaz z náhledu.
 import { cabinetFrame, toPlan } from '../cabinet/frame.ts';
-import { cabinetDecals, decalOutlines } from '../cabinet/graphic-decals.ts';
+import { graphicLines } from '../cabinet/graphic-decals.ts';
 import type { CabinetGraphic, GraphicAt } from '../cabinet/graphic-types.ts';
 import {
   atFromCentre,
@@ -106,7 +106,14 @@ export function placeGraphic(
   const [face, e] = [boardFace(b, f.side), graphicExtent(f.graphic)];
   const x = { ...{ u0: 0, u1: face.w, v0: 0, v1: face.h, flip: false }, ...e };
   const { tol, pick = 0, keep, left = null, top = null } = aim;
-  const snap = snapRect(x, beside(m, c, b, f.side, f.id), { u: p.x, v: p.y }, { tol, pick, keep });
+  // Kurzor za krajem desky = doraz na kraj.
+  const stop = (at: number, size: number, all: number) =>
+    tol && size < all ? Math.min(all - size / 2, Math.max(size / 2, at)) : at;
+  const near = {
+    u: keep === 'u' ? p.x : stop(p.x, e.w, face.w),
+    v: keep === 'v' ? p.y : stop(p.y, e.h, face.h),
+  };
+  const snap = snapRect(x, beside(m, c, b, f.side, f.id), near, { tol, pick, keep });
   const own = centreFromEdges(x, { ...(left !== null && { left }), ...(top !== null && { top }) });
   const held = (axis: 'u' | 'v') => !tol || keep === axis || snap.guides.some((g) => g.axis === axis);
   const whole = (mid: number, size: number) => Math.round(mid - size / 2) + size / 2;
@@ -134,10 +141,6 @@ export const atParams = ({ x, y }: GraphicAt): Readonly<Record<string, number>> 
   [X[x.from]]: x.mm,
   [Y[y.from]]: y.mm,
 });
-
-/** Obrysy kresby na desce v soustavě projektu. */
-export const graphicLines = (m: Model, c: Cabinet, f: GraphicFitting): Vec3[][] =>
-  [...cabinetDecals(m, { ...c, fittings: [f] }).values()].flat().flatMap(decalOutlines);
 
 type Made = Partial<JobPlan> & Pick<JobPlan, 'command'>;
 const no = (problem: string): Made => ({ command: { name: '', params: {} }, problem });

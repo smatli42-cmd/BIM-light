@@ -28,7 +28,7 @@ dřezem v ukázkovém domě s podkrovím.
    i uložení do knihovny stejně jako úchytka.
 2. Místo drží řídicí kóta od hrany nebo od osy. Při zrcadlení kusu se text ani logo nepřevrátí, jen se obrátí natočení.
 3. Výchozí velikost: piktogram 120, text 80 (výška velkých písmen), logo šířka 300 mm, nejvýš 60 % plochy. Piktogram a text
-   gravura, logo potisk. Plocha bez zadání = vnější líc.
+   gravura, logo potisk. Plocha bez zadání = vnější líc; čelní deska vzadu na pultu ji má k návštěvníkovi.
 4. Jedno písmo (Droid Sans Bold). Jiné písmo = nahrát jako SVG převedené na křivky.
 5. PNG jde jen potisknout a nalepit. Sklo a zrcadlo nejde frézovat. Barvu má potisk, nálepka a písmena; gravura
    a frézování jsou tmavší odstín desky.
@@ -41,6 +41,8 @@ dřezem v ukázkovém domě s podkrovím.
 11. V menu samostatná skupina **Grafika** za Doplňky; obrázky dopočítané ze vzoru makety (šedá deska, modře co přibude).
 12. Tah a klik mimo přichycení jdou po celých milimetrech od té hrany, od které vede kóta.
 13. V pohledu jde vybrat jen grafika, kterou je vidět zepředu; na skryté ploše ji ukáže rozvinutá deska.
+
+14. Velká kresba editoru kreslí skutečné obrysy v čele, řezu i půdorysu; malé obrázky v menu grafiku neukazují.
 
 ## Zbývá
 

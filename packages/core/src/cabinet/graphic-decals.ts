@@ -16,6 +16,7 @@ import {
   graphicsOf,
   inkOf,
   onFacePoint,
+  type GraphicFitting,
 } from './graphic.ts';
 import { FURNITURE_FALLBACK_COLOR } from '../item/role-color.ts';
 import type { CabinetSolid } from './solids.ts';
@@ -195,3 +196,7 @@ export function decalMeshes(d: Decal): DecalMesh[] {
   );
   return [...by].map(([color, points]) => ({ color, points, uv, image: d.image as string }));
 }
+
+/** Obrysy kresby na desce v soustavě projektu. */
+export const graphicLines = (m: Model, c: Cabinet, f: GraphicFitting): Vec3[][] =>
+  [...cabinetDecals(m, { ...c, fittings: [f] }).values()].flat().flatMap(decalOutlines);

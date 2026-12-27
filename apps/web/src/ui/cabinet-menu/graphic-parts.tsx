@@ -58,9 +58,16 @@ export function Techniques(p: {
 export function InkField(p: {
   tid: string;
   own: string | null;
-  first: string;
+  /** Barva kresby; null = kresba má víc barev. */
+  first: string | null;
   on: (color: string | null) => void;
 }) {
+  if (!p.own && !p.first)
+    return (
+      <Act testid={`${p.tid}-color-one`} run={() => p.on('#000000')}>
+        Jednou barvou
+      </Act>
+    );
   return (
     <div class="cp-row2">
       <label class="cp-num">
@@ -68,13 +75,13 @@ export function InkField(p: {
         <input
           type="color"
           data-testid={`${p.tid}-color`}
-          value={p.own ?? p.first}
+          value={p.own ?? p.first ?? '#000000'}
           onChange={(e) => p.on(e.currentTarget.value)}
         />
       </label>
       {p.own && (
         <Act testid={`${p.tid}-color-own`} run={() => p.on(null)}>
-          Původní barva
+          Barvy kresby
         </Act>
       )}
     </div>

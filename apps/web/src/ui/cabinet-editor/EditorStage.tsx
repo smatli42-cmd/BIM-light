@@ -1,13 +1,13 @@
 // Velká kresba editoru skříně podle schválené makety okna (R7 A): skříň ve stejné
 // kresbě jako v panelu, čára podlahy a kóty; nad ní průhledné plátno se vstupem (stage-look.ts). Vnitřek ukáže
 // skříň bez dvířek, ostatní skupiny s čely; modrá je jen vybraná přihrádka a to, co otevřená skupina mění.
-import type { Cabinet, Model } from '@bim-light/core';
+import { viewGraphicLines, type Cabinet, type Model } from '@bim-light/core';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { cutCabinet, pickedLeaves } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import { DimH, DimV, Floor, R } from '../cabinet-panel/draw.tsx';
-import { ElevationBody, polyPx, toPx, type Place } from '../cabinet-panel/elevation-pic.tsx';
+import { ElevationBody, Graphics, polyPx, toPx, type Place } from '../cabinet-panel/elevation-pic.tsx';
 import { cabinetElevation } from '../cabinet-panel/elevation.ts';
 import { menuStage, perSpace } from '../cabinet-menu/stage.ts';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
@@ -69,6 +69,7 @@ export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' |
           <R key={i} {...toPx(at, r)} c={cls(r)} />
         ),
       )}
+      <Graphics rings={viewGraphicLines(m, cut, kind)} at={at} />
     </>
   );
 }

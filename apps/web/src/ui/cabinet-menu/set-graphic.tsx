@@ -20,6 +20,7 @@ import { sideName } from '../item-place/face-names.ts';
 import { take } from '../item-place/take.ts';
 import { InkField, Techniques, TextField } from './graphic-parts.tsx';
 import { Act, Grid, Note, Section, Tile } from './parts.tsx';
+import { upper } from './selection.ts';
 import type { FittingCtx } from './set-fitting.tsx';
 
 type P = Omit<FittingCtx, 'f'> & { readonly f: GraphicFitting };
@@ -41,7 +42,7 @@ function What({ x: { s }, f, tid, upd }: P) {
             <Tile
               key={k}
               testid={`${tid}-symbol-${k}`}
-              name={SYMBOLS[k].name}
+              name={upper(SYMBOLS[k].name)}
               pic={`gr_${k}`}
               on={k === src.symbol}
               run={() => upd({ symbol: k })}
@@ -81,7 +82,11 @@ function Sizes({ x: { s }, f, tid, upd }: P) {
     <Num label={label} testid={`${tid}-${key}`} of={f.id} value={value} on={(v) => upd({ [key]: v })} />
   );
   const ink =
-    g.source.kind === 'symbol' ? SYMBOLS[g.source.symbol].color : g.source.kind === 'text' ? TEXT_COLOR : '';
+    g.source.kind === 'symbol'
+      ? SYMBOLS[g.source.symbol].color
+      : g.source.kind === 'text'
+        ? TEXT_COLOR
+        : null;
   const png = g.source.kind === 'asset' && s.model.assets[g.source.assetId]?.kind === 'png';
   return (
     <Section title="Rozměry">
@@ -104,7 +109,7 @@ function Sizes({ x: { s }, f, tid, upd }: P) {
         </div>
       )}
       {rule.color && !png && (
-        <InkField tid={tid} own={g.color ?? null} first={ink || '#000000'} on={(color) => upd({ color })} />
+        <InkField tid={tid} own={g.color ?? null} first={ink} on={(color) => upd({ color })} />
       )}
     </Section>
   );

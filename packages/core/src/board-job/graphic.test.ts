@@ -3,11 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { LOGO_SVG, pngData } from '../asset/testing.ts';
 import { cabinetDecals, decalOutlines } from '../cabinet/graphic-decals.ts';
-import { boardFace, graphicCentre, graphicEdges, graphicsOf } from '../cabinet/graphic.ts';
+import { boardFace, graphicCentre, graphicEdges, graphicsOf, outerGraphicSide } from '../cabinet/graphic.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { vec } from '../geometry/index.ts';
 import { boardSides, type FaceSpot } from '../item/face-spot.ts';
-import { editorGraphicAt, graphicViewRing } from '../item/editor-graphics.ts';
+import { editorGraphicAt, graphicViewRing, viewGraphicLines } from '../item/editor-graphics.ts';
 import { fixture } from '../testing/fixture.ts';
 import { atParams, graphicSpot, placeGraphic } from './graphic.ts';
 import { planBoardJob } from './plan.ts';
@@ -156,3 +156,51 @@ describe(`${A6}: přesun a výběr`, () => {
   });
 });
 type vec2 = { x: number; y: number };
+
+describe(`${A6}: velká kresba editoru`, () => {
+  const count = (t: ReturnType<typeof rig>, view: 'front' | 'section' | 'plan', bare = false) =>
+    viewGraphicLines(t.f.model, t.c(), view, bare ? (b) => b.role === 'door' : undefined).length;
+
+  it(`${A6}: pohled ukáže obrysy kresby, ne obdélník; na dvířkách jen s dvířky, uvnitř jen bez nich`, () => {
+    const t = rig(30);
+    const add = (host: string, p: object) => t.f.run('cabinet.addGraphic', { cabinetId: t.id, host, ...p });
+    add(t.door().id, { symbol: 'plast', height: 90, left: 30, top: 30 });
+    const rings = viewGraphicLines(t.f.model, t.c(), 'front');
+    expect(rings.flat().length).toBeGreaterThan(20);
+    const g = must(graphicsOf(t.c())[0]);
+    const [a, , z] = graphicViewRing(g.b, g.f, 'front') as [vec2, vec2, vec2];
+    for (const q of rings.flat()) {
+      expect(q.x).toBeGreaterThan(a.x - 0.2);
+      expect(q.x).toBeLessThan(z.x + 0.2);
+      expect(q.y).toBeGreaterThan(a.y - 0.2);
+      expect(q.y).toBeLessThan(z.y + 0.2);
+    }
+    expect(count(t, 'front', true)).toBe(0);
+    const back = must(t.c().boards.find((b) => b.role === 'back'));
+    add(back.id, { symbol: 'bio', height: 90, side: 'front', top: 60 });
+    expect([count(t, 'front') === rings.length, count(t, 'front', true) > 0]).toEqual([true, true]);
+    expect([count(t, 'section'), count(t, 'plan')]).toEqual([0, 0]);
+  });
+
+  it(`${A6}: doraz na kraj desky je 0 mm, žádný zbytek`, () => {
+    const t = rig();
+    const d = t.door();
+    const spot = {
+      host: { board: [t.id, d.id] as const },
+      side: 'front' as const,
+      u: d.length + 90,
+      v: 400.3,
+    };
+    expect(t.plan(TEXT, spot, { tol: 1 }).command.params).toMatchObject({ right: 0 });
+  });
+
+  it(`${A6}: čelo pultu má výchozí plochu k návštěvníkovi, záda skříně dovnitř`, () => {
+    const t = rig();
+    const [id = ''] = t.f.run('cabinet.createFromTemplate', { template: 'counter', storeyId: t.f.storeyId, point: vec(5000, 0) }); // prettier-ignore
+    const c = t.f.model.cabinets[id] as Cabinet;
+    const front = must(c.boards.find((b) => b.name === 'čelní deska'));
+    expect(outerGraphicSide(c, front)).toBe('back');
+    expect(outerGraphicSide(t.c(), must(t.c().boards.find((b) => b.role === 'back')))).toBe('front');
+    expect(outerGraphicSide(t.c(), t.door())).toBe('front');
+  });
+});
