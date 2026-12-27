@@ -40,6 +40,7 @@ export {
 export { isCeilingPreset } from './preset-schema.ts';
 export { ceilingSectionBox, ceilingSectionLine, sectionThrough } from './section-line.ts';
 export * from './island.ts';
+export { islandHost, keptInside } from './island-place.ts';
 export { insidePolys, toSegment } from './segments.ts';
 export { profiledRuns, type ProfiledRun } from './edge-bodies.ts';
 export type { EdgePart } from './edge-path.ts';

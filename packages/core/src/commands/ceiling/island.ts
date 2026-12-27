@@ -3,23 +3,24 @@
 import {
   ISLAND_DEFAULTS,
   ISLAND_KEYS,
-  islandHost,
+  ISLAND_LIMITS,
   islandOf,
   islandProblem,
   islandRoom,
-  keptInside,
   type Island,
   type IslandSizes,
 } from '../../ceiling/island.ts';
+import { hangsFrom, islandCenter, islandHost, keptInside, meetsIsland } from '../../ceiling/island-place.ts';
 import { EDGE_KINDS } from '../../ceiling/edge-types.ts';
 import { boxOf, boxPoints, type LevelBox } from '../../ceiling/level-box.ts';
-import { center as centerOf, tablesIn } from '../../ceiling/level-snap.ts';
+import { center as centerOf } from '../../ceiling/level-snap.ts';
 import { insidePolys } from '../../ceiling/segments.ts';
 import { roomPolys } from '../../ceiling/solve.ts';
 import { BASE_LEVEL, FREE_EDGE } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import type { Room } from '../../room/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
@@ -29,6 +30,7 @@ import { ceilingSetEdge } from './edge.ts';
 import { edgeRef } from './edge-ref.ts';
 import { edgeTypeUpdate } from './edge-type.ts';
 import { ceilingSetOutline, ceilingUpdate } from './edit.ts';
+import { checkWhole } from './island-edge.ts';
 import { ceilingAddLevel } from './level.ts';
 import { ceilingUpdateLevel } from './level-edit.ts';
 import { solvedOf } from './level-shared.ts';
@@ -74,7 +76,7 @@ interface CreateParams extends Partial<IslandSizes> {
 }
 
 /** Podlaží a střed: zadaný, jinak nad stolem v místnosti, bez stolu uprostřed místnosti. */
-function placeOf(m: Model, p: CreateParams, z: IslandSizes): { storeyId: Id; at: Vec2 } {
+function placeOf(m: Model, p: CreateParams, z: IslandSizes): { storeyId: Id; at: Vec2; room?: Room } {
   if (!p.roomId) {
     if (!p.storeyId || !p.center) return fail('invalid-params', 'Zadej roomId, nebo storeyId a center');
     return { storeyId: storeyOf(m, p.storeyId).id, at: p.center };
@@ -85,10 +87,9 @@ function placeOf(m: Model, p: CreateParams, z: IslandSizes): { storeyId: Id; at:
   const all = boxOf(plan.flatMap((q) => q.outer));
   if (z.width > all.x1 - all.x0 || z.depth > all.y1 - all.y0)
     fail('invalid', `Ostrůvek se do místnosti ${room.number} nevejde, zmenšete šířku nebo hloubku`);
-  const table = tablesIn(m, room.storeyId, plan)[0];
-  const at = p.center ?? centerOf(table?.box ?? all);
+  const at = p.center ?? islandCenter(m, room, plan);
   if (!insidePolys(at, plan)) fail('invalid', `Střed ostrůvku leží mimo místnost ${room.number}`);
-  return { storeyId: room.storeyId, at };
+  return { storeyId: room.storeyId, at, room };
 }
 
 export const ceilingCreateIsland = defineCommand<CreateParams>({
@@ -118,26 +119,28 @@ export const ceilingCreateIsland = defineCommand<CreateParams>({
   ),
   run(model, p, ctx) {
     const z = checked({ ...ISLAND_DEFAULTS, ...picked(p) });
-    const { storeyId, at } = placeOf(model, p, z);
+    const { storeyId, at, room } = placeOf(model, p, z);
     const typeId = p.typeId === undefined ? {} : { typeId: p.typeId };
-    const shape = { points: boxPoints(rect(at, z)), radius: z.radius, ...typeId };
-    const host = islandHost(model, storeyId, at);
+    const { solved, plan, around } = islandHost(model, storeyId, at, room);
+    const box = keptInside(plan, rect(at, z));
+    if (meetsIsland(model, around, box))
+      fail('invalid', 'Tady už ostrůvek je. Vyberte ho a změňte míry, nebo klikněte dál od něj.');
+    const shape = { points: boxPoints(box), radius: z.radius, ...typeId };
     const e = edgeRef(model, 'led', shapeOf(z), ctx);
-    if (!host) {
+    if (!solved) {
       const own = { ...shape, storeyId, drop: z.body + z.gap, ...(p.status && { status: p.status }) };
       const r = ceilingCreate.run(e.model, own, ctx);
       const ceilingId = r.created?.[0] ?? '';
+      checkWhole(r.model, ceilingId, BASE_LEVEL);
       const edge = { ceilingId, a: BASE_LEVEL, b: FREE_EDGE, edge: e.edge };
       return { model: ceilingSetEdge.run(r.model, edge, ctx).model, created: [ceilingId] };
     }
-    const { solved, levelId } = host;
-    if (islandOf(model, solved, levelId)) fail('invalid', 'Tady už ostrůvek je. Vyberte ho a změňte míry.');
     const ceilingId = solved.ceiling.id;
-    const above = solved.levels.find((l) => l.id === levelId)?.bottom ?? solved.bottom;
-    const height = heightAt(solved, above - z.body - z.gap);
+    const height = heightAt(solved, hangsFrom(model, solved, box) - z.body - z.gap);
     const level = { ceilingId, kind: 'island' as const, name: NAME, ...shape, ...height };
     const r = ceilingAddLevel.run(e.model, level, ctx);
     const a = r.created?.[0] ?? '';
+    checkWhole(r.model, ceilingId, a);
     return { model: ceilingSetEdge.run(r.model, { ceilingId, a, edge: e.edge }, ctx).model, created: [a] };
   },
 });
@@ -182,14 +185,14 @@ export const ceilingUpdateIsland = defineCommand<
     const s = solvedOf(model, p.ceilingId);
     const levelId = p.levelId ?? BASE_LEVEL;
     const was = islandOf(model, s, levelId) ?? fail('invalid', 'Tahle úroveň není ostrůvek s LED');
-    const next = { ...was, ...picked(p) };
+    // Přetažený pod nižší úroveň má mezeru pod mezí; nezadaná se vrátí na nejmenší.
+    const next = { ...was, gap: Math.max(was.gap, ISLAND_LIMITS.gap[0]), ...picked(p) };
     if (p.radius === undefined) next.radius = Math.min(next.radius, islandRoom(next).radius);
     const z = checked(next);
-    const level = s.levels.find((l) => l.id === levelId);
-    const above = (level?.bottom ?? s.bottom) + was.body + was.gap;
-    const height = heightAt(s, above - z.body - z.gap);
     const plan = levelId === BASE_LEVEL ? ownBase(model, s).solved.plan : s.plan;
-    const box = p.center ? rect(p.center, z) : keptInside(plan, rect(centerOf(was.box), z));
+    const box = keptInside(plan, rect(p.center ?? centerOf(was.box), z));
+    const above = levelId === BASE_LEVEL ? s.bottom + was.body + was.gap : hangsFrom(model, s, box, levelId);
+    const height = heightAt(s, above - z.body - z.gap);
     const shape = { points: boxPoints(box), radius: z.radius };
     const { ceilingId } = p;
     let m = reshapedEdge(model, was, z, ctx);

@@ -37,6 +37,7 @@ import {
   withLevel,
 } from './level-shared.ts';
 import { needRoom, ownBase, withBaseShape } from './base-level.ts';
+import { keptIsland } from './island-edge.ts';
 import { reshapedRing, RING_SCHEMA, withRadius, type RingInput } from './ring.ts';
 import {
   ensureCeilingType,
@@ -150,7 +151,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
     const next = p.levelId === BASE_LEVEL ? base(s.ceiling, p) : withLevel(s.ceiling, edited(s, p));
     const m = putCeilings(t?.model ?? model, [next]);
     if (height) checkHeight(m, next, height);
-    return { model: m };
+    return { model: keptIsland(model, m, p.ceilingId, p.levelId, ctx) };
 
     function base(c: Ceiling, q: UpdateParams): Ceiling {
       if (q.name !== undefined) fail('invalid', 'Základní úroveň vlastní název nemá');
@@ -195,7 +196,7 @@ export const ceilingMoveLevel = defineCommand<Ref & { vector?: { x: number; y: n
     'ceilingId',
     'levelId',
   ]),
-  run(model, p) {
+  run(model, p, ctx) {
     if (!p.vector === !p.to) fail('invalid-params', 'Zadej vector, nebo to');
     const s = solvedOf(model, p.ceilingId);
     const own = p.levelId === BASE_LEVEL ? ownBase(model, s) : null;
@@ -209,6 +210,6 @@ export const ceilingMoveLevel = defineCommand<Ref & { vector?: { x: number; y: n
         ? fittedShape({ ...ring, points: boxPoints(box), bulges: [] }, box, to)
         : fittedShape(ring, box, to);
     const next = own ? withBaseShape(s.ceiling, shape) : withLevel(s.ceiling, { ...l, shape });
-    return { model: putCeilings(model, [next]) };
+    return { model: keptIsland(model, putCeilings(model, [next]), p.ceilingId, p.levelId, ctx) };
   },
 });
