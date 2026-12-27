@@ -58,3 +58,22 @@ it(`AI scénář: ${P}: výkres šikmé skříně na listu, kóta s posunutým �
   call('selection.delete', { cabinetIds: [id] });
   expect(c.ai.call<Row[]>('pieceDrawing.list', {})).toEqual([]);
 });
+
+it(`AI scénář: VK2712-1: výkres kuchyňské linky má společné řady kót, jednu z nich smaže a vrátí`, () => {
+  const c = start();
+  const call = (name: string, p: object) => c.ai.call<string[]>(name, p);
+  const [targetId] = call('assembly.createRow', {
+    ...{ kind: 'kitchen', storeyId: c.storeyId, point: { x: 500, y: 500 }, width: 2400 },
+  });
+  call('pieceDrawing.create', { targetId, sides: ['front'] });
+  const sectionId = must(must(c.ai.call<Row[]>('pieceDrawing.list', { targetId })[0]).views[0]).sectionId;
+  const dims = () =>
+    c.ai.call<{ cabinetId: string; key: string; value: number; text: string | null }[]>('cabinet.autoDims', { sectionId }); // prettier-ignore
+  const before = dims();
+  expect(before.filter((d) => d.text === '2×18')).toHaveLength(3);
+  const total = must(before.find((d) => d.value === 2400));
+  call('cabinet.hideAutoDims', { cabinetId: total.cabinetId, keys: [total.key] });
+  expect(dims()).toHaveLength(before.length - 1);
+  call('cabinet.resetAutoDims', { cabinetId: total.cabinetId });
+  expect(dims()).toEqual(before);
+});

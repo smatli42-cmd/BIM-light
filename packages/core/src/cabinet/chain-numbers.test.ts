@@ -1,33 +1,18 @@
 // VK2612-1: čísla automatických kót kusu se nesmějí krýt – z „20“ a „18“ vedle sebe bylo „2018“, takový výkres nejde
 // dát truhláři. Měřítka výkresu kusu 1 : 10, 1 : 20, 1 : 25, vodorovné i svislé řetězy.
 import { describe, expect, it } from 'vitest';
-import type { Primitive } from '../drawing/primitives.ts';
 import { textWidth } from '../drawing/text-width.ts';
 import { composeSheet } from '../sheet/compose.ts';
 import { effectiveFrame } from '../section/frame.ts';
+import {
+  dimNumbers as numbers,
+  numberClashes as clashes,
+  type DimText as Text,
+} from '../testing/dim-numbers.ts';
 import { sceneEditor } from '../testing/scene-editor.ts';
 import { drawCabinetSectionDims } from './section-dims.ts';
 
 const T = 'fronta-nalezu VK2612-1';
-
-type Text = Extract<Primitive, { kind: 'text' }>;
-const numbers = (ps: readonly Primitive[]) =>
-  ps.filter((p): p is Text => p.kind === 'text' && p.source.role === 'číslo kóty');
-
-/** Dvojice čísel, jejichž obdélníky se kryjí. */
-function clashes(ps: readonly Primitive[], scale: number): string[] {
-  const boxes = numbers(ps).map((t) => {
-    const [w, h] = [(textWidth(t.text, t.heightMm) * scale) / 2, (t.heightMm * scale) / 2];
-    const up = Math.abs(Math.sin(t.angle)) > 0.5;
-    return { t, w: up ? h : w, h: up ? w : h };
-  });
-  return boxes.flatMap((p, i) =>
-    boxes
-      .slice(i + 1)
-      .filter((q) => Math.abs(p.t.at.x - q.t.at.x) < p.w + q.w && Math.abs(p.t.at.y - q.t.at.y) < p.h + q.h)
-      .map((q) => `${p.t.text} × ${q.t.text} (${p.t.source.dimensionId?.split('/').slice(1).join('/')})`),
-  );
-}
 
 describe(`${T}: čísla řetězu po dílcích`, () => {
   const { editor, run } = sceneEditor('vykres-kusu');

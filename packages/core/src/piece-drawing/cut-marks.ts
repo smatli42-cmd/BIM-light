@@ -1,8 +1,11 @@
 // Značky řezů kusu v jeho čele a půdorysu: odkud jsou řezy A, B… vedené. Kreslí je tatáž značka jako řezy domu.
+import type { SheetEdge } from '../cabinet/assembly-dims.ts';
+import { assemblyRowsShown } from '../cabinet/section-dims.ts';
+import { CABINET_DIM_ROW_MM } from '../cabinet/section-rects.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { effectiveFrame, toFrame } from '../section/frame.ts';
+import { effectiveFrame, toFrame, type SectionFrame } from '../section/frame.ts';
 import { drawSectionMark, markGraphics } from '../section/mark.ts';
 import type { MarkRect } from '../section/mark-place.ts';
 import type { Section } from '../section/types.ts';
@@ -15,6 +18,22 @@ import type { PieceViewSide } from './types.ts';
 /** Přesah značky řezu za kus (mm papíru): volná strana a strana s řadami kót (pod kusem a vlevo). */
 const OVER = 8;
 const OVER_DIMS = 34;
+/** Výkres sestavy: značka začíná až za poslední společnou řadou kót (assembly-dims.ts). */
+const PAST_ROWS = 16;
+
+/** Přesahy značky na papíře podle toho, kde v pohledu leží řady kót. */
+function reach(m: Model, s: Section, f: SectionFrame): Readonly<Record<SheetEdge, number>> {
+  const rows = assemblyRowsShown(m, s, f);
+  if (!rows) {
+    const far = s.cabinetChains ? OVER_DIMS : OVER;
+    return { bottom: far, left: far, top: OVER, right: OVER };
+  }
+  const past = (n: number) => (n ? n * CABINET_DIM_ROW_MM + PAST_ROWS : OVER);
+  return {
+    ...{ bottom: past(rows.bottom), left: past(rows.left) },
+    ...{ top: past(rows.top), right: past(rows.right) },
+  };
+}
 
 /** Čára řezu `cut` na výkrese pohledu `s`; null = v tomto pohledu je řez plocha, ne čára. */
 function lineOn(m: Model, s: Section, cut: Section): [Vec2, Vec2] | null {
@@ -24,8 +43,7 @@ function lineOn(m: Model, s: Section, cut: Section): [Vec2, Vec2] | null {
   const { axes: a, box: b } = p;
   const f = effectiveFrame(m.sectionPresets, s);
   const top = s.piece?.side === 'top';
-  const over = OVER * s.scale;
-  const far = (s.cabinetChains ? OVER_DIMS : OVER) * s.scale;
+  const over = reach(m, s, f);
   const at = (x: number, y: number) => toFrame(f, onAxes(a, x, y));
   const local = toAxes(a, cut.points[0] as Vec2);
   const side: PieceViewSide = cut.piece.side;
@@ -33,11 +51,11 @@ function lineOn(m: Model, s: Section, cut: Section): [Vec2, Vec2] | null {
     const u = at(local.x, 0).u;
     const [lo, hi] = top ? [at(0, b.y0).d, at(0, b.y1).d] : [b.z0, b.z1];
     return [
-      { x: u, y: hi + over },
-      { x: u, y: lo - far },
+      { x: u, y: hi + over.top * s.scale },
+      { x: u, y: lo - over.bottom * s.scale },
     ];
   }
-  const [u0, u1] = [at(b.x0, 0).u - far, at(b.x1, 0).u + over];
+  const [u0, u1] = [at(b.x0, 0).u - over.left * s.scale, at(b.x1, 0).u + over.right * s.scale];
   if (side === 'sectionLong' && top) {
     const v = at(0, local.y).d;
     return [

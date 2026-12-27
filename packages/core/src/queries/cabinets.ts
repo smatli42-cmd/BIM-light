@@ -8,6 +8,8 @@ import { ROLE_NAMES } from '../cabinet/roles.ts';
 import { editorCutOf } from '../cabinet/editor-cut.ts';
 import { autoDimLength, editorAutoDims } from '../cabinet/editor-auto-dims.ts';
 import { CABINET_EDITOR_VIEWS } from '../cabinet/editor-view.ts';
+import { viewAutoDims, type CabinetAutoDim } from '../cabinet/section-dims.ts';
+import { effectiveFrame } from '../section/frame.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { S } from '../commands/schema.ts';
 import { CommandFailure } from '../commands/types.ts';
@@ -95,26 +97,38 @@ function cabinetRow(m: Model, c: Cabinet) {
   };
 }
 
-export const cabinetAutoDimsQuery = defineQuery<{ cabinetId: string; view: 'front' | 'section' }, unknown>({
+export const cabinetAutoDimsQuery = defineQuery<
+  { cabinetId?: string; view?: 'front' | 'section'; sectionId?: string },
+  unknown
+>({
   name: 'cabinet.autoDims',
   label: 'Automatické kóty skříně',
   description:
-    'Automatické kóty skříně v pohledu editoru view (front = čelo, section = řez): key (klíč pro ' +
-    'cabinet.hideAutoDims), value (délka v mm), text („1/2“ u stejných čel), vertical. Smazané kóty chybí.',
+    'Automatické kóty skříně cabinetId v pohledu editoru view (front = čelo, section = řez), nebo všechny automatické ' +
+    'kóty pohledu či řezu sectionId (i společné řady výkresu sestavy z více skříní): key a cabinetId (pro ' +
+    'cabinet.hideAutoDims), value (délka v mm), text („1/2“ u stejných čel, „2×18“ u boků sousedů), vertical. Smazané ' +
+    'kóty chybí.',
   group: 'Nábytek',
-  params: S.object({ cabinetId: S.id, view: S.enumOf(CABINET_EDITOR_VIEWS, 'pohled: front / section') }, [
-    'cabinetId',
-    'view',
-  ]),
+  params: S.object(
+    {
+      cabinetId: S.id,
+      view: S.enumOf(CABINET_EDITOR_VIEWS, 'pohled editoru: front / section (s cabinetId)'),
+      sectionId: { ...S.id, description: 'pohled nebo řez výkresu; cabinetId = jen kóty této skříně' },
+    },
+    [],
+  ),
   run: (m: Model, p) => {
-    const c = m.cabinets?.[p.cabinetId];
-    if (!c) return [];
-    return editorAutoDims(m, c, p.view).map((d) => ({
-      key: d.key,
-      value: autoDimLength(d),
-      text: d.text,
-      vertical: d.vertical,
-    }));
+    const row = (cabinetId: string, d: CabinetAutoDim) => ({
+      ...{ cabinetId, key: d.key, value: autoDimLength(d) },
+      ...{ text: d.text, vertical: d.vertical },
+    });
+    const s = p.sectionId ? m.sections[p.sectionId] : undefined;
+    if (s)
+      return viewAutoDims(m, s, effectiveFrame(m.sectionPresets, s))
+        .filter((d) => !p.cabinetId || d.cabinetId === p.cabinetId)
+        .map((d) => row(d.cabinetId, d));
+    const c = m.cabinets?.[p.cabinetId ?? ''];
+    return c && p.view ? editorAutoDims(m, c, p.view).map((d) => row(c.id, d)) : [];
   },
 });
 

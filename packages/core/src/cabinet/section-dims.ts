@@ -4,24 +4,24 @@
 // smazaná kóta se pamatuje klíčem ve skříni (hiddenDims, ruční úprava se zámkem – základ 16).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
 import { spreadNumbers } from '../section-dim/spread.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
 import { dimensionLookIn, type DimensionLook } from '../dimension/look.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { sectionCabinets } from './section.ts';
-import { at, onSheet } from './section-place.ts';
+import { at } from './section-place.ts';
+import { boardRects, CABINET_DIM_ROW_MM, cabinetFacing } from './section-rects.ts';
+import { assemblyAutoDims, assemblyRowCount } from './assembly-dims.ts';
 import { cabinetLegs } from './leg-clear.ts';
 import { legRange } from './legs.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { chainDims, type ChainSide } from './section-chains.ts';
-import { drawnSolids } from './drawn-solids.ts';
 import type { Cabinet } from './types.ts';
-
-/** Odstup řad kót od skříně (mm na papíře): 1 dílce, 2 čela, 3 celkové. */
-export const CABINET_DIM_ROW_MM = 9;
 
 /** Jedna automatická kóta: klíč `čelo|bok:celková-š|v/0`, konce na kótovací čáře (u, z). */
 export interface CabinetAutoDim {
@@ -69,11 +69,8 @@ export function cabinetAutoDims(
   scale: number,
   chains = false,
 ): CabinetAutoDim[] {
-  // Jen skříň rovnoběžná nebo kolmá k rovině (šikmo natočená by měla kóty z obálek dílců – Rozhodl Code).
-  const cf = cabinetFrame(model, c);
-  const du = Math.abs(at(f, toPlan(cf, 1000, 0)).u - at(f, toPlan(cf, 0, 0)).u);
-  if (du > 1 && Math.abs(du - 1000) > 1) return [];
-  const side = f.turn !== undefined ? 'shora' : du > 1 ? 'čelo' : 'bok';
+  const side = cabinetFacing(model, c, f)?.side;
+  if (!side) return [];
   const hidden = new Set(c.hiddenDims ?? []);
   return dimsOf(model, c, f, scale, chains ? side : null)
     .map((d) => ({ ...d, key: `${side}:${d.key}` }))
@@ -88,23 +85,12 @@ function dimsOf(
   scale: number,
   chains: ChainSide | null,
 ): CabinetAutoDim[] {
-  const all = drawnSolids(model, c, f).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
-  const seen = all.filter(({ r }) => r.far >= -0.5 && r.near <= f.depth);
-  // Kování a zaklopení nejsou dílce (obálka skříně z dílců); dolištování ne – kóta = rozměr korpusu,
-  // který jde přepsat (připomínka uživatele 2026-12-11 / 6).
-  const fillers = new Set(c.boards.filter((b) => b.role === 'filler').map((b) => b.id));
-  const boards = seen.filter((x) => !x.id.includes(':') && x.id !== 'cover' && !fillers.has(x.id));
-  if (!boards.length) return [];
-  const rs = boards.map((x) => x.r);
-  const [u0, u1] = [Math.min(...rs.map((r) => r.u0)), Math.max(...rs.map((r) => r.u1))];
-  const [z0, z1] = [Math.min(...rs.map((r) => r.z0)), Math.max(...rs.map((r) => r.z1))];
+  const seen = boardRects(model, c, f);
+  if (!seen) return [];
+  const { u0, u1, z0, z1 } = seen.box;
   const row = (n: number) => n * CABINET_DIM_ROW_MM * scale;
   // Volba pohledu: i řetězy po dílcích a čelech (výkres kusu, section-chains.ts).
-  const role = new Map(c.boards.map((b) => [b.id, b.role]));
-  const parts = boards.flatMap((x) => {
-    const r = role.get(x.id);
-    return r ? [{ role: r, r: x.r }] : [];
-  });
+  const parts = seen.boards.flatMap(({ board, r }) => (board ? [{ role: board.role, r }] : []));
   return [
     ...(chains ? chainDims(parts, { u0, u1, z0, z1 }, row, chains) : []),
     ...chain('celková-š', false, z0 - row(3), stops(u0, u1, [])),
@@ -112,21 +98,85 @@ function dimsOf(
   ];
 }
 
-/** Automatické kóty skříní v řezu a pohledu (položka kresby cabinet.viewDims). */
-export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame): Primitive[] {
+/** Kóta pohledu a skříň, které patří (pod jejím id se maže – `cabinet.hideAutoDims`). */
+export interface ViewAutoDim extends CabinetAutoDim {
+  readonly cabinetId: Id;
+}
+
+/** Skříně pohledu, jejichž kóty nejsou skryté. */
+function withLook(model: Model, s: Section) {
   return sectionCabinets(model, s).flatMap(({ c, g }) => {
     const look = dimensionLookIn(model.display, s, annotationFacts(`cabinet:${c.id}`, 'dimension'));
-    if (!look.visible) return [];
-    const range = g.item('cabinet.viewLegRange') ? legRangeDims(model, c, f, s.scale) : [];
-    const own = drawAutoDims(c.id, range, look, s.scale);
-    // Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost stylu
-    // skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
-    if (!g.item('cabinet.viewDims') && !s.cabinetChains) return own;
+    return look.visible ? [{ c, g, look }] : [];
+  });
+}
+
+/** Výkres kusu, ve kterém je víc skříní: kóty mají společné řady. */
+const isAssemblyView = (s: Section, shown: readonly unknown[]) => !!s.piece && shown.length > 1;
+
+/**
+ * Kreslí se hlavní kóty? Zaškrtnuté „Kóty skříní po dílcích“ je výslovná volba pohledu – kóty i tam, kde je podrobnost
+ * stylu skrývá (chyba 2026-12-12: ve střední podrobnosti nevznikla žádná kóta).
+ */
+const mainDims = (s: Section, { g }: { readonly g: ElementGraphics }) =>
+  !!g.item('cabinet.viewDims') || !!s.cabinetChains;
+
+/** Kóty, které si navzájem uhýbají čísly, a jejich vzhled. */
+interface DimGroup {
+  readonly dims: readonly ViewAutoDim[];
+  readonly look: DimensionLook;
+}
+
+/**
+ * Automatické kóty skříní, které řez nebo pohled ukazuje, bez smazaných: každá skříň má vlastní, výkres sestavy
+ * z více skříní společné řady vně celku (assembly-dims.ts).
+ */
+function dimGroups(model: Model, s: Section, f: SectionFrame): DimGroup[] {
+  const shown = withLook(model, s);
+  const first = shown[0];
+  if (first && isAssemblyView(s, shown)) {
+    if (!mainDims(s, first)) return [];
+    const cabinets = shown.map((x) => x.c);
+    const hidden = new Map(cabinets.map((c) => [c.id, c.hiddenDims ?? []]));
+    const dims = assemblyAutoDims(model, s, f, cabinets);
+    return [{ dims: dims.filter((d) => !hidden.get(d.cabinetId)?.includes(d.key)), look: first.look }];
+  }
+  return shown.flatMap(({ c, g, look }) => {
+    const of = (dims: readonly CabinetAutoDim[]) => ({
+      look,
+      dims: dims.map((d) => ({ ...d, cabinetId: c.id })),
+    });
+    const range = of(g.item('cabinet.viewLegRange') ? legRangeDims(model, c, f, s.scale) : []);
+    if (!mainDims(s, { g })) return [range];
     // Pero, barva a čára jako u všech kót (pokyn uživatele 2026-12-12: „nastavit si je jak chci“): položky
     // kresby kót, žádná zvláštní nábytková.
-    const auto = cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false);
-    return [...own, ...drawAutoDims(c.id, auto, look, s.scale)];
+    return [range, of(cabinetAutoDims(model, c, f, s.scale, s.cabinetChains ?? false))];
   });
+}
+
+/** Automatické kóty skříní, které řez nebo pohled právě ukazuje. */
+export const viewAutoDims = (model: Model, s: Section, f: SectionFrame): ViewAutoDim[] =>
+  dimGroups(model, s, f).flatMap((x) => x.dims);
+
+/** Kolik společných řad kót leží na které straně výkresu sestavy; null = výkres jedné skříně nebo běžný řez. */
+export function assemblyRowsShown(model: Model, s: Section, f: SectionFrame) {
+  const shown = withLook(model, s);
+  const first = shown[0];
+  if (!first || !isAssemblyView(s, shown)) return null;
+  const none = { bottom: 0, top: 0, left: 0, right: 0 };
+  return mainDims(s, first)
+    ? assemblyRowCount(
+        model,
+        s,
+        f,
+        shown.map((x) => x.c),
+      )
+    : none;
+}
+
+/** Automatické kóty skříní v řezu a pohledu (položka kresby cabinet.viewDims). */
+export function drawCabinetSectionDims(model: Model, s: Section, f: SectionFrame): Primitive[] {
+  return dimGroups(model, s, f).flatMap(({ dims, look }) => drawAutoDims(dims, look, s.scale));
 }
 
 /**
@@ -152,10 +202,10 @@ function legRangeDims(model: Model, c: Cabinet, f: SectionFrame, scale: number):
  * Kresba automatických kót (id kóty `cabinet:<skříň>/<klíč>` – editor podle něj kótu vybírá); čísla krátkých úseků se
  * rozestoupí, aby se nekryla (VK2612-1).
  */
-function drawAutoDims(id: string, dims: readonly CabinetAutoDim[], look: DimensionLook, scale: number) {
-  const lines = dims.map(({ key, a, b, vertical, text }) => ({
+function drawAutoDims(dims: readonly ViewAutoDim[], look: DimensionLook, scale: number) {
+  const lines = dims.map(({ cabinetId, key, a, b, vertical, text }) => ({
     d: {
-      id: `cabinet:${id}/${key}`,
+      id: `cabinet:${cabinetId}/${key}`,
       orientation: vertical ? ('vertical' as const) : ('horizontal' as const),
       ...(text !== null && { text }),
     },

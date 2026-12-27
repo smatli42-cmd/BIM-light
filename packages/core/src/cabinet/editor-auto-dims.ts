@@ -2,8 +2,9 @@
 // hlavní kóty): kóty pohledu editoru a co znamená přepsat jejich číslo – celková kóta = rozměr korpusu.
 import type { Model } from '../model/types.ts';
 import { effectiveFrame } from '../section/frame.ts';
+import { viewShows } from '../view/hidden.ts';
 import { cabinetEditorSection, EDITOR_SCALE, type CabinetEditorView } from './editor-view.ts';
-import { cabinetAutoDims, type CabinetAutoDim } from './section-dims.ts';
+import { cabinetAutoDims, viewAutoDims, type CabinetAutoDim } from './section-dims.ts';
 import type { Cabinet } from './types.ts';
 
 function allOf(m: Model, c: Cabinet, view: CabinetEditorView): CabinetAutoDim[] {
@@ -23,10 +24,14 @@ export function editorAutoDims(m: Model, c: Cabinet, view: CabinetEditorView): C
   return view === 'front' ? [] : allOf(m, c, view).filter((d) => d.key.includes(':celková-š'));
 }
 
-/** Klíče kót, které jde smazat: kóty čela a řezu editoru a už smazané. */
+/** Klíče kót, které jde smazat: kóty čela a řezu editoru, kóty pohledů výkresu kusu a už smazané. */
 export function autoDimKeys(m: Model, c: Cabinet): Set<string> {
   const keys = [...allOf(m, c, 'front'), ...allOf(m, c, 'section')].map((d) => d.key);
-  return new Set([...keys, ...(c.hiddenDims ?? [])]);
+  const drawn = Object.values(m.sections)
+    .filter((s) => s.piece && viewShows(m, s, c.id))
+    .flatMap((s) => viewAutoDims(m, s, effectiveFrame(m.sectionPresets, s)))
+    .filter((d) => d.cabinetId === c.id);
+  return new Set([...keys, ...drawn.map((d) => d.key), ...(c.hiddenDims ?? [])]);
 }
 
 /** Nejkratší kóta, kterou jde přepsat (spára mezi čely, úzký úsek se nepřepisuje – Rozhodl Code). */

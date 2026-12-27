@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import type { GridPath } from '../panel-grid/types.ts';
 import { effectiveFrame, toFrame } from '../section/frame.ts';
 import { cabinetEditorSection, EDITOR_SCALE } from './editor-view.ts';
-import { CABINET_DIM_ROW_MM } from './section-dims.ts';
+import { CABINET_DIM_ROW_MM } from './section-rects.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
 import { laidSpaces } from './spaces.ts';
 import type { Cabinet } from './types.ts';
