@@ -32,11 +32,11 @@ export { ownOutline } from './follow.ts';
 export {
   CEILING_PRESET_KEYS,
   CEILING_PRESETS,
-  isCeilingPreset,
   presetOf,
   type CeilingPreset,
   type CeilingPresetKey,
 } from './presets.ts';
+export { isCeilingPreset } from './preset-schema.ts';
 export { ceilingSectionBox, ceilingSectionLine, sectionThrough } from './section-line.ts';
 export { insidePolys, toSegment } from './segments.ts';
 export { profiledRuns, type ProfiledRun } from './edge-bodies.ts';

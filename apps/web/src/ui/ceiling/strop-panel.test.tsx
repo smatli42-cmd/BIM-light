@@ -46,6 +46,8 @@ function open(sample: string, select = true) {
     ids: () => ids(root),
     text: (id: string) => read(byId(root, id)),
     pressed: (id: string) => byId(root, id).attributes.find((a) => a.name === 'aria-pressed')?.value,
+    viewBox: (id: string) =>
+      byId(root, id).childNodes[0]?.attributes.find((a) => a.name === 'viewBox')?.value,
     click: (id: string) => (act(() => fire(byId(root, id), 'click')), show()),
   };
 }
@@ -134,5 +136,25 @@ describe(`${P}: velký řez hranou`, () => {
     openEdge(p.s, { ceilingId: ceiling.id, kind: 'wall', wallId: wall.wallId, side: wall.side, all: false });
     p.show();
     expect(p.text('ceiling-edge-section')).toContain(String(wall.type.width));
+    // Deska dotažená ke stěně čelo nemá, v řezu je její snížení pod stropem.
+    const plain = must(p.sum().wallEdges.find((e) => e.type.kind === 'fixed'));
+    openEdge(p.s, {
+      ceilingId: ceiling.id,
+      kind: 'wall',
+      wallId: plain.wallId,
+      side: plain.side,
+      all: false,
+    });
+    p.show();
+    const { structure } = p.one();
+    const tops = p
+      .sum()
+      .levels.map((l) => String(-Math.round(structure - p.one().floor - l.clearHeight) - 62));
+    expect(tops).toContain(p.viewBox('ceiling-edge-section')?.split(' ')[1]);
+    // Široký kaslík obrázek roztáhne, takže se do něj vejde i s kótou.
+    p.s.run('ceilingEdgeType.update', { edgeTypeId: wall.type.id, width: 450 });
+    openEdge(p.s, { ceilingId: ceiling.id, kind: 'wall', wallId: wall.wallId, side: wall.side, all: false });
+    p.show();
+    expect(Number(p.viewBox('ceiling-edge-section')?.split(' ')[0])).toBeLessThan(-550);
   });
 });

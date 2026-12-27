@@ -119,7 +119,7 @@ function BigSection(p: {
 }) {
   const all = profiledRuns(p.s.model, p.solved).filter((x) => p.runs.includes(x.run));
   const shown = all.find((x) => x.run.type.id === p.type.id) ?? all[0];
-  return shown ? <EdgeSection p={shown} /> : null;
+  return shown ? <EdgeSection p={shown} structure={p.solved.structure} /> : null;
 }
 
 export function EdgePage(p: P) {

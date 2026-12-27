@@ -1,5 +1,5 @@
 // Kóty velkého řezu hranou (docs/navrh-podhledy/rezy.js, rezDetail): které míry tvar ukazuje a jak se kreslí.
-import type { AnyEdgeKind, CeilingEdgeType } from '@bim-light/core';
+import { isCurtain, type CeilingEdgeType } from '@bim-light/core';
 import type { P } from './edge-shapes.ts';
 
 /** Kóta mezi dvěma body řezu (x napříč hranou, y nahoru, mm); `shift` posune text vodorovné kóty. */
@@ -11,19 +11,26 @@ export interface SectionDim {
 }
 
 const mm = (v: number) => String(Math.round(v));
-const isCurtain = (k: AnyEdgeKind) => k === 'curtain' || k === 'curtainLed';
+
+/** Rozměry obrázku: rozdíl výšek, šířka na každou stranu a kolikrát je větší než běžný řez. */
+interface View {
+  readonly wall: boolean;
+  readonly dz: number;
+  readonly side: number;
+  readonly size: number;
+}
 
 /** Kóty hrany mezi výškami: rozdíl výšek vpravo a míry tvaru. */
-function betweenDims(t: CeilingEdgeType, dz: number, right: number): SectionDim[] {
+function betweenDims(t: CeilingEdgeType, { dz, side, size }: View): SectionDim[] {
   const w = t.width ?? 0;
-  const under = -46;
+  const under = -46 * size;
   const across = (a: number, b: number, text: string): SectionDim => ({ a: [a, under], b: [b, under], text });
   const up = (x: number, a: number, b: number): SectionDim => ({ a: [x, a], b: [x, b], text: mm(b - a) });
-  const out = [up(right - 20, 0, dz)];
+  const out = [up(side - 20, 0, dz)];
   if (t.kind === 'led' || t.kind === 'floating') out.push(across(-w, 0, mm(w)));
   if (t.kind === 'led') {
     const lip = Math.min(t.height ?? 0, dz - 20);
-    out.push(up(44, 0, lip), up(84, lip, dz));
+    out.push(up(44 * size, 0, lip), up(84 * size, lip, dz));
   }
   if (t.kind === 'step' || t.kind === 'custom') out.push(across(0, w, mm(w)));
   if (t.kind === 'round') {
@@ -34,19 +41,20 @@ function betweenDims(t: CeilingEdgeType, dz: number, right: number): SectionDim[
 }
 
 /** Kóty ukončení u stěny (líc stěny v x = 0): snížení pod stropem a šířka kaslíku nebo spáry. */
-function wallDims(t: CeilingEdgeType, dz: number, left: number): SectionDim[] {
+function wallDims(t: CeilingEdgeType, { dz, side, size }: View): SectionDim[] {
   const w = t.width ?? 0;
-  if (t.kind === 'gap') return [{ a: [-w, -46], b: [0, -46], text: mm(w), shift: -26 }];
+  if (t.kind === 'gap') return [{ a: [-w, -46 * size], b: [0, -46 * size], text: mm(w), shift: -26 * size }];
   if (t.kind === 'fixed' || t.kind === 'moulding') return [];
-  const under = isCurtain(t.kind) ? -98 : -46;
+  const under = (isCurtain(t.kind) ? -98 : -46) * size;
+  // Svislá kóta stojí vedle čela kaslíku, ne v něm.
+  const x = Math.min(130 - side, -w - 18 * size);
   return [
-    { a: [left + 130, 0], b: [left + 130, dz], text: mm(dz) },
+    { a: [x, 0], b: [x, dz], text: mm(dz) },
     { a: [-w, under], b: [0, under], text: mm(w) },
   ];
 }
 
-export const sectionDims = (t: CeilingEdgeType, wall: boolean, dz: number, left: number, right: number) =>
-  wall ? wallDims(t, dz, left) : betweenDims(t, dz, right);
+export const sectionDims = (t: CeilingEdgeType, v: View) => (v.wall ? wallDims(t, v) : betweenDims(t, v));
 
 /** Kótovací čára s šikmými značkami; `size` = výška písma v mm řezu. */
 export function DimLine({ d, size }: { d: SectionDim; size: number }) {

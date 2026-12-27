@@ -9,7 +9,8 @@ const tabs = new WeakMap<Session, { readonly key: string; readonly tab: CeilingT
 const keyOf = (s: Session): string => {
   const id = s.selection.sole('ceilingIds') ?? '';
   const { level } = s.selection;
-  return `${id}|${level?.ceilingId === id ? level.levelId : ''}`;
+  // Odznačení a nový výběr téhož podhledu je nové kliknutí, platí pro něj Nastavit.
+  return `${s.selection.ceilingRun}|${id}|${level?.ceilingId === id ? level.levelId : ''}`;
 };
 
 export function ceilingTab(s: Session): CeilingTab {

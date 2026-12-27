@@ -1,15 +1,28 @@
 // Okna vedle sebe (koncepce rozhraní, části 2 E a G): rozvržení a aktivní okno. Nástroje, Obsah
 // a spodní lišta pracují s aktivním oknem; neaktivní okno jen kreslí svůj pohled.
+import type { Id } from '@bim-light/core';
 import { Viewport } from '../canvas/viewport.ts';
 import { STACK_SPLIT, type WindowState } from './screen.ts';
 import type { Session } from './session.ts';
-import { blur3D, close3D, is3DFocused, view3d } from '../view3d/state.ts';
-import { showPlanTab, tabExists } from './tabs.ts';
+import { blur3D, close3D, is3DFocused, open3D, view3d } from '../view3d/state.ts';
+import { currentTab, showPlanTab, tabExists, type ViewTab } from './tabs.ts';
 import { confirmValueEdit } from './confirm-edit.ts';
 import { restartTool } from './history.ts';
 
-/** Okna pod sebou (Dvě okna podhledu); `had` = kolik oken bylo vedle sebe předtím. */
-const stacks = new WeakMap<Session, { readonly had: number }>();
+/** Dvě okna podhledu pod sebou a rozvržení, které bylo předtím. */
+interface Stack {
+  /** Podlaží podhledu, kterým vede řez ve spodním okně. */
+  readonly storeyId: Id;
+  /** Okna v původním pořadí a co ukazovala. */
+  readonly was: readonly { readonly window: WindowState; readonly tab: ViewTab }[];
+  readonly active: number;
+  /** Vedle bylo otevřené 3D: na dobu dvou oken se zavře a potom vrátí. */
+  readonly had3d: boolean;
+}
+const stacks = new WeakMap<Session, Stack>();
+
+/** Podlaží, jehož podhled ukazují okna pod sebou; null = okna pod sebou nejsou. */
+export const stackStorey = (s: Session): Id | null => (isStacked(s) && stacks.get(s)?.storeyId) || null;
 
 /** Jsou okna pod sebou? S 3D oknem navíc se skládají vedle sebe jako vždy. */
 export const isStacked = (s: Session): boolean => stacks.has(s) && s.windows.length === 2 && !view3d(s).open;
@@ -17,9 +30,13 @@ export const isStacked = (s: Session): boolean => stacks.has(s) && s.windows.len
 /** Okno, ve kterém se pracuje, nahoru a druhé pod něj; co v oknech bylo, zůstane v záložkách. */
 export function stackWindows(s: Session) {
   if (isStacked(s)) return;
-  const had = s.windows.length;
+  const was = s.windows.map((window) => ({ window, tab: currentTab(s, window) }));
+  // 3D otevřené až k dvěma oknům: platí rozvržení, které bylo před nimi.
+  const kept = stacks.get(s);
+  const next = { storeyId: s.storeyId, was, active: s.active, had3d: view3d(s).open, ...kept };
+  if (view3d(s).open) close3D(s);
   const { width, height } = s.viewport;
-  if (had === 1) {
+  if (s.windows.length === 1) {
     // Výkres se zúží na horní část okna, střed kresby zůstane uprostřed.
     s.viewport.resize(width, height * STACK_SPLIT);
     setLayout(s, 2);
@@ -28,25 +45,34 @@ export function stackWindows(s: Session) {
     s.windows.reverse();
     s.active = 0;
   }
-  stacks.set(s, { had });
+  stacks.set(s, next);
   s.changed();
 }
 
 /** Zpět na rozvržení, které bylo před Dvěma okny. */
 export function unstackWindows(s: Session) {
-  const had = stacks.get(s)?.had ?? 1;
+  const st = stacks.get(s);
   stacks.delete(s);
-  if (had === 1) {
+  if (!st || st.was.length === 1) {
     s.active = 0;
-    return setLayout(s, 1);
+    setLayout(s, 1);
+  } else {
+    const lower = s.windows[1];
+    const old = st.was.find((w) => w.window === lower);
+    if (old && old.tab.kind !== '3d') showPlanTab(s, 1, old.tab);
+    if (st.was.every((w) => s.windows.includes(w.window))) {
+      s.windows.splice(0, s.windows.length, ...st.was.map((w) => w.window));
+      s.active = Math.min(st.active, s.windows.length - 1);
+    }
   }
+  if (st?.had3d && !view3d(s).open) open3D(s);
   s.changed();
 }
 
 /** Po každé změně modelu: podhled zmizel (Zpět, smazání), spodní okno s řezem nemá co ukázat. */
 export function checkStack(s: Session) {
-  if (stacks.has(s) && !Object.values(s.model.ceilings).some((c) => c.storeyId === s.storeyId))
-    unstackWindows(s);
+  const st = stacks.get(s);
+  if (st && !Object.values(s.model.ceilings).some((c) => c.storeyId === st.storeyId)) unstackWindows(s);
 }
 
 /** Pohled okna zmizel (Zpět): ukáže se poslední půdorys z jeho záložek, jinak první pohled projektu. */

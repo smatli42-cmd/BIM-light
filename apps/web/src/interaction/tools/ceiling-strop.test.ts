@@ -12,10 +12,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
 import { choosePreset } from '../../session/ceiling-presets.ts';
 import { deleteCeilings } from '../../session/ceiling-state.ts';
-import { canStack, clearHeightStatus, stackedFocus, toggleTwoWindows } from '../../session/ceiling-view.ts';
+import {
+  canStack,
+  clearHeightStatus,
+  openCeilingView,
+  stackedFocus,
+  toggleTwoWindows,
+} from '../../session/ceiling-view.ts';
 import { Session } from '../../session/session.ts';
-import { activate, isStacked } from '../../session/windows.ts';
+import { currentTab, showPlanTab } from '../../session/tabs.ts';
+import { activate, isStacked, openInActive, setLayout, setWindowView } from '../../session/windows.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
+import { open3D, view3d } from '../../view3d/state.ts';
 import { handleKey } from '../keyboard.ts';
 import { armedEdge, pickEdgeTile } from './select/edge-arm.ts';
 
@@ -95,6 +103,78 @@ describe(`${P}: dvě okna`, () => {
     toggleTwoWindows(t.s);
     expect([t.s.windows.length, isStacked(t.s)]).toEqual([2, true]);
     expect(t.s.model.sections).toBe(sections);
+  });
+
+  /** Podhled hotový, zpět v jednom okně, druhé podlaží bez podhledu. */
+  function second() {
+    const t = withBand();
+    toggleTwoWindows(t.s);
+    t.s.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const upper = Object.values(t.s.model.views).find((v) => v.storeyId !== t.s.storeyId && !v.kind)!;
+    return { ...t, upper };
+  }
+
+  it(`${P}: dvě okna vedle sebe se po vypnutí vrátí celá: pořadí, pohledy i záložky`, () => {
+    for (const active of [0, 1]) {
+      const t = second();
+      setLayout(t.s, 2);
+      setWindowView(t.s, 1 - active, t.upper.id);
+      t.s.windows[1 - active]!.tabs = [{ kind: 'plan', id: t.upper.id }];
+      activate(t.s, active);
+      const look = () => [t.s.active, ...t.s.windows.map((w) => currentTab(t.s, w).id)];
+      const before = look();
+      toggleTwoWindows(t.s);
+      expect([isStacked(t.s), t.s.active, !!t.s.windows[1]?.sectionId]).toEqual([true, 0, true]);
+      toggleTwoWindows(t.s);
+      expect([isStacked(t.s), ...look()]).toEqual([false, ...before]);
+    }
+  });
+
+  it(`${P}: jiné podlaží v horním okně spodní řez nezavře a tlačítko dvě okna pořád vypne`, () => {
+    const t = second();
+    toggleTwoWindows(t.s);
+    openInActive(t.s, t.upper.id);
+    const { storeyId } = t.upper;
+    const [start, end] = [
+      { x: 0, y: 0 },
+      { x: 3000, y: 0 },
+    ];
+    t.s.run('wall.create', { storeyId, start, end });
+    expect([isStacked(t.s), canStack(t.s)]).toEqual([true, true]);
+    expect(stackedFocus(t.s, 1, t.s.windows[1]?.sectionId ?? '')).not.toBeNull();
+    toggleTwoWindows(t.s);
+    expect(t.s.windows).toHaveLength(1);
+  });
+
+  it(`${P}: otevřené 3D se na dobu dvou oken zavře a potom vrátí`, () => {
+    const t = second();
+    open3D(t.s);
+    toggleTwoWindows(t.s);
+    expect([isStacked(t.s), view3d(t.s).open]).toEqual([true, false]);
+    // 3D otevřené až potom: klik na Dvě okna se k nim vrátí, další je zavře.
+    open3D(t.s);
+    toggleTwoWindows(t.s);
+    expect([isStacked(t.s), view3d(t.s).open]).toEqual([true, false]);
+    toggleTwoWindows(t.s);
+    expect([t.s.windows.length, view3d(t.s).open]).toEqual([1, true]);
+  });
+
+  it(`${P}: okno s výkazem nad pohledem na strop dá pohled na strop`, () => {
+    const t = second();
+    const [id] = Object.keys(t.s.model.schedules);
+    showPlanTab(t.s, 0, { kind: 'schedule', id: id! });
+    openCeilingView(t.s);
+    expect(currentTab(t.s, t.s.windows[0]!)).toEqual({ kind: 'plan', id: t.s.viewId });
+    expect(t.s.view.kind).toBe('ceiling');
+  });
+
+  it(`${P}: karta Přidat patří jednomu výběru; po odznačení a novém kliknutí je Nastavit`, () => {
+    const t = withBand();
+    expect(ceilingTab(t.s)).toBe('add');
+    const id = t.id();
+    t.s.selection.clear();
+    t.s.selection.only('ceilingIds', [id]);
+    expect(ceilingTab(t.s)).toBe('set');
   });
 
   it(`${P}: smazaný poslední podhled zavře spodní okno a místo prázdného stropu ukáže půdorys`, () => {

@@ -12,10 +12,11 @@ import {
 } from '@bim-light/core';
 import { is3DFocused } from '../view3d/state.ts';
 import { stropOn } from './ceiling-flags.ts';
+import { ceilingTab, setCeilingTab } from './ceiling-tab.ts';
 import type { Session } from './session.ts';
 import { activeTabOf } from './section-windows.ts';
-import { showPlanTab } from './tabs.ts';
-import { activate, isStacked, openInActive, stackWindows, unstackWindows } from './windows.ts';
+import { currentTab, showPlanTab } from './tabs.ts';
+import { activate, isStacked, openInActive, stackStorey, stackWindows, unstackWindows } from './windows.ts';
 
 const viewOf = (s: Session, storeyId: Id) =>
   Object.values(s.model.views).find((v) => v.kind === 'ceiling' && v.storeyId === storeyId);
@@ -27,8 +28,8 @@ function shownCeiling(s: Session): CeilingSolved | null {
   return (id && solvedCeiling(s.model, id)) || null;
 }
 
-/** Tlačítko Dvě okna má smysl, jen když je na podlaží podhled. */
-export const canStack = (s: Session): boolean => !!shownCeiling(s);
+/** Tlačítko Dvě okna má smysl, jen když je na podlaží podhled, nebo je co zavřít. */
+export const canStack = (s: Session): boolean => isStacked(s) || !!shownCeiling(s);
 
 /** Ukazuje okno, ve kterém se pracuje, půdorys nebo pohled na strop? */
 const inPlan = (s: Session): boolean => !is3DFocused(s) && !!activeTabOf(s, 'plan');
@@ -38,16 +39,20 @@ export function openCeilingView(s: Session, storeyId: Id = s.storeyId) {
   const v = viewOf(s, storeyId);
   if (!v || (inPlan(s) && s.view.id === v.id)) return;
   // Ve Dvou oknech je pohled na strop hned vedle řezu: stačí přejít do jeho okna.
-  const shown = s.windows.findIndex((w) => w.viewId === v.id && !w.sectionId);
+  const shown = s.windows.findIndex((w) => {
+    const t = currentTab(s, w);
+    return t.kind === 'plan' && t.id === v.id;
+  });
   if (shown >= 0 && shown !== s.active && !is3DFocused(s)) return activate(s, shown);
   const ceilingIds = s.selection.of('ceilingIds');
   const { level, edge } = s.selection;
+  const tab = ceilingTab(s);
   openInActive(s, v.id);
   if (!ceilingIds.length) return;
   s.selection.only('ceilingIds', ceilingIds);
   s.selection.level = level;
   if (edge) s.selection.edge = edge;
-  s.changed();
+  setCeilingTab(s, tab);
 }
 
 /** Poslední podhled podlaží je smazaný: prázdný pohled na strop vystřídá půdorys podlaží (maketa). */
@@ -97,11 +102,13 @@ export function showTwoWindows(s: Session) {
   if (!inPlan(s)) return;
   const id = sectionFor(s, c);
   if (!id) return;
+  const alone = s.windows.length === 1;
   stackWindows(s);
   keepInSight(s, c);
   showPlanTab(s, 1, { kind: 'section', id });
   const w = s.windows[1];
-  if (w && w.tabs?.length === 2 && w.tabs[0]?.kind === 'plan') w.tabs = [{ kind: 'section', id }];
+  // Nové okno začíná půdorysem, ten v něm nikdo neotevřel; záložky okna, které už tu bylo, zůstanou.
+  if (w && alone) w.tabs = [{ kind: 'section', id }];
   s.changed();
 }
 
@@ -112,9 +119,15 @@ export function toggleTwoWindows(s: Session) {
 
 /** Výřez řezu ve spodním okně: jen podhled a strop nad ním; null = celá kresba řezu. */
 export function stackedFocus(s: Session, index: number, sectionId: Id) {
+  const storeyId = index === 1 ? stackStorey(s) : null;
   const section = s.model.sections[sectionId];
-  const c = index === 1 && isStacked(s) ? shownCeiling(s) : null;
-  return c && section && sectionThrough({ ...s.model, sections: { [sectionId]: section } }, c)
+  if (!storeyId || !section) return null;
+  // Horní okno smí mezitím ukazovat jiné podlaží: řez patří podhledu, u kterého se okna otevřela.
+  const own = s.selection.sole('ceilingIds');
+  const all = Object.values(s.model.ceilings).filter((c) => c.storeyId === storeyId);
+  const id = (all.find((c) => c.id === own) ?? all[0])?.id;
+  const c = id && solvedCeiling(s.model, id);
+  return c && sectionThrough({ ...s.model, sections: { [sectionId]: section } }, c)
     ? ceilingSectionBox(c, section)
     : null;
 }
