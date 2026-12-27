@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1130" role="img" aria-label="Kuchyňská linka 2 400 mm s troubou, myčkou, dřezem a zásuvkami: čelo a dva řezy s mírami v mm"><style>text{font-family:Arial,sans-serif;fill:#222}.h{font-size:18px;font-weight:bold}.b{font-size:14px;font-weight:bold}.t{font-size:12.5px}.d{font-size:12px;fill:#0b4f8a}
+rect,polygon,line,path{stroke:#333;stroke-width:1;fill:none}.top,.topc{fill:#b9a58a}.topc{stroke-width:1.8}.korp{fill:#fff}.fr{fill:#f3ece0}.frm{fill:#e3edf5}.sokl{fill:#d5d5d5}
+.app{fill:#dfe3e6}.ctl{fill:#555}.gl{fill:#8b9399}.han{fill:#222}.hid{stroke-dasharray:6 4;stroke:#777}.flap{stroke:#0b4f8a;stroke-dasharray:10 4}
+.side{fill:#fbf8f2;stroke:#aaa}.cutb{fill:#e0c79b;stroke-width:1.6}.cutf{fill:#cf9f5e;stroke-width:1.6}.box{stroke:#999;fill:#fff}.leg{fill:#666}.wall{fill:#cfcfcf;stroke:#888}.floor{stroke-width:2.5}
+.k{stroke:#0b4f8a;stroke-width:.8}.kk{stroke:#0b4f8a;stroke-width:1.6}.cut{stroke-width:2.5}.air{stroke:#c0392b;stroke-width:2}</style><defs><marker id="s" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:#c0392b;stroke:none"/></marker></defs><rect width="1240" height="1130" style="fill:#fff;stroke:none"/>
+<text x="40.0" y="36.0" class="h" text-anchor="start">Linka 2 400 mm – čelo</text>
+<rect x="150.0" y="110.0" width="960.0" height="15.2" class="top"/>
+<rect x="150.0" y="125.2" width="240.0" height="304.8" class="korp"/>
+<rect x="630.0" y="125.2" width="240.0" height="304.8" class="korp"/>
+<rect x="870.0" y="125.2" width="240.0" height="304.8" class="korp"/>
+<rect x="150.0" y="430.0" width="960.0" height="40.0" class="sokl"/>
+<rect x="150.0" y="369.6" width="240.0" height="60.4" class="fr"/>
+<rect x="151.0" y="130.4" width="238.0" height="238.0" class="app"/>
+<rect x="151.0" y="130.4" width="238.0" height="36.0" class="ctl"/>
+<rect x="174.0" y="194.0" width="192.0" height="156.0" class="gl"/>
+<rect x="166.8" y="177.2" width="206.4" height="8.0" class="han"/>
+<rect x="390.0" y="125.2" width="240.0" height="304.8" class="frm"/>
+<rect x="390.4" y="127.2" width="239.2" height="302.4" class="hid"/>
+<line x1="390.0" y1="430.0" x2="510.0" y2="125.2" class="flap"/>
+<line x1="630.0" y1="430.0" x2="510.0" y2="125.2" class="flap"/>
+<rect x="630.0" y="192.6" width="240.0" height="237.4" class="fr"/>
+<rect x="630.0" y="125.2" width="240.0" height="66.2" class="fr"/>
+<rect x="650.0" y="110.0" width="200.0" height="72.0" class="hid"/>
+<rect x="870.0" y="329.2" width="240.0" height="100.8" class="fr"/>
+<rect x="870.0" y="227.2" width="240.0" height="100.8" class="fr"/>
+<rect x="870.0" y="125.2" width="240.0" height="100.8" class="fr"/>
+<text x="270.0" y="492.0" class="b" text-anchor="middle">trouba</text>
+<text x="270.0" y="508.0" class="t" text-anchor="middle">zásuvka pod ní</text>
+<text x="510.0" y="492.0" class="b" text-anchor="middle">myčka</text>
+<text x="510.0" y="508.0" class="t" text-anchor="middle">jen čelo, bez korpusu</text>
+<text x="750.0" y="492.0" class="b" text-anchor="middle">dřez</text>
+<text x="750.0" y="508.0" class="t" text-anchor="middle">výplň a zásuvka</text>
+<text x="990.0" y="492.0" class="b" text-anchor="middle">zásuvky</text>
+<text x="990.0" y="508.0" class="t" text-anchor="middle">3 × 252</text>
+<line x1="150.0" y1="532.0" x2="390.0" y2="532.0" class="k"/>
+<text x="270.0" y="528.0" class="d" text-anchor="middle">600</text>
+<line x1="390.0" y1="532.0" x2="630.0" y2="532.0" class="k"/>
+<text x="510.0" y="528.0" class="d" text-anchor="middle">600</text>
+<line x1="630.0" y1="532.0" x2="870.0" y2="532.0" class="k"/>
+<text x="750.0" y="528.0" class="d" text-anchor="middle">600</text>
+<line x1="870.0" y1="532.0" x2="1110.0" y2="532.0" class="k"/>
+<text x="990.0" y="528.0" class="d" text-anchor="middle">600</text>
+<line x1="146.0" y1="536.0" x2="154.0" y2="528.0" class="kk"/>
+<line x1="150.0" y1="526.0" x2="150.0" y2="538.0" class="k"/>
+<line x1="386.0" y1="536.0" x2="394.0" y2="528.0" class="kk"/>
+<line x1="390.0" y1="526.0" x2="390.0" y2="538.0" class="k"/>
+<line x1="626.0" y1="536.0" x2="634.0" y2="528.0" class="kk"/>
+<line x1="630.0" y1="526.0" x2="630.0" y2="538.0" class="k"/>
+<line x1="866.0" y1="536.0" x2="874.0" y2="528.0" class="kk"/>
+<line x1="870.0" y1="526.0" x2="870.0" y2="538.0" class="k"/>
+<line x1="1106.0" y1="536.0" x2="1114.0" y2="528.0" class="kk"/>
+<line x1="1110.0" y1="526.0" x2="1110.0" y2="538.0" class="k"/>
+<line x1="150.0" y1="556.0" x2="1110.0" y2="556.0" class="k"/>
+<text x="630.0" y="552.0" class="d" text-anchor="middle">2 400</text>
+<line x1="146.0" y1="560.0" x2="154.0" y2="552.0" class="kk"/>
+<line x1="150.0" y1="550.0" x2="150.0" y2="562.0" class="k"/>
+<line x1="1106.0" y1="560.0" x2="1114.0" y2="552.0" class="kk"/>
+<line x1="1110.0" y1="550.0" x2="1110.0" y2="562.0" class="k"/>
+<line x1="118.0" y1="470.0" x2="118.0" y2="430.0" class="k"/>
+<text x="114.0" y="450.0" class="d" text-anchor="middle" transform="rotate(-90 114.0 450.0)">100</text>
+<line x1="118.0" y1="430.0" x2="118.0" y2="369.6" class="k"/>
+<text x="114.0" y="399.8" class="d" text-anchor="middle" transform="rotate(-90 114.0 399.8)">151</text>
+<line x1="118.0" y1="369.6" x2="118.0" y2="368.4" class="k"/>
+<text x="109.0" y="373.0" class="d" text-anchor="end">3</text>
+<line x1="118.0" y1="368.4" x2="118.0" y2="130.4" class="k"/>
+<text x="114.0" y="249.4" class="d" text-anchor="middle" transform="rotate(-90 114.0 249.4)">595</text>
+<line x1="118.0" y1="130.4" x2="118.0" y2="125.2" class="k"/>
+<text x="109.0" y="131.8" class="d" text-anchor="end">13</text>
+<line x1="118.0" y1="125.2" x2="118.0" y2="110.0" class="k"/>
+<text x="91.0" y="121.6" class="d" text-anchor="end">38</text>
+<line x1="114.0" y1="474.0" x2="122.0" y2="466.0" class="kk"/>
+<line x1="112.0" y1="470.0" x2="124.0" y2="470.0" class="k"/>
+<line x1="114.0" y1="434.0" x2="122.0" y2="426.0" class="kk"/>
+<line x1="112.0" y1="430.0" x2="124.0" y2="430.0" class="k"/>
+<line x1="114.0" y1="373.6" x2="122.0" y2="365.6" class="kk"/>
+<line x1="112.0" y1="369.6" x2="124.0" y2="369.6" class="k"/>
+<line x1="114.0" y1="372.4" x2="122.0" y2="364.4" class="kk"/>
+<line x1="112.0" y1="368.4" x2="124.0" y2="368.4" class="k"/>
+<line x1="114.0" y1="134.4" x2="122.0" y2="126.4" class="kk"/>
+<line x1="112.0" y1="130.4" x2="124.0" y2="130.4" class="k"/>
+<line x1="114.0" y1="129.2" x2="122.0" y2="121.2" class="kk"/>
+<line x1="112.0" y1="125.2" x2="124.0" y2="125.2" class="k"/>
+<line x1="114.0" y1="114.0" x2="122.0" y2="106.0" class="kk"/>
+<line x1="112.0" y1="110.0" x2="124.0" y2="110.0" class="k"/>
+<line x1="64.0" y1="470.0" x2="64.0" y2="110.0" class="k"/>
+<text x="60.0" y="290.0" class="d" text-anchor="middle" transform="rotate(-90 60.0 290.0)">900</text>
+<line x1="60.0" y1="474.0" x2="68.0" y2="466.0" class="kk"/>
+<line x1="58.0" y1="470.0" x2="70.0" y2="470.0" class="k"/>
+<line x1="60.0" y1="114.0" x2="68.0" y2="106.0" class="kk"/>
+<line x1="58.0" y1="110.0" x2="70.0" y2="110.0" class="k"/>
+<line x1="1144.0" y1="470.0" x2="1144.0" y2="430.0" class="k"/>
+<text x="1140.0" y="450.0" class="d" text-anchor="middle" transform="rotate(-90 1140.0 450.0)">100</text>
+<line x1="1144.0" y1="430.0" x2="1144.0" y2="125.2" class="k"/>
+<text x="1140.0" y="277.6" class="d" text-anchor="middle" transform="rotate(-90 1140.0 277.6)">762</text>
+<line x1="1144.0" y1="125.2" x2="1144.0" y2="110.0" class="k"/>
+<text x="1135.0" y="121.6" class="d" text-anchor="end">38</text>
+<line x1="1140.0" y1="474.0" x2="1148.0" y2="466.0" class="kk"/>
+<line x1="1138.0" y1="470.0" x2="1150.0" y2="470.0" class="k"/>
+<line x1="1140.0" y1="434.0" x2="1148.0" y2="426.0" class="kk"/>
+<line x1="1138.0" y1="430.0" x2="1150.0" y2="430.0" class="k"/>
+<line x1="1140.0" y1="129.2" x2="1148.0" y2="121.2" class="kk"/>
+<line x1="1138.0" y1="125.2" x2="1150.0" y2="125.2" class="k"/>
+<line x1="1140.0" y1="114.0" x2="1148.0" y2="106.0" class="kk"/>
+<line x1="1138.0" y1="110.0" x2="1150.0" y2="110.0" class="k"/>
+<text x="510.0" y="270.0" class="b" text-anchor="middle">čelo 600 × 762</text>
+<text x="510.0" y="288.0" class="t" text-anchor="middle">sklopí se dolů</text>
+<text x="510.0" y="454.8" class="t" text-anchor="middle">sokl běží i pod myčkou</text>
+<text x="750.0" y="310.0" class="d" text-anchor="middle">593,5</text>
+<text x="750.0" y="164.0" class="d" text-anchor="middle">165,5</text>
+<text x="270.0" y="404.0" class="d" text-anchor="middle">151</text>
+<line x1="270.0" y1="88.0" x2="270.0" y2="104.0" class="cut"/>
+<text x="280.0" y="100.0" class="b" text-anchor="middle">A</text>
+<line x1="510.0" y1="88.0" x2="510.0" y2="104.0" class="cut"/>
+<text x="520.0" y="100.0" class="b" text-anchor="middle">B</text>
+<text x="40.0" y="600.0" class="h" text-anchor="start">Řez A – trouba</text>
+<rect x="361.2" y="651.0" width="16.0" height="392.0" class="wall"/>
+<line x1="106.0" y1="1035.0" x2="377.2" y2="1035.0" class="floor"/>
+<rect x="121.2" y="675.0" width="240.0" height="15.2" class="topc"/>
+<rect x="137.2" y="690.2" width="224.0" height="344.8" class="side"/>
+<rect x="137.2" y="995.0" width="7.2" height="40.0" class="cutb"/>
+<rect x="137.2" y="987.8" width="204.0" height="7.2" class="cutb"/>
+<rect x="137.2" y="933.4" width="204.0" height="7.2" class="cutb"/>
+<rect x="137.2" y="690.2" width="40.0" height="7.2" class="cutb"/>
+<rect x="321.2" y="690.2" width="40.0" height="7.2" class="cutb"/>
+<rect x="130.0" y="934.6" width="7.2" height="60.4" class="cutf"/>
+<rect x="137.2" y="952.6" width="200.0" height="31.2" class="box"/>
+<rect x="137.2" y="703.4" width="219.2" height="228.0" class="app"/>
+<rect x="129.2" y="695.4" width="8.0" height="238.0" class="ctl"/>
+<rect x="119.2" y="742.2" width="10.0" height="8.0" class="han"/>
+<path d="M351.2 1011.0 V935.0" class="air" marker-end="url(#s)"/>
+<line x1="121.2" y1="1063.0" x2="130.0" y2="1063.0" class="k"/>
+<text x="116.6" y="1055.0" class="d" text-anchor="middle">22</text>
+<line x1="130.0" y1="1063.0" x2="137.2" y2="1063.0" class="k"/>
+<text x="139.6" y="1055.0" class="d" text-anchor="middle">18</text>
+<line x1="137.2" y1="1063.0" x2="341.2" y2="1063.0" class="k"/>
+<text x="239.2" y="1059.0" class="d" text-anchor="middle">510</text>
+<line x1="341.2" y1="1063.0" x2="361.2" y2="1063.0" class="k"/>
+<text x="351.2" y="1059.0" class="d" text-anchor="middle">50</text>
+<line x1="117.2" y1="1067.0" x2="125.2" y2="1059.0" class="kk"/>
+<line x1="121.2" y1="1057.0" x2="121.2" y2="1069.0" class="k"/>
+<line x1="126.0" y1="1067.0" x2="134.0" y2="1059.0" class="kk"/>
+<line x1="130.0" y1="1057.0" x2="130.0" y2="1069.0" class="k"/>
+<line x1="133.2" y1="1067.0" x2="141.2" y2="1059.0" class="kk"/>
+<line x1="137.2" y1="1057.0" x2="137.2" y2="1069.0" class="k"/>
+<line x1="337.2" y1="1067.0" x2="345.2" y2="1059.0" class="kk"/>
+<line x1="341.2" y1="1057.0" x2="341.2" y2="1069.0" class="k"/>
+<line x1="357.2" y1="1067.0" x2="365.2" y2="1059.0" class="kk"/>
+<line x1="361.2" y1="1057.0" x2="361.2" y2="1069.0" class="k"/>
+<line x1="121.2" y1="1087.0" x2="361.2" y2="1087.0" class="k"/>
+<text x="241.2" y="1083.0" class="d" text-anchor="middle">600 pracovní deska</text>
+<line x1="117.2" y1="1091.0" x2="125.2" y2="1083.0" class="kk"/>
+<line x1="121.2" y1="1081.0" x2="121.2" y2="1093.0" class="k"/>
+<line x1="357.2" y1="1091.0" x2="365.2" y2="1083.0" class="kk"/>
+<line x1="361.2" y1="1081.0" x2="361.2" y2="1093.0" class="k"/>
+<line x1="137.2" y1="661.0" x2="361.2" y2="661.0" class="k"/>
+<text x="249.2" y="657.0" class="d" text-anchor="middle">korpus a nika 560</text>
+<line x1="133.2" y1="665.0" x2="141.2" y2="657.0" class="kk"/>
+<line x1="137.2" y1="655.0" x2="137.2" y2="667.0" class="k"/>
+<line x1="357.2" y1="665.0" x2="365.2" y2="657.0" class="kk"/>
+<line x1="361.2" y1="655.0" x2="361.2" y2="667.0" class="k"/>
+<line x1="87.2" y1="1035.0" x2="87.2" y2="995.0" class="k"/>
+<text x="83.2" y="1015.0" class="d" text-anchor="middle" transform="rotate(-90 83.2 1015.0)">100</text>
+<line x1="87.2" y1="995.0" x2="87.2" y2="987.8" class="k"/>
+<text x="78.2" y="995.4" class="d" text-anchor="end">18</text>
+<line x1="87.2" y1="987.8" x2="87.2" y2="940.6" class="k"/>
+<text x="83.2" y="964.2" class="d" text-anchor="middle" transform="rotate(-90 83.2 964.2)">118</text>
+<line x1="87.2" y1="940.6" x2="87.2" y2="933.4" class="k"/>
+<text x="78.2" y="941.0" class="d" text-anchor="end">18</text>
+<line x1="87.2" y1="933.4" x2="87.2" y2="697.4" class="k"/>
+<text x="83.2" y="815.4" class="d" text-anchor="middle" transform="rotate(-90 83.2 815.4)">590</text>
+<line x1="87.2" y1="697.4" x2="87.2" y2="690.2" class="k"/>
+<text x="78.2" y="697.8" class="d" text-anchor="end">18</text>
+<line x1="87.2" y1="690.2" x2="87.2" y2="675.0" class="k"/>
+<text x="60.2" y="686.6" class="d" text-anchor="end">38</text>
+<line x1="83.2" y1="1039.0" x2="91.2" y2="1031.0" class="kk"/>
+<line x1="81.2" y1="1035.0" x2="93.2" y2="1035.0" class="k"/>
+<line x1="83.2" y1="999.0" x2="91.2" y2="991.0" class="kk"/>
+<line x1="81.2" y1="995.0" x2="93.2" y2="995.0" class="k"/>
+<line x1="83.2" y1="991.8" x2="91.2" y2="983.8" class="kk"/>
+<line x1="81.2" y1="987.8" x2="93.2" y2="987.8" class="k"/>
+<line x1="83.2" y1="944.6" x2="91.2" y2="936.6" class="kk"/>
+<line x1="81.2" y1="940.6" x2="93.2" y2="940.6" class="k"/>
+<line x1="83.2" y1="937.4" x2="91.2" y2="929.4" class="kk"/>
+<line x1="81.2" y1="933.4" x2="93.2" y2="933.4" class="k"/>
+<line x1="83.2" y1="701.4" x2="91.2" y2="693.4" class="kk"/>
+<line x1="81.2" y1="697.4" x2="93.2" y2="697.4" class="k"/>
+<line x1="83.2" y1="694.2" x2="91.2" y2="686.2" class="kk"/>
+<line x1="81.2" y1="690.2" x2="93.2" y2="690.2" class="k"/>
+<line x1="83.2" y1="679.0" x2="91.2" y2="671.0" class="kk"/>
+<line x1="81.2" y1="675.0" x2="93.2" y2="675.0" class="k"/>
+<text x="246.8" y="817.0" class="b" text-anchor="middle">trouba 548</text>
+<text x="246.8" y="835.0" class="t" text-anchor="middle">za ní 12, bez zad</text>
+<text x="391.2" y="699.0" class="t" text-anchor="start">nika 564 × 590 × 560</text>
+<text x="391.2" y="716.0" class="t" text-anchor="start">(potřebuje 560–568 ×</text>
+<text x="391.2" y="733.0" class="t" text-anchor="start">585–595, hloubka min. 550)</text>
+<text x="391.2" y="750.0" class="t" text-anchor="start"></text>
+<text x="391.2" y="767.0" class="t" text-anchor="start">místo stropu dvě lišty 100</text>
+<text x="391.2" y="784.0" class="t" text-anchor="start">záda skříňky nejsou</text>
+<text x="391.2" y="801.0" class="t" text-anchor="start">police a dno končí</text>
+<text x="391.2" y="818.0" class="t" text-anchor="start">50 mm před stěnou,</text>
+<text x="391.2" y="835.0" class="t" text-anchor="start">mezerou jde vzduch</text>
+<text x="660.0" y="600.0" class="h" text-anchor="start">Řez B – myčka</text>
+<rect x="981.2" y="651.0" width="16.0" height="392.0" class="wall"/>
+<line x1="726.0" y1="1035.0" x2="997.2" y2="1035.0" class="floor"/>
+<rect x="741.2" y="675.0" width="240.0" height="15.2" class="topc"/>
+<rect x="750.0" y="690.2" width="7.2" height="304.8" class="cutf"/>
+<polygon class="app" points="757.2,995.0 803.2,995.0 803.2,1018.2 977.2,1018.2 977.2,692.2 757.2,692.2"/>
+<rect x="757.2" y="995.0" width="7.2" height="40.0" class="cutb"/>
+<rect x="814.0" y="1018.2" width="8.0" height="16.8" class="leg"/>
+<rect x="958.0" y="1018.2" width="8.0" height="16.8" class="leg"/>
+<line x1="741.2" y1="1063.0" x2="750.0" y2="1063.0" class="k"/>
+<text x="736.6" y="1055.0" class="d" text-anchor="middle">22</text>
+<line x1="750.0" y1="1063.0" x2="757.2" y2="1063.0" class="k"/>
+<text x="759.6" y="1055.0" class="d" text-anchor="middle">18</text>
+<line x1="757.2" y1="1063.0" x2="977.2" y2="1063.0" class="k"/>
+<text x="867.2" y="1059.0" class="d" text-anchor="middle">550</text>
+<line x1="977.2" y1="1063.0" x2="981.2" y2="1063.0" class="k"/>
+<text x="987.2" y="1055.0" class="d" text-anchor="middle">10</text>
+<line x1="737.2" y1="1067.0" x2="745.2" y2="1059.0" class="kk"/>
+<line x1="741.2" y1="1057.0" x2="741.2" y2="1069.0" class="k"/>
+<line x1="746.0" y1="1067.0" x2="754.0" y2="1059.0" class="kk"/>
+<line x1="750.0" y1="1057.0" x2="750.0" y2="1069.0" class="k"/>
+<line x1="753.2" y1="1067.0" x2="761.2" y2="1059.0" class="kk"/>
+<line x1="757.2" y1="1057.0" x2="757.2" y2="1069.0" class="k"/>
+<line x1="973.2" y1="1067.0" x2="981.2" y2="1059.0" class="kk"/>
+<line x1="977.2" y1="1057.0" x2="977.2" y2="1069.0" class="k"/>
+<line x1="977.2" y1="1067.0" x2="985.2" y2="1059.0" class="kk"/>
+<line x1="981.2" y1="1057.0" x2="981.2" y2="1069.0" class="k"/>
+<line x1="741.2" y1="1087.0" x2="981.2" y2="1087.0" class="k"/>
+<text x="861.2" y="1083.0" class="d" text-anchor="middle">600 pracovní deska</text>
+<line x1="737.2" y1="1091.0" x2="745.2" y2="1083.0" class="kk"/>
+<line x1="741.2" y1="1081.0" x2="741.2" y2="1093.0" class="k"/>
+<line x1="977.2" y1="1091.0" x2="985.2" y2="1083.0" class="kk"/>
+<line x1="981.2" y1="1081.0" x2="981.2" y2="1093.0" class="k"/>
+<line x1="707.2" y1="1035.0" x2="707.2" y2="1018.2" class="k"/>
+<text x="698.2" y="1030.6" class="d" text-anchor="end">42</text>
+<line x1="707.2" y1="1018.2" x2="707.2" y2="692.2" class="k"/>
+<text x="703.2" y="855.2" class="d" text-anchor="middle" transform="rotate(-90 703.2 855.2)">815</text>
+<line x1="707.2" y1="692.2" x2="707.2" y2="690.2" class="k"/>
+<text x="698.2" y="695.2" class="d" text-anchor="end">5</text>
+<line x1="707.2" y1="690.2" x2="707.2" y2="675.0" class="k"/>
+<text x="680.2" y="686.6" class="d" text-anchor="end">38</text>
+<line x1="703.2" y1="1039.0" x2="711.2" y2="1031.0" class="kk"/>
+<line x1="701.2" y1="1035.0" x2="713.2" y2="1035.0" class="k"/>
+<line x1="703.2" y1="1022.2" x2="711.2" y2="1014.2" class="kk"/>
+<line x1="701.2" y1="1018.2" x2="713.2" y2="1018.2" class="k"/>
+<line x1="703.2" y1="696.2" x2="711.2" y2="688.2" class="kk"/>
+<line x1="701.2" y1="692.2" x2="713.2" y2="692.2" class="k"/>
+<line x1="703.2" y1="694.2" x2="711.2" y2="686.2" class="kk"/>
+<line x1="701.2" y1="690.2" x2="713.2" y2="690.2" class="k"/>
+<line x1="703.2" y1="679.0" x2="711.2" y2="671.0" class="kk"/>
+<line x1="701.2" y1="675.0" x2="713.2" y2="675.0" class="k"/>
+<text x="866.8" y="817.0" class="b" text-anchor="middle">myčka 815</text>
+<text x="866.8" y="835.0" class="t" text-anchor="middle">na vlastních nožkách</text>
+<text x="1011.2" y="699.0" class="t" text-anchor="start">místo 600 × 862 × 560</text>
+<text x="1011.2" y="716.0" class="t" text-anchor="start">(potřebuje 600–604 ×</text>
+<text x="1011.2" y="733.0" class="t" text-anchor="start">815–875, hloubka min. 550)</text>
+<text x="1011.2" y="750.0" class="t" text-anchor="start"></text>
+<text x="1011.2" y="767.0" class="t" text-anchor="start">žádné boky, dno ani záda</text>
+<text x="1011.2" y="784.0" class="t" text-anchor="start">nese ji podlaha</text>
+<text x="1011.2" y="801.0" class="t" text-anchor="start">desku nesou sousední</text>
+<text x="1011.2" y="818.0" class="t" text-anchor="start">skříňky</text>
+<text x="1011.2" y="835.0" class="t" text-anchor="start">nad myčkou vůle 5</text>
+</svg>
