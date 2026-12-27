@@ -19,6 +19,7 @@ export type WorkKind =
   | 'preview'
   /** Výpočet tabulky výkazu (průchod všemi prvky zdroje včetně výměr). */
   | 'schedule'
+  | 'roofSlope'
   /** Dvojice stěn, u které přichytávání hledá průsečíky lících (fronta 38-1). */
   | 'snapPair'
   /** Geometrie jedné stěny (líce, vrstvy, obrys) sestavená z modelu (fronta 01-7, 31-1). */
@@ -52,6 +53,7 @@ const counts: Record<WorkKind, number> = {
   roomSet: 0,
   sectionDrawing: 0,
   roofFrame: 0,
+  roofSlope: 0,
 };
 
 /** Zapíše jednu vykonanou práci. */

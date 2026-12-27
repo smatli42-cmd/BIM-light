@@ -42,7 +42,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   klikem usaď kótu; bod se přichytí k rohu skříňky, konci dílu nebo hraně (čtvereček s popiskem, Alt
   přichycení vypne) a kóta s číslem jde za myší; kóta jde s dílem. Klik na její číslo ji vybere (Delete smaže), druhý klik číslo otevře –
   nová hodnota a Enter posune konec společného dílu, ke kterému kóta vede (vybraný díl má přednost). Stejné úchopy má vybraný díl i v hlavním půdorysu. AI: `app_editor` › `open: assembly`.
-- **Výpis nábytku** – sestava je nadpis, pod ní její kusy a společné díly.
+- **Výpis nábytku** – sestava je nadpis, pod ní její kusy a společné díly. Stejné sestavy jsou sečtené, počet je u názvu: „Kuchyňská linka (2×)“.
 - **Výkres sestavy** – oddíl *Výkres kusu* v info boxu: pohledy jen na sestavu, i jen na její část ([podrobně](napoveda:vykres-kusu)).
 - AI: `assembly.create`, `assembly.setName`, `assembly.addMember`, `assembly.removeMember`,
   `assembly.addSharedPart`, `assembly.updateSharedPart`, `assembly.removeSharedPart`, `assembly.dissolve`; dotaz `assembly.list`.

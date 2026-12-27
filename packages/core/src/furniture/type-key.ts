@@ -6,7 +6,7 @@ import { cabinetBody } from '../cabinet/body.ts';
 import { legRows, legsAt } from '../cabinet/legs.ts';
 import { slopeFromRoof, slopeOf } from '../cabinet/slope.ts';
 import { laidSpaces } from '../cabinet/spaces.ts';
-import type { Cabinet, CabinetSpace } from '../cabinet/types.ts';
+import { BOARD_ROLES, type BoardRole, type Cabinet, type CabinetSpace } from '../cabinet/types.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { Id } from '../ids/index.ts';
 import { itemHostId } from '../item/host-id.ts';
@@ -94,6 +94,27 @@ function corpusOf(c: Cabinet) {
   return { ...rest, plinthStyle: style, legs: legsKey(c), fillers: fill };
 }
 
+/** Role, kterou skříň opravdu používá: některý díl ji nese, nebo podle ní vzniká bez dílce v seznamu. */
+function usedRoles(c: Cabinet): BoardRole[] {
+  const { roles: _r, ...body } = cabinetBody(c);
+  const text = JSON.stringify(body);
+  const table = !!c.table;
+  const also: Partial<Record<BoardRole, boolean>> = {
+    carcass: true,
+    // Sklo dvířek a výplní nese styl čela, ne dílec.
+    glass: /"(style|styleId|frontStyle)":/.test(text) || !!c.sliding,
+    mirror: !!c.sliding,
+    door: !!c.sliding,
+    tableTop: table,
+    // Podnož a vlastní díly z typu bez materiálu berou materiál podnože.
+    base: table || text.includes('"typeId"'),
+  };
+  return BOARD_ROLES.filter((r) => also[r] || text.includes(`"role":"${r}"`));
+}
+
+/** Materiály a tloušťky jen použitých rolí: sklo u skříně bez skla ji od stejné skříně neodliší. */
+const rolesKey = (c: Cabinet) => Object.fromEntries(usedRoles(c).map((r) => [r, c.roles[r]]));
+
 interface OwnKey {
   readonly key: string;
   readonly refs: Refs;
@@ -117,12 +138,13 @@ function ownKey(c: Cabinet): OwnKey {
     plinthShared: _p,
     shared: _sh,
     kind,
+    roles: _ro,
     ...rest
   } = cabinetBody(c);
   const laid = laidSpaces(c).spaces;
   const refs = innerRefs(c, laid);
   const key = fingerprint([
-    plain(rest, refs),
+    plain({ ...rest, roles: rolesKey(c) }, refs),
     kind ?? 'cabinet',
     plain(corpusOf(c), refs),
     prints(boards, refs),
@@ -138,7 +160,7 @@ function ownKey(c: Cabinet): OwnKey {
 function slopeKey(m: Model, c: Cabinet, roofs: boolean): unknown {
   const s = slopeOf(c);
   const cut = s.manual ?? (roofs ? slopeFromRoof(m, c) : null);
-  return cut && { ...cut, cover: s.cover };
+  return cut && { ...cut, cover: s.cover, board: s.cover && c.roles.cover };
 }
 
 /** Kus v přihrádce nebo na dílci: typ, parametry a místo ve skříni (cestu nahradí poloha přihrádky). */

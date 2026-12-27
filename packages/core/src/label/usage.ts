@@ -7,7 +7,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { openingLayerState } from '../opening/layer.ts';
 import type { Opening } from '../opening/types.ts';
-import { sectionLabelRefs } from '../section-label/refs.ts';
+import { sectionLabelRefs, sectionTagShown } from '../section-label/refs.ts';
 import { itemVisibleInView } from '../style/items/view-items.ts';
 import { fillKind } from '../window/tags.ts';
 import { SECTION_SPOT_ITEM } from '../section-label/types.ts';
@@ -105,6 +105,11 @@ class Counter {
       const t = this.of(d.shape.link?.spot ?? 'furniture', d.shape.link?.typeId);
       t.labelIds.push(d.id);
       const footing = labelTargetOf(d) === 'footing';
+      const section = d.owner.kind === 'section' ? this.m.sections[d.owner.sectionId] : undefined;
+      if (section && !footing && !sectionTagShown(this.m, section, d.id)) {
+        t.hidden++;
+        continue;
+      }
       this.put(t, draftOwnerId(d.owner), placeName(this.m, d.owner) + (footing ? ' základů' : ''));
     }
   }

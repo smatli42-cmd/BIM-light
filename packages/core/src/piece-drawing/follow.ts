@@ -171,6 +171,22 @@ function sameRoofs(b: Model, m: Model): boolean {
   return was.length === now.length && was.every((r, i) => r === now[i]);
 }
 
+/** List pojmenovaný po výkresu (tak ho založí Na list) jde po přečíslování za ním; vlastní název zůstane. */
+function renameSheets(b: Model, m: Model, d: PieceDrawing): Model {
+  const old = b.pieceDrawings?.[d.id];
+  const [was, now] = [old && pieceDrawingName(b, old), pieceDrawingName(m, d)];
+  if (!was || was === now) return m;
+  const own = new Set([...pieceSections(m, d.id), ...pieceViews3d(m, d.id)].map((v) => v.id));
+  const named = Object.values(m.sheets).filter(
+    (s) => s.name === was && b.sheets[s.id]?.name === was && s.drawings.some((x) => own.has(x.source.id)),
+  );
+  if (!named.length) return m;
+  return {
+    ...m,
+    sheets: { ...m.sheets, ...Object.fromEntries(named.map((s) => [s.id, { ...s, name: now }])) },
+  };
+}
+
 /** Změnilo se na kusu, jeho výkresu nebo pohledech něco? (Ostatní nábytek výkres nepřepočítá.) */
 function touched(b: Model, m: Model, d: PieceDrawing): boolean {
   if (b.pieceDrawings?.[d.id] !== d || b.storeys !== m.storeys || b.itemTypes !== m.itemTypes) return true;
@@ -190,6 +206,7 @@ export function followPieces(b: Model, after: Model, notes?: string[]): Model {
   let m = followTargets(b, after, notes);
   for (const d of pieceDrawingsOf(m)) {
     if (!touched(b, m, d)) continue;
+    m = renameSheets(b, m, d);
     const p = piecePlace(m, d);
     if (!p) continue;
     for (const s of pieceSections(m, d.id)) m = followSection(b, m, d, p, s);

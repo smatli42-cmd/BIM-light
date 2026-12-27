@@ -9,7 +9,6 @@ import { sideFrame } from '../item/side-face.ts';
 import type { Model } from '../model/types.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
 import { allWalls } from '../wall/queries.ts';
-import { allWorktops } from '../worktop/geometry.ts';
 import { cabinetPart, itemPart, worktopParts } from './piece.ts';
 import { facingEdges } from '../temp-dims/edges.ts';
 import { pieceGaps } from '../temp-dims/gaps.ts';
@@ -62,11 +61,30 @@ function onFace(m: Model, mount: FaceMount, own: ReadonlySet<Id>): Obstacle[] {
   ];
 }
 
+/** Nábytek z `parts` na podlaží kusu, který s ním nejde. */
+function furnitureObstacles(
+  m: Model,
+  p: Pick<DimPiece, 'storeyId' | 'own'>,
+  parts: Pick<Model, 'cabinets' | 'items' | 'worktops'>,
+): Obstacle[] {
+  const here = (x: { id: Id; storeyId: Id; variant: { kind: string } }) =>
+    x.storeyId === p.storeyId && x.variant.kind === 'main' && !p.own.has(x.id);
+  return [
+    ...Object.values(parts.cabinets ?? {})
+      .filter((c) => here(c) && c.boards.length)
+      .map((c) => furniture(c.id, cabinetPart(m, c))),
+    ...Object.values(parts.items ?? {})
+      .filter((it) => here(it) && !it.mount)
+      .map((it) => furniture(it.id, itemPart(m, it))),
+    ...Object.values(parts.worktops ?? {})
+      .filter(here)
+      .flatMap((w) => worktopParts(m, w).map((q) => furniture(w.id, q))),
+  ];
+}
+
 /** Překážky kolem kusu (na jeho poloze nezávisí, jen na podlaží, uložení a na tom, co jde s ním). */
 export function pieceObstacles(m: Model, p: Pick<DimPiece, 'storeyId' | 'own' | 'mount'>): Obstacle[] {
   if (p.mount) return onFace(m, p.mount, p.own);
-  const here = (x: { id: Id; storeyId: Id; variant: { kind: string } }) =>
-    x.storeyId === p.storeyId && x.variant.kind === 'main' && !p.own.has(x.id);
   return [
     ...allWalls(m)
       .filter((w) => w.storeyId === p.storeyId)
@@ -75,16 +93,31 @@ export function pieceObstacles(m: Model, p: Pick<DimPiece, 'storeyId' | 'own' | 
         edges: facingEdges(wallFootprint(m, w)),
         z: null,
       })),
-    ...Object.values(m.cabinets ?? {})
-      .filter((c) => here(c) && c.boards.length)
-      .map((c) => furniture(c.id, cabinetPart(m, c))),
-    ...Object.values(m.items ?? {})
-      .filter((it) => here(it) && !it.mount)
-      .map((it) => furniture(it.id, itemPart(m, it))),
-    ...allWorktops(m)
-      .filter(here)
-      .flatMap((w) => worktopParts(m, w).map((q) => furniture(w.id, q))),
+    ...furnitureObstacles(m, p, m),
   ];
+}
+
+/**
+ * Překážky v náhledu tažení: okolí `list` z modelu `was`, jen kusy, které náhled `m` posunul nebo přestavěl
+ * (společný bok nebo záda jdou s kusem sestavy), se vezmou z náhledu.
+ */
+export function previewObstacles(
+  was: Model,
+  m: Model,
+  p: Pick<DimPiece, 'storeyId' | 'own' | 'mount'>,
+  list: readonly Obstacle[],
+): readonly Obstacle[] {
+  if (p.mount || was === m) return list;
+  const record = (x: Model, id: Id) => x.cabinets?.[id] ?? x.items?.[id] ?? x.worktops?.[id];
+  const ids = [m.cabinets, m.items, m.worktops].flatMap((x) => Object.keys(x ?? {}));
+  const moved = new Set(ids.filter((id) => !p.own.has(id) && record(was, id) !== record(m, id)));
+  const stale = (o: Obstacle) =>
+    o.target.kind === 'furniture' && (moved.has(o.target.id) || !record(m, o.target.id));
+  if (!moved.size && !list.some(stale)) return list;
+  const pick = <T>(x: Readonly<Record<Id, T>>) =>
+    Object.fromEntries(Object.entries(x ?? {}).filter(([id]) => moved.has(id)));
+  const parts = { cabinets: pick(m.cabinets), items: pick(m.items), worktops: pick(m.worktops) };
+  return [...list.filter((o) => !stale(o)), ...furnitureObstacles(m, p, parts)];
 }
 
 /** Dočasné kóty kusu v modelu. */

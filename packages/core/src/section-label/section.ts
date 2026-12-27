@@ -14,6 +14,8 @@ import type { SectionLabel } from './types.ts';
 export interface LabeledSection {
   readonly primitives: Primitive[];
   readonly labels: readonly SectionLabel[];
+  /** Vložené popisky nábytku, které výkres kreslí (kus je vidět). */
+  readonly tagIds: ReadonlySet<Id>;
   /** Co je na výkrese vidět. */
   readonly sight: Sight;
 }
@@ -54,6 +56,12 @@ export function withSectionLabels(
   const sight = new Sight({ ...input, prims });
   const { rest, tags } = splitTags(m, s, prims, sight);
   const drawn = [...rest, ...tags];
+  const tagIds = new Set(tags.flatMap((p) => p.source.elementId ?? []));
   const labels = placeSectionLabels(m, s, { els, frame, prims: drawn, sight });
-  return { primitives: [...drawn, ...labels.flatMap((l) => drawSectionLabel(m, s, l))], labels, sight };
+  return {
+    primitives: [...drawn, ...labels.flatMap((l) => drawSectionLabel(m, s, l))],
+    labels,
+    tagIds,
+    sight,
+  };
 }

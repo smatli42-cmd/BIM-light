@@ -2,6 +2,7 @@
 // střech nad podlažím posunutý o odsazení (kolmo na střechu); se zámkem = ruční rovina kolmá na stranu skříně
 // (základ 16 – ruční úprava se zámkem, střecha ji nepřepisuje). Horní líc zaklopení leží na šikmině.
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { roofPrisms } from '../wall-roof/prisms.ts';
 import { buildingUnderside, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
@@ -60,22 +61,45 @@ export function slopeFaces(model: Model, c: Cabinet, roof?: readonly RoofFace[])
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-/** Šikmina ze střechy podle verze modelu (dotaz a info box ji čtou opakovaně). */
-const roofSlopeCache = new WeakMap<Model, Map<string, ManualSlope | null>>();
+/** Části modelu, na kterých šikmina ze střechy nezáleží: nábytek sám, kresby a výkresy. */
+const NOT_ROOF = new Set<string>([
+  ...['cabinets', 'items', 'worktops', 'furnitureAssemblies', 'drafts', 'dimensions'],
+  ...['sections', 'sheets', 'views', 'views3d', 'pieceDrawings', 'schedules', 'display'],
+]);
+
+/** Poslední okolí skříní; dokud se nezmění, platí šikminy spočítané z něj (tažení kusu mění jen nábytek). */
+let around: { readonly parts: readonly unknown[]; readonly slopes: WeakMap<Cabinet, ManualSlope | null> } = {
+  parts: [],
+  slopes: new WeakMap(),
+};
+const slopesByModel = new WeakMap<Model, WeakMap<Cabinet, ManualSlope | null>>();
+
+/** Šikminy ze střechy pro okolí modelu: skříň je neměnná, stejná skříň ve stejném okolí má stejnou šikminu. */
+function slopesOf(m: Model): WeakMap<Cabinet, ManualSlope | null> {
+  const have = slopesByModel.get(m);
+  if (have) return have;
+  const parts = Object.entries(m).flatMap(([k, v]): unknown[] => (NOT_ROOF.has(k) ? [] : [k, v]));
+  const same = parts.length === around.parts.length && parts.every((p, i) => p === around.parts[i]);
+  if (!same) around = { parts, slopes: new WeakMap() };
+  slopesByModel.set(m, around.slopes);
+  return around.slopes;
+}
 
 /**
  * Ruční šikmina odvozená z plochy šikminy, která skříň řeže nejvíc (zamknutí současného stavu jako
  * „Zamknout“ v Revitu); sklon se zaokrouhlí na kolmici ke straně skříně. null = nad skříní střecha není.
  */
 export function slopeFromRoof(model: Model, c: Cabinet): ManualSlope | null {
-  if (model.cabinets?.[c.id] !== c) return computeFromRoof(model, c);
-  let byId = roofSlopeCache.get(model);
-  if (!byId) roofSlopeCache.set(model, (byId = new Map()));
-  if (!byId.has(c.id)) byId.set(c.id, computeFromRoof(model, c));
-  return byId.get(c.id) ?? null;
+  const slopes = slopesOf(model);
+  const have = slopes.get(c);
+  if (have !== undefined) return have;
+  const slope = computeFromRoof(model, c);
+  slopes.set(c, slope);
+  return slope;
 }
 
 function computeFromRoof(model: Model, c: Cabinet): ManualSlope | null {
+  countWork('roofSlope');
   const f = cabinetFrame(model, c);
   const k = cabinetBox(c);
   const faces = slopeFaces(model, { ...c, slope: { ...slopeOf(c), manual: null } });

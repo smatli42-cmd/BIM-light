@@ -62,7 +62,7 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     return [[x.id, row]];
   });
   // Sestavy (A5): nadpis sestavy, pod ním členové a společné díly; pořadí v poli `order`.
-  return withAssemblyRows(m, new Map(pieces));
+  return withAssemblyRows(m, new Map(pieces), def.itemize ? [] : def.groupBy);
 }
 
 export const FURNITURE_SOURCE: ScheduleSourceDef = {

@@ -123,6 +123,15 @@ export function nicheMiss(n: ApplianceNiche, slot: HostSlot): string | null {
 
 const close = (a: number, b: number) => Math.abs(a - b) < 0.01;
 
+/** Skříň, kus ani to, na čem poloha záleží, se příkazem nezměnily (porovnání odkazem) – nic se nepočítá (SP-2). */
+const untouched = (before: Model, m: Model, it: Item, cabinetId: string) =>
+  before.items?.[it.id] === it &&
+  before.cabinets?.[cabinetId] !== undefined &&
+  before.cabinets[cabinetId] === m.cabinets?.[cabinetId] &&
+  before.storeys === m.storeys &&
+  before.itemTypes === m.itemTypes &&
+  before.itemTemplates === m.itemTemplates;
+
 /** Spotřebiče v přihrádce po příkazu: jdou s ní, bez hostitele zůstanou volně (s upozorněním). */
 export function followSlots(before: Model, m: Model, notes?: string[]): Model {
   const hosted = Object.values(m.items ?? {}).filter((it) => slotOf(it));
@@ -130,6 +139,7 @@ export function followSlots(before: Model, m: Model, notes?: string[]): Model {
   let items = m.items;
   for (const it of hosted) {
     const host = slotOf(it) as SlotMount;
+    if (untouched(before, m, it, host.cabinetId)) continue;
     const path = hostPath(m, host);
     const pose = path && hostedPose(m, it, host);
     const mark = m.itemTypes?.[it.typeId]?.mark ?? '';

@@ -113,7 +113,7 @@ test(`${BOX}: okno zleva vybere celé kusy, okno zprava i protnuté, Shift přid
   // Mezi kus 1 a kus 4 jsou nevybrané kus 2 a kus 3: deska nevznikne a hláška řekne proč.
   await page.getByTestId('cm-fn-pracDeska').click();
   const toast = page.getByText(/souvislou řadu/);
-  await expect(toast).toContainText(/jsou nevybrané skříňky A\d+\.1, A\d+\.1/);
+  await expect(toast).toContainText(/jsou nevybrané skříňky A\d+\.1 \(2×\)/);
   expect(await worktops(page)).toBe(n);
   // Ctrl+A vybere všechny kusy; Esc výběr zruší.
   await page.keyboard.press('Control+a');

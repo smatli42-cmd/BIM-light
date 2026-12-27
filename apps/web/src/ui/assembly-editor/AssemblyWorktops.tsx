@@ -6,6 +6,12 @@ import { memberMarks, worktopCabinetsFor, worktopSkipped, type FurnitureAssembly
 import { assemblyPicks, setAssemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
 
+/** Označení kusů do hlášky; stejné kusy mají stejné označení, proto jednou s počtem („A04.1 (2×), A04.2“). */
+export function countedMarks(marks: readonly string[]): string {
+  const count = (x: string) => marks.filter((y) => y === x).length;
+  return [...new Set(marks)].map((x) => (count(x) > 1 ? `${x} (${count(x)}×)` : x)).join(', ');
+}
+
 /** Nová deska nad vybranými skříňkami (bez výběru nad spodní řadou) a její výběr v editoru. */
 export function createAssemblyWorktop(s: Session, a: FurnitureAssembly) {
   const cabinetIds = worktopCabinetsFor(s.model, a, assemblyPicks(a.id));
@@ -13,7 +19,7 @@ export function createAssemblyWorktop(s: Session, a: FurnitureAssembly) {
   const gap = worktopSkipped(s.model, a, cabinetIds);
   if (gap.length) {
     const marks = memberMarks(s.model, a);
-    const names = gap.map((c) => marks.get(c.id) ?? c.id).join(', ');
+    const names = countedMarks(gap.map((c) => marks.get(c.id) ?? c.id));
     const one = gap.length === 1;
     const text = `Deska jde přes souvislou řadu – mezi vybranými ${one ? 'je nevybraná skříňka' : 'jsou nevybrané skříňky'} ${names}. Vyberte ${one ? 'ji' : 'je'} také (Ctrl + klik), nebo jen sousední skříňky.`;
     return void s.toast(text, 'bad');

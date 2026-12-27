@@ -10,6 +10,7 @@ import {
   ModelLru,
   pieceGaps,
   pieceObstacles,
+  previewObstacles,
   pieceOfSelection,
   type DimPiece,
   type FaceMount,
@@ -29,10 +30,16 @@ import { sharedEndGripViews } from './tools/select/shared-end-mode.ts';
 /** Překážky se počítají jednou na model a kus – při tažení se hýbe jen kus, ne okolí. */
 const around = new ModelLru<Obstacle[]>(4);
 
-function obstaclesOf(m: Model, p: DimPiece): Obstacle[] {
+/** Okolí kusu; co se v náhledu `model` hýbe s ním (společný bok, záda), se měří v nové poloze. */
+function obstaclesOf(m: Model, model: Model, p: DimPiece): readonly Obstacle[] {
   const face = p.mount && [p.mount.side, p.mount.host];
   const key = JSON.stringify([p.storeyId, [...p.own], face]);
-  return around.take(m, key, () => pieceObstacles(m, p));
+  return previewObstacles(
+    m,
+    model,
+    p,
+    around.take(m, key, () => pieceObstacles(m, p)),
+  );
 }
 
 /** Popisky nábytku podlaží a úchopy vybraného kusu – číslo kóty je nezakryje. */
@@ -51,7 +58,7 @@ function blockers(s: Session, m: Model): ScreenRect[] {
 }
 
 const pieceViews = (s: Session, model: Model, key: string, p: DimPiece): TempDimView[] =>
-  gapViews(s, key, pieceGaps(p, obstaclesOf(s.model, p)), blockers(s, model));
+  gapViews(s, key, pieceGaps(p, obstaclesOf(s.model, model, p)), blockers(s, model));
 
 /** Dočasné kóty vybraného kusu nebo celé sestavy; null = výběr není jeden kus nábytku. */
 export function furnitureTempViews(s: Session, model: Model): TempDimView[] | null {

@@ -25,7 +25,6 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| SP-2 ([stav](STAV-nabytek-spotrebice.md)) | nízký | B | `followAppliances` přepočítá každý spotřebič v přihrádce po každém příkazu i u nezměněné skříně – při zpomalení přeskočit skříně, kde `before.cabinets[id] === m.cabinets[id]`. |
 
 ## Odolnost kresby
 
@@ -280,18 +279,6 @@ Výkres, model a snímky zůstaly mimo repo.
 - riziko: otisk sestavy natočené o ne-90° úhel může po posunu překlopit zaokrouhlení mm → falešné „Upraveno“.
 - drobnost: import přepíše poškozený soubor knihovny se stejným id bez hlášení; dvě položky souboru se stejným
   názvem a druhem se při Nahradit přepíšou navzájem; Vybrat ve výkresu nevybere společné díly sestavy.
-
-## Označení po druzích (kontrola rozdílu 2026-12-22)
-
-- riziko: klíč shody bere materiály všech rolí, i nepoužitých (sklo u skříně bez skla ji odliší).
-- riziko: pod střechou se šikmina počítá pro každou skříň i v náhledu tažení (100 skříní ≈ 12 ms na krok).
-- drobnost: výkres atypu si po přečíslování nechá název se starým označením; dvě stejné sestavy mají ve výpisu
-  jeden nadpis bez počtu; hlášky editoru sestavy vypíšou stejné kusy dvakrát (A04.1, A04.1).
-
-## Dočasné kóty nábytku (kontrola rozdílu 2026-12-22)
-
-- drobnost: při tažení jednoho kusu sestavy (Tab) se odstup měří ke staré poloze společného boku nebo zad, které
-  jdou s ním; po puštění se opraví (`furniture-temp.ts`, překážky z `s.model`).
 
 ## 3D tvary – mezery z testu sanity (2026-12-22)
 

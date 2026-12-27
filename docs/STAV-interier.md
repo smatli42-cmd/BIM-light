@@ -162,6 +162,9 @@ Akceptační list:
    z první skříně, různé podlaží nebo místnost nechá buňku prázdnou (Revit). Počet v legendě dílců je součet
    za všechny stejné skříně ve výkazu.
 7. **Starší projekt** se sjednotí při první změně nábytku (vývojová fáze, bez převodu souboru).
+8. **(2026-12-27, nálezy)** Shodu určují jen materiály a tloušťky, které skříň používá (sklo u skříně bez skla ne).
+   Stejné sestavy sečtené ve výpisu mají počet u názvu („Linka (2×)“), sloupec Počet dál sčítá jen kusy. List
+   pojmenovaný po výkresu kusu jde po přečíslování za ním, vlastní název listu zůstane.
 
 ## Popiska nábytku v kolečku (2026-12-22, schváleno 2026-12-22)
 
