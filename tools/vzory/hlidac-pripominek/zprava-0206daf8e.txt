@@ -1,0 +1,22 @@
+zapnuto: nabytek-menu – nový levý panel nábytku natrvalo, starý panel a palety smazány
+
+Schválil uživatel 26. 12. 2026 („Ano, zapnout“). Panel platí pro skříň, stůl, lavici, pult, volnou desku, polici,
+sestavu i předmět. Smazán přepínač, panel skříně a sestavy, palety obou editorů, nástroj Skříň na míru, úvodní
+formulář nové skříně a jejich styly (~5 300 řádků). Převod staré → nové je v docs/STAV-nabytek-menu.md.
+
+Doplněno při kontrole ztracených funkcí:
+- rozepsané číslo se zapíše i při kliku do kresby na jinou věc (dřív se ztratilo),
+- tyč bere i další profily projektu a profil jde upravit,
+- dvojklik na kus v seznamu sestavy ho zase otevře,
+- osazení umyvadla do desky je zase hned vidět, změna šablony předmětu nezavře volby,
+- vybraná přihrádka nabízí i vzhled čel a úchytky,
+- prosklení bez stylu jde upravit i u nezávislého čela.
+
+Testy: přepínač nabytek-menu zapnut natrvalo; testy starého panelu jsou převedené na nové menu. Smazané hlídaly jen
+zaniklé části: úvodní formulář skříně, skládání staré palety, sbalování řádků panelu a Shift + klik „uber jednu“
+(teď koš, Delete a −; vkládání po jedné hlídá po-jedne.test.tsx).
+Rozhraní: Výkres samotné skříně (cabinet.createDrawingSheet) a Kóty po dílcích (cabinet.setViewChains) zrušil uživatel,
+zůstávají pro AI; cabinet.setFrontStyle nahradil cabinet.setFrontLook.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+

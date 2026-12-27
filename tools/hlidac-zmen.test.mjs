@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { lostUserTests } from './hlidac-pripominek.mjs';
 import { analyze, justification, lostCommands, problems, schemaValue } from './hlidac-zmen.mjs';
 
 const T = 'postup-ci-prepinace / hlídač změn';
@@ -74,5 +76,40 @@ describe(`${T}: zdůvodnění a výsledek`, () => {
     expect(problems(found, justification(['panel\n\nRozhraní: nahradil ho nástroj Do rohu']), none)).toEqual(
       [],
     );
+  });
+});
+
+describe(`${T}: testy připomínek uživatele`, () => {
+  const file = (name) => readFileSync(new URL(`./vzory/hlidac-pripominek/${name}`, import.meta.url), 'utf8');
+  const test = (title, body = 'expect(boards()).toHaveLength(1);') =>
+    `const P = 'připomínka uživatele 2026-12-12';\nit(\`\${P}: ${title}\`, () => {\n  ${body}\n});\n`;
+  const verdict = (lostUser, message) =>
+    problems(
+      { deleted: [], skipped: [], golden: [], testDelta: 0, lostUser },
+      justification([message]),
+      none,
+    );
+
+  it(`${T} 8: skutečný commit 0206daf8e (smazaný one-actions.test.ts) neprojde, i když má řádek „Testy: …“`, () => {
+    const lost = lostUserTests([file('one-actions.txt')], [file('po-jedne.txt')]);
+    expect(lost.join()).toContain('připomínka uživatele (nábytek 2026-12-12, po jedné): příčka');
+    const message = file('zprava-0206daf8e.txt');
+    expect(justification([message]).tests).toBe(true);
+    expect(verdict(lost, message)).toHaveLength(1);
+  });
+
+  it(`${T} 9: projde jen řádek „Zrušil uživatel“ s datem a slovy`, () => {
+    const lost = lostUserTests([test('police')], []);
+    expect(lost).toEqual(['připomínka uživatele 2026-12-12: police']);
+    expect(verdict(lost, 'panel\n\nTesty: nahrazeno')).toHaveLength(1);
+    expect(verdict(lost, 'panel\n\nZrušil uživatel: ano')).toHaveLength(1);
+    expect(verdict(lost, 'panel\n\nZrušil uživatel: 27. 12. 2026 „tohle už nechci“')).toEqual([]);
+  });
+
+  it(`${T} 10: přesun do jiného souboru a přejmenování úbytek nejsou, vypnutí ano; jiné testy se nehlídají`, () => {
+    expect(lostUserTests([test('police')], ['', test('police')])).toEqual([]);
+    expect(lostUserTests([test('police')], [test('nastavitelná police')])).toEqual([]);
+    expect(lostUserTests([test('police')], [test('police').replace('it(', 'it.skip(')])).toHaveLength(1);
+    expect(lostUserTests(["it('stěna 1: délka', () => {});"], [])).toEqual([]);
   });
 });

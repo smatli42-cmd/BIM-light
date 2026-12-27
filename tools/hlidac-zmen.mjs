@@ -2,10 +2,12 @@
 // v každém commitu rozsahu najde smazané a přeskočené testy, ubyté testy, změněné zlaté snímky a změnu SCHEMA_VERSION.
 // Smazání / přeskočení testů a změna snímků projdou jen se zdůvodněním ve zprávě commitu („Testy: …“,
 // „Snímky: …“), stejně tak ubytí příkazu ze seznamu tools/ui-prikazy.json („Rozhraní: …“); SCHEMA_VERSION smí v rozsahu změnit jen jeden commit, o +1.
+// Test s odkazem na připomínku nebo pokyn uživatele smí ubýt jen s řádkem „Zrušil uživatel: <datum a jeho slova>“.
 // Použití: node tools/hlidac-zmen.mjs <základ> <vrchol>
 //          node tools/hlidac-zmen.mjs --soubeh-schema <základ> <main> <vrchol>   (sloučení větve do main)
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { lostUserTests, userCancelled } from './hlidac-pripominek.mjs';
 
 export const SCHEMA_FILE = 'packages/core/src/model/types.ts';
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|mjs)$/;
@@ -26,6 +28,7 @@ export function justification(messages) {
         /smaz|přeskoč|preskoc|skip|karant|odstran|zruš|přesun|rozděl|sloučen|nahrazen/i.test(text)),
     golden: /^\s*snímky:/im.test(text) || /snímk|snimk|snapshot|otisk/i.test(text),
     ui: /^\s*rozhraní:\s*\S/im.test(text),
+    user: userCancelled(text),
   };
 }
 
@@ -73,6 +76,11 @@ export function problems(found, why, schema) {
     if (found.skipped.length) out.push(`Přeskočené testy bez zdůvodnění: ${found.skipped.join(' | ')}`);
     if (found.testDelta < 0) out.push(`Ubylo ${-found.testDelta} testů (it / test) bez zdůvodnění.`);
   }
+  if (!why.user && found.lostUser?.length)
+    out.push(
+      `Ubyly testy připomínek uživatele bez řádku „Zrušil uživatel: <datum a jeho slova>“ (Testy: nestačí): ` +
+        found.lostUser.join(' | '),
+    );
   if (!why.golden && found.golden.length)
     out.push(`Změněné zlaté snímky bez zdůvodnění: ${found.golden.join(', ')}`);
   if (!why.ui && found.lostUi?.length)
@@ -88,7 +96,12 @@ export function problems(found, why, schema) {
   return out;
 }
 
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+const git = (...args) =>
+  execFileSync('git', args, {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
 const show = (rev, path) => {
   try {
     return git('show', `${rev}:${path}`);
@@ -115,6 +128,12 @@ export function schemaChange(base, head) {
   };
 }
 
+/** Testy připomínek uživatele, které commit ubral (stav testových souborů před ním a po něm). */
+const lostUserIn = (sha, tests) => {
+  const texts = (rev) => tests.flatMap((p) => show(rev, p) ?? []);
+  return lostUserTests(texts(`${sha}^`), texts(sha));
+};
+
 /** Rozbor jednoho commitu (proti prvnímu rodiči) a jeho zprávy. */
 function checkCommit(sha) {
   const nameStatus = git('diff', '--name-status', '-M', `${sha}^`, sha);
@@ -125,6 +144,7 @@ function checkCommit(sha) {
   const patch = tests.length ? git('diff', '-U0', '-M', `${sha}^`, sha, '--', ...new Set(tests)) : '';
   const found = {
     ...analyze(nameStatus, patch),
+    lostUser: lostUserIn(sha, [...new Set(tests)]),
     lostUi: lostCommands(git('diff', '-U0', `${sha}^`, sha, '--', UI_LIST)),
   };
   const why = justification([git('log', '-1', '--format=%B', sha)]);
@@ -162,7 +182,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const p of found) console.log(`::error title=Hlídač změn::${p}`);
   if (found.length) {
     console.log(
-      'Zdůvodnění patří do zprávy commitu: řádek „Testy: …“, „Snímky: …“ nebo „Rozhraní: …“ (docs/postup-ci-prepinace.md).',
+      'Zdůvodnění patří do zprávy commitu: řádek „Testy: …“, „Snímky: …“, „Rozhraní: …“ nebo „Zrušil uživatel: …“ (docs/postup-ci-prepinace.md).',
     );
     process.exitCode = 1;
   }
