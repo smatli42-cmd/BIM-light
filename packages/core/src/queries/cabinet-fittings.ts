@@ -33,7 +33,7 @@ export const cabinetFittingsQuery = defineQuery<{ cabinetId?: string }, unknown>
   description:
     'Pro každou skříň (id, mark, name): fittings = kování na dílcích (id, kind bracket / pin / hook / ' +
     'hangerRail / mirrorClip / caster / foot / base = podnož / led = LED pásek / upholstery = čalounění, host = id dílce, count, x, z, spacing, ' +
-    'length, side = strana desky (u konzole a trnů držená hrana police), u LED edge = hrana, length = délka profilu, offset a ends = ' +
+    'length, side = strana desky (u konzole a trnů držená hrana police), u LED x / z = bod přihrádky, jen ve které vede (chybí = celá deska), edge = hrana, length = délka profilu, offset a ends = ' +
     'mezery, recessed = zapuštěný, u nohy a podnože z AI typeId; čalounění typeId, inset, cols, rows, gap, thickness, params; a items = kvádry položek v ' +
     'lokální soustavě skříně), spans = rozpětí vodorovných polic (boardId, span, limit, material, ok, ' +
     'message = hláška průhybu) a rules = platná tabulka rozpětí projektu (cabinet.setShelfSpans).',

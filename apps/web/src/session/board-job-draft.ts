@@ -12,6 +12,8 @@ interface Drafts {
   readonly shelf: { readonly depth: number };
   readonly support: Omit<SupportJob, 'kind'>;
   readonly cutout: Omit<CutoutJob, 'kind'>;
+  /** LED pásek po celé desce, jinak jen v přihrádce. */
+  readonly led: { readonly whole: boolean };
 }
 export type DraftKey = keyof Drafts;
 
@@ -23,6 +25,7 @@ const FIRST: Drafts = {
   shelf: { depth: 250 },
   support: { depth: 250, height: 250 },
   cutout: { shape: 'rect', width: 100, depth: 60, radius: 10 },
+  led: { whole: false },
 };
 const drafts = new WeakMap<Session, Drafts>();
 
@@ -45,6 +48,10 @@ export const rowJob = (s: Session, fitting: 'hook' | 'hangerRail'): FittingJob =
   ...{ kind: 'fitting', fitting },
   ...jobDraft(s, fitting),
 });
+export const ledJob = (s: Session): FittingJob => ({
+  ...{ kind: 'fitting', fitting: 'led' },
+  ...jobDraft(s, 'led'),
+});
 export const accessoryJob = (s: Session, accessory: 'mirror' | 'shelf'): AccessoryJob => ({
   ...{ kind: 'accessory', accessory },
   ...jobDraft(s, accessory),
@@ -57,7 +64,7 @@ export function draftKeyOf(j: BoardJob): DraftKey | null {
   if (j.kind === 'graphic') return null;
   if (j.kind === 'accessory') return j.accessory;
   if (j.kind !== 'fitting') return j.kind;
-  return j.fitting === 'hook' || j.fitting === 'hangerRail' ? j.fitting : null;
+  return j.fitting === 'hook' || j.fitting === 'hangerRail' || j.fitting === 'led' ? j.fitting : null;
 }
 
 /** Týž úkon s dnešními mírami. */

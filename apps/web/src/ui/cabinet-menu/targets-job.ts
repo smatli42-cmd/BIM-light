@@ -11,16 +11,25 @@ import {
   type JobPlan,
 } from '@bim-light/core';
 import { runBoardJob } from '../../interaction/board-placer.ts';
-import { accessoryJob, cutoutJob, rowJob, softJob, supportJob } from '../../session/board-job-draft.ts';
+import {
+  accessoryJob,
+  cutoutJob,
+  ledJob,
+  rowJob,
+  softJob,
+  supportJob,
+} from '../../session/board-job-draft.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
 import { menuOf, openMenuPage } from '../../session/cabinet-menu.ts';
 import type { Session } from '../../session/session.ts';
 import { faceOfBoard } from '../item-place/face-names.ts';
 import { take } from '../item-place/take.ts';
-import { pickedBoard } from './ctx.ts';
+import { pickedSpacesOf } from '../../session/cabinet-board.ts';
+import { pickedBoard, spacesAt } from './ctx.ts';
 import { cabinetFeet, onPlain, onShape, SLED, togglePlain, toggleShape, TURNED, type Feet } from './feet.ts';
 import { FN, type FnId } from './fn-texts.ts';
 import { BENT, type SOFT_KEYS } from './own-parts.ts';
+import { ledSpaces } from './led-spaces.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
 
 /** Vybraná deska; u stolu bez výběru deska stolu. */
@@ -126,6 +135,17 @@ const shaped = (kind: 'foot' | 'base', template: string) =>
     (f) => toggleShape(f, kind, template),
   );
 
+/** Vybrané přihrádky dostanou pásek hned, každá svůj; přesné místo ukáže zaměřovač. */
+const ledTarget = (own: Target): Target => ({
+  ...own,
+  run: (x) => {
+    const paths = pickedSpacesOf(x.c.id).length ? spacesAt(x.c, true) : null;
+    if (paths && placeToolOf(x.c.id)?.tile !== 'led') ledSpaces(x.s, x.c, paths);
+    else own.run(x);
+  },
+  canPlace: (x) => pickedSpacesOf(x.c.id).length > 0,
+});
+
 export const JOB_TARGETS: Targets = {
   vyrez: fn('vyrez', cutoutJob),
   trojuh: fn('trojuh', supportJob),
@@ -137,7 +157,7 @@ export const JOB_TARGETS: Targets = {
   ca_kosoctverce: soft('ca_kosoctverce', 'diamonds'),
   konzole: fn('konzole', () => ({ kind: 'fitting', fitting: 'bracket' })),
   konzoleV: fn('konzoleV', () => ({ kind: 'fitting', fitting: 'bracket', template: BENT })),
-  led: fn('led', () => ({ kind: 'fitting', fitting: 'led' })),
+  led: ledTarget(fn('led', ledJob)),
   trny: fn('trny', () => ({ kind: 'fitting', fitting: 'pin' })),
   hacky: fn('hacky', (s) => rowJob(s, 'hook')),
   vesLista: fn('vesLista', (s) => rowJob(s, 'hangerRail')),

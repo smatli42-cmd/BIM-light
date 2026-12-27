@@ -109,6 +109,33 @@ describe(`${M}: LED pásek`, () => {
     expect(r.c().fittings ?? []).toEqual([]);
   });
 
+  it('průchod nábytkem 2026-12-27 / LED 1: do vybrané přihrádky hned; Celá deska a Do všech přihrádek zůstaly', () => {
+    const r = rig();
+    const f = () => r.c().fittings ?? [];
+    r.show('prihradka', 'pridat', 'kovani');
+    r.click('cm-fn-led');
+    expect(f()).toHaveLength(1);
+    // Nad vybranou přihrádkou je pevná police jen přes ni.
+    const shelf = must(r.c().boards.find((b) => b.role === 'shelfFixed')).id;
+    expect(f()[0]).toMatchObject({ kind: 'led', host: shelf });
+    r.undo();
+    r.show('nic', 'pridat', 'kovani');
+    r.click('cm-fn-led');
+    r.click('cm-led-where-whole');
+    const top = must(r.c().boards.find((b) => b.gen === 'top')).id;
+    r.over(top, 'bottom');
+    r.press();
+    expect(f()).toHaveLength(1);
+    expect(f()[0]?.x).toBeUndefined();
+    r.undo();
+    r.show('nic', 'pridat', 'kovani');
+    r.click('cm-fn-led');
+    r.click('cm-led-all');
+    expect(f().length).toBeGreaterThan(3);
+    r.undo();
+    expect(f()).toEqual([]);
+  });
+
   it(`${M}: na boku ukáže klik stranu, na které pásek povede`, () => {
     const r = rig();
     r.show('nic', 'pridat', 'kovani');

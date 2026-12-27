@@ -66,6 +66,30 @@ describe(`AI scénář: ${M}`, () => {
     expect(c.ai.call('cabinet.check', {})).toEqual([]);
   });
 
+  it('průchod nábytkem 2026-12-27: LED jen do prostřední přihrádky, pak po celé desce; kontejner ke stolu', () => {
+    const c = scene();
+    const id = c.one('cabinet.create', {
+      point: { x: 1000, y: 1000 },
+      width: 1800,
+      height: 2200,
+      depth: 600,
+    });
+    c.ai.call('cabinet.splitSpace', { cabinetId: id, path: [], dir: 'cols', count: 3 });
+    type Listed = { id: string; boards: { id: string; gen?: string }[] };
+    const listed = must(c.ai.call<Listed[]>('cabinet.list').find((x) => x.id === id));
+    const top = must(listed.boards.find((b) => b.gen === 'top')).id;
+    c.ai.call('cabinet.addFitting', { cabinetId: id, kind: 'led', host: top, x: 900 });
+    expect(c.fittings(id)).toMatchObject([{ kind: 'led', x: 900 }]);
+    // Pásek jen v přihrádce příčky neprotne, přes celou desku ano – kontrola to řekne.
+    expect(c.ai.call('cabinet.check', {})).toEqual([]);
+    c.ai.call('cabinet.updateFitting', { cabinetId: id, fittingId: must(c.fittings(id)[0]).id, x: null });
+    expect((c.fittings(id)[0] as { x?: number }).x).toBeUndefined();
+    const box = c.one('cabinet.createFromTemplate', { template: 'pedestal', point: { x: 4000, y: 1000 } });
+    expect(c.fittings(box).some((f) => (f as { kind: string }).kind === 'caster')).toBe(true);
+    const found = c.ai.call<{ cabinetId?: string }[]>('cabinet.check', {});
+    expect(found.filter((x) => JSON.stringify(x).includes(box))).toEqual([]);
+  });
+
   it(`${M} 4: stůl se šikmými kuželovými nohami drží i po změně rozměru, pak nohy z AI`, () => {
     const c = scene();
     const id = c.one('cabinet.createTable', {

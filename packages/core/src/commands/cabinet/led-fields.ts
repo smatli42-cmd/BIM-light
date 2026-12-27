@@ -29,7 +29,7 @@ export const LED_SCHEMA: Record<string, JsonSchema> = {
 };
 
 /** Pole ostatního kování, která pásek nemá – délku bere od desky. */
-const NOT_LED = ['count', 'x', 'z', 'spacing', 'length', 'height'];
+const NOT_LED = ['count', 'spacing', 'length', 'height'];
 
 /** Pole jen pro správný druh – jinak by se zadaná hodnota tiše ztratila. */
 export function checkLedKeys(kind: FittingKind, p: Record<string, unknown>): void {
@@ -39,7 +39,7 @@ export function checkLedKeys(kind: FittingKind, p: Record<string, unknown>): voi
     if (bad.length)
       fail(
         'invalid-params',
-        `${bad.join(', ')}: LED pásek má délku podle desky (side, edge, offset, ends, recessed)`,
+        `${bad.join(', ')}: LED pásek má délku podle desky (side, edge, offset, ends, recessed; x / z = jen v přihrádce)`,
       );
     return;
   }

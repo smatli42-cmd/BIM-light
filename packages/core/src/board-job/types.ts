@@ -29,6 +29,8 @@ export interface FittingJob {
   readonly length?: number;
   /** Přesouvané kování (id); chybí = nové. */
   readonly moving?: string;
+  /** LED pásek po celé délce desky; chybí = jen v přihrádce pod kurzorem. */
+  readonly whole?: boolean;
 }
 export interface AccessoryJob {
   readonly kind: 'accessory';

@@ -3,6 +3,7 @@
 // nastavitelné police a čelo (dvířka, pár dvířek, výplň) – „vnitřek podle čela“: posun dělení posune i desky.
 // Vygenerovaný dílec nese klíč `gen`; ručně upravený (zámek) ani ruční dílec přestavba nepřepíše.
 import { withoutGoneBoards } from './board-gone.ts';
+import { withLedBays } from './led-bay.ts';
 import { uncutBoard } from './plinth-cut.ts';
 import { fillerBoards } from './fillers.ts';
 import { followCorpus } from './follow.ts';
@@ -208,7 +209,7 @@ export function rebuildCabinet(
   const extra = kit
     ? rebuildKit(kitFollowed(c, corpus, spaces, fromRoles, kit), corpus, kit, lay, boards, nextBoardId)
     : [];
-  return withoutGoneBoards(c, { ...c, corpus, spaces, boards: [...boards, ...extra] });
+  return withLedBays(c, withoutGoneBoards(c, { ...c, corpus, spaces, boards: [...boards, ...extra] }));
 }
 
 /** Zamčené dílce lavice a pultu jdou se změnou korpusu stejně jako dílce skříně (připomínka 2026-12-11 / 7). */

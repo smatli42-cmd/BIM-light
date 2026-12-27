@@ -13,12 +13,13 @@ import type { Session } from '../../session/session.ts';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
 import { boardIdOf, boardOptions, faceOfBoard, sideOptions } from '../item-place/face-names.ts';
 import { GraphicJobFields } from './graphic-job.tsx';
+import { LedJobFields } from './led-place.tsx';
 import { Section, Tabs } from './parts.tsx';
 import { jobFits } from './targets-job.ts';
 import '../../styles/cabinet-menu-boards.css';
 
 type Field = readonly [key: string, label: string, unit?: string];
-const FIELDS: Readonly<Record<Exclude<DraftKey, 'soft'>, readonly Field[]>> = {
+const FIELDS: Readonly<Record<Exclude<DraftKey, 'soft' | 'led'>, readonly Field[]>> = {
   hook: [
     ['count', 'Počet', ''],
     ['spacing', 'Rozteč'],
@@ -58,7 +59,7 @@ function change(s: Session, c: Cabinet, job: BoardJob, k: DraftKey, p: object) {
 
 function Sizes({ s, c, job }: { s: Session; c: Cabinet; job: BoardJob }) {
   const k = draftKeyOf(job);
-  if (!k || k === 'soft') return null;
+  if (!k || k === 'soft' || k === 'led') return null;
   const d = (movingOf(job) ?? jobDraft(s, k)) as unknown as Readonly<Record<string, number>>;
   const round = job.kind === 'cutout' && job.shape === 'circle';
   return (
@@ -127,8 +128,9 @@ function OnBoard({ s, c, job, face }: { s: Session; c: Cabinet; job: BoardJob; f
 export function JobFields({ x: { s, c } }: { x: { readonly s: Session; readonly c: Cabinet } }) {
   const t = placeToolOf(c.id);
   if (!t?.job) return null;
-  const aimed = t.job.kind !== 'support' && !(t.job.kind === 'fitting' && !draftKeyOf(t.job));
   const { job } = t;
+  if (job.kind === 'fitting' && job.fitting === 'led') return <LedJobFields s={s} c={c} job={job} />;
+  const aimed = job.kind !== 'support' && !(job.kind === 'fitting' && !draftKeyOf(job));
   return (
     <div class="cm-job" data-testid="cm-job">
       {aimed && <OnBoard s={s} c={c} job={t.job} face={t.face} />}

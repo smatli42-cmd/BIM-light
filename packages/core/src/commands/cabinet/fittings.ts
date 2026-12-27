@@ -56,10 +56,15 @@ const FIELDS: Record<string, JsonSchema> = {
   x: orNull(
     S.number(
       'háček, lišta: x levého okraje první položky v soustavě skříně, na boku a příčce vzdálenost y od čela ' +
-        '(null = na střed dílce)',
+        '(null = na střed dílce); LED pásek: x bodu v přihrádce, ve které má vést (police, dno, strop, záda), null = po celé desce',
     ),
   ),
-  z: orNull(S.number('háček, lišta: výška osy od spodku skříně (null = ve ¾ výšky dílce)')),
+  z: orNull(
+    S.number(
+      'háček, lišta: výška osy od spodku skříně (null = ve ¾ výšky dílce); LED pásek na boku a zádech: výška bodu ' +
+        'v přihrádce, ve které má vést, null = po celé desce',
+    ),
+  ),
   spacing: orNull(S.number('háčky: rozteč os (mm, výchozí 150)', { minimum: 20, maximum: 2000 })),
   length: orNull(S.number('věšáková lišta: délka (mm, výchozí 600)', { minimum: 50, maximum: 5000 })),
   height: orNull(
@@ -112,7 +117,8 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     'vzor, side = strana desky, inset = odsazení od hran, cols × rows polí se spárou gap, thickness = pěna, ' +
     'params = míry vzoru; plochu převezme od desky a změní se s ní. led = LED pásek v Al profilu na desce (police, ' +
     'dno, strop, bok): délku má podle desky bez ends na koncích, vede podél hrany edge ve vzdálenosti offset, side = ' +
-    'strana (výchozí pod policí, z boku dovnitř), recessed = zapuštěný; do legendy elektro nepatří. foot s part = ' +
+    'strana (výchozí pod policí, z boku dovnitř), recessed = zapuštěný; na desce přes víc přihrádek x (na boku z) = bod ' +
+    'v přihrádce, jen v ní pak vede; do legendy elektro nepatří. foot s part = ' +
     'nohy vlastního tvaru, base s part = podnož pod dnem (count 1 nebo 2); celou skříň na ně postaví cabinet.setUnderside.',
   group: GROUP,
   examples: [

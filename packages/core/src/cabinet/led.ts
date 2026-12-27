@@ -1,7 +1,8 @@
 // LED pásek v hliníkovém profilu na desce nábytku (menu nábytku E7): police, dno, strop, bok, příčka i záda. Délku má
 // podle desky bez odsazení na obou koncích, proto se se šířkou skříně změní sám. Výchozí místo podle praxe: pod policí
-// 25 mm od přední hrany – svítí na obsah, ne do očí. Je součást nábytku, do legendy elektro se nepočítá.
-import { boardBox, type LocalBox } from './frame.ts';
+// 25 mm od přední hrany – svítí na obsah, ne do očí. Se zadaným bodem jen v jedné přihrádce (led-bay.ts). Je součást nábytku, do legendy elektro se nepočítá.
+import type { LocalBox } from './frame.ts';
+import { ledHostBox } from './led-bay.ts';
 import { fittingSide } from './fitting-side.ts';
 import type { CabinetFitting } from './fittings.ts';
 import type { Board, Cabinet } from './types.ts';
@@ -44,7 +45,7 @@ export const ledEdge = (b: Pick<Board, 'orientation'>, f: Pick<LedFields, 'edge'
 
 /** Profil pásku v soustavě skříně. */
 export function ledBox(c: Cabinet, b: Board, f: CabinetFitting): LocalBox {
-  const k = boardBox(b);
+  const k = ledHostBox(c, b, f);
   const side = fittingSide(c, b, f) ?? 'bottom';
   const edge = ledEdge(b, f);
   const [out, across] = [AXIS[side], AXIS[edge]];

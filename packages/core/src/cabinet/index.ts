@@ -62,6 +62,18 @@ export { sidesOf, upholsterySide } from './upholstery-side.ts';
 export { flapOf } from './door-types.ts';
 export { doorHingeCount } from './front-hardware.ts';
 export { legShapeOf, MAX_TILT, type LegShape } from './table-leg-shape.ts';
+export {
+  bayAxes,
+  bayIndex,
+  bayMiddle,
+  bayPoint,
+  boardAbove,
+  boardBays,
+  hasLed,
+  ledInSpace,
+  type Bay,
+  type BayAxis,
+} from './led-bay.ts';
 export { LED, ledBox, ledEdge, ledEdges } from './led.ts';
 export { isBaseId } from './custom-base.ts';
 export { partUses, usesText } from './part-uses.ts';

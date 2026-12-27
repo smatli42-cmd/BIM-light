@@ -22,6 +22,7 @@ import { OptNum } from '../stair/StairFields.tsx';
 import type { MenuCtx } from './ctx.ts';
 import { Fixed } from './fixed.tsx';
 import { isUnderside, UndersidePage } from './groups/underside.tsx';
+import { LedBay } from './led-place.tsx';
 import { Act, Note, Section } from './parts.tsx';
 import { SetGraphic } from './set-graphic.tsx';
 import { SetSoft } from './set-soft.tsx';
@@ -91,6 +92,7 @@ function Led({ x: { c }, f, b, tid, upd }: P) {
             on={(edge) => upd({ edge })}
           />
         </div>
+        <LedBay {...{ c, f, b, upd }} testid={`${tid}-bay`} />
       </Section>
       <Section title="Rozměry">
         <div class="cp-row3">
@@ -116,7 +118,9 @@ function Led({ x: { c }, f, b, tid, upd }: P) {
           on={!!f.recessed}
           set={(recessed) => upd({ recessed })}
         />
-        <Note>Délka je podle desky: změní se s ní sama. Pásek je ve výpisu nábytku, ne v elektru.</Note>
+        <Note>
+          Délka je podle desky nebo přihrádky: změní se s ní sama. Pásek je ve výpisu nábytku, ne v elektru.
+        </Note>
       </Section>
     </>
   );

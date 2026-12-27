@@ -20,6 +20,8 @@ a Sestavy. Pole **Najít nábytek** hledá ve všem najednou.
 *Výchozí míry* je vrátí. Pod přehledem jsou čtyři **Naposledy použité** kusy z Moje atypy.
 
 Uložené kusy a Moje atypy jsou v záložce Sestavy, židle a křesla v záložce Sezení, pulty, ostatní předměty v Sestavách.
+**Kontejner ke stolu** je v záložce Stoly: korpus se třemi zásuvkami na kolečkách. Kolečka vyměníš za nožky v editoru
+ve skupině *Sokl a nohy*.
 Vyzkoušej ve scéně [Lavice, pult, stoly](ukazka:lavice-pult).
 
 ## Přidat
@@ -141,8 +143,10 @@ Vyzkoušej ve scéně [Výklop, LED, nohy z AI](ukazka:vyklopy-nohy).
 - **Výklop nahoru a sklopná dvířka:** *Čela › Výklop nahoru* nebo *Sklopná dvířka*; hotové čelo změníš v *Nastavit*
   obrázkem. Značka v pohledu jde z rohů u závěsů k úchytce, v půdorysu je čárkovaně obrys otevřeného křídla. Úchytka
   je naproti závěsům, ve výpisu přibude výklopné kování. Kontrola ohlásí kus nebo stěnu, do které křídlo narazí.
-- **LED pásek:** *Doplňky › LED pásek* a klik na polici, dno, strop nebo bok; na vybranou polici se vloží hned, u stolu
-  (*Doplňky desky*) pod desku. Na bok kliknutý zepředu přijde dovnitř skříně. V *Nastavit* zvolíš stranu, hranu, odstupy
+- **LED pásek:** *Doplňky › LED pásek* a klik do přihrádky: pásek přijde pod desku nad ní a vede jen v této přihrádce.
+  Klik přímo na polici, dno nebo bok ho dá na ně. Do vybraných přihrádek a na vybranou polici se vloží hned, u stolu
+  (*Doplňky desky*) pod desku. Dole v panelu přepneš *Jen přihrádka* na *Celá deska*, tlačítko *Do všech přihrádek* dá
+  pásek do celé skříně najednou. Přihrádku změníš i u hotového pásku v *Nastavit*. Na bok kliknutý zepředu přijde dovnitř skříně. V *Nastavit* zvolíš stranu, hranu, odstupy
   a *Zapuštěný*. Délku má podle desky. Do legendy elektro nepatří.
 - **Nohy a podnož z AI:** *Sokl a nohy › Soustružené nohy* nebo *Podnož z AI*, pod skříň, lavici i celou sestavu. Níž
   napíšeš výšku, odstupy a počet, *Další nohy a podnože* ukážou tvé díly. Druhý klik je odebere. Výška kusu zůstane,
@@ -229,7 +233,8 @@ Vyzkoušej ve scéně [Kuchyňská linka](ukazka:linka).
 6. **Vzhled čel, Úchytky, Díly z AI:** změna platí pro celou sestavu. Vybereš-li kusy (v kresbě nebo tlačítky nahoře),
    platí jen pro ně. Díl z knihovny vezmeš do ruky a klikem položíš na kterýkoli kus.
 7. **Nastavit** (nic není vybrané): délka, hloubka a výška desky celé linky, materiály všech kusů, výkres kusu, výpisy,
-   uložení do knihovny, *Rozpustit sestavu*.
+   uložení do knihovny, *Rozpustit sestavu*. Stojí-li celá linka zády k jedné stěně místnosti, je v *Kóty a výkres*
+   i tlačítko **Výkres obkladu stěny** (totéž v hlavě editoru pod *Více*); u linky do L a ostrůvku se neukáže.
 
 Jediná skříňka: *Vestavby › Pracovní deska* v jejím editoru desku položí a sestavu založí sama.
 

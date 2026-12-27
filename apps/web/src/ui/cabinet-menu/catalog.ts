@@ -213,7 +213,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
       'Do přihrádky',
       [
         ...(['pricka', 'policeP', 'policeN', 'policeCast', 'policeV', 'vice'] as const),
-        ...(['tyc', 'tyc2', 'tycV', ...ROW_FNS] as const),
+        ...(['tyc', 'tyc2', 'tycV', 'led', ...ROW_FNS] as const),
       ],
       ['cela', 'vzhled', 'uchytky', 'vestavby', 'kovani'],
     ),

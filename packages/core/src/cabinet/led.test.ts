@@ -7,8 +7,10 @@ import { cabinetClashes } from './clash.ts';
 import { fittingBoxes } from './fittings.ts';
 import { boardBox } from './frame.ts';
 import { cabinetFittings } from './handles.ts';
+import { bayMiddle, boardBays, ledInSpace } from './led-bay.ts';
 import { mirroredCabinet } from './mirror.ts';
 import { cabinetSolids } from './solids.ts';
+import { laidSpaces } from './spaces.ts';
 import type { Cabinet } from './types.ts';
 
 const P = 'maketa-menu-nabytku 5 / E7';
@@ -84,5 +86,52 @@ describe(`${P} 2: LED pásek`, () => {
     expect(cabinetClashes(t.f.model).map((x) => x.message)).toEqual([
       expect.stringMatching(/LED pásek .*naráží/),
     ]);
+  });
+
+  const N = 'průchod nábytkem 2026-12-27 / LED 1';
+  const cols = (t: ReturnType<typeof shelfCab>, count: number) =>
+    t.f.run('cabinet.splitSpace', { cabinetId: t.cabinetId, path: [], dir: 'cols', count });
+
+  it(`${N}: s bodem v přihrádce vede pod stropem jen mezi jejími boky, do příčky nenarazí a drží se jí i po změně šířky`, () => {
+    const t = shelfCab();
+    cols(t, 3);
+    const top = t.board((b) => b.gen === 'top').id;
+    const rect = (i: number) => laidSpaces(t.c()).spaces[i]!.rect;
+    const at = ledInSpace(t.c(), [1])!;
+    expect(at.host).toBe(top);
+    t.f.run('cabinet.addFitting', { cabinetId: t.cabinetId, kind: 'led', ...at });
+    const inBay = (i: number) => {
+      expect(t.box().x).toBeCloseTo(rect(i).x0 + 20, 0);
+      expect(t.box().dx).toBeCloseTo(rect(i).x1 - rect(i).x0 - 40, 0);
+    };
+    inBay(1);
+    expect(cabinetClashes(t.f.model)).toEqual([]);
+    t.f.run('cabinet.setCorpus', { cabinetId: t.cabinetId, width: 2400 });
+    inBay(1);
+    t.f.run('cabinet.updateFitting', { cabinetId: t.cabinetId, fittingId: 'k1', x: null });
+    expect(t.box().dx).toBeGreaterThan(2300);
+  });
+
+  it(`${N}: zrcadlo ho dá do protější přihrádky; přibude-li příčka, zůstane v první půlce`, () => {
+    const t = shelfCab();
+    cols(t, 2);
+    t.f.run('cabinet.addFitting', { cabinetId: t.cabinetId, kind: 'led', ...ledInSpace(t.c(), [0])! });
+    const m = mirroredCabinet(t.c());
+    const k = fittingBoxes(m, m.fittings![0]!)[0]![0]!;
+    expect(k.x).toBeCloseTo(laidSpaces(m).spaces[1]!.rect.x0 + 20, 0);
+    t.f.run('cabinet.stepInside', { cabinetId: t.cabinetId, kind: 'divider' });
+    expect(laidSpaces(t.c()).spaces).toHaveLength(3);
+    expect(t.box().x).toBeCloseTo(laidSpaces(t.c()).spaces[0]!.rect.x0 + 20, 0);
+    expect(cabinetClashes(t.f.model)).toEqual([]);
+  });
+
+  it(`${N}: bok se dělí pevnou policí, přestavitelná police pásek nezkrátí`, () => {
+    const t = shelfCab();
+    t.f.run('cabinet.splitSpace', { cabinetId: t.cabinetId, path: [], dir: 'rows', count: 2 });
+    const side = t.board((b) => b.gen === 'side-l');
+    const full = boardBays(t.c(), side, 'right', 'z');
+    expect(full).toHaveLength(2);
+    t.add(side.id, { z: bayMiddle(full[0]!) });
+    expect(t.box().dz).toBeCloseTo(full[0]![1] - full[0]![0] - 40, 6);
   });
 });

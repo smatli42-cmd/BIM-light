@@ -330,6 +330,15 @@ Etapa 3:
 - **E3-8 Výška desky** v Nastavit je nad podlahou, ne od spodku korpusu (liší se jen u kusů na kolečkách a závěsných).
 - **E3-9 Vnější a vnitřní strana boku** se pozná podle boků skříně; polička nebo zrcadlo zvenku už názvy nezmění.
 
+Rychlejší ovládání (průchod nábytkem 27. 12. 2026):
+
+- **R-1 LED jen do přihrádky:** pásek vede ve výchozím stavu jen v kliknuté přihrádce, protože tak se osazuje nejčastěji.
+  *Celá deska* a *Do všech přihrádek* jsou v panelu nástroje. Starší pásky zůstaly přes celou desku. Data se neměnila:
+  přihrádku určuje bod na desce, takže po posunu příčky pásek drží přihrádku, ve které ten bod leží.
+- **R-2 Kontejner ke stolu:** 420 × 560, výška 600 včetně koleček, tři zásuvky (horní nízká), v záložce Stoly.
+- **R-3 Výkres obkladu za linkou:** jen když všechny spodní skříňky stojí zády k témuž líci stěny místnosti (do 600 mm).
+- **R-4 Dlaždice pod hláškou:** objeví-li se hláška, stránka panelu se posune jen o kus, o který by kliknutou dlaždici zakryla.
+
 Etapa 4:
 
 12. **Zaoblené rohy a ovál** jsou tvar desky s polem Poloměr, ne kresba v Editoru 2D. Ovál v maketě není, jádro ho umí.
