@@ -12,7 +12,8 @@ export const viewList = defineQuery<{ styleId?: string }, unknown>({
   name: 'view.list',
   label: 'Seznam pohledů',
   description:
-    'Uložené pohledy (Obsah › Pohledy): podlaží, měřítko, styl, složka, zámek „přesně podle stylu“, počet ' +
+    'Uložené pohledy (Obsah › Pohledy): druh (kind: plan = půdorys, foundation = základy, ceiling = strop, site = ' +
+    'situace), podlaží, měřítko, styl, složka, zámek „přesně podle stylu“, počet ' +
     'úprav oproti stylu (overrides) a pravidel pohledu, výkresy, na kterých je (sheets). styleId = jen pohledy jednoho stylu (sady). ' +
     'Výčet úprav jednoho pohledu: view.diff.',
   group: 'Zobrazení',
@@ -22,6 +23,7 @@ export const viewList = defineQuery<{ styleId?: string }, unknown>({
     return sortedSavedViews(m, p.styleId).map((v) => ({
       id: v.id,
       name: v.name,
+      kind: v.kind ?? 'plan',
       storeyId: v.storeyId,
       storeyName: m.storeys[v.storeyId]?.name ?? null,
       scale: v.scale,

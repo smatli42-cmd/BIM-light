@@ -55,6 +55,7 @@ import { each, group, SkipLog } from '../draw-guard/skip-log.ts';
 import type { ElementKind } from '../rules/kind-types.ts';
 import { drawSitePlan, type SiteScreen } from '../site-plan/draw.ts';
 import { drawPlanTerrain } from '../terrain/drawing/plan.ts';
+import { drawCeilingView, drawLintel, isPassage } from './draw-ceiling-view.ts';
 import { drawFoundationPlan } from './draw-foundation.ts';
 import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
@@ -128,6 +129,7 @@ function drawOpenings(model: Model, view: View, log: SkipLog): Primitive[] {
       if (!openingLayerState(model, view, o).visible) return [];
       const g = resolveGraphics(model.display, view, openingFacts(model, o));
       if (!g.effect.visible) return [];
+      if (view.kind === 'ceiling' && isPassage(model, o)) return drawLintel(model, o, g);
       const fill = o.fill ? drawFillInView(level, o, view, g) : [];
       return [...drawOpening(level, o, view.cutPlane, g), ...fill];
     }),
@@ -199,6 +201,8 @@ export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing
     return { scale: view.scale, primitives, skipped: log.items };
   };
   if (view.kind === 'site') return finish(drawSitePlan(model, view, log, screen));
+  if (view.kind === 'ceiling')
+    return finish(drawCeilingView(model, view, log, { drawWalls, drawOpenings, drawDimensions }));
   if (view.kind === 'foundation')
     return finish(drawFoundationPlan(model, view, log, () => drawDimensions(model, view, log)));
   // Popis střešního okna leží u okapu přes zeď – kreslí se s popisky nad stěnami (fronta-nalezu-2 DP-14).

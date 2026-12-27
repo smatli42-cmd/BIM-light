@@ -30,14 +30,15 @@ export const viewCreate = defineCommand<{
   scale?: number;
   name?: string;
   saved?: boolean;
-  kind?: 'foundation';
+  kind?: 'foundation' | 'ceiling';
 }>({
   name: 'view.create',
   label: 'Nový pohled',
   description:
     'Vytvoří uložený pohled: podlaží + styl + měřítko (výchozí měřítko nabídne styl). saved: false = ' +
     'pracovní okno podlaží (bývá jen jedno, vzniká s podlažím). kind: foundation = půdorys základů (jen základy podlaží, ' +
-    'bez stěn, šraf a nábytku; s prvním základem vznikne sám).',
+    'bez stěn, šraf a nábytku; s prvním základem vznikne sám), ceiling = pohled na strop (podhledy, stěny a otvory; s prvním ' +
+    'podhledem na podlaží vznikne sám).',
   group: 'Zobrazení',
   params: S.object(
     {
@@ -46,7 +47,7 @@ export const viewCreate = defineCommand<{
       scale: SCALE,
       name: { type: 'string' },
       saved: { type: 'boolean' },
-      kind: S.enumOf(['foundation'], 'druh pohledu; chybí = běžný půdorys'),
+      kind: S.enumOf(['foundation', 'ceiling'], 'druh pohledu; chybí = běžný půdorys'),
     },
     ['storeyId', 'styleId'],
   ),
@@ -55,7 +56,11 @@ export const viewCreate = defineCommand<{
     const style = styleOf(model, p.styleId);
     const view: View = {
       id: ctx.newId(),
-      name: p.name ?? (p.kind ? freeViewName(model, 'Základy') : `${storey.name} – ${style.name}`),
+      name:
+        p.name ??
+        (p.kind
+          ? freeViewName(model, p.kind === 'ceiling' ? `Podhledy ${storey.name}` : 'Základy')
+          : `${storey.name} – ${style.name}`),
       storeyId: storey.id,
       crop: null,
       scale: p.scale ?? style.defaultScale,

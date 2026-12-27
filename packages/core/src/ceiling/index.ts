@@ -8,7 +8,7 @@ export * from './check.ts';
 export * from './summary.ts';
 export * from './level-box.ts';
 export { ceilingEdges, ceilingRuns, type CeilingEdge, type EdgeRun } from './edges.ts';
-export { ceilingBoards, ceilingFaces, edgeLines, profiledRuns, type CeilingFace } from './edge-bodies.ts';
+export { ceilingBoards, ceilingFaces, edgeLines, type CeilingFace } from './edge-bodies.ts';
 export { edgeProfile, profileTemplate as edgeProfileTemplate, type EdgeProfile } from './edge-profile.ts';
 export { isPair, upperKey } from './edge-use.ts';
 export type { EdgeSummary, WallEdgeSummary } from './edge-rows.ts';
@@ -29,3 +29,15 @@ export { levelDefaultHeight, LEVEL_KIND_NAMES } from './level-new.ts';
 export { ceilingFacts } from './facts.ts';
 export { shownCeilings, type ShownCeiling } from './shown.ts';
 export { ownOutline } from './follow.ts';
+export {
+  CEILING_PRESET_KEYS,
+  CEILING_PRESETS,
+  isCeilingPreset,
+  presetOf,
+  type CeilingPreset,
+  type CeilingPresetKey,
+} from './presets.ts';
+export { ceilingSectionBox, ceilingSectionLine, sectionThrough } from './section-line.ts';
+export { insidePolys, toSegment } from './segments.ts';
+export { profiledRuns, type ProfiledRun } from './edge-bodies.ts';
+export type { EdgePart } from './edge-path.ts';

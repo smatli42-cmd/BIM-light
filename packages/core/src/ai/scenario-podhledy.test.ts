@@ -162,4 +162,55 @@ describe('AI scénář: podhledy', () => {
     ai.call('ceilingEdgeType.purgeUnused');
     expect(get().ledLength).toBe(0);
   });
+
+  it('navrh-podhledy P5: předloha, pohled na strop a vlastní předloha v jiné místnosti jen příkazy', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    const room = (x: number) => {
+      ai.call('wall.rectangle', { storeyId, typeId, a: { x, y: 0 }, b: { x: x + 7800, y: 5600 } });
+      return must(ai.call<string[]>('room.create', { storeyId, point: { x: x + 3000, y: 2500 } })[0]);
+    };
+    const [first, second] = [room(0), room(20000)];
+    const [ceilingId] = ai.call<string[]>('ceiling.create', {
+      roomId: first,
+      clearHeight: 2550,
+      preset: 'band',
+    });
+    interface Detail {
+      levelList: { kind: string; clearHeight: number }[];
+      edges: { type: { kind: string } }[];
+    }
+    const shape = (id: string | undefined) => {
+      const d = ai.call<Detail>('ceiling.get', { ceilingId: id });
+      return [d.levelList.map((l) => [l.kind, l.clearHeight]), d.edges.map((e) => e.type.kind)];
+    };
+    expect(shape(ceilingId)).toEqual([
+      [
+        ['base', 2550],
+        ['band', 2400],
+      ],
+      ['led'],
+    ]);
+
+    // Pohled na strop vznikl sám a dá se vykreslit; druhý jde založit ručně.
+    const strop = () =>
+      ai
+        .call<{ name: string; kind: string; style: { id: string } }[]>('view.list')
+        .filter((v) => v.kind === 'ceiling');
+    expect(strop().map((v) => v.name)).toEqual(['Podhledy 1.NP']);
+    const styleId = must(strop()[0]).style.id;
+    ai.call('view.create', { storeyId, styleId, scale: 50, kind: 'ceiling' });
+    expect(strop()).toHaveLength(2);
+
+    ai.call('ceiling.addLevel', {
+      ceilingId,
+      kind: 'island',
+      center: { x: 3000, y: 2500 },
+      width: 1500,
+      depth: 900,
+    });
+    const recipe = ai.call<Record<string, unknown>>('ceiling.asPreset', { ceilingId, name: 'Obývák' });
+    const [copy] = ai.call<string[]>('ceiling.create', { roomId: second, clearHeight: 2550, recipe });
+    expect(shape(copy)).toEqual(shape(ceilingId));
+  });
 });
