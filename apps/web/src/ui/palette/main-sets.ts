@@ -1,7 +1,6 @@
 // Sady palety C podle schválené makety (revize rozhraní R3, varianta B, app1.js PAL): půdorys a řez (model),
 // výkres (sheet), Editor 2D (d2) a razítko. Názvy, ikony a pořadí jsou z makety; klíč tlačítka `tool-<nástroj>`
 // je stejný jako v dosavadní paletě (testy a nápověda). Akci dodá MainPalette / paleta okna podle `tool`.
-import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { IconName } from '../icons/paths.ts';
 import type { PalGroup, PalSet, PalTool } from './pal-model.ts';
@@ -78,9 +77,6 @@ export const FOUNDATION_WALLS: PalTool = {
   action: 'foundation-walls',
 };
 
-/** Podhled (docs/navrh-podhledy.md) za přepínačem `podhledy`. */
-const CEILING: readonly PalTool[] = flag('podhledy') ? [t('ceiling', 'Podhled', 'ceiling')] : [];
-
 const MODEL_GROUP: PalGroup = {
   id: 'model',
   name: 'Modelovat',
@@ -90,7 +86,7 @@ const MODEL_GROUP: PalGroup = {
     t('door', 'Dveře', 'door'),
     t('opening', 'Otvor', 'opening'),
     t('slab', 'Deska', 'slab'),
-    ...CEILING,
+    t('ceiling', 'Podhled', 'ceiling'),
     fam('foundation', 'Základy', [
       t('footing', 'Pas', 'footing'),
       t('footingPad', 'Patka', 'footing-pad'),

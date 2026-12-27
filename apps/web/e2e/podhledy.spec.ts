@@ -8,7 +8,7 @@ test('navrh-podhledy P1: klik do místnosti založí podhled, panel mu změní v
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=podhledy&ukazka=podhledy');
+  await page.goto('./?ukazka=podhledy');
   await page.waitForFunction(() => !!window.__bim);
   const heights = () =>
     page.evaluate(() =>
@@ -33,11 +33,4 @@ test('navrh-podhledy P1: klik do místnosti založí podhled, panel mu změní v
   await page.getByTestId('undo').click();
   await page.getByTestId('undo').click();
   await expect.poll(heights).toEqual([]);
-});
-
-test('navrh-podhledy P1: bez přepínače nástroj v paletě není', async ({ page }) => {
-  await page.goto('./?ukazka=podhledy');
-  await page.waitForFunction(() => !!window.__bim);
-  await expect(page.getByTestId('tool-slab')).toBeVisible();
-  await expect(page.getByTestId('tool-ceiling')).toHaveCount(0);
 });

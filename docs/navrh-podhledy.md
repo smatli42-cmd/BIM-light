@@ -1,6 +1,6 @@
 # Podhled – návrh prvku
 
-Stav: **schváleno 26. 12. 2026.** Zadání uživatele z 19. 12. 2026. Stav kódu: `docs/STAV-podhledy.md`.
+Stav: **schváleno 26. 12. 2026; hotové P1 a P2 schváleny 27. 12. 2026.** Zadání uživatele z 19. 12. 2026. Stav kódu: `docs/STAV-podhledy.md`.
 
 - Klikací maketa: https://claude.ai/artifact/D96H52tyNBurRS5C7QDb9S (soukromá). Totéž v repu:
   `docs/navrh-podhledy/index.html`, skládá se příkazem `node docs/navrh-podhledy/sestav.mjs`.
@@ -247,7 +247,7 @@ Co jde myší, jde jedním příkazem se stejným výsledkem (základy 6 a 15).
 
 ## 9. Etapy
 
-Každá asi jeden den práce Code, za přepínačem `?flags=podhledy`. „Formát“ = zvedne `SCHEMA_VERSION` o 1, ve vývojové
+Každá asi jeden den práce Code, rozdělaná etapa za přepínačem `?flags=podhledy`. „Formát“ = zvedne `SCHEMA_VERSION` o 1, ve vývojové
 fázi bez migrace. Oblast stojí za nábytkem, dokud uživatel neřekne jinak.
 
 **P1 Rovný podhled. Formát ano.**
@@ -273,6 +273,14 @@ fázi bez migrace. Oblast stojí za nábytkem, dokud uživatel neřekne jinak.
 - LED kaslík na všech hranách makety dá 21,30 m pásku; záclonový kaslík 7,20 m.
 - Tvar jde dát celé hranici i jednomu úseku. Vlastní profil jde z Editoru 2D.
 - Nízká mezera nad kaslíkem se hlásí.
+- **Ostrůvek podle náčrtu uživatele (pokyn 27. 12. 2026):** zaoblený čtverec, dole širší deska, nad ní užší krček až
+  k podhledu nebo přímo k holému stropu a na přesahu desky dokola LED pásek.
+  - Poloměr rohu se zadá číslem u úrovně i u vlastního obrysu. Oblouk se ukládá jako oblouk (dnes lomená čára po 5°).
+  - Krček, LED i lem jdou souběžně s obrysem, oblouky jsou soustředné.
+  - V půdorysu a v pohledu na strop jsou čáry obrys, LED a krček, v řezu profil desky s krčkem a páskem.
+
+**Pohled na strop. Formát ano.** Pokyn uživatele 27. 12. 2026: dělá se před P5, ne až v P6.
+- Vlastní druh pohledu `ceiling` jako v Revitu. List, legenda a detaily zůstávají v P6.
 
 **P5 Panel podle makety. Formát ne.**
 - Přidat a Nastavit, předlohy, obrázky, velký řez s kótami, dvě okna, nápověda, ukázková scéna obýváku.
@@ -280,7 +288,7 @@ fázi bez migrace. Oblast stojí za nábytkem, dokud uživatel neřekne jinak.
 - Obývák z makety jde postavit od prázdné místnosti jen levým tlačítkem, nejvýš na 25 kliknutí.
 
 **P6 Výkres podhledů. Formát ano.**
-- Pohled vznikne sám, má orientaci půdorysu a drží rámeček s výškou a skladbou.
+- Navazuje na pohled na strop (viz výše): vznikne sám, má orientaci půdorysu a drží rámeček s výškou a skladbou.
 - List obsahuje půdorys 1 : 50, řez, detaily použitých kaslíků, legendu a výpis; kóty se zakládají samy.
 - Legenda obsahuje jen to, co na výkrese je. Tisk do PDF ve správných tloušťkách čar.
 
@@ -308,7 +316,7 @@ fázi bez migrace. Oblast stojí za nábytkem, dokud uživatel neřekne jinak.
 - Věta z makety dá podhled se čtyřmi úrovněmi, LED a záclonovým kaslíkem v jednom kroku Zpět.
 - Návod pro AI, příklady, scénář v testech; `ceiling.check` po zápisu vrací nálezy.
 
-Pořadí: P1 → P2 → P3 → P4 → P5. Potom jsou P6 až P11 na sobě nezávislé, jen P8 čeká na P7. Nejdřív užitečné po P5.
+Pořadí: P1 → P2 → P3 → P4 → pohled na strop → P5. Potom jsou P6 až P11 na sobě nezávislé, jen P8 čeká na P7. Nejdřív užitečné po P5.
 
 ## 10. Otázka pro uživatele
 

@@ -1,6 +1,5 @@
 // Paleta C podle schválené makety (navrh-revize-rozhrani R3): stejné sbalení jako v maketě okna a všechny
 // nástroje dosavadních palet na svém místě – hlavní okno, výkres, razítko a Editor 2D.
-import { flag } from '../../flags.ts';
 import { describe, expect, it } from 'vitest';
 import { EDITOR_PALETTE } from '../editor2d/palette.ts';
 import { D2_GROUPS, D2_SELECT } from '../editor2d/PaletteB.tsx';
@@ -26,9 +25,7 @@ describe('paleta C', () => {
 
   it(`${P}: hlavní paleta má všechny nástroje dosavadní palety včetně rodin kreslení 2D`, () => {
     const has = new Set(setTools(MODEL_SET).map((t) => t.tool));
-    // Nástroj za vypnutým přepínačem v paletě není.
-    const shown = PALETTE.flat().filter((d) => !d.flag || flag(d.flag));
-    const old = shown.flatMap((d) => (d.flyout ? (d.also ?? []) : [d.tool]));
+    const old = PALETTE.flat().flatMap((d) => (d.flyout ? (d.also ?? []) : [d.tool]));
     expect(old.filter((t) => !has.has(t))).toEqual([]);
   });
 

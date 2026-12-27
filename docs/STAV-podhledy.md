@@ -1,11 +1,11 @@
 # Stav – podhledy
 
-Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schváleno uživatelem 26. 12. 2026). Přepínač
-`?flags=podhledy`, ukázky `podhledy` (byt před podhledem) a `podhledy-rovne` (tři podhledy s řezem).
+Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schváleno uživatelem 26. 12. 2026).
+P1 a P2 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače. Ukázky `podhledy` (byt před podhledem) a `podhledy-rovne` (tři podhledy s řezem).
 
 ## Hotovo
 
-### P1 a P2 – rovný podhled a světlá výška (2026-12-26, náhled `podhledy-p1`, čeká na schválení)
+### P1 a P2 – rovný podhled a světlá výška (2026-12-26, schváleno 27. 12. 2026)
 
 - **Data** (formát 179): `ceilings` (obrys podle místnosti, nebo vlastní; zadaná výška od podlahy, nebo pod stropem) a
   `ceilingTypes` (skladba, rošt, tmelení; PO1–PO7 z knihovny). Úrovně, hrany a zařízení přibudou jako další pole.
@@ -22,12 +22,14 @@ Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schv�
 
 ## Zbývá
 
-P3 až P8 podle návrhu (kapitola 9). Do P5 v panelu chybí přepínač Přidat / Nastavit, další předlohy a Uložit jako
+P3 až P11 podle návrhu (kapitola 9); pohled na strop jde před P5 a ostrůvek s krčkem do P4 (pokyn uživatele 27. 12. 2026). Do P5 v panelu chybí přepínač Přidat / Nastavit, další předlohy a Uložit jako
 předlohu, do P6 výkres podhledů, do P8 výpis. Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code
 
-1. **Přepínač neschová P2.** Místnost bez podhledu pod nosnou deskou má výšku ke spodnímu líci desky, dřív výšku
+Body 1–11 (P1 a P2) schválil uživatel 27. 12. 2026.
+
+1. **Výška bez podhledu (P2).** Místnost bez podhledu pod nosnou deskou má výšku ke spodnímu líci desky, dřív výšku
    podlaží. Změní se objem a výměra malby. Platí jen pro místnost bez zadané výšky; rozhoduje nejnižší deska, která
    kryje aspoň polovinu místnosti.
 2. **Razítko:** výška se píše v mm („sv. v. 2 650“, dřív „2,65 m“), u více výšek rozsah. U místnosti s podhledem je za

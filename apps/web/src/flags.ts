@@ -36,12 +36,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
-  {
-    name: 'podhledy',
-    description: 'nástroj Podhled (P1): podhled klikem do místnosti nebo s vlastním obrysem a jeho panel',
-    owner: 'podhledy',
-    until: '2027-01-09',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';
