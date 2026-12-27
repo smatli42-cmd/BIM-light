@@ -33,7 +33,7 @@ import { withTemplateHandles } from './handle-type.ts';
 import { BENCH_PATTERN, builtKit, putKit } from './kit-build.ts';
 import { putNewCabinet } from './put-new.ts';
 import { cabinetOf, GROUP, putCabinet } from './shared.ts';
-import { applyTemplate } from './template.ts';
+import { applyTemplate, onUnderside } from './template.ts';
 
 interface KitIn {
   width?: number;
@@ -215,7 +215,7 @@ export const cabinetCreateFromTemplate = defineCommand<CreateIn>({
     'Nábytek: vloží nový kus ze šablony template rovnou s rozměry – lavice (bench: čalouněný sedák a opěrák nad ' +
     'skříňkou, seatHeight, backrest, storage), recepční pult se zvýšenou deskou (counter: workHeight, ledgeHeight), ' +
     'volná deska na podpěrách (top-supports), police na konzolích na stěnu (shelf-wall), plovoucí police ' +
-    '(shelf-floating) a všechny šablony skříní z cabinet.fromTemplate. Bez rozměrů platí míry šablony. Bez wallId je ' +
+    '(shelf-floating), zásuvkový kontejner pod stůl na kolečkách (pedestal, height i s nimi) a všechny šablony skříní z cabinet.fromTemplate. Bez rozměrů platí míry šablony. Bez wallId je ' +
     'point levý přední roh a angle natočení šířky (°); s wallId stojí zády ke stěně a point je střed šířky. Stůl ' +
     'vloží cabinet.createTable. Vrací id kusu; později míry mění cabinet.setKit.',
   group: GROUP,
@@ -260,6 +260,6 @@ export const cabinetCreateFromTemplate = defineCommand<CreateIn>({
     const id = made.created?.[0] as Id;
     let m = applyTemplate(made.model, cabinetOf(made.model, id), t, ctx);
     if (isSized(p)) m = resized(m, id, p, ctx);
-    return { model: placed(m, id, t, p), created: [id] };
+    return { model: onUnderside(placed(m, id, t, p), id, t, ctx), created: [id] };
   },
 });

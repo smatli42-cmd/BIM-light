@@ -38,6 +38,8 @@ export interface CabinetTemplate {
   /** Lavice, recepční pult (kit.ts): dílce navíc nad korpusem; `corpusHeight` = výška samotné skříňky. */
   readonly kit?: KitSpec;
   readonly corpusHeight?: number;
+  /** Kolečka nebo nožky pod dnem místo soklu; `height` je výška i s nimi. */
+  readonly underside?: 'caster' | 'foot';
   /** Dílce korpusu, které kus nemá (pult: dno, sokl a záda). */
   readonly removed?: readonly string[];
   readonly spaces: SpaceNode;
@@ -145,6 +147,14 @@ export const CABINET_TEMPLATES: readonly CabinetTemplate[] = [
     name: 'Komoda se zásuvkami',
     ...{ width: 800, height: 900, depth: 450, plinth: 80 },
     spaces: sp('drawers', { drawers: 4, handle: bar(128) }),
+  },
+  {
+    // Pod desku stolu 720 až 750 mm: korpus i s kolečky 600, šířka 420, nahoře nízká zásuvka na drobnosti.
+    key: 'pedestal',
+    category: 'chest',
+    name: 'Kontejner ke stolu (na kolečkách)',
+    ...{ width: 420, height: 600, depth: 560, plinth: 0, underside: 'caster' as const },
+    spaces: sp('drawers', { drawers: 3, drawerHeights: [5, 5, 3], handle: bar(128) }),
   },
   ...SHELF_TEMPLATES,
   ...KIT_TEMPLATES,

@@ -46,6 +46,23 @@ def('d_komoda', () => {
   [0, 1, 2].forEach((i) => (s += R(11, 24 + i * 10.6, 43, 9.4, 'gf') + R(27, 28 + i * 10.6, 11, 1.6, 'hn2')));
   return s;
 });
+def('d_kontejner', () => {
+  const kolo = (x: number) => R(x, 51.5, 4.4, 4.4, 'hn2');
+  return (
+    L(8, 7, 68, 7, 'rodg') +
+    oblique(22, 51, 0.4).box(0, 0, 0, 62, 40, 84, 'g') +
+    [
+      [18.6, 7],
+      [26.6, 11],
+      [38.6, 11],
+    ]
+      .map(([y = 0, h = 0]) => R(23, y, 23, h, 'gf') + R(30, y + 2.4, 9, 1.5, 'hn2'))
+      .join('') +
+    kolo(24) +
+    kolo(40.6) +
+    L(1, 56.5, 75, 56.5, 'flr')
+  );
+});
 def('d_kuchS', () => {
   const q = oblique(12, 55, 0.4);
   return (
