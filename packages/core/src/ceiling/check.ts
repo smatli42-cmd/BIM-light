@@ -143,9 +143,16 @@ function coveredIssues(s: CeilingSolved): Found[] {
   return [['covered', 'Úroveň', `${covered.join(', ')}: ${text}`]];
 }
 
+/** Proč podhled nemá žádnou plochu (kontrola modelu i zpráva o exportu IFC). */
+export function noShapeReason(s: CeilingSolved): string {
+  if (!s.plan.length) return 'místnost není uzavřená';
+  if (!s.boards.length) return 'celou ho zabírají otevřené kaslíky u stěn';
+  return 'leží celý nad střechou nebo v otvoru stropu';
+}
+
 export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
   const found: Found[] = s.regions.length
     ? [...lowIssues(m, s), ...openingIssues(m, s), ...coveIssues(m, s), ...gridIssues(s), ...coveredIssues(s)]
-    : [['noShape', 'Bez obrysu', 'Místnost není uzavřená, podhled v ní nemá plochu.']];
+    : [['noShape', 'Bez plochy', `Podhled nemá plochu: ${noShapeReason(s)}.`]];
   return found.map(([kind, title, message]) => ({ kind, ceilingId: s.ceiling.id, title, message }));
 }

@@ -1,6 +1,8 @@
 // Zátěžová zkouška: co musí platit po každém příkazu a na konci posloupnosti (zmrazený model, celistvost,
 // uložení a otevření, výstupy – půdorysy, řezy, výkazy, výkresy, 3D).
 import { dropUnusedOutlines } from '../../cabinet/board-outline-block.ts';
+import { ceilingIssues } from '../../ceiling/check.ts';
+import { solvedCeiling } from '../../ceiling/solve.ts';
 import { checkFoundation } from '../../footing/check.ts';
 import { checkIntegrity } from '../../integrity/check.ts';
 import type { IntegrityIssue } from '../../integrity/types.ts';
@@ -110,6 +112,11 @@ interface Skipped {
 function expected(m: Model, x: Skipped): boolean {
   // Skříň celá nad střechou nemá díly (nález RD-8, čeká na uživatele).
   if (x.kind === 'cabinet') return x.reason === 'nemá žádné těleso';
+  // Podhled v neuzavřené místnosti nebo celý nad střechou plochu nemá; kontrola modelu na to upozorní.
+  if (x.kind === 'ceiling') {
+    const s = solvedCeiling(m, x.id ?? '');
+    return !!s && ceilingIssues(m, s).some((i) => i.kind === 'noShape');
+  }
   // Základ celý v jiném (R1225-1) nebo bez výšky (VO2612-1) tvar nemá; kontrola modelu na to upozorní.
   if (x.kind !== 'footing') return false;
   return checkFoundation(m).some(
