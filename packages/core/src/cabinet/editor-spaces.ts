@@ -124,7 +124,7 @@ export function editorDims(m: Model, c: Cabinet): EditorDim[] {
 
 /** Hlavní kóta půdorysu editoru: celková hloubka skříně vlevo (rozhodnutí uživatele 2026-12-11 – 5). */
 export function editorPlanDims(m: Model, c: Cabinet): EditorDim[] {
-  const k = sizeOf(c);
+  const k = c.corpus;
   if (!k) return [];
   const cf = cabinetFrame(m, c);
   const [a, b] = [toPlan(cf, 0, 0), toPlan(cf, 0, k.depth)];

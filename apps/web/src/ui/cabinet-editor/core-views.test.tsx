@@ -3,6 +3,7 @@
 import type { Cabinet, Id } from '@bim-light/core';
 import { expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
+import { must } from '../../testing/tiny-dom.ts';
 import { frontChain } from './core-chain.ts';
 import { drawingOf } from './editor-drawing.ts';
 import { floorAt, thumbDrawing, thumbLook } from './thumb-look.ts';
@@ -24,7 +25,7 @@ function rig(name: string, params: object) {
 
 const counter = () => {
   const r = rig('cabinet.createFromTemplate', { template: 'counter' });
-  const board = r.c().boards.find((b) => b.name === 'čelní deska')!.id;
+  const board = must(r.c().boards.find((b) => b.name === 'čelní deska')).id;
   r.run('cabinet.addSlats', { cabinetId: r.id, host: { kind: 'board', id: board, face: 'back' } });
   return r;
 };
@@ -49,7 +50,7 @@ it.each(['front', 'section'] as const)(
   `${T} / 4 a 5: malý pohled %s je bez kót, kus stojí na podlaze`,
   (kind) => {
     for (const r of [counter(), table()]) {
-      const d = drawingOf(r.s.model, r.id, kind)!;
+      const d = must(drawingOf(r.s.model, r.id, kind));
       const small = thumbDrawing(d);
       expect(small.primitives.length).toBeGreaterThan(0);
       expect(small.primitives.some((p) => p.source.dimensionId)).toBe(false);
@@ -58,7 +59,7 @@ it.each(['front', 'section'] as const)(
       v.resize(150, 110);
       look.fit(v);
       const ys = small.primitives.flatMap((p) => (p.kind === 'line' ? p.points.map((q) => q.y) : []));
-      const floor = floorAt(r.s.model, r.id, kind)!;
+      const floor = must(floorAt(r.s.model, r.id, kind));
       expect(Math.min(...ys)).toBeCloseTo(floor, 0);
       // Kus vyplní rámeček aspoň v jednom směru (kóty ho dřív zmenšily).
       const xs = small.primitives.flatMap((p) => (p.kind === 'line' ? p.points.map((q) => q.x) : []));
