@@ -122,7 +122,7 @@ Testy `appliance/followups.test.ts`, `appliance/host.test.ts` (SP-1), e2e `spotr
 21. Klik na spotřebič v řezu a půdorysu editoru vybere nejdřív jeho přihrádku, další klik na totéž místo
     prochází dílce (bok, horní deska…) – stejně jako na čele (přihrádka → dílce pod kurzorem).
 
-## Trouba a myčka v lince (27. 12. 2026, přepínač `linka-spotrebice`)
+## Trouba a myčka v lince (schválil uživatel 27. 12. 2026, zapnuto natrvalo)
 
 Návrh `docs/navrh-linka-spotrebice.md` schválil uživatel 27. 12. 2026 celý. Akceptační list = 8 příkladů kapitoly 4,
 testy `appliance/linka.test.ts` a `cabinet-menu/linka-spotrebice.test.tsx`. Formát: `corpus.backGap`, `corpus.bay`,
@@ -135,7 +135,7 @@ L1. Nika trouby má výšku ve středu rozsahu návodu (585–595 → 590); zbyt
 L2. Přestavba zahodí vnitřek a ruční dílce skříňky a řekne to; úchytku čela převezme. Volná přihrádka, která sedí, má
     přednost; pak zmizí jen záda, a to jen když je nika mělká.
 L3. Přestavuje se jen skříňka na podlaze do výšky 1 200 bez jiného spotřebiče; vysoké a horní jako dřív.
-L4. Bez přepínače i se zadanou přihrádkou (`path` bez `rebuild`) se vkládá jako dřív.
+L4. Se zadanou přihrádkou (`path` bez `rebuild`) se vkládá jako dřív.
 L5. Skříňka pod dřezem: myčku odmítne, trouba jde do přihrádky jako dřív.
 L6. Krycí bok přidá i 18 mm přesahu desky (linka 2 418).
 L7. „Trouba zezadu otevřená“ se hlásí jen v místnosti uzavřené stěnami, kde za skříňkou nic nestojí.

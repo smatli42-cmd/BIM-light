@@ -1,4 +1,4 @@
-// Vestavba spotřebiče s přestavbou skříňky (navrh-linka-spotrebice, přepínač linka-spotrebice): panel řekne jádru, že
+// Vestavba spotřebiče s přestavbou skříňky (navrh-linka-spotrebice): panel řekne jádru, že
 // se skříňka smí přizpůsobit, a u myčky do špatné skříňky si pamatuje, co odmítla, aby nabídl opravu tlačítkem.
 import {
   arrangeFor,
@@ -10,10 +10,7 @@ import {
   type Id,
   type ItemTemplateId,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from './session.ts';
-
-export const kitchenFit = (): boolean => flag('linka-spotrebice');
 
 let refused: { readonly cabinetId: Id; readonly template: ItemTemplateId } | null = null;
 
@@ -24,7 +21,6 @@ const typeOf = (template: ItemTemplateId) => {
 
 /** Přizpůsobí se skříňka spotřebiči sama (nebo aspoň řekne, proč nemůže)? */
 export function adapts(s: Session, cabinetId: Id, template: ItemTemplateId, path?: GridPath): boolean {
-  if (!kitchenFit()) return false;
   const t = typeOf(template);
   return !!bayRefusal(s.model, t, cabinetId) || !!arrangeFor(s.model, t, cabinetId, path);
 }
@@ -32,7 +28,7 @@ export function adapts(s: Session, cabinetId: Id, template: ItemTemplateId, path
 /** Myčka sem nejde: skříňku nechat, důvod a opravu ukáže panel. true = odmítnuto, příkaz neposílat. */
 export function refuse(s: Session, cabinetId: Id, template: ItemTemplateId): boolean {
   refused = null;
-  if (!kitchenFit() || !bayRefusal(s.model, typeOf(template), cabinetId)) return false;
+  if (!bayRefusal(s.model, typeOf(template), cabinetId)) return false;
   refused = { cabinetId, template };
   s.changed();
   return true;

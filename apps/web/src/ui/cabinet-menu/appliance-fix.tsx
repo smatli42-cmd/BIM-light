@@ -7,7 +7,7 @@ import {
   type ApplianceFix,
   type Cabinet,
 } from '@bim-light/core';
-import { applyFix, kitchenFit, refusalOf } from '../../session/appliance-fit.ts';
+import { applyFix, refusalOf } from '../../session/appliance-fit.ts';
 import { placeInSlot } from '../../session/assembly-tool.ts';
 import { assemblyPick, assemblyPicks, setAssemblyPick } from '../../session/assembly-editor.ts';
 import { softItem } from '../../session/assembly-soft.ts';
@@ -50,7 +50,7 @@ function linesOf(s: Session, c: Cabinet): Line[] {
 
 /** Pod stránkou panelu na obou záložkách, dokud je kus vybraný: hláška nesmí čekat na otevření Vestaveb. */
 export function ApplianceFixes({ s, c }: { s: Session; c: Cabinet }) {
-  const lines = kitchenFit() ? linesOf(s, c) : [];
+  const lines = linesOf(s, c);
   if (!lines.length) return null;
   return (
     <div class="cm-oprava" data-testid="appliance-fixes">
@@ -81,7 +81,7 @@ export function AssemblyFixes({ x: { s, a } }: { x: AsmCtx }) {
     const c = m.cabinets[pick ?? ''];
     return c && assemblyPicks(a.id).length === 1 ? <ApplianceFixes s={s} c={c} /> : null;
   }
-  const bad = kitchenFit() ? orderedMembers(m, a).filter((c) => linesOf(s, c).length) : [];
+  const bad = orderedMembers(m, a).filter((c) => linesOf(s, c).length);
   if (!bad.length) return null;
   return (
     <div class="cm-oprava" data-testid="asm-fix-list">
@@ -105,7 +105,7 @@ export function AssemblyFixes({ x: { s, a } }: { x: AsmCtx }) {
 
 /** Smazání spotřebiče přímo z panelu; po myčce zůstane prázdné místo, které jde vrátit na skříňku. */
 export function ApplianceDrop({ s, c }: { s: Session; c: Cabinet }) {
-  const here = kitchenFit() ? allApplianceFacts(s.model).filter((f) => f.cabinetId === c.id) : [];
+  const here = allApplianceFacts(s.model).filter((f) => f.cabinetId === c.id);
   return (
     <>
       {here.map((f) => (

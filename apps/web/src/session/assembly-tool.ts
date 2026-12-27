@@ -9,7 +9,7 @@ import {
   type ItemTemplateId,
   type SharedPartKind,
 } from '@bim-light/core';
-import { kitchenFit, refuse } from './appliance-fit.ts';
+import { refuse } from './appliance-fit.ts';
 import { pickedSpacesOf, pickSpaces } from './cabinet-board.ts';
 import type { Session } from './session.ts';
 
@@ -97,7 +97,7 @@ export function addShared(
 export function placeInSlot(s: Session, cabinetId: Id, template: ItemTemplateId): boolean {
   if (refuse(s, cabinetId, template)) return false;
   const [path] = pickedSpacesOf(cabinetId);
-  const mount = { kind: 'slot', cabinetId, ...(path && { path }), rebuild: kitchenFit() };
+  const mount = { kind: 'slot', cabinetId, ...(path && { path }), rebuild: true };
   const r = s.run('item.place', { template, mount });
   const at = r.ok ? slotOf(s.model.items[r.created[0] as Id] ?? {})?.path : null;
   if (at) pickSpaces(s, cabinetId, [at]);
