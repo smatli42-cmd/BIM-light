@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Obsah: Projekt a Pohledy</title>
+<meta name="claude:search" content="Klikací maketa pravého panelu Obsah v programu BIM-light. Porovnává dnešní seznam Projekt a seznam Pohledy se třemi variantami každého: strom, rozcestník s náhledy a dělení podle místností nebo výkresů. Skupiny jdou sbalit, prohledat, hromadně vybrat a umístit na výkres, i v okně Organizátor.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Vzhled podle docs/prirucka-vzhledu.md: proměnné z apps/web/src/styles/theme.css (1 rem = 12 px). */
+:root {
+  --bg: #e7eaf0; --surface: #f8f9fb; --surface-2: #eef1f5; --paper: #fff; --ink: #182033; --muted: #5f6b7e; --line: #e0e4ea; --line-strong: #cdd3dc;
+  --field: #fff; --field-line: #d3d9e2; --btn: #fff; --btn-line: #d3d9e2; --btn-hover: #f0f3f8; --accent: #2463eb; --accent-ink: #fff; --accent-soft: #e3ecfd;
+  --heading: #1c3a7a; --hover: #e9edf3; --danger: #d32f2f; --warn: #a84f00; --mark: #ffe59a; --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.18); --shadow-2: 0 10px 30px rgba(16, 24, 40, 0.2);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
+  --bg: #0b0e13; --surface: #161a21; --surface-2: #1d222b; --paper: #1c2027; --ink: #e7eaf0; --muted: #98a1b0; --line: #262c36; --line-strong: #343b47;
+  --field: #0e1116; --field-line: #2c333e; --btn: #222833; --btn-line: #313846; --btn-hover: #2b3240; --accent: #4a8dff; --accent-ink: #fff; --accent-soft: #1b2d4d;
+  --heading: #8fb6ff; --hover: #232a35; --danger: #ff6b66; --warn: #f0a040; --mark: #5c4300; --shadow-1: 0 4px 14px rgba(0, 0, 0, 0.5); --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+} }
+:root[data-theme='dark'] {
+  --bg: #0b0e13; --surface: #161a21; --surface-2: #1d222b; --paper: #1c2027; --ink: #e7eaf0; --muted: #98a1b0; --line: #262c36; --line-strong: #343b47;
+  --field: #0e1116; --field-line: #2c333e; --btn: #222833; --btn-line: #313846; --btn-hover: #2b3240; --accent: #4a8dff; --accent-ink: #fff; --accent-soft: #1b2d4d;
+  --heading: #8fb6ff; --hover: #232a35; --danger: #ff6b66; --warn: #f0a040; --mark: #5c4300; --shadow-1: 0 4px 14px rgba(0, 0, 0, 0.5); --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+html { font-size: 12px; height: 100%; }
+body { margin: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink); font: 400 1.3rem/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 0.6rem; }
+h2, h3, h4, h5, p { margin: 0; }
+.ik { flex: none; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ik.lg { width: 2.4rem; height: 2.4rem; stroke-width: 1.5; color: var(--accent); }
+.tlum { color: var(--muted); }
+.mez { flex: 1; }
+
+/* Lišta makety – není součást programu */
+#mk { display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; padding: 0.5rem 1.2rem; }
+.mg { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
+.mg b { font-weight: 600; margin-right: 0.3rem; }
+.mg button { height: 2.5rem; padding: 0 0.7rem; border-radius: 0.6rem; white-space: nowrap; }
+.mg button:hover { background: var(--line-strong); }
+.mg button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+#veta { padding: 0.2rem 1.2rem 0.6rem; min-height: 4.4rem; }
+#veta em, .veta em { font-style: normal; font-weight: 600; color: var(--accent-ink); background: #1d55cf; border-radius: 0.6rem; padding: 0.1rem 0.6rem; margin: 0 0.3rem; white-space: nowrap; }
+.odkaz { text-decoration: underline; }
+
+/* Okno programu */
+main { flex: 1; min-height: 0; }
+.okno { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--surface); border-top: 1px solid var(--line-strong); }
+.hlava { display: flex; align-items: center; gap: 1rem; height: 3.8rem; padding: 0 1.2rem; }
+.hlava strong { color: var(--heading); }
+.zalozky { display: flex; gap: 0.4rem; padding: 0.4rem 1rem; background: var(--bg); overflow: hidden; }
+.zalozky button { display: flex; align-items: center; gap: 0.4rem; height: 2.6rem; padding: 0 0.9rem; border-radius: 0.6rem; background: var(--surface); border: 1px solid var(--line-strong); max-width: 22rem; }
+.zalozky button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zalozky button[aria-pressed='true'] { background: #2463eb; border-color: #2463eb; color: #fff; font-weight: 600; }
+.telo { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto; min-height: 0; border-top: 1px solid var(--line-strong); }
+.paleta { border-right: 1px solid var(--line-strong); padding: 0.6rem 0; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; overflow: hidden; }
+.paleta span, .rail span { flex: none; width: 3.1rem; height: 3rem; display: grid; place-items: center; border-radius: 0.6rem; }
+.paleta .ik, .rail .ik { width: 2rem; height: 2rem; stroke-width: 1.5; }
+.paleta span:first-child, .rail .on { background: #2463eb; color: #fff; }
+.plocha { position: relative; background: var(--paper); display: grid; place-items: center; overflow: hidden; }
+.stitek { position: absolute; left: 1rem; top: 1rem; max-width: calc(100% - 2rem); padding: 0.3rem 0.8rem; border-radius: 0.6rem; background: var(--surface); border: 1px solid var(--line-strong); color: var(--muted); font-size: 1.2rem; }
+.obsah { display: grid; grid-template-columns: minmax(0, 1fr) 3.9rem; width: var(--w); border-left: 1px solid var(--line-strong); min-height: 0; }
+.rail { border-left: 1px solid var(--line-strong); padding: 0.6rem 0; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; overflow: hidden; }
+.pata { display: flex; align-items: center; gap: 1.6rem; height: 3rem; padding: 0 1.2rem; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 1.2rem; }
+
+/* Kresby */
+.kr { flex: none; stroke: var(--ink); fill: none; stroke-width: 1; stroke-linejoin: round; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 0.35rem; }
+.kr .t { stroke: var(--muted); stroke-width: 0.7; } .kr .k { stroke: var(--accent); stroke-width: 0.8; } .kr .x { stroke-width: 1.7; } .kr .zed { fill: var(--ink); stroke: none; } .kr .vypl { fill: var(--surface-2); } .kr .okno { fill: var(--accent-soft); }
+.kr.velka { width: min(82%, 62rem); max-height: 80%; border: 0; stroke-width: 0.6; } .kr.velka .t, .kr.velka .k { stroke-width: 0.35; } .kr.velka .x { stroke-width: 0.9; }
+.papir { position: relative; width: min(86%, 66rem); aspect-ratio: 1.41; padding: 2rem; border: 1px solid var(--ink); display: flex; flex-wrap: wrap; gap: 1.2rem; align-content: flex-start; overflow: hidden; }
+.papir figure { margin: 0; width: 30%; } .papir .kr { width: 100%; border: 0; } .papir figcaption { font-size: 1.1rem; color: var(--muted); }
+.razitko { position: absolute; right: 0; bottom: 0; padding: 0.6rem 1rem; border: 1px solid var(--ink); background: var(--paper); min-width: 16rem; }
+
+/* Panel Obsah */
+.ob { display: flex; flex-direction: column; min-height: 0; padding-top: 0.6rem; background: var(--surface); }
+.obh { display: flex; align-items: center; justify-content: space-between; padding: 0 0.6rem 0 1.2rem; }
+.obh h2 { font-size: 1.5rem; color: var(--heading); }
+.ob { container: ob / inline-size; } 
+.tabs { display: flex; margin: 0 1.2rem; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1 1 auto; height: 3rem; padding: 0 0.3rem; text-align: center; font-weight: 600; border-bottom: 2px solid transparent; }
+.tabs button[aria-selected='true'] { color: var(--heading); border-color: var(--accent); }
+.sez { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
+.hl { padding: 0.8rem 1.2rem 0.4rem; display: grid; gap: 0.6rem; }
+.hl:empty { display: none; }
+.posuv { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 0 0.2rem 1rem 0.8rem; outline: 0; }
+.nic { color: var(--muted); padding: 0.6rem 0.8rem; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 3.2rem; padding: 0.2rem 1rem; border: 1px solid var(--btn-line); border-radius: 0.9rem; background: var(--btn); font-weight: 600; }
+.btn:hover:not(:disabled) { background: var(--btn-hover); }
+.btn.sm { min-height: 2.6rem; padding: 0.1rem 0.8rem; font-weight: 500; }
+.btn.hl { display: inline-flex; background: #2463eb; border-color: #2463eb; color: #fff; font-weight: 600; }
+.lista { display: flex; align-items: center; gap: 0.4rem; }
+.hled { flex: 1 1 6rem; display: flex; align-items: center; gap: 0.4rem; height: 3.2rem; padding: 0 0.3rem 0 0.8rem; border: 1px solid var(--field-line); border-radius: 0.9rem; background: var(--field); color: var(--muted); }
+.hled:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.hled input { flex: 1; width: 100%; height: 100%; border: 0; background: none; outline: 0; color: var(--ink); } .hled input::placeholder { color: var(--muted); }
+.hled button { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; }
+.nb { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 2.8rem; height: 3.2rem; border-radius: 0.6rem; }
+.nb span { display: none; } .nb:hover:not(:disabled) { background: var(--hover); }
+.nb[aria-pressed='true'] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.tecka { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--accent); } .nb .tecka { position: absolute; right: 0.2rem; top: 0.3rem; } .cipy .cip { position: relative; } .cip .tecka { position: absolute; right: 0.2rem; top: 0.2rem; }
+@container (min-width: 310px) { .t-projekt .nb[data-a='sbalvse'] span { display: inline; } .t-projekt .nb[data-a='sbalvse'] { padding: 0 0.6rem; } }
+@container (max-width: 269px) { .t-pohledy .nb[data-a='rezim'], .t-pohledy .nb[data-a='sbalvse'] { display: none; } }
+@container (min-width: 400px) { .nb:not(.iko) span { display: inline; } .nb { padding: 0 0.7rem; } }
+
+/* Skupina a řádek */
+.g { display: flex; align-items: center; padding-left: calc(var(--d, 0) * 1.4rem); border-radius: 0.6rem; }
+.hlavni > .g { position: sticky; top: 0; z-index: 2; background: var(--surface); border-radius: 0; }
+.gb { flex: 1; display: flex; align-items: center; gap: 0.5rem; min-height: 2.8rem; padding: 0.2rem 0.4rem 0.2rem 0.2rem; border-radius: 0.6rem; }
+.gb:hover, .rb:hover, .vb:hover, .tn:hover, .kab:hover, .knb:hover { background: var(--hover); }
+.hlavni > .g .n, .mist > .g .n { font-weight: 600; color: var(--heading); }
+.sip { width: 1.4rem; height: 1.4rem; color: var(--muted); } [aria-expanded='true'] > .sip { transform: rotate(90deg); }
+.tx { flex: 1; display: flex; flex-direction: column; } .n { overflow-wrap: anywhere; }
+.poc { flex: none; color: var(--muted); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.cesta { color: var(--muted); font-size: 1.1rem; }
+.tady { overflow-wrap: anywhere; font-size: 1.1rem; font-weight: 600; } .tady::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 50%; background: var(--accent); }
+.obs-sk { padding-bottom: 0.4rem; } .kus > .obs-sk { padding-bottom: 0.2rem; }
+.r { display: flex; align-items: center; padding-left: calc(var(--d, 0) * 1.4rem); }
+.rb { flex: 1; display: flex; align-items: center; gap: 0.6rem; min-height: 2.6rem; padding: 0.25rem 0.4rem 0.25rem 0.6rem; border-radius: 0.6rem; }
+.zn { flex: none; min-width: 0.9rem; color: var(--muted); font-weight: 600; }
+.meta { flex: none; display: flex; flex-direction: column; align-items: flex-start; color: var(--muted); font-size: 1.1rem; line-height: 1.3; }
+.t-pohledy .rb .meta { width: 8.4rem; } .t-projekt .meta, .t-vykresy .meta { align-items: flex-end; }
+.vy { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; } .vy .ik { width: 1.2rem; height: 1.2rem; } .vy.na { color: var(--ink); } .vy.neni { color: var(--warn); }
+.on > .rb, .on > .tn, .on > .kab, .on > .knb, .cip.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.on .meta, .on .cesta { font-weight: 400; color: var(--ink); }
+.sel > .rb, .sel > .tn, .sel > .kab, .sel > .knb { background: var(--accent-soft); }
+.tecky { flex: none; width: 2.8rem; min-height: 2.6rem; display: grid; place-items: center; border-radius: 0.6rem; color: var(--muted); } button.tecky:hover { background: var(--hover); color: var(--ink); } .tecky .ik { stroke-width: 2.4; }
+.zas { flex: none; width: 2.4rem; min-height: 2.6rem; display: grid; place-items: center; color: var(--muted); } .zas[aria-checked='true'], .zas[aria-checked='mixed'] { color: var(--accent); }
+.prejm { flex: 1; width: 100%; height: 2.8rem; padding: 0 0.6rem; border: 1px solid var(--accent); border-radius: 0.6rem; background: var(--field); }
+@container (max-width: 399px) { .t-pohledy .rb { flex-wrap: wrap; row-gap: 0; } .t-pohledy .rb .tx { flex: 1 1 calc(100% - 2.4rem); } .t-pohledy .rb .meta { width: 100%; padding-left: 2.2rem; margin-top: -0.1rem; flex-wrap: wrap; flex-direction: row; gap: 1rem; } }
+.pata-o { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0.3rem 1.2rem; border-top: 1px solid var(--line-strong); font-size: 1.2rem; color: var(--muted); } .pata-o:hover { background: var(--hover); } .pata-o b { color: var(--ink); font-weight: 600; }
+.hrom { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0.4rem 0.6rem 0.7rem 1.2rem; border-top: 2px solid var(--accent); background: var(--surface-2); } .hb { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; } .kolik { font-weight: 600; } .hrom .btn .ik { width: 1.2rem; height: 1.2rem; }
+.jinde { display: flex; align-items: center; gap: 0.4rem; margin: 0.8rem 0.6rem; min-height: 2.6rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* B: rozcestník, dlaždice, karty */
+.vst { display: flex; align-items: center; border-bottom: 1px solid var(--line); } .vb { flex: 1; display: flex; align-items: center; gap: 1rem; min-height: 4.4rem; padding: 0.5rem 0.6rem; border-radius: 0.6rem; } .vst .n { font-weight: 600; color: var(--heading); }
+.kr.mini { width: 4.8rem; height: 3.2rem; }
+.drob { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.8rem; padding: 0 0 0.6rem; position: sticky; top: 0; z-index: 2; background: var(--surface); } .drob b { color: var(--heading); overflow-wrap: anywhere; } .drob .cesta { overflow-wrap: anywhere; } .zpet { flex: 1 0 100%; display: flex; align-items: center; gap: 0.3rem; min-height: 2.8rem; border-radius: 0.6rem; color: var(--muted); } .zpet:hover { color: var(--ink); background: var(--hover); } .drob .tx { padding-left: 0.4rem; }
+.mriz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 0.4rem; } @container (min-width: 400px) { .mriz { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kn { position: relative; } .knb { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem; border-radius: 0.6rem; } .knb .kr { width: 100%; } .knb .n { padding-right: 2.4rem; }
+.kn .tecky { position: absolute; right: 0.2rem; bottom: 0.1rem; } .kn .zas { position: absolute; left: 0.6rem; top: 0.6rem; min-height: 2.4rem; background: var(--surface); border-radius: 0.6rem; }
+.ka { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding: 0.3rem 0; } .kab { flex: 1; display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem; border-radius: 0.6rem; } .kab .kr { width: 8.4rem; } .kab .meta { flex-direction: row; flex-wrap: wrap; gap: 0 0.9rem; margin-top: 0.2rem; }
+@container (max-width: 299px) { .kab .kr { width: 5.6rem; } .zas + .kab .kr { display: none; } } @container (min-width: 460px) { .kab .kr { width: 11rem; } }
+.pruh { display: block; width: 100%; max-width: 16rem; height: 0.4rem; margin: 0.3rem 0; border-radius: 0.2rem; background: var(--line-strong); overflow: hidden; } .pruh i { display: block; height: 100%; background: var(--accent); }
+
+/* C: podlaží, místnosti, soupiska */
+.cipy, .ktb { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.6rem; max-width: 100%; padding: 0.1rem 0.8rem; border: 1px solid var(--btn-line); border-radius: 0.6rem; background: var(--btn); overflow-wrap: anywhere; } .cip:hover { background: var(--btn-hover); } .cip .ik { width: 1.2rem; height: 1.2rem; }
+.cip[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; } .cip.on { border-color: var(--accent); }
+.mist { border-top: 1px solid var(--line); padding: 0.3rem 0; } .pn { color: var(--heading); padding: 0.8rem 0.6rem 0.2rem; }
+.kt { padding: 0.2rem 0 0.6rem 2rem; } .kth { display: flex; align-items: center; gap: 0.5rem; } .kth .n { flex: 1; } .ktb { padding: 0 0.6rem 0 2.1rem; }
+.th, .tr { display: flex; align-items: center; } .th { padding: 0 1rem 0 0; margin: 0 -0.4rem; border-bottom: 1px solid var(--line-strong); font-size: 1.2rem; color: var(--muted); } .th button { height: 2.6rem; display: flex; align-items: center; } .th .on { color: var(--ink); font-weight: 600; } .th .ik { width: 1.2rem; height: 1.2rem; } .nah { transform: rotate(180deg); }
+.th button:first-of-type { flex: 1; padding-left: 0.6rem; } .th button:nth-of-type(2), .tm { flex: none; width: 4.2rem; } .th button:nth-of-type(3), .tv { flex: none; width: 7rem; }
+.tr { border-bottom: 1px solid var(--line); } .tn { flex: 1; display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.5rem; border-radius: 0.6rem; min-height: 2.8rem; } .tm { color: var(--muted); font-size: 1.2rem; padding-left: 0.2rem; } .tv { min-height: 2.6rem; font-size: 1.2rem; } .tv:hover { text-decoration: underline; } .tv.um { font-weight: 600; color: var(--warn); } .um .ik { width: 1.2rem; height: 1.2rem; vertical-align: -0.2rem; }
+.chybi > .g .n { color: var(--warn); }
+.mu { display: none; color: var(--muted); font-size: 1.1rem; white-space: nowrap; font-weight: 400; } .on .mu { color: var(--ink); }
+@container (max-width: 399px) { .tr .tm, .th button:nth-of-type(2), .tn .ik { display: none; } .mu { display: inline; } .tv, .th button:nth-of-type(3) { width: 6.2rem; } }
+
+/* Dnešní stav */
+.dg { color: var(--muted); font-size: 1.2rem; font-weight: 600; padding: 0.8rem 0.4rem 0.3rem; } .dk { display: flex; align-items: center; color: var(--muted); font-size: 1.2rem; padding-left: 0.4rem; } .dn { padding-left: 1.2rem; }
+.v-dnes .rb { min-height: 2.8rem; } .dl { display: flex; flex-wrap: wrap; gap: 0.4rem; } .dl select, .dl input { flex: 1 1 7rem; height: 3.2rem; padding: 0 0.8rem; border: 1px solid var(--field-line); border-radius: 0.9rem; background: var(--field); }
+.pul .rb { flex: 0 0 48%; } .krizek { width: 2.8rem; height: 2.8rem; margin-left: 0.6rem; display: grid; place-items: center; }
+
+/* Vedle sebe */
+.jevedle { overflow: auto; } .vedle { height: 100%; min-width: 112rem; grid-template-rows: minmax(0, 1fr); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; padding: 0 0.8rem 0.8rem; } .vedle > section { display: grid; grid-template-rows: 8.6rem minmax(0, 1fr) auto; gap: 0.6rem; } .vedle .ob { border: 1px solid var(--line-strong); border-radius: 0.9rem; overflow: hidden; } .vedle .veta { font-size: 1.2rem; overflow: auto; }
+@media (min-width: 1100px) { .vedle { min-width: 0; } }
+
+/* Organizátor */
+.zaclona { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 10; } .orgd { position: fixed; z-index: 11; inset: 3%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 1.4rem; box-shadow: var(--shadow-2); }
+.oh { display: flex; align-items: center; gap: 1.2rem; padding: 0.8rem 1rem 0.8rem 1.6rem; } .oh h2 { font-size: 1.7rem; color: var(--heading); } .oh .tlum { flex: 1; }
+.osl { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.25fr 0.95fr; grid-template-rows: minmax(0, 1fr); gap: 0.8rem; padding: 0 1.2rem; } .os { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--line-strong); border-radius: 0.9rem; overflow: hidden; } .os h3 { display: flex; justify-content: space-between; padding: 0.7rem 1.2rem 0; font-size: 1.3rem; } .os h3 span { color: var(--muted); font-weight: 400; font-size: 1.2rem; }
+.of { display: flex; flex-wrap: wrap; gap: 0.8rem; padding: 1rem 1.2rem; } .cil > .rb { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; } .pust { box-shadow: inset 0 0 0 2px var(--accent) !important; border-radius: 0.6rem; } [draggable] { cursor: grab; }
+
+/* Nabídka a hláška */
+#menu { position: fixed; z-index: 30; min-width: 19rem; max-width: min(34rem, calc(100vw - 16px)); overflow-y: auto; padding: 0.4rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 0.9rem; box-shadow: var(--shadow-1); }
+#menu button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; min-height: 2.8rem; padding: 0.2rem 0.9rem; border-radius: 0.6rem; } #menu button:hover:not(:disabled), #menu button:focus { background: var(--hover); } #menu [aria-checked='true'] { background: var(--accent-soft); font-weight: 600; } #menu [aria-checked='true']::after { content: '✓'; } #menu .smaz { color: var(--danger); } #menu kbd { font: inherit; font-size: 1.1rem; color: var(--muted); } #menu hr { border: 0; border-top: 1px solid var(--line); margin: 0.3rem 0; } #menu h5 { font-size: 1.1rem; color: var(--muted); padding: 0.6rem 0.9rem 0.2rem; }
+#hlaska { position: fixed; z-index: 40; left: 50%; bottom: 4.4rem; transform: translate(-50%, 2rem); display: flex; align-items: center; gap: 1.2rem; max-width: calc(100vw - 32px); padding: 0.7rem 1rem 0.7rem 1.6rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-1); opacity: 0; visibility: hidden; } #hlaska.je { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: no-preference) { #hlaska { transition: opacity 0.15s, transform 0.15s; } }
+@media (max-width: 860px) { .telo { grid-template-columns: minmax(0, 1fr) auto; } .paleta { display: none; } .obsah { max-width: 100vw; } .osl { overflow-x: auto; grid-template-columns: repeat(3, 28rem); } }
+@media (max-width: 620px) { .telo { grid-template-columns: 1fr; } .plocha { display: none; } .obsah { width: 100%; border: 0; } .hlava, .pata { display: none; } }
+@container ob (max-width: 270px) { .tabs button { font-size: 1.2rem; } }
+</style>
+</head>
+<body>
+<nav id="mk" aria-label="Ovládání makety"></nav>
+<p id="veta"></p>
+<main id="main"></main>
+<div id="dlg"></div>
+<div id="menu" role="menu" hidden></div>
+<div id="hlaska" role="status"></div>
+<script>
+{
+/* Ikony programu (tvary z apps/web/src/ui/icons) a malé kresby pohledů. */
+const IK = {
+  search: ['c:11,11,8', 'm21 21-4.3-4.3'], close: ['M18 6 6 18', 'm6 6 12 12'], down: ['m6 9 6 6 6-6'], right: ['m9 18 6-6-6-6'], left: ['m15 18-6-6 6-6'],
+  plan: ['M4 4h16v16H4z', 'M4 12h8', 'M12 12v8', 'M14 4v4'], storeys: ['M3 16l9 4 9-4', 'M3 12l9 4 9-4', 'M3 8l9-4 9 4-9 4z'],
+  section: ['M12 3v3', 'M12 18v3', 'M12 9v.01', 'M12 12v.01', 'M12 15v.01', 'M12 4h6', 'M16 2l2 2-2 2', 'M12 20h6', 'M16 18l2 2-2 2'],
+  elevation: ['M8 20h14', 'M10 20v-9l5-5 5 5v9', 'M2 14h5', 'M5 12l2 2-2 2'], cube: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'],
+  cabinet: ['M4 3h16v16H4z', 'M12 3v16', 'M5 19v2', 'M19 19v2', 'M10 10v2', 'M14 10v2'],
+  'tile-joints': ['M3 4h18v16H3z', 'M3 9.5h18', 'M3 14.5h18', 'M9 4v5.5', 'M15 4v5.5', 'M12 9.5v5', 'M9 14.5V20', 'M15 14.5V20'],
+  table: ['M12 3v18', 'r:3,3,18,18,2', 'M3 9h18', 'M3 15h18'], copy: ['r:8,8,14,14,2', 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'],
+  site: ['M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z', 'M9 3v15', 'M15 6v15'], sheet: ['r:3,3,18,18,2', 'M3 15h18', 'M12 15v6'], organizer: ['r:3,3,18,18,2', 'M9 3v18', 'M15 3v18'],
+  folder: ['M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'],
+  room: ['M3 3h11v7h7v11H3z', 'M6 13h8', 'M6 16.5h5'], dum: ['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8', 'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+  sbalit: ['m7 20 5-5 5 5', 'm7 4 5 5 5-5'], rozbalit: ['m7 15 5 5 5-5', 'm7 9 5-5 5 5'], vybrat: ['r:3,3,18,18,2', 'm8 12 3 3 5-6'], plus: ['M12 5v14', 'M5 12h14'],
+  volby: ['M3 6h9', 'M18 6h3', 'c:15,6,2.5', 'M3 12h2', 'M11 12h10', 'c:8,12,2.5', 'M3 18h9', 'M18 18h3', 'c:15,18,2.5'], tecky: ['c:5,12,1', 'c:12,12,1', 'c:19,12,1'],
+  misto: ['c:12,12,7', 'c:12,12,2', 'M12 2v3', 'M12 19v3', 'M2 12h3', 'M19 12h3'], gear: ['M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z', 'c:12,12,3'],
+  contents: ['M3 12h.01', 'M3 18h.01', 'M3 6h.01', 'M8 12h13', 'M8 18h13', 'M8 6h13'], layers: ['M12 3 3 7.5l9 4.5 9-4.5z', 'M3 12l9 4.5 9-4.5', 'M3 16.5 12 21l9-4.5'],
+  types: ['M4 4h4v16H4z', 'M10 4h8v16h-8z'], materials: ['c:8,8,4', 'c:16,8,4', 'c:12,15,4'], hatches: ['M3 3h18v18H3z', 'M3 9l6-6', 'M3 15L15 3', 'M3 21L21 3', 'M9 21l12-12', 'M15 21l6-6'],
+  library: ['r:3,3,7,7,1', 'r:14,3,7,7,1', 'r:3,14,7,7,1', 'r:14,14,7,7,1'], book: ['M12 7v14', 'M12 7a4 4 0 0 0-4-4H2v15h7a3 3 0 0 1 3 3 3 3 0 0 1 3-3h7V3h-6a4 4 0 0 0-4 4z'],
+  select: ['M4 4l16 6.5-7 2-2 7.5z'], wall: ['M2 9h20v6H2z', 'M3 15l6-6', 'M8 15l6-6', 'M13 15l6-6'], door: ['M6 3h12v18H6z', 'M3 21h18', 'c:14,13,0.9'], window: ['M4 4h16v16H4z', 'M12 4v16', 'M4 12h16'],
+  stair: ['M3 21h4v-4h4v-4h4V9h4V5h2'], dimension: ['M4 7v10', 'M20 7v10', 'M4 12h16'], text: ['M5 6h14', 'M12 6v13'],
+  na: ['r:4,4,16,16,2', 'f:r:7.5,7.5,9,9,1'], neni: ['r:4,4,16,16,2'],
+};
+const tvar = (t) => {
+  const f = t.startsWith('f:') ? ' style="fill:currentColor"' : ''; if (f) t = t.slice(2);
+  if (t.startsWith('c:')) { const [x, y, r] = t.slice(2).split(','); return `<circle cx="${x}" cy="${y}" r="${r}"${f}/>`; }
+  if (t.startsWith('r:')) { const [x, y, w, h, r] = t.slice(2).split(','); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"${f}/>`; }
+  return `<path d="${t}"${f}/>`;
+};
+const ik = (n, c = '') => `<svg class="ik ${c}" viewBox="0 0 24 24" aria-hidden="true">${(IK[n] ?? []).map(tvar).join('')}</svg>`;
+const DRUH_IK = { plan: 'plan', rez: 'section', pohled: 'elevation', kt: 'plan', kc: 'elevation', kb: 'elevation', kr: 'section', k3: 'cube', obk: 'tile-joints', d3: 'cube', sit: 'site', vyk: 'table', sk: 'copy' };
+
+/* Kresba pohledu 120 × 80; s = číslo z názvu, aby se kusy lišily. */
+const cisloZ = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+const l = (d, c = '') => `<path d="${d}" class="${c}"/>`, r = (x, y, w, h, c = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
+const deleni = (s, w, n = 2 + (s % 3)) => { const a = []; for (let i = 0; i < n; i++) a.push(w / n); return a; };
+const KR = {
+  plan: (s) => { const x = 46 + (s % 5) * 6, y = 36 + (s % 3) * 5; return `<path class="zed" fill-rule="evenodd" d="M12 8H108V72H12ZM17 13V67H103V13Z"/>` + r(x, 13, 3, 54 - (s % 2) * 16, 'zed') + r(17, y, x - 17 - 12, 3, 'zed') + r(x + 3, y - 6, 103 - x - 3 - 14, 3, 'zed') + l(`M${x - 12} ${y + 3}v12a12 12 0 0 0 12-12`, 't') + r(28, 7, 14, 7, 'okno') + r(74, 66, 16, 7, 'okno') + r(20, 16, 18, 8, 't') + r(x + 14, 50, 20, 10, 't'); },
+  rez: (s) => l('M4 66H116', 'x') + r(24, 26, 4, 40, 'zed') + r(88, 26, 4, 40, 'zed') + r(24, 44, 68, 3, 'zed') + r(24, 63, 68, 3, 'zed') + l('M18 28L56 8 98 28', 'x') + l('M24 28L56 11 92 28', 't') + l(s % 2 ? 'M40 63h5v-4h5v-4h5v-4h5v-4h5' : 'M60 47v16M46 26v18', '') + r(70, 50, 12, 13, 't') + r(34, 30, 10, 14, 't'),
+  pohled: (s) => l('M4 66H116', 'x') + r(22, 30, 60 + (s % 3) * 5, 36, '') + l(`M16 32L${52 + (s % 3) * 2} 10 ${88 + (s % 3) * 5} 32`, 'x') + [30, 48, 66].map((x) => r(x, 36, 9, 10, 'okno')).join('') + r(30, 52, 9, 14, 't') + r(48, 52, 27, 9, 'okno'),
+  kt: (s) => r(12, 26, 96, 26, 'vypl') + deleni(s, 96).slice(1).map((w, i) => l(`M${12 + w * (i + 1)} 26v26`, 't')).join('') + l('M12 48h96', 't') + l('M12 62h96M12 59v6M108 59v6', 'k'),
+  kc: (s) => { const a = deleni(s, 88); return r(16, 10, 88, 50, 'vypl') + a.map((w, i) => r(16 + w * i + 1.5, 11.5, w - 3, (s + i) % 3 ? 47 : 22, '') + ((s + i) % 3 ? '' : r(16 + w * i + 1.5, 35, w - 3, 10, '') + r(16 + w * i + 1.5, 47, w - 3, 11.5, '')) + l(`M${16 + w * i + w - 6} 32v6`, 'x')).join('') + r(20, 60, 80, 4, 't') + l('M16 72h88M16 69v6M104 69v6', 'k'); },
+  kb: (s) => r(44, 10, 30, 50, 'vypl') + r(40, 11, 4, 47, '') + r(48, 60, 24, 4, 't') + l(`M44 ${26 + (s % 3) * 4}h30`, 't') + l('M84 10v54M81 10h6M81 64h6', 'k'),
+  kr: (s) => r(40, 8, 40, 54, '') + r(40, 8, 40, 3, 'zed') + r(40, 59, 40, 3, 'zed') + r(77, 8, 3, 54, 'zed') + [22, 34 + (s % 3) * 3, 47].map((y) => r(40, y, 37, 2, 'zed')).join('') + l('M90 8v54M87 8h6M87 62h6', 'k'),
+  k3: (s) => l('M28 26L70 14 96 24V60L54 74 28 60Z', 'vypl') + l('M28 26L54 37V74M54 37L96 24') + l(`M${66 + (s % 3) * 3} 33V70M82 29V65`, 't') + l('M41 32V67', 't'),
+  obk: (s) => r(10, 12, 100, 52, '') + [22, 32, 42, 52].map((y) => l(`M10 ${y}h100`, 't')).join('') + [0, 1, 2, 3, 4, 5].map((i) => l(`M${20 + i * 17} 12v52`, 't')).join('') + r(30 + (s % 4) * 8, 32, 20, 32, 'vypl') + r(78, 20, 16, 12, 'okno'),
+  d3: (s) => l('M20 40L52 54V72L20 56Z', 'vypl') + l('M52 54L100 38V54L52 72Z', '') + l('M14 40L44 16 94 6 106 36 54 54Z', 'vypl') + l('M44 16L54 54') + r(64, 54, 8, 7, 'okno') + r(82, 48, 8, 7, 'okno'),
+  sit: () => l('M6 14L50 8 114 20 108 70 30 74 6 50Z', 't') + l('M0 78C30 62 80 82 120 60', 'x') + r(48, 30, 26, 20, 'zed') + r(74, 36, 12, 12, 'vypl') + l('M61 50C62 60 58 64 60 70', 'k') + '<circle cx="26" cy="34" r="6" class="t"/><circle cx="94" cy="30" r="5" class="t"/>',
+  vyk: () => r(14, 10, 92, 60, '') + r(14, 10, 92, 10, 'vypl') + [30, 40, 50, 60].map((y) => l(`M14 ${y}h92`, 't')).join('') + l('M44 10v60M80 10v60', 't'),
+  sk: () => r(20, 24, 34, 30, 'vypl') + r(64, 24, 34, 30, 'vypl') + l('M16 20h42v38H16zM60 20h42v38H60z', 'k'),
+};
+const kresba = (o, c = 'nahl') => `<svg class="kr ${c}" viewBox="0 0 120 80" aria-hidden="true">${KR[o.k](cisloZ((o.kus ?? '') + (o.kus ? '' : o.n)))}</svg>`;
+
+/* Vymyšlený dlouhý projekt: 4 podlaží, 6 řezů, 8 pohledů, 14 kusů nábytku, 6 výkresů obkladu, 4× 3D, 40 uložených pohledů. */
+const PODLAZI = [['1pp', '1.PP', '−3,000'], ['1np', '1.NP', '±0'], ['2np', '2.NP', '+3,000'], ['3np', '3.NP', '+6,000']];
+const MISTNOSTI = [
+  ['001', '0.01 Sklep', '1pp'], ['002', '0.02 Prádelna', '1pp'],
+  ['101', '1.01 Zádveří', '1np'], ['102', '1.02 Kuchyně s jídelnou', '1np'], ['103', '1.03 Obývací pokoj', '1np'], ['104', '1.04 Koupelna u vstupu', '1np'],
+  ['201', '2.01 Ložnice', '2np'], ['202', '2.02 Dětský pokoj', '2np'], ['203', '2.03 Koupelna', '2np'], ['204', '2.04 Šatna', '2np'],
+  ['301', '3.01 Pracovna', '3np'], ['302', '3.02 Koupelna pro hosty', '3np'],
+].map(([id, n, p]) => ({ id, n, p }));
+/* Skupiny záložky Projekt v pořadí dnešního programu. */
+const SKUPINY = [
+  { id: 'podlazi', n: 'Podlaží', i: 'storeys' }, { id: 'rezy', n: 'Řezy', i: 'section' }, { id: 'pohledy', n: 'Pohledy', i: 'elevation' },
+  { id: 'kusy', n: 'Výkresy kusů', i: 'cabinet' }, { id: 'obklady', n: 'Výkresy obkladu', i: 'tile-joints' }, { id: '3d', n: '3D', i: 'cube' },
+  { id: 'vykazy', n: 'Výkazy', i: 'table' }, { id: 'skupiny', n: 'Skupiny prvků', i: 'copy' },
+];
+const KUSY0 = [
+  ['N01', 'Kuchyňská linka', '102'], ['N02', 'Ostrůvek s výklopným stolem', '102'], ['N03', 'Jídelní lavice', '102'],
+  ['N04', 'Botník se sedákem', '101'], ['N05', 'Vestavěná šatní skříň', '101'], ['N06', 'Knihovna s krbem', '103'], ['N07', 'Televizní stěna', '103'],
+  ['N08', 'Skříňka pod umyvadlo', '104'], ['N09', 'Skříň nad pračkou', '002'], ['N10', 'Postel s čalouněným čelem', '201'],
+  ['N11', 'Vestavěná skříň pod šikminou', '204'], ['N12', 'Psací stůl s policemi', '202'], ['N13', 'Skříňka pod dvě umyvadla', '203'], ['N14', 'Pracovní stůl s kontejnerem', '301'],
+];
+const POHLEDY_KUSU = [['pudorys', 'půdorys', 'kt'], ['celo', 'čelo', 'kc'], ['bok', 'bok zleva', 'kb'], ['rez', 'řez A', 'kr'], ['3d', '3D', 'k3']];
+const KOPIE = [['N01', 'pudorys2', 'půdorys (2)', 'kt'], ['N01', 'bok2', 'bok zleva (2)', 'kb'], ['N06', 'celo2', 'čelo (2)', 'kc'], ['N11', 'rez2', 'řez A – detail napojení na šikminu a parapet okna (2)', 'kr']];
+
+let KUSY, P, V, LISTY, SLOZKY;
+const slozVykr = [['C', 'Situační výkresy'], ['D.1.1', 'Architektonicko-stavební řešení'], ['D.1.4', 'Elektro'], ['INT', 'Interiér, nábytek a obklady']];
+function novaData() {
+  KUSY = KUSY0.map(([id, n, m]) => ({ id, n, m, p: MISTNOSTI.find((r) => r.id === m).p }));
+  const kus = (id) => KUSY.find((k) => k.id === id);
+  P = [
+    ...PODLAZI.map(([id, n, v]) => ({ id: 'p-' + id, g: 'podlazi', n, k: 'plan', p: id, vyska: v })),
+    ...[['a', 'Řez A – schodištěm'], ['b', 'Řez B – obývacím pokojem a krbem'], ['c', 'Řez C – přístavbou a terasou'], ['d', 'Řez D – koupelnami nad sebou'], ['e', 'Řez E – detail napojení střechy'], ['a2', 'Řez A – schodištěm (2)']]
+      .map(([id, n]) => ({ id: 'r-' + id, g: 'rezy', n, k: 'rez' })),
+    ...[['j', 'Jižní', '1'], ['v', 'Východní', '2'], ['s', 'Severní', '3'], ['z', 'Západní', '4'], ['d', 'Do dvora', '5'], ['t', 'Přístavba od terasy', '6'], ['j2', 'Jižní – bez zeleně', ''], ['s2', 'Severní – původní stav', '']]
+      .map(([id, n, zn]) => ({ id: 'f-' + id, g: 'pohledy', n, k: 'pohled', zn })),
+    ...KUSY.flatMap((k) => [...POHLEDY_KUSU, ...KOPIE.filter((x) => x[0] === k.id).map((x) => x.slice(1))].map(([id, n, druh]) => ({ id: `${k.id}-${id}`, g: 'kusy', n, k: druh, kus: k.id, m: k.m, p: k.p }))),
+    ...['002', '102', '104', '203', '302'].map((m) => ({ id: 'o-' + m, g: 'obklady', n: MISTNOSTI.find((r) => r.id === m).n.slice(5), k: 'obk', m, p: MISTNOSTI.find((r) => r.id === m).p })),
+    { id: 'o-101', g: 'obklady', n: 'Zádveří', k: 'obk', m: '101', p: '1np' },
+    ...[['1', 'Od ulice'], ['2', 'Ze zahrady'], ['3', 'Řez domem ve 3D'], ['4', 'Interiér 1.NP bez stropu']].map(([id, n]) => ({ id: '3-' + id, g: '3d', n, k: 'd3' })),
+    ...['Místnosti', 'Okna', 'Dveře', 'Nábytek'].map((n, i) => ({ id: 'v-' + i, g: 'vykazy', n, k: 'vyk' })),
+    ...['Sestava jídelního stolu', 'Zásuvky u postele'].map((n, i) => ({ id: 's-' + i, g: 'skupiny', n, k: 'sk' })),
+  ];
+  P.sort((a, b) => (a.g === b.g && a.g === 'obklady' ? a.m.localeCompare(b.m) : 0));
+  const L = [['C', 'Situace širších vztahů'], ['C', 'Koordinační situace'],
+    ['D.1.1', 'Půdorys 1.PP'], ['D.1.1', 'Půdorys 1.NP'], ['D.1.1', 'Půdorys 2.NP'], ['D.1.1', 'Půdorys 3.NP'], ['D.1.1', 'Půdorys střechy'], ['D.1.1', 'Řezy A a B'], ['D.1.1', 'Pohledy jižní a severní'], ['D.1.1', 'Bourací práce 1.NP'],
+    ['D.1.4', 'Elektro 1.PP a 1.NP'], ['D.1.4', 'Elektro 2.NP'],
+    ['INT', 'N01 Kuchyňská linka'], ['INT', 'N06 Knihovna s krbem'], ['INT', 'Obklad kuchyně']];
+  LISTY = L.map(([f, n], i) => ({ id: 'l' + i, f, n }));
+  SLOZKY = ['Situace', 'Půdorysy pro stavbu', 'Bourací práce', 'Řezy', 'Pohledy', 'Elektro', 'Nábytek', 'Obklady', 'Pro investora'];
+  const n = (f, s, m, k, rows) => rows.map(([jm, l, o = {}]) => ({ f, s, m, k, n: jm, l: l === null ? null : 'l' + l, ...o }));
+  V = [
+    ...n('Situace', 'Projekt', 500, 'sit', [['Situace širších vztahů s ochrannými pásmy a příjezdem', 0], ['Koordinační situace – sítě, přípojky, zpevněné plochy a zeleň', 1, { m: 200 }]]),
+    ...n('Půdorysy pro stavbu', 'Projekt', 50, 'plan', [
+      ['Půdorys 1.PP – kóty, skladby a výpis místností pro provedení', 2, { p: '1pp' }], ['Půdorys 1.NP – kóty, skladby a výpis místností pro provedení', 3, { p: '1np' }],
+      ['Půdorys 2.NP – kóty, skladby a výpis místností pro provedení', 4, { p: '2np' }], ['Půdorys 3.NP – kóty, skladby a výpis místností pro provedení', 5, { p: '3np' }],
+      ['Půdorys 1.NP – podlahy, spáry a směr kladení dlažby a parket', null, { p: '1np' }], ['Půdorys 2.NP – podlahy, spáry a směr kladení dlažby a parket', null, { p: '2np' }],
+      ['Půdorys střechy – spády, vpusti a prostupy komínů a větrání', 6, { p: '3np' }]]),
+    ...n('Bourací práce', 'Bourací práce', 50, 'plan', [['Půdorys 1.NP – bourané příčky, otvory a nové překlady', 9, { p: '1np' }], ['Půdorys 2.NP – bourané příčky a odkrytí stropních trámů', null, { p: '2np' }], ['Řez A – bourané konstrukce schodiště a stropu nad 1.NP', null, { k: 'rez', ref: 'r-a2' }]]),
+    ...n('Řezy', 'Projekt', 50, 'rez', [['Řez A – schodištěm, výšky a skladby podlah pro provedení', 7, { ref: 'r-a' }], ['Řez B – obývacím pokojem a krbem, výšky a skladby stěn', 7, { ref: 'r-b' }], ['Řez C – přístavbou a terasou, založení a odvodnění terasy', null, { ref: 'r-c' }], ['Řez E – detail napojení střechy přístavby na stávající zeď', null, { ref: 'r-e', m: 10 }]]),
+    ...n('Pohledy', 'Projekt', 100, 'pohled', [['Jižní – materiály fasády, kóty výšek a odstíny omítky', 8, { ref: 'f-j' }], ['Severní – materiály fasády, kóty výšek a odstíny omítky', 8, { ref: 'f-s' }], ['Východní – materiály fasády, kóty výšek a odstíny omítky', null, { ref: 'f-v' }], ['Západní – materiály fasády, kóty výšek a odstíny omítky', null, { ref: 'f-z' }]]),
+    ...n('Elektro', 'Elektro', 50, 'plan', [['Půdorys 1.PP – zásuvky, světla, rozvaděč a číslované okruhy', 10, { p: '1pp' }], ['Půdorys 1.NP – zásuvky, světla, vypínače a číslované okruhy', 10, { p: '1np' }], ['Půdorys 2.NP – zásuvky, světla, vypínače a číslované okruhy', 11, { p: '2np' }], ['Půdorys 3.NP – zásuvky, světla, vypínače a číslované okruhy', null, { p: '3np' }]]),
+    ...[['N01-pudorys', 12], ['N01-celo', 12], ['N01-bok', 12], ['N01-3d', 12], ['N02-celo', null], ['N02-rez', null], ['N06-pudorys', 13], ['N06-celo', 13], ['N06-celo2', null], ['N11-rez2', null]].map(([ref, l]) => pohledZ(P.find((x) => x.id === ref), l === null ? null : 'l' + l)),
+    ...n('Obklady', 'Projekt', 20, 'obk', [['Kuchyně – obklad za linkou, spárořez a poloha zásuvek', 14, { ref: 'o-102', m: 20, mist: '102' }], ['Koupelna 2.03 – spárořez všech stěn, niky a poloha baterií', null, { ref: 'o-203', mist: '203' }]]),
+    ...n('Pro investora', 'Studie', 100, 'plan', [['Půdorys 1.NP – studie s nábytkem a zelení pro jednání', null, { p: '1np' }], ['Půdorys 2.NP – studie s nábytkem, dva dětské pokoje', null, { p: '2np' }], ['Půdorys 2.NP – studie s nábytkem, jedna velká ložnice', null, { p: '2np' }], ['3D od ulice – večerní pohled na dům s přístavbou a zelení', null, { k: 'd3', ref: '3-1', m: 0 }]]),
+  ].map((v, i) => ({ ...v, id: 'u' + i }));
+}
+/** Uložený pohled ze záznamu v Projektu: celé jméno, aby bylo jasné i mimo kus. */
+function pohledZ(x, l = null) {
+  const kus = x.kus && KUSY.find((k) => k.id === x.kus);
+  const f = { podlazi: 'Půdorysy pro stavbu', rezy: 'Řezy', pohledy: 'Pohledy', kusy: 'Nábytek', obklady: 'Obklady', '3d': 'Pro investora' }[x.g] ?? '';
+  return { f, s: 'Projekt', m: { kusy: x.k === 'k3' ? 0 : 20, obklady: 20, pohledy: 100, '3d': 0 }[x.g] ?? 50, k: x.k, n: celeJmeno(x, kus), l, ref: x.g === 'podlazi' ? undefined : x.id, kus: x.kus, mist: x.g === 'obklady' ? x.m : undefined, p: x.p };
+}
+const celeJmeno = (x, kus = x.kus && KUSY.find((k) => k.id === x.kus)) => (kus ? `${kus.id} ${kus.n} – ${x.n}` : x.g === 'podlazi' ? `Půdorys ${x.n}` : x.g === 'obklady' ? `Obklad – ${x.n}` : x.n);
+const cislo = (l) => { const s = LISTY.find((x) => x.id === l); return s ? `${s.f}.${String(LISTY.filter((x) => x.f === s.f).indexOf(s) + 1).padStart(2, '0')}` : ''; };
+/** Kolikrát je místo z Projektu v Pohledech (podlaží jen podle jména, ostatní odkazem). */
+const jeVPohledech = (x) => x.g !== 'podlazi' && V.some((v) => v.ref === x.id);
+novaData();
+
+const TEXTY = {
+  projekt: {
+    dnes: ['Dnes', 'Dnešní stav', 'Všechno pod sebou, nic nejde sbalit: tenhle projekt má přes 140 řádků.'],
+    a: ['A Strom', 'Strom podle druhu', 'Pro každodenní práci: celý projekt na jednom místě jako v Revitu, skupiny i jednotlivé kusy se sbalí a zůstane počet.'],
+    b: ['B Rozcestník', 'Rozcestník s náhledy', 'Pro toho, kdo hledá očima: nejdřív druh, potom kus a jeho pohledy jako obrázky. Seznam je vždy krátký, ale přechod jinam stojí víc kliknutí.'],
+    c: ['C Podle míst', 'Podle podlaží a místností', 'Pro práci na jedné místnosti: půdorys, obklad i nábytek kuchyně jsou pohromadě. Věci celého domu (řezy, 3D) mají vlastní stránku.'],
+  },
+  pohledy: {
+    dnes: ['Dnes', 'Dnešní stav', 'Čtyři řádky tlačítek, název se láme v půlce panelu a křížek stojí uprostřed.'],
+    a: ['A Složky', 'Složky s čísly výkresů', 'Pro denní práci: název přes celou šířku, u něj měřítko a číslo výkresu. Jde rozdělit i podle druhu nebo kusu.'],
+    b: ['B Karty', 'Karty s náhledem', 'Pro toho, kdo si pohledy nepamatuje podle jména: složka ukáže, kolik je hotovo, uvnitř jsou karty s obrázkem. Na obrazovku se jich vejde míň.'],
+    c: ['C Soupiska', 'Soupiska podle výkresů', 'Pro dokončování dokumentace: nahoře je, co na výkresu ještě chybí, a rovnou se to umístí. Pro běžné přepínání mezi pohledy je méně přehledná.'],
+  },
+};
+
+/* Panel Obsah: společné díly (řádek, skupina, lišta, patička) a seznam Projekt. */
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const holy = (t) => [...String(t)].map((c) => c.normalize('NFD')[0].toLowerCase()).join('');
+const mn = (n, a, b, c) => `${n} ${n === 1 ? a : n > 1 && n < 5 ? b : c}`;
+const pohledu = (n) => mn(n, 'pohled', 'pohledy', 'pohledů');
+const slova = () => holy(S.q).split(/\s+/).filter(Boolean);
+const sedi = (t) => { const h = holy(t); return slova().every((w) => h.includes(w)); };
+/** Text se zvýrazněným hledaným slovem. */
+function zvyr(t) {
+  const h = holy(t), m = new Array(t.length).fill(0);
+  for (const w of slova()) for (let i = h.indexOf(w); i >= 0; i = h.indexOf(w, i + 1)) m.fill(1, i, i + w.length);
+  let o = '', on = 0;
+  [...t].forEach((c, i) => { if (m[i] !== on) { o += m[i] ? '<mark>' : '</mark>'; on = m[i]; } o += esc(c); });
+  return o + (on ? '</mark>' : '');
+}
+const mist = (id) => MISTNOSTI.find((r) => r.id === id), kusZ = (id) => KUSY.find((k) => k.id === id);
+const jeOtevreny = (o) => o.id === S.open || (o.ref && o.ref === S.open);
+const najdi = (id) => P.find((x) => x.id === id) ?? V.find((x) => x.id === id) ?? LISTY.find((x) => x.id === id);
+const textP = (x) => `${celeJmeno(x)} ${SKUPINY.find((g) => g.id === x.g).n} ${x.m ? mist(x.m).n : ''}`;
+const textV = (v) => `${v.n} ${v.f} ${v.s} ${cislo(v.l)} ${v.kus ? celeKus(kusZ(v.kus)) : ''}`;
+const celeKus = (k) => `${k.id} ${k.n}`;
+
+/* Rozbalené skupiny: výchozí stav, pak to, co si uživatel nechal otevřené. */
+const VYCHOZI = { projekt: ['podlazi', 'kusy', 'kus:N02', 'dum:rezy', 'dum:pohledy', 'dum:3d', 'm:102'], pohledy: ['Nábytek', 'Půdorysy pro stavbu', 'neni', 'kus:N01', 'kus:N02', 'd:kusy', 'dnes'] };
+const otev = (c, k) => !!S.q || (S.roz[`${c.t}.${c.v}.${k}`] ?? VYCHOZI[c.t].includes(k));
+const nastav = (c, k, on) => { S.roz[`${c.t}.${c.v}.${k}`] = on; };
+const vyber = (c) => c.org || S.rezim[c.t];
+
+/* --- díly --- */
+const zas = (stav, a, id, n) => `<button class="zas" role="checkbox" aria-checked="${stav}" data-a="${a}" data-id="${esc(id)}" aria-label="Vybrat: ${esc(n)}">${stav === 'true' ? ik('vybrat') : `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/>${stav === 'mixed' ? '<path d="M8 12h8"/>' : ''}</svg>`}</button>`;
+const tecky = (id, n, a = 'menu') => `<button class="tecky" data-a="${a}" data-id="${esc(id)}" aria-label="Nabídka: ${esc(n)}" title="Další volby" aria-haspopup="menu">${ik('tecky')}</button>`;
+const naVykr = (v) => (v.l ? `<span class="vy na" title="Je na výkresu ${esc(cislo(v.l))}">${ik('na')}${esc(cislo(v.l))}</span>` : `<span class="vy neni" title="Ještě není na žádném výkresu">${ik('neni')}bez výkresu</span>`);
+const merit = (v) => (v.m ? `1:${v.m}` : '3D');
+const pole = (id, n) => `<input class="prejm" data-pole="${esc(id)}" value="${esc(n)}" aria-label="Nový název">`;
+
+/** Řádek pohledu. o = { nazev, meta, cesta, d (odsazení) } */
+function radek(c, x, o = {}) {
+  const n = o.nazev ?? x.n, on = jeOtevreny(x), sel = S.sel[c.t].has(x.id);
+  if (S.ren === x.id) return `<div class="r" style="--d:${o.d ?? 0}">${pole(x.id, x.n)}</div>`;
+  return `<div class="r${on ? ' on' : ''}${sel ? ' sel' : ''}" style="--d:${o.d ?? 0}" data-r="${x.id}"${c.org ? ' draggable="true"' : ''}>${vyber(c) ? zas(String(sel), 'zaskrt', x.id, n) : ''}`
+    + `<button class="rb" data-a="${vyber(c) ? 'zaskrt' : 'otevri'}" data-id="${x.id}"${on ? ' aria-current="true"' : ''}>${ik(DRUH_IK[x.k])}${x.zn ? `<span class="zn">${x.zn}</span>` : ''}<span class="tx"><span class="n">${zvyr(n)}</span>${o.cesta ? `<span class="cesta">${esc(o.cesta)}</span>` : ''}</span>${o.meta ? `<span class="meta">${o.meta}</span>` : ''}</button>${tecky(x.id, n)}</div>`;
+}
+/** Hlavička skupiny: šipka, název, počet, tečka otevřeného pohledu uvnitř sbalené. */
+function skupina(c, k, n, items, telo, o = {}) {
+  const on = otev(c, k), skryty = !on && items.some(jeOtevreny), v = items.filter((x) => S.sel[c.t].has(x.id)).length;
+  if (S.ren === k) return `<div class="g">${pole(k, n)}</div>`;
+  return `<section class="sk ${o.c ?? ''}"><div class="g" style="--d:${o.d ?? 0}"${c.org && o.pust ? ` data-pust="${esc(o.pust)}"` : ''}>${vyber(c) && items.length ? zas(v === 0 ? 'false' : v === items.length ? 'true' : 'mixed', 'zaskrtvse', items.map((x) => x.id).join(' '), n) : ''}`
+    + `<button class="gb" data-a="klap" data-k="${esc(k)}" aria-expanded="${on}">${ik('right', 'sip')}${o.i ? ik(o.i) : ''}<span class="tx"><span class="n">${zvyr(n)}</span>${o.pod ? `<span class="cesta">${o.pod}</span>` : ''}${skryty ? `<span class="tady">${esc(jmenoOtevreneho())}</span>` : ''}</span><span class="poc" title="${esc(o.pocet ?? pohledu(items.length))}">${o.kolik ?? items.length}</span></button>${o.akce ?? ''}</div>${on ? `<div class="obs-sk">${telo()}</div>` : ''}</section>`;
+}
+const akceSk = (g) => (g === 'podlazi' ? `<button class="tecky" data-a="mimo" data-id="Nastavení podlaží" aria-label="Nastavení podlaží" title="Nastavení podlaží">${ik('gear')}</button>` : '<span class="tecky"></span>');
+const prazdno = () => `<p class="nic">Nic takového tu není. <button class="btn sm" data-a="smazq">Zrušit hledání</button></p>`;
+
+/** Jeden řádek lišty: hledání a tlačítka. */
+function lista(c, extra = '', sbalit = true) {
+  const vse = sbalit && klice(c).some((k) => otev(c, k));
+  return `<div class="lista"><label class="hled">${ik('search')}<input data-hled id="hled-${c.t}-${c.v}${c.org ? '-org' : ''}" placeholder="Hledat…" aria-label="Hledat v celém seznamu" value="${esc(S.q)}">${S.q ? `<button data-a="smazq" aria-label="Zrušit hledání">${ik('close')}</button>` : ''}</label>${extra}`
+    + (sbalit ? `<button class="nb" data-a="sbalvse" data-id="${vse ? '' : '1'}" title="${vse ? 'Sbalit vše' : 'Rozbalit vše'}" aria-label="${vse ? 'Sbalit vše' : 'Rozbalit vše'}"${S.q ? ' disabled' : ''}>${ik(vse ? 'sbalit' : 'rozbalit')}<span>${vse ? 'Sbalit' : 'Rozbalit'}</span></button>` : '')
+    + (c.org ? '' : `<button class="nb" data-a="rezim" aria-pressed="${S.rezim[c.t]}" title="Vybrat víc řádků" aria-label="Vybrat víc řádků">${ik('vybrat')}<span>Vybrat</span></button>`) + '</div>';
+}
+const jmenoOtevreneho = () => { const x = najdi(S.open); return !x ? '' : x.g ? celeJmeno(x) : x.k ? x.n : `${cislo(x.id)} ${x.n}`; };
+/** Patička: kde je otevřený pohled, nebo hromadné úpravy vybraných. */
+function paticka(c) {
+  const n = S.sel[c.t].size;
+  if (!n && !S.rezim[c.t]) return c.org ? '' : `<button class="pata-o" data-a="ukaz" title="Ukázat otevřený pohled v seznamu">${ik('misto')}<span>Otevřeno: <b>${esc(jmenoOtevreneho())}</b></span></button>`;
+  if (!n) return `<div class="hrom"><span class="kolik">Klikněte na řádky, které chcete vybrat.</span><button class="tecky" data-a="konecvyb" aria-label="Zrušit výběr" title="Zrušit výběr">${ik('close')}</button></div>`;
+  const b = (a, t) => `<button class="btn sm" data-a="${a}" aria-haspopup="menu">${t}${ik('down')}</button>`;
+  return `<div class="hrom"><span class="kolik">Vybráno ${n}</span><button class="tecky" data-a="konecvyb" aria-label="Zrušit výběr" title="Zrušit výběr">${ik('close')}</button><div class="hb">`
+    + (c.t === 'projekt' ? `<button class="btn sm hl" data-a="hzarad">Zařadit do Pohledů</button>${b('hvykres', 'Na výkres')}${b('hdalsi', 'Další')}` : `${b('hvykres', 'Na výkres')}${b('hslozka', 'Do složky')}${b('hmer', 'Měřítko')}${b('hdalsi', 'Další')}`) + '</div></div>';
+}
+
+/* --- PROJEKT --- */
+const vSk = (g) => P.filter((x) => x.g === g && (!S.q || sedi(textP(x))));
+const vKusu = (k, kde = P) => kde.filter((x) => x.kus === k.id && (!S.q || sedi(textP(x))));
+const vyskaM = (x) => (x.vyska ? `<span>${x.vyska}</span>` : '');
+const klice = (c) => (c.t === 'pohledy' ? klicePohledu(c) : c.v === 'c' ? kliceMist() : [...SKUPINY.map((g) => g.id), ...KUSY.map((k) => 'kus:' + k.id)]);
+const jinde = (c) => { if (!S.q) return ''; const n = c.t === 'projekt' ? V.filter((v) => sedi(textV(v))).length : P.filter((x) => sedi(textP(x))).length; return n && !c.org && !c.vedle ? `<button class="jinde" data-a="tab" data-id="${c.t === 'projekt' ? 'pohledy' : 'projekt'}">V záložce ${c.t === 'projekt' ? 'Pohledy' : 'Projekt'} ještě ${n}${ik('right')}</button>` : ''; };
+
+function kusStrom(c, k, d) {
+  const rows = vKusu(k);
+  if (!rows.length) return '';
+  return skupina(c, 'kus:' + k.id, celeKus(k), rows, () => rows.map((x) => radek(c, x, { d: d + 1 })).join(''), { d, i: 'cabinet', c: 'kus', akce: tecky(k.id, celeKus(k), 'menukus') });
+}
+function projektA(c) {
+  const t = SKUPINY.map((g) => {
+    const items = vSk(g.id);
+    if (!items.length) return '';
+    return skupina(c, g.id, g.n, items, () => (g.id === 'kusy' ? KUSY.map((k) => kusStrom(c, k, 1)).join('') : items.map((x) => radek(c, x, { d: 1, meta: vyskaM(x) })).join('')),
+      { c: 'hlavni', akce: akceSk(g.id), kolik: g.id === 'kusy' ? KUSY.filter((k) => vKusu(k).length).length : undefined, pocet: g.id === 'kusy' ? `${KUSY.length} kusů, ${pohledu(items.length)}` : mn(items.length, 'řádek', 'řádky', 'řádků') });
+  }).join('');
+  return [lista(c), (t || prazdno()) + jinde(c)];
+}
+
+const nahledR = (c, x, n) => (S.ren === x.id ? `<div class="kn">${pole(x.id, x.n)}</div>` : `<div class="kn${jeOtevreny(x) ? ' on' : ''}${S.sel[c.t].has(x.id) ? ' sel' : ''}" data-r="${x.id}"${c.org ? ' draggable="true"' : ''}><button class="knb" data-a="${vyber(c) ? 'zaskrt' : 'otevri'}" data-id="${x.id}"${jeOtevreny(x) ? ' aria-current="true"' : ''}>${kresba(x)}<span class="n">${zvyr(n)}</span></button>${vyber(c) ? zas(String(S.sel[c.t].has(x.id)), 'zaskrt', x.id, n) : ''}${tecky(x.id, n)}</div>`);
+const drobek = (zpet, n, akce = '', pod = '') => `<div class="drob"><button class="zpet" data-a="zpet">${ik('left')}${esc(zpet)}</button><span class="tx"><b>${esc(n)}</b>${pod ? `<span class="cesta">${pod}</span>` : ''}</span>${akce}</div>`;
+const vstup = (c, k, i, n, pod, items, akce = '', pocet = items.length) => `<div class="vst${items.some(jeOtevreny) ? ' on' : ''}">${vyber(c) ? zas(items.every((x) => S.sel[c.t].has(x.id)) ? 'true' : items.some((x) => S.sel[c.t].has(x.id)) ? 'mixed' : 'false', 'zaskrtvse', items.map((x) => x.id).join(' '), n) : ''}<button class="vb" data-a="vstup" data-id="${esc(k)}">${i}<span class="tx"><span class="n">${esc(n)}</span><span class="cesta">${pod}</span>${items.some(jeOtevreny) ? `<span class="tady">${esc(jmenoOtevreneho())}</span>` : ''}</span><span class="poc">${pocet}</span>${ik('right', 'sip')}</button>${akce}</div>`;
+function projektB(c) {
+  const [g, kid] = S.str.projekt;
+  if (S.q) {
+    const h = P.filter((x) => sedi(textP(x)));
+    return [lista(c, '', false), (h.length ? h.map((x) => radek(c, x, { nazev: celeJmeno(x), cesta: SKUPINY.find((q) => q.id === x.g).n + (x.m ? `, ${mist(x.m).n}` : '') })).join('') : prazdno()) + jinde(c)];
+  }
+  if (!g) return [lista(c, '', false), SKUPINY.map((q) => { const it = vSk(q.id); return vstup(c, q.id, ik(q.i, 'lg'), q.n, q.id === 'kusy' ? 'N01 až N14' : esc(it.slice(0, 4).map((x) => x.n.split(' – ')[0]).filter((x, i, a) => a.indexOf(x) === i).join(', ')) + (it.length > 4 ? '…' : ''), it, '', q.id === 'kusy' ? KUSY.length : it.length); }).join('')];
+  const sk = SKUPINY.find((q) => q.id === g);
+  if (g === 'kusy' && !kid) return [lista(c, '', false), drobek('Projekt', sk.n, '', mn(KUSY.length, 'kus', 'kusy', 'kusů')) + KUSY.map((k) => { const it = vKusu(k); return it.length ? vstup(c, k.id, kresba({ k: 'kc', kus: k.id }, 'mini'), celeKus(k), esc(mist(k.m).n), it, tecky(k.id, celeKus(k), 'menukus')) : ''; }).join('')];
+  if (kid) { const k = kusZ(kid); if (k) return [lista(c, '', false), drobek(sk.n, celeKus(k), tecky(k.id, celeKus(k), 'menukus'), esc(mist(k.m).n)) + `<div class="mriz">${vKusu(k).map((x) => nahledR(c, x, x.n)).join('')}</div>`]; }
+  const it = vSk(g), obr = ['pohledy', '3d', 'obklady', 'rezy'].includes(g);
+  return [lista(c, '', false), drobek('Projekt', sk.n, g === 'podlazi' ? akceSk(g) : '', mn(it.length, 'řádek', 'řádky', 'řádků')) + (obr ? `<div class="mriz">${it.map((x) => nahledR(c, x, (x.zn ? x.zn + ' ' : '') + x.n)).join('')}</div>` : it.map((x) => radek(c, x, { meta: vyskaM(x) })).join(''))];
+}
+
+const DUM = ['rezy', 'pohledy', '3d', 'vykazy', 'skupiny'];
+const kliceMist = () => [...DUM.map((g) => 'dum:' + g), ...MISTNOSTI.map((m) => 'm:' + m.id)];
+/** Kus na jeden řádek a jeho pohledy jako tlačítka pod ním. */
+function kusTlac(c, k) {
+  const rows = vKusu(k);
+  if (!rows.length) return '';
+  const ids = rows.map((x) => x.id), v = ids.filter((i) => S.sel[c.t].has(i)).length;
+  return `<div class="kt"><div class="kth">${vyber(c) ? zas(v === 0 ? 'false' : v === ids.length ? 'true' : 'mixed', 'zaskrtvse', ids.join(' '), celeKus(k)) : ''}${ik('cabinet')}<span class="n">${zvyr(celeKus(k))}</span>${tecky(k.id, celeKus(k), 'menukus')}</div><div class="ktb">${rows.map((x) => (S.ren === x.id ? pole(x.id, x.n) : `<button class="cip${jeOtevreny(x) ? ' on' : ''}" data-r="${x.id}" data-a="${vyber(c) ? 'zaskrt' : 'otevri'}" data-id="${x.id}"${vyber(c) ? ` aria-pressed="${S.sel[c.t].has(x.id)}"` : ''}${jeOtevreny(x) ? ' aria-current="true"' : ''}${c.org ? ' draggable="true"' : ''}>${zvyr(x.n)}</button>`)).join('')}</div></div>`;
+}
+function mistnost(c, m) {
+  const it = P.filter((x) => x.m === m.id && (!S.q || sedi(textP(x))));
+  if (!it.length) return '';
+  const kusu = KUSY.filter((k) => k.m === m.id).length, obk = it.some((x) => x.g === 'obklady');
+  return skupina(c, 'm:' + m.id, m.n, it, () => it.filter((x) => x.g === 'obklady').map((x) => radek(c, x, { nazev: 'Výkres obkladu', d: 1 })).join('') + KUSY.filter((k) => k.m === m.id).map((k) => kusTlac(c, k)).join(''),
+    { c: 'mist', i: 'room', pod: [obk ? 'obklad' : '', kusu ? mn(kusu, 'kus nábytku', 'kusy nábytku', 'kusů nábytku') : ''].filter(Boolean).join(', '), akce: '<span class="tecky"></span>' });
+}
+function projektC(c) {
+  const dum = () => DUM.map((g) => { const it = vSk(g), q = SKUPINY.find((z) => z.id === g); return it.length ? skupina(c, 'dum:' + g, q.n, it, () => it.map((x) => radek(c, x, { d: 1 })).join(''), { i: q.i, akce: akceSk('') }) : ''; }).join('');
+  const patro = (p) => { const pd = P.filter((x) => x.g === 'podlazi' && x.p === p && (!S.q || sedi(textP(x)))); return pd.map((x) => radek(c, x, { nazev: `Půdorys ${x.n}`, meta: vyskaM(x) })).join('') + MISTNOSTI.filter((m) => m.p === p).map((m) => mistnost(c, m)).join(''); };
+  if (S.q) { const h = [dum(), ...PODLAZI.map(([p, n]) => { const t = patro(p); return t && `<h4 class="pn">${n}</h4>${t}`; })].join(''); return [lista(c), (h || prazdno()) + jinde(c)]; }
+  const kde = najdi(S.open), kdeP = kde?.g ? kde.p ?? 'dum' : null;
+  const cipy = [['dum', 'Celý dům'], ...PODLAZI].map(([id, n]) => `<button class="cip" data-a="patro" data-id="${id}" aria-pressed="${S.patro === id}">${n}${kdeP === id && S.patro !== id ? '<i class="tecka" title="Tady je otevřený pohled"></i>' : ''}</button>`).join('');
+  const bez = MISTNOSTI.filter((m) => m.p === S.patro && !P.some((x) => x.m === m.id)).map((m) => m.n);
+  return [`${lista(c)}<div class="cipy" role="group" aria-label="Podlaží">${cipy}</div>`, S.patro === 'dum' ? dum() : patro(S.patro) + (bez.length ? `<p class="nic">Bez výkresu: ${bez.join(', ')}</p>` : '')];
+}
+
+/* Seznam Pohledy: tři varianty, dnešní stav obou seznamů a seznam výkresů. */
+const DELENI = { slozky: 'Složky', druh: 'Druh', kus: 'Kus nebo místnost', vykres: 'Výkres' };
+const DRUHY = [['pudorysy', 'Půdorysy', 'plan', ['plan']], ['rezy', 'Řezy', 'section', ['rez']], ['pohl', 'Pohledy', 'elevation', ['pohled']], ['kusy', 'Výkresy kusů', 'cabinet', ['kt', 'kc', 'kb', 'kr', 'k3']], ['obkl', 'Výkresy obkladu', 'tile-joints', ['obk']], ['3d', '3D', 'cube', ['d3']], ['sit', 'Situace', 'site', ['sit']]];
+const videt = () => V.filter((v) => (!S.sada || v.s === S.sada) && (!S.bez || !v.l) && (!S.q || sedi(textV(v))));
+/** Uvnitř kusu se jméno kusu neopakuje: „N01 Kuchyňská linka – čelo“ → „čelo“. */
+const kratce = (v, o = '') => (o && v.n.startsWith(o + ' – ') ? v.n.slice(o.length + 3) : v.n);
+function rozdel(by, vs = videt()) {
+  let g;
+  if (by === 'druh') g = DRUHY.map(([id, n, i, k]) => ({ id: 'd:' + id, n, i, items: vs.filter((v) => k.includes(v.k)) }));
+  else if (by === 'kus') g = [...KUSY.map((k) => ({ id: 'kus:' + k.id, n: celeKus(k), i: 'cabinet', items: vs.filter((v) => v.kus === k.id) })), ...MISTNOSTI.map((m) => ({ id: 'm:' + m.id, n: m.n, i: 'room', items: vs.filter((v) => v.mist === m.id) })), { id: 'dum', n: 'Celý dům', i: 'dum', items: vs.filter((v) => !v.kus && !v.mist) }];
+  else if (by === 'vykres') g = [{ id: 'neni', n: 'Ještě není na výkresu', i: 'neni', items: vs.filter((v) => !v.l) }, ...slozVykr.map(([f, n]) => ({ id: 'v:' + f, n: `${f} ${n}`, i: 'sheet', items: vs.filter((v) => v.l && LISTY.find((x) => x.id === v.l)?.f === f).sort((a, b) => cislo(a.l).localeCompare(cislo(b.l))) }))];
+  else g = [...SLOZKY, ''].map((f) => ({ id: f || 'bez', n: f || 'Bez složky', i: 'folder', items: vs.filter((v) => v.f === f), pust: f }));
+  return g.filter((x) => x.items.length || (by === 'slozky' && x.pust && !S.q && !S.bez && !S.sada));
+}
+const klicePohledu = (c) => rozdel(S.del[c.v], V).map((g) => g.id);
+const hotovo = (it) => { const n = it.filter((v) => v.l).length; return n === it.length ? 'vše na výkresech' : n ? `na výkresu ${n} z ${it.length}` : 'nic na výkresu'; };
+const btnVolby = (c) => `<button class="nb iko" data-a="volby" aria-haspopup="menu" title="Dělit a filtrovat" aria-label="Dělit a filtrovat">${ik('volby')}${S.sada || S.bez ? '<i class="tecka"></i>' : ''}</button>`;
+const btnNovy = () => `<button class="nb iko" data-a="novy" aria-haspopup="menu" title="Nový pohled" aria-label="Nový pohled">${ik('plus')}</button>`;
+const filtry = () => (S.sada || S.bez ? `<div class="cipy">${S.bez ? `<button class="cip" aria-pressed="true" data-a="zrusbez" title="Zrušit filtr">Jen bez výkresu${ik('close')}</button>` : ''}${S.sada ? `<button class="cip" aria-pressed="true" data-a="zrussada" title="Zrušit filtr">Sada ${esc(S.sada)}${ik('close')}</button>` : ''}</div>` : '');
+const nicP = () => (S.q ? prazdno() : '<p class="nic">Tomuto filtru nic neodpovídá.</p>');
+
+function pohledyA(c) {
+  const g = rozdel(S.del.a);
+  const t = g.map((q) => skupina(c, q.id, q.n, q.items, () => q.items.map((v) => radek(c, v, { d: 1, nazev: kratce(v, S.del.a === 'kus' ? q.n : ''), meta: `<span>${merit(v)}</span>${naVykr(v)}` })).join('') || '<p class="nic">Prázdná složka.</p>',
+    { c: 'hlavni', i: q.i, pust: q.pust, pocet: `${pohledu(q.items.length)}, ${hotovo(q.items)}`, akce: q.pust ? tecky(q.pust, q.n, 'menuslozka') : '<span class="tecky"></span>' })).join('');
+  return [lista(c, btnVolby(c) ) .replace(/<\/div>$/, btnNovy() + '</div>') + filtry(), (t || nicP()) + jinde(c)];
+}
+function pohledyB(c) {
+  const g = rozdel(S.del.b), otv = S.str.pohledy[0], q = g.find((x) => x.id === otv);
+  const hl = lista(c, btnVolby(c), false).replace(/<\/div>$/, btnNovy() + '</div>') + filtry();
+  const karta = (v, o) => (S.ren === v.id ? `<div class="ka">${pole(v.id, v.n)}</div>` : `<div class="ka${jeOtevreny(v) ? ' on' : ''}${S.sel.pohledy.has(v.id) ? ' sel' : ''}" data-r="${v.id}"${c.org ? ' draggable="true"' : ''}>${vyber(c) ? zas(String(S.sel.pohledy.has(v.id)), 'zaskrt', v.id, v.n) : ''}<button class="kab" data-a="${vyber(c) ? 'zaskrt' : 'otevri'}" data-id="${v.id}"${jeOtevreny(v) ? ' aria-current="true"' : ''}>${kresba(v)}<span class="tx"><span class="n">${zvyr(kratce(v, o))}</span><span class="meta"><span>${merit(v)}</span>${naVykr(v)}</span></span></button>${tecky(v.id, v.n)}</div>`);
+  if (S.q) { const h = videt(); return [hl, (h.length ? h.map((v) => karta(v)).join('') : nicP()) + jinde(c)]; }
+  if (q) return [hl, drobek('Pohledy', q.n, q.pust ? tecky(q.pust, q.n, 'menuslozka') : '', `${pohledu(q.items.length)}, ${hotovo(q.items)}`) + (q.items.map((v) => karta(v, S.del.b === 'kus' ? q.n : '')).join('') || '<p class="nic">Prázdná složka.</p>')];
+  return [hl, g.map((x) => { const n = x.items.filter((v) => v.l).length; return vstup(c, x.id, ik(x.i, 'lg'), x.n, `<span class="pruh" aria-hidden="true"><i style="width:${x.items.length ? (n / x.items.length) * 100 : 0}%"></i></span>${x.items.length ? hotovo(x.items) : 'prázdná'}`, x.items); }).join('') || nicP()];
+}
+function pohledyC(c) {
+  const [sl, sm] = S.trid, klic = { n: (v) => v.n, l: (v) => cislo(v.l) || '~', m: (v) => v.m }[sl];
+  const srov = (a, b) => (klic(a) < klic(b) ? -1 : klic(a) > klic(b) ? 1 : 0) * sm;
+  const h = (k, n) => `<button data-a="trid" data-id="${k}" aria-label="Seřadit podle: ${n}" class="${sl === k ? 'on' : ''}">${n}${sl === k ? ik('down', sm < 0 ? 'nah' : '') : ''}</button>`;
+  const rad = (v, o) => {
+    if (S.ren === v.id) return `<div class="r">${pole(v.id, v.n)}</div>`;
+    const on = jeOtevreny(v), sel = S.sel.pohledy.has(v.id);
+    return `<div class="tr${on ? ' on' : ''}${sel ? ' sel' : ''}" data-r="${v.id}"${c.org ? ' draggable="true"' : ''}>${vyber(c) ? zas(String(sel), 'zaskrt', v.id, v.n) : ''}<button class="tn" data-a="${vyber(c) ? 'zaskrt' : 'otevri'}" data-id="${v.id}"${on ? ' aria-current="true"' : ''}>${ik(DRUH_IK[v.k])}<span class="n">${zvyr(kratce(v, o))} <span class="mu">${merit(v)}</span></span></button><span class="tm">${merit(v)}</span>${v.l ? `<button class="tv" data-a="ukazvykres" data-id="${v.l}" title="Otevřít výkres ${esc(cislo(v.l))}">${esc(cislo(v.l))}</button>` : `<button class="tv um" data-a="menuumistit" data-id="${v.id}" aria-haspopup="menu" aria-label="Umístit na výkres: ${esc(v.n)}">Umístit${ik('down')}</button>`}${tecky(v.id, v.n)}</div>`;
+  };
+  const g = rozdel(S.del.c);
+  const t = g.map((q) => skupina(c, q.id, q.n, q.items, () => [...q.items].sort(srov).map((v) => rad(v, S.del.c === 'kus' ? q.n : '')).join(''), { c: 'hlavni' + (q.id === 'neni' ? ' chybi' : ''), i: q.i, akce: '<span class="tecky"></span>' })).join('');
+  return [lista(c, btnVolby(c)).replace(/<\/div>$/, btnNovy() + '</div>') + filtry() + `<div class="th">${vyber(c) ? '<span class="zas"></span>' : ''}${h('n', 'Název')}${h('m', 'Měř.')}${h('l', 'Výkres')}<span class="tecky"></span></div>`, (t || nicP()) + jinde(c)];
+}
+
+/* --- Dnešní stav k porovnání (bez oprav) --- */
+function projektDnes(c) {
+  const r = (x, n) => radek({ ...c, v: 'dnes' }, x, { nazev: n, meta: vyskaM(x) });
+  return ['', SKUPINY.map((g) => {
+    const it = P.filter((x) => x.g === g.id);
+    const telo = g.id === 'kusy' ? KUSY.map((k) => `<div class="dk"><span>${esc(celeKus(k))}</span>${tecky(k.id, celeKus(k), 'menukus')}</div><div class="dn">${P.filter((x) => x.kus === k.id).map((x) => r(x, /\(2\)$/.test(x.n) && x.k !== 'kr' ? celeJmeno(x) : x.n)).join('')}</div>`).join('') : it.map((x) => r(x)).join('') + (g.id === '3d' ? P.filter((x) => x.k === 'k3').map((x) => r(x, celeJmeno(x))).join('') : '');
+    return `<div class="dg">${g.n}</div>${telo}`;
+  }).join('')];
+}
+function pohledyDnes(c) {
+  const vs = V.filter((v) => (!S.sada || v.s === S.sada) && (!S.q || sedi(v.n)));
+  const vlastni = vs.filter((v) => !v.ref), z = vs.filter((v) => v.ref);
+  const r1 = (v) => `<div class="r${jeOtevreny(v) ? ' on' : ''}">${zas(String(S.sel.pohledy.has(v.id)), 'zaskrt', v.id, v.n)}<button class="rb" data-a="otevri" data-id="${v.id}">${ik(DRUH_IK[v.k])}<span class="tx"><span class="n">${esc(v.n)}</span><span class="cesta">${merit(v)} · ${v.s}</span></span></button>${tecky(v.id, v.n)}</div>`;
+  const r2 = (v) => `<div class="r pul${jeOtevreny(v) ? ' on' : ''}"><button class="rb" data-a="otevri" data-id="${v.id}">${ik(DRUH_IK[v.k] === 'cube' ? 'cube' : 'elevation')}<span class="tx"><span class="n">${esc(v.n)}</span><span class="cesta">${merit(v)}</span></span></button><button class="krizek" data-a="odeber" data-id="${v.id}" aria-label="Odebrat z Pohledů: ${esc(v.n)}">${ik('close')}</button></div>`;
+  return [`<div class="dl"><select data-sada aria-label="Sada"><option value="">Všechny sady</option>${['Studie', 'Projekt', 'Elektro', 'Bourací práce'].map((s) => `<option${S.sada === s ? ' selected' : ''}>${s}</option>`).join('')}</select><input data-hled id="hled-dnes" placeholder="Hledat pohled…" aria-label="Hledat pohled" value="${esc(S.q)}"></div><div class="dl"><button class="btn" data-a="novypohled">+ Nový pohled z okna</button><button class="btn" data-a="mimo" data-id="Nový prázdný půdorys">Nový prázdný půdorys…</button><button class="btn" data-a="mimo" data-id="Nová situace">+ Nová situace</button></div>`, vlastni.map(r1).join('') + z.map(r2).join('')];
+}
+
+/* --- Výkresy (záložka a sloupec Organizátoru) --- */
+function vykresy(c) {
+  return [c.org ? '' : `<div class="lista"><button class="btn" data-a="organizator">${ik('organizer')}Organizátor</button></div>`, slozVykr.map(([f, n]) => {
+    const it = LISTY.filter((x) => x.f === f);
+    return `<div class="dg">${esc(f)} ${esc(n)}</div>${it.map((x) => { const k = V.filter((v) => v.l === x.id).length; return `<div class="r${x.id === S.open ? ' on' : ''}${c.org && S.cil === x.id ? ' cil' : ''}" data-list="${x.id}"><button class="rb" data-a="${c.org ? 'cil' : 'otevri'}" data-id="${x.id}"${c.org ? ` aria-pressed="${S.cil === x.id}"` : ''}>${ik('sheet')}<span class="tx"><span class="n">${esc(cislo(x.id))} ${esc(x.n)}</span></span><span class="meta"><span title="Kreseb na výkresu">${k || 'prázdný'}</span></span></button></div>`; }).join('')}`;
+  }).join('')];
+}
+
+const KRESLI = { projekt: { dnes: projektDnes, a: projektA, b: projektB, c: projektC }, pohledy: { dnes: pohledyDnes, a: pohledyA, b: pohledyB, c: pohledyC }, vykresy: { a: vykresy }, export: { a: () => ['', '<p class="nic">Export výkresů do PDF zůstává, jak je. Maketa ho nemění.</p>'] } };
+/** Tělo seznamu: pevná hlavička, posuvný seznam, patička. */
+function seznam(c) {
+  const [hl, telo] = KRESLI[c.t][c.v](c);
+  return `<div class="sez v-${c.v} t-${c.t}${c.org ? ' org' : ''}" data-t="${c.t}" data-v="${c.v}" data-klic="${c.t}.${c.v}.${c.org ? 'o' : c.vedle ? 'v' : 'p'}${c.v === 'b' ? S.str[c.t].join('/') : ''}"${c.vedle ? ' data-vedle="1"' : ''}${c.org ? ' data-org="1"' : ''}><div class="hl">${hl}</div><div class="posuv" tabindex="-1">${telo}</div>${S.sel[c.t] && (c.v !== 'dnes' || S.sel[c.t].size) ? paticka(c) : ''}</div>`;
+}
+
+/* Stav makety, vykreslení okna a klikání. */
+const ULOZ = 'bim-maketa-obsah-1', $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+const ZAKL = () => ({ projekt: 'a', pohledy: 'a', tab: 'projekt', w: 390, motiv: '', open: 'N02-celo', zal: ['p-1np', 'N02-celo', 'r-b'], roz: {}, del: { a: 'slozky', b: 'slozky', c: 'vykres' }, str: { projekt: [], pohledy: [] }, patro: '1np', trid: ['l', 1] });
+const S = { ...ZAKL(), org: false, vedle: false, q: '', sada: '', bez: false, sel: { projekt: new Set(), pohledy: new Set() }, rezim: { projekt: false, pohledy: false }, ren: null, cil: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem(ULOZ) || '{}')); } catch { /* bez úložiště začne maketa od výchozího stavu */ }
+const uloz = () => { try { const o = {}; for (const k in ZAKL()) o[k] = S[k]; localStorage.setItem(ULOZ, JSON.stringify(o)); } catch { /* nevadí */ } };
+S.zal = S.zal.filter(najdi); if (!najdi(S.open)) S.open = 'N02-celo'; if (!S.zal.includes(S.open)) S.zal.push(S.open);
+
+/* --- změny s krokem Zpět --- */
+let HIST = [], poradi = 0, casT;
+const novyId = (p) => `${p}n${++poradi}`;
+const snimek = () => JSON.stringify({ KUSY, P, V, LISTY, SLOZKY });
+function hlaska(t, zpet) {
+  const el = $('#hlaska'); clearTimeout(casT);
+  el.innerHTML = `<span>${esc(t)}</span>${zpet ? '<button class="btn sm" data-a="vratit">Zpět</button>' : ''}`; el.classList.add('je'); casT = setTimeout(() => el.classList.remove('je'), 6000);
+}
+function zmena(t, fn) { HIST.push(snimek()); const r = fn(); uklid(); hlaska(typeof r === 'string' ? r : t, true); }
+function uklid() { for (const t of ['projekt', 'pohledy']) for (const i of S.sel[t]) if (!najdi(i)) S.sel[t].delete(i); S.zal = S.zal.filter(najdi); if (!najdi(S.open)) S.open = S.zal[0] ?? 'p-1np'; if (S.cil && !najdi(S.cil)) S.cil = null; }
+function zarad(ids, f) {
+  let n = 0, bylo = 0;
+  for (const id of ids) { const x = P.find((q) => q.id === id); if (!x || ['vykazy', 'skupiny'].includes(x.g)) continue; if (jeVPohledech(x)) { bylo++; continue; } V.push({ ...pohledZ(x), id: novyId('u'), ...(f === undefined ? {} : { f }) }); n++; }
+  return n ? `Zařazeno do Pohledů: ${n}${bylo ? `, ${bylo} už tam ${bylo === 1 ? 'byl' : 'bylo'}` : ''}.` : bylo ? 'Vybrané už v Pohledech jsou.' : 'Výkazy a skupiny do Pohledů nepatří.';
+}
+/** Umístí pohledy (z Projektu je nejdřív zařadí) na výkres; bez výkresu založí nový. */
+function umisti(ids, lid) {
+  const vs = ids.map((id) => { const x = P.find((q) => q.id === id); if (!x) return V.find((v) => v.id === id); let v = x.g === 'podlazi' ? null : V.find((q) => q.ref === x.id); if (!v) { v = { ...pohledZ(x), id: novyId('u') }; V.push(v); } return v; }).filter(Boolean);
+  if (!vs.length) return 'Není co umístit.';
+  if (!lid) { const v = vs[0], f = v.kus || v.mist ? 'INT' : v.s === 'Elektro' ? 'D.1.4' : v.k === 'sit' ? 'C' : 'D.1.1'; lid = novyId('l'); LISTY.push({ id: lid, f, n: v.kus ? celeKus(kusZ(v.kus)) : v.n.split(' – ')[0] }); }
+  vs.forEach((v) => { v.l = lid; }); S.cil = lid;
+  return `${pohledu(vs.length)} na výkresu ${cislo(lid)}.`;
+}
+const smaz = (ids) => { P = P.filter((x) => !ids.includes(x.id)); V = V.filter((v) => !ids.includes(v.id) && !ids.includes(v.ref)); KUSY = KUSY.filter((k) => P.some((x) => x.kus === k.id)); };
+function duplikuj(id) {
+  const x = najdi(id), kde = V.includes(x) ? V : P, zakl = x.n.replace(/ \(\d+\)$/, ''); let i = 2;
+  while (kde.some((q) => q.n === `${zakl} (${i})` && q.kus === x.kus)) i++;
+  const n = { ...x, id: novyId(kde === V ? 'u' : 'p'), n: `${zakl} (${i})`, ...(kde === V ? { l: null } : {}) };
+  kde.splice(kde.indexOf(x) + 1, 0, n); return n.id;
+}
+
+/* --- otevření a nalezení --- */
+function otevri(id) { const x = najdi(id); if (!x) return; S.open = x.ref && najdi(x.ref) ? x.ref : id; if (!S.zal.includes(S.open)) S.zal = [...S.zal.slice(-3), S.open]; }
+/** Otevřený pohled v seznamu ukáže: rozbalí skupinu nebo přejde na stránku a posune seznam. */
+function ukaz() {
+  S.q = '';
+  if (LISTY.some((x) => x.id === S.open)) S.tab = 'vykresy';
+  else { const ma = (t) => (t === 'projekt' ? P : V).some(jeOtevreny); if (!ma(S.tab)) S.tab = ma('projekt') ? 'projekt' : 'pohledy'; rozbalK(S.tab); }
+  vykresli(); $$('.sez .on').forEach((e) => e.scrollIntoView({ block: 'center' }));
+}
+function rozbalK(t) {
+  const x = (t === 'projekt' ? P : V).find(jeOtevreny); if (!x) return;
+  if (t === 'projekt') {
+    const a = { t, v: 'a' }, c = { t, v: 'c' };
+    nastav(a, x.g, true); if (x.kus) nastav(a, 'kus:' + x.kus, true);
+    S.str.projekt = x.kus ? ['kusy', x.kus] : [x.g];
+    S.patro = x.g === 'podlazi' || x.m ? x.p : 'dum'; nastav(c, x.m ? 'm:' + x.m : 'dum:' + x.g, true);
+  } else {
+    if (!videt().includes(x)) { S.sada = ''; S.bez = false; }
+    for (const v of ['a', 'c', 'b']) { const g = rozdel(S.del[v]).find((q) => q.items.includes(x)); if (g) { nastav({ t, v }, g.id, true); if (v === 'b') S.str.pohledy = [g.id]; } }
+  }
+}
+
+/* --- okno --- */
+const seg = (n, a, volby, on) => `<div class="mg"><b>${n}</b>${volby.map(([k, t, tip]) => `<button data-a="${a}" data-id="${k}" aria-pressed="${String(on) === String(k)}"${tip ? ` title="${tip}"` : ''}>${t}</button>`).join('')}</div>`;
+const varianty = (t) => Object.entries(TEXTY[t]).map(([k, x]) => [k, x[0]]);
+function veta(t, v) { const x = TEXTY[t][v]; return `<b>${t === 'projekt' ? 'Projekt' : 'Pohledy'}: ${v === 'dnes' ? '' : v.toUpperCase() + ' '}${esc(x[1])}</b>${v === 'a' ? `<em>Doporučená dvojice: Projekt A a Pohledy A</em>` : ''} ${esc(x[2])}`; }
+const PALETA = ['select', 'wall', 'door', 'window', 'stair', 'cabinet', 'section', 'elevation', 'dimension', 'text', 'hatches'];
+const ctx = (t) => ({ t, v: S[t] ?? 'a' });
+function okno() {
+  const o = najdi(S.open), list = !o.k;
+  const nakl = list ? V.filter((v) => v.l === o.id) : null;
+  return `<div class="hlava"><strong>BIM-light</strong><span class="btn sm">Soubor${ik('down')}</span><span class="tlum">Ukázka: dům s přístavbou</span></div>
+<div class="zalozky">${S.zal.map((id) => { const x = najdi(id); return `<button data-a="otevri" data-id="${id}" aria-pressed="${id === S.open}" title="${esc(x.k ? (x.g ? celeJmeno(x) : x.n) : cislo(id) + ' ' + x.n)}">${ik(x.k ? DRUH_IK[x.k] : 'sheet')}<span>${esc(x.k ? (x.kus ? `${x.kus} ${x.n}` : x.n) : cislo(id))}</span></button>`; }).join('')}</div>
+<div class="telo"><nav class="paleta" aria-hidden="true">${PALETA.map((n) => `<span>${ik(n)}</span>`).join('')}</nav>
+<div class="plocha"><span class="stitek">${esc(jmenoOtevreneho())}</span>${list ? `<div class="papir">${nakl.map((v) => `<figure>${kresba(v)}<figcaption>${esc(v.n)}</figcaption></figure>`).join('') || '<p class="nic">Prázdný výkres.</p>'}<div class="razitko">${esc(cislo(o.id))}<br>${esc(o.n)}</div></div>` : kresba(o, 'velka')}</div>
+<aside class="obsah" style="--w:${S.w}px"><div class="ob"><div class="obh"><h2>Obsah</h2><span class="tecky">${ik('close')}</span></div><div class="tabs" role="tablist">${[['projekt', 'Projekt'], ['pohledy', 'Pohledy'], ['vykresy', 'Výkresy'], ['export', 'Export']].map(([k, n]) => `<button role="tab" data-a="tab" data-id="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('')}</div>${seznam(ctx(S.tab))}</div>
+<nav class="rail" aria-hidden="true">${['contents', 'dum', 'layers', 'types', 'materials', 'tile-joints', 'hatches', 'library', 'book'].map((n, i) => `<span class="${i ? '' : 'on'}">${ik(n)}</span>`).join('')}</nav></aside></div>
+<div class="pata"><span>Přichytávání</span><span>Sada Studie</span><span>${o.k === 'k3' || o.k === 'd3' ? '3D' : '1:' + ((!o.g && o.m) || (o.k === 'plan' || o.k === 'rez' ? 50 : o.k === 'pohled' ? 100 : 20))}</span></div>`;
+}
+function vedle() {
+  const t = S.tab === 'pohledy' ? 'pohledy' : 'projekt';
+  return `<div class="vedle">${Object.keys(TEXTY[t]).map((v) => `<section><p class="veta">${veta(t, v)}</p><div class="ob">${seznam({ t, v, vedle: true })}</div><button class="btn" data-a="var-${t}" data-id="${v}">${v === 'dnes' ? 'Dnešní stav v okně' : `Otevřít ${v.toUpperCase()} v okně`}</button></section>`).join('')}</div>`;
+}
+function organizator() {
+  const n = S.sel.projekt.size + S.sel.pohledy.size, cil = S.cil && najdi(S.cil);
+  const sl = (t, c, pozn) => `<section class="os"><h3>${t}<span>${pozn}</span></h3>${seznam({ ...c, org: true })}</section>`;
+  return `<div class="zaclona" data-a="zavriorg"></div><div class="orgd" role="dialog" aria-label="Organizátor"><div class="oh"><h2>Organizátor</h2><span class="tlum">Vyberte řádky a umístěte je tlačítkem, nebo je přetáhněte doprava.</span><button class="tecky" data-a="zavriorg" aria-label="Zavřít">${ik('close')}</button></div>
+<div class="osl">${sl('Projekt', ctx('projekt'), '')}${sl('Pohledy', ctx('pohledy'), '')}${sl('Výkresy', { t: 'vykresy', v: 'a' }, 'kreseb')}</div>
+<div class="of"><button class="btn" data-a="novyvykres">Nový výkres</button><button class="btn" data-a="umistit"${n ? '' : ' disabled'}>${n ? `Umístit ${pohledu(n)} na ${cil ? esc(cislo(cil.id)) : 'nový výkres'}` : 'Umístit na výkres'}</button><span class="mez"></span><button class="btn hl" data-a="zavriorg">Hotovo</button></div></div>`;
+}
+function vykresli() {
+  const pos = {}; $$('.sez').forEach((e) => { pos[e.dataset.klic] = $('.posuv', e).scrollTop; });
+  const a = document.activeElement, sez = a?.closest?.('.sez')?.dataset.klic, zn = a && a !== document.body && (a.id ? '#' + a.id : a.dataset?.a ? `[data-a="${a.dataset.a}"]${a.dataset.id !== undefined ? `[data-id="${CSS.escape(a.dataset.id)}"]` : ''}${a.dataset.k ? `[data-k="${CSS.escape(a.dataset.k)}"]` : ''}` : ''), kurz = a?.selectionStart;
+  if (S.motiv) document.documentElement.dataset.theme = S.motiv;
+  $('#mk').innerHTML = seg('Projekt', 'var-projekt', varianty('projekt'), S.vedle ? '' : S.projekt) + seg('Pohledy', 'var-pohledy', varianty('pohledy'), S.vedle ? '' : S.pohledy) + seg('Šířka', 'sirka', [300, 390, 520].map((w) => [w, w, `${w} px i s lištou ikon vpravo, jako na vašem snímku`]), S.w)
+    + `<div class="mg"><button data-a="vedle" aria-pressed="${S.vedle}">Vedle sebe</button><button data-a="organizator" aria-pressed="${S.org}">Organizátor</button><button data-a="motiv">${tmavy() ? 'Světlý' : 'Tmavý'}</button><button data-a="znovu" title="Vrátí maketu do výchozího stavu">Od začátku</button></div>`;
+  const t = S.tab === 'pohledy' ? 'pohledy' : 'projekt';
+  $('#veta').innerHTML = S.vedle ? `<b>${t === 'projekt' ? 'Projekt' : 'Pohledy'} vedle sebe.</b> Přepnout na <button class="odkaz" data-a="tab" data-id="${t === 'projekt' ? 'pohledy' : 'projekt'}">${t === 'projekt' ? 'Pohledy' : 'Projekt'}</button>. Všechny čtyři seznamy jdou proklikat.` : S.tab === t ? veta(t, S[t]) : 'Tuhle záložku návrh nemění.';
+  const m = $('#main'); m.className = S.vedle ? 'jevedle' : 'okno'; m.innerHTML = S.vedle ? vedle() : okno();
+  $('#dlg').innerHTML = S.org ? organizator() : '';
+  $$('.sez').forEach((e) => { if (pos[e.dataset.klic]) $('.posuv', e).scrollTop = pos[e.dataset.klic]; });
+  if (S.ren) { const p = $('[data-pole]'); p?.focus(); p?.select(); } else if (zn) { const e = $(`${sez ? `.sez[data-klic="${CSS.escape(sez)}"] ` : ''}${zn}`); e?.focus({ preventScroll: true }); if (e?.matches('input') && kurz != null) e.setSelectionRange(kurz, kurz); }
+  uloz();
+}
+const tmavy = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+
+/* --- nabídky --- */
+let zdrojM = null;
+const zavriM = (vrat) => { $('#menu').innerHTML = ''; $('#menu').hidden = true; if (vrat) zdrojM?.focus(); zdrojM = null; };
+let AKCEM = [];
+function nabidka(b, polozky) {
+  if (zdrojM === b) return zavriM();
+  const m = $('#menu'), r = b.getBoundingClientRect(); AKCEM = polozky;
+  m.innerHTML = polozky.map((p, i) => (!p ? '<hr>' : p.h ? `<h5>${esc(p.h)}</h5>` : `<button role="menuitem${p.on === undefined ? '' : 'radio'}" data-m="${i}"${p.on === undefined ? '' : ` aria-checked="${p.on}"`} class="${p.x ? 'smaz' : ''}"${p.dis ? ' disabled' : ''}><span>${esc(p.t)}</span>${p.kl ? `<kbd>${p.kl}</kbd>` : ''}</button>`)).join('');
+  m.hidden = false; m.style.maxHeight = '';
+  const h = m.offsetHeight, w = m.offsetWidth, dole = innerHeight - r.bottom - 8, nahore = r.top - 8;
+  if (h > dole && nahore > dole) { m.style.maxHeight = nahore + 'px'; m.style.top = Math.max(8, r.top - Math.min(h, nahore) - 2) + 'px'; } else { m.style.maxHeight = dole + 'px'; m.style.top = r.bottom + 2 + 'px'; }
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  zdrojM = b; $('button:not(:disabled)', m)?.focus({ preventScroll: true });
+}
+const listyM = (ids) => [{ t: 'Na nový výkres', f: () => zmena('', () => umisti(ids)) }, ...slozVykr.flatMap(([f, n]) => [{ h: `${f} ${n}` }, ...LISTY.filter((x) => x.f === f).map((x) => ({ t: `${cislo(x.id)} ${x.n}`, f: () => zmena('', () => umisti(ids, x.id)) }))])];
+const slozkyM = (ids) => [...SLOZKY.map((f) => ({ t: f, on: V.filter((v) => ids.includes(v.id)).every((v) => v.f === f), f: () => zmena(`Přesunuto do složky ${f}.`, () => { V.forEach((v) => { if (ids.includes(v.id)) v.f = f; }); }) })), null, { t: 'Nová složka', f: () => zmena('Nová složka je dole v seznamu, přejmenujte ji.', () => { const f = novaSlozka(); V.forEach((v) => { if (ids.includes(v.id)) v.f = f; }); }) }];
+function novaSlozka() { let i = 1, f; do f = `Nová složka${i > 1 ? ' ' + i : ''}`; while (SLOZKY.includes(f) && ++i); SLOZKY.push(f); nastav({ t: 'pohledy', v: 'a' }, f, true); return f; }
+function menuRadku(b, id) {
+  const x = najdi(id), vP = P.includes(x), sm = () => zmena(`Smazáno: ${x.n}`, () => smaz([id]));
+  const nejde = vP && ['vykazy', 'skupiny'].includes(x.g);
+  nabidka(b, [
+    { t: 'Otevřít', f: () => otevri(id) },
+    ...(vP ? [{ t: jeVPohledech(x) ? 'Už je v Pohledech' : 'Zařadit do Pohledů', dis: nejde || jeVPohledech(x), f: () => zmena('', () => zarad([id])) }] : []),
+    ...(!vP && x.l ? [{ t: `Ukázat výkres ${cislo(x.l)}`, f: () => otevri(x.l) }] : []),
+    { t: 'Umístit na výkres…', dis: nejde, f: () => nabidka(b, listyM([id])) },
+    ...(vP ? [] : [{ t: 'Přesunout do složky…', f: () => nabidka(b, slozkyM([id])) }]),
+    null, { t: 'Duplikovat', f: () => zmena('Kopie je hned pod původním.', () => { const n = duplikuj(id); if (vP) otevri(n); }) }, { t: 'Přejmenovat', kl: 'F2', f: () => { S.ren = id; } },
+    { t: 'Vybrat víc řádků', f: () => { const t = vP ? 'projekt' : 'pohledy'; S.rezim[t] = true; S.sel[t].add(id); } },
+    null, { t: vP || !x.ref ? 'Smazat' : 'Odebrat z Pohledů', kl: 'Delete', x: 1, f: sm },
+  ]);
+}
+const vsechnyKusu = (k) => P.filter((x) => x.kus === k).map((x) => x.id);
+
+/* --- akce --- */
+const kde = (b) => { const s = b.closest('.sez'); return s && { t: s.dataset.t, v: s.dataset.v, org: !!s.dataset.org, vedle: !!s.dataset.vedle, el: s }; };
+let kotva = null, posunNa = false;
+const AKCE = {
+  'var-projekt': (b) => { S.projekt = b.dataset.id; S.tab = 'projekt'; S.vedle = false; adresa(); posunNa = true; }, 'var-pohledy': (b) => { S.pohledy = b.dataset.id; S.tab = 'pohledy'; S.vedle = false; adresa(); posunNa = true; },
+  sirka: (b) => { S.w = +b.dataset.id; S.vedle = false; }, vedle: () => { S.vedle = !S.vedle; S.org = false; adresa(); }, organizator: () => { S.org = !S.org; S.vedle = false; if (!S.org) konec(); adresa(); }, zavriorg: () => { S.org = false; konec(); adresa(); },
+  motiv: () => { S.motiv = tmavy() ? 'light' : 'dark'; }, znovu: () => { const m = S.motiv; novaData(); HIST = []; konec(); Object.assign(S, ZAKL(), { motiv: m, q: '', sada: '', bez: false, org: false, vedle: false, ren: null, cil: null }); adresa(); },
+  tab: (b) => { S.tab = b.dataset.id; adresa(); }, otevri: (b) => otevri(b.dataset.id), ukazvykres: (b) => otevri(b.dataset.id), ukaz: () => ukaz(), smazq: () => { S.q = ''; },
+  klap: (b) => { if (S.q) return; const c = kde(b); nastav(c, b.dataset.k, !otev(c, b.dataset.k)); },
+  sbalvse: (b) => { const c = kde(b); klice(c).forEach((k) => nastav(c, k, !!b.dataset.id)); if (!b.dataset.id) c.el.querySelector('.posuv').scrollTop = 0; },
+  rezim: (b) => { const { t } = kde(b); S.rezim[t] = !S.rezim[t]; if (!S.rezim[t]) S.sel[t].clear(); }, konecvyb: (b) => { const { t } = kde(b); S.sel[t].clear(); S.rezim[t] = false; },
+  zaskrt: (b, e) => prepni(kde(b), b.dataset.id, e.shiftKey),
+  zaskrtvse: (b) => { const { t } = kde(b), ids = b.dataset.id.split(' '), vse = ids.every((i) => S.sel[t].has(i)); ids.forEach((i) => (vse ? S.sel[t].delete(i) : S.sel[t].add(i))); },
+  vstup: (b) => { const { t } = kde(b); S.str[t] = [...S.str[t], b.dataset.id]; }, zpet: (b) => { const { t } = kde(b); S.str[t] = S.str[t].slice(0, -1); }, patro: (b) => { S.patro = b.dataset.id; },
+  trid: (b) => { S.trid = S.trid[0] === b.dataset.id ? [S.trid[0], -S.trid[1]] : [b.dataset.id, 1]; }, zrusbez: () => { S.bez = false; }, zrussada: () => { S.sada = ''; },
+  vratit: () => { const h = HIST.pop(); if (h) ({ KUSY, P, V, LISTY, SLOZKY } = JSON.parse(h)); uklid(); $('#hlaska').classList.remove('je'); }, mimo: (b) => hlaska(`${b.dataset.id}: beze změny, maketa ho neotevírá.`),
+  novypohled: () => zmena('', () => { const o = najdi(S.open), z = o.g ? pohledZ(o) : { ...o, l: null }; const id = novyId('u'); V.push({ ...z, id, n: `${z.n} – nový`, ref: undefined }); S.tab = 'pohledy'; otevri(id); rozbalK('pohledy'); S.ren = id; return 'Nový pohled vznikl z okna, napište mu jméno.'; }),
+  odeber: (b) => zmena('Odebráno z Pohledů.', () => smaz([b.dataset.id])), menu: (b) => menuRadku(b, b.dataset.id),
+  menukus: (b) => { const k = b.dataset.id, ids = vsechnyKusu(k); nabidka(b, [{ t: 'Otevřít čelo', f: () => otevri(ids.find((i) => /-celo$/.test(i)) ?? ids[0]) }, { t: 'Zařadit všechny do Pohledů', f: () => zmena('', () => zarad(ids)) }, { t: 'Všechny pohledy na výkres…', f: () => nabidka(b, listyM(ids)) }, null, { t: 'Přejmenovat', f: () => hlaska('Jméno kusu se mění u kusu v modelu, v maketě ne.') }, { t: 'Smazat výkres kusu', x: 1, f: () => zmena(`Smazán výkres kusu ${k}. Kus v modelu zůstal.`, () => smaz(ids)) }]); },
+  menuslozka: (b) => { const f = b.dataset.id, i = SLOZKY.indexOf(f), posun = (d) => zmena('Pořadí složek změněno.', () => { SLOZKY.splice(i, 1); SLOZKY.splice(i + d, 0, f); }); nabidka(b, [{ t: 'Přejmenovat', f: () => { S.ren = f; } }, { t: 'Posunout výš', dis: i === 0, f: () => posun(-1) }, { t: 'Posunout níž', dis: i === SLOZKY.length - 1, f: () => posun(1) }, null, { t: 'Zrušit složku, pohledy nechat', x: 1, f: () => zmena(`Složka ${f} zrušena, pohledy jsou v Bez složky.`, () => { SLOZKY.splice(i, 1); V.forEach((v) => { if (v.f === f) v.f = ''; }); S.str.pohledy = []; }) }]); },
+  menuumistit: (b) => nabidka(b, listyM([b.dataset.id])),
+  volby: (b) => { const c = kde(b), { v } = c, vse = klice(c).some((k) => otev(c, k)); nabidka(b, [...(v === 'b' ? [] : [{ t: vse ? 'Sbalit vše' : 'Rozbalit vše', f: () => klice(c).forEach((k) => nastav(c, k, !vse)) }]), { t: 'Vybrat víc řádků', f: () => { S.rezim.pohledy = true; } }, { h: 'Dělit podle' }, ...Object.entries(DELENI).map(([k, t]) => ({ t, on: S.del[v] === k, f: () => { S.del[v] = k; S.str.pohledy = []; } })), { h: 'Ukázat' }, { t: 'Všechny pohledy', on: !S.bez, f: () => { S.bez = false; } }, { t: 'Jen bez výkresu', on: S.bez, f: () => { S.bez = true; } }, { h: 'Sada' }, ...['', 'Studie', 'Projekt', 'Elektro', 'Bourací práce'].map((s) => ({ t: s || 'Všechny sady', on: S.sada === s, f: () => { S.sada = s; } }))]); },
+  novy: (b) => nabidka(b, [{ t: 'Nový pohled z okna', f: () => AKCE.novypohled() }, { t: 'Nový prázdný půdorys…', f: () => hlaska('Nový prázdný půdorys: beze změny, maketa ho neotevírá.') }, { t: 'Nová situace', f: () => hlaska('Nová situace: beze změny, maketa ji nezakládá.') }, null, { t: 'Nová složka', f: () => zmena('', () => { S.del.a = 'slozky'; S.ren = novaSlozka(); return 'Nová složka je dole v seznamu.'; }) }]),
+  hzarad: () => { const ids = [...S.sel.projekt]; zmena('', () => zarad(ids)); konec(); }, hvykres: (b) => { const { t } = kde(b); nabidka(b, listyM([...S.sel[t]])); },
+  hslozka: (b) => nabidka(b, slozkyM([...S.sel.pohledy])), hmer: (b) => nabidka(b, [10, 20, 25, 50, 100, 200, 500].map((m) => ({ t: `1:${m}`, f: () => hrom(`Měřítko 1:${m}`, (v) => { if (v.m) v.m = m; }) }))),
+  hdalsi: (b) => { const { t } = kde(b), ids = [...S.sel[t]]; nabidka(b, t === 'projekt' ? [{ t: 'Zařadit do složky Pohledů…', f: () => nabidka(b, SLOZKY.map((f) => ({ t: f, f: () => { zmena('', () => zarad(ids, f)); konec(); } }))) }, null, { t: `Smazat ${ids.length}`, x: 1, f: () => { zmena(`Smazáno: ${ids.length}`, () => smaz(ids)); konec(); } }] : [{ h: 'Sada' }, ...['Studie', 'Projekt', 'Elektro', 'Bourací práce'].map((s) => ({ t: s, f: () => hrom(`Sada ${s}`, (v) => { v.s = s; }) })), null, { t: 'Vrátit ke stylu', f: () => hlaska('Vrátit ke stylu: stejné jako dnes, v maketě bez účinku.') }, { t: 'Zamknout podle stylu', f: () => hlaska('Zamknout: stejné jako dnes, v maketě bez účinku.') }, null, { t: `Odebrat ${ids.length} z Pohledů`, x: 1, f: () => { zmena(`Odebráno: ${ids.length}`, () => smaz(ids)); konec(); } }]); },
+  cil: (b) => { S.cil = S.cil === b.dataset.id ? null : b.dataset.id; }, novyvykres: () => zmena('', () => { const l = najdi(S.cil), id = novyId('l'); LISTY.push({ id, f: l?.f ?? 'D.1.1', n: 'Nový výkres' }); S.cil = id; return `Nový výkres ${cislo(id)}.`; }),
+  umistit: () => { const ids = [...S.sel.projekt, ...S.sel.pohledy]; zmena('', () => umisti(ids, S.cil)); konec(); },
+};
+const konec = () => { for (const t of ['projekt', 'pohledy']) { S.sel[t].clear(); S.rezim[t] = false; } };
+const hrom = (t, f) => zmena(`${t}: ${pohledu(S.sel.pohledy.size)}`, () => V.forEach((v) => { if (S.sel.pohledy.has(v.id)) f(v); }));
+function prepni(c, id, shift) {
+  const m = S.sel[c.t], ids = [...new Set($$('[data-r]', c.el).map((e) => e.dataset.r))];
+  if (shift && kotva && ids.includes(kotva)) { const [a, b] = [ids.indexOf(kotva), ids.indexOf(id)].sort((x, y) => x - y); ids.slice(a, b + 1).forEach((i) => m.add(i)); } else if (!m.delete(id)) m.add(id);
+  kotva = id;
+}
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-m]');
+  if (p) { const b = zdrojM, f = AKCEM[p.dataset.m].f; zavriM(); f(); if (!zdrojM) vykresli(); return void b; }
+  const b = e.target.closest('[data-a]');
+  if (!b) { if (!e.target.closest('#menu')) zavriM(); return; }
+  if (zdrojM && zdrojM !== b) zavriM();
+  if (b.dataset.a === 'otevri' && (e.ctrlKey || e.metaKey || e.shiftKey) && kde(b)) { const c = kde(b); S.rezim[c.t] = true; prepni(c, b.dataset.id, e.shiftKey); return vykresli(); }
+  AKCE[b.dataset.a](b, e); if (!zdrojM && b.dataset.a !== 'ukaz') vykresli();
+  if (posunNa) { posunNa = false; $$('.sez .on').forEach((x) => x.scrollIntoView({ block: 'nearest' })); }
+});
+document.addEventListener('contextmenu', (e) => { const r = e.target.closest('[data-r]'), t = r?.querySelector('.tecky[data-a]'); if (t) { e.preventDefault(); menuRadku(t, r.dataset.r); } });
+document.addEventListener('input', (e) => { if (e.target.matches('[data-hled]')) { S.q = e.target.value; vykresli(); $$('.posuv').forEach((p) => { p.scrollTop = 0; }); } });
+document.addEventListener('change', (e) => { if (e.target.matches('[data-sada]')) { S.sada = e.target.value; vykresli(); } });
+function potvrdJm(p, ano) {
+  if (!S.ren) return; const id = S.ren, n = p.value.trim(); S.ren = null;
+  const x = najdi(id);
+  if (ano && n && x && n !== x.n) zmena('Přejmenováno.', () => { x.n = n; });
+  else if (ano && n && !x && n !== id && !SLOZKY.includes(n)) zmena('Složka přejmenována.', () => { SLOZKY[SLOZKY.indexOf(id)] = n; V.forEach((v) => { if (v.f === id) v.f = n; }); nastav({ t: 'pohledy', v: 'a' }, n, true); if (S.str.pohledy[0] === id) S.str.pohledy = [n]; });
+  vykresli(); $(`[data-r="${CSS.escape(id)}"] button:not(.zas)`)?.focus();
+}
+document.addEventListener('focusout', (e) => { if (e.target.matches('[data-pole]')) setTimeout(() => { if (S.ren && !document.activeElement?.matches('[data-pole]')) potvrdJm(e.target, true); }); });
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t.matches?.('[data-pole]')) { if (e.key === 'Enter') potvrdJm(t, true); if (e.key === 'Escape') potvrdJm(t, false); return; }
+  if (e.key === 'Escape') { if (zdrojM) return zavriM(true); if (S.q) S.q = ''; else if (S.org) AKCE.zavriorg(); else konec(); return vykresli(); }
+  const v = t.closest?.('#menu') ? $$('#menu button:not(:disabled)') : t.closest?.('.posuv') ? $$('.rb,.gb,.vb,.knb,.kab,.tn,.cip', t.closest('.posuv')) : null;
+  if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); v[(v.indexOf(t) + (e.key === 'ArrowDown' ? 1 : -1) + v.length) % v.length]?.focus(); return; }
+  const r = t.closest?.('[data-r]')?.dataset.r;
+  if (r && e.key === 'F2') { e.preventDefault(); S.ren = r; vykresli(); }
+  if (r && e.key === 'Delete') { const x = najdi(r); zmena(`Smazáno: ${x.n}`, () => smaz([r])); vykresli(); }
+});
+/* --- přetahování v Organizátoru --- */
+let TAH = [];
+const cilTahu = (e) => { const s = e.target.closest?.('.sez.org'); if (!s) return null; const l = e.target.closest('[data-list]'), f = e.target.closest('.sk')?.querySelector('[data-pust]'); return s.dataset.t === 'vykresy' ? { el: l ?? s, f: () => umisti(TAH, l?.dataset.list) } : s.dataset.t === 'pohledy' ? { el: f ?? s, f: () => { const zP = TAH.filter((i) => P.some((x) => x.id === i)), zV = TAH.filter((i) => !zP.includes(i)); if (f && zV.length) V.forEach((v) => { if (zV.includes(v.id)) v.f = f.dataset.pust; }); return zP.length ? zarad(zP, f?.dataset.pust) : f ? `Přesunuto do složky ${f.dataset.pust}.` : 'Pusťte pohled na složku nebo na výkres.'; } } : null; };
+document.addEventListener('dragstart', (e) => { const r = e.target.closest?.('[data-r]'); if (!r) return; const t = kde(r).t, id = r.dataset.r; TAH = S.sel[t].has(id) ? [...S.sel[t]] : [id]; e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'copyMove'; });
+document.addEventListener('dragover', (e) => { const c = TAH.length && cilTahu(e); $$('.pust').forEach((x) => x.classList.remove('pust')); if (c) { e.preventDefault(); c.el.classList.add('pust'); } });
+document.addEventListener('drop', (e) => { const c = TAH.length && cilTahu(e); if (!c) return; e.preventDefault(); zmena('', c.f); konec(); TAH = []; vykresli(); });
+document.addEventListener('dragend', () => { TAH = []; $$('.pust').forEach((x) => x.classList.remove('pust')); });
+addEventListener('resize', () => zavriM());
+/* --- přímý odkaz na variantu --- */
+let mojeAdresa = '';
+const adresa = () => { mojeAdresa = S.org ? 'organizator' : S.vedle ? `vedle-${S.tab === 'pohledy' ? 'pohledy' : 'projekt'}` : S[S.tab] ? `${S.tab}-${S[S.tab]}` : S.tab; try { location.hash = mojeAdresa; } catch { /* nevadí */ } };
+function zAdresy() {
+  const h = location.hash.slice(1); if (!h || h === mojeAdresa) return;
+  const [a, b] = h.split('-'); S.org = a === 'organizator'; S.vedle = a === 'vedle';
+  if (S.vedle) S.tab = b; else if (TEXTY[a]?.[b]) { S.tab = a; S[a] = b; }
+  mojeAdresa = h;
+}
+addEventListener('hashchange', () => { zAdresy(); vykresli(); });
+zAdresy(); vykresli(); $$('.sez .on').forEach((e) => e.scrollIntoView({ block: 'nearest' }));
+}
+</script>
+</body>
+</html>
