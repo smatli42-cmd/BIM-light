@@ -49,6 +49,8 @@ export const WORDS: Readonly<Record<string, string>> = {
   gr_text: 'nápis písmo popis',
   gr_logo: 'obrázek znak soubor',
   led: 'světlo osvětlení',
+  pracDeska: 'přesah přesahy kuchyňská',
+  lamely: 'obklad laťový lamelový',
 };
 const MAX = 18;
 

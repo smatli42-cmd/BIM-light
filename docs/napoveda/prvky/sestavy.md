@@ -10,8 +10,8 @@ skupiny: []
 stolu, kontejneru a paravanů. Sestava má označení (např. **A05**), její kusy **A05.1, A05.2…**, stejné kusy stejné (zdola
 nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 
-- **Vytvořit sestavu** – vyber skříně nebo stoly (žádný nesmí být v jiné sestavě) › info box › Vytvořit
-  sestavu. Všechny kusy musí být na jednom podlaží.
+- **Vytvořit sestavu** – vyber skříně nebo stoly (žádný nesmí být v jiné sestavě) › info box › **Vytvořit
+  sestavu rovnou**. Totéž udělá *Seskupit (N. sestava)*, jen se napřed zeptá na název. Všechny kusy musí být na jednom podlaží.
 - **Výběr** – klik na kterýkoli kus vybere celou sestavu i se společnými díly; **Tab** přepne na jeden kus.
   Posun, otočení, kopie a smazání pak platí pro celou sestavu (předměty na deskách jdou s ní). Kopie celé
   sestavy je nová sestava.
@@ -56,7 +56,8 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   rovnou nábytková sestava (okno ukáže její označení). Info box sestavy má nahoře **Upravit v editoru** a
   seznam **Členové sestavy**; klik na řádek vybere kus, „‹ Nábytková sestava“ nebo Esc vrátí sestavu. Starou
   skupinu ze samého nábytku převede tlačítko **Převést na nábytkovou sestavu**. AI: `group.toAssembly`,
-  dotaz `selection.wholeKind`.
+  dotaz `selection.wholeKind`. Je-li ve výběru i něco jiného než volný nábytek, tlačítko se jmenuje **Seskupit do
+  skupiny**: prvky se jen vybírají a posouvají spolu. Rozdíl říká věta pod tlačítkem.
 - **Nábytková sestava ve skupině** (ukázka `?ukazka=sestava-ve-skupine`) – je-li ve výběru aspoň jedna
   nábytková sestava (dvě sestavy, sestava + volné skříně, sestava + stěna), Ctrl+G vytvoří **skupinu**:
   sestavy do ní jdou celé, volné skříně jako prvky (okno to řekne, tlačítko ukáže důvod v bublině). Klik

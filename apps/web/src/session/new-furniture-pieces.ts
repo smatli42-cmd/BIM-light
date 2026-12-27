@@ -79,24 +79,24 @@ export const PIECES: readonly Piece[] = [
   p('stoly', 'd_stolek', 'Konferen\u00adční', '', table('table-coffee'), 'stůl stolek'),
   p('sezeni', 'd_lavice', 'Lavice', 'sedák a opěrák', t('bench'), 'sezení čalounění'),
   p('sezeni', 'd_zidle', 'Židle', 'a křesla', { page: 'zidle' }, 'sezení pohovka křeslo'),
-  p('sezeni', 'd_pult', 'Recepční pult', 'se zvýšenou deskou', t('counter'), 'výdejní bar'),
+  p('sezeni', 'd_pult', 'Recepční pult', 'se zvýšenou deskou', t('counter'), 'výdejní bar přesah'),
   p('sezeni', 'd_deska', 'Volná deska', 'na podpěrách', t('top-supports'), 'stůl pult'),
   p('sezeni', 'd_policeK', 'Police na konzolích', '', t('shelf-wall'), 'polička'),
   p('sezeni', 'd_policeP', 'Police plovoucí', 'skryté trny', t('shelf-floating'), 'polička'),
   p('sezeni', 'd_satniD', 'Šatní deska', 'na stěnu', t('wall-panel'), 'věšák háčky zrcadlo předsíň'),
+  p('sestavy', 'd_atyp', 'Moje atypy', 'uložené kusy', { page: 'atypy' }, 'knihovna vlastní šablona'),
   p(
     'sestavy',
     'd_sestava',
     'Kuchyňská linka',
     'skříňky a deska',
     row('kitchen'),
-    'kuchyně sestava pracovní ostrůvek',
+    'kuchyně sestava pracovní ostrůvek přesah',
   ),
   {
     ...p('sestavy', 'satniStena', 'Šatní stěna', 'víc skříní v řadě', row('wardrobe'), 'šatna sestava skříň'),
     pic: 'd_satni',
   },
-  p('sestavy', 'd_atyp', 'Moje atypy', 'uložené kusy', { page: 'atypy' }, 'knihovna vlastní šablona'),
   p('sestavy', 'd_predmety', 'Předměty', 'lampa, rostlina…', { page: 'predmety' }, 'spotřebiče vybavení'),
 ];
 

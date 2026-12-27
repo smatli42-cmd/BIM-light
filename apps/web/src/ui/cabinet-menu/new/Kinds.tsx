@@ -193,6 +193,9 @@ export function Kinds({ s }: { s: Session }) {
         {PIECES.filter((x) => x.tab === n.tab).map((x) => (
           <PieceTile key={x.id} s={s} x={x} />
         ))}
+        {/* Uložené kusy jsou po ruce v každé záložce, ne jen v Sestavách. */}
+        {n.tab !== 'sestavy' &&
+          PIECES.filter((x) => x.id === 'd_atyp').map((x) => <PieceTile key={x.id} s={s} x={x} />)}
       </Grid>
       <Recent s={s} />
     </>

@@ -19,7 +19,7 @@ a Sestavy. Pole **Najít nábytek** hledá ve všem najednou.
 *Prázdný korpus* má předem i počet polic a dvířka. Každý druh si pamatuje míry, se kterými jsi ho vkládal naposledy;
 *Výchozí míry* je vrátí. Pod přehledem jsou čtyři **Naposledy použité** kusy z Moje atypy.
 
-Uložené kusy a Moje atypy jsou v záložce Sestavy, židle a křesla v záložce Sezení, pulty, ostatní předměty v Sestavách.
+**Moje atypy** jsou po ruce v každé záložce, v Sestavách první. Uložené kusy jsou v záložce Sestavy, židle a křesla v záložce Sezení, pulty, ostatní předměty v Sestavách.
 **Kontejner ke stolu** je v záložce Stoly: korpus se třemi zásuvkami na kolečkách. Kolečka vyměníš za nožky v editoru
 ve skupině *Sokl a nohy*.
 Vyzkoušej ve scéně [Lavice, pult, stoly](ukazka:lavice-pult).
@@ -132,6 +132,7 @@ Vyzkoušej ve scéně [Klik na desku](ukazka:menu-desky). Desku nemusíš vybír
 - **Otvor nebo výřez:** obdélník nebo kruh. Na stránce *Výřezy desky* změníš míry, polohu, natočení a výřez smažeš.
   Je tam i výřez pro sifon a výřez podle tvaru předmětu nakresleného v půdorysu.
 - **Tvar a hrany desky:** vlastní obrys v Editoru 2D (*Hotovo* vrátí zpět do skříně) a profil každé hrany.
+  **Zaoblení rohů** zapíšeš číslem: *Všechny rohy* najednou, nebo každý roh zvlášť; 0 = ostrý roh.
 - **Trojúhelníková podpěra** stojí pod deskou u zadní hrany. Ve výpisu je jako podpěra.
 - **Kolečka, Viditelné nožky** ve skupině *Sokl a nohy* nahradí sokl. Skříň zůstane stejně vysoká a police, výřezy
   i háčky zůstanou, kde byly.

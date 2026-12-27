@@ -1,5 +1,6 @@
 // Latě a lamely (Desky a tvary): na svislou nebo ohýbanou desku, průřez obrázkem, rozteč nebo počet a podklad.
 import {
+  outerGraphicSide,
   SLAT_JUSTIFY,
   slatLayoutOf,
   type Cabinet,
@@ -163,7 +164,9 @@ function NewSlats({ x }: { x: MenuCtx }) {
   const { s, c } = x;
   const hosts = hostsOf(c);
   const b = pickedBoard(c);
-  const [picked, setPicked] = useState(b ? `board:${b.id}:front` : '');
+  // Vybraná deska se obkládá zvenku; pravý bok a čelní deska pultu mají ven rub.
+  const out = b && ['back', 'right'].includes(outerGraphicSide(c, b)) ? 'back' : 'front';
+  const [picked, setPicked] = useState(b ? `board:${b.id}:${out}` : '');
   const [profile, setProfile] = useState<ProfileChoice>({ template: 'lamela-27x13' });
   const host = hosts.some(([k]) => k === picked) ? picked : hosts[0]?.[0];
   if (!host) return <Note>Lamely jdou na svislou nebo ohýbanou desku. Tenhle kus zatím žádnou nemá.</Note>;

@@ -7,6 +7,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { FITTING_PREFIX } from './fittings.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
+import { graphicLift } from './graphic-lift.ts';
 import { TECHNIQUES } from './graphic-types.ts';
 import {
   artToFace,
@@ -84,6 +85,10 @@ export function cabinetDecals(m: Model, c: Cabinet): Map<string, Decal[]> {
     const broken = !p.art && !p.png;
     const art = p.art ?? plain(g.width, g.height, broken);
     const to = artToFace(face, g, art);
+    const rect = [0, art.width].flatMap((u) =>
+      [0, art.height].map((w) => onFacePoint(face, to({ x: u, y: w }))),
+    );
+    const lift = graphicLift(m, c, b, x.side, rect);
     const material = (b.materialId ?? c.roles[b.role]?.materialId) || '';
     const body = m.materials[material]?.color ?? FURNITURE_FALLBACK_COLOR;
     const zero = model({ x: 0, y: 0, z: 0 });
@@ -92,7 +97,7 @@ export function cabinetDecals(m: Model, c: Cabinet): Map<string, Decal[]> {
       ...{ id: FITTING_PREFIX + x.id, art, image: p.png?.data ?? null },
       inks: art.shapes.map((s) => (broken || p.png ? s.color : inkOf(g, s.color, body))),
       raised: g.technique === 'lettering' && TECHNIQUES[g.technique].depth ? graphicDepth(g) : 0,
-      at: (q, o) => model(onFacePoint(face, to(q), o)),
+      at: (q, o) => model(onFacePoint(face, to(q), o + lift)),
       out: { x: tip.x - zero.x, y: tip.y - zero.y, z: tip.z - zero.z },
     };
     out.set(b.id, [...(out.get(b.id) ?? []), decal]);

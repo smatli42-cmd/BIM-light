@@ -21,7 +21,14 @@ export const kindOf = (s: Session, ids: readonly Id[], within?: Id): WholeKind =
 
 /** Popisek tlačítka Seskupit podle výběru (navrh-skupina-sestava 3.1): co vznikne – nábytková sestava, nebo skupina. */
 export function groupActionLabel(m: Model, ids: readonly Id[], within?: Id): string {
-  return wholeKind(m, ids, within).kind === 'assembly' ? 'Seskupit (N. sestava)' : 'Seskupit';
+  return wholeKind(m, ids, within).kind === 'assembly' ? 'Seskupit (N. sestava)' : 'Seskupit do skupiny';
+}
+
+/** Věta pod tlačítkem Seskupit: čím se nábytková sestava liší od skupiny. */
+export function groupActionNote(m: Model, ids: readonly Id[], within?: Id): string {
+  return wholeKind(m, ids, within).kind === 'assembly'
+    ? 'Zeptá se na název a spojí kusy do jednoho nábytku: společný sokl, deska, kóty a označení.'
+    : 'Prvky se budou jen vybírat a posouvat spolu, každý zůstane samostatný.';
 }
 
 /** Sestava jediného vybraného kusu, společného dílu nebo pracovní desky na jejích kusech; jinak null. */

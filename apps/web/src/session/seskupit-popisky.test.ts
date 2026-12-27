@@ -31,7 +31,7 @@ describe(N, () => {
     const s1 = asm([a]);
     const s2 = asm([b]);
     expect(s1).not.toBe(s2);
-    expect(groupActionLabel(f.model, [a, c])).toBe('Seskupit');
-    expect(groupActionLabel(f.model, [a, b])).toBe('Seskupit');
+    expect(groupActionLabel(f.model, [a, c])).toBe('Seskupit do skupiny');
+    expect(groupActionLabel(f.model, [a, b])).toBe('Seskupit do skupiny');
   });
 });

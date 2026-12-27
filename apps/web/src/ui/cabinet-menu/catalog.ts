@@ -233,6 +233,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
         'rozdelit',
         'vyrez',
         'hrana',
+        'lamely',
       ] as const),
       ...(['obrys', 'hacky', 'vesLista', 'zrcadlo', 'policka'] as const),
     ],
@@ -250,13 +251,13 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
     'K boku',
     [
       ...(['deskaPl', 'vyrez', 'zasBok', 'hacky', 'vesLista', 'zrcadlo', 'policka'] as const),
-      ...(['listaK', 'hrana', 'obrys'] as const),
+      ...(['listaK', 'hrana', 'obrys', 'lamely'] as const),
     ],
     ON_BOARD,
   ),
   deska: o(
     'K desce',
-    ['deskaPl', 'vyrez', 'rozdelit', 'hacky', 'vesLista', 'zrcadlo', 'policka', 'hrana', 'obrys'],
+    ['deskaPl', 'vyrez', 'rozdelit', 'hacky', 'vesLista', 'zrcadlo', 'policka', 'hrana', 'obrys', 'lamely'],
     ON_BOARD,
   ),
   celo: o(

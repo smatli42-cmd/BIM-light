@@ -2,7 +2,7 @@
 // kopie s volbou Propojená / Samostatná (výchozí = poslední použitá), Upravit, Odpojit, Zrušit, Smazat.
 import { elementsWord } from '../content-list/types.ts';
 import { groupOf, instancesOf, leafMembers, wholeKind, type Id } from '@bim-light/core';
-import { groupActionLabel, selectAssembly } from '../../session/assembly-group.ts';
+import { groupActionLabel, groupActionNote, selectAssembly } from '../../session/assembly-group.ts';
 import { useState } from 'preact/hooks';
 import {
   groupUi,
@@ -131,9 +131,14 @@ function GroupButton({ s }: { s: Session }) {
   const label = groupActionLabel(s.model, selectedIds(s), within);
   const title = wholeKind(s.model, selectedIds(s), within).reason;
   return (
-    <button class="primary" data-testid="group-do" title={title} onClick={() => startGroup(s)}>
-      {label} <kbd>Ctrl+G</kbd>
-    </button>
+    <>
+      <button class="primary" data-testid="group-do" title={title} onClick={() => startGroup(s)}>
+        {label} <kbd>Ctrl+G</kbd>
+      </button>
+      <p class="muted" data-testid="group-do-note">
+        {groupActionNote(s.model, selectedIds(s), within)}
+      </p>
+    </>
   );
 }
 

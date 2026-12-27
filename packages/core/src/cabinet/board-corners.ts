@@ -32,7 +32,7 @@ const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
 const at = <T>(list: readonly T[], i: number): T => list[(i + list.length) % list.length] as T;
 
 /** Oblouk je zaoblený roh: hladce navazuje z obou stran a aspoň na jedné je rovná hrana. */
-function isRounded(edges: readonly OutlineEdge[], e: OutlineEdge): boolean {
+export function isRoundedCorner(edges: readonly OutlineEdge[], e: OutlineEdge): boolean {
   if (!e.bulge || Math.abs(e.bulge) > 0.98) return false;
   const [p, q] = [at(edges, e.index - 1), at(edges, e.index + 1)];
   if (p.bulge && q.bulge) return false;
@@ -45,7 +45,7 @@ function isRounded(edges: readonly OutlineEdge[], e: OutlineEdge): boolean {
 /** Obrys bez zaoblení: vrcholy s poloměrem. */
 function skeleton(b: Board): Vertex[] {
   const edges = boardOutlineEdges(b);
-  const arc = edges.map((e) => isRounded(edges, e));
+  const arc = edges.map((e) => isRoundedCorner(edges, e));
   return edges.flatMap((e): Vertex[] => {
     const prev = at(edges, e.index - 1);
     if (arc[e.index]) {

@@ -3,6 +3,7 @@
 import {
   boardOutlineEdges,
   BOARD_ROLES,
+  isRoundedCorner,
   ROLE_NAMES,
   type Board,
   type BoardOrientation,
@@ -13,6 +14,7 @@ import { Txt } from '../cabinet/fields.tsx';
 import { profileItems, setEdge } from '../cabinet-editor/BoardShape.tsx';
 import { Select } from '../cabinet-panel/fields.tsx';
 import { CutoutRows, ShapePick } from '../cutout/CutoutList.tsx';
+import { CornerFields } from './corner-fields.tsx';
 import { pickedBoard, type MenuCtx } from './ctx.ts';
 import { Act, Fn, Grid, Note, Section } from './parts.tsx';
 import { PICK_BOARD } from './targets-boards.ts';
@@ -86,10 +88,12 @@ export function ShapeAndEdges({ x, b }: OnBoard) {
           )}
         </div>
       </Section>
+      <CornerFields x={x} b={b} />
       <Section title="Profil hrany po stranách">
         <div class="cp-row2">
+          {/* Oblý roh jde s hranami vedle sebe, vlastní pole má jen samostatný oblouk. */}
           {boardOutlineEdges(b)
-            .filter((e) => !e.bulge)
+            .filter((e, _i, all) => !isRoundedCorner(all, e))
             .map((e) => (
               <Select
                 key={e.index}

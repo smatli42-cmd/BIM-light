@@ -356,7 +356,8 @@ Ukázka [pult recepce](ukazka:a3d).
   ohýbaný** = jeden ohýbaný kus po celé délce.
 - **Nejmenší poloměr** – překližka R 80, flexi MDF R 100, nářezy R 300 (orientačně, ověř vzorkem). Menší
   poloměr dá jen hlášku u desky i ve výpisu, nic se nezablokuje.
-- **Lamely** – *Desky a tvary › Latě a lamely* na ohýbanou desku nebo přední líc svislého dílce, profil z Knihovny 2D (šablony
+- **Lamely** – *Desky a tvary › Latě a lamely*, nebo rovnou u vybrané svislé desky (předvolí se vnější strana). Jdou na
+  ohýbanou desku nebo líc svislého dílce; grafika na téže ploše leží na lamelách. Profil je z Knihovny 2D (šablony
   *Lamela 27 × 13*, *Lamela 40 × 20*, *Půlkulatá lamela 30*). Lamely stojí svisle kolmo na dráhu na černém
   filcu 9 mm; na oblouku se v pohledu samy zhustí. **Rozmístění** jako mřížka v Revitu: *pevná rozteč*
   (zbytky podle zarovnání na střed / od začátku / od konce), *pevný počet* (rozteč se dopočítá), *největší

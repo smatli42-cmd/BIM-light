@@ -193,7 +193,7 @@ test(`${T} 3.1 (případ uživatele 2026-12-21): 4 volné skříně → sestava 
   await clickModel(page, 13300, 280);
   await clickModel(page, 14500, 280, 'Control');
   await clickModel(page, 15100, 280, 'Control');
-  await expect(btn).toHaveText(/^Seskupit\s*Ctrl\+G$/);
+  await expect(btn).toHaveText(/^Seskupit do skupiny\s*Ctrl\+G$/);
   await btn.click();
   await expect(page.getByTestId('group-dialog-assembly')).toContainText(/volné skříně \(2\) jako prvky/);
   await page.getByTestId('group-dialog-ok').click();

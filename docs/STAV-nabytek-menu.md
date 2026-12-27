@@ -465,6 +465,11 @@ Průchod nábytkem 3 (27. 12. 2026):
   mají vlastní řádek.
 - **P3-5 Šikminu v náhledu** má jen okno Uložit do knihovny; dlaždice knihovny kreslí celý kus, protože se po vložení
   ořízne podle střechy v novém místě.
+- **P3-6 Zaoblení rohů číslem** je poloměr v obrysu desky, formát dat se nemění. Poloměr, který se nevejde, program
+  odmítne. Oblý roh jde s profilem sousedních hran, vlastní pole profilu má jen samostatný oblouk.
+- **P3-7 Grafika a lamely:** na ploše s lamelami grafika leží na nich (podklad + tloušťka lamely); počítá se, neukládá.
+- **P3-8 Seskupit a Vytvořit sestavu** zůstávají obě tlačítka: *Seskupit (N. sestava)* / *Seskupit do skupiny* a
+  *Vytvořit sestavu rovnou*, pod každým věta s rozdílem.
 
 ## Maketa × program (1366 × 768)
 

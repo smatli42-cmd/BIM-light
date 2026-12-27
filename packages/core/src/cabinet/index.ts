@@ -114,7 +114,7 @@ export * from './board-edges.ts';
 export * from './board-outline-block.ts';
 export * from './part-path-block.ts';
 export { PART_PLANES, PLANE_NAMES, type PartPlane } from './part-path.ts';
-export { boardCorners, type BoardCorner } from './board-corners.ts';
+export { boardCorners, isRoundedCorner, type BoardCorner } from './board-corners.ts';
 export { edgeProfileNote } from './edge-corners.ts';
 export * from './profile-part.ts';
 export * from './bent-board.ts';

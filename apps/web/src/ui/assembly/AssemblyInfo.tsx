@@ -106,8 +106,13 @@ export function AssemblyButtons({ s, cabinets }: { s: Session; cabinets: readonl
         title="Vybrané atypy jako jeden celek (kuchyňská linka, pracovní místo): označení A.., členové A...1, A...2"
         onClick={create}
       >
-        Vytvořit sestavu
+        Vytvořit sestavu rovnou
       </button>
+      <p class="muted" data-testid="assembly-create-note">
+        {cabinets.length > 1
+          ? 'Totéž co Seskupit (N. sestava), jen bez ptaní na název.'
+          : 'Sestava z jednoho kusu; další se do ní přidají potom.'}
+      </p>
       <JoinMenu s={s} cabinets={cabinets} />
     </>
   );
