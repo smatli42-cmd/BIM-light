@@ -230,7 +230,8 @@ paleta `ShortcutPalette.tsx`. Ukázka `?ukazka=rychle-skladani`, e2e `nabytek-ry
   Bez výběru platí celá skříň; je-li dělená na sloupce, pevná police přibude v každém.
 - **RS-3** Nová přihrádka převezme obsah, mají-li všechny v řadě stejný, jinak je prázdná. Ubírá se nejdřív prázdná.
 - **RS-4** Ubrání nikdy nesáhne na nadřazenou řadu; na nule program řekne, že není co ubrat.
-- **RS-5** Příčka posunutá číslem se srovná, příčka se zámkem klik odmítne s vysvětlením.
+- **RS-5** Příčka nebo police jen posunutá se srovná. Se zámkem nebo ručně změněným tvarem ji klik odmítne s vysvětlením.
+- **RS-7** Zrušená pevná police nebo spára v čele sečte police, zásuvky a tyče obou přihrádek. Ubraný sloupec odnese svůj obsah.
 - **RS-6** V úzké paletě je − jen u naposled použité ikony. Po vložení dovnitř se kresba ukáže bez dvířek.
 
 ## Rozhodl Code (k potvrzení)

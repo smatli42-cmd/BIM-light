@@ -7,7 +7,8 @@ import { barOfBoard } from './double.ts';
 import type { RowKind } from './inside-equal.ts';
 import { addRails } from './inside-rails.ts';
 import { addToRow, rowCells, rowPlaces, takeFromRow } from './inside-row.ts';
-import { freeShelves } from './inside-shelves.ts';
+import { handProblem } from './hand-boards.ts';
+import { freeShelves, shelvesIn } from './inside-shelves.ts';
 import { withTree } from './inside-split.ts';
 import { INSIDE_NAMES } from './inside-types.ts';
 import { cabinetRails, isRailId, nextRailId, railPath } from './rails.ts';
@@ -72,13 +73,18 @@ export function stepPlaces(c: Cabinet, kind: StepKind, paths: readonly GridPath[
   return outer(paths).flatMap((p) => (row ? rowPlaces(nodeAt<CabinetSpace>(tree, p), p, row) : cells(p)));
 }
 
+/** Kolik z `n` polic přihrádky je smazaných rukou (nejsou vidět, počítat se nemají). */
+const removedOf = (c: Cabinet, kind: 'shelf' | 'pullout', path: GridPath, n: number) =>
+  Array.from({ length: n }, (_, i) => `${kind}:${spaceKey(path)}:${i}`).filter((g) => c.removed?.includes(g))
+    .length;
+
 /** Kolik věcí daného druhu na místě je (příček v řadě, polic v přihrádce, tyčí). */
 export function stepCount(c: Cabinet, kind: StepKind, path: GridPath): number {
   const row = ROWS[kind];
   if (row) return rowCells(nodeAt<CabinetSpace>(spacesOf(c), path), path, row).length - 1;
   const s = panelAt(c, path);
-  if (kind === 'shelf') return s.shelves;
-  if (kind === 'pullout') return s.pullOuts ?? 0;
+  if (kind === 'shelf') return s.shelves - removedOf(c, 'shelf', path, s.shelves);
+  if (kind === 'pullout') return (s.pullOuts ?? 0) - removedOf(c, 'pullout', path, s.pullOuts ?? 0);
   return s.rails?.filter((r) => (r.kind === 'pullout') === (kind === 'railPullout')).length ?? 0;
 }
 
@@ -86,7 +92,10 @@ export function stepCount(c: Cabinet, kind: StepKind, path: GridPath): number {
 function stepShelf(c: Cabinet, path: GridPath, pull: boolean, by: 1 | -1): Stepped | string {
   const s = panelAt(c, path);
   if (s.front === 'drawers' && by > 0) return 'V přihrádce jsou zásuvky – police do ní nejde';
-  const next = pull ? { ...s, pullOuts: (s.pullOuts ?? 0) + by } : { ...s, shelves: s.shelves + by };
+  const why = handProblem(c, shelvesIn(c, path), 'z');
+  if (why) return why;
+  const n = stepCount(c, pull ? 'pullout' : 'shelf', path) + by;
+  const next = pull ? { ...s, pullOuts: n } : { ...s, shelves: n };
   const gen = `${pull ? 'pullout' : 'shelf'}:${spaceKey(path)}:`;
   const cabinet = withTree(
     freeShelves(c, path),
@@ -122,6 +131,9 @@ export function stepInside(c: Cabinet, i: StepIn): Stepped | string {
   if (i.remove && !stepCount(c, kind, path)) return `${STEP_NAMES[kind]}: tady už není co ubrat`;
   const row = ROWS[kind];
   if (row) {
+    if (row.front && c.sliding) return 'Skříň má posuvné dveře – jejich čelo se takhle nedělí';
+    if (row.front && c.fronts)
+      return 'Čela jsou nezávislá na přihrádkách – rozdělí je Dělení čel (cabinet.splitFront)';
     if (i.remove) return takeFromRow(c, path, row, i.busy ?? (() => false)) ?? 'Tady už není co ubrat';
     const cabinet = addToRow(c, path, row);
     return typeof cabinet === 'string' ? cabinet : { cabinet };

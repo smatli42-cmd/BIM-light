@@ -5,7 +5,9 @@ import type { GridPath, GridSplit } from '../panel-grid/types.ts';
 import { equalRow, rowAt, type RowKind } from './inside-equal.ts';
 import { joinAt, type Joined } from './inside-join.ts';
 import { divideEqual, withTree } from './inside-split.ts';
+import { withContents } from './inside-merge.ts';
 import { unlocked } from './placed-shelves.ts';
+import { handProblem } from './hand-boards.ts';
 import { removedAfterSplit } from './removed.ts';
 import { copies } from './space-copies.ts';
 import { laidSpaces, spaceKey, spacesOf } from './spaces.ts';
@@ -38,7 +40,12 @@ function freeBars(c: Cabinet, path: GridPath, kind: RowKind): Cabinet | string {
   };
   walk(at(spacesOf(c), path), path);
   const mine = (gen = '') => keys.has(/^bar:([^:]+):/.exec(gen)?.[1] ?? '');
-  if (c.boards.some((b) => b.hold && mine(b.gen))) return 'V řadě je zamčená deska – nejdřív ji odemkni';
+  const why = handProblem(
+    c,
+    c.boards.filter((b) => mine(b.gen)),
+    kind.dir === 'cols' ? 'x' : 'z',
+  );
+  if (why) return why;
   return { ...c, boards: c.boards.map((b) => (b.locked && mine(b.gen) ? unlocked(b) : b)) };
 }
 
@@ -121,16 +128,8 @@ function dropAt(tree: SpaceNode, cells: readonly GridPath[], busy: (path: GridPa
   return empty.at(-1) ?? free.at(-1) ?? cells.length - 1;
 }
 
-/** Police za zrušenou spárou v čele zůstanou: za čelem žádná přepážka není, jen se sečtou. */
-function withShelves(tree: SpaceNode, path: GridPath | undefined, gone: SpaceNode): SpaceNode {
-  if (!path || gone.kind !== 'panel') return tree;
-  const g = gone as CabinetSpace;
-  return replaceAt<CabinetSpace>(tree, path, (n) => {
-    if (n.kind !== 'panel') return n;
-    const pullOuts = (n.pullOuts ?? 0) + (g.pullOuts ?? 0);
-    return { ...n, shelves: n.shelves + g.shelves, ...(pullOuts && { pullOuts }) };
-  });
-}
+const laidRect = (c: Cabinet, path: GridPath) =>
+  laidSpaces(c).spaces.find((s) => spaceKey(s.path) === spaceKey(path))?.rect;
 
 /** Ubere z řady na `path` jednu přihrádku s deskou vedle ní a řadu srovná; null = na `path` žádná řada není. */
 export function takeFromRow(
@@ -153,7 +152,17 @@ export function takeFromRow(
   if (typeof r === 'string') return r;
   const keptPath = r.moves.get(spaceKey(drop ? a : b));
   const gone = at(tree, cells[drop] as GridPath);
-  const joined = kind.front ? withShelves(spacesOf(r.cabinet), keptPath, gone) : spacesOf(r.cabinet);
+  // Přihrádky nad sebou se slijí i s obsahem; ubraný sloupec ho odnese s sebou, sousední má stejný nebo vlastní.
+  const joined =
+    kind.dir === 'rows' && keptPath
+      ? withContents(
+          spacesOf(r.cabinet),
+          keptPath,
+          gone,
+          laidRect(c, cells[drop] as GridPath),
+          cells.length === 2,
+        )
+      : spacesOf(r.cabinet);
   const next = withTree(r.cabinet, equalRow(r.cabinet, joined, path, kind));
   return typeof next === 'string' ? next : { ...r, cabinet: next };
 }

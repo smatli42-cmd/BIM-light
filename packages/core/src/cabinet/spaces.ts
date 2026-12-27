@@ -256,12 +256,13 @@ export const spacesOf = (c: Cabinet): SpaceNode =>
   c.spaces ?? (c.corpus ? spacesFromCorpus(c.corpus) : { kind: 'panel', shelves: 0, front: 'none' });
 
 /** Police posazené do výšky (id dílců) podle dnešních přihrádek. */
-export const placedOf = (c: Cabinet) =>
-  placedShelves(c.boards.map(uncutBoard), () =>
-    c.corpus && c.spaces
-      ? generateBoards(c.corpus, c.spaces, c.roles, !!c.removed?.includes('back'), c.fronts, c.sliding)
-      : [],
-  );
+export const placedOf = (c: Cabinet) => placedShelves(c.boards.map(uncutBoard), () => ownBoards(c));
+
+/** Dílce, které by z dnešního korpusu a přihrádek vznikly bez ručních úprav. */
+export const ownBoards = (c: Cabinet) =>
+  c.corpus && c.spaces
+    ? generateBoards(c.corpus, c.spaces, c.roles, !!c.removed?.includes('back'), c.fronts, c.sliding)
+    : [];
 
 /** Posazené police `ids` zpět do výšek, které měly v `was`. */
 export function withPlaced(c: Cabinet, was: readonly Board[], ids: ReadonlySet<string>): Cabinet {
