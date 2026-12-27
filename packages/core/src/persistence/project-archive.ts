@@ -54,7 +54,8 @@ export type LoadVersionResult =
 const newest = (a: ArchiveVersionInfo, b: ArchiveVersionInfo) =>
   b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
 
-const isNewer = (v: ArchiveVersionInfo) => v.schemaVersion > SCHEMA_VERSION;
+/** Verzi uložil novější program, tenhle ji neotevře. */
+export const isNewer = (v: ArchiveVersionInfo) => v.schemaVersion > SCHEMA_VERSION;
 
 const why = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -238,6 +239,20 @@ export class ProjectArchive {
     } catch (e) {
       return { ok: false, quota: isQuotaError(e), error: why(e) };
     }
+  }
+
+  /** Původní text souboru před převodem natrvalo mezi verze (ukazatel se nemění); je-li tam už, nic. Chybu vyhodí. */
+  async keepOriginal(key: string, label: string, text: string, schemaVersion: number): Promise<void> {
+    for (const v of await this.versions(key)) {
+      if (v.kind !== 'original' || v.schemaVersion !== schemaVersion) continue;
+      const same = await this.store.getVersion(v.id);
+      if (same && (await joinImages(this.store, same.text, same.images)) === text) return;
+    }
+    const at = this.now();
+    const id = `${key}:${at.getTime()}:${String(++this.seq).padStart(6, '0')}`;
+    const base = { id, key, createdAt: at.toISOString(), kind: 'original' as const, label };
+    await this.store.putVersion({ ...base, schemaVersion, size: text.length, text });
+    if ((await this.store.getVersion(id))?.text !== text) throw new Error('verze se nepřečetla stejná');
   }
 
   /** Označí projekt jako uložený / neuložený do souboru (bez nové verze). */

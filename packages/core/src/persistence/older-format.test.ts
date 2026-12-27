@@ -59,6 +59,21 @@ describe(T, () => {
     }
   });
 
+  it(`${T}: původní text je vždy i mezi verzemi v prohlížeči; bez něj se soubor nepřepíše`, async () => {
+    const { p, archive, f, text, ref } = await opened(OLD);
+    const originals = () => [...p.archive.versions.values()].filter((v) => v.kind === 'original');
+    await saveProjectFile(p, archive, f.model, { ref });
+    expect(originals().map((v) => v.text)).toEqual([text]);
+    // Soubor, který neprošel Otevřít (jiný projekt vybraný v Uložit jako): uloží se teď.
+    const other = text.replace('{', '{ ');
+    p.files.disk.set(FILE, other);
+    p.archive.failNextWrite = new Error('dochází místo');
+    expect((await saveProjectFile(p, archive, f.model, { as: true })).ok).toBe(false);
+    expect(p.files.disk.get(FILE)).toBe(other);
+    expect((await saveProjectFile(p, archive, f.model, { as: true })).ok).toBe(true);
+    expect(originals().map((v) => v.text)).toEqual([text, other]);
+  });
+
   it(`${T}: soubor dnešního formátu se ukládá bez zálohy`, async () => {
     const { p, archive, f, ref } = await opened(SCHEMA_VERSION);
     expect((await saveProjectFile(p, archive, f.model, { ref })).ok).toBe(true);
@@ -79,7 +94,12 @@ describe(N, () => {
         changed: FILE,
         newer: true,
       });
+    expect(await saveProjectFile(p, archive, f.model, { as: true })).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/novější verze programu.*nepřepsal/),
+    });
     expect(p.files.disk.get(FILE)).toBe(text);
+    expect(p.files.backups.size).toBe(0);
   });
 
   /** V prohlížeči je starší verze projektu a po ní verze z novějšího programu. */
@@ -104,6 +124,13 @@ describe(N, () => {
     expect((await archive.versions(key)).map((v) => v.id)).toContain(newerId);
     const now = await archive.loadLatest(key);
     expect(now.ok && now.newer).toBeUndefined();
+  });
+
+  it(`${N}: neuložená práce z novějšího programu se při otevření souboru odloží natrvalo`, async () => {
+    const { p, archive, newerId } = await newerHead();
+    const r = await openProjectFile(p, archive, { unsaved: async () => 'file' });
+    expect(r).toMatchObject({ ok: true, keptWork: true });
+    expect(p.archive.versions.get(newerId)?.kind).toBe('manual');
   });
 
   it(`${N}: jen novější verze v prohlížeči = srozumitelná chyba`, async () => {

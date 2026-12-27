@@ -7,6 +7,7 @@ import { STORES, tx } from './idb.ts';
 export interface Handle {
   readonly name: string;
   getFile(): Promise<File>;
+  isSameEntry?(o: Handle): Promise<boolean>;
   createWritable(): Promise<{ write(t: string): Promise<void>; close(): Promise<void> }>;
   queryPermission?(o: { mode: 'readwrite' }): Promise<PermissionState>;
   requestPermission?(o: { mode: 'readwrite' }): Promise<PermissionState>;
@@ -82,6 +83,37 @@ export async function writeHandle(h: Handle, text: string) {
   await w.close();
 }
 
+/** Soubor otevřeného projektu před dialogem Uložit jako; co nejde přečíst bez dotazu, se přeskočí. */
+async function contentOf(ref?: FileRef) {
+  const handle = (ref as BrowserFileRef | undefined)?.handle;
+  const text = await handle?.getFile().then(
+    (f) => f.text(),
+    () => undefined,
+  );
+  return handle && text ? { handle, text } : undefined;
+}
+
+/**
+ * Dá `keep` obsah souboru vybraného v Uložit jako. Chrome ho při výběru vyprázdní: u souboru otevřeného projektu se
+ * vezme obsah přečtený předem, a když `keep` přepsání zastaví, vrátí se zpátky.
+ */
+async function keepOld(
+  h: Handle,
+  before: { handle: Handle; text: string } | undefined,
+  keep: (name: string, old: string) => Promise<void>,
+) {
+  const now = await readHandle(h);
+  const emptied = !now && before && (await h.isSameEntry?.(before.handle)) ? before.text : undefined;
+  const old = now || emptied;
+  if (!old) return;
+  try {
+    await keep(h.name, old);
+  } catch (e) {
+    if (emptied) await writeHandle(h, emptied);
+    throw e;
+  }
+}
+
 export const browserFiles: ProjectFiles = {
   async open() {
     if (hasFileAccess()) {
@@ -111,16 +143,16 @@ export const browserFiles: ProjectFiles = {
   async backup(name, text) {
     download(name, text);
   },
-  async saveAs(suggestedName, text, keep) {
+  async saveAs(suggestedName, text, keep, current) {
     if (!hasFileAccess()) {
       download(suggestedName, text);
       return { name: suggestedName, writable: false };
     }
     try {
+      const before = await contentOf(current);
       const h = await pickers().showSaveFilePicker?.({ suggestedName, types: TYPES });
       if (!h) return null;
-      const old = await readHandle(h);
-      if (old) await keep(h.name, old);
+      await keepOld(h, before, keep);
       await writeHandle(h, text);
       const ref: BrowserFileRef = { name: h.name, writable: true, handle: h };
       return ref;

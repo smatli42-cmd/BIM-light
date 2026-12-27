@@ -7,7 +7,7 @@ import { textStamp } from '../standards/fingerprint.ts';
 import type { ArchiveMeta } from './archive.ts';
 import { backups, overwrite, type FileChanged } from './overwrite-file.ts';
 import { PROJECT_EXTENSION, parseProject, serializeProject, versionedFileName } from './project-file.ts';
-import type { ProjectArchive } from './project-archive.ts';
+import { isNewer, type ProjectArchive } from './project-archive.ts';
 import type { FileRef, ProjectPlatform } from './project-files.ts';
 import { asCopy, copiedFrom } from './project-copy.ts';
 
@@ -138,6 +138,13 @@ async function askUnsaved(
 
 /** Odložená práce zůstane mezi verzemi natrvalo: průběžné verze by další ukládání časem vytlačilo. */
 async function keepWork(archive: ProjectArchive, key: string) {
+  // Práci z novějšího programu tenhle neotevře, odloží se ale také (otevře ji zase novější).
+  const head = (await archive.store.getMeta(key))?.head;
+  const newer = (await archive.versions(key)).find((v) => v.id === head && isNewer(v));
+  if (newer) {
+    const r = await archive.keepVersion(newer.id, UNSAVED_WORK);
+    return r.ok ? 'kept' : { error: r.error };
+  }
   const work = await archive.loadLatest(key);
   // Žádná verze nejde přečíst: není co odložit, soubor se otevřít smí.
   if (!work.ok) return 'file';
@@ -170,7 +177,7 @@ export async function saveProjectFile(
   } catch (e) {
     return { ok: false, cancelled: false, error: why(e) };
   }
-  const { made, keep } = backups(platform);
+  const { made, keep } = backups(platform, archive, model.project.id);
   const name = `${safeFileName(opts.suggested ?? model.project.name)}${PROJECT_EXTENSION}`;
   try {
     const target = opts.as ? undefined : opts.ref;
@@ -178,7 +185,7 @@ export async function saveProjectFile(
       const r = await overwrite(platform, target, text, !!opts.overwrite, keep);
       if (!('ref' in r)) return r;
       ref = r.ref;
-    } else ref = await platform.files.saveAs(name, text, keep);
+    } else ref = await platform.files.saveAs(name, text, keep, opts.ref);
   } catch (e) {
     return { ok: false, cancelled: false, error: `Soubor se nepodařilo uložit: ${why(e)}` };
   }

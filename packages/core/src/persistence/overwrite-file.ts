@@ -4,6 +4,7 @@
 import { SCHEMA_VERSION } from '../model/types.ts';
 import { textStamp } from '../standards/fingerprint.ts';
 import { backupFileName, projectSchema } from './project-file.ts';
+import type { ProjectArchive } from './project-archive.ts';
 import type { FileRef, ProjectPlatform } from './project-files.ts';
 
 /** Soubor mezitím změnil někdo jiný; nic se nezapsalo (RD-25). */
@@ -24,16 +25,20 @@ const changedElsewhere = (now: string, ref: FileRef, text: string): boolean =>
 
 /**
  * Záloha souboru ze staršího formátu, než ho uložení převede: starší program (pracovní verze) by převedený soubor
- * už neotevřel. Prohlížeč smí psát jen do vybraného souboru, proto jde záloha do Stažených souborů. Chyba uložení
- * zastaví.
+ * už neotevřel. Prohlížeč smí psát jen do vybraného souboru, proto jde záloha do Stažených souborů. Zrušené stažení
+ * ale program nepozná, proto je původní text vždy i mezi verzemi projektu `key`, ověřený přečtením. Chyba uložení
+ * zastaví; soubor z novějšího programu také.
  */
-export function backups(platform: ProjectPlatform) {
+export function backups(platform: ProjectPlatform, archive: ProjectArchive, key: string) {
   const made: { name?: string } = {};
   const keep = async (name: string, old: string) => {
     const schema = projectSchema(old);
     if (schema === undefined || schema === SCHEMA_VERSION) return;
+    if (schema > SCHEMA_VERSION)
+      throw new Error(`${name} je z novější verze programu, proto se nepřepsal. Vyber jiný název`);
     const copy = backupFileName(name, schema);
     try {
+      await archive.keepOriginal(key, copy, old, schema);
       await platform.files.backup(copy, old);
     } catch (e) {
       throw new Error(`původní soubor se nepodařilo zálohovat (${why(e)}), proto se nepřepsal`, { cause: e });

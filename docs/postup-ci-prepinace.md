@@ -174,16 +174,16 @@ jako dřív.
 1. Na čistém čerstvém `main`: `npm run vydani -- <číslo> [RRRR-MM-DD]` (asi půl minuty). Uloží tvar formátu a vzorové
    soubory do `tools/vzory/vydani-<číslo>/` a zapíše vydání. U vydání 1 ve stejném commitu změnit pravidla podle 8.5.
 2. Commit „Vydání <číslo> pracovní verze“, push do `auto/vydani-<číslo>`, počkat na `main`.
-3. Vydat přesně ten commit z `main` a označit ho pro návrat:
+3. Vydat přesně ten commit z `main`:
 
 ```
 git fetch origin
 sha=$(git log origin/main -1 --format=%H --grep='^Vydání <číslo> pracovní verze')
 git push origin "$sha:refs/heads/prace"
-git tag "vydani-<číslo>" "$sha" && git push origin "vydani-<číslo>"
 ```
 
-4. Hotovo, až `…/BIM-light/prace/verze.txt` ukáže `<sha> prace`. Změnil-li mezitím `main` formát dat, CI větev `prace`
+4. Až `…/BIM-light/prace/verze.txt` ukáže `<sha> prace`, označit commit pro návrat (dřív ne, odmítnuté vydání by
+   značku drželo): `git tag "vydani-<číslo>" "$sha"; git push origin "vydani-<číslo>"`. Změnil-li mezitím `main` formát dat, CI větev `prace`
    odmítne („Formát dat není formát posledního vydání“): vzorovou složku a řádek vydání smazat a začít znovu.
 
 Další vydání jde stejně; `git push` do `prace` potřebuje `--force-with-lease`, když v ní byly opravy.

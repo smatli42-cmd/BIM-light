@@ -10,7 +10,13 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => {
     const file = async () =>
       (await navigator.storage.getDirectory()).getFileHandle('Dům.bim', { create: true });
-    Object.assign(window, { showOpenFilePicker: async () => [await file()], showSaveFilePicker: file });
+    // Jako Chrome: soubor vybraný v Uložit jako se vyprázdní už při výběru.
+    const emptied = async () => {
+      const h = await file();
+      await (await h.createWritable()).close();
+      return h;
+    };
+    Object.assign(window, { showOpenFilePicker: async () => [await file()], showSaveFilePicker: emptied });
   });
 });
 
@@ -85,4 +91,18 @@ test('postup-ci-prepinace 8 / návrat k minulému vydání: novější soubor se
   await expect(page.getByTestId('choice-overwrite')).toHaveCount(0);
   await page.keyboard.press('Escape');
   expect(await read(page)).toBe(newer);
+});
+
+test(`${T}: Uložit jako přes otevřený starší soubor ho zálohuje, i když ho Chrome při výběru vyprázdní`, async ({
+  page,
+}) => {
+  const old = await fileOf(page, -1);
+  await openFile(page);
+  await expect(page.getByTestId('toast').last()).toContainText('ze starší verze programu');
+  await change(page);
+  const download = page.waitForEvent('download');
+  await page.keyboard.press('Control+Shift+s');
+  expect(readFileSync(await (await download).path(), 'utf8')).toBe(old);
+  await expect(page.getByTestId('project-title')).not.toContainText('*');
+  expect(Object.keys((JSON.parse(await read(page)) as { elements: object }).elements)).toHaveLength(3);
 });

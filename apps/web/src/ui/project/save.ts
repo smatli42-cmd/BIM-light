@@ -50,7 +50,7 @@ async function saveOnce(s: Session, as: boolean): Promise<boolean> {
   s.toast(`${how}: ${r.ref.name} (verze ${r.label})`, 'ok');
   if (r.backup)
     s.toast(
-      `Soubor byl ze starší verze programu. Jeho původní podoba je ve Stažených souborech: ${r.backup}`,
+      `Soubor byl ze starší verze programu. Jeho původní podoba je ve Stažených souborech (${r.backup}) a v Soubor › Verze v prohlížeči.`,
     );
   if (r.warning) s.toast(`Datovaná verze se do prohlížeče neuložila: ${r.warning}`, 'bad');
   return true;

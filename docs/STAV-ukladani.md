@@ -88,7 +88,9 @@ Zadání: sekce 17 a 17a v `rozhodnuti-platforma-ui-vystupy.md`, základy 13 a 3
     soubory (skutečná data). Ukázky si vybere sám podle pokrytí polí, nejvýš 16.
 23. **Záloha před převodem = stažení původního souboru** při prvním Uložit, bez dotazu. Prohlížeč smí psát jen do
     vybraného souboru, druhý dialog by zdržoval. Pozná se podle obsahu souboru na disku, takže platí i po obnovení
-    stránky, z Posledních projektů a pro Uložit jako. Když záloha nejde, soubor se nepřepíše.
+    stránky a z Posledních projektů. Zrušené stažení program nepozná, proto je původní text vždy i ve Verzích
+    v prohlížeči (ověřený přečtením); když tam nejde zapsat, soubor se nepřepíše. Mez: Uložit jako přes **jiný** než
+    otevřený soubor zálohu neudělá, Chrome ho vyprázdní už při potvrzení „nahradit“.
 24. **Soubor z novějšího programu** se neotevře ani nepřepíše, jen Uložit jako kopii. V prohlížeči se otevře poslední
     čitelná verze s upozorněním a novější se neuklidí.
 25. **Most k AI** převede soubor staršího formátu jen s `overwrite: true` a původní nechá vedle.
