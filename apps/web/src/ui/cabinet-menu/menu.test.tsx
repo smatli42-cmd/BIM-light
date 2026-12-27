@@ -67,7 +67,7 @@ describe(`${T} 1.2 výběr zúží nabídku`, () => {
   it(`${T} 1.2: příčka nabídne desku vlevo, vpravo a na obě strany; Všechno, co jde přidat výběr zruší`, () => {
     const r = menuRig(MenuPanel);
     r.show('pricka', 'pridat');
-    expect(r.ids().slice(0, 12)).toContain('cm-fn-policeL');
+    expect(r.ids().filter((x) => x.startsWith('cm-fn-'))[0]).toBe('cm-fn-policeL');
     expect(r.ids()).not.toContain('cm-fn-pricka');
     r.click('cm-all');
     expect(pickedBoardsOf(r.id)).toEqual([]);
@@ -89,13 +89,13 @@ describe(`${T} 1.2 výběr zúží nabídku`, () => {
   it(`${T} 1.2: stránka, která si sama vybrala přihrádku, ji se šipkou zpět zase pustí`, () => {
     const r = menuRig(MenuPanel);
     r.show('nic', 'pridat');
-    r.click('cm-group-cela');
+    r.click('cm-group-vestavby');
     expect(pickedSpacesOf(r.id)).toEqual([[0]]);
     r.click('cm-back');
     expect(pickedSpacesOf(r.id)).toEqual([]);
-    expect(r.ids()).toContain('cm-group-cela');
+    expect(r.ids()).toContain('cm-group-vestavby');
     r.show('prihradka', 'pridat');
-    r.click('cm-group-cela');
+    r.click('cm-group-vestavby');
     closeMenuPage(r.s, r.id);
     expect(pickedSpacesOf(r.id)).toEqual([[1, 1]]);
   });

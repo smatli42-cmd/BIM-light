@@ -11,7 +11,7 @@ import {
 import { Num } from '../../cabinet-panel/fields.tsx';
 import { CustomHandlePic } from '../../cabinet-panel/handle-custom-pic.tsx';
 import type { FnId } from '../fn-texts.ts';
-import { applyLook, common, dropHandles, handleKey, handleParam, type Look } from '../look.ts';
+import { applyLook, common, dropHandles, handleKey, handleParam, setHandle, type Look } from '../look.ts';
 import { Act, Grid, Note, Section, Tabs, Tile } from '../parts.tsx';
 import { lessKey } from '../targets.ts';
 import { FnTile, NO_FRONTS, ScopeTiles } from './look.tsx';
@@ -41,8 +41,7 @@ const EDGE = 60;
 function Kinds({ l, now }: { l: Look; now: string | undefined }) {
   const m = l.s.model;
   /** Ctrl nebo Shift + klik úchytku ubere. */
-  const set = (key: string, e: MouseEvent) =>
-    lessKey(e) ? dropHandles(l) : applyLook(l, 'Úchytka', { handle: handleParam(key) });
+  const set = (key: string, e: MouseEvent) => (lessKey(e) ? dropHandles(l) : setHandle(l, key));
   return (
     <Section title="Druh">
       <Grid>

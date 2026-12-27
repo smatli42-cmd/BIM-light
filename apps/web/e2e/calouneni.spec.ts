@@ -49,7 +49,7 @@ test(`${P} 2–3: klik na opěrák ukáže čalounění; vzor, pole, tloušťka 
   const f = `fitting-${back!.id}`;
   await expect(t(page, `${f}-side`)).toHaveValue('front');
   // U vybraného čalounění se nenabízí dekor desek.
-  await expect(t(page, 'cm-board-palette')).toHaveCount(0);
+  await expect(t(page, 'tb-palette')).toHaveCount(0);
   await snap(page, 'panel-operak');
   const before = await now();
   await t(page, `${f}-pattern-upholstery-diamonds`).click();

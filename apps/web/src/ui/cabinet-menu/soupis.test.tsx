@@ -134,7 +134,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
     po(['cm-fn-trojuh'], page('desky', 'cm-job-depth', 'cm-job-height')),
   ],
   'Rozměry, poloha, název, role, natočení, dekor, hrana': [
-    po(['cm-board-palette'], props('pricka', 'tb-palette')),
+    props('pricka', 'tb-palette'),
     props('pricka', 'cm-board-decor', ...DESKA.map((k) => `cabinet-board-${k}`)),
     po(['cm-board-role'], props('pricka', ...ROLE.map((k) => `cabinet-board-${k}`))),
     po(['cm-board-hrany'], props('pricka', 'edge-profile-0')),
@@ -196,7 +196,7 @@ const MAPA: Readonly<Record<string, Entry>> = {
   'Totéž na bok a příčku': [
     of('bok', 'hacky', 'vesLista', 'zrcadlo', 'policka'),
     of('pricka', 'hacky', 'vesLista', 'zrcadlo', 'policka'),
-    po(['cm-fn-hacky'], { sel: 'bok', ids: ['cm-job-board', 'cm-job-side', 'cm-job-count'] }),
+    po(['cm-place-hacky'], { sel: 'bok', ids: ['cm-job-board', 'cm-job-side', 'cm-job-count'] }),
   ],
   'Kolečka a nožky pod dno (`addFitting caster / foot`)': [
     fn('sokl', 'kolecka', 'nozky'),

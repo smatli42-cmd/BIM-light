@@ -2,7 +2,7 @@
 // a materiály z levého panelu editoru.
 import { expect, test } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { addGroup, expand, frontPoint, more, openFlag, placeFn } from './nabytek-helpers.ts';
+import { addGroup, frontPoint, more, openFlag, placeFn } from './nabytek-helpers.ts';
 
 test('navrh-editor-skrine E3: šatní tyč a dekor z panelu – čela ořech, celá skříň antracit, Zpět', async ({
   page,
@@ -47,7 +47,6 @@ test('navrh-editor-skrine E3: šatní tyč a dekor z panelu – čela ořech, ce
   await page.mouse.click(door.x, door.y);
   await page.mouse.click(door.x, door.y);
   await page.getByTestId('cm-tab-nastavit').click();
-  await expand(page, 'cm-board-palette');
   await page.getByTestId('tb-paint-target').selectOption('fronts');
   await page.getByTestId('tb-paint-ltd-walnut').click();
   await expect.poll(() => decor('door')).toBe('ořech');

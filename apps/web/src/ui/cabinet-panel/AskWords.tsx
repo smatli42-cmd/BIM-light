@@ -7,8 +7,12 @@ import { svgToPng } from '../../ai/svg-png.ts';
 import type { Session } from '../../session/session.ts';
 
 /** Pole „Změnit slovy“: text pošle AI se skříní; okno AI ukáže náhled změny k Potvrdit / Zahodit. */
-export const AskWords = ({ s, c }: { s: Session; c: Cabinet }) => (
-  <AskForm s={s} who={`Skříň ${c.mark} (id ${c.id})`} example="dvířka na dvě poloviny, 3 police" />
+export const AskWords = ({ s, c, picked }: { s: Session; c: Cabinet; picked?: string }) => (
+  <AskForm
+    s={s}
+    who={`Skříň ${c.mark} (id ${c.id})${picked ? `, vybráno: ${picked}` : ''}`}
+    example={picked ? 'posuň ji o 50 mm výš' : 'dvířka na dvě poloviny, 3 police'}
+  />
 );
 
 /** Totéž pro cokoli: `who` = označení a id věci, které AI změní. */

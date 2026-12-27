@@ -47,6 +47,18 @@ stejné přihrádky.
 
 Věc zamčená zámkem se neposune, program to řekne. Každý klik je jeden krok Zpět.
 
+## Čelo, dekor a doplňky jedním klikem
+
+- **Čela bez výběru** dostane celá skříň: *Pant vlevo*, *Pant vpravo*, *Pár dvířek*, *Zásuvky*, *Pevná výplň* i *Otevřená*.
+  Vybraná přihrádka nebo čelo má přednost a změní se jen ona. Vybraná přihrádka druhy čel nabídne rovnou.
+- **Rychlá lišta** pod názvem ukáže jen to, co jde s vybranou věcí udělat hned: vzorky dekoru a *Zamknout* u dílce,
+  *Madlo* (další klik = další rozteč z řady, Ctrl nebo Shift + klik úchytku ubere), *Obnovit kóty*, je-li nějaká smazaná,
+  a *Změnit slovy…*, které AI řekne i to, co je vybrané.
+- **Háčky, věšáková lišta, zrcadlo a polička** jdou na vybranou svislou desku hned; přesné místo má zaměřovač v rohu.
+- **Lišta vlevo, vpravo, nahoře** má šířku podle mezery k sousední skříni, stěně nebo stropu (do 300 mm), hláška ji
+  řekne. Bez souseda má 50 mm.
+- **Sloučit** a **Srovnat s vedlejšími** u vybraných přihrádek platí pro všechna jejich dělení najednou.
+
 ## Obrázek, místo, hotovo
 
 1. Klikni na zaměřovač v rohu obrázku (třeba *Příčka*), u ostatních věcí na obrázek samotný. Nahoře v panelu se ukáže,
@@ -60,7 +72,8 @@ Druhý klik na totéž nebo Esc nástroj vypne. Každé vložení je jeden krok 
   v Nastavit přihrádky.
 - **Víc naráz** vloží zvolený počet příček nebo polic a rozdělí přihrádku na stejné díly.
 - **Příčka pod polici** stojí jen pod kliknutou policí, **Police v části šířky** jde jen do poloviny přihrádky.
-- **Sloučit přihrádky** zruší jen přepážku, na kterou klikneš. Ostatní zůstanou stát.
+- **Sloučit přihrádky** bez výběru zruší jen přepážku, na kterou klikneš. S vybranou přihrádkou zruší hned celé její
+  dělení.
 - **Srovnat na stejné** rozdělí celou řadu přihrádek na stejné šířky nebo výšky.
 
 ## Stůl

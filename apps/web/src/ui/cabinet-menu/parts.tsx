@@ -67,7 +67,7 @@ export function Fn({ x, id, note }: { x: Ctx; id: FnId; note?: string }) {
       run={(e) => press(x, id, lessKey(e))}
     />
   );
-  const { place } = t;
+  const place = (t.canPlace?.(x) ?? true) && t.place;
   if (!t.count && !place) return tile;
   return (
     <div class="cm-tw">

@@ -104,7 +104,7 @@ describe(`${T} 3.6: doplňky na čelo, bok i příčku`, () => {
   it(`${T} 3.6: háčky na vybraném boku drží na zvolené straně, míry od hran jde napsat`, () => {
     const r = rig();
     r.show('bok', 'pridat', 'kovani');
-    r.click('cm-fn-hacky');
+    r.click('cm-place-hacky');
     const outer = placeToolOf(r.id)?.face?.side;
     expect(outer).toBe('left');
     r.choose('cm-job-side', 'right');
@@ -127,7 +127,7 @@ describe(`${T} 3.6: doplňky na čelo, bok i příčku`, () => {
   it(`${T} 3.6: hotové háčky jdou přesunout na jinou desku; Esc je nechá, kde byly`, () => {
     const r = rig();
     r.show('bok', 'pridat', 'kovani');
-    r.click('cm-fn-hacky');
+    r.click('cm-place-hacky');
     r.over(r.bok().id, 'left', 300, 1200);
     r.press();
     const f = () => must(r.c().fittings?.[0]);
@@ -147,7 +147,7 @@ describe(`${T} 3.6: doplňky na čelo, bok i příčku`, () => {
   it(`${T} 3.6: přesun ukazuje míry přesouvané řady a změna rozteče nechá její počet`, () => {
     const r = rig();
     r.show('bok', 'pridat', 'kovani');
-    r.click('cm-fn-hacky');
+    r.click('cm-place-hacky');
     r.over(r.bok().id, 'left', 300, 1200);
     r.press();
     const f = () => must(r.c().fittings?.[0]);

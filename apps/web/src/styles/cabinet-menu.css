@@ -91,6 +91,53 @@
 }
 
 /* Přepínač: vybraná volba je bílá na šedém podkladu. */
+/* Rychlá lišta pod názvem; prázdná nezabírá místo. */
+.cm-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0 1.1rem 0.6rem;
+}
+.cm-lista:empty {
+  display: none;
+}
+.cm-lista > .cp-ask {
+  flex: 1 0 100%;
+}
+.cm-lista > .cab-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+}
+.panel.cab-editor-props.cab-r7-panel .cm .cm-lista .cab-palette select {
+  width: 8rem;
+  height: 2.4rem;
+  min-height: 0;
+  margin: 0;
+  padding-block: 0;
+  font-size: var(--fs-xs);
+}
+.cab-r7-panel .cm-lista .cab-swatch {
+  width: 2rem;
+  height: 2rem;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+.cab-r7-panel .cm-rychle {
+  height: 2.4rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  font-size: var(--fs-xs);
+}
+.cab-r7-panel .cm-rychle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .cm-seg {
   display: grid;
   grid-auto-flow: column;

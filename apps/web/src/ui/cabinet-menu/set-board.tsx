@@ -14,8 +14,7 @@ import {
 import { pickBoard, pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { menuOf, openMenuPage } from '../../session/cabinet-menu.ts';
 import { OverlayPick } from '../cabinet/OverlayPick.tsx';
-import { PaletteBar } from '../cabinet-editor/PaletteBar.tsx';
-import { More, Num } from '../cabinet-panel/fields.tsx';
+import { Num } from '../cabinet-panel/fields.tsx';
 import { plural } from '../cabinet-panel/summary.ts';
 import { MaterialRow } from '../item-place/MaterialRow.tsx';
 import { Back } from './AddTab.tsx';
@@ -151,9 +150,6 @@ function Look({ x: { s, c }, b }: OnBoard) {
           </Act>
         </div>
       )}
-      <More label="Dekory z knihovny" testid="cm-board-palette">
-        <PaletteBar s={s} c={c} />
-      </More>
     </Section>
   );
 }

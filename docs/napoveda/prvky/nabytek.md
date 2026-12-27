@@ -163,7 +163,7 @@ Tyč jde vybrat klikem v čele, řezu i půdorysu (opakovaný klik projde část
 odebere, Ctrl+Z vrátí.
 
 **Dekor** (bílá, šedá, antracit, černá, buk, dub, ořech – zjednodušeně jedna barva, hned i ve 3D) dáš celé skříni v
-*Nastavit › Materiály*, klikáním na dílce nástrojem *Obarvit klikáním*, nebo vybranému dílci v *Dekory z knihovny*, kde
+*Nastavit › Materiály*, klikáním na dílce nástrojem *Obarvit klikáním*, nebo vybranému dílci ve vzorcích pod názvem, kde
 zvolíš, na co platí: *Výběr*, *Čela*, *Role* nebo *Skříň*. Dekor role nebo
 skříně zruší vlastní dekor jejích dílců; zrcadlo a sklo nechá *Skříň* beze změny. Materiál se do projektu načte z knihovny sám.
 

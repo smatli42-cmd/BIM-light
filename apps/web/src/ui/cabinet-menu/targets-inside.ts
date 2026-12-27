@@ -1,11 +1,11 @@
 // Cíle skupiny Vnitřek a desek k příčce: příčky, police a tyče klik hned přidá (targets-step.ts), ostatní obrázky a volba
 // Umístit myší zapnou nástroj; náhled a vložení řeší cabinet-editor/inside-tool.ts příkazem cabinet.addInside.
-import { nodeAt, spacesOf, type InsideKind } from '@bim-light/core';
+import { nodeAt, spacesOf, type Cabinet, type GridPath, type InsideKind } from '@bim-light/core';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { insideToolOf, setInsideTool } from '../../session/cabinet-inside-tool.ts';
 import { pickKindOf } from '../../session/cabinet-menu.ts';
 import { selectEditorTool } from '../../session/cabinet-tools.ts';
-import { merge } from '../cabinet-editor/editor-actions.ts';
+import { each, merge } from '../cabinet-editor/editor-actions.ts';
 import { doubleBars } from '../cabinet-editor/shelf-actions.ts';
 import { pickedBoard } from './ctx.ts';
 import { step } from './targets-step.ts';
@@ -27,12 +27,18 @@ function tool(kind: InsideKind | 'join'): Target {
   };
 }
 
-/** Leží vybraná přihrádka v dělení jen čelem (bez desky)? Takové dělení nemá přepážku ke kliknutí. */
-function frontSplit({ c }: Ctx): boolean {
-  const [path, more] = pickedSpacesOf(c.id);
-  if (!path?.length || more) return false;
-  const up = nodeAt(spacesOf(c), path.slice(0, -1));
-  return up.kind === 'split' && up.bar === 0;
+/** Je vybraná přihrádka nebo dělení, které jde sloučit? Bez výběru se klikne na jednu přepážku. */
+const pickedSplit = ({ c }: Ctx) =>
+  pickedSpacesOf(c.id).some((p) => p.length > 0 || nodeAt(spacesOf(c), p).kind === 'split');
+
+/** Řady, ve kterých vybrané přihrádky leží; dvě přihrádky téže řady ji srovnají jednou. */
+function rowsAt(c: Cabinet): readonly GridPath[] {
+  const picked = pickedSpacesOf(c.id);
+  const row = (p: GridPath) => p.slice(0, -1).join();
+  const rows = picked.filter(
+    (p, i) => picked.findIndex((q) => row(q) === row(p) && !!q.length === !!p.length) === i,
+  );
+  return rows.length ? rows : [[]];
 }
 
 const join = tool('join');
@@ -55,9 +61,11 @@ export const INSIDE_TARGETS: Targets = {
   srovnat: {
     can: corpus,
     run: ({ s, c }) =>
-      s.run('cabinet.equalizeSpaces', { cabinetId: c.id, path: [...(pickedSpacesOf(c.id)[0] ?? [])] }),
+      each(s, 'Srovnat na stejné', rowsAt(c), (path) =>
+        s.run('cabinet.equalizeSpaces', { cabinetId: c.id, path: [...path] }),
+      ),
   },
-  sloucit: { ...join, run: (x) => (frontSplit(x) ? merge(x.s, x.c) : join.run(x)) },
+  sloucit: { ...join, run: (x) => (pickedSplit(x) ? merge(x.s, x.c) : join.run(x)) },
   zdvojit: {
     ...tool('double'),
     // Vybraná příčka nebo pevná police se zdvojí hned, jinak se na ni klikne.

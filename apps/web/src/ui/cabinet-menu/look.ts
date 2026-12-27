@@ -3,6 +3,7 @@
 import {
   assemblyMembers,
   assemblyOfMember,
+  BAR_LENGTHS,
   customHandleTemplateId,
   frontFields,
   handleInfo,
@@ -98,6 +99,20 @@ export function applyLook(l: Look, label: string, patch: Readonly<Record<string,
   if (l.at.length > 1) l.s.editor.squash(mark, label);
   l.s.changed();
   return done.some(Boolean);
+}
+
+/** Rozteč madla společná všem čelům v rozsahu; undefined = madlo nemají nebo se liší. */
+export function barLength(l: Look): number | undefined {
+  if (common(l, (f) => handleKey(l, f)) !== 'bar') return undefined;
+  return common(l, (f) => (f.cell.handle && handleInfo(l.s.model, f.cell.handle)?.size) || undefined);
+}
+
+/** Druh úchytky jedním klikem; další klik na madlo = další rozteč z řady (pokyn uživatele 2026-12-27). */
+export function setHandle(l: Look, key: string): boolean {
+  const now = key === 'bar' ? barLength(l) : undefined;
+  if (now === undefined) return applyLook(l, 'Úchytka', { handle: handleParam(key) });
+  const next = BAR_LENGTHS.find((v) => v > now) ?? BAR_LENGTHS[0];
+  return applyLook(l, 'Rozteč madla', { handle: handleParam('bar', next) });
 }
 
 /** Ubere úchytku čelům v rozsahu (Ctrl nebo Shift + klik na druh úchytky); bez úchytek to řekne. */

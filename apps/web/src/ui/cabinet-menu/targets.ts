@@ -26,6 +26,8 @@ export interface Target {
   readonly count?: (x: Ctx) => number;
   /** Umístit myší na přesné místo (nástroj s náhledem). */
   readonly place?: (x: Ctx) => void;
+  /** Má Umístit myší u dnešního výběru smysl? Chybí = ano. */
+  readonly canPlace?: (x: Ctx) => boolean;
   /** Přidává se dovnitř skříně: kresba se ukáže bez dvířek. */
   readonly inside?: boolean;
   /** Dá se na dnešní výběr a druh kusu použít? Chybí = ano. */

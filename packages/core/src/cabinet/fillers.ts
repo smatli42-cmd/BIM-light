@@ -71,8 +71,12 @@ function topGap(model: Model, c: Cabinet): number | null {
   });
   const ceiling = room ? roomHeight(model, room) : (model.storeys[c.storeyId]?.height ?? 0);
   const d = Math.round(ceiling - c.elevation - k.height);
-  return d > 0 && d <= MAX_FILLER ? d : null;
+  return d >= 0 && d <= MAX_FILLER ? d : null;
 }
+
+/** Mezera, kterou má lišta na straně zakrýt (mm); 0 = skříň u souseda stojí těsně, null = soused do 300 mm není. */
+export const fillerGap = (model: Model, c: Cabinet, side: FillerSide): number | null =>
+  side === 'top' ? topGap(model, c) : sideGap(model, c, side);
 
 /** Dolištování dotažené ke stěně / skříni a stropu; strany bez nalezené mezery zůstanou, jak jsou. */
 export function fittedFillers(
@@ -82,7 +86,7 @@ export function fittedFillers(
 ): CabinetFillers {
   const out: { -readonly [K in FillerSide]?: number } = { ...c.corpus?.fillers };
   for (const s of sides) {
-    const d = s === 'top' ? topGap(model, c) : sideGap(model, c, s);
+    const d = fillerGap(model, c, s);
     if (d !== null) out[s] = d;
   }
   return out;

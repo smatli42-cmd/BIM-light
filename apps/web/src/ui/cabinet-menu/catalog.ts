@@ -195,6 +195,8 @@ export interface Offer {
   readonly title: string;
   readonly fns: readonly FnId[];
   readonly groups: readonly GroupId[];
+  /** Druhá mřížka funkcí hned pod první: nadpis a funkce. */
+  readonly more?: readonly [title: string, fns: readonly FnId[]];
 }
 const o = (title: string, fns: readonly FnId[], groups: readonly GroupId[] = []): Offer => ({
   title,
@@ -204,11 +206,15 @@ const o = (title: string, fns: readonly FnId[], groups: readonly GroupId[] = [])
 const ON_BOARD = ['calouneni', 'kovani', 'grafika', 'aidily'] as const;
 
 export const OFFERS: Readonly<Record<PickKind, Offer>> = {
-  prihradka: o(
-    'Do přihrádky',
-    ['pricka', 'policeP', 'policeN', 'policeCast', 'policeV', 'vice', 'tyc', 'tyc2', 'tycV'],
-    ['cela', 'vzhled', 'uchytky', 'vestavby', 'kovani'],
-  ),
+  prihradka: {
+    ...o(
+      'Do přihrádky',
+      ['pricka', 'policeP', 'policeN', 'policeCast', 'policeV', 'vice', 'tyc', 'tyc2', 'tycV'],
+      ['cela', 'vzhled', 'uchytky', 'vestavby', 'kovani'],
+    ),
+    // Druhy čel bez otevírání skupiny (pokyn uživatele 2026-12-27).
+    more: ['Čelo přihrádky', ['dvL', 'dvP', 'dvPar', 'zasuvky', 'vypln', 'otevrena']],
+  },
   pricka: o(
     'K příčce',
     [

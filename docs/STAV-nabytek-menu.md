@@ -234,6 +234,31 @@ paleta `ShortcutPalette.tsx`. Ukázka `?ukazka=rychle-skladani`, e2e `nabytek-ry
 - **RS-7** Zrušená pevná police nebo spára v čele sečte police, zásuvky a tyče obou přihrádek. Ubraný sloupec odnese svůj obsah.
 - **RS-6** V úzké paletě je − jen u naposled použité ikony. Po vložení dovnitř se kresba ukáže bez dvířek.
 
+## Návrat zkratek skříně (pokyn uživatele 27. 12. 2026: „staré by neměly mizet“)
+
+Co zmizelo s `0206daf8e`. Testy `navrat-skrin.test.tsx`, e2e `nabytek-navrat-skrin`. Formát beze změny.
+
+| Věc | Před návratem | Teď: klik | Další klik, klávesy |
+| --- | --- | --- | --- |
+| Druh čela bez výběru | otevřel stránku, první přihrádka | celá skříň, 1 krok Zpět | zásuvky +1, Ctrl / Shift ubere |
+| Sloučit s výběrem | nástroj, klik na přepážku | celé dělení hned, i víc výběrů | bez výběru nástroj |
+| Srovnat s výběrem | jen první vybraná | všechny vybrané řady | – |
+| Lišta vlevo, vpravo, nahoře | vždy 50 mm | podle mezery, hláška; bez souseda 50 mm | odebere |
+| Dekor dílce | Nastavit › rozbalit › vzorek | vzorek pod názvem | – |
+| Háčky, lišta, zrcadlo, polička na desce | do ruky | hned; do ruky zaměřovačem | další řada háčků pod první |
+| Zámek, Obnovit kóty | Nastavit, dole | rychlá lišta | zámek odemkne |
+| Madlo | stránka Úchytky, řada roztečí | rychlá lišta i obrázek | další rozteč, Ctrl / Shift ubere |
+| Druhy čel u přihrádky | skupina Čela | rovnou v nabídce | – |
+| Změnit slovy s výběrem | jen bez výběru | rychlá lišta, AI ví, co je vybrané | zavře |
+
+- **NS-1** Krokovač „Přihrádek vedle sebe“ je týž úkon jako Příčka s počtem a −; ta navíc nezahodí různý obsah.
+- **NS-2** Čela si už sama přihrádku nevybírají (mění bod 7 níže); Vestavby ano.
+- **NS-3** Doplněk jde dovnitř kusu na střed délky: háčky a lišta ve třech čtvrtinách výšky, zrcadlo uprostřed, polička
+  300 mm pod horní hranou. Stranu změní *Nastavit*.
+- **NS-4** Stojí-li skříň u souseda bez mezery, lišta se nevloží a program to řekne.
+- **NS-5** Souhrny hodnot u skupin nejsou: dlaždice schválené makety mají jen název.
+- **NS-6** Rozdělit jen dvířka bez výběru dál chce vybrat čelo (spára ve všech čelech by byla spíš omyl).
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Police sedne na výšku kliknutí** (střed desky), ostatní ručně umístěné zůstanou stát. Rovnoměrně je rozmístí

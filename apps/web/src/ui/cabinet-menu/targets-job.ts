@@ -1,7 +1,15 @@
 // Cíle „klik rovnou na desku“ (docs/maketa-menu-nabytku.md 3.4–3.6, etapa 3): čalounění celé desky, doplňky, výřez,
 // podpěra. Bez výběru dlaždice vezme úkon do ruky a desku ukáže klik; na vybranou desku se to, co nemá co mířit
-// (vzor, konzole, trny), dá hned a zbytek čeká na místo. Vždycky tentýž příkaz (planBoardJob).
-import { tableTop, type Board, type BoardJob, type Cabinet } from '@bim-light/core';
+// (vzor, konzole, trny), dá hned, háčky, lišta, zrcadlo a polička na
+// rozumné místo (pokyn uživatele 2026-12-27) a zbytek čeká na místo. Vždycky tentýž příkaz (planBoardJob).
+import {
+  planOnBoard,
+  tableTop,
+  type Board,
+  type BoardJob,
+  type Cabinet,
+  type JobPlan,
+} from '@bim-light/core';
 import { runBoardJob } from '../../interaction/board-placer.ts';
 import { accessoryJob, cutoutJob, rowJob, softJob, supportJob } from '../../session/board-job-draft.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
@@ -32,7 +40,7 @@ export function jobFits(j: BoardJob, b: Board): boolean {
 }
 
 /** Příkaz úkonu, který na desce nemá co mířit; null = místo ukáže klik. */
-function atOnce(c: Cabinet, b: Board, j: BoardJob) {
+function noAim(c: Cabinet, b: Board, j: BoardJob) {
   const at = { cabinetId: c.id, host: b.id };
   if (j.kind === 'soft') {
     const { template, materials, thickness, inset } = j;
@@ -45,6 +53,18 @@ function atOnce(c: Cabinet, b: Board, j: BoardJob) {
   return { ...at, kind: j.fitting, ...(j.template && { part: { template: j.template } }) };
 }
 
+/** Věc, která jde na vybranou desku hned; `place` ji nechá umístit myší. */
+const HUNG: ReadonlySet<string> = new Set(['hook', 'hangerRail', 'mirror', 'shelf']);
+const hung = (j: BoardJob) =>
+  HUNG.has(j.kind === 'fitting' ? j.fitting : j.kind === 'accessory' ? j.accessory : '');
+
+/** Co klik na dlaždici udělá s vybranou deskou; null = úkon jde do ruky. */
+function atOnce(s: Session, c: Cabinet, b: Board, j: BoardJob): Pick<JobPlan, 'command' | 'problem'> | null {
+  if (hung(j)) return planOnBoard(s.model, c, b, j);
+  const params = noAim(c, b, j);
+  return params && { command: { name: 'cabinet.addFitting', params }, problem: null };
+}
+
 interface JobTile {
   readonly tile: string;
   readonly name: string;
@@ -52,30 +72,32 @@ interface JobTile {
 }
 
 /** Dlaždice úkonu; použije ji i vlastní vzor a vlastní konzole z projektu. */
-export const jobTarget = ({ tile, name, job }: JobTile): Target => ({
-  can: (x) => {
-    const b = boardOf(x);
-    return !b || jobFits(job(x.s), b);
-  },
-  on: ({ c }) => placeToolOf(c.id)?.tile === tile,
-  run: (x) => {
+export const jobTarget = ({ tile, name, job }: JobTile): Target => {
+  /** Úkon do ruky. Podpěra se umísťuje v pohledu zepředu; ostatní na vybrané desce rozvinuté čelem. */
+  const hold = (x: Ctx) => {
     const { s, c } = x;
     const [b, j] = [boardOf(x), job(s)];
-    const params = b && atOnce(c, b, j);
-    if (b && params)
-      runBoardJob(s, c.id, j, { boardId: b.id, command: { name: 'cabinet.addFitting', params } });
-    // Podpěra se umísťuje v pohledu zepředu; ostatní na vybrané desce rozvinuté čelem.
-    else
-      take(s, c, {
-        tile,
-        template: '',
-        name,
-        params: {},
-        job: j,
-        face: b && j.kind !== 'support' ? faceOfBoard(c, b) : null,
-      });
-  },
-});
+    const face = b && j.kind !== 'support' ? faceOfBoard(c, b) : null;
+    take(s, c, { tile, template: '', name, params: {}, job: j, face });
+  };
+  return {
+    can: (x) => {
+      const b = boardOf(x);
+      return !b || jobFits(job(x.s), b);
+    },
+    on: ({ c }) => placeToolOf(c.id)?.tile === tile,
+    run: (x) => {
+      const { s, c } = x;
+      const [b, j] = [boardOf(x), job(s)];
+      const plan = b && atOnce(s, c, b, j);
+      if (!b || !plan) return hold(x);
+      if (plan.problem) return s.toast(plan.problem, 'bad');
+      runBoardJob(s, c.id, j, { boardId: b.id, command: plan.command });
+    },
+    place: hold,
+    canPlace: (x) => !!boardOf(x) && hung(job(x.s)),
+  };
+};
 
 const fn = (tile: FnId, job: JobTile['job']): Target =>
   jobTarget({ tile, name: FN[tile].name.replace(/\u00ad/g, ''), job });

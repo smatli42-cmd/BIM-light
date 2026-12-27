@@ -102,7 +102,7 @@ test(`${T} 3.6: vybraný bok, háčky na zvolenou stranu s mírami od hran; jsou
   await tap(page, 'cm-tab-pridat');
   await tap(page, 'cm-group-kovani');
   await shot(page, 'doplnky');
-  await tap(page, 'cm-fn-hacky');
+  await tap(page, 'cm-place-hacky');
   await expect(page.getByTestId('cab-face-stage')).toBeVisible();
   await page.getByTestId('cm-job-side').selectOption('right');
   const at = await onFace(page, 220, 1300);

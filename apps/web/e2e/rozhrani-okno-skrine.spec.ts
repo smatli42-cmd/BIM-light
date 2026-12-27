@@ -226,10 +226,9 @@ test(`${T}: vybranému dílci jde v panelu dát dekor (dřív lišta editoru)`, 
   await clickFront(page, 400, 1000);
   await expect(page.getByTestId('cm-crumb')).toBeVisible();
   await tool(page, 'cm-tab-nastavit');
-  await tool(page, 'cm-board-palette');
   const decors = () =>
     page.evaluate(() => JSON.stringify(Object.values(window.__bim!.model().cabinets)[0]!.boards));
   const before = await decors();
-  await page.getByTestId('cm-page').locator('.cab-swatch').first().click();
+  await page.getByTestId('cm-quick').locator('.cab-swatch').first().click();
   expect(await decors()).not.toBe(before);
 });

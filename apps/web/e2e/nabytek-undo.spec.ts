@@ -1,7 +1,7 @@
 // Připomínka uživatele 2026-12-11 (editor 1): „v editoru nefunguje tlačítko zpět, editor při jeho zmáčknutí
 // spadne“ – po Zpět zůstal výběr přihrádky, která už neexistuje. Zpět (tlačítko i Ctrl+Z) po každém druhu úpravy.
 import { expect, test } from './base.ts';
-import { addGroup, expand, openFlag, placeFn } from './nabytek-helpers.ts';
+import { addGroup, openFlag, placeFn } from './nabytek-helpers.ts';
 
 test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách, zásuvkách, šabloně a barvě – editor nespadne', async ({
   page,
@@ -42,7 +42,6 @@ test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách
       await page.waitForTimeout(600); // ne dvojklik
       await pick();
       await page.getByTestId('cm-tab-nastavit').click();
-      await expand(page, 'cm-board-palette');
       await page.locator('[data-testid^="tb-paint-ltd"]').first().click();
     },
   ];

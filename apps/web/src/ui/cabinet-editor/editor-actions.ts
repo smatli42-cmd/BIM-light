@@ -64,7 +64,7 @@ export function setContent(s: Session, c: Cabinet, patch: Record<string, unknown
 export type PaintMode = 'auto' | 'fronts' | 'role' | 'cabinet';
 
 /** Výběr je dílec, ne tyč, kování nebo nožka. */
-const isBoardId = (id: string) =>
+export const isBoardId = (id: string) =>
   !isRailId(id) && !isFittingId(id) && !isLegId(id) && !itemKindOf(id) && !isPartPick(id);
 
 /** Dekor z palety podle režimu; role = role prvního vybraného dílce (bez dílce jen hláška). */

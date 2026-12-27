@@ -1,6 +1,7 @@
 // Cíle Soklu a noh, Lišt a šikminy a tvarů po dráze: klik na obrázek spodek nebo lištu hned změní, modrý rámeček ukáže, co
 // skříň má. Míry jsou pod dlaždicemi na téže stránce.
 import {
+  fillerGap,
   FILLER_SIDES,
   LEG_HEIGHT,
   slopeFromRoof,
@@ -64,14 +65,32 @@ const isLow = (c: Cabinet, p: { path: readonly { z: number }[] }) =>
   (p.path[0]?.z ?? 0) < (c.corpus?.height ?? 0) / 2;
 
 const FILLER = 50;
-/** Lišta na straně: zapne šířku k sousedovi nebo 50 mm, podruhé ji odebere. */
+const SIDE_NAMES = { left: 'vlevo', right: 'vpravo', top: 'nahoře' } as const;
+
+/** Vloží lištu podle skutečné mezery k sousedovi, stěně nebo stropu (do 300 mm); bez souseda 50 mm. */
+function addFiller({ s, c }: Ctx, side: 'left' | 'right' | 'top') {
+  const gap = fillerGap(s.model, c, side);
+  if (gap === 0)
+    return s.toast(`Dolištování ${SIDE_NAMES[side]}: skříň tam stojí bez mezery, lišta není potřeba.`);
+  const p = { cabinetId: c.id };
+  const r = gap
+    ? s.run('cabinet.fitFillers', { ...p, sides: [side] })
+    : s.run('cabinet.setCorpus', { ...p, fillers: { [side]: FILLER } });
+  if (r.ok)
+    s.toast(
+      gap
+        ? `Dolištování ${SIDE_NAMES[side]}: ${gap} mm podle mezery.`
+        : `Dolištování ${SIDE_NAMES[side]}: soused do 300 mm není, lišta má ${FILLER} mm.`,
+    );
+}
+
+/** Lišta na straně: vloží ji podle mezery, podruhé ji odebere. */
 const filler = (side: 'left' | 'right' | 'top'): Target => ({
   can: ({ c }) => !!c.corpus,
   on: ({ c }) => !!c.corpus?.fillers?.[side],
   run: (x) => {
-    const { s, c } = x;
-    const width = c.corpus?.fillers?.[side] ? 0 : FILLER;
-    s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [side]: width } });
+    if (x.c.corpus?.fillers?.[side]) dropFiller(x, [side]);
+    else addFiller(x, side);
     show(x, 'listy');
   },
   less: (x) => dropFiller(x, [side]),

@@ -85,10 +85,17 @@ export function frontsAt(c: Cabinet, strict = false): readonly FrontAt[] | null 
   return over.length ? over : null;
 }
 
+/** Všechna pole čel skříně, když není nic vybrané; vybraný bok nebo příčka čelo nemá = null. */
+export function allFronts(c: Cabinet): readonly FrontAt[] | null {
+  if (!c.corpus || pickedBoardsOf(c.id).length || pickedSpacesOf(c.id).length) return null;
+  if (c.fronts && !c.sliding) return frontFields(c).map((f) => ({ path: f.path, fronts: true }));
+  return leavesOf(c).map((l) => ({ path: l.path, fronts: false }));
+}
+
 /** Pole, která dostanou zvolené čelo, až posuvné dveře zmizí (u nezávislých čel jejich vlastní mřížka). */
 export function frontsWithoutSliding(c: Cabinet): readonly FrontAt[] | null {
   const { sliding: _sl, ...bare } = c;
-  return frontsAt(bare);
+  return frontsAt(bare) ?? allFronts(bare);
 }
 
 export function menuCtx(s: Session, c: Cabinet, wide: boolean, onParts: () => void): MenuCtx {

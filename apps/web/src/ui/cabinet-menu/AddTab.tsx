@@ -41,6 +41,7 @@ function Offers({ x }: { x: MenuCtx }) {
   return (
     <>
       {any ? <Fns x={x} title={o.title} ids={o.fns} /> : <Note>K tomuhle dílu se nic nepřipojuje.</Note>}
+      {o.more && <Fns x={x} title={o.more[0]} ids={o.more[1]} />}
       {groups.length > 0 && (
         <Section title="Další na stejné místo">
           <Grid>

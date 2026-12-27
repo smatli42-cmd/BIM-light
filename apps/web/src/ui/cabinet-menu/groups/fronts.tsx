@@ -6,9 +6,10 @@ import { SpacePicker, useLeaf } from '../../cabinet-panel/groups-fronts.tsx';
 import { leavesOf } from '../../cabinet-panel/summary.ts';
 import { openMenuPage } from '../../../session/cabinet-menu.ts';
 import { GROUPS } from '../catalog.ts';
-import type { MenuCtx } from '../ctx.ts';
+import { allFronts, frontsAt, type MenuCtx } from '../ctx.ts';
 import { cabinetLook } from '../look.ts';
 import { Fns, Note } from '../parts.tsx';
+import { PICK_FRONT } from '../targets-fronts.ts';
 import { DrawerFields, oneFront, OwnFront, SplitFront } from './front-fields.tsx';
 import { HandleBody } from './handles.tsx';
 import { LookBody } from './look.tsx';
@@ -30,7 +31,11 @@ export function FrontPage({ x }: { x: MenuCtx }) {
       <Note>
         {one
           ? 'Platí pro modře vyznačené pole. Jiné vyberete klikem do kresby.'
-          : 'Klikněte v kresbě na přihrádku nebo na čelo, které má změna dostat.'}
+          : allFronts(x.c)
+            ? 'Platí pro celou skříň. Klikem do kresby vyberete jednu přihrádku nebo čelo.'
+            : frontsAt(x.c)
+              ? 'Platí pro všechna vybraná pole.'
+              : PICK_FRONT}
       </Note>
     </>
   );

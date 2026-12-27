@@ -1,5 +1,5 @@
-// Cíle čel, vzhledu, úchytek a vestavěných spotřebičů. Čela působí na vybranou přihrádku nebo vybrané čelo (bez výběru se
-// otevře stránka, která první přihrádku vybere), vzhled a úchytky na rozsah „Použít na“ (look.ts).
+// Cíle čel, vzhledu, úchytek a vestavěných spotřebičů. Čela působí na vybranou přihrádku nebo vybrané čelo, bez výběru na
+// celou skříň (pokyn uživatele 2026-12-27), vzhled a úchytky na rozsah „Použít na“ (look.ts).
 import {
   drawerCount,
   frontFieldAt,
@@ -14,25 +14,32 @@ import {
 import { openMenuPage } from '../../session/cabinet-menu.ts';
 import { each } from '../cabinet-editor/editor-actions.ts';
 import type { PageId } from './catalog.ts';
-import { frontsAt, frontsWithoutSliding, spacesAt, type FrontAt } from './ctx.ts';
+import { allFronts, frontsAt, frontsWithoutSliding, spacesAt, type FrontAt } from './ctx.ts';
 import { keepFrontPick } from './front-pick.ts';
 import { independent } from './fronts-own.ts';
-import { applyLook, cabinetLook, common, dropHandles, handleKey, handleParam } from './look.ts';
+import { applyLook, cabinetLook, common, dropHandles, handleKey, setHandle } from './look.ts';
 import { openGroup } from './open.ts';
 import { stepFront } from './targets-step.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
 
+export const PICK_FRONT = 'Klikněte v kresbě na přihrádku nebo na čelo, které má změna dostat.';
 const corpus = ({ c }: Ctx) => !!c.corpus;
 
 /** Obsah polí ve výběru. */
 export const cellsAt = ({ c }: Ctx): FrontCell[] =>
-  (frontsAt(c) ?? []).flatMap((at) => frontFieldAt(c, at.path, at.fronts)?.cell ?? []);
+  (frontsAt(c) ?? allFronts(c) ?? []).flatMap((at) => frontFieldAt(c, at.path, at.fronts)?.cell ?? []);
 const every = (x: Ctx, test: (cell: FrontCell) => boolean) => {
   const cells = cellsAt(x);
   return cells.length > 0 && cells.every(test);
 };
 
-/** Změna vybraných polí čel jako jeden krok Zpět; bez výběru stránka skupiny. `swap` = druh, který posuvné dveře sundá. */
+/** Vybraný je dílec, který čelo nemá. */
+export function noFront({ s, c }: Ctx) {
+  openGroup(s, c, 'cela');
+  s.toast(PICK_FRONT);
+}
+
+/** Změna vybraných polí čel jako jeden krok Zpět; bez výběru celá skříň. `swap` = druh, který posuvné dveře sundá. */
 const onFront = (
   label: string,
   run: (x: Ctx, at: FrontAt) => void,
@@ -42,8 +49,8 @@ const onFront = (
   can: corpus,
   ...(test && { on: (x: Ctx) => every(x, test) }),
   run: (x) => {
-    const at = swap ? frontsWithoutSliding(x.c) : frontsAt(x.c);
-    if (!at) return openGroup(x.s, x.c, 'cela');
+    const at = swap ? frontsWithoutSliding(x.c) : (frontsAt(x.c) ?? allFronts(x.c));
+    if (!at?.length) return noFront(x);
     const keep = keepFrontPick(x);
     each(
       x.s,
@@ -136,10 +143,12 @@ const overlay = (v: DoorOverlay) =>
     (x) => common(cabinetLook(x), (f) => f.cell.overlay ?? 'full') === v,
   );
 const handle = (kind: CabinetHandleKind | 'none'): Target => ({
-  ...look('Úchytka', { handle: handleParam(kind) }, (x) => {
+  can: corpus,
+  on: (x) => {
     const l = cabinetLook(x);
     return common(l, (f) => handleKey(l, f)) === kind;
-  }),
+  },
+  run: (x) => void setHandle(cabinetLook(x), kind),
   less: (x) => void dropHandles(cabinetLook(x)),
 });
 
@@ -199,7 +208,7 @@ export const FRONT_TARGETS: Targets = {
   vypln: front({ front: 'filler' }, (q) => q.front === 'filler'),
   otevrena: front({ front: 'none' }, (q) => q.front === 'none'),
   integr: front({ front: 'integrated' }, (q) => q.front === 'integrated'),
-  jenDv: stepFront(splitFront('rows')),
+  jenDv: stepFront(splitFront('rows'), noFront),
   nezavis: { can: corpus, on: ({ c }) => !!c.fronts, run: ({ s, c }) => independent(s, c, !c.fronts) },
   posuvne: page('posuvne', ({ c }) => !!c.sliding),
   st_hladke: style(null),

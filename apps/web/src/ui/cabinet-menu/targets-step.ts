@@ -17,7 +17,6 @@ import { menuOf, openMenuPage } from '../../session/cabinet-menu.ts';
 import { selectEditorTool } from '../../session/cabinet-tools.ts';
 import { each } from '../cabinet-editor/editor-actions.ts';
 import { frontsAt } from './ctx.ts';
-import { openGroup } from './open.ts';
 import type { Ctx, Target } from './targets.ts';
 
 /** Vybraný je bok, záda nebo jiný dílec, který k žádné přihrádce nepatří. */
@@ -77,7 +76,7 @@ const oneFace = (c: Cabinet) => {
 };
 
 /** Rozdělit jen dvířka: čelo vybrané přihrádky po jedné spáře; čela nezávislá na přihrádkách mají vlastní mřížku. */
-export function stepFront(split: Target): Target {
+export function stepFront(split: Target, none: (x: Ctx) => void): Target {
   const free = ({ c }: Ctx) => {
     const board = c.boards.find((b) => b.id === pickedBoardsOf(c.id)[0]);
     return (board && frontCellRef(board)?.grid === 'fronts') || (!!c.fronts && !c.sliding);
@@ -86,9 +85,9 @@ export function stepFront(split: Target): Target {
     const { s, c } = x;
     if (!free(x)) {
       const any = pickedSpacesOf(c.id).length || pickedBoardsOf(c.id).length;
-      return any || oneFace(c) ? go(x, 'frontSplit', remove) : openGroup(s, c, 'cela');
+      return any || oneFace(c) ? go(x, 'frontSplit', remove) : none(x);
     }
-    if (!remove) return split.run(x);
+    if (!remove) return frontsAt(c) ? split.run(x) : none(x);
     const at = frontsAt(c)?.filter((f) => f.path.length);
     if (!at?.length) return s.toast('Čelo není rozdělené, není co ubrat.');
     each(

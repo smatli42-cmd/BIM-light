@@ -1,5 +1,5 @@
-// Otevření skupiny v panelu: skupiny, které nastavují jednu přihrádku, bez výběru vyberou první, aby modrá v kresbě
-// byla ta, na kterou pole působí.
+// Otevření skupiny v panelu: Vestavby bez výběru vyberou první přihrádku, aby modrá v kresbě byla ta, na
+// kterou pole působí. Čela bez výběru platí pro celou skříň.
 import type { Cabinet } from '@bim-light/core';
 import { pickedBoardsOf, pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { dropAutoPick, openMenuPage, openPageWithSpace } from '../../session/cabinet-menu.ts';
@@ -8,7 +8,7 @@ import type { Session } from '../../session/session.ts';
 import { leavesOf } from '../cabinet-panel/summary.ts';
 import type { GroupId } from './catalog.ts';
 
-const PER_SPACE: ReadonlySet<GroupId> = new Set(['cela', 'vestavby']);
+const PER_SPACE: ReadonlySet<GroupId> = new Set(['vestavby']);
 
 /** Stránka zadání nového dílu pro AI s předvybraným účelem. */
 export function aiPart({ s, c }: { s: Session; c: Cabinet }, use: PartUse) {
