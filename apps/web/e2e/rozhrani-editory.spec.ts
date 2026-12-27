@@ -43,8 +43,8 @@ test(`${T}: panel skříně vlevo – skupiny s obrázky, jedna otevřená, rozm
   await expect(page.getByTestId('cm-back')).toContainText('Čela');
   await expect(page.getByTestId('cm-group-vnitrek')).toHaveCount(0);
   await fits();
-  // Čela vybrala přihrádku; celý kus se vrátí křížkem.
-  await page.getByTestId('cm-unpick').click();
+  // Čela bez výběru platí pro celou skříň, nic se nevybere.
+  await expect(page.getByTestId('cm-unpick')).toHaveCount(0);
   await page.getByTestId('cm-tab-nastavit').click();
   for (const [k, v] of [
     ['width', '1800'],

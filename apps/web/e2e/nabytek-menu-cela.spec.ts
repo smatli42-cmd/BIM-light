@@ -111,7 +111,7 @@ test(`${T}: tyč s řezy profilů, viditelné nožky, výkres na list`, async ({
   await tap(page, 'cm-back', 'cm-group-cela', 'cm-fn-posuvne');
   await shot(page, 'posuvne');
 
-  await tap(page, 'cm-unpick', 'cm-tab-nastavit');
+  await tap(page, 'cm-tab-nastavit');
   await shot(page, 'nastavit');
   await tap(page, 'cm-set-materialy');
   await shot(page, 'materialy');

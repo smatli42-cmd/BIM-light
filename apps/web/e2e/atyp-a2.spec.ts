@@ -71,6 +71,9 @@ test('navrh-atyp-nabytek-2 A2 příklady 4, 6: vybraná dvířka – pant, hlá�
   await expect(own).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('front-problems')).toContainText('pant na příčce chybí');
   const p = await frontPoint(page, 520, 1800);
+  // První klik přihrádka, druhý její dvířka.
+  await page.mouse.click(p.x, p.y);
+  await expect(page.getByTestId('cm-title')).toContainText('Přihrádka');
   await page.mouse.click(p.x, p.y);
   await expect(page.getByTestId('cm-title')).toHaveText('Dvířka');
   await page.getByTestId('cm-page').getByTestId('cm-fn-dvP').click();

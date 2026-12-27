@@ -6,6 +6,7 @@ import {
   handleInfo,
   laidSpaces,
   MAX_FILLER,
+  type Board,
   type Cabinet,
   type Id,
 } from '@bim-light/core';
@@ -221,7 +222,7 @@ describe(`${N} 5, 6: vybraný dílec`, () => {
     ['vesLista', 'hangerRail'],
   ])(`${N} 6: %s jde na vybraný bok hned; druhá řada se s první nekryje`, (fn, kind) => {
     const r = rig('bok');
-    const side = r.c().boards.find((b) => b.orientation === 'side' && !b.gen?.startsWith('bar'))!;
+    const side = r.c().boards.find((b) => b.orientation === 'side' && !b.gen?.startsWith('bar')) as Board;
     const own = () => (r.c().fittings ?? []).filter((f) => f.kind === kind);
     r.click(`cm-fn-${fn}`);
     expect(placeToolOf(r.id)).toBeNull();
@@ -243,7 +244,7 @@ describe(`${N} 5, 6: vybraný dílec`, () => {
     const n = r.c().boards.length;
     r.click(`cm-fn-${fn}`);
     expect(r.c().boards).toHaveLength(n + 1);
-    const b = r.c().boards.at(-1)!;
+    const b = r.c().boards.at(-1) as Board;
     expect(b.role).toBe(role);
     expect(inside(r.c(), b)).toBe(true);
     expect(b.z).toBeGreaterThan(0);
@@ -287,7 +288,7 @@ describe(`${N} 8, 9: rychlá lišta a nabídka přihrádky`, () => {
       seen.push(sizes[0]);
     }
     expect(new Set(seen).size).toBe(6);
-    expect(seen.slice(0, 6).sort((a, b) => a! - b!)).toEqual([96, 128, 160, 192, 256, 320]);
+    expect(seen.slice(0, 6).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual([96, 128, 160, 192, 256, 320]);
     r.click('cm-quick-bar', CTRL);
     expect(bars(r.c(), r)).toEqual([]);
     r.show('nic', 'pridat', 'uchytky');
