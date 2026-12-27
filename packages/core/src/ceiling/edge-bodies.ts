@@ -184,3 +184,22 @@ export function edgeLines({ run, profile }: ProfiledRun): {
     led: line(profile.led),
   };
 }
+
+/** Čára podhledu v půdorysu: z ní kreslí půdorys a za ni se podhled a jeho hrana vybírá. */
+export interface PlanLine {
+  readonly key: 'ceiling.edge' | 'ceiling.neck' | 'ceiling.led';
+  readonly role: string;
+  readonly points: readonly Vec2[];
+  readonly closed: boolean;
+}
+
+export function planLines(p: ProfiledRun): PlanLine[] {
+  const { closed, edge, neck, led } = edgeLines(p);
+  const line = (key: PlanLine['key'], role: string, points: readonly Vec2[] | null): PlanLine[] =>
+    points ? [{ key, role, points, closed }] : [];
+  return [
+    ...line('ceiling.edge', 'okraj podhledu', p.run.place === 'edge' ? edge : null),
+    ...line('ceiling.neck', 'rub kaslíku podhledu', neck),
+    ...line('ceiling.led', 'LED pásek podhledu', led),
+  ];
+}

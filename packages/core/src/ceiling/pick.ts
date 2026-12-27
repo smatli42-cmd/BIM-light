@@ -3,7 +3,8 @@
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { ceilingEdges, ceilingRuns, type EdgeRun } from './edges.ts';
+import { planLines, profiledRuns, type ProfiledRun } from './edge-bodies.ts';
+import { ceilingEdges, type EdgeRun } from './edges.ts';
 import { insidePolys, lerp, ringsOf, toSegment } from './segments.ts';
 import { solvedCeiling, solvedCeilings, type CeilingSolved } from './solve.ts';
 import { isSelectable } from '../view/selectable.ts';
@@ -22,11 +23,21 @@ export function ceilingEdgeLines(m: Model, id: Id): Vec2[][] {
 export const ceilingOutlines = (m: Model, id: Id): Vec2[][] =>
   (solvedCeiling(m, id)?.regions ?? []).flatMap((r) => ringsOf(r.polygons)).map((r) => [...r]);
 
-/** Podhledy, jejichž hrana leží u bodu (klik v půdorysu). */
+/** Vzdálenost bodu od nejbližší čáry, kterou úsek v půdorysu kreslí: okraj, rub kaslíku i LED pásek. */
+const toLines = (r: ProfiledRun, p: Vec2): number =>
+  Math.min(
+    ...planLines(r).flatMap(({ points, closed }) =>
+      (closed ? [...points, ...points.slice(0, 1)] : points)
+        .slice(1)
+        .map((q, i, l) => toSegment(p, [(i ? l[i - 1] : points[0]) as Vec2, q])),
+    ),
+  );
+
+/** Podhledy, jejichž čára leží u bodu (klik v půdorysu). */
 export const ceilingEdgesAt = (m: Model, view: View, p: Vec2, tolerance: number): Id[] =>
   solvedCeilings(m)
     .filter((s) => isSelectable(m, view, s.ceiling.id))
-    .filter((s) => ceilingEdges(m, s).some((e) => toSegment(p, [e.a, e.b]) <= tolerance))
+    .filter((s) => profiledRuns(m, s).some((r) => toLines(r, p) <= tolerance))
     .map((s) => s.ceiling.id);
 
 /** Bod uprostřed délky úseku. */
@@ -47,10 +58,13 @@ export const runLine = (r: EdgeRun): Vec2[] => [
   ...r.edges.map((e) => e.b),
 ];
 
-/** Úsek hrany nebo ukončení u stěny nejblíž bodu, nejdál `tolerance` mm; u kaslíku i kdekoli v jeho pruhu. */
+/** Úsek hrany nebo ukončení u stěny, jehož čára je nejblíž bodu, nejdál `tolerance` mm; u kaslíku i kdekoli v jeho pruhu. */
 export function runAt(m: Model, s: CeilingSolved, p: Vec2, tolerance: number): EdgeRun | null {
-  const near = ceilingRuns(m, s)
-    .map((run) => ({ run, d: Math.min(...run.edges.map((e) => toSegment(p, [e.a, e.b]))) }))
+  const near = profiledRuns(m, s)
+    .map((r) => ({
+      run: r.run,
+      d: Math.min(toLines(r, p), ...r.run.edges.map((e) => toSegment(p, [e.a, e.b]))),
+    }))
     .sort((a, b) => a.d - b.d);
   const inCove = insidePolys(p, s.plan) && !insidePolys(p, s.boards);
   const cove = inCove ? near.find((x) => x.run.wall && x.run.place === 'edge') : undefined;

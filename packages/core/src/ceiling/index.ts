@@ -3,6 +3,7 @@ export * from './library.ts';
 export * from './solve.ts';
 export * from './zones.ts';
 export * from './pick.ts';
+export { drawCeilings } from './draw-view.ts';
 export * from './check.ts';
 export * from './summary.ts';
 export * from './level-box.ts';

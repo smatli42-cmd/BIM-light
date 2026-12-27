@@ -36,12 +36,12 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   if (railing) return { kind: 'railing', id: railing };
   const stair = stairsAt(s.model, s.view, p.world)[0];
   if (stair) return { kind: 'stair', id: stair };
+  // Podhled nemá v půdorysu plochu: chytá se za čáry, které kreslí (okraj, rub kaslíku, LED), i nad nábytkem.
+  const ceiling = ceilingEdgesAt(s.model, s.view, p.world, s.viewport.px(4))[0];
+  if (ceiling) return { kind: 'ceiling', id: ceiling };
   // Nábytek a předměty stojí na desce – zkouší se před ní; co leží nahoře (umyvadlo v desce), má přednost.
   const piece = furnitureUnder(s.model, s.view, p.world, s.viewport.px(3))[0];
   if (piece) return piece;
-  // Podhled nemá v půdorysu plochu: chytá se jen za volný okraj vlastního obrysu.
-  const ceiling = ceilingEdgesAt(s.model, s.view, p.world, s.viewport.px(4))[0];
-  if (ceiling) return { kind: 'ceiling', id: ceiling };
   const hole = slabOpeningsAt(s.model, s.view, p.world, tol)[0];
   if (hole) return { kind: 'hole', id: hole };
   const slab = slabsAt(s.model, s.view, p.world, tol)[0];

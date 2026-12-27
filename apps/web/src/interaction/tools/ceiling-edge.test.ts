@@ -1,6 +1,14 @@
 // Hrany podhledu myší (návrh podhledů P4, maketa): klik na čáru otevře hranu, druhý klik jen její úsek, klik do
 // záclonového kaslíku stěnu; zaoblené tvary se kreslí i táhnou jako oblouky.
-import { buildSample, findSample, sequentialIds, solvedCeilings, type Vec2 } from '@bim-light/core';
+import {
+  buildSample,
+  drawCeilings,
+  findSample,
+  roomStampsAt,
+  sequentialIds,
+  solvedCeilings,
+  type Vec2,
+} from '@bim-light/core';
 import { describe, expect, it, vi } from 'vitest';
 import { setCeilingDefaults, showCeiling } from '../../session/ceiling-state.ts';
 import { openLevel } from '../../session/ceiling-level.ts';
@@ -34,7 +42,18 @@ function setup(sample = 'podhledy-hrany') {
   };
   const key = (k: string) => handleKey(s, { key: k, shift: false, ctrl: false, alt: false });
   const list = () => solvedCeilings(s.model).map((x) => x.ceiling);
-  return { s, click, drag, key, list };
+  const hover = (w: Vec2) => plan.controller.move(px(w));
+  return { s, click, hover, drag, key, list };
+}
+
+/** Středy čar, které podhledy v půdorysu kreslí; čára řezu a výšky mimo. */
+function planLines(s: Session): { id: string; role: string; at: Vec2 }[] {
+  return drawCeilings(s.model, s.view).flatMap((p) => {
+    if (p.kind !== 'line' || !p.source?.role) return [];
+    const [a, b] = p.points as [Vec2, Vec2];
+    const at = { x: a.x + (b.x - a.x) * 0.45, y: a.y + (b.y - a.y) * 0.45 };
+    return p.source.elementId ? [{ id: p.source.elementId, role: p.source.role, at }] : [];
+  });
 }
 
 describe(`${P}: hrany v půdorysu`, () => {
@@ -96,6 +115,36 @@ describe(`${P}: hrany v půdorysu`, () => {
       null,
       t.list()[0]!.levels!.find((l) => l.name === 'Nad stolem')!.id,
     ]);
+  });
+
+  it.each(['podhledy-hrany', 'podhledy-ostruvek'])(
+    `${P}: každá nakreslená čára podhledu ho vybere, ukáže v bublině a u vybraného otevře svou hranu (%s)`,
+    (sample) => {
+      const t = setup(sample);
+      const lines = planLines(t.s);
+      expect(new Set(lines.map((l) => l.role)).size).toBe(3);
+      for (const { id, role, at } of lines) {
+        // Text razítka je nakreslený přes čáru a patří místnosti.
+        if (roomStampsAt(t.s.model, t.s.view, at, t.s.viewport.px(3)).length) continue;
+        t.s.selection.clear();
+        t.hover(at);
+        const where = `${role} ${Math.round(at.x)}, ${Math.round(at.y)}`;
+        expect([where, t.s.tool.hoverId?.()]).toEqual([where, id]);
+        t.click(at);
+        expect([where, t.s.selection.of('ceilingIds')]).toEqual([where, [id]]);
+        t.click(at);
+        expect([where, t.s.selection.edge?.ceilingId]).toEqual([where, id]);
+      }
+    },
+  );
+
+  it(`${P}: rub LED kaslíku otevře tutéž hranu jako čára s LED`, () => {
+    const t = setup();
+    const c = t.list()[0]!;
+    showCeiling(t.s, c.id);
+    const [neck] = planLines(t.s).filter((l) => l.role === 'rub kaslíku podhledu');
+    t.click(neck!.at);
+    expect(t.s.selection.edge).toMatchObject({ kind: 'edge', b: 'base', one: false });
   });
 
   it(`${P}: kruh nakreslený myší je uložený jako čtyři oblouky a tah za bod je nechá oblouky`, () => {
