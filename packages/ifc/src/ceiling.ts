@@ -5,6 +5,7 @@ import {
   ceilingArea,
   ceilingBoards,
   ceilingFaces,
+  noShapeReason,
   solvedCeilings,
   type CeilingSolved,
   type CeilingType,
@@ -127,7 +128,7 @@ export function writeCeilings(c: IfcContext, m: Model, storeys: Storeys) {
       const s = solved.get(x.id);
       if (!storey) return `podlaží ${x.storeyId} neexistuje`;
       if (!s) return `typ podhledu ${x.typeId} neexistuje`;
-      if (!s.regions.length) return 'nemá plochu (místnost není uzavřená)';
+      if (!s.regions.length) return `nemá plochu (${noShapeReason(s)})`;
       const entity = writeCeiling(c, m, s, storey);
       const t = types.get(x.typeId) ?? writeType(c, m, s.type, mats);
       types.set(x.typeId, t);
