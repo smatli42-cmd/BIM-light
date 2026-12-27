@@ -30,15 +30,29 @@ Kus zůstává v modelu jen jednou. Pohledy ukazují jen jeho, bez okolí, a rov
 
 - Kóta se chytí hrany dílce, **začátku a konce oblouku**, rohu nakresleného obrysu i jednotlivé **lamely**.
 - **Kóty po dílcích** se kreslí samy. Číslo krátkého úseku, které by krylo sousední, je nad ním nebo pod čarou.
+- **Smazat automatickou kótu** – klikni na její číslo a vyber *Smazat kótu*. Vrátí ji Zpět nebo *Obnovit smazané kóty*
+  ve stejné nabídce.
 - **Číslo ruční kóty** posuneš tak, že kótu vybereš klikem na čáru vedle čísla a číslo pak táhneš; klouže po čáře i mimo ni.
   Klik na číslo otevře hodnotu. Pravé tlačítko › *Číslo kóty doprostřed* ho vrátí.
+
+## Výkres kuchyňské linky a jiné sestavy
+
+Sestava z více skříní má **společné řady kót** kolem celku, do kresby nezasahují. Vyzkoušej ve scéně
+[Výkres linky](ukazka:vykres-linky).
+
+- **Dole** jsou dílce, šířky skříní a celková míra. **Nahoře** horní skříňky, když mají jiné šířky než spodní.
+- **2×18** jsou boky dvou sousedních skříní u sebe.
+- **Po stranách** jsou výšky: skříně, pracovní deska a mezera nad ní, blíž ke kresbě police a zásuvky. Stejná míra je jen
+  jednou.
+- Vnitřek zásuvek a šířky dvířek najdeš ve výkresu jedné skříně: vyber ji a dej *Výkres kusu*.
 
 ## Pro AI
 
 <!-- generuje: prikazy Výkres kusu -->
 
 Pohled na listu otočí `sheet.rotateDrawing`, rám listu vypne `sheet.setFrame`, čárkované zakryté dílce jednoho kusu
-`view.setHiddenParts`, řetězové kóty `cabinet.setViewChains`. Seznam výkresů a jejich pohledů vrátí `pieceDrawing.list`.
+`view.setHiddenParts`, řetězové kóty `cabinet.setViewChains`. Automatické kóty pohledu vypíše
+`cabinet.autoDims` se `sectionId`, jednu smaže `cabinet.hideAutoDims`. Seznam výkresů a jejich pohledů vrátí `pieceDrawing.list`.
 
 ## Související
 

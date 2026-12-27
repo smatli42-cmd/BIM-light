@@ -16,6 +16,7 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 | 9 zákryt za obkladem (PK-11) | hotovo |
 | 10 popiska s více odkazovými čárami | hotovo u obyčejné popisky |
 | 11 kóta na oblouk, roh obrysu a lamelu; posun čísla v řezu a pohledu | hotovo |
+| VK2712-1 společné řady kót výkresu sestavy (náhled `nahledy/vykres-linky`, ukázka `?ukazka=vykres-linky`) | hotovo |
 | 12 čára rámečku listu jde vypnout; čelní dílec s obloukem v editoru | hotovo |
 
 ## Jak to dělají jiní
@@ -55,9 +56,21 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 16. **Posuvné dveře:** tloušťka dvou křídel za sebou má v boku, řezu a půdorysu číslo; „1/2“ zůstává jen pro stejně široká
     nebo vysoká čela vedle sebe a nad sebou.
 17. **Velikost nového listu** počítá i s názvy kreseb, ať nepřetečou rámeček.
+18. **Výkres sestavy z více skříní** (VK2712-1) má společné řady kót vně celku:
+    - Vodorovně dole dílce, skříně a celek; nahoře horní skříňky, jen když se jejich míry od spodních liší.
+    - Boky dvou sousedů těsně u sebe jsou jedno číslo „2×18“, ne „18 18“ ani „36“.
+    - Svisle sloupce po stranách: výšky skříní, desky a mezery nad ní na sebe navazují, stejná míra je jednou. Jiné dělení
+      polic nebo zásuvek má další sloupec na straně, ke které má skříň blíž.
+    - Kótují se dílce, které řadu dělí tloušťkou (bok, příčka, dno, police, záda, čelo). Vnitřek zásuvek, zapuštění soklu
+      a polic a šířky čel jsou jen ve výkresu jedné skříně. Čela mají výšku, jen když jsou nad sebou aspoň dvě.
+    - Skříň celá schovaná za jinou (v boku a řezu další kusy řady) se nekótuje.
+    - Celková míra počítá i pracovní desku a společné díly (sokl, krycí deska), dolištování ne.
+    - Rozsah nožky „90–120“ se v řezu sestavy nepíše, ležel by v kresbě; ve výkresu jedné skříně zůstává.
+19. **Smazání automatické kóty:** levý klik na její číslo nebo čáru ve výkresu kusu › *Smazat kótu*; vrátí ji Zpět nebo
+    *Obnovit smazané kóty*. Patří vždy jedné skříni (`hiddenDims`), formát dat se nemění. Šířka a výška skříně smazaná ve
+    výkresu sestavy zmizí i ve výkresu té skříně (dosavadní klíč), ostatní společné kóty jen v tom pohledu.
 
 ## Zůstává
 
-- Kóty ve výkresu sestavy z více skříní: společné řady vně celku (fronta VK2712-1).
 - Popiska kusu s více čarami, otočení na listu o libovolný úhel.
 - Kóta na vrchol obrysu svislého dílce v půdorysu podlaží (v pohledu a řezu jde).
