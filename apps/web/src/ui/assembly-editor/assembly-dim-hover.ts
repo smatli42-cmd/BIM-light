@@ -3,7 +3,7 @@
 // koncům dílů a hranám počítá jádro (assemblyDimSnap). Značka, popisek a živý náhled kóty jdou z téhož bodu
 // jako klik. Dosah 10 px na obrazovce (standard-rucni-kresleni 2.3).
 import { assemblyDimSnap, type FurnitureAssembly, type Vec2 } from '@bim-light/core';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PlanePick } from '../../interaction/plane-pick.ts';
 import { asmDimToolOn } from '../../session/assembly-dim-tool.ts';
 import type { Session } from '../../session/session.ts';
@@ -51,7 +51,8 @@ export function useDimPick(
   return pick;
 }
 
-/** Pohyb myši nad plochou jde do služby PlanePick; po každém kroku překreslit. */
+/** Pohyb myši nad plochou jde do služby PlanePick; po každém kroku překreslit. Posluchač se připojí hned s
+ * vykreslením (layout efekt): v odloženém efektu by se první pohyb po zapnutí nástroje ztratil. */
 function usePickEvents(
   pick: PlanePick | null,
   el: HTMLElement | null,
@@ -59,7 +60,7 @@ function usePickEvents(
   bump: (f: (n: number) => number) => void,
 ) {
   const tick = () => bump((n) => n + 1);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!pick || !el) return;
     const move = (e: PointerEvent) => {
       const m = conv.current(e);
