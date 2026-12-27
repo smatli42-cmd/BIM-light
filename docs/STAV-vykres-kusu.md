@@ -80,7 +80,8 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
       nezařazuje a zůstalo to tak. Pohled kusu se zařadí i takto, ať na listu není nic, co v Pohledech chybí.
     - Tažení názvu kusu ze sloupce Pohledy položí jen jeho pohledy, které v Pohledech jsou; ze sloupce Projekt všechny.
     - Řádky se jmenují krátce (čelo, půdorys, zleva, svislý řez A), titulek kresby na listu má dál celý název.
-      Přejmenovaný pohled má název od uživatele.
+      Přejmenovaný pohled má název od uživatele, kopie je „půdorys (2)“ i po přejmenování kusu; celý název je v bublině.
+    - 3D pohled kusu je v kartě Projekt jen u kusu, ve skupině 3D ne; přejmenuje ho ⋯.
     - Formát dat se nemění, použilo se dosavadní zařazení řezů a 3D pohledů (`inViews`).
 
 ## Zůstává

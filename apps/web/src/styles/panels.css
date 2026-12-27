@@ -133,6 +133,16 @@
   margin-top: 0.3rem;
 }
 
+.content-subgroup > .content-name {
+  flex: 1;
+  min-width: 0;
+}
+/* × za názvem kusu v Pohledech nezabírá půl řádku. */
+.panel .content-list .view-row.content-subgroup > button {
+  flex: none;
+  width: auto;
+}
+
 /* Pole názvu kombinace vrstev v patičce panelu Vrstvy. */
 .layer-combos-row {
   display: flex;

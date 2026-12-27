@@ -40,5 +40,12 @@ test(`${T}: ⋯ zařadí pohled do Pohledů, v Organizátoru jde kus tažením d
   await org.getByTestId('org-new-sheet').click();
   await org.getByTestId(`org-view-${name}`).dragTo(org.locator('[data-testid^="sheet-row-"]').last());
   await expect.poll(drawings).toEqual([...placed, 5]);
+  // × je na řádku s názvem, ne pod ním.
+  const row = (await org.getByTestId(`org-view-${name} – čelo`).boundingBox())!;
+  const cross = (await org.getByTestId(`org-view-${name} – čelo-remove`).boundingBox())!;
+  expect(Math.abs(cross.y + cross.height / 2 - row.y - row.height / 2)).toBeLessThan(4);
   await page.screenshot({ path: test.info().outputPath('organizator.png') });
+  await org.getByTestId('org-done').click();
+  await page.getByTestId('ct-views').click();
+  await page.screenshot({ path: test.info().outputPath('pohledy.png') });
 });

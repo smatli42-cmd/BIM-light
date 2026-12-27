@@ -34,6 +34,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Řádek Organizátoru: název s měřítkem a za ním ×, vše na jednom řádku. */
+.org-item {
+  display: flex;
+  align-items: center;
+}
+.org-col .content-list .org-item > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.org-col .content-list .org-item > button + button {
+  flex: none;
+  width: auto;
+}
 .org-group {
   margin-top: 0.3rem;
 }
