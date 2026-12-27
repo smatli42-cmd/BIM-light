@@ -100,21 +100,13 @@ const areaPoints = (p: Primitive): readonly Vec2[] =>
 const pointsOf = (p: Primitive) => (p.kind === 'text' ? [p.at] : areaPoints(p));
 
 const RANK = { top: 1, bottom: -1 } as const;
-/** Kus vlastního výkresu atypu leží nad vším. */
-const FOCUS = 2;
 
-function buildPiece(
-  m: Model,
-  view: View,
-  id: Id,
-  prims: readonly Primitive[],
-  focus: boolean,
-): DrawnPiece | null {
+function buildPiece(m: Model, view: View, id: Id, prims: readonly Primitive[]): DrawnPiece | null {
   const s = sourceOf(m, view, id, prims);
   if (!s) return null;
   const plane = (m.storeys[view.storeyId]?.elevation ?? 0) + view.cutPlane;
   const symbol = !!m.symbols?.[id];
-  const high = !focus && !symbol && s.order !== 'top' && standingBottom(m, id) >= plane - 0.5;
+  const high = !symbol && s.order !== 'top' && standingBottom(m, id) >= plane - 0.5;
   const above = high ? (s.g.itemState('furniture.above').options.mode as AboveMode) : null;
   let known: PieceParts | null = null;
   return {
@@ -125,7 +117,7 @@ function buildPiece(
     above,
     g: s.g,
     box: boxOf(prims.flatMap(pointsOf)),
-    rank: focus ? FOCUS : s.order ? RANK[s.order] : 0,
+    rank: s.order ? RANK[s.order] : 0,
     dashed: above === 'dashed',
     glassCovers: s.order === 'top' || !!s.g.itemState('furniture.glass').options.covers,
     parts: () => (known ??= s.parts()),
@@ -135,7 +127,6 @@ function buildPiece(
 interface Known {
   readonly stamp: PartsStamp;
   readonly display: Model['display'];
-  readonly focus: boolean;
   readonly from: readonly unknown[];
   readonly prims: readonly Primitive[];
   readonly piece: DrawnPiece | null;
@@ -165,7 +156,7 @@ const samePrim = (a: Primitive, b: Primitive) =>
  * Kus s čarami `prims`; null = prvek, který zakrývání nezná. Nezměněný kus je při dalším kreslení stejný objekt
  * i se svými čarami, takže se zakrytí okolních kusů při posunu jednoho z nich nepočítá znovu.
  */
-export function pieceOf(m: Model, view: View, id: Id, prims: readonly Primitive[], focus: boolean) {
+export function pieceOf(m: Model, view: View, id: Id, prims: readonly Primitive[]) {
   let byId = KNOWN.get(view);
   if (!byId) KNOWN.set(view, (byId = new Map()));
   const stamp = partsStamp(m, m.cabinets?.[id] ? 'roof' : 'own');
@@ -173,11 +164,10 @@ export function pieceOf(m: Model, view: View, id: Id, prims: readonly Primitive[
   const known =
     old?.stamp === stamp &&
     old.display === m.display &&
-    old.focus === focus &&
     sameList(old.from, from, Object.is) &&
     sameList(old.prims, prims, samePrim);
   if (known) return old.piece;
-  const piece = buildPiece(m, view, id, prims, focus);
-  byId.set(id, { stamp, display: m.display, focus, from, prims, piece });
+  const piece = buildPiece(m, view, id, prims);
+  byId.set(id, { stamp, display: m.display, from, prims, piece });
   return piece;
 }

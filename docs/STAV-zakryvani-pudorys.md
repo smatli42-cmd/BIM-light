@@ -61,7 +61,7 @@ výpočet je asi 6× delší a opakuje se po změně typu nebo materiálu.
 4. **Vždy navrchu** u horní skříňky = kreslí se plně a zakrývá ve všech stylech; u skla zakrývá i sklo. Mezi kusy se
    stejným pořadím rozhodne výška.
 5. **Styl Nábytek a Elektro** má horní kusy čárkovaně jako Projekt, tenkým perem 2.
-6. **Vlastní výkres atypu a sestavy, editor** ukazují svůj kus vždy celý.
+6. **Výkres kusu, sestavy a editor** ukazují svůj kus vždy celý (výkres kusu je pohled jen na něj, okolí v něm není).
 7. Hrana ležící přesně na obrysu vyššího kusu zůstává (dotyk). Čáry už čárkované uvnitř kusu se v zakryté části
    nekreslí ani při zapnuté čárkované.
 8. **Židle, které jsou jen značkou u stolu** (šablona stolu s počtem židlí), se pod deskou také nekreslí. Nejsou to

@@ -4,7 +4,7 @@ Uživatel: samostatný pultík byl v modelu podruhé jen kvůli výkresu. „Jak
 problém, kde bude potřeba udělat samostatný výkres pro nějaký detail, se určitě ještě u nábytku narazí.“
 
 Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikmý pult s lamelami a nástavcem), nápověda
-`docs/napoveda/prvky/vykres-kusu.md`, scénář `ai/scenario-vykres-kusu.test.ts`. Formát dat 177.
+`docs/napoveda/prvky/vykres-kusu.md`, scénář `ai/scenario-vykres-kusu.test.ts`. Formát dat 179.
 
 ## Co je hotové
 

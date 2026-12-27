@@ -5,7 +5,6 @@ import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { View } from '../view/types.ts';
-import { drawingPieces } from './atyp-focus.ts';
 import { visibleArea, type AreaPrimitive } from './fills.ts';
 import { pieceOf, type DrawnPiece } from './piece.ts';
 import { isCovered, lineRuns, type Over, type Rules } from './split.ts';
@@ -150,9 +149,8 @@ export function coverFurniture(m: Model, view: View, prims: readonly Primitive[]
     if (id !== undefined && !list.length) byId.set(id, list);
     list.push(p);
   }
-  const focus = drawingPieces(m, view.id);
   const drawn = [...byId].flatMap(([id, list]) => {
-    const piece = pieceOf(m, view, id, list, focus.has(id));
+    const piece = pieceOf(m, view, id, list);
     if (!piece) loose.push(...list);
     return piece ? [{ piece, list }] : [];
   });
