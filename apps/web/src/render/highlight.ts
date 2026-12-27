@@ -13,10 +13,15 @@ export type Mark = 'hover' | 'select' | 'flash';
 export const MARK_PX: Readonly<Record<Mark, number>> = { hover: 2, select: 3, flash: 3 };
 export const MARK_COLOR: Readonly<Record<Mark, string>> = { hover: AUX, select: SELECT, flash: FLASH };
 
+/** Úloha výplně šipky ve značce řezu (jádro section/draw). */
+export const CUT_ARROW = 'šipka řezu';
+
 /** Vykreslí primitivum jako zvýrazněné (pod kurzorem / vybrané / blikající kóta). */
 export function drawMarked(r: RenderContext, p: Primitive, mark: Mark) {
   // Maska (kolečko popisky nábytku) zůstane v barvě papíru, zvýrazní se jen čára a text nad ní.
   if (p.kind === 'fill' && p.source.role === SYMBOL_MASK_ROLE)
     return drawPrimitive(r, { ...p, color: PAPER_BG[r.paper ?? 'light'] });
-  drawPrimitive(r, p, MARK_COLOR[mark], MARK_PX[mark]);
+  // Šipka značky řezu je výplň s vlastní barvou: zvýrazní se s celou značkou.
+  const q = p.kind === 'fill' && p.source.role === CUT_ARROW ? { ...p, color: MARK_COLOR[mark] } : p;
+  drawPrimitive(r, q, MARK_COLOR[mark], MARK_PX[mark]);
 }

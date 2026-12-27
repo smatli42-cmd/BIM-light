@@ -25,7 +25,7 @@ import type { SectionOverlay, SectionTool } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
 import { tagAt } from '../tags.ts';
 import { BeamEndMode, beamEndAt, beamEndMarks } from './beam-end.ts';
-import { CutMarkMode, cutMarkAt } from './cut-mark.ts';
+import { CUT_HINT, CutMarkMode, cutMarkAt } from './cut-mark.ts';
 import { SectionDimMode } from './dim-press.ts';
 import { dimNumberAt, SectionDimTextMode } from './dim-text.ts';
 import { DraftGripMode } from './draft-grip.ts';
@@ -41,6 +41,8 @@ export class SectionSelectTool implements SectionTool {
   private readonly s: Session;
   private mode: Mode | null = null;
   private hover: Id | null = null;
+  /** Značka řezu kusu pod kurzorem: co klik udělá. */
+  private cut: ReturnType<typeof cutMarkAt> = null;
   /** Automatická kóta výkresu kusu pod kurzorem (klik otevře její nabídku). */
   private auto: string | null = null;
   /** Kandidáti pod kurzorem a Tab (pravidla-interakce: Výběr – Tab). */
@@ -54,7 +56,10 @@ export class SectionSelectTool implements SectionTool {
     this.cycle = new PickCycle(this.s);
   }
 
-  hint = () => (this.mode?.active && this.mode.hint ? this.mode.hint : selectHint(this.s));
+  hint = () => {
+    if (this.mode?.active) return this.mode.hint ?? selectHint(this.s);
+    return this.cut ? CUT_HINT[this.cut.part] : selectHint(this.s);
+  };
 
   /** Ctrl+klik přidá / ubere jako Shift, klik po Tabu vybere zvýrazněného kandidáta (Skupiny 1, 3). */
   down(p: PointerInfo) {
@@ -91,10 +96,18 @@ export class SectionSelectTool implements SectionTool {
     return level && new StoreyLevelMode(sp, level, p);
   }
 
+  /** Značka řezu, kterou by klik vzal: kresba a kóty nad ní mají přednost. */
+  private cutUnder({ world: q }: PointerInfo) {
+    const hit = cutMarkAt(this.sp, q);
+    return hit && !this.drafts.pickAt(q) && !dimNumberAt(this.sp, q) && !sectionDimAt(this.sp, q)
+      ? hit
+      : null;
+  }
+
   /** Značka řezu ve výkresu kusu: klik vybere (šipka otočí směr), tažení posune. */
   private cutMark(p: PointerInfo): Mode | null {
     const { s, sp } = this;
-    const hit = this.drafts.pickAt(p.world) ? null : cutMarkAt(sp, p.world);
+    const hit = this.cutUnder(p);
     const cut = hit && s.model.sections[hit.cutId];
     if (!hit || !cut) return null;
     if (p.shift) s.selection.toggle('sectionIds', cut.id);
@@ -166,7 +179,8 @@ export class SectionSelectTool implements SectionTool {
     this.drafts.edit.move(p.world, p.shift, p.alt);
     const ids = pickAt(this.sp, p.world);
     this.cycle.update(ids);
-    this.hover = ids[0] ?? cutMarkAt(this.sp, p.world)?.cutId ?? null;
+    this.cut = this.cutUnder(p);
+    this.hover = this.cut?.cutId ?? ids[0] ?? null;
     this.auto = autoDimAt(this.sp, p.world)?.id ?? null;
   }
 
@@ -221,7 +235,7 @@ export class SectionSelectTool implements SectionTool {
   look = () =>
     this.mode?.active
       ? null
-      : [this.hover, this.auto, this.cycle.highlighted.join(), this.drafts.edit.rollover];
+      : [this.hover, this.cut?.part, this.auto, this.cycle.highlighted.join(), this.drafts.edit.rollover];
 
   tracker = () => (this.mode?.active ? (this.mode.tracker?.() ?? null) : null);
 

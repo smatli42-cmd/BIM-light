@@ -33,5 +33,6 @@ export function markPartAt(
     );
   const [head, line] = [near(true), near(false)];
   if (Math.min(head, line) > tol) return null;
-  return head < line ? 'arrow' : 'line';
+  // Pata šipky je na konci čáry: shodná vzdálenost (i s chybou zaokrouhlení) patří čáře.
+  return head < line - 0.01 ? 'arrow' : 'line';
 }
