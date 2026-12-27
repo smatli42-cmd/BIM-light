@@ -14,15 +14,16 @@ import type { Viewport } from '../../canvas/viewport.ts';
 import { AUX } from '../../render/overlay.ts';
 import { activeTool } from '../../session/elevation-tools.ts';
 import type { Session } from '../../session/session.ts';
+import { ElevationDrag } from './elevation-drag.ts';
 
-const DRAG_PX = 3;
 /** Tolerance kolem výřezu (px). */
 const PAD_PX = 4;
 
 export const VIEWPORT_HINT = 'Výřez výkresu: táhni a přesuň ho (pohled na stěnu za nadpis nebo kóty).';
 
 export class ViewportInput {
-  private grab: { v: ElevationViewport; start: Vec2; at: Vec2; moved: boolean } | null = null;
+  private grab: { v: ElevationViewport; by: Vec2 } | null = null;
+  readonly tah: ElevationDrag;
 
   constructor(
     private readonly s: Session,
@@ -30,7 +31,9 @@ export class ViewportInput {
     private readonly vp: Viewport,
     /** Bod plátna → místo nabídky v okně (posun plátna v rámečku). */
     private readonly menuAt: (p: Vec2) => Vec2 = (p) => p,
-  ) {}
+  ) {
+    this.tah = new ElevationDrag(vp);
+  }
 
   /** Vybere výřez v bodě a otevře u něj nabídku; false = tam žádný není. */
   pick(screen: Vec2): boolean {
@@ -57,40 +60,48 @@ export class ViewportInput {
   down(screen: Vec2): boolean {
     const v = this.hit(screen);
     if (!v) return false;
-    this.grab = { v, start: screen, at: screen, moved: false };
+    const g = { v, by: { x: 0, y: 0 } };
+    this.grab = g;
+    this.tah.start(screen, {
+      preview: (d) => (g.by = { x: Math.round(d.x), y: Math.round(d.y) }),
+      clear: () => (g.by = { x: 0, y: 0 }),
+      commit: () => {
+        if (g.by.x || g.by.y)
+          this.s.run('roomElevation.moveViewport', { roomElevationId: this.id, key: v.key, by: g.by });
+        else this.select(v, screen);
+      },
+      click: () => this.select(v, screen),
+    });
     return true;
   }
 
-  move(screen: Vec2): boolean {
-    const g = this.grab;
-    if (!g) return false;
-    g.at = screen;
-    g.moved ||= Math.hypot(screen.x - g.start.x, screen.y - g.start.y) > DRAG_PX;
+  private select(v: ElevationViewport, screen: Vec2) {
+    this.s.elevationEdit.viewport = { id: this.id, key: v.key, menu: this.menuAt(screen) };
+  }
+
+  move(screen: Vec2, alt = false, shift = false): boolean {
+    if (!this.grab) return false;
+    this.tah.move(screen, alt, shift);
     return true;
   }
 
-  /** Posun ve výkrese (mm), zaokrouhlený na 1 mm. */
-  private delta(): Vec2 | null {
-    const g = this.grab;
-    if (!g?.moved) return null;
-    const a = this.vp.toWorld(g.start);
-    const b = this.vp.toWorld(g.at);
-    return { x: Math.round(b.x - a.x), y: Math.round(b.y - a.y) };
+  /** Číslo a Enter během tahu výřezu. */
+  key(k: string): boolean {
+    const used = this.tah.key(k);
+    if (used && !this.tah.active) this.grab = null;
+    return used;
   }
 
   /** Puštění: jeden příkaz; true = tah výřezu skončil (i bez pohybu). */
   up(): boolean {
-    const g = this.grab;
-    if (!g) return false;
-    const by = this.delta();
-    this.grab = null;
-    if (by && (by.x || by.y))
-      this.s.run('roomElevation.moveViewport', { roomElevationId: this.id, key: g.v.key, by });
-    else this.s.elevationEdit.viewport = { id: this.id, key: g.v.key, menu: this.menuAt(g.start) };
+    if (!this.grab) return false;
+    this.tah.up();
+    if (!this.tah.active) this.grab = null;
     return true;
   }
 
   cancel() {
+    this.tah.cancel();
     this.grab = null;
   }
 
@@ -116,7 +127,7 @@ export class ViewportInput {
     if (sel) this.outline(ctx, sel, { x: 0, y: 0 }, []);
     const v = this.grab?.v ?? (mouse ? this.hit(mouse) : null);
     if (!v || v.key === sel?.key) return;
-    this.outline(ctx, v, this.delta() ?? { x: 0, y: 0 }, [6, 4]);
+    this.outline(ctx, v, this.grab?.by ?? { x: 0, y: 0 }, [6, 4]);
   }
 
   private outline(ctx: CanvasRenderingContext2D, v: ElevationViewport, d: Vec2, dash: number[]) {

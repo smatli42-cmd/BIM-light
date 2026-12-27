@@ -15,6 +15,7 @@ import {
   toggleLock,
   type ElevationButton,
 } from '../../session/elevation-tools.ts';
+import { nudgeDivider } from './divider-drag.ts';
 import { pickTool } from './ElevationTools.tsx';
 import { clearViewport, hideViewport, selectedViewport } from './viewport-actions.ts';
 import {
@@ -57,6 +58,23 @@ export function keyMatches(
   return e.code ? e.code === `Key${letter}` : e.key.toUpperCase() === letter;
 }
 
+const ARROWS: Readonly<Record<string, Vec2>> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: 1 },
+  ArrowDown: { x: 0, y: -1 },
+};
+
+/** Šipky posunou vybranou dělicí čáru: 10 mm, Shift 100, Ctrl 1000 (standard 2.7). */
+function nudgeKey(s: Session, e: KeyboardEvent, input: ElevationInput): boolean {
+  const dir = ARROWS[e.key];
+  if (!dir || e.altKey || input.busy) return false;
+  const step = e.ctrlKey || e.metaKey ? 1000 : e.shiftKey ? 100 : 10;
+  if (!nudgeDivider(s, input.id, dir, step)) return false;
+  s.changed();
+  return true;
+}
+
 /** Tlačítko nástroje z tabulky kláves (V, X, Shift+X, Alt+X, R, O, B), nebo null. */
 function toolKey(e: KeyboardEvent): ElevationButton | null {
   const hit = Object.entries(ELEVATION_TOOL_KEYS).find(([, t]) => keyMatches(t.keys, e));
@@ -80,6 +98,13 @@ export function keyDown(s: Session, index: number, e: KeyboardEvent, input: Elev
     s.changed();
     return;
   }
+  // Tah a kreslení: číslo, Tab, Backspace, Enter (standard 2.4, 2.12).
+  if (!k.ctrl && !k.alt && input.key(k.key)) {
+    e.preventDefault();
+    s.changed();
+    return;
+  }
+  if (nudgeKey(s, e, input)) return e.preventDefault();
   const tool = toolKey(e);
   if (e.key === 'Escape') escape(s, input);
   else if (e.key === 'Delete') {

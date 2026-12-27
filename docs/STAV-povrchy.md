@@ -66,6 +66,30 @@ zmizí ze značky), písmena ostatních se nemění. (2) Odebrat jde i legendu a
 nejde (výkres bez pohledu = smazat výkres). (4) Skryté se zahodí při přesměrování výkresu na jinou stěnu.
 (5) Nový výkres založený bez názvu dostane při shodě „(2)“, „(3)“… (platí i pro AI).
 
+## Výkres obkladu na společné službě kreslení (RK4, 2026-12-27; scéna `?ukazka=deleni-steny`)
+
+Doplnění podle schváleného `standard-rucni-kresleni.md`, bez přepínače a beze změny formátu dat.
+
+| Úkon | Dosud | Nově |
+|---|---|---|
+| Klik na čáru, díl, zónu, výřez | vybere | stejně |
+| Tah čáry, počátku, hranice zóny, výřezu | posun s přichycením, puštění = jeden krok | stejně, tah začíná po 4 px (dřív 3); navíc číslo + Enter, Backspace |
+| Shift při tahu počátku, šikmé čáry, výřezu | nic | drží 0° / 90° |
+| Shift u Dělit | čára přes celou plochu | stejně |
+| Alt | bez přichycení | stejně |
+| Dělit: klik | rozdělí | stejně; navíc vzdálenost číslem + Enter |
+| Plocha: tah | obdélník | stejně; navíc šířka, Tab, výška, Enter |
+| Esc | zruší práci a vrátí Výběr | stejně; je-li u Dělit napsané číslo, první Esc smaže jen číslo |
+| V, X, Shift+X, Alt+X, R, O, B, L, mezerník, Delete | nástroje, zámek, směr, smazat | stejně |
+| Šipky | nic | posunou vybranou čáru (10 / 100 / 1000 mm) |
+| Vybraná čára | kóty ke krajům jen ke čtení | klik na číslo ho přepíše |
+| Vybraný díl | bez kót | šířka, výška, odstupy; klik na číslo přepíše |
+| Prostřední tlačítko při zapnutém Dělit / Plocha | výkres neposunulo | posune výkres |
+
+Rozhodl Code (k potvrzení): (1) číslo při tahu je posun z dosavadní polohy, u Dělit vzdálenost od okraje dílu
+(`navrh-deleni-ploch.md` 3.3). (2) Přepis šířky dílu posune jeho pravou čáru, a když tam žádná není, levou;
+u výšky horní, pak spodní. (3) Tah s napsaným číslem po puštění myši čeká na Enter; stisk jinam ho zahodí.
+
 ## Dělení ploch D1 (2026-12-08; scéna `?ukazka=deleni-ploch`, stěna C v `?ukazka=dum`)
 
 Návrh `docs/navrh-deleni-ploch.md` (schválen 2026-12-08, i D3). Hotovo:

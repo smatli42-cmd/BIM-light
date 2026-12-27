@@ -19,23 +19,22 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import { scopeOf } from '../../session/elevation-edit.ts';
 import type { Session } from '../../session/session.ts';
+import { ElevationDrag } from './elevation-drag.ts';
 
 /** Zásah do hranice (px) a dosah přichycení (px). */
 const EDGE_PX = 5;
 const SNAP_PX = 8;
-const DRAG_PX = 3;
 const PLACE = { floor: 'podlahu', ceiling: 'strop' } as const;
 
 interface Drag {
   readonly zone: ElevationZone;
   readonly bound: ZoneBoundary;
-  readonly start: Vec2;
   readonly ctrl: boolean;
 }
 
 export class ZoneInput {
   private drag: Drag | null = null;
-  private moved = false;
+  readonly tah: ElevationDrag;
   /** Výška hranice během tahu a výška, ke které se přichytila. */
   v = 0;
   snap: ZoneSnap | null = null;
@@ -45,7 +44,9 @@ export class ZoneInput {
     private readonly s: Session,
     private readonly id: string,
     private readonly view: Viewport,
-  ) {}
+  ) {
+    this.tah = new ElevationDrag(view);
+  }
 
   hit(screen: Vec2): ElevationZoneHit | null {
     return elevationZoneAt(this.s.model, this.id, this.view.toWorld(screen), EDGE_PX / this.view.s);
@@ -53,7 +54,7 @@ export class ZoneInput {
 
   /** Tažená zóna (pro náhled ve výkresu). */
   get dragged(): ElevationZone | null {
-    return this.drag && this.moved ? this.drag.zone : null;
+    return this.drag && this.tah.moved ? this.drag.zone : null;
   }
 
   /** Stisk na hranici zóny začne tažení výšky; vrátí true, když ho převzal. */
@@ -64,24 +65,45 @@ export class ZoneInput {
     if (!z || !room || !z.wallId || !z.side) return false;
     const bound = faceZoneBoundaries(this.s.model, room, z.wallId, z.side).find((b) => b.index === z.index);
     if (!bound) return false;
-    this.drag = { zone: z, bound, start: screen, ctrl };
-    this.moved = false;
+    const d: Drag = { zone: z, bound, ctrl };
+    this.drag = d;
     this.v = bound.top;
     this.snap = null;
+    this.tah.start(screen, {
+      axis: 'y',
+      preview: (delta, free) => this.show(bound, delta.y, free),
+      clear: () => this.show(bound, 0, true),
+      commit: () => {
+        if (Math.abs(this.v - bound.top) > 0.5) this.s.run('covering.setZone', this.params(d));
+      },
+      click: () => this.click(screen, ctrl),
+    });
     return true;
   }
 
   move(screen: Vec2, alt: boolean): boolean {
-    const d = this.drag;
-    if (!d) return false;
-    if (Math.abs(screen.y - d.start.y) > DRAG_PX) this.moved = true;
-    if (!this.moved) return true;
-    const raw = d.bound.top - (screen.y - d.start.y) / this.view.s;
-    const v = Math.min(d.bound.max, Math.max(d.bound.min, raw));
-    this.snap =
-      this.s.elevationEdit.snap && !alt ? nearestZoneSnap(d.bound.snaps, v, SNAP_PX / this.view.s) : null;
-    this.v = this.snap ? this.snap.v : Math.round(v);
+    if (!this.drag) return false;
+    this.tah.move(screen, alt, false);
     return true;
+  }
+
+  /** Výška hranice po posunu o `dy`: v mezích, přichycená (`free` = bez přichycení po 1 mm). */
+  private show(b: ZoneBoundary, dy: number, free: boolean) {
+    const v = Math.min(b.max, Math.max(b.min, b.top + dy));
+    this.snap =
+      this.s.elevationEdit.snap && !free ? nearestZoneSnap(b.snaps, v, SNAP_PX / this.view.s) : null;
+    this.v = this.snap ? this.snap.v : Math.round(v);
+  }
+
+  /** Číslo a Enter během tahu hranice. */
+  key(k: string): boolean {
+    const used = this.tah.key(k);
+    if (used) this.settle();
+    return used;
+  }
+
+  private settle() {
+    if (!this.tah.active) this.drag = this.last = null;
   }
 
   private params(d: Drag) {
@@ -96,20 +118,14 @@ export class ZoneInput {
 
   /** Puštění: po tahu jeden příkaz covering.setZone; bez tahu je to klik (výběr / štětec) na zónu pod hranicí. */
   up() {
-    const d = this.drag;
-    if (d && this.moved && Math.abs(this.v - d.bound.top) > 0.5)
-      this.s.run('covering.setZone', this.params(d));
-    else if (d && !this.moved) this.click(d.start, d.ctrl);
-    this.drag = null;
-    this.moved = false;
-    this.last = null;
+    this.tah.up();
+    this.settle();
   }
 
   /** Esc: tah hranice se zruší bez zápisu. */
   cancel() {
-    this.drag = null;
-    this.moved = false;
-    this.last = null;
+    this.tah.cancel();
+    this.drag = this.last = null;
   }
 
   get active(): boolean {
@@ -119,7 +135,7 @@ export class ZoneInput {
   /** Zkušební model během tahu (stejná výška nad stejným modelem = tentýž náhled). */
   previewModel(): Model | null {
     const d = this.drag;
-    if (!d || !this.moved) return null;
+    if (!d || !this.tah.moved) return null;
     const params = this.params(d);
     const key = JSON.stringify(params);
     const base = this.s.model;

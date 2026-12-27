@@ -10,6 +10,8 @@ import type { Session } from '../../session/session.ts';
 import { setTool } from '../../session/elevation-tools.ts';
 import { activate } from '../../session/windows.ts';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
+import { paintPlaneDrag } from '../../interaction/plane-drag-paint.ts';
+import { screenAt, wheelZoom } from '../../interaction/plane-surface.ts';
 import { ElevationInput } from './elevation-input.ts';
 import { drawZoneOverlay } from './zone-overlay.ts';
 import { drawOriginOverlay } from './origin-overlay.ts';
@@ -60,6 +62,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
     drawRegionOverlay(ctx, v, s, model, id, input.regions);
     drawOriginOverlay(ctx, v, s.model, id, input.origins);
     input.viewports.draw(ctx, mouse);
+    paintPlaneDrag(ctx, (p) => v.toScreen(p), { snap: null, guides: [], typed: input.typed }, mouse);
   };
 }
 
@@ -95,11 +98,14 @@ function listenWindow(on: {
   mousemove: (e: MouseEvent) => void;
   mouseup: () => void;
   keydown: (e: KeyboardEvent) => void;
+  mousedown: (e: MouseEvent) => void;
 }): () => void {
+  window.addEventListener('mousedown', on.mousedown, true);
   window.addEventListener('mousemove', on.mousemove);
   window.addEventListener('mouseup', on.mouseup);
   window.addEventListener('keydown', on.keydown);
   return () => {
+    window.removeEventListener('mousedown', on.mousedown, true);
     window.removeEventListener('keydown', on.keydown);
     window.removeEventListener('mousemove', on.mousemove);
     window.removeEventListener('mouseup', on.mouseup);
@@ -130,16 +136,8 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint(mouse)));
   };
-  const at = (e: MouseEvent) => {
-    const r = canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  };
+  const at = (e: MouseEvent) => screenAt(canvas, e);
   const resize = () => (fitCanvas(canvas, v), schedule());
-  const onWheel = (e: WheelEvent) => (
-    e.preventDefault(),
-    v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15),
-    schedule()
-  );
   const onDown = (e: MouseEvent) => {
     if (e.button === 0 && s.elevationEdit.menu) delete s.elevationEdit.menu;
     input.down(at(e), e.button, e.ctrlKey || e.metaKey, e.altKey, e.shiftKey);
@@ -167,10 +165,12 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
   observer.observe(canvas);
   const off = s.subscribe(() => schedule());
   const offFont = onDrawingFontLoaded(schedule);
-  canvas.addEventListener('wheel', onWheel, { passive: false });
+  const offWheel = wheelZoom(canvas, v, schedule);
   canvas.addEventListener('mousedown', onDown);
   canvas.addEventListener('contextmenu', onMenu);
-  const offWindow = listenWindow({ mousemove: onMove, mouseup: onUp, keydown: onKey });
+  // Stisk mimo výkres (panel) zahodí tah čekající na číslo.
+  const away = (e: MouseEvent) => void (e.target !== canvas && input.dropTyped() && schedule());
+  const offWindow = listenWindow({ mousemove: onMove, mouseup: onUp, keydown: onKey, mousedown: away });
   return () => {
     input.cancel();
     // Nástroj platí jen do zavření okna, štětec by v dalším výkresu obarvil první klik.
@@ -181,7 +181,7 @@ function attach(canvas: HTMLCanvasElement, s: Session, id: string, index: number
     observer.disconnect();
     off();
     offFont();
-    canvas.removeEventListener('wheel', onWheel);
+    offWheel();
     canvas.removeEventListener('mousedown', onDown);
     canvas.removeEventListener('contextmenu', onMenu);
     offDrop();

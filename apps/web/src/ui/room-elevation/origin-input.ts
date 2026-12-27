@@ -16,10 +16,10 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
 import { actionDone } from '../../session/elevation-tools.ts';
+import { ElevationDrag } from './elevation-drag.ts';
 
-/** Zásah do úchytu (px), práh tažení (px) a dosah přichycení (px). */
+/** Zásah do úchytu (px) a dosah přichycení (px). */
 const HIT_PX = 10;
-const DRAG_PX = 3;
 const SNAP_PX = 10;
 
 export const ORIGIN_HINT =
@@ -31,8 +31,7 @@ const PICK_HINT =
 
 export class OriginInput {
   private origin: ElevationOrigin | null = null;
-  private start: Vec2 | null = null;
-  private dragging = false;
+  readonly tah: ElevationDrag;
   /** Přesun pod kurzorem: tažení, nebo najetí v režimu „Posunout počátek“ (vodítka a popisek). */
   shown: OriginMove | null = null;
   /** Panel, ve kterém se počátek posouvá (vodítka jen přes něj). */
@@ -43,14 +42,16 @@ export class OriginInput {
     private readonly s: Session,
     private readonly id: string,
     private readonly v: Viewport,
-  ) {}
+  ) {
+    this.tah = new ElevationDrag(v);
+  }
 
   get picking(): boolean {
     return !!this.s.elevationEdit.pickOrigin;
   }
 
   get active(): boolean {
-    return !!this.origin;
+    return this.tah.active;
   }
 
   /** Úchyt počátku pod kurzorem (px obrazovky). */
@@ -92,14 +93,34 @@ export class OriginInput {
     const o = this.hit(screen);
     if (!o) return false;
     this.origin = o;
-    this.start = screen;
-    this.dragging = false;
+    this.tah.start(screen, {
+      preview: (d, free) => {
+        const r = free ? d : { x: roundTo(d.x), y: roundTo(d.y) };
+        this.shown = this.keepAxis(o, this.moveTo(o, { x: o.at.x + r.x, y: o.at.y + r.y }, free), d);
+      },
+      clear: () => (this.shown = this.shownPanel = null),
+      commit: () => {
+        const m = this.shown;
+        if (m && Math.hypot(m.at.x - o.at.x, m.at.y - o.at.y) > 0.05)
+          this.s.run('covering.setOrigin', m.params);
+      },
+      click: () => undefined,
+    });
     return true;
   }
 
-  move(screen: Vec2, alt: boolean): boolean {
-    const o = this.origin;
-    if (!o || !this.start) {
+  /** Tah držený v jedné ose (Shift, číslo ve směru osy): přichycení druhou osu nepohne. */
+  private keepAxis(o: ElevationOrigin, m: OriginMove | null, d: Vec2): OriginMove | null {
+    const room = this.s.model.rooms[o.roomId];
+    if (!m || !room || (d.x && d.y)) return m;
+    const at = d.y ? { x: o.at.x, y: m.at.y } : { x: m.at.x, y: o.at.y };
+    const r = moveOrigin(room, o, at, 0);
+    const { u, v } = m.snapped;
+    return { ...r, snapped: { ...r.snapped, ...(d.y ? { v } : { u }) } };
+  }
+
+  move(screen: Vec2, alt: boolean, shift = false): boolean {
+    if (!this.tah.active) {
       if (!this.picking) return false;
       const at = this.v.toWorld(screen);
       const p = originUnder(this.s.model, this.id, at);
@@ -107,27 +128,32 @@ export class OriginInput {
       if (!p) this.shownPanel = null;
       return true;
     }
-    if (Math.hypot(screen.x - this.start.x, screen.y - this.start.y) > DRAG_PX) this.dragging = true;
-    if (!this.dragging) return false;
-    const d = { x: (screen.x - this.start.x) / this.v.s, y: -(screen.y - this.start.y) / this.v.s };
-    const r = alt ? d : { x: roundTo(d.x), y: roundTo(d.y) };
-    this.shown = this.moveTo(o, { x: o.at.x + r.x, y: o.at.y + r.y }, alt);
-    return true;
+    this.tah.move(screen, alt, shift);
+    return this.tah.moved;
   }
 
   up(): boolean {
     if (!this.origin) return false;
-    const m = this.shown;
-    if (this.dragging && m && Math.hypot(m.at.x - this.origin.at.x, m.at.y - this.origin.at.y) > 0.05)
-      this.s.run('covering.setOrigin', m.params);
-    this.origin = this.start = this.shown = this.shownPanel = this.last = null;
-    this.dragging = false;
+    this.tah.up();
+    this.settle();
     return true;
+  }
+
+  /** Číslo a Enter během tahu úchytu. */
+  key(k: string): boolean {
+    const used = this.tah.key(k);
+    if (used) this.settle();
+    return used;
+  }
+
+  private settle() {
+    if (this.tah.active) return;
+    this.origin = this.shown = this.shownPanel = this.last = null;
   }
 
   /** Zkušební model během tažení; stejný posun = tentýž model (fronta R1207-4). */
   previewModel(): Model | null {
-    const m = this.dragging || this.picking ? this.shown : null;
+    const m = this.tah.moved || this.picking ? this.shown : null;
     if (!m) return null;
     const key = JSON.stringify(m.params);
     const base = this.s.model;
@@ -140,19 +166,24 @@ export class OriginInput {
   /** Nápověda do stavového řádku (null = nic k počátku pod kurzorem). */
   status(screen: Vec2 | null): string | null {
     if (this.picking) return PICK_HINT;
-    if (this.dragging) return ORIGIN_HINT;
+    if (this.tah.moved) return ORIGIN_HINT;
     return screen && this.hit(screen) ? ORIGIN_HINT : null;
   }
 
   cursor(screen: Vec2 | null): string | null {
     if (this.picking) return 'crosshair';
-    return this.dragging || (screen && this.hit(screen)) ? 'move' : null;
+    return this.tah.moved || (screen && this.hit(screen)) ? 'move' : null;
   }
 
   /** Esc nebo zavření okna: konec výběru bodu i rozpracovaného tažení (bez příkazu). */
   cancel() {
     delete this.s.elevationEdit.pickOrigin;
-    this.origin = this.start = this.shown = this.shownPanel = this.last = null;
-    this.dragging = false;
+    this.drop();
+  }
+
+  /** Zahodí rozpracovaný tah, nástroj zůstane. */
+  drop() {
+    this.tah.cancel();
+    this.origin = this.shown = this.shownPanel = this.last = null;
   }
 }

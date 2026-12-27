@@ -124,7 +124,14 @@ v Revitu / Archicadu); levý info box místnosti dál ukazuje všechny vlastnost
   nevypneš.
 - **Dělicí čára:** ve Výběru klik na čáru ji vybere – ve výkresu kóty k okrajům plochy, vpravo v panelu
   **poloha** číslem a **vazba** (od začátku / od konce líce, od podlahy / od stropu; změna vazby nechá čáru
-  na místě), **Delete** ji smaže (sousední díly se sloučí, větší vyhraje). Tah čáru posune.
+  na místě), **Delete** ji smaže (sousední díly se sloučí, větší vyhraje). Tah čáru posune, **šipky** také:
+  o 10 mm, se **Shift** o 100 mm, s **Ctrl** o 1000 mm.
+- **Dočasné kóty:** vybraná čára ukáže vzdálenosti ke krajům plochy, jeden vybraný díl svou šířku, výšku
+  a odstupy. **Klik na číslo** ho otevře k přepsání a **Enter** posune dělicí čáru na té straně. Číslo, které
+  ohraničuje jen kraj plochy nebo zóna, je pouhý údaj.
+- **Číslo během tahu:** táhni počátek spárořezu, dělicí čáru, hranici zóny nebo výřez, napiš třeba `250`
+  a **Enter** – posune se přesně o 250 mm ve směru tahu. **Backspace** maže číslici, **Esc** tah zruší, myš
+  můžeš mezitím pustit. **Shift** drží počátek, šikmou čáru a výřez vodorovně nebo svisle.
 - **Panel výběru vpravo** ukáže, co je vybrané: dělicí čáru, díl (typ, m², Rozdělit, Sloučit), zónu, stěnu
   (vlastní zóny, počátek spárořezu) a štětec; bez výběru zóny místnosti.
 - Klávesy nástrojů jsou v tabulce kláves (kontext Výkres obkladu).
@@ -169,7 +176,9 @@ za umyvadlem).
   kurzorem. **Mezerník** přepne na další směr (zvýrazní se ikona), **Shift** = čára přes celou plochu. Náhled ukáže vzdálenosti
   od okrajů dílu; čára se přichytí na roh, střed, osu a hrany okna, parapet, nadpraží, hrany zón a dílů
   (**Alt** volně). Po kliku se vrátí Výběr (zámek **L** nástroj podrží), **Esc** = Výběr.
-- **Plocha:** nástroj **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny).
+  Místo kliku jde napsat **vzdálenost od levého / spodního okraje dílu** a **Enter**.
+- **Plocha:** nástroj **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny). Přesný
+  rozměr: během tahu napiš šířku, **Tab**, výšku a **Enter**.
 - **Výběr:** klik do dílu ho vybere, **Shift+klik** přidá další. Panel výběru vpravo v okně ukáže typ, m² a tlačítka
   **Rozdělit: Svisle · Vodorovně · Šikmo · n × m**, **Sloučit** (jen díly se společnou hranou – roh nestačí) a
   **Zrušit dělení dílu** (nebo **Delete**). Totéž nabídne **pravé tlačítko** na dílu.

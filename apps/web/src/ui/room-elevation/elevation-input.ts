@@ -6,6 +6,8 @@
 import type { Model, Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import type { Session } from '../../session/session.ts';
+import { dimAt, editElevationDim } from './elevation-dims.ts';
+import type { ElevationDrag } from './elevation-drag.ts';
 import { OriginInput } from './origin-input.ts';
 import { RegionInput } from './region-input.ts';
 import { ViewportInput } from './viewport-input.ts';
@@ -29,7 +31,7 @@ export class ElevationInput {
     private readonly s: Session,
     readonly id: string,
     private readonly v: Viewport,
-    menuAt?: (p: Vec2) => Vec2,
+    private readonly menuAt: (p: Vec2) => Vec2 = (p) => p,
   ) {
     this.zones = new ZoneInput(s, id, v);
     this.origins = new OriginInput(s, id, v);
@@ -43,8 +45,12 @@ export class ElevationInput {
 
   down(screen: Vec2, button: number, ctrl = false, alt = false, shift = false) {
     this.click = null;
+    // Tah nebo obdélník s napsaným číslem čeká na Enter: stisk jinam ho zahodí a nic dalšího neudělá.
+    if (button === 0 && this.dropTyped()) return;
     // Levý klik kamkoli zruší výběr výřezu (VO4); klik na výřez ho po puštění vybere znovu.
     if (button === 0) delete this.s.elevationEdit.viewport;
+    const dim = button === 0 && !shift && !ctrl ? dimAt(this.s, this.v, this.id, screen) : null;
+    if (dim) return editElevationDim(this.s, dim, this.menuAt(screen));
     if (button === 0 && this.origins.down(screen, alt)) return;
     if (button === 0 && this.regions.down(screen, alt, shift)) return;
     if (button === 0 && this.viewports.down(screen)) return;
@@ -56,21 +62,55 @@ export class ElevationInput {
   }
 
   move(screen: Vec2, alt: boolean, shift = false): boolean {
+    // Prostřední tlačítko posouvá výkres i během nástroje.
+    if (this.pan && !this.click) return this.panTo(screen);
     if (this.zones.active) return this.zones.move(screen, alt);
-    if (this.viewports.move(screen)) return true;
+    if (this.origins.active) return this.origins.move(screen, alt, shift);
+    if (this.viewports.move(screen, alt, shift)) return true;
     if (this.regions.active || this.regions.drawing) return this.regions.move(screen, alt, shift);
     const c = this.click;
     if (c && Math.hypot(screen.x - c.at.x, screen.y - c.at.y) > DRAG_PX) this.click = null;
-    if (this.pan) {
-      this.v.pan(screen.x - this.pan.x, screen.y - this.pan.y);
-      this.pan = screen;
-      return true;
-    }
-    return this.origins.move(screen, alt);
+    return this.pan ? this.panTo(screen) : this.origins.move(screen, alt);
+  }
+
+  private panTo(screen: Vec2): boolean {
+    if (this.pan) this.v.pan(screen.x - this.pan.x, screen.y - this.pan.y);
+    this.pan = screen;
+    return true;
+  }
+
+  /** Běžící tah (počátek, hranice zóny, výřez, dělicí čára), nebo null. */
+  private get tah(): ElevationDrag | null {
+    const all = [this.zones.tah, this.origins.tah, this.viewports.tah, this.regions.tah];
+    return all.find((t) => t.active) ?? null;
+  }
+
+  /** Číslo napsané během tahu (posun v mm), nebo null. */
+  get typed(): string | null {
+    return this.tah?.typed ?? null;
+  }
+
+  /** Klávesy tahu a kreslení (standard 2.12): číslice, Tab, Backspace, Enter; true = zpracováno. */
+  key(k: string): boolean {
+    if (this.zones.active) return this.zones.key(k);
+    if (this.origins.active) return this.origins.key(k);
+    if (this.viewports.active) return this.viewports.key(k);
+    return this.regions.key(k);
+  }
+
+  /** Zahodí tah nebo obdélník čekající po puštění myši na Enter; true = něco čekalo. */
+  dropTyped(): boolean {
+    if (this.regions.dropWaiting()) return true;
+    if (this.typed === null) return false;
+    this.zones.cancel();
+    this.viewports.cancel();
+    this.origins.drop();
+    return true;
   }
 
   up() {
     if (this.zones.active) return this.zones.up();
+    if (this.pan && !this.click) return void (this.pan = null);
     if (this.regions.up()) return;
     if (this.viewports.up()) return;
     if (this.click) this.zones.click(this.click.at, this.click.ctrl);
@@ -110,6 +150,7 @@ export class ElevationInput {
   /** Kurzor: počátek (move / zaměřovač), hranice zóny svisle, při posunu ručička. */
   cursor(screen: Vec2 | null): string {
     if (this.pan && !this.click) return 'grabbing';
+    if (screen && !this.busy && dimAt(this.s, this.v, this.id, screen)) return 'text';
     return (
       this.origins.cursor(screen) ??
       this.regions.cursor(screen) ??

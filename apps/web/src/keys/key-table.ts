@@ -196,6 +196,7 @@ const OTHER: readonly KeyEntry[] = [
     'Výkres obkladu',
     'Odebrat vybraný pohled z výkresu (VO4) / smazat vybranou dělicí čáru / zrušit dělení vybraných dílů',
   ),
+  k('Arrows', 'Výkres obkladu', 'Posunout vybranou dělicí čáru o 10 mm (Shift 100, Ctrl 1000)'),
   k('Escape', 'Výkres obkladu', 'Zpět na Výběr (konec nástroje, štětce a menu)'),
   k('F2', 'Seznam v Obsahu', 'Přejmenovat pohled nebo výkres na řádku'),
   k('Delete', 'Seznam v Obsahu', 'Smazat uložený pohled na řádku'),
