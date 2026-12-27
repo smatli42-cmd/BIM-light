@@ -89,7 +89,7 @@ test.describe('pravidla-interakce / Výběr', () => {
     const p = await px(page, -150, 1500);
     await page.mouse.click(p.x, p.y, { button: 'right' });
     await expect(page.getByTestId('context-menu')).toBeVisible();
-    await page.getByRole('button', { name: 'Vybrat stejný typ' }).click();
+    await page.getByTestId('context-menu').getByRole('button', { name: 'Vybrat stejný typ' }).click();
     expect((await selection(page)).walls.length).toBe(4);
   });
 
