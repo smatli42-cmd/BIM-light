@@ -119,7 +119,7 @@ drobnosti. Všechno opravené, každé má test.
 
 ## P6, výkres na list: akceptační list (příklady s mírami)
 
-Schváleno 27. 12. 2026, bez přepínače. Příklady 1 až 3 jsou na bytě z `?ukazka=podhledy` (obývací pokoj 7 200 × 5 000, strop
+Schváleno 27. 12. 2026, bez přepínače, formát 187. Příklady 1 až 3 jsou na bytě z `?ukazka=podhledy` (obývací pokoj 7 200 × 5 000, strop
 2 800), příklady 4 až 9 na témž bytě s hotovým podhledem z předlohy (`?ukazka=podhledy-vykres`: základ +2,650, pás 500
 +2,500 s LED, ostrůvek 1 800 × 900 +2,400 s LED, sníženina nad linkou 3 600 × 1 500 +2,400, záclonový kaslík u oken).
 
