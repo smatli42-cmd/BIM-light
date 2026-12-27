@@ -7,6 +7,7 @@ import {
   boxOutline,
   cabinetFootprint,
   itemOutline,
+  itemsOfAssembly,
   worktopOutlines,
   cabinetFrame,
   drainOutline,
@@ -103,3 +104,12 @@ export const OUTLINED_KEYS: readonly PickKey[] = [
 
 /** Vybrané prvky, které se zvýrazní obrysem. */
 export const outlined = (sel: Selection): Id[] => OUTLINED_KEYS.flatMap((k) => sel.of(k));
+
+/** Čalounění a díly celých vybraných sestav: patří k nim, i když samy ve výběru nejsou. */
+export function assemblyExtras(m: Model, sel: Selection): Id[] {
+  const picked = new Set(sel.of('cabinetIds'));
+  if (!picked.size) return [];
+  return Object.values(m.furnitureAssemblies)
+    .filter((a) => a.memberIds.length && a.memberIds.every((id) => picked.has(id)))
+    .flatMap((a) => itemsOfAssembly(m, a).map((it) => it.id));
+}

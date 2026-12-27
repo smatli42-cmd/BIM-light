@@ -1,11 +1,16 @@
 // Kreslicí základ obrázků panelu skříně (schválená maketa var. A, draw.js): obdélník, čára, kóta se šikmými
 // zářezy a plátno obrázku. Souřadnice jsou body makety (12 = 1 rem), obrázek proto roste s velikostí
 // rozhraní. Barvy a tloušťky čar drží třídy `d-…` ve styles/cabinet-pics.css, ne tento soubor.
+import { groupThousands } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 
 /** Kolik bodů obrázku je 1 rem (velikost Střední). */
 const PT = 12;
 const n1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Číslo kóty s mezerou po tisících jako na výkrese („2 300“). */
+export const dimNum = (n: number) => groupThousands(String(n)).replace(/ /g, '\u00a0');
+const dimText = (t: ComponentChildren) => (typeof t === 'number' ? dimNum(t) : t);
 
 /** Obdélník v bodech obrázku (y dolů). */
 export interface Px {
@@ -80,7 +85,7 @@ export function DimH({ a, b, at, from, text, c }: DimProps) {
       ))}
       {text !== undefined && (
         <Txt x={(a + b) / 2} y={at + 13} c={c}>
-          {text}
+          {dimText(text)}
         </Txt>
       )}
     </>
@@ -99,7 +104,7 @@ export function DimV({ a, b, at, from, text, c }: DimProps) {
       ))}
       {text !== undefined && (
         <Txt x={at - 5} y={(a + b) / 2 + 4} c={c} end>
-          {text}
+          {dimText(text)}
         </Txt>
       )}
     </>

@@ -4,7 +4,11 @@
 import { cabinetFrame, cabinetBox, toLocal, boxOutline } from '../cabinet/frame.ts';
 import { ROLE_DEFAULTS } from '../cabinet/roles.ts';
 import { layoutSpaces } from '../cabinet/spaces.ts';
-import type { CabinetSpace } from '../cabinet/types.ts';
+import { clippedBoards } from '../cabinet/parts.ts';
+import { cabinetSolids } from '../cabinet/solids.ts';
+import type { Cabinet, CabinetSpace } from '../cabinet/types.ts';
+import type { Vec3 } from '../covering/frame.ts';
+import type { Id } from '../ids/index.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import type { Model } from '../model/types.ts';
 import { entryPieces } from './summary.ts';
@@ -21,12 +25,57 @@ export interface PreviewPiece {
   /** Přihrádky a příčky čela (x, z od levého dolního rohu kusu); prázdné = celé čelo jako jedna plocha. */
   readonly spaces: readonly { readonly rect: GridRect; readonly panel: CabinetSpace }[];
   readonly bars: readonly GridRect[];
+  /** Kus seříznutý šikminou: viditelné plochy dílců (v soustavě prvního kusu) odzadu dopředu místo kvádru. */
+  readonly faces?: readonly PreviewFace[];
+}
+
+export interface PreviewFace {
+  readonly kind: 'front' | 'side' | 'top';
+  readonly points: readonly Vec3[];
 }
 
 const NO_STOREYS = { storeys: {} } as unknown as Model;
 
-/** Kusy položky pro náhled; seřazené odzadu dopředu a zdola nahoru (pořadí kreslení). */
-export function atypEntryPreview(e: AtypEntry): PreviewPiece[] {
+/** Kam se plocha dílce dívá v náhledu (zepředu, zprava, shora); odvrácená = null. */
+function facing(p: readonly Vec3[]): PreviewFace['kind'] | null {
+  const n = { x: 0, y: 0, z: 0 };
+  p.forEach((q, i) => {
+    const r = p[(i + 1) % p.length] as Vec3;
+    n.x += (q.y - r.y) * (q.z + r.z);
+    n.y += (q.z - r.z) * (q.x + r.x);
+    n.z += (q.x - r.x) * (q.y + r.y);
+  });
+  const l = Math.hypot(n.x, n.y, n.z) || 1;
+  if (n.z / l > 0.3) return 'top';
+  if (n.y / l < -0.3) return 'front';
+  return n.x / l > 0.3 ? 'side' : null;
+}
+
+/** Plochy kusu, který v projektu stojí pod šikminou; undefined = nic ho neřeže. */
+function slopedFaces(m: Model, first: Cabinet, id: Id): PreviewFace[] | undefined {
+  const c = m.cabinets?.[id];
+  const base = m.cabinets?.[first.id];
+  const solids = c ? cabinetSolids(m, c) : [];
+  if (!c || !base || !clippedBoards(m, c).size) return undefined;
+  const f = cabinetFrame(m, base);
+  const boards = new Set([...c.boards.map((b) => b.id), 'cover']);
+  const depth = (x: PreviewFace) => Math.max(...x.points.map((p) => p.y));
+  return solids
+    .filter((s) => boards.has(s.boardId))
+    .flatMap((s) => s.faces)
+    .flatMap((face): PreviewFace[] => {
+      const points = face.map((p) => ({ ...toLocal(f, p), z: p.z - f.z0 + base.elevation }));
+      const kind = facing(points);
+      return kind ? [{ kind, points }] : [];
+    })
+    .sort((a, b) => depth(b) - depth(a));
+}
+
+/**
+ * Kusy položky pro náhled; seřazené odzadu dopředu a zdola nahoru (pořadí kreslení). `m` = projekt, ve kterém kusy
+ * stojí (okno Uložit do knihovny): kus pod šikminou se ukáže seříznutý.
+ */
+export function atypEntryPreview(e: AtypEntry, m?: Model): PreviewPiece[] {
   const pieces = entryPieces(e);
   const first = pieces[0];
   if (!first) return [];
@@ -40,7 +89,9 @@ export function atypEntryPreview(e: AtypEntry): PreviewPiece[] {
       c.corpus && c.spaces
         ? layoutSpaces(c.corpus, c.spaces, (r) => ROLE_DEFAULTS[r].thickness)
         : { panels: [], bars: [] };
+    const faces = m && slopedFaces(m, first, c.id);
     return {
+      ...(faces && { faces }),
       x: Math.min(...xs),
       y: Math.min(...ys),
       z: c.elevation + b.z,

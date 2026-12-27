@@ -9,6 +9,7 @@ import {
   type AtypEntry,
   type AtypKind,
   type ClipPackage,
+  type Model,
   type Id,
 } from '@bim-light/core';
 import { useMemo, useRef, useState } from 'preact/hooks';
@@ -99,12 +100,12 @@ function Choice(p: {
   );
 }
 
-function Preview({ entry }: { entry: AtypEntry }) {
+function Preview({ entry, model }: { entry: AtypEntry; model: Model }) {
   const [view, setView] = useState<FurnitureView>('3d');
   return (
     <>
       <div class="save-lib-prev">
-        <FurniturePreview entry={entry} view={view} />
+        <FurniturePreview entry={entry} view={view} model={model} />
       </div>
       <Segment
         value={view}
@@ -178,7 +179,7 @@ export function SaveToLibraryDialog({ s, id, suggest, onClose }: Props) {
       onClose={onClose}
       footEnd={<Foot ok={!!name.trim()} onClose={onClose} onSave={() => void save()} />}
     >
-      <Preview entry={entry} />
+      <Preview entry={entry} model={s.model} />
       <div class="fields">
         <label>
           Název

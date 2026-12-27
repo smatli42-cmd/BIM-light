@@ -5,6 +5,7 @@
 import { parseNumber, setSharedTempDim, type AxisBox, type Id, type SharedTempDim } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { dimNum } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { selectOnOpen } from '../kit/select-on-open.ts';
 
@@ -79,7 +80,7 @@ export function TempDimValues(p: ValuesProps) {
               />
             ) : (
               <button type="button" data-testid={`asm-tdim-${d.key}`} onClick={() => setEdit(d.key)}>
-                {d.value}
+                {dimNum(d.value)}
               </button>
             )}
           </div>

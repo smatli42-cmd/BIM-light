@@ -26,6 +26,7 @@ export function PartsTable({ s, c }: { s: Session; c: Cabinet }) {
             <td>
               {r.name}
               {r.clipped ? ' *' : ''}
+              {r.note && <div class="muted">{r.note}</div>}
             </td>
             <td>{r.material}</td>
             <td>{[r.length, r.width, r.thickness].map(numberText).join(' × ')}</td>
@@ -54,7 +55,7 @@ export function CabinetParts({ s, c }: { s: Session; c: Cabinet }) {
   return (
     <Section
       title="Seznam dílců"
-      info="Stejné dílce sečtené; * = seříznuto šikminou, přířez upravit podle skutečnosti."
+      info="Stejné dílce sečtené; * = seříznuto šikminou: rozměr je hrubý přířez, čistá míra je v poznámce."
     >
       <PartsTable s={s} c={c} />
     </Section>

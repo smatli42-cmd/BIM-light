@@ -7,6 +7,7 @@ import { CROSS_RULES } from '../rules/cross-rules.ts';
 import { itemOf } from '../rules/items.ts';
 import { cabinetBox } from '../cabinet/frame.ts';
 import { worktopJunctionMarks } from '../worktop/marks.ts';
+import { itemsOfAssembly } from '../item/furniture-part.ts';
 import { orderedMembers } from '../furniture-assembly/member-order.ts';
 
 export interface MemberRow {
@@ -72,7 +73,7 @@ export function memberRows(m: Model, groupId: Id): MemberRow[] {
   );
 }
 
-/** Členové sestavy jako řádky seznamu (navrh-skupina-sestava 3.4): kusy, společné díly a pracovní desky. */
+/** Členové sestavy jako řádky seznamu (navrh-skupina-sestava 3.4): kusy, společné díly, pracovní desky a čalounění. */
 export function assemblyRows(m: Model, assemblyId: Id): MemberRow[] {
   const a = m.furnitureAssemblies?.[assemblyId];
   if (!a) return [];
@@ -85,5 +86,6 @@ export function assemblyRows(m: Model, assemblyId: Id): MemberRow[] {
     ...orderedMembers(m, a).map((c) => c.id),
     ...shared.map((c) => c.id),
     ...tops.map((w) => w.id),
+    ...itemsOfAssembly(m, a).map((it) => it.id),
   ].flatMap((id) => memberRow(m, id) ?? []);
 }

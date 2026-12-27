@@ -24,9 +24,10 @@ import { paintLevel, paintPlace } from '../../interaction/place-paint.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { placeStateOf, placeToolOf } from '../../session/item-place-tool.ts';
 import type { Session } from '../../session/session.ts';
-import { FrontShape } from '../cabinet-editor/EditorStage.tsx';
+import { frontCut } from '../cabinet-editor/solid-shapes.ts';
 import { DimH, Floor, R } from '../cabinet-panel/draw.tsx';
-import type { Place } from '../cabinet-panel/elevation-pic.tsx';
+import { ElevationBody, type Place } from '../cabinet-panel/elevation-pic.tsx';
+import { cabinetElevation } from '../cabinet-panel/elevation.ts';
 import { JoinOffer } from './JoinOffer.tsx';
 import { SurfaceStage, type SurfaceView } from './SurfaceStage.tsx';
 
@@ -121,24 +122,26 @@ function useGapHover(s: Session, id: string) {
   useEffect(() => s.subscribe(() => set(under())), [s, id]);
 }
 
-function Picture(p: { s: Session; c: Cabinet; row: Row; at: Place; w: number }) {
+export function RowPicture(p: { s: Session; c: Cabinet; row: Row; at: Place; w: number }) {
   const { s, c, row, at } = p;
   useGapHover(s, c.id);
   const X = (v: number) => at.x + v * at.k;
   const on = activeGap(s, c, row);
   const xs = row.pieces.flatMap(({ box }) => [box.x, box.x + box.dx]);
   const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
-  const text = (v: number) => String(Math.round(v));
+  const text = (v: number) => Math.round(v);
   return (
     <>
       <Floor w={p.w} y={at.y} />
       {row.pieces.map(({ cabinet: k, box }) => (
-        <FrontShape
+        // Vybraný je sedák nebo panel, ne skříň, u které se zakládá: všechny kusy řady vypadají stejně.
+        <ElevationBody
           key={k.id}
-          s={s}
-          c={k}
+          e={cabinetElevation(s.model, k)}
           at={{ ...at, x: X(box.x), y: at.y - k.elevation * at.k }}
-          main={false}
+          mode="front"
+          legs
+          cut={frontCut(s.model, k)}
         />
       ))}
       {row.gaps.map((g) => (
@@ -189,7 +192,7 @@ export function RowStage({ s, c, win, alien }: { s: Session; c: Cabinet; win: nu
         testid="cab-row-stage"
         label={`Řada nábytku s kusem ${c.name || c.mark}`}
         view={rowView(s, c, row)}
-        pic={(x) => <Picture s={s} c={c} row={row} at={x.at} w={x.w} />}
+        pic={(x) => <RowPicture s={s} c={c} row={row} at={x.at} w={x.w} />}
         alien={alien}
       />
       <JoinOffer s={s} id={c.id} />

@@ -3,7 +3,7 @@
 import { cutoutLabel } from '../cutout/outline.ts';
 import type { Model } from '../model/types.ts';
 import { boardMaterialId } from './materials.ts';
-import { edgeProfileNote } from './edge-profile.ts';
+import { edgeProfileNote } from './edge-corners.ts';
 import { profilePartRows } from './profile-part-rows.ts';
 import { pathPartRows } from './path-parts-rows.ts';
 import { miterNote } from './miter.ts';
@@ -13,6 +13,7 @@ import { frontParts, type FrontPartPiece } from './front-style-pieces.ts';
 import { ROLE_NAMES } from './roles.ts';
 import { isPullout } from './shelves-gen.ts';
 import { cabinetCut, cabinetSolids, hasVolume, type CabinetCut } from './solids.ts';
+import { clippedSizes } from './clipped-size.ts';
 import type { Board, BoardRole, Cabinet } from './types.ts';
 
 export interface PartRow {
@@ -29,7 +30,7 @@ export interface PartRow {
   readonly width: number;
   readonly thickness: number;
   readonly count: number;
-  /** Dílec je seříznutý šikminou – přířez se upraví podle skutečnosti; zaklopení je šikmé vždy. */
+  /** Dílec je seříznutý šikminou – čistá míra je v poznámce; zaklopení je šikmé vždy. */
   readonly clipped: boolean;
   readonly boardIds: readonly string[];
   /** Výřezy dílce do legendy („výřez 560 × 490, R10“); prázdné = bez výřezu. */
@@ -40,7 +41,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 /**
  * Poznámka dílce: výřezy (navrh-editor-skrine 7.2 bod 4 – poznámka k dílci v legendě), dílec z obrysu
- * „tvar dle výkresu“ (rozměry = obalový obdélník) a profily hran „hrana: R3 (přední)“ (atyp A3b).
+ * „tvar dle výkresu“ (rozměry = obalový obdélník) a profily hran „hrana: R3 (přední) 1200 mm“ (atyp A3b).
  */
 const noteOf = (m: Model, b: Board, extra = '') =>
   [
@@ -89,9 +90,11 @@ export function cabinetParts(model: Model, c: Cabinet): PartRow[] {
   const rows = new Map<string, { b: Board; note: string; ids: string[] }>();
   // Čelo se stylem (A3c) a prosklená dvířka (E4c): v legendě vlysy a výplň zvlášť (truhlářský kusovník).
   const named = new WeakSet<Board>();
+  // Čistá míra po seříznutí patří do poznámky; různě seříznuté dílce mají vlastní řádek.
+  const net = clippedSizes(model, c, cut, cc);
   const pieces = c.boards.flatMap((b): FrontPartPiece[] => {
     const s = frontStyleOf(model, c, b);
-    if (!s) return [{ b, note: '' }];
+    if (!s) return [{ b, note: net.get(b.id) ?? '' }];
     const profile = s.kind === 'frame' && s.profileId ? model.profiles[s.profileId]?.name : '';
     const parts = frontParts(b, s, profile);
     for (const x of parts) if (x.b !== b) named.add(x.b);

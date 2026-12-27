@@ -126,8 +126,8 @@ function Picture(p: { m: Model; own: string; face: Face; at: Place; w: number })
           přední hrana
         </Txt>
       )}
-      <DimH a={X(0)} b={X(map.w)} at={Y(0) + 32} from={Y(0)} text={String(Math.round(map.w))} c="on2" />
-      <DimV a={Y(map.h)} b={Y(0)} at={X(0) - 30} from={X(0)} text={String(Math.round(map.h))} c="on2" />
+      <DimH a={X(0)} b={X(map.w)} at={Y(0) + 32} from={Y(0)} text={Math.round(map.w)} c="on2" />
+      <DimV a={Y(map.h)} b={Y(0)} at={X(0) - 30} from={X(0)} text={Math.round(map.h)} c="on2" />
     </>
   );
 }

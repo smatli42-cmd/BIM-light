@@ -145,11 +145,11 @@ describe(`${P} – profil hrany R3`, () => {
     expect(Math.min(...face.map((p) => p.z))).toBeCloseTo(b.z + 3, 0);
     expect(Math.max(...face.map((p) => p.z))).toBeCloseTo(b.z + b.thickness - 3, 0);
     const row = cabinetParts(f.model, c()).find((r) => r.boardIds.includes(b.id));
-    expect(row?.note).toBe('hrana: R3 (přední)');
+    expect(row?.note).toBe(`hrana: R3 (přední) ${b.length} mm`);
     expect(f.editor.execute('profile.delete', { profileId: pid }).ok).toBe(false);
   });
 
-  it(`${P} 2: oblouk profil hrany nedostane; seříznutý roh profil na hraně ponechá`, () => {
+  it(`${P} 2: oblouk dostane profil hrany samostatně; seříznutý roh profil na hraně ponechá`, () => {
     const { f, id, side } = cabinet();
     const [pid] = f.run('profile.create', { template: 'hrana-r3' });
     const b0 = side();
@@ -167,7 +167,8 @@ describe(`${P} – profil hrany R3`, () => {
       edge: 3,
       profileId: pid,
     });
-    expect(r.ok).toBe(false);
+    expect(r.ok).toBe(true);
+    expect(side().edgeProfiles).toEqual({ 2: pid, 3: pid });
   });
 });
 

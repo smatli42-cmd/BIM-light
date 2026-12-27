@@ -46,22 +46,25 @@ doplněk naráží do police, stěny nebo sousední skříně, kontrola to ohlá
 - **V editoru** (dvojklik na skříň) mají všechny úpravy obrázek nebo pole: *Přidat* vkládá věci, *Nastavit* mění celý kus,
   nebo to, co je v kresbě vybrané. Popis je na stránce [Panel Přidat a Nastavit](napoveda:nabytek-panel).
 - **V info boxu** vybrané skříně v půdorysu jsou označení, název, natočení, výška, rozměry, role a seznam dílců.
-- **Rozměry skříně:** *Nastavit* bez výběru – šířka, výška a hloubka. Ručně upravené dílce drží zámek a posunou se s ní.
+- **Rozměry skříně:** *Nastavit* bez výběru – šířka, výška a hloubka. Skříň zády u stěny při změně hloubky drží záda a
+  posune čelo, volně stojící drží čelo. Ručně upravené dílce drží zámek a posunou se s ní.
 - **Materiály:** *Nastavit › Materiály* – dekory, tloušťky a hrany korpusu, čel, zad a soklu najednou.
 - **Dílec:** klikni na něj v kresbě; *Nastavit* ukáže rozměry, polohu, dekor, otvory, tvar hran, název a roli. V kresbě má
   úchopy na středech hran.
 - Přesun, kopie, otočení a zrcadlení jako u ostatních prvků; zrcadlení prohodí závěsy dvířek. U vybrané
   skříně se ukážou dočasné kóty k nejbližším stěnám a sousedům ([jak na ně](napoveda:predmety)).
 - **Přichytávání:** při tažení se skříň přichytí zády nebo bokem k líci stěny a k jiné skříni – bok k boku,
-  zarovnaná čela i záda. Natočení se nemění; Alt přichytávání vypne.
+  zarovnaná čela i záda. Natočení se nemění; Alt přichytávání vypne. Stěna, kóta, Přesunout, Kopírovat a ostatní
+  nástroje se v půdorysu chytají rohů, hran, středů hran a středu nábytku, i natočeného a v sestavě.
 
 ## Skříň pod šikminou
 
 Skříň v podkroví se sama ořízne **šikminou** – spodním lícem střechy: dílce, které by trčely nad šikminu,
 mají ve 3D seříznutý vršek. Šikmina je **zaklopená**: nahoře ji uzavře šikmý dílec **zaklopení** rovnoběžný se
 střechou (tloušťka a materiál podle role *zaklopení*), ostatní dílce končí pod ním. V datech zůstávají dílce
-obdélníkové (přířez), v seznamu dílců je seříznutý dílec označený `*` – skutečný tvar odměř ve 3D nebo počkej
-na výkres skříně (N2). Vyzkoušej skříň A12 ve scéně [Nábytek na míru](ukazka:nabytek).
+obdélníkové (přířez), v seznamu dílců je seříznutý dílec označený `*` a pod názvem má
+čistou míru „po seříznutí 582 × 2037/1548 mm“ (u šikmé hrany delší / kratší strana). *Uložit do knihovny* ukáže skříň
+seříznutou jako v projektu; po vložení jinam se přizpůsobí střeše nad sebou. Vyzkoušej skříň A12 ve scéně [Nábytek na míru](ukazka:nabytek).
 Skříň, která by byla **celá nad střechou**, program nezaloží – sniž výšku nad podlahou nebo zvol jiné místo.
 
 V info boxu skříně část **Šikmina**:
@@ -323,7 +326,8 @@ Ukázka [atyp A3b](ukazka:a3b).
   3D i seznam dílců se přepočítají; ve výpisu je obalový rozměr a poznámka „tvar dle výkresu“. **Obdélník**
   tvar zruší. Tah hrany tvarovaný dílec protáhne (posune se strana za středem).
 - **Profil hrany** – na téže stránce vyber u přímé hrany (přední, zadní…) profil z Knihovny 2D › Profily,
-  např. šablonu *Hrana R3*. V řezu je hrana zaoblená, ve výpisu „hrana: R3 (přední)“. Profil hrany je pás
+  např. šablonu *Hrana R3*. V řezu je hrana zaoblená, ve výpisu „hrana: R3 (přední) 1200 mm“. Oblý roh mezi
+  dvěma rovnými hranami se stejným profilem ho dostane sám a jeho délka se počítá. Profil hrany je pás
   hrany: levá strana se napojí na desku, pravá je líc hrany; jiná tloušťka desky ho protáhne.
 - **Profilové dílce** – *Sokl a nohy › Profilovaný* a *Lišty a šikmina › Profil kolem*: zvol profil (šablona *Sokl
   tvarovaný*) a strany (levý bok, čelo, pravý bok); lišta jde vně skříně, v rozích
@@ -335,8 +339,8 @@ Ukázka [atyp A3b](ukazka:a3b).
   vpravo od směru dráhy, nahoru k divákovi roviny (v půdorysu nahoru, na čele dopředu). Po oblouku a křivce
   jde lišta plynule, v ostrém lomu je pokos a nový kus. Ve výpisu je rozvinutá délka a u křivky
   „tvar dle výkresu“.
-- **Profilovaná hrana stolu** – rovná hrana desky: *Profil hrany* (Hrana R3). Hrana po oblouku (zaoblené čelo
-  desky): tvar desky přes **Upravit obrys…** a na oblouk lišta po stejné dráze (nákližek z profilu).
+- **Profilovaná hrana stolu** – rovná hrana desky: *Profil hrany* (Hrana R3). Zaoblené rohy profil obejde sám;
+  hrana po dlouhém oblouku (vypouklé čelo): tvar desky přes **Upravit obrys…** a na oblouk lišta po stejné dráze (nákližek z profilu).
 
 ## Atyp: ohýbaná deska a lamely
 

@@ -454,6 +454,18 @@ Etapa 7 (potvrzeno se schválením etapy 26. 12. 2026):
   *setFront*, ostatní přihrádky mají zpět svá čela; zásuvky zůstanou uvnitř. S vybraným křídlem platí pro přihrádku za ním.
 - **E7-13 Vlastní úchytka v Čele** se kreslí skutečným obrysem (soustružený knoflík = kruh), pohled a výkres ho měly už dřív.
 
+Průchod nábytkem 3 (27. 12. 2026):
+
+- **P3-1 Hloubka drží záda**, stojí-li kus zády nejvýš 30 mm od stěny; dál od stěny drží čelo.
+- **P3-2 Nástroje se chytají obálky nábytku:** rohy, středy hran, hrany a střed; roh stěny ve stejném místě má přednost.
+  Od nábytku nevedou pomocné čáry prodloužení (bylo by jich moc). Spotřebič v přihrádce se nenabízí, zastoupí ho skříň.
+- **P3-3 Oblý roh** převezme profil, jen když hladce navazuje na dvě rovné hrany se stejným profilem. Příkazem jde profil
+  dát i na samotný oblouk; poloměr musí být větší než hloubka profilu.
+- **P3-4 Čistá míra** je v poznámce výpisu, přířez ve sloupcích zůstává. Dílce se stejným přířezem a jinou čistou mírou
+  mají vlastní řádek.
+- **P3-5 Šikminu v náhledu** má jen okno Uložit do knihovny; dlaždice knihovny kreslí celý kus, protože se po vložení
+  ořízne podle střechy v novém místě.
+
 ## Maketa × program (1366 × 768)
 
 | Stav makety | Program | Odchylka a důvod |

@@ -33,7 +33,7 @@ import {
   SELECT,
 } from './overlay.ts';
 import { drawLock, drawTempDim } from './overlay-dims.ts';
-import { outlined } from './outlines.ts';
+import { assemblyExtras, outlined } from './outlines.ts';
 import { drawMarked, type Mark } from './highlight.ts';
 import { markedSelection, markOf, markOwner } from './marks.ts';
 import { draftGripViews } from '../interaction/tools/select/draft-modes.ts';
@@ -89,7 +89,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawFootingSelection(ctx, s, sel.of('footingIds'), model);
   drawIssueMarks(ctx, s);
   drawHoveredAlong(ctx, s);
-  drawWallOutlines(ctx, s, outlined(sel), SELECT, 2, model);
+  drawWallOutlines(ctx, s, [...outlined(sel), ...assemblyExtras(model, sel)], SELECT, 2, model);
   drawRoofLabels(ctx, s, model);
   drawFrameLocks(ctx, s, model);
   for (const d of o.draftDims ?? []) {

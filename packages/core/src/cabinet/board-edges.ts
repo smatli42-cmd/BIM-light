@@ -68,9 +68,16 @@ const near = (p: Vec2, q: Vec2, a: Vec2) => {
   return Math.abs(((q.x - p.x) * (a.y - p.y) - (q.y - p.y) * (a.x - p.x)) / d) < 0.5;
 };
 
+/** Tentýž oblouk obrysu (stejné konce i vyboulení). */
+export const sameArc = (e: OutlineEdge, x: OutlineEdge): boolean =>
+  !!e.bulge &&
+  Math.abs(e.bulge - x.bulge) < 1e-3 &&
+  Math.hypot(e.a.x - x.a.x, e.a.y - x.a.y) < 0.5 &&
+  Math.hypot(e.b.x - x.b.x, e.b.y - x.b.y) < 0.5;
+
 /**
  * Profily hran přenesené na nový obrys: přímá hrana nového obrysu na stejné přímce a se stejným směrem jako
- * profilovaná hrana starého (seříznutý roh hranu zkrátí, profil zůstane). Hrana, která zanikla, profil ztratí.
+ * profilovaná hrana starého (seříznutý roh hranu zkrátí, profil zůstane), oblouk jen beze změny. Hrana, která zanikla, profil ztratí.
  */
 export function remapEdgeProfiles(
   before: readonly OutlineEdge[],
@@ -81,13 +88,14 @@ export function remapEdgeProfiles(
   const out: Record<string, string> = {};
   for (const [k, id] of Object.entries(profiles)) {
     const e = before[Number(k)];
-    if (!e || e.bulge) continue;
-    const hit = after.find(
-      (x) =>
-        !x.bulge &&
-        near(e.a, e.b, x.a) &&
-        near(e.a, e.b, x.b) &&
-        (x.b.x - x.a.x) * (e.b.x - e.a.x) + (x.b.y - x.a.y) * (e.b.y - e.a.y) > 0,
+    if (!e) continue;
+    const hit = after.find((x) =>
+      e.bulge
+        ? sameArc(e, x)
+        : !x.bulge &&
+          near(e.a, e.b, x.a) &&
+          near(e.a, e.b, x.b) &&
+          (x.b.x - x.a.x) * (e.b.x - e.a.x) + (x.b.y - x.a.y) * (e.b.y - e.a.y) > 0,
     );
     if (hit) out[String(hit.index)] = id;
   }

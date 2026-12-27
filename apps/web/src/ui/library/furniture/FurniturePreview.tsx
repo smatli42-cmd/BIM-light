@@ -1,7 +1,7 @@
 // Náhled kusu na dlaždici okna Knihovna › Nábytek (maketa docs/maketa-moje-atypy.md bod 1 a 4): „3D“ = kosoúhlý
 // pohled (hloubka šikmo vpravo nahoru), „Pohled“ = zepředu. Čísla dá jádro (atypEntryPreview), barvy jen
 // proměnné z theme.css (třídy fp-* ve styles/library-furniture.css).
-import { atypEntryPreview, type AtypEntry, type PreviewPiece } from '@bim-light/core';
+import { atypEntryPreview, type AtypEntry, type Model, type PreviewPiece } from '@bim-light/core';
 import type { FurnitureView } from '../../../session/furniture-library-state.ts';
 
 /** Kosoúhlé promítání: hloubka zkrácená na polovinu pod 30°. */
@@ -68,7 +68,23 @@ function Front({ p, oblique }: { p: PreviewPiece; oblique: boolean }) {
   return <>{out}</>;
 }
 
+/** Kus pod šikminou: viditelné plochy jeho dílců. */
+const Sloped = ({ p, oblique }: { p: PreviewPiece; oblique: boolean }) => (
+  <g data-testid="fp-sloped">
+    {p.faces
+      ?.filter((x) => oblique || x.kind === 'front')
+      .map((x, i) => (
+        <polygon
+          key={i}
+          class={`fp-${x.kind}`}
+          points={poly(x.points.map((q) => pt(q.x, q.y, q.z, oblique)))}
+        />
+      ))}
+  </g>
+);
+
 function Piece({ p, oblique, hot }: { p: PreviewPiece; oblique: boolean; hot?: boolean }) {
+  if (p.faces) return <Sloped p={p} oblique={oblique} />;
   const q = (x: number, y: number, z: number) => pt(p.x + x, p.y + y, p.z + z, oblique);
   return (
     <g class={hot ? 'fp-changed' : undefined}>
@@ -110,11 +126,13 @@ interface PreviewProps {
   view: FurnitureView;
   /** Indexy kusů (pořadí atypEntryPreview) zvýrazněné oranžově – dialog Co se změní (A5b-2). */
   changed?: readonly number[];
+  /** Projekt, ve kterém kusy stojí: kus pod šikminou se ukáže seříznutý. */
+  model?: Model;
 }
 
-export function FurniturePreview({ entry, view, changed = [] }: PreviewProps) {
+export function FurniturePreview({ entry, view, changed = [], model }: PreviewProps) {
   const oblique = view === '3d';
-  const ps = atypEntryPreview(entry);
+  const ps = atypEntryPreview(entry, model);
   const hot = new Set(changed.map((i) => ps[i]));
   if (!ps.length) return null;
   return (

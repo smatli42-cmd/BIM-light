@@ -2,13 +2,13 @@
 // řady pod podlahou a celková délka, vlevo řetěz výšek všech hran kusů a dílů a celková výška; v půdorysu řetěz
 // šířek a celek pod kresbou, vpravo hloubky řad. Nad kusy v čele štítky s označením (vybraný modře).
 import type { AssemblyPiece, AssemblyView } from '@bim-light/core';
-import { DimH, DimV } from '../cabinet-panel/draw.tsx';
+import { DimH, dimNum, DimV } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import { PLAN_CUT } from './assembly-pics.tsx';
 
 const r = Math.round;
 /** Číslo kóty s mezerou po tisících jako v maketě („2 418“). */
-export const num = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+export const num = dimNum;
 
 /** Kusy dolní řady (nejnižší spodek kusu, u soklu na nožkách podlaha – ne dno korpusu) zleva doprava. */
 export function lowerRow(v: AssemblyView): AssemblyPiece[] {

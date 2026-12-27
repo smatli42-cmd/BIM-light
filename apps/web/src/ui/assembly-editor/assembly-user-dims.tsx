@@ -17,7 +17,7 @@ import { asmDimPoints, dimOffset, pickAsmDim, pickedAsmDim } from '../../session
 import type { PlaneDragStep } from '../../interaction/plane-drag.ts';
 import { assemblyPick } from '../../session/assembly-editor.ts';
 import type { Session } from '../../session/session.ts';
-import { DimH, DimV } from '../cabinet-panel/draw.tsx';
+import { DimH, dimNum, DimV } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import type { AssemblyViewKind } from './assembly-pics.tsx';
 import { selectOnOpen } from '../kit/select-on-open.ts';
@@ -89,7 +89,7 @@ function DimPreview(p: { pts: readonly Vec2[]; hover: PlaneDragStep | null; at: 
       {l && <D a={l.a} b={l.b} at={l.at} from={l.from} c="d-dt d-tdim" />}
       {l && a && b && (
         <text x={l.tx} y={l.ty} class="d-tdt" data-testid="asm-udim-live">
-          {Math.round(Math.abs(two.horizontal ? b.x - a.x : b.y - a.y))}
+          {dimNum(Math.round(Math.abs(two.horizontal ? b.x - a.x : b.y - a.y)))}
         </text>
       )}
       {h.label && (
@@ -157,7 +157,7 @@ export function UserDimValues(p: ValuesProps) {
                 data-testid={`asm-udim-${d.id}`}
                 onClick={() => (d.id === sel ? setEdit(d.id) : pickAsmDim(p.s, p.a.id, d.id))}
               >
-                {d.value}
+                {dimNum(d.value)}
               </button>
             )}
           </div>

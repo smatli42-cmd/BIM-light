@@ -81,7 +81,9 @@ describe(`AI scénář: ${P}`, () => {
     ]);
     const parts = must(c.ai.call<Parts[]>('cabinet.parts', { cabinetId: id })[0]).parts;
     expect(must(parts.find((r) => r.boardIds.includes(side.id))).note).toBe('tvar dle výkresu');
-    expect(must(parts.find((r) => r.boardIds.includes(shelf.id))).note).toBe('hrana: R3 (přední)');
+    expect(must(parts.find((r) => r.boardIds.includes(shelf.id))).note).toMatch(
+      /^hrana: R3 \(přední\) \d+ mm$/,
+    );
     expect(parts.filter((r) => r.name.startsWith('sokl')).map((r) => r.length)).toEqual([602, 944, 602]);
   });
 

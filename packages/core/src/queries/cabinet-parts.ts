@@ -24,7 +24,7 @@ export const cabinetPartsQuery = defineQuery<{ cabinetId?: string; storeyId?: st
   description:
     'Seznam dílců skříní pro výrobu: pro každou skříň (id, mark, name) řádky position, name, role, ' +
     'material, decor, edge, length × width × thickness (přířez, mm), count (stejné dílce sečtené; ruční dílce jen se shodným názvem), clipped ' +
-    '(dílec seříznutý šikminou střechy) a boardIds; fittings = kování (úchytky, závěsy, výsuvy, kolejnice a vozíky posuvných dveří: name, kind, length, count); ' +
+    '(dílec seříznutý šikminou střechy; note uvádí čistou míru „po seříznutí 2000/1500 × 550 mm“, u šikmé hrany delší/kratší strana) a boardIds; fittings = kování (úchytky, závěsy, výsuvy, kolejnice a vozíky posuvných dveří: name, kind, length, count); ' +
     'worktops = pracovní desky přes skříň (id, mark, name, material, thickness, shared = skříně desky, pieces = kusy přířezu; společná deska je u každé její skříně); handles = úchytky po čelech (frontId, kind, typeId = typ předmětu úchytky – null u tlačného otvírače, box = kvádr v lokální soustavě skříně: x, y, z, dx, dy, dz); ' +
     'tracks = pojezdy posuvných dveří (id track:bottom / track:top, where, carrier = nosná, box = obal jako u úchytek, profiles = průřezy jednotlivých profilů v hloubce y a výšce z); ' +
     'sliding = použité míry posuvných dveří (system kování, gap mezera mezi křídly v hloubce, setback odsazení, topRail a bottomRail šířka × výška, overlap překrytí na šířku, wing křídlo, taken hloubka zabraná dveřmi, notes upozornění), null = bez nich.',
