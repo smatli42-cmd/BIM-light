@@ -59,7 +59,7 @@ výběr řádků `navrh-obsah/srovnani-hromadne.png`, Organizátor (1600 a 1024 
 | Organizátor: klik na řádek | vybere jen ten řádek jako dnes, maketa přidává; přidat jde zaškrtávátkem |
 | Organizátor: po umístění | výběr zůstane jako dnes, maketa ho zruší |
 | Organizátor: Výkresy | dnešní strom s ⋯ a sbalováním složek, maketa má místo ⋯ ikonu listu |
-| Organizátor: sloupec Export a + Složka… | v maketě nejsou, zůstaly; do šířky okna 1279 px je Export pod Výkresy |
+| Organizátor: sloupec Export a + Složka… | v maketě nejsou, zůstaly; do šířky okna 1439 px je Export pod Výkresy. Pohledy jsou nejširší sloupec; měřítko a výkres mají vpravo od šířky sloupce 570 px, v užším pod názvem |
 | Organizátor: velikost okna | celé okno programu (pokyn z 27. 12.), maketa má okraje |
 | Nová složka v nabídce + | shoda: prázdná složka dole, název hned k přepsání |
 
@@ -99,7 +99,7 @@ výběr řádků `navrh-obsah/srovnani-hromadne.png`, Organizátor (1600 a 1024 
 | + Složka…, Nový výkres (do vybrané složky), Umístit na výkres, Hotovo | stejně; tlačítko řekne, kolik pohledů a kam |
 | Po umístění zůstane pohled i výkres vybraný | stejně |
 | Esc zavře okno, klik mimo také | stejně; otevřenou nabídku nebo hledání zavře první Esc |
-| Export | beze změny; v okně užším než 1280 px je pod Výkresy, ne vedle nich |
+| Export | beze změny; v okně užším než 1440 px je pod Výkresy, ne vedle nich |
 | Výkazy podle abecedy | v pořadí panelu Obsah |
 
 Nově navíc: hledání, sbalení, dělení a filtr, ⋯ s celou nabídkou, hromadné úpravy, + v Pohledech. Klik na podlaží, řez
