@@ -1,61 +1,56 @@
-// Řez v půdorysu editoru skříně (připomínka uživatele 2026-12-11 / 3): čára řezu napříč skříní s šipkami
-// směru pohledu; v půdorysu (velký pohled) jde tahem posunout s přichycením ke středu skříně a přihrádek.
+// Řez v půdorysu a v čele editoru skříně (připomínky uživatele 2026-12-11 / 3 a 2026-12-27): značka jako na výkrese
+// s šipkami ve směru pohledu; v půdorysu (velký pohled) jde čára tahem posunout s přichycením ke středu skříně a přihrádek.
 // Při puštění příkaz cabinet.setEditorCut (Zpět), řez se hned překreslí.
 import {
   cabinetBox,
   cabinetFrame,
+  editorCutLine,
+  editorCutMark,
   editorCutOf,
   snapEditorCut,
   toLocal,
-  toPlan,
   type Cabinet,
   type Model,
   type Vec2,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { SELECT } from '../../render/overlay.ts';
+import { drawPrimitive, PX_PER_PAPER_MM, type RenderContext } from '../../render/primitives.ts';
+import { ptPx } from './local-viewport.ts';
 
-/** Přesah čáry řezu před a za skříň (mm). */
-const OVER = 250;
+/** Pohledy, ve kterých je řez vidět jako čára. */
+export type CutView = 'front' | 'plan';
+
+/** Přesah čáry řezu za skříň (body obrázku): dole až za kóty, nahoře před okraj plátna. */
+const OVER = { before: 64, after: 16 };
 /** Tolerance zásahu čáry a přichycení (px). */
 const HIT = 8;
 
-function ends(m: Model, c: Cabinet, at: number): [Vec2, Vec2] {
-  const f = cabinetFrame(m, c);
-  const k = cabinetBox(c);
-  return [toPlan(f, k.x + at, k.y - OVER), toPlan(f, k.x + at, k.y + k.dy + OVER)];
-}
+const over = (v: Viewport) => {
+  const u = ptPx() / v.s;
+  return { before: OVER.before * u, after: OVER.after * u };
+};
 
-/** Čára řezu (preview = poloha během tahu); vrátí střed čáry na plátně (pro testy). */
-export function paintCut(
-  ctx: CanvasRenderingContext2D,
-  v: Viewport,
-  m: Model,
-  c: Cabinet,
-  preview: number | null,
-) {
-  const [a, b] = ends(m, c, preview ?? editorCutOf(c)).map((p) => v.toScreen(p)) as [Vec2, Vec2];
-  ctx.save();
-  ctx.strokeStyle = SELECT;
-  ctx.lineWidth = preview === null ? 1.5 : 2.5;
-  ctx.setLineDash([10, 4, 2, 4]);
-  ctx.beginPath();
-  ctx.moveTo(a.x, a.y);
-  ctx.lineTo(b.x, b.y);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  for (const p of [a, b]) {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.restore();
+const ends = (v: Viewport, m: Model, c: Cabinet, view: CutView, at?: number) =>
+  editorCutLine(m, c, view, { ...over(v), ...(at !== undefined && { at }) }).map((p) => v.toScreen(p)) as [
+    Vec2,
+    Vec2,
+  ];
+
+/** Značka řezu jako na výkrese, stejně velká při každém přiblížení (preview = poloha během tahu). */
+export function paintCut(r: RenderContext, m: Model, c: Cabinet, view: CutView, preview: number | null) {
+  const at = preview ?? editorCutOf(c);
+  const scale = PX_PER_PAPER_MM / r.v.s;
+  const mark = editorCutMark(m, c, view, { ...over(r.v), scale, at });
+  for (const p of mark)
+    drawPrimitive({ ...r, scale }, p.kind === 'fill' ? { ...p, color: SELECT } : p, SELECT);
+  const [a, b] = ends(r.v, m, c, view, at);
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
 /** Je bod na plátně q u čáry řezu? */
 export function cutHit(v: Viewport, m: Model, c: Cabinet, q: Vec2): boolean {
-  const [a, b] = ends(m, c, editorCutOf(c)).map((p) => v.toScreen(p)) as [Vec2, Vec2];
+  const [a, b] = ends(v, m, c, 'plan');
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy || 1;

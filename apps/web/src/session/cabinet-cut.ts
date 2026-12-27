@@ -4,8 +4,11 @@
 import { cabinetBox, laidSpaces, type Cabinet, type GridPath } from '@bim-light/core';
 import { pickedSpacesOf } from './cabinet-board.ts';
 
-/** Podíl šířky přihrádky: mimo střed, kde je spára mezi křídly dvířek. */
-const AT = 0.4;
+/**
+ * Podíl šířky přihrádky: mimo střed, kde je spára mezi křídly dvířek, a až za středem – řez se dívá doleva, takže
+ * ukáže i tyč, háček nebo polici uprostřed přihrádky.
+ */
+const AT = 0.6;
 
 const under = (p: GridPath, path: GridPath) => p.length <= path.length && p.every((v, i) => v === path[i]);
 

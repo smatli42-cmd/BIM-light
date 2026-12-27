@@ -91,6 +91,12 @@ function legsInSection(ks: readonly LocalBox[]): CutRect[] {
 export const legBoxes = (m: Model, c: Cabinet): LocalBox[] =>
   (legsAt(c)?.points ?? []).flatMap((_, i) => legBox(m, c, `${LEG_PREFIX}${i + 1}`) ?? []);
 
+/** Nožka proříznutá rovinou řezu; ostatní za rovinou kreslí jádro (section-lines.ts). */
+export const cutsLeg = (c: Cabinet, k: LocalBox): boolean => {
+  const x = cabinetBox(c).x + editorCutOf(c);
+  return k.x <= x && x <= k.x + k.dx;
+};
+
 /** Soklová lišta a kulaté nožky v půdorysu (pod korpusem, čárkovaně). */
 function legsInPlan(c: Cabinet, legs: readonly LocalBox[]): CutRect[] {
   const rail = plinthRail(c);

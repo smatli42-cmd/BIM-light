@@ -40,7 +40,8 @@ const MARGIN = 400;
 
 /**
  * Dočasný řez editoru: `front` = rovina před čelem, díváme se dozadu; `section` = svislý řez napříč skříní
- * ve vzdálenosti `at` od levého boku (výchozí uložený řez editoru, jinak střed), díváme se doprava.
+ * ve vzdálenosti `at` od levého boku (výchozí uložený řez editoru, jinak střed), díváme se doleva: čelo je na
+ * výkrese vlevo, záda vpravo (schválená maketa okna).
  */
 export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorView, at?: number): Section {
   const f = cabinetFrame(m, c);
@@ -56,9 +57,9 @@ export function cabinetEditorSection(m: Model, c: Cabinet, view: CabinetEditorVi
           depth: AHEAD + k.dy + 300,
         }
       : {
-          start: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y + k.dy + MARGIN),
-          end: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y - MARGIN),
-          depth: k.dx - (at ?? editorCutOf(c)) + 300,
+          start: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y - MARGIN),
+          end: toPlan(f, k.x + (at ?? editorCutOf(c)), k.y + k.dy + MARGIN),
+          depth: (at ?? editorCutOf(c)) + 300,
         };
   const s = newSection(m, EDITOR_SECTION_ID, 'section', {
     ...shape,

@@ -22,6 +22,7 @@ import {
   railBox,
   DIM_STEP,
   editorAutoDims,
+  editorCutOf,
   editorDims,
   editorPlanDims,
   type Drawing,
@@ -52,13 +53,10 @@ function rectsOf(m: Model, id: string, kind: 'front' | 'section'): EditorBoardRe
 }
 
 export function drawingOf(m: Model, id: string, kind: EditorViewKind): Drawing | null {
-  return memo(drawings, m, `${id}|${kind}`, () => computeDrawing(m, id, kind));
-}
-
-function computeDrawing(m: Model, id: string, kind: EditorViewKind): Drawing | null {
   const c = m.cabinets?.[id];
-  if (!c) return null;
-  return drawCabinetEditorView(m, id, kind);
+  // Řez jde tam, kam ho editor ukazuje (vybranou přihrádkou), ne středem skříně.
+  const at = c && kind === 'section' ? editorCutOf(cutCabinet(c)) : undefined;
+  return memo(drawings, m, `${id}|${kind}|${at}`, () => (c ? drawCabinetEditorView(m, id, kind, at) : null));
 }
 
 /** Obrys dílce v souřadnicích kresby pohledu. */

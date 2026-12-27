@@ -1,15 +1,16 @@
 // Vykreslení plátna editoru skříně: kresba pohledu z jádra (drawCabinetEditorView, drawView) přes stejné
 // vykreslení primitiv jako řez, kóty, výběr a pomůcky nástrojů (vyčleněno z EditorCanvas.tsx, velikost souboru).
-import type { Cabinet, Model } from '@bim-light/core';
+import { editorCutLook, type Cabinet, type Model } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { SELECT } from '../../render/overlay.ts';
 import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
+import { cutCabinet } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import { paintAutoDims } from './auto-dim-overlay.ts';
 import { boardDragOn } from './board-drag.ts';
-import { paintCut } from './cut-drag.ts';
+import { paintCut, type CutView } from './cut-drag.ts';
 import { paintDimLocks } from './dim-drive.ts';
 import { paintEditorAids } from './editor-aids.ts';
 import { boardRing, drawingOf, type EditorViewKind } from './editor-drawing.ts';
@@ -27,17 +28,18 @@ export function publishDims(canvas: HTMLCanvasElement, labels: readonly DimLabel
   canvas.dataset['auto'] = JSON.stringify(labels.filter(key).map((l) => [...xy(l), key(l)]));
 }
 
-/** Čára řezu v půdorysu a její střed pro testy. */
+/** Značka řezu v půdorysu a v čele, její střed a směr pohledu pro testy. */
 export function paintCutLine(
   canvas: HTMLCanvasElement,
-  ctx: CanvasRenderingContext2D,
-  v: Viewport,
+  r: RenderContext,
   m: Model,
   c: Cabinet,
+  view: CutView,
   at: number | null,
 ) {
-  const mid = paintCut(ctx, v, m, c, at);
+  const mid = paintCut(r, m, cutCabinet(c), view, at);
   canvas.dataset['cut'] = JSON.stringify([Math.round(mid.x), Math.round(mid.y)]);
+  canvas.dataset['cutLook'] = editorCutLook();
 }
 
 /** Obrys vybraných dílců. */
@@ -87,7 +89,7 @@ export function paintView(
   const drag = boardDragOn();
   drawDrawing(r, drag ? { ...d, primitives: d.primitives.filter((p) => !p.source.dimensionId) } : d);
   const labels = drag ? [] : overlays(ctx, v, s, c, kind, ui);
-  if (kind === 'plan') paintCutLine(canvas, ctx, v, s.model, c, ui.cut);
+  if (kind !== 'section') paintCutLine(canvas, r, s.model, c, kind, ui.cut);
   publishDims(canvas, labels);
   // Převod pro testy: lokální (0, 0) a (1000, 1000) skříně na plátně pohledu (kóty po dílcích už nejsou).
   canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c, kind));

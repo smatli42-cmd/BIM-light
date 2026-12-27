@@ -1,9 +1,8 @@
 // Velká kresba editoru skříně podle schválené makety okna (R7 A): skříň sama se
 // kreslí jako obrázek pod plátnem (EditorStage.tsx – stejné tvary jako v panelu), průhledné plátno nad ním drží
 // vstup a to, co patří k práci: výběr dílce, vlastní kóty, zámky, čáru řezu a pomůcky nástrojů.
-import { editorElementIds, userDims, viewMap, type Cabinet, type Model } from '@bim-light/core';
+import { EDITOR_SCALE, editorElementIds, userDims, viewMap, type Cabinet, type Model } from '@bim-light/core';
 import { drawDrawing, type RenderContext } from '../../render/primitives.ts';
-import { cutCabinet } from '../../session/cabinet-cut.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import type { Rect } from '../cabinet-panel/elevation.ts';
@@ -50,19 +49,12 @@ export function stageBox(m: Model, c: Cabinet, kind: EditorViewKind): Rect {
 }
 
 /** Spotřebiče v přihrádkách kreslí jádro (stejně jako v pohledu a řezu modelu). */
-function paintHosted(
-  ctx: CanvasRenderingContext2D,
-  v: LocalViewport,
-  s: Session,
-  c: Cabinet,
-  kind: EditorViewKind,
-) {
+function paintHosted(r: RenderContext, s: Session, c: Cabinet, kind: EditorViewKind) {
   const ids = new Set(editorElementIds(s.model, c.id).filter((id) => id !== c.id));
   const d = drawingOf(s.model, c.id, kind);
   // Počet prvků kresby z jádra (testy podle něj poznají vykreslený pohled a přibylý spotřebič).
-  ctx.canvas.dataset['primitives'] = String(d?.primitives.length ?? 0);
+  r.ctx.canvas.dataset['primitives'] = String(d?.primitives.length ?? 0);
   if (!d || !ids.size) return;
-  const r: RenderContext = { ctx, v, pens: s.model.display.penTable, scale: d.scale, paper: s.paper };
   drawDrawing(r, { ...d, primitives: d.primitives.filter((p) => ids.has(p.source.elementId ?? '')) });
 }
 
@@ -79,7 +71,8 @@ function paintStage(
   const ratio = globalThis.devicePixelRatio || 1;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, v.width, v.height);
-  paintHosted(ctx, v, s, c, kind);
+  const r = { ctx, v, pens: s.model.display.penTable, scale: EDITOR_SCALE, paper: s.paper };
+  paintHosted(r, s, c, kind);
   const labels: DimLabel[] = [];
   if (!boardDragOn()) {
     const at = { x: v.ox, y: v.oy, k: v.s };
@@ -88,7 +81,7 @@ function paintStage(
     labels.push(...paintLegDims(ctx, v, s.model, c, kind));
     paintDimLocks(ctx, c, labels);
   }
-  if (kind === 'plan') paintCutLine(canvas, ctx, v, s.model, cutCabinet(c), ui.cut);
+  if (kind !== 'section') paintCutLine(canvas, r, s.model, c, kind, ui.cut);
   publishDims(canvas, labels);
   canvas.dataset['local'] = JSON.stringify(localMarks(v, s.model, c, kind));
   paintEditorAids(ctx, v, s, c, kind, ui);

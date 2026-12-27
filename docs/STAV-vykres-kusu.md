@@ -85,6 +85,15 @@ V `main` od 27. 12. 2026.
     - 3D pohled kusu je v kartě Projekt jen u kusu, ve skupině 3D ne; přejmenuje ho ⋯.
     - Formát dat se nemění, použilo se dosavadní zařazení řezů a 3D pohledů (`inViews`).
 
+## Rozhodl Code – řez editoru nábytku a výkresu kusu (připomínka uživatele 27. 12. 2026, k potvrzení)
+
+1. **Řez editoru se dívá doleva** (čelo vlevo, záda vpravo, podle schválené makety okna). Dřív se obrázek kreslil doleva, ale
+   výběr klikem a kresba stolů z jádra doprava; teď platí jeden směr všude.
+2. **Za rovinou řezu** je tence všechno, co ukáže řez projektu, i se zakrýváním; kreslí to stejné jádro.
+3. **Bez posunutí** jde řez v 60 % šířky vybrané přihrádky (dřív 40 %), aby při pohledu doleva ukázal i tyč uprostřed.
+4. **Značka řezu** v půdorysu a v čele je stejná jako na výkrese, bez písmene. Přes čelo čára nevede (jako ve výkresu kusu),
+   aby nerušila kresbu; jsou tam jen konce se šipkami.
+
 ## Zůstává
 
 - Popiska kusu s více čarami, otočení na listu o libovolný úhel.

@@ -1,7 +1,7 @@
 // Velká kresba editoru skříně podle schválené makety okna (R7 A): skříň ve stejné
 // kresbě jako v panelu, čára podlahy a kóty; nad ní průhledné plátno se vstupem (stage-look.ts). Vnitřek ukáže
 // skříň bez dvířek, ostatní skupiny s čely; modrá je jen vybraná přihrádka a to, co otevřená skupina mění.
-import { viewGraphicLines, type Cabinet, type Model } from '@bim-light/core';
+import { CUT_LOOK_NAMES, editorCutLook, viewGraphicLines, type Cabinet, type Model } from '@bim-light/core';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { cutCabinet, pickedLeaves } from '../../session/cabinet-cut.ts';
@@ -12,9 +12,10 @@ import { cabinetElevation } from '../cabinet-panel/elevation.ts';
 import { menuStage, perSpace } from '../cabinet-menu/stage.ts';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { frontCut, localSolids } from './solid-shapes.ts';
+import { sectionLines, type SectionLine } from './section-lines.ts';
 import { stageBox, stageLook, type Stage } from './stage-look.ts';
 import { viewDims, type PicDim } from './view-dims.ts';
-import { drawnByCore, legBoxes, planShapes, sectionShapes, type CutRect } from './view-shapes.ts';
+import { drawnByCore, cutsLeg, legBoxes, planShapes, sectionShapes, type CutRect } from './view-shapes.ts';
 
 /** Skříň zepředu: co je vidět a co je modré, řídí otevřená skupina panelu. */
 export function FrontShape({ s, c, at, main }: { s: Session; c: Cabinet; at: Place; main: boolean }) {
@@ -36,7 +37,25 @@ export function FrontShape({ s, c, at, main }: { s: Session; c: Cabinet; at: Pla
   );
 }
 
-/** Svislý nebo vodorovný řez: obrys a řezané dílce. */
+const lineD = (at: Place, x: SectionLine) => `M${polyPx(at, x.points)}${x.closed ? 'Z' : ''}`;
+
+/** Co je v řezu za rovinou: tence, zakryté čárkovaně. */
+function Behind({ m, c, at }: { m: Model; c: Cabinet; at: Place }) {
+  const all = sectionLines(m, c);
+  const path = (dash: boolean) =>
+    all
+      .filter((x) => x.dash === dash)
+      .map((x) => lineD(at, x))
+      .join('');
+  return (
+    <>
+      <path d={path(false)} class="d-th" data-testid="cut-behind" />
+      <path d={path(true)} class="d-hid" />
+    </>
+  );
+}
+
+/** Svislý nebo vodorovný řez: obrys a řezané dílce, ve svislém řezu i vše za rovinou. */
 export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' | 'plan' }) {
   const { m, c, at, kind } = p;
   const cut = cutCabinet(c);
@@ -49,7 +68,7 @@ export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' |
     z1: plan ? k.depth : k.height,
   };
   const solids = localSolids(m, c);
-  const legs = legBoxes(m, c);
+  const legs = legBoxes(m, c).filter((k) => plan || cutsLeg(cut, k));
   const rects = plan
     ? planShapes(c, pickedLeaves(c)[0] ?? 0, solids, legs, m)
     : sectionShapes(cut, solids, legs, m);
@@ -57,6 +76,7 @@ export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' |
   return (
     <>
       {out && !rects.some((r) => r.poly && !r.dash && !r.fitting) && <R {...toPx(at, out)} c="d-out" />}
+      {!plan && <Behind m={m} c={c} at={at} />}
       {rects.map((r, i) =>
         r.poly ? (
           <path
@@ -86,7 +106,11 @@ function Dim({ d, at }: { d: PicDim; at: Place }) {
   return <DimV a={y(d.b)} b={y(d.a)} at={x} from={at.x} text={d.value} c={c} />;
 }
 
-const NAMES: Record<EditorViewKind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys' };
+const NAMES: Record<EditorViewKind, string> = {
+  front: 'Čelo',
+  section: `Řez – ${CUT_LOOK_NAMES[editorCutLook()]}`,
+  plan: 'Půdorys',
+};
 
 function Picture({ s, c, kind, st }: { s: Session; c: Cabinet; kind: EditorViewKind; st: Stage }) {
   const { at, w, h } = st;

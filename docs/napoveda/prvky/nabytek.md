@@ -228,8 +228,10 @@ zdroj „Dílce nábytku“ dá i seznam dílců po kusech.
 dvířka*); do velkého okna ho dá klik na malé 3D (tažení otáčí). Prostřední tlačítko myši
 posouvá pohled v každém okně editoru, kolečko přibližuje ve velkém.
 
-**Řez** ukazuje v půdorysu editoru čárkovaná čára – chyť ji a táhni; přichytí se ke středu skříně
-a přihrádek a malý řez se hned překreslí (Ctrl+Z vrátí).
+**Řez** má v půdorysu a v čele editoru modrou značku; šipky ukazují, kam se řez dívá, a nadpis to říká slovy
+(*Řez – pohled doleva*). Řezané dílce jsou silně, všechno za rovinou řezu (tyče, police, zásuvky, kování, nožky)
+tence, zakryté čárkovaně. V půdorysu čáru chyť a táhni; přichytí se ke středu skříně a přihrádek a malý řez se
+hned překreslí (Ctrl+Z vrátí). Co je na opačné straně, než kam míří šipky, v řezu vidět není.
 
 **Řetězová kóta:** *Nastavit › Kóty a výkres › Kóta*, pak klikej body za sebou (přichytí se k rohu nebo hraně dílce). Od druhého
 bodu nese kurzor kótovací čáru; klik mimo dílce nebo **Enter** ji usadí – i libovolně daleko mimo skříň.

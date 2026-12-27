@@ -32,7 +32,7 @@ function table(more: object = {}) {
 describe(P, () => {
   it.each([
     ['front', 70, 300, 'table:leg:fl', 'noha'],
-    ['section', 70, 300, 'table:leg:fr', 'noha'],
+    ['section', 70, 300, 'table:leg:fl', 'noha'],
     ['plan', 70, 70, 'table:leg:fl', 'noha'],
     ['front', 800, 700, 'table:rail:front', 'lub'],
     ['plan', 800, 70, 'table:rail:front', 'lub'],
@@ -41,7 +41,7 @@ describe(P, () => {
     expect(t.click(view, x, y)).toBe(t.pickOf(gen));
     expect(pickKindOf(t.c())).toBe(kind);
     expect(menuOf(t.c()).tab).toBe('nastavit');
-    // Levá noha je v řezu uprostřed za zády.
+    // Pravá noha je v řezu uprostřed za zády.
     for (const v of ['front', 'plan'] as const)
       expect(boardRing(t.s.model, t.id, v, t.pickOf(gen))?.length).toBeGreaterThanOrEqual(4);
   });

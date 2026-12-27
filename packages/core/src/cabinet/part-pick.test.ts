@@ -30,8 +30,8 @@ describe(P, () => {
     expect(t.at('front', 70, 300)[0]).toBe(t.part('table:leg:fl'));
     expect(t.at('front', 800, 700)[0]).toBe(t.part('table:rail:front'));
     expect(t.at('front', 800, 300)).toEqual([]);
-    // Řez uprostřed se dívá doprava: přední pravá noha.
-    expect(t.at('section', 70, 300)[0]).toBe(t.part('table:leg:fr'));
+    // Řez uprostřed se dívá doleva: přední levá noha.
+    expect(t.at('section', 70, 300)[0]).toBe(t.part('table:leg:fl'));
     const top = t.c().boards[0]!.id;
     expect(t.at('plan', 1530, 730)).toEqual([t.part('table:leg:br'), top]);
     expect(t.at('plan', 800, 400)).toEqual([top]);
@@ -42,10 +42,10 @@ describe(P, () => {
     expect(col.at('front', 800, 400)[0]).toBe(col.part('table:column'));
     expect(col.at('front', 700, 2)[0]).toBe(col.c().boards.find((b) => b.gen === 'table:foot')!.id);
     const x = table({ basePart: { template: 'x-frame' } });
-    // Řez uprostřed se dívá na druhou podnož: rám je X, dole uprostřed je prázdno.
-    const box = pickedPartBox(x.f.model, x.c(), 'base:2')!;
+    // Řez uprostřed se dívá na první podnož: rám je X, dole uprostřed je prázdno.
+    const box = pickedPartBox(x.f.model, x.c(), 'base:1')!;
     expect(box.dy).toBeGreaterThan(500);
-    expect(x.at('section', box.y + box.dy / 2, box.dz / 2)[0]).toBe('base:2');
+    expect(x.at('section', box.y + box.dy / 2, box.dz / 2)[0]).toBe('base:1');
     expect(x.at('section', box.y + box.dy / 2, box.dz * 0.15)).toEqual([]);
     expect(x.at('front', 90, 300)[0]).toBe('base:1');
     const ring = editorBoardRects(x.f.model, x.c(), 'front').find((r) => r.boardId === 'base:1');

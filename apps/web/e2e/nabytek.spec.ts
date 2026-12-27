@@ -165,12 +165,12 @@ test('navrh-editor-skrine E1: tlačítko Upravit v editoru – záložka okna, �
   await page.getByTestId('cab-editor-small-section').click();
   await expect(page.getByTestId('cab-editor-small-front')).toBeVisible();
   // Velký pohled je teď řez (R7 A: název velkého pohledu v záhlaví).
-  await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez');
+  await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez – pohled doleva');
   // V řezu nejsou přihrádky k výběru, klik vybere dílec; panel ukáže dílec (drobeček zpět na skříň, dekor).
   // Nové plátno řezu přijímá myš, až když se vykreslí (data-local); do té doby v panelu zůstává přihrádka.
   await expect(main).toHaveAttribute('data-local', /\[/);
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
-  await expect(win.getByTestId('cm-title')).toHaveText('Bok pravý');
+  await expect(win.getByTestId('cm-title')).toHaveText('Bok levý');
   await expect(win.getByTestId('cm-crumb')).toBeVisible();
   await tool(page, 'cm-tab-nastavit');
   await expect(win.getByTestId('cab-editor-props')).toContainText('Dekor');

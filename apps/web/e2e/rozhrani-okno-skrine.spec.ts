@@ -112,7 +112,7 @@ test(`${T}: malé pohledy se klikem prohodí s velkým; natočená skříň má 
   await openEditor(page, 90);
   const pic = page.getByTestId('cab-editor-pic');
   await page.getByTestId('cab-editor-small-section').click();
-  await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez');
+  await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez – pohled doleva');
   await expect(pic).toHaveAttribute('aria-label', /^Řez/);
   await expect(pic.locator('.d-cut2')).toHaveCount(3);
   await page.getByTestId('cab-editor-small-plan').click();

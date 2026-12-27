@@ -11,8 +11,8 @@ import type { EditorViewKind } from './editor-drawing.ts';
 /** Kolik px má bod obrázku (12 bodů = 1 rem). */
 export const ptPx = () => uiK() / 1.2;
 
-/** Okraje kresby v bodech: nahoře, vpravo, dole, vlevo (místo na kóty). */
-const PAD = [30, 56, 58, 84] as const;
+/** Okraje kresby v bodech: nahoře, vpravo, dole, vlevo (místo na kóty a značku řezu). */
+const PAD = [30, 56, 70, 84] as const;
 
 /** Šířka kresby v bodech, pod kterou se boční okraje zmenšují. */
 const NARROW = 320;

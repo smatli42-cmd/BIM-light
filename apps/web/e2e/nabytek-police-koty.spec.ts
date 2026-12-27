@@ -105,7 +105,7 @@ test('připomínka uživatele (kóty 5) / rozhodnutí 2026-12-11 – 5: automati
   const { id, main, auto } = await editor(page, { shelves: 0 });
   // Připomínka uživatele 2026-12-11 – 6 (R7 A): malý pohled Řez se klikem prohodí do velkého okna.
   await page.getByTestId('cab-editor-small-section').click();
-  await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez');
+  await expect(page.getByTestId('cab-editor-title')).toHaveText('Řez – pohled doleva');
   const box = (await main.boundingBox())!;
   const at = (d: Auto) => ({ x: box.x + d[0], y: box.y + d[1] });
   const depth = async () => (await auto()).filter((d) => d[3].startsWith('bok:celková-š/'));

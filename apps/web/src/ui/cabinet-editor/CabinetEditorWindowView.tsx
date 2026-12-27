@@ -2,7 +2,7 @@
 // vlevo panel skříně, uprostřed velký pohled (výchozí čelo), vpravo tři malé – klik je prohodí s velkým.
 // Nástroje jsou v paletě (cabinet-menu/ShortcutPalette.tsx). Editor je jen jiný pohled na tentýž model: změny jdou příkazy
 // cabinet.* a jsou hned v půdorysu, 3D i seznamu.
-import type { Cabinet, Id } from '@bim-light/core';
+import { CUT_LOOK_NAMES, editorCutLook, type Cabinet, type Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { boardCutoutPlacing, startBoardCutoutPlacing } from '../../session/board-cutout-place.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
@@ -29,7 +29,12 @@ import '../../styles/cabinet-window.css';
 
 /** Pohledy editoru: tři výkresy a 3D (připomínka uživatele 6 – velké okno jde přepnout i na 3D). */
 type Kind = EditorViewKind | '3d';
-const LABEL: Record<Kind, string> = { front: 'Čelo', section: 'Řez', plan: 'Půdorys', '3d': '3D' };
+const LABEL: Record<Kind, string> = {
+  front: 'Čelo',
+  section: `Řez – ${CUT_LOOK_NAMES[editorCutLook()]}`,
+  plan: 'Půdorys',
+  '3d': '3D',
+};
 const ALL: readonly Kind[] = ['front', 'section', 'plan', '3d'];
 
 /** Panel vlevo: Přidat / Nastavit. */
