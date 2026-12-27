@@ -154,6 +154,13 @@ export const organizerDeleteViews = defineCommand<{ sources: DeleteRef[] }>({
   params: S.object({ sources: refsSchema(DELETE_KINDS, 'co smazat') }, ['sources']),
   examples: [{ sources: [{ kind: 'section', id: 'SECTION_ID' }, { kind: 'schedule', id: 'SCHEDULE_ID' }] }], // prettier-ignore
   run: (model, p, ctx) => ({
-    model: unique(p.sources).reduce((m, r) => DELETE[r.kind](m, r.id, ctx), model),
+    model: unique(p.sources).reduce(
+      // Legendu pohledu smazal už její pohled.
+      (m, r) =>
+        r.kind === 'schedule' && model.schedules[r.id] && !m.schedules[r.id]
+          ? m
+          : DELETE[r.kind](m, r.id, ctx),
+      model,
+    ),
   }),
 });

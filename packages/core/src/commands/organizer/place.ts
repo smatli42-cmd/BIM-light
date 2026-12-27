@@ -49,9 +49,11 @@ function putAll(model: Model, sheetId: Id, sources: readonly Source[], ctx: Comm
   let m = model;
   const created: Id[] = [];
   for (const source of sources) {
-    const drawingId = pieceOf(m, source);
-    if (drawingId && done.has(drawingId)) continue;
-    const viewIds = sources.filter((x) => pieceOf(m, x) === drawingId).map((x) => x.id);
+    const piece = pieceOf(m, source);
+    if (piece && done.has(piece)) continue;
+    const viewIds = sources.filter((x) => pieceOf(m, x) === piece).map((x) => x.id);
+    // Jediný pohled kusu není k čemu zarovnat, položí se jako každý jiný.
+    const drawingId = viewIds.length > 1 ? piece : undefined;
     const r = drawingId
       ? pieceDrawingPlace.run(m, { drawingId, sheetId, viewIds }, ctx)
       : sheetPlace.run(m, { sheetId, source }, ctx);
@@ -64,6 +66,8 @@ function putAll(model: Model, sheetId: Id, sources: readonly Source[], ctx: Comm
 
 const tight = (x: Placed, sheetId: Id) => crowded(x.model, sheetOf(x.model, sheetId), new Set(x.created));
 
+const CROWDED = 'Na výkresu není dost místa, kresby se překrývají nebo přesahují okraj.';
+
 /** Od výchozího A3 nahoru: první formát, na který se kresby vejdou vedle sebe. */
 const FORMATS: readonly SheetFormat[] = (['A3', 'A2', 'A1', 'A0'] as const).map((key) => ({
   key,
@@ -74,7 +78,7 @@ function onNewSheet(m: Model, folderId: Id | null, sources: readonly Source[], c
   const pieces = new Set(sources.map((x) => pieceOf(m, x)));
   const [drawingId] = pieces;
   // Jen pohledy jednoho kusu: list se jmenuje po kusu a formát volí výkres kusu.
-  if (drawingId && pieces.size === 1)
+  if (drawingId && pieces.size === 1 && sources.length > 1)
     return pieceDrawingPlace.run(m, { drawingId, folderId, viewIds: sources.map((x) => x.id) }, ctx);
   const id = ctx.newId();
   const on = (format: SheetFormat) =>
@@ -85,7 +89,10 @@ function onNewSheet(m: Model, folderId: Id | null, sources: readonly Source[], c
       if (!tight(best, id)) break;
       best = on(f);
     }
-  return { model: best.model, created: [id, ...best.created] };
+  return {
+    ...{ model: best.model, created: [id, ...best.created] },
+    ...(tight(best, id) && { notes: [CROWDED] }),
+  };
 }
 
 export const organizerPlaceViews = defineCommand<{
@@ -97,8 +104,8 @@ export const organizerPlaceViews = defineCommand<{
   label: 'Umístit vybrané na výkres',
   description:
     'Umístí víc pohledů, míst z Projektu a výkazů na jeden výkres (jako sheet.place pro každý): sheetId = ' +
-    'existující výkres (co na něm už je, se vynechá), bez něj nový ve složce výkresů folderId, formát A3 až A0 ' +
-    'podle toho, kam se vejdou. Pohledy výkresu kusu jdou zarovnané k sobě (pieceDrawing.place). Podlaží se uloží ' +
+    'existující výkres (co na něm už je, se vynechá), bez něj nový ve složce výkresů folderId, formát A3 (víc ' +
+    'kreseb až A0 podle toho, kam se vejdou). Pohledy výkresu kusu jdou zarovnané k sobě (pieceDrawing.place). Podlaží se uloží ' +
     'jako pohled; řez, výkres místnosti a 3D se zařadí i mezi Pohledy. První vrácené id u nového výkresu je výkres. Jeden krok Zpět.',
   group: GROUP,
   params: S.object(
@@ -121,13 +128,13 @@ export const organizerPlaceViews = defineCommand<{
     const { model: m, sources, saved } = prepare(model, refs, ctx);
     if (!sheet) {
       const made = onNewSheet(m, folderParam(m, p.folderId), sources, ctx);
-      return { model: made.model, created: [...(made.created ?? []), ...saved] };
+      return { ...made, created: [...(made.created ?? []), ...saved] };
     }
     const r = putAll(m, sheet.id, sources, ctx);
     return {
       model: r.model,
       created: [...r.created, ...saved],
-      ...(tight(r, sheet.id) && { notes: ['Na výkresu není dost místa, některé kresby se překrývají.'] }),
+      ...(tight(r, sheet.id) && { notes: [CROWDED] }),
     };
   },
 });

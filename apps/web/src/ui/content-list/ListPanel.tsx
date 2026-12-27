@@ -108,7 +108,8 @@ function Foot(f: {
   open: ComponentChildren;
 }) {
   const { p, c, pick, picked } = f;
-  if (p.org ? picked.length : pick.picking)
+  // V Organizátoru až od dvou řádků: patička se nesmí objevit pod druhým klikem dvojkliku. Jeden řádek má ⋯.
+  if (p.org ? picked.length > 1 : pick.picking)
     return bulkOn() ? (
       <BulkFooter c={c} rows={picked} end={pick.end} />
     ) : (
@@ -127,7 +128,7 @@ export function ListPanel(p: PanelProps) {
     rows: visibleRows(l.shown, (key) => query.trim() !== '' || isOpen(s, l.scope, key, l.defaults)).filter(
       (r) => canPick(r.item),
     ),
-    ...{ alive, store: p.org?.store },
+    ...{ tab, alive, store: p.org?.store },
   });
   const picked = pickedRows(l.whole[tab], pick.ids);
   const expand = (t: ListTab) => {
@@ -158,7 +159,9 @@ export function ListPanel(p: PanelProps) {
   };
   const folders = l.shown.filter((g) => g.folder);
   const drag: ListCtx['drag'] =
-    tab === 'views' && listUi(s).by === 'folder' ? { s, last: folders.at(-1)?.folder, picked } : null;
+    tab === 'views' && listUi(s).by === 'folder'
+      ? { s, last: folders.at(-1)?.folder, picked: pickedRows(l.shown, pick.ids) }
+      : null;
   const c: ListCtx = {
     ...{ s, tab, query, renaming, setRenaming, openKey: open.key, openName: open.name },
     ...{ scope: l.scope, defaults: l.defaults, picking: pick.picking, startPicking: pick.start },
@@ -187,7 +190,7 @@ export function ListPanel(p: PanelProps) {
       pick.picking && pick.ids.join(),
     ],
   );
-  const moves = p.org && orgDrag({ s, tab, groups: l.shown, picked });
+  const moves = p.org && orgDrag({ s, tab, groups: l.shown, picked: pickedRows(l.shown, pick.ids) });
   return (
     <div
       class={`cl-list ${tab}`}
