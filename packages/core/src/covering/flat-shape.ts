@@ -1,9 +1,9 @@
 // Tvar podlahy a stropu v rovině plochy (prvky stavby 9, dělení ploch D3): podlaha = obrys místnosti
 // s proužky v otvorech dveří, strop = obrys místnosti; strop se kreslí zespodu (v = −y, `horizontalPlane`).
 // Jeden zdroj pro plochy povrchů (`surfaces.ts`) i pro rozměry dělení podlahy a stropu (`division/flat.ts`).
+import { BASE_LEVEL } from '../ceiling/types.ts';
 import { roomHeights, type RoomZone } from '../ceiling/zones.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomFloorShape } from '../room/floor.ts';
 import type { RoomGeometry } from '../room/geometry.ts';
@@ -77,11 +77,13 @@ function partShape(model: Model, room: Room, g: RoomGeometry, floorZ: number, pa
   return { poly, ...netShape(polys, holes.map(flipY), polygonsArea(polys)), perimeter: 0, z };
 }
 
-/** Podhledy v části místnosti jako samostatné plochy stropu (hlavní část dává `flatShape`). */
-export function loweredShapes(model: Model, room: Room): { ceilingId: Id; shape: FlatShape }[] {
+/** Podhledy v části místnosti a jejich úrovně jako samostatné plochy stropu (hlavní část dává `flatShape`). */
+export function loweredShapes(model: Model, room: Room): { key: string; shape: FlatShape }[] {
   const g = roomInfo(model, room);
   const { lowered } = ceilingParts(model, room);
   if (g.state !== 'ok' || !lowered.length) return [];
   const floorZ = (model.storeys[room.storeyId]?.elevation ?? 0) + (room.floorOffset ?? 0);
-  return lowered.map((z) => ({ ceilingId: z.ceilingId ?? '', shape: partShape(model, room, g, floorZ, z) }));
+  const key = (z: RoomZone) =>
+    [z.ceilingId, ...(z.levelId && z.levelId !== BASE_LEVEL ? [z.levelId] : [])].join('/');
+  return lowered.map((z) => ({ key: key(z), shape: partShape(model, room, g, floorZ, z) }));
 }

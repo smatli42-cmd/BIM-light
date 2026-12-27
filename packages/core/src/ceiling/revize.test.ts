@@ -24,11 +24,12 @@ describe(P, () => {
     expect(ceiling(id).bottom).toBe(2750);
   });
 
-  it(`${P}: vodorovný posun podhledu přes místnost nic nemění a není krok Zpět`, () => {
+  it(`${P}: vodorovný posun podhledu přes místnost program ohlásí a nic nezmění`, () => {
     const { f, add } = flat();
     const id = add();
     const before = f.model;
-    f.run('selection.move', { ceilingIds: [id], vector: { x: 500, y: 0, z: 0 } });
+    const r = f.editor.execute('selection.move', { ceilingIds: [id], vector: { x: 500, y: 0, z: 0 } });
+    expect(r.ok ? 'prošlo' : r.error.message).toContain('Podhled drží obrys místnosti');
     expect(f.model).toBe(before);
   });
 

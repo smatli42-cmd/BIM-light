@@ -16,6 +16,8 @@ import {
 export interface RoomZone {
   /** Podhled nad částí; null = holý strop. */
   readonly ceilingId: Id | null;
+  /** Úroveň podhledu (`base` = základní); null = holý strop. */
+  readonly levelId: Id | null;
   /** Světlá výška nad čistou podlahou (mm). */
   readonly height: number;
   readonly polygons: readonly PlanePolygon[];
@@ -40,7 +42,8 @@ function compute(m: Model, r: Room): RoomHeights {
   const own = allCeilings(m)
     .filter((c) => sharesSpace(c, r))
     .flatMap((c) => solvedCeiling(m, c.id) ?? [])
-    .filter((s) => s.plan.length)
+    .flatMap((s) => s.levels.map((l) => ({ ...l, ceilingId: s.ceiling.id })))
+    .filter((l) => l.plan.length)
     .sort((a, b) => a.bottom - b.bottom);
   let rest: readonly PlanePolygon[] = roomPolys(m, r);
   if (!own.length || !rest.length)
@@ -48,11 +51,11 @@ function compute(m: Model, r: Room): RoomHeights {
       structure,
       clear: structure,
       highest: structure,
-      zones: rest.length ? [{ ceilingId: null, height: structure, polygons: rest }] : [],
+      zones: rest.length ? [{ ceilingId: null, levelId: null, height: structure, polygons: rest }] : [],
     };
   const zones: RoomZone[] = [];
-  for (const s of own) {
-    const part = intersectPolys(rest, s.plan);
+  for (const l of own) {
+    const part = intersectPolys(rest, l.plan);
     if (polygonsArea(part) < SLIVER) continue;
     const left = difference(
       rest,
@@ -63,14 +66,15 @@ function compute(m: Model, r: Room): RoomHeights {
     const inside = holes.length ? intersectPolys(rest, holes) : [];
     const next = [...left, ...inside].filter((p) => polygonsArea([p]) >= SLIVER);
     zones.push({
-      ceilingId: s.ceiling.id,
-      height: Math.min(structure, s.bottom - floor),
+      ceilingId: l.ceilingId,
+      levelId: l.id,
+      height: Math.min(structure, l.bottom - floor),
       polygons: next.length ? part : rest,
     });
     rest = next;
     if (!rest.length) break;
   }
-  if (rest.length) zones.push({ ceilingId: null, height: structure, polygons: rest });
+  if (rest.length) zones.push({ ceilingId: null, levelId: null, height: structure, polygons: rest });
   const heights = zones.map((z) => z.height);
   return { structure, clear: Math.min(...heights), highest: Math.max(...heights), zones };
 }

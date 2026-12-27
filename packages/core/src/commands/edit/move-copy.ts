@@ -3,6 +3,7 @@
 // leží v rovině řezu (nic kolmo k řezu). Hýbe se jen vybrané, prvky s uloženou vazbou se přizpůsobí
 // (základ 24, 25); zámky kót hlídá editor (kolize = odmítnutí lock-violation s vysvětlením).
 import type { Id } from '../../ids/index.ts';
+import { heldCeilings } from '../../transform/movers-ceiling.ts';
 import { copySelection, moveSelection } from '../../transform/registry.ts';
 import { SELECTION_KEYS, type SelectionIds, type Vec3 } from '../../transform/types.ts';
 import { VECTOR3_SCHEMA } from '../beam/shared.ts';
@@ -36,13 +37,17 @@ export const selectionMove = defineCommand<SelectionIds & { vector: VectorIn }>(
     'Posune vybrané prvky o vektor {x, y, z?} v mm (z = svisle, jen v řezu). Stěny: napojené se natáhnou; ' +
     'otvor ve stěně jde po stěně pod svým středem (z zvedne parapet); deska, střecha a stěna se svislým ' +
     'posunem zvednou (odsazení od podlaží); kóta posune jen kótovací čáru; otvor vikýře ' +
-    'posune celý vikýř. Ostatní prvky stojí. ' +
+    'posune celý vikýř; podhled vázaný na místnost jde vodorovně jen s jejími stěnami. Ostatní prvky stojí. ' +
     SELECTION_HELP,
   group: 'Úpravy',
   icon: 'move',
   shortcut: 'M',
   params: S.object({ ...SELECTION_PROPS, vector: VECTOR3_SCHEMA }, ['vector']),
-  run: (model, p, ctx) => ({ model: moveSelection(model, pickSelection(p), vec3(p.vector), ctx) }),
+  run(model, p, ctx) {
+    const sel = pickSelection(p);
+    const note = heldCeilings(model, sel, vec3(p.vector));
+    return { model: moveSelection(model, sel, vec3(p.vector), ctx), ...(note && { notes: [note] }) };
+  },
 });
 
 /** Volba kopie skupin ve výběru (pravidla-interakce: Skupiny prvků 5). */

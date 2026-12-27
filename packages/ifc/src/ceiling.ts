@@ -1,7 +1,9 @@
 // Podhled v IFC (návrh podhledů, kap. 3): IfcCovering CEILING s typem IfcCoveringType (skladba = IfcMaterialLayerSet
-// zdola nahoru). Tělo = plochy podhledu vytažené o tloušťku desek; rošt a závěsy se nemodelují.
+// zdola nahoru). Tělo = plochy všech úrovní vytažené o tloušťku desek a svislá čela; rošt a závěsy se nemodelují.
+// Samostatný IfcCovering za úroveň a čela jako MOLDING přijdou s P8.
 import {
   ceilingArea,
+  ceilingFaces,
   solvedCeilings,
   type CeilingSolved,
   type CeilingType,
@@ -9,7 +11,7 @@ import {
   type Model,
   type PlanePolygon,
 } from '@bim-light/core';
-import { placement, point2, type IfcContext } from './context.ts';
+import { placement, point2, point3, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { material } from './materials.ts';
 import { quantity, statusProp, textProp, writeProps, writeQuantities } from './props.ts';
@@ -43,30 +45,44 @@ function writeType(c: IfcContext, m: Model, t: CeilingType, mats: Map<Id, Raw>) 
   return { type, layerSet };
 }
 
-function body(c: IfcContext, s: CeilingSolved): Raw {
+function body(c: IfcContext, m: Model, s: CeilingSolved): Raw {
   const loop = (pts: PlanePolygon['outer']) => {
     const ps = pts.map((p) => point2(c.w, p.x, p.y));
     return c.w.add('IfcPolyline', [[...ps, ps[0] as Raw]]);
   };
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
-  const solids = s.regions.flatMap((r) =>
-    r.polygons.map((p) => {
+  const at = (z: number) =>
+    Math.abs(z - s.bottom) < 0.01
+      ? c.origin
+      : c.w.add('IfcAxis2Placement3D', [point3(c.w, 0, 0, z - s.bottom), null, null]);
+  const extruded = (polygons: readonly PlanePolygon[], z0: number, z1: number): Raw[] => {
+    const from = at(z0);
+    return polygons.map((p) => {
       const profile = p.holes.length
         ? c.w.add('IfcArbitraryProfileDefWithVoids', [en('AREA'), null, loop(p.outer), p.holes.map(loop)])
         : c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, loop(p.outer)]);
-      return c.w.add('IfcExtrudedAreaSolid', [profile, c.origin, up, r.top - r.bottom]);
-    }),
-  );
+      return c.w.add('IfcExtrudedAreaSolid', [profile, from, up, z1 - z0]);
+    });
+  };
+  const solids = [
+    ...s.regions.flatMap((r) => extruded(r.polygons, r.bottom, r.top)),
+    ...ceilingFaces(m, s).flatMap((x) => extruded(x.polygons, x.z0, x.z1)),
+  ];
   const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
-function writeCeiling(c: IfcContext, s: CeilingSolved, storey: { placement: Raw; elevation: number }): Raw {
+function writeCeiling(
+  c: IfcContext,
+  m: Model,
+  s: CeilingSolved,
+  storey: { placement: Raw; elevation: number },
+): Raw {
   const { ceiling: x, type: t } = s;
   const entity = c.w.add('IfcCovering', [
     ...[str(modelGlobalId(x.id)), null, str(t.name), null, str(t.name)],
     placement(c, storey.placement, { x: 0, y: 0, z: s.bottom - storey.elevation }),
-    body(c, s),
+    body(c, m, s),
     str(t.mark),
     en('CEILING'),
   ]);
@@ -97,7 +113,7 @@ export function writeCeilings(c: IfcContext, m: Model, storeys: Storeys) {
       if (!storey) return `podlaží ${x.storeyId} neexistuje`;
       if (!s) return `typ podhledu ${x.typeId} neexistuje`;
       if (!s.regions.length) return 'nemá plochu (místnost není uzavřená)';
-      const entity = writeCeiling(c, s, storey);
+      const entity = writeCeiling(c, m, s, storey);
       const t = types.get(x.typeId) ?? writeType(c, m, s.type, mats);
       types.set(x.typeId, t);
       relMaterial(c, x.id, entity, t.layerSet);

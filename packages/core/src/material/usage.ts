@@ -1,5 +1,6 @@
 // „Použití“ materiálu se počítá z modelu, neukládá se (katalog šraf a materiálů).
 import { cabinetMaterialIds } from '../cabinet/materials.ts';
+import { ceilingTypeIds } from '../ceiling/types.ts';
 import type { Id } from '../ids/index.ts';
 import { elementLayers } from '../model/layers.ts';
 import type { Model } from '../model/types.ts';
@@ -40,7 +41,7 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
       .length +
     Object.values(model.worktops ?? {}).filter((w) => w.materialId === materialId).length +
     Object.values(model.footings).filter((x) => held.has(x.typeId)).length +
-    Object.values(model.ceilings).filter((x) => held.has(x.typeId)).length +
+    Object.values(model.ceilings).filter((x) => ceilingTypeIds(x).some((id) => held.has(id))).length +
     Object.values(model.items ?? {}).filter((i) => held.has(i.typeId)).length;
   const types = holders.filter((h) => h.part !== 'elements').length;
   return { elements, types: types - new Set(twice).size };

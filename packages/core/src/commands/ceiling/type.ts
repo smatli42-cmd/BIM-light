@@ -3,6 +3,7 @@ import {
   CEILING_FINISHES,
   CEILING_GRID_KINDS,
   CEILING_HANGERS,
+  ceilingTypeIds,
   type Ceiling,
   type CeilingFinish,
   type CeilingGrid,
@@ -16,6 +17,7 @@ import { omitIds } from '../../model/update.ts';
 import { S } from '../schema.ts';
 import { keptTypes } from '../type-library/kept.ts';
 import { defineCommand, fail } from '../types.ts';
+import { levelsOf, levelTyped, withLevels } from './level-shared.ts';
 import {
   ceilingOf,
   ceilingTypeOf,
@@ -99,7 +101,16 @@ interface Fields {
 }
 
 const usedBy = (m: Model, typeId: Id): Ceiling[] =>
-  Object.values(m.ceilings).filter((c) => c.typeId === typeId);
+  Object.values(m.ceilings).filter((c) => ceilingTypeIds(c).includes(typeId));
+
+/** Podhled i jeho úrovně přejdou z typu na jiný. */
+function retyped(c: Ceiling, from: Id, to: Id): Ceiling {
+  const next = c.typeId === from ? { ...c, typeId: to } : c;
+  return withLevels(
+    next,
+    levelsOf(c).map((l) => (l.typeId ? levelTyped(next, l, l.typeId === from ? to : l.typeId) : l)),
+  );
+}
 
 function copied(m: Model, from: CeilingType, newId: IdGenerator): CeilingType {
   const { source: _s, ...rest } = from;
@@ -191,9 +202,9 @@ export const ceilingTypeDuplicate = defineCommand<{
       ...(p.mark && { mark: p.mark }),
     });
     const list = (p.ceilingIds ?? []).map((id) => ceilingOf(model, id));
-    if (list.some((c) => c.typeId !== from.id))
+    if (list.some((c) => !ceilingTypeIds(c).includes(from.id)))
       fail('invalid-params', `Některý podhled není typu „${from.name}“`);
-    const moved = list.map((c) => ({ ...c, typeId: t.id }));
+    const moved = list.map((c) => retyped(c, from.id, t.id));
     return { model: putCeilings(putCeilingType(model, t), moved), created: [t.id] };
   },
 });
@@ -214,7 +225,7 @@ export const ceilingTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id 
     const to = p.replacementId ? ceilingTypeOf(model, p.replacementId).id : t.id;
     const m = putCeilings(
       model,
-      used.map((c) => ({ ...c, typeId: to })),
+      used.map((c) => retyped(c, t.id, to)),
     );
     return { model: { ...m, ceilingTypes: omitIds(m.ceilingTypes, [t.id]) } };
   },

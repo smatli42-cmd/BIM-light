@@ -113,8 +113,8 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     ...wallSurfaces,
     ...flatSurfaces(model, room, 'ceiling', flatShape(model, room, 'ceiling')),
     // Podhled jen v části místnosti: jeho plocha zvlášť ve své výšce, úprava stropu i jeho díly jsou společné.
-    ...loweredShapes(model, room).flatMap(({ ceilingId, shape }) =>
-      flatSurfaces(model, room, 'ceiling', shape).map((x) => ({ ...x, id: `${x.id}@${ceilingId}` })),
+    ...loweredShapes(model, room).flatMap(({ key, shape }) =>
+      flatSurfaces(model, room, 'ceiling', shape).map((x) => ({ ...x, id: `${x.id}@${key}` })),
     ),
     ...slopeSurfaces(model, room, g, floorZ),
   ];

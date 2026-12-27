@@ -7,14 +7,14 @@ import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
-import type { CeilingSolved } from './solve.ts';
+import type { CeilingSolved, SolvedLevel } from './solve.ts';
 import { roomHeights } from './zones.ts';
 import type { Wall } from '../wall/types.ts';
 
 /** Výchozí meze (mm, podíl plochy). Podle předpisu, od roku 2027 se mění. */
 export const CEILING_LIMITS = { lowest: 2200, comfort: 2500, lowShare: 0.5 } as const;
 
-export type CeilingCheckKind = 'low' | 'opening' | 'grid' | 'noShape';
+export type CeilingCheckKind = 'low' | 'opening' | 'grid' | 'covered' | 'noShape';
 
 export interface CeilingIssue {
   readonly kind: CeilingCheckKind;
@@ -39,23 +39,31 @@ export function lowShare(m: Model, s: CeilingSolved): number {
   return total > 0 ? low / total : 0;
 }
 
-/** Otvor ústí pod podhled: jeho půdorys sahá přes líc stěny do plochy podhledu. */
+/** Otvor ústí pod úroveň: jeho půdorys sahá přes líc stěny do její plochy. */
 const NEAR = 20;
-const opensUnder = (m: Model, w: Wall, o: Opening, s: CeilingSolved) =>
-  polygonsArea(intersectPolys(planePolygon(openingFootprint(m, o, w, NEAR)), s.plan)) > 1;
+const opensUnder = (m: Model, w: Wall, o: Opening, l: SolvedLevel) =>
+  polygonsArea(intersectPolys(planePolygon(openingFootprint(m, o, w, NEAR)), l.plan)) > 1;
 
-/** Nejvyšší nadpraží otvoru u podhledu nad jeho spodním lícem (mm), nebo null. */
+/** Nejvyšší nadpraží otvoru, před kterým je podhled níž (mm nad ±0,000), nebo null. */
 function openingAbove(m: Model, s: CeilingSolved): number | null {
   const room = s.room;
   if (!room) return null;
   const heads = boundingWalls(m, room.storeyId, room.status, room.variant).flatMap((w) =>
     Object.values(m.openings)
-      .filter((o) => o.hostId === w.id && o.kind === 'through' && opensUnder(m, w, o, s))
-      .map((o) => openingLevels(m, o, w).top),
+      .filter((o) => o.hostId === w.id && o.kind === 'through')
+      .flatMap((o) => {
+        const { top } = openingLevels(m, o, w);
+        return s.levels.some((l) => top > l.bottom + 0.5 && opensUnder(m, w, o, l)) ? [top] : [];
+      }),
   );
-  const head = Math.max(-Infinity, ...heads);
-  return head > s.bottom + 0.5 ? head : null;
+  return heads.length ? Math.max(...heads) : null;
 }
+
+/** Úroveň, které k stropu zbývá nejméně místa na rošt; null = vejdou se všechny. */
+const tightest = (s: CeilingSolved): SolvedLevel | undefined =>
+  s.levels
+    .filter((l) => l.plan.length && s.structure - l.bottom < l.type.minDrop - 0.5)
+    .sort((a, b) => b.bottom - a.bottom)[0];
 
 export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
   const ceilingId = s.ceiling.id;
@@ -67,7 +75,8 @@ export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
   });
   if (!s.regions.length)
     return [issue('noShape', 'Bez obrysu', 'Místnost není uzavřená, podhled v ní nemá plochu.')];
-  const clear = s.bottom - s.floor;
+  const clear = Math.min(...s.regions.map((r) => r.bottom)) - s.floor;
+  const many = s.levels.length > 1;
   const share = lowShare(m, s);
   const out: CeilingIssue[] = [];
   if (clear < CEILING_LIMITS.lowest)
@@ -95,13 +104,25 @@ export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
         `Podhled u okna je níž než nadpraží (${mm(head - s.floor)} mm). Podhled zvedněte.`,
       ),
     );
-  const drop = s.structure - s.bottom;
-  if (drop < s.type.minDrop)
+  const tight = tightest(s);
+  if (tight)
     out.push(
       issue(
         'grid',
         'Rošt',
-        `Pod stropem zbývá ${mm(drop)} mm, rošt s deskou potřebuje aspoň ${mm(s.type.minDrop)} mm.`,
+        `${many ? `${tight.name}: pod` : 'Pod'} stropem zbývá ${mm(s.structure - tight.bottom)} mm, rošt s deskou potřebuje aspoň ${mm(tight.type.minDrop)} mm.`,
+      ),
+    );
+  // Úroveň bez plochy se hlásí a nemaže (pravidlo 5): změna stěn nebo vyšší pořadí ji mohly celou zakrýt.
+  const covered = s.levels.filter((l) => l.level && !l.plan.length).map((l) => l.name);
+  if (covered.length)
+    out.push(
+      issue(
+        'covered',
+        'Úroveň',
+        covered.length > 1
+          ? `${covered.join(', ')}: v podhledu nemají žádnou plochu. Posuňte je, nebo smažte.`
+          : `${covered.join('')}: v podhledu nemá žádnou plochu. Posuňte ji, nebo smažte.`,
       ),
     );
   return out;

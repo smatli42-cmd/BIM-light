@@ -4,6 +4,7 @@ import { polygonsArea } from '../covering/polygon.ts';
 import { omitIds } from '../model/update.ts';
 import type { Model } from '../model/types.ts';
 import { withCeilingLayer } from '../style/presets/ceiling-layer.ts';
+import { levelsAfterWalls } from './level-follow.ts';
 import { roomPolys } from './solve.ts';
 import type { Ceiling, CeilingOutline } from './types.ts';
 
@@ -17,10 +18,28 @@ export function ownOutline(m: Model, roomId: string): CeilingOutline | null {
 
 const nameOf = (m: Model, c: Ceiling) => `Podhled ${m.ceilingTypes[c.typeId]?.mark ?? ''}`.trim();
 
+/** Úrovně podhledu, jehož místnosti se pohnuly stěny; úrovně změněné samotným příkazem zůstanou. */
+function movedLevels(before: Model, m: Model): Record<string, Ceiling> {
+  if (before.elements === m.elements && before.rooms === m.rooms) return {};
+  const out: Record<string, Ceiling> = {};
+  for (const c of Object.values(m.ceilings)) {
+    const { outline: o, levels } = c;
+    if (o.kind !== 'room' || !levels?.some((l) => l.shape.kind === 'own')) continue;
+    const [r0, r1] = [before.rooms[o.roomId], m.rooms[o.roomId]];
+    if (!r0 || !r1 || before.ceilings[c.id]?.levels !== levels) continue;
+    const [p0, p1] = [roomPolys(before, r0)[0], roomPolys(m, r1)[0]];
+    const next = p0 && p1 ? levelsAfterWalls(levels, p0, p1) : levels;
+    if (next !== levels) out[c.id] = { ...c, levels: next };
+  }
+  return out;
+}
+
 export function followCeilings(before: Model, m: Model, notes?: string[]): Model {
-  if (before.rooms === m.rooms && before.ceilings === m.ceilings) return m;
-  let ceilings: Readonly<Record<string, Ceiling>> = { ...m.ceilings };
-  let changed = false;
+  const levels = Object.keys(m.ceilings).length ? movedLevels(before, m) : {};
+  const moved = Object.keys(levels).length > 0;
+  if (!moved && before.rooms === m.rooms && before.ceilings === m.ceilings) return m;
+  let ceilings: Readonly<Record<string, Ceiling>> = { ...m.ceilings, ...levels };
+  let changed = moved;
   for (const c of Object.values(m.ceilings)) {
     if (c.outline.kind !== 'room' || m.rooms[c.outline.roomId]) continue;
     const outline = ownOutline(before, c.outline.roomId);

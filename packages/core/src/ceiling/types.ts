@@ -1,6 +1,6 @@
-// Podhled (návrh podhledů, etapy P1 a P2): prvek vlastní kategorie, IFC IfcCovering CEILING. Drží obrys místnosti
-// (počítá se, neukládá), nebo má vlastní obrys. Základní úroveň = výška a typ podhledu; další úrovně, hrany,
-// ukončení u stěn a rastr kazet přijdou jako přídavná pole (P3+). Kdo potřebuje plochy, čte je z regions.ts.
+// Podhled (návrh podhledů, etapy P1 až P3): prvek vlastní kategorie, IFC IfcCovering CEILING. Drží obrys místnosti
+// (počítá se, neukládá), nebo má vlastní obrys. Základní úroveň = výška a typ podhledu, další úrovně jsou `levels`.
+// Svislá čela se neukládají (edges.ts); tvary hran, ukončení u stěn a rastr kazet přijdou jako přídavná pole (P4+).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { ElementBase, LibraryRef } from '../model/types.ts';
@@ -21,11 +21,47 @@ export type CeilingOutline =
       readonly holes?: readonly (readonly Vec2[])[];
     };
 
+export const CEILING_LEVEL_KINDS = ['band', 'drop', 'island', 'raise'] as const;
+/** Pás po obvodu, sníženina, ostrůvek, zvýšený střed: předvolba tvaru a výšky, počítají se stejně. */
+export type CeilingLevelKind = (typeof CEILING_LEVEL_KINDS)[number];
+
+export type CeilingLevelShape =
+  /** Pás podél vnějšího obrysu podhledu: má jen šířku, obrysu se přizpůsobí sám. */
+  | { readonly kind: 'band'; readonly width: number }
+  /** Vlastní obrys; mimo podhled se ořízne. Strana na líci stěny jde se stěnou (level-follow.ts). */
+  | { readonly kind: 'own'; readonly points: readonly Vec2[] };
+
+/** Úroveň podhledu v jiné výšce než základní. Později přidaná překrývá dřívější. */
+export interface CeilingLevel {
+  readonly id: Id;
+  readonly kind: CeilingLevelKind;
+  readonly name: string;
+  readonly shape: CeilingLevelShape;
+  readonly height: CeilingHeight;
+  /** Vlastní skladba; chybí = stejná jako podhled. */
+  readonly typeId?: Id;
+}
+
+/** Úroveň pod všemi ostatními (výška a typ samotného podhledu). */
+export const BASE_LEVEL = 'base';
+export const BASE_LEVEL_NAME = 'Základní';
+
+/** Šířka pásu a nejmenší rozměr ostatních úrovní (mm). */
+export const BAND_WIDTH = { min: 100, max: 2000, standard: 500 } as const;
+export const MIN_LEVEL_SIZE = 200;
+
 export interface Ceiling extends ElementBase {
   readonly category: 'ceiling';
   readonly outline: CeilingOutline;
   readonly height: CeilingHeight;
+  /** Další úrovně zdola v pořadí překrytí; chybí = podhled v jedné výšce. */
+  readonly levels?: readonly CeilingLevel[];
 }
+
+/** Všechny typy, které podhled používá (základní úroveň první). */
+export const ceilingTypeIds = (c: Ceiling): Id[] => [
+  ...new Set([c.typeId, ...(c.levels ?? []).flatMap((l) => l.typeId ?? [])]),
+];
 
 export const CEILING_GRID_KINDS = ['single', 'double', 'timber', 'span', 'tee'] as const;
 export type CeilingGridKind = (typeof CEILING_GRID_KINDS)[number];

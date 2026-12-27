@@ -1,10 +1,11 @@
-// Spočítaný podhled (návrh podhledů, kap. 3): plocha, výška spodního líce a strop nad ním. Jediné místo, odkud plochu
-// podhledu bere kresba, řez, 3D, výměry, objem místnosti i IFC (`regions`) – dnes jedna úroveň, s P3 jich bude víc.
+// Spočítaný podhled (návrh podhledů, kap. 3): plochy úrovní, výška jejich spodního líce a strop nad nimi. Jediné místo,
+// odkud plochu podhledu bere kresba, řez, 3D, výměry, objem místnosti i IFC (`regions`).
 import {
   difference,
   intersectPolys,
   planePolygon,
   polygonsArea,
+  unionAll,
   type PlanePolygon,
 } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
@@ -17,8 +18,16 @@ import type { Room } from '../room/types.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
 import { roomRoofFaces } from '../wall-roof/room-faces.ts';
 import { ceilingThickness } from './library.ts';
+import { levelPlans } from './levels.ts';
 import { isDefaultTop, slabAbove } from './structure.ts';
-import type { Ceiling, CeilingType } from './types.ts';
+import {
+  BASE_LEVEL,
+  BASE_LEVEL_NAME,
+  type Ceiling,
+  type CeilingHeight,
+  type CeilingLevel,
+  type CeilingType,
+} from './types.ts';
 
 /** Souvislá plocha podhledu v jedné výšce. */
 export interface CeilingRegion {
@@ -31,15 +40,30 @@ export interface CeilingRegion {
   readonly type: CeilingType;
 }
 
+/** Úroveň s výškou a viditelnou plochou (prázdná = celou ji kryjí jiné úrovně, nebo leží mimo podhled). */
+export interface SolvedLevel {
+  readonly id: Id;
+  /** Null = základní úroveň. */
+  readonly level: CeilingLevel | null;
+  readonly name: string;
+  readonly type: CeilingType;
+  /** Půdorys bez ořezu šikminou a otvory ve stropu. */
+  readonly plan: readonly PlanePolygon[];
+  /** Spodní líc nad ±0,000 (mm). */
+  readonly bottom: number;
+}
+
 export interface CeilingSolved {
   readonly ceiling: Ceiling;
   readonly type: CeilingType;
   /** Místnost, ve které podhled je (u vlastního obrysu ta, kterou kryje nejvíc); null = mimo místnosti. */
   readonly room: Room | null;
-  /** Půdorys bez ořezu šikminou a otvory ve stropu. */
+  /** Celý půdorys bez ořezu šikminou a otvory ve stropu. */
   readonly plan: readonly PlanePolygon[];
+  /** Úrovně od základní v pořadí překrytí. */
+  readonly levels: readonly SolvedLevel[];
   readonly regions: readonly CeilingRegion[];
-  /** Čistá podlaha, spodní líc podhledu a strop nad ním nad ±0,000 (mm). */
+  /** Čistá podlaha, spodní líc základní úrovně a strop nad ním nad ±0,000 (mm). */
   readonly floor: number;
   readonly bottom: number;
   readonly structure: number;
@@ -160,12 +184,28 @@ function solve(m: Model, c: Ceiling): CeilingSolved | null {
   if (!type) return null;
   const { room, plan } = planOf(m, c);
   const { floor, structure } = ceilingBase(m, c, room, plan);
-  const bottom = c.height.from === 'floor' ? floor + c.height.value : structure - c.height.value;
-  const holes = room ? ceilingHoles(m, room, floor, bottom) : [];
-  const cut = holes.length ? difference(plan, holes) : plan;
-  const polygons = plan.length ? underRoof(m, c.storeyId, cut, bottom) : [];
-  const region = { levelId: 'base', polygons, bottom, top: bottom + ceilingThickness(type), type };
-  return { ceiling: c, type, room, plan, regions: polygons.length ? [region] : [], floor, bottom, structure };
+  const at = (h: CeilingHeight) => (h.from === 'floor' ? floor + h.value : structure - h.value);
+  const extra = c.levels ?? [];
+  const plans = extra.length ? levelPlans(plan, extra) : [plan];
+  const levels = [null, ...extra].map((l, i): SolvedLevel => ({
+    id: l?.id ?? BASE_LEVEL,
+    level: l,
+    name: l?.name ?? BASE_LEVEL_NAME,
+    type: (l?.typeId && m.ceilingTypes[l.typeId]) || type,
+    plan: plans[i] ?? [],
+    bottom: at((l ?? c).height),
+  }));
+  const regions = levels.flatMap((l): CeilingRegion[] => {
+    if (!l.plan.length) return [];
+    const holes = room ? ceilingHoles(m, room, floor, l.bottom) : [];
+    const cut = holes.length ? difference(l.plan, holes) : l.plan;
+    const polygons = underRoof(m, c.storeyId, cut, l.bottom);
+    if (!polygons.length) return [];
+    return [
+      { levelId: l.id, polygons, bottom: l.bottom, top: l.bottom + ceilingThickness(l.type), type: l.type },
+    ];
+  });
+  return { ceiling: c, type, room, plan, levels, regions, floor, bottom: at(c.height), structure };
 }
 
 const cache = new WeakMap<Model, Map<Id, CeilingSolved | null>>();
@@ -189,3 +229,15 @@ export const solvedCeilings = (m: Model): CeilingSolved[] =>
 /** Viditelná plocha podhledu (mm²). */
 export const ceilingArea = (s: CeilingSolved): number =>
   s.regions.reduce((a, r) => a + polygonsArea(r.polygons), 0);
+
+/** Plochy ve stejné výšce a se stejnou skladbou spojené (pravidlo 4: dvě stejné výšky vedle sebe hranu nemají). */
+export function mergedRegions(s: CeilingSolved): CeilingRegion[] {
+  const out: CeilingRegion[] = [];
+  for (const r of s.regions) {
+    const i = out.findIndex((x) => x.type === r.type && Math.abs(x.bottom - r.bottom) < 0.5);
+    const same = out[i];
+    if (same) out[i] = { ...same, polygons: unionAll(same.polygons, r.polygons) };
+    else out.push(r);
+  }
+  return out;
+}

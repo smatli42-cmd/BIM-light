@@ -2,12 +2,12 @@
 import type { Model } from '../model/types.ts';
 import { variantKey, type ElementFacts } from '../style/conditions.ts';
 import type { LayerSubject } from '../style/layer-tree.ts';
-import type { Ceiling } from './types.ts';
+import { ceilingTypeIds, type Ceiling } from './types.ts';
 
 export const CEILING_SUBJECT: LayerSubject = { kind: 'ceiling', category: 'ceiling' };
 
 export function ceilingFacts(m: Model, c: Ceiling): ElementFacts {
-  const layers = m.ceilingTypes[c.typeId]?.layers ?? [];
+  const layers = ceilingTypeIds(c).flatMap((id) => m.ceilingTypes[id]?.layers ?? []);
   return {
     id: c.id,
     category: c.category,

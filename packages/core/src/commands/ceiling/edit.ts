@@ -2,7 +2,7 @@
 import { checkHeight } from '../../ceiling/check-height.ts';
 import { ownOutline } from '../../ceiling/follow.ts';
 import { solvedCeiling } from '../../ceiling/solve.ts';
-import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
+import type { Ceiling, CeilingLevel, CeilingOutline } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import { omitIds } from '../../model/update.ts';
 import type { Model } from '../../model/types.ts';
@@ -10,6 +10,7 @@ import { S } from '../schema.ts';
 import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
 import { defineCommand, fail } from '../types.ts';
 import { roomForCeiling } from './create.ts';
+import { levelsOf, withLevels } from './level-shared.ts';
 import {
   ceilingOf,
   ensureCeilingType,
@@ -22,23 +23,27 @@ import {
   type HeightInput,
 } from './shared.ts';
 
+/** Úroveň bez vlastní skladby: jde s podhledem. */
+const sameType = ({ typeId: _own, ...l }: CeilingLevel): CeilingLevel => l;
+
 export const ceilingUpdate = defineCommand<HeightInput & { ceilingIds: string[]; typeId?: string }>({
   name: 'ceiling.update',
   label: 'Upravit podhled',
   description:
     'Změní výšku (clearHeight = světlá výška od podlahy, nebo drop = pod stropem) nebo skladbu (typeId) podhledů. ' +
-    'Co není zadané, zůstane.',
+    'Co není zadané, zůstane. Výška je jen základní úroveň, skladba platí pro všechny úrovně a jejich výjimky smaže; ' +
+    'jen jednu úroveň mění ceiling.updateLevel.',
   group: GROUP,
   examples: [{ ceilingIds: ['CEILING_ID'], clearHeight: 2500 }],
   params: S.object({ ceilingIds: IDS_SCHEMA, ...HEIGHT_SCHEMA, typeId: TYPE_SCHEMA }, ['ceilingIds']),
   run(model, p, ctx) {
     const height = heightOf(p);
     const t = p.typeId === undefined ? null : ensureCeilingType(model, p.typeId, ctx.newId);
-    const list = p.ceilingIds.map((id) => ({
-      ...ceilingOf(model, id),
-      ...(height && { height }),
-      ...(t && { typeId: t.type.id }),
-    }));
+    const list = p.ceilingIds.map((id): Ceiling => {
+      const c = ceilingOf(model, id);
+      const typed = t ? { ...withLevels(c, levelsOf(c).map(sameType)), typeId: t.type.id } : c;
+      return height ? { ...typed, height } : typed;
+    });
     const m = putCeilings(t?.model ?? model, list);
     if (height) list.forEach((c) => checkHeight(m, c));
     return { model: m };

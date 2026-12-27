@@ -1,11 +1,12 @@
 // Podhled ve službě přesunu, kopie, otočení a zrcadlení. Podhled přes celou místnost drží její obrys: vodorovně se
 // sám neposune, jde za místností (kopie dostane kopii místnosti, bez ní vlastní obrys); svisle se mění výška.
 import { checkHeight } from '../ceiling/check-height.ts';
+import { mapLevels } from '../ceiling/level-follow.ts';
 import { solvedCeiling } from '../ceiling/solve.ts';
 import { ownOutline } from '../ceiling/follow.ts';
-import type { Ceiling, CeilingOutline } from '../ceiling/types.ts';
+import type { Ceiling, CeilingHeight, CeilingOutline } from '../ceiling/types.ts';
 import { fail } from '../commands/types.ts';
-import { add } from '../geometry/index.ts';
+import { add, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { mapOutline, type Shaper, type Similarity } from './similar.ts';
@@ -19,45 +20,61 @@ const put = (m: Model, list: readonly Ceiling[]): Model => ({
   ceilings: { ...m.ceilings, ...Object.fromEntries(list.map((c) => [c.id, c])) },
 });
 
-/** Posun výšky: od podlahy nahoru, pod stropem opačně. */
-const lifted = (c: Ceiling, z: number): Ceiling =>
-  z ? { ...c, height: { ...c.height, value: c.height.value + (c.height.from === 'floor' ? z : -z) } } : c;
+const heights = (c: Ceiling): CeilingHeight[] => [c.height, ...(c.levels ?? []).map((l) => l.height)];
 
-/** Svislý posun do mezí místnosti; podhled pod stropem jde s deskou, která se posouvá také. */
+/** Posun výšky všech úrovní: od podlahy nahoru, pod stropem opačně. `slab` = strop jde s podhledem. */
+function lifted(c: Ceiling, z: number, slab: boolean): Ceiling {
+  const up = (h: CeilingHeight): CeilingHeight => {
+    if (h.from === 'floor') return { ...h, value: h.value + z };
+    return slab ? h : { ...h, value: h.value - z };
+  };
+  const levels = c.levels?.map((l) => ({ ...l, height: up(l.height) }));
+  return { ...c, height: up(c.height), ...(levels && { levels }) };
+}
+
+/** Svislý posun do mezí místnosti; výška pod stropem jde s deskou, která se posouvá také. */
 function raised(m: Model, ids: readonly Id[], z: number, sel: SelectionIds): Model {
   if (!z) return m;
-  const list = ids
-    .map((id) => ceilingOf(m, id))
-    .filter((c) => !(c.height.from === 'slab' && sel.slabIds?.length))
-    .map((c) => lifted(c, z));
+  const slab = !!sel.slabIds?.length;
+  const list = ids.map((id) => lifted(ceilingOf(m, id), z, slab));
   const out = put(m, list);
-  if (!sel.slabIds?.length) list.forEach((c) => checkHeight(out, c));
+  if (!slab) list.forEach((c) => heights(c).forEach((h) => checkHeight(out, c, h)));
   return out;
 }
 
-type OwnMap = (o: Extract<CeilingOutline, { kind: 'own' }>) => CeilingOutline;
+/** Zobrazení bodů obrysu (posun, otočení, zrcadlení); obrys zůstane proti směru hodin. */
+type PointsMap = (pts: readonly Vec2[]) => Vec2[];
 
-const shiftOwn =
-  (v: Vec3): OwnMap =>
-  (o) => ({
-    ...o,
-    points: o.points.map((p) => add(p, flat(v))),
-    ...(o.holes && { holes: o.holes.map((h) => h.map((p) => add(p, flat(v)))) }),
-  });
+const shift =
+  (v: Vec3): PointsMap =>
+  (pts) =>
+    pts.map((p) => add(p, flat(v)));
+const shape =
+  (t: Similarity): PointsMap =>
+  (pts) =>
+    mapOutline(t, pts);
 
-const shapeOwn =
-  (t: Similarity): OwnMap =>
-  (o) => ({
-    ...o,
-    points: mapOutline(t, o.points),
-    ...(o.holes && { holes: o.holes.map((h) => mapOutline(t, h)) }),
-  });
+const mappedOutline = (o: Extract<CeilingOutline, { kind: 'own' }>, map: PointsMap): CeilingOutline => ({
+  ...o,
+  points: map(o.points),
+  ...(o.holes && { holes: o.holes.map(map) }),
+});
 
-const mapped = (c: Ceiling, map: OwnMap): Ceiling =>
-  c.outline.kind === 'own' ? { ...c, outline: map(c.outline) } : c;
+const withLevels = (c: Ceiling, map: PointsMap): Ceiling =>
+  c.levels ? { ...c, levels: mapLevels(c.levels, map) } : c;
+
+/** Podhled s vlastním obrysem i úrovněmi; vázaný na místnost drží její obrys a jde až za ní. */
+const mapped = (c: Ceiling, map: PointsMap): Ceiling =>
+  c.outline.kind === 'own' ? { ...withLevels(c, map), outline: mappedOutline(c.outline, map) } : c;
 
 /** Kopie: v kopii místnosti drží její obrys, jinak vlastní obrys na místě kopie. */
-function copies(m: Model, ids: readonly Id[], maps: CopyMaps, newId: () => Id, map: (i: number) => OwnMap) {
+function copies(
+  m: Model,
+  ids: readonly Id[],
+  maps: CopyMaps,
+  newId: () => Id,
+  map: (i: number) => PointsMap,
+) {
   const out: Ceiling[] = [];
   maps.forEach((ours, i) =>
     ids.forEach((id) => {
@@ -66,13 +83,29 @@ function copies(m: Model, ids: readonly Id[], maps: CopyMaps, newId: () => Id, m
       const roomId = o.kind === 'room' ? ours.get(o.roomId) : undefined;
       const own = o.kind === 'own' ? o : ownOutline(m, o.roomId);
       if (!roomId && !own) return;
-      const outline: CeilingOutline = roomId ? { kind: 'room', roomId } : map(i)(own as never);
-      const copy = { ...c, id: newId(), outline };
+      const outline: CeilingOutline = roomId ? { kind: 'room', roomId } : mappedOutline(own as never, map(i));
+      const copy = { ...withLevels(c, map(i)), id: newId(), outline };
       ours.set(id, copy.id);
       out.push(copy);
     }),
   );
   return { model: put(m, out), created: out.map((c) => c.id) };
+}
+
+/**
+ * Vodorovný posun podhledů, které drží obrys místnosti, bez jejích stěn: sám podhled nejde nikam (odmítne se
+ * s vysvětlením), ve výběru s jinými prvky zůstane na místě a ohlásí se.
+ */
+export function heldCeilings(m: Model, sel: SelectionIds, v: Vec3): string | null {
+  if (Math.hypot(v.x, v.y) < 1e-6 || sel.wallIds?.length) return null;
+  const ids = sel.ceilingIds ?? [];
+  const held = ids.filter((id) => m.ceilings[id]?.outline.kind === 'room');
+  if (!held.length) return null;
+  const why =
+    'drží obrys místnosti a posune se jen s jejími stěnami. Vazbu vypnete v panelu: Drží se obrysu.';
+  const only = Object.values(sel).reduce((n, x) => n + (x?.length ?? 0), 0) === held.length;
+  if (only && !v.z) fail('invalid', `Podhled ${why}`);
+  return `Podhled zůstal na místě: ${why}`;
 }
 
 export const ceilingMover: Mover = {
@@ -82,14 +115,14 @@ export const ceilingMover: Mover = {
     raised(
       put(
         m,
-        ids.map((id) => mapped(ceilingOf(m, id), shiftOwn(v))),
+        ids.map((id) => mapped(ceilingOf(m, id), shift(v))),
       ),
       ids,
       v.z,
       sel,
     ),
   copy(m, ids, vs, ctx, maps, sel) {
-    const r = copies(m, ids, maps, ctx.newId, (i) => shiftOwn(vs[i] as Vec3));
+    const r = copies(m, ids, maps, ctx.newId, (i) => shift(vs[i] as Vec3));
     const n = r.created.length / (vs.length || 1);
     const model = vs.reduce(
       (out, v, i) => raised(out, r.created.slice(i * n, (i + 1) * n), v.z, sel),
@@ -107,10 +140,15 @@ export const ceilingMover: Mover = {
 
 export const ceilingShaper: Shaper = {
   key: 'ceilingIds',
-  transform: (m, ids, t) =>
+  // Otočená místnost: obrys podhledu jde za stěnami sám, tvary úrovní se otočí s výběrem.
+  transform: (m, ids, t, _ctx, sel) =>
     put(
       m,
-      ids.map((id) => mapped(ceilingOf(m, id), shapeOwn(t))),
+      ids.map((id) => {
+        const c = ceilingOf(m, id);
+        if (c.outline.kind === 'own') return mapped(c, shape(t));
+        return sel.wallIds?.length || sel.roomIds?.includes(c.outline.roomId) ? withLevels(c, shape(t)) : c;
+      }),
     ),
-  copy: (m, ids, ts, ctx, maps) => copies(m, ids, maps, ctx.newId, (i) => shapeOwn(ts[i] as Similarity)),
+  copy: (m, ids, ts, ctx, maps) => copies(m, ids, maps, ctx.newId, (i) => shape(ts[i] as Similarity)),
 };

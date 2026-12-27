@@ -1,6 +1,8 @@
-// Příkazy podhledů (návrh podhledů, etapy P1 a P2).
+// Příkazy podhledů (návrh podhledů, etapy P1 až P3).
 import { ceilingCreate } from './create.ts';
 import { ceilingDelete, ceilingSetOutline, ceilingUpdate } from './edit.ts';
+import { ceilingAddLevel, ceilingDeleteLevel, ceilingOrderLevel } from './level.ts';
+import { ceilingMoveLevel, ceilingUpdateLevel } from './level-edit.ts';
 import {
   ceilingTypeCreate,
   ceilingTypeDelete,
@@ -14,6 +16,11 @@ export const CEILING_COMMANDS = [
   ceilingUpdate,
   ceilingSetOutline,
   ceilingDelete,
+  ceilingAddLevel,
+  ceilingUpdateLevel,
+  ceilingMoveLevel,
+  ceilingOrderLevel,
+  ceilingDeleteLevel,
   ceilingTypeCreate,
   ceilingTypeUpdate,
   ceilingTypeDuplicate,

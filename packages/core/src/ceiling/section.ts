@@ -4,6 +4,7 @@ import { clipRect, rect, unionRings, type PlanePolygon } from '../covering/polyg
 import { textWidth } from '../drawing/text-width.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import { levelTextSize } from '../level-dim/symbol.ts';
 import { elevationText } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
@@ -11,34 +12,63 @@ import { cropToRange, horizontal, type CutPiece } from '../section/cut.ts';
 import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section, SectionRange } from '../section/types.ts';
-import { pointInPolygon } from '../selection/pick.ts';
-import { roomRoofFaces } from '../wall-roof/room-faces.ts';
-import { zAt } from '../wall-roof/underside.ts';
+import { ceilingEdges, ceilingFaces } from './edges.ts';
+import { hangLevel } from './hang.ts';
+import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
-import type { CeilingRegion, CeilingSolved } from './solve.ts';
+import { mergedRegions, type CeilingRegion, type CeilingSolved } from './solve.ts';
 import type { CeilingGridKind } from './types.ts';
 
-const rings = (r: CeilingRegion) => r.polygons.flatMap((p) => [p.outer, ...p.holes]);
-const spans = (r: CeilingRegion, f: SectionFrame) => lineIntervals(f, rings(r));
+const spans = (r: CeilingRegion, f: SectionFrame) => lineIntervals(f, ringsOf(r.polygons));
 
-/** Řezané desky podhledu: jeden kus na vrstvu a úsek čáry řezu. */
-export const suspendedCut = (s: CeilingSolved, f: SectionFrame, range: SectionRange | null): CutPiece[] =>
-  s.regions.flatMap((r) => {
+/** Řezané desky podhledu: jeden kus na vrstvu a úsek čáry řezu, svislá čela v celé tloušťce. */
+export function suspendedCut(
+  m: Model,
+  s: CeilingSolved,
+  f: SectionFrame,
+  range: SectionRange | null,
+): CutPiece[] {
+  const piece = (materialId: Id, layer: number, box: readonly [number, number, number, number]) => {
+    const [u0, z0, u1, z1] = box;
+    const shapes = cropToRange([{ outer: rect(u0, z0, u1, z1), holes: [] }], range);
+    const band = horizontal(u0, u1, z0, z1 - z0);
+    return shapes.length ? [{ elementId: s.ceiling.id, materialId, core: false, shapes, band, layer }] : [];
+  };
+  const boards = mergedRegions(s).flatMap((r) => {
     let z = r.bottom;
     return r.type.layers.flatMap((l, layer): CutPiece[] => {
       const [z0, z1] = [z, z + l.thickness];
       z = z1;
-      return spans(r, f).flatMap(([u0, u1]) => {
-        const shapes = cropToRange([{ outer: rect(u0, z0, u1, z1), holes: [] }], range);
-        if (!shapes.length) return [];
-        const band = horizontal(u0, u1, z0, l.thickness);
-        return [{ elementId: s.ceiling.id, materialId: l.materialId, core: false, shapes, band, layer }];
-      });
+      return spans(r, f).flatMap(([u0, u1]) => piece(l.materialId, layer, [u0, z0, u1, z1]));
     });
   });
+  const faces = ceilingFaces(m, s).flatMap((x) =>
+    lineIntervals(f, ringsOf(x.polygons)).flatMap(([u0, u1]) =>
+      piece(x.type.layers[0]?.materialId ?? '', 0, [u0, x.z0, u1, x.z1]),
+    ),
+  );
+  return [...boards, ...faces];
+}
+
+/** Čela za rovinou řezu: obdélník od spodku nižší úrovně k vyšší. */
+function faceBoxes(m: Model, s: CeilingSolved, f: SectionFrame): { box: Vec2[]; depth: number }[] {
+  const part = f.parts[0];
+  if (!part) return [];
+  return ceilingEdges(m, s).flatMap((e) => {
+    const [p, q] = [toFrame(f, e.a), toFrame(f, e.b)].sort((x, y) => x.d - y.d);
+    if (!p || !q || q.d - part.d0 <= 0) return [];
+    // Kus hrany před rovinou řezu vidět není.
+    const t = p.d < part.d0 ? (part.d0 - p.d) / (q.d - p.d) : 0;
+    const start = p.u + (q.u - p.u) * t;
+    const depth = Math.max(0, p.d - part.d0);
+    const [u0, u1] = [Math.max(part.u0, Math.min(start, q.u)), Math.min(part.u1, Math.max(start, q.u))];
+    return depth > f.depth || u1 - u0 < 1 ? [] : [{ box: rect(u0, e.bottom, u1, e.top), depth }];
+  });
+}
 
 /** Podhled za rovinou řezu do hloubky pohledu; co rovina protíná, je nakreslené řezem. */
 export function suspendedProjection(
+  m: Model,
   s: CeilingSolved,
   f: SectionFrame,
   range: SectionRange | null,
@@ -47,7 +77,7 @@ export function suspendedProjection(
   if (!part) return [];
   const seen = s.regions.flatMap((r) => {
     if (spans(r, f).length) return [];
-    const pts = rings(r)
+    const pts = ringsOf(r.polygons)
       .flat()
       .map((p) => toFrame(f, p));
     const depth = Math.min(...pts.map((p) => p.d - part.d0));
@@ -56,6 +86,7 @@ export function suspendedProjection(
     const [u0, u1] = [Math.max(part.u0, Math.min(...us)), Math.min(part.u1, Math.max(...us))];
     return u1 > u0 ? [{ box: rect(u0, r.bottom, u1, r.top), depth }] : [];
   });
+  seen.push(...faceBoxes(m, s, f));
   if (!seen.length) return [];
   const shapes: PlanePolygon[] = cropToRange(unionRings(seen.map((x) => x.box)), range);
   return shapes.length
@@ -79,14 +110,6 @@ function profile(kind: CeilingGridKind, u: number, z: number): Vec2[][] {
       // Viditelný rošt T24: kazeta leží na pásnici, stojina jde vzhůru mezi kazetami.
       return [box(24, 2, z - 2), box(3, 38)];
   }
-}
-
-/** Výška, ke které závěs v bodě sahá: strop, nebo níž položený spodní líc střechy. */
-function hangLevel(m: Model, s: CeilingSolved, p: Vec2): number {
-  const roof = roomRoofFaces(m, s.ceiling.storeyId)
-    .filter((x) => x.region.some((q) => pointInPolygon(p, q.outer)))
-    .map((x) => zAt(x, p));
-  return Math.min(s.structure, ...roof);
 }
 
 /** Rozmístění po úseku: stejné krajní mezery, rozteč nejvýš `spacing`. */
@@ -113,7 +136,7 @@ function drawGrid(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primi
     source: { elementId: id, role },
   });
   const d0 = (u: number) => f.parts.find((p) => u >= p.u0 && u <= p.u1)?.d0 ?? 0;
-  return x.s.regions.flatMap((r) =>
+  return mergedRegions(x.s).flatMap((r) =>
     spans(r, f).flatMap(([u0, u1]) =>
       stations(u0, u1, r.type.grid.hangerSpacing).flatMap((u) => {
         const top = hangLevel(m, x.s, atFrame(f, u, d0(u)));
@@ -152,7 +175,7 @@ function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Prim
   if (!stroke) return [];
   const heightMm = levelTextSize(m.display.paperSizes);
   const source = { elementId: x.s.ceiling.id, role: 'výška podhledu' };
-  return x.s.regions.flatMap((r): Primitive[] => {
+  return mergedRegions(x.s).flatMap((r): Primitive[] => {
     const [u0, u1] = spans(r, f).sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0] ?? [0, 0];
     const text = elevationText(r.bottom);
     const w = (textWidth(text, heightMm) + heightMm) * s.scale;

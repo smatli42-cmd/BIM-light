@@ -102,9 +102,9 @@ function shapesOf(model: Model, s: Section): SectionShape[] {
   }
   for (const { s: c } of els.ceilings) {
     const { id } = c.ceiling;
-    const cut = s.kind === 'section' ? suspendedCut(c, f, s.range).flatMap((p) => p.shapes) : [];
+    const cut = s.kind === 'section' ? suspendedCut(m, c, f, s.range).flatMap((p) => p.shapes) : [];
     if (cut.length) out.push({ id, category: 'ceiling', depth: -1, shapes: cut });
-    for (const pr of suspendedProjection(c, f, s.range))
+    for (const pr of suspendedProjection(m, c, f, s.range))
       out.push({ id, category: 'ceiling', depth: pr.depth, shapes: pr.shapes });
   }
   // Střecha (hlášení uživatele 2026-11-28): řezaná rovina jako deska (−1, trám v rovině řezu −2 má přednost),

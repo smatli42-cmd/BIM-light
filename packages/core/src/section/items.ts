@@ -107,7 +107,7 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
         log,
         'ceiling',
         (x): CutItem[] => [
-          { elementId: x.s.ceiling.id, g: x.g.effect, pieces: suspendedCut(x.s, f, s.range) },
+          { elementId: x.s.ceiling.id, g: x.g.effect, pieces: suspendedCut(m, x.s, f, s.range) },
         ],
         (x) => x.s.ceiling.id,
       ),
@@ -183,7 +183,7 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
         log,
         'ceiling',
         (x): ProjItem[] =>
-          suspendedProjection(x.s, f, s.range).map((p) => ({ ...p, g: x.g, edge: 'ceiling.view' })),
+          suspendedProjection(m, x.s, f, s.range).map((p) => ({ ...p, g: x.g, edge: 'ceiling.view' })),
         (x) => x.s.ceiling.id,
       ),
     ),
