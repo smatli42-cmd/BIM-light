@@ -2,7 +2,7 @@
 // a samočinné napojení volných konců na jiné stěny (roh na volném konci, T na líci).
 import { endPoint, type Path } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
-import type { HeightBinding } from '../../model/height.ts';
+import { heightError, resolveHeight, type HeightBinding } from '../../model/height.ts';
 import { FLAT_TOP, type TopProfile } from '../../wall-height/top-profile.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import type { Model, Status, VariantRef } from '../../model/types.ts';
@@ -16,7 +16,7 @@ import type { ReferenceLine, Wall, WallOutline, WallSide, WallTaper } from '../.
 import { storeyOf, wallTypeOf } from '../lookup.ts';
 import { carriedInto, carriedOf, type CarriedFields } from './carried.ts';
 import { assertPath, placedHeight } from './shared.ts';
-import { withCrossings } from './create.ts';
+import { withCrossings, withFreeEnds } from './create.ts';
 
 /** Popis stěny bez id (obsah schránky). */
 export interface WallSpec extends CarriedFields {
@@ -75,7 +75,10 @@ export function connectionsWithin(model: Model, ids: readonly Id[]): SpecConnect
   return out;
 }
 
-/** Volné konce nových stěn se napojí na volný konec jiné stěny (roh) nebo na její líc (T); stěny, které nová protíná, křížem. */
+/**
+ * Volné konce nových stěn se napojí na volný konec jiné stěny (roh) nebo na její líc (T), volné konce
+ * stávajících stěn na nové (T); stěny, které nová protíná, křížem.
+ */
 export function autoConnect(model: Model, newIds: readonly Id[], newId: IdGenerator): Model {
   let m = model;
   for (const id of newIds)
@@ -83,7 +86,9 @@ export function autoConnect(model: Model, newIds: readonly Id[], newId: IdGenera
       const w = m.elements[id] as Wall;
       if (w.outline || !isFreeEnd(m, id, end)) continue;
       const at = endPoint(w.path, end);
-      const link = connectionAt(m, w.storeyId, at, [id], inwardDir(w.path, end), w.status);
+      const dir = inwardDir(w.path, end);
+      const height = heightError(m, w.height) ? undefined : resolveHeight(m, w.height);
+      const link = connectionAt(m, w.storeyId, at, [id], dir, w.status, height);
       if (!link) continue;
       const rel: WallConnection = {
         id: newId(),
@@ -93,6 +98,7 @@ export function autoConnect(model: Model, newIds: readonly Id[], newId: IdGenera
       };
       m = putRelations(m, [rel]);
     }
+  for (const id of newIds) m = withFreeEnds(m, m.elements[id] as Wall, newId);
   for (const id of newIds)
     if (!(m.elements[id] as Wall).outline) m = withCrossings(m, m.elements[id] as Wall, newId);
   return m;

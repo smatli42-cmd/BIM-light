@@ -2,8 +2,8 @@
 import { endPoint, type Path, type PathEnd } from '../../geometry/index.ts';
 import { REFERENCE_LINES } from '../../wall/types.ts';
 import type { Model } from '../../model/types.ts';
-import { connectionAt, crossingWalls, inwardDir } from '../../wall/auto-connect.ts';
-import type { HeightBinding } from '../../model/height.ts';
+import { connectionAt, crossingWalls, freeEndsOn, inwardDir } from '../../wall/auto-connect.ts';
+import { resolveHeight, type HeightBinding } from '../../model/height.ts';
 import { ATTACH_TOP_SCHEMA, attachNewTops, type NewTopAttach } from './attach-new.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
@@ -35,7 +35,10 @@ export interface WallCreateParams {
   /** Lichoběžníková stěna: celková tloušťka na začátku a na konci (mm, STAV-steny-tvar). */
   thicknessStart?: number;
   thicknessEnd?: number;
-  /** Napojit křížem X stěny, které nová stěna protíná uprostřed (kreslení myší, plán stěn Z2). */
+  /**
+   * Napojit stávající stěny: křížem X ty, které nová stěna protíná uprostřed, a v T volné konce, které na ní
+   * leží (kreslení myší, plán stěn Z2, fronta DS2-4). Volné konce napojí i samotné `autoConnect`.
+   */
   autoCross?: boolean;
 }
 
@@ -50,14 +53,26 @@ export function withCrossings(model: Model, wall: Wall, newId: () => string): Mo
   return rels.length ? putRelations(model, rels) : model;
 }
 
+/** T napojení volných konců stávajících stěn, které leží na nové stěně (fronta DS2-4). */
+export function withFreeEnds(model: Model, wall: Wall, newId: () => string): Model {
+  const rels = freeEndsOn(model, wall).map(({ wallId, end }): WallConnection => ({
+    id: newId(),
+    kind: 'wall-connection',
+    relating: { wallId: wall.id, at: 'ATPATH' },
+    related: { wallId, at: endToType(end) },
+  }));
+  return rels.length ? putRelations(model, rels) : model;
+}
+
 /** Zadaná napojení + samočinná pro konce, které žádné nemají. */
-function withAuto(model: Model, storeyId: string, p: WallCreateParams) {
+function withAuto(model: Model, wall: Wall, p: WallCreateParams) {
   const out = [...(p.connections ?? [])];
   if (!p.autoConnect) return out;
+  const height = resolveHeight(model, wall.height);
   for (const end of ['start', 'end'] as const) {
     if (out.some((c) => c.end === end)) continue;
     const at = endPoint(p.path, end);
-    const link = connectionAt(model, storeyId, at, [], inwardDir(p.path, end), p.status ?? 'new');
+    const link = connectionAt(model, wall.storeyId, at, [], inwardDir(p.path, end), wall.status, height);
     if (link) out.push({ end, ...link });
   }
   return out;
@@ -79,7 +94,9 @@ export const wallCreate = defineCommand<WallCreateParams>({
     'Nakreslí stěnu po referenční čáře (výchozí vnitřní líc, tloušťka doleva od směru kreslení). ' +
     'Napojení na jiné stěny (roh nebo T) zadej v connections, nebo autoConnect: true napojí konce ' +
     'ležící na volném konci jiné stěny (roh) nebo na jejím líci / ose (T) samo, jako při kreslení myší. ' +
-    'autoCross: true (výchozí jako autoConnect) napojí křížem X stěny, které nová stěna protíná uprostřed.',
+    'Obojí napojí v T i volné konce stávajících stěn, které leží na nové stěně (nezáleží na pořadí kreslení). ' +
+    'autoCross: true (výchozí jako autoConnect) napojí křížem X stěny, které nová stěna protíná uprostřed. ' +
+    'Stěny, které se výškově nepotkávají, se samy nenapojí.',
   group: 'Stěna',
   icon: 'wall',
   shortcut: 'W',
@@ -130,7 +147,7 @@ export const wallCreate = defineCommand<WallCreateParams>({
       topProfile: FLAT_TOP,
     };
     const wall = taperOnCreate(model, plain, p);
-    const relations: WallConnection[] = withAuto(model, storey.id, p).map((c) => {
+    const relations: WallConnection[] = withAuto(model, wall, p).map((c) => {
       if (!touches(model, wall, c.end, wallOf(model, c.wallId), c.at))
         fail('invalid', 'Stěny se v tomto místě nestýkají');
       return {
@@ -141,6 +158,7 @@ export const wallCreate = defineCommand<WallCreateParams>({
       };
     });
     let m = putRelations(putElements(model, [wall]), relations);
+    if (p.autoConnect || p.autoCross) m = withFreeEnds(m, wall, ctx.newId);
     if (p.autoCross ?? p.autoConnect) m = withCrossings(m, wall, ctx.newId);
     m = attachNewTops(m, [wall.id], p.attachTop);
     const created = Object.keys(m.relations).filter((id) => !model.relations[id]);

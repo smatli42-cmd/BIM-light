@@ -8,7 +8,7 @@ import { allWalls } from '../wall/queries.ts';
 import { buildSample, SAMPLES } from './index.ts';
 
 /** Starší scény s nenapojeným koncem (fronta DS2-3); nové sem nepřidávat. */
-const KNOWN = ['desky-kresleni', 'mistnost-odkaz', 'vikyr'];
+const KNOWN = ['desky-kresleni', 'vikyr'];
 
 const unjoined = (key: string) => {
   const m = buildSample(

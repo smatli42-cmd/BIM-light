@@ -29,6 +29,14 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
   `samples/join-style-sample.test.ts`, AI `ai/scenario-join-styles.test.ts`, e2e `napojeni-sten.spec.ts`.
 - Ukázkový dům: jeden roh 2.NP Průběžně (`samples/house-roof.ts`).
 
+### Příčka nakreslená dřív než stěna – 2026-12-27 (fronta DS2-4)
+
+- Nová stěna napojí v T i volné konce stávajících stěn, které na ní leží (`freeEndsOn` v `wall/auto-connect.ts`,
+  `withFreeEnds` v `commands/wall/create.ts`). Platí pro nástroje Stěna, Oblouková stěna a Vybrat čáru, pro
+  `wall.create` s `autoConnect` nebo `autoCross`, řetěz, obdélník, kopie i vložení. Formát dat beze změny.
+- **Testy:** `wall/auto-connect-existing.test.ts`, `ai/scenario-walls.test.ts`, web
+  `interaction/tools/wall-tool-join.test.ts`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Názvy voleb jako Ardit:** Na tupo = tato stěna dosedá (druhá průběžná), Průběžně = tato průběžná. V datech
@@ -49,6 +57,17 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
    ležet v tloušťce stěny (pozednice do rohu). Zarážka koruny se za konec o štít prodlouží o 2 × tloušťku štítu.
 8. Přesah pozednice do štítu: v okně průvodce krovu (Vaznice) a parametr `overhang` u `beam.onWall`; v info boxu
    trámu zatím ne.
+9. **Odpojený konec** (`wall.disconnect`) si model nepamatuje, je to volný konec: na další novou stěnu, která
+   na něm leží, se napojí (stejně se chová konec nové stěny). Trvale oddělený konec = Bez napojení, ten vztah
+   má a nepřepojí se.
+10. **Stěny na témže podlaží, které se výškově nepotkávají** (vršek jedné pod spodkem druhé, i jen dotyk), se
+    samy nenapojí v rohu, v T ani křížem – platí i pro konce nové stěny (dřív se napojily). Ručně zadané
+    napojení (`connections`, `wall.connect`) to neomezuje.
+11. **Oblouk:** souběh s hostitelem se měří v místě dotyku, ne na konci oblouku (příčka kolmo na vrchol
+    půlkruhu se dřív nenapojila v žádném pořadí).
+12. Dosedá-li nová stěna svým koncem na stěnu, jejíž volný konec zároveň leží na nové stěně, zůstane jen první
+    napojení (jedna dvojice stěn v jednom místě = jeden vztah).
+13. Jen nově kreslené a vkládané stěny; posun stávající stěny na volný konec příčky nic nenapojí (jako dosud).
 
 ## Otevřené
 

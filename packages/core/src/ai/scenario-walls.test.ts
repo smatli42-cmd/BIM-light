@@ -58,6 +58,25 @@ describe('AI scénář: stěny (plán stěn Z1–Z5, Z7, Z8)', () => {
     expect(w.ends.start).toBe('free');
   });
 
+  it('základ 24 / fronta DS2-4: příčka nakreslená přes AI dřív než stěna se napojí a jde za ní', () => {
+    const c = start();
+    const wall = (sx: number, sy: number, ex: number, ey: number) =>
+      c.ai.call<string[]>('wall.create', {
+        storeyId: c.storeyId,
+        typeId: c.typeId,
+        path: { kind: 'line', start: { x: sx, y: sy }, end: { x: ex, y: ey } },
+        autoConnect: true,
+      })[0]!;
+    const partition = wall(3000, -3000, 3000, 0);
+    const outer = wall(0, 0, 6000, 0);
+    const now = () => row(c.ai.call<WallRow[]>('wall.list'), partition);
+    expect(now().connections).toEqual([
+      expect.objectContaining({ own: 'ATEND', otherWallId: outer, other: 'ATPATH' }),
+    ]);
+    c.ai.call('wall.move', { wallIds: [outer], vector: { x: 0, y: 1000 } });
+    expect(now().length).toBe(4000);
+  });
+
   it('výška a podlaží přes AI: stěna přes dvě podlaží, změna výšky 1.NP, smazání podlaží (plán stěn Z3)', () => {
     interface HeightRow {
       id: string;
