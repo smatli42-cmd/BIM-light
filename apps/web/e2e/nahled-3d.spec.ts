@@ -40,6 +40,7 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
             m.railings[id] ??
             m.cabinets[id] ??
             m.worktops[id] ??
+            m.ceilings[id] ??
             m.items[id]) as {
             storeyId: string;
           }
@@ -47,7 +48,7 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
     ),
   );
   expect(storeys.size).toBe(2);
-  // Dům ve 3D má stěny, desky (stropy a podlahy), střechu (S1), krov (S4a) a okna a dveře (etapa 4, otvory).
+  // Dům ve 3D má stěny, desky (stropy a podlahy), střechu (S1), krov (S4a), okna a dveře (etapa 4, otvory) a podhled (P1).
   expect(
     new Set(
       ids.map(
@@ -59,11 +60,12 @@ test('koncepce-rozhrani / G 10: Zobrazit vše ve 3D otevře 3D okno s celým uk�
             m.railings[id] ??
             m.cabinets[id] ??
             m.worktops[id] ??
+            m.ceilings[id] ??
             m.items[id]
           )?.category,
       ),
     ),
-  ).toEqual(new Set(['wall', 'slab', 'roof', 'beam', 'opening', 'stair', 'railing', 'furniture']));
+  ).toEqual(new Set(['wall', 'slab', 'roof', 'beam', 'opening', 'stair', 'railing', 'furniture', 'ceiling']));
   await page.getByTestId('view3d-close').click();
   await expect(page.getByTestId('window-3d')).toHaveCount(0);
 });
