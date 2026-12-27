@@ -244,6 +244,28 @@ describe(N(4), () => {
   });
 });
 
+describe('fronta-nalezu-2 A5c-2', () => {
+  it('fronta-nalezu-2 A5c-2: kus z jiného podlaží se nepřidá a uživatel dostane hlášku', () => {
+    const r = rig();
+    const up = r.s.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const at = {
+      storeyId: up.ok ? up.created[0] : '',
+      point: { x: 6000, y: 0 },
+      width: 600,
+      height: 800,
+      depth: 560,
+    };
+    const made = r.s.run('cabinet.create', at);
+    const id = (made.ok ? made.created[0] : '') as Id;
+    palette(r).click('cm-pal-existS');
+    const before = r.s.selection.ids();
+    r.s.selection.only('cabinetIds', [id]);
+    expect(steps(r, () => afterPick(r.s, before, false))).toBe(0);
+    expect(JSON.stringify(r.s.toasts)).toMatch(/na jednom podlaží/);
+    expect(addingTo(r.s)).toBe(r.id);
+  });
+});
+
 describe(N(7), () => {
   it(`${N(7)}: deska linky do L má spoje v rohu hned po výběru, bez stránky Spoje`, () => {
     const r = rig();

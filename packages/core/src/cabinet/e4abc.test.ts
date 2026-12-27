@@ -55,7 +55,7 @@ describe(`${P} bod 1–2 (E4b)`, () => {
     f.run('cabinet.fromTemplate', { cabinetId: id, template: 'shelf-wall' });
     expect(c().corpus).toBeUndefined();
     expect(c().boards).toHaveLength(1);
-    const rows = cabinetFittings(c());
+    const rows = cabinetFittings(c(), f.model);
     expect(rows.find((r) => r.kind === 'bracket')).toMatchObject({ name: 'Konzole police', count: 2 });
     const solids = cabinetSolids(f.model, c()).filter((s) => s.boardId.startsWith('fit:'));
     expect(solids.length).toBe(4); // 2 konzole × (rameno + noha)
@@ -84,7 +84,7 @@ describe(`${P} bod 1–2 (E4b)`, () => {
     const { f, id, c } = cab();
     f.run('cabinet.fromTemplate', { cabinetId: id, template: 'shelf-floating' });
     expect(c().boards[0]!.thickness).toBe(35);
-    expect(cabinetFittings(c()).find((r) => r.kind === 'pin')?.count).toBe(2);
+    expect(cabinetFittings(c(), f.model).find((r) => r.kind === 'pin')?.count).toBe(2);
   });
 
   it(`${P} bod 2: šatní deska – obkladová deska 18, zrcadlo 4 mm s materiálem, háčky, polička na konzolích`, () => {
@@ -107,7 +107,7 @@ describe(`${P} bod 1–2 (E4b)`, () => {
       x: 50,
       z: 1100,
     });
-    const rows = cabinetFittings(c());
+    const rows = cabinetFittings(c(), f.model);
     expect(rows.find((r) => r.kind === 'hook')?.count).toBe(3);
     expect(rows.find((r) => r.kind === 'hangerRail')?.name).toBe('Věšáková lišta 400 mm');
     expect(rows.find((r) => r.kind === 'mirrorClip')?.count).toBe(4);
@@ -193,7 +193,7 @@ describe(`${P} bod 3 (E4c)`, () => {
       name: 'dvířka celoskleněná, sklo čiré',
       thickness: 6,
     });
-    expect(cabinetFittings(c()).find((r) => r.kind === 'glassHinge')?.count).toBe(3);
+    expect(cabinetFittings(c(), f.model).find((r) => r.kind === 'glassHinge')?.count).toBe(3);
     f.run('cabinet.setGlazing', { cabinetId: id, path: [], kind: 'none' });
     expect(cabinetParts(f.model, c()).some((r) => r.role === 'glass')).toBe(false);
   });

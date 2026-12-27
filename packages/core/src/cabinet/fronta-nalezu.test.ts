@@ -126,4 +126,30 @@ describe(N, () => {
     expect(at(shelf.id)).toBeCloseTo(shelf.x + 60, 3);
     expect(at(board.id)).toBeCloseTo(board.x + 60, 3);
   });
+
+  it(`${N} PM5-14: ručně zúžená dvířka přežijí změnu korpusu (cabinet.setCorpus)`, () => {
+    const { f, id, c } = cab({ doors: 1 });
+    const door = () => c().boards.find((b) => b.role === 'door')!;
+    const was = door();
+    f.run('cabinet.setBoard', { cabinetId: id, boardId: was.id, length: was.length - 100 });
+    f.run('cabinet.setCorpus', { cabinetId: id, plinth: 80 });
+    expect(door().id).toBe(was.id);
+    expect(door().length).toBe(was.length - 100);
+  });
+
+  it(`${N} A5c-1: příkaz mimo sestavu nechá společné díly velké sestavy beze změny`, () => {
+    const f = fixture();
+    const ids = Array.from({ length: 40 }, (_, i) => {
+      const at = { storeyId: f.storeyId, point: vec(i * 600, 0), width: 600, height: 820, depth: 560 };
+      return f.run('cabinet.create', { ...at, plinth: 100 })[0] as string;
+    });
+    const [aid] = f.run('assembly.create', { memberIds: ids }) as [string];
+    const parts = ['plinth', 'topCover'].map(
+      (kind) => f.run('assembly.addSharedPart', { assemblyId: aid, kind })[0] as string,
+    );
+    const was = parts.map((p) => f.model.cabinets[p]);
+    const at = { storeyId: f.storeyId, point: vec(0, 9000), width: 600, height: 800, depth: 500 };
+    f.run('cabinet.create', at);
+    parts.forEach((p, i) => expect(f.model.cabinets[p]).toBe(was[i]));
+  });
 });

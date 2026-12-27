@@ -64,4 +64,51 @@ describe(`${P}: šablony předmětů ve standardech`, () => {
     expect(Object.values(t.model.itemTemplates).map((x) => x.name)).toEqual([COFFEE_TABLE.name]);
     expect(errors(t.model)).toEqual([]);
   });
+
+  it('fronta-nalezu-2 PS8-1: přepsaný profil přepočítá i stůl na podnoži, která ho používá', () => {
+    const at = { x: '0', y: '0' };
+    const base = (profileId: string) => ({
+      ...{ name: 'Podnož z trubky', markPrefix: 'RM', function: 'hardware', params: [] },
+      ...{ mounts: ['tableBase'], roles: [{ key: 'frame', label: 'Rám' }] },
+      parts: [
+        {
+          ...at,
+          id: 'n',
+          name: 'Noha',
+          role: 'frame',
+          z: '0',
+          shape: { kind: 'box' },
+          dx: '40',
+          dy: '40',
+          dz: '500',
+        },
+        {
+          ...{ ...at, id: 'p', name: 'Příčle', role: 'frame', z: '500' },
+          shape: {
+            ...{ kind: 'pathProfile', profileId },
+            path: [
+              { x: 0, y: 0, z: 0 },
+              { x: 0, y: 600, z: 0 },
+            ],
+          },
+        },
+      ],
+    });
+    const src = project(1);
+    const [wide] = src.run('profile.create', { template: 'tube-25' });
+    src.run('profile.update', { profileId: wide, dims: { d: 85, t: 2 } });
+    const t = project(2);
+    const [tube] = t.run('profile.create', { template: 'tube-25' });
+    const [tid] = t.run('itemTemplate.create', { definition: base(String(tube)) });
+    const size = { width: 1800, depth: 800, height: 750, point: vec(0, 0), storeyId: t.storeyId };
+    const [id] = t.run('cabinet.createTable', size);
+    t.run('cabinet.setTable', { cabinetId: id, basePart: { template: tid } });
+    const height = () => t.model.cabinets[id as Id]?.table?.height ?? 0;
+    const was = height();
+    t.run('project.applyStandards', {
+      ...{ source: templateFile(src), parts: { profiles: true }, modes: { profiles: 'overwrite' } },
+    });
+    expect(t.model.profiles[tube as Id]?.shape).toMatchObject({ dims: { d: 85 } });
+    expect(height()).toBeGreaterThan(was + 25);
+  });
 });

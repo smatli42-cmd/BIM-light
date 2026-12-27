@@ -92,11 +92,12 @@ const usesTemplate = (t: ItemType, id: Id) => 'custom' in t.source && t.source.c
 /** Kus s mírami nové šablony; neprojde-li kontrolou, drží starý tvar s chybou. */
 function refitItem(
   before: Model,
+  m: Model,
   t: CustomTemplate,
   it: Item,
   r: Refitted,
 ): { item: Item; problem: string | null } {
-  const tpl = customItemTemplate(t, before.profiles);
+  const tpl = customItemTemplate(t, m.profiles);
   const problem = tpl.check(r.params);
   const { stale: _old, ...base } = it;
   const rest = base;
@@ -125,7 +126,7 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
   if (!types.length) return { model: m, notes: [] };
   const typeIds = new Set(types.map((x) => x.id));
   const itemTypes = { ...m.itemTypes };
-  const tpl = customItemTemplate(t, before.profiles);
+  const tpl = customItemTemplate(t, m.profiles);
   const fn = typeFunctionFields(tpl);
   const notes: string[] = [];
   for (const x of types) {
@@ -151,7 +152,7 @@ export function refitTemplate(before: Model, m: Model, t: CustomTemplate): { mod
   const dropped = new Map<string, number>();
   for (const it of Object.values(m.items).filter((i) => typeIds.has(i.typeId))) {
     const r = refitParams(t, it.params);
-    const out = refitItem(before, t, it, r);
+    const out = refitItem(before, m, t, it, r);
     items[it.id] = out.item;
     const who = marks.get(it.id) ?? it.id;
     for (const a of r.adjusted) notes.push(`${who}: ${a.key} ${a.from} → ${a.to} (mimo rozsah šablony)`);

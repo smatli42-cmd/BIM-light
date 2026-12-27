@@ -10,6 +10,7 @@ import { fail } from '../commands/types.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import type { IntegrityIssue } from '../integrity/types.ts';
+import { templateProfileIds } from '../item-template/profiles-used.ts';
 import type { Model } from '../model/types.ts';
 import { withAssets, withoutIdle } from './assets.ts';
 import { fingerprint, fingerprintKey } from './fingerprint.ts';
@@ -97,14 +98,15 @@ function applyGlobal(m: Model, g: GlobalItem, value: unknown, base: string | und
   return { model: same ? m : g.set(m, value), item, print: theirs };
 }
 
-/** Přepsaná šablona předmětu přepočítá své typy a kusy jako itemTemplate.update (navrh-p2b-sablony PS8). */
+/** Přepsaná šablona předmětu i šablona s přepsaným profilem přepočítá své typy a kusy jako itemTemplate.update (PS8). */
 function refitOverwritten(before: Model, m: Model, uses: readonly DefinitionUse[]): Model {
   let out = m;
-  for (const u of uses) {
-    const t =
-      u.part === 'itemTemplates' && u.action === 'overwrite' ? out.itemTemplates[u.targetId] : undefined;
-    if (t) out = refitTemplate(before, out, t).model;
-  }
+  const over = (part: DefinitionUse['part']) =>
+    new Set(uses.flatMap((u) => (u.part === part && u.action === 'overwrite' ? [u.targetId] : [])));
+  const [templates, profiles] = [over('itemTemplates'), over('profiles')];
+  for (const t of Object.values(m.itemTemplates))
+    if (templates.has(t.id) || templateProfileIds(t).some((id) => profiles.has(id)))
+      out = refitTemplate(before, out, t).model;
   return out;
 }
 

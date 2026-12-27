@@ -150,7 +150,10 @@ export function PlanDims({ v, at }: { v: AssemblyView; at: Place }) {
   );
 }
 
-/** Štítky označení nad kusy čela (42 × 16 bodů, vybraný modrý). */
+/** Šířka štítku označení: 42 bodů, delší označení (A104.12) ho roztáhne. */
+const tagWidth = (mark: string) => Math.max(42, mark.length * 7 + 8);
+
+/** Štítky označení nad kusy čela (vysoké 16 bodů, vybraný modrý). */
 export function FrontTags({ v, at, sel }: { v: AssemblyView; at: Place; sel: readonly string[] }) {
   return (
     <>
@@ -161,10 +164,11 @@ export function FrontTags({ v, at, sel }: { v: AssemblyView; at: Place; sel: rea
           const top = at.y - q.box.z1 * at.k;
           const y = top - 22;
           const on = sel.includes(q.id);
+          const w = tagWidth(q.mark);
           return (
             <g key={q.id} class="asm-tag" data-piece={q.id}>
-              <rect x={x - 21} y={y} width={42} height={16} rx={4} class={on ? 'd-tagb on' : 'd-tagb'} />
-              <text x={x} y={y + 12} class={on ? 'd-tagt on' : 'd-tagt'}>
+              <rect x={x - w / 2} y={y} width={w} height={16} rx={4} class={on ? 'd-tagb on' : 'd-tagb'} />
+              <text x={x} y={y + 12} text-anchor="middle" class={on ? 'd-tagt on' : 'd-tagt'}>
                 {q.mark}
               </text>
             </g>

@@ -142,7 +142,7 @@ describe(P, () => {
       .flatMap((s) => s.faces.flat().map((p) => p.x));
     expect(Math.max(...xs)).toBeGreaterThan(820);
     expect(
-      cabinetFittings(t.c())
+      cabinetFittings(t.c(), t.f.model)
         .filter((r) => r.kind === 'hook')
         .reduce((n, r) => n + r.count, 0),
     ).toBe(6);

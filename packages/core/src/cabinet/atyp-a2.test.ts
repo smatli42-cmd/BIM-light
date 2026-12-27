@@ -100,7 +100,7 @@ describe(`${P} – šatní tyče`, () => {
       path: [],
       rails: [{ kind: 'fixed', floor: 1000 }, { kind: 'fixed', floor: 2000 }, { kind: 'pullout' }],
     });
-    const rows = cabinetFittings(c()).filter((r) => r.kind === 'rail' || r.kind === 'railPullout');
+    const rows = cabinetFittings(c(), f.model).filter((r) => r.kind === 'rail' || r.kind === 'railPullout');
     expect(rows).toEqual([
       { name: 'Šatní tyč ovál 30 × 15, délka 996 mm (2 držáky)', kind: 'rail', length: 996, count: 2 },
       { name: 'Výsuvná šatní tyč, délka 450 mm', kind: 'railPullout', length: 450, count: 1 },

@@ -57,6 +57,30 @@ describe(`${P}`, () => {
     for (const s of shafts) if (s.kind === 'line') expect(s.points[0]!.y).toBeCloseTo(s.points[1]!.y, 6);
   });
 
+  it('fronta-nalezu-2 PD-2: hrot šipky míří ke středu skříně i při opačném směru čáry pohledu', () => {
+    const { f, id } = scene();
+    // Pohled na čelo zleva doprava a táž čára obráceně; vodorovná osa kresby se obrátí s ní.
+    const heads = (start: number, end: number, direction: string) => {
+      const [sid] = f.run('section.create', {
+        ...{ start: vec(start, -1000), end: vec(end, -1000), direction, kind: 'elevation' },
+      });
+      const marks = roles(drawSection(f.model, sid as string).primitives, id, 'otevírání');
+      return marks
+        .flatMap((m) => (m.kind === 'line' && m.points.length === 3 ? [m.points] : []))
+        .map((p) => ({ x: p[1]!.x, dir: Math.sign(p[1]!.x - p[0]!.x) }))
+        .sort((a, b) => a.x - b.x);
+    };
+    for (const h of [heads(-500, 2500, 'left'), heads(2500, -500, 'right')])
+      expect(h.map((x) => x.dir)).toEqual([1, -1]);
+    // Zezadu křídla zakrývají záda: šipka se nekreslí, nemůže tedy mířit obráceně.
+    const [back] = f.run('section.create', {
+      ...{ start: vec(2500, 1500), end: vec(-500, 1500), direction: 'left', kind: 'elevation' },
+    });
+    const rear = drawSection(f.model, back as string).primitives;
+    expect(roles(rear, id, '').length).toBeGreaterThan(0);
+    expect(roles(rear, id, 'otevírání')).toEqual([]);
+  });
+
   it(`${P} 6: otevřený 3D – přední křídlo přejede přes zadní, zadní stojí, nic se neotočí`, () => {
     const { f, c } = scene();
     const xs = (pts: readonly (readonly Vec3[])[]) => pts.flat().map((p) => p.x);

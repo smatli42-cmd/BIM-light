@@ -134,7 +134,7 @@ const NO_SHAPE: ItemShape = {
 };
 
 /** Úchytky všech čel skříně (čela bez úchytky v přihrádce nemají; chybějící typ se nekreslí). */
-export function cabinetHandles(c: Cabinet, model: Model | undefined): CabinetHandle[] {
+export function cabinetHandles(c: Cabinet, model: Model): CabinetHandle[] {
   const cache = new Map<string, HandleInfo | null>();
   return c.boards.flatMap((b) => {
     if (!isFront(b)) return [];
@@ -197,7 +197,7 @@ export interface FittingRow {
 
 /** Kování skříně do seznamu: stejné úchytky sečtené. */
 /** `model` = i celoskleněná čela ze stylů (A3c); bez něj jen prosklení E4c. */
-export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
+export function cabinetFittings(c: Cabinet, model: Model): FittingRow[] {
   const rows = new Map<string, FittingRow>();
   for (const h of cabinetHandles(c, model)) {
     const key = `${h.typeId ?? 'push'}|${h.length}`;
