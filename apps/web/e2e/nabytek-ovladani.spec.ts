@@ -64,9 +64,21 @@ test(`${T} / kontejner 2: Nový kus › Stoly › Kontejner klikem do půdorysu`
 });
 
 test(`${T} / výkres obkladu 4: z editoru linky se otevře stěna za ní`, async ({ page }) => {
-  await small(page, '&ukazka=linka');
+  await small(page);
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const typeId = await page.evaluate(() => Object.keys(window.__bim!.model().wallTypes)[0]);
+  const points = [
+    { x: 0, y: 0 },
+    { x: 0, y: 4000 },
+    { x: 6000, y: 4000 },
+    { x: 6000, y: 0 },
+  ];
+  const walls = await run(page, 'wall.chain', { storeyId, typeId, points, closed: true });
+  await run(page, 'room.create', { storeyId, point: { x: 5000, y: 800 }, name: 'Kuchyně' });
+  const at = { x: 1500, y: 3900 };
+  await run(page, 'assembly.createRow', { kind: 'kitchen', wallId: walls[1], point: at, width: 2400 });
   await page.evaluate(() => window.__bim!.setView(0.1, 150, 550));
-  await clickAt(page, 2200, 3500);
+  await clickAt(page, 1500, 3500);
   await page.getByTestId('assembly-editor-open').click();
   await expect(page.getByTestId('assembly-menu')).toBeVisible();
   await page.getByTestId('cm-tab-nastavit').click();
@@ -85,11 +97,12 @@ test(`${T} / nástroj Čára 5: pole vlastností se v okně 1366 × 768 vejdou d
   await expect(box).toBeVisible();
   await shot(page, 'cara');
   expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
-  // Text „Dle hladiny“ zůstane celý čitelný i vedle náhledu barvy a tloušťky.
-  const cut = await box
-    .locator('.pv-label')
-    .evaluateAll((els) => els.map((e) => [e.textContent, e.scrollWidth - e.clientWidth]));
-  expect(cut.filter(([text, by]) => text === 'Dle hladiny' && Number(by) > 0)).toEqual([]);
+  // Zkrácený text je celý v bublině (šířka písma se mezi počítači liší).
+  const titles = await box
+    .locator('.pv-current')
+    .evaluateAll((els) => els.map((e) => [e.title, e.textContent]));
+  expect(titles.length).toBeGreaterThan(2);
+  for (const [title, text] of titles) expect(text).toBe(title);
 });
 
 test(`${T} / hlášky 6: dlaždice z poslední řady zůstane po kliknutí celá nad hláškou`, async ({ page }) => {

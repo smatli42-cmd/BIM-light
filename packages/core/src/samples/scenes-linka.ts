@@ -55,14 +55,12 @@ export const LINKA_SCENE: Sample = {
     '1800 od levého konce, zaoblený roh), linka do L s rohem desky, šatní stěna ze tří skříní a samostatná skříňka bez ' +
     'desky. Zkus: dvojklik na linku, Kusy › vyber kus a Doprava; vyber desku › Rohy a Spoje; ' +
     'Společné díly › Krycí deska a ukaž první a poslední kus. Samostatná skříňka › Vestavby › Pracovní deska založí ' +
-    'sestavu sama. Linka u stěny › Nastavit › Kóty a výkres › Výkres obkladu stěny. AI: „dej ke stěně kuchyňskou linku 3 m a dřez vyměň s první skříňkou“.',
+    'sestavu sama. AI: „dej ke stěně kuchyňskou linku 3 m a dřez vyměň s první skříňkou“.',
   build(c) {
     const walls = c.run('wall.chain', {
       ...{ storeyId: c.storeyId, typeId: c.type('Zdivo 300') },
-      points: [vec(0, 0), vec(0, 4000), vec(8600, 4000), vec(8600, -2500), vec(0, -2500)],
-      closed: true,
+      points: [vec(0, 0), vec(0, 4000), vec(8600, 4000)],
     });
-    c.run('room.create', { storeyId: c.storeyId, point: vec(4000, 1800), name: 'Kuchyně' });
     straight(c, walls[1]);
     corner(c);
     const at = { storeyId: c.storeyId };
