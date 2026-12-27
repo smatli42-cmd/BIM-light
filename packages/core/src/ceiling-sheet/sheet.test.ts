@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { flat, living } from '../ceiling/testing.ts';
 import { checkIntegrity } from '../integrity/index.ts';
+import { dimensionLine } from '../dimension/align.ts';
 import { measureDimension } from '../dimension/measure.ts';
 import { sectionDimValue } from '../section-dim/value.ts';
 import { scheduleTable } from '../schedule/table.ts';
@@ -226,6 +227,22 @@ describe('navrh-podhledy P6: výkres na list', () => {
     const own = Object.values(x.m().sectionDims).filter((d) => d.sectionId === s.id);
     expect(own.map((d) => (d.a as { ceilingId: string }).ceilingId)).toEqual([id, id]);
     expect(Math.round(sectionDimValue(x.m(), s, own[0]!) ?? 0)).toBe(2300);
+  });
+
+  it('navrh-podhledy P6: vedle sebe ležící podhledy mají kóty mimo sebe navzájem', () => {
+    const t = flat();
+    const box = (x: number, y: number, w: number, d: number) =>
+      [vec(x, y), vec(x + w, y), vec(x + w, y + d), vec(x, y + d)]; // prettier-ignore
+    const own = [box(0, 0, 3600, 5000), box(4400, 2400, 2000, 2000), box(4800, 300, 1200, 1200)];
+    for (const points of own) t.add({ points, clearHeight: 2600 });
+    const x = made(t);
+    const inside = x.dims().filter((d) => {
+      const l = dimensionLine(x.m(), d)!;
+      const [px, py] = [(l.start.x + l.end.x) / 2, (l.start.y + l.end.y) / 2];
+      return own.some((b) => px > b[0]!.x && px < b[2]!.x && py > b[0]!.y && py < b[2]!.y);
+    });
+    expect(inside).toEqual([]);
+    expect(x.dims().length).toBeGreaterThanOrEqual(6);
   });
 
   it('navrh-podhledy P6: kóty detailů mají míry kaslíku a jdou za jeho druhem', () => {

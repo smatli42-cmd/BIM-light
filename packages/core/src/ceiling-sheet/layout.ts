@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { frameRect, sheetFrame, type Rect } from '../sheet/formats.ts';
 import { boxCenter, TITLE_GAP } from '../sheet/layout.ts';
 import { sourceBox, type Box } from '../sheet/source.ts';
+import { sectionOnStorey } from '../section/mark.ts';
 import { sheetLook } from '../sheet/look.ts';
 import { titleLayout, titleTemplate, titleText } from '../sheet/title.ts';
 import { sheetBlockRect } from '../sheet/title-block.ts';
@@ -31,6 +32,23 @@ export interface SheetLayout {
   readonly fits: boolean;
 }
 
+/** Jak daleko od podhledů smí končit čára řezu, aby se jí výřez přizpůsobil (mm). */
+const MARKS = 1500;
+
+/** Konce čar řezů kolem podhledů: šipka s písmenem se nesmí uříznout. */
+function markEnds(m: Model, view: View, rooms: readonly Vec2[]): Vec2[] {
+  const [xs, ys] = [rooms.map((p) => p.x), rooms.map((p) => p.y)];
+  const inside = (p: Vec2) =>
+    p.x > Math.min(...xs) - MARKS &&
+    p.x < Math.max(...xs) + MARKS &&
+    p.y > Math.min(...ys) - MARKS &&
+    p.y < Math.max(...ys) + MARKS;
+  return Object.values(m.sections)
+    .filter((s) => s.kind === 'section' && sectionOnStorey(m, s, view.storeyId))
+    .flatMap((s) => [s.points[0], s.points.at(-1)])
+    .filter((p): p is Vec2 => !!p && inside(p));
+}
+
 /** Výřez půdorysu: podhledy se stěnami a jejich kóty; místnosti bez podhledu na výkres nepatří. */
 export function planCrop(m: Model, view: View): Box | null {
   const rooms = sheetCeilings(m, view.storeyId).flatMap((s) => s.plan.flatMap((p) => p.outer));
@@ -42,6 +60,7 @@ export function planCrop(m: Model, view: View): Box | null {
   ];
   const pts = [
     ...rooms.flatMap((p) => around(p, WALLS)),
+    ...markEnds(m, view, rooms).flatMap((p) => around(p, k)),
     ...sheetDims(m, view.id).flatMap((d) => {
       const l = dimensionLine(m, d);
       return l ? [l.start, l.end].flatMap((p) => around(p, k)) : [];

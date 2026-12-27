@@ -14,7 +14,7 @@ import { sectionOnStorey } from '../section/mark.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import { activeAnnotationLayer } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
-import { dimPairs, type DimPair } from './plan-pairs.ts';
+import { dimPairs, sheetCeilings, type DimPair } from './plan-pairs.ts';
 
 /** První řada od podhledu a rozteč řad (mm papíru); vpravo a dole je dál, číslo tam leží mezi čarou a stěnou. */
 const FIRST = { far: 13, near: 16 } as const;
@@ -28,6 +28,8 @@ const MARK = 9;
 const ROWS = 40;
 /** Jak daleko kolem podhledu se hledají stěny sousedních místností (mm). */
 const NEAR = [600, 2200] as const;
+/** Osa stěny, u které podhled končí, je blíž (mm); vzdálenější stěnu kóty volného podhledu přeskočí. */
+const OWN_WALL = 200;
 /** Po kolika mm se stěna zkouší. */
 const PROBE = 400;
 
@@ -47,28 +49,58 @@ export interface DimPlace {
 }
 
 type Side = 'low' | 'high';
+type Placing = ReturnType<typeof sideOf>;
 
-/** Je za stranou podhledu stavba (sousední místnost)? */
-function busy(m: Model, { s, axis }: DimPair, side: Side): boolean {
-  const { whole: w, toLocal } = ceilingFrame(s);
-  const [lo, hi, a, b] = axis === 'x' ? [w.x0, w.x1, w.y0, w.y1] : [w.y0, w.y1, w.x0, w.x1];
-  return Object.values(m.elements).some((e) => {
-    if (e.category !== 'wall' || e.storeyId !== s.ceiling.storeyId) return false;
-    const { start, end } = e.path;
-    const n = Math.max(1, Math.ceil(Math.hypot(end.x - start.x, end.y - start.y) / PROBE));
-    return Array.from({ length: n + 1 }, (_, i) => i / n).some((t) => {
-      const p = toLocal({ x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t });
-      const [along, across] = axis === 'x' ? [p.x, p.y] : [p.y, p.x];
-      const out = side === 'high' ? across - b : a - across;
-      return along > lo && along < hi && out > NEAR[0] && out < NEAR[1];
-    });
+/** Body stavby kolem podhledu: poloha podél strany a vzdálenost ven od ní (mm). */
+function around(p: DimPair, side: Side, points: readonly Vec2[]) {
+  const { whole: w, toLocal } = ceilingFrame(p.s);
+  const [lo, hi, a, b] = p.axis === 'x' ? [w.x0, w.x1, w.y0, w.y1] : [w.y0, w.y1, w.x0, w.x1];
+  return points.flatMap((q) => {
+    const { x, y } = toLocal(q);
+    const [along, across] = p.axis === 'x' ? [x, y] : [y, x];
+    return along > lo && along < hi ? [side === 'high' ? across - b : a - across] : [];
   });
 }
 
-/** Vodorovné kóty nahoře, svislé vlevo; když tam stojí sousední místnost a naproti ne, tak naproti. */
-function sideOf(m: Model, p: DimPair): Side {
+/** Úsečka po krocích `PROBE`. */
+function probes(a: Vec2, b: Vec2): Vec2[] {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / PROBE));
+  return Array.from({ length: n + 1 }, (_, i) => ({
+    x: a.x + ((b.x - a.x) * i) / n,
+    y: a.y + ((b.y - a.y) * i) / n,
+  }));
+}
+
+/** Co je za stranou podhledu: sousední místnost a kam sahají jiné podhledy a blízká stěna (mm ven, 0 = nic). */
+function beyond(m: Model, p: DimPair, side: Side): { busy: boolean; reach: number } {
+  const { storeyId } = p.s.ceiling;
+  const walls = Object.values(m.elements).flatMap((e) =>
+    e.category === 'wall' && e.storeyId === storeyId ? around(p, side, probes(e.path.start, e.path.end)) : [],
+  );
+  const others = sheetCeilings(m, storeyId).flatMap((s) =>
+    s.ceiling.id === p.s.ceiling.id
+      ? []
+      : s.plan.flatMap(({ outer }) =>
+          around(
+            p,
+            side,
+            outer.flatMap((a, i) => probes(a, outer[(i + 1) % outer.length] as Vec2)),
+          ),
+        ),
+  );
+  const near = walls.filter((d) => d > OWN_WALL && d <= NEAR[0]);
+  return {
+    busy: walls.some((d) => d > NEAR[0] && d < NEAR[1]),
+    reach: Math.max(0, ...near, ...others),
+  };
+}
+
+/** Kóty vodorovné nahoře, svislé vlevo; naproti, když je tam volněji. Přes jiný podhled kóta nevede, řady začnou až za ním. */
+function sideOf(m: Model, p: DimPair): { side: Side; reach: number } {
   const [want, other]: [Side, Side] = p.axis === 'x' ? ['high', 'low'] : ['low', 'high'];
-  return busy(m, p, want) && !busy(m, p, other) ? other : want;
+  const [a, b] = [beyond(m, p, want), beyond(m, p, other)];
+  const cost = (x: typeof a) => (x.busy ? 1 : 0) + (x.reach > NEAR[0] ? 1 : 0);
+  return cost(b) < cost(a) ? { side: other, reach: b.reach } : { side: want, reach: a.reach };
 }
 
 /** Kóty, které v pohledu už jsou (ruční), aby se nové položily mimo ně. */
@@ -121,12 +153,12 @@ function textOf(p: DimPair, set: DimensionSettings, scale: number) {
 }
 
 /** Řada kóty `row` od podhledu: čára, číslo a posun čísla. */
-function inRow(p: DimPair, side: Side, row: number, set: DimensionSettings, scale: number) {
+function inRow(p: DimPair, { side, reach }: Placing, row: number, set: DimensionSettings, scale: number) {
   const { whole: w, toModel } = ceilingFrame(p.s);
   const [a, b] = p.axis === 'x' ? [w.y0, w.y1] : [w.x0, w.x1];
   // Číslo leží nad čarou, u svislé kóty vlevo od ní.
   const away = (p.axis === 'x') === (side === 'high');
-  const gap = ((away ? FIRST.far : FIRST.near) + row * STEP) * scale;
+  const gap = ((away ? FIRST.far : FIRST.near) + row * STEP) * scale + reach;
   const c = side === 'high' ? b + gap : a - gap;
   const at = (t: number) => toModel(p.axis === 'x' ? { x: t, y: c } : { x: c, y: t });
   const { shift, text } = textOf(p, set, scale);
@@ -137,7 +169,7 @@ function placed(m: Model, view: View): ReadonlyMap<string, DimPlace> {
   const set = viewDimensionSettings(m.display, view);
   const taken = [...handDims(m, view), ...marks(m, view)];
   const out = new Map<string, DimPlace>();
-  const sides = new Map<string, Side>();
+  const sides = new Map<string, Placing>();
   for (const p of dimPairs(m, view.storeyId)) {
     const id = `${p.s.ceiling.id}|${p.axis}`;
     const side = sides.get(id) ?? sideOf(m, p);
