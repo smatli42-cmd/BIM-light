@@ -3,8 +3,10 @@
 .content.cl-panel {
   display: flex;
   flex-direction: column;
-  /* Seznam s čísly výkresů potřebuje i v menším okně 520 px (maketa); výkresu zbydou dvě třetiny. */
-  width: min(var(--content-w, 30rem), 36vw);
+  /* Výchozí šířka nezabere víc než čtvrtinu okna (velké písmo v malém okně); ručně ho jde roztáhnout až na 36 %,
+     jak potřebuje seznam s čísly výkresů v maketě (520 px). */
+  --w: var(--content-w, 30rem);
+  width: min(var(--w), clamp(25vw, 25vw + (var(--w) - 30rem) * 2, 36vw));
   padding: 0.6rem 0 0;
   overflow: hidden;
 }
