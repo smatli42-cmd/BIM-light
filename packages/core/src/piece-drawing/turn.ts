@@ -1,6 +1,7 @@
 // Pohled shora a vodorovný řez kusu: tělesa se překlopí tak, že svislá osa výkresu je hloubka kusu a do hloubky
 // pohledu jde výška dolů. Řez, průmět, zakrývání, skryté hrany i kóty pak počítá stejný kód jako u čela a boku.
 import type { Vec3 } from '../covering/frame.ts';
+import { movedDecal, type Decal } from '../cabinet/graphic-decals.ts';
 import { placedMesh } from '../item/mesh-place.ts';
 import type { MeshPlacement, TriMesh } from '../mesh/index.ts';
 import type { SectionFrame } from '../section/frame.ts';
@@ -9,6 +10,7 @@ interface Turnable {
   readonly faces: readonly (readonly Vec3[])[];
   readonly bulk?: readonly (readonly Vec3[])[] | null;
   readonly creases?: readonly { readonly points: readonly Vec3[]; readonly out: Vec3 }[];
+  readonly decals?: readonly Decal[];
   readonly mesh?: { readonly local: TriMesh; readonly place: MeshPlacement };
 }
 
@@ -48,6 +50,7 @@ function turnOne<T extends Turnable>(f: SectionFrame, key: string, x: T): T {
     faces: x.faces.map(pts),
     ...(x.bulk && { bulk: x.bulk.map(pts) }),
     ...(x.creases && { creases: x.creases.map((e) => ({ points: pts(e.points), out: turnDir(f, e.out) })) }),
+    ...(x.decals && { decals: x.decals.map((d) => movedDecal(d, (p) => turnPoint(f, p))) }),
     ...(x.mesh && {
       mesh: {
         local: placedMesh(x.mesh.local, x.mesh.place),

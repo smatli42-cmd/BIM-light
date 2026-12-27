@@ -26,6 +26,7 @@ import { frontStyleOf, isBuiltFront } from './front-style.ts';
 import { styledSolids } from './front-style-solids.ts';
 import { boardMaterialId } from './materials.ts';
 import { lowered, slopeFaces, slopeOf } from './slope.ts';
+import { withDecals, type Decal } from './graphic-decals.ts';
 import type { Board, Cabinet } from './types.ts';
 import { solidEdges } from '../stair/solid-edges.ts';
 
@@ -51,6 +52,8 @@ export interface CabinetSolid extends StairSolid {
   readonly outerOnly?: boolean;
   /** Hrany tvaru na líci a zádech čela (profil vlysu), kreslí se v pohledu. */
   readonly creases?: readonly { readonly points: readonly Vec3[]; readonly out: Vec3 }[];
+  /** Grafika na desce (potisk, gravura): barevné plošky ve 3D, obrysy na výkrese; tvar desky nemění. */
+  readonly decals?: readonly Decal[];
   /**
    * Zjednodušené těleso (obal dílce) místo tohoto kusu: počítá s ním hlídání nárazu a u kování a profilů hrubá
    * podrobnost kresby; null = kus se vynechá.
@@ -180,7 +183,7 @@ function computeSolids(model: Model, c: Cabinet, cut: CabinetCut): CabinetSolid[
     clipped: true,
   }));
   return [
-    ...boards,
+    ...withDecals(model, c, boards),
     ...cover,
     ...hardwareSolids(model, c, cut),
     ...railSolids(model, c, cut.faces),

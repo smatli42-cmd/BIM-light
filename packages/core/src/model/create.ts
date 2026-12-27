@@ -100,6 +100,7 @@ type BaseModel = Omit<
   | 'symbolCategories'
   | 'profiles'
   | 'frontStyles'
+  | 'assets'
   | keyof ReturnType<typeof emptySectionData>
   | keyof ReturnType<typeof emptyElectroData>
 >;
@@ -244,6 +245,7 @@ const emptyParts = () => ({
   symbolCategories: defaultSymbolCategories(),
   profiles: {},
   frontStyles: {},
+  assets: {},
   ...emptySectionData(),
   ...emptyElectroData(),
 });

@@ -36,6 +36,7 @@ import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
 import { writeFurniture } from './furniture.ts';
 import { writeCeilings } from './ceiling.ts';
+import { writeGraphics } from './graphics.ts';
 import { connectFootings, writeFootings } from './footing.ts';
 import { writeSiteContent } from './site.ts';
 import type { IfcExportResult } from './report.ts';
@@ -156,8 +157,9 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const railings = writeRailings(c, m, exported(m, allRailings(m)), spatial.storeys);
   const stairs = writeStairs(c, m, exported(m, allStairs(m)), spatial.storeys);
   const furniture = writeFurniture(c, m, spatial.storeys);
+  const graphics = writeGraphics(c, m, furniture.byId, spatial.storeys);
   const products = [walls, roofs, beams, railings, stairs, furniture];
-  writeRelations(c, spatial, [...products, slabs, windows, roofWindows, footings, ceilings]);
+  writeRelations(c, spatial, [...products, slabs, windows, roofWindows, footings, ceilings, graphics]);
   writeSiteContent(c, m, spatial.site);
   connectRailings(c, m, stairs.byId, railings.byId);
   const spaces = writeSpaces(c, m, spatial.storeys);

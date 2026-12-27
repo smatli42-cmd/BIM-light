@@ -66,6 +66,28 @@ function reaches(pos: readonly number[], { origin: o, normal: n }: CutPlane3d): 
   return false;
 }
 
+/** Souřadnice obrázku pro oříznutou síť: obrázek leží v jedné rovině, stačí jeho první trojúhelník. */
+function uvAgain(was: readonly number[], uv: readonly number[], now: readonly number[]): number[] {
+  const at = (m: readonly number[], i: number): P => [m[i] ?? 0, m[i + 1] ?? 0, m[i + 2] ?? 0];
+  const sub = (a: P, b: P): P => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a: P, b: P) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const o = at(was, 0);
+  const [e, f] = [sub(at(was, 3), o), sub(at(was, 6), o)];
+  const [ee, ef, ff] = [dot(e, e), dot(e, f), dot(f, f)];
+  const det = ee * ff - ef * ef || 1;
+  const out: number[] = [];
+  for (let i = 0; i + 2 < now.length; i += 3) {
+    const d = sub(at(now, i), o);
+    const [de, df] = [dot(d, e), dot(d, f)];
+    const [s, t] = [(de * ff - df * ef) / det, (df * ee - de * ef) / det];
+    for (const k of [0, 1]) {
+      const [a = 0, b = 0, c = 0] = [uv[k], uv[k + 2], uv[k + 4]];
+      out.push(a + (b - a) * s + (c - a) * t);
+    }
+  }
+  return out;
+}
+
 /** Těleso s trojúhelníky oříznuté rovinami; řez dostane víko (plné těleso). null = nic nezbylo. */
 export function cutMeshSolid(s: Solid, planes: readonly CutPlane3d[]): Solid | null {
   let mesh = s.mesh ?? [];
@@ -73,12 +95,16 @@ export function cutMeshSolid(s: Solid, planes: readonly CutPlane3d[]): Solid | n
   let rounded = s.rounded ?? [];
   for (const p of planes) {
     if (!reaches(mesh, p)) return null;
-    const cap = capOf(mesh, p);
+    // Plochá grafika na desce nemá objem, víko by jí přidalo cizí plochu.
+    const cap = s.decal || s.image ? { mesh: [], edges: [] } : capOf(mesh, p);
     mesh = [...cutTriangles(mesh, p), ...cap.mesh];
     edges = [...cutSegments(edges, p), ...cap.edges];
     rounded = cutRounded(rounded, p);
   }
-  return mesh.length ? { ...s, mesh, ...(s.edges && { edges }), ...(s.rounded && { rounded }) } : null;
+  const image = s.image && { data: s.image.data, uv: uvAgain(s.mesh ?? [], s.image.uv, mesh) };
+  return mesh.length
+    ? { ...s, mesh, ...(image && { image }), ...(s.edges && { edges }), ...(s.rounded && { rounded }) }
+    : null;
 }
 
 /** Roviny ořezového kvádru (zůstane vnitřek). */

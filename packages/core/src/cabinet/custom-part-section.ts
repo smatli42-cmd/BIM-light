@@ -20,6 +20,7 @@ import type { ViewMark } from '../window/view-marks.ts';
 import type { PlacedPart } from './custom-part.ts';
 import { cabinetCustomParts } from './custom-parts.ts';
 import { boardBox } from './frame.ts';
+import { decalOutlines } from './graphic-decals.ts';
 import type { CabinetSolid } from './solids.ts';
 import type { Cabinet } from './types.ts';
 import { upholsteryPlan } from './upholstery-section.ts';
@@ -83,11 +84,18 @@ function nearestAt(ps: readonly Projected[], fallback: number): PointDepth {
   };
 }
 
-/** Hrany tvaru obrácené k pozorovateli (profil vlysu) jako čáry pohledu; jen za rovinou řezu a v jeho výšce. */
+/** Hrany tvaru obrácené k pozorovateli (profil vlysu) a obrysy grafiky na desce jako čáry pohledu; jen za rovinou řezu a v jeho výšce. */
 function creaseMarks(xs: readonly CabinetSolid[], f: SectionFrame, range: SectionRange | null): ViewMark[] {
   const part = f.parts[0];
   if (!part) return [];
-  const toward = xs.flatMap((x) => x.creases ?? []).filter((e) => dot(f.look, e.out) < -0.5);
+  const toward = xs
+    .flatMap((x) => [
+      ...(x.creases ?? []),
+      ...(x.decals ?? []).flatMap((d) =>
+        dot(f.look, d.out) < -0.5 ? decalOutlines(d).map((points) => ({ points, out: d.out })) : [],
+      ),
+    ])
+    .filter((e) => dot(f.look, e.out) < -0.5);
   const lines = toward.flatMap((e) => {
     const ps = e.points.map((p) => ({ ...toFrame(f, p), z: p.z }));
     const seen = ps.every((p) => p.d >= part.d0 - 0.5 && p.d - part.d0 <= f.depth);

@@ -46,6 +46,10 @@ export interface Solid {
   readonly rounded?: readonly number[];
   /** Body sítě schované uvnitř jiného dílu [x, y, z, …] v mm – silueta mezi nimi se nekreslí. */
   readonly buried?: readonly number[];
+  /** Obrázek na ploše (atyp A6): data URL a souřadnice 0–1 [u, v, …] ke každému bodu `mesh`. */
+  readonly image?: { readonly data: string; readonly uv: readonly number[] };
+  /** Plochá grafika na desce: vždy vyhraje nad deskou pod sebou a nemá hrany ani stín. */
+  readonly decal?: true;
   /** Skryje hrany prvku v bodech, kde vrací true (kouty otvoru s obloukem vyplněné výplní). */
   readonly edgeMask?: (q: readonly [number, number, number]) => boolean;
 }

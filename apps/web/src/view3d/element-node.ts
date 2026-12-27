@@ -51,6 +51,9 @@ const isMesh = (s: Source): s is readonly number[] => Array.isArray(s);
 
 const sameSource = (a: Source, b: Source) => (isMesh(a) && isMesh(b) ? sameMesh(a, b) : sameData(a, b));
 
+const faceOf = (s: Solid, mats: Materials) =>
+  s.decal ? mats.decal(s.color, s.opacity, s.image?.data) : mats.face(s.color, s.opacity);
+
 export class ElementNode {
   readonly group = new Group();
   private parts: Part[] = [];
@@ -112,8 +115,8 @@ export class ElementNode {
         hit.mesh.userData = { elementId: this.id, solid };
         return hit;
       }
-      const geo = isMesh(source) ? meshGeometry(source) : slabGeometry(source);
-      const mesh = new Mesh<BufferGeometry, Material>(geo, mats.face(solid.color, solid.opacity));
+      const geo = isMesh(source) ? meshGeometry(source, solid.image?.uv) : slabGeometry(source);
+      const mesh = new Mesh<BufferGeometry, Material>(geo, faceOf(solid, mats));
       mesh.userData = { elementId: this.id, solid };
       return { source, mesh };
     });
@@ -127,8 +130,8 @@ export class ElementNode {
   private dress(mats: Materials) {
     for (const { mesh } of this.parts) {
       const s = mesh.userData.solid as Solid;
-      mesh.userData.base = mats.face(s.color, s.opacity);
-      mesh.castShadow = mats.look.shadows && s.opacity >= 1;
+      mesh.userData.base = faceOf(s, mats);
+      mesh.castShadow = mats.look.shadows && s.opacity >= 1 && !s.decal;
       mesh.receiveShadow = mats.look.shadows;
     }
   }

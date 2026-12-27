@@ -36,6 +36,8 @@ export const DEFINITION_PARTS = [
   'profiles',
   // styly čel skříní (atyp A3c)
   'frontStyles',
+  // nahraná loga pro grafiku na dílcích (atyp A6)
+  'assets',
   'groupTypes',
   'sectionPresets',
   // vztahy mezi prvky (základ 1, 24)

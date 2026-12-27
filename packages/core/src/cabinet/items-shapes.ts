@@ -29,4 +29,15 @@ export const SHAPE_ITEMS = [
     line: 'projection',
     defaults: { coarse: OFF, medium: ON, fine: ON },
   },
+  {
+    key: 'cabinet.viewGraphics',
+    kind: 'cabinet',
+    group: GROUP,
+    label: 'Grafika na dílcích',
+    description:
+      'Pohled a řez: obrys piktogramu, textu a loga na desce (potisk, gravura, frézování, nálepka).',
+    views: ['section', 'elevation'],
+    line: 'projection',
+    defaults: { coarse: ON, medium: ON, fine: ON },
+  },
 ] as const;

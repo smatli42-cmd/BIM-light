@@ -15,11 +15,17 @@ function keyOf(project: string, data: string): string {
   return `${project}/${data.length}-${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
 }
 
+/** Snímky pozemku a obrázky na nábytku (atyp A6). */
+const largeImages = (m: Model): string[] => [
+  ...(m.site?.images ?? []).map((x) => x.data),
+  ...Object.values(m.assets ?? {}).flatMap((a) => (a.kind === 'png' ? [a.data] : [])),
+];
+
 /** Text verze s odkazy místo snímků a snímky podle klíče. Úložiště bez snímků = text beze změny. */
 export function splitImages(store: ArchiveStore, model: Model, text: string) {
   const images = new Map<string, string>();
   if (store.images)
-    for (const { data } of model.site?.images ?? []) {
+    for (const data of largeImages(model)) {
       if (!data) continue;
       const key = keyOf(model.project.id, data);
       const short = text.split(JSON.stringify(data)).join(JSON.stringify(PREFIX + key));

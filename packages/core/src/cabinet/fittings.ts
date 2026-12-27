@@ -5,6 +5,8 @@
 import { alongAxis, fittingPlace, isTurned } from './fitting-side.ts';
 import { boardBox, type LocalBox } from './frame.ts';
 import type { Board, Cabinet } from './types.ts';
+import { graphicBox, isGraphic } from './graphic.ts';
+import type { CabinetGraphic } from './graphic-types.ts';
 import { ledBox, ledRowName, type LedFields } from './led.ts';
 import { UNDER_INSET, withFrontInset } from './under-inset.ts';
 import type { UpholsteryFields } from './upholstery-types.ts';
@@ -20,6 +22,7 @@ export const FITTING_KINDS = [
   'upholstery',
   'led',
   'base',
+  'graphic',
 ] as const;
 export type FittingKind = (typeof FITTING_KINDS)[number];
 export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
@@ -33,6 +36,7 @@ export const FITTING_NAMES: Readonly<Record<FittingKind, string>> = {
   upholstery: 'čalounění',
   led: 'LED pásek',
   base: 'podnož',
+  graphic: 'grafika',
 };
 /** Řádek legendy (věšáková lišta s délkou zvlášť). */
 const ROW_NAMES: Readonly<Record<FittingKind, string>> = {
@@ -46,6 +50,7 @@ const ROW_NAMES: Readonly<Record<FittingKind, string>> = {
   upholstery: 'Čalounění',
   led: 'LED pásek',
   base: 'Podnož',
+  graphic: 'Grafika',
 };
 
 /** Kování na dílci `host`; poloha (x, z) v lokální soustavě skříně – x první položky / začátku, z osa. */
@@ -70,6 +75,8 @@ export interface CabinetFitting extends UpholsteryFields, LedFields {
   readonly length?: number;
   /** Kolečka, nožky (fronta-nalezu-2 PK-7): výška pod dnem (výchozí kolečko 75, nožka 100). */
   readonly height?: number;
+  /** Grafika na dílci: piktogram, text nebo logo (graphic.ts); má vždy i `side`. */
+  readonly graphic?: CabinetGraphic;
 }
 
 /** Odsazení krajní konzole od konce police a největší rozpětí mezi konzolemi bez další konzole. */
@@ -197,6 +204,7 @@ export function fittingBoxes(c: Cabinet, f: CabinetFitting): LocalBox[][] {
   const host = c.boards.find((b) => b.id === f.host);
   if (!host || f.typeId) return [];
   if (f.kind === 'led') return [[ledBox(c, host, f)]];
+  if (f.kind === 'graphic') return isGraphic(f) ? [[graphicBox(host, f)]] : [];
   if (f.kind === 'base') return [];
   if (isTurned(c, f)) return turnedBoxes(c, f, host);
   return plainBoxes(withFrontInset(c, f), boardBox(host));
@@ -226,11 +234,13 @@ function turnedBoxes(c: Cabinet, f: CabinetFitting, host: Board): LocalBox[][] {
   return boxes.map((bs) => bs.map((k) => ({ ...k, [axis]: k[axis] + move })));
 }
 
-/** Všechny položky kování skříně. */
+/** Všechny položky kování skříně s vlastním tělesem (grafika je jen kresba na desce). */
 export function fittingItems(c: Cabinet): FittingItem[] {
-  return (c.fittings ?? []).flatMap((f) =>
-    fittingBoxes(c, f).map((boxes, index) => ({ fittingId: f.id, kind: f.kind, index, boxes })),
-  );
+  return (c.fittings ?? [])
+    .filter((f) => f.kind !== 'graphic')
+    .flatMap((f) =>
+      fittingBoxes(c, f).map((boxes, index) => ({ fittingId: f.id, kind: f.kind, index, boxes })),
+    );
 }
 
 /** Obálka položky (výběr a tah v editoru). */
@@ -255,6 +265,7 @@ export function fittingRows(
 ): { name: string; kind: FittingKind; length: number; count: number }[] {
   const rows = new Map<string, { name: string; kind: FittingKind; length: number; count: number }>();
   for (const f of c.fittings ?? []) {
+    if (f.kind === 'graphic') continue;
     const items = fittingBoxes(c, f);
     const n = items.length;
     if (!n) continue;

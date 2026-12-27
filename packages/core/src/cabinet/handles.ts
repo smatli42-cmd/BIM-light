@@ -10,6 +10,7 @@ import { sharedClips } from '../furniture-assembly/plinth-legs.ts';
 import { CLIP_NAME, legRows } from './legs.ts';
 import { panelRows, panelsOnCabinet, supportRows } from '../furniture/panel-rows.ts';
 import { customPartRows } from './custom-parts.ts';
+import { graphicRows } from './graphic-rows.ts';
 import { fittingRows, type FittingKind } from './fittings.ts';
 import { itemFittingRows } from './item-fittings.ts';
 import { flapOf } from './door-types.ts';
@@ -221,6 +222,8 @@ export function cabinetFittings(c: Cabinet, model?: Model): FittingRow[] {
   // Kování na dílcích a závěsy celoskleněných dvířek (E4b, E4c).
   for (const f of fittingRows(c)) rows.set(`fit|${f.kind}|${f.length}|${f.name}`, f);
   for (const [k, f] of customPartRows(model, c)) rows.set(`part|${k}`, f);
+  // Grafika na dílcích (atyp A6).
+  for (const g of graphicRows(model, c)) rows.set(`graphic|${g.name}`, g);
   // Doplňky stolu (J3): průchodky, blok zásuvek, zásuvka pod deskou, kabelový žlab – předměty na dílcích.
   for (const a of itemFittingRows(model, c.id)) rows.set(`acc|${a.name}`, a);
   // Samostatné čalouněné panely na dílcích a podpěry panelů mezi skříněmi (STAV-nabytek-atyp / panel 7).

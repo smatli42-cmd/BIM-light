@@ -14,6 +14,8 @@ import {
   type Plane,
   Shape,
   type Material,
+  SRGBColorSpace,
+  TextureLoader,
 } from 'three';
 import { mixColor, type RenderMode3d } from '@bim-light/core';
 import type { MultiPolygon, Ring } from 'polygon-clipping';
@@ -70,7 +72,11 @@ export class Materials {
   private readonly faces = new Map<string, MeshLambertMaterial | MeshBasicMaterial>();
   private readonly lines = new Map<string, LineBasicMaterial>();
 
-  constructor(readonly look: Look = DEFAULT_LOOK) {}
+  /** `redraw` = obrázek na desce se načetl, okno se má překreslit. */
+  constructor(
+    readonly look: Look = DEFAULT_LOOK,
+    private readonly redraw: () => void = () => {},
+  ) {}
 
   private makeFace(color: string, opacity: number, front: boolean) {
     const { mode, background } = this.look;
@@ -99,6 +105,28 @@ export class Materials {
     const key = `${color}|${opacity}|${front}`;
     let m = this.faces.get(key);
     if (!m) this.faces.set(key, (m = this.makeFace(color, opacity, front)));
+    return m;
+  }
+
+  /** Grafika na desce (atyp A6): vždy nad deskou; v režimech bez barev barvou čar, obrázek PNG zůstane obrázkem. */
+  decal(color: string, opacity: number, image?: string): MeshLambertMaterial | MeshBasicMaterial {
+    const key = `decal|${color}|${opacity}|${image ?? ''}`;
+    const have = this.faces.get(key);
+    if (have) return have;
+    const plain = this.look.mode === 'materials' || this.look.mode === 'wireframe' || !!image;
+    const m = plain
+      ? this.makeFace(color, opacity, true)
+      : new MeshBasicMaterial({ color: this.lineColor(color), clippingPlanes: [...this.look.clip] });
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -1;
+    m.polygonOffsetUnits = -4;
+    if (image) {
+      m.map = new TextureLoader().load(image, () => this.redraw());
+      m.map.colorSpace = SRGBColorSpace;
+      m.map.anisotropy = 8;
+      m.transparent = true;
+    }
+    this.faces.set(key, m);
     return m;
   }
 
@@ -158,7 +186,7 @@ export class Materials {
     for (const map of [this.faces, this.lines])
       for (const [key, m] of map)
         if (!used.has(m)) {
-          m.dispose();
+          free(m);
           map.delete(key);
         }
   }
@@ -168,14 +196,20 @@ export class Materials {
   }
 
   dispose() {
-    for (const m of [...this.faces.values(), ...this.lines.values()]) m.dispose();
+    for (const m of [...this.faces.values(), ...this.lines.values()]) free(m);
     this.faces.clear();
     this.lines.clear();
   }
 }
 
+/** Uvolní materiál i jeho obrázek. */
+function free(m: MeshLambertMaterial | MeshBasicMaterial | LineBasicMaterial) {
+  m.map?.dispose();
+  m.dispose();
+}
+
 /** Geometrie obecného tělesa z trojúhelníků (mm → m), oblouky hladce; síť předmětu má normály hotové. */
-export function meshGeometry(mesh: readonly number[]): BufferGeometry {
+export function meshGeometry(mesh: readonly number[], uv?: readonly number[]): BufferGeometry {
   const geo = new BufferGeometry();
   geo.setAttribute(
     'position',
@@ -184,6 +218,7 @@ export function meshGeometry(mesh: readonly number[]): BufferGeometry {
       3,
     ),
   );
+  if (uv) geo.setAttribute('uv', new Float32BufferAttribute([...uv], 2));
   return addReadyNormals(geo, mesh) ? geo : smoothNormals(geo);
 }
 

@@ -87,7 +87,7 @@ export class Viewer {
     this.gizmo = new BoxGizmo(colors.selection);
     this.cut = new CutGizmo(colors.selection);
     // Až po pomůckách: ty se kreslí před obsahem scény.
-    this.content = new GpuScene(this.selectedMat);
+    this.content = new GpuScene(this.selectedMat, () => this.render());
     this.scene.add(this.sun.group, this.root, this.overlay, this.gizmo.group, this.cut.group);
     this.scene.add(this.terrain.group);
     this.offHandles = installHandles(this);

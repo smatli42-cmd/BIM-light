@@ -4,6 +4,7 @@
 // grafiky a skrytí v pohledu.
 import { cabinetFacts } from '../cabinet/draw-view.ts';
 import { openCabinetSolids } from '../cabinet/open.ts';
+import { decalMeshes } from '../cabinet/graphic-decals.ts';
 import { cabinetTriangles } from '../cabinet/solid-mesh.ts';
 import { cabinetEdges, type CabinetSolid, cabinetSolids } from '../cabinet/solids.ts';
 import type { Cabinet } from '../cabinet/types.ts';
@@ -37,7 +38,8 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard
   const opacity = (x: CabinetSolid) =>
     materialOpacity(x.materialId ? model.materials[x.materialId] : undefined);
   const hiding = all.filter((x) => x.mesh && opacity(x) >= 1);
-  return [...groups].flatMap(([k, list]) => {
+  const graphics = all.flatMap((x) => decalSolids(x, perBoard ? null : c.id, opacity(x)));
+  const bodies = [...groups].flatMap(([k, list]) => {
     const materialId = list[0]?.materialId ?? '';
     const mat = materialId ? model.materials[materialId] : undefined;
     const base = {
@@ -65,6 +67,26 @@ export function cabinetSolids3d(model: Model, c: Cabinet, open = false, perBoard
       ...(round ? [{ ...base, ...round }] : []),
     ];
   });
+  return [...bodies, ...graphics];
+}
+
+/** Grafika na dílci (atyp A6): barevné plošky před deskou; bez `elementId` nese id výběru `fit:<id>`. */
+function decalSolids(x: CabinetSolid, elementId: string | null, under: number): Solid[] {
+  return (x.decals ?? []).flatMap((d) =>
+    decalMeshes(d)
+      .filter((k) => k.points.length)
+      .map((k): Solid => ({
+        elementId: elementId ?? d.id,
+        materialId: null,
+        color: k.color,
+        // Gravura do skla je vidět i přes sklo.
+        opacity: under < 1 && !k.image ? 0.9 : 1,
+        slabs: [],
+        mesh: flat(k.points),
+        ...(!d.raised && { decal: true as const }),
+        ...(k.image && k.uv && { image: { data: k.image, uv: k.uv } }),
+      })),
+  );
 }
 
 /** Skříně, které 3D pohled ukáže. */

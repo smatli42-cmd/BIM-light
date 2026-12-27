@@ -68,11 +68,13 @@ export function perBoard(
     // Nožky a klipy podle podrobnosti (navrh-nozky 3.3).
     if (g && isLegId(x.boardId) && !g.item('cabinet.viewLegs')) continue;
     if (g && isClipId(x.boardId) && !g.item('cabinet.viewClips')) continue;
+    // Grafika na desce podle podrobnosti (atyp A6).
+    const y = g && x.decals && !g.item('cabinet.viewGraphics') ? { ...x, decals: [] } : x;
     // Profilový dílec (A3b), ohýbaná deska a lamely (A3d): tětivy jednoho kusu jedním obrysem.
     const grouped = isProfilePartId(x.boardId) || isPathPartId(x.boardId);
     const own = x.part ? partBodyKey(x.key) : (x.whole ?? x.key);
     const k = holed.has(x.boardId) || grouped ? x.boardId : own;
-    by.set(k, [...(by.get(k) ?? []), x]);
+    by.set(k, [...(by.get(k) ?? []), y]);
   }
   return [...by.values()];
 }

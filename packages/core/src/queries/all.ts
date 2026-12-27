@@ -110,6 +110,7 @@ import { railingList, railingProfileList, railingRulesList, railingTypeList } fr
 import { cabinetCheckQuery } from './cabinet-check.ts';
 import { cabinetLegsQuery } from './cabinet-legs.ts';
 import { cabinetFittingsQuery } from './cabinet-fittings.ts';
+import { cabinetGraphicsQuery } from './cabinet-graphics.ts';
 import { cabinetPartTemplates } from './cabinet-part-templates.ts';
 import { cabinetKitQuery } from './cabinet-kit.ts';
 import { cabinetTableQuery } from './cabinet-table.ts';
@@ -267,6 +268,7 @@ export const CORE_QUERIES = [
   furniturePlanCover,
   ...LABEL_QUERIES,
   cabinetFittingsQuery,
+  cabinetGraphicsQuery,
   cabinetLegsQuery,
   cabinetTableQuery,
   cabinetKitQuery,

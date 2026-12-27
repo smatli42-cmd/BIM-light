@@ -132,11 +132,17 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     { cabinetId: '<id skříně>', kind: 'led', host: '<id police>', offset: 25 },
     { cabinetId: '<id skříně>', kind: 'caster', host: '<id dna>', count: 4, height: 75 },
   ],
-  params: S.object({ cabinetId: S.id, kind: S.enumOf(FITTING_KINDS, 'druh kování'), ...FIELDS }, [
-    'cabinetId',
-    'kind',
-    'host',
-  ]),
+  params: S.object(
+    {
+      cabinetId: S.id,
+      kind: S.enumOf(
+        FITTING_KINDS.filter((k) => k !== 'graphic'),
+        'druh kování (grafiku přidá cabinet.addGraphic)',
+      ),
+      ...FIELDS,
+    },
+    ['cabinetId', 'kind', 'host'],
+  ),
   run(model, { cabinetId, kind, part, ...p }, ctx) {
     const c = cabinetOf(model, cabinetId);
     checkHost(c, kind, p.host);
@@ -167,6 +173,7 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
     const c = cabinetOf(model, cabinetId);
     const f =
       c.fittings?.find((x) => x.id === fittingId) ?? fail('not-found', `Kování ${fittingId} ve skříni není`);
+    if (f.kind === 'graphic') fail('invalid', 'Grafiku na dílci mění příkaz cabinet.updateGraphic');
     checkHost(c, f.kind, p.host);
     checkUpholsteryKeys(f.kind, p);
     checkLedKeys(f.kind, p);

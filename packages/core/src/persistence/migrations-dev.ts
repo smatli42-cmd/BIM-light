@@ -227,4 +227,6 @@ export const DEV_STEPS: Migrations = {
   179: (data) => ({ ...data, pieceDrawings: data['pieceDrawings'] ?? {} }),
   // 180 → 181: podhledy P3 – volitelné `Ceiling.levels`; starší podhled úrovně nemá.
   180: (data) => data,
+  // 181 → 182: grafika na dílci (atyp A6) – nahrané soubory `assets`, kování smí být druhu `graphic` s polem `graphic`.
+  181: (data) => ({ ...data, assets: data['assets'] ?? {} }),
 };

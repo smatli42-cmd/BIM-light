@@ -14,6 +14,7 @@ const HOSTS: Record<FittingKind, [(b: Board) => boolean, string]> = {
   foot: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],
   led: [(b) => b.role !== 'mirror', 'desku (ne na zrcadlo)'],
   base: [(b) => b.orientation === 'flat', 'vodorovnou desku (dno)'],
+  graphic: [() => true, 'desku'],
   upholstery: [(b) => !hardFace(b), 'desku (ne na sklo ani zrcadlo)'],
 };
 

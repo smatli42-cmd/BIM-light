@@ -23,7 +23,7 @@ function byElement(solids: readonly Solid[]): Map<string, Solid[]> {
 export class GpuScene {
   /** Obsah scény: skupina každého prvku (`userData.elementId`), pak povrchy a spáry. */
   readonly root = new Group();
-  private mats = new Materials();
+  private mats: Materials;
   private nodes = new Map<string, ElementNode>();
   private readonly sheetLayer = new SheetLayer();
   private readonly jointLayer = new JointLayer();
@@ -35,7 +35,13 @@ export class GpuScene {
   /** Čísla, od kterých se řadí sítě a materiály scény (pomůcky vzniklé dřív jsou před nimi). */
   private readonly base = { object: this.root.id, material: new Material().id };
 
-  constructor(private readonly selectedMat: Material) {}
+  /** `redraw` = obrázek na desce se načetl. */
+  constructor(
+    private readonly selectedMat: Material,
+    private readonly redraw: () => void = () => {},
+  ) {
+    this.mats = new Materials(undefined, redraw);
+  }
 
   get elementIds(): string[] {
     return [...this.nodes.keys()];
@@ -58,7 +64,7 @@ export class GpuScene {
   setLook(look: Look) {
     if (sameLook(this.mats.look, look)) return;
     const old = this.mats;
-    this.mats = new Materials(look);
+    this.mats = new Materials(look, this.redraw);
     this.update();
     // Až po výměně: programy grafické karty, které používá i nový vzhled, se nesestavují znovu.
     old.dispose();

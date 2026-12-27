@@ -12,6 +12,7 @@ import { flapOf } from './door-types.ts';
 import { flapMove } from './flap.ts';
 import { isSlideWing, slideDir, wingIndex, wingTrack } from './sliding.ts';
 import { wingHardware } from './sliding-tracks.ts';
+import { movedDecal } from './graphic-decals.ts';
 import { cabinetSolids, type CabinetSolid } from './solids.ts';
 import type { Board, Cabinet } from './types.ts';
 import { cabinetCustomParts } from './custom-parts.ts';
@@ -105,7 +106,8 @@ function movedPlace(p: MeshPlacement, mv: Move): MeshPlacement {
 
 /** Těleso po pohybu dílce (i předmět uložený na čele). */
 export function movedSolid<T extends CabinetSolid>(s: T, mv: Move): T {
-  if (!s.mesh) return { ...s, faces: s.faces.map((face) => face.map(mv)) };
+  const decals = s.decals?.map((d) => movedDecal(d, mv));
+  if (!s.mesh) return { ...s, faces: s.faces.map((face) => face.map(mv)), ...(decals && { decals }) };
   const mesh = { local: s.mesh.local, place: movedPlace(s.mesh.place, mv) };
   // Trojúhelníky se spočítají, jen když je někdo chce (3D bere síť přímo) – kopie je nesmí číst.
   return Object.defineProperties(
@@ -114,6 +116,7 @@ export function movedSolid<T extends CabinetSolid>(s: T, mv: Move): T {
       ...Object.getOwnPropertyDescriptors(s),
       mesh: { value: mesh, enumerable: true },
       faces: { get: () => placedFaces(mesh.local, mesh.place), enumerable: true },
+      ...(decals && { decals: { value: decals, enumerable: true } }),
     },
   ) as T;
 }

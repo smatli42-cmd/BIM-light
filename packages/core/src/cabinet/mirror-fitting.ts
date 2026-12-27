@@ -1,5 +1,6 @@
 // Kování v zrcadle (STAV-calouneni 2, menu nábytku E3): strana vlevo a vpravo se prohodí, odsazení zleva a zprava také
 // a zadaná poloha podél šířky se překlopí. Na boku se řadí podél hloubky, tu zrcadlo nemění.
+import { isGraphic, mirroredGraphic } from './graphic.ts';
 import { alongAxis, fittingSide } from './fitting-side.ts';
 import { fittingBoxes, itemBox, type CabinetFitting } from './fittings.ts';
 import type { Cabinet } from './types.ts';
@@ -12,6 +13,7 @@ const FLIP: Partial<Record<UpholsterySide, UpholsterySide>> = { left: 'right', r
  * příčka přesně v ose kusu.
  */
 export function mirrorFittingSide(x: CabinetFitting, before: Cabinet, after: Cabinet): CabinetFitting {
+  if (isGraphic(x)) return mirroredGraphic(x);
   const [was, now] = [before, after].map((c) => c.boards.find((b) => b.id === x.host));
   const old = was ? fittingSide(before, was, x) : x.side;
   const want = old && (FLIP[old] ?? old);

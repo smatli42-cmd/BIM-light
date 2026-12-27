@@ -116,6 +116,8 @@ export const NOT_STANDARDS: readonly RecordPart[] = [
   'frontStyles',
   // Sestavy nábytku (A5a) jsou obsah projektu (vztah mezi skříněmi); uložená sestava do knihovny až s A5b.
   'furnitureAssemblies',
+  // Loga na dílcích (atyp A6) jdou s nábytkem, na kterém jsou (schránka, Moje atypy).
+  'assets',
 ];
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

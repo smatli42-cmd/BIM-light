@@ -27,6 +27,8 @@ import {
   cabinetHideAutoDims,
   cabinetResetAutoDims,
 } from './dims.ts';
+import { assetAdd, assetRemove } from './asset.ts';
+import { cabinetAddGraphic, cabinetRemoveGraphic, cabinetUpdateGraphic } from './graphics.ts';
 import { cabinetPaint } from './paint.ts';
 import { cabinetLockDim, cabinetSetDimValue } from './dim-value.ts';
 import { cabinetAddBoardAt, cabinetSetBoardEdge, cabinetSplitBoard } from './board-tools.ts';
@@ -114,6 +116,11 @@ export const CABINET_COMMANDS = [
   cabinetAddFitting,
   cabinetUpdateFitting,
   cabinetRemoveFitting,
+  assetAdd,
+  assetRemove,
+  cabinetAddGraphic,
+  cabinetUpdateGraphic,
+  cabinetRemoveGraphic,
   cabinetSetShelfSpans,
   cabinetSetDimValue,
   cabinetLockDim,

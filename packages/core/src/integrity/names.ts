@@ -75,6 +75,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   symbolCategories: ['Kategorie značek', 'kategorie značek'],
   profiles: ['Profil', 'profil'],
   frontStyles: ['Styl čela', 'styl čela'],
+  assets: ['Grafický soubor', 'grafický soubor'],
 };
 
 export const RECORD_PARTS = Object.keys(PART_NAMES) as RecordPart[];
