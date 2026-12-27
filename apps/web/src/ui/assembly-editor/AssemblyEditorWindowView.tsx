@@ -14,6 +14,7 @@ import { activate } from '../../session/windows.ts';
 import { DEFAULT_SIDES } from '@bim-light/core';
 import { makePieceDrawing } from '../../session/piece-drawing.ts';
 import { openLegend, show3d } from '../cabinet-editor/head-actions.ts';
+import { wallDrawing } from '../infobox/CoveringDrawing.tsx';
 import { Button } from '../kit/Button.tsx';
 import { EditorHead } from '../kit/EditorHead.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
@@ -127,6 +128,7 @@ function More({ s, a, close }: { s: Session; a: FurnitureAssembly; close: () => 
     close();
     f();
   };
+  const wall = wallDrawing(s, a);
   return (
     <>
       <MenuItem
@@ -135,6 +137,14 @@ function More({ s, a, close }: { s: Session; a: FurnitureAssembly; close: () => 
         testid="asm-dissolve"
         onClick={go(() => s.run('assembly.dissolve', { assemblyId: a.id }))}
       />
+      {wall && (
+        <MenuItem
+          icon="sheet"
+          label="Výkres obkladu stěny za sestavou"
+          testid="asm-editor-wall"
+          onClick={go(wall)}
+        />
+      )}
       <MenuItem icon="table" label="Legenda dílců" testid="asm-legend" onClick={go(() => openLegend(s))} />
       <MenuItem
         icon="cube"

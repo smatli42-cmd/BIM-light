@@ -1,7 +1,7 @@
 // Info box místnosti – výkres obkladu (prvky stavby 9): tlačítko otevře rozvinutý pohled celé místnosti
 // (už založený, jinak ho založí příkazem roomElevation.create), u vybraného líce stěny pohled jen na ni.
 // „+ Nový výkres obkladu“ založí vždy další úplný výkres (VO4).
-import type { Id, Room } from '@bim-light/core';
+import { assemblyWall, type FurnitureAssembly, type Id, type Room } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { openRoomElevation } from '../../session/section-windows.ts';
 
@@ -13,6 +13,13 @@ export function openOrCreate(s: Session, r: Room, wall?: { wallId: Id; side: str
   const res = s.run('roomElevation.create', { roomId: r.id, ...wall });
   const id = res.ok ? res.created[0] : undefined;
   if (id) openRoomElevation(s, id);
+}
+
+/** Výkres obkladu stěny za kuchyňskou linkou; null = za sestavou není jedna stěna místnosti. */
+export function wallDrawing(s: Session, a: FurnitureAssembly): (() => void) | null {
+  const w = assemblyWall(s.model, a);
+  const r = w && s.model.rooms[w.roomId];
+  return r ? () => openOrCreate(s, r, w) : null;
 }
 
 /** Vždy nový úplný výkres místnosti (VO4): další samostatný výkres, název s „(2)“, „(3)“… */

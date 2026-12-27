@@ -11,6 +11,7 @@ import { itemsOfAssembly } from '../item/furniture-part.ts';
 import { worktopsOfAssembly } from '../furniture-assembly/assembly-worktops.ts';
 import { assemblyDims } from '../furniture-assembly/user-dims.ts';
 import { joinCandidates } from '../furniture-assembly/join-candidates.ts';
+import { assemblyWall } from '../furniture-assembly/wall-behind.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetBox, cabinetFrame, boxOutline } from '../cabinet/frame.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
@@ -72,6 +73,8 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
     'worktopIds = pracovní desky, jejichž všechny skříňky jsou v sestavě (nová: worktop.create {cabinetIds}). ' +
     'itemIds = čalouněné panely, sedáky a kování, které k sestavě patří (item.list; nový: item.place s mount na dílec, ' +
     'mezi dva členy nebo na stěnu za kusem) – posouvají se, kopírují a mažou s ní. ' +
+    'wallBehind = stěna místnosti za celou sestavou (roomId, wallId, side – výkres obkladu roomElevation.create), null = ' +
+    'není jen jedna. ' +
     'joinCabinetIds = volné skříně, které jde přidat (assembly.addMember), joinAssemblyIds = sestavy, které ' +
     'jde sloučit s touto (assembly.create {memberIds: [id, druhá]}) – stejné podlaží a skupina, od nejbližší.',
   group: 'Nábytek',
@@ -98,6 +101,7 @@ export const assemblyList = defineQuery<{ storeyId?: string; assemblyId?: string
         dims: assemblyDims(m, a),
         worktopIds: worktopsOfAssembly(m, a).map((w) => w.id),
         itemIds: itemsOfAssembly(m, a).map((it) => it.id),
+        wallBehind: assemblyWall(m, a),
         ...joinIds(m, a),
       })),
 });

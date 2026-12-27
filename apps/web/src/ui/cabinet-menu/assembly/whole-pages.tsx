@@ -16,7 +16,8 @@ import { openLegend, show3d } from '../../cabinet-editor/head-actions.ts';
 import { fittingsText } from '../../cabinet-panel/groups-adv.tsx';
 import { plural } from '../../cabinet-panel/summary.ts';
 import { MaterialRow } from '../../item-place/MaterialRow.tsx';
-import { Grid, Note, Section, Tile } from '../parts.tsx';
+import { wallDrawing } from '../../infobox/CoveringDrawing.tsx';
+import { Act, Grid, Note, Section, Tile } from '../parts.tsx';
 import { itemName } from '../selection.ts';
 import type { AsmSetting } from './catalog.ts';
 import { appliancesIn, hoodsOver, itemsOnTop, type Asm } from './deck.ts';
@@ -95,6 +96,7 @@ const Place: Page = ({ x: { s, a } }) => (
 
 const Drawing: Page = ({ x }) => {
   const { s, a } = x;
+  const wall = wallDrawing(s, a);
   return (
     <>
       <Grid>
@@ -106,6 +108,13 @@ const Drawing: Page = ({ x }) => {
       <Section title="Výkres kusu">
         <PieceDrawingBox key={a.id} s={s} id={a.id} />
       </Section>
+      {wall && (
+        <Section title="Stěna za sestavou">
+          <Act testid="asm-wall-drawing" full run={wall}>
+            Výkres obkladu stěny
+          </Act>
+        </Section>
+      )}
     </>
   );
 };
