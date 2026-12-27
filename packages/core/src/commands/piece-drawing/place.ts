@@ -6,6 +6,8 @@ import { layoutPiece } from '../../piece-drawing/layout.ts';
 import { pieceDrawingName } from '../../piece-drawing/names.ts';
 import { frameRect, sheetFrame, type Rect } from '../../sheet/formats.ts';
 import { drawingRect, freeSpot, PLACE_GAP } from '../../sheet/layout.ts';
+import { sheetLook } from '../../sheet/look.ts';
+import { drawingNumbers, drawingTitlePos, titleLayout, titleTemplate, titleText } from '../../sheet/title.ts';
 import { sheetBlockRect } from '../../sheet/title-block.ts';
 import type { Sheet, SheetFormat } from '../../sheet/types.ts';
 import { S } from '../schema.ts';
@@ -38,14 +40,24 @@ function corner(s: Sheet) {
   return { x: f.x + PLACE_GAP, y: f.y + f.h - PLACE_GAP };
 }
 
-/** Vejde se rozmístění do rámečku a mimo razítko? */
+/** Obdélníky kreseb i jejich titulků na papíře. */
+function takenRects(m: Model, s: Sheet): Rect[] {
+  const look = sheetLook(m.display);
+  const numbers = drawingNumbers(m, s);
+  return s.drawings.flatMap((d, i) => {
+    const r = drawingRect(m, d);
+    const text = titleText(m, d, numbers[i] ?? 0, titleTemplate(m, s, d));
+    return [r, titleLayout(look, r, drawingTitlePos(look, d, r), text).rect];
+  });
+}
+
+/** Vejde se rozmístění i s titulky do rámečku a mimo razítko? */
 function fits(m: Model, s: Sheet): boolean {
   const f = frameRect(s.format, sheetFrame(s));
   const block = sheetBlockRect(m, s, f);
-  return s.drawings.every((d) => {
-    const r = drawingRect(m, d);
-    return r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h && !hit(r, block);
-  });
+  return takenRects(m, s).every(
+    (r) => r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h && !hit(r, block),
+  );
 }
 
 function onNewSheet(m: Model, name: string, folderId: Id | null, l: Layout, ctx: CommandContext) {

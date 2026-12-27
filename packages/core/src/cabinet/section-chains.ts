@@ -66,11 +66,18 @@ function fraction(sizes: readonly [number, number][]) {
     same && sizes.some(([x, y]) => Math.abs(x - a) <= 1 && Math.abs(y - b) <= 1) ? `1/${n}` : null;
 }
 
-/** Kóty po dílcích (řada 1) a po čelech (řada 2) – `row(n)` = odstup řady od skříně. */
+/** Směr pohledu na skříň: z čela, z boku, shora. */
+export type ChainSide = 'čelo' | 'bok' | 'shora';
+
+/**
+ * Kóty po dílcích (řada 1) a po čelech (řada 2) – `row(n)` = odstup řady od skříně. Ve směru hloubky jsou čela
+ * tloušťkou, ne dělením: dvě posuvná křídla za sebou mají číslo, ne „1/2“.
+ */
 export function chainDims(
   boards: readonly ChainBoard[],
   box: SheetRect,
   row: (n: number) => number,
+  side: ChainSide,
 ): ChainDim[] {
   const body = boards.filter((b) => !FRONTS.has(b.role));
   const fronts = boards.filter((b) => FRONTS.has(b.role));
@@ -80,8 +87,8 @@ export function chainDims(
   const fu = fronts.map((b) => [Math.round(b.r.u0), Math.round(b.r.u1)] as [number, number]);
   const fz = fronts.map((b) => [Math.round(b.r.z0), Math.round(b.r.z1)] as [number, number]);
   // Čela vedle sebe (stejný spodek) dávají dělení po šířce, nad sebou po výšce.
-  const wide = uniqBy(fu);
-  const tall = uniqBy(fz);
+  const wide = side === 'bok' ? [] : uniqBy(fu);
+  const tall = side === 'shora' ? [] : uniqBy(fz);
   return [
     ...chainOf('dílce-š', false, box.z0 - row(1), across(body)),
     ...chainOf('dílce-v', true, box.u0 - row(1), up(body)),

@@ -16,7 +16,7 @@ import { at, onSheet } from './section-place.ts';
 import { cabinetLegs } from './leg-clear.ts';
 import { legRange } from './legs.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
-import { chainDims } from './section-chains.ts';
+import { chainDims, type ChainSide } from './section-chains.ts';
 import { drawnSolids } from './drawn-solids.ts';
 import type { Cabinet } from './types.ts';
 
@@ -75,12 +75,19 @@ export function cabinetAutoDims(
   if (du > 1 && Math.abs(du - 1000) > 1) return [];
   const side = f.turn !== undefined ? 'shora' : du > 1 ? 'čelo' : 'bok';
   const hidden = new Set(c.hiddenDims ?? []);
-  return dimsOf(model, c, f, scale, chains)
+  return dimsOf(model, c, f, scale, chains ? side : null)
     .map((d) => ({ ...d, key: `${side}:${d.key}` }))
     .filter((d) => !hidden.has(d.key));
 }
 
-function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains: boolean): CabinetAutoDim[] {
+/** Kóty bez předpony pohledu; `chains` = směr pohledu pro řetězy po dílcích, null = jen hlavní kóty. */
+function dimsOf(
+  model: Model,
+  c: Cabinet,
+  f: SectionFrame,
+  scale: number,
+  chains: ChainSide | null,
+): CabinetAutoDim[] {
   const all = drawnSolids(model, c, f).map((x) => ({ id: x.boardId, r: onSheet(f, x) }));
   const seen = all.filter(({ r }) => r.far >= -0.5 && r.near <= f.depth);
   // Kování a zaklopení nejsou dílce (obálka skříně z dílců); dolištování ne – kóta = rozměr korpusu,
@@ -99,7 +106,7 @@ function dimsOf(model: Model, c: Cabinet, f: SectionFrame, scale: number, chains
     return r ? [{ role: r, r: x.r }] : [];
   });
   return [
-    ...(chains ? chainDims(parts, { u0, u1, z0, z1 }, row) : []),
+    ...(chains ? chainDims(parts, { u0, u1, z0, z1 }, row, chains) : []),
     ...chain('celková-š', false, z0 - row(3), stops(u0, u1, [])),
     ...chain('celková-v', true, u0 - row(3), stops(z0, z1, [])),
   ];

@@ -49,8 +49,15 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 14. **Čísla krátkých úseků v řetězu po dílcích** se nekryjí (VK2612-1): dlouhé úseky drží číslo uprostřed, krátké se
     zvedne nad sousedy nebo jde pod čáru. Když nestačí ani to, posune se podél čáry a k jeho úseku vede čárka. Kreslí je
     stejná funkce jako číslo posunuté rukou; nic se neukládá, místo se počítá z měřítka a velikosti písma.
+15. **Se zakrýváním podle výšky si nepřekáží:** *Zakryté dílce* řídí jen vnitřek jednoho kusu v jednom pohledu, *Pořadí
+    v půdorysu* jen zakrytí mezi kusy v půdorysu podlaží. Výkres kusu pořadí nečte, zakrývá se v něm skutečnou výškou
+    (test `piece-drawing/with-cover.test.ts`).
+16. **Posuvné dveře:** tloušťka dvou křídel za sebou má v boku, řezu a půdorysu číslo; „1/2“ zůstává jen pro stejně široká
+    nebo vysoká čela vedle sebe a nad sebou.
+17. **Velikost nového listu** počítá i s názvy kreseb, ať nepřetečou rámeček.
 
 ## Zůstává
 
+- Kóty ve výkresu sestavy z více skříní: společné řady vně celku (fronta VK2712-1).
 - Popiska kusu s více čarami, otočení na listu o libovolný úhel.
 - Kóta na vrchol obrysu svislého dílce v půdorysu podlaží (v pohledu a řezu jde).
