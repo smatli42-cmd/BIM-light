@@ -38,6 +38,8 @@ export interface DetailShape {
 interface Found {
   readonly run: ProfiledRun;
   readonly length: number;
+  /** Spodní líc nosné desky (mm nad ±0,000). */
+  readonly structure: number;
 }
 
 /** Nejdelší úsek každého kaslíku na podlaží, kaslíky mezi výškami první, pak u stěn. */
@@ -49,7 +51,8 @@ export function boxRuns(m: Model, storeyId: Id): ReadonlyMap<Id, Found> {
       const { type, place } = run.run;
       if (place !== 'edge' || !BOXES.includes(type.kind)) continue;
       const length = chainLength(run.run.chain);
-      if (length > (out.get(type.id)?.length ?? 0) + 1) out.set(type.id, { run, length });
+      if (length > (out.get(type.id)?.length ?? 0) + 1)
+        out.set(type.id, { run, length, structure: s.structure });
     }
   }
   const types = Object.keys(m.ceilingEdgeTypes);
@@ -66,7 +69,7 @@ function lipOf({ profile }: ProfiledRun): number {
   return tops.length ? Math.max(...tops) : 0;
 }
 
-export function shapeOf({ run: r }: Found): DetailShape {
+export function shapeOf({ run: r, structure }: Found): DetailShape {
   const { run, profile } = r;
   const side = run.edges.reduce((best, e) => (dist(e.a, e.b) > dist(best.a, best.b) + 1 ? e : best));
   const d = norm(sub(side.b, side.a));
@@ -77,12 +80,15 @@ export function shapeOf({ run: r }: Found): DetailShape {
   const around = AROUND + DETAIL_MORE;
   const [lo, hi] = [Math.min(0, back) - around, Math.max(0, back) + around];
   const at = (x: number): Vec2 => add(mid, mul(out, x));
-  const forward = Math.abs(out.x) > 1e-6 ? out.x > 0 : out.y > 0;
-  const points: [Vec2, Vec2] = forward ? [at(lo), at(hi)] : [at(hi), at(lo)];
+  // Jako v předloze: nižší podhled vlevo, vyšší strana nebo stěna vpravo.
+  const points: [Vec2, Vec2] = [at(lo), at(hi)];
   const u = (x: number) => dot(sub(at(x), points[0]), norm(sub(points[1], points[0])));
   return {
     points,
-    range: { bottom: run.bottom - BELOW - DETAIL_MORE, top: run.top + ABOVE + DETAIL_MORE },
+    range: {
+      bottom: run.bottom - BELOW - DETAIL_MORE,
+      top: Math.max(run.top, structure) + ABOVE + DETAIL_MORE,
+    },
     edge: u(0),
     back: u(back),
     low: run.bottom,

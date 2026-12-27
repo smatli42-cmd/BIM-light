@@ -239,3 +239,18 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 61. **P6, výpis** počítá úrovně v m², čela a kaslíky v bm s rozvinutou plochou. Rozpočet a IFC přijdou s P8.
 62. **P6, smazaný list** jde tlačítkem založit znovu, kóty v pohledu zůstanou.
 63. **P6, titulky a razítko** jsou podle vzhledu listů programu, ne podle předlohy. Bodovky, výústky a dvířka přijdou s P7.
+
+### P6: předloha `obr-vykres.png` × program
+
+| Předloha | Program | Proč se liší |
+| --- | --- | --- |
+| A3, půdorys 1 : 50, řez, D1 a D2 1 : 10, legenda, výpis, razítko vpravo dole | stejné, stejné rozmístění | |
+| výška v rámečku, tóny podle výšky, LED oranžově, záclona modře, tečky skladby | stejné | |
+| kóty vodorovně nahoře, svisle vlevo | nahoře a vpravo | vlevo jsou stěny vedlejších místností |
+| 3 900 mezi linkou a pásem | 800 a 3 100 | řetěz má všechny hrany (bod 57) |
+| D1 na pravé hraně | na spodní | detail vede nejdelším úsekem kaslíku |
+| okno v řezu vpravo | vlevo | řez kouká podle šipek A |
+| kroužky s číslem, podtitulky, kratší razítko | titulky a razítko programu | jednotný vzhled listů (bod 63) |
+| zjednodušené stěny a kuchyň | skutečné stěny, okna, dveře a nábytek modelu | |
+| bodovky, výústka, hlásič, dvířka, svítidla | nejsou | P7 |
+| poznámka dole na listu | pod výpisem | drží se výpisu, když se list změní |

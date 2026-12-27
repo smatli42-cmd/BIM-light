@@ -1,7 +1,7 @@
 // Podklad výkresu (koncepce rozhraní, část 5): „papír“ (bílý) nebo tmavý. Na tmavém podkladu se jen
 // pro zobrazení zesvětlí tmavé barvy čar a textů a ztlumí výplně; data, tisk a export mají vždy
 // původní barvy (základy 11, 32).
-import type { Primitive } from '@bim-light/core';
+import { SYMBOL_MASK_ROLE, type Primitive } from '@bim-light/core';
 
 export type Paper = 'light' | 'dark';
 
@@ -50,6 +50,8 @@ export function forPaper(p: Primitive, paper: Paper): Primitive {
   if (paper === 'light') return p;
   if (p.kind === 'line') return { ...p, stroke: { ...p.stroke, color: inkColor(p.stroke.color, paper) } };
   if (p.kind === 'text') return { ...p, color: inkColor(p.color, paper) };
+  // Maska je plocha papíru: na tmavém má jeho barvu, ne ztlumenou bílou.
+  if (p.kind === 'fill' && p.source.role === SYMBOL_MASK_ROLE) return { ...p, color: PAPER_BG[paper] };
   if (p.kind === 'fill') return { ...p, color: fillColor(p.color, paper) };
   if (p.kind === 'image') return p;
   return {

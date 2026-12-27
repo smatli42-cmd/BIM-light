@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fillColor, inkColor } from './paper.ts';
+import { SYMBOL_MASK_ROLE, type Primitive } from '@bim-light/core';
+import { fillColor, forPaper, inkColor, PAPER_BG } from './paper.ts';
 
 describe('koncepce-rozhrani / 5: barvy výkresu na tmavém podkladu (jen zobrazení)', () => {
   it('na papíře se barvy nemění', () => {
@@ -14,5 +15,11 @@ describe('koncepce-rozhrani / 5: barvy výkresu na tmavém podkladu (jen zobraze
   it('výplň se na tmavém podkladu ztlumí (je tmavší než původní)', () => {
     const c = fillColor('#ffffff', 'dark');
     expect(parseInt(c.slice(1, 3), 16)).toBeLessThan(160);
+  });
+  it('navrh-podhledy P6: maska pod výpisem a výškou má na tmavém podkladu barvu papíru', () => {
+    const source = { role: SYMBOL_MASK_ROLE };
+    const mask: Primitive = { kind: 'fill', polygon: [], color: '#ffffff', transparency: 0, source };
+    expect(forPaper(mask, 'dark')).toMatchObject({ color: PAPER_BG.dark });
+    expect(forPaper(mask, 'light')).toBe(mask);
   });
 });
