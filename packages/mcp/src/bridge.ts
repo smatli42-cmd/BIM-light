@@ -30,6 +30,7 @@ import {
   saveTarget,
   writeProject,
 } from './files.ts';
+import { beforeOverwrite } from './other-format.ts';
 import { GUIDE_TOOL, GUIDE_TOOLS, guideReply } from './guides.ts';
 import { imageReply } from './image-file.ts';
 import type { ModelOutlines } from './pdf/compare-tool.ts';
@@ -343,10 +344,13 @@ export class Bridge {
     const now = fileStamp(target);
     if (!other && now !== null && now !== this.stamp && args['overwrite'] !== true)
       return error('changed-on-disk', changedOnDisk(target));
+    const kept = beforeOverwrite(target, args['overwrite'] === true);
     writeProject(target, this.session.model);
     this.saved = this.session.model;
     this.path = target;
     this.stamp = fileStamp(target);
-    return { content: [text({ saved: target, hint: 'Na webu: Soubor › Otevřít a vyber tento soubor.' })] };
+    return {
+      content: [text({ saved: target, ...kept, hint: 'Na webu: Soubor › Otevřít a vyber tento soubor.' })],
+    };
   }
 }

@@ -45,7 +45,8 @@ export const PROJECT_TOOLS: readonly ToolDescription[] = [
         overwrite: {
           type: 'boolean',
           description:
-            'přepsat existující jiný soubor, nebo otevřený soubor, který mezitím uložil někdo jiný',
+            'přepsat existující jiný soubor, otevřený soubor, který mezitím uložil někdo jiný, nebo soubor staršího ' +
+            'formátu (převede se; původní zůstane vedle)',
         },
       },
       additionalProperties: false,
