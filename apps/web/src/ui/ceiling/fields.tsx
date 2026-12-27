@@ -2,7 +2,7 @@
 import { ceilingTypeOptions, type CeilingHeight, type CeilingTypeOption } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../cabinet-panel/fields.tsx';
-import { Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
+import { Glyph, Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { TypePic } from './pics.tsx';
 
 export const dec = (v: number, d: number) =>
@@ -64,3 +64,20 @@ export function TypeTiles(p: {
     </Section>
   );
 }
+
+/** Tlačítko v záhlaví stránky: koš a křížek. */
+/** Délka v metrech, jednotka se od čísla neodtrhne. */
+export const metres = (v: number) => `${dec(v / 1000, 2)}\u00a0m`;
+
+export const HeadAct = (p: { testid: string; label: string; icon: 'trash' | 'close'; run: () => void }) => (
+  <button
+    type="button"
+    class="cp-b cm-x"
+    data-testid={p.testid}
+    aria-label={p.label}
+    title={p.label}
+    onClick={p.run}
+  >
+    <Glyph d={p.icon} />
+  </button>
+);

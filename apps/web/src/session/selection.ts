@@ -11,6 +11,7 @@ import {
   type Model,
   type PickIds,
   type PickKey,
+  type Vec2,
 } from '@bim-light/core';
 
 export type { PickIds, PickKey } from '@bim-light/core';
@@ -75,15 +76,52 @@ export interface LevelPick {
   readonly levelId: Id;
 }
 
+/** Otevřená hrana vybraného podhledu (P4): hranice dvou úrovní (nebo její úsek u bodu `at`), nebo ukončení u stěny. */
+export type EdgePick = { readonly ceilingId: Id } & (
+  | {
+      readonly kind: 'edge';
+      readonly a: Id;
+      readonly b: Id;
+      readonly at: Vec2 | null;
+      /** Platí jen pro úsek u bodu `at`. */
+      readonly one: boolean;
+    }
+  | {
+      readonly kind: 'wall';
+      readonly wallId: Id;
+      readonly side: FaceSide;
+      /** Platí pro všechny stěny. */
+      readonly all: boolean;
+    }
+);
+
 export class Selection {
-  /** Otevřená úroveň podhledu; zavře se, jakmile podhled přestane být vybraný. */
-  level: LevelPick | null = null;
+  private levelSel: LevelPick | null = null;
+  private edgeSel: EdgePick | null = null;
   private lists: Lists = blank();
   private total = 0;
   private levels: Id[] = [];
   private writes = 0;
   private faceSel: FacePick | null = null;
   private flatSel: FlatPick | null = null;
+
+  /** Otevřená úroveň podhledu; zavře se, jakmile podhled přestane být vybraný. Zavře otevřenou hranu. */
+  get level(): LevelPick | null {
+    return this.levelSel;
+  }
+  set level(v: LevelPick | null) {
+    this.levelSel = v;
+    this.edgeSel = null;
+  }
+
+  /** Otevřená hrana podhledu; zavře otevřenou úroveň. */
+  get edge(): EdgePick | null {
+    return this.edgeSel;
+  }
+  set edge(v: EdgePick | null) {
+    this.edgeSel = v;
+    this.levelSel = null;
+  }
 
   /** Vybraný líc stěny ve vybrané místnosti (klik u líce); výběr líce zruší výběr podlahy / stropu. */
   get face(): FacePick | null {
@@ -110,7 +148,8 @@ export class Selection {
     this.levels = [...lists.levelDimIds, ...lists.planLevelDimIds];
     this.writes++;
     if (this.face && !lists.roomIds.includes(this.face.roomId)) this.face = null;
-    if (this.level && !lists.ceilingIds.includes(this.level.ceilingId)) this.level = null;
+    const ceilingId = (this.level ?? this.edge)?.ceilingId;
+    if (ceilingId && !lists.ceilingIds.includes(ceilingId)) this.level = null;
     if (this.flat && !lists.roomIds.includes(this.flat.roomId)) this.flat = null;
   }
 

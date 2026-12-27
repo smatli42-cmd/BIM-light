@@ -126,7 +126,7 @@ describe(`${P}: panel podhledu`, () => {
     // 36 − 6,0 × 3,8 = 13,2 m²; vnitřní obvod 19,6 m × 150 mm.
     const t = p.text('ceiling-panel');
     expect(t).toContain('+2,500, SDK hladký, 13,20\u00a0m²');
-    expect(t).toContain('Pás po obvodu / Základní, 19,60 m');
+    expect(t).toContain('Pás po obvodu / Základní, 19,60\u00a0m');
     expect(p.text('ceiling-face-area')).toBe('2,94\u00a0m²');
     p.click('ceiling-add-band');
     expect(p.s.toasts.at(-1)?.text).toContain('Pás po obvodu už tu je');

@@ -236,8 +236,8 @@ export const profileDelete = defineCommand<{ profileId: string }>({
   name: 'profile.delete',
   label: 'Smazat profil',
   description:
-    'Smaže profil z knihovny projektu i s blokem kresby. Profil použitý u šatní tyče, dílce nebo ' +
-    'vlastní šablony předmětu smazat nejde (nejdřív jiný profil).',
+    'Smaže profil z knihovny projektu i s blokem kresby. Profil použitý u šatní tyče, dílce, vlastní ' +
+    'šablony předmětu nebo hrany podhledu smazat nejde (nejdřív jiný profil).',
   group: GROUP,
   params: S.object({ profileId: S.id }, ['profileId']),
   run(model, p) {
@@ -249,6 +249,7 @@ export const profileDelete = defineCommand<{ profileId: string }>({
         model.cabinetTypes[id]?.name ??
         model.frontStyles[id]?.name ??
         model.itemTemplates[id]?.name ??
+        model.ceilingEdgeTypes[id]?.name ??
         id,
     );
     if (users.length) fail('invalid', `Profil „${old.name}“ používá ${where.join(', ')} – nejde smazat`);

@@ -123,7 +123,9 @@
   margin-top: 0.6rem;
 }
 .cab-r7-panel .cl .cp-row3 .cp-num > select {
-  padding-left: 0.5rem;
+  padding: 0 1.4rem 0 0.45rem;
+  background-position: right 0.35rem center;
+  font-size: var(--fs-sm);
 }
 .cab-r7-panel .cl .vzkaz {
   padding: 0.7rem 0.9rem;

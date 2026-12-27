@@ -6,7 +6,15 @@ export * from './pick.ts';
 export * from './check.ts';
 export * from './summary.ts';
 export * from './level-box.ts';
-export { ceilingEdges, ceilingFaces, type CeilingEdge, type CeilingFace } from './edges.ts';
+export { ceilingEdges, ceilingRuns, type CeilingEdge, type EdgeRun } from './edges.ts';
+export { ceilingBoards, ceilingFaces, edgeLines, profiledRuns, type CeilingFace } from './edge-bodies.ts';
+export { edgeProfile, profileTemplate as edgeProfileTemplate, type EdgeProfile } from './edge-profile.ts';
+export { isPair, upperKey } from './edge-use.ts';
+export type { EdgeSummary, WallEdgeSummary } from './edge-rows.ts';
+export { ringBox } from './edge-carry.ts';
+export { wallSides, type CeilingWallSide } from './walls.ts';
+export { hasArcs, maxRadius, ringPoints } from './ring.ts';
+export * from './edge-types.ts';
 export {
   dragLevelBox,
   LEVEL_SNAP,

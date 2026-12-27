@@ -1,5 +1,5 @@
 // Vybraný podhled podle makety (docs/navrh-podhledy, stav #nastaveni): kontroly, úrovně, hrany, skladba, rošt, místnost
-// a výměry; stránku jedné úrovně dává Levels.tsx. Všechno čte souhrn z jádra (ceilingSummary).
+// a výměry; stránku jedné úrovně dává Levels.tsx, stránku hrany EdgePage.tsx. Všechno čte souhrn z jádra (ceilingSummary).
 import {
   ceilingSummary,
   type Ceiling,
@@ -7,12 +7,15 @@ import {
   type CeilingSummary,
   type CeilingType,
 } from '@bim-light/core';
+import { edgesOn, openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
 import { openLevelOf } from '../../session/ceiling-level.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Section } from '../cabinet-menu/parts.tsx';
-import { dec, m2, mm, TypeTiles } from './fields.tsx';
+import { dec, m2, metres, mm, TypeTiles } from './fields.tsx';
 import { GridFields } from './GridFields.tsx';
-import { AddLevel, Edges, LevelPage, LevelRows } from './Levels.tsx';
+import { EdgePage } from './EdgePage.tsx';
+import { Edges, WallEdges } from './EdgeList.tsx';
+import { AddLevel, LevelPage, LevelRows } from './Levels.tsx';
 import { WholePic } from './pics.tsx';
 
 interface P {
@@ -100,6 +103,7 @@ const Whole = (q: Q) => (
       <LevelRows {...q} />
       <AddLevel {...q} />
       <Edges {...q} />
+      <WallEdges {...q} />
       <TypeTiles
         s={q.s}
         title="Skladba celého podhledu"
@@ -117,8 +121,14 @@ const Whole = (q: Q) => (
             </tr>
             {q.sum.faceArea > 0 && (
               <tr>
-                <td>Čela</td>
+                <td>{edgesOn() ? 'Čela a kaslíky' : 'Čela'}</td>
                 <td data-testid="ceiling-face-area">{m2(q.sum.faceArea)}</td>
+              </tr>
+            )}
+            {q.sum.ledLength > 0 && (
+              <tr>
+                <td>LED pásek</td>
+                <td data-testid="ceiling-led">{metres(q.sum.ledLength)}</td>
               </tr>
             )}
           </tbody>
@@ -130,6 +140,9 @@ const Whole = (q: Q) => (
 
 export function SetCeiling(p: P) {
   const q = { ...p, sum: ceilingSummary(p.s.model, p.solved) };
+  const pick = openEdgeOf(p.s, p.c);
+  if (pick && pickedRuns(p.s, p.solved, pick).length)
+    return <EdgePage s={p.s} solved={p.solved} sum={q.sum} pick={pick} />;
   const levelId = openLevelOf(p.s, p.c);
   return levelId ? <LevelPage {...q} levelId={levelId} /> : <Whole {...q} />;
 }

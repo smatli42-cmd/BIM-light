@@ -4,7 +4,7 @@
 
 /** Kmen → oblasti registru (část jména před tečkou); „*Type“ = všechny oblasti typů. */
 export const AREA_WORDS: readonly (readonly [string, readonly string[]])[] = [
-  ['podhled', ['ceiling', 'ceilingType', 'room']],
+  ['podhled', ['ceiling', 'ceilingType', 'ceilingEdgeType', 'room']],
   ['zaklad', ['foundation', 'footing', 'footingType']],
   ['zaloz', ['foundation', 'footing']],
   ['pas', ['footing', 'footingType', 'foundation']],

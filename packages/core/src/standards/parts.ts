@@ -78,6 +78,7 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   type('drainTypes', 'Typy vpustí'),
   type('footingTypes', 'Typy základů'),
   type('ceilingTypes', 'Typy podhledů'),
+  type('ceilingEdgeTypes', 'Druhy hran podhledů'),
   lib('electroGroups', 'Skupiny elektro'),
   lib('roomCategories', 'Kategorie místností'),
   // Jen parametrické profily (PS8: závislost šablon předmětů); kreslené odkazují na blok – až s ED6.

@@ -107,6 +107,16 @@ function fillAll(ctx: Ctx, v: Viewport, rings: readonly (readonly Vec2[])[], alp
 export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   ctx.strokeStyle = AUX;
   ctx.lineWidth = 1;
+  if (o.strong?.length) {
+    ctx.save();
+    ctx.strokeStyle = SELECT;
+    ctx.lineWidth = 5;
+    for (const g of o.strong) {
+      poly(ctx, v, g, false);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   for (const g of o.ghosts ?? []) {
     poly(ctx, v, g);
     ctx.fillStyle = 'rgba(43,140,255,0.12)';

@@ -36,6 +36,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-03',
     defaultOn: true,
   },
+  {
+    name: 'podhledy-hrany',
+    description: 'tvary hran podhledu (P4): LED a záclonový kaslík, šikmé a oblé čelo, zaoblený ostrůvek',
+    owner: 'podhledy',
+    until: '2027-01-10',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

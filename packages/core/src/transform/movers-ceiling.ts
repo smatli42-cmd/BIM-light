@@ -1,7 +1,7 @@
 // Podhled ve službě přesunu, kopie, otočení a zrcadlení. Podhled přes celou místnost drží její obrys: vodorovně se
 // sám neposune, jde za místností (kopie dostane kopii místnosti, bez ní vlastní obrys); svisle se mění výška.
 import { checkHeight } from '../ceiling/check-height.ts';
-import { mapLevels } from '../ceiling/level-follow.ts';
+import { mapRing } from '../ceiling/ring.ts';
 import { solvedCeiling } from '../ceiling/solve.ts';
 import { ownOutline } from '../ceiling/follow.ts';
 import type { Ceiling, CeilingHeight, CeilingOutline } from '../ceiling/types.ts';
@@ -10,7 +10,7 @@ import { roomSurfaces } from '../covering/surfaces.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { mapOutline, type Shaper, type Similarity } from './similar.ts';
+import { mapPt, type Shaper, type Similarity } from './similar.ts';
 import { flat, type CopyMaps, type Mover, type SelectionIds, type Vec3 } from './types.ts';
 
 const ceilingOf = (m: Model, id: Id): Ceiling =>
@@ -43,39 +43,48 @@ function raised(m: Model, ids: readonly Id[], z: number, sel: SelectionIds): Mod
   return out;
 }
 
-/** Zobrazení bodů obrysu (posun, otočení, zrcadlení); obrys zůstane proti směru hodin. */
-type PointsMap = (pts: readonly Vec2[]) => Vec2[];
+/** Zobrazení bodu (posun, otočení, zrcadlení); obrysy zůstanou proti směru hodin a oblouky oblouky. */
+type PointMap = (p: Vec2) => Vec2;
 
 const shift =
-  (v: Vec3): PointsMap =>
-  (pts) =>
-    pts.map((p) => add(p, flat(v)));
+  (v: Vec3): PointMap =>
+  (p) =>
+    add(p, flat(v));
 const shape =
-  (t: Similarity): PointsMap =>
-  (pts) =>
-    mapOutline(t, pts);
+  (t: Similarity): PointMap =>
+  (p) =>
+    mapPt(t, p);
 
-const mappedOutline = (o: Extract<CeilingOutline, { kind: 'own' }>, map: PointsMap): CeilingOutline => ({
-  ...o,
-  points: map(o.points),
-  ...(o.holes && { holes: o.holes.map(map) }),
+const mappedOutline = (o: Extract<CeilingOutline, { kind: 'own' }>, map: PointMap): CeilingOutline => ({
+  ...mapRing(o, map),
+  ...(o.holes && { holes: o.holes.map((points) => mapRing({ points }, map).points) }),
 });
 
-const withLevels = (c: Ceiling, map: PointsMap): Ceiling =>
-  c.levels ? { ...c, levels: mapLevels(c.levels, map) } : c;
+/** Úrovně a výjimky hran podhledu po zobrazení. */
+const withLevels = (c: Ceiling, map: PointMap): Ceiling => ({
+  ...c,
+  ...(c.levels && {
+    levels: c.levels.map((l) => (l.shape.kind === 'own' ? { ...l, shape: mapRing(l.shape, map) } : l)),
+  }),
+  ...(c.edges && { edges: c.edges.map((u) => (u.at ? { ...u, at: map(u.at) } : u)) }),
+});
 
 /** Podhled s vlastním obrysem i úrovněmi; vázaný na místnost drží její obrys a jde až za ní. */
-const mapped = (c: Ceiling, map: PointsMap): Ceiling =>
+const mapped = (c: Ceiling, map: PointMap): Ceiling =>
   c.outline.kind === 'own' ? { ...withLevels(c, map), outline: mappedOutline(c.outline, map) } : c;
 
+/** Ukončení u stěn kopie: stěny, které se zkopírovaly také, a volba pro všechny stěny. */
+function copiedWalls(c: Ceiling, ours: ReadonlyMap<Id, Id>): Ceiling {
+  const { wallEdges, ...rest } = c;
+  const kept = (wallEdges ?? []).flatMap((u) => {
+    const wallId = u.wallId && ours.get(u.wallId);
+    return u.wallId && !wallId ? [] : [{ ...u, wallId: wallId ?? null }];
+  });
+  return kept.length ? { ...rest, wallEdges: kept } : rest;
+}
+
 /** Kopie: v kopii místnosti drží její obrys, jinak vlastní obrys na místě kopie. */
-function copies(
-  m: Model,
-  ids: readonly Id[],
-  maps: CopyMaps,
-  newId: () => Id,
-  map: (i: number) => PointsMap,
-) {
+function copies(m: Model, ids: readonly Id[], maps: CopyMaps, newId: () => Id, map: (i: number) => PointMap) {
   const out: Ceiling[] = [];
   maps.forEach((ours, i) =>
     ids.forEach((id) => {
@@ -85,7 +94,7 @@ function copies(
       const own = o.kind === 'own' ? o : ownOutline(m, o.roomId);
       if (!roomId && !own) return;
       const outline: CeilingOutline = roomId ? { kind: 'room', roomId } : mappedOutline(own as never, map(i));
-      const copy = { ...withLevels(c, map(i)), id: newId(), outline };
+      const copy = { ...copiedWalls(withLevels(c, map(i)), ours), id: newId(), outline };
       ours.set(id, copy.id);
       out.push(copy);
     }),
@@ -107,7 +116,7 @@ export function turnLevels(before: Model, m: Model, t: Similarity, sel: Selectio
   const picked = new Set(sel.wallIds);
   if (!picked.size) return m;
   const turned = Object.values(m.ceilings).filter((c) => {
-    const walls = c.levels?.length ? wallsAround(before, c) : [];
+    const walls = c.levels?.length || c.edges ? wallsAround(before, c) : [];
     return walls.length > 0 && walls.every((id) => picked.has(id));
   });
   return turned.length

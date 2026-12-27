@@ -231,4 +231,7 @@ export const DEV_STEPS: Migrations = {
   181: (data) => ({ ...data, assets: data['assets'] ?? {} }),
   // 182 → 183: složky v Obsah › Pohledy jsou záznamy `viewFolders` s pořadím a pohledy; pole `folder` pohledu zaniklo.
   182: (data) => ({ ...data, viewFolders: {} }),
+  // 183 → 184: podhledy P4 – druhy hran `ceilingEdgeTypes`, volba tvaru `Ceiling.edges` a `wallEdges`, oblouky a
+  // poloměr rohů vlastního obrysu i úrovně; starší projekt je nemá.
+  183: (data) => ({ ...data, ceilingEdgeTypes: data['ceilingEdgeTypes'] ?? {} }),
 };

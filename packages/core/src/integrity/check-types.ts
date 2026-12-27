@@ -85,6 +85,7 @@ function checkStairAndRailingTypes(r: Report): void {
   each(r, 'ceilingTypes', (t, o) =>
     t.layers.forEach((l, i) => r.ref(o, `layers[${i}].materialId`, 'materials', req(l.materialId))),
   );
+  each(r, 'ceilingEdgeTypes', (t, o) => r.ref(o, 'profileId', 'profiles', t.profileId));
   // Překlad nad otvorem (window/lintel.ts): null = Železobeton z knihovny.
   each(r, 'windowTypes', (t, o) => {
     r.ref(o, 'lintel.materialId', 'materials', t.lintel?.materialId);

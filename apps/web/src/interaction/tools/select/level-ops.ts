@@ -3,6 +3,8 @@
 import {
   boxOf,
   boxPoints,
+  ringBox,
+  type CeilingRing,
   findRoof,
   findSlab,
   levelAt,
@@ -18,19 +20,23 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
+import { openEdge } from '../../../session/ceiling-edge.ts';
 import { openLevel, openLevelPage, ownLevelPage } from '../../../session/ceiling-level.ts';
 import type { Session } from '../../../session/session.ts';
 import type { SlabGripView } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { KeyInfo, Overlay, PointerInfo, TrackerField } from '../../types.ts';
+import { closeEdge, edgeAt, withOpenEdge } from './edge-ops.ts';
 import { ClickOrDrag, typedText } from './click-or-drag.ts';
 
 /** Vlastní tvar úrovně; pás po obvodu ho nemá. */
-export function levelPoints(m: Model, ceilingId: Id, levelId: Id): readonly Vec2[] {
+function levelRing(m: Model, ceilingId: Id, levelId: Id): CeilingRing | null {
   const shape = m.ceilings[ceilingId]?.levels?.find((l) => l.id === levelId)?.shape;
-  return shape?.kind === 'own' ? shape.points : [];
+  return shape?.kind === 'own' ? shape : null;
 }
+export const levelPoints = (m: Model, ceilingId: Id, levelId: Id): readonly Vec2[] =>
+  levelRing(m, ceilingId, levelId)?.points ?? [];
 
 const toBox = (b: LevelBox, v: Vec2): LevelBox => ({
   x0: b.x0 + v.x,
@@ -53,12 +59,12 @@ export class LevelMoveMode extends ClickOrDrag {
     s: Session,
     private readonly solved: CeilingSolved,
     private readonly levelId: Id,
-    points: readonly Vec2[],
+    ring: CeilingRing,
     start: PointerInfo,
   ) {
     super(s, start, true);
     this.from = start.world;
-    this.box = boxOf(points);
+    this.box = ringBox(ring);
   }
 
   protected update(p: PointerInfo) {
@@ -121,14 +127,16 @@ export function levelPress(s: Session, p: PointerInfo, under: () => readonly Id[
   if (p.button !== 0 || p.shift || s.screen.isolate) return null;
   const id = s.selection.sole('ceilingIds');
   const solved = id ? solvedCeiling(s.model, id) : undefined;
-  const levelId = solved && levelAt(solved, p.world);
-  if (!id || !solved || !levelId) return null;
-  if (levelId === BASE_LEVEL && drawn(s, under())) return null;
-  const points = levelPoints(s.model, id, levelId);
+  if (!id || !solved) return null;
+  const levelId = levelAt(solved, p.world);
+  const edge = edgeAt(s, solved, p.world);
+  if (!levelId && !edge) return null;
+  if (levelId === BASE_LEVEL && !edge && drawn(s, under())) return null;
+  const ring = levelId && levelRing(s.model, id, levelId);
   const open = ownLevelPage(s)?.levelId === levelId;
   return {
-    drag: open && points.length ? new LevelMoveMode(s, solved, levelId, points, p) : null,
-    click: () => openLevel(s, id, levelId),
+    drag: open && levelId && ring ? new LevelMoveMode(s, solved, levelId, ring, p) : null,
+    click: () => (edge ? openEdge(s, edge) : openLevel(s, id, levelId)),
   };
 }
 
@@ -149,15 +157,17 @@ export function nudgeLevel(s: Session, k: KeyInfo): boolean {
   return true;
 }
 
-/** Esc nejdřív zavře úroveň, celý podhled zůstane vybraný. */
+/** Esc nejdřív zavře úroveň nebo hranu, celý podhled zůstane vybraný. */
 export function closeLevel(s: Session): boolean {
+  if (closeEdge(s)) return true;
   const page = openLevelPage(s);
   if (page) openLevel(s, page.ceilingId, null);
   return !!page;
 }
 
-/** Otevřená úroveň je v půdorysu podbarvená. */
-export function withOpenLevel(s: Session, o: Overlay): Overlay {
+/** Otevřená úroveň je v půdorysu podbarvená, otevřená hrana zvýrazněná. */
+export function withOpenLevel(s: Session, plain: Overlay): Overlay {
+  const o = withOpenEdge(s, plain);
   const page = openLevelPage(s);
   const solved = page && solvedCeiling(s.model, page.ceilingId);
   if (!page || !solved) return o;
@@ -209,7 +219,8 @@ export const LEVEL_OPS = {
   vertex: (s: Session, id: Id, index: number, point: Vec2, preview: boolean): Model | null => {
     const [ceilingId, levelId] = refOf(id);
     const points = reshaped(levelPoints(s.model, ceilingId, levelId), index, point);
-    const p = { ceilingId, levelId, points };
+    const shape = levelRing(s.model, ceilingId, levelId);
+    const p = { ceilingId, levelId, points, ...(shape?.bulges && { bulges: shape.bulges }) };
     return preview ? s.editor.preview('ceiling.updateLevel', p) : (s.run('ceiling.updateLevel', p), null);
   },
   outline: (m: Model, id: Id): readonly Vec2[] => levelPoints(m, ...refOf(id)),

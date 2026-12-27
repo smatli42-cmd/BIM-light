@@ -27,6 +27,38 @@ export const CEILING_ITEMS = [
   {
     kind: 'ceiling',
     group: GROUP,
+    views: ['plan'],
+    key: 'ceiling.neck',
+    label: 'Podhled – rub kaslíku v půdorysu',
+    description:
+      'Půdorys: svislá deska LED kaslíku, plovoucí hrany nebo krček ostrůvku nad přesahem spodní desky.',
+    line: 'hidden',
+    defaults: ALL({ visible: true, pen: 1 }),
+  },
+  {
+    kind: 'ceiling',
+    group: GROUP,
+    views: ['plan', 'section'],
+    key: 'ceiling.led',
+    label: 'Podhled – LED pásek',
+    description: 'Půdorys: LED pásek podél hrany podhledu, čárkovaně a barevně. Řez: průřez pásku v profilu.',
+    line: 'hidden',
+    defaults: ALL({ visible: true, pen: 3, color: '#e08a00' }),
+  },
+  {
+    kind: 'ceiling',
+    group: GROUP,
+    views: ['section'],
+    key: 'ceiling.metal',
+    label: 'Podhled – kolejnice a profily hran',
+    description:
+      'Řez: záclonové kolejnice, úhelník LED a hliníkové profily hran (střední a vysoká podrobnost).',
+    line: 'projection',
+    defaults: DETAILED({ visible: true, pen: 1 }),
+  },
+  {
+    kind: 'ceiling',
+    group: GROUP,
     views: ['section'],
     key: 'ceiling.grid',
     label: 'Podhled – profily roštu',

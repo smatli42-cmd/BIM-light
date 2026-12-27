@@ -2,6 +2,7 @@
 // Typ a výška se zdědí; napojení na konci přejde na druhou část; obě části se spojí rohem.
 // Otvory za bodem rozdělení přejdou na druhou část; rozdělení přes otvor se odmítne (Z4).
 // Co na stěně viselo (skupina, kóty, značky, deska, trám, schodiště), řeší wall/split-refs.ts.
+import { splitWallUses } from '../../ceiling/wall-refs.ts';
 import {
   endPoint,
   pathIntersections,
@@ -120,7 +121,7 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
     // Skupina, kóty, značky a opřené prvky u správné části (revize 09-3).
     const moved2 = rehostAfterSplit(model, m, { w, a, b, sMid: sSplit, newId: ctx.newId });
     // Plochy na líci zůstanou na svém místě (krok C 2026-12-07).
-    const out = splitFaceRegions(model, moved2, w.id, [a.id, b.id]);
+    const out = splitFaceRegions(model, splitWallUses(moved2, a.id, b.id), w.id, [a.id, b.id]);
     return { model: out, created: [b.id, ...join.map((j) => j.id)] };
   },
 });
