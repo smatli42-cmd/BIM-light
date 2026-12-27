@@ -1,6 +1,6 @@
 // Podhled v řezu (návrh podhledů, kap. 5): desky podle skladby, nad nimi schematický rošt se závěsy a rámeček
 // s výškou. Rozmístění profilů se neřeší, rošt je jen znázorněný po rozteči závěsů.
-import { clipRect, rect, unionRings, type PlanePolygon } from '../covering/polygon.ts';
+import { clipRect, rect } from '../covering/polygon.ts';
 import { textWidth } from '../drawing/text-width.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -9,12 +9,12 @@ import { levelTextSize } from '../level-dim/symbol.ts';
 import { elevationText } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
 import { cropToRange, horizontal, type CutPiece } from '../section/cut.ts';
-import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
+import { atFrame, lineIntervals, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section, SectionRange } from '../section/types.ts';
 import { ceilingBoards } from './edge-bodies.ts';
 import { cutEdges, drawEdgeParts } from './edge-section.ts';
-import { ceilingEdges } from './edges.ts';
+import { bodiesInView } from './edge-view.ts';
 import { hangLevel } from './hang.ts';
 import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
@@ -47,49 +47,20 @@ export function suspendedCut(
   return [...boards, ...cutEdges(m, s, f, range)];
 }
 
-/** Čela za rovinou řezu: obdélník od spodku nižší úrovně k vyšší. */
-function faceBoxes(m: Model, s: CeilingSolved, f: SectionFrame): { box: Vec2[]; depth: number }[] {
-  const part = f.parts[0];
-  if (!part) return [];
-  return ceilingEdges(m, s).flatMap((e) => {
-    const [p, q] = [toFrame(f, e.a), toFrame(f, e.b)].sort((x, y) => x.d - y.d);
-    if (!p || !q || q.d - part.d0 <= 0) return [];
-    // Kus hrany před rovinou řezu vidět není.
-    const t = p.d < part.d0 ? (part.d0 - p.d) / (q.d - p.d) : 0;
-    const start = p.u + (q.u - p.u) * t;
-    const depth = Math.max(0, p.d - part.d0);
-    const [u0, u1] = [Math.max(part.u0, Math.min(start, q.u)), Math.min(part.u1, Math.max(start, q.u))];
-    return depth > f.depth || u1 - u0 < 1 ? [] : [{ box: rect(u0, e.bottom, u1, e.top), depth }];
-  });
-}
-
 /** Podhled za rovinou řezu do hloubky pohledu; co rovina protíná, je nakreslené řezem. */
-export function suspendedProjection(
+export const suspendedProjection = (
   m: Model,
   s: CeilingSolved,
   f: SectionFrame,
   range: SectionRange | null,
-): Projected[] {
-  const part = f.parts[0];
-  if (!part) return [];
-  const seen = s.regions.flatMap((r) => {
-    if (spans(r, f).length) return [];
-    const pts = ringsOf(r.polygons)
-      .flat()
-      .map((p) => toFrame(f, p));
-    const depth = Math.min(...pts.map((p) => p.d - part.d0));
-    if (depth < 0 || depth > f.depth) return [];
-    const us = pts.map((p) => p.u);
-    const [u0, u1] = [Math.max(part.u0, Math.min(...us)), Math.min(part.u1, Math.max(...us))];
-    return u1 > u0 ? [{ box: rect(u0, r.bottom, u1, r.top), depth }] : [];
-  });
-  seen.push(...faceBoxes(m, s, f));
-  if (!seen.length) return [];
-  const shapes: PlanePolygon[] = cropToRange(unionRings(seen.map((x) => x.box)), range);
-  return shapes.length
-    ? [{ elementId: s.ceiling.id, depth: Math.min(...seen.map((x) => x.depth)), shapes }]
-    : [];
-}
+): Projected[] =>
+  bodiesInView(
+    m,
+    s,
+    f,
+    range,
+    suspendedCut(m, s, f, range).flatMap((p) => p.shapes),
+  );
 
 /** Obrysy profilu roštu kolem osy `u` nad deskami ve výšce `z` (mm); poslední je nejvýš. */
 function profile(kind: CeilingGridKind, u: number, z: number): Vec2[][] {
