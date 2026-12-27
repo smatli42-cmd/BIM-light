@@ -3,6 +3,7 @@
 // (interaction/section/surface.ts).
 import { draftGrips, type Drawing, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
+import { stackedFocus } from '../../session/ceiling-view.ts';
 import { drawsInSection, type SectionSurface } from '../../interaction/section/surface.ts';
 import type { SectionOverlay } from '../../interaction/section/prims.ts';
 import { storeyLevels } from '../../interaction/section/select/storey-level.ts';
@@ -23,6 +24,8 @@ export interface SectionPaintCtx {
   readonly canvas: HTMLCanvasElement;
   readonly s: Session;
   readonly v: Viewport;
+  /** Okno, ve kterém řez je: ve spodním z Dvou oken se ukáže jen podhled se stropem. */
+  readonly index: number;
   readonly surface: SectionSurface;
   readonly panning: () => boolean;
 }
@@ -109,7 +112,11 @@ export function sectionPainter(c: SectionPaintCtx, ctx: CanvasRenderingContext2D
   let counted: Drawing | null = null;
   return () => {
     if (!s.model.sections[id]) return;
-    if (!fitted) surface.zoomTo(false);
+    if (!fitted) {
+      const b = stackedFocus(s, c.index, id);
+      if (b) v.zoomToBox(b.x0, b.y0, b.x1, b.y1, 6);
+      else surface.zoomTo(false);
+    }
     fitted = true;
     const o = surface.tool.overlay();
     // Náhled přesunu / kopie: kresba řezu z modelu po zkušebním příkazu.

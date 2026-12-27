@@ -6,7 +6,7 @@ import { flat, H, levels, sectionAt } from './scenes-podhledy.ts';
 import type { Sample, SampleContext } from './types.ts';
 
 /** Stěna obývacího pokoje s okny. */
-const southWall = (c: SampleContext): Id =>
+export const southWall = (c: SampleContext): Id =>
   Object.values(c.model.elements).find(
     (e) => e.category === 'wall' && Math.max(e.path.start.y, e.path.end.y) < 1,
   )?.id ?? '';

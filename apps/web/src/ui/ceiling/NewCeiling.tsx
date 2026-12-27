@@ -1,5 +1,5 @@
-// Nástroj Podhled: panel Nový podhled podle makety (docs/navrh-podhledy, stav #novy). Předlohy s více úrovněmi přijdou
-// s úrovněmi (P3), zatím je tu Rovný.
+// Nástroj Podhled: panel Nový podhled podle makety (docs/navrh-podhledy, stav #novy). Obrázky předloh
+// dává Presets.tsx.
 import {
   setCeilingDefaults,
   ceilingDefaults,
@@ -8,12 +8,14 @@ import {
   type CeilingShape,
 } from '../../session/ceiling-state.ts';
 import { heightLimits, type CeilingHeight } from '@bim-light/core';
+import { stropOn } from '../../session/ceiling-flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { HeightFields, mm, TypeTiles } from './fields.tsx';
 import { FlatPic } from './pics.tsx';
+import { PresetPic, Presets } from './Presets.tsx';
 
 const PLACES = [
   ['room', 'Celá místnost'],
@@ -76,30 +78,35 @@ function setHeight(s: Session, height: CeilingHeight, structure: number) {
   setCeilingDefaults(s, { height });
 }
 
+/** Bez pohledu na strop je tu jen rovný podhled. */
+const OnlyFlat = () => (
+  <Section title="Jak má vypadat">
+    <Grid>
+      <Tile
+        testid="ceiling-preset-flat"
+        name="Rovný"
+        note="jedna výška"
+        pic={<FlatPic />}
+        on
+        run={() => {}}
+      />
+    </Grid>
+  </Section>
+);
+
 export function NewCeiling({ s }: { s: Session }) {
   const { structure, clear, drop } = newHeights(s);
   return (
     <>
       <header class="cm-hd">
-        <FlatPic />
+        {stropOn() ? <PresetPic s={s} /> : <FlatPic />}
         <div>
           <h2 data-testid="infobox-title">Nový podhled</h2>
           <p>Vyberte předlohu a klikněte do místnosti</p>
         </div>
       </header>
       <div class="cm-in">
-        <Section title="Jak má vypadat">
-          <Grid>
-            <Tile
-              testid="ceiling-preset-flat"
-              name="Rovný"
-              note="jedna výška"
-              pic={<FlatPic />}
-              on
-              run={() => {}}
-            />
-          </Grid>
-        </Section>
+        {stropOn() ? <Presets s={s} /> : <OnlyFlat />}
         <HeightFields clear={clear} drop={drop} of="new" on={(h) => setHeight(s, h, structure)} />
         <Where s={s} />
         <TypeTiles

@@ -42,6 +42,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'podhledy',
     until: '2027-01-10',
   },
+  {
+    name: 'podhledy-strop',
+    description:
+      'pohled na strop a panel podhledu Přidat / Nastavit (P5): předlohy, dvě okna, velký řez hranou',
+    owner: 'podhledy',
+    until: '2027-01-10',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

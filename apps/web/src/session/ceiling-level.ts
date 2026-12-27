@@ -3,6 +3,7 @@
 import { BASE_LEVEL, type Ceiling, type Id } from '@bim-light/core';
 import { openEdgeOf, plainEdge } from './ceiling-edge.ts';
 import { deleteCeilings } from './ceiling-state.ts';
+import { setCeilingTab } from './ceiling-tab.ts';
 import type { LevelPick as Page } from './selection.ts';
 import type { Session } from './session.ts';
 
@@ -16,7 +17,8 @@ export function openLevelOf(s: Session, c: Ceiling): Id | null {
 
 export function openLevel(s: Session, ceilingId: Id, levelId: Id | null) {
   s.selection.level = levelId ? { ceilingId, levelId } : null;
-  s.changed();
+  if (levelId) s.changed();
+  else setCeilingTab(s, 'add');
 }
 
 /** Jediný vybraný podhled a jeho otevřená úroveň; null = žádná otevřená není. */

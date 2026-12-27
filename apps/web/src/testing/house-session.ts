@@ -48,7 +48,11 @@ export function attachSection(s: Session, sectionId: Id, index = 1) {
   const v = new Viewport();
   const surface: SectionSurface = new SectionSurface(s, sectionId, v, () => paint());
   const controller = new Controller(s, surface);
-  const paint = sectionPainter({ canvas, s, v, surface, panning: () => controller.panning }, ctx, sectionId);
+  const paint = sectionPainter(
+    { canvas, s, v, index, surface, panning: () => controller.panning },
+    ctx,
+    sectionId,
+  );
   paint();
   const offs = [
     onHistoryStep(s, () => surface.modelChanged()),

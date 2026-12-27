@@ -3,6 +3,7 @@
 import {
   boxOf,
   boxPoints,
+  ceilingsOver,
   ringBox,
   type CeilingRing,
   findRoof,
@@ -20,6 +21,7 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
+import { stropOn } from '../../../session/ceiling-flags.ts';
 import { openEdge } from '../../../session/ceiling-edge.ts';
 import { openLevel, openLevelPage, ownLevelPage } from '../../../session/ceiling-level.ts';
 import type { Session } from '../../../session/session.ts';
@@ -122,10 +124,18 @@ export interface LevelPress {
 const drawn = (s: Session, ids: readonly Id[]) =>
   ids.some((id) => !s.model.ceilings[id] && !findSlab(s.model, id) && !findRoof(s.model, id));
 
+/** Pohled na strop: podhled je tu to hlavní, první klik do jeho plochy otevře rovnou úroveň nebo hranu (maketa). */
+function inStrop(s: Session, p: Vec2, own: Id | null): Id | null {
+  if (s.view.kind !== 'ceiling') return null;
+  const here = ceilingsOver(s.model, s.view, p);
+  return own && here.includes(own) ? own : (here[0] ?? null);
+}
+
 /** Stisk do plochy vybraného podhledu; null = patří něčemu jinému. */
 export function levelPress(s: Session, p: PointerInfo, under: () => readonly Id[]): LevelPress | null {
   if (p.button !== 0 || p.shift || s.screen.isolate) return null;
-  const id = s.selection.sole('ceilingIds');
+  const own = s.selection.sole('ceilingIds');
+  const id = stropOn() ? (inStrop(s, p.world, own) ?? own) : own;
   const solved = id ? solvedCeiling(s.model, id) : undefined;
   if (!id || !solved) return null;
   const levelId = levelAt(solved, p.world);
@@ -136,7 +146,11 @@ export function levelPress(s: Session, p: PointerInfo, under: () => readonly Id[
   const open = ownLevelPage(s)?.levelId === levelId;
   return {
     drag: open && levelId && ring ? new LevelMoveMode(s, solved, levelId, ring, p) : null,
-    click: () => (edge ? openEdge(s, edge) : openLevel(s, id, levelId)),
+    click: () => {
+      if (id !== own) s.selection.only('ceilingIds', [id]);
+      if (edge) openEdge(s, edge);
+      else openLevel(s, id, levelId);
+    },
   };
 }
 

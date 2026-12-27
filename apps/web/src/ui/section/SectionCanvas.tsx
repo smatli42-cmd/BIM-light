@@ -45,7 +45,11 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
   };
   const surface = new SectionSurface(s, sectionId, v, schedule);
   const controller = new Controller(s, surface);
-  const paint = sectionPainter({ canvas, s, v, surface, panning: () => controller.panning }, ctx, sectionId);
+  const paint = sectionPainter(
+    { canvas, s, v, index, surface, panning: () => controller.panning },
+    ctx,
+    sectionId,
+  );
   const resize = () => {
     const ratio = window.devicePixelRatio || 1;
     const { width, height } = canvas.getBoundingClientRect();

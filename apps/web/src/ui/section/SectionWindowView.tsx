@@ -1,6 +1,7 @@
 // Řez / pohled (fasáda) v pracovním okně místo půdorysu (pokyn uživatele 2026-11-27, jako 3D pohled):
 // kresba z modelu; výběr řezu a měřítko jsou v liště záložek přes celé okno (revize rozhraní R2).
 import type { Section } from '@bim-light/core';
+import { stackedFocus } from '../../session/ceiling-view.ts';
 import type { Session } from '../../session/session.ts';
 import { SectionCanvas, type SectionTrackerState } from './SectionCanvas.tsx';
 import { useState } from 'preact/hooks';
@@ -35,7 +36,9 @@ function SectionWorkspace(p: { s: Session; index: number; sec: Section; suffix: 
   return (
     <main class="workspace">
       <span class="view-label" data-testid={`section-label${suffix}`}>
-        {sec.kind === 'section' ? 'Řez' : 'Pohled'} · {sec.name} · 1:{sec.scale}
+        {stackedFocus(s, index, sec.id)
+          ? `${sec.name}, horní část`
+          : `${sec.kind === 'section' ? 'Řez' : 'Pohled'} · ${sec.name} · 1:${sec.scale}`}
       </span>
       <SectionCanvas s={s} sectionId={sec.id} index={index} onCard={setCard} onTracker={setTracker} />
       <TempFrame s={s} viewId={sec.id} temp={sec.temporary} />

@@ -19,7 +19,8 @@ import { handleKey } from '../keyboard.ts';
 const on = vi.hoisted(() => ({ edges: true }));
 vi.mock('../../flags.ts', async (load) => ({
   ...(await load<typeof import('../../flags.ts')>()),
-  flag: (name: string) => name !== 'podhledy-hrany' || on.edges,
+  // P5 (podhledy-strop) má vlastní testy, tady platí panel bez něj.
+  flag: (name: string) => name !== 'podhledy-strop' && (name !== 'podhledy-hrany' || on.edges),
 }));
 
 const P = 'navrh-podhledy P4';

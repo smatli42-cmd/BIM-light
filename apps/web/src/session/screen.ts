@@ -6,6 +6,9 @@ import type { Viewport } from '../canvas/viewport.ts';
 /** Okno pohledu: který pohled ukazuje a jeho výřez. */
 import type { ViewTab } from './tabs.ts';
 
+/** Podíl horního okna, když jsou okna pod sebou (maketa Dvě okna podhledu). */
+export const STACK_SPLIT = 0.55;
+
 export interface WindowState {
   viewId: Id;
   readonly viewport: Viewport;

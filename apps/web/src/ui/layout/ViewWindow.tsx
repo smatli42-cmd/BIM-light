@@ -36,6 +36,7 @@ function viewLabel(s: Session, v: View): string {
   const st = s.model.storeys[v.storeyId];
   if (!st) return '';
   if (v.kind === 'foundation') return `Půdorys základů · pod ${st.name}`;
+  if (v.kind === 'ceiling') return `Výkres podhledů ${st.name}`;
   const e = st.elevation;
   return `Půdorys · ${st.name} (${e > 0 ? '+' : e < 0 ? '−' : '±'}${Math.abs(e)})`;
 }

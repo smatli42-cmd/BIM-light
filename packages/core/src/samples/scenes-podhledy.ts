@@ -112,13 +112,19 @@ export const CEILINGS: Sample = {
   },
 };
 
-/** Obývací pokoj z makety se čtyřmi výškami, stolem a kuchyňskou linkou. */
-export function levels(c: SampleContext) {
-  const { living, north } = flat(c);
+/** Jídelní stůl a kuchyňská linka, vrátí rozměr stolu. */
+export function tableAndKitchen(c: SampleContext, north: Id) {
   const size = { width: 1800, depth: 900 };
   // Bod umístění je střed zadní hrany: deska stolu je přesně pod ostrůvkem.
   c.run('item.place', { storeyId: c.storeyId, template: 'table', point: vec(1900, 2750), params: size });
   c.run('assembly.createRow', { kind: 'kitchen', wallId: north, point: vec(1800, H), width: 3600 });
+  return size;
+}
+
+/** Obývací pokoj z makety se čtyřmi výškami, stolem a kuchyňskou linkou. */
+export function levels(c: SampleContext) {
+  const { living, north } = flat(c);
+  const size = tableAndKitchen(c, north);
   const [ceilingId = ''] = c.run('ceiling.create', { roomId: living, clearHeight: 2650 });
   const add = (p: Record<string, unknown>) => c.run('ceiling.addLevel', { ceilingId, ...p })[0] ?? '';
   const band = add({ kind: 'band', width: 500, clearHeight: 2500 });

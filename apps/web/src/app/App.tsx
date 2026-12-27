@@ -5,6 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { zoomTo } from '../interaction/keyboard.ts';
 import type { Controller } from '../interaction/controller.ts';
 import type { Session } from '../session/session.ts';
+import { isStacked } from '../session/windows.ts';
 import { onSwap, startApp, type Boot } from './boot.ts';
 import { CopyBanner } from '../ui/project/CopyBanner.tsx';
 import { IntegrityBanner } from '../ui/project/IntegrityBanner.tsx';
@@ -51,11 +52,12 @@ function Windows({ s, controller }: { s: Session; controller: Controller }) {
         </Guard>
       </div>
     );
+  const stacked = isStacked(s);
   return (
-    <div class="windows">
+    <div class={stacked ? 'windows stacked' : 'windows'}>
       {s.windows.map((_, i) => (
         <Fragment key={i}>
-          {i > 0 && <WindowSplitter />}
+          {i > 0 && <WindowSplitter stacked={stacked} />}
           <Guard name={`Okno pohledu ${i + 1}`}>
             <ViewWindow s={s} controller={controller} index={i} />
           </Guard>

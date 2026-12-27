@@ -24,6 +24,15 @@ export const WholePic = () => (
   </Pic>
 );
 
+/** Předloha Pás s LED: pás po obvodu a rozsvícený strop nad ním. */
+export const LedBandPic = () => (
+  <Pic>
+    <path class="t-c tn" d="M8 10H92L78 54H22Z" />
+    <path class="t-cs tn" d="M27 20H73L66 43H34Z" />
+    <path class="t-u" d="M34 25H66L62 39H38Z" />
+  </Pic>
+);
+
 /** Druhy úrovní; „outline“ je vlastní obrys kreslený po bodech. */
 export function LevelPic({ kind }: { kind: CeilingLevelKind | 'base' | 'outline' }) {
   if (kind === 'base') return <FlatPic />;

@@ -4,17 +4,21 @@ import {
   CEILING_EDGE_KINDS,
   CEILING_WALL_KINDS,
   EDGE_KINDS,
+  profiledRuns,
   type AnyEdgeKind,
+  type CeilingEdgeType,
   type CeilingSolved,
   type CeilingSummary,
   type EdgeRun,
 } from '@bim-light/core';
 import { openEdge, pickedRuns, plainEdge, setEdge, wholeType } from '../../session/ceiling-edge.ts';
+import { stropOn } from '../../session/ceiling-flags.ts';
 import type { EdgePick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
 import { Grid, Note, Section, Tabs, Tile } from '../cabinet-menu/parts.tsx';
 import { Light, Measures, OwnProfile } from './EdgeFields.tsx';
 import { EdgePic } from './edge-pics.tsx';
+import { EdgeSection } from './EdgeSection.tsx';
 import { HeadAct, metres, mm } from './fields.tsx';
 
 interface P {
@@ -106,6 +110,18 @@ function noteOf({ pick, sum }: P, runs: readonly EdgeRun[]): string {
   return `Stěna ${wallName(sum, pick)}, délka ${metres(lengthOf(runs))}. Když stěnu posunete, ${what} jde s ní.`;
 }
 
+/** Velký řez úsekem, který má tvar celé hranice. */
+function BigSection(p: {
+  s: Session;
+  solved: CeilingSolved;
+  runs: readonly EdgeRun[];
+  type: CeilingEdgeType;
+}) {
+  const all = profiledRuns(p.s.model, p.solved).filter((x) => p.runs.includes(x.run));
+  const shown = all.find((x) => x.run.type.id === p.type.id) ?? all[0];
+  return shown ? <EdgeSection p={shown} /> : null;
+}
+
 export function EdgePage(p: P) {
   const { s, solved, pick } = p;
   const runs = pickedRuns(s, solved, pick);
@@ -143,6 +159,7 @@ export function EdgePage(p: P) {
           value={type.kind}
           on={(k) => void setEdge(s, pick, k)}
         />
+        {stropOn() && <BigSection s={s} solved={solved} runs={runs} type={type} />}
         <Measures s={s} pick={pick} type={type} />
         <Section title="Platí pro">
           <Scope {...p} runs={runs} />

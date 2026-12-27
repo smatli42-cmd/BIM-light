@@ -24,6 +24,7 @@ import { createTool } from '../interaction/tools/index.ts';
 import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
+import { checkStack, fallbackView } from './windows.ts';
 import { oneStep, redoStep, restartTool, undoStep } from './history.ts';
 import { editLocked } from './edit-lock.ts';
 import { Selection } from './selection.ts';
@@ -128,10 +129,10 @@ export class Session {
     applyUiSize(this.uiSize);
     this.editor.subscribe(() => {
       // Pohled mohl zmizet (Undo nového pohledu): přepne se na první existující.
-      for (const w of this.windows)
-        if (!this.model.views[w.viewId]) w.viewId = Object.keys(this.model.views)[0] as Id;
+      for (const w of this.windows) if (!this.model.views[w.viewId]) w.viewId = fallbackView(this, w);
       keepNewTypes(this);
       this.selection.prune(this.model);
+      checkStack(this);
       this.changed();
     });
   }

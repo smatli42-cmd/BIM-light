@@ -11,7 +11,10 @@ import { assemblyTabLabel } from '../../session/assembly-editor.ts';
 import { templateTabLabel } from '../../session/template-editor.ts';
 
 export function tabIcon(s: Session, t: ViewTab): IconName {
-  if (t.kind === 'plan') return s.model.views[t.id]?.kind === 'foundation' ? 'footing' : 'plan';
+  if (t.kind === 'plan') {
+    const kind = s.model.views[t.id]?.kind;
+    return kind === 'foundation' ? 'footing' : kind === 'ceiling' ? 'ceiling' : 'plan';
+  }
   if (t.kind === 'site') return 'site';
   if (t.kind === 'schedule') return 'table';
   if (t.kind === '3d') return 'cube';

@@ -11,6 +11,7 @@ import {
   type CeilingTypeOption,
   type Id,
 } from '@bim-light/core';
+import { leaveEmptyView } from './ceiling-view.ts';
 import type { Session } from './session.ts';
 
 export type CeilingPlace = 'room' | 'own';
@@ -93,6 +94,7 @@ export function showCeiling(s: Session, id: Id) {
 
 export function deleteCeilings(s: Session, ceilingIds: readonly Id[]) {
   if (!s.run('ceiling.delete', { ceilingIds }).ok) return;
+  leaveEmptyView(s);
   const one = ceilingIds.length === 1;
   s.toast(one ? 'Podhled je smazaný. Zpět ho vrátí.' : 'Podhledy jsou smazané. Zpět je vrátí.');
 }

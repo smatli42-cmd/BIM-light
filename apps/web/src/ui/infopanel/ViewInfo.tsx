@@ -44,6 +44,7 @@ function ViewHead({ s, kind }: { s: Session; kind: Kind }) {
   }
   if (v.kind === 'foundation')
     return <InfoHead icon="footing" title="Půdorys základů" sub={`pod ${storey}`} />;
+  if (v.kind === 'ceiling') return <InfoHead icon="ceiling" title="Pohled na strop" sub={storey} />;
   if (!v.saved) return <InfoHead icon="plan" title={`Půdorys ${storey}`} sub="nic nevybráno" />;
   const back = () => (activate(s, s.active), openStorey(s, v.storeyId));
   return (
@@ -158,7 +159,7 @@ function ViewGroup({ s, kind }: { s: Session; kind: Kind }) {
       <SetRow s={s} kind={kind} />
       {kind === '3d' && <Storeys3dRow s={s} />}
       <ScaleRow s={s} kind={kind} />
-      {kind === 'plan' && s.view.kind !== 'foundation' && <CutRow s={s} />}
+      {kind === 'plan' && s.view.kind !== 'foundation' && s.view.kind !== 'ceiling' && <CutRow s={s} />}
       <PhaseRow s={s} />
       {canSave && (
         <Button
@@ -178,6 +179,7 @@ export function ViewInfo({ s }: { s: Session }) {
   const sec = t.kind === 'section' ? windowSection(s, s.active) : null;
   // V půdorysu základů jiné prvky nejsou: filtr výběru a hromadné popisky stěn tam nemají co dělat.
   const foundation = t.kind === 'plan' && s.view.kind === 'foundation';
+  const ceiling = t.kind === 'plan' && s.view.kind === 'ceiling';
   return (
     <>
       <ViewHead s={s} kind={t.kind} />
@@ -190,7 +192,7 @@ export function ViewInfo({ s }: { s: Session }) {
         {foundation && <FootingLabelGroup s={s} />}
         <LayersGroup s={s} kind={t.kind} />
         {!foundation && <PickGroup s={s} />}
-        {t.kind !== '3d' && !foundation && <LabelGroup s={s} />}
+        {t.kind !== '3d' && !foundation && !ceiling && <LabelGroup s={s} />}
         <CheckGroup s={s} />
         {foundation && <RulesGroup s={s} />}
       </Groups>

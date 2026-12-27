@@ -2,6 +2,7 @@
 // zkoušení při výběru; vyčleněno ze slab-modes.ts (velikost souboru, základ 33).
 import {
   ceilingEdgesAt,
+  ceilingsOver,
   footingsAt,
   furnitureUnder,
   railingsAt,
@@ -39,6 +40,9 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   // Podhled nemá v půdorysu plochu: chytá se za čáry, které kreslí (okraj, rub kaslíku, LED), i nad nábytkem.
   const ceiling = ceilingEdgesAt(s.model, s.view, p.world, s.viewport.px(4))[0];
   if (ceiling) return { kind: 'ceiling', id: ceiling };
+  // V pohledu na strop má podhled i viditelnou plochu.
+  const board = s.view.kind === 'ceiling' ? ceilingsOver(s.model, s.view, p.world)[0] : undefined;
+  if (board) return { kind: 'ceiling', id: board };
   // Nábytek a předměty stojí na desce – zkouší se před ní; co leží nahoře (umyvadlo v desce), má přednost.
   const piece = furnitureUnder(s.model, s.view, p.world, s.viewport.px(3))[0];
   if (piece) return piece;
