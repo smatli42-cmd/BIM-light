@@ -10,7 +10,6 @@ import {
   addShared,
   asmToolHint,
   asmToolOf,
-  setAsmTool,
   setSpanByPieces,
   stopAsmTool,
 } from '../../../session/assembly-tool.ts';
