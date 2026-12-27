@@ -18,6 +18,7 @@ import './styles/floating.css';
 import './styles/infobox-content.css';
 import './styles/appearance.css';
 import './styles/views-list.css';
+import './styles/content-list.css';
 import './styles/find-bar.css';
 import './styles/bottom-bar.css';
 import './styles/palette.css';

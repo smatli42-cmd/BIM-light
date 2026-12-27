@@ -59,6 +59,7 @@ textarea {
       .cr-back,
       [class^='tpl-'],
       [class^='lc-'],
+      [class^='cl-'],
       [class^='fp-'],
       [class^='bmp-']
     )
@@ -93,7 +94,17 @@ textarea {
 }
 .panel
   button:where(
-    :not(.btn, .btn-link, .menu-item, .cp-b, [class^='tpl-'], [class^='lc-'], [class^='fp-'], [class^='bmp-'])
+    :not(
+      .btn,
+      .btn-link,
+      .menu-item,
+      .cp-b,
+      [class^='tpl-'],
+      [class^='lc-'],
+      [class^='cl-'],
+      [class^='fp-'],
+      [class^='bmp-']
+    )
   ):hover:not(:disabled):not(.active):not([aria-pressed='true']),
 .appbar
   button:not(.icon-btn):where(:not(.btn, .btn-link, .menu-item)):hover:not(.active):not(

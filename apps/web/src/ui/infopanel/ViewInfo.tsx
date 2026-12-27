@@ -18,6 +18,7 @@ import { FootingDetailGroup, FootingLabelGroup } from '../footing/DrawingGroups.
 import { RulesGroup } from '../footing/RulesGroup.tsx';
 import { TerrainDrawingGroups } from '../terrain/TerrainDrawing.tsx';
 import { Group, Groups, InfoHead, Row } from './parts.tsx';
+import { SavedViewGroups } from './saved-view.tsx';
 import { CheckGroup } from './check-group.tsx';
 import { LabelGroup, LayersGroup, PickGroup } from './view-groups.tsx';
 
@@ -182,6 +183,7 @@ export function ViewInfo({ s }: { s: Session }) {
       <ViewHead s={s} kind={t.kind} />
       <Groups>
         <ViewGroup s={s} kind={t.kind} />
+        {t.kind === 'plan' && <SavedViewGroups s={s} v={s.view} />}
         {t.kind === '3d' && <FoundationGroup s={s} />}
         {sec && <FootingDetailGroup s={s} sectionId={sec.id} />}
         {sec && <TerrainDrawingGroups s={s} sec={sec} />}

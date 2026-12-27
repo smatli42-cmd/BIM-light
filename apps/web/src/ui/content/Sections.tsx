@@ -79,7 +79,7 @@ function Item(p: { s: Session; sec: Section }) {
 }
 
 /** Obnoví automatické pohledy (smazané vrátí, posunuté odemkne): příkaz elevation.create. */
-function restoreElevations(s: Session) {
+export function restoreElevations(s: Session) {
   if (s.run('elevation.create', {}).ok) s.toast('Pohledy 1–4 obnoveny podle obrysu budovy.');
 }
 

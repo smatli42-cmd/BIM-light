@@ -29,6 +29,9 @@
   --danger-soft: #fdeceb;
   --ok: #2e7d32;
   --warn: #c25e00;
+  /* Varování jako malé písmo (kontrast) a zvýrazněné hledané slovo – seznamy Obsahu. */
+  --warn-text: #a84f00;
+  --mark: #ffe59a;
   --link-both: #8e44ad;
   --border: var(--line-strong);
   --aux: #2b8cff;
@@ -161,6 +164,8 @@
   --danger-soft: #3a1d20;
   --ok: #66bb6a;
   --warn: #f0a040;
+  --warn-text: #f0a040;
+  --mark: #5c4300;
   --link-both: #b77fd6;
   --border: var(--line-strong);
   --aux: #4aa3ff;

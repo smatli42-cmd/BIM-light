@@ -2,6 +2,7 @@
 // pohled, nebo tovární hodnoty podrobností. Hlavička sloupce stylu ukazuje, z čeho se styl skládá (předloha
 // podrobnosti, měřítko, kombinace vrstev, výchozí fáze); styly v pořadí přepínače sad. Nabídku stylu
 // (vlastnosti a správa) otevře název sloupce (SP1, StyleOptions.tsx a StyleManage.tsx).
+import { unlockPlace } from '../infopanel/saved-view.tsx';
 import {
   DETAIL_NAMES,
   orderedStyles,
@@ -77,7 +78,7 @@ export function viewColumn(model: Model, view: TableView): Column {
     id: 'view',
     name: 'Tento pohled',
     hint: locked
-      ? `${view.name} je zamčený na styl ${style.name} – odemkněte ho (Obsah › Pohledy), nebo upravte styl`
+      ? `${view.name} je zamčený na styl ${style.name} – odemkněte ho (${unlockPlace()}), nebo upravte styl`
       : `${view.name} · styl ${style.name} + místní úprava`,
     info: [view.name, `styl ${style.name}`, ...(locked ? ['🔒 přesně podle stylu'] : [])],
     target: { kind: 'view', viewId: view.id, styleId: style.id, plan: !!model.views[view.id] },

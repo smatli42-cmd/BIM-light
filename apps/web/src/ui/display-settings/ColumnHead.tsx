@@ -2,6 +2,7 @@
 // skládá (předloha podrobnosti, měřítko, kombinace vrstev), u pohledu „upraveno oproti stylu“ s počtem,
 // ↺ = obnovit skupinu a ⋯ = nabídka sloupce (`columnActions`, actions.ts). U stylu otevře název „Projekt ▾“
 // nabídku stylu jako sady: vlastnosti a správa stylu (návrh šablon a pohledů 2.3, SP1).
+import { unlockPlace } from '../infopanel/saved-view.tsx';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { columnActions, resetGroup, type ColumnAction } from './actions.ts';
@@ -50,7 +51,7 @@ function Changes({ col }: { col: Column }) {
       class="ds-changed"
       data-testid="ds-view-changed"
       title={
-        c.other ? 'Výčet úprav a jejich vrácení: Obsah › Pohledy (vrstvy, podrobnost, pravidla…)' : undefined
+        c.other ? `Výčet úprav a jejich vrácení: ${unlockPlace()} (vrstvy, podrobnost, pravidla…)` : undefined
       }
     >
       ● upraveno oproti stylu{n}

@@ -1,0 +1,108 @@
+// Nad seznamem lišta s filtry a formulářem nového půdorysu, v seznamu hlášky prázdného hledání (maketa lista(),
+// filtry(), prazdno(), jinde()).
+import { useState } from 'preact/hooks';
+import { Icon } from '../icons/Icon.tsx';
+import { NewView } from '../ViewControls.tsx';
+import { BarButton, CollapseAll, filterEntries, FilterChips, newEntries, SearchBox } from './Bar.tsx';
+import type { PanelProps } from './ListPanel.tsx';
+import type { ListCtx } from './list-ctx.ts';
+import { anyOpen, setOpen, type ListTab } from './list-state.ts';
+import type { MenuEntry } from './menu.tsx';
+import { allKeys } from './types.ts';
+import type { Lists } from './use-lists.ts';
+import type { PickState } from './use-picking.ts';
+import type { ViewFilter } from './view-items.ts';
+
+export function Nothing({ p, total }: { p: PanelProps; total: number }) {
+  if (p.query.trim())
+    return (
+      <p class="cl-none">
+        Nic takového tu není.{' '}
+        <button class="btn btn-sm" data-testid="cl-none-clear" onClick={() => p.setQuery('')}>
+          Zrušit hledání
+        </button>
+      </p>
+    );
+  if (total) return <p class="cl-none">Tomuto filtru nic neodpovídá.</p>;
+  return <p class="cl-none">Zatím žádný pohled. Založí ho + nahoře nebo nabídka ⋯ u řádku v Projektu.</p>;
+}
+
+/** „V záložce Pohledy ještě 4“: hledání platí i po přepnutí. */
+export function Elsewhere({ p, n }: { p: PanelProps; n: number }) {
+  if (!n) return null;
+  const other: ListTab = p.tab === 'project' ? 'views' : 'project';
+  return (
+    <button class="cl-elsewhere" data-testid="cl-elsewhere" onClick={() => p.setTab(other)}>
+      V záložce {other === 'views' ? 'Pohledy' : 'Projekt'} ještě {n}
+      <Icon name="chevron-right" size={14} />
+    </button>
+  );
+}
+
+interface TopProps {
+  p: PanelProps;
+  l: Lists;
+  c: ListCtx;
+  filter: ViewFilter;
+  setFilter: (f: ViewFilter) => void;
+  pick: PickState;
+  toTop: () => void;
+}
+
+export function ListTop({ p, l, c, filter, setFilter, pick, toTop }: TopProps) {
+  const { s, tab } = p;
+  const [blank, setBlank] = useState(false);
+  const views = tab === 'views';
+  const open = anyOpen(s, l.scope, l.whole[tab], l.defaults);
+  const collapse = () => {
+    setOpen(s, l.scope, allKeys(l.whole[tab]), !open);
+    if (open) toTop();
+  };
+  const pickMode = () => (pick.picking ? pick.end() : pick.start());
+  const menu = (anchor: HTMLElement, label: string, items: readonly MenuEntry[]) =>
+    c.openMenu(anchor, label, () => items);
+  const divide = 'Dělit a filtrovat';
+  return (
+    <div class="cl-top">
+      <div class="cl-bar">
+        <SearchBox query={p.query} onQuery={(q) => (p.setQuery(q), toTop())} />
+        {views && (
+          <BarButton
+            {...{ icon: 'filter', label: divide, testid: 'cl-filter', menu: true }}
+            dot={filter.free || filter.set !== null}
+            onClick={(at) =>
+              menu(
+                at,
+                divide,
+                filterEntries(s, { filter, setFilter, open, collapse, pick: () => pick.start() }),
+              )
+            }
+          />
+        )}
+        <CollapseAll open={open} disabled={p.query.trim() !== ''} onClick={collapse} />
+        {views && (
+          <BarButton
+            {...{ icon: 'select-rows', label: 'Vybrat víc řádků', text: 'Vybrat', testid: 'cl-pick-mode' }}
+            class="cl-pick"
+            pressed={pick.picking !== null}
+            onClick={pickMode}
+          />
+        )}
+        {views && (
+          <BarButton
+            {...{ icon: 'plus', label: 'Nový pohled', testid: 'view-new', menu: true }}
+            onClick={(at) =>
+              menu(
+                at,
+                'Nový pohled',
+                newEntries(s, () => setBlank(true)),
+              )
+            }
+          />
+        )}
+      </div>
+      {views && <FilterChips s={s} filter={filter} setFilter={setFilter} />}
+      {views && blank && <NewView s={s} onDone={() => setBlank(false)} />}
+    </div>
+  );
+}

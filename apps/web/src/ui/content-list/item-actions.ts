@@ -1,0 +1,120 @@
+// Co umí řádek v seznamech Obsahu (navrh-obsah 2.6): otevřít, přejmenovat, duplikovat, smazat a odebrat z Pohledů.
+// Každý druh stejným příkazem z registru jako dnešní Obsah a AI; otevření je stav okna.
+import { instancesOf, type Id } from '@bim-light/core';
+import {
+  openRoomElevation,
+  openSchedule,
+  openSection,
+  openSheet,
+  windowSheet,
+} from '../../session/section-windows.ts';
+import type { Session } from '../../session/session.ts';
+import { openStorey } from '../../session/sets.ts';
+import {
+  deleteView,
+  duplicateRoomElevation,
+  duplicateSection,
+  duplicateView,
+} from '../../session/view-actions.ts';
+import { openInActive } from '../../session/windows.ts';
+import { open3DView } from '../../view3d/state.ts';
+import { selectGroupType } from '../content/Groups.tsx';
+import { tabLabel } from '../layout/WindowTabs.tsx';
+import type { PlaceSource } from '../sheet/organizer-actions.ts';
+import { renameSource } from '../sheet/rename.ts';
+import { renameStorey } from '../storeys/storey-actions.ts';
+import type { ItemKind, ListItem } from './types.ts';
+
+const OPEN: Readonly<Record<ItemKind, (s: Session, id: Id) => void>> = {
+  storey: openStorey,
+  section: openSection,
+  roomElevation: openRoomElevation,
+  view3d: open3DView,
+  schedule: openSchedule,
+  view: openInActive,
+  groupType: selectGroupType,
+};
+
+export const openRow = (s: Session, x: ListItem) => OPEN[x.kind](s, x.id);
+
+/** Zdroj kresby pro Pohledy a výkres; skupina prvků pohled není. */
+export const sourceOf = (x: ListItem): PlaceSource | null =>
+  x.kind === 'groupType' ? null : { kind: x.kind, id: x.id };
+
+export function renameRow(s: Session, x: ListItem, name: string) {
+  if (x.kind === 'storey') return renameStorey(s, x.id, name);
+  if (x.kind === 'groupType') {
+    const first = instancesOf(s.model, x.id)[0];
+    if (first) s.run('group.rename', { groupId: first.id, name });
+    return;
+  }
+  const source = sourceOf(x);
+  if (source) renameSource(s, source, name);
+}
+
+const DUPLICATE: Partial<Record<ItemKind, (s: Session, id: Id) => unknown>> = {
+  section: duplicateSection,
+  roomElevation: duplicateRoomElevation,
+  view: duplicateView,
+};
+export const canDuplicate = (x: ListItem): boolean => x.kind in DUPLICATE;
+
+/** Kopie se otevře. Kopie řezu nebo výkresu z Pohledů do nich zase patří (jeden krok Zpět). */
+export function duplicateRow(s: Session, x: ListItem, fromViews: boolean) {
+  const source = sourceOf(x);
+  if (!fromViews || x.kind === 'view' || !source) return void DUPLICATE[x.kind]?.(s, x.id);
+  const r = s.run('organizer.addView', { source, copy: true });
+  if (r.ok && r.created[0]) OPEN[x.kind](s, r.created[0]);
+}
+
+const DELETE: Partial<Record<ItemKind, (s: Session, id: Id) => unknown>> = {
+  section: (s, sectionId) => s.run('section.delete', { sectionId }),
+  roomElevation: (s, roomElevationId) => s.run('roomElevation.delete', { roomElevationId }),
+  view3d: (s, viewId) => s.run('view3d.delete', { viewId }),
+  schedule: (s, scheduleId) => s.run('schedule.delete', { scheduleId }),
+  view: (s, viewId) => deleteView(s, viewId),
+};
+export const canRemove = (x: ListItem): boolean => x.kind in DELETE;
+
+/** V Pohledech řez, výkres místnosti a 3D jen odebere (v Projektu i na výkresech zůstane), jinak smaže. */
+export function removeRow(s: Session, x: ListItem, fromViews: boolean) {
+  if (fromViews && x.kind !== 'view') removeFromViews(s, sourceOf(x));
+  else DELETE[x.kind]?.(s, x.id);
+}
+
+export function removeFromViews(s: Session, source: PlaceSource | null) {
+  if (source && s.run('organizer.removeView', { source }).ok)
+    s.toast('Odebráno z Pohledů. V Projektu i na výkresech zůstává.');
+}
+
+export function addToViews(s: Session, source: PlaceSource, name: string) {
+  if (s.run('organizer.addView', { source }).ok) s.toast(`Zařazeno do Pohledů: ${name}.`);
+}
+
+/** Umístí pohled na výkres (bez `sheetId` na nový); z Projektu ho nejdřív zařadí do Pohledů. Jeden krok Zpět. */
+export function placeRow(s: Session, x: ListItem, sheetId?: Id) {
+  const source = sourceOf(x);
+  if (!source) return;
+  const mark = s.editor.mark();
+  const add = x.inViews === false;
+  if (add && !s.run('organizer.addView', { source }).ok) return;
+  const r = s.run('sheet.place', { source, ...(sheetId && { sheetId }) });
+  // Bez zápisu není co vracet a Znovu zůstane.
+  if (!r.ok) return add ? s.editor.rollback(mark) : undefined;
+  s.editor.squash(mark, 'Umístit na výkres');
+  tellPlaced(s, sheetId ?? r.created[0]);
+}
+
+/** Všechny pohledy kusu na výkres (bez `sheetId` na nový). */
+export function placePiece(s: Session, drawingId: Id, sheetId?: Id) {
+  const r = s.run('pieceDrawing.place', { drawingId, ...(sheetId && { sheetId }) });
+  if (r.ok) tellPlaced(s, sheetId ?? r.created[0]);
+}
+
+/** Řekne, kam pohled přišel; výkres se otevře až na přání, aby se dalo umisťovat dál. */
+function tellPlaced(s: Session, sheetId: Id | undefined) {
+  if (!sheetId || !s.model.sheets[sheetId]) return;
+  const name = tabLabel(s, { kind: 'sheet', id: sheetId });
+  if (windowSheet(s, s.active)?.id === sheetId) s.toast(`Na výkresu ${name}.`);
+  else s.toast(`Na výkresu ${name}.`, 'ok', { label: 'Otevřít výkres', run: () => openSheet(s, sheetId) });
+}

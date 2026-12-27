@@ -132,6 +132,11 @@ export const LUCIDE_ICONS = {
   close: ['M18 6 6 18', 'm6 6 12 12'],
   'chevron-down': ['m6 9 6 6 6-6'],
   'chevron-right': ['m9 18 6-6-6-6'],
+  // Seznamy Obsahu (chevrons-down-up, chevrons-up-down, plus, ellipsis)
+  'collapse-all': ['m7 20 5-5 5 5', 'm7 4 5 5 5-5'],
+  'expand-all': ['m7 15 5 5 5-5', 'm7 9 5-5 5 5'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  more: ['c:5,12,1', 'c:12,12,1', 'c:19,12,1'],
   info: ['c:12,12,10', 'M12 16v-4', 'M12 8h.01'],
   lock: ['r:3,11,18,11,2', 'M7 11V7a5 5 0 0 1 10 0v4'],
   'lock-open': ['r:3,11,18,11,2', 'M7 11V7a5 5 0 0 1 9.9-1'],

@@ -6,6 +6,8 @@ export function RenameInput(p: {
   value: string;
   testid: string;
   onCommit: (name: string) => void;
+  /** Co udělá vymazaný název; bez toho se nezmění nic. */
+  onEmpty?: (() => void) | undefined;
   done: () => void;
 }) {
   // Esc zavře pole bez změny; blur při zavření pak už nic nezapíše.
@@ -16,7 +18,8 @@ export function RenameInput(p: {
   };
   const commit = (name: string) => {
     if (closed.current) return;
-    if (name.trim() && name.trim() !== p.value) p.onCommit(name.trim());
+    if (!name.trim()) p.onEmpty?.();
+    else if (name.trim() !== p.value) p.onCommit(name.trim());
     close();
   };
   return (

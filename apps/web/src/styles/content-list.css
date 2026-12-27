@@ -1,0 +1,533 @@
+/* Obsah: seznamy Projekt a Pohledy podle schválené makety (docs/navrh-obsah/style.css, varianta A; přepínač
+   obsah-seznam). Rozměry jsou z makety, barvy a písmo z theme.css. Tlačítka mají třídy cl-…, obecná pravidla
+   .panel button je proto vynechávají (controls.css). */
+.content.cl-panel {
+  display: flex;
+  flex-direction: column;
+  /* Seznam s čísly výkresů potřebuje i v menším okně 520 px (maketa); výkresu zbydou dvě třetiny. */
+  width: min(var(--content-w, 30rem), 36vw);
+  padding: 0.6rem 0 0;
+  overflow: hidden;
+}
+.cl-panel > .content-head {
+  margin: 0;
+  padding: 0 0.6rem 0 1.2rem;
+}
+.cl-panel > .content-head .icon-btn {
+  height: 2.8rem;
+  min-height: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.cl {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cl .content-tabs {
+  flex: none;
+  flex-wrap: nowrap;
+  margin: 0 1.2rem;
+  container-type: inline-size;
+}
+.panel .cl .content-tabs button {
+  height: 3rem;
+  min-height: 0;
+  padding: 0 0.3rem;
+}
+.panel .cl .content-tabs button[aria-selected='true'] {
+  color: var(--heading);
+}
+@container (max-width: 245px) {
+  .panel .cl .content-tabs button {
+    font-size: var(--fs-sm);
+  }
+}
+.cl-plain {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.8rem 1.2rem 1.2rem;
+}
+.cl-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.cl :is(button, input) {
+  font: inherit;
+  color: inherit;
+}
+.cl [class^='cl-']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Lišta */
+.cl-top {
+  flex: none;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem 1.2rem 0.4rem;
+}
+.cl-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.panel .cl .cl-search {
+  flex: 1 1 6rem;
+  flex-direction: row;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 3.2rem;
+  padding: 0 0.3rem 0 0.8rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r);
+  background: var(--field);
+  color: var(--muted);
+}
+.panel .cl .cl-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.panel .cl .cl-search input:not([type='checkbox']) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: 0;
+  color: var(--ink);
+}
+.cl :is(.cl-clear, .cl-btn, .cl-more, .cl-check, .cl-toggle, .cl-open, .cl-foot, .cl-elsewhere) {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.cl .cl-clear {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+}
+.cl .cl-btn {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 2.8rem;
+  height: 3.2rem;
+  border-radius: var(--r-sm);
+}
+.cl .cl-btn > span {
+  display: none;
+}
+.cl .cl-btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+.cl .cl-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cl .cl-btn[aria-pressed='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cl-dot {
+  position: absolute;
+  right: 0.2rem;
+  top: 0.3rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cl .cl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.6rem;
+  padding: 0.1rem 0.8rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+@container (min-width: 310px) {
+  .cl-list.project .cl-btn.cl-collapse {
+    padding: 0 0.6rem;
+  }
+  .cl-list.project .cl-btn.cl-collapse > span {
+    display: inline;
+  }
+}
+@container (max-width: 269px) {
+  .cl .cl-list.views .cl-btn:is(.cl-pick, .cl-collapse) {
+    display: none;
+  }
+}
+@container (min-width: 400px) {
+  .cl .cl-btn {
+    padding: 0 0.7rem;
+  }
+  .cl .cl-btn > span {
+    display: inline;
+  }
+}
+
+/* Skupina */
+.panel section.cl-group {
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+.cl-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 0 0.2rem 1rem 0.8rem;
+}
+.cl-head {
+  display: flex;
+  align-items: center;
+  padding-left: calc(var(--cl-depth, 0) * 1.4rem);
+}
+.cl-group:not(.sub) > .cl-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+.cl .cl-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.8rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.2rem;
+  border-radius: var(--r-sm);
+}
+.cl :is(.cl-toggle, .cl-open, .cl-foot, button.cl-more, .cl-check):hover {
+  background: var(--hover);
+}
+.cl-toggle > .icon:first-child {
+  color: var(--muted);
+}
+.cl-toggle[aria-expanded='true'] > .icon:first-child {
+  transform: rotate(90deg);
+}
+.cl-toggle .icon,
+.cl-open .icon {
+  flex: none;
+}
+.cl-group:not(.sub) > .cl-head .cl-name {
+  font-weight: 600;
+  color: var(--heading);
+}
+.cl-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cl-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cl-suffix {
+  color: var(--muted);
+}
+.cl-count {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.cl-here {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.cl-here::before {
+  content: '';
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cl-rows {
+  padding-bottom: 0.4rem;
+}
+.cl-group.sub > .cl-rows {
+  padding-bottom: 0.2rem;
+}
+.cl-subhead {
+  padding: 0.4rem 0 0.1rem 2rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Řádek */
+.cl-row {
+  display: flex;
+  align-items: center;
+  padding-left: calc(var(--cl-depth, 0) * 1.4rem);
+}
+.cl .cl-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.6rem;
+  border-radius: var(--r-sm);
+}
+.cl-open > .cl-name {
+  flex: 1;
+}
+.cl-mark {
+  flex: none;
+  min-width: 0.9rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.cl-meta {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+}
+.cl .cl-row.on > .cl-open {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 600;
+}
+.cl .cl-row.picked > .cl-open {
+  background: var(--accent-soft);
+}
+.cl-row.on .cl-meta {
+  color: var(--ink);
+  font-weight: 400;
+}
+.cl-sheet,
+.cl-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.cl-sheet {
+  color: var(--ink);
+}
+.cl-sheet.free {
+  color: var(--warn-text);
+  white-space: nowrap;
+}
+.cl-changed {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.cl .cl-more {
+  flex: none;
+  width: 2.8rem;
+  min-height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+}
+.cl button.cl-more:hover {
+  color: var(--ink);
+}
+.cl .cl-check {
+  flex: none;
+  width: 2.4rem;
+  min-height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+}
+.cl .cl-check:is([aria-checked='true'], [aria-checked='mixed']) {
+  color: var(--accent);
+}
+.cl-list mark {
+  background: var(--mark);
+  color: inherit;
+  border-radius: var(--r-xs);
+}
+.panel .cl .cl-row .content-rename:not([type='checkbox']) {
+  flex: 1;
+  height: 2.8rem;
+  min-height: 0;
+  padding: 0 0.6rem;
+  border-color: var(--accent);
+  border-radius: var(--r-sm);
+}
+/* Pohledy: údaje ve sloupci vpravo, v úzkém panelu pod názvem přes celou šířku. */
+.cl-list.views .cl-open > .cl-meta {
+  width: 8.4rem;
+  align-items: flex-start;
+}
+@container (max-width: 399px) {
+  .cl .cl-list.views .cl-open {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .cl-list.views .cl-open > .cl-name {
+    flex: 1 1 calc(100% - 2.4rem);
+  }
+  .cl-list.views .cl-open > .cl-meta {
+    flex-flow: row wrap;
+    gap: 0 1rem;
+    width: 100%;
+    margin-top: -0.1rem;
+    padding-left: 2.2rem;
+  }
+}
+.cl-none {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  color: var(--muted);
+}
+.cl .cl-elsewhere {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.6rem;
+  margin: 0.8rem 0.6rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Patička */
+.cl .cl-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.3rem 1.2rem;
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.cl-foot > .icon {
+  flex: none;
+}
+.cl-foot > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cl-foot b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.cl-bulk {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 0.4rem 0.6rem 0.7rem 1.2rem;
+  border-top: 2px solid var(--accent);
+  background: var(--surface-2);
+}
+.cl-bulk-count {
+  font-weight: 600;
+}
+.cl-bulk > .view-bulk {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Kolik je vybráno, píše už patička. */
+.cl-bulk > .view-bulk > .muted {
+  display: none;
+}
+
+/* Nabídka */
+.cl-menu {
+  position: fixed;
+  z-index: 30;
+  min-width: 19rem;
+  max-width: min(34rem, calc(100vw - 16px));
+  overflow-y: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.cl .cl-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+  min-height: 2.8rem;
+  padding: 0.2rem 0.9rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.cl .cl-menu-item:is(:hover, :focus) {
+  background: var(--hover);
+}
+.cl .cl-menu-item[aria-checked='true'] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.cl-menu-item[aria-checked='true']::after {
+  content: '✓';
+}
+.cl .cl-menu-item.danger {
+  color: var(--danger);
+}
+.cl-menu-item kbd {
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.cl-menu-head {
+  padding: 0.6rem 0.9rem 0.2rem;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.cl-menu-line {
+  margin: 0.3rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}

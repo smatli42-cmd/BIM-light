@@ -9,6 +9,8 @@ import { Guard } from '../guard/Guard.tsx';
 import { HelpPanel } from '../help/HelpPanel.tsx';
 import type { Session } from '../../session/session.ts';
 import { Contents } from '../content/Contents.tsx';
+import { ContentLists } from '../content-list/ContentLists.tsx';
+import { flag } from '../../flags.ts';
 import { HatchLibrary } from '../HatchLibrary.tsx';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -73,7 +75,10 @@ export function ContentPanel({ s }: { s: Session }) {
     <>
       {open && <Splitter panel="content" dir={-1} />}
       {open && (
-        <aside class="content panel" data-testid="panel">
+        <aside
+          class={open === 'contents' && flag('obsah-seznam') ? 'content panel cl-panel' : 'content panel'}
+          data-testid="panel"
+        >
           <div class="content-head">
             <h2 class="content-title">{title}</h2>
             <IconButton icon="close" label="Skrýt panel" testid="panel-close" onClick={() => setOpen(null)} />
@@ -108,7 +113,7 @@ export function ContentPanel({ s }: { s: Session }) {
 function SectionBody({ s, open }: { s: Session; open: Section }) {
   return (
     <>
-      {open === 'contents' && <Contents s={s} />}
+      {open === 'contents' && (flag('obsah-seznam') ? <ContentLists s={s} /> : <Contents s={s} />)}
       {open === 'info' && (
         <Guard name="Informace o projektu">
           <ProjectInfoPanel s={s} />

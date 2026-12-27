@@ -7,6 +7,7 @@
 // (roomElevation.setLayerState) v pracovním okně (H1c, připomínka 13. 12.); jinak aktivní půdorys
 // (view.setLayerState). Režim „upravit kombinaci“ (✎ u stylu v okně Nastavení zobrazení, SP1) píše do
 // kombinace vrstev stylu (layerCombination.setStates).
+import { unlockPlace } from './infopanel/saved-view.tsx';
 import {
   comboLayerState,
   isViewModified,
@@ -145,7 +146,7 @@ function ComboHead({ s, name, styleName }: { s: Session; name: string; styleName
 /** Proč vrstvy nejdou měnit. */
 const LockedNote = ({ style }: { style: string }) => (
   <p class="muted" data-testid="layers-locked">
-    🔒 Pohled je zamčený na styl {style} – odemkněte ho (Obsah › Pohledy), nebo upravte styl.
+    🔒 Pohled je zamčený na styl {style} – odemkněte ho ({unlockPlace()}), nebo upravte styl.
   </p>
 );
 

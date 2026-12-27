@@ -4,6 +4,7 @@
 // BIM ikony níže jsou nakreslené pro tento projekt; zařazení a použití je v katalogu (catalog.ts).
 import { CABINET_ICONS } from './paths-cabinet.ts';
 import { CAD_ICONS } from './paths-cad.ts';
+import { CONTENTS_ICONS } from './paths-contents.ts';
 import { OSNAP_ICONS } from './paths-osnap.ts';
 import { TEMPLATE_ICONS } from './paths-template.ts';
 import { TERRAIN_ICONS } from './paths-terrain.ts';
@@ -290,6 +291,7 @@ export const ICONS = {
   ...OWN_ICONS,
   ...CABINET_ICONS,
   ...CAD_ICONS,
+  ...CONTENTS_ICONS,
   ...OSNAP_ICONS,
   ...TEMPLATE_ICONS,
   ...TERRAIN_ICONS,

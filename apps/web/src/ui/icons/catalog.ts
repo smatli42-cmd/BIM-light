@@ -2,6 +2,7 @@
 // galerie ikon (…/BIM-light/#ikony) a testy hlídají, že každá ikona v sadě je zařazená (Record = úplnost).
 import { LUCIDE_NAMES, type IconName } from './paths.ts';
 import { CAD_ICON_CATALOG } from './catalog-cad.ts';
+import { CONTENTS_ICON_CATALOG } from './paths-contents.ts';
 import { TEMPLATE_ICON_CATALOG } from './paths-template.ts';
 import { TERRAIN_ICON_CATALOG } from './paths-terrain.ts';
 import { OSNAP_ICON_CATALOG } from './paths-osnap.ts';
@@ -251,6 +252,10 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   close: ['panely', 'Zavřít dialog / panel'],
   'chevron-down': ['panely', 'Sekce info boxu – otevřená'],
   'chevron-right': ['panely', 'Sekce info boxu – zavřená'],
+  'collapse-all': ['panely', 'Obsah – Sbalit vše'],
+  'expand-all': ['panely', 'Obsah – Rozbalit vše'],
+  plus: ['panely', 'Obsah – nový pohled, nový výkaz'],
+  more: ['panely', 'Obsah – nabídka řádku ⋯'],
   info: ['panely', 'Sekce info boxu – (i)'],
   assembly: ['panely', 'Editor sestavy – záložka okna, Rozpustit sestavu (A5d)'],
   addPiece: ['upravy', 'Editor sestavy – paleta Přidat kus (A5d)'],
@@ -259,6 +264,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   pieces: ['panely', 'Editor sestavy – skupina Kusy (A5d)'],
   sharedG: ['panely', 'Editor sestavy – skupina Společné díly (A5d)'],
   ...CAD_ICON_CATALOG,
+  ...CONTENTS_ICON_CATALOG,
   ...OSNAP_ICON_CATALOG,
   ...TEMPLATE_ICON_CATALOG,
   ...TERRAIN_ICON_CATALOG,

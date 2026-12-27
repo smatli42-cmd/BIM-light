@@ -6,6 +6,7 @@ import { openSheet } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { pickedParcel, pickedUtility, siteUi } from '../../session/site-ui.ts';
 import { Group, Groups, InfoHead, Row } from '../infopanel/parts.tsx';
+import { SavedViewGroups } from '../infopanel/saved-view.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Check, cz, Value } from '../terrain/parts.tsx';
 import { BackdropList, otherBackdrops, shortNames } from './BackdropList.tsx';
@@ -157,6 +158,7 @@ export function SiteInfo({ s, v }: { s: Session; v: View }) {
         {u && <UtilityPart s={s} u={u} />}
         {rest && <Backdrops s={s} v={v} picked={b?.id ?? null} rest />}
         <ViewPart s={s} v={v} />
+        <SavedViewGroups s={s} v={v} />
         {!rest && <Backdrops s={s} v={v} picked={b?.id ?? null} rest={false} />}
         {p && <NumberPart s={s} v={v} p={p} />}
         {b && <BackdropPart s={s} v={v} b={b} />}

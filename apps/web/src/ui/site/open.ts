@@ -4,6 +4,7 @@ import { browserPlatform } from '../../platform/browser.ts';
 import type { Session } from '../../session/session.ts';
 import { siteUi } from '../../session/site-ui.ts';
 import { openInActive } from '../../session/windows.ts';
+import { unlockPlace } from '../infopanel/saved-view.tsx';
 import { todayIn } from '../terrain/open.ts';
 import type { Net } from '../terrain/wizard-data.ts';
 import { BackdropAdder, type Got } from './add.ts';
@@ -58,7 +59,7 @@ export function openAdd(s: Session, viewId: Id, net: Net = browserPlatform) {
   // Zamčený pohled by stažené podklady nepřijal; řekne to dřív, než něco odejde.
   if (s.model.views[viewId]?.locked)
     return void s.toast(
-      'Situace je zamčená na styl. Odemkni ji v Obsah › Pohledy, pak přidej podklady.',
+      `Situace je zamčená na styl. Odemkni ji ${unlockPlace(true)}, pak přidej podklady.`,
       'bad',
     );
   const day = todayIn(browserPlatform.now());

@@ -16,13 +16,14 @@ const NAMES: Partial<Record<ScheduleSource, string>> = {
   'site-limits': 'Ochrany a omezení v místě',
 };
 
+/** Založí výkaz ze zdroje a otevře ho. */
+export function newSchedule(s: Session, source: ScheduleSource) {
+  const r = s.run('schedule.create', { name: NAMES[source] ?? 'Nový výkaz', source });
+  if (r.ok && r.created[0]) openSchedule(s, r.created[0]);
+}
+
 export function Schedules({ s }: { s: Session }) {
   const [source, setSource] = useState<ScheduleSource>('walls');
-  const create = () => {
-    const name = NAMES[source] ?? 'Nový výkaz';
-    const r = s.run('schedule.create', { name, source });
-    if (r.ok && r.created[0]) openSchedule(s, r.created[0]);
-  };
   return (
     <>
       <div class="content-group">Výkazy</div>
@@ -52,7 +53,7 @@ export function Schedules({ s }: { s: Session }) {
             </option>
           ))}
         </select>
-        <button data-testid="schedule-new" onClick={create}>
+        <button data-testid="schedule-new" onClick={() => newSchedule(s, source)}>
           + Nový výkaz
         </button>
       </div>
