@@ -4,7 +4,7 @@ Návrh `docs/navrh-podhledy.md` a maketa `docs/navrh-podhledy/index.html` (schv�
 P1, P2 a P3 schválil uživatel 27. 12. 2026, jsou v programu natrvalo bez přepínače. P4 je za přepínačem
 `?flags=podhledy-hrany`, P5 za `?flags=podhledy-strop` (zapíná i tvary hran z P4).
 Ukázky `podhledy` (byt před podhledem), `podhledy-rovne` (tři podhledy s řezem), `podhledy-urovne` (obývací pokoj
-z makety), `podhledy-hrany` (týž s LED a záclonovým kaslíkem), `podhledy-ostruvek` (zaoblený ostrůvek podle
+z makety), `podhledy-hrany` (týž s LED a záclonovým kaslíkem), `podhledy-ostruvek` (ostrůvek podle
 náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 
 ## Hotovo
@@ -68,6 +68,18 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 - **Testy:** `ceiling/plan-view.test.ts`, `presets.test.ts`, `section-line.test.ts`, `ceiling-strop.test.ts`,
   `strop-panel.test.tsx`, scénář AI, ukázky a `e2e/podhledy-strop.spec.ts` (obývák z prázdné místnosti na 15 kliknutí).
 
+#### Zjednodušení podle náčrtu ostrůvku (27. 12. 2026)
+
+- **Předloha *Ostrůvek s LED*** (`ui/ceiling/IslandForm.tsx`, `island-pic.ts`, `interaction/tools/ceiling-island.ts`): řez
+  s mírami a šest polí, klik do místnosti. V `?ukazka=podhledy` tři kliknutí i s nástrojem. Hotový ostrůvek má týž blok.
+- **Jádro** `ceiling/island.ts` čte šest čísel z obrysu, výšky a tvaru hrany; nový druh prvku to není. Příkazy
+  `ceiling.createIsland / updateIsland`, `ceiling.get` vrací `levelList › island`.
+- **Police:** `strip: 'shelf'` u LED kaslíku (formát 184) zavře těleso nahoře a pásek na ní leží.
+- **Kreslení:** Šířka a Hloubka číslem u obdélníku 2D kresby, obrysu podhledu i u nové úrovně (`draft/draft-box.ts`); roh
+  obdélníku nechá obdélník. Úroveň *Základní* s vlastním obrysem má rozměry a odstupy (`commands/ceiling/base-level.ts`).
+- **Míry hrany** jsou pod obrázky *Hrana dokola*. Nápověda začíná dvěma úlohami krok za krokem.
+- **Testy:** `ceiling/island.test.ts`, `ceiling-island.test.ts`, `strop-panel.test.tsx`, scénář AI a e2e.
+
 #### Maketa × program
 
 | Prvek makety | Program |
@@ -75,7 +87,7 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 | Záložka Podhledy 1.NP, popisek „Výkres podhledů 1.NP“ | stejně |
 | Tlačítko Dvě okna vpravo nad výkresem, zapnuté modře | stejně |
 | Nahoře výkres 55 %, dole horní část řezu | stejně, dělítko jde táhnout; popisek „Řez A, horní část“ (řez se tak jmenuje všude) |
-| Nový podhled: šest předloh, výška, Kam, skladba | pět předloh, *Popsat slovy* přijde s P11; navíc vlastní uložené |
+| Nový podhled: šest předloh, výška, Kam, skladba | šest předloh včetně *Ostrůvek s LED*, *Popsat slovy* přijde s P11; navíc vlastní uložené |
 | Karty Přidat a Nastavit | stejně |
 | Přidat: Úrovně, Hrana mezi výškami, U stěny, Do podhledu | stejně bez *Tvar z AI* (P11) a *Do podhledu* (P7) |
 | Přidat u úrovně: Hrana dokola, Další úroveň | stejně |
@@ -182,3 +194,11 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
     založí se. Tvar hrany platí podle nejdelšího úseku. Skladba úrovně přejde jen v projektu, který ji má.
 46. **P5, tvar u stěny** vezme nejbližší stěnu místnosti, i když se klikne do stěny samé.
 47. **P5, Otevřený půdorys** se tlačítkem Dvě okna nepřepíná, přidá se jen řez.
+48. **Ostrůvek s LED, police:** těleso z předlohy je nahoře zavřené vždy, i nižší než 60 mm. Obyčejný *LED kaslík* zůstal
+    s otevřeným lemem; polici mu zapne *Pásek › Na polici*.
+49. **Ostrůvek s LED, výchozí míry** jsou z náčrtu: 2 000 × 2 000, těleso 100, mezera 100, zapuštění 100, ostré rohy. Výšku
+    pod stropem určuje součet tělesa a mezery, proto panel předlohy pole výšky, *Kam* ani skladbu nemá.
+50. **Ostrůvek s LED, změna mír** nechá střed na místě; od stěny se ostrůvek odsune. Změna výšky podhledu mění mezeru.
+    Strana přisazená ke stěně krček ani pásek nemá.
+51. **Ostrůvek s LED, řez:** když řez podhledem ostrůvkem nevede, založí se při položení nový.
+52. **Míry tělesa** patří tvaru hrany. Má-li ho víc ostrůvků, změna čísel u jednoho mu dá vlastní tvar.
