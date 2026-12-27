@@ -37,7 +37,7 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 
 ### P4 – tvary hran, kaslíky a zaoblený ostrůvek (schváleno 27. 12. 2026)
 
-- **Data** (formát 184): `ceilingEdgeTypes` (tvar a míry, LED jako u nábytku, vlastní profil z `profiles`),
+- **Data** (formát 185): `ceilingEdgeTypes` (tvar a míry, LED jako u nábytku, vlastní profil z `profiles`),
   `Ceiling.edges` a `wallEdges` (který tvar kde, celá hranice nebo úsek), `bulges` a `radius` u obrysů.
 - **Jeden výpočet** `ceiling/edges.ts` (s `edge-chain.ts`, `edge-profile.ts`, `edge-bodies.ts`); berou z něj půdorys, řez,
   3D, výměry i IFC. Zaoblení a soustředné odsazení je v `ceiling/ring.ts`.
@@ -55,7 +55,7 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
 
 ### P5 – pohled na strop a panel Přidat / Nastavit (schváleno 27. 12. 2026)
 
-- **Data:** jen nový druh pohledu `View.kind: 'ceiling'`. Do `main` šel spolu s P4 ve formátu 184.
+- **Data:** jen nový druh pohledu `View.kind: 'ceiling'`. Do `main` šel spolu s P4 ve formátu 185.
 - **Pohled na strop** kreslí `ceiling/draw-plan.ts` (tóny výšek, čela, LED, záclony, rastr, rámečky) a skládá
   `view/draw-ceiling-view.ts`. Vznikne s prvním podhledem na podlaží (`commands/ceiling/view.ts`).
 - **Příkazy:** `ceiling.create` má `preset` a `recipe`, `view.create` druh `ceiling`. **Dotazy:** `ceiling.asPreset`
@@ -71,7 +71,7 @@ náčrtu) a `podhledy-strop` (celý byt v pohledu na strop).
   s mírami a šest polí, klik do místnosti. V `?ukazka=podhledy` tři kliknutí i s nástrojem. Hotový ostrůvek má týž blok.
 - **Jádro** `ceiling/island.ts` čte šest čísel z obrysu, výšky a tvaru hrany; nový druh prvku to není. Příkazy
   `ceiling.createIsland / updateIsland`, `ceiling.get` vrací `levelList › island`.
-- **Police:** `strip: 'shelf'` u LED kaslíku (formát 184) zavře těleso nahoře a pásek na ní leží.
+- **Police:** `strip: 'shelf'` u LED kaslíku (formát 185) zavře těleso nahoře a pásek na ní leží.
 - **Kreslení:** Šířka a Hloubka číslem u obdélníku 2D kresby, obrysu podhledu i u nové úrovně (`draft/draft-box.ts`); roh
   obdélníku nechá obdélník. Úroveň *Základní* s vlastním obrysem má rozměry a odstupy (`commands/ceiling/base-level.ts`).
 - **Míry hrany** jsou pod obrázky *Hrana dokola*. Nápověda začíná dvěma úlohami krok za krokem.
