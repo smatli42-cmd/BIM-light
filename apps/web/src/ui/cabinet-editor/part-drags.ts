@@ -50,6 +50,7 @@ export function cutDragHost(
   v: Viewport,
   q: Vec2,
   preview: (at: number | null) => void,
+  tap: () => void,
 ): PlaneDragHost | null {
   const found = s.model.cabinets?.[id];
   const c = found && cutCabinet(found);
@@ -75,6 +76,7 @@ export function cutDragHost(
     click: () => {
       preview(null);
       if (part === 'arrow') flipCut(s, c);
+      else tap();
     },
   };
 }

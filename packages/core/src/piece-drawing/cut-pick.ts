@@ -18,6 +18,19 @@ const placeOf = (m: Model, s: Section): PiecePlace | null => {
   return d ? piecePlace(m, d) : null;
 };
 
+/** Značky pohledu; model je neměnný, pohyb myši je proto nepočítá znovu. */
+const marks = new WeakMap<Model, Map<Id, ReadonlyMap<Id, readonly Primitive[]>>>();
+
+function marksOf(m: Model, view: Section): ReadonlyMap<Id, readonly Primitive[]> {
+  const views = marks.get(m) ?? new Map<Id, ReadonlyMap<Id, readonly Primitive[]>>();
+  marks.set(m, views);
+  const known = views.get(view.id);
+  if (known) return known;
+  const by = new Map(drawPieceCuts(m, view).map((x) => [x.cutId, x.prims]));
+  views.set(view.id, by);
+  return by;
+}
+
 /** Řez, jehož značka je pod bodem výkresu pohledu, a její část. */
 export function pieceCutAt(
   m: Model,
@@ -27,9 +40,7 @@ export function pieceCutAt(
 ): { readonly cutId: Id; readonly part: MarkPart } | null {
   const s = m.sections[viewId];
   if (!s?.piece) return null;
-  const by = new Map<Id, Primitive[]>();
-  for (const { cutId, prims } of drawPieceCuts(m, s)) by.set(cutId, prims);
-  for (const [cutId, prims] of by) {
+  for (const [cutId, prims] of marksOf(m, s)) {
     const part = markPartAt(prims, p, tol, s.scale);
     if (part) return { cutId, part };
   }
