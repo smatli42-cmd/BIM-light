@@ -1,16 +1,13 @@
 // Nástroje levého panelu sestavy (menu nábytku E6): společný díl od prvního kusu do posledního, spotřebič do skříňky
 // a výřez pracovní desky klikem. Kus se ukazuje v kresbě i v seznamu kusů. Jen stav rozhraní; zapisuje jeden příkaz, stejný jako AI.
 import {
-  assemblyAxis,
   rowMembers,
   SHARED_DEFAULTS,
   slotOf,
-  worktopGeometry,
   type FurnitureAssembly,
   type Id,
   type ItemTemplateId,
   type SharedPartKind,
-  type Vec2,
 } from '@bim-light/core';
 import { pickedSpacesOf, pickSpaces } from './cabinet-board.ts';
 import type { Session } from './session.ts';
@@ -34,7 +31,8 @@ export const asmToolOf = (aId: Id): AsmTool | null => (tool?.aId === aId ? tool 
 export function asmToolHint(aId: Id): string | null {
   const t = asmToolOf(aId);
   if (!t) return null;
-  if (t.kind === 'cutout') return 'Klikněte do desky, kam výřez přijde.';
+  if (t.kind === 'cutout')
+    return 'Klikněte do desky, kam výřez přijde. Přichytí se k hranám desky, osám skříněk a výřezům, Alt volně.';
   if (t.kind === 'slot') return 'Klikněte na skříňku, do které spotřebič přijde.';
   if (t.part === 'sideCover') return 'Klikněte na krajní kus, ke kterému bok přijde.';
   return t.first ? 'Teď klikněte na poslední kus.' : 'Klikněte na první kus, potom na poslední.';
@@ -122,37 +120,3 @@ export function rangeClick(s: Session, aId: Id, id: Id | null): Id | null | unde
   span = null; // volba platí pro jeden díl
   return addShared(s, a, t.part, first ? [first, id] : [id]) ?? id;
 }
-
-/** Míry nového výřezu desky (mm); upraví se hned potom v panelu. */
-export const NEW_CUTOUT = { width: 500, depth: 400, radius: 10 };
-
-/** Klik do kresby s nástrojem Výřez: v půdorysu do místa kliknutí, v čele doprostřed hloubky. */
-export function cutoutClick(s: Session, aId: Id, view: 'plan' | 'front' | 'section', p: Vec2): boolean {
-  const t = asmToolOf(aId);
-  if (t?.kind !== 'cutout') return false;
-  const a = s.model.furnitureAssemblies[aId];
-  const w = s.model.worktops[t.worktopId];
-  if (!w) {
-    // Desku mezitím vrátil krok Zpět: nástroj nemá kam výřez dát.
-    setAsmTool(s, null);
-    return false;
-  }
-  const axis = a && assemblyAxis(s.model, a);
-  const g = worktopGeometry(s.model, w);
-  if (!axis || !g || view === 'section') {
-    s.toast('Klikněte do desky v půdorysu nebo v čele.', 'bad');
-    return true;
-  }
-  const ys = g.pieces.flatMap((q) => q.outline.flatMap((o) => o.outer)).map((q) => dot(q, axis));
-  const y = view === 'plan' ? p.y : (Math.min(...ys) + Math.max(...ys)) / 2;
-  const at = {
-    x: axis.origin.x + axis.ex.x * p.x + axis.ey.x * y,
-    y: axis.origin.y + axis.ex.y * p.x + axis.ey.y * y,
-  };
-  const r = s.run('cutout.add', { worktopId: w.id, shape: 'rect', ...at, ...NEW_CUTOUT });
-  if (r.ok) setAsmTool(s, null);
-  return true;
-}
-
-const dot = (q: Vec2, f: { origin: Vec2; ey: Vec2 }) =>
-  (q.x - f.origin.x) * f.ey.x + (q.y - f.origin.y) * f.ey.y;

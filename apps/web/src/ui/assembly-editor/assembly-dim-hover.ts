@@ -53,7 +53,7 @@ export function useDimPick(
 
 /** Pohyb myši nad plochou jde do služby PlanePick; po každém kroku překreslit. Posluchač se připojí hned s
  * vykreslením (layout efekt): v odloženém efektu by se první pohyb po zapnutí nástroje ztratil. */
-function usePickEvents(
+export function usePickEvents(
   pick: PlanePick | null,
   el: HTMLElement | null,
   conv: { current: (e: MouseEvent) => Vec2 | null },

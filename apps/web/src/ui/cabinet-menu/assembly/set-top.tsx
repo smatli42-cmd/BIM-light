@@ -86,6 +86,7 @@ export function SetTop({ x, w }: P) {
   return (
     <>
       <TopSizes x={x} w={w} />
+      <Junctions x={x} w={w} />
       <MaterialRow
         s={s}
         testid="worktop-material"
@@ -152,11 +153,11 @@ const CHOICE_NAME = (c: Choice, both: boolean): [string, string] =>
       ? ['Na pokos', '']
       : ['Na tupo', both ? (c.other ? 'končí druhá řada' : 'končí tahle řada') : ''];
 
-function Junctions({ x: { s, a }, w }: P) {
+/** Spoje v rohu a v T: volby jsou hned po výběru desky, na stránce Spoje i s půdorysem. */
+function Junctions({ x: { s }, w }: P) {
   const marks = worktopJunctionMarks(s.model, w);
   return (
     <>
-      <CornerMap m={s.model} a={a} w={w} />
       {marks.map((k) => (
         <Section
           key={`${k.cabinetId}${k.end}`}
@@ -224,6 +225,7 @@ function Joints({ x: { s }, w }: P) {
 
 const Joins = (p: P) => (
   <>
+    <CornerMap m={p.x.s.model} a={p.x.a} w={p.w} />
     <Junctions {...p} />
     <Joints {...p} />
   </>

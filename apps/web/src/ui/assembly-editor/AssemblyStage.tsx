@@ -7,7 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { assemblyPick, assemblyPicks, openAssemblyPiece } from '../../session/assembly-editor.ts';
 import { asmDimClick, asmDimToolOn, pickAsmDim } from '../../session/assembly-dim-tool.ts';
-import { cutoutClick } from '../../session/assembly-tool.ts';
+import { cutoutClick } from '../../session/assembly-cutout.ts';
 import { pickSoft, softItem } from '../../session/assembly-soft.ts';
 import type { Session } from '../../session/session.ts';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
@@ -22,6 +22,7 @@ import {
 } from './assembly-pics.tsx';
 import { UserDimLines, UserDimValues, dimView } from './assembly-user-dims.tsx';
 import { useDimPick } from './assembly-dim-hover.ts';
+import { CutoutGhost, snapReach, useCutoutPick } from './assembly-cutout-hover.tsx';
 import type { PlaneDragStep } from '../../interaction/plane-drag.ts';
 import type { PlanePick } from '../../interaction/plane-pick.ts';
 import { TempDimValues } from './shared-temp-dims.tsx';
@@ -191,7 +192,7 @@ const pickSoftAt = (s: Session, a: FurnitureAssembly, it: Item | null) => !!it &
 function stageDown({ s, a, kind, e, m, at, drag, one, g, pick, box, setDrag, soft }: DownCtx) {
   if (drag || !m || !at || e.button !== 0) return; // zvednutý úchop: druhý klik jen dokončí tah
   if (asmDimToolOn(a.id)) return dimClick(s, a.id, kind, pick, m, e.altKey);
-  if (cutoutClick(s, a.id, kind, m)) return;
+  if (cutoutClick(s, a.id, kind, m, snapReach(at, e.altKey))) return;
   pickAsmDim(s, a.id, null);
   const d = one && gripDrag({ s, sel: one, at, m, g, e, end: () => setDrag(null) });
   e.preventDefault(); // bez výběru textu při tahu; pole v panelu ale opustí, ať klávesy editoru (Ctrl+A, Esc) platí
@@ -223,6 +224,7 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
   useDragEvents(s, drag, toMm, () => setDrag(null));
   const pickBox = useStageBox({ s, a, v, kind, cut, toMm, pieceAt });
   const pick = useDimPick(s, a, kind, ref.current, toMm, at);
+  const spot = useCutoutPick(s, a, kind, ref.current, toMm, at);
   /** S Ctrl / Shift se vybírají kusy; panel na stěně za kusem jen tam, kde ho kus nezakrývá. */
   const softUnder = (e: PointerEvent, m: Mm | null) =>
     m && !(e.ctrlKey || e.shiftKey)
@@ -250,6 +252,7 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
           hover={pick?.view() ?? null}
         >
           <BoxRect box={pickBox.box} />
+          <CutoutGhost spot={spot} at={at} />
         </StagePic>
       )}
       {at && one && g.tdims && (

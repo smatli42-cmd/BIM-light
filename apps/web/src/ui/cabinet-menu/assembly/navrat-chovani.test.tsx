@@ -5,7 +5,10 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { describe, expect, it } from 'vitest';
 import { assemblyPick, assemblyPicks, setAssemblyPick } from '../../../session/assembly-editor.ts';
+import { addingTo } from '../../../session/assembly-add.ts';
+import { afterPick } from '../../../session/groups.ts';
 import { asmMenuOf, closeAsmPage } from '../../../session/assembly-menu.ts';
+import { cutoutClick, cutoutSpot } from '../../../session/assembly-cutout.ts';
 import { asmToolHint, asmToolOf } from '../../../session/assembly-tool.ts';
 import { asmRig } from '../../../testing/asm-rig.tsx';
 import { byId, El, fire, ids, installDom, must } from '../../../testing/tiny-dom.ts';
@@ -147,5 +150,94 @@ describe(N(2), () => {
     palette(r).click('cm-pal-spolecne');
     r.click('cm-fn-sZada');
     expect(shared(r)).toMatchObject({ kind: 'backCover' });
+  });
+});
+
+describe(N(3), () => {
+  /** Linka 2 400 mm, nástroj Výřez v ruce. */
+  const tool = () => {
+    const r = rig();
+    r.show('deska', 'pridat');
+    r.click('cm-fn-vyrez');
+    return r;
+  };
+  const cuts = (r: Rig) => r.s.model.worktops[r.top]?.cutouts ?? [];
+
+  it(`${N(3)}: náhled u kurzoru se přichytí k ose skříňky a hraně desky, klik dá výřez přesně tam`, () => {
+    const r = tool();
+    const spot = must(cutoutSpot(r.s, r.id, 'plan', { x: 908, y: 300 }, 20));
+    expect(spot.label).toContain('osa skříňky');
+    expect(Math.round(spot.at.x)).toBe(900);
+    expect(must(spot.ring).length).toBeGreaterThanOrEqual(4);
+    expect(steps(r, () => cutoutClick(r.s, r.id, 'plan', { x: 908, y: 300 }, 20))).toBe(1);
+    expect(cuts(r)[0]).toMatchObject({ x: spot.params.x, y: spot.params.y });
+    expect(asmToolOf(r.id)).toBeNull();
+  });
+
+  it(`${N(3)}: přichytí se i k jinému výřezu, bez dosahu (Alt) zůstane pod kurzorem`, () => {
+    const r = tool();
+    cutoutClick(r.s, r.id, 'plan', { x: 500, y: 300 });
+    r.show('deska', 'pridat');
+    r.click('cm-fn-vyrez');
+    const free = must(cutoutSpot(r.s, r.id, 'plan', { x: 1408, y: 306 }, 0));
+    expect(free).toMatchObject({ at: { x: 1408, y: 306 }, label: null });
+    expect(must(cutoutSpot(r.s, r.id, 'plan', { x: 1408, y: 306 }, 9)).label).toContain('výřezu');
+  });
+
+  it(`${N(3)}: mimo desku náhled není, klik nic nepoloží, řekne proč a nástroj zůstane`, () => {
+    const r = tool();
+    expect(must(cutoutSpot(r.s, r.id, 'plan', { x: 900, y: 2000 }, 20)).ring).toBeNull();
+    expect(steps(r, () => cutoutClick(r.s, r.id, 'plan', { x: 900, y: 2000 }, 20))).toBe(0);
+    expect(r.s.toasts.at(-1)?.text).toContain('Výřez musí ležet v desce');
+    expect(asmToolOf(r.id)?.kind).toBe('cutout');
+  });
+
+  it(`${N(3)}: v čele je náhled v tloušťce desky a klik ho dá doprostřed hloubky`, () => {
+    const r = tool();
+    const spot = must(cutoutSpot(r.s, r.id, 'front', { x: 900, y: 500 }, 0));
+    const zs = must(spot.ring).map((q) => q.y);
+    expect(Math.max(...zs) - Math.min(...zs)).toBe(r.s.model.worktops[r.top]?.thickness);
+  });
+});
+
+describe(N(4), () => {
+  it(`${N(4)}: Skříň z půdorysu je v rychlé liště; klik na volnou skříň v půdorysu ji přidá jedním krokem`, () => {
+    const r = rig();
+    const at = { storeyId: r.a().storeyId, point: { x: 6000, y: 0 }, width: 600, height: 800, depth: 560 };
+    const free = r.s.run('cabinet.create', at);
+    const id = (free.ok ? free.created[0] : '') as Id;
+    const pal = palette(r);
+    pal.click('cm-pal-existS');
+    expect(addingTo(r.s)).toBe(r.id);
+    expect(r.ids()).toEqual(expect.arrayContaining(['cm-tool', 'asm-join-pick']));
+    const before = r.s.selection.ids();
+    r.s.selection.only('cabinetIds', [id]);
+    expect(steps(r, () => afterPick(r.s, before, false))).toBe(1);
+    expect(r.a().memberIds).toContain(id);
+    expect(addingTo(r.s)).toBe(r.id);
+    pal.click('cm-pal-existS');
+    expect(addingTo(r.s)).toBeNull();
+  });
+});
+
+describe(N(7), () => {
+  it(`${N(7)}: deska linky do L má spoje v rohu hned po výběru, bez stránky Spoje`, () => {
+    const r = rig();
+    r.show('deska', 'nastavit');
+    expect(r.ids().some((t) => t.startsWith('top-junction-'))).toBe(false);
+    const depth = r.s.model.cabinets[r.lower[0] as Id]?.corpus?.depth ?? 0;
+    const side = [0, -600].flatMap((y) => {
+      const at = { storeyId: r.a().storeyId, point: { x: 2400 - depth, y }, angle: -90 };
+      const c = r.s.run('cabinet.createFromTemplate', { ...at, template: 'kitchen-base', width: 600 });
+      return c.ok ? c.created : [];
+    });
+    r.s.run('assembly.addMember', { assemblyId: r.id, memberIds: side });
+    const low = [...r.lower, ...side];
+    const made = r.s.run('worktop.update', { worktopId: r.top, cabinetIds: low });
+    expect(made).toMatchObject({ ok: true });
+    r.show('deska', 'nastavit');
+    const miter = must(r.ids().find((t) => t.startsWith('top-junction-') && t.endsWith('-miter')));
+    expect(steps(r, () => r.click(miter))).toBe(1);
+    expect(r.s.model.worktops[r.top]?.junctions?.[0]?.kind).toBe('miter');
   });
 });

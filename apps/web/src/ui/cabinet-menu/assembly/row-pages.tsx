@@ -5,7 +5,7 @@ import { joinCandidates, orderedMembers, type Cabinet, type Id } from '@bim-ligh
 import type { ComponentType } from 'preact';
 import { useState } from 'preact/hooks';
 import { asmKind } from '../../../session/assembly-menu.ts';
-import { startAdding } from '../../../session/assembly-add.ts';
+import { addingTo, startAdding, stopAdding } from '../../../session/assembly-add.ts';
 import {
   assemblyPicks,
   dropAssemblyPick,
@@ -122,9 +122,15 @@ const NewPiece: Page = ({ x }) => {
 
 const FromPlan: Page = ({ x: { s, a } }) => {
   const list = joinCandidates(s.model, a).cabinets;
+  const picking = addingTo(s) === a.id;
   return (
     <>
-      <Act full testid="asm-join-pick" run={() => startAdding(s, a.id)}>
+      <Act
+        full
+        testid="asm-join-pick"
+        on={picking}
+        run={() => (picking ? stopAdding(s) : startAdding(s, a.id))}
+      >
         Ukázat klikem v půdorysu
       </Act>
       <Section title="Volné skříně na podlaží">

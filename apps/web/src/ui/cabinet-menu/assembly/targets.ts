@@ -26,7 +26,7 @@ import {
   spanByPieces,
   stopAsmTool,
 } from '../../../session/assembly-tool.ts';
-import { stopAdding } from '../../../session/assembly-add.ts';
+import { addingTo, startAdding, stopAdding } from '../../../session/assembly-add.ts';
 import { pickedSpacesOf } from '../../../session/cabinet-board.ts';
 import { selectEditorTool } from '../../../session/cabinet-tools.ts';
 import { placeToolOf } from '../../../session/item-place-tool.ts';
@@ -234,7 +234,14 @@ const shaped = (kind: 'foot' | 'base', template: string) =>
 
 export const ASM_TARGETS: Readonly<Record<AsmFn, AsmTarget>> = {
   pridatKus: page('novaSkrinka'),
-  existS: page('zPudorysu'),
+  existS: {
+    tool: true,
+    on: ({ s, a }) => addingTo(s) === a.id,
+    run: ({ s, a }) => {
+      openAsmPage(s, a, 'zPudorysu', 'pridat');
+      startAdding(s, a.id);
+    },
+  },
   sloucitS: page('sestavy'),
   sKryci: shared('sKryci', 'topCover'),
   sSokl: shared('sSokl', 'plinth'),
