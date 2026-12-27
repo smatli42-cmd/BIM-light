@@ -42,3 +42,10 @@ it(`${P}: volně stojící skříň drží čelo`, () => {
   f.run('cabinet.setCorpus', { cabinetId: id, depth: 450 });
   expect(y(false)).toBe(front);
 });
+
+it(`${P}: šablona s jinou hloubkou nechá skříň u stěny zády na místě`, () => {
+  const { f, id, y } = scene(true);
+  const back = y(true);
+  f.run('cabinet.fromTemplate', { cabinetId: id, template: 'kitchen-upper' });
+  expect(y(true)).toBe(back);
+});

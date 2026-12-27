@@ -5,6 +5,8 @@ import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
 
 const T = 'A5d akceptační list';
+/** Číslo kóty v kresbě: tisíce s mezerou jako na výkrese. */
+const dimText = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 
 /** Skupina záložky Přidat a v ní řádek kusu nebo společného dílu. */
 async function pickRow(page: Page, group: 'kusy' | 'spolecne', mark: string) {
@@ -305,7 +307,7 @@ test(`${T} + připomínka 3 (nástroj Kóta): kóta po délce soklu, číslo + E
   await dim.click(); // přepsání
   await page.keyboard.type(String(len - 100)); // číslo označené: psaní přepíše (standard 2.6)
   await page.getByTestId('asm-udim-in-k1').press('Enter');
-  await expect(dim).toHaveText(String(len - 100));
+  await expect(dim).toHaveText(dimText(len - 100));
   // Kóta vede ke koncům soklu (ne ke krycí desce horní řady ani krycímu boku): zkrátil se sokl.
   expect((await shared()).endOffset).toBe(-100);
   await page.getByTestId('asm-udim-k1').click();
@@ -347,6 +349,6 @@ test(`${T} + připomínka 4 (přichycení kóty): bod se přichytí ke konci dí
   await dim.click();
   await page.getByTestId('asm-udim-in-k1').fill(String(len - 100));
   await page.getByTestId('asm-udim-in-k1').press('Enter');
-  await expect(dim).toHaveText(String(len - 100));
+  await expect(dim).toHaveText(dimText(len - 100));
   expect((await shared()).endOffset).toBe(-100);
 });

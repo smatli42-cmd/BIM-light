@@ -6,6 +6,7 @@ import { isKitGen } from '../../cabinet/kit.ts';
 import type { Id } from '../../ids/index.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { depthFromWall } from './keep-back.ts';
 import { BENCH_PATTERN, builtKit, kitMaterials, putKit } from './kit-build.ts';
 import { corpusOf, GROUP, putCabinet, withRoleMaterial } from './shared.ts';
 import { withTemplateHandles } from './handle-type.ts';
@@ -78,7 +79,7 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
   description:
     'Nastaví skříni rozměry, sokl a rozdělení přihrádek ze šablony (template: ' +
     CABINET_TEMPLATES.map((t) => `${t.key} = ${t.name}`).join(', ') +
-    '; pedestal = zásuvkový kontejner pod stůl, výška i s kolečky; shelf-wall = police na 2 konzolích, shelf-floating = plovoucí police 35 mm na skrytých trnech, open-back = regál bez zad, sliding = posuvné dveře přes celé čelo, wall-panel = šatní deska na stěnu s háčky, zrcadlem a poličkou – skříň bez korpusu z dílců a kování (cabinet.addFitting); bench = lavice s čalouněným sedákem a opěrákem, counter = recepční pult s pracovní a zvýšenou návštěvnickou deskou, top-supports = volná deska na podpěrách; kitchen-sink má nosné lišty místo stropu, falešné čelo nahoře, dole zásuvku zkrácenou před sifon a výřez pro sifon v zádech). Poloha a natočení zůstanou, horní kuchyňská dostane spodek 1450 mm nad podlahou, ostatní stojí na podlaze. ' +
+    '; pedestal = zásuvkový kontejner pod stůl, výška i s kolečky; shelf-wall = police na 2 konzolích, shelf-floating = plovoucí police 35 mm na skrytých trnech, open-back = regál bez zad, sliding = posuvné dveře přes celé čelo, wall-panel = šatní deska na stěnu s háčky, zrcadlem a poličkou – skříň bez korpusu z dílců a kování (cabinet.addFitting); bench = lavice s čalouněným sedákem a opěrákem, counter = recepční pult s pracovní a zvýšenou návštěvnickou deskou, top-supports = volná deska na podpěrách; kitchen-sink má nosné lišty místo stropu, falešné čelo nahoře, dole zásuvku zkrácenou před sifon a výřez pro sifon v zádech). Poloha a natočení zůstanou (u stěny drží záda), horní kuchyňská dostane spodek 1450 mm nad podlahou, ostatní stojí na podlaze. ' +
     'Vše jde pak změnit (lavici, pult a kus z dílců cabinet.setKit). Nový kus ze šablony rovnou s rozměry vloží cabinet.createFromTemplate.',
   group: GROUP,
   params: S.object(
@@ -94,6 +95,7 @@ export const cabinetFromTemplate = defineCommand<{ cabinetId: Id; template: stri
   run(model, { cabinetId, template }, ctx) {
     const c = corpusOf(model, cabinetId);
     const t = cabinetTemplate(template) ?? fail('not-found', `Šablona ${template} není`);
-    return { model: onUnderside(applyTemplate(model, c, t, ctx), cabinetId, t, ctx) };
+    const next = onUnderside(applyTemplate(model, c, t, ctx), cabinetId, t, ctx);
+    return { model: depthFromWall(model, next, cabinetId) };
   },
 });

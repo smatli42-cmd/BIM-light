@@ -104,6 +104,7 @@
   "cabinet.removeFitting",
   "cabinet.resetAutoDims",
   "cabinet.restoreBoards",
+  "cabinet.roundCorners",
   "cabinet.setBentBoard",
   "cabinet.setBoard",
   "cabinet.setBoardEdge",
