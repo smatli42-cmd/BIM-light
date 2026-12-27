@@ -2,7 +2,7 @@
 // a materiály z levého panelu editoru.
 import { expect, test } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { addFn, addGroup, expand, frontPoint, more, openFlag } from './nabytek-helpers.ts';
+import { addGroup, expand, frontPoint, more, openFlag, placeFn } from './nabytek-helpers.ts';
 
 test('navrh-editor-skrine E3: šatní tyč a dekor z panelu – čela ořech, celá skříň antracit, Zpět', async ({
   page,
@@ -20,7 +20,7 @@ test('navrh-editor-skrine E3: šatní tyč a dekor z panelu – čela ořech, ce
   await run(page, 'cabinet.setSpace', { cabinetId: id, path: [], front: 'door' });
   await clickAt(page, 500, 300);
   await page.getByTestId('cabinet-open-editor').click();
-  await addFn(page, 'vnitrek', 'tyc');
+  await placeFn(page, 'vnitrek', 'tyc');
   const inside = await frontPoint(page, 500, 1200);
   await page.mouse.move(inside.x, inside.y);
   await page.mouse.click(inside.x, inside.y);

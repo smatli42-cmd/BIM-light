@@ -120,8 +120,9 @@ export function menuRig(MenuPanel: typeof Panel, kind: RigKind = 'skrin') {
       openMenuPage(s, c(), page, tab);
       draw();
     },
-    click(testid: string) {
-      fire(byId(root, testid), 'click');
+    /** `keys` = držené klávesy ({ ctrlKey: true }). */
+    click(testid: string, keys: Record<string, unknown> = {}) {
+      fire(byId(root, testid), 'click', keys);
       draw();
     },
   };

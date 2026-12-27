@@ -3,33 +3,42 @@ import type { Cabinet } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { useSession } from '../use-session.ts';
 import { menuKind, SHORTCUTS } from './catalog.ts';
-import { FN } from './fn-texts.ts';
+import { lastStepOf } from '../../session/cabinet-step.ts';
 import { picOf } from './parts.tsx';
+import { Less, plainName, stepTitle } from './step-tile.tsx';
 import { Pic } from './Pic.tsx';
-import { TARGETS, usable } from './targets.ts';
+import { lessKey, press, TARGETS, usable } from './targets.ts';
 import '../../styles/cabinet-menu.css';
 
 export function ShortcutPalette({ s, c }: { s: Session; c: Cabinet }) {
   useSession(s);
   const x = { s, c };
+  const last = lastStepOf(c)?.fn;
   return (
     <nav class="cm-pal" aria-label="Zkratky nábytku" data-testid="cab-palette">
       {SHORTCUTS[menuKind(c)].map((id) => {
-        const name = FN[id].name.replace(/\u00ad/g, '');
-        return (
+        const name = plainName(id);
+        const button = (
           <button
             key={id}
             type="button"
             class="cp-b"
             data-testid={`cm-pal-${id}`}
-            title={name}
+            title={stepTitle(id) ?? name}
             aria-label={name}
             aria-pressed={TARGETS[id]?.on?.(x) ?? false}
             disabled={!usable(x, id)}
-            onClick={() => TARGETS[id]?.run(x)}
+            onClick={(e) => press(x, id, lessKey(e))}
           >
             <Pic name={picOf(id)} />
           </button>
+        );
+        // Počet s − jen u ikony, kterou se právě skládá, ať je paleta čitelná.
+        return (
+          <div key={id} class="cm-tw">
+            {button}
+            {last === id && <Less x={x} id={id} at="cm-pal" />}
+          </div>
         );
       })}
     </nav>

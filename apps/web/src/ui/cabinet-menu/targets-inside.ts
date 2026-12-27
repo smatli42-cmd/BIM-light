@@ -1,5 +1,5 @@
-// Cíle skupiny Vnitřek a desek k příčce (maketa menu nábytku 1.3): obrázek zapne nástroj, náhled a vložení řeší
-// cabinet-editor/inside-tool.ts příkazem cabinet.addInside.
+// Cíle skupiny Vnitřek a desek k příčce: příčky, police a tyče klik hned přidá (targets-step.ts), ostatní obrázky a volba
+// Umístit myší zapnou nástroj; náhled a vložení řeší cabinet-editor/inside-tool.ts příkazem cabinet.addInside.
 import { nodeAt, spacesOf, type InsideKind } from '@bim-light/core';
 import { pickedSpacesOf } from '../../session/cabinet-board.ts';
 import { insideToolOf, setInsideTool } from '../../session/cabinet-inside-tool.ts';
@@ -8,6 +8,7 @@ import { selectEditorTool } from '../../session/cabinet-tools.ts';
 import { merge } from '../cabinet-editor/editor-actions.ts';
 import { doubleBars } from '../cabinet-editor/shelf-actions.ts';
 import { pickedBoard } from './ctx.ts';
+import { step } from './targets-step.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
 
 const corpus = ({ c }: Ctx) => !!c.corpus;
@@ -37,16 +38,16 @@ function frontSplit({ c }: Ctx): boolean {
 const join = tool('join');
 
 export const INSIDE_TARGETS: Targets = {
-  pricka: tool('divider'),
-  policeP: tool('fixedShelf'),
+  pricka: step('divider', tool('divider')),
+  policeP: step('fixedShelf', tool('fixedShelf')),
   kratka: tool('shortDivider'),
   vice: tool('several'),
-  policeN: tool('shelf'),
+  policeN: step('shelf', tool('shelf')),
   policeCast: tool('shortShelf'),
-  policeV: tool('pullout'),
-  tyc: tool('rail'),
-  tyc2: tool('railPair'),
-  tycV: tool('railPullout'),
+  policeV: step('pullout', tool('pullout')),
+  tyc: step('rail', tool('rail')),
+  tyc2: step('railPair', tool('railPair')),
+  tycV: step('railPullout', tool('railPullout')),
   volna: tool('freeBoard'),
   policeL: tool('boardLeft'),
   policePr: tool('boardRight'),

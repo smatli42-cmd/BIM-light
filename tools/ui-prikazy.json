@@ -138,6 +138,7 @@
   "cabinet.splitBoard",
   "cabinet.splitFront",
   "cabinet.splitSpace",
+  "cabinet.stepInside",
   "cabinet.update",
   "cabinet.updateFitting",
   "cabinet.updateGraphic",

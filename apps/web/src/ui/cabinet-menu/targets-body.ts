@@ -1,6 +1,7 @@
 // Cíle Soklu a noh, Lišt a šikminy a tvarů po dráze: klik na obrázek spodek nebo lištu hned změní, modrý rámeček ukáže, co
 // skříň má. Míry jsou pod dlaždicemi na téže stránce.
 import {
+  FILLER_SIDES,
   LEG_HEIGHT,
   slopeFromRoof,
   slopeOf,
@@ -73,7 +74,14 @@ const filler = (side: 'left' | 'right' | 'top'): Target => ({
     s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [side]: width } });
     show(x, 'listy');
   },
+  less: (x) => dropFiller(x, [side]),
 });
+/** Ubere jednu lištu: poslední ze stran, které ji mají. */
+function dropFiller({ s, c }: Ctx, sides: readonly ('left' | 'right' | 'top')[]) {
+  const side = sides.filter((k) => (c.corpus?.fillers?.[k] ?? 0) > 0).at(-1);
+  if (!side) return s.toast('Dolištování: tady lišta není, není co ubrat.');
+  s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [side]: 0 } });
+}
 
 const slope = (on: (x: Ctx) => boolean, run: (x: Ctx) => void): Target => ({
   can: ({ c }) => !!c.corpus,
@@ -107,6 +115,8 @@ export const BODY_TARGETS: Targets = {
       fitFillers(x.s, x.c);
       show(x, 'listy');
     },
+    less: (x) => dropFiller(x, FILLER_SIDES),
+    count: ({ c }) => FILLER_SIDES.filter((k) => (c.corpus?.fillers?.[k] ?? 0) > 0).length,
   },
   sikmina: slope(
     ({ s, c }) => !slopeOf(c).manual && !!slopeFromRoof(s.model, c),

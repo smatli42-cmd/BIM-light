@@ -31,7 +31,7 @@ function rig() {
     pickSpaces(r.s, r.id, []);
     openMenuPage(r.s, r.c(), 'vnitrek', 'pridat');
     r.draw();
-    r.click(`cm-fn-${fn}`);
+    r.click(`cm-${fn === 'sloucit' ? 'fn' : 'place'}-${fn}`);
     insideToolClick(r.s, r.id, 'front', v, v.toScreen({ x, y: z }));
     r.draw();
   };

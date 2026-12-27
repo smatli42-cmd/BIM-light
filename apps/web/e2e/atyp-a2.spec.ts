@@ -2,7 +2,7 @@
 // k výšce nad podlahou (jeden krok Zpět), přidání tyče klikem do přihrádky, vlastnosti nezávislého čela
 // (pant, hláška) a vypnutí nezávislých čel (vrátí ho Zpět, E5-4).
 import { expect, test, type Page } from './base.ts';
-import { addFn, addGroup, frontPoint, openFlag } from './nabytek-helpers.ts';
+import { addGroup, frontPoint, openFlag, placeFn } from './nabytek-helpers.ts';
 
 interface Rail {
   id: string;
@@ -55,7 +55,7 @@ test('navrh-atyp-nabytek-2 A2 3.7: Vnitřek › Šatní tyč přidá druhou tyč
   page,
 }) => {
   const { rails } = await open(page, 'A21');
-  await addFn(page, 'vnitrek', 'tyc');
+  await placeFn(page, 'vnitrek', 'tyc');
   const p = await frontPoint(page, 850, 600);
   await page.mouse.move(p.x, p.y);
   await page.mouse.click(p.x, p.y);

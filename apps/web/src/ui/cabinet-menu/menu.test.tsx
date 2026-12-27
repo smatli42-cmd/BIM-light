@@ -120,15 +120,15 @@ describe(`${T} 1.4 hledání`, () => {
 });
 
 describe(`${T} 1.3 nástroje a akce`, () => {
-  it(`${T} 1.3: obrázek zapne nástroj, druhý klik ho vypne; jiný nástroj ho nahradí`, () => {
+  it(`${T} 1.3: Umístit myší zapne nástroj, druhý klik ho vypne; jiný nástroj ho nahradí`, () => {
     const r = menuRig(MenuPanel);
     r.show('nic', 'pridat', 'vnitrek');
-    r.click('cm-fn-pricka');
+    r.click('cm-place-pricka');
     expect(insideToolOf(r.id)?.kind).toBe('divider');
     expect(r.ids()).toContain('cm-tool');
-    r.click('cm-fn-tyc2');
+    r.click('cm-place-tyc2');
     expect(insideToolOf(r.id)?.kind).toBe('railPair');
-    r.click('cm-fn-tyc2');
+    r.click('cm-place-tyc2');
     expect(insideToolOf(r.id)).toBeNull();
   });
 

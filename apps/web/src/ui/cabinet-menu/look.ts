@@ -100,6 +100,13 @@ export function applyLook(l: Look, label: string, patch: Readonly<Record<string,
   return done.some(Boolean);
 }
 
+/** Ubere úchytku čelům v rozsahu (Ctrl nebo Shift + klik na druh úchytky); bez úchytek to řekne. */
+export function dropHandles(l: Look): boolean {
+  if (l.fields.some((f) => f.cell.handle)) return applyLook(l, 'Ubrat úchytku', { handle: null });
+  l.s.toast('Čela úchytku nemají, není co ubrat.');
+  return false;
+}
+
 /** Hodnota společná všem čelům v rozsahu; undefined = liší se nebo žádné čelo není. */
 export function common<T>(l: Look, of: (f: FrontField) => T): T | undefined {
   const [first, ...rest] = l.fields;

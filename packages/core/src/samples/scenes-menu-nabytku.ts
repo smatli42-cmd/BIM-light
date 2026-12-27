@@ -27,8 +27,8 @@ export const FURNITURE_MENU_SCENE: Sample = {
   date: '2026-12-26',
   description:
     'Místnost se šatní skříní A1 (tři pole: police za dvířky, prázdné pole, zásuvky a šatní tyč) a stolem. ' +
-    'Dvojklikem na skříň otevři editor. Zkus: Přidat › Vnitřek › Příčka a klik do ' +
-    'prostředního pole; klik na příčku a Deska vlevo; Police v části šířky; Dvě tyče nad sebou; hledání „polštář“; ' +
+    'Dvojklikem na skříň otevři editor. Zkus: klik do prostředního pole ' +
+    'a Přidat › Vnitřek › Příčka; klik na příčku a Deska vlevo; Police v části šířky; Dvě tyče nad sebou; hledání „polštář“; ' +
     'u vybrané přihrádky záložka Nastavit a světlá šířka. Stůl má v panelu vlastní skupiny.',
   build(c) {
     c.run('wall.chain', {

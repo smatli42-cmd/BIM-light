@@ -74,8 +74,8 @@ test(`${T}: paleta zkratek místo nástrojů půdorysu, bez posouvání; nástro
         (window.__bim!.query('cabinet.spaces', { cabinetId: id }) as { spaces: { front: string }[] }).spaces,
       cabinetId,
     );
-  await tool(page, 'cm-pal-policeP');
   await clickFront(page, 400, 1000);
+  await tool(page, 'cm-pal-policeP');
   await expect.poll(async () => (await spaces()).length).toBe(3);
   await page.getByTestId('undo').click();
   await expect.poll(async () => (await spaces()).length).toBe(2);

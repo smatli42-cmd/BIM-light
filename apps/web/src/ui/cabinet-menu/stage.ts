@@ -4,6 +4,7 @@ import type { Cabinet } from '@bim-light/core';
 import { menuOf, pickKindOf } from '../../session/cabinet-menu.ts';
 import { faceToolOf } from '../../session/cabinet-face-tool.ts';
 import { insideToolOf } from '../../session/cabinet-inside-tool.ts';
+import { lastStepOf } from '../../session/cabinet-step.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
 import type { GroupKey } from '../cabinet-panel/summary.ts';
 
@@ -25,7 +26,7 @@ export const perSpace = (g: GroupKey) => g === 'vnitrek' || g === 'cela' || g ==
 
 export function menuStage(c: Cabinet): GroupKey {
   if (c.table) return 'rozmery';
-  if (insideToolOf(c.id) || faceToolOf(c.id)) return 'vnitrek';
+  if (insideToolOf(c.id) || faceToolOf(c.id) || lastStepOf(c)?.inside) return 'vnitrek';
   // Podpěra, konzole a výřez patří dovnitř; čalounění a doplňky jdou i na čela.
   const job = placeToolOf(c.id)?.job;
   if (job && ['cutout', 'support'].includes(job.kind)) return 'vnitrek';

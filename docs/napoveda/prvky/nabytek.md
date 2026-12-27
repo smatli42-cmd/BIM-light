@@ -129,7 +129,7 @@ skříň), **Shift** přidá další přihrádku, Esc výběr zruší. V panelu:
 - **Pant** čela: *naložený* (výchozí, čelo zvenku přes bok; na příčce sdílené s dalším čelem k ose),
   *polonaložený* (každé čelo přes polovinu boku i příčky), *vložený* (čelo uvnitř korpusu mezi boky,
   spára 3 mm). Je ve skupině *Vzhled čel*, u vybraného čela v *Nastavit*.
-- **Rozdělit** – *Vnitřek › Příčka* nebo *Pevná police*: klikni do přihrádky na místo desky. *Víc naráz* ji rozdělí na
+- **Rozdělit** – *Vnitřek › Příčka* nebo *Pevná police*: každý klik na obrázek přidá jednu a řadu srovná, Ctrl + klik ubere; zaměřovač v rohu obrázku ji dá na místo kliknutí. *Víc naráz* ji rozdělí na
   stejné díly. *Sloučit přihrádky* zruší přepážku, na kterou klikneš. *Rozdělit jen dvířka* udělá jen spáru v čele – třeba
   dvoje dvířka nad sebou – a uvnitř nepřibude police ani příčka.
 - **Světlé rozměry** v *Nastavit* – šířka a výška mezi deskami. *Rovnoměrná* přihrádka si dělí zbytek s ostatními,

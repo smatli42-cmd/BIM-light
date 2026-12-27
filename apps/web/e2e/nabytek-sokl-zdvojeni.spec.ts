@@ -2,7 +2,7 @@
 // vlastnostech korpusu, Zdvojit vybranou příčku (dělení dvojitou deskou z lišty zrušeno – po jedné) a mezera.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { addFn, frontPoint, openFlag, tool } from './nabytek-helpers.ts';
+import { addFn, frontPoint, openFlag, placeFn, tool } from './nabytek-helpers.ts';
 
 type B = {
   id: string;
@@ -73,7 +73,7 @@ test('připomínka uživatele (zdvojená deska 7, po jedné 2026-12-12): Rozděl
   const { id, boards } = await editor(page, 0);
   const bars = async () =>
     (await boards()).filter((b) => b.gen?.startsWith('bar:')).sort((a, b) => a.x - b.x);
-  await addFn(page, 'vnitrek', 'pricka');
+  await placeFn(page, 'vnitrek', 'pricka');
   const at = await frontPoint(page, 500, 1000);
   await page.mouse.move(at.x, at.y, { steps: 3 });
   await page.mouse.click(at.x, at.y);

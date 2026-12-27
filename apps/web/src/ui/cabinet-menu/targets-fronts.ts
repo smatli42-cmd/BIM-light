@@ -17,8 +17,9 @@ import type { PageId } from './catalog.ts';
 import { frontsAt, frontsWithoutSliding, spacesAt, type FrontAt } from './ctx.ts';
 import { keepFrontPick } from './front-pick.ts';
 import { independent } from './fronts-own.ts';
-import { applyLook, cabinetLook, common, handleKey, handleParam } from './look.ts';
+import { applyLook, cabinetLook, common, dropHandles, handleKey, handleParam } from './look.ts';
 import { openGroup } from './open.ts';
+import { stepFront } from './targets-step.ts';
 import type { Ctx, Target, Targets } from './targets.ts';
 
 const corpus = ({ c }: Ctx) => !!c.corpus;
@@ -63,6 +64,53 @@ export function setFront({ s, c }: Ctx, at: FrontAt, patch: Record<string, unkno
 const front = (patch: Record<string, unknown>, test: (cell: FrontCell) => boolean) =>
   onFront('Čela', (x, at) => setFront(x, at, patch), test, patch['front'] !== 'drawers');
 
+/** Ubere jednu z věcí, které má vybrané čelo; text = čelo žádnou nemá. */
+const oneLess = (
+  t: Target,
+  count: (cell: FrontCell) => number,
+  none: string,
+  run: (x: Ctx) => void,
+): Target => {
+  const n = (x: Ctx) => Math.max(0, ...cellsAt(x).map(count));
+  return {
+    ...t,
+    count: (x) => (t.on?.(x) ? n(x) : 0),
+    less: (x) => (n(x) ? run(x) : x.s.toast(none)),
+  };
+};
+const drawersOf = (cell: FrontCell) => (cell.front === 'drawers' ? drawerCount(cell) : 0);
+const wingsOf = (cell: FrontCell) => (cell.front === 'doors' ? 2 : cell.front === 'door' ? 1 : 0);
+
+/** Křídlo dvířek: Ctrl + klik jedno ubere (pár → jedna dvířka → otevřená). */
+const doors = (t: Target) =>
+  oneLess(
+    t,
+    wingsOf,
+    'Ve výběru nejsou dvířka, není co ubrat.',
+    onFront('Ubrat křídlo', (x, at) => {
+      const cell = frontFieldAt(x.c, at.path, at.fronts)?.cell;
+      const n = cell ? wingsOf(cell) : 0;
+      if (n) setFront(x, at, { front: n > 1 ? 'door' : 'none' });
+    }).run,
+  );
+
+/** Zásuvky po jedné (připomínka uživatele 2026-12-11 / 9): klik přidá jednu, ubraná poslední nechá přihrádku otevřenou. */
+const drawersBy = (by: 1 | -1) =>
+  onFront(
+    by > 0 ? 'Zásuvka' : 'Ubrat zásuvku',
+    (x, at) => {
+      const cell = frontFieldAt(x.c, at.path, at.fronts)?.cell;
+      const n = cell ? drawersOf(cell) : 0;
+      if (by < 0) return void (n && setFront(x, at, n > 1 ? { drawers: n - 1 } : { front: 'none' }));
+      // Z různých výšek jen srovná, počet zůstane.
+      const same = cell?.front === 'drawers' && cell.drawerHeights ? n : n + 1;
+      setFront(x, at, { front: 'drawers', drawers: same, drawerHeights: null });
+    },
+    (cell) => cell.front === 'drawers' && !cell.drawerHeights,
+  );
+const drawers = (t: Target) =>
+  oneLess(t, drawersOf, 'Ve výběru nejsou zásuvky, není co ubrat.', drawersBy(-1).run);
+
 /** Zásuvky různé: spodní vysoká, ostatní nízké; počet zůstane. Už různé výšky (třeba zapsané v mm) klik nemění. */
 const uneven: Target = onFront(
   'Zásuvky různé',
@@ -87,11 +135,13 @@ const overlay = (v: DoorOverlay) =>
     { overlay: v },
     (x) => common(cabinetLook(x), (f) => f.cell.overlay ?? 'full') === v,
   );
-const handle = (kind: CabinetHandleKind | 'none') =>
-  look('Úchytka', { handle: handleParam(kind) }, (x) => {
+const handle = (kind: CabinetHandleKind | 'none'): Target => ({
+  ...look('Úchytka', { handle: handleParam(kind) }, (x) => {
     const l = cabinetLook(x);
     return common(l, (f) => handleKey(l, f)) === kind;
-  });
+  }),
+  less: (x) => void dropHandles(cabinetLook(x)),
+});
 
 /** Styl ze šablony; null = hladké čelo. */
 const style = (template: string | null): Target =>
@@ -139,17 +189,17 @@ const door = (side: DoorHinge) =>
   front({ front: 'door', hinge: side }, (q) => q.front === 'door' && (q.hinge ?? 'left') === side);
 
 export const FRONT_TARGETS: Targets = {
-  dvL: door('left'),
-  dvP: door('right'),
-  vyklop: door('top'),
-  sklop: door('bottom'),
-  dvPar: front({ front: 'doors' }, (q) => q.front === 'doors'),
-  zasuvky: front({ front: 'drawers', drawerHeights: null }, (q) => q.front === 'drawers' && !q.drawerHeights),
-  zasNest: uneven,
+  dvL: doors(door('left')),
+  dvP: doors(door('right')),
+  vyklop: doors(door('top')),
+  sklop: doors(door('bottom')),
+  dvPar: doors(front({ front: 'doors' }, (q) => q.front === 'doors')),
+  zasuvky: drawers(drawersBy(1)),
+  zasNest: drawers(uneven),
   vypln: front({ front: 'filler' }, (q) => q.front === 'filler'),
   otevrena: front({ front: 'none' }, (q) => q.front === 'none'),
   integr: front({ front: 'integrated' }, (q) => q.front === 'integrated'),
-  jenDv: splitFront('rows'),
+  jenDv: stepFront(splitFront('rows')),
   nezavis: { can: corpus, on: ({ c }) => !!c.fronts, run: ({ s, c }) => independent(s, c, !c.fronts) },
   posuvne: page('posuvne', ({ c }) => !!c.sliding),
   st_hladke: style(null),

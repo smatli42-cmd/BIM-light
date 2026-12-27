@@ -204,7 +204,7 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve
   };
   await put(500);
   // Příčka obrázkem: klik do přihrádky ji vloží na místo náhledu.
-  await tool(page, 'cm-fn-pricka');
+  await tool(page, 'cm-place-pricka');
   await put(500);
   type Sp = { spaces: { path: number[]; width: number; front: string }[] };
   const spaces = () =>
@@ -251,7 +251,7 @@ test('navrh-editor-skrine E2: přihrádky – rozdělit svisle, světlost 400 ve
   await expect(pic).toHaveAttribute('data-picked', /^\[\[[01]\],\[[01]\]\]$/);
   // Po jedné (připomínka uživatele 2026-12-12): klik = jedna police v přihrádce, kam se kliklo.
   await tool(page, 'cm-back');
-  await tool(page, 'cm-fn-policeN');
+  await tool(page, 'cm-place-policeN');
   await put(200);
   await expect.poll(async () => (await spaces()).spaces[0]?.front).toBe('none');
   await expect

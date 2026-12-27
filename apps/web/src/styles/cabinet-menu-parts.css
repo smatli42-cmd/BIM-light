@@ -32,6 +32,51 @@
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+/* Obrázek, který přidává po jedné: vlevo nahoře − s počtem, vpravo nahoře umístění myší. */
+.cm-tw {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.cm-tw > .cm-mene,
+.cab-r7-panel .cm-tw > .cm-misto {
+  position: absolute;
+  top: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.cm-tw > .cm-mene {
+  left: 0.2rem;
+  gap: 0.3rem;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.cab-r7-panel .cm-tw > .cm-misto {
+  right: 0.2rem;
+  padding: 0;
+  color: var(--muted);
+}
+.cm-tw > .cm-mene:hover,
+.cab-r7-panel .cm-tw > .cm-misto:hover {
+  border-color: var(--line-strong);
+  background: var(--btn-hover);
+}
+.cab-r7-panel .cm-tw > .cm-misto[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .cm-t > .cm-pic {
   width: 100%;
   height: auto;

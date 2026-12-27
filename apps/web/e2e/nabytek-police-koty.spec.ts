@@ -42,7 +42,7 @@ async function put(page: Page, fn: string, z: number) {
   await tool(page, 'cm-tab-pridat');
   const group = page.getByTestId('cm-group-vnitrek');
   if (await group.isVisible()) await group.click();
-  await tool(page, `cm-fn-${fn}`);
+  await tool(page, `cm-place-${fn}`);
   const p = await frontPoint(page, 500, z);
   await page.mouse.move(p.x, p.y, { steps: 3 });
   await page.mouse.click(p.x, p.y);

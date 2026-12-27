@@ -31,13 +31,30 @@ Vyzkoušej ve scéně [Lavice, pult, stoly](ukazka:lavice-pult).
   a zásuvky, u lavice vzory čalounění, u police konzole a háčky.
 - Rozšíříš-li panel tažením za pravý okraj, zůstane seznam skupin vlevo a otevřená skupina vpravo.
 
+## Rychlé skládání: klik přidá, další klik přidá další
+
+Vyzkoušej ve scéně [Rychlé skládání](ukazka:rychle-skladani): v prázdné skříni klikni třikrát na *Příčka* a máš čtyři
+stejné přihrádky.
+
+- **Klik na obrázek** *Příčka*, *Pevná police*, *Nastavitelná police*, *Výsuvná police* nebo *Šatní tyč* věc hned vloží.
+  Další klik přidá další do téže řady a řada se srovná na stejné díly. Do kresby klikat nemusíš.
+- **Kam:** do vybrané přihrádky (i do více vybraných najednou), bez výběru do celé skříně. Je-li skříň rozdělená na
+  sloupce, police bez výběru přibude v každém z nich. Ostatní části skříně zůstanou stát.
+- **Ubrat jednu:** Ctrl nebo Shift + klik na stejný obrázek, nebo malé **−** s počtem v rohu obrázku. Zbylé se srovnají.
+- **Na přesné místo:** zaměřovač v pravém rohu obrázku. Pak najeď do skříně a klikni.
+- Stejně přidávají a ubírají **zásuvky** a *Rozdělit jen dvířka*. U dvířek, úchytek a lišt Ctrl nebo Shift + klik ubírá.
+- Úzká paleta vlevo se chová stejně; **−** ukáže u ikony, na kterou jsi klikl naposled.
+
+Věc zamčená zámkem se neposune, program to řekne. Každý klik je jeden krok Zpět.
+
 ## Obrázek, místo, hotovo
 
-1. Klikni na obrázek (třeba *Příčka*). Nahoře v panelu se ukáže, co nástroj dělá.
+1. Klikni na zaměřovač v rohu obrázku (třeba *Příčka*), u ostatních věcí na obrázek samotný. Nahoře v panelu se ukáže,
+   co nástroj dělá.
 2. Najeď do skříně. Pod kurzorem je náhled nové desky a míry po obou stranách.
 3. Klikni. Věc se vloží přesně tam, kde byl náhled, je hned vybraná a nástroj skončí.
 
-Druhý klik na stejný obrázek nebo Esc nástroj vypne. Každé vložení je jeden krok Zpět.
+Druhý klik na totéž nebo Esc nástroj vypne. Každé vložení je jeden krok Zpět.
 
 - **Police** (pevná i nastavitelná) sedne na výšku kliknutí. Ručně umístěné police srovná *Srovnat police*
   v Nastavit přihrádky.

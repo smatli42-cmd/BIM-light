@@ -12,7 +12,7 @@ Etapa 7 (výklop, LED, nohy z AI, ukázka `?ukazka=vyklopy-nohy`): schváleno 26
 | Panel skříně a sestavy, palety obou editorů | záložky Přidat a Nastavit, paleta zkratek |
 | Nástroj *Skříň na míru* s poli v info boxu, úvodní formulář nové skříně, nabídka Nábytek | paleta *Nábytek* › *Nový kus nábytku* (prázdný korpus má stejná pole) |
 | *Knihovna nábytku…* v paletě | *Nový kus nábytku*, odtud *Otevřít okno Knihovna…* |
-| Shift + klik na ikonu ubere jednu věc | koš, Delete nebo − u počtu |
+| Shift + klik na ikonu ubere jednu věc | totéž, i Ctrl + klik a − na obrázku (vráceno 27. 12. 2026) |
 | Styl čela příkazem `cabinet.setFrontStyle` | panel volá `cabinet.setFrontLook` (umí i rozsah), starý příkaz zůstal pro AI |
 
 Zrušené bez náhrady: jen *Výkres samotné skříně* a *Kóty po dílcích* (E5-1).
@@ -171,7 +171,7 @@ a sestavu popisují tabulky u etap 4 a 6, vybranou desku tabulka u etapy 3.
 | Šablona, Změnit slovy, uložit atyp, legenda, 3D | Šablony a atypy; Nastavit |
 | Tyč: druh, výšky, profil | Nastavit tyč |
 | Nožka | Nastavit nožky (stejná pole jako Sokl a nohy) |
-| Paleta: Shift + klik ubírá po jedné | koš, počítadla + / − a Sloučit (bez Shiftu) |
+| Paleta: klik přidá jednu a srovná řadu, Shift + klik ubere | totéž na obrázku i v paletě, i Ctrl a − (vráceno 27. 12. 2026) |
 | Paleta: madlo dalším klikem mění rozteč | Úchytky › Míry, řada roztečí |
 | Paleta: otvor, rozdělit, deska na ploše | Desky a tvary |
 | Paleta: zdvojit, kóta, obnovit kóty, zámek, smazat | Desky a tvary; Nastavit › Kóty a výkres; zámek a koš u dílce |
@@ -207,6 +207,31 @@ Formát dat 176, ukázka `?ukazka=vyklopy-nohy`.
 
 Čísla etap jsou podle nového pořadí (2 = umístění dílů a čalouněný panel, 3 = čalounění a doplňky, 4 = nový kus
 a stoly).
+
+## Rychlé skládání (pokyn uživatele 27. 12. 2026)
+
+Předělání menu ztratilo skládání skříně klikáním na ikonu; vráceno a doplněno. Příkaz `cabinet.stepInside` (přidat / ubrat
+jednu věc, více přihrádek naráz), jádro `cabinet/inside-row.ts` a `inside-step.ts`, panel `targets-step.ts`, `step-tile.tsx`,
+paleta `ShortcutPalette.tsx`. Ukázka `?ukazka=rychle-skladani`, e2e `nabytek-rychle-skladani`. Formát dat beze změny.
+
+| Obrázek | Klik | Ctrl / Shift + klik nebo − |
+| --- | --- | --- |
+| Příčka, Pevná police, Nastavitelná a Výsuvná police | +1, řada na stejné díly | −1, zbylé se srovnají |
+| Šatní tyč, Dvě tyče, Výsuvná tyč | vloží | ubere |
+| Zásuvky | +1 (z různých výšek jen srovná) | −1, poslední = bez čela |
+| Dvířka | nasadí (pár obě křídla) | −1 křídlo |
+| Rozdělit jen dvířka | +1 spára, stejné díly | −1 |
+| Úchytka | na všechna čela výběru | ubere |
+| Dotáhnout ke stěnám | všechny strany s mezerou | −1 lišta |
+
+- **RS-1** Klik na obrázek vloží a nástroj nezapne: jinak by klik do kresby kvůli výběru jiné přihrádky vložil další desku.
+  Přesné místo má zaměřovač v rohu obrázku.
+- **RS-2** Výběr se vložením nemění, další klik tak pokračuje v téže řadě. Ve vybrané přihrádce se dělí jen ona, sousedy stojí.
+  Bez výběru platí celá skříň; je-li dělená na sloupce, pevná police přibude v každém.
+- **RS-3** Nová přihrádka převezme obsah, mají-li všechny v řadě stejný, jinak je prázdná. Ubírá se nejdřív prázdná.
+- **RS-4** Ubrání nikdy nesáhne na nadřazenou řadu; na nule program řekne, že není co ubrat.
+- **RS-5** Příčka posunutá číslem se srovná, příčka se zámkem klik odmítne s vysvětlením.
+- **RS-6** V úzké paletě je − jen u naposled použité ikony. Po vložení dovnitř se kresba ukáže bez dvířek.
 
 ## Rozhodl Code (k potvrzení)
 

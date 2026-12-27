@@ -76,7 +76,7 @@ test(`${T} 1.3: skříň se třemi poli, deska vlevo od příčky, police v čá
 
   // Pravé pole: dvě tyče nad sebou.
   await clickFront(page, 2000, 1700);
-  await tap('cm-fn-tyc2');
+  await tap('cm-place-tyc2');
   await clickFront(page, 2000, 1500);
   await expect(title).toHaveText('Šatní tyč');
   const done = await facts(page, id);
@@ -95,9 +95,10 @@ test(`${T} 1.2: Esc vypne nástroj, zavře stránku a zruší výběr; paleta zk
   await clickFront(page, 1200, 1300);
   await expect(page.getByTestId('cm-title')).toHaveText('Přihrádka');
   await page.getByTestId('cm-group-cela').click();
-  await page.getByTestId('cm-pal-pricka').click();
+  // Kóta čeká na klik do kresby; věci dovnitř se vkládají hned (nabytek-rychle-skladani.spec.ts).
+  await page.getByTestId('cm-pal-kota').click();
   await expect(page.getByTestId('cm-tool')).toBeVisible();
-  await expect(page.getByTestId('cm-pal-pricka')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('cm-pal-kota')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('cm-tool')).toBeHidden();
   await expect(page.getByTestId('cm-back')).toBeVisible();

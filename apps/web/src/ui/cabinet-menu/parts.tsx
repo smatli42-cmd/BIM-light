@@ -6,7 +6,8 @@ import { GROUPS } from './catalog.ts';
 import { FN, type FnId, type FnText } from './fn-texts.ts';
 import { openGroup } from './open.ts';
 import { Pic } from './Pic.tsx';
-import { TARGETS, usable, type Ctx } from './targets.ts';
+import { Less, Place, stepTitle } from './step-tile.tsx';
+import { lessKey, press, TARGETS, usable, type Ctx } from './targets.ts';
 
 export const ICONS = {
   next: 'M6 3l5 5-5 5',
@@ -29,8 +30,8 @@ export function Tile(p: {
   note?: string | undefined;
   pic: string | ComponentChildren;
   on?: boolean | undefined;
-  title?: string;
-  run: () => void;
+  title?: string | undefined;
+  run: (e: MouseEvent) => void;
 }) {
   return (
     <button
@@ -55,15 +56,25 @@ export function Fn({ x, id, note }: { x: Ctx; id: FnId; note?: string }) {
   const t = TARGETS[id];
   if (!t || !usable(x, id)) return null;
   const text: FnText = FN[id];
-  return (
+  const tile = (
     <Tile
       testid={`cm-fn-${id}`}
       name={text.name}
       note={note ?? text.note}
       pic={picOf(id)}
       on={t.on?.(x)}
-      run={() => t.run(x)}
+      title={stepTitle(id)}
+      run={(e) => press(x, id, lessKey(e))}
     />
+  );
+  const { place } = t;
+  if (!t.count && !place) return tile;
+  return (
+    <div class="cm-tw">
+      {tile}
+      <Less x={x} id={id} />
+      {place && <Place x={x} id={id} run={place} />}
+    </div>
   );
 }
 

@@ -11,8 +11,9 @@ import {
 import { Num } from '../../cabinet-panel/fields.tsx';
 import { CustomHandlePic } from '../../cabinet-panel/handle-custom-pic.tsx';
 import type { FnId } from '../fn-texts.ts';
-import { applyLook, common, handleKey, handleParam, type Look } from '../look.ts';
+import { applyLook, common, dropHandles, handleKey, handleParam, type Look } from '../look.ts';
 import { Act, Grid, Note, Section, Tabs, Tile } from '../parts.tsx';
+import { lessKey } from '../targets.ts';
 import { FnTile, NO_FRONTS, ScopeTiles } from './look.tsx';
 
 const KINDS: readonly (readonly [FnId, CabinetHandleKind | 'none'])[] = [
@@ -39,12 +40,14 @@ const EDGE = 60;
 
 function Kinds({ l, now }: { l: Look; now: string | undefined }) {
   const m = l.s.model;
-  const set = (key: string) => applyLook(l, 'Úchytka', { handle: handleParam(key) });
+  /** Ctrl nebo Shift + klik úchytku ubere. */
+  const set = (key: string, e: MouseEvent) =>
+    lessKey(e) ? dropHandles(l) : applyLook(l, 'Úchytka', { handle: handleParam(key) });
   return (
     <Section title="Druh">
       <Grid>
         {KINDS.map(([id, key]) => (
-          <FnTile key={id} id={id} on={now === key} run={() => set(key)} />
+          <FnTile key={id} id={id} on={now === key} run={(e) => set(key, e)} />
         ))}
         {frontHandleTemplates(m).map((t) => (
           <Tile
@@ -54,7 +57,7 @@ function Kinds({ l, now }: { l: Look; now: string | undefined }) {
             note="můj díl z AI"
             pic={<CustomHandlePic m={m} templateId={t.id} />}
             on={now === `tpl:${t.id}`}
-            run={() => set(`tpl:${t.id}`)}
+            run={(e) => set(`tpl:${t.id}`, e)}
           />
         ))}
       </Grid>

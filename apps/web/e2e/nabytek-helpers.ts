@@ -54,6 +54,12 @@ export async function addFn(page: Page, g: string, fn: string) {
   await page.getByTestId('cm-page').getByTestId(`cm-fn-${fn}`).click();
 }
 
+/** Zaměřovač „Umístit myší“ na obrázku: zapne nástroj, který čeká na klik do kresby (samotný obrázek vkládá hned). */
+export async function placeFn(page: Page, g: string, fn: string) {
+  await addGroup(page, g);
+  await page.getByTestId('cm-page').getByTestId(`cm-place-${fn}`).click();
+}
+
 /** Řádek záložky Nastavit celého kusu (materialy, poloha, vykres, vypisy, zamky, ulozit). */
 export async function setRow(page: Page, row: string) {
   await page.getByTestId('cm-tab-nastavit').click();

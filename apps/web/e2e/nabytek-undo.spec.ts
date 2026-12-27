@@ -1,7 +1,7 @@
 // Připomínka uživatele 2026-12-11 (editor 1): „v editoru nefunguje tlačítko zpět, editor při jeho zmáčknutí
 // spadne“ – po Zpět zůstal výběr přihrádky, která už neexistuje. Zpět (tlačítko i Ctrl+Z) po každém druhu úpravy.
 import { expect, test } from './base.ts';
-import { addFn, addGroup, expand, openFlag } from './nabytek-helpers.ts';
+import { addGroup, expand, openFlag, placeFn } from './nabytek-helpers.ts';
 
 test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách, zásuvkách, šabloně a barvě – editor nespadne', async ({
   page,
@@ -25,8 +25,8 @@ test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách
     await page.getByTestId('cm-page').getByTestId(`cm-fn-${fn}`).click();
   };
   const acts: (() => Promise<void>)[] = [
-    async () => (await addFn(page, 'vnitrek', 'policeP'), await pick()),
-    async () => (await clear(), await addFn(page, 'vnitrek', 'pricka'), await pick()),
+    async () => (await placeFn(page, 'vnitrek', 'policeP'), await pick()),
+    async () => (await clear(), await placeFn(page, 'vnitrek', 'pricka'), await pick()),
     async () => (await clear(), await pick(), await cell('dvL')),
     async () => (await clear(), await pick(), await cell('zasuvky')),
     async () => (

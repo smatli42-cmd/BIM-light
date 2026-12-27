@@ -56,7 +56,7 @@ export function ScopeTiles({ l }: { l: Look }) {
 }
 
 /** Dlaždice funkce s vlastní akcí (stejné jméno, obrázek a místo jako v hledání). */
-export function FnTile(p: { id: FnId; on: boolean; name?: string; run: () => void }) {
+export function FnTile(p: { id: FnId; on: boolean; name?: string; run: (e: MouseEvent) => void }) {
   const t: FnText = FN[p.id];
   return (
     <Tile

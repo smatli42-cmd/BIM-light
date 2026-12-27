@@ -97,8 +97,9 @@ describe(P, () => {
     const r = rig(false);
     r.slide();
     r.pick('space', 'pridat');
-    r.tap('zasuvky');
-    expect(r.first()).toEqual(['drawerFront', 'drawerFront', 'drawerFront']);
+    // Zásuvky přibývají po jedné (pokyn uživatele 2026-12-27).
+    r.tap('zasuvky', 'zasuvky');
+    expect(r.first()).toEqual(['drawerFront', 'drawerFront']);
     expect(r.c().sliding).toBeDefined();
     remove(r.s, r.c());
     expect(r.first()).toEqual([]);

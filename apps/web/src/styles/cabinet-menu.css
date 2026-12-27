@@ -248,29 +248,44 @@
   border-right: 1px solid var(--line);
   background: var(--surface);
 }
-.cm-pal > button {
+/* V nízkém okně se ikony zmenší, paleta se neposouvá. */
+.cm-pal > .cm-tw {
+  height: 3.4rem;
+  min-height: 0;
+}
+.cm-pal button:not(.cm-mene) {
   display: grid;
   place-items: center;
   width: 3.6rem;
-  height: 3.4rem;
+  height: 100%;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: var(--r-sm);
   background: none;
   cursor: pointer;
 }
-.cm-pal > button:hover:not(:disabled) {
+.cm-pal button:not(.cm-mene):hover:not(:disabled) {
   background: var(--hover);
 }
-.cm-pal > button[aria-pressed='true'] {
+.cm-pal button:not(.cm-mene)[aria-pressed='true'] {
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.cm-pal > button:disabled {
+.cm-pal button:not(.cm-mene):disabled {
   opacity: 0.35;
   cursor: default;
 }
 .cm-pal svg {
   width: 3rem;
   height: 2.4rem;
+}
+/* Nízké a u spodní hrany: střed ikony musí zůstat volný, ať další klik přidává. */
+.cm-pal > .cm-tw > .cm-mene {
+  top: auto;
+  right: -0.4rem;
+  bottom: -0.2rem;
+  left: auto;
+  height: 1.4rem;
+  padding: 0 0.3rem;
 }
