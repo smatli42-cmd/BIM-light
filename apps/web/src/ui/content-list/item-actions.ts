@@ -20,7 +20,7 @@ import { openInActive } from '../../session/windows.ts';
 import { open3DView } from '../../view3d/state.ts';
 import { selectGroupType } from './group-types.ts';
 import { tabLabel } from '../layout/WindowTabs.tsx';
-import type { PlaceSource } from '../sheet/organizer-actions.ts';
+import { closeOrganizer, type PlaceSource } from '../sheet/organizer-actions.ts';
 import { renameSource } from '../sheet/rename.ts';
 import { renameStorey } from '../storeys/storey-actions.ts';
 import type { ItemKind, ListItem } from './types.ts';
@@ -121,9 +121,11 @@ export function placePiece(s: Session, drawingId: Id, sheetId?: Id) {
 }
 
 /** Řekne, kam pohled přišel; výkres se otevře až na přání, aby se dalo umisťovat dál. */
-function tellPlaced(s: Session, sheetId: Id | undefined) {
+export function tellPlaced(s: Session, sheetId: Id | undefined, what = '') {
   if (!sheetId || !s.model.sheets[sheetId]) return;
   const name = tabLabel(s, { kind: 'sheet', id: sheetId });
-  if (windowSheet(s, s.active)?.id === sheetId) s.toast(`Na výkresu ${name}.`);
-  else s.toast(`Na výkresu ${name}.`, 'ok', { label: 'Otevřít výkres', run: () => openSheet(s, sheetId) });
+  const text = what ? `${what} na výkresu ${name}.` : `Na výkresu ${name}.`;
+  if (windowSheet(s, s.active)?.id === sheetId) s.toast(text);
+  else
+    s.toast(text, 'ok', { label: 'Otevřít výkres', run: () => (closeOrganizer(s), openSheet(s, sheetId)) });
 }

@@ -570,3 +570,19 @@
   border: 0;
   border-top: 1px solid var(--line);
 }
+
+/* Hromadné úpravy vybraných řádků (OB4, maketa .hrom). */
+.cl-bulk-buttons {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.cl .cl-bulk-buttons .btn-primary {
+  color: var(--accent-ink);
+}
+
+/* Seznamy jako sloupce Organizátoru (OB5). */
+.cl-list[data-drop='into'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}

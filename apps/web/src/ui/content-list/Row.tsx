@@ -3,9 +3,10 @@
 import { viewDiff } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
+import { noteOf, type PlaceSource } from '../sheet/organizer-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
-import { canRemove, openRow, removeRow, renameRow } from './item-actions.ts';
-import { canPick, type ListCtx } from './list-ctx.ts';
+import { canRemove, openRow, removeFromViews, removeRow, renameRow, sourceOf } from './item-actions.ts';
+import { bulkOn, canPick, type ListCtx } from './list-ctx.ts';
 import type { Near } from './folder-menu.ts';
 import { rowMenu } from './row-menu.ts';
 import { marked } from './search.ts';
@@ -60,8 +61,13 @@ function Marks({ s, x, open }: { s: Session; x: ListItem; open: boolean }) {
   );
 }
 
-function Meta({ s, x, open }: { s: Session; x: ListItem; open: boolean }) {
-  if (x.note) return <span class="cl-meta">{x.note}</span>;
+const scaleNote = (s: Session, { kind, id }: ListItem) =>
+  kind === 'section' || kind === 'roomElevation' || kind === 'view3d' ? noteOf(s.model, { kind, id }) : '';
+
+function Meta({ s, x, open, org }: { s: Session; x: ListItem; open: boolean; org: boolean }) {
+  // V Organizátoru má měřítko i řádek Projektu.
+  const note = x.note ?? (org && !x.view && scaleNote(s, x));
+  if (note) return <span class="cl-meta">{note}</span>;
   if (!x.view) return null;
   return (
     <span class="cl-meta">
@@ -73,9 +79,10 @@ function Meta({ s, x, open }: { s: Session; x: ListItem; open: boolean }) {
 }
 
 /** Bublina: celý název, sada a co udělá klik. */
-function tip(s: Session, x: ListItem): string {
+function tip(s: Session, x: ListItem, org: boolean): string {
   const style = x.view && s.model.display.styles[x.view.styleId]?.name;
   const what = x.kind === 'groupType' ? 'Klik vybere všechny v modelu' : 'Klik otevře';
+  if (org) return `${x.full}\nKlik vybere, táhni na výkres nebo do Pohledů, dvojklik nebo F2 přejmenuje`;
   return `${x.full}${style ? ` (sada ${style})` : ''}\n${what}, F2 přejmenuje`;
 }
 
@@ -121,6 +128,23 @@ function RenameRow({ c, x, depth }: { c: ListCtx; x: ListItem; depth: number }) 
   );
 }
 
+/** Sloupec Pohledy v Organizátoru: křížek odebere jedním klikem; uložený půdorys ho nemá, místo drží zarovnání. */
+export function Remove({ c, name, source }: { c: ListCtx; name: string; source: PlaceSource | null }) {
+  if (!c.org || c.tab !== 'views') return null;
+  if (!source) return <span class="cl-more" />;
+  return (
+    <button
+      class="cl-more"
+      data-testid="cl-remove"
+      aria-label={`Odebrat z Pohledů: ${name}`}
+      title="Odebrat z Pohledů"
+      onClick={() => removeFromViews(c.s, source)}
+    >
+      <Icon name="close" size={16} />
+    </button>
+  );
+}
+
 interface RowProps {
   c: ListCtx;
   x: ListItem;
@@ -142,22 +166,24 @@ export function Row({ c, x, at, depth, near }: RowProps) {
     c.openMenu(anchor, x.full, (submenu) =>
       rowMenu(
         {
-          ...{ s, tab: c.tab, submenu, pick, near },
+          ...{ s, tab: c.tab, submenu, pick: c.org ? null : pick, near, opened: c.org?.opened },
           rename: (key) => c.setRenaming(key === x.key ? at : key),
         },
         x,
       ),
     );
   const click = (e: MouseEvent) => {
+    const more = e.ctrlKey || e.metaKey || (e.shiftKey && bulkOn());
+    if (c.org && !more) return check?.only(x, at);
     if (check) check.toggle(x, at, e.shiftKey);
-    else if (canPick(x) && c.tab === 'views' && (e.ctrlKey || e.metaKey)) pick();
-    else openRow(s, x);
+    else if (canPick(x) && (c.tab === 'views' || bulkOn()) && more) pick();
+    else if (!c.org) openRow(s, x);
   };
   return (
     <div
       class={`cl-row${open ? ' on' : ''}${picked ? ' picked' : ''}`}
       style={style}
-      draggable={c.drag !== null}
+      draggable={c.drag !== null || (c.org !== null && canPick(x))}
       data-testid={open && c.tab === 'views' ? 'view-row-open' : undefined}
       onContextMenu={(e) => {
         const more = e.currentTarget.querySelector<HTMLElement>('.cl-more');
@@ -167,15 +193,16 @@ export function Row({ c, x, at, depth, near }: RowProps) {
       }}
     >
       {check && <Check on={picked} name={x.full} onClick={(e) => check.toggle(x, at, e.shiftKey)} />}
+      {picking && !check && bulkOn() && <span class="cl-check" />}
       <button
         class="cl-open"
         data-testid={x.testid}
         data-name={x.full}
         data-key={at}
         aria-current={open ? 'true' : undefined}
-        title={tip(s, x)}
+        title={tip(s, x, !!c.org)}
         onClick={click}
-        onDblClick={() => !check && c.setRenaming(at)}
+        onDblClick={() => (!check || c.org) && c.setRenaming(at)}
         onKeyDown={keysOf(c, x, at)}
       >
         <Icon name={x.icon} size={16} />
@@ -183,7 +210,7 @@ export function Row({ c, x, at, depth, near }: RowProps) {
         <span class="cl-name">
           <Marked text={x.name} query={c.query} />
         </span>
-        <Meta s={s} x={x} open={open} />
+        <Meta s={s} x={x} open={open} org={!!c.org} />
       </button>
       <button
         class="cl-more"
@@ -195,6 +222,7 @@ export function Row({ c, x, at, depth, near }: RowProps) {
       >
         <Icon name="more" size={16} />
       </button>
+      <Remove c={c} name={x.full} source={x.kind === 'view' ? null : sourceOf(x)} />
     </div>
   );
 }

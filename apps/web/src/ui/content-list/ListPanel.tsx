@@ -1,5 +1,11 @@
 // Jeden seznam Obsahu (Projekt nebo Pohledy): lišta, posuvné skupiny a patička (maketa seznam()).
 import type { Id } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
+import { flag } from '../../flags.ts';
+import { organizerState } from '../sheet/organizer-actions.ts';
+import { uniqueRows } from './bulk-actions.ts';
+import { BulkFooter } from './BulkFooter.tsx';
+import { orgDrag } from './org-drag.ts';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import type { Session } from '../../session/session.ts';
@@ -10,15 +16,15 @@ import { NewSchedule } from './Bar.tsx';
 import { OpenFooter, PickFooter } from './Footer.tsx';
 import { nearOf } from './folder-menu.ts';
 import { Group } from './Group.tsx';
-import { canPick, type ListCtx } from './list-ctx.ts';
+import { bulkOn, canPick, type ListCtx, type OrgList } from './list-ctx.ts';
 import { isOpen, listUi, scopeOf, setOpen, type ListTab } from './list-state.ts';
 import { Elsewhere, ListTop, Nothing } from './ListTop.tsx';
 import { stepFocus, type MenuEntry, type OpenMenu } from './menu.tsx';
 import { openItem } from './open-item.ts';
 import { canRestoreElevations } from './project-items.ts';
-import { pathTo, visibleRows, type ListGroup } from './types.ts';
+import { allItems, pathTo, visibleRows, type ListGroup, type ListItem } from './types.ts';
 import { useLists } from './use-lists.ts';
-import { usePicking } from './use-picking.ts';
+import { usePicking, type PickState } from './use-picking.ts';
 import { useReveal } from './use-reveal.ts';
 import type { ViewFilter } from './view-items.ts';
 
@@ -31,6 +37,8 @@ export interface PanelProps {
   query: string;
   setQuery: (q: string) => void;
   openMenu: (m: OpenMenu, toggle: boolean) => void;
+  /** Seznam jako sloupec Organizátoru. */
+  org?: OrgList;
 }
 
 const NO_FILTER: ViewFilter = { free: false, set: null };
@@ -46,7 +54,7 @@ function headAction(c: ListCtx, g: ListGroup) {
         data-testid="storeys-settings"
         aria-label="Nastavení podlaží"
         title="Nastavení podlaží: vložit nad / pod, duplikovat, smazat, úrovně a výšky"
-        onClick={() => openStoreySettings(s)}
+        onClick={() => (openStoreySettings(s), c.org?.opened())}
       >
         <Icon name="settings" size={16} />
       </button>
@@ -87,21 +95,41 @@ function useRenaming(box: { readonly current: HTMLElement | null }) {
   return { renaming, setRenaming };
 }
 
-/** Vybrané řádky v pořadí seznamu. */
+/** Vybrané řádky v pořadí seznamu, každý jednou. */
 const pickedRows = (groups: readonly ListGroup[], ids: readonly Id[]) =>
-  groups.flatMap((g) => g.items.filter((x) => ids.includes(x.id)));
+  uniqueRows(groups.flatMap((g) => allItems(g).filter((x) => ids.includes(x.id))));
+
+/** Patička: hromadné úpravy vybraných, jinak otevřený pohled; Organizátor bez výběru patičku nemá. */
+function Foot(f: {
+  p: PanelProps;
+  c: ListCtx;
+  pick: PickState;
+  picked: readonly ListItem[];
+  open: ComponentChildren;
+}) {
+  const { p, c, pick, picked } = f;
+  if (p.org ? picked.length : pick.picking)
+    return bulkOn() ? (
+      <BulkFooter c={c} rows={picked} end={pick.end} />
+    ) : (
+      <PickFooter s={p.s} ids={pick.ids} onEnd={pick.end} />
+    );
+  return p.org ? null : <>{f.open}</>;
+}
 
 export function ListPanel(p: PanelProps) {
   const { s, tab, query, setQuery, setTab } = p;
   const [filter, setFilter] = useState(NO_FILTER);
   const open = openItem(s);
   const l = useLists(s, { tab, query, filter, openKey: open.key });
-  const pick = usePicking(
-    s,
-    visibleRows(l.shown, (key) => query.trim() !== '' || isOpen(s, l.scope, key, l.defaults)).filter((r) =>
-      canPick(r.item),
+  const alive = useMemo(() => new Set(l.whole[tab].flatMap(allItems).map((x) => x.id)), [l.whole, tab]);
+  const pick = usePicking({
+    rows: visibleRows(l.shown, (key) => query.trim() !== '' || isOpen(s, l.scope, key, l.defaults)).filter(
+      (r) => canPick(r.item),
     ),
-  );
+    ...{ alive, store: p.org?.store },
+  });
+  const picked = pickedRows(l.whole[tab], pick.ids);
   const expand = (t: ListTab) => {
     const path = pathTo(l.whole[t], open.key);
     if (path.length) setOpen(s, scopeOf(s, t), path, true);
@@ -116,6 +144,8 @@ export function ListPanel(p: PanelProps) {
   const { renaming, setRenaming } = useRenaming(box);
   const openView = open.key.startsWith('view:') ? open.key.slice(5) : '';
   useEffect(() => {
+    // Nad panelem je Organizátor: název nového pohledu se píše v něm.
+    if (!p.org && flag('obsah-organizator') && organizerState(s)) return;
     if (tab === 'views' && openView && takeRename(s, openView)) setRenaming(open.key);
   });
   const show = () => {
@@ -128,13 +158,11 @@ export function ListPanel(p: PanelProps) {
   };
   const folders = l.shown.filter((g) => g.folder);
   const drag: ListCtx['drag'] =
-    tab === 'views' && listUi(s).by === 'folder'
-      ? { s, last: folders.at(-1)?.folder, picked: pickedRows(l.shown, pick.picking ? pick.ids : []) }
-      : null;
+    tab === 'views' && listUi(s).by === 'folder' ? { s, last: folders.at(-1)?.folder, picked } : null;
   const c: ListCtx = {
     ...{ s, tab, query, renaming, setRenaming, openKey: open.key, openName: open.name },
     ...{ scope: l.scope, defaults: l.defaults, picking: pick.picking, startPicking: pick.start },
-    drag,
+    ...{ drag, org: p.org ?? null },
     openMenu: (anchor, label, items) => {
       const submenu = (sub: readonly MenuEntry[]) => p.openMenu({ anchor, label, items: sub }, false);
       p.openMenu({ anchor, label, items: items(submenu) }, true);
@@ -159,11 +187,12 @@ export function ListPanel(p: PanelProps) {
       pick.picking && pick.ids.join(),
     ],
   );
+  const moves = p.org && orgDrag({ s, tab, groups: l.shown, picked });
   return (
     <div
       class={`cl-list ${tab}`}
       onKeyDown={(e) => {
-        if (e.key !== 'Escape' || !pick.picking) return;
+        if (e.key !== 'Escape' || !pick.picking || p.org) return;
         e.stopPropagation();
         pick.end();
       }}
@@ -174,16 +203,13 @@ export function ListPanel(p: PanelProps) {
         class="cl-scroll"
         data-testid={tab === 'project' ? 'content-project' : 'content-views'}
         onKeyDown={(e) => stepFocus(e, box.current, '.cl-toggle, .cl-open')}
+        {...moves}
       >
         {body}
         {!l.shown.length && <Nothing p={p} total={l.whole[tab].reduce((n, g) => n + g.items.length, 0)} />}
         <Elsewhere p={p} n={l.elsewhere} />
       </div>
-      {tab === 'views' && pick.picking ? (
-        <PickFooter s={s} ids={pick.ids} onEnd={pick.end} />
-      ) : (
-        <OpenFooter name={open.name} onShow={show} />
-      )}
+      <Foot {...{ p, c, pick, picked }} open={<OpenFooter name={open.name} onShow={show} />} />
     </div>
   );
 }

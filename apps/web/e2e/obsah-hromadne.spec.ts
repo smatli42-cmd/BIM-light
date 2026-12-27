@@ -1,0 +1,175 @@
+// Prohlížečový test: výběr víc řádků, hromadné úpravy (OB4) a Organizátor se seznamy panelu Obsah (OB5) podle
+// docs/navrh-obsah.md; scéna obsah-dlouhy, opravdové klikání a tažení v šířce 1600 i 1024.
+import { expect, test, type Page } from './base.ts';
+
+const T = 'navrh-obsah';
+const cut = 'Řez A – schodištěm';
+
+async function open(page: Page, width: number, flags = 'obsah-hromadne,obsah-organizator') {
+  await page.setViewportSize({ width, height: width > 1200 ? 900 : 768 });
+  await page.goto(`./?flags=${flags}&ukazka=obsah-dlouhy`);
+  await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
+}
+const counts = (page: Page) =>
+  page.evaluate(() => {
+    const m = window.__bim!.model();
+    const inViews = [m.sections, m.roomElevations, m.views3d].flatMap((x) =>
+      Object.values<{ inViews?: boolean }>(x).filter((v) => v.inViews),
+    ).length;
+    return {
+      sheets: Object.keys(m.sheets).length,
+      drawings: Object.values(m.sheets).reduce((n, s) => n + s.drawings.length, 0),
+      views: inViews + Object.values(m.views).filter((v) => v.saved).length,
+    };
+  });
+const undo = (page: Page) => page.keyboard.press('Control+z');
+/** Co v seznamu přetéká vodorovně. */
+const overflow = (page: Page, root: string) =>
+  page
+    .locator(root)
+    .evaluateAll((lists) =>
+      lists.flatMap((list) =>
+        [list, ...list.querySelectorAll('.cl-name, .cl-meta, .cl-open, .cl-bulk, .cl-bar, .cl-scroll')]
+          .filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')
+          .map((e) => e.className),
+      ),
+    );
+
+for (const width of [1600, 1024]) {
+  test(`${T} 2.7 / OB4: v Projektu Vybrat, zařadit a na nový výkres; vrátí Zpět (${width})`, async ({
+    page,
+  }) => {
+    await open(page, width);
+    const start = await counts(page);
+    await page.getByTestId('cl-pick-mode').click();
+    await page.getByTestId('open-storey-1.NP').click();
+    await page.getByTestId('open-storey-2.NP').click();
+    await expect(page.getByTestId('cl-bulk')).toContainText('Vybráno 2');
+    expect(await overflow(page, '.cl-list')).toEqual([]);
+    await page.getByTestId('bulk-sheet').click();
+    await page.getByTestId('cl-to-new').click();
+    expect(await counts(page)).toEqual({
+      sheets: start.sheets + 1,
+      drawings: start.drawings + 2,
+      views: start.views + 2,
+    });
+    await undo(page);
+    expect(await counts(page)).toEqual(start);
+    await page.getByTestId('bulk-in-views').click();
+    expect((await counts(page)).views).toBe(start.views + 2);
+    await expect(page.getByTestId('cl-footer')).toBeVisible();
+  });
+
+  test(`${T} 2.9 / OB5: Organizátor – klik vybere jeden, zaškrtnutí víc, tlačítko umístí (${width})`, async ({
+    page,
+  }) => {
+    await open(page, width);
+    await page.getByTestId('ct-sheets').click();
+    await page.getByTestId('open-organizer').click();
+    const org = page.getByTestId('organizer');
+    const views = org.getByTestId('org-col-views');
+    await views.getByTestId('cl-toggle-Řezy').click();
+    await views.locator(`[data-name="${cut}"]`).click();
+    await expect(org.getByTestId('org-place')).toHaveText('Umístit 1 pohled na nový výkres');
+    await org.getByTestId('org-col-project').getByTestId('open-storey-1.NP').click();
+    await expect(org.locator('.cl-row.picked')).toHaveCount(1);
+    await views.locator('.cl-row', { hasText: cut }).getByTestId('view-check').click();
+    await expect(org.getByTestId('org-place')).toHaveText('Umístit 2 pohledy na nový výkres');
+    expect(await overflow(page, '.organizer .cl-list')).toEqual([]);
+    // Názvy se nelámou po písmenech a tlačítko exportu je vidět bez posouvání.
+    const narrow = await org
+      .locator('.cl-head .cl-name')
+      .evaluateAll((els) => els.map((e) => e.parentElement!.clientWidth).filter((w) => w < 100));
+    expect(narrow).toEqual([]);
+    await expect(org.getByRole('button', { name: /^Exportovat/ })).toBeInViewport({ ratio: 1 });
+    const start = await counts(page);
+    await org.getByTestId('org-place').click();
+    expect(await counts(page)).toEqual({
+      sheets: start.sheets + 1,
+      drawings: start.drawings + 2,
+      views: start.views + 1,
+    });
+    // × jsou pod sebou v jednom sloupci.
+    const xs = await views
+      .getByTestId('cl-remove')
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().right)));
+    expect(xs.length).toBeGreaterThan(2);
+    expect(new Set(xs).size).toBe(1);
+    await page.keyboard.press('Escape');
+    await expect(org).toHaveCount(0);
+  });
+
+  test(`${T} 2.9 / OB5: tažení na výkres, do složky Pohledů a celý kus (${width})`, async ({ page }) => {
+    await open(page, width);
+    await page.getByTestId('ct-sheets').click();
+    await page.getByTestId('open-organizer').click();
+    const org = page.getByTestId('organizer');
+    const [project, views] = [org.getByTestId('org-col-project'), org.getByTestId('org-col-views')];
+    const start = await counts(page);
+    // Podlaží do složky Pohledů.
+    await project.getByTestId('open-storey-2.NP').dragTo(views.getByTestId('cl-toggle-Situace'));
+    expect((await counts(page)).views).toBe(start.views + 1);
+    const items = () =>
+      page.evaluate(
+        () =>
+          Object.values(window.__bim!.model().viewFolders).find((f) => f.name === 'Situace')?.items.length,
+      );
+    expect(await items()).toBe(3);
+    // Celý kus za hlavičku na existující výkres.
+    const before = await counts(page);
+    await project
+      .getByTestId('piece-group-N03 Jídelní lavice')
+      .dragTo(org.getByTestId('sheet-tree').locator('[data-testid^="sheet-row-"]').first());
+    const after = await counts(page);
+    expect(after.sheets).toBe(before.sheets);
+    expect(after.drawings).toBeGreaterThan(before.drawings + 1);
+    // Dva vybrané pohledy do prázdna = jeden nový výkres.
+    await views.getByTestId('cl-toggle-Řezy').click();
+    const rows = views.getByTestId('cl-toggle-Řezy').locator('xpath=ancestor::section[1]').locator('.cl-row');
+    await rows.nth(0).getByTestId('view-check').click();
+    await rows.nth(1).getByTestId('view-check').click();
+    await rows
+      .nth(1)
+      .locator('.cl-open')
+      .dragTo(org.getByTestId('sheet-tree').locator('.view-folder').first());
+    const end = await counts(page);
+    expect([end.sheets, end.drawings]).toEqual([after.sheets + 1, after.drawings + 2]);
+    await expect(org.locator('[data-drop]')).toHaveCount(0);
+  });
+}
+
+test(`${T} 2.9 / OB5: dvojklik přejmenuje, × odebere, hledání platí pro oba sloupce, Otevřít okno zavře`, async ({
+  page,
+}) => {
+  await open(page, 1600);
+  await page.getByTestId('ct-sheets').click();
+  await page.getByTestId('open-organizer').click();
+  const org = page.getByTestId('organizer');
+  const views = org.getByTestId('org-col-views');
+  await views.getByTestId('cl-search').fill('schodištěm');
+  await expect(org.getByTestId('org-col-project').getByTestId('cl-search')).toHaveValue('schodištěm');
+  await views.locator(`[data-name="${cut}"]`).dblclick();
+  await views.getByTestId('cl-rename-input').fill('Řez A – schodištěm a halou');
+  await page.keyboard.press('Enter');
+  const row = views.locator('.cl-row', { hasText: 'Řez A – schodištěm a halou' });
+  // Celý kus: klik ho vybere, dvojklik přejmenuje.
+  await views.getByTestId('cl-search').fill('');
+  const piece = org.getByTestId('org-col-project').getByTestId('piece-group-N03 Jídelní lavice');
+  await piece.click();
+  await expect(org.getByTestId('org-place')).toHaveText('Umístit 5 pohledů na nový výkres');
+  await piece.dblclick();
+  await org.getByTestId('cl-rename-group').fill('N03 Lavice u stolu');
+  await page.keyboard.press('Enter');
+  await expect(
+    org.getByTestId('org-col-project').getByTestId('piece-group-N03 Lavice u stolu'),
+  ).toBeVisible();
+  await views.getByTestId('cl-search').fill('schodištěm');
+  const n = (await counts(page)).views;
+  await row.getByTestId('cl-remove').click();
+  expect((await counts(page)).views).toBe(n - 1);
+  await undo(page);
+  await row.getByTestId('row-more').click();
+  await page.getByTestId('cl-open').click();
+  await expect(org).toHaveCount(0);
+  await expect(page.getByTestId('cl-footer').or(page.getByTestId('content-sheets'))).toBeVisible();
+});

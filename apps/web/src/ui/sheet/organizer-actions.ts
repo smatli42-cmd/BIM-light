@@ -34,12 +34,15 @@ interface OrganizerState {
   source: PlaceSource | null;
   sheetId: Id | null;
   folderId: Id | null;
+  /** Vybrané řádky sloupců Projekt a Pohledy (OB5). */
+  picked: Readonly<Record<'project' | 'views', ReadonlySet<Id>>>;
 }
 
 const opened = new WeakMap<Session, OrganizerState>();
 
 export function openOrganizer(s: Session) {
-  opened.set(s, { source: null, sheetId: null, folderId: null });
+  const picked = { project: new Set<Id>(), views: new Set<Id>() };
+  opened.set(s, { source: null, sheetId: null, folderId: null, picked });
   s.changed();
 }
 
@@ -99,10 +102,11 @@ export function openFromOrganizer(s: Session, sheetId: Id) {
   openSheet(s, sheetId);
 }
 
-/** Čtení přetahovaných dat (zdroj nebo výkres). */
-export function dragData(e: DragEvent): { source?: PlaceSource; sheetId?: Id } {
+/** Čtení přetahovaných dat (zdroj, víc vybraných řádků, nebo výkres). */
+export function dragData(e: DragEvent): { source?: PlaceSource; sources?: PlaceSource[]; sheetId?: Id } {
   const raw = e.dataTransfer?.getData(SOURCE_MIME);
-  if (raw) return { source: JSON.parse(raw) as PlaceSource };
+  const data = raw ? (JSON.parse(raw) as PlaceSource | PlaceSource[]) : null;
+  if (data) return Array.isArray(data) ? { sources: data } : { source: data };
   const sheetId = e.dataTransfer?.getData(SHEET_MIME);
   return sheetId ? { sheetId } : {};
 }

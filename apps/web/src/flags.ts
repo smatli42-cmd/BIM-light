@@ -29,6 +29,18 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
+    name: 'obsah-hromadne',
+    description: 'Obsah: Vybrat víc řádků i v Projektu a hromadné úpravy v patičce (navrh-obsah OB4)',
+    owner: 'obsah',
+    until: '2027-01-10',
+  },
+  {
+    name: 'obsah-organizator',
+    description: 'Organizátor se stejnými seznamy jako panel Obsah (navrh-obsah OB5)',
+    owner: 'obsah',
+    until: '2027-01-10',
+  },
+  {
     name: 'znacky-menu',
     description:
       'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',

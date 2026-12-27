@@ -1,17 +1,30 @@
 // Společné věci jednoho seznamu Obsahu pro jeho řádky a skupiny (ContentLists.tsx je skládá, Row a Group čtou).
 import type { Id } from '@bim-light/core';
+import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import type { FolderDrag } from './folder-drag.ts';
 import type { Defaults, ListTab } from './list-state.ts';
 import type { MenuEntry } from './menu.tsx';
 import type { ListGroup, ListItem } from './types.ts';
+import type { PickStore } from './use-picking.ts';
 
-/** Výběr víc řádků v Pohledech; vybrat jdou jen uložené pohledy (hromadné úpravy, dnešní ViewBulk). */
+/** Výběr víc řádků. */
 export interface Picking {
   readonly ids: ReadonlySet<Id>;
   /** `range` = se Shiftem: od posledního vybraného sem, jen řádky, které jsou vidět. */
   readonly toggle: (x: ListItem, at: string, range: boolean) => void;
   readonly toggleAll: (items: readonly ListItem[]) => void;
+  /** Vybere jen tento řádek (klik v Organizátoru). */
+  readonly only: (x: ListItem, at: string) => void;
+  /** Jen tyto řádky (celý kus v Organizátoru). */
+  readonly onlyAll: (items: readonly ListItem[]) => void;
+}
+
+/** Co má seznam navíc jako sloupec Organizátoru. */
+export interface OrgList {
+  readonly store: PickStore;
+  /** Pohled se právě otevřel: Organizátor ho nesmí zakrývat. */
+  readonly opened: () => void;
 }
 
 export interface ListCtx {
@@ -30,6 +43,8 @@ export interface ListCtx {
   readonly startPicking: (x: ListItem, at: string) => void;
   /** Tažení pohledů a složek; jen v Pohledech dělených podle složky. */
   readonly drag: FolderDrag | null;
+  /** Seznam je sloupec Organizátoru: klik vybírá, řádky jdou táhnout na výkres, výběr platí stále. */
+  readonly org: OrgList | null;
   readonly openMenu: (
     anchor: HTMLElement,
     label: string,
@@ -37,5 +52,9 @@ export interface ListCtx {
   ) => void;
 }
 
-export const canPick = (x: ListItem): boolean => x.kind === 'view';
+/** Výběr v obou seznamech a hromadné úpravy podle makety (OB4); Organizátor (OB5) je potřebuje také. */
+export const bulkOn = (): boolean => flag('obsah-hromadne') || flag('obsah-organizator');
+
+/** Jde řádek vybrat? Skupina prvků není pohled a hromadně s ní nejde udělat nic. */
+export const canPick = (x: ListItem): boolean => (bulkOn() ? x.kind !== 'groupType' : x.kind === 'view');
 export type GroupAction = (g: ListGroup) => preact.ComponentChildren;
