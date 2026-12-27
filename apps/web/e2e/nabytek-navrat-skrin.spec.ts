@@ -138,12 +138,13 @@ test('připomínka uživatele 2026-12-27 / typ pantu: v Čelech pod dvířky i v
         r.selectNodeContents(e);
         const tile = e.closest('button')!.getBoundingClientRect();
         const text = r.getBoundingClientRect();
-        return text.left >= tile.left - 4 && text.right <= tile.right + 4 && r.getClientRects().length === 1;
+        return text.left >= tile.left && text.right <= tile.right && r.getClientRects().length === 1;
       });
-      // Linux v CI má širší písmo, proto rezerva 4 px.
       expect(fit, id).toBe(true);
     }
   };
+  // Verdana = šířka písma na Linuxu.
+  await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
   await inFront(page, 1000, 1200);
   await click(page, 'cm-fn-dvPar');
   await expect.poll(fronts).toEqual(['none', 'doors', 'none']);
