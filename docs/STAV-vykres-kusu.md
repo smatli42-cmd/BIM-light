@@ -3,8 +3,9 @@
 Uživatel: samostatný pultík byl v modelu podruhé jen kvůli výkresu. „Jak to nějak elegantně vyřešit, protože na takový
 problém, kde bude potřeba udělat samostatný výkres pro nějaký detail, se určitě ještě u nábytku narazí.“
 
-Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikmý pult s lamelami a nástavcem), nápověda
-`docs/napoveda/prvky/vykres-kusu.md`, scénář `ai/scenario-vykres-kusu.test.ts`. Formát dat 179.
+Ukázka `?ukazka=vykres-kusu` (vymyšlený šikmý pult s lamelami a nástavcem), nápověda
+`docs/napoveda/prvky/vykres-kusu.md`, scénář `ai/scenario-vykres-kusu.test.ts`. Formát dat 180.
+V `main` od 27. 12. 2026.
 
 ## Co je hotové
 
@@ -16,8 +17,8 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 | 9 zákryt za obkladem (PK-11) | hotovo |
 | 10 popiska s více odkazovými čárami | hotovo u obyčejné popisky |
 | 11 kóta na oblouk, roh obrysu a lamelu; posun čísla v řezu a pohledu | hotovo |
-| VK2712-1 společné řady kót výkresu sestavy (náhled `nahledy/vykres-linky`, ukázka `?ukazka=vykres-linky`) | hotovo |
-| Projekt → Pohledy → Výkresy (připomínka 2026-12-27, náhled `nahledy/vykres-linky`) | hotovo |
+| VK2712-1 společné řady kót výkresu sestavy (ukázka `?ukazka=vykres-linky`) | hotovo |
+| Projekt → Pohledy → Výkresy (připomínka 2026-12-27) | hotovo |
 | 12 čára rámečku listu jde vypnout; čelní dílec s obloukem v editoru | hotovo |
 
 ## Jak to dělají jiní
@@ -28,7 +29,7 @@ Náhled `nahledy/vykres-kusu`, ukázka `?ukazka=vykres-kusu` (vymyšlený šikm�
 - **Archicad:** pohled z půdorysu nebo řezu s výběrem prvků, natočení pohledu patří pohledu. Samostatný „výkres kusu“ nemá.
 - Převzato z Revitu: pohledy jsou skutečné řezy projektu s vazbou na kus. Kóty, texty, měřítko a styl fungují stejně.
 
-## Rozhodl Code (k potvrzení)
+## Rozhodl Code (1–20 schváleno uživatelem 27. 12. 2026: „Schvaluji obojí“)
 
 1. **Kus víckrát v projektu** (stejné označení a tvar) má výkres jeden, u něj počet kusů.
 2. **Smazání kusu:** výkres převezme další stejný kus. Když není, zanikne i s kótami a na listech; hláška to řekne, Zpět vrátí.
