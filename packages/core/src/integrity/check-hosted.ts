@@ -8,6 +8,7 @@ import { groupedAssemblyOf, isMemberId, memberKind } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
 import type { Room } from '../room/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
+import { faceBoardGone, pathPartRefs } from './check-furniture.ts';
 import { checkHeight, checkPlaced, checkTop, checkVariant, req } from './check-elements.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 import { betweenOf, faceHostIds, faceOf, slotOf } from '../item/mount-types.ts';
@@ -183,6 +184,7 @@ export function checkHosted(r: Report): void {
     if (ids?.worktop) r.ref(o, 'mount.host.worktop', 'worktops', ids.worktop);
     if (ids?.cabinet) r.ref(o, 'mount.host.board[0]', 'cabinets', ids.cabinet);
     if (ids?.wall) r.element(o, 'mount.host.wall', ids.wall, 'wall');
+    if (face) faceBoardGone(r, o, face.host);
     betweenOf(it)?.cabinets.forEach((id, i) => id && r.ref(o, `mount.cabinets[${i}]`, 'cabinets', id));
   });
   each(r, 'electroElements', (e, o) => {
@@ -284,18 +286,5 @@ function checkFrontStyles(r: Report): void {
     if (s.kind !== 'frame') return;
     r.ref(o, 'profileId', 'profiles', s.profileId ?? undefined);
     r.ref(o, 'infill.materialId', 'materials', s.infill.materialId ?? undefined);
-  });
-}
-
-/** Ohýbané desky a lamely skříně (A3d); dílec dráhy (follow) a hostitel hlásí výpis, ne celistvost. */
-function pathPartRefs(r: Report, o: Owner, c: Cabinet): void {
-  c.bentBoards?.forEach((b, i) => {
-    r.ref(o, `bentBoards[${i}].materialId`, 'materials', b.materialId ?? undefined);
-    r.ref(o, `bentBoards[${i}].bend.materialId`, 'materials', b.bend.materialId ?? undefined);
-  });
-  c.slatClads?.forEach((s, i) => {
-    r.ref(o, `slatClads[${i}].profileId`, 'profiles', s.profileId);
-    r.ref(o, `slatClads[${i}].materialId`, 'materials', s.materialId ?? undefined);
-    r.ref(o, `slatClads[${i}].backing.materialId`, 'materials', s.backing?.materialId ?? undefined);
   });
 }

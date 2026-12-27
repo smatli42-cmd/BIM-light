@@ -6,6 +6,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { contourFromDrafts, type ContourResult } from '../profile/from-drafts.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
+import { pathBlockUses } from './part-path-block.ts';
 import type { Board, Cabinet } from './types.ts';
 
 /** Skříň a dílec, jehož obrys se kreslí v bloku `blockId`; null = blok není obrys dílce skříně v projektu
@@ -28,11 +29,13 @@ export function outlineBlockUses(m: Model, blockId: Id): number {
   return bodies.reduce((n, c) => n + c.boards.filter((b) => b.outlineBlockId === blockId).length, 0);
 }
 
-/** Pracovní kresby obrysu, které nikdo nedrží: zbyly po obnovení stránky nebo uložení při kreslení obrysu dílu
- * šablony (PS7). Knihovna 2D je neukazuje, při načtení projektu se proto zahodí i s kresbou. */
+/** Pracovní kresby obrysu a dráhy, které nikdo nedrží: zbyly po smazaném dílci, obnovení stránky nebo uložení při
+ * kreslení obrysu dílu šablony (PS7). Knihovna 2D je neukazuje, při načtení projektu se proto zahodí i s kresbou. */
 export function dropUnusedOutlines(m: Model): Model {
   const lost = Object.values(m.blocks ?? {}).filter(
-    (b) => b.purpose === 'boardOutline' && !outlineBlockUses(m, b.id),
+    (b) =>
+      (b.purpose === 'boardOutline' && !outlineBlockUses(m, b.id)) ||
+      (b.purpose === 'profilePath' && !pathBlockUses(m, b.id)),
   );
   if (!lost.length) return m;
   const ids = new Set(lost.map((b) => b.id));

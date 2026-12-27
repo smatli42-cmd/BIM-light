@@ -144,4 +144,23 @@ describe(P, () => {
     ).toThrow(/otvor/i);
     expect(s.f.model).toBe(before);
   });
+
+  it('fronta-nalezu-2 AT-4: police přitažená k příčce i zamčená kótou k ní se posune celá, druhá se zkrátí', () => {
+    const s = scene();
+    s.f.run('cabinet.setBoard', { cabinetId: s.cid, boardId: s.barId, locked: true });
+    const [bar, left, right] = [s.face(), s.box(s.left), s.box(s.right)];
+    const [dimId] = s.f.run('cabinet.addDim', {
+      ...{ cabinetId: s.cid, view: 'front', offset: 200 },
+      points: [vec(left.x, 900), vec(bar.x, 900)],
+      anchors: [
+        { board: s.left, edge: 'x0' },
+        { board: s.barId, edge: 'x0' },
+      ],
+    });
+    s.f.run('cabinet.lockDim', { cabinetId: s.cid, dimId, segment: 0, locked: true });
+    s.f.run('cabinet.setBoard', { cabinetId: s.cid, boardId: s.barId, x: bar.x + 100 });
+    expect([s.box(s.left).x, s.box(s.left).dx]).toEqual([left.x + 100, left.dx]);
+    expect(s.box(s.right).dx).toBeCloseTo(right.dx - 100, 1);
+    attached(s);
+  });
 });

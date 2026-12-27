@@ -7,6 +7,7 @@ import { templateProfileRefs } from '../item-template/profiles-used.ts';
 import type { Id } from '../ids/index.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { req } from './check-elements.ts';
+import { pathPartRefs } from './check-furniture.ts';
 import { frontStyleUses, partRefs } from './check-hosted.ts';
 import { each, who, type Owner, type Report } from './report.ts';
 
@@ -155,6 +156,7 @@ function checkCabinetTypes(r: Report): void {
       r.ref(o, `body.profileParts[${i}].profileId`, 'profiles', p.profileId);
       r.ref(o, `body.profileParts[${i}].materialId`, 'materials', p.materialId ?? undefined);
     });
+    pathPartRefs(r, o, t.body, 'body.');
     frontStyleUses(r, o, t.body, 'body.');
     partRefs(r, o, t.body, 'body.');
   });

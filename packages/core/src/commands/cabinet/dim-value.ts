@@ -73,6 +73,13 @@ export function driveBoardBy(
   return cabinetSetBoardRaw(model, { cabinetId: c.id, boardId, [axis]: v }, ctx);
 }
 
+/** Dílce s jinou polohou nebo rozměrem než před změnou. */
+const changedBoards = (was: Cabinet, now: Cabinet) =>
+  now.boards.flatMap((b) => {
+    const a = was.boards.find((x) => x.id === b.id);
+    return a && JSON.stringify(boardBox(a)) !== JSON.stringify(boardBox(b)) ? [b.id] : [];
+  });
+
 /** Úseky kóty; kóta k dílci, který už ve skříni není (přestavba), skončí srozumitelnou chybou. */
 const segmentsOf = (c: Cabinet, d: CabinetDim) =>
   dimSegments(c, d) ??
@@ -136,7 +143,13 @@ export const cabinetSetDimValue = defineCommand<{
     const moved = driveBoardBy(model, c, own.board, own.edge[0] as LocalAxis, shift, ctx);
     const after = cabinetOf(moved, cabinetId);
     const other = own === b ? a : b;
-    const out = followLockedDims(c, after, [own.board], other && !other.cutout ? [other.board] : []);
+    // Posun příčky přestaví přihrádky: zámky berou s sebou i kusy, které se pohnuly s ní.
+    const out = followLockedDims(
+      c,
+      after,
+      [own.board, ...changedBoards(c, after)],
+      other && !other.cutout ? [other.board] : [],
+    );
     if (!out) fail('invalid', 'Zamčené kóty tvoří kruh – nic se nezměnilo.');
     return { model: withAttached(putCabinet(moved, out), c) };
   },

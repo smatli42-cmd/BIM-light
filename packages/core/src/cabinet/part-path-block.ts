@@ -38,7 +38,7 @@ export function bentBlockOwner(m: Model, blockId: Id): { cabinet: Cabinet; board
   return null;
 }
 
-/** Počet profilových dílců a ohýbaných desek (skříní i typů skříní), které blok dráhy sdílí. */
+/** Počet profilových dílců, ohýbaných desek a lamel (skříní i typů skříní), které blok dráhy sdílí. */
 export function pathBlockUses(m: Model, blockId: Id): number {
   const bodies = [
     ...Object.values(m.cabinets ?? {}),
@@ -48,7 +48,8 @@ export function pathBlockUses(m: Model, blockId: Id): number {
     (n, c) =>
       n +
       (c.profileParts ?? []).filter((x) => x.pathBlockId === blockId).length +
-      (c.bentBoards ?? []).filter((x) => x.pathBlockId === blockId).length,
+      (c.bentBoards ?? []).filter((x) => x.pathBlockId === blockId).length +
+      (c.slatClads ?? []).filter((x) => x.host.kind === 'path' && x.host.pathBlockId === blockId).length,
     0,
   );
 }

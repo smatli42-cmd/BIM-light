@@ -20,12 +20,41 @@ export const rectContour = (l: number, w: number): Contour => ({
   bulges: [0, 0, 0, 0],
 });
 
+/**
+ * Které body kruhu se při protažení posunou (osa x / y): bod za středem obalu ano. Oblouk (i řetěz navazujících oblouků),
+ * který přes střed zasahuje, jde celý, ať nezmění poloměr – ke straně obalu, které se dotýká, jinak ke které má blíž.
+ * Oblouk přes celý obal (půlkruhový konec) se s rozměrem změnit musí.
+ */
+function shiftedPoints(r: Contour, axis: 'x' | 'y', lo: number, hi: number): boolean[] {
+  const mid = (lo + hi) / 2;
+  const n = r.points.length;
+  const past = r.points.map((p) => p[axis] > mid + EPS);
+  const arc = (i: number) => Math.abs(r.bulges[i] ?? 0) > EPS;
+  const start = r.points.findIndex((_, i) => !arc((i - 1 + n) % n));
+  const from = Math.max(0, start);
+  for (let k = 0; k < n;) {
+    const run = [(from + k) % n];
+    while (run.length < n && arc(run.at(-1) as number)) run.push(((run.at(-1) as number) + 1) % n);
+    k += run.length;
+    if (new Set(run.map((i) => past[i])).size < 2) continue;
+    const part = { points: run.map((i) => r.points[i] as Vec2), bulges: run.map((i) => r.bulges[i] ?? 0) };
+    const whole = start < 0 && run.length === n;
+    const box = contourBox(whole ? part : { ...part, bulges: [...part.bulges.slice(0, -1), 0] });
+    const [a, b] = axis === 'x' ? [box.x0, box.x1] : [box.y0, box.y1];
+    const [atLo, atHi] = [a < lo + EPS, b > hi - EPS];
+    if (atLo && atHi) continue;
+    const go = atHi || (!atLo && (a + b) / 2 > mid);
+    run.forEach((i) => (past[i] = go));
+  }
+  return past;
+}
+
 /** Kruh obrysu posunutý a protažený: body za středem obalu se posunou o du / dv. */
 function stretchRing(r: Contour, k: ReturnType<typeof contourBox>, du: number, dv: number): Contour {
-  const [mu, mv] = [(k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2];
-  const points = r.points.map((p) => ({
-    x: p.x - k.x0 + (p.x > mu + EPS ? du : 0),
-    y: p.y - k.y0 + (p.y > mv + EPS ? dv : 0),
+  const [us, vs] = [shiftedPoints(r, 'x', k.x0, k.x1), shiftedPoints(r, 'y', k.y0, k.y1)];
+  const points = r.points.map((p, i) => ({
+    x: p.x - k.x0 + (us[i] ? du : 0),
+    y: p.y - k.y0 + (vs[i] ? dv : 0),
   }));
   return { points, bulges: r.bulges };
 }

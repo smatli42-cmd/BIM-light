@@ -55,14 +55,17 @@ function tangent(e: OutlineEdge, end: boolean): Vec2 {
   return rot(d, end ? sweep / 2 : -sweep / 2);
 }
 
-/** Posun podél hrany v hloubce s na konci pásu: k · s (sousední hrana s profilem = pokos, jinak po ní). */
-function endFactor(d: Vec2, other: OutlineEdge, otherEnd: boolean, mitre: boolean): number {
+/**
+ * Posun podél hrany v hloubce s na konci pásu: k · s. Sousední hrana s profilem = pokos k průsečíku vnitřních hran
+ * obou pásů (`ratio` = hloubka sousedního pásu / tohoto; stejné hloubky = půlka úhlu), null = konec po hraně.
+ */
+function endFactor(d: Vec2, other: OutlineEdge, otherEnd: boolean, ratio: number | null): number {
   const n = leftN(d);
   const t = tangent(other, otherEnd);
-  if (mitre) {
+  if (ratio !== null) {
     const np = leftN(t);
     const den = dotv(d, np);
-    return Math.abs(den) < EPS ? 0 : (1 - dotv(n, np)) / den;
+    return Math.abs(den) < EPS ? 0 : (ratio - dotv(n, np)) / den;
   }
   const den = crossv(t, d);
   return Math.abs(den) < EPS ? 0 : -crossv(t, n) / den;
@@ -81,9 +84,11 @@ export function edgeStrips(m: Model, b: Board): EdgeStrip[] {
   const map = b.edgeProfiles ?? {};
   const edges = boardOutlineEdges(b);
   const n = edges.length;
-  const has = (i: number) => {
+  /** Hloubka profilu hrany; null = hrana bez profilu nebo oblouk. */
+  const depthAt = (i: number) => {
     const e = edges[(i + n) % n] as OutlineEdge;
-    return !e.bulge && !!m.profiles[map[String(e.index)] ?? ''];
+    const p = m.profiles[map[String(e.index)] ?? ''];
+    return !e.bulge && p ? edgeDepth(p) : null;
   };
   return Object.entries(map).flatMap(([k, id]) => {
     const i = Number(k);
@@ -96,7 +101,7 @@ export function edgeStrips(m: Model, b: Board): EdgeStrip[] {
       b.thickness,
       edges[(i - 1 + n) % n] as OutlineEdge,
       edges[(i + 1) % n] as OutlineEdge,
-      [has(i - 1), has(i + 1)],
+      [depthAt(i - 1), depthAt(i + 1)],
     );
     return strip ? [{ ...strip, edge: i, profileId: id }] : [];
   });
@@ -108,15 +113,17 @@ function stripOf(
   t: number,
   prev: OutlineEdge,
   next: OutlineEdge,
-  mitre: readonly [boolean, boolean],
+  beside: readonly [number | null, number | null],
 ): Omit<EdgeStrip, 'edge' | 'profileId'> | null {
   const sec = edgeSection(p, t);
   const depth = edgeDepth(p);
   if (!sec || !(depth > 0)) return null;
   const d = unit(e.a, e.b);
   const nIn = leftN(d);
-  const ks = endFactor(d, prev, true, mitre[0]);
-  const ke = endFactor(d, next, false, mitre[1]);
+  const [ks, ke] = [
+    endFactor(d, prev, true, beside[0] && beside[0] / depth),
+    endFactor(d, next, false, beside[1] && beside[1] / depth),
+  ];
   if (e.length + (ke - ks) * depth < 1) return null;
   const at = (base: Vec2, s: number, k: number): Vec2 => ({
     x: base.x + nIn.x * s + d.x * k * s,

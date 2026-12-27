@@ -183,7 +183,7 @@ export function slatLayoutOf(m: Model, c: Cabinet, s: SlatClad): SlatResult | nu
   const warnings: string[] = [];
   if (!pl.positions.length) warnings.push('na dráhu se nevejde ani jedna lamela');
   if (gap !== null && gap <= 0.5) warnings.push('lamely se vpředu dotýkají (vydutý oblouk – zvětši rozteč)');
-  const hostLen = pathTotal(host);
+  const back = backingFace({ host, lay }, s);
   return {
     host,
     lay,
@@ -191,7 +191,7 @@ export function slatLayoutOf(m: Model, c: Cabinet, s: SlatClad): SlatResult | nu
     pitch: Math.round(pl.pitch * 100) / 100,
     width: sec.width,
     depth: sec.depth,
-    backingLength: Math.max(0, hostLen - (s.from ?? 0) - (s.to ?? 0)),
+    backingLength: back ? pathTotal(back.a) : 0,
     frontGap: gap,
     warnings,
   };
@@ -209,9 +209,18 @@ export function slatRings(r: SlatResult, ring: readonly Vec2[]): Vec2[][] {
 /** Pás podkladu (líc hostitele → líc podkladu) od from do to; null = bez podkladu. */
 export function backingBand(r: SlatResult, s: SlatClad): { a: BulgePath; b: BulgePath } | null {
   if (!s.backing || s.backing.thickness <= 0) return null;
-  const total = pathTotal(r.host);
-  const a = bulgeSubPath(r.host, s.from ?? 0, total - (s.to ?? 0));
-  return a.points.length > 1 ? { a, b: offsetBulgePath(a, -s.backing.thickness) } : null;
+  return backingFace(r, s);
+}
+
+/** Podklad od from do to měřeno po jeho líci jako lamely (na oblouku má líc hostitele jinou délku). */
+function backingFace(
+  r: Pick<SlatResult, 'host' | 'lay'>,
+  s: SlatClad,
+): { a: BulgePath; b: BulgePath } | null {
+  const [from, to, t] = [s.from ?? 0, s.to ?? 0, s.backing?.thickness ?? 0];
+  if (!from && !to) return { a: r.host, b: r.lay };
+  const b = bulgeSubPath(r.lay, from, pathTotal(r.lay) - to);
+  return b.points.length > 1 ? { a: offsetBulgePath(b, t), b } : null;
 }
 
 /** Nákup: pruty (kolik lamel z prutu) nebo panely (kolik dílů výšky obkladu z panelu). */
